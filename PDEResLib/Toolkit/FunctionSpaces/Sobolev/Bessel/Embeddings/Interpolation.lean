@@ -72,8 +72,8 @@ theorem enorm_le_enorm_rpow_mul_enorm_rpow {θ s₁ s₂ : ℝ} (hθ0 : 0 ≤ θ
   set G : E → F := ⇑(fourierRep u)
   have hGm : AEStronglyMeasurable G volume := aestronglyMeasurable_fourierRep u
   have hint : ∀ t : ℝ,
-      AEMeasurable (fun ξ => ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ t) * ‖G ξ‖ₑ ^ 2) volume := fun t =>
-    (by fun_prop : Measurable fun ξ : E => ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ t)).aemeasurable.mul
+      AEMeasurable (fun ξ ↦ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ t) * ‖G ξ‖ₑ ^ 2) volume := fun t ↦
+    (by fun_prop : Measurable fun ξ : E ↦ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ t)).aemeasurable.mul
       (hGm.enorm.pow_const 2)
   have hsq : ‖u‖ₑ ^ 2 ≤ (‖u₁‖ₑ ^ 2) ^ θ * (‖u₂‖ₑ ^ 2) ^ (1 - θ) := by
     rw [enorm_sq_eq_lintegral_of_ae_eq u (G := G) (Filter.EventuallyEq.refl _ _),

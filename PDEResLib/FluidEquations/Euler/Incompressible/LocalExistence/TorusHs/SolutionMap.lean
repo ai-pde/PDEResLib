@@ -47,7 +47,7 @@ theorem exists_solutionMap_euler (hd : 2 ≤ Fintype.card d) (hs : (Fintype.card
     exact (norm_nonneg x).trans (mem_closedBall_zero_iff.1 hx)
   -- the linearized Euler problem with drift `v` and no forcing
   obtain ⟨u, hu, hbd⟩ := linEuler_existence hd hs hT (stronglyMeasurable_lift hs hT.le hg)
-    (fun t => mem_closedBall_zero_iff.1 (Kato.lift_mem _ (l2emb_injective hs) hT.le hg t))
+    (fun t ↦ mem_closedBall_zero_iff.1 (Kato.lift_mem _ (l2emb_injective hs) hT.le hg t))
     (f := 0) MemLp.zero u₀
   have huR : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)), ‖u t‖ ≤ R := by
     filter_upwards [hbd] with t ht
@@ -56,14 +56,14 @@ theorem exists_solutionMap_euler (hd : 2 ≤ Fintype.card d) (hs : (Fintype.card
     exact (pow_le_pow_iff_left₀ (norm_nonneg _) hR two_ne_zero).1 (ht.trans hu₀)
   -- the `L²`-valued continuous representative `W(t) = u₀ − ∫₀ᵗ ℙ((v·∇)u)` (as in `Energy.lean`)
   obtain ⟨hu2, hRi, hprim⟩ := hu
-  set G : ℝ → VectorField d 0 := fun τ => VectorField.inclusion (t := 0) h0 (linEulerRhs hs v 0 u τ)
+  set G : ℝ → VectorField d 0 := fun τ ↦ VectorField.inclusion (t := 0) h0 (linEulerRhs hs v 0 u τ)
       with hG
   have hGi : IntervalIntegrable G volume 0 T :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2
       ((VectorField.inclusion (d := d) h0).integrable_comp hRi)
   have hgi : IntervalIntegrable (linEulerRhs hs v 0 u) volume 0 T :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 hRi
-  set W : ℝ → VectorField d 0 := fun t => l2emb hs u₀ - ∫ τ in (0 : ℝ)..t, G τ with hW
+  set W : ℝ → VectorField d 0 := fun t ↦ l2emb hs u₀ - ∫ τ in (0 : ℝ)..t, G τ with hW
   have hWc : ContinuousOn W (Icc 0 T) := by
     rw [← uIcc_of_le hT.le]
     exact continuousOn_const.sub (intervalIntegral.continuousOn_primitive_interval' hGi
@@ -81,7 +81,7 @@ theorem exists_solutionMap_euler (hd : 2 ≤ Fintype.card d) (hs : (Fintype.card
     refine Kato.mem_of_ae_mem hT hWc (isClosed_ballL2 hs R) ?_
     filter_upwards [hWw, huR] with t ht htR
     exact ht ▸ ⟨u t, mem_closedBall_zero_iff.2 htR, rfl⟩
-  refine ⟨⟨(Icc 0 T).restrict W, hWc.restrict⟩, u, fun t => hWB t t.2, ⟨hu2, hRi, hprim⟩, huR, ?_⟩
+  refine ⟨⟨(Icc 0 T).restrict W, hWc.restrict⟩, u, fun t ↦ hWB t t.2, ⟨hu2, hRi, hprim⟩, huR, ?_⟩
   filter_upwards [hWw, ae_restrict_mem measurableSet_Ioc] with t ht htI
   simp only [ContinuousMap.coe_mk, restrict_apply, projIcc_of_mem hT.le (Ioc_subset_Icc_self htI)]
   exact ht

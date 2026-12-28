@@ -52,9 +52,9 @@ theorem totallyBounded_of_forall_exists_finite_code {X : Type*} [PseudoMetricSpa
   rw [Metric.totallyBounded_iff]
   intro ε hε
   obtain ⟨β, hβ, c, hc⟩ := h ε hε
-  have hrep : ∀ b : range c, ∃ x : s, c x = b := fun b => b.2
+  have hrep : ∀ b : range c, ∃ x : s, c x = b := fun b ↦ b.2
   choose rep hrep using hrep
-  refine ⟨range fun b : range c => (rep b : X), finite_range _, fun x hx => ?_⟩
+  refine ⟨range fun b : range c ↦ (rep b : X), finite_range _, fun x hx ↦ ?_⟩
   refine mem_iUnion₂.2 ⟨_, mem_range_self ⟨c ⟨x, hx⟩, mem_range_self _⟩, ?_⟩
   rw [mem_ball]
   exact hc ⟨x, hx⟩ _ (hrep ⟨c ⟨x, hx⟩, mem_range_self _⟩).symm
@@ -82,7 +82,7 @@ theorem totallyBounded_of_forall_exists_equicontinuousOn {ι : Type*} {Ω : Set 
       eLpNorm (⇑u - a i) p (μ.restrict (B i)) ≤ ENNReal.ofReal ε) :
     TotallyBounded S := by
   have hp1 : 1 ≤ p := Fact.out
-  refine totallyBounded_of_forall_exists_finite_code fun ε₀ hε₀ => ?_
+  refine totallyBounded_of_forall_exists_finite_code fun ε₀ hε₀ ↦ ?_
   set m : ℝ := (μ Ω ^ p.toReal⁻¹).toReal
   have hm : 0 ≤ m := ENNReal.toReal_nonneg
   have hmt : μ Ω ^ p.toReal⁻¹ ≠ ∞ :=
@@ -98,12 +98,12 @@ theorem totallyBounded_of_forall_exists_equicontinuousOn {ι : Type*} {Ω : Set 
     nlinarith [mul_nonneg hN (by positivity : (0 : ℝ) ≤ 2 + 4 * m)]
   obtain ⟨K, δ, hδ, hS⟩ := h ε hε
   -- finite `δ`-nets of the pieces and an `ε`-net of `closedBall 0 K`
-  have hnet : ∀ i : s, ∃ t ⊆ B i, t.Finite ∧ B i ⊆ ⋃ y ∈ t, ball y δ := fun i =>
+  have hnet : ∀ i : s, ∃ t ⊆ B i, t.Finite ∧ B i ⊆ ⋃ y ∈ t, ball y δ := fun i ↦
     finite_approx_of_totallyBounded (hBt i i.2) δ hδ
   choose t htB htf hcov using hnet
   obtain ⟨tF, -, htFf, hFcov⟩ :=
     finite_approx_of_totallyBounded (isCompact_closedBall (0 : F) K).totallyBounded ε hε
-  choose a ha using fun u : S => hS u u.2
+  choose a ha using fun u : S ↦ hS u u.2
   have hcode : ∀ (u : S) (i : s) (y : t i), ∃ b : tF, dist (a u i y) b < ε := by
     intro u i y
     have hm : a u i y ∈ closedBall (0 : F) K :=
@@ -111,9 +111,9 @@ theorem totallyBounded_of_forall_exists_equicontinuousOn {ι : Type*} {Ω : Set 
     obtain ⟨b, hb, hab⟩ := mem_iUnion₂.1 (hFcov hm)
     exact ⟨⟨b, hb⟩, hab⟩
   choose code hcode using hcode
-  haveI : ∀ i : s, Finite (t i) := fun i => (htf i).to_subtype
+  haveI : ∀ i : s, Finite (t i) := fun i ↦ (htf i).to_subtype
   haveI := htFf.to_subtype
-  refine ⟨(i : s) → t i → tF, inferInstance, code, fun u v huv => ?_⟩
+  refine ⟨(i : s) → t i → tF, inferInstance, code, fun u v huv ↦ ?_⟩
   -- two elements with the same code are close on every piece
   have hclose : ∀ i ∈ s, ∀ x ∈ B i, ‖a u i x - a v i x‖ ≤ 4 * ε := by
     intro i hi x hx
@@ -149,7 +149,7 @@ theorem totallyBounded_of_forall_exists_equicontinuousOn {ι : Type*} {Ω : Set 
           (a v i - ⇑(v : Lp F p (μ.restrict Ω)))) := by abel
     have hmid : eLpNorm (a u i - a v i) p (μ.restrict (B i)) ≤
         μ Ω ^ p.toReal⁻¹ * ENNReal.ofReal (4 * ε) := by
-      refine (eLpNorm_le_of_ae_bound (hau.sub hav) (ae_restrict_of_forall_mem (hBm i hi) fun x hx =>
+      refine (eLpNorm_le_of_ae_bound (hau.sub hav) (ae_restrict_of_forall_mem (hBm i hi) fun x hx ↦
         hclose i hi x hx)).trans ?_
       rw [Measure.restrict_apply_univ]
       exact mul_le_mul' (ENNReal.rpow_le_rpow (measure_mono (μ := μ) (hBΩ i hi))
@@ -165,7 +165,7 @@ theorem totallyBounded_of_forall_exists_equicontinuousOn {ι : Type*} {Ω : Set 
     exact add_le_add (add_le_add le_rfl hmid) hlast
   have hsum := eLpNorm_restrict_le_sum (ν := μ) s B hΩB
     (⇑(u : Lp F p (μ.restrict Ω)) - ⇑(v : Lp F p (μ.restrict Ω))) hp1
-  have htot := hsum.trans (Finset.sum_le_sum fun i hi =>
+  have htot := hsum.trans (Finset.sum_le_sum fun i hi ↦
     (hpiece i hi))
   rw [Finset.sum_const, nsmul_eq_mul] at htot
   have hTt : T ≠ ∞ := by finiteness
@@ -194,8 +194,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- **Thin shells have small measure**: `μ(B(0, R) \ B(0, R - t)) → 0` as `t → 0⁺`. -/
 theorem tendsto_measure_ball_diff_ball (R : ℝ) :
-    Tendsto (fun t => μ (ball (0 : E) R \ ball 0 (R - t))) (𝓝[>] 0) (𝓝 0) := by
-  set S : ℕ → Set E := fun k => ball (0 : E) R \ ball 0 (R - 1 / ((k : ℝ) + 1))
+    Tendsto (fun t ↦ μ (ball (0 : E) R \ ball 0 (R - t))) (𝓝[>] 0) (𝓝 0) := by
+  set S : ℕ → Set E := fun k ↦ ball (0 : E) R \ ball 0 (R - 1 / ((k : ℝ) + 1))
   have hanti : Antitone S := by
     intro k l hkl
     refine sdiff_subset_sdiff_right (ball_subset_ball ?_)
@@ -203,7 +203,7 @@ theorem tendsto_measure_ball_diff_ball (R : ℝ) :
       one_div_le_one_div_of_le (by positivity) (by exact_mod_cast Nat.add_le_add_right hkl 1)
     linarith
   have hinter : (⋂ k, S k) = ∅ := by
-    refine eq_empty_of_forall_notMem fun z hz => ?_
+    refine eq_empty_of_forall_notMem fun z hz ↦ ?_
     have h0 := (mem_iInter.1 hz 0).1
     rw [mem_ball, dist_zero_right] at h0
     obtain ⟨k, hk⟩ := exists_nat_one_div_lt (sub_pos.2 h0)
@@ -211,7 +211,7 @@ theorem tendsto_measure_ball_diff_ball (R : ℝ) :
     rw [mem_ball, dist_zero_right] at this
     exact this (by linarith)
   have hlim := tendsto_measure_iInter_atTop (μ := μ)
-    (fun k => (measurableSet_ball.diff measurableSet_ball).nullMeasurableSet) hanti
+    (fun k ↦ (measurableSet_ball.diff measurableSet_ball).nullMeasurableSet) hanti
     ⟨0, (measure_mono sdiff_subset).trans_lt measure_ball_lt_top |>.ne⟩
   rw [hinter, measure_empty] at hlim
   rw [ENNReal.tendsto_nhds_zero]
@@ -226,7 +226,7 @@ omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
 `μ(B(z, R) \ B(z, R')) = μ(B(0, R) \ B(0, R'))`. -/
 theorem measure_ball_diff_ball_eq (z : E) (R R' : ℝ) :
     μ (ball z R \ ball z R') = μ (ball (0 : E) R \ ball 0 R') := by
-  have e : ball z R \ ball z R' = (fun w => -z + w) ⁻¹' (ball (0 : E) R \ ball 0 R') := by
+  have e : ball z R \ ball z R' = (fun w ↦ -z + w) ⁻¹' (ball (0 : E) R \ ball 0 R') := by
     ext w
     simp [mem_ball, dist_eq_norm, neg_add_eq_sub]
   rw [e, measure_preimage_add]
@@ -304,17 +304,17 @@ theorem enorm_coneAverage_sub_le {g : E → F} (hg : StronglyMeasurable g) {c : 
       integral_indicator measurableSet_ball, integral_indicator measurableSet_ball]
   -- pointwise, the difference of the indicators is carried by two shells
   have hptw : ∀ z, ‖X.indicator g z - X'.indicator g z‖ₑ ≤
-      Sh.indicator (fun z => ‖g z‖ₑ) z + Sh'.indicator (fun z => ‖g z‖ₑ) z := by
+      Sh.indicator (fun z ↦ ‖g z‖ₑ) z + Sh'.indicator (fun z ↦ ‖g z‖ₑ) z := by
     intro z
     have hd : dist (x + ρ • c) (x' + ρ • c) ≤ t := by rwa [dist_add_right]
     by_cases hX : z ∈ X <;> by_cases hX' : z ∈ X'
     · simp [indicator_of_mem hX, indicator_of_mem hX']
-    · have hSh : z ∈ Sh := ⟨hX, fun h => hX' (by
+    · have hSh : z ∈ Sh := ⟨hX, fun h ↦ hX' (by
         rw [mem_ball] at h ⊢
         linarith [dist_triangle z (x + ρ • c) (x' + ρ • c)])⟩
       rw [indicator_of_mem hX, indicator_of_notMem hX', sub_zero, indicator_of_mem hSh]
       exact le_self_add
-    · have hSh : z ∈ Sh' := ⟨hX', fun h => hX (by
+    · have hSh : z ∈ Sh' := ⟨hX', fun h ↦ hX (by
         rw [mem_ball] at h ⊢
         linarith [dist_triangle z (x' + ρ • c) (x + ρ • c), dist_comm (x + ρ • c) (x' + ρ • c)])⟩
       rw [indicator_of_notMem hX, indicator_of_mem hX', zero_sub, enorm_neg,
@@ -333,13 +333,13 @@ theorem enorm_coneAverage_sub_le {g : E → F} (hg : StronglyMeasurable g) {c : 
       measure_ball_diff_ball_eq, ENNReal.toReal_one, div_one] at h
     refine h.trans (mul_le_mul' ?_ le_rfl)
     exact eLpNorm_mono_measure _ (Measure.restrict_mono (sdiff_subset.trans (hsub w hw)) le_rfl)
-  have hmeas : Measurable (Sh.indicator fun z => ‖g z‖ₑ) :=
+  have hmeas : Measurable (Sh.indicator fun z ↦ ‖g z‖ₑ) :=
     hg.enorm.indicator (measurableSet_ball.diff measurableSet_ball)
   rw [hdiff, enorm_smul, hinv]
   refine mul_le_mul' le_rfl ?_
   calc ‖∫ z, (X.indicator g z - X'.indicator g z) ∂μ‖ₑ
       ≤ ∫⁻ z, ‖X.indicator g z - X'.indicator g z‖ₑ ∂μ := enorm_integral_le_lintegral_enorm _
-    _ ≤ ∫⁻ z, (Sh.indicator (fun z => ‖g z‖ₑ) z + Sh'.indicator (fun z => ‖g z‖ₑ) z) ∂μ :=
+    _ ≤ ∫⁻ z, (Sh.indicator (fun z ↦ ‖g z‖ₑ) z + Sh'.indicator (fun z ↦ ‖g z‖ₑ) z) ∂μ :=
         lintegral_mono hptw
     _ = ∫⁻ z in Sh, ‖g z‖ₑ ∂μ + ∫⁻ z in Sh', ‖g z‖ₑ ∂μ := by
         rw [lintegral_add_left hmeas, lintegral_indicator (measurableSet_ball.diff

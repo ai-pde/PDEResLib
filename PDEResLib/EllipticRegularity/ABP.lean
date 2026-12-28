@@ -82,12 +82,12 @@ theorem closedBall_subset_subdiff_abpContact {g : E → ℝ} (hg : ContinuousOn 
       {x | x ∈ abpContact g ∧ g x ≤ g x₀ / 2} := by
   intro ξ hξ
   have h13 : closedBall (0 : E) 1 ⊆ ball 0 3 := closedBall_subset_ball (by norm_num)
-  have hD : ∀ x ∈ ball (0 : E) 3, ∀ y ∈ ball (0 : E) 3, dist x y ≤ 6 := fun x hx y hy => by
+  have hD : ∀ x ∈ ball (0 : E) 3, ∀ y ∈ ball (0 : E) 3, dist x y ≤ 6 := fun x hx y hy ↦ by
     rw [mem_ball_zero_iff] at hx hy
     linarith [dist_le_norm_add_norm x y]
   have hξ' : ξ ∈ ball (0 : E) (-g x₀ / 6) := closedBall_subset_ball (by linarith) hξ
   obtain ⟨x, ⟨hxK, hΓx, hgx⟩, hsupp⟩ := ball_subset_subdiff_contact (isCompact_closedBall 0 1) h13
-    hD hg (fun y hy => hg0 y hy.1 fun h => hy.2 (ball_subset_closedBall h))
+    hD hg (fun y hy ↦ hg0 y hy.1 fun h ↦ hy.2 (ball_subset_closedBall h))
     (ball_subset_closedBall hx₀) (neg_neg _).symm hξ'
   refine ⟨x, ⟨⟨mem_ball_one_of_neg hg0 hxK hgx, hΓx, hgx⟩, ?_⟩, hsupp⟩
   have hx₀3 := h13 (ball_subset_closedBall hx₀)
@@ -106,7 +106,7 @@ theorem closedBall_subset_subdiff_abpContact {g : E → ℝ} (hg : ContinuousOn 
 theorem isClosed_abpContact_le {g : E → ℝ} (hg : ContinuousOn g (closedBall 0 1))
     (hg0 : ∀ y ∈ ball (0 : E) 3, y ∉ ball (0 : E) 1 → 0 ≤ g y) {m : ℝ} (hm : m < 0) :
     IsClosed {x | x ∈ abpContact g ∧ g x ≤ m} := by
-  have hc : ContinuousOn (fun x => (convexEnvelope (ball 0 3) g x - g x, g x))
+  have hc : ContinuousOn (fun x ↦ (convexEnvelope (ball 0 3) g x - g x, g x))
       (closedBall (0 : E) 1) :=
     ((continuousOn_convexEnvelope_closedBall hg hg0).sub hg).prodMk hg
   convert hc.preimage_isClosed_of_isClosed isClosed_closedBall
@@ -178,12 +178,12 @@ theorem abp_cover (hd : 0 < d) :
   rcases le_or_gt 0 (g x₀) with h | h
   · rw [max_eq_right (by linarith), ENNReal.ofReal_zero, zero_pow hd.ne']
     exact bot_le
-  have hs : ∀ i, ball (x i) (2 * r i) ⊆ ball 0 3 := fun i => ball_subset_ball' <| by
+  have hs : ∀ i, ball (x i) (2 * r i) ⊆ ball 0 3 := fun i ↦ ball_subset_ball' <| by
     have := mem_ball_zero_iff.1 (hx i)
     rw [dist_zero_right]
     linarith [hr1 i]
   have key := ofReal_pow_le_tsum_of_cover (by linarith : 0 ≤ -g x₀ / 7)
-    ((closedBall_subset_subdiff_abpContact hg hg0 hx₀ h).trans (subdiff_mono fun y hy => hy.1))
+    ((closedBall_subset_subdiff_abpContact hg hg0 hx₀ h).trans (subdiff_mono fun y hy ↦ hy.1))
     x ξ r A hr hs hsupp hpinch hcov
   rw [max_eq_left (by linarith)]
   calc ENNReal.ofReal (-g x₀) ^ d = ENNReal.ofReal (7 ^ d) * ENNReal.ofReal (-g x₀ / 7) ^ d := by
@@ -199,14 +199,14 @@ theorem le_setLIntegral_of_cthickening {K c : ℝ≥0∞} (hc : c ≠ ∞) {F : 
     {ψ : E → ℝ≥0∞} (hψ : ∫⁻ y, ψ y ≠ ∞)
     (h : ∀ δ > 0, K ≤ c * ∫⁻ y in cthickening δ F, ψ y) : K ≤ c * ∫⁻ y in F, ψ y := by
   have hν : ∀ S, MeasurableSet S → volume.withDensity ψ S = ∫⁻ y in S, ψ y :=
-    fun S hS => withDensity_apply _ hS
+    fun S hS ↦ withDensity_apply _ hS
   have ht := tendsto_measure_cthickening_of_isClosed (μ := volume.withDensity ψ)
     ⟨1, one_pos, by
       rw [hν _ isClosed_cthickening.measurableSet]
       exact ne_top_of_le_ne_top hψ (setLIntegral_le_lintegral _ _)⟩ hF
   rw [hν F hF.measurableSet] at ht
   refine ge_of_tendsto (ENNReal.Tendsto.const_mul (ht.mono_left nhdsWithin_le_nhds) (Or.inr hc))
-    (eventually_nhdsWithin_of_forall (s := Set.Ioi (0 : ℝ)) fun δ hδ => ?_)
+    (eventually_nhdsWithin_of_forall (s := Set.Ioi (0 : ℝ)) fun δ hδ ↦ ?_)
   rw [hν _ isClosed_cthickening.measurableSet]
   exact h δ hδ
 
@@ -216,25 +216,25 @@ theorem le_setLIntegral_of_add {K c : ℝ≥0∞} (hc : c ≠ ∞) {F : Set E} (
     (hFfin : volume F ≠ ∞) {f : E → ℝ} (hf : ContinuousOn f F) {B : ℝ} (hB : ∀ y ∈ F, f y ≤ B)
     (h : ∀ ε > 0, K ≤ c * ∫⁻ y in F, ENNReal.ofReal (f y + ε) ^ d) :
     K ≤ c * ∫⁻ y in F, ENNReal.ofReal (f y) ^ d := by
-  have hpw : Continuous fun t : ℝ => ENNReal.ofReal t ^ d :=
+  have hpw : Continuous fun t : ℝ ↦ ENNReal.ofReal t ^ d :=
     (ENNReal.continuous_pow d).comp ENNReal.continuous_ofReal
-  have hε0 : ∀ n : ℕ, (0 : ℝ) < 1 / ((n : ℝ) + 1) := fun n => by positivity
-  have hε1 : ∀ n : ℕ, 1 / ((n : ℝ) + 1) ≤ 1 := fun n =>
+  have hε0 : ∀ n : ℕ, (0 : ℝ) < 1 / ((n : ℝ) + 1) := fun n ↦ by positivity
+  have hε1 : ∀ n : ℕ, 1 / ((n : ℝ) + 1) ≤ 1 := fun n ↦
     (div_le_one (by positivity)).2 (by linarith [n.cast_nonneg (α := ℝ)])
-  have hDCT : Tendsto (fun n : ℕ => ∫⁻ y in F, ENNReal.ofReal (f y + 1 / ((n : ℝ) + 1)) ^ d)
+  have hDCT : Tendsto (fun n : ℕ ↦ ∫⁻ y in F, ENNReal.ofReal (f y + 1 / ((n : ℝ) + 1)) ^ d)
       atTop (𝓝 (∫⁻ y in F, ENNReal.ofReal (f y) ^ d)) := by
-    refine tendsto_lintegral_of_dominated_convergence' (fun _ => ENNReal.ofReal (B + 1) ^ d)
-      (fun n => (hpw.comp_continuousOn (hf.add continuousOn_const)).aemeasurable hF)
-      (fun n => ae_restrict_of_forall_mem hF fun y hy => ?_) ?_ ?_
+    refine tendsto_lintegral_of_dominated_convergence' (fun _ ↦ ENNReal.ofReal (B + 1) ^ d)
+      (fun n ↦ (hpw.comp_continuousOn (hf.add continuousOn_const)).aemeasurable hF)
+      (fun n ↦ ae_restrict_of_forall_mem hF fun y hy ↦ ?_) ?_ ?_
     · exact pow_le_pow_left₀ (by positivity)
         (ENNReal.ofReal_le_ofReal (by linarith [hB y hy, hε1 n])) d
     · rw [lintegral_const, Measure.restrict_apply MeasurableSet.univ, Set.univ_inter]
       exact ENNReal.mul_ne_top (ENNReal.pow_ne_top ENNReal.ofReal_ne_top) hFfin
-    · refine Eventually.of_forall fun y => ?_
+    · refine Eventually.of_forall fun y ↦ ?_
       have h0 := (tendsto_const_nhds (x := f y)).add tendsto_one_div_add_atTop_nhds_zero_nat
       rw [add_zero] at h0
       exact (hpw.tendsto (f y)).comp h0
-  exact ge_of_tendsto' (ENNReal.Tendsto.const_mul hDCT (Or.inr hc)) fun n => h _ (hε0 n)
+  exact ge_of_tendsto' (ENNReal.Tendsto.const_mul hDCT (Or.inr hc)) fun n ↦ h _ (hε0 n)
 
 /-- **Covering step of the integral form.** Under the pinching hypothesis, for all `ε, δ > 0`,
 `(−g x₀/7)^d |B₁| ≤ 6^d ∫_{N_δ(F)} 1_{B̄₁} (a⁺ + ε)^d`, where `F = {x ∈ contact | g x ≤ g x₀/2}`.
@@ -252,7 +252,7 @@ theorem abp_integral_cover {g a : E → ℝ} (hg : ContinuousOn g (closedBall 0 
     {x₀ : E} (hx₀ : x₀ ∈ ball (0 : E) 1) (hgx₀ : g x₀ < 0) {ε δ : ℝ} (hε : 0 < ε) (hδ : 0 < δ) :
     ENNReal.ofReal (-g x₀ / 7) ^ d * volume (ball (0 : E) 1) ≤ ENNReal.ofReal 6 ^ d *
       ∫⁻ y in cthickening δ {x | x ∈ abpContact g ∧ g x ≤ g x₀ / 2},
-        (closedBall (0 : E) 1).indicator (fun y => ENNReal.ofReal (max (a y) 0 + ε) ^ d) y := by
+        (closedBall (0 : E) 1).indicator (fun y ↦ ENNReal.ofReal (max (a y) 0 + ε) ^ d) y := by
   set Γ := convexEnvelope (ball (0 : E) 3) g
   set F := {x | x ∈ abpContact g ∧ g x ≤ g x₀ / 2}
   set F' := {x | x ∈ F ∧ ∃ ξ : E, ∀ y ∈ ball (0 : E) 3, Γ x + ⟪ξ, y - x⟫ ≤ Γ y}
@@ -262,7 +262,7 @@ theorem abp_integral_cover {g a : E → ℝ} (hg : ContinuousOn g (closedBall 0 
     exact ⟨x, ⟨hxF, η, hsupp⟩, hsupp⟩
   obtain ⟨η₀, hη₀, hunif⟩ := Metric.uniformContinuousOn_iff.1
     ((isCompact_closedBall (0 : E) 1).uniformContinuousOn_of_continuous ha) (ε / 2) (by positivity)
-  choose! ξ hξ using fun x (hx : x ∈ F') => hx.2
+  choose! ξ hξ using fun x (hx : x ∈ F') ↦ hx.2
   -- admissible radii: small, inside `B₁`, below the modulus of continuity, and pinched at `6ρ`
   have hrad : ∀ x ∈ F', ∃ ρ : ℝ, 0 < ρ ∧ ρ ≤ δ ∧ ball x (4 * (6 * ρ)) ⊆ ball 0 1 ∧
       4 * (6 * ρ) < η₀ ∧ ∀ A : ℝ, (∀ z ∈ ball x (4 * (6 * ρ)), a z ≤ A) →
@@ -283,26 +283,26 @@ theorem abp_integral_cover {g a : E → ℝ} (hg : ContinuousOn g (closedBall 0 
     linarith
   choose! ρ hρ using hrad
   obtain ⟨u, huF', hdisj, hcov⟩ := Vitali.exists_disjoint_subfamily_covering_enlargement_closedBall
-    F' id ρ δ (fun x hx => (hρ x hx).2.1) 5 (by norm_num)
-  have hmem : ∀ i : u, (i : E) ∈ F' := fun i => huF' i.2
-  have hcount : u.Countable := (hdisj.mono fun _ => ball_subset_closedBall).countable_of_isOpen
-    (fun _ _ => isOpen_ball) fun b hb => nonempty_ball.2 (hρ b (huF' hb)).1
+    F' id ρ δ (fun x hx ↦ (hρ x hx).2.1) 5 (by norm_num)
+  have hmem : ∀ i : u, (i : E) ∈ F' := fun i ↦ huF' i.2
+  have hcount : u.Countable := (hdisj.mono fun _ ↦ ball_subset_closedBall).countable_of_isOpen
+    (fun _ _ ↦ isOpen_ball) fun b hb ↦ nonempty_ball.2 (hρ b (huF' hb)).1
   have : Countable u := hcount.to_subtype
   -- the covering bound applied to the Vitali subfamily
   have hsum := ofReal_pow_le_tsum_of_cover (by linarith : 0 ≤ -g x₀ / 7) hslopes
-    (fun i : u => (i : E)) (fun i => ξ i) (fun i => 6 * ρ i) (fun i => a i + ε / 2)
-    (fun i => by have := (hρ i (hmem i)).1; positivity)
-    (fun i => (ball_subset_ball (by linarith [(hρ i (hmem i)).1])).trans
+    (fun i : u ↦ (i : E)) (fun i ↦ ξ i) (fun i ↦ 6 * ρ i) (fun i ↦ a i + ε / 2)
+    (fun i ↦ by have := (hρ i (hmem i)).1; positivity)
+    (fun i ↦ (ball_subset_ball (by linarith [(hρ i (hmem i)).1])).trans
       ((hρ i (hmem i)).2.2.1.trans (ball_subset_ball (by norm_num))))
-    (fun i => hξ i (hmem i))
-    (fun i => (hρ i (hmem i)).2.2.2.2 _ fun z hz => by
+    (fun i ↦ hξ i (hmem i))
+    (fun i ↦ (hρ i (hmem i)).2.2.2.2 _ fun z hz ↦ by
       obtain ⟨-, -, hball, hη, -⟩ := hρ i (hmem i)
       have := hunif z (ball_subset_closedBall (hball hz)) i
         (ball_subset_closedBall (hball (mem_ball_self (by linarith [(hρ i (hmem i)).1]))))
         ((mem_ball.1 hz).trans hη)
       rw [Real.dist_eq, abs_lt] at this
       linarith)
-    (fun x hx => by
+    (fun x hx ↦ by
       obtain ⟨b, hb, hsub⟩ := hcov x hx
       refine Set.mem_iUnion.2 ⟨⟨b, hb⟩, ?_⟩
       exact closedBall_subset_ball (by linarith [(hρ b (huF' hb)).1])
@@ -310,7 +310,7 @@ theorem abp_integral_cover {g a : E → ℝ} (hg : ContinuousOn g (closedBall 0 
   -- each Vitali term is controlled by the integral over its (disjoint) core
   have hterm : ∀ i : u, ENNReal.ofReal ((a i + ε / 2) * (6 * ρ i)) ^ d * volume (ball (0 : E) 1)
       ≤ ENNReal.ofReal 6 ^ d * ∫⁻ y in ball (i : E) (ρ i),
-        (closedBall (0 : E) 1).indicator (fun y => ENNReal.ofReal (max (a y) 0 + ε) ^ d) y := by
+        (closedBall (0 : E) 1).indicator (fun y ↦ ENNReal.ofReal (max (a y) 0 + ε) ^ d) y := by
     intro i
     obtain ⟨hρ0, -, hball, hη, -⟩ := hρ i (hmem i)
     have hvol : volume (ball (i : E) (ρ i)) = ENNReal.ofReal (ρ i) ^ d * volume (ball (0 : E) 1) := by
@@ -318,9 +318,9 @@ theorem abp_integral_cover {g a : E → ℝ} (hg : ContinuousOn g (closedBall 0 
         ENNReal.ofReal_pow hρ0.le]
     have hlow : ENNReal.ofReal (a i + ε / 2) ^ d * volume (ball (i : E) (ρ i)) ≤
         ∫⁻ y in ball (i : E) (ρ i),
-          (closedBall (0 : E) 1).indicator (fun y => ENNReal.ofReal (max (a y) 0 + ε) ^ d) y := by
+          (closedBall (0 : E) 1).indicator (fun y ↦ ENNReal.ofReal (max (a y) 0 + ε) ^ d) y := by
       rw [← setLIntegral_const]
-      refine lintegral_mono_ae (ae_restrict_of_forall_mem measurableSet_ball fun y hy => ?_)
+      refine lintegral_mono_ae (ae_restrict_of_forall_mem measurableSet_ball fun y hy ↦ ?_)
       have hy1 : y ∈ ball (0 : E) 1 := hball (ball_subset_ball (by linarith) hy)
       have := hunif i (ball_subset_closedBall (hball (mem_ball_self (by positivity)))) y
         (ball_subset_closedBall hy1)
@@ -335,11 +335,11 @@ theorem abp_integral_cover {g a : E → ℝ} (hg : ContinuousOn g (closedBall 0 
           rw [hvol, ENNReal.ofReal_mul' (by positivity), ENNReal.ofReal_mul (by norm_num)]
           ring
       _ ≤ _ := by gcongr
-  have hdisj' : Pairwise (Function.onFun Disjoint fun i : u => ball (i : E) (ρ i)) := fun i j hij =>
+  have hdisj' : Pairwise (Function.onFun Disjoint fun i : u ↦ ball (i : E) (ρ i)) := fun i j hij ↦
     (hdisj i.2 j.2 (Subtype.coe_injective.ne hij)).mono ball_subset_closedBall
       ball_subset_closedBall
   have hunion : (⋃ i : u, ball (i : E) (ρ i)) ⊆ cthickening δ F :=
-    Set.iUnion_subset fun i y hy => mem_cthickening_of_dist_le y i δ F (hmem i).1
+    Set.iUnion_subset fun i y hy ↦ mem_cthickening_of_dist_le y i δ F (hmem i).1
       ((mem_ball.1 hy).le.trans (hρ i (hmem i)).2.1)
   calc ENNReal.ofReal (-g x₀ / 7) ^ d * volume (ball (0 : E) 1)
       ≤ (∑' i : u, ENNReal.ofReal ((a i + ε / 2) * (6 * ρ i)) ^ d) * volume (ball (0 : E) 1) := by
@@ -347,11 +347,11 @@ theorem abp_integral_cover {g a : E → ℝ} (hg : ContinuousOn g (closedBall 0 
     _ = ∑' i : u, ENNReal.ofReal ((a i + ε / 2) * (6 * ρ i)) ^ d * volume (ball (0 : E) 1) :=
         ENNReal.tsum_mul_right.symm
     _ ≤ ∑' i : u, ENNReal.ofReal 6 ^ d * ∫⁻ y in ball (i : E) (ρ i),
-          (closedBall (0 : E) 1).indicator (fun y => ENNReal.ofReal (max (a y) 0 + ε) ^ d) y :=
+          (closedBall (0 : E) 1).indicator (fun y ↦ ENNReal.ofReal (max (a y) 0 + ε) ^ d) y :=
         ENNReal.tsum_le_tsum hterm
     _ = ENNReal.ofReal 6 ^ d * ∫⁻ y in ⋃ i : u, ball (i : E) (ρ i),
-          (closedBall (0 : E) 1).indicator (fun y => ENNReal.ofReal (max (a y) 0 + ε) ^ d) y := by
-        rw [ENNReal.tsum_mul_left, lintegral_iUnion (fun _ => measurableSet_ball) hdisj']
+          (closedBall (0 : E) 1).indicator (fun y ↦ ENNReal.ofReal (max (a y) 0 + ε) ^ d) y := by
+        rw [ENNReal.tsum_mul_left, lintegral_iUnion (fun _ ↦ measurableSet_ball) hdisj']
     _ ≤ _ := by gcongr
 
 variable (d) in
@@ -367,7 +367,7 @@ theorem abp_integral (hd : 0 < d) :
             convexEnvelope (ball 0 3) g x₀ + ⟪ξ₀, y - x₀⟫ + A * r ^ 2) →
       ∀ x₀ ∈ ball (0 : E) 1,
         ENNReal.ofReal (max (-g x₀) 0) ≤
-          ENNReal.ofReal C * eLpNorm (fun y => max (a y) 0) d (volume.restrict (abpContact g)) := by
+          ENNReal.ofReal C * eLpNorm (fun y ↦ max (a y) 0) d (volume.restrict (abpContact g)) := by
   set ω := volume (ball (0 : E) 1)
   have hω0 : ω ≠ 0 := (measure_ball_pos volume (0 : E) one_pos).ne'
   have hωt : ω ≠ ∞ := measure_ball_lt_top.ne
@@ -384,7 +384,7 @@ theorem abp_integral (hd : 0 < d) :
     exact bot_le
   set F := {x | x ∈ abpContact g ∧ g x ≤ g x₀ / 2}
   have hF : IsClosed F := isClosed_abpContact_le hg hg0 (by linarith)
-  have hFB : F ⊆ closedBall 0 1 := fun x hx => ball_subset_closedBall hx.1.1
+  have hFB : F ⊆ closedBall 0 1 := fun x hx ↦ ball_subset_closedBall hx.1.1
   obtain ⟨B, hB⟩ := (isCompact_closedBall (0 : E) 1).bddAbove_image ha
   have h6 : ENNReal.ofReal 6 ^ d ≠ ∞ := ENNReal.pow_ne_top ENNReal.ofReal_ne_top
   -- the two limits `δ → 0` and `ε → 0`
@@ -393,22 +393,22 @@ theorem abp_integral (hd : 0 < d) :
     refine le_setLIntegral_of_add h6 hF.measurableSet
       (measure_ne_top_of_subset hFB measure_closedBall_lt_top.ne)
       ((continuous_id.max continuous_const).comp_continuousOn (ha.mono hFB)) (B := max B 0)
-      (fun y hy => max_le_max (hB ⟨y, hFB hy, rfl⟩) le_rfl) fun ε hε => ?_
+      (fun y hy ↦ max_le_max (hB ⟨y, hFB hy, rfl⟩) le_rfl) fun ε hε ↦ ?_
     have hfin : ∫⁻ y, (closedBall (0 : E) 1).indicator
-        (fun y => ENNReal.ofReal (max (a y) 0 + ε) ^ d) y ≠ ∞ := by
+        (fun y ↦ ENNReal.ofReal (max (a y) 0 + ε) ^ d) y ≠ ∞ := by
       rw [lintegral_indicator measurableSet_closedBall]
       refine ne_top_of_le_ne_top (b := ∫⁻ _ in closedBall (0 : E) 1,
         ENNReal.ofReal (max B 0 + ε) ^ d) ?_
-        (lintegral_mono_ae (ae_restrict_of_forall_mem measurableSet_closedBall fun y hy => ?_))
+        (lintegral_mono_ae (ae_restrict_of_forall_mem measurableSet_closedBall fun y hy ↦ ?_))
       · rw [setLIntegral_const]
         exact ENNReal.mul_ne_top (ENNReal.pow_ne_top ENNReal.ofReal_ne_top)
           measure_closedBall_lt_top.ne
       · exact pow_le_pow_left₀ (by positivity) (ENNReal.ofReal_le_ofReal
           (by linarith [max_le_max (hB ⟨y, hy, rfl⟩) (le_refl (0 : ℝ))])) d
     have := le_setLIntegral_of_cthickening h6 hF hfin
-      fun δ hδ => abp_integral_cover hg hg0 ha hpinch hx₀ h hε hδ
+      fun δ hδ ↦ abp_integral_cover hg hg0 ha hpinch hx₀ h hε hδ
     rwa [setLIntegral_congr_fun hF.measurableSet
-      (fun y hy => Set.indicator_of_mem (hFB hy) _)] at this
+      (fun y hy ↦ Set.indicator_of_mem (hFB hy) _)] at this
   have key2 : ENNReal.ofReal (-g x₀) ^ d * ω ≤
       42 ^ d * ∫⁻ y in abpContact g, ENNReal.ofReal (max (a y) 0) ^ d := by
     calc ENNReal.ofReal (-g x₀) ^ d * ω
@@ -418,18 +418,18 @@ theorem abp_integral (hd : 0 < d) :
       _ ≤ ENNReal.ofReal 7 ^ d * (ENNReal.ofReal 6 ^ d *
             ∫⁻ y in abpContact g, ENNReal.ofReal (max (a y) 0) ^ d) := by
           gcongr (ENNReal.ofReal 7) ^ d * ?_
-          exact key.trans (by gcongr; exact fun x (hx : x ∈ F) => hx.1)
+          exact key.trans (by gcongr; exact fun x (hx : x ∈ F) ↦ hx.1)
       _ = _ := by
           rw [← mul_assoc, ← mul_pow, ← ENNReal.ofReal_mul (by norm_num)]
           norm_num
   -- `d`-th powers: `‖a⁺‖_d^d = ∫ (a⁺)^d` and `c^d = 42^d / |B₁|`
-  have hN : eLpNorm (fun y => max (a y) 0) d (volume.restrict (abpContact g)) ^ d =
+  have hN : eLpNorm (fun y ↦ max (a y) 0) d (volume.restrict (abpContact g)) ^ d =
       ∫⁻ y in abpContact g, ENNReal.ofReal (max (a y) 0) ^ d := by
     have hm : AEStronglyMeasurable a (volume.restrict (abpContact g)) :=
       (ha.aestronglyMeasurable measurableSet_closedBall).mono_measure
-        (Measure.restrict_mono_set _ fun _ hy => ball_subset_closedBall hy.1)
-    have hmax : Continuous (fun r : ℝ => max r 0) := continuous_id.max continuous_const
-    have := eLpNorm_nnreal_pow_eq_lintegral (f := fun y => max (a y) 0)
+        (Measure.restrict_mono_set _ fun _ hy ↦ ball_subset_closedBall hy.1)
+    have hmax : Continuous (fun r : ℝ ↦ max r 0) := continuous_id.max continuous_const
+    have := eLpNorm_nnreal_pow_eq_lintegral (f := fun y ↦ max (a y) 0)
       (μ := volume.restrict (abpContact g)) (p := (d : ℝ≥0)) (by exact_mod_cast hd.ne')
       (hmax.comp_aestronglyMeasurable hm)
     simp only [ENNReal.coe_natCast, NNReal.coe_natCast, ENNReal.rpow_natCast] at this

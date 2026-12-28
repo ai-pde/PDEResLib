@@ -977,14 +977,14 @@ private def exportAPI (names : Array Name) : CommandElabM Unit := liftTermElabM 
     let signature ← PrettyPrinter.ppSignature name
     let info ← getConstInfo name
     let used := info.getUsedConstantsAsSet
-    let externalNames := info.type.getUsedConstants.filter fun n => Id.run do
+    let externalNames := info.type.getUsedConstants.filter fun n ↦ Id.run do
       let some i := env.getModuleIdxFor? n | return false
       return !(Name.isPrefixOf `PDEResLib env.allImportedModuleNames[i.toNat]!)
     entries := entries.push <| Json.mkObj [
       ("name", toJson name), ("module", toJson mod), ("doc", toJson doc),
       ("signature", toJson (signature.fmt.pretty 90)),
       ("constructors", toJson (if info.isInductive then info.inductiveVal!.ctors else [])),
-      ("external", toJson externalNames), ("uses", toJson (used.toList.filter fun n => n != name && selected.contains n))]
+      ("external", toJson externalNames), ("uses", toJson (used.toList.filter fun n ↦ n != name && selected.contains n))]
   if let some path ← IO.getEnv "PDE_DOCS_CATALOG" then
     IO.FS.writeFile path (Json.arr entries).compress
 

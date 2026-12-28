@@ -90,8 +90,8 @@ theorem addHaar_diff_setOf_differentiableAt_eq_zero {E' : Type*} [NormedAddCommG
     μ (s \ {x | DifferentiableAt ℝ T x}) = 0 := by
   have h := hT.ae_differentiableAt_of_isOpen (μ := μ) hU
   rw [ae_iff] at h
-  refine measure_mono_null (fun x hx => ?_) h
-  exact fun hx' => hx.2 (hx' (hsU hx.1))
+  refine measure_mono_null (fun x hx ↦ ?_) h
+  exact fun hx' ↦ hx.2 (hx' (hsU hx.1))
 
 /-- The differentiability points of a map Lipschitz on an open set `U` have full measure in every
 `s ⊆ U`. -/
@@ -99,9 +99,9 @@ private theorem inter_differentiableAt_ae_eq {T : E → E} {U s : Set E} (hU : I
     {L : ℝ≥0} (hT : LipschitzOnWith L T U) (hsU : s ⊆ U) :
     (s ∩ {x | DifferentiableAt ℝ T x} : Set E) =ᵐ[μ] s := by
   refine ae_eq_set.2 ⟨by rw [sdiff_eq_empty.2 inter_subset_left, measure_empty], ?_⟩
-  refine measure_mono_null (fun x hx => ?_)
+  refine measure_mono_null (fun x hx ↦ ?_)
     (addHaar_diff_setOf_differentiableAt_eq_zero (μ := μ) hU hT hsU)
-  exact ⟨hx.1, fun h => hx.2 ⟨hx.1, h⟩⟩
+  exact ⟨hx.1, fun h ↦ hx.2 ⟨hx.1, h⟩⟩
 
 /-- Images of the full-measure set of differentiability points: `T '' (s ∩ D) = T '' s` up to a
 null set, by Lusin (N). -/
@@ -109,10 +109,10 @@ private theorem image_inter_differentiableAt_ae_eq {T : E → E} {U s : Set E} (
     {L : ℝ≥0} (hT : LipschitzOnWith L T U) (hsU : s ⊆ U) :
     T '' (s ∩ {x | DifferentiableAt ℝ T x}) =ᵐ[μ] T '' s := by
   refine ae_eq_set.2 ⟨by rw [sdiff_eq_empty.2 (image_mono inter_subset_left), measure_empty], ?_⟩
-  refine measure_mono_null (fun y hy => ?_) (addHaar_image_eq_zero_of_lipschitzOnWith
+  refine measure_mono_null (fun y hy ↦ ?_) (addHaar_image_eq_zero_of_lipschitzOnWith
     (hT.mono (sdiff_subset.trans hsU)) (addHaar_diff_setOf_differentiableAt_eq_zero hU hT hsU))
   obtain ⟨⟨x, hxs, rfl⟩, hy⟩ := hy
-  exact ⟨x, ⟨hxs, fun hx => hy ⟨x, ⟨hxs, hx⟩, rfl⟩⟩, rfl⟩
+  exact ⟨x, ⟨hxs, fun hx ↦ hy ⟨x, ⟨hxs, hx⟩, rfl⟩⟩, rfl⟩
 
 /-! ### The area formula for injective Lipschitz maps -/
 
@@ -133,7 +133,7 @@ theorem lintegral_image_eq_lintegral_abs_det_fderiv_mul_of_lipschitzOnWith (hU :
   rw [← setLIntegral_congr (image_inter_differentiableAt_ae_eq hU hT hsU),
     ← setLIntegral_congr (inter_differentiableAt_ae_eq hU hT hsU),
     lintegral_image_eq_lintegral_abs_det_fderiv_mul μ hD
-      (fun x hx => hx.2.hasFDerivAt.hasFDerivWithinAt) (hinj.mono inter_subset_left)]
+      (fun x hx ↦ hx.2.hasFDerivAt.hasFDerivWithinAt) (hinj.mono inter_subset_left)]
 
 /-- **Change of variables for injective Lipschitz maps**, Bochner integrals: under the hypotheses
 of `lintegral_image_eq_lintegral_abs_det_fderiv_mul_of_lipschitzOnWith`, for every `g : E → F`,
@@ -147,7 +147,7 @@ theorem integral_image_eq_integral_abs_det_fderiv_smul_of_lipschitzOnWith {F : T
   rw [← setIntegral_congr_set (image_inter_differentiableAt_ae_eq hU hT hsU),
     ← setIntegral_congr_set (inter_differentiableAt_ae_eq hU hT hsU),
     integral_image_eq_integral_abs_det_fderiv_smul μ hD
-      (fun x hx => hx.2.hasFDerivAt.hasFDerivWithinAt) (hinj.mono inter_subset_left)]
+      (fun x hx ↦ hx.2.hasFDerivAt.hasFDerivWithinAt) (hinj.mono inter_subset_left)]
 
 /-- **Measure of the image of an injective Lipschitz map**:
 `μ (T '' s) = ∫⁻_s |det DT| dμ` for measurable `s ⊆ U`, `T` Lipschitz on the open `U` and
@@ -192,9 +192,9 @@ theorem addHaar_image_le_of_lipschitzOnWith (hU : IsOpen U) (hT : LipschitzOnWit
     _ = μ (T '' D) := by rw [hnull, add_zero]
     _ ≤ ∫⁻ x in D, ENNReal.ofReal |(fderiv ℝ T x).det| ∂μ :=
         addHaar_image_le_lintegral_abs_det_fderiv μ hD
-          fun x hx => hx.2.hasFDerivAt.hasFDerivWithinAt
+          fun x hx ↦ hx.2.hasFDerivAt.hasFDerivWithinAt
     _ ≤ ∫⁻ _ in D, ENNReal.ofReal ((L : ℝ) ^ finrank ℝ E) ∂μ :=
-        setLIntegral_mono' hD fun x hx => ENNReal.ofReal_le_ofReal
+        setLIntegral_mono' hD fun x hx ↦ ENNReal.ofReal_le_ofReal
           (abs_det_fderiv_le_of_lipschitzOnWith hU hT (hx.1.2))
     _ ≤ ENNReal.ofReal ((L : ℝ) ^ finrank ℝ E) * μ A := by
         rw [setLIntegral_const, ← hμA']
@@ -220,7 +220,7 @@ theorem ae_inv_pow_le_abs_det_fderiv_of_leftInvOn (hU : IsOpen U) (hV : IsOpen V
     (addHaar_diff_setOf_differentiableAt_eq_zero (μ := μ) hV hS subset_rfl)
   have hS' : ∀ᵐ x ∂μ, x ∈ U → DifferentiableAt ℝ S (T x) := by
     rw [ae_iff]
-    refine measure_mono_null (fun x hx => ?_) h0
+    refine measure_mono_null (fun x hx ↦ ?_) h0
     simp only [mem_setOf_eq, Classical.not_imp] at hx
     exact ⟨T x, ⟨hmaps hx.1, hx.2⟩, hleft hx.1⟩
   filter_upwards [hT.ae_differentiableAt_of_isOpen (μ := μ) hU, hS'] with x hTx hSx hx
@@ -234,7 +234,7 @@ theorem addHaar_inter_preimage_eq_zero_of_leftInvOn (hS : LipschitzOnWith L' S V
     μ (U ∩ T ⁻¹' N) = 0 := by
   have h0 := addHaar_image_eq_zero_of_lipschitzOnWith (μ := μ) (hS.mono inter_subset_right)
     (measure_mono_null (inter_subset_left (t := V)) hN)
-  refine measure_mono_null (fun x hx => ?_) h0
+  refine measure_mono_null (fun x hx ↦ ?_) h0
   exact ⟨T x, ⟨hx.2, hmaps hx.1⟩, hleft hx.1⟩
 
 /-- **Domination for bi-Lipschitz maps**: if `T` is continuous on the open set `U` with
@@ -250,7 +250,7 @@ theorem map_restrict_le_of_leftInvOn_of_lipschitzOnWith (hU : IsOpen U) (hV : Is
     Measure.restrict_apply' hU.measurableSet, Measure.smul_apply, smul_eq_mul,
     Measure.restrict_apply ht]
   calc μ (T ⁻¹' t ∩ U) ≤ μ (S '' (t ∩ V)) :=
-        measure_mono fun x hx => ⟨T x, ⟨hx.1, hmaps hx.2⟩, hleft hx.2⟩
+        measure_mono fun x hx ↦ ⟨T x, ⟨hx.1, hmaps hx.2⟩, hleft hx.2⟩
     _ ≤ _ := addHaar_image_le_of_lipschitzOnWith hV hS inter_subset_right
 
 /-- **Reverse domination for Lipschitz maps**: if `T` is `L`-Lipschitz on the open set `U`, then

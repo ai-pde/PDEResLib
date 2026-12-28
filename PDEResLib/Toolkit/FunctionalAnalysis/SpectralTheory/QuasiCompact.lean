@@ -74,7 +74,7 @@ private theorem qc_compact (hC : IsCompactOperator C) (z : ℂ) :
   hC.clm_comp (resolvent V z)
 
 private theorem qc_isPreconnected {r : ℝ} (hr : 0 ≤ r) : IsPreconnected {z : ℂ | r < ‖z‖} := by
-  have himg : (fun p : ℝ × ℝ => (p.1 : ℂ) * Complex.exp (p.2 * Complex.I)) ''
+  have himg : (fun p : ℝ × ℝ ↦ (p.1 : ℂ) * Complex.exp (p.2 * Complex.I)) ''
       (Set.Ioi r ×ˢ Set.univ) = {z : ℂ | r < ‖z‖} := by
     ext z
     constructor
@@ -89,8 +89,8 @@ private theorem qc_isPreconnected {r : ℝ} (hr : 0 ≤ r) : IsPreconnected {z :
   exact (isPreconnected_Ioi.prod isPreconnected_univ).image _ (by fun_prop)
 
 private theorem qc_analytic (hV : ‖V‖ < r) :
-    AnalyticOnNhd ℂ (fun z => resolvent V z * C) {z : ℂ | r < ‖z‖} := by
-  refine DifferentiableOn.analyticOnNhd (fun z hz => ?_)
+    AnalyticOnNhd ℂ (fun z ↦ resolvent V z * C) {z : ℂ | r < ‖z‖} := by
+  refine DifferentiableOn.analyticOnNhd (fun z hz ↦ ?_)
     (isOpen_lt continuous_const continuous_norm)
   have hzρ : z ∈ resolventSet ℂ V := qc_mem_resolventSet (lt_trans hV hz)
   exact ((spectrum.hasDerivAt_resolvent_const_left hzρ).differentiableAt.mul_const
@@ -104,7 +104,7 @@ private theorem qc_finite_not_isUnit (hC : IsCompactOperator C) (hV : ‖V‖ < 
   have hr0 : 0 ≤ r := (norm_nonneg V).trans hV.le
   rcases forall_not_isUnit_one_sub_or_meromorphicOn_inverse
       (isOpen_lt continuous_const continuous_norm) (qc_isPreconnected hr0)
-    (qc_analytic hV) (fun z _ => qc_compact hC z) with h | h
+    (qc_analytic hV) (fun z _ ↦ qc_compact hC z) with h | h
   · exfalso
     set z₀ : ℂ := ((‖V + C‖ + r + 1 : ℝ) : ℂ) with hz₀
     have hn : ‖z₀‖ = ‖V + C‖ + r + 1 := by
@@ -144,8 +144,8 @@ theorem finite_spectrum_add_compact (hC : IsCompactOperator C) (hV : ‖V‖ < r
   have hKc : IsCompact K :=
     (spectrum.isCompact (𝕜 := ℂ) (V + C)).inter_right
       (isClosed_le continuous_const continuous_norm)
-  have hKΩ : K ⊆ {z : ℂ | r < ‖z‖} := fun z hz => lt_of_lt_of_le hrr' hz.2
-  refine (qc_finite_not_isUnit hC hV K hKc hKΩ).subset fun z hz => ⟨hz, ?_⟩
+  have hKΩ : K ⊆ {z : ℂ | r < ‖z‖} := fun z hz ↦ lt_of_lt_of_le hrr' hz.2
+  refine (qc_finite_not_isUnit hC hV K hKc hKΩ).subset fun z hz ↦ ⟨hz, ?_⟩
   have hzV : z ∈ resolventSet ℂ V := qc_mem_resolventSet (lt_trans hV (hKΩ hz))
   rw [← qc_isUnit_iff hzV]
   exact spectrum.mem_iff.mp hz.1
@@ -192,28 +192,28 @@ theorem finiteDimensional_range_one_sub_rieszProj (hC : IsCompactOperator C) (hV
   set R : ℝ := ‖U‖ + ρ + 1 with hRdef
   have hρR : ρ ≤ R := by linarith [norm_nonneg U]
   have hR0 : 0 < R := by linarith
-  have hσR : _root_.spectrum ℂ U ⊆ ball 0 R := fun z hz => by
+  have hσR : _root_.spectrum ℂ U ⊆ ball 0 R := fun z hz ↦ by
     rw [mem_ball, dist_zero_right]
     by_contra h
     exact hz (qc_mem_resolventSet (by linarith [norm_nonneg U]))
   have hP1 : rieszProj U 0 R = 1 := rieszProj_eq_one hR0 hσR
-  have hVz : ∀ z : ℂ, ρ ≤ ‖z‖ → z ∈ resolventSet ℂ V := fun z hz =>
+  have hVz : ∀ z : ℂ, ρ ≤ ‖z‖ → z ∈ resolventSet ℂ V := fun z hz ↦
     qc_mem_resolventSet (by linarith)
-  have hUsρ : ∀ z ∈ sphere (0 : ℂ) ρ, z ∈ resolventSet ℂ U := fun z hz => by
+  have hUsρ : ∀ z ∈ sphere (0 : ℂ) ρ, z ∈ resolventSet ℂ U := fun z hz ↦ by
     by_contra h
     exact Set.disjoint_left.mp hS hz h
-  have hUsR : ∀ z ∈ sphere (0 : ℂ) R, z ∈ resolventSet ℂ U := fun z hz =>
+  have hUsR : ∀ z ∈ sphere (0 : ℂ) R, z ∈ resolventSet ℂ U := fun z hz ↦
     qc_mem_resolventSet (by rw [mem_sphere_zero_iff_norm.mp hz]; linarith)
-  have hVsρ : ∀ z ∈ sphere (0 : ℂ) ρ, z ∈ resolventSet ℂ V := fun z hz =>
+  have hVsρ : ∀ z ∈ sphere (0 : ℂ) ρ, z ∈ resolventSet ℂ V := fun z hz ↦
     hVz z (mem_sphere_zero_iff_norm.mp hz).ge
-  have hVsR : ∀ z ∈ sphere (0 : ℂ) R, z ∈ resolventSet ℂ V := fun z hz =>
+  have hVsR : ∀ z ∈ sphere (0 : ℂ) R, z ∈ resolventSet ℂ V := fun z hz ↦
     hVz z (by rw [mem_sphere_zero_iff_norm.mp hz]; exact hρR)
   have hcont : ∀ (a : X →L[ℂ] X) (s : Set ℂ), (∀ z ∈ s, z ∈ resolventSet ℂ a) →
-      ContinuousOn (resolvent a) s := fun a s hs z hz =>
+      ContinuousOn (resolvent a) s := fun a s hs z hz ↦
     (spectrum.hasDerivAt_resolvent_const_left (hs z hz)).continuousAt.continuousWithinAt
   have hann : (∮ z in C(0, R), resolvent V z) = ∮ z in C(0, ρ), resolvent V z := by
     refine Complex.circleIntegral_eq_of_differentiable_on_annulus_off_countable hρ0 hρR
-      Set.countable_empty (hcont V _ fun z hz => hVz z ?_) fun z hz =>
+      Set.countable_empty (hcont V _ fun z hz ↦ hVz z ?_) fun z hz ↦
         (spectrum.hasDerivAt_resolvent_const_left (hVz z ?_)).differentiableAt
     · have h2 := hz.2
       rw [mem_ball, dist_zero_right, not_lt] at h2
@@ -235,13 +235,13 @@ theorem finiteDimensional_range_one_sub_rieszProj (hC : IsCompactOperator C) (hV
     congr 1
     abel
   have hKf : ∀ z, z ∈ resolventSet ℂ U → z ∈ resolventSet ℂ V →
-      IsCompactOperator (resolvent U z - resolvent V z) := fun z hzU hzV => by
+      IsCompactOperator (resolvent U z - resolvent V z) := fun z hzU hzV ↦ by
     rw [qc_res_sub hzU hzV]
     exact (hC.clm_comp (resolvent U z)).comp_clm (resolvent V z)
   have hcR := isCompactOperator_circleIntegral hR0.le ((hcont U _ hUsR).sub (hcont V _ hVsR))
-    fun z hz => hKf z (hUsR z hz) (hVsR z hz)
+    fun z hz ↦ hKf z (hUsR z hz) (hVsR z hz)
   have hcρ := isCompactOperator_circleIntegral hρ0.le
-    ((hcont U _ hUsρ).sub (hcont V _ hVsρ)) fun z hz => hKf z (hUsρ z hz) (hVsρ z hz)
+    ((hcont U _ hUsρ).sub (hcont V _ hVsρ)) fun z hz ↦ hKf z (hUsρ z hz) (hVsρ z hz)
   set S := compactOperator (RingHom.id ℂ) X X
   have hQc : IsCompactOperator (1 - rieszProj U 0 ρ : X →L[ℂ] X) := by
     rw [hkey]

@@ -44,11 +44,11 @@ variable {μ : Measure X} {ν : Measure Y} [SFinite μ] [SFinite ν]
 
 /-- Fubini moves a spatial test factor outside the velocity moment. -/
 theorem integral_mul_velocityMoment (f : X × Y → ℝ) (a : X → ℝ) (ψ : Y → ℝ)
-    (h : Integrable (fun z => f z * (a z.1 * ψ z.2)) (μ.prod ν)) :
+    (h : Integrable (fun z ↦ f z * (a z.1 * ψ z.2)) (μ.prod ν)) :
     (∫ z, f z * (a z.1 * ψ z.2) ∂μ.prod ν) = ∫ x, a x * velocityMoment ν f ψ x ∂μ := by
   rw [integral_prod _ h]
   apply integral_congr_ae
-  exact Filter.Eventually.of_forall fun x => by
+  exact Filter.Eventually.of_forall fun x ↦ by
     simp_rw [show ∀ v, f (x, v) * (a x * ψ v) = a x * (f (x, v) * ψ v) by intro v; ring]
     exact integral_const_mul _ _
 

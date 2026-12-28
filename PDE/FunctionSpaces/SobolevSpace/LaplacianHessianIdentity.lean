@@ -43,9 +43,9 @@ theorem integral_iterated_ii_jj {φ : (Fin d → ℝ) → ℝ} (hφ : φ ∈ Cc_
   set ei : Fin d → ℝ := Pi.single i 1
   set ej : Fin d → ℝ := Pi.single j 1
   -- Partial derivatives
-  set φ_i : (Fin d → ℝ) → ℝ := fun x => fderiv ℝ φ x ei with hφ_i_def
-  set φ_j : (Fin d → ℝ) → ℝ := fun x => fderiv ℝ φ x ej with hφ_j_def
-  set φ_ij : (Fin d → ℝ) → ℝ := fun x => fderiv ℝ φ_j x ei with hφ_ij_def
+  set φ_i : (Fin d → ℝ) → ℝ := fun x ↦ fderiv ℝ φ x ei with hφ_i_def
+  set φ_j : (Fin d → ℝ) → ℝ := fun x ↦ fderiv ℝ φ x ej with hφ_j_def
+  set φ_ij : (Fin d → ℝ) → ℝ := fun x ↦ fderiv ℝ φ_j x ei with hφ_ij_def
   -- Smoothness (omega level)
   have hφ_i_s : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) φ_i :=
     (hφs.fderiv_right hω_le).clm_apply contDiff_const
@@ -63,24 +63,24 @@ theorem integral_iterated_ii_jj {φ : (Fin d → ℝ) → ℝ} (hφ : φ ∈ Cc_
   have hφ_j_c : HasCompactSupport φ_j := hasCompactSupport_dirDeriv hφc ej
   have hφ_ij_c : HasCompactSupport φ_ij := hasCompactSupport_dirDeriv hφ_j_c ei
   -- ContDiffOn ℝ 1 for IBP g-argument (use univ since all functions are globally smooth)
-  have hφ_jj_co1 : ContDiffOn ℝ 1 (fun x => fderiv ℝ φ_j x ej) Set.univ :=
+  have hφ_jj_co1 : ContDiffOn ℝ 1 (fun x ↦ fderiv ℝ φ_j x ej) Set.univ :=
     (contDiff_dirDeriv (hφ_j_s.of_le hle2) ej).contDiffOn
   have hφ_i_co1 : ContDiffOn ℝ 1 φ_i Set.univ := hφ_i_1.contDiffOn
   -- Rewrite iteratedFDeriv ℝ 2 in terms of fderiv
-  -- iteratedFDeriv ℝ 2 φ x (unitSeq (pair a b)) = fderiv ℝ (fun y => fderiv ℝ φ y (Pi.single b 1)) x (Pi.single a 1)
+  -- iteratedFDeriv ℝ 2 φ x (unitSeq (pair a b)) = fderiv ℝ (fun y ↦ fderiv ℝ φ y (Pi.single b 1)) x (Pi.single a 1)
   simp_rw [iteratedFDeriv_succ_apply_right' hφs 1, iteratedFDeriv_one_apply]
   -- Simplify unitSeq/pair evaluations
   simp only [unitSeq, pair, Fin.init, Fin.last, sq]
   -- Goal: ∫ x, fderiv ℝ φ_i x ei * fderiv ℝ φ_j x ej = ∫ x, φ_ij x * φ_ij x
   -- Step 1: IBP: ∫ (∂_j∂_j φ) · fderiv(φ_i) · ei = −∫ fderiv(∂_j∂_j φ) · ei · φ_i
-  have ibp1 : ∫ x, (fun y => fderiv ℝ φ_j y ej) x * fderiv ℝ φ_i x ei =
-      - ∫ x, fderiv ℝ (fun y => fderiv ℝ φ_j y ej) x ei * φ_i x :=
+  have ibp1 : ∫ x, (fun y ↦ fderiv ℝ φ_j y ej) x * fderiv ℝ φ_i x ei =
+      - ∫ x, fderiv ℝ (fun y ↦ fderiv ℝ φ_j y ej) x ei * φ_i x :=
     integral_mul_dirDeriv_eq_neg isOpen_univ hφ_jj_co1 hφ_i_1 hφ_i_c
       (Set.subset_univ _) ei
   -- Step 2: Schwarz on φ_j: ∂_i(∂_j(∂_j φ)) = ∂_j(∂_i(∂_j φ)) = ∂_j(φ_ij)
-  have schwarz1 : ∀ x, fderiv ℝ (fun y => fderiv ℝ φ_j y ej) x ei =
-      fderiv ℝ (fun y => fderiv ℝ φ_j y ei) x ej :=
-    fun x => dirDeriv2_comm hφ_j_2 ej ei x
+  have schwarz1 : ∀ x, fderiv ℝ (fun y ↦ fderiv ℝ φ_j y ej) x ei =
+      fderiv ℝ (fun y ↦ fderiv ℝ φ_j y ei) x ej :=
+    fun x ↦ dirDeriv2_comm hφ_j_2 ej ei x
   -- Step 3: IBP: ∫ φ_i · fderiv(φ_ij) · ej = −∫ fderiv(φ_i) · ej · φ_ij
   have ibp2 : ∫ x, φ_i x * fderiv ℝ φ_ij x ej =
       - ∫ x, fderiv ℝ φ_i x ej * φ_ij x :=
@@ -88,12 +88,12 @@ theorem integral_iterated_ii_jj {φ : (Fin d → ℝ) → ℝ} (hφ : φ ∈ Cc_
       (Set.subset_univ _) ej
   -- Step 4: Schwarz on φ: ∂_j(∂_i φ) = ∂_i(∂_j φ) = φ_ij
   have schwarz2 : ∀ x, fderiv ℝ φ_i x ej = φ_ij x :=
-    fun x => dirDeriv2_comm hφ_2 ei ej x
+    fun x ↦ dirDeriv2_comm hφ_2 ei ej x
   -- Combine the four steps
   calc ∫ x, fderiv ℝ φ_i x ei * fderiv ℝ φ_j x ej
       = ∫ x, fderiv ℝ φ_j x ej * fderiv ℝ φ_i x ei := by
         congr 1; ext x; ring
-    _ = - ∫ x, fderiv ℝ (fun y => fderiv ℝ φ_j y ej) x ei * φ_i x := ibp1
+    _ = - ∫ x, fderiv ℝ (fun y ↦ fderiv ℝ φ_j y ej) x ei * φ_i x := ibp1
     _ = - ∫ x, fderiv ℝ φ_ij x ej * φ_i x := by
         congr 2; ext x; rw [schwarz1 x]
     _ = - ∫ x, φ_i x * fderiv ℝ φ_ij x ej := by
@@ -119,34 +119,34 @@ private lemma integral_mul_iteratedFDeriv2_comm {φ ψ : (Fin d → ℝ) → ℝ
   have h1 : (1 : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := WithTop.coe_le_coe.mpr le_top
   set i := s 0; set j := s 1
   set ei : Fin d → ℝ := Pi.single i 1; set ej : Fin d → ℝ := Pi.single j 1
-  have hψ_j : ContDiff ℝ 1 (fun y => fderiv ℝ ψ y ej) :=
+  have hψ_j : ContDiff ℝ 1 (fun y ↦ fderiv ℝ ψ y ej) :=
     ((hψs.fderiv_right hω).clm_apply contDiff_const).of_le h1
-  have hφ_i : ContDiff ℝ 1 (fun y => fderiv ℝ φ y ei) :=
+  have hφ_i : ContDiff ℝ 1 (fun y ↦ fderiv ℝ φ y ei) :=
     ((hφs.fderiv_right hω).clm_apply contDiff_const).of_le h1
   -- Reduce iteratedFDeriv 2 to directional derivatives
   simp_rw [iteratedFDeriv_succ_apply_right' hψs 1, iteratedFDeriv_succ_apply_right' hφs 1,
            iteratedFDeriv_one_apply, unitSeq, Fin.init, Fin.last]
   -- IBP 1: ∫ g · fderiv(φ) eᵢ = −∫ fderiv(g) eᵢ · φ with g = ∂_j ψ, test = φ
-  have ibp1 : ∫ x, (fun y => fderiv ℝ ψ y ej) x * fderiv ℝ φ x ei =
-      -∫ x, fderiv ℝ (fun y => fderiv ℝ ψ y ej) x ei * φ x :=
+  have ibp1 : ∫ x, (fun y ↦ fderiv ℝ ψ y ej) x * fderiv ℝ φ x ei =
+      -∫ x, fderiv ℝ (fun y ↦ fderiv ℝ ψ y ej) x ei * φ x :=
     integral_mul_dirDeriv_eq_neg isOpen_univ hψ_j.contDiffOn (hφs.of_le h1) hφc
       (Set.subset_univ _) ei
   -- IBP 2: ∫ g · fderiv(ψ) eⱼ = −∫ fderiv(g) eⱼ · ψ with g = ∂_i φ, test = ψ
-  have ibp2 : ∫ x, (fun y => fderiv ℝ φ y ei) x * fderiv ℝ ψ x ej =
-      -∫ x, fderiv ℝ (fun y => fderiv ℝ φ y ei) x ej * ψ x :=
+  have ibp2 : ∫ x, (fun y ↦ fderiv ℝ φ y ei) x * fderiv ℝ ψ x ej =
+      -∫ x, fderiv ℝ (fun y ↦ fderiv ℝ φ y ei) x ej * ψ x :=
     integral_mul_dirDeriv_eq_neg isOpen_univ hφ_i.contDiffOn (hψs.of_le h1) hψc
       (Set.subset_univ _) ej
   -- Schwarz on φ: ∂_j(∂_i φ) = ∂_i(∂_j φ)
-  have schwarz : ∀ x, fderiv ℝ (fun y => fderiv ℝ φ y ei) x ej =
-      fderiv ℝ (fun y => fderiv ℝ φ y ej) x ei :=
-    fun x => dirDeriv2_comm (hφs.of_le h2) ei ej x
-  calc ∫ x, φ x * fderiv ℝ (fun y => fderiv ℝ ψ y ej) x ei
-      = ∫ x, fderiv ℝ (fun y => fderiv ℝ ψ y ej) x ei * φ x := by congr 1; ext x; ring
-    _ = -(∫ x, (fun y => fderiv ℝ ψ y ej) x * fderiv ℝ φ x ei) := by rw [ibp1]; ring
-    _ = -(∫ x, (fun y => fderiv ℝ φ y ei) x * fderiv ℝ ψ x ej) := by congr 2; ext x; ring
-    _ = -(-(∫ x, fderiv ℝ (fun y => fderiv ℝ φ y ei) x ej * ψ x)) := by rw [ibp2]
-    _ = ∫ x, fderiv ℝ (fun y => fderiv ℝ φ y ei) x ej * ψ x := neg_neg _
-    _ = ∫ x, fderiv ℝ (fun y => fderiv ℝ φ y ej) x ei * ψ x := by
+  have schwarz : ∀ x, fderiv ℝ (fun y ↦ fderiv ℝ φ y ei) x ej =
+      fderiv ℝ (fun y ↦ fderiv ℝ φ y ej) x ei :=
+    fun x ↦ dirDeriv2_comm (hφs.of_le h2) ei ej x
+  calc ∫ x, φ x * fderiv ℝ (fun y ↦ fderiv ℝ ψ y ej) x ei
+      = ∫ x, fderiv ℝ (fun y ↦ fderiv ℝ ψ y ej) x ei * φ x := by congr 1; ext x; ring
+    _ = -(∫ x, (fun y ↦ fderiv ℝ ψ y ej) x * fderiv ℝ φ x ei) := by rw [ibp1]; ring
+    _ = -(∫ x, (fun y ↦ fderiv ℝ φ y ei) x * fderiv ℝ ψ x ej) := by congr 2; ext x; ring
+    _ = -(-(∫ x, fderiv ℝ (fun y ↦ fderiv ℝ φ y ei) x ej * ψ x)) := by rw [ibp2]
+    _ = ∫ x, fderiv ℝ (fun y ↦ fderiv ℝ φ y ei) x ej * ψ x := neg_neg _
+    _ = ∫ x, fderiv ℝ (fun y ↦ fderiv ℝ φ y ej) x ei * ψ x := by
         congr 1; ext x; rw [schwarz]
 
 -- For a test function, the classical second derivative satisfies the order-2 weak derivative
@@ -155,12 +155,12 @@ set_option maxHeartbeats 800000 in
 private lemma isWeakMultiDerivU_two_of_Cc (hU : IsOpen U) {φ : (Fin d → ℝ) → ℝ}
     (hφ : φ ∈ Cc_inftyU d U) (s : Fin 2 → Fin d) :
     IsWeakMultiDerivU U s
-      ⟨AEEqFun.mk φ hφ.2.2.continuous.aestronglyMeasurable, fun C hC hCU =>
+      ⟨AEEqFun.mk φ hφ.2.2.continuous.aestronglyMeasurable, fun C hC hCU ↦
         (memLp_congr_ae (ae_mono (Measure.restrict_mono hCU le_rfl)
           (AEEqFun.coeFn_mk φ _))).mpr
         (memLp_one_iff_integrable.mpr (hφ.2.2.continuous.continuousOn.integrableOn_compact hC))⟩
-      ⟨AEEqFun.mk (fun x => iteratedFDeriv ℝ 2 φ x (unitSeq s))
-        (((FderivCcinfty s hφ).2.2.continuous).aestronglyMeasurable), fun C hC hCU =>
+      ⟨AEEqFun.mk (fun x ↦ iteratedFDeriv ℝ 2 φ x (unitSeq s))
+        (((FderivCcinfty s hφ).2.2.continuous).aestronglyMeasurable), fun C hC hCU ↦
         (memLp_congr_ae (ae_mono (Measure.restrict_mono hCU le_rfl)
           (AEEqFun.coeFn_mk _ _))).mpr
         (memLp_one_iff_integrable.mpr (((FderivCcinfty s hφ).2.2.continuous).continuousOn.integrableOn_compact hC))⟩ := by
@@ -170,10 +170,10 @@ private lemma isWeakMultiDerivU_two_of_Cc (hU : IsOpen U) {φ : (Fin d → ℝ) 
   have f_ae : ((AEEqFun.mk φ hφ.2.2.continuous.aestronglyMeasurable :
     (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ) =ᵐ[μU d U] φ :=
     AEEqFun.coeFn_mk φ _
-  have Df_ae : ((AEEqFun.mk (fun x => iteratedFDeriv ℝ 2 φ x (unitSeq s))
+  have Df_ae : ((AEEqFun.mk (fun x ↦ iteratedFDeriv ℝ 2 φ x (unitSeq s))
     ((FderivCcinfty s hφ).2.2.continuous.aestronglyMeasurable) :
     (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ) =ᵐ[μU d U]
-    fun x => iteratedFDeriv ℝ 2 φ x (unitSeq s) :=
+    fun x ↦ iteratedFDeriv ℝ 2 φ x (unitSeq s) :=
     AEEqFun.coeFn_mk _ _
   -- LHS: replace AEEqFun.mk coercion with φ, convert to volume, mul form
   have lhs_eq : ∫ x, (AEEqFun.mk φ hφ.2.2.continuous.aestronglyMeasurable :
@@ -182,18 +182,18 @@ private lemma isWeakMultiDerivU_two_of_Cc (hU : IsOpen U) {φ : (Fin d → ℝ) 
     have h1 : ∫ x, (AEEqFun.mk φ hφ.2.2.continuous.aestronglyMeasurable :
         (Fin d → ℝ) →ₘ[μU d U] ℝ) x • (iteratedFDeriv ℝ 2 ψ x) (unitSeq s) ∂ μU d U =
       ∫ x, φ x • (iteratedFDeriv ℝ 2 ψ x) (unitSeq s) ∂ μU d U :=
-      integral_congr_ae (f_ae.mono fun x hx => by simp only [hx])
+      integral_congr_ae (f_ae.mono fun x hx ↦ by simp only [hx])
     rw [h1, integral_muU_eq_volume_of_Cc hU hφ _]; simp_rw [smul_eq_mul]
   -- RHS: replace AEEqFun.mk coercion with classical derivative, convert to volume, mul form
-  have rhs_eq : ∫ x, ψ x • (AEEqFun.mk (fun x => iteratedFDeriv ℝ 2 φ x (unitSeq s))
+  have rhs_eq : ∫ x, ψ x • (AEEqFun.mk (fun x ↦ iteratedFDeriv ℝ 2 φ x (unitSeq s))
       ((FderivCcinfty s hφ).2.2.continuous.aestronglyMeasurable) :
       (Fin d → ℝ) →ₘ[μU d U] ℝ) x ∂ μU d U
     = ∫ x, ψ x * (iteratedFDeriv ℝ 2 φ x (unitSeq s)) := by
-    have h1 : ∫ x, ψ x • (AEEqFun.mk (fun x => iteratedFDeriv ℝ 2 φ x (unitSeq s))
+    have h1 : ∫ x, ψ x • (AEEqFun.mk (fun x ↦ iteratedFDeriv ℝ 2 φ x (unitSeq s))
         ((FderivCcinfty s hφ).2.2.continuous.aestronglyMeasurable) :
         (Fin d → ℝ) →ₘ[μU d U] ℝ) x ∂ μU d U =
       ∫ x, ψ x • (iteratedFDeriv ℝ 2 φ x (unitSeq s)) ∂ μU d U :=
-      integral_congr_ae (Df_ae.mono fun x hx => by simp only [hx])
+      integral_congr_ae (Df_ae.mono fun x hx ↦ by simp only [hx])
     rw [h1, integral_muU_eq_volume_of_Cc hU hψ _]; simp_rw [smul_eq_mul]
   rw [lhs_eq, rhs_eq, integral_mul_iteratedFDeriv2_comm hφ hψ s]
   congr 1; ext x; ring
@@ -204,17 +204,17 @@ private lemma weakDeriv_two_ae_eq_classical (hU : IsOpen U) {u : WkpU d 2 2 U hU
     {φ : (Fin d → ℝ) → ℝ} (hφ : φ ∈ Cc_inftyU d U) (hrep : ⇑u =ᵐ[μU d U] φ)
     (s : Fin 2 → Fin d) :
     (WkpU.weakDeriv u 2 le_rfl s : (Fin d → ℝ) → ℝ) =ᵐ[μU d U]
-      fun x => iteratedFDeriv ℝ 2 φ x (unitSeq s) := by
+      fun x ↦ iteratedFDeriv ℝ 2 φ x (unitSeq s) := by
   -- The Lp_locU class whose coercion is φ
   set f_loc : Lp_locU d 1 U :=
-    ⟨AEEqFun.mk φ hφ.2.2.continuous.aestronglyMeasurable, fun C hC hCU =>
+    ⟨AEEqFun.mk φ hφ.2.2.continuous.aestronglyMeasurable, fun C hC hCU ↦
       (memLp_congr_ae (ae_mono (Measure.restrict_mono hCU le_rfl)
         (AEEqFun.coeFn_mk φ _))).mpr
       (memLp_one_iff_integrable.mpr (hφ.2.2.continuous.continuousOn.integrableOn_compact hC))⟩
   -- The Lp_locU class whose coercion is the classical derivative
   set Df_loc : Lp_locU d 1 U :=
-    ⟨AEEqFun.mk (fun x => iteratedFDeriv ℝ 2 φ x (unitSeq s))
-      ((FderivCcinfty s hφ).2.2.continuous.aestronglyMeasurable), fun C hC hCU =>
+    ⟨AEEqFun.mk (fun x ↦ iteratedFDeriv ℝ 2 φ x (unitSeq s))
+      ((FderivCcinfty s hφ).2.2.continuous.aestronglyMeasurable), fun C hC hCU ↦
       (memLp_congr_ae (ae_mono (Measure.restrict_mono hCU le_rfl)
         (AEEqFun.coeFn_mk _ _))).mpr
       (memLp_one_iff_integrable.mpr
@@ -233,7 +233,7 @@ private lemma weakDeriv_two_ae_eq_classical (hU : IsOpen U) {u : WkpU d 2 2 U hU
         (iteratedFDeriv ℝ 2 ψ x) (unitSeq s) ∂ μU d U =
       ∫ x, (f_loc : (Fin d → ℝ) → ℝ) x •
         (iteratedFDeriv ℝ 2 ψ x) (unitSeq s) ∂ μU d U :=
-      integral_congr_ae (hf_eq.symm.mono fun x hx => by simp only [hx])
+      integral_congr_ae (hf_eq.symm.mono fun x hx ↦ by simp only [hx])
     rw [h2]; exact h1
   -- By uniqueness, the canonical weak derivative agrees a.e. with Df_loc
   have huniq := WeakmultiderivU_unique hU s u.val
@@ -251,7 +251,7 @@ private lemma integral_muU_eq_vol_of_support_subset {f : (Fin d → ℝ) → ℝ
     (hU : IsOpen U) (hf : tsupport f ⊆ U) :
     ∫ x, f x ∂ μU d U = ∫ x, f x := by
   rw [μU, ← MeasureTheory.integral_indicator hU.measurableSet]
-  exact MeasureTheory.integral_congr_ae (ae_of_all _ fun x => by
+  exact MeasureTheory.integral_congr_ae (ae_of_all _ fun x ↦ by
     by_cases hx : x ∈ U
     · simp [Set.indicator_of_mem hx]
     · have : f x = 0 := by
@@ -268,20 +268,20 @@ theorem norm_weakLaplacian_sq_of_baseSet {u : WkpU d 2 2 U hU}
   obtain ⟨φ, hφ_mem, hφ_ae⟩ := hu
   -- Weak second derivatives equal classical ones a.e.
   have hwd : ∀ (s : Fin 2 → Fin d), (WkpU.weakDeriv u 2 le_rfl s : (Fin d → ℝ) → ℝ)
-      =ᵐ[μU d U] fun x => iteratedFDeriv ℝ 2 φ x (unitSeq s) :=
+      =ᵐ[μU d U] fun x ↦ iteratedFDeriv ℝ 2 φ x (unitSeq s) :=
     weakDeriv_two_ae_eq_classical hU hφ_mem hφ_ae
   -- derivtoLp (which underlies hess) agrees a.e. with the classical derivative
   have hhess_ae : ∀ i j : Fin d,
       (hess u i j : (Fin d → ℝ) → ℝ) =ᵐ[μU d U]
-        fun x => iteratedFDeriv ℝ 2 φ x (unitSeq (pair i j)) :=
-    fun i j => ((WkpU.weakDeriv_memLp u 2 le_rfl (pair i j)).coeFn_toLp).trans (hwd (pair i j))
+        fun x ↦ iteratedFDeriv ℝ 2 φ x (unitSeq (pair i j)) :=
+    fun i j ↦ ((WkpU.weakDeriv_memLp u 2 le_rfl (pair i j)).coeFn_toLp).trans (hwd (pair i j))
   -- Support facts for converting between μU and volume integrals
   have hsupp : ∀ (s : Fin 2 → Fin d),
-      tsupport (fun x => iteratedFDeriv ℝ 2 φ x (unitSeq s)) ⊆ U :=
-    fun s => (FderivCcinfty s hφ_mem).2.1
+      tsupport (fun x ↦ iteratedFDeriv ℝ 2 φ x (unitSeq s)) ⊆ U :=
+    fun s ↦ (FderivCcinfty s hφ_mem).2.1
   have hsupp_prod : ∀ i j a b : Fin d,
-      tsupport (fun x => iteratedFDeriv ℝ 2 φ x (unitSeq (pair i j)) *
-        iteratedFDeriv ℝ 2 φ x (unitSeq (pair a b))) ⊆ U := fun i j a b =>
+      tsupport (fun x ↦ iteratedFDeriv ℝ 2 φ x (unitSeq (pair i j)) *
+        iteratedFDeriv ℝ 2 φ x (unitSeq (pair a b))) ⊆ U := fun i j a b ↦
     (closure_mono (Function.support_mul_subset_left _ _)).trans (hsupp (pair i j))
   -- Express each ‖hess u i j‖² as an integral of the classical derivative
   have hnorm_hess : ∀ i j : Fin d,
@@ -310,7 +310,7 @@ theorem norm_weakLaplacian_sq_of_baseSet {u : WkpU d 2 2 U hU}
     calc ∫ x, (hess u i i : (Fin d → ℝ) → ℝ) x * (hess u j j : (Fin d → ℝ) → ℝ) x ∂ μU d U
         = ∫ x, iteratedFDeriv ℝ 2 φ x (unitSeq (pair i i)) *
             iteratedFDeriv ℝ 2 φ x (unitSeq (pair j j)) ∂ μU d U := by
-          refine integral_congr_ae (((hhess_ae i i).mul (hhess_ae j j)).mono fun x hx => hx)
+          refine integral_congr_ae (((hhess_ae i i).mul (hhess_ae j j)).mono fun x hx ↦ hx)
       _ = ∫ x, iteratedFDeriv ℝ 2 φ x (unitSeq (pair i i)) *
             iteratedFDeriv ℝ 2 φ x (unitSeq (pair j j)) :=
           integral_muU_eq_vol_of_support_subset hU (hsupp_prod i i j j)
@@ -324,9 +324,9 @@ private lemma hess_sub (u v : WkpU d 2 2 U hU) (i j : Fin d) :
   simp only [hess]; exact (WkpU.derivToLp_sub u v 2 le_rfl (pair i j)).symm
 
 private lemma continuous_hess (i j : Fin d) :
-    Continuous (fun u : WkpU d 2 2 U hU => hess u i j) := by
+    Continuous (fun u : WkpU d 2 2 U hU ↦ hess u i j) := by
   rw [Metric.continuous_iff]; intro u ε hε
-  exact ⟨ε, hε, fun v hv => by
+  exact ⟨ε, hε, fun v hv ↦ by
     rw [dist_eq_norm] at hv ⊢
     exact lt_of_le_of_lt
       (show ‖hess v i j - hess u i j‖ ≤ ‖v - u‖ from by
@@ -340,11 +340,11 @@ theorem norm_weakLaplacian_sq {u : WkpU d 2 2 U hU} (hu : u ∈ WkpU0 d 2 2 U hU
       ‖weakLaplacian v‖ ^ 2 = ∑ i, ∑ j, ‖hess v i j‖ ^ 2} := by
     apply isClosed_eq
     · exact ((continuous_norm.comp
-        (continuous_finsetSum _ fun i _ => continuous_hess i i)).pow 2)
-    · exact continuous_finsetSum _ fun i _ =>
-        continuous_finsetSum _ fun j _ => (continuous_norm.comp (continuous_hess i j)).pow 2
+        (continuous_finsetSum _ fun i _ ↦ continuous_hess i i)).pow 2)
+    · exact continuous_finsetSum _ fun i _ ↦
+        continuous_finsetSum _ fun j _ ↦ (continuous_norm.comp (continuous_hess i j)).pow 2
   -- It contains baseSet
-  exact closure_minimal (fun v hv => norm_weakLaplacian_sq_of_baseSet hv) hclosed hu
+  exact closure_minimal (fun v hv ↦ norm_weakLaplacian_sq_of_baseSet hv) hclosed hu
 
 end Sobolev
 
@@ -361,7 +361,7 @@ theorem weakDeriv_two_ae_eq_classical_of_repr (hU : IsOpen U) {u : WkpU d 2 2 U 
     {φ : (Fin d → ℝ) → ℝ} (hφ : φ ∈ Cc_inftyU d U) (hrep : ⇑u =ᵐ[μU d U] φ)
     (s : Fin 2 → Fin d) :
     (WkpU.weakDeriv u 2 le_rfl s : (Fin d → ℝ) → ℝ) =ᵐ[μU d U]
-      fun x => iteratedFDeriv ℝ 2 φ x (unitSeq s) :=
+      fun x ↦ iteratedFDeriv ℝ 2 φ x (unitSeq s) :=
   weakDeriv_two_ae_eq_classical hU hφ hrep s
 
 /-- **A test-function class lies in `H²(U)`**: any `f ∈ L¹_loc(U)` with `f =ᵐ φ ∈ C_c^∞(U)`
@@ -390,13 +390,13 @@ theorem mem_W22_of_ae_eq_Cc (hU : IsOpen U) {φ : (Fin d → ℝ) → ℝ} (hφ 
     have hDCc := FderivCcinfty s hφ
     -- the class of `φ` used in `isWeakMultiDerivU_two_of_Cc`
     set F : Lp_locU d 1 U :=
-      ⟨AEEqFun.mk φ hφc.aestronglyMeasurable, fun C hC hCU =>
+      ⟨AEEqFun.mk φ hφc.aestronglyMeasurable, fun C hC hCU ↦
         (memLp_congr_ae (ae_mono (Measure.restrict_mono hCU le_rfl)
           (AEEqFun.coeFn_mk φ _))).mpr
         (memLp_one_iff_integrable.mpr (hφc.continuousOn.integrableOn_compact hC))⟩
     set Df : Lp_locU d 1 U :=
-      ⟨AEEqFun.mk (fun x => iteratedFDeriv ℝ 2 φ x (unitSeq s))
-        (hDCc.2.2.continuous.aestronglyMeasurable), fun C hC hCU =>
+      ⟨AEEqFun.mk (fun x ↦ iteratedFDeriv ℝ 2 φ x (unitSeq s))
+        (hDCc.2.2.continuous.aestronglyMeasurable), fun C hC hCU ↦
         (memLp_congr_ae (ae_mono (Measure.restrict_mono hCU le_rfl)
           (AEEqFun.coeFn_mk _ _))).mpr
         (memLp_one_iff_integrable.mpr (hDCc.2.2.continuous.continuousOn.integrableOn_compact hC))⟩
@@ -407,11 +407,11 @@ theorem mem_W22_of_ae_eq_Cc (hU : IsOpen U) {φ : (Fin d → ℝ) → ℝ} (hφ 
     have hIs : IsWeakMultiDerivU U s f Df := by
       intro ψ hψ
       rw [← hDf ψ hψ]
-      exact integral_congr_ae (hF_eq.mono fun x hx => by simp only [hx])
+      exact integral_congr_ae (hF_eq.mono fun x hx ↦ by simp only [hx])
     refine ⟨⟨Df, hIs⟩, ?_⟩
     have huniq := WeakmultiderivU_unique hU s f ⟨Df, hIs⟩ Df hIs
     have hDf_coe : ((Df : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ) =ᵐ[μU d U]
-        fun x => iteratedFDeriv ℝ 2 φ x (unitSeq s) := AEEqFun.coeFn_mk _ _
+        fun x ↦ iteratedFDeriv ℝ 2 φ x (unitSeq s) := AEEqFun.coeFn_mk _ _
     exact (memLp_congr_ae huniq).mpr ((memLp_congr_ae hDf_coe).mpr
       ((hDCc.2.2.continuous.memLp_of_hasCompactSupport hDCc.1).mono_measure
         Measure.restrict_le_self))
@@ -440,7 +440,7 @@ theorem hess_coeFn_ae (u : WkpU d 2 2 U hU) (i j : Fin d) :
 /-- The coefficient function of a finite sum in `Lᵖ(μ)` is a.e. the pointwise sum. -/
 theorem Lp_coeFn_finset_sum {α : Type*} [MeasurableSpace α] {μ : Measure α} {p : ℝ≥0∞}
     {ι : Type*} (s : Finset ι) (F : ι → Lp ℝ p μ) :
-    ((∑ i ∈ s, F i : Lp ℝ p μ) : α → ℝ) =ᵐ[μ] fun x => ∑ i ∈ s, (F i : α → ℝ) x := by
+    ((∑ i ∈ s, F i : Lp ℝ p μ) : α → ℝ) =ᵐ[μ] fun x ↦ ∑ i ∈ s, (F i : α → ℝ) x := by
   classical
   induction s using Finset.induction_on with
   | empty =>
@@ -456,11 +456,11 @@ theorem Lp_coeFn_finset_sum {α : Type*} [MeasurableSpace α] {μ : Measure α} 
 derivatives. -/
 theorem weakLaplacian_coeFn_ae (u : WkpU d 2 2 U hU) :
     (weakLaplacian u : (Fin d → ℝ) → ℝ) =ᵐ[μU d U]
-      fun x => ∑ i, (WkpU.weakDeriv u 2 le_rfl (pair i i) : (Fin d → ℝ) → ℝ) x := by
-  filter_upwards [Lp_coeFn_finset_sum Finset.univ (fun i => hess u i i),
-    ae_all_iff.mpr fun i => hess_coeFn_ae u i i] with x hx hx'
+      fun x ↦ ∑ i, (WkpU.weakDeriv u 2 le_rfl (pair i i) : (Fin d → ℝ) → ℝ) x := by
+  filter_upwards [Lp_coeFn_finset_sum Finset.univ (fun i ↦ hess u i i),
+    ae_all_iff.mpr fun i ↦ hess_coeFn_ae u i i] with x hx hx'
   rw [weakLaplacian, hx]
-  exact Finset.sum_congr rfl fun i _ => hx' i
+  exact Finset.sum_congr rfl fun i _ ↦ hx' i
 
 /-- `‖f‖² = ∫ |f|² dμ` for `f ∈ L²(μ)`. -/
 theorem Lp2_norm_sq_eq_integral_abs_sq {α : Type*} [MeasurableSpace α] {μ : Measure α}
@@ -473,14 +473,14 @@ theorem norm_hess_sq_eq_integral (u : WkpU d 2 2 U hU) (i j : Fin d) :
     ‖hess u i j‖ ^ 2 =
       ∫ x, |(WkpU.weakDeriv u 2 le_rfl (pair i j) : (Fin d → ℝ) → ℝ) x| ^ 2 ∂ μU d U := by
   rw [Lp2_norm_sq_eq_integral_abs_sq]
-  exact integral_congr_ae ((hess_coeFn_ae u i j).mono fun x hx => by simp only [hx])
+  exact integral_congr_ae ((hess_coeFn_ae u i j).mono fun x hx ↦ by simp only [hx])
 
 /-- `‖Δu‖²_{L²(U)} = ∫_U |Σᵢ ∂ᵢᵢu|²`. -/
 theorem norm_weakLaplacian_sq_eq_integral (u : WkpU d 2 2 U hU) :
     ‖weakLaplacian u‖ ^ 2 =
       ∫ x, |∑ i, (WkpU.weakDeriv u 2 le_rfl (pair i i) : (Fin d → ℝ) → ℝ) x| ^ 2 ∂ μU d U := by
   rw [Lp2_norm_sq_eq_integral_abs_sq]
-  exact integral_congr_ae ((weakLaplacian_coeFn_ae u).mono fun x hx => by simp only [hx])
+  exact integral_congr_ae ((weakLaplacian_coeFn_ae u).mono fun x hx ↦ by simp only [hx])
 
 /-- **`∫_U |Δu|² = Σᵢⱼ ∫_U |∂ᵢⱼu|²` on `H²₀(U)`**, integral form of `norm_weakLaplacian_sq`
 (`Δu = Σᵢ ∂ᵢᵢu`, `∂ᵢⱼu = WkpU.weakDeriv u 2 _ ![i, j]`). -/
@@ -489,7 +489,7 @@ theorem integral_sq_weakLaplacian_eq_sum {u : WkpU d 2 2 U hU} (hu : u ∈ WkpU0
       ∑ i, ∑ j,
         ∫ x, |(WkpU.weakDeriv u 2 le_rfl (pair i j) : (Fin d → ℝ) → ℝ) x| ^ 2 ∂ μU d U := by
   rw [← norm_weakLaplacian_sq_eq_integral, norm_weakLaplacian_sq hu]
-  exact Finset.sum_congr rfl fun i _ =>
-    Finset.sum_congr rfl fun j _ => norm_hess_sq_eq_integral u i j
+  exact Finset.sum_congr rfl fun i _ ↦
+    Finset.sum_congr rfl fun j _ ↦ norm_hess_sq_eq_integral u i j
 
 end Sobolev

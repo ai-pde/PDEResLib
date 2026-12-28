@@ -32,7 +32,7 @@ private theorem eventually_vel_ne (x : V) : ∀ᵐ y ∂volume, y ≠ x := by
     (measure_singleton x : (volume : Measure V) {x} = 0))
 
 private def hardyBallKernel (q R : ℝ) (f : V → ℝ) (x y : V) : ℝ≥0∞ :=
-  (ball (0 : V) (R * ‖x‖)).indicator (fun y => ‖x‖ₑ ^ (-3 - q) * ‖f y‖ₑ ^ 2) y
+  (ball (0 : V) (R * ‖x‖)).indicator (fun y ↦ ‖x‖ₑ ^ (-3 - q) * ‖f y‖ₑ ^ 2) y
 
 private theorem measurable_hardyBallKernel (q R : ℝ) {f : V → ℝ} (hf : Measurable f) :
     Measurable (Function.uncurry (hardyBallKernel q R f)) := by
@@ -40,7 +40,7 @@ private theorem measurable_hardyBallKernel (q R : ℝ) {f : V → ℝ} (hf : Mea
   let T := hardyBallKernel q R f
   change Measurable (Function.uncurry T)
   have he : Function.uncurry T = {p : V × V | ‖p.2‖ < R * ‖p.1‖}.indicator
-      (fun p : V × V => k p.1 * ‖f p.2‖ₑ ^ 2) := by
+      (fun p : V × V ↦ k p.1 * ‖f p.2‖ₑ ^ 2) := by
     funext p
     have hp : p.2 ∈ ball (0 : V) (R * ‖p.1‖) ↔ ‖p.2‖ < R * ‖p.1‖ := by simp
     dsimp only [Function.uncurry, T, hardyBallKernel]
@@ -49,11 +49,11 @@ private theorem measurable_hardyBallKernel (q R : ℝ) {f : V → ℝ} (hf : Mea
     · have h' : p ∈ {p : V × V | ‖p.2‖ < R * ‖p.1‖} := h
       rw [indicator_of_mem (hp.mpr h), indicator_of_mem h']
     · have h' : p ∉ {p : V × V | ‖p.2‖ < R * ‖p.1‖} := h
-      rw [indicator_of_notMem (fun h'' => h (hp.mp h'')), indicator_of_notMem h']
+      rw [indicator_of_notMem (fun h'' ↦ h (hp.mp h'')), indicator_of_notMem h']
   rw [he]
   change Measurable ({p : V × V | ‖p.2‖ < R * ‖p.1‖}.indicator
-    (fun p : V × V => k p.1 * ‖f p.2‖ₑ ^ 2))
-  exact (by unfold k; fun_prop : Measurable (fun p : V × V => k p.1 * ‖f p.2‖ₑ ^ 2)).indicator
+    (fun p : V × V ↦ k p.1 * ‖f p.2‖ₑ ^ 2))
+  exact (by unfold k; fun_prop : Measurable (fun p : V × V ↦ k p.1 * ‖f p.2‖ₑ ^ 2)).indicator
     (measurableSet_lt (by fun_prop) (by fun_prop))
 
 private theorem hardyBall_average (q R : ℝ) (hR : 0 < R) (f : V → ℝ) {x : V} (hx : x ≠ 0) :
@@ -129,18 +129,18 @@ private theorem hardyBall_exchange {q R : ℝ} (hq₀ : 0 < q) (hR : 0 < R)
     have hx' : ‖y‖ < R * ‖x‖ := by simpa using hx
     have hx'' : ‖y‖ / R ≤ ‖x‖ := (div_le_iff₀ hR).2 (by linarith)
     simpa using hx''
-  change (∫⁻ x, (ball (0 : V) (R * ‖x‖)).indicator (fun _ => k x * ‖f y‖ₑ ^ 2) y) ≤ _
+  change (∫⁻ x, (ball (0 : V) (R * ‖x‖)).indicator (fun _ ↦ k x * ‖f y‖ₑ ^ 2) y) ≤ _
   simp_rw [show ∀ x, (ball (0 : V) (R * ‖x‖)).indicator
-      (fun _ => k x * ‖f y‖ₑ ^ 2) y =
-      {x : V | y ∈ ball (0 : V) (R * ‖x‖)}.indicator (fun x => k x * ‖f y‖ₑ ^ 2) x by
+      (fun _ ↦ k x * ‖f y‖ₑ ^ 2) y =
+      {x : V | y ∈ ball (0 : V) (R * ‖x‖)}.indicator (fun x ↦ k x * ‖f y‖ₑ ^ 2) x by
     intro x
     have he : x ∈ {x : V | y ∈ ball (0 : V) (R * ‖x‖)} ↔
         y ∈ ball (0 : V) (R * ‖x‖) := Iff.rfl
     by_cases h : y ∈ ball (0 : V) (R * ‖x‖)
     · rw [indicator_of_mem h, indicator_of_mem (he.mpr h)]
-    · rw [indicator_of_notMem h, indicator_of_notMem (fun h' => h (he.mp h'))]]
-  refine (lintegral_mono fun x => indicator_le_indicator_of_subset houter
-    (fun _ => bot_le) x).trans_eq ?_
+    · rw [indicator_of_notMem h, indicator_of_notMem (fun h' ↦ h (he.mp h'))]]
+  refine (lintegral_mono fun x ↦ indicator_le_indicator_of_subset houter
+    (fun _ ↦ bot_le) x).trans_eq ?_
   rw [lintegral_indicator measurableSet_ball.compl, lintegral_mul_const _ (by unfold k; fun_prop)]
   have hdim : Module.finrank ℝ V = 3 := by simp [Vel, finrank_euclideanSpace]
   unfold k
@@ -209,7 +209,7 @@ private theorem hardyBall_one_point {q R : ℝ} (hq₀ : 0 < q) (hR : 0 < R) {f 
   apply mul_le_mul_right
   have hFx : Measurable (F x) := hF.of_uncurry_left
   have hTx : Measurable (T x) := hT.of_uncurry_left
-  have hm : Measurable (fun y => A * F x y + T x y) :=
+  have hm : Measurable (fun y ↦ A * F x y + T x y) :=
     (hFx.const_mul A).add hTx
   rw [← lintegral_const_mul _ hFx, ← lintegral_add_left (hFx.const_mul A),
     ← lintegral_const_mul _ hm]
@@ -237,7 +237,7 @@ theorem exists_lintegral_norm_rpow_sq_le_fractional_difference {q : ℝ}
       (∫⁻ x, ‖x‖ₑ ^ (-q) * ‖f x‖ₑ ^ 2) ≠ ⊤ →
       (∫⁻ x, ‖x‖ₑ ^ (-q) * ‖f x‖ₑ ^ 2) ≤ C *
         ∫⁻ x : V, ∫⁻ y : V, ‖x - y‖ₑ ^ (-3 - q) * ‖f x - f y‖ₑ ^ 2 := by
-  have hLim : Tendsto (fun R : ℝ => (6 / q) * R ^ (q - 3)) atTop (𝓝 0) := by
+  have hLim : Tendsto (fun R : ℝ ↦ (6 / q) * R ^ (q - 3)) atTop (𝓝 0) := by
     have ht := tendsto_rpow_neg_atTop (show 0 < 3 - q by linarith)
     simpa only [neg_sub, mul_zero] using ht.const_mul (6 / q)
   obtain ⟨R, hR, hsmall⟩ : ∃ R : ℝ, 0 < R ∧ (6 / q) * R ^ (q - 3) < 1 / 2 := by
@@ -251,7 +251,7 @@ theorem exists_lintegral_norm_rpow_sq_le_fractional_difference {q : ℝ}
     exact mul_ne_zero (ENNReal.ofReal_pos.mpr (Real.rpow_pos_of_pos hR _)).ne' hω₀
   let A := ENNReal.ofReal ((R + 1) ^ (3 + q))
   let D := ENNReal.ofReal (3 / q * R ^ q) * ω
-  refine ⟨4 * c * A, by finiteness, fun {f} hf hFin => ?_⟩
+  refine ⟨4 * c * A, by finiteness, fun {f} hf hFin ↦ ?_⟩
   let H (x : V) := ‖x‖ₑ ^ (-q) * ‖f x‖ₑ ^ 2
   let F (x y : V) := ‖x - y‖ₑ ^ (-3 - q) * ‖f x - f y‖ₑ ^ 2
   let T := hardyBallKernel q R f
@@ -266,9 +266,9 @@ theorem exists_lintegral_norm_rpow_sq_le_fractional_difference {q : ℝ}
   have hMain : (∫⁻ x, H x) ≤
       2 * c * (A * (∫⁻ x, ∫⁻ y, F x y) + D * ∫⁻ x, H x) := by
     have h := lintegral_mono_ae ((eventually_vel_ne (0 : V)).mono hOne)
-    have hF' : Measurable (fun x => ∫⁻ y, F x y) := hF.lintegral_prod_right'
-    have hT' : Measurable (fun x => ∫⁻ y, T x y) := hT.lintegral_prod_right'
-    have hm : Measurable (fun x => A * (∫⁻ y, F x y) + ∫⁻ y, T x y) :=
+    have hF' : Measurable (fun x ↦ ∫⁻ y, F x y) := hF.lintegral_prod_right'
+    have hT' : Measurable (fun x ↦ ∫⁻ y, T x y) := hT.lintegral_prod_right'
+    have hm : Measurable (fun x ↦ A * (∫⁻ y, F x y) + ∫⁻ y, T x y) :=
       (hF'.const_mul A).add hT'
     rw [lintegral_const_mul _ hm,
       lintegral_add_left (hF'.const_mul A), lintegral_const_mul _ hF'] at h
@@ -309,9 +309,9 @@ private theorem lintegral_norm_rpow_mul_schwartz_ne_top {q : ℝ}
       (pow_le_pow_left' (by simpa only [← ofReal_norm] using
         ENNReal.ofReal_le_ofReal (SchwartzMap.norm_le_seminorm ℝ f (x + u))) 2) _
   have hfar : (∫⁻ x in Bᶜ, F x) ≤ ∫⁻ x, ‖f x‖ₑ ^ 2 := by
-    rw [← lintegral_add_right_eq_self (fun x : V => ‖f x‖ₑ ^ 2) u]
-    refine (setLIntegral_mono' hB.compl fun x hx => ?_).trans
-      (lintegral_mono' Measure.restrict_le_self (fun _ => le_rfl))
+    rw [← lintegral_add_right_eq_self (fun x : V ↦ ‖f x‖ₑ ^ 2) u]
+    refine (setLIntegral_mono' hB.compl fun x hx ↦ ?_).trans
+      (lintegral_mono' Measure.restrict_le_self (fun _ ↦ le_rfl))
     have hx₁ : 1 ≤ ‖x‖ := by simpa [B] using hx
     have h₁ : 1 ≤ ‖x‖ₑ := by
       simpa only [ENNReal.ofReal_one, ofReal_norm] using ENNReal.ofReal_le_ofReal hx₁
@@ -340,21 +340,21 @@ theorem exists_lintegral_relative_rpow_schwartz_le_bessel {σ : ℝ}
   let n := Module.finrank ℝ V
   have hn : n = 3 := by simp [n, finrank_euclideanSpace]
   refine ⟨A * fracFourierConst n σ,
-    ENNReal.mul_ne_top hA (fracFourierConst_ne_top n hσ₀ hσ₁), fun f u => ?_⟩
+    ENNReal.mul_ne_top hA (fracFourierConst_ne_top n hσ₀ hσ₁), fun f u ↦ ?_⟩
   let F := f.postcompCLM Complex.ofRealCLM
   let K (x y : V) := ‖x - y‖ₑ ^ (-3 - 2 * σ) * ‖f x - f y‖ₑ ^ 2
   have hShift (x y : V) : ‖x - y‖ₑ ^ (-3 - 2 * σ) * ‖f (x + u) - f (y + u)‖ₑ ^ 2 =
       K (x + u) (y + u) := by simp only [K, add_sub_add_right_eq_sub]
-  have h := hH (f := fun x => f (x + u))
+  have h := hH (f := fun x ↦ f (x + u))
     (f.continuous.measurable.comp (measurable_id.add_const u))
     (lintegral_norm_rpow_mul_schwartz_ne_top (by positivity) hσ₃ f u)
-  rw [← lintegral_add_right_eq_self (fun x : V => ‖x - u‖ₑ ^ (-(2 * σ)) * ‖f x‖ₑ ^ 2) u]
+  rw [← lintegral_add_right_eq_self (fun x : V ↦ ‖x - u‖ₑ ^ (-(2 * σ)) * ‖f x‖ₑ ^ 2) u]
   simp only [add_sub_cancel_right]
   have hSame : (∫⁻ x : V, ∫⁻ y : V, K (x + u) (y + u)) = ∫⁻ x : V, ∫⁻ y : V, K x y := by
     calc
-      _ = ∫⁻ x : V, (fun z => ∫⁻ y : V, K z y) (x + u) :=
-        lintegral_congr fun x => lintegral_add_right_eq_self (K (x + u)) u
-      _ = _ := lintegral_add_right_eq_self (fun z => ∫⁻ y : V, K z y) u
+      _ = ∫⁻ x : V, (fun z ↦ ∫⁻ y : V, K z y) (x + u) :=
+        lintegral_congr fun x ↦ lintegral_add_right_eq_self (K (x + u)) u
+      _ = _ := lintegral_add_right_eq_self (fun z ↦ ∫⁻ y : V, K z y) u
   simp only [hShift, hSame] at h
   refine h.trans ?_
   have hsc : (∫⁻ x, ∫⁻ y, K x y) = fracDiffENorm volume univ 2 σ F ^ 2 := by
@@ -363,7 +363,7 @@ theorem exists_lintegral_relative_rpow_schwartz_le_bessel {σ : ℝ}
       F.continuous.measurable.aestronglyMeasurable
     rw [ENNReal.toReal_ofNat, ENNReal.rpow_ofNat, Measure.restrict_univ] at h
     rw [h]
-    refine lintegral_congr fun x => lintegral_congr fun y => ?_
+    refine lintegral_congr fun x ↦ lintegral_congr fun y ↦ ?_
     have hdiff : ‖F x - F y‖ₑ = ‖f x - f y‖ₑ := by
       simp only [F, SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply, ← Complex.ofReal_sub,
         ← ofReal_norm, Complex.norm_real]
@@ -407,7 +407,7 @@ private theorem enorm_ofSchwartz_lineDeriv_le (σ : ℝ) (e : V) (f : 𝓢(V, �
   have hr := ENNReal.ofReal_le_ofReal h
   change ENNReal.ofReal ‖D‖ ≤ _ at hr
   rw [hD, ofReal_norm, ENNReal.ofReal_mul (by positivity), ofReal_norm] at hr
-  have heq := congrArg (fun t : ℝ =>
+  have heq := congrArg (fun t : ℝ ↦
     ‖(BesselPotentialSpace.ofSchwartz (∂_{e} F) : PDEResLib.BesselPotentialSpace V ℂ t 2)‖ₑ)
     (show (σ + 1) - 1 = σ by ring)
   rw [heq] at hr
@@ -429,7 +429,7 @@ theorem exists_lintegral_relative_rpow_fderiv_le_bessel {σ : ℝ}
           PDEResLib.BesselPotentialSpace V ℂ σ 2)‖ₑ ^ 2 := by
     rcases eq_or_lt_of_le hσ₀ with h | h
     · subst σ
-      refine ⟨1, by norm_num, fun f u => ?_⟩
+      refine ⟨1, by norm_num, fun f u ↦ ?_⟩
       rw [BesselPotentialSpace.enorm_ofSchwartz_zero, eLpNorm_two_sq (by fun_prop)]
       simp only [mul_zero, neg_zero, ENNReal.rpow_zero, one_mul,
         SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply, ← ofReal_norm, Complex.norm_real]
@@ -438,19 +438,19 @@ theorem exists_lintegral_relative_rpow_fderiv_le_bessel {σ : ℝ}
   obtain ⟨A, hA, hH⟩ := hHardy
   let b := stdOrthonormalBasis ℝ V
   let D := ENNReal.ofReal (2 * Real.pi)
-  refine ⟨3 * (A * D ^ 2), by dsimp only [D]; finiteness, fun f u => ?_⟩
+  refine ⟨3 * (A * D ^ 2), by dsimp only [D]; finiteness, fun f u ↦ ?_⟩
   let F (i : Fin (Module.finrank ℝ V)) : 𝓢(V, ℝ) := ∂_{b i} f
   have hsq (x : V) : ‖fderiv ℝ f x‖ₑ ^ (2 : ℕ) = ∑ i, ‖F i x‖ₑ ^ (2 : ℕ) := by
     simp only [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), b.norm_dual]
-    rw [ENNReal.ofReal_sum_of_nonneg (fun _ _ => sq_nonneg _)]
+    rw [ENNReal.ofReal_sum_of_nonneg (fun _ _ ↦ sq_nonneg _)]
     simp only [F, SchwartzMap.lineDerivOp_apply_eq_fderiv, Real.norm_eq_abs, sq_abs]
   simp only [hsq, Finset.mul_sum]
   have hm (i : Fin (Module.finrank ℝ V)) :
-      Measurable (fun x => ‖x - u‖ₑ ^ (-(2 * σ)) * ‖(F i) x‖ₑ ^ (2 : ℕ)) :=
+      Measurable (fun x ↦ ‖x - u‖ₑ ^ (-(2 * σ)) * ‖(F i) x‖ₑ ^ (2 : ℕ)) :=
     ((measurable_enorm.comp (measurable_id.sub_const u)).pow_const _).mul
       ((F i).continuous.measurable.enorm.pow_const _)
-  rw [lintegral_finsetSum _ (fun i _ => hm i)]
-  refine (Finset.sum_le_sum fun i _ => (hH (F i) u).trans (mul_le_mul_right
+  rw [lintegral_finsetSum _ (fun i _ ↦ hm i)]
+  refine (Finset.sum_le_sum fun i _ ↦ (hH (F i) u).trans (mul_le_mul_right
     (pow_le_pow_left' (enorm_ofSchwartz_lineDeriv_le σ (b i) f) 2) A)).trans_eq ?_
   simp only [b.norm_eq_one, mul_one, ← show ENNReal.ofReal (2 * Real.pi) = D from rfl,
     mul_pow, ← mul_assoc A, Finset.sum_const, Finset.card_univ, Fintype.card_fin,

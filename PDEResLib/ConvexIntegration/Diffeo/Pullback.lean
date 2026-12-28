@@ -36,7 +36,7 @@ theorem fderiv_apply_eq_sum_pd {ι : Type*} [Fintype ι] [DecidableEq ι] {f : (
     (x v : ι → ℝ) : fderiv ℝ f x v = ∑ i, v i * pd i f x := by
   have hv : v = ∑ i, v i • (Pi.single i 1 : ι → ℝ) := by
     conv_lhs => rw [← Finset.univ_sum_single v]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [← Pi.single_smul, smul_eq_mul, mul_one]
   conv_lhs => rw [hv]
   simp only [map_sum, map_smul, smul_eq_mul, pd_apply]
@@ -44,18 +44,18 @@ theorem fderiv_apply_eq_sum_pd {ι : Type*} [Fintype ι] [DecidableEq ι] {f : (
 /-- A continuous periodic function with `∫_{𝕋} h² = 0` vanishes identically. -/
 theorem eq_zero_of_integral_mul_self_eq_zero {ι : Type*} [Fintype ι] {h : (ι → ℝ) → ℝ}
     (hp : IsPeriodic h) (hc : Continuous h) (H : ∫ x, h x * h x ∂(vol ι) = 0) : h = 0 := by
-  have hint : Integrable (fun x => h x * h x) (vol ι) := integrable_vol_of_continuous (hc.mul hc)
-  have hae : (fun x => h x * h x) =ᵐ[vol ι] 0 :=
-    (integral_eq_zero_iff_of_nonneg (fun x => mul_self_nonneg (h x)) hint).1 H
+  have hint : Integrable (fun x ↦ h x * h x) (vol ι) := integrable_vol_of_continuous (hc.mul hc)
+  have hae : (fun x ↦ h x * h x) =ᵐ[vol ι] 0 :=
+    (integral_eq_zero_iff_of_nonneg (fun x ↦ mul_self_nonneg (h x)) hint).1 H
   set t : Set (ι → ℝ) := {x | h x ≠ 0} with ht
   have htopen : IsOpen t := isOpen_ne_fun hc continuous_const
   have h1 : vol ι t = 0 := by
     have := ae_iff.1 hae
-    have e : {x | ¬ (fun x => h x * h x) x = (0 : (ι → ℝ) → ℝ) x} = t := by
+    have e : {x | ¬ (fun x ↦ h x * h x) x = (0 : (ι → ℝ) → ℝ) x} = t := by
       ext x; simp [ht]
     rwa [e] at this
   rw [Measure.restrict_apply htopen.measurableSet] at h1
-  have hinv : ∀ z : lattice ι, z +ᵥ t = t := fun z => by
+  have hinv : ∀ z : lattice ι, z +ᵥ t = t := fun z ↦ by
     ext x
     rw [mem_vadd_set_iff_neg_vadd_mem]
     simp [ht, hp.lattice_vadd]
@@ -82,7 +82,7 @@ theorem pullback_apply (G : (ι → ℝ) → ι → ℝ) (x : ι → ℝ) :
 /-- `DΦ(x) (Φ^* G (x)) = G(Φ x)`: the pullback is the inverse of the push-forward. -/
 theorem fderiv_apply_pullback_self (G : (ι → ℝ) → ι → ℝ) (x : ι → ℝ) :
     fderiv ℝ Φ x (Φ.pullback G x) = G (Φ x) := by
-  have := congrArg (fun L : (ι → ℝ) →L[ℝ] (ι → ℝ) => L (G (Φ x)))
+  have := congrArg (fun L : (ι → ℝ) →L[ℝ] (ι → ℝ) ↦ L (G (Φ x)))
     (Φ.fderiv_comp_fderiv_invFun (Φ x))
   simpa [pullback] using this
 
@@ -94,8 +94,8 @@ theorem fderiv_apply_pullback_self (G : (ι → ℝ) → ι → ℝ) (x : ι →
 /-- **The chain-rule identity**: `Df(x)[Φ^* G (x)] = D(f ∘ Ψ)(Φ x)[G(Φ x)]`. -/
 theorem fderiv_apply_pullback {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : (ι → ℝ) → E} (hf : Differentiable ℝ f) (G : (ι → ℝ) → ι → ℝ) (x : ι → ℝ) :
-    fderiv ℝ f x (Φ.pullback G x) = fderiv ℝ (fun y => f (Φ.invFun y)) (Φ x) (G (Φ x)) := by
-  have h : fderiv ℝ (fun y => f (Φ.invFun y)) (Φ x)
+    fderiv ℝ f x (Φ.pullback G x) = fderiv ℝ (fun y ↦ f (Φ.invFun y)) (Φ x) (G (Φ x)) := by
+  have h : fderiv ℝ (fun y ↦ f (Φ.invFun y)) (Φ x)
       = (fderiv ℝ f (Φ.invFun (Φ x))).comp (fderiv ℝ Φ.invFun (Φ x)) :=
     fderiv_comp (Φ x) (hf _) (Φ.differentiable_invFun (Φ x))
   rw [h, Φ.invFun_apply]
@@ -103,7 +103,7 @@ theorem fderiv_apply_pullback {E : Type*} [NormedAddCommGroup E] [NormedSpace �
 
 /-- If `G` is periodic, then `Φ.pullback G` is periodic. -/
 theorem isPeriodic_pullback {G : (ι → ℝ) → ι → ℝ} (hG : IsPeriodic G) :
-    IsPeriodic (Φ.pullback G) := fun m x => by
+    IsPeriodic (Φ.pullback G) := fun m x ↦ by
   simp only [pullback, Φ.apply_add_latticePt, hG m]
   rw [show fderiv ℝ Φ.invFun (Φ x + latticePt m) = fderiv ℝ Φ.invFun (Φ x) from
     Φ.symm.isPeriodic_fderiv m (Φ x)]
@@ -155,7 +155,7 @@ theorem eLpNorm_pullback_le {G : (ι → ℝ) → ι → ℝ} (hG : IsPeriodic G
       ENNReal.ofReal Φ.normDinv * eLpNorm G p (vol ι) := by
   have h := eLpNorm_le_mul_eLpNorm_of_ae_le_mul (μ := vol ι)
     (Φ.continuous_pullback hc).aestronglyMeasurable
-    (Eventually.of_forall fun x => Φ.norm_pullback_le G x) p
+    (Eventually.of_forall fun x ↦ Φ.norm_pullback_le G x) p
   rwa [Φ.eLpNorm_comp hG hc hp] at h
 
 /-! ### The divergence of a pullback -/
@@ -168,7 +168,7 @@ variable {n : ℕ} (Φ : SDiff (Fin (n + 1)))
 theorem sum_pd_mul_pullback {f : (Fin (n + 1) → ℝ) → ℝ} (hf : Differentiable ℝ f)
     (G : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ) (x : Fin (n + 1) → ℝ) :
     ∑ i, pd i f x * Φ.pullback G x i
-      = ∑ j, pd j (fun y => f (Φ.invFun y)) (Φ x) * G (Φ x) j := by
+      = ∑ j, pd j (fun y ↦ f (Φ.invFun y)) (Φ x) * G (Φ x) j := by
   have h := Φ.fderiv_apply_pullback hf G x
   rw [fderiv_apply_eq_sum_pd, fderiv_apply_eq_sum_pd] at h
   simp only [mul_comm (pd _ _ _)] at h ⊢
@@ -180,19 +180,19 @@ theorem integral_mul_div_pullback {f : (Fin (n + 1) → ℝ) → ℝ} (hf : IsPe
     (hGc : ContDiff ℝ 1 G) :
     ∫ x, f x * div (Φ.pullback G) x ∂(vol (Fin (n + 1)))
       = ∫ x, f x * div G (Φ x) ∂(vol (Fin (n + 1))) := by
-  set ft : (Fin (n + 1) → ℝ) → ℝ := fun y => f (Φ.invFun y) with hft
+  set ft : (Fin (n + 1) → ℝ) → ℝ := fun y ↦ f (Φ.invFun y) with hft
   have hftp : IsPeriodic ft := Φ.symm.isPeriodic_comp hf
   have hftc : ContDiff ℝ 1 ft := hfc.comp (Φ.contDiff_invFun.of_le (by exact_mod_cast le_top))
   have hHc : ContDiff ℝ 1 (Φ.pullback G) := by exact_mod_cast Φ.contDiff_pullback (k := 1) hGc
-  set K : (Fin (n + 1) → ℝ) → ℝ := fun y => ∑ j, pd j ft y * G y j with hK
+  set K : (Fin (n + 1) → ℝ) → ℝ := fun y ↦ ∑ j, pd j ft y * G y j with hK
   have hKp : IsPeriodic K :=
-    IsPeriodic.sum Finset.univ fun j _ => (hftp.pd j).mul (hG.apply j)
+    IsPeriodic.sum Finset.univ fun j _ ↦ (hftp.pd j).mul (hG.apply j)
   -- the left side
   have hL : ∫ x, f x * div (Φ.pullback G) x ∂(vol (Fin (n + 1)))
       = - ∫ y, K y ∂(vol (Fin (n + 1))) := by
     rw [integral_mul_div hfc hHc hf (Φ.isPeriodic_pullback hG), ← Φ.integral_comp hKp]
     congr 1
-    refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+    refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
     exact Φ.sum_pd_mul_pullback (hfc.differentiable one_ne_zero) G x
   -- the right side
   have hR : ∫ x, f x * div G (Φ x) ∂(vol (Fin (n + 1)))
@@ -203,21 +203,21 @@ theorem integral_mul_div_pullback {f : (Fin (n + 1) → ℝ) → ℝ} (hf : IsPe
 
 /-- **Lemma 3.2**: `div (Φ^* G) = (div G) ∘ Φ` for smooth periodic `G`. -/
 theorem div_pullback {G : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ} (hG : IsPeriodic G)
-    (hGc : ContDiff ℝ ∞ G) : div (Φ.pullback G) = fun x => div G (Φ x) := by
-  set h : (Fin (n + 1) → ℝ) → ℝ := fun x => div (Φ.pullback G) x - div G (Φ x) with hh
+    (hGc : ContDiff ℝ ∞ G) : div (Φ.pullback G) = fun x ↦ div G (Φ x) := by
+  set h : (Fin (n + 1) → ℝ) → ℝ := fun x ↦ div (Φ.pullback G) x - div G (Φ x) with hh
   have hHs : ContDiff ℝ ∞ (Φ.pullback G) := Φ.contDiff_pullback_smooth hGc
   have hhc : ContDiff ℝ ∞ h := (contDiff_div_smooth hHs).sub ((contDiff_div_smooth hGc).comp Φ.contDiff)
   have hhp : IsPeriodic h := (Φ.isPeriodic_pullback hG).div.sub (Φ.isPeriodic_comp hG.div)
   have hhc1 : ContDiff ℝ 1 h := hhc.of_le (by exact_mod_cast le_top)
   have hGc1 : ContDiff ℝ 1 G := hGc.of_le (by exact_mod_cast le_top)
   have hHc1 : ContDiff ℝ 1 (Φ.pullback G) := hHs.of_le (by exact_mod_cast le_top)
-  have i1 : Integrable (fun x => h x * div (Φ.pullback G) x) (vol (Fin (n + 1))) :=
+  have i1 : Integrable (fun x ↦ h x * div (Φ.pullback G) x) (vol (Fin (n + 1))) :=
     integrable_vol_of_continuous (hhc.continuous.mul (continuous_div hHc1))
-  have i2 : Integrable (fun x => h x * div G (Φ x)) (vol (Fin (n + 1))) :=
+  have i2 : Integrable (fun x ↦ h x * div G (Φ x)) (vol (Fin (n + 1))) :=
     integrable_vol_of_continuous (hhc.continuous.mul ((continuous_div hGc1).comp Φ.continuous))
   have H : ∫ x, h x * h x ∂(vol (Fin (n + 1))) = 0 := by
-    have e : (fun x => h x * h x)
-        = fun x => h x * div (Φ.pullback G) x - h x * div G (Φ x) := by
+    have e : (fun x ↦ h x * h x)
+        = fun x ↦ h x * div (Φ.pullback G) x - h x * div G (Φ x) := by
       funext x; simp only [hh]; ring
     rw [e, integral_sub i1 i2, Φ.integral_mul_div_pullback hhp hhc1 hG hGc1, sub_self]
   have h0 := eq_zero_of_integral_mul_self_eq_zero hhp hhc.continuous H

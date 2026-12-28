@@ -74,7 +74,7 @@ theorem speed_aR {KA : ℝ} (hKA0 : 0 ≤ KA)
       _ = KA * (1 + ‖X‖) * ‖ξ‖ ^ 2 := by ring
   calc |∑ k, ν k * ⟪aR P k t X ξ, ξ⟫| ≤ ∑ k : Fin 3, |ν k * ⟪aR P k t X ξ, ξ⟫| :=
         Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ _k : Fin 3, KA * (1 + ‖X‖) * ‖ξ‖ ^ 2 := Finset.sum_le_sum fun k _ => hk k
+    _ ≤ ∑ _k : Fin 3, KA * (1 + ‖X‖) * ‖ξ‖ ^ 2 := Finset.sum_le_sum fun k _ ↦ hk k
     _ = 3 * KA * (1 + ‖X‖) * ‖ξ‖ ^ 2 := by simp; ring
 
 /-- `L_E` in the form `−(Σₖ Aₖ ∂ₖW + B W)` of K5's `eq_zero_on_cone`. -/
@@ -89,32 +89,32 @@ section Slice
 
 variable {u : ℝ → R3 → St5}
 
-/-- If `(fun q : ℝ × R3 => u q.1 q.2)` is continuously differentiable, then the Fréchet derivative
-of `u t` at `x` is `(fderiv ℝ (fun q : ℝ × R3 => u q.1 q.2) (t, x)).comp (ContinuousLinearMap.inr
+/-- If `(fun q : ℝ × R3 ↦ u q.1 q.2)` is continuously differentiable, then the Fréchet derivative
+of `u t` at `x` is `(fderiv ℝ (fun q : ℝ × R3 ↦ u q.1 q.2) (t, x)).comp (ContinuousLinearMap.inr
 ℝ ℝ R3)`. -/
-theorem hasFDerivAt_slice (hu : ContDiff ℝ 1 (fun q : ℝ × R3 => u q.1 q.2)) (t : ℝ) (x : R3) :
-    HasFDerivAt (u t) ((fderiv ℝ (fun q : ℝ × R3 => u q.1 q.2) (t, x)).comp
+theorem hasFDerivAt_slice (hu : ContDiff ℝ 1 (fun q : ℝ × R3 ↦ u q.1 q.2)) (t : ℝ) (x : R3) :
+    HasFDerivAt (u t) ((fderiv ℝ (fun q : ℝ × R3 ↦ u q.1 q.2) (t, x)).comp
       (ContinuousLinearMap.inr ℝ ℝ R3)) x := by
   have hF := ((hu.differentiable one_ne_zero) (t, x)).hasFDerivAt
   exact hF.comp x (hasFDerivAt_prodMk_right t x)
 
-/-- If `(fun q : ℝ × R3 => u q.1 q.2)` is continuously differentiable, then `fun q : ℝ × R3 =>
+/-- If `(fun q : ℝ × R3 ↦ u q.1 q.2)` is continuously differentiable, then `fun q : ℝ × R3 ↦
 fderiv ℝ (u q.1) q.2` is continuous. -/
-theorem continuous_fderiv_slice (hu : ContDiff ℝ 1 (fun q : ℝ × R3 => u q.1 q.2)) :
-    Continuous fun q : ℝ × R3 => fderiv ℝ (u q.1) q.2 := by
-  have e : (fun q : ℝ × R3 => fderiv ℝ (u q.1) q.2) = fun q =>
-      (fderiv ℝ (fun q : ℝ × R3 => u q.1 q.2) q).comp (ContinuousLinearMap.inr ℝ ℝ R3) :=
-    funext fun q => (hasFDerivAt_slice hu q.1 q.2).fderiv
+theorem continuous_fderiv_slice (hu : ContDiff ℝ 1 (fun q : ℝ × R3 ↦ u q.1 q.2)) :
+    Continuous fun q : ℝ × R3 ↦ fderiv ℝ (u q.1) q.2 := by
+  have e : (fun q : ℝ × R3 ↦ fderiv ℝ (u q.1) q.2) = fun q ↦
+      (fderiv ℝ (fun q : ℝ × R3 ↦ u q.1 q.2) q).comp (ContinuousLinearMap.inr ℝ ℝ R3) :=
+    funext fun q ↦ (hasFDerivAt_slice hu q.1 q.2).fderiv
   rw [e]
   exact (hu.continuous_fderiv one_ne_zero).clm_comp continuous_const
 
-/-- If `(fun q : ℝ × R3 => u q.1 q.2)` is continuously differentiable, then `fun q : ℝ × R3 => LE
+/-- If `(fun q : ℝ × R3 ↦ u q.1 q.2)` is continuously differentiable, then `fun q : ℝ × R3 ↦ LE
 P (u q.1) q.2` is continuous. -/
-theorem continuous_LE_slice (hu : ContDiff ℝ 1 (fun q : ℝ × R3 => u q.1 q.2)) :
-    Continuous fun q : ℝ × R3 => LE P (u q.1) q.2 := by
+theorem continuous_LE_slice (hu : ContDiff ℝ 1 (fun q : ℝ × R3 ↦ u q.1 q.2)) :
+    Continuous fun q : ℝ × R3 ↦ LE P (u q.1) q.2 := by
   simp_rw [LE_eq_aR]
   have hD := continuous_fderiv_slice hu
-  refine (continuous_finsetSum _ fun k _ => ?_).add ?_ |>.neg
+  refine (continuous_finsetSum _ fun k _ ↦ ?_).add ?_ |>.neg
   · exact (((contDiff_aR P k 0).continuous.comp continuous_snd).clm_apply
       (hD.clm_apply continuous_const))
   · exact ((contDiff_bR P 0).continuous.comp continuous_snd).clm_apply hu.continuous
@@ -129,8 +129,8 @@ variable {P}
 `u(t₀ + t)` vanishes off `B(0, 2ρ)` for `t ∈ [0, 1/(12K_A + 1)]`. -/
 theorem LE_step {KA : ℝ} (hKA0 : 0 ≤ KA)
     (hKA : ∀ l X, ‖(LEsys P).A l X‖ ≤ KA * gsq X ^ ((1 : ℝ) / 2)) {u : ℝ → R3 → St5}
-    (hu : ContDiff ℝ 1 (fun q : ℝ × R3 => u q.1 q.2))
-    (heq : ∀ s, 0 ≤ s → ∀ X, HasDerivWithinAt (fun τ => u τ X) (LE P (u s) X) (Ici 0) s)
+    (hu : ContDiff ℝ 1 (fun q : ℝ × R3 ↦ u q.1 q.2))
+    (heq : ∀ s, 0 ≤ s → ∀ X, HasDerivWithinAt (fun τ ↦ u τ X) (LE P (u s) X) (Ici 0) s)
     {t₀ ρ : ℝ} (ht₀ : 0 ≤ t₀) (hρ : 1 ≤ ρ) (h0 : ∀ x : R3, ρ < ‖x‖ → u t₀ x = 0) :
     ∀ t ∈ Icc 0 (1 / (12 * KA + 1)), ∀ X : R3, 2 * ρ < ‖X‖ → u (t₀ + t) X = 0 := by
   intro t ht X₀ hX₀
@@ -145,14 +145,14 @@ theorem LE_step {KA : ℝ} (hKA0 : 0 ≤ KA)
     rw [mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
     nlinarith
   have hU := HyperbolicEquations.eq_zero_on_cone (A := aR P) (B := bR P)
-    (U := fun t x => u (t₀ + t) x) (Ut := fun t x => LE P (u (t₀ + t)) x) (x₀ := X₀)
+    (U := fun t x ↦ u (t₀ + t) x) (Ut := fun t x ↦ LE P (u (t₀ + t)) x) (x₀ := X₀)
     (R := R) (c := c) (T := τ) hc hτ.le hcτ
-    (fun t _ => fun x => ((hasFDerivAt_slice hu (t₀ + t) x).differentiableAt))
-    (fun t ht x => by
+    (fun t _ ↦ fun x ↦ ((hasFDerivAt_slice hu (t₀ + t) x).differentiableAt))
+    (fun t ht x ↦ by
       have h := (heq (t₀ + t) (by linarith [ht.1]) x).scomp t
         ((hasDerivAt_id t).const_add t₀).hasDerivWithinAt (s := Icc 0 τ)
-        (fun s hs => by simp only [mem_Ici]; linarith [hs.1])
-      have h' : HasDerivWithinAt (fun τ => u (t₀ + τ) x) (LE P (u (t₀ + t)) x) (Icc 0 τ) t := by
+        (fun s hs ↦ by simp only [mem_Ici]; linarith [hs.1])
+      have h' : HasDerivWithinAt (fun τ ↦ u (t₀ + τ) x) (LE P (u (t₀ + t)) x) (Icc 0 τ) t := by
         simpa [Function.comp_def] using h
       exact h')
     ((hu.continuous.comp ((continuous_const.add continuous_fst).prodMk
@@ -161,13 +161,13 @@ theorem LE_step {KA : ℝ} (hKA0 : 0 ≤ KA)
       continuous_snd)).continuousOn)
     ((continuous_fderiv_slice hu |>.comp ((continuous_const.add continuous_fst).prodMk
       continuous_snd)).continuousOn)
-    (fun k t _ => (contDiff_aR P k t).differentiable (by simp))
-    (fun k => ((contDiff_aR P k 0).continuous.comp continuous_snd).continuousOn)
-    (fun k => (((contDiff_aR P k 0).continuous_fderiv (by simp)).comp
+    (fun k t _ ↦ (contDiff_aR P k t).differentiable (by simp))
+    (fun k ↦ ((contDiff_aR P k 0).continuous.comp continuous_snd).continuousOn)
+    (fun k ↦ (((contDiff_aR P k 0).continuous_fderiv (by simp)).comp
       continuous_snd).continuousOn)
     (((contDiff_bR P 0).continuous.comp continuous_snd).continuousOn)
     (aR_symm P)
-    (fun p hp ν hν ξ => by
+    (fun p hp ν hν ξ ↦ by
       obtain ⟨hp1, -, hp3⟩ := hp
       have hp2 : ‖p.2‖ ≤ r + R := by
         have h1 : ‖p.2‖ ≤ ‖p.2 - X₀‖ + ‖X₀‖ := norm_le_norm_sub_add _ _
@@ -178,11 +178,11 @@ theorem LE_step {KA : ℝ} (hKA0 : 0 ≤ KA)
         simp only [c]
         exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
       exact mul_le_mul_of_nonneg_right this (sq_nonneg _))
-    (fun p _ => by
+    (fun p _ ↦ by
       rw [LE_eq_aR]
       simp only [aR, bR]
       abel)
-    (fun x hx => by
+    (fun x hx ↦ by
       simp only [add_zero]
       refine h0 x ?_
       have h1 : ‖X₀‖ ≤ ‖X₀ - x‖ + ‖x‖ := norm_le_norm_sub_add _ _
@@ -197,8 +197,8 @@ theorem LE_step {KA : ℝ} (hKA0 : 0 ≤ KA)
 
 /-- **Outward finite speed for `L_E`**: a `C¹` solution of `∂ₛu = L_E u` (`s ≥ 0`) whose initial
 value vanishes off a ball vanishes, on every bounded time interval `[0, T]`, off a larger ball. -/
-theorem LE_eq_zero_far {u : ℝ → R3 → St5} (hu : ContDiff ℝ 1 (fun q : ℝ × R3 => u q.1 q.2))
-    (heq : ∀ s, 0 ≤ s → ∀ X, HasDerivWithinAt (fun τ => u τ X) (LE P (u s) X) (Ici 0) s)
+theorem LE_eq_zero_far {u : ℝ → R3 → St5} (hu : ContDiff ℝ 1 (fun q : ℝ × R3 ↦ u q.1 q.2))
+    (heq : ∀ s, 0 ≤ s → ∀ X, HasDerivWithinAt (fun τ ↦ u τ X) (LE P (u s) X) (Ici 0) s)
     {ρ : ℝ} (h0 : ∀ x : R3, ρ < ‖x‖ → u 0 x = 0) (T : ℝ) :
     ∃ R : ℝ, ∀ s ∈ Icc 0 T, ∀ X : R3, R < ‖X‖ → u s X = 0 := by
   obtain ⟨KA, hKA0, hKA⟩ := exists_norm_LEsys_A_le P
@@ -223,13 +223,13 @@ theorem LE_eq_zero_far {u : ℝ → R3 → St5} (hu : ContDiff ℝ 1 (fun q : �
       · push Not at hsm
         have hmτ : 0 ≤ (m : ℝ) * τ := by positivity
         have hstep := LE_step hKA0 hKA hu heq hmτ (one_le_mul_of_one_le_of_one_le
-          (one_le_pow₀ one_le_two) hρ₀) (fun x hx => ih _ ⟨hmτ, le_rfl⟩ x hx)
+          (one_le_pow₀ one_le_two) hρ₀) (fun x hx ↦ ih _ ⟨hmτ, le_rfl⟩ x hx)
           (s - m * τ) ⟨by linarith, by
             have := hs.2; push_cast at this; simp only [τ] at this ⊢; linarith⟩ X
           (by rw [pow_succ] at hX; linarith)
         simpa using hstep
   obtain ⟨m, hm⟩ := exists_nat_ge (T / τ)
-  refine ⟨2 ^ m * ρ₀, fun s hs X hX => hP m s ⟨hs.1, ?_⟩ X hX⟩
+  refine ⟨2 ^ m * ρ₀, fun s hs X hX ↦ hP m s ⟨hs.1, ?_⟩ X hX⟩
   calc s ≤ T := hs.2
     _ ≤ m * τ := by rwa [div_le_iff₀ hτ] at hm
 

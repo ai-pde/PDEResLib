@@ -70,7 +70,7 @@ private theorem le_of_eq_neg_two_mul_integral {T t α β : ℝ} {f y p : ℝ →
   have hpt : IntervalIntegrable p volume 0 t :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le htI.1.le).2 (hp.mono_set hsub)
   have hint := intervalIntegral.norm_integral_le_of_norm_le (μ := volume) (f := f)
-    (g := fun τ => α * y τ + β * p τ) htI.1.le (by
+    (g := fun τ ↦ α * y τ + β * p τ) htI.1.le (by
       filter_upwards [hb] with τ hτ hτt
       rw [Real.norm_eq_abs]
       exact hτ ⟨hτt.1, hτt.2.trans htI.2⟩) ((hyt.const_mul _).add (hpt.const_mul _))
@@ -103,9 +103,9 @@ theorem ae_norm_sq_sub_le_quasi (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} (hT : 0 <
   set C₂ := opVarL2Const a hs
   set L := l2emb n m hs
   -- `w = u₁ − u₂` is the primitive of `−g`, `g = rhs₁ − rhs₂`
-  set w : ℝ → 𝐇[n, m] s := fun t => ((u₁ t - u₂ t : 𝐇ᵣ[n, m] s) : 𝐇[n, m] s)
+  set w : ℝ → 𝐇[n, m] s := fun t ↦ ((u₁ t - u₂ t : 𝐇ᵣ[n, m] s) : 𝐇[n, m] s)
     with hw_def
-  set g : ℝ → 𝐇[n, m] (s - 1) := fun τ => linRhs a hs v₁ 0 u₁ τ - linRhs a hs v₂ 0 u₂ τ
+  set g : ℝ → 𝐇[n, m] (s - 1) := fun τ ↦ linRhs a hs v₁ 0 u₁ τ - linRhs a hs v₂ 0 u₂ τ
     with hg_def
   have hg : IntegrableOn g (Ioc 0 T) := h₁.2.1.sub h₂.2.1
   have hwm : AEStronglyMeasurable w (volume.restrict (Ioc 0 T)) :=
@@ -126,7 +126,7 @@ theorem ae_norm_sq_sub_le_quasi (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} (hT : 0 <
     simp only [hw_def, Submodule.coe_sub, map_sub, map_zero, hint]
     rw [ht₁, ht₂]
     abel
-  have hw_emb : ∀ τ, L (u₁ τ - u₂ τ) = inclusion _ (s' := 0) (by linarith) (w τ) := fun _ => rfl
+  have hw_emb : ∀ τ, L (u₁ τ - u₂ τ) = inclusion _ (s' := 0) (by linarith) (w τ) := fun _ ↦ rfl
   -- pointwise bound: `g = Σₖ Aₖ(v₁)∂ₖw + Σₖ (Aₖ(v₁) − Aₖ(v₂))∂ₖu₂`
   have hbound : ∀ τ, |(⟪(inclusion _ (s' := 0) (by linarith) (g τ) : 𝐇[n, m] 0),
       inclusion _ (s' := 0) (by linarith) (w τ)⟫_ℂ).re|
@@ -146,19 +146,19 @@ theorem ae_norm_sq_sub_le_quasi (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} (hT : 0 <
       rw [← hw_emb]
       exact mul_le_mul_of_nonneg_right (norm_incl_drift_sub_le a hs _ _ _) (norm_nonneg _)
   -- integrability: `‖δv‖_{L²} ≤ 2K`, `‖w‖_{L²} ∈ L²`
-  have hWm : MemLp (fun τ => L (u₁ τ - u₂ τ)) 2 (volume.restrict (Ioc 0 T)) :=
+  have hWm : MemLp (fun τ ↦ L (u₁ τ - u₂ τ)) 2 (volume.restrict (Ioc 0 T)) :=
     L.comp_memLp' (h₁.1.sub h₂.1)
-  have hWi : IntegrableOn (fun τ => ‖L (u₁ τ - u₂ τ)‖) (Ioc 0 T) :=
+  have hWi : IntegrableOn (fun τ ↦ ‖L (u₁ τ - u₂ τ)‖) (Ioc 0 T) :=
     (hWm.integrable one_le_two).norm
-  have hYi : IntegrableOn (fun τ => ‖L (u₁ τ - u₂ τ)‖ ^ 2) (Ioc 0 T) :=
+  have hYi : IntegrableOn (fun τ ↦ ‖L (u₁ τ - u₂ τ)‖ ^ 2) (Ioc 0 T) :=
     hWm.integrable_norm_pow two_ne_zero
-  have hVm : AEStronglyMeasurable (fun τ => ‖L (v₁ τ - v₂ τ)‖) (volume.restrict (Ioc 0 T)) :=
+  have hVm : AEStronglyMeasurable (fun τ ↦ ‖L (v₁ τ - v₂ τ)‖) (volume.restrict (Ioc 0 T)) :=
     L.continuous.norm.comp_aestronglyMeasurable (hv₁.sub hv₂)
   have hVb : ∀ᵐ τ ∂(volume.restrict (Ioc 0 T)), ‖‖L (v₁ τ - v₂ τ)‖‖ ≤ 2 * K := by
     filter_upwards [hK₁, hK₂] with τ h1 h2
     rw [norm_norm]
     exact (norm_l2emb_le hs _).trans ((norm_sub_le _ _).trans (by linarith))
-  have hPi : IntegrableOn (fun τ => ‖L (v₁ τ - v₂ τ)‖ * ‖L (u₁ τ - u₂ τ)‖) (Ioc 0 T) :=
+  have hPi : IntegrableOn (fun τ ↦ ‖L (v₁ τ - v₂ τ)‖ * ‖L (u₁ τ - u₂ τ)‖) (Ioc 0 T) :=
     hWi.bdd_mul hVm hVb
   have hK₁' := (ae_restrict_iff' measurableSet_Ioc).1 hK₁
   have hR' := (ae_restrict_iff' measurableSet_Ioc).1 hR

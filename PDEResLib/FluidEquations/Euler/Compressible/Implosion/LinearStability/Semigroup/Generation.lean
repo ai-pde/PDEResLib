@@ -46,7 +46,7 @@ theorem forall_closure_graph {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ
   · have hx := A.closure.mem_graph x
     rw [← hA.graph_closure_eq_closure_graph, ← SetLike.mem_coe,
       Submodule.topologicalClosure_coe] at hx
-    refine closure_minimal (fun q hq => ?_) hS hx
+    refine closure_minimal (fun q hq ↦ ?_) hS hx
     obtain ⟨y, hy1, hy2⟩ := (A.mem_graph_iff).1 hq
     have := h y
     rwa [hy1, hy2, Prod.mk.eta] at this
@@ -57,7 +57,7 @@ theorem forall_closure_graph {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ
 theorem addBounded_addBounded_neg {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (A : E →ₗ.[ℂ] E) (K : E →L[ℂ] E) :
     C0Semigroup.addBounded (C0Semigroup.addBounded A (-K)) K = A := by
-  refine LinearPMap.ext rfl fun x hx hx' => ?_
+  refine LinearPMap.ext rfl fun x hx hx' ↦ ?_
   show A ⟨x, hx'⟩ + (-K) x + K x = A ⟨x, hx'⟩
   simp
 
@@ -98,7 +98,7 @@ theorem pd_cjF {W : R3 → St5} (hW : Differentiable ℝ W) (i : Fin 3) :
 theorem lap_cjF {W : R3 → St5} (hW : ContDiff ℝ ∞ W) : lap (cjF W) = cjF (lap W) := by
   have h1 : Differentiable ℝ W := hW.differentiable (by simp)
   simp only [lap, cjF_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [pd_cjF h1, pd_cjF ((contDiff_pd hW i).differentiable (by simp))]
 
 theorem lapIter_cjF (k : ℕ) {W : R3 → St5} (hW : ContDiff ℝ ∞ W) :
@@ -129,7 +129,7 @@ theorem xInner_cjF (φ1 : R3 → ℝ) (η ϖ : ℝ) (n : ℕ) {V W : R3 → St5}
       split_ifs
       · exact integral_cj _ _ _
       · rw [← integral_conj]
-        refine integral_congr_ae (Filter.Eventually.of_forall fun X => ?_)
+        refine integral_congr_ae (Filter.Eventually.of_forall fun X ↦ ?_)
         have cV := contDiff_lapIter ((n + 1) / 2) hV
         have cW := contDiff_lapIter ((n + 1) / 2) hW
         simp only [pd_cjF (cV.differentiable (by simp)), pd_cjF (cW.differentiable (by simp)),
@@ -150,10 +150,10 @@ theorem cjRad_add (V W : radialTest) : cjRad (V + W) = cjRad V + cjRad W :=
   Subtype.ext (cjF_add V W)
 
 theorem cjRad_smul (c : ℂ) (W : radialTest) : cjRad (c • W) = conj c • cjRad W :=
-  Subtype.ext (funext fun _ => cjL_smul c _)
+  Subtype.ext (funext fun _ ↦ cjL_smul c _)
 
 theorem cjRad_cjRad (W : radialTest) : cjRad (cjRad W) = W :=
-  Subtype.ext (funext fun _ => cjL_cjL _)
+  Subtype.ext (funext fun _ ↦ cjL_cjL _)
 
 theorem cjRad_LERad (W : radialTest) : cjRad (LERad P W) = LERad P (cjRad W) :=
   Subtype.ext (LE_cjF P (W.2.1.differentiable (by simp))).symm
@@ -161,7 +161,7 @@ theorem cjRad_LERad (W : radialTest) : cjRad (LERad P W) = LERad P (cjRad W) :=
 /-- Conjugation on the pre-Hilbert space of radial test fields (an additive isometry). -/
 def cjPre (p : XPar) (n : ℕ) : PreX p n →+ PreX p n where
   toFun W := (cjRad (show radialTest from W) : PreX p n)
-  map_zero' := Subtype.ext (funext fun _ => by change cjL (0 : St5) = 0; simp)
+  map_zero' := Subtype.ext (funext fun _ ↦ by change cjL (0 : St5) = 0; simp)
   map_add' V W := cjRad_add _ _
 
 theorem norm_cjPre {p : XPar} {n : ℕ} (W : PreX p n) : ‖cjPre p n W‖ = ‖W‖ := by
@@ -194,16 +194,16 @@ theorem cjXfun_add {p : XPar} {n : ℕ} (x y : XC p n) :
   refine UniformSpace.Completion.induction_on₂ x y
     (isClosed_eq ((continuous_cjXfun p n).comp (continuous_fst.add continuous_snd))
       (((continuous_cjXfun p n).comp continuous_fst).add
-        ((continuous_cjXfun p n).comp continuous_snd))) fun V W => ?_
+        ((continuous_cjXfun p n).comp continuous_snd))) fun V W ↦ ?_
   rw [← UniformSpace.Completion.coe_add, cjXfun_coe, cjXfun_coe, cjXfun_coe, map_add,
     UniformSpace.Completion.coe_add]
 
 theorem cjXfun_smul {p : XPar} {n : ℕ} (c : ℂ) (x : XC p n) :
     cjXfun p n (c • x) = conj c • cjXfun p n x := by
   refine UniformSpace.Completion.induction_on x
-    (isClosed_eq (f := fun y => cjXfun p n (c • y)) (g := fun y => conj c • cjXfun p n y)
+    (isClosed_eq (f := fun y ↦ cjXfun p n (c • y)) (g := fun y ↦ conj c • cjXfun p n y)
       ((continuous_cjXfun p n).comp (continuous_const_smul c))
-      ((continuous_cjXfun p n).const_smul (conj c))) fun W => ?_
+      ((continuous_cjXfun p n).const_smul (conj c))) fun W ↦ ?_
   rw [← UniformSpace.Completion.coe_smul, cjXfun_coe, cjXfun_coe,
     ← UniformSpace.Completion.coe_smul]
   exact congrArg _ (cjRad_smul c (show radialTest from W))
@@ -211,7 +211,7 @@ theorem cjXfun_smul {p : XPar} {n : ℕ} (c : ℂ) (x : XC p n) :
 theorem cjXfun_cjXfun {p : XPar} {n : ℕ} (x : XC p n) : cjXfun p n (cjXfun p n x) = x := by
   refine UniformSpace.Completion.induction_on x
     (isClosed_eq ((continuous_cjXfun p n).comp (continuous_cjXfun p n)) continuous_id)
-    fun W => ?_
+    fun W ↦ ?_
   rw [cjXfun_coe, cjXfun_coe]
   exact congrArg _ (cjRad_cjRad (show radialTest from W))
 
@@ -236,9 +236,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 def antiConjSG (J : E →L[ℝ] E) (hJc : ∀ (c : ℂ) x, J (c • x) = conj c • J x)
     (hJJ : ∀ x, J (J x) = x) (T : C0Semigroup ℂ E) : C0Semigroup ℂ E where
   toFun t :=
-    { toFun := fun x => J (T t (J x))
-      map_add' := fun x y => by simp
-      map_smul' := fun c x => by simp [hJc]
+    { toFun := fun x ↦ J (T t (J x))
+      map_add' := fun x y ↦ by simp
+      map_smul' := fun c x ↦ by simp [hJc]
       cont := J.continuous.comp ((T t).continuous.comp J.continuous) }
   map_zero' := by
     ext x
@@ -255,8 +255,8 @@ theorem antiConjSG_apply (J : E →L[ℝ] E) (hJc : ∀ (c : ℂ) x, J (c • x)
 theorem hasGenAt_antiConjSG (J : E →L[ℝ] E) (hJc : ∀ (c : ℂ) x, J (c • x) = conj c • J x)
     (hJJ : ∀ x, J (J x) = x) (T : C0Semigroup ℂ E) {x y : E} :
     (antiConjSG J hJc hJJ T).HasGenAt x y ↔ T.HasGenAt (J x) (J y) := by
-  have hf : (fun h : ℝ => h⁻¹ • (antiConjSG J hJc hJJ T h x - x)) =
-      J ∘ fun h : ℝ => h⁻¹ • (T h (J x) - J x) := by
+  have hf : (fun h : ℝ ↦ h⁻¹ • (antiConjSG J hJc hJJ T h x - x)) =
+      J ∘ fun h : ℝ ↦ h⁻¹ • (T h (J x) - J x) := by
     funext h
     rw [Function.comp_apply, J.map_smul, map_sub, hJJ, antiConjSG_apply]
   constructor
@@ -276,8 +276,8 @@ theorem antiConj_commute [CompleteSpace E] (J : E →L[ℝ] E)
     (hA : ∀ x : T.generator.domain, ∃ hx : J x ∈ T.generator.domain,
       T.generator ⟨J x, hx⟩ = J (T.generator x)) {t : ℝ} (ht : 0 ≤ t) (x : E) :
     T t (J x) = J (T t x) := by
-  have hdom : ∀ x, x ∈ T.generator.domain ↔ J x ∈ T.generator.domain := fun x =>
-    ⟨fun h => (hA ⟨x, h⟩).1, fun h => by simpa [hJJ] using (hA ⟨J x, h⟩).1⟩
+  have hdom : ∀ x, x ∈ T.generator.domain ↔ J x ∈ T.generator.domain := fun x ↦
+    ⟨fun h ↦ (hA ⟨x, h⟩).1, fun h ↦ by simpa [hJJ] using (hA ⟨J x, h⟩).1⟩
   have hgen : (antiConjSG J hJc hJJ T).generator = T.generator := by
     have hd : (antiConjSG J hJc hJJ T).generator.domain = T.generator.domain := by
       ext x
@@ -286,12 +286,12 @@ theorem antiConj_commute [CompleteSpace E] (J : E →L[ℝ] E)
       · rintro ⟨y, hy⟩; exact ⟨J y, (hasGenAt_antiConjSG J hJc hJJ T).1 hy⟩
       · rintro ⟨y, hy⟩
         exact ⟨J y, (hasGenAt_antiConjSG J hJc hJJ T).2 (by rwa [hJJ])⟩
-    refine LinearPMap.ext hd fun x hx1 hx2 => ?_
+    refine LinearPMap.ext hd fun x hx1 hx2 ↦ ?_
     refine C0Semigroup.generator_eq_of_hasGenAt _ _ ((hasGenAt_antiConjSG J hJc hJJ T).2 ?_)
     obtain ⟨hx, hAx⟩ := hA ⟨x, hx2⟩
     have := T.hasGenAt_generator ⟨J x, hx⟩
     rwa [hAx] at this
-  have := congrArg (fun S : E →L[ℂ] E => S (J x))
+  have := congrArg (fun S : E →L[ℂ] E ↦ S (J x))
     (C0Semigroup.eq_of_generator_eq _ _ hgen ht)
   simp only [antiConjSG_apply, hJJ] at this
   exact this.symm
@@ -309,7 +309,7 @@ theorem cjX_eq_of_mem_XReal {p : XPar} {n : ℕ} {f : XC p n} (hf : f ∈ XReal 
     change cjX p n (ofRad W) - ofRad W = 0
     rw [cjX_ofRad, sub_eq_zero]
     congr 1
-    refine Subtype.ext (funext fun X => ?_)
+    refine Subtype.ext (funext fun X ↦ ?_)
     ext c
     change conj ((W : R3 → St5) X c) = _
     exact Complex.conj_eq_iff_im.2 (hW X c)
@@ -324,8 +324,8 @@ theorem mem_XReal_of_cjX_eq {p : XPar} {n : ℕ} {f : XC p n} (hf : cjX p n f = 
     change (1 / 2 : ℝ) • (f + cjX p n f) = f
     rw [hf, ← two_smul ℝ f, smul_smul]; norm_num
   rw [← hPr]
-  refine (denseRange_ofRad p n).induction_on (p := fun y => Pr y ∈ XReal p n) f
-    ((Submodule.isClosed_topologicalClosure _).preimage Pr.continuous) fun W => ?_
+  refine (denseRange_ofRad p n).induction_on (p := fun y ↦ Pr y ∈ XReal p n) f
+    ((Submodule.isClosed_topologicalClosure _).preimage Pr.continuous) fun W ↦ ?_
   have hreal : IsRealField (((1 / 2 : ℂ) • (W + cjRad W) : radialTest) : R3 → St5) := by
     intro X c
     change (((1 / 2 : ℂ) • ((W : R3 → St5) X + cjL ((W : R3 → St5) X))) c).im = 0
@@ -371,7 +371,7 @@ theorem range_closure_LE {χ : R3 → ℝ} (w : Phi1Weight P χ) {η : ℝ}
       LinearMap.coe_range _
     rw [e]
     exact denseRange_ofRad _ _
-  refine ⟨max Λ (om + 1), fun lam hlam y => ?_⟩
+  refine ⟨max Λ (om + 1), fun lam hlam y ↦ ?_⟩
   exact exists_closure_smul_sub_eq _ hdense hd
     (lt_of_lt_of_le (lt_add_one om) ((le_max_right _ _).trans hlam))
     (hΛ lam ((le_max_left _ _).trans hlam)) y
@@ -426,10 +426,10 @@ theorem re_xInner_LE_le {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Phi1Wei
           om * xNormSq w.field η ϖ (2 * k) W := by
   obtain ⟨k0, hk0, htop⟩ := coercivity_top P hχ w hr
   obtain ⟨C', hC'⟩ := coercivity_l2_LE P hr
-  refine ⟨k0, hk0, fun η hη k hk ϖ hϖ => ?_⟩
+  refine ⟨k0, hk0, fun η hη k hk ϖ hϖ ↦ ?_⟩
   obtain ⟨C, hC⟩ := htop η ⟨hη.1, hη.2.le⟩ k hk
   have hlam := lamEta_pos P hη.2
-  refine ⟨|C| / ϖ + |C'|, fun W hW => ?_⟩
+  refine ⟨|C| / ϖ + |C'|, fun W hW ↦ ?_⟩
   have hk1 : 1 ≤ k := by omega
   -- top order for `L_E`, via `L_{E,s}W = L_E W` for large `s`
   have hT : RCLike.re (topInner w.field η (2 * k) (LE P W) W) ≤
@@ -463,11 +463,11 @@ theorem re_xInner_LE_le {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Phi1Wei
     refine integral_mono (integrable_of_test (((continuous_const.add (continuous_const.mul
       (continuous_bracket_rpow
           _))).mul (continuous_bracket_rpow _)).mul (LinearStability.continuous_wNormSq' hc))
-      hW.2.1 fun X h0 => by simp [h0,
+      hW.2.1 fun X h0 ↦ by simp [h0,
           wNormSq]) ((integrable_of_test ((continuous_bracket_rpow _).mul
       (LinearStability.continuous_wNormSq'
-          hc)) hW.2.1 fun X h0 => by simp [h0, wNormSq]).const_mul _)
-      fun X => ?_
+          hc)) hW.2.1 fun X h0 ↦ by simp [h0, wNormSq]).const_mul _)
+      fun X ↦ ?_
     rw [hm]
     have hj1 := one_le_bracket X
     have hg : bracket X ^ (-P.r) ≤ 1 :=
@@ -514,7 +514,7 @@ theorem exists_c0Semigroup_LE {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : P
         ∀ t : ℝ, 0 ≤ t → ∀ f ∈ XReal (w.par η ϖ hϖ) (2 * k),
           T t f ∈ XReal (w.par η ϖ hϖ) (2 * k) := by
   obtain ⟨k0, hk0, hcore⟩ := re_xInner_LE_le P hχ w hr
-  refine ⟨k0, hk0, fun η hη k hk ϖ hϖ => ?_⟩
+  refine ⟨k0, hk0, fun η hη k hk ϖ hϖ ↦ ?_⟩
   obtain ⟨om, hom⟩ := hcore η hη k hk ϖ hϖ
   set p := w.par η ϖ hϖ
   set A := preOpX p (2 * k) (LERad P)
@@ -533,7 +533,7 @@ theorem exists_c0Semigroup_LE {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : P
       (continuous_const.mul (continuous_fst.norm.pow 2))
   have hcl := forall_closure_graph hS hd
   obtain ⟨Λ, hΛ⟩ := range_closure_LE P w hη (k := k) (by omega) hϖ ⟨om, hd⟩
-  obtain ⟨T, hT, -⟩ := C0Semigroup.exists_generator_eq_of_re_inner_le A.closure om (fun x => hcl x)
+  obtain ⟨T, hT, -⟩ := C0Semigroup.exists_generator_eq_of_re_inner_le A.closure om (fun x ↦ hcl x)
     (lt_of_lt_of_le (lt_add_one om) (le_max_right Λ (om + 1))) (hΛ _ (le_max_left _ _))
   exact ⟨T, hT, c0Semigroup_LE_real P T hT⟩
 

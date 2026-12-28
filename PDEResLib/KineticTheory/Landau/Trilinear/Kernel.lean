@@ -29,12 +29,12 @@ theorem norm_sub_rpow_le_center {q p : ℝ} (hq : 0 ≤ q) (hqp : q ≤ p) (a v 
   have := norm_sub_rpow_le hq hqp (v - a) (w - a)
   rwa [sub_sub_sub_cancel_right] at this
 
-/-- `fun z : Vel d => kernel γ z e` is measurable. -/
-theorem measurable_kernel_apply (γ : ℝ) (e : Vel d) : Measurable fun z : Vel d => kernel γ z e := by
+/-- `fun z : Vel d ↦ kernel γ z e` is measurable. -/
+theorem measurable_kernel_apply (γ : ℝ) (e : Vel d) : Measurable fun z : Vel d ↦ kernel γ z e := by
   simp only [kernel, perpProj]; fun_prop
 
-/-- `fun z : Vel d => kernelDiv γ z` is measurable. -/
-theorem measurable_kernelDiv (γ : ℝ) : Measurable fun z : Vel d => kernelDiv γ z := by
+/-- `fun z : Vel d ↦ kernelDiv γ z` is measurable. -/
+theorem measurable_kernelDiv (γ : ℝ) : Measurable fun z : Vel d ↦ kernelDiv γ z := by
   simp only [kernelDiv]; fun_prop
 
 /-- `Φ(v − w)(v − a) = Φ(v − w)(w − a)`, since `Φ(z) z = 0`. -/
@@ -84,45 +84,45 @@ theorem norm_smul_kernelDiv_le {γ : ℝ} (hγ : -1 ≤ γ) (c : ℝ) (a v w : V
 
 /-- From `∫ ⟨w⟩^k f` integrable to `∫ ⟨w⟩^k |f|` integrable. -/
 theorem integrable_weight_mul_abs {k : ℝ} {f : Vel d → ℝ} {a : Vel d}
-    (hfi : Integrable fun w => (1 + ‖w - a‖) ^ k * f w) :
-    Integrable fun w => (1 + ‖w - a‖) ^ k * |f w| := by
-  refine hfi.abs.congr (Eventually.of_forall fun w => ?_)
+    (hfi : Integrable fun w ↦ (1 + ‖w - a‖) ^ k * f w) :
+    Integrable fun w ↦ (1 + ‖w - a‖) ^ k * |f w| := by
+  refine hfi.abs.congr (Eventually.of_forall fun w ↦ ?_)
   simp only [abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ (1 + ‖w - a‖) ^ k)]
 
 /-- `w ↦ f(w) Φ(v − w) e` is integrable when `⟨w⟩_a^{γ+2} f` is (`γ ≥ −2`). -/
 theorem integrable_smul_kernel_center {γ : ℝ} (hγ : -2 ≤ γ) {f : Vel d → ℝ} {a : Vel d}
-    (hf : AEStronglyMeasurable f) (hfi : Integrable fun w => (1 + ‖w - a‖) ^ (γ + 2) * f w)
-    (v e : Vel d) : Integrable fun w => f w • kernel γ (v - w) e :=
+    (hf : AEStronglyMeasurable f) (hfi : Integrable fun w ↦ (1 + ‖w - a‖) ^ (γ + 2) * f w)
+    (v e : Vel d) : Integrable fun w ↦ f w • kernel γ (v - w) e :=
   ((integrable_weight_mul_abs hfi).const_mul (2 * (1 + ‖v - a‖) ^ (γ + 2) * ‖e‖)).mono'
     (hf.smul ((measurable_kernel_apply γ e).comp
       (measurable_const.sub measurable_id)).aestronglyMeasurable)
-    (Eventually.of_forall fun w => norm_smul_kernel_le hγ _ a v w e)
+    (Eventually.of_forall fun w ↦ norm_smul_kernel_le hγ _ a v w e)
 
 /-! ### Bounds on `A[f]` and `b[f]` -/
 
 /-- **Bound on the diffusion matrix** (paper (5.5)):
 `|A[f](v) e| ≤ 2 ⟨v⟩_a^{γ+2} |e| ∫ ⟨w⟩_a^{γ+2} |f(w)| dw` for `γ ≥ −2`. -/
 theorem norm_diffMatrix_le {γ : ℝ} (hγ : -2 ≤ γ) {f : Vel d → ℝ} {a : Vel d}
-    (hfi : Integrable fun w => (1 + ‖w - a‖) ^ (γ + 2) * f w) (v e : Vel d) :
+    (hfi : Integrable fun w ↦ (1 + ‖w - a‖) ^ (γ + 2) * f w) (v e : Vel d) :
     ‖diffMatrix γ f v e‖ ≤
       2 * (1 + ‖v - a‖) ^ (γ + 2) * ‖e‖ * ∫ w, (1 + ‖w - a‖) ^ (γ + 2) * |f w| := by
   rw [← integral_const_mul]
   exact norm_integral_le_of_norm_le ((integrable_weight_mul_abs hfi).const_mul _)
-    (Eventually.of_forall fun w => norm_smul_kernel_le hγ _ a v w e)
+    (Eventually.of_forall fun w ↦ norm_smul_kernel_le hγ _ a v w e)
 
 /-- **Bound on the drift**: `|b[f](v)| ≤ |d − 1| ⟨v⟩_a^{γ+1} ∫ ⟨w⟩_a^{γ+1} |f(w)| dw` for
 `γ ≥ −1`. -/
 theorem norm_drift_le {γ : ℝ} (hγ : -1 ≤ γ) {f : Vel d → ℝ} {a : Vel d}
-    (hfi : Integrable fun w => (1 + ‖w - a‖) ^ (γ + 1) * f w) (v : Vel d) :
+    (hfi : Integrable fun w ↦ (1 + ‖w - a‖) ^ (γ + 1) * f w) (v : Vel d) :
     ‖drift γ f v‖ ≤
       |(d : ℝ) - 1| * (1 + ‖v - a‖) ^ (γ + 1) * ∫ w, (1 + ‖w - a‖) ^ (γ + 1) * |f w| := by
   rw [← integral_const_mul]
   exact norm_integral_le_of_norm_le ((integrable_weight_mul_abs hfi).const_mul _)
-    (Eventually.of_forall fun w => norm_smul_kernelDiv_le hγ _ a v w)
+    (Eventually.of_forall fun w ↦ norm_smul_kernelDiv_le hγ _ a v w)
 
 /-- `⟪A[f](v) ξ, η⟫ = ∫ f(w) ⟪Φ(v − w) ξ, η⟫ dw`. -/
 theorem inner_diffMatrix_eq_integral {γ : ℝ} (hγ : -2 ≤ γ) {f : Vel d → ℝ} {a : Vel d}
-    (hf : AEStronglyMeasurable f) (hfi : Integrable fun w => (1 + ‖w - a‖) ^ (γ + 2) * f w)
+    (hf : AEStronglyMeasurable f) (hfi : Integrable fun w ↦ (1 + ‖w - a‖) ^ (γ + 2) * f w)
     (v ξ η : Vel d) :
     ⟪diffMatrix γ f v ξ, η⟫ = ∫ w, f w * ⟪kernel γ (v - w) ξ, η⟫ := by
   rw [real_inner_comm, diffMatrix, ← integral_inner (integrable_smul_kernel_center hγ hf hfi v ξ)]
@@ -130,7 +130,7 @@ theorem inner_diffMatrix_eq_integral {γ : ℝ} (hγ : -2 ≤ γ) {f : Vel d →
 
 /-- `A[f](v)` is symmetric. -/
 theorem inner_diffMatrix_comm {γ : ℝ} (hγ : -2 ≤ γ) {f : Vel d → ℝ} {a : Vel d}
-    (hf : AEStronglyMeasurable f) (hfi : Integrable fun w => (1 + ‖w - a‖) ^ (γ + 2) * f w)
+    (hf : AEStronglyMeasurable f) (hfi : Integrable fun w ↦ (1 + ‖w - a‖) ^ (γ + 2) * f w)
     (v ξ η : Vel d) : ⟪diffMatrix γ f v ξ, η⟫ = ⟪ξ, diffMatrix γ f v η⟫ := by
   rw [inner_diffMatrix_eq_integral hγ hf hfi, real_inner_comm,
     inner_diffMatrix_eq_integral hγ hf hfi]
@@ -140,9 +140,9 @@ theorem inner_diffMatrix_comm {γ : ℝ} (hγ : -2 ≤ γ) {f : Vel d → ℝ} {
 integrand has Bochner integral `0`). -/
 theorem inner_diffMatrix_self_nonneg (γ : ℝ) {f : Vel d → ℝ} (hf : ∀ w, 0 ≤ f w) (v ξ : Vel d) :
     0 ≤ ⟪diffMatrix γ f v ξ, ξ⟫ := by
-  by_cases hi : Integrable fun w => f w • kernel γ (v - w) ξ
+  by_cases hi : Integrable fun w ↦ f w • kernel γ (v - w) ξ
   · rw [real_inner_comm, diffMatrix, ← integral_inner hi]
-    exact integral_nonneg fun w => by
+    exact integral_nonneg fun w ↦ by
       rw [real_inner_smul_right, real_inner_comm]
       exact mul_nonneg (hf w) (inner_kernel_self_nonneg γ _ ξ)
   · simp [diffMatrix, integral_undef hi]
@@ -151,7 +151,7 @@ theorem inner_diffMatrix_self_nonneg (γ : ℝ) {f : Vel d → ℝ} (hf : ∀ w,
 
 /-- **Radial identity**: `⟪A[f](v)(v − a), v − a⟫ = ∫ f(w) ⟪Φ(v − w)(w − a), w − a⟫ dw`. -/
 theorem inner_diffMatrix_sub_eq {γ : ℝ} (hγ : -2 ≤ γ) {f : Vel d → ℝ} {a : Vel d}
-    (hf : AEStronglyMeasurable f) (hfi : Integrable fun w => (1 + ‖w - a‖) ^ (γ + 2) * f w)
+    (hf : AEStronglyMeasurable f) (hfi : Integrable fun w ↦ (1 + ‖w - a‖) ^ (γ + 2) * f w)
     (v : Vel d) :
     ⟪diffMatrix γ f v (v - a), v - a⟫ = ∫ w, f w * ⟪kernel γ (v - w) (w - a), w - a⟫ := by
   rw [inner_diffMatrix_eq_integral hγ hf hfi]
@@ -160,14 +160,14 @@ theorem inner_diffMatrix_sub_eq {γ : ℝ} (hγ : -2 ≤ γ) {f : Vel d → ℝ}
 
 /-- **Radial bound**: `|⟪A[f](v)(v − a), v − a⟫| ≤ 2 ⟨v⟩_a^{γ+2} ∫ ⟨w⟩_a^{γ+2} |w − a|² |f|`. -/
 theorem abs_inner_diffMatrix_sub_le {γ : ℝ} (hγ : -2 ≤ γ) {f : Vel d → ℝ} {a : Vel d}
-    (hf : AEStronglyMeasurable f) (hfi : Integrable fun w => (1 + ‖w - a‖) ^ (γ + 2) * f w)
-    (hfi2 : Integrable fun w => (1 + ‖w - a‖) ^ (γ + 2) * (‖w - a‖ ^ 2 * f w)) (v : Vel d) :
+    (hf : AEStronglyMeasurable f) (hfi : Integrable fun w ↦ (1 + ‖w - a‖) ^ (γ + 2) * f w)
+    (hfi2 : Integrable fun w ↦ (1 + ‖w - a‖) ^ (γ + 2) * (‖w - a‖ ^ 2 * f w)) (v : Vel d) :
     |⟪diffMatrix γ f v (v - a), v - a⟫| ≤
       2 * (1 + ‖v - a‖) ^ (γ + 2) * ∫ w, (1 + ‖w - a‖) ^ (γ + 2) * (‖w - a‖ ^ 2 * |f w|) := by
   rw [inner_diffMatrix_sub_eq hγ hf hfi, ← Real.norm_eq_abs, ← integral_const_mul]
   have hi := (integrable_weight_mul_abs hfi2).const_mul (2 * (1 + ‖v - a‖) ^ (γ + 2))
   simp only [abs_mul, abs_pow, abs_norm] at hi
-  refine norm_integral_le_of_norm_le hi (Eventually.of_forall fun w => ?_)
+  refine norm_integral_le_of_norm_le hi (Eventually.of_forall fun w ↦ ?_)
   have hb := norm_sub_rpow_le_center (q := γ + 2) (p := γ + 2) (by linarith) le_rfl a v w
   rw [Real.norm_eq_abs, abs_mul]
   calc |f w| * |⟪kernel γ (v - w) (w - a), w - a⟫|
@@ -179,8 +179,8 @@ theorem abs_inner_diffMatrix_sub_le {γ : ℝ} (hγ : -2 ≤ γ) {f : Vel d → 
 /-- **Anisotropic bound, split form.** For `ξ = s (v − a) + η`,
 `|⟪A[f](v) ξ, ξ⟫| ≤ 4 ⟨v⟩_a^{γ+2} (s² ∫ ⟨w⟩_a^{γ+2}|w − a|²|f| + |η|² ∫ ⟨w⟩_a^{γ+2}|f|)`. -/
 theorem abs_inner_diffMatrix_le_split {γ : ℝ} (hγ : -2 ≤ γ) {f : Vel d → ℝ} {a : Vel d}
-    (hf : AEStronglyMeasurable f) (hfi : Integrable fun w => (1 + ‖w - a‖) ^ (γ + 2) * f w)
-    (hfi2 : Integrable fun w => (1 + ‖w - a‖) ^ (γ + 2) * (‖w - a‖ ^ 2 * f w))
+    (hf : AEStronglyMeasurable f) (hfi : Integrable fun w ↦ (1 + ‖w - a‖) ^ (γ + 2) * f w)
+    (hfi2 : Integrable fun w ↦ (1 + ‖w - a‖) ^ (γ + 2) * (‖w - a‖ ^ 2 * f w))
     (v : Vel d) (s : ℝ) (η : Vel d) :
     |⟪diffMatrix γ f v (s • (v - a) + η), s • (v - a) + η⟫| ≤
       4 * (1 + ‖v - a‖) ^ (γ + 2) *
@@ -199,7 +199,7 @@ theorem abs_inner_diffMatrix_le_split {γ : ℝ} (hγ : -2 ≤ γ) {f : Vel d �
   have h0 := integrable_weight_mul_abs hfi
   have h2 := integrable_weight_mul_abs hfi2
   simp only [abs_mul, abs_pow, abs_norm] at h2
-  have hsum : Integrable fun w => 4 * (1 + ‖v - a‖) ^ (γ + 2) *
+  have hsum : Integrable fun w ↦ 4 * (1 + ‖v - a‖) ^ (γ + 2) *
       (s ^ 2 * ((1 + ‖w - a‖) ^ (γ + 2) * (‖w - a‖ ^ 2 * |f w|))
         + ‖η‖ ^ 2 * ((1 + ‖w - a‖) ^ (γ + 2) * |f w|)) := by
     refine Integrable.const_mul ?_ _
@@ -213,7 +213,7 @@ theorem abs_inner_diffMatrix_le_split {γ : ℝ} (hγ : -2 ≤ γ) {f : Vel d �
     rw [integral_const_mul, integral_add (h2.const_mul _) (h0.const_mul _), integral_const_mul,
       integral_const_mul]
   rw [← heq]
-  refine norm_integral_le_of_norm_le hsum (Eventually.of_forall fun w => ?_)
+  refine norm_integral_le_of_norm_le hsum (Eventually.of_forall fun w ↦ ?_)
   have hb := norm_sub_rpow_le_center (q := γ + 2) (p := γ + 2) (by linarith) le_rfl a v w
   have hx : ‖s • (w - a) + η‖ ^ 2 ≤ 2 * (s ^ 2 * ‖w - a‖ ^ 2 + ‖η‖ ^ 2) := by
     have h1 := norm_add_le (s • (w - a)) η
@@ -275,16 +275,16 @@ theorem aniso_aux_large {A B c2 q e m0 m2 : ℝ} (hA : 0 ≤ A) (hB0 : 0 ≤ B) 
 `|⟪A[f](v) ξ, ξ⟫| ≤ 16 (m₀ + m₂) (⟨v⟩_a^γ ⟪ξ, n⟫² + ⟨v⟩_a^{γ+2} |ξ − ⟪ξ, n⟫ n|²)`, where
 `m₀ = ∫ ⟨w⟩_a^{γ+2} |f|` and `m₂ = ∫ ⟨w⟩_a^{γ+2} |w − a|² |f|`. -/
 theorem abs_inner_diffMatrix_le_aniso {γ : ℝ} (hγ : -2 ≤ γ) {f : Vel d → ℝ} {a : Vel d}
-    (hf : AEStronglyMeasurable f) (hfi : Integrable fun w => (1 + ‖w - a‖) ^ (γ + 2) * f w)
-    (hfi2 : Integrable fun w => (1 + ‖w - a‖) ^ (γ + 2) * (‖w - a‖ ^ 2 * f w)) (v ξ : Vel d) :
+    (hf : AEStronglyMeasurable f) (hfi : Integrable fun w ↦ (1 + ‖w - a‖) ^ (γ + 2) * f w)
+    (hfi2 : Integrable fun w ↦ (1 + ‖w - a‖) ^ (γ + 2) * (‖w - a‖ ^ 2 * f w)) (v ξ : Vel d) :
     |⟪diffMatrix γ f v ξ, ξ⟫| ≤
       16 * ((∫ w, (1 + ‖w - a‖) ^ (γ + 2) * |f w|)
           + ∫ w, (1 + ‖w - a‖) ^ (γ + 2) * (‖w - a‖ ^ 2 * |f w|)) *
         ((1 + ‖v - a‖) ^ γ * ⟪ξ, unitDir a v⟫ ^ 2
           + (1 + ‖v - a‖) ^ (γ + 2) * ‖ξ - ⟪ξ, unitDir a v⟫ • unitDir a v‖ ^ 2) := by
-  have hm0 : 0 ≤ ∫ w, (1 + ‖w - a‖) ^ (γ + 2) * |f w| := integral_nonneg fun w => by positivity
+  have hm0 : 0 ≤ ∫ w, (1 + ‖w - a‖) ^ (γ + 2) * |f w| := integral_nonneg fun w ↦ by positivity
   have hm2 : 0 ≤ ∫ w, (1 + ‖w - a‖) ^ (γ + 2) * (‖w - a‖ ^ 2 * |f w|) :=
-    integral_nonneg fun w => by positivity
+    integral_nonneg fun w ↦ by positivity
   have hr0 : 0 ≤ ‖v - a‖ := norm_nonneg _
   have h1r : 0 < 1 + ‖v - a‖ := by linarith
   have hpow : (1 + ‖v - a‖) ^ (γ + 2) = (1 + ‖v - a‖) ^ γ * (1 + ‖v - a‖) ^ 2 := by
@@ -317,9 +317,9 @@ theorem abs_inner_diffMatrix_le_aniso {γ : ℝ} (hγ : -2 ≤ γ) {f : Vel d �
 
 /-- `⟨w⟩_a^k M_{ρ,a,θ}` is integrable (`k ≥ 0`). -/
 theorem integrable_weight_center_mul_maxwellian {ρ θ k : ℝ} (hθ : 0 < θ) (hk : 0 ≤ k)
-    (a : Vel d) : Integrable fun w => (1 + ‖w - a‖) ^ k * maxwellian ρ a θ w := by
+    (a : Vel d) : Integrable fun w ↦ (1 + ‖w - a‖) ^ k * maxwellian ρ a θ w := by
   refine ((integrable_weight_mul_maxwellian (ρ := ρ) (u := (0 : Vel d)) hθ hk).comp_sub_right
-    a).congr (Eventually.of_forall fun w => ?_)
+    a).congr (Eventually.of_forall fun w ↦ ?_)
   simp only [maxwellian, sub_zero]
 
 /-- **Cauchy–Schwarz with Gaussian weights**: for `k + N ≥ 0`,
@@ -327,14 +327,14 @@ theorem integrable_weight_center_mul_maxwellian {ρ θ k : ℝ} (hθ : 0 < θ) (
 `M₁ = M_{1,a,θ}`; the integrand on the left is integrable. -/
 theorem integral_weight_mul_abs_sqrt_maxwellian_mul_le {θ k N : ℝ} (hθ : 0 < θ)
     (hkN : 0 ≤ k + N) {f : Vel d → ℝ} {a : Vel d} (hf : AEStronglyMeasurable f)
-    (hfi : Integrable fun w => (1 + ‖w - a‖) ^ (-2 * N) * f w ^ 2) :
-    Integrable (fun w => (1 + ‖w - a‖) ^ k * (√(maxwellian 1 a θ w) * f w)) ∧
+    (hfi : Integrable fun w ↦ (1 + ‖w - a‖) ^ (-2 * N) * f w ^ 2) :
+    Integrable (fun w ↦ (1 + ‖w - a‖) ^ k * (√(maxwellian 1 a θ w) * f w)) ∧
     ∫ w, (1 + ‖w - a‖) ^ k * |√(maxwellian 1 a θ w) * f w| ≤
       √(∫ w, (1 + ‖w - a‖) ^ (2 * (k + N)) * maxwellian 1 a θ w) *
         √(∫ w, (1 + ‖w - a‖) ^ (-2 * N) * f w ^ 2) := by
-  set F1 : Vel d → ℝ := fun w => (1 + ‖w - a‖) ^ (k + N) * √(maxwellian 1 a θ w)
-  set F2 : Vel d → ℝ := fun w => (1 + ‖w - a‖) ^ (-N) * |f w|
-  have hW : ∀ w : Vel d, 0 < 1 + ‖w - a‖ := fun w => by positivity
+  set F1 : Vel d → ℝ := fun w ↦ (1 + ‖w - a‖) ^ (k + N) * √(maxwellian 1 a θ w)
+  set F2 : Vel d → ℝ := fun w ↦ (1 + ‖w - a‖) ^ (-N) * |f w|
+  have hW : ∀ w : Vel d, 0 < 1 + ‖w - a‖ := fun w ↦ by positivity
   have hM : Continuous (maxwellian 1 a θ (d := d)) :=
     (maxwellian_differentiable hθ.ne').continuous
   have hrp : ∀ (w : Vel d) (s : ℝ), ((1 + ‖w - a‖) ^ s) ^ 2 = (1 + ‖w - a‖) ^ (2 * s) := by
@@ -348,10 +348,10 @@ theorem integral_weight_mul_abs_sqrt_maxwellian_mul_le {θ k N : ℝ} (hθ : 0 <
     simp only [F2, mul_pow, hrp, sq_abs]; ring_nf
   have hF1m : AEStronglyMeasurable F1 :=
     (((continuous_const.add (continuous_norm.comp (continuous_id.sub continuous_const))).rpow_const
-      fun w => Or.inl (hW w).ne').mul hM.sqrt).aestronglyMeasurable
+      fun w ↦ Or.inl (hW w).ne').mul hM.sqrt).aestronglyMeasurable
   have hF2m : AEStronglyMeasurable F2 :=
     ((((continuous_const.add (continuous_norm.comp (continuous_id.sub
-      continuous_const))).rpow_const fun w => Or.inl (hW w).ne').aestronglyMeasurable).mul
+      continuous_const))).rpow_const fun w ↦ Or.inl (hW w).ne').aestronglyMeasurable).mul
       (continuous_abs.comp_aestronglyMeasurable hf))
   have hF1 : MemLp F1 2 := by
     rw [memLp_two_iff_integrable_sq hF1m]; simp only [hF1sq]
@@ -364,17 +364,17 @@ theorem integral_weight_mul_abs_sqrt_maxwellian_mul_le {θ k N : ℝ} (hθ : 0 <
     have : (1 + ‖w - a‖) ^ k = (1 + ‖w - a‖) ^ (k + N) * (1 + ‖w - a‖) ^ (-N) := by
       rw [← rpow_add (hW w)]; ring_nf
     rw [this]; ring
-  have hint : Integrable fun w => F1 w * F2 w := hF1.integrable_mul hF2
+  have hint : Integrable fun w ↦ F1 w * F2 w := hF1.integrable_mul hF2
   refine ⟨?_, ?_⟩
   · refine hint.mono' ((((continuous_const.add (continuous_norm.comp (continuous_id.sub
-      continuous_const))).rpow_const fun w => Or.inl (hW w).ne').aestronglyMeasurable).mul
+      continuous_const))).rpow_const fun w ↦ Or.inl (hW w).ne').aestronglyMeasurable).mul
       (hM.sqrt.aestronglyMeasurable.mul hf))
-      (Eventually.of_forall fun w => ?_)
+      (Eventually.of_forall fun w ↦ ?_)
     rw [← hprod, Real.norm_eq_abs, abs_mul, abs_of_nonneg (by positivity)]
   · simp only [hprod]
     have h := integral_mul_le_Lp_mul_Lq_of_nonneg (p := 2) (q := 2) (f := F1) (g := F2)
       Real.HolderConjugate.two_two
-      (Eventually.of_forall fun w => by positivity) (Eventually.of_forall fun w => by positivity)
+      (Eventually.of_forall fun w ↦ by positivity) (Eventually.of_forall fun w ↦ by positivity)
       (by rw [ENNReal.ofReal_ofNat]; exact hF1) (by rw [ENNReal.ofReal_ofNat]; exact hF2)
     simp only [rpow_two, hF1sq, hF2sq, ← Real.sqrt_eq_rpow] at h
     exact h
@@ -383,8 +383,8 @@ theorem integral_weight_mul_abs_sqrt_maxwellian_mul_le {θ k N : ℝ} (hθ : 0 <
 `C_N = ‖⟨w⟩_a^{γ+2+N} M₁^{1/2}‖_{L²}`, `M₁ = M_{1,a,θ}`, for `γ ≥ −2`, `N ≥ 0`. -/
 theorem norm_diffMatrix_sqrt_maxwellian_mul_le {γ θ N : ℝ} (hγ : -2 ≤ γ) (hθ : 0 < θ)
     (hN : 0 ≤ N) {f : Vel d → ℝ} {a : Vel d} (hf : AEStronglyMeasurable f)
-    (hfi : Integrable fun w => (1 + ‖w - a‖) ^ (-2 * N) * f w ^ 2) (v e : Vel d) :
-    ‖diffMatrix γ (fun w => √(maxwellian 1 a θ w) * f w) v e‖ ≤
+    (hfi : Integrable fun w ↦ (1 + ‖w - a‖) ^ (-2 * N) * f w ^ 2) (v e : Vel d) :
+    ‖diffMatrix γ (fun w ↦ √(maxwellian 1 a θ w) * f w) v e‖ ≤
       2 * √(∫ w, (1 + ‖w - a‖) ^ (2 * (γ + 2 + N)) * maxwellian 1 a θ w) *
         (1 + ‖v - a‖) ^ (γ + 2) * ‖e‖ * √(∫ w, (1 + ‖w - a‖) ^ (-2 * N) * f w ^ 2) := by
   obtain ⟨hi, hle⟩ := integral_weight_mul_abs_sqrt_maxwellian_mul_le (k := γ + 2) hθ
@@ -402,8 +402,8 @@ theorem norm_diffMatrix_sqrt_maxwellian_mul_le {γ θ N : ℝ} (hγ : -2 ≤ γ)
 `C'_N = ‖⟨w⟩_a^{γ+1+N} M₁^{1/2}‖_{L²}`, for `γ ≥ −1`, `N ≥ 0`. -/
 theorem norm_drift_sqrt_maxwellian_mul_le {γ θ N : ℝ} (hγ : -1 ≤ γ) (hθ : 0 < θ)
     (hN : 0 ≤ N) {f : Vel d → ℝ} {a : Vel d} (hf : AEStronglyMeasurable f)
-    (hfi : Integrable fun w => (1 + ‖w - a‖) ^ (-2 * N) * f w ^ 2) (v : Vel d) :
-    ‖drift γ (fun w => √(maxwellian 1 a θ w) * f w) v‖ ≤
+    (hfi : Integrable fun w ↦ (1 + ‖w - a‖) ^ (-2 * N) * f w ^ 2) (v : Vel d) :
+    ‖drift γ (fun w ↦ √(maxwellian 1 a θ w) * f w) v‖ ≤
       |(d : ℝ) - 1| * √(∫ w, (1 + ‖w - a‖) ^ (2 * (γ + 1 + N)) * maxwellian 1 a θ w) *
         (1 + ‖v - a‖) ^ (γ + 1) * √(∫ w, (1 + ‖w - a‖) ^ (-2 * N) * f w ^ 2) := by
   obtain ⟨hi, hle⟩ := integral_weight_mul_abs_sqrt_maxwellian_mul_le (k := γ + 1) hθ
@@ -469,31 +469,31 @@ theorem le_inner_diffMatrix_of_restrict {γ ρ θ lam : ℝ} (hγ : 0 ≤ γ) (h
     lam * ((∫ w, maxwellian ρ a θ w * (‖v - w‖ ^ 2 * ‖ξ‖ ^ 2 - ⟪v - w, ξ⟫ ^ 2)) -
         ∫ w in Sᶜ, maxwellian ρ a θ w * (‖v - w‖ ^ 2 * ‖ξ‖ ^ 2 - ⟪v - w, ξ⟫ ^ 2)) ≤
       ⟪diffMatrix γ (maxwellian ρ a θ) v ξ, ξ⟫ := by
-  have hM0 : ∀ w, 0 ≤ maxwellian ρ a θ w := fun w => maxwellian_nonneg hρ hθ.le w
-  have hq0 : ∀ w : Vel d, 0 ≤ ‖v - w‖ ^ 2 * ‖ξ‖ ^ 2 - ⟪v - w, ξ⟫ ^ 2 := fun w =>
+  have hM0 : ∀ w, 0 ≤ maxwellian ρ a θ w := fun w ↦ maxwellian_nonneg hρ hθ.le w
+  have hq0 : ∀ w : Vel d, 0 ≤ ‖v - w‖ ^ 2 * ‖ξ‖ ^ 2 - ⟪v - w, ξ⟫ ^ 2 := fun w ↦
     sub_nonneg.2 (inner_sq_le _ _)
-  have hMq : Integrable fun w =>
+  have hMq : Integrable fun w ↦
       maxwellian ρ a θ w * (‖v - w‖ ^ 2 * ‖ξ‖ ^ 2 - ⟪v - w, ξ⟫ ^ 2) := by
     maxwellian_integrable
   have hMm : AEStronglyMeasurable (maxwellian (d := d) ρ a θ) :=
     continuous_maxwellian.aestronglyMeasurable
-  have hMi : Integrable fun w => (1 + ‖w - a‖) ^ (γ + 2) * maxwellian ρ a θ w :=
+  have hMi : Integrable fun w ↦ (1 + ‖w - a‖) ^ (γ + 2) * maxwellian ρ a θ w :=
     integrable_weight_center_mul_maxwellian hθ (by linarith) a
-  have hF : Integrable fun w => maxwellian ρ a θ w * ⟪kernel γ (v - w) ξ, ξ⟫ :=
+  have hF : Integrable fun w ↦ maxwellian ρ a θ w * ⟪kernel γ (v - w) ξ, ξ⟫ :=
     ((integrable_smul_kernel_center (by linarith) hMm hMi v ξ).inner_const ξ).congr
-      (Eventually.of_forall fun w => by simp only [real_inner_smul_left])
+      (Eventually.of_forall fun w ↦ by simp only [real_inner_smul_left])
   rw [inner_diffMatrix_eq_integral (a := a) (by linarith) hMm hMi]
   have h1 : lam * ((∫ w, maxwellian ρ a θ w * (‖v - w‖ ^ 2 * ‖ξ‖ ^ 2 - ⟪v - w, ξ⟫ ^ 2)) -
         ∫ w in Sᶜ, maxwellian ρ a θ w * (‖v - w‖ ^ 2 * ‖ξ‖ ^ 2 - ⟪v - w, ξ⟫ ^ 2)) =
       ∫ w, (lam * (maxwellian ρ a θ w * (‖v - w‖ ^ 2 * ‖ξ‖ ^ 2 - ⟪v - w, ξ⟫ ^ 2)) -
-        Sᶜ.indicator (fun w =>
+        Sᶜ.indicator (fun w ↦
           lam * (maxwellian ρ a θ w * (‖v - w‖ ^ 2 * ‖ξ‖ ^ 2 - ⟪v - w, ξ⟫ ^ 2))) w) := by
     rw [integral_sub (hMq.const_mul lam) ((hMq.const_mul lam).indicator hS.compl),
       integral_const_mul, integral_indicator hS.compl, integral_const_mul]
     ring
   rw [h1]
   refine integral_mono ((hMq.const_mul lam).sub ((hMq.const_mul lam).indicator hS.compl)) hF
-    fun w => ?_
+    fun w ↦ ?_
   by_cases hw : w ∈ S
   · rw [Set.indicator_of_notMem (by simpa using hw), sub_zero, inner_kernel_self_eq hγ]
     have := mul_le_mul_of_nonneg_right (hl w hw) (mul_nonneg (hM0 w) (hq0 w))
@@ -536,9 +536,9 @@ theorem exists_inner_diffMatrix_maxwellian_ge_norm_sq (hd : 2 ≤ d) {γ ρ θ :
     have h3 : (Mx * V1 + 1) * (K / (2 * (Mx * V1 + 1))) = K / 2 := by
       field_simp
     linarith
-  refine ⟨r ^ γ * (K / 2), by positivity, fun v ξ => ?_⟩
+  refine ⟨r ^ γ * (K / 2), by positivity, fun v ξ ↦ ?_⟩
   have hres := le_inner_diffMatrix_of_restrict (lam := r ^ γ) hγ hρ.le hθ a v ξ
-    (S := (ball v r)ᶜ) measurableSet_ball.compl (fun w hw => by
+    (S := (ball v r)ᶜ) measurableSet_ball.compl (fun w hw ↦ by
       have : r ≤ ‖v - w‖ := by
         simpa [mem_ball, dist_eq_norm, norm_sub_rev] using hw
       exact rpow_le_rpow hr0.le this hγ)
@@ -551,7 +551,7 @@ theorem exists_inner_diffMatrix_maxwellian_ge_norm_sq (hd : 2 ≤ d) {γ ρ θ :
     calc ∫ w in ball v r, maxwellian ρ a θ w * (‖v - w‖ ^ 2 * ‖ξ‖ ^ 2 - ⟪v - w, ξ⟫ ^ 2)
         ≤ ∫ w in ball v r, Mx * (r ^ 2 * ‖ξ‖ ^ 2) := by
           refine setIntegral_mono_on ?_ (integrableOn_const measure_ball_lt_top.ne)
-            measurableSet_ball fun w hw => ?_
+            measurableSet_ball fun w hw ↦ ?_
           · exact Integrable.integrableOn (by maxwellian_integrable)
           · have hvw : ‖v - w‖ ≤ r := by
               have := mem_ball.1 hw
@@ -605,7 +605,7 @@ theorem exists_inner_diffMatrix_maxwellian_ge_large (hd : 2 ≤ d) {γ ρ θ : �
   have hKpos : 0 < K := by positivity
   set m4 : ℝ := ρ * d * (d + 2) * θ ^ 2 with hm4
   have hm40 : 0 ≤ m4 := by positivity
-  refine ⟨max 1 (72 * m4 / K), le_max_left _ _, fun v ξ hR => ?_⟩
+  refine ⟨max 1 (72 * m4 / K), le_max_left _ _, fun v ξ hR ↦ ?_⟩
   set X := ‖v - a‖ with hX
   have hX1 : 1 ≤ X := (le_max_left _ _).trans hR
   have hX0 : 0 < X := by linarith
@@ -614,7 +614,7 @@ theorem exists_inner_diffMatrix_maxwellian_ge_large (hd : 2 ≤ d) {γ ρ θ : �
     rw [div_le_iff₀ hKpos] at h1
     nlinarith
   have hres := le_inner_diffMatrix_of_restrict (lam := (X / 2) ^ γ) hγ hρ.le hθ a v ξ
-    (S := closedBall a (X / 2)) measurableSet_closedBall (fun w hw => by
+    (S := closedBall a (X / 2)) measurableSet_closedBall (fun w hw ↦ by
       have hw' : ‖w - a‖ ≤ X / 2 := by simpa [mem_closedBall, dist_eq_norm] using hw
       have : X / 2 ≤ ‖v - w‖ := by
         have := norm_sub_norm_le (v - a) (w - a)
@@ -624,13 +624,13 @@ theorem exists_inner_diffMatrix_maxwellian_ge_large (hd : 2 ≤ d) {γ ρ θ : �
   rw [integral_maxwellian_mul_quad hθ] at hres
   have htail : ∫ w in (closedBall a (X / 2))ᶜ,
       maxwellian ρ a θ w * (‖v - w‖ ^ 2 * ‖ξ‖ ^ 2 - ⟪v - w, ξ⟫ ^ 2) ≤ K / 2 * ‖ξ‖ ^ 2 := by
-    have hM4 : Integrable fun w => maxwellian ρ a θ w * ‖w - a‖ ^ 4 := by maxwellian_integrable
+    have hM4 : Integrable fun w ↦ maxwellian ρ a θ w * ‖w - a‖ ^ 4 := by maxwellian_integrable
     calc ∫ w in (closedBall a (X / 2))ᶜ,
           maxwellian ρ a θ w * (‖v - w‖ ^ 2 * ‖ξ‖ ^ 2 - ⟪v - w, ξ⟫ ^ 2)
         ≤ ∫ w in (closedBall a (X / 2))ᶜ,
           36 * ‖ξ‖ ^ 2 / X ^ 2 * (maxwellian ρ a θ w * ‖w - a‖ ^ 4) := by
           refine setIntegral_mono_on (Integrable.integrableOn (by maxwellian_integrable))
-            (hM4.const_mul _).integrableOn measurableSet_closedBall.compl fun w hw => ?_
+            (hM4.const_mul _).integrableOn measurableSet_closedBall.compl fun w hw ↦ ?_
           have ht : X / 2 < ‖w - a‖ := by
             simpa [mem_closedBall, dist_eq_norm] using hw
           have hvw : ‖v - w‖ ≤ X + ‖w - a‖ := by
@@ -659,7 +659,7 @@ theorem exists_inner_diffMatrix_maxwellian_ge_large (hd : 2 ≤ d) {γ ρ θ : �
           integral_const_mul _ _
       _ ≤ 36 * ‖ξ‖ ^ 2 / X ^ 2 * ∫ w, maxwellian ρ a θ w * ‖w - a‖ ^ 4 := by
           refine mul_le_mul_of_nonneg_left (setIntegral_le_integral hM4
-            (Eventually.of_forall fun w => ?_)) (by positivity)
+            (Eventually.of_forall fun w ↦ ?_)) (by positivity)
           exact mul_nonneg (maxwellian_nonneg hρ.le hθ.le w) (by positivity)
       _ = 36 * ‖ξ‖ ^ 2 / X ^ 2 * m4 := by rw [integral_maxwellian_mul_norm_sub_pow_four hθ]
       _ ≤ K / 2 * ‖ξ‖ ^ 2 := by
@@ -700,7 +700,7 @@ theorem exists_inner_diffMatrix_maxwellian_ge (hd : 2 ≤ d) {γ ρ θ : ℝ} (h
   have h4γ : 0 < (4 : ℝ) ^ γ := by positivity
   have hRγ : 0 < (1 + R) ^ (γ + 2) := by positivity
   refine ⟨min (c₁ / (1 + R) ^ (γ + 2)) (m / 4 ^ γ), lt_min (by positivity) (by positivity),
-    fun v ξ => ?_⟩
+    fun v ξ ↦ ?_⟩
   set c := min (c₁ / (1 + R) ^ (γ + 2)) (m / 4 ^ γ) with hc
   have hc0 : 0 ≤ c := (lt_min (by positivity) (by positivity) : 0 < c).le
   set X := ‖v - a‖ with hX
@@ -776,21 +776,21 @@ theorem exists_inner_diffMatrix_maxwellian_ge (hd : 2 ≤ d) {γ ρ θ : ℝ} (h
 /-- **Paper (5.3), `i = 1`**: for `γ > −1` the map `v ↦ A[f](v) e` is differentiable and
 `|∇_v A[f](v) e| ≤ (|γ + 2| + |γ| + 2) ⟨v⟩_a^{γ+1} |e| ∫ ⟨w⟩_a^{γ+1} |f|`. -/
 theorem norm_fderiv_diffMatrix_le {γ : ℝ} (hγ : -1 < γ) {f : Vel d → ℝ} {a : Vel d}
-    (hf : AEStronglyMeasurable f) (hfi : Integrable fun w => (1 + ‖w‖) ^ (γ + 2) * f w)
-    (hfa : Integrable fun w => (1 + ‖w - a‖) ^ (γ + 1) * f w) (v e : Vel d) :
-    DifferentiableAt ℝ (fun x => diffMatrix γ f x e) v ∧
-    ‖fderiv ℝ (fun x => diffMatrix γ f x e) v‖ ≤
+    (hf : AEStronglyMeasurable f) (hfi : Integrable fun w ↦ (1 + ‖w‖) ^ (γ + 2) * f w)
+    (hfa : Integrable fun w ↦ (1 + ‖w - a‖) ^ (γ + 1) * f w) (v e : Vel d) :
+    DifferentiableAt ℝ (fun x ↦ diffMatrix γ f x e) v ∧
+    ‖fderiv ℝ (fun x ↦ diffMatrix γ f x e) v‖ ≤
       (|γ + 2| + |γ| + 2) * (1 + ‖v - a‖) ^ (γ + 1) * ‖e‖ *
         ∫ w, (1 + ‖w - a‖) ^ (γ + 1) * |f w| := by
   have hD := hasFDerivAt_integral_smul_kernel hγ hf hfi e v
   refine ⟨hD.differentiableAt, ?_⟩
   set K := |γ + 2| + |γ| + 2
   have hK : 0 ≤ K := by positivity
-  rw [show (fun x => diffMatrix γ f x e) = fun x => ∫ w, f w • kernel γ (x - w) e from rfl,
+  rw [show (fun x ↦ diffMatrix γ f x e) = fun x ↦ ∫ w, f w • kernel γ (x - w) e from rfl,
     hD.fderiv, ← integral_const_mul]
   refine norm_integral_le_of_norm_le ((hfa.norm.const_mul
-    (K * (1 + ‖v - a‖) ^ (γ + 1) * ‖e‖)).congr (Eventually.of_forall fun w => ?_))
-    (Eventually.of_forall fun w => ?_)
+    (K * (1 + ‖v - a‖) ^ (γ + 1) * ‖e‖)).congr (Eventually.of_forall fun w ↦ ?_))
+    (Eventually.of_forall fun w ↦ ?_)
   · have hW : 0 ≤ (1 + ‖w - a‖) ^ (γ + 1) := by positivity
     simp only [norm_mul, Real.norm_eq_abs, abs_of_nonneg hW]
   · have hb := norm_sub_rpow_le_center (q := γ + 1) (p := γ + 1) (by linarith) le_rfl a v w

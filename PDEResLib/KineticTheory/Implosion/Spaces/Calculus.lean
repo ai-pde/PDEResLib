@@ -18,7 +18,7 @@ notation of BCGJVY (arXiv 2602.05981) §2.4:
   involving the `d = 3` constants (`pdX`, `pdV`, `pdXV`, `lst`, `lX`, `cnt`, `MI.abs`) are
   restated here and proved from their generic versions through the bridges `pdX_gen`, `pdV_gen`,
   `pdXV_gen`, `lst_gen`, `lX_gen`, `cnt_gen`, `abs_gen`. (The `d = 3` constants are separate
-  definitions so that the dimension is fixed at elaboration, e.g. in `pdV i (fun _ V => …)`, and
+  definitions so that the dimension is fixed at elaboration, e.g. in `pdV i (fun _ V ↦ …)`, and
   so that `simp [pdXV]` unfolds to the explicit iterates.)
 
 `BDn` (derivative bounds at a point) is `KineticTheory/Calculus/PhaseSpace/DerivBounds.lean`.
@@ -45,16 +45,16 @@ def MI.fact (α : MI) : ℕ := ∏ i, (α i).factorial
 /-- The pairs `(α, β)` with `|α| + |β| ≤ k`. -/
 def miPairs (k : ℕ) : Finset (MI × MI) :=
   ((Finset.univ : Finset ((Fin 3 → Fin (k + 1)) × (Fin 3 → Fin (k + 1)))).image
-    fun p => ((fun i => (p.1 i : ℕ)), (fun i => (p.2 i : ℕ)))).filter
-      fun p => p.1.abs + p.2.abs ≤ k
+    fun p ↦ ((fun i ↦ (p.1 i : ℕ)), (fun i ↦ (p.2 i : ℕ)))).filter
+      fun p ↦ p.1.abs + p.2.abs ≤ k
 
 /-- `∂_{Xᵢ} g` (`PhaseSpace.pdX` at `dx = dv = 3`, `pdX_gen`). -/
 def pdX (i : Fin 3) (g : PhaseFn) : PhaseFn :=
-  fun X V => fderiv ℝ (fun Y => g Y V) X (EuclideanSpace.single i 1)
+  fun X V ↦ fderiv ℝ (fun Y ↦ g Y V) X (EuclideanSpace.single i 1)
 
 /-- `∂_{Vᵢ} g` (`PhaseSpace.pdV` at `dx = dv = 3`, `pdV_gen`). -/
 def pdV (i : Fin 3) (g : PhaseFn) : PhaseFn :=
-  fun X V => fderiv ℝ (g X) V (EuclideanSpace.single i 1)
+  fun X V ↦ fderiv ℝ (g X) V (EuclideanSpace.single i 1)
 
 /-- `∂^α_X ∂^β_V g`. -/
 def pdXV (α β : MI) (g : PhaseFn) : PhaseFn :=
@@ -81,7 +81,7 @@ def lst (α β : MI) : List (Vel 3 × Vel 3) :=
     List.replicate (β 0) (eV 0) ++ List.replicate (β 1) (eV 1) ++ List.replicate (β 2) (eV 2)
 
 /-- `cnt t j` is the number of `j` in `t`. -/
-def cnt (t : List (Fin 3)) : MI := fun j => t.count j
+def cnt (t : List (Fin 3)) : MI := fun j ↦ t.count j
 
 /-- The index list of `∂^α_X`. -/
 def lX (α : MI) : List (Fin 3) :=
@@ -226,11 +226,11 @@ theorem pdXV_sc {g : PhaseFn} (hg : Sm g) (a b : ℝ) (α β : MI) :
   simp only [pdXV_gen]; exact PhaseSpace.pdXV_sc hg a b α β
 
 theorem SmT.pdXVs {f : ℝ → PhaseFn} (hf : SmT f) (α β : MI) :
-    SmT (fun τ => pdXV α β (f τ)) := by
+    SmT (fun τ ↦ pdXV α β (f τ)) := by
   simp only [pdXV_gen]; exact PhaseSpace.SmT.pdXVs hf α β
 
 theorem pdXV_dt {f : ℝ → PhaseFn} (hf : SmT f) (s : ℝ) (α β : MI) :
-    pdXV α β (dt f s) = dt (fun τ => pdXV α β (f τ)) s := by
+    pdXV α β (dt f s) = dt (fun τ ↦ pdXV α β (f τ)) s := by
   simp only [pdXV_gen]; exact PhaseSpace.pdXV_dt hf s α β
 
 theorem partsNR_spec (l : List (Fin 3)) : ∀ p ∈ partsNR l,
@@ -240,7 +240,7 @@ theorem partsNR_spec (l : List (Fin 3)) : ∀ p ∈ partsNR l,
 /-- `∂^α_X ∂^β_V (w g) = (∂^α w) ∂^β_V g + Σ_{(s,t), t ≠ ∅} (∂^s w) ∂^t_X ∂^β_V g`. -/
 theorem pdXV_mulX' {w : Vel 3 → ℝ} (hw : ContDiff ℝ ∞ w) {g : PhaseFn} (hg : Sm g) (α β : MI) :
     pdXV α β (mulX w g) = mulX (dXL (lX α) w) (pdXV 0 β g) +
-      ((partsNR (lX α)).map fun p => mulX (dXL p.1 w) (pdXV (cnt p.2) β g)).sum := by
+      ((partsNR (lX α)).map fun p ↦ mulX (dXL p.1 w) (pdXV (cnt p.2) β g)).sum := by
   simp only [pdXV_gen, lX_gen, cnt_gen]; exact PhaseSpace.pdXV_mulX' hw hg α β
 
 /-- `X`-only phase functions are smooth (`PhaseSpace.Sm.liftX` at `dv = 3`). -/
@@ -256,18 +256,18 @@ theorem mem_miPairs {k : ℕ} {p : MI × MI} : p ∈ miPairs k ↔ p.1.abs + p.2
   constructor
   · intro h; exact (Finset.mem_filter.1 h).2
   · intro h
-    refine Finset.mem_filter.2 ⟨Finset.mem_image.2 ⟨(fun i => ⟨p.1 i, ?_⟩, fun i => ⟨p.2 i, ?_⟩),
+    refine Finset.mem_filter.2 ⟨Finset.mem_image.2 ⟨(fun i ↦ ⟨p.1 i, ?_⟩, fun i ↦ ⟨p.2 i, ?_⟩),
       Finset.mem_univ _, rfl⟩, h⟩
-    · have : p.1 i ≤ p.1.abs := Finset.single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ i)
+    · have : p.1 i ≤ p.1.abs := Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (mem_univ i)
       omega
-    · have : p.2 i ≤ p.2.abs := Finset.single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ i)
+    · have : p.2 i ≤ p.2.abs := Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (mem_univ i)
       omega
 
 /-- `V·∇_X g = Σᵢ Vᵢ ∂_{Xᵢ} g`. -/
 theorem freeTransport_eq_sum (g : PhaseFn) (X V : Vel 3) :
     freeTransport g X V = ∑ i, V i * pdX i g X V := by
   unfold freeTransport pdX
-  set L := fderiv ℝ (fun Y => g Y V) X
+  set L := fderiv ℝ (fun Y ↦ g Y V) X
   rw [show L V = L (∑ i, V i • EuclideanSpace.single i (1 : ℝ)) by
     rw [← Background.vec_eq_sum]]
   simp [map_sum, map_smul]

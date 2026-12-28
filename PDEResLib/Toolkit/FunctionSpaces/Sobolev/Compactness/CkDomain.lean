@@ -44,7 +44,7 @@ theorem exists_eLpNorm_sub_setAverage_le_of_hasCkBoundary (hm : 1 ≤ m)
     (hΩ : HasCkBoundary m (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E))
     (hΩc : IsPreconnected (Ω : Set E)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ f : E → F, MemWkp μ Ω p 1 f →
-      eLpNorm (fun x => f x - ⨍ y in Ω, f y ∂μ) p (μ.restrict Ω) ≤
+      eLpNorm (fun x ↦ f x - ⨍ y in Ω, f y ∂μ) p (μ.restrict Ω) ≤
         ENNReal.ofReal C * eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) :=
   exists_eLpNorm_sub_setAverage_le_of_hasLipschitzBoundary (hΩ.hasLipschitzBoundary hm) hΩb hΩc
 

@@ -24,13 +24,13 @@ namespace KineticTheory.Boltzmann.NonCutoff
 /-- In the soft range the weighted premise of B2 follows from square integrability. -/
 private theorem memLp_bracket_rpow_mul_sub_macroProj_of_nonpos {d : ℕ} {g : Vel d → ℝ}
     (hg₂ : MemLp g 2 volume) {p : ℝ} (hp : p ≤ 0) :
-    MemLp (fun v => bracket v ^ p * (g v - macroProj 0 1 g v)) 2 volume := by
+    MemLp (fun v ↦ bracket v ^ p * (g v - macroProj 0 1 g v)) 2 volume := by
   have hP : MemLp (macroProj 0 1 g) 2 volume := by
     unfold macroProj
-    exact memLp_finsetSum _ fun i _ => (memLp_macroBasis (u := (0 : Vel d)) one_pos i).const_mul _
-  have hf : MemLp (fun v => g v - macroProj 0 1 g v) 2 volume := hg₂.sub hP
+    exact memLp_finsetSum _ fun i _ ↦ (memLp_macroBasis (u := (0 : Vel d)) one_pos i).const_mul _
+  have hf : MemLp (fun v ↦ g v - macroProj 0 1 g v) 2 volume := hg₂.sub hP
   refine hf.of_le ((continuous_bracket_rpow p).measurable.aestronglyMeasurable.mul
-    hf.aestronglyMeasurable) (Eventually.of_forall fun v => ?_)
+    hf.aestronglyMeasurable) (Eventually.of_forall fun v ↦ ?_)
   rw [norm_mul, Real.norm_of_nonneg (bracket_rpow_nonneg _ _)]
   exact mul_le_of_le_one_left (norm_nonneg _)
     (Real.rpow_le_one_of_one_le_of_nonpos (one_le_bracket v) hp)
@@ -43,22 +43,22 @@ private theorem exists_microscopic_bounds_of_velocityEnergy_le
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hk : ∀ r > 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) {C : ℝ≥0∞} (hC : C ≠ ⊤) :
     ∃ A B : ℝ≥0∞, 0 < A ∧ A ≠ ⊤ ∧ 0 < B ∧ B ≠ ⊤ ∧ ∀ g : Vel 3 → ℝ, Measurable g →
-      weightedVelocityEnergy (γ + 2 * s) (fun v => g v - macroProj 0 1 g v) ≤
+      weightedVelocityEnergy (γ + 2 * s) (fun v ↦ g v - macroProj 0 1 g v) ≤
         C * linearizedDirichletForm K g →
-      nonIsotropicEnergy K (fun v => g v - macroProj 0 1 g v) ≤ A * linearizedDirichletForm K g ∧
-      linearizedDirichletForm K g ≤ 2 * nonIsotropicEnergy K (fun v => g v - macroProj 0 1 g v) ∧
-      weightedVelocityEnergy (γ + 2 * s) (fun v => g v - macroProj 0 1 g v) ≤
+      nonIsotropicEnergy K (fun v ↦ g v - macroProj 0 1 g v) ≤ A * linearizedDirichletForm K g ∧
+      linearizedDirichletForm K g ≤ 2 * nonIsotropicEnergy K (fun v ↦ g v - macroProj 0 1 g v) ∧
+      weightedVelocityEnergy (γ + 2 * s) (fun v ↦ g v - macroProj 0 1 g v) ≤
         B * linearizedDirichletForm K g := by
   obtain ⟨D, hD, hdef⟩ := exists_nonIsotropicEnergy_le_dirichletForm_add_weightedVelocityEnergy
     K hs hs' hγ hb₀ hfwd hb hmass hk hasymp
   have hpos (E : ℝ≥0∞) : 0 < E + 1 := zero_lt_one.trans_le (le_add_left le_rfl)
   refine ⟨4 + D * C + 1, C + 1, hpos _, by finiteness, hpos C, by finiteness,
-    fun g hg hW => ?_⟩
+    fun g hg hW ↦ ?_⟩
   let f (v : Vel 3) := g v - macroProj 0 1 g v
-  have hf : Measurable f := hg.sub (Finset.measurable_sum _ fun i _ =>
+  have hf : Measurable f := hg.sub (Finset.measurable_sum _ fun i _ ↦
     measurable_const.mul (continuous_macroBasis i).measurable)
   have hDf : linearizedDirichletForm K f = linearizedDirichletForm K g :=
     linearizedDirichletForm_sub_macroProj K g
@@ -86,14 +86,14 @@ theorem exists_microscopic_nonIsotropicEnergy_and_velocityEnergy_bounds_of_memLp
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hk : ∀ r > 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) :
     ∃ A B : ℝ≥0∞, 0 < A ∧ A ≠ ⊤ ∧ 0 < B ∧ B ≠ ⊤ ∧ ∀ g : Vel 3 → ℝ, Measurable g →
       MemLp g 2 volume →
-      MemLp (fun v => bracket v ^ ((γ + 2 * s) / 2) * (g v - macroProj 0 1 g v)) 2 volume →
-      nonIsotropicEnergy K (fun v => g v - macroProj 0 1 g v) ≤ A * linearizedDirichletForm K g ∧
-      linearizedDirichletForm K g ≤ 2 * nonIsotropicEnergy K (fun v => g v - macroProj 0 1 g v) ∧
-      weightedVelocityEnergy (γ + 2 * s) (fun v => g v - macroProj 0 1 g v) ≤
+      MemLp (fun v ↦ bracket v ^ ((γ + 2 * s) / 2) * (g v - macroProj 0 1 g v)) 2 volume →
+      nonIsotropicEnergy K (fun v ↦ g v - macroProj 0 1 g v) ≤ A * linearizedDirichletForm K g ∧
+      linearizedDirichletForm K g ≤ 2 * nonIsotropicEnergy K (fun v ↦ g v - macroProj 0 1 g v) ∧
+      weightedVelocityEnergy (γ + 2 * s) (fun v ↦ g v - macroProj 0 1 g v) ≤
         B * linearizedDirichletForm K g := by
   obtain ⟨U, hU, a, ha, haπ, c, hc, hlow⟩ :=
     exists_hasAngularTailBound_and_local_lower_of_tendsto K hs hb₀ hb hmass hasymp
@@ -101,7 +101,7 @@ theorem exists_microscopic_nonIsotropicEnergy_and_velocityEnergy_bounds_of_memLp
     hγ hs.le ha haπ hc hk (by simpa only [show (3 - 2 : ℕ) = 1 by decide, pow_one] using hlow)
   obtain ⟨A, B, hA, hA', hB, hB', hbounds⟩ := exists_microscopic_bounds_of_velocityEnergy_le
     K hs hs' hγ hb₀ hfwd hb hmass hk hasymp hC
-  exact ⟨A, B, hA, hA', hB, hB', fun g hg hg₂ hgW => hbounds g hg (hweight hg hg₂ hgW)⟩
+  exact ⟨A, B, hA, hA', hB, hB', fun g hg hg₂ hgW ↦ hbounds g hg (hweight hg hg₂ hgW)⟩
 
 /-- AMUXY JFA (2012), Theorem 1.1 and the weighted `L²_(s+γ/2)` part of the lower bound in
 (2.2) on the whole form domain, in the soft range `γ + 2s ≤ 0` of the paper's existence
@@ -113,18 +113,18 @@ theorem exists_microscopic_nonIsotropicEnergy_and_velocityEnergy_bounds_of_nonpo
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hk : ∀ r > 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) :
     ∃ A B : ℝ≥0∞, 0 < A ∧ A ≠ ⊤ ∧ 0 < B ∧ B ≠ ⊤ ∧ ∀ g : Vel 3 → ℝ, Measurable g →
       MemLp g 2 volume →
-      nonIsotropicEnergy K (fun v => g v - macroProj 0 1 g v) ≤ A * linearizedDirichletForm K g ∧
-      linearizedDirichletForm K g ≤ 2 * nonIsotropicEnergy K (fun v => g v - macroProj 0 1 g v) ∧
-      weightedVelocityEnergy (γ + 2 * s) (fun v => g v - macroProj 0 1 g v) ≤
+      nonIsotropicEnergy K (fun v ↦ g v - macroProj 0 1 g v) ≤ A * linearizedDirichletForm K g ∧
+      linearizedDirichletForm K g ≤ 2 * nonIsotropicEnergy K (fun v ↦ g v - macroProj 0 1 g v) ∧
+      weightedVelocityEnergy (γ + 2 * s) (fun v ↦ g v - macroProj 0 1 g v) ≤
         B * linearizedDirichletForm K g := by
   obtain ⟨A, B, hA, hA', hB, hB', hbounds⟩ :=
     exists_microscopic_nonIsotropicEnergy_and_velocityEnergy_bounds_of_memLp
       K hs hs' hγ hb₀ hfwd hb hmass hk hasymp
-  exact ⟨A, B, hA, hA', hB, hB', fun g hg hg₂ => hbounds g hg hg₂
+  exact ⟨A, B, hA, hA', hB, hB', fun g hg hg₂ ↦ hbounds g hg hg₂
     (memLp_bracket_rpow_mul_sub_macroProj_of_nonpos hg₂ (by linarith))⟩
 
 end KineticTheory.Boltzmann.NonCutoff

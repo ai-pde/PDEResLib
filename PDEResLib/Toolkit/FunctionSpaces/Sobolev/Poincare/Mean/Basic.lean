@@ -69,7 +69,7 @@ theorem eLpNorm_sub_setAverage_le_of_kernel_bound (hn : 0 < finrank ℝ E) {K : 
     (hdiam : ∀ x ∈ (Ω : Set E), ∀ y ∈ (Ω : Set E), ‖x - y‖ ≤ D) {S : Set E}
     (hSΩ : S ⊆ Ω) (hS0 : μ S ≠ 0) {p : ℝ≥0∞} (hp : 1 ≤ p) {u : E → F}
     (hu : MemWkp μ Ω p 1 u) :
-    eLpNorm (fun x => u x - ⨍ y in S, u y ∂μ) p (μ.restrict Ω) ≤
+    eLpNorm (fun x ↦ u x - ⨍ y in S, u y ∂μ) p (μ.restrict Ω) ≤
       ENNReal.ofReal (2 * (K + 1) / finrank ℝ E * D ^ finrank ℝ E) *
         μ S ^ (-(1 - 1 / (finrank ℝ E : ℝ))) * eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω) := by
   set n := finrank ℝ E
@@ -77,16 +77,16 @@ theorem eLpNorm_sub_setAverage_le_of_kernel_bound (hn : 0 < finrank ℝ E) {K : 
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
   set ν := μ.restrict (Ω : Set E)
   have hb : Bornology.IsBounded (Ω : Set E) :=
-    Metric.isBounded_iff.2 ⟨D, fun x hx y hy => by rw [dist_eq_norm]; exact hdiam x hx y hy⟩
+    Metric.isBounded_iff.2 ⟨D, fun x hx y hy ↦ by rw [dist_eq_norm]; exact hdiam x hx y hy⟩
   have hΩt : μ Ω ≠ ∞ := hb.measure_lt_top.ne
-  have hΩ0 : μ Ω ≠ 0 := fun h => hS0 (measure_mono_null hSΩ h)
+  have hΩ0 : μ Ω ≠ 0 := fun h ↦ hS0 (measure_mono_null hSΩ h)
   have hSt : μ S ≠ ∞ := ne_top_of_le_ne_top hΩt (measure_mono hSΩ)
   have hν0 : ν ≠ 0 := by rwa [Ne, Measure.restrict_eq_zero]
   have hu1 : MemWkp μ Ω 1 1 u := hu.mono_exponent hp hΩt
-  set Du : E → ℝ≥0∞ := fun z => ‖weakFDeriv μ Ω u z‖ₑ
+  set Du : E → ℝ≥0∞ := fun z ↦ ‖weakFDeriv μ Ω u z‖ₑ
   have hDm := (hu.memLp_weakFDeriv le_rfl).aestronglyMeasurable
   have hDu : AEMeasurable Du ν := hDm.eNorm
-  set V : E → ℝ≥0∞ := fun x => ∫⁻ z in Ω, rieszKernel (x - z) * Du z ∂μ
+  set V : E → ℝ≥0∞ := fun x ↦ ∫⁻ z in Ω, rieszKernel (x - z) * Du z ∂μ
   set cD : ℝ≥0∞ := ENNReal.ofReal (D ^ n / n)
   set uΩ := ⨍ y in Ω, u y ∂μ
   set uS := ⨍ y in S, u y ∂μ
@@ -98,24 +98,24 @@ theorem eLpNorm_sub_setAverage_le_of_kernel_bound (hn : 0 < finrank ℝ E) {K : 
   set c : ℝ≥0∞ := (μ Ω)⁻¹ * cD
   have hc : c ≠ ∞ := ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hΩ0) ENNReal.ofReal_ne_top
   -- term 1: `‖u - u_Ω‖_p ≤ c K μ(Ω)^{1/n} ‖Du‖_p`
-  have hT1 : eLpNorm (fun x => u x - uΩ) p ν ≤ c * (K * μ Ω ^ (1 / (n : ℝ))) * G := by
-    have h1 : eLpNorm (fun x => u x - uΩ) p ν ≤ c.toNNReal • eLpNorm V p ν :=
+  have hT1 : eLpNorm (fun x ↦ u x - uΩ) p ν ≤ c * (K * μ Ω ^ (1 / (n : ℝ))) * G := by
+    have h1 : eLpNorm (fun x ↦ u x - uΩ) p ν ≤ c.toNNReal • eLpNorm V p ν :=
       eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul'
-        (hu.aestronglyMeasurable.sub aestronglyMeasurable_const) (hpt.mono fun x hx => by
+        (hu.aestronglyMeasurable.sub aestronglyMeasurable_const) (hpt.mono fun x hx ↦ by
         rw [ENNReal.coe_toNNReal hc, enorm_eq_self]; exact hx) p
-    have h2 := eLpNorm_lintegral_rieszKernel_le (μ := μ) (W := Ω) (fun x => hK x Ω) hDu hp
+    have h2 := eLpNorm_lintegral_rieszKernel_le (μ := μ) (W := Ω) (fun x ↦ hK x Ω) hDu hp
     rw [hGDu] at h2
-    calc eLpNorm (fun x => u x - uΩ) p ν ≤ c * eLpNorm V p ν := by
+    calc eLpNorm (fun x ↦ u x - uΩ) p ν ≤ c * eLpNorm V p ν := by
           rwa [ENNReal.smul_def, smul_eq_mul, ENNReal.coe_toNNReal hc] at h1
       _ ≤ c * (K * μ Ω ^ (1 / (n : ℝ)) * G) := mul_le_mul_right h2 _
       _ = _ := (mul_assoc _ _ _).symm
   -- term 2: the difference of the means
   have huS : IntegrableOn u S μ :=
     IntegrableOn.mono_set (memLp_one_iff_integrable.1 hu1.memLp) hSΩ
-  have hkm : ∀ x, Measurable fun z : E => rieszKernel (x - z) := fun x =>
+  have hkm : ∀ x, Measurable fun z : E ↦ rieszKernel (x - z) := fun x ↦
     measurable_rieszKernel.comp (measurable_const.sub measurable_id)
   have hVS : ∫⁻ y in S, V y ∂μ ≤ K * μ S ^ (1 / (n : ℝ)) * ∫⁻ z in Ω, Du z ∂μ := by
-    have hprod : AEMeasurable (Function.uncurry fun y z => rieszKernel (y - z) * Du z)
+    have hprod : AEMeasurable (Function.uncurry fun y z ↦ rieszKernel (y - z) * Du z)
         ((μ.restrict S).prod ν) :=
       (measurable_rieszKernel.comp measurable_sub).aemeasurable.mul
         (hDu.comp_snd (μ := μ.restrict S))
@@ -123,11 +123,11 @@ theorem eLpNorm_sub_setAverage_le_of_kernel_bound (hn : 0 < finrank ℝ E) {K : 
     rw [lintegral_lintegral_swap hprod]
     calc ∫⁻ z in Ω, ∫⁻ y in S, rieszKernel (y - z) * Du z ∂μ ∂μ
         = ∫⁻ z in Ω, (∫⁻ y in S, rieszKernel (z - y) ∂μ) * Du z ∂μ := by
-          refine lintegral_congr fun z => ?_
+          refine lintegral_congr fun z ↦ ?_
           simp_rw [rieszKernel_sub_comm _ z]
           exact lintegral_mul_const _ (hkm z)
       _ ≤ ∫⁻ z in Ω, (K * μ S ^ (1 / (n : ℝ))) * Du z ∂μ :=
-          lintegral_mono fun z => mul_le_mul_left (hK z S) _
+          lintegral_mono fun z ↦ mul_le_mul_left (hK z S) _
       _ = _ := lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.coe_ne_top
           (ENNReal.rpow_ne_top_of_nonneg (by positivity) hSt))
   have hL1 : ∫⁻ z in Ω, Du z ∂μ ≤ G * μ Ω ^ (1 - 1 / p.toReal) := by
@@ -147,18 +147,18 @@ theorem eLpNorm_sub_setAverage_le_of_kernel_bound (hn : 0 < finrank ℝ E) {K : 
     calc ‖⨍ y in S, (uΩ - u y) ∂μ‖ₑ ≤ (μ S)⁻¹ * ∫⁻ y in S, ‖uΩ - u y‖ₑ ∂μ :=
           enorm_setAverage_le _ _
       _ ≤ (μ S)⁻¹ * ∫⁻ y in S, c * V y ∂μ :=
-          mul_le_mul_right (lintegral_mono_ae (hint.mono fun y hy => by rwa [enorm_sub_rev])) _
+          mul_le_mul_right (lintegral_mono_ae (hint.mono fun y hy ↦ by rwa [enorm_sub_rev])) _
       _ = (μ S)⁻¹ * (c * ∫⁻ y in S, V y ∂μ) := by rw [lintegral_const_mul' _ _ hc]
       _ ≤ _ := mul_le_mul_right (mul_le_mul_right (hVS.trans (mul_le_mul_right hL1 _)) _) _
-  have hT2 : eLpNorm (fun _ : E => uΩ - uS) p ν ≤
+  have hT2 : eLpNorm (fun _ : E ↦ uΩ - uS) p ν ≤
       (μ S)⁻¹ * (c * (K * μ S ^ (1 / (n : ℝ)) * (G * μ Ω ^ (1 - 1 / p.toReal)))) *
         μ Ω ^ (1 / p.toReal) := by
     rw [eLpNorm_const _ (zero_lt_one.trans_le hp).ne' hν0, Measure.restrict_apply_univ]
     exact mul_le_mul_left hdiff _
   -- combining the two terms
-  have htri : eLpNorm (fun x => u x - uS) p ν ≤
-      eLpNorm (fun x => u x - uΩ) p ν + eLpNorm (fun _ : E => uΩ - uS) p ν := by
-    have e : (fun x => u x - uS) = (fun x => u x - uΩ) + fun _ : E => uΩ - uS := by
+  have htri : eLpNorm (fun x ↦ u x - uS) p ν ≤
+      eLpNorm (fun x ↦ u x - uΩ) p ν + eLpNorm (fun _ : E ↦ uΩ - uS) p ν := by
+    have e : (fun x ↦ u x - uS) = (fun x ↦ u x - uΩ) + fun _ : E ↦ uΩ - uS := by
       ext x; simp
     rw [e]
     exact eLpNorm_add_le (μ := ν) hp
@@ -190,7 +190,7 @@ theorem eLpNorm_sub_setAverage_le_of_kernel_bound (hn : 0 < finrank ℝ E) {K : 
     rw [div_mul_eq_mul_div, div_mul_eq_mul_div, mul_div_assoc']
     refine div_le_div_of_nonneg_right ?_ hnR.le
     nlinarith
-  calc eLpNorm (fun x => u x - uS) p ν
+  calc eLpNorm (fun x ↦ u x - uS) p ν
       ≤ cD * K * μ S ^ (-(1 - 1 / (n : ℝ))) * G + cD * K * μ S ^ (-(1 - 1 / (n : ℝ))) * G :=
         htri.trans (add_le_add (hT1.trans hb1) (hT2.trans hb2.le))
     _ = 2 * (cD * K) * μ S ^ (-(1 - 1 / (n : ℝ))) * G := by ring
@@ -218,14 +218,14 @@ theorem MemWkp.eLpNorm_sub_setAverage_le (hn : 0 < finrank ℝ E) {Ω : Opens E}
     (hdiam : ∀ x ∈ (Ω : Set E), ∀ y ∈ (Ω : Set E), ‖x - y‖ ≤ D) {S : Set E}
     (hSΩ : S ⊆ Ω) (hS0 : μ S ≠ 0) {p : ℝ≥0∞} (hp : 1 ≤ p) {u : E → F}
     (hu : MemWkp μ Ω p 1 u) :
-    eLpNorm (fun x => u x - ⨍ y in S, u y ∂μ) p (μ.restrict Ω) ≤
+    eLpNorm (fun x ↦ u x - ⨍ y in S, u y ∂μ) p (μ.restrict Ω) ≤
       ENNReal.ofReal (2 * (finrank ℝ E * μ.real (ball (0 : E) 1) + 2) / finrank ℝ E *
           D ^ finrank ℝ E) *
         μ S ^ (-(1 - 1 / (finrank ℝ E : ℝ))) * eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω) := by
   have : Nontrivial E := Module.nontrivial_of_finrank_pos hn
   have hD : 0 < D := by
     by_contra hD
-    refine hS0 (measure_mono_null hSΩ (Set.Subsingleton.measure_zero (fun x hx y hy => ?_) μ))
+    refine hS0 (measure_mono_null hSΩ (Set.Subsingleton.measure_zero (fun x hx y hy ↦ ?_) μ))
     have := (hdiam x hx y hy).trans (not_lt.1 hD)
     exact sub_eq_zero.1 (norm_le_zero_iff.1 this)
   have h := eLpNorm_sub_setAverage_le_of_kernel_bound hn (lintegral_rieszKernel_le_nnreal μ hn)
@@ -249,7 +249,7 @@ theorem MemWkp.eLpNorm_le_of_ae_eq_zero (hn : 0 < finrank ℝ E) {Ω : Opens E}
           D ^ finrank ℝ E) *
         μ Z ^ (-(1 - 1 / (finrank ℝ E : ℝ))) * eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω) := by
   have h := hu.eLpNorm_sub_setAverage_le hn hconv hdiam hZΩ hZ0 hp
-  rwa [average_congr hu0, average_zero, funext fun x => sub_zero (u x)] at h
+  rwa [average_congr hu0, average_zero, funext fun x ↦ sub_zero (u x)] at h
 
 /-- **Poincaré–Wirtinger inequality, explicit constant**:
 `‖u - ⨍_Ω u‖_{Lᵖ(Ω)} ≤ C Dⁿ μ(Ω)^{-(1 - 1/n)} ‖Du‖_{Lᵖ(Ω)}`, `C = 2 (n μ(B(0,1)) + 2) / n`, for
@@ -259,7 +259,7 @@ theorem MemWkp.eLpNorm_sub_average_le (hn : 0 < finrank ℝ E) {Ω : Opens E}
     (hconv : Convex ℝ (Ω : Set E)) (hne : (Ω : Set E).Nonempty) {D : ℝ}
     (hdiam : ∀ x ∈ (Ω : Set E), ∀ y ∈ (Ω : Set E), ‖x - y‖ ≤ D) {p : ℝ≥0∞} (hp : 1 ≤ p)
     {u : E → F} (hu : MemWkp μ Ω p 1 u) :
-    eLpNorm (fun x => u x - ⨍ y in Ω, u y ∂μ) p (μ.restrict Ω) ≤
+    eLpNorm (fun x ↦ u x - ⨍ y in Ω, u y ∂μ) p (μ.restrict Ω) ≤
       ENNReal.ofReal (2 * (finrank ℝ E * μ.real (ball (0 : E) 1) + 2) / finrank ℝ E *
           D ^ finrank ℝ E) *
         μ Ω ^ (-(1 - 1 / (finrank ℝ E : ℝ))) * eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω) :=
@@ -275,10 +275,10 @@ theorem exists_eLpNorm_sub_setAverage_le (μ : Measure E) [μ.IsAddHaarMeasure] 
     ∃ C : ℝ, 0 < C ∧ ∀ (Ω : Opens E), Convex ℝ (Ω : Set E) → ∀ D : ℝ,
       (∀ x ∈ (Ω : Set E), ∀ y ∈ (Ω : Set E), ‖x - y‖ ≤ D) → ∀ S : Set E, S ⊆ Ω → μ S ≠ 0 →
       ∀ p : ℝ≥0∞, 1 ≤ p → ∀ u : E → F, MemWkp μ Ω p 1 u →
-        eLpNorm (fun x => u x - ⨍ y in S, u y ∂μ) p (μ.restrict Ω) ≤
+        eLpNorm (fun x ↦ u x - ⨍ y in S, u y ∂μ) p (μ.restrict Ω) ≤
           ENNReal.ofReal (C * D ^ finrank ℝ E) * μ S ^ (-(1 - 1 / (finrank ℝ E : ℝ))) *
             eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω) :=
-  ⟨_, by positivity, fun _ hconv _ hdiam _ hSΩ hS0 _ hp _ hu =>
+  ⟨_, by positivity, fun _ hconv _ hdiam _ hSΩ hS0 _ hp _ hu ↦
     hu.eLpNorm_sub_setAverage_le hn hconv hdiam hSΩ hS0 hp⟩
 
 /-- **Poincaré inequality for functions vanishing on a set of positive measure**: there is
@@ -294,7 +294,7 @@ theorem exists_eLpNorm_le_of_ae_eq_zero (μ : Measure E) [μ.IsAddHaarMeasure] (
         eLpNorm u p (μ.restrict Ω) ≤
           ENNReal.ofReal (C * D ^ finrank ℝ E) * μ Z ^ (-(1 - 1 / (finrank ℝ E : ℝ))) *
             eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω) :=
-  ⟨_, by positivity, fun _ hconv _ hdiam _ hZΩ hZ0 _ hp _ hu hu0 =>
+  ⟨_, by positivity, fun _ hconv _ hdiam _ hZΩ hZ0 _ hp _ hu hu0 ↦
     hu.eLpNorm_le_of_ae_eq_zero hn hconv hdiam hZΩ hZ0 hp hu0⟩
 
 /-- **Poincaré–Wirtinger inequality with explicit constant**: there is `C = C(E, μ) > 0` with
@@ -306,10 +306,10 @@ theorem exists_eLpNorm_sub_average_le (μ : Measure E) [μ.IsAddHaarMeasure] (F 
     ∃ C : ℝ, 0 < C ∧ ∀ (Ω : Opens E), Convex ℝ (Ω : Set E) → (Ω : Set E).Nonempty → ∀ D : ℝ,
       (∀ x ∈ (Ω : Set E), ∀ y ∈ (Ω : Set E), ‖x - y‖ ≤ D) →
       ∀ p : ℝ≥0∞, 1 ≤ p → ∀ u : E → F, MemWkp μ Ω p 1 u →
-        eLpNorm (fun x => u x - ⨍ y in Ω, u y ∂μ) p (μ.restrict Ω) ≤
+        eLpNorm (fun x ↦ u x - ⨍ y in Ω, u y ∂μ) p (μ.restrict Ω) ≤
           ENNReal.ofReal (C * D ^ finrank ℝ E) * μ Ω ^ (-(1 - 1 / (finrank ℝ E : ℝ))) *
             eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω) :=
-  ⟨_, by positivity, fun _ hconv hne _ hdiam _ hp _ hu =>
+  ⟨_, by positivity, fun _ hconv hne _ hdiam _ hp _ hu ↦
     hu.eLpNorm_sub_average_le hn hconv hne hdiam hp⟩
 
 end PDEResLib

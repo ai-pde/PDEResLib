@@ -43,8 +43,8 @@ noncomputable def oneL2 (hb : Bornology.IsBounded U) : Lp ℝ 2 (μU d U) :=
   indicatorConstLp 2 MeasurableSet.univ (measure_lt_top_of_isBounded hb).ne (1 : ℝ)
 
 theorem oneL2_coeFn (hb : Bornology.IsBounded U) :
-    ⇑(oneL2 hb) =ᵐ[μU d U] fun _ => (1 : ℝ) := by
-  refine indicatorConstLp_coeFn.trans (Eventually.of_forall fun x => ?_)
+    ⇑(oneL2 hb) =ᵐ[μU d U] fun _ ↦ (1 : ℝ) := by
+  refine indicatorConstLp_coeFn.trans (Eventually.of_forall fun x ↦ ?_)
   simp
 
 /-- `⟪1, f⟫_{L²} = ∫_U f`. -/
@@ -84,13 +84,13 @@ theorem isClosed_meanZero (hb : Bornology.IsBounded U) :
 noncomputable def oneH1 (hb : Bornology.IsBounded U) : HkU d 1 U hU := constClass hU hb 1
 
 theorem oneH1_coeFn (hb : Bornology.IsBounded U) :
-    ⇑(oneH1 (hU := hU) hb) =ᵐ[μU d U] fun _ => (1 : ℝ) :=
+    ⇑(oneH1 (hU := hU) hb) =ᵐ[μU d U] fun _ ↦ (1 : ℝ) :=
   constClass_coe hU hb 1
 
 theorem gradComp_oneH1 (hb : Bornology.IsBounded U) (i : Fin d) :
     gradComp (oneH1 (hU := hU) hb) i = 0 := by
   rw [Lp.eq_zero_iff_ae_eq_zero]
-  refine ((WkpU.weakDeriv_memLp (oneH1 hb) 1 le_rfl (fun _ => i)).coeFn_toLp).trans ?_
+  refine ((WkpU.weakDeriv_memLp (oneH1 hb) 1 le_rfl (fun _ ↦ i)).coeFn_toLp).trans ?_
   exact constClass_weakDeriv hU hb 1 i
 
 theorem dirichletForm_oneH1_left (hb : Bornology.IsBounded U) (v : HkU d 1 U hU) :
@@ -160,7 +160,7 @@ theorem existsUnique_neumannWeakSolution_meanZero (hb : Bornology.IsBounded U) (
   have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
   obtain ⟨u, ⟨hu_mem, hu_V⟩, huniq⟩ := existsUnique_of_isCoercive_on (helmholtzBilin (hU := hU) 0)
     (meanZero hb) (isClosed_meanZero hb) (by positivity : (0 : ℝ) < 1 / (1 + Cp))
-    (fun v hv => dirichletForm_coercive_on_meanZero hb hCp hP v hv) 0 (neumannRHS f T g)
+    (fun v hv ↦ dirichletForm_coercive_on_meanZero hb hCp hP v hv) 0 (neumannRHS f T g)
   rw [sub_zero] at hu_mem
   have hℓ1 : neumannRHS f T g (oneH1 hb) = 0 := by rw [neumannRHS_apply]; exact hcompat
   have hvol : (volume U).toReal ≠ 0 := (volume_toReal_pos (hU := hU) hb hne).ne'
@@ -179,8 +179,8 @@ theorem existsUnique_neumannWeakSolution_meanZero (hb : Bornology.IsBounded U) (
     rw [← neumannRHS_apply, hv_dec, dirichletForm_add_right, dirichletForm_smul_right,
       dirichletForm_oneH1_right, mul_zero, add_zero, map_add, map_smul, hℓ1, smul_zero, add_zero]
     exact h₀
-  refine ⟨u, ⟨hu_mem, hu_all⟩, fun u' ⟨hu'_mem, hu'⟩ => ?_⟩
-  refine huniq u' ⟨by rw [sub_zero]; exact hu'_mem, fun φ _ => ?_⟩
+  refine ⟨u, ⟨hu_mem, hu_all⟩, fun u' ⟨hu'_mem, hu'⟩ ↦ ?_⟩
+  refine huniq u' ⟨by rw [sub_zero]; exact hu'_mem, fun φ _ ↦ ?_⟩
   rw [helmholtzBilin_apply, helmholtzForm, zero_mul, add_zero, neumannRHS_apply]
   exact hu' φ
 
@@ -203,11 +203,11 @@ theorem IsNeumannWeakSolution.sub_ae_eq_const (hUc : IsConnected U)
   have hE : dirichletEnergy w = 0 := by rw [← dirichletForm_self]; exact hzero w
   have hgrad : ∀ i : Fin d, gradComp w i = 0 := by
     intro i
-    have hsum := (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => sq_nonneg ‖gradComp w j‖)).mp hE i
+    have hsum := (Finset.sum_eq_zero_iff_of_nonneg (fun j _ ↦ sq_nonneg ‖gradComp w j‖)).mp hE i
       (Finset.mem_univ i)
     exact norm_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp hsum)
-  refine WkpU.exists_ae_eq_const_of_weakDeriv_zero hU hUc w fun i => ?_
+  refine WkpU.exists_ae_eq_const_of_weakDeriv_zero hU hUc w fun i ↦ ?_
   have h := Lp.eq_zero_iff_ae_eq_zero.mp (hgrad i)
-  exact ((WkpU.weakDeriv_memLp w 1 le_rfl (fun _ => i)).coeFn_toLp).symm.trans h
+  exact ((WkpU.weakDeriv_memLp w 1 le_rfl (fun _ ↦ i)).coeFn_toLp).symm.trans h
 
 end Elliptic

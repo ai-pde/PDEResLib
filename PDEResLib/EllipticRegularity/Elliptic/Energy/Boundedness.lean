@@ -47,11 +47,11 @@ theorem measure_inter_lt_le {u : X → ℝ} {S T : Set X} (hu : AEMeasurable u (
   have hhk : 0 < h - k := sub_pos.mpr hkh
   set ε := ENNReal.ofReal ((h - k) ^ p)
   have hε0 : ε ≠ 0 := (ENNReal.ofReal_pos.mpr (Real.rpow_pos_of_pos hhk p)).ne'
-  have hF : AEMeasurable (fun y => ENNReal.ofReal (max (u y - k) 0 ^ p)) (μ.restrict T) :=
+  have hF : AEMeasurable (fun y ↦ ENNReal.ofReal (max (u y - k) 0 ^ p)) (μ.restrict T) :=
     (((hu.sub_const k).max aemeasurable_const).pow_const p).ennreal_ofReal
   have hle : μ (S ∩ {y | h < u y}) ≤
       μ.restrict T {y | ε ≤ ENNReal.ofReal (max (u y - k) 0 ^ p)} := by
-    refine le_trans (measure_mono fun y hy => ?_) (Measure.le_restrict_apply T _)
+    refine le_trans (measure_mono fun y hy ↦ ?_) (Measure.le_restrict_apply T _)
     refine ⟨?_, hST hy.1⟩
     exact ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow hhk.le
       (le_max_of_le_left (by linarith [show h < u y from hy.2])) hp.le)
@@ -64,7 +64,7 @@ theorem measure_inter_lt_le {u : X → ℝ} {S T : Set X} (hu : AEMeasurable u (
 theorem lintegral_trunc_lt_top {u : X → ℝ} {B : Set X} (hB : μ B < ⊤) {p : ℝ} (hp : 0 < p)
     (hu : ∫⁻ y in B, ENNReal.ofReal (|u y| ^ p) ∂μ < ⊤) (k : ℝ) :
     ∫⁻ y in B, ENNReal.ofReal (max (u y - k) 0 ^ p) ∂μ < ⊤ := by
-  have hpt : ∀ y, max (u y - k) 0 ^ p ≤ 2 ^ p * (|u y| ^ p + |k| ^ p) := fun y => by
+  have hpt : ∀ y, max (u y - k) 0 ^ p ≤ 2 ^ p * (|u y| ^ p + |k| ^ p) := fun y ↦ by
     have h1 : max (u y - k) 0 ≤ 2 * max |u y| |k| := max_le (by
       linarith [le_abs_self (u y), neg_abs_le k, le_max_left |u y| |k|, le_max_right |u y| |k|])
       (by positivity)
@@ -79,7 +79,7 @@ theorem lintegral_trunc_lt_top {u : X → ℝ} {B : Set X} (hB : μ B < ⊤) {p 
   calc ∫⁻ y in B, ENNReal.ofReal (max (u y - k) 0 ^ p) ∂μ
       ≤ ∫⁻ y in B, ENNReal.ofReal (2 ^ p) *
           (ENNReal.ofReal (|u y| ^ p) + ENNReal.ofReal (|k| ^ p)) ∂μ :=
-        lintegral_mono fun y => by
+        lintegral_mono fun y ↦ by
           rw [← ENNReal.ofReal_add (by positivity) (by positivity),
             ← ENNReal.ofReal_mul (by positivity)]
           exact ENNReal.ofReal_le_ofReal (hpt y)
@@ -116,12 +116,12 @@ theorem exists_lintegral_trunc_le {γ : ℝ} (hγ : 0 ≤ γ) :
   refine ⟨K, by positivity, ?_⟩
   intro x R hR u g hadm hDG k h ρ r hkh hρ hρr hrR
   set p := E.p
-  set I : ℝ → ℝ → ℝ≥0∞ := fun k ρ => ∫⁻ y in E.ball x ρ, ENNReal.ofReal (max (u y - k) 0 ^ p) ∂μ
+  set I : ℝ → ℝ → ℝ≥0∞ := fun k ρ ↦ ∫⁻ y in E.ball x ρ, ENNReal.ofReal (max (u y - k) 0 ^ p) ∂μ
     with hI
-  have hIk : ∀ ρ, I h ρ ≤ I k ρ := fun ρ => lintegral_mono fun y =>
+  have hIk : ∀ ρ, I h ρ ≤ I k ρ := fun ρ ↦ lintegral_mono fun y ↦
     ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (le_max_right _ _)
       (max_le_max (by linarith) le_rfl) hp0.le)
-  have hIρ : ∀ k ρ ρ', ρ ≤ ρ' → I k ρ ≤ I k ρ' := fun k ρ ρ' h =>
+  have hIρ : ∀ k ρ ρ', ρ ≤ ρ' → I k ρ ≤ I k ρ' := fun k ρ ρ' h ↦
     lintegral_mono_set (E.ball_mono x h)
   have hR2 : 0 < R / 2 := by positivity
   have hρ0 : 0 < ρ := by linarith
@@ -230,17 +230,17 @@ theorem ae_le_add_of_memDGPlus {γ : ℝ} (hγ : 0 ≤ γ) :
   set b := μ (E.ball x R)
   have hb0 : b ≠ 0 := (E.measure_ball_pos x R hR).ne'
   have hbt : b ≠ ⊤ := (E.measure_ball_lt_top x R).ne
-  set I : ℝ → ℝ → ℝ≥0∞ := fun k ρ => ∫⁻ y in E.ball x ρ, ENNReal.ofReal (max (u y - k) 0 ^ p) ∂μ
+  set I : ℝ → ℝ → ℝ≥0∞ := fun k ρ ↦ ∫⁻ y in E.ball x ρ, ENNReal.ofReal (max (u y - k) 0 ^ p) ∂μ
     with hI
-  have hIt : ∀ k, I k R ≠ ⊤ := fun k =>
+  have hIt : ∀ k, I k R ≠ ⊤ := fun k ↦
     (lintegral_trunc_lt_top (E.measure_ball_lt_top x R) hp0
       (E.lintegral_lt_top x R (u, g) hadm) k).ne
   -- the normalized quantity `J(k, s) = (I(k, s̃ R)/|B_R|)^{1/p}`, `s̃ = min s 1`
-  set J : ℝ → ℝ → ℝ≥0∞ := fun k s => (I k (min s 1 * R) / b) ^ (1 / p) with hJ
-  have hJt : ∀ k s, J k s ≠ ⊤ := fun k s =>
+  set J : ℝ → ℝ → ℝ≥0∞ := fun k s ↦ (I k (min s 1 * R) / b) ^ (1 / p) with hJ
+  have hJt : ∀ k s, J k s ≠ ⊤ := fun k s ↦
     ENNReal.rpow_ne_top_of_nonneg (by positivity) (ENNReal.div_ne_top (ne_top_of_le_ne_top (hIt k)
       (lintegral_mono_set (E.ball_mono x (by nlinarith [min_le_right s 1])))) hb0)
-  set U : ℝ → ℝ → ℝ := fun k s => (J k s).toReal with hU
+  set U : ℝ → ℝ → ℝ := fun k s ↦ (J k s).toReal with hU
   have hrec' : ∀ k h s s', k < h → 1 / 2 ≤ s → s < s' → s' ≤ 1 →
       U h s ≤ K * (s' - s) ^ (-1 : ℝ) * (h - k) ^ (-β) * U k s' ^ (1 + β) := by
     intro k h s s' hkh hs hss' hs'
@@ -285,15 +285,15 @@ theorem ae_le_add_of_memDGPlus {γ : ℝ} (hγ : 0 ≤ γ) :
     rw [Real.rpow_one_add' ENNReal.toReal_nonneg (by positivity), Real.rpow_neg_one,
       div_eq_mul_inv]
     ring
-  have hzero := hlev U k 1 one_pos (fun _ _ => ENNReal.toReal_nonneg)
-    (fun s k k' hkk' => ENNReal.toReal_mono (hJt _ _) (ENNReal.rpow_le_rpow
-      (ENNReal.div_le_div_right (lintegral_mono fun y => ENNReal.ofReal_le_ofReal
+  have hzero := hlev U k 1 one_pos (fun _ _ ↦ ENNReal.toReal_nonneg)
+    (fun s k k' hkk' ↦ ENNReal.toReal_mono (hJt _ _) (ENNReal.rpow_le_rpow
+      (ENNReal.div_le_div_right (lintegral_mono fun y ↦ ENNReal.ofReal_le_ofReal
         (Real.rpow_le_rpow (le_max_right _ _) (max_le_max (by linarith) le_rfl) hp0.le)) _)
       (by positivity)))
-    (fun k s s' hss' => ENNReal.toReal_mono (hJt _ _) (ENNReal.rpow_le_rpow
+    (fun k s s' hss' ↦ ENNReal.toReal_mono (hJt _ _) (ENNReal.rpow_le_rpow
       (ENNReal.div_le_div_right (lintegral_mono_set (E.ball_mono x
         (mul_le_mul_of_nonneg_right (min_le_min_right 1 hss') hR.le))) _) (by positivity)))
-    (fun k h s s' hkh hs hss' hs' => hrec' k h s s' hkh (by linarith) hss' hs')
+    (fun k h s s' hkh hs hss' hs' ↦ hrec' k h s s' hkh (by linarith) hss' hs')
   -- `U(k + D, 1/2) = 0` means `u ≤ k + D` a.e. on `B_{R/2}`
   set D := C' * 1 ^ (-1 / β) * U k 1 ^ (β / β) with hD
   have hDeq : D = C' * ((⨍⁻ y' in E.ball x R, ENNReal.ofReal (max (u y' - k) 0 ^ p) ∂μ) ^
@@ -328,7 +328,7 @@ theorem ae_abs_le_of_mem_dgClass {γ : ℝ} (hγ : 0 ≤ γ) :
       ∀ᵐ y ∂μ.restrict (E.ball x (R / 2)),
         |u y| ≤ C * ((⨍⁻ y' in E.ball x R, ENNReal.ofReal (|u y'| ^ E.p) ∂μ) ^ (1 / E.p)).toReal := by
   obtain ⟨C, hC, h⟩ := ae_le_add_of_memDGPlus E hγ
-  refine ⟨C, hC, fun x R hR u ⟨g, hadm, h₁, h₂⟩ => ?_⟩
+  refine ⟨C, hC, fun x R hR u ⟨g, hadm, h₁, h₂⟩ ↦ ?_⟩
   have hp0 : 0 < E.p := by linarith [E.one_lt_p]
   set A := ⨍⁻ y' in E.ball x R, ENNReal.ofReal (|u y'| ^ E.p) ∂μ with hA_def
   have hA : A ≠ ⊤ := by
@@ -338,17 +338,17 @@ theorem ae_abs_le_of_mem_dgClass {γ : ℝ} (hγ : 0 ≤ γ) :
   -- the averages of `u₊ᵖ` and `u₋ᵖ` are at most `⨍ |u|ᵖ`
   have hmono : ∀ w : X → ℝ, (∀ y, max (w y - 0) 0 ≤ |u y|) →
       ((⨍⁻ y' in E.ball x R, ENNReal.ofReal (max (w y' - 0) 0 ^ E.p) ∂μ) ^ (1 / E.p)).toReal ≤
-        (A ^ (1 / E.p)).toReal := fun w hw => by
+        (A ^ (1 / E.p)).toReal := fun w hw ↦ by
     refine ENNReal.toReal_mono (ENNReal.rpow_ne_top_of_nonneg (by positivity) hA)
       (ENNReal.rpow_le_rpow ?_ (by positivity))
     rw [hA_def, setLAverage_eq, setLAverage_eq]
-    exact ENNReal.div_le_div_right (lintegral_mono fun y =>
+    exact ENNReal.div_le_div_right (lintegral_mono fun y ↦
       ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (le_max_right _ _) (hw y) hp0.le)) _
-  have hP := hmono u fun y => max_le (by rw [sub_zero]; exact le_abs_self _) (abs_nonneg _)
-  have hM := hmono (fun y => -u y) fun y => max_le (by rw [sub_zero]; exact neg_le_abs _)
+  have hP := hmono u fun y ↦ max_le (by rw [sub_zero]; exact le_abs_self _) (abs_nonneg _)
+  have hM := hmono (fun y ↦ -u y) fun y ↦ max_le (by rw [sub_zero]; exact neg_le_abs _)
     (abs_nonneg _)
   filter_upwards [h x R hR u g hadm h₁ 0,
-    h x R hR (fun y => -u y) g (E.adm_neg x R (u, g) hadm)
+    h x R hR (fun y ↦ -u y) g (E.adm_neg x R (u, g) hadm)
       (memDGMinus_iff_memDGPlus_neg.mp h₂) 0] with y hyP hyM
   have eP := mul_le_mul_of_nonneg_left hP hC.le
   have eM := mul_le_mul_of_nonneg_left hM hC.le

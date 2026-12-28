@@ -20,9 +20,9 @@ structure IsPiecewiseEntropySolution (F : ℝ → ℝ) (s : ℝ → ℝ) (uL uR 
   eq_left : ∀ x t, 0 < t → x < s t → u x t = uL x t
   eq_right : ∀ x t, 0 < t → s t < x → u x t = uR x t
   pde_left : ∀ x t, 0 < t → x < s t →
-    deriv (fun τ => uL x τ) t + deriv F (uL x t) * deriv (fun ξ => uL ξ t) x = 0
+    deriv (fun τ ↦ uL x τ) t + deriv F (uL x t) * deriv (fun ξ ↦ uL ξ t) x = 0
   pde_right : ∀ x t, 0 < t → s t < x →
-    deriv (fun τ => uR x τ) t + deriv F (uR x t) * deriv (fun ξ => uR ξ t) x = 0
+    deriv (fun τ ↦ uR x τ) t + deriv F (uR x t) * deriv (fun ξ ↦ uR ξ t) x = 0
   rankineHugoniot : ∀ t, 0 < t →
     deriv s t * (uL (s t) t - uR (s t) t) = F (uL (s t) t) - F (uR (s t) t)
   entropy : ∀ t, 0 < t → uR (s t) t ≤ uL (s t) t

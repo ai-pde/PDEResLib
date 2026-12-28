@@ -36,9 +36,9 @@ theorem w1pNorm_mono_exponent {p q : ℝ≥0∞} (hpq : p ≤ q) {v : (ι → �
     ENNReal.toReal_mono (hper.eLpNorm_ne_top hv.continuous q)
       (eLpNorm_le_eLpNorm_of_le hpq hv.continuous.aestronglyMeasurable)
   have h2 : ∀ i, (eLpNorm (pd i v) p (vol ι)).toReal ≤ (eLpNorm (pd i v) q (vol ι)).toReal :=
-    fun i => ENNReal.toReal_mono ((hper.pd i).eLpNorm_ne_top (continuous_pd hv (by simp) i) q)
+    fun i ↦ ENNReal.toReal_mono ((hper.pd i).eLpNorm_ne_top (continuous_pd hv (by simp) i) q)
       (eLpNorm_le_eLpNorm_of_le hpq (continuous_pd hv (by simp) i).aestronglyMeasurable)
-  exact add_le_add h1 (Finset.sum_le_sum fun i _ => h2 i)
+  exact add_le_add h1 (Finset.sum_le_sum fun i _ ↦ h2 i)
 
 end mono
 
@@ -58,7 +58,7 @@ theorem exists_bound_initialDefect (hρ : IsSmoothPeriodic ρ₀) (hu : IsSmooth
       (eLpNorm (residualDefect ρ₀ u₀ t) 1 (vol (Fin (n + 1)))).toReal ≤ K := by
   have hs := isSmoothPeriodic_residualDefect hρ hu
   obtain ⟨K, hK0, hK⟩ := hs.exists_bound_nonneg 0 1
-  refine ⟨K, hK0, fun t ht => ENNReal.toReal_le_of_le_ofReal hK0 ?_⟩
+  refine ⟨K, hK0, fun t ht ↦ ENNReal.toReal_le_of_le_ofReal hK0 ?_⟩
   exact eLpNorm_le_of_forall_le (hs.continuous_slice t).aestronglyMeasurable (hK t ht)
 
 end initial
@@ -70,7 +70,7 @@ def Iq (q₀ q : ℕ) : Set ℝ := {t | q₀ ≤ q ∧ t ∈ Icc (0 : ℝ) 1}
 theorem Iq_self (q₀ : ℕ) : Iq q₀ q₀ = Icc (0 : ℝ) 1 := by ext t; simp [Iq]
 
 /-- `Iq q₀` is monotone. -/
-theorem Iq_mono (q₀ : ℕ) : Monotone (Iq q₀) := fun _ _ h _ ht => ⟨ht.1.trans h, ht.2⟩
+theorem Iq_mono (q₀ : ℕ) : Monotone (Iq q₀) := fun _ _ h _ ht ↦ ⟨ht.1.trans h, ht.2⟩
 
 section timeProduct
 
@@ -79,19 +79,19 @@ variable {n : ℕ} {ρb : (Fin (n + 1) → ℝ) → ℝ}
 /-- The residual of the data `ρ₀(t, x) = χ(t) ρ̄(x)`, `u₀ = 0` vanishes near `t = 0` and
 `t = 1`. -/
 theorem residual_timeProduct_eq_zero {t : ℝ} (ht : t < 1 / 4 ∨ 3 / 4 < t) :
-    residual (timeProduct timeCutoff ρb) (fun _ _ => (0 : Fin (n + 1) → ℝ)) t = 0 := by
+    residual (timeProduct timeCutoff ρb) (fun _ _ ↦ (0 : Fin (n + 1) → ℝ)) t = 0 := by
   funext x
-  have hz : (fun y => timeProduct timeCutoff ρb t y • (0 : Fin (n + 1) → ℝ)) = fun _ => 0 := by
+  have hz : (fun y ↦ timeProduct timeCutoff ρb t y • (0 : Fin (n + 1) → ℝ)) = fun _ ↦ 0 := by
     funext y; simp
   simp only [residual, Pi.zero_apply]
   rw [hz, div_zero_fun, add_zero]
   unfold dt
   rcases ht with ht | ht
-  · have hev : (fun s => timeProduct timeCutoff ρb s x) =ᶠ[𝓝 t] fun _ => 0 := by
+  · have hev : (fun s ↦ timeProduct timeCutoff ρb s x) =ᶠ[𝓝 t] fun _ ↦ 0 := by
       filter_upwards [Iio_mem_nhds ht] with s hs
       simp [timeProduct, timeCutoff_eq_zero hs.le]
     rw [hev.deriv_eq, deriv_const]
-  · have hev : (fun s => timeProduct timeCutoff ρb s x) =ᶠ[𝓝 t] fun _ => ρb x := by
+  · have hev : (fun s ↦ timeProduct timeCutoff ρb s x) =ᶠ[𝓝 t] fun _ ↦ ρb x := by
       filter_upwards [Ioi_mem_nhds ht] with s hs
       simp [timeProduct, timeCutoff_eq_one hs.le]
     rw [hev.deriv_eq, deriv_const]

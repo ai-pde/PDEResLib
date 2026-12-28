@@ -89,31 +89,31 @@ theorem sq_le_two_mul_integral_abs_mul_abs_deriv {U : ℝ → ℝ} (hU : ContDif
     have h3 : |R| ≥ R := le_abs_self R
     linarith
   have hUd : Differentiable ℝ U := hU.differentiable one_ne_zero
-  have hderiv : ∀ s, HasDerivAt (fun s => U s ^ 2) (2 * U s * deriv U s) s := by
+  have hderiv : ∀ s, HasDerivAt (fun s ↦ U s ^ 2) (2 * U s * deriv U s) s := by
     intro s
     have h := (hUd s).hasDerivAt.pow 2
     simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one] at h
     exact h
-  have hcont : Continuous fun s => 2 * U s * deriv U s :=
+  have hcont : Continuous fun s ↦ 2 * U s * deriv U s :=
     (continuous_const.mul hU.continuous).mul (hU.continuous_deriv le_rfl)
-  have hcs : HasCompactSupport fun s => 2 * U s * deriv U s :=
+  have hcs : HasCompactSupport fun s ↦ 2 * U s * deriv U s :=
     (hUc.mul_left).mul_right
-  have hint : Integrable fun s => 2 * U s * deriv U s := hcont.integrable_of_hasCompactSupport hcs
+  have hint : Integrable fun s ↦ 2 * U s * deriv U s := hcont.integrable_of_hasCompactSupport hcs
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := r) (b := R)
-    (fun s _ => hderiv s) hint.intervalIntegrable
+    (fun s _ ↦ hderiv s) hint.intervalIntegrable
   rw [hUR] at hftc
   -- `U(r)² = −∫_r^R 2 U U'`
   have h1 : U r ^ 2 = -∫ s in r..R, 2 * U s * deriv U s := by
     rw [hftc]
     ring
-  have hcont' : Continuous fun s => |U s| * |deriv U s| :=
+  have hcont' : Continuous fun s ↦ |U s| * |deriv U s| :=
     (hU.continuous.abs).mul (hU.continuous_deriv le_rfl).abs
-  have hcs' : HasCompactSupport fun s => |U s| * |deriv U s| := by
-    have : (fun s => |U s| * |deriv U s|) = fun s => |U s * deriv U s| := by
+  have hcs' : HasCompactSupport fun s ↦ |U s| * |deriv U s| := by
+    have : (fun s ↦ |U s| * |deriv U s|) = fun s ↦ |U s * deriv U s| := by
       funext s; rw [abs_mul]
     rw [this]
     exact (hUc.mul_right).abs
-  have hint' : Integrable fun s => |U s| * |deriv U s| :=
+  have hint' : Integrable fun s ↦ |U s| * |deriv U s| :=
     hcont'.integrable_of_hasCompactSupport hcs'
   calc U r ^ 2 = -∫ s in r..R, 2 * U s * deriv U s := h1
     _ ≤ |∫ s in r..R, 2 * U s * deriv U s| := neg_le_abs _
@@ -129,8 +129,8 @@ theorem sq_le_two_mul_integral_abs_mul_abs_deriv {U : ℝ → ℝ} (hU : ContDif
     _ ≤ 2 * ∫ s in Ioi r, |U s| * |deriv U s| := by
         refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
         exact setIntegral_mono_set hint'.integrableOn
-          (ae_of_all _ fun s => mul_nonneg (abs_nonneg _) (abs_nonneg _))
-          (ae_of_all _ fun s hs => hs.1)
+          (ae_of_all _ fun s ↦ mul_nonneg (abs_nonneg _) (abs_nonneg _))
+          (ae_of_all _ fun s hs ↦ hs.1)
 
 /-- **Strauss' one-dimensional inequality, weighted form**: for `r > 0` and `d ≥ 1`,
 `U(r)² ≤ 2 r^{1−d} ∫_r^∞ |U(s)| |U'(s)| s^{d−1} ds`. -/
@@ -139,30 +139,30 @@ theorem sq_le_two_mul_inv_pow_mul_integral {U : ℝ → ℝ} (hU : ContDiff ℝ 
     U r ^ 2 ≤ 2 * (r ^ (d - 1))⁻¹ * ∫ s in Ioi r, |U s| * |deriv U s| * s ^ (d - 1) := by
   have h1 := sq_le_two_mul_integral_abs_mul_abs_deriv hU hUc r
   have hrp : 0 < r ^ (d - 1) := pow_pos hr _
-  have hcont : Continuous fun s => |U s| * |deriv U s| * s ^ (d - 1) :=
+  have hcont : Continuous fun s ↦ |U s| * |deriv U s| * s ^ (d - 1) :=
     ((hU.continuous.abs).mul (hU.continuous_deriv le_rfl).abs).mul (continuous_pow _)
-  have hcs : HasCompactSupport fun s => |U s| * |deriv U s| * s ^ (d - 1) := by
-    have : (fun s => |U s| * |deriv U s| * s ^ (d - 1)) =
-        fun s => |U s| * (|deriv U s| * s ^ (d - 1)) := by
+  have hcs : HasCompactSupport fun s ↦ |U s| * |deriv U s| * s ^ (d - 1) := by
+    have : (fun s ↦ |U s| * |deriv U s| * s ^ (d - 1)) =
+        fun s ↦ |U s| * (|deriv U s| * s ^ (d - 1)) := by
       funext s; ring
     rw [this]
     exact (hUc.abs).mul_right
-  have hint : Integrable fun s => |U s| * |deriv U s| * s ^ (d - 1) :=
+  have hint : Integrable fun s ↦ |U s| * |deriv U s| * s ^ (d - 1) :=
     hcont.integrable_of_hasCompactSupport hcs
-  have hcont0 : Continuous fun s => |U s| * |deriv U s| :=
+  have hcont0 : Continuous fun s ↦ |U s| * |deriv U s| :=
     (hU.continuous.abs).mul (hU.continuous_deriv le_rfl).abs
-  have hcs0 : HasCompactSupport fun s => |U s| * |deriv U s| := by
-    have : (fun s => |U s| * |deriv U s|) = fun s => |U s * deriv U s| := by
+  have hcs0 : HasCompactSupport fun s ↦ |U s| * |deriv U s| := by
+    have : (fun s ↦ |U s| * |deriv U s|) = fun s ↦ |U s * deriv U s| := by
       funext s; rw [abs_mul]
     rw [this]
     exact (hUc.mul_right).abs
-  have hint0 : Integrable fun s => |U s| * |deriv U s| :=
+  have hint0 : Integrable fun s ↦ |U s| * |deriv U s| :=
     hcont0.integrable_of_hasCompactSupport hcs0
   have h2 : ∫ s in Ioi r, |U s| * |deriv U s| ≤
       (r ^ (d - 1))⁻¹ * ∫ s in Ioi r, |U s| * |deriv U s| * s ^ (d - 1) := by
     rw [← integral_const_mul]
     refine setIntegral_mono_on hint0.integrableOn (hint.const_mul _).integrableOn
-      measurableSet_Ioi fun s hs => ?_
+      measurableSet_Ioi fun s hs ↦ ?_
     · have hs' : r ≤ s := le_of_lt hs
       have hpow : r ^ (d - 1) ≤ s ^ (d - 1) := pow_le_pow_left₀ hr.le hs' _
       have hnn : 0 ≤ |U s| * |deriv U s| := mul_nonneg (abs_nonneg _) (abs_nonneg _)
@@ -186,14 +186,14 @@ theorem rellich_kondrachov_ball_Lq (hd : (2 : ℝ) < d) {q : ℝ} (hq2 : 2 ≤ q
     (u : ℕ → HkU d 1 (Metric.ball (0 : Fin d → ℝ) 1) Metric.isOpen_ball)
     {C : ℝ} (hbdd : ∀ n, ‖u n‖ ≤ C) :
     ∃ m : ℕ → ℕ, StrictMono m ∧
-      Tendsto (fun jk : ℕ × ℕ =>
+      Tendsto (fun jk : ℕ × ℕ ↦
         eLpNorm ((u (m jk.1) : (Fin d → ℝ) → ℝ) - (u (m jk.2) : (Fin d → ℝ) → ℝ))
           (ENNReal.ofReal q) (μU d (Metric.ball 0 1))) atTop (𝓝 0) := by
   set B := Metric.ball (0 : Fin d → ℝ) 1 with hBdef
   obtain ⟨m, a, hm, ha⟩ := rellich_kondrachov_ball u hbdd
   refine ⟨m, hm, ?_⟩
   -- the `L²` differences tend to zero (Cauchy)
-  have hc2 : Tendsto (fun jk : ℕ × ℕ =>
+  have hc2 : Tendsto (fun jk : ℕ × ℕ ↦
       eLpNorm ((u (m jk.1) : (Fin d → ℝ) → ℝ) - (u (m jk.2) : (Fin d → ℝ) → ℝ)) 2 (μU d B))
       atTop (𝓝 0) := by
     have hcs := ha.cauchySeq
@@ -208,7 +208,7 @@ theorem rellich_kondrachov_ball_Lq (hd : (2 : ℝ) < d) {q : ℝ} (hq2 : 2 ≤ q
     simp_rw [heq] at hcs
     have hne : ∀ jk : ℕ × ℕ,
         eLpNorm ((u (m jk.1) : (Fin d → ℝ) → ℝ) - (u (m jk.2) : (Fin d → ℝ) → ℝ)) 2 (μU d B) ≠ ⊤ :=
-      fun jk => ((WkpU.memLp (u (m jk.1))).sub (WkpU.memLp (u (m jk.2)))).eLpNorm_ne_top
+      fun jk ↦ ((WkpU.memLp (u (m jk.1))).sub (WkpU.memLp (u (m jk.2)))).eLpNorm_ne_top
     have := (ENNReal.tendsto_toReal_iff hne ENNReal.zero_ne_top).mp (by simpa using hcs)
     exact this
   -- the `L^{2*}` bound of the differences via the extension operator
@@ -273,7 +273,7 @@ theorem rellich_kondrachov_ball_Lq (hd : (2 : ℝ) < d) {q : ℝ} (hq2 : 2 ≤ q
     ring
   have hmeas : ∀ jk : ℕ × ℕ, AEStronglyMeasurable
       ((u (m jk.1) : (Fin d → ℝ) → ℝ) - (u (m jk.2) : (Fin d → ℝ) → ℝ)) (μU d B) :=
-    fun jk => (WkpU.aestronglyMeasurable (u (m jk.1))).sub (WkpU.aestronglyMeasurable (u (m jk.2)))
+    fun jk ↦ (WkpU.aestronglyMeasurable (u (m jk.1))).sub (WkpU.aestronglyMeasurable (u (m jk.2)))
   have := Inequalities.tendsto_eLpNorm_zero_of_interpolate (l := atTop) hmeas
     (by norm_num : (0 : ℝ) < 2) hspos hqpos hθ0 hθ1 hrel hB₀ hbound (by
       rw [ENNReal.ofReal_ofNat]
@@ -288,7 +288,7 @@ theorem rellich_kondrachov_ball_Lq_tendsto (hd : (2 : ℝ) < d) {q : ℝ} (hq2 :
     {C : ℝ} (hbdd : ∀ n, ‖u n‖ ≤ C) :
     ∃ m : ℕ → ℕ, StrictMono m ∧ ∃ a : (Fin d → ℝ) → ℝ,
       MemLp a (ENNReal.ofReal q) (μU d (Metric.ball 0 1)) ∧
-      Tendsto (fun j => eLpNorm ((u (m j) : (Fin d → ℝ) → ℝ) - a) (ENNReal.ofReal q)
+      Tendsto (fun j ↦ eLpNorm ((u (m j) : (Fin d → ℝ) → ℝ) - a) (ENNReal.ofReal q)
         (μU d (Metric.ball 0 1))) atTop (𝓝 0) := by
   set B := Metric.ball (0 : Fin d → ℝ) 1 with hBdef
   obtain ⟨m, hm, hcauchy⟩ := rellich_kondrachov_ball_Lq hd hq2 hq u hbdd
@@ -313,7 +313,7 @@ theorem rellich_kondrachov_ball_Lq_tendsto (hd : (2 : ℝ) < d) {q : ℝ} (hq2 :
         _ < ⊤ := ENNReal.mul_lt_top hC₁.lt_top ENNReal.ofReal_lt_top
     exact hs.mono_exponent (ENNReal.ofReal_le_ofReal hq.le)
   -- the Cauchy sequence in `L^q(B)` and its limit
-  set w : ℕ → Lp ℝ (ENNReal.ofReal q) (μU d B) := fun j => (hmem (m j)).toLp _ with hwdef
+  set w : ℕ → Lp ℝ (ENNReal.ofReal q) (μU d B) := fun j ↦ (hmem (m j)).toLp _ with hwdef
   have hdist : ∀ jk : ℕ × ℕ, dist (w jk.1) (w jk.2) =
       (eLpNorm ((u (m jk.1) : (Fin d → ℝ) → ℝ) - (u (m jk.2) : (Fin d → ℝ) → ℝ))
         (ENNReal.ofReal q) (μU d B)).toReal := by
@@ -324,7 +324,7 @@ theorem rellich_kondrachov_ball_Lq_tendsto (hd : (2 : ℝ) < d) {q : ℝ} (hq2 :
   have hne : ∀ jk : ℕ × ℕ,
       eLpNorm ((u (m jk.1) : (Fin d → ℝ) → ℝ) - (u (m jk.2) : (Fin d → ℝ) → ℝ))
         (ENNReal.ofReal q) (μU d B) ≠ ⊤ :=
-    fun jk => ((hmem (m jk.1)).sub (hmem (m jk.2))).eLpNorm_ne_top
+    fun jk ↦ ((hmem (m jk.1)).sub (hmem (m jk.2))).eLpNorm_ne_top
   have hcs : CauchySeq w := by
     rw [cauchySeq_iff_tendsto_dist_atTop_0]
     simp_rw [hdist]

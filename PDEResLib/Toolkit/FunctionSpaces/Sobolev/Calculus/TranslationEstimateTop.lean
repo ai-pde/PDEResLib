@@ -53,7 +53,7 @@ theorem eLpNorm_top_le_of_forall_eLpNorm_natCast_le {g : α → G} (hg : AEStron
   by_contra hne
   rw [ae_iff] at hne
   -- the set `{C < ‖g‖}` is the union of the sets `{C + 1/n ≤ ‖g‖}`
-  set S : ℕ → Set α := fun n => {x | C + (n : ℝ≥0∞)⁻¹ ≤ ‖g x‖ₑ}
+  set S : ℕ → Set α := fun n ↦ {x | C + (n : ℝ≥0∞)⁻¹ ≤ ‖g x‖ₑ}
   have hU : {x | ¬‖g x‖ₑ ≤ C} = ⋃ n, S n := by
     ext x
     simp only [mem_setOf_eq, not_le, mem_iUnion, S]
@@ -97,7 +97,7 @@ theorem eLpNorm_top_le_of_forall_eLpNorm_natCast_le {g : α → G} (hg : AEStron
       _ = (C / c) ^ q * M := by
           rw [ENNReal.div_eq_inv_mul, mul_pow, ENNReal.inv_pow, mul_assoc]
   have hlt : C / c < 1 := (ENNReal.div_lt_iff (Or.inl hc0) (Or.inl hc)).2 (by rwa [one_mul])
-  have hlim : Tendsto (fun q : ℕ => (C / c) ^ q * M) atTop (𝓝 0) := by
+  have hlim : Tendsto (fun q : ℕ ↦ (C / c) ^ q * M) atTop (𝓝 0) := by
     simpa using ENNReal.Tendsto.mul_const (ENNReal.tendsto_pow_atTop_nhds_zero_iff.2 hlt)
       (Or.inr hM)
   exact hn (le_antisymm (ge_of_tendsto hlim (eventually_atTop.2 ⟨1, hbound⟩)) bot_le)
@@ -119,21 +119,21 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 measurable is needed. -/
 theorem MemWkp.eLpNorm_sub_comp_add_le_top (hf : MemWkp μ Ω ⊤ 1 f) {A : Set E} {h : E}
     (hA : ∀ x ∈ A, ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ Ω) :
-    eLpNorm (fun x => f (x + h) - f x) ⊤ (μ.restrict A) ≤
+    eLpNorm (fun x ↦ f (x + h) - f x) ⊤ (μ.restrict A) ≤
       ‖h‖ₑ * eLpNorm (weakFDeriv μ Ω f) ⊤ (μ.restrict Ω) := by
   set D := eLpNorm (weakFDeriv μ Ω f) ⊤ (μ.restrict Ω)
-  set g : E → F := fun x => f (x + h) - f x
+  set g : E → F := fun x ↦ f (x + h) - f x
   -- the bounded pieces `Ω_R = Ω ∩ B(0, R)` and the points `A_R` with segments in `B(0, R)`
-  let ΩR : ℕ → Opens E := fun R => Ω ⊓ ⟨ball 0 R, isOpen_ball⟩
-  set AR : ℕ → Set E := fun R => {x | x ∈ A ∧ ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ ball (0 : E) R}
-  have hAR : ∀ R, ∀ x ∈ AR R, ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ ΩR R := fun R x hx t ht =>
+  let ΩR : ℕ → Opens E := fun R ↦ Ω ⊓ ⟨ball 0 R, isOpen_ball⟩
+  set AR : ℕ → Set E := fun R ↦ {x | x ∈ A ∧ ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ ball (0 : E) R}
+  have hAR : ∀ R, ∀ x ∈ AR R, ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ ΩR R := fun R x hx t ht ↦
     ⟨hA x hx.1 t ht, hx.2 t ht⟩
-  have hfin : ∀ R, μ (ΩR R) ≠ ⊤ := fun R =>
+  have hfin : ∀ R, μ (ΩR R) ≠ ⊤ := fun R ↦
     ((measure_mono inter_subset_right).trans_lt measure_ball_lt_top).ne
   have hcover : A ⊆ ⋃ R, AR R := by
     intro x hx
     obtain ⟨R, hR⟩ := exists_nat_gt (‖x‖ + ‖h‖)
-    refine mem_iUnion.2 ⟨R, hx, fun t ht => ?_⟩
+    refine mem_iUnion.2 ⟨R, hx, fun t ht ↦ ?_⟩
     rw [mem_ball_zero_iff]
     calc ‖x + t • h‖ ≤ ‖x‖ + ‖t • h‖ := norm_add_le _ _
       _ ≤ ‖x‖ + ‖h‖ := by
@@ -143,16 +143,16 @@ theorem MemWkp.eLpNorm_sub_comp_add_le_top (hf : MemWkp μ Ω ⊤ 1 f) {A : Set 
       _ < R := hR
   have hf0 : AEStronglyMeasurable f (μ.restrict Ω) := hf.memLp.aestronglyMeasurable
   have hgA : AEStronglyMeasurable g (μ.restrict A) :=
-    (AEStronglyMeasurable.comp_add_right_restrict Ω.isOpen.measurableSet hf0 fun x hx => by
+    (AEStronglyMeasurable.comp_add_right_restrict Ω.isOpen.measurableSet hf0 fun x hx ↦ by
       simpa using hA x hx 1 ⟨zero_le_one, le_rfl⟩).sub
-      (hf0.mono_measure (Measure.restrict_mono (fun x hx => by
+      (hf0.mono_measure (Measure.restrict_mono (fun x hx ↦ by
         simpa using hA x hx 0 ⟨le_rfl, zero_le_one⟩) le_rfl))
-  have hgR : ∀ R, AEStronglyMeasurable g (μ.restrict (AR R)) := fun R =>
-    hgA.mono_measure (Measure.restrict_mono (show AR R ⊆ A from fun x hx => hx.1) le_rfl)
+  have hgR : ∀ R, AEStronglyMeasurable g (μ.restrict (AR R)) := fun R ↦
+    hgA.mono_measure (Measure.restrict_mono (show AR R ⊆ A from fun x hx ↦ hx.1) le_rfl)
   have hpiece : ∀ R, eLpNorm g ⊤ (μ.restrict (AR R)) ≤ ‖h‖ₑ * D := by
     intro R
     have hgm := hgR R
-    refine eLpNorm_top_le_of_forall_eLpNorm_natCast_le hgm (hfin R) fun q hq => ?_
+    refine eLpNorm_top_le_of_forall_eLpNorm_natCast_le hgm (hfin R) fun q hq ↦ ?_
     have hq1 : (1 : ℝ≥0∞) ≤ q := by exact_mod_cast hq
     have hfR' : MemWkp μ (ΩR R) ⊤ 1 f := hf.mono_set inf_le_left
     have hfR : MemWkp μ (ΩR R) q 1 f := hfR'.mono_exponent le_top (hfin R)
@@ -184,7 +184,7 @@ theorem MemWkp.eLpNorm_sub_comp_add_le_top (hf : MemWkp μ Ω ⊤ 1 f) {A : Set 
 `‖f (· + h) - f‖_{Lᵖ(A)} ≤ ‖h‖ ‖Df‖_{Lᵖ(Ω)}`. -/
 theorem MemWkp.eLpNorm_sub_comp_add_le_of_one_le (hf : MemWkp μ Ω p 1 f) (hp1 : 1 ≤ p)
     {A : Set E} {h : E} (hA : ∀ x ∈ A, ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ Ω) :
-    eLpNorm (fun x => f (x + h) - f x) p (μ.restrict A) ≤
+    eLpNorm (fun x ↦ f (x + h) - f x) p (μ.restrict A) ≤
       ‖h‖ₑ * eLpNorm (weakFDeriv μ Ω f) p (μ.restrict Ω) := by
   rcases eq_or_ne p ⊤ with rfl | hp
   · exact hf.eLpNorm_sub_comp_add_le_top hA
@@ -206,13 +206,13 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 `‖u (· + h) - u‖_{Lᵖ(A)} ≤ ‖h‖ ‖u‖_{W^{k,p}(Ω)}`. -/
 theorem WkpSpace.eLpNorm_sub_comp_add_le_of_one_le (hk : 1 ≤ k) (u : WkpSpace μ Ω p k F)
     {A : Set E} {h : E} (hA : ∀ x ∈ A, ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ Ω) :
-    eLpNorm (fun x => u (x + h) - u x) p (μ.restrict A) ≤ ‖h‖ₑ * ‖u‖ₑ := by
+    eLpNorm (fun x ↦ u (x + h) - u x) p (μ.restrict A) ≤ ‖h‖ₑ * ‖u‖ₑ := by
   refine ((u.memWkp.of_le hk).eLpNorm_sub_comp_add_le_of_one_le Fact.out hA).trans ?_
   gcongr
   refine le_trans ?_ (WkpSpace.homogeneousWkpENorm_le_enorm u hk)
   rw [eLpNorm_weakFDeriv,
     homogeneousWkpENorm_of_exists ⟨_, u.memWkp.hasWeakFTaylorSeriesUpTo.of_le hk⟩]
-  exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv hk).aestronglyMeasurable fun x =>
+  exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv hk).aestronglyMeasurable fun x ↦
     FrobeniusMultilinear.norm_le_norm_toFrobenius _
 
 end Bundled

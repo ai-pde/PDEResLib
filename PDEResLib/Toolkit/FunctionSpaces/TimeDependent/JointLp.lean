@@ -71,18 +71,18 @@ namespace PDEResLib.TimeDependent
 to every point is a measurable function. -/
 theorem stronglyMeasurable_of_measurable_dist {T F : Type*} [MeasurableSpace T]
     [PseudoMetricSpace F] [SecondCountableTopology F] {g : T → F}
-    (hg : ∀ x, Measurable fun t => dist (g t) x) : StronglyMeasurable g := by
+    (hg : ∀ x, Measurable fun t ↦ dist (g t) x) : StronglyMeasurable g := by
   borelize F
-  refine Measurable.stronglyMeasurable (measurable_of_isOpen fun U hU => ?_)
-  choose r hr0 hrU using fun x : U => Metric.isOpen_iff.1 hU x x.2
-  obtain ⟨S, hSc, hS⟩ := isOpen_iUnion_countable (fun x : U => Metric.ball (x : F) (r x))
-    fun _ => Metric.isOpen_ball
+  refine Measurable.stronglyMeasurable (measurable_of_isOpen fun U hU ↦ ?_)
+  choose r hr0 hrU using fun x : U ↦ Metric.isOpen_iff.1 hU x x.2
+  obtain ⟨S, hSc, hS⟩ := isOpen_iUnion_countable (fun x : U ↦ Metric.ball (x : F) (r x))
+    fun _ ↦ Metric.isOpen_ball
   have hU' : U = ⋃ x ∈ S, Metric.ball (x : F) (r x) := by
     rw [hS]
-    exact Subset.antisymm (fun y hy => mem_iUnion.2 ⟨⟨y, hy⟩, Metric.mem_ball_self (hr0 _)⟩)
-      (iUnion_subset fun x => hrU x)
+    exact Subset.antisymm (fun y hy ↦ mem_iUnion.2 ⟨⟨y, hy⟩, Metric.mem_ball_self (hr0 _)⟩)
+      (iUnion_subset fun x ↦ hrU x)
   rw [hU', preimage_iUnion₂]
-  exact MeasurableSet.biUnion hSc fun x _ => measurableSet_lt (hg x) measurable_const
+  exact MeasurableSet.biUnion hSc fun x _ ↦ measurableSet_lt (hg x) measurable_const
 
 variable {T Y E : Type*} [MeasurableSpace Y] [NormedAddCommGroup E] {p : ℝ≥0∞} {ν : Measure Y}
 
@@ -92,23 +92,23 @@ open scoped Classical in
 variable (p ν) in
 /-- The section `y ↦ f (t, y)` as an element of `Lᵖ(ν)`, and `0` when it is not in `Lᵖ(ν)`. -/
 def sectionLp (f : T × Y → E) (t : T) : Lp E p ν :=
-  if h : MemLp (fun y => f (t, y)) p ν then h.toLp _ else 0
+  if h : MemLp (fun y ↦ f (t, y)) p ν then h.toLp _ else 0
 
-theorem sectionLp_of_memLp {f : T × Y → E} {t : T} (h : MemLp (fun y => f (t, y)) p ν) :
+theorem sectionLp_of_memLp {f : T × Y → E} {t : T} (h : MemLp (fun y ↦ f (t, y)) p ν) :
     sectionLp p ν f t = h.toLp _ :=
   dif_pos h
 
-theorem sectionLp_of_not_memLp {f : T × Y → E} {t : T} (h : ¬MemLp (fun y => f (t, y)) p ν) :
+theorem sectionLp_of_not_memLp {f : T × Y → E} {t : T} (h : ¬MemLp (fun y ↦ f (t, y)) p ν) :
     sectionLp p ν f t = 0 :=
   dif_neg h
 
 theorem sectionLp_congr {f f' : T × Y → E} {t : T}
-    (h : (fun y => f (t, y)) =ᵐ[ν] fun y => f' (t, y)) :
+    (h : (fun y ↦ f (t, y)) =ᵐ[ν] fun y ↦ f' (t, y)) :
     sectionLp p ν f t = sectionLp p ν f' t := by
-  by_cases hf : MemLp (fun y => f (t, y)) p ν
+  by_cases hf : MemLp (fun y ↦ f (t, y)) p ν
   · rw [sectionLp_of_memLp hf, sectionLp_of_memLp (hf.ae_eq h)]
     exact MemLp.toLp_congr _ _ h
-  · rw [sectionLp_of_not_memLp hf, sectionLp_of_not_memLp fun h' => hf (h'.ae_eq h.symm)]
+  · rw [sectionLp_of_not_memLp hf, sectionLp_of_not_memLp fun h' ↦ hf (h'.ae_eq h.symm)]
 
 /-! ### Sections of continuous compactly supported functions -/
 
@@ -121,16 +121,16 @@ omit [MeasurableSpace Y] [OpensMeasurableSpace Y] in
 /-- The sections of a compactly supported function are supported in the compact set
 `Prod.snd '' tsupport f`. -/
 theorem hasCompactSupport_prodMk_left (hfc : HasCompactSupport f) (t : T) :
-    HasCompactSupport fun y => f (t, y) := by
-  have hC : IsClosed ((fun y => (t, y)) ⁻¹' tsupport f) :=
+    HasCompactSupport fun y ↦ f (t, y) := by
+  have hC : IsClosed ((fun y ↦ (t, y)) ⁻¹' tsupport f) :=
     (isClosed_tsupport f).preimage (continuous_const.prodMk continuous_id)
-  have hsub : tsupport (fun y => f (t, y)) ⊆ (fun y => (t, y)) ⁻¹' tsupport f :=
-    closure_minimal (fun y hy => subset_tsupport f hy) hC
+  have hsub : tsupport (fun y ↦ f (t, y)) ⊆ (fun y ↦ (t, y)) ⁻¹' tsupport f :=
+    closure_minimal (fun y hy ↦ subset_tsupport f hy) hC
   exact (hfc.image continuous_snd).of_isClosed_subset (isClosed_tsupport _)
-    (hsub.trans fun y hy => ⟨(t, y), hy, rfl⟩)
+    (hsub.trans fun y hy ↦ ⟨(t, y), hy, rfl⟩)
 
 theorem memLp_prodMk_left_of_hasCompactSupport (hf : Continuous f)
-    (hfc : HasCompactSupport f) (t : T) : MemLp (fun y => f (t, y)) p ν :=
+    (hfc : HasCompactSupport f) (t : T) : MemLp (fun y ↦ f (t, y)) p ν :=
   (hf.comp (continuous_const.prodMk continuous_id)).memLp_of_hasCompactSupport
     (hasCompactSupport_prodMk_left hfc t)
 
@@ -145,29 +145,29 @@ variable [PseudoMetricSpace T] [PseudoMetricSpace Y] [OpensMeasurableSpace Y]
 on compact sets, `t ↦ [f (t, ·)]` is continuous with values in `Lᵖ(ν)`, `1 ≤ p ≤ ∞`. -/
 theorem continuous_sectionLp_of_hasCompactSupport [Fact (1 ≤ p)] (hf : Continuous f)
     (hfc : HasCompactSupport f) : Continuous (sectionLp p ν f) := by
-  refine Metric.continuous_iff.2 fun t ε hε => ?_
+  refine Metric.continuous_iff.2 fun t ε hε ↦ ?_
   set K := Prod.snd '' tsupport f
   have hK : ν K ≠ ∞ := (hfc.image continuous_snd).measure_lt_top.ne
   set M : ℝ := (ν K).toReal ^ p.toReal⁻¹ + 1
   have hM : 0 < M := by positivity
   obtain ⟨δ, hδ, hδf⟩ := Metric.uniformContinuous_iff.1
     (hfc.uniformContinuous_of_continuous hf) (ε / M) (div_pos hε hM)
-  refine ⟨δ, hδ, fun t' ht' => ?_⟩
-  have h0 : ∀ s y, y ∉ K → f (s, y) = 0 := fun s y hy => by
+  refine ⟨δ, hδ, fun t' ht' ↦ ?_⟩
+  have h0 : ∀ s y, y ∉ K → f (s, y) = 0 := fun s y hy ↦ by
     by_contra h
     exact hy ⟨(s, y), subset_tsupport _ h, rfl⟩
   rw [sectionLp_of_memLp (memLp_prodMk_left_of_hasCompactSupport hf hfc t'),
     sectionLp_of_memLp (memLp_prodMk_left_of_hasCompactSupport hf hfc t), dist_eq_norm,
     ← MemLp.toLp_sub, Lp.norm_toLp]
-  have hsupp : (Function.support fun y => f (t', y) - f (t, y)) ⊆ K := fun y hy => by
+  have hsupp : (Function.support fun y ↦ f (t', y) - f (t, y)) ⊆ K := fun y hy ↦ by
     by_contra h
     exact hy (by simp only [h0 t' y h, h0 t y h, sub_zero])
-  have hb : ∀ᵐ y ∂(ν.restrict K), ‖f (t', y) - f (t, y)‖ ≤ ε / M := ae_of_all _ fun y => by
+  have hb : ∀ᵐ y ∂(ν.restrict K), ‖f (t', y) - f (t, y)‖ ≤ ε / M := ae_of_all _ fun y ↦ by
     have hd : dist (t', y) (t, y) < δ := by
       rw [Prod.dist_eq, dist_self]
       exact max_lt ht' hδ
     exact (dist_eq_norm (f (t', y)) _ ▸ hδf hd).le
-  have hm : AEStronglyMeasurable (fun y => f (t', y) - f (t, y)) ν :=
+  have hm : AEStronglyMeasurable (fun y ↦ f (t', y) - f (t, y)) ν :=
     ((memLp_prodMk_left_of_hasCompactSupport (p := p) hf hfc t').sub
       (memLp_prodMk_left_of_hasCompactSupport (p := p) hf hfc t)).aestronglyMeasurable
   have h1 := eLpNorm_le_of_ae_bound (p := p) hm.restrict hb
@@ -193,7 +193,7 @@ theorem memLp_prod_iff_lintegral_lintegral (hp0 : p ≠ 0) (hp : p ≠ ∞) {f :
 
 /-- Almost every section of a function in `Lᵖ(μ × ν)` is in `Lᵖ(ν)`, `p < ∞`. -/
 theorem ae_memLp_prodMk_left (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (μ.prod ν)) :
-    ∀ᵐ t ∂μ, MemLp (fun y => f (t, y)) p ν := by
+    ∀ᵐ t ∂μ, MemLp (fun y ↦ f (t, y)) p ν := by
   by_cases hp0 : p = 0
   · subst hp0
     set s := toMeasurable (μ.prod ν) (Function.support f)
@@ -202,7 +202,7 @@ theorem ae_memLp_prodMk_left (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p
       exact ((memLp_exponent_zero hf.aestronglyMeasurable).1 hf).ne
     filter_upwards [hf.aestronglyMeasurable.prodMk_left,
       Measure.ae_measure_lt_top (measurableSet_toMeasurable _ _) hs] with t ht hlt
-    have hsub : Function.support (fun y => f (t, y)) ⊆ Prod.mk t ⁻¹' s := fun y hy =>
+    have hsub : Function.support (fun y ↦ f (t, y)) ⊆ Prod.mk t ⁻¹' s := fun y hy ↦
       subset_toMeasurable (μ.prod ν) (Function.support f) hy
     exact (memLp_exponent_zero ht).2 ((measure_mono hsub).trans_lt hlt)
   have hint := (memLp_prod_iff_lintegral_lintegral hp0 hp hf.aestronglyMeasurable).1 hf
@@ -212,7 +212,7 @@ theorem ae_memLp_prodMk_left (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p
     ((eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp0 hp ht).2 hlt)
 
 theorem sectionLp_ae_eq (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (μ.prod ν)) :
-    ∀ᵐ t ∂μ, sectionLp p ν f t =ᵐ[ν] fun y => f (t, y) := by
+    ∀ᵐ t ∂μ, sectionLp p ν f t =ᵐ[ν] fun y ↦ f (t, y) := by
   filter_upwards [ae_memLp_prodMk_left hp hf] with t ht
   rw [sectionLp_of_memLp ht]
   exact ht.coeFn_toLp
@@ -227,33 +227,33 @@ theorem stronglyMeasurable_sectionLp (hp : p ≠ ∞) {f : T × Y → E} (hf : S
     StronglyMeasurable (sectionLp p ν f) := by
   haveI : Fact (p ≠ ∞) := ⟨hp⟩
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne'
-  refine stronglyMeasurable_of_measurable_dist fun x => ?_
+  refine stronglyMeasurable_of_measurable_dist fun x ↦ ?_
   have hx := Lp.aestronglyMeasurable x
-  have hm : Measurable fun t => ∫⁻ y, ‖f (t, y)‖ₑ ^ p.toReal ∂ν :=
+  have hm : Measurable fun t ↦ ∫⁻ y, ‖f (t, y)‖ₑ ^ p.toReal ∂ν :=
     (hf.enorm.pow_const _).lintegral_prod_right'
-  have hd : Measurable fun t => ∫⁻ y, ‖f (t, y) - hx.mk x y‖ₑ ^ p.toReal ∂ν :=
+  have hd : Measurable fun t ↦ ∫⁻ y, ‖f (t, y) - hx.mk x y‖ₑ ^ p.toReal ∂ν :=
     ((hf.sub (hx.stronglyMeasurable_mk.comp_measurable measurable_snd)).enorm.pow_const
       _).lintegral_prod_right'
   classical
   set S := {t | ∫⁻ y, ‖f (t, y)‖ₑ ^ p.toReal ∂ν < ∞}
-  have heq : (fun t => dist (sectionLp p ν f t) x) = S.piecewise
-      (fun t => ((∫⁻ y, ‖f (t, y) - hx.mk x y‖ₑ ^ p.toReal ∂ν) ^ (1 / p.toReal)).toReal)
-      fun _ => ‖x‖ := by
+  have heq : (fun t ↦ dist (sectionLp p ν f t) x) = S.piecewise
+      (fun t ↦ ((∫⁻ y, ‖f (t, y) - hx.mk x y‖ₑ ^ p.toReal ∂ν) ^ (1 / p.toReal)).toReal)
+      fun _ ↦ ‖x‖ := by
     ext t
-    have hm₀ : AEStronglyMeasurable (fun y => f (t, y)) ν :=
+    have hm₀ : AEStronglyMeasurable (fun y ↦ f (t, y)) ν :=
       (hf.comp_measurable measurable_prodMk_left).aestronglyMeasurable
     by_cases ht : t ∈ S
-    · have hmem : MemLp (fun y => f (t, y)) p ν :=
+    · have hmem : MemLp (fun y ↦ f (t, y)) p ν :=
         (memLp_iff_eLpNorm_of_ne_zero hp0).2
           ((eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp0 hp hm₀).2 ht)
-      have hm' : AEStronglyMeasurable (fun y => f (t, y) - hx.mk x y) ν :=
+      have hm' : AEStronglyMeasurable (fun y ↦ f (t, y) - hx.mk x y) ν :=
         hm₀.sub hx.stronglyMeasurable_mk.aestronglyMeasurable
       rw [piecewise_eq_of_mem _ _ _ ht, sectionLp_of_memLp hmem, Lp.dist_def,
         ← eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hm']
       refine congrArg ENNReal.toReal (eLpNorm_congr_ae ?_)
       filter_upwards [hmem.coeFn_toLp, hx.ae_eq_mk] with y h1 h2
       simp [h1, h2]
-    · have hmem : ¬MemLp (fun y => f (t, y)) p ν := fun h =>
+    · have hmem : ¬MemLp (fun y ↦ f (t, y)) p ν := fun h ↦
         ht ((eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp0 hp hm₀).1 h.eLpNorm_lt_top)
       rw [piecewise_eq_of_notMem _ _ _ ht, sectionLp_of_not_memLp hmem, dist_zero_left]
   rw [heq]
@@ -291,7 +291,7 @@ theorem memLp_sectionLp (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (μ.
 /-- A map `F : T → Lᵖ(ν)` whose values are a.e. the sections of some `f ∈ Lᵖ(μ × ν)` is in
 `Lᵖ(μ; Lᵖ(ν))`. -/
 theorem memLp_of_ae_ae_eq (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (μ.prod ν))
-    {F : T → Lp E p ν} (hF : ∀ᵐ t ∂μ, F t =ᵐ[ν] fun y => f (t, y)) : MemLp F p μ := by
+    {F : T → Lp E p ν} (hF : ∀ᵐ t ∂μ, F t =ᵐ[ν] fun y ↦ f (t, y)) : MemLp F p μ := by
   refine (memLp_sectionLp hp hf).ae_eq ?_
   filter_upwards [hF, sectionLp_ae_eq hp hf] with t h1 h2
   exact Lp.ext (h2.trans h1.symm)
@@ -305,10 +305,10 @@ variable (𝕜 : Type*) [NormedField 𝕜] [NormedSpace 𝕜 E]
 omit [SFinite ν] [IsSeparable ν] [SeparableSpace E] in
 private theorem eq_of_ae_ae_eq {G H : Lp (Lp E p ν) p μ}
     (h : ∀ᵐ t ∂μ, (G t : Y → E) =ᵐ[ν] H t) : G = H :=
-  Lp.ext (h.mono fun _ ht => Lp.ext ht)
+  Lp.ext (h.mono fun _ ht ↦ Lp.ext ht)
 
 private theorem toLp_sectionLp_ae (hp : p ≠ ∞) (g : Lp E p (μ.prod ν)) :
-    ∀ᵐ t ∂μ, ((memLp_sectionLp hp (Lp.memLp g)).toLp _ t : Y → E) =ᵐ[ν] fun y => g (t, y) := by
+    ∀ᵐ t ∂μ, ((memLp_sectionLp hp (Lp.memLp g)).toLp _ t : Y → E) =ᵐ[ν] fun y ↦ g (t, y) := by
   filter_upwards [(memLp_sectionLp hp (Lp.memLp g)).coeFn_toLp, sectionLp_ae_eq hp (Lp.memLp g)]
     with t h1 h2
   rw [h1]
@@ -344,7 +344,7 @@ private def lpCurry (hp : p ≠ ∞) : Lp E p (μ.prod ν) →ₗᵢ[𝕜] Lp (L
     rw [Lp.norm_toLp, eLpNorm_sectionLp hp (Lp.memLp g), Lp.norm_def]
 
 private theorem lpCurry_apply_ae (hp : p ≠ ∞) (g : Lp E p (μ.prod ν)) :
-    ∀ᵐ t ∂μ, (lpCurry 𝕜 hp g t : Y → E) =ᵐ[ν] fun y => g (t, y) :=
+    ∀ᵐ t ∂μ, (lpCurry 𝕜 hp g t : Y → E) =ᵐ[ν] fun y ↦ g (t, y) :=
   toLp_sectionLp_ae hp g
 
 variable [CompleteSpace E]
@@ -355,17 +355,17 @@ private theorem lpCurry_surjective (hp : p ≠ ∞) :
   intro G
   induction G using Lp.induction hp with
   | @indicatorConst c s hs hμs =>
-    set f : T × Y → E := fun z => s.indicator (fun _ => (c : Y → E) z.2) z.1 with hf_def
+    set f : T × Y → E := fun z ↦ s.indicator (fun _ ↦ (c : Y → E) z.2) z.1 with hf_def
     have hfm : AEStronglyMeasurable f (μ.prod ν) := by
-      have : f = (s ×ˢ univ).indicator fun z => (c : Y → E) z.2 := by
+      have : f = (s ×ˢ univ).indicator fun z ↦ (c : Y → E) z.2 := by
         ext z; by_cases hz : z.1 ∈ s <;> simp [f, indicator, hz]
       rw [this]
       exact (Lp.aestronglyMeasurable c).comp_snd.indicator (hs.prod MeasurableSet.univ)
     have hf : MemLp f p (μ.prod ν) := by
       refine (memLp_prod_iff_lintegral_lintegral hp0 hp hfm).2 ?_
       have hpr : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-      have : (fun t => ∫⁻ y, ‖f (t, y)‖ₑ ^ p.toReal ∂ν) =
-          s.indicator fun _ => ∫⁻ y, ‖(c : Y → E) y‖ₑ ^ p.toReal ∂ν := by
+      have : (fun t ↦ ∫⁻ y, ‖f (t, y)‖ₑ ^ p.toReal ∂ν) =
+          s.indicator fun _ ↦ ∫⁻ y, ‖(c : Y → E) y‖ₑ ^ p.toReal ∂ν := by
         ext t; by_cases ht : t ∈ s <;> simp [f, ht, ENNReal.zero_rpow_of_pos hpr]
       rw [this, lintegral_indicator_const hs]
       exact ENNReal.mul_lt_top (lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hp0 hp
@@ -397,12 +397,12 @@ def lpUncurry (hp : p ≠ ∞) : Lp (Lp E p ν) p μ ≃ₗᵢ[𝕜] Lp E p (μ.
 
 /-- For `g ∈ Lᵖ(μ × ν)`, `(lpUncurry 𝕜 hp).symm g` is the map of sections `t ↦ [g (t, ·)]`. -/
 theorem lpUncurry_symm_apply_ae (hp : p ≠ ∞) (g : Lp E p (μ.prod ν)) :
-    ∀ᵐ t ∂μ, (lpUncurry 𝕜 hp).symm g t =ᵐ[ν] fun y => g (t, y) :=
+    ∀ᵐ t ∂μ, (lpUncurry 𝕜 hp).symm g t =ᵐ[ν] fun y ↦ g (t, y) :=
   lpCurry_apply_ae 𝕜 hp g
 
 theorem ae_eq_lpUncurry_symm_iff (hp : p ≠ ∞) (g : Lp E p (μ.prod ν)) {F : T → Lp E p ν} :
-    F =ᵐ[μ] (lpUncurry 𝕜 hp).symm g ↔ ∀ᵐ t ∂μ, F t =ᵐ[ν] fun y => g (t, y) := by
-  refine ⟨fun h => ?_, fun h => ?_⟩
+    F =ᵐ[μ] (lpUncurry 𝕜 hp).symm g ↔ ∀ᵐ t ∂μ, F t =ᵐ[ν] fun y ↦ g (t, y) := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · filter_upwards [h, lpUncurry_symm_apply_ae 𝕜 hp g] with t h1 h2
     rw [h1]
     exact h2
@@ -411,21 +411,21 @@ theorem ae_eq_lpUncurry_symm_iff (hp : p ≠ ∞) (g : Lp E p (μ.prod ν)) {F :
 
 /-- For `G ∈ Lᵖ(μ; Lᵖ(ν))`, the sections of `lpUncurry 𝕜 hp G` are a.e. the values of `G`. -/
 theorem lpUncurry_apply_ae (hp : p ≠ ∞) (G : Lp (Lp E p ν) p μ) :
-    ∀ᵐ t ∂μ, (fun y => lpUncurry 𝕜 hp G (t, y)) =ᵐ[ν] G t := by
+    ∀ᵐ t ∂μ, (fun y ↦ lpUncurry 𝕜 hp G (t, y)) =ᵐ[ν] G t := by
   have := lpUncurry_symm_apply_ae 𝕜 hp (lpUncurry 𝕜 hp G)
   rw [LinearIsometryEquiv.symm_apply_apply] at this
   filter_upwards [this] with t ht using ht.symm
 
 /-- `lpUncurry` sends the class of `t ↦ [f (t, ·)]` to the class of `f`. -/
 theorem lpUncurry_toLp (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (μ.prod ν))
-    {F : T → Lp E p ν} (hF : ∀ᵐ t ∂μ, F t =ᵐ[ν] fun y => f (t, y)) :
+    {F : T → Lp E p ν} (hF : ∀ᵐ t ∂μ, F t =ᵐ[ν] fun y ↦ f (t, y)) :
     lpUncurry 𝕜 hp ((memLp_of_ae_ae_eq hp hf hF).toLp F) = hf.toLp f := by
   apply (lpUncurry 𝕜 hp).symm.injective
   rw [LinearIsometryEquiv.symm_apply_apply]
   refine (MemLp.toLp_congr _ (Lp.memLp _) ((ae_eq_lpUncurry_symm_iff 𝕜 hp _).2 ?_)).trans
     (Lp.toLp_coeFn _ _)
   filter_upwards [hF, Measure.ae_ae_of_ae_prod hf.coeFn_toLp] with t h1 h2
-  exact h1.trans (h2.mono fun _ hy => hy.symm)
+  exact h1.trans (h2.mono fun _ hy ↦ hy.symm)
 
 end Isometry
 
@@ -439,7 +439,7 @@ variable [CompleteSpace E] {𝕜 : Type*} [RCLike 𝕜] [InnerProductSpace 𝕜 
 `∫ ⟪(lpUncurry 𝕜 _).symm g t, Ψ t⟫ dμ = ∫ ∫ ⟪g (t, y), ψ (t, y)⟫ dν dμ` (no integrability needed:
 the integrands agree a.e.). -/
 theorem integral_inner_lpUncurry_symm (g : Lp E 2 (μ.prod ν)) {ψ : T × Y → E}
-    {Ψ : T → Lp E 2 ν} (hΨ : ∀ᵐ t ∂μ, Ψ t =ᵐ[ν] fun y => ψ (t, y)) :
+    {Ψ : T → Lp E 2 ν} (hΨ : ∀ᵐ t ∂μ, Ψ t =ᵐ[ν] fun y ↦ ψ (t, y)) :
     ∫ t, ⟪(lpUncurry 𝕜 (p := 2) ENNReal.ofNat_ne_top).symm g t, Ψ t⟫_𝕜 ∂μ =
       ∫ t, ∫ y, ⟪g (t, y), ψ (t, y)⟫_𝕜 ∂ν ∂μ := by
   refine integral_congr_ae ?_
@@ -452,23 +452,23 @@ theorem integral_inner_lpUncurry_symm (g : Lp E 2 (μ.prod ν)) {ψ : T × Y →
 /-- **Pairing identity, joint form.** As `integral_inner_lpUncurry_symm`, with the iterated
 integral written as an integral over `μ × ν` when `⟪g, ψ⟫` is integrable there. -/
 theorem integral_inner_lpUncurry_symm_eq_integral_prod [SFinite μ] (g : Lp E 2 (μ.prod ν))
-    {ψ : T × Y → E} {Ψ : T → Lp E 2 ν} (hΨ : ∀ᵐ t ∂μ, Ψ t =ᵐ[ν] fun y => ψ (t, y))
-    (hgψ : Integrable (fun z => ⟪g z, ψ z⟫_𝕜) (μ.prod ν)) :
+    {ψ : T × Y → E} {Ψ : T → Lp E 2 ν} (hΨ : ∀ᵐ t ∂μ, Ψ t =ᵐ[ν] fun y ↦ ψ (t, y))
+    (hgψ : Integrable (fun z ↦ ⟪g z, ψ z⟫_𝕜) (μ.prod ν)) :
     ∫ t, ⟪(lpUncurry 𝕜 (p := 2) ENNReal.ofNat_ne_top).symm g t, Ψ t⟫_𝕜 ∂μ =
       ∫ z, ⟪g z, ψ z⟫_𝕜 ∂μ.prod ν := by
   rw [integral_inner_lpUncurry_symm g hΨ, integral_prod _ hgψ]
 
 /-- Real scalar form of `integral_inner_lpUncurry_symm`. -/
 theorem integral_inner_lpUncurry_symm_real (g : Lp ℝ 2 (μ.prod ν)) {ψ : T × Y → ℝ}
-    {Ψ : T → Lp ℝ 2 ν} (hΨ : ∀ᵐ t ∂μ, Ψ t =ᵐ[ν] fun y => ψ (t, y)) :
+    {Ψ : T → Lp ℝ 2 ν} (hΨ : ∀ᵐ t ∂μ, Ψ t =ᵐ[ν] fun y ↦ ψ (t, y)) :
     ∫ t, ⟪(lpUncurry ℝ (p := 2) ENNReal.ofNat_ne_top).symm g t, Ψ t⟫_ℝ ∂μ =
       ∫ t, ∫ y, g (t, y) * ψ (t, y) ∂ν ∂μ := by
   simpa only [Real.inner_apply] using integral_inner_lpUncurry_symm (𝕜 := ℝ) g hΨ
 
 /-- Real scalar form of `integral_inner_lpUncurry_symm_eq_integral_prod`. -/
 theorem integral_inner_lpUncurry_symm_eq_integral_prod_real [SFinite μ] (g : Lp ℝ 2 (μ.prod ν))
-    {ψ : T × Y → ℝ} {Ψ : T → Lp ℝ 2 ν} (hΨ : ∀ᵐ t ∂μ, Ψ t =ᵐ[ν] fun y => ψ (t, y))
-    (hgψ : Integrable (fun z => g z * ψ z) (μ.prod ν)) :
+    {ψ : T × Y → ℝ} {Ψ : T → Lp ℝ 2 ν} (hΨ : ∀ᵐ t ∂μ, Ψ t =ᵐ[ν] fun y ↦ ψ (t, y))
+    (hgψ : Integrable (fun z ↦ g z * ψ z) (μ.prod ν)) :
     ∫ t, ⟪(lpUncurry ℝ (p := 2) ENNReal.ofNat_ne_top).symm g t, Ψ t⟫_ℝ ∂μ =
       ∫ z, g z * ψ z ∂μ.prod ν := by
   rw [integral_inner_lpUncurry_symm_real g hΨ, integral_prod _ hgψ]

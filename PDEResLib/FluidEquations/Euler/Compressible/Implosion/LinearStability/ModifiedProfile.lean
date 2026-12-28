@@ -42,9 +42,9 @@ theorem exists_profile_bounds : ∃ K : ℝ, 1 ≤ K ∧ ∀ X : R3,
   obtain ⟨L1, hL1⟩ := P.sound_decay 1
   obtain ⟨c, L0, -, hL0⟩ := P.sound_comparable
   refine ⟨max (max K1 K0) (max (max L1 L0) 1), le_max_of_le_right (le_max_right _ _),
-    fun X => ?_⟩
-  have hp : ∀ a : ℝ, 0 ≤ bracket X ^ a := fun a => (Real.rpow_pos_of_pos (bracket_pos X) a).le
-  have m : ∀ {a b : ℝ} (e : ℝ), a ≤ b → a * bracket X ^ e ≤ b * bracket X ^ e := fun e h =>
+    fun X ↦ ?_⟩
+  have hp : ∀ a : ℝ, 0 ≤ bracket X ^ a := fun a ↦ (Real.rpow_pos_of_pos (bracket_pos X) a).le
+  have m : ∀ {a b : ℝ} (e : ℝ), a ≤ b → a * bracket X ^ e ≤ b * bracket X ^ e := fun e h ↦
     mul_le_mul_of_nonneg_right h (hp e)
   refine ⟨?_, ?_, ?_, ?_⟩
   · have := hK1 X
@@ -67,11 +67,11 @@ theorem exists_profile_bounds : ∃ K : ℝ, 1 ≤ K ∧ ∀ X : R3,
 theorem fderiv_cutoff_eq_zero {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {Y : R3}
     (hY : ‖Y‖ < 1 ∨ 2 < ‖Y‖) : fderiv ℝ χ Y = 0 := by
   rcases hY with hY | hY
-  · have h : χ =ᶠ[nhds Y] fun _ => 1 := by
+  · have h : χ =ᶠ[nhds Y] fun _ ↦ 1 := by
       filter_upwards [(continuous_norm.isOpen_preimage _ isOpen_Iio).mem_nhds hY] with Z hZ
       exact hχ.eq_one Z (le_of_lt hZ)
     rw [h.fderiv_eq]; exact fderiv_const_apply _
-  · have h : χ =ᶠ[nhds Y] fun _ => 0 := by
+  · have h : χ =ᶠ[nhds Y] fun _ ↦ 0 := by
       have hn : {Z | 2 < ‖Z‖} ∈ nhds Y := (isOpen_lt continuous_const continuous_norm).mem_nhds hY
       filter_upwards [hn] with Z hZ
       exact hχ.eq_zero Z (le_of_lt hZ)
@@ -81,10 +81,10 @@ theorem exists_fderiv_cutoff_le {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) :
     ∃ Kχ : ℝ, 0 ≤ Kχ ∧ ∀ Y, ‖fderiv ℝ χ Y‖ ≤ Kχ := by
   have hc : Continuous (fderiv ℝ χ) := hχ.contDiff.continuous_fderiv (by simp)
   have hs : HasCompactSupport (fderiv ℝ χ) := by
-    refine HasCompactSupport.intro (isCompact_closedBall (0 : R3) 2) fun Y hY => ?_
+    refine HasCompactSupport.intro (isCompact_closedBall (0 : R3) 2) fun Y hY ↦ ?_
     exact fderiv_cutoff_eq_zero hχ (Or.inr (by simpa using hY))
   obtain ⟨K, hK⟩ := hc.bounded_above_of_compact_support hs
-  exact ⟨max K 0, le_max_right _ _, fun Y => (hK Y).trans (le_max_left _ _)⟩
+  exact ⟨max K 0, le_max_right _ _, fun Y ↦ (hK Y).trans (le_max_left _ _)⟩
 
 /-- `∇χ_R(X) = R⁻¹∇χ(X/R)` vanishes off `{R ≤ |X| ≤ 2R}` and is `≤ Kχ√5/⟨X⟩` on it (`R ≥ 1`). -/
 theorem norm_fderiv_cutoffR_le {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {Kχ : ℝ} (hK0 : 0 ≤ Kχ)
@@ -96,7 +96,7 @@ theorem norm_fderiv_cutoffR_le {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {Kχ 
   rw [hd.fderiv]
   have hn : ‖R⁻¹ • X‖ = ‖X‖ / R := by
     rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hR0]; ring
-  have hsupp : fderiv ℝ χ (R⁻¹ • X) ≠ 0 → R ≤ ‖X‖ ∧ ‖X‖ ≤ 2 * R := fun h => by
+  have hsupp : fderiv ℝ χ (R⁻¹ • X) ≠ 0 → R ≤ ‖X‖ ∧ ‖X‖ ≤ 2 * R := fun h ↦ by
     by_contra hc
     apply h
     refine fderiv_cutoff_eq_zero hχ ?_
@@ -104,7 +104,7 @@ theorem norm_fderiv_cutoffR_le {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {Kχ 
     rcases not_and_or.1 hc with h1 | h1
     · left; rw [div_lt_one hR0]; linarith
     · right; rw [lt_div_iff₀ hR0]; linarith
-  refine ⟨?_, fun h => hsupp fun h' => h (by rw [h', smul_zero])⟩
+  refine ⟨?_, fun h ↦ hsupp fun h' ↦ h (by rw [h', smul_zero])⟩
   rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hR0]
   by_cases h0 : fderiv ℝ χ (R⁻¹ • X) = 0
   · rw [h0, norm_zero, mul_zero]
@@ -159,7 +159,7 @@ theorem modSound_fderiv_le {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) :
   obtain ⟨Kχ, hKχ0, hKχ⟩ := exists_fderiv_cutoff_le hχ
   set κ := √5 ^ (P.r - 1)
   have hκ : 0 ≤ κ := by positivity
-  refine ⟨K + (K + κ) * (Kχ * √5), fun R0 s hR0 hs X => ?_⟩
+  refine ⟨K + (K + κ) * (Kχ * √5), fun R0 s hR0 hs X ↦ ?_⟩
   have hR := one_le_Rs P hR0 hs
   set R := Rs R0 P.cx s
   set t := cutoffR χ R
@@ -171,8 +171,8 @@ theorem modSound_fderiv_le {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) :
   have ht : HasFDerivAt t (fderiv ℝ t X) X :=
     ((hχ.contDiff.comp (contDiff_const_smul _)).differentiable (by simp) X).hasFDerivAt
   have H := (hC.mul ht).add ((ht.const_sub 1).const_mul b)
-  have he : modSound P χ R0 s = fun Y => soundField P.C Y * t Y + b * (1 - t Y) := rfl
-  rw [he, HasFDerivAt.fderiv (f := fun Y => soundField P.C Y * t Y + b * (1 - t Y)) H]
+  have he : modSound P χ R0 s = fun Y ↦ soundField P.C Y * t Y + b * (1 - t Y) := rfl
+  rw [he, HasFDerivAt.fderiv (f := fun Y ↦ soundField P.C Y * t Y + b * (1 - t Y)) H]
   obtain ⟨hnt, hsupp⟩ := norm_fderiv_cutoffR_le hχ hKχ0 hKχ hR X
   have ht01 : |t X| ≤ 1 := by
     have h1 := hχ.nonneg (R⁻¹ • X)
@@ -215,7 +215,7 @@ theorem exists_ratio_le {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) :
       |soundField P.C X| + Rs R0 P.cx s ^ (-P.r + 1) ≤ L * modSound P χ R0 s X := by
   obtain ⟨K, hK1, hb⟩ := exists_profile_bounds P
   obtain ⟨c, KC, hc, hcomp⟩ := modSound_comparable P hχ
-  refine ⟨(K + 1) / c, by positivity, fun R0 s hR0 hs X => ?_⟩
+  refine ⟨(K + 1) / c, by positivity, fun R0 s hR0 hs X ↦ ?_⟩
   have h1 := (hcomp R0 s hR0 hs X).1
   have h4 := (hb X).2.2.2
   rw [show (1 : ℝ) - P.r = -P.r + 1 by ring] at h4
@@ -234,13 +234,13 @@ theorem EC_le {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) :
   obtain ⟨K, hK1, hb⟩ := exists_profile_bounds P
   obtain ⟨Kχ, hKχ0, hKχ⟩ := exists_fderiv_cutoff_le hχ
   obtain ⟨L, hL0, hL⟩ := exists_ratio_le P hχ
-  refine ⟨L * K + L * (Kχ * √5 * K), fun R0 s hR0 hs X => ?_⟩
+  refine ⟨L * K + L * (Kχ * √5 * K), fun R0 s hR0 hs X ↦ ?_⟩
   have hR := one_le_Rs P hR0 hs
   have hR0' : (0 : ℝ) < R0 := by linarith
   set R := Rs R0 P.cx s
   set b := R ^ (-P.r + 1)
   have hb0 : 0 ≤ b := (Real.rpow_pos_of_pos (by linarith) _).le
-  have hpos := P.modSound_pos (fun Y => ⟨hχ.nonneg Y, hχ.le_one Y⟩) hR0' s X
+  have hpos := P.modSound_pos (fun Y ↦ ⟨hχ.nonneg Y, hχ.le_one Y⟩) hR0' s X
   have hEC := P.modBg_Cs_mul_EC hR0' (hχ.contDiff.differentiable (by simp) _) hpos.ne'
   set Cs := modSound P χ R0 s X
   have hEC' : (P.modBg χ R0).EC s X = Cs⁻¹ *
@@ -305,9 +305,9 @@ theorem EU_le {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) :
   obtain ⟨K, hK1, hb⟩ := exists_profile_bounds P
   obtain ⟨K1, hK1'⟩ := modSound_fderiv_le P hχ
   obtain ⟨L, hL0, hL⟩ := exists_ratio_le P hχ
-  refine ⟨3 * |K1| + 3 * L * K, fun R0 s hR0 hs X => ?_⟩
+  refine ⟨3 * |K1| + 3 * L * K, fun R0 s hR0 hs X ↦ ?_⟩
   have hR0' : (0 : ℝ) < R0 := by linarith
-  have hpos := P.modSound_pos (fun Y => ⟨hχ.nonneg Y, hχ.le_one Y⟩) hR0' s X
+  have hpos := P.modSound_pos (fun Y ↦ ⟨hχ.nonneg Y, hχ.le_one Y⟩) hR0' s X
   have hd : DifferentiableAt ℝ (modSound P χ R0 s) X :=
     ((contDiff_modSound P hχ R0 s).differentiable (by simp)) X
   rw [Background.EU_eq_of_vel _ hd hpos.ne' (P.modBg_vel χ R0 X)]

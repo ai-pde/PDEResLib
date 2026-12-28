@@ -34,7 +34,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- For `r > 0`, `T y = a + r y` pulls `B_{rρ}(a + r c)` back to `B_ρ(c)`. -/
 theorem preimage_affine_ball (a c : E) {r : ℝ} (hr : 0 < r) (ρ : ℝ) :
-    (fun y : E => a + r • y) ⁻¹' ball (a + r • c) (r * ρ) = ball c ρ := by
+    (fun y : E ↦ a + r • y) ⁻¹' ball (a + r • c) (r * ρ) = ball c ρ := by
   ext y
   simp only [Set.mem_preimage, mem_ball, dist_eq_norm, add_sub_add_left_eq_sub, ← smul_sub,
     norm_smul_lt_mul_iff hr]
@@ -44,21 +44,21 @@ variable [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] (μ : Meas
 
 /-- `T_*(μ|_{T⁻¹ S}) = r^{−dim E} μ|_S` for `T y = a + r y`, `r > 0`. -/
 theorem map_restrict_preimage_affine (a : E) {r : ℝ} (hr : 0 < r) (S : Set E) :
-    (μ.restrict ((fun y => a + r • y) ⁻¹' S)).map (fun y => a + r • y) =
+    (μ.restrict ((fun y ↦ a + r • y) ⁻¹' S)).map (fun y ↦ a + r • y) =
       ENNReal.ofReal (r ^ (-(Module.finrank ℝ E : ℝ))) • μ.restrict S := by
   rw [← (measurableEmbedding_affine a hr.ne').restrict_map, map_affine_addHaar μ a hr,
     Measure.restrict_smul]
 
 /-- **Change of variables** `x = a + r y`: `∫_{T⁻¹ S} F ∘ T dμ = r^{−dim E} ∫_S F dμ`. -/
 theorem setLIntegral_comp_affine (a : E) {r : ℝ} (hr : 0 < r) (S : Set E) (F : E → ENNReal) :
-    ∫⁻ y in (fun y => a + r • y) ⁻¹' S, F (a + r • y) ∂μ =
+    ∫⁻ y in (fun y ↦ a + r • y) ⁻¹' S, F (a + r • y) ∂μ =
       ENNReal.ofReal (r ^ (-(Module.finrank ℝ E : ℝ))) * ∫⁻ x in S, F x ∂μ := by
   rw [← (measurableEmbedding_affine a hr.ne').lintegral_map, map_restrict_preimage_affine μ a hr,
     lintegral_smul_measure, smul_eq_mul]
 
 /-- Averages are invariant under `x = a + r y`: `⨍_{T⁻¹ S} F ∘ T dμ = ⨍_S F dμ`. -/
 theorem setLAverage_comp_affine (a : E) {r : ℝ} (hr : 0 < r) (S : Set E) (F : E → ENNReal) :
-    ⨍⁻ y in (fun y => a + r • y) ⁻¹' S, F (a + r • y) ∂μ = ⨍⁻ x in S, F x ∂μ := by
+    ⨍⁻ y in (fun y ↦ a + r • y) ⁻¹' S, F (a + r • y) ∂μ = ⨍⁻ x in S, F x ∂μ := by
   have hS := setLIntegral_comp_affine μ a hr S 1
   simp only [Pi.one_apply, setLIntegral_one] at hS
   rw [setLAverage_eq, setLAverage_eq, setLIntegral_comp_affine μ a hr, hS,
@@ -75,20 +75,20 @@ local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-- `|T⁻¹ S| = r^{−d} |S|` for `T y = a + r y`, `r > 0`. -/
 theorem volume_preimage_affine (a : E) {r : ℝ} (hr : 0 < r) (S : Set E) :
-    volume ((fun y => a + r • y) ⁻¹' S) = ENNReal.ofReal (r ^ (-(d : ℝ))) * volume S := by
+    volume ((fun y ↦ a + r • y) ⁻¹' S) = ENNReal.ofReal (r ^ (-(d : ℝ))) * volume S := by
   simpa using setLIntegral_comp_affine volume a hr S 1
 
 /-- **Change of variables** `x = a + r y`: `∫_S f = rᵈ ∫_{T⁻¹ S} f ∘ T`. -/
 theorem setLIntegral_eq_comp_affine (f : E → ENNReal) (a : E) {r : ℝ} (hr : 0 < r) (S : Set E) :
     ∫⁻ x in S, f x =
-      ENNReal.ofReal (r ^ d) * ∫⁻ y in (fun y => a + r • y) ⁻¹' S, f (a + r • y) := by
+      ENNReal.ofReal (r ^ d) * ∫⁻ y in (fun y ↦ a + r • y) ⁻¹' S, f (a + r • y) := by
   rw [setLIntegral_comp_affine volume a hr, finrank_euclideanSpace_fin, ← mul_assoc,
     ← ENNReal.ofReal_mul (by positivity), ← Real.rpow_natCast, ← Real.rpow_add hr, add_neg_cancel,
     Real.rpow_zero, ENNReal.ofReal_one, one_mul]
 
 /-- `|S| = rᵈ |T⁻¹ S|` for `T y = a + r y`, `r > 0`. -/
 theorem volume_eq_preimage_affine (a : E) {r : ℝ} (hr : 0 < r) (S : Set E) :
-    volume S = ENNReal.ofReal (r ^ d) * volume ((fun y => a + r • y) ⁻¹' S) := by
+    volume S = ENNReal.ofReal (r ^ d) * volume ((fun y ↦ a + r • y) ⁻¹' S) := by
   simpa using setLIntegral_eq_comp_affine 1 a hr S
 
 /-- **Change of variables** on balls: `∫_{B_{rρ}(a + r c)} f = rᵈ ∫_{B_ρ(c)} f(a + r y) dy`. -/
@@ -108,10 +108,10 @@ theorem eLpNorm_comp_affine {ε : Type*}
     [TopologicalSpace ε] [ContinuousENorm ε] (hd : 0 < d)
     (a : E) {r : ℝ} (hr : 0 < r) (S : Set E) {g : E → ε}
     (hg : AEStronglyMeasurable g (volume.restrict S)) :
-    eLpNorm (fun y => g (a + r • y)) d (volume.restrict ((fun y => a + r • y) ⁻¹' S)) =
+    eLpNorm (fun y ↦ g (a + r • y)) d (volume.restrict ((fun y ↦ a + r • y) ⁻¹' S)) =
       ENNReal.ofReal r⁻¹ * eLpNorm g d (volume.restrict S) := by
-  have hm : AEStronglyMeasurable (fun y => g (a + r • y))
-      (volume.restrict ((fun y => a + r • y) ⁻¹' S)) := by
+  have hm : AEStronglyMeasurable (fun y ↦ g (a + r • y))
+      (volume.restrict ((fun y ↦ a + r • y) ⁻¹' S)) := by
     refine hg.comp_quasiMeasurePreserving ⟨(measurableEmbedding_affine a hr.ne').measurable.aemeasurable, ?_⟩
     rw [map_restrict_preimage_affine volume a hr]
     exact (Measure.AbsolutelyContinuous.refl _).smul_left _
@@ -119,7 +119,7 @@ theorem eLpNorm_comp_affine {ε : Type*}
   have hdt : (d : ℝ≥0∞) ≠ ∞ := ENNReal.natCast_ne_top d
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hd0 hdt hm,
     eLpNorm_eq_lintegral_rpow_eNorm_toReal hd0 hdt hg, ENNReal.toReal_natCast,
-    setLIntegral_comp_affine volume a hr S (fun y => ‖g y‖ₑ ^ (d : ℝ)),
+    setLIntegral_comp_affine volume a hr S (fun y ↦ ‖g y‖ₑ ^ (d : ℝ)),
     finrank_euclideanSpace_fin, ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
   congr 1
   rw [ENNReal.ofReal_rpow_of_pos (Real.rpow_pos_of_pos hr _), ← Real.rpow_mul hr.le,

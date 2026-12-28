@@ -112,7 +112,7 @@ theorem abs_sub_le_sabs (ε a : ℝ) : |a| - ε ≤ sabs ε a := by
 /-- If `0 < ε`, then `sabs ε` is smooth. -/
 theorem contDiff_sabs {ε : ℝ} (hε : 0 < ε) : ContDiff ℝ ∞ (sabs ε) := by
   unfold sabs
-  refine ((contDiff_const.add (contDiff_id.pow 2)).sqrt fun a => ?_).sub contDiff_const
+  refine ((contDiff_const.add (contDiff_id.pow 2)).sqrt fun a ↦ ?_).sub contDiff_const
   positivity
 
 /-- `‖v‖ − ε ≤ Σⱼ h_ε(vⱼ) ≤ d ‖v‖`. -/
@@ -121,20 +121,20 @@ theorem norm_sub_le_sum_sabs {ε : ℝ} (hε : 0 ≤ ε) (v : Fin d → ℝ) :
   rcases isEmpty_or_nonempty (Fin d) with hd | hd
   · have : ‖v‖ = 0 := by simp [Subsingleton.elim v 0]
     rw [this]; simp; linarith
-  · obtain ⟨j₀, -, hj₀⟩ := Finset.exists_max_image Finset.univ (fun j => |v j|)
+  · obtain ⟨j₀, -, hj₀⟩ := Finset.exists_max_image Finset.univ (fun j ↦ |v j|)
       Finset.univ_nonempty
     have hnorm : ‖v‖ = |v j₀| := by
-      refine le_antisymm ((pi_norm_le_iff_of_nonneg (abs_nonneg _)).2 fun j => ?_)
+      refine le_antisymm ((pi_norm_le_iff_of_nonneg (abs_nonneg _)).2 fun j ↦ ?_)
         (by rw [← Real.norm_eq_abs]; exact norm_le_pi_norm v j₀)
       rw [Real.norm_eq_abs]; exact hj₀ j (Finset.mem_univ j)
     rw [hnorm]
     calc |v j₀| - ε ≤ sabs ε (v j₀) := abs_sub_le_sabs ε _
-      _ ≤ ∑ j, sabs ε (v j) := Finset.single_le_sum (f := fun j => sabs ε (v j))
-          (fun j _ => sabs_nonneg hε _) (Finset.mem_univ j₀)
+      _ ≤ ∑ j, sabs ε (v j) := Finset.single_le_sum (f := fun j ↦ sabs ε (v j))
+          (fun j _ ↦ sabs_nonneg hε _) (Finset.mem_univ j₀)
 
 /-- If `0 ≤ ε`, then `∑ j, sabs ε (v j)` is bounded above by `d * ‖v‖`. -/
 theorem sum_sabs_le {ε : ℝ} (hε : 0 ≤ ε) (v : Fin d → ℝ) : ∑ j, sabs ε (v j) ≤ d * ‖v‖ := by
-  calc ∑ j, sabs ε (v j) ≤ ∑ _j : Fin d, ‖v‖ := Finset.sum_le_sum fun j _ =>
+  calc ∑ j, sabs ε (v j) ≤ ∑ _j : Fin d, ‖v‖ := Finset.sum_le_sum fun j _ ↦
         (sabs_le hε _).trans (by rw [← Real.norm_eq_abs]; exact norm_le_pi_norm v j)
     _ = d * ‖v‖ := by simp
 
@@ -145,7 +145,7 @@ theorem toReal_eLpNorm_one (hR : IsSmoothPeriodic R₀) (t : ℝ) :
     (eLpNorm (R₀ t) 1 (vol (Fin d))).toReal = ∫ x, ‖R₀ t x‖ ∂(vol (Fin d)) := by
   rw [← eLpNorm_norm _ (hR.continuous_slice t).aestronglyMeasurable,
     Torus.eLpNorm_one_eq (hR.continuous_slice t).norm,
-    ENNReal.toReal_ofReal (integral_nonneg fun x => abs_nonneg _)]
+    ENNReal.toReal_ofReal (integral_nonneg fun x ↦ abs_nonneg _)]
   simp
 
 /-- **Existence of the cutoff.** -/
@@ -157,21 +157,21 @@ theorem exists_defectCutoff (hR : IsSmoothPeriodic R₀) {δ : ℝ} (hδ : 0 < �
   set b : ℝ := δ / 8 with hb
   have hab : a < b := by rw [ha, hb]; linarith
   -- the smooth surrogate `g` of `‖R₀(t)‖_{L¹}`
-  set H : ℝ → (Fin d → ℝ) → ℝ := fun t x => ∑ j, sabs ε (R₀ t x j) with hH
+  set H : ℝ → (Fin d → ℝ) → ℝ := fun t x ↦ ∑ j, sabs ε (R₀ t x j) with hH
   have hHs : IsSmoothPeriodic H :=
-    IsSmoothPeriodic.sum Finset.univ fun j _ =>
-      ⟨(contDiff_sabs hε0).comp (hR.apply j).contDiff, fun t => ((hR.apply j).periodic t).comp' _⟩
-  set g : ℝ → ℝ := fun t => ∫ x, H t x ∂(vol (Fin d)) with hg
+    IsSmoothPeriodic.sum Finset.univ fun j _ ↦
+      ⟨(contDiff_sabs hε0).comp (hR.apply j).contDiff, fun t ↦ ((hR.apply j).periodic t).comp' _⟩
+  set g : ℝ → ℝ := fun t ↦ ∫ x, H t x ∂(vol (Fin d)) with hg
   have hgs : ContDiff ℝ ∞ g := hHs.contDiff_integral
-  set N : ℝ → ℝ := fun t => (eLpNorm (R₀ t) 1 (vol (Fin d))).toReal with hN
-  have hint : ∀ t, Integrable (fun x => ‖R₀ t x‖) (vol (Fin d)) := fun t =>
+  set N : ℝ → ℝ := fun t ↦ (eLpNorm (R₀ t) 1 (vol (Fin d))).toReal with hN
+  have hint : ∀ t, Integrable (fun x ↦ ‖R₀ t x‖) (vol (Fin d)) := fun t ↦
     integrable_vol_of_continuous (hR.continuous_slice t).norm
-  have hintH : ∀ t, Integrable (H t) (vol (Fin d)) := fun t =>
+  have hintH : ∀ t, Integrable (H t) (vol (Fin d)) := fun t ↦
     integrable_vol_of_continuous (hHs.continuous_slice t)
   have hlow : ∀ t, N t - ε ≤ g t := by
     intro t
     have h1 : ∫ x, (‖R₀ t x‖ - ε) ∂(vol (Fin d)) ≤ g t :=
-      integral_mono ((hint t).sub (integrable_const ε)) (hintH t) fun x =>
+      integral_mono ((hint t).sub (integrable_const ε)) (hintH t) fun x ↦
         norm_sub_le_sum_sabs hε0.le (R₀ t x)
     rw [integral_sub (hint t) (integrable_const ε), integral_const, ← toReal_eLpNorm_one hR t]
       at h1
@@ -179,13 +179,13 @@ theorem exists_defectCutoff (hR : IsSmoothPeriodic R₀) {δ : ℝ} (hδ : 0 < �
   have hup : ∀ t, g t ≤ d * N t := by
     intro t
     have h1 : g t ≤ ∫ x, (d : ℝ) * ‖R₀ t x‖ ∂(vol (Fin d)) :=
-      integral_mono (hintH t) ((hint t).const_mul _) fun x => sum_sabs_le hε0.le (R₀ t x)
+      integral_mono (hintH t) ((hint t).const_mul _) fun x ↦ sum_sabs_le hε0.le (R₀ t x)
     rwa [integral_const_mul, ← toReal_eLpNorm_one hR t] at h1
   -- the cutoff
-  set ψ : ℝ → ℝ := fun t => Real.smoothTransition ((g t - a) / (b - a)) with hψ
+  set ψ : ℝ → ℝ := fun t ↦ Real.smoothTransition ((g t - a) / (b - a)) with hψ
   have hba : 0 < b - a := by linarith
   refine ⟨⟨ψ, Real.smoothTransition.contDiff.comp ((hgs.sub contDiff_const).div_const _),
-    fun t => Real.smoothTransition.nonneg _, fun t => Real.smoothTransition.le_one _,
+    fun t ↦ Real.smoothTransition.nonneg _, fun t ↦ Real.smoothTransition.le_one _,
     a / (d + 1), by positivity, ?_, ?_, ?_⟩⟩
   · -- lower bound
     intro t ht

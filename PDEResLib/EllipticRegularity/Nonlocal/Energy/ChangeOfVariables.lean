@@ -30,8 +30,8 @@ local notation "E" => EuclideanSpace ℝ (Fin d)
 /-- **Scaling of the tail at any centre**: `Tail(v(z + r ·); c, ρ) = Tail(v; z + r c, r ρ)`. -/
 theorem fractionalTail_comp_affine {s : ℝ} (v : E → ℝ) (z c : E) {r : ℝ} (hr : 0 < r) {ρ : ℝ}
     (hρ : 0 ≤ ρ) :
-    fractionalTail d s (fun y => v (z + r • y)) c ρ = fractionalTail d s v (z + r • c) (r * ρ) := by
-  have h1 := fractionalTail_scale (s := s) (fun y => v (z + r • y)) c one_pos hρ
+    fractionalTail d s (fun y ↦ v (z + r • y)) c ρ = fractionalTail d s v (z + r • c) (r * ρ) := by
+  have h1 := fractionalTail_scale (s := s) (fun y ↦ v (z + r • y)) c one_pos hρ
   have h2 := fractionalTail_scale (s := s) v (z + r • c) hr hρ
   rw [one_mul] at h1
   rw [← h1, ← h2]
@@ -56,7 +56,7 @@ theorem fractionalTail_le_of_ae_eq_zero {s : ℝ} (hs : 0 ≤ s) {v : E → ℝ}
     fractionalTail d s v z r ≤ fractionalTail d s v z R := by
   rw [fractionalTail_eq, fractionalTail_eq, tailIntegral, tailIntegral]
   have hR : r ^ (2 * s) ≤ R ^ (2 * s) := Real.rpow_le_rpow hr hrR (by positivity)
-  set g : E → ENNReal := fun y => ‖v y‖ₑ * ENNReal.ofReal (‖y - z‖ ^ (-((d : ℝ) + 2 * s)))
+  set g : E → ENNReal := fun y ↦ ‖v y‖ₑ * ENNReal.ofReal (‖y - z‖ ^ (-((d : ℝ) + 2 * s)))
   have hsplit : ∫⁻ y in (ball z r)ᶜ, g y ≤ ∫⁻ y in (ball z R)ᶜ, g y := by
     calc ∫⁻ y in (ball z r)ᶜ, g y
         ≤ ∫⁻ y, g y ∂(volume.restrict (ball z R) + volume.restrict (ball z R)ᶜ) := by
@@ -64,7 +64,7 @@ theorem fractionalTail_le_of_ae_eq_zero {s : ℝ} (hs : 0 ≤ s) {v : E → ℝ}
             Set.union_compl_self, Measure.restrict_univ]
           exact setLIntegral_le_lintegral _ _
       _ = ∫⁻ y in (ball z R)ᶜ, g y := by
-          rw [lintegral_add_measure, lintegral_congr_ae (g := fun _ => 0) (by
+          rw [lintegral_add_measure, lintegral_congr_ae (g := fun _ ↦ 0) (by
             filter_upwards [hv] with y hy; simp [g, hy]), lintegral_zero, zero_add]
   exact mul_le_mul' (ENNReal.ofReal_le_ofReal hR) hsplit
 
@@ -84,11 +84,11 @@ theorem gagliardo_comp_affine (w : E → ℝ) (z c : E) {r : ℝ} (hr : 0 < r) (
         ENNReal.ofReal ((w (z + r • x) - w (z + r • y)) ^ 2 * ‖x - y‖ ^ q) := by
   rw [setLIntegral_ball_eq_comp_affine _ z c hr]
   simp_rw [setLIntegral_ball_eq_comp_affine
-    (fun y => ENNReal.ofReal ((w _ - w y) ^ 2 * ‖_ - y‖ ^ q)) z c hr, norm_affine_sub_rpow z _ _ hr]
+    (fun y ↦ ENNReal.ofReal ((w _ - w y) ^ 2 * ‖_ - y‖ ^ q)) z c hr, norm_affine_sub_rpow z _ _ hr]
   rw [mul_assoc (r ^ d), ENNReal.ofReal_mul (by positivity), mul_assoc]
   congr 1
   rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  refine lintegral_congr fun x => ?_
+  refine lintegral_congr fun x ↦ ?_
   simp_rw [mul_left_comm _ (r ^ q), ENNReal.ofReal_mul (Real.rpow_nonneg hr.le q)]
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
     ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ r ^ d)]
@@ -102,12 +102,12 @@ theorem goodTerm_comp_affine (f g : E → ℝ) (z c : E) {r : ℝ} (hr : 0 < r) 
       ENNReal.ofReal (r ^ d * r ^ d * r ^ q) * ∫⁻ x in ball c ρ, ENNReal.ofReal (f (z + r • x)) *
         ∫⁻ y, ENNReal.ofReal (g (z + r • y) * ‖x - y‖ ^ q) := by
   rw [setLIntegral_ball_eq_comp_affine _ z c hr]
-  simp_rw [lintegral_eq_comp_affine (fun y => ENNReal.ofReal (g y * ‖_ - y‖ ^ q)) z hr,
+  simp_rw [lintegral_eq_comp_affine (fun y ↦ ENNReal.ofReal (g y * ‖_ - y‖ ^ q)) z hr,
     norm_affine_sub_rpow z _ _ hr]
   rw [mul_assoc (r ^ d), ENNReal.ofReal_mul (by positivity), mul_assoc]
   congr 1
   rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  refine lintegral_congr fun x => ?_
+  refine lintegral_congr fun x ↦ ?_
   simp_rw [mul_left_comm _ (r ^ q), ENNReal.ofReal_mul (Real.rpow_nonneg hr.le q)]
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
     ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ r ^ d)]

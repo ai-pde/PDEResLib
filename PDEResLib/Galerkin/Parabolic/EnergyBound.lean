@@ -41,9 +41,9 @@ essential range of `u` is separable). -/
 private lemma ae_apply_self_eq_zero {μ : Measure ℝ} (hu : AEStronglyMeasurable u μ)
     {L : ℝ → StrongDual ℝ V} (h : ∀ v, ∀ᵐ t ∂μ, L t v = 0) : ∀ᵐ t ∂μ, L t (u t) = 0 := by
   obtain ⟨S, ⟨c, hcc, hSc⟩, hSu⟩ := hu.isSeparable_ae_range
-  have hall : ∀ᵐ t ∂μ, ∀ v ∈ c, L t v = 0 := (ae_ball_iff hcc).2 fun v _ => h v
+  have hall : ∀ᵐ t ∂μ, ∀ v ∈ c, L t v = 0 := (ae_ball_iff hcc).2 fun v _ ↦ h v
   filter_upwards [hSu, hall] with t ht hL
-  have hs : c ⊆ {v | L t v = 0} := fun v hv => hL v hv
+  have hs : c ⊆ {v | L t v = 0} := fun v hv ↦ hL v hv
   have hc : IsClosed {v | L t v = 0} := isClosed_eq (L t).continuous continuous_const
   exact closure_minimal hs hc (hSc ht)
 
@@ -52,11 +52,11 @@ private lemma ae_apply_self_eq_zero {μ : Measure ℝ} (hu : AEStronglyMeasurabl
 private lemma energy_identity_aux (hT : 0 < T) {u' : ℝ → StrongDual ℝ V}
     (hu : MemLp u 2 (volume.restrict (Ioc (0 : ℝ) T)))
     (hu' : MemLp u' 2 (volume.restrict (Ioc (0 : ℝ) T)))
-    (hd : PDEResLib.HasWeakLineDeriv volume ⟨Ioo 0 T, isOpen_Ioo⟩ (fun t => G.jι (u t)) 1 u')
+    (hd : PDEResLib.HasWeakLineDeriv volume ⟨Ioo 0 T, isOpen_Ioo⟩ (fun t ↦ G.jι (u t)) 1 u')
     {uc : ℝ → H}
     (hc : ContinuousOn uc (Icc 0 T))
     (hae : ∀ᵐ t ∂(volume.restrict (Ioc (0 : ℝ) T)), uc t = G.ι (u t)) :
-    IntervalIntegrable (fun τ => u' τ (u τ)) volume 0 T ∧
+    IntervalIntegrable (fun τ ↦ u' τ (u τ)) volume 0 T ∧
       ∀ t ∈ Icc 0 T, ‖uc t‖ ^ 2 = ‖uc 0‖ ^ 2 + 2 * ∫ τ in (0 : ℝ)..t, u' τ (u τ) := by
   obtain ⟨ũ, hũc, hũae, hE⟩ := (show G.MemW 0 T 2 2 u u' from
     ⟨by rw [restrict_Ioo_eq_restrict_Ioc]; exact hu,
@@ -72,7 +72,7 @@ private lemma energy_identity_aux (hT : 0 < T) {u' : ℝ → StrongDual ℝ V}
     ((hu'.norm.integrable_mul hu.norm).mono'
       ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂
         hu'.aestronglyMeasurable hu.aestronglyMeasurable)
-      (Eventually.of_forall fun τ => (u' τ).le_opNorm (u τ))), fun t ht => ?_⟩
+      (Eventually.of_forall fun τ ↦ (u' τ).le_opNorm (u τ))), fun t ht ↦ ?_⟩
   rw [← heq ht, ← heq h0T]
   exact hE 0 h0T t ht
 
@@ -85,12 +85,12 @@ private lemma add_two_mul_integral_le_exp_mul_mul_add_integral (hT : 0 < T) {g �
     (hineq : ∀ᵐ t ∂(volume.restrict (Ioc (0 : ℝ) T)),
       2 * g t ≤ K * (c + 2 * ∫ τ in (0 : ℝ)..t, g τ) + φ t) :
     ∀ t ∈ Icc 0 T, c + 2 * ∫ τ in (0 : ℝ)..t, g τ ≤ Real.exp (K * T) * (c + ∫ s in (0 : ℝ)..T, φ s) := by
-  set η : ℝ → ℝ := fun t => c + 2 * ∫ τ in (0 : ℝ)..t, g τ with hη
+  set η : ℝ → ℝ := fun t ↦ c + 2 * ∫ τ in (0 : ℝ)..t, g τ with hη
   have hηac : AbsolutelyContinuousOnInterval η 0 T :=
     (AbsolutelyContinuousOnInterval.const c 0 T).add
       ((hgI.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc).const_mul 2)
   have hder := (ae_restrict_iff' measurableSet_Icc).2
-    (hgI.ae_hasDerivAt_integral.mono fun t ht htI => ht (by rwa [uIcc_of_le hT.le]))
+    (hgI.ae_hasDerivAt_integral.mono fun t ht htI ↦ ht (by rwa [uIcc_of_le hT.le]))
   rw [Measure.restrict_congr_set Ioc_ae_eq_Icc] at hineq
   refine AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral hT.le hK hηac hφI ?_ hφ
     (by simp) hc
@@ -121,12 +121,12 @@ theorem IsPointwiseSolution.exists_primitive (hT : 0 < T) (ha : ParabolicForm G 
     rwa [restrict_Ioo_eq_restrict_Ioc] at h'
   -- the constant `ℓ = ιᵀu₀`: both `ιᵀuc` and `ℓ + ∫₀ᵗ u'` are continuous on `[0,T]`
   have hℓ : ℓ = G.j u₀ := by
-    have hF : ContinuousOn (fun t => ∫ τ in (0 : ℝ)..t, u' τ) (Icc 0 T) := by
+    have hF : ContinuousOn (fun t ↦ ∫ τ in (0 : ℝ)..t, u' τ) (Icc 0 T) := by
       have hp := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := (0 : ℝ))
         (b := T) (f := u') (by rw [uIcc_of_le hT.le, IntegrableOn, ← hμ']; exact hu'L.integrable one_le_two)
       rwa [uIcc_of_le hT.le] at hp
-    have := Measure.eqOn_Icc_of_ae_eq volume hT.ne (f := fun t => G.j (uc t))
-      (g := fun t => ℓ + ∫ τ in (0 : ℝ)..t, u' τ) (by
+    have := Measure.eqOn_Icc_of_ae_eq volume hT.ne (f := fun t ↦ G.j (uc t))
+      (g := fun t ↦ ℓ + ∫ τ in (0 : ℝ)..t, u' τ) (by
         rw [← hμ']
         filter_upwards [hae, hP] with t h1 h2
         simp only [h1, h2]) (G.j.continuous.comp_continuousOn hc) (continuousOn_const.add hF)
@@ -149,16 +149,16 @@ theorem IsPointwiseSolution.norm_sq_le (hT : 0 < T) (ha : ParabolicForm G a M θ
   have hθ := ha.θ_pos
   -- `u'(u) = f(u) − a(u, u)` a.e.
   have hself := ae_apply_self_eq_zero hu.aestronglyMeasurable
-    (L := fun t => u' t + a t (u t) - f t) fun v => by
+    (L := fun t ↦ u' t + a t (u t) - f t) fun v ↦ by
       filter_upwards [heq v] with t ht
       simp [ht]
-  have hfI : IntervalIntegrable (fun s => θ⁻¹ * ‖f s‖ ^ 2) volume 0 T :=
+  have hfI : IntervalIntegrable (fun s ↦ θ⁻¹ * ‖f s‖ ^ 2) volume 0 T :=
     ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2
       ((memLp_two_iff_integrable_sq_norm hf.aestronglyMeasurable).1 hf)).const_mul _
   intro t ht
   have hg := add_two_mul_integral_le_exp_mul_mul_add_integral hT (by positivity : 0 ≤ 2 * |γ|)
       (sq_nonneg ‖u₀‖) hgI hfI
-    (fun _ _ => by positivity) (by
+    (fun _ _ ↦ by positivity) (by
       filter_upwards [hself, hae, ae_restrict_mem measurableSet_Ioc] with τ h1 h2 h3
       rw [← hE τ (Ioc_subset_Icc_self h3), h2]
       simp only [add_apply, sub_apply] at h1
@@ -188,13 +188,13 @@ theorem IsPointwiseSolution.norm_sq_le_of_lower (hT : 0 < T) (ha : ParabolicForm
   rw [h0] at hE
   -- `u'(u) = −a(u, u)` a.e.
   have hself := ae_apply_self_eq_zero hu.aestronglyMeasurable
-    (L := fun t => u' t + a t (u t)) fun v => by
+    (L := fun t ↦ u' t + a t (u t)) fun v ↦ by
       filter_upwards [heq v] with t ht
       simpa using ht
   intro t ht
   have hg := add_two_mul_integral_le_exp_mul_mul_add_integral hT (by positivity : 0 ≤ 2 * |β|)
       (sq_nonneg ‖u₀‖) hgI
-    (intervalIntegrable_const (c := (0 : ℝ))) (fun _ _ => le_rfl) (by
+    (intervalIntegrable_const (c := (0 : ℝ))) (fun _ _ ↦ le_rfl) (by
       filter_upwards [hself, hae, ae_restrict_mem measurableSet_Ioc] with τ h1 h2 h3
       rw [← hE τ (Ioc_subset_Icc_self h3), h2]
       simp only [add_apply] at h1

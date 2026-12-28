@@ -33,7 +33,7 @@ open PDEResLib (bracket bracket_pos contDiff_bracket_rpow one_le_bracket)
 /-- `IsMacroRegular` is monotone in the decay exponent (`⟨X⟩ ≥ 1`). -/
 theorem isMacroRegular_mono_bs {η η' : ℝ} (h : η ≤ η') {W : MacroField}
     (hW : IsMacroRegular η' W) : IsMacroRegular η W := by
-  refine ⟨hW.1, fun n => lt_of_le_of_lt (lintegral_mono fun X => ?_) (hW.2 n)⟩
+  refine ⟨hW.1, fun n ↦ lt_of_le_of_lt (lintegral_mono fun X ↦ ?_) (hW.2 n)⟩
   refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _))
   exact Real.rpow_le_rpow_of_exponent_le (one_le_bracket X) (by linarith)
 
@@ -53,21 +53,21 @@ theorem IsMacroFamilyLoc.isMacroRegular_bs {η : ℝ} {W : ℝ → MacroField}
       (‖iteratedFDeriv ℝ n (W s) X‖ ^ 2 + ‖iteratedFDeriv ℝ n (dtW W s) X‖ ^ 2)) ≤
       ⨆ σ ∈ Icc (-|s|) |s|, ENNReal.ofReal (bracket X ^ (η + 2 * (n : ℝ)) *
         (‖iteratedFDeriv ℝ n (W σ) X‖ ^ 2 + ‖iteratedFDeriv ℝ n (dtW W σ) X‖ ^ 2)) :=
-    fun n X => le_iSup₂ (f := fun σ (_ : σ ∈ Icc (-|s|) |s|) =>
+    fun n X ↦ le_iSup₂ (f := fun σ (_ : σ ∈ Icc (-|s|) |s|) ↦
       ENNReal.ofReal (bracket X ^ (η + 2 * (n : ℝ)) *
         (‖iteratedFDeriv ℝ n (W σ) X‖ ^ 2 + ‖iteratedFDeriv ℝ n (dtW W σ) X‖ ^ 2))) s hs
-  have hJ : ∀ (n : ℕ) (X : Vel 3), 0 ≤ bracket X ^ (η + 2 * (n : ℝ)) := fun n X =>
+  have hJ : ∀ (n : ℕ) (X : Vel 3), 0 ≤ bracket X ^ (η + 2 * (n : ℝ)) := fun n X ↦
     Real.rpow_nonneg (bracket_pos X).le _
   have hsl : ContDiff ℝ ∞ (W s) ∧ ContDiff ℝ ∞ (dtW W s) := by
-    set G : ℝ × Vel 3 → Vel 3 × ℝ × ℝ := fun p => W p.1 p.2
+    set G : ℝ × Vel 3 → Vel 3 × ℝ × ℝ := fun p ↦ W p.1 p.2
     have hG : ContDiff ℝ ∞ G := h.1
-    have hin : ContDiff ℝ ∞ (fun Y : Vel 3 => (s, Y)) := contDiff_const.prodMk contDiff_id
-    have hdt : dtW W s = fun Y => TimeCalc.dd TimeCalc.tdir G (s, Y) :=
-      funext fun Y => (TimeCalc.hasDerivAt_slice hG s Y).deriv
+    have hin : ContDiff ℝ ∞ (fun Y : Vel 3 ↦ (s, Y)) := contDiff_const.prodMk contDiff_id
+    have hdt : dtW W s = fun Y ↦ TimeCalc.dd TimeCalc.tdir G (s, Y) :=
+      funext fun Y ↦ (TimeCalc.hasDerivAt_slice hG s Y).deriv
     refine ⟨hG.comp hin, ?_⟩
     rw [hdt]; exact (TimeCalc.contDiff_dd hG _).comp hin
-  refine ⟨⟨hsl.1, fun n => lt_of_le_of_lt (lintegral_mono fun X => ?_) (h.2 |s| n)⟩,
-    ⟨hsl.2, fun n => lt_of_le_of_lt (lintegral_mono fun X => ?_) (h.2 |s| n)⟩⟩
+  refine ⟨⟨hsl.1, fun n ↦ lt_of_le_of_lt (lintegral_mono fun X ↦ ?_) (h.2 |s| n)⟩,
+    ⟨hsl.2, fun n ↦ lt_of_le_of_lt (lintegral_mono fun X ↦ ?_) (h.2 |s| n)⟩⟩
   · refine le_trans (ENNReal.ofReal_le_ofReal ?_) (key n X)
     exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (sq_nonneg _)) (hJ n X)
   · refine le_trans (ENNReal.ofReal_le_ofReal ?_) (key n X)
@@ -87,10 +87,10 @@ theorem Background.isMacroRegular_errorMacro_bs (B : Background) {B' : Backgroun
   set R := B'.Rs s with hR
   have hR1 : 1 ≤ R := Background.SpAux.one_le_Rs B' hs
   have hR0 : 0 < R := by linarith
-  set U : Vel 3 → Vel 3 := fun Y => B'.Cs s Y ^ 3 • B'.errorU s Y with hU
-  set Pf : Vel 3 → ℝ := fun Y => B'.Cs s Y ^ 3 * B'.errorP s Y with hPf
-  have hPe : B'.errorP s = fun Y => (3 : ℝ) • B'.errorC s Y :=
-    funext fun Y => by rw [(B'.errorRho_eq s Y).2, smul_eq_mul]
+  set U : Vel 3 → Vel 3 := fun Y ↦ B'.Cs s Y ^ 3 • B'.errorU s Y with hU
+  set Pf : Vel 3 → ℝ := fun Y ↦ B'.Cs s Y ^ 3 * B'.errorP s Y with hPf
+  have hPe : B'.errorP s = fun Y ↦ (3 : ℝ) • B'.errorC s Y :=
+    funext fun Y ↦ by rw [(B'.errorRho_eq s Y).2, smul_eq_mul]
   have hUc : ContDiff ℝ ∞ U :=
     ((Background.SpAux.contDiff_Cs B' s).pow 3).smul (Background.SpAux.contDiff_errorU B' s)
   have hPc : ContDiff ℝ ∞ Pf := by
@@ -109,9 +109,9 @@ theorem Background.isMacroRegular_errorMacro_bs (B : Background) {B' : Backgroun
   have hc1 : ContDiff ℝ ∞ (L1 ∘ U) := L1.contDiff.comp hUc
   have hc2 : ContDiff ℝ ∞ (L2 ∘ Pf) := L2.contDiff.comp hPc
   rw [he]
-  refine ⟨hc1.add hc2, fun n => ?_⟩
+  refine ⟨hc1.add hc2, fun n ↦ ?_⟩
   obtain ⟨K, hK0, hK⟩ := Background.SpAux.Cs3_error_deriv_le B n
-  set Q0 : Vel 3 → ℝ := fun X => R ^ (3 - 3 * B.r) * bracket X ^ (-B.r) *
+  set Q0 : Vel 3 → ℝ := fun X ↦ R ^ (3 - 3 * B.r) * bracket X ^ (-B.r) *
     Set.indicator {Y : Vel 3 | R ≤ ‖Y‖} 1 X with hQ0
   have hnorm : ∀ X, ‖iteratedFDeriv ℝ n ((L1 ∘ U) + (L2 ∘ Pf)) X‖ ≤
       (‖L1‖ + ‖L2‖) * (K * Q0 X * (bracket X)⁻¹ ^ n) := by
@@ -135,14 +135,14 @@ theorem Background.isMacroRegular_errorMacro_bs (B : Background) {B' : Backgroun
   have hA0 : 0 ≤ A := by positivity
   have hpt : ∀ X : Vel 3, bracket X ^ (η + 2 * (n : ℝ)) *
       ‖iteratedFDeriv ℝ n ((L1 ∘ U) + (L2 ∘ Pf)) X‖ ^ 2 ≤
-      A * Set.indicator {X : Vel 3 | R ≤ ‖X‖} (fun X => ‖X‖ ^ p) X := by
+      A * Set.indicator {X : Vel 3 | R ≤ ‖X‖} (fun X ↦ ‖X‖ ^ p) X := by
     intro X
     have hJ := bracket_pos X
     have hJn : 0 ≤ bracket X ^ (η + 2 * (n : ℝ)) := Real.rpow_nonneg hJ.le _
     have hn0 : 0 ≤ (‖L1‖ + ‖L2‖) * (K * Q0 X * (bracket X)⁻¹ ^ n) := by
       simp only [hQ0]
       have : 0 ≤ Set.indicator {Y : Vel 3 | R ≤ ‖Y‖} (1 : Vel 3 → ℝ) X :=
-        Set.indicator_nonneg (fun _ _ => zero_le_one) X
+        Set.indicator_nonneg (fun _ _ ↦ zero_le_one) X
       positivity
     have h2 := pow_le_pow_left₀ (norm_nonneg _) (hnorm X) 2
     refine (mul_le_mul_of_nonneg_left h2 hJn).trans ?_
@@ -187,7 +187,7 @@ theorem Background.isMacroRegular_errorMacro_bs (B : Background) {B' : Backgroun
   calc ∫⁻ X, ENNReal.ofReal (bracket X ^ (η + 2 * (n : ℝ)) *
         ‖iteratedFDeriv ℝ n ((L1 ∘ U) + (L2 ∘ Pf)) X‖ ^ 2)
       ≤ ∫⁻ X, ENNReal.ofReal (A * Set.indicator {X : Vel 3 | R ≤ ‖X‖}
-          (fun X => ‖X‖ ^ p) X) := lintegral_mono fun X => ENNReal.ofReal_le_ofReal (hpt X)
+          (fun X ↦ ‖X‖ ^ p) X) := lintegral_mono fun X ↦ ENNReal.ofReal_le_ofReal (hpt X)
     _ < ⊤ := (hint.const_mul A).lintegral_lt_top
 
 /-! ### Bilinearity, symmetry and Cauchy–Schwarz of `⟨·,·⟩_{X^{2m}_η}` -/
@@ -202,7 +202,7 @@ theorem lapIter_add_aux_bs {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F
     rw [Background.LapAux.lapIter_succ, Background.LapAux.lapIter_succ,
       Background.LapAux.lapIter_succ, ih]
     funext X
-    have h2 : ∀ {u : Vel 3 → F}, ContDiff ℝ ∞ u → ContDiffAt ℝ 2 (lapIter k u) X := fun hu =>
+    have h2 : ∀ {u : Vel 3 → F}, ContDiff ℝ ∞ u → ContDiffAt ℝ 2 (lapIter k u) X := fun hu ↦
       (Background.LapAux.contDiff_lapIter hu k).contDiffAt.of_le (WithTop.coe_le_coe.mpr le_top)
     exact (h2 hf).laplacian_add (h2 hg)
 
@@ -210,36 +210,36 @@ theorem lapIter_add_aux_bs {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F
 theorem macroPair_comm_bs (TU : (Vel 3 → Vel 3) → Vel 3 → Vel 3)
     (TS : (Vel 3 → ℝ) → Vel 3 → ℝ) (a b : MacroField) (X : Vel 3) :
     macroPair TU TS a b X = macroPair TU TS b a X := by
-  simp only [macroPair, real_inner_comm (TU (fun Y => (a Y).1) X)]
+  simp only [macroPair, real_inner_comm (TU (fun Y ↦ (a Y).1) X)]
   ring
 
 /-- `⟨a, b⟩_{Xⁿ_η} = ⟨b, a⟩_{Xⁿ_η}`. -/
 theorem XnInner_comm_bs (Wt : SpatialWeight) (n : ℕ) (η ϖ : ℝ) (a b : MacroField) :
     XnInner Wt n η ϖ a b = XnInner Wt n η ϖ b a := by
   unfold XnInner
-  refine integral_congr_ae (Eventually.of_forall fun X => ?_)
+  refine integral_congr_ae (Eventually.of_forall fun X ↦ ?_)
   have ht : topPair n a b X = topPair n b a X := by
     unfold topPair
     split_ifs
     · exact macroPair_comm_bs _ _ a b X
-    · exact Finset.sum_congr rfl fun i _ => macroPair_comm_bs _ _ a b X
+    · exact Finset.sum_congr rfl fun i _ ↦ macroPair_comm_bs _ _ a b X
   simp only [ht, macroPair_comm_bs id id a b X]
 
 /-- The top-order pairing of `X^{2m}_η` is additive in its first argument on smooth fields. -/
 theorem topPair_even_add_left_bs (m : ℕ) {a b c : MacroField} (ha : ContDiff ℝ ∞ a)
     (hb : ContDiff ℝ ∞ b) (X : Vel 3) :
     topPair (2 * m) (a + b) c X = topPair (2 * m) a c X + topPair (2 * m) b c X := by
-  have hU : ∀ {W : MacroField}, ContDiff ℝ ∞ W → ContDiff ℝ ∞ (fun Y => (W Y).1) := fun h =>
+  have hU : ∀ {W : MacroField}, ContDiff ℝ ∞ W → ContDiff ℝ ∞ (fun Y ↦ (W Y).1) := fun h ↦
     (ContinuousLinearMap.fst ℝ (Vel 3) (ℝ × ℝ)).contDiff.comp h
-  have hP : ∀ {W : MacroField}, ContDiff ℝ ∞ W → ContDiff ℝ ∞ (fun Y => (W Y).2.1) := fun h =>
+  have hP : ∀ {W : MacroField}, ContDiff ℝ ∞ W → ContDiff ℝ ∞ (fun Y ↦ (W Y).2.1) := fun h ↦
     ((ContinuousLinearMap.fst ℝ ℝ ℝ).comp
       (ContinuousLinearMap.snd ℝ (Vel 3) (ℝ × ℝ))).contDiff.comp h
-  have hB : ∀ {W : MacroField}, ContDiff ℝ ∞ W → ContDiff ℝ ∞ (fun Y => (W Y).2.2) := fun h =>
+  have hB : ∀ {W : MacroField}, ContDiff ℝ ∞ W → ContDiff ℝ ∞ (fun Y ↦ (W Y).2.2) := fun h ↦
     ((ContinuousLinearMap.snd ℝ ℝ ℝ).comp
       (ContinuousLinearMap.snd ℝ (Vel 3) (ℝ × ℝ))).contDiff.comp h
-  have eU : (fun Y => ((a + b) Y).1) = (fun Y => (a Y).1) + fun Y => (b Y).1 := rfl
-  have eP : (fun Y => ((a + b) Y).2.1) = (fun Y => (a Y).2.1) + fun Y => (b Y).2.1 := rfl
-  have eB : (fun Y => ((a + b) Y).2.2) = (fun Y => (a Y).2.2) + fun Y => (b Y).2.2 := rfl
+  have eU : (fun Y ↦ ((a + b) Y).1) = (fun Y ↦ (a Y).1) + fun Y ↦ (b Y).1 := rfl
+  have eP : (fun Y ↦ ((a + b) Y).2.1) = (fun Y ↦ (a Y).2.1) + fun Y ↦ (b Y).2.1 := rfl
+  have eB : (fun Y ↦ ((a + b) Y).2.2) = (fun Y ↦ (a Y).2.2) + fun Y ↦ (b Y).2.2 := rfl
   simp only [topPair, show Even (2 * m) from even_two_mul m, if_true, macroPair]
   rw [eU, eP, eB, lapIter_add_aux_bs (hU ha) (hU hb), lapIter_add_aux_bs (hP ha) (hP hb),
     lapIter_add_aux_bs (hB ha) (hB hb)]
@@ -262,7 +262,7 @@ theorem XnInner_add_left_bs (Wt : SpatialWeight) (m : ℕ) (η : ℝ) {ϖ : ℝ}
     ha.1 hc.1 (integrable_xI_bs Wt m η hϖ ha) (integrable_xI_bs Wt m η hϖ hc)
   have ibc : Integrable (xI b c) := Background.CrossAux.integrable_xI Wt (even_two_mul m) η hϖ
     hb.1 hc.1 (integrable_xI_bs Wt m η hϖ hb) (integrable_xI_bs Wt m η hϖ hc)
-  have hpt : ∀ X, xI (a + b) c X = xI a c X + xI b c X := fun X => by
+  have hpt : ∀ X, xI (a + b) c X = xI a c X + xI b c X := fun X ↦ by
     simp only [xI, Background.CrossAux.xI, topPair_even_add_left_bs m ha.1 hb.1, macroPair, id,
       Pi.add_apply, Prod.fst_add, Prod.snd_add, inner_add_left]
     ring
@@ -295,18 +295,18 @@ theorem odd_top_le_En_gen_lw (Wt : SpatialWeight) (k n : ℕ) (hn : 2 * k + 1 �
   have hG := Background.WEAux.G_lapIter_le hu k 1 X
   rw [Background.CrossAux.G_one] at hG
   have hterm : ∀ j ∈ Finset.range (n + 1), 0 ≤ ∑ r : Fin j → Fin 3,
-      (Wt.φ X ^ j * PhaseCalc.dXL (List.ofFn r) u X) ^ 2 := fun j _ =>
-    Finset.sum_nonneg fun _ _ => sq_nonneg _
+      (Wt.φ X ^ j * PhaseCalc.dXL (List.ofFn r) u X) ^ 2 := fun j _ ↦
+    Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   have hj : Wt.φ X ^ (2 * (2 * k + 1)) * Background.WEAux.G (1 + 2 * k) u X ≤
       Background.FMAux.En Wt (n) u X := by
     have e : Wt.φ X ^ (2 * (2 * k + 1)) * Background.WEAux.G (1 + 2 * k) u X =
         ∑ r : Fin (2 * k + 1) → Fin 3,
           (Wt.φ X ^ (2 * k + 1) * PhaseCalc.dXL (List.ofFn r) u X) ^ 2 := by
       rw [show 1 + 2 * k = 2 * k + 1 by ring, Background.WEAux.G, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun r _ => ?_
+      refine Finset.sum_congr rfl fun r _ ↦ ?_
       rw [mul_pow, ← pow_mul, mul_comm (2 * k + 1) 2]
     rw [e]
-    exact Finset.single_le_sum (f := fun j => ∑ r : Fin j → Fin 3,
+    exact Finset.single_le_sum (f := fun j ↦ ∑ r : Fin j → Fin 3,
       (Wt.φ X ^ j * PhaseCalc.dXL (List.ofFn r) u X) ^ 2) hterm
       (Finset.mem_range.2 (by omega))
   refine ⟨?_, ?_⟩
@@ -317,7 +317,7 @@ theorem odd_top_le_En_gen_lw (Wt : SpatialWeight) (k n : ℕ) (hn : 2 * k + 1 �
       _ = 3 ^ k * (Wt.φ X ^ (2 * (2 * k + 1)) * Background.WEAux.G (1 + 2 * k) u X) := by ring
       _ ≤ 3 ^ k * Background.FMAux.En Wt (n) u X :=
           mul_le_mul_of_nonneg_left hj (by positivity)
-  · have h0 := Finset.single_le_sum (f := fun j => ∑ r : Fin j → Fin 3,
+  · have h0 := Finset.single_le_sum (f := fun j ↦ ∑ r : Fin j → Fin 3,
       (Wt.φ X ^ j * PhaseCalc.dXL (List.ofFn r) u X) ^ 2) hterm
       (Finset.mem_range.2 (show 0 < n + 1 by omega))
     have e : ∑ r : Fin 0 → Fin 3, (Wt.φ X ^ 0 * PhaseCalc.dXL (List.ofFn r) u X) ^ 2 =
@@ -337,16 +337,16 @@ theorem XnNorm_odd_le_gen_lw (Wt : SpatialWeight) (k j : ℕ) (hj : 1 ≤ j) (η
   set c2 : ℝ := 5 / 3 * max 1 ϖ'⁻¹ with hc2
   have hc10 : 0 ≤ c1 := by positivity
   have hc20 : 0 ≤ c2 := by positivity
-  refine ⟨√(c1 * K * c2), Real.sqrt_nonneg _, fun W hW => ?_⟩
-  set w : Fin 5 → Vel 3 → ℝ := fun i => Background.FMAux.wc W i with hw
-  have hwc : ∀ i, ContDiff ℝ ∞ (w i) := fun i => Background.FMAux.contDiff_wc hW.1 i
-  set J : Vel 3 → ℝ := fun X => bracket X ^ η with hJ
-  have hJ0 : ∀ X, 0 ≤ J X := fun X => Real.rpow_nonneg (bracket_pos X).le _
+  refine ⟨√(c1 * K * c2), Real.sqrt_nonneg _, fun W hW ↦ ?_⟩
+  set w : Fin 5 → Vel 3 → ℝ := fun i ↦ Background.FMAux.wc W i with hw
+  have hwc : ∀ i, ContDiff ℝ ∞ (w i) := fun i ↦ Background.FMAux.contDiff_wc hW.1 i
+  set J : Vel 3 → ℝ := fun X ↦ bracket X ^ η with hJ
+  have hJ0 : ∀ X, 0 ≤ J X := fun X ↦ Real.rpow_nonneg (bracket_pos X).le _
   obtain ⟨h1n, h1i⟩ := Background.CrossAux.integrand_facts_odd Wt k η ϖ hϖ hW
   obtain ⟨h2n, h2i⟩ := Background.FMAux.integrand_facts Wt (k + j) η ϖ' hϖ'.le hW
-  set I1 : Vel 3 → ℝ := fun X => bracket X ^ η * (Wt.φ X ^ (2 * (2 * k + 1)) *
+  set I1 : Vel 3 → ℝ := fun X ↦ bracket X ^ η * (Wt.φ X ^ (2 * (2 * k + 1)) *
     topPair (2 * k + 1) W W X + ϖ * macroPair id id W W X) with hI1
-  set I2 : Vel 3 → ℝ := fun X => bracket X ^ η * (Wt.φ X ^ (2 * (2 * (k + j))) *
+  set I2 : Vel 3 → ℝ := fun X ↦ bracket X ^ η * (Wt.φ X ^ (2 * (2 * (k + j))) *
     topPair (2 * (k + j)) W W X + ϖ' * macroPair id id W W X) with hI2
   -- pointwise: `I₁ ≤ c₁ Σᵢ J E_{2k+6}(cᵢ)`, `Σᵢ J (φ^{..}(Δ^{k+3}cᵢ)² + cᵢ²) ≤ c₂ I₂`
   have hp1 : ∀ X, I1 X ≤ c1 * ∑ i, J X * Background.FMAux.En Wt (2 * (k + j)) (w i) X := by
@@ -354,23 +354,23 @@ theorem XnNorm_odd_le_gen_lw (Wt : SpatialWeight) (k j : ℕ) (hj : 1 ≤ j) (η
     have e1 := Background.CrossAux.topPair_odd_eq hW.1 k X
     have e2 := Background.FMAux.macroPair_eq W X
     simp only [hI1, e1, e2]
-    have hb := fun i => odd_top_le_En_gen_lw Wt k (2 * (k + j)) (by omega) (hwc i) X
-    have hE : ∀ i, 0 ≤ Background.FMAux.En Wt (2 * (k + j)) (w i) X := fun i =>
+    have hb := fun i ↦ odd_top_le_En_gen_lw Wt k (2 * (k + j)) (by omega) (hwc i) X
+    have hE : ∀ i, 0 ≤ Background.FMAux.En Wt (2 * (k + j)) (w i) X := fun i ↦
       Background.FMAux.En_nonneg _ _ _ _
     have hs1 : Wt.φ X ^ (2 * (2 * k + 1)) * (3 / 5 * ∑ c : Fin 3, ∑ i,
         fderiv ℝ (lapIter k (Background.FMAux.wc W i)) X (EuclideanSpace.single c 1) ^ 2) ≤
         3 / 5 * (3 ^ k * ∑ i, Background.FMAux.En Wt (2 * (k + j)) (w i) X) := by
       rw [Finset.sum_comm, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
-      refine Finset.sum_le_sum fun i _ => ?_
+      refine Finset.sum_le_sum fun i _ ↦ ?_
       have := (hb i).1
       nlinarith
     have hs2 : ϖ * (3 / 5 * ∑ i, Background.FMAux.wc W i X ^ 2) ≤
         3 / 5 * (ϖ * ∑ i, Background.FMAux.En Wt (2 * (k + j)) (w i) X) := by
       have : ∑ i, Background.FMAux.wc W i X ^ 2 ≤ ∑ i, Background.FMAux.En Wt (2 * (k + j))
-          (w i) X := Finset.sum_le_sum fun i _ => (hb i).2
+          (w i) X := Finset.sum_le_sum fun i _ ↦ (hb i).2
       nlinarith
     have hsum : 0 ≤ ∑ i, Background.FMAux.En Wt (2 * (k + j)) (w i) X :=
-      Finset.sum_nonneg fun i _ => hE i
+      Finset.sum_nonneg fun i _ ↦ hE i
     rw [← Finset.mul_sum]
     have := hJ0 X
     simp only [hJ] at this ⊢
@@ -389,8 +389,8 @@ theorem XnNorm_odd_le_gen_lw (Wt : SpatialWeight) (k j : ℕ) (hj : 1 ≤ j) (η
       rw [pow_mul]; exact pow_nonneg (sq_nonneg _) _
     set A := ∑ i, Background.FMAux.wc W i X ^ 2
     set T := ∑ i, lapIter (k + j) (Background.FMAux.wc W i) X ^ 2
-    have hA : 0 ≤ A := Finset.sum_nonneg fun _ _ => sq_nonneg _
-    have hT : 0 ≤ T := Finset.sum_nonneg fun _ _ => sq_nonneg _
+    have hA : 0 ≤ A := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+    have hT : 0 ≤ T := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
     have hl : ∑ i, J X * (Wt.φ X ^ (2 * (2 * (k + j))) * lapIter (k + j) (w i) X ^ 2 +
         w i X ^ 2) = J X * (Wt.φ X ^ (2 * (2 * (k + j))) * T + A) := by
       rw [← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.mul_sum]
@@ -415,12 +415,12 @@ theorem XnNorm_odd_le_gen_lw (Wt : SpatialWeight) (k j : ℕ) (hj : 1 ≤ j) (η
   have hX2 : XnInner Wt (2 * (k + j)) η ϖ' W W = ∫ X, I2 X := rfl
   have hI10 : 0 ≤ ∫ X, I1 X := integral_nonneg h1n
   have hI20 : 0 ≤ ∫ X, I2 X := integral_nonneg h2n
-  have hmeas : ∀ i, Measurable fun X => ENNReal.ofReal (J X *
-      Background.FMAux.En Wt (2 * (k + j)) (w i) X) := fun i =>
+  have hmeas : ∀ i, Measurable fun X ↦ ENNReal.ofReal (J X *
+      Background.FMAux.En Wt (2 * (k + j)) (w i) X) := fun i ↦
     (((contDiff_bracket_rpow η).continuous.mul
       (Background.FMAux.continuous_En Wt _ (hwc i))).measurable).ennreal_ofReal
-  have hmeas2 : ∀ i, Measurable fun X => ENNReal.ofReal (J X *
-      (Wt.φ X ^ (2 * (2 * (k + j))) * lapIter (k + j) (w i) X ^ 2 + w i X ^ 2)) := fun i =>
+  have hmeas2 : ∀ i, Measurable fun X ↦ ENNReal.ofReal (J X *
+      (Wt.φ X ^ (2 * (2 * (k + j))) * lapIter (k + j) (w i) X ^ 2 + w i X ^ 2)) := fun i ↦
     (((contDiff_bracket_rpow η).continuous.mul
       (((Wt.contDiff.continuous.pow _).mul ((Background.LapAux.contDiff_lapIter (hwc i)
         (k + j)).continuous.pow 2)).add ((hwc i).continuous.pow 2))).measurable).ennreal_ofReal
@@ -431,14 +431,14 @@ theorem XnNorm_odd_le_gen_lw (Wt : SpatialWeight) (k j : ℕ) (hj : 1 ≤ j) (η
     calc ∫⁻ X, ENNReal.ofReal (I1 X)
         ≤ ∫⁻ X, ENNReal.ofReal c1 * ∑ i, ENNReal.ofReal (J X *
             Background.FMAux.En Wt (2 * (k + j)) (w i) X) := by
-          refine lintegral_mono fun X => ?_
-          rw [← ENNReal.ofReal_sum_of_nonneg (fun i _ => mul_nonneg (hJ0 X)
+          refine lintegral_mono fun X ↦ ?_
+          rw [← ENNReal.ofReal_sum_of_nonneg (fun i _ ↦ mul_nonneg (hJ0 X)
             (Background.FMAux.En_nonneg _ _ _ _)), ← ENNReal.ofReal_mul hc10]
           exact ENNReal.ofReal_le_ofReal (hp1 X)
       _ = ENNReal.ofReal c1 * ∑ i, ∫⁻ X, ENNReal.ofReal (J X *
             Background.FMAux.En Wt (2 * (k + j)) (w i) X) := by
           rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_finsetSum _
-            fun i _ => hmeas i]
+            fun i _ ↦ hmeas i]
       _ ≤ ENNReal.ofReal c1 * ∑ i, ENNReal.ofReal K * ∫⁻ X, ENNReal.ofReal (J X *
             (Wt.φ X ^ (2 * (2 * (k + j))) * lapIter (k + j) (w i) X ^ 2 + w i X ^ 2)) := by
           gcongr with i
@@ -446,10 +446,10 @@ theorem XnNorm_odd_le_gen_lw (Wt : SpatialWeight) (k j : ℕ) (hj : 1 ≤ j) (η
       _ = ENNReal.ofReal (c1 * K) * ∫⁻ X, ∑ i, ENNReal.ofReal (J X *
             (Wt.φ X ^ (2 * (2 * (k + j))) * lapIter (k + j) (w i) X ^ 2 + w i X ^ 2)) := by
           rw [← Finset.mul_sum, ← mul_assoc, ← ENNReal.ofReal_mul hc10,
-            lintegral_finsetSum _ fun i _ => hmeas2 i]
+            lintegral_finsetSum _ fun i _ ↦ hmeas2 i]
       _ ≤ ENNReal.ofReal (c1 * K) * ∫⁻ X, ENNReal.ofReal (c2 * I2 X) := by
           gcongr with X
-          rw [← ENNReal.ofReal_sum_of_nonneg fun i _ => mul_nonneg (hJ0 X) (add_nonneg
+          rw [← ENNReal.ofReal_sum_of_nonneg fun i _ ↦ mul_nonneg (hJ0 X) (add_nonneg
             (mul_nonneg (by rw [pow_mul]; exact pow_nonneg (sq_nonneg _) _) (sq_nonneg _))
             (sq_nonneg _))]
           exact ENNReal.ofReal_le_ofReal (hp2 X)
@@ -477,10 +477,10 @@ theorem YkLamNorm_le_succ_bs (B' : Background) (Q : CollisionOperator) (Wt : Spa
     (hfin : B'.YkLamNormSq Q Wt s ν (k + 1) η g < ⊤) :
     B'.YkLamNorm Q Wt s ν k η g ≤ B'.YkLamNorm Q Wt s ν (k + 1) η g := by
   refine Real.sqrt_le_sqrt (ENNReal.toReal_mono hfin.ne ?_)
-  have hsub : miPairs k ⊆ miPairs (k + 1) := fun q hq =>
+  have hsub : miPairs k ⊆ miPairs (k + 1) := fun q hq ↦
     Background.mem_miPairs_iff_ml.2 ((Background.mem_miPairs_iff_ml.1 hq).trans (Nat.le_succ k))
-  refine (Finset.sum_le_sum fun q _ => ?_).trans
-    (Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => by simp)
+  refine (Finset.sum_le_sum fun q _ ↦ ?_).trans
+    (Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ ↦ by simp)
   gcongr ?_ * _
   refine ENNReal.ofReal_le_ofReal ?_
   unfold Background.yCoeff
@@ -501,7 +501,7 @@ theorem XnInner_add_left_gen_bs (Wt : SpatialWeight) (m : ℕ) (η : ℝ) {ϖ : 
     Background.CrossAux.integrable_xI Wt (even_two_mul m) η hϖ ha hc ia ic
   have ibc : Integrable (xI b c) :=
     Background.CrossAux.integrable_xI Wt (even_two_mul m) η hϖ hb hc ib ic
-  have hpt : ∀ X, xI (a + b) c X = xI a c X + xI b c X := fun X => by
+  have hpt : ∀ X, xI (a + b) c X = xI a c X + xI b c X := fun X ↦ by
     simp only [xI, Background.CrossAux.xI, topPair_even_add_left_bs m ha hb, macroPair, id,
       Pi.add_apply, Prod.fst_add, Prod.snd_add, inner_add_left]
     ring
@@ -514,7 +514,7 @@ theorem XnInner_add_left_gen_bs (Wt : SpatialWeight) (m : ℕ) (η : ℝ) {ϖ : 
 /-- `IsPhaseRegular` is monotone in the decay exponent (`⟨X⟩ ≥ 1`). -/
 theorem isPhaseRegular_mono_bs {η η' : ℝ} (h : η ≤ η') {g : PhaseFn}
     (hg : IsPhaseRegular η' g) : IsPhaseRegular η g := by
-  refine ⟨hg.1, fun α β m => lt_of_le_of_lt (lintegral_mono fun X => lintegral_mono fun V => ?_)
+  refine ⟨hg.1, fun α β m ↦ lt_of_le_of_lt (lintegral_mono fun X ↦ lintegral_mono fun V ↦ ?_)
     (hg.2 α β m)⟩
   refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_right ?_ (pow_nonneg (bracket_pos V).le _)) (sq_nonneg _))
@@ -571,9 +571,9 @@ theorem mix_deriv_core_gen_bs (hQ : TransportAdmissible Q B.r) (H : MacroStabili
     (hloc : IsMacroFamilyLoc (etaBar B.r) W1) (hW2 : IsMacroRegular (etaBar B.r) W2)
     (hLEr : IsMacroRegular (etaBar B.r) (H.LE W2)) (hDr : IsMacroRegular P.etaLow Df)
     (hg : IsPhaseRegular P.etaLow g)
-    (hWeq : ∀ X, HasDerivAt (fun τ => W1 τ X) (H.LEs B' s (W1 s) X - H.K (W1 s) X +
+    (hWeq : ∀ X, HasDerivAt (fun τ ↦ W1 τ X) (H.LEs B' s (W1 s) X - H.K (W1 s) X +
       (H.LEs B' s W2 X - H.LE W2 X) + B'.microForcing s g X - Df X) s) :
-    HasDerivAt (fun τ => H.X (2 * P.k) P.etaLow (W1 τ) ^ 2)
+    HasDerivAt (fun τ ↦ H.X (2 * P.k) P.etaLow (W1 τ) ^ 2)
       (2 * XnInner Wt (2 * P.k) P.etaLow (H.ϖ (2 * P.k) P.etaLow) (dtW W1 s) (W1 s)) s ∧
     XnInner Wt (2 * P.k) P.etaLow (H.ϖ (2 * P.k) P.etaLow) (dtW W1 s) (W1 s) ≤
       -P.lam1 * H.X (2 * P.k) P.etaLow (W1 s) ^ 2 +
@@ -587,13 +587,13 @@ theorem mix_deriv_core_gen_bs (hQ : TransportAdmissible Q B.r) (H : MacroStabili
   have hs0 : 0 ≤ s := hs.le
   have hW1l : IsMacroRegular η (W1 s) := isMacroRegular_mono_bs hηl hW1
   -- the derivative
-  have hX2 : ∀ V : MacroField, H.X (2 * P.k) η V ^ 2 = XnInner Wt (2 * P.k) η ϖ V V := fun V =>
-    Real.sq_sqrt (integral_nonneg fun X =>
+  have hX2 : ∀ V : MacroField, H.X (2 * P.k) η V ^ 2 = XnInner Wt (2 * P.k) η ϖ V V := fun V ↦
+    Real.sq_sqrt (integral_nonneg fun X ↦
       Background.CrossAux.xI_nonneg Wt (even_two_mul P.k) η hϖ V X)
-  have hder : HasDerivAt (fun τ => H.X (2 * P.k) η (W1 τ) ^ 2)
+  have hder : HasDerivAt (fun τ ↦ H.X (2 * P.k) η (W1 τ) ^ 2)
       (2 * XnInner Wt (2 * P.k) η ϖ (dtW W1 s) (W1 s)) s := by
-    have e : (fun τ => H.X (2 * P.k) η (W1 τ) ^ 2) =
-        fun τ => XnInner Wt (2 * P.k) η ϖ (W1 τ) (W1 τ) := funext fun τ => hX2 (W1 τ)
+    have e : (fun τ ↦ H.X (2 * P.k) η (W1 τ) ^ 2) =
+        fun τ ↦ XnInner Wt (2 * P.k) η ϖ (W1 τ) (W1 τ) := funext fun τ ↦ hX2 (W1 τ)
     rw [e]
     exact hasDerivAt_XnInner_even Wt P.k ϖ (hloc.mono_eta hηl) s
   refine ⟨hder, ?_⟩
@@ -648,7 +648,7 @@ theorem mix_deriv_core_bs (hQ : TransportAdmissible Q B.r) (H : MacroStability B
     {W1hat W1 : ℝ → MacroField} {Fm : ℝ → PhaseFn} {T s : ℝ}
     (hW : IsMacroFamily (etaBar B.r) W1hat) (hsys : H.IsSystemOn B' ε₀ W1hat W1 Fm T)
     (hs : s ∈ Ioo 0 T) :
-    HasDerivAt (fun τ => H.X (2 * P.k) P.etaLow (W1 τ) ^ 2)
+    HasDerivAt (fun τ ↦ H.X (2 * P.k) P.etaLow (W1 τ) ^ 2)
       (2 * XnInner Wt (2 * P.k) P.etaLow (H.ϖ (2 * P.k) P.etaLow) (dtW W1 s) (W1 s)) s ∧
     XnInner Wt (2 * P.k) P.etaLow (H.ϖ (2 * P.k) P.etaLow) (dtW W1 s) (W1 s) ≤
       -P.lam1 * H.X (2 * P.k) P.etaLow (W1 s) ^ 2 +

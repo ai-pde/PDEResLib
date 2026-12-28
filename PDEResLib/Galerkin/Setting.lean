@@ -34,7 +34,7 @@ structure Basis (G : GelfandTriple V H) where
   /-- The sequence of trial vectors in the energy space. -/
   w : ℕ → V
   /-- The images of the trial vectors in the pivot space are orthonormal. -/
-  orthonormal : Orthonormal ℝ (fun k => G.ι (w k))
+  orthonormal : Orthonormal ℝ (fun k ↦ G.ι (w k))
   /-- The linear span of the trial vectors is dense in the energy space. -/
   dense : (Submodule.span ℝ (Set.range w)).topologicalClosure = ⊤
 
@@ -46,7 +46,7 @@ variable {G : GelfandTriple V H} (B : Basis G)
 noncomputable def approx {m : ℕ} (d : Fin m → ℝ) : V := ∑ k, d k • B.w k
 
 /-- The coefficients of the `H`-orthogonal projection onto `span (wₖ)ₖ<m`. -/
-def coeffH (m : ℕ) (h : H) : Fin m → ℝ := fun k => ⟪h, G.ι (B.w k)⟫
+def coeffH (m : ℕ) (h : H) : Fin m → ℝ := fun k ↦ ⟪h, G.ι (B.w k)⟫
 
 /-- `ι (Σₖ dₖ wₖ) = Σₖ dₖ ι wₖ`. -/
 theorem ι_approx {m : ℕ} (d : Fin m → ℝ) :
@@ -54,7 +54,7 @@ theorem ι_approx {m : ℕ} (d : Fin m → ℝ) :
   simp [approx, map_sum, map_smul]
 
 /-- The first `m` vectors `ι wₖ` are orthonormal. -/
-theorem orthonormal_fin (m : ℕ) : Orthonormal ℝ (fun k : Fin m => G.ι (B.w k)) :=
+theorem orthonormal_fin (m : ℕ) : Orthonormal ℝ (fun k : Fin m ↦ G.ι (B.w k)) :=
   B.orthonormal.comp _ Fin.val_injective
 
 /-- The pivot-space inner product of two Galerkin sums equals the Euclidean inner product of their
@@ -75,14 +75,14 @@ theorem norm_projH_le (m : ℕ) (h : H) : ‖G.ι (B.approx (B.coeffH m h))‖ �
   have hsq : ‖G.ι (B.approx (B.coeffH m h))‖ ^ 2 ≤ ‖h‖ ^ 2 := by
     rw [B.norm_approx_sq]
     refine le_trans (le_of_eq ?_) hB
-    refine Finset.sum_congr rfl fun k _ => ?_
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
     simp [coeffH, real_inner_comm]
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 hsq
 
 /-- The span of `(ι wₖ)` is dense in `H`. -/
 theorem dense_span_H :
-    ⊤ ≤ (Submodule.span ℝ (Set.range fun k => G.ι (B.w k))).topologicalClosure := by
-  set S := Submodule.span ℝ (Set.range fun k => G.ι (B.w k))
+    ⊤ ≤ (Submodule.span ℝ (Set.range fun k ↦ G.ι (B.w k))).topologicalClosure := by
+  set S := Submodule.span ℝ (Set.range fun k ↦ G.ι (B.w k))
   have hmap : (Submodule.span ℝ (Set.range B.w)).map (G.ι : V →ₗ[ℝ] H) = S := by
     rw [Submodule.map_span, ← Set.range_comp]; rfl
   -- `range ι ⊆ closure S`
@@ -90,7 +90,7 @@ theorem dense_span_H :
     rintro _ ⟨v, rfl⟩
     have hv : v ∈ closure (Submodule.span ℝ (Set.range B.w) : Set V) := by
       rw [← Submodule.topologicalClosure_coe, B.dense]; trivial
-    have := map_mem_closure G.ι.continuous hv (t := (S : Set H)) (fun x hx => by
+    have := map_mem_closure G.ι.continuous hv (t := (S : Set H)) (fun x hx ↦ by
       rw [← hmap]; exact ⟨x, hx, rfl⟩)
     rwa [← Submodule.topologicalClosure_coe] at this
   intro x _
@@ -108,13 +108,13 @@ theorem hilbertBasisH_apply (k : ℕ) : B.hilbertBasisH k = G.ι (B.w k) := by
 
 /-- The `H`-projections converge: `Pₘ h → h` in `H`. -/
 theorem tendsto_projH (h : H) :
-    Tendsto (fun m => G.ι (B.approx (B.coeffH m h))) atTop (𝓝 h) := by
+    Tendsto (fun m ↦ G.ι (B.approx (B.coeffH m h))) atTop (𝓝 h) := by
   have hs := (B.hilbertBasisH.hasSum_repr h).tendsto_sum_nat
-  refine hs.congr fun m => ?_
+  refine hs.congr fun m ↦ ?_
   rw [B.ι_approx]
-  refine (Fin.sum_univ_eq_sum_range (fun k => B.hilbertBasisH.repr h k • B.hilbertBasisH k)
+  refine (Fin.sum_univ_eq_sum_range (fun k ↦ B.hilbertBasisH.repr h k • B.hilbertBasisH k)
     m).symm.trans ?_
-  refine Finset.sum_congr rfl fun k _ => ?_
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [HilbertBasis.repr_apply_apply, B.hilbertBasisH_apply, coeffH, real_inner_comm]
 
 include B in

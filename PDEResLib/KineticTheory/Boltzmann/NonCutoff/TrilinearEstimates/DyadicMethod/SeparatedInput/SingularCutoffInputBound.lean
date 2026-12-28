@@ -18,7 +18,7 @@ namespace KineticTheory.Boltzmann.NonCutoff
 private theorem integral_singularCutoffInput_split
     {d : ℕ} {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hd : 2 ≤ d) {r ε : ℝ} (hr : 0 < r) (hε : 0 < ε)
-    {φ : ℝ → ℝ} (hφ : Measurable φ) (hφi : Integrable (fun z : Vel d => (φ ‖z‖ : ℂ)))
+    {φ : ℝ → ℝ} (hφ : Measurable φ) (hφi : Integrable (fun z : Vel d ↦ (φ ‖z‖ : ℂ)))
     (H : 𝓢(Vel d, ℝ)) (T : 𝓢(Vel d, ℂ)) :
     let X := Vel d × sphere (0 : Vel d) 1
     let w (vs : Vel d) (x : X) := postVel x.1 vs x.2
@@ -34,7 +34,7 @@ private theorem integral_singularCutoffInput_split
     ∀ vs : Vel d, (∫ x, I vs x ∂μ) = (∫ x, N vs x ∂μ) + ∫ x, F vs x ∂μ := by
   intro X w B μ I J E N F
   have hws (vs : Vel d) : Continuous (w vs) := by
-    change Continuous (fun x : Vel d × sphere (0 : Vel d) 1 => postVel x.1 vs x.2)
+    change Continuous (fun x : Vel d × sphere (0 : Vel d) 1 ↦ postVel x.1 vs x.2)
     unfold postVel
     fun_prop
   have hE (vs : Vel d) : MeasurableSet (E vs) :=
@@ -52,7 +52,7 @@ private theorem integral_singularCutoffInput_split
     have hI := h.integrable_cutoff_mul_bounded hd hε hφ hφi vs hD hDle
     have hIc := hI.ofReal (𝕜 := ℂ)
     refine (hIc.mul_bdd (T.continuous.comp (hws vs)).aestronglyMeasurable
-      (ae_of_all _ fun x => SchwartzMap.norm_le_seminorm ℝ T (w vs x))).congr ?_
+      (ae_of_all _ fun x ↦ SchwartzMap.norm_le_seminorm ℝ T (w vs x))).congr ?_
     filter_upwards with x
     rfl
   intro vs
@@ -89,11 +89,11 @@ theorem HasAngularTailBound.enorm_partnerInputDifference_le
     {d : ℕ} {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hforward : IsForwardSupported K)
     (hd : 2 ≤ d) (hs₀ : 0 ≤ s) (hs : s < 1) {r ε : ℝ} (hr : 0 < r) (hε : 0 < ε)
-    {φ : ℝ → ℝ} (hφ : Measurable φ) (hφi : Integrable (fun z : Vel d => (φ ‖z‖ : ℂ)))
+    {φ : ℝ → ℝ} (hφ : Measurable φ) (hφi : Integrable (fun z : Vel d ↦ (φ ‖z‖ : ℂ)))
     {g : Vel d → ℝ} (hg : Measurable g) (H : 𝓢(Vel d, ℝ)) (T : 𝓢(Vel d, ℂ)) :
     ‖partnerInputDifference (K.angularTruncation ε) φ g H T‖ₑ ≤
       relativePairingConst d s C *
-        (eLpNorm (fun z : Vel d => ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖φ ‖z‖‖ₑ) 2 volume *
+        (eLpNorm (fun z : Vel d ↦ ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖φ ‖z‖‖ₑ) 2 volume *
           eLpNorm T 2 volume * eLpNorm g 2 volume) *
         (ENNReal.ofReal (r ^ (2 - 2 * s)) * eLpNorm (fderiv ℝ (fderiv ℝ H)) 2 volume +
           2 * ENNReal.ofReal (r ^ (-2 * s)) * eLpNorm H 2 volume) := by
@@ -108,8 +108,8 @@ theorem HasAngularTailBound.enorm_partnerInputDifference_le
   let E (vs : Vel d) : Set X := {x | ‖w vs x - x.1‖ ≤ r}
   let N (vs : Vel d) := (E vs).indicator (J vs)
   let F (vs : Vel d) := (E vs)ᶜ.indicator (I vs)
-  have hw : Continuous (fun y : Vel d × X => w y.1 y.2) := by
-    change Continuous (fun y : Vel d × Vel d × sphere (0 : Vel d) 1 =>
+  have hw : Continuous (fun y : Vel d × X ↦ w y.1 y.2) := by
+    change Continuous (fun y : Vel d × Vel d × sphere (0 : Vel d) 1 ↦
       postVel y.2.1 y.1 y.2.2)
     unfold postVel
     fun_prop
@@ -117,41 +117,41 @@ theorem HasAngularTailBound.enorm_partnerInputDifference_le
       (∫ x, N vs x ∂μ) + ∫ x, F vs x ∂μ :=
     integral_singularCutoffInput_split h hd hr hε hφ hφi H T vs
   let Y := Vel d × X
-  have hB : Measurable (fun y : Y => B y.1 y.2) := by
-    have hz : Measurable (fun y : Y => y.2.1 - y.1) := measurable_snd.fst.sub measurable_fst
+  have hB : Measurable (fun y : Y ↦ B y.1 y.2) := by
+    have hz : Measurable (fun y : Y ↦ y.2.1 - y.1) := measurable_snd.fst.sub measurable_fst
     apply (hφ.comp hz.norm).mul
     exact (K.measurable_angularTruncation_ang h.measurable_ang ε).comp (by
-      change Measurable (fun y : Vel d × Vel d × sphere (0 : Vel d) 1 =>
+      change Measurable (fun y : Vel d × Vel d × sphere (0 : Vel d) 1 ↦
         ⟪y.2.1 - y.1, (y.2.2 : Vel d)⟫ / ‖y.2.1 - y.1‖)
       fun_prop)
   have hsep : MeasurableSet {y : Y | y.2 ∈ E y.1} :=
     measurableSet_le ((hw.measurable.sub measurable_snd.fst).norm) measurable_const
-  have hJ : Measurable (fun y : Y => J y.1 y.2) := by
+  have hJ : Measurable (fun y : Y ↦ J y.1 y.2) := by
     let D := SchwartzMap.fderivCLM ℝ (Vel d) ℝ H
-    have hm : Measurable (fun y : Y => fderiv ℝ H (w y.1 y.2) (y.2.1 - w y.1 y.2)) := by
-      change Measurable (fun y : Y => D (w y.1 y.2) (y.2.1 - w y.1 y.2))
+    have hm : Measurable (fun y : Y ↦ fderiv ℝ H (w y.1 y.2) (y.2.1 - w y.1 y.2)) := by
+      change Measurable (fun y : Y ↦ D (w y.1 y.2) (y.2.1 - w y.1 y.2))
       exact ((D.continuous.comp hw).clm_apply
         ((continuous_fst.comp continuous_snd).sub hw)).measurable
     exact (hB.mul (((H.continuous.measurable.comp measurable_snd.fst).sub
       (H.continuous.measurable.comp hw.measurable)).sub hm)).smul
       (T.continuous.measurable.comp hw.measurable)
-  have hI : Measurable (fun y : Y => I y.1 y.2) :=
+  have hI : Measurable (fun y : Y ↦ I y.1 y.2) :=
     (hB.mul ((H.continuous.measurable.comp measurable_snd.fst).sub
       (H.continuous.measurable.comp hw.measurable))).smul
       (T.continuous.measurable.comp hw.measurable)
-  have hN : Measurable (fun y : Y => ‖N y.1 y.2‖ₑ) := (hJ.indicator hsep).enorm
-  have hF : Measurable (fun y : Y => ‖F y.1 y.2‖ₑ) := (hI.indicator hsep.compl).enorm
-  have hng : Measurable (fun vs => ‖g vs‖ₑ * ∫⁻ x, ‖N vs x‖ₑ ∂μ) :=
+  have hN : Measurable (fun y : Y ↦ ‖N y.1 y.2‖ₑ) := (hJ.indicator hsep).enorm
+  have hF : Measurable (fun y : Y ↦ ‖F y.1 y.2‖ₑ) := (hI.indicator hsep.compl).enorm
+  have hng : Measurable (fun vs ↦ ‖g vs‖ₑ * ∫⁻ x, ‖N vs x‖ₑ ∂μ) :=
     hg.enorm.mul (hN.lintegral_prod_right' (ν := μ))
   let P := relativePairingConst d s C *
-    (eLpNorm (fun z : Vel d => ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖φ ‖z‖‖ₑ) 2 volume *
+    (eLpNorm (fun z : Vel d ↦ ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖φ ‖z‖‖ₑ) 2 volume *
       eLpNorm T 2 volume * eLpNorm g 2 volume)
   have integral_weighted (Q : Vel d → X → ℂ)
-      (hQ : Measurable (fun y : Y => ‖Q y.1 y.2‖ₑ)) (vs : Vel d) :
+      (hQ : Measurable (fun y : Y ↦ ‖Q y.1 y.2‖ₑ)) (vs : Vel d) :
       ‖g vs‖ₑ * (∫⁻ x, ‖Q vs x‖ₑ ∂μ) =
         ∫⁻ v, ∫⁻ σ : sphere (0 : Vel d) 1, ‖g vs‖ₑ * ‖Q vs (v, σ)‖ₑ ∂sphereMeasure d := by
-    have harg : Measurable (fun x : X => (vs, x)) := measurable_const.prodMk measurable_id
-    have hm : Measurable (fun x : X => ‖Q vs x‖ₑ) := hQ.comp harg
+    have harg : Measurable (fun x : X ↦ (vs, x)) := measurable_const.prodMk measurable_id
+    have hm : Measurable (fun x : X ↦ ‖Q vs x‖ₑ) := hQ.comp harg
     rw [← lintegral_const_mul _ hm]
     exact lintegral_prod _ (measurable_const.mul hm).aemeasurable
   have nearIntegral := lintegral_congr (μ := volume) (integral_weighted N hN)
@@ -192,7 +192,7 @@ theorem HasAngularTailBound.enorm_partnerInputDifference_le
     have he : (∫⁻ vs, ∫⁻ v, ∫⁻ σ : sphere (0 : Vel d) 1,
         ‖g vs‖ₑ * ‖N vs (v, σ)‖ₑ ∂sphereMeasure d) =
         ∫⁻ vs, ∫⁻ v, ∫⁻ σ : sphere (0 : Vel d) 1, L vs v σ ∂sphereMeasure d :=
-      lintegral_congr fun vs => lintegral_congr fun v => lintegral_congr (hpoint vs v)
+      lintegral_congr fun vs ↦ lintegral_congr fun v ↦ lintegral_congr (hpoint vs v)
     rw [he]
     exact hle.trans_eq (by simp only [P, Function.comp_apply]; ac_rfl)
   have hf : (∫⁻ vs, ‖g vs‖ₑ * ∫⁻ x, ‖F vs x‖ₑ ∂μ) ≤
@@ -231,13 +231,13 @@ theorem HasAngularTailBound.enorm_partnerInputDifference_le
     have he : (∫⁻ vs, ∫⁻ v, ∫⁻ σ : sphere (0 : Vel d) 1,
         ‖g vs‖ₑ * ‖F vs (v, σ)‖ₑ ∂sphereMeasure d) =
         ∫⁻ vs, ∫⁻ v, ∫⁻ σ : sphere (0 : Vel d) 1, L vs v σ ∂sphereMeasure d :=
-      lintegral_congr fun vs => lintegral_congr fun v => lintegral_congr (hpoint vs v)
+      lintegral_congr fun vs ↦ lintegral_congr fun v ↦ lintegral_congr (hpoint vs v)
     rw [he]
     exact hle.trans_eq (by simp only [P, Function.comp_apply]; ac_rfl)
   change ‖∫ vs, g vs • ∫ x, I vs x ∂μ‖ₑ ≤ _
   calc
     _ ≤ ∫⁻ vs, ‖g vs‖ₑ * ((∫⁻ x, ‖N vs x‖ₑ ∂μ) + ∫⁻ x, ‖F vs x‖ₑ ∂μ) := by
-      refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun vs => ?_)
+      refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun vs ↦ ?_)
       rw [hsplit, enorm_smul]
       exact mul_le_mul' (le_refl _) ((enorm_add_le _ _).trans
         (add_le_add (enorm_integral_le_lintegral_enorm _) (enorm_integral_le_lintegral_enorm _)))

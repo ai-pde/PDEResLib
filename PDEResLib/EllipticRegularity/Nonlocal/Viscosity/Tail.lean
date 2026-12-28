@@ -25,38 +25,38 @@ local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-- `δ(c − 16|·|², x, y) = −32|y|²`. -/
 theorem secondDiff_paraboloid (c : ℝ) (x y : E) :
-    secondDiff (fun z => c - 16 * ‖z‖ ^ 2) x y = -32 * ‖y‖ ^ 2 := by
+    secondDiff (fun z ↦ c - 16 * ‖z‖ ^ 2) x y = -32 * ‖y‖ ^ 2 := by
   simp only [secondDiff]
   rw [norm_add_sq_real, norm_sub_sq_real]; ring
 
 /-- The bound `b(y) = 32 |y|²` on `B_1`, `2` outside, has
 `(2 − σ) ∫ b |y|^{−d−σ} ≤ d |B_1| (32 + 4/σ₀)`. -/
 theorem integral_tailBound_le (hd : 0 < d) {σ₀ σ : ℝ} (hσ₀ : 0 < σ₀) (hσ : σ₀ ≤ σ) (hσ2 : σ < 2) :
-    Integrable (fun y : E => (ball (0 : E) 1).indicator (fun y => 32 * ‖y‖ ^ 2) y * nlKernel d σ y +
-      (ball (0 : E) 1)ᶜ.indicator (fun _ => (2 : ℝ)) y * nlKernel d σ y) ∧
-    (2 - σ) * ∫ y : E, ((ball (0 : E) 1).indicator (fun y => 32 * ‖y‖ ^ 2) y * nlKernel d σ y +
-      (ball (0 : E) 1)ᶜ.indicator (fun _ => (2 : ℝ)) y * nlKernel d σ y) ≤
+    Integrable (fun y : E ↦ (ball (0 : E) 1).indicator (fun y ↦ 32 * ‖y‖ ^ 2) y * nlKernel d σ y +
+      (ball (0 : E) 1)ᶜ.indicator (fun _ ↦ (2 : ℝ)) y * nlKernel d σ y) ∧
+    (2 - σ) * ∫ y : E, ((ball (0 : E) 1).indicator (fun y ↦ 32 * ‖y‖ ^ 2) y * nlKernel d σ y +
+      (ball (0 : E) 1)ᶜ.indicator (fun _ ↦ (2 : ℝ)) y * nlKernel d σ y) ≤
       d * volume.real (ball (0 : E) 1) * (32 + 4 / σ₀) := by
   have hσ0 : 0 < σ := hσ₀.trans_le hσ
-  have h1 : Integrable (fun y : E => (ball (0 : E) 1).indicator (fun y => 32 * ‖y‖ ^ 2) y *
+  have h1 : Integrable (fun y : E ↦ (ball (0 : E) 1).indicator (fun y ↦ 32 * ‖y‖ ^ 2) y *
       nlKernel d σ y) := by
     have := MeasureTheory.IntegrableOn.integrable_indicator
       ((integrableOn_ball_kernel_sq hd hσ2 one_pos).const_mul 32) measurableSet_ball
-    refine this.congr (.of_forall fun y => ?_)
+    refine this.congr (.of_forall fun y ↦ ?_)
     by_cases hy : y ∈ ball (0 : E) 1 <;> simp [hy, mul_assoc]
-  have h2 : Integrable (fun y : E => (ball (0 : E) 1)ᶜ.indicator (fun _ => (2 : ℝ)) y *
+  have h2 : Integrable (fun y : E ↦ (ball (0 : E) 1)ᶜ.indicator (fun _ ↦ (2 : ℝ)) y *
       nlKernel d σ y) := by
     have := MeasureTheory.IntegrableOn.integrable_indicator
       ((integrableOn_compl_ball_kernel hd hσ0 one_pos).const_mul 2) measurableSet_ball.compl
-    refine this.congr (.of_forall fun y => ?_)
+    refine this.congr (.of_forall fun y ↦ ?_)
     by_cases hy : y ∈ (ball (0 : E) 1)ᶜ <;> simp [hy]
   refine ⟨h1.add h2, ?_⟩
   rw [integral_add h1 h2]
-  have e1 : ∫ y : E, (ball (0 : E) 1).indicator (fun y => 32 * ‖y‖ ^ 2) y * nlKernel d σ y =
+  have e1 : ∫ y : E, (ball (0 : E) 1).indicator (fun y ↦ 32 * ‖y‖ ^ 2) y * nlKernel d σ y =
       32 * ∫ y in ball (0 : E) 1, ‖y‖ ^ 2 * nlKernel d σ y := by
     rw [← integral_const_mul, ← integral_indicator measurableSet_ball]
     congr 1; funext y; by_cases hy : y ∈ ball (0 : E) 1 <;> simp [hy, mul_assoc]
-  have e2 : ∫ y : E, (ball (0 : E) 1)ᶜ.indicator (fun _ => (2 : ℝ)) y * nlKernel d σ y =
+  have e2 : ∫ y : E, (ball (0 : E) 1)ᶜ.indicator (fun _ ↦ (2 : ℝ)) y * nlKernel d σ y =
       2 * ∫ y in (ball (0 : E) 1)ᶜ, nlKernel d σ y := by
     rw [← integral_const_mul, ← integral_indicator measurableSet_ball.compl]
     congr 1; funext y; by_cases hy : y ∈ (ball (0 : E) 1)ᶜ <;> simp [hy]
@@ -85,18 +85,18 @@ variable (d) in
 theorem exists_tail_point (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL : lam ≤ Lam)
     (hσ₀ : 0 < σ₀) :
     ∃ C₁ : ℝ, 0 < C₁ ∧ ∀ σ, σ₀ ≤ σ → σ < 2 → ∀ (C₀ : ℝ) (u : E → ℝ), C₀ ≤ 1 →
-      (∀ x, 0 ≤ u x) → IsNonlocalPucciSuper σ lam Lam (fun _ => C₀) (ball 0 1) u → u 0 ≤ 1 →
+      (∀ x, 0 ≤ u x) → IsNonlocalPucciSuper σ lam Lam (fun _ ↦ C₀) (ball 0 1) u → u 0 ≤ 1 →
       ∃ x₁ : E, ‖x₁‖ ≤ 1 / 4 ∧ ENNReal.ofReal (2 - σ) *
         ∫⁻ y, ENNReal.ofReal (max (u (x₁ + y) - 2) 0 * nlKernel d σ y) ≤ ENNReal.ofReal C₁ := by
   classical
   set A : ℝ := d * volume.real (ball (0 : E) 1) * (32 + 4 / σ₀)
   have hA : 0 ≤ A := by have := volume_real_ball_pos d; positivity
   have hL : 0 < Lam := hl.trans_le hlL
-  refine ⟨(1 + Lam * A) / lam, by positivity, fun σ hσ hσ2 C₀ u hC₀ hu0 hu hu00 => ?_⟩
+  refine ⟨(1 + Lam * A) / lam, by positivity, fun σ hσ hσ2 C₀ u hC₀ hu0 hu hu00 ↦ ?_⟩
   have hσ0 : 0 < σ := hσ₀.trans_le hσ
   have h2σ : 0 < 2 - σ := by linarith
   -- minimize `u + 16|x|²` on `B̄_{1/4}`
-  have hcont : ContinuousOn (fun x : E => u x + 16 * ‖x‖ ^ 2) (closedBall 0 (1 / 4)) :=
+  have hcont : ContinuousOn (fun x : E ↦ u x + 16 * ‖x‖ ^ 2) (closedBall 0 (1 / 4)) :=
     (hu.2.1.mono (closedBall_subset_ball (by norm_num))).add (by fun_prop)
   obtain ⟨x₁, hx₁, hmin⟩ := (isCompact_closedBall (0 : E) (1 / 4)).exists_isMinOn
     (nonempty_closedBall.2 (by norm_num)) hcont
@@ -106,8 +106,8 @@ theorem exists_tail_point (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL
     simp only [mem_setOf_eq, norm_zero] at this
     linarith
   have hx₁' : ‖x₁‖ ≤ 1 / 4 := mem_closedBall_zero_iff.1 hx₁
-  set P : E → ℝ := fun z => c - 16 * ‖z‖ ^ 2
-  have hPu : ∀ z, P z ≤ u z := fun z => by
+  set P : E → ℝ := fun z ↦ c - 16 * ‖z‖ ^ 2
+  have hPu : ∀ z, P z ≤ u z := fun z ↦ by
     by_cases hz : z ∈ closedBall (0 : E) (1 / 4)
     · have := hmin hz; simp only [mem_setOf_eq] at this; simp only [P]; linarith
     · rw [mem_closedBall_zero_iff, not_le] at hz
@@ -120,7 +120,7 @@ theorem exists_tail_point (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL
     (hu.2.1.continuousAt (isOpen_ball.mem_nhds hx₁1)) 1 one_pos
   set η' := min η (1 / 2)
   have hη' : 0 < η' := lt_min hη (by norm_num)
-  have hsmall : ∀ y : E, ‖y‖ < η' → u (x₁ + y) < 2 := fun y hy => by
+  have hsmall : ∀ y : E, ‖y‖ < η' → u (x₁ + y) < 2 := fun y hy ↦ by
     have := hηu (x := x₁ + y) (by
       rw [dist_eq_norm, add_sub_cancel_left]; exact hy.trans_le (min_le_left _ _))
     rw [Real.dist_eq, abs_lt] at this; linarith
@@ -129,19 +129,19 @@ theorem exists_tail_point (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL
     rw [dist_zero_right]; linarith [min_le_right η (1 / 2)])
   have hPcd : ContDiff ℝ 2 P := contDiff_const.sub (contDiff_const.mul (contDiff_norm_sq ℝ))
   have htest := hu.2.2 x₁ hx₁1 N isOpen_ball (mem_ball_self hη') hNsub P hPcd.contDiffOn
-    (by simp only [P, hc_def]; ring) (fun y _ => hPu y)
+    (by simp only [P, hc_def]; ring) (fun y _ ↦ hPu y)
   set V := N.piecewise P u
-  have hVP : ∀ z, P z ≤ V z := fun z => by
+  have hVP : ∀ z, P z ≤ V z := fun z ↦ by
     by_cases hz : z ∈ N
     · simp only [V, piecewise_eq_of_mem _ _ _ hz]; rfl
     · simp only [V, piecewise_eq_of_notMem _ _ _ hz]; exact hPu z
   have hVx : V x₁ = P x₁ := piecewise_eq_of_mem _ _ _ (mem_ball_self hη')
-  have hδ1 : ∀ y, -32 * ‖y‖ ^ 2 ≤ secondDiff V x₁ y := fun y => by
+  have hδ1 : ∀ y, -32 * ‖y‖ ^ 2 ≤ secondDiff V x₁ y := fun y ↦ by
     rw [← secondDiff_paraboloid c x₁ y]
     simp only [secondDiff]
     rw [hVx]; linarith [hVP (x₁ + y), hVP (x₁ - y)]
   have hfar : ∀ y : E, η' ≤ ‖y‖ → V (x₁ + y) = u (x₁ + y) ∧ V (x₁ - y) = u (x₁ - y) :=
-    fun y hy => by
+    fun y hy ↦ by
       have h1 : x₁ + y ∉ N := by
         rw [mem_ball, dist_eq_norm, add_sub_cancel_left, not_lt]; exact hy
       have h2 : x₁ - y ∉ N := by
@@ -149,15 +149,15 @@ theorem exists_tail_point (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL
       simp only [V, piecewise_eq_of_notMem _ _ _ h1, piecewise_eq_of_notMem _ _ _ h2, and_self]
   have hVx' : V x₁ = u x₁ := by rw [hVx]; simp only [P, hc_def]; ring
   -- the pointwise lower bound for the integrand
-  set g : E → ℝ := fun y => max (u (x₁ + y) - 2) 0
-  set b : E → ℝ := fun y => (ball (0 : E) 1).indicator (fun y => 32 * ‖y‖ ^ 2) y * nlKernel d σ y +
-      (ball (0 : E) 1)ᶜ.indicator (fun _ => (2 : ℝ)) y * nlKernel d σ y
-  set F : E → ℝ := fun y => pucciMinusFn lam Lam (secondDiff V x₁ y) * nlKernel d σ y
-  have hlow : ∀ y, lam * (g y * nlKernel d σ y) - Lam * b y ≤ F y := fun y => by
+  set g : E → ℝ := fun y ↦ max (u (x₁ + y) - 2) 0
+  set b : E → ℝ := fun y ↦ (ball (0 : E) 1).indicator (fun y ↦ 32 * ‖y‖ ^ 2) y * nlKernel d σ y +
+      (ball (0 : E) 1)ᶜ.indicator (fun _ ↦ (2 : ℝ)) y * nlKernel d σ y
+  set F : E → ℝ := fun y ↦ pucciMinusFn lam Lam (secondDiff V x₁ y) * nlKernel d σ y
+  have hlow : ∀ y, lam * (g y * nlKernel d σ y) - Lam * b y ≤ F y := fun y ↦ by
     have hk := nlKernel_nonneg σ y
     -- `δV ≥ −β` with `β = 32|y|²` on `B_1`, `2` outside
-    set β : ℝ := (ball (0 : E) 1).indicator (fun y => 32 * ‖y‖ ^ 2) y +
-      (ball (0 : E) 1)ᶜ.indicator (fun _ => (2 : ℝ)) y
+    set β : ℝ := (ball (0 : E) 1).indicator (fun y ↦ 32 * ‖y‖ ^ 2) y +
+      (ball (0 : E) 1)ᶜ.indicator (fun _ ↦ (2 : ℝ)) y
     have hβ : 0 ≤ β := by
       simp only [β]; by_cases hy : y ∈ ball (0 : E) 1 <;> simp [hy]
     have hbβ : b y = β * nlKernel d σ y := by simp only [b, β]; ring
@@ -195,7 +195,7 @@ theorem exists_tail_point (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL
       _ ≤ F y := mul_le_mul_of_nonneg_right hm hk
   -- integrability
   have hFint : Integrable F := by
-    have hPM : ∀ y ∈ N, |P y| ≤ 17 := fun y hy => by
+    have hPM : ∀ y ∈ N, |P y| ≤ 17 := fun y hy ↦ by
       have : ‖y‖ ≤ 1 := by
         rw [mem_ball, dist_eq_norm] at hy
         linarith [norm_sub_norm_le y x₁, min_le_right η (1 / 2)]
@@ -208,11 +208,11 @@ theorem exists_tail_point (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL
     (continuous_id.max continuous_const).comp_aestronglyMeasurable
       ((hu.1.aestronglyMeasurable.comp_measurePreserving
         (measurePreserving_add_left volume x₁)).sub aestronglyMeasurable_const)
-  have hgk0 : ∀ y, 0 ≤ g y * nlKernel d σ y := fun y =>
+  have hgk0 : ∀ y, 0 ≤ g y * nlKernel d σ y := fun y ↦
     mul_nonneg (le_max_right _ _) (nlKernel_nonneg σ y)
-  have hgint : Integrable (fun y => g y * nlKernel d σ y) := by
+  have hgint : Integrable (fun y ↦ g y * nlKernel d σ y) := by
     refine ((hFint.add (hbint.const_mul Lam)).const_mul lam⁻¹).mono'
-      (hgm.mul (measurable_nlKernel σ).aestronglyMeasurable) (.of_forall fun y => ?_)
+      (hgm.mul (measurable_nlKernel σ).aestronglyMeasurable) (.of_forall fun y ↦ ?_)
     rw [Real.norm_of_nonneg (hgk0 y)]
     have := hlow y
     simp only [Pi.add_apply]
@@ -222,9 +222,9 @@ theorem exists_tail_point (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL
   have hineq : (2 - σ) * ∫ y, g y * nlKernel d σ y ≤ (1 + Lam * A) / lam := by
     have h1 : lam * (∫ y, g y * nlKernel d σ y) ≤ (∫ y, F y) + Lam * ∫ y, b y := by
       have := integral_mono (hgint.const_mul lam) (hFint.add (hbint.const_mul Lam))
-        fun y => by have := hlow y; simp only [Pi.add_apply]; linarith
+        fun y ↦ by have := hlow y; simp only [Pi.add_apply]; linarith
       rw [integral_const_mul, integral_add' hFint (hbint.const_mul Lam)] at this
-      have e : ∫ y, (fun y => Lam * b y) y = Lam * ∫ y, b y := integral_const_mul _ _
+      have e : ∫ y, (fun y ↦ Lam * b y) y = Lam * ∫ y, b y := integral_const_mul _ _
       linarith
     have h2 : (2 - σ) * ∫ y, F y ≤ 1 := htest.trans hC₀
     rw [le_div_iff₀ hl]
@@ -258,7 +258,7 @@ theorem lintegral_shift_le (hd : 0 < d) {σ : ℝ} (hσ0 : 0 ≤ σ) (hσ2 : σ 
     have h2 := (measurePreserving_add_left (volume : Measure E) (x - x₁)).quasiMeasurePreserving
       |>.ae this
     exact h2
-  refine lintegral_mono_ae (hne.mono fun y hy => ?_)
+  refine lintegral_mono_ae (hne.mono fun y hy ↦ ?_)
   by_cases hyρ : ‖y‖ < ρ
   · rw [ENNReal.ofReal_of_nonpos (mul_nonpos_of_nonpos_of_nonneg (hvan y hyρ)
       (nlKernel_nonneg σ y))]

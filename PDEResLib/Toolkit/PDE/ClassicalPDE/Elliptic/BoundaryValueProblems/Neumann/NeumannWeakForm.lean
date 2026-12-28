@@ -45,14 +45,14 @@ theorem integral_boundaryMeasure_mul_inner_gradient_eq (hΩ : IsOpen Ω) (hb : I
     (InnerProductSpace.toDual ℝ E).symm.continuous.comp_continuousOn
       (hψ.continuousOn_fderiv_of_isOpen hO le_rfl)
   have hK := hb.isCompact_closure
-  have h1 : IntegrableOn (fun x => ⟪gradient u x, gradient ψ x⟫) Ω :=
+  have h1 : IntegrableOn (fun x ↦ ⟪gradient u x, gradient ψ x⟫) Ω :=
     (((hgradu.inner (𝕜 := ℝ) hgradψ).mono hΩO).integrableOn_compact hK).mono_set subset_closure
-  have h2 : IntegrableOn (fun x => (f x - ⟪B x, gradient u x⟫ - c x * u x) * ψ x) Ω :=
+  have h2 : IntegrableOn (fun x ↦ (f x - ⟪B x, gradient u x⟫ - c x * u x) * ψ x) Ω :=
     (((((hf.fun_sub (hB.inner (𝕜 := ℝ) hgradu)).fun_sub (hc.fun_mul hu.continuousOn)).fun_mul
       hψ.continuousOn).mono
       hΩO).integrableOn_compact hK).mono_set subset_closure
   rw [← hG, ← integral_add h1 h2]
-  refine setIntegral_congr_fun hΩ.measurableSet fun x hx => ?_
+  refine setIntegral_congr_fun hΩ.measurableSet fun x hx ↦ ?_
   have h := heq x hx
   have hlap : Δ u x = f x - ⟪B x, gradient u x⟫ - c x * u x := by linarith
   rw [hlap, real_inner_comm (gradient u x) (gradient ψ x)]
@@ -72,7 +72,7 @@ theorem neumann_weak_form (hΩ : IsOpen Ω) (hb : IsBounded Ω)
         ∫ x in Ω, (f x - ⟪B x, gradient u x⟫ - c x * u x) * ψ x =
       ∫ x, g x * ψ x ∂PDEResLib.boundaryMeasure Ω := by
   rw [← integral_boundaryMeasure_mul_inner_gradient_eq hΩ hb hC1 hO hΩO hu hψ hB hc hf heq]
-  refine setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx => ?_
+  refine setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ ?_
   rw [hg x hx, mul_comm]
 
 /-- **Flux compatibility**: `∫_{∂Ω} g dS = ∫_Ω (f − ⟨B,∇u⟩ − cu) dx` (the weak form with
@@ -85,9 +85,9 @@ theorem neumann_compatibility_general (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (heq : ∀ x ∈ Ω, Δ u x + ⟪B x, gradient u x⟫ + c x * u x = f x)
     (hg : ∀ x ∈ frontier Ω, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ = g x) :
     ∫ x, g x ∂PDEResLib.boundaryMeasure Ω = ∫ x in Ω, (f x - ⟪B x, gradient u x⟫ - c x * u x) := by
-  have h := neumann_weak_form hΩ hb hC1 hO hΩO hu (ψ := fun _ => (1 : ℝ)) contDiffOn_const
+  have h := neumann_weak_form hΩ hb hC1 hO hΩO hu (ψ := fun _ ↦ (1 : ℝ)) contDiffOn_const
     hB hc hf heq hg
-  have hgrad1 : ∀ x, gradient (fun _ : E => (1 : ℝ)) x = 0 := fun x => gradient_fun_const x 1
+  have hgrad1 : ∀ x, gradient (fun _ : E ↦ (1 : ℝ)) x = 0 := fun x ↦ gradient_fun_const x 1
   simp only [hgrad1, inner_zero_right, integral_zero, zero_add, mul_one] at h
   exact h.symm
 
@@ -97,10 +97,10 @@ theorem neumann_compatibility_general (hΩ : IsOpen Ω) (hb : IsBounded Ω)
 noncomputable def northPole : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 2 1
 
 omit [MeasurableSpace E] [BorelSpace E] in
-theorem laplacian_inner_const (e x : E) : Δ (fun y => ⟪e, y⟫) x = 0 := by
-  rw [← PDEResLib.trace_fderiv_gradient_eq_laplacian (u := fun y : E => ⟪e, y⟫)
+theorem laplacian_inner_const (e x : E) : Δ (fun y ↦ ⟪e, y⟫) x = 0 := by
+  rw [← PDEResLib.trace_fderiv_gradient_eq_laplacian (u := fun y : E ↦ ⟪e, y⟫)
     (innerSL ℝ e).contDiff.contDiffAt]
-  have : gradient (fun y : E => ⟪e, y⟫) = fun _ => e :=
+  have : gradient (fun y : E ↦ ⟪e, y⟫) = fun _ ↦ e :=
     funext (PDEResLib.Laplace.gradient_inner_left e)
   rw [this, fderiv_fun_const]
   simp
@@ -118,9 +118,9 @@ theorem normalDerivative_not_determined :
       (∀ x ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1, Δ u₁ x = 0) ∧
       ∃ x ∈ frontier (Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1),
         ⟪gradient u₀ x, x⟫ ≠ ⟪gradient u₁ x, x⟫ := by
-  refine ⟨fun _ => 0, fun y => ⟪northPole, y⟫, contDiffOn_const,
-    (innerSL ℝ northPole).contDiff.contDiffOn, fun x _ => by simp,
-    fun x _ => laplacian_inner_const northPole x, northPole, ?_, ?_⟩
+  refine ⟨fun _ ↦ 0, fun y ↦ ⟪northPole, y⟫, contDiffOn_const,
+    (innerSL ℝ northPole).contDiff.contDiffOn, fun x _ ↦ by simp,
+    fun x _ ↦ laplacian_inner_const northPole x, northPole, ?_, ?_⟩
   · rw [frontier_ball 0 one_ne_zero, mem_sphere_zero_iff_norm]
     exact norm_northPole
   · rw [gradient_fun_const, PDEResLib.Laplace.gradient_inner_left, inner_zero_left,

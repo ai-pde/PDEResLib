@@ -29,14 +29,14 @@ theorem tsum_weighted_shift_mul_sq_le (a b c : ℕ → ℝ≥0∞) :
   let P := (∑' j, a j ^ 2) * ∑' j, b j ^ 2
   have hshift (k : ℕ) : (∑' j, a j * b (j + k)) ≤ P ^ (1 / 2 : ℝ) := by
     have hb := tsum_comp_le_tsum_of_injective
-      (f := fun j : ℕ => j + k) (fun _ _ h => Nat.add_right_cancel h) (fun j => b j ^ 2)
-    have hd := (tsum_mul_sq_le a (fun j => b (j + k))).trans (mul_le_mul_right hb _)
+      (f := fun j : ℕ ↦ j + k) (fun _ _ h ↦ Nat.add_right_cancel h) (fun j ↦ b j ^ 2)
+    have hd := (tsum_mul_sq_le a (fun j ↦ b (j + k))).trans (mul_le_mul_right hb _)
     refine (ENNReal.pow_le_pow_left_iff two_ne_zero).1 (hd.trans_eq ?_)
     rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
     norm_num [P]
   calc
     _ ≤ (∑' k, c k * P ^ (1 / 2 : ℝ)) ^ 2 :=
-      ENNReal.pow_le_pow_left (ENNReal.tsum_le_tsum fun k => mul_le_mul_right (hshift k) _)
+      ENNReal.pow_le_pow_left (ENNReal.tsum_le_tsum fun k ↦ mul_le_mul_right (hshift k) _)
     _ = _ := by
       rw [ENNReal.tsum_mul_right, mul_pow]
       have hP : (P ^ (1 / 2 : ℝ)) ^ (2 : ℕ) = P := by
@@ -57,15 +57,15 @@ theorem tsum_sum_finite_windows_sq_le (a : ℕ → ℝ≥0∞) (S T : ℕ → Fi
     exact h.trans (mul_le_mul_left (by exact_mod_cast hS i) _)
   have hcol (j : ℕ) :
       ∑' i, (if j ∈ S i then a j ^ 2 else 0) ≤ (N : ℝ≥0∞) * a j ^ 2 := by
-    rw [tsum_eq_sum (s := T j) fun i hi => if_neg (fun hj => hi (hmem i j hj))]
+    rw [tsum_eq_sum (s := T j) fun i hi ↦ if_neg (fun hj ↦ hi (hmem i j hj))]
     calc
-      _ ≤ ∑ i ∈ T j, a j ^ 2 := Finset.sum_le_sum fun i _ => by split_ifs <;> simp
+      _ ≤ ∑ i ∈ T j, a j ^ 2 := Finset.sum_le_sum fun i _ ↦ by split_ifs <;> simp
       _ = ((T j).card : ℝ≥0∞) * a j ^ 2 := by rw [Finset.sum_const, nsmul_eq_mul]
       _ ≤ _ := mul_le_mul_left (by exact_mod_cast hT j) _
   have he (i : ℕ) :
       (∑ j ∈ S i, a j ^ 2) = ∑' j, (if j ∈ S i then a j ^ 2 else 0) := by
-    rw [tsum_eq_sum (s := S i) fun j hj => if_neg hj]
-    exact Finset.sum_congr rfl fun j hj => (if_pos hj).symm
+    rw [tsum_eq_sum (s := S i) fun j hj ↦ if_neg hj]
+    exact Finset.sum_congr rfl fun j hj ↦ (if_pos hj).symm
   calc
     _ ≤ ∑' i, (M : ℝ≥0∞) * ∑ j ∈ S i, a j ^ 2 := ENNReal.tsum_le_tsum hrow
     _ = (M : ℝ≥0∞) * ∑' j, ∑' i, (if j ∈ S i then a j ^ 2 else 0) := by

@@ -50,17 +50,17 @@ theorem exists_contDiff_ae_eq_of_local_frontier {m : ℕ∞} {Ω : Opens E}
   have hfc : IsCompact (frontier (Ω : Set E)) :=
     Metric.isCompact_of_isClosed_isBounded isClosed_frontier
       (hb.closure.subset frontier_subset_closure)
-  obtain ⟨t, ht⟩ := hfc.elim_finite_subcover (fun x : frontier (Ω : Set E) => V x)
-    (fun x => hVo x x.2) fun x hx => mem_iUnion.2 ⟨⟨x, hx⟩, hxV x hx⟩
+  obtain ⟨t, ht⟩ := hfc.elim_finite_subcover (fun x : frontier (Ω : Set E) ↦ V x)
+    (fun x ↦ hVo x x.2) fun x hx ↦ mem_iUnion.2 ⟨⟨x, hx⟩, hxV x hx⟩
   obtain ⟨ψ, hψd, -, -, hψ1, hψ0, hψi⟩ := exists_smooth_partition_of_frontier_subset hb
-    (fun i : t => V (i : frontier (Ω : Set E))) (fun i => hVo _ i.1.2)
-    fun x hx => by
+    (fun i : t ↦ V (i : frontier (Ω : Set E))) (fun i ↦ hVo _ i.1.2)
+    fun x hx ↦ by
       obtain ⟨i, hi, hxi⟩ := mem_iUnion₂.1 (ht hx)
       exact mem_iUnion.2 ⟨⟨i, hi⟩, hxi⟩
-  have hψm : ∀ o, ContDiff ℝ m (ψ o) := fun o => (hψd o).of_le (by exact_mod_cast le_top)
+  have hψm : ∀ o, ContDiff ℝ m (ψ o) := fun o ↦ (hψd o).of_le (by exact_mod_cast le_top)
   have hΩi : interior (Ω : Set E) = Ω := Ω.isOpen.interior_eq
-  set w : Option t → E → G := fun o => o.elim g₀ fun i => g (i : frontier (Ω : Set E))
-  refine ⟨fun y => ∑ o, ψ o y • w o y, ContDiff.sum fun o _ => ?_, ?_⟩
+  set w : Option t → E → G := fun o ↦ o.elim g₀ fun i ↦ g (i : frontier (Ω : Set E))
+  refine ⟨fun y ↦ ∑ o, ψ o y • w o y, ContDiff.sum fun o _ ↦ ?_, ?_⟩
   · rcases o with _ | i
     · exact contDiff_smul_of_tsupport_subset (hψm none) Ω.isOpen (hψ0.trans hΩi.subset) hg₀
     · exact contDiff_smul_of_tsupport_subset (hψm (some i)) (hVo _ i.1.2) (hψi i) (hg _ i.1.2)
@@ -78,10 +78,10 @@ theorem exists_contDiff_ae_eq_of_local_frontier {m : ℕ∞} {Ω : Opens E}
         by_cases hyV : y ∈ V x
         · simp only [w, Option.elim_some]
           rw [hy ⟨hyΩ, hyV⟩]
-        · rw [image_eq_zero_of_notMem_tsupport fun h => hyV (hψi i h), zero_smul, zero_smul]
+        · rw [image_eq_zero_of_notMem_tsupport fun h ↦ hyV (hψi i h), zero_smul, zero_smul]
     filter_upwards [ae_all_iff.2 hterm, ae_restrict_mem Ω.isOpen.measurableSet] with y hy hyΩ
     calc u y = (∑ o, ψ o y) • u y := by rw [hψ1 y (subset_closure hyΩ), one_smul]
-      _ = ∑ o, ψ o y • w o y := by rw [Finset.sum_smul]; exact Finset.sum_congr rfl fun o _ => hy o
+      _ = ∑ o, ψ o y • w o y := by rw [Finset.sum_smul]; exact Finset.sum_congr rfl fun o _ ↦ hy o
 
 variable [μ.IsAddHaarMeasure] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   [FiniteDimensional ℝ F]
@@ -100,7 +100,7 @@ theorem exists_contDiff_ae_eq_of_forall_memWkp_of_local_frontier {m : ℕ∞} {�
   rcases Nat.eq_zero_or_pos (finrank ℝ E) with h0 | hn
   · haveI : Subsingleton E := Module.finrank_zero_iff.1 h0
     refine ⟨u, ?_, ae_eq_refl _⟩
-    have e : u = fun _ => u 0 := funext fun x => congrArg u (Subsingleton.elim x 0)
+    have e : u = fun _ ↦ u 0 := funext fun x ↦ congrArg u (Subsingleton.elim x 0)
     rw [e]
     exact contDiffOn_const
   · obtain ⟨g, hg, hug⟩ := exists_contDiffOn_infty_ae_eq hu hp hn

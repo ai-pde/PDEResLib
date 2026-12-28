@@ -22,7 +22,7 @@ local notation "V" => Vel 3
 local notation "S" => 𝓢(V, ℝ)
 local notation "Z" => (V × V) × sphere (0 : V) 1
 local notation "U" => gaussianLocalized (1 / 40) (by norm_num)
-local notation "N₂" => fun (f : V → ℝ) => eLpNorm f 2 volume
+local notation "N₂" => fun (f : V → ℝ) ↦ eLpNorm f 2 volume
 
 /-- The localized test L² norm is controlled by the non-isotropic norm. -/
 theorem NonCutoff.IsPowerLawNonCutoff.exists_L2_gaussianLocalized_le
@@ -34,7 +34,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_L2_gaussianLocalized_le
     3 0 (γ + 2 * s) (ρ := 1 / 40) (by norm_num)
   obtain ⟨D, hD, hW⟩ := hK.exists_weightedVelocityEnergy_le
   refine ⟨(C * D) ^ (1 / 2 : ℝ), ENNReal.rpow_ne_top_of_nonneg (by norm_num) (by finiteness),
-    fun f => ?_⟩
+    fun f ↦ ?_⟩
   have h₂ : weightedVelocityEnergy 0 (U f) ≤ C * weightedVelocityEnergy (γ + 2 * s) f := by
     simp only [weightedVelocityEnergy, gaussianLocalized_apply]
     exact hbnd f
@@ -53,12 +53,12 @@ private theorem AMUXY.JFA.exists_gaussianLocalized_L1_add_L2_le (p : ℝ) :
         D * weightedVelocityEnergy p f ^ (1 / 2 : ℝ) := by
   obtain ⟨D, hD, h⟩ := exists_eLpNorm_maxwellianPower_mul_le
     (d := 3) (1 / 40) (by norm_num) (p / 2)
-  refine ⟨D, hD, fun f => ?_⟩
+  refine ⟨D, hD, fun f ↦ ?_⟩
   have he (q : ℝ≥0∞) :
       eLpNorm ((U f).postcompCLM Complex.ofRealCLM) q volume = eLpNorm (U f : V → ℝ) q volume :=
     eLpNorm_congr_norm_ae ((U f).postcompCLM Complex.ofRealCLM).continuous.aestronglyMeasurable
       (U f).continuous.aestronglyMeasurable
-      (ae_of_all _ fun v => by simp [SchwartzMap.postcompCLM_apply])
+      (ae_of_all _ fun v ↦ by simp [SchwartzMap.postcompCLM_apply])
   simpa only [← gaussianLocalized_postcomp_ofReal, he,
     eLpNorm_two_bracket_mul_eq _ f.continuous.aestronglyMeasurable,
     weightedVelocityEnergy, show 2 * (p / 2) = p by ring] using h f
@@ -75,7 +75,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_gaussianLocalized_sobolev_le_of_pos
   obtain ⟨A, hA, h⟩ := exists_enorm_sq_ofSchwartz_maxwellianPower_le_nonIsotropicEnergy
     K hK.s_pos hK.s_lt_one hK.neg_three_lt_gamma hb₀ hK.forward_supported hK.measurable_angular
     hK.angular_mass_finite hK.kinetic_power hlimit a ha
-  refine ⟨A ^ (1 / 2 : ℝ), ENNReal.rpow_ne_top_of_nonneg (by norm_num) hA, fun g => ?_⟩
+  refine ⟨A ^ (1 / 2 : ℝ), ENNReal.rpow_ne_top_of_nonneg (by norm_num) hA, fun g ↦ ?_⟩
   have hG := ENNReal.rpow_le_rpow (h g) (by norm_num : 0 ≤ (1 / 2 : ℝ))
   rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul] at hG
   norm_num only [Nat.cast_ofNat, show (2 : ℝ) * (1 / 2) = 1 by norm_num, ENNReal.rpow_one] at hG
@@ -111,7 +111,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_enorm_collisionWeightCommutator_le_
   obtain ⟨T, hT, hT'⟩ := hK.exists_gaussianLocalized_sobolev_le
   obtain ⟨E, hE, hSch⟩ := hK.exists_schwartz_energy_le_weightedSobolev
   let D := B * P * G * T
-  refine ⟨A + D, by unfold D; finiteness, fun f g h => ?_⟩
+  refine ⟨A + D, by unfold D; finiteness, fun f g h ↦ ?_⟩
   have hhE : nonIsotropicEnergy K h ≠ ⊤ := ne_top_of_le_ne_top (by finiteness) (hSch h)
   let H := nonIsotropicEnergy K h ^ (1 / 2 : ℝ)
   let W := L β f * L (a + β) g + min (L 0 f * L (a + β) g) (L β f * L a g)

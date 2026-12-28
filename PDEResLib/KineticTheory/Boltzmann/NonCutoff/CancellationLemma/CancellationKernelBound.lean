@@ -16,15 +16,15 @@ moment and the coefficient in the Fourier contraction estimate. -/
 theorem HasAngularTailBound.enorm_fourier_cancellationKernel_le
     {d : ℕ} {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0} (h : HasAngularTailBound K s C)
     (hs : s < 1) {ε : ℝ} (hε : 0 < ε) (hεπ : ε < Real.pi / 2)
-    (φ : ℝ → ℝ) (hφ : Measurable φ) (hΦ : Integrable (fun z : Vel d => (φ ‖z‖ : ℂ)))
+    (φ : ℝ → ℝ) (hφ : Measurable φ) (hΦ : Integrable (fun z : Vel d ↦ (φ ‖z‖ : ℂ)))
     (ξ : Vel d) {A : ℝ} (hA : 0 ≤ A)
     (hF : ∀ c : ℝ, 1 / 2 ≤ c → c ≤ 1 →
-      ‖𝓕 (fun z : Vel d => (φ ‖z‖ : ℂ)) (c • ξ) -
-        𝓕 (fun z : Vel d => (φ ‖z‖ : ℂ)) ξ‖ ≤ A * (1 - c)) :
-    ‖𝓕 (fun z : Vel d => (cancellationKernel d (fun u t => φ u * K.ang t) ε ‖z‖ : ℂ)) ξ‖ₑ ≤
+      ‖𝓕 (fun z : Vel d ↦ (φ ‖z‖ : ℂ)) (c • ξ) -
+        𝓕 (fun z : Vel d ↦ (φ ‖z‖ : ℂ)) ξ‖ ≤ A * (1 - c)) :
+    ‖𝓕 (fun z : Vel d ↦ (cancellationKernel d (fun u t ↦ φ u * K.ang t) ε ‖z‖ : ℂ)) ξ‖ₑ ≤
       ENNReal.ofReal (A / 8) * (C * ENNReal.ofReal (UnitSphereArea.unitSphereArea (d - 1) *
         (2 / (2 - 2 * s) * (Real.pi / 2) ^ (2 - 2 * s)))) := by
-  let Φ : Vel d → ℂ := fun z => (φ ‖z‖ : ℂ)
+  let Φ : Vel d → ℂ := fun z ↦ (φ ‖z‖ : ℂ)
   let b (θ : ℝ) := Real.sin θ ^ (d - 2) * K.ang (Real.cos θ)
   let B (θ : ℝ) := b θ • (𝓕 Φ (Real.cos (θ / 2) • ξ) - 𝓕 Φ ξ)
   let S := UnitSphereArea.unitSphereArea (d - 1)
@@ -61,7 +61,7 @@ theorem HasAngularTailBound.enorm_fourier_cancellationKernel_le
   have hsub : Ioc ε (Real.pi / 2) ⊆ Ioc 0 (Real.pi / 2) := Ioc_subset_Ioc_left hε.le
   rw [lintegral_const_mul' (ENNReal.ofReal (A / 8)) _ ENNReal.ofReal_ne_top] at hI
   have hM := (lintegral_mono_set (μ := (volume : Measure ℝ))
-    (f := fun θ => ENNReal.ofReal (θ ^ (2 : ℝ)) * ENNReal.ofReal (b θ)) hsub).trans
+    (f := fun θ ↦ ENNReal.ofReal (θ ^ (2 : ℝ)) * ENNReal.ofReal (b θ)) hsub).trans
       (h.lintegral_Ioc_rpow_mul_le (by norm_num : 0 < (2 : ℝ)) (by linarith)
         ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩)
   refine (mul_le_mul_right (hI.trans (mul_le_mul_right hM _)) _).trans_eq ?_
@@ -77,17 +77,17 @@ cutoff cancellation convolution paired with a Schwartz test. -/
 theorem HasAngularTailBound.enorm_integral_cancellationKernel_convolution_mul_le
     {d : ℕ} {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0} (h : HasAngularTailBound K s C)
     (hs : s < 1) {ε : ℝ} (hε : 0 < ε) (hεπ : ε < Real.pi / 2)
-    (φ : ℝ → ℝ) (hφ : Measurable φ) (hΦ : Integrable (fun z : Vel d => (φ ‖z‖ : ℂ)))
+    (φ : ℝ → ℝ) (hφ : Measurable φ) (hΦ : Integrable (fun z : Vel d ↦ (φ ‖z‖ : ℂ)))
     {g : Vel d → ℂ} (hg : Integrable g) (f : 𝓢(Vel d, ℂ))
     {A : Vel d → ℝ} (hA : ∀ ξ, 0 ≤ A ξ) (hAm : Measurable A)
     (hF : ∀ ξ, 𝓕 g ξ ≠ 0 → ∀ c : ℝ, 1 / 2 ≤ c → c ≤ 1 →
-      ‖𝓕 (fun z : Vel d => (φ ‖z‖ : ℂ)) (c • ξ) -
-        𝓕 (fun z : Vel d => (φ ‖z‖ : ℂ)) ξ‖ ≤ A ξ * (1 - c)) :
-    let S : Vel d → ℂ := fun z => (cancellationKernel d (fun u t => φ u * K.ang t) ε ‖z‖ : ℂ)
+      ‖𝓕 (fun z : Vel d ↦ (φ ‖z‖ : ℂ)) (c • ξ) -
+        𝓕 (fun z : Vel d ↦ (φ ‖z‖ : ℂ)) ξ‖ ≤ A ξ * (1 - c)) :
+    let S : Vel d → ℂ := fun z ↦ (cancellationKernel d (fun u t ↦ φ u * K.ang t) ε ‖z‖ : ℂ)
     ‖∫ v, (S ⋆[ContinuousLinearMap.mul ℂ ℂ] g) v * f v‖ₑ ≤
       (C * ENNReal.ofReal (UnitSphereArea.unitSphereArea (d - 1) *
         (2 / (2 - 2 * s) * (Real.pi / 2) ^ (2 - 2 * s)))) *
-        (eLpNorm (fun ξ => (A ξ / 8) • 𝓕 g ξ) 2 volume * eLpNorm f 2 volume) := by
+        (eLpNorm (fun ξ ↦ (A ξ / 8) • 𝓕 g ξ) 2 volume * eLpNorm f 2 volume) := by
   intro S
   let D : ℝ≥0∞ := C * ENNReal.ofReal (UnitSphereArea.unitSphereArea (d - 1) *
     (2 / (2 - 2 * s) * (Real.pi / 2) ^ (2 - 2 * s)))

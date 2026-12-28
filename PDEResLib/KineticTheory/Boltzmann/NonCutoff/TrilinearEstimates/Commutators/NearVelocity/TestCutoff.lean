@@ -42,12 +42,12 @@ theorem measurePreserving_collisionPartnerFirst : MeasurePreserving collisionPar
 
 private theorem integrable_angular_density {J : CollisionKernel 3} {s : ℝ} {C : ℝ≥0}
     (ht : HasAngularTailBound J s C) {ε : ℝ} (hε : 0 < ε) :
-    IntegrableOn (fun θ => Real.sin θ * J.ang (Real.cos θ)) (Ioc ε (Real.pi / 2)) := by
+    IntegrableOn (fun θ ↦ Real.sin θ * J.ang (Real.cos θ)) (Ioc ε (Real.pi / 2)) := by
   have hm := Real.continuous_sin.measurable.mul (ht.measurable_ang.comp
     Real.continuous_cos.measurable)
   refine ⟨hm.aestronglyMeasurable, hasFiniteIntegral_iff_enorm.mpr ?_⟩
   refine lt_of_le_of_lt (lintegral_mono_ae
-    (g := fun θ => ENNReal.ofReal (Real.sin θ * J.ang (Real.cos θ))) ?_) ?_
+    (g := fun θ ↦ ENNReal.ofReal (Real.sin θ * J.ang (Real.cos θ))) ?_) ?_
   · filter_upwards [ae_restrict_mem measurableSet_Ioc] with θ hθ
     rw [← ofReal_norm, Real.norm_of_nonneg (mul_nonneg
       (Real.sin_nonneg_of_nonneg_of_le_pi (hε.trans hθ.1).le
@@ -62,7 +62,7 @@ private theorem integrable_angular_density {J : CollisionKernel 3} {s : ℝ} {C 
 
 private theorem forward_power_angularTruncation_eq
     {J : CollisionKernel 3} (hfwd : IsForwardSupported J) (γ ε : ℝ) (v u : V) (σ : Ω) :
-    angularTruncation (fun r t => r ^ γ * (if t < 0 then 0 else J.ang t)) ε
+    angularTruncation (fun r t ↦ r ^ γ * (if t < 0 then 0 else J.ang t)) ε
         ‖v - u‖ (⟪v - u, (σ : V)⟫ / ‖v - u‖) =
       ‖v - u‖ ^ γ * (J.angularTruncation ε).ang (⟪v - u, (σ : V)⟫ / ‖v - u‖) := by
   set t := ⟪v - u, (σ : V)⟫ / ‖v - u‖
@@ -81,8 +81,8 @@ private theorem integrable_power_gain_loss_squares
     {ε : ℝ} (hε : 0 < ε) (p : S) (u : V) :
     let W (x : V × Ω) := ‖x.1 - u‖ ^ γ *
       (J.angularTruncation ε).ang (⟪x.1 - u, (x.2 : V)⟫ / ‖x.1 - u‖)
-    Integrable (fun x => W x * p (postVel x.1 u x.2)) ν ∧
-      Integrable (fun x => W x * p x.1) ν := by
+    Integrable (fun x ↦ W x * p (postVel x.1 u x.2)) ν ∧
+      Integrable (fun x ↦ W x * p x.1) ν := by
   intro W
   let b (t : ℝ) := if t < 0 then 0 else J.ang t
   let B (r t : ℝ) := r ^ γ * b t
@@ -99,9 +99,9 @@ private theorem integrable_power_gain_loss_squares
   rw [integrable_angularTruncation_mul_postVel_iff (by decide) hB hBf hε.le
     p.continuous.measurable, integrable_angularTruncation_mul_iff (by decide) hB hBf hε.le
     p.continuous.measurable]
-  have hv : Integrable (fun v : V => p v * ‖v - u‖ ^ γ) := by
+  have hv : Integrable (fun v : V ↦ p v * ‖v - u‖ ^ γ) := by
     let q := p.compSubConstCLM ℝ (-u)
-    have hq : Integrable (fun v => ‖v‖ ^ γ • q v) := by
+    have hq : Integrable (fun v ↦ ‖v‖ ^ γ • q v) := by
       have hd : (Module.finrank ℝ V : ℝ) = 3 := by simp [finrank_euclideanSpace]
       have hi := RieszPotentialFT.integrable_norm_rpow_neg_smul_schwartz (a := -γ)
         (show 0 ≤ -γ by linarith) (show -γ < (Module.finrank ℝ V : ℝ) by rw [hd]; linarith)
@@ -110,7 +110,7 @@ private theorem integrable_power_gain_loss_squares
         Complex.real_smul, RCLike.re_to_complex, ← Complex.ofReal_mul, Complex.ofReal_re,
         smul_eq_mul] using hi.re
     apply (hq.comp_sub_right u).congr
-    exact ae_of_all _ fun v => by
+    exact ae_of_all _ fun v ↦ by
       simp [q, SchwartzMap.compSubConstCLM_apply, smul_eq_mul, mul_comm]
   have hθ := integrable_angular_density ht hε
   let E := Ioc ε (Real.pi / 2)
@@ -164,23 +164,23 @@ private theorem integrable_power_gain_loss_squares
 private theorem integrable_cancellation_pairing_power
     {J : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0} (ht : HasAngularTailBound J s C)
     (hs : s < 1) (hγ : -3 < γ) (hγ' : γ ≤ -1) {ε : ℝ} (hε : 0 ≤ ε) (f p : S) :
-    Integrable (fun x : V × V => f x.2 *
-      (p x.1 * cancellationKernel 3 (fun r t => r ^ γ * J.ang t) ε ‖x.1 - x.2‖))
+    Integrable (fun x : V × V ↦ f x.2 *
+      (p x.1 * cancellationKernel 3 (fun r t ↦ r ^ γ * J.ang t) ε ‖x.1 - x.2‖))
       (volume.prod volume) := by
   obtain ⟨D, hD, hbound⟩ := exists_enorm_cancellationKernel_power_le ht hs hγ.le hγ'
-  have hB : Measurable (Function.uncurry (fun (r t : ℝ) => r ^ γ * J.ang t)) :=
+  have hB : Measurable (Function.uncurry (fun (r t : ℝ) ↦ r ^ γ * J.ang t)) :=
     (measurable_fst.pow_const γ).mul (ht.measurable_ang.comp measurable_snd)
   refine ((integrable_schwartz_mul_schwartz_relative_rpow f p (by
     simpa [finrank_euclideanSpace] using hγ)).norm.const_mul D.toReal).mono' ?_ ?_
   · refine ((f.continuous.measurable.comp measurable_snd).mul
       ((p.continuous.measurable.comp measurable_fst).mul ?_)).aestronglyMeasurable
-    have hm : Measurable (cancellationKernel 3 (fun r t => r ^ γ * J.ang t) ε) := by
+    have hm : Measurable (cancellationKernel 3 (fun r t ↦ r ^ γ * J.ang t) ε) := by
       apply measurable_const.mul
       have hh : StronglyMeasurable
-          (Function.uncurry (cancellationIntegrand 3 (fun r t => r ^ γ * J.ang t))) :=
+          (Function.uncurry (cancellationIntegrand 3 (fun r t ↦ r ^ γ * J.ang t))) :=
         (measurable_cancellationIntegrand hB).stronglyMeasurable
-      have hh' : StronglyMeasurable (fun r => ∫ θ in Ioc ε (Real.pi / 2),
-          cancellationIntegrand 3 (fun r t => r ^ γ * J.ang t) r θ) :=
+      have hh' : StronglyMeasurable (fun r ↦ ∫ θ in Ioc ε (Real.pi / 2),
+          cancellationIntegrand 3 (fun r t ↦ r ^ γ * J.ang t) r θ) :=
         hh.integral_prod_right'
       exact hh'.measurable
     exact hm.comp (measurable_fst.sub measurable_snd).norm
@@ -188,7 +188,7 @@ private theorem integrable_cancellation_pairing_power
     have hd := ENNReal.toReal_mono
       (ENNReal.mul_ne_top hD ENNReal.ofReal_ne_top)
       (hbound ε hε ‖x.1 - x.2‖ (norm_nonneg _))
-    let U := cancellationKernel 3 (fun r t => r ^ γ * J.ang t) ε ‖x.1 - x.2‖
+    let U := cancellationKernel 3 (fun r t ↦ r ^ γ * J.ang t) ε ‖x.1 - x.2‖
     change ‖U‖ₑ.toReal ≤ (D * ENNReal.ofReal (‖x.1 - x.2‖ ^ γ)).toReal at hd
     rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.rpow_nonneg (norm_nonneg _) _),
       ← ofReal_norm U, ENNReal.toReal_ofReal (norm_nonneg U)] at hd
@@ -210,15 +210,15 @@ private theorem cutoffGainLoss_integrable_slices :
                 0 < ε →
                   ∀ (f p : 𝓢(V, ℝ)),
                     let K := J.angularTruncation ε;
-                    let A := fun x => K.B (x.2.1 - x.1) ↑x.2.2 * (f x.1 * p (postVel x.2.1 x.1
+                    let A := fun x ↦ K.B (x.2.1 - x.1) ↑x.2.2 * (f x.1 * p (postVel x.2.1 x.1
                       ↑x.2.2));
-                    let B := fun x => K.B (x.2.1 - x.1) ↑x.2.2 * (f x.1 * p x.2.1);
-                    let E := fun x => f x.2 * (p x.1 * cancellationKernel 3 (fun r t => r ^ γ *
+                    let B := fun x ↦ K.B (x.2.1 - x.1) ↑x.2.2 * (f x.1 * p x.2.1);
+                    let E := fun x ↦ f x.2 * (p x.1 * cancellationKernel 3 (fun r t ↦ r ^ γ *
                       J.ang t) ε ‖x.1 - x.2‖);
                     (∀ r ≥ 0, K.kin r = r ^ γ) →
                       ∀ (u : V),
-                        Integrable (fun x => A (u, x)) (volume.prod (sphereMeasure 3)) ∧
-                          Integrable (fun x => B (u, x)) (volume.prod (sphereMeasure 3)) ∧
+                        Integrable (fun x ↦ A (u, x)) (volume.prod (sphereMeasure 3)) ∧
+                          Integrable (fun x ↦ B (u, x)) (volume.prod (sphereMeasure 3)) ∧
                             ∫ (x : V × ↑(sphere 0 1)), A (u, x) - B (u,
                               x) ∂volume.prod (sphereMeasure 3) =
                               ∫ (v : V), E (v, u) := by
@@ -228,20 +228,20 @@ private theorem cutoffGainLoss_integrable_slices :
       ‖x.1 - u‖ ^ γ * K.ang (⟪x.1 - u, (x.2 : V)⟫ / ‖x.1 - u‖) := by
     rw [CollisionKernel.B, hK _ (norm_nonneg _)]
   have he := integral_cutoff_productDifference_eq_cancellationKernel (by decide) hfwd
-    ht.measurable_ang hε.le (fun r : ℝ => r ^ γ) (measurable_id.pow_const _)
+    ht.measurable_ang hε.le (fun r : ℝ ↦ r ^ γ) (measurable_id.pow_const _)
     u p.continuous.measurable hg hl
   dsimp only at he hg hl
-  have hi_g : Integrable (fun x => A (u, x)) ν :=
-    (hg.const_mul (f u)).congr (ae_of_all _ fun x => by dsimp [A]; rw [hpoint]; ring)
-  have hi_l : Integrable (fun x => B (u, x)) ν :=
-    (hl.const_mul (f u)).congr (ae_of_all _ fun x => by dsimp [B]; rw [hpoint]; ring)
+  have hi_g : Integrable (fun x ↦ A (u, x)) ν :=
+    (hg.const_mul (f u)).congr (ae_of_all _ fun x ↦ by dsimp [A]; rw [hpoint]; ring)
+  have hi_l : Integrable (fun x ↦ B (u, x)) ν :=
+    (hl.const_mul (f u)).congr (ae_of_all _ fun x ↦ by dsimp [B]; rw [hpoint]; ring)
   refine ⟨hi_g, hi_l, ?_⟩
   rw [show (∫ v, E (v, u)) = f u * ∫ v, p v *
-      cancellationKernel 3 (fun r t => r ^ γ * J.ang t) ε ‖v - u‖
+      cancellationKernel 3 (fun r t ↦ r ^ γ * J.ang t) ε ‖v - u‖
     by simp only [E, integral_const_mul], ← he, ← integral_const_mul]
-  rw [integral_prod (fun x : V × Ω => A (u, x) - B (u, x)) (hi_g.sub hi_l)]
+  rw [integral_prod (fun x : V × Ω ↦ A (u, x) - B (u, x)) (hi_g.sub hi_l)]
   simp_rw [← integral_const_mul]
-  refine integral_congr_ae (ae_of_all _ fun v => integral_congr_ae (ae_of_all _ fun σ => ?_))
+  refine integral_congr_ae (ae_of_all _ fun v ↦ integral_congr_ae (ae_of_all _ fun σ ↦ ?_))
   dsimp only [A, B]
   rw [hpoint (v, σ)]
   ring
@@ -259,24 +259,24 @@ theorem cutoff_gain_loss_power
     Integrable G K.collisionMeasure ∧ Integrable L K.collisionMeasure ∧
       (∫ x, (G x - L x) ∂K.collisionMeasure) =
         ∫ x : V × V, f x.2 *
-          (p x.1 * cancellationKernel 3 (fun r t => r ^ γ * J.ang t) ε ‖x.1 - x.2‖)
+          (p x.1 * cancellationKernel 3 (fun r t ↦ r ^ γ * J.ang t) ε ‖x.1 - x.2‖)
           ∂(volume.prod volume) := by
   intro K G L
   let A (x : Y) := K.B (x.2.1 - x.1) x.2.2 * (f x.1 * p (postVel x.2.1 x.1 x.2.2))
   let B (x : Y) := K.B (x.2.1 - x.1) x.2.2 * (f x.1 * p x.2.1)
   let E (x : V × V) :=
-    f x.2 * (p x.1 * cancellationKernel 3 (fun r t => r ^ γ * J.ang t) ε ‖x.1 - x.2‖)
+    f x.2 * (p x.1 * cancellationKernel 3 (fun r t ↦ r ^ γ * J.ang t) ε ‖x.1 - x.2‖)
   have hiE : Integrable E (volume.prod volume) :=
     integrable_cancellation_pairing_power ht hs hγ hγ' hε.le f p
   have hb : Measurable K.ang := J.measurable_angularTruncation_ang ht.measurable_ang ε
   have hK : ∀ r ≥ 0, K.kin r = r ^ γ := hkin
   have hL : Integrable L K.collisionMeasure :=
     ht.integrable_incoming_schwartz_angularTruncation (by decide) (by simpa using hγ)
-      hk zero_le_one (fun r hr => by rw [hkin r hr, one_mul]) hε f p
+      hk zero_le_one (fun r hr ↦ by rw [hkin r hr, one_mul]) hε f p
   have hiB : Integrable B μ := (measurePreserving_collisionPartnerFirst.integrable_comp_emb
     collisionPartnerFirst.measurableEmbedding).1 ((integrable_collisionMeasure_iff K hk hb).1 hL)
   have hslices (u : V) :
-      Integrable (fun x : V × Ω => A (u, x)) ν ∧ Integrable (fun x : V × Ω => B (u, x)) ν ∧
+      Integrable (fun x : V × Ω ↦ A (u, x)) ν ∧ Integrable (fun x : V × Ω ↦ B (u, x)) ν ∧
         (∫ x : V × Ω, (A (u, x) - B (u, x)) ∂ν) = ∫ v, E (v, u) := by
     exact @cutoffGainLoss_integrable_slices J s γ C ht hfwd hγ hγ' ε hε f p hK u
   have hAm : Measurable A :=
@@ -284,22 +284,22 @@ theorem cutoff_gain_loss_power
   have hA₀ (x : Y) : 0 ≤ A x := mul_nonneg (K.B_nonneg _ _) (mul_nonneg (hf _) (hp _))
   have hiA : Integrable A μ := by
     rw [integrable_prod_iff hAm.aestronglyMeasurable]
-    refine ⟨ae_of_all _ fun u => (hslices u).1, ?_⟩
+    refine ⟨ae_of_all _ fun u ↦ (hslices u).1, ?_⟩
     have h0 := (hiE.swap.integral_prod_left).add hiB.integral_prod_left
-    refine h0.congr (ae_of_all _ fun u => ?_)
+    refine h0.congr (ae_of_all _ fun u ↦ ?_)
     obtain ⟨hg, hl, he⟩ := hslices u
     rw [integral_sub hg hl] at he
     change (∫ v, E (v, u)) + (∫ x : V × Ω, B (u, x) ∂ν) =
       ∫ x : V × Ω, ‖A (u, x)‖ ∂ν
     rw [← he, sub_add_cancel]
-    exact integral_congr_ae (ae_of_all _ fun x => (Real.norm_of_nonneg (hA₀ (u, x))).symm)
+    exact integral_congr_ae (ae_of_all _ fun x ↦ (Real.norm_of_nonneg (hA₀ (u, x))).symm)
   have hG : Integrable G K.collisionMeasure := (integrable_collisionMeasure_iff K hk hb).2
     ((measurePreserving_collisionPartnerFirst.integrable_comp_emb
       collisionPartnerFirst.measurableEmbedding).2 hiA)
   refine ⟨hG, hL, ?_⟩
   rw [integral_collisionMeasure K hk hb]
-  have hAB : (fun x : Z => K.B (x.1.1 - x.1.2) x.2 • (G x - L x)) =
-      (fun x => A x - B x) ∘ collisionPartnerFirst := by
+  have hAB : (fun x : Z ↦ K.B (x.1.1 - x.1.2) x.2 • (G x - L x)) =
+      (fun x ↦ A x - B x) ∘ collisionPartnerFirst := by
     funext x
     rcases x with ⟨⟨v,u⟩,σ⟩
     change _ = A (u,v,σ) - B (u,v,σ)
@@ -308,10 +308,10 @@ theorem cutoff_gain_loss_power
   rw [hAB]
   change (∫ x : Z, A (collisionPartnerFirst x) - B (collisionPartnerFirst x) ∂μ₀) =
     ∫ x, E x ∂(volume.prod volume)
-  rw [measurePreserving_collisionPartnerFirst.integral_comp' (fun x => A x - B x)]
+  rw [measurePreserving_collisionPartnerFirst.integral_comp' (fun x ↦ A x - B x)]
   change (∫ x, (A - B) x ∂μ) = _
   rw [integral_prod (A - B) (hiA.sub hiB)]
-  exact (integral_congr_ae (ae_of_all _ fun u => (hslices u).2.2)).trans
+  exact (integral_congr_ae (ae_of_all _ fun u ↦ (hslices u).2.2)).trans
     (integral_prod_symm E hiE).symm
 
 end KineticTheory.Boltzmann.AMUXY.JFA

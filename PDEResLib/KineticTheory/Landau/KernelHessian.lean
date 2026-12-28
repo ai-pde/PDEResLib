@@ -34,16 +34,16 @@ variable {d : ℕ} {γ : ℝ}
 
 /-- `x ↦ |x|^p` is differentiable away from `0`, with derivative of norm `|p| |z|^{p−1}`. -/
 theorem hasFDerivAt_norm_rpow_of_ne {z : Vel d} (hz : z ≠ 0) (p : ℝ) :
-    ∃ D : Vel d →L[ℝ] ℝ, HasFDerivAt (fun x : Vel d => ‖x‖ ^ p) D z ∧
+    ∃ D : Vel d →L[ℝ] ℝ, HasFDerivAt (fun x : Vel d ↦ ‖x‖ ^ p) D z ∧
       ‖D‖ ≤ |p| * ‖z‖ ^ (p - 1) := by
   have hpos : 0 < ‖z‖ := norm_pos_iff.2 hz
   have hsq := ((hasFDerivAt_id z).norm_sq).rpow_const (p := p / 2) (Or.inl (by simp [hz]))
-  have hfun : (fun x : Vel d => (‖id x‖ ^ 2) ^ (p / 2)) = fun x => ‖x‖ ^ p := by
+  have hfun : (fun x : Vel d ↦ (‖id x‖ ^ 2) ^ (p / 2)) = fun x ↦ ‖x‖ ^ p := by
     funext x
     rw [id, ← rpow_natCast, ← rpow_mul (norm_nonneg x)]
     congr 1; push_cast; ring
   rw [hfun] at hsq
-  refine ⟨_, hsq, ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun h => ?_⟩
+  refine ⟨_, hsq, ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun h ↦ ?_⟩
   have h2 : (‖z‖ ^ 2) ^ (p / 2 - 1) = ‖z‖ ^ (p - 2) := by
     rw [← rpow_natCast, ← rpow_mul hpos.le]; congr 1; push_cast; ring
   have h3 : ‖z‖ ^ (p - 2) * ‖z‖ = ‖z‖ ^ (p - 1) := by
@@ -69,7 +69,7 @@ variable {f g : Vel d → ℝ} {z : Vel d} {a b A B : ℝ}
 
 /-- Pointwise multiplication combines value and derivative bounds by the product rule. -/
 theorem mul (hf : HasDerivBound f z a A) (hg : HasDerivBound g z b B) :
-    HasDerivBound (fun x => f x * g x) z (a * b) (a * B + b * A) := by
+    HasDerivBound (fun x ↦ f x * g x) z (a * b) (a * B + b * A) := by
   obtain ⟨Df, hDf, hfa, hfA⟩ := hf
   obtain ⟨Dg, hDg, hgb, hgB⟩ := hg
   have ha : 0 ≤ a := (abs_nonneg _).trans hfa
@@ -82,7 +82,7 @@ theorem mul (hf : HasDerivBound f z a A) (hg : HasDerivBound g z b B) :
 
 /-- Multiplication by a scalar scales the value and derivative bounds by its absolute value. -/
 theorem const_mul (hf : HasDerivBound f z a A) (c : ℝ) :
-    HasDerivBound (fun x => c * f x) z (|c| * a) (|c| * A) := by
+    HasDerivBound (fun x ↦ c * f x) z (|c| * a) (|c| * A) := by
   obtain ⟨Df, hDf, hfa, hfA⟩ := hf
   refine ⟨_, hDf.const_mul c, ?_, ?_⟩
   · rw [abs_mul]; exact mul_le_mul_of_nonneg_left hfa (abs_nonneg _)
@@ -90,28 +90,28 @@ theorem const_mul (hf : HasDerivBound f z a A) (c : ℝ) :
 
 /-- Addition combines value and derivative bounds by summing their respective constants. -/
 theorem add (hf : HasDerivBound f z a A) (hg : HasDerivBound g z b B) :
-    HasDerivBound (fun x => f x + g x) z (a + b) (A + B) := by
+    HasDerivBound (fun x ↦ f x + g x) z (a + b) (A + B) := by
   obtain ⟨Df, hDf, hfa, hfA⟩ := hf
   obtain ⟨Dg, hDg, hgb, hgB⟩ := hg
   exact ⟨_, hDf.add hDg, (abs_add_le _ _).trans (add_le_add hfa hgb),
     (norm_add_le _ _).trans (add_le_add hfA hgB)⟩
 
 /-- A constant function has value bound `|c|` and derivative bound zero at every point. -/
-theorem const (c : ℝ) (z : Vel d) : HasDerivBound (fun _ : Vel d => c) z |c| 0 :=
+theorem const (c : ℝ) (z : Vel d) : HasDerivBound (fun _ : Vel d ↦ c) z |c| 0 :=
   ⟨0, hasFDerivAt_const c z, le_rfl, by simp⟩
 
 /-- The inner product with a fixed vector has value bound `‖z‖ * ‖v‖` and derivative norm at most
 `‖v‖`. -/
-theorem inner_right (v z : Vel d) : HasDerivBound (fun x : Vel d => ⟪x, v⟫) z (‖z‖ * ‖v‖) ‖v‖ := by
+theorem inner_right (v z : Vel d) : HasDerivBound (fun x : Vel d ↦ ⟪x, v⟫) z (‖z‖ * ‖v‖) ‖v‖ := by
   refine ⟨(innerSL ℝ v), ?_, abs_real_inner_le_norm _ _, by rw [innerSL_apply_norm]⟩
-  have e : (fun x : Vel d => ⟪x, v⟫) = ⇑(innerSL ℝ v) :=
-    funext fun x => by rw [innerSL_apply_apply, real_inner_comm]
+  have e : (fun x : Vel d ↦ ⟪x, v⟫) = ⇑(innerSL ℝ v) :=
+    funext fun x ↦ by rw [innerSL_apply_apply, real_inner_comm]
   rw [e]; exact (innerSL ℝ v).hasFDerivAt
 
 /-- The real power of the norm satisfies the stated pointwise value and first-derivative bounds
 away from zero. -/
 theorem norm_rpow {z : Vel d} (hz : z ≠ 0) (p : ℝ) :
-    HasDerivBound (fun x : Vel d => ‖x‖ ^ p) z (‖z‖ ^ p) (|p| * ‖z‖ ^ (p - 1)) := by
+    HasDerivBound (fun x : Vel d ↦ ‖x‖ ^ p) z (‖z‖ ^ p) (|p| * ‖z‖ ^ (p - 1)) := by
   obtain ⟨D, hD, hDn⟩ := hasFDerivAt_norm_rpow_of_ne hz p
   exact ⟨D, hD, by rw [abs_of_nonneg (rpow_nonneg (norm_nonneg _) _)], hDn⟩
 
@@ -126,10 +126,10 @@ theorem hessConst_nonneg (γ : ℝ) : 0 ≤ hessConst γ := by unfold hessConst;
 /-- **Second derivative of the kernel** (pointwise, away from `0`): for each `k`, the map
 `x ↦ DΦ(x)[k] e` is differentiable at `z ≠ 0` with `|D(DΦ(·)[k] e)(z)| ≤ K_γ |z|^γ |e| |k|`. -/
 theorem hasFDerivAt_kernelDeriv_apply {z : Vel d} (hz : z ≠ 0) (e k : Vel d) :
-    ∃ D : Vel d →L[ℝ] Vel d, HasFDerivAt (fun x => kernelDeriv γ x e k) D z ∧
+    ∃ D : Vel d →L[ℝ] Vel d, HasFDerivAt (fun x ↦ kernelDeriv γ x e k) D z ∧
       ‖D‖ ≤ hessConst γ * ‖z‖ ^ γ * ‖e‖ * ‖k‖ := by
   have hpos : 0 < ‖z‖ := norm_pos_iff.2 hz
-  have hfun : (fun x => kernelDeriv γ x e k) = fun x =>
+  have hfun : (fun x ↦ kernelDeriv γ x e k) = fun x ↦
       ((γ + 2) * (‖x‖ ^ γ * ⟪x, k⟫)) • e -
         ((γ * (‖x‖ ^ (γ - 2) * (⟪x, e⟫ * ⟪x, k⟫)) + ‖x‖ ^ γ * ⟪e, k⟫) • x) -
         (‖x‖ ^ γ * ⟪x, e⟫) • k := by
@@ -206,44 +206,44 @@ theorem hasFDerivAt_kernelDeriv_apply {z : Vel d} (hz : z ≠ 0) (e k : Vel d) :
           |γ| * (3 + |γ - 2|) * P * E * Kk) + (1 + |γ|) * P * E * Kk := by gcongr
     _ = hessConst γ * P * E * Kk := by unfold hessConst; ring
 
-/-- If `z ≠ 0`, then `fun x => kernelDeriv γ x e` is differentiable at `z`. -/
+/-- If `z ≠ 0`, then `fun x ↦ kernelDeriv γ x e` is differentiable at `z`. -/
 theorem differentiableAt_kernelDeriv {z : Vel d} (hz : z ≠ 0) (e : Vel d) :
-    DifferentiableAt ℝ (fun x => kernelDeriv γ x e) z := by
+    DifferentiableAt ℝ (fun x ↦ kernelDeriv γ x e) z := by
   have hn : ‖z‖ ≠ 0 := norm_ne_zero_iff.2 hz
-  have hnd : DifferentiableAt ℝ (fun y : Vel d => ‖y‖) z := differentiableAt_id.norm ℝ hz
-  have hp : ∀ p : ℝ, DifferentiableAt ℝ (fun y : Vel d => ‖y‖ ^ p) z := fun p =>
+  have hnd : DifferentiableAt ℝ (fun y : Vel d ↦ ‖y‖) z := differentiableAt_id.norm ℝ hz
+  have hp : ∀ p : ℝ, DifferentiableAt ℝ (fun y : Vel d ↦ ‖y‖ ^ p) z := fun p ↦
     hnd.rpow_const (Or.inl hn)
   set L := (StrongDual.smulRightL ℝ (Vel d) (Vel d)).comp (innerSL ℝ (E := Vel d))
-  have hL : ∀ x v : Vel d, (innerSL ℝ x).smulRight v = L x v := fun x v => by
+  have hL : ∀ x v : Vel d, (innerSL ℝ x).smulRight v = L x v := fun x v ↦ by
     simp [L]
   clear_value L
-  have hS1 : DifferentiableAt ℝ (fun x : Vel d => (innerSL ℝ x).smulRight e) z := by
+  have hS1 : DifferentiableAt ℝ (fun x : Vel d ↦ (innerSL ℝ x).smulRight e) z := by
     simp only [hL]
     exact (L.differentiableAt (x := z)).clm_apply (differentiableAt_const e)
-  have hS2 : DifferentiableAt ℝ (fun x : Vel d => (innerSL ℝ x).smulRight x) z := by
+  have hS2 : DifferentiableAt ℝ (fun x : Vel d ↦ (innerSL ℝ x).smulRight x) z := by
     simp only [hL]
-    have hi : DifferentiableAt ℝ (fun x : Vel d => x) z := differentiableAt_id
+    have hi : DifferentiableAt ℝ (fun x : Vel d ↦ x) z := differentiableAt_id
     exact (L.differentiableAt (x := z)).clm_apply hi
-  have hS3 : DifferentiableAt ℝ (fun x : Vel d => (innerSL ℝ e).smulRight x) z := by
+  have hS3 : DifferentiableAt ℝ (fun x : Vel d ↦ (innerSL ℝ e).smulRight x) z := by
     simp only [hL]
     exact (L e).differentiableAt (x := z)
-  have hI : DifferentiableAt ℝ (fun x : Vel d => ⟪x, e⟫) z :=
+  have hI : DifferentiableAt ℝ (fun x : Vel d ↦ ⟪x, e⟫) z :=
     differentiableAt_id.inner ℝ (differentiableAt_const e)
   unfold kernelDeriv
   fun_prop
 
 /-- **The Hessian of the kernel** away from `0`: `|D(DΦ(·) e)(z)| ≤ K_γ |z|^γ |e|`. -/
 theorem norm_fderiv_kernelDeriv_le {z : Vel d} (hz : z ≠ 0) (e : Vel d) :
-    ‖fderiv ℝ (fun x => kernelDeriv γ x e) z‖ ≤ hessConst γ * ‖z‖ ^ γ * ‖e‖ := by
+    ‖fderiv ℝ (fun x ↦ kernelDeriv γ x e) z‖ ≤ hessConst γ * ‖z‖ ^ γ * ‖e‖ := by
   have hK := (differentiableAt_kernelDeriv (γ := γ) hz e).hasFDerivAt
   have hB : 0 ≤ hessConst γ * ‖z‖ ^ γ * ‖e‖ := by
     have := hessConst_nonneg γ; positivity
-  refine ContinuousLinearMap.opNorm_le_bound _ hB fun h => ?_
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun k => ?_
+  refine ContinuousLinearMap.opNorm_le_bound _ hB fun h ↦ ?_
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun k ↦ ?_
   obtain ⟨Dk, hDk, hDkn⟩ := hasFDerivAt_kernelDeriv_apply (γ := γ) hz e k
   have h2 := hK.clm_apply (hasFDerivAt_const k z)
   have heq := hDk.unique h2
-  have : fderiv ℝ (fun x => kernelDeriv γ x e) z h k = Dk h := by
+  have : fderiv ℝ (fun x ↦ kernelDeriv γ x e) z h k = Dk h := by
     rw [heq]; simp
   rw [this]
   calc ‖Dk h‖ ≤ ‖Dk‖ * ‖h‖ := Dk.le_opNorm h
@@ -294,13 +294,13 @@ theorem norm_kernelDeriv_sub_le (hγ : 0 ≤ γ) (a b e : Vel d) :
           exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
             (mul_le_mul_of_nonneg_right this hW) (norm_nonneg _)) (norm_nonneg _)
   · -- mean value inequality on the segment
-    have hne : ∀ x ∈ segment ℝ b a, x ≠ 0 := fun x hx hx0 => h0 (hx0 ▸ hx)
+    have hne : ∀ x ∈ segment ℝ b a, x ≠ 0 := fun x hx hx0 ↦ h0 (hx0 ▸ hx)
     have hball : segment ℝ b a ⊆ Metric.closedBall (0 : Vel d) (‖a‖ + ‖b‖) :=
       (convex_closedBall _ _).segment_subset (by simp) (by simp)
     have h := (convex_segment b a).norm_image_sub_le_of_norm_hasFDerivWithin_le
-      (f := fun x => kernelDeriv γ x e) (C := hessConst γ * (‖a‖ + ‖b‖) ^ γ * ‖e‖)
-      (fun x hx => (differentiableAt_kernelDeriv (hne x hx) e).hasFDerivAt.hasFDerivWithinAt)
-      (fun x hx => by
+      (f := fun x ↦ kernelDeriv γ x e) (C := hessConst γ * (‖a‖ + ‖b‖) ^ γ * ‖e‖)
+      (fun x hx ↦ (differentiableAt_kernelDeriv (hne x hx) e).hasFDerivAt.hasFDerivWithinAt)
+      (fun x hx ↦ by
         refine (norm_fderiv_kernelDeriv_le (hne x hx) e).trans ?_
         have hx' : ‖x‖ ≤ ‖a‖ + ‖b‖ := by simpa using hball hx
         gcongr)
@@ -313,15 +313,15 @@ theorem norm_kernelDeriv_sub_le (hγ : 0 ≤ γ) (a b e : Vel d) :
 
 /-! ### Differentiation of `∫ f(w) DΦ(x − w) e dw` -/
 
-/-- Assume `0 ≤ γ`, `f` is almost everywhere strongly measurable, and `fun w => (1 + ‖w‖) ^ (γ +
-2) * f w` is integrable. Then `fun w => f w • kernelDeriv γ (x - w) e` is integrable. -/
+/-- Assume `0 ≤ γ`, `f` is almost everywhere strongly measurable, and `fun w ↦ (1 + ‖w‖) ^ (γ +
+2) * f w` is integrable. Then `fun w ↦ f w • kernelDeriv γ (x - w) e` is integrable. -/
 theorem integrable_smul_kernelDeriv_clm (hγ : 0 ≤ γ) {f : Vel d → ℝ} (hf : AEStronglyMeasurable f)
-    (hfi : Integrable fun w => (1 + ‖w‖) ^ (γ + 2) * f w) (x e : Vel d) :
-    Integrable fun w => f w • kernelDeriv γ (x - w) e := by
+    (hfi : Integrable fun w ↦ (1 + ‖w‖) ^ (γ + 2) * f w) (x e : Vel d) :
+    Integrable fun w ↦ f w • kernelDeriv γ (x - w) e := by
   refine (hfi.norm.const_mul ((|γ + 2| + |γ| + 2) * (1 + ‖x‖) ^ (γ + 2) * ‖e‖)).mono'
     (hf.smul ((continuous_kernelDeriv (by linarith) e).comp
       (continuous_const.sub continuous_id)).aestronglyMeasurable)
-    (Eventually.of_forall fun w => ?_)
+    (Eventually.of_forall fun w ↦ ?_)
   have hb := norm_sub_rpow_le (q := γ + 1) (p := γ + 2) (by linarith) (by linarith) x w
   have hW : 0 ≤ (1 + ‖w‖) ^ (γ + 2) := by positivity
   rw [norm_smul, Real.norm_eq_abs, norm_mul, Real.norm_eq_abs ((1 + ‖w‖) ^ _),
@@ -335,22 +335,22 @@ theorem integrable_smul_kernelDeriv_clm (hγ : 0 ≤ γ) {f : Vel d → ℝ} (hf
 `(1 + |w|)^{γ+2} f ∈ L¹`, `x ↦ ∫ f(w) DΦ(x − w) e dw` is differentiable, with derivative
 `∫ f(w) D(DΦ(·) e)(x − w) dw`. -/
 theorem hasFDerivAt_integral_smul_kernelDeriv (hγ : 0 ≤ γ) {f : Vel 3 → ℝ}
-    (hf : AEStronglyMeasurable f) (hfi : Integrable fun w => (1 + ‖w‖) ^ (γ + 2) * f w)
+    (hf : AEStronglyMeasurable f) (hfi : Integrable fun w ↦ (1 + ‖w‖) ^ (γ + 2) * f w)
     (e x₀ : Vel 3) :
-    HasFDerivAt (fun x => ∫ w, f w • kernelDeriv γ (x - w) e)
-      (∫ w, f w • fderiv ℝ (fun y => kernelDeriv γ y e) (x₀ - w)) x₀ := by
-  have hbint : Integrable fun w : Vel 3 =>
+    HasFDerivAt (fun x ↦ ∫ w, f w • kernelDeriv γ (x - w) e)
+      (∫ w, f w • fderiv ℝ (fun y ↦ kernelDeriv γ y e) (x₀ - w)) x₀ := by
+  have hbint : Integrable fun w : Vel 3 ↦
       |f w| * (lipConst γ * (2 * (1 + ‖x₀‖) * (1 + ‖w‖)) ^ γ * ‖e‖) := by
     refine (hfi.norm.const_mul (lipConst γ * (2 * (1 + ‖x₀‖)) ^ γ * ‖e‖)).mono'
       (by
-        have : AEStronglyMeasurable (fun w : Vel 3 =>
+        have : AEStronglyMeasurable (fun w : Vel 3 ↦
             lipConst γ * (2 * (1 + ‖x₀‖) * (1 + ‖w‖)) ^ γ * ‖e‖) :=
           (Continuous.aestronglyMeasurable (by
-            have : Continuous fun w : Vel 3 => (2 * (1 + ‖x₀‖) * (1 + ‖w‖)) ^ γ :=
-              Continuous.rpow_const (by fun_prop) fun w => Or.inr hγ
+            have : Continuous fun w : Vel 3 ↦ (2 * (1 + ‖x₀‖) * (1 + ‖w‖)) ^ γ :=
+              Continuous.rpow_const (by fun_prop) fun w ↦ Or.inr hγ
             exact (continuous_const.mul this).mul continuous_const))
         exact hf.norm.mul this)
-      (Eventually.of_forall fun w => ?_)
+      (Eventually.of_forall fun w ↦ ?_)
     have hW1 : (1 : ℝ) ≤ 1 + ‖w‖ := by linarith [norm_nonneg w]
     have hL := lipConst_nonneg γ
     have h1 : (2 * (1 + ‖x₀‖) * (1 + ‖w‖)) ^ γ = (2 * (1 + ‖x₀‖)) ^ γ * (1 + ‖w‖) ^ γ :=
@@ -362,8 +362,8 @@ theorem hasFDerivAt_integral_smul_kernelDeriv (hγ : 0 ≤ γ) {f : Vel 3 → �
         ≤ |f w| * (lipConst γ * ((2 * (1 + ‖x₀‖)) ^ γ * (1 + ‖w‖) ^ (γ + 2)) * ‖e‖) := by
           gcongr
       _ = _ := by ring
-  have hdiff : ∀ᵐ w, HasFDerivAt (fun x => f w • kernelDeriv γ (x - w) e)
-      (f w • fderiv ℝ (fun y => kernelDeriv γ y e) (x₀ - w)) x₀ := by
+  have hdiff : ∀ᵐ w, HasFDerivAt (fun x ↦ f w • kernelDeriv γ (x - w) e)
+      (f w • fderiv ℝ (fun y ↦ kernelDeriv γ y e) (x₀ - w)) x₀ := by
     have hne : ∀ᵐ w : Vel 3, w ≠ x₀ := by
       rw [ae_iff]; simp only [ne_eq, not_not, Set.setOf_eq_eq_singleton]; exact measure_singleton _
     filter_upwards [hne] with w hw
@@ -372,16 +372,16 @@ theorem hasFDerivAt_integral_smul_kernelDeriv (hγ : 0 ≤ γ) {f : Vel 3 → �
     rw [ContinuousLinearMap.comp_id] at h
     exact h
   refine (hasFDerivAt_integral_of_dominated_loc_of_lip (ball_mem_nhds x₀ one_pos)
-    (bound := fun w : Vel 3 =>
+    (bound := fun w : Vel 3 ↦
       |f w| * (lipConst γ * (2 * (1 + ‖x₀‖) * (1 + ‖w‖)) ^ γ * ‖e‖))
-    (Eventually.of_forall fun x => (hf.smul ((continuous_kernelDeriv
+    (Eventually.of_forall fun x ↦ (hf.smul ((continuous_kernelDeriv
       (by linarith) e).comp (continuous_const.sub continuous_id)).aestronglyMeasurable :
-      AEStronglyMeasurable (fun w => f w • kernelDeriv γ (x - w) e) volume))
+      AEStronglyMeasurable (fun w ↦ f w • kernelDeriv γ (x - w) e) volume))
     (integrable_smul_kernelDeriv_clm hγ hf hfi x₀ e)
-    (hf.smul ((measurable_fderiv ℝ (fun y => kernelDeriv γ y e)).comp
+    (hf.smul ((measurable_fderiv ℝ (fun y ↦ kernelDeriv γ y e)).comp
       (measurable_const.sub measurable_id)).aestronglyMeasurable)
-    (Eventually.of_forall fun w => ?_) hbint hdiff).2
-  refine LipschitzOnWith.of_dist_le_mul fun x hx y hy => ?_
+    (Eventually.of_forall fun w ↦ ?_) hbint hdiff).2
+  refine LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_
   rw [dist_eq_norm, dist_eq_norm]
   have e0 : f w • kernelDeriv γ (x - w) e - f w • kernelDeriv γ (y - w) e =
       f w • (kernelDeriv γ (x - w) e - kernelDeriv γ (y - w) e) := (smul_sub _ _ _).symm
@@ -416,22 +416,22 @@ derivative of `x ↦ A[f](x) e` is differentiable and
 `|D²(A[f](·) e)(x)| ≤ K_γ (1 + |x|)^γ |e| ∫ (1 + |w|)^γ |f|`. -/
 theorem norm_fderiv_fderiv_diffMatrix_le (hγ : 0 ≤ γ) : ∃ K : ℝ, 0 ≤ K ∧
     ∀ {f : Vel 3 → ℝ}, AEStronglyMeasurable f →
-      Integrable (fun w => (1 + ‖w‖) ^ (γ + 2) * f w) → ∀ x e : Vel 3,
-      DifferentiableAt ℝ (fderiv ℝ (fun y => diffMatrix γ f y e)) x ∧
-      ‖fderiv ℝ (fderiv ℝ (fun y => diffMatrix γ f y e)) x‖ ≤
+      Integrable (fun w ↦ (1 + ‖w‖) ^ (γ + 2) * f w) → ∀ x e : Vel 3,
+      DifferentiableAt ℝ (fderiv ℝ (fun y ↦ diffMatrix γ f y e)) x ∧
+      ‖fderiv ℝ (fderiv ℝ (fun y ↦ diffMatrix γ f y e)) x‖ ≤
         K * (1 + ‖x‖) ^ γ * ‖e‖ * ∫ w, (1 + ‖w‖) ^ γ * |f w| := by
-  refine ⟨hessConst γ, hessConst_nonneg γ, fun {f} hf hfi x e => ?_⟩
+  refine ⟨hessConst γ, hessConst_nonneg γ, fun {f} hf hfi x e ↦ ?_⟩
   have hγ' : -1 < γ := by linarith
-  have hD1 : fderiv ℝ (fun y => diffMatrix γ f y e) =
-      fun y => ∫ w, f w • kernelDeriv γ (y - w) e :=
-    funext fun y => (hasFDerivAt_integral_smul_kernel hγ' hf hfi e y).fderiv
+  have hD1 : fderiv ℝ (fun y ↦ diffMatrix γ f y e) =
+      fun y ↦ ∫ w, f w • kernelDeriv γ (y - w) e :=
+    funext fun y ↦ (hasFDerivAt_integral_smul_kernel hγ' hf hfi e y).fderiv
   have hD2 := hasFDerivAt_integral_smul_kernelDeriv hγ hf hfi e x
   rw [hD1]
   refine ⟨hD2.differentiableAt, ?_⟩
   rw [hD2.fderiv, ← integral_const_mul]
-  have hfi0 : Integrable fun w => (1 + ‖w‖) ^ γ * f w := by
-    refine hfi.norm.mono' (((continuous_const.add continuous_norm).rpow_const fun _ =>
-      Or.inr hγ).aestronglyMeasurable.mul hf) (Eventually.of_forall fun w => ?_)
+  have hfi0 : Integrable fun w ↦ (1 + ‖w‖) ^ γ * f w := by
+    refine hfi.norm.mono' (((continuous_const.add continuous_norm).rpow_const fun _ ↦
+      Or.inr hγ).aestronglyMeasurable.mul hf) (Eventually.of_forall fun w ↦ ?_)
     have hW1 : (1 : ℝ) ≤ 1 + ‖w‖ := by linarith [norm_nonneg w]
     rw [norm_mul, norm_mul]
     refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
@@ -442,7 +442,7 @@ theorem norm_fderiv_fderiv_diffMatrix_le (hγ : 0 ≤ γ) : ∃ K : ℝ, 0 ≤ K
   have hne : ∀ᵐ w : Vel 3, w ≠ x := by
     rw [ae_iff]; simp only [ne_eq, not_not, Set.setOf_eq_eq_singleton]; exact measure_singleton _
   refine norm_integral_le_of_norm_le ((hfi0.norm.const_mul
-    (hessConst γ * (1 + ‖x‖) ^ γ * ‖e‖)).congr (Eventually.of_forall fun w => ?_)) ?_
+    (hessConst γ * (1 + ‖x‖) ^ γ * ‖e‖)).congr (Eventually.of_forall fun w ↦ ?_)) ?_
   · have : 0 ≤ (1 + ‖w‖) ^ γ := by positivity
     simp only [norm_mul, Real.norm_eq_abs, abs_of_nonneg this]
   · filter_upwards [hne] with w hw
@@ -451,7 +451,7 @@ theorem norm_fderiv_fderiv_diffMatrix_le (hγ : 0 ≤ γ) : ∃ K : ℝ, 0 ≤ K
     have hH := hessConst_nonneg γ
     refine (ContinuousLinearMap.opNorm_smul_le _ _).trans ?_
     rw [Real.norm_eq_abs]
-    calc |f w| * ‖fderiv ℝ (fun y => kernelDeriv γ y e) (x - w)‖
+    calc |f w| * ‖fderiv ℝ (fun y ↦ kernelDeriv γ y e) (x - w)‖
         ≤ |f w| * (hessConst γ * ‖x - w‖ ^ γ * ‖e‖) := by
           gcongr; exact norm_fderiv_kernelDeriv_le hz e
       _ ≤ |f w| * (hessConst γ * ((1 + ‖x‖) ^ γ * (1 + ‖w‖) ^ γ) * ‖e‖) := by gcongr

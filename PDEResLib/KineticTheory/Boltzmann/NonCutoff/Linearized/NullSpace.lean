@@ -28,10 +28,10 @@ def collisionInvariantDefect (ψ : Vel d → ℝ) (x : Z) : ℝ :=
   let p := collisionPair x
   ψ p.2.1 + ψ p.2.2 - (ψ p.1.1 + ψ p.1.2)
 
-/-- `linearizedDifference (fun v => Real.sqrt (stdMaxwellian d v) * ψ v) x` equals `(Real.sqrt
+/-- `linearizedDifference (fun v ↦ Real.sqrt (stdMaxwellian d v) * ψ v) x` equals `(Real.sqrt
 (stdMaxwellian d x.1.1) * Real.sqrt (stdMaxwellian d x.1.2)) * collisionInvariantDefect ψ x`. -/
 private theorem linearizedDifference_sqrtMaxwellian_eq (ψ : Vel d → ℝ) (x : Z) :
-    linearizedDifference (fun v => Real.sqrt (stdMaxwellian d v) * ψ v) x =
+    linearizedDifference (fun v ↦ Real.sqrt (stdMaxwellian d v) * ψ v) x =
       (Real.sqrt (stdMaxwellian d x.1.1) * Real.sqrt (stdMaxwellian d x.1.2)) *
         collisionInvariantDefect ψ x := by
   rcases x with ⟨⟨v, vs⟩, σ⟩
@@ -47,10 +47,10 @@ private theorem linearizedDifference_sqrtMaxwellian_eq (ψ : Vel d → ℝ) (x :
         (ψ (postVel v vs σ) + ψ (postVelStar v vs σ)) - (a v * a vs) * (ψ v + ψ vs) := by ring
     _ = _ := by rw [balance]; ring
 
-/-- `linearizedDifference (fun v => Real.sqrt (stdMaxwellian d v) * ψ v) x` vanishes if and only
+/-- `linearizedDifference (fun v ↦ Real.sqrt (stdMaxwellian d v) * ψ v) x` vanishes if and only
 if `collisionInvariantDefect ψ x` vanishes. -/
 private theorem linearizedDifference_sqrtMaxwellian_eq_zero_iff (ψ : Vel d → ℝ) (x : Z) :
-    linearizedDifference (fun v => Real.sqrt (stdMaxwellian d v) * ψ v) x = 0 ↔
+    linearizedDifference (fun v ↦ Real.sqrt (stdMaxwellian d v) * ψ v) x = 0 ↔
       collisionInvariantDefect ψ x = 0 := by
   rw [linearizedDifference_sqrtMaxwellian_eq, mul_eq_zero]
   have h (v : Vel d) : Real.sqrt (stdMaxwellian d v) ≠ 0 :=
@@ -78,7 +78,7 @@ theorem ae_linearizedDifference_eq_zero_of_smallDisplacementDirichletForm_eq_zer
       ((hw.comp measurable_snd).add (hw.comp (measurable_swap.comp measurable_snd))).sub
         ((hw.comp measurable_fst).add (hw.comp (measurable_swap.comp measurable_fst)))
     exact hF.comp continuous_collisionPair.measurable
-  have hDm : Measurable (fun x => ENNReal.ofReal (D x ^ 2)) :=
+  have hDm : Measurable (fun x ↦ ENNReal.ofReal (D x ^ 2)) :=
     (hD.pow_const _).ennreal_ofReal
   have hin : (∫⁻ x, ENNReal.ofReal (D x ^ 2) ∂μ.withDensity W) = 0 := by
     have he : (1 / 4 : ℝ≥0∞) *
@@ -96,10 +96,10 @@ collision-invariant identity almost everywhere on the model collision region. -/
 theorem ae_collisionInvariantDefect_eq_zero_of_smallDisplacementDirichletForm_eq_zero
     (q θ₀ : ℝ) {ψ : Vel d → ℝ} (hψ : Measurable ψ)
     (hzero : smallDisplacementDirichletForm q θ₀
-      (fun v => Real.sqrt (stdMaxwellian d v) * ψ v) = 0) :
+      (fun v ↦ Real.sqrt (stdMaxwellian d v) * ψ v) = 0) :
     ∀ᵐ x : Z ∂((volume.prod volume).prod (sphereMeasure d)),
       smallDisplacementDensity q θ₀ x ≠ 0 → collisionInvariantDefect ψ x = 0 := by
-  have hg : Measurable (fun v => Real.sqrt (stdMaxwellian d v) * ψ v) :=
+  have hg : Measurable (fun v ↦ Real.sqrt (stdMaxwellian d v) * ψ v) :=
     continuous_maxwellian.sqrt.measurable.mul hψ
   filter_upwards [ae_linearizedDifference_eq_zero_of_smallDisplacementDirichletForm_eq_zero
     q θ₀ hg hzero] with x hx hxpos
@@ -111,7 +111,7 @@ theorem isCollisionInvariant_of_smallDisplacementDirichletForm_eq_zero
     (hd : 2 ≤ d) (q : ℝ) {θ₀ : ℝ} (hθ₀ : 0 < θ₀) {ψ : Vel d → ℝ}
     (hψ : Differentiable ℝ ψ)
     (hzero : smallDisplacementDirichletForm q θ₀
-      (fun v => Real.sqrt (stdMaxwellian d v) * ψ v) = 0) :
+      (fun v ↦ Real.sqrt (stdMaxwellian d v) * ψ v) = 0) :
     IsCollisionInvariant ψ := by
   let g (v : Vel d) := Real.sqrt (stdMaxwellian d v) * ψ v
   let μ : Measure Z := ((volume.prod volume).prod (sphereMeasure d))
@@ -136,7 +136,7 @@ theorem isCollisionInvariant_of_smallDisplacementDirichletForm_eq_zero
   let θ (w : Z) := deviationAngle (z w) w.2
   let t (w : Z) := ‖postVel w.1.1 w.1.2 w.2 - w.1.1‖
   have hz : Continuous z := by unfold z; fun_prop
-  have hcoe : Continuous (fun w : Z => (w.2 : Vel d)) := continuous_subtype_val.comp continuous_snd
+  have hcoe : Continuous (fun w : Z ↦ (w.2 : Vel d)) := continuous_subtype_val.comp continuous_snd
   have hθc : ContinuousAt θ x := by
     unfold θ deviationAngle
     exact Real.continuous_arccos.continuousAt.comp
@@ -200,7 +200,7 @@ private theorem smallDisplacementDensity_translateCollision (q θ₀ : ℝ) (t :
 => ψ (v + t)) x`. -/
 private theorem collisionInvariantDefect_translateCollision (ψ : Vel d → ℝ) (t : Vel d) (x : Z) :
     collisionInvariantDefect ψ (translateCollision t x) =
-      collisionInvariantDefect (fun v => ψ (v + t)) x := by
+      collisionInvariantDefect (fun v ↦ ψ (v + t)) x := by
   rcases x with ⟨⟨v, vs⟩, σ⟩
   simp only [collisionInvariantDefect, translateCollision, collisionPair, translated_postVel,
     translated_postVelStar]
@@ -219,19 +219,19 @@ translation of both velocities, for almost every collision in the model. -/
 theorem ae_ae_collisionInvariantDefect_add_eq_zero (q θ₀ : ℝ)
     {ψ : Vel d → ℝ} (hψ : Measurable ψ)
     (hzero : smallDisplacementDirichletForm q θ₀
-      (fun v => Real.sqrt (stdMaxwellian d v) * ψ v) = 0) :
+      (fun v ↦ Real.sqrt (stdMaxwellian d v) * ψ v) = 0) :
     ∀ᵐ x : Z ∂((volume.prod volume).prod (sphereMeasure d)),
       ∀ᵐ t : Vel d ∂volume, smallDisplacementDensity q θ₀ x ≠ 0 →
-        collisionInvariantDefect (fun v => ψ (v + t)) x = 0 := by
+        collisionInvariantDefect (fun v ↦ ψ (v + t)) x = 0 := by
   let μ : Measure Z := ((volume.prod volume).prod (sphereMeasure d))
   let P (x : Z) (t : Vel d) : Prop := smallDisplacementDensity q θ₀ x ≠ 0 →
-    collisionInvariantDefect (fun v => ψ (v + t)) x = 0
+    collisionInvariantDefect (fun v ↦ ψ (v + t)) x = 0
   have hm : MeasurableSet {z : Z × Vel d | P z.1 z.2} := by
     apply MeasurableSet.imp
     · exact ((measurable_smallDisplacementDensity q θ₀).comp
         measurable_fst) (measurableSet_singleton 0).compl
     · change MeasurableSet {z : Z × Vel d |
-        collisionInvariantDefect (fun v => ψ (v + z.2)) z.1 = 0}
+        collisionInvariantDefect (fun v ↦ ψ (v + z.2)) z.1 = 0}
       let p (z : Z × Vel d) := collisionPair z.1
       have hp : Measurable p := continuous_collisionPair.measurable.comp measurable_fst
       have h₁ := hψ.comp (hp.snd.fst.add (measurable_snd : Measurable Prod.snd))
@@ -257,27 +257,27 @@ theorem isCollisionInvariant_convolution_of_smallDisplacementDirichletForm_eq_ze
     (hψ : Measurable ψ) (hloc : LocallyIntegrable ψ volume)
     (hρ : ContDiff ℝ 1 ρ) (hρs : HasCompactSupport ρ)
     (hzero : smallDisplacementDirichletForm q θ₀
-      (fun v => Real.sqrt (stdMaxwellian d v) * ψ v) = 0) :
+      (fun v ↦ Real.sqrt (stdMaxwellian d v) * ψ v) = 0) :
     IsCollisionInvariant (ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] ψ) := by
   let f := ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] ψ
   have hf : Differentiable ℝ f :=
     (hρs.contDiff_convolution_left _ hρ hloc).differentiable one_ne_zero
-  have hI (v : Vel d) : Integrable (fun t => ρ t * ψ (v - t)) :=
+  have hI (v : Vel d) : Integrable (fun t ↦ ρ t * ψ (v - t)) :=
     hρs.convolutionExists_left (ContinuousLinearMap.lsmul ℝ ℝ) hρ.continuous hloc v
   have hA : ∀ᵐ x : Z ∂((volume.prod volume).prod (sphereMeasure d)),
       smallDisplacementDensity q θ₀ x ≠ 0 → collisionInvariantDefect f x = 0 := by
     filter_upwards [ae_ae_collisionInvariantDefect_add_eq_zero q θ₀ hψ hzero] with x hx hpos
     let p := collisionPair x
     have he := (Measure.measurePreserving_neg (volume : Measure (Vel d))).quasiMeasurePreserving
-      |>.ae (hx.mono fun t ht => ht hpos)
+      |>.ae (hx.mono fun t ht ↦ ht hpos)
     have he' : ∀ᵐ t : Vel d ∂volume,
-        ρ t * collisionInvariantDefect (fun v => ψ (v - t)) x = 0 := by
+        ρ t * collisionInvariantDefect (fun v ↦ ψ (v - t)) x = 0 := by
       filter_upwards [he] with t ht
-      change collisionInvariantDefect (fun v => ψ (v + -t)) x = 0 at ht
+      change collisionInvariantDefect (fun v ↦ ψ (v + -t)) x = 0 at ht
       simp only [sub_eq_add_neg, ht, mul_zero]
     change f p.2.1 + f p.2.2 - (f p.1.1 + f p.1.2) = 0
     simp only [f, MeasureTheory.convolution_def, ContinuousLinearMap.lsmul_apply, smul_eq_mul]
-    have hr : (∫ t, ρ t * collisionInvariantDefect (fun v => ψ (v - t)) x) =
+    have hr : (∫ t, ρ t * collisionInvariantDefect (fun v ↦ ψ (v - t)) x) =
         (∫ t, ρ t * ψ (p.2.1 - t)) + (∫ t, ρ t * ψ (p.2.2 - t)) -
           ((∫ t, ρ t * ψ (p.1.1 - t)) + (∫ t, ρ t * ψ (p.1.2 - t))) := by
       simp only [collisionInvariantDefect, ← show collisionPair x = p from rfl,
@@ -289,8 +289,8 @@ theorem isCollisionInvariant_convolution_of_smallDisplacementDirichletForm_eq_ze
     exact (integral_congr_ae he').trans (by simp)
   apply isCollisionInvariant_of_smallDisplacementDirichletForm_eq_zero hd q hθ₀ hf
   have hMeas : Measurable
-      (fun x : Z => ENNReal.ofReal
-        (linearizedDifference (fun v => Real.sqrt (stdMaxwellian d v) * f v) x ^ 2)) := by
+      (fun x : Z ↦ ENNReal.ofReal
+        (linearizedDifference (fun v ↦ Real.sqrt (stdMaxwellian d v) * f v) x ^ 2)) := by
     simp_rw [linearizedDifference_sqrtMaxwellian_eq]
     have hD : Measurable (collisionInvariantDefect f) := by
       let p : Z → (Vel d × Vel d) × (Vel d × Vel d) := collisionPair
@@ -298,18 +298,18 @@ theorem isCollisionInvariant_convolution_of_smallDisplacementDirichletForm_eq_ze
       have hm := hf.continuous.measurable
       exact ((hm.comp hp.snd.fst).add (hm.comp hp.snd.snd)).sub
         ((hm.comp hp.fst.fst).add (hm.comp hp.fst.snd))
-    have hm : Measurable (fun v : Vel d => Real.sqrt (stdMaxwellian d v)) :=
+    have hm : Measurable (fun v : Vel d ↦ Real.sqrt (stdMaxwellian d v)) :=
       continuous_maxwellian.sqrt.measurable
     exact (((hm.comp measurable_fst.fst).mul (hm.comp measurable_fst.snd)).mul
       hD |>.pow_const 2).ennreal_ofReal
   unfold smallDisplacementDirichletForm smallDisplacementMeasure
   rw [lintegral_withDensity_eq_lintegral_mul _ (measurable_smallDisplacementDensity q θ₀) hMeas]
   have hh : (∫⁻ x : Z, smallDisplacementDensity q θ₀ x * ENNReal.ofReal
-      (linearizedDifference (fun v => Real.sqrt (stdMaxwellian d v) * f v) x ^ 2)
+      (linearizedDifference (fun v ↦ Real.sqrt (stdMaxwellian d v) * f v) x ^ 2)
       ∂((volume.prod volume).prod (sphereMeasure d))) = 0 := by
     have he : ∀ᵐ x : Z ∂((volume.prod volume).prod (sphereMeasure d)),
         smallDisplacementDensity q θ₀ x * ENNReal.ofReal
-          (linearizedDifference (fun v => Real.sqrt (stdMaxwellian d v) * f v) x ^ 2) = 0 := by
+          (linearizedDifference (fun v ↦ Real.sqrt (stdMaxwellian d v) * f v) x ^ 2) = 0 := by
       filter_upwards [hA] with x hx
       by_cases hn : smallDisplacementDensity q θ₀ x = 0
       · simp [hn]
@@ -317,21 +317,21 @@ theorem isCollisionInvariant_convolution_of_smallDisplacementDirichletForm_eq_ze
         simp
     exact (lintegral_congr_ae he).trans lintegral_zero
   change (1 / 4 : ℝ≥0∞) * (∫⁻ x : Z, smallDisplacementDensity q θ₀ x * ENNReal.ofReal
-      (linearizedDifference (fun v => Real.sqrt (stdMaxwellian d v) * f v) x ^ 2)
+      (linearizedDifference (fun v ↦ Real.sqrt (stdMaxwellian d v) * f v) x ^ 2)
       ∂((volume.prod volume).prod (sphereMeasure d))) = 0
   rw [hh, mul_zero]
 
-/-- Assume `∀ n, IsCollisionInvariant (f n)` and `∀ᵐ v : Vel d ∂volume, Tendsto (fun n => f n v)
+/-- Assume `∀ n, IsCollisionInvariant (f n)` and `∀ᵐ v : Vel d ∂volume, Tendsto (fun n ↦ f n v)
 atTop (𝓝 (ψ v))`. Then there exists `p : Vel d → ℝ` such that `p` is a collision invariant and `ψ`
 agrees with `p` almost everywhere with respect to `volume`. -/
 private theorem exists_isCollisionInvariant_of_ae_pointwise_limit
     {f : ℕ → Vel d → ℝ} {ψ : Vel d → ℝ} (hf : ∀ n, IsCollisionInvariant (f n))
-    (hlim : ∀ᵐ v : Vel d ∂volume, Tendsto (fun n => f n v) atTop (𝓝 (ψ v))) :
+    (hlim : ∀ᵐ v : Vel d ∂volume, Tendsto (fun n ↦ f n v) atTop (𝓝 (ψ v))) :
     ∃ p : Vel d → ℝ, IsCollisionInvariant p ∧ ψ =ᵐ[volume] p := by
-  let A := {v : Vel d | Tendsto (fun n => f n v) atTop (𝓝 (ψ v))}
+  let A := {v : Vel d | Tendsto (fun n ↦ f n v) atTop (𝓝 (ψ v))}
   let p (c : ℝ × Vel d × ℝ) (v : Vel d) : ℝ := c.1 + ⟪c.2.1, v⟫ + c.2.2 * ‖v‖ ^ 2
   let L : (ℝ × Vel d × ℝ) →ₗ[ℝ] (A → ℝ) :=
-    { toFun := fun c v => p c v
+    { toFun := fun c v ↦ p c v
       map_add' := by
         intro a b
         ext v
@@ -344,13 +344,13 @@ private theorem exists_isCollisionInvariant_of_ae_pointwise_limit
           real_inner_smul_left, RingHom.id_apply]
         ring }
   have hclosed : IsClosed (L.range : Set (A → ℝ)) := L.range.closed_of_finiteDimensional
-  have hseq (n : ℕ) : (fun v : A => f n v) ∈ L.range := by
+  have hseq (n : ℕ) : (fun v : A ↦ f n v) ∈ L.range := by
     obtain ⟨a, b, c, habc⟩ := hf n
-    exact ⟨(a, b, c), funext fun v => (habc v).symm⟩
-  have hconv : Tendsto (fun n (v : A) => f n v) atTop (𝓝 (fun v : A => ψ v)) :=
-    tendsto_pi_nhds.2 fun v => v.property
+    exact ⟨(a, b, c), funext fun v ↦ (habc v).symm⟩
+  have hconv : Tendsto (fun n (v : A) ↦ f n v) atTop (𝓝 (fun v : A ↦ ψ v)) :=
+    tendsto_pi_nhds.2 fun v ↦ v.property
   obtain ⟨c, hc⟩ := hclosed.mem_of_tendsto hconv (Eventually.of_forall hseq)
-  refine ⟨p c, ⟨c.1, c.2.1, c.2.2, fun _ => rfl⟩, ?_⟩
+  refine ⟨p c, ⟨c.1, c.2.1, c.2.2, fun _ ↦ rfl⟩, ?_⟩
   filter_upwards [hlim] with v hv
   exact (congrFun hc (⟨v, hv⟩ : A)).symm
 
@@ -360,23 +360,23 @@ theorem exists_isCollisionInvariant_of_smallDisplacementDirichletForm_eq_zero
     (hd : 2 ≤ d) (q : ℝ) {θ₀ : ℝ} (hθ₀ : 0 < θ₀) {ψ : Vel d → ℝ}
     (hψ : Measurable ψ) (hloc : LocallyIntegrable ψ volume)
     (hzero : smallDisplacementDirichletForm q θ₀
-      (fun v => Real.sqrt (stdMaxwellian d v) * ψ v) = 0) :
+      (fun v ↦ Real.sqrt (stdMaxwellian d v) * ψ v) = 0) :
     ∃ p : Vel d → ℝ, IsCollisionInvariant p ∧ ψ =ᵐ[volume] p := by
   let φ : ℕ → ContDiffBump (0 : Vel d) :=
-    fun n => PDEResLib.bumpOfRadius (Vel d) (1 / ((n : ℝ) + 1))
-  have hφ : Tendsto (fun n => (φ n).rOut) atTop (𝓝 0) :=
+    fun n ↦ PDEResLib.bumpOfRadius (Vel d) (1 / ((n : ℝ) + 1))
+  have hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0) :=
     (PDEResLib.tendsto_bumpOfRadius_rOut (Vel d)).comp (tendsto_nhdsWithin_iff.2
       ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ => Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
   haveI : NeZero d := ⟨by omega⟩
   refine exists_isCollisionInvariant_of_ae_pointwise_limit
-    (f := fun n => (φ n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] ψ)
-    (fun n => isCollisionInvariant_convolution_of_smallDisplacementDirichletForm_eq_zero
+    (f := fun n ↦ (φ n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] ψ)
+    (fun n ↦ isCollisionInvariant_convolution_of_smallDisplacementDirichletForm_eq_zero
       hd q hθ₀ hψ hloc (ContDiffBump.contDiff_normed _) (ContDiffBump.hasCompactSupport_normed _)
       hzero) ?_
   exact ContDiffBump.ae_convolution_tendsto_right_of_locallyIntegrable
     (μ := volume) (K := 2) (φ := φ) (l := atTop) hφ
-    (Eventually.of_forall fun _ => (PDEResLib.bumpOfRadius_rOut_eq_two_mul_rIn _).le) hloc
+    (Eventually.of_forall fun _ ↦ (PDEResLib.bumpOfRadius_rOut_eq_two_mul_rIn _).le) hloc
 
 /-- The null space in the conjugated L² form domain consists of the velocity-weighted
 Maxwellian times collision invariants. No differentiability of the input is required. -/
@@ -385,18 +385,18 @@ theorem exists_isCollisionInvariant_of_removeVelocityWeight_zero
     (hu : Measurable u) (hu₂ : MemLp u 2 volume)
     (hzero : smallDisplacementDirichletForm q θ₀ (removeVelocityWeight p u) = 0) :
     ∃ ψ : Vel d → ℝ, IsCollisionInvariant ψ ∧
-      u =ᵐ[volume] fun v => bracket v ^ (p / 2) * (Real.sqrt (stdMaxwellian d v) * ψ v) := by
+      u =ᵐ[volume] fun v ↦ bracket v ^ (p / 2) * (Real.sqrt (stdMaxwellian d v) * ψ v) := by
   let a (v : Vel d) := Real.sqrt (stdMaxwellian d v)
   let b (v : Vel d) := bracket v ^ (-(p / 2))
   let ψ (v : Vel d) := (b v / a v) * u v
   have ha (v : Vel d) : a v ≠ 0 := (Real.sqrt_pos.2 (stdMaxwellian_pos v)).ne'
-  have hc : Continuous (fun v => b v / a v) :=
+  have hc : Continuous (fun v ↦ b v / a v) :=
     (PDEResLib.continuous_bracket_rpow _).div continuous_maxwellian.sqrt ha
   have hψ : Measurable ψ := hc.measurable.mul hu
   have hu₁ := (hu₂.locallyIntegrable (by norm_num)).locallyIntegrableOn Set.univ
   have hloc : LocallyIntegrable ψ volume := locallyIntegrableOn_univ.mp
     (hu₁.continuousOn_mul hc.continuousOn isOpen_univ.isLocallyClosed)
-  have he : (fun v => a v * ψ v) = removeVelocityWeight p u := by
+  have he : (fun v ↦ a v * ψ v) = removeVelocityWeight p u := by
     funext v
     change a v * (b v / a v * u v) = b v * u v
     field_simp [ha v]

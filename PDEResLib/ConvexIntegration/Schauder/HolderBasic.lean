@@ -74,7 +74,7 @@ theorem eHolderNorm_le_interp (hf : IsPeriodic f) (hc : ContDiff ℝ 1 f) (hα :
       _ ≤ 2 * M := by linarith
   have h2 : |f x - f y| ≤ L * dist x y := by
     have := Convex.norm_image_sub_le_of_norm_fderiv_le (s := univ)
-      (fun z _ => (hc.differentiable one_ne_zero).differentiableAt) (fun z _ => hfd z)
+      (fun z _ ↦ (hc.differentiable one_ne_zero).differentiableAt) (fun z _ ↦ hfd z)
       convex_univ (mem_univ y) (mem_univ x)
     rwa [Real.norm_eq_abs, ← dist_eq_norm] at this
   calc |f x - f y| ≤ (2 * M) ^ (1 - (α : ℝ)) * (L * dist x y) ^ (α : ℝ) :=
@@ -100,11 +100,11 @@ theorem ofReal_abs_sub_le_eHolderNorm (hf : IsPeriodic f) (x y : Fin d → ℝ) 
       sub_sub_cancel]
   have hd : edist x y' ≤ 1 := by
     rw [edist_dist, dist_eq_norm, hxy, ENNReal.ofReal_le_one]
-    refine (pi_norm_le_iff_of_nonneg zero_le_one).2 fun i => ?_
+    refine (pi_norm_le_iff_of_nonneg zero_le_one).2 fun i ↦ ?_
     change ‖Int.fract ((x - y) i)‖ ≤ 1
     rw [Real.norm_eq_abs, abs_of_nonneg (Int.fract_nonneg _)]
     exact (Int.fract_lt_one _).le
-  refine le_iInf₂ fun C hC => ?_
+  refine le_iInf₂ fun C hC ↦ ?_
   calc ENNReal.ofReal |f x - f y| = edist (f x) (f y') := by rw [hy', edist_dist, Real.dist_eq]
     _ ≤ C * edist x y' ^ (α : ℝ) := hC x y'
     _ ≤ C * 1 := by gcongr; exact ENNReal.rpow_le_one hd (by positivity)
@@ -121,22 +121,22 @@ theorem ofReal_abs_le_eHolderNorm_of_integral_eq_zero {n : ℕ} {f : (Fin (n + 1
     (hf : IsPeriodic f) (hc : Continuous f) (h0 : ∫ x, f x ∂(vol (Fin (n + 1))) = 0)
     (x : Fin (n + 1) → ℝ) : ENNReal.ofReal |f x| ≤ eHolderNorm α f := by
   have hint : Integrable f (vol (Fin (n + 1))) := integrable_vol_of_continuous hc
-  have hint' : Integrable (fun x => -f x) (vol (Fin (n + 1))) := hint.neg
+  have hint' : Integrable (fun x ↦ -f x) (vol (Fin (n + 1))) := hint.neg
   obtain ⟨y₁, hy₁⟩ : ∃ y₁, f y₁ ≤ 0 := by
     by_contra h
     push Not at h
     have hpos : 0 < ∫ x, f x ∂(vol (Fin (n + 1))) := by
-      rw [integral_pos_iff_support_of_nonneg (fun x => (h x).le) hint,
-        show Function.support f = univ from eq_univ_of_forall fun x => (h x).ne']
+      rw [integral_pos_iff_support_of_nonneg (fun x ↦ (h x).le) hint,
+        show Function.support f = univ from eq_univ_of_forall fun x ↦ (h x).ne']
       simp
     linarith
   obtain ⟨y₂, hy₂⟩ : ∃ y₂, 0 ≤ f y₂ := by
     by_contra h
     push Not at h
     have hpos : 0 < ∫ x, -f x ∂(vol (Fin (n + 1))) := by
-      rw [integral_pos_iff_support_of_nonneg (fun x => (neg_pos.2 (h x)).le) hint',
-        show Function.support (fun x => -f x) = univ from
-          eq_univ_of_forall fun x => (neg_pos.2 (h x)).ne']
+      rw [integral_pos_iff_support_of_nonneg (fun x ↦ (neg_pos.2 (h x)).le) hint',
+        show Function.support (fun x ↦ -f x) = univ from
+          eq_univ_of_forall fun x ↦ (neg_pos.2 (h x)).ne']
       simp
     rw [integral_neg] at hpos
     linarith
@@ -151,29 +151,29 @@ theorem ofReal_supNorm_le_eHolderNorm_of_integral_eq_zero {n : ℕ} {f : (Fin (n
   by_cases htop : eHolderNorm α f = ⊤
   · rw [htop]; exact le_top
   rw [ENNReal.ofReal_le_iff_le_toReal htop]
-  refine supNorm_le ENNReal.toReal_nonneg fun x => ?_
+  refine supNorm_le ENNReal.toReal_nonneg fun x ↦ ?_
   rw [Real.norm_eq_abs, ← ENNReal.ofReal_le_iff_le_toReal htop]
   exact ofReal_abs_le_eHolderNorm_of_integral_eq_zero hf hc h0 x
 
 /-- `[fg]_α ≤ ‖f‖₀ [g]_α + [f]_α ‖g‖₀` for continuous periodic `f, g`. -/
 theorem eHolderNorm_mul_le (hf : IsPeriodic f) (hfc : Continuous f) (hg : IsPeriodic g)
     (hgc : Continuous g) :
-    eHolderNorm α (fun x => f x * g x)
+    eHolderNorm α (fun x ↦ f x * g x)
       ≤ ENNReal.ofReal (supNorm f) * eHolderNorm α g + eHolderNorm α f * ENNReal.ofReal (supNorm g) := by
-  have hfb : ∀ x, |f x| ≤ supNorm f := fun x => by
+  have hfb : ∀ x, |f x| ≤ supNorm f := fun x ↦ by
     simpa [Real.norm_eq_abs] using hf.norm_le_supNorm hfc x
-  have hgb : ∀ x, |g x| ≤ supNorm g := fun x => by
+  have hgb : ∀ x, |g x| ≤ supNorm g := fun x ↦ by
     simpa [Real.norm_eq_abs] using hg.norm_le_supNorm hgc x
   have hzero : ∀ φ ψ : (Fin d → ℝ) → ℝ, supNorm φ = 0 → (∀ x, |φ x| ≤ supNorm φ) →
-      eHolderNorm α (fun x => φ x * ψ x) = 0 := by
+      eHolderNorm α (fun x ↦ φ x * ψ x) = 0 := by
     intro φ ψ h0 hb
-    have : (fun x => φ x * ψ x) = 0 := by
+    have : (fun x ↦ φ x * ψ x) = 0 := by
       funext x
       have := hb x
       rw [h0] at this
       simp [abs_nonpos_iff.1 this]
     rw [this]; exact eHolderNorm_zero _ _
-  have hne : ∀ φ : (Fin d → ℝ) → ℝ, supNorm φ ≠ 0 → ENNReal.ofReal (supNorm φ) ≠ 0 := fun φ h =>
+  have hne : ∀ φ : (Fin d → ℝ) → ℝ, supNorm φ ≠ 0 → ENNReal.ofReal (supNorm φ) ≠ 0 := fun φ h ↦
     (ENNReal.ofReal_pos.2 (lt_of_le_of_ne (supNorm_nonneg _) (Ne.symm h))).ne'
   by_cases hF : MemHolder α f
   · by_cases hG : MemHolder α g
@@ -184,7 +184,7 @@ theorem eHolderNorm_mul_le (hf : IsPeriodic f) (hfc : Continuous f) (hg : IsPeri
           (mul_nonneg (by positivity) (supNorm_nonneg _))]
       refine eHolderNorm_le_ofReal_of_forall
         (add_nonneg (mul_nonneg (supNorm_nonneg _) (by positivity))
-          (mul_nonneg (by positivity) (supNorm_nonneg _))) fun x y => ?_
+          (mul_nonneg (by positivity) (supNorm_nonneg _))) fun x y ↦ ?_
       have h1 := abs_sub_le_of_memHolder hF x y
       have h2 := abs_sub_le_of_memHolder hG x y
       have e : f x * g x - f y * g y = f x * (g x - g y) + (f x - f y) * g y := by ring
@@ -206,14 +206,14 @@ theorem eHolderNorm_mul_le (hf : IsPeriodic f) (hfc : Continuous f) (hg : IsPeri
       · rw [hG, ENNReal.mul_top (hne f h0)]; simp
   · rw [← eHolderNorm_ne_top, not_not] at hF
     by_cases h0 : supNorm g = 0
-    · have : (fun x => f x * g x) = fun x => g x * f x := by funext x; ring
+    · have : (fun x ↦ f x * g x) = fun x ↦ g x * f x := by funext x; ring
       rw [this, hzero g f h0 hgb]; exact bot_le
     · rw [hF, ENNReal.top_mul (hne g h0)]; simp
 
-/-- `eHolderNorm α (fun x => f (x + x₀))` equals `eHolderNorm α f`. -/
+/-- `eHolderNorm α (fun x ↦ f (x + x₀))` equals `eHolderNorm α f`. -/
 theorem eHolderNorm_comp_add (f : (Fin d → ℝ) → ℝ) (x₀ : Fin d → ℝ) :
-    eHolderNorm α (fun x => f (x + x₀)) = eHolderNorm α f := by
-  have key : ∀ C, HolderWith C α (fun x => f (x + x₀)) ↔ HolderWith C α f := by
+    eHolderNorm α (fun x ↦ f (x + x₀)) = eHolderNorm α f := by
+  have key : ∀ C, HolderWith C α (fun x ↦ f (x + x₀)) ↔ HolderWith C α f := by
     intro C
     constructor
     · intro h x y

@@ -113,7 +113,7 @@ theorem intervalIntegrable_of_bounded {f : ℝ → ℝ} (hf : Measurable f) {C :
   exact Measure.integrableOn_of_bounded
     ((measure_mono uIoc_subset_uIcc).trans_lt isCompact_uIcc.measure_lt_top).ne
     hf.aestronglyMeasurable
-    (ae_of_all _ fun x => by rw [Real.norm_eq_abs]; exact hC x)
+    (ae_of_all _ fun x ↦ by rw [Real.norm_eq_abs]; exact hC x)
 
 /-- A `C¹` piece `P` of the profile on `[a, b]` with `(η − F'(P)) P' = 0` (constant state or
 centred fan): `∫_a^b (U ψ + (η U − F(U)) ψ') dη = [(η P − F(P)) ψ]_a^b`, where `U = P` on `(a,b)`. -/
@@ -124,29 +124,29 @@ theorem integral_piece {F : ℝ → ℝ} (hF : ContDiff ℝ 1 F) {a b : ℝ} (ha
     (hψ : ∀ η, HasDerivAt ψ (ψ' η) η) (hψ' : Continuous ψ') :
     ∫ η in a..b, (U η * ψ η + (η * U η - F (U η)) * ψ' η) =
       (b * P b - F (P b)) * ψ b - (a * P a - F (P a)) * ψ a := by
-  have hψc : Continuous ψ := continuous_iff_continuousAt.mpr fun η => (hψ η).continuousAt
+  have hψc : Continuous ψ := continuous_iff_continuousAt.mpr fun η ↦ (hψ η).continuousAt
   -- replace `U` by `P` on the open interval
-  have hcongr : EqOn (fun η => U η * ψ η + (η * U η - F (U η)) * ψ' η)
-      (fun η => P η * ψ η + (η * P η - F (P η)) * ψ' η) (uIoo a b) := by
+  have hcongr : EqOn (fun η ↦ U η * ψ η + (η * U η - F (U η)) * ψ' η)
+      (fun η ↦ P η * ψ η + (η * P η - F (P η)) * ψ' η) (uIoo a b) := by
     intro η hη
     rw [uIoo_of_le hab] at hη
     simp only [hmid η hη]
   rw [intervalIntegral.integral_congr_uIoo hcongr]
   -- fundamental theorem of calculus for `Φ ψ`, `Φ = η P − F(P)`
   have hFc : Continuous F := hF.continuous
-  have hΦcont : ContinuousOn (fun η => (η * P η - F (P η)) * ψ η) (Icc a b) :=
+  have hΦcont : ContinuousOn (fun η ↦ (η * P η - F (P η)) * ψ η) (Icc a b) :=
     ((continuousOn_id.mul hcont).sub (hFc.comp_continuousOn hcont)).mul hψc.continuousOn
-  have hd : ∀ η ∈ Ioo a b, HasDerivWithinAt (fun η => (η * P η - F (P η)) * ψ η)
+  have hd : ∀ η ∈ Ioo a b, HasDerivWithinAt (fun η ↦ (η * P η - F (P η)) * ψ η)
       (P η * ψ η + (η * P η - F (P η)) * ψ' η) (Ioi η) η := by
     intro η hη
     have hP := hderiv η hη
     have hF' : HasDerivAt F (deriv F (P η)) (P η) :=
       ((hF.differentiable one_ne_zero) (P η)).hasDerivAt
-    have h1 : HasDerivAt (fun η => η * P η) (1 * P η + η * P' η) η := (hasDerivAt_id' η).mul hP
-    have h2 : HasDerivAt (fun η => F (P η)) (deriv F (P η) * P' η) η := hF'.comp η hP
-    have h3 : HasDerivAt (fun η => η * P η - F (P η)) (1 * P η + η * P' η - deriv F (P η) * P' η) η :=
+    have h1 : HasDerivAt (fun η ↦ η * P η) (1 * P η + η * P' η) η := (hasDerivAt_id' η).mul hP
+    have h2 : HasDerivAt (fun η ↦ F (P η)) (deriv F (P η) * P' η) η := hF'.comp η hP
+    have h3 : HasDerivAt (fun η ↦ η * P η - F (P η)) (1 * P η + η * P' η - deriv F (P η) * P' η) η :=
       h1.sub h2
-    have h4 : HasDerivAt (fun η => (η * P η - F (P η)) * ψ η)
+    have h4 : HasDerivAt (fun η ↦ (η * P η - F (P η)) * ψ η)
         ((1 * P η + η * P' η - deriv F (P η) * P' η) * ψ η + (η * P η - F (P η)) * ψ' η) η :=
       h3.mul (hψ η)
     have h5 : (1 * P η + η * P' η - deriv F (P η) * P' η) * ψ η + (η * P η - F (P η)) * ψ' η =
@@ -155,7 +155,7 @@ theorem integral_piece {F : ℝ → ℝ} (hF : ContDiff ℝ 1 F) {a b : ℝ} (ha
       linear_combination ψ η * this
     rw [h5] at h4
     exact h4.hasDerivWithinAt
-  have hint : IntervalIntegrable (fun η => P η * ψ η + (η * P η - F (P η)) * ψ' η) volume a b := by
+  have hint : IntervalIntegrable (fun η ↦ P η * ψ η + (η * P η - F (P η)) * ψ' η) volume a b := by
     apply ContinuousOn.intervalIntegrable
     rw [uIcc_of_le hab]
     exact (hcont.mul hψc.continuousOn).add
@@ -179,23 +179,23 @@ theorem integral_similarity {F : ℝ → ℝ} (hF : ContDiff ℝ 1 F) {U : ℝ �
     ∫ η in c 0..c n, (U η * ψ η + (η * U η - F (U η)) * ψ' η) =
       (c n * P (n + 1) (c n) - F (P (n + 1) (c n))) * ψ (c n) -
         (c 0 * P 0 (c 0) - F (P 0 (c 0))) * ψ (c 0) := by
-  have hψc : Continuous ψ := continuous_iff_continuousAt.mpr fun η => (hψ η).continuousAt
+  have hψc : Continuous ψ := continuous_iff_continuousAt.mpr fun η ↦ (hψ η).continuousAt
   -- integrability of the integrand on every interval
-  have hFU : Measurable (fun η => F (U η)) := hF.continuous.measurable.comp hU
+  have hFU : Measurable (fun η ↦ F (U η)) := hF.continuous.measurable.comp hU
   obtain ⟨C', hC'⟩ : ∃ C', ∀ η, |F (U η)| ≤ C' := by
     obtain ⟨C', hC'⟩ := isCompact_Icc.exists_bound_of_continuousOn
       (s := Icc (-C) C) hF.continuous.continuousOn
-    exact ⟨C', fun η => by
+    exact ⟨C', fun η ↦ by
       have := hC' (U η) (abs_le.mp (hUb η))
       rwa [Real.norm_eq_abs] at this⟩
-  have hint : ∀ a b, IntervalIntegrable (fun η => U η * ψ η + (η * U η - F (U η)) * ψ' η)
-      volume a b := fun a b => by
+  have hint : ∀ a b, IntervalIntegrable (fun η ↦ U η * ψ η + (η * U η - F (U η)) * ψ' η)
+      volume a b := fun a b ↦ by
     have h1 := (intervalIntegrable_of_bounded hU hUb a b).mul_continuousOn hψc.continuousOn
     have h2 := ((intervalIntegrable_of_bounded hU hUb a b).continuousOn_mul continuousOn_id).sub
       (intervalIntegrable_of_bounded hFU hC' a b)
     exact h1.add (h2.mul_continuousOn hψ'.continuousOn)
   -- split into the pieces
-  rw [← intervalIntegral.sum_integral_adjacent_intervals (fun k _ => hint (c k) (c (k + 1)))]
+  rw [← intervalIntegral.sum_integral_adjacent_intervals (fun k _ ↦ hint (c k) (c (k + 1)))]
   -- each piece
   have hpiece : ∀ k ∈ Finset.range n,
       ∫ η in c k..c (k + 1), (U η * ψ η + (η * U η - F (U η)) * ψ' η) =
@@ -208,7 +208,7 @@ theorem integral_similarity {F : ℝ → ℝ} (hF : ContDiff ℝ 1 F) {U : ℝ �
     have := hrh k hk'.le
     congr 2
     linarith
-  rw [Finset.sum_congr rfl hpiece, Finset.sum_range_sub (fun k => (c k * P k (c k) - F (P k (c k))) * ψ (c k))]
+  rw [Finset.sum_congr rfl hpiece, Finset.sum_range_sub (fun k ↦ (c k * P k (c k) - F (P k (c k))) * ψ (c k))]
   have := hrh n le_rfl
   congr 2
   linarith
@@ -265,24 +265,24 @@ end RiemannProfile
 /-- Outside a closed ball containing the support, `φ` and `fderiv φ` vanish. -/
 theorem eq_zero_of_norm_gt {φ : ℝ × ℝ → ℝ} {r : ℝ} (hr : tsupport φ ⊆ Metric.closedBall 0 r)
     {p : ℝ × ℝ} (hp : r < ‖p‖) : φ p = 0 ∧ fderiv ℝ φ p = 0 := by
-  have hp' : p ∉ tsupport φ := fun hmem => by
+  have hp' : p ∉ tsupport φ := fun hmem ↦ by
     have := hr hmem
     rw [Metric.mem_closedBall, dist_zero_right] at this
     linarith
   exact ⟨image_eq_zero_of_notMem_tsupport hp',
-    image_eq_zero_of_notMem_tsupport fun hmem => hp' (tsupport_fderiv_subset ℝ hmem)⟩
+    image_eq_zero_of_notMem_tsupport fun hmem ↦ hp' (tsupport_fderiv_subset ℝ hmem)⟩
 
 /-- Continuity of `η ↦ fderiv φ (γ η) v`. -/
 theorem continuous_fderiv_comp_apply {φ : ℝ × ℝ → ℝ} (hφ : ContDiff ℝ 1 φ) {γ : ℝ → ℝ × ℝ}
     (hγ : Continuous γ) {w : ℝ → ℝ × ℝ} (hw : Continuous w) :
-    Continuous fun η => fderiv ℝ φ (γ η) (w η) := by
-  have h1 : Continuous fun η => fderiv ℝ φ (γ η) := (hφ.continuous_fderiv one_ne_zero).comp hγ
+    Continuous fun η ↦ fderiv ℝ φ (γ η) (w η) := by
+  have h1 : Continuous fun η ↦ fderiv ℝ φ (γ η) := (hφ.continuous_fderiv one_ne_zero).comp hγ
   exact h1.clm_apply hw
 
-theorem continuous_curve (t : ℝ) : Continuous fun η : ℝ => ((t * η, t) : ℝ × ℝ) :=
+theorem continuous_curve (t : ℝ) : Continuous fun η : ℝ ↦ ((t * η, t) : ℝ × ℝ) :=
   (continuous_const.mul continuous_id).prodMk continuous_const
 
-theorem continuous_slice (t : ℝ) : Continuous fun x : ℝ => ((x, t) : ℝ × ℝ) :=
+theorem continuous_slice (t : ℝ) : Continuous fun x : ℝ ↦ ((x, t) : ℝ × ℝ) :=
   continuous_id.prodMk continuous_const
 
 theorem abs_fst_le_norm (x t : ℝ) : |x| ≤ ‖((x, t) : ℝ × ℝ)‖ := by
@@ -307,30 +307,30 @@ theorem fderiv_apply_t_zero {φ : ℝ × ℝ → ℝ} (p : ℝ × ℝ) (t : ℝ)
 integral sign, dominated by a constant). -/
 theorem hasDerivAt_fan_integral {U : ℝ → ℝ} (hU : Measurable U) {C : ℝ} (hC : ∀ η, |U η| ≤ C)
     {φ : ℝ × ℝ → ℝ} (hφ : ContDiff ℝ 1 φ) (hφc : HasCompactSupport φ) (a b t : ℝ) :
-    HasDerivAt (fun t => ∫ η in a..b, U η * φ (t * η, t))
+    HasDerivAt (fun t ↦ ∫ η in a..b, U η * φ (t * η, t))
       (∫ η in a..b, U η * fderiv ℝ φ (t * η, t) (η, 1)) t := by
   obtain ⟨Cφ, hCφ⟩ := hφ.continuous.bounded_above_of_compact_support hφc
   obtain ⟨Cφ', hCφ'⟩ := (hφ.continuous_fderiv one_ne_zero).bounded_above_of_compact_support (hφc.fderiv ℝ)
   have hC0 : 0 ≤ C := le_trans (abs_nonneg _) (hC 0)
-  have hcont1 : ∀ t, Continuous (fun η => φ (t * η, t)) := fun t =>
+  have hcont1 : ∀ t, Continuous (fun η ↦ φ (t * η, t)) := fun t ↦
     hφ.continuous.comp ((continuous_const.mul continuous_id).prodMk continuous_const)
-  have hcont2 : ∀ t, Continuous (fun η => fderiv ℝ φ (t * η, t) (η, 1)) := fun t =>
+  have hcont2 : ∀ t, Continuous (fun η ↦ fderiv ℝ φ (t * η, t) (η, 1)) := fun t ↦
     continuous_fderiv_comp_apply hφ (continuous_curve t) (continuous_id.prodMk continuous_const)
-  have hm1 : ∀ t, Measurable fun η => U η * φ (t * η, t) := fun t => hU.mul (hcont1 t).measurable
-  have hm2 : ∀ t, Measurable fun η => U η * fderiv ℝ φ (t * η, t) (η, 1) := fun t =>
+  have hm1 : ∀ t, Measurable fun η ↦ U η * φ (t * η, t) := fun t ↦ hU.mul (hcont1 t).measurable
+  have hm2 : ∀ t, Measurable fun η ↦ U η * fderiv ℝ φ (t * η, t) (η, 1) := fun t ↦
     hU.mul (hcont2 t).measurable
   have key := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume)
-    (a := a) (b := b) (F := fun t η => U η * φ (t * η, t))
-    (F' := fun t η => U η * fderiv ℝ φ (t * η, t) (η, 1)) (x₀ := t) (s := univ)
-    (bound := fun _ => C * (Cφ' * (|a| + |b| + 1))) univ_mem
-    (Eventually.of_forall fun t' => (hm1 t').aestronglyMeasurable)
-    (intervalIntegrable_of_bounded (hm1 t) (C := C * Cφ) (fun η => by
+    (a := a) (b := b) (F := fun t η ↦ U η * φ (t * η, t))
+    (F' := fun t η ↦ U η * fderiv ℝ φ (t * η, t) (η, 1)) (x₀ := t) (s := univ)
+    (bound := fun _ ↦ C * (Cφ' * (|a| + |b| + 1))) univ_mem
+    (Eventually.of_forall fun t' ↦ (hm1 t').aestronglyMeasurable)
+    (intervalIntegrable_of_bounded (hm1 t) (C := C * Cφ) (fun η ↦ by
       rw [abs_mul]
       have := hCφ (t * η, t)
       rw [Real.norm_eq_abs] at this
       exact mul_le_mul (hC η) this (abs_nonneg _) hC0) a b)
     (hm2 t).aestronglyMeasurable
-    (ae_of_all _ fun η hη t' _ => by
+    (ae_of_all _ fun η hη t' _ ↦ by
       rw [Real.norm_eq_abs, abs_mul]
       have h1 : |fderiv ℝ φ (t' * η, t') (η, 1)| ≤ Cφ' * (|a| + |b| + 1) := by
         rw [← Real.norm_eq_abs]
@@ -346,11 +346,11 @@ theorem hasDerivAt_fan_integral {U : ℝ → ℝ} (hU : Measurable U) {C : ℝ} 
             exact max_le (by linarith) (by linarith [abs_nonneg a, abs_nonneg b])
       exact mul_le_mul (hC η) h1 (abs_nonneg _) hC0)
     intervalIntegrable_const
-    (ae_of_all _ fun η _ t' _ => by
-      have hγ : HasDerivAt (fun t' => (t' * η, t')) ((η, 1) : ℝ × ℝ) t' :=
+    (ae_of_all _ fun η _ t' _ ↦ by
+      have hγ : HasDerivAt (fun t' ↦ (t' * η, t')) ((η, 1) : ℝ × ℝ) t' :=
         (hasDerivAt_mul_const η).prodMk (hasDerivAt_id t')
-      have h2 : HasDerivAt (fun t' => φ (t' * η, t')) (fderiv ℝ φ (t' * η, t') (η, 1)) t' :=
-        HasFDerivAt.comp_hasDerivAt (f := fun s : ℝ => ((s * η, s) : ℝ × ℝ)) t'
+      have h2 : HasDerivAt (fun t' ↦ φ (t' * η, t')) (fderiv ℝ φ (t' * η, t') (η, 1)) t' :=
+        HasFDerivAt.comp_hasDerivAt (f := fun s : ℝ ↦ ((s * η, s) : ℝ × ℝ)) t'
           (hφ.differentiable one_ne_zero (t' * η, t')).hasFDerivAt hγ
       exact h2.const_mul (U η))
   exact key.2
@@ -373,27 +373,27 @@ theorem slice_integral_eq_pair {A B : ℝ → ℝ} (hA : Measurable A) (hB : Mea
         (A η * fderiv ℝ φ (t * η, t) (0, 1) + B η * fderiv ℝ φ (t * η, t) (1, 0)) := by
   obtain ⟨Cφ', hCφ'⟩ := (hφ.continuous_fderiv one_ne_zero).bounded_above_of_compact_support (hφc.fderiv ℝ)
   have hcn : t * a ≤ t * b := mul_le_mul_of_nonneg_left hab ht.le
-  set G : ℝ → ℝ := fun x =>
+  set G : ℝ → ℝ := fun x ↦
     A (x / t) * fderiv ℝ φ (x, t) (0, 1) + B (x / t) * fderiv ℝ φ (x, t) (1, 0) with hG
   -- continuity of the slices of `φ` and its derivatives
-  have hφt : Continuous fun x => fderiv ℝ φ (x, t) (0, 1) :=
+  have hφt : Continuous fun x ↦ fderiv ℝ φ (x, t) (0, 1) :=
     continuous_fderiv_comp_apply hφ (continuous_slice t) continuous_const
-  have hφx : Continuous fun x => fderiv ℝ φ (x, t) (1, 0) :=
+  have hφx : Continuous fun x ↦ fderiv ℝ φ (x, t) (1, 0) :=
     continuous_fderiv_comp_apply hφ (continuous_slice t) continuous_const
-  have hbd : ∀ (v : ℝ × ℝ) (p : ℝ × ℝ), |fderiv ℝ φ p v| ≤ Cφ' * ‖v‖ := fun v p => by
+  have hbd : ∀ (v : ℝ × ℝ) (p : ℝ × ℝ), |fderiv ℝ φ p v| ≤ Cφ' * ‖v‖ := fun v p ↦ by
     rw [← Real.norm_eq_abs]
     exact (ContinuousLinearMap.le_opNorm _ _).trans
       (mul_le_mul_of_nonneg_right (hCφ' p) (norm_nonneg _))
   -- `G` vanishes for `|x| ≥ R` and is bounded measurable
-  have hvan : ∀ x, R ≤ |x| → G x = 0 := fun x hx => by
+  have hvan : ∀ x, R ≤ |x| → G x = 0 := fun x hx ↦ by
     have hn : r < ‖((x, t) : ℝ × ℝ)‖ := lt_of_lt_of_le (hR.trans_le hx) (abs_fst_le_norm x t)
     simp [G, (eq_zero_of_norm_gt hr hn).2]
   have hGm : Measurable G := by
-    have h1 : Measurable fun x => A (x / t) := hA.comp (measurable_id.div_const t)
+    have h1 : Measurable fun x ↦ A (x / t) := hA.comp (measurable_id.div_const t)
     exact (h1.mul hφt.measurable).add ((hB.comp (measurable_id.div_const t)).mul hφx.measurable)
   have hC0 : 0 ≤ C := le_trans (abs_nonneg _) (hC 0)
   have hC'0 : 0 ≤ C' := le_trans (abs_nonneg _) (hC' 0)
-  have hGb : ∀ x, |G x| ≤ C * (Cφ' * 1) + C' * (Cφ' * 1) := fun x => by
+  have hGb : ∀ x, |G x| ≤ C * (Cφ' * 1) + C' * (Cφ' * 1) := fun x ↦ by
     have e1 : ‖((0 : ℝ), (1 : ℝ))‖ = 1 := by simp [Prod.norm_def]
     have e2 : ‖((1 : ℝ), (0 : ℝ))‖ = 1 := by simp [Prod.norm_def]
     have h1 := hbd (0, 1) (x, t)
@@ -422,13 +422,13 @@ theorem slice_integral_eq_pair {A B : ℝ → ℝ} (hA : Measurable A) (hB : Mea
     rw [intervalIntegral.integral_add_adjacent_intervals (hGint _ _) (hGint _ _),
       intervalIntegral.integral_add_adjacent_intervals (hGint _ _) (hGint _ _)]
   -- FTC for `φ_x` slices
-  have hftc : ∀ a b, ∫ x in a..b, fderiv ℝ φ (x, t) (1, 0) = φ (b, t) - φ (a, t) := fun a b =>
-    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hasDerivAt_slice_x hφ x t)
+  have hftc : ∀ a b, ∫ x in a..b, fderiv ℝ φ (x, t) (1, 0) = φ (b, t) - φ (a, t) := fun a b ↦
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ hasDerivAt_slice_x hφ x t)
       (hφx.intervalIntegrable _ _)
   -- constant pieces
   have hleft : ∫ x in (-R)..(t * a), G x =
       aL * (∫ x in (-R)..(t * a), fderiv ℝ φ (x, t) (0, 1)) + bL * φ (t * a, t) := by
-    have hcongr : EqOn G (fun x => aL * fderiv ℝ φ (x, t) (0, 1) + bL * fderiv ℝ φ (x, t) (1, 0))
+    have hcongr : EqOn G (fun x ↦ aL * fderiv ℝ φ (x, t) (0, 1) + bL * fderiv ℝ φ (x, t) (1, 0))
         (uIoo (-R) (t * a)) := by
       intro x hx
       rw [uIoo_of_le hR0] at hx
@@ -443,7 +443,7 @@ theorem slice_integral_eq_pair {A B : ℝ → ℝ} (hA : Measurable A) (hB : Mea
     rw [hφR, sub_zero]
   have hright : ∫ x in (t * b)..R, G x =
       aR * (∫ x in (t * b)..R, fderiv ℝ φ (x, t) (0, 1)) - bR * φ (t * b, t) := by
-    have hcongr : EqOn G (fun x => aR * fderiv ℝ φ (x, t) (0, 1) + bR * fderiv ℝ φ (x, t) (1, 0))
+    have hcongr : EqOn G (fun x ↦ aR * fderiv ℝ φ (x, t) (0, 1) + bR * fderiv ℝ φ (x, t) (1, 0))
         (uIoo (t * b) R) := by
       intro x hx
       rw [uIoo_of_le hRn] at hx
@@ -488,9 +488,9 @@ theorem weak_identity_selfSimilar {A B : ℝ → ℝ} (hA : Measurable A) (hB : 
     (∫ p in {p : ℝ × ℝ | 0 < p.2},
         (A (p.1 / p.2) * fderiv ℝ φ p (0, 1) + B (p.1 / p.2) * fderiv ℝ φ p (1, 0))) +
       ∫ x, riemannData aL aR x * φ (x, 0) = 0 := by
-  have hUm : Measurable fun p : ℝ × ℝ => A (p.1 / p.2) :=
+  have hUm : Measurable fun p : ℝ × ℝ ↦ A (p.1 / p.2) :=
     hA.comp (measurable_fst.div measurable_snd)
-  have hBm : Measurable fun p : ℝ × ℝ => B (p.1 / p.2) :=
+  have hBm : Measurable fun p : ℝ × ℝ ↦ B (p.1 / p.2) :=
     hB.comp (measurable_fst.div measurable_snd)
   obtain ⟨r, hr⟩ := hφc.isCompact.isBounded.subset_closedBall 0
   -- time horizon `T` and spatial radius `R`
@@ -502,33 +502,33 @@ theorem weak_identity_selfSimilar {A B : ℝ → ℝ} (hA : Measurable A) (hB : 
     have : 1 ≤ 1 + |a| + |b| := by linarith [abs_nonneg (a), abs_nonneg (b)]
     nlinarith
   have hrR : r < R := hrT.trans_le hTR
-  have hRc0 : ∀ t ∈ Icc (0 : ℝ) T, -R ≤ t * a := fun t ht => by
+  have hRc0 : ∀ t ∈ Icc (0 : ℝ) T, -R ≤ t * a := fun t ht ↦ by
     have h1 : |t * a| ≤ T * |a| := by
       rw [abs_mul, abs_of_nonneg ht.1]; exact mul_le_mul_of_nonneg_right ht.2 (abs_nonneg _)
     have h2 : T * |a| ≤ R := by
       rw [hRdef]; nlinarith [abs_nonneg (a), abs_nonneg (b)]
     linarith [neg_abs_le (t * a)]
-  have hRcn : ∀ t ∈ Icc (0 : ℝ) T, t * b ≤ R := fun t ht => by
+  have hRcn : ∀ t ∈ Icc (0 : ℝ) T, t * b ≤ R := fun t ht ↦ by
     have h1 : |t * b| ≤ T * |b| := by
       rw [abs_mul, abs_of_nonneg ht.1]; exact mul_le_mul_of_nonneg_right ht.2 (abs_nonneg _)
     have h2 : T * |b| ≤ R := by
       rw [hRdef]; nlinarith [abs_nonneg (a), abs_nonneg (b)]
     linarith [le_abs_self (t * b)]
   -- the weak-form integrand `G` and its time slices `K`
-  set G : ℝ × ℝ → ℝ := fun p =>
+  set G : ℝ × ℝ → ℝ := fun p ↦
     A (p.1 / p.2) * fderiv ℝ φ p (0, 1) + B (p.1 / p.2) * fderiv ℝ φ p (1, 0) with hG
-  set K : ℝ → ℝ := fun t => ∫ x, G (x, t) with hK
+  set K : ℝ → ℝ := fun t ↦ ∫ x, G (x, t) with hK
   have hGi : Integrable G := by
-    have h1 : Integrable fun p : ℝ × ℝ => fderiv ℝ φ p (0, 1) :=
+    have h1 : Integrable fun p : ℝ × ℝ ↦ fderiv ℝ φ p (0, 1) :=
       ((hφ.continuous_fderiv one_ne_zero).clm_apply continuous_const).integrable_of_hasCompactSupport
         (hφc.fderiv_apply (𝕜 := ℝ) _)
-    have h2 : Integrable fun p : ℝ × ℝ => fderiv ℝ φ p (1, 0) :=
+    have h2 : Integrable fun p : ℝ × ℝ ↦ fderiv ℝ φ p (1, 0) :=
       ((hφ.continuous_fderiv one_ne_zero).clm_apply continuous_const).integrable_of_hasCompactSupport
         (hφc.fderiv_apply (𝕜 := ℝ) _)
-    exact (h1.bdd_mul hUm.aestronglyMeasurable (ae_of_all _ fun p => by
+    exact (h1.bdd_mul hUm.aestronglyMeasurable (ae_of_all _ fun p ↦ by
         rw [Real.norm_eq_abs]; exact hC _)).add
       (h2.bdd_mul hBm.aestronglyMeasurable
-        (ae_of_all _ fun p => by rw [Real.norm_eq_abs]; exact hC' _))
+        (ae_of_all _ fun p ↦ by rw [Real.norm_eq_abs]; exact hC' _))
   -- Fubini
   have hS : {p : ℝ × ℝ | 0 < p.2} = (univ : Set ℝ) ×ˢ Ioi (0 : ℝ) := by ext p; simp
   have hfub : ∫ p in {p : ℝ × ℝ | 0 < p.2}, G p = ∫ t in Ioi (0 : ℝ), K t := by
@@ -539,8 +539,8 @@ theorem weak_identity_selfSimilar {A B : ℝ → ℝ} (hA : Measurable A) (hB : 
     rw [Measure.prod_restrict, Measure.restrict_univ] at this
     exact this
   -- `K` vanishes for `t > T`
-  have hKvan : ∀ t, T < t → K t = 0 := fun t ht => by
-    have : ∀ x, G (x, t) = 0 := fun x => by
+  have hKvan : ∀ t, T < t → K t = 0 := fun t ht ↦ by
+    have : ∀ x, G (x, t) = 0 := fun x ↦ by
       have hn : r < ‖((x, t) : ℝ × ℝ)‖ := by
         refine lt_of_lt_of_le ?_ (abs_snd_le_norm x t)
         rw [abs_of_pos (by linarith)]; linarith
@@ -550,47 +550,47 @@ theorem weak_identity_selfSimilar {A B : ℝ → ℝ} (hA : Measurable A) (hB : 
   have hstep : ∫ t in Ioi (0 : ℝ), K t = ∫ t in (0 : ℝ)..T, K t := by
     rw [intervalIntegral.integral_of_le (by linarith)]
     exact setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi Ioc_subset_Ioi_self
-      fun t ht => hKvan t (by
+      fun t ht ↦ hKvan t (by
         simp only [Set.mem_sdiff, mem_Ioi, mem_Ioc, not_and, not_le] at ht
         exact ht.2 ht.1)
   -- the primitive `J`
-  set Bf : ℝ → ℝ := fun t => ∫ η in a..b, A η * φ (t * η, t) with hBf
-  set J : ℝ → ℝ := fun t => aL * (∫ x in (-R)..(t * a), φ (x, t)) +
+  set Bf : ℝ → ℝ := fun t ↦ ∫ η in a..b, A η * φ (t * η, t) with hBf
+  set J : ℝ → ℝ := fun t ↦ aL * (∫ x in (-R)..(t * a), φ (x, t)) +
     aR * (∫ x in (t * b)..R, φ (x, t)) + t * Bf t with hJ
   have hJd : ∀ t, HasDerivAt J
       (aL * (φ (t * a, t) * a - φ (-R, t) * 0 + ∫ x in (-R)..(t * a), fderiv ℝ φ (x, t) (0, 1)) +
         aR * (φ (R, t) * 0 - φ (t * b, t) * b + ∫ x in (t * b)..R, fderiv ℝ φ (x, t) (0, 1)) +
-        (1 * Bf t + t * ∫ η in a..b, A η * fderiv ℝ φ (t * η, t) (η, 1))) t := fun t => by
+        (1 * Bf t + t * ∫ η in a..b, A η * fderiv ℝ φ (t * η, t) (η, 1))) t := fun t ↦ by
     have h1 := LeibnizIntegralRule.hasDerivAt_intervalIntegral_moving hφ (hasDerivAt_const t (-R))
       (hasDerivAt_mul_const (a))
     have h2 := LeibnizIntegralRule.hasDerivAt_intervalIntegral_moving hφ (hasDerivAt_mul_const (b))
       (hasDerivAt_const t R)
     have h3 := hasDerivAt_fan_integral hA hC hφ hφc a b t
     exact ((h1.const_mul aL).add (h2.const_mul aR)).add ((hasDerivAt_id' t).mul h3)
-  have hJcont : ContinuousOn J (Icc 0 T) := fun t _ => (hJd t).continuousAt.continuousWithinAt
+  have hJcont : ContinuousOn J (Icc 0 T) := fun t _ ↦ (hJd t).continuousAt.continuousWithinAt
   -- `J' = K` on `(0, T)`
-  have hJK : ∀ t ∈ Ioo (0 : ℝ) T, HasDerivAt J (K t) t := fun t ht => by
+  have hJK : ∀ t ∈ Ioo (0 : ℝ) T, HasDerivAt J (K t) t := fun t ht ↦ by
     refine (hJd t).congr_deriv ?_
     have hslice := slice_integral_eq_pair hA hB hC hC' hab hAl hAr hBl hBr hφ hφc hr hrR ht.1 (hRc0 t ⟨ht.1.le, ht.2.le⟩)
       (hRcn t ⟨ht.1.le, ht.2.le⟩)
     -- the similarity identity with `ψ(η) = φ(tη, t)`
-    have hcurve : Continuous (fun η : ℝ => ((t * η, t) : ℝ × ℝ)) := continuous_curve t
-    have hc1 : Continuous fun η => φ (t * η, t) := hφ.continuous.comp hcurve
-    have hc2 : Continuous fun η => fderiv ℝ φ (t * η, t) (1, 0) :=
+    have hcurve : Continuous (fun η : ℝ ↦ ((t * η, t) : ℝ × ℝ)) := continuous_curve t
+    have hc1 : Continuous fun η ↦ φ (t * η, t) := hφ.continuous.comp hcurve
+    have hc2 : Continuous fun η ↦ fderiv ℝ φ (t * η, t) (1, 0) :=
       continuous_fderiv_comp_apply hφ hcurve continuous_const
-    have hc3 : Continuous fun η => fderiv ℝ φ (t * η, t) (0, 1) :=
+    have hc3 : Continuous fun η ↦ fderiv ℝ φ (t * η, t) (0, 1) :=
       continuous_fderiv_comp_apply hφ hcurve continuous_const
-    have hψ : ∀ η, HasDerivAt (fun η => φ (t * η, t)) (t * fderiv ℝ φ (t * η, t) (1, 0)) η :=
-      fun η => by
-      have hγ : HasDerivAt (fun η => (t * η, t)) ((t, 0) : ℝ × ℝ) η := by
+    have hψ : ∀ η, HasDerivAt (fun η ↦ φ (t * η, t)) (t * fderiv ℝ φ (t * η, t) (1, 0)) η :=
+      fun η ↦ by
+      have hγ : HasDerivAt (fun η ↦ (t * η, t)) ((t, 0) : ℝ × ℝ) η := by
         have := ((hasDerivAt_id' η).const_mul t).prodMk (hasDerivAt_const η t)
         rw [mul_one] at this
         exact this
-      have h1 := HasFDerivAt.comp_hasDerivAt (f := fun η : ℝ => ((t * η, t) : ℝ × ℝ)) η
+      have h1 := HasFDerivAt.comp_hasDerivAt (f := fun η : ℝ ↦ ((t * η, t) : ℝ × ℝ)) η
         (hφ.differentiable one_ne_zero (t * η, t)).hasFDerivAt hγ
       rw [fderiv_apply_t_zero] at h1
       exact h1
-    have hψ' : Continuous fun η => t * fderiv ℝ φ (t * η, t) (1, 0) := continuous_const.mul hc2
+    have hψ' : Continuous fun η ↦ t * fderiv ℝ φ (t * η, t) (1, 0) := continuous_const.mul hc2
     have hsim := hsim _ _ hψ hψ'
     -- integrability facts on `[a, b]`
     have hUint := intervalIntegrable_of_bounded hA hC a b
@@ -625,7 +625,7 @@ theorem weak_identity_selfSimilar {A B : ℝ → ℝ} (hA : Measurable A) (hB : 
     linear_combination this
   -- boundary values of `J`
   have hJT : J T = 0 := by
-    have hz : ∀ x, φ (x, T) = 0 := fun x => by
+    have hz : ∀ x, φ (x, T) = 0 := fun x ↦ by
       apply (eq_zero_of_norm_gt hr _).1
       refine lt_of_lt_of_le ?_ (abs_snd_le_norm x T)
       rw [abs_of_pos (by linarith)]; exact hrT
@@ -634,14 +634,14 @@ theorem weak_identity_selfSimilar {A B : ℝ → ℝ} (hA : Measurable A) (hB : 
   have hJ0 : J 0 = ∫ x, riemannData aL aR x * φ (x, 0) := by
     have hgm : Measurable (riemannData aL aR) :=
       Measurable.ite measurableSet_Iio measurable_const measurable_const
-    have hgb : ∀ x, |riemannData aL aR x| ≤ max |aL| |aR| := fun x => by
+    have hgb : ∀ x, |riemannData aL aR x| ≤ max |aL| |aR| := fun x ↦ by
       unfold riemannData; split_ifs
       · exact le_max_left _ _
       · exact le_max_right _ _
-    have hφ0c : Continuous fun x => φ (x, 0) := hφ.continuous.comp (by fun_prop)
-    have hint : ∀ a b, IntervalIntegrable (fun x => riemannData aL aR x * φ (x, 0)) volume a b :=
-      fun a b => (intervalIntegrable_of_bounded hgm hgb a b).mul_continuousOn hφ0c.continuousOn
-    have hvan : ∀ x, x ∉ Ioc (-R) R → riemannData aL aR x * φ (x, 0) = 0 := fun x hx => by
+    have hφ0c : Continuous fun x ↦ φ (x, 0) := hφ.continuous.comp (by fun_prop)
+    have hint : ∀ a b, IntervalIntegrable (fun x ↦ riemannData aL aR x * φ (x, 0)) volume a b :=
+      fun a b ↦ (intervalIntegrable_of_bounded hgm hgb a b).mul_continuousOn hφ0c.continuousOn
+    have hvan : ∀ x, x ∉ Ioc (-R) R → riemannData aL aR x * φ (x, 0) = 0 := fun x hx ↦ by
       have hn : r < ‖((x, 0) : ℝ × ℝ)‖ := by
         refine lt_of_lt_of_le ?_ (abs_fst_le_norm x 0)
         rw [mem_Ioc, not_and_or, not_lt, not_le] at hx
@@ -683,20 +683,20 @@ theorem isIntegralSolution_of_similarity {F U : ℝ → ℝ} (hF : Continuous F)
     (hsim : ∀ ψ ψ' : ℝ → ℝ, (∀ η, HasDerivAt ψ (ψ' η) η) → Continuous ψ' →
       ∫ η in a..b, (U η * ψ η + (η * U η - F (U η)) * ψ' η) =
         (b * uR - F uR) * ψ b - (a * uL - F uL) * ψ a) :
-    IsIntegralSolution F (riemannData uL uR) (fun x t => U (x / t)) := by
-  have hUm : Measurable fun p : ℝ × ℝ => U (p.1 / p.2) :=
+    IsIntegralSolution F (riemannData uL uR) (fun x t ↦ U (x / t)) := by
+  have hUm : Measurable fun p : ℝ × ℝ ↦ U (p.1 / p.2) :=
     hU.comp (measurable_fst.div measurable_snd)
   obtain ⟨C', hC'⟩ : ∃ C', ∀ η, |F (U η)| ≤ C' := by
     obtain ⟨C', hC'⟩ := isCompact_Icc.exists_bound_of_continuousOn
       (s := Icc (-C) C) hF.continuousOn
-    exact ⟨C', fun η => by
+    exact ⟨C', fun η ↦ by
       have := hC' (U η) (abs_le.mp (hC η))
       rwa [Real.norm_eq_abs] at this⟩
-  refine ⟨hUm.aestronglyMeasurable, ⟨C, fun x t _ => hC _⟩, fun φ hφs hφc => ?_⟩
+  refine ⟨hUm.aestronglyMeasurable, ⟨C, fun x t _ ↦ hC _⟩, fun φ hφs hφc ↦ ?_⟩
   have hφ : ContDiff ℝ 1 φ := hφs.of_le (WithTop.coe_le_coe.mpr le_top)
   exact weak_identity_selfSimilar hU (hF.measurable.comp hU) hC hC' hab hl hr
-    (fun η hη => by simp only [Function.comp_apply, hl η hη])
-    (fun η hη => by simp only [Function.comp_apply, hr η hη]) hsim hφ hφc
+    (fun η hη ↦ by simp only [Function.comp_apply, hl η hη])
+    (fun η hη ↦ by simp only [Function.comp_apply, hr η hη]) hsim hφ hφc
 
 /-- The `x`-slice of the weak-form integrand for a self-similar function with a Riemann profile
 (special case `B = F ∘ U` of `slice_integral_eq_pair`). -/
@@ -714,12 +714,12 @@ theorem slice_integral_eq {F U : ℝ → ℝ} (hF : ContDiff ℝ 1 F) {n : ℕ} 
   obtain ⟨C', hC'⟩ : ∃ C', ∀ η, |F (U η)| ≤ C' := by
     obtain ⟨C', hC'⟩ := isCompact_Icc.exists_bound_of_continuousOn
       (s := Icc (-C) C) hF.continuous.continuousOn
-    exact ⟨C', fun η => by
+    exact ⟨C', fun η ↦ by
       have := hC' (U η) (abs_le.mp (hC η))
       rwa [Real.norm_eq_abs] at this⟩
   exact slice_integral_eq_pair h.measurable (hF.continuous.measurable.comp h.measurable) hC hC'
-    h.c_zero_le_c_n h.left h.right (fun η hη => by simp only [Function.comp_apply, h.left η hη])
-    (fun η hη => by simp only [Function.comp_apply, h.right η hη]) hφ hφc hr hR ht hR0 hRn
+    h.c_zero_le_c_n h.left h.right (fun η hη ↦ by simp only [Function.comp_apply, h.left η hη])
+    (fun η hη ↦ by simp only [Function.comp_apply, h.right η hη]) hφ hφc hr hR ht hR0 hRn
 
 /-- **Self-similar Riemann solutions are integral solutions.** If `U` is a Riemann profile for the
 flux `F ∈ C¹` (piecewise `C¹`, constant states / centred fans, Rankine–Hugoniot at every jump), then
@@ -727,10 +727,10 @@ flux `F ∈ C¹` (piecewise `C¹`, constant states / centred fans, Rankine–Hug
 `uL` (`x < 0`), `uR` (`x ≥ 0`). -/
 theorem isIntegralSolution_selfSimilar {F U : ℝ → ℝ} (hF : ContDiff ℝ 1 F) {n : ℕ} {c : ℕ → ℝ}
     {P P' : ℕ → ℝ → ℝ} {uL uR : ℝ} (h : RiemannProfile F U n c P P' uL uR) :
-    IsIntegralSolution F (riemannData uL uR) (fun x t => U (x / t)) := by
+    IsIntegralSolution F (riemannData uL uR) (fun x t ↦ U (x / t)) := by
   obtain ⟨C, hC⟩ := h.bounded
   exact isIntegralSolution_of_similarity hF.continuous h.measurable hC h.c_zero_le_c_n h.left
-    h.right fun ψ ψ' hψ hψ' => h.integral_similarity hF hψ hψ'
+    h.right fun ψ ψ' hψ hψ' ↦ h.integral_similarity hF hψ hψ'
 
 /-! ### The Burgers flux -/
 

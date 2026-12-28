@@ -79,11 +79,11 @@ private theorem radial_profile_eq {a b y : ℝ} (hy : 0 < y) :
   ring
 
 theorem integrable_norm_rpow_mul_exp_neg_mul_sq {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) :
-    Integrable (fun ξ : V => ‖ξ‖ ^ a * rexp (-b * ‖ξ‖ ^ 2)) := by
-  refine (integrable_fun_norm_addHaar volume (f := fun y => y ^ a * rexp (-b * y ^ 2))).2 ?_
+    Integrable (fun ξ : V ↦ ‖ξ‖ ^ a * rexp (-b * ‖ξ‖ ^ 2)) := by
+  refine (integrable_fun_norm_addHaar volume (f := fun y ↦ y ^ a * rexp (-b * y ^ 2))).2 ?_
   have hd : (1 : ℝ) ≤ finrank ℝ V := by exact_mod_cast Module.finrank_pos
   refine (integrableOn_rpow_mul_exp_neg_mul_rpow (p := 2) (s := (finrank ℝ V : ℝ) - 1 + a)
-    (by linarith) zero_lt_two hb).congr_fun (fun y hy => (radial_profile_eq hy).symm)
+    (by linarith) zero_lt_two hb).congr_fun (fun y hy ↦ (radial_profile_eq hy).symm)
     measurableSet_Ioi
 
 /-- **Weighted Gaussian integral on `ℝ^d`.** -/
@@ -91,8 +91,8 @@ theorem integral_norm_rpow_mul_exp_neg_mul_sq {a b : ℝ} (ha : 0 ≤ a) (hb : 0
     ∫ ξ : V, ‖ξ‖ ^ a * rexp (-b * ‖ξ‖ ^ 2) =
       gaussMoment V a * b ^ (-((finrank ℝ V : ℝ) + a) / 2) := by
   have hd : (1 : ℝ) ≤ finrank ℝ V := by exact_mod_cast Module.finrank_pos
-  rw [integral_fun_norm_addHaar volume (fun y => y ^ a * rexp (-b * y ^ 2)),
-    setIntegral_congr_fun measurableSet_Ioi (fun y hy => radial_profile_eq hy),
+  rw [integral_fun_norm_addHaar volume (fun y ↦ y ^ a * rexp (-b * y ^ 2)),
+    setIntegral_congr_fun measurableSet_Ioi (fun y hy ↦ radial_profile_eq hy),
     integral_rpow_mul_exp_neg_mul_rpow two_pos (by linarith) hb]
   unfold gaussMoment
   rw [nsmul_eq_mul, smul_eq_mul]
@@ -118,7 +118,7 @@ def decayIntegral (m c τ : ℝ) (F : V → ℝ≥0∞) : ℝ≥0∞ :=
 theorem exp_lowRate_le {W : Type*} [NormedAddCommGroup W] {c τ : ℝ} (hc : 0 ≤ c) (hτ : 0 ≤ τ)
     (ξ : W) :
     rexp (-(2 * (c * τ * lowRate ξ))) ≤
-      (closedBall (0 : W) 1).indicator (fun ξ => rexp (-(c * τ) * ‖ξ‖ ^ 2)) ξ +
+      (closedBall (0 : W) 1).indicator (fun ξ ↦ rexp (-(c * τ) * ‖ξ‖ ^ 2)) ξ +
         rexp (-(c * τ)) := by
   have h1r : 0 < 1 + ‖ξ‖ ^ 2 := by positivity
   have hct : 0 ≤ c * τ := mul_nonneg hc hτ
@@ -133,7 +133,7 @@ theorem exp_lowRate_le {W : Type*} [NormedAddCommGroup W] {c τ : ℝ} (hc : 0 �
     have : rexp (-(2 * (c * τ * lowRate ξ))) ≤ rexp (-(c * τ) * ‖ξ‖ ^ 2) :=
       Real.exp_le_exp.2 (by nlinarith [mul_le_mul_of_nonneg_left hρ hct])
     linarith [Real.exp_pos (-(c * τ))]
-  · have hmem : ξ ∉ closedBall (0 : W) 1 := fun h => hr (mem_closedBall_zero_iff.1 h)
+  · have hmem : ξ ∉ closedBall (0 : W) 1 := fun h ↦ hr (mem_closedBall_zero_iff.1 h)
     simp only [indicator, hmem, if_false, zero_add]
     push Not at hr
     have hρ : 1 / 2 ≤ lowRate ξ := by
@@ -150,7 +150,7 @@ theorem decayIntegral_le {m c τ : ℝ} (hc : 0 ≤ c) (hτ : 0 ≤ τ) {F : V �
       (∫⁻ ξ in closedBall (0 : V) 1, ENNReal.ofReal (‖ξ‖ ^ (2 * m) * rexp (-(c * τ) * ‖ξ‖ ^ 2)) *
         F ξ) + ENNReal.ofReal (rexp (-(c * τ))) * ∫⁻ ξ, ENNReal.ofReal (‖ξ‖ ^ (2 * m)) * F ξ := by
   have hpt : ∀ ξ : V, ENNReal.ofReal (‖ξ‖ ^ (2 * m) * rexp (-(2 * (c * τ * lowRate ξ)))) * F ξ ≤
-      (closedBall (0 : V) 1).indicator (fun ξ => ENNReal.ofReal
+      (closedBall (0 : V) 1).indicator (fun ξ ↦ ENNReal.ofReal
         (‖ξ‖ ^ (2 * m) * rexp (-(c * τ) * ‖ξ‖ ^ 2)) * F ξ) ξ +
       ENNReal.ofReal (rexp (-(c * τ))) * (ENNReal.ofReal (‖ξ‖ ^ (2 * m)) * F ξ) := by
     intro ξ
@@ -167,14 +167,14 @@ theorem decayIntegral_le {m c τ : ℝ} (hc : 0 ≤ c) (hτ : 0 ≤ τ) {F : V �
       linarith
     · simp only [indicator, hmem, if_false, zero_add] at h ⊢
       gcongr
-  calc decayIntegral m c τ F ≤ ∫⁻ ξ, ((closedBall (0 : V) 1).indicator (fun ξ => ENNReal.ofReal
+  calc decayIntegral m c τ F ≤ ∫⁻ ξ, ((closedBall (0 : V) 1).indicator (fun ξ ↦ ENNReal.ofReal
         (‖ξ‖ ^ (2 * m) * rexp (-(c * τ) * ‖ξ‖ ^ 2)) * F ξ) ξ +
       ENNReal.ofReal (rexp (-(c * τ))) * (ENNReal.ofReal (‖ξ‖ ^ (2 * m)) * F ξ)) :=
         lintegral_mono hpt
     _ = _ := by
-      have hmeas : AEMeasurable fun ξ : V =>
+      have hmeas : AEMeasurable fun ξ : V ↦
           ENNReal.ofReal (rexp (-(c * τ))) * (ENNReal.ofReal (‖ξ‖ ^ (2 * m)) * F ξ) :=
-        ((show AEMeasurable fun ξ : V => ENNReal.ofReal (‖ξ‖ ^ (2 * m)) by fun_prop).mul
+        ((show AEMeasurable fun ξ : V ↦ ENNReal.ofReal (‖ξ‖ ^ (2 * m)) by fun_prop).mul
           hF).const_mul _
       rw [lintegral_add_right' _ hmeas, lintegral_indicator measurableSet_closedBall,
         lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
@@ -205,7 +205,7 @@ theorem setLIntegral_heatWeight_le_of_bounded {m b : ℝ} (hm : 0 ≤ m) (hb : 0
     ∫⁻ ξ in closedBall (0 : V) 1, ENNReal.ofReal (‖ξ‖ ^ (2 * m) * rexp (-b * ‖ξ‖ ^ 2)) * F ξ ≤
       M * volume (closedBall (0 : V) 1) := by
   calc _ ≤ ∫⁻ _ in closedBall (0 : V) 1, M :=
-        setLIntegral_mono' measurableSet_closedBall fun ξ hξ => by
+        setLIntegral_mono' measurableSet_closedBall fun ξ hξ ↦ by
           calc ENNReal.ofReal (‖ξ‖ ^ (2 * m) * rexp (-b * ‖ξ‖ ^ 2)) * F ξ ≤ 1 * M := by
                 gcongr
                 · exact ENNReal.ofReal_le_one.2 (heatWeight_le_one hm hb hξ)
@@ -254,7 +254,7 @@ theorem setLIntegral_heatWeight_le_of_l2 {m b : ℝ} (hm : 0 ≤ m) (hb : 0 < b)
     ∫⁻ ξ in closedBall (0 : V) 1, ENNReal.ofReal (‖ξ‖ ^ (2 * m) * rexp (-b * ‖ξ‖ ^ 2)) * F ξ ≤
       ENNReal.ofReal ((m / (rexp 1 * b)) ^ m) * ∫⁻ ξ in closedBall (0 : V) 1, F ξ := by
   rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  exact lintegral_mono fun ξ => by gcongr; exact heatWeight_le hm hb ξ
+  exact lintegral_mono fun ξ ↦ by gcongr; exact heatWeight_le hm hb ξ
 
 variable [Nontrivial V]
 
@@ -264,7 +264,7 @@ theorem lintegral_heatWeight {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) :
       ENNReal.ofReal (gaussMoment V a * b ^ (-((finrank ℝ V : ℝ) + a) / 2)) := by
   rw [← integral_norm_rpow_mul_exp_neg_mul_sq ha hb]
   exact (ofReal_integral_eq_lintegral_ofReal (integrable_norm_rpow_mul_exp_neg_mul_sq ha hb)
-    (Filter.Eventually.of_forall fun ξ => mul_nonneg (rpow_nonneg (norm_nonneg _) _)
+    (Filter.Eventually.of_forall fun ξ ↦ mul_nonneg (rpow_nonneg (norm_nonneg _) _)
       (Real.exp_pos _).le)).symm
 
 /-- **`L^∞` low-frequency data (`q = 1`).** If `F ≤ M` on the unit ball, the low-frequency part
@@ -276,7 +276,7 @@ theorem setLIntegral_heatWeight_le_of_le {m b : ℝ} (hm : 0 ≤ m) (hb : 0 < b)
   rw [← lintegral_heatWeight (by positivity) hb, ← lintegral_const_mul M (by fun_prop)]
   calc _ ≤ ∫⁻ ξ in closedBall (0 : V) 1, M * ENNReal.ofReal
         (‖ξ‖ ^ (2 * m) * rexp (-b * ‖ξ‖ ^ 2)) :=
-        setLIntegral_mono' measurableSet_closedBall fun ξ hξ => by
+        setLIntegral_mono' measurableSet_closedBall fun ξ hξ ↦ by
           rw [mul_comm]; gcongr; exact hM ξ hξ
     _ ≤ _ := setLIntegral_le_lintegral _ _
 
@@ -291,20 +291,20 @@ theorem setLIntegral_heatWeight_le_of_lintegral_rpow {m b P Q : ℝ} (hm : 0 ≤
         ENNReal.ofReal (gaussMoment V (2 * m * Q) *
           (Q * b) ^ (-((finrank ℝ V : ℝ) + 2 * m * Q) / 2)) ^ (1 / Q) := by
   have hQ : 0 < Q := hPQ.symm.pos
-  have hw : AEMeasurable (fun ξ : V => ENNReal.ofReal (‖ξ‖ ^ (2 * m) * rexp (-b * ‖ξ‖ ^ 2)))
+  have hw : AEMeasurable (fun ξ : V ↦ ENNReal.ofReal (‖ξ‖ ^ (2 * m) * rexp (-b * ‖ξ‖ ^ 2)))
       (volume.restrict (closedBall (0 : V) 1)) := by fun_prop
   have hH := ENNReal.lintegral_mul_le_Lp_mul_Lq _ hPQ hF.restrict hw
   simp only [Pi.mul_apply] at hH
   calc _ = ∫⁻ ξ in closedBall (0 : V) 1,
         F ξ * ENNReal.ofReal (‖ξ‖ ^ (2 * m) * rexp (-b * ‖ξ‖ ^ 2)) :=
-        lintegral_congr fun ξ => mul_comm _ _
+        lintegral_congr fun ξ ↦ mul_comm _ _
     _ ≤ _ := hH
     _ ≤ _ := by
       gcongr
       calc ∫⁻ ξ in closedBall (0 : V) 1, ENNReal.ofReal (‖ξ‖ ^ (2 * m) * rexp (-b * ‖ξ‖ ^ 2)) ^ Q
           = ∫⁻ ξ in closedBall (0 : V) 1,
               ENNReal.ofReal (‖ξ‖ ^ (2 * m * Q) * rexp (-(Q * b) * ‖ξ‖ ^ 2)) := by
-            refine lintegral_congr fun ξ => ?_
+            refine lintegral_congr fun ξ ↦ ?_
             rw [ENNReal.ofReal_rpow_of_nonneg (heatWeight_nonneg m b ξ) hQ.le,
               mul_rpow (rpow_nonneg (norm_nonneg _) _) (Real.exp_pos _).le,
               ← rpow_mul (norm_nonneg _), ← Real.exp_mul]
@@ -377,32 +377,32 @@ with a source,
 source; each is then bounded by `decayIntegral_le_of_le` and its variants, at time `t - s`. -/
 theorem lintegral_weight_le_of_duhamel {m c t : ℝ} {G F : V → ℝ≥0∞} {H : ℝ → V → ℝ≥0∞}
     (hF : AEMeasurable F)
-    (hH : AEMeasurable (fun p : V × ℝ => H p.2 p.1) (volume.prod (volume.restrict (Ioc 0 t))))
+    (hH : AEMeasurable (fun p : V × ℝ ↦ H p.2 p.1) (volume.prod (volume.restrict (Ioc 0 t))))
     (hG : ∀ ξ, G ξ ≤ ENNReal.ofReal (rexp (-(2 * (c * t * lowRate ξ)))) * F ξ +
       ∫⁻ s in Ioc 0 t, ENNReal.ofReal (rexp (-(2 * (c * (t - s) * lowRate ξ)))) * H s ξ) :
     ∫⁻ ξ, ENNReal.ofReal (‖ξ‖ ^ (2 * m)) * G ξ ≤
       decayIntegral m c t F + ∫⁻ s in Ioc 0 t, decayIntegral m c (t - s) (H s) := by
   have hw : ∀ ξ : V, ∀ a : ℝ, ENNReal.ofReal (‖ξ‖ ^ (2 * m)) * ENNReal.ofReal (rexp a) =
-      ENNReal.ofReal (‖ξ‖ ^ (2 * m) * rexp a) := fun ξ a =>
+      ENNReal.ofReal (‖ξ‖ ^ (2 * m) * rexp a) := fun ξ a ↦
     (ENNReal.ofReal_mul (rpow_nonneg (norm_nonneg _) _)).symm
-  have hk : AEMeasurable (fun p : V × ℝ => ENNReal.ofReal (‖p.1‖ ^ (2 * m) *
+  have hk : AEMeasurable (fun p : V × ℝ ↦ ENNReal.ofReal (‖p.1‖ ^ (2 * m) *
       rexp (-(2 * (c * (t - p.2) * lowRate p.1)))) * H p.2 p.1)
       (volume.prod (volume.restrict (Ioc 0 t))) := by
     refine AEMeasurable.mul ?_ hH
     unfold lowRate
     fun_prop
-  have hA : AEMeasurable fun ξ : V => ENNReal.ofReal
+  have hA : AEMeasurable fun ξ : V ↦ ENNReal.ofReal
       (‖ξ‖ ^ (2 * m) * rexp (-(2 * (c * t * lowRate ξ)))) * F ξ :=
-    (show AEMeasurable fun ξ : V => ENNReal.ofReal
+    (show AEMeasurable fun ξ : V ↦ ENNReal.ofReal
       (‖ξ‖ ^ (2 * m) * rexp (-(2 * (c * t * lowRate ξ)))) by unfold lowRate; fun_prop).mul hF
   calc ∫⁻ ξ, ENNReal.ofReal (‖ξ‖ ^ (2 * m)) * G ξ
       ≤ ∫⁻ ξ, (ENNReal.ofReal (‖ξ‖ ^ (2 * m) * rexp (-(2 * (c * t * lowRate ξ)))) * F ξ +
           ∫⁻ s in Ioc 0 t, ENNReal.ofReal
             (‖ξ‖ ^ (2 * m) * rexp (-(2 * (c * (t - s) * lowRate ξ)))) * H s ξ) :=
-        lintegral_mono fun ξ => (mul_le_mul_right (hG ξ) _).trans_eq (by
+        lintegral_mono fun ξ ↦ (mul_le_mul_right (hG ξ) _).trans_eq (by
           rw [mul_add, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← mul_assoc, hw]
           congr 1
-          refine lintegral_congr fun s => ?_
+          refine lintegral_congr fun s ↦ ?_
           rw [← mul_assoc, hw])
     _ = decayIntegral m c t F + ∫⁻ ξ, ∫⁻ s in Ioc 0 t, ENNReal.ofReal
           (‖ξ‖ ^ (2 * m) * rexp (-(2 * (c * (t - s) * lowRate ξ)))) * H s ξ := by

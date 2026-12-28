@@ -75,7 +75,7 @@ theorem starProjection_starProjectionComp_orthogonal (x : (T.starProjectionComp 
 theorem offDiagonal_eq_of_parity
     (hpar : ∀ u : T.domain, (u : H) ∈ U → U.starProjection (T u) = 0) :
     (T.starProjectionComp Uᗮ).compStarProjection U = T.compStarProjection U := by
-  refine LinearPMap.ext rfl fun x hx hx' => ?_
+  refine LinearPMap.ext rfl fun x hx hx' ↦ ?_
   rw [compStarProjection_apply, compStarProjection_apply, starProjectionComp_apply,
     Submodule.starProjection_orthogonal_val, hpar _ (U.starProjection_apply_mem _), sub_zero]
 
@@ -93,10 +93,10 @@ theorem isClosed_offDiagonal (hT : T.IsClosed) (N : H →L[𝕜] H)
       N x = U.starProjection (T.compStarProjection U x)) :
     ((T.starProjectionComp Uᗮ).compStarProjection U).IsClosed := by
   set B := (T.starProjectionComp Uᗮ).compStarProjection U
-  have hc : Continuous fun p : H × H => (p.1, p.2 + N p.1) :=
+  have hc : Continuous fun p : H × H ↦ (p.1, p.2 + N p.1) :=
     continuous_fst.prodMk (continuous_snd.add (N.continuous.comp continuous_fst))
   have hgraph : (B.graph : Set (H × H)) =
-      (fun p : H × H => (p.1, p.2 + N p.1)) ⁻¹' ((T.compStarProjection U).graph : Set (H × H)) ∩
+      (fun p : H × H ↦ (p.1, p.2 + N p.1)) ⁻¹' ((T.compStarProjection U).graph : Set (H × H)) ∩
         {p | U.starProjection p.2 = 0} := by
     ext ⟨f, h⟩
     simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_setOf_eq, SetLike.mem_coe,
@@ -133,7 +133,7 @@ omit [CompleteSpace H] in
 private theorem parity_starProjectionComp_orthogonal :
     ∀ u : (T.starProjectionComp Uᗮ).domain, (u : H) ∈ U →
       U.starProjection (T.starProjectionComp Uᗮ u) = 0 :=
-  fun u _ => starProjection_starProjectionComp_orthogonal u
+  fun u _ ↦ starProjection_starProjectionComp_orthogonal u
 
 variable (hB : ((T.starProjectionComp Uᗮ).compStarProjection U).IsClosed)
 include hB
@@ -179,7 +179,7 @@ private theorem offDiagonal_apply_of_mem (u : T.domain) (hu : (u : H) ∈ U) :
     (T.starProjectionComp Uᗮ).compStarProjection U ⟨u, mem_offDiagonal_domain u hu⟩ =
       T u - U.starProjection (T u) := by
   have h : ∀ x : ((T.starProjectionComp Uᗮ).compStarProjection U).domain, (x : H) = u →
-      T ⟨U.starProjection x, x.2⟩ = T u := fun x hx => congrArg T (Subtype.ext (by
+      T ⟨U.starProjection x, x.2⟩ = T u := fun x hx ↦ congrArg T (Subtype.ext (by
     change U.starProjection (x : H) = u
     rw [hx]; exact Submodule.starProjection_eq_self_iff.2 hu))
   rw [compStarProjection_apply, starProjectionComp_apply, Submodule.starProjection_orthogonal_val,
@@ -201,7 +201,7 @@ theorem mul_norm_sq_le_re_inner_macroscopicCompensator {lM : ℝ} (hlM : 0 ≤ l
     (u : T.domain) (hu : (u : H) ∈ U) :
     lM / (1 + lM) * ‖(u : H)‖ ^ 2 ≤
       RCLike.re ⟪T.macroscopicCompensator U (T u), (u : H)⟫_𝕜 := by
-  have h := mul_norm_sq_le_re_inner_compensator hB hlM (fun v hv => by
+  have h := mul_norm_sq_le_re_inner_compensator hB hlM (fun v hv ↦ by
     rw [starProjectionComp_apply, Submodule.starProjection_orthogonal_val]
     exact hmacro ⟨v, v.2⟩ hv) ⟨u, mem_offDiagonal_domain u hu⟩
   change lM / (1 + lM) * ‖U.starProjection (u : H)‖ ^ 2 ≤ RCLike.re ⟪T.macroscopicCompensator U
@@ -340,7 +340,7 @@ theorem isHypocoerciveCompensator_macroscopicCompensator {K : H →L[𝕜] H}
       (hν _ (macroscopicCompensator_mem hB f)).trans (mul_le_mul_of_nonneg_left
         (norm_macroscopicCompensator_le hB f) hν0)
     rw [inner_eq_inner_sub_add_inner_starProjection (U := U), AddMonoidHom.map_add]
-    have hre : ∀ w z : H, RCLike.re ⟪w, z⟫_𝕜 ≤ ‖w‖ * ‖z‖ := fun w z =>
+    have hre : ∀ w z : H, RCLike.re ⟪w, z⟫_𝕜 ≤ ‖w‖ * ‖z‖ := fun w z ↦
       (RCLike.re_le_norm _).trans (norm_inner_le_norm _ _)
     have f1 := (hre (v - U.starProjection v) (f - U.starProjection f)).trans
       (mul_le_mul_of_nonneg_right hv1 (norm_nonneg _))
@@ -362,11 +362,11 @@ theorem isHypocoerciveCompensator_of_parity (hT : T.IsClosed)
       (1 / 4) 1 0 (lM / (1 + lM)) := by
   have hB := isClosed_offDiagonal_of_parity hT hpar
   rw [← macroscopicCompensator_eq_of_parity hpar]
-  refine (isHypocoerciveCompensator_macroscopicCompensator hB (K := 0) (fun _ => rfl)
-    (fun _ => U.zero_mem) le_rfl (fun u hu => by rw [hpar u hu, norm_zero, zero_mul])
-    (fun u hu => ?_)).mono (by rw [norm_zero, add_zero]) le_rfl (by norm_num) le_rfl
+  refine (isHypocoerciveCompensator_macroscopicCompensator hB (K := 0) (fun _ ↦ rfl)
+    (fun _ ↦ U.zero_mem) le_rfl (fun u hu ↦ by rw [hpar u hu, norm_zero, zero_mul])
+    (fun u hu ↦ ?_)).mono (by rw [norm_zero, add_zero]) le_rfl (by norm_num) le_rfl
   simp only [_root_.zero_apply, inner_zero_left, _root_.map_zero, add_zero]
-  refine mul_norm_sq_le_re_inner_macroscopicCompensator hB hlM (fun v hv => ?_) u hu
+  refine mul_norm_sq_le_re_inner_macroscopicCompensator hB hlM (fun v hv ↦ ?_) u hu
   rw [hpar v hv, sub_zero]
   exact hmacro v hv
 

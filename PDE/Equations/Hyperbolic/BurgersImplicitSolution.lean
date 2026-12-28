@@ -41,8 +41,8 @@ theorem hasDerivAt_charMap {g : ℝ → ℝ} (hg : ContDiff ℝ 1 g) (t ζ : ℝ
   have hd : HasDerivAt g (deriv g ζ) ζ :=
     ((hg.differentiable one_ne_zero) ζ).hasDerivAt
   have h1 : HasDerivAt id 1 ζ := hasDerivAt_id ζ
-  have h2 : HasDerivAt (fun x => t * g x) (t * deriv g ζ) ζ := hd.const_mul t
-  exact (h1.add h2).congr_of_eventuallyEq (Eventually.of_forall (fun x => by simp [charMap]))
+  have h2 : HasDerivAt (fun x ↦ t * g x) (t * deriv g ζ) ζ := hd.const_mul t
+  exact (h1.add h2).congr_of_eventuallyEq (Eventually.of_forall (fun x ↦ by simp [charMap]))
 
 /-- For `0 ≤ t`, `tM < 1`: `F_t' ≥ 1 − tM > 0`, so `F_t` is strictly increasing. -/
 theorem charMap_strictMono {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B) {t : ℝ} (ht : 0 ≤ t)
@@ -77,7 +77,7 @@ theorem charMap_surjective {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B
     apply tendsto_atTop_mono hlo
     exact tendsto_atTop_add_const_right _ _ tendsto_id
   have hbot : Tendsto (charMap g t) atBot atBot := by
-    apply tendsto_atBot_mono (fun ζ => (hhi ζ))
+    apply tendsto_atBot_mono (fun ζ ↦ (hhi ζ))
     exact tendsto_atBot_add_const_right _ _ tendsto_id
   exact hcont.surjective htop hbot
 
@@ -146,7 +146,7 @@ private theorem continuous_label {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData
   have hmono : Monotone (label g t) := by
     intro a b hab; by_contra h'; push Not at h'
     have := hm h'; rw [charMap_label h ht htM, charMap_label h ht htM] at this; linarith
-  have hsurj : Function.Surjective (label g t) := fun ζ =>
+  have hsurj : Function.Surjective (label g t) := fun ζ ↦
     ⟨charMap g t ζ, label_charMap h ht htM ζ⟩
   exact hmono.continuous_of_surjective hsurj
 
@@ -181,25 +181,25 @@ private theorem sol_implicit_all {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData
 
 -- If L : ℝ →L[ℝ] ℝ with L 1 ≠ 0, then L is invertible
 private theorem clm_invertible_of_ne_zero (L : ℝ →L[ℝ] ℝ) (hL : L 1 ≠ 0) : L.IsInvertible := by
-  have hL1 : ∀ x, L x = L 1 * x := fun x => by
+  have hL1 : ∀ x, L x = L 1 * x := fun x ↦ by
     calc L x = x • L 1 := by rw [← L.map_smul]; ring_nf
     _ = L 1 * x := by rw [smul_eq_mul, mul_comm]
   have : L = L 1 • ContinuousLinearMap.id ℝ ℝ := by ext : 1; exact hL1 _
   rw [this]
   exact ⟨ContinuousLinearEquiv.equivOfInverse (L 1 • .id ℝ ℝ) ((L 1)⁻¹ • .id ℝ ℝ)
-    (fun x => by show (L 1)⁻¹ * (L 1 * x) = x; rw [← mul_assoc, inv_mul_cancel₀ hL, one_mul])
-    (fun x => by show L 1 * ((L 1)⁻¹ * x) = x; rw [← mul_assoc, mul_inv_cancel₀ hL, one_mul]),
+    (fun x ↦ by show (L 1)⁻¹ * (L 1 * x) = x; rw [← mul_assoc, inv_mul_cancel₀ hL, one_mul])
+    (fun x ↦ by show L 1 * ((L 1)⁻¹ * x) = x; rw [← mul_assoc, mul_inv_cancel₀ hL, one_mul]),
     rfl⟩
 
 /-- `u` is `C^n` on `ℝ × [0, 1/M)` when `g ∈ C^n`. Proved directly via the IFT on the implicit
 equation `y = g(x − t y)`, then the label regularity follows. -/
 theorem contDiffAt_sol {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B) {n : ℕ} (hn : 1 ≤ n)
     (hg : ContDiff ℝ n g) {t : ℝ} (ht : 0 ≤ t) (htM : t * M < 1) (x : ℝ) :
-    ContDiffAt ℝ n (fun p : ℝ × ℝ => sol g p.1 p.2) (x, t) := by
+    ContDiffAt ℝ n (fun p : ℝ × ℝ ↦ sol g p.1 p.2) (x, t) := by
   -- IFT on F((x,t), y) = y − g(x − t y). Set y₀ = sol g x t, ζ₀ = label g t x.
   set y₀ := sol g x t
   set ζ₀ := label g t x
-  set F : (ℝ × ℝ) × ℝ → ℝ := fun p => p.2 - g (p.1.1 - p.1.2 * p.2) with hF_def
+  set F : (ℝ × ℝ) × ℝ → ℝ := fun p ↦ p.2 - g (p.1.1 - p.1.2 * p.2) with hF_def
   set u : (ℝ × ℝ) × ℝ := ((x, t), y₀) with hu_def
   have hn1 : (1 : ℕ∞ω) ≤ n := by exact_mod_cast hn
   have hn0 : (n : ℕ∞ω) ≠ 0 := by exact_mod_cast (show (n : ℕ) ≠ 0 from by omega)
@@ -214,19 +214,19 @@ theorem contDiffAt_sol {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B) {n
   have hζ₀_eq : ζ₀ = x - t * y₀ := by
     simp only [ζ₀, y₀, sol]; have := charMap_label h ht htM x; simp [charMap] at this; linarith
   -- Compute HasDerivAt for y ↦ F((x,t), y)
-  have hinner : HasDerivAt (fun y => x - t * y) (-t) y₀ := by
-    have h1 : HasDerivAt (fun _ : ℝ => x) 0 y₀ := hasDerivAt_const y₀ x
-    have h2 : HasDerivAt (fun y => t * y) t y₀ := hasDerivAt_const_mul t
+  have hinner : HasDerivAt (fun y ↦ x - t * y) (-t) y₀ := by
+    have h1 : HasDerivAt (fun _ : ℝ ↦ x) 0 y₀ := hasDerivAt_const y₀ x
+    have h2 : HasDerivAt (fun y ↦ t * y) t y₀ := hasDerivAt_const_mul t
     exact (HasDerivAt.sub h1 h2).congr_deriv (by ring)
-  have hgy : HasDerivAt (fun y => g (x - t * y)) (deriv g ζ₀ * (-t)) y₀ := by
+  have hgy : HasDerivAt (fun y ↦ g (x - t * y)) (deriv g ζ₀ * (-t)) y₀ := by
     have hgd : HasDerivAt g (deriv g ζ₀) (x - t * y₀) := by
       rw [← hζ₀_eq]; exact (hg.differentiable hn0 ζ₀).hasDerivAt
     exact hgd.comp y₀ hinner
-  have hFy : HasDerivAt (fun y => F ((x, t), y)) (1 + t * deriv g ζ₀) y₀ := by
-    show HasDerivAt (fun y => y - g (x - t * y)) _ y₀
+  have hFy : HasDerivAt (fun y ↦ F ((x, t), y)) (1 + t * deriv g ζ₀) y₀ := by
+    show HasDerivAt (fun y ↦ y - g (x - t * y)) _ y₀
     exact (HasDerivAt.sub (hasDerivAt_id y₀) hgy).congr_deriv (by ring)
   have hF_diff : DifferentiableAt ℝ F u := hF_smooth.differentiableAt hn0
-  have hchain : HasFDerivAt (fun y => F ((x, t), y))
+  have hchain : HasFDerivAt (fun y ↦ F ((x, t), y))
       (fderiv ℝ F u ∘L .inr ℝ (ℝ × ℝ) ℝ) y₀ :=
     hF_diff.hasFDerivAt.comp y₀ (hasFDerivAt_prodMk_right (x, t) y₀)
   have hcomp_eq : fderiv ℝ F u ∘L .inr ℝ (ℝ × ℝ) ℝ =
@@ -241,8 +241,8 @@ theorem contDiffAt_sol {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B) {n
   have hev := hF_smooth.eventually_apply_eq_iff_implicitFunction hn0 hinv
   -- sol satisfies the implicit equation: F((x',t'), sol g x' t') = 0
   -- Joint continuity of sol at (x, t)
-  have hsol_cont : ContinuousAt (fun p : ℝ × ℝ => sol g p.1 p.2) (x, t) := by
-    suffices h_lab : ContinuousAt (fun p : ℝ × ℝ => label g p.2 p.1) (x, t) by
+  have hsol_cont : ContinuousAt (fun p : ℝ × ℝ ↦ sol g p.1 p.2) (x, t) := by
+    suffices h_lab : ContinuousAt (fun p : ℝ × ℝ ↦ label g p.2 p.1) (x, t) by
       exact (h.contDiff.continuous.continuousAt).comp h_lab
     rw [Metric.continuousAt_iff]; intro ε hε
     have hB : 0 ≤ B := le_trans (abs_nonneg _) (h.bounded 0)
@@ -254,7 +254,7 @@ theorem contDiffAt_sol {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B) {n
       have hζ₀x : label g 0 x = x := label_zero h x
       have h1B : (0 : ℝ) < 1 + B := by linarith
       set δ := ε / (1 + B)
-      refine ⟨δ, by positivity, fun ⟨x', t'⟩ hd => ?_⟩
+      refine ⟨δ, by positivity, fun ⟨x', t'⟩ hd ↦ ?_⟩
       simp only [Prod.dist_eq] at hd; rw [max_lt_iff] at hd
       obtain ⟨hx', ht'⟩ := hd
       rw [show dist (label g t' x') (label g 0 x) = |label g t' x' - x| by
@@ -283,7 +283,7 @@ theorem contDiffAt_sol {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B) {n
         apply lt_min
         · exact lt_min (by linarith) (div_pos hc (by linarith [h.M_pos]))
         · exact div_pos (mul_pos hε hc) (by nlinarith)
-      refine ⟨δ, hδ_pos, fun ⟨x', t'⟩ hd => ?_⟩
+      refine ⟨δ, hδ_pos, fun ⟨x', t'⟩ hd ↦ ?_⟩
       simp only [Prod.dist_eq] at hd; rw [max_lt_iff] at hd
       obtain ⟨hx', ht'⟩ := hd; rw [Real.dist_eq] at hx' ht' ⊢
       have ht'_bd : |t' - t| < t / 2 := lt_of_lt_of_le ht' ((min_le_left _ _).trans (min_le_left _ _))
@@ -372,13 +372,13 @@ theorem contDiffAt_sol {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B) {n
     intro x' t'
     show sol g x' t' - g (x' - t' * sol g x' t') = 0
     exact sub_eq_zero.mpr (sol_implicit_all h x' t')
-  have htend : Tendsto (fun p : ℝ × ℝ => ((p.1, p.2), sol g p.1 p.2))
+  have htend : Tendsto (fun p : ℝ × ℝ ↦ ((p.1, p.2), sol g p.1 p.2))
       (𝓝 (x, t)) (𝓝 u) := by
     simp only [u, y₀]; exact ContinuousAt.prodMk continuousAt_id hsol_cont
-  have heq : (fun p : ℝ × ℝ => sol g p.1 p.2) =ᶠ[𝓝 (x, t)]
+  have heq : (fun p : ℝ × ℝ ↦ sol g p.1 p.2) =ᶠ[𝓝 (x, t)]
       hF_smooth.implicitFunction hn0 hinv := by
     have hfilt := htend.eventually hev
-    refine hfilt.mono fun ⟨x', t'⟩ hiff => ?_
+    refine hfilt.mono fun ⟨x', t'⟩ hiff ↦ ?_
     rw [hF_zero] at hiff
     exact (hiff.mp (hsol_F x' t')).symm
   have hcd' : ContDiffAt ℝ n (hF_smooth.implicitFunction hn0 hinv) (x, t) := hcd
@@ -388,59 +388,59 @@ theorem contDiffAt_sol {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B) {n
 `g ∈ C^n` (`n ≥ 1`) then `(x,t) ↦ ζ(x,t)` is `C^n` at every `(x,t)` with `0 ≤ t`, `tM < 1`. -/
 theorem contDiffAt_label {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B) {n : ℕ} (hn : 1 ≤ n)
     (hg : ContDiff ℝ n g) {t : ℝ} (ht : 0 ≤ t) (htM : t * M < 1) (x : ℝ) :
-    ContDiffAt ℝ n (fun p : ℝ × ℝ => label g p.2 p.1) (x, t) := by
+    ContDiffAt ℝ n (fun p : ℝ × ℝ ↦ label g p.2 p.1) (x, t) := by
   -- label g t' x' = x' - t' * sol g x' t', so it's C^n from contDiffAt_sol
   have hsol := contDiffAt_sol h hn hg ht htM x
-  have : (fun p : ℝ × ℝ => label g p.2 p.1) =ᶠ[𝓝 (x, t)]
-      (fun p : ℝ × ℝ => p.1 - p.2 * sol g p.1 p.2) := by
+  have : (fun p : ℝ × ℝ ↦ label g p.2 p.1) =ᶠ[𝓝 (x, t)]
+      (fun p : ℝ × ℝ ↦ p.1 - p.2 * sol g p.1 p.2) := by
     -- label g t' x' = x' - t' * sol g x' t' when charMap g t' is surjective
-    exact Eventually.of_forall (fun ⟨x', t'⟩ => by
+    exact Eventually.of_forall (fun ⟨x', t'⟩ ↦ by
       simp only [sol]; have := charMap_label_all h t' x'; simp [charMap] at this; linarith)
   exact (contDiffAt_fst.sub (contDiffAt_snd.mul hsol)).congr_of_eventuallyEq this
 
 /-- `ζ_x = 1/(1 + t g'(ζ))`. -/
 theorem hasDerivAt_label_x {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B) {t : ℝ} (ht : 0 ≤ t)
     (htM : t * M < 1) (x : ℝ) :
-    HasDerivAt (fun x => label g t x) (1 / (1 + t * deriv g (label g t x))) x := by
+    HasDerivAt (fun x ↦ label g t x) (1 / (1 + t * deriv g (label g t x))) x := by
   have hζ := label g t x
   have hcont : ContinuousAt (label g t) x := (continuous_label h ht htM).continuousAt
   have hf : HasDerivAt (charMap g t) (1 + t * deriv g (label g t x)) (label g t x) :=
     hasDerivAt_charMap h.contDiff t (label g t x)
   have hne : (1 + t * deriv g (label g t x)) ≠ 0 := deriv_charMap_ne_zero h ht htM _
   have hfg : ∀ᶠ y in 𝓝 x, charMap g t (label g t y) = y :=
-    Eventually.of_forall (fun y => charMap_label h ht htM y)
+    Eventually.of_forall (fun y ↦ charMap_label h ht htM y)
   have hd := hf.of_local_left_inverse hcont hne hfg
   rwa [one_div]
 
 /-- `ζ_t = −g(ζ)/(1 + t g'(ζ))`. -/
 theorem hasDerivAt_label_t {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B) {t : ℝ} (ht : 0 ≤ t)
     (htM : t * M < 1) (x : ℝ) :
-    HasDerivAt (fun t => label g t x) (-g (label g t x) / (1 + t * deriv g (label g t x))) t := by
+    HasDerivAt (fun t ↦ label g t x) (-g (label g t x) / (1 + t * deriv g (label g t x))) t := by
   set ζ₀ := label g t x
   set d := 1 + t * deriv g ζ₀
   have hd_pos : 0 < d := deriv_charMap_pos h ht htM ζ₀
   have hd_ne : d ≠ 0 := ne_of_gt hd_pos
   -- label g · x is differentiable at t (from contDiffAt_label)
-  have h_label_diff : DifferentiableAt ℝ (fun t' => label g t' x) t := by
+  have h_label_diff : DifferentiableAt ℝ (fun t' ↦ label g t' x) t := by
     have hcd := contDiffAt_label h (by omega : 1 ≤ 1) h.contDiff ht htM x
     exact (hcd.differentiableAt (by norm_cast)).comp t
       ((differentiableAt_const x).prodMk differentiableAt_id)
-  set a := deriv (fun t' => label g t' x) t
-  have ha : HasDerivAt (fun t' => label g t' x) a t := h_label_diff.hasDerivAt
+  set a := deriv (fun t' ↦ label g t' x) t
+  have ha : HasDerivAt (fun t' ↦ label g t' x) a t := h_label_diff.hasDerivAt
   have hg' : HasDerivAt g (deriv g ζ₀) ζ₀ :=
     ((h.contDiff.differentiable one_ne_zero) ζ₀).hasDerivAt
-  have hchain : HasDerivAt (fun t' => g (label g t' x)) (deriv g ζ₀ * a) t := hg'.comp t ha
+  have hchain : HasDerivAt (fun t' ↦ g (label g t' x)) (deriv g ζ₀ * a) t := hg'.comp t ha
   -- d/dt [t * g(label g t x)] = g(ζ₀) + t * g'(ζ₀) * a  (product rule)
-  have hprod : HasDerivAt (fun t' => t' * g (label g t' x)) (g ζ₀ + t * (deriv g ζ₀ * a)) t := by
+  have hprod : HasDerivAt (fun t' ↦ t' * g (label g t' x)) (g ζ₀ + t * (deriv g ζ₀ * a)) t := by
     have h1 := (hasDerivAt_id t).mul hchain
     simp only [id, one_mul] at h1; exact h1
   -- d/dt [label + t * g(label)] = a + g(ζ₀) + t * g'(ζ₀) * a
-  have hsum : HasDerivAt (fun t' => label g t' x + t' * g (label g t' x))
+  have hsum : HasDerivAt (fun t' ↦ label g t' x + t' * g (label g t' x))
       (a + (g ζ₀ + t * (deriv g ζ₀ * a))) t := ha.add hprod
   -- But label g t' x + t' * g(label g t' x) = charMap g t' (label g t' x) = x for all t'
-  have heq_const : (fun t' => label g t' x + t' * g (label g t' x)) = fun _ => x :=
-    funext (fun t' => by have := charMap_label_all h t' x; simp only [charMap] at this; linarith)
-  have hconst : HasDerivAt (fun t' => label g t' x + t' * g (label g t' x)) 0 t := by
+  have heq_const : (fun t' ↦ label g t' x + t' * g (label g t' x)) = fun _ ↦ x :=
+    funext (fun t' ↦ by have := charMap_label_all h t' x; simp only [charMap] at this; linarith)
+  have hconst : HasDerivAt (fun t' ↦ label g t' x + t' * g (label g t' x)) 0 t := by
     rw [heq_const]; exact hasDerivAt_const t x
   -- So a + g(ζ₀) + t * g'(ζ₀) * a = 0, hence a = -g(ζ₀) / d
   have h_eq : a + (g ζ₀ + t * (deriv g ζ₀ * a)) = 0 := hsum.unique hconst
@@ -453,13 +453,13 @@ theorem hasDerivAt_label_t {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B
 theorem dx_sol {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B) {t : ℝ} (ht : 0 ≤ t)
     (htM : t * M < 1) (x : ℝ) :
     dx (sol g) x t = deriv g (label g t x) / (1 + t * deriv g (label g t x)) := by
-  -- dx (sol g) x t = deriv (fun ξ => g (label g t ξ)) x
+  -- dx (sol g) x t = deriv (fun ξ ↦ g (label g t ξ)) x
   -- = g'(label g t x) * (label_x) = g'(ζ) * (1/(1 + t g'(ζ)))
   simp only [dx, sol]
   have hζ := hasDerivAt_label_x h ht htM x
   have hg' : HasDerivAt g (deriv g (label g t x)) (label g t x) :=
     ((h.contDiff.differentiable one_ne_zero) (label g t x)).hasDerivAt
-  have hcomp : HasDerivAt (fun ξ => g (label g t ξ))
+  have hcomp : HasDerivAt (fun ξ ↦ g (label g t ξ))
       (deriv g (label g t x) * (1 / (1 + t * deriv g (label g t x)))) x :=
     hg'.comp x hζ
   rw [hcomp.deriv]
@@ -473,7 +473,7 @@ theorem dt_sol {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B) {t : ℝ} 
   have hζ := hasDerivAt_label_t h ht htM x
   have hg' : HasDerivAt g (deriv g (label g t x)) (label g t x) :=
     ((h.contDiff.differentiable one_ne_zero) (label g t x)).hasDerivAt
-  have hcomp : HasDerivAt (fun τ => g (label g τ x))
+  have hcomp : HasDerivAt (fun τ ↦ g (label g τ x))
       (deriv g (label g t x) * (-g (label g t x) / (1 + t * deriv g (label g t x)))) t :=
     hg'.comp t hζ
   rw [hcomp.deriv]
@@ -504,7 +504,7 @@ theorem dx_sol_stationary {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B)
 /-- `u_x(ζ₀, t) → −∞` as `t ↑ 1/M`. -/
 theorem tendsto_dx_sol_stationary {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B) {ζ₀ : ℝ}
     (h0 : g ζ₀ = 0) (hM : deriv g ζ₀ = -M) :
-    Tendsto (fun t => dx (sol g) ζ₀ t) (𝓝[<] (1 / M)) atBot := by
+    Tendsto (fun t ↦ dx (sol g) ζ₀ t) (𝓝[<] (1 / M)) atBot := by
   have hM_pos := h.M_pos
   have h1M_pos : (0 : ℝ) < 1 / M := div_pos one_pos hM_pos
   -- Eventually in 𝓝[<] (1/M), we can apply dx_sol_stationary
@@ -515,16 +515,16 @@ theorem tendsto_dx_sol_stationary {g : ℝ → ℝ} {M B : ℝ} (h : BreakingDat
   rw [Filter.tendsto_congr' hev]
   -- Show -M / (1 - t*M) → -∞ as t → (1/M)⁻
   -- Write as -M * (1 - t*M)⁻¹
-  show Tendsto (fun t => -M / (1 - t * M)) (𝓝[<] (1 / M)) atBot
+  show Tendsto (fun t ↦ -M / (1 - t * M)) (𝓝[<] (1 / M)) atBot
   simp_rw [div_eq_mul_inv]
-  rw [show (fun t => -M * (1 - t * M)⁻¹) = (fun x => -M * x) ∘ (fun t => (1 - t * M)⁻¹)
+  rw [show (fun t ↦ -M * (1 - t * M)⁻¹) = (fun x ↦ -M * x) ∘ (fun t ↦ (1 - t * M)⁻¹)
     from rfl]
   apply (tendsto_const_mul_atBot_of_neg (by linarith : -M < 0)).mpr
   -- Show (1 - t*M)⁻¹ → +∞
   apply Filter.Tendsto.inv_tendsto_nhdsGT_zero
   -- Show (1 - t*M) → 0⁺ as t → (1/M)⁻
   apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
-  · have hcont : Tendsto (fun t => 1 - t * M) (𝓝 (1 / M)) (𝓝 (1 - 1 / M * M)) :=
+  · have hcont : Tendsto (fun t ↦ 1 - t * M) (𝓝 (1 / M)) (𝓝 (1 - 1 / M * M)) :=
       (continuous_const.sub (continuous_id.mul continuous_const)).continuousAt
     have h_eq : 1 - 1 / M * M = 0 := by rw [div_mul_cancel₀ 1 (ne_of_gt hM_pos)]; ring
     rw [h_eq] at hcont
@@ -538,7 +538,7 @@ theorem tendsto_dx_sol_stationary {g : ℝ → ℝ} {M B : ℝ} (h : BreakingDat
 limit point is a preimage of `x` under `F_{1/M}`). -/
 theorem tendsto_label_breaking {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B)
     (hinj : Function.Injective (charMap g (1 / M))) {x ζs : ℝ} (hζ : charMap g (1 / M) ζs = x) :
-    Tendsto (fun t => label g t x) (𝓝[<] (1 / M)) (𝓝 ζs) := by
+    Tendsto (fun t ↦ label g t x) (𝓝[<] (1 / M)) (𝓝 ζs) := by
   have hM_pos := h.M_pos
   have h1M_pos : (0 : ℝ) < 1 / M := div_pos one_pos hM_pos
   -- Sequential characterization
@@ -569,17 +569,17 @@ theorem tendsto_label_breaking {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g
     isCompact_Icc.tendsto_subseq' hev_in.frequently
   -- At the limit: charMap g (1/M) ζ = x
   have hcharMap_lim : charMap g (1 / M) ζ = x := by
-    have hcont : Continuous (fun p : ℝ × ℝ => charMap g p.1 p.2) := by
+    have hcont : Continuous (fun p : ℝ × ℝ ↦ charMap g p.1 p.2) := by
       simp only [charMap]
       exact continuous_snd.add (continuous_fst.mul (h.contDiff.continuous.comp continuous_snd))
-    have hprod : Tendsto (fun n => (ns (φ n), label g (ns (φ n)) x)) atTop (𝓝 (1 / M, ζ)) := by
+    have hprod : Tendsto (fun n ↦ (ns (φ n), label g (ns (φ n)) x)) atTop (𝓝 (1 / M, ζ)) := by
       rw [nhds_prod_eq]
       exact (hns_nhds.comp hφ_mono.tendsto_atTop).prodMk hφ_lim
-    have hlim : Tendsto (fun n => charMap g (ns (φ n)) (label g (ns (φ n)) x)) atTop
+    have hlim : Tendsto (fun n ↦ charMap g (ns (φ n)) (label g (ns (φ n)) x)) atTop
         (𝓝 (charMap g (1 / M) ζ)) :=
       hcont.continuousAt.tendsto.comp hprod
-    have hconst : (fun n => charMap g (ns (φ n)) (label g (ns (φ n)) x)) = fun _ => x :=
-      funext fun n => charMap_label_all h _ x
+    have hconst : (fun n ↦ charMap g (ns (φ n)) (label g (ns (φ n)) x)) = fun _ ↦ x :=
+      funext fun n ↦ charMap_label_all h _ x
     rw [hconst] at hlim
     exact tendsto_nhds_unique tendsto_const_nhds hlim |>.symm
   -- By injectivity: ζ = ζs
@@ -591,7 +591,7 @@ theorem tendsto_label_breaking {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g
 theorem tendsto_dx_sol_breaking {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B)
     (hinj : Function.Injective (charMap g (1 / M))) {x ζs : ℝ} (hζ : charMap g (1 / M) ζs = x)
     (hne : 1 + (1 / M) * deriv g ζs ≠ 0) :
-    Tendsto (fun t => dx (sol g) x t) (𝓝[<] (1 / M))
+    Tendsto (fun t ↦ dx (sol g) x t) (𝓝[<] (1 / M))
       (𝓝 (deriv g ζs / (1 + (1 / M) * deriv g ζs))) := by
   have hM_pos := h.M_pos
   have h1M_pos : (0 : ℝ) < 1 / M := div_pos one_pos hM_pos
@@ -602,18 +602,18 @@ theorem tendsto_dx_sol_breaking {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData 
     exact dx_sol h ht_pos.le (by rwa [lt_div_iff₀ hM_pos] at htM) x
   rw [Filter.tendsto_congr' hev]
   -- label g t x → ζs as t → 1/M
-  have hlabel : Tendsto (fun t => label g t x) (𝓝[<] (1 / M)) (𝓝 ζs) :=
+  have hlabel : Tendsto (fun t ↦ label g t x) (𝓝[<] (1 / M)) (𝓝 ζs) :=
     tendsto_label_breaking h hinj hζ
   -- deriv g is continuous
   have hcont_deriv : Continuous (deriv g) := h.contDiff.continuous_deriv_one
   -- deriv g (label g t x) → deriv g ζs
-  have hnum : Tendsto (fun t => deriv g (label g t x)) (𝓝[<] (1 / M)) (𝓝 (deriv g ζs)) :=
+  have hnum : Tendsto (fun t ↦ deriv g (label g t x)) (𝓝[<] (1 / M)) (𝓝 (deriv g ζs)) :=
     hcont_deriv.continuousAt.tendsto.comp hlabel
   -- t → 1/M
-  have ht_lim : Tendsto (fun t : ℝ => t) (𝓝[<] (1 / M)) (𝓝 (1 / M)) :=
+  have ht_lim : Tendsto (fun t : ℝ ↦ t) (𝓝[<] (1 / M)) (𝓝 (1 / M)) :=
     tendsto_nhds_of_tendsto_nhdsWithin (tendsto_id)
   -- 1 + t * deriv g (label g t x) → 1 + (1/M) * deriv g ζs
-  have hden : Tendsto (fun t => 1 + t * deriv g (label g t x))
+  have hden : Tendsto (fun t ↦ 1 + t * deriv g (label g t x))
       (𝓝[<] (1 / M)) (𝓝 (1 + (1 / M) * deriv g ζs)) :=
     tendsto_const_nhds.add (ht_lim.mul hnum)
   -- Quotient converges

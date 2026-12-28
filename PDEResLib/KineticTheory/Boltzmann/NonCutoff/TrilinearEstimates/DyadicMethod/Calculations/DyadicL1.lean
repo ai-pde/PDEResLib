@@ -20,33 +20,33 @@ norm. This uses bounded overlap and allows cutoffs of either sign. -/
 theorem exists_tsum_weight_mul_eLpNorm_block_smul_one_le
     (χ : Besov.Cutoff E) (w : ℝ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : E → ℝ, Measurable f →
-      ∑' j, weight w j * eLpNorm (fun x => χ.block j x * f x) 1 volume ≤
-        C * eLpNorm (fun x => bracket x ^ w * f x) 1 volume := by
+      ∑' j, weight w j * eLpNorm (fun x ↦ χ.block j x * f x) 1 volume ≤
+        C * eLpNorm (fun x ↦ bracket x ^ w * f x) 1 volume := by
   let B := ENNReal.ofReal (4 ^ |w|) * ENNReal.ofReal (2 * χ.supNorm)
   have hB : B ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top
   refine ⟨3 * B, ENNReal.mul_ne_top (by norm_num) hB, ?_⟩
   intro f hf
-  have hmBlock (j : ℕ) : AEStronglyMeasurable (fun x => χ.block j x * f x) volume :=
+  have hmBlock (j : ℕ) : AEStronglyMeasurable (fun x ↦ χ.block j x * f x) volume :=
     ((χ.contDiff_block j).continuous.measurable.mul hf).aestronglyMeasurable
-  have hmWeight : AEStronglyMeasurable (fun x => bracket x ^ w * f x) volume :=
+  have hmWeight : AEStronglyMeasurable (fun x ↦ bracket x ^ w * f x) volume :=
     ((continuous_bracket_rpow w).measurable.mul hf).aestronglyMeasurable
-  simp_rw [fun j => eLpNorm_one_eq_lintegral_eNorm (hmBlock j), eLpNorm_one_eq_lintegral_eNorm hmWeight]
+  simp_rw [fun j ↦ eLpNorm_one_eq_lintegral_eNorm (hmBlock j), eLpNorm_one_eq_lintegral_eNorm hmWeight]
   have hfinite (j : ℕ) : weight w j ≠ ⊤ := ENNReal.ofReal_ne_top
   simp_rw [← lintegral_const_mul' _ _ (hfinite _)]
-  have hm (j : ℕ) : AEMeasurable (fun x => weight w j * ‖χ.block j x * f x‖ₑ)
+  have hm (j : ℕ) : AEMeasurable (fun x ↦ weight w j * ‖χ.block j x * f x‖ₑ)
       (volume : Measure E) :=
     (measurable_const.mul (((χ.contDiff_block j).continuous.measurable.mul hf).enorm)).aemeasurable
   rw [← lintegral_tsum hm, ← lintegral_const_mul' _ _ (ENNReal.mul_ne_top (by norm_num) hB)]
-  refine lintegral_mono fun x => ?_
+  refine lintegral_mono fun x ↦ ?_
   obtain ⟨k, hk, -⟩ := χ.exists_window x
-  rw [tsum_eq_sum (s := window k) fun j hj => by
+  rw [tsum_eq_sum (s := window k) fun j hj ↦ by
     have hz : χ.block j x = 0 := by
       by_contra h
       exact hj (hk j h)
     simp [hz]]
   calc
     _ ≤ ∑ j ∈ window k, B * ‖bracket x ^ w * f x‖ₑ := by
-      refine Finset.sum_le_sum fun j _ => ?_
+      refine Finset.sum_le_sum fun j _ ↦ ?_
       by_cases hz : χ.block j x = 0
       · simp [hz]
       have hweight : weight w j ≤

@@ -48,13 +48,13 @@ theorem exists_solutionMap_quasi (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ) / 2 +
     exact (pow_le_pow_iff_left₀ (norm_nonneg _) hR two_ne_zero).1 (ht.trans hu₀)
   -- the `L²`-valued continuous representative `W(t) = u₀ − ∫₀ᵗ Σₖ Aₖ(v)∂ₖu`
   obtain ⟨hu2, hRi, hprim⟩ := hu
-  set G : ℝ → 𝐇[n, m] 0 := fun τ => inclusion _ (s' := 0) h0 (linRhs a hs v 0 u τ) with hG
+  set G : ℝ → 𝐇[n, m] 0 := fun τ ↦ inclusion _ (s' := 0) h0 (linRhs a hs v 0 u τ) with hG
   have hGi : IntervalIntegrable G volume 0 T :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2
       ((inclusion (EuclideanSpace ℂ (Fin m)) (E := Sp n) h0).integrable_comp hRi)
   have hgi : IntervalIntegrable (linRhs a hs v 0 u) volume 0 T :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 hRi
-  set W : ℝ → 𝐇[n, m] 0 := fun t => l2emb n m hs u₀ - ∫ τ in (0 : ℝ)..t, G τ with hW
+  set W : ℝ → 𝐇[n, m] 0 := fun t ↦ l2emb n m hs u₀ - ∫ τ in (0 : ℝ)..t, G τ with hW
   have hWc : ContinuousOn W (Icc 0 T) := by
     rw [← uIcc_of_le hT.le]
     exact continuousOn_const.sub (intervalIntegral.continuousOn_primitive_interval' hGi
@@ -73,7 +73,7 @@ theorem exists_solutionMap_quasi (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ) / 2 +
     refine Kato.mem_of_ae_mem hT hWc (isClosed_ballL2 hs R) ?_
     filter_upwards [hWw, huR] with t ht htR
     exact ht ▸ ⟨u t, mem_closedBall_zero_iff.2 htR, rfl⟩
-  refine ⟨⟨(Icc 0 T).restrict W, hWc.restrict⟩, u, fun t => hWB t t.2, ⟨hu2, hRi, hprim⟩, huR,
+  refine ⟨⟨(Icc 0 T).restrict W, hWc.restrict⟩, u, fun t ↦ hWB t t.2, ⟨hu2, hRi, hprim⟩, huR,
     ?_⟩
   filter_upwards [hWw, ae_restrict_mem measurableSet_Ioc] with t ht htI
   simp only [ContinuousMap.coe_mk, restrict_apply,

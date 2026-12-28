@@ -126,7 +126,7 @@ private theorem enorm_toL2ₗ_le (u : WspSpace (volume : Measure E) ⊤ 2 s F) :
     ‖toL2ₗ u‖ₑ ≤ ‖u.toWkpSpace‖ₑ := by
   have h : ‖toL2ₗ u‖ₑ = ‖u.toWkpSpace.toLp‖ₑ := by
     rw [Lp.enorm_def, Lp.enorm_def, toL2ₗ_apply, eLpNorm_congr_ae (MemLp.coeFn_toLp _)]
-    exact congrArg (fun ν => eLpNorm (u : E → F) 2 ν) (restrict_top_eq _).symm
+    exact congrArg (fun ν ↦ eLpNorm (u : E → F) 2 ν) (restrict_top_eq _).symm
   rw [h, ← ofReal_norm, ← ofReal_norm]
   exact ENNReal.ofReal_le_ofReal (WkpSpace.norm_toLp_le _)
 
@@ -200,7 +200,7 @@ private theorem norm_equivₗ_sq_le_of_fract_eq_zero (hs : 0 ≤ s) (hσ : Int.f
       rw [WkpSpace.ofReal_norm_equivBesselPotentialSpace_sq, ENNReal.ofReal_pow (norm_nonneg _),
         ofReal_norm, equivₗ, LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk,
         BesselPotentialSpace.enorm_sq_ofMemSobolev_lp]
-      refine lintegral_congr fun ξ => ?_
+      refine lintegral_congr fun ξ ↦ ?_
       rw [← Real.rpow_natCast (1 + ‖ξ‖ ^ 2) ⌊s⌋₊, hk]
       rfl
     rw [ENNReal.ofReal_eq_ofReal_iff (by positivity) (by positivity)] at h
@@ -295,7 +295,7 @@ def equivBesselPotentialSpace (hs : 0 ≤ s) :
     (√(2 ^ s * max 1 ((fracFourierConst (Module.finrank ℝ E) (Int.fract s)).toReal *
       (2 * π) ^ (2 * ⌊s⌋₊))⁻¹))
     ((2 * π) ^ ⌊s⌋₊ * √(1 + (fracFourierConst (Module.finrank ℝ E) (Int.fract s)).toReal))
-    (norm_equivₗ_le hs) fun w => by
+    (norm_equivₗ_le hs) fun w ↦ by
       have h := norm_le_norm_equivₗ hs ((equivₗ hs).symm w)
       rwa [LinearEquiv.apply_symm_apply] at h
 

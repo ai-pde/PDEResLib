@@ -26,14 +26,14 @@ section Multiplier
 open HyperbolicEquations (pd)
 
 /-- The tuple `(e_{i 0}, …, e_{i (j-1)})` of coordinate vectors of `ℝ³`. -/
-local notation "𝐞[" i "]" => fun l => EuclideanSpace.single ((i : Fin _ → Fin 3) l) (1 : ℝ)
+local notation "𝐞[" i "]" => fun l ↦ EuclideanSpace.single ((i : Fin _ → Fin 3) l) (1 : ℝ)
 
 theorem pd_fun_sum {ι : Type*} (s : Finset ι) {F : ι → R3 → St5}
     (hF : ∀ i, Differentiable ℝ (F i)) (a : Fin 3) :
-    pd a (fun X => ∑ i ∈ s, F i X) = fun X => ∑ i ∈ s, pd a (F i) X := by
+    pd a (fun X ↦ ∑ i ∈ s, F i X) = fun X ↦ ∑ i ∈ s, pd a (F i) X := by
   funext X
   simp only [pd]
-  rw [fderiv_fun_sum fun i _ => (hF i X)]
+  rw [fderiv_fun_sum fun i _ ↦ (hF i X)]
   simp
 
 /-- `Δᵏ` is a fixed finite sum of partial derivatives `∂ᵢ V X = D²ᵏ V X (e_{i 0}, …)` of
@@ -43,24 +43,24 @@ theorem exists_lapIter_eq_sum (k : ℕ) :
       ContDiff ℝ (2 * k : ℕ) V → ∀ X, lapIter k V X = ∑ i, iteratedFDeriv ℝ (2 * k) V X 𝐞[d i] := by
   induction k with
   | zero =>
-    refine ⟨Unit, inferInstance, fun _ => Fin.elim0, fun V _ X => ?_⟩
+    refine ⟨Unit, inferInstance, fun _ ↦ Fin.elim0, fun V _ X ↦ ?_⟩
     simp [lapIter]
   | succ k ih =>
     obtain ⟨ι, hι, d, hd⟩ := ih
-    refine ⟨Fin 3 × ι, inferInstance, fun p => Fin.cons p.1 (Fin.cons p.1 (d p.2)),
-      fun V hV X => ?_⟩
+    refine ⟨Fin 3 × ι, inferInstance, fun p ↦ Fin.cons p.1 (Fin.cons p.1 (d p.2)),
+      fun V hV X ↦ ?_⟩
     have hV2 : ContDiff ℝ (2 * k + 1 + 1 : ℕ) V := hV
-    have hs : ∀ i, ContDiff ℝ 2 (fun X => iteratedFDeriv ℝ (2 * k) V X 𝐞[d i]) := fun i =>
-      (ContinuousMultilinearMap.apply ℝ (fun _ : Fin (2 * k) => R3) St5 𝐞[d i]).contDiff.comp
+    have hs : ∀ i, ContDiff ℝ 2 (fun X ↦ iteratedFDeriv ℝ (2 * k) V X 𝐞[d i]) := fun i ↦
+      (ContinuousMultilinearMap.apply ℝ (fun _ : Fin (2 * k) ↦ R3) St5 𝐞[d i]).contDiff.comp
         (hV2.iteratedFDeriv_right (by norm_cast; omega))
-    have e : lapIter k V = fun X => ∑ i, iteratedFDeriv ℝ (2 * k) V X 𝐞[d i] :=
+    have e : lapIter k V = fun X ↦ ∑ i, iteratedFDeriv ℝ (2 * k) V X 𝐞[d i] :=
       funext (hd V (hV2.of_le (by norm_cast; omega)))
     rw [lapIter_succ', e, lap_eq, Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    rw [pd_fun_sum _ (fun i => (hs i).differentiable (by simp)),
-      pd_fun_sum _ (fun i => (HyperbolicEquations.SymmetricSystem.contDiff_pd_of_contDiff_succ
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    rw [pd_fun_sum _ (fun i ↦ (hs i).differentiable (by simp)),
+      pd_fun_sum _ (fun i ↦ (HyperbolicEquations.SymmetricSystem.contDiff_pd_of_contDiff_succ
         (r := 1) (hs i) a).differentiable (by simp))]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     change _ = iteratedFDeriv ℝ (2 * k + 1 + 1) V X 𝐞[Fin.cons a (Fin.cons a (d i))]
     rw [HyperbolicEquations.iteratedFDeriv_cons_apply
       ((hV2.differentiable_iteratedFDeriv (by norm_cast; omega)) X),
@@ -70,58 +70,58 @@ theorem exists_bound_iteratedFDeriv {θ : R3 → ℝ} {k : ℕ} (hθ : ContDiff 
     (hθc : HasCompactSupport θ) :
     ∃ C, 0 ≤ C ∧ ∀ j, j ≤ k → ∀ X, ‖iteratedFDeriv ℝ j θ X‖ ≤ C := by
   obtain ⟨M, hM⟩ := PDEResLib.exists_bound_iteratedFDeriv (ψ := θ) (k := k) (S := univ)
-    fun i hi => by
+    fun i hi ↦ by
       obtain ⟨C, hC⟩ := (hθ.continuous_iteratedFDeriv (by exact_mod_cast hi))
         |>.bounded_above_of_compact_support (hθc.iteratedFDeriv i)
-      exact ⟨C, fun x _ => hC x⟩
-  exact ⟨|M|, abs_nonneg M, fun j hj X => (hM j hj X (mem_univ X)).trans (le_abs_self M)⟩
+      exact ⟨C, fun x _ ↦ hC x⟩
+  exact ⟨|M|, abs_nonneg M, fun j hj X ↦ (hM j hj X (mem_univ X)).trans (le_abs_self M)⟩
 
 /-- **Leibniz commutator for `Δᵏ`**: `|Δᵏ(θV) − θΔᵏV|² ≲ Σ_{r < 2k} |∇ʳV|²`. -/
 theorem exists_commutator_lapIter (k : ℕ) {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ)
     (hθc : HasCompactSupport θ) :
     ∃ K, 0 ≤ K ∧ ∀ V : R3 → St5, ContDiff ℝ ∞ V → ∀ X,
-      ‖lapIter k (fun Y => θ Y • V Y) X - θ X • lapIter k V X‖ ^ 2 ≤
+      ‖lapIter k (fun Y ↦ θ Y • V Y) X - θ X • lapIter k V X‖ ^ 2 ≤
         K * ∑ r ∈ Finset.range (2 * k), gradSq r V X := by
   obtain ⟨ι, hι, d, hd⟩ := exists_lapIter_eq_sum k
   obtain ⟨Cθ, hCθ0, hCθ⟩ :=
     exists_bound_iteratedFDeriv (k := 2 * k) (contDiff_infty.1 hθ (2 * k)) hθc
   set L : ℝ →L[ℝ] (St5 →L[ℂ] St5) :=
     ContinuousLinearMap.smulRight (ContinuousLinearMap.id ℝ ℝ) (ContinuousLinearMap.id ℂ St5)
-  set a : R3 → (St5 →L[ℂ] St5) := fun Y => θ Y • ContinuousLinearMap.id ℂ St5
+  set a : R3 → (St5 →L[ℂ] St5) := fun Y ↦ θ Y • ContinuousLinearMap.id ℂ St5
   have haL : a = L ∘ θ := rfl
   have ha : HyperbolicEquations.CoeffBound a (2 * k) (‖L‖ * Cθ) := by
-    refine ⟨haL ▸ L.contDiff.comp (contDiff_infty.1 hθ (2 * k)), fun j _ hj X => ?_⟩
+    refine ⟨haL ▸ L.contDiff.comp (contDiff_infty.1 hθ (2 * k)), fun j _ hj X ↦ ?_⟩
     rw [haL, L.iteratedFDeriv_comp_left hθ.contDiffAt (by exact_mod_cast le_top)]
     exact (L.norm_compContinuousMultilinearMap_le _).trans
       (mul_le_mul_of_nonneg_left (hCθ j hj X) (norm_nonneg _))
   set B := 2 ^ (2 * k) * (‖L‖ * Cθ)
   have hB : 0 ≤ B := by positivity
   set N : ℝ := (Fintype.card ι : ℝ)
-  refine ⟨(N * B) ^ 2 * (2 * k) * 3 ^ (2 * k), by positivity, fun V hV X => ?_⟩
-  have hθV : ContDiff ℝ ∞ (fun Y => θ Y • V Y) := hθ.smul hV
-  have haV : (fun Y => θ Y • V Y) = fun Y => a Y (V Y) := by
+  refine ⟨(N * B) ^ 2 * (2 * k) * 3 ^ (2 * k), by positivity, fun V hV X ↦ ?_⟩
+  have hθV : ContDiff ℝ ∞ (fun Y ↦ θ Y • V Y) := hθ.smul hV
+  have haV : (fun Y ↦ θ Y • V Y) = fun Y ↦ a Y (V Y) := by
     funext Y; simp [a]
   rw [hd _ (contDiff_infty.1 hθV (2 * k)), hd _ (contDiff_infty.1 hV (2 * k)),
     Finset.smul_sum, ← Finset.sum_sub_distrib, haV]
   set S := ∑ r ∈ Finset.range (2 * k), ‖iteratedFDeriv ℝ r V X‖
-  have h1 : ‖∑ i, (iteratedFDeriv ℝ (2 * k) (fun Y => a Y (V Y)) X 𝐞[d i] -
+  have h1 : ‖∑ i, (iteratedFDeriv ℝ (2 * k) (fun Y ↦ a Y (V Y)) X 𝐞[d i] -
       θ X • iteratedFDeriv ℝ (2 * k) V X 𝐞[d i])‖ ≤ N * (B * S) := by
     refine (norm_sum_le _ _).trans ?_
-    have : ∀ i, ‖iteratedFDeriv ℝ (2 * k) (fun Y => a Y (V Y)) X 𝐞[d i] -
-        θ X • iteratedFDeriv ℝ (2 * k) V X 𝐞[d i]‖ ≤ B * S := fun i => by
+    have : ∀ i, ‖iteratedFDeriv ℝ (2 * k) (fun Y ↦ a Y (V Y)) X 𝐞[d i] -
+        θ X • iteratedFDeriv ℝ (2 * k) V X 𝐞[d i]‖ ≤ B * S := fun i ↦ by
       have := HyperbolicEquations.SymmetricSystem.norm_commut_le ha
         (contDiff_infty.1 hV (2 * k)) le_rfl (d i) X
       simpa [a, HyperbolicEquations.SymmetricSystem.commut] using this
-    refine (Finset.sum_le_sum fun i _ => this i).trans ?_
+    refine (Finset.sum_le_sum fun i _ ↦ this i).trans ?_
     simp [N]
   have hS : S ^ 2 ≤ (2 * k) * ∑ r ∈ Finset.range (2 * k), ‖iteratedFDeriv ℝ r V X‖ ^ 2 := by
     have := sq_sum_le_card_mul_sum_sq (s := Finset.range (2 * k))
-      (f := fun r => ‖iteratedFDeriv ℝ r V X‖)
+      (f := fun r ↦ ‖iteratedFDeriv ℝ r V X‖)
     simpa using this
   have hD : ∑ r ∈ Finset.range (2 * k), ‖iteratedFDeriv ℝ r V X‖ ^ 2 ≤
       3 ^ (2 * k) * ∑ r ∈ Finset.range (2 * k), gradSq r V X := by
     rw [Finset.mul_sum]
-    refine Finset.sum_le_sum fun r hr => ?_
+    refine Finset.sum_le_sum fun r hr ↦ ?_
     have h := HyperbolicEquations.SymmetricSystem.norm_sq_le_sum_norm_apply_single_sq
       (iteratedFDeriv ℝ r V X)
     have h3 : (3 : ℝ) ^ r ≤ 3 ^ (2 * k) :=
@@ -131,8 +131,8 @@ theorem exists_commutator_lapIter (k : ℕ) {θ : R3 → ℝ} (hθ : ContDiff �
     simp only [gradSq] at this ⊢
     push_cast
     exact mul_le_mul_of_nonneg_right h3 this
-  have hS0 : 0 ≤ S := Finset.sum_nonneg fun _ _ => norm_nonneg _
-  calc ‖∑ i, (iteratedFDeriv ℝ (2 * k) (fun Y => a Y (V Y)) X 𝐞[d i] -
+  have hS0 : 0 ≤ S := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
+  calc ‖∑ i, (iteratedFDeriv ℝ (2 * k) (fun Y ↦ a Y (V Y)) X 𝐞[d i] -
         θ X • iteratedFDeriv ℝ (2 * k) V X 𝐞[d i])‖ ^ 2
       ≤ (N * (B * S)) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
     _ = (N * B) ^ 2 * S ^ 2 := by ring
@@ -148,7 +148,7 @@ theorem Iw_zero_le (η : ℝ) {W : R3 → St5} (hW : IsTestField W) :
   simp only [Iw, re_l2Inner_self]
   refine integral_mono (integrable_bracket_gradSq hW _ 0) (integrable_of_test
     ((continuous_bracket_rpow _).mul (LinearStability.continuous_wNormSq' hW.1.continuous)) hW.2
-      fun X h0 => by simp [h0, wNormSq]) fun X => ?_
+      fun X h0 ↦ by simp [h0, wNormSq]) fun X ↦ ?_
   simp only [gradSq_zero, CharP.cast_eq_zero, mul_zero, zero_mul, zero_add]
   exact mul_le_mul_of_nonneg_left (norm_sq_le_wNormSq _)
     (Real.rpow_pos_of_pos (bracket_pos X) _).le
@@ -162,7 +162,7 @@ theorem exists_Iw_top_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) (k :
   obtain ⟨c, K, hc, hcK⟩ := w.comparable
   set c4 : ℝ := c ^ (4 * k)
   have hc4 : 0 < c4 := pow_pos hc _
-  refine ⟨2 * c4⁻¹, |C3|, by positivity, abs_nonneg _, fun W hW => ?_⟩
+  refine ⟨2 * c4⁻¹, |C3|, by positivity, abs_nonneg _, fun W hW ↦ ?_⟩
   have hB3 := hC3 W hW
   set T := RCLike.re (topInner w.field η (2 * k) W W)
   have hI0 := Iw_zero_le η hW
@@ -173,10 +173,10 @@ theorem exists_Iw_top_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) (k :
     have hl := contDiff_lapIter k hW.1
     have hlc := hasCompactSupport_lapIter k hW.2
     refine integral_mono (integrable_of_test ((continuous_bracket_rpow _).mul
-      (hl.continuous.norm.pow 2)) hlc fun X h0 => by simp [h0])
+      (hl.continuous.norm.pow 2)) hlc fun X h0 ↦ by simp [h0])
       ((integrable_of_test (((w.contDiff_field'.continuous.pow _).mul
         (continuous_bracket_rpow _)).mul (LinearStability.continuous_wNormSq' hl.continuous)) hlc
-          fun X h0 => by simp [h0, wNormSq]).const_mul _) fun X => ?_
+          fun X h0 ↦ by simp [h0, wNormSq]).const_mul _) fun X ↦ ?_
     have hj := bracket_pos X
     have e : bracket X ^ (2 * ((2 * k : ℕ) : ℝ) * 1 + η) = bracket X ^ (4 * k) * bracket X ^ η := by
       rw [Real.rpow_add hj, ← Real.rpow_natCast]; congr 2; push_cast; ring
@@ -209,14 +209,14 @@ theorem exists_Iw_lower_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) (k
         C * RCLike.re (l2Inner η W W) := by
     intro r
     rcases Nat.eq_zero_or_pos (r : ℕ) with h0 | hpos
-    · refine ⟨1, fun W hW => ?_⟩
+    · refine ⟨1, fun W hW ↦ ?_⟩
       rw [h0]
       have := Iw_zero_le η hW
       have := re_topInner_self_nonneg w.field η (2 * k) W
       nlinarith
     · obtain ⟨C2, hC2⟩ := interp_B2 one_pos le_rfl η (n := r) (m := 2 * k) r.2
         (ν := ν / (A + 1)) (by positivity)
-      refine ⟨ν / (A + 1) * C3 + |C2|, fun W hW => ?_⟩
+      refine ⟨ν / (A + 1) * C3 + |C2|, fun W hW ↦ ?_⟩
       have h2 := hC2 W hW
       have h3 := hB3 W hW
       have hI0 := Iw_zero_le η hW
@@ -235,11 +235,11 @@ theorem exists_Iw_lower_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) (k
           ν * RCLike.re (topInner w.field η (2 * k) W W) := mul_le_mul_of_nonneg_right a3 hT0
       nlinarith
   choose C hC using key
-  refine ⟨∑ r, |C r|, Finset.sum_nonneg fun _ _ => abs_nonneg _, fun W hW r hr => ?_⟩
+  refine ⟨∑ r, |C r|, Finset.sum_nonneg fun _ _ ↦ abs_nonneg _, fun W hW r hr ↦ ?_⟩
   have h := hC ⟨r, hr⟩ W hW
   have hL0 : 0 ≤ RCLike.re (l2Inner η W W) := (Iw_nonneg _ _ _ _).trans (Iw_zero_le η hW)
   have : C ⟨r, hr⟩ ≤ ∑ r, |C r| := (le_abs_self _).trans
-    (Finset.single_le_sum (f := fun r => |C r|) (fun _ _ => abs_nonneg _) (Finset.mem_univ _))
+    (Finset.single_le_sum (f := fun r ↦ |C r|) (fun _ _ ↦ abs_nonneg _) (Finset.mem_univ _))
   have := mul_le_mul_of_nonneg_right this hL0
   simp only at h
   linarith
@@ -248,14 +248,14 @@ theorem lapIter_eq_zero_of_notMem (k : ℕ) {F : R3 → St5} (hF : ContDiff ℝ 
     (hX : X ∉ tsupport F) : lapIter k F X = 0 := by
   obtain ⟨ι, hι, d, hd⟩ := exists_lapIter_eq_sum k
   rw [hd F (contDiff_infty.1 hF (2 * k)) X]
-  refine Finset.sum_eq_zero fun i _ => ?_
+  refine Finset.sum_eq_zero fun i _ ↦ ?_
   have h : iteratedFDeriv ℝ (2 * k) F X = 0 :=
-    Function.notMem_support.1 fun h => hX (support_iteratedFDeriv_subset _ h)
+    Function.notMem_support.1 fun h ↦ hX (support_iteratedFDeriv_subset _ h)
   simp [h]
 
 /-- The commutator `Δᵏ(θV) − θΔᵏV`. -/
 def remLap (k : ℕ) (θ : R3 → ℝ) (V : R3 → St5) (X : R3) : St5 :=
-  lapIter k (fun Y => θ Y • V Y) X - θ X • lapIter k V X
+  lapIter k (fun Y ↦ θ Y • V Y) X - θ X • lapIter k V X
 
 theorem continuous_remLap (k : ℕ) {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ) {V : R3 → St5}
     (hV : ContDiff ℝ ∞ V) : Continuous (remLap k θ V) :=
@@ -264,8 +264,8 @@ theorem continuous_remLap (k : ℕ) {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ
 
 theorem remLap_eq_zero {k : ℕ} {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ) {V : R3 → St5}
     (hV : ContDiff ℝ ∞ V) {X : R3} (hX : X ∉ tsupport θ) : remLap k θ V X = 0 := by
-  have h1 : X ∉ tsupport (fun Y => θ Y • V Y) := fun h => hX (tsupport_smul_subset_left _ _ h)
-  have h2 : lapIter k (fun Y => θ Y • V Y) X = 0 := lapIter_eq_zero_of_notMem k (hθ.smul hV) h1
+  have h1 : X ∉ tsupport (fun Y ↦ θ Y • V Y) := fun h ↦ hX (tsupport_smul_subset_left _ _ h)
+  have h2 : lapIter k (fun Y ↦ θ Y • V Y) X = 0 := lapIter_eq_zero_of_notMem k (hθ.smul hV) h1
   simp only [remLap, h2, image_eq_zero_of_notMem_tsupport hX, zero_smul, sub_zero]
 
 /-- **The commutator is of lower order**: `∫ φ₁^{4k}⟨X⟩^η |Δᵏ(θW) − θΔᵏW|² ≤ εT + C_ε L`, with
@@ -277,7 +277,7 @@ theorem exists_remLap_integral_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : 
         ε * RCLike.re (topInner w.field η (2 * k) W W) + C * RCLike.re (l2Inner η W W) := by
   obtain ⟨K, hK0, hK⟩ := exists_commutator_lapIter k hθ hθc
   obtain ⟨r0, hr0⟩ := hθc.isCompact.isBounded.subset_closedBall (0 : R3)
-  have ha : Continuous fun X => w.field X ^ (2 * (2 * k)) * bracket X ^ η :=
+  have ha : Continuous fun X ↦ w.field X ^ (2 * (2 * k)) * bracket X ^ η :=
     (w.contDiff_field'.continuous.pow _).mul (continuous_bracket_rpow _)
   obtain ⟨A1, hA1⟩ := (isCompact_closedBall (0 : R3) r0).exists_bound_of_continuousOn
     ha.continuousOn
@@ -288,12 +288,12 @@ theorem exists_remLap_integral_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : 
   set ν := ε / (M * (2 * k) + 1)
   have hν : 0 < ν := by positivity
   obtain ⟨C, hC0, hC⟩ := exists_Iw_lower_le P w η k hν
-  refine ⟨M * (2 * k) * C, by positivity, fun W hW => ?_⟩
+  refine ⟨M * (2 * k) * C, by positivity, fun W hW ↦ ?_⟩
   have hpt : ∀ X, w.field X ^ (2 * (2 * k)) * bracket X ^ η * ‖remLap k θ W X‖ ^ 2 ≤
       M * ∑ r ∈ Finset.range (2 * k), bracket X ^ (2 * (r : ℝ) * 1 + η) * gradSq r W X := by
     intro X
     have hsum : 0 ≤ ∑ r ∈ Finset.range (2 * k), bracket X ^ (2 * (r : ℝ) * 1 + η) * gradSq r W X :=
-      Finset.sum_nonneg fun r _ => mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le
+      Finset.sum_nonneg fun r _ ↦ mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le
         (gradSq_nonneg _ _ _)
     by_cases hX : X ∈ tsupport θ
     · have hXb := hr0 hX
@@ -305,7 +305,7 @@ theorem exists_remLap_integral_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : 
       have hg : ∑ r ∈ Finset.range (2 * k), gradSq r W X ≤
           c0⁻¹ * ∑ r ∈ Finset.range (2 * k), bracket X ^ (2 * (r : ℝ) * 1 + η) * gradSq r W X := by
         rw [Finset.mul_sum]
-        refine Finset.sum_le_sum fun r _ => ?_
+        refine Finset.sum_le_sum fun r _ ↦ ?_
         have h1 : c0 ≤ bracket X ^ (2 * (r : ℝ) * 1 + η) :=
           (hc0b X (mem_closedBall_zero_iff.1 hXb)).trans
             (Real.rpow_le_rpow_of_exponent_le (one_le_bracket X)
@@ -317,7 +317,7 @@ theorem exists_remLap_integral_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : 
             mul_le_mul_of_nonneg_left h2 (by positivity)
           _ = _ := by ring
       have hgs : 0 ≤ ∑ r ∈ Finset.range (2 * k), gradSq r W X :=
-        Finset.sum_nonneg fun _ _ => gradSq_nonneg _ _ _
+        Finset.sum_nonneg fun _ _ ↦ gradSq_nonneg _ _ _
       calc w.field X ^ (2 * (2 * k)) * bracket X ^ η * ‖remLap k θ W X‖ ^ 2
           ≤ A0 * (K * ∑ r ∈ Finset.range (2 * k), gradSq r W X) :=
             mul_le_mul haX hR (sq_nonneg _) (abs_nonneg _)
@@ -328,22 +328,22 @@ theorem exists_remLap_integral_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : 
       simp only [norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero]
       positivity
   have hcs : HasCompactSupport (remLap k θ W) :=
-    HasCompactSupport.intro hθc.isCompact fun X hX => remLap_eq_zero hθ hW.1 hX
-  have i1 : Integrable fun X => w.field X ^ (2 * (2 * k)) * bracket X ^ η * ‖remLap k θ W X‖ ^ 2 :=
+    HasCompactSupport.intro hθc.isCompact fun X hX ↦ remLap_eq_zero hθ hW.1 hX
+  have i1 : Integrable fun X ↦ w.field X ^ (2 * (2 * k)) * bracket X ^ η * ‖remLap k θ W X‖ ^ 2 :=
     integrable_of_test (ha.mul ((continuous_remLap k hθ hW.1).norm.pow 2)) hcs
-      fun X h0 => by simp [h0]
-  have i2 : ∀ r : ℕ, Integrable fun X => bracket X ^ (2 * (r : ℝ) * 1 + η) * gradSq r W X :=
-    fun r => integrable_bracket_gradSq hW _ r
+      fun X h0 ↦ by simp [h0]
+  have i2 : ∀ r : ℕ, Integrable fun X ↦ bracket X ^ (2 * (r : ℝ) * 1 + η) * gradSq r W X :=
+    fun r ↦ integrable_bracket_gradSq hW _ r
   have hT0 := re_topInner_self_nonneg w.field η (2 * k) W
   have hL0 : 0 ≤ RCLike.re (l2Inner η W W) := (Iw_nonneg _ _ _ _).trans (Iw_zero_le η hW)
   calc ∫ X, w.field X ^ (2 * (2 * k)) * bracket X ^ η * ‖remLap k θ W X‖ ^ 2
       ≤ ∫ X, M * ∑ r ∈ Finset.range (2 * k), bracket X ^ (2 * (r : ℝ) * 1 + η) * gradSq r W X :=
-        integral_mono i1 ((integrable_finsetSum _ fun r _ => i2 r).const_mul _) hpt
+        integral_mono i1 ((integrable_finsetSum _ fun r _ ↦ i2 r).const_mul _) hpt
     _ = M * ∑ r ∈ Finset.range (2 * k), Iw 1 η r W := by
-        rw [integral_const_mul, integral_finsetSum _ fun r _ => i2 r]; rfl
+        rw [integral_const_mul, integral_finsetSum _ fun r _ ↦ i2 r]; rfl
     _ ≤ M * ∑ r ∈ Finset.range (2 * k), (ν * RCLike.re (topInner w.field η (2 * k) W W) +
           C * RCLike.re (l2Inner η W W)) :=
-        mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun r hr =>
+        mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun r hr ↦
           hC W hW r (Finset.mem_range.1 hr)) hM
     _ = M * (2 * k) * ν * RCLike.re (topInner w.field η (2 * k) W W) +
           M * (2 * k) * C * RCLike.re (l2Inner η W W) := by
@@ -362,17 +362,17 @@ theorem topInner_two_mul_eq (φ1 : R3 → ℝ) (η : ℝ) (k : ℕ) (V W : R3 �
   rw [if_pos (even_two_mul k), Nat.mul_div_cancel_left k two_pos]
 
 theorem lapIter_smul_eq (k : ℕ) (θ : R3 → ℝ) (V : R3 → St5) (X : R3) :
-    lapIter k (fun Y => θ Y • V Y) X = θ X • lapIter k V X + remLap k θ V X := by
+    lapIter k (fun Y ↦ θ Y • V Y) X = θ X • lapIter k V X + remLap k θ V X := by
   simp [remLap]
 
 theorem wNormSq_real_smul (t : ℝ) (v : St5) : wNormSq (t • v) = t ^ 2 * wNormSq v := by
   simp only [wNormSq, Finset.mul_sum, PiLp.smul_apply, norm_smul, Real.norm_eq_abs, mul_pow,
     sq_abs]
-  exact Finset.sum_congr rfl fun c _ => by ring
+  exact Finset.sum_congr rfl fun c _ ↦ by ring
 
 theorem wNormSq_add_le (u v : St5) : wNormSq (u + v) ≤ 2 * wNormSq u + 2 * wNormSq v := by
   simp only [wNormSq, Finset.mul_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_le_sum fun c _ => ?_
+  refine Finset.sum_le_sum fun c _ ↦ ?_
   have hw := wt_pos c
   have h := norm_add_le (u c) (v c)
   have h2 : ‖(u + v) c‖ ^ 2 ≤ 2 * ‖u c‖ ^ 2 + 2 * ‖v c‖ ^ 2 := by
@@ -384,41 +384,41 @@ theorem wNormSq_add_le (u v : St5) : wNormSq (u + v) ≤ 2 * wNormSq u + 2 * wNo
 theorem exists_abs_le_of_compact {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ)
     (hθc : HasCompactSupport θ) : ∃ Θ : ℝ, 0 ≤ Θ ∧ ∀ X, |θ X| ≤ Θ := by
   obtain ⟨C, hC⟩ := hθ.continuous.bounded_above_of_compact_support hθc
-  exact ⟨|C|, abs_nonneg _, fun X => (Real.norm_eq_abs _ ▸ hC X).trans (le_abs_self _)⟩
+  exact ⟨|C|, abs_nonneg _, fun X ↦ (Real.norm_eq_abs _ ▸ hC X).trans (le_abs_self _)⟩
 
 /-- **Top-order bound for the multiplier**: `T(θW) ≤ A T(W) + C L(W)`. -/
 theorem exists_topInner_mul_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) (k : ℕ)
     {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ) (hθc : HasCompactSupport θ) :
     ∃ A C : ℝ, 0 ≤ A ∧ 0 ≤ C ∧ ∀ W : R3 → St5, IsTestField W →
-      RCLike.re (topInner w.field η (2 * k) (fun Y => θ Y • W Y) (fun Y => θ Y • W Y)) ≤
+      RCLike.re (topInner w.field η (2 * k) (fun Y ↦ θ Y • W Y) (fun Y ↦ θ Y • W Y)) ≤
         A * RCLike.re (topInner w.field η (2 * k) W W) + C * RCLike.re (l2Inner η W W) := by
   obtain ⟨C, hC0, hC⟩ := exists_remLap_integral_le P w η k hθ hθc one_pos
   obtain ⟨Θ, hΘ0, hΘ⟩ := exists_abs_le_of_compact hθ hθc
-  refine ⟨2 * Θ ^ 2 + 3, 3 * C, by positivity, by positivity, fun W hW => ?_⟩
-  set a : R3 → ℝ := fun X => w.field X ^ (2 * (2 * k)) * bracket X ^ η
+  refine ⟨2 * Θ ^ 2 + 3, 3 * C, by positivity, by positivity, fun W hW ↦ ?_⟩
+  set a : R3 → ℝ := fun X ↦ w.field X ^ (2 * (2 * k)) * bracket X ^ η
   have ha : Continuous a := (w.contDiff_field'.continuous.pow _).mul (continuous_bracket_rpow _)
-  have ha0 : ∀ X, 0 ≤ a X := fun X =>
+  have ha0 : ∀ X, 0 ≤ a X := fun X ↦
     mul_nonneg (pow_nonneg (w.field_pos X).le _) (Real.rpow_pos_of_pos (bracket_pos X) _).le
-  have hθW : IsTestField (fun Y => θ Y • W Y) :=
-    ⟨hθ.smul hW.1, hW.2.mono fun X hX h0 => hX (by simp only [h0, smul_zero])⟩
+  have hθW : IsTestField (fun Y ↦ θ Y • W Y) :=
+    ⟨hθ.smul hW.1, hW.2.mono fun X hX h0 ↦ hX (by simp only [h0, smul_zero])⟩
   rw [re_topInner_even, re_topInner_even]
   have hR := hC W hW
   rw [re_topInner_even] at hR
   have hl := contDiff_lapIter k hW.1
   have hlc := hasCompactSupport_lapIter k hW.2
-  have i1 : Integrable fun X => a X * wNormSq (lapIter k (fun Y => θ Y • W Y) X) :=
+  have i1 : Integrable fun X ↦ a X * wNormSq (lapIter k (fun Y ↦ θ Y • W Y) X) :=
     integrable_of_test (ha.mul (LinearStability.continuous_wNormSq' (contDiff_lapIter k
         hθW.1).continuous))
-      (hasCompactSupport_lapIter k hθW.2) fun X h0 => by simp [h0, wNormSq]
-  have i2 : Integrable fun X => a X * wNormSq (lapIter k W X) :=
+      (hasCompactSupport_lapIter k hθW.2) fun X h0 ↦ by simp [h0, wNormSq]
+  have i2 : Integrable fun X ↦ a X * wNormSq (lapIter k W X) :=
     integrable_of_test (ha.mul (LinearStability.continuous_wNormSq' hl.continuous)) hlc
-      fun X h0 => by simp [h0, wNormSq]
+      fun X h0 ↦ by simp [h0, wNormSq]
   have hcs : HasCompactSupport (remLap k θ W) :=
-    HasCompactSupport.intro hθc.isCompact fun X hX => remLap_eq_zero hθ hW.1 hX
-  have i3 : Integrable fun X => a X * ‖remLap k θ W X‖ ^ 2 :=
+    HasCompactSupport.intro hθc.isCompact fun X hX ↦ remLap_eq_zero hθ hW.1 hX
+  have i3 : Integrable fun X ↦ a X * ‖remLap k θ W X‖ ^ 2 :=
     integrable_of_test (ha.mul ((continuous_remLap k hθ hW.1).norm.pow 2)) hcs
-      fun X h0 => by simp [h0]
-  have hpt : ∀ X, a X * wNormSq (lapIter k (fun Y => θ Y • W Y) X) ≤
+      fun X h0 ↦ by simp [h0]
+  have hpt : ∀ X, a X * wNormSq (lapIter k (fun Y ↦ θ Y • W Y) X) ≤
       (2 * Θ ^ 2) * (a X * wNormSq (lapIter k W X)) + 3 * (a X * ‖remLap k θ W X‖ ^ 2) := by
     intro X
     rw [lapIter_smul_eq]
@@ -440,7 +440,7 @@ theorem exists_topInner_mul_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ
   rw [integral_add (i2.const_mul _) (i3.const_mul _), integral_const_mul,
     integral_const_mul] at this
   have hT0 : 0 ≤ ∫ X, a X * wNormSq (lapIter k W X) :=
-    integral_nonneg fun X => mul_nonneg (ha0 X) (wNormSq_nonneg _)
+    integral_nonneg fun X ↦ mul_nonneg (ha0 X) (wNormSq_nonneg _)
   simp only [a] at this hT0
   nlinarith
 
@@ -450,40 +450,40 @@ theorem exists_re_topInner_mul_ge {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : 
     {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ W : R3 → St5, IsTestField W →
       -(ε * RCLike.re (topInner w.field η (2 * k) W W)) - C * RCLike.re (l2Inner η W W) ≤
-        RCLike.re (topInner w.field η (2 * k) (fun Y => θ Y • W Y) W) := by
+        RCLike.re (topInner w.field η (2 * k) (fun Y ↦ θ Y • W Y) W) := by
   set s : ℝ := ε⁻¹
   have hs : 0 < s := inv_pos.2 hε
   obtain ⟨C, hC0, hC⟩ := exists_remLap_integral_le P w η k hθ hθc (ε := ε ^ 2 / 2) (by positivity)
-  refine ⟨(3 / 4) * s * C, by positivity, fun W hW => ?_⟩
-  set a : R3 → ℝ := fun X => w.field X ^ (2 * (2 * k)) * bracket X ^ η
+  refine ⟨(3 / 4) * s * C, by positivity, fun W hW ↦ ?_⟩
+  set a : R3 → ℝ := fun X ↦ w.field X ^ (2 * (2 * k)) * bracket X ^ η
   have ha : Continuous a := (w.contDiff_field'.continuous.pow _).mul (continuous_bracket_rpow _)
-  have ha0 : ∀ X, 0 ≤ a X := fun X =>
+  have ha0 : ∀ X, 0 ≤ a X := fun X ↦
     mul_nonneg (pow_nonneg (w.field_pos X).le _) (Real.rpow_pos_of_pos (bracket_pos X) _).le
-  have hθW : IsTestField (fun Y => θ Y • W Y) :=
-    ⟨hθ.smul hW.1, hW.2.mono fun X hX h0 => hX (by simp only [h0, smul_zero])⟩
+  have hθW : IsTestField (fun Y ↦ θ Y • W Y) :=
+    ⟨hθ.smul hW.1, hW.2.mono fun X hX h0 ↦ hX (by simp only [h0, smul_zero])⟩
   have hR := hC W hW
   have hl := contDiff_lapIter k hW.1
   have hlc := hasCompactSupport_lapIter k hW.2
   rw [re_topInner_even] at hR ⊢
-  rw [topInner_two_mul_eq w.field η k (fun Y => θ Y • W Y) W]
-  have iF : Integrable fun X => ((a X : ℝ) : ℂ) *
-      wInner (lapIter k (fun Y => θ Y • W Y) X) (lapIter k W X) :=
+  rw [topInner_two_mul_eq w.field η k (fun Y ↦ θ Y • W Y) W]
+  have iF : Integrable fun X ↦ ((a X : ℝ) : ℂ) *
+      wInner (lapIter k (fun Y ↦ θ Y • W Y) X) (lapIter k W X) :=
     integrable_wInner ha (contDiff_lapIter k hθW.1).continuous hl.continuous hlc
   rw [← integral_re iF]
   have hcs : HasCompactSupport (remLap k θ W) :=
-    HasCompactSupport.intro hθc.isCompact fun X hX => remLap_eq_zero hθ hW.1 hX
-  have i2 : Integrable fun X => a X * wNormSq (lapIter k W X) :=
+    HasCompactSupport.intro hθc.isCompact fun X hX ↦ remLap_eq_zero hθ hW.1 hX
+  have i2 : Integrable fun X ↦ a X * wNormSq (lapIter k W X) :=
     integrable_of_test (ha.mul (LinearStability.continuous_wNormSq' hl.continuous)) hlc
-      fun X h0 => by simp [h0, wNormSq]
-  have i3 : Integrable fun X => a X * ‖remLap k θ W X‖ ^ 2 :=
+      fun X h0 ↦ by simp [h0, wNormSq]
+  have i3 : Integrable fun X ↦ a X * ‖remLap k θ W X‖ ^ 2 :=
     integrable_of_test (ha.mul ((continuous_remLap k hθ hW.1).norm.pow 2)) hcs
-      fun X h0 => by simp [h0]
+      fun X h0 ↦ by simp [h0]
   have hpt : ∀ X, -(3 / 4 * s * (a X * ‖remLap k θ W X‖ ^ 2) +
       1 / 2 * s⁻¹ * (a X * wNormSq (lapIter k W X))) ≤
-      RCLike.re (((a X : ℝ) : ℂ) * wInner (lapIter k (fun Y => θ Y • W Y) X) (lapIter k W X)) := by
+      RCLike.re (((a X : ℝ) : ℂ) * wInner (lapIter k (fun Y ↦ θ Y • W Y) X) (lapIter k W X)) := by
     intro X
     have e : RCLike.re (((a X : ℝ) : ℂ) *
-        wInner (lapIter k (fun Y => θ Y • W Y) X) (lapIter k W X)) =
+        wInner (lapIter k (fun Y ↦ θ Y • W Y) X) (lapIter k W X)) =
         a X * (θ X * wNormSq (lapIter k W X)) +
           a X * (wInner (remLap k θ W X) (lapIter k W X)).re := by
       rw [lapIter_smul_eq, wInner_add_left, RCLike.real_smul_eq_coe_smul (K := ℂ) (θ X),
@@ -510,7 +510,7 @@ theorem exists_re_topInner_mul_ge {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : 
   rw [integral_neg, integral_add (i3.const_mul _) (i2.const_mul _), integral_const_mul,
     integral_const_mul] at this
   have hT0 : 0 ≤ ∫ X, a X * wNormSq (lapIter k W X) :=
-    integral_nonneg fun X => mul_nonneg (ha0 X) (wNormSq_nonneg _)
+    integral_nonneg fun X ↦ mul_nonneg (ha0 X) (wNormSq_nonneg _)
   simp only [a] at this hT0
   set T := ∫ X, w.field X ^ (2 * (2 * k)) * bracket X ^ η * wNormSq (lapIter k W X)
   set Q := ∫ X, w.field X ^ (2 * (2 * k)) * bracket X ^ η * ‖remLap k θ W X‖ ^ 2
@@ -526,30 +526,30 @@ theorem exists_re_topInner_mul_ge {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : 
 /-- A smooth, compactly supported, radial multiplier preserves radial test fields. -/
 theorem smul_mem_radialTest {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ) {σ : ℝ → ℝ}
     (hσ : ∀ X, θ X = σ ‖X‖) {W : R3 → St5} (hW : W ∈ radialTest) :
-    (fun X => θ X • W X) ∈ radialTest := by
+    (fun X ↦ θ X • W X) ∈ radialTest := by
   obtain ⟨h1, h2, h3⟩ := hW
-  refine ⟨hθ.smul h1, h2.mono fun X hX h0 => hX (by simp only [h0, smul_zero]), ?_⟩
-  have e : (fun X => θ X • W X) = fun X => ((θ X : ℝ) : ℂ) • W X :=
-    funext fun X => RCLike.real_smul_eq_coe_smul (K := ℂ) _ _
+  refine ⟨hθ.smul h1, h2.mono fun X hX h0 ↦ hX (by simp only [h0, smul_zero]), ?_⟩
+  have e : (fun X ↦ θ X • W X) = fun X ↦ ((θ X : ℝ) : ℂ) • W X :=
+    funext fun X ↦ RCLike.real_smul_eq_coe_smul (K := ℂ) _ _
   rw [e]
-  exact isRadialField_smul (fun ξ => ((σ ξ : ℝ) : ℂ)) (fun X => by rw [hσ X]) h3
+  exact isRadialField_smul (fun ξ ↦ ((σ ξ : ℝ) : ℂ)) (fun X ↦ by rw [hσ X]) h3
 
 /-- Multiplication by a radial multiplier, on radial test fields. -/
 def mulRad {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ) {σ : ℝ → ℝ} (hσ : ∀ X, θ X = σ ‖X‖) :
     radialTest →ₗ[ℂ] radialTest where
-  toFun W := ⟨fun X => θ X • (W : R3 → St5) X, smul_mem_radialTest hθ hσ W.2⟩
-  map_add' V W := Subtype.ext (funext fun X => by simp [smul_add])
-  map_smul' c W := Subtype.ext (funext fun X => by
+  toFun W := ⟨fun X ↦ θ X • (W : R3 → St5) X, smul_mem_radialTest hθ hσ W.2⟩
+  map_add' V W := Subtype.ext (funext fun X ↦ by simp [smul_add])
+  map_smul' c W := Subtype.ext (funext fun X ↦ by
     simp only [RingHom.id_apply, SetLike.val_smul, Pi.smul_apply]
     rw [smul_comm])
 
 theorem re_l2Inner_smul (η : ℝ) (θ : R3 → ℝ) (V W : R3 → St5) (hc : Continuous θ)
     (hV : Continuous V) (hW : Continuous W) (hWc : HasCompactSupport W) :
-    RCLike.re (l2Inner η (fun X => θ X • V X) W) =
+    RCLike.re (l2Inner η (fun X ↦ θ X • V X) W) =
       ∫ X, θ X * (bracket X ^ η * RCLike.re (wInner (V X) (W X))) := by
   unfold l2Inner
-  have hi : Integrable fun X => ((bracket X ^ η : ℝ) : ℂ) * wInner (θ X • V X) (W X) :=
-    integrable_wInner (F := fun X => θ X • V X) (continuous_bracket_rpow η) (hc.smul hV) hW hWc
+  have hi : Integrable fun X ↦ ((bracket X ^ η : ℝ) : ℂ) * wInner (θ X • V X) (W X) :=
+    integrable_wInner (F := fun X ↦ θ X • V X) (continuous_bracket_rpow η) (hc.smul hV) hW hWc
   rw [← integral_re hi]
   congr 1
   funext X
@@ -583,11 +583,11 @@ theorem exists_mulX {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) {k : ℕ}
       rw [re_l2Inner_self, re_l2Inner_self, ← integral_const_mul]
       have hc := W.2.1.continuous
       refine integral_mono (integrable_of_test ((continuous_bracket_rpow _).mul
-        (LinearStability.continuous_wNormSq' (hθ.continuous.smul hc))) W.2.2.1 fun X h0 => by
+        (LinearStability.continuous_wNormSq' (hθ.continuous.smul hc))) W.2.2.1 fun X h0 ↦ by
           simp [mulRad, h0, wNormSq]) ((integrable_of_test ((continuous_bracket_rpow _).mul
         (LinearStability.continuous_wNormSq'
-            hc)) W.2.2.1 fun X h0 => by simp [h0, wNormSq]).const_mul _)
-        fun X => ?_
+            hc)) W.2.2.1 fun X h0 ↦ by simp [h0, wNormSq]).const_mul _)
+        fun X ↦ ?_
       change bracket X ^ η * wNormSq (θ X • (W : R3 → St5) X) ≤ _
       rw [wNormSq_real_smul]
       have h3 : θ X ^ 2 ≤ Θ ^ 2 := by
@@ -595,8 +595,8 @@ theorem exists_mulX {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) {k : ℕ}
       have := mul_le_mul_of_nonneg_right h3 (mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) η).le
         (wNormSq_nonneg ((W : R3 → St5) X)))
       linarith
-    change RCLike.re (topInner w.field η (2 * k) (fun Y => θ Y • (W : R3 → St5) Y)
-      (fun Y => θ Y • (W : R3 → St5) Y)) + ϖ * _ ≤ _
+    change RCLike.re (topInner w.field η (2 * k) (fun Y ↦ θ Y • (W : R3 → St5) Y)
+      (fun Y ↦ θ Y • (W : R3 → St5) Y)) + ϖ * _ ≤ _
     have e : C * RCLike.re (l2Inner η W W) = C * ϖ⁻¹ * (ϖ * RCLike.re (l2Inner η W W)) := by
       field_simp
     have h4 := mul_le_mul_of_nonneg_left h2 hϖ.le
@@ -606,8 +606,8 @@ theorem exists_mulX {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) {k : ℕ}
     simp only [CM]
     nlinarith
   let f : PreX p (2 * k) →ₗ[ℂ] XC p (2 * k) := (ofRadL p (2 * k)).comp (mulRad hθ hσ)
-  refine ⟨(f.mkContinuous (√CM) fun W => ?_).extend UniformSpace.Completion.toComplL,
-    fun W => ?_⟩
+  refine ⟨(f.mkContinuous (√CM) fun W ↦ ?_).extend UniformSpace.Completion.toComplL,
+    fun W ↦ ?_⟩
   · have h1 := hb (show radialTest from W)
     have h2 : ‖W‖ ^ 2 = xNormSq w.field η ϖ (2 * k) (show radialTest from W) := by
       rw [← inner_self_eq_norm_sq (𝕜 := ℂ)]
@@ -623,7 +623,7 @@ theorem exists_mulX {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) {k : ℕ}
 /-- The radial profile of the cutoff `ψ_R` (`= 1` on `[0, R]`, `= 0` on `[2R, ∞)`). -/
 def cutR (R ξ : ℝ) : ℝ := Real.smoothTransition ((4 * R ^ 2 - ξ ^ 2) / (3 * R ^ 2))
 
-theorem contDiff_cutR (R : ℝ) : ContDiff ℝ ∞ fun X : R3 => cutR R ‖X‖ :=
+theorem contDiff_cutR (R : ℝ) : ContDiff ℝ ∞ fun X : R3 ↦ cutR R ‖X‖ :=
   Real.smoothTransition.contDiff.comp
     ((contDiff_const.sub (contDiff_norm_sq ℝ)).div_const _)
 
@@ -637,8 +637,8 @@ theorem cutR_eq_zero {R : ℝ} (hR : 0 < R) {ξ : ℝ} (h : 2 * R ≤ ξ) : cutR
   nlinarith
 
 theorem tsupport_cutR_subset {R : ℝ} (hR : 0 < R) :
-    tsupport (fun X : R3 => cutR R ‖X‖) ⊆ Metric.closedBall 0 (2 * R) := by
-  refine closure_minimal (fun X hX => ?_) Metric.isClosed_closedBall
+    tsupport (fun X : R3 ↦ cutR R ‖X‖) ⊆ Metric.closedBall 0 (2 * R) := by
+  refine closure_minimal (fun X hX ↦ ?_) Metric.isClosed_closedBall
   rw [Metric.mem_closedBall, dist_zero_right]
   by_contra h
   exact hX (cutR_eq_zero hR (le_of_lt (not_le.1 h)))

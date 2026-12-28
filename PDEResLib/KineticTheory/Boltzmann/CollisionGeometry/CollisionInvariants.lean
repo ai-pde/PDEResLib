@@ -86,7 +86,7 @@ theorem center_sum_eq_of_local_collision_identity (hd : 2 ≤ d) {θ₀ : ℝ} (
   intro u
   refine ⟨F u, ?_⟩
   change ∀ᶠ w in 𝓝 u, F w = F u
-  have ha : Continuous (fun w : sphere (0 : Vel d) 1 =>
+  have ha : Continuous (fun w : sphere (0 : Vel d) 1 ↦
       Real.arccos ⟪(u : Vel d), (w : Vel d)⟫) :=
     Real.continuous_arccos.comp (continuous_const.inner continuous_subtype_val)
   have hθu : Real.arccos ⟪(u : Vel d), (u : Vel d)⟫ = 0 := by
@@ -94,9 +94,9 @@ theorem center_sum_eq_of_local_collision_identity (hd : 2 ≤ d) {θ₀ : ℝ} (
   have hangle : ∀ᶠ w : sphere (0 : Vel d) 1 in 𝓝 u,
       Real.arccos ⟪(u : Vel d), (w : Vel d)⟫ < θ₀ :=
     ha.continuousAt (isOpen_Iio.mem_nhds (hθu.symm ▸ hθ₀))
-  have hsub : Continuous (fun w : sphere (0 : Vel d) 1 => (w : Vel d) - (u : Vel d)) :=
+  have hsub : Continuous (fun w : sphere (0 : Vel d) 1 ↦ (w : Vel d) - (u : Vel d)) :=
     continuous_subtype_val.sub continuous_const
-  have hstep : Continuous (fun w : sphere (0 : Vel d) 1 => ‖r • ((w : Vel d) - u)‖) :=
+  have hstep : Continuous (fun w : sphere (0 : Vel d) 1 ↦ ‖r • ((w : Vel d) - u)‖) :=
     (hsub.const_smul r).norm
   have hmove : ∀ᶠ w : sphere (0 : Vel d) 1 in 𝓝 u, ‖r • ((w : Vel d) - u)‖ < 1 :=
     hstep.continuousAt (isOpen_Iio.mem_nhds (by
@@ -179,14 +179,14 @@ theorem inner_gradient_sub_eq_zero_of_center_sum_eq {g : Vel d → ℝ} {G : Vel
       (by rw [real_inner_smul_left, hy, mul_zero])
     rw [show w + t • y + (v - w) = v + t • y by abel, show w + (v - w) = v by abel] at h
     linarith
-  have hline (x : Vel d) : HasDerivAt (fun t : ℝ => x + t • y) y 0 := by
+  have hline (x : Vel d) : HasDerivAt (fun t : ℝ ↦ x + t • y) y 0 := by
     simpa only [one_smul, id_eq] using ((hasDerivAt_id (0 : ℝ)).smul_const y).const_add x
   have hder (x : Vel d) :
-      HasDerivAt (fun t : ℝ => g (x + t • y) - g x) ⟪G x, y⟫ 0 := by
+      HasDerivAt (fun t : ℝ ↦ g (x + t • y) - g x) ⟪G x, y⟫ 0 := by
     have hD := (hG x).hasFDerivAt
     rw [show x = x + (0 : ℝ) • y by simp] at hD
     simpa using (hD.comp_hasDerivAt 0 (hline x)).sub_const (g x)
-  have he := (hder v).unique (show HasDerivAt (fun t => g (v + t • y) - g v)
+  have he := (hder v).unique (show HasDerivAt (fun t ↦ g (v + t • y) - g v)
       ⟪G w, y⟫ 0 from (funext hre).symm ▸ hder w)
   rw [inner_sub_left, he, sub_self]
 
@@ -238,13 +238,13 @@ private theorem exists_eq_add_smul_of_inner_sub_eq_zero (hd : 2 ≤ d) {G : Vel 
     rw [hspan, finrank_top, finrank_euclideanSpace_fin] at hf
     omega
   obtain ⟨z, hz⟩ := hex
-  refine ⟨a e, fun v => ?_⟩
+  refine ⟨a e, fun v ↦ ?_⟩
   by_cases hv : v = 0
   · simp [hv]
   have hv' : a v = a e := by
     by_cases hm : v ∈ ℝ ∙ e
     · have hve : (ℝ ∙ v : Submodule ℝ (Vel d)) ≤ ℝ ∙ e := Submodule.span_le.mpr (by simpa)
-      exact (hpair v z hv (fun h => hz (hve h))).trans (hpair e z he hz).symm
+      exact (hpair v z hv (fun h ↦ hz (hve h))).trans (hpair e z he hz).symm
     · exact (hpair e v he hm).symm
   have hh := ha v
   rw [hv'] at hh
@@ -273,14 +273,14 @@ theorem isCollisionInvariant_of_differentiable_of_local_collision_identity
     have hq := (hasStrictFDerivAt_norm_sq x).hasFDerivAt.const_mul (c / 2)
     have h := (hl.const_add (g 0)).add hq
     rw [hasGradientAt_iff_hasFDerivAt]
-    refine h.congr_fderiv (ContinuousLinearMap.ext fun y => ?_)
+    refine h.congr_fderiv (ContinuousLinearMap.ext fun y ↦ ?_)
     rw [hc x]
     simp only [add_apply, smul_apply,
       InnerProductSpace.toDual_apply_apply, innerSL_apply_apply, smul_eq_mul,
       inner_add_left, real_inner_smul_left]
     ring
-  have hgP : g = p := eq_of_fderiv_eq hD (fun x => (hP x).hasFDerivAt.differentiableAt)
-    (fun x => (hG x).hasFDerivAt.fderiv.trans (hP x).hasFDerivAt.fderiv.symm) 0 (by simp [p])
+  have hgP : g = p := eq_of_fderiv_eq hD (fun x ↦ (hP x).hasFDerivAt.differentiableAt)
+    (fun x ↦ (hG x).hasFDerivAt.fderiv.trans (hP x).hasFDerivAt.fderiv.symm) 0 (by simp [p])
   intro v
   exact congrFun hgP v
 

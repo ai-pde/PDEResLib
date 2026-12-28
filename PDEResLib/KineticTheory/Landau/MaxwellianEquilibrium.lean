@@ -40,15 +40,15 @@ variable {d : ℕ}
 /-- Polynomially weighted Gaussians are integrable: for `c > 0`, `k ≥ 0`,
 `w ↦ (1 + |w|)^k e^{−c|w − u|²}` is integrable on `ℝᵈ`. -/
 theorem integrable_one_add_norm_rpow_mul_exp {c k : ℝ} (hc : 0 < c) (hk : 0 ≤ k) (u : Vel d) :
-    Integrable (fun w : Vel d => (1 + ‖w‖) ^ k * exp (-c * ‖w - u‖ ^ 2)) := by
-  have hG : Integrable (fun x : Vel d => exp (-(c / 2) * ‖x‖ ^ 2)) := by
+    Integrable (fun w : Vel d ↦ (1 + ‖w‖) ^ k * exp (-c * ‖w - u‖ ^ 2)) := by
+  have hG : Integrable (fun x : Vel d ↦ exp (-(c / 2) * ‖x‖ ^ 2)) := by
     refine Integrable.of_integral_ne_zero ?_
     rw [GaussianFourier.integral_rexp_neg_mul_sq_norm (V := Vel d) (by positivity)]
     exact (rpow_pos_of_pos (by positivity) _).ne'
   have hG' := (hG.comp_sub_right u).const_mul ((1 + ‖u‖) ^ k * exp (k ^ 2 / (2 * c)))
   refine Integrable.mono' hG'
-    (((continuous_const.add continuous_norm).rpow_const fun _ => Or.inr hk).mul
-      (by fun_prop)).aestronglyMeasurable (Eventually.of_forall fun w => ?_)
+    (((continuous_const.add continuous_norm).rpow_const fun _ ↦ Or.inr hk).mul
+      (by fun_prop)).aestronglyMeasurable (Eventually.of_forall fun w ↦ ?_)
   set t := ‖w - u‖ with ht
   have ht0 : 0 ≤ t := norm_nonneg _
   have hu0 : 0 ≤ ‖u‖ := norm_nonneg _
@@ -81,7 +81,7 @@ theorem maxwellian_hasGradientAt (hθ : θ ≠ 0) (v : Vel d) :
   rw [hasGradientAt_iff_hasFDerivAt]
   have h := ((((hasFDerivAt_id v).sub_const u).norm_sq.const_mul (-(2 * θ)⁻¹)).exp).const_mul
     (ρ * (2 * π * θ) ^ (-(d : ℝ) / 2))
-  refine (h.congr_fderiv ?_).congr_of_eventuallyEq (Eventually.of_forall fun x => ?_)
+  refine (h.congr_fderiv ?_).congr_of_eventuallyEq (Eventually.of_forall fun x ↦ ?_)
   swap
   · simp only [maxwellian, id]; congr 2; ring
   ext1 x
@@ -98,34 +98,34 @@ theorem maxwellian_gradient_eq (hθ : θ ≠ 0) (v : Vel d) :
 
 /-- If `θ ≠ 0`, then `maxwellian ρ u θ (d := d)` is differentiable. -/
 theorem maxwellian_differentiable (hθ : θ ≠ 0) : Differentiable ℝ (maxwellian ρ u θ (d := d)) :=
-  fun v => (maxwellian_hasGradientAt hθ v).hasFDerivAt.differentiableAt
+  fun v ↦ (maxwellian_hasGradientAt hθ v).hasFDerivAt.differentiableAt
 
-/-- If `0 < θ` and `0 ≤ k`, then `(fun w : Vel d => (1 + ‖w‖) ^ k * maxwellian ρ u θ w)` is
+/-- If `0 < θ` and `0 ≤ k`, then `(fun w : Vel d ↦ (1 + ‖w‖) ^ k * maxwellian ρ u θ w)` is
 integrable. -/
 theorem integrable_weight_mul_maxwellian (hθ : 0 < θ) {k : ℝ} (hk : 0 ≤ k) :
-    Integrable (fun w : Vel d => (1 + ‖w‖) ^ k * maxwellian ρ u θ w) := by
+    Integrable (fun w : Vel d ↦ (1 + ‖w‖) ^ k * maxwellian ρ u θ w) := by
   have := (integrable_one_add_norm_rpow_mul_exp (c := (2 * θ)⁻¹) (by positivity) hk u).const_mul
     (ρ * (2 * π * θ) ^ (-(d : ℝ) / 2))
-  refine this.congr (Eventually.of_forall fun w => ?_)
+  refine this.congr (Eventually.of_forall fun w ↦ ?_)
   simp only [maxwellian]
   rw [show -‖w - u‖ ^ 2 / (2 * θ) = -(2 * θ)⁻¹ * ‖w - u‖ ^ 2 by ring]
   ring
 
-/-- If `0 < θ` and `0 ≤ k`, then `(fun w : Vel d => (1 + ‖w‖) ^ k * ‖gradient (maxwellian ρ u θ)
+/-- If `0 < θ` and `0 ≤ k`, then `(fun w : Vel d ↦ (1 + ‖w‖) ^ k * ‖gradient (maxwellian ρ u θ)
 w‖)` is integrable. -/
 theorem integrable_weight_mul_norm_gradient_maxwellian (hθ : 0 < θ) {k : ℝ} (hk : 0 ≤ k) :
-    Integrable (fun w : Vel d => (1 + ‖w‖) ^ k * ‖gradient (maxwellian ρ u θ) w‖) := by
+    Integrable (fun w : Vel d ↦ (1 + ‖w‖) ^ k * ‖gradient (maxwellian ρ u θ) w‖) := by
   have hM := integrable_weight_mul_maxwellian (ρ := ρ) (u := u) hθ (by linarith : 0 ≤ k + 1)
   have hcont : Continuous (maxwellian ρ u θ (d := d)) :=
     (maxwellian_differentiable hθ.ne').continuous
-  have hfun : (fun w : Vel d => (1 + ‖w‖) ^ k * ‖gradient (maxwellian ρ u θ) w‖) =
-      fun w => (1 + ‖w‖) ^ k * ‖(-θ⁻¹ * maxwellian ρ u θ w) • (w - u)‖ := by
+  have hfun : (fun w : Vel d ↦ (1 + ‖w‖) ^ k * ‖gradient (maxwellian ρ u θ) w‖) =
+      fun w ↦ (1 + ‖w‖) ^ k * ‖(-θ⁻¹ * maxwellian ρ u θ w) • (w - u)‖ := by
     funext w; rw [maxwellian_gradient_eq hθ.ne']
   rw [hfun]
   refine Integrable.mono' ((hM.norm.const_mul (θ⁻¹ * (1 + ‖u‖))))
-    (((continuous_const.add continuous_norm).rpow_const fun _ => Or.inr hk).mul
+    (((continuous_const.add continuous_norm).rpow_const fun _ ↦ Or.inr hk).mul
       (((continuous_const.mul hcont).smul (continuous_id.sub continuous_const)).norm)
-      ).aestronglyMeasurable (Eventually.of_forall fun w => ?_)
+      ).aestronglyMeasurable (Eventually.of_forall fun w ↦ ?_)
   have hW : 0 ≤ (1 + ‖w‖) ^ k := by positivity
   have hW1 : (1 + ‖w‖) ^ (k + 1) = (1 + ‖w‖) ^ k * (1 + ‖w‖) :=
     rpow_add_one (by positivity) k
@@ -154,7 +154,7 @@ theorem flux_maxwellian_eq_zero {γ : ℝ} (hγ : -1 < γ) (hθ : 0 < θ) (ρ ρ
         kernel_apply_self, zero_add, kernelLin_apply]
     rw [maxwellian_gradient_eq hθ.ne', maxwellian_gradient_eq hθ.ne', kernel_smul_right,
       kernel_smul_right, hk, smul_smul, smul_smul, sub_eq_zero]
-    exact congrArg (fun a : ℝ => a • kernel γ (v - w) (w - u)) (by ring)
+    exact congrArg (fun a : ℝ ↦ a • kernel γ (v - w) (w - u)) (by ring)
   simp only [hzero, integral_zero]
 
 /-- **Maxwellians are Landau equilibria**: for `γ > −1` and `θ > 0`,
@@ -162,9 +162,9 @@ theorem flux_maxwellian_eq_zero {γ : ℝ} (hγ : -1 < γ) (hθ : 0 < θ) (ρ ρ
 theorem collision_maxwellian {γ : ℝ} (hγ : -1 < γ) (hθ : 0 < θ) (ρ ρ' : ℝ) (u : Vel d) :
     collision γ (maxwellian ρ u θ) (maxwellian ρ' u θ) = 0 := by
   funext v
-  have hF : (fun x => diffMatrix γ (maxwellian ρ u θ) x (gradient (maxwellian ρ' u θ) x)
-      - maxwellian ρ' u θ x • drift γ (maxwellian ρ u θ) x) = fun _ => 0 :=
-    funext fun x => flux_maxwellian_eq_zero hγ hθ ρ ρ' u x
+  have hF : (fun x ↦ diffMatrix γ (maxwellian ρ u θ) x (gradient (maxwellian ρ' u θ) x)
+      - maxwellian ρ' u θ x • drift γ (maxwellian ρ u θ) x) = fun _ ↦ 0 :=
+    funext fun x ↦ flux_maxwellian_eq_zero hγ hθ ρ ρ' u x
   simp only [collision, hF, divergence, fderiv_const_apply, ContinuousLinearMap.toLinearMap_zero,
     map_zero, Pi.zero_apply]
 

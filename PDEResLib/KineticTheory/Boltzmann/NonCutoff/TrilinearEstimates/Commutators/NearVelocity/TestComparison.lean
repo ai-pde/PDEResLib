@@ -33,7 +33,7 @@ private theorem AMUXY.JFA.lintegral_local_test_le_power
     (hang : J.ang = K.ang) (f h : S) :
     (∫⁻ x : Z in near, ENNReal.ofReal
       (|f x.1.2| * (h (postVel x.1.1 x.1.2 x.2) - h x.1.1) ^ 2) ∂K.collisionMeasure) ≤
-        collisionDifferenceEnergyWith J (fun v => |f v|) h := by
+        collisionDifferenceEnergyWith J (fun v ↦ |f v|) h := by
   let W (L : CollisionKernel 3) (x : Z) := ENNReal.ofReal (L.B (x.1.1 - x.1.2) x.2)
   let A (x : Z) := ENNReal.ofReal
     (|f x.1.2| * (h (postVel x.1.1 x.1.2 x.2) - h x.1.1) ^ 2)
@@ -49,7 +49,7 @@ private theorem AMUXY.JFA.lintegral_local_test_le_power
   change (∫⁻ x in near, A x ∂(μ).withDensity (W K)) ≤ ∫⁻ x, A x ∂(μ).withDensity (W J)
   rw [restrict_withDensity hnear, lintegral_withDensity_eq_lintegral_mul _ (hW hk hb) hA,
     lintegral_withDensity_eq_lintegral_mul _ (hW hj (hang.symm ▸ hb)) hA]
-  refine (lintegral_mono_ae ?_).trans (lintegral_mono' Measure.restrict_le_self fun _ => le_rfl)
+  refine (lintegral_mono_ae ?_).trans (lintegral_mono' Measure.restrict_le_self fun _ ↦ le_rfl)
   filter_upwards [ae_restrict_mem hnear] with x hx
   have hr : ‖x.1.1 - x.1.2‖ ≤ 1 := hx
   rcases (norm_nonneg (x.1.1 - x.1.2)).eq_or_lt with hz | hz
@@ -95,12 +95,12 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_lintegral_near_testDifference_le
     · rw [show a = -(3 / 2 : ℝ) - s from min_eq_right he]
       linarith [hK.s_pos]
   let L : CollisionKernel 3 :=
-    { K with kin := fun r => |r| ^ γ, kin_nonneg := fun r => Real.rpow_nonneg (abs_nonneg r) _ }
+    { K with kin := fun r ↦ |r| ^ γ, kin_nonneg := fun r ↦ Real.rpow_nonneg (abs_nonneg r) _ }
   have hk : Measurable L.kin := continuous_abs.measurable.pow_const _
   have hkin (r : ℝ) (hr : 0 ≤ r) : L.kin r = r ^ γ := by simp [L, abs_of_nonneg hr]
   obtain ⟨C, hC⟩ := hK.exists_angular_tail_bound
   let J : CollisionKernel 3 :=
-    { K with kin := fun r => |r| ^ a, kin_nonneg := fun r => Real.rpow_nonneg (abs_nonneg r) _ }
+    { K with kin := fun r ↦ |r| ^ a, kin_nonneg := fun r ↦ Real.rpow_nonneg (abs_nonneg r) _ }
   have hj : Measurable J.kin := continuous_abs.measurable.pow_const _
   have hJ (r : ℝ) (hr : 0 ≤ r) : J.kin r = r ^ a := by simp [J, abs_of_nonneg hr]
   have hJt : HasAngularTailBound J s C := ⟨hC.measurable_ang, hC.lintegral_Ioc_le⟩
@@ -119,7 +119,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_lintegral_near_testDifference_le
   have hKL (ε : ℝ) :
       (K.angularTruncation ε).collisionMeasure = (L.angularTruncation ε).collisionMeasure :=
     collisionMeasure_congr_kin_of_pos
-      (fun r hr => (hK.kinetic_power r hr).trans (hkin r hr.le).symm)
+      (fun r hr ↦ (hK.kinetic_power r hr).trans (hkin r hr.le).symm)
       (angularTruncation_ang_congr hKL₀ ε)
   have hkTrunc (ε : ℝ) : Measurable (L.angularTruncation ε).kin := hk
   have hjTrunc (ε : ℝ) : Measurable (J.angularTruncation ε).kin := hj
@@ -127,14 +127,14 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_lintegral_near_testDifference_le
   obtain ⟨D, hD, hbound⟩ := exists_collisionDifferenceEnergyWith_abs_le_sobolev hJt
     hJf hK.s_pos hK.s_lt_one hamin (by linarith [hK.s_pos])
     hβmin (by linarith [hK.s_lt_one]) hJ hj
-  refine ⟨D, hD, fun ε f h => ?_⟩
+  refine ⟨D, hD, fun ε f h ↦ ?_⟩
   rw [hKL ε]
   have hLJ := lintegral_local_test_le_power (K := L.angularTruncation ε)
     (J := J.angularTruncation ε) ha (hkinL ε) (hkinJ ε)
     (hkTrunc ε) (hjTrunc ε) (hLaTrunc ε) (hang ε) f h
-  have hmono : collisionDifferenceEnergyWith (J.angularTruncation ε) (fun v => |f v|) h ≤
-      collisionDifferenceEnergyWith J (fun v => |f v|) h :=
-    lintegral_mono' (collisionMeasure_angularTruncation_le J ε) fun _ => le_rfl
+  have hmono : collisionDifferenceEnergyWith (J.angularTruncation ε) (fun v ↦ |f v|) h ≤
+      collisionDifferenceEnergyWith J (fun v ↦ |f v|) h :=
+    lintegral_mono' (collisionMeasure_angularTruncation_le J ε) fun _ ↦ le_rfl
   exact hLJ.trans (hmono.trans (hbound f h))
 
 end KineticTheory.Boltzmann

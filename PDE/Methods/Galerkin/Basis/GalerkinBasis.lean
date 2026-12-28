@@ -21,12 +21,12 @@ structure GalerkinBasis (d : ℕ+) (U : Set (Fin d → ℝ)) (hU : IsOpen U) whe
 
   w : ℕ → H1U0 d U hU
   orthonormal_L2 :
-    Orthonormal ℝ (fun k : ℕ => WkpU.toLp (w k).val)
+    Orthonormal ℝ (fun k : ℕ ↦ WkpU.toLp (w k).val)
   orthogonal_H1 :
     ∀ {k j : ℕ}, k ≠ j → inner ℝ (w k) (w j) = (0 : ℝ)
   dense_L2 :
     (Submodule.span ℝ
-      (Set.range (fun k : ℕ => WkpU.toLp (w k).val))).topologicalClosure = ⊤
+      (Set.range (fun k : ℕ ↦ WkpU.toLp (w k).val))).topologicalClosure = ⊤
   dense_H1 :
     (Submodule.span ℝ (Set.range w)).topologicalClosure = ⊤
   -- The L²-orthogonal projection onto span{w₀,…,w_{m-1}} is non-expansive in the H¹ norm.
@@ -81,7 +81,7 @@ lemma inner_eigenGalerkin (k : ℕ) (v : H1U0 d U hU) :
 /-- **Field 1**: `L²`-orthonormality - by (i) the `L²` shadows *are* the `φₖ`. -/
 lemma eigenGalerkin_orthonormal_L2 (hμpos : ∀ k, 0 < μs k)
     (hφeig : ∀ k, solOpL2 (hU := hU) (φ k) = μs k • φ k) (hφ_on : Orthonormal ℝ φ) :
-    Orthonormal ℝ (fun k : ℕ => WkpU.toLp (eigenGalerkin (hU := hU) φ μs k).val) := by
+    Orthonormal ℝ (fun k : ℕ ↦ WkpU.toLp (eigenGalerkin (hU := hU) φ μs k).val) := by
   rw [funext (eigenGalerkin_toLp φ μs hμpos hφeig)]
   exact hφ_on
 
@@ -109,7 +109,7 @@ lemma eigenGalerkin_dense_L2 (hμpos : ∀ k, 0 < μs k)
     (hφeig : ∀ k, solOpL2 (hU := hU) (φ k) = μs k • φ k)
     (hφdense : (Submodule.span ℝ (Set.range φ)).topologicalClosure = ⊤) :
     (Submodule.span ℝ (Set.range
-      (fun k : ℕ => WkpU.toLp (eigenGalerkin (hU := hU) φ μs k).val))).topologicalClosure
+      (fun k : ℕ ↦ WkpU.toLp (eigenGalerkin (hU := hU) φ μs k).val))).topologicalClosure
       = ⊤ := by
   rw [funext (eigenGalerkin_toLp φ μs hμpos hφeig)]
   exact hφdense
@@ -122,8 +122,8 @@ lemma eigenGalerkin_dense_H1 (hμpos : ∀ k, 0 < μs k)
     (Submodule.span ℝ (Set.range (eigenGalerkin (hU := hU) φ μs))).topologicalClosure
       = ⊤ := by
   rw [Submodule.topologicalClosure_eq_top_iff]
-  refine (Submodule.eq_bot_iff _).mpr fun v hv => ?_
-  have hk : ∀ k, (inner ℝ (eigenGalerkin (hU := hU) φ μs k) v : ℝ) = 0 := fun k =>
+  refine (Submodule.eq_bot_iff _).mpr fun v hv ↦ ?_
+  have hk : ∀ k, (inner ℝ (eigenGalerkin (hU := hU) φ μs k) v : ℝ) = 0 := fun k ↦
     (Submodule.mem_orthogonal _ v).mp hv _ (Submodule.subset_span ⟨k, rfl⟩)
   have hk2 : ∀ k, (inner ℝ (φ k) (H1U0.toL2CLM v) : ℝ) = 0 := by
     intro k
@@ -162,7 +162,7 @@ orthogonality is field 2. -/
 lemma eigenGalerkinH1_orthonormal (hμpos : ∀ k, 0 < μs k)
     (hφeig : ∀ k, solOpL2 (hU := hU) (φ k) = μs k • φ k) (hφ_on : Orthonormal ℝ φ) :
     Orthonormal ℝ (eigenGalerkinH1 (hU := hU) φ μs) := by
-  have hsq : ∀ k, Real.sqrt (μs k) ≠ 0 := fun k => (Real.sqrt_pos.mpr (hμpos k)).ne'
+  have hsq : ∀ k, Real.sqrt (μs k) ≠ 0 := fun k ↦ (Real.sqrt_pos.mpr (hμpos k)).ne'
   constructor
   · intro k
     show ‖Real.sqrt (μs k) • eigenGalerkin (hU := hU) φ μs k‖ = 1
@@ -192,16 +192,16 @@ lemma eigenGalerkin_projL2_H1_le (hμpos : ∀ k, 0 < μs k)
   have hwinner : ∀ (k : ℕ) (x : H1U0 d U hU),
       (inner ℝ (w k) x : ℝ) = (μs k)⁻¹ * inner ℝ (φ k) (H1U0.toL2CLM x) :=
     inner_eigenGalerkin φ μs
-  set c : ℕ → ℝ := fun k => inner ℝ (φ k) (H1U0.toL2CLM v) with hc
+  set c : ℕ → ℝ := fun k ↦ inner ℝ (φ k) (H1U0.toL2CLM v) with hc
   have hsum_eq : (∑ k : Fin m,
       (inner ℝ (WkpU.toLp v.val) (WkpU.toLp (w (k:ℕ)).val) : ℝ) • w (k:ℕ))
       = ∑ k : Fin m, c (k:ℕ) • w (k:ℕ) := by
-    refine Finset.sum_congr rfl fun k _ => ?_
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
     congr 1
     rw [htoLp]
     exact real_inner_comm _ _
   rw [hsum_eq]
-  have hsq : ∀ k, Real.sqrt (μs k) ≠ 0 := fun k => (Real.sqrt_pos.mpr (hμpos k)).ne'
+  have hsq : ∀ k, Real.sqrt (μs k) ≠ 0 := fun k ↦ (Real.sqrt_pos.mpr (hμpos k)).ne'
   have hu_on : Orthonormal ℝ uH := eigenGalerkinH1_orthonormal φ μs hμpos hφeig hφ_on
   have hwk_expand : ∀ k, c k • w k
       = (Real.sqrt (μs k) * ((μs k)⁻¹ * c k)) • uH k := by
@@ -221,14 +221,14 @@ lemma eigenGalerkin_projL2_H1_le (hμpos : ∀ k, 0 < μs k)
       _ = (Real.sqrt (μs k) * ((μs k)⁻¹ * c k)) • uH k := rfl
   have hsum2 : (∑ k : Fin m, c (k:ℕ) • w (k:ℕ))
       = ∑ k : Fin m, (Real.sqrt (μs (k:ℕ)) * ((μs (k:ℕ))⁻¹ * c (k:ℕ))) • uH (k:ℕ) :=
-    Finset.sum_congr rfl fun k _ => hwk_expand (k:ℕ)
+    Finset.sum_congr rfl fun k _ ↦ hwk_expand (k:ℕ)
   rw [hsum2]
   have hcoef : ∀ k : ℕ, (inner ℝ (uH k) v : ℝ)
       = Real.sqrt (μs k) * ((μs k)⁻¹ * c k) := by
     intro k
     show (inner ℝ (Real.sqrt (μs k) • w k) v : ℝ) = _
     rw [real_inner_smul_left, hwinner]
-  have huF : Orthonormal ℝ (fun k : Fin m => uH (k:ℕ)) :=
+  have huF : Orthonormal ℝ (fun k : Fin m ↦ uH (k:ℕ)) :=
     hu_on.comp _ Fin.val_injective
   set Sm := ∑ k : Fin m, (Real.sqrt (μs (k:ℕ)) * ((μs (k:ℕ))⁻¹ * c (k:ℕ))) • uH (k:ℕ)
     with hSm
@@ -236,17 +236,17 @@ lemma eigenGalerkin_projL2_H1_le (hμpos : ∀ k, 0 < μs k)
       = ∑ k : Fin m, (Real.sqrt (μs (k:ℕ)) * ((μs (k:ℕ))⁻¹ * c (k:ℕ)))^2 := by
     rw [← real_inner_self_eq_norm_sq, hSm]
     have h1 := huF.inner_sum
-      (fun k : Fin m => Real.sqrt (μs (k:ℕ)) * ((μs (k:ℕ))⁻¹ * c (k:ℕ)))
-      (fun k : Fin m => Real.sqrt (μs (k:ℕ)) * ((μs (k:ℕ))⁻¹ * c (k:ℕ)))
+      (fun k : Fin m ↦ Real.sqrt (μs (k:ℕ)) * ((μs (k:ℕ))⁻¹ * c (k:ℕ)))
+      (fun k : Fin m ↦ Real.sqrt (μs (k:ℕ)) * ((μs (k:ℕ))⁻¹ * c (k:ℕ)))
       Finset.univ
     rw [h1]
-    refine Finset.sum_congr rfl fun k _ => ?_
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
     rw [RCLike.conj_to_real, sq]
   have hbessel := huF.sum_inner_products_le (𝕜 := ℝ) (x := v) (s := Finset.univ)
   have hbes2 : (∑ k : Fin m, (Real.sqrt (μs (k:ℕ)) * ((μs (k:ℕ))⁻¹ * c (k:ℕ)))^2)
       ≤ ‖v‖^2 := by
     refine le_trans (le_of_eq ?_) hbessel
-    refine Finset.sum_congr rfl fun k _ => ?_
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
     rw [← hcoef (k:ℕ), Real.norm_eq_abs, sq_abs]
   have hfinal : ‖Sm‖^2 ≤ ‖v‖^2 := by
     rw [hnormsq]
@@ -272,7 +272,7 @@ theorem exists_galerkinBasis
   obtain ⟨φ, μs, hφ_on, hμpos, hφeig, hφdense⟩ := exists_eigenbasis (hU := hU) hbdd hne
   exact ⟨⟨eigenGalerkin (hU := hU) φ μs,
     eigenGalerkin_orthonormal_L2 φ μs hμpos hφeig hφ_on,
-    fun hkj => eigenGalerkin_orthogonal_H1 φ μs hμpos hφeig hφ_on hkj,
+    fun hkj ↦ eigenGalerkin_orthogonal_H1 φ μs hμpos hφeig hφ_on hkj,
     eigenGalerkin_dense_L2 φ μs hμpos hφeig hφdense,
     eigenGalerkin_dense_H1 φ μs hμpos hφdense,
     eigenGalerkin_projL2_H1_le φ μs hμpos hφeig hφ_on⟩⟩

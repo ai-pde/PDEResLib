@@ -42,7 +42,7 @@ theorem MacroStability.exists_delta_R01 (H : MacroStability B Q Wt P) :
   have hr : 0 < B.r := by linarith [B.P.one_lt_r]
   have hℓ : 0 < ellR Q.γ B.r := div_pos (one_div_pos.2 hr) P.omega_pos
   have hR : 0 < H.R01 := by linarith [H.one_le_R01]
-  refine ⟨H.R01 ^ (-(ellR Q.γ B.r)⁻¹), Real.rpow_pos_of_pos hR _, fun δ hδ hδ0 => ?_⟩
+  refine ⟨H.R01 ^ (-(ellR Q.γ B.r)⁻¹), Real.rpow_pos_of_pos hR _, fun δ hδ hδ0 ↦ ?_⟩
   calc H.R01 = (H.R01 ^ (-(ellR Q.γ B.r)⁻¹)) ^ (-ellR Q.γ B.r) := by
         rw [← Real.rpow_mul hR.le, show -(ellR Q.γ B.r)⁻¹ * -ellR Q.γ B.r = 1 by
           field_simp, Real.rpow_one]
@@ -63,7 +63,7 @@ theorem fixedPoint_A2_bound_bs (H : MacroStability B Q Wt P) :
   refine ⟨max C 0, ?_⟩
   intro δ hδ hδ1 hR B' W1hat hW hball s hs
   set w := omega Q.γ B.r
-  have heps : ∀ τ, B'.eps Q δ τ = δ * Real.exp (-(w * τ)) := fun τ => rfl
+  have heps : ∀ τ, B'.eps Q δ τ = δ * Real.exp (-(w * τ)) := fun τ ↦ rfl
   have hM : ∀ τ, 0 ≤ τ → Real.exp (2 / 3 * w * τ) *
       XnNorm Wt (2 * P.k) P.etaLow (H.ϖ (2 * P.k) P.etaLow) (W1hat τ) ≤ δ ^ (2 / 3 : ℝ) := by
     intro τ hτ
@@ -107,22 +107,22 @@ theorem topPair_even_add_bs (m : ℕ) {a b : MacroField} (ha : ContDiff ℝ ∞ 
     (hb : ContDiff ℝ ∞ b) (X : Vel 3) :
     topPair (2 * m) (a + b) (a + b) X =
       topPair (2 * m) a a X + 2 * topPair (2 * m) a b X + topPair (2 * m) b b X := by
-  have hU : ∀ {W : MacroField}, ContDiff ℝ ∞ W → ContDiff ℝ ∞ (fun Y => (W Y).1) := fun h =>
+  have hU : ∀ {W : MacroField}, ContDiff ℝ ∞ W → ContDiff ℝ ∞ (fun Y ↦ (W Y).1) := fun h ↦
     (ContinuousLinearMap.fst ℝ (Vel 3) (ℝ × ℝ)).contDiff.comp h
-  have hP : ∀ {W : MacroField}, ContDiff ℝ ∞ W → ContDiff ℝ ∞ (fun Y => (W Y).2.1) := fun h =>
+  have hP : ∀ {W : MacroField}, ContDiff ℝ ∞ W → ContDiff ℝ ∞ (fun Y ↦ (W Y).2.1) := fun h ↦
     ((ContinuousLinearMap.fst ℝ ℝ ℝ).comp
       (ContinuousLinearMap.snd ℝ (Vel 3) (ℝ × ℝ))).contDiff.comp h
-  have hB : ∀ {W : MacroField}, ContDiff ℝ ∞ W → ContDiff ℝ ∞ (fun Y => (W Y).2.2) := fun h =>
+  have hB : ∀ {W : MacroField}, ContDiff ℝ ∞ W → ContDiff ℝ ∞ (fun Y ↦ (W Y).2.2) := fun h ↦
     ((ContinuousLinearMap.snd ℝ ℝ ℝ).comp
       (ContinuousLinearMap.snd ℝ (Vel 3) (ℝ × ℝ))).contDiff.comp h
-  have eU : (fun Y => ((a + b) Y).1) = (fun Y => (a Y).1) + fun Y => (b Y).1 := rfl
-  have eP : (fun Y => ((a + b) Y).2.1) = (fun Y => (a Y).2.1) + fun Y => (b Y).2.1 := rfl
-  have eB : (fun Y => ((a + b) Y).2.2) = (fun Y => (a Y).2.2) + fun Y => (b Y).2.2 := rfl
+  have eU : (fun Y ↦ ((a + b) Y).1) = (fun Y ↦ (a Y).1) + fun Y ↦ (b Y).1 := rfl
+  have eP : (fun Y ↦ ((a + b) Y).2.1) = (fun Y ↦ (a Y).2.1) + fun Y ↦ (b Y).2.1 := rfl
+  have eB : (fun Y ↦ ((a + b) Y).2.2) = (fun Y ↦ (a Y).2.2) + fun Y ↦ (b Y).2.2 := rfl
   simp only [topPair, show Even (2 * m) from even_two_mul m, if_true, macroPair]
   rw [eU, eP, eB, lapIter_add_aux_bs (hU ha) (hU hb), lapIter_add_aux_bs (hP ha) (hP hb),
     lapIter_add_aux_bs (hB ha) (hB hb)]
   simp only [Pi.add_apply, inner_add_left, inner_add_right]
-  rw [real_inner_comm (lapIter (2 * m / 2) (fun Y => (b Y).1) X)]
+  rw [real_inner_comm (lapIter (2 * m / 2) (fun Y ↦ (b Y).1) X)]
   ring
 
 /-- The zero-order pairing `macroPair id id` is a quadratic form. -/
@@ -153,7 +153,7 @@ theorem XnNorm_add_le_bs (Wt : SpatialWeight) (m : ℕ) (η : ℝ) {ϖ : ℝ} (h
   have habi' : Integrable (xI (a + b) (a + b)) := habi
   have hxab : Integrable (xI a b) := by
     have h := ((habi'.sub hai').sub hbi').div_const 2
-    refine h.congr (Filter.Eventually.of_forall fun X => ?_)
+    refine h.congr (Filter.Eventually.of_forall fun X ↦ ?_)
     simp only [Pi.sub_apply, hexp]
     ring
   have hCS := Background.CrossAux.abs_XnInner_le Wt (even_two_mul m) η hϖ hai' hbi'
@@ -164,10 +164,10 @@ theorem XnNorm_add_le_bs (Wt : SpatialWeight) (m : ℕ) (η : ℝ) {ϖ : ℝ} (h
     have e2 : XnInner Wt (2 * m) η ϖ a a = ∫ X, xI a a X := rfl
     have e3 : XnInner Wt (2 * m) η ϖ a b = ∫ X, xI a b X := rfl
     have e4 : XnInner Wt (2 * m) η ϖ b b = ∫ X, xI b b X := rfl
-    have h1 : Integrable (fun X => xI a a X + 2 * xI a b X) := hai'.add (hxab.const_mul 2)
+    have h1 : Integrable (fun X ↦ xI a a X + 2 * xI a b X) := hai'.add (hxab.const_mul 2)
     rw [e1, e2, e3, e4]
     calc ∫ X, xI (a + b) (a + b) X = ∫ X, ((xI a a X + 2 * xI a b X) + xI b b X) :=
-          integral_congr_ae (Filter.Eventually.of_forall fun X => hexp X)
+          integral_congr_ae (Filter.Eventually.of_forall fun X ↦ hexp X)
       _ = (∫ X, (xI a a X + 2 * xI a b X)) + ∫ X, xI b b X := integral_add h1 hbi'
       _ = _ := by rw [integral_add hai' (hxab.const_mul 2), integral_const_mul]
   have hA : 0 ≤ XnInner Wt (2 * m) η ϖ a a := integral_nonneg ha0
@@ -185,33 +185,33 @@ theorem XnNorm_add_le_bs (Wt : SpatialWeight) (m : ℕ) (η : ℝ) {ϖ : ℝ} (h
 `∂_s W(s)` is the derivative of `τ ↦ W(τ, X)`. -/
 theorem IsMacroFamilyLoc.slice_bs {η : ℝ} {W : ℝ → MacroField} (h : IsMacroFamilyLoc η W)
     (τ : ℝ) : ContDiff ℝ ∞ (W τ) ∧ ContDiff ℝ ∞ (dtW W τ) ∧
-      ∀ Y, HasDerivAt (fun σ => W σ Y) (dtW W τ Y) τ := by
-  set G : ℝ × Vel 3 → Vel 3 × ℝ × ℝ := fun p => W p.1 p.2
+      ∀ Y, HasDerivAt (fun σ ↦ W σ Y) (dtW W τ Y) τ := by
+  set G : ℝ × Vel 3 → Vel 3 × ℝ × ℝ := fun p ↦ W p.1 p.2
   have hG : ContDiff ℝ ∞ G := h.1
-  have hin : ContDiff ℝ ∞ (fun Y : Vel 3 => (τ, Y)) := contDiff_const.prodMk contDiff_id
-  have hdt : dtW W τ = fun Y => TimeCalc.dd TimeCalc.tdir G (τ, Y) :=
-    funext fun Y => (TimeCalc.hasDerivAt_slice hG τ Y).deriv
-  refine ⟨hG.comp hin, ?_, fun Y => ?_⟩
+  have hin : ContDiff ℝ ∞ (fun Y : Vel 3 ↦ (τ, Y)) := contDiff_const.prodMk contDiff_id
+  have hdt : dtW W τ = fun Y ↦ TimeCalc.dd TimeCalc.tdir G (τ, Y) :=
+    funext fun Y ↦ (TimeCalc.hasDerivAt_slice hG τ Y).deriv
+  refine ⟨hG.comp hin, ?_, fun Y ↦ ?_⟩
   · rw [hdt]; exact (TimeCalc.contDiff_dd hG _).comp hin
   · rw [hdt]; exact TimeCalc.hasDerivAt_slice hG τ Y
 
 /-- **Sums of macro families with locally uniform bounds** (for `W₁ + W₂` in `E_{k+1,η̄}`). -/
 theorem IsMacroFamilyLoc.add_bs {η : ℝ} {W W' : ℝ → MacroField} (h : IsMacroFamilyLoc η W)
-    (h' : IsMacroFamilyLoc η W') : IsMacroFamilyLoc η (fun τ => W τ + W' τ) := by
-  refine ⟨h.1.add h'.1, fun T n => ?_⟩
-  have hdt : ∀ τ, dtW (fun τ => W τ + W' τ) τ = dtW W τ + dtW W' τ := fun τ => funext fun Y =>
+    (h' : IsMacroFamilyLoc η W') : IsMacroFamilyLoc η (fun τ ↦ W τ + W' τ) := by
+  refine ⟨h.1.add h'.1, fun T n ↦ ?_⟩
+  have hdt : ∀ τ, dtW (fun τ ↦ W τ + W' τ) τ = dtW W τ + dtW W' τ := fun τ ↦ funext fun Y ↦
     (((h.slice_bs τ).2.2 Y).add ((h'.slice_bs τ).2.2 Y)).deriv
-  set J : Vel 3 → ℝ := fun X => bracket X ^ (η + 2 * (n : ℝ))
-  have hJ : ∀ X, 0 ≤ J X := fun X => Real.rpow_nonneg (bracket_pos X).le _
-  have cj : Continuous J := continuous_bracket.rpow_const fun X => Or.inl (bracket_pos X).ne'
-  set g : (ℝ → MacroField) → ℝ → Vel 3 → ℝ := fun V τ X => J X *
+  set J : Vel 3 → ℝ := fun X ↦ bracket X ^ (η + 2 * (n : ℝ))
+  have hJ : ∀ X, 0 ≤ J X := fun X ↦ Real.rpow_nonneg (bracket_pos X).le _
+  have cj : Continuous J := continuous_bracket.rpow_const fun X ↦ Or.inl (bracket_pos X).ne'
+  set g : (ℝ → MacroField) → ℝ → Vel 3 → ℝ := fun V τ X ↦ J X *
     (‖iteratedFDeriv ℝ n (V τ) X‖ ^ 2 + ‖iteratedFDeriv ℝ n (dtW V τ) X‖ ^ 2)
   have hgc : ∀ {V : ℝ → MacroField}, IsMacroFamilyLoc η V → ∀ τ, Continuous (g V τ) :=
-    fun hV τ => cj.mul ((((hV.slice_bs τ).1.continuous_iteratedFDeriv
+    fun hV τ ↦ cj.mul ((((hV.slice_bs τ).1.continuous_iteratedFDeriv
       (mod_cast le_top)).norm.pow 2).add
       (((hV.slice_bs τ).2.1.continuous_iteratedFDeriv (mod_cast le_top)).norm.pow 2))
   have hm := measurable_biSup_ofReal (hgc h) (Icc (-T) T)
-  have hpt : ∀ τ X, ENNReal.ofReal (g (fun τ => W τ + W' τ) τ X) ≤
+  have hpt : ∀ τ X, ENNReal.ofReal (g (fun τ ↦ W τ + W' τ) τ X) ≤
       2 * ENNReal.ofReal (g W τ X) + 2 * ENNReal.ofReal (g W' τ X) := by
     intro τ X
     have hs := h.slice_bs τ
@@ -220,34 +220,34 @@ theorem IsMacroFamilyLoc.add_bs {η : ℝ} {W W' : ℝ → MacroField} (h : IsMa
         iteratedFDeriv ℝ n (W τ) X + iteratedFDeriv ℝ n (W' τ) X :=
       iteratedFDeriv_add_apply (hs.1.contDiffAt.of_le (mod_cast le_top))
         (hs'.1.contDiffAt.of_le (mod_cast le_top))
-    have e2 : iteratedFDeriv ℝ n (dtW (fun τ => W τ + W' τ) τ) X =
+    have e2 : iteratedFDeriv ℝ n (dtW (fun τ ↦ W τ + W' τ) τ) X =
         iteratedFDeriv ℝ n (dtW W τ) X + iteratedFDeriv ℝ n (dtW W' τ) X := by
       rw [hdt]
       exact iteratedFDeriv_add_apply (hs.2.1.contDiffAt.of_le (mod_cast le_top))
         (hs'.2.1.contDiffAt.of_le (mod_cast le_top))
-    have hsq : ∀ (A B : ContinuousMultilinearMap ℝ (fun _ : Fin n => Vel 3) (Vel 3 × ℝ × ℝ)),
-        ‖A + B‖ ^ 2 ≤ 2 * ‖A‖ ^ 2 + 2 * ‖B‖ ^ 2 := fun A B => by
+    have hsq : ∀ (A B : ContinuousMultilinearMap ℝ (fun _ : Fin n ↦ Vel 3) (Vel 3 × ℝ × ℝ)),
+        ‖A + B‖ ^ 2 ≤ 2 * ‖A‖ ^ 2 + 2 * ‖B‖ ^ 2 := fun A B ↦ by
       have h1 := norm_add_le A B
       have := pow_le_pow_left₀ (norm_nonneg _) h1 2
       nlinarith [sq_nonneg (‖A‖ - ‖B‖)]
-    have hle : g (fun τ => W τ + W' τ) τ X ≤ 2 * g W τ X + 2 * g W' τ X := by
+    have hle : g (fun τ ↦ W τ + W' τ) τ X ≤ 2 * g W τ X + 2 * g W' τ X := by
       simp only [g, e1, e2]
       have := mul_le_mul_of_nonneg_left (add_le_add (hsq (iteratedFDeriv ℝ n (W τ) X)
         (iteratedFDeriv ℝ n (W' τ) X)) (hsq (iteratedFDeriv ℝ n (dtW W τ) X)
           (iteratedFDeriv ℝ n (dtW W' τ) X))) (hJ X)
       nlinarith
-    have hg0 : ∀ {V : ℝ → MacroField}, 0 ≤ g V τ X := fun {V} => mul_nonneg (hJ X) (by positivity)
+    have hg0 : ∀ {V : ℝ → MacroField}, 0 ≤ g V τ X := fun {V} ↦ mul_nonneg (hJ X) (by positivity)
     refine (ENNReal.ofReal_le_ofReal hle).trans (le_of_eq ?_)
     rw [ENNReal.ofReal_add (by linarith [hg0 (V := W)]) (by linarith [hg0 (V := W')]),
       ENNReal.ofReal_mul (p := (2 : ℝ)) (by norm_num),
       ENNReal.ofReal_mul (p := (2 : ℝ)) (by norm_num), ENNReal.ofReal_ofNat]
-  calc ∫⁻ X, ⨆ s ∈ Icc (-T) T, ENNReal.ofReal (g (fun τ => W τ + W' τ) s X)
+  calc ∫⁻ X, ⨆ s ∈ Icc (-T) T, ENNReal.ofReal (g (fun τ ↦ W τ + W' τ) s X)
       ≤ ∫⁻ X, (2 * ⨆ s ∈ Icc (-T) T, ENNReal.ofReal (g W s X)) +
           2 * ⨆ s ∈ Icc (-T) T, ENNReal.ofReal (g W' s X) := by
-        refine lintegral_mono fun X => iSup₂_le fun s hs => (hpt s X).trans ?_
-        exact add_le_add (mul_le_mul_right (le_iSup₂ (f := fun s (_ : s ∈ Icc (-T) T) =>
+        refine lintegral_mono fun X ↦ iSup₂_le fun s hs ↦ (hpt s X).trans ?_
+        exact add_le_add (mul_le_mul_right (le_iSup₂ (f := fun s (_ : s ∈ Icc (-T) T) ↦
           ENNReal.ofReal (g W s X)) s hs) 2) (mul_le_mul_right (le_iSup₂ (f := fun s
-            (_ : s ∈ Icc (-T) T) => ENNReal.ofReal (g W' s X)) s hs) 2)
+            (_ : s ∈ Icc (-T) T) ↦ ENNReal.ofReal (g W' s X)) s hs) 2)
     _ = 2 * (∫⁻ X, ⨆ s ∈ Icc (-T) T, ENNReal.ofReal (g W s X)) +
           2 * ∫⁻ X, ⨆ s ∈ Icc (-T) T, ENNReal.ofReal (g W' s X) := by
         rw [lintegral_add_left (hm.const_mul _), lintegral_const_mul' _ _ ENNReal.ofNat_ne_top,
@@ -260,22 +260,22 @@ theorem macroPair_self_nonneg_bs (TU : (Vel 3 → Vel 3) → Vel 3 → Vel 3)
     (TS : (Vel 3 → ℝ) → Vel 3 → ℝ) (W : MacroField) (X : Vel 3) :
     0 ≤ macroPair TU TS W W X := by
   unfold macroPair
-  have := real_inner_self_nonneg (x := TU (fun Y => (W Y).1) X)
-  have h1 := mul_self_nonneg (TS (fun Y => (W Y).2.1) X)
-  have h2 := mul_self_nonneg (TS (fun Y => (W Y).2.2) X)
+  have := real_inner_self_nonneg (x := TU (fun Y ↦ (W Y).1) X)
+  have h1 := mul_self_nonneg (TS (fun Y ↦ (W Y).2.1) X)
+  have h2 := mul_self_nonneg (TS (fun Y ↦ (W Y).2.2) X)
   linarith
 
 /-- `⟨W, W⟩_{Xⁿ_η} ≥ 0` when `ϖ ≥ 0`. -/
 theorem XnInner_self_nonneg_bs (Wt : SpatialWeight) (n : ℕ) (η : ℝ) {ϖ : ℝ} (hϖ : 0 ≤ ϖ)
     (W : MacroField) : 0 ≤ XnInner Wt n η ϖ W W := by
-  refine integral_nonneg fun X => ?_
+  refine integral_nonneg fun X ↦ ?_
   have hj : 0 ≤ bracket X ^ η := Real.rpow_nonneg (Real.sqrt_nonneg _) _
   have hφ : 0 ≤ Wt.φ X ^ (2 * n) := by rw [pow_mul]; exact pow_nonneg (sq_nonneg _) _
   have ht : 0 ≤ topPair n W W X := by
     unfold topPair
     split_ifs
     · exact macroPair_self_nonneg_bs _ _ _ _
-    · exact Finset.sum_nonneg fun i _ => macroPair_self_nonneg_bs _ _ _ _
+    · exact Finset.sum_nonneg fun i _ ↦ macroPair_self_nonneg_bs _ _ _ _
   have hm := macroPair_self_nonneg_bs id id W X
   exact mul_nonneg hj (add_nonneg (mul_nonneg hφ ht) (mul_nonneg hϖ hm))
 
@@ -291,13 +291,13 @@ theorem dissip_integrate_bs {E E' D : ℝ → ℝ} {b c ρ t : ℝ} (hρ : 0 < �
     ∀ s ∈ Icc 0 t, E s ≤ E 0 + b / ρ ∧ c * ∫ τ in (0 : ℝ)..s, D τ ≤ E 0 + b / ρ := by
   intro s hs
   have hE1 : ∀ s ∈ Icc 0 t, E s ≤ E 0 + b / ρ := integrate_exp_bs hρ hb hcont hder
-    fun τ hτ => (hineq τ hτ).trans (by nlinarith [hD τ hτ])
+    fun τ hτ ↦ (hineq τ hτ).trans (by nlinarith [hD τ hτ])
   refine ⟨hE1 s hs, ?_⟩
   by_cases hint : IntegrableOn D (Icc 0 s)
-  · set g : ℝ → ℝ := fun τ => -E τ - b / ρ * exp (-(ρ * τ)) with hg
+  · set g : ℝ → ℝ := fun τ ↦ -E τ - b / ρ * exp (-(ρ * τ)) with hg
     have hgd : ∀ τ ∈ Ioo 0 s, HasDerivAt g (-E' τ + b * exp (-(ρ * τ))) τ := by
       intro τ hτ
-      have h1 : HasDerivAt (fun τ => exp (-(ρ * τ))) (exp (-(ρ * τ)) * (-ρ)) τ := by
+      have h1 : HasDerivAt (fun τ ↦ exp (-(ρ * τ))) (exp (-(ρ * τ)) * (-ρ)) τ := by
         simpa using ((hasDerivAt_id' τ).const_mul ρ).neg.exp
       refine ((hder τ ⟨hτ.1, hτ.2.trans_le hs.2⟩).neg.sub (h1.const_mul (b / ρ))).congr_deriv ?_
       field_simp
@@ -306,9 +306,9 @@ theorem dissip_integrate_bs {E E' D : ℝ → ℝ} {b c ρ t : ℝ} (hρ : 0 < �
       refine ((hcont.mono (Icc_subset_Icc le_rfl hs.2)).neg).sub ?_
       exact (continuous_const.mul (continuous_exp.comp
         (continuous_const.mul continuous_id).neg)).continuousOn
-    have hcD : IntegrableOn (fun τ => c * D τ) (Icc 0 s) := hint.const_mul c
+    have hcD : IntegrableOn (fun τ ↦ c * D τ) (Icc 0 s) := hint.const_mul c
     have h := intervalIntegral.integral_le_sub_of_hasDeriv_right_of_le hs.1 hgc
-      (fun τ hτ => (hgd τ hτ).hasDerivWithinAt) hcD fun τ hτ => by
+      (fun τ hτ ↦ (hgd τ hτ).hasDerivWithinAt) hcD fun τ hτ ↦ by
         have := hineq τ ⟨hτ.1, hτ.2.trans_le hs.2⟩
         linarith
     rw [intervalIntegral.integral_const_mul] at h
@@ -317,7 +317,7 @@ theorem dissip_integrate_bs {E E' D : ℝ → ℝ} {b c ρ t : ℝ} (hρ : 0 < �
     linarith [hE s hs]
   · have h0 : ∫ τ in (0 : ℝ)..s, D τ = 0 := by
       rw [intervalIntegral.integral_of_le hs.1]
-      refine integral_undef fun h => hint ?_
+      refine integral_undef fun h ↦ hint ?_
       exact (integrableOn_Icc_iff_integrableOn_Ioc).2 h
     rw [h0, mul_zero]
     have := hE 0 ⟨le_rfl, hs.1.trans hs.2⟩
@@ -335,7 +335,7 @@ theorem add_rpow_mul_exp_mul_sq_le_bs {EL EL' x X0' L : ℝ → ℝ} {δ w lam c
     (hsmall : C₂ ^ 2 / (4 * c) * δ ^ (1 - a) ≤ (2 * lam - a * w - w) / 2)
     (hcEL : ContinuousOn EL (Icc 0 t)) (hcx : ContinuousOn x (Icc 0 t))
     (hdEL : ∀ s ∈ Ioo 0 t, HasDerivAt EL (EL' s) s)
-    (hdX : ∀ s ∈ Ioo 0 t, HasDerivAt (fun τ => x τ ^ 2) (X0' s) s)
+    (hdX : ∀ s ∈ Ioo 0 t, HasDerivAt (fun τ ↦ x τ ^ 2) (X0' s) s)
     (hiEL : ∀ s ∈ Ioo 0 t, EL' s ≤ -(2 * lam) * EL s - c * (δ * exp (-(w * s)))⁻¹ * L s ^ 2 +
       C₁ * (δ * exp (-(w * s))))
     (hiX : ∀ s ∈ Ioo 0 t,
@@ -347,12 +347,12 @@ theorem add_rpow_mul_exp_mul_sq_le_bs {EL EL' x X0' L : ℝ → ℝ} {δ w lam c
         (C₁ + C₂) * δ / (w + (2 * lam - a * w - w) / 2 - w) * exp (-(w * s)) := by
   set μ := (2 * lam - a * w - w) / 2 with hμ
   have hμ0 : 0 < μ := by rw [hμ]; nlinarith
-  set E : ℝ → ℝ := fun τ => EL τ + δ ^ (-a) * exp (a * w * τ) * x τ ^ 2 with hE
-  set E' : ℝ → ℝ := fun τ => EL' τ +
+  set E : ℝ → ℝ := fun τ ↦ EL τ + δ ^ (-a) * exp (a * w * τ) * x τ ^ 2 with hE
+  set E' : ℝ → ℝ := fun τ ↦ EL' τ +
     (δ ^ (-a) * (exp (a * w * τ) * (a * w)) * x τ ^ 2 + δ ^ (-a) * exp (a * w * τ) * X0' τ)
   have hEd : ∀ s ∈ Ioo 0 t, HasDerivAt E (E' s) s := by
     intro s hs
-    have h1 : HasDerivAt (fun τ => exp (a * w * τ)) (exp (a * w * s) * (a * w)) s := by
+    have h1 : HasDerivAt (fun τ ↦ exp (a * w * τ)) (exp (a * w * s) * (a * w)) s := by
       simpa using ((hasDerivAt_id' s).const_mul (a * w)).exp
     exact (hdEL s hs).add (((h1.const_mul (δ ^ (-a))).mul (hdX s hs)))
   have hEc : ContinuousOn E (Icc 0 t) := by
@@ -434,9 +434,9 @@ theorem add_rpow_mul_exp_mul_sq_le_bs {EL EL' x X0' L : ℝ → ℝ} {δ w lam c
 /-- `IsRegularFamily` is monotone in the decay exponent (`⟨X⟩ ≥ 1`). -/
 theorem IsRegularFamily.mono_bs {η η' : ℝ} (h : η ≤ η') {g : ℝ → PhaseFn}
     (hg : IsRegularFamily η' g) : IsRegularFamily η g := by
-  refine ⟨hg.1, fun T α β m j => lt_of_le_of_lt (lintegral_mono fun X => ?_)
+  refine ⟨hg.1, fun T α β m j ↦ lt_of_le_of_lt (lintegral_mono fun X ↦ ?_)
     (hg.2 T α β m j)⟩
-  refine lintegral_mono fun V => iSup₂_mono fun s _ => ENNReal.ofReal_le_ofReal ?_
+  refine lintegral_mono fun V ↦ iSup₂_mono fun s _ ↦ ENNReal.ofReal_le_ofReal ?_
   have hX : 1 ≤ bracket X := one_le_bracket X
   have hV : 0 ≤ bracket V ^ m := pow_nonneg (bracket_pos V).le _
   have hw := Real.rpow_le_rpow_of_exponent_le hX (show η + 2 * (α.abs : ℝ) ≤
@@ -450,45 +450,45 @@ convergence on `[0, 1]` with the locally uniform bound of `IsRegularFamily` (`j 
 `Background.hasDerivAt_YNormSq_Dab`). -/
 theorem continuousWithinAt_YNormSq_Dab_bs {η : ℝ} {g : ℝ → PhaseFn} (hg : IsRegularFamily η g)
     (B' : Background) (α β : MI) :
-    ContinuousWithinAt (fun τ => (YNormSq η (B'.Dab Wt τ α β (g τ))).toReal) (Ici 0) 0 := by
+    ContinuousWithinAt (fun τ ↦ (YNormSq η (B'.Dab Wt τ α β (g τ))).toReal) (Ici 0) 0 := by
   set a := α.abs
   set b := β.abs
-  have hP : SmT (fun τ => pdXV α β (g τ)) := SmT.pdXVs hg.1 α β
-  set w : Vel 3 × Vel 3 → ℝ := fun z => bracket z.1 ^ η with hw
-  set F : ℝ → Vel 3 × Vel 3 → ℝ := fun τ z => B'.Dab Wt τ α β (g τ) z.1 z.2 with hF
-  have cP : ∀ τ, Continuous fun z : Vel 3 × Vel 3 => pdXV α β (g τ) z.1 z.2 :=
-    fun τ => (hP.slice τ).continuous
+  have hP : SmT (fun τ ↦ pdXV α β (g τ)) := SmT.pdXVs hg.1 α β
+  set w : Vel 3 × Vel 3 → ℝ := fun z ↦ bracket z.1 ^ η with hw
+  set F : ℝ → Vel 3 × Vel 3 → ℝ := fun τ z ↦ B'.Dab Wt τ α β (g τ) z.1 z.2 with hF
+  have cP : ∀ τ, Continuous fun z : Vel 3 × Vel 3 ↦ pdXV α β (g τ) z.1 z.2 :=
+    fun τ ↦ (hP.slice τ).continuous
   have cw : Continuous w :=
-    (continuous_bracket.rpow_const fun X => Or.inl (bracket_pos X).ne').comp continuous_fst
-  have cφ : Continuous fun z : Vel 3 × Vel 3 => Wt.φ z.1 := Wt.contDiff.continuous.comp
+    (continuous_bracket.rpow_const fun X ↦ Or.inl (bracket_pos X).ne').comp continuous_fst
+  have cφ : Continuous fun z : Vel 3 × Vel 3 ↦ Wt.φ z.1 := Wt.contDiff.continuous.comp
     continuous_fst
-  have cC : ∀ τ, Continuous fun z : Vel 3 × Vel 3 => B'.Cs τ z.1 := fun τ =>
+  have cC : ∀ τ, Continuous fun z : Vel 3 × Vel 3 ↦ B'.Cs τ z.1 := fun τ ↦
     (B'.continuous_Cs_ml τ).comp continuous_fst
-  have cF : ∀ τ, Continuous (F τ) := fun τ => ((cφ.pow a).mul ((cC τ).pow b)).mul (cP τ)
-  have cτ : ∀ z, Continuous fun τ => w z * F τ z ^ 2 := by
+  have cF : ∀ τ, Continuous (F τ) := fun τ ↦ ((cφ.pow a).mul ((cC τ).pow b)).mul (cP τ)
+  have cτ : ∀ z, Continuous fun τ ↦ w z * F τ z ^ 2 := by
     intro z
-    have h1 : Continuous fun τ => pdXV α β (g τ) z.1 z.2 :=
-      continuous_iff_continuousAt.2 fun τ => (hasDerivAt_T hP τ z.1 z.2).continuousAt
-    have h2 : Continuous fun τ => B'.Cs τ z.1 :=
-      continuous_iff_continuousAt.2 fun τ => (B'.hasDerivAt_Cs_time τ z.1).continuousAt
+    have h1 : Continuous fun τ ↦ pdXV α β (g τ) z.1 z.2 :=
+      continuous_iff_continuousAt.2 fun τ ↦ (hasDerivAt_T hP τ z.1 z.2).continuousAt
+    have h2 : Continuous fun τ ↦ B'.Cs τ z.1 :=
+      continuous_iff_continuousAt.2 fun τ ↦ (B'.hasDerivAt_Cs_time τ z.1).continuousAt
     exact continuous_const.mul ((continuous_const.mul (h2.pow b)).mul h1 |>.pow 2)
   -- the dominating function
   obtain ⟨cφ0, Cφ, C1, hcφ, -, hφb⟩ := Background.SpAux.phi_bounds Wt
   obtain ⟨c, Kc, hc, hKc, hCb⟩ := Background.SpAux.Cs_bounds B'
   have hsib : B'.Sibling B' := ⟨rfl, rfl⟩
-  set H0 : ℝ → Vel 3 × Vel 3 → ℝ := fun τ z =>
+  set H0 : ℝ → Vel 3 × Vel 3 → ℝ := fun τ z ↦
     bracket z.1 ^ (η + 2 * (a : ℝ)) * pdXV α β (g τ) z.1 z.2 ^ 2 with hH0
-  have cJ : Continuous fun z : Vel 3 × Vel 3 => bracket z.1 ^ (η + 2 * (a : ℝ)) :=
-    (continuous_bracket.rpow_const fun X => Or.inl (bracket_pos X).ne').comp continuous_fst
-  set S0 := fun z => ⨆ τ ∈ Icc (-1 : ℝ) 1, ENNReal.ofReal (H0 τ z) with hS0
+  have cJ : Continuous fun z : Vel 3 × Vel 3 ↦ bracket z.1 ^ (η + 2 * (a : ℝ)) :=
+    (continuous_bracket.rpow_const fun X ↦ Or.inl (bracket_pos X).ne').comp continuous_fst
+  set S0 := fun z ↦ ⨆ τ ∈ Icc (-1 : ℝ) 1, ENNReal.ofReal (H0 τ z) with hS0
   have mS0 : Measurable S0 :=
-    measurable_biSup_ofReal (fun τ => cJ.mul ((cP τ).pow 2)) _
+    measurable_biSup_ofReal (fun τ ↦ cJ.mul ((cP τ).pow 2)) _
   have fin0 : ∫⁻ z, S0 z ≠ ⊤ := by
     have h := hg.2 1 α β 0 0
     simp only [pow_zero, mul_one, iteratedDeriv_zero] at h
     rw [Measure.volume_eq_prod, lintegral_prod _ mS0.aemeasurable]
     exact h.ne
-  set A : Vel 3 × Vel 3 → ℝ := fun z => Cφ ^ (2 * a) * Kc ^ (2 * b) * (S0 z).toReal
+  set A : Vel 3 × Vel 3 → ℝ := fun z ↦ Cφ ^ (2 * a) * Kc ^ (2 * b) * (S0 z).toReal
   have hA : Integrable A :=
     (integrable_toReal_of_lintegral_ne_top mS0.aemeasurable fin0).const_mul _
   have hK : 0 ≤ Cφ ^ (2 * a) * Kc ^ (2 * b) :=
@@ -498,7 +498,7 @@ theorem continuousWithinAt_YNormSq_Dab_bs {η : ℝ} {g : ℝ → PhaseFn} (hg :
     intro τ hτ
     filter_upwards [ae_lt_top' mS0.aemeasurable fin0] with z h0
     have hτT : τ ∈ Icc (-1 : ℝ) 1 := ⟨by linarith [hτ.1], hτ.2⟩
-    have e0 : H0 τ z ≤ (S0 z).toReal := le_toReal_biSup (f := fun τ => H0 τ z) h0.ne hτT
+    have e0 : H0 τ z ≤ (S0 z).toReal := le_toReal_biSup (f := fun τ ↦ H0 τ z) h0.ne hτT
     have hJ : 0 < bracket z.1 := bracket_pos _
     obtain ⟨hφl, hφu, -⟩ := hφb z.1
     have hφ0 : 0 ≤ Wt.φ z.1 := le_trans (by positivity) hφl
@@ -530,12 +530,12 @@ theorem continuousWithinAt_YNormSq_Dab_bs {η : ℝ} {g : ℝ → PhaseFn} (hg :
       _ = Cφ ^ (2 * a) * Kc ^ (2 * b) * H0 τ z := by rw [hH0]; ring
       _ ≤ A z := mul_le_mul_of_nonneg_left e0 hK
   have hev : ∀ᶠ τ in 𝓝[Ici 0] (0 : ℝ), τ ∈ Icc (0 : ℝ) 1 := Icc_mem_nhdsGE one_pos
-  have hcont : ContinuousWithinAt (fun τ => ∫ z, w z * F τ z ^ 2) (Ici 0) 0 :=
+  have hcont : ContinuousWithinAt (fun τ ↦ ∫ z, w z * F τ z ^ 2) (Ici 0) 0 :=
     continuousWithinAt_of_dominated
-      (Filter.Eventually.of_forall fun τ => (cw.mul ((cF τ).pow 2)).aestronglyMeasurable)
-      (hev.mono fun τ hτ => hb τ hτ) hA
-      (Filter.Eventually.of_forall fun z => (cτ z).continuousWithinAt)
-  have hint : ∀ τ ∈ Icc (0 : ℝ) 1, Integrable (fun z => w z * F τ z ^ 2) := fun τ hτ =>
+      (Filter.Eventually.of_forall fun τ ↦ (cw.mul ((cF τ).pow 2)).aestronglyMeasurable)
+      (hev.mono fun τ hτ ↦ hb τ hτ) hA
+      (Filter.Eventually.of_forall fun z ↦ (cτ z).continuousWithinAt)
+  have hint : ∀ τ ∈ Icc (0 : ℝ) 1, Integrable (fun z ↦ w z * F τ z ^ 2) := fun τ hτ ↦
     hA.mono' (cw.mul ((cF τ).pow 2)).aestronglyMeasurable (hb τ hτ)
   have heq : ∀ τ ∈ Icc (0 : ℝ) 1,
       (YNormSq η (B'.Dab Wt τ α β (g τ))).toReal = ∫ z, w z * F τ z ^ 2 := by
@@ -544,29 +544,29 @@ theorem continuousWithinAt_YNormSq_Dab_bs {η : ℝ} {g : ℝ → PhaseFn} (hg :
     have h := integral_prod _ (hint τ hτ)
     rw [← Measure.volume_eq_prod] at h
     exact h.symm
-  refine hcont.congr_of_eventuallyEq (hev.mono fun τ hτ => heq τ hτ) ?_
+  refine hcont.congr_of_eventuallyEq (hev.mono fun τ hτ ↦ heq τ hτ) ?_
   exact heq 0 ⟨le_rfl, zero_le_one⟩
 
 /-- **Right-continuity at `s = 0` of `‖g(s)‖²_{Y^k_η}`** along a regular family (from
 `continuousWithinAt_YNormSq_Dab_bs` and `YkNormSq_toReal_eq`). -/
 theorem continuousWithinAt_YkNormSq_zero_bs {η : ℝ} {g : ℝ → PhaseFn}
     (hg : IsRegularFamily η g) (B' : Background) {ν : ℝ} (hν : 0 < ν) (k : ℕ) :
-    ContinuousWithinAt (fun τ => (B'.YkNormSq Wt τ ν k η (g τ)).toReal) (Ici 0) 0 := by
-  have h : ContinuousWithinAt (fun τ => ∑ p ∈ miPairs k, Background.yCoeff ν k p.1 p.2 *
+    ContinuousWithinAt (fun τ ↦ (B'.YkNormSq Wt τ ν k η (g τ)).toReal) (Ici 0) 0 := by
+  have h : ContinuousWithinAt (fun τ ↦ ∑ p ∈ miPairs k, Background.yCoeff ν k p.1 p.2 *
       (YNormSq η (B'.Dab Wt τ p.1 p.2 (g τ))).toReal) (Ici 0) 0 := by
-    refine tendsto_finsetSum _ fun p _ => ?_
+    refine tendsto_finsetSum _ fun p _ ↦ ?_
     exact (continuousWithinAt_YNormSq_Dab_bs hg B' p.1 p.2).const_mul _
-  refine h.congr (fun τ hτ => ?_) ?_
+  refine h.congr (fun τ hτ ↦ ?_) ?_
   · exact B'.YkNormSq_toReal_eq Wt (hg.isPhaseRegular τ) hτ hν k
   · exact B'.YkNormSq_toReal_eq Wt (hg.isPhaseRegular 0) le_rfl hν k
 
 /-- `s ↦ ‖g(s)‖²_{Y^k_η}` is continuous on `[0, ∞)` along a regular family. -/
 theorem continuousOn_YkNorm_sq_bs {η : ℝ} {g : ℝ → PhaseFn} (hg : IsRegularFamily η g)
     (B' : Background) {ν : ℝ} (hν : 0 < ν) (k : ℕ) :
-    ContinuousOn (fun τ => B'.YkNorm Wt τ ν k η (g τ) ^ 2) (Ici 0) := by
-  have e : (fun τ => B'.YkNorm Wt τ ν k η (g τ) ^ 2) =
-      fun τ => (B'.YkNormSq Wt τ ν k η (g τ)).toReal :=
-    funext fun τ => Real.sq_sqrt ENNReal.toReal_nonneg
+    ContinuousOn (fun τ ↦ B'.YkNorm Wt τ ν k η (g τ) ^ 2) (Ici 0) := by
+  have e : (fun τ ↦ B'.YkNorm Wt τ ν k η (g τ) ^ 2) =
+      fun τ ↦ (B'.YkNormSq Wt τ ν k η (g τ)).toReal :=
+    funext fun τ ↦ Real.sq_sqrt ENNReal.toReal_nonneg
   rw [e]
   intro τ hτ
   rcases (mem_Ici.1 hτ).eq_or_lt with h | h
@@ -610,9 +610,9 @@ classes are families on all of `ℝ`): `E_{k+1,η_}`, `‖W₁‖_{X^{2k}_{η_}}
 theorem boot_continuous_bs {B' : Background} (hB : B.Sibling B') {ε₀ T : ℝ}
     {W1hat W1 : ℝ → MacroField} {Fm : ℝ → PhaseFn} (hW : IsMacroFamily (etaBar B.r) W1hat)
     (hsys : H.IsSystemOn B' ε₀ W1hat W1 Fm T) :
-    ContinuousOn (fun τ => H.energyLow B' τ (W1 τ) (Fm τ)) (Ici 0) ∧
-    Continuous (fun τ => H.X (2 * P.k) P.etaLow (W1 τ)) ∧
-    ContinuousOn (fun τ => H.energyBar B' τ (W1 τ + H.A2 W1hat τ) (Fm τ)) (Ici 0) := by
+    ContinuousOn (fun τ ↦ H.energyLow B' τ (W1 τ) (Fm τ)) (Ici 0) ∧
+    Continuous (fun τ ↦ H.X (2 * P.k) P.etaLow (W1 τ)) ∧
+    ContinuousOn (fun τ ↦ H.energyBar B' τ (W1 τ + H.A2 W1hat τ) (Fm τ)) (Ici 0) := by
   have hrr : B'.r = B.r := by simp only [Background.r, hB.1]
   have hηl : P.etaLow ≤ etaBar B.r := by
     have := P.etaLow_gt; have := P.omega_pos; have := B.P.one_lt_r
@@ -624,25 +624,25 @@ theorem boot_continuous_bs {B' : Background} (hB : B.Sibling B') {ε₀ T : ℝ}
   have hν := P.ν_pos
   refine ⟨?_, ?_, ?_⟩
   · refine ContinuousOn.add (Continuous.continuousOn ?_) ?_
-    · exact continuous_const.mul (continuous_iff_continuousAt.2 fun τ =>
+    · exact continuous_const.mul (continuous_iff_continuousAt.2 fun τ ↦
         (H.hasDerivAt_ZNormSq_bs hlocl τ).continuousAt)
     · exact continuousOn_YkNorm_sq_bs (hFm.mono_bs hηl) B' hν _
-  · have e : (fun τ => H.X (2 * P.k) P.etaLow (W1 τ)) =
-        fun τ => √(XnInner Wt (2 * P.k) P.etaLow (H.ϖ (2 * P.k) P.etaLow) (W1 τ) (W1 τ)) := rfl
+  · have e : (fun τ ↦ H.X (2 * P.k) P.etaLow (W1 τ)) =
+        fun τ ↦ √(XnInner Wt (2 * P.k) P.etaLow (H.ϖ (2 * P.k) P.etaLow) (W1 τ) (W1 τ)) := rfl
     rw [e]
-    exact Real.continuous_sqrt.comp (continuous_iff_continuousAt.2 fun τ =>
+    exact Real.continuous_sqrt.comp (continuous_iff_continuousAt.2 fun τ ↦
       (hasDerivAt_XnInner_even Wt P.k _ hlocl τ).continuousAt)
   · have hA := (H.A2_solves W1hat hW).2.1
     have hsum := hloc.add_bs hA
     refine ContinuousOn.add (Continuous.continuousOn ?_) (continuousOn_YkNorm_sq_bs hFm B' hν _)
     refine continuous_const.mul ?_
-    have e : (fun τ => H.X (2 * P.k + 2) (etaBar B.r) (W1 τ + H.A2 W1hat τ) ^ 2) =
-        fun τ => XnInner Wt (2 * (P.k + 1)) (etaBar B.r) (H.ϖ (2 * P.k + 2) (etaBar B.r))
+    have e : (fun τ ↦ H.X (2 * P.k + 2) (etaBar B.r) (W1 τ + H.A2 W1hat τ) ^ 2) =
+        fun τ ↦ XnInner Wt (2 * (P.k + 1)) (etaBar B.r) (H.ϖ (2 * P.k + 2) (etaBar B.r))
           (W1 τ + H.A2 W1hat τ) (W1 τ + H.A2 W1hat τ) := by
       funext τ; rw [H.X_sq_bs]; rfl
-    change Continuous (fun τ => H.X (2 * P.k + 2) (etaBar B.r) (W1 τ + H.A2 W1hat τ) ^ 2)
+    change Continuous (fun τ ↦ H.X (2 * P.k + 2) (etaBar B.r) (W1 τ + H.A2 W1hat τ) ^ 2)
     rw [e]
-    exact continuous_iff_continuousAt.2 fun τ =>
+    exact continuous_iff_continuousAt.2 fun τ ↦
       (hasDerivAt_XnInner_even Wt (P.k + 1) _ hsum τ).continuousAt
 
 end MacroStability

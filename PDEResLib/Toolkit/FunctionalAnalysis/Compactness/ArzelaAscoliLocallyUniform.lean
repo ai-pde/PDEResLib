@@ -35,8 +35,8 @@ theorem exists_subseq_tendstoUniformly {X : Type*} [MetricSpace X] [CompactSpace
     (f : ℕ → X → ℝ) (hcont : ∀ n, Continuous (f n)) {M : ℝ} (hbdd : ∀ n x, |f n x| ≤ M)
     (hequi : Equicontinuous f) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ g : X → ℝ, Continuous g ∧
-      TendstoUniformly (fun k => f (φ k)) g atTop := by
-  let G : ℕ → BoundedContinuousFunction X ℝ := fun n =>
+      TendstoUniformly (fun k ↦ f (φ k)) g atTop := by
+  let G : ℕ → BoundedContinuousFunction X ℝ := fun n ↦
     BoundedContinuousFunction.mkOfCompact ⟨f n, hcont n⟩
   have hA : IsCompact (closure (range G)) := by
     refine BoundedContinuousFunction.arzela_ascoli (Metric.closedBall (0 : ℝ) M)
@@ -50,7 +50,7 @@ theorem exists_subseq_tendstoUniformly {X : Type*} [MetricSpace X] [CompactSpace
       filter_upwards [Metric.equicontinuousAt_iff_right.mp (hequi x) ε hε] with z hz
       rintro ⟨_, n, rfl⟩
       exact hz n
-  obtain ⟨g, -, φ, hφ, hlim⟩ := hA.tendsto_subseq fun n => subset_closure (mem_range_self n)
+  obtain ⟨g, -, φ, hφ, hlim⟩ := hA.tendsto_subseq fun n ↦ subset_closure (mem_range_self n)
   refine ⟨φ, hφ, g, g.continuous, ?_⟩
   exact BoundedContinuousFunction.tendsto_iff_tendstoUniformly.mp hlim
 
@@ -61,16 +61,16 @@ on every compact subset of `Ω`) to a function `v` continuous on `Ω`. -/
 theorem exists_subseq_tendstoLocallyUniformlyOn {X : Type*} [MetricSpace X]
     [LocallyCompactSpace X] [SecondCountableTopology X] {Ω : Set X} (hΩ : IsOpen Ω) {u : ℕ → X → ℝ}
     (hcont : ∀ n, ContinuousOn (u n) Ω) (hbdd : ∀ x ∈ Ω, ∃ M : ℝ, ∀ n, |u n x| ≤ M)
-    (hequi : ∀ x ∈ Ω, EquicontinuousAt (fun n => u n) x) :
+    (hequi : ∀ x ∈ Ω, EquicontinuousAt (fun n ↦ u n) x) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ v : X → ℝ,
-      TendstoLocallyUniformlyOn (fun k => u (φ k)) v atTop Ω ∧ ContinuousOn v Ω := by
+      TendstoLocallyUniformlyOn (fun k ↦ u (φ k)) v atTop Ω ∧ ContinuousOn v Ω := by
   classical
   haveI : LocallyCompactSpace Ω := hΩ.locallyCompactSpace
   -- the sequence viewed in `C(Ω, ℝ)`
-  let F : ℕ → C(Ω, ℝ) := fun n =>
-    ⟨fun x => u n x, continuousOn_iff_continuous_restrict.mp (hcont n)⟩
+  let F : ℕ → C(Ω, ℝ) := fun n ↦
+    ⟨fun x ↦ u n x, continuousOn_iff_continuous_restrict.mp (hcont n)⟩
   -- equicontinuity of the family (restricted to `Ω`)
-  have hequi' : Equicontinuous fun i : range F => ((i : C(Ω, ℝ)) : Ω → ℝ) := by
+  have hequi' : Equicontinuous fun i : range F ↦ ((i : C(Ω, ℝ)) : Ω → ℝ) := by
     intro x
     rw [Metric.equicontinuousAt_iff_right]
     intro ε hε
@@ -80,7 +80,7 @@ theorem exists_subseq_tendstoLocallyUniformlyOn {X : Type*} [MetricSpace X]
     exact hz n
   -- `C(Ω, ℝ)` is closedly embedded in the space of uniform convergence on compacts
   have hclemb : IsClosedEmbedding
-      (UniformOnFun.ofFun {K : Set Ω | IsCompact K} ∘ fun f : C(Ω, ℝ) => (f : Ω → ℝ)) := by
+      (UniformOnFun.ofFun {K : Set Ω | IsCompact K} ∘ fun f : C(Ω, ℝ) ↦ (f : Ω → ℝ)) := by
     refine ⟨ContinuousMap.isUniformEmbedding_toUniformOnFunIsCompact.isEmbedding, ?_⟩
     show IsClosed (range (ContinuousMap.toUniformOnFunIsCompact : C(Ω, ℝ) → _))
     rw [ContinuousMap.range_toUniformOnFunIsCompact]
@@ -88,8 +88,8 @@ theorem exists_subseq_tendstoLocallyUniformlyOn {X : Type*} [MetricSpace X]
   -- Arzelà–Ascoli: the closure of the range is compact
   have hcompact : IsCompact (closure (range F)) := by
     refine ArzelaAscoli.isCompact_closure_of_isClosedEmbedding
-      (F := fun f : C(Ω, ℝ) => (f : Ω → ℝ))
-      (fun K hK => hK) hclemb (fun K _ => hequi'.equicontinuousOn K) ?_
+      (F := fun f : C(Ω, ℝ) ↦ (f : Ω → ℝ))
+      (fun K hK ↦ hK) hclemb (fun K _ ↦ hequi'.equicontinuousOn K) ?_
     intro K _ x _
     obtain ⟨M, hM⟩ := hbdd x x.2
     refine ⟨Metric.closedBall 0 M, isCompact_closedBall 0 M, ?_⟩
@@ -98,11 +98,11 @@ theorem exists_subseq_tendstoLocallyUniformlyOn {X : Type*} [MetricSpace X]
     exact hM n
   -- extract a convergent subsequence
   obtain ⟨g, -, φ, hφ, hlim⟩ :=
-    hcompact.tendsto_subseq fun n => subset_closure (mem_range_self (f := F) n)
+    hcompact.tendsto_subseq fun n ↦ subset_closure (mem_range_self (f := F) n)
   have hlimK := ContinuousMap.tendsto_iff_forall_isCompact_tendstoUniformlyOn.mp hlim
   -- the limit as a function on `X`
-  let v : X → ℝ := fun x => if hx : x ∈ Ω then g ⟨x, hx⟩ else 0
-  have hloc : TendstoLocallyUniformlyOn (fun k => u (φ k)) v atTop Ω := by
+  let v : X → ℝ := fun x ↦ if hx : x ∈ Ω then g ⟨x, hx⟩ else 0
+  have hloc : TendstoLocallyUniformlyOn (fun k ↦ u (φ k)) v atTop Ω := by
     rw [tendstoLocallyUniformlyOn_iff_forall_isCompact hΩ]
     intro K hKΩ hK
     have hK' : IsCompact (((↑) : Ω → X) ⁻¹' K) := by
@@ -117,7 +117,7 @@ theorem exists_subseq_tendstoLocallyUniformlyOn {X : Type*} [MetricSpace X]
     simp only [v, dif_pos (hKΩ hx)]
     exact this
   refine ⟨φ, hφ, v, hloc, ?_⟩
-  exact hloc.continuousOn (Eventually.of_forall fun k => hcont (φ k)).frequently
+  exact hloc.continuousOn (Eventually.of_forall fun k ↦ hcont (φ k)).frequently
 
 /-- **Arzelà–Ascoli from local equi-Lipschitz bounds**: if the functions `uₙ` are continuous on
 the open set `Ω`, pointwise bounded on `Ω`, and around every `x ∈ Ω` satisfy a common Lipschitz
@@ -129,14 +129,14 @@ theorem exists_subseq_tendstoLocallyUniformlyOn_of_locally_lipschitz {X : Type*}
     (hlip : ∀ x ∈ Ω, ∃ ρ : ℝ, 0 < ρ ∧ ∃ L : ℝ, 0 ≤ L ∧
       ∀ n, ∀ z : X, dist z x < ρ → |u n z - u n x| ≤ L * dist z x) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ v : X → ℝ,
-      TendstoLocallyUniformlyOn (fun k => u (φ k)) v atTop Ω ∧ ContinuousOn v Ω := by
-  refine exists_subseq_tendstoLocallyUniformlyOn hΩ hcont hbdd fun x hx => ?_
+      TendstoLocallyUniformlyOn (fun k ↦ u (φ k)) v atTop Ω ∧ ContinuousOn v Ω := by
+  refine exists_subseq_tendstoLocallyUniformlyOn hΩ hcont hbdd fun x hx ↦ ?_
   rw [Metric.equicontinuousAt_iff_right]
   intro ε hε
   obtain ⟨ρ, hρ, L, hL, hLip⟩ := hlip x hx
   have hδ : 0 < min ρ (ε / (L + 1)) := lt_min hρ (by positivity)
   rw [Metric.eventually_nhds_iff]
-  refine ⟨min ρ (ε / (L + 1)), hδ, fun z hz n => ?_⟩
+  refine ⟨min ρ (ε / (L + 1)), hδ, fun z hz n ↦ ?_⟩
   have h1 := hLip n z (hz.trans_le (min_le_left _ _))
   have h2 : dist z x < ε / (L + 1) := hz.trans_le (min_le_right _ _)
   have h4 : L / (L + 1) < 1 := (div_lt_one (by positivity)).mpr (by linarith)

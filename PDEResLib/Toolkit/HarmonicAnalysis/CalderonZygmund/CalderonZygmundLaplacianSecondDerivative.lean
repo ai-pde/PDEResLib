@@ -12,7 +12,7 @@ Laplacian on `ℝⁿ = EuclideanSpace ℝ (Fin n)`,
   `‖∂ᵢ∂ⱼ v‖_{L^p(ℝⁿ)} ≤ C_CZ(n, p) ‖Δv‖_{L^p(ℝⁿ)}`   for every `v ∈ C²_c(ℝⁿ)`, `1 < p < ∞`,
 
 as the proposition `CZLaplacian.SecondDerivativeLp n p`, together with the coordinate Hessian
-`CZLaplacian.coordHessian v i j x = ∂ᵢ∂ⱼ v (x) = fderiv ℝ (fun y => fderiv ℝ v y eⱼ) x eᵢ` used to
+`CZLaplacian.coordHessian v i j x = ∂ᵢ∂ⱼ v (x) = fderiv ℝ (fun y ↦ fderiv ℝ v y eⱼ) x eᵢ` used to
 state it. The proposition is the exact form quoted by MIT 18.156 Spring 2016, Pset 5, Problem 1
 ("for every `1 < p < ∞` there is `C_CZ(n,p)` such that every `v ∈ C²_c(ℝⁿ)` satisfies
 `‖D²v‖_{L^p} ≤ C_CZ ‖Δv‖_{L^p}`").
@@ -39,11 +39,11 @@ namespace CZLaplacian
 
 variable {n : ℕ}
 
-/-- The coordinate Hessian entry `∂ᵢ∂ⱼ v (x) = fderiv ℝ (fun y => fderiv ℝ v y eⱼ) x eᵢ`
+/-- The coordinate Hessian entry `∂ᵢ∂ⱼ v (x) = fderiv ℝ (fun y ↦ fderiv ℝ v y eⱼ) x eᵢ`
 (`eᵢ = EuclideanSpace.single i 1`). -/
 noncomputable def coordHessian (v : EuclideanSpace ℝ (Fin n) → ℝ) (i j : Fin n)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
-  fderiv ℝ (fun y => fderiv ℝ v y (EuclideanSpace.single j 1)) x (EuclideanSpace.single i 1)
+  fderiv ℝ (fun y ↦ fderiv ℝ v y (EuclideanSpace.single j 1)) x (EuclideanSpace.single i 1)
 
 /-- The Laplacian as the trace of the coordinate Hessian: `Δv x = Σₖ ∂ₖ∂ₖ v (x)`. -/
 noncomputable def laplacianCoord (v : EuclideanSpace ℝ (Fin n) → ℝ)

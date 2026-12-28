@@ -137,13 +137,13 @@ theorem MemWkp.eLpNorm_sub_coneAverage_le {U : Opens E} {A : Set E} {f : E → F
   set g := hf.memLp.aestronglyMeasurable.mk f
   have hfg : f =ᵐ[μ.restrict U] g := hf.memLp.aestronglyMeasurable.ae_eq_mk
   have hg : MemWkp μ U p 1 g := hf.congr_ae hfg
-  have hBU : ∀ x ∈ A, ∀ y ∈ coneBall c r ρ, x + y ∈ U := fun x hx y hy =>
+  have hBU : ∀ x ∈ A, ∀ y ∈ coneBall c r ρ, x + y ∈ U := fun x hx y hy ↦
     hcone x hx (add_mem_finiteCone_of_mem_coneBall hρ hρh hy)
   -- the averages of `f` and `g` agree on `A`
   have havg : ∀ x ∈ A, coneAverage μ f c r ρ x = coneAverage μ g c r ρ x := by
     intro x hx
     have := ae_eq_comp_add_right_restrict (A := coneBall c r ρ) (h := x) hfg
-      (fun y hy => by rw [add_comm]; exact hBU x hx y hy)
+      (fun y hy ↦ by rw [add_comm]; exact hBU x hx y hy)
     simp only [coneAverage, setAverage_eq]
     congr 1
     refine integral_congr_ae ?_
@@ -156,8 +156,8 @@ theorem MemWkp.eLpNorm_sub_coneAverage_le {U : Opens E} {A : Set E} {f : E → F
     simp only [Pi.sub_apply, h₁, havg x h₂]
   rw [h₁, eLpNorm_congr_ae (weakFDeriv_congr_ae hfg)]
   refine PDEResLib.eLpNorm_sub_coneAverage_le hf.memLp.aestronglyMeasurable.stronglyMeasurable_mk hr hρ hA
-    (fun x hx => integrableOn_comp_add_of_memLp hf.memLp.aestronglyMeasurable.stronglyMeasurable_mk hp1 hg.memLp
-      (measure_coneBall_ne_top μ c r ρ) (hBU x hx)) hp1 hp fun y hy => ?_
+    (fun x hx ↦ integrableOn_comp_add_of_memLp hf.memLp.aestronglyMeasurable.stronglyMeasurable_mk hp1 hg.memLp
+      (measure_coneBall_ne_top μ c r ρ) (hBU x hx)) hp1 hp fun y hy ↦ ?_
   have hseg : ∀ x ∈ A, ∀ t ∈ Icc (0 : ℝ) 1, x + t • y ∈ U := by
     intro x hx t ht
     have hmem := (convex_insert_finiteCone x c h r).add_smul_sub_mem (mem_insert x _)
@@ -187,7 +187,7 @@ theorem exists_eLpNorm_restrict_le_of_forall_finiteCone_subset (c : E) {r h : �
     hpq (s := 1) hpqn
   set K : ℝ≥0∞ := ENNReal.ofReal (4 * (‖c‖ + r)) with hK_def
   refine ⟨C * (1 + K), ENNReal.mul_lt_top hC (ENNReal.add_lt_top.2 ⟨ENNReal.one_lt_top,
-    ENNReal.ofReal_lt_top⟩), fun U A f hA hAU hcone hf => ?_⟩
+    ENNReal.ofReal_lt_top⟩), fun U A f hA hAU hcone hf ↦ ?_⟩
   set D := eLpNorm (weakFDeriv μ U f) p (μ.restrict U)
   refine (hmain U A f (K * D) hA hAU hcone hf.memLp ?_).trans ?_
   · intro ρ hρ S k hS hSk
@@ -240,25 +240,25 @@ theorem exists_eLpNorm_restrict_le_of_coneConditionOn {h θ : ℝ} (hh : 0 < h) 
       eLpNorm f q (μ.restrict A) ≤
         C * (eLpNorm f p (μ.restrict U) + eLpNorm (weakFDeriv μ U f) p (μ.restrict U)) := by
   obtain ⟨D, -, hD⟩ := exists_finset_forall_coneConditionOn (E := E) hθ
-  have hfix := fun d : E => exists_eLpNorm_restrict_le_of_forall_finiteCone_subset μ F d
+  have hfix := fun d : E ↦ exists_eLpNorm_restrict_le_of_forall_finiteCone_subset μ F d
     (half_pos hθ) hh hp1 hp hpq hpqn
   choose Cd hCd hmain using hfix
-  refine ⟨∑ d ∈ D, Cd d, ENNReal.sum_lt_top.2 fun d _ => hCd d,
-    fun U A f hA hAU hcone hf => ?_⟩
-  set B : E → Set E := fun d => A ∩ {x | finiteCone x d h (θ / 2) ⊆ U}
-  have hB : A ⊆ ⋃ d ∈ D, B d := fun x hx => by
+  refine ⟨∑ d ∈ D, Cd d, ENNReal.sum_lt_top.2 fun d _ ↦ hCd d,
+    fun U A f hA hAU hcone hf ↦ ?_⟩
+  set B : E → Set E := fun d ↦ A ∩ {x | finiteCone x d h (θ / 2) ⊆ U}
+  have hB : A ⊆ ⋃ d ∈ D, B d := fun x hx ↦ by
     obtain ⟨d, hd, hxd⟩ := mem_iUnion₂.1 (hD U A h hcone hx)
     exact mem_iUnion₂.2 ⟨d, hd, hx, hxd⟩
   have hq1 : 1 ≤ q := hp1.trans hpq
   have hm : AEStronglyMeasurable f (μ.restrict A) :=
     hf.memLp.aestronglyMeasurable.mono_measure (Measure.restrict_mono hAU le_rfl)
   refine (eLpNorm_restrict_le_sum D B hB f hq1).trans ?_
-  refine (Finset.sum_le_sum fun i _ => le_rfl).trans ?_
+  refine (Finset.sum_le_sum fun i _ ↦ le_rfl).trans ?_
   rw [Finset.sum_mul]
-  refine Finset.sum_le_sum fun d _ => ?_
+  refine Finset.sum_le_sum fun d _ ↦ ?_
   exact hmain d U (B d) f
     (hA.inter (isClosed_setOf_finiteCone_subset (U : Set E) d h (θ / 2)).measurableSet)
-    (inter_subset_left.trans hAU) (fun x hx => hx.2) hf
+    (inter_subset_left.trans hAU) (fun x hx ↦ hx.2) hf
 
 /-- **`W^{1,p}(Ω) ↪ L^q(Ω)` on open sets with the cone condition**, `1 ≤ p < ∞`, `p ≤ q ≤ ∞`,
 `1/p - 1/n < 1/q`: there is `C < ∞` with `‖f‖_{L^q(Ω)} ≤ C (‖f‖_{Lᵖ(Ω)} + ‖Df‖_{Lᵖ(Ω)})` for
@@ -271,7 +271,7 @@ theorem HasConeCondition.exists_eLpNorm_le {Ω : Opens E} (hΩ : HasConeConditio
         C * (eLpNorm f p (μ.restrict Ω) + eLpNorm (weakFDeriv μ Ω f) p (μ.restrict Ω)) := by
   obtain ⟨h, θ, hh, hθ, hc⟩ := hΩ
   obtain ⟨C, hC, hmain⟩ := exists_eLpNorm_restrict_le_of_coneConditionOn μ F hh hθ hp1 hp hpq hpqn
-  exact ⟨C, hC, fun f hf => hmain Ω Ω f Ω.isOpen.measurableSet subset_rfl hc hf⟩
+  exact ⟨C, hC, fun f hf ↦ hmain Ω Ω f Ω.isOpen.measurableSet subset_rfl hc hf⟩
 
 /-- **`W^{1,p}(Ω) ↪ L^∞(Ω)` for `p > n` on open sets with the cone condition**: there is
 `C < ∞` with `‖f‖_{L^∞(Ω)} ≤ C (‖f‖_{Lᵖ(Ω)} + ‖Df‖_{Lᵖ(Ω)})` for all `f ∈ W^{1,p}(Ω; F)`,
@@ -282,11 +282,11 @@ theorem HasConeCondition.exists_eLpNorm_top_le {Ω : Opens E} (hΩ : HasConeCond
       eLpNorm f ⊤ (μ.restrict Ω) ≤
         C * (eLpNorm f p (μ.restrict Ω) + eLpNorm (weakFDeriv μ Ω f) p (μ.restrict Ω)) := by
   rcases (Ω : Set E).eq_empty_or_nonempty with hΩe | ⟨x, hx⟩
-  · exact ⟨1, ENNReal.one_lt_top, fun f _ => by simp [hΩe]⟩
+  · exact ⟨1, ENNReal.one_lt_top, fun f _ ↦ by simp [hΩe]⟩
   -- `Ω` is nonempty, so `E` is nontrivial
   obtain ⟨h, θ, -, -, hc⟩ := id hΩ
   obtain ⟨d, hd, -⟩ := hc x hx
-  have hnt : Nontrivial E := ⟨⟨d, 0, fun h0 => by simp [h0] at hd⟩⟩
+  have hnt : Nontrivial E := ⟨⟨d, 0, fun h0 ↦ by simp [h0] at hd⟩⟩
   have hn : (0 : ℝ) < finrank ℝ E := Nat.cast_pos.2 finrank_pos
   have hnP : (finrank ℝ E : ℝ) < p.toReal := by
     rw [← ENNReal.toReal_natCast]; exact ENNReal.toReal_strict_mono hp hnp
@@ -308,15 +308,15 @@ theorem measure_finiteCone_mul_enorm_le [Nontrivial E] {ψ : E → F} {U : Set E
   set K := finiteCone x d h θ
   have hKm : MeasurableSet K := (isOpen_finiteCone x d h θ).measurableSet
   have hstar : ∀ y ∈ insert x K, ∀ t ∈ Icc (0 : ℝ) 1, x + t • (y - x) ∈ insert x K :=
-    fun y hy t ht => (convex_insert_finiteCone x d h θ).add_smul_sub_mem (mem_insert x K) hy ht
+    fun y hy t ht ↦ (convex_insert_finiteCone x d h θ).add_smul_sub_mem (mem_insert x K) hy ht
   have hriesz := setLIntegral_enorm_sub_le_riesz_of_starShaped (μ := μ) hU hψ (hKm.insert x)
     (insert_subset hxU hK) hstar
-    (fun y hy => norm_sub_le_of_mem_insert_finiteCone hh.le hθ.le hy)
+    (fun y hy ↦ norm_sub_le_of_mem_insert_finiteCone hh.le hθ.le hy)
   rw [Measure.restrict_congr_set (insert_ae_eq_self x K)] at hriesz
-  have hm : AEMeasurable (fun y => ‖ψ y‖ₑ) (μ.restrict K) :=
+  have hm : AEMeasurable (fun y ↦ ‖ψ y‖ₑ) (μ.restrict K) :=
     ((hψ.continuousOn.mono hK).aestronglyMeasurable hKm).enorm
   calc μ K * ‖ψ x‖ₑ = ∫⁻ _ in K, ‖ψ x‖ₑ ∂μ := by rw [setLIntegral_const, mul_comm]
-    _ ≤ ∫⁻ y in K, (‖ψ y‖ₑ + ‖ψ y - ψ x‖ₑ) ∂μ := lintegral_mono fun y => by
+    _ ≤ ∫⁻ y in K, (‖ψ y‖ₑ + ‖ψ y - ψ x‖ₑ) ∂μ := lintegral_mono fun y ↦ by
           calc ‖ψ x‖ₑ = ‖ψ y - (ψ y - ψ x)‖ₑ := by rw [sub_sub_cancel]
             _ ≤ ‖ψ y‖ₑ + ‖ψ y - ψ x‖ₑ := enorm_sub_le
     _ = ∫⁻ y in K, ‖ψ y‖ₑ ∂μ + ∫⁻ y in K, ‖ψ y - ψ x‖ₑ ∂μ := lintegral_add_left' hm _
@@ -340,7 +340,7 @@ theorem HasConeCondition.exists_eLpNorm_le_enorm {Ω : Opens E}
     (hpqn : 1 / p.toReal - 1 / finrank ℝ E < 1 / q.toReal) {k : ℕ} (hk : 1 ≤ k) :
     ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ u : WkpSpace μ Ω p k F, eLpNorm u q (μ.restrict Ω) ≤ C * ‖u‖ₑ := by
   obtain ⟨C, hC, hmain⟩ := hΩ.exists_eLpNorm_le μ F Fact.out hp hpq hpqn
-  refine ⟨2 * C, ENNReal.mul_lt_top ENNReal.ofNat_lt_top hC, fun u => ?_⟩
+  refine ⟨2 * C, ENNReal.mul_lt_top ENNReal.ofNat_lt_top hC, fun u ↦ ?_⟩
   have h₀ : eLpNorm u p (μ.restrict Ω) ≤ ‖u‖ₑ := by
     have := WkpSpace.homogeneousWkpENorm_le_enorm u (Nat.zero_le k)
     rwa [homogeneousWkpENorm_zero_order] at this
@@ -348,7 +348,7 @@ theorem HasConeCondition.exists_eLpNorm_le_enorm {Ω : Opens E}
     refine le_trans ?_ (WkpSpace.homogeneousWkpENorm_le_enorm u hk)
     rw [eLpNorm_weakFDeriv,
       homogeneousWkpENorm_of_exists ⟨_, u.memWkp.hasWeakFTaylorSeriesUpTo.of_le hk⟩]
-    exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv hk).aestronglyMeasurable fun x =>
+    exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv hk).aestronglyMeasurable fun x ↦
       FrobeniusMultilinear.norm_le_norm_toFrobenius _
   calc eLpNorm u q (μ.restrict Ω)
       ≤ C * (eLpNorm u p (μ.restrict Ω) + eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω)) :=

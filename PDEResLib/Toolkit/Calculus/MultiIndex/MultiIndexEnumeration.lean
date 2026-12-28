@@ -30,7 +30,7 @@ variable {n : ℕ}
 
 /-- The finset of all multi-indices `α : Fin n → ℕ` with `|α| ≤ k`. -/
 def ofOrderLE (n k : ℕ) : Finset (Fin n → ℕ) :=
-  (range (k + 1)).biUnion fun m => (ofOrder m : Finset (Fin n → ℕ))
+  (range (k + 1)).biUnion fun m ↦ (ofOrder m : Finset (Fin n → ℕ))
 
 /-- `α ∈ ofOrderLE n k ↔ |α| ≤ k`. -/
 theorem mem_ofOrderLE {k : ℕ} {α : Fin n → ℕ} : α ∈ ofOrderLE n k ↔ order α ≤ k := by
@@ -63,7 +63,7 @@ theorem disjoint_ofOrderLE_ofOrder_succ (k : ℕ) :
 theorem card_ofOrder (m : ℕ) : #(ofOrder m : Finset (Fin n → ℕ)) = (n + m - 1).choose m := by
   classical
   have e : {α // α ∈ (ofOrder m : Finset (Fin n → ℕ))} ≃ Sym (Fin n) m :=
-    (Equiv.subtypeEquivRight fun α => by simp [mem_ofOrder, order]).trans
+    (Equiv.subtypeEquivRight fun α ↦ by simp [mem_ofOrder, order]).trans
       (Sym.equivNatSumOfFintype (Fin n) m).symm
   rw [card_eq_of_equiv_fintype e, Sym.card_sym_eq_choose, Fintype.card_fin]
 
@@ -81,7 +81,7 @@ theorem card_ofOrderLE (n k : ℕ) : #(ofOrderLE n k) = (n + k).choose k := by
 /-- The canonical list of coordinate directions of `D^α = ∂₀^{α₀} ⋯ ∂_{n-1}^{α_{n-1}}`:
 `αᵢ` copies of `i`, in increasing order of `i`. -/
 def toList (α : Fin n → ℕ) : List (Fin n) :=
-  (List.finRange n).flatMap fun i => List.replicate (α i) i
+  (List.finRange n).flatMap fun i ↦ List.replicate (α i) i
 
 @[simp] theorem length_toList (α : Fin n → ℕ) : (toList α).length = order α := by
   simp [toList, List.length_flatMap, order, Fin.sum_univ_def]
@@ -95,7 +95,7 @@ theorem count_toList (α : Fin n → ℕ) (i : Fin n) : (toList α).count i = α
 /-- The canonical ordered tuple of coordinate directions of `D^α`, as a function
 `Fin |α| → Fin n`: `toTuple α = (0, …, 0, 1, …, 1, …)` with `αᵢ` copies of `i`. -/
 def toTuple (α : Fin n → ℕ) : Fin (order α) → Fin n :=
-  fun j => (toList α).get (Fin.cast (length_toList α).symm j)
+  fun j ↦ (toList α).get (Fin.cast (length_toList α).symm j)
 
 theorem toTuple_apply (α : Fin n → ℕ) (j : Fin (order α)) :
     toTuple α j = (toList α).get (Fin.cast (length_toList α).symm j) := rfl

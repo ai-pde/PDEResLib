@@ -29,7 +29,7 @@ theorem isOpen_openCube (a : ℝ) : IsOpen (openCube n a) := by
   have : openCube n a = ⋂ i, {y : EuclideanSpace ℝ (Fin n) | |y i| < a} := by
     ext y; simp [openCube]
   rw [this]
-  exact isOpen_iInter_of_finite fun i =>
+  exact isOpen_iInter_of_finite fun i ↦
     isOpen_lt (continuous_abs.comp (PiLp.continuous_apply 2 _ i)) continuous_const
 
 theorem isClosed_closedCube (a : ℝ) :
@@ -38,28 +38,28 @@ theorem isClosed_closedCube (a : ℝ) :
       ⋂ i, {y : EuclideanSpace ℝ (Fin n) | |y i| ≤ a} := by
     ext y; simp
   rw [this]
-  exact isClosed_iInter fun i =>
+  exact isClosed_iInter fun i ↦
     isClosed_le (continuous_abs.comp (PiLp.continuous_apply 2 _ i)) continuous_const
 
 theorem closure_openCube_subset (a : ℝ) :
     closure (openCube n a) ⊆ {y : EuclideanSpace ℝ (Fin n) | ∀ i, |y i| ≤ a} :=
-  closure_minimal (fun _ hy i => (hy i).le) (isClosed_closedCube a)
+  closure_minimal (fun _ hy i ↦ (hy i).le) (isClosed_closedCube a)
 
 /-- On the closed cube `‖y‖² ≤ n a²`. -/
 theorem norm_sq_le_of_forall_abs_le {a : ℝ} {y : EuclideanSpace ℝ (Fin n)}
     (hy : ∀ i, |y i| ≤ a) : ‖y‖ ^ 2 ≤ (n : ℝ) * a ^ 2 := by
   rw [EuclideanSpace.real_norm_sq_eq]
   calc ∑ i, y i ^ 2 ≤ ∑ _i : Fin n, a ^ 2 := by
-        refine Finset.sum_le_sum fun i _ => ?_
+        refine Finset.sum_le_sum fun i _ ↦ ?_
         have := hy i
         nlinarith [abs_nonneg (y i), sq_abs (y i)]
     _ = (n : ℝ) * a ^ 2 := by simp
 
 theorem isBounded_openCube (a : ℝ) : Bornology.IsBounded (openCube n a) := by
   refine (Metric.isBounded_closedBall (x := (0 : EuclideanSpace ℝ (Fin n)))
-    (r := Real.sqrt ((n : ℝ) * a ^ 2))).subset fun y hy => ?_
+    (r := Real.sqrt ((n : ℝ) * a ^ 2))).subset fun y hy ↦ ?_
   rw [Metric.mem_closedBall, dist_zero_right]
-  exact Real.le_sqrt_of_sq_le (norm_sq_le_of_forall_abs_le fun i => (hy i).le)
+  exact Real.le_sqrt_of_sq_le (norm_sq_le_of_forall_abs_le fun i ↦ (hy i).le)
 
 /-- **Boundary of the cube**: a point of `closure (openCube n a) \ openCube n a` has all
 coordinates in `[-a, a]` and some coordinate of absolute value exactly `a`. -/
@@ -70,7 +70,7 @@ theorem mem_frontier_openCube {a : ℝ} {y : EuclideanSpace ℝ (Fin n)}
   refine ⟨h1, ?_⟩
   by_contra h
   push Not at h
-  exact hy.2 fun i => lt_of_le_of_ne (h1 i) (h i)
+  exact hy.2 fun i ↦ lt_of_le_of_ne (h1 i) (h i)
 
 /-- On the boundary of the cube, `a² ≤ ‖y‖² ≤ n a²`. -/
 theorem norm_sq_bounds_of_mem_frontier_openCube {a : ℝ} {y : EuclideanSpace ℝ (Fin n)}

@@ -62,7 +62,7 @@ def conv (a b : (d → ℤ) → ℂ) (k : d → ℤ) : ℂ := ∑' m, a m * b (k
 def l1norm (a : (d → ℤ) → ℂ) : ℝ := ∑' k, ‖a k‖
 
 /-- The `ℓ¹` norm is nonnegative. -/
-theorem l1norm_nonneg (a : (d → ℤ) → ℂ) : 0 ≤ l1norm a := tsum_nonneg fun _ => norm_nonneg _
+theorem l1norm_nonneg (a : (d → ℤ) → ℂ) : 0 ≤ l1norm a := tsum_nonneg fun _ ↦ norm_nonneg _
 
 /-! #### Translations and Young's inequality in `ℓᵖ(ℤᵈ; ℝ)` -/
 
@@ -71,30 +71,30 @@ section Young
 variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
 /-- Translation `g ↦ g(· − m)` on `ℓᵖ(ℤᵈ; ℝ)`. -/
-private def shiftLp (hp : 0 < p.toReal) (m : d → ℤ) (g : lp (fun _ : d → ℤ => ℝ) p) :
-    lp (fun _ : d → ℤ => ℝ) p :=
-  ⟨fun j => g (j - m), (memℓp_gen_iff hp).2
+private def shiftLp (hp : 0 < p.toReal) (m : d → ℤ) (g : lp (fun _ : d → ℤ ↦ ℝ) p) :
+    lp (fun _ : d → ℤ ↦ ℝ) p :=
+  ⟨fun j ↦ g (j - m), (memℓp_gen_iff hp).2
     ((Equiv.subRight m).summable_iff.2 ((memℓp_gen_iff hp).1 g.2))⟩
 
 omit [Fact (1 ≤ p)] in
-private theorem norm_shiftLp (hp : 0 < p.toReal) (m : d → ℤ) (g : lp (fun _ : d → ℤ => ℝ) p) :
+private theorem norm_shiftLp (hp : 0 < p.toReal) (m : d → ℤ) (g : lp (fun _ : d → ℤ ↦ ℝ) p) :
     ‖shiftLp hp m g‖ = ‖g‖ := by
   rw [lp.norm_eq_tsum_rpow hp, lp.norm_eq_tsum_rpow hp]
   congr 1
-  exact (Equiv.subRight m).tsum_eq (fun j => ‖g j‖ ^ p.toReal)
+  exact (Equiv.subRight m).tsum_eq (fun j ↦ ‖g j‖ ^ p.toReal)
 
 /-- Young's inequality `ℓ¹ ⋆ ℓᵖ ⊂ ℓᵖ` for real sequences (Minkowski for the `ℓᵖ`-valued series
 `Σₘ f(m) g(· − m)`). -/
 private theorem exists_hasSum_conv_norm_le (hp : 0 < p.toReal) {f : (d → ℤ) → ℝ}
-    (hf : Summable fun m => ‖f m‖)
-    (g : lp (fun _ : d → ℤ => ℝ) p) :
-    ∃ Y : lp (fun _ : d → ℤ => ℝ) p, (∀ k, HasSum (fun m => f m * g (k - m)) (Y k)) ∧
+    (hf : Summable fun m ↦ ‖f m‖)
+    (g : lp (fun _ : d → ℤ ↦ ℝ) p) :
+    ∃ Y : lp (fun _ : d → ℤ ↦ ℝ) p, (∀ k, HasSum (fun m ↦ f m * g (k - m)) (Y k)) ∧
       ‖Y‖ ≤ (∑' m, ‖f m‖) * ‖g‖ := by
-  have hn : Summable fun m => ‖f m • shiftLp hp m g‖ := by
+  have hn : Summable fun m ↦ ‖f m • shiftLp hp m g‖ := by
     simpa only [norm_smul, norm_shiftLp] using hf.mul_right ‖g‖
-  refine ⟨∑' m, f m • shiftLp hp m g, fun k => ?_, ?_⟩
-  · exact hn.of_norm.hasSum.map (lp.evalCLM ℝ (fun _ : d → ℤ => ℝ) p k)
-      (lp.evalCLM ℝ (fun _ : d → ℤ => ℝ) p k).continuous
+  refine ⟨∑' m, f m • shiftLp hp m g, fun k ↦ ?_, ?_⟩
+  · exact hn.of_norm.hasSum.map (lp.evalCLM ℝ (fun _ : d → ℤ ↦ ℝ) p k)
+      (lp.evalCLM ℝ (fun _ : d → ℤ ↦ ℝ) p k).continuous
   · calc ‖∑' m, f m • shiftLp hp m g‖ ≤ ∑' m, ‖f m • shiftLp hp m g‖ := norm_tsum_le_tsum_norm hn
       _ = (∑' m, ‖f m‖) * ‖g‖ := by
         simp only [norm_smul, norm_shiftLp]
@@ -102,117 +102,117 @@ private theorem exists_hasSum_conv_norm_le (hp : 0 < p.toReal) {f : (d → ℤ) 
 
 end Young
 
-private theorem hasSum_sq_l2 (Y : lp (fun _ : d → ℤ => ℝ) 2) :
-    HasSum (fun k => Y k ^ 2) (‖Y‖ ^ 2) := by
+private theorem hasSum_sq_l2 (Y : lp (fun _ : d → ℤ ↦ ℝ) 2) :
+    HasSum (fun k ↦ Y k ^ 2) (‖Y‖ ^ 2) := by
   simpa only [ENNReal.toReal_ofNat, Real.rpow_two, Real.norm_eq_abs, sq_abs] using
     lp.hasSum_norm (p := 2) (by norm_num) Y
 
-private theorem hasSum_abs_l1 (Y : lp (fun _ : d → ℤ => ℝ) 1) : HasSum (fun k => |Y k|) ‖Y‖ := by
+private theorem hasSum_abs_l1 (Y : lp (fun _ : d → ℤ ↦ ℝ) 1) : HasSum (fun k ↦ |Y k|) ‖Y‖ := by
   simpa only [ENNReal.toReal_one, Real.rpow_one, Real.norm_eq_abs] using
     lp.hasSum_norm (p := 1) (by norm_num) Y
 
 /-- A real square-summable sequence as an element of `ℓ²`. -/
-private def l2R (h : (d → ℤ) → ℝ) (hh : Summable fun k => h k ^ 2) : lp (fun _ : d → ℤ => ℝ) 2 :=
+private def l2R (h : (d → ℤ) → ℝ) (hh : Summable fun k ↦ h k ^ 2) : lp (fun _ : d → ℤ ↦ ℝ) 2 :=
   ⟨h, (memℓp_gen_iff (by norm_num)).2 (by
     simpa only [ENNReal.toReal_ofNat, Real.rpow_two, Real.norm_eq_abs, sq_abs] using hh)⟩
 
 /-- A real summable sequence as an element of `ℓ¹`. -/
-private def l1R (h : (d → ℤ) → ℝ) (hh : Summable fun k => ‖h k‖) : lp (fun _ : d → ℤ => ℝ) 1 :=
+private def l1R (h : (d → ℤ) → ℝ) (hh : Summable fun k ↦ ‖h k‖) : lp (fun _ : d → ℤ ↦ ℝ) 1 :=
   ⟨h, (memℓp_gen_iff (by norm_num)).2 (by simpa only [ENNReal.toReal_one, Real.rpow_one] using hh)⟩
 
-private theorem norm_l2R (h : (d → ℤ) → ℝ) (hh : Summable fun k => h k ^ 2) :
+private theorem norm_l2R (h : (d → ℤ) → ℝ) (hh : Summable fun k ↦ h k ^ 2) :
     ‖l2R h hh‖ = Real.sqrt (∑' k, h k ^ 2) := by
   rw [← Real.sqrt_sq (norm_nonneg (l2R h hh)), ← (hasSum_sq_l2 _).tsum_eq]
   rfl
 
-private theorem norm_l1R (h : (d → ℤ) → ℝ) (hh : Summable fun k => ‖h k‖) :
+private theorem norm_l1R (h : (d → ℤ) → ℝ) (hh : Summable fun k ↦ ‖h k‖) :
     ‖l1R h hh‖ = ∑' k, ‖h k‖ :=
   (hasSum_abs_l1 (l1R h hh)).tsum_eq.symm
 
 private theorem summable_norm_mul_shift_of_bdd {a b : (d → ℤ) → ℂ} {C : ℝ}
-    (ha : Summable fun k => ‖a k‖) (hb : ∀ j, ‖b j‖ ≤ C) (k : d → ℤ) :
-    Summable fun m => ‖a m * b (k - m)‖ :=
-  Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
-    (fun m => by rw [norm_mul]; exact mul_le_mul_of_nonneg_left (hb _) (norm_nonneg _))
+    (ha : Summable fun k ↦ ‖a k‖) (hb : ∀ j, ‖b j‖ ≤ C) (k : d → ℤ) :
+    Summable fun m ↦ ‖a m * b (k - m)‖ :=
+  Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _)
+    (fun m ↦ by rw [norm_mul]; exact mul_le_mul_of_nonneg_left (hb _) (norm_nonneg _))
     (ha.mul_right C)
 
-private theorem summable_sq_of_summable_norm {a : (d → ℤ) → ℂ} (ha : Summable fun k => ‖a k‖) :
-    Summable fun k => ‖a k‖ ^ 2 :=
-  Summable.of_nonneg_of_le (fun _ => sq_nonneg _)
-    (fun k => by
+private theorem summable_sq_of_summable_norm {a : (d → ℤ) → ℂ} (ha : Summable fun k ↦ ‖a k‖) :
+    Summable fun k ↦ ‖a k‖ ^ 2 :=
+  Summable.of_nonneg_of_le (fun _ ↦ sq_nonneg _)
+    (fun k ↦ by
       rw [sq]
-      exact mul_le_mul_of_nonneg_left (ha.le_tsum k fun _ _ => norm_nonneg _) (norm_nonneg _))
+      exact mul_le_mul_of_nonneg_left (ha.le_tsum k fun _ _ ↦ norm_nonneg _) (norm_nonneg _))
     (ha.mul_right _)
 
 private theorem norm_conv_le_of_hasSum {a b : (d → ℤ) → ℂ} {k : d → ℤ} {y : ℝ}
-    (h : HasSum (fun m => ‖a m‖ * ‖b (k - m)‖) y) : ‖conv a b k‖ ≤ y := by
-  have hs : Summable fun m => ‖a m * b (k - m)‖ := by simpa only [norm_mul] using h.summable
+    (h : HasSum (fun m ↦ ‖a m‖ * ‖b (k - m)‖) y) : ‖conv a b k‖ ≤ y := by
+  have hs : Summable fun m ↦ ‖a m * b (k - m)‖ := by simpa only [norm_mul] using h.summable
   calc ‖conv a b k‖ ≤ ∑' m, ‖a m * b (k - m)‖ := norm_tsum_le_tsum_norm hs
     _ = y := by simpa only [norm_mul] using h.tsum_eq
 
 /-- For `a ∈ ℓ¹` and `b ∈ ℓ²` the series defining `(a ⋆ b)(k)` converges absolutely. -/
-theorem summable_norm_mul_shift {a b : (d → ℤ) → ℂ} (ha : Summable fun k => ‖a k‖)
-    (hb : Summable fun k => ‖b k‖ ^ 2) (k : d → ℤ) : Summable fun m => ‖a m * b (k - m)‖ := by
-  refine summable_norm_mul_shift_of_bdd ha (C := 1 + ∑' j, ‖b j‖ ^ 2) (fun j => ?_) k
-  have h1 : ‖b j‖ ^ 2 ≤ ∑' j, ‖b j‖ ^ 2 := hb.le_tsum j fun _ _ => sq_nonneg _
+theorem summable_norm_mul_shift {a b : (d → ℤ) → ℂ} (ha : Summable fun k ↦ ‖a k‖)
+    (hb : Summable fun k ↦ ‖b k‖ ^ 2) (k : d → ℤ) : Summable fun m ↦ ‖a m * b (k - m)‖ := by
+  refine summable_norm_mul_shift_of_bdd ha (C := 1 + ∑' j, ‖b j‖ ^ 2) (fun j ↦ ?_) k
+  have h1 : ‖b j‖ ^ 2 ≤ ∑' j, ‖b j‖ ^ 2 := hb.le_tsum j fun _ _ ↦ sq_nonneg _
   nlinarith [sq_nonneg (‖b j‖ - 1), norm_nonneg (b j)]
 
 private theorem summable_sq_conv_and_tsum_sq_conv_le {a b : (d → ℤ) → ℂ}
-    (ha : Summable fun k => ‖a k‖)
-    (hb : Summable fun k => ‖b k‖ ^ 2) :
-    Summable (fun k => ‖conv a b k‖ ^ 2) ∧
+    (ha : Summable fun k ↦ ‖a k‖)
+    (hb : Summable fun k ↦ ‖b k‖ ^ 2) :
+    Summable (fun k ↦ ‖conv a b k‖ ^ 2) ∧
       ∑' k, ‖conv a b k‖ ^ 2 ≤ l1norm a ^ 2 * ∑' k, ‖b k‖ ^ 2 := by
-  have ha' : Summable fun m => ‖‖a m‖‖ := by simpa only [norm_norm] using ha
+  have ha' : Summable fun m ↦ ‖‖a m‖‖ := by simpa only [norm_norm] using ha
   obtain ⟨Y, hY, hYn⟩ :=
-    exists_hasSum_conv_norm_le (p := 2) (by norm_num) ha' (l2R (fun k => ‖b k‖) hb)
+    exists_hasSum_conv_norm_le (p := 2) (by norm_num) ha' (l2R (fun k ↦ ‖b k‖) hb)
   simp only [norm_norm, norm_l2R] at hYn
-  have hle : ∀ k, ‖conv a b k‖ ^ 2 ≤ Y k ^ 2 := fun k =>
+  have hle : ∀ k, ‖conv a b k‖ ^ 2 ≤ Y k ^ 2 := fun k ↦
     pow_le_pow_left₀ (norm_nonneg _) (norm_conv_le_of_hasSum (hY k)) 2
   have hS := hasSum_sq_l2 Y
-  have hsum : Summable fun k => ‖conv a b k‖ ^ 2 :=
-    Summable.of_nonneg_of_le (fun _ => sq_nonneg _) hle hS.summable
+  have hsum : Summable fun k ↦ ‖conv a b k‖ ^ 2 :=
+    Summable.of_nonneg_of_le (fun _ ↦ sq_nonneg _) hle hS.summable
   refine ⟨hsum, ?_⟩
   calc ∑' k, ‖conv a b k‖ ^ 2 ≤ ‖Y‖ ^ 2 := hasSum_le hle hsum.hasSum hS
     _ ≤ (l1norm a * Real.sqrt (∑' k, ‖b k‖ ^ 2)) ^ 2 :=
         pow_le_pow_left₀ (norm_nonneg _) hYn 2
     _ = l1norm a ^ 2 * ∑' k, ‖b k‖ ^ 2 := by
-        rw [mul_pow, Real.sq_sqrt (tsum_nonneg fun _ => sq_nonneg _)]
+        rw [mul_pow, Real.sq_sqrt (tsum_nonneg fun _ ↦ sq_nonneg _)]
 
 /-- **Young's inequality** `ℓ¹ ⋆ ℓ² ⊂ ℓ²`, summability. -/
-theorem summable_sq_conv {a b : (d → ℤ) → ℂ} (ha : Summable fun k => ‖a k‖)
-    (hb : Summable fun k => ‖b k‖ ^ 2) : Summable fun k => ‖conv a b k‖ ^ 2 :=
+theorem summable_sq_conv {a b : (d → ℤ) → ℂ} (ha : Summable fun k ↦ ‖a k‖)
+    (hb : Summable fun k ↦ ‖b k‖ ^ 2) : Summable fun k ↦ ‖conv a b k‖ ^ 2 :=
   (summable_sq_conv_and_tsum_sq_conv_le ha hb).1
 
 /-- **Young's inequality** `‖a ⋆ b‖²_{ℓ²} ≤ ‖a‖²_{ℓ¹} ‖b‖²_{ℓ²}`. -/
-theorem tsum_sq_conv_le {a b : (d → ℤ) → ℂ} (ha : Summable fun k => ‖a k‖)
-    (hb : Summable fun k => ‖b k‖ ^ 2) :
+theorem tsum_sq_conv_le {a b : (d → ℤ) → ℂ} (ha : Summable fun k ↦ ‖a k‖)
+    (hb : Summable fun k ↦ ‖b k‖ ^ 2) :
     ∑' k, ‖conv a b k‖ ^ 2 ≤ l1norm a ^ 2 * ∑' k, ‖b k‖ ^ 2 :=
   (summable_sq_conv_and_tsum_sq_conv_le ha hb).2
 
 private theorem summable_norm_conv_and_l1norm_conv_le {a b : (d → ℤ) → ℂ}
-    (ha : Summable fun k => ‖a k‖)
-    (hb : Summable fun k => ‖b k‖) :
-    Summable (fun k => ‖conv a b k‖) ∧ l1norm (conv a b) ≤ l1norm a * l1norm b := by
-  have ha' : Summable fun m => ‖‖a m‖‖ := by simpa only [norm_norm] using ha
-  have hb' : Summable fun m => ‖‖b m‖‖ := by simpa only [norm_norm] using hb
+    (ha : Summable fun k ↦ ‖a k‖)
+    (hb : Summable fun k ↦ ‖b k‖) :
+    Summable (fun k ↦ ‖conv a b k‖) ∧ l1norm (conv a b) ≤ l1norm a * l1norm b := by
+  have ha' : Summable fun m ↦ ‖‖a m‖‖ := by simpa only [norm_norm] using ha
+  have hb' : Summable fun m ↦ ‖‖b m‖‖ := by simpa only [norm_norm] using hb
   obtain ⟨Y, hY, hYn⟩ :=
-    exists_hasSum_conv_norm_le (p := 1) (by norm_num) ha' (l1R (fun k => ‖b k‖) hb')
+    exists_hasSum_conv_norm_le (p := 1) (by norm_num) ha' (l1R (fun k ↦ ‖b k‖) hb')
   simp only [norm_norm, norm_l1R] at hYn
-  have hle : ∀ k, ‖conv a b k‖ ≤ |Y k| := fun k =>
+  have hle : ∀ k, ‖conv a b k‖ ≤ |Y k| := fun k ↦
     (norm_conv_le_of_hasSum (hY k)).trans (le_abs_self _)
   have hS := hasSum_abs_l1 Y
-  have hsum : Summable fun k => ‖conv a b k‖ :=
-    Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hle hS.summable
+  have hsum : Summable fun k ↦ ‖conv a b k‖ :=
+    Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) hle hS.summable
   exact ⟨hsum, (hasSum_le hle hsum.hasSum hS).trans hYn⟩
 
 /-- **Young's inequality** `ℓ¹ ⋆ ℓ¹ ⊂ ℓ¹`, summability. -/
-theorem summable_norm_conv {a b : (d → ℤ) → ℂ} (ha : Summable fun k => ‖a k‖)
-    (hb : Summable fun k => ‖b k‖) : Summable fun k => ‖conv a b k‖ :=
+theorem summable_norm_conv {a b : (d → ℤ) → ℂ} (ha : Summable fun k ↦ ‖a k‖)
+    (hb : Summable fun k ↦ ‖b k‖) : Summable fun k ↦ ‖conv a b k‖ :=
   (summable_norm_conv_and_l1norm_conv_le ha hb).1
 
 /-- **Young's inequality** `‖a ⋆ b‖_{ℓ¹} ≤ ‖a‖_{ℓ¹} ‖b‖_{ℓ¹}`. -/
-theorem l1norm_conv_le {a b : (d → ℤ) → ℂ} (ha : Summable fun k => ‖a k‖)
-    (hb : Summable fun k => ‖b k‖) : l1norm (conv a b) ≤ l1norm a * l1norm b :=
+theorem l1norm_conv_le {a b : (d → ℤ) → ℂ} (ha : Summable fun k ↦ ‖a k‖)
+    (hb : Summable fun k ↦ ‖b k‖) : l1norm (conv a b) ≤ l1norm a * l1norm b :=
   (summable_norm_conv_and_l1norm_conv_le ha hb).2
 
 /-- Convolution is commutative (the reindexing `m ↦ k − m`; no summability is needed, since
@@ -220,17 +220,17 @@ theorem l1norm_conv_le {a b : (d → ℤ) → ℂ} (ha : Summable fun k => ‖a 
 theorem conv_comm (a b : (d → ℤ) → ℂ) : conv a b = conv b a := by
   funext k
   rw [conv, conv, ← (Equiv.subLeft k).tsum_eq]
-  refine tsum_congr fun j => ?_
+  refine tsum_congr fun j ↦ ?_
   simp only [Equiv.subLeft_apply, sub_sub_cancel, mul_comm]
 
 private theorem conv_add_left {a a' b : (d → ℤ) → ℂ} {k : d → ℤ}
-    (h1 : Summable fun m => ‖a m * b (k - m)‖) (h2 : Summable fun m => ‖a' m * b (k - m)‖) :
+    (h1 : Summable fun m ↦ ‖a m * b (k - m)‖) (h2 : Summable fun m ↦ ‖a' m * b (k - m)‖) :
     conv (a + a') b k = conv a b k + conv a' b k := by
   simp only [conv, Pi.add_apply, add_mul]
   exact h1.of_norm.tsum_add h2.of_norm
 
 private theorem conv_add_right {a b b' : (d → ℤ) → ℂ} {k : d → ℤ}
-    (h1 : Summable fun m => ‖a m * b (k - m)‖) (h2 : Summable fun m => ‖a m * b' (k - m)‖) :
+    (h1 : Summable fun m ↦ ‖a m * b (k - m)‖) (h2 : Summable fun m ↦ ‖a m * b' (k - m)‖) :
     conv a (b + b') k = conv a b k + conv a b' k := by
   simp only [conv, Pi.add_apply, mul_add]
   exact h1.of_norm.tsum_add h2.of_norm
@@ -242,7 +242,7 @@ private theorem conv_smul_left (c : ℂ) (a b : (d → ℤ) → ℂ) (k : d → 
 private theorem conv_smul_right (c : ℂ) (a b : (d → ℤ) → ℂ) (k : d → ℤ) :
     conv a (c • b) k = c * conv a b k := by
   simp only [conv, Pi.smul_apply, smul_eq_mul, ← tsum_mul_left]
-  exact tsum_congr fun m => by ring
+  exact tsum_congr fun m ↦ by ring
 
 end Convolution
 
@@ -265,24 +265,24 @@ private theorem sq_rpow_bracket_mul (k : d → ℤ) (s x : ℝ) :
 
 /-- The weighted sequence `k ↦ ⟨k⟩ˢ |a(k)|` in `ℓ²`, of norm `wnorm s a`. -/
 private theorem exists_weighted_l2 (s : ℝ) {a : (d → ℤ) → ℂ}
-    (has : Summable fun k => bracket k ^ (2 * s) * ‖a k‖ ^ 2) :
-    ∃ g : lp (fun _ : d → ℤ => ℝ) 2, (∀ k, g k = bracket k ^ s * ‖a k‖) ∧ ‖g‖ = wnorm s a := by
-  have hh : Summable fun k => (bracket k ^ s * ‖a k‖) ^ 2 := by
+    (has : Summable fun k ↦ bracket k ^ (2 * s) * ‖a k‖ ^ 2) :
+    ∃ g : lp (fun _ : d → ℤ ↦ ℝ) 2, (∀ k, g k = bracket k ^ s * ‖a k‖) ∧ ‖g‖ = wnorm s a := by
+  have hh : Summable fun k ↦ (bracket k ^ s * ‖a k‖) ^ 2 := by
     simpa only [sq_rpow_bracket_mul] using has
-  refine ⟨l2R _ hh, fun k => rfl, ?_⟩
+  refine ⟨l2R _ hh, fun k ↦ rfl, ?_⟩
   rw [norm_l2R, wnorm]
   simp only [sq_rpow_bracket_mul]
 
 /-- The tame estimate, squared. -/
 private theorem tame_aux {s : ℝ} (hs : 0 ≤ s) {a b : (d → ℤ) → ℂ}
-    (ha : Summable fun k => ‖a k‖) (hb : Summable fun k => ‖b k‖)
-    (has : Summable fun k => bracket k ^ (2 * s) * ‖a k‖ ^ 2)
-    (hbs : Summable fun k => bracket k ^ (2 * s) * ‖b k‖ ^ 2) :
-    Summable (fun k => bracket k ^ (2 * s) * ‖conv a b k‖ ^ 2) ∧
+    (ha : Summable fun k ↦ ‖a k‖) (hb : Summable fun k ↦ ‖b k‖)
+    (has : Summable fun k ↦ bracket k ^ (2 * s) * ‖a k‖ ^ 2)
+    (hbs : Summable fun k ↦ bracket k ^ (2 * s) * ‖b k‖ ^ 2) :
+    Summable (fun k ↦ bracket k ^ (2 * s) * ‖conv a b k‖ ^ 2) ∧
       ∑' k, bracket k ^ (2 * s) * ‖conv a b k‖ ^ 2
         ≤ (2 ^ s * (l1norm a * wnorm s b + wnorm s a * l1norm b)) ^ 2 := by
-  have ha' : Summable fun m => ‖‖a m‖‖ := by simpa only [norm_norm] using ha
-  have hb' : Summable fun m => ‖‖b m‖‖ := by simpa only [norm_norm] using hb
+  have ha' : Summable fun m ↦ ‖‖a m‖‖ := by simpa only [norm_norm] using ha
+  have hb' : Summable fun m ↦ ‖‖b m‖‖ := by simpa only [norm_norm] using hb
   obtain ⟨gA, hgA, hgAn⟩ := exists_weighted_l2 s has
   obtain ⟨gB, hgB, hgBn⟩ := exists_weighted_l2 s hbs
   -- `Q = |a| ⋆ ⟨·⟩ˢ|b|`, `P = |b| ⋆ ⟨·⟩ˢ|a|`
@@ -291,13 +291,13 @@ private theorem tame_aux {s : ℝ} (hs : 0 ≤ s) {a b : (d → ℤ) → ℂ}
   simp only [norm_norm] at hQn hPn
   have hpt : ∀ k, bracket k ^ s * ‖conv a b k‖ ≤ 2 ^ s * (P k + Q k) := by
     intro k
-    have hP' : HasSum (fun m => bracket m ^ s * ‖a m‖ * ‖b (k - m)‖) (P k) := by
+    have hP' : HasSum (fun m ↦ bracket m ^ s * ‖a m‖ * ‖b (k - m)‖) (P k) := by
       have := (Equiv.subLeft k).hasSum_iff.2 (hP k)
       convert this using 1
       funext m
       simp only [Function.comp_apply, Equiv.subLeft_apply, sub_sub_cancel, hgA]
       ring
-    have hQ' : HasSum (fun m => ‖a m‖ * (bracket (k - m) ^ s * ‖b (k - m)‖)) (Q k) := by
+    have hQ' : HasSum (fun m ↦ ‖a m‖ * (bracket (k - m) ^ s * ‖b (k - m)‖)) (Q k) := by
       simpa only [hgB] using hQ k
     have hsum := (hP'.add hQ').mul_left (2 ^ s)
     have hle : ∀ m, bracket k ^ s * ‖a m * b (k - m)‖ ≤ 2 ^ s *
@@ -310,26 +310,26 @@ private theorem tame_aux {s : ℝ} (hs : 0 ≤ s) {a b : (d → ℤ) → ℂ}
           ≤ 2 ^ s * (bracket m ^ s + bracket (k - m) ^ s) * (‖a m‖ * ‖b (k - m)‖) :=
             mul_le_mul_of_nonneg_right h h0
         _ = _ := by ring
-    have hs1 : Summable fun m => bracket k ^ s * ‖a m * b (k - m)‖ :=
-      Summable.of_nonneg_of_le (fun m => by have := rpow_bracket_pos k s; positivity) hle
+    have hs1 : Summable fun m ↦ bracket k ^ s * ‖a m * b (k - m)‖ :=
+      Summable.of_nonneg_of_le (fun m ↦ by have := rpow_bracket_pos k s; positivity) hle
         hsum.summable
     have h1 : 1 ≤ bracket k ^ s := Real.one_le_rpow (one_le_bracket k) hs
-    have hs0 : Summable fun m => ‖a m * b (k - m)‖ :=
-      Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
-        (fun m => le_mul_of_one_le_left (norm_nonneg _) h1) hs1
+    have hs0 : Summable fun m ↦ ‖a m * b (k - m)‖ :=
+      Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _)
+        (fun m ↦ le_mul_of_one_le_left (norm_nonneg _) h1) hs1
     calc bracket k ^ s * ‖conv a b k‖ ≤ bracket k ^ s * ∑' m, ‖a m * b (k - m)‖ :=
           mul_le_mul_of_nonneg_left (norm_tsum_le_tsum_norm hs0) (rpow_bracket_pos k s).le
       _ = ∑' m, bracket k ^ s * ‖a m * b (k - m)‖ := tsum_mul_left.symm
       _ ≤ 2 ^ s * (P k + Q k) := hasSum_le hle hs1.hasSum hsum
   set R := P + Q
-  have hR : ∀ k, R k = P k + Q k := fun k => rfl
+  have hR : ∀ k, R k = P k + Q k := fun k ↦ rfl
   have hle : ∀ k, bracket k ^ (2 * s) * ‖conv a b k‖ ^ 2 ≤ (2 ^ s) ^ 2 * R k ^ 2 := by
     intro k
     rw [← sq_rpow_bracket_mul, hR, ← mul_pow]
     exact pow_le_pow_left₀ (by have := rpow_bracket_pos k s; positivity) (hpt k) 2
   have hS := (hasSum_sq_l2 R).mul_left ((2 ^ s) ^ 2)
-  have hsum : Summable fun k => bracket k ^ (2 * s) * ‖conv a b k‖ ^ 2 :=
-    Summable.of_nonneg_of_le (fun k => by have := rpow_bracket_pos k (2 * s); positivity) hle
+  have hsum : Summable fun k ↦ bracket k ^ (2 * s) * ‖conv a b k‖ ^ 2 :=
+    Summable.of_nonneg_of_le (fun k ↦ by have := rpow_bracket_pos k (2 * s); positivity) hle
       hS.summable
   refine ⟨hsum, (hasSum_le hle hsum.hasSum hS).trans ?_⟩
   rw [mul_pow]
@@ -341,17 +341,17 @@ private theorem tame_aux {s : ℝ} (hs : 0 ≤ s) {a b : (d → ℤ) → ℂ}
 
 /-- The tame estimate, summability (`s ≥ 0`): `a ⋆ b` has finite weighted norm. -/
 theorem summable_weighted_sq_conv {s : ℝ} (hs : 0 ≤ s) {a b : (d → ℤ) → ℂ}
-    (ha : Summable fun k => ‖a k‖) (hb : Summable fun k => ‖b k‖)
-    (has : Summable fun k => bracket k ^ (2 * s) * ‖a k‖ ^ 2)
-    (hbs : Summable fun k => bracket k ^ (2 * s) * ‖b k‖ ^ 2) :
-    Summable fun k => bracket k ^ (2 * s) * ‖conv a b k‖ ^ 2 :=
+    (ha : Summable fun k ↦ ‖a k‖) (hb : Summable fun k ↦ ‖b k‖)
+    (has : Summable fun k ↦ bracket k ^ (2 * s) * ‖a k‖ ^ 2)
+    (hbs : Summable fun k ↦ bracket k ^ (2 * s) * ‖b k‖ ^ 2) :
+    Summable fun k ↦ bracket k ^ (2 * s) * ‖conv a b k‖ ^ 2 :=
   (tame_aux hs ha hb has hbs).1
 
 /-- **Tame estimate**: `‖a ⋆ b‖_s ≤ 2ˢ (‖a‖_{ℓ¹} ‖b‖_s + ‖a‖_s ‖b‖_{ℓ¹})` for `s ≥ 0`. -/
 theorem wnorm_conv_le {s : ℝ} (hs : 0 ≤ s) {a b : (d → ℤ) → ℂ}
-    (ha : Summable fun k => ‖a k‖) (hb : Summable fun k => ‖b k‖)
-    (has : Summable fun k => bracket k ^ (2 * s) * ‖a k‖ ^ 2)
-    (hbs : Summable fun k => bracket k ^ (2 * s) * ‖b k‖ ^ 2) :
+    (ha : Summable fun k ↦ ‖a k‖) (hb : Summable fun k ↦ ‖b k‖)
+    (has : Summable fun k ↦ bracket k ^ (2 * s) * ‖a k‖ ^ 2)
+    (hbs : Summable fun k ↦ bracket k ^ (2 * s) * ‖b k‖ ^ 2) :
     wnorm s (conv a b) ≤ 2 ^ s * (l1norm a * wnorm s b + wnorm s a * l1norm b) := by
   rw [wnorm]
   have h0 : 0 ≤ 2 ^ s * (l1norm a * wnorm s b + wnorm s a * l1norm b) := by
@@ -377,13 +377,13 @@ theorem norm_eq_wnorm (u : TorusSobolev d s) : ‖u‖ = wnorm s (coeff u) := by
 theorem wiener_eq_l1norm (u : TorusSobolev d s) : wiener u = l1norm (coeff u) := rfl
 
 private theorem coeff_add_fun (u v : TorusSobolev d s) : coeff (u + v) = coeff u + coeff v :=
-  funext fun k => coeff_add u v k
+  funext fun k ↦ coeff_add u v k
 
 private theorem coeff_smul_fun (c : ℂ) (u : TorusSobolev d s) : coeff (c • u) = c • coeff u :=
-  funext fun k => coeff_smul c u k
+  funext fun k ↦ coeff_smul c u k
 
 private theorem summable_shift_coeff (hs : (Fintype.card d : ℝ) / 2 < s) (u v : TorusSobolev d s)
-    (k : d → ℤ) : Summable fun m => ‖coeff u m * coeff v (k - m)‖ :=
+    (k : d → ℤ) : Summable fun m ↦ ‖coeff u m * coeff v (k - m)‖ :=
   summable_norm_mul_shift (summable_norm_coeff hs u)
     (summable_sq_of_summable_norm (summable_norm_coeff hs v)) k
 
@@ -391,23 +391,23 @@ private theorem summable_shift_coeff (hs : (Fintype.card d : ℝ) / 2 < s) (u v 
 
 /-- The product `uv ∈ Hˢ(𝕋ᵈ)` (`s ≥ 0`) of two elements with summable coefficients:
 `(uv)^(k) = Σₘ û(m) v̂(k − m)`. -/
-def mul (hs : 0 ≤ s) (u v : TorusSobolev d s) (hu : Summable fun k => ‖coeff u k‖)
-    (hv : Summable fun k => ‖coeff v k‖) : TorusSobolev d s :=
+def mul (hs : 0 ≤ s) (u v : TorusSobolev d s) (hu : Summable fun k ↦ ‖coeff u k‖)
+    (hv : Summable fun k ↦ ‖coeff v k‖) : TorusSobolev d s :=
   ofCoeff (conv (coeff u) (coeff v))
     (summable_weighted_sq_conv hs hu hv (summable_norm_sq u) (summable_norm_sq v))
 
 /-- The coefficients of `uv` are the convolution `û ⋆ v̂`. -/
 @[simp] theorem coeff_mul (hs : 0 ≤ s) (u v : TorusSobolev d s)
-    (hu : Summable fun k => ‖coeff u k‖) (hv : Summable fun k => ‖coeff v k‖) (k : d → ℤ) :
+    (hu : Summable fun k ↦ ‖coeff u k‖) (hv : Summable fun k ↦ ‖coeff v k‖) (k : d → ℤ) :
     coeff (mul hs u v hu hv) k = conv (coeff u) (coeff v) k :=
   coeff_ofCoeff _ _ k
 
 /-- **Tame product estimate** in `Hˢ`: `‖uv‖_{Hˢ} ≤ 2ˢ (Σ|û| ‖v‖_{Hˢ} + ‖u‖_{Hˢ} Σ|v̂|)`. -/
 theorem norm_mul_le_wiener (hs : 0 ≤ s) (u v : TorusSobolev d s)
-    (hu : Summable fun k => ‖coeff u k‖) (hv : Summable fun k => ‖coeff v k‖) :
+    (hu : Summable fun k ↦ ‖coeff u k‖) (hv : Summable fun k ↦ ‖coeff v k‖) :
     ‖mul hs u v hu hv‖ ≤ 2 ^ s * (wiener u * ‖v‖ + ‖u‖ * wiener v) := by
   have hc : coeff (mul hs u v hu hv) = conv (coeff u) (coeff v) :=
-    funext fun k => coeff_mul hs u v hu hv k
+    funext fun k ↦ coeff_mul hs u v hu hv k
   rw [norm_eq_wnorm, hc, norm_eq_wnorm u, norm_eq_wnorm v, wiener_eq_l1norm, wiener_eq_l1norm]
   exact wnorm_conv_le hs hu hv (summable_norm_sq u) (summable_norm_sq v)
 
@@ -427,29 +427,29 @@ private theorem norm_mul_le_of_half_card_lt (hs : (Fintype.card d : ℝ) / 2 < s
 def mulCLM (hs : (Fintype.card d : ℝ) / 2 < s) :
     TorusSobolev d s →L[ℂ] TorusSobolev d s →L[ℂ] TorusSobolev d s :=
   LinearMap.mkContinuous₂
-    { toFun := fun u =>
-        { toFun := fun v => mul (nonneg_of_half_card_lt hs) u v (summable_norm_coeff hs u)
+    { toFun := fun u ↦
+        { toFun := fun v ↦ mul (nonneg_of_half_card_lt hs) u v (summable_norm_coeff hs u)
             (summable_norm_coeff hs v)
-          map_add' := fun v w => by
+          map_add' := fun v w ↦ by
             ext k
             rw [coeff_add, coeff_mul, coeff_mul, coeff_mul, coeff_add_fun]
             exact conv_add_right (summable_shift_coeff hs u v k) (summable_shift_coeff hs u w k)
-          map_smul' := fun c v => by
+          map_smul' := fun c v ↦ by
             ext k
             rw [coeff_smul, coeff_mul, coeff_mul, coeff_smul_fun, RingHom.id_apply]
             exact conv_smul_right c _ _ k }
-      map_add' := fun u u' => by
+      map_add' := fun u u' ↦ by
         ext v k
         simp only [LinearMap.coe_mk, AddHom.coe_mk, LinearMap.add_apply, coeff_add, coeff_mul]
         rw [coeff_add_fun]
         exact conv_add_left (summable_shift_coeff hs u v k) (summable_shift_coeff hs u' v k)
-      map_smul' := fun c u => by
+      map_smul' := fun c u ↦ by
         ext v k
         simp only [LinearMap.coe_mk, AddHom.coe_mk, LinearMap.smul_apply, coeff_smul, coeff_mul,
           RingHom.id_apply]
         rw [coeff_smul_fun]
         exact conv_smul_left c _ _ k }
-    (2 ^ s * 2 * sobolevConst d s) fun u v => norm_mul_le_of_half_card_lt hs u v
+    (2 ^ s * 2 * sobolevConst d s) fun u v ↦ norm_mul_le_of_half_card_lt hs u v
 
 /-- The coefficients of `mulCLM hs u v` are the convolution `û ⋆ v̂`. -/
 @[simp] theorem coeff_mulCLM (hs : (Fintype.card d : ℝ) / 2 < s) (u v : TorusSobolev d s)
@@ -474,9 +474,9 @@ theorem toC_mulCLM (hs : (Fintype.card d : ℝ) / 2 < s) (u v : TorusSobolev d s
   ext x
   rw [ContinuousMap.mul_apply, toC_apply, toC_apply, toC_apply]
   simp only [coeff_mulCLM]
-  have hF : ∀ (w : TorusSobolev d s), Summable fun m => ‖coeff w m * mFourier m x‖ := fun w =>
-    Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
-      (fun m => by
+  have hF : ∀ (w : TorusSobolev d s), Summable fun m ↦ ‖coeff w m * mFourier m x‖ := fun w ↦
+    Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _)
+      (fun m ↦ by
         rw [norm_mul]
         refine mul_le_of_le_one_right (norm_nonneg _) ?_
         exact ((mFourier m).norm_coe_le_norm x).trans mFourier_norm.le)
@@ -484,16 +484,16 @@ theorem toC_mulCLM (hs : (Fintype.card d : ℝ) / 2 < s) (u v : TorusSobolev d s
   rw [tsum_mul_tsum_of_summable_norm (hF u) (hF v)]
   -- reindex `ℤᵈ × ℤᵈ` by `(k, m) ↦ (m, k − m)`
   let e : ((d → ℤ) × (d → ℤ)) ≃ ((d → ℤ) × (d → ℤ)) :=
-    { toFun := fun p => (p.2, p.1 - p.2)
-      invFun := fun q => (q.1 + q.2, q.1)
-      left_inv := fun p => by simp
-      right_inv := fun q => by simp }
+    { toFun := fun p ↦ (p.2, p.1 - p.2)
+      invFun := fun q ↦ (q.1 + q.2, q.1)
+      left_inv := fun p ↦ by simp
+      right_inv := fun q ↦ by simp }
   have hsum := e.summable_iff.2 (summable_mul_of_summable_norm (hF u) (hF v))
   rw [← e.tsum_eq]
   refine Eq.trans ?_ hsum.tsum_prod.symm
-  refine tsum_congr fun k => ?_
+  refine tsum_congr fun k ↦ ?_
   rw [conv, ← tsum_mul_right]
-  refine tsum_congr fun m => ?_
+  refine tsum_congr fun m ↦ ?_
   have he : mFourier k x = mFourier m x * mFourier (k - m) x := by
     rw [← mFourier_add, add_sub_cancel]
   simp only [Function.comp_apply, e, Equiv.coe_fn_mk, he]
@@ -502,21 +502,21 @@ theorem toC_mulCLM (hs : (Fintype.card d : ℝ) / 2 < s) (u v : TorusSobolev d s
 /-! ### Multiplication on `L² = H⁰` -/
 
 private theorem summable_sq_coeff_zero (v : TorusSobolev d 0) :
-    Summable fun k => ‖coeff v k‖ ^ 2 := by
+    Summable fun k ↦ ‖coeff v k‖ ^ 2 := by
   simpa only [mul_zero, Real.rpow_zero, one_mul] using summable_norm_sq v
 
-private theorem summable_conv_L2 (u : TorusSobolev d t) (hu : Summable fun k => ‖coeff u k‖)
+private theorem summable_conv_L2 (u : TorusSobolev d t) (hu : Summable fun k ↦ ‖coeff u k‖)
     (v : TorusSobolev d 0) :
-    Summable fun k => bracket k ^ (2 * (0 : ℝ)) * ‖conv (coeff u) (coeff v) k‖ ^ 2 := by
+    Summable fun k ↦ bracket k ^ (2 * (0 : ℝ)) * ‖conv (coeff u) (coeff v) k‖ ^ 2 := by
   simpa only [mul_zero, Real.rpow_zero, one_mul] using
     summable_sq_conv hu (summable_sq_coeff_zero v)
 
-private theorem norm_ofCoeff_conv_le (u : TorusSobolev d t) (hu : Summable fun k => ‖coeff u k‖)
+private theorem norm_ofCoeff_conv_le (u : TorusSobolev d t) (hu : Summable fun k ↦ ‖coeff u k‖)
     (v : TorusSobolev d 0)
-    (hc : Summable fun k => bracket k ^ (2 * (0 : ℝ)) * ‖conv (coeff u) (coeff v) k‖ ^ 2) :
+    (hc : Summable fun k ↦ bracket k ^ (2 * (0 : ℝ)) * ‖conv (coeff u) (coeff v) k‖ ^ 2) :
     ‖(ofCoeff (conv (coeff u) (coeff v)) hc : TorusSobolev d 0)‖ ≤ wiener u * ‖v‖ := by
   have hc' : coeff (ofCoeff (conv (coeff u) (coeff v)) hc) = conv (coeff u) (coeff v) :=
-    funext fun k => coeff_ofCoeff _ hc k
+    funext fun k ↦ coeff_ofCoeff _ hc k
   rw [norm_eq_wnorm, hc', norm_eq_wnorm v, wiener_eq_l1norm, wnorm, wnorm]
   simp only [mul_zero, Real.rpow_zero, one_mul]
   calc Real.sqrt (∑' k, ‖conv (coeff u) (coeff v) k‖ ^ 2)
@@ -526,29 +526,29 @@ private theorem norm_ofCoeff_conv_le (u : TorusSobolev d t) (hu : Summable fun k
         rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (l1norm_nonneg _)]
 
 /-- Multiplication by `u` (any `u ∈ Hᵗ` with summable coefficients) on `H⁰ = L²`. -/
-def mulL2 (u : TorusSobolev d t) (hu : Summable fun k => ‖coeff u k‖) :
+def mulL2 (u : TorusSobolev d t) (hu : Summable fun k ↦ ‖coeff u k‖) :
     TorusSobolev d 0 →L[ℂ] TorusSobolev d 0 :=
   LinearMap.mkContinuous
-    { toFun := fun v => ofCoeff (conv (coeff u) (coeff v)) (summable_conv_L2 u hu v)
-      map_add' := fun v w => by
+    { toFun := fun v ↦ ofCoeff (conv (coeff u) (coeff v)) (summable_conv_L2 u hu v)
+      map_add' := fun v w ↦ by
         ext k
         rw [coeff_add, coeff_ofCoeff, coeff_ofCoeff, coeff_ofCoeff, coeff_add_fun]
         exact conv_add_right (summable_norm_mul_shift hu (summable_sq_coeff_zero v) k)
           (summable_norm_mul_shift hu (summable_sq_coeff_zero w) k)
-      map_smul' := fun c v => by
+      map_smul' := fun c v ↦ by
         ext k
         rw [coeff_smul, coeff_ofCoeff, coeff_ofCoeff, coeff_smul_fun, RingHom.id_apply]
         exact conv_smul_right c _ _ k }
-    (wiener u) fun v => norm_ofCoeff_conv_le u hu v (summable_conv_L2 u hu v)
+    (wiener u) fun v ↦ norm_ofCoeff_conv_le u hu v (summable_conv_L2 u hu v)
 
 /-- The coefficients of `mulL2 u hu v` are the convolution `û ⋆ v̂`. -/
-@[simp] theorem coeff_mulL2 (u : TorusSobolev d t) (hu : Summable fun k => ‖coeff u k‖)
+@[simp] theorem coeff_mulL2 (u : TorusSobolev d t) (hu : Summable fun k ↦ ‖coeff u k‖)
     (v : TorusSobolev d 0) (k : d → ℤ) :
     coeff (mulL2 u hu v) k = conv (coeff u) (coeff v) k :=
   coeff_ofCoeff _ (summable_conv_L2 u hu v) k
 
 /-- `‖uv‖_{L²} ≤ Σ|û| ‖v‖_{L²}`. -/
-theorem norm_mulL2_apply_le (u : TorusSobolev d t) (hu : Summable fun k => ‖coeff u k‖)
+theorem norm_mulL2_apply_le (u : TorusSobolev d t) (hu : Summable fun k ↦ ‖coeff u k‖)
     (v : TorusSobolev d 0) : ‖mulL2 u hu v‖ ≤ wiener u * ‖v‖ :=
   norm_ofCoeff_conv_le u hu v (summable_conv_L2 u hu v)
 
@@ -591,7 +591,7 @@ private theorem sum_pair_fiber_inv_power_le {r t : ℝ} (hr : 0 ≤ r) (ht : 0 �
     (∑ nm ∈ S with nm.1 + nm.2 = k, b nm.1 ^ (-2 * r) * b nm.2 ^ (-2 * t)) ≤
       2 * ∑' n : Λ, b n ^ (-2 * (r + t)) := by
   classical
-  let T := S.filter fun nm => nm.1 + nm.2 = k
+  let T := S.filter fun nm ↦ nm.1 + nm.2 = k
   let u (n : Λ) := b n ^ (-2 * (r + t))
   have hu (n : Λ) : 0 ≤ u n := Real.rpow_nonneg (TorusSobolev.bracket_pos n).le _
   have hsum : Summable u := by
@@ -614,11 +614,11 @@ private theorem sum_pair_fiber_inv_power_le {r t : ℝ} (hr : 0 ≤ r) (ht : 0 �
   change ∑ nm ∈ T, b nm.1 ^ (-2 * r) * b nm.2 ^ (-2 * t) ≤ _
   calc
     _ ≤ ∑ nm ∈ T, (u nm.1 + u nm.2) :=
-      Finset.sum_le_sum fun nm _ => inv_power_mul_le_add hr ht nm.1 nm.2
+      Finset.sum_le_sum fun nm _ ↦ inv_power_mul_le_add hr ht nm.1 nm.2
     _ = (∑ n ∈ T.image Prod.fst, u n) + ∑ m ∈ T.image Prod.snd, u m := by
       rw [Finset.sum_add_distrib, Finset.sum_image injectFirst, Finset.sum_image injectSecond]
     _ ≤ (∑' n, u n) + ∑' n, u n := add_le_add
-      (hsum.sum_le_tsum _ fun n _ => hu n) (hsum.sum_le_tsum _ fun n _ => hu n)
+      (hsum.sum_le_tsum _ fun n _ ↦ hu n) (hsum.sum_le_tsum _ fun n _ ↦ hu n)
     _ = _ := by rw [two_mul]
 
 /-- The finite Fourier pairing bound for two spatial regularities whose sum
@@ -633,11 +633,11 @@ theorem exists_finset_sum_frequency_product_le {r t : ℝ} (hr : 0 ≤ r) (ht : 
           Real.sqrt (∑ k ∈ U, C k ^ 2) := by
   classical
   let W : ℝ := 2 * ∑' n : Λ, b n ^ (-2 * (r + t))
-  have hW : 0 ≤ W := mul_nonneg (by norm_num) (tsum_nonneg fun n =>
+  have hW : 0 ≤ W := mul_nonneg (by norm_num) (tsum_nonneg fun n ↦
     Real.rpow_nonneg (TorusSobolev.bracket_pos n).le _)
-  refine ⟨Real.sqrt W, Real.sqrt_nonneg _, fun S T U A B C hA hB hC => ?_⟩
+  refine ⟨Real.sqrt W, Real.sqrt_nonneg _, fun S T U A B C hA hB hC ↦ ?_⟩
   let addIndex (nm : Λ × Λ) := nm.1 + nm.2
-  let R := (S ×ˢ T).filter fun nm => addIndex nm ∈ U
+  let R := (S ×ˢ T).filter fun nm ↦ addIndex nm ∈ U
   let X (nm : Λ × Λ) := (b nm.1 ^ r * A nm.1) * (b nm.2 ^ t * B nm.2)
   let Y (nm : Λ × Λ) := (b nm.1 ^ (-r) * b nm.2 ^ (-t)) * C (addIndex nm)
   have hx (nm : Λ × Λ) : X nm * Y nm = A nm.1 * B nm.2 * C (addIndex nm) := by
@@ -657,31 +657,31 @@ theorem exists_finset_sum_frequency_product_le {r t : ℝ} (hr : 0 ≤ r) (ht : 
       (∑ nm ∈ R, X nm ^ 2) ≤ (∑ n ∈ S, b n ^ (2 * r) * A n ^ 2) *
         ∑ m ∈ T, b m ^ (2 * t) * B m ^ 2 := calc
     _ ≤ ∑ nm ∈ S ×ˢ T, X nm ^ 2 :=
-      Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun _ _ _ => sq_nonneg _
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun _ _ _ ↦ sq_nonneg _
     _ = _ := by
       simp only [X, mul_pow, hpow, Finset.sum_product]
       rw [Finset.sum_mul]
-      exact Finset.sum_congr rfl fun _ _ => (Finset.mul_sum _ _ _).symm
+      exact Finset.sum_congr rfl fun _ _ ↦ (Finset.mul_sum _ _ _).symm
   have hY : (∑ nm ∈ R, Y nm ^ 2) ≤ W * ∑ k ∈ U, C k ^ 2 := by
-    have hR : ∀ nm ∈ R, addIndex nm ∈ U := fun _ hn => (Finset.mem_filter.mp hn).2
-    rw [← Finset.sum_fiberwise_of_maps_to hR (fun nm => Y nm ^ 2), Finset.mul_sum]
-    refine Finset.sum_le_sum fun k _ => ?_
+    have hR : ∀ nm ∈ R, addIndex nm ∈ U := fun _ hn ↦ (Finset.mem_filter.mp hn).2
+    rw [← Finset.sum_fiberwise_of_maps_to hR (fun nm ↦ Y nm ^ 2), Finset.mul_sum]
+    refine Finset.sum_le_sum fun k _ ↦ ?_
     have he :
         (∑ nm ∈ R with addIndex nm = k, Y nm ^ 2) =
           (∑ nm ∈ R with addIndex nm = k, b nm.1 ^ (-2 * r) * b nm.2 ^ (-2 * t)) *
             C k ^ 2 := by
       rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun nm hn => ?_
+      refine Finset.sum_congr rfl fun nm hn ↦ ?_
       simp only [Y, mul_pow, hpow, (Finset.mem_filter.mp hn).2]
       simp only [mul_neg, neg_mul]
     rw [he]
     exact mul_le_mul_of_nonneg_right (sum_pair_fiber_inv_power_le hr ht hst R k) (sq_nonneg _)
-  have hnon : 0 ≤ ∑ nm ∈ R, X nm * Y nm := Finset.sum_nonneg fun nm _ => by
+  have hnon : 0 ≤ ∑ nm ∈ R, X nm * Y nm := Finset.sum_nonneg fun nm _ ↦ by
     rw [hx]
     exact mul_nonneg (mul_nonneg (hA _) (hB _)) (hC _)
   have hc := Finset.sum_mul_sq_le_sq_mul_sq R X Y
-  have h := hc.trans (mul_le_mul hX hY (Finset.sum_nonneg fun _ _ => sq_nonneg _)
-    ((Finset.sum_nonneg fun _ _ => sq_nonneg _).trans hX))
+  have h := hc.trans (mul_le_mul hX hY (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+    ((Finset.sum_nonneg fun _ _ ↦ sq_nonneg _).trans hX))
   have h' := (Real.le_sqrt hnon ((sq_nonneg _).trans h)).mpr h
   have hsum :
       (∑ nm ∈ R, X nm * Y nm) =
@@ -689,8 +689,8 @@ theorem exists_finset_sum_frequency_product_le {r t : ℝ} (hr : 0 ≤ r) (ht : 
     simp only [R, hx, Finset.sum_filter, Finset.sum_product, addIndex]
   rw [hsum, Real.sqrt_mul
     (show 0 ≤ (∑ n ∈ S, b n ^ (2 * r) * A n ^ 2) * (∑ m ∈ T, b m ^ (2 * t) * B m ^ 2)
-      from (Finset.sum_nonneg fun _ _ => sq_nonneg _).trans hX),
-    Real.sqrt_mul (Finset.sum_nonneg fun n _ =>
+      from (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _).trans hX),
+    Real.sqrt_mul (Finset.sum_nonneg fun n _ ↦
       mul_nonneg (Real.rpow_nonneg (TorusSobolev.bracket_pos n).le _) (sq_nonneg _)),
     Real.sqrt_mul hW] at h'
   exact h'.trans_eq (by ring)
@@ -728,14 +728,14 @@ theorem integral_finset_sum_mFourier_triple (S T U : Finset Λ) (F : Λ → Λ �
   have hf (n m : Λ) :
       (∫ x : UnitAddTorus d, ∑ k ∈ U, f n m k x) =
         if n + m ∈ U then F n m (n + m) else 0 := by
-    rw [integral_finsetSum _ fun k _ => hi n m k]
+    rw [integral_finsetSum _ fun k _ ↦ hi n m k]
     simp only [f, integral_mul_const, integral_mFourier_triple, ite_mul, one_mul, zero_mul]
     exact Finset.sum_ite_eq U (n + m) (F n m)
   change (∫ x : UnitAddTorus d, ∑ n ∈ S, ∑ m ∈ T, ∑ k ∈ U, f n m k x) = _
-  rw [integral_finsetSum _ fun n _ => integrable_finsetSum _ fun m _ =>
-    integrable_finsetSum _ fun k _ => hi n m k]
-  refine Finset.sum_congr rfl fun n _ => ?_
-  rw [integral_finsetSum _ fun m _ => integrable_finsetSum _ fun k _ => hi n m k]
+  rw [integral_finsetSum _ fun n _ ↦ integrable_finsetSum _ fun m _ ↦
+    integrable_finsetSum _ fun k _ ↦ hi n m k]
+  refine Finset.sum_congr rfl fun n _ ↦ ?_
+  rw [integral_finsetSum _ fun m _ ↦ integrable_finsetSum _ fun k _ ↦ hi n m k]
   simp only [hf, Finset.sum_filter]
 
 /-- The integrated finite Fourier pairing bound: the integral over the torus of a product of
@@ -753,11 +753,11 @@ theorem exists_norm_integral_finset_sum_mFourier_triple_le {r t : ℝ}
           Real.sqrt (∑ k ∈ U, C k ^ 2) := by
   classical
   obtain ⟨D, hD, hbound⟩ := exists_finset_sum_frequency_product_le (d := d) hr ht hst
-  refine ⟨D, hD, fun S T U A B C F hA hB hC hF => ?_⟩
+  refine ⟨D, hD, fun S T U A B C F hA hB hC hF ↦ ?_⟩
   rw [integral_finset_sum_mFourier_triple]
-  refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun n _ => ?_).trans
+  refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun n _ ↦ ?_).trans
     (hbound S T U A B C hA hB hC))
-  exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun m _ => hF n m (n + m))
+  exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun m _ ↦ hF n m (n + m))
 
 end FrequencyProduct
 

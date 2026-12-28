@@ -145,10 +145,10 @@ theorem MemWkp.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_endpoint
       Cn * Real.toNNReal (p * ((finrank ℝ E : ℝ) - 1) / ((finrank ℝ E : ℝ) - p)) *
         eLpNorm (weakIteratedFDeriv μ ⊤ 1 u) p μ :=
   hu.eLpNorm_le_of_forall_contDiff (by exact_mod_cast hp.le) ENNReal.coe_ne_top _
-    fun _ hφ hφc => by
+    fun _ hφ hφc ↦ by
       push_cast
       exact eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint hn
-        (fun _ hv hvc => eLpNorm_le_eLpNorm_fderiv_of_forall_memWkp hend hv hvc) hφ hφc hp hp'
+        (fun _ hv hvc ↦ eLpNorm_le_eLpNorm_fderiv_of_forall_memWkp hend hv hvc) hφ hφc hp hp'
 
 /-- **Gagliardo–Nirenberg–Sobolev on `W₀^{1,p}(Ω; F)` from the endpoint inequality on
 `W^{1,1}(E)`**: under the hypotheses of `MemWkp.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_endpoint`,
@@ -162,9 +162,9 @@ theorem MemWkpZero.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_endpoint {Ω : Opens
     eLpNorm u p' (μ.restrict Ω) ≤
       Cn * Real.toNNReal (p * ((finrank ℝ E : ℝ) - 1) / ((finrank ℝ E : ℝ) - p)) *
         eLpNorm (weakIteratedFDeriv μ Ω 1 u) p (μ.restrict Ω) :=
-  hu.eLpNorm_le_of_forall_contDiff (by exact_mod_cast hp.le) _ fun _ hφ hφc => by
+  hu.eLpNorm_le_of_forall_contDiff (by exact_mod_cast hp.le) _ fun _ hφ hφc ↦ by
     push_cast
     exact eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint hn
-      (fun _ hv hvc => eLpNorm_le_eLpNorm_fderiv_of_forall_memWkp hend hv hvc) hφ hφc hp hp'
+      (fun _ hv hvc ↦ eLpNorm_le_eLpNorm_fderiv_of_forall_memWkp hend hv hvc) hφ hφc hp hp'
 
 end PDEResLib

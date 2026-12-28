@@ -95,7 +95,7 @@ theorem re_inner_compensator_add_le (hA : T.IsHypocoerciveCompensator U m A K k 
   have hxg : RCLike.re ⟪(x : H), l - T x⟫_𝕜 = RCLike.re ⟪l, (x : H)⟫_𝕜 := by
     rw [inner_re_symm]; exact hgx
   have hKx : K x = K Px := (hA.macro_apply_starProjection x).symm
-  have h2 : ∀ v ∈ U, RCLike.re ⟪v, (x : H)⟫_𝕜 = RCLike.re ⟪v, Px⟫_𝕜 := fun v hv => by
+  have h2 : ∀ v ∈ U, RCLike.re ⟪v, (x : H)⟫_𝕜 = RCLike.re ⟪v, Px⟫_𝕜 := fun v hv ↦ by
     rw [U.inner_starProjection_eq_of_mem_left hv (x : H)]
   -- (H2): the macroscopic term
   have m2 : lM * b ^ 2 ≤ RCLike.re ⟪A (T ⟨Px, hx⟩), (x : H)⟫_𝕜 +
@@ -177,23 +177,23 @@ theorem re_inner_bounded_compensator_le (G : H →ₗ.[𝕜] H) (U : Submodule �
   have ha0 : 0 ≤ a := (norm_nonneg _).trans ha
   have hX : 0 ≤ X := norm_nonneg _
   have hY : 0 ≤ Y := norm_nonneg _
-  have hU : ∀ u ∈ U, ∀ w : H, ⟪u, w⟫_𝕜 = ⟪u, P w⟫_𝕜 := fun u hu w =>
+  have hU : ∀ u ∈ U, ∀ w : H, ⟪u, w⟫_𝕜 = ⟪u, P w⟫_𝕜 := fun u hu w ↦
     (U.inner_starProjection_eq_of_mem_left hu w).symm
-  have hn : ∀ z w : H, RCLike.re ⟪z, w⟫_𝕜 ≤ ‖z‖ * ‖w‖ := fun z w =>
+  have hn : ∀ z w : H, RCLike.re ⟪z, w⟫_𝕜 ≤ ‖z‖ * ‖w‖ := fun z w ↦
     (RCLike.re_le_norm _).trans (norm_inner_le_norm _ _)
   -- structure of `B†`: values in `U`, and `B† P = 0`
   have hB'mem : ∀ g, B' g ∈ U := by
     intro g
     rw [← Submodule.starProjection_eq_self_iff (K := U)]
-    refine ext_inner_left 𝕜 fun w => ?_
+    refine ext_inner_left 𝕜 fun w ↦ ?_
     rw [← Submodule.inner_starProjection_left_eq_right, ContinuousLinearMap.adjoint_inner_right,
       ContinuousLinearMap.adjoint_inner_right, hB₁]
   have hB'P : ∀ g, B' (P g) = 0 := by
     intro g
-    refine ext_inner_left 𝕜 fun w => ?_
+    refine ext_inner_left 𝕜 fun w ↦ ?_
     rw [ContinuousLinearMap.adjoint_inner_right, inner_zero_right, ← hB₁ w,
       ← Submodule.inner_starProjection_left_eq_right, hB₂, inner_zero_left]
-  have hAmem : ∀ g, A g ∈ U := fun g => by rw [← hA₂]; exact U.starProjection_apply_mem _
+  have hAmem : ∀ g, A g ∈ U := fun g ↦ by rw [← hA₂]; exact U.starProjection_apply_mem _
   have hnB' : ‖B'‖ ≤ b := by rw [LinearIsometryEquiv.norm_map]; exact hb
   have hBf : B f₀ = B (P f₀) := (hB₁ f₀).symm
   -- the term `re ⟪B† g, f⟫`
@@ -289,10 +289,10 @@ theorem norm_apply_le_of_generator_compensator (S : C0Semigroup 𝕜 H) {C : Sub
     ‖S t f‖ ≤ √((1 + 2 * ε * k) / (1 - 2 * ε * k)) * Real.exp (-(κ / (1 + 2 * ε * k)) * t) *
       ‖f‖ := by
   set Q := A.modifiedEntropyOperator K ε
-  have hlo : ∀ f, (1 - 2 * ε * k) / 2 * ‖f‖ ^ 2 ≤ RCLike.re ⟪Q f, f⟫_𝕜 := fun f => by
+  have hlo : ∀ f, (1 - 2 * ε * k) / 2 * ‖f‖ ^ 2 ≤ RCLike.re ⟪Q f, f⟫_𝕜 := fun f ↦ by
     rw [ContinuousLinearMap.re_inner_modifiedEntropyOperator]
     nlinarith [mul_le_mul_of_nonneg_left (neg_le_of_abs_le (hk f)) hε]
-  have hhi : ∀ f, RCLike.re ⟪Q f, f⟫_𝕜 ≤ (1 + 2 * ε * k) / 2 * ‖f‖ ^ 2 := fun f => by
+  have hhi : ∀ f, RCLike.re ⟪Q f, f⟫_𝕜 ≤ (1 + 2 * ε * k) / 2 * ‖f‖ ^ 2 := fun f ↦ by
     rw [ContinuousLinearMap.re_inner_modifiedEntropyOperator]
     nlinarith [mul_le_mul_of_nonneg_left ((le_abs_self _).trans (hk f)) hε]
   -- the dissipation inequality on the core
@@ -315,7 +315,7 @@ theorem norm_apply_le_of_generator_compensator (S : C0Semigroup 𝕜 H) {C : Sub
         ContinuousLinearMap.re_inner_modifiedEntropyOperator_left, inner_re_symm (x : H) g]
       ring
     have hsplit : ∀ {z e : ℝ}, 0 < e → z * b ≤ z ^ 2 / (2 * e) + e * b ^ 2 / 2 :=
-      fun {z e} he => by
+      fun {z e} he ↦ by
         have h : 2 * e * (z * b) ≤ z ^ 2 + e ^ 2 * b ^ 2 := by nlinarith [sq_nonneg (z - e * b)]
         rw [div_add_div _ _ (by positivity) two_ne_zero, le_div_iff₀ (by positivity)]
         nlinarith
@@ -426,9 +426,9 @@ theorem norm_apply_le_of_bounded_compensator (S : C0Semigroup 𝕜 H) (U : Submo
           mul_le_mul_of_nonneg_right this (norm_nonneg _)
       _ = (b + a) * ‖g‖ ^ 2 := by ring
   refine S.norm_apply_le_of_generator_compensator S.generator_hasCore_domain U
-    U.orthogonalSeminorm B' A D (fun g => by rw [Submodule.orthogonalSeminorm_apply]) hk
-    (fun x _ => hdiss x) (fun x _ => by rw [Submodule.orthogonalSeminorm_apply]; exact hmicro x)
-    (fun x _ => by
+    U.orthogonalSeminorm B' A D (fun g ↦ by rw [Submodule.orthogonalSeminorm_apply]) hk
+    (fun x _ ↦ hdiss x) (fun x _ ↦ by rw [Submodule.orthogonalSeminorm_apply]; exact hmicro x)
+    (fun x _ ↦ by
       rw [Submodule.orthogonalSeminorm_apply]
       exact LinearPMap.re_inner_bounded_compensator_le S.generator U B N A D hB₁ hB₂ hA₁ hA₂
         hmacro haux hcoer hb hν ha x)

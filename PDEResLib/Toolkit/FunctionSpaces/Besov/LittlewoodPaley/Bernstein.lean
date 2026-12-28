@@ -54,16 +54,16 @@ theorem fourierMultiplierCLM_blockOp_eq_sum_window {a : V → ℂ} (ha : a.HasTe
     (m : ℕ → 𝓢(V, ℂ)) (hm : ∀ i ξ, m i ξ = χ.block i ξ * a ξ) (j : ℕ) (u : 𝓢'(V, ℂ)) :
     fourierMultiplierCLM ℂ a (χ.blockOp j u) =
       ∑ i ∈ window j, fourierMultiplierCLM ℂ (m i : V → ℂ) (χ.blockOp j u) := by
-  have hsum := TemperedDistribution.fourierMultiplierCLM_sum ℂ (g := fun i => (m i : V → ℂ))
-    (s := window j) fun i _ => (m i).hasTemperateGrowth
-  have hfun : (χ.blockSchwartz j : V → ℂ) * (fun ξ => ∑ i ∈ window j, (m i : V → ℂ) ξ) =
+  have hsum := TemperedDistribution.fourierMultiplierCLM_sum ℂ (g := fun i ↦ (m i : V → ℂ))
+    (s := window j) fun i _ ↦ (m i).hasTemperateGrowth
+  have hfun : (χ.blockSchwartz j : V → ℂ) * (fun ξ ↦ ∑ i ∈ window j, (m i : V → ℂ) ξ) =
       (χ.blockSchwartz j : V → ℂ) * a := by
     funext ξ
     simp only [Pi.mul_apply, blockSchwartz_apply, hm]
     rw [← Finset.sum_mul, ← Complex.ofReal_sum, ← mul_assoc, ← Complex.ofReal_mul,
       χ.block_mul_sum_window χ j ξ]
-  have hS : (fun ξ => ∑ i ∈ window j, (m i : V → ℂ) ξ).HasTemperateGrowth := by
-    have : (fun ξ => ∑ i ∈ window j, (m i : V → ℂ) ξ) =
+  have hS : (fun ξ ↦ ∑ i ∈ window j, (m i : V → ℂ) ξ).HasTemperateGrowth := by
+    have : (fun ξ ↦ ∑ i ∈ window j, (m i : V → ℂ) ξ) =
         ((∑ i ∈ window j, m i : 𝓢(V, ℂ)) : V → ℂ) := by
       funext ξ
       simp
@@ -93,7 +93,7 @@ theorem distLpNorm_fourierMultiplierCLM_blockOp_le {a : V → ℂ} (ha : a.HasTe
   refine (distLpNorm_sum_le _ _).trans ?_
   have hterm : ∀ i ∈ window j, distLpNorm p (fourierMultiplierCLM ℂ (m i : V → ℂ) (χ.blockOp j u))
       ≤ ENNReal.ofReal ((2 : ℝ) ^ |σ|) * C * weight σ j * distLpNorm p (χ.blockOp j u) :=
-    fun i hi => by
+    fun i hi ↦ by
       have hY := distLpNorm_fourierMultiplierCLM_le (q := p) (m i) le_rfl (χ.blockOp j u)
       rw [hs1] at hY
       refine hY.trans (mul_le_mul_left ((hC i).trans ?_) _)
@@ -133,9 +133,9 @@ theorem exists_distLpNorm_besselPotential_blockOp_le (σ : ℝ) :
       distLpNorm p (besselPotential V ℂ σ (χ.blockOp j u)) ≤
         C * weight σ j * distLpNorm p (χ.blockOp j u) := by
   obtain ⟨C, hC, hCb⟩ := χ.exists_eLpNorm_fourierInv_besselBlock_le σ
-  refine ⟨3 * (ENNReal.ofReal ((2 : ℝ) ^ |σ|) * C), by finiteness, fun j u => ?_⟩
+  refine ⟨3 * (ENNReal.ofReal ((2 : ℝ) ^ |σ|) * C), by finiteness, fun j u ↦ ?_⟩
   exact χ.distLpNorm_fourierMultiplierCLM_blockOp_le (by fun_prop) (χ.besselBlockSchwartz σ)
-    (fun i ξ => by simp) (fun i => by simpa [weight] using hCb i) j u
+    (fun i ξ ↦ by simp) (fun i ↦ by simpa [weight] using hCb i) j u
 
 /-- **He (5.1), lower bound**, every `p` and real `σ`:
 `‖Δ_j u‖_{L^p} ≤ C 2^{−jσ} ‖J^σ Δ_j u‖_{L^p}`. -/
@@ -144,7 +144,7 @@ theorem exists_distLpNorm_blockOp_le_besselPotential (σ : ℝ) :
       distLpNorm p (χ.blockOp j u) ≤
         C * weight (-σ) j * distLpNorm p (besselPotential V ℂ σ (χ.blockOp j u)) := by
   obtain ⟨C, hC, hCb⟩ := χ.exists_distLpNorm_besselPotential_blockOp_le (p := p) (-σ)
-  refine ⟨C, hC, fun j u => ?_⟩
+  refine ⟨C, hC, fun j u ↦ ?_⟩
   have e : χ.blockOp j u =
       besselPotential V ℂ (-σ) (χ.blockOp j (besselPotential V ℂ σ u)) := by
     rw [← besselPotential_blockOp, besselPotential_besselPotential_apply, add_neg_cancel,
@@ -178,7 +178,7 @@ theorem distLpNorm_lineDeriv_blockOp_le (e : V) (j : ℕ) (u : 𝓢'(V, ℂ)) :
   simp only [mul_assoc]
   refine mul_le_mul_right ?_ _
   have h := χ.distLpNorm_fourierMultiplierCLM_blockOp_le (p := p) (hasTemperateGrowth_inner e)
-    (χ.derivSymbol e) (fun i ξ => χ.derivSymbol_apply e i ξ)
+    (χ.derivSymbol e) (fun i ξ ↦ χ.derivSymbol_apply e i ξ)
     (χ.eLpNorm_fourierInv_derivSymbol_le e) j u
   simpa only [mul_assoc] using h
 
@@ -243,13 +243,13 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 /-- For an even cutoff, the blocks of a real distribution are real. -/
 theorem IsReal.blockOp (hχ : ∀ ξ, χ (-ξ) = χ ξ) (hu : u.IsReal) (j : ℕ) :
     (χ.blockOp j u).IsReal :=
-  hu.fourierMultiplierCLM fun ξ => by
+  hu.fourierMultiplierCLM fun ξ ↦ by
     rw [blockSchwartz_apply, blockSchwartz_apply, block_neg hχ, Complex.conj_ofReal]
 
 /-- For an even cutoff, the low-frequency parts of a real distribution are real. -/
 theorem IsReal.lowOp (hχ : ∀ ξ, χ (-ξ) = χ ξ) (hu : u.IsReal) (N : ℕ) :
     (χ.lowOp N u).IsReal :=
-  hu.fourierMultiplierCLM fun ξ => by
+  hu.fourierMultiplierCLM fun ξ ↦ by
     rw [lowSchwartz_apply, lowSchwartz_apply, low_neg hχ, Complex.conj_ofReal]
 
 end TemperedDistribution

@@ -34,7 +34,7 @@ theorem exists_smallDisplacement_collisionDifferenceCLM (hd : 2 ≤ d) (γ α : 
   let ν := μ.map Prod.fst
   let f (u : H) (x : P) := perturbationTest (removeVelocityWeight p u) x
   have hfm (u : H) : Measurable (f u) := by
-    have hμ : Measurable (fun v : Vel d => Real.sqrt (stdMaxwellian d v)) :=
+    have hμ : Measurable (fun v : Vel d ↦ Real.sqrt (stdMaxwellian d v)) :=
       continuous_maxwellian.sqrt.measurable
     exact (hμ.comp measurable_snd).mul
       ((measurable_removeVelocityWeight p (Lp.stronglyMeasurable u).measurable).comp measurable_fst)
@@ -46,7 +46,7 @@ theorem exists_smallDisplacement_collisionDifferenceCLM (hd : 2 ≤ d) (γ α : 
   let post (x : Z) := (collisionPair x).2
   have hpost : MeasurePreserving post μ ν := by
     refine ⟨continuous_collisionPair.measurable.snd, ?_⟩
-    have h := congrArg (fun m : Measure (P × P) => m.map Prod.fst)
+    have h := congrArg (fun m : Measure (P × P) ↦ m.map Prod.fst)
       (map_smallDisplacementCollisionPair_eq (d := d) q θ₀)
     rw [Measure.map_map measurable_fst continuous_collisionPair.measurable,
       Measure.map_map measurable_fst (measurable_swap.comp continuous_collisionPair.measurable)]
@@ -74,11 +74,11 @@ theorem exists_smallDisplacement_collisionDifferenceCLM (hd : 2 ≤ d) (γ α : 
     rw [← eLpNorm_two_sq (by fun_prop)]
     exact ENNReal.pow_lt_top (Lp.eLpNorm_ne_top u).lt_top
   have hLift {g h : Vel d → ℝ} (he : g =ᵐ[volume] h) :
-      (fun y : P => g y.1) =ᵐ[ν] fun y => h y.1 :=
+      (fun y : P ↦ g y.1) =ᵐ[ν] fun y ↦ h y.1 :=
     hν ((Measure.quasiMeasurePreserving_fst (μ := (volume : Measure (Vel d)))
       (ν := (volume : Measure (Vel d)))).ae he)
   let A : H →ₗ[ℝ] Lp ℝ 2 ν :=
-    { toFun := fun u => (hf u).toLp (f u)
+    { toFun := fun u ↦ (hf u).toLp (f u)
       map_add' := by
         intro u v
         apply Lp.ext
@@ -104,7 +104,7 @@ theorem exists_smallDisplacement_collisionDifferenceCLM (hd : 2 ≤ d) (γ α : 
       rw [L2NormSq.norm_sq_eq_integral]
       simp_rw [Real.norm_eq_abs, sq_abs]
       rw [integral_eq_lintegral_of_nonneg_ae
-        (Eventually.of_forall fun y => sq_nonneg ((A u) y))
+        (Eventually.of_forall fun y ↦ sq_nonneg ((A u) y))
         ((Lp.stronglyMeasurable (A u)).measurable.pow_const 2).aestronglyMeasurable]
       congr 1
       apply lintegral_congr_ae
@@ -114,7 +114,7 @@ theorem exists_smallDisplacement_collisionDifferenceCLM (hd : 2 ≤ d) (γ α : 
     have hu : (∫⁻ v, ENNReal.ofReal (u v ^ 2)).toReal = ‖u‖ ^ 2 := by
       rw [L2NormSq.norm_sq_eq_integral]
       simp_rw [Real.norm_eq_abs, sq_abs]
-      exact (integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun v => sq_nonneg (u v))
+      exact (integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun v ↦ sq_nonneg (u v))
         ((Lp.stronglyMeasurable u).measurable.pow_const 2).aestronglyMeasurable).symm
     have hu₂ : (∫⁻ v, ENNReal.ofReal (u v ^ 2)) ≠ ⊤ := by
       simp_rw [hL]
@@ -133,7 +133,7 @@ theorem exists_smallDisplacement_collisionDifferenceCLM (hd : 2 ≤ d) (γ α : 
   let S := (Lp.compMeasurePreservingₗᵢ ℝ (exchangeParticleLabels (d := d))
     (measurePreserving_exchangeParticleLabels q θ₀)
     (E := ℝ) (p := 2)).toContinuousLinearMap
-  refine ⟨P₂ + S.comp P₂ - (P₁ + S.comp P₁), fun u => ?_⟩
+  refine ⟨P₂ + S.comp P₂ - (P₁ + S.comp P₁), fun u ↦ ?_⟩
   have hA'ae : A' u =ᵐ[ν] f u := (hf u).coeFn_toLp
   have hp₁ : P₁ u =ᵐ[μ] f u ∘ Prod.fst :=
     (Lp.coeFn_compMeasurePreserving (A' u) hpre).trans

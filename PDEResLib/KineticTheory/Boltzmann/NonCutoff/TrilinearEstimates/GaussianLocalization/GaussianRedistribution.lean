@@ -21,7 +21,7 @@ variable {d : ℕ}
 /-- The standard Maxwellian in dimension `d`. -/
 local notation "M" => stdMaxwellian d
 /-- The fourth root of the standard Maxwellian. -/
-local notation "q₄" => (fun v : Vel d => Real.sqrt (Real.sqrt (stdMaxwellian d v)))
+local notation "q₄" => (fun v : Vel d ↦ Real.sqrt (Real.sqrt (stdMaxwellian d v)))
 /-- An ordered pair of velocities. -/
 local notation "P" => (Vel d × Vel d)
 /-- Local notation for `(P × sphere (0 : Vel d) 1)`. -/
@@ -119,8 +119,8 @@ theorem lintegral_weighted_perturbationInputDifference_sq_le (K : CollisionKerne
       apply mul_le_mul_of_nonneg_left _ hW₀
       nlinarith [sq_nonneg (A x - B x), sq_nonneg (A x - C x), sq_nonneg (B x - C x)]
     _ = _ := by
-      have hab : Measurable (fun x : Z => a x + b x) := ha.add hb
-      have habc : Measurable (fun x : Z => a x + b x + c x) := hab.add hc
+      have hab : Measurable (fun x : Z ↦ a x + b x) := ha.add hb
+      have habc : Measurable (fun x : Z ↦ a x + b x + c x) := hab.add hc
       rw [lintegral_const_mul _ habc, lintegral_add_left hab, lintegral_add_left ha]
 
 /-- The input-side square splits into two localized collision differences
@@ -144,7 +144,7 @@ theorem gaussianWeightedInputEnergy_le_localized_differences (K : CollisionKerne
         ∂K.collisionMeasure)) := by
   have hM : Continuous M := continuous_maxwellian
   have hm : Measurable q₄ := by fun_prop
-  have hq : Measurable (fun v : Vel d => Real.sqrt (q₄ v)) := hm.sqrt
+  have hq : Measurable (fun v : Vel d ↦ Real.sqrt (q₄ v)) := hm.sqrt
   have hqm (v : Vel d) : Real.sqrt (q₄ v) ^ 2 = q₄ v := Real.sq_sqrt (Real.sqrt_nonneg _)
   have he (v : Vel d) : (q₄ v) ^ 2 = Real.sqrt (M v) := Real.sq_sqrt (Real.sqrt_nonneg _)
   have h := lintegral_weighted_perturbationInputDifference_sq_le K hw hw₀ hq hm hqm hf hg
@@ -180,7 +180,7 @@ theorem lintegral_enorm_perturbationDifferences_le_gaussianWeighted (K : Collisi
   have hM : Continuous M := continuous_maxwellian
   have hp := (continuous_collisionPair (d := d)).measurable
   have hC : Measurable C := by unfold C perturbationInputDifference; fun_prop
-  have hcs : Measurable fun x : Z => C (collisionPair x).swap := by
+  have hcs : Measurable fun x : Z ↦ C (collisionPair x).swap := by
     exact hC.comp (measurable_swap.comp hp)
   have hF : Measurable F := (hC.comp hp).add hcs
   have hG : Measurable G := by
@@ -247,7 +247,7 @@ theorem lintegral_enorm_perturbationDifferences_le_gaussianWeighted (K : Collisi
       rw [← lintegral_map hm (measurable_swap.comp hp), ← map_collisionPair_eq K hk hb,
         lintegral_map hm hp]
     simp_rw [F, ENNReal.ofReal_add (hC₀ _) (hC₀ _)]
-    have hm' : Measurable fun x : Z => ENNReal.ofReal (C (collisionPair x)) := hm.comp hp
+    have hm' : Measurable fun x : Z ↦ ENNReal.ofReal (C (collisionPair x)) := hm.comp hp
     rw [lintegral_add_left hm', hswap, ← two_mul]
     rfl
   have hc := Inequalities.lintegral_rpow_mul_rpow_le
@@ -279,7 +279,7 @@ def regularizedKineticRatio (γ r : ℝ) : ℝ :=
 theorem measurable_regularizedKineticRatio (γ : ℝ) : Measurable (regularizedKineticRatio γ) := by
   unfold regularizedKineticRatio
   exact measurable_const.ite (measurableSet_singleton 0)
-    ((by fun_prop : Measurable (fun r : ℝ => (1 + r ^ 2) ^ (γ / 2))).div
+    ((by fun_prop : Measurable (fun r : ℝ ↦ (1 + r ^ 2) ^ (γ / 2))).div
       (continuous_abs.measurable.pow_const γ))
 
 /-- `regularizedKineticRatio γ r` is positive. -/
@@ -313,13 +313,13 @@ private theorem gaussianWeightedTestEnergy_transfer
   let F (p : P × P) := ENNReal.ofReal (quarterMaxwellianTestDifference h p ^ 2 +
     quarterMaxwellianDifferenceMul h p ^ 2)
   have hR : Measurable R.kin := by
-    change Measurable fun r : ℝ => |r| ^ (2 * γ) * bracket r ^ (-γ)
+    change Measurable fun r : ℝ ↦ |r| ^ (2 * γ) * bracket r ^ (-γ)
     exact (continuous_abs.measurable.pow_const _).mul (continuous_bracket_rpow _).measurable
-  have hk₀ : Measurable fun r : ℝ => if r = 0 then K.kin 0 else |r| ^ γ :=
+  have hk₀ : Measurable fun r : ℝ ↦ if r = 0 then K.kin 0 else |r| ^ γ :=
     Measurable.ite (measurableSet_singleton _) measurable_const
       (continuous_abs.measurable.pow_const _)
-  have hkRel : Measurable fun x : Z => K.kin ‖x.1.1 - x.1.2‖ := by
-    convert hk₀.comp (show Measurable fun x : Z => ‖x.1.1 - x.1.2‖ by fun_prop) using 1
+  have hkRel : Measurable fun x : Z ↦ K.kin ‖x.1.1 - x.1.2‖ := by
+    convert hk₀.comp (show Measurable fun x : Z ↦ ‖x.1.1 - x.1.2‖ by fun_prop) using 1
     funext x
     let r := ‖x.1.1 - x.1.2‖
     change K.kin r = (if r = 0 then K.kin 0 else |r| ^ γ)
@@ -327,25 +327,25 @@ private theorem gaussianWeightedTestEnergy_transfer
     · simp [show r = 0 from hr.symm]
     · have hr' : 0 < r := hr
       rw [if_neg hr'.ne', abs_of_pos hr', hkin r hr']
-  have hmK : Measurable fun x : Z => ENNReal.ofReal (K.B (x.1.1 - x.1.2) x.2) :=
+  have hmK : Measurable fun x : Z ↦ ENNReal.ofReal (K.B (x.1.1 - x.1.2) x.2) :=
     (hkRel.mul (hb.comp (by fun_prop))).ennreal_ofReal
-  have hmR : Measurable fun x : Z => ENNReal.ofReal (R.B (x.1.1 - x.1.2) x.2) :=
+  have hmR : Measurable fun x : Z ↦ ENNReal.ofReal (R.B (x.1.1 - x.1.2) x.2) :=
     (R.measurable_B_comp hR hb (by fun_prop) (by fun_prop)).ennreal_ofReal
   unfold gaussianWeightedTestEnergy CollisionKernel.collisionMeasure
-  have hw : Measurable fun x : Z => (regularizedKineticRatio γ ‖x.1.1 - x.1.2‖)⁻¹ :=
+  have hw : Measurable fun x : Z ↦ (regularizedKineticRatio γ ‖x.1.1 - x.1.2‖)⁻¹ :=
     ((measurable_regularizedKineticRatio γ).comp (by fun_prop)).inv
-  have hm : Measurable (fun p : P × P => quarterMaxwellianTestDifference h p ^ 2 +
+  have hm : Measurable (fun p : P × P ↦ quarterMaxwellianTestDifference h p ^ 2 +
       quarterMaxwellianDifferenceMul h p ^ 2) := by
     simp only [quarterMaxwellianTestDifference, quarterMaxwellianDifferenceMul,
       stdMaxwellian_def]
     fun_prop
   have hmc := hm.comp continuous_collisionPair.measurable
-  have hG : Measurable fun x : Z => ENNReal.ofReal
+  have hG : Measurable fun x : Z ↦ ENNReal.ofReal
       ((regularizedKineticRatio γ ‖x.1.1 - x.1.2‖)⁻¹ *
         (quarterMaxwellianTestDifference h (collisionPair x) ^ 2 +
           quarterMaxwellianDifferenceMul h (collisionPair x) ^ 2)) :=
     (hw.mul hmc).ennreal_ofReal
-  have hFc : Measurable fun x : Z => F (collisionPair x) := hmc.ennreal_ofReal
+  have hFc : Measurable fun x : Z ↦ F (collisionPair x) := hmc.ennreal_ofReal
   rw [lintegral_withDensity_eq_lintegral_mul _ hmK hG,
     lintegral_withDensity_eq_lintegral_mul _ hmR hFc]
   apply lintegral_congr
@@ -391,18 +391,18 @@ theorem gaussianWeightedTestEnergy_regularizedKineticRatio_le
   let F (p : P × P) := ENNReal.ofReal (quarterMaxwellianTestDifference h p ^ 2 +
     quarterMaxwellianDifferenceMul h p ^ 2)
   have hR : Measurable R.kin := by
-    change Measurable fun r : ℝ => |r| ^ (2 * γ) * bracket r ^ (-γ)
+    change Measurable fun r : ℝ ↦ |r| ^ (2 * γ) * bracket r ^ (-γ)
     exact (continuous_abs.measurable.pow_const _).mul (continuous_bracket_rpow _).measurable
   have htransfer := gaussianWeightedTestEnergy_transfer K γ hb hkin hh
   let A (p : P × P) := ENNReal.ofReal (Real.sqrt (M p.2.2) * (h p.2.1 - h p.1.1) ^ 2)
   let B (p : P × P) := ENNReal.ofReal (h p.1.1 ^ 2 * (q₄ p.2.2 - q₄ p.1.2) ^ 2)
-  have hp₁ : Measurable (fun p : P × P => p.1.1) := measurable_fst.fst
-  have hp₂ : Measurable (fun p : P × P => p.1.2) := measurable_fst.snd
-  have hp₃ : Measurable (fun p : P × P => p.2.1) := measurable_snd.fst
-  have hp₄ : Measurable (fun p : P × P => p.2.2) := measurable_snd.snd
-  have hM : Measurable (fun v : Vel d => Real.sqrt (M v)) :=
+  have hp₁ : Measurable (fun p : P × P ↦ p.1.1) := measurable_fst.fst
+  have hp₂ : Measurable (fun p : P × P ↦ p.1.2) := measurable_fst.snd
+  have hp₃ : Measurable (fun p : P × P ↦ p.2.1) := measurable_snd.fst
+  have hp₄ : Measurable (fun p : P × P ↦ p.2.2) := measurable_snd.snd
+  have hM : Measurable (fun v : Vel d ↦ Real.sqrt (M v)) :=
     continuous_maxwellian.sqrt.measurable
-  have hq : Measurable (fun v : Vel d => q₄ v) :=
+  have hq : Measurable (fun v : Vel d ↦ q₄ v) :=
     continuous_maxwellian.sqrt.sqrt.measurable
   have hA : Measurable A :=
     ((hM.comp hp₄).mul (((hh.comp hp₃).sub (hh.comp hp₁)).pow_const 2)).ennreal_ofReal
@@ -431,12 +431,12 @@ theorem gaussianWeightedTestEnergy_regularizedKineticRatio_le
     exact ENNReal.ofReal_le_ofReal (by nlinarith [sq_nonneg (u - v)])
   dsimp only
   rw [htransfer]
-  refine (lintegral_mono fun x => hpoint (collisionPair x)).trans_eq ?_
-  have hAc : Measurable fun x : Z => A (collisionPair x) :=
+  refine (lintegral_mono fun x ↦ hpoint (collisionPair x)).trans_eq ?_
+  have hAc : Measurable fun x : Z ↦ A (collisionPair x) :=
     hA.comp continuous_collisionPair.measurable
-  have hBc : Measurable fun x : Z => B (collisionPair x) :=
+  have hBc : Measurable fun x : Z ↦ B (collisionPair x) :=
     hB.comp continuous_collisionPair.measurable
-  have h2A : Measurable fun x : Z => 2 * A (collisionPair x) := measurable_const.mul hAc
+  have h2A : Measurable fun x : Z ↦ 2 * A (collisionPair x) := measurable_const.mul hAc
   rw [lintegral_add_left h2A, lintegral_const_mul _ hAc, lintegral_const_mul _ hBc]
   have hAswap :
       (∫⁻ x : Z, A (collisionPair x) ∂ R.collisionMeasure) =
@@ -445,7 +445,7 @@ theorem gaussianWeightedTestEnergy_regularizedKineticRatio_le
     rw [← lintegral_map hA (measurable_swap.comp continuous_collisionPair.measurable),
       ← map_collisionPair_eq R hR hb, lintegral_map hA continuous_collisionPair.measurable]
   rw [hAswap, lintegral_collisionPair_swap_labels R hR hb hB]
-  refine congrArg₂ (fun a b : ℝ≥0∞ => 2 * a + 3 * b) ?_ rfl
+  refine congrArg₂ (fun a b : ℝ≥0∞ ↦ 2 * a + 3 * b) ?_ rfl
   apply lintegral_congr
   intro x
   change ENNReal.ofReal (Real.sqrt (M x.1.2) *

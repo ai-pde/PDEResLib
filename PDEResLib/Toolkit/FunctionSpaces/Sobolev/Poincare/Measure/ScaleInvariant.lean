@@ -59,7 +59,7 @@ theorem exists_enorm_le_lintegral_rieszKernel_fderiv (hn : 0 < finrank ℝ E) :
   have hB₁0 : B₁ ≠ 0 := (measure_ball_pos μ 0 one_pos).ne'
   have hB₁t : B₁ ≠ ⊤ := measure_ball_lt_top.ne
   refine ⟨ENNReal.ofReal (10 ^ n / n) * B₁⁻¹, ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-    (ENNReal.inv_ne_top.2 hB₁0), fun φ hφ hφc x => ?_⟩
+    (ENNReal.inv_ne_top.2 hB₁0), fun φ hφ hφc x ↦ ?_⟩
   obtain ⟨e, he⟩ := exists_norm_eq E (zero_le_one : (0 : ℝ) ≤ 1)
   obtain ⟨R₀, hR₀⟩ := hφc.isCompact.isBounded.subset_closedBall 0
   set R : ℝ := max ‖x‖ R₀ + 1
@@ -70,7 +70,7 @@ theorem exists_enorm_le_lintegral_rieszKernel_fderiv (hn : 0 < finrank ℝ E) :
   -- the sets of the potential estimate
   set U : Set E := ball 0 (5 * R)
   set S : Set E := ball ((3 * R) • e) R
-  have hSU : S ⊆ U := fun y hy => by
+  have hSU : S ⊆ U := fun y hy ↦ by
     rw [mem_ball, dist_eq_norm] at hy
     rw [mem_ball_zero_iff]
     calc ‖y‖ ≤ ‖y - (3 * R) • e‖ + ‖(3 * R) • e‖ := norm_le_norm_sub_add _ _
@@ -78,8 +78,8 @@ theorem exists_enorm_le_lintegral_rieszKernel_fderiv (hn : 0 < finrank ℝ E) :
           rw [norm_smul, he, mul_one, Real.norm_of_nonneg (by positivity)]
           linarith
       _ ≤ 5 * R := by linarith
-  have hS0 : ∀ y ∈ S, φ y = 0 := fun y hy => by
-    refine image_eq_zero_of_notMem_tsupport fun hy' => ?_
+  have hS0 : ∀ y ∈ S, φ y = 0 := fun y hy ↦ by
+    refine image_eq_zero_of_notMem_tsupport fun hy' ↦ ?_
     have h1 := mem_closedBall_zero_iff.1 (hsupp hy')
     rw [mem_ball, dist_eq_norm] at hy
     have h2 : ‖(3 * R) • e‖ ≤ ‖y‖ + ‖y - (3 * R) • e‖ := norm_le_norm_add_norm_sub _ _
@@ -93,7 +93,7 @@ theorem exists_enorm_le_lintegral_rieszKernel_fderiv (hn : 0 < finrank ℝ E) :
   have havg : ⨍ y in S, φ y ∂μ = 0 := by
     rw [setAverage_eq, setIntegral_eq_zero_of_forall_eq_zero hS0, smul_zero]
   have h := enorm_sub_setAverage_le_of_contDiffOn (μ := μ) hn isOpen_ball (convex_ball 0 _)
-    (D := 10 * R) (by positivity) (fun a ha b hb => by
+    (D := 10 * R) (by positivity) (fun a ha b hb ↦ by
       rw [mem_ball_zero_iff] at ha hb
       linarith [norm_sub_le a b]) measurableSet_ball hSU hμS0 hμSt hφ.contDiffOn
     ((hφ.continuous.integrable_of_hasCompactSupport hφc).integrableOn)
@@ -119,18 +119,18 @@ theorem exists_eLpNorm_le_measure_rpow_mul_eLpNorm_fderiv (hn : 0 < finrank ℝ 
         eLpNorm φ p μ ≤ A * μ U ^ (1 / (finrank ℝ E : ℝ)) * eLpNorm (fderiv ℝ φ) p μ := by
   obtain ⟨C₀, hC₀, hC⟩ := exists_enorm_le_lintegral_rieszKernel_fderiv (μ := μ) (F := F) hn
   obtain ⟨K, hK⟩ := exists_eLpNorm_lintegral_rieszKernel_le_measure_rpow μ hn
-  refine ⟨C₀.toNNReal * K, fun U φ hφ hφc hU p hp => ?_⟩
+  refine ⟨C₀.toNNReal * K, fun U φ hφ hφc hU p hp ↦ ?_⟩
   have hsφ : Function.support φ ⊆ U := (subset_tsupport φ).trans hU
   have hsD : Function.support (fderiv ℝ φ) ⊆ U :=
     (subset_tsupport _).trans ((tsupport_fderiv_subset ℝ).trans hU)
-  set g : E → ℝ≥0∞ := fun z => ‖fderiv ℝ φ z‖ₑ
+  set g : E → ℝ≥0∞ := fun z ↦ ‖fderiv ℝ φ z‖ₑ
   have hg : AEMeasurable g (μ.restrict U) :=
     ((hφ.continuous_fderiv one_ne_zero).enorm).aemeasurable
   have hgU : ∀ x, ∫⁻ z, rieszKernel (x - z) * g z ∂μ = ∫⁻ z in U, rieszKernel (x - z) * g z ∂μ :=
-    fun x => (setLIntegral_eq_of_support_subset fun z hz => by
+    fun x ↦ (setLIntegral_eq_of_support_subset fun z hz ↦ by
       by_contra h
       have : g z = 0 := by
-        have h0 : fderiv ℝ φ z = 0 := Function.notMem_support.1 (fun h' => h (hsD h'))
+        have h0 : fderiv ℝ φ z = 0 := Function.notMem_support.1 (fun h' ↦ h (hsD h'))
         change ‖fderiv ℝ φ z‖ₑ = 0
         rw [h0, ← ofReal_norm, norm_zero, ENNReal.ofReal_zero]
       simp [this] at hz).symm
@@ -138,8 +138,8 @@ theorem exists_eLpNorm_le_measure_rpow_mul_eLpNorm_fderiv (hn : 0 < finrank ℝ 
   rw [← eLpNorm_restrict_eq_of_support_subset hφ.continuous.aestronglyMeasurable hsφ,
     ← eLpNorm_restrict_eq_of_support_subset hDφ.aestronglyMeasurable hsD]
   have h1 : eLpNorm φ p (μ.restrict U) ≤ (C₀.toNNReal : ℝ≥0∞) *
-      eLpNorm (fun x => ∫⁻ z in U, rieszKernel (x - z) * g z ∂μ) p (μ.restrict U) :=
-    eLpNorm_le_mul_eLpNorm_of_ae_le_mul' hφ.continuous.aestronglyMeasurable (ae_of_all _ fun x => by
+      eLpNorm (fun x ↦ ∫⁻ z in U, rieszKernel (x - z) * g z ∂μ) p (μ.restrict U) :=
+    eLpNorm_le_mul_eLpNorm_of_ae_le_mul' hφ.continuous.aestronglyMeasurable (ae_of_all _ fun x ↦ by
       rw [enorm_eq_self, ENNReal.coe_toNNReal hC₀, ← hgU]
       exact hC φ hφ hφc x) p
   have h3 : eLpNorm g p (μ.restrict U) = eLpNorm (fderiv ℝ φ) p (μ.restrict U) :=
@@ -159,11 +159,11 @@ theorem exists_eLpNorm_le_measure_rpow_mul_of_memWkpZero (hn : 0 < finrank ℝ E
       MemWkpZero μ Ω p 1 f → eLpNorm f p (μ.restrict Ω) ≤ A * μ Ω ^ (1 / (finrank ℝ E : ℝ)) *
         eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) := by
   obtain ⟨A, hA⟩ := exists_eLpNorm_le_measure_rpow_mul_eLpNorm_fderiv (μ := μ) (F := F) hn
-  refine ⟨A, fun Ω hΩ p hp f hf => ?_⟩
+  refine ⟨A, fun Ω hΩ p hp f hf ↦ ?_⟩
   have hfin : μ Ω ^ (1 / (finrank ℝ E : ℝ)) ≠ ⊤ :=
     ENNReal.rpow_ne_top_of_nonneg (by positivity) hΩ
   have h := hf.eLpNorm_le_of_forall_testFunction_fderiv hp Measure.AbsolutelyContinuous.rfl
-    (A * (μ Ω ^ (1 / (finrank ℝ E : ℝ))).toNNReal) fun φ => by
+    (A * (μ Ω ^ (1 / (finrank ℝ E : ℝ))).toNNReal) fun φ ↦ by
       have hm := φ.contDiff.continuous_fderiv (by simp)
       rw [eLpNorm_restrict_eq_of_support_subset φ.continuous.aestronglyMeasurable
           ((subset_tsupport _).trans φ.tsupport_subset),

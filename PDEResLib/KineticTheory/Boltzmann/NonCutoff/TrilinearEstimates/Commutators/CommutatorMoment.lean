@@ -48,7 +48,7 @@ theorem exists_lintegral_gaussian_clippedWeightMoment_le {K : CollisionKernel 3}
       bracket (v - u) ^ β * M y ^ ρ ≤ A * W v u := by
     by_cases hβ : 0 ≤ β
     · obtain ⟨A, hA, hb⟩ := exists_bracket_sub_rpow_mul_maxwellian_rpow_le 3 0 hρ
-      refine ⟨2 ^ (β / 2) * A, by positivity, fun v u y _ _ => ?_⟩
+      refine ⟨2 ^ (β / 2) * A, by positivity, fun v u y _ _ ↦ ?_⟩
       have hm : M y ^ ρ ≤ A := by simpa using hb 0 y
       have h := rpow_bracket_le_mul (v - u) v β
       rw [sub_sub_cancel_left, bracket_neg, abs_of_nonneg hβ] at h
@@ -59,24 +59,24 @@ theorem exists_lintegral_gaussian_clippedWeightMoment_le {K : CollisionKernel 3}
       ring
     · obtain ⟨A, hA, hb⟩ := exists_bracket_rpow_mul_maxwellian_rpow_le_of_norm_sub_le
         3 (le_of_not_ge hβ) hρ
-      refine ⟨A, hA, fun v u y hv hu => ?_⟩
+      refine ⟨A, hA, fun v u y hv hu ↦ ?_⟩
       simp only [W, if_neg hβ, mul_min_of_nonneg _ _ hA]
       exact le_min (hb v y (v - u) hv) (hb u y (v - u) hu)
   obtain ⟨A, hA, hb⟩ := hpt
   let E := angularMomentConst 3 s
   have hE : 0 ≤ E := angularMomentConst_nonneg hs
-  refine ⟨C * ENNReal.ofReal (A * E), by finiteness, fun v u R hR y hy => ?_⟩
+  refine ⟨C * ENNReal.ofReal (A * E), by finiteness, fun v u R hR y hy ↦ ?_⟩
   let z := v - u
   let b (σ : S) := K.ang (⟪z, (σ : V)⟫ / ‖z‖)
   let m (σ : S) := min (‖postVelStar z 0 σ‖ ^ 2) (R ^ 2)
   let P := A * W v u * bracket z ^ (-(2 * s))
   have hP : 0 ≤ P := mul_nonneg (mul_nonneg hA (hW v u)) (bracket_rpow_nonneg _ _)
-  have hm : Measurable (fun σ => ENNReal.ofReal (b σ * m σ)) :=
+  have hm : Measurable (fun σ ↦ ENNReal.ofReal (b σ * m σ)) :=
     ((hK.measurable_ang.comp (by fun_prop)).mul (by unfold m; fun_prop)).ennreal_ofReal
   change (∫⁻ σ : S, ENNReal.ofReal (b σ * bracket z ^ γ * M (y σ) ^ ρ * m σ)
     ∂sphereMeasure 3) ≤ _
-  refine (lintegral_mono (g := fun σ => ENNReal.ofReal P * ENNReal.ofReal (b σ * m σ))
-    fun σ => ?_).trans ?_
+  refine (lintegral_mono (g := fun σ ↦ ENNReal.ofReal P * ENNReal.ofReal (b σ * m σ))
+    fun σ ↦ ?_).trans ?_
   · have h := mul_le_mul_of_nonneg_right (hb v u (y σ) (hy σ).1 (hy σ).2)
       (bracket_rpow_nonneg z (-(2 * s)))
     rw [mul_right_comm, ← Real.rpow_add (bracket_pos z),
@@ -115,11 +115,11 @@ private theorem gaussian_weightIncrement_sq_pointwise {K : CollisionKernel 3}
         A * bracket (if o then postVelStar v u σ else u) ^ (max |ℓ - 1| ℓ) *
           bracket v ^ (ℓ - 1) * min ‖postVel v u σ - v‖ (bracket v)) :
     let z := v - u
-    let y := fun σ : S => if o then postVelStar v u σ else u
-    let b := fun σ : S => K.ang (⟪z, (σ : V)⟫ / ‖z‖)
+    let y := fun σ : S ↦ if o then postVelStar v u σ else u
+    let b := fun σ : S ↦ K.ang (⟪z, (σ : V)⟫ / ‖z‖)
     let w := postVel v u
-    let m := fun σ : S => min (‖postVelStar z 0 σ‖ ^ 2) (bracket v ^ 2)
-    let Q := fun σ : S => b σ * bracket z ^ γ * M (y σ) ^ (ρ / 2) * m σ
+    let m := fun σ : S ↦ min (‖postVelStar z 0 σ‖ ^ 2) (bracket v ^ 2)
+    let Q := fun σ : S ↦ b σ * bracket z ^ γ * M (y σ) ^ (ρ / 2) * m σ
     let P := A ^ 2 * E
     let B := P * bracket v ^ (2 * (ℓ - 1))
     ENNReal.ofReal (b σ * bracket z ^ γ * M (y σ) ^ ρ *
@@ -202,7 +202,7 @@ theorem exists_lintegral_gaussian_weightIncrement_sq_le {K : CollisionKernel 3}
   let A := max A₀ A₁
   let P := A ^ 2 * E
   have hP : 0 ≤ P := mul_nonneg (sq_nonneg _) hE
-  refine ⟨ENNReal.ofReal P * D, ENNReal.mul_ne_top ENNReal.ofReal_ne_top hD, fun v u o => ?_⟩
+  refine ⟨ENNReal.ofReal P * D, ENNReal.mul_ne_top ENNReal.ofReal_ne_top hD, fun v u o ↦ ?_⟩
   let z := v - u
   let y (σ : S) := if o then postVelStar v u σ else u
   let b (σ : S) := K.ang (⟪z, (σ : V)⟫ / ‖z‖)
@@ -215,20 +215,20 @@ theorem exists_lintegral_gaussian_weightIncrement_sq_le {K : CollisionKernel 3}
   have hy₀ : Continuous y := by
     cases o
     · exact continuous_const
-    · change Continuous (fun σ : S => postVelStar v u σ)
+    · change Continuous (fun σ : S ↦ postVelStar v u σ)
       unfold postVelStar
       fun_prop
   have hm₀ : Measurable T := by
     have hb : Measurable b := hK.measurable_ang.comp (by unfold z; fun_prop)
-    have hy : Continuous (fun σ => M (y σ) ^ (ρ / 2)) := (continuous_maxwellian.comp hy₀).rpow_const
-      (fun σ => Or.inl (stdMaxwellian_pos (y σ)).ne')
+    have hy : Continuous (fun σ ↦ M (y σ) ^ (ρ / 2)) := (continuous_maxwellian.comp hy₀).rpow_const
+      (fun σ ↦ Or.inl (stdMaxwellian_pos (y σ)).ne')
     unfold T Q m
     exact ((hb.mul_const _).mul hy.measurable
       |>.mul (by unfold postVelStar; fun_prop)).ennreal_ofReal
   change (∫⁻ σ : S, ENNReal.ofReal
     (b σ * bracket z ^ γ * M (y σ) ^ ρ * (bracket (w σ) ^ ℓ - bracket v ^ ℓ) ^ 2)
     ∂sphereMeasure 3) ≤ _
-  refine (lintegral_mono (g := fun σ => ENNReal.ofReal B * T σ) fun σ => ?_).trans ?_
+  refine (lintegral_mono (g := fun σ ↦ ENNReal.ofReal B * T σ) fun σ ↦ ?_).trans ?_
   · have hAbs (y : V) : bracket y ^ (2 * max |ℓ - 1| ℓ) * M y ^ (ρ / 2) ≤ E := by
       simpa only [zero_sub, bracket_neg, bracket_zero, Real.one_rpow, mul_one] using hAbsorb 0 y
     refine gaussian_weightIncrement_sq_pointwise (γ := γ) (A := A) hfwd hE hAbs v u o σ ?_
@@ -273,14 +273,14 @@ private theorem lintegral_incoming_product_mul_le {B : Z → ℝ≥0∞} (hB : M
     (h : ∀ v u : V, f u * g v * (∫⁻ σ : S, B ((v, u), σ) ∂sphereMeasure 3) ≤ A * (F u * G v)) :
     (∫⁻ x : Z, f x.1.2 * g x.1.1 * B x ∂((volume.prod volume).prod (sphereMeasure 3))) ≤
       A * ((∫⁻ u, F u) * ∫⁻ v, G v) := by
-  have he : Measurable (fun x : Z => f x.1.2 * g x.1.1 * B x) :=
+  have he : Measurable (fun x : Z ↦ f x.1.2 * g x.1.1 * B x) :=
     ((hf.comp (measurable_snd.comp measurable_fst)).mul
       (hg.comp (measurable_fst.comp measurable_fst))).mul hB
   rw [lintegral_prod _ he.aemeasurable, lintegral_prod _ he.lintegral_prod_right'.aemeasurable]
-  have hc (v u : V) : Measurable (fun σ : S => B ((v, u), σ)) :=
+  have hc (v u : V) : Measurable (fun σ : S ↦ B ((v, u), σ)) :=
     hB.comp (measurable_const.prodMk measurable_id)
   simp_rw [lintegral_const_mul _ (hc _ _)]
-  refine (lintegral_mono fun v => lintegral_mono (h v)).trans_eq ?_
+  refine (lintegral_mono fun v ↦ lintegral_mono (h v)).trans_eq ?_
   have hv (v : V) : (∫⁻ u, A * (F u * G v)) = A * (∫⁻ u, F u) * G v := by
     simp_rw [mul_comm (F _) (G v), ← mul_assoc A]
     rw [lintegral_const_mul _ hF]
@@ -302,29 +302,29 @@ private theorem lintegral_regularized_weightIncrement_density
         ∂((volume.prod volume).prod (sphereMeasure 3)) := by
   intro R B
   have hR : Measurable R.kin := by
-    change Measurable (fun t : ℝ => (1 + t ^ 2) ^ (γ / 2))
+    change Measurable (fun t : ℝ ↦ (1 + t ^ 2) ^ (γ / 2))
     fun_prop
-  have hy : Measurable (fun x : Z => if o then postVelStar x.1.1 x.1.2 x.2 else x.1.2) := by
+  have hy : Measurable (fun x : Z ↦ if o then postVelStar x.1.1 x.1.2 x.2 else x.1.2) := by
     cases o
     · exact measurable_snd.comp measurable_fst
-    · change Measurable (fun x : Z => postVelStar x.1.1 x.1.2 x.2)
+    · change Measurable (fun x : Z ↦ postVelStar x.1.1 x.1.2 x.2)
       unfold postVelStar
       fun_prop
   have hM : Measurable (M : V → ℝ) := continuous_maxwellian.measurable
-  have hw : Measurable (fun x : Z => bracket (postVel x.1.1 x.1.2 x.2) ^ ℓ - bracket x.1.1 ^ ℓ) :=
+  have hw : Measurable (fun x : Z ↦ bracket (postVel x.1.1 x.1.2 x.2) ^ ℓ - bracket x.1.1 ^ ℓ) :=
     ((continuous_bracket_rpow ℓ).measurable.comp (by unfold postVel; fun_prop)).sub
       ((continuous_bracket_rpow ℓ).measurable.comp (measurable_fst.comp measurable_fst))
   let T (x : Z) := ENNReal.ofReal (M (if o then postVelStar x.1.1 x.1.2 x.2 else x.1.2) ^ ρ *
       (bracket (postVel x.1.1 x.1.2 x.2) ^ ℓ - bracket x.1.1 ^ ℓ) ^ 2 *
       (f x.1.2 ^ 2 * g x.1.1 ^ 2))
   have hT : Measurable T := by
-    have hfg : Measurable (fun x : Z => f x.1.2 ^ 2 * g x.1.1 ^ 2) :=
+    have hfg : Measurable (fun x : Z ↦ f x.1.2 ^ 2 * g x.1.1 ^ 2) :=
       ((hf.comp (measurable_snd.comp measurable_fst)).pow_const 2).mul
         ((hg.comp (measurable_fst.comp measurable_fst)).pow_const 2)
     exact ((((hM.comp hy).pow_const _).mul (hw.pow_const 2)).mul hfg).ennreal_ofReal
-  have hKt : Measurable (fun x : Z => ENNReal.ofReal (R.B (x.1.1 - x.1.2) x.2)) :=
+  have hKt : Measurable (fun x : Z ↦ ENNReal.ofReal (R.B (x.1.1 - x.1.2) x.2)) :=
     (R.measurable_B_comp hR hb
-    (show Measurable (fun x : Z => x.1.1 - x.1.2) by fun_prop)
+    (show Measurable (fun x : Z ↦ x.1.1 - x.1.2) by fun_prop)
     (continuous_subtype_val.measurable.comp measurable_snd)).ennreal_ofReal
   unfold CollisionKernel.collisionMeasure
   rw [lintegral_withDensity_eq_lintegral_mul _ hKt hT]
@@ -359,7 +359,7 @@ theorem exists_lintegral_regularized_gaussian_weightIncrement_sq_mul_le
             (weightedVelocityEnergy β f * weightedVelocityEnergy a g)) := by
   intro β a
   obtain ⟨D, hD, hAng⟩ := exists_lintegral_gaussian_weightIncrement_sq_le hK hfwd hs₀ hs γ ℓ hℓ hρ
-  refine ⟨D, hD, fun o {f g} hf hg => ?_⟩
+  refine ⟨D, hD, fun o {f g} hf hg ↦ ?_⟩
   let B (x : Z) := ENNReal.ofReal (K.ang (⟪x.1.1 - x.1.2, (x.2 : V)⟫ / ‖x.1.1 - x.1.2‖) *
     bracket (x.1.1 - x.1.2) ^ γ * M (if o then postVelStar x.1.1 x.1.2 x.2 else x.1.2) ^ ρ *
     (bracket (postVel x.1.1 x.1.2 x.2) ^ ℓ - bracket x.1.1 ^ ℓ) ^ 2)
@@ -369,21 +369,21 @@ theorem exists_lintegral_regularized_gaussian_weightIncrement_sq_mul_le
     ((continuous_bracket_rpow _).measurable.mul (hf.pow_const 2)).ennreal_ofReal
   have hG (p : ℝ) : Measurable (G p) :=
     ((continuous_bracket_rpow _).measurable.mul (hg.pow_const 2)).ennreal_ofReal
-  have hy : Measurable (fun x : Z => if o then postVelStar x.1.1 x.1.2 x.2 else x.1.2) := by
+  have hy : Measurable (fun x : Z ↦ if o then postVelStar x.1.1 x.1.2 x.2 else x.1.2) := by
     cases o
     · exact measurable_snd.comp measurable_fst
-    · change Measurable (fun x : Z => postVelStar x.1.1 x.1.2 x.2)
+    · change Measurable (fun x : Z ↦ postVelStar x.1.1 x.1.2 x.2)
       unfold postVelStar
       fun_prop
   have hM : Measurable (M : V → ℝ) := continuous_maxwellian.measurable
-  have hw : Measurable (fun x : Z => bracket (postVel x.1.1 x.1.2 x.2) ^ ℓ - bracket x.1.1 ^ ℓ) :=
+  have hw : Measurable (fun x : Z ↦ bracket (postVel x.1.1 x.1.2 x.2) ^ ℓ - bracket x.1.1 ^ ℓ) :=
     ((continuous_bracket_rpow ℓ).measurable.comp (by unfold postVel; fun_prop)).sub
       ((continuous_bracket_rpow ℓ).measurable.comp (measurable_fst.comp measurable_fst))
   have hB : Measurable B := by
-    have hb := hK.measurable_ang.comp (show Measurable (fun x : Z =>
+    have hb := hK.measurable_ang.comp (show Measurable (fun x : Z ↦
       ⟪x.1.1 - x.1.2, (x.2 : V)⟫ / ‖x.1.1 - x.1.2‖) by fun_prop)
     have hz := (continuous_bracket_rpow (E := V) γ).measurable.comp
-      (show Measurable (fun x : Z => x.1.1 - x.1.2) by fun_prop)
+      (show Measurable (fun x : Z ↦ x.1.1 - x.1.2) by fun_prop)
     exact (((hb.mul hz).mul ((hM.comp hy).pow_const _)).mul (hw.pow_const 2)).ennreal_ofReal
   rw [lintegral_regularized_weightIncrement_density hK.measurable_ang γ ℓ ρ o hf hg]
   have hzeroF (v : V) : ENNReal.ofReal (f v ^ 2) = F 0 v := by simp [F]

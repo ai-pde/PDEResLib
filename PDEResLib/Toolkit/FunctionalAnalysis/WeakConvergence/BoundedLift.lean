@@ -29,7 +29,7 @@ namespace PDEResLib
 assumed: the sequence lies in the closure of its span, which is separable). -/
 theorem exists_weakTendsto_subseq_of_norm_le {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [CompleteSpace E] {x : ℕ → E} {C : ℝ} (h : ∀ n, ‖x n‖ ≤ C) :
-    ∃ (s : ℕ → ℕ) (y : E), StrictMono s ∧ WeakTendsto (fun n => x (s n)) y := by
+    ∃ (s : ℕ → ℕ) (y : E), StrictMono s ∧ WeakTendsto (fun n ↦ x (s n)) y := by
   let S := (Submodule.span ℝ (Set.range x)).topologicalClosure
   have hS : IsClosed (S : Set E) := Submodule.isClosed_topologicalClosure _
   haveI : CompleteSpace S := hS.isComplete.completeSpace_coe
@@ -58,24 +58,24 @@ theorem exists_mem_lift_of_tendsto_of_norm_le
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] (I : V →L[ℝ] Y)
     {f : ℕ → V} {u : Y} {A : ℝ} (hA : ∀ n, ‖f n‖ ≤ A) {C : Set V}
     (hC : IsClosed C) (hconv : Convex ℝ C) (hf : ∀ n, f n ∈ C)
-    (hu : Tendsto (fun n => I (f n)) atTop (𝓝 u)) :
+    (hu : Tendsto (fun n ↦ I (f n)) atTop (𝓝 u)) :
     ∃ v : V, I v = u ∧ ‖v‖ ≤ A ∧ v ∈ C := by
   obtain ⟨ns, v, hns, hv⟩ := exists_weakTendsto_subseq_of_norm_le hA
-  have hlim : WeakTendsto (fun n => I (f (ns n))) u :=
+  have hlim : WeakTendsto (fun n ↦ I (f (ns n))) u :=
     weakTendsto_of_tendsto (hu.comp hns.tendsto_atTop)
   exact ⟨v, eq_of_weakTendsto_of_weakTendsto (hv.map I) hlim,
-    hv.norm_le_of_frequently (Frequently.of_forall fun n => hA (ns n)),
-    mem_of_weakTendsto_of_isClosed_convex hC hconv (fun n => hf (ns n)) hv⟩
+    hv.norm_le_of_frequently (Frequently.of_forall fun n ↦ hA (ns n)),
+    mem_of_weakTendsto_of_isClosed_convex hC hconv (fun n ↦ hf (ns n)) hv⟩
 
 /-- **Lift of a strong limit.** If `‖fₙ‖ ≤ A` and `I fₙ → u`, then `u = I v` with `‖v‖ ≤ A`. -/
 theorem exists_lift_of_tendsto_of_norm_le
     {V Y : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] (I : V →L[ℝ] Y)
     {f : ℕ → V} {u : Y} {A : ℝ} (hA : ∀ n, ‖f n‖ ≤ A)
-    (hu : Tendsto (fun n => I (f n)) atTop (𝓝 u)) :
+    (hu : Tendsto (fun n ↦ I (f n)) atTop (𝓝 u)) :
     ∃ v : V, I v = u ∧ ‖v‖ ≤ A := by
   obtain ⟨v, hv, hV, _⟩ := exists_mem_lift_of_tendsto_of_norm_le I hA
-    isClosed_univ (convex_univ (𝕜 := ℝ) (E := V)) (fun _ => mem_univ _) hu
+    isClosed_univ (convex_univ (𝕜 := ℝ) (E := V)) (fun _ ↦ mem_univ _) hu
   exact ⟨v, hv, hV⟩
 
 end PDEResLib

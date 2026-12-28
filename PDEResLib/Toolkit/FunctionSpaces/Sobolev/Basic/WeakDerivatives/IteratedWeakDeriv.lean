@@ -55,8 +55,8 @@ theorem testFunction_iteratedLineDerivOp_apply {n : ℕ} (s : Fin n → E) (φ :
   | zero => simp [iteratedLineDerivOp_fin_zero]
   | succ n ih =>
     have e : ((∂^{Fin.tail s} φ : 𝓓(Ω, ℝ)) : E → ℝ) =
-        fun y => iteratedFDeriv ℝ n φ y (Fin.tail s) :=
-      funext fun y => ih (Fin.tail s) y
+        fun y ↦ iteratedFDeriv ℝ n φ y (Fin.tail s) :=
+      funext fun y ↦ ih (Fin.tail s) y
     have hd : DifferentiableAt ℝ (iteratedFDeriv ℝ n (φ : E → ℝ)) x :=
       (φ.contDiff.differentiable_iteratedFDeriv
         (by exact_mod_cast ENat.coe_lt_top n)) x
@@ -68,12 +68,12 @@ function commute). -/
 theorem testFunction_iteratedLineDerivOp_tail_lineDerivOp {n : ℕ} (s : Fin (n + 1) → E)
     (φ : 𝓓(Ω, ℝ)) :
     (∂^{Fin.tail s} (∂_{s 0} φ : 𝓓(Ω, ℝ)) : 𝓓(Ω, ℝ)) = ∂^{s} φ := by
-  refine TestFunction.ext fun x => ?_
+  refine TestFunction.ext fun x ↦ ?_
   rw [testFunction_iteratedLineDerivOp_apply, testFunction_iteratedLineDerivOp_apply,
     iteratedFDeriv_testFunction_lineDerivOp_apply]
   have e : (Fin.snoc (Fin.tail s) (s 0) : Fin (n + 1) → E) = s ∘ finRotate (n + 1) := by
     funext i
-    refine Fin.lastCases ?_ (fun i => ?_) i
+    refine Fin.lastCases ?_ (fun i ↦ ?_) i
     · simp
     · simp only [Fin.snoc_castSucc, Function.comp_apply, Fin.tail]
       rw [finRotate_apply, Fin.coeSucc_eq_succ]
@@ -111,7 +111,7 @@ theorem iteratedLineDerivOp_toDistribution_eq_iff (hf : LocallyIntegrableOn f Ω
       ∀ φ : 𝓓(Ω, ℝ), ∫ x in Ω, iteratedFDeriv ℝ n φ x s • f x ∂μ =
         (-1 : ℝ) ^ n • ∫ x in Ω, φ x • g x ∂μ := by
   have key : ∀ φ : 𝓓(Ω, ℝ), (∂^{s} (toDistribution μ Ω f : 𝓓'(Ω, F)) : 𝓓'(Ω, F)) φ =
-      (-1 : ℝ) ^ n • ∫ x in Ω, iteratedFDeriv ℝ n φ x s • f x ∂μ := fun φ => by
+      (-1 : ℝ) ^ n • ∫ x in Ω, iteratedFDeriv ℝ n φ x s • f x ∂μ := fun φ ↦ by
     rw [iteratedLineDerivOp_apply_testFunction, toDistribution_apply hf]
     simp only [testFunction_iteratedLineDerivOp_apply]
   have hsq : ((-1 : ℝ) ^ n) * (-1) ^ n = 1 := by rw [← mul_pow]; norm_num
@@ -134,7 +134,7 @@ theorem ae_eq_of_forall_setIntegral_iteratedFDeriv_smul_eq (hg₁ : LocallyInteg
     (h₂ : ∀ φ : 𝓓(Ω, ℝ), ∫ x in Ω, iteratedFDeriv ℝ n φ x s • f x ∂μ =
       (-1 : ℝ) ^ n • ∫ x in Ω, φ x • g₂ x ∂μ) :
     g₁ =ᵐ[μ.restrict Ω] g₂ := by
-  refine ae_eq_of_integral_testFunction_smul_eq hg₁ hg₂ fun φ => ?_
+  refine ae_eq_of_integral_testFunction_smul_eq hg₁ hg₂ fun φ ↦ ?_
   have h := (h₁ φ).symm.trans (h₂ φ)
   have hne : ((-1 : ℝ) ^ n) ≠ 0 := pow_ne_zero _ (by norm_num)
   exact smul_right_injective F hne h
@@ -145,12 +145,12 @@ theorem ae_eq_of_forall_setIntegral_iteratedFDeriv_smul_eq (hg₁ : LocallyInteg
 theorem MemWkp.iteratedLineDerivOp_toDistribution [IsLocallyFiniteMeasure μ] {p : ℝ≥0∞}
     {k : ℕ} (h : MemWkp μ Ω p k f) (hp : 1 ≤ p) {n : ℕ} (hn : n ≤ k) (s : Fin n → E) :
     ∂^{s} (toDistribution μ Ω f : 𝓓'(Ω, F)) =
-      toDistribution μ Ω (fun x => weakIteratedFDeriv μ Ω n f x s) := by
+      toDistribution μ Ω (fun x ↦ weakIteratedFDeriv μ Ω n f x s) := by
   have hf : LocallyIntegrableOn f Ω μ := locallyIntegrableOn_of_memLp_restrict h.memLp hp
-  have hD : LocallyIntegrableOn (fun x => weakIteratedFDeriv μ Ω n f x s) Ω μ :=
+  have hD : LocallyIntegrableOn (fun x ↦ weakIteratedFDeriv μ Ω n f x s) Ω μ :=
     locallyIntegrableOn_of_memLp_restrict
       (memLp_apply_const (h.memLp_weakIteratedFDeriv hn) s) hp
-  exact (iteratedLineDerivOp_toDistribution_eq_iff hf hD s).2 fun φ =>
+  exact (iteratedLineDerivOp_toDistribution_eq_iff hf hD s).2 fun φ ↦
     h.setIntegral_iteratedFDeriv_smul_eq hn φ s
 
 end Weak

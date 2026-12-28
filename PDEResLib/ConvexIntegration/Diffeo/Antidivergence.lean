@@ -41,11 +41,11 @@ when `∫ h = 0` (`f ∈ C²`, `h ∈ C¹`, both periodic). -/
 theorem div_bilinearAntidiv_eq_sub_integral {n : ℕ} {f h : (Fin (n + 1) → ℝ) → ℝ}
     (hf : IsPeriodic f) (hfc : ContDiff ℝ 2 f) (hh : IsPeriodic h) (hhc : ContDiff ℝ 1 h)
     (hh0 : ∫ x, h x ∂(vol (Fin (n + 1))) = 0) :
-    div (bilinearAntidiv f h) = fun x => f x * h x - ∫ y, f y * h y ∂(vol (Fin (n + 1))) := by
+    div (bilinearAntidiv f h) = fun x ↦ f x * h x - ∫ y, f y * h y ∂(vol (Fin (n + 1))) := by
   have hfc1 : ContDiff ℝ 1 f := hfc.of_le (by norm_num)
   have hR : IsPeriodic (antidiv h) := hh.antidiv hhc.continuous
   have hRc : ContDiff ℝ 1 (antidiv h) := contDiff_antidiv hhc
-  set w := fun y => dotProduct (grad f y) (antidiv h y) with hwdef
+  set w := fun y ↦ dotProduct (grad f y) (antidiv h y) with hwdef
   have hw : IsPeriodic w := hf.dotProduct_grad hR
   have hwc : ContDiff ℝ 1 w := contDiff_dotProduct_grad hfc (by norm_num) hRc
   have hw0 : ∫ x, w x ∂(vol (Fin (n + 1))) = - ∫ y, f y * h y ∂(vol (Fin (n + 1))) := by
@@ -53,8 +53,8 @@ theorem div_bilinearAntidiv_eq_sub_integral {n : ℕ} {f h : (Fin (n + 1) → �
     rw [integral_dotProduct_grad hfc1 hRc hf hR, div_antidiv_of_integral_eq_zero hh hhc hh0]
   have hfd : Differentiable ℝ f := hfc1.differentiable one_ne_zero
   have hRd : Differentiable ℝ (antidiv h) := hRc.differentiable one_ne_zero
-  show div ((fun x => f x • antidiv h x) - antidiv w) = _
-  rw [div_sub (F := fun x => f x • antidiv h x) (hfd.smul hRd)
+  show div ((fun x ↦ f x • antidiv h x) - antidiv w) = _
+  rw [div_sub (F := fun x ↦ f x • antidiv h x) (hfd.smul hRd)
     ((contDiff_antidiv hwc).differentiable one_ne_zero), div_smul hfd hRd, div_antidiv hw hwc,
     div_antidiv_of_integral_eq_zero hh hhc hh0, hw0]
   funext x
@@ -68,7 +68,7 @@ variable {d : ℕ} (Φ : SDiff (Fin d))
 /-- **The improved antidivergence with a diffeomorphism** (Lemma 3.6):
 `R(f · h(Φ)) = Φ^* (bilinearAntidiv (f ∘ Ψ) h)`. -/
 noncomputable def bilinearAntidiv (f h : (Fin d → ℝ) → ℝ) : (Fin d → ℝ) → Fin d → ℝ :=
-  Φ.pullback (Torus.bilinearAntidiv (fun y => f (Φ.invFun y)) h)
+  Φ.pullback (Torus.bilinearAntidiv (fun y ↦ f (Φ.invFun y)) h)
 
 /-- Assume `f` is periodic, `f` is continuously differentiable, `h` is periodic, and `h` is
 continuous. Then `Φ.bilinearAntidiv f h` is periodic. -/
@@ -94,8 +94,8 @@ theorem div_bilinearAntidiv {n : ℕ} (Φ : SDiff (Fin (n + 1))) {f h : (Fin (n 
     (hf : IsPeriodic f) (hfc : ContDiff ℝ ∞ f) (hh : IsPeriodic h) (hhc : ContDiff ℝ ∞ h)
     (hh0 : ∫ x, h x ∂(vol (Fin (n + 1))) = 0) :
     div (Φ.bilinearAntidiv f h)
-      = fun x => f x * h (Φ x) - ∫ y, f y * h (Φ y) ∂(vol (Fin (n + 1))) := by
-  set ft : (Fin (n + 1) → ℝ) → ℝ := fun y => f (Φ.invFun y) with hft
+      = fun x ↦ f x * h (Φ x) - ∫ y, f y * h (Φ y) ∂(vol (Fin (n + 1))) := by
+  set ft : (Fin (n + 1) → ℝ) → ℝ := fun y ↦ f (Φ.invFun y) with hft
   have hftp : IsPeriodic ft := Φ.symm.isPeriodic_comp hf
   have hftc : ContDiff ℝ ∞ ft := hfc.comp Φ.contDiff_invFun
   have hB : IsPeriodic (Torus.bilinearAntidiv ft h) :=
@@ -115,18 +115,18 @@ theorem div_bilinearAntidiv {n : ℕ} (Φ : SDiff (Fin (n + 1))) {f h : (Fin (n 
 /-- `|∂ᵢ (f ∘ Φ)(y)| ≤ ‖DΦ‖_∞ Σⱼ ‖∂ⱼ f‖_∞`. -/
 theorem abs_pd_comp_le {f : (Fin d → ℝ) → ℝ} (hf : IsPeriodic f) (hfc : ContDiff ℝ 1 f)
     (i : Fin d) (y : Fin d → ℝ) :
-    |pd i (fun x => f (Φ x)) y| ≤ Φ.normD * ∑ j, supNorm (pd j f) := by
+    |pd i (fun x ↦ f (Φ x)) y| ≤ Φ.normD * ∑ j, supNorm (pd j f) := by
   have hd : Differentiable ℝ f := hfc.differentiable one_ne_zero
   set v := fderiv ℝ Φ y (Pi.single i 1) with hv
   have hvn : ‖v‖ ≤ Φ.normD := by
     refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
     rw [Pi.norm_single, norm_one, mul_one]
     exact Φ.norm_fderiv_le y
-  have e : pd i (fun x => f (Φ x)) y = ∑ j, v j * pd j f (Φ y) := by
+  have e : pd i (fun x ↦ f (Φ x)) y = ∑ j, v j * pd j f (Φ y) := by
     rw [pd_apply, Φ.fderiv_comp_apply hd y, ContinuousLinearMap.comp_apply, ← hv,
       fderiv_apply_eq_sum_pd]
   rw [e, Finset.mul_sum]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => ?_)
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
   rw [abs_mul]
   have h1 : |v j| ≤ Φ.normD := (norm_le_pi_norm v j).trans hvn
   have h2 : |pd j f (Φ y)| ≤ supNorm (pd j f) :=
@@ -135,19 +135,19 @@ theorem abs_pd_comp_le {f : (Fin d → ℝ) → ℝ} (hf : IsPeriodic f) (hfc : 
 
 /-- `‖f ∘ Φ‖_{C¹} ≤ (1 + d ‖DΦ‖_∞) ‖f‖_{C¹}`. -/
 theorem c1Norm_comp_le {f : (Fin d → ℝ) → ℝ} (hf : IsPeriodic f) (hfc : ContDiff ℝ 1 f) :
-    c1Norm (fun x => f (Φ x)) ≤ (1 + d * Φ.normD) * c1Norm f := by
+    c1Norm (fun x ↦ f (Φ x)) ≤ (1 + d * Φ.normD) * c1Norm f := by
   have hS : ∑ j, supNorm (pd j f) ≤ c1Norm f := sum_supNorm_pd_le_c1Norm f
   have hC : 0 ≤ Φ.normD * ∑ j, supNorm (pd j f) :=
-    mul_nonneg Φ.normD_nonneg (Finset.sum_nonneg fun _ _ => supNorm_nonneg _)
-  have hi : ∀ i, supNorm (pd i fun x => f (Φ x)) ≤ Φ.normD * ∑ j, supNorm (pd j f) := fun i =>
-    supNorm_le hC fun y => by
+    mul_nonneg Φ.normD_nonneg (Finset.sum_nonneg fun _ _ ↦ supNorm_nonneg _)
+  have hi : ∀ i, supNorm (pd i fun x ↦ f (Φ x)) ≤ Φ.normD * ∑ j, supNorm (pd j f) := fun i ↦
+    supNorm_le hC fun y ↦ by
       rw [Real.norm_eq_abs]; exact Φ.abs_pd_comp_le hf hfc i y
-  have e : c1Norm (fun x => f (Φ x)) = supNorm f + ∑ i, supNorm (pd i fun x => f (Φ x)) := by
+  have e : c1Norm (fun x ↦ f (Φ x)) = supNorm f + ∑ i, supNorm (pd i fun x ↦ f (Φ x)) := by
     rw [c1Norm, Φ.supNorm_comp f]
   rw [e]
-  have hsum : ∑ i, supNorm (pd i fun x => f (Φ x)) ≤ d * (Φ.normD * c1Norm f) := by
-    calc ∑ i, supNorm (pd i fun x => f (Φ x))
-        ≤ ∑ _i : Fin d, Φ.normD * ∑ j, supNorm (pd j f) := Finset.sum_le_sum fun i _ => hi i
+  have hsum : ∑ i, supNorm (pd i fun x ↦ f (Φ x)) ≤ d * (Φ.normD * c1Norm f) := by
+    calc ∑ i, supNorm (pd i fun x ↦ f (Φ x))
+        ≤ ∑ _i : Fin d, Φ.normD * ∑ j, supNorm (pd j f) := Finset.sum_le_sum fun i _ ↦ hi i
       _ = d * (Φ.normD * ∑ j, supNorm (pd j f)) := by simp
       _ ≤ d * (Φ.normD * c1Norm f) := by gcongr; exact Φ.normD_nonneg
   have h0 : supNorm f ≤ c1Norm f := supNorm_le_c1Norm f
@@ -160,13 +160,13 @@ theorem c1Norm_comp_le {f : (Fin d → ℝ) → ℝ} (hf : IsPeriodic f) (hfc : 
 theorem eLpNorm_bilinearAntidiv_nsmul_le {f g : (Fin d → ℝ) → ℝ} (hf : IsPeriodic f)
     (hfc : ContDiff ℝ 1 f) (hg : IsPeriodic g) (hgc : Continuous g) {p : ℝ≥0∞} (hp : 1 ≤ p)
     (hp' : p ≠ ⊤) {n : ℕ} (hn : n ≠ 0) :
-    eLpNorm (Φ.bilinearAntidiv f fun y => g ((n : ℝ) • y)) p (vol (Fin d))
-      ≤ ENNReal.ofReal (4 * d * Φ.normDinv * c1Norm (fun y => f (Φ.invFun y)))
+    eLpNorm (Φ.bilinearAntidiv f fun y ↦ g ((n : ℝ) • y)) p (vol (Fin d))
+      ≤ ENNReal.ofReal (4 * d * Φ.normDinv * c1Norm (fun y ↦ f (Φ.invFun y)))
         * ((n : ℝ≥0∞)⁻¹ * eLpNorm g p (vol (Fin d))) := by
-  set ft : (Fin d → ℝ) → ℝ := fun y => f (Φ.invFun y) with hft
+  set ft : (Fin d → ℝ) → ℝ := fun y ↦ f (Φ.invFun y) with hft
   have hftp : IsPeriodic ft := Φ.symm.isPeriodic_comp hf
   have hftc : ContDiff ℝ 1 ft := hfc.comp (Φ.contDiff_invFun.of_le (by exact_mod_cast le_top))
-  set h : (Fin d → ℝ) → ℝ := fun y => g ((n : ℝ) • y) with hh
+  set h : (Fin d → ℝ) → ℝ := fun y ↦ g ((n : ℝ) • y) with hh
   have hhp : IsPeriodic h := hg.nsmul n
   have hhc : Continuous h := hgc.comp (continuous_const_smul _)
   set B := Torus.bilinearAntidiv ft h with hBdef
@@ -175,11 +175,11 @@ theorem eLpNorm_bilinearAntidiv_nsmul_le {f g : (Fin d → ℝ) → ℝ} (hf : I
   set X := (n : ℝ≥0∞)⁻¹ * eLpNorm g p (vol (Fin d)) with hX
   have hc0 : 0 ≤ c1Norm ft := c1Norm_nonneg ft
   have hN0 := Φ.normDinv_nonneg
-  have hBj : ∀ j, eLpNorm (fun x => B x j) p (vol (Fin d)) ≤ ENNReal.ofReal (4 * c1Norm ft) * X :=
-    fun j => _root_.Torus.eLpNorm_bilinearAntidiv_nsmul_le hftp hftc hg hgc hp hp' hn j
+  have hBj : ∀ j, eLpNorm (fun x ↦ B x j) p (vol (Fin d)) ≤ ENNReal.ofReal (4 * c1Norm ft) * X :=
+    fun j ↦ _root_.Torus.eLpNorm_bilinearAntidiv_nsmul_le hftp hftc hg hgc hp hp' hn j
   calc eLpNorm (Φ.pullback B) p (vol (Fin d))
       ≤ ENNReal.ofReal Φ.normDinv * eLpNorm B p (vol (Fin d)) := Φ.eLpNorm_pullback_le hB hBc hp'
-    _ ≤ ENNReal.ofReal Φ.normDinv * ∑ j, eLpNorm (fun x => B x j) p (vol (Fin d)) := by
+    _ ≤ ENNReal.ofReal Φ.normDinv * ∑ j, eLpNorm (fun x ↦ B x j) p (vol (Fin d)) := by
         gcongr; exact eLpNorm_le_sum_eLpNorm_apply hBc hp
     _ ≤ ENNReal.ofReal Φ.normDinv * ∑ _j : Fin d, ENNReal.ofReal (4 * c1Norm ft) * X := by
         gcongr with j; exact hBj j
@@ -194,11 +194,11 @@ theorem eLpNorm_bilinearAntidiv_nsmul_le {f g : (Fin d → ℝ) → ℝ} (hf : I
 theorem eLpNorm_bilinearAntidiv_nsmul_le' {f g : (Fin d → ℝ) → ℝ} (hf : IsPeriodic f)
     (hfc : ContDiff ℝ 1 f) (hg : IsPeriodic g) (hgc : Continuous g) {p : ℝ≥0∞} (hp : 1 ≤ p)
     (hp' : p ≠ ⊤) {n : ℕ} (hn : n ≠ 0) :
-    eLpNorm (Φ.bilinearAntidiv f fun y => g ((n : ℝ) • y)) p (vol (Fin d))
+    eLpNorm (Φ.bilinearAntidiv f fun y ↦ g ((n : ℝ) • y)) p (vol (Fin d))
       ≤ ENNReal.ofReal (4 * d * Φ.normDinv * ((1 + d * Φ.normDinv) * c1Norm f))
         * ((n : ℝ≥0∞)⁻¹ * eLpNorm g p (vol (Fin d))) := by
   refine (Φ.eLpNorm_bilinearAntidiv_nsmul_le hf hfc hg hgc hp hp' hn).trans ?_
-  have h : c1Norm (fun y => f (Φ.invFun y)) ≤ (1 + d * Φ.normDinv) * c1Norm f :=
+  have h : c1Norm (fun y ↦ f (Φ.invFun y)) ≤ (1 + d * Φ.normDinv) * c1Norm f :=
     Φ.symm.c1Norm_comp_le hf hfc
   have hN0 := Φ.normDinv_nonneg
   gcongr

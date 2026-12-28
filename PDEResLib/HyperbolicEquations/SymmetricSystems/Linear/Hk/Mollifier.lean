@@ -36,7 +36,7 @@ noncomputable section
 namespace HyperbolicEquations
 
 /-- The tuple `(e_{i 0}, …, e_{i (r-1)})` of coordinate vectors. -/
-local notation "𝐞[" i "]" => fun l => EuclideanSpace.single (i l) (1 : ℝ)
+local notation "𝐞[" i "]" => fun l ↦ EuclideanSpace.single (i l) (1 : ℝ)
 
 variable {n m : ℕ}
 
@@ -65,21 +65,21 @@ theorem integral_sq_le_norm_sq {k j : ℕ} (hj : j ≤ k) (i : Fin j → Fin n)
   rw [norm_ofTest_sq_eq]
   have hnn : ∀ j' (i' : Fin j' → Fin n),
       0 ≤ ∫ x, ‖iteratedFDeriv ℝ j' (U : Sp n → St m) x 𝐞[i']‖ ^ 2 :=
-    fun _ _ => integral_nonneg fun _ => sq_nonneg _
+    fun _ _ ↦ integral_nonneg fun _ ↦ sq_nonneg _
   calc ∫ x, ‖iteratedFDeriv ℝ j (U : Sp n → St m) x 𝐞[i]‖ ^ 2
       ≤ ∑ i' : Fin j → Fin n, ∫ x, ‖iteratedFDeriv ℝ j (U : Sp n → St m) x 𝐞[i']‖ ^ 2 :=
-        Finset.single_le_sum (s := Finset.univ) (f := fun i' : Fin j → Fin n =>
+        Finset.single_le_sum (s := Finset.univ) (f := fun i' : Fin j → Fin n ↦
           ∫ x, ‖iteratedFDeriv ℝ j (U : Sp n → St m) x 𝐞[i']‖ ^ 2)
-          (fun i' _ => hnn j i') (Finset.mem_univ i)
-    _ ≤ _ := Finset.single_le_sum (s := Finset.range (k + 1)) (f := fun j : ℕ =>
+          (fun i' _ ↦ hnn j i') (Finset.mem_univ i)
+    _ ≤ _ := Finset.single_le_sum (s := Finset.range (k + 1)) (f := fun j : ℕ ↦
           ∑ i' : Fin j → Fin n, ∫ x, ‖iteratedFDeriv ℝ j (U : Sp n → St m) x 𝐞[i']‖ ^ 2)
-          (fun j' _ => Finset.sum_nonneg fun i' _ => hnn j' i') (Finset.mem_range.2 (by omega))
+          (fun j' _ ↦ Finset.sum_nonneg fun i' _ ↦ hnn j' i') (Finset.mem_range.2 (by omega))
 
 /-- The number of terms `Σ_{j ≤ k} nʲ` in the `Hᵏ` norm. -/
 def nTerms (n k : ℕ) : ℝ := ∑ j ∈ Finset.range (k + 1), ∑ _i : Fin j → Fin n, (1 : ℝ)
 
 theorem nTerms_nonneg (n k : ℕ) : 0 ≤ nTerms n k :=
-  Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => zero_le_one
+  Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ zero_le_one
 
 /-- A termwise bound `∫ ‖∂ᵢF‖² ≤ C ‖U‖²_{Hᵏ}` (`|i| ≤ k'`) bounds `‖F‖_{H^{k'}}`. -/
 theorem norm_ofTest_le_of_forall {k k' : ℕ} {F U : 𝓓((⊤ : Opens (Sp n)), St m)} {C : ℝ}
@@ -92,9 +92,9 @@ theorem norm_ofTest_le_of_forall {k k' : ℕ} {F U : 𝓓((⊤ : Opens (Sp n)), 
   have h2 : ‖(ofTestFunction F : Hk n m k')‖ ^ 2 ≤
       nTerms n k' * C * ‖(ofTestFunction U : Hk n m k)‖ ^ 2 := by
     rw [norm_ofTest_sq_eq, nTerms, Finset.sum_mul, Finset.sum_mul]
-    refine Finset.sum_le_sum fun j hj => ?_
+    refine Finset.sum_le_sum fun j hj ↦ ?_
     rw [Finset.sum_mul, Finset.sum_mul]
-    refine Finset.sum_le_sum fun i _ => ?_
+    refine Finset.sum_le_sum fun i _ ↦ ?_
     rw [one_mul]
     exact h j (by have := Finset.mem_range.1 hj; omega) i
   have h0 := nTerms_nonneg n k'
@@ -125,14 +125,14 @@ theorem norm_testOp_le {k k' : ℕ}
     (T : 𝓓((⊤ : Opens (Sp n)), St m) →ₗ[ℂ] 𝓓((⊤ : Opens (Sp n)), St m)) {C : ℝ} (hC : 0 ≤ C)
     (hb : ∀ U, ‖(ofTestFunction (T U) : Hk n m k')‖ ≤ C * ‖(ofTestFunction U : Hk n m k)‖) :
     ‖testOp k k' T‖ ≤ C :=
-  ContinuousLinearMap.opNorm_le_bound _ hC fun u =>
+  ContinuousLinearMap.opNorm_le_bound _ hC fun u ↦
     norm_extendOfTestFunction_apply_le ENNReal.ofNat_ne_top hb u
 
 /-- Pointwise convergence on a dense range plus a uniform bound gives pointwise convergence. -/
 theorem tendsto_of_denseRange {E β ι : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {l : Filter ι} {T : ι → E →L[ℂ] E} {C : ℝ} (hT : ∀ᶠ i in l, ‖T i‖ ≤ C) {f : β → E}
-    (hf : DenseRange f) (h : ∀ b, Tendsto (fun i => T i (f b)) l (𝓝 (f b))) (x : E) :
-    Tendsto (fun i => T i x) l (𝓝 x) := by
+    (hf : DenseRange f) (h : ∀ b, Tendsto (fun i ↦ T i (f b)) l (𝓝 (f b))) (x : E) :
+    Tendsto (fun i ↦ T i x) l (𝓝 x) := by
   rw [Metric.tendsto_nhds]
   intro δ hδ
   set η := δ / (2 * (|C| + 1)) with hη
@@ -169,10 +169,10 @@ def convT (hκ : ContDiff ℝ ∞ κ) (hκc : HasCompactSupport κ) :
   toFun U := ⟨κ ⋆[lsmul ℝ ℝ, volume] (U : Sp n → St m),
     hκc.contDiff_convolution_left _ (n := ⊤) hκ U.continuous.locallyIntegrable,
     hκc.convolution _ U.hasCompactSupport, by simp⟩
-  map_add' U V := TestFunction.ext fun x => congrFun ((hκc.convolutionExists_left _ hκ.continuous
+  map_add' U V := TestFunction.ext fun x ↦ congrFun ((hκc.convolutionExists_left _ hκ.continuous
     U.continuous.locallyIntegrable).distrib_add
       (hκc.convolutionExists_left _ hκ.continuous V.continuous.locallyIntegrable)) x
-  map_smul' c U := TestFunction.ext fun x =>
+  map_smul' c U := TestFunction.ext fun x ↦
     congrFun (convolution_lsmul_complex_smul c (U : Sp n → St m)) x
 
 @[simp]
@@ -185,23 +185,23 @@ theorem coe_convT (hκ : ContDiff ℝ ∞ κ) (hκc : HasCompactSupport κ)
 theorem iteratedFDeriv_convolution_apply (hκ : ContDiff ℝ ∞ κ) (hκc : HasCompactSupport κ) {j : ℕ}
     (i : Fin j → Fin n) (U : 𝓓((⊤ : Opens (Sp n)), St m)) (x : Sp n) :
     iteratedFDeriv ℝ j (κ ⋆[lsmul ℝ ℝ, volume] (U : Sp n → St m)) x 𝐞[i] =
-      (κ ⋆[lsmul ℝ ℝ, volume] fun y => iteratedFDeriv ℝ j (U : Sp n → St m) y 𝐞[i]) x := by
+      (κ ⋆[lsmul ℝ ℝ, volume] fun y ↦ iteratedFDeriv ℝ j (U : Sp n → St m) y 𝐞[i]) x := by
   have hκl : LocallyIntegrable κ volume := hκ.continuous.locallyIntegrable
   induction j generalizing x with
   | zero => simp only [iteratedFDeriv_zero_apply]
   | succ j ih =>
     rw [← Fin.cons_self_tail i]
-    have hf : ContDiff ℝ ∞ fun y => iteratedFDeriv ℝ j (U : Sp n → St m) y 𝐞[Fin.tail i] :=
+    have hf : ContDiff ℝ ∞ fun y ↦ iteratedFDeriv ℝ j (U : Sp n → St m) y 𝐞[Fin.tail i] :=
       contDiff_iteratedFDeriv_apply U.contDiff j _
-    have hfc : HasCompactSupport fun y => iteratedFDeriv ℝ j (U : Sp n → St m) y 𝐞[Fin.tail i] :=
+    have hfc : HasCompactSupport fun y ↦ iteratedFDeriv ℝ j (U : Sp n → St m) y 𝐞[Fin.tail i] :=
       hasCompactSupport_iteratedFDeriv_apply U.hasCompactSupport j _
     have hcv : ContDiff ℝ ∞ (κ ⋆[lsmul ℝ ℝ, volume] (U : Sp n → St m)) :=
       hκc.contDiff_convolution_left _ (n := ⊤) hκ U.continuous.locallyIntegrable
     rw [iteratedFDeriv_cons_apply ((hcv.differentiable_iteratedFDeriv
       (by exact_mod_cast WithTop.coe_lt_top _)) x), pd]
-    rw [show (fun y => iteratedFDeriv ℝ j (κ ⋆[lsmul ℝ ℝ, volume] (U : Sp n → St m)) y
+    rw [show (fun y ↦ iteratedFDeriv ℝ j (κ ⋆[lsmul ℝ ℝ, volume] (U : Sp n → St m)) y
         𝐞[Fin.tail i]) = κ ⋆[lsmul ℝ ℝ, volume]
-          fun y => iteratedFDeriv ℝ j (U : Sp n → St m) y 𝐞[Fin.tail i] from funext (ih _),
+          fun y ↦ iteratedFDeriv ℝ j (U : Sp n → St m) y 𝐞[Fin.tail i] from funext (ih _),
       (hfc.hasFDerivAt_convolution_right _ hκl (hf.of_le (by simp)) x).fderiv,
       convolution_precompR_apply _ hκl (hfc.fderiv ℝ) (hf.continuous_fderiv (by simp))]
     congr 1
@@ -214,14 +214,14 @@ theorem iteratedFDeriv_cons_convolution_apply (hκ : ContDiff ℝ ∞ κ) (hκc 
     (a : Fin n) {j : ℕ} (i : Fin j → Fin n) (U : 𝓓((⊤ : Opens (Sp n)), St m)) (x : Sp n) :
     iteratedFDeriv ℝ (j + 1) (κ ⋆[lsmul ℝ ℝ, volume] (U : Sp n → St m)) x
         𝐞[(Fin.cons a i : Fin (j + 1) → Fin n)] =
-      ((fun z => fderiv ℝ κ z (EuclideanSpace.single a 1)) ⋆[lsmul ℝ ℝ, volume]
-        fun y => iteratedFDeriv ℝ j (U : Sp n → St m) y 𝐞[i]) x := by
+      ((fun z ↦ fderiv ℝ κ z (EuclideanSpace.single a 1)) ⋆[lsmul ℝ ℝ, volume]
+        fun y ↦ iteratedFDeriv ℝ j (U : Sp n → St m) y 𝐞[i]) x := by
   have hcv : ContDiff ℝ ∞ (κ ⋆[lsmul ℝ ℝ, volume] (U : Sp n → St m)) :=
     hκc.contDiff_convolution_left _ (n := ⊤) hκ U.continuous.locallyIntegrable
   rw [iteratedFDeriv_cons_apply ((hcv.differentiable_iteratedFDeriv
       (by exact_mod_cast WithTop.coe_lt_top _)) x), pd,
-    show (fun y => iteratedFDeriv ℝ j (κ ⋆[lsmul ℝ ℝ, volume] (U : Sp n → St m)) y 𝐞[i]) =
-      κ ⋆[lsmul ℝ ℝ, volume] fun y => iteratedFDeriv ℝ j (U : Sp n → St m) y 𝐞[i] from
+    show (fun y ↦ iteratedFDeriv ℝ j (κ ⋆[lsmul ℝ ℝ, volume] (U : Sp n → St m)) y 𝐞[i]) =
+      κ ⋆[lsmul ℝ ℝ, volume] fun y ↦ iteratedFDeriv ℝ j (U : Sp n → St m) y 𝐞[i] from
       funext (iteratedFDeriv_convolution_apply hκ hκc i U),
     PDEResLib.fderiv_convolution_lsmul_apply_of_hasCompactSupport (hκ.of_le (by simp)) hκc
       (continuous_iteratedFDeriv_apply (contDiff_infty.1 U.contDiff j) _).locallyIntegrable]
@@ -234,9 +234,9 @@ theorem integral_sq_convolution_le (hκ : Continuous κ) (hκc : HasCompactSuppo
     (hκc.continuous_convolution_left _ hκ hg.locallyIntegrable).memLp_of_hasCompactSupport
       (hκc.convolution _ hgc)
   have hA : 0 ≤ ∫ x, ‖(κ ⋆[lsmul ℝ ℝ, volume] g) x‖ ^ 2 :=
-    integral_nonneg fun _ => sq_nonneg _
-  have hB : 0 ≤ ∫ x, ‖g x‖ ^ 2 := integral_nonneg fun _ => sq_nonneg _
-  have hI : 0 ≤ ∫ z, |κ z| := integral_nonneg fun _ => abs_nonneg _
+    integral_nonneg fun _ ↦ sq_nonneg _
+  have hB : 0 ≤ ∫ x, ‖g x‖ ^ 2 := integral_nonneg fun _ ↦ sq_nonneg _
+  have hI : 0 ≤ ∫ z, |κ z| := integral_nonneg fun _ ↦ abs_nonneg _
   have h := PDEResLib.eLpNorm_convolution_lsmul_le hκ.aestronglyMeasurable hm.aestronglyMeasurable one_le_two
   rw [← ofReal_integral_norm_eq_lintegral_enorm (hκ.integrable_of_hasCompactSupport hκc)] at h
   simp only [Real.norm_eq_abs] at h
@@ -252,10 +252,10 @@ theorem integral_inner_convolution_comm (hκ : Continuous κ) (hκc : HasCompact
     (heven : ∀ z, κ (-z) = κ z) {f g : Sp n → St m} (hf : Continuous f)
     (hfc : HasCompactSupport f) (hg : Continuous g) (hgc : HasCompactSupport g) :
     ∫ x, ⟪(κ ⋆[lsmul ℝ ℝ, volume] f) x, g x⟫_ℂ = ∫ x, ⟪f x, (κ ⋆[lsmul ℝ ℝ, volume] g) x⟫_ℂ := by
-  have hsm : ∀ (r : ℝ) (a b : St m), ⟪r • a, b⟫_ℂ = ⟪a, r • b⟫_ℂ := fun r a b => by
+  have hsm : ∀ (r : ℝ) (a b : St m), ⟪r • a, b⟫_ℂ = ⟪a, r • b⟫_ℂ := fun r a b ↦ by
     rw [RCLike.real_smul_eq_coe_smul (K := ℂ), RCLike.real_smul_eq_coe_smul (K := ℂ),
       inner_smul_real_left, inner_smul_real_right]
-  set G : Sp n → Sp n → ℂ := fun x y => ⟪f y, κ (x - y) • g x⟫_ℂ with hGdef
+  set G : Sp n → Sp n → ℂ := fun x y ↦ ⟪f y, κ (x - y) • g x⟫_ℂ with hGdef
   have hG : Integrable (Function.uncurry G) ((volume : Measure (Sp n)).prod volume) := by
     refine Continuous.integrable_of_hasCompactSupport ?_ ?_
     · exact (hf.comp continuous_snd).inner
@@ -266,13 +266,13 @@ theorem integral_inner_convolution_comm (hκ : Continuous κ) (hκc : HasCompact
       rcases hp with h | h
       · simp [Function.uncurry, hGdef, image_eq_zero_of_notMem_tsupport h]
       · simp [Function.uncurry, hGdef, image_eq_zero_of_notMem_tsupport h]
-  have hL : ∀ x, ⟪(κ ⋆[lsmul ℝ ℝ, volume] f) x, g x⟫_ℂ = ∫ y, G x y := fun x => by
+  have hL : ∀ x, ⟪(κ ⋆[lsmul ℝ ℝ, volume] f) x, g x⟫_ℂ = ∫ y, G x y := fun x ↦ by
     rw [← inner_conj_symm, (hκc.convolutionExists_left _ hκ hf.locallyIntegrable
       x).inner_convolution_lsmul_eq_integral_comp_sub, ← integral_conj]
     congr 1
     funext y
     rw [inner_conj_symm]
-  have hR : ∀ x, ⟪f x, (κ ⋆[lsmul ℝ ℝ, volume] g) x⟫_ℂ = ∫ y, G y x := fun x => by
+  have hR : ∀ x, ⟪f x, (κ ⋆[lsmul ℝ ℝ, volume] g) x⟫_ℂ = ∫ y, G y x := fun x ↦ by
     rw [(hκc.convolutionExists_left _ hκ hg.locallyIntegrable
       x).inner_convolution_lsmul_eq_integral_comp_sub]
     congr 1
@@ -314,7 +314,7 @@ theorem norm_mollT_le (k : ℕ) {ε : ℝ} (hε : 0 < ε) (U : 𝓓((⊤ : Opens
   have h : ‖(ofTestFunction (mollT hε U) : Hk n m k)‖ ^ 2 ≤
       ‖(ofTestFunction U : Hk n m k)‖ ^ 2 := by
     rw [norm_ofTest_sq_eq, norm_ofTest_sq_eq]
-    exact Finset.sum_le_sum fun j _ => Finset.sum_le_sum fun i _ =>
+    exact Finset.sum_le_sum fun j _ ↦ Finset.sum_le_sum fun i _ ↦
       integral_sq_iteratedFDeriv_mollT_le hε i U
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 h
 
@@ -348,11 +348,11 @@ theorem inner_moll (k : ℕ) {ε : ℝ} (hε : 0 < ε) (u v : Hk n m k) :
     ⟪moll k ε u, v⟫_ℂ = ⟪u, moll k ε v⟫_ℂ := by
   rw [moll_eq k hε]
   have hd := denseRange_ofTestFunction_hk (n := n) (m := m) k
-  refine hd.induction_on u (isClosed_eq (by fun_prop) (by fun_prop)) fun U => ?_
-  refine hd.induction_on v (isClosed_eq (by fun_prop) (by fun_prop)) fun V => ?_
+  refine hd.induction_on u (isClosed_eq (by fun_prop) (by fun_prop)) fun U ↦ ?_
+  refine hd.induction_on v (isClosed_eq (by fun_prop) (by fun_prop)) fun V ↦ ?_
   rw [testOp_ofTest _ (isBdd_mollT k hε), testOp_ofTest _ (isBdd_mollT k hε), inner_ofTest_eq,
     inner_ofTest_eq]
-  refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_
   rw [mollT_coe, mollT_coe]
   set φ := bumpOfRadius (Sp n) ε
   simp_rw [iteratedFDeriv_convolution_apply (φ.contDiff_normed (n := ⊤))
@@ -365,7 +365,7 @@ theorem inner_moll (k : ℕ) {ε : ℝ} (hε : 0 < ε) (u v : Hk n m k) :
 
 theorem HkMollAux.tendsto_integral_sq_convolution_sub {g : Sp n → St m} (hg : Continuous g)
     (hgc : HasCompactSupport g) :
-    Tendsto (fun ε => ∫ x, ‖((bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] g) x
+    Tendsto (fun ε ↦ ∫ x, ‖((bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] g) x
       - g x‖ ^ 2) (𝓝[>] 0) (𝓝 0) := by
   have h1 := PDEResLib.tendsto_eLpNorm_normed_convolution_sub (μ := (volume : Measure (Sp n)))
     (p := 2)
@@ -373,7 +373,7 @@ theorem HkMollAux.tendsto_integral_sq_convolution_sub {g : Sp n → St m} (hg : 
     (hg.memLp_of_hasCompactSupport hgc)
   have h2 := ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h1).pow 2
   rw [ENNReal.toReal_zero, zero_pow two_ne_zero] at h2
-  refine h2.congr' (Eventually.of_forall fun ε => ?_)
+  refine h2.congr' (Eventually.of_forall fun ε ↦ ?_)
   set φ := bumpOfRadius (Sp n) ε
   have hm : MemLp (φ.normed volume ⋆[lsmul ℝ ℝ, volume] g - g) 2 volume :=
     ((φ.hasCompactSupport_normed.continuous_convolution_left _ φ.continuous_normed
@@ -381,16 +381,16 @@ theorem HkMollAux.tendsto_integral_sq_convolution_sub {g : Sp n → St m} (hg : 
       ((φ.hasCompactSupport_normed.convolution _ hgc).sub hgc)
   simp only [Function.comp_apply]
   rw [L2Convergence.toReal_eLpNorm_two_eq_sqrt_integral_norm_sq hm,
-    Real.sq_sqrt (integral_nonneg fun _ => sq_nonneg _)]
+    Real.sq_sqrt (integral_nonneg fun _ ↦ sq_nonneg _)]
   rfl
 
 theorem tendsto_moll (k : ℕ) (u : Hk n m k) :
-    Tendsto (fun ε => moll k ε u) (𝓝[>] 0) (𝓝 u) := by
+    Tendsto (fun ε ↦ moll k ε u) (𝓝[>] 0) (𝓝 u) := by
   refine tendsto_of_denseRange (C := 1)
-    (Filter.eventually_of_mem self_mem_nhdsWithin fun ε hε => norm_moll_le k hε)
-    (denseRange_ofTestFunction ENNReal.ofNat_ne_top) (fun U => ?_) u
-  have hS := tendsto_finsetSum (Finset.range (k + 1)) fun j _ =>
-    tendsto_finsetSum (Finset.univ : Finset (Fin j → Fin n)) fun i _ =>
+    (Filter.eventually_of_mem self_mem_nhdsWithin fun ε hε ↦ norm_moll_le k hε)
+    (denseRange_ofTestFunction ENNReal.ofNat_ne_top) (fun U ↦ ?_) u
+  have hS := tendsto_finsetSum (Finset.range (k + 1)) fun j _ ↦
+    tendsto_finsetSum (Finset.univ : Finset (Fin j → Fin n)) fun i _ ↦
       tendsto_integral_sq_convolution_sub
         (continuous_iteratedFDeriv_apply (contDiff_infty.1 U.contDiff j) 𝐞[i])
         (hasCompactSupport_iteratedFDeriv_apply U.hasCompactSupport j 𝐞[i])
@@ -408,8 +408,8 @@ theorem tendsto_moll (k : ℕ) (u : Hk n m k) :
         _ _).symm]
   refine Eq.trans ?_ ((congrArg Real.sqrt (norm_ofTest_sq_eq k (mollT hε' U - U))).symm.trans
     (Real.sqrt_sq (norm_nonneg _)))
-  refine congrArg Real.sqrt (Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ =>
-    integral_congr_ae (ae_of_all _ fun x => ?_))
+  refine congrArg Real.sqrt (Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦
+    integral_congr_ae (ae_of_all _ fun x ↦ ?_))
   simp only
   rw [FunLike.coe_sub,
     iteratedFDeriv_sub_apply (contDiff_infty.1 (mollT hε' U).contDiff j).contDiffAt
@@ -423,9 +423,9 @@ theorem HkMollAux.isBdd_mollT_up (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
   have hρ : ContDiff ℝ ∞ ρ := (bumpOfRadius (Sp n) ε).contDiff_normed (n := ⊤)
   have hρc : HasCompactSupport ρ := (bumpOfRadius (Sp n) ε).hasCompactSupport_normed
   set A := ∑ a : Fin n, ∫ z, |fderiv ℝ ρ z (EuclideanSpace.single a 1)|
-  have hA : 0 ≤ A := Finset.sum_nonneg fun _ _ => integral_nonneg fun _ => abs_nonneg _
+  have hA : 0 ≤ A := Finset.sum_nonneg fun _ _ ↦ integral_nonneg fun _ ↦ abs_nonneg _
   refine ⟨Real.sqrt (nTerms n (k + 1) * (1 + A) ^ 2),
-    fun U => norm_ofTest_le_of_forall (by positivity) fun j hj i => ?_⟩
+    fun U ↦ norm_ofTest_le_of_forall (by positivity) fun j hj i ↦ ?_⟩
   rcases j with _ | j
   · refine (integral_sq_iteratedFDeriv_mollT_le hε i U).trans ?_
     refine (integral_sq_le_norm_sq (Nat.zero_le k) i U).trans ?_
@@ -434,29 +434,29 @@ theorem HkMollAux.isBdd_mollT_up (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
   · rw [← Fin.cons_self_tail i, mollT_coe]
     simp_rw [iteratedFDeriv_cons_convolution_apply
       (κ := (bumpOfRadius (Sp n) ε).normed volume) hρ hρc]
-    have hκ : Continuous fun z => fderiv ℝ ρ z (EuclideanSpace.single (i 0) 1) :=
+    have hκ : Continuous fun z ↦ fderiv ℝ ρ z (EuclideanSpace.single (i 0) 1) :=
       (hρ.continuous_fderiv (by simp)).clm_apply continuous_const
     refine (integral_sq_convolution_le hκ (hρc.fderiv_apply (𝕜 := ℝ) _)
       (continuous_iteratedFDeriv_apply (contDiff_infty.1 U.contDiff j) _)
       (hasCompactSupport_iteratedFDeriv_apply U.hasCompactSupport j _)).trans ?_
     have hAa : ∫ z, |fderiv ℝ ρ z (EuclideanSpace.single (i 0) 1)| ≤ 1 + A := by
       have := Finset.single_le_sum
-        (f := fun a : Fin n => ∫ z, |fderiv ℝ ρ z (EuclideanSpace.single a 1)|)
-        (fun _ _ => integral_nonneg fun _ => abs_nonneg _) (Finset.mem_univ (i 0))
+        (f := fun a : Fin n ↦ ∫ z, |fderiv ℝ ρ z (EuclideanSpace.single a 1)|)
+        (fun _ _ ↦ integral_nonneg fun _ ↦ abs_nonneg _) (Finset.mem_univ (i 0))
       linarith
-    exact mul_le_mul (pow_le_pow_left₀ (integral_nonneg fun _ => abs_nonneg _) hAa 2)
-      (integral_sq_le_norm_sq (by omega) _ U) (integral_nonneg fun _ => sq_nonneg _)
+    exact mul_le_mul (pow_le_pow_left₀ (integral_nonneg fun _ ↦ abs_nonneg _) hAa 2)
+      (integral_sq_le_norm_sq (by omega) _ U) (integral_nonneg fun _ ↦ sq_nonneg _)
       (sq_nonneg _)
 
 theorem exists_moll_up (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∃ M : Hk n m k →L[ℂ] Hk n m (k + 1), ∀ u,
       inclusion ℂ (volume : Measure (Sp n)) (ContinuousWeight.one (⊤ : Opens (Sp n))) 2 (St m)
         (Nat.le_succ k) (M u) = moll k ε u := by
-  refine ⟨testOp k (k + 1) (mollT hε), fun u => ?_⟩
+  refine ⟨testOp k (k + 1) (mollT hε), fun u ↦ ?_⟩
   have h1 : ∀ U : 𝓓((⊤ : Opens (Sp n)), St m),
       inclusion ℂ (volume : Measure (Sp n)) (ContinuousWeight.one (⊤ : Opens (Sp n))) 2 (St m)
         (Nat.le_succ k) (testOp k (k + 1) (mollT hε) (ofTestFunction U)) =
-        moll k ε (ofTestFunction U) := fun U => by
+        moll k ε (ofTestFunction U) := fun U ↦ by
     rw [testOp_ofTest _ (isBdd_mollT_up k hε), moll_eq k hε, testOp_ofTest _ (isBdd_mollT k hε)]
     rfl
   have hc := ext_ofTestFunction (𝕜 := ℂ) ENNReal.ofNat_ne_top
@@ -474,10 +474,10 @@ theorem HkMollAux.memLp_convolution_mollifier {ε : ℝ} (_hε : 0 < ε) (g : L2
 /-- Mollification on `L²`. -/
 def HkMollAux.convL2 {ε : ℝ} (hε : 0 < ε) : L2 n m →L[ℂ] L2 n m :=
   LinearMap.mkContinuous
-    { toFun := fun g => (memLp_convolution_mollifier hε g).toLp _
-      map_add' := fun f g => by
+    { toFun := fun g ↦ (memLp_convolution_mollifier hε g).toLp _
+      map_add' := fun f g ↦ by
         rw [← MemLp.toLp_add]
-        refine MemLp.toLp_congr _ _ (Filter.Eventually.of_forall fun x => ?_)
+        refine MemLp.toLp_congr _ _ (Filter.Eventually.of_forall fun x ↦ ?_)
         rw [convolution_congr _ EventuallyEq.rfl (Lp.coeFn_add f g),
           ((bumpOfRadius (Sp n) ε).hasCompactSupport_normed.convolutionExists_left _
             (bumpOfRadius (Sp n) ε).continuous_normed
@@ -486,12 +486,12 @@ def HkMollAux.convL2 {ε : ℝ} (hε : 0 < ε) : L2 n m →L[ℂ] L2 n m :=
             (bumpOfRadius (Sp n) ε).continuous_normed
             ((Lp.memLp g).locallyIntegrable one_le_two) x)]
         rfl
-      map_smul' := fun c g => by
+      map_smul' := fun c g ↦ by
         rw [← MemLp.toLp_const_smul]
-        refine MemLp.toLp_congr _ _ (Filter.Eventually.of_forall fun x => ?_)
+        refine MemLp.toLp_congr _ _ (Filter.Eventually.of_forall fun x ↦ ?_)
         rw [convolution_congr _ EventuallyEq.rfl (Lp.coeFn_smul c g),
           convolution_lsmul_complex_smul]
-        rfl } 1 fun g => by
+        rfl } 1 fun g ↦ by
     rw [one_mul]
     simp only [LinearMap.coe_mk, AddHom.coe_mk]
     rw [Lp.norm_toLp, Lp.norm_def]
@@ -511,7 +511,7 @@ theorem toL2one_moll (k : ℕ) {ε : ℝ} (hε : 0 < ε) (u : Hk n m k) :
     intro U
     rw [moll_eq k hε, testOp_ofTest _ (isBdd_mollT k hε), toL2one_ofTestFunction,
       toL2one_ofTestFunction, convL2_apply]
-    refine MemLp.toLp_congr _ _ (Filter.Eventually.of_forall fun x => ?_)
+    refine MemLp.toLp_congr _ _ (Filter.Eventually.of_forall fun x ↦ ?_)
     rw [mollT_coe]
     exact congrFun (convolution_congr _ EventuallyEq.rfl
       (IsTest.memLp (U := (U : Sp n → St m)) (isTest_testFunction U)).coeFn_toLp).symm x
@@ -550,15 +550,15 @@ theorem HkMollAux.cutoffFn_scale {R : ℝ} (hR : R ≠ 0) (x : Sp n) :
 theorem HkMollAux.exists_iteratedFDeriv_cutoffFn_bound :
     ∃ C : ℕ → ℝ, (∀ j, 0 ≤ C j) ∧ ∀ (j : ℕ) (R : ℝ), 0 < R → ∀ x : Sp n,
       ‖iteratedFDeriv ℝ j (cutoffFn (n := n) R) x‖ ≤ C j / R ^ j := by
-  have h1 : ∀ j : ℕ, ∃ C, ∀ x, ‖iteratedFDeriv ℝ j (cutoffFn (n := n) 1) x‖ ≤ C := fun j =>
+  have h1 : ∀ j : ℕ, ∃ C, ∀ x, ‖iteratedFDeriv ℝ j (cutoffFn (n := n) 1) x‖ ≤ C := fun j ↦
     ((contDiff_infty.1 (contDiff_cutoffFn 1) j).continuous_iteratedFDeriv
       le_rfl).bounded_above_of_compact_support
         ((hasCompactSupport_cutoffFn one_pos).iteratedFDeriv j)
   choose C hC using h1
-  refine ⟨fun j => |C j|, fun j => abs_nonneg _, fun j R hR x => ?_⟩
+  refine ⟨fun j ↦ |C j|, fun j ↦ abs_nonneg _, fun j R hR x ↦ ?_⟩
   set L : Sp n →L[ℝ] Sp n := R⁻¹ • ContinuousLinearMap.id ℝ (Sp n)
   have hfun : cutoffFn (n := n) R = cutoffFn 1 ∘ L :=
-    funext fun x => HkMollAux.cutoffFn_scale hR.ne' x
+    funext fun x ↦ HkMollAux.cutoffFn_scale hR.ne' x
   rw [hfun, L.iteratedFDeriv_comp_right (contDiff_infty.1 (contDiff_cutoffFn 1) j) x le_rfl]
   refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
   have hL : ‖L‖ ≤ R⁻¹ := by
@@ -572,7 +572,7 @@ theorem exists_norm_iteratedFDeriv_cutoffFn_le :
     ∃ C : ℕ → ℝ, ∀ (j : ℕ) (R : ℝ), 1 ≤ R → ∀ x : Sp n,
       ‖iteratedFDeriv ℝ j (cutoffFn (n := n) R) x‖ ≤ C j / R ^ j := by
   obtain ⟨C, -, hC⟩ := HkMollAux.exists_iteratedFDeriv_cutoffFn_bound (n := n)
-  exact ⟨C, fun j R hR => hC j R (zero_lt_one.trans_le hR)⟩
+  exact ⟨C, fun j R hR ↦ hC j R (zero_lt_one.trans_le hR)⟩
 
 namespace HkMollAux
 
@@ -587,14 +587,14 @@ theorem norm_iteratedFDeriv_cutoffFn_le_cutoffBound (k : ℕ) {R : ℝ} (hR : 0 
   intro a ha x _
   refine (hC a R hR x).trans ?_
   exact Finset.single_le_sum
-    (f := fun a => (exists_iteratedFDeriv_cutoffFn_bound (n := n)).choose a / R ^ a)
-    (fun a _ => div_nonneg (hC0 a) (pow_nonneg hR.le a)) (Finset.mem_range.2 (Nat.lt_succ_of_le ha))
+    (f := fun a ↦ (exists_iteratedFDeriv_cutoffFn_bound (n := n)).choose a / R ^ a)
+    (fun a _ ↦ div_nonneg (hC0 a) (pow_nonneg hR.le a)) (Finset.mem_range.2 (Nat.lt_succ_of_le ha))
 
 theorem cutoffBound_le (k : ℕ) {R : ℝ} (hR : 1 ≤ R) :
     cutoffBound n k R ≤ ∑ a ∈ Finset.range (k + 1),
       (exists_iteratedFDeriv_cutoffFn_bound (n := n)).choose a := by
   obtain ⟨hC0, -⟩ := (exists_iteratedFDeriv_cutoffFn_bound (n := n)).choose_spec
-  exact Finset.sum_le_sum fun a _ => div_le_self (hC0 a) (one_le_pow₀ hR)
+  exact Finset.sum_le_sum fun a _ ↦ div_le_self (hC0 a) (one_le_pow₀ hR)
 
 end HkMollAux
 
@@ -623,28 +623,28 @@ theorem cutMul_ofTest (k : ℕ) {R : ℝ} (hR : 0 < R) (U : 𝓓((⊤ : Opens (S
 theorem exists_norm_cutMul_le (k : ℕ) :
     ∃ C : ℝ, ∀ R : ℝ, 1 ≤ R → ‖(cutMul k R : Hk n m k →L[ℂ] Hk n m k)‖ ≤ C := by
   set K := ∑ j ∈ Finset.range (k + 1), 2 ^ j * √((Module.finrank ℝ (Sp n) : ℝ) ^ j)
-  have hK : 0 ≤ K := Finset.sum_nonneg fun _ _ => by positivity
+  have hK : 0 ≤ K := Finset.sum_nonneg fun _ _ ↦ by positivity
   set M := ∑ a ∈ Finset.range (k + 1), (exists_iteratedFDeriv_cutoffFn_bound (n := n)).choose a
-  refine ⟨K * max M 0, fun R hR => ?_⟩
+  refine ⟨K * max M 0, fun R hR ↦ ?_⟩
   have hR0 : 0 < R := zero_lt_one.trans_le hR
   rw [cutMul, dif_pos hR0]
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u => ?_
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u ↦ ?_
   refine (norm_smulCLM_apply_le _ _ u).trans ?_
   gcongr
   exact cutoffBound_le k hR
 
 theorem tendsto_cutMul (k : ℕ) (u : Hk n m k) :
-    Tendsto (fun R => cutMul k R u) atTop (𝓝 u) := by
+    Tendsto (fun R ↦ cutMul k R u) atTop (𝓝 u) := by
   obtain ⟨C, hC⟩ := exists_norm_cutMul_le (n := n) (m := m) k
   refine tendsto_of_denseRange (Filter.eventually_atTop.2 ⟨1, hC⟩)
-    (denseRange_ofTestFunction ENNReal.ofNat_ne_top) (fun U => ?_) u
+    (denseRange_ofTestFunction ENNReal.ofNat_ne_top) (fun U ↦ ?_) u
   obtain ⟨r, hr⟩ := U.hasCompactSupport.isCompact.isBounded.subset_closedBall 0
   refine tendsto_const_nhds.congr' ?_
   filter_upwards [Filter.eventually_ge_atTop (max r 1)] with R hR
   have hR0 : 0 < R := zero_lt_one.trans_le ((le_max_right r 1).trans hR)
   rw [cutMul_ofTest k hR0]
   congr 1
-  refine TestFunction.ext fun x => ?_
+  refine TestFunction.ext fun x ↦ ?_
   change (U : Sp n → St m) x = cutoffFn R x • (U : Sp n → St m) x
   by_cases hx : x ∈ tsupport (U : Sp n → St m)
   · have hxr := hr hx

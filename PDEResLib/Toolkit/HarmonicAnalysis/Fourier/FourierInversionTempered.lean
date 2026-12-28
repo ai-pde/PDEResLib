@@ -40,14 +40,14 @@ theorem exists_norm_le_of_tendsto_cocompact {X E : Type*} [TopologicalSpace X]
   obtain ⟨C, hC⟩ := ZeroAtInftyContinuousMap.bounded f
   by_cases hX : Nonempty X
   · obtain ⟨x₀⟩ := hX
-    refine ⟨C + ‖φ x₀‖, fun x => ?_⟩
+    refine ⟨C + ‖φ x₀‖, fun x ↦ ?_⟩
     calc ‖φ x‖ = dist (φ x) 0 := (dist_zero_right _).symm
       _ ≤ dist (φ x) (φ x₀) + dist (φ x₀) 0 := dist_triangle _ _ _
       _ ≤ C + ‖φ x₀‖ := by
         rw [dist_zero_right]
         have h1 : dist (φ x) (φ x₀) ≤ C := hC x x₀
         linarith
-  · exact ⟨0, fun x => (hX ⟨x⟩).elim⟩
+  · exact ⟨0, fun x ↦ (hX ⟨x⟩).elim⟩
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   [MeasurableSpace V] [BorelSpace V]
@@ -55,7 +55,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 /-- `φ ψ` is integrable for a bounded a.e.-strongly measurable `φ` and a Schwartz function `ψ`. -/
 theorem integrable_mul_schwartz {φ : V → ℂ} (hm : AEStronglyMeasurable φ volume)
     (hb : ∃ B : ℝ, ∀ x, ‖φ x‖ ≤ B) (ψ : 𝓢(V, ℂ)) :
-    Integrable (fun x => φ x * ψ x) := by
+    Integrable (fun x ↦ φ x * ψ x) := by
   obtain ⟨B, hB⟩ := hb
   exact (ψ.integrable (μ := volume)).bdd_mul hm (Eventually.of_forall hB)
 
@@ -80,7 +80,7 @@ theorem eq_fourierInv_of_forall_integral_mul_fourier {φ q : V → ℂ} (hc : Co
   have hcont : Continuous (𝓕⁻ q) := FourierL2.continuous_fourierInv_of_integrable hq
   refine (hc.ae_eq_iff_eq volume hcont).mp ?_
   refine FourierL2.ae_eq_of_integral_schwartz_mul_eq hc.locallyIntegrable
-    hcont.locallyIntegrable fun χ => ?_
+    hcont.locallyIntegrable fun χ ↦ ?_
   -- write `χ = 𝓕 ψ` with `ψ = 𝓕⁻ χ`
   have hχ : (χ : V → ℂ) = 𝓕 ((𝓕⁻ χ : 𝓢(V, ℂ)) : V → ℂ) := by
     rw [← fourier_coe, FourierInvPair.fourier_fourierInv_eq]

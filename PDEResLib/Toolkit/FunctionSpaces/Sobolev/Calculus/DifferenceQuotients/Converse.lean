@@ -60,7 +60,7 @@ theorem norm_le_of_weakTendsto {X : Type*} [NormedAddCommGroup X] [NormedSpace �
   · rw [ha]
     exact (norm_nonneg _).trans (hM 0)
   obtain ⟨ℓ, hℓ, hℓa⟩ := exists_dual_vector ℝ a ha
-  have hle : ∀ n, ℓ (x n) ≤ M := fun n => by
+  have hle : ∀ n, ℓ (x n) ≤ M := fun n ↦ by
     have h₁ := ℓ.le_opNorm (x n)
     rw [hℓ, one_mul, Real.norm_eq_abs] at h₁
     exact (le_abs_self _).trans (h₁.trans (hM n))
@@ -75,15 +75,15 @@ function: `∫ f(y) t⁻¹ (ψ (y - t • v) - ψ y) dy → -∫ f ∂_v ψ` as 
 theorem tendsto_integral_mul_slope {f : E → ℝ} (hf : Integrable f μ) {ψ : E → ℝ}
     (hψ : ContDiff ℝ 1 ψ) (hψc : HasCompactSupport ψ) (v : E) {t : ℕ → ℝ}
     (ht : Tendsto t atTop (𝓝[≠] 0)) :
-    Tendsto (fun n => ∫ y, f y * ((t n)⁻¹ * (ψ (y - t n • v) - ψ y)) ∂μ) atTop
+    Tendsto (fun n ↦ ∫ y, f y * ((t n)⁻¹ * (ψ (y - t n • v) - ψ y)) ∂μ) atTop
       (𝓝 (-∫ y, f y * fderiv ℝ ψ y v ∂μ)) := by
   obtain ⟨L, hL⟩ := hψ.lipschitzWith_of_hasCompactSupport hψc one_ne_zero
   rw [← integral_neg]
-  refine tendsto_integral_of_dominated_convergence (fun y => ‖f y‖ * (L * ‖v‖))
-    (fun n => hf.1.mul (by fun_prop : Continuous fun y => (t n)⁻¹ *
+  refine tendsto_integral_of_dominated_convergence (fun y ↦ ‖f y‖ * (L * ‖v‖))
+    (fun n ↦ hf.1.mul (by fun_prop : Continuous fun y ↦ (t n)⁻¹ *
       (ψ (y - t n • v) - ψ y)).aestronglyMeasurable)
-    (hf.norm.mul_const _) (fun n => Eventually.of_forall fun y => ?_)
-    (Eventually.of_forall fun y => ?_)
+    (hf.norm.mul_const _) (fun n ↦ Eventually.of_forall fun y ↦ ?_)
+    (Eventually.of_forall fun y ↦ ?_)
   · rw [norm_mul]
     gcongr
     rcases eq_or_ne (t n) 0 with h0 | h0
@@ -96,8 +96,8 @@ theorem tendsto_integral_mul_slope {f : E → ℝ} (hf : Integrable f μ) {ψ : 
       _ = L * ‖v‖ := by
           rw [norm_smul]
           field_simp
-  · have hd : HasDerivAt (ψ ∘ fun s : ℝ => y + s • (-v)) (fderiv ℝ ψ y (-v)) 0 := by
-      have h₁ : HasDerivAt (fun s : ℝ => y + s • (-v)) (-v) 0 := by
+  · have hd : HasDerivAt (ψ ∘ fun s : ℝ ↦ y + s • (-v)) (fderiv ℝ ψ y (-v)) 0 := by
+      have h₁ : HasDerivAt (fun s : ℝ ↦ y + s • (-v)) (-v) 0 := by
         simpa using ((hasDerivAt_id (0 : ℝ)).smul_const (-v)).const_add y
       have h₂ := (hψ.differentiable one_ne_zero (y + (0 : ℝ) • (-v))).hasFDerivAt
       have := h₂.comp_hasDerivAt (0 : ℝ) h₁
@@ -114,14 +114,14 @@ theorem setIntegral_indicator_slope_mul_eq {Ω : Opens E} {f : E → ℝ}
     (hf : Integrable ((Ω : Set E).indicator f) μ) (ψ : 𝓓(Ω, ℝ)) {ε : ℝ}
     (hε : cthickening ε (tsupport ψ) ⊆ Ω) {t : ℝ} {v : E} (htv : ‖t • v‖ ≤ ε) :
     ∫ x in Ω, {x | x ∈ Ω ∧ x + t • v ∈ Ω}.indicator
-        (fun x => t⁻¹ • (f (x + t • v) - f x)) x * ψ x ∂μ =
+        (fun x ↦ t⁻¹ • (f (x + t • v) - f x)) x * ψ x ∂μ =
       ∫ y, (Ω : Set E).indicator f y * (t⁻¹ * (ψ (y - t • v) - ψ y)) ∂μ := by
   set f₀ := (Ω : Set E).indicator f
   have hψb : ∃ c, ∀ x, ‖ψ x‖ ≤ c := ψ.continuous.bounded_above_of_compact_support
     ψ.hasCompactSupport
   obtain ⟨c, hc⟩ := hψb
   have hpt : ∀ x, {x | x ∈ Ω ∧ x + t • v ∈ Ω}.indicator
-      (fun x => t⁻¹ • (f (x + t • v) - f x)) x * ψ x =
+      (fun x ↦ t⁻¹ • (f (x + t • v) - f x)) x * ψ x =
         t⁻¹ * (ψ x * f₀ (x + t • v) - ψ x * f₀ x) := by
     intro x
     by_cases hx : x ∈ tsupport ψ
@@ -132,19 +132,19 @@ theorem setIntegral_indicator_slope_mul_eq {Ω : Opens E} {f : E → ℝ}
       simp only [f₀, indicator_of_mem hxΩ, indicator_of_mem hxt, smul_eq_mul]
       ring
     · simp [image_eq_zero_of_notMem_tsupport hx]
-  have hi₁ : Integrable (fun x => ψ x * f₀ (x + t • v)) μ :=
+  have hi₁ : Integrable (fun x ↦ ψ x * f₀ (x + t • v)) μ :=
     (hf.comp_add_right (t • v)).bdd_mul ψ.continuous.aestronglyMeasurable
       (Eventually.of_forall hc)
-  have hi₂ : Integrable (fun x => ψ x * f₀ x) μ :=
+  have hi₂ : Integrable (fun x ↦ ψ x * f₀ x) μ :=
     hf.bdd_mul ψ.continuous.aestronglyMeasurable (Eventually.of_forall hc)
-  have hi₃ : Integrable (fun y => ψ (y - t • v) * f₀ y) μ :=
+  have hi₃ : Integrable (fun y ↦ ψ (y - t • v) * f₀ y) μ :=
     hf.bdd_mul (ψ.continuous.comp (continuous_sub_right _)).aestronglyMeasurable
-      (Eventually.of_forall fun y => hc _)
+      (Eventually.of_forall fun y ↦ hc _)
   have hshift : ∫ x, ψ x * f₀ (x + t • v) ∂μ = ∫ y, ψ (y - t • v) * f₀ y ∂μ := by
-    rw [← integral_add_right_eq_self (μ := μ) (fun y => ψ (y - t • v) * f₀ y) (t • v)]
+    rw [← integral_add_right_eq_self (μ := μ) (fun y ↦ ψ (y - t • v) * f₀ y) (t • v)]
     simp
-  rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by
-    rw [image_eq_zero_of_notMem_tsupport fun h => hx (ψ.tsupport_subset h), mul_zero]]
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
+    rw [image_eq_zero_of_notMem_tsupport fun h ↦ hx (ψ.tsupport_subset h), mul_zero]]
   simp_rw [hpt]
   rw [integral_const_mul, integral_sub hi₁ hi₂, hshift, ← integral_sub hi₃ hi₂,
     ← integral_const_mul]
@@ -158,16 +158,16 @@ involves `f` on `Ω`; it is a.e. strongly measurable on `Ω` if `f` is. -/
 theorem aestronglyMeasurable_indicator_slope {Ω : Opens E} {f : E → ℝ}
     (hf : AEStronglyMeasurable f (μ.restrict Ω)) (t : ℝ) (v : E) :
     AEStronglyMeasurable ({x | x ∈ Ω ∧ x + t • v ∈ Ω}.indicator
-      fun x => t⁻¹ • (f (x + t • v) - f x)) (μ.restrict Ω) := by
+      fun x ↦ t⁻¹ • (f (x + t • v) - f x)) (μ.restrict Ω) := by
   have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
   have hS : MeasurableSet {x | x ∈ Ω ∧ x + t • v ∈ Ω} :=
     hΩm.inter (hΩm.preimage (measurable_add_const _))
-  have hsub : {x | x ∈ Ω ∧ x + t • v ∈ Ω} ⊆ (Ω : Set E) := fun _ hx => hx.1
+  have hsub : {x | x ∈ Ω ∧ x + t • v ∈ Ω} ⊆ (Ω : Set E) := fun _ hx ↦ hx.1
   refine (aestronglyMeasurable_indicator_iff hS).2 ?_
   rw [Measure.restrict_restrict hS, inter_eq_left.2 hsub]
   exact ((AEStronglyMeasurable.comp_add_right_restrict hΩm hf
-    fun x (hx : x ∈ {x | x ∈ Ω ∧ x + t • v ∈ Ω}) => hx.2).sub (hf.mono_measure
-      (Measure.restrict_mono (fun x (hx : x ∈ {x | x ∈ Ω ∧ x + t • v ∈ Ω}) => hx.1)
+    fun x (hx : x ∈ {x | x ∈ Ω ∧ x + t • v ∈ Ω}) ↦ hx.2).sub (hf.mono_measure
+      (Measure.restrict_mono (fun x (hx : x ∈ {x | x ∈ Ω ∧ x + t • v ∈ Ω}) ↦ hx.1)
         le_rfl))).const_smul t⁻¹
 
 omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
@@ -175,26 +175,26 @@ omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 `‖1_S t⁻¹ (f (· + t • v) - f)‖_{Lᵠ(Ω)} = |t|⁻¹ ‖f (· + t • v) - f‖_{Lᵠ(S)}`. -/
 theorem eLpNorm_indicator_slope {Ω : Opens E} (f : E → ℝ) {t : ℝ} (ht : t ≠ 0) (v : E)
     (q : ℝ≥0∞) :
-    eLpNorm ({x | x ∈ Ω ∧ x + t • v ∈ Ω}.indicator fun x => t⁻¹ • (f (x + t • v) - f x)) q
-      (μ.restrict Ω) = ‖t‖ₑ⁻¹ * eLpNorm (fun x => f (x + t • v) - f x) q
+    eLpNorm ({x | x ∈ Ω ∧ x + t • v ∈ Ω}.indicator fun x ↦ t⁻¹ • (f (x + t • v) - f x)) q
+      (μ.restrict Ω) = ‖t‖ₑ⁻¹ * eLpNorm (fun x ↦ f (x + t • v) - f x) q
         (μ.restrict {x | x ∈ Ω ∧ x + t • v ∈ Ω}) := by
   have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
   have hS : MeasurableSet {x | x ∈ Ω ∧ x + t • v ∈ Ω} :=
     hΩm.inter (hΩm.preimage (measurable_add_const _))
-  have hsub : {x | x ∈ Ω ∧ x + t • v ∈ Ω} ⊆ (Ω : Set E) := fun _ hx => hx.1
+  have hsub : {x | x ∈ Ω ∧ x + t • v ∈ Ω} ⊆ (Ω : Set E) := fun _ hx ↦ hx.1
   rw [eLpNorm_indicator_eq_eLpNorm_restrict hS.nullMeasurableSet, Measure.restrict_restrict hS,
-    inter_eq_left.2 hsub, show (fun x => t⁻¹ • (f (x + t • v) - f x)) =
-      t⁻¹ • fun x => f (x + t • v) - f x from rfl, eLpNorm_const_smul, enorm_inv ht]
+    inter_eq_left.2 hsub, show (fun x ↦ t⁻¹ • (f (x + t • v) - f x)) =
+      t⁻¹ • fun x ↦ f (x + t • v) - f x from rfl, eLpNorm_const_smul, enorm_inv ht]
 
 omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- A bound `‖f (· + t • v) - f‖_{Lᵠ(S)} ≤ C |t|` bounds the cut-off difference quotient by `C`. -/
 theorem eLpNorm_indicator_slope_le {Ω : Opens E} {f : E → ℝ} {t : ℝ} (ht : t ≠ 0) {v : E}
-    {q : ℝ≥0∞} {C : ℝ≥0∞} (hC : eLpNorm (fun x => f (x + t • v) - f x) q
+    {q : ℝ≥0∞} {C : ℝ≥0∞} (hC : eLpNorm (fun x ↦ f (x + t • v) - f x) q
       (μ.restrict {x | x ∈ Ω ∧ x + t • v ∈ Ω}) ≤ C * ‖t‖ₑ) :
-    eLpNorm ({x | x ∈ Ω ∧ x + t • v ∈ Ω}.indicator fun x => t⁻¹ • (f (x + t • v) - f x)) q
+    eLpNorm ({x | x ∈ Ω ∧ x + t • v ∈ Ω}.indicator fun x ↦ t⁻¹ • (f (x + t • v) - f x)) q
       (μ.restrict Ω) ≤ C := by
   rw [eLpNorm_indicator_slope f ht v q]
-  calc ‖t‖ₑ⁻¹ * eLpNorm (fun x => f (x + t • v) - f x) q
+  calc ‖t‖ₑ⁻¹ * eLpNorm (fun x ↦ f (x + t • v) - f x) q
         (μ.restrict {x | x ∈ Ω ∧ x + t • v ∈ Ω}) ≤ ‖t‖ₑ⁻¹ * (C * ‖t‖ₑ) := by gcongr
     _ = C := by
       rw [mul_comm C, ← mul_assoc, ENNReal.inv_mul_cancel (enorm_ne_zero.2 ht) enorm_ne_top,
@@ -207,8 +207,8 @@ theorem exists_seq_tendsto_of_frequently_nhdsGT {P : ℝ → Prop}
   obtain ⟨t, htl, ht⟩ := Filter.frequently_iff_seq_forall.1
     (h.and_eventually (self_mem_nhdsWithin : Ioi (0 : ℝ) ∈ 𝓝[>] 0))
   exact ⟨t, tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
-    (tendsto_nhdsWithin_iff.1 htl).1 (Eventually.of_forall fun n => (ht n).2.ne'),
-    fun n => ⟨(ht n).2, (ht n).1⟩⟩
+    (tendsto_nhdsWithin_iff.1 htl).1 (Eventually.of_forall fun n ↦ (ht n).2.ne'),
+    fun n ↦ ⟨(ht n).2, (ht n).1⟩⟩
 
 /-- **Weak limits of difference quotients are weak derivatives**: let `μ Ω < ∞`, `1 < p < ∞`,
 `f ∈ Lᵖ(Ω)` and `tₙ → 0`, `tₙ ≠ 0`. If the cut-off difference quotients
@@ -218,8 +218,8 @@ theorem hasWeakLineDeriv_of_weakTendsto_slope {Ω : Opens E} (hΩ : μ Ω ≠ �
     [Fact (1 ≤ p)] (hp1 : 1 < p) (hp : p ≠ ⊤) {f : E → ℝ} (hf : MemLp f p (μ.restrict Ω))
     {v : E} {t : ℕ → ℝ} (htlim : Tendsto t atTop (𝓝[≠] 0))
     (hQ : ∀ n, MemLp ({x | x ∈ Ω ∧ x + t n • v ∈ Ω}.indicator
-      fun x => (t n)⁻¹ • (f (x + t n • v) - f x)) p (μ.restrict Ω))
-    {G : Lp ℝ p (μ.restrict Ω)} (hconv : WeakConv.WeakTendsto (fun n => (hQ n).toLp _) G) :
+      fun x ↦ (t n)⁻¹ • (f (x + t n • v) - f x)) p (μ.restrict Ω))
+    {G : Lp ℝ p (μ.restrict Ω)} (hconv : WeakConv.WeakTendsto (fun n ↦ (hQ n).toLp _) G) :
     HasWeakLineDeriv μ Ω f v G := by
   have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
   haveI : IsFiniteMeasure (μ.restrict Ω) := ⟨by rw [Measure.restrict_apply_univ]; exact hΩ.lt_top⟩
@@ -228,9 +228,9 @@ theorem hasWeakLineDeriv_of_weakTendsto_slope {Ω : Opens E} (hΩ : μ Ω ≠ �
   have hq1 : 1 < q := (ENNReal.HolderConjugate.lt_top_iff_one_lt p q).mp hp.lt_top
   haveI : Fact (1 ≤ q) := ⟨hq1.le⟩
   refine ⟨locallyIntegrableOn_of_memLp_restrict hf hp1.le,
-    locallyIntegrableOn_of_memLp_restrict (Lp.memLp G) hp1.le, fun ψ => ?_⟩
-  set Q : ℕ → E → ℝ := fun n => {x | x ∈ Ω ∧ x + t n • v ∈ Ω}.indicator
-    fun x => (t n)⁻¹ • (f (x + t n • v) - f x)
+    locallyIntegrableOn_of_memLp_restrict (Lp.memLp G) hp1.le, fun ψ ↦ ?_⟩
+  set Q : ℕ → E → ℝ := fun n ↦ {x | x ∈ Ω ∧ x + t n • v ∈ Ω}.indicator
+    fun x ↦ (t n)⁻¹ • (f (x + t n • v) - f x)
   set f₀ := (Ω : Set E).indicator f
   have hf₀ : Integrable f₀ μ := (integrable_indicator_iff hΩm).2 (hf.integrable hp1.le)
   have hψq : MemLp ψ q (μ.restrict Ω) :=
@@ -238,7 +238,7 @@ theorem hasWeakLineDeriv_of_weakTendsto_slope {Ω : Opens E} (hΩ : μ Ω ≠ �
   have hw := (LpDuality.weakTendsto_iff_forall_integral (q := q) hp1 hp _ G).1 hconv
     (hψq.toLp ψ)
   have e1 : ∀ k, ∫ x, ((hQ k).toLp _ : Lp ℝ p (μ.restrict Ω)) x *
-      (hψq.toLp ψ : Lp ℝ q (μ.restrict Ω)) x ∂μ.restrict Ω = ∫ x in Ω, Q k x * ψ x ∂μ := fun k =>
+      (hψq.toLp ψ : Lp ℝ q (μ.restrict Ω)) x ∂μ.restrict Ω = ∫ x in Ω, Q k x * ψ x ∂μ := fun k ↦
     integral_congr_ae (by
       filter_upwards [(hQ k).coeFn_toLp, hψq.coeFn_toLp] with x h1 h2
       rw [h1, h2])
@@ -247,20 +247,20 @@ theorem hasWeakLineDeriv_of_weakTendsto_slope {Ω : Opens E} (hΩ : μ Ω ≠ �
     integral_congr_ae (by
       filter_upwards [hψq.coeFn_toLp] with x h
       rw [h])
-  have hlim1 : Tendsto (fun k => ∫ x in Ω, Q k x * ψ x ∂μ) atTop
+  have hlim1 : Tendsto (fun k ↦ ∫ x in Ω, Q k x * ψ x ∂μ) atTop
       (𝓝 (∫ x in Ω, G x * ψ x ∂μ)) := by
     simpa only [e1, e2] using hw
   obtain ⟨ε, hε, hεΩ⟩ := ψ.hasCompactSupport.isCompact.exists_cthickening_subset_open Ω.isOpen
     ψ.tsupport_subset
   have hsmall : ∀ᶠ k in atTop, ‖t k • v‖ ≤ ε := by
-    have : Tendsto (fun k => t k • v) atTop (𝓝 0) := by
+    have : Tendsto (fun k ↦ t k • v) atTop (𝓝 0) := by
       simpa using (tendsto_nhdsWithin_iff.1 htlim).1.smul_const v
     filter_upwards [this.eventually (closedBall_mem_nhds 0 hε)] with k hk
     simpa using hk
   have hlim2 := tendsto_integral_mul_slope (μ := μ) hf₀ (ψ.contDiff.of_le (by simp))
     ψ.hasCompactSupport v htlim
   have heq : ∫ x in Ω, G x * ψ x ∂μ = -∫ y, f₀ y * fderiv ℝ ψ y v ∂μ :=
-    tendsto_nhds_unique hlim1 (hlim2.congr' (hsmall.mono fun k hk =>
+    tendsto_nhds_unique hlim1 (hlim2.congr' (hsmall.mono fun k hk ↦
       (setIntegral_indicator_slope_mul_eq hf₀ ψ hεΩ hk).symm))
   have h1 : ∫ x in Ω, fderiv ℝ ψ x v • f x ∂μ = ∫ y, f₀ y * fderiv ℝ ψ y v ∂μ := by
     rw [← integral_indicator hΩm]
@@ -278,7 +278,7 @@ theorem hasWeakLineDeriv_of_weakTendsto_slope {Ω : Opens E} (hΩ : μ Ω ≠ �
 theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le_of_ne_top {Ω : Opens E}
     (hΩ : μ Ω ≠ ⊤) {p : ℝ≥0∞} (hp1 : 1 < p) (hp : p ≠ ⊤) {f : E → ℝ}
     (hf : MemLp f p (μ.restrict Ω)) {v : E} {C : ℝ≥0}
-    (hC : ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x => f (x + t • v) - f x) p
+    (hC : ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x ↦ f (x + t • v) - f x) p
       (μ.restrict {x | x ∈ Ω ∧ x + t • v ∈ Ω}) ≤ C * ‖t‖ₑ) :
     ∃ g : E → ℝ, HasWeakLineDeriv μ Ω f v g ∧ eLpNorm g p (μ.restrict Ω) ≤ C := by
   haveI : IsFiniteMeasure (μ.restrict Ω) := ⟨by rw [Measure.restrict_apply_univ]; exact hΩ.lt_top⟩
@@ -290,20 +290,20 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le_of_ne_top {Ω : Ope
   haveI : Fact (1 ≤ q) := ⟨hq1.le⟩
   obtain ⟨t, htlim, ht⟩ := exists_seq_tendsto_of_frequently_nhdsGT hC
   have hQb : ∀ n, eLpNorm ({x | x ∈ Ω ∧ x + t n • v ∈ Ω}.indicator
-      fun x => (t n)⁻¹ • (f (x + t n • v) - f x)) p (μ.restrict Ω) ≤ C := fun n =>
+      fun x ↦ (t n)⁻¹ • (f (x + t n • v) - f x)) p (μ.restrict Ω) ≤ C := fun n ↦
     eLpNorm_indicator_slope_le (ht n).1.ne' (ht n).2
   have hQ : ∀ n, MemLp ({x | x ∈ Ω ∧ x + t n • v ∈ Ω}.indicator
-      fun x => (t n)⁻¹ • (f (x + t n • v) - f x)) p (μ.restrict Ω) := fun n =>
+      fun x ↦ (t n)⁻¹ • (f (x + t n • v) - f x)) p (μ.restrict Ω) := fun n ↦
     (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans hp1).ne').2 <| (hQb n).trans_lt ENNReal.coe_lt_top
-  have hub : ∀ n, ‖((hQ n).toLp _ : Lp ℝ p (μ.restrict Ω))‖ ≤ C := fun n => by
+  have hub : ∀ n, ‖((hQ n).toLp _ : Lp ℝ p (μ.restrict Ω))‖ ≤ C := fun n ↦ by
     rw [Lp.norm_toLp]
     exact ENNReal.toReal_le_of_le_ofReal C.2 ((hQb n).trans_eq (ENNReal.ofReal_coe_nnreal).symm)
   -- weak sequential compactness in `Lᵖ(Ω)`
   obtain ⟨φ, G, hφ, hconv⟩ := LpDuality.exists_subseq_weakTendsto (q := q) hp1 hp hq1 hqt
-    (fun n => (hQ n).toLp _) hub
+    (fun n ↦ (hQ n).toLp _) hub
   refine ⟨G, hasWeakLineDeriv_of_weakTendsto_slope hΩ hp1 hp hf
-    (htlim.comp hφ.tendsto_atTop) (fun k => hQ (φ k)) hconv, ?_⟩
-  have hG : ‖G‖ ≤ C := norm_le_of_weakTendsto hconv fun n => hub (φ n)
+    (htlim.comp hφ.tendsto_atTop) (fun k ↦ hQ (φ k)) hconv, ?_⟩
+  have hG : ‖G‖ ≤ C := norm_le_of_weakTendsto hconv fun n ↦ hub (φ n)
   rw [← ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top G), ← Lp.norm_def, ← ENNReal.ofReal_coe_nnreal]
   exact ENNReal.ofReal_le_ofReal hG
 
@@ -313,7 +313,7 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le_of_ne_top {Ω : Ope
 on `Ω` with `‖g‖_{L^∞(Ω)} ≤ C` (a weak limit in `L²(Ω)` of the difference quotients). -/
 theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le_top_of_ne_top {Ω : Opens E}
     (hΩ : μ Ω ≠ ⊤) {f : E → ℝ} (hf : MemLp f ⊤ (μ.restrict Ω)) {v : E} {C : ℝ≥0}
-    (hC : ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x => f (x + t • v) - f x) ⊤
+    (hC : ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x ↦ f (x + t • v) - f x) ⊤
       (μ.restrict {x | x ∈ Ω ∧ x + t • v ∈ Ω}) ≤ C * ‖t‖ₑ) :
     ∃ g : E → ℝ, HasWeakLineDeriv μ Ω f v g ∧ eLpNorm g ⊤ (μ.restrict Ω) ≤ C := by
   haveI : IsFiniteMeasure (μ.restrict Ω) := ⟨by rw [Measure.restrict_apply_univ]; exact hΩ.lt_top⟩
@@ -326,36 +326,36 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le_top_of_ne_top {Ω :
   haveI : Fact (1 ≤ q) := ⟨hq1.le⟩
   obtain ⟨t, htlim, ht⟩ := exists_seq_tendsto_of_frequently_nhdsGT hC
   have hQb : ∀ n, eLpNorm ({x | x ∈ Ω ∧ x + t n • v ∈ Ω}.indicator
-      fun x => (t n)⁻¹ • (f (x + t n • v) - f x)) ⊤ (μ.restrict Ω) ≤ C := fun n =>
+      fun x ↦ (t n)⁻¹ • (f (x + t n • v) - f x)) ⊤ (μ.restrict Ω) ≤ C := fun n ↦
     eLpNorm_indicator_slope_le (ht n).1.ne' (ht n).2
   have hQi : ∀ n, MemLp ({x | x ∈ Ω ∧ x + t n • v ∈ Ω}.indicator
-      fun x => (t n)⁻¹ • (f (x + t n • v) - f x)) ⊤ (μ.restrict Ω) := fun n =>
+      fun x ↦ (t n)⁻¹ • (f (x + t n • v) - f x)) ⊤ (μ.restrict Ω) := fun n ↦
     (memLp_iff_eLpNorm_of_ne_zero ENNReal.top_ne_zero).2 <| (hQb n).trans_lt ENNReal.coe_lt_top
   have hQ : ∀ n, MemLp ({x | x ∈ Ω ∧ x + t n • v ∈ Ω}.indicator
-      fun x => (t n)⁻¹ • (f (x + t n • v) - f x)) 2 (μ.restrict Ω) := fun n =>
+      fun x ↦ (t n)⁻¹ • (f (x + t n • v) - f x)) 2 (μ.restrict Ω) := fun n ↦
     (hQi n).mono_exponent le_top
   set M : ℝ≥0∞ := C * μ.restrict Ω univ ^ (1 / (2 : ℝ≥0∞).toReal - 1 / (⊤ : ℝ≥0∞).toReal)
   have hM : M ≠ ⊤ := ENNReal.mul_ne_top ENNReal.coe_ne_top
     (ENNReal.rpow_ne_top_of_nonneg (by norm_num) (measure_ne_top _ _))
-  have hub : ∀ n, ‖((hQ n).toLp _ : Lp ℝ 2 (μ.restrict Ω))‖ ≤ M.toReal := fun n => by
+  have hub : ∀ n, ‖((hQ n).toLp _ : Lp ℝ 2 (μ.restrict Ω))‖ ≤ M.toReal := fun n ↦ by
     rw [Lp.norm_toLp]
     exact ENNReal.toReal_mono hM ((eLpNorm_le_eLpNorm_mul_rpow_measure_univ le_top
       (hQ n).aestronglyMeasurable).trans (mul_le_mul' (hQb n) le_rfl))
   obtain ⟨φ, G, hφ, hconv⟩ := LpDuality.exists_subseq_weakTendsto (q := q) hp1
-    ENNReal.ofNat_ne_top hq1 hqt (fun n => (hQ n).toLp _) hub
+    ENNReal.ofNat_ne_top hq1 hqt (fun n ↦ (hQ n).toLp _) hub
   refine ⟨G, hasWeakLineDeriv_of_weakTendsto_slope hΩ hp1 ENNReal.ofNat_ne_top
-    (hf.mono_exponent le_top) (htlim.comp hφ.tendsto_atTop) (fun k => hQ (φ k)) hconv, ?_⟩
+    (hf.mono_exponent le_top) (htlim.comp hφ.tendsto_atTop) (fun k ↦ hQ (φ k)) hconv, ?_⟩
   -- weak limits preserve a.e. bounds
-  have hbd := WeakConv.ae_norm_le_of_weakTendsto hconv (C := C) fun k => by
+  have hbd := WeakConv.ae_norm_le_of_weakTendsto hconv (C := C) fun k ↦ by
     filter_upwards [(hQ (φ k)).coeFn_toLp, ae_le_eLpNormEssSup (μ := μ.restrict Ω)
       (f := {x | x ∈ Ω ∧ x + t (φ k) • v ∈ Ω}.indicator
-        fun x => (t (φ k))⁻¹ • (f (x + t (φ k) • v) - f x))] with x h₁ h₂
+        fun x ↦ (t (φ k))⁻¹ • (f (x + t (φ k) • v) - f x))] with x h₁ h₂
     have h₃ := h₂.trans (by
       simpa only [eLpNorm_exponent_top (hQi (φ k)).aestronglyMeasurable] using hQb (φ k))
     rw [h₁]
     exact NNReal.coe_le_coe.2 (enorm_le_coe.1 h₃)
   rw [eLpNorm_exponent_top (Lp.aestronglyMeasurable G)]
-  exact eLpNormEssSup_le_of_ae_enorm_bound (hbd.mono fun x hx =>
+  exact eLpNormEssSup_le_of_ae_enorm_bound (hbd.mono fun x hx ↦
     enorm_le_coe.2 (NNReal.coe_le_coe.1 hx))
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
@@ -380,14 +380,14 @@ theorem exists_hasWeakLineDeriv_of_forall_inter_ball {F : Type*} [NormedAddCommG
     (hg : ∀ n : ℕ, HasWeakLineDeriv μ (Ω ⊓ ⟨ball 0 n, isOpen_ball⟩) f v (g n)) :
     ∃ G : E → F, HasWeakLineDeriv μ Ω f v G ∧
       ∀ n : ℕ, G =ᵐ[μ.restrict (Ω ⊓ ⟨ball (0 : E) n, isOpen_ball⟩ : Opens E)] g n := by
-  set Ωn : ℕ → Opens E := fun n => Ω ⊓ ⟨ball 0 n, isOpen_ball⟩
-  have hΩn : ∀ n, Ωn n ≤ Ω := fun n => inf_le_left
-  have hmono : Monotone Ωn := fun m n hmn =>
-    inf_le_inf_left _ fun x (hx : x ∈ ball (0 : E) m) =>
+  set Ωn : ℕ → Opens E := fun n ↦ Ω ⊓ ⟨ball 0 n, isOpen_ball⟩
+  have hΩn : ∀ n, Ωn n ≤ Ω := fun n ↦ inf_le_left
+  have hmono : Monotone Ωn := fun m n hmn ↦
+    inf_le_inf_left _ fun x (hx : x ∈ ball (0 : E) m) ↦
       ball_subset_ball (by exact_mod_cast hmn) hx
-  set N : E → ℕ := fun x => ⌈‖x‖⌉₊ + 1
-  have hN : ∀ x, ‖x‖ < N x := fun x => (Nat.le_ceil _).trans_lt (by simp [N])
-  set G : E → F := fun x => g (N x) x
+  set N : E → ℕ := fun x ↦ ⌈‖x‖⌉₊ + 1
+  have hN : ∀ x, ‖x‖ < N x := fun x ↦ (Nat.le_ceil _).trans_lt (by simp [N])
+  set G : E → F := fun x ↦ g (N x) x
   have hGn : ∀ n, G =ᵐ[μ.restrict (Ωn n)] g n := by
     intro n
     have hall : ∀ᵐ x ∂μ.restrict (Ωn n), ∀ m, x ∈ Ωn m → g m x = g n x := by
@@ -404,14 +404,14 @@ theorem exists_hasWeakLineDeriv_of_forall_inter_ball {F : Type*} [NormedAddCommG
       · rwa [min_eq_right h]
     filter_upwards [hall, ae_restrict_mem (Ωn n).isOpen.measurableSet] with x hx hxn
     exact hx (N x) ⟨hΩn n hxn, mem_ball_zero_iff.2 (hN x)⟩
-  have hGw : ∀ n, HasWeakLineDeriv μ (Ωn n) f v G := fun n =>
+  have hGw : ∀ n, HasWeakLineDeriv μ (Ωn n) f v G := fun n ↦
     (hg n).congr_ae (ae_eq_refl _) (hGn n).symm
-  refine ⟨G, ⟨locallyIntegrableOn_of_forall_inter_ball fun n => (hGw n).1,
-    locallyIntegrableOn_of_forall_inter_ball fun n => (hGw n).2.1, fun ψ => ?_⟩, hGn⟩
+  refine ⟨G, ⟨locallyIntegrableOn_of_forall_inter_ball fun n ↦ (hGw n).1,
+    locallyIntegrableOn_of_forall_inter_ball fun n ↦ (hGw n).2.1, fun ψ ↦ ?_⟩, hGn⟩
   -- a test function on `Ω` is a test function on some piece
   obtain ⟨R, hR⟩ := ψ.hasCompactSupport.isCompact.isBounded.subset_ball (0 : E)
   obtain ⟨n, hn⟩ := exists_nat_ge R
-  have hsub : tsupport ψ ⊆ Ωn n := fun x hx =>
+  have hsub : tsupport ψ ⊆ Ωn n := fun x hx ↦
     ⟨ψ.tsupport_subset hx, ball_subset_ball hn (hR hx)⟩
   let ψ' : 𝓓(Ωn n, ℝ) := ⟨ψ, ψ.contDiff, ψ.hasCompactSupport, hsub⟩
   have h := (hGw n).2.2 ψ'
@@ -424,27 +424,27 @@ for arbitrarily small `t > 0`, `‖f (· + t • v) - f‖_{Lᵖ(Ω ∩ (Ω - t 
 weak derivative `g` along `v` on `Ω` with `‖g‖_{Lᵖ(Ω)} ≤ C`. `Ω` need not have finite measure. -/
 theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le {Ω : Opens E} {p : ℝ≥0∞}
     (hp1 : 1 < p) {f : E → ℝ} (hf : MemLp f p (μ.restrict Ω)) {v : E} {C : ℝ≥0}
-    (hC : ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x => f (x + t • v) - f x) p
+    (hC : ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x ↦ f (x + t • v) - f x) p
       (μ.restrict {x | x ∈ Ω ∧ x + t • v ∈ Ω}) ≤ C * ‖t‖ₑ) :
     ∃ g : E → ℝ, HasWeakLineDeriv μ Ω f v g ∧ eLpNorm g p (μ.restrict Ω) ≤ C := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans hp1).ne'
   -- the bounded pieces `Ω ∩ B(0, n)`
-  set Ωn : ℕ → Opens E := fun n => Ω ⊓ ⟨ball 0 n, isOpen_ball⟩
-  have hΩn : ∀ n, Ωn n ≤ Ω := fun n => inf_le_left
-  have hmono : Monotone Ωn := fun m n hmn =>
-    inf_le_inf_left _ fun x (hx : x ∈ ball (0 : E) m) =>
+  set Ωn : ℕ → Opens E := fun n ↦ Ω ⊓ ⟨ball 0 n, isOpen_ball⟩
+  have hΩn : ∀ n, Ωn n ≤ Ω := fun n ↦ inf_le_left
+  have hmono : Monotone Ωn := fun m n hmn ↦
+    inf_le_inf_left _ fun x (hx : x ∈ ball (0 : E) m) ↦
       ball_subset_ball (by exact_mod_cast hmn) hx
-  have hfin : ∀ n, μ (Ωn n) ≠ ⊤ := fun n =>
+  have hfin : ∀ n, μ (Ωn n) ≠ ⊤ := fun n ↦
     ((measure_mono inter_subset_right).trans_lt measure_ball_lt_top).ne
-  have hCn : ∀ n, ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x => f (x + t • v) - f x) p
-      (μ.restrict {x | x ∈ Ωn n ∧ x + t • v ∈ Ωn n}) ≤ C * ‖t‖ₑ := fun n =>
-    hC.mono fun t ht => (eLpNorm_mono_measure _ (Measure.restrict_mono
-      (fun x (hx : x ∈ {x | x ∈ Ωn n ∧ x + t • v ∈ Ωn n}) =>
+  have hCn : ∀ n, ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x ↦ f (x + t • v) - f x) p
+      (μ.restrict {x | x ∈ Ωn n ∧ x + t • v ∈ Ωn n}) ≤ C * ‖t‖ₑ := fun n ↦
+    hC.mono fun t ht ↦ (eLpNorm_mono_measure _ (Measure.restrict_mono
+      (fun x (hx : x ∈ {x | x ∈ Ωn n ∧ x + t • v ∈ Ωn n}) ↦
         (⟨hΩn n hx.1, hΩn n hx.2⟩ : x ∈ {x | x ∈ Ω ∧ x + t • v ∈ Ω})) le_rfl)).trans ht
-  have hfn : ∀ n, MemLp f p (μ.restrict (Ωn n)) := fun n =>
+  have hfn : ∀ n, MemLp f p (μ.restrict (Ωn n)) := fun n ↦
     hf.mono_measure (Measure.restrict_mono (hΩn n) le_rfl)
   have hpiece : ∀ n, ∃ g : E → ℝ, HasWeakLineDeriv μ (Ωn n) f v g ∧
-      eLpNorm g p (μ.restrict (Ωn n)) ≤ C := fun n => by
+      eLpNorm g p (μ.restrict (Ωn n)) ≤ C := fun n ↦ by
     rcases eq_or_ne p ⊤ with rfl | hp
     · exact exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le_top_of_ne_top (hfin n) (hfn n)
         (hCn n)
@@ -455,7 +455,7 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le {Ω : Opens E} {p :
   refine ⟨G, hG, ?_⟩
   have hU : (Ω : Set E) = ⋃ n, (Ωn n : Set E) := by
     ext x
-    refine ⟨fun hx => ?_, fun hx => ?_⟩
+    refine ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
     · obtain ⟨n, hn⟩ := exists_nat_gt ‖x‖
       exact mem_iUnion.2 ⟨n, hx, mem_ball_zero_iff.2 hn⟩
     · obtain ⟨n, hn⟩ := mem_iUnion.1 hx
@@ -464,13 +464,13 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le {Ω : Opens E} {p :
   rw [hU] at hGm ⊢
   rcases eq_or_ne p ⊤ with rfl | hp
   · rw [eLpNorm_exponent_top hGm]
-    refine eLpNormEssSup_le_of_ae_enorm_bound ((ae_restrict_iUnion_iff _ _).2 fun n => ?_)
+    refine eLpNormEssSup_le_of_ae_enorm_bound ((ae_restrict_iUnion_iff _ _).2 fun n ↦ ?_)
     filter_upwards [hGn n, ae_le_eLpNormEssSup (μ := μ.restrict (Ωn n)) (f := g n)] with x h₁ h₂
     rw [h₁]
     exact h₂.trans ((eLpNorm_exponent_top (hg n).2.1.aestronglyMeasurable).symm.le.trans (hgC n))
   · skip
-    exact eLpNorm_restrict_iUnion_le hp0 hp (fun n => (Ωn n).isOpen.measurableSet)
-      (fun m n hmn => hmono hmn) fun n =>
+    exact eLpNorm_restrict_iUnion_le hp0 hp (fun n ↦ (Ωn n).isOpen.measurableSet)
+      (fun m n hmn ↦ hmono hmn) fun n ↦
         ((eLpNorm_congr_ae (hGn n)).trans_le (hgC n))
 
 /-- **Bounded difference quotients along a basis give `W^{1,p}`** (Evans §5.8.2, Theorem 3 (ii)):
@@ -480,30 +480,30 @@ arbitrarily small `t > 0`, `‖f (· + t • b i) - f‖_{Lᵖ(Ω ∩ (Ω - t �
 theorem memWkp_one_of_frequently_eLpNorm_sub_le_basis {ι : Type*} [Fintype ι]
     (b : Module.Basis ι ℝ E) {Ω : Opens E} {p : ℝ≥0∞} (hp1 : 1 < p) {f : E → ℝ}
     (hf : MemLp f p (μ.restrict Ω)) {C : ι → ℝ≥0}
-    (hC : ∀ i, ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x => f (x + t • b i) - f x) p
+    (hC : ∀ i, ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x ↦ f (x + t • b i) - f x) p
       (μ.restrict {x | x ∈ Ω ∧ x + t • b i ∈ Ω}) ≤ C i * ‖t‖ₑ) :
     MemWkp μ Ω p 1 f ∧
-      ∀ i, eLpNorm (fun x => weakFDeriv μ Ω f x (b i)) p (μ.restrict Ω) ≤ C i := by
+      ∀ i, eLpNorm (fun x ↦ weakFDeriv μ Ω f x (b i)) p (μ.restrict Ω) ≤ C i := by
   classical
-  choose g hg hgC using fun i => exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le hp1 hf
+  choose g hg hgC using fun i ↦ exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le hp1 hf
     (hC i)
-  have hgL : ∀ i, MemLp (g i) p (μ.restrict Ω) := fun i =>
+  have hgL : ∀ i, MemLp (g i) p (μ.restrict Ω) := fun i ↦
     (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans hp1).ne').2 <| (hgC i).trans_lt ENNReal.coe_lt_top
   -- the weak differential, assembled from the directional derivatives
-  set c : ι → E →L[ℝ] ℝ := fun i => LinearMap.toContinuousLinearMap (b.coord i)
-  set Df : E → E →L[ℝ] ℝ := fun x => ∑ i, g i x • c i
-  have hDfb : ∀ x j, Df x (b j) = g j x := fun x j => by
+  set c : ι → E →L[ℝ] ℝ := fun i ↦ LinearMap.toContinuousLinearMap (b.coord i)
+  set Df : E → E →L[ℝ] ℝ := fun x ↦ ∑ i, g i x • c i
+  have hDfb : ∀ x j, Df x (b j) = g j x := fun x j ↦ by
     simp [Df, c, Finsupp.single_apply]
   have hDfL : MemLp Df p (μ.restrict Ω) := by
     have := memLp_finsetSum' (μ := μ.restrict Ω) (p := p) Finset.univ
-      fun i _ => ((ContinuousLinearMap.id ℝ ℝ).smulRight (c i)).comp_memLp' (hgL i)
-    refine MemLp.ae_eq (Eventually.of_forall fun x => ?_) this
+      fun i _ ↦ ((ContinuousLinearMap.id ℝ ℝ).smulRight (c i)).comp_memLp' (hgL i)
+    refine MemLp.ae_eq (Eventually.of_forall fun x ↦ ?_) this
     simp [Df, Finset.sum_apply]
   have hDf : HasWeakFDeriv μ Ω f Df := (hasWeakFDeriv_iff_basis b).2
     ⟨locallyIntegrableOn_of_memLp_restrict hf hp1.le,
-      locallyIntegrableOn_of_memLp_restrict hDfL hp1.le, fun j => by
+      locallyIntegrableOn_of_memLp_restrict hDfL hp1.le, fun j ↦ by
         simpa only [hDfb] using hg j⟩
-  refine ⟨memWkp_one_iff.2 ⟨hf, Df, hDf, hDfL⟩, fun i => ?_⟩
+  refine ⟨memWkp_one_iff.2 ⟨hf, Df, hDf, hDfL⟩, fun i ↦ ?_⟩
   refine (eLpNorm_congr_ae ?_).trans_le (hgC i)
   filter_upwards [hDf.weakFDeriv_ae_eq] with x hx
   rw [hx, hDfb]
@@ -514,18 +514,18 @@ let `1 < p < ∞` and `f ∈ Lᵖ(Ω)` real-valued. If for every `v ∈ E`, for 
 `‖Df · v‖_{Lᵖ(Ω)} ≤ C ‖v‖` for every `v`. -/
 theorem memWkp_one_of_frequently_eLpNorm_sub_le {Ω : Opens E} {p : ℝ≥0∞} (hp1 : 1 < p)
     {f : E → ℝ} (hf : MemLp f p (μ.restrict Ω)) {C : ℝ≥0}
-    (hC : ∀ v : E, ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x => f (x + t • v) - f x) p
+    (hC : ∀ v : E, ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x ↦ f (x + t • v) - f x) p
       (μ.restrict {x | x ∈ Ω ∧ x + t • v ∈ Ω}) ≤ C * ‖t • v‖ₑ) :
     MemWkp μ Ω p 1 f ∧
-      ∀ v, eLpNorm (fun x => weakFDeriv μ Ω f x v) p (μ.restrict Ω) ≤ C * ‖v‖ₑ := by
-  have hC' : ∀ v : E, ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x => f (x + t • v) - f x) p
-      (μ.restrict {x | x ∈ Ω ∧ x + t • v ∈ Ω}) ≤ ((C * ‖v‖₊ : ℝ≥0) : ℝ≥0∞) * ‖t‖ₑ := fun v =>
-    (hC v).mono fun t ht => ht.trans_eq (by
+      ∀ v, eLpNorm (fun x ↦ weakFDeriv μ Ω f x v) p (μ.restrict Ω) ≤ C * ‖v‖ₑ := by
+  have hC' : ∀ v : E, ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x ↦ f (x + t • v) - f x) p
+      (μ.restrict {x | x ∈ Ω ∧ x + t • v ∈ Ω}) ≤ ((C * ‖v‖₊ : ℝ≥0) : ℝ≥0∞) * ‖t‖ₑ := fun v ↦
+    (hC v).mono fun t ht ↦ ht.trans_eq (by
       rw [enorm_smul, ENNReal.coe_mul, ← enorm_eq_nnnorm]
       ring)
   have hW := (memWkp_one_of_frequently_eLpNorm_sub_le_basis (Module.finBasis ℝ E) hp1 hf
-    fun i => hC' _).1
-  refine ⟨hW, fun v => ?_⟩
+    fun i ↦ hC' _).1
+  refine ⟨hW, fun v ↦ ?_⟩
   obtain ⟨g, hg, hgC⟩ := exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le hp1 hf (hC' v)
   rw [eLpNorm_congr_ae (((hW.hasWeakFDeriv_weakFDeriv le_rfl).2 v).ae_eq hg)]
   exact hgC.trans_eq (by rw [ENNReal.coe_mul, ← enorm_eq_nnnorm])

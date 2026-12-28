@@ -82,13 +82,13 @@ theorem mass_ge (hδ : 0 < δ) (hδ' : δ < 1 / 2) (hrR : r < R) :
   set b := R - δ * (R - r) with hb
   have hab : a ≤ b := by rw [ha, hb]; nlinarith
   have h1 : ∫ t in a..b, rho r R δ t = ∫ t in a..b, (1 : ℝ) := by
-    refine intervalIntegral.integral_congr fun t ht => ?_
+    refine intervalIntegral.integral_congr fun t ht ↦ ?_
     rw [uIcc_of_le hab] at ht
     exact rho_eq_one hpos ht.1 ht.2
   have h2 : ∫ t in a..b, (1 : ℝ) = b - a := by simp
   have h3 : ∫ t in a..b, rho r R δ t ≤ ∫ t in r..R, rho r R δ t :=
     intervalIntegral.integral_mono_interval (by rw [ha]; nlinarith) hab (by rw [hb]; nlinarith)
-      (MeasureTheory.ae_of_all _ fun t => rho_nonneg) (intervalIntegrable_rho r R)
+      (MeasureTheory.ae_of_all _ fun t ↦ rho_nonneg) (intervalIntegrable_rho r R)
   have h4 : b - a = (1 - 2 * δ) * (R - r) := by rw [ha, hb]; ring
   unfold mass
   linarith
@@ -105,9 +105,9 @@ noncomputable def profile (r R δ : ℝ) (t : ℝ) : ℝ :=
 
 theorem hasDerivAt_profile (t : ℝ) :
     HasDerivAt (profile r R δ) (-(rho r R δ t / mass r R δ)) t := by
-  have h : HasDerivAt (fun t => ∫ s in r..t, rho r R δ s) (rho r R δ t) t :=
+  have h : HasDerivAt (fun t ↦ ∫ s in r..t, rho r R δ s) (rho r R δ t) t :=
     (continuous_rho.integral_hasStrictDerivAt r t).hasDerivAt
-  have h2 : HasDerivAt (fun t => 1 - (∫ s in r..t, rho r R δ s) / mass r R δ)
+  have h2 : HasDerivAt (fun t ↦ 1 - (∫ s in r..t, rho r R δ s) / mass r R δ)
       (-(rho r R δ t / mass r R δ)) t := (h.div_const (mass r R δ)).const_sub 1
   exact h2
 
@@ -116,9 +116,9 @@ theorem deriv_profile (t : ℝ) : deriv (profile r R δ) t = -(rho r R δ t / ma
 
 theorem contDiff_profile : ContDiff ℝ 1 (profile r R δ) := by
   rw [contDiff_one_iff_deriv]
-  refine ⟨fun t => (hasDerivAt_profile t).differentiableAt, ?_⟩
-  have h : deriv (profile r R δ) = fun t => -(rho r R δ t / mass r R δ) :=
-    funext fun t => deriv_profile t
+  refine ⟨fun t ↦ (hasDerivAt_profile t).differentiableAt, ?_⟩
+  have h : deriv (profile r R δ) = fun t ↦ -(rho r R δ t / mass r R δ) :=
+    funext fun t ↦ deriv_profile t
   rw [h]
   exact (continuous_rho.div_const _).neg
 
@@ -127,7 +127,7 @@ theorem profile_eq_one (hpos : 0 < δ * (R - r)) (ht : t ≤ r) : profile r R δ
   have h : ∫ s in r..t, rho r R δ s = 0 := by
     rw [intervalIntegral.integral_symm]
     have h0 : ∫ s in t..r, rho r R δ s = ∫ s in t..r, (0 : ℝ) := by
-      refine intervalIntegral.integral_congr fun s hs => ?_
+      refine intervalIntegral.integral_congr fun s hs ↦ ?_
       rw [uIcc_of_le ht] at hs
       exact rho_eq_zero_of_le hpos hs.2
     rw [h0]; simp
@@ -142,7 +142,7 @@ theorem profile_eq_zero (hpos : 0 < δ * (R - r)) (hmass : mass r R δ ≠ 0) (h
       (intervalIntegrable_rho R t)).symm
   have hzero : ∫ s in R..t, rho r R δ s = 0 := by
     have h0 : ∫ s in R..t, rho r R δ s = ∫ s in R..t, (0 : ℝ) := by
-      refine intervalIntegral.integral_congr fun s hs => ?_
+      refine intervalIntegral.integral_congr fun s hs ↦ ?_
       rw [uIcc_of_le ht] at hs
       exact rho_eq_zero_of_ge hpos hs.1
     rw [h0]; simp
@@ -157,7 +157,7 @@ theorem profile_le_one (hpos : 0 < δ * (R - r)) (hmass : 0 < mass r R δ) (t : 
   · push Not at ht
     unfold profile
     have h : 0 ≤ ∫ s in r..t, rho r R δ s :=
-      intervalIntegral.integral_nonneg ht.le fun s _ => rho_nonneg
+      intervalIntegral.integral_nonneg ht.le fun s _ ↦ rho_nonneg
     have : 0 ≤ (∫ s in r..t, rho r R δ s) / mass r R δ := div_nonneg h hmass.le
     linarith
 
@@ -172,7 +172,7 @@ theorem profile_nonneg (hpos : 0 < δ * (R - r)) (hmass : 0 < mass r R δ) (t : 
       unfold profile
       have h : ∫ s in r..t, rho r R δ s ≤ ∫ s in r..R, rho r R δ s :=
         intervalIntegral.integral_mono_interval le_rfl ht.le htR.le
-          (MeasureTheory.ae_of_all _ fun s => rho_nonneg) (intervalIntegrable_rho r R)
+          (MeasureTheory.ae_of_all _ fun s ↦ rho_nonneg) (intervalIntegrable_rho r R)
       have : (∫ s in r..t, rho r R δ s) / mass r R δ ≤ 1 := by
         rw [div_le_one hmass]; exact h
       linarith
@@ -221,7 +221,7 @@ theorem cutoff_mem_Icc (hpos : 0 < δ * (R - r)) (hmass : 0 < mass r R δ) (x : 
 
 /-- Near a point with `‖x − x₀‖ < r` the cutoff is identically `1`. -/
 theorem cutoff_eventuallyEq_one (hpos : 0 < δ * (R - r)) (hx : ‖x - x₀‖ < r) :
-    cutoff x₀ r R δ =ᶠ[𝓝 x] fun _ => (1 : ℝ) := by
+    cutoff x₀ r R δ =ᶠ[𝓝 x] fun _ ↦ (1 : ℝ) := by
   have hopen : IsOpen {y : E | ‖y - x₀‖ < r} :=
     isOpen_lt ((continuous_id.sub continuous_const).norm) continuous_const
   filter_upwards [hopen.mem_nhds hx] with y hy
@@ -229,15 +229,15 @@ theorem cutoff_eventuallyEq_one (hpos : 0 < δ * (R - r)) (hx : ‖x - x₀‖ <
 
 /-- Near a point with `‖x − x₀‖ > R` the cutoff is identically `0`. -/
 theorem cutoff_eventuallyEq_zero (hpos : 0 < δ * (R - r)) (hmass : mass r R δ ≠ 0)
-    (hx : R < ‖x - x₀‖) : cutoff x₀ r R δ =ᶠ[𝓝 x] fun _ => (0 : ℝ) := by
+    (hx : R < ‖x - x₀‖) : cutoff x₀ r R δ =ᶠ[𝓝 x] fun _ ↦ (0 : ℝ) := by
   have hopen : IsOpen {y : E | R < ‖y - x₀‖} :=
     isOpen_lt continuous_const ((continuous_id.sub continuous_const).norm)
   filter_upwards [hopen.mem_nhds hx] with y hy
   exact cutoff_eq_zero hpos hmass (le_of_lt hy)
 
 /-- The distance function `y ↦ ‖y − x₀‖` is `1`-Lipschitz. -/
-theorem lipschitzWith_norm_sub (x₀ : E) : LipschitzWith 1 fun y : E => ‖y - x₀‖ := by
-  refine LipschitzWith.of_dist_le_mul fun a b => ?_
+theorem lipschitzWith_norm_sub (x₀ : E) : LipschitzWith 1 fun y : E ↦ ‖y - x₀‖ := by
+  refine LipschitzWith.of_dist_le_mul fun a b ↦ ?_
   rw [NNReal.coe_one, one_mul, Real.dist_eq, dist_eq_norm]
   calc |‖a - x₀‖ - ‖b - x₀‖| ≤ ‖(a - x₀) - (b - x₀)‖ := abs_norm_sub_norm_le _ _
     _ = ‖a - b‖ := by rw [sub_sub_sub_cancel_right]
@@ -262,13 +262,13 @@ variable [InnerProductSpace ℝ E]
 
 theorem hasFDerivAt_cutoff (hx0 : x - x₀ ≠ 0) :
     HasFDerivAt (cutoff x₀ r R δ)
-      (deriv (profile r R δ) ‖x - x₀‖ • fderiv ℝ (fun y : E => ‖y - x₀‖) x) x := by
-  have hN : DifferentiableAt ℝ (fun y : E => ‖y - x₀‖) x :=
+      (deriv (profile r R δ) ‖x - x₀‖ • fderiv ℝ (fun y : E ↦ ‖y - x₀‖) x) x := by
+  have hN : DifferentiableAt ℝ (fun y : E ↦ ‖y - x₀‖) x :=
     ((contDiffAt_norm ℝ (n := 1) hx0).comp x (contDiffAt_id.sub contDiffAt_const)).differentiableAt
       one_ne_zero
-  have h : HasFDerivAt (profile r R δ ∘ fun y : E => ‖y - x₀‖)
-      ((-(rho r R δ ‖x - x₀‖ / mass r R δ)) • fderiv ℝ (fun y : E => ‖y - x₀‖) x) x :=
-    HasDerivAt.comp_hasFDerivAt (h₂ := profile r R δ) (f := fun y : E => ‖y - x₀‖) x
+  have h : HasFDerivAt (profile r R δ ∘ fun y : E ↦ ‖y - x₀‖)
+      ((-(rho r R δ ‖x - x₀‖ / mass r R δ)) • fderiv ℝ (fun y : E ↦ ‖y - x₀‖) x) x :=
+    HasDerivAt.comp_hasFDerivAt (h₂ := profile r R δ) (f := fun y : E ↦ ‖y - x₀‖) x
       (hasDerivAt_profile (r := r) (R := R) (δ := δ) ‖x - x₀‖) hN.hasFDerivAt
   rw [deriv_profile]
   exact h
@@ -302,14 +302,14 @@ theorem norm_fderiv_cutoff_le (hr : 0 < r) (hpos : 0 < δ * (R - r)) (hmass : 0 
   · rw [fderiv_cutoff_eq_zero_of_lt hpos hx, norm_zero]; positivity
   · have hx0 : x - x₀ ≠ 0 := by
       intro h; rw [h, norm_zero] at hx; exact hx hr
-    have hN : DifferentiableAt ℝ (fun y : E => ‖y - x₀‖) x :=
+    have hN : DifferentiableAt ℝ (fun y : E ↦ ‖y - x₀‖) x :=
       ((contDiffAt_norm ℝ (n := 1) hx0).comp x (contDiffAt_id.sub contDiffAt_const)).differentiableAt
         one_ne_zero
-    have hNle : ‖fderiv ℝ (fun y : E => ‖y - x₀‖) x‖ ≤ 1 := by
+    have hNle : ‖fderiv ℝ (fun y : E ↦ ‖y - x₀‖) x‖ ≤ 1 := by
       have := hN.hasFDerivAt.le_of_lipschitz (lipschitzWith_norm_sub x₀)
       simpa using this
     rw [(hasFDerivAt_cutoff hx0).fderiv, norm_smul, Real.norm_eq_abs]
-    calc |deriv (profile r R δ) ‖x - x₀‖| * ‖fderiv ℝ (fun y : E => ‖y - x₀‖) x‖
+    calc |deriv (profile r R δ) ‖x - x₀‖| * ‖fderiv ℝ (fun y : E ↦ ‖y - x₀‖) x‖
         ≤ (1 / mass r R δ) * 1 :=
           mul_le_mul (abs_deriv_profile_le hmass _) hNle (norm_nonneg _) (by positivity)
       _ = 1 / mass r R δ := mul_one _
@@ -348,7 +348,7 @@ variable {d : ℕ}
 theorem sum_sq_apply_single_eq_norm_sq (L : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) :
     ∑ i, L (EuclideanSpace.single i 1) ^ 2 = ‖L‖ ^ 2 := by
   set g : EuclideanSpace ℝ (Fin d) := (InnerProductSpace.toDual ℝ _).symm L with hg_def
-  have hg : ∀ i, L (EuclideanSpace.single i 1) = g i := fun i => by
+  have hg : ∀ i, L (EuclideanSpace.single i 1) = g i := fun i ↦ by
     have h := InnerProductSpace.toDual_symm_apply (𝕜 := ℝ) (y := L) (x := EuclideanSpace.single i 1)
     rw [← h, ← hg_def, EuclideanSpace.inner_single_right]
     simp

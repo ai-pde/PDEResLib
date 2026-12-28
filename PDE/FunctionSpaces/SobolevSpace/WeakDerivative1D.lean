@@ -42,19 +42,19 @@ def IsWeakDerivOn (U : Set ℝ) (u g : ℝ → ℝ) : Prop :=
 /-- A function vanishes outside its topological support; so does its derivative. -/
 theorem deriv_eq_zero_of_notMem_tsupport {φ : ℝ → ℝ} {x : ℝ} (hx : x ∉ tsupport φ) :
     deriv φ x = 0 :=
-  image_eq_zero_of_notMem_tsupport fun h => hx (tsupport_deriv_subset h)
+  image_eq_zero_of_notMem_tsupport fun h ↦ hx (tsupport_deriv_subset h)
 
 /-- For `tsupport φ ⊆ U` the integrals `∫_U h φ'`, `∫_U h φ` over `U` coincide with the integrals
 over `ℝ` (the integrands vanish outside `tsupport φ`). -/
 theorem setIntegral_mul_deriv_eq_integral {U : Set ℝ} {φ : ℝ → ℝ} (hφU : tsupport φ ⊆ U)
     (h : ℝ → ℝ) : ∫ x in U, h x * deriv φ x = ∫ x, h x * deriv φ x :=
-  setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by
-    rw [deriv_eq_zero_of_notMem_tsupport (fun hm => hx (hφU hm)), mul_zero]
+  setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
+    rw [deriv_eq_zero_of_notMem_tsupport (fun hm ↦ hx (hφU hm)), mul_zero]
 
 theorem setIntegral_mul_eq_integral {U : Set ℝ} {φ : ℝ → ℝ} (hφU : tsupport φ ⊆ U)
     (h : ℝ → ℝ) : ∫ x in U, h x * φ x = ∫ x, h x * φ x :=
-  setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by
-    rw [image_eq_zero_of_notMem_tsupport (fun hm => hx (hφU hm)), mul_zero]
+  setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
+    rw [image_eq_zero_of_notMem_tsupport (fun hm ↦ hx (hφU hm)), mul_zero]
 
 /-- `IsWeakDerivOn` with the defining identity written with integrals over `U`
 (`∫_U u φ' = −∫_U g φ`), as in the textbook definition. -/
@@ -64,8 +64,8 @@ theorem isWeakDerivOn_iff_setIntegral {U : Set ℝ} {u g : ℝ → ℝ} :
         ∀ φ : ℝ → ℝ, ContDiff ℝ ∞ φ → HasCompactSupport φ → tsupport φ ⊆ U →
           ∫ x in U, u x * deriv φ x = -∫ x in U, g x * φ x := by
   unfold IsWeakDerivOn
-  refine and_congr_right fun _ => and_congr_right fun _ => forall_congr' fun φ => ?_
-  refine imp_congr_right fun _ => imp_congr_right fun _ => imp_congr_right fun hφU => ?_
+  refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ forall_congr' fun φ ↦ ?_
+  refine imp_congr_right fun _ ↦ imp_congr_right fun _ ↦ imp_congr_right fun hφU ↦ ?_
   rw [setIntegral_mul_deriv_eq_integral hφU, setIntegral_mul_eq_integral hφU]
 
 /-- `∫_ℝ φ' = 0` for a `C¹` function with compact support. -/
@@ -79,7 +79,7 @@ theorem integral_deriv_eq_zero_of_hasCompactSupport {φ : ℝ → ℝ} (hφ : Co
     have := hR hmem
     rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs] at this
     linarith
-  have hderiv : ∀ x, HasDerivAt φ (deriv φ x) x := fun x =>
+  have hderiv : ∀ x, HasDerivAt φ (deriv φ x) x := fun x ↦
     ((hφ.differentiable one_ne_zero) x).hasDerivAt
   have hint : Integrable (deriv φ) :=
     (hφ.continuous_deriv le_rfl).integrable_of_hasCompactSupport hsupp.deriv
@@ -93,7 +93,7 @@ theorem integral_deriv_eq_zero_of_hasCompactSupport {φ : ℝ → ℝ} (hφ : Co
     filter_upwards [eventually_lt_atBot (min (-R) 0)] with x hx
     have hx0 : x < 0 := lt_of_lt_of_le hx (min_le_right _ _)
     exact (hzero x (by rw [abs_of_neg hx0]; linarith [lt_of_lt_of_le hx (min_le_left (-R) 0)])).symm
-  have h := integral_of_hasDerivAt_of_tendsto (fun x => hderiv x) hint hbot htop
+  have h := integral_of_hasDerivAt_of_tendsto (fun x ↦ hderiv x) hint hbot htop
   simpa using h
 
 /-- **Motivation**: for `u ∈ C¹(ℝ)` the classical derivative is a weak derivative on every open
@@ -105,17 +105,17 @@ theorem isWeakDerivOn_of_contDiff {U : Set ℝ} {u : ℝ → ℝ} (hu : ContDiff
   intro φ hφ hsupp _
   have hφ1 : ContDiff ℝ 1 φ := hφ.of_le (WithTop.coe_le_coe.mpr le_top)
   -- `(u φ)' = u' φ + u φ'`, with compact support, integrates to zero
-  have hprod : ContDiff ℝ 1 (fun x => u x * φ x) := hu.mul hφ1
-  have hsupp' : HasCompactSupport (fun x => u x * φ x) := hsupp.mul_left
+  have hprod : ContDiff ℝ 1 (fun x ↦ u x * φ x) := hu.mul hφ1
+  have hsupp' : HasCompactSupport (fun x ↦ u x * φ x) := hsupp.mul_left
   have h0 := integral_deriv_eq_zero_of_hasCompactSupport hprod hsupp'
-  have hd : deriv (fun x => u x * φ x) = fun x => deriv u x * φ x + u x * deriv φ x := by
+  have hd : deriv (fun x ↦ u x * φ x) = fun x ↦ deriv u x * φ x + u x * deriv φ x := by
     funext x
     exact (((hu.differentiable one_ne_zero) x).hasDerivAt.mul
       ((hφ1.differentiable one_ne_zero) x).hasDerivAt).deriv
   rw [hd] at h0
-  have hi1 : Integrable (fun x => deriv u x * φ x) :=
+  have hi1 : Integrable (fun x ↦ deriv u x * φ x) :=
     ((hu.continuous_deriv le_rfl).mul hφ.continuous).integrable_of_hasCompactSupport hsupp.mul_left
-  have hi2 : Integrable (fun x => u x * deriv φ x) :=
+  have hi2 : Integrable (fun x ↦ u x * deriv φ x) :=
     (hu.continuous.mul (hφ1.continuous_deriv le_rfl)).integrable_of_hasCompactSupport
       hsupp.deriv.mul_left
   rw [integral_add hi1 hi2] at h0
@@ -133,18 +133,18 @@ theorem heaviside_of_nonpos {x : ℝ} (hx : x ≤ 0) : heaviside x = 0 := if_neg
 /-- The Heaviside function is classically differentiable, with derivative `0`, at every `x ≠ 0`. -/
 theorem heaviside_hasDerivAt {x : ℝ} (hx : x ≠ 0) : HasDerivAt heaviside 0 x := by
   rcases lt_or_gt_of_ne hx with h | h
-  · have hev : (fun _ => (0:ℝ)) =ᶠ[𝓝 x] heaviside := by
+  · have hev : (fun _ ↦ (0:ℝ)) =ᶠ[𝓝 x] heaviside := by
       filter_upwards [Iio_mem_nhds h] with y hy
       exact (heaviside_of_nonpos (le_of_lt hy)).symm
     exact (hasDerivAt_const x (0:ℝ)).congr_of_eventuallyEq hev.symm
-  · have hev : (fun _ => (1:ℝ)) =ᶠ[𝓝 x] heaviside := by
+  · have hev : (fun _ ↦ (1:ℝ)) =ᶠ[𝓝 x] heaviside := by
       filter_upwards [Ioi_mem_nhds h] with y hy
       exact (heaviside_of_pos hy).symm
     exact (hasDerivAt_const x (1:ℝ)).congr_of_eventuallyEq hev.symm
 
 /-- The Heaviside function is locally integrable (it is bounded and measurable). -/
 theorem locallyIntegrableOn_heaviside (U : Set ℝ) : LocallyIntegrableOn heaviside U := by
-  have hind : heaviside = (Ioi 0).indicator fun _ => (1:ℝ) := by
+  have hind : heaviside = (Ioi 0).indicator fun _ ↦ (1:ℝ) := by
     funext x; simp [heaviside, indicator_apply]
   have hloc : LocallyIntegrable heaviside := by
     rw [hind, locallyIntegrable_iff]
@@ -153,7 +153,7 @@ theorem locallyIntegrableOn_heaviside (U : Set ℝ) : LocallyIntegrableOn heavis
   exact hloc.locallyIntegrableOn U
 
 theorem measurable_heaviside : Measurable heaviside := by
-  have hind : heaviside = (Ioi 0).indicator fun _ => (1:ℝ) := by
+  have hind : heaviside = (Ioi 0).indicator fun _ ↦ (1:ℝ) := by
     funext x; simp [heaviside, indicator_apply]
   rw [hind]
   exact measurable_const.indicator measurableSet_Ioi
@@ -165,14 +165,14 @@ theorem abs_heaviside_le_one (x : ℝ) : |heaviside x| ≤ 1 := by
 `∫ H φ' = ∫₀^∞ φ' = −φ(0)` for every `C¹` compactly supported `φ`. -/
 theorem integral_heaviside_mul_deriv {φ : ℝ → ℝ} (hφ : ContDiff ℝ 1 φ)
     (hφs : HasCompactSupport φ) : ∫ x, heaviside x * deriv φ x = -φ 0 := by
-  have hind : (fun x => heaviside x * deriv φ x) = (Ioi 0).indicator (deriv φ) := by
+  have hind : (fun x ↦ heaviside x * deriv φ x) = (Ioi 0).indicator (deriv φ) := by
     funext x
     by_cases hx : 0 < x
     · rw [heaviside_of_pos hx, one_mul, indicator_of_mem (mem_Ioi.mpr hx)]
     · rw [heaviside_of_nonpos (not_lt.mp hx), zero_mul,
-        indicator_of_notMem (fun h => hx (mem_Ioi.mp h))]
+        indicator_of_notMem (fun h ↦ hx (mem_Ioi.mp h))]
   rw [hind, integral_indicator measurableSet_Ioi]
-  have hderiv : ∀ x ∈ Ioi (0:ℝ), HasDerivAt φ (deriv φ x) x := fun x _ =>
+  have hderiv : ∀ x ∈ Ioi (0:ℝ), HasDerivAt φ (deriv φ x) x := fun x _ ↦
     ((hφ.differentiable one_ne_zero) x).hasDerivAt
   have hint : IntegrableOn (deriv φ) (Ioi 0) :=
     ((hφ.continuous_deriv le_rfl).integrable_of_hasCompactSupport hφs.deriv).integrableOn
@@ -206,7 +206,7 @@ theorem heaviside_not_isWeakDerivOn : ¬ ∃ g : ℝ → ℝ, IsWeakDerivOn (Ioo
     have hzero : ∀ x, heaviside x * deriv ψ x = 0 := by
       intro x
       by_cases hx : 0 < x
-      · have : x ∉ tsupport ψ := fun hm => by have := hψsupp hm; linarith [this.2]
+      · have : x ∉ tsupport ψ := fun hm ↦ by have := hψsupp hm; linarith [this.2]
         rw [deriv_eq_zero_of_notMem_tsupport this, mul_zero]
       · rw [heaviside_of_nonpos (not_lt.mp hx), zero_mul]
     simp only [hzero, integral_zero] at h
@@ -223,7 +223,7 @@ theorem heaviside_not_isWeakDerivOn : ¬ ∃ g : ℝ → ℝ, IsWeakDerivOn (Ioo
       intro x
       by_cases hx : 0 < x
       · rw [heaviside_of_pos hx, one_mul]
-      · have : x ∉ tsupport ψ := fun hm => by have := hψsupp hm; linarith [this.1]
+      · have : x ∉ tsupport ψ := fun hm ↦ by have := hψsupp hm; linarith [this.1]
         rw [deriv_eq_zero_of_notMem_tsupport this, mul_zero]
     simp only [hone] at h
     rw [integral_deriv_eq_zero_of_hasCompactSupport (hψ.of_le (WithTop.coe_le_coe.mpr le_top)) hψs] at h
@@ -261,7 +261,7 @@ theorem heaviside_not_isWeakDerivOn : ¬ ∃ g : ℝ → ℝ, IsWeakDerivOn (Ioo
     filter_upwards [hae] with x hx
     by_cases hmem : x ∈ Ioo (-1:ℝ) 1
     · rw [hx hmem, zero_mul]
-    · rw [image_eq_zero_of_notMem_tsupport (fun hm => hmem (hφsupp hm)), mul_zero]
+    · rw [image_eq_zero_of_notMem_tsupport (fun hm ↦ hmem (hφsupp hm)), mul_zero]
   -- the left-hand side is `∫₀^∞ φ' = −φ(0) = −1`
   have hφ1 : ContDiff ℝ 1 φ := hφ.of_le (WithTop.coe_le_coe.mpr le_top)
   have hlhs : ∫ x, heaviside x * deriv φ x = -1 := by

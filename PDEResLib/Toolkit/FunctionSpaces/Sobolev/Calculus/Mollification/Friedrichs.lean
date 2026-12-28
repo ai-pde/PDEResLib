@@ -74,7 +74,7 @@ section PositiveConvolution
 /-- `∫ K (x - y) g y dμ(y) = ∫ K t g (x - t) dμ(t)` for `ℝ≥0∞`-valued `K`, `g`. -/
 theorem lintegral_comp_sub_mul_eq (K g : E → ℝ≥0∞) (x : E) :
     ∫⁻ y, K (x - y) * g y ∂μ = ∫⁻ t, K t * g (x - t) ∂μ := by
-  rw [← lintegral_sub_left_eq_self (fun y => K (x - y) * g y) x]
+  rw [← lintegral_sub_left_eq_self (fun y ↦ K (x - y) * g y) x]
   simp
 
 end PositiveConvolution
@@ -92,7 +92,7 @@ theorem _root_.MeasureTheory.ConvolutionExistsAt.inner_convolution_lsmul
     (h : ConvolutionExistsAt κ f x lsm μ) (w : G) :
     ⟪w, (κ ⋆[lsm, μ] f) x⟫_𝕜 = ∫ t, ⟪κ t • w, f (x - t)⟫_𝕜 ∂μ := by
   rw [convolution_def, ← integral_inner h]
-  refine integral_congr_ae (Eventually.of_forall fun t => ?_)
+  refine integral_congr_ae (Eventually.of_forall fun t ↦ ?_)
   simp only [ContinuousLinearMap.lsmul_apply]
   rw [RCLike.real_smul_eq_coe_smul (K := 𝕜), RCLike.real_smul_eq_coe_smul (K := 𝕜),
     inner_smul_real_right, inner_smul_real_left]
@@ -102,9 +102,9 @@ omit [CompleteSpace G] in
 integrable. -/
 theorem _root_.MeasureTheory.ConvolutionExistsAt.integrable_inner_smul_comp_sub
     (h : ConvolutionExistsAt κ f x lsm μ) (w : G) :
-    Integrable (fun y => ⟪κ (x - y) • w, f y⟫_𝕜) μ := by
-  have h1 : Integrable (fun t => ⟪κ t • w, f (x - t)⟫_𝕜) μ := by
-    refine (Integrable.const_inner (𝕜 := 𝕜) w h).congr (Eventually.of_forall fun t => ?_)
+    Integrable (fun y ↦ ⟪κ (x - y) • w, f y⟫_𝕜) μ := by
+  have h1 : Integrable (fun t ↦ ⟪κ t • w, f (x - t)⟫_𝕜) μ := by
+    refine (Integrable.const_inner (𝕜 := 𝕜) w h).congr (Eventually.of_forall fun t ↦ ?_)
     simp only [ContinuousLinearMap.lsmul_apply]
     rw [RCLike.real_smul_eq_coe_smul (K := 𝕜), RCLike.real_smul_eq_coe_smul (K := 𝕜),
       inner_smul_real_right, inner_smul_real_left]
@@ -147,7 +147,7 @@ theorem _root_.ContDiffBump.normed_eq_of_div_eq (f g : ContDiffBump (0 : E))
   have hint : ∫ y, f y ∂μ =
       ((g.rOut / f.rOut) ^ Module.finrank ℝ E)⁻¹ * ∫ y, g y ∂μ := by
     simp_rw [ContDiffBump.apply_eq_apply_smul_of_div_eq f g h]
-    rw [Measure.integral_comp_smul_of_nonneg μ (fun y => g y) _ (hR := hs.le), smul_eq_mul]
+    rw [Measure.integral_comp_smul_of_nonneg μ (fun y ↦ g y) _ (hR := hs.le), smul_eq_mul]
   rw [ContDiffBump.normed_def, ContDiffBump.normed_def, hint,
     ContDiffBump.apply_eq_apply_smul_of_div_eq f g h]
   have := g.integral_pos (μ := μ)
@@ -162,9 +162,9 @@ theorem _root_.ContDiffBump.norm_fderiv_normed_eq_of_div_eq (f g : ContDiffBump 
       ‖fderiv ℝ (g.normed μ) ((g.rOut / f.rOut) • x)‖ := by
   set s := g.rOut / f.rOut
   have hs : 0 < s := div_pos g.rOut_pos f.rOut_pos
-  have hfun : f.normed μ = fun y => s ^ Module.finrank ℝ E * g.normed μ (s • y) :=
+  have hfun : f.normed μ = fun y ↦ s ^ Module.finrank ℝ E * g.normed μ (s • y) :=
     funext (ContDiffBump.normed_eq_of_div_eq f g h)
-  have hd : HasFDerivAt (fun y => s ^ Module.finrank ℝ E * g.normed μ (s • y))
+  have hd : HasFDerivAt (fun y ↦ s ^ Module.finrank ℝ E * g.normed μ (s • y))
       ((s ^ Module.finrank ℝ E) • ((fderiv ℝ (g.normed μ) (s • x)).comp
         (s • ContinuousLinearMap.id ℝ E))) x :=
     (((g.contDiff_normed (n := 1)).differentiable one_ne_zero _).hasFDerivAt.comp x
@@ -198,7 +198,7 @@ theorem exists_norm_fderiv_normed_le (R : ℝ) :
     ∃ M, 0 ≤ M ∧ ∀ f : ContDiffBump (0 : E), f.rOut = R * f.rIn → ∀ x,
       ‖fderiv ℝ (f.normed μ) x‖ ≤ M / f.rOut ^ (Module.finrank ℝ E + 1) := by
   rcases le_or_gt R 1 with hR | hR
-  · refine ⟨0, le_rfl, fun f hf => ?_⟩
+  · refine ⟨0, le_rfl, fun f hf ↦ ?_⟩
     have := f.rIn_lt_rOut
     nlinarith [f.rIn_pos]
   have hR0 : 0 < R := zero_lt_one.trans hR
@@ -206,7 +206,7 @@ theorem exists_norm_fderiv_normed_le (R : ℝ) :
     ⟨1 / R, 1, by positivity, by rw [div_lt_one hR0]; exact hR⟩
   obtain ⟨C, hC⟩ := ((g.contDiff_normed (μ := μ) (n := 1)).continuous_fderiv one_ne_zero)
     |>.bounded_above_of_compact_support (g.hasCompactSupport_normed.fderiv ℝ)
-  refine ⟨C, (norm_nonneg _).trans (hC 0), fun f hf x => ?_⟩
+  refine ⟨C, (norm_nonneg _).trans (hC 0), fun f hf x ↦ ?_⟩
   have hdiv : f.rOut / f.rIn = g.rOut / g.rIn := by
     rw [hf, mul_div_assoc, div_self f.rIn_pos.ne']
     simp [g]
@@ -224,7 +224,7 @@ section Box
 variable (E) in
 /-- The **box kernel** `K ε^{-d} 1_{‖z‖ ≤ ε}`, `d = finrank ℝ E`, with values in `ℝ≥0∞`. -/
 def boxKernel (K ε : ℝ) : E → ℝ≥0∞ :=
-  (closedBall 0 ε).indicator fun _ => ENNReal.ofReal (K / ε ^ Module.finrank ℝ E)
+  (closedBall 0 ε).indicator fun _ ↦ ENNReal.ofReal (K / ε ^ Module.finrank ℝ E)
 
 variable {K ε : ℝ}
 
@@ -283,8 +283,8 @@ theorem _root_.ContDiffBump.enorm_normed_le_boxKernel (f : ContDiffBump (0 : E))
     (hK : f.rOut ≤ K * f.rIn) (z : E) :
     ‖f.normed μ z‖ₑ ≤
       boxKernel E (K ^ Module.finrank ℝ E / μ.real (closedBall (0 : E) 1)) f.rOut z := by
-  refine enorm_le_boxKernel (fun z hz => ?_) (fun z => ?_) z
-  · exact notMem_support.mp fun h => by
+  refine enorm_le_boxKernel (fun z hz ↦ ?_) (fun z ↦ ?_) z
+  · exact notMem_support.mp fun h ↦ by
       rw [f.support_normed_eq, mem_ball, dist_zero_right] at h
       linarith
   · rw [Real.norm_of_nonneg (f.nonneg_normed z)]
@@ -298,8 +298,8 @@ theorem exists_enorm_smul_fderiv_normed_le_boxKernel (R : ℝ) :
     ∃ M, 0 ≤ M ∧ ∀ f : ContDiffBump (0 : E), f.rOut = R * f.rIn → ∀ z,
       ‖f.rOut • fderiv ℝ (f.normed μ) z‖ₑ ≤ boxKernel E M f.rOut z := by
   obtain ⟨M, hM0, hM⟩ := exists_norm_fderiv_normed_le μ (E := E) R
-  refine ⟨M, hM0, fun f hf z => enorm_le_boxKernel
-    (g := fun z => f.rOut • fderiv ℝ (f.normed μ) z) (fun z hz => ?_) (fun z => ?_) z⟩
+  refine ⟨M, hM0, fun f hf z ↦ enorm_le_boxKernel
+    (g := fun z ↦ f.rOut • fderiv ℝ (f.normed μ) z) (fun z hz ↦ ?_) (fun z ↦ ?_) z⟩
   · rw [f.fderiv_normed_eq_zero hz, smul_zero]
   · rw [norm_smul, Real.norm_of_nonneg f.rOut_pos.le]
     have h1 := hM f hf z
@@ -333,7 +333,7 @@ theorem exists_norm_fderiv_bumpOfRadius_normed_le :
     ∃ M, 0 ≤ M ∧ ∀ ε : ℝ, 0 < ε → ∀ x : E,
       ‖fderiv ℝ ((bumpOfRadius E ε).normed μ) x‖ ≤ M / ε ^ (Module.finrank ℝ E + 1) := by
   obtain ⟨M, hM0, hM⟩ := exists_norm_fderiv_normed_le μ (E := E) 2
-  refine ⟨M, hM0, fun ε hε x => (hM _ (bumpOfRadius_rOut_eq_two_mul_rIn ε) x).trans_eq ?_⟩
+  refine ⟨M, hM0, fun ε hε x ↦ (hM _ (bumpOfRadius_rOut_eq_two_mul_rIn ε) x).trans_eq ?_⟩
   rw [bumpOfRadius_rOut hε]
 
 /-- **Scaling of the mollifiers of radius `ε`**: `ρ_ε z = ε^{-d} ρ_1 (ε⁻¹ z)` for `ε > 0`, where

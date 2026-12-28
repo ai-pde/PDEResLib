@@ -299,9 +299,9 @@ lemma greens_second_identity_annulus_gen (Ω : Set E) [HasPDEDomain Ω] (n_Omega
   (∫ x in frontier Ω, (v x * ⟪gradientWithin u (closure (Ω \ Metric.closedBall x₀ ε)) x, n_Omega x⟫_ℝ - u x * ⟪gradientWithin v (closure (Ω \ Metric.closedBall x₀ ε)) x, n_Omega x⟫_ℝ) ∂surfaceArea) +
   ∫ x in Metric.sphere x₀ ε, (v x * ⟪gradientWithin u (closure (Ω \ Metric.closedBall x₀ ε)) x, -(1 / ε) • (x - x₀)⟫_ℝ - u x * ⟪gradientWithin v (closure (Ω \ Metric.closedBall x₀ ε)) x, -(1 / ε) • (x - x₀)⟫_ℝ) ∂surfaceArea := by
   let U := Ω \ Metric.closedBall x₀ ε
-  let n_total : E → E := fun x => if x ∈ frontier Ω then n_Omega x else -(1 / ε) • (x - x₀)
-  let F : E → E := fun x => v x • gradientWithin u (closure U) x - u x • gradientWithin v (closure U) x
-  let f : E → ℝ := fun x => v x * ⟪gradientWithin u (closure U) x, n_total x⟫_ℝ - u x * ⟪gradientWithin v (closure U) x, n_total x⟫_ℝ
+  let n_total : E → E := fun x ↦ if x ∈ frontier Ω then n_Omega x else -(1 / ε) • (x - x₀)
+  let F : E → E := fun x ↦ v x • gradientWithin u (closure U) x - u x • gradientWithin v (closure U) x
+  let f : E → ℝ := fun x ↦ v x * ⟪gradientWithin u (closure U) x, n_total x⟫_ℝ - u x * ⟪gradientWithin v (closure U) x, n_total x⟫_ℝ
 
   have h_pde_U := annulus_has_pde_domain_gen Ω x₀ ε hε h_subset
   have h_smooth_F := contDiffOn_greens_F U h_pde_U.unique_diff u v
@@ -316,26 +316,26 @@ lemma greens_second_identity_annulus_gen (Ω : Set E) [HasPDEDomain Ω] (n_Omega
 
   have h_front := frontier_diff_closedBall_gen Ω x₀ ε hε h_subset
   have h_disj : Disjoint (frontier Ω) (Metric.sphere x₀ ε) :=
-    Set.disjoint_left.mpr fun x hx hx_sph => hx.2 ((HasPDEDomain.is_open (s := Ω)).interior_eq.symm ▸ h_subset (Metric.sphere_subset_closedBall hx_sph))
+    Set.disjoint_left.mpr fun x hx hx_sph ↦ hx.2 ((HasPDEDomain.is_open (s := Ω)).interior_eq.symm ▸ h_subset (Metric.sphere_subset_closedBall hx_sph))
 
   have h_meas_sphere : surfaceArea (Metric.sphere x₀ ε) < ⊤ := by
     rw [sphere_surface_area x₀ ε hε]
     exact ENNReal.ofReal_lt_top
 
   have h_int_S : IntegrableOn f (Metric.sphere x₀ ε) surfaceArea := by
-    have h_f : Set.EqOn f (fun x => ⟪F x, -(1 / ε) • (x - x₀)⟫_ℝ) (Metric.sphere x₀ ε) :=
-      fun x hx => by dsimp [f, F, n_total]; rw [if_neg (Set.disjoint_right.mp h_disj hx), inner_sub_left, real_inner_smul_left, real_inner_smul_left]
-    have h_cont : ContinuousOn (fun x => ⟪F x, -(1 / ε) • (x - x₀)⟫_ℝ) (Metric.sphere x₀ ε) :=
-      ContinuousOn.inner (h_smooth_F.continuousOn.mono fun x hx => frontier_subset_closure (h_front ▸ Or.inr hx)) (((continuous_id.sub continuous_const).const_smul (-(1 / ε))).continuousOn)
+    have h_f : Set.EqOn f (fun x ↦ ⟪F x, -(1 / ε) • (x - x₀)⟫_ℝ) (Metric.sphere x₀ ε) :=
+      fun x hx ↦ by dsimp [f, F, n_total]; rw [if_neg (Set.disjoint_right.mp h_disj hx), inner_sub_left, real_inner_smul_left, real_inner_smul_left]
+    have h_cont : ContinuousOn (fun x ↦ ⟪F x, -(1 / ε) • (x - x₀)⟫_ℝ) (Metric.sphere x₀ ε) :=
+      ContinuousOn.inner (h_smooth_F.continuousOn.mono fun x hx ↦ frontier_subset_closure (h_front ▸ Or.inr hx)) (((continuous_id.sub continuous_const).const_smul (-(1 / ε))).continuousOn)
     exact (integrableOn_of_continuousOn_compact_finite_measure (isCompact_sphere x₀ ε) isClosed_sphere.measurableSet h_meas_sphere h_cont).congr_fun h_f.symm isClosed_sphere.measurableSet
 
   have h_int_Ω : IntegrableOn f (frontier Ω) surfaceArea :=
     integrableOn_greens_f_frontier_within_gen Ω n_total x₀ ε hε h_subset u v h_bound
       (ne_of_lt (PDEDomain.surfaceArea_frontier_lt_top HasPDEDomain.is_open h_bound h_c1))
       (hu.mono h_closure_subset) (hv.mono h_closure_subset)
-      (h_cont_nΩ.congr fun x hx => by simp only [n_total, if_pos hx])
+      (h_cont_nΩ.congr fun x hx ↦ by simp only [n_total, if_pos hx])
 
   rw [h_thm, h_front, setIntegral_union h_disj isClosed_sphere.measurableSet h_int_Ω h_int_S]
   congr 1
-  · exact setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx => by dsimp [f, n_total]; rw [if_pos hx]
-  · exact setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx => by dsimp [f, n_total]; rw [if_neg (fun h => h_disj.le_bot ⟨h, hx⟩)]
+  · exact setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ by dsimp [f, n_total]; rw [if_pos hx]
+  · exact setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx ↦ by dsimp [f, n_total]; rw [if_neg (fun h ↦ h_disj.le_bot ⟨h, hx⟩)]

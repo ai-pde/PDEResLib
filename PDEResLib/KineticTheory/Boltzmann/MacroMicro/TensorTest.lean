@@ -19,14 +19,14 @@ private theorem norm_iteratedFDeriv_comp_le (p : G →L[ℝ] E) (hp : ‖p‖ �
     ‖iteratedFDeriv ℝ n (f ∘ p) z‖ ≤ ‖iteratedFDeriv ℝ n f (p z)‖ := by
   rw [p.iteratedFDeriv_comp_right (f.smooth n) z (i := n) le_rfl]
   refine ((iteratedFDeriv ℝ n f (p z)).norm_compContinuousLinearMap_le
-    (fun _ => p)).trans ?_
+    (fun _ ↦ p)).trans ?_
   simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hp)
 
 private theorem weighted_product_derivative_le (f : 𝓢(E, ℝ)) (g : 𝓢(F, ℝ))
     (k i j : ℕ) (z : E × F) :
-    ‖z‖ ^ k * (‖iteratedFDeriv ℝ i (fun z : E × F => f z.1) z‖ *
-      ‖iteratedFDeriv ℝ j (fun z : E × F => g z.2) z‖) ≤
+    ‖z‖ ^ k * (‖iteratedFDeriv ℝ i (fun z : E × F ↦ f z.1) z‖ *
+      ‖iteratedFDeriv ℝ j (fun z : E × F ↦ g z.2) z‖) ≤
       SchwartzMap.seminorm ℝ k i f * SchwartzMap.seminorm ℝ 0 j g +
         SchwartzMap.seminorm ℝ 0 i f * SchwartzMap.seminorm ℝ k j g := by
   have hf := norm_iteratedFDeriv_comp_le (ContinuousLinearMap.fst ℝ E F)
@@ -55,12 +55,12 @@ def schwartzTensor (f : 𝓢(E, ℝ)) (g : 𝓢(F, ℝ)) : 𝓢(E × F, ℝ) whe
   decay' k n := by
     refine ⟨∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) *
       (SchwartzMap.seminorm ℝ k i f * SchwartzMap.seminorm ℝ 0 (n - i) g +
-        SchwartzMap.seminorm ℝ 0 i f * SchwartzMap.seminorm ℝ k (n - i) g), fun z => ?_⟩
+        SchwartzMap.seminorm ℝ 0 i f * SchwartzMap.seminorm ℝ k (n - i) g), fun z ↦ ?_⟩
     have h := norm_iteratedFDeriv_mul_le ((f.smooth n).comp (contDiff_fst : ContDiff ℝ n
       (Prod.fst : E × F → E))) ((g.smooth n).comp contDiff_snd) z (n := n) le_rfl
     refine (mul_le_mul_of_nonneg_left h (by positivity)).trans ?_
     rw [Finset.mul_sum]
-    refine Finset.sum_le_sum fun i _ => ?_
+    refine Finset.sum_le_sum fun i _ ↦ ?_
     rw [mul_assoc (n.choose i : ℝ), mul_left_comm]
     exact mul_le_mul_of_nonneg_left (weighted_product_derivative_le f g k i (n - i) z)
       (by positivity)
@@ -78,7 +78,7 @@ theorem fderiv_schwartzTensor (f : 𝓢(E, ℝ)) (g : 𝓢(F, ℝ))
     ((ContinuousLinearMap.fst ℝ E F).hasFDerivAt (x := z))
   have hg := (g.differentiable z.2).hasFDerivAt.comp z
     ((ContinuousLinearMap.snd ℝ E F).hasFDerivAt (x := z))
-  exact congrArg (fun D : E × F →L[ℝ] ℝ => D m) (hf.mul hg).fderiv |>.trans (by
+  exact congrArg (fun D : E × F →L[ℝ] ℝ ↦ D m) (hf.mul hg).fderiv |>.trans (by
     simp [mul_comm, add_comm])
 
 end KineticTheory.Boltzmann

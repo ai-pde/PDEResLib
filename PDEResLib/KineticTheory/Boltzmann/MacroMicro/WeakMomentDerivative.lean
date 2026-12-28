@@ -26,7 +26,7 @@ theorem memLp_velocityMoment {f : P → ℝ} (hf : MemLp f 2 volume)
   let ψL := ψ.toLp 2 volume
   let F := hf.toLp f
   refine (Lp.memLp (velocityMomentCLM ψL F)).ae_eq ?_
-  have he : ∀ᵐ x ∂(volume : Measure X), (fun v => F (x, v)) =ᵐ[volume] fun v => f (x, v) :=
+  have he : ∀ᵐ x ∂(volume : Measure X), (fun v ↦ F (x, v)) =ᵐ[volume] fun v ↦ f (x, v) :=
     Measure.ae_ae_of_ae_prod hf.coeFn_toLp
   filter_upwards [velocityMomentCLM_apply_ae ψL F, he] with x hx hF
   rw [hx]
@@ -49,7 +49,7 @@ theorem _root_.PDEResLib.HasWeakLineDeriv.velocityMoment {f g : P → ℝ} {d : 
   have hfM := memLp_velocityMoment hf ψ
   have hgM := memLp_velocityMoment hg ψ
   rw [hasWeakLineDeriv_iff_integral]
-  refine ⟨?_, ?_, fun φ => ?_⟩
+  refine ⟨?_, ?_, fun φ ↦ ?_⟩
   · exact hfM.locallyIntegrable (by norm_num) |>.locallyIntegrableOn _
   · exact hgM.locallyIntegrable (by norm_num) |>.locallyIntegrableOn _
   letI : (volume : Measure P).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
@@ -60,12 +60,12 @@ theorem _root_.PDEResLib.HasWeakLineDeriv.velocityMoment {f g : P → ℝ} {d : 
   rw [show ∂_{((d, 0) : P)} U = schwartzTensor D ψ from lineDeriv_schwartzTensor_position u ψ d]
     at he
   dsimp only [U] at he
-  have hDF : MemLp (fun z : P => D z.1 * ψ z.2) 2 volume :=
+  have hDF : MemLp (fun z : P ↦ D z.1 * ψ z.2) 2 volume :=
     (schwartzTensor D ψ).memLp 2 two_ne_zero (volume : Measure P)
-  have hUG : MemLp (fun z : P => u z.1 * ψ z.2) 2 volume :=
+  have hUG : MemLp (fun z : P ↦ u z.1 * ψ z.2) 2 volume :=
     U.memLp 2 two_ne_zero (volume : Measure P)
-  have hF : Integrable (fun z : P => f z * (D z.1 * ψ z.2)) volume := hf.integrable_mul hDF
-  have hG : Integrable (fun z : P => g z * (u z.1 * ψ z.2)) volume := hg.integrable_mul hUG
+  have hF : Integrable (fun z : P ↦ f z * (D z.1 * ψ z.2)) volume := hf.integrable_mul hDF
+  have hG : Integrable (fun z : P ↦ g z * (u z.1 * ψ z.2)) volume := hg.integrable_mul hUG
   have h₁ := integral_mul_velocityMoment f D ψ hF
   have h₂ := integral_mul_velocityMoment g u ψ hG
   simp only [smul_eq_mul, schwartzTensor_apply] at he ⊢
@@ -83,44 +83,44 @@ fixed square-integrable velocity profile preserves that spatial derivative. -/
 theorem _root_.PDEResLib.HasWeakLineDeriv.velocityTensor {f g : X → ℝ} {d : X}
     (h : HasWeakLineDeriv volume ⊤ f d g) (hf : MemLp f 2 volume)
     (hg : MemLp g 2 volume) {ψ : Y → ℝ} (hψ : MemLp ψ 2 volume) :
-    HasWeakLineDeriv volume ⊤ (fun z : P => f z.1 * ψ z.2) (d, 0)
-      (fun z : P => g z.1 * ψ z.2) := by
-  have hF : MemLp (fun z : P => f z.1 * ψ z.2) 2 volume := hf.mul_prod (by norm_num) hψ
-  have hG : MemLp (fun z : P => g z.1 * ψ z.2) 2 volume := hg.mul_prod (by norm_num) hψ
+    HasWeakLineDeriv volume ⊤ (fun z : P ↦ f z.1 * ψ z.2) (d, 0)
+      (fun z : P ↦ g z.1 * ψ z.2) := by
+  have hF : MemLp (fun z : P ↦ f z.1 * ψ z.2) 2 volume := hf.mul_prod (by norm_num) hψ
+  have hG : MemLp (fun z : P ↦ g z.1 * ψ z.2) 2 volume := hg.mul_prod (by norm_num) hψ
   rw [hasWeakLineDeriv_iff_integral]
   refine ⟨hF.locallyIntegrable (by norm_num) |>.locallyIntegrableOn _,
-    hG.locallyIntegrable (by norm_num) |>.locallyIntegrableOn _, fun φ => ?_⟩
+    hG.locallyIntegrable (by norm_num) |>.locallyIntegrableOn _, fun φ ↦ ?_⟩
   letI : (volume : Measure P).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
   let φS := φ.hasCompactSupport.toSchwartzMap φ.contDiff
   let dφ := ∂_{((d, 0) : P)} φS
   have hφ₂ : MemLp (φ : P → ℝ) 2 volume :=
     φ.contDiff.continuous.memLp_of_hasCompactSupport φ.hasCompactSupport
-  have hd₂ : MemLp (fun z : P => fderiv ℝ φ z (d, 0)) 2 volume := by
-    have he : (dφ : P → ℝ) = fun z => fderiv ℝ φ z (d, 0) :=
-      funext fun z => SchwartzMap.lineDerivOp_apply_eq_fderiv (d, 0) φS z
+  have hd₂ : MemLp (fun z : P ↦ fderiv ℝ φ z (d, 0)) 2 volume := by
+    have he : (dφ : P → ℝ) = fun z ↦ fderiv ℝ φ z (d, 0) :=
+      funext fun z ↦ SchwartzMap.lineDerivOp_apply_eq_fderiv (d, 0) φS z
     have h := dφ.memLp 2 two_ne_zero (volume : Measure P)
     rwa [he] at h
-  have iF : Integrable (fun z : P => fderiv ℝ φ z (d, 0) * (f z.1 * ψ z.2)) volume :=
+  have iF : Integrable (fun z : P ↦ fderiv ℝ φ z (d, 0) * (f z.1 * ψ z.2)) volume :=
     hd₂.integrable_mul hF
-  have iG : Integrable (fun z : P => φ z * (g z.1 * ψ z.2)) volume := hφ₂.integrable_mul hG
+  have iG : Integrable (fun z : P ↦ φ z * (g z.1 * ψ z.2)) volume := hφ₂.integrable_mul hG
   simp only [smul_eq_mul]
   change (∫ z : P, fderiv ℝ φ z (d, 0) * (f z.1 * ψ z.2) ∂((volume : Measure X).prod volume)) =
     -(∫ z : P, φ z * (g z.1 * ψ z.2) ∂((volume : Measure X).prod volume))
   rw [integral_prod_symm _ iF, integral_prod_symm _ iG, ← integral_neg]
   apply integral_congr_ae
-  exact ae_of_all _ fun v => by
-    let S : X → P := fun x => (x, v)
-    have hSmooth : ContDiff ℝ ∞ (fun x : X => φ (x, v)) :=
+  exact ae_of_all _ fun v ↦ by
+    let S : X → P := fun x ↦ (x, v)
+    have hSmooth : ContDiff ℝ ∞ (fun x : X ↦ φ (x, v)) :=
       φ.contDiff.comp (contDiff_id.prodMk contDiff_const)
-    have hComp : HasCompactSupport (fun x : X => φ (x, v)) :=
+    have hComp : HasCompactSupport (fun x : X ↦ φ (x, v)) :=
       TimeDependent.hasCompactSupport_prodMk_left
         (φ.hasCompactSupport.comp_homeomorph (Homeomorph.prodComm Y X)) v
-    let χ : 𝓓((⊤ : Opens X), ℝ) := ⟨fun x => φ (x, v), hSmooth, hComp, by simp⟩
+    let χ : 𝓓((⊤ : Opens X), ℝ) := ⟨fun x ↦ φ (x, v), hSmooth, hComp, by simp⟩
     have hd (x : X) : fderiv ℝ χ x d = fderiv ℝ φ (x, v) (d, 0) := by
       let J := ContinuousLinearMap.inl ℝ X Y
       have hJ : HasFDerivAt S J x := by
         simpa [S, J] using (J.hasFDerivAt (x := x)).add_const (0, v)
-      exact congrArg (fun L : X →L[ℝ] ℝ => L d)
+      exact congrArg (fun L : X →L[ℝ] ℝ ↦ L d)
         ((φ.contDiff.differentiable (by simp) (x, v)).hasFDerivAt.comp x hJ).fderiv
     have he := ((hasWeakLineDeriv_iff_integral.mp h).2.2 χ)
     simp only [smul_eq_mul, hd] at he
@@ -133,8 +133,8 @@ theorem _root_.PDEResLib.HasWeakLineDeriv.velocityTensor {f g : X → ℝ} {d : 
 theorem _root_.PDEResLib.HasWeakLineDeriv.spatialTensor {f g : Y → ℝ} {d : Y}
     (h : HasWeakLineDeriv volume ⊤ f d g) (hf : MemLp f 2 volume)
     (hg : MemLp g 2 volume) {ψ : X → ℝ} (hψ : MemLp ψ 2 volume) :
-    HasWeakLineDeriv volume ⊤ (fun z : P => ψ z.1 * f z.2) (0, d)
-      (fun z : P => ψ z.1 * g z.2) := by
+    HasWeakLineDeriv volume ⊤ (fun z : P ↦ ψ z.1 * f z.2) (0, d)
+      (fun z : P ↦ ψ z.1 * g z.2) := by
   letI : (volume : Measure (X × Y)).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
   letI : (volume : Measure (Y × X)).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
   let L := ContinuousLinearEquiv.prodComm ℝ X Y
@@ -144,8 +144,8 @@ theorem _root_.PDEResLib.HasWeakLineDeriv.spatialTensor {f g : Y → ℝ} {d : Y
     ext z
     simp
   rw [hTop] at h'
-  change HasWeakLineDeriv volume ⊤ (fun z : P => f z.2 * ψ z.1) (0, d)
-    (fun z : P => g z.2 * ψ z.1) at h'
+  change HasWeakLineDeriv volume ⊤ (fun z : P ↦ f z.2 * ψ z.1) (0, d)
+    (fun z : P ↦ g z.2 * ψ z.1) at h'
   simpa only [mul_comm] using h'
 
 end KineticTheory.Boltzmann

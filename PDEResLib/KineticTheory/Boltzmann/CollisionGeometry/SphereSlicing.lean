@@ -34,11 +34,11 @@ private theorem lintegral_withLp_prod_eq_polar [Nontrivial E]
   have hm : 1 ≤ m := Module.finrank_pos
   let H (p : ℝ × ℝ) := ENNReal.ofReal (p.2 ^ (m - 1)) *
     ∫⁻ ω : S(E), F (WithLp.toLp 2 (p.1, p.2 • (ω : E))) ∂(volume : Measure E).toSphere
-  have hmF : Measurable fun q : (ℝ × ℝ) × S(E) =>
+  have hmF : Measurable fun q : (ℝ × ℝ) × S(E) ↦
       F (WithLp.toLp 2 (q.1.1, q.1.2 • (q.2 : E))) :=
     hF.comp (by fun_prop)
   have hH : Measurable H :=
-    (by fun_prop : Measurable fun p : ℝ × ℝ => ENNReal.ofReal (p.2 ^ (m - 1))).mul
+    (by fun_prop : Measurable fun p : ℝ × ℝ ↦ ENNReal.ofReal (p.2 ^ (m - 1))).mul
       hmF.lintegral_prod_right'
   have hv : (volume : Measure ℝ).prod (volume.restrict (Ioi 0)) =
       (volume : Measure (ℝ × ℝ)).restrict (univ ×ˢ Ioi 0) := by
@@ -46,12 +46,12 @@ private theorem lintegral_withLp_prod_eq_polar [Nontrivial E]
   have hsplit (t : ℝ) :
       (∫⁻ x : E, F (WithLp.toLp 2 (t, x))) = ∫⁻ s in Ioi (0 : ℝ), H (t, s) := by
     exact lintegral_eq_lintegral_Ioi_lintegral_toSphere volume
-      (f := fun x : E => F (WithLp.toLp 2 (t, x))) (hF.comp (by fun_prop))
+      (f := fun x : E ↦ F (WithLp.toLp 2 (t, x))) (hF.comp (by fun_prop))
   have hT : MeasurePreserving (@WithLp.toLp 2 (ℝ × E)) volume volume :=
     WithLp.volume_preserving_toLp ℝ E
   rw [← hT.lintegral_comp hF]
   change (∫⁻ p : ℝ × E, F (WithLp.toLp 2 p)) = _
-  have hF' : Measurable (fun p : ℝ × E => F (WithLp.toLp 2 p)) := hF.comp hT.measurable
+  have hF' : Measurable (fun p : ℝ × E ↦ F (WithLp.toLp 2 p)) := hF.comp hT.measurable
   rw [volume_eq_prod, lintegral_prod _ hF'.aemeasurable,
     lintegral_congr hsplit, ← lintegral_prod _ hH.aemeasurable, hv,
     ← lintegral_indicator (MeasurableSet.univ.prod measurableSet_Ioi),
@@ -61,7 +61,7 @@ private theorem lintegral_withLp_prod_eq_polar [Nontrivial E]
       ∂(volume : Measure E).toSphere
   have hG : Measurable G := by
     apply Measurable.mul (by fun_prop)
-    exact (hmF.comp ((by fun_prop : Measurable fun q : ℝ × ℝ =>
+    exact (hmF.comp ((by fun_prop : Measurable fun q : ℝ × ℝ ↦
       (q.1 * cos q.2, q.1 * sin q.2)).prodMap measurable_id)).lintegral_prod_right'
   have ht : ∀ q ∈ polarCoord.target, ENNReal.ofReal q.1 *
       (univ ×ˢ Ioi 0).indicator H (polarCoord.symm q) =
@@ -81,8 +81,8 @@ private theorem lintegral_withLp_prod_eq_polar [Nontrivial E]
         apply sin_nonpos_of_nonpos_of_neg_pi_le _ hθ.1.le
         by_contra h'
         exact h ⟨lt_of_not_ge h', hθ.2⟩
-      rw [indicator_of_notMem (fun h' => hs (mem_prod.1 h').2),
-        indicator_of_notMem (fun h' => h (mem_prod.1 h').2), mul_zero]
+      rw [indicator_of_notMem (fun h' ↦ hs (mem_prod.1 h').2),
+        indicator_of_notMem (fun h' ↦ h (mem_prod.1 h').2), mul_zero]
   simp only [smul_eq_mul]
   rw [setLIntegral_congr_fun polarCoord.open_target.measurableSet ht,
     lintegral_indicator (MeasurableSet.univ.prod measurableSet_Ioo), polarCoord_target,
@@ -102,8 +102,8 @@ theorem lintegral_toSphere_withLp_prod [Nontrivial E]
   let m := Module.finrank ℝ E
   let W (r : ℝ) := (Iio (1 : ℝ)).indicator (1 : ℝ → ℝ≥0∞) r
   have hW : Measurable W := measurable_one.indicator measurableSet_Iio
-  have hW' : Measurable fun r : ℝ => ENNReal.ofReal (r ^ m) * W r :=
-    (by fun_prop : Measurable fun r : ℝ => ENNReal.ofReal (r ^ m)).mul hW
+  have hW' : Measurable fun r : ℝ ↦ ENNReal.ofReal (r ^ m) * W r :=
+    (by fun_prop : Measurable fun r : ℝ ↦ ENNReal.ofReal (r ^ m)).mul hW
   let H (x : L(E)) := W ‖x‖ * F (‖x‖⁻¹ • x)
   have hH : Measurable H := (hW.comp measurable_norm).mul (hF.comp (by fun_prop))
   let C := ∫⁻ r in Ioi (0 : ℝ), ENNReal.ofReal (r ^ m) * W r
@@ -112,12 +112,12 @@ theorem lintegral_toSphere_withLp_prod [Nontrivial E]
       Module.finrank_self]
     dsimp [m]
     omega
-  have hM : Measurable fun p : ℝ × S(E) =>
+  have hM : Measurable fun p : ℝ × S(E) ↦
       F (WithLp.toLp 2 (cos p.1, sin p.1 • (p.2 : E))) := hF.comp (by fun_prop)
-  have ha : Measurable fun θ => ENNReal.ofReal (sin θ ^ (m - 1)) *
+  have ha : Measurable fun θ ↦ ENNReal.ofReal (sin θ ^ (m - 1)) *
       ∫⁻ ω : S(E), F (WithLp.toLp 2 (cos θ, sin θ • (ω : E)))
         ∂(volume : Measure E).toSphere :=
-    (by fun_prop : Measurable fun θ => ENNReal.ofReal (sin θ ^ (m - 1))).mul
+    (by fun_prop : Measurable fun θ ↦ ENNReal.ofReal (sin θ ^ (m - 1))).mul
       hM.lintegral_prod_right'
   have h₁ : (∫⁻ x : L(E), H x) = C * ∫⁻ ω : S(L(E)),
       F ω ∂(volume : Measure L(E)).toSphere := by
@@ -130,7 +130,7 @@ theorem lintegral_toSphere_withLp_prod [Nontrivial E]
     have hp (ω : S(L(E))) : H (r • (ω : L(E))) = W r * F ω := by
       simp only [H, norm_smul, Real.norm_of_nonneg hr.le, norm_eq_of_mem_sphere, mul_one,
         smul_smul, inv_mul_cancel₀ hr.ne', one_smul]
-    have hFs : Measurable fun ω : S(L(E)) => F ω := hF.comp measurable_subtype_coe
+    have hFs : Measurable fun ω : S(L(E)) ↦ F ω := hF.comp measurable_subtype_coe
     rw [lintegral_congr hp, lintegral_const_mul _ hFs, mul_assoc]
   have h₂ : (∫⁻ x : L(E), H x) = C * ∫⁻ θ in Ioo 0 π,
       ENNReal.ofReal (sin θ ^ (m - 1)) * ∫⁻ ω : S(E),
@@ -158,15 +158,15 @@ theorem lintegral_toSphere_withLp_prod [Nontrivial E]
       change H (r • x) = W r * F x
       simp only [H, norm_smul, Real.norm_of_nonneg hr.le, hx, mul_one,
         smul_smul, inv_mul_cancel₀ hr.ne', one_smul]
-    have hpair : Measurable (fun ω : S(E) => (θ, ω)) :=
+    have hpair : Measurable (fun ω : S(E) ↦ (θ, ω)) :=
       measurable_const.prodMk measurable_id
-    have hFs : Measurable fun ω : S(E) => F (WithLp.toLp 2 (cos θ, sin θ • (ω : E))) := by
+    have hFs : Measurable fun ω : S(E) ↦ F (WithLp.toLp 2 (cos θ, sin θ • (ω : E))) := by
       have h := hM.comp hpair
       simpa only [Function.comp_def] using h
     rw [lintegral_congr hp, lintegral_const_mul _ hFs]
     ac_rfl
   have hC : C = ENNReal.ofReal (1 / (m + 1)) := by
-    have hind : (fun r : Ioi (0 : ℝ) => W r) =
+    have hind : (fun r : Ioi (0 : ℝ) ↦ W r) =
         (Iio (⟨1, mem_Ioi.2 one_pos⟩ : Ioi (0 : ℝ))).indicator 1 := by
       ext r
       simp only [W, indicator_apply, mem_Iio, ← Subtype.coe_lt_coe, Pi.one_apply]
@@ -199,7 +199,7 @@ theorem lintegral_eq_lintegral_unitAxis {e : E} (he : ‖e‖ = 1)
     ∫⁻ x : E, F x = ∫⁻ t : ℝ, ∫⁻ y : (ℝ ∙ e)ᗮ, F (t • e + (y : E)) := by
   have hT := (unitAxisIsometry he).measurePreserving.comp
     (WithLp.volume_preserving_toLp ℝ (ℝ ∙ e)ᗮ)
-  have hM : Measurable fun p : ℝ × (ℝ ∙ e)ᗮ => F (p.1 • e + (p.2 : E)) :=
+  have hM : Measurable fun p : ℝ × (ℝ ∙ e)ᗮ ↦ F (p.1 • e + (p.2 : E)) :=
     hF.comp (by fun_prop)
   rw [← hT.lintegral_comp hF]
   change (∫⁻ p : ℝ × (ℝ ∙ e)ᗮ, F (unitAxisIsometry he (WithLp.toLp 2 (p.1, p.2)))) = _
@@ -222,7 +222,7 @@ theorem lintegral_toSphere_unitAxis (hd : 2 ≤ Module.finrank ℝ E)
   have hh : Module.finrank ℝ Kᗮ - 1 = Module.finrank ℝ E - 2 := by omega
   let A := unitAxisIsometry he
   rw [← lintegral_toSphere_comp_linearIsometryEquiv A F]
-  have hM : Measurable fun x => F (A x) := hF.comp A.continuous.measurable
+  have hM : Measurable fun x ↦ F (A x) := hF.comp A.continuous.measurable
   rw [lintegral_toSphere_withLp_prod hM, hh]
   rfl
 
@@ -246,7 +246,7 @@ theorem lintegral_toSphere_eq_reflect (hd : 2 ≤ Module.finrank ℝ E)
   let H := {e : E | inner ℝ k e < 0}
   have hH : MeasurableSet H := measurableSet_lt (by fun_prop) measurable_const
   have hG : Measurable G := by
-    exact (by fun_prop : Measurable fun e : E =>
+    exact (by fun_prop : Measurable fun e : E ↦
       ENNReal.ofReal ((2 : ℝ) ^ (n + 1) * (-inner ℝ k e) ^ n)).mul
         (hF.comp (by fun_prop))
   have hn : Module.finrank ℝ E - 1 = n + 1 := by dsimp [n]; omega
@@ -256,9 +256,9 @@ theorem lintegral_toSphere_eq_reflect (hd : 2 ≤ Module.finrank ℝ E)
   have hHs : MeasurableSet {e : S(E) | inner ℝ k (e : E) < 0} :=
     hH.preimage measurable_subtype_coe
   rw [← lintegral_indicator hHs]
-  have hInd : (fun e : S(E) =>
-        ({e | inner ℝ k (e : E) < 0} : Set S(E)).indicator (fun e => G e) e) =
-      fun e : S(E) => H.indicator G e := by
+  have hInd : (fun e : S(E) ↦
+        ({e | inner ℝ k (e : E) < 0} : Set S(E)).indicator (fun e ↦ G e) e) =
+      fun e : S(E) ↦ H.indicator G e := by
     funext e
     rfl
   rw [hInd, lintegral_toSphere_unitAxis hd hk hF,
@@ -282,7 +282,7 @@ theorem lintegral_toSphere_eq_reflect (hd : 2 ≤ Module.finrank ℝ E)
         (le_of_not_gt h)
       rw [cos_pi_div_two] at hm
       exact (not_le_of_gt hc) hm
-    · exact fun h => cos_neg_of_pi_div_two_lt_of_lt h (by linarith [ht.2, pi_pos])
+    · exact fun h ↦ cos_neg_of_pi_div_two_lt_of_lt h (by linarith [ht.2, pi_pos])
   let D := Ioo (π / 2) π
   let T (θ : ℝ) := ENNReal.ofReal (sin θ ^ n) * J θ
   have hSlice : (∫⁻ t in Ioo 0 π, ENNReal.ofReal (sin t ^ n) *
@@ -292,7 +292,7 @@ theorem lintegral_toSphere_eq_reflect (hd : 2 ≤ Module.finrank ℝ E)
     have hD₁ : D ∩ Ioo 0 π = D :=
       inter_eq_left.mpr (Ioo_subset_Ioo (by positivity) le_rfl)
     have hcut : (∫⁻ t in Ioo 0 π,
-        D.indicator (fun t => ENNReal.ofReal 2 * T (2 * t - π)) t) =
+        D.indicator (fun t ↦ ENNReal.ofReal 2 * T (2 * t - π)) t) =
           ∫⁻ t in D, ENNReal.ofReal 2 * T (2 * t - π) := by
       rw [lintegral_indicator hDm, Measure.restrict_restrict hDm, hD₁]
     rw [← hcut]
@@ -310,7 +310,7 @@ theorem lintegral_toSphere_eq_reflect (hd : 2 ≤ Module.finrank ℝ E)
         rw [indicator_of_mem hm]
         simp only [G, hInner, hReflect]
       rw [lintegral_congr hpt]
-      have hmeas : Measurable fun ω : S(K) => F (P (2 * t - π) ω) := by
+      have hmeas : Measurable fun ω : S(K) ↦ F (P (2 * t - π) ω) := by
         apply hF.comp
         dsimp [P]
         fun_prop
@@ -334,7 +334,7 @@ theorem lintegral_toSphere_eq_reflect (hd : 2 ≤ Module.finrank ℝ E)
       simp only [hp, lintegral_zero, mul_zero]
   change (∫⁻ t in Ioo 0 π, T t) = _
   rw [hSlice]
-  have himage : (fun t : ℝ => 2 * t - π) '' D = Ioo 0 π := by
+  have himage : (fun t : ℝ ↦ 2 * t - π) '' D = Ioo 0 π := by
     ext t
     constructor
     · rintro ⟨x, hx, rfl⟩
@@ -342,10 +342,10 @@ theorem lintegral_toSphere_eq_reflect (hd : 2 ≤ Module.finrank ℝ E)
     · intro ht
       exact ⟨(t + π) / 2, ⟨by linarith [ht.1], by linarith [ht.2]⟩, by ring⟩
   have hj := lintegral_image_eq_lintegral_abs_deriv_mul (s := D)
-    (f := fun t : ℝ => 2 * t - π) (f' := fun _ => 2) measurableSet_Ioo
-    (fun t _ => by simpa only [id_eq, mul_one] using
+    (f := fun t : ℝ ↦ 2 * t - π) (f' := fun _ ↦ 2) measurableSet_Ioo
+    (fun t _ ↦ by simpa only [id_eq, mul_one] using
       (((hasDerivAt_id t).const_mul 2).sub_const π).hasDerivWithinAt (s := D))
-    (fun a _ b _ h => by linarith) T
+    (fun a _ b _ h ↦ by linarith) T
   rwa [himage, abs_of_nonneg (show 0 ≤ (2 : ℝ) by norm_num)] at hj
 
 end PDEResLib

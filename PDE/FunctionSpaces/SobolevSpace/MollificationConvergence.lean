@@ -53,20 +53,20 @@ theorem eLpNorm_convolution_normed_le (φ : ContDiffBump (0 : Fin d → ℝ))
   have hg₀meas : StronglyMeasurable g₀ := hg.stronglyMeasurable_mk
   have h_ae : g =ᵐ[volume] g₀ := hg.ae_eq_mk
   have hconv : (g ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume)
-      = fun x => ∫ t, g₀ t • φ.normed volume (x - t) := by
+      = fun x ↦ ∫ t, g₀ t • φ.normed volume (x - t) := by
     funext x
     simp only [convolution_def, ContinuousLinearMap.lsmul_apply]
-    exact integral_congr_ae (h_ae.mono fun t ht => by dsimp only; rw [ht])
+    exact integral_congr_ae (h_ae.mono fun t ht ↦ by dsimp only; rw [ht])
   have hpt_bound : ∀ x : Fin d → ℝ, ‖(∫ t, g₀ t • φ.normed volume (x - t))‖ₑ
       ≤ ∫⁻ t, ‖g₀ t‖ₑ * ‖φ.normed volume (x - t)‖ₑ := by
     intro x
     refine (enorm_integral_le_lintegral_enorm _).trans
-      (le_of_eq (lintegral_congr fun t => ?_))
+      (le_of_eq (lintegral_congr fun t ↦ ?_))
     rw [smul_eq_mul, enorm_mul]
   have hmass : (∫⁻ y, ‖φ.normed volume y‖ₑ) = 1 := lintegral_enorm_normed φ
-  have hw_meas : Measurable fun z : Fin d → ℝ => ‖φ.normed volume z‖ₑ :=
+  have hw_meas : Measurable fun z : Fin d → ℝ ↦ ‖φ.normed volume z‖ₑ :=
     φ.continuous_normed.measurable.enorm
-  have hF_meas : Measurable fun t => ‖g₀ t‖ₑ := hg₀meas.measurable.enorm
+  have hF_meas : Measurable fun t ↦ ‖g₀ t‖ₑ := hg₀meas.measurable.enorm
   have hpR : 1 ≤ p.toReal := by
     rw [← ENNReal.toReal_one]
     exact ENNReal.toReal_mono hpt hp1
@@ -74,12 +74,12 @@ theorem eLpNorm_convolution_normed_le (φ : ContDiffBump (0 : Fin d → ℝ))
   refine ENNReal.rpow_le_rpow ?_ (by positivity)
   calc (∫⁻ x, ‖(∫ t, g₀ t • φ.normed volume (x - t))‖ₑ ^ p.toReal)
       ≤ ∫⁻ x, (∫⁻ t, ‖g₀ t‖ₑ * ‖φ.normed volume (x - t)‖ₑ) ^ p.toReal := by
-        refine lintegral_mono fun x => ?_
+        refine lintegral_mono fun x ↦ ?_
         exact ENNReal.rpow_le_rpow (hpt_bound x) (by positivity)
     _ ≤ ∫⁻ x, ‖g₀ x‖ₑ ^ p.toReal :=
         lintegral_convolution_pow_le hpR hw_meas hF_meas hmass
     _ = ∫⁻ x, ‖g x‖ₑ ^ p.toReal := by
-        refine lintegral_congr_ae (h_ae.mono fun x hx => ?_)
+        refine lintegral_congr_ae (h_ae.mono fun x hx ↦ ?_)
         dsimp only
         rw [hx]
 
@@ -92,7 +92,7 @@ theorem abs_convolution_normed_le (φ : ContDiffBump (0 : Fin d → ℝ))
   have hC0 : 0 ≤ C := le_trans (abs_nonneg _) (hC 0)
   rw [convolution_def]
   simp only [ContinuousLinearMap.lsmul_apply, smul_eq_mul]
-  have hint : Integrable (fun t => C * φ.normed volume (x - t)) volume :=
+  have hint : Integrable (fun t ↦ C * φ.normed volume (x - t)) volume :=
     (integrable_normed_shift φ x).const_mul C
   have hbound : ∀ t, ‖g t * φ.normed volume (x - t)‖ ≤ C * φ.normed volume (x - t) := by
     intro t
@@ -127,7 +127,7 @@ theorem convolution_normed_eq_zero_of_notMem (φ : ContDiffBump (0 : Fin d → �
 theorem tendsto_eLpNorm_convolution_sub_of_continuous
     {p : ℝ≥0∞} (hp0 : p ≠ 0) (hpt : p ≠ ⊤)
     {h : (Fin d → ℝ) → ℝ} (hh : Continuous h) (hhc : HasCompactSupport h) :
-    Tendsto (fun n => eLpNorm (fun x =>
+    Tendsto (fun n ↦ eLpNorm (fun x ↦
       (h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] (Mollifier.stdBumpSeq (d := d) n).normed volume) x - h x)
       p volume) atTop (𝓝 0) := by
   have hpR : 0 < p.toReal := ENNReal.toReal_pos hp0 hpt
@@ -144,9 +144,9 @@ theorem tendsto_eLpNorm_convolution_sub_of_continuous
   have hK'c : IsCompact K' := hhc.isCompact.cthickening
   have hK'm : MeasurableSet K' := hK'c.isClosed.measurableSet
   -- the sequence of functions and its convolution
-  set conv : ℕ → (Fin d → ℝ) → ℝ := fun n =>
+  set conv : ℕ → (Fin d → ℝ) → ℝ := fun n ↦
     h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] (Mollifier.stdBumpSeq (d := d) n).normed volume with hconv
-  have hconv_cont : ∀ n, Continuous (conv n) := fun n =>
+  have hconv_cont : ∀ n, Continuous (conv n) := fun n ↦
     (Mollifier.stdBumpSeq n).hasCompactSupport_normed.continuous_convolution_right _
       hh.locallyIntegrable (Mollifier.stdBumpSeq n).continuous_normed
   have hrOut : ∀ n, (Mollifier.stdBumpSeq (d := d) n).rOut ≤ 1 := by
@@ -158,10 +158,10 @@ theorem tendsto_eLpNorm_convolution_sub_of_continuous
     intro n x hx
     have h1 : conv n x = 0 := convolution_normed_eq_zero_of_notMem _ (hrOut n) hx
     have h2 : h x = 0 := image_eq_zero_of_notMem_tsupport
-      (fun hm => hx (self_subset_cthickening _ hm))
+      (fun hm ↦ hx (self_subset_cthickening _ hm))
     rw [h1, h2, sub_zero]
   have hbdd : ∀ n, ∀ x, ‖conv n x - h x‖ₑ ^ p.toReal ≤
-      K'.indicator (fun _ => (ENNReal.ofReal (2 * C)) ^ p.toReal) x := by
+      K'.indicator (fun _ ↦ (ENNReal.ofReal (2 * C)) ^ p.toReal) x := by
     intro n x
     by_cases hx : x ∈ K'
     · rw [Set.indicator_of_mem hx]
@@ -174,37 +174,37 @@ theorem tendsto_eLpNorm_convolution_sub_of_continuous
         _ = 2 * C := by ring
     · rw [Set.indicator_of_notMem hx, hvanish n x hx, enorm_zero, ENNReal.zero_rpow_of_pos hpR]
   -- dominated convergence at the `lintegral` level
-  have hlint : Tendsto (fun n => ∫⁻ x, ‖conv n x - h x‖ₑ ^ p.toReal) atTop (𝓝 0) := by
+  have hlint : Tendsto (fun n ↦ ∫⁻ x, ‖conv n x - h x‖ₑ ^ p.toReal) atTop (𝓝 0) := by
     have h0 : (∫⁻ (x : Fin d → ℝ), ‖(0 : ℝ)‖ₑ ^ p.toReal) = 0 := by
       simp [ENNReal.zero_rpow_of_pos hpR]
     rw [← h0]
     refine tendsto_lintegral_of_dominated_convergence
-      (K'.indicator (fun _ => (ENNReal.ofReal (2 * C)) ^ p.toReal)) ?_ ?_ ?_ ?_
+      (K'.indicator (fun _ ↦ (ENNReal.ofReal (2 * C)) ^ p.toReal)) ?_ ?_ ?_ ?_
     · intro n
       exact ((hconv_cont n).sub hh).measurable.enorm.pow_const _
     · intro n; exact Eventually.of_forall (hbdd n)
     · rw [lintegral_indicator hK'm, setLIntegral_const]
       exact (ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg hpR.le ENNReal.ofReal_ne_top)
         hK'c.measure_lt_top).ne
-    · refine Eventually.of_forall (fun x => ?_)
-      have hpt' : Tendsto (fun n => conv n x) atTop (𝓝 (h x)) := by
+    · refine Eventually.of_forall (fun x ↦ ?_)
+      have hpt' : Tendsto (fun n ↦ conv n x) atTop (𝓝 (h x)) := by
         have := ContDiffBump.convolution_tendsto_right_of_continuous (μ := volume)
-          (φ := fun n => Mollifier.stdBumpSeq (d := d) n)
+          (φ := fun n ↦ Mollifier.stdBumpSeq (d := d) n)
           Mollifier.tendsto_stdBumpSeq_rOut hh x
-        refine this.congr (fun n => ?_)
+        refine this.congr (fun n ↦ ?_)
         show ((Mollifier.stdBumpSeq (d := d) n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] h) x
           = (h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] (Mollifier.stdBumpSeq (d := d) n).normed volume) x
         rw [convolution_normed_comm]
-      have hsub : Tendsto (fun n => conv n x - h x) atTop (𝓝 0) := by
+      have hsub : Tendsto (fun n ↦ conv n x - h x) atTop (𝓝 0) := by
         have := hpt'.sub (tendsto_const_nhds (x := h x))
         rwa [sub_self] at this
       exact (ENNReal.continuous_rpow_const.tendsto _).comp
         ((continuous_enorm.tendsto _).comp hsub)
   -- pass to the `eLpNorm`
-  have heq : ∀ n, eLpNorm (fun x => conv n x - h x) p volume
-      = (∫⁻ x, ‖conv n x - h x‖ₑ ^ p.toReal) ^ (1 / p.toReal) := fun n =>
+  have heq : ∀ n, eLpNorm (fun x ↦ conv n x - h x) p volume
+      = (∫⁻ x, ‖conv n x - h x‖ₑ ^ p.toReal) ^ (1 / p.toReal) := fun n ↦
     eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt
-  show Tendsto (fun n => eLpNorm (fun x => conv n x - h x) p volume) atTop (𝓝 0)
+  show Tendsto (fun n ↦ eLpNorm (fun x ↦ conv n x - h x) p volume) atTop (𝓝 0)
   simp_rw [heq]
   have h0 : (0 : ℝ≥0∞) = 0 ^ (1 / p.toReal) := by
     rw [ENNReal.zero_rpow_of_pos (by positivity)]
@@ -216,7 +216,7 @@ theorem tendsto_eLpNorm_convolution_sub_of_continuous
 theorem tendsto_eLpNorm_convolution_normed_sub
     {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hpt : p ≠ ⊤)
     {g : (Fin d → ℝ) → ℝ} (hg : MemLp g p volume) :
-    Tendsto (fun n => eLpNorm (fun x =>
+    Tendsto (fun n ↦ eLpNorm (fun x ↦
       (g ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] (Mollifier.stdBumpSeq (d := d) n).normed volume) x - g x)
       p volume) atTop (𝓝 0) := by
   have hp0 : p ≠ 0 := (lt_of_lt_of_le zero_lt_one hp1).ne'
@@ -256,36 +256,36 @@ theorem tendsto_eLpNorm_convolution_normed_sub
       ((g - h) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) volume :=
     (φ.hasCompactSupport_normed.continuous_convolution_right _ hloc_gh
       φ.continuous_normed).aestronglyMeasurable
-  have hm2 : AEStronglyMeasurable (fun x =>
+  have hm2 : AEStronglyMeasurable (fun x ↦
       (h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) x - h x) volume :=
     ((φ.hasCompactSupport_normed.continuous_convolution_right _ hloc_h
       φ.continuous_normed).sub hh).aestronglyMeasurable
-  have hm3 : AEStronglyMeasurable (fun x => h x - g x) volume :=
+  have hm3 : AEStronglyMeasurable (fun x ↦ h x - g x) volume :=
     hhLp.aestronglyMeasurable.sub hg.aestronglyMeasurable
   -- Young for the first piece
   have h1 : eLpNorm ((g - h) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) p volume
       ≤ ε / 3 :=
     (eLpNorm_convolution_normed_le φ hp0 hpt hp1
       (hg.aestronglyMeasurable.sub hhLp.aestronglyMeasurable)).trans hgh
-  have h3 : eLpNorm (fun x => h x - g x) p volume ≤ ε / 3 := by
-    have : (fun x => h x - g x) = h - g := rfl
+  have h3 : eLpNorm (fun x ↦ h x - g x) p volume ≤ ε / 3 := by
+    have : (fun x ↦ h x - g x) = h - g := rfl
     rw [this, eLpNorm_sub_comm]; exact hgh
-  calc eLpNorm (fun x =>
+  calc eLpNorm (fun x ↦
         (g ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) x - g x) p volume
-      = eLpNorm (fun x =>
+      = eLpNorm (fun x ↦
           ((g - h) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) x
           + ((h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) x - h x)
           + (h x - g x)) p volume := by
         congr 1; funext x; exact hsplit x
-    _ ≤ eLpNorm (fun x =>
+    _ ≤ eLpNorm (fun x ↦
           ((g - h) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) x
           + ((h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) x - h x)) p volume
-        + eLpNorm (fun x => h x - g x) p volume :=
+        + eLpNorm (fun x ↦ h x - g x) p volume :=
         eLpNorm_add_le (hm1.add hm2) hm3 hp1
     _ ≤ (eLpNorm ((g - h) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) p volume
-          + eLpNorm (fun x =>
+          + eLpNorm (fun x ↦
             (h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) x - h x) p volume)
-        + eLpNorm (fun x => h x - g x) p volume :=
+        + eLpNorm (fun x ↦ h x - g x) p volume :=
         add_le_add (eLpNorm_add_le hm1 hm2 hp1) le_rfl
     _ ≤ (ε / 3 + ε / 3) + ε / 3 := add_le_add (add_le_add h1 hn) h3
     _ = ε := ENNReal.add_thirds ε
@@ -294,31 +294,31 @@ theorem tendsto_eLpNorm_convolution_normed_sub
 (`1 ≤ p < ∞`), `‖mollify η_n U f − f‖_{Lᵖ(U)} → 0`. -/
 theorem tendsto_eLpNorm_mollify_sub (hU : IsOpen U) {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hpt : p ≠ ⊤)
     {f : (Fin d → ℝ) →ₘ[μU d U] ℝ} (hf : MemLp f p (μU d U)) :
-    Tendsto (fun n => eLpNorm (fun x => mollify (Mollifier.stdBumpSeq n) U f x - f x) p (μU d U))
+    Tendsto (fun n ↦ eLpNorm (fun x ↦ mollify (Mollifier.stdBumpSeq n) U f x - f x) p (μU d U))
       atTop (𝓝 0) := by
   have hext : MemLp (extZ U f) p volume := by
     rw [extZ, memLp_indicator_iff_restrict hU.measurableSet]; exact hf
   have hglob := tendsto_eLpNorm_convolution_normed_sub hp1 hpt hext
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hglob
-    (fun _ => bot_le) (fun n => ?_)
-  calc eLpNorm (fun x => mollify (Mollifier.stdBumpSeq n) U f x - f x) p (μU d U)
-      = eLpNorm (fun x => mollify (Mollifier.stdBumpSeq n) U f x - extZ U f x) p (μU d U) := by
-        refine eLpNorm_congr_ae ((extZ_ae_eq hU.measurableSet f).mono fun x hx => ?_)
+    (fun _ ↦ bot_le) (fun n ↦ ?_)
+  calc eLpNorm (fun x ↦ mollify (Mollifier.stdBumpSeq n) U f x - f x) p (μU d U)
+      = eLpNorm (fun x ↦ mollify (Mollifier.stdBumpSeq n) U f x - extZ U f x) p (μU d U) := by
+        refine eLpNorm_congr_ae ((extZ_ae_eq hU.measurableSet f).mono fun x hx ↦ ?_)
         dsimp only; rw [hx]
-    _ ≤ eLpNorm (fun x => mollify (Mollifier.stdBumpSeq n) U f x - extZ U f x) p volume :=
+    _ ≤ eLpNorm (fun x ↦ mollify (Mollifier.stdBumpSeq n) U f x - extZ U f x) p volume :=
         eLpNorm_mono_measure _ Measure.restrict_le_self
     _ = _ := rfl
 
 /-- **A.e. convergence of the class mollification** on `U` for a locally integrable class. -/
 theorem ae_tendsto_mollify_class (hU : IsOpen U) {f : (Fin d → ℝ) →ₘ[μU d U] ℝ}
     (hf : LocallyIntegrableOn (f : (Fin d → ℝ) → ℝ) U volume) :
-    ∀ᵐ x ∂(μU d U), Tendsto (fun n => mollify (Mollifier.stdBumpSeq n) U f x) atTop
+    ∀ᵐ x ∂(μU d U), Tendsto (fun n ↦ mollify (Mollifier.stdBumpSeq n) U f x) atTop
       (𝓝 ((f : (Fin d → ℝ) → ℝ) x)) := by
   have h := Mollifier.ae_tendsto_mollify hU hf
   unfold μU
   rw [ae_restrict_iff' hU.measurableSet]
   filter_upwards [h] with x hx hxU
-  refine (hx hxU).congr (fun n => ?_)
+  refine (hx hxU).congr (fun n ↦ ?_)
   rw [mollify_eq_integral_muU _ hU]
   rfl
 
@@ -328,11 +328,11 @@ theorem fderiv_mollify_eq_mollify_weakDeriv {p : ℝ≥0∞} [Fact (1 ≤ p)] {h
     (φ : ContDiffBump (0 : Fin d → ℝ)) (u : WkpU d 1 p U hU) (i : Fin d)
     (x : Fin d → ℝ) (hx : Metric.closedBall x φ.rOut ⊆ U) :
     fderiv ℝ (mollify φ U u.val.val) x (Pi.single i 1)
-      = mollify φ U (WkpU.weakDeriv u 1 le_rfl (fun _ => i)) x := by
-  have h := mollify_weakDeriv φ u 1 le_rfl (fun _ => i) x hx
-  have h1 : (iteratedFDeriv ℝ ((1 : ℕ+) : ℕ) (mollify φ U u.val.val) x) (unitSeq (fun _ => i))
+      = mollify φ U (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ i)) x := by
+  have h := mollify_weakDeriv φ u 1 le_rfl (fun _ ↦ i) x hx
+  have h1 : (iteratedFDeriv ℝ ((1 : ℕ+) : ℕ) (mollify φ U u.val.val) x) (unitSeq (fun _ ↦ i))
       = fderiv ℝ (mollify φ U u.val.val) x (Pi.single i 1) := by
-    show (iteratedFDeriv ℝ 1 (mollify φ U u.val.val) x) (unitSeq (n := 1) (fun _ => i)) = _
+    show (iteratedFDeriv ℝ 1 (mollify φ U u.val.val) x) (unitSeq (n := 1) (fun _ ↦ i)) = _
     rw [iteratedFDeriv_one_apply]
     rfl
   rw [← h1]
@@ -365,7 +365,7 @@ theorem mollify_eq_convolution_indicator (φ : ContDiffBump (0 : Fin d → ℝ))
     mollify φ U f x
       = (K'.indicator (extZ U f) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) x := by
   simp only [mollify, convolution_def, ContinuousLinearMap.lsmul_apply]
-  refine integral_congr_ae (ae_of_all _ fun t => ?_)
+  refine integral_congr_ae (ae_of_all _ fun t ↦ ?_)
   dsimp only
   by_cases ht : t ∈ K'
   · rw [Set.indicator_of_mem ht]
@@ -386,7 +386,7 @@ compact `K ⊆ U`, `∫_K |mollify η_n U f − f| → 0`. -/
 theorem tendsto_setIntegral_abs_mollify_sub (hU : IsOpen U) {f : (Fin d → ℝ) →ₘ[μU d U] ℝ}
     (hf : LocallyIntegrableOn (f : (Fin d → ℝ) → ℝ) U volume) {K : Set (Fin d → ℝ)}
     (hK : IsCompact K) (hKU : K ⊆ U) :
-    Tendsto (fun n => ∫ x in K, |mollify (Mollifier.stdBumpSeq n) U f x - f x|) atTop (𝓝 0) := by
+    Tendsto (fun n ↦ ∫ x in K, |mollify (Mollifier.stdBumpSeq n) U f x - f x|) atTop (𝓝 0) := by
   obtain ⟨δ, hδ, hKδ⟩ := hK.exists_cthickening_subset_open hU hKU
   set K' := cthickening δ K with hK'
   have hK'c : IsCompact K' := hK.cthickening
@@ -397,13 +397,13 @@ theorem tendsto_setIntegral_abs_mollify_sub (hU : IsOpen U) {f : (Fin d → ℝ)
     rw [hhdef, memLp_indicator_iff_restrict hK'c.isClosed.measurableSet, memLp_one_iff_integrable]
     have h1 : IntegrableOn (f : (Fin d → ℝ) → ℝ) K' volume :=
       hf.integrableOn_compact_subset hK'U hK'c
-    exact h1.congr_fun (fun x hx => (Set.indicator_of_mem (hK'U hx) _).symm)
+    exact h1.congr_fun (fun x hx ↦ (Set.indicator_of_mem (hK'U hx) _).symm)
       hK'c.isClosed.measurableSet
   have hh_loc : LocallyIntegrable h volume := hh.locallyIntegrable le_rfl
   have hconv := tendsto_eLpNorm_convolution_normed_sub le_rfl ENNReal.one_ne_top hh
   -- the global `L¹` error dominates the local one, eventually
   have hev : ∀ᶠ n in atTop, ∫ x in K, |mollify (Mollifier.stdBumpSeq n) U f x - f x|
-      ≤ (eLpNorm (fun x =>
+      ≤ (eLpNorm (fun x ↦
           (h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] (Mollifier.stdBumpSeq (d := d) n).normed volume) x
           - h x) 1 volume).toReal := by
     have hr := (Mollifier.tendsto_stdBumpSeq_rOut (d := d)).eventually (gt_mem_nhds hδ)
@@ -421,7 +421,7 @@ theorem tendsto_setIntegral_abs_mollify_sub (hU : IsOpen U) {f : (Fin d → ℝ)
         Set.indicator_of_mem (hKU hx)]
     have hcont : Continuous (h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) :=
       φ.hasCompactSupport_normed.continuous_convolution_right _ hh_loc φ.continuous_normed
-    have hint : Integrable (fun x =>
+    have hint : Integrable (fun x ↦
         (h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) x - h x) volume :=
       (hcont.integrable_of_hasCompactSupport ?_).sub (memLp_one_iff_integrable.mp hh)
     swap
@@ -430,22 +430,22 @@ theorem tendsto_setIntegral_abs_mollify_sub (hU : IsOpen U) {f : (Fin d → ℝ)
           (tsupport_convolution_normed_subset' Set.support_indicator_subset φ hn.le))
     calc ∫ x in K, |mollify φ U f x - f x|
         = ∫ x in K, |(h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) x - h x| :=
-          setIntegral_congr_fun hK.isClosed.measurableSet fun x hx => by rw [hloc x hx]
+          setIntegral_congr_fun hK.isClosed.measurableSet fun x hx ↦ by rw [hloc x hx]
       _ ≤ ∫ x, |(h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) x - h x| :=
-          setIntegral_le_integral hint.norm (ae_of_all _ fun x => abs_nonneg _)
-      _ = (eLpNorm (fun x =>
+          setIntegral_le_integral hint.norm (ae_of_all _ fun x ↦ abs_nonneg _)
+      _ = (eLpNorm (fun x ↦
             (h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) x - h x) 1 volume).toReal := by
           rw [eLpNorm_one_eq_lintegral_enorm, ← integral_norm_eq_lintegral_enorm hint.1]
           simp [Real.norm_eq_abs]
-  have hlim : Tendsto (fun n => (eLpNorm (fun x =>
+  have hlim : Tendsto (fun n ↦ (eLpNorm (fun x ↦
       (h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] (Mollifier.stdBumpSeq (d := d) n).normed volume) x
         - h x) 1 volume).toReal) atTop (𝓝 0) := by
     have := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hconv
     rw [ENNReal.toReal_zero] at this
     exact this
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
-    (Eventually.of_forall fun n => setIntegral_nonneg hK.isClosed.measurableSet
-      fun x _ => abs_nonneg _) hev
+    (Eventually.of_forall fun n ↦ setIntegral_nonneg hK.isClosed.measurableSet
+      fun x _ ↦ abs_nonneg _) hev
 
 
 end Sobolev

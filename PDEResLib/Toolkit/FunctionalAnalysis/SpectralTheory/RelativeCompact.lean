@@ -45,9 +45,9 @@ theorem exists_compact_factor_of_graph
       change B x = w • R y - y
       calc
         B x = w • R y - (w • R y - B x) := (sub_sub_cancel _ _).symm
-        _ = _ := congrArg (fun q => w • R y - q) he
+        _ = _ := congrArg (fun q ↦ w • R y - q) he
   let J := G.codRestrict B.graph hG
-  refine ⟨K.comp J, hK.comp_clm J, fun x => ?_⟩
+  refine ⟨K.comp J, hK.comp_clm J, fun x ↦ ?_⟩
   change B x + K (J (w • (x : X) - B x)) = _
   congr 2
   apply Subtype.ext
@@ -88,7 +88,7 @@ private theorem hasResolventAt_relativePerturbation {z : ℂ} (hz : z ∈ resolv
     HasResolventAt (relativePerturbation B w C) z
       (resolvent B z * Ring.inverse (1 - relativeFactor B w C z)) := by
   let T := 1 - relativeFactor B w C z
-  refine ⟨fun y => ⟨resolvent_mem_domain hz (Ring.inverse T y), ?_⟩, fun x => ?_⟩
+  refine ⟨fun y ↦ ⟨resolvent_mem_domain hz (Ring.inverse T y), ?_⟩, fun x ↦ ?_⟩
   · have h := relativePerturbation_factor B w C hz
       ⟨resolvent B z (Ring.inverse T y), resolvent_mem_domain hz _⟩
     exact h.trans (by
@@ -196,48 +196,48 @@ theorem spectrum_relativePerturbation_discrete
     intro z hz
     exact analyticAt_const.mul (analyticAt_const.add
       ((analyticAt_const.sub analyticAt_id).smul (analyticOnNhd_resolvent B z (hΩ hz))))
-  have hk : ∀ z ∈ Ω, IsCompactOperator (F z) := fun z _ => relativeFactor_compact B w C hC z
+  have hk : ∀ z ∈ Ω, IsCompactOperator (F z) := fun z _ ↦ relativeFactor_compact B w C hC z
   obtain ⟨z₀, hz₀, hn₀⟩ := hreg
   have hu₀ : IsUnit (1 - F z₀) := by
     by_contra! h
     exact hn₀ (hasEigenvalue_relativePerturbation B w C (hΩ hz₀) hC h)
   have hregular := (forall_not_isUnit_one_sub_or_meromorphicOn_inverse ho hc hF hk).resolve_left
-    (fun h => h z₀ hz₀ hu₀)
+    (fun h ↦ h z₀ hz₀ hu₀)
   have hlocal := (AnalyticFredholmAux.global_dichotomy ho hc hF hk).resolve_left
-    (fun h => (h z₀ hz₀).self_of_nhds hu₀)
+    (fun h ↦ (h z₀ hz₀).self_of_nhds hu₀)
   letI : LocallyCompactSpace Ω := ho.locallyCompactSpace
   let K (n : ℕ) := (Subtype.val : Ω → ℂ) '' compactCovering Ω n
   have hKc (n : ℕ) : IsCompact (K n) :=
     (isCompact_compactCovering Ω n).image continuous_subtype_val
   have hKO (n : ℕ) : K n ⊆ Ω := by rintro _ ⟨x, -, rfl⟩; exact x.property
   refine ⟨(?_ : (spectrum A ∩ Ω).Countable), ?_⟩
-  · have hU := Set.countable_iUnion fun n => (hregular.1 (K n) (hKc n) (hKO n)).countable
+  · have hU := Set.countable_iUnion fun n ↦ (hregular.1 (K n) (hKc n) (hKO n)).countable
     refine hU.mono ?_
     intro z hz
     obtain ⟨n, hn⟩ := exists_mem_compactCovering (⟨z, hz.2⟩ : Ω)
     exact mem_iUnion.mpr ⟨n, ⟨⟨⟨z, hz.2⟩, hn, rfl⟩,
-      fun hu => hz.1 ((relativePerturbation_resolvent_iff B w C (hΩ hz.2) hC).mpr hu)⟩⟩
+      fun hu ↦ hz.1 ((relativePerturbation_resolvent_iff B w C (hΩ hz.2) hC).mpr hu)⟩⟩
   · intro z hz
     refine ⟨hasEigenvalue_relativePerturbation B w C (hΩ hz.2) hC
-      (fun hu => hz.1 ((relativePerturbation_resolvent_iff B w C (hΩ hz.2) hC).mpr hu)), ?_⟩
+      (fun hu ↦ hz.1 ((relativePerturbation_resolvent_iff B w C (hΩ hz.2) hC).mpr hu)), ?_⟩
     have hO : ∀ᶠ x in 𝓝 z, x ∈ Ω := ho.mem_nhds hz.2
     have hN := hO.and (eventually_nhdsWithin_iff.mp (hlocal z hz.2))
     obtain ⟨r, hr, hb⟩ := Metric.eventually_nhds_iff_ball.mp hN
     have hhalf : 0 < r / 2 := by positivity
     have hcb : closedBall z (r / 2) ⊆ ball z r :=
       closedBall_subset_ball (by linarith)
-    have hΩ' : closedBall z (r / 2) ⊆ Ω := fun x hx => (hb x (hcb hx)).1
-    have hAr : closedBall z (r / 2) \ {z} ⊆ resolventSet A := fun x hx =>
+    have hΩ' : closedBall z (r / 2) ⊆ Ω := fun x hx ↦ (hb x (hcb hx)).1
+    have hAr : closedBall z (r / 2) \ {z} ⊆ resolventSet A := fun x hx ↦
       (relativePerturbation_resolvent_iff B w C (hΩ (hΩ' hx.1)) hC).mpr
         ((hb x (hcb hx.1)).2 hx.2)
-    have hAs : sphere z (r / 2) ⊆ resolventSet A := fun x hx =>
-      hAr ⟨sphere_subset_closedBall hx, fun he => by
+    have hAs : sphere z (r / 2) ⊆ resolventSet A := fun x hx ↦
+      hAr ⟨sphere_subset_closedBall hx, fun he ↦ by
         have he' : x = z := he
         subst x
         exact hhalf.ne' ((mem_sphere.mp hx).symm.trans (dist_self _))⟩
     refine ⟨r / 2, hhalf, hΩ', hAr, ?_⟩
     exact finiteDimensional_range_rieszProjClosed_of_compact_resolvent_sub
-      hhalf hAs (hΩ'.trans hΩ) fun x hx =>
+      hhalf hAs (hΩ'.trans hΩ) fun x hx ↦
         compact_resolvent_sub_relativePerturbation B w C
           (hΩ (hΩ' (sphere_subset_closedBall hx))) hC (hAs hx)
 

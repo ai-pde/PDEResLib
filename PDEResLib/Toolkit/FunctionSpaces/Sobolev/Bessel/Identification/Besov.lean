@@ -111,7 +111,7 @@ theorem _root_.Besov.Cutoff.tsum_weight_sq_mul_enorm_block_sq_le (χ : Besov.Cut
   set K := ENNReal.ofReal (max (4 ^ s) (5 ^ (-s)))
   calc ∑' j, Besov.Cutoff.weight s j ^ 2 * ‖(χ.block j ξ : ℂ)‖ₑ ^ 2
       ≤ ∑' j, K * ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖(χ.block j ξ : ℂ)‖ₑ ^ 2 := by
-        refine ENNReal.tsum_le_tsum fun j => ?_
+        refine ENNReal.tsum_le_tsum fun j ↦ ?_
         by_cases hb : χ.block j ξ = 0
         · simp [hb]
         gcongr
@@ -142,7 +142,7 @@ theorem _root_.Besov.Cutoff.ofReal_le_tsum_weight_sq_mul_enorm_block_sq (χ : Be
         simp_rw [mul_comm (‖(_ : ℂ)‖ₑ ^ 2)]
     _ ≤ 3 * ∑' j, K * (Besov.Cutoff.weight s j ^ 2 * ‖(χ.block j ξ : ℂ)‖ₑ ^ 2) := by
         gcongr 3 * ?_
-        refine ENNReal.tsum_le_tsum fun j => ?_
+        refine ENNReal.tsum_le_tsum fun j ↦ ?_
         by_cases hb : χ.block j ξ = 0
         · simp [hb]
         rw [← mul_assoc]
@@ -164,11 +164,11 @@ variable (χ : Besov.Cutoff E) {s t : ℝ}
 /-- The block symbol `θ_j` is a Fourier multiplier `H^t → H⁰` (it is bounded with compact
 support). -/
 theorem exists_isMultiplier_block (j : ℕ) (t : ℝ) :
-    ∃ C, IsMultiplier (fun ξ : E => (χ.block j ξ : ℂ)) t 0 C := by
+    ∃ C, IsMultiplier (fun ξ : E ↦ (χ.block j ξ : ℂ)) t 0 C := by
   obtain ⟨c, hc, hcR⟩ := exists_le_bracket_rpow (E := E) t (2 ^ (j + 1))
   have hM := χ.supNorm_nonneg
   refine ⟨2 * χ.supNorm / c, ((Complex.continuous_ofReal.comp
-    (χ.contDiff_block j).continuous).aestronglyMeasurable), by positivity, fun ξ => ?_⟩
+    (χ.contDiff_block j).continuous).aestronglyMeasurable), by positivity, fun ξ ↦ ?_⟩
   rw [Real.rpow_zero, mul_one, Complex.norm_real, Real.norm_eq_abs]
   by_cases hb : χ.block j ξ = 0
   · rw [hb, abs_zero]
@@ -184,14 +184,14 @@ theorem distLpNorm_blockOp_sq (u : BesselPotentialSpace E ℂ t 2) (j : ℕ) :
     Besov.distLpNorm 2 (χ.blockOp j u.toDistribution) ^ 2 =
       ∫⁻ ξ, ‖(χ.block j ξ : ℂ)‖ₑ ^ 2 * ‖fourierRep u ξ‖ₑ ^ 2 := by
   obtain ⟨C, hm⟩ := exists_isMultiplier_block χ j t
-  have hsym : (fun ξ : E => (χ.block j ξ : ℂ)) = (χ.blockSchwartz j : E → ℂ) :=
-    funext fun ξ => (χ.blockSchwartz_apply j ξ).symm
+  have hsym : (fun ξ : E ↦ (χ.block j ξ : ℂ)) = (χ.blockSchwartz j : E → ℂ) :=
+    funext fun ξ ↦ (χ.blockSchwartz_apply j ξ).symm
   have h1 : χ.blockOp j u.toDistribution = (mult ℂ _ hm u).toDistribution := by
     rw [toDistribution_mult _ hm (hsym ▸ (χ.blockSchwartz j).hasTemperateGrowth), hsym]
     rfl
   rw [h1, toDistribution_eq_besselLp_of_zero, Besov.distLpNorm_coe, ← enorm_def,
     enorm_sq_eq_lintegral_of_ae_eq _ (fourierRep_mult _ hm u)]
-  refine lintegral_congr fun ξ => ?_
+  refine lintegral_congr fun ξ ↦ ?_
   rw [Real.rpow_zero, ENNReal.ofReal_one, one_mul, enorm_smul, mul_pow]
 
 /-- **Tonelli**: for `u ∈ H^t` (any `t ∈ ℝ`) and every `s`,
@@ -202,10 +202,10 @@ theorem besovNorm_sq_eq_lintegral (s : ℝ) (u : BesselPotentialSpace E ℂ t 2)
         ‖fourierRep u ξ‖ₑ ^ 2 := by
   rw [χ.besovNorm_sq_eq_tsum]
   simp_rw [distLpNorm_blockOp_sq χ u, ← ENNReal.tsum_mul_right]
-  have hc : ∀ j, Continuous fun ξ => (χ.block j ξ : ℂ) := fun j =>
+  have hc : ∀ j, Continuous fun ξ ↦ (χ.block j ξ : ℂ) := fun j ↦
     Complex.continuous_ofReal.comp (χ.contDiff_block j).continuous
-  rw [lintegral_tsum fun j => ?_]
-  · refine tsum_congr fun j => ?_
+  rw [lintegral_tsum fun j ↦ ?_]
+  · refine tsum_congr fun j ↦ ?_
     rw [← lintegral_const_mul' _ _ (by simp [Besov.Cutoff.weight])]
     simp_rw [mul_assoc]
   · exact (((hc j).measurable.enorm.pow_const 2).const_mul _).aemeasurable.mul
@@ -246,7 +246,7 @@ theorem besovNorm_le_ofReal_mul_norm (u : BesselPotentialSpace E ℂ s 2) :
     Real.sq_sqrt ha, ENNReal.ofReal_mul ha, ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm,
     besovNorm_sq_eq_lintegral, enorm_sq_eq_lintegral, ← lintegral_const_mul' _ _
       ENNReal.ofReal_ne_top]
-  refine lintegral_mono fun ξ => ?_
+  refine lintegral_mono fun ξ ↦ ?_
   rw [← mul_assoc]
   gcongr ?_ * _
   exact χ.tsum_weight_sq_mul_enorm_block_sq_le s ξ
@@ -268,7 +268,7 @@ theorem ofReal_mul_norm_le_besovNorm (u : BesselPotentialSpace E ℂ s 2) :
           ((∑' j, Besov.Cutoff.weight s j ^ 2 * ‖(χ.block j ξ : ℂ)‖ₑ ^ 2) *
             ‖fourierRep u ξ‖ₑ ^ 2) := by
         gcongr ENNReal.ofReal b⁻¹ * ?_
-        refine lintegral_mono fun ξ => ?_
+        refine lintegral_mono fun ξ ↦ ?_
         rw [← mul_assoc]
         gcongr ?_ * _
         exact χ.ofReal_le_tsum_weight_sq_mul_enorm_block_sq s ξ
@@ -283,7 +283,7 @@ theorem exists_besovNorm_equiv (s : ℝ) :
       ENNReal.ofReal (c * ‖u‖) ≤ χ.besovNorm s 2 2 u.toDistribution ∧
         χ.besovNorm s 2 2 u.toDistribution ≤ ENNReal.ofReal (C * ‖u‖) := by
   have hM := χ.one_le_supNorm
-  exact ⟨_, _, by positivity, Real.sqrt_pos.2 (by positivity), fun u =>
+  exact ⟨_, _, by positivity, Real.sqrt_pos.2 (by positivity), fun u ↦
     ⟨ofReal_mul_norm_le_besovNorm χ u, besovNorm_le_ofReal_mul_norm χ u⟩⟩
 
 /-- **`H^s = B^s_{2,2}`** for `s ≥ 0`, with the Besov norm of the `L²` function `u`

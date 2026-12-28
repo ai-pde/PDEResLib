@@ -66,7 +66,7 @@ theorem norm_exp_eq (z : 𝕜) : ‖NormedSpace.exp z‖ = Real.exp (RCLike.re z
 
 /-- `d/du exp (u c) = exp (u c) c`. -/
 private theorem hasDerivAt_exp_ofReal_mul (c : 𝕜) (t : ℝ) :
-    HasDerivAt (fun u : ℝ => NormedSpace.exp ((u : 𝕜) * c))
+    HasDerivAt (fun u : ℝ ↦ NormedSpace.exp ((u : 𝕜) * c))
       (NormedSpace.exp ((t : 𝕜) * c) * c) t := by
   have h := hasDerivAt_exp_smul_const (𝕂 := ℝ) c t
   simp only [RCLike.real_smul_eq_coe_mul] at h
@@ -79,11 +79,11 @@ private theorem norm_exp_ofReal_mul (u : ℝ) (c : 𝕜) :
 /-- `‖exp (h c) − 1‖ ≤ ‖c‖ e^{h max(re c, 0)} h` for `h ≥ 0`. -/
 private theorem norm_exp_sub_one_le (c : 𝕜) {h : ℝ} (hh : 0 ≤ h) :
     ‖NormedSpace.exp ((h : 𝕜) * c) - 1‖ ≤ ‖c‖ * Real.exp (h * max (RCLike.re c) 0) * h := by
-  have hd : ∀ u ∈ Icc (0 : ℝ) h, HasDerivWithinAt (fun u : ℝ => NormedSpace.exp ((u : 𝕜) * c))
+  have hd : ∀ u ∈ Icc (0 : ℝ) h, HasDerivWithinAt (fun u : ℝ ↦ NormedSpace.exp ((u : 𝕜) * c))
       (NormedSpace.exp ((u : 𝕜) * c) * c) (Icc 0 h) u :=
-    fun u _ => (hasDerivAt_exp_ofReal_mul c u).hasDerivWithinAt
+    fun u _ ↦ (hasDerivAt_exp_ofReal_mul c u).hasDerivWithinAt
   have hb : ∀ u ∈ Ico (0 : ℝ) h, ‖NormedSpace.exp ((u : 𝕜) * c) * c‖ ≤
-      ‖c‖ * Real.exp (h * max (RCLike.re c) 0) := fun u hu => by
+      ‖c‖ * Real.exp (h * max (RCLike.re c) 0) := fun u hu ↦ by
     rw [norm_mul, norm_exp_ofReal_mul, mul_comm]
     refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (norm_nonneg _)
     calc u * RCLike.re c ≤ u * max (RCLike.re c) 0 :=
@@ -95,7 +95,7 @@ private theorem norm_exp_sub_one_le (c : 𝕜) {h : ℝ} (hh : 0 ≤ h) :
 
 /-- `h⁻¹ (exp (h c) − 1) → c` as `h → 0⁺`. -/
 private theorem tendsto_exp_slope (c : 𝕜) :
-    Tendsto (fun h : ℝ => h⁻¹ • (NormedSpace.exp ((h : 𝕜) * c) - 1)) (𝓝[>] 0) (𝓝 c) := by
+    Tendsto (fun h : ℝ ↦ h⁻¹ • (NormedSpace.exp ((h : 𝕜) * c) - 1)) (𝓝[>] 0) (𝓝 c) := by
   have h := (hasDerivAt_exp_ofReal_mul c 0).tendsto_slope_zero_right
   simpa using h
 
@@ -112,17 +112,17 @@ private theorem tendsto_eLpNorm_two_of_dominated {ι : Type*} {l : Filter ι}
     [l.IsCountablyGenerated] {F : ι → α → 𝕜} {G : α → 𝕜} {b : α → ℝ} (hb : MemLp b 2 μ)
     (hF : ∀ᶠ i in l, AEStronglyMeasurable (F i) μ) (hG : AEStronglyMeasurable G μ)
     (hbound : ∀ᶠ i in l, ∀ᵐ x ∂μ, ‖F i x‖ ≤ b x) (hGb : ∀ᵐ x ∂μ, ‖G x‖ ≤ b x)
-    (hlim : ∀ᵐ x ∂μ, Tendsto (fun i => F i x) l (𝓝 (G x))) :
-    Tendsto (fun i => eLpNorm (F i - G) 2 μ) l (𝓝 0) := by
+    (hlim : ∀ᵐ x ∂μ, Tendsto (fun i ↦ F i x) l (𝓝 (G x))) :
+    Tendsto (fun i ↦ eLpNorm (F i - G) 2 μ) l (𝓝 0) := by
   have h2 : (2 : ℝ≥0∞) ≠ 0 := two_ne_zero
   have h2t : (2 : ℝ≥0∞) ≠ ∞ := ENNReal.ofNat_ne_top
-  have heq : (fun i => eLpNorm (F i - G) 2 μ) =ᶠ[l]
-      (fun i => (∫⁻ x, ‖(F i - G) x‖ₑ ^ (2 : ℝ≥0∞).toReal ∂μ) ^ (1 / (2 : ℝ≥0∞).toReal)) :=
-    hF.mono fun i hi => eLpNorm_eq_lintegral_rpow_eNorm_toReal h2 h2t (hi.sub hG)
-  have hint : Tendsto (fun i => ∫⁻ x, ‖(F i - G) x‖ₑ ^ (2 : ℝ≥0∞).toReal ∂μ) l
+  have heq : (fun i ↦ eLpNorm (F i - G) 2 μ) =ᶠ[l]
+      (fun i ↦ (∫⁻ x, ‖(F i - G) x‖ₑ ^ (2 : ℝ≥0∞).toReal ∂μ) ^ (1 / (2 : ℝ≥0∞).toReal)) :=
+    hF.mono fun i hi ↦ eLpNorm_eq_lintegral_rpow_eNorm_toReal h2 h2t (hi.sub hG)
+  have hint : Tendsto (fun i ↦ ∫⁻ x, ‖(F i - G) x‖ₑ ^ (2 : ℝ≥0∞).toReal ∂μ) l
       (𝓝 (∫⁻ _x, (0 : ℝ≥0∞) ∂μ)) := by
     refine tendsto_lintegral_filter_of_dominated_convergence'
-      (fun x => (2 * ‖b x‖ₑ) ^ (2 : ℝ≥0∞).toReal) ?_ ?_ ?_ ?_
+      (fun x ↦ (2 * ‖b x‖ₑ) ^ (2 : ℝ≥0∞).toReal) ?_ ?_ ?_ ?_
     · filter_upwards [hF] with i hi
       exact ((hi.sub hG).enorm.pow_const _)
     · filter_upwards [hbound] with i hi
@@ -137,13 +137,13 @@ private theorem tendsto_eLpNorm_two_of_dominated {ι : Type*} {l : Filter ι}
         _ = 2 * ‖b x‖ₑ := (two_mul _).symm
     · have hfin := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top h2 h2t hb.eLpNorm_lt_top
       have : ∀ x, (2 * ‖b x‖ₑ) ^ (2 : ℝ≥0∞).toReal =
-          2 ^ (2 : ℝ≥0∞).toReal * ‖b x‖ₑ ^ (2 : ℝ≥0∞).toReal := fun x =>
+          2 ^ (2 : ℝ≥0∞).toReal * ‖b x‖ₑ ^ (2 : ℝ≥0∞).toReal := fun x ↦
         ENNReal.mul_rpow_of_nonneg _ _ ENNReal.toReal_nonneg
       simp_rw [this]
       rw [lintegral_const_mul' _ _ (by simp)]
       exact ENNReal.mul_ne_top (by simp) hfin.ne
     · filter_upwards [hlim] with x hx
-      have h0 : Tendsto (fun i => ‖(F i - G) x‖ₑ) l (𝓝 0) := by
+      have h0 : Tendsto (fun i ↦ ‖(F i - G) x‖ₑ) l (𝓝 0) := by
         have := (hx.sub_const (G x)).enorm
         simpa using this
       have hc := (ENNReal.continuous_rpow_const (y := (2 : ℝ≥0∞).toReal)).tendsto 0
@@ -163,7 +163,7 @@ section MulL2
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
 private theorem memLp_mul_of_bound (g : α → 𝕜) (hg : AEStronglyMeasurable g μ) (C : ℝ)
-    (hC : ∀ x, ‖g x‖ ≤ C) (f : Lp 𝕜 2 μ) : MemLp (fun x => g x * f x) 2 μ :=
+    (hC : ∀ x, ‖g x‖ ≤ C) (f : Lp 𝕜 2 μ) : MemLp (fun x ↦ g x * f x) 2 μ :=
   (memLp_top_of_bound hg C (ae_of_all _ hC)).fun_mul (Lp.memLp f)
 
 /-- Multiplication by a bounded a.e.-strongly measurable function `g`, as a bounded operator on
@@ -171,8 +171,8 @@ private theorem memLp_mul_of_bound (g : α → 𝕜) (hg : AEStronglyMeasurable 
 def mulL2 (g : α → 𝕜) (hg : AEStronglyMeasurable g μ) (C : ℝ) (hC : ∀ x, ‖g x‖ ≤ C) :
     Lp 𝕜 2 μ →L[𝕜] Lp 𝕜 2 μ :=
   LinearMap.mkContinuous
-    { toFun := fun f => (memLp_mul_of_bound g hg C hC f).toLp _
-      map_add' := fun f₁ f₂ => by
+    { toFun := fun f ↦ (memLp_mul_of_bound g hg C hC f).toLp _
+      map_add' := fun f₁ f₂ ↦ by
         refine Lp.ext ?_
         filter_upwards [(memLp_mul_of_bound g hg C hC (f₁ + f₂)).coeFn_toLp,
           (memLp_mul_of_bound g hg C hC f₁).coeFn_toLp,
@@ -180,21 +180,21 @@ def mulL2 (g : α → 𝕜) (hg : AEStronglyMeasurable g μ) (C : ℝ) (hC : ∀
           Lp.coeFn_add ((memLp_mul_of_bound g hg C hC f₁).toLp _)
             ((memLp_mul_of_bound g hg C hC f₂).toLp _)] with x h h₁ h₂ ha hb
         rw [h, hb, Pi.add_apply, h₁, h₂, ha, Pi.add_apply, mul_add]
-      map_smul' := fun c f => by
+      map_smul' := fun c f ↦ by
         refine Lp.ext ?_
         filter_upwards [(memLp_mul_of_bound g hg C hC (c • f)).coeFn_toLp,
           (memLp_mul_of_bound g hg C hC f).coeFn_toLp, Lp.coeFn_smul c f,
           Lp.coeFn_smul c ((memLp_mul_of_bound g hg C hC f).toLp _)] with x h h₁ hs hs'
         rw [h, RingHom.id_apply, hs', Pi.smul_apply, h₁, hs, Pi.smul_apply, smul_eq_mul,
           smul_eq_mul, mul_left_comm] }
-    C fun f => by
+    C fun f ↦ by
       refine Lp.norm_le_mul_norm_of_ae_le_mul ?_
       filter_upwards [(memLp_mul_of_bound g hg C hC f).coeFn_toLp] with x hx
       rw [LinearMap.coe_mk, AddHom.coe_mk, hx, norm_mul]
       exact mul_le_mul_of_nonneg_right (hC x) (norm_nonneg _)
 
 theorem coeFn_mulL2 (g : α → 𝕜) (hg : AEStronglyMeasurable g μ) (C : ℝ) (hC : ∀ x, ‖g x‖ ≤ C)
-    (f : Lp 𝕜 2 μ) : (mulL2 g hg C hC f : α → 𝕜) =ᵐ[μ] fun x => g x * f x :=
+    (f : Lp 𝕜 2 μ) : (mulL2 g hg C hC f : α → 𝕜) =ᵐ[μ] fun x ↦ g x * f x :=
   (memLp_mul_of_bound g hg C hC f).coeFn_toLp
 
 theorem norm_mulL2_le (g : α → 𝕜) (hg : AEStronglyMeasurable g μ) {C : ℝ}
@@ -233,7 +233,7 @@ private theorem aestronglyMeasurable_expSym (hm : AEStronglyMeasurable m μ) (t 
   NormedSpace.exp_continuous.comp_aestronglyMeasurable (aestronglyMeasurable_const.mul hm)
 
 omit [MeasurableSpace α] in
-private theorem continuous_expSym (x : α) : Continuous fun t => expSym m t x :=
+private theorem continuous_expSym (x : α) : Continuous fun t ↦ expSym m t x :=
   NormedSpace.exp_continuous.comp
     ((RCLike.continuous_ofReal.comp (continuous_id.max continuous_const)).mul continuous_const)
 
@@ -254,18 +254,18 @@ private def multOp (t : ℝ) : Lp 𝕜 2 μ →L[𝕜] Lp 𝕜 2 μ :=
   mulL2 (expSym m t) (aestronglyMeasurable_expSym m hm t) _ (norm_expSym_le m hω t)
 
 private theorem coeFn_multOp (t : ℝ) (f : Lp 𝕜 2 μ) :
-    (multOp m hm hω t f : α → 𝕜) =ᵐ[μ] fun x => expSym m t x * f x :=
+    (multOp m hm hω t f : α → 𝕜) =ᵐ[μ] fun x ↦ expSym m t x * f x :=
   coeFn_mulL2 _ _ _ _ f
 
 private theorem continuous_multOp_apply (f : Lp 𝕜 2 μ) :
-    Continuous fun t => multOp m hm hω t f := by
+    Continuous fun t ↦ multOp m hm hω t f := by
   rw [continuous_iff_continuousAt]
   intro t₀
   rw [ContinuousAt, Lp.tendsto_Lp_iff_tendsto_eLpNorm']
-  have hb : MemLp (fun x => Real.exp ((|t₀| + 1) * max ω 0) * ‖f x‖) 2 μ :=
+  have hb : MemLp (fun x ↦ Real.exp ((|t₀| + 1) * max ω 0) * ‖f x‖) 2 μ :=
     (Lp.memLp f).norm.const_mul _
   have hbd : ∀ t, |t - t₀| < 1 → ∀ x, ‖expSym m t x * f x‖ ≤
-      Real.exp ((|t₀| + 1) * max ω 0) * ‖f x‖ := fun t ht x => by
+      Real.exp ((|t₀| + 1) * max ω 0) * ‖f x‖ := fun t ht x ↦ by
     rw [norm_mul, norm_expSym]
     refine mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) (norm_nonneg _)
     have h1 : max t 0 ≤ |t₀| + 1 := max_le (by
@@ -277,13 +277,13 @@ private theorem continuous_multOp_apply (f : Lp 𝕜 2 μ) :
     filter_upwards [Metric.ball_mem_nhds t₀ one_pos] with t ht
     rwa [Metric.mem_ball, Real.dist_eq] at ht
   have h := tendsto_eLpNorm_two_of_dominated (l := 𝓝 t₀) (μ := μ)
-    (F := fun t x => expSym m t x * f x) (G := fun x => expSym m t₀ x * f x) hb
-    (Eventually.of_forall fun t =>
+    (F := fun t x ↦ expSym m t x * f x) (G := fun x ↦ expSym m t₀ x * f x) hb
+    (Eventually.of_forall fun t ↦
       (aestronglyMeasurable_expSym m hm t).mul (Lp.aestronglyMeasurable f))
     ((aestronglyMeasurable_expSym m hm t₀).mul (Lp.aestronglyMeasurable f))
-    (hev.mono fun t ht => ae_of_all _ (hbd t ht)) (ae_of_all _ (hbd t₀ (by simp)))
-    (ae_of_all _ fun x => ((continuous_expSym m x).tendsto t₀).mul_const _)
-  refine h.congr' (Eventually.of_forall fun t => ?_)
+    (hev.mono fun t ht ↦ ae_of_all _ (hbd t ht)) (ae_of_all _ (hbd t₀ (by simp)))
+    (ae_of_all _ fun x ↦ ((continuous_expSym m x).tendsto t₀).mul_const _)
+  refine h.congr' (Eventually.of_forall fun t ↦ ?_)
   refine eLpNorm_congr_ae ?_
   filter_upwards [coeFn_multOp m hm hω t f, coeFn_multOp m hm hω t₀ f] with x h1 h2
   simp [h1, h2]
@@ -309,13 +309,13 @@ def ofMultiplier : C0Semigroup 𝕜 (Lp 𝕜 2 μ) where
 
 /-- `T t f = e^{t m} f` a.e., for `t ≥ 0`. -/
 theorem ofMultiplier_apply_ae {t : ℝ} (ht : 0 ≤ t) (f : Lp 𝕜 2 μ) :
-    (ofMultiplier m hm hω t f : α → 𝕜) =ᵐ[μ] fun x => NormedSpace.exp ((t : 𝕜) * m x) * f x := by
+    (ofMultiplier m hm hω t f : α → 𝕜) =ᵐ[μ] fun x ↦ NormedSpace.exp ((t : 𝕜) * m x) * f x := by
   filter_upwards [coeFn_multOp m hm hω t f] with x hx
   rw [← expSym_of_nonneg m ht]
   exact hx
 
 /-- `‖T t‖ ≤ e^{ωt}`. -/
-theorem ofMultiplier_isBound : (ofMultiplier m hm hω).IsBound 1 ω := fun t ht => by
+theorem ofMultiplier_isBound : (ofMultiplier m hm hω).IsBound 1 ω := fun t ht ↦ by
   rw [one_mul]
   calc ‖multOp m hm hω t‖ ≤ Real.exp (max t 0 * ω) :=
         norm_mulL2_le (expSym m t) (aestronglyMeasurable_expSym m hm t) (norm_expSym_le m hω t)
@@ -327,15 +327,15 @@ theorem ofMultiplier_isBound : (ofMultiplier m hm hω).IsBound 1 ω := fun t ht 
 /-- The difference quotient `h⁻¹ (T h f − f)`, a.e. -/
 private theorem coeFn_diffQuot (h : ℝ) (f : Lp 𝕜 2 μ) :
     (⇑(h⁻¹ • (ofMultiplier m hm hω h f - f)) : α → 𝕜) =ᵐ[μ]
-      fun x => h⁻¹ • (expSym m h x * f x - f x) := by
+      fun x ↦ h⁻¹ • (expSym m h x * f x - f x) := by
   filter_upwards [Lp.coeFn_smul h⁻¹ (ofMultiplier m hm hω h f - f),
     Lp.coeFn_sub (ofMultiplier m hm hω h f) f, coeFn_multOp m hm hω h f] with x h1 h2 h3
   rw [h1, Pi.smul_apply, h2, Pi.sub_apply]
-  exact congrArg (fun y => h⁻¹ • (y - f x)) h3
+  exact congrArg (fun y ↦ h⁻¹ • (y - f x)) h3
 
 omit [MeasurableSpace α] in
 private theorem tendsto_diffQuot_apply (f : α → 𝕜) (x : α) :
-    Tendsto (fun h : ℝ => h⁻¹ • (expSym m h x * f x - f x)) (𝓝[>] 0) (𝓝 (m x * f x)) := by
+    Tendsto (fun h : ℝ ↦ h⁻¹ • (expSym m h x * f x - f x)) (𝓝[>] 0) (𝓝 (m x * f x)) := by
   refine ((tendsto_exp_slope (m x)).mul_const (f x)).congr' ?_
   filter_upwards [self_mem_nhdsWithin] with h hh
   rw [expSym_of_nonneg m (le_of_lt hh), smul_mul_assoc, sub_mul, one_mul]
@@ -363,40 +363,40 @@ private theorem norm_diffQuot_le {ω' : ℝ} (hω' : ∀ x, RCLike.re (m x) ≤ 
         linarith
 
 /-- If `m f ∈ L²`, then `h⁻¹ (T h f − f) → m f` in `L²`: `f ∈ D(A)` and `A f = m f`. -/
-theorem ofMultiplier_hasGenAt (f : Lp 𝕜 2 μ) (hmf : MemLp (fun x => m x * f x) 2 μ) :
+theorem ofMultiplier_hasGenAt (f : Lp 𝕜 2 μ) (hmf : MemLp (fun x ↦ m x * f x) 2 μ) :
     (ofMultiplier m hm hω).HasGenAt f (hmf.toLp _) := by
   unfold HasGenAt
   rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm]
-  have hb : MemLp (fun x => Real.exp (max ω 0) * ‖m x * f x‖) 2 μ := hmf.norm.const_mul _
+  have hb : MemLp (fun x ↦ Real.exp (max ω 0) * ‖m x * f x‖) 2 μ := hmf.norm.const_mul _
   have hev : ∀ᶠ h in 𝓝[>] (0 : ℝ), h ∈ Ioc (0 : ℝ) 1 := Ioc_mem_nhdsGT one_pos
   have hd := tendsto_eLpNorm_two_of_dominated (l := 𝓝[>] (0 : ℝ)) (μ := μ)
-    (F := fun h x => h⁻¹ • (expSym m h x * f x - f x)) (G := fun x => m x * f x) hb
-    (Eventually.of_forall fun h => (((aestronglyMeasurable_expSym m hm h).mul
+    (F := fun h x ↦ h⁻¹ • (expSym m h x * f x - f x)) (G := fun x ↦ m x * f x) hb
+    (Eventually.of_forall fun h ↦ (((aestronglyMeasurable_expSym m hm h).mul
       (Lp.aestronglyMeasurable f)).sub (Lp.aestronglyMeasurable f)).const_smul _)
     hmf.aestronglyMeasurable
-    (hev.mono fun h hh => ae_of_all _ fun x => norm_diffQuot_le m hω hh.1 hh.2 f x)
-    (ae_of_all _ fun x =>
+    (hev.mono fun h hh ↦ ae_of_all _ fun x ↦ norm_diffQuot_le m hω hh.1 hh.2 f x)
+    (ae_of_all _ fun x ↦
       le_mul_of_one_le_left (norm_nonneg _) (Real.one_le_exp (le_max_right _ _)))
-    (ae_of_all _ fun x => tendsto_diffQuot_apply m f x)
-  refine hd.congr' (Eventually.of_forall fun h => eLpNorm_congr_ae ?_)
+    (ae_of_all _ fun x ↦ tendsto_diffQuot_apply m f x)
+  refine hd.congr' (Eventually.of_forall fun h ↦ eLpNorm_congr_ae ?_)
   filter_upwards [coeFn_diffQuot m hm hω h f] with x hx
   simp [hx]
 
 /-- If `h⁻¹ (T h f − f) → g` in `L²`, then `g = m f` a.e. (via an a.e.-convergent
 subsequence). -/
 private theorem ae_eq_of_hasGenAt {f g : Lp 𝕜 2 μ} (hfg : (ofMultiplier m hm hω).HasGenAt f g) :
-    (g : α → 𝕜) =ᵐ[μ] fun x => m x * f x := by
+    (g : α → 𝕜) =ᵐ[μ] fun x ↦ m x * f x := by
   obtain ⟨ns, hns, hae⟩ := (tendstoInMeasure_of_tendsto_Lp hfg).exists_seq_tendsto_ae'
   have hall : ∀ᵐ x ∂μ, ∀ i, (⇑((ns i)⁻¹ • (ofMultiplier m hm hω (ns i) f - f)) : α → 𝕜) x =
       (ns i)⁻¹ • (expSym m (ns i) x * f x - f x) :=
-    ae_all_iff.2 fun i => coeFn_diffQuot m hm hω (ns i) f
+    ae_all_iff.2 fun i ↦ coeFn_diffQuot m hm hω (ns i) f
   filter_upwards [hae, hall] with x hx hx'
   exact tendsto_nhds_unique hx
-    (((tendsto_diffQuot_apply m f x).comp hns).congr fun i => (hx' i).symm)
+    (((tendsto_diffQuot_apply m f x).comp hns).congr fun i ↦ (hx' i).symm)
 
 /-- **The generator of the multiplication semigroup**: `D(A) = {f ∈ L² : m f ∈ L²}`. -/
 theorem ofMultiplier_mem_domain_iff (f : Lp 𝕜 2 μ) :
-    f ∈ (ofMultiplier m hm hω).generator.domain ↔ MemLp (fun x => m x * f x) 2 μ := by
+    f ∈ (ofMultiplier m hm hω).generator.domain ↔ MemLp (fun x ↦ m x * f x) 2 μ := by
   constructor
   · intro hf
     obtain ⟨g, hg⟩ := ((ofMultiplier m hm hω).mem_domain_iff).1 hf
@@ -406,11 +406,11 @@ theorem ofMultiplier_mem_domain_iff (f : Lp 𝕜 2 μ) :
 
 /-- `A f = m f` a.e. on `D(A)`. -/
 theorem ofMultiplier_generator_ae (f : (ofMultiplier m hm hω).generator.domain) :
-    ((ofMultiplier m hm hω).generator f : α → 𝕜) =ᵐ[μ] fun x => m x * (f : Lp 𝕜 2 μ) x :=
+    ((ofMultiplier m hm hω).generator f : α → 𝕜) =ᵐ[μ] fun x ↦ m x * (f : Lp 𝕜 2 μ) x :=
   ae_eq_of_hasGenAt m hm hω ((ofMultiplier m hm hω).hasGenAt_generator f)
 
 /-- `A f = m f` as elements of `L²`. -/
-theorem ofMultiplier_generator_eq (f : Lp 𝕜 2 μ) (hmf : MemLp (fun x => m x * f x) 2 μ) :
+theorem ofMultiplier_generator_eq (f : Lp 𝕜 2 μ) (hmf : MemLp (fun x ↦ m x * f x) 2 μ) :
     (ofMultiplier m hm hω).generator ⟨f, (ofMultiplier_mem_domain_iff m hm hω f).2 hmf⟩ =
       hmf.toLp _ :=
   (ofMultiplier m hm hω).generator_eq_of_hasGenAt _ (ofMultiplier_hasGenAt m hm hω f hmf)

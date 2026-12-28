@@ -81,13 +81,13 @@ end Convex
 
 /-- **A geometric sum**: `∑_{j : 2ʲ < Q} (2ʲ)ᵃ ≤ 2 Qᵃ` for `a ≥ 1`. -/
 theorem tsum_indicator_two_pow_rpow_le {a : ℝ} (ha : 1 ≤ a) (Q : ℝ) :
-    ∑' j : ℕ, {j : ℕ | (2 : ℝ) ^ j < Q}.indicator (fun j => ENNReal.ofReal (((2 : ℝ) ^ j) ^ a)) j
+    ∑' j : ℕ, {j : ℕ | (2 : ℝ) ^ j < Q}.indicator (fun j ↦ ENNReal.ofReal (((2 : ℝ) ^ j) ^ a)) j
       ≤ ENNReal.ofReal (2 * Q ^ a) := by
   classical
   have hex : ∃ J : ℕ, Q ≤ (2 : ℝ) ^ J :=
     let ⟨J, hJ⟩ := pow_unbounded_of_one_lt Q one_lt_two; ⟨J, hJ.le⟩
   set J := Nat.find hex
-  have hiff : ∀ j : ℕ, (2 : ℝ) ^ j < Q ↔ j < J := fun j => by
+  have hiff : ∀ j : ℕ, (2 : ℝ) ^ j < Q ↔ j < J := fun j ↦ by
     constructor
     · intro hj
       by_contra hJj
@@ -95,21 +95,21 @@ theorem tsum_indicator_two_pow_rpow_le {a : ℝ} (ha : 1 ≤ a) (Q : ℝ) :
       linarith
     · intro hj
       exact not_le.1 (Nat.find_min hex hj)
-  rw [tsum_eq_sum (s := Finset.range J) fun j hj => by
+  rw [tsum_eq_sum (s := Finset.range J) fun j hj ↦ by
     rw [indicator_of_notMem]; simpa [hiff] using hj]
-  rw [Finset.sum_congr rfl fun j hj => indicator_of_mem (show j ∈ {j : ℕ | (2 : ℝ) ^ j < Q} from
+  rw [Finset.sum_congr rfl fun j hj ↦ indicator_of_mem (show j ∈ {j : ℕ | (2 : ℝ) ^ j < Q} from
     (hiff j).2 (Finset.mem_range.1 hj)) _]
   rcases Nat.eq_zero_or_pos J with hJ | hJ
   · rw [hJ]; simp
   obtain ⟨K, hK⟩ : ∃ K, J = K + 1 := ⟨J - 1, by omega⟩
   have hKQ : (2 : ℝ) ^ K < Q := (hiff K).2 (by omega)
-  rw [hK, ← ENNReal.ofReal_sum_of_nonneg fun j _ => by positivity]
+  rw [hK, ← ENNReal.ofReal_sum_of_nonneg fun j _ ↦ by positivity]
   refine ENNReal.ofReal_le_ofReal ?_
   set y : ℝ := (2 : ℝ) ^ a
   have hy : 2 ≤ y := by
     calc (2 : ℝ) = 2 ^ (1 : ℝ) := (Real.rpow_one 2).symm
       _ ≤ 2 ^ a := Real.rpow_le_rpow_of_exponent_le one_le_two ha
-  have hpow : ∀ j : ℕ, ((2 : ℝ) ^ j) ^ a = y ^ j := fun j => by
+  have hpow : ∀ j : ℕ, ((2 : ℝ) ^ j) ^ a = y ^ j := fun j ↦ by
     rw [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul zero_le_two,
       ← Real.rpow_mul zero_le_two, mul_comm]
   simp_rw [hpow]
@@ -149,7 +149,7 @@ theorem tsum_rpow_indicator_finiteCone_le [FiniteDimensional ℝ E] (hn : 2 ≤ 
   have hterm : ∀ j : ℕ, ENNReal.ofReal ((ρ₀ * (1 / 2) ^ j) ^ (1 - n)) *
       (finiteCone x c (2 * (ρ₀ * (1 / 2) ^ j)) r).indicator 1 z ≤ ENNReal.ofReal (ρ₀ ^ (1 - n)) *
         {j : ℕ | (2 : ℝ) ^ j < Q}.indicator
-          (fun j => ENNReal.ofReal (((2 : ℝ) ^ j) ^ (n - 1))) j := fun j => by
+          (fun j ↦ ENNReal.ofReal (((2 : ℝ) ^ j) ^ (n - 1))) j := fun j ↦ by
     by_cases hz : z ∈ finiteCone x c (2 * (ρ₀ * (1 / 2) ^ j)) r
     · have hlt := finiteCone_subset_ball x c _ r hz
       rw [mem_ball, dist_eq_norm] at hlt
@@ -170,9 +170,9 @@ theorem tsum_rpow_indicator_finiteCone_le [FiniteDimensional ℝ E] (hn : 2 ≤ 
   calc ∑' j : ℕ, ENNReal.ofReal ((ρ₀ * (1 / 2) ^ j) ^ (1 - n)) *
         (finiteCone x c (2 * (ρ₀ * (1 / 2) ^ j)) r).indicator 1 z
       ≤ ∑' j : ℕ, ENNReal.ofReal (ρ₀ ^ (1 - n)) * {j : ℕ | (2 : ℝ) ^ j < Q}.indicator
-          (fun j => ENNReal.ofReal (((2 : ℝ) ^ j) ^ (n - 1))) j := ENNReal.tsum_le_tsum hterm
+          (fun j ↦ ENNReal.ofReal (((2 : ℝ) ^ j) ^ (n - 1))) j := ENNReal.tsum_le_tsum hterm
     _ = ENNReal.ofReal (ρ₀ ^ (1 - n)) * ∑' j : ℕ, {j : ℕ | (2 : ℝ) ^ j < Q}.indicator
-          (fun j => ENNReal.ofReal (((2 : ℝ) ^ j) ^ (n - 1))) j := ENNReal.tsum_mul_left
+          (fun j ↦ ENNReal.ofReal (((2 : ℝ) ^ j) ^ (n - 1))) j := ENNReal.tsum_mul_left
     _ ≤ ENNReal.ofReal (ρ₀ ^ (1 - n)) * ENNReal.ofReal (2 * Q ^ (n - 1)) := by
         gcongr; exact tsum_indicator_two_pow_rpow_le (by linarith) Q
     _ = _ := by
@@ -240,10 +240,10 @@ theorem MemWkp.enorm_coneAverage_half_sub_le {U : Opens E} {g : E → F} {p : �
   have hDV : weakFDeriv μ V g =ᵐ[μ.restrict V] weakFDeriv μ U g :=
     ((hgW.hasWeakFDeriv_weakFDeriv le_rfl).mono hVU).weakFDeriv_ae_eq
   have hBV : ∀ s, 0 < s → s ≤ ρ → ∀ y ∈ coneBall c r s, x + y ∈ (V : Set E) :=
-    fun s hs hsρ y hy => add_mem_finiteCone_of_mem_coneBall hs (by linarith) hy
-  have hi : ∀ s, 0 < s → s ≤ ρ → IntegrableOn (fun y => g (x + y)) (coneBall c r s) μ :=
-    fun s hs hsρ => integrableOn_comp_add_of_memLp hg hp1 hgW.memLp
-      (measure_coneBall_ne_top μ c r s) fun y hy => hcone (hBV s hs hsρ y hy)
+    fun s hs hsρ y hy ↦ add_mem_finiteCone_of_mem_coneBall hs (by linarith) hy
+  have hi : ∀ s, 0 < s → s ≤ ρ → IntegrableOn (fun y ↦ g (x + y)) (coneBall c r s) μ :=
+    fun s hs hsρ ↦ integrableOn_comp_add_of_memLp hg hp1 hgW.memLp
+      (measure_coneBall_ne_top μ c r s) fun y hy ↦ hcone (hBV s hs hsρ y hy)
   set L := ‖c‖ + r
   have htr : ∀ k : E, ∫⁻ z in {z | z - x ∈ coneBall c r (ρ / 2) ∧ z - x + k ∈ coneBall c r ρ},
       ‖g (z + k) - g z‖ₑ ^ (1 : ℝ) ∂μ ≤ ENNReal.ofReal (2 * ρ * L) *
@@ -275,7 +275,7 @@ theorem MemWkp.enorm_coneAverage_half_sub_le {U : Opens E} {g : E → F} {p : �
     rw [eLpNorm_one_eq_lintegral_enorm (by fun_prop), 
       eLpNorm_one_eq_lintegral_enorm (hgV.memLp_weakFDeriv le_rfl).aestronglyMeasurable] at htrans
     refine htrans.trans ?_
-    rw [lintegral_congr_ae (hDV.mono fun z hz => by rw [hz])]
+    rw [lintegral_congr_ae (hDV.mono fun z hz ↦ by rw [hz])]
     gcongr
     exact subset_rfl
   have h := enorm_coneAverage_half_sub_rpow_le hg hr hρ (hi (ρ / 2) (half_pos hρ) (by linarith))
@@ -305,7 +305,7 @@ theorem MemWkp.ae_enorm_sub_coneAverage_le_rieszPotential {U : Opens E} {A : Set
     ∀ᵐ x ∂μ.restrict A, ‖f x - coneAverage μ f c r (h / 2) x‖ₑ ≤
       ENNReal.ofReal (2 ^ (3 * finrank ℝ E + 1) * (‖c‖ + r) ^ (2 * finrank ℝ E) /
         (μ.real (ball (0 : E) 1) * r ^ (2 * finrank ℝ E))) *
-        rieszPotential μ 1 ((U : Set E).indicator fun z => ‖weakFDeriv μ U f z‖ₑ) x := by
+        rieszPotential μ 1 ((U : Set E).indicator fun z ↦ ‖weakFDeriv μ U f z‖ₑ) x := by
   set g := hf.memLp.aestronglyMeasurable.mk f
   have hg : StronglyMeasurable g := hf.memLp.aestronglyMeasurable.stronglyMeasurable_mk
   have hfg : f =ᵐ[μ.restrict U] g := hf.memLp.aestronglyMeasurable.ae_eq_mk
@@ -315,12 +315,12 @@ theorem MemWkp.ae_enorm_sub_coneAverage_le_rieszPotential {U : Opens E} {A : Set
   set Λ₀ : ℝ := 2 ^ (2 * finrank ℝ E + 1) * L ^ (finrank ℝ E + 1) /
     (μ.real (ball (0 : E) 1) * r ^ (2 * finrank ℝ E))
   have hΛ₀ : 0 ≤ Λ₀ := by have := measureReal_ball_one_pos μ; positivity
-  set G : E → ℝ≥0∞ := (U : Set E).indicator fun z => ‖weakFDeriv μ U g z‖ₑ
+  set G : E → ℝ≥0∞ := (U : Set E).indicator fun z ↦ ‖weakFDeriv μ U g z‖ₑ
   have hG : AEMeasurable G μ :=
     (aemeasurable_indicator_iff hUm).2 
       (hgW.memLp_weakFDeriv le_rfl).aestronglyMeasurable.enorm
   -- replace `Df` by `Dg` in the potential
-  have hI : rieszPotential μ 1 ((U : Set E).indicator fun z => ‖weakFDeriv μ U f z‖ₑ) =
+  have hI : rieszPotential μ 1 ((U : Set E).indicator fun z ↦ ‖weakFDeriv μ U f z‖ₑ) =
       rieszPotential μ 1 G := by
     refine rieszPotential_congr_ae ?_
     filter_upwards [(ae_restrict_iff' hUm).1 (weakFDeriv_congr_ae hfg)] with z hz
@@ -329,33 +329,33 @@ theorem MemWkp.ae_enorm_sub_coneAverage_le_rieszPotential {U : Opens E} {A : Set
     · simp [G, indicator_of_notMem hzU]
   rw [hI]
   -- the dyadic scales
-  set ρ : ℕ → ℝ := fun j => h / 2 * (1 / 2) ^ j
-  have hρ : ∀ j, 0 < ρ j := fun j => by positivity
-  have hρs : ∀ j, ρ (j + 1) = ρ j / 2 := fun j => by simp only [ρ, pow_succ]; ring
-  have h2ρ : ∀ j, 2 * ρ j ≤ h := fun j => by
+  set ρ : ℕ → ℝ := fun j ↦ h / 2 * (1 / 2) ^ j
+  have hρ : ∀ j, 0 < ρ j := fun j ↦ by positivity
+  have hρs : ∀ j, ρ (j + 1) = ρ j / 2 := fun j ↦ by simp only [ρ, pow_succ]; ring
+  have h2ρ : ∀ j, 2 * ρ j ≤ h := fun j ↦ by
     have : (1 / 2 : ℝ) ^ j ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
     simp only [ρ]; nlinarith
   have hρ0 : ρ 0 = h / 2 := by simp [ρ]
-  have hconej : ∀ x ∈ A, ∀ j, finiteCone x c (2 * ρ j) r ⊆ U := fun x hx j =>
+  have hconej : ∀ x ∈ A, ∀ j, finiteCone x c (2 * ρ j) r ⊆ U := fun x hx j ↦
     (finiteCone_mono (h2ρ j) le_rfl).trans (hcone x hx)
   have hinc : ∀ x ∈ A, ∀ j, ‖coneAverage μ g c r (ρ (j + 1)) x - coneAverage μ g c r (ρ j) x‖ₑ ≤
       ENNReal.ofReal (Λ₀ * ρ j ^ (1 - (finrank ℝ E : ℝ))) *
-        ∫⁻ z in finiteCone x c (2 * ρ j) r, ‖weakFDeriv μ U g z‖ₑ ∂μ := fun x hx j => by
+        ∫⁻ z in finiteCone x c (2 * ρ j) r, ‖weakFDeriv μ U g z‖ₑ ∂μ := fun x hx j ↦ by
     rw [hρs]; exact hgW.enorm_coneAverage_half_sub_le hg hp1 hr (hρ j) (hconej x hx j)
   -- the cone averages converge to `g` a.e. on `A` along a subsequence
   have hD : eLpNorm (weakFDeriv μ U g) p (μ.restrict U) ≠ ⊤ :=
     (hgW.memLp_weakFDeriv le_rfl).eLpNorm_ne_top
-  have hconv : Tendsto (fun j => eLpNorm (coneAverage μ g c r (ρ j) - g) p (μ.restrict A))
+  have hconv : Tendsto (fun j ↦ eLpNorm (coneAverage μ g c r (ρ j) - g) p (μ.restrict A))
       atTop (𝓝 0) := by
-    have hlim : Tendsto (fun j => ENNReal.ofReal (ρ j * L) *
+    have hlim : Tendsto (fun j ↦ ENNReal.ofReal (ρ j * L) *
         eLpNorm (weakFDeriv μ U g) p (μ.restrict U)) atTop (𝓝 0) := by
-      have h0 : Tendsto (fun j => ρ j * L) atTop (𝓝 0) := by
+      have h0 : Tendsto (fun j ↦ ρ j * L) atTop (𝓝 0) := by
         have := (tendsto_pow_atTop_nhds_zero_of_lt_one (r := (1 / 2 : ℝ)) (by norm_num)
           (by norm_num)).const_mul (h / 2)
         simpa [ρ] using this.mul_const L
       simpa using ENNReal.Tendsto.mul_const (ENNReal.tendsto_ofReal h0) (Or.inr hD)
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => bot_le)
-      fun j => ?_
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
+      fun j ↦ ?_
     rw [eLpNorm_sub_comm]
     exact MemWkp.eLpNorm_sub_coneAverage_le μ F hgW hp1 hp hr (hρ j)
       (by linarith [h2ρ j, hρ j]) hA hAU hcone
@@ -365,7 +365,7 @@ theorem MemWkp.ae_enorm_sub_coneAverage_le_rieszPotential {U : Opens E} {A : Set
   -- the averages of `f` and `g` agree on `A`
   have havg : ∀ x ∈ A, coneAverage μ f c r (h / 2) x = coneAverage μ g c r (h / 2) x := by
     intro x hx
-    have hBU : ∀ y ∈ coneBall c r (h / 2), y + x ∈ (U : Set E) := fun y hy => by
+    have hBU : ∀ y ∈ coneBall c r (h / 2), y + x ∈ (U : Set E) := fun y hy ↦ by
       rw [add_comm]
       exact hcone x hx (add_mem_finiteCone_of_mem_coneBall (half_pos hh) (by linarith) hy)
     have := ae_eq_comp_add_right_restrict (A := coneBall c r (h / 2)) (h := x) hfg hBU
@@ -380,38 +380,38 @@ theorem MemWkp.ae_enorm_sub_coneAverage_le_rieszPotential {U : Opens E} {A : Set
   -- telescoping
   have htel : ‖g x - coneAverage μ g c r (ρ 0) x‖ₑ ≤
       ∑' j, ‖coneAverage μ g c r (ρ (j + 1)) x - coneAverage μ g c r (ρ j) x‖ₑ := by
-    have hlim : Tendsto (fun i => ‖coneAverage μ g c r (ρ (ns i)) x -
+    have hlim : Tendsto (fun i ↦ ‖coneAverage μ g c r (ρ (ns i)) x -
         coneAverage μ g c r (ρ 0) x‖ₑ) atTop (𝓝 ‖g x - coneAverage μ g c r (ρ 0) x‖ₑ) :=
       (hx.sub_const _).enorm
-    refine le_of_tendsto' hlim fun i => ?_
-    rw [← Finset.sum_range_sub (fun j => coneAverage μ g c r (ρ j) x)]
+    refine le_of_tendsto' hlim fun i ↦ ?_
+    rw [← Finset.sum_range_sub (fun j ↦ coneAverage μ g c r (ρ j) x)]
     exact (enorm_sum_le _ _).trans (ENNReal.sum_le_tsum _)
   refine htel.trans ?_
   -- summation of the increments
   have hind : ∀ j, ∫⁻ z in finiteCone x c (2 * ρ j) r, ‖weakFDeriv μ U g z‖ₑ ∂μ =
-      ∫⁻ z, (finiteCone x c (2 * ρ j) r).indicator 1 z * G z ∂μ := fun j => by
+      ∫⁻ z, (finiteCone x c (2 * ρ j) r).indicator 1 z * G z ∂μ := fun j ↦ by
     rw [← lintegral_indicator (isOpen_finiteCone x c _ r).measurableSet]
-    refine lintegral_congr fun z => ?_
+    refine lintegral_congr fun z ↦ ?_
     by_cases hz : z ∈ finiteCone x c (2 * ρ j) r
     · simp [indicator_of_mem hz, G, indicator_of_mem (hconej x hxA j hz)]
     · simp [indicator_of_notMem hz]
   calc ∑' j, ‖coneAverage μ g c r (ρ (j + 1)) x - coneAverage μ g c r (ρ j) x‖ₑ
       ≤ ∑' j, ENNReal.ofReal (Λ₀ * ρ j ^ (1 - (finrank ℝ E : ℝ))) *
           ∫⁻ z in finiteCone x c (2 * ρ j) r, ‖weakFDeriv μ U g z‖ₑ ∂μ :=
-        ENNReal.tsum_le_tsum fun j => hinc x hxA j
+        ENNReal.tsum_le_tsum fun j ↦ hinc x hxA j
     _ = ∫⁻ z, ∑' j, ENNReal.ofReal Λ₀ * (ENNReal.ofReal (ρ j ^ (1 - (finrank ℝ E : ℝ))) *
           (finiteCone x c (2 * ρ j) r).indicator 1 z) * G z ∂μ := by
-        rw [lintegral_tsum fun j => ?_]
-        · refine tsum_congr fun j => ?_
+        rw [lintegral_tsum fun j ↦ ?_]
+        · refine tsum_congr fun j ↦ ?_
           rw [hind, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
             ENNReal.ofReal_mul hΛ₀]
-          refine lintegral_congr fun z => ?_
+          refine lintegral_congr fun z ↦ ?_
           ring
         · exact (((measurable_one.indicator (isOpen_finiteCone x c _ r).measurableSet).const_mul
             _).const_mul _).aemeasurable.mul hG
     _ ≤ ∫⁻ z, ENNReal.ofReal Λ₀ * (ENNReal.ofReal (2 * (2 * L) ^ ((finrank ℝ E : ℝ) - 1)) *
           ‖x - z‖ₑ ^ (1 - (finrank ℝ E : ℝ))) * G z ∂μ := by
-        refine lintegral_mono fun z => ?_
+        refine lintegral_mono fun z ↦ ?_
         rw [ENNReal.tsum_mul_right, ENNReal.tsum_mul_left, enorm_sub_rev]
         gcongr
         simpa only [ρ] using tsum_rpow_indicator_finiteCone_le hn hr (half_pos hh) x z

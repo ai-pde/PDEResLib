@@ -68,7 +68,7 @@ theorem HasCkBoundary.exists_local_contDiffOn_ae_eq {k N : ℕ}
     ∀ x ∈ frontier (Ω : Set E), ∃ W : Set E, IsOpen W ∧ x ∈ W ∧ ∃ g : E → F,
       ContDiffOn ℝ N g W ∧ f =ᵐ[μ.restrict ((Ω : Set E) ∩ W)] g := by
   obtain ⟨g, hg, hfg⟩ := hC.exists_contDiff_ae_eq hb hp hn hk hf
-  exact fun x _ => ⟨univ, isOpen_univ, mem_univ x, g, hg.contDiffOn, by simpa using hfg⟩
+  exact fun x _ ↦ ⟨univ, isOpen_univ, mem_univ x, g, hg.contDiffOn, by simpa using hfg⟩
 
 /-- **`C^N` representatives up to a flat boundary**: for `ℓ v = 1`, an open `U` with
 `Rⱼ U ⊆ U` for the scaled reflections of order `k`, `n = dim E ≥ 1`, `2 ≤ p` and

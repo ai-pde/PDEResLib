@@ -51,12 +51,12 @@ structure GalerkinBasis (μ : Measure E) [μ.IsAddHaarMeasure] (Ω : Opens E) (k
   /-- The basis vectors. -/
   w : ℕ → HkZero μ Ω k F
   /-- The `L²` classes of the basis vectors are orthonormal. -/
-  orthonormal_toLp : Orthonormal ℝ fun n => HkZero.toLpCLM ℝ μ Ω k F (w n)
+  orthonormal_toLp : Orthonormal ℝ fun n ↦ HkZero.toLpCLM ℝ μ Ω k F (w n)
   /-- The basis vectors are orthogonal in `H^k`. -/
   inner_eq_zero : ∀ {m n : ℕ}, m ≠ n → ⟪w m, w n⟫ = 0
   /-- The `L²` classes of the basis vectors span a dense subspace of `L²(Ω; F)`. -/
   dense_toLp :
-    (Submodule.span ℝ (Set.range fun n => HkZero.toLpCLM ℝ μ Ω k F (w n))).topologicalClosure = ⊤
+    (Submodule.span ℝ (Set.range fun n ↦ HkZero.toLpCLM ℝ μ Ω k F (w n))).topologicalClosure = ⊤
   /-- The basis vectors span a dense subspace of `H^k₀(Ω; F)`. -/
   dense : (Submodule.span ℝ (Set.range w)).topologicalClosure = ⊤
   /-- The `L²`-orthogonal projection onto `span {w 0, …, w (m - 1)}` is non-expansive in `H^k`. -/
@@ -73,10 +73,10 @@ theorem solutionOperatorL2_eigenvalue_pos {c : ℝ}
     (hc : Module.End.HasEigenvalue
       (solutionOperatorL2 μ Ω k F : Lp F 2 (μ.restrict Ω) →ₗ[ℝ] Lp F 2 (μ.restrict Ω)) c) :
     0 < c := by
-  have hnn : 0 ≤ c := eigenvalue_nonneg_of_nonneg hc fun g => by
+  have hnn : 0 ≤ c := eigenvalue_nonneg_of_nonneg hc fun g ↦ by
     rw [RCLike.re_to_real, real_inner_comm]
     exact inner_solutionOperatorL2_self_nonneg g
-  refine hnn.lt_of_ne fun h => ?_
+  refine hnn.lt_of_ne fun h ↦ ?_
   obtain ⟨g, hg, hg0⟩ := hc.exists_hasEigenvector
   rw [Module.End.mem_genEigenspace_one, ← h, zero_smul] at hg
   exact hg0 (solutionOperatorL2_injective (k := k) (hg.trans (map_zero _).symm))
@@ -158,11 +158,11 @@ theorem norm_sum_inner_smul_eigenGalerkin_le (hc : ∀ n, 0 < c n)
         HkZero.toLpCLM ℝ μ Ω k F (eigenGalerkin (k := k) φ c n)⟫ •
       eigenGalerkin (k := k) φ c n‖ ≤ ‖v‖ := by
   set u := eigenGalerkinNormalized (k := k) φ c
-  have hu : Orthonormal ℝ fun n : Fin m => u n :=
+  have hu : Orthonormal ℝ fun n : Fin m ↦ u n :=
     (orthonormal_eigenGalerkinNormalized hc hφ hon).comp _ Fin.val_injective
   have hterm : ∀ n : ℕ, ⟪HkZero.toLpCLM ℝ μ Ω k F v,
       HkZero.toLpCLM ℝ μ Ω k F (eigenGalerkin (k := k) φ c n)⟫ • eigenGalerkin (k := k) φ c n =
-      ⟪u n, v⟫ • u n := fun n => by
+      ⟪u n, v⟫ • u n := fun n ↦ by
     have hs : Real.sqrt (c n) * Real.sqrt (c n) = c n := Real.mul_self_sqrt (hc n).le
     simp only [u, eigenGalerkinNormalized, real_inner_smul_left, inner_eigenGalerkin,
       toLpCLM_eigenGalerkin hc hφ, smul_smul]
@@ -174,7 +174,7 @@ theorem norm_sum_inner_smul_eigenGalerkin_le (hc : ∀ n, 0 < c n)
   have h2 : ‖∑ n : Fin m, ⟪u n, v⟫ • u n‖ ^ 2 ≤ ‖v‖ ^ 2 := by
     rw [← real_inner_self_eq_norm_sq, hu.inner_sum]
     refine le_trans (le_of_eq ?_) (hu.sum_inner_products_le (s := Finset.univ) v)
-    refine Finset.sum_congr rfl fun n _ => ?_
+    refine Finset.sum_congr rfl fun n _ ↦ ?_
     rw [conj_trivial, Real.norm_eq_abs, sq_abs, sq]
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 h2
 
@@ -184,8 +184,8 @@ theorem dense_eigenGalerkin (hc : ∀ n, 0 < c n)
     (hdense : (Submodule.span ℝ (Set.range φ)).topologicalClosure = ⊤) :
     (Submodule.span ℝ (Set.range (eigenGalerkin (k := k) φ c))).topologicalClosure = ⊤ := by
   rw [Submodule.topologicalClosure_eq_top_iff]
-  refine (Submodule.eq_bot_iff _).2 fun v hv => ?_
-  have h1 : ∀ n, ⟪φ n, HkZero.toLpCLM ℝ μ Ω k F v⟫ = 0 := fun n => by
+  refine (Submodule.eq_bot_iff _).2 fun v hv ↦ ?_
+  have h1 : ∀ n, ⟪φ n, HkZero.toLpCLM ℝ μ Ω k F v⟫ = 0 := fun n ↦ by
     have := (Submodule.mem_orthogonal _ v).1 hv _ (Submodule.subset_span ⟨n, rfl⟩)
     rw [inner_eigenGalerkin] at this
     exact (mul_eq_zero.1 this).resolve_left (inv_ne_zero (hc n).ne')
@@ -215,9 +215,9 @@ theorem exists_galerkinBasis [Nontrivial E] [Nontrivial F] [FiniteDimensional �
     (hΩ : Bornology.IsBounded (Ω : Set E)) (hne : (Ω : Set E).Nonempty) (hk : 1 ≤ k) :
     Nonempty (GalerkinBasis μ Ω k F) := by
   obtain ⟨φ, c, hc, hφ⟩ := HkZero.exists_hilbertBasis_eigenvectors (μ := μ) (F := F) hΩ hne hk
-  have htoLp : (fun n => HkZero.toLpCLM ℝ μ Ω k F (HkZero.eigenGalerkin (k := k) φ c n)) = φ :=
+  have htoLp : (fun n ↦ HkZero.toLpCLM ℝ μ Ω k F (HkZero.eigenGalerkin (k := k) φ c n)) = φ :=
     funext (HkZero.toLpCLM_eigenGalerkin hc hφ)
-  refine ⟨⟨HkZero.eigenGalerkin φ c, ?_, fun {m n} hmn => ?_, ?_,
+  refine ⟨⟨HkZero.eigenGalerkin φ c, ?_, fun {m n} hmn ↦ ?_, ?_,
     HkZero.dense_eigenGalerkin hc φ.dense_span, HkZero.norm_sum_inner_smul_eigenGalerkin_le hc hφ
       φ.orthonormal⟩⟩
   · rw [htoLp]; exact φ.orthonormal

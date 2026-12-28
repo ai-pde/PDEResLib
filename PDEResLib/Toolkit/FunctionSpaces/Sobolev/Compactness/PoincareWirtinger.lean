@@ -44,10 +44,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 theorem exists_eLpNorm_sub_setAverage_le_of_convex (hp : p ≠ ∞) (hΩc : Convex ℝ (Ω : Set E))
     (hΩb : Bornology.IsBounded (Ω : Set E)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ f : E → F, MemWkp μ Ω p 1 f →
-      eLpNorm (fun x => f x - ⨍ y in Ω, f y ∂μ) p (μ.restrict Ω) ≤
+      eLpNorm (fun x ↦ f x - ⨍ y in Ω, f y ∂μ) p (μ.restrict Ω) ≤
         ENNReal.ofReal C * eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) :=
   exists_eLpNorm_sub_setAverage_le_of_compact hΩc.isPreconnected hΩb.measure_lt_top.ne
-    fun _ hf _ hfM hDfM => MemWkp.exists_subseq_tendsto_eLpNorm_of_convex hp hΩc hΩb hf hfM hDfM
+    fun _ hf _ hfM hDfM ↦ MemWkp.exists_subseq_tendsto_eLpNorm_of_convex hp hΩc hΩb hf hfM hDfM
 
 end Wirtinger
 

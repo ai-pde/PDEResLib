@@ -266,7 +266,7 @@ theorem re_inner_modifiedEntropyOperator_add_le [CompleteSpace H]
   have hd0 : 0 ≤ d := (mul_nonneg hlm (sq_nonneg a)).trans hmicro
   have hR2 : R ^ 2 = d := Real.sq_sqrt hd0
   have hKx : K x = K Px := (hA.macro_apply_starProjection x).symm
-  have h2 : ∀ v ∈ U, RCLike.re ⟪v, (x : H)⟫_𝕜 = RCLike.re ⟪v, Px⟫_𝕜 := fun v hv => by
+  have h2 : ∀ v ∈ U, RCLike.re ⟪v, (x : H)⟫_𝕜 = RCLike.re ⟪v, Px⟫_𝕜 := fun v hv ↦ by
     rw [U.inner_starProjection_eq_of_mem_left hv (x : H)]
   -- (H2): the macroscopic term
   have m2 : lM * b ^ 2 ≤ RCLike.re ⟪A (T ⟨Px, hx⟩), (x : H)⟫_𝕜 +
@@ -297,7 +297,7 @@ theorem re_inner_modifiedEntropyOperator_add_le [CompleteSpace H]
   have m4 : RCLike.re ⟪T ⟨A x, hA.mem_domain x⟩, (x : H)⟫_𝕜 ≤ β * a ^ 2 + γ * a * b :=
     hA.re_inner_apply_le x
   -- the splittings `a b ≤ a²/(2δ) + δ b²/2` and `R b ≤ R²/(2δ₁) + δ₁ b²/2`
-  have hsplit : ∀ {z e : ℝ}, 0 < e → z * b ≤ z ^ 2 / (2 * e) + e * b ^ 2 / 2 := fun {z e} he => by
+  have hsplit : ∀ {z e : ℝ}, 0 < e → z * b ≤ z ^ 2 / (2 * e) + e * b ^ 2 / 2 := fun {z e} he ↦ by
     have h : 2 * e * (z * b) ≤ z ^ 2 + e ^ 2 * b ^ 2 := by nlinarith [sq_nonneg (z - e * b)]
     rw [div_add_div _ _ (by positivity) two_ne_zero, le_div_iff₀ (by positivity)]
     nlinarith

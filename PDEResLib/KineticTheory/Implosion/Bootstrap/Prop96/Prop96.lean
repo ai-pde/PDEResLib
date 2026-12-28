@@ -151,11 +151,11 @@ theorem sol_bounds_df (H : MacroStability B Q Wt P) :
 /-- `d/dτ ε_τ^p = −pω ε_τ^p` (`ε_τ = δe^{−ωτ}`). -/
 theorem hasDerivAt_eps_rpow_df (B' : Background) (Q : CollisionOperator) {δ : ℝ} (hδ : 0 < δ)
     (p τ : ℝ) :
-    HasDerivAt (fun σ => (B'.eps Q δ σ) ^ p)
+    HasDerivAt (fun σ ↦ (B'.eps Q δ σ) ^ p)
       (-(p * omega Q.γ B'.r) * (B'.eps Q δ τ) ^ p) τ := by
-  have e : (fun σ => (B'.eps Q δ σ) ^ p) =
-      fun σ => δ ^ p * Real.exp (-(p * omega Q.γ B'.r * σ)) :=
-    funext fun σ => eps_rpow_eq_df B' Q hδ p σ
+  have e : (fun σ ↦ (B'.eps Q δ σ) ^ p) =
+      fun σ ↦ δ ^ p * Real.exp (-(p * omega Q.γ B'.r * σ)) :=
+    funext fun σ ↦ eps_rpow_eq_df B' Q hδ p σ
   rw [e, eps_rpow_eq_df B' Q hδ p τ]
   have h := (((hasDerivAt_id' τ).const_mul (p * omega Q.γ B'.r)).neg.exp).const_mul (δ ^ p)
   refine h.congr_deriv ?_
@@ -164,8 +164,8 @@ theorem hasDerivAt_eps_rpow_df (B' : Background) (Q : CollisionOperator) {δ : �
 
 /-- `ε_τ^p` is continuous in `τ`. -/
 theorem continuous_eps_rpow_df (B' : Background) (Q : CollisionOperator) {δ : ℝ} (hδ : 0 < δ)
-    (p : ℝ) : Continuous fun σ => (B'.eps Q δ σ) ^ p :=
-  continuous_iff_continuousAt.2 fun τ => (hasDerivAt_eps_rpow_df B' Q hδ p τ).continuousAt
+    (p : ℝ) : Continuous fun σ ↦ (B'.eps Q δ σ) ^ p :=
+  continuous_iff_continuousAt.2 fun τ ↦ (hasDerivAt_eps_rpow_df B' Q hδ p τ).continuousAt
 
 /-- **BCGJVY Proposition 9.6** (the statement of `fixedPoint_contraction`, `FixedPoint.lean`). -/
 theorem prop96_bs (hQ : TransportAdmissible Q B.r)
@@ -229,9 +229,9 @@ theorem prop96_bs (hQ : TransportAdmissible Q B.r)
   set η := P.etaLow with hηdef
   set k' := 2 * P.k + 2 with hk'
   have hinitb : H.InitialSmall B' δ (W1b 0) (Fmb 0) := by rw [← hW0, ← hF0]; exact hinit
-  have Ia := fun τ (hτ : 0 ≤ τ) => hinv δ hδ hδI' hR Wa hWa hba (τ + 1) W1a Fma
+  have Ia := fun τ (hτ : 0 ≤ τ) ↦ hinv δ hδ hδI' hR Wa hWa hba (τ + 1) W1a Fma
     (hsa.isSystemOn H (τ + 1)) hinit τ ⟨hτ, by linarith⟩
-  have Ib := fun τ (hτ : 0 ≤ τ) => hinv δ hδ hδI' hR Wb hWb hbb (τ + 1) W1b Fmb
+  have Ib := fun τ (hτ : 0 ≤ τ) ↦ hinv δ hδ hδI' hR Wb hWb hbb (τ + 1) W1b Fmb
     (hsb.isSystemOn H (τ + 1)) hinitb τ ⟨hτ, by linarith⟩
   have hD := H.diffSystem_df hB hWa hWb ⟨_, H.decay_of_ball_df hδ hR hba⟩
     ⟨_, H.decay_of_ball_df hδ hR hbb⟩ hsa hsb
@@ -239,7 +239,7 @@ theorem prop96_bs (hQ : TransportAdmissible Q B.r)
   have hAb := H.A2_solves Wb hWb
   have hFa : IsRegularFamily (etaBar B.r) Fma := hsa.2.1
   have hFb : IsRegularFamily (etaBar B.r) Fmb := hsb.2.1
-  have hεpos : ∀ τ, 0 < B'.eps Q δ τ := fun τ => mul_pos hδ (Real.exp_pos _)
+  have hεpos : ∀ τ, 0 < B'.eps Q δ τ := fun τ ↦ mul_pos hδ (Real.exp_pos _)
   -- `M ≥ 0`
   have hM0 : 0 ≤ M := by
     have h0 := (Real.sqrt_nonneg _).trans (hM 0 le_rfl)
@@ -283,17 +283,17 @@ theorem prop96_bs (hQ : TransportAdmissible Q B.r)
   have Sa := hsolα Wa W1a Fma hWa hsa Ia
   have Sb := hsolα Wb W1b Fmb hWb hsb Ib
   -- the derivatives (chosen)
-  have hlowτ : ∀ τ, 0 < τ → ∃ D, HasDerivAt (fun σ => H.energyLow B' σ (W1a σ - W1b σ)
-      (fun Y U => Fma σ Y U - Fmb σ Y U)) D τ ∧
+  have hlowτ : ∀ τ, 0 < τ → ∃ D, HasDerivAt (fun σ ↦ H.energyLow B' σ (W1a σ - W1b σ)
+      (fun Y U ↦ Fma σ Y U - Fmb σ Y U)) D τ ∧
       D ≤ -(2 * P.lam1) * H.energyLow B' τ (W1a τ - W1b τ)
-            (fun Y U => Fma τ Y U - Fmb τ Y U) -
+            (fun Y U ↦ Fma τ Y U - Fmb τ Y U) -
           cL / B'.eps Q δ τ * B'.YkLamNorm Q Wt τ P.ν (2 * P.k + 2) P.etaLow
-            (fun Y U => Fma τ Y U - Fmb τ Y U) ^ 2 +
+            (fun Y U ↦ Fma τ Y U - Fmb τ Y U) ^ 2 +
           KL * ((B'.eps Q δ τ)⁻¹ *
               (B'.YkLamNorm Q Wt τ P.ν (2 * P.k + 2) (etaBar B.r) (Fma τ) ^ 2 +
                 B'.YkLamNorm Q Wt τ P.ν (2 * P.k + 2) (etaBar B.r) (Fmb τ) ^ 2) +
             (B'.eps Q δ τ) ^ (1 / 3 - 4 * ell)) *
-            (H.energyLow B' τ (W1a τ - W1b τ) (fun Y U => Fma τ Y U - Fmb τ Y U) +
+            (H.energyLow B' τ (W1a τ - W1b τ) (fun Y U ↦ Fma τ Y U - Fmb τ Y U) +
               H.X (2 * P.k + 6) P.etaLow (H.A2 Wa τ - H.A2 Wb τ) ^ 2) +
           KL * (B'.eps Q δ τ) ^ (-(2 * ell)) *
             (H.X (2 * P.k) P.etaLow (W1a τ - W1b τ) ^ 2 +
@@ -309,49 +309,49 @@ theorem prop96_bs (hQ : TransportAdmissible Q B.r)
     · rw [hKb]; linarith
     · rw [hKb]; linarith
   choose! dE hdE using hlowτ
-  choose! dX hdX using fun τ (hτ : 0 < τ) =>
+  choose! dX hdX using fun τ (hτ : 0 < τ) ↦
     hmix δ hδ hδX' hR Wa Wb W1a W1b Fma Fmb hD τ hτ
   have hbarτ : ∀ (Wh W1 : ℝ → MacroField) (Fm : ℝ → PhaseFn), IsMacroFamily (etaBar B.r) Wh →
       (∀ τ, 0 ≤ τ → H.X (2 * P.k) P.etaLow (Wh τ) < (B'.eps Q δ τ) ^ (2 / 3 : ℝ)) →
       H.IsSystem B' δ Wh W1 Fm → (∀ τ, 0 ≤ τ → H.BootAt B' δ Wh W1 Fm τ) →
-      ∀ τ, 0 < τ → ∃ D, HasDerivAt (fun σ => H.energyBar B' σ (W1 σ + H.A2 Wh σ) (Fm σ)) D τ ∧
+      ∀ τ, 0 < τ → ∃ D, HasDerivAt (fun σ ↦ H.energyBar B' σ (W1 σ + H.A2 Wh σ) (Fm σ)) D τ ∧
         D ≤ -cB * ((B'.eps Q δ τ)⁻¹ *
             B'.YkLamNorm Q Wt τ P.ν (2 * P.k + 2) (etaBar B.r) (Fm τ) ^ 2) +
           CB * (B'.eps Q δ τ) ^ (1 / 2 : ℝ) + CB * B'.Rs τ ^ (-B.r + 1) * δ ^ (2 * ell) :=
-    fun Wh W1 Fm hWh hball hsys hboot τ hτ =>
+    fun Wh W1 Fm hWh hball hsys hboot τ hτ ↦
       hbar δ hδ hδB' hR Wh hWh hball (τ + 1) W1 Fm (hsys.isSystemOn H (τ + 1)) τ
         ⟨hτ, by linarith⟩ (hboot τ hτ.le)
-  choose! dA hdA using hbarτ Wa W1a Fma hWa hba hsa (fun τ hτ => (Sa τ hτ).2.2.2.2)
-  choose! dB hdB using hbarτ Wb W1b Fmb hWb hbb hsb (fun τ hτ => (Sb τ hτ).2.2.2.2)
+  choose! dA hdA using hbarτ Wa W1a Fma hWa hba hsa (fun τ hτ ↦ (Sa τ hτ).2.2.2.2)
+  choose! dB hdB using hbarτ Wb W1b Fmb hWb hbb hsb (fun τ hτ ↦ (Sb τ hτ).2.2.2.2)
   -- the mixed energy and the Lyapunov function
   set w := omega Q.γ B.r with hwdef
-  set ED : ℝ → ℝ := fun σ => H.energyLow B' σ (W1a σ - W1b σ)
-    (fun Y U => Fma σ Y U - Fmb σ Y U) with hED
-  set xf : ℝ → ℝ := fun σ => H.X (2 * P.k) η (W1a σ - W1b σ) with hxf
-  set Em : ℝ → ℝ := fun σ => (B'.eps Q δ σ) ^ (-1 : ℝ) * ED σ +
+  set ED : ℝ → ℝ := fun σ ↦ H.energyLow B' σ (W1a σ - W1b σ)
+    (fun Y U ↦ Fma σ Y U - Fmb σ Y U) with hED
+  set xf : ℝ → ℝ := fun σ ↦ H.X (2 * P.k) η (W1a σ - W1b σ) with hxf
+  set Em : ℝ → ℝ := fun σ ↦ (B'.eps Q δ σ) ^ (-1 : ℝ) * ED σ +
     (B'.eps Q δ σ) ^ (-(4 / 3 : ℝ)) * xf σ ^ 2 with hEm
-  set Em' : ℝ → ℝ := fun σ => (B'.eps Q δ σ) ^ (-1 : ℝ) * dE σ +
+  set Em' : ℝ → ℝ := fun σ ↦ (B'.eps Q δ σ) ^ (-1 : ℝ) * dE σ +
     w * ((B'.eps Q δ σ) ^ (-1 : ℝ) * ED σ) + (B'.eps Q δ σ) ^ (-(4 / 3 : ℝ)) * dX σ +
     4 / 3 * w * ((B'.eps Q δ σ) ^ (-(4 / 3 : ℝ)) * xf σ ^ 2) with hEm'
   set A1 := 2 * CB / cB with hA1
   set A2 := 2 * CB * δ ^ (2 * ell) / cB with hA2
-  set Ψ : ℝ → ℝ := fun σ => -(cB⁻¹ * (H.energyBar B' σ (W1a σ + H.A2 Wa σ) (Fma σ) +
+  set Ψ : ℝ → ℝ := fun σ ↦ -(cB⁻¹ * (H.energyBar B' σ (W1a σ + H.A2 Wa σ) (Fma σ) +
     H.energyBar B' σ (W1b σ + H.A2 Wb σ) (Fmb σ))) + phiPrim_df B' Q δ A1 A2 1 σ with hΨ
-  set Ψ' : ℝ → ℝ := fun σ => -(cB⁻¹ * (dA σ + dB σ)) +
+  set Ψ' : ℝ → ℝ := fun σ ↦ -(cB⁻¹ * (dA σ + dB σ)) +
     (A1 * (B'.eps Q δ σ) ^ (1 / 2 : ℝ) + A2 * B'.Rs σ ^ (-B'.r + 1) +
       1 * (B'.eps Q δ σ) ^ (1 / 3 - 4 * ell)) with hΨ'
   set t := s + 1 with ht
-  have hloc : IsMacroFamilyLoc η (fun τ => W1a τ - W1b τ) := hD.loc.mono_eta hηl
+  have hloc : IsMacroFamilyLoc η (fun τ ↦ W1a τ - W1b τ) := hD.loc.mono_eta hηl
   have hxf2 : ∀ σ, xf σ ^ 2 = XnInner Wt (2 * P.k) η (H.ϖ (2 * P.k) η)
-      (W1a σ - W1b σ) (W1a σ - W1b σ) := fun σ => H.X_sq_bs _ _ _
-  have hcx : Continuous fun σ => xf σ ^ 2 := by
-    rw [show (fun σ => xf σ ^ 2) = fun σ => XnInner Wt (2 * P.k) η (H.ϖ (2 * P.k) η)
+      (W1a σ - W1b σ) (W1a σ - W1b σ) := fun σ ↦ H.X_sq_bs _ _ _
+  have hcx : Continuous fun σ ↦ xf σ ^ 2 := by
+    rw [show (fun σ ↦ xf σ ^ 2) = fun σ ↦ XnInner Wt (2 * P.k) η (H.ϖ (2 * P.k) η)
       (W1a σ - W1b σ) (W1a σ - W1b σ) from funext hxf2]
-    exact continuous_iff_continuousAt.2 fun τ =>
+    exact continuous_iff_continuousAt.2 fun τ ↦
       (hasDerivAt_XnInner_even Wt P.k _ hloc τ).continuousAt
   have hcED : ContinuousOn ED (Ici 0) := by
     refine ContinuousOn.add (Continuous.continuousOn ?_) ?_
-    · exact continuous_const.mul (continuous_iff_continuousAt.2 fun τ =>
+    · exact continuous_const.mul (continuous_iff_continuousAt.2 fun τ ↦
         (H.hasDerivAt_ZNormSq_bs hloc τ).continuousAt)
     · exact continuousOn_YkNorm_sq_bs (hD.regular.mono_bs hηl) B' P.ν_pos _
   have hcEm : ContinuousOn Em (Icc 0 t) := by
@@ -362,7 +362,7 @@ theorem prop96_bs (hQ : TransportAdmissible Q B.r)
     have ha := (H.boot_continuous_bs hB hWa (hsa.isSystemOn H t)).2.2
     have hb := (H.boot_continuous_bs hB hWb (hsb.isSystemOn H t)).2.2
     refine (((ha.add hb).const_smul cB⁻¹).neg.mono Icc_subset_Ici_self).add ?_
-    exact (continuous_iff_continuousAt.2 fun τ =>
+    exact (continuous_iff_continuousAt.2 fun τ ↦
       (hasDerivAt_phiPrim_df B' Q hδ hω A1 A2 1 τ).continuousAt).continuousOn
   have hrr' : omega Q.γ B'.r = w := rfl
   -- the derivatives
@@ -438,7 +438,7 @@ theorem prop96_bs (hQ : TransportAdmissible Q B.r)
     have hEm0 : 0 ≤ Em τ + M ^ 2 := by
       rw [hEmτ]
       have hEn := H.energyLow_nonneg_bs B' τ (W1a τ - W1b τ)
-        (fun Y U => Fma τ Y U - Fmb τ Y U)
+        (fun Y U ↦ Fma τ Y U - Fmb τ Y U)
       have hq := Real.rpow_nonneg hε0.le (-(4 / 3 : ℝ))
       have h1 : 0 ≤ (B'.eps Q δ τ)⁻¹ * ED τ := mul_nonneg (inv_nonneg.2 hε0.le) hEn
       have h2 : 0 ≤ (B'.eps Q δ τ) ^ (-(4 / 3 : ℝ)) * xf τ ^ 2 := mul_nonneg hq (sq_nonneg _)
@@ -447,7 +447,7 @@ theorem prop96_bs (hQ : TransportAdmissible Q B.r)
     exact hem.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hGΨ hKt0) hEm0)
   -- `E_mix(0) = 0`
   have h0W : W1a 0 - W1b 0 = 0 := by rw [hW0, sub_self]
-  have h0F : (fun Y U => Fma 0 Y U - Fmb 0 Y U) = (0 : PhaseFn) := by
+  have h0F : (fun Y U ↦ Fma 0 Y U - Fmb 0 Y U) = (0 : PhaseFn) := by
     funext Y U; rw [hF0]; simp
   have hED0 : ED 0 = 0 := by
     simp only [hED]; rw [h0W, h0F]; exact H.energyLow_zero_df B' 0

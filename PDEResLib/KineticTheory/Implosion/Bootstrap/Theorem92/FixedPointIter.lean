@@ -40,27 +40,27 @@ theorem lapIter_zero_fpi {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] 
 
 /-- `‖0‖_{Xⁿ_η} = 0` at every order. -/
 theorem XnNorm_zero_fpi (Wt : SpatialWeight) (n : ℕ) (η ϖ : ℝ) : XnNorm Wt n η ϖ 0 = 0 := by
-  have h1 : (fun Y => ((0 : MacroField) Y).1) = (0 : Vel 3 → Vel 3) := rfl
-  have h2 : (fun Y => ((0 : MacroField) Y).2.1) = (0 : Vel 3 → ℝ) := rfl
-  have h3 : (fun Y => ((0 : MacroField) Y).2.2) = (0 : Vel 3 → ℝ) := rfl
+  have h1 : (fun Y ↦ ((0 : MacroField) Y).1) = (0 : Vel 3 → Vel 3) := rfl
+  have h2 : (fun Y ↦ ((0 : MacroField) Y).2.1) = (0 : Vel 3 → ℝ) := rfl
+  have h3 : (fun Y ↦ ((0 : MacroField) Y).2.2) = (0 : Vel 3 → ℝ) := rfl
   have hT : ∀ X, topPair n 0 0 X = 0 := by
     intro X
     unfold topPair macroPair
     rw [h1, h2, h3]
     split_ifs <;> simp [lapIter_zero_fpi]
-  have hM : ∀ X, macroPair id id (0 : MacroField) 0 X = 0 := fun X => by simp [macroPair]
+  have hM : ∀ X, macroPair id id (0 : MacroField) 0 X = 0 := fun X ↦ by simp [macroPair]
   rw [XnNorm, XnInner]
   simp [hT, hM]
 
 theorem iterDtW_zero_fpi (j : ℕ) (s : ℝ) : iterDtW j (0 : ℝ → MacroField) s = 0 := by
   funext X
   simp only [iterDtW, Pi.zero_apply]
-  rw [show (fun _ : ℝ => (0 : Vel 3 × ℝ × ℝ)) = fun _ => 0 from rfl, iteratedDeriv_const]
+  rw [show (fun _ : ℝ ↦ (0 : Vel 3 × ℝ × ℝ)) = fun _ ↦ 0 from rfl, iteratedDeriv_const]
   split_ifs <;> rfl
 
 theorem isMacroFamily_zero_fpi (η : ℝ) : IsMacroFamily η (0 : ℝ → MacroField) := by
-  refine ⟨contDiff_const, fun s => ⟨isMacroRegular_zero_df η, fun R X => ?_⟩,
-    fun j s _ => ?_⟩
+  refine ⟨contDiff_const, fun s ↦ ⟨isMacroRegular_zero_df η, fun R X ↦ ?_⟩,
+    fun j s _ ↦ ?_⟩
   · simp only [Pi.zero_apply]
     exact Prod.ext (by simp) (Prod.ext rfl rfl)
   · rw [iterDtW_zero_fpi]; exact isMacroRegular_zero_df η
@@ -78,7 +78,7 @@ def AdmissibleInput (δ : ℝ) (hR : 1 ≤ δ ^ (-ellR Q.γ B.r)) (Cb : ℕ → 
 
 theorem admissibleInput_zero_fpi {δ : ℝ} (hδ : 0 < δ) (hR : 1 ≤ δ ^ (-ellR Q.γ B.r))
     {Cb : ℕ → ℕ → ℝ → ℝ} (hCb : ∀ n j T, 0 ≤ Cb n j T) : H.AdmissibleInput δ hR Cb 0 := by
-  refine ⟨isMacroFamily_zero_fpi _, fun s _ => ?_, fun n j T s _ => ?_⟩
+  refine ⟨isMacroFamily_zero_fpi _, fun s _ ↦ ?_, fun n j T s _ ↦ ?_⟩
   · have h0 : H.X (2 * P.k) P.etaLow ((0 : ℝ → MacroField) s) = 0 := XnNorm_zero_fpi _ _ _ _
     rw [h0]
     exact Real.rpow_pos_of_pos (mul_pos hδ (Real.exp_pos _)) _
@@ -163,7 +163,7 @@ theorem exists_fpContext (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstim
     linarith
   have hδp : 0 ≤ δ ^ ell := Real.rpow_nonneg hδ.le _
   refine ⟨Cb, C' * δ ^ ell, ⟨hδ, mul_nonneg hC'.le hδp, hθ, hCb0, hsmall,
-    fun W1hat hW => hsol W1hat hW.1 hW.2.1 hW.2.2, ?_, ?_⟩⟩
+    fun W1hat hW ↦ hsol W1hat hW.1 hW.2.1 hW.2.2, ?_, ?_⟩⟩
   · intro W1hat hW hball W1 Fm hsys h0 hF0 s hs
     have hinit : H.InitialSmall B' δ (W1 0) (Fm 0) := by rw [h0, hF0]; exact hsmall
     obtain ⟨-, hX, -⟩ := hinv δ hδ hδa' hR W1hat hW hball (s + 1) W1 Fm
@@ -199,7 +199,7 @@ theorem FPContext.admissible_output {δ : ℝ} {hR : 1 ≤ δ ^ (-ellR Q.γ B.r)
     {W1hat W1 : ℝ → MacroField} {Fm : ℝ → PhaseFn} (hin : H.AdmissibleInput δ hR Cb W1hat)
     (hsys : H.IsSystem (B.atScale Q δ hR) δ W1hat W1 Fm) (h0 : W1 0 = W1in) (hF0 : Fm 0 = Fmin)
     (hb : H.SolutionBounds (B.atScale Q δ hR) Cb W1 Fm) : H.AdmissibleInput δ hR Cb W1 := by
-  refine ⟨hsys.1, fun s hs => ?_, hb.inputBounds H⟩
+  refine ⟨hsys.1, fun s hs ↦ ?_, hb.inputBounds H⟩
   have hε : 0 < ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ) :=
     Real.rpow_pos_of_pos (mul_pos ctx.δ_pos (Real.exp_pos _)) _
   calc H.X (2 * P.k) P.etaLow (W1 s) ≤ θ * ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ) :=
@@ -213,24 +213,24 @@ theorem FPContext.exists_iter {δ : ℝ} {hR : 1 ≤ δ ^ (-ellR Q.γ B.r)} {W1i
   set S := {W : ℝ → MacroField // H.AdmissibleInput δ hR Cb W}
   have hstep : ∀ W : S, ∃ p : (ℝ → MacroField) × (ℝ → PhaseFn),
       H.IsSystem (B.atScale Q δ hR) δ W.1 p.1 p.2 ∧ p.1 0 = W1in ∧ p.2 0 = Fmin ∧
-        H.SolutionBounds (B.atScale Q δ hR) Cb p.1 p.2 := fun W => by
+        H.SolutionBounds (B.atScale Q δ hR) Cb p.1 p.2 := fun W ↦ by
     obtain ⟨W1, Fm, h⟩ := ctx.solve W.1 W.2
     exact ⟨(W1, Fm), h⟩
   choose out hout using hstep
-  let next : S → S := fun W =>
+  let next : S → S := fun W ↦
     ⟨(out W).1, ctx.admissible_output W.2 (hout W).1 (hout W).2.1 (hout W).2.2.1
       (hout W).2.2.2⟩
-  let seq : ℕ → S := fun n => Nat.rec ⟨0, admissibleInput_zero_fpi H ctx.δ_pos hR
-    ctx.Cb_nonneg⟩ (fun _ W => next W) n
-  have hseq : ∀ n, seq (n + 1) = next (seq n) := fun n => rfl
-  set Wf : ℕ → ℝ → MacroField := fun n => (seq n).1
-  set Ff : ℕ → ℝ → PhaseFn := fun n => Nat.casesOn n 0 fun m => (out (seq m)).2
-  have hW1 : ∀ n, Wf (n + 1) = (out (seq n)).1 := fun n => by
+  let seq : ℕ → S := fun n ↦ Nat.rec ⟨0, admissibleInput_zero_fpi H ctx.δ_pos hR
+    ctx.Cb_nonneg⟩ (fun _ W ↦ next W) n
+  have hseq : ∀ n, seq (n + 1) = next (seq n) := fun n ↦ rfl
+  set Wf : ℕ → ℝ → MacroField := fun n ↦ (seq n).1
+  set Ff : ℕ → ℝ → PhaseFn := fun n ↦ Nat.casesOn n 0 fun m ↦ (out (seq m)).2
+  have hW1 : ∀ n, Wf (n + 1) = (out (seq n)).1 := fun n ↦ by
     simp only [Wf, hseq]
     rfl
   have hsys : ∀ n, H.IsSystem (B.atScale Q δ hR) δ (Wf n) (Wf (n + 1)) (Ff (n + 1)) ∧
       Wf (n + 1) 0 = W1in ∧ Ff (n + 1) 0 = Fmin ∧
-      H.SolutionBounds (B.atScale Q δ hR) Cb (Wf (n + 1)) (Ff (n + 1)) := fun n => by
+      H.SolutionBounds (B.atScale Q δ hR) Cb (Wf (n + 1)) (Ff (n + 1)) := fun n ↦ by
     rw [hW1]; exact hout (seq n)
   have hball : ∀ n s, 0 ≤ s → H.X (2 * P.k) P.etaLow (Wf n s) ≤
       θ * ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ) := by
@@ -266,7 +266,7 @@ theorem FPContext.exists_iter {δ : ℝ} {hR : 1 ≤ δ ^ (-ellR Q.γ B.r)} {W1i
       calc H.X (2 * P.k) P.etaLow (Wf (m + 1 + 1) s - Wf (m + 1) s)
           ≤ (1 / 2) ^ m / 2 * ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ) := h
         _ = _ := by rw [pow_succ]; ring
-  exact ⟨⟨Wf, Ff, rfl, fun n => (seq n).2, hball, hsys, hcontr⟩⟩
+  exact ⟨⟨Wf, Ff, rfl, fun n ↦ (seq n).2, hball, hsys, hcontr⟩⟩
 
 end MacroStability
 

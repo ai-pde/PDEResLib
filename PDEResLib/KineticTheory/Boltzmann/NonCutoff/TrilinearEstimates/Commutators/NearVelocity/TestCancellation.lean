@@ -52,7 +52,7 @@ private theorem cos_half_rpow_sub_one_bounds {p θ : ℝ}
 
 private theorem cancellationIntegrand_power {γ r θ : ℝ} (b : ℝ → ℝ)
     (hr : 0 ≤ r) (hθ : θ ∈ Ioc 0 (Real.pi / 2)) :
-    cancellationIntegrand 3 (fun u t => u ^ γ * b t) r θ =
+    cancellationIntegrand 3 (fun u t ↦ u ^ γ * b t) r θ =
       r ^ γ * (Real.sin θ *
         (Real.cos (θ / 2) ^ (-(γ + 3)) - 1) * b (Real.cos θ)) := by
   have hc : 0 < Real.cos (θ / 2) := Real.cos_pos_of_mem_Ioo
@@ -70,16 +70,16 @@ theorem exists_enorm_cancellationKernel_power_le
     {J : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0} (ht : HasAngularTailBound J s C)
     (hs : s < 1) (hγ : -3 ≤ γ) (hγ' : γ ≤ -1) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ ε ≥ 0, ∀ r ≥ 0,
-      ‖cancellationKernel 3 (fun u t => u ^ γ * J.ang t) ε r‖ₑ ≤
+      ‖cancellationKernel 3 (fun u t ↦ u ^ γ * J.ang t) ε r‖ₑ ≤
         D * ENNReal.ofReal (r ^ γ) := by
   let A := (C : ℝ≥0∞) * ENNReal.ofReal (2 / (2 - 2 * s) * (Real.pi / 2) ^ (2 - 2 * s))
   let S := ENNReal.ofReal (UnitSphereArea.unitSphereArea (3 - 1))
-  refine ⟨S * A, by finiteness, fun ε hε r hr => ?_⟩
+  refine ⟨S * A, by finiteness, fun ε hε r hr ↦ ?_⟩
   let G (θ : ℝ) := ENNReal.ofReal (θ ^ (2 : ℝ)) *
     ENNReal.ofReal (Real.sin θ ^ (3 - 2) * J.ang (Real.cos θ))
   have hG : Measurable G := by
     unfold G
-    exact (by fun_prop : Measurable fun θ : ℝ => θ ^ (2 : ℝ)).ennreal_ofReal.mul
+    exact (by fun_prop : Measurable fun θ : ℝ ↦ θ ^ (2 : ℝ)).ennreal_ofReal.mul
       ((Real.continuous_sin.measurable.pow_const _).mul
         (ht.measurable_ang.comp Real.continuous_cos.measurable)).ennreal_ofReal
   have hm : (∫⁻ θ in Ioc 0 (Real.pi / 2), G θ) ≤ A :=
@@ -89,7 +89,7 @@ theorem exists_enorm_cancellationKernel_power_le
     Real.norm_of_nonneg (UnitSphereArea.unitSphereArea_nonneg _)]
   change S * _ ≤ _
   have hpt (θ : ℝ) (hθ : θ ∈ Ioc ε (Real.pi / 2)) :
-      ‖cancellationIntegrand 3 (fun u t => u ^ γ * J.ang t) r θ‖ₑ ≤
+      ‖cancellationIntegrand 3 (fun u t ↦ u ^ γ * J.ang t) r θ‖ₑ ≤
         ENNReal.ofReal (r ^ γ) * G θ := by
     have hθ' : θ ∈ Ioc 0 (Real.pi / 2) := ⟨hε.trans_lt hθ.1, hθ.2⟩
     obtain ⟨h₀, h₁⟩ := cos_half_rpow_sub_one_bounds (p := γ + 3) (by linarith)
@@ -110,7 +110,7 @@ theorem exists_enorm_cancellationKernel_power_le
         _ = _ := by ring)
   calc
     _ ≤ S * ∫⁻ θ in Ioc ε (Real.pi / 2),
-          ‖cancellationIntegrand 3 (fun u t => u ^ γ * J.ang t) r θ‖ₑ :=
+          ‖cancellationIntegrand 3 (fun u t ↦ u ^ γ * J.ang t) r θ‖ₑ :=
       mul_le_mul_right (enorm_integral_le_lintegral_enorm _) _
     _ ≤ S * ∫⁻ θ in Ioc ε (Real.pi / 2), ENNReal.ofReal (r ^ γ) * G θ :=
       mul_le_mul_right (lintegral_mono_ae (ae_restrict_mem measurableSet_Ioc |>.mono hpt)) _

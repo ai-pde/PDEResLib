@@ -24,7 +24,7 @@ theorem weightedModeMoment_speed (ξ : Vel 3) (p : ℝ) (hp : p ≤ 0)
 included in the Gaussian moments. -/
 def guoWeightedTransportRows (ξ : Vel 3) (δ p : ℝ) : VelocityMode →L[ℝ] VelocityMode :=
   let V := guoVelocityInteractionOf
-    (fun i => weightedModeMoment p (modeSpeedSchwartz ξ (macroMomentDual i))) ξ δ
+    (fun i ↦ weightedModeMoment p (modeSpeedSchwartz ξ (macroMomentDual i))) ξ δ
   (WithLp.prodContinuousLinearEquiv 2 ℝ ModeVelocity ModeVelocity).symm.toContinuousLinearMap.comp
     ((V.comp (WithLp.fstL 2 ℝ ModeVelocity ModeVelocity)).prod
       (V.comp (WithLp.sndL 2 ℝ ModeVelocity ModeVelocity)))
@@ -36,11 +36,11 @@ theorem guoWeightedTransportRows_apply (ξ : Vel 3) (δ p : ℝ) (hp : p ≤ 0)
   let x : (modeSpeedOp ξ).domain := ⟨(f : VelocityMode).fst, f.property.1⟩
   let y : (modeSpeedOp ξ).domain := ⟨(f : VelocityMode).snd, f.property.2⟩
   let V := guoVelocityInteractionOf
-    (fun i => weightedModeMoment p (modeSpeedSchwartz ξ (macroMomentDual i))) ξ δ
+    (fun i ↦ weightedModeMoment p (modeSpeedSchwartz ξ (macroMomentDual i))) ξ δ
   have h (g : (modeSpeedOp ξ).domain) :
       V (modeVelocityWeight p hp g) = guoVelocityInteraction ξ δ (modeSpeedOp ξ g) :=
     guoVelocityInteractionOf_apply_eq
-      (fun i => weightedModeMoment_speed ξ p hp (macroMomentDual i) g) ξ δ
+      (fun i ↦ weightedModeMoment_speed ξ p hp (macroMomentDual i) g) ξ δ
   rw [guoModeInteraction_apply]
   change WithLp.toLp 2 (V (modeVelocityWeight p hp x), V (modeVelocityWeight p hp y)) =
     WithLp.toLp 2 (guoVelocityInteraction ξ δ (modeSpeedOp ξ x),
@@ -100,7 +100,7 @@ theorem exists_guoModeTransportCoupling_le (ξ : Vel 3) (δ p : ℝ) (hp : p ≤
   let P := modeMacroSpace.starProjection
   let R := guoWeightedTransportRows ξ δ p
   let S := weightedMacroProjectionTransport ξ p
-  refine ⟨‖R‖ + (‖C‖ + ‖B‖) * ‖S‖, by positivity, fun f => ?_⟩
+  refine ⟨‖R‖ + (‖C‖ + ‖B‖) * ‖S‖, by positivity, fun f ↦ ?_⟩
   dsimp only
   let z : (modeTransport ξ).domain :=
     f - ⟨P f, modeMacroSpace_le_transportDomain ξ (modeMacroSpace.starProjection_apply_mem f)⟩

@@ -67,7 +67,7 @@ def pd {n m : ℕ} (k : Fin n) (U : Sp n → St m) (x : Sp n) : St m :=
 (`PDEResLib.fderiv_fderiv_apply_comm`). -/
 theorem pd_pd_comm {n m : ℕ} {U : Sp n → St m} (hU : ContDiff ℝ 2 U) (i j : Fin n) :
     pd i (pd j U) = pd j (pd i U) :=
-  funext fun _ => PDEResLib.fderiv_fderiv_apply_comm hU.contDiffAt _ _
+  funext fun _ ↦ PDEResLib.fderiv_fderiv_apply_comm hU.contDiffAt _ _
 
 /-- Smooth compactly supported functions. -/
 def IsTest {n m : ℕ} (U : Sp n → St m) : Prop := ContDiff ℝ ∞ U ∧ HasCompactSupport U
@@ -96,9 +96,9 @@ def adjoint : SymmetricSystem n m where
     refine ContDiff.sub ?_ ?_
     · have := (starL' ℝ : (St m →L[ℂ] St m) ≃L[ℝ] _).contDiff.comp S.contDiff_B
       simpa [Function.comp_def, ContinuousLinearMap.star_eq_adjoint] using this
-    · exact ContDiff.sum fun k _ =>
+    · exact ContDiff.sum fun k _ ↦
         ((S.contDiff_A k).fderiv_right le_rfl).clm_apply contDiff_const
-  isSelfAdjoint_A k x := ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.2 fun u v => by
+  isSelfAdjoint_A k x := ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.2 fun u v ↦ by
     simpa [inner_neg_left, inner_neg_right] using
       ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1 (S.isSelfAdjoint_A k x) u v
 
@@ -113,15 +113,15 @@ theorem Regular.norm_divA_le {C : ℝ} (h : S.Regular C) (x : Sp n) : ‖S.divA 
   unfold divA
   refine (norm_sum_le _ _).trans ?_
   calc ∑ k, ‖fderiv ℝ (S.A k) x (EuclideanSpace.single k 1)‖
-      ≤ ∑ _k : Fin n, C := Finset.sum_le_sum fun k _ =>
+      ≤ ∑ _k : Fin n, C := Finset.sum_le_sum fun k _ ↦
         ((fderiv ℝ (S.A k) x).le_opNorm _).trans (by
           simpa using h.fderiv_A_le k x)
     _ = n * C := by simp
 
 theorem Regular.adjoint {C : ℝ} (h : S.Regular C) : S.adjoint.Regular ((n + 1) * C) := by
   have hC := h.nonneg
-  refine ⟨by positivity, fun k x => ?_, fun x => ?_⟩
-  · change ‖fderiv ℝ (fun y => -S.A k y) x‖ ≤ _
+  refine ⟨by positivity, fun k x ↦ ?_, fun x ↦ ?_⟩
+  · change ‖fderiv ℝ (fun y ↦ -S.A k y) x‖ ≤ _
     rw [fderiv_fun_neg]
     refine (norm_neg (fderiv ℝ (S.A k) x)).le.trans ((h.fderiv_A_le k x).trans ?_)
     nlinarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
@@ -140,8 +140,8 @@ def testToLp {n m : ℕ} {U : Sp n → St m} (hU : IsTest U) : L2 n m := hU.memL
 
 /-- `x ↦ T x (u x)` is smooth over `ℝ` for smooth `ℂ`-linear `T` and smooth `u`. -/
 theorem contDiff_clm_apply_complex {n m : ℕ} {T : Sp n → St m →L[ℂ] St m} {u : Sp n → St m}
-    (hT : ContDiff ℝ ∞ T) (hu : ContDiff ℝ ∞ u) : ContDiff ℝ ∞ (fun x => T x (u x)) := by
-  have hT' : ContDiff ℝ ∞ (fun x => (T x).restrictScalars ℝ : Sp n → St m →L[ℝ] St m) :=
+    (hT : ContDiff ℝ ∞ T) (hu : ContDiff ℝ ∞ u) : ContDiff ℝ ∞ (fun x ↦ T x (u x)) := by
+  have hT' : ContDiff ℝ ∞ (fun x ↦ (T x).restrictScalars ℝ : Sp n → St m →L[ℝ] St m) :=
     (ContinuousLinearMap.restrictScalarsL ℂ (St m) (St m) ℝ ℝ).contDiff.comp hT
   exact hT'.clm_apply hu
 
@@ -152,13 +152,13 @@ theorem IsTest.contDiff_pd {n m : ℕ} {U : Sp n → St m} (hU : IsTest U) (k : 
 theorem pd_eq_zero_of_notMem_tsupport {n m : ℕ} {U : Sp n → St m} {x : Sp n}
     (hx : x ∉ tsupport U) (k : Fin n) : pd k U x = 0 := by
   have : fderiv ℝ U x = 0 :=
-    image_eq_zero_of_notMem_tsupport fun h => hx (tsupport_fderiv_subset ℝ h)
+    image_eq_zero_of_notMem_tsupport fun h ↦ hx (tsupport_fderiv_subset ℝ h)
   simp [pd, this]
 
 theorem IsTest.op {n m : ℕ} (S : SymmetricSystem n m) {U : Sp n → St m} (hU : IsTest U) :
     IsTest (S.op U) := by
-  refine ⟨?_, hU.2.mono' fun x hx => ?_⟩
-  · refine (ContDiff.add (ContDiff.sum fun k _ => ?_) ?_).neg
+  refine ⟨?_, hU.2.mono' fun x hx ↦ ?_⟩
+  · refine (ContDiff.add (ContDiff.sum fun k _ ↦ ?_) ?_).neg
     · exact contDiff_clm_apply_complex (S.contDiff_A k) (hU.contDiff_pd k)
     · exact contDiff_clm_apply_complex S.contDiff_B hU.1
   · by_contra h
@@ -252,7 +252,7 @@ representative is unique). -/
 def preOp : L2 n m →ₗ.[ℂ] L2 n m where
   domain := testDomain n m
   toFun :=
-    { toFun := fun f => by
+    { toFun := fun f ↦ by
         classical
         exact testToLp (IsTest.op S f.2.choose_spec.choose)
       map_add' := by

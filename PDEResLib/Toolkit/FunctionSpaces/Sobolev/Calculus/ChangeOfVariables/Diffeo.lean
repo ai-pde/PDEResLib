@@ -82,7 +82,7 @@ theorem _root_.MeasureTheory.LocallyIntegrableOn.comp_of_map_le {g : E' → G}
   have hΦK := hΦ.mono hKU
   have hK' : IsCompact (Φ '' K) := hK.image_of_continuousOn hΦK
   have hgK : IntegrableOn g (Φ '' K) μ' :=
-    hg.integrableOn_compact_subset (image_subset_iff.2 fun x hx => hmaps (hKU hx)) hK'
+    hg.integrableOn_compact_subset (image_subset_iff.2 fun x hx ↦ hmaps (hKU hx)) hK'
   exact memLp_one_iff_integrable.1 ((memLp_one_iff_integrable.2 hgK).comp_of_map_le
     (hΦK.aemeasurable hK.measurableSet) (map_restrict_le_smul_restrict_image hK hΦK hdK) hC)
 
@@ -96,13 +96,13 @@ theorem tendsto_lintegral_normed_convolution_comp_sub {g : E' → G}
     (hg : LocallyIntegrableOn g V μ') {K : Set E} (hK : IsCompact K) (hΦ : ContinuousOn Φ K)
     (hKV : MapsTo Φ K V) {C : ℝ≥0∞} (hC : C ≠ ⊤)
     (hdom : (μ.restrict K).map Φ ≤ C • μ'.restrict (Φ '' K)) :
-    Tendsto (fun n : ℕ => ∫⁻ x in K, ‖((bumpOfRadius E' (1 / ((n : ℝ) + 1))).normed μ'
+    Tendsto (fun n : ℕ ↦ ∫⁻ x in K, ‖((bumpOfRadius E' (1 / ((n : ℝ) + 1))).normed μ'
       ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] g) (Φ x) - g (Φ x)‖ₑ ∂μ) atTop (𝓝 0) := by
-  set φ : ℕ → ContDiffBump (0 : E') := fun n => bumpOfRadius E' (1 / ((n : ℝ) + 1))
-  have hφ : Tendsto (fun n => (φ n).rOut) atTop (𝓝 0) :=
+  set φ : ℕ → ContDiffBump (0 : E') := fun n ↦ bumpOfRadius E' (1 / ((n : ℝ) + 1))
+  have hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0) :=
     (tendsto_bumpOfRadius_rOut E').comp (tendsto_nhdsWithin_iff.2
       ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ => Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
   set K' := Φ '' K
   have hK' : IsCompact K' := hK.image_of_continuousOn hΦ
   have hK'V : K' ⊆ V := image_subset_iff.2 hKV
@@ -117,10 +117,10 @@ theorem tendsto_lintegral_normed_convolution_comp_sub {g : E' → G}
   have hlim := ENNReal.Tendsto.const_mul hconv (Or.inr hC)
   rw [mul_zero] at hlim
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
-    (Eventually.of_forall fun _ => zero_le) ?_
+    (Eventually.of_forall fun _ ↦ zero_le) ?_
   filter_upwards [hφ.eventually
     (hK'.eventually_subset_shrinkOpens hK'V)] with n hn
-  have hmeas : AEStronglyMeasurable (fun y => ((φ n).normed μ'
+  have hmeas : AEStronglyMeasurable (fun y ↦ ((φ n).normed μ'
       ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] g) y - g y) (μ'.restrict K') :=
     (((contDiffOn_normed_convolution (φ n) hg).continuousOn.mono
       hn).aestronglyMeasurable hK'.measurableSet).sub
@@ -146,47 +146,47 @@ is dominated by `C_K • μ'` (`C_K < ∞`). If `Du` is a weak differential of `
 theorem HasWeakFDeriv.comp_contDiffOn {u : E' → F} {Du : E' → E' →L[ℝ] F}
     (h : HasWeakFDeriv μ' V u Du) (hΦ : ContDiffOn ℝ 1 Φ U) (hmaps : MapsTo Φ U V)
     (hdom : ∀ K, IsCompact K → K ⊆ U → ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ (μ.restrict K).map Φ ≤ C • μ') :
-    HasWeakFDeriv μ U (u ∘ Φ) (fun x => (Du (Φ x)).comp (fderiv ℝ Φ x)) := by
+    HasWeakFDeriv μ U (u ∘ Φ) (fun x ↦ (Du (Φ x)).comp (fderiv ℝ Φ x)) := by
   have hc : ContinuousOn Φ U := hΦ.continuousOn
   have hDΦ : ContinuousOn (fderiv ℝ Φ) U := hΦ.continuousOn_fderiv_of_isOpen U.isOpen le_rfl
   have hu := h.locallyIntegrableOn
   have hDu := h.locallyIntegrableOn_deriv
   refine hasWeakFDeriv_of_tendsto_lintegral (hu.comp_of_map_le hc hmaps hdom)
     (locallyIntegrableOn_bilin_of_continuousOn (ContinuousLinearMap.compL ℝ E E' F).flip
-      U.isOpen hDΦ (hDu.comp_of_map_le hc hmaps hdom)) fun K hK hKU => ?_
+      U.isOpen hDΦ (hDu.comp_of_map_le hc hmaps hdom)) fun K hK hKU ↦ ?_
   obtain ⟨C, hC, hdK⟩ := hdom K hK hKU
   have hcK := hc.mono hKU
   have hdK' := map_restrict_le_smul_restrict_image hK hcK hdK
-  have hKV : MapsTo Φ K V := fun x hx => hmaps (hKU hx)
+  have hKV : MapsTo Φ K V := fun x hx ↦ hmaps (hKU hx)
   have hK' : IsCompact (Φ '' K) := hK.image_of_continuousOn hcK
   obtain ⟨δ, hδ, hK'δ⟩ := hK'.exists_subset_shrinkOpens (image_subset_iff.2 hKV)
   obtain ⟨B, hB⟩ := hK.exists_bound_of_continuousOn (hDΦ.mono hKU)
   let W : Opens E :=
     ⟨U ∩ Φ ⁻¹' shrinkOpens V δ, hc.isOpen_inter_preimage U.isOpen (shrinkOpens V δ).isOpen⟩
-  have hKW : K ⊆ W := fun x hx => ⟨hKU hx, hK'δ (mem_image_of_mem Φ hx)⟩
-  set φ : ℕ → ContDiffBump (0 : E') := fun n => bumpOfRadius E' (1 / ((n : ℝ) + 1))
-  have hφ : Tendsto (fun n => (φ n).rOut) atTop (𝓝 0) :=
+  have hKW : K ⊆ W := fun x hx ↦ ⟨hKU hx, hK'δ (mem_image_of_mem Φ hx)⟩
+  set φ : ℕ → ContDiffBump (0 : E') := fun n ↦ bumpOfRadius E' (1 / ((n : ℝ) + 1))
+  have hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0) :=
     (tendsto_bumpOfRadius_rOut E').comp (tendsto_nhdsWithin_iff.2
       ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ => Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
   have hev : ∀ᶠ n in atTop, shrinkOpens V δ ≤ shrinkOpens V (φ n).rOut :=
-    (hφ.eventually (Iio_mem_nhds hδ)).mono fun n hn => shrinkOpens_anti hn.le
-  refine ⟨W, fun n => ((φ n).normed μ' ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] u) ∘ Φ,
-    fun n => fderiv ℝ (((φ n).normed μ' ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] u) ∘ Φ),
+    (hφ.eventually (Iio_mem_nhds hδ)).mono fun n hn ↦ shrinkOpens_anti hn.le
+  refine ⟨W, fun n ↦ ((φ n).normed μ' ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] u) ∘ Φ,
+    fun n ↦ fderiv ℝ (((φ n).normed μ' ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] u) ∘ Φ),
     hKW, ?_, tendsto_lintegral_normed_convolution_comp_sub hu hK hcK hKV hC hdK', ?_⟩
   · filter_upwards [hev] with n hn
     refine hasWeakFDeriv_of_contDiffOn ?_
     exact (((contDiffOn_normed_convolution (φ n) hu).mono hn).of_le
-      (by simp)).comp (hΦ.mono inter_subset_left) fun x hx => hx.2
+      (by simp)).comp (hΦ.mono inter_subset_left) fun x hx ↦ hx.2
   · have hlim := ENNReal.Tendsto.const_mul
       (tendsto_lintegral_normed_convolution_comp_sub hDu hK hcK hKV hC hdK')
       (Or.inr (ENNReal.ofReal_ne_top (r := B)))
     rw [mul_zero] at hlim
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
-      (Eventually.of_forall fun _ => zero_le) ?_
+      (Eventually.of_forall fun _ ↦ zero_le) ?_
     filter_upwards [hev] with n hn
     rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    refine setLIntegral_mono' hK.measurableSet fun x hx => ?_
+    refine setLIntegral_mono' hK.measurableSet fun x hx ↦ ?_
     have hxδ : Φ x ∈ shrinkOpens V (φ n).rOut :=
       hn (hK'δ (mem_image_of_mem Φ hx))
     have h1 : DifferentiableAt ℝ
@@ -207,7 +207,7 @@ theorem HasWeakFDeriv.comp_contDiffOn {u : E' → F} {Du : E' → E' →L[ℝ] F
 theorem HasWeakFDeriv.weakFDeriv_comp_ae_eq {u : E' → F} {Du : E' → E' →L[ℝ] F}
     (h : HasWeakFDeriv μ' V u Du) (hΦ : ContDiffOn ℝ 1 Φ U) (hmaps : MapsTo Φ U V)
     (hdom : ∀ K, IsCompact K → K ⊆ U → ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ (μ.restrict K).map Φ ≤ C • μ') :
-    weakFDeriv μ U (u ∘ Φ) =ᵐ[μ.restrict U] fun x => (Du (Φ x)).comp (fderiv ℝ Φ x) :=
+    weakFDeriv μ U (u ∘ Φ) =ᵐ[μ.restrict U] fun x ↦ (Du (Φ x)).comp (fderiv ℝ Φ x) :=
   (h.comp_contDiffOn hΦ hmaps hdom).weakFDeriv_ae_eq
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [CompleteSpace F] [μ.IsAddHaarMeasure]
@@ -219,15 +219,15 @@ theorem eLpNorm_comp_fderiv_le {Du : E' → E' →L[ℝ] F}
     (hDΦ : AEStronglyMeasurable (fderiv ℝ Φ) (μ.restrict U))
     (hmaps : MapsTo Φ U V) {C : ℝ≥0∞} (hdom : (μ.restrict U).map Φ ≤ C • μ') {M : ℝ}
     (hM : ∀ x ∈ U, ‖fderiv ℝ Φ x‖ ≤ M) (p : ℝ≥0∞) :
-    eLpNorm (fun x => (Du (Φ x)).comp (fderiv ℝ Φ x)) p (μ.restrict U) ≤
+    eLpNorm (fun x ↦ (Du (Φ x)).comp (fderiv ℝ Φ x)) p (μ.restrict U) ≤
       ENNReal.ofReal M * (C ^ (1 / p).toReal * eLpNorm Du p (μ'.restrict V)) := by
   have hΦm := hΦ.aemeasurable (μ := μ) U.isOpen.measurableSet
-  have hDuΦ : AEStronglyMeasurable (fun x => Du (Φ x)) (μ.restrict U) :=
+  have hDuΦ : AEStronglyMeasurable (fun x ↦ Du (Φ x)) (μ.restrict U) :=
     hDu.comp_of_map_le hΦm (map_restrict_le_smul_restrict_of_mapsTo U.isOpen.measurableSet
       V.isOpen.measurableSet hΦm hmaps hdom)
   refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul
     ((ContinuousLinearMap.compL ℝ E E' F).aestronglyMeasurable_comp₂ hDuΦ hDΦ) (g := Du ∘ Φ) (c := M)
-    (ae_restrict_of_forall_mem U.isOpen.measurableSet fun x hx => ?_) p).trans ?_
+    (ae_restrict_of_forall_mem U.isOpen.measurableSet fun x hx ↦ ?_) p).trans ?_
   · calc ‖(Du (Φ x)).comp (fderiv ℝ Φ x)‖ ≤ ‖Du (Φ x)‖ * ‖fderiv ℝ Φ x‖ :=
           ContinuousLinearMap.opNorm_comp_le _ _
       _ ≤ M * ‖(Du ∘ Φ) x‖ := by
@@ -261,7 +261,7 @@ every `u` with weak differential `Du` on `V`. -/
 theorem HasWeakFDeriv.comp_of_det_ne_zero {u : E → F} {Du : E → E →L[ℝ] F}
     (h : HasWeakFDeriv μ V u Du) (hΦ : ContDiffOn ℝ 1 Φ U) (hmaps : MapsTo Φ U V)
     (hinj : InjOn Φ U) (hdet : ∀ x ∈ U, (fderiv ℝ Φ x).det ≠ 0) :
-    HasWeakFDeriv μ U (u ∘ Φ) (fun x => (Du (Φ x)).comp (fderiv ℝ Φ x)) :=
+    HasWeakFDeriv μ U (u ∘ Φ) (fun x ↦ (Du (Φ x)).comp (fderiv ℝ Φ x)) :=
   h.comp_contDiffOn hΦ hmaps (exists_map_restrict_le_smul_of_det_ne_zero hΦ hinj hdet)
 
 end Jacobian

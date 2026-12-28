@@ -33,7 +33,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- On the half-size cylinder of a `C¹` chart, `⟪-v, ν⟫` is bounded below by a positive
 constant. -/
 private theorem GraphChart.exists_inner_neg_v_outwardNormal_ge
-    (c : GraphChart (fun _ g => ContDiff ℝ 1 g) Ω) :
+    (c : GraphChart (fun _ g ↦ ContDiff ℝ 1 g) Ω) :
     ∃ M : ℝ, 0 < M ∧ ∀ x ∈ frontier Ω, x ∈ c.cylinder (c.r / 2) c.h →
       1 ≤ M * ⟪-c.v, outwardNormal Ω x⟫ := by
   set π := kerProjAlong c.ℓ c.hv
@@ -42,7 +42,7 @@ private theorem GraphChart.exists_inner_neg_v_outwardNormal_ge
     (hg.continuous_fderiv one_ne_zero).continuousOn
   refine ⟨K * ‖(π : E →L[ℝ] LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ))‖ + ‖c.ℓ‖ + 1, by
     have := (norm_nonneg _).trans (hK _ (mem_closedBall_self (by linarith [c.r_pos])))
-    positivity, fun x hx hxc => ?_⟩
+    positivity, fun x hx hxc ↦ ?_⟩
   have hπx : π x ∈ closedBall (π c.center) (c.r / 2) := by
     rw [mem_closedBall, dist_eq_norm, ← map_sub]
     exact ((c.mem_cylinder.1 hxc).1).le
@@ -72,20 +72,20 @@ theorem HasCkBoundary.exists_transversal_field (h : HasCkBoundary 1 Ω) (hb : Is
   obtain ⟨A⟩ := HasGraphBoundary.nonempty_graphAtlas h hb.isCompact_closure
   obtain ⟨ψ, hψ, hψc, hψ01, hsum, hnone, hsome⟩ := A.exists_smooth_partition isOpen_univ
     (subset_univ _)
-  choose M hM0 hM using fun i => (A.chart i).exists_inner_neg_v_outwardNormal_ge
-  refine ⟨fun x => ∑ i, (M i * ψ (some i) x) • -(A.chart i).v,
-    ContDiff.sum fun i _ => (contDiff_const.mul (hψ _)).smul contDiff_const,
-    HasCompactSupport.intro (isCompact_iUnion fun i => hψc (some i)) fun x hx => ?_,
-    fun x hx => ?_⟩
-  · refine Finset.sum_eq_zero fun i _ => ?_
-    rw [image_eq_zero_of_notMem_tsupport fun h' => hx (mem_iUnion.2 ⟨i, h'⟩), mul_zero,
+  choose M hM0 hM using fun i ↦ (A.chart i).exists_inner_neg_v_outwardNormal_ge
+  refine ⟨fun x ↦ ∑ i, (M i * ψ (some i) x) • -(A.chart i).v,
+    ContDiff.sum fun i _ ↦ (contDiff_const.mul (hψ _)).smul contDiff_const,
+    HasCompactSupport.intro (isCompact_iUnion fun i ↦ hψc (some i)) fun x hx ↦ ?_,
+    fun x hx ↦ ?_⟩
+  · refine Finset.sum_eq_zero fun i _ ↦ ?_
+    rw [image_eq_zero_of_notMem_tsupport fun h' ↦ hx (mem_iUnion.2 ⟨i, h'⟩), mul_zero,
       zero_smul]
   have hnone0 : ψ none x = 0 :=
-    image_eq_zero_of_notMem_tsupport fun h' => hx.2 (hnone h')
+    image_eq_zero_of_notMem_tsupport fun h' ↦ hx.2 (hnone h')
   have hs := hsum x (frontier_subset_closure hx)
   rw [Fintype.sum_option, hnone0, zero_add] at hs
   rw [sum_inner, ← hs]
-  refine Finset.sum_le_sum fun i _ => ?_
+  refine Finset.sum_le_sum fun i _ ↦ ?_
   rw [real_inner_smul_left]
   by_cases h0 : ψ (some i) x = 0
   · simp [h0]
@@ -104,9 +104,9 @@ omit [FiniteDimensional ℝ E] in
 private theorem norm_eq_sqrt_sum_sq {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)
     [CompleteSpace E] (L : E →L[ℝ] ℝ) : ‖L‖ = √(∑ j, L (b j) ^ 2) := by
   rw [← (InnerProductSpace.toDual ℝ E).symm.norm_map L, eq_comm, Real.sqrt_eq_iff_mul_self_eq
-    (Finset.sum_nonneg fun j _ => sq_nonneg _) (norm_nonneg _), ← real_inner_self_eq_norm_mul_norm,
+    (Finset.sum_nonneg fun j _ ↦ sq_nonneg _) (norm_nonneg _), ← real_inner_self_eq_norm_mul_norm,
     ← b.sum_inner_mul_inner]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   have e : ⟪(InnerProductSpace.toDual ℝ E).symm L, b j⟫ = L (b j) :=
     InnerProductSpace.toDual_symm_apply
   rw [e, real_inner_comm, e, sq]
@@ -130,15 +130,15 @@ theorem HasCkBoundary.exists_unit_transversal_field (h : HasCkBoundary 2 Ω) (hb
     (subset_univ _)
   set b := stdOrthonormalBasis ℝ E
   -- `N i x = ‖Dgᵢ(πᵢ x) ∘ πᵢ - ℓᵢ‖`, of class `C¹`
-  set N : A.ι → E → ℝ := fun i x =>
+  set N : A.ι → E → ℝ := fun i x ↦
     √(∑ j, (fderiv ℝ (A.chart i).g (kerProjAlong (A.chart i).ℓ (A.chart i).hv x)
       (kerProjAlong (A.chart i).ℓ (A.chart i).hv (b j)) - (A.chart i).ℓ (b j)) ^ 2)
   have hN : ∀ i x, N i x = ‖fderiv ℝ (A.chart i).g (kerProjAlong (A.chart i).ℓ (A.chart i).hv x)
       ∘L kerProjAlong (A.chart i).ℓ (A.chart i).hv - (A.chart i).ℓ‖ :=
-    fun i x => by rw [norm_eq_sqrt_sum_sq b]; rfl
-  have hg2 : ∀ i, ContDiff ℝ 2 (A.chart i).g := fun i => by exact_mod_cast (A.chart i).mem_class
-  have hNC : ∀ i, ContDiff ℝ 1 (N i) := fun i => by
-    refine ContDiff.sqrt (ContDiff.sum fun j _ => ?_) fun x => ?_
+    fun i x ↦ by rw [norm_eq_sqrt_sum_sq b]; rfl
+  have hg2 : ∀ i, ContDiff ℝ 2 (A.chart i).g := fun i ↦ by exact_mod_cast (A.chart i).mem_class
+  have hNC : ∀ i, ContDiff ℝ 1 (N i) := fun i ↦ by
+    refine ContDiff.sqrt (ContDiff.sum fun j _ ↦ ?_) fun x ↦ ?_
     · exact ((((hg2 i).fderiv_right (m := 1) (by norm_num)).comp
         (kerProjAlong (A.chart i).ℓ (A.chart i).hv).contDiff).clm_apply
         contDiff_const |>.sub contDiff_const).pow 2
@@ -146,20 +146,20 @@ theorem HasCkBoundary.exists_unit_transversal_field (h : HasCkBoundary 2 Ω) (hb
         (kerProjAlong (A.chart i).ℓ (A.chart i).hv x)))
       rw [norm_eq_sqrt_sum_sq b, Real.sqrt_pos] at h0
       exact h0.ne'
-  refine ⟨fun x => ∑ i, (ψ (some i) x * N i x) • -(A.chart i).v,
-    ContDiff.sum fun i _ => (((hψ _).of_le (by exact_mod_cast le_top)).mul (hNC i)).smul
+  refine ⟨fun x ↦ ∑ i, (ψ (some i) x * N i x) • -(A.chart i).v,
+    ContDiff.sum fun i _ ↦ (((hψ _).of_le (by exact_mod_cast le_top)).mul (hNC i)).smul
       contDiff_const,
-    HasCompactSupport.intro (isCompact_iUnion fun i => hψc (some i)) fun x hx => ?_,
-    fun x hx => ?_⟩
-  · refine Finset.sum_eq_zero fun i _ => ?_
-    rw [image_eq_zero_of_notMem_tsupport fun h' => hx (mem_iUnion.2 ⟨i, h'⟩), zero_mul,
+    HasCompactSupport.intro (isCompact_iUnion fun i ↦ hψc (some i)) fun x hx ↦ ?_,
+    fun x hx ↦ ?_⟩
+  · refine Finset.sum_eq_zero fun i _ ↦ ?_
+    rw [image_eq_zero_of_notMem_tsupport fun h' ↦ hx (mem_iUnion.2 ⟨i, h'⟩), zero_mul,
       zero_smul]
   have hnone0 : ψ none x = 0 :=
-    image_eq_zero_of_notMem_tsupport fun h' => hx.2 (hnone h')
+    image_eq_zero_of_notMem_tsupport fun h' ↦ hx.2 (hnone h')
   have hs := hsum x (frontier_subset_closure hx)
   rw [Fintype.sum_option, hnone0, zero_add] at hs
   rw [sum_inner, ← hs]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [real_inner_smul_left]
   by_cases h0 : ψ (some i) x = 0
   · simp [h0]

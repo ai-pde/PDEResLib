@@ -54,12 +54,12 @@ def IsWeakPoissonOn (U f : E → ℝ) (Ω : Opens E) : Prop :=
 /-- `U Δψ` is integrable on `Ω` for `U ∈ L¹_loc(Ω)` and `ψ ∈ C²_c(Ω)`. -/
 theorem integrableOn_mul_laplacian {Ω : Set E} {U ψ : E → ℝ} (hU : LocallyIntegrableOn U Ω)
     (hψ : ContDiff ℝ 2 ψ) (hψc : HasCompactSupport ψ) (hψΩ : tsupport ψ ⊆ Ω) :
-    IntegrableOn (fun x => U x * Δ ψ x) Ω := by
+    IntegrableOn (fun x ↦ U x * Δ ψ x) Ω := by
   have hK : IsCompact (tsupport ψ) := hψc
-  have h1 : IntegrableOn (fun x => U x * Δ ψ x) (tsupport ψ) :=
+  have h1 : IntegrableOn (fun x ↦ U x * Δ ψ x) (tsupport ψ) :=
     (hU.integrableOn_compact_subset hψΩ hK).mul_continuousOn
       hψ.continuous_laplacian.continuousOn hK
-  have hsupp : Function.support (fun x => U x * Δ ψ x) ⊆ tsupport ψ := by
+  have hsupp : Function.support (fun x ↦ U x * Δ ψ x) ⊆ tsupport ψ := by
     intro x hx
     by_contra h
     exact hx (by simp only [laplacian_eq_zero_of_notMem_tsupport h, mul_zero])
@@ -69,10 +69,10 @@ theorem integrableOn_mul_laplacian {Ω : Set E} {U ψ : E → ℝ} (hU : Locally
 theorem setIntegral_mul_laplacian_eq_of_subset {s t : Set E} (hst : s ⊆ t) (U ψ : E → ℝ)
     (hψs : tsupport ψ ⊆ s) :
     ∫ x in s, U x * Δ ψ x = ∫ x in t, U x * Δ ψ x := by
-  have h0 : ∀ x, x ∉ tsupport ψ → U x * Δ ψ x = 0 := fun x hx => by
+  have h0 : ∀ x, x ∉ tsupport ψ → U x * Δ ψ x = 0 := fun x hx ↦ by
     rw [laplacian_eq_zero_of_notMem_tsupport hx, mul_zero]
-  rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => h0 x fun h => hx (hψs h),
-    setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => h0 x fun h => hx (hst (hψs h))]
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ h0 x fun h ↦ hx (hψs h),
+    setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ h0 x fun h ↦ hx (hst (hψs h))]
 
 /-! ### Interior regularity for the weak Poisson equation (Weyl's lemma with a source) -/
 
@@ -98,81 +98,81 @@ theorem exists_smooth_rep_ball (hE : 2 ≤ Module.finrank ℝ E) {Ω : Opens E} 
       hB
   -- the smooth cutoff `χ = 1` on `B(x₀, r)`, supported in `B̄(x₀, 2r) ⊆ Ω`
   let χ : ContDiffBump x₀ := ⟨r, 2 * r, hr, by linarith⟩
-  have hχ1 : ∀ x ∈ Metric.ball x₀ r, χ x = 1 := fun x hx =>
+  have hχ1 : ∀ x ∈ Metric.ball x₀ r, χ x = 1 := fun x hx ↦
     χ.one_of_mem_closedBall (Metric.ball_subset_closedBall hx)
   have hχsupp : tsupport χ ⊆ Ω := by rw [χ.tsupport_eq]; exact hB
-  have hf's : ContDiff ℝ ∞ fun y => χ y * f y := by
+  have hf's : ContDiff ℝ ∞ fun y ↦ χ y * f y := by
     rw [← contDiffOn_univ]
-    refine contDiffOn_of_locally_contDiffOn fun x _ => ?_
+    refine contDiffOn_of_locally_contDiffOn fun x _ ↦ ?_
     by_cases hx : x ∈ (Ω : Set E)
     · exact ⟨Ω, Ω.isOpen, hx, (χ.contDiff.contDiffOn.mul hf).mono inter_subset_right⟩
-    · refine ⟨(tsupport χ)ᶜ, (isClosed_tsupport χ).isOpen_compl, fun h => hx (hχsupp h), ?_⟩
-      refine (contDiffOn_const (c := (0 : ℝ))).congr fun y hy => ?_
+    · refine ⟨(tsupport χ)ᶜ, (isClosed_tsupport χ).isOpen_compl, fun h ↦ hx (hχsupp h), ?_⟩
+      refine (contDiffOn_const (c := (0 : ℝ))).congr fun y hy ↦ ?_
       show χ y * f y = 0
       rw [image_eq_zero_of_notMem_tsupport hy.2, zero_mul]
-  have hf'c : HasCompactSupport fun y => χ y * f y := χ.hasCompactSupport.mul_right
+  have hf'c : HasCompactSupport fun y ↦ χ y * f y := χ.hasCompactSupport.mul_right
   obtain ⟨w, hw, hΔw⟩ := exists_contDiff_laplacian_eq_neg hE hf's hf'c
   have hw2 : ContDiff ℝ 2 w := hw.of_le (WithTop.coe_le_coe.mpr le_top)
   have hΔw' : ∀ x, Δ w x = -(χ x * f x) := hΔw
   -- `V := U + w` is weakly harmonic on `B(x₀, r)`
-  have hV : LocallyIntegrableOn (fun x => U x + w x) (Metric.ball x₀ r) :=
+  have hV : LocallyIntegrableOn (fun x ↦ U x + w x) (Metric.ball x₀ r) :=
     (hU.mono_set hBΩ).add (hw.continuous.locallyIntegrable.locallyIntegrableOn _)
   let B : Opens E := ⟨Metric.ball x₀ r, Metric.isOpen_ball⟩
-  have hweak : IsWeaklyHarmonicOn (fun x => U x + w x) B := by
-    refine ⟨hV, fun Ψ => ?_⟩
+  have hweak : IsWeaklyHarmonicOn (fun x ↦ U x + w x) B := by
+    refine ⟨hV, fun Ψ ↦ ?_⟩
     set ψ : E → ℝ := ⇑Ψ
     have hψc : HasCompactSupport ψ := Ψ.hasCompactSupport
     have hψB : tsupport ψ ⊆ Metric.ball x₀ r := Ψ.tsupport_subset
     change ∫ x in Metric.ball x₀ r, (U x + w x) * Δ ψ x = 0
     have hψ2 : ContDiff ℝ 2 ψ := Ψ.contDiff.of_le (WithTop.coe_le_coe.mpr le_top)
     have hψΩ : tsupport ψ ⊆ Ω := hψB.trans hBΩ
-    have hUint : IntegrableOn (fun x => U x * Δ ψ x) (Metric.ball x₀ r) :=
+    have hUint : IntegrableOn (fun x ↦ U x * Δ ψ x) (Metric.ball x₀ r) :=
       integrableOn_mul_laplacian (hU.mono_set hBΩ) hψ2 hψc hψB
-    have hwint : IntegrableOn (fun x => w x * Δ ψ x) (Metric.ball x₀ r) :=
+    have hwint : IntegrableOn (fun x ↦ w x * Δ ψ x) (Metric.ball x₀ r) :=
       integrableOn_mul_laplacian (hw.continuous.locallyIntegrable.locallyIntegrableOn _) hψ2 hψc
         hψB
     have hsplit : ∫ x in Metric.ball x₀ r, (U x + w x) * Δ ψ x
         = (∫ x in Metric.ball x₀ r, U x * Δ ψ x) + ∫ x in Metric.ball x₀ r, w x * Δ ψ x := by
       rw [← integral_add hUint hwint]
-      exact setIntegral_congr_fun Metric.isOpen_ball.measurableSet fun x _ => add_mul _ _ _
+      exact setIntegral_congr_fun Metric.isOpen_ball.measurableSet fun x _ ↦ add_mul _ _ _
     -- `∫_B U Δψ = ∫_Ω U Δψ = ∫_Ω f ψ = ∫_B f ψ = ∫_B (χ f) ψ = −∫_B Δw ψ`
     have hPψ : ∫ x in (Ω : Set E), U x * Δ ψ x = ∫ x in (Ω : Set E), f x * ψ x :=
       hP ⟨ψ, Ψ.contDiff, hψc, hψΩ⟩
     have e1 : ∫ x in Metric.ball x₀ r, U x * Δ ψ x
         = -∫ x in Metric.ball x₀ r, Δ w x * ψ x := by
       rw [setIntegral_mul_laplacian_eq_of_subset hBΩ U ψ hψB, hPψ]
-      have h0 : ∀ x, x ∉ tsupport ψ → f x * ψ x = 0 := fun x hx => by
+      have h0 : ∀ x, x ∉ tsupport ψ → f x * ψ x = 0 := fun x hx ↦ by
         rw [image_eq_zero_of_notMem_tsupport hx, mul_zero]
-      rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => h0 x fun h => hx (hψΩ h),
-        ← setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => h0 x fun h => hx (hψB h),
+      rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ h0 x fun h ↦ hx (hψΩ h),
+        ← setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ h0 x fun h ↦ hx (hψB h),
         ← integral_neg]
-      refine setIntegral_congr_fun Metric.isOpen_ball.measurableSet fun x hx => ?_
+      refine setIntegral_congr_fun Metric.isOpen_ball.measurableSet fun x hx ↦ ?_
       show f x * ψ x = -(Δ w x * ψ x)
       rw [hΔw' x, neg_mul, neg_neg, hχ1 x hx, one_mul]
     -- `∫_B w Δψ = ∫_B Δw ψ` (Green's second identity)
     have e2 : ∫ x in Metric.ball x₀ r, w x * Δ ψ x = ∫ x in Metric.ball x₀ r, Δ w x * ψ x := by
-      have h0 : ∀ x, x ∉ tsupport ψ → w x * Δ ψ x = 0 := fun x hx => by
+      have h0 : ∀ x, x ∉ tsupport ψ → w x * Δ ψ x = 0 := fun x hx ↦ by
         rw [PDEResLib.Laplace.laplacian_eq_zero_of_notMem_tsupport hx, mul_zero]
-      have h0' : ∀ x, x ∉ tsupport ψ → Δ w x * ψ x = 0 := fun x hx => by
+      have h0' : ∀ x, x ∉ tsupport ψ → Δ w x * ψ x = 0 := fun x hx ↦ by
         rw [image_eq_zero_of_notMem_tsupport hx, mul_zero]
-      rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => h0 x fun h => hx (hψB h),
-        setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => h0' x fun h => hx (hψB h)]
+      rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ h0 x fun h ↦ hx (hψB h),
+        setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ h0' x fun h ↦ hx (hψB h)]
       exact integral_mul_laplacian_eq_integral_laplacian_mul hw2 hψ2 hψc
     rw [hsplit, e1, e2, neg_add_cancel]
   obtain ⟨hs, hharm, hae⟩ := hweak.smooth_harmonic_harmonicRep_and_ae_eq
-  refine ⟨fun x => harmonicRep (fun x => U x + w x) x - w x, hs.sub hw.contDiffOn,
-    fun x hx => ?_, ?_⟩
-  · have hH2 : ContDiffAt ℝ 2 (harmonicRep fun x => U x + w x) x :=
+  refine ⟨fun x ↦ harmonicRep (fun x ↦ U x + w x) x - w x, hs.sub hw.contDiffOn,
+    fun x hx ↦ ?_, ?_⟩
+  · have hH2 : ContDiffAt ℝ 2 (harmonicRep fun x ↦ U x + w x) x :=
       (hs.contDiffAt (Metric.isOpen_ball.mem_nhds hx)).of_le (WithTop.coe_le_coe.mpr le_top)
-    have hsub : Δ (fun y => harmonicRep (fun x => U x + w x) y - w y) x
-        = Δ (harmonicRep fun x => U x + w x) x - Δ w x := by
+    have hsub : Δ (fun y ↦ harmonicRep (fun x ↦ U x + w x) y - w y) x
+        = Δ (harmonicRep fun x ↦ U x + w x) x - Δ w x := by
       exact hH2.laplacian_sub hw2.contDiffAt
     rw [hsub, hharm x hx, hΔw' x, zero_sub, neg_neg]
     show χ x * f x = f x
     rw [hχ1 x hx, one_mul]
   · filter_upwards [hae] with x hx hxB
     have := hx hxB
-    show U x = harmonicRep (fun x => U x + w x) x - w x
+    show U x = harmonicRep (fun x ↦ U x + w x) x - w x
     linarith
 
 /-- **Interior regularity for the weak Poisson equation**: if `U ∈ L¹_loc(Ω)` solves `ΔU = f`
@@ -193,13 +193,13 @@ theorem exists_smooth_rep (hE : 2 ≤ Module.finrank ℝ E) {Ω : Opens E} {U f 
         (Metric.closedBall_subset_ball (by linarith)).trans hRΩ
       obtain ⟨h, hhs, hlap, hae⟩ :=
         exists_smooth_rep_ball hE hU hf hP (by positivity : (0 : ℝ) < R / 4) hB
-      refine ⟨R / 4, h, fun _ => ⟨by positivity, ?_, hhs, hlap, hae⟩⟩
+      refine ⟨R / 4, h, fun _ ↦ ⟨by positivity, ?_, hhs, hlap, hae⟩⟩
       exact (Metric.ball_subset_closedBall.trans
         (Metric.closedBall_subset_closedBall (by linarith))).trans hB
-    · exact ⟨0, 0, fun h => absurd h hx₀⟩
+    · exact ⟨0, 0, fun h ↦ absurd h hx₀⟩
   choose r h hr using hloc
   -- the local representatives agree on overlaps
-  have hagree : ∀ x₀ ∈ Ω, EqOn (fun x => h x x) (h x₀) (Metric.ball x₀ (r x₀)) := by
+  have hagree : ∀ x₀ ∈ Ω, EqOn (fun x ↦ h x x) (h x₀) (Metric.ball x₀ (r x₀)) := by
     intro x₀ hx₀ y hy
     obtain ⟨hr₀, hB₀, hs₀, -, hae₀⟩ := hr x₀ hx₀
     have hyΩ : y ∈ Ω := hB₀ hy
@@ -213,19 +213,19 @@ theorem exists_smooth_rep (hE : 2 ≤ Module.finrank ℝ E) {Ω : Opens E} {U f 
       rw [← hxy hxW.2, ← hx₀' hxW.1]
     exact Measure.eqOn_open_of_ae_eq hae hW (hsy.continuousOn.mono inter_subset_right)
       (hs₀.continuousOn.mono inter_subset_left) hyW
-  refine ⟨fun x => h x x, ?_, ?_, ?_⟩
-  · refine contDiffOn_of_locally_contDiffOn fun x₀ hx₀ => ?_
+  refine ⟨fun x ↦ h x x, ?_, ?_, ?_⟩
+  · refine contDiffOn_of_locally_contDiffOn fun x₀ hx₀ ↦ ?_
     obtain ⟨hr₀, -, hs₀, -, -⟩ := hr x₀ hx₀
     exact ⟨Metric.ball x₀ (r x₀), Metric.isOpen_ball, Metric.mem_ball_self hr₀,
-      (hs₀.mono inter_subset_right).congr fun x hx => hagree x₀ hx₀ hx.2⟩
+      (hs₀.mono inter_subset_right).congr fun x hx ↦ hagree x₀ hx₀ hx.2⟩
   · intro x hx
     obtain ⟨hr₀, -, -, hlap, -⟩ := hr x hx
     rw [(laplacian_congr_nhds
       (eventuallyEq_of_mem (Metric.ball_mem_nhds x hr₀) (hagree x hx))).eq_of_nhds]
     exact hlap x (Metric.mem_ball_self hr₀)
   · obtain ⟨t, htΩ, htc, hcover⟩ := TopologicalSpace.countable_cover_nhdsWithin
-      (f := fun x => Metric.ball x (r x)) (s := (Ω : Set E))
-      fun x hx => mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds x (hr x hx).1)
+      (f := fun x ↦ Metric.ball x (r x)) (s := (Ω : Set E))
+      fun x hx ↦ mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds x (hr x hx).1)
     have hall : ∀ᵐ x, ∀ i ∈ t, x ∈ Metric.ball i (r i) → U x = h x x := by
       rw [ae_ball_iff htc]
       intro i hi

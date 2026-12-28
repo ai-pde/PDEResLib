@@ -67,16 +67,16 @@ omit [FiniteDimensional ℝ E] in
 `A` and `v` is reversed by `A` (`A v = -v`), then the directional derivative of `u` at `p` in the
 direction `v` vanishes: `∂ᵥu(p) = -∂ᵥu(p)`. -/
 theorem fderiv_apply_eq_zero_of_eventuallyEq_comp {A : E ≃ₗᵢ[ℝ] E} {u : E → ℝ} {p v : E}
-    (hu : DifferentiableAt ℝ u p) (heq : u =ᶠ[𝓝 p] fun q => u (A q)) (hp : A p = p)
+    (hu : DifferentiableAt ℝ u p) (heq : u =ᶠ[𝓝 p] fun q ↦ u (A q)) (hp : A p = p)
     (hv : A v = -v) : fderiv ℝ u p v = 0 := by
   have hu' : HasFDerivAt u (fderiv ℝ u p) (A p) := by
     rw [hp]; exact hu.hasFDerivAt
-  have hcomp : HasFDerivAt (fun q => u (A q))
+  have hcomp : HasFDerivAt (fun q ↦ u (A q))
       ((fderiv ℝ u p).comp (A.toContinuousLinearEquiv : E →L[ℝ] E)) p :=
     hu'.comp p A.toContinuousLinearEquiv.hasFDerivAt
   have h1 : fderiv ℝ u p = (fderiv ℝ u p).comp (A.toContinuousLinearEquiv : E →L[ℝ] E) :=
     heq.fderiv_eq.trans hcomp.fderiv
-  have h2 := congrArg (fun L : E →L[ℝ] ℝ => L v) h1
+  have h2 := congrArg (fun L : E →L[ℝ] ℝ ↦ L v) h1
   simp only [ContinuousLinearMap.comp_apply] at h2
   have hAv : (A.toContinuousLinearEquiv : E →L[ℝ] E) v = A v := rfl
   rw [hAv, hv, map_neg] at h2
@@ -92,13 +92,13 @@ theorem eq_comp_of_dirichlet_symmetric [Nontrivial E] {Ω : Set E} (hΩ : IsOpen
     (hu : ∀ p ∈ Ω, ContDiffAt ℝ 2 u p) (huc : ContinuousOn u (closure Ω))
     (huh : ∀ p ∈ Ω, Δ u p = 0) (hbc : ∀ p ∈ closure Ω \ Ω, u p = g p)
     (hg : ∀ p ∈ closure Ω \ Ω, g (A p) = g p) : ∀ p ∈ closure Ω, u p = u (A p) := by
-  have hmaps : MapsTo A Ω Ω := fun p hp => mem_of_preimage_eq hΩA hp
+  have hmaps : MapsTo A Ω Ω := fun p hp ↦ mem_of_preimage_eq hΩA hp
   have hcl : MapsTo A (closure Ω) (closure Ω) := hmaps.closure A.continuous
-  have hbd : MapsTo A (closure Ω \ Ω) (closure Ω \ Ω) := fun p hp =>
-    ⟨hcl hp.1, fun h => hp.2 (mem_of_apply_mem_of_preimage_eq hΩA h)⟩
+  have hbd : MapsTo A (closure Ω \ Ω) (closure Ω \ Ω) := fun p hp ↦
+    ⟨hcl hp.1, fun h ↦ hp.2 (mem_of_apply_mem_of_preimage_eq hΩA h)⟩
   refine eq_of_laplacian_eq_of_boundary_eq hΩ hb huc hu (huc.comp A.continuous.continuousOn hcl)
-    (fun p hp => (hu (A p) (hmaps hp)).comp p A.contDiff.contDiffAt) (fun p hp => ?_)
-    (fun p hp => ?_)
+    (fun p hp ↦ (hu (A p) (hmaps hp)).comp p A.contDiff.contDiffAt) (fun p hp ↦ ?_)
+    (fun p hp ↦ ?_)
   · rw [huh p hp]
     exact (laplacian_comp_linearIsometryEquiv_eq_zero A (huh _ (hmaps hp))).symm
   · rw [hbc p hp, hbc (A p) (hbd hp), hg p hp]
@@ -163,32 +163,32 @@ structure IsBoundedHarmonic (D B V : Set E) (u : E → ℝ) : Prop where
 namespace IsBoundedHarmonic
 
 /-- Constants are bounded harmonic. -/
-theorem const (D B V : Set E) (c : ℝ) : IsBoundedHarmonic D B V (fun _ => c) where
+theorem const (D B V : Set E) (c : ℝ) : IsBoundedHarmonic D B V (fun _ ↦ c) where
   contDiffOn := contDiffOn_const
-  harmonic := fun x _ => by simp
-  bounded := ⟨|c|, fun _ _ => le_rfl⟩
+  harmonic := fun x _ ↦ by simp
+  bounded := ⟨|c|, fun _ _ ↦ le_rfl⟩
   cont := continuousOn_const
 
 /-- Finite sums of bounded harmonic functions are bounded harmonic (`D` open). -/
 theorem sum (hD : IsOpen D) {n : ℕ} {u : Fin n → E → ℝ}
     (hu : ∀ j, IsBoundedHarmonic D B V (u j)) : IsBoundedHarmonic D B V (∑ j, u j) where
   contDiffOn := by
-    have : (∑ j, u j) = fun y => ∑ j, u j y := by funext y; simp [Finset.sum_apply]
+    have : (∑ j, u j) = fun y ↦ ∑ j, u j y := by funext y; simp [Finset.sum_apply]
     rw [this]
-    exact ContDiffOn.sum fun j _ => (hu j).contDiffOn
-  harmonic := fun p hp => by
-    rw [laplacian_finset_sum Finset.univ u fun j _ =>
+    exact ContDiffOn.sum fun j _ ↦ (hu j).contDiffOn
+  harmonic := fun p hp ↦ by
+    rw [laplacian_finset_sum Finset.univ u fun j _ ↦
       (hu j).contDiffOn.contDiffAt (hD.mem_nhds hp)]
-    exact Finset.sum_eq_zero fun j _ => (hu j).harmonic p hp
+    exact Finset.sum_eq_zero fun j _ ↦ (hu j).harmonic p hp
   bounded := by
-    choose M hM using fun j => (hu j).bounded
-    refine ⟨∑ j, M j, fun p hp => ?_⟩
+    choose M hM using fun j ↦ (hu j).bounded
+    refine ⟨∑ j, M j, fun p hp ↦ ?_⟩
     rw [Finset.sum_apply]
-    exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => hM j p hp)
+    exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ ↦ hM j p hp)
   cont := by
-    have : (∑ j, u j) = fun y => ∑ j, u j y := by funext y; simp [Finset.sum_apply]
+    have : (∑ j, u j) = fun y ↦ ∑ j, u j y := by funext y; simp [Finset.sum_apply]
     rw [this]
-    exact continuousOn_finsetSum _ fun j _ => (hu j).cont
+    exact continuousOn_finsetSum _ fun j _ ↦ (hu j).cont
 
 /-- Composition with a linear isometry preserving `D`, `B`, `V` (orthogonal invariance of the
 Laplacian). -/
@@ -196,19 +196,19 @@ theorem comp (A : E ≃ₗᵢ[ℝ] E) (hD : A ⁻¹' D = D) (hB : A ⁻¹' B = B
     {u : E → ℝ} (hu : IsBoundedHarmonic D B V u) : IsBoundedHarmonic D B V (u ∘ A) where
   contDiffOn :=
     hu.contDiffOn.comp A.toContinuousLinearEquiv.contDiff.contDiffOn
-      fun p hp => mem_of_preimage_eq hD hp
-  harmonic := fun p hp => by
+      fun p hp ↦ mem_of_preimage_eq hD hp
+  harmonic := fun p hp ↦ by
     rw [laplacian_comp_linearIsometryEquiv]
     exact hu.harmonic (A p) (mem_of_preimage_eq hD hp)
   bounded := by
     obtain ⟨M, hM⟩ := hu.bounded
-    exact ⟨M, fun p hp => hM (A p) (mem_of_preimage_eq hD hp)⟩
+    exact ⟨M, fun p hp ↦ hM (A p) (mem_of_preimage_eq hD hp)⟩
   cont := by
     refine hu.cont.comp A.continuous.continuousOn ?_
     intro p hp
     rcases hp with hp | ⟨hpB, hpV⟩
     · exact Or.inl (mem_of_preimage_eq hD hp)
-    · exact Or.inr ⟨mem_of_preimage_eq hB hpB, fun h => hpV (mem_of_apply_mem_of_preimage_eq hV h)⟩
+    · exact Or.inr ⟨mem_of_preimage_eq hB hpB, fun h ↦ hpV (mem_of_apply_mem_of_preimage_eq hV h)⟩
 
 end IsBoundedHarmonic
 
@@ -222,7 +222,7 @@ theorem value_eq_inv_card_of_cyclic_symmetry (hD : IsOpen D) (h0D : (0 : E) ∈ 
     (hpart : ∀ p ∈ B \ V, ∃! j, p ∈ edge j)
     (hRedge : ∀ j, R ⁻¹' edge j = edge (j + 1))
     (u : Fin n → E → ℝ) (hu : ∀ j, IsBoundedHarmonic D B V (u j))
-    (hbc : ∀ j, ∀ p ∈ B \ V, u j p = (edge j).indicator (fun _ => (1:ℝ)) p)
+    (hbc : ∀ j, ∀ p ∈ B \ V, u j p = (edge j).indicator (fun _ ↦ (1:ℝ)) p)
     (huniq : ∀ v w : E → ℝ, IsBoundedHarmonic D B V v → IsBoundedHarmonic D B V w →
       (∀ p ∈ B \ V, v p = w p) → ∀ p ∈ D, v p = w p) :
     u 0 0 = 1 / n := by
@@ -234,7 +234,7 @@ theorem value_eq_inv_card_of_cyclic_symmetry (hD : IsOpen D) (h0D : (0 : E) ∈ 
     have hbc' : ∀ p ∈ B \ V, (u j ∘ R) p = u (j + 1) p := by
       intro p hp
       have hpR : R p ∈ B \ V :=
-        ⟨mem_of_preimage_eq hRB hp.1, fun h => hp.2 (mem_of_apply_mem_of_preimage_eq hRV h)⟩
+        ⟨mem_of_preimage_eq hRB hp.1, fun h ↦ hp.2 (mem_of_apply_mem_of_preimage_eq hRV h)⟩
       rw [Function.comp_apply, hbc j (R p) hpR, hbc (j + 1) p hp, ← hRedge j]
       rfl
     have := huniq _ _ hcomp (hu (j + 1)) hbc' 0 h0D
@@ -253,10 +253,10 @@ theorem value_eq_inv_card_of_cyclic_symmetry (hD : IsOpen D) (h0D : (0 : E) ∈ 
         rw [Fin.val_add, Fin.val_one', Nat.mod_eq_of_lt (by omega : 1 < n)]
         exact Nat.mod_eq_of_lt hk
       rw [← hfin, hstep, ih hk']
-  have hall' : ∀ j : Fin n, u j 0 = u 0 0 := fun j => hall j.val j.isLt
+  have hall' : ∀ j : Fin n, u j 0 = u 0 0 := fun j ↦ hall j.val j.isLt
   -- Step 3: the sum is the constant `1`
   have hsum : IsBoundedHarmonic D B V (∑ j, u j) := IsBoundedHarmonic.sum hD hu
-  have hbcsum : ∀ p ∈ B \ V, (∑ j, u j) p = (fun _ => (1:ℝ)) p := by
+  have hbcsum : ∀ p ∈ B \ V, (∑ j, u j) p = (fun _ ↦ (1:ℝ)) p := by
     intro p hp
     obtain ⟨j₀, hj₀, huniq'⟩ := hpart p hp
     rw [Finset.sum_apply]
@@ -264,7 +264,7 @@ theorem value_eq_inv_card_of_cyclic_symmetry (hD : IsOpen D) (h0D : (0 : E) ∈ 
     · rw [hbc j₀ p hp, Set.indicator_of_mem hj₀]
     · intro j _ hj
       rw [hbc j p hp, Set.indicator_of_notMem]
-      exact fun hmem => hj (huniq' j hmem)
+      exact fun hmem ↦ hj (huniq' j hmem)
     · intro h; exact absurd (Finset.mem_univ j₀) h
   have h1 := huniq _ _ hsum (IsBoundedHarmonic.const D B V 1) hbcsum 0 h0D
   rw [Finset.sum_apply] at h1
@@ -288,7 +288,7 @@ theorem iterate_mem_diff_of_preimage_eq {B V : Set E} {R : E → E} (hRB : R ⁻
   | zero => simpa using hp
   | succ k ih =>
     rw [Function.iterate_succ_apply']
-    exact ⟨mem_of_preimage_eq hRB ih.1, fun h => ih.2 (mem_of_apply_mem_of_preimage_eq hRV h)⟩
+    exact ⟨mem_of_preimage_eq hRB ih.1, fun h ↦ ih.2 (mem_of_apply_mem_of_preimage_eq hRV h)⟩
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- `Fin.ofNat n (k+1) = Fin.ofNat n k + 1`. -/
@@ -349,13 +349,13 @@ theorem value_eq_inv_card_of_cyclic_symmetry_single (hD : IsOpen D) (h0D : (0 : 
     u 0 = 1 / n := by
   classical
   -- the edges re-indexed from `j₀`, and the rotated copies of `u`
-  set edge' : Fin n → Set E := fun j => edge (j + j₀) with hedge'
-  set U : Fin n → E → ℝ := fun j => u ∘ (⇑R)^[(j : ℕ)] with hU
-  have hU' : ∀ j, IsBoundedHarmonic D B V (U j) := fun j => hu.comp_iterate R hRD hRB hRV _
+  set edge' : Fin n → Set E := fun j ↦ edge (j + j₀) with hedge'
+  set U : Fin n → E → ℝ := fun j ↦ u ∘ (⇑R)^[(j : ℕ)] with hU
+  have hU' : ∀ j, IsBoundedHarmonic D B V (U j) := fun j ↦ hu.comp_iterate R hRD hRB hRV _
   have hpart' : ∀ p ∈ B \ V, ∃! j, p ∈ edge' j := by
     intro p hp
     obtain ⟨i, hi, hiu⟩ := hpart p hp
-    refine ⟨i - j₀, ?_, fun j hj => ?_⟩
+    refine ⟨i - j₀, ?_, fun j hj ↦ ?_⟩
     · show p ∈ edge (i - j₀ + j₀)
       rwa [sub_add_cancel]
     · have := hiu (j + j₀) hj
@@ -365,7 +365,7 @@ theorem value_eq_inv_card_of_cyclic_symmetry_single (hD : IsOpen D) (h0D : (0 : 
     intro j
     show R ⁻¹' edge (j + j₀) = edge (j + 1 + j₀)
     rw [hRedge, add_right_comm]
-  have hbc : ∀ j, ∀ p ∈ B \ V, U j p = (edge' j).indicator (fun _ => (1 : ℝ)) p := by
+  have hbc : ∀ j, ∀ p ∈ B \ V, U j p = (edge' j).indicator (fun _ ↦ (1 : ℝ)) p := by
     intro j p hp
     have hq : (⇑R)^[(j : ℕ)] p ∈ B \ V := iterate_mem_diff_of_preimage_eq hRB hRV hp _
     have hmem : p ∈ edge' j ↔ (⇑R)^[(j : ℕ)] p ∈ edge j₀ := by
@@ -376,7 +376,7 @@ theorem value_eq_inv_card_of_cyclic_symmetry_single (hD : IsOpen D) (h0D : (0 : 
       exact hone _ (hmem.mp hpe)
     · rw [indicator_of_notMem hpe]
       obtain ⟨i, hi, -⟩ := hpart _ hq
-      have hij : i ≠ j₀ := fun h => hpe (hmem.mpr (h ▸ hi))
+      have hij : i ≠ j₀ := fun h ↦ hpe (hmem.mpr (h ▸ hi))
       exact hzero i hij _ hi
   have h := value_eq_inv_card_of_cyclic_symmetry hD h0D R hRD hRB hRV hR0 edge' hpart' hRedge'
     U hU' hbc huniq

@@ -44,7 +44,7 @@ lemma laplacian_eq_mathlib {n : ℕ} (u : Heat.E n → ℝ) (x : Heat.E n) :
   rw [laplacian_eq_iteratedFDeriv_stdOrthonormalBasis u]
   unfold Heat.laplacian Heat.div_field
   rw [LinearMap.trace_eq_sum_inner _ (stdOrthonormalBasis ℝ (Heat.E n))]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [iteratedFDeriv_two_apply]
   have hgrad : gradient u =
       ⇑(toDual ℝ (Heat.E n)).symm ∘ fderiv ℝ u := rfl
@@ -61,7 +61,7 @@ lemma laplacianWithin_eq_mathlib {n : ℕ} (u : Heat.E n → ℝ) {s : Set (Heat
   rw [laplacianWithin_eq_iteratedFDerivWithin_stdOrthonormalBasis u hs hx]
   unfold Heat.laplacianWithin Heat.div_fieldWithin
   rw [LinearMap.trace_eq_sum_inner _ (stdOrthonormalBasis ℝ (Heat.E n))]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [iteratedFDerivWithin_two_apply u hs hx]
   have hgrad : gradientWithin u s =
       ⇑(toDual ℝ (Heat.E n)).symm ∘ fderivWithin ℝ u s := rfl
@@ -82,9 +82,9 @@ lemma laplacian_eq_mathlib {m : ℕ}
   rw [laplacian_eq_iteratedFDeriv_stdOrthonormalBasis u]
   unfold _root_.GeneralizedDivergenceStandalone.laplacian
     _root_.GeneralizedDivergenceStandalone.div
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [iteratedFDeriv_two_apply]
-  have hgrad : (fun y => gradient u y) =
+  have hgrad : (fun y ↦ gradient u y) =
       ⇑(toDual ℝ (_root_.GeneralizedGraphFull.EN m)).symm ∘ fderiv ℝ u := rfl
   rw [hgrad, LinearIsometryEquiv.comp_fderiv]
   exact toDual_symm_apply
@@ -117,7 +117,7 @@ lemma continuous_laplacian_of_contDiff {n : ℕ} {u : Heat.E n → ℝ} (hu : Co
   rw [heq, laplacian_eq_iteratedFDeriv_stdOrthonormalBasis u]
   apply continuous_finsetSum
   intro i _
-  exact ((ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 => Heat.E n) ℝ
+  exact ((ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 ↦ Heat.E n) ℝ
     ![stdOrthonormalBasis ℝ (Heat.E n) i, stdOrthonormalBasis ℝ (Heat.E n) i]).continuous.comp
     (hu.continuous_iteratedFDeriv (le_refl _)))
 

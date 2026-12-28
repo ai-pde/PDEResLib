@@ -29,7 +29,7 @@ variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] [MeasurableSpace
 bounded (Hölder's inequality). -/
 theorem memLp_top_convolution_norm_of_conjugate {k₂ f : G → ℂ} {p r : ℝ≥0∞}
     (hpr : p⁻¹ + r⁻¹ = 1) (hk₂ : MemLp k₂ r μ) (hf : MemLp f p μ) :
-    MemLp ((fun x => ‖k₂ x‖) ⋆[ContinuousLinearMap.mul ℝ ℝ, μ] fun x => ‖f x‖) ∞ μ := by
+    MemLp ((fun x ↦ ‖k₂ x‖) ⋆[ContinuousLinearMap.mul ℝ ℝ, μ] fun x ↦ ‖f x‖) ∞ μ := by
   have hp : 1 ≤ p := ENNReal.inv_le_one.mp (hpr ▸ le_self_add)
   have hr : 1 ≤ r := ENNReal.inv_le_one.mp (hpr ▸ le_add_self)
   exact memLp_convolution_bilin μ (ContinuousLinearMap.mul ℝ ℝ) hp hr
@@ -40,8 +40,8 @@ theorem memLp_top_convolution_norm_of_conjugate {k₂ f : G → ℂ} {p r : ℝ�
 theorem convolutionExistsAt_norm_convolution_norm {k₁ k₂ f : G → ℂ} {p r : ℝ≥0∞}
     (hpr : p⁻¹ + r⁻¹ = 1) (hk₁ : Integrable k₁ μ) (hk₂ : MemLp k₂ r μ) (hf : MemLp f p μ)
     (x₀ : G) :
-    ConvolutionExistsAt (fun x => ‖k₁ x‖)
-      ((fun x => ‖k₂ x‖) ⋆[ContinuousLinearMap.mul ℝ ℝ, μ] fun x => ‖f x‖) x₀
+    ConvolutionExistsAt (fun x ↦ ‖k₁ x‖)
+      ((fun x ↦ ‖k₂ x‖) ⋆[ContinuousLinearMap.mul ℝ ℝ, μ] fun x ↦ ‖f x‖) x₀
       (ContinuousLinearMap.mul ℝ ℝ) μ := by
   have hh := memLp_top_convolution_norm_of_conjugate μ hpr hk₂ hf
   have hh' := hh.comp_measurePreserving (Measure.measurePreserving_sub_left μ x₀)
@@ -58,11 +58,11 @@ theorem convolution_assoc_of_memLp {k₁ k₂ f : G → ℂ} {p r : ℝ≥0∞} 
   have hr : 1 ≤ r := ENNReal.inv_le_one.mp (hpr ▸ le_add_self)
   refine convolution_assoc (ContinuousLinearMap.mul ℝ ℂ) (ContinuousLinearMap.mul ℝ ℂ)
     (ContinuousLinearMap.mul ℝ ℂ) (ContinuousLinearMap.mul ℝ ℂ)
-    (fun x y z => mul_assoc x y z) hk₁.1 hk₂.aestronglyMeasurable hf.aestronglyMeasurable ?_ ?_
+    (fun x y z ↦ mul_assoc x y z) hk₁.1 hk₂.aestronglyMeasurable hf.aestronglyMeasurable ?_ ?_
     (convolutionExistsAt_norm_convolution_norm μ hpr hk₁ hk₂ hf x₀)
   · exact ae_convolutionExistsAt_bilin μ (ContinuousLinearMap.mul ℝ ℂ) (p := r) (r := 1) (q := r)
       hr le_rfl (by rw [inv_one, add_comm]) (memLp_one_iff_integrable.mpr hk₁) hk₂
-  · exact Eventually.of_forall fun x =>
+  · exact Eventually.of_forall fun x ↦
       convolutionExistsAt_bilin_of_conjugate μ (ContinuousLinearMap.mul ℝ ℝ) hpr hk₂.norm hf.norm x
 
 /-- **Associativity of the convolution** for `k₁ ∈ L¹`, `k₂ ∈ L^r`, `f ∈ L^p` with

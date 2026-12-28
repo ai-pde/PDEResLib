@@ -29,43 +29,43 @@ section rules
 variable {f g : EuclideanSpace ℝ (Fin d) → ℝ} {x : EuclideanSpace ℝ (Fin d)} (k : Fin d)
 
 theorem pd_add (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
-    pd k (fun y => f y + g y) x = pd k f x + pd k g x := by
+    pd k (fun y ↦ f y + g y) x = pd k f x + pd k g x := by
   unfold pd
   rw [fderiv_fun_add hf hg]
   rfl
 
 theorem pd_sub (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
-    pd k (fun y => f y - g y) x = pd k f x - pd k g x := by
+    pd k (fun y ↦ f y - g y) x = pd k f x - pd k g x := by
   unfold pd
   rw [fderiv_fun_sub hf hg]
   rfl
 
 theorem pd_mul (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
-    pd k (fun y => f y * g y) x = pd k f x * g x + f x * pd k g x := by
+    pd k (fun y ↦ f y * g y) x = pd k f x * g x + f x * pd k g x := by
   unfold pd
   rw [fderiv_fun_mul hf hg]
   simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul]
   ring
 
 theorem pd_const_mul (c : ℝ) (hf : DifferentiableAt ℝ f x) :
-    pd k (fun y => c * f y) x = c * pd k f x := by
+    pd k (fun y ↦ c * f y) x = c * pd k f x := by
   unfold pd
   rw [fderiv_const_mul hf]
   simp only [ContinuousLinearMap.smul_apply, smul_eq_mul]
 
-theorem pd_const (c : ℝ) : pd k (fun _ : EuclideanSpace ℝ (Fin d) => c) x = 0 := by
+theorem pd_const (c : ℝ) : pd k (fun _ : EuclideanSpace ℝ (Fin d) ↦ c) x = 0 := by
   unfold pd
   rw [fderiv_fun_const]
   rfl
 
-theorem pd_neg : pd k (fun y => -f y) x = -pd k f x := by
+theorem pd_neg : pd k (fun y ↦ -f y) x = -pd k f x := by
   unfold pd
   rw [fderiv_fun_neg]
   rfl
 
 theorem pd_pow_two (hf : DifferentiableAt ℝ f x) :
-    pd k (fun y => f y ^ 2) x = 2 * f x * pd k f x := by
-  have h : (fun y => f y ^ 2) = fun y => f y * f y := by funext y; ring
+    pd k (fun y ↦ f y ^ 2) x = 2 * f x * pd k f x := by
+  have h : (fun y ↦ f y ^ 2) = fun y ↦ f y * f y := by funext y; ring
   rw [h, pd_mul k hf hf]
   ring
 
@@ -111,7 +111,7 @@ theorem pd_pd_eq_iteratedFDeriv {f : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f
     (hf.fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero
   rw [iteratedFDeriv_two_apply]
   unfold pd
-  have h : fderiv ℝ (fun y => fderiv ℝ f y (EuclideanSpace.single j 1)) x =
+  have h : fderiv ℝ (fun y ↦ fderiv ℝ f y (EuclideanSpace.single j 1)) x =
       (fderiv ℝ (fderiv ℝ f) x).flip (EuclideanSpace.single j 1) := by
     have := fderiv_clm_apply hd (differentiableAt_const (EuclideanSpace.single j (1 : ℝ)))
     rw [this, fderiv_fun_const]
@@ -122,12 +122,12 @@ theorem pd_pd_eq_iteratedFDeriv {f : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f
 /-- **The identity-coefficient operator is minus the sum of second partials**:
 `ellipticOp 1 0 0 f x = −Σᵢ ∂ᵢ∂ᵢ f (x)` for `f` `C²` at `x`. -/
 theorem ellipticOp_identity_eq_neg_sum_pd {f : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x) :
-    ellipticOp (fun _ => (1 : Matrix (Fin d) (Fin d) ℝ)) (fun _ _ => 0) (fun _ => 0) f x =
+    ellipticOp (fun _ ↦ (1 : Matrix (Fin d) (Fin d) ℝ)) (fun _ _ ↦ 0) (fun _ ↦ 0) f x =
       -∑ i, pd i (pd i f) x := by
   simp only [ellipticOp, zero_mul, Finset.sum_const_zero, add_zero, Matrix.one_apply, ite_mul,
     one_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true, hessianEntry]
   congr 1
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [pd_pd_eq_iteratedFDeriv hf i i]
 
 end Elliptic

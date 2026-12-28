@@ -23,8 +23,8 @@ local notation "V" => Vel 3
 local notation "S" => 𝓢(V, ℝ)
 /-- Local notation for `(nonIsotropicEnergy K f) ^ (1 / 2 : ℝ)`. -/
 local notation "J(" K ", " f ")" => (nonIsotropicEnergy K f) ^ (1 / 2 : ℝ)
-/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V => bracket v ^ (β / 2) * f v) 2 volume`. -/
-local notation "N(" β ", " f ")" => eLpNorm (fun v : V => bracket v ^ (β / 2) * f v) 2 volume
+/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V ↦ bracket v ^ (β / 2) * f v) 2 volume`. -/
+local notation "N(" β ", " f ")" => eLpNorm (fun v : V ↦ bracket v ^ (β / 2) * f v) 2 volume
 
 /-- AMUXY JFA 2012, §3. On the Schwartz core, telescope the three differences
 using the same angular cutoff in all five pairings. -/
@@ -38,10 +38,10 @@ theorem NonCutoff.IsPowerLawNonCutoff.smoothCollisionPairing_sub_eq
   obtain ⟨C, hC⟩ := hR.exists_angular_tail_bound
   have hcut (ε : ℝ) : (R.angularTruncation ε).collisionMeasure =
       (K.angularTruncation ε).collisionMeasure :=
-    collisionMeasure_congr_kin_of_pos (fun r hr => (hkin r hr.le).trans
+    collisionMeasure_congr_kin_of_pos (fun r hr ↦ (hkin r hr.le).trans
       (hK.kinetic_power r hr).symm) (by simp only [CollisionKernel.angularTruncation, hAng])
   have ht (F G H : S) :
-      Tendsto (fun ε => symmetricPerturbationPairing (R.angularTruncation ε) F G H)
+      Tendsto (fun ε ↦ symmetricPerturbationPairing (R.angularTruncation ε) F G H)
         (𝓝[>] (0 : ℝ)) (𝓝 (smoothCollisionPairing K F G H)) := by
     simp only [symmetricPerturbationPairing, hcut]
     exact hK.tendsto_smoothCollisionPairing F G H
@@ -69,7 +69,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.smoothCollisionPairing_smul
   have ht := (hK.tendsto_smoothCollisionPairing f g h).const_mul c
   refine ⟨?_, ?_, ?_⟩
   all_goals
-    refine tendsto_nhds_unique (hK.tendsto_smoothCollisionPairing _ _ _) (ht.congr fun ε => ?_)
+    refine tendsto_nhds_unique (hK.tendsto_smoothCollisionPairing _ _ _) (ht.congr fun ε ↦ ?_)
     simp only [symmetricPerturbationPairing, perturbationInputDifference, perturbationTest,
       smul_apply, smul_eq_mul]
     rw [mul_left_comm, ← integral_const_mul]
@@ -92,7 +92,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_weightedL2_le_collisionRoot
     (hK : IsPowerLawNonCutoff K s γ) : ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ {f : V → ℝ}, Measurable f →
       N(γ + 2 * s, f) ≤ C * J(K, f) := by
   obtain ⟨A, hA, h⟩ := hK.exists_weightedVelocityEnergy_le
-  refine ⟨A ^ (1 / 2 : ℝ), ENNReal.rpow_ne_top_of_nonneg (by norm_num) hA, fun {f} hf => ?_⟩
+  refine ⟨A ^ (1 / 2 : ℝ), ENNReal.rpow_ne_top_of_nonneg (by norm_num) hA, fun {f} hf ↦ ?_⟩
   rw [eLpNorm_two_bracket_mul_eq _ hf.aestronglyMeasurable, two_mul, add_halves,
     ← ENNReal.mul_rpow_of_nonneg _ _ (by norm_num)]
   exact ENNReal.rpow_le_rpow (h hf) (by norm_num)
@@ -103,8 +103,8 @@ theorem NonCutoff.IsPowerLawNonCutoff.tendsto_weightedL2_of_tendsto_collisionRoo
     {s γ : ℝ} (hK : IsPowerLawNonCutoff K s γ) {ι : Type*} {l : Filter ι} {f : V → ℝ}
     {F : ι → V → ℝ} (hf : Measurable f) (hF : ∀ i, Measurable (F i))
     (hE : nonIsotropicEnergy K f ≠ ⊤)
-    (ht : Tendsto (fun i => J(K, F i - f)) l (𝓝 0)) :
-    Tendsto (fun i => N(γ + 2 * s, F i)) l (𝓝 (N(γ + 2 * s, f))) := by
+    (ht : Tendsto (fun i ↦ J(K, F i - f)) l (𝓝 0)) :
+    Tendsto (fun i ↦ N(γ + 2 * s, F i)) l (𝓝 (N(γ + 2 * s, f))) := by
   letI : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
   let W (u : V → ℝ) (v : V) := bracket v ^ ((γ + 2 * s) / 2) * u v
   obtain ⟨C, hC, hN⟩ := hK.exists_weightedL2_le_collisionRoot
@@ -116,9 +116,9 @@ theorem NonCutoff.IsPowerLawNonCutoff.tendsto_weightedL2_of_tendsto_collisionRoo
   have hz := ENNReal.Tendsto.const_mul ht (a := C) (Or.inr hC)
   rw [mul_zero] at hz
   refine tendsto_eLpNorm_of_tendsto_eLpNorm_sub
-    (fun i => (hm _ (hF i)).aestronglyMeasurable) hmem ?_
+    (fun i ↦ (hm _ (hF i)).aestronglyMeasurable) hmem ?_
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hz
-    (fun _ => bot_le) (fun i => ?_)
+    (fun _ ↦ bot_le) (fun i ↦ ?_)
   have he : W (F i) - W f = W (F i - f) := by
     funext v
     simp only [W, Pi.sub_apply, mul_sub]
@@ -149,29 +149,29 @@ private theorem NonCutoff.IsPowerLawNonCutoff.tendsto_pairing_sub_zero
     (hf : Measurable f) (hg : Measurable g) (hh : Measurable h)
     (hfE : nonIsotropicEnergy K f ≠ ⊤) (hgE : nonIsotropicEnergy K g ≠ ⊤)
     (hhE : nonIsotropicEnergy K h ≠ ⊤) {F G H F' G' H' : ι → S}
-    (hF : Tendsto (fun i => J(K, (F i : V → ℝ) - f)) l (𝓝 0))
-    (hG : Tendsto (fun i => J(K, (G i : V → ℝ) - g)) l (𝓝 0))
-    (hH : Tendsto (fun i => J(K, (H i : V → ℝ) - h)) l (𝓝 0))
-    (hF' : Tendsto (fun i => J(K, (F' i : V → ℝ) - f)) l (𝓝 0))
-    (hG' : Tendsto (fun i => J(K, (G' i : V → ℝ) - g)) l (𝓝 0))
-    (hH' : Tendsto (fun i => J(K, (H' i : V → ℝ) - h)) l (𝓝 0)) :
-    Tendsto (fun i => ‖smoothCollisionPairing K (F i) (G i) (H i) -
+    (hF : Tendsto (fun i ↦ J(K, (F i : V → ℝ) - f)) l (𝓝 0))
+    (hG : Tendsto (fun i ↦ J(K, (G i : V → ℝ) - g)) l (𝓝 0))
+    (hH : Tendsto (fun i ↦ J(K, (H i : V → ℝ) - h)) l (𝓝 0))
+    (hF' : Tendsto (fun i ↦ J(K, (F' i : V → ℝ) - f)) l (𝓝 0))
+    (hG' : Tendsto (fun i ↦ J(K, (G' i : V → ℝ) - g)) l (𝓝 0))
+    (hH' : Tendsto (fun i ↦ J(K, (H' i : V → ℝ) - h)) l (𝓝 0)) :
+    Tendsto (fun i ↦ ‖smoothCollisionPairing K (F i) (G i) (H i) -
       smoothCollisionPairing K (F' i) (G' i) (H' i)‖ₑ) l (𝓝 0) := by
   obtain ⟨D, hD, he⟩ := hK.exists_schwartz_energy_le_weightedSobolev
   have hnorm {u : V → ℝ} (hu : Measurable u) (huE : nonIsotropicEnergy K u ≠ ⊤)
-      {U : ι → S} (hU : Tendsto (fun i => J(K, (U i : V → ℝ) - u)) l (𝓝 0)) :
-      Tendsto (fun i => J(K, (U i : V → ℝ))) l (𝓝 J(K, u)) :=
+      {U : ι → S} (hU : Tendsto (fun i ↦ J(K, (U i : V → ℝ) - u)) l (𝓝 0)) :
+      Tendsto (fun i ↦ J(K, (U i : V → ℝ))) l (𝓝 J(K, u)) :=
     tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub K
-      (fun i => (U i).continuous.measurable) hu
-      (fun i => ne_top_of_le_ne_top (by finiteness) (he (U i))) huE hU
+      (fun i ↦ (U i).continuous.measurable) hu
+      (fun i ↦ ne_top_of_le_ne_top (by finiteness) (he (U i))) huE hU
   have hdiff {u : V → ℝ} (hu : Measurable u) {U W : ι → S}
-      (hU : Tendsto (fun i => J(K, (U i : V → ℝ) - u)) l (𝓝 0))
-      (hW : Tendsto (fun i => J(K, (W i : V → ℝ) - u)) l (𝓝 0)) :
-      Tendsto (fun i => J(K, ((U i - W i : S) : V → ℝ))) l (𝓝 0) := by
+      (hU : Tendsto (fun i ↦ J(K, (U i : V → ℝ) - u)) l (𝓝 0))
+      (hW : Tendsto (fun i ↦ J(K, (W i : V → ℝ) - u)) l (𝓝 0)) :
+      Tendsto (fun i ↦ J(K, ((U i - W i : S) : V → ℝ))) l (𝓝 0) := by
     have H := hU.add hW
     rw [add_zero] at H
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds H (fun i => bot_le)
-      (fun i => collisionRoot_sub_le (U i).continuous.measurable (W i).continuous.measurable hu)
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds H (fun i ↦ bot_le)
+      (fun i ↦ collisionRoot_sub_le (U i).continuous.measurable (W i).continuous.measurable hu)
   have hd₁ := hdiff hf hF hF'
   have hd₂ := hdiff hg hG hG'
   have hd₃ := hdiff hh hH hH'
@@ -181,7 +181,7 @@ private theorem NonCutoff.IsPowerLawNonCutoff.tendsto_pairing_sub_zero
   have hv₃ := hnorm hh hhE hH
   have lim {X Y Z : ι → ℝ≥0∞} {x y z : ℝ≥0∞} (hx : x ≠ ⊤) (hy : y ≠ ⊤) (hz : z ≠ ⊤)
       (hX : Tendsto X l (𝓝 x)) (hY : Tendsto Y l (𝓝 y)) (hZ : Tendsto Z l (𝓝 z)) :
-      Tendsto (fun i => C * X i * Y i * Z i) l (𝓝 (C * x * y * z)) :=
+      Tendsto (fun i ↦ C * X i * Y i * Z i) l (𝓝 (C * x * y * z)) :=
     ENNReal.Tendsto.mul (ENNReal.Tendsto.mul (ENNReal.Tendsto.const_mul hX (Or.inr hC))
       (Or.inr hy) hY (Or.inr (ENNReal.mul_ne_top hC hx))) (Or.inr hz) hZ
       (Or.inr (ENNReal.mul_ne_top (ENNReal.mul_ne_top hC hx) hy))
@@ -192,7 +192,7 @@ private theorem NonCutoff.IsPowerLawNonCutoff.tendsto_pairing_sub_zero
     (lim hn₁ ENNReal.zero_ne_top hn₃ hv₁ hd₂ hv₃)).add
     (lim hn₁ hn₂ ENNReal.zero_ne_top hv₁ hv₂' hd₃)
   simp only [mul_zero, zero_mul, add_zero] at hsum
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun i => bot_le) ?_
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun i ↦ bot_le) ?_
   intro i
   change ‖smoothCollisionPairing K (F i) (G i) (H i) -
     smoothCollisionPairing K (F' i) (G' i) (H' i)‖ₑ ≤ _
@@ -230,12 +230,12 @@ theorem NonCutoff.IsPowerLawNonCutoff.isCollisionFormLimit_of_energy_bound
       ENNReal.toReal_zero] using (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp he
   obtain ⟨p, hp⟩ := cauchySeq_tendsto_of_complete hc
   have hlim : IsCollisionFormLimit K f g h p := by
-    refine ⟨⟨F, G, H, hF, hG, hH⟩, fun {F' G' H'} hF' hG' hH' => ?_⟩
+    refine ⟨⟨F, G, H, hF, hG, hH⟩, fun {F' G' H'} hF' hG' hH' ↦ ?_⟩
     have he := hK.tendsto_pairing_sub_zero hC hB hf hg hh hfE hgE hhE
       hF'.energy_tendsto hG'.energy_tendsto hH'.energy_tendsto
       hF.energy_tendsto hG.energy_tendsto hH.energy_tendsto
     have hr := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp he
-    have ht : Tendsto (fun i => smoothCollisionPairing K (F' i) (G' i) (H' i) - P i)
+    have ht : Tendsto (fun i ↦ smoothCollisionPairing K (F' i) (G' i) (H' i) - P i)
         atTop (𝓝 0) := by
       rw [tendsto_iff_norm_sub_tendsto_zero]
       simpa only [Function.comp_def, toReal_enorm, sub_zero, ENNReal.toReal_zero, P] using hr
@@ -273,18 +273,18 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_collisionForm_le_two_weights
     unfold A
     simp only [mul_add, add_mul]
     ac_rfl
-  refine ⟨C, hC, fun {f g h} hf hg hh hfE hgE hhE => ?_⟩
+  refine ⟨C, hC, fun {f g h} hf hg hh hfE hgE hhE ↦ ?_⟩
   obtain ⟨F, G, H, hF, hG, hH⟩ := hK.exists_triple_energy_approximation hf hg hh hfE hgE hhE
   have hlim := hK.isCollisionFormLimit_of_energy_bound hA hprod hf hg hh hfE hgE hhE F G H hF hG hH
   refine ⟨hlim, ?_⟩
   have hJ {u : V → ℝ} (hu : Measurable u) (huE : nonIsotropicEnergy K u ≠ ⊤)
       {U : ℕ → S} (hU : IsSchwartzEnergyApproximation K u U) :=
     tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub K
-      (fun i => (U i).continuous.measurable) hu hU.finite_energy huE hU.energy_tendsto
+      (fun i ↦ (U i).continuous.measurable) hu hU.finite_energy huE hU.energy_tendsto
   have htN {u : V → ℝ} (hu : Measurable u) (huE : nonIsotropicEnergy K u ≠ ⊤)
       {U : ℕ → S} (hU : IsSchwartzEnergyApproximation K u U) :=
     hK.tendsto_weightedL2_of_tendsto_collisionRoot_sub hu
-      (fun i => (U i).continuous.measurable) huE hU.energy_tendsto
+      (fun i ↦ (U i).continuous.measurable) huE hU.energy_tendsto
   have hJf := collisionRoot_ne_top.mpr hfE
   have hJg := collisionRoot_ne_top.mpr hgE
   have hJh := collisionRoot_ne_top.mpr hhE
@@ -296,14 +296,14 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_collisionForm_le_two_weights
   have hR := ENNReal.Tendsto.mul (ENNReal.Tendsto.const_mul hS (a := C) (Or.inr hC))
     (Or.inr hJh) (hJ hh hhE hH) (Or.inr (ENNReal.mul_ne_top hC hSfin))
   exact le_of_tendsto_of_tendsto (hlim.tendsto_approximation hF hG hH).enorm hR
-    (Eventually.of_forall fun n => hcore (F n) (G n) (H n))
+    (Eventually.of_forall fun n ↦ hcore (F n) (G n) (H n))
 
 /-- Difference approximation on the intersection with ordinary velocity `L²`. -/
 private theorem AMUXY.JFA.energyApproximation_sub
     {K : CollisionKernel 3} {f g : V → ℝ} {F G : ℕ → S}
     (hf : Measurable f) (hg : Measurable g) (hf₂ : MemLp f 2 volume) (hg₂ : MemLp g 2 volume)
     (hF : IsSchwartzEnergyApproximation K f F) (hG : IsSchwartzEnergyApproximation K g G) :
-    IsSchwartzEnergyApproximation K (f - g) (fun n => F n - G n) := by
+    IsSchwartzEnergyApproximation K (f - g) (fun n ↦ F n - G n) := by
   have h₁ := hF.energy_tendsto.add hG.energy_tendsto
   have h₂ := (hF.lp_tendsto hf₂).add (hG.lp_tendsto hg₂)
   simp only [zero_add] at h₁ h₂
@@ -314,9 +314,9 @@ private theorem AMUXY.JFA.energyApproximation_sub
     ring
   have hmeas (n : ℕ) := (F n).continuous.measurable.sub hf
   have hmeas' (n : ℕ) := (G n).continuous.measurable.sub hg
-  refine ⟨fun n => collisionRoot_ne_top.mp (ne_top_of_le_ne_top
+  refine ⟨fun n ↦ collisionRoot_ne_top.mp (ne_top_of_le_ne_top
     (ENNReal.add_ne_top.mpr ⟨collisionRoot_ne_top.mpr (hF.finite_energy n),
-      collisionRoot_ne_top.mpr (hG.finite_energy n)⟩) ?_), ?_, fun _ => ?_⟩
+      collisionRoot_ne_top.mpr (hG.finite_energy n)⟩) ?_), ?_, fun _ ↦ ?_⟩
   · have h := collisionRoot_sub_le (K := K) (F n).continuous.measurable
       (G n).continuous.measurable (measurable_zero : Measurable (0 : V → ℝ))
     have hc : ((F n - G n : S) : V → ℝ) = (F n : V → ℝ) - G n := by
@@ -324,13 +324,13 @@ private theorem AMUXY.JFA.energyApproximation_sub
       simp only [sub_apply, Pi.sub_apply]
     rw [hc]
     simpa only [sub_zero] using h
-  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h₁ (fun _ => bot_le) ?_
+  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h₁ (fun _ ↦ bot_le) ?_
     intro n
     dsimp only
     rw [he]
     simpa only [sub_zero] using collisionRoot_sub_le (K := K) (hmeas n) (hmeas' n)
       (measurable_zero : Measurable (0 : V → ℝ))
-  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h₂ (fun _ => bot_le) ?_
+  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h₂ (fun _ ↦ bot_le) ?_
     intro n
     dsimp only
     rw [he]
@@ -360,11 +360,11 @@ private theorem AMUXY.JFA.collisionRoot_smul (K : CollisionKernel 3) (c : ℝ) (
 /-- Homogeneous form-core approximation in collision energy and ordinary `L²`. -/
 private theorem AMUXY.JFA.energyApproximation_smul {K : CollisionKernel 3} {f : V → ℝ} {F : ℕ → S}
     (hf₂ : MemLp f 2 volume) (hF : IsSchwartzEnergyApproximation K f F) (c : ℝ) :
-    IsSchwartzEnergyApproximation K (c • f) (fun n => c • F n) := by
+    IsSchwartzEnergyApproximation K (c • f) (fun n ↦ c • F n) := by
   have he (n : ℕ) : ((c • F n : S) : V → ℝ) - c • f = c • ((F n : V → ℝ) - f) := by
     ext v
     simp only [smul_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul, mul_sub]
-  refine ⟨fun n => collisionRoot_ne_top.mp ?_, ?_, fun _ => ?_⟩
+  refine ⟨fun n ↦ collisionRoot_ne_top.mp ?_, ?_, fun _ ↦ ?_⟩
   · change J(K, c • (F n : V → ℝ)) ≠ ⊤
     rw [collisionRoot_smul]
     exact ENNReal.mul_ne_top enorm_ne_top (collisionRoot_ne_top.mpr (hF.finite_energy n))
@@ -431,7 +431,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.collisionForm_sub_eq
   have L₅ := (hK.formLimit_of_memLp hγ hf' hg' (hh.sub hh') hf₂' hfE' hgE'
     (collisionEnergy_sub_ne_top hh hh' hhE hhE')).tendsto_approximation
     hF' hG' (energyApproximation_sub hh hh' hh₂ hh₂' hH hH')
-  exact tendsto_nhds_unique ((L₁.sub L₂).congr fun n => hK.smoothCollisionPairing_sub_eq
+  exact tendsto_nhds_unique ((L₁.sub L₂).congr fun n ↦ hK.smoothCollisionPairing_sub_eq
     (F n) (G n) (H n) (F' n) (G' n) (H' n)) ((L₃.add L₄).add L₅)
 
 /-- AMUXY JFA 2012, Theorem 1.2. Homogeneity of the global form in each slot
@@ -461,8 +461,8 @@ theorem NonCutoff.IsPowerLawNonCutoff.collisionForm_smul
     hf₂ hfE (hfin hgE) hhE).tendsto_approximation hF (energyApproximation_smul hg₂ hG c) hH
   have L₃ := (hK.formLimit_of_memLp hγ hf hg (hh.const_smul c)
     hf₂ hfE hgE (hfin hhE)).tendsto_approximation hF hG (energyApproximation_smul hh₂ hH c)
-  refine ⟨tendsto_nhds_unique L₁ (L.congr fun n => ?_),
-    tendsto_nhds_unique L₂ (L.congr fun n => ?_), tendsto_nhds_unique L₃ (L.congr fun n => ?_)⟩
+  refine ⟨tendsto_nhds_unique L₁ (L.congr fun n ↦ ?_),
+    tendsto_nhds_unique L₂ (L.congr fun n ↦ ?_), tendsto_nhds_unique L₃ (L.congr fun n ↦ ?_)⟩
   · exact (hK.smoothCollisionPairing_smul c (F n) (G n) (H n)).1.symm
   · exact (hK.smoothCollisionPairing_smul c (F n) (G n) (H n)).2.1.symm
   · exact (hK.smoothCollisionPairing_smul c (F n) (G n) (H n)).2.2.symm
@@ -479,7 +479,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_norm_collisionForm_le_two_weights
         ‖g‖ * (J(K, (f : V → ℝ))).toReal) * (J(K, h)).toReal := by
   intro p
   obtain ⟨C, hC, hb⟩ := hK.exists_collisionForm_le_two_weights hγ hγ'
-  refine ⟨C.toReal, ENNReal.toReal_nonneg, fun f g h hh hfE hgE hhE => ?_⟩
+  refine ⟨C.toReal, ENNReal.toReal_nonneg, fun f g h hh hfE hgE hhE ↦ ?_⟩
   have hf : Measurable (f : V → ℝ) := (Lp.stronglyMeasurable f).measurable
   have hg : Measurable (g : V → ℝ) := (Lp.stronglyMeasurable g).measurable
   have h := (hb hf hg hh hfE hgE hhE).2
@@ -505,15 +505,15 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_collisionForm_le_one_sided_product
   obtain ⟨D, hD, hd⟩ := hK.exists_weightedL2_le_collisionRoot
   let B := 2 * C * D
   have hB : B ≠ ⊤ := by unfold B; finiteness
-  refine ⟨B, hB, fun {f g h} hf hg hh hf₂ hfE hgE hhE => ?_⟩
+  refine ⟨B, hB, fun {f g h} hf hg hh hf₂ hfE hgE hhE ↦ ?_⟩
   have hγ' : (γ + 2 * s) / 2 = s + γ / 2 := by ring
   have hN (u : V → ℝ) (hu : Measurable u) :
-      eLpNorm (fun v => bracket v ^ (s + γ / 2) * u v) 2 volume ≤ D * J(K, u) := by
+      eLpNorm (fun v ↦ bracket v ^ (s + γ / 2) * u v) 2 volume ≤ D * J(K, u) := by
     simpa only [hγ'] using hd hu
   let X := J(K, f)
   let Y := J(K, g)
   let U := eLpNorm f 2 volume
-  let N (u : V → ℝ) := eLpNorm (fun v => bracket v ^ (s + γ / 2) * u v) 2 volume
+  let N (u : V → ℝ) := eLpNorm (fun v ↦ bracket v ^ (s + γ / 2) * u v) 2 volume
   have hNg := ne_top_of_le_ne_top (ENNReal.mul_ne_top hD (collisionRoot_ne_top.mpr hgE)) (hN g hg)
   have h₁ : N f * Y ≤ D * X * Y := mul_le_mul_left (hN f hf) _
   have h₂ : N g * X ≤ D * X * Y := by
@@ -548,11 +548,11 @@ theorem NonCutoff.IsPowerLawNonCutoff.tendsto_collisionForm_of_tendsto_sub
     (hF : ∀ i, Measurable (F i) ∧ MemLp (F i) 2 volume ∧ nonIsotropicEnergy K (F i) ≠ ⊤)
     (hG : ∀ i, Measurable (G i) ∧ MemLp (G i) 2 volume ∧ nonIsotropicEnergy K (G i) ≠ ⊤)
     (hH : ∀ i, Measurable (H i) ∧ MemLp (H i) 2 volume ∧ nonIsotropicEnergy K (H i) ≠ ⊤)
-    (hF₂ : Tendsto (fun i => eLpNorm (F i - f) 2 volume) l (𝓝 0))
-    (hFt : Tendsto (fun i => J(K, F i - f)) l (𝓝 0))
-    (hGt : Tendsto (fun i => J(K, G i - g)) l (𝓝 0))
-    (hHt : Tendsto (fun i => J(K, H i - h)) l (𝓝 0)) :
-    Tendsto (fun i => collisionForm K (F i) (G i) (H i)) l (𝓝 (collisionForm K f g h)) := by
+    (hF₂ : Tendsto (fun i ↦ eLpNorm (F i - f) 2 volume) l (𝓝 0))
+    (hFt : Tendsto (fun i ↦ J(K, F i - f)) l (𝓝 0))
+    (hGt : Tendsto (fun i ↦ J(K, G i - g)) l (𝓝 0))
+    (hHt : Tendsto (fun i ↦ J(K, H i - h)) l (𝓝 0)) :
+    Tendsto (fun i ↦ collisionForm K (F i) (G i) (H i)) l (𝓝 (collisionForm K f g h)) := by
   obtain ⟨A, hA, hB⟩ := hK.exists_collisionForm_le_one_sided_product hγ
   let X := J(K, f) + eLpNorm f 2 volume
   let Y := J(K, g)
@@ -561,9 +561,9 @@ theorem NonCutoff.IsPowerLawNonCutoff.tendsto_collisionForm_of_tendsto_sub
   have hY : Y ≠ ⊤ := collisionRoot_ne_top.mpr hgE
   have hZ : Z ≠ ⊤ := collisionRoot_ne_top.mpr hhE
   have hg' := tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub K
-    (fun i => (hG i).1) hg (fun i => (hG i).2.2) hgE hGt
+    (fun i ↦ (hG i).1) hg (fun i ↦ (hG i).2.2) hgE hGt
   have hh' := tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub K
-    (fun i => (hH i).1) hh (fun i => (hH i).2.2) hhE hHt
+    (fun i ↦ (hH i).1) hh (fun i ↦ (hH i).2.2) hhE hHt
   have ht₁ := ENNReal.Tendsto.const_mul (hFt.add hF₂) (a := A) (Or.inr hA)
   have ht₂ := ENNReal.Tendsto.const_mul hGt (a := A * X)
     (Or.inr (ENNReal.mul_ne_top hA hX))
@@ -576,9 +576,9 @@ theorem NonCutoff.IsPowerLawNonCutoff.tendsto_collisionForm_of_tendsto_sub
   have L := (L₁.add L₂).add L₃
   simp only [zero_mul, mul_zero, zero_add] at L
   rw [tendsto_iff_norm_sub_tendsto_zero]
-  have hbound : Tendsto (fun i => ‖collisionForm K (F i) (G i) (H i) -
+  have hbound : Tendsto (fun i ↦ ‖collisionForm K (F i) (G i) (H i) -
       collisionForm K f g h‖ₑ) l (𝓝 0) := by
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds L (fun _ => bot_le) ?_
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds L (fun _ ↦ bot_le) ?_
     intro i
     obtain ⟨hFm, hF₂, hFe⟩ := hF i
     obtain ⟨hGm, hG₂, hGe⟩ := hG i

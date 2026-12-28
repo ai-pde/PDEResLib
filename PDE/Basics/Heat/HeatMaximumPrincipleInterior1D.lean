@@ -99,11 +99,11 @@ theorem closure_diff_eq_parabolicBoundary1D {a b T : ℝ} (hab : a < b) (hT : 0 
       · exact Or.inr ⟨le_antisymm hxb (not_lt.mp h1), ⟨h0t, htT⟩⟩
   · rintro ((⟨⟨hax, hxb⟩, ht⟩ | ⟨hx, h0t, htT⟩) | ⟨hx, h0t, htT⟩)
     · rw [mem_singleton_iff] at ht; subst ht
-      exact ⟨⟨⟨hax, hxb⟩, ⟨le_rfl, hT.le⟩⟩, fun h => lt_irrefl _ h.2.1⟩
+      exact ⟨⟨⟨hax, hxb⟩, ⟨le_rfl, hT.le⟩⟩, fun h ↦ lt_irrefl _ h.2.1⟩
     · rw [mem_singleton_iff] at hx; subst hx
-      exact ⟨⟨⟨le_rfl, hab.le⟩, ⟨h0t, htT⟩⟩, fun h => lt_irrefl _ h.1.1⟩
+      exact ⟨⟨⟨le_rfl, hab.le⟩, ⟨h0t, htT⟩⟩, fun h ↦ lt_irrefl _ h.1.1⟩
     · rw [mem_singleton_iff] at hx; subst hx
-      exact ⟨⟨⟨hab.le, le_rfl⟩, ⟨h0t, htT⟩⟩, fun h => lt_irrefl _ h.1.2⟩
+      exact ⟨⟨⟨hab.le, le_rfl⟩, ⟨h0t, htT⟩⟩, fun h ↦ lt_irrefl _ h.1.2⟩
 
 /-- The closure of `(a,b) × (0,T]` is the closed rectangle. -/
 theorem closure_Ioo_prod_Ioc {a b T : ℝ} (hab : a < b) (hT : 0 < T) :
@@ -119,11 +119,11 @@ theorem closure_Ioo_prod_Ioo {a b T : ℝ} (hab : a < b) (hT : 0 < T) :
 boundary agree on the whole parabolic boundary. -/
 theorem eqOn_parabolicBoundary1D_of_eqOn_interior {a b T : ℝ} (hab : a < b) (hT : 0 < T)
     {u v : ℝ → ℝ → ℝ}
-    (hu : ContinuousOn (fun p : ℝ × ℝ => u p.1 p.2) (Icc a b ×ˢ Icc 0 T))
-    (hv : ContinuousOn (fun p : ℝ × ℝ => v p.1 p.2) (Icc a b ×ˢ Icc 0 T))
-    (h : EqOn (fun p : ℝ × ℝ => u p.1 p.2) (fun p : ℝ × ℝ => v p.1 p.2)
+    (hu : ContinuousOn (fun p : ℝ × ℝ ↦ u p.1 p.2) (Icc a b ×ˢ Icc 0 T))
+    (hv : ContinuousOn (fun p : ℝ × ℝ ↦ v p.1 p.2) (Icc a b ×ˢ Icc 0 T))
+    (h : EqOn (fun p : ℝ × ℝ ↦ u p.1 p.2) (fun p : ℝ × ℝ ↦ v p.1 p.2)
       (parabolicBoundary1DInterior a b T)) :
-    EqOn (fun p : ℝ × ℝ => u p.1 p.2) (fun p : ℝ × ℝ => v p.1 p.2) (parabolicBoundary1D a b T) := by
+    EqOn (fun p : ℝ × ℝ ↦ u p.1 p.2) (fun p : ℝ × ℝ ↦ v p.1 p.2) (parabolicBoundary1D a b T) := by
   have hsub := parabolicBoundary1D_subset hab.le hT.le
   refine h.of_subset_closure (hu.mono hsub) (hv.mono hsub) ?_ ?_
   · rintro ⟨x, t⟩ ((⟨hx, ht⟩ | ⟨hx, ht⟩) | ⟨hx, ht⟩)
@@ -159,8 +159,8 @@ theorem differentiableAt_deriv_of_contDiffAt_two {U : ℝ → ℝ} {x : ℝ} (hU
 /-- Second derivative of a difference of `C²` functions. -/
 theorem deriv_deriv_sub_of_contDiffAt {U V : ℝ → ℝ} {x : ℝ} (hU : ContDiffAt ℝ 2 U x)
     (hV : ContDiffAt ℝ 2 V x) :
-    deriv (deriv (fun y => U y - V y)) x = deriv (deriv U) x - deriv (deriv V) x := by
-  have hev : deriv (fun y => U y - V y) =ᶠ[𝓝 x] fun y => deriv U y - deriv V y := by
+    deriv (deriv (fun y ↦ U y - V y)) x = deriv (deriv U) x - deriv (deriv V) x := by
+  have hev : deriv (fun y ↦ U y - V y) =ᶠ[𝓝 x] fun y ↦ deriv U y - deriv V y := by
     filter_upwards [hU.eventually (by simp), hV.eventually (by simp)] with y hUy hVy
     exact deriv_sub (hUy.differentiableAt (by norm_num)) (hVy.differentiableAt (by norm_num))
   rw [hev.deriv_eq]
@@ -169,8 +169,8 @@ theorem deriv_deriv_sub_of_contDiffAt {U V : ℝ → ℝ} {x : ℝ} (hU : ContDi
 
 /-- Second derivative of a `C²` function minus a constant. -/
 theorem deriv_deriv_sub_const (U : ℝ → ℝ) (c x : ℝ) :
-    deriv (deriv (fun y => U y - c)) x = deriv (deriv U) x := by
-  rw [show deriv (fun y => U y - c) = deriv U from funext fun y => deriv_sub_const c]
+    deriv (deriv (fun y ↦ U y - c)) x = deriv (deriv U) x := by
+  rw [show deriv (fun y ↦ U y - c) = deriv U from funext fun y ↦ deriv_sub_const c]
 
 variable {a b T : ℝ} {u : ℝ → ℝ → ℝ} {g : ℝ → ℝ}
 
@@ -179,17 +179,17 @@ variable {a b T : ℝ} {u : ℝ → ℝ → ℝ} {g : ℝ → ℝ}
 `u_t ≤ g(x) u_xx` there (`g > 0` on `(a,b)`), and `u ≤ M` on the parabolic boundary, then `u ≤ M`
 on the whole closed rectangle. -/
 theorem le_of_le_on_parabolicBoundary1D (hab : a < b) (hT : 0 < T)
-    (hcont : ContinuousOn (fun p : ℝ × ℝ => u p.1 p.2) (Icc a b ×ˢ Icc 0 T))
+    (hcont : ContinuousOn (fun p : ℝ × ℝ ↦ u p.1 p.2) (Icc a b ×ˢ Icc 0 T))
     (hg : ∀ x ∈ Ioo a b, 0 < g x)
-    (hspace : ∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T, ContDiffAt ℝ 2 (fun y => u y t) x)
+    (hspace : ∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T, ContDiffAt ℝ 2 (fun y ↦ u y t) x)
     (htime : ∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T,
-      ∃ d, HasDerivAt (fun s => u x s) d t ∧ d ≤ g x * deriv (deriv (fun y => u y t)) x)
+      ∃ d, HasDerivAt (fun s ↦ u x s) d t ∧ d ≤ g x * deriv (deriv (fun y ↦ u y t)) x)
     {M : ℝ} (hM : ∀ p ∈ parabolicBoundary1D a b T, u p.1 p.2 ≤ M) :
     ∀ x ∈ Icc a b, ∀ t ∈ Icc 0 T, u x t ≤ M := by
   -- Step 1: the perturbed function `u − εt` on `[a,b] × [0,t₁]`, `t₁ < T`.
   have key : ∀ t₁ ∈ Ioo 0 T, ∀ ε > 0, ∀ x ∈ Icc a b, ∀ t ∈ Icc 0 t₁, u x t - ε * t ≤ M := by
     intro t₁ ht₁ ε hε x hx t ht
-    set v : ℝ × ℝ → ℝ := fun p => u p.1 p.2 - ε * p.2 with hv
+    set v : ℝ × ℝ → ℝ := fun p ↦ u p.1 p.2 - ε * p.2 with hv
     set K : Set (ℝ × ℝ) := Icc a b ×ˢ Icc 0 t₁ with hK
     have hKsub : K ⊆ Icc a b ×ˢ Icc 0 T :=
       prod_mono Subset.rfl (Icc_subset_Icc le_rfl ht₁.2.le)
@@ -215,24 +215,24 @@ theorem le_of_le_on_parabolicBoundary1D (hab : a < b) (hT : 0 < T)
         · exact h0
       have ht₀T : t₀ ∈ Ioo 0 T := ⟨ht₀', ht₀.2.trans_lt ht₁.2⟩
       -- spatial second-derivative test
-      have hsmax : IsLocalMax (fun y => u y t₀) x₀ := by
+      have hsmax : IsLocalMax (fun y ↦ u y t₀) x₀ := by
         filter_upwards [Icc_mem_nhds hx₀'.1 hx₀'.2] with y hy
         have h1 : u y t₀ - ε * t₀ ≤ u x₀ t₀ - ε * t₀ := hp₀max (show (y, t₀) ∈ K from ⟨hy, ht₀⟩)
         linarith
-      have huxx : deriv (deriv (fun y => u y t₀)) x₀ ≤ 0 :=
+      have huxx : deriv (deriv (fun y ↦ u y t₀)) x₀ ≤ 0 :=
         (HeatEquation.local_max_implies_second_deriv_nonpos (hspace x₀ hx₀' t₀ ht₀T) hsmax).2
       -- time derivative at a maximum reached from the left
       obtain ⟨d, hd, hpde⟩ := htime x₀ hx₀' t₀ ht₀T
-      have htmax : IsMaxOn (fun s => u x₀ s - ε * s) (Icc 0 t₀) t₀ := by
+      have htmax : IsMaxOn (fun s ↦ u x₀ s - ε * s) (Icc 0 t₀) t₀ := by
         intro s hs
         exact hp₀max (show (x₀, s) ∈ K from ⟨hx₀, ⟨hs.1, hs.2.trans ht₀.2⟩⟩)
-      have hd' : HasDerivAt (fun s => u x₀ s - ε * s) (d - ε) t₀ := by
-        have h1 : HasDerivAt (fun s => ε * s) ε t₀ := by
+      have hd' : HasDerivAt (fun s ↦ u x₀ s - ε * s) (d - ε) t₀ := by
+        have h1 : HasDerivAt (fun s ↦ ε * s) ε t₀ := by
           simpa using (hasDerivAt_id t₀).const_mul ε
         exact hd.sub h1
       have hge := nonneg_of_hasDerivAt_of_isMaxOn_Icc ht₀' hd' htmax
       have hgpos := hg x₀ hx₀'
-      have hprod : g x₀ * deriv (deriv (fun y => u y t₀)) x₀ ≤ 0 :=
+      have hprod : g x₀ * deriv (deriv (fun y ↦ u y t₀)) x₀ ≤ 0 :=
         mul_nonpos_of_nonneg_of_nonpos hgpos.le huxx
       linarith
     -- conclude on `K`
@@ -243,7 +243,7 @@ theorem le_of_le_on_parabolicBoundary1D (hab : a < b) (hT : 0 < T)
   -- Step 2: remove `ε`, for `t < T`.
   have h_lt : ∀ x ∈ Icc a b, ∀ t ∈ Ico 0 T, u x t ≤ M := by
     intro x hx t ht
-    refine le_of_forall_pos_le_add fun ε hε => ?_
+    refine le_of_forall_pos_le_add fun ε hε ↦ ?_
     have ht₁ : (t + T) / 2 ∈ Ioo 0 T := ⟨by linarith [ht.1, ht.2], by linarith [ht.2]⟩
     have h1 := key _ ht₁ (ε / (T + 1)) (by positivity) x hx t ⟨ht.1, by linarith [ht.2]⟩
     have h2 : ε / (T + 1) * t ≤ ε := by
@@ -254,61 +254,61 @@ theorem le_of_le_on_parabolicBoundary1D (hab : a < b) (hT : 0 < T)
   intro x hx t ht
   obtain htT | htT := eq_or_lt_of_le ht.2
   · rw [htT]
-    have hcx : ContinuousOn (fun s => u x s) (Icc 0 T) :=
-      hcont.comp (continuous_const.prodMk continuous_id).continuousOn fun s hs => ⟨hx, hs⟩
-    have hwa : ContinuousWithinAt (fun s => u x s) (Ico 0 T) T :=
+    have hcx : ContinuousOn (fun s ↦ u x s) (Icc 0 T) :=
+      hcont.comp (continuous_const.prodMk continuous_id).continuousOn fun s hs ↦ ⟨hx, hs⟩
+    have hwa : ContinuousWithinAt (fun s ↦ u x s) (Ico 0 T) T :=
       (hcx T ⟨hT.le, le_rfl⟩).mono Ico_subset_Icc_self
     haveI hne : (𝓝[Ico 0 T] T).NeBot := by
       rw [← mem_closure_iff_nhdsWithin_neBot, closure_Ico hT.ne]
       exact ⟨hT.le, le_rfl⟩
-    exact le_of_tendsto hwa (eventually_nhdsWithin_of_forall fun s hs => h_lt x hx s hs)
+    exact le_of_tendsto hwa (eventually_nhdsWithin_of_forall fun s hs ↦ h_lt x hx s hs)
   · exact h_lt x hx t ⟨ht.1, htT⟩
 
 /-- **`sSup` form of the maximum principle**: the supremum of `u` over the closed rectangle equals
 its supremum over the parabolic boundary. -/
 theorem sSup_image_eq_sSup_image_parabolicBoundary1D (hab : a < b) (hT : 0 < T)
-    (hcont : ContinuousOn (fun p : ℝ × ℝ => u p.1 p.2) (Icc a b ×ˢ Icc 0 T))
+    (hcont : ContinuousOn (fun p : ℝ × ℝ ↦ u p.1 p.2) (Icc a b ×ˢ Icc 0 T))
     (hg : ∀ x ∈ Ioo a b, 0 < g x)
-    (hspace : ∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T, ContDiffAt ℝ 2 (fun y => u y t) x)
+    (hspace : ∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T, ContDiffAt ℝ 2 (fun y ↦ u y t) x)
     (htime : ∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T,
-      ∃ d, HasDerivAt (fun s => u x s) d t ∧ d ≤ g x * deriv (deriv (fun y => u y t)) x) :
-    sSup ((fun p : ℝ × ℝ => u p.1 p.2) '' (Icc a b ×ˢ Icc 0 T)) =
-      sSup ((fun p : ℝ × ℝ => u p.1 p.2) '' parabolicBoundary1D a b T) := by
+      ∃ d, HasDerivAt (fun s ↦ u x s) d t ∧ d ≤ g x * deriv (deriv (fun y ↦ u y t)) x) :
+    sSup ((fun p : ℝ × ℝ ↦ u p.1 p.2) '' (Icc a b ×ˢ Icc 0 T)) =
+      sSup ((fun p : ℝ × ℝ ↦ u p.1 p.2) '' parabolicBoundary1D a b T) := by
   have hBsub := parabolicBoundary1D_subset hab.le hT.le
-  have hBbdd : BddAbove ((fun p : ℝ × ℝ => u p.1 p.2) '' parabolicBoundary1D a b T) :=
+  have hBbdd : BddAbove ((fun p : ℝ × ℝ ↦ u p.1 p.2) '' parabolicBoundary1D a b T) :=
     ((isCompact_parabolicBoundary1D a b T).image_of_continuousOn (hcont.mono hBsub)).bddAbove
-  have hKbdd : BddAbove ((fun p : ℝ × ℝ => u p.1 p.2) '' (Icc a b ×ˢ Icc 0 T)) :=
+  have hKbdd : BddAbove ((fun p : ℝ × ℝ ↦ u p.1 p.2) '' (Icc a b ×ˢ Icc 0 T)) :=
     ((isCompact_Icc.prod isCompact_Icc).image_of_continuousOn hcont).bddAbove
   have hKne : (Icc a b ×ˢ Icc 0 T).Nonempty := ⟨(a, 0), ⟨⟨le_rfl, hab.le⟩, ⟨le_rfl, hT.le⟩⟩⟩
   apply le_antisymm
   · apply csSup_le (hKne.image _)
     rintro _ ⟨⟨x, t⟩, ⟨hx, ht⟩, rfl⟩
     exact le_of_le_on_parabolicBoundary1D hab hT hcont hg hspace htime
-      (fun p hp => le_csSup hBbdd ⟨p, hp, rfl⟩) x hx t ht
+      (fun p hp ↦ le_csSup hBbdd ⟨p, hp, rfl⟩) x hx t ht
   · exact csSup_le_csSup hKbdd ((parabolicBoundary1D_nonempty hab.le).image _) (image_mono hBsub)
 
 /-- **Comparison with a linear-in-time barrier.** If `u_t = u_xx + F` in `(a,b) × (0,T)` with
 `F ≤ N`, `N ≥ 0`, and `u ≤ M` on the parabolic boundary, then `u ≤ M + N t`. -/
 theorem le_add_mul_of_source_le (hab : a < b) (hT : 0 < T)
-    (hcont : ContinuousOn (fun p : ℝ × ℝ => u p.1 p.2) (Icc a b ×ˢ Icc 0 T))
-    (hspace : ∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T, ContDiffAt ℝ 2 (fun y => u y t) x)
+    (hcont : ContinuousOn (fun p : ℝ × ℝ ↦ u p.1 p.2) (Icc a b ×ˢ Icc 0 T))
+    (hspace : ∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T, ContDiffAt ℝ 2 (fun y ↦ u y t) x)
     {F : ℝ → ℝ → ℝ}
     (htime : ∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T,
-      HasDerivAt (fun s => u x s) (deriv (deriv (fun y => u y t)) x + F x t) t)
+      HasDerivAt (fun s ↦ u x s) (deriv (deriv (fun y ↦ u y t)) x + F x t) t)
     {N : ℝ} (hN : 0 ≤ N) (hF : ∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T, F x t ≤ N)
     {M : ℝ} (hM : ∀ p ∈ parabolicBoundary1D a b T, u p.1 p.2 ≤ M) :
     ∀ x ∈ Icc a b, ∀ t ∈ Icc 0 T, u x t ≤ M + N * t := by
-  have h := le_of_le_on_parabolicBoundary1D (u := fun x t => u x t - N * t) (g := fun _ => 1)
-    hab hT (hcont.sub (continuousOn_const.mul continuousOn_snd)) (fun _ _ => one_pos)
-    (fun x hx t ht => (hspace x hx t ht).sub contDiffAt_const)
-    (fun x hx t ht => by
-      refine ⟨deriv (deriv (fun y => u y t)) x + F x t - N, ?_, ?_⟩
-      · have h1 : HasDerivAt (fun s => N * s) N t := by
+  have h := le_of_le_on_parabolicBoundary1D (u := fun x t ↦ u x t - N * t) (g := fun _ ↦ 1)
+    hab hT (hcont.sub (continuousOn_const.mul continuousOn_snd)) (fun _ _ ↦ one_pos)
+    (fun x hx t ht ↦ (hspace x hx t ht).sub contDiffAt_const)
+    (fun x hx t ht ↦ by
+      refine ⟨deriv (deriv (fun y ↦ u y t)) x + F x t - N, ?_, ?_⟩
+      · have h1 : HasDerivAt (fun s ↦ N * s) N t := by
           simpa using (hasDerivAt_id t).const_mul N
         exact (htime x hx t ht).sub h1
       · rw [one_mul, deriv_deriv_sub_const]
         linarith [hF x hx t ht])
-    (M := M) (fun p hp => by
+    (M := M) (fun p hp ↦ by
       have h1 := hM p hp
       have h2 : 0 ≤ p.2 := (parabolicBoundary1D_subset hab.le hT.le hp).2.1
       have h3 : 0 ≤ N * p.2 := mul_nonneg hN h2
@@ -322,41 +322,41 @@ theorem le_add_mul_of_source_le (hab : a < b) (hT : 0 < T)
 `(a,b) × (0,T)`: two solutions, continuous on the closed rectangle, which agree on the parabolic
 boundary agree everywhere. -/
 theorem eq_of_parabolicBoundary1D_eqOn (hab : a < b) (hT : 0 < T) {u v : ℝ → ℝ → ℝ}
-    (hu : ContinuousOn (fun p : ℝ × ℝ => u p.1 p.2) (Icc a b ×ˢ Icc 0 T))
-    (hv : ContinuousOn (fun p : ℝ × ℝ => v p.1 p.2) (Icc a b ×ˢ Icc 0 T))
+    (hu : ContinuousOn (fun p : ℝ × ℝ ↦ u p.1 p.2) (Icc a b ×ˢ Icc 0 T))
+    (hv : ContinuousOn (fun p : ℝ × ℝ ↦ v p.1 p.2) (Icc a b ×ˢ Icc 0 T))
     (hg : ∀ x ∈ Ioo a b, 0 < g x)
-    (hu_space : ∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T, ContDiffAt ℝ 2 (fun y => u y t) x)
-    (hv_space : ∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T, ContDiffAt ℝ 2 (fun y => v y t) x)
+    (hu_space : ∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T, ContDiffAt ℝ 2 (fun y ↦ u y t) x)
+    (hv_space : ∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T, ContDiffAt ℝ 2 (fun y ↦ v y t) x)
     {F : ℝ → ℝ → ℝ}
     (hu_time : ∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T,
-      HasDerivAt (fun s => u x s) (g x * deriv (deriv (fun y => u y t)) x + F x t) t)
+      HasDerivAt (fun s ↦ u x s) (g x * deriv (deriv (fun y ↦ u y t)) x + F x t) t)
     (hv_time : ∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T,
-      HasDerivAt (fun s => v x s) (g x * deriv (deriv (fun y => v y t)) x + F x t) t)
-    (hB : EqOn (fun p : ℝ × ℝ => u p.1 p.2) (fun p : ℝ × ℝ => v p.1 p.2)
+      HasDerivAt (fun s ↦ v x s) (g x * deriv (deriv (fun y ↦ v y t)) x + F x t) t)
+    (hB : EqOn (fun p : ℝ × ℝ ↦ u p.1 p.2) (fun p : ℝ × ℝ ↦ v p.1 p.2)
       (parabolicBoundary1D a b T)) :
     ∀ x ∈ Icc a b, ∀ t ∈ Icc 0 T, u x t = v x t := by
   -- the difference `w = u − v` is a solution of `w_t = g w_xx` with zero boundary data
   have hdiff : ∀ (u v : ℝ → ℝ → ℝ),
-      ContinuousOn (fun p : ℝ × ℝ => u p.1 p.2) (Icc a b ×ˢ Icc 0 T) →
-      ContinuousOn (fun p : ℝ × ℝ => v p.1 p.2) (Icc a b ×ˢ Icc 0 T) →
-      (∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T, ContDiffAt ℝ 2 (fun y => u y t) x) →
-      (∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T, ContDiffAt ℝ 2 (fun y => v y t) x) →
+      ContinuousOn (fun p : ℝ × ℝ ↦ u p.1 p.2) (Icc a b ×ˢ Icc 0 T) →
+      ContinuousOn (fun p : ℝ × ℝ ↦ v p.1 p.2) (Icc a b ×ˢ Icc 0 T) →
+      (∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T, ContDiffAt ℝ 2 (fun y ↦ u y t) x) →
+      (∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T, ContDiffAt ℝ 2 (fun y ↦ v y t) x) →
       (∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T,
-        HasDerivAt (fun s => u x s) (g x * deriv (deriv (fun y => u y t)) x + F x t) t) →
+        HasDerivAt (fun s ↦ u x s) (g x * deriv (deriv (fun y ↦ u y t)) x + F x t) t) →
       (∀ x ∈ Ioo a b, ∀ t ∈ Ioo 0 T,
-        HasDerivAt (fun s => v x s) (g x * deriv (deriv (fun y => v y t)) x + F x t) t) →
-      EqOn (fun p : ℝ × ℝ => u p.1 p.2) (fun p : ℝ × ℝ => v p.1 p.2) (parabolicBoundary1D a b T) →
+        HasDerivAt (fun s ↦ v x s) (g x * deriv (deriv (fun y ↦ v y t)) x + F x t) t) →
+      EqOn (fun p : ℝ × ℝ ↦ u p.1 p.2) (fun p : ℝ × ℝ ↦ v p.1 p.2) (parabolicBoundary1D a b T) →
       ∀ x ∈ Icc a b, ∀ t ∈ Icc 0 T, u x t - v x t ≤ 0 := by
     intro u v hu hv hu_space hv_space hu_time hv_time hB
-    exact le_of_le_on_parabolicBoundary1D (u := fun x t => u x t - v x t) hab hT (hu.sub hv) hg
-      (fun x hx t ht => (hu_space x hx t ht).sub (hv_space x hx t ht))
-      (fun x hx t ht => by
-        refine ⟨g x * deriv (deriv (fun y => u y t)) x + F x t -
-          (g x * deriv (deriv (fun y => v y t)) x + F x t), ?_, ?_⟩
+    exact le_of_le_on_parabolicBoundary1D (u := fun x t ↦ u x t - v x t) hab hT (hu.sub hv) hg
+      (fun x hx t ht ↦ (hu_space x hx t ht).sub (hv_space x hx t ht))
+      (fun x hx t ht ↦ by
+        refine ⟨g x * deriv (deriv (fun y ↦ u y t)) x + F x t -
+          (g x * deriv (deriv (fun y ↦ v y t)) x + F x t), ?_, ?_⟩
         · exact (hu_time x hx t ht).sub (hv_time x hx t ht)
         · rw [deriv_deriv_sub_of_contDiffAt (hu_space x hx t ht) (hv_space x hx t ht)]
           linarith)
-      (M := 0) (fun p hp => by
+      (M := 0) (fun p hp ↦ by
         have h1 : u p.1 p.2 = v p.1 p.2 := hB hp
         show u p.1 p.2 - v p.1 p.2 ≤ 0
         linarith)

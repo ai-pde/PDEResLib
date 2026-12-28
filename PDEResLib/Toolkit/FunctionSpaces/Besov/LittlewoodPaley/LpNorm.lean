@@ -29,7 +29,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-- The embedding `L^p ↪ 𝓢'` is injective. -/
 theorem Lp.toTemperedDistribution_injective (p : ℝ≥0∞) [Fact (1 ≤ p)] :
-    Function.Injective fun f : Lp ℂ p (volume : Measure V) => (f : 𝓢'(V, ℂ)) := by
+    Function.Injective fun f : Lp ℂ p (volume : Measure V) ↦ (f : 𝓢'(V, ℂ)) := by
   have h := MeasureTheory.Lp.ker_toTemperedDistributionCLM_eq_bot (F := ℂ)
     (μ := (volume : Measure V)) (p := p)
   exact LinearMap.ker_eq_bot.mp h
@@ -68,7 +68,7 @@ theorem distLpNorm_le {T : 𝓢'(V, ℂ)} (f : Lp ℂ p (volume : Measure V))
 /-- `distLpNorm p (f : 𝓢'(V, ℂ))` equals the extended norm of `f`. -/
 @[simp]
 theorem distLpNorm_coe (f : Lp ℂ p (volume : Measure V)) : distLpNorm p (f : 𝓢'(V, ℂ)) = ‖f‖ₑ := by
-  refine le_antisymm (distLpNorm_le f rfl) (le_iInf₂ fun g hg => ?_)
+  refine le_antisymm (distLpNorm_le f rfl) (le_iInf₂ fun g hg ↦ ?_)
   rw [Lp.toTemperedDistribution_injective p hg]
 
 /-- If `∀ f : Lp ℂ p (volume : Measure V), (f : 𝓢'(V, ℂ)) ≠ T`, then `distLpNorm p T` equals `∞`.
@@ -76,14 +76,14 @@ theorem distLpNorm_coe (f : Lp ℂ p (volume : Measure V)) : distLpNorm p (f : �
 theorem distLpNorm_eq_top {T : 𝓢'(V, ℂ)}
     (h : ∀ f : Lp ℂ p (volume : Measure V), (f : 𝓢'(V, ℂ)) ≠ T) : distLpNorm p T = ∞ := by
   simp only [distLpNorm]
-  exact le_antisymm le_top (le_iInf₂ fun f hf => absurd hf (h f))
+  exact le_antisymm le_top (le_iInf₂ fun f hf ↦ absurd hf (h f))
 
 /-- A distribution of finite `L^p` size is an `L^p` function, with that norm. -/
 theorem exists_eq_of_distLpNorm_ne_top {T : 𝓢'(V, ℂ)} (h : distLpNorm p T ≠ ∞) :
     ∃ f : Lp ℂ p (volume : Measure V), (f : 𝓢'(V, ℂ)) = T ∧ ‖f‖ₑ = distLpNorm p T := by
   by_contra hno
   push Not at hno
-  refine h (distLpNorm_eq_top fun f hf => ?_)
+  refine h (distLpNorm_eq_top fun f hf ↦ ?_)
   exact hno f hf (by rw [← hf, distLpNorm_coe])
 
 /-- `distLpNorm p (0 : 𝓢'(V, ℂ))` vanishes. -/

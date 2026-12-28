@@ -33,7 +33,7 @@ theorem lintegral_enorm_sq_le_velocityFrequencyEnergy_add_shiftError_of_lt
     ∫⁻ η, ‖F η‖ₑ ^ 2 ≤
       3 * ((R : ℝ≥0∞) ^ (2 * s))⁻¹ * velocityFrequencyEnergy s F +
         2 * ∫⁻ η, D η := by
-  let W : Vel d → ℝ≥0∞ := fun η => ‖η‖ₑ ^ (2 * s) * ‖F η‖ₑ ^ 2
+  let W : Vel d → ℝ≥0∞ := fun η ↦ ‖η‖ₑ ^ (2 * s) * ‖F η‖ₑ ^ 2
   let c : ℝ≥0∞ := ((R : ℝ≥0∞) ^ (2 * s))⁻¹
   have hpow₀ : (R : ℝ≥0∞) ^ (2 * s) ≠ 0 :=
     (ENNReal.rpow_pos (by exact_mod_cast (pos_iff_ne_zero.mpr hR))
@@ -68,12 +68,12 @@ theorem lintegral_enorm_sq_le_velocityFrequencyEnergy_add_shiftError_of_lt
         _ ≤ c * W η + (2 * c * W (η + a) + 2 * D η) := by
           rw [mul_add, mul_assoc]
           exact le_add_self
-  have hcW : Measurable (fun η => c * W η) := measurable_const.mul hW
-  have hcD : Measurable (fun η => 2 * D η) := measurable_const.mul hD
+  have hcW : Measurable (fun η ↦ c * W η) := measurable_const.mul hW
+  have hcD : Measurable (fun η ↦ 2 * D η) := measurable_const.mul hD
   calc
     _ ≤ ∫⁻ η, c * W η + (2 * c * W (η + a) + 2 * D η) := lintegral_mono_ae hpoint
     _ = _ := by
-      rw [lintegral_add_left hcW, lintegral_add_right (fun η => 2 * c * W (η + a)) hcD,
+      rw [lintegral_add_left hcW, lintegral_add_right (fun η ↦ 2 * c * W (η + a)) hcD,
         lintegral_const_mul' _ _ hc,
         lintegral_const_mul' _ _ (ENNReal.mul_ne_top (by simp) hc),
         lintegral_const_mul' _ _ (by simp : (2 : ℝ≥0∞) ≠ ⊤), lintegral_add_right_eq_self]
@@ -94,6 +94,6 @@ theorem lintegral_enorm_sq_le_velocityFrequencyEnergy_add_shiftError
       3 * ((R : ℝ≥0∞) ^ (2 * s))⁻¹ * velocityFrequencyEnergy s F +
         2 * ∫⁻ η, D η :=
   lintegral_enorm_sq_le_velocityFrequencyEnergy_add_shiftError_of_lt hs hR ha hF hD
-    (hshift.mono fun _ h _ => h)
+    (hshift.mono fun _ h _ ↦ h)
 
 end KineticTheory.AveragingLemma

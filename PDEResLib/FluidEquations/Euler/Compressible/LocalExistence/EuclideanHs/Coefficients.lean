@@ -85,7 +85,7 @@ theorem eulerMatrix_mulVec_succ (γ σ : ℝ) (u : Fin n → ℝ) (k i : Fin n) 
     Function.update_of_ne (Fin.succ_ne_zero i), Pi.zero_apply]
   split_ifs with h
   · subst h; simp
-  · rw [Function.update_of_ne (fun h' => h (Fin.succ_injective _ h'))]; simp
+  · rw [Function.update_of_ne (fun h' ↦ h (Fin.succ_injective _ h'))]; simp
 
 end FluidEquations.CompressibleEuler
 

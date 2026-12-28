@@ -56,9 +56,9 @@ noncomputable def transversality (γ : ℝ → ℝ × ℝ) (h : ℝ → ℝ) (s 
 unique local `C¹` solution near `γ(s₀)` taking the data. -/
 def LocalCauchyFirstOrder2D : Prop :=
   ∀ (γ : ℝ → ℝ × ℝ) (h : ℝ → ℝ) (s₀ : ℝ),
-    ContDiff ℝ 1 (fun q : (ℝ × ℝ) × ℝ => E.a q.1 q.2) →
-    ContDiff ℝ 1 (fun q : (ℝ × ℝ) × ℝ => E.b q.1 q.2) →
-    ContDiff ℝ 1 (fun q : (ℝ × ℝ) × ℝ => E.c q.1 q.2) →
+    ContDiff ℝ 1 (fun q : (ℝ × ℝ) × ℝ ↦ E.a q.1 q.2) →
+    ContDiff ℝ 1 (fun q : (ℝ × ℝ) × ℝ ↦ E.b q.1 q.2) →
+    ContDiff ℝ 1 (fun q : (ℝ × ℝ) × ℝ ↦ E.c q.1 q.2) →
     ContDiff ℝ 1 γ → ContDiff ℝ 1 h → E.transversality γ h s₀ ≠ 0 →
     ∃ u : ℝ × ℝ → ℝ, E.IsLocalC1Solution u (γ s₀) ∧ CauchyDataOnCurve u γ h s₀ ∧
       ∀ v : ℝ × ℝ → ℝ, E.IsLocalC1Solution v (γ s₀) → CauchyDataOnCurve v γ h s₀ →
@@ -83,8 +83,8 @@ variable (E : QuasilinearFirstOrder2D)
 derivatives `D1` (in `x`) and `D2` (in `y`), and `a D1 + b D2 = c` at `p`, then `u` solves the
 equation at `p`. -/
 theorem isSolutionAt_of_slices {u : ℝ × ℝ → ℝ} {p : ℝ × ℝ} (hu : DifferentiableAt ℝ u p)
-    {D1 D2 : ℝ} (h1 : HasDerivAt (fun x => u (x, p.2)) D1 p.1)
-    (h2 : HasDerivAt (fun y => u (p.1, y)) D2 p.2)
+    {D1 D2 : ℝ} (h1 : HasDerivAt (fun x ↦ u (x, p.2)) D1 p.1)
+    (h2 : HasDerivAt (fun y ↦ u (p.1, y)) D2 p.2)
     (h : E.a p (u p) * D1 + E.b p (u p) * D2 = E.c p (u p)) : E.IsSolutionAt u p := by
   unfold IsSolutionAt
   rw [fderiv_apply_one_zero_eq_deriv hu, fderiv_apply_zero_one_eq_deriv hu, h1.deriv, h2.deriv]
@@ -93,7 +93,7 @@ theorem isSolutionAt_of_slices {u : ℝ × ℝ → ℝ} {p : ℝ × ℝ} (hu : D
 /-- The slice derivatives of a solution satisfy the equation. -/
 theorem IsSolutionAt.slices {u : ℝ × ℝ → ℝ} {p : ℝ × ℝ} (hu : DifferentiableAt ℝ u p)
     (hs : E.IsSolutionAt u p) :
-    E.a p (u p) * deriv (fun x => u (x, p.2)) p.1 + E.b p (u p) * deriv (fun y => u (p.1, y)) p.2
+    E.a p (u p) * deriv (fun x ↦ u (x, p.2)) p.1 + E.b p (u p) * deriv (fun y ↦ u (p.1, y)) p.2
       = E.c p (u p) := by
   unfold IsSolutionAt at hs
   rwa [fderiv_apply_one_zero_eq_deriv hu, fderiv_apply_zero_one_eq_deriv hu] at hs
@@ -106,15 +106,15 @@ theorem data_deriv_eq {u : ℝ × ℝ → ℝ} {γ : ℝ → ℝ × ℝ} {h : �
     (hu : DifferentiableAt ℝ u (γ s₀)) {γ' : ℝ × ℝ} (hγ : HasDerivAt γ γ' s₀)
     {h' : ℝ} (hh : HasDerivAt h h' s₀) (hdata : CauchyDataOnCurve u γ h s₀) :
     γ'.1 * fderiv ℝ u (γ s₀) (1, 0) + γ'.2 * fderiv ℝ u (γ s₀) (0, 1) = h' := by
-  have hX : HasDerivAt (fun s => (γ s).1) γ'.1 s₀ := hγ.fst
-  have hY : HasDerivAt (fun s => (γ s).2) γ'.2 s₀ := hγ.snd
-  have hc := hasDerivAt_comp_curve (X := fun s => (γ s).1) (Y := fun s => (γ s).2)
+  have hX : HasDerivAt (fun s ↦ (γ s).1) γ'.1 s₀ := hγ.fst
+  have hY : HasDerivAt (fun s ↦ (γ s).2) γ'.2 s₀ := hγ.snd
+  have hc := hasDerivAt_comp_curve (X := fun s ↦ (γ s).1) (Y := fun s ↦ (γ s).2)
     (by simpa using hu) hX hY
-  have hc' : HasDerivAt (fun s => u (γ s))
+  have hc' : HasDerivAt (fun s ↦ u (γ s))
       (γ'.1 * fderiv ℝ u (γ s₀) (1, 0) + γ'.2 * fderiv ℝ u (γ s₀) (0, 1)) s₀ := by
     simpa using hc
-  have hc'' : HasDerivAt (fun s => u (γ s)) h' s₀ :=
-    hh.congr_of_eventuallyEq (hdata.mono fun s hs => hs)
+  have hc'' : HasDerivAt (fun s ↦ u (γ s)) h' s₀ :=
+    hh.congr_of_eventuallyEq (hdata.mono fun s hs ↦ hs)
   exact hc'.unique hc''
 
 end Characteristics.QuasilinearFirstOrder2D

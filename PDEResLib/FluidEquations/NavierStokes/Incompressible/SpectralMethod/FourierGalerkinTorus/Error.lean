@@ -65,12 +65,12 @@ theorem neg_re_inner_err_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ}
   have hVσ := mem_solenoidal.mp Vs.2
   have hVp : ∀ i k, TorusSobolev.projSymbol N k * coeff (V : VectorField d s) i k = coeff
       (V : VectorField d s) i k :=
-    fun i k => by rw [← coeff_proj, GalSpace.proj_eq]
+    fun i k ↦ by rw [← coeff_proj, GalSpace.proj_eq]
   -- `e⁺ = u − P_N u_N ∈ H^{s+1}`, with `ι e⁺ = e`
   set Ep : VectorField d (s + 1) :=
     (U : VectorField d (s + 1)) - projSmooth N (show s ≤ s + 1 by linarith) (V : VectorField d s)
         with hEp
-  have hWEp : W = VectorField.inclusion (t := 0) (by linarith) Ep := ext_coeff fun i k => by
+  have hWEp : W = VectorField.inclusion (t := 0) (by linarith) Ep := ext_coeff fun i k ↦ by
     simp only [hW, l2emb_apply, hE, Submodule.coe_sub, hUs, hVs,
         TorusSobolev.Solenoidal.coe_inclusion,
       GalSpace.coe_toSol, coeff_inclusion, coeff_sub, hEp, coeff_projSmooth, hVp]
@@ -92,7 +92,7 @@ theorem neg_re_inner_err_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ}
         - ν • VectorField.inclusion (t := 0) (s := s + 1 - 2) (by linarith) (laplacian Ep) := by
     rw [hD]
     simp only [map_add]
-    refine ext_coeff fun i k => ?_
+    refine ext_coeff fun i k ↦ ?_
     simp only [galField, coeff_add, coeff_sub, coeff_smul_real, coeff_inclusion, coeff_projSmooth,
       coeff_laplacian, coeff_proj, hEp, hVs, GalSpace.coe_toSol]
     ring
@@ -101,7 +101,7 @@ theorem neg_re_inner_err_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ}
   have hleray : ∀ X : VectorField d (s - 1),
       ⟪(VectorField.inclusion (t := 0) hr (leray X) : VectorField d 0), W⟫_ℂ =
           ⟪VectorField.inclusion (t := 0) hr X, W⟫_ℂ :=
-    fun X => by rw [← leray_incl, inner_leray_left, leray_of_isDivFree hWdiv]
+    fun X ↦ by rw [← leray_incl, inner_leray_left, leray_of_isDivFree hWdiv]
   have h1 : |(⟪(VectorField.inclusion (t := 0) hr (leray (drift hs E Us)) : VectorField d 0),
       W⟫_ℂ).re|
       ≤ l2DriftConst d hs * ‖Us‖ * ‖W‖ ^ 2 := by
@@ -169,15 +169,15 @@ theorem IsGalerkinSolution.eq_add_integral {hs : (Fintype.card d : ℝ) / 2 + 1 
     {t : ℝ} (ht : t ∈ Icc 0 T) :
     (uN t : VectorField d s) = proj N (u₀ : VectorField d s)
       + ∫ τ in (0 : ℝ)..t, galField hs ν N (GalSpace.toSol N (uN τ)) := by
-  have hcont : ContinuousOn uN (Icc 0 T) := fun τ hτ => (h.2 τ hτ).continuousWithinAt
-  have hcF : ContinuousOn (fun τ => galField hs ν N (GalSpace.toSol N (uN τ))) (Icc 0 T) :=
+  have hcont : ContinuousOn uN (Icc 0 T) := fun τ hτ ↦ (h.2 τ hτ).continuousWithinAt
+  have hcF : ContinuousOn (fun τ ↦ galField hs ν N (GalSpace.toSol N (uN τ))) (Icc 0 T) :=
     (continuous_galField hs ν N).comp_continuousOn
       ((GalSpace.toSol N).continuous.comp_continuousOn hcont)
   have key := intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le
-      (f := fun τ => (uN τ : VectorField d
+      (f := fun τ ↦ (uN τ : VectorField d
       s))
     ht.1 ((continuous_subtype_val.comp_continuousOn hcont).mono (Icc_subset_Icc_right ht.2))
-    (fun x hx => by
+    (fun x hx ↦ by
       have hd := (h.2 x ⟨hx.1.le, hx.2.le.trans ht.2⟩).hasDerivAt
         (Icc_mem_nhds hx.1 (hx.2.trans_le ht.2))
       exact ((galSpace d s N).subtypeL.hasFDerivAt.comp_hasDerivAt x hd).hasDerivWithinAt)
@@ -191,7 +191,7 @@ theorem IsGalerkinSolution.eq_add_integral {hs : (Fintype.card d : ℝ) / 2 + 1 
 `A = (1 + N²)^{−(s−1)/2} C_T R²`, provided `‖u‖_{Hˢ}, ‖u_N‖_{Hˢ} ≤ R`. -/
 theorem ae_norm_sq_err_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (hν : 0 ≤ ν) (N : ℕ)
     {T : ℝ} (hT : 0 < T) {u₀ : Solenoidal d s} {u : ℝ → Solenoidal d (s + 1)}
-    (hu : IsLinNSSolution hs ν (fun t => TorusSobolev.Solenoidal.inclusion (t := s) (by linarith)
+    (hu : IsLinNSSolution hs ν (fun t ↦ TorusSobolev.Solenoidal.inclusion (t := s) (by linarith)
         (u t)) u₀ T u)
     {R : ℝ} (hR0 : 0 ≤ R)
     (huR : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)), ‖TorusSobolev.Solenoidal.inclusion (t := s)
@@ -223,21 +223,21 @@ theorem ae_norm_sq_err_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (
   set c₀ := y₀ + A ^ 2 * T with hc₀
   have hc₀0 : 0 ≤ c₀ := by positivity
   -- the error `e = ι u − u_N ∈ Hˢ`
-  set Ef : ℝ → Solenoidal d s := fun t => TorusSobolev.Solenoidal.inclusion hss (u t) -
+  set Ef : ℝ → Solenoidal d s := fun t ↦ TorusSobolev.Solenoidal.inclusion hss (u t) -
       GalSpace.toSol N (uN t)
     with hEf
-  set e : ℝ → VectorField d s := fun t => (Ef t : VectorField d s) with he
-  set y : ℝ → ℝ := fun t => ‖l2emb hs (Ef t)‖ ^ 2 with hy
-  set g : ℝ → VectorField d (s - 1) := fun τ =>
-    linNSRhs hs ν (fun t => TorusSobolev.Solenoidal.inclusion hss (u t)) u τ
+  set e : ℝ → VectorField d s := fun t ↦ (Ef t : VectorField d s) with he
+  set y : ℝ → ℝ := fun t ↦ ‖l2emb hs (Ef t)‖ ^ 2 with hy
+  set g : ℝ → VectorField d (s - 1) := fun τ ↦
+    linNSRhs hs ν (fun t ↦ TorusSobolev.Solenoidal.inclusion hss (u t)) u τ
       + VectorField.inclusion (t := s - 1) (by linarith) (galField hs ν N (GalSpace.toSol N (uN τ)))
           with hg_def
   -- regularity of the Galerkin solution
-  have hcont : ContinuousOn uN (Icc 0 T) := fun τ hτ => (huN.2 τ hτ).continuousWithinAt
-  have hcF : ContinuousOn (fun τ => galField hs ν N (GalSpace.toSol N (uN τ))) (Icc 0 T) :=
+  have hcont : ContinuousOn uN (Icc 0 T) := fun τ hτ ↦ (huN.2 τ hτ).continuousWithinAt
+  have hcF : ContinuousOn (fun τ ↦ galField hs ν N (GalSpace.toSol N (uN τ))) (Icc 0 T) :=
     (continuous_galField hs ν N).comp_continuousOn
       ((GalSpace.toSol N).continuous.comp_continuousOn hcont)
-  have hFi : IntegrableOn (fun τ => VectorField.inclusion (t := s - 1) (by linarith)
+  have hFi : IntegrableOn (fun τ ↦ VectorField.inclusion (t := s - 1) (by linarith)
       (galField hs ν N (GalSpace.toSol N (uN τ)))) (Ioc 0 T) :=
     (((VectorField.inclusion (d := d) (t := s - 1) (s := s)
         (by linarith)).continuous.comp_continuousOn
@@ -260,11 +260,11 @@ theorem ae_norm_sq_err_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (
           - ∫ τ in (0 : ℝ)..t, g τ := by
     filter_upwards [hu.2.2, ae_restrict_mem measurableSet_Ioc] with t ht htI
     have hsub : Ioc 0 t ⊆ Ioc 0 T := Ioc_subset_Ioc_right htI.2
-    have hi₁ : IntervalIntegrable (linNSRhs hs ν (fun t => TorusSobolev.Solenoidal.inclusion hss
+    have hi₁ : IntervalIntegrable (linNSRhs hs ν (fun t ↦ TorusSobolev.Solenoidal.inclusion hss
         (u t)) u) volume 0 t
         :=
       (intervalIntegrable_iff_integrableOn_Ioc_of_le htI.1.le).2 (hu.2.1.mono_set hsub)
-    have hi₂ : IntervalIntegrable (fun τ => VectorField.inclusion (t := s - 1) (by linarith)
+    have hi₂ : IntervalIntegrable (fun τ ↦ VectorField.inclusion (t := s - 1) (by linarith)
         (galField hs ν N (GalSpace.toSol N (uN τ)))) volume 0 t :=
       (intervalIntegrable_iff_integrableOn_Ioc_of_le htI.1.le).2 (hFi.mono_set hsub)
     have hN := huN.eq_add_integral (Ioc_subset_Icc_self htI)
@@ -289,30 +289,30 @@ theorem ae_norm_sq_err_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (
       ((u₀ : VectorField d s) - proj N (u₀ : VectorField d s)) : VectorField d 0)
       = VectorField.inclusion (t := 0) h0s (u₀ : VectorField d s) - proj N
           (VectorField.inclusion (t := 0) h0s (u₀ : VectorField d s)) :=
-    ext_coeff fun i k => by simp only [coeff_inclusion, coeff_sub, coeff_proj]
+    ext_coeff fun i k ↦ by simp only [coeff_inclusion, coeff_sub, coeff_proj]
   -- pointwise bound
   have hpt : ∀ τ, -(⟪(VectorField.inclusion (t := 0) (by linarith) (g τ) : VectorField d 0),
       VectorField.inclusion (t := 0) (by linarith) (e τ)⟫_ℂ).re
         ≤ CL * ‖TorusSobolev.Solenoidal.inclusion hss (u τ)‖ * ‖l2emb hs (Ef τ)‖ ^ 2
           + (1 + (N : ℝ) ^ 2) ^ (-(s - 1) / 2) * (transportConst d (s - 1) * ‖uN τ‖ ^ 2)
             * ‖l2emb hs (Ef τ)‖ :=
-    fun τ => neg_re_inner_err_le hs hν N (u τ) (uN τ)
+    fun τ ↦ neg_re_inner_err_le hs hν N (u τ) (uN τ)
   -- integrability of `y = ‖e‖²_{L²}`
   have hyI : IntervalIntegrable y volume 0 T := by
     refine (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 ?_
     haveI : IsFiniteMeasure (volume.restrict (Ioc (0 : ℝ) T)) :=
       isFiniteMeasure_restrict.2 measure_Ioc_lt_top.ne
-    have h2 : MemLp (fun t => GalSpace.toSol N (uN t)) (2 : ℕ) (volume.restrict (Ioc 0 T)) :=
+    have h2 : MemLp (fun t ↦ GalSpace.toSol N (uN t)) (2 : ℕ) (volume.restrict (Ioc 0 T)) :=
       MemLp.of_bound ((GalSpace.toSol N).continuous.comp_aestronglyMeasurable huNm) R
-        ((ae_restrict_iff' measurableSet_Ioc).2 (Eventually.of_forall fun t ht => by
+        ((ae_restrict_iff' measurableSet_Ioc).2 (Eventually.of_forall fun t ht ↦ by
           rw [GalSpace.norm_toSol]; exact huNR t (Ioc_subset_Icc_self ht)))
-    have h1 : MemLp (fun t => TorusSobolev.Solenoidal.inclusion hss (u t)) (2 : ℕ)
+    have h1 : MemLp (fun t ↦ TorusSobolev.Solenoidal.inclusion hss (u t)) (2 : ℕ)
         (volume.restrict (Ioc 0 T)) :=
       (TorusSobolev.Solenoidal.inclusion hss).comp_memLp' (by exact_mod_cast hu.1)
     exact ((l2emb hs).comp_memLp' (h1.sub h2)).integrable_norm_pow two_ne_zero
-  have hyI' : ∀ t ∈ Icc 0 T, IntervalIntegrable y volume 0 t := fun t ht =>
+  have hyI' : ∀ t ∈ Icc 0 T, IntervalIntegrable y volume 0 t := fun t ht ↦
     hyI.mono_set (uIcc_subset_uIcc left_mem_uIcc (by rw [uIcc_of_le hT.le]; exact ht))
-  set η : ℝ → ℝ := fun t => ∫ τ in (0 : ℝ)..t, y τ with hη
+  set η : ℝ → ℝ := fun t ↦ ∫ τ in (0 : ℝ)..t, y τ with hη
   -- `y(t) ≤ y₀ + K η(t) + A² t`
   have huR' := (ae_restrict_iff' measurableSet_Ioc).1 huR
   have hle : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)), y t ≤ y₀ + K * η t + A ^ 2 * t := by
@@ -322,10 +322,10 @@ theorem ae_norm_sq_err_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (
         VectorField d 0),
           VectorField.inclusion (t := 0) (by linarith) (e τ)⟫_ℂ).re)
         ≤ ∫ τ in (0 : ℝ)..t, (K / 2 * y τ + A ^ 2 / 2) := by
-      have hRi : IntervalIntegrable (fun τ => K / 2 * y τ + A ^ 2 / 2) volume 0 t :=
+      have hRi : IntervalIntegrable (fun τ ↦ K / 2 * y τ + A ^ 2 / 2) volume 0 t :=
         (hyt.const_mul _).add intervalIntegrable_const
       rw [intervalIntegral.integral_of_le htI.1.le, intervalIntegral.integral_of_le htI.1.le]
-      by_cases hi : IntegrableOn (fun τ => -(⟪(VectorField.inclusion (t := 0) (by linarith) (g τ) :
+      by_cases hi : IntegrableOn (fun τ ↦ -(⟪(VectorField.inclusion (t := 0) (by linarith) (g τ) :
           VectorField d 0),
           VectorField.inclusion (t := 0) (by linarith) (e τ)⟫_ℂ).re) (Ioc 0 t)
       · refine setIntegral_mono_ae_restrict hi
@@ -346,7 +346,7 @@ theorem ae_norm_sq_err_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (
         exact (hpt τ).trans
             (mul_mul_sq_add_mul_le_div_two_mul_sq_add_sq_div_two hz hCL hKdef hu1 hA')
       · rw [integral_undef hi]
-        refine integral_nonneg fun τ => ?_
+        refine integral_nonneg fun τ ↦ ?_
         have : 0 ≤ y τ := by simp only [hy]; positivity
         exact add_nonneg (mul_nonneg (div_nonneg hK0 zero_le_two) this) (by positivity)
     have hcalc : ∫ τ in (0 : ℝ)..t, (K / 2 * y τ + A ^ 2 / 2) = K / 2 * η t + A ^ 2 / 2 * t := by
@@ -365,15 +365,15 @@ theorem ae_norm_sq_err_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (
     Measure.restrict_congr_set Ioc_ae_eq_Icc
   have hineq : ∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) T)), deriv η t ≤ K * η t + c₀ := by
     have hder := (ae_restrict_iff' measurableSet_Icc).2
-      (hyI.ae_hasDerivAt_integral.mono fun t ht htI => ht (by rwa [uIcc_of_le hT.le]))
+      (hyI.ae_hasDerivAt_integral.mono fun t ht htI ↦ ht (by rwa [uIcc_of_le hT.le]))
     rw [← hμ'] at hder ⊢
     filter_upwards [hder, hle, ae_restrict_mem measurableSet_Ioc] with t ht1 ht2 htI
     rw [(ht1 0 left_mem_uIcc).deriv, hc₀]
     have : A ^ 2 * t ≤ A ^ 2 * T := mul_le_mul_of_nonneg_left htI.2 (sq_nonneg _)
     linarith
-  have hgr := AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral (φ := fun _ => c₀) (δ := 0)
+  have hgr := AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral (φ := fun _ ↦ c₀) (δ := 0)
       hT.le hK0 hηac
-    intervalIntegrable_const hineq (fun _ _ => hc₀0) (by simp [hη]) le_rfl
+    intervalIntegrable_const hineq (fun _ _ ↦ hc₀0) (by simp [hη]) le_rfl
   filter_upwards [hle, ae_restrict_mem measurableSet_Ioc] with t ht htI
   have h1 := hgr t (Ioc_subset_Icc_self htI)
   rw [intervalIntegral.integral_const, smul_eq_mul, sub_zero, zero_add] at h1

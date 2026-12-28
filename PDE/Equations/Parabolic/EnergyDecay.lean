@@ -61,18 +61,18 @@ theorem heat_energy_dissipation (hm : 0 < m) (hΩ : IsOpen Ω)
     (hb : IsBounded Ω) (hC1 : HasC1Boundary Ω) {O : Set (EN m)}
     (hO : IsOpen O) (hΩO : closure Ω ⊆ O) (hν : IsOutwardNormal Ω ν)
     {u : EN m → ℝ → ℝ}
-    (hu_slice : ∀ t : ℝ, 0 < t → ContDiffOn ℝ 2 (fun y => u y t) O)
+    (hu_slice : ∀ t : ℝ, 0 < t → ContDiffOn ℝ 2 (fun y ↦ u y t) O)
     (hbc : ∀ x ∈ frontier Ω, ∀ t : ℝ, 0 < t → u x t = 0)
     (hheat : ∀ x ∈ Ω, ∀ t : ℝ, 0 < t →
-      HasDerivAt (u x) (laplacian (fun y => u y t) x) t)
-    (hu_cont : ContinuousOn (fun p : EN m × ℝ => u p.1 p.2)
+      HasDerivAt (u x) (laplacian (fun y ↦ u y t) x) t)
+    (hu_cont : ContinuousOn (fun p : EN m × ℝ ↦ u p.1 p.2)
       (closure Ω ×ˢ Ioi 0))
     (hlap_cont : ContinuousOn
-      (fun p : EN m × ℝ => laplacian (fun y => u y p.2) p.1)
+      (fun p : EN m × ℝ ↦ laplacian (fun y ↦ u y p.2) p.1)
       (closure Ω ×ˢ Ioi 0))
     {t : ℝ} (ht : 0 < t) :
-    HasDerivAt (fun τ => ∫ x in Ω, u x τ ^ 2)
-      (-2 * ∫ x in Ω, ‖gradient (fun y => u y t) x‖ ^ 2) t := by
+    HasDerivAt (fun τ ↦ ∫ x in Ω, u x τ ^ 2)
+      (-2 * ∫ x in Ω, ‖gradient (fun y ↦ u y t) x‖ ^ 2) t := by
   have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
   -- ### Step 1: differentiation under the set integral, E' = ∫ 2 u u_t
   have hs_mem : Ioo (t / 2) (t + 1) ∈ 𝓝 t :=
@@ -82,21 +82,21 @@ theorem heat_energy_dissipation (hm : 0 < m) (hΩ : IsOpen Ω)
     (Metric.isCompact_of_isClosed_isBounded isClosed_closure
       hb.closure).prod isCompact_Icc
   have hK_sub : closure Ω ×ˢ Icc (t / 2) (t + 1) ⊆ closure Ω ×ˢ Ioi 0 :=
-    Set.prod_mono_right fun τ hτ =>
+    Set.prod_mono_right fun τ hτ ↦
       lt_of_lt_of_le (by linarith : (0:ℝ) < t / 2) hτ.1
   have hGcont : ContinuousOn
-      (fun p : EN m × ℝ => 2 * u p.1 p.2 * laplacian (fun y => u y p.2) p.1)
+      (fun p : EN m × ℝ ↦ 2 * u p.1 p.2 * laplacian (fun y ↦ u y p.2) p.1)
       (closure Ω ×ˢ Icc (t / 2) (t + 1)) :=
     (continuousOn_const.mul (hu_cont.mono hK_sub)).mul (hlap_cont.mono hK_sub)
   obtain ⟨M, hM⟩ := hK.exists_bound_of_continuousOn hGcont
   -- continuity of the slice Laplacian on O (for measurability at t)
-  have hlapC : ContinuousOn (laplacian (fun y => u y t)) O :=
+  have hlapC : ContinuousOn (laplacian (fun y ↦ u y t)) O :=
     continuousOn_div hO (contDiffOn_gradient hO (hu_slice t ht))
   -- apply the dominated differentiation lemma over the restricted measure
   have key := hasDerivAt_integral_of_dominated_loc_of_deriv_le
-      (F := fun τ x => u x τ ^ 2)
-      (F' := fun τ x => 2 * u x τ * laplacian (fun y => u y τ) x)
-      (bound := fun _ => M) (μ := volume.restrict Ω)
+      (F := fun τ x ↦ u x τ ^ 2)
+      (F' := fun τ x ↦ 2 * u x τ * laplacian (fun y ↦ u y τ) x)
+      (bound := fun _ ↦ M) (μ := volume.restrict Ω)
       hs_mem
       (by
         filter_upwards [Ioi_mem_nhds ht] with τ hτ
@@ -117,47 +117,47 @@ theorem heat_energy_dissipation (hm : 0 < m) (hΩ : IsOpen Ω)
         simpa using (hheat x hx τ hτ0).fun_pow 2)
   have hd := key.2
   -- ### Step 2: Green's first identity kills the boundary flux
-  have hv2 : ContDiffOn ℝ 2 (fun y => u y t) O := hu_slice t ht
+  have hv2 : ContDiffOn ℝ 2 (fun y ↦ u y t) O := hu_slice t ht
   have hG := green_first_identity hm hΩ hb hC1 hO hΩO
     (hv2.of_le one_le_two) hv2 hν
   -- the boundary integrand `u ⟪∇u, ν⟫` vanishes pointwise (Dirichlet BC)
   have hbdry : ∫ x in frontier Ω,
-      u x t * ⟪gradient (fun y => u y t) x, ν x⟫ ∂μHE[m] = 0 := by
+      u x t * ⟪gradient (fun y ↦ u y t) x, ν x⟫ ∂μHE[m] = 0 := by
     rw [setIntegral_congr_fun isClosed_frontier.measurableSet
-      (g := fun _ => (0:ℝ)) fun x hx => by
+      (g := fun _ ↦ (0:ℝ)) fun x hx ↦ by
         simp [hbc x hx t ht]]
     simp
   -- rewrite the inner product as a squared norm and split the integral
-  have hnormsq : ∫ x in Ω, (u x t * laplacian (fun y => u y t) x
-        + ⟪gradient (fun y => u y t) x, gradient (fun y => u y t) x⟫)
-      = ∫ x in Ω, (u x t * laplacian (fun y => u y t) x
-        + ‖gradient (fun y => u y t) x‖ ^ 2) :=
-    setIntegral_congr_fun hΩ.measurableSet fun x _ => by
+  have hnormsq : ∫ x in Ω, (u x t * laplacian (fun y ↦ u y t) x
+        + ⟪gradient (fun y ↦ u y t) x, gradient (fun y ↦ u y t) x⟫)
+      = ∫ x in Ω, (u x t * laplacian (fun y ↦ u y t) x
+        + ‖gradient (fun y ↦ u y t) x‖ ^ 2) :=
+    setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ by
       rw [real_inner_self_eq_norm_sq]
-  have hgradC : ContinuousOn (fun y => gradient (fun y' => u y' t) y) O :=
+  have hgradC : ContinuousOn (fun y ↦ gradient (fun y' ↦ u y' t) y) O :=
     (contDiffOn_gradient hO hv2).continuousOn
   have hint1 : IntegrableOn
-      (fun x => u x t * laplacian (fun y => u y t) x) Ω volume :=
+      (fun x ↦ u x t * laplacian (fun y ↦ u y t) x) Ω volume :=
     integrableOn_of_continuousOn hb hΩO (hv2.continuousOn.mul hlapC)
   have hint2 : IntegrableOn
-      (fun x => ‖gradient (fun y => u y t) x‖ ^ 2) Ω volume :=
+      (fun x ↦ ‖gradient (fun y ↦ u y t) x‖ ^ 2) Ω volume :=
     integrableOn_of_continuousOn hb hΩO (hgradC.norm.pow 2)
-  have hsplit : ∫ x in Ω, (u x t * laplacian (fun y => u y t) x
-        + ‖gradient (fun y => u y t) x‖ ^ 2)
-      = (∫ x in Ω, u x t * laplacian (fun y => u y t) x)
-        + ∫ x in Ω, ‖gradient (fun y => u y t) x‖ ^ 2 :=
+  have hsplit : ∫ x in Ω, (u x t * laplacian (fun y ↦ u y t) x
+        + ‖gradient (fun y ↦ u y t) x‖ ^ 2)
+      = (∫ x in Ω, u x t * laplacian (fun y ↦ u y t) x)
+        + ∫ x in Ω, ‖gradient (fun y ↦ u y t) x‖ ^ 2 :=
     integral_add hint1 hint2
-  have hparts : ∫ x in Ω, u x t * laplacian (fun y => u y t) x
-      = -∫ x in Ω, ‖gradient (fun y => u y t) x‖ ^ 2 := by
+  have hparts : ∫ x in Ω, u x t * laplacian (fun y ↦ u y t) x
+      = -∫ x in Ω, ‖gradient (fun y ↦ u y t) x‖ ^ 2 := by
     rw [hnormsq, hbdry, hsplit] at hG
     linarith
   -- ### Step 3: identify the derivative value
-  have hval : (∫ x in Ω, 2 * u x t * laplacian (fun y => u y t) x)
-      = -2 * ∫ x in Ω, ‖gradient (fun y => u y t) x‖ ^ 2 := by
-    have h2 : (∫ x in Ω, 2 * u x t * laplacian (fun y => u y t) x)
-        = 2 * ∫ x in Ω, u x t * laplacian (fun y => u y t) x := by
+  have hval : (∫ x in Ω, 2 * u x t * laplacian (fun y ↦ u y t) x)
+      = -2 * ∫ x in Ω, ‖gradient (fun y ↦ u y t) x‖ ^ 2 := by
+    have h2 : (∫ x in Ω, 2 * u x t * laplacian (fun y ↦ u y t) x)
+        = 2 * ∫ x in Ω, u x t * laplacian (fun y ↦ u y t) x := by
       rw [← integral_const_mul]
-      exact setIntegral_congr_fun hΩ.measurableSet fun x _ => by ring
+      exact setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ by ring
     rw [h2, hparts]; ring
   rw [hval] at hd
   exact hd
@@ -179,40 +179,40 @@ theorem heat_energy_decay (hm : 0 < m) (hΩ : IsOpen Ω)
     (hb : IsBounded Ω) (hC1 : HasC1Boundary Ω) {O : Set (EN m)}
     (hO : IsOpen O) (hΩO : closure Ω ⊆ O) (hν : IsOutwardNormal Ω ν)
     {u : EN m → ℝ → ℝ}
-    (hu_slice : ∀ t : ℝ, 0 < t → ContDiffOn ℝ 2 (fun y => u y t) O)
+    (hu_slice : ∀ t : ℝ, 0 < t → ContDiffOn ℝ 2 (fun y ↦ u y t) O)
     (hbc : ∀ x ∈ frontier Ω, ∀ t : ℝ, 0 < t → u x t = 0)
     (hheat : ∀ x ∈ Ω, ∀ t : ℝ, 0 < t →
-      HasDerivAt (u x) (laplacian (fun y => u y t) x) t)
-    (hu_cont : ContinuousOn (fun p : EN m × ℝ => u p.1 p.2)
+      HasDerivAt (u x) (laplacian (fun y ↦ u y t) x) t)
+    (hu_cont : ContinuousOn (fun p : EN m × ℝ ↦ u p.1 p.2)
       (closure Ω ×ˢ Ioi 0))
     (hlap_cont : ContinuousOn
-      (fun p : EN m × ℝ => laplacian (fun y => u y p.2) p.1)
+      (fun p : EN m × ℝ ↦ laplacian (fun y ↦ u y p.2) p.1)
       (closure Ω ×ˢ Ioi 0))
     {lam : ℝ} (_hlam : 0 < lam)
     (hPoincare : ∀ t : ℝ, 0 < t →
       lam * ∫ x in Ω, u x t ^ 2
-        ≤ ∫ x in Ω, ‖gradient (fun y => u y t) x‖ ^ 2)
+        ≤ ∫ x in Ω, ‖gradient (fun y ↦ u y t) x‖ ^ 2)
     {t₀ t : ℝ} (ht₀ : 0 < t₀) (ht : t₀ ≤ t) :
     (∫ x in Ω, u x t ^ 2)
       ≤ (∫ x in Ω, u x t₀ ^ 2) * Real.exp (-2 * lam * (t - t₀)) := by
-  set g : ℝ → ℝ := fun τ => (∫ x in Ω, u x τ ^ 2) * Real.exp (2 * lam * τ)
+  set g : ℝ → ℝ := fun τ ↦ (∫ x in Ω, u x τ ^ 2) * Real.exp (2 * lam * τ)
     with hg
   -- g has nonpositive derivative on (0, ∞)
   have hgderiv : ∀ τ, 0 < τ → HasDerivAt g
-      ((-2 * ∫ x in Ω, ‖gradient (fun y => u y τ) x‖ ^ 2)
+      ((-2 * ∫ x in Ω, ‖gradient (fun y ↦ u y τ) x‖ ^ 2)
           * Real.exp (2 * lam * τ)
         + (∫ x in Ω, u x τ ^ 2) * (2 * lam * Real.exp (2 * lam * τ))) τ := by
     intro τ hτ
     have hE := heat_energy_dissipation hm hΩ hb hC1 hO hΩO hν hu_slice hbc
       hheat hu_cont hlap_cont hτ
-    have hexp : HasDerivAt (fun τ => Real.exp (2 * lam * τ))
+    have hexp : HasDerivAt (fun τ ↦ Real.exp (2 * lam * τ))
         (2 * lam * Real.exp (2 * lam * τ)) τ := by
-      have h1 : HasDerivAt (fun τ : ℝ => 2 * lam * τ) (2 * lam) τ := by
+      have h1 : HasDerivAt (fun τ : ℝ ↦ 2 * lam * τ) (2 * lam) τ := by
         simpa using (hasDerivAt_id τ).const_mul (2 * lam)
       simpa [mul_comm] using h1.exp
     exact hE.mul hexp
   have hgderiv_nonpos : ∀ τ, 0 < τ →
-      (-2 * ∫ x in Ω, ‖gradient (fun y => u y τ) x‖ ^ 2)
+      (-2 * ∫ x in Ω, ‖gradient (fun y ↦ u y τ) x‖ ^ 2)
           * Real.exp (2 * lam * τ)
         + (∫ x in Ω, u x τ ^ 2) * (2 * lam * Real.exp (2 * lam * τ))
       ≤ 0 := by
@@ -220,7 +220,7 @@ theorem heat_energy_decay (hm : 0 < m) (hΩ : IsOpen Ω)
     have h1 := hPoincare τ hτ
     have h2 : (0:ℝ) < Real.exp (2 * lam * τ) := Real.exp_pos _
     -- −2∫‖∇u‖² ≤ −2λ E, multiply by the positive exponential
-    have h3 : (-2 * ∫ x in Ω, ‖gradient (fun y => u y τ) x‖ ^ 2)
+    have h3 : (-2 * ∫ x in Ω, ‖gradient (fun y ↦ u y τ) x‖ ^ 2)
         ≤ -2 * (lam * ∫ x in Ω, u x τ ^ 2) := by linarith
     nlinarith [mul_le_mul_of_nonneg_right h3 h2.le]
   -- g is antitone on [t₀, ∞)
@@ -257,27 +257,27 @@ theorem heat_energy_decay (hm : 0 < m) (hΩ : IsOpen Ω)
 energy at `0` by dominated convergence). -/
 theorem heat_energy_decay_from_zero (hm : 0 < m) (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (hC1 : HasC1Boundary Ω) {O : Set (EN m)} (hO : IsOpen O) (hΩO : closure Ω ⊆ O) (hν : IsOutwardNormal Ω ν) {u : EN m → ℝ → ℝ} {g : EN m → ℝ}
-    (hu_slice : ∀ t : ℝ, 0 < t → ContDiffOn ℝ 2 (fun y => u y t) O)
+    (hu_slice : ∀ t : ℝ, 0 < t → ContDiffOn ℝ 2 (fun y ↦ u y t) O)
     (hbc : ∀ x ∈ frontier Ω, ∀ t : ℝ, 0 < t → u x t = 0)
-    (hheat : ∀ x ∈ Ω, ∀ t : ℝ, 0 < t → HasDerivAt (u x) (laplacian (fun y => u y t) x) t)
-    (hu_cont : ContinuousOn (fun p : EN m × ℝ => u p.1 p.2) (closure Ω ×ˢ Ici 0))
-    (hlap_cont : ContinuousOn (fun p : EN m × ℝ => laplacian (fun y => u y p.2) p.1)
+    (hheat : ∀ x ∈ Ω, ∀ t : ℝ, 0 < t → HasDerivAt (u x) (laplacian (fun y ↦ u y t) x) t)
+    (hu_cont : ContinuousOn (fun p : EN m × ℝ ↦ u p.1 p.2) (closure Ω ×ˢ Ici 0))
+    (hlap_cont : ContinuousOn (fun p : EN m × ℝ ↦ laplacian (fun y ↦ u y p.2) p.1)
       (closure Ω ×ˢ Ioi 0))
     (hinit : ∀ x ∈ closure Ω, u x 0 = g x)
     {lam : ℝ} (hlam : 0 < lam)
-    (hPoincare : ∀ t : ℝ, 0 < t → lam * ∫ x in Ω, u x t ^ 2 ≤ ∫ x in Ω, ‖gradient (fun y => u y t) x‖ ^ 2)
+    (hPoincare : ∀ t : ℝ, 0 < t → lam * ∫ x in Ω, u x t ^ 2 ≤ ∫ x in Ω, ‖gradient (fun y ↦ u y t) x‖ ^ 2)
     {t : ℝ} (ht : 0 ≤ t) :
     (∫ x in Ω, u x t ^ 2) ≤ (∫ x in Ω, g x ^ 2) * Real.exp (-2 * lam * t) := by
   obtain rfl | htpos := ht.eq_or_lt
   · -- t = 0: exp(0) = 1, and ∫ u(0)² = ∫ g² by hinit
     simp only [mul_zero, Real.exp_zero, mul_one]
     exact le_of_eq (setIntegral_congr_fun hΩ.measurableSet
-      fun x hx => by rw [hinit x (subset_closure hx)])
+      fun x hx ↦ by rw [hinit x (subset_closure hx)])
   · -- t > 0: letting t₀ → 0⁺ in decay_from
     have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
     have hcl : IsCompact (closure Ω) :=
       Metric.isCompact_of_isClosed_isBounded isClosed_closure hb.closure
-    have hu_pos : ContinuousOn (fun p : EN m × ℝ => u p.1 p.2) (closure Ω ×ˢ Ioi 0) :=
+    have hu_pos : ContinuousOn (fun p : EN m × ℝ ↦ u p.1 p.2) (closure Ω ×ˢ Ioi 0) :=
       hu_cont.mono (prod_mono_right (Ioi_subset_Ici le_rfl))
     have hfinΩ := (measure_mono (μ := volume) subset_closure).trans_lt hcl.measure_lt_top
     have hKsub : closure Ω ×ˢ Icc (0 : ℝ) 1 ⊆ closure Ω ×ˢ Ici 0 :=
@@ -286,9 +286,9 @@ theorem heat_energy_decay_from_zero (hm : 0 < m) (hΩ : IsOpen Ω) (hb : IsBound
       (hu_cont.mono hKsub)
     -- Energy E(s) = ∫_Ω u(·,s)² is continuous at s = 0 from the right
     -- via dominated convergence with the uniform bound B² on closure Ω × [0,1]
-    have hE_cont : Tendsto (fun s => ∫ x in Ω, u x s ^ 2)
+    have hE_cont : Tendsto (fun s ↦ ∫ x in Ω, u x s ^ 2)
         (nhdsWithin 0 (Ioi 0)) (nhds (∫ x in Ω, u x 0 ^ 2)) := by
-      apply continuousWithinAt_of_dominated (bound := fun _ => B ^ 2)
+      apply continuousWithinAt_of_dominated (bound := fun _ ↦ B ^ 2)
       · -- ae-strongly measurable (eventually, for s ∈ (0,1))
         filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with s ⟨hs, _⟩
         exact ((hu_slice s hs).continuousOn.mono hΩsub).pow 2
@@ -305,15 +305,15 @@ theorem heat_energy_decay_from_zero (hm : 0 < m) (hΩ : IsOpen Ω) (hb : IsBound
         filter_upwards [ae_restrict_mem hΩ.measurableSet] with x hx
         exact ((hu_cont (x, (0 : ℝ)) (mk_mem_prod (subset_closure hx) self_mem_Ici)).comp
           (continuousWithinAt_const.prodMk continuousWithinAt_id)
-          (fun s hs => mk_mem_prod (subset_closure hx) (Ioi_subset_Ici_self hs))).pow 2
+          (fun s hs ↦ mk_mem_prod (subset_closure hx) (Ioi_subset_Ici_self hs))).pow 2
     -- ∫ u(·,0)² = ∫ g² by initial condition
     have hE0 : (∫ x in Ω, u x 0 ^ 2) = ∫ x in Ω, g x ^ 2 :=
-      setIntegral_congr_fun hΩ.measurableSet fun x hx => by rw [hinit x (subset_closure hx)]
+      setIntegral_congr_fun hΩ.measurableSet fun x hx ↦ by rw [hinit x (subset_closure hx)]
     -- exp(-2λ(t-t₀)) → exp(-2λt) as t₀ → 0⁺
-    have hexp : Tendsto (fun t₀ => Real.exp (-2 * lam * (t - t₀)))
+    have hexp : Tendsto (fun t₀ ↦ Real.exp (-2 * lam * (t - t₀)))
         (nhdsWithin 0 (Ioi 0)) (nhds (Real.exp (-2 * lam * t))) := by
-      have hc : Continuous (fun t₀ : ℝ => Real.exp (-2 * lam * (t - t₀))) := by fun_prop
-      have h : Tendsto (fun t₀ : ℝ => Real.exp (-2 * lam * (t - t₀)))
+      have hc : Continuous (fun t₀ : ℝ ↦ Real.exp (-2 * lam * (t - t₀))) := by fun_prop
+      have h : Tendsto (fun t₀ : ℝ ↦ Real.exp (-2 * lam * (t - t₀)))
           (nhdsWithin 0 (Ioi 0)) (nhds (Real.exp (-2 * lam * (t - 0)))) :=
         (hc.tendsto 0).mono_left nhdsWithin_le_nhds
       simp only [sub_zero] at h; exact h

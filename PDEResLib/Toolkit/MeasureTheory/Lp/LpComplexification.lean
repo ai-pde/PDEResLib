@@ -35,10 +35,10 @@ noncomputable def reLp : Lp ℂ p μ →L[ℝ] Lp ℝ p μ :=
   Complex.reCLM.compLpL p μ
 
 theorem coeFn_ofRealLp (f : Lp ℝ p μ) :
-    (ofRealLp f : α → ℂ) =ᵐ[μ] fun x => ((f x : ℝ) : ℂ) :=
+    (ofRealLp f : α → ℂ) =ᵐ[μ] fun x ↦ ((f x : ℝ) : ℂ) :=
   ContinuousLinearMap.coeFn_compLpL _ f
 
-theorem coeFn_reLp (F : Lp ℂ p μ) : (reLp F : α → ℝ) =ᵐ[μ] fun x => (F x).re :=
+theorem coeFn_reLp (F : Lp ℂ p μ) : (reLp F : α → ℝ) =ᵐ[μ] fun x ↦ (F x).re :=
   ContinuousLinearMap.coeFn_compLpL _ F
 
 theorem norm_ofRealLp (f : Lp ℝ p μ) : ‖ofRealLp f‖ = ‖f‖ := by
@@ -46,14 +46,14 @@ theorem norm_ofRealLp (f : Lp ℝ p μ) : ‖ofRealLp f‖ = ‖f‖ := by
   congr 1
   have hf := (Lp.memLp f).aestronglyMeasurable
   exact eLpNorm_congr_norm_ae (Complex.continuous_ofReal.comp_aestronglyMeasurable hf) hf
-    (Filter.Eventually.of_forall fun x => by simp)
+    (Filter.Eventually.of_forall fun x ↦ by simp)
 
 theorem enorm_ofRealLp (f : Lp ℝ p μ) : ‖ofRealLp f‖ₑ = ‖f‖ₑ := by
   rw [← ofReal_norm, ← ofReal_norm, norm_ofRealLp]
 
 theorem norm_reLp_le (F : Lp ℂ p μ) : ‖reLp F‖ ≤ ‖F‖ := by
   have h1 : ‖(Complex.reCLM : ℂ →L[ℝ] ℝ)‖ ≤ 1 :=
-    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun z => by
+    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun z ↦ by
       simpa using Complex.abs_re_le_norm z
   have h := (ContinuousLinearMap.norm_compLpL_le (p := p) (μ := μ) Complex.reCLM).trans h1
   calc ‖reLp F‖ ≤ ‖(reLp : Lp ℂ p μ →L[ℝ] Lp ℝ p μ)‖ * ‖F‖ := ContinuousLinearMap.le_opNorm _ F
@@ -66,7 +66,7 @@ theorem reLp_ofRealLp (f : Lp ℝ p μ) : reLp (ofRealLp f) = f := by
   rw [h1, h2, Complex.ofReal_re]
 
 theorem ofRealLp_injective : Function.Injective (ofRealLp : Lp ℝ p μ → Lp ℂ p μ) :=
-  fun f g h => by rw [← reLp_ofRealLp f, h, reLp_ofRealLp]
+  fun f g h ↦ by rw [← reLp_ofRealLp f, h, reLp_ofRealLp]
 
 section inner
 

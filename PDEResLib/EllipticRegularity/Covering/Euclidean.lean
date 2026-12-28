@@ -82,7 +82,7 @@ theorem DyadicCube.set_subset_unit {d : ℕ} {D : DyadicCube d} (hj : D.j ≤ 0)
 /-- In positive dimension a dyadic cube is determined by its point set. -/
 theorem DyadicCube.eq_of_set_eq {d : ℕ} (hd : 0 < d) {D D' : DyadicCube d}
     (h : D.set = D'.set) : D = D' := by
-  have hv := congrArg (fun s => (volume s).toReal) h
+  have hv := congrArg (fun s ↦ (volume s).toReal) h
   simp only [DyadicCube.volume_set, ENNReal.toReal_pow,
     ENNReal.toReal_ofReal (DyadicCube.two_zpow_pos _).le] at hv
   rw [pow_left_inj₀ (DyadicCube.two_zpow_pos _).le (DyadicCube.two_zpow_pos _).le hd.ne',
@@ -94,7 +94,7 @@ theorem DyadicCube.parent_set_congr {d : ℕ} {D D' : DyadicCube d} (h : D.set =
     D.parent.set = D'.parent.set := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · have huniv : ∀ E : DyadicCube 0, E.set = Set.univ :=
-      fun E => Set.eq_univ_of_forall fun _ i => i.elim0
+      fun E ↦ Set.eq_univ_of_forall fun _ i ↦ i.elim0
     rw [huniv, huniv]
   · rw [DyadicCube.eq_of_set_eq hd h]
 
@@ -113,11 +113,11 @@ theorem dyadicParent_set {d : ℕ} (D : DyadicCube d) : dyadicParent D.set = D.p
 /-- **Lebesgue differentiation along dyadic cubes**: for a.e. `x ∈ E`, the density of `E` in the
 dyadic cube of generation `-j` containing `x` tends to `1`. -/
 theorem ae_tendsto_measure_inter_cubeAt_div {d : ℕ} (E : Set (EuclideanSpace ℝ (Fin d))) :
-    ∀ᵐ x ∂volume.restrict E, Tendsto (fun j : ℕ =>
+    ∀ᵐ x ∂volume.restrict E, Tendsto (fun j : ℕ ↦
       volume (E ∩ (DyadicCube.cubeAt (-(j : ℤ)) x).set) /
         volume (DyadicCube.cubeAt (-(j : ℤ)) x).set) atTop (𝓝 1) := by
   filter_upwards [(CalderonZygmund.vitaliFamily d).ae_tendsto_measure_inter_div E] with x hx
-  refine (hx.comp (CalderonZygmund.closedCubes_tendsto_filterAt x)).congr fun j => ?_
+  refine (hx.comp (CalderonZygmund.closedCubes_tendsto_filterAt x)).congr fun j ↦ ?_
   simp only [Function.comp_apply, DyadicCube.volume_closedSet]
   have he : E =ᵐ[volume] E := Filter.EventuallyEqSet.rfl
   rw [measure_congr (he.inter (DyadicCube.closedSet_ae_eq_set _))]
@@ -132,10 +132,10 @@ def euclideanUnitCube (d : ℕ) : DyadicSystem (EuclideanSpace ℝ (Fin d)) volu
     simp only [Set.mem_setOf_eq, Set.mem_singleton_iff, pow_zero]
     constructor
     · rintro ⟨m, hm, rfl⟩
-      obtain rfl : m = 0 := funext fun i => by have := hm i; simp only [Pi.zero_apply]; omega
+      obtain rfl : m = 0 := funext fun i ↦ by have := hm i; simp only [Pi.zero_apply]; omega
       rfl
     · rintro rfl
-      exact ⟨0, fun i => by simp, rfl⟩
+      exact ⟨0, fun i ↦ by simp, rfl⟩
   countable_cubes k :=
     (Set.countable_range (dyadicCube k)).mono (by rintro Q ⟨m, -, rfl⟩; exact ⟨m, rfl⟩)
   measurableSet_of_mem := by
@@ -150,7 +150,7 @@ def euclideanUnitCube (d : ℕ) : DyadicSystem (EuclideanSpace ℝ (Fin d)) volu
     rw [dyadicCube_eq_set]
     exact (DyadicCube.volume_set_ne_top _).lt_top
   sUnion_cubes k := by
-    refine subset_antisymm (Set.sUnion_subset ?_) fun x hx => ?_
+    refine subset_antisymm (Set.sUnion_subset ?_) fun x hx ↦ ?_
     · rintro Q ⟨m, hm, rfl⟩
       rw [dyadicCube_eq_set, dyadicCube_eq_set]
       exact (forall_bounds_iff_subset k m).1 hm
@@ -172,7 +172,7 @@ def euclideanUnitCube (d : ℕ) : DyadicSystem (EuclideanSpace ℝ (Fin d)) volu
   subset_or_disjoint := by
     rintro k l hkl Q ⟨m, -, rfl⟩ Q' ⟨m', -, rfl⟩
     rw [dyadicCube_eq_set, dyadicCube_eq_set]
-    exact (DyadicCube.subset_or_disjoint (by simpa using hkl)).imp id fun h => h.symm
+    exact (DyadicCube.subset_or_disjoint (by simpa using hkl)).imp id fun h ↦ h.symm
   density := by
     intro E hE hE₀
     filter_upwards [ae_tendsto_measure_inter_cubeAt_div E, ae_restrict_mem hE] with x hx hxE δ hδ

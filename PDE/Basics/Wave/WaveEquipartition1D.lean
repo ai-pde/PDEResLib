@@ -22,16 +22,16 @@ private lemma vanish_of_tsupport_Icc {f : ℝ → ℝ} (hcont : Continuous f)
   -- f vanishes outside [-R, R]: if y ∉ Icc (-R) R then y ∉ tsupport f so f y = 0
   have hout : ∀ y, y ∉ Icc (-R) R → f y = 0 := by
     intro y hy
-    have h1 : y ∉ tsupport f := fun hm => hy (hsupp hm)
-    have h2 : y ∉ Function.support f := fun hm => h1 (subset_tsupport f hm)
+    have h1 : y ∉ tsupport f := fun hm ↦ hy (hsupp hm)
+    have h2 : y ∉ Function.support f := fun hm ↦ h1 (subset_tsupport f hm)
     rwa [Function.mem_support, not_not] at h2
   -- The zero set is closed (f is continuous)
   have hclosed : IsClosed (f ⁻¹' {0}) := isClosed_singleton.preimage hcont
   -- f vanishes on (R, ∞) and (-∞, -R)
-  have hIoi : Ioi R ⊆ f ⁻¹' {0} := fun y (hy : R < y) => by
+  have hIoi : Ioi R ⊆ f ⁻¹' {0} := fun y (hy : R < y) ↦ by
     simp only [mem_preimage, mem_singleton_iff]
     exact hout y (by simp only [mem_Icc, not_and_or, not_le]; right; linarith)
-  have hIio : Iio (-R) ⊆ f ⁻¹' {0} := fun y (hy : y < -R) => by
+  have hIio : Iio (-R) ⊆ f ⁻¹' {0} := fun y (hy : y < -R) ↦ by
     simp only [mem_preimage, mem_singleton_iff]
     exact hout y (by simp only [mem_Icc, not_and_or, not_le]; left; linarith)
   -- By closure: f vanishes on [R, ∞) and (-∞, -R]
@@ -68,7 +68,7 @@ theorem dAlembert_hasConeSupport' {c : ℝ} (hc : 0 < c) {g h : ℝ → ℝ} {R 
   have hint : ∫ s in (x - c * t)..(x + c * t), h s = 0 := by
     rw [show (∫ s in (x - c * t)..(x + c * t), h s) =
         ∫ s in (x - c * t)..(x + c * t), (0 : ℝ) from
-      intervalIntegral.integral_congr (fun s hs => hh _ (habs s hs)),
+      intervalIntegral.integral_congr (fun s hs ↦ hh _ (habs s hs)),
       intervalIntegral.integral_zero]
   simp only [dAlembert, hg1, hg2, hint, add_zero, zero_div, mul_zero]
 
@@ -87,12 +87,12 @@ theorem IsSolutionWaveIVP1D.hasConeSupport {c : ℝ} (hc : 0 < c) {g h : ℝ →
     (hh : tsupport h ⊆ Icc (-R) R) : HasConeSupport c R u := by
   -- g is continuous: g = u(·, 0) and u is C²
   have hcg : Continuous g := by
-    have : (fun x => u x 0) = g := funext hu.initPos
+    have : (fun x ↦ u x 0) = g := funext hu.initPos
     rw [← this]
     exact hu.contDiff.continuous.comp (continuous_id.prodMk continuous_const)
   -- h is continuous: h = deriv (u ·) 0 = dt u · 0
   have hch : Continuous h := by
-    have : (fun x => deriv (u x) 0) = h := funext hu.initVel
+    have : (fun x ↦ deriv (u x) 0) = h := funext hu.initVel
     rw [← this]
     exact (contDiff_one_dt hu.contDiff).continuous.comp (continuous_id.prodMk continuous_const)
   -- u = dAlembert by eq_dAlembert, dAlembert has cone support
@@ -103,7 +103,7 @@ theorem IsSolutionWaveIVP1D.hasConeSupport {c : ℝ} (hc : 0 < c) {g h : ℝ →
 /-- A classical solution of the IVP is a wave solution in the sense of the energy module. -/
 theorem IsSolutionWaveIVP1D.isWaveSolution {c : ℝ} {g h : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
     (hu : IsSolutionWaveIVP1D c g h u) : IsWaveSolution c 0 0 u := by
-  exact ⟨hu.contDiff, fun x t => by
+  exact ⟨hu.contDiff, fun x t ↦ by
     simp only [dtt, dt, dxx, dx, sub_zero, zero_mul, add_zero, Pi.zero_apply]
     exact hu.waveEq x t⟩
 
@@ -138,45 +138,45 @@ theorem kinetic_add_potential_const {g h : ℝ → ℝ} {u : ℝ → ℝ → ℝ
 theorem dt_eq_of_isSolutionWaveIVP1D {g h : ℝ → ℝ} (hg : ContDiff ℝ 2 g) (hh : ContDiff ℝ 1 h)
     {u : ℝ → ℝ → ℝ} (hu : IsSolutionWaveIVP1D 1 g h u) (x t : ℝ) :
     dt u x t = ((deriv g (x + t) + h (x + t)) + (-(deriv g (x - t)) + h (x - t))) / 2 := by
-  have hueq : ∀ τ, u x τ = dAlembert 1 g h x τ := fun τ => hu.eq_dAlembert one_pos x τ
+  have hueq : ∀ τ, u x τ = dAlembert 1 g h x τ := fun τ ↦ hu.eq_dAlembert one_pos x τ
   have hgd : Differentiable ℝ g := hg.differentiable (by norm_num)
   have hhc : Continuous h := hh.continuous
   -- Antiderivative of h
-  set H : ℝ → ℝ := fun y => ∫ s in (0 : ℝ)..y, h s
-  have hHd : ∀ y, HasDerivAt H (h y) y := fun y =>
+  set H : ℝ → ℝ := fun y ↦ ∫ s in (0 : ℝ)..y, h s
+  have hHd : ∀ y, HasDerivAt H (h y) y := fun y ↦
     (hhc.integral_hasStrictDerivAt 0 y).hasDerivAt
   -- Rewrite dAlembert using H
   have hI : ∀ τ, ∫ s in (x - 1 * τ)..(x + 1 * τ), h s =
-      H (x + 1 * τ) - H (x - 1 * τ) := fun τ =>
+      H (x + 1 * τ) - H (x - 1 * τ) := fun τ ↦
     (intervalIntegral.integral_interval_sub_left
       (hhc.intervalIntegrable _ _) (hhc.intervalIntegrable _ _)).symm
-  have hdecomp : (fun τ => dAlembert 1 g h x τ) = fun τ =>
+  have hdecomp : (fun τ ↦ dAlembert 1 g h x τ) = fun τ ↦
       (g (x + 1 * τ) + g (x - 1 * τ)) / 2 +
       (1 / (2 * 1)) * (H (x + 1 * τ) - H (x - 1 * τ)) := by
     funext τ; simp only [dAlembert, hI]
   -- Inner affine maps
-  have hin₁ : HasDerivAt (fun τ : ℝ => x + 1 * τ) 1 t := by
+  have hin₁ : HasDerivAt (fun τ : ℝ ↦ x + 1 * τ) 1 t := by
     simpa using ((hasDerivAt_id t).const_mul 1).const_add x
-  have hin₂ : HasDerivAt (fun τ : ℝ => x - 1 * τ) (-1) t := by
+  have hin₂ : HasDerivAt (fun τ : ℝ ↦ x - 1 * τ) (-1) t := by
     simpa using ((hasDerivAt_id t).const_mul 1).const_sub x
   -- Derivatives via chain rule
-  have hg1 : HasDerivAt (fun τ => g (x + 1 * τ)) (deriv g (x + 1 * t) * 1) t :=
+  have hg1 : HasDerivAt (fun τ ↦ g (x + 1 * τ)) (deriv g (x + 1 * t) * 1) t :=
     (hgd _).hasDerivAt.comp t hin₁
-  have hg2 : HasDerivAt (fun τ => g (x - 1 * τ)) (deriv g (x - 1 * t) * (-1)) t :=
+  have hg2 : HasDerivAt (fun τ ↦ g (x - 1 * τ)) (deriv g (x - 1 * t) * (-1)) t :=
     (hgd _).hasDerivAt.comp t hin₂
-  have hH1 : HasDerivAt (fun τ => H (x + 1 * τ)) (h (x + 1 * t) * 1) t :=
+  have hH1 : HasDerivAt (fun τ ↦ H (x + 1 * τ)) (h (x + 1 * t) * 1) t :=
     (hHd _).comp t hin₁
-  have hH2 : HasDerivAt (fun τ => H (x - 1 * τ)) (h (x - 1 * t) * (-1)) t :=
+  have hH2 : HasDerivAt (fun τ ↦ H (x - 1 * τ)) (h (x - 1 * t) * (-1)) t :=
     (hHd _).comp t hin₂
   -- Full HasDerivAt
-  have hfull : HasDerivAt (fun τ =>
+  have hfull : HasDerivAt (fun τ ↦
       (g (x + 1 * τ) + g (x - 1 * τ)) / 2 +
       (1 / (2 * 1)) * (H (x + 1 * τ) - H (x - 1 * τ)))
       ((deriv g (x + 1 * t) * 1 + deriv g (x - 1 * t) * (-1)) / 2 +
       (1 / (2 * 1)) * (h (x + 1 * t) * 1 - h (x - 1 * t) * (-1))) t :=
     ((hg1.add hg2).div_const 2).add ((hH1.sub hH2).const_mul _)
   -- Conclude
-  have : dt u x t = deriv (fun τ => dAlembert 1 g h x τ) t := by rw [dt, funext hueq]
+  have : dt u x t = deriv (fun τ ↦ dAlembert 1 g h x τ) t := by rw [dt, funext hueq]
   rw [this, hdecomp, hfull.deriv]
   simp only [one_mul, mul_one, mul_neg_one]
   ring
@@ -185,38 +185,38 @@ theorem dt_eq_of_isSolutionWaveIVP1D {g h : ℝ → ℝ} (hg : ContDiff ℝ 2 g)
 theorem dx_eq_of_isSolutionWaveIVP1D {g h : ℝ → ℝ} (hg : ContDiff ℝ 2 g) (hh : ContDiff ℝ 1 h)
     {u : ℝ → ℝ → ℝ} (hu : IsSolutionWaveIVP1D 1 g h u) (x t : ℝ) :
     dx u x t = ((deriv g (x + t) + h (x + t)) - (-(deriv g (x - t)) + h (x - t))) / 2 := by
-  have hueq : ∀ ξ, u ξ t = dAlembert 1 g h ξ t := fun ξ => hu.eq_dAlembert one_pos ξ t
+  have hueq : ∀ ξ, u ξ t = dAlembert 1 g h ξ t := fun ξ ↦ hu.eq_dAlembert one_pos ξ t
   have hgd : Differentiable ℝ g := hg.differentiable (by norm_num)
   have hhc : Continuous h := hh.continuous
   -- Antiderivative of h
-  set H : ℝ → ℝ := fun y => ∫ s in (0 : ℝ)..y, h s
-  have hHd : ∀ y, HasDerivAt H (h y) y := fun y =>
+  set H : ℝ → ℝ := fun y ↦ ∫ s in (0 : ℝ)..y, h s
+  have hHd : ∀ y, HasDerivAt H (h y) y := fun y ↦
     (hhc.integral_hasStrictDerivAt 0 y).hasDerivAt
   have hHsub : ∀ ξ, ∫ s in (ξ - 1 * t)..(ξ + 1 * t), h s =
-      H (ξ + 1 * t) - H (ξ - 1 * t) := fun ξ =>
+      H (ξ + 1 * t) - H (ξ - 1 * t) := fun ξ ↦
     (intervalIntegral.integral_interval_sub_left
       (hhc.intervalIntegrable _ _) (hhc.intervalIntegrable _ _)).symm
-  have hdecomp : (fun ξ => dAlembert 1 g h ξ t) = fun ξ =>
+  have hdecomp : (fun ξ ↦ dAlembert 1 g h ξ t) = fun ξ ↦
       (g (ξ + 1 * t) + g (ξ - 1 * t)) / 2 +
       (1 / (2 * 1)) * (H (ξ + 1 * t) - H (ξ - 1 * t)) := by
     funext ξ; simp only [dAlembert, hHsub]
   -- Derivatives in ξ (shifting by constant ±t)
-  have hd1 : HasDerivAt (fun ξ => g (ξ + 1 * t)) (deriv g (x + 1 * t)) x :=
+  have hd1 : HasDerivAt (fun ξ ↦ g (ξ + 1 * t)) (deriv g (x + 1 * t)) x :=
     (hgd _).hasDerivAt.comp_add_const x (1 * t)
-  have hd2 : HasDerivAt (fun ξ => g (ξ - 1 * t)) (deriv g (x - 1 * t)) x :=
+  have hd2 : HasDerivAt (fun ξ ↦ g (ξ - 1 * t)) (deriv g (x - 1 * t)) x :=
     (hgd _).hasDerivAt.comp_sub_const x (1 * t)
-  have hd3p : HasDerivAt (fun ξ => H (ξ + 1 * t)) (h (x + 1 * t)) x :=
+  have hd3p : HasDerivAt (fun ξ ↦ H (ξ + 1 * t)) (h (x + 1 * t)) x :=
     (hHd _).comp_add_const x (1 * t)
-  have hd3m : HasDerivAt (fun ξ => H (ξ - 1 * t)) (h (x - 1 * t)) x :=
+  have hd3m : HasDerivAt (fun ξ ↦ H (ξ - 1 * t)) (h (x - 1 * t)) x :=
     (hHd _).comp_sub_const x (1 * t)
   -- Full HasDerivAt
-  have hfull : HasDerivAt (fun ξ =>
+  have hfull : HasDerivAt (fun ξ ↦
       (g (ξ + 1 * t) + g (ξ - 1 * t)) / 2 +
       (1 / (2 * 1)) * (H (ξ + 1 * t) - H (ξ - 1 * t)))
       ((deriv g (x + 1 * t) + deriv g (x - 1 * t)) / 2 +
       (1 / (2 * 1)) * (h (x + 1 * t) - h (x - 1 * t))) x :=
     ((hd1.add hd2).div_const 2).add ((hd3p.sub hd3m).const_mul _)
-  have : dx u x t = deriv (fun ξ => dAlembert 1 g h ξ t) x := by rw [dx, funext hueq]
+  have : dx u x t = deriv (fun ξ ↦ dAlembert 1 g h ξ t) x := by rw [dx, funext hueq]
   rw [this, hdecomp, hfull.deriv]
   simp only [one_mul]
   ring
@@ -237,9 +237,9 @@ theorem kinetic_sub_potential {g h : ℝ → ℝ} (hg : ContDiff ℝ 2 g) (hh : 
     ring
   -- Integrability of dt² and dx²
   have hsupp : HasConeSupport 1 R u := hu.hasConeSupport one_pos hgs hhs
-  have hint_dt : Integrable fun x => dt u x t ^ 2 :=
+  have hint_dt : Integrable fun x ↦ dt u x t ^ 2 :=
     integrable_dt_sq hu.contDiff hsupp t
-  have hint_dx : Integrable fun x => dx u x t ^ 2 :=
+  have hint_dx : Integrable fun x ↦ dx u x t ^ 2 :=
     integrable_dx_sq hu.contDiff hsupp t
   -- kinetic u t - potential u t = ∫ (dt² - dx²) = ∫ a*b
   show (∫ x, dt u x t ^ 2) - (∫ x, dx u x t ^ 2) = _

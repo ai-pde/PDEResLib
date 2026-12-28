@@ -88,7 +88,7 @@ theorem exists_lintegral_regularized_quartic_test_sq_le
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hk : ∀ r ≥ 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) {a b : ℝ} (ha : 0 < a) (h : 0 < b) :
     let q (p : P) := (M p.1 ^ a - M p.2 ^ a) ^ 4 * M p.2 ^ b
     let T (g : V → ℝ) (p : P) := M p.2 ^ b * g p.1
@@ -118,18 +118,18 @@ theorem exists_lintegral_regularized_quartic_test_sq_le
       K hs hs' hγ hb₀ hfwd hb hmass hk hasymp (ρ := 2 * b) (by positivity)
   obtain ⟨W, hW, hq⟩ := exists_kineticPower_div_regularized_mul_quartic_sq_le
     (d := 3) ha hγ
-  refine ⟨ENNReal.ofReal W * (2 * J + D * B) + E * B, by finiteness, fun g => ?_⟩
+  refine ⟨ENNReal.ofReal W * (2 * J + D * B) + E * B, by finiteness, fun g ↦ ?_⟩
   let k (p : P) := ‖p.1 - p.2‖ ^ γ / bracket ‖p.1 - p.2‖ ^ γ
   let U (p : P × P) := ENNReal.ofReal ((T g p.1 - T g p.2) ^ 2)
   let V' (p : P × P) := ENNReal.ofReal ((k p.1) ^ 2 *
     (q p.2 - q p.1) ^ 2 * g p.1.1 ^ 2)
   have hkR : Measurable R.kin := by
-    change Measurable (fun r : ℝ => (1 + r ^ 2) ^ (γ / 2))
+    change Measurable (fun r : ℝ ↦ (1 + r ^ 2) ^ (γ / 2))
     fun_prop
   have hM : Continuous (M : V → ℝ) := continuous_maxwellian
-  have hMa : Continuous (fun v : V => M v ^ a) :=
-    hM.rpow_const fun v => Or.inl (stdMaxwellian_pos v).ne'
-  have hm : Continuous m := hM.rpow_const fun v => Or.inl (stdMaxwellian_pos v).ne'
+  have hMa : Continuous (fun v : V ↦ M v ^ a) :=
+    hM.rpow_const fun v ↦ Or.inl (stdMaxwellian_pos v).ne'
+  have hm : Continuous m := hM.rpow_const fun v ↦ Or.inl (stdMaxwellian_pos v).ne'
   have hqM : Measurable q := by dsimp [q]; fun_prop
   have hTM : Measurable (T g) := by dsimp [T]; fun_prop
   have hkM : Measurable k := by
@@ -149,7 +149,7 @@ theorem exists_lintegral_regularized_quartic_test_sq_le
     rw [← lintegral_map hV' (measurable_swap.comp continuous_collisionPair.measurable),
       ← map_collisionPair_eq R hkR hb, lintegral_map hV' continuous_collisionPair.measurable]
   let c₁ := ENNReal.ofReal W
-  refine (lintegral_mono (g := fun x => c₁ * M₁ x + M₂ x) fun x => ?_).trans ?_
+  refine (lintegral_mono (g := fun x ↦ c₁ * M₁ x + M₂ x) fun x ↦ ?_).trans ?_
   · exact regularized_quartic_test_pointwise hW hq g x
   · rw [lintegral_add_left (hM₁.const_mul _), lintegral_const_mul _ hM₁,
       hswap, add_mul, mul_assoc c₁, mul_assoc E]
@@ -173,7 +173,7 @@ private theorem lintegral_quartic_input_sq_exchange
         ∂ R.collisionMeasure := by
   intro m P' w F
   have hM : Continuous (M : V → ℝ) := continuous_maxwellian
-  have hm : Continuous m := hM.rpow_const fun v => Or.inl (stdMaxwellian_pos v).ne'
+  have hm : Continuous m := hM.rpow_const fun v ↦ Or.inl (stdMaxwellian_pos v).ne'
   have hw_sq (p : P × P) : w p ^ 2 = m p.1.2 + m p.2.2 :=
     Real.sq_sqrt (le_of_lt (add_pos (Real.rpow_pos_of_pos (stdMaxwellian_pos _) _)
       (Real.rpow_pos_of_pos (stdMaxwellian_pos _) _)))
@@ -195,7 +195,7 @@ private theorem lintegral_quartic_input_sq_exchange
   have hswap : (∫⁻ x : Z, ENNReal.ofReal
       (m (collisionPair x).2.2 * P' (collisionPair x) ^ 2) ∂ R.collisionMeasure) =
         ∫⁻ x : Z, U (collisionPair x) ∂ R.collisionMeasure := by
-    have h₁ : (fun x : Z => ENNReal.ofReal
+    have h₁ : (fun x : Z ↦ ENNReal.ofReal
       (m (collisionPair x).2.2 * P' (collisionPair x) ^ 2)) =
         U ∘ Prod.swap ∘ collisionPair := by
       funext x
@@ -207,7 +207,7 @@ private theorem lintegral_quartic_input_sq_exchange
     rw [← lintegral_map hUM (measurable_swap.comp continuous_collisionPair.measurable),
       ← map_collisionPair_eq R hkR hb, lintegral_map hUM continuous_collisionPair.measurable]
   simp_rw [hF₂]
-  have hU' : Measurable (fun x : Z =>
+  have hU' : Measurable (fun x : Z ↦
       ENNReal.ofReal (m (collisionPair x).1.2 * P' (collisionPair x) ^ 2)) :=
     hUM.comp continuous_collisionPair.measurable
   rw [lintegral_add_left hU', hswap, ← two_mul]
@@ -221,7 +221,7 @@ theorem exists_lintegral_enorm_quartic_collision_le
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hkm : Measurable K.kin) (hk : ∀ r ≥ 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) {a b : ℝ} (ha : 0 < a) (h : 0 < b) :
     let q (g : V → ℝ) (p : P) :=
       (M p.1 ^ a - M p.2 ^ a) ^ 4 * M p.2 ^ b * (M p.2 ^ b * g p.1)
@@ -242,18 +242,18 @@ theorem exists_lintegral_enorm_quartic_collision_le
   have hAt : (2 * A) ^ (1 / 2 : ℝ) ≠ ⊤ :=
     (ENNReal.rpow_lt_top_of_nonneg (by norm_num) (ENNReal.mul_ne_top (by norm_num) hA)).ne
   have hBt : B ^ (1 / 2 : ℝ) ≠ ⊤ := (ENNReal.rpow_lt_top_of_nonneg (by norm_num) hB).ne
-  refine ⟨(2 * A) ^ (1 / 2 : ℝ) * B ^ (1 / 2 : ℝ), by finiteness, fun f g u => ?_⟩
+  refine ⟨(2 * A) ^ (1 / 2 : ℝ) * B ^ (1 / 2 : ℝ), by finiteness, fun f g u ↦ ?_⟩
   let R := K.regularizedPower γ
   let k (r : ℝ) := r ^ γ / bracket r ^ γ
   let m (v : V) := M v ^ (2 * b)
   let P' (p : P × P) := perturbationInputDifference f g p
   let T (p : P × P) := q u p.1 - q u p.2
   have hM : Continuous (M : V → ℝ) := continuous_maxwellian
-  have hm : Continuous m := hM.rpow_const fun v => Or.inl (stdMaxwellian_pos v).ne'
-  have hMa : Continuous (fun v : V => M v ^ a) :=
-    hM.rpow_const fun v => Or.inl (stdMaxwellian_pos v).ne'
-  have hMb : Continuous (fun v : V => M v ^ b) :=
-    hM.rpow_const fun v => Or.inl (stdMaxwellian_pos v).ne'
+  have hm : Continuous m := hM.rpow_const fun v ↦ Or.inl (stdMaxwellian_pos v).ne'
+  have hMa : Continuous (fun v : V ↦ M v ^ a) :=
+    hM.rpow_const fun v ↦ Or.inl (stdMaxwellian_pos v).ne'
+  have hMb : Continuous (fun v : V ↦ M v ^ b) :=
+    hM.rpow_const fun v ↦ Or.inl (stdMaxwellian_pos v).ne'
   have hT : Measurable T := by dsimp [T, q]; fun_prop
   have hP' : Measurable P' := by unfold P' perturbationInputDifference; fun_prop
   have hk₀ : Measurable k := by
@@ -261,7 +261,7 @@ theorem exists_lintegral_enorm_quartic_collision_le
     simp only [bracket_rpow_eq]
     fun_prop
   have hkR : Measurable R.kin := by
-    change Measurable (fun r : ℝ => (1 + r ^ 2) ^ (γ / 2))
+    change Measurable (fun r : ℝ ↦ (1 + r ^ 2) ^ (γ / 2))
     fun_prop
   have hkin (r : ℝ) (hr : 0 ≤ r) : K.kin r = R.kin r * k r := by
     rw [hk r hr]
@@ -273,7 +273,7 @@ theorem exists_lintegral_enorm_quartic_collision_le
       mul_div_cancel₀ _ hbr.ne']
   have hkpos (r : ℝ) (hr : 0 ≤ r) : 0 ≤ k r :=
     div_nonneg (Real.rpow_nonneg hr _) (bracket_rpow_nonneg _ _)
-  have hPT : Measurable (fun x : Z => ‖P' (collisionPair x) * T (collisionPair x)‖ₑ) :=
+  have hPT : Measurable (fun x : Z ↦ ‖P' (collisionPair x) * T (collisionPair x)‖ₑ) :=
     ((hP'.mul hT).comp continuous_collisionPair.measurable).enorm
   rw [lintegral_collisionMeasure_eq_of_kinetic_mul hkm hkR hb rfl hk₀ hkin hPT]
   let w (p : P × P) := Real.sqrt (m p.1.2 + m p.2.2)
@@ -300,7 +300,7 @@ theorem exists_lintegral_enorm_quartic_collision_le
     field_simp [(hw _).ne']
   simp_rw [hFGeq]
   have hCS := Inequalities.lintegral_mul_mul_le (μ := R.collisionMeasure)
-    (F := F) (G := G) (w := fun _ => 1) aemeasurable_const hF.aemeasurable hG.aemeasurable
+    (F := F) (G := G) (w := fun _ ↦ 1) aemeasurable_const hF.aemeasurable hG.aemeasurable
   simp only [one_mul] at hCS
   refine hCS.trans ?_
   have hsquare (z : ℝ) : ‖z‖ₑ ^ (2 : ℝ) = ENNReal.ofReal (z ^ 2) := by

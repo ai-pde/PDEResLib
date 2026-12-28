@@ -65,23 +65,23 @@ theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_extension (hp : p ≠ ∞)
     (hfM : ∀ n, eLpNorm (f n) p (μ.restrict Ω) ≤ ENNReal.ofReal M)
     (hDfM : ∀ n, eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω) ≤ ENNReal.ofReal M) :
     ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p (μ.restrict Ω) ∧
-      Tendsto (fun n => eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) := by
-  choose g hg hgf hgC using fun n => hext (f n) (hf n)
+      Tendsto (fun n ↦ eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) := by
+  choose g hg hgf hgC using fun n ↦ hext (f n) (hf n)
   obtain ⟨R, hR⟩ := hΩb.subset_ball 0
   set B : Opens E := ⟨ball 0 R, isOpen_ball⟩
   set M' : ℝ := (C * (ENNReal.ofReal M + ENNReal.ofReal M)).toReal
   have hM' : ENNReal.ofReal M' = C * (ENNReal.ofReal M + ENNReal.ofReal M) :=
     ENNReal.ofReal_toReal (ENNReal.mul_ne_top hC (by simp))
   have hbound : ∀ n, eLpNorm (g n) p μ + eLpNorm (weakIteratedFDeriv μ ⊤ 1 (g n)) p μ ≤
-      ENNReal.ofReal M' := fun n => (hgC n).trans (by rw [hM']; gcongr; exacts [hfM n, hDfM n])
-  have hB := fun n => (hg n).restrict_ball_bounds (μ := μ) R
+      ENNReal.ofReal M' := fun n ↦ (hgC n).trans (by rw [hM']; gcongr; exacts [hfM n, hDfM n])
+  have hB := fun n ↦ (hg n).restrict_ball_bounds (μ := μ) R
   obtain ⟨h, φ, hφ, hh, hlim⟩ := MemWkp.exists_subseq_tendsto_eLpNorm_of_convex (Ω := B) hp
-    (convex_ball 0 R) isBounded_ball (fun n => (hB n).1)
-    (fun n => (hB n).2.1.trans (le_self_add.trans (hbound n)))
-    (fun n => (hB n).2.2.trans (le_add_self.trans (hbound n)))
+    (convex_ball 0 R) isBounded_ball (fun n ↦ (hB n).1)
+    (fun n ↦ (hB n).2.1.trans (le_self_add.trans (hbound n)))
+    (fun n ↦ (hB n).2.2.trans (le_add_self.trans (hbound n)))
   refine ⟨h, φ, hφ, hh.mono_measure (Measure.restrict_mono hR le_rfl), ?_⟩
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => zero_le)
-    fun n => ?_
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ zero_le)
+    fun n ↦ ?_
   rw [← eLpNorm_congr_ae ((hgf (φ n)).sub (EventuallyEq.refl _ h))]
   exact eLpNorm_mono_measure _ (Measure.restrict_mono hR le_rfl)
 
@@ -99,13 +99,13 @@ theorem totallyBounded_setOf_memWkp_of_extension (hp : p ≠ ∞)
       eLpNorm f p (μ.restrict Ω) ≤ ENNReal.ofReal M ∧
       eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) ≤ ENNReal.ofReal M ∧
       u =ᵐ[μ.restrict Ω] f} := by
-  refine totallyBounded_of_forall_exists_cauchySeq fun u hu => ?_
+  refine totallyBounded_of_forall_exists_cauchySeq fun u hu ↦ ?_
   choose f hf hfM hDfM hu using hu
   obtain ⟨g, φ, hφ, hg, hlim⟩ :=
     MemWkp.exists_subseq_tendsto_eLpNorm_of_extension hp hΩb hC hext hf hfM hDfM
   refine ⟨φ, hφ, (?_ : Tendsto (u ∘ φ) atTop (𝓝 (hg.toLp g))).cauchySeq⟩
   rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
-  refine hlim.congr fun n => eLpNorm_congr_ae ?_
+  refine hlim.congr fun n ↦ eLpNorm_congr_ae ?_
   filter_upwards [hu (φ n), hg.coeFn_toLp] with x h1 h2
   simp [h1, h2]
 
@@ -118,21 +118,21 @@ theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_ae_eq_zero (hp : p ≠ ∞) {K :
     (hfM : ∀ n, eLpNorm (f n) p μ ≤ ENNReal.ofReal M)
     (hDfM : ∀ n, eLpNorm (weakIteratedFDeriv μ ⊤ 1 (f n)) p μ ≤ ENNReal.ofReal M) :
     ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p μ ∧
-      Tendsto (fun n => eLpNorm (f (φ n) - g) p μ) atTop (𝓝 0) := by
+      Tendsto (fun n ↦ eLpNorm (f (φ n) - g) p μ) atTop (𝓝 0) := by
   obtain ⟨R, hR⟩ := hK.subset_ball 0
   set B : Opens E := ⟨ball 0 R, isOpen_ball⟩
-  have hB := fun n => (hf n).restrict_ball_bounds (μ := μ) R
+  have hB := fun n ↦ (hf n).restrict_ball_bounds (μ := μ) R
   obtain ⟨h, φ, hφ, hh, hlim⟩ := MemWkp.exists_subseq_tendsto_eLpNorm_of_convex (Ω := B) hp
-    (convex_ball 0 R) isBounded_ball (fun n => (hB n).1) (fun n => (hB n).2.1.trans (hfM n))
-    (fun n => (hB n).2.2.trans (hDfM n))
+    (convex_ball 0 R) isBounded_ball (fun n ↦ (hB n).1) (fun n ↦ (hB n).2.1.trans (hfM n))
+    (fun n ↦ (hB n).2.2.trans (hDfM n))
   have hBm : MeasurableSet (ball (0 : E) R) := measurableSet_ball
   refine ⟨(ball (0 : E) R).indicator h, φ, hφ, (memLp_indicator_iff_restrict hBm.nullMeasurableSet).2 hh, ?_⟩
-  refine hlim.congr fun n => (eLpNorm_indicator_eq_eLpNorm_restrict hBm.nullMeasurableSet).symm.trans
+  refine hlim.congr fun n ↦ (eLpNorm_indicator_eq_eLpNorm_restrict hBm.nullMeasurableSet).symm.trans
     (eLpNorm_congr_ae ?_)
   filter_upwards [hfK (φ n)] with x hx
   by_cases hxB : x ∈ ball (0 : E) R
   · simp [hxB]
-  · simp [hxB, hx (fun h => hxB (hR h))]
+  · simp [hxB, hx (fun h ↦ hxB (hR h))]
 
 end Sobolev
 
@@ -154,7 +154,7 @@ theorem totallyBounded_setOf_ae_eq_of_lipschitzOn_of_dist_lt {Ω : Set α} (hΩ 
     (hL : ∀ h ∈ S, ∀ x ∈ Ω, ∀ y ∈ Ω, dist x y < r → dist (h x) (h y) ≤ L * dist x y) :
     TotallyBounded {u : Lp F p (μ.restrict Ω) | ∃ h ∈ S, u =ᵐ[μ.restrict Ω] h} := by
   refine totallyBounded_setOf_ae_eq_of_lipschitzOn hΩ hΩm hμ (L := max L (2 * B / r)) S hB
-    fun h hh x hx y hy => ?_
+    fun h hh x hx y hy ↦ ?_
   rcases lt_or_ge (dist x y) r with hxy | hxy
   · exact (hL h hh x hx y hy hxy).trans
       (mul_le_mul_of_nonneg_right (le_max_left _ _) dist_nonneg)

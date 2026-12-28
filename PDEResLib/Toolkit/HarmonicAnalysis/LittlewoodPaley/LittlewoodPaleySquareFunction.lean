@@ -54,7 +54,7 @@ def dilatedKernel (ψ : 𝓢(V, ℂ)) (k : ℤ) : 𝓢(V, ℂ) :=
 
 theorem coe_dilatedKernel (ψ : 𝓢(V, ℂ)) (k : ℤ) :
     ((dilatedKernel ψ k : 𝓢(V, ℂ)) : V → ℂ) =
-      fun x => (((2 : ℝ) ^ (k * Module.finrank ℝ V) : ℝ) : ℂ) * ψ ((2 : ℝ) ^ k • x) :=
+      fun x ↦ (((2 : ℝ) ^ (k * Module.finrank ℝ V) : ℝ) : ℂ) * ψ ((2 : ℝ) ^ k • x) :=
   funext (dilatedKernel_apply ψ k)
 
 /-- `|((2^k)^d)⁻¹| · 2^{kd} = 1`. -/
@@ -69,7 +69,7 @@ theorem two_zpow_mul_abs_inv_pow (k : ℤ) (d : ℕ) :
 theorem fourier_dilatedKernel (ψ : 𝓢(V, ℂ)) (k : ℤ) (ξ : V) :
     𝓕 (dilatedKernel ψ k) ξ = 𝓕 ψ ((2 : ℝ) ^ (-k) • ξ) := by
   have h1 : ((dilatedKernel ψ k : 𝓢(V, ℂ)) : V → ℂ) =
-      fun x => (((2 : ℝ) ^ (k * Module.finrank ℝ V) : ℝ) : ℂ) •
+      fun x ↦ (((2 : ℝ) ^ (k * Module.finrank ℝ V) : ℝ) : ℂ) •
         (FourierSchwartz.dilate ((2 : ℝ) ^ k) (two_zpow_ne_zero k) ψ : V → ℂ) x := by
     funext x; simp [dilatedKernel]
   rw [fourier_coe, h1, FourierSchwartz.fourier_const_smul_apply, ← fourier_coe,
@@ -80,7 +80,7 @@ theorem fourier_dilatedKernel (ψ : 𝓢(V, ℂ)) (k : ℤ) (ξ : V) :
 theorem integral_dilatedKernel (ψ : 𝓢(V, ℂ)) (k : ℤ) :
     ∫ x, dilatedKernel ψ k x = ∫ x, ψ x := by
   simp_rw [dilatedKernel_apply]
-  rw [integral_const_mul, Measure.integral_comp_smul volume (fun x => ψ x) ((2 : ℝ) ^ k),
+  rw [integral_const_mul, Measure.integral_comp_smul volume (fun x ↦ ψ x) ((2 : ℝ) ^ k),
     Complex.real_smul, ← mul_assoc, ← Complex.ofReal_mul, two_zpow_mul_abs_inv_pow,
     Complex.ofReal_one, one_mul]
 
@@ -117,7 +117,7 @@ theorem squareFunction_eq_zero_iff (ψ : 𝓢(V, ℂ)) (f : V → ℂ) (x : V) :
     · exact absurd hlt (by norm_num)
   · intro h
     left
-    exact ⟨ENNReal.tsum_eq_zero.mpr fun k => by simp [h k], by norm_num⟩
+    exact ⟨ENNReal.tsum_eq_zero.mpr fun k ↦ by simp [h k], by norm_num⟩
 
 /-! ### Smooth Littlewood–Paley decompositions -/
 
@@ -127,7 +127,7 @@ symbols form a partition of unity `Σ_k ψ̂(2^{-k} ξ) = 1` on `ξ ≠ 0`. -/
 structure IsSmoothDecomposition (ψ : 𝓢(V, ℂ)) : Prop where
   ne_zero : ψ ≠ 0
   annular : ∃ r₁ r₂ : ℝ, 0 < r₁ ∧ r₁ < r₂ ∧ ∀ ξ : V, 𝓕 ψ ξ ≠ 0 → r₁ ≤ ‖ξ‖ ∧ ‖ξ‖ ≤ r₂
-  partition : ∀ ξ : V, ξ ≠ 0 → HasSum (fun k : ℤ => 𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)) 1
+  partition : ∀ ξ : V, ξ ≠ 0 → HasSum (fun k : ℤ ↦ 𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)) 1
 
 namespace IsSmoothDecomposition
 
@@ -138,7 +138,7 @@ include h
 theorem exists_fourier_eq_zero_of_norm_lt :
     ∃ r : ℝ, 0 < r ∧ ∀ ξ : V, ‖ξ‖ < r → 𝓕 ψ ξ = 0 := by
   obtain ⟨r₁, r₂, hr₁, -, hsupp⟩ := h.annular
-  refine ⟨r₁, hr₁, fun ξ hξ => ?_⟩
+  refine ⟨r₁, hr₁, fun ξ hξ ↦ ?_⟩
   by_contra hne
   exact absurd (hsupp ξ hne).1 (not_le.mpr hξ)
 

@@ -42,7 +42,7 @@ commutators of Lemma B.1 (`principalOp`), and `R_k` (`topRem`) is the lower-orde
 section TopOrder
 
 /-- The tuple `(e_{i 0}, …, e_{i (j-1)})` of coordinate vectors of `ℝ³`. -/
-local notation "𝐞[" i "]" => fun l => EuclideanSpace.single ((i : Fin _ → Fin 3) l) (1 : ℝ)
+local notation "𝐞[" i "]" => fun l ↦ EuclideanSpace.single ((i : Fin _ → Fin 3) l) (1 : ℝ)
 
 /-- `|∇ʲf|² = Σ_{i : Fin j → Fin 3} |∂ᵢf|²` (the Euclidean norm of the `j`-tensor `∇ʲf`), with
 `∂ᵢ f X = Dʲ f X (e_{i 0}, …, e_{i (j-1)})`. -/
@@ -54,24 +54,24 @@ def Iw (δ1 δ2 : ℝ) (n : ℕ) (f : R3 → St5) : ℝ :=
   ∫ X, bracket X ^ (2 * (n : ℝ) * δ1 + δ2) * gradSq n f X
 
 theorem gradSq_nonneg (j : ℕ) (f : R3 → St5) (X : R3) : 0 ≤ gradSq j f X :=
-  Finset.sum_nonneg fun _ _ => sq_nonneg _
+  Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 
 theorem gradSq_zero (f : R3 → St5) (X : R3) : gradSq 0 f X = ‖f X‖ ^ 2 := by
   simp [gradSq]
 
 theorem continuous_gradSq (j : ℕ) {f : R3 → St5} (hf : ContDiff ℝ j f) :
     Continuous (gradSq j f) :=
-  continuous_finsetSum _ fun _ _ =>
+  continuous_finsetSum _ fun _ _ ↦
     (HyperbolicEquations.continuous_iteratedFDeriv_apply hf _).norm.pow 2
 
 theorem gradSq_eq_zero {f : R3 → St5} {X : R3} (hX : X ∉ tsupport f) (j : ℕ) :
     gradSq j f X = 0 := by
   have h : iteratedFDeriv ℝ j f X = 0 :=
-    Function.notMem_support.1 fun h => hX (support_iteratedFDeriv_subset j h)
+    Function.notMem_support.1 fun h ↦ hX (support_iteratedFDeriv_subset j h)
   simp [gradSq, h]
 
 theorem Iw_nonneg (δ1 δ2 : ℝ) (n : ℕ) (f : R3 → St5) : 0 ≤ Iw δ1 δ2 n f :=
-  integral_nonneg fun X => mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le
+  integral_nonneg fun X ↦ mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le
     (gradSq_nonneg _ _ _)
 
 /-! #### Lemma B.2: integration by parts and the one-step estimate -/
@@ -81,28 +81,28 @@ theorem gradSq_succ (j : ℕ) (f : R3 → St5) (X : R3) :
       ‖iteratedFDeriv ℝ (j + 1) f X 𝐞[Fin.cons a i]‖ ^ 2 := by
   unfold gradSq
   rw [← Fintype.sum_prod_type']
-  exact (Fintype.sum_equiv (Fin.consEquiv fun _ => Fin 3) _ _ fun p => rfl).symm
+  exact (Fintype.sum_equiv (Fin.consEquiv fun _ ↦ Fin 3) _ _ fun p ↦ rfl).symm
 
 /-- `∂_{(a, i)} f = ∂_a ∂_i f` for `f` of class `C^{|i|+1}`. -/
 theorem iteratedFDeriv_cons_eq (a : Fin 3) {j : ℕ} (i : Fin j → Fin 3) {f : R3 → St5}
     (hf : ContDiff ℝ (j + 1) f) :
-    (fun X => iteratedFDeriv ℝ (j + 1) f X 𝐞[Fin.cons a i]) =
-      HyperbolicEquations.pd a (fun X => iteratedFDeriv ℝ j f X 𝐞[i]) :=
-  funext fun X => HyperbolicEquations.iteratedFDeriv_cons_apply
+    (fun X ↦ iteratedFDeriv ℝ (j + 1) f X 𝐞[Fin.cons a i]) =
+      HyperbolicEquations.pd a (fun X ↦ iteratedFDeriv ℝ j f X 𝐞[i]) :=
+  funext fun X ↦ HyperbolicEquations.iteratedFDeriv_cons_apply
     ((hf.differentiable_iteratedFDeriv (by norm_cast; omega)) X) a i
 
 theorem integrable_re_inner {c : R3 → ℝ} (hc : Continuous c) {u v : R3 → St5}
     (hu : Continuous u) (hv : Continuous v) (huc : HasCompactSupport u) :
-    Integrable fun X => c X * RCLike.re ⟪u X, v X⟫_ℂ :=
+    Integrable fun X ↦ c X * RCLike.re ⟪u X, v X⟫_ℂ :=
   (hc.mul (RCLike.continuous_re.comp (hu.inner hv))).integrable_of_hasCompactSupport
-    (HasCompactSupport.intro huc.isCompact fun X hX => by
+    (HasCompactSupport.intro huc.isCompact fun X hX ↦ by
       simp [image_eq_zero_of_notMem_tsupport hX])
 
 theorem integrable_re_inner' {c : R3 → ℝ} (hc : Continuous c) {u v : R3 → St5}
     (hu : Continuous u) (hv : Continuous v) (hvc : HasCompactSupport v) :
-    Integrable fun X => c X * RCLike.re ⟪u X, v X⟫_ℂ :=
+    Integrable fun X ↦ c X * RCLike.re ⟪u X, v X⟫_ℂ :=
   (hc.mul (RCLike.continuous_re.comp (hu.inner hv))).integrable_of_hasCompactSupport
-    (HasCompactSupport.intro hvc.isCompact fun X hX => by
+    (HasCompactSupport.intro hvc.isCompact fun X hX ↦ by
       simp [image_eq_zero_of_notMem_tsupport hX])
 
 /-- **Integration by parts**: `∫ w Re⟨∂ₐu, v⟩ = −∫ (w Re⟨u, ∂ₐv⟩ + ∂ₐw Re⟨u, v⟩)`. -/
@@ -117,25 +117,25 @@ theorem integral_ibp {w : R3 → ℝ} (hw : ContDiff ℝ ∞ w) {u v : R3 → St
   have hu1 : ContDiff ℝ ∞ u1 := (hu.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
   have hv1 : ContDiff ℝ ∞ v1 := (hv.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
   have hu1c : HasCompactSupport u1 := huc.fderiv_apply (𝕜 := ℝ) e
-  set φ : R3 → ℂ := fun X => ((w X : ℝ) : ℂ) * ⟪u X, v X⟫_ℂ
+  set φ : R3 → ℂ := fun X ↦ ((w X : ℝ) : ℂ) * ⟪u X, v X⟫_ℂ
   have hφ : ContDiff ℝ ∞ φ :=
     (Complex.ofRealCLM.contDiff.comp hw).mul (hu.inner ℂ hv)
-  have hφc : HasCompactSupport φ := huc.mono fun X hX h0 => hX (by simp [φ, h0])
+  have hφc : HasCompactSupport φ := huc.mono fun X hX h0 ↦ hX (by simp [φ, h0])
   have h0 := HyperbolicEquations.SymmetricSystem.integral_fderiv_apply_eq_zero_of_isTestScalar
     hφ hφc e
   have hder : ∀ X, fderiv ℝ φ X e = ((fderiv ℝ w X e : ℝ) : ℂ) * ⟪u X, v X⟫_ℂ +
-      ((w X : ℝ) : ℂ) * ⟪u X, v1 X⟫_ℂ + ((w X : ℝ) : ℂ) * ⟪u1 X, v X⟫_ℂ := fun X => by
-    have hw' : DifferentiableAt ℝ (fun Y => ((w Y : ℝ) : ℂ)) X :=
+      ((w X : ℝ) : ℂ) * ⟪u X, v1 X⟫_ℂ + ((w X : ℝ) : ℂ) * ⟪u1 X, v X⟫_ℂ := fun X ↦ by
+    have hw' : DifferentiableAt ℝ (fun Y ↦ ((w Y : ℝ) : ℂ)) X :=
       (Complex.ofRealCLM.differentiable.comp (hw.differentiable (by simp))) X
-    have hi : DifferentiableAt ℝ (fun Y => ⟪u Y, v Y⟫_ℂ) X :=
+    have hi : DifferentiableAt ℝ (fun Y ↦ ⟪u Y, v Y⟫_ℂ) X :=
       ((hu.differentiable (by simp)) X).inner ℂ ((hv.differentiable (by simp)) X)
-    rw [show φ = fun Y => ((w Y : ℝ) : ℂ) * ⟪u Y, v Y⟫_ℂ from rfl, fderiv_fun_mul hw' hi]
+    rw [show φ = fun Y ↦ ((w Y : ℝ) : ℂ) * ⟪u Y, v Y⟫_ℂ from rfl, fderiv_fun_mul hw' hi]
     simp only [add_apply, smul_apply, smul_eq_mul]
     rw [fderiv_inner_apply ℂ ((hu.differentiable (by simp)) X) ((hv.differentiable (by simp)) X)]
-    have hc : fderiv ℝ (fun Y => ((w Y : ℝ) : ℂ)) X e = ((fderiv ℝ w X e : ℝ) : ℂ) := by
+    have hc : fderiv ℝ (fun Y ↦ ((w Y : ℝ) : ℂ)) X e = ((fderiv ℝ w X e : ℝ) : ℂ) := by
       have := (Complex.ofRealCLM.hasFDerivAt.comp X
         ((hw.differentiable (by simp)) X).hasFDerivAt).fderiv
-      rw [show (fun Y => ((w Y : ℝ) : ℂ)) = Complex.ofRealCLM ∘ w from rfl, this]
+      rw [show (fun Y ↦ ((w Y : ℝ) : ℂ)) = Complex.ofRealCLM ∘ w from rfl, this]
       rfl
     rw [hc]
     change _ = _ * ⟪u X, v X⟫_ℂ + _ * ⟪u X, fderiv ℝ v X e⟫_ℂ + _ * ⟪fderiv ℝ u X e, v X⟫_ℂ
@@ -143,29 +143,29 @@ theorem integral_ibp {w : R3 → ℝ} (hw : ContDiff ℝ ∞ w) {u v : R3 → St
   simp only [hder] at h0
   have hcont : ∀ {p q : R3 → St5}, Continuous p → Continuous q →
       (HasCompactSupport p ∨ HasCompactSupport q) →
-      ∀ {c : R3 → ℝ}, Continuous c → Integrable fun X => ((c X : ℝ) : ℂ) * ⟪p X, q X⟫_ℂ := by
+      ∀ {c : R3 → ℝ}, Continuous c → Integrable fun X ↦ ((c X : ℝ) : ℂ) * ⟪p X, q X⟫_ℂ := by
     intro p q hp hq hpq c hc
     refine ((Complex.continuous_ofReal.comp hc).mul (hp.inner hq)).integrable_of_hasCompactSupport
       ?_
     rcases hpq with h | h
-    · exact HasCompactSupport.intro h.isCompact fun X hX => by
+    · exact HasCompactSupport.intro h.isCompact fun X hX ↦ by
         simp [image_eq_zero_of_notMem_tsupport hX]
-    · exact HasCompactSupport.intro h.isCompact fun X hX => by
+    · exact HasCompactSupport.intro h.isCompact fun X hX ↦ by
         simp [image_eq_zero_of_notMem_tsupport hX]
   have hwc := hw.continuous
-  have hdw : Continuous fun X => fderiv ℝ w X e :=
+  have hdw : Continuous fun X ↦ fderiv ℝ w X e :=
     (hw.continuous_fderiv (by simp)).clm_apply continuous_const
   have i1 := hcont hu.continuous hv.continuous (Or.inl huc) hdw
   have i2 := hcont hu.continuous hv1.continuous (Or.inl huc) hwc
   have i3 := hcont hu1.continuous hv.continuous (Or.inl hu1c) hwc
-  have i12 : Integrable fun X => ((fderiv ℝ w X e : ℝ) : ℂ) * ⟪u X, v X⟫_ℂ +
+  have i12 : Integrable fun X ↦ ((fderiv ℝ w X e : ℝ) : ℂ) * ⟪u X, v X⟫_ℂ +
       ((w X : ℝ) : ℂ) * ⟪u X, v1 X⟫_ℂ := i1.add i2
   rw [integral_add i12 i3, integral_add i1 i2] at h0
   have hre := congrArg RCLike.re h0
   rw [map_add, map_add, map_zero, ← integral_re i1, ← integral_re i2, ← integral_re i3] at hre
-  have j1 : Integrable fun X => fderiv ℝ w X e * RCLike.re ⟪u X, v X⟫_ℂ :=
+  have j1 : Integrable fun X ↦ fderiv ℝ w X e * RCLike.re ⟪u X, v X⟫_ℂ :=
     integrable_re_inner hdw hu.continuous hv.continuous huc
-  have j2 : Integrable fun X => w X * RCLike.re ⟪u X, v1 X⟫_ℂ :=
+  have j2 : Integrable fun X ↦ w X * RCLike.re ⟪u X, v1 X⟫_ℂ :=
     integrable_re_inner hwc hu.continuous hv1.continuous huc
   rw [integral_neg, integral_add j2 j1]
   change ∫ X, w X * RCLike.re ⟪u1 X, v X⟫_ℂ = _
@@ -202,7 +202,7 @@ theorem wamgm {J α β γ a b t : ℝ} (hJ : 0 < J) (hγ : 2 * γ = α + β) (ht
   exact (le_abs_self _).trans (abs_le_of_sq_le_sq key (by positivity))
 
 theorem abs_fderiv_bracket_rpow_le (β : ℝ) (X : R3) (a : Fin 3) :
-    |fderiv ℝ (fun Y => bracket Y ^ β) X (e3 a)| ≤ |β| * bracket X ^ (β - 1) := by
+    |fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 a)| ≤ |β| * bracket X ^ (β - 1) := by
   rw [fderiv_bracket_rpow]
   have hj := bracket_pos X
   have hin : |inner ℝ X (e3 a)| ≤ bracket X := by
@@ -218,27 +218,27 @@ theorem gradSq_diag_le (n : ℕ) (f : R3 → St5) (X : R3) :
     ∑ a : Fin 3, ∑ i : Fin n → Fin 3,
       ‖iteratedFDeriv ℝ (n + 1 + 1) f X 𝐞[Fin.cons a (Fin.cons a i)]‖ ^ 2 ≤ gradSq (n + 2) f X := by
   rw [gradSq_succ]
-  refine Finset.sum_le_sum fun a _ => ?_
+  refine Finset.sum_le_sum fun a _ ↦ ?_
   have h : ∑ i' : Fin (n + 1) → Fin 3, ‖iteratedFDeriv ℝ (n + 1 + 1) f X 𝐞[Fin.cons a i']‖ ^ 2 =
       ∑ b : Fin 3, ∑ i : Fin n → Fin 3,
         ‖iteratedFDeriv ℝ (n + 1 + 1) f X 𝐞[Fin.cons a (Fin.cons b i)]‖ ^ 2 := by
     rw [← Fintype.sum_prod_type']
-    exact (Fintype.sum_equiv (Fin.consEquiv fun _ => Fin 3) _ _ fun p => rfl).symm
+    exact (Fintype.sum_equiv (Fin.consEquiv fun _ ↦ Fin 3) _ _ fun p ↦ rfl).symm
   rw [h]
-  exact Finset.single_le_sum (f := fun b => ∑ i : Fin n → Fin 3,
+  exact Finset.single_le_sum (f := fun b ↦ ∑ i : Fin n → Fin 3,
     ‖iteratedFDeriv ℝ (n + 1 + 1) f X 𝐞[Fin.cons a (Fin.cons b i)]‖ ^ 2)
-    (fun b _ => Finset.sum_nonneg fun _ _ => sq_nonneg _) (Finset.mem_univ a)
+    (fun b _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Finset.mem_univ a)
 
 theorem sum_const_gradSq (n : ℕ) (f : R3 → St5) (X : R3) :
     ∑ _a : Fin 3, ∑ i : Fin n → Fin 3, ‖iteratedFDeriv ℝ n f X 𝐞[i]‖ ^ 2 = 3 * gradSq n f X := by
   simp [gradSq]
 
 theorem hasCompactSupport_gradSq_mul {f : R3 → St5} (hf : HasCompactSupport f) (c : R3 → ℝ)
-    (j : ℕ) : HasCompactSupport fun X => c X * gradSq j f X :=
-  HasCompactSupport.intro hf fun X hX => by rw [gradSq_eq_zero hX, mul_zero]
+    (j : ℕ) : HasCompactSupport fun X ↦ c X * gradSq j f X :=
+  HasCompactSupport.intro hf fun X hX ↦ by rw [gradSq_eq_zero hX, mul_zero]
 
 theorem integrable_bracket_gradSq {f : R3 → St5} (hf : IsTestField f) (β : ℝ) (j : ℕ) :
-    Integrable fun X => bracket X ^ β * gradSq j f X :=
+    Integrable fun X ↦ bracket X ^ β * gradSq j f X :=
   ((continuous_bracket_rpow β).mul (continuous_gradSq j (hf.1.of_le (by exact_mod_cast le_top))))
     |>.integrable_of_hasCompactSupport (hasCompactSupport_gradSq_mul hf.2 _ j)
 
@@ -246,62 +246,62 @@ theorem integrable_bracket_gradSq {f : R3 → St5} (hf : IsTestField f) (β : �
 def ibpDens (β : ℝ) (n : ℕ) (f : R3 → St5) (X : R3) : ℝ :=
   ∑ a : Fin 3, ∑ i : Fin n → Fin 3, -(bracket X ^ β * RCLike.re ⟪iteratedFDeriv ℝ n f X 𝐞[i],
     iteratedFDeriv ℝ (n + 1 + 1) f X 𝐞[Fin.cons a (Fin.cons a i)]⟫_ℂ +
-      fderiv ℝ (fun Y => bracket Y ^ β) X (e3 a) *
+      fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 a) *
         RCLike.re ⟪iteratedFDeriv ℝ n f X 𝐞[i], iteratedFDeriv ℝ (n + 1) f X 𝐞[Fin.cons a i]⟫_ℂ)
 
 theorem integral_bracket_gradSq_succ {f : R3 → St5} (hf : IsTestField f) (β : ℝ) (n : ℕ) :
     ∫ X, bracket X ^ β * gradSq (n + 1) f X = ∫ X, ibpDens β n f X := by
-  have hw : ContDiff ℝ ∞ fun Y : R3 => bracket Y ^ β := (good_bracket_rpow β).2
-  have hc : ∀ r : ℕ, ContDiff ℝ r f := fun r => contDiff_infty.1 hf.1 r
-  have hg : ∀ i : Fin n → Fin 3, ContDiff ℝ ∞ (fun X => iteratedFDeriv ℝ n f X 𝐞[i]) := fun i =>
+  have hw : ContDiff ℝ ∞ fun Y : R3 ↦ bracket Y ^ β := (good_bracket_rpow β).2
+  have hc : ∀ r : ℕ, ContDiff ℝ r f := fun r ↦ contDiff_infty.1 hf.1 r
+  have hg : ∀ i : Fin n → Fin 3, ContDiff ℝ ∞ (fun X ↦ iteratedFDeriv ℝ n f X 𝐞[i]) := fun i ↦
     PDEResLib.contDiff_iteratedFDeriv_apply hf.1 n _
-  have hgc : ∀ i : Fin n → Fin 3, HasCompactSupport (fun X => iteratedFDeriv ℝ n f X 𝐞[i]) :=
-    fun i => HyperbolicEquations.hasCompactSupport_iteratedFDeriv_apply hf.2 n _
+  have hgc : ∀ i : Fin n → Fin 3, HasCompactSupport (fun X ↦ iteratedFDeriv ℝ n f X 𝐞[i]) :=
+    fun i ↦ HyperbolicEquations.hasCompactSupport_iteratedFDeriv_apply hf.2 n _
   have e1 : ∀ a (i : Fin n → Fin 3),
-      (fun X => iteratedFDeriv ℝ (n + 1 + 1) f X 𝐞[Fin.cons a (Fin.cons a i)]) =
+      (fun X ↦ iteratedFDeriv ℝ (n + 1 + 1) f X 𝐞[Fin.cons a (Fin.cons a i)]) =
         HyperbolicEquations.pd a (HyperbolicEquations.pd a
-          (fun X => iteratedFDeriv ℝ n f X 𝐞[i])) := fun a i => by
+          (fun X ↦ iteratedFDeriv ℝ n f X 𝐞[i])) := fun a i ↦ by
     rw [iteratedFDeriv_cons_eq a _ (hc (n + 1 + 1)), iteratedFDeriv_cons_eq a i (hc (n + 1))]
-  have hI : ∀ a (i : Fin n → Fin 3), Integrable fun X =>
-      bracket X ^ β * ‖iteratedFDeriv ℝ (n + 1) f X 𝐞[Fin.cons a i]‖ ^ 2 := fun a i =>
+  have hI : ∀ a (i : Fin n → Fin 3), Integrable fun X ↦
+      bracket X ^ β * ‖iteratedFDeriv ℝ (n + 1) f X 𝐞[Fin.cons a i]‖ ^ 2 := fun a i ↦
     ((continuous_bracket_rpow β).mul
       ((HyperbolicEquations.continuous_iteratedFDeriv_apply (hc (n + 1)) _).norm.pow 2))
       |>.integrable_of_hasCompactSupport
       (HasCompactSupport.intro (HyperbolicEquations.hasCompactSupport_iteratedFDeriv_apply hf.2
-        (n + 1) 𝐞[Fin.cons a i]).isCompact fun X hX => by
+        (n + 1) 𝐞[Fin.cons a i]).isCompact fun X hX ↦ by
           simp [image_eq_zero_of_notMem_tsupport hX])
-  have hD : ∀ a (i : Fin n → Fin 3), Integrable fun X =>
+  have hD : ∀ a (i : Fin n → Fin 3), Integrable fun X ↦
       -(bracket X ^ β * RCLike.re ⟪iteratedFDeriv ℝ n f X 𝐞[i],
           iteratedFDeriv ℝ (n + 1 + 1) f X 𝐞[Fin.cons a (Fin.cons a i)]⟫_ℂ +
-        fderiv ℝ (fun Y => bracket Y ^ β) X (e3 a) *
+        fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 a) *
           RCLike.re ⟪iteratedFDeriv ℝ n f X 𝐞[i],
-            iteratedFDeriv ℝ (n + 1) f X 𝐞[Fin.cons a i]⟫_ℂ) := fun a i => by
+            iteratedFDeriv ℝ (n + 1) f X 𝐞[Fin.cons a i]⟫_ℂ) := fun a i ↦ by
     refine Continuous.integrable_of_hasCompactSupport ?_ ?_
     · have h1 := HyperbolicEquations.continuous_iteratedFDeriv_apply (hc n) 𝐞[i]
       have h2 := HyperbolicEquations.continuous_iteratedFDeriv_apply (hc (n + 1 + 1))
         𝐞[Fin.cons a (Fin.cons a i)]
       have h3 := HyperbolicEquations.continuous_iteratedFDeriv_apply (hc (n + 1)) 𝐞[Fin.cons a i]
-      have h4 : Continuous fun X => fderiv ℝ (fun Y => bracket Y ^ β) X (e3 a) :=
+      have h4 : Continuous fun X ↦ fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 a) :=
         (hw.continuous_fderiv (by simp)).clm_apply continuous_const
       exact (((continuous_bracket_rpow β).mul (RCLike.continuous_re.comp (h1.inner h2))).add
         (h4.mul (RCLike.continuous_re.comp (h1.inner h3)))).neg
-    · exact HasCompactSupport.intro (hgc i).isCompact fun X hX => by
+    · exact HasCompactSupport.intro (hgc i).isCompact fun X hX ↦ by
         have : iteratedFDeriv ℝ n f X 𝐞[i] = 0 :=
-          image_eq_zero_of_notMem_tsupport (f := fun X => iteratedFDeriv ℝ n f X 𝐞[i]) hX
+          image_eq_zero_of_notMem_tsupport (f := fun X ↦ iteratedFDeriv ℝ n f X 𝐞[i]) hX
         simp [this]
   simp only [gradSq_succ, Finset.mul_sum, ibpDens]
-  rw [integral_finsetSum _ fun a _ => integrable_finsetSum _ fun i _ => hI a i,
-    integral_finsetSum _ fun a _ => integrable_finsetSum _ fun i _ => hD a i]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  rw [integral_finsetSum _ fun i _ => hI a i, integral_finsetSum _ fun i _ => hD a i]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [integral_finsetSum _ fun a _ ↦ integrable_finsetSum _ fun i _ ↦ hI a i,
+    integral_finsetSum _ fun a _ ↦ integrable_finsetSum _ fun i _ ↦ hD a i]
+  refine Finset.sum_congr rfl fun a _ ↦ ?_
+  rw [integral_finsetSum _ fun i _ ↦ hI a i, integral_finsetSum _ fun i _ ↦ hD a i]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   have := integral_weight_pd_sq hw (hg i) (hgc i) a
   rw [← e1 a i, ← iteratedFDeriv_cons_eq a i (hc (n + 1))] at this
   exact this
 
 theorem ibp_pt {β δ1 t s : ℝ} (hδ1' : δ1 ≤ 1) (ht : 0 < t) (hs : 0 < s) (X : R3) (a : Fin 3)
     (x y1 y2 : St5) :
-    -(bracket X ^ β * RCLike.re ⟪x, y2⟫_ℂ + fderiv ℝ (fun Y => bracket Y ^ β) X (e3 a) *
+    -(bracket X ^ β * RCLike.re ⟪x, y2⟫_ℂ + fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 a) *
         RCLike.re ⟪x, y1⟫_ℂ) ≤
       t / 2 * (bracket X ^ (β + 2 * δ1) * ‖y2‖ ^ 2) + 1 / (2 * t) * (bracket X ^ (β - 2 * δ1) *
           ‖x‖ ^ 2) +
@@ -309,7 +309,7 @@ theorem ibp_pt {β δ1 t s : ℝ} (hδ1' : δ1 ≤ 1) (ht : 0 < t) (hs : 0 < s) 
           1 / (2 * s) * (bracket X ^ (β - 2 * δ1) * ‖x‖ ^ 2)) := by
   have hj := bracket_pos X
   have hre : ∀ u v : St5, -RCLike.re ⟪u, v⟫_ℂ ≤ ‖u‖ * ‖v‖ ∧ |RCLike.re ⟪u, v⟫_ℂ| ≤ ‖u‖ * ‖v‖ :=
-    fun u v => ⟨(neg_le_abs _).trans ((RCLike.abs_re_le_norm _).trans (norm_inner_le_norm u v)),
+    fun u v ↦ ⟨(neg_le_abs _).trans ((RCLike.abs_re_le_norm _).trans (norm_inner_le_norm u v)),
       (RCLike.abs_re_le_norm _).trans (norm_inner_le_norm u v)⟩
   have h1 : -(bracket X ^ β * RCLike.re ⟪x, y2⟫_ℂ) ≤
       t / 2 * (bracket X ^ (β + 2 * δ1) * ‖y2‖ ^ 2) +
@@ -318,7 +318,7 @@ theorem ibp_pt {β δ1 t s : ℝ} (hδ1' : δ1 ≤ 1) (ht : 0 < t) (hs : 0 < s) 
       (a := ‖x‖) (b := ‖y2‖)
     have h := mul_le_mul_of_nonneg_left (hre x y2).1 (Real.rpow_pos_of_pos hj β).le
     linarith
-  have h2 : -(fderiv ℝ (fun Y => bracket Y ^ β) X (e3 a) * RCLike.re ⟪x, y1⟫_ℂ) ≤
+  have h2 : -(fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 a) * RCLike.re ⟪x, y1⟫_ℂ) ≤
       |β| * (s / 2 * (bracket X ^ β * ‖y1‖ ^ 2) + 1 / (2 * s) * (bracket X ^ (β - 2 * δ1) *
           ‖x‖ ^ 2)) := by
     have hd := abs_fderiv_bracket_rpow_le β X a
@@ -327,8 +327,8 @@ theorem ibp_pt {β δ1 t s : ℝ} (hδ1' : δ1 ≤ 1) (ht : 0 < t) (hs : 0 < s) 
     have := wamgm (γ := β - δ1) (α := β) (β := β - 2 * δ1) hj (by ring) hs
       (a := ‖x‖) (b := ‖y1‖)
     have hxy : 0 ≤ ‖x‖ * ‖y1‖ := by positivity
-    calc -(fderiv ℝ (fun Y => bracket Y ^ β) X (e3 a) * RCLike.re ⟪x, y1⟫_ℂ)
-        ≤ |fderiv ℝ (fun Y => bracket Y ^ β) X (e3 a)| * (‖x‖ * ‖y1‖) := by
+    calc -(fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 a) * RCLike.re ⟪x, y1⟫_ℂ)
+        ≤ |fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 a)| * (‖x‖ * ‖y1‖) := by
           refine (neg_le_abs _).trans ?_
           rw [abs_mul]
           exact mul_le_mul_of_nonneg_left (hre x y1).2 (abs_nonneg _)
@@ -345,10 +345,10 @@ theorem ibpDens_le {β δ1 t s : ℝ} (hδ1' : δ1 ≤ 1) (ht : 0 < t) (hs : 0 <
       (3 / (2 * t) + 3 * |β| / (2 * s)) * (bracket X ^ (β - 2 * δ1) * gradSq n f X) +
         |β| * s / 2 * (bracket X ^ β * gradSq (n + 1) f X) := by
   have hj := bracket_pos X
-  have hpt := fun a (i : Fin n → Fin 3) => ibp_pt (β := β) hδ1' ht hs X a
+  have hpt := fun a (i : Fin n → Fin 3) ↦ ibp_pt (β := β) hδ1' ht hs X a
     (iteratedFDeriv ℝ n f X 𝐞[i]) (iteratedFDeriv ℝ (n + 1) f X 𝐞[Fin.cons a i])
     (iteratedFDeriv ℝ (n + 1 + 1) f X 𝐞[Fin.cons a (Fin.cons a i)])
-  refine (Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun i _ => hpt a i).trans ?_
+  refine (Finset.sum_le_sum fun a _ ↦ Finset.sum_le_sum fun i _ ↦ hpt a i).trans ?_
   have hsplit : ∑ a : Fin 3, ∑ i : Fin n → Fin 3,
       (t / 2 * (bracket X ^ (β + 2 * δ1) *
           ‖iteratedFDeriv ℝ (n + 1 + 1) f X 𝐞[Fin.cons a (Fin.cons a i)]‖ ^ 2) +
@@ -362,7 +362,7 @@ theorem ibpDens_le {β δ1 t s : ℝ} (hδ1' : δ1 ≤ 1) (ht : 0 < t) (hs : 0 <
       |β| * s / 2 * bracket X ^ β * (∑ a : Fin 3, ∑ i : Fin n → Fin 3,
         ‖iteratedFDeriv ℝ (n + 1) f X 𝐞[Fin.cons a i]‖ ^ 2) := by
     simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun i _ => by ring
+    refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun i _ ↦ by ring
   rw [hsplit, sum_const_gradSq, ← gradSq_succ]
   have hd := gradSq_diag_le n f X
   have hp : 0 ≤ t / 2 * bracket X ^ (β + 2 * δ1) := by positivity
@@ -382,11 +382,11 @@ theorem interp_step {δ1 : ℝ} (_hδ1 : 0 < δ1) (hδ1' : δ1 ≤ 1) (δ2 : ℝ
   have hs : 0 < s := by positivity
   have hBs : B * s ≤ 1 := by
     simp only [s]; rw [mul_one_div, div_le_one (by positivity)]; linarith
-  refine ⟨2 * (3 / (2 * (t / 2)) + 3 * B / (2 * s)), by positivity, fun f hf => ?_⟩
+  refine ⟨2 * (3 / (2 * (t / 2)) + 3 * B / (2 * s)), by positivity, fun f hf ↦ ?_⟩
   have e2 : 2 * ((n + 2 : ℕ) : ℝ) * δ1 + δ2 = β + 2 * δ1 := by simp only [β]; push_cast; ring
   have e0 : 2 * (n : ℝ) * δ1 + δ2 = β - 2 * δ1 := by simp only [β]; push_cast; ring
   have hI : Iw δ1 δ2 (n + 1) f = ∫ X, ibpDens β n f X := integral_bracket_gradSq_succ hf β n
-  have hR : Integrable fun X => t / 2 / 2 * (bracket X ^ (β + 2 * δ1) * gradSq (n + 2) f X) +
+  have hR : Integrable fun X ↦ t / 2 / 2 * (bracket X ^ (β + 2 * δ1) * gradSq (n + 2) f X) +
       (3 / (2 * (t / 2)) + 3 * B / (2 * s)) * (bracket X ^ (β - 2 * δ1) * gradSq n f X) +
         B * s / 2 * (bracket X ^ β * gradSq (n + 1) f X) :=
     (((integrable_bracket_gradSq hf _ _).const_mul _).add
@@ -397,13 +397,13 @@ theorem interp_step {δ1 : ℝ} (_hδ1 : 0 < δ1) (hδ1' : δ1 ≤ 1) (δ2 : ℝ
         B * s / 2 * (bracket X ^ β * gradSq (n + 1) f X)) =
       t / 2 / 2 * Iw δ1 δ2 (n + 2) f + (3 / (2 * (t / 2)) + 3 * B / (2 * s)) * Iw δ1 δ2 n f +
         B * s / 2 * Iw δ1 δ2 (n + 1) f := by
-    have i1 : Integrable fun X => t / 2 / 2 * (bracket X ^ (β + 2 * δ1) * gradSq (n + 2) f X) :=
+    have i1 : Integrable fun X ↦ t / 2 / 2 * (bracket X ^ (β + 2 * δ1) * gradSq (n + 2) f X) :=
       (integrable_bracket_gradSq hf _ _).const_mul _
-    have i2 : Integrable fun X => (3 / (2 * (t / 2)) + 3 * B / (2 * s)) *
+    have i2 : Integrable fun X ↦ (3 / (2 * (t / 2)) + 3 * B / (2 * s)) *
         (bracket X ^ (β - 2 * δ1) * gradSq n f X) := (integrable_bracket_gradSq hf _ _).const_mul _
-    have i3 : Integrable fun X => B * s / 2 * (bracket X ^ β * gradSq (n + 1) f X) :=
+    have i3 : Integrable fun X ↦ B * s / 2 * (bracket X ^ β * gradSq (n + 1) f X) :=
       (integrable_bracket_gradSq hf _ _).const_mul _
-    have i12 : Integrable fun X => t / 2 / 2 * (bracket X ^ (β + 2 * δ1) * gradSq (n + 2) f X) +
+    have i12 : Integrable fun X ↦ t / 2 / 2 * (bracket X ^ (β + 2 * δ1) * gradSq (n + 2) f X) +
         (3 / (2 * (t / 2)) + 3 * B / (2 * s)) * (bracket X ^ (β - 2 * δ1) * gradSq n f X) :=
       i1.add i2
     rw [integral_add i12 i3, integral_add i1 i2, integral_const_mul, integral_const_mul,
@@ -414,9 +414,9 @@ theorem interp_step {δ1 : ℝ} (_hδ1 : 0 < δ1) (hδ1' : δ1 ≤ 1) (δ2 : ℝ
       (3 / (2 * (t / 2)) + 3 * B / (2 * s)) * Iw δ1 δ2 n f + B * s / 2 * Iw δ1 δ2 (n + 1) f := by
     rw [← hint, hI]
     by_cases hD : Integrable (ibpDens β n f)
-    · exact integral_mono hD hR fun X => ibpDens_le hδ1' (half_pos ht) hs n f X
+    · exact integral_mono hD hR fun X ↦ ibpDens_le hδ1' (half_pos ht) hs n f X
     · rw [integral_undef hD]
-      refine integral_nonneg fun X => ?_
+      refine integral_nonneg fun X ↦ ?_
       have := gradSq_nonneg (n + 2) f X
       have := gradSq_nonneg n f X
       have := gradSq_nonneg (n + 1) f X
@@ -434,13 +434,13 @@ theorem interp_one {δ1 : ℝ} (hδ1 : 0 < δ1) (hδ1' : δ1 ≤ 1) (δ2 : ℝ) 
       Iw δ1 δ2 n f ≤ ε * Iw δ1 δ2 (n + 1) f + C * Iw δ1 δ2 0 f := by
   induction n generalizing ε with
   | zero =>
-    exact ⟨1, zero_le_one, fun f _ => by
+    exact ⟨1, zero_le_one, fun f _ ↦ by
       have := Iw_nonneg δ1 δ2 1 f
       nlinarith [Iw_nonneg δ1 δ2 0 f]⟩
   | succ n ih =>
     obtain ⟨C1, hC1, h1⟩ := interp_step hδ1 hδ1' δ2 n (half_pos hε)
     obtain ⟨C2, hC2, h2⟩ := ih (ε := 1 / (2 * C1 + 2)) (by positivity)
-    refine ⟨2 * C1 * C2, by positivity, fun f hf => ?_⟩
+    refine ⟨2 * C1 * C2, by positivity, fun f hf ↦ ?_⟩
     have a1 := h1 f hf
     have a2 := h2 f hf
     have hI := Iw_nonneg δ1 δ2 (n + 1) f
@@ -465,7 +465,7 @@ theorem interp_B2 {δ1 : ℝ} (hδ1 : 0 < δ1) (hδ1' : δ1 ≤ 1) (δ2 : ℝ) {
   | succ m hm ih =>
     obtain ⟨C1, h1⟩ := ih (ν := 1) one_pos
     obtain ⟨C2, -, h2⟩ := interp_one hδ1 hδ1' δ2 m hν
-    refine ⟨C1 + C2, fun f hf => ?_⟩
+    refine ⟨C1 + C2, fun f hf ↦ ?_⟩
     have := h1 f hf
     have := h2 f hf
     linarith
@@ -481,11 +481,11 @@ theorem level_ab (β : ℝ) {g : R3 → St5} (hg : ContDiff ℝ ∞ g) (hgc : Ha
     (a b : Fin 3) :
     ∫ X, bracket X ^ β * ‖pd a (pd b g) X‖ ^ 2 =
       ∫ X, (bracket X ^ β * RCLike.re ⟪pd a (pd a g) X, pd b (pd b g) X⟫_ℂ +
-        fderiv ℝ (fun Y => bracket Y ^ β) X (e3 b) * RCLike.re ⟪pd a (pd a g) X, pd b g X⟫_ℂ -
-        fderiv ℝ (fun Y => bracket Y ^ β) X (e3 a) * RCLike.re ⟪pd b g X, pd a (pd b g) X⟫_ℂ) := by
-  have hw : ContDiff ℝ ∞ fun Y : R3 => bracket Y ^ β := (good_bracket_rpow β).2
+        fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 b) * RCLike.re ⟪pd a (pd a g) X, pd b g X⟫_ℂ -
+        fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 a) * RCLike.re ⟪pd b g X, pd a (pd b g) X⟫_ℂ) := by
+  have hw : ContDiff ℝ ∞ fun Y : R3 ↦ bracket Y ^ β := (good_bracket_rpow β).2
   have hwc := hw.continuous
-  have hdw : ∀ c : Fin 3, Continuous fun X => fderiv ℝ (fun Y => bracket Y ^ β) X (e3 c) := fun c =>
+  have hdw : ∀ c : Fin 3, Continuous fun X ↦ fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 c) := fun c ↦
     (hw.continuous_fderiv (by simp)).clm_apply continuous_const
   set gb := pd b g
   set H := pd a (pd a g)
@@ -501,23 +501,23 @@ theorem level_ab (β : ℝ) {g : R3 → St5} (hg : ContDiff ℝ ∞ g) (hgc : Ha
   have s1 := integral_weight_pd_sq hw hgb hgbc a
   rw [hcomm] at s1
   have s3 := integral_ibp hw hH hHc hgb b
-  have hsym : ∀ X, RCLike.re ⟪gb X, pd b H X⟫_ℂ = RCLike.re ⟪pd b H X, gb X⟫_ℂ := fun X =>
+  have hsym : ∀ X, RCLike.re ⟪gb X, pd b H X⟫_ℂ = RCLike.re ⟪pd b H X, gb X⟫_ℂ := fun X ↦
     inner_re_symm _ _
   simp only [hsym] at s1
-  have i1 : Integrable fun X => bracket X ^ β * RCLike.re ⟪pd b H X, gb X⟫_ℂ :=
+  have i1 : Integrable fun X ↦ bracket X ^ β * RCLike.re ⟪pd b H X, gb X⟫_ℂ :=
     integrable_re_inner' hwc (LinearStability.contDiff_pd hH b).continuous hgb.continuous hgbc
-  have i2 : Integrable fun X => fderiv ℝ (fun Y => bracket Y ^ β) X (e3 a) *
+  have i2 : Integrable fun X ↦ fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 a) *
       RCLike.re ⟪gb X, pd a gb X⟫_ℂ :=
     integrable_re_inner (hdw a) hgb.continuous (LinearStability.contDiff_pd hgb a).continuous hgbc
-  have i3 : Integrable fun X => bracket X ^ β * RCLike.re ⟪H X, pd b gb X⟫_ℂ :=
+  have i3 : Integrable fun X ↦ bracket X ^ β * RCLike.re ⟪H X, pd b gb X⟫_ℂ :=
     integrable_re_inner hwc hH.continuous (LinearStability.contDiff_pd hgb b).continuous hHc
-  have i4 : Integrable fun X => fderiv ℝ (fun Y => bracket Y ^ β) X (e3 b) *
+  have i4 : Integrable fun X ↦ fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 b) *
       RCLike.re ⟪H X, gb X⟫_ℂ :=
     integrable_re_inner (hdw b) hH.continuous hgb.continuous hHc
   rw [integral_neg, integral_add i1 i2] at s1
   rw [integral_neg, integral_add i3 i4] at s3
-  have i34 : Integrable fun X => bracket X ^ β * RCLike.re ⟪H X, pd b gb X⟫_ℂ +
-      fderiv ℝ (fun Y => bracket Y ^ β) X (e3 b) * RCLike.re ⟪H X, gb X⟫_ℂ := i3.add i4
+  have i34 : Integrable fun X ↦ bracket X ^ β * RCLike.re ⟪H X, pd b gb X⟫_ℂ +
+      fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 b) * RCLike.re ⟪H X, gb X⟫_ℂ := i3.add i4
   rw [integral_sub i34 i2, integral_add i3 i4]
   have e : pd a gb = pd a (pd b g) := rfl
   rw [e] at s1 i2
@@ -526,7 +526,7 @@ theorem level_ab (β : ℝ) {g : R3 → St5} (hg : ContDiff ℝ ∞ g) (hgc : Ha
 /-- `|∂ψ| |⟨u, v⟩| ≤ |β| ((s/2) ψ |v|² + (1/2s) ⟨X⟩^{β−2δ₁} |u|²)` for `ψ = ⟨X⟩^β`. -/
 theorem abs_dw_inner_le {β δ1 s : ℝ} (hδ1' : δ1 ≤ 1) (hs : 0 < s) (X : R3) (c : Fin 3)
     (u v : St5) :
-    |fderiv ℝ (fun Y => bracket Y ^ β) X (e3 c) * RCLike.re ⟪u, v⟫_ℂ| ≤
+    |fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 c) * RCLike.re ⟪u, v⟫_ℂ| ≤
       |β| * (s / 2 * (bracket X ^ β * ‖v‖ ^ 2) + 1 / (2 * s) * (bracket X ^ (β - 2 * δ1) *
           ‖u‖ ^ 2)) := by
   have hj := bracket_pos X
@@ -538,7 +538,7 @@ theorem abs_dw_inner_le {β δ1 s : ℝ} (hδ1' : δ1 ≤ 1) (hs : 0 < s) (X : R
     (RCLike.abs_re_le_norm _).trans (norm_inner_le_norm u v)
   have hxy : 0 ≤ ‖u‖ * ‖v‖ := by positivity
   rw [abs_mul]
-  calc |fderiv ℝ (fun Y => bracket Y ^ β) X (e3 c)| * |RCLike.re ⟪u, v⟫_ℂ|
+  calc |fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 c)| * |RCLike.re ⟪u, v⟫_ℂ|
       ≤ |β| * bracket X ^ (β - δ1) * (‖u‖ * ‖v‖) :=
         mul_le_mul (hd.trans (mul_le_mul_of_nonneg_left hpow (abs_nonneg _))) hre
           (abs_nonneg _) (by positivity)
@@ -565,92 +565,92 @@ theorem level_le {β δ1 s : ℝ} (hδ1' : δ1 ≤ 1) (hs : 0 < s) {g : R3 → S
     ∫ X, bracket X ^ β * sq2 g X ≤ (∫ X, bracket X ^ β * ‖lap g X‖ ^ 2) +
       |β| * (2 * s * (∫ X, bracket X ^ β * sq2 g X) +
         3 / s * ∫ X, bracket X ^ (β - 2 * δ1) * sq1 g X) := by
-  have hw : ContDiff ℝ ∞ fun Y : R3 => bracket Y ^ β := (good_bracket_rpow β).2
+  have hw : ContDiff ℝ ∞ fun Y : R3 ↦ bracket Y ^ β := (good_bracket_rpow β).2
   have hwc := hw.continuous
-  have hdw : ∀ c : Fin 3, Continuous fun X => fderiv ℝ (fun Y => bracket Y ^ β) X (e3 c) := fun c =>
+  have hdw : ∀ c : Fin 3, Continuous fun X ↦ fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 c) := fun c ↦
     (hw.continuous_fderiv (by simp)).clm_apply continuous_const
-  have hpc : ∀ a b, Continuous (pd a (pd b g)) := fun a b =>
+  have hpc : ∀ a b, Continuous (pd a (pd b g)) := fun a b ↦
     (LinearStability.contDiff_pd (LinearStability.contDiff_pd hg b) a).continuous
-  have hpcc : ∀ a b, HasCompactSupport (pd a (pd b g)) := fun a b =>
+  have hpcc : ∀ a b, HasCompactSupport (pd a (pd b g)) := fun a b ↦
     LinearStability.hasCompactSupport_pd (LinearStability.hasCompactSupport_pd hgc b) a
-  have hp1 : ∀ b, Continuous (pd b g) := fun b => (LinearStability.contDiff_pd hg b).continuous
-  have hp1c : ∀ b, HasCompactSupport (pd b g) := fun b => LinearStability.hasCompactSupport_pd hgc b
+  have hp1 : ∀ b, Continuous (pd b g) := fun b ↦ (LinearStability.contDiff_pd hg b).continuous
+  have hp1c : ∀ b, HasCompactSupport (pd b g) := fun b ↦ LinearStability.hasCompactSupport_pd hgc b
   have hsqi : ∀ {c : R3 → ℝ}, Continuous c → ∀ {u : R3 → St5}, Continuous u →
-      HasCompactSupport u → Integrable fun X => c X * ‖u X‖ ^ 2 := fun hc u hu huc =>
+      HasCompactSupport u → Integrable fun X ↦ c X * ‖u X‖ ^ 2 := fun hc u hu huc ↦
     (hc.mul (hu.norm.pow 2)).integrable_of_hasCompactSupport (HasCompactSupport.intro
-      huc.isCompact fun X hX => by simp [image_eq_zero_of_notMem_tsupport hX])
-  set T : Fin 3 → Fin 3 → R3 → ℝ := fun a b X =>
+      huc.isCompact fun X hX ↦ by simp [image_eq_zero_of_notMem_tsupport hX])
+  set T : Fin 3 → Fin 3 → R3 → ℝ := fun a b X ↦
     bracket X ^ β * RCLike.re ⟪pd a (pd a g) X, pd b (pd b g) X⟫_ℂ +
-      fderiv ℝ (fun Y => bracket Y ^ β) X (e3 b) * RCLike.re ⟪pd a (pd a g) X, pd b g X⟫_ℂ -
-      fderiv ℝ (fun Y => bracket Y ^ β) X (e3 a) * RCLike.re ⟪pd b g X, pd a (pd b g) X⟫_ℂ
-  have hT : ∀ a b, Integrable (T a b) := fun a b =>
+      fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 b) * RCLike.re ⟪pd a (pd a g) X, pd b g X⟫_ℂ -
+      fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 a) * RCLike.re ⟪pd b g X, pd a (pd b g) X⟫_ℂ
+  have hT : ∀ a b, Integrable (T a b) := fun a b ↦
     ((integrable_re_inner hwc (hpc a a) (hpc b b) (hpcc a a)).add
       (integrable_re_inner (hdw b) (hpc a a) (hp1 b) (hpcc a a))).sub
       (integrable_re_inner (hdw a) (hp1 b) (hpc a b) (hp1c b))
   have hL : ∫ X, bracket X ^ β * sq2 g X = ∫ X, ∑ a : Fin 3, ∑ b : Fin 3, T a b X := by
     simp only [sq2, Finset.mul_sum]
-    rw [integral_finsetSum _ fun a _ => integrable_finsetSum _ fun b _ =>
-      hsqi hwc (hpc a b) (hpcc a b), integral_finsetSum _ fun a _ =>
-        integrable_finsetSum _ fun b _ => hT a b]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    rw [integral_finsetSum _ fun b _ => hsqi hwc (hpc a b) (hpcc a b),
-      integral_finsetSum _ fun b _ => hT a b]
-    exact Finset.sum_congr rfl fun b _ => level_ab β hg hgc a b
-  have hI2 : Integrable fun X => bracket X ^ β * sq2 g X := by
+    rw [integral_finsetSum _ fun a _ ↦ integrable_finsetSum _ fun b _ ↦
+      hsqi hwc (hpc a b) (hpcc a b), integral_finsetSum _ fun a _ ↦
+        integrable_finsetSum _ fun b _ ↦ hT a b]
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    rw [integral_finsetSum _ fun b _ ↦ hsqi hwc (hpc a b) (hpcc a b),
+      integral_finsetSum _ fun b _ ↦ hT a b]
+    exact Finset.sum_congr rfl fun b _ ↦ level_ab β hg hgc a b
+  have hI2 : Integrable fun X ↦ bracket X ^ β * sq2 g X := by
     simp only [sq2, Finset.mul_sum]
-    exact integrable_finsetSum _ fun a _ => integrable_finsetSum _ fun b _ =>
+    exact integrable_finsetSum _ fun a _ ↦ integrable_finsetSum _ fun b _ ↦
       hsqi hwc (hpc a b) (hpcc a b)
-  have hI1 : Integrable fun X => bracket X ^ (β - 2 * δ1) * sq1 g X := by
+  have hI1 : Integrable fun X ↦ bracket X ^ (β - 2 * δ1) * sq1 g X := by
     simp only [sq1, Finset.mul_sum]
-    exact integrable_finsetSum _ fun b _ => hsqi (continuous_bracket_rpow _) (hp1 b) (hp1c b)
-  have hIl : Integrable fun X => bracket X ^ β * ‖lap g X‖ ^ 2 :=
+    exact integrable_finsetSum _ fun b _ ↦ hsqi (continuous_bracket_rpow _) (hp1 b) (hp1c b)
+  have hIl : Integrable fun X ↦ bracket X ^ β * ‖lap g X‖ ^ 2 :=
     hsqi hwc (contDiff_lap hg).continuous (hasCompactSupport_lap hgc)
-  have hR : Integrable fun X => bracket X ^ β * ‖lap g X‖ ^ 2 +
+  have hR : Integrable fun X ↦ bracket X ^ β * ‖lap g X‖ ^ 2 +
       |β| * (2 * s * (bracket X ^ β * sq2 g X) + 3 / s * (bracket X ^ (β - 2 * δ1) * sq1 g X)) :=
     hIl.add (((hI2.const_mul _).add (hI1.const_mul _)).const_mul _)
   have hRint : ∫ X, (bracket X ^ β * ‖lap g X‖ ^ 2 +
       |β| * (2 * s * (bracket X ^ β * sq2 g X) + 3 / s * (bracket X ^ (β - 2 * δ1) * sq1 g X))) =
       (∫ X, bracket X ^ β * ‖lap g X‖ ^ 2) + |β| * (2 * s * (∫ X, bracket X ^ β * sq2 g X) +
         3 / s * ∫ X, bracket X ^ (β - 2 * δ1) * sq1 g X) := by
-    have h23 : Integrable fun X => 2 * s * (bracket X ^ β * sq2 g X) +
+    have h23 : Integrable fun X ↦ 2 * s * (bracket X ^ β * sq2 g X) +
         3 / s * (bracket X ^ (β - 2 * δ1) * sq1 g X) := (hI2.const_mul _).add (hI1.const_mul _)
     rw [integral_add hIl (h23.const_mul _), integral_const_mul,
       integral_add (hI2.const_mul _) (hI1.const_mul _), integral_const_mul, integral_const_mul]
   rw [← hRint, hL]
-  refine integral_mono (integrable_finsetSum _ fun a _ => integrable_finsetSum _ fun b _ =>
-    hT a b) hR fun X => ?_
+  refine integral_mono (integrable_finsetSum _ fun a _ ↦ integrable_finsetSum _ fun b _ ↦
+    hT a b) hR fun X ↦ ?_
   -- pointwise
   have hj := bracket_pos X
   have hψ : 0 ≤ bracket X ^ β := (Real.rpow_pos_of_pos hj _).le
   have hsplit : ∑ a : Fin 3, ∑ b : Fin 3, T a b X = bracket X ^ β * ‖lap g X‖ ^ 2 +
       ∑ a : Fin 3, ∑ b : Fin 3,
-        (fderiv ℝ (fun Y => bracket Y ^ β) X (e3 b) * RCLike.re ⟪pd a (pd a g) X, pd b g X⟫_ℂ -
-        fderiv ℝ (fun Y => bracket Y ^ β) X (e3 a) * RCLike.re ⟪pd b g X, pd a (pd b g) X⟫_ℂ) := by
+        (fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 b) * RCLike.re ⟪pd a (pd a g) X, pd b g X⟫_ℂ -
+        fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 a) * RCLike.re ⟪pd b g X, pd a (pd b g) X⟫_ℂ) := by
     rw [← sum_inner_lap, Finset.mul_sum]
     simp only [Finset.mul_sum, T, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+    refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ by ring
   rw [hsplit]
   refine add_le_add le_rfl ?_
   have hpt : ∀ a b : Fin 3,
-      fderiv ℝ (fun Y => bracket Y ^ β) X (e3 b) * RCLike.re ⟪pd a (pd a g) X, pd b g X⟫_ℂ -
-        fderiv ℝ (fun Y => bracket Y ^ β) X (e3 a) * RCLike.re ⟪pd b g X, pd a (pd b g) X⟫_ℂ ≤
+      fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 b) * RCLike.re ⟪pd a (pd a g) X, pd b g X⟫_ℂ -
+        fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 a) * RCLike.re ⟪pd b g X, pd a (pd b g) X⟫_ℂ ≤
       |β| * (s / 2 * (bracket X ^ β * ‖pd a (pd a g) X‖ ^ 2) +
         1 / (2 * s) * (bracket X ^ (β - 2 * δ1) * ‖pd b g X‖ ^ 2)) +
       |β| * (s / 2 * (bracket X ^ β * ‖pd a (pd b g) X‖ ^ 2) +
-        1 / (2 * s) * (bracket X ^ (β - 2 * δ1) * ‖pd b g X‖ ^ 2)) := fun a b => by
+        1 / (2 * s) * (bracket X ^ (β - 2 * δ1) * ‖pd b g X‖ ^ 2)) := fun a b ↦ by
     have h1 := abs_dw_inner_le (β := β) hδ1' hs X b (pd b g X) (pd a (pd a g) X)
     have h2 := abs_dw_inner_le (β := β) hδ1' hs X a (pd b g X) (pd a (pd b g) X)
     rw [inner_re_symm] at h1
-    have := le_abs_self (fderiv ℝ (fun Y => bracket Y ^ β) X (e3 b) *
+    have := le_abs_self (fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 b) *
       RCLike.re ⟪pd a (pd a g) X, pd b g X⟫_ℂ)
-    have := neg_abs_le (fderiv ℝ (fun Y => bracket Y ^ β) X (e3 a) *
+    have := neg_abs_le (fderiv ℝ (fun Y ↦ bracket Y ^ β) X (e3 a) *
       RCLike.re ⟪pd b g X, pd a (pd b g) X⟫_ℂ)
     linarith
-  refine (Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun b _ => hpt a b).trans ?_
+  refine (Finset.sum_le_sum fun a _ ↦ Finset.sum_le_sum fun b _ ↦ hpt a b).trans ?_
   have hdiag : ∑ a : Fin 3, ‖pd a (pd a g) X‖ ^ 2 ≤ sq2 g X := by
     unfold sq2
-    exact Finset.sum_le_sum fun a _ => Finset.single_le_sum (f := fun b =>
-      ‖pd a (pd b g) X‖ ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ a)
+    exact Finset.sum_le_sum fun a _ ↦ Finset.single_le_sum (f := fun b ↦
+      ‖pd a (pd b g) X‖ ^ 2) (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ a)
   have e : ∑ a : Fin 3, ∑ b : Fin 3,
       (|β| * (s / 2 * (bracket X ^ β * ‖pd a (pd a g) X‖ ^ 2) +
         1 / (2 * s) * (bracket X ^ (β - 2 * δ1) * ‖pd b g X‖ ^ 2)) +
@@ -674,22 +674,22 @@ theorem level_le {β δ1 s : ℝ} (hδ1' : δ1 ≤ 1) (hs : 0 < s) {g : R3 → S
     _ = _ := by ring
 
 theorem integrable_mul_norm_sq {c : R3 → ℝ} (hc : Continuous c) {u : R3 → St5}
-    (hu : Continuous u) (huc : HasCompactSupport u) : Integrable fun X => c X * ‖u X‖ ^ 2 :=
+    (hu : Continuous u) (huc : HasCompactSupport u) : Integrable fun X ↦ c X * ‖u X‖ ^ 2 :=
   (hc.mul (hu.norm.pow 2)).integrable_of_hasCompactSupport (HasCompactSupport.intro
-    huc.isCompact fun X hX => by simp [image_eq_zero_of_notMem_tsupport hX])
+    huc.isCompact fun X hX ↦ by simp [image_eq_zero_of_notMem_tsupport hX])
 
 theorem integrable_sq2 {c : R3 → ℝ} (hc : Continuous c) {g : R3 → St5} (hg : ContDiff ℝ ∞ g)
-    (hgc : HasCompactSupport g) : Integrable fun X => c X * sq2 g X := by
+    (hgc : HasCompactSupport g) : Integrable fun X ↦ c X * sq2 g X := by
   simp only [sq2, Finset.mul_sum]
-  exact integrable_finsetSum _ fun a _ => integrable_finsetSum _ fun b _ =>
+  exact integrable_finsetSum _ fun a _ ↦ integrable_finsetSum _ fun b _ ↦
     integrable_mul_norm_sq hc (LinearStability.contDiff_pd (LinearStability.contDiff_pd hg b)
         a).continuous
       (LinearStability.hasCompactSupport_pd (LinearStability.hasCompactSupport_pd hgc b) a)
 
 theorem integrable_sq1 {c : R3 → ℝ} (hc : Continuous c) {g : R3 → St5} (hg : ContDiff ℝ ∞ g)
-    (hgc : HasCompactSupport g) : Integrable fun X => c X * sq1 g X := by
+    (hgc : HasCompactSupport g) : Integrable fun X ↦ c X * sq1 g X := by
   simp only [sq1, Finset.mul_sum]
-  exact integrable_finsetSum _ fun b _ =>
+  exact integrable_finsetSum _ fun b _ ↦
     integrable_mul_norm_sq hc (LinearStability.contDiff_pd hg b).continuous
         (LinearStability.hasCompactSupport_pd hgc b)
 
@@ -699,13 +699,13 @@ theorem iteratedFDeriv_lap_apply {g : R3 → St5} {j : ℕ} (hg : ContDiff ℝ (
     iteratedFDeriv ℝ j (lap g) X 𝐞[γ] =
       ∑ a : Fin 3, iteratedFDeriv ℝ (j + 1 + 1) g X 𝐞[Fin.cons a (Fin.cons a γ)] := by
   have hg' : ContDiff ℝ (j + 1) g := hg.of_le (by norm_cast; omega)
-  have h2 : ∀ a, ContDiff ℝ j (pd a (pd a g)) := fun a =>
+  have h2 : ∀ a, ContDiff ℝ j (pd a (pd a g)) := fun a ↦
     HyperbolicEquations.SymmetricSystem.contDiff_pd_of_contDiff_succ
       (HyperbolicEquations.SymmetricSystem.contDiff_pd_of_contDiff_succ hg a) a
   have e : lap g = pd 0 (pd 0 g) + pd 1 (pd 1 g) + pd 2 (pd 2 g) := by
     simp [lap, Fin.sum_univ_three]
   have e2 : ∀ a, iteratedFDeriv ℝ j (pd a (pd a g)) X 𝐞[γ] =
-      iteratedFDeriv ℝ (j + 1 + 1) g X 𝐞[Fin.cons a (Fin.cons a γ)] := fun a => by
+      iteratedFDeriv ℝ (j + 1 + 1) g X 𝐞[Fin.cons a (Fin.cons a γ)] := fun a ↦ by
     rw [HyperbolicEquations.SymmetricSystem.iteratedFDeriv_pd_apply
       (HyperbolicEquations.SymmetricSystem.contDiff_pd_of_contDiff_succ hg a).contDiffAt,
       HyperbolicEquations.SymmetricSystem.iteratedFDeriv_pd_apply hg.contDiffAt]
@@ -717,10 +717,10 @@ theorem iteratedFDeriv_lap_apply {g : R3 → St5} {j : ℕ} (hg : ContDiff ℝ (
 /-- `Δ ∂^γ g = Σₐ ∂^{(a, a, γ)} g`. -/
 theorem lap_iteratedFDeriv_apply {g : R3 → St5} {j : ℕ} (hg : ContDiff ℝ (j + 1 + 1) g)
     (γ : Fin j → Fin 3) (X : R3) :
-    lap (fun X => iteratedFDeriv ℝ j g X 𝐞[γ]) X =
+    lap (fun X ↦ iteratedFDeriv ℝ j g X 𝐞[γ]) X =
       ∑ a : Fin 3, iteratedFDeriv ℝ (j + 1 + 1) g X 𝐞[Fin.cons a (Fin.cons a γ)] := by
   rw [lap_eq]
-  refine Finset.sum_congr rfl fun a _ => ?_
+  refine Finset.sum_congr rfl fun a _ ↦ ?_
   rw [← iteratedFDeriv_cons_eq a γ (hg.of_le (by norm_cast; omega)),
     ← iteratedFDeriv_cons_eq a _ hg]
 
@@ -737,7 +737,7 @@ theorem gradSq_lap_le {g : R3 → St5} (hg : ContDiff ℝ ∞ g) (j : ℕ) (X : 
     gradSq j (lap g) X ≤ 3 * gradSq (j + 2) g X := by
   unfold gradSq
   simp only [iteratedFDeriv_lap_apply (hg.of_le (by exact_mod_cast le_top))]
-  refine (Finset.sum_le_sum fun γ _ => norm_sum3_sq_le _).trans ?_
+  refine (Finset.sum_le_sum fun γ _ ↦ norm_sum3_sq_le _).trans ?_
   rw [← Finset.mul_sum, Finset.sum_comm]
   refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
   exact gradSq_diag_le j g X
@@ -752,13 +752,13 @@ theorem gradSq_succ_succ (j : ℕ) (f : R3 → St5) (X : R3) :
           ‖iteratedFDeriv ℝ (j + 1 + 1) f X 𝐞[Fin.cons a (Fin.cons b γ)]‖ ^ 2 := by
     intro a
     rw [← Fintype.sum_prod_type']
-    exact (Fintype.sum_equiv (Fin.consEquiv fun _ => Fin 3) _ _ fun p => rfl).symm
+    exact (Fintype.sum_equiv (Fin.consEquiv fun _ ↦ Fin 3) _ _ fun p ↦ rfl).symm
   simp only [h]
   calc ∑ a : Fin 3, ∑ b : Fin 3, ∑ γ : Fin j → Fin 3,
         ‖iteratedFDeriv ℝ (j + 1 + 1) f X 𝐞[Fin.cons a (Fin.cons b γ)]‖ ^ 2
       = ∑ a : Fin 3, ∑ γ : Fin j → Fin 3, ∑ b : Fin 3,
         ‖iteratedFDeriv ℝ (j + 1 + 1) f X 𝐞[Fin.cons a (Fin.cons b γ)]‖ ^ 2 :=
-        Finset.sum_congr rfl fun a _ => Finset.sum_comm
+        Finset.sum_congr rfl fun a _ ↦ Finset.sum_comm
     _ = _ := Finset.sum_comm
 
 /-- `∫ ψ |∇^{j+2}h|² ≤ ∫ ψ |∇ʲΔh|² + |β| (2s ∫ ψ |∇^{j+2}h|² + (3/s) ∫ ⟨X⟩^{β−2δ₁} |∇^{j+1}h|²)`. -/
@@ -767,7 +767,7 @@ theorem level_gradSq {β δ1 s : ℝ} (hδ1' : δ1 ≤ 1) (hs : 0 < s) {h : R3 �
     ∫ X, bracket X ^ β * gradSq (j + 2) h X ≤ (∫ X, bracket X ^ β * gradSq j (lap h) X) +
       |β| * (2 * s * (∫ X, bracket X ^ β * gradSq (j + 2) h X) +
         3 / s * ∫ X, bracket X ^ (β - 2 * δ1) * gradSq (j + 1) h X) := by
-  have hc : ∀ r : ℕ, ContDiff ℝ r h := fun r => contDiff_infty.1 hh.1 r
+  have hc : ∀ r : ℕ, ContDiff ℝ r h := fun r ↦ contDiff_infty.1 hh.1 r
   let D (γ : Fin j → Fin 3) (X : R3) : St5 := iteratedFDeriv ℝ j h X 𝐞[γ]
   have hg (γ : Fin j → Fin 3) : ContDiff ℝ ∞ (D γ) :=
     PDEResLib.contDiff_iteratedFDeriv_apply hh.1 j _
@@ -777,52 +777,52 @@ theorem level_gradSq {β δ1 s : ℝ} (hδ1' : δ1 ≤ 1) (hs : 0 < s) {h : R3 �
   have hw' := continuous_bracket_rpow (E := R3) (β - 2 * δ1)
   have P1 : ∀ X, bracket X ^ β * gradSq (j + 2) h X =
       ∑ γ : Fin j → Fin 3, bracket X ^ β * sq2 (D γ) X :=
-      fun X => by
+      fun X ↦ by
     rw [gradSq_succ_succ, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun γ _ => ?_
+    refine Finset.sum_congr rfl fun γ _ ↦ ?_
     simp only [sq2, D]
-    refine congrArg (fun t => bracket X ^ β * t) ?_
-    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+    refine congrArg (fun t ↦ bracket X ^ β * t) ?_
+    refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
     rw [HyperbolicEquations.iteratedFDeriv_cons_apply
       (((hc (j + 1 + 1)).differentiable_iteratedFDeriv (by norm_cast; omega)) X),
       iteratedFDeriv_cons_eq b γ (hc (j + 1))]
   have P2 : ∀ X, bracket X ^ β * gradSq j (lap h) X =
       ∑ γ : Fin j → Fin 3, bracket X ^ β * ‖lap (D γ) X‖ ^ 2 :=
-      fun X => by
+      fun X ↦ by
     rw [gradSq, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun γ _ => ?_
+    refine Finset.sum_congr rfl fun γ _ ↦ ?_
     simp only [D]
     rw [iteratedFDeriv_lap_apply (hc (j + 1 + 1)), lap_iteratedFDeriv_apply (hc (j + 1 + 1))]
   have P3 : ∀ X, bracket X ^ (β - 2 * δ1) * gradSq (j + 1) h X =
       ∑ γ : Fin j → Fin 3,
-        bracket X ^ (β - 2 * δ1) * sq1 (D γ) X := fun X => by
+        bracket X ^ (β - 2 * δ1) * sq1 (D γ) X := fun X ↦ by
     rw [gradSq_succ, Finset.sum_comm, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun γ _ => ?_
+    refine Finset.sum_congr rfl fun γ _ ↦ ?_
     simp only [sq1, D]
-    refine congrArg (fun t => bracket X ^ (β - 2 * δ1) * t) ?_
-    refine Finset.sum_congr rfl fun b _ => ?_
+    refine congrArg (fun t ↦ bracket X ^ (β - 2 * δ1) * t) ?_
+    refine Finset.sum_congr rfl fun b _ ↦ ?_
     rw [HyperbolicEquations.iteratedFDeriv_cons_apply
       (((hc (j + 1)).differentiable_iteratedFDeriv (by norm_cast; omega)) X)]
   simp only [P1, P2, P3]
-  rw [integral_finsetSum _ fun γ _ => integrable_sq2 hw (hg γ) (hgc γ),
-    integral_finsetSum _ fun γ _ => integrable_mul_norm_sq hw (contDiff_lap (hg γ)).continuous
+  rw [integral_finsetSum _ fun γ _ ↦ integrable_sq2 hw (hg γ) (hgc γ),
+    integral_finsetSum _ fun γ _ ↦ integrable_mul_norm_sq hw (contDiff_lap (hg γ)).continuous
       (hasCompactSupport_lap (hgc γ)),
-    integral_finsetSum _ fun γ _ => integrable_sq1 hw' (hg γ) (hgc γ)]
+    integral_finsetSum _ fun γ _ ↦ integrable_sq1 hw' (hg γ) (hgc γ)]
   have each (γ : Fin j → Fin 3) := level_le (g := D γ) (β := β) hδ1' hs (hg γ) (hgc γ)
-  refine (Finset.sum_le_sum (s := Finset.univ) fun γ _ => each γ).trans (le_of_eq ?_)
+  refine (Finset.sum_le_sum (s := Finset.univ) fun γ _ ↦ each γ).trans (le_of_eq ?_)
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.mul_sum,
     ← Finset.mul_sum]
 
 theorem integral_gradSq_nonneg (β : ℝ) (j : ℕ) (h : R3 → St5) :
     0 ≤ ∫ X, bracket X ^ β * gradSq j h X :=
-  integral_nonneg fun X => mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le
+  integral_nonneg fun X ↦ mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le
     (gradSq_nonneg _ _ _)
 
 theorem integral_gradSq_lap_le (β : ℝ) {h : R3 → St5} (hh : IsTestField h) (j : ℕ) :
     ∫ X, bracket X ^ β * gradSq j (lap h) X ≤ 3 * ∫ X, bracket X ^ β * gradSq (j + 2) h X := by
   rw [← integral_const_mul]
   refine integral_mono (integrable_bracket_gradSq ⟨contDiff_lap hh.1, hasCompactSupport_lap hh.2⟩
-    β j) ((integrable_bracket_gradSq hh β _).const_mul _) fun X => ?_
+    β j) ((integrable_bracket_gradSq hh β _).const_mul _) fun X ↦ ?_
   have := gradSq_lap_le hh.1 j X
   have hp : 0 ≤ bracket X ^ β := (Real.rpow_pos_of_pos (bracket_pos X) _).le
   calc bracket X ^ β * gradSq j (lap h) X ≤ bracket X ^ β * (3 * gradSq (j + 2) h X) :=
@@ -895,12 +895,12 @@ theorem interp_B3 {δ1 : ℝ} (hδ1 : 0 < δ1) (hδ1' : δ1 ≤ 1) (δ2 : ℝ) (
       Iw δ1 δ2 (2 * n) f ≤ (1 + ν) * (∫ X, bracket X ^ (2 * ((2 * n : ℕ) : ℝ) * δ1 + δ2) *
         ‖lapIter n f X‖ ^ 2) + C * Iw δ1 δ2 0 f := by
   rcases n with _ | n'
-  · refine ⟨0, fun f hf => ?_⟩
+  · refine ⟨0, fun f hf ↦ ?_⟩
     have e : Iw δ1 δ2 (2 * 0) f = ∫ X, bracket X ^ (2 * ((2 * 0 : ℕ) : ℝ) * δ1 + δ2) *
         ‖lapIter 0 f X‖ ^ 2 := by
       unfold Iw; congr 1; funext X; rw [gradSq_zero]; rfl
     have h0 : 0 ≤ ∫ X, bracket X ^ (2 * ((2 * 0 : ℕ) : ℝ) * δ1 + δ2) * ‖lapIter 0 f X‖ ^ 2 :=
-      integral_nonneg fun X => mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le (sq_nonneg _)
+      integral_nonneg fun X ↦ mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le (sq_nonneg _)
     rw [e, zero_mul, add_zero]
     nlinarith
   set N := n' + 1 with hN
@@ -915,7 +915,7 @@ theorem interp_B3 {δ1 : ℝ} (hδ1 : 0 < δ1) (hδ1' : δ1 ≤ 1) (δ2 : ℝ) (
   have hD0 : 0 ≤ D := by positivity
   obtain ⟨C2, hC2⟩ := interp_B2 hδ1 hδ1' δ2 (n := 2 * N - 1) (m := 2 * N) (by omega)
     (ν := θ / (D + 1)) (by positivity)
-  refine ⟨(1 + ν) * (D * C2), fun f hf => ?_⟩
+  refine ⟨(1 + ν) * (D * C2), fun f hf ↦ ?_⟩
   have hP := lap_chain (β := β) hδ1' hs0 N f hf
   have e : β - 2 * δ1 = 2 * ((2 * N - 1 : ℕ) : ℝ) * δ1 + δ2 := by
     rw [show 2 * N - 1 = 2 * n' + 1 by omega, hβ, hN]; push_cast; ring

@@ -74,8 +74,8 @@ private theorem HasAngularTailBound.enorm_integral_cutoff_firstOrder_le_lintegra
   calc
     _ ≤ ∫⁻ v, ∫⁻ vs, K₀ *
         (A (v - vs) * ‖v - vs‖ₑ ^ (-1 : ℝ) * ‖g vs‖ₑ * ‖H v‖ₑ * J v) := by
-      refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun v => ?_)
-      refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun vs => ?_)
+      refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun v ↦ ?_)
+      refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun vs ↦ ?_)
       have hclm : ‖fderiv ℝ T v (U (v - vs))‖ₑ ≤ J v * ‖U (v - vs)‖ₑ :=
         ContinuousLinearMap.le_opENorm _ _
       simp only [enorm_mul]

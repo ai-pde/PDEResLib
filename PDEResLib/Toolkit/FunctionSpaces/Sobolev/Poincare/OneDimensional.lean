@@ -41,17 +41,17 @@ theorem eLpNorm_le_measure_mul_eLpNorm_deriv {g : ℝ → F} (hg : ContDiff ℝ 
     eLpNorm g p volume ≤ volume U * eLpNorm (deriv g) p volume := by
   set M := ∫⁻ t in U, ‖deriv g t‖ₑ
   -- the pointwise bound `‖g t‖ ≤ ∫_U ‖g'‖`
-  have hpt : ∀ x, ‖g x‖ₑ ≤ M := fun x => by
+  have hpt : ∀ x, ‖g x‖ₑ ≤ M := fun x ↦ by
     obtain ⟨R, hR⟩ := hgc.isBounded.subset_closedBall 0
-    have hsupp : support g ⊆ (ContinuousLinearMap.id ℝ ℝ) ⁻¹' Icc (-R) R := fun y hy => by
+    have hsupp : support g ⊆ (ContinuousLinearMap.id ℝ ℝ) ⁻¹' Icc (-R) R := fun y hy ↦ by
       have := hR (subset_tsupport g hy)
       rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs] at this
       exact abs_le.1 this
     refine (enorm_le_setLIntegral_enorm_fderiv hg _ (v := 1) rfl hsupp x).trans ?_
     refine (setLIntegral_le_lintegral _ _).trans (le_of_eq ?_)
     simp only [smul_eq_mul, mul_one]
-    rw [lintegral_add_left_eq_self (fun t => ‖fderiv ℝ g t 1‖ₑ) x]
-    exact (setLIntegral_eq_of_support_subset fun t ht =>
+    rw [lintegral_add_left_eq_self (fun t ↦ ‖fderiv ℝ g t 1‖ₑ) x]
+    exact (setLIntegral_eq_of_support_subset fun t ht ↦
       hU (support_deriv_subset (f := g) (enorm_ne_zero.1 ht))).symm
   have hgU : eLpNorm g p volume = eLpNorm g p (volume.restrict U) :=
     (eLpNorm_restrict_eq_of_support_subset hg.continuous.aestronglyMeasurable ((subset_tsupport g).trans hU)).symm

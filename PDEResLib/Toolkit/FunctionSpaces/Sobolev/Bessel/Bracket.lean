@@ -345,8 +345,8 @@ theorem bracket_rpow_le_one_add_norm {p : ℝ} (hp : 0 ≤ p) (ξ : E) :
 theorem exists_le_bracket_rpow (p R : ℝ) :
     ∃ c > 0, ∀ ξ : E, ‖ξ‖ ≤ R → c ≤ bracket ξ ^ p := by
   by_cases hp : 0 ≤ p
-  · exact ⟨1, one_pos, fun ξ _ => Real.one_le_rpow (one_le_bracket ξ) hp⟩
-  · refine ⟨(1 + max R 0) ^ p, Real.rpow_pos_of_pos (by positivity) _, fun ξ hξ => ?_⟩
+  · exact ⟨1, one_pos, fun ξ _ ↦ Real.one_le_rpow (one_le_bracket ξ) hp⟩
+  · refine ⟨(1 + max R 0) ^ p, Real.rpow_pos_of_pos (by positivity) _, fun ξ hξ ↦ ?_⟩
     refine Real.rpow_le_rpow_of_nonpos (bracket_pos ξ) ?_ (not_le.1 hp).le
     linarith [bracket_le_one_add ξ, le_max_left R 0]
 
@@ -410,17 +410,17 @@ section Calculus
 
 variable {E : Type*} [SeminormedAddCommGroup E]
 
-theorem continuous_bracket_rpow (η : ℝ) : Continuous fun ξ : E => bracket ξ ^ η :=
-  continuous_bracket.rpow_const fun ξ => Or.inl (bracket_pos ξ).ne'
+theorem continuous_bracket_rpow (η : ℝ) : Continuous fun ξ : E ↦ bracket ξ ^ η :=
+  continuous_bracket.rpow_const fun ξ ↦ Or.inl (bracket_pos ξ).ne'
 
 theorem measurable_ofReal_bracket [MeasurableSpace E] [OpensMeasurableSpace E] (η : ℝ) :
-    Measurable fun ξ : E => ENNReal.ofReal (bracket ξ ^ η) :=
+    Measurable fun ξ : E ↦ ENNReal.ofReal (bracket ξ ^ η) :=
   ENNReal.measurable_ofReal.comp (continuous_bracket_rpow η).measurable
 
 /-- **Gaussian absorption**: `⟨v⟩^N e^{−b‖v‖²} ≤ K e^{−(b/2)‖v‖²}` for `b > 0`. -/
 theorem bracket_pow_mul_exp_le (N : ℕ) {b : ℝ} (hb : 0 < b) : ∃ K : ℝ, 0 ≤ K ∧ ∀ v : E,
     bracket v ^ N * Real.exp (-(b * ‖v‖ ^ 2)) ≤ K * Real.exp (-(b / 2 * ‖v‖ ^ 2)) := by
-  refine ⟨(2 / b) ^ N * N.factorial * Real.exp (b / 2), by positivity, fun v => ?_⟩
+  refine ⟨(2 / b) ^ N * N.factorial * Real.exp (b / 2), by positivity, fun v ↦ ?_⟩
   set y := b / 2 * (1 + ‖v‖ ^ 2) with hy
   have hy0 : 0 ≤ y := by positivity
   have h1 : bracket v ^ N ≤ (1 + ‖v‖ ^ 2) ^ N := by
@@ -447,29 +447,29 @@ theorem bracket_pow_mul_exp_le (N : ℕ) {b : ℝ} (hb : 0 < b) : ∃ K : ℝ, 0
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 theorem contDiff_bracket : ContDiff ℝ ∞ (bracket : E → ℝ) :=
-  (contDiff_const.add (contDiff_norm_sq ℝ)).sqrt fun ξ => by positivity
+  (contDiff_const.add (contDiff_norm_sq ℝ)).sqrt fun ξ ↦ by positivity
 
-theorem contDiff_bracket_rpow (e : ℝ) : ContDiff ℝ ∞ fun ξ : E => bracket ξ ^ e :=
-  contDiff_bracket.rpow_const_of_ne fun ξ => (bracket_pos ξ).ne'
+theorem contDiff_bracket_rpow (e : ℝ) : ContDiff ℝ ∞ fun ξ : E ↦ bracket ξ ^ e :=
+  contDiff_bracket.rpow_const_of_ne fun ξ ↦ (bracket_pos ξ).ne'
 
 /-- `D⟨ξ⟩ = ⟪ξ, ·⟫ / ⟨ξ⟩`, in the form `(1 / (2⟨ξ⟩)) • 2 ⟪ξ, ·⟫`. -/
 theorem hasFDerivAt_bracket (ξ : E) :
     HasFDerivAt bracket ((1 / (2 * bracket ξ)) • (2 • (innerSL ℝ ξ))) ξ := by
-  have h1 : HasFDerivAt (fun Y : E => 1 + ‖Y‖ ^ 2) (2 • (innerSL ℝ ξ)) ξ := by
+  have h1 : HasFDerivAt (fun Y : E ↦ 1 + ‖Y‖ ^ 2) (2 • (innerSL ℝ ξ)) ξ := by
     simpa using ((hasStrictFDerivAt_norm_sq ξ).hasFDerivAt).const_add 1
   exact h1.sqrt (by positivity)
 
 /-- `∂_u ⟨ξ⟩^η = η ⟨ξ⟩^η ⟪ξ, u⟫ / ⟨ξ⟩²`. -/
 theorem hasFDerivAt_bracket_rpow (η : ℝ) (ξ : E) :
-    HasFDerivAt (fun Y : E => bracket Y ^ η)
+    HasFDerivAt (fun Y : E ↦ bracket Y ^ η)
       ((η * bracket ξ ^ η / bracket ξ ^ 2) • innerSL ℝ ξ) ξ := by
   have hpos : 0 < 1 + ‖ξ‖ ^ 2 := by positivity
   have h := (((hasFDerivAt_id ξ).norm_sq).const_add 1).rpow_const (p := η / 2)
     (Or.inl hpos.ne')
-  have e : (fun Y : E => bracket Y ^ η) = fun Y => (1 + ‖id Y‖ ^ 2) ^ (η / 2) := by
+  have e : (fun Y : E ↦ bracket Y ^ η) = fun Y ↦ (1 + ‖id Y‖ ^ 2) ^ (η / 2) := by
     funext Y; rw [bracket_rpow_eq]; rfl
   rw [e]
-  refine h.congr_fderiv (ContinuousLinearMap.ext fun u => ?_)
+  refine h.congr_fderiv (ContinuousLinearMap.ext fun u ↦ ?_)
   have hJ := bracket_pos ξ
   have hJ2 : bracket ξ ^ 2 = 1 + ‖ξ‖ ^ 2 := bracket_sq ξ
   simp only [smul_apply, ContinuousLinearMap.comp_apply,
@@ -480,13 +480,13 @@ theorem hasFDerivAt_bracket_rpow (η : ℝ) (ξ : E) :
 
 /-- `∂ᵥ⟨ξ⟩^η = η ⟨ξ⟩^{η−1} ⟪ξ, v⟫ / ⟨ξ⟩`. -/
 theorem fderiv_bracket_rpow (η : ℝ) (ξ v : E) :
-    fderiv ℝ (fun Y => bracket Y ^ η) ξ v
+    fderiv ℝ (fun Y ↦ bracket Y ^ η) ξ v
       = η * bracket ξ ^ (η - 1) * (inner ℝ ξ v / bracket ξ) := by
-  have h1 : HasFDerivAt (fun Y : E => 1 + ‖Y‖ ^ 2) (2 • innerSL ℝ ξ) ξ :=
+  have h1 : HasFDerivAt (fun Y : E ↦ 1 + ‖Y‖ ^ 2) (2 • innerSL ℝ ξ) ξ :=
     (hasStrictFDerivAt_norm_sq ξ).hasFDerivAt.const_add 1
   have h2 := h1.sqrt (by positivity)
   have h3 := h2.rpow_const (p := η) (Or.inl (bracket_pos ξ).ne')
-  rw [HasFDerivAt.fderiv (f := fun Y => bracket Y ^ η) h3]
+  rw [HasFDerivAt.fderiv (f := fun Y ↦ bracket Y ^ η) h3]
   simp only [smul_apply, smul_eq_mul, innerSL_apply_apply, nsmul_eq_mul]
   have : √(1 + ‖ξ‖ ^ 2) = bracket ξ := rfl
   rw [this]
@@ -497,13 +497,13 @@ theorem fderiv_bracket_rpow (η : ℝ) (ξ v : E) :
 
 /-- `ξ · ∇⟨ξ⟩ − ⟨ξ⟩ = −⟨ξ⟩⁻¹`. -/
 theorem fderiv_bracket_apply_self (ξ : E) :
-    fderiv ℝ (fun ξ : E => bracket ξ) ξ ξ - bracket ξ = -(bracket ξ)⁻¹ := by
-  have h1 : HasFDerivAt (fun Y : E => 1 + ‖Y‖ ^ 2)
-      (2 • (innerSL ℝ ((fun Y : E => Y) ξ)).comp (ContinuousLinearMap.id ℝ E)) ξ :=
+    fderiv ℝ (fun ξ : E ↦ bracket ξ) ξ ξ - bracket ξ = -(bracket ξ)⁻¹ := by
+  have h1 : HasFDerivAt (fun Y : E ↦ 1 + ‖Y‖ ^ 2)
+      (2 • (innerSL ℝ ((fun Y : E ↦ Y) ξ)).comp (ContinuousLinearMap.id ℝ E)) ξ :=
     ((hasFDerivAt_id ξ).norm_sq).const_add 1
   have h2 := h1.sqrt (by positivity)
   have hJ : 0 < bracket ξ := bracket_pos ξ
-  rw [show (fun ξ : E => bracket ξ) = fun Y => √(1 + ‖Y‖ ^ 2) from rfl, h2.fderiv]
+  rw [show (fun ξ : E ↦ bracket ξ) = fun Y ↦ √(1 + ‖Y‖ ^ 2) from rfl, h2.fderiv]
   simp only [smul_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.id_apply, innerSL_apply_apply, real_inner_self_eq_norm_sq, smul_eq_mul,
     nsmul_eq_mul]

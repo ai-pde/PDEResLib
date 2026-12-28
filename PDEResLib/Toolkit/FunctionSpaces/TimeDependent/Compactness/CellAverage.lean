@@ -76,7 +76,7 @@ theorem cellPoint_succ_sub (k : ℕ) :
     cellPoint a b N (k + 1) - cellPoint a b N k = (b - a) / N := by
   simp only [cellPoint]; push_cast; ring
 
-theorem cellPoint_mono (hab : a ≤ b) : Monotone (cellPoint a b N) := fun k l hkl => by
+theorem cellPoint_mono (hab : a ≤ b) : Monotone (cellPoint a b N) := fun k l hkl ↦ by
   have := mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hkl)
     (div_nonneg (sub_nonneg.2 hab) (Nat.cast_nonneg N))
   simp only [cellPoint]
@@ -134,7 +134,7 @@ theorem cellAverage_eq_of_mem (hab : a < b) (hN : N ≠ 0) (f : ℝ → E) {t : 
   rw [cellAverage, cellIndex_eq_of_mem hab hN ht]
 
 theorem measurable_cellIndex : Measurable (cellIndex a b N) :=
-  (measurable_of_countable fun n : ℕ => n - 1).comp
+  (measurable_of_countable fun n : ℕ ↦ n - 1).comp
     ((measurable_id.sub_const a).div_const _).nat_ceil
 
 theorem stronglyMeasurable_cellAverage (f : ℝ → E) :
@@ -171,7 +171,7 @@ theorem eLpNorm_rpow_eq_sum_cell (hab : a ≤ b) (hN : N ≠ 0) {p : ℝ≥0∞}
   rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp hh, ← ENNReal.rpow_mul, one_div,
     inv_mul_cancel₀ hq, ENNReal.rpow_one, restrict_Ioo_eq_restrict_Ioc,
     lintegral_Ioc_eq_sum_cell hab hN _]
-  refine Finset.sum_congr rfl fun k hk => ?_
+  refine Finset.sum_congr rfl fun k hk ↦ ?_
   rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp (hh'.mono_measure (Measure.restrict_mono
       (cell_subset_Ioc hab hN (Finset.mem_range.1 hk)) le_rfl)), ← ENNReal.rpow_mul, one_div,
     inv_mul_cancel₀ hq, ENNReal.rpow_one]
@@ -183,7 +183,7 @@ theorem map_cellMean {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [Com
     [CompleteSpace E]
     (L : E →L[ℝ] F) {f : ℝ → E}
     (hf : IntervalIntegrable f volume (cellPoint a b N k) (cellPoint a b N (k + 1))) :
-    L (cellMean a b N f k) = cellMean a b N (fun s => L (f s)) k := by
+    L (cellMean a b N f k) = cellMean a b N (fun s ↦ L (f s)) k := by
   rw [cellMean, cellMean, L.map_smul, L.intervalIntegral_comp_comm hf]
 
 /-- A continuous linear map commutes with the cell average on `(a, b]`. -/
@@ -191,7 +191,7 @@ theorem map_cellAverage {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [
     [CompleteSpace E]
     (hab : a < b) (hN : N ≠ 0) (L : E →L[ℝ] F) {f : ℝ → E} (hf : IntegrableOn f (Ioo a b))
     {t : ℝ} (ht : t ∈ Ioc a b) :
-    L (cellAverage a b N f t) = cellAverage a b N (fun s => L (f s)) t := by
+    L (cellAverage a b N f t) = cellAverage a b N (fun s ↦ L (f s)) t := by
   obtain ⟨hlt, -⟩ := cellIndex_lt_and_mem hab hN ht
   refine map_cellMean L ?_
   have hf' : IntegrableOn f (Ioc a b) := by rwa [IntegrableOn, ← restrict_Ioo_eq_restrict_Ioc]
@@ -210,14 +210,14 @@ theorem norm_cellMean_le (hab : a < b) (hN : N ≠ 0) (hk : k < N) {f : ℝ → 
   rw [← integral_Ioc_eq_integral_Ioo]
   have hf' : IntegrableOn f (Ioc a b) := by
     rwa [IntegrableOn, ← restrict_Ioo_eq_restrict_Ioc]
-  exact setIntegral_mono_set hf'.norm (Eventually.of_forall fun _ => norm_nonneg _)
+  exact setIntegral_mono_set hf'.norm (Eventually.of_forall fun _ ↦ norm_nonneg _)
     (Eventually.of_forall (cell_subset_Ioc hab.le hN hk))
 
 /-! ### The cell average is a contraction of `Lᵖ` -/
 
 theorem cellAverage_ae_eq (hab : a < b) (hN : N ≠ 0) (f : ℝ → E) :
-    cellAverage a b N f =ᵐ[volume.restrict (cell a b N k)] fun _ => cellMean a b N f k :=
-  (ae_restrict_mem measurableSet_cell).mono fun _ ht => cellAverage_eq_of_mem hab hN f ht
+    cellAverage a b N f =ᵐ[volume.restrict (cell a b N k)] fun _ ↦ cellMean a b N f k :=
+  (ae_restrict_mem measurableSet_cell).mono fun _ ht ↦ cellAverage_eq_of_mem hab hN f ht
 
 omit [NormedSpace ℝ E] in
 theorem aestronglyMeasurable_restrict_cell (hab : a < b) (hN : N ≠ 0) (hk : k < N) {f : ℝ → E}
@@ -230,7 +230,7 @@ theorem aestronglyMeasurable_restrict_cell (hab : a < b) (hN : N ≠ 0) (hk : k 
 `f` (`1 ≤ p < ∞`; Hölder's inequality on the cell). -/
 theorem eLpNorm_cellMean_le (hab : a < b) (hN : N ≠ 0) {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hp : p ≠ ∞)
     {f : ℝ → E} (hf : AEStronglyMeasurable f (volume.restrict (cell a b N k))) :
-    eLpNorm (fun _ : ℝ => cellMean a b N f k) p (volume.restrict (cell a b N k)) ≤
+    eLpNorm (fun _ : ℝ ↦ cellMean a b N f k) p (volume.restrict (cell a b N k)) ≤
       eLpNorm f p (volume.restrict (cell a b N k)) := by
   set δ := (b - a) / N with hδdef
   have hδ : 0 < δ := div_pos (sub_pos.2 hab) (by exact_mod_cast Nat.pos_of_ne_zero hN)
@@ -272,7 +272,7 @@ theorem eLpNorm_cellAverage_le (hab : a < b) (hN : N ≠ 0) {p : ℝ≥0∞} (hp
   rw [← ENNReal.rpow_le_rpow_iff hq, eLpNorm_rpow_eq_sum_cell hab.le hN hp0 hp
       (stronglyMeasurable_cellAverage _).aestronglyMeasurable,
     eLpNorm_rpow_eq_sum_cell hab.le hN hp0 hp hf]
-  refine Finset.sum_le_sum fun k hk => ?_
+  refine Finset.sum_le_sum fun k hk ↦ ?_
   gcongr
   rw [eLpNorm_congr_ae (cellAverage_ae_eq hab hN f)]
   exact eLpNorm_cellMean_le hab hN hp1 hp
@@ -297,11 +297,11 @@ theorem eLpNorm_sub_cellAverage_le [CompleteSpace E] (hab : a < b) (hN : N ≠ 0
     simpa using ENNReal.toReal_mono hp hp1
   have hg' : IntegrableOn g (Ioc a b) := by rwa [IntegrableOn, ← restrict_Ioo_eq_restrict_Ioc]
   set K := ∫⁻ t in Ioo a b, ‖g t‖ₑ with hK
-  set G : ℕ → ℝ≥0∞ := fun k => ∫⁻ t in cell a b N k, ‖g t‖ₑ with hG
+  set G : ℕ → ℝ≥0∞ := fun k ↦ ∫⁻ t in cell a b N k, ‖g t‖ₑ with hG
   have hGsum : ∑ k ∈ Finset.range N, G k = K := by
     rw [hK, restrict_Ioo_eq_restrict_Ioc, lintegral_Ioc_eq_sum_cell hab.le hN]
-  have hGle : ∀ k ∈ Finset.range N, G k ≤ K := fun k hk =>
-    hGsum ▸ Finset.single_le_sum (fun _ _ => bot_le) hk
+  have hGle : ∀ k ∈ Finset.range N, G k ≤ K := fun k hk ↦
+    hGsum ▸ Finset.single_le_sum (fun _ _ ↦ bot_le) hk
   -- the pointwise bound on a cell
   have hpt : ∀ k < N, ∀ t ∈ cell a b N k, ‖ũ t - cellMean a b N ũ k‖ₑ ≤ G k := by
     intro k hk t ht
@@ -328,8 +328,8 @@ theorem eLpNorm_sub_cellAverage_le [CompleteSpace E] (hab : a < b) (hN : N ≠ 0
       have htI : t ∈ Icc a b := hIcc (Ioc_subset_Icc_self ht)
       rw [hFTC s hsI t htI]
       refine intervalIntegral.norm_integral_le_integral_norm_uIoc.trans ?_
-      refine setIntegral_mono_set hgk.norm (Eventually.of_forall fun _ => norm_nonneg _)
-        (Eventually.of_forall fun x hx => ?_)
+      refine setIntegral_mono_set hgk.norm (Eventually.of_forall fun _ ↦ norm_nonneg _)
+        (Eventually.of_forall fun x hx ↦ ?_)
       exact ⟨lt_of_le_of_lt (le_inf hs.1.le ht.1.le) hx.1, hx.2.trans (sup_le hs.2 ht.2)⟩
     have hnorm : ‖ũ t - cellMean a b N ũ k‖ ≤ ∫ τ in cell a b N k, ‖g τ‖ := by
       rw [heq, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hδ.le)]
@@ -376,7 +376,7 @@ theorem eLpNorm_sub_cellAverage_le [CompleteSpace E] (hab : a < b) (hN : N ≠ 0
         · rw [Measure.restrict_apply_univ, volume_cell, smul_eq_mul]
     _ = ENNReal.ofReal δ * ∑ k ∈ Finset.range N, G k ^ p.toReal := by
         rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun k _ => ?_
+        refine Finset.sum_congr rfl fun k _ ↦ ?_
         rw [ENNReal.mul_rpow_of_nonneg _ _ hq.le, ENNReal.rpow_inv_rpow hq.ne', mul_comm]
     _ ≤ ENNReal.ofReal δ * ∑ k ∈ Finset.range N, G k * K ^ (p.toReal - 1) := by
         gcongr with k hk

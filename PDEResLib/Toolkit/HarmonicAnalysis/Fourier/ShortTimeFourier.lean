@@ -74,13 +74,13 @@ theorem shortTimeFourier_apply (w : 𝓢(E, ℂ)) (f : 𝓢(E, F)) (x ξ : E) :
 /-- The short-time Fourier transform is jointly continuous on the phase space. -/
 theorem continuous_shortTimeFourier (w : 𝓢(E, ℂ)) (f : 𝓢(E, F)) :
     Continuous (shortTimeFourier w f) := by
-  have h : shortTimeFourier w f = fun z : E × E => ∫ y, 𝐞 (-⟪y, z.2⟫) • (w (y - z.1) • f y) :=
-    funext fun z => shortTimeFourier_apply w f z.1 z.2
+  have h : shortTimeFourier w f = fun z : E × E ↦ ∫ y, 𝐞 (-⟪y, z.2⟫) • (w (y - z.1) • f y) :=
+    funext fun z ↦ shortTimeFourier_apply w f z.1 z.2
   rw [h]
-  refine continuous_of_dominated (bound := fun y => SchwartzMap.seminorm ℂ 0 0 w * ‖f y‖)
-    (fun z => Continuous.aestronglyMeasurable (by fun_prop))
-    (fun z => Filter.Eventually.of_forall fun y => ?_) (f.integrable.norm.const_mul _)
-    (Filter.Eventually.of_forall fun y => by fun_prop)
+  refine continuous_of_dominated (bound := fun y ↦ SchwartzMap.seminorm ℂ 0 0 w * ‖f y‖)
+    (fun z ↦ Continuous.aestronglyMeasurable (by fun_prop))
+    (fun z ↦ Filter.Eventually.of_forall fun y ↦ ?_) (f.integrable.norm.const_mul _)
+    (Filter.Eventually.of_forall fun y ↦ by fun_prop)
   rw [Circle.norm_smul, norm_smul]
   exact mul_le_mul_of_nonneg_right (w.norm_le_seminorm ℂ _) (norm_nonneg _)
 
@@ -114,17 +114,17 @@ theorem lintegral_enorm_sq_shortTimeFourier_prod (w : 𝓢(E, ℂ)) (f : 𝓢(E,
   have hc := (continuous_shortTimeFourier w f).enorm.measurable.pow_const 2
   rw [lintegral_prod _ hc.aemeasurable]
   simp_rw [lintegral_enorm_sq_shortTimeFourier]
-  have hm : Measurable (fun z : E × E => ‖w (z.2 - z.1)‖ₑ ^ 2 * ‖f z.2‖ₑ ^ 2) :=
+  have hm : Measurable (fun z : E × E ↦ ‖w (z.2 - z.1)‖ₑ ^ 2 * ‖f z.2‖ₑ ^ 2) :=
     ((w.continuous.enorm.measurable.comp (measurable_snd.sub measurable_fst)).pow_const 2).mul
       ((f.continuous.enorm.measurable.comp measurable_snd).pow_const 2)
   rw [lintegral_lintegral_swap hm.aemeasurable]
   have he (y : E) : (∫⁻ x, ‖w (y - x)‖ₑ ^ 2 * ‖f y‖ₑ ^ 2) =
       (∫⁻ x, ‖w x‖ₑ ^ 2) * ‖f y‖ₑ ^ 2 := by
-    have hw : Measurable (fun x => ‖w (y - x)‖ₑ ^ 2) :=
+    have hw : Measurable (fun x ↦ ‖w (y - x)‖ₑ ^ 2) :=
       (w.continuous.enorm.measurable.comp (measurable_const.sub measurable_id)).pow_const 2
     rw [lintegral_mul_const _ hw]
-    exact congrArg (fun a => a * ‖f y‖ₑ ^ 2)
-      (lintegral_sub_left_eq_self (μ := volume) (fun u => ‖w u‖ₑ ^ 2) y)
+    exact congrArg (fun a ↦ a * ‖f y‖ₑ ^ 2)
+      (lintegral_sub_left_eq_self (μ := volume) (fun u ↦ ‖w u‖ₑ ^ 2) y)
   change (∫⁻ y, ∫⁻ x, ‖w (y - x)‖ₑ ^ 2 * ‖f y‖ₑ ^ 2) = _
   simp_rw [he]
   rw [lintegral_const_mul _ (f.continuous.enorm.measurable.pow_const 2)]
@@ -141,10 +141,10 @@ theorem shortTimeFourier_eq_fourier (w : 𝓢(E, ℂ)) (f : 𝓢(E, F)) (x ξ : 
     shortTimeFourier w f (x, ξ) =
       𝐞 (-⟪x, ξ⟫) • shortTimeFourier (𝓕⁻ w) (𝓕 f) (ξ, -x) := by
   set h : 𝓢(E, ℂ) := FourierSchwartz.translate ξ (FourierSchwartz.modulate x (𝓕⁻ w))
-  have hh : ∀ y, 𝓕 h y = 𝐞 (-⟪y, ξ⟫) • w (y - x) := fun y => by
+  have hh : ∀ y, 𝓕 h y = 𝐞 (-⟪y, ξ⟫) • w (y - x) := fun y ↦ by
     rw [FourierSchwartz.fourier_translate_apply, FourierSchwartz.fourier_modulate_apply,
       FourierTransform.fourier_fourierInv_eq, real_inner_comm]
-  have hh' : ∀ η, h η = 𝐞 (-⟪x, ξ⟫) • (𝐞 (-⟪η, -x⟫) • 𝓕⁻ w (η - ξ)) := fun η => by
+  have hh' : ∀ η, h η = 𝐞 (-⟪x, ξ⟫) • (𝐞 (-⟪η, -x⟫) • 𝓕⁻ w (η - ξ)) := fun η ↦ by
     rw [FourierSchwartz.translate_apply, FourierSchwartz.modulate_apply, smul_smul,
       ← AddChar.map_add_eq_mul, inner_neg_right, neg_neg, inner_sub_left, real_inner_comm x η]
     congr 2
@@ -182,13 +182,13 @@ theorem integral_fourierInv_smul_eq_integral_smul_fourierInv {Ψ : E → ℂ} {g
 theorem integral_conj_smul_windowMul (w : 𝓢(E, ℂ)) (f : 𝓢(E, F)) (y : E) :
     ∫ x', conj (w (y - x')) • windowMul w x' f y = ((∫ u, ‖w u‖ ^ 2 : ℝ) : ℂ) • f y := by
   have h : ∀ x', conj (w (y - x')) • windowMul w x' f y =
-      ((‖w (y - x')‖ ^ 2 : ℝ) : ℂ) • f y := fun x' => by
+      ((‖w (y - x')‖ ^ 2 : ℝ) : ℂ) • f y := fun x' ↦ by
     rw [windowMul_apply, smul_smul, Complex.conj_mul']
     push_cast
     rfl
   simp_rw [h]
   rw [integral_smul_const, integral_complex_ofReal,
-    integral_sub_left_eq_self (fun u => ‖w u‖ ^ 2) volume y]
+    integral_sub_left_eq_self (fun u ↦ ‖w u‖ ^ 2) volume y]
 
 /-- **Reproducing formula**: for `φ` of temperate growth,
 `‖w‖₂² V_w(φ f)(x, ξ) = ∫∫ 𝓕⁻ψ(ξ' - ξ) V_w f(x', ξ') dξ' dx'`,
@@ -198,7 +198,7 @@ theorem smul_shortTimeFourier_smulLeftCLM (w : 𝓢(E, ℂ)) {φ : E → ℂ}
     ((∫ u, ‖w u‖ ^ 2 : ℝ) : ℂ) • shortTimeFourier w (SchwartzMap.smulLeftCLM F φ f) (x, ξ) =
       ∫ x', ∫ ξ', 𝓕⁻ (stftKernel w φ x x') (ξ' - ξ) • shortTimeFourier w f (x', ξ') := by
   set c : ℂ := ((∫ u, ‖w u‖ ^ 2 : ℝ) : ℂ)
-  set Ψ : E → E → ℂ := fun x' y => (𝐞 (-⟪y, ξ⟫) : ℂ) * stftKernel w φ x x' y with hΨ
+  set Ψ : E → E → ℂ := fun x' y ↦ (𝐞 (-⟪y, ξ⟫) : ℂ) * stftKernel w φ x x' y with hΨ
   have hφc : Continuous φ := hφ.1.continuous
   -- Step 1: insert the reproducing identity for `c • f`
   have e1 : c • shortTimeFourier w (SchwartzMap.smulLeftCLM F φ f) (x, ξ) =
@@ -216,17 +216,17 @@ theorem smul_shortTimeFourier_smulLeftCLM (w : 𝓢(E, ℂ)) {φ : E → ℂ}
     simp only [hΨ, stftKernel, smul_smul]
     ring_nf
   -- Step 2: Fubini
-  have hint : Integrable (Function.uncurry fun y x' => Ψ x' y • windowMul w x' f y)
+  have hint : Integrable (Function.uncurry fun y x' ↦ Ψ x' y • windowMul w x' f y)
       (volume.prod volume) := by
     set P : 𝓢(E, F) := windowMul w x (SchwartzMap.smulLeftCLM F φ f)
-    refine Integrable.mono' (g := fun p : E × E => ‖w (p.1 - p.2)‖ ^ 2 * ‖P p.1‖) ?_ ?_ ?_
-    · refine (integrable_prod_iff ?_).2 ⟨Filter.Eventually.of_forall fun y => ?_, ?_⟩
+    refine Integrable.mono' (g := fun p : E × E ↦ ‖w (p.1 - p.2)‖ ^ 2 * ‖P p.1‖) ?_ ?_ ?_
+    · refine (integrable_prod_iff ?_).2 ⟨Filter.Eventually.of_forall fun y ↦ ?_, ?_⟩
       · exact (Continuous.aestronglyMeasurable (by fun_prop))
       · simpa using (((w.memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero).comp_sub_left
           y).mul_const ‖P y‖
-      · have : ∀ y, ∫ x', ‖‖w (y - x')‖ ^ 2 * ‖P y‖‖ = (∫ u, ‖w u‖ ^ 2) * ‖P y‖ := fun y => by
+      · have : ∀ y, ∫ x', ‖‖w (y - x')‖ ^ 2 * ‖P y‖‖ = (∫ u, ‖w u‖ ^ 2) * ‖P y‖ := fun y ↦ by
           simp_rw [norm_mul, norm_pow, norm_norm]
-          rw [integral_mul_const, integral_sub_left_eq_self (fun u => ‖w u‖ ^ 2) volume y]
+          rw [integral_mul_const, integral_sub_left_eq_self (fun u ↦ ‖w u‖ ^ 2) volume y]
         simp_rw [this]
         exact P.integrable.norm.const_mul _
     · exact Continuous.aestronglyMeasurable
@@ -244,7 +244,7 @@ theorem smul_shortTimeFourier_smulLeftCLM (w : 𝓢(E, ℂ)) {φ : E → ℂ}
     set Q : 𝓢(E, ℂ) := SchwartzMap.smulLeftCLM ℂ φ (SchwartzMap.compSubConstCLM ℂ x w)
     refine Integrable.mono' (Q.integrable.norm.mul_const (SchwartzMap.seminorm ℂ 0 0 w))
       (Continuous.aestronglyMeasurable (by simp only [hΨ, stftKernel]; fun_prop))
-      (Filter.Eventually.of_forall fun y => ?_)
+      (Filter.Eventually.of_forall fun y ↦ ?_)
     simp only [hΨ, stftKernel, Q, SchwartzMap.smulLeftCLM_apply_apply hφ,
       SchwartzMap.compSubConstCLM_apply, norm_mul, Complex.norm_conj, Circle.norm_coe, one_mul,
       smul_eq_mul]
@@ -255,10 +255,10 @@ theorem smul_shortTimeFourier_smulLeftCLM (w : 𝓢(E, ℂ)) {φ : E → ℂ}
       FourierTransform.fourierInv_fourier_eq]
   have hgi : Integrable (𝓕 (windowMul w x' f : E → F)) := (𝓕 (windowMul w x' f)).integrable
   rw [← hFourier, ← integral_fourierInv_smul_eq_integral_smul_fourierInv hΨi hgi]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun ξ' => ?_)
+  refine integral_congr_ae (Filter.Eventually.of_forall fun ξ' ↦ ?_)
   change 𝓕⁻ (Ψ x') ξ' • shortTimeFourier w f (x', ξ') =
     𝓕⁻ (stftKernel w φ x x') (ξ' - ξ) • shortTimeFourier w f (x', ξ')
-  apply congrArg (fun z : ℂ => z • shortTimeFourier w f (x', ξ'))
+  apply congrArg (fun z : ℂ ↦ z • shortTimeFourier w f (x', ξ'))
   simp only [hΨ, Real.fourierInv_eq, Circle.smul_def, smul_eq_mul, ← mul_assoc,
     ← Circle.coe_mul, ← AddChar.map_add_eq_mul, inner_add_right, inner_neg_right,
     sub_eq_add_neg]

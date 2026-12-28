@@ -180,16 +180,16 @@ conjugate: `∫ ‖f‖ ‖g‖ ≤ ‖f‖_{Lᵖ} ‖g‖_{L^q}`. -/
 theorem integral_norm_mul_norm_le {Y : Type*} [NormedAddCommGroup Y] {q : ℝ≥0∞}
     [p.HolderConjugate q] {g : ℝ → Y} (hf : MemLp f p μ) (hg : MemLp g q μ) :
     ∫ t, ‖f t‖ * ‖g t‖ ∂μ ≤ (eLpNorm f p μ).toReal * (eLpNorm g q μ).toReal := by
-  have hm : AEStronglyMeasurable (fun t => ‖f t‖ * ‖g t‖) μ :=
+  have hm : AEStronglyMeasurable (fun t ↦ ‖f t‖ * ‖g t‖) μ :=
     hf.aestronglyMeasurable.norm.mul hg.aestronglyMeasurable.norm
   have h := eLpNorm_le_eLpNorm_mul_eLpNorm_of_eNorm (p := p) (q := q) (r := 1)
-    (fun x y => ‖x‖ * ‖y‖) 1 (fun _ _ => hm) hf.aestronglyMeasurable hg.aestronglyMeasurable
-    (Eventually.of_forall fun t => by
+    (fun x y ↦ ‖x‖ * ‖y‖) 1 (fun _ _ ↦ hm) hf.aestronglyMeasurable hg.aestronglyMeasurable
+    (Eventually.of_forall fun t ↦ by
       rw [← ofReal_norm, Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _)),
         ENNReal.ofReal_mul (norm_nonneg _), ofReal_norm, ofReal_norm, one_mul])
   rw [one_mul, eLpNorm_one_eq_lintegral_enorm hm] at h
   calc ∫ t, ‖f t‖ * ‖g t‖ ∂μ = ∫ t, ‖‖f t‖ * ‖g t‖‖ ∂μ :=
-        integral_congr_ae (Eventually.of_forall fun t => (Real.norm_of_nonneg (by positivity)).symm)
+        integral_congr_ae (Eventually.of_forall fun t ↦ (Real.norm_of_nonneg (by positivity)).symm)
     _ = (∫⁻ t, ‖‖f t‖ * ‖g t‖‖ₑ ∂μ).toReal := integral_norm_eq_lintegral_enorm hm
     _ ≤ _ := by
       rw [← ENNReal.toReal_mul]
@@ -201,26 +201,26 @@ and `‖Fₙ‖_{L^q} → 0` in case `q < ∞`, then `∫ ‖Fₙ‖ ‖g‖ →
 dominated convergence for `q = ∞`). -/
 theorem tendsto_integral_norm_mul_norm {Y : Type*} [NormedAddCommGroup Y] {q : ℝ≥0∞}
     [p.HolderConjugate q] {g : ℝ → Y} {F : ℕ → ℝ → X} (hg : MemLp g p μ)
-    (hF : ∀ n, MemLp (F n) q μ) (hFae : ∀ᵐ t ∂μ, Tendsto (fun n => F n t) atTop (𝓝 0)) {M : ℝ}
+    (hF : ∀ n, MemLp (F n) q μ) (hFae : ∀ᵐ t ∂μ, Tendsto (fun n ↦ F n t) atTop (𝓝 0)) {M : ℝ}
     (hM : ∀ n, (eLpNorm (F n) q μ).toReal ≤ M)
-    (hFq : q ≠ ⊤ → Tendsto (fun n => eLpNorm (F n) q μ) atTop (𝓝 0)) :
-    Tendsto (fun n => ∫ t, ‖F n t‖ * ‖g t‖ ∂μ) atTop (𝓝 0) := by
+    (hFq : q ≠ ⊤ → Tendsto (fun n ↦ eLpNorm (F n) q μ) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ ∫ t, ‖F n t‖ * ‖g t‖ ∂μ) atTop (𝓝 0) := by
   rcases eq_or_ne q ⊤ with rfl | hq
   · obtain rfl : p = 1 := (ENNReal.HolderConjugate.eq_top_iff_eq_one ⊤ p).1 rfl
-    have hb : ∀ n, ∀ᵐ t ∂μ, ‖F n t‖ ≤ M := fun n => by
+    have hb : ∀ n, ∀ᵐ t ∂μ, ‖F n t‖ ≤ M := fun n ↦ by
       filter_upwards [ae_le_eLpNormEssSup (f := F n) (μ := μ)] with t ht
       rw [← eLpNorm_exponent_top (hF n).aestronglyMeasurable] at ht
       simpa using (ENNReal.toReal_mono (hF n).eLpNorm_ne_top ht).trans (hM n)
-    simpa using tendsto_integral_of_dominated_convergence (F := fun n t => ‖F n t‖ * ‖g t‖)
-      (f := fun _ => 0)
-      (fun t => M * ‖g t‖) (fun n => (hF n).aestronglyMeasurable.norm.mul hg.aestronglyMeasurable.norm)
+    simpa using tendsto_integral_of_dominated_convergence (F := fun n t ↦ ‖F n t‖ * ‖g t‖)
+      (f := fun _ ↦ 0)
+      (fun t ↦ M * ‖g t‖) (fun n ↦ (hF n).aestronglyMeasurable.norm.mul hg.aestronglyMeasurable.norm)
       ((memLp_one_iff_integrable.1 hg).norm.const_mul M)
-      (fun n => (hb n).mono fun t ht => by
+      (fun n ↦ (hb n).mono fun t ht ↦ by
         rw [Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _))]
         exact mul_le_mul_of_nonneg_right ht (norm_nonneg _))
-      (hFae.mono fun t ht => by simpa using ht.norm.mul_const ‖g t‖)
-  · refine squeeze_zero (fun n => integral_nonneg fun t => by positivity)
-      (fun n => integral_norm_mul_norm_le (hF n) hg) ?_
+      (hFae.mono fun t ht ↦ by simpa using ht.norm.mul_const ‖g t‖)
+  · refine squeeze_zero (fun n ↦ integral_nonneg fun t ↦ by positivity)
+      (fun n ↦ integral_norm_mul_norm_le (hF n) hg) ?_
     simpa using ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp (hFq hq)).mul_const
       (eLpNorm g p μ).toReal
 
@@ -241,17 +241,17 @@ theorem abs_intervalIntegral_le_setIntegral {g G : ℝ → ℝ} (hG : Integrable
     rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Ioc]; exact hG
   have hgG' : ∀ᵐ τ ∂volume.restrict (Ioc a b), |g τ| ≤ G τ := by
     rwa [← restrict_Ioo_eq_restrict_Ioc]
-  have hsub : Ι s t ⊆ Ioc a b := fun x hx =>
+  have hsub : Ι s t ⊆ Ioc a b := fun x hx ↦
     ⟨lt_of_le_of_lt (le_inf hs.1 ht.1) hx.1, hx.2.trans (sup_le hs.2 ht.2)⟩
   rw [← integral_Ioc_eq_integral_Ioo]
   calc |∫ τ in s..t, g τ| = ‖∫ τ in s..t, g τ‖ := (Real.norm_eq_abs _).symm
     _ ≤ ∫ τ in Ι s t, ‖g τ‖ := intervalIntegral.norm_integral_le_integral_norm_uIoc
     _ ≤ ∫ τ in Ι s t, G τ :=
-        integral_mono_of_nonneg (Eventually.of_forall fun _ => norm_nonneg _) (hG'.mono_set hsub)
-          ((ae_restrict_of_ae_restrict_of_subset hsub hgG').mono fun τ h => by
+        integral_mono_of_nonneg (Eventually.of_forall fun _ ↦ norm_nonneg _) (hG'.mono_set hsub)
+          ((ae_restrict_of_ae_restrict_of_subset hsub hgG').mono fun τ h ↦ by
             simpa only [Real.norm_eq_abs] using h)
     _ ≤ ∫ τ in Ioc a b, G τ :=
-        setIntegral_mono_set hG' (hgG'.mono fun τ h => (abs_nonneg _).trans h) (Filter.Eventually.of_forall hsub)
+        setIntegral_mono_set hG' (hgG'.mono fun τ h ↦ (abs_nonneg _).trans h) (Filter.Eventually.of_forall hsub)
 
 end Interval
 
@@ -266,11 +266,11 @@ locally integrable on `Ω`, `g` is the weak derivative of `f` iff `t ↦ g t v` 
 derivative of `t ↦ f t v` for every `v ∈ V`. -/
 theorem hasWeakLineDeriv_iff_forall_apply {f g : ℝ → StrongDual ℝ V} :
     HasWeakLineDeriv volume Ω f 1 g ↔ LocallyIntegrableOn f Ω ∧ LocallyIntegrableOn g Ω ∧
-      ∀ v : V, HasWeakLineDeriv volume Ω (fun t => f t v) 1 (fun t => g t v) := by
-  refine ⟨fun h => ⟨h.1, h.2.1, fun v =>
-    h.continuousLinearMap_comp (ContinuousLinearMap.apply ℝ ℝ v)⟩, fun ⟨hf, hg, h⟩ => ?_⟩
+      ∀ v : V, HasWeakLineDeriv volume Ω (fun t ↦ f t v) 1 (fun t ↦ g t v) := by
+  refine ⟨fun h ↦ ⟨h.1, h.2.1, fun v ↦
+    h.continuousLinearMap_comp (ContinuousLinearMap.apply ℝ ℝ v)⟩, fun ⟨hf, hg, h⟩ ↦ ?_⟩
   rw [hasWeakLineDeriv_iff_integral]
-  refine ⟨hf, hg, fun φ => ContinuousLinearMap.ext fun v => ?_⟩
+  refine ⟨hf, hg, fun φ ↦ ContinuousLinearMap.ext fun v ↦ ?_⟩
   have hv := (hasWeakLineDeriv_iff_integral.1 (h v)).2.2 φ
   rw [neg_apply,
     ContinuousLinearMap.integral_apply (integrable_fderiv_testFunction_smul φ 1 hf),
@@ -291,19 +291,19 @@ theorem memWkp_one_iff_hasWeakLineDeriv :
     MemWkp volume Ω p 1 u ↔ MemLp u p (volume.restrict Ω) ∧
       ∃ w, HasWeakLineDeriv volume Ω u 1 w ∧ MemLp w p (volume.restrict Ω) := by
   rw [memWkp_one_iff]
-  refine ⟨fun ⟨hu, Df, hDf, hp⟩ => ⟨hu, fun t => Df t 1, hDf.2 1,
-    (ContinuousLinearMap.apply ℝ X (1 : ℝ)).comp_memLp' hp⟩, fun ⟨hu, w, hw, hp⟩ => ⟨hu, ?_⟩⟩
+  refine ⟨fun ⟨hu, Df, hDf, hp⟩ ↦ ⟨hu, fun t ↦ Df t 1, hDf.2 1,
+    (ContinuousLinearMap.apply ℝ X (1 : ℝ)).comp_memLp' hp⟩, fun ⟨hu, w, hw, hp⟩ ↦ ⟨hu, ?_⟩⟩
   let L : X →L[ℝ] ℝ →L[ℝ] X :=
     (ContinuousLinearMap.toSpanSingletonCLE : X ≃L[ℝ] ℝ →L[ℝ] X).toContinuousLinearMap
-  refine ⟨fun t => L (w t), ?_, L.comp_memLp' hp⟩
+  refine ⟨fun t ↦ L (w t), ?_, L.comp_memLp' hp⟩
   rw [hasWeakFDeriv_iff_basis (Module.Basis.singleton Unit ℝ)]
-  refine ⟨hw.1, L.locallyIntegrableOn_comp hw.2.1, fun _ => ?_⟩
+  refine ⟨hw.1, L.locallyIntegrableOn_comp hw.2.1, fun _ ↦ ?_⟩
   simpa [L] using hw
 
 /-- For `u ∈ W^{k,p}(Ω; X)`, `k ≥ 1`, `t ↦ weakFDeriv volume Ω u t 1` is a weak derivative of `u`
 along `1`. -/
 theorem hasWeakLineDeriv_weakFDeriv (hu : MemWkp volume Ω p k u) (hk : 1 ≤ k) :
-    HasWeakLineDeriv volume Ω u 1 (fun t => weakFDeriv volume Ω u t 1) :=
+    HasWeakLineDeriv volume Ω u 1 (fun t ↦ weakFDeriv volume Ω u t 1) :=
   (hu.hasWeakFDeriv_weakFDeriv hk).2 1
 
 /-! The remaining statements are on the time interval `(a, b)`, with the measure written
@@ -316,7 +316,7 @@ variable {a b : ℝ}
 /-- For `u ∈ W^{k,p}(a, b; X)`, `k ≥ 1`, the weak derivative `t ↦ weakFDeriv volume (a, b) u t 1`
 is in `Lᵖ(a, b)`. -/
 theorem memLp_weakFDeriv_one (hu : MemWkp volume ⟨Ioo a b, isOpen_Ioo⟩ p k u) (hk : 1 ≤ k) :
-    MemLp (fun t => weakFDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ u t 1) p
+    MemLp (fun t ↦ weakFDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ u t 1) p
       (volume.restrict (Ioo a b)) :=
   (ContinuousLinearMap.apply ℝ X (1 : ℝ)).comp_memLp' (hu.memLp_weakFDeriv hk)
 
@@ -335,12 +335,12 @@ theorem toReal_eLpNorm_le_norm (u : W^{k,p}(a, b; X)) :
 /-- `‖u'‖_{Lᵖ(a, b)} ≤ ‖u‖_{W^{k,p}(a, b)}` for the weak derivative
 `u' = weakFDeriv volume (a, b) u · 1`, `k ≥ 1`. -/
 theorem toReal_eLpNorm_weakFDeriv_one_le (u : W^{k,p}(a, b; X)) (hk : 1 ≤ k) :
-    (eLpNorm (fun t => weakFDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ u t 1) p
+    (eLpNorm (fun t ↦ weakFDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ u t 1) p
       (volume.restrict (Ioo a b))).toReal ≤ ‖u‖ := by
   refine le_trans ?_ (WkpSpace.toReal_eLpNorm_le_norm u hk)
   rw [← eLpNorm_weakFDeriv]
   refine ENNReal.toReal_mono (u.memWkp.memLp_weakFDeriv hk).eLpNorm_ne_top
-    (eLpNorm_mono ((u.memWkp.memLp_weakFDeriv hk).aestronglyMeasurable.apply_continuousLinearMap _) fun t => ?_)
+    (eLpNorm_mono ((u.memWkp.memLp_weakFDeriv hk).aestronglyMeasurable.apply_continuousLinearMap _) fun t ↦ ?_)
   simpa using (weakFDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ u t).le_opNorm 1
 
 end OneDimensional
@@ -359,7 +359,7 @@ variable {V H : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace
 `t ↦ jι (u t) ∈ V'`. -/
 def MemW (a b : ℝ) (p q : ℝ≥0∞) (u : ℝ → V) (w : ℝ → StrongDual ℝ V) : Prop :=
   MemLp u p (volume.restrict (Ioo a b)) ∧ MemLp w q (volume.restrict (Ioo a b)) ∧
-    HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t => G.jι (u t)) 1 w
+    HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t ↦ G.jι (u t)) 1 w
 
 variable {G} {a b : ℝ} {p q : ℝ≥0∞} {u u₁ u₂ : ℝ → V} {w w₁ w₂ : ℝ → StrongDual ℝ V}
 
@@ -372,17 +372,17 @@ theorem memLp_deriv (h : G.MemW a b p q u w) : MemLp w q (volume.restrict (Ioo a
   h.2.1
 
 theorem hasWeakLineDeriv (h : G.MemW a b p q u w) :
-    HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t => G.jι (u t)) 1 w :=
+    HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t ↦ G.jι (u t)) 1 w :=
   h.2.2
 
 /-- `ι ∘ u ∈ Lᵖ(a, b; H)`. -/
 theorem memLp_ι (h : G.MemW a b p q u w) :
-    MemLp (fun t => G.ι (u t)) p (volume.restrict (Ioo a b)) :=
+    MemLp (fun t ↦ G.ι (u t)) p (volume.restrict (Ioo a b)) :=
   G.ι.comp_memLp' h.1
 
 /-- `jι ∘ u ∈ Lᵖ(a, b; V')`. -/
 theorem memLp_jι (h : G.MemW a b p q u w) :
-    MemLp (fun t => G.jι (u t)) p (volume.restrict (Ioo a b)) :=
+    MemLp (fun t ↦ G.jι (u t)) p (volume.restrict (Ioo a b)) :=
   G.jι.comp_memLp' h.1
 
 /-- **Uniqueness of the time derivative**: two derivatives of `u` agree a.e. on `(a, b)`. -/
@@ -398,12 +398,12 @@ theorem congr_ae (h : G.MemW a b p q u₁ w₁) (hu : u₁ =ᵐ[volume.restrict 
 theorem add (h₁ : G.MemW a b p q u₁ w₁) (h₂ : G.MemW a b p q u₂ w₂) :
     G.MemW a b p q (u₁ + u₂) (w₁ + w₂) := by
   refine ⟨h₁.1.add h₂.1, MemLp.add (ε := StrongDual ℝ V) h₁.2.1 h₂.2.1,
-    (h₁.2.2.add h₂.2.2).congr_ae (Eventually.of_forall fun t => ?_) EventuallyEq.rfl⟩
+    (h₁.2.2.add h₂.2.2).congr_ae (Eventually.of_forall fun t ↦ ?_) EventuallyEq.rfl⟩
   simp
 
 theorem neg (h : G.MemW a b p q u w) : G.MemW a b p q (-u) (-w) := by
   refine ⟨h.1.neg, h.2.1.neg,
-    h.2.2.neg.congr_ae (Eventually.of_forall fun t => ?_) EventuallyEq.rfl⟩
+    h.2.2.neg.congr_ae (Eventually.of_forall fun t ↦ ?_) EventuallyEq.rfl⟩
   simp
 
 theorem sub (h₁ : G.MemW a b p q u₁ w₁) (h₂ : G.MemW a b p q u₂ w₂) :
@@ -412,7 +412,7 @@ theorem sub (h₁ : G.MemW a b p q u₁ w₁) (h₂ : G.MemW a b p q u₂ w₂) 
 
 theorem const_smul (c : ℝ) (h : G.MemW a b p q u w) : G.MemW a b p q (c • u) (c • w) := by
   refine ⟨h.1.const_smul c, h.2.1.const_smul c,
-    (h.2.2.const_smul c).congr_ae (Eventually.of_forall fun t => ?_) EventuallyEq.rfl⟩
+    (h.2.2.const_smul c).congr_ae (Eventually.of_forall fun t ↦ ?_) EventuallyEq.rfl⟩
   simp
 
 end MemW
@@ -420,7 +420,7 @@ end MemW
 theorem memW_zero : G.MemW a b p q 0 0 := by
   refine ⟨MemLp.zero, MemLp.zero (ε := StrongDual ℝ V),
     (hasWeakLineDeriv_zero (F := StrongDual ℝ V)).congr_ae
-      (Eventually.of_forall fun t => ?_) EventuallyEq.rfl⟩
+      (Eventually.of_forall fun t ↦ ?_) EventuallyEq.rfl⟩
   simp
 
 /-- **Weak derivatives in `H` are tested in `V'`**: for `f, g : ℝ → H` locally integrable on `Ω`,
@@ -428,10 +428,10 @@ theorem memW_zero : G.MemW a b p q 0 0 := by
 injective). -/
 theorem hasWeakLineDeriv_iff_j {Ω : Opens ℝ} {f g : ℝ → H} :
     HasWeakLineDeriv volume Ω f 1 g ↔ LocallyIntegrableOn f Ω ∧ LocallyIntegrableOn g Ω ∧
-      HasWeakLineDeriv volume Ω (fun t => G.j (f t)) 1 (fun t => G.j (g t)) := by
-  refine ⟨fun h => ⟨h.1, h.2.1, h.continuousLinearMap_comp G.j⟩, fun ⟨hf, hg, h⟩ => ?_⟩
+      HasWeakLineDeriv volume Ω (fun t ↦ G.j (f t)) 1 (fun t ↦ G.j (g t)) := by
+  refine ⟨fun h ↦ ⟨h.1, h.2.1, h.continuousLinearMap_comp G.j⟩, fun ⟨hf, hg, h⟩ ↦ ?_⟩
   rw [hasWeakLineDeriv_iff_integral] at h ⊢
-  refine ⟨hf, hg, fun φ => G.j_injective ?_⟩
+  refine ⟨hf, hg, fun φ ↦ G.j_injective ?_⟩
   rw [map_neg, ← G.j.integral_comp_comm (integrable_fderiv_testFunction_smul φ 1 hf),
     ← G.j.integral_comp_comm (integrable_testFunction_smul φ hg)]
   simpa using h.2.2 φ
@@ -439,7 +439,7 @@ theorem hasWeakLineDeriv_iff_j {Ω : Opens ℝ} {f g : ℝ → H} :
 /-- A function in `W^{1,p}(a, b; V)` satisfies `MemW` with `q = p`, its derivative being the image
 under `jι` of its weak derivative in `V`. -/
 theorem memW_of_memWkp (hu : MemWkp volume ⟨Ioo a b, isOpen_Ioo⟩ p 1 u) :
-    G.MemW a b p p u (fun t => G.jι (weakFDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ u t 1)) :=
+    G.MemW a b p p u (fun t ↦ G.jι (weakFDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ u t 1)) :=
   ⟨hu.memLp, G.jι.comp_memLp' (TimeDependent.memLp_weakFDeriv_one hu le_rfl),
     (TimeDependent.hasWeakLineDeriv_weakFDeriv hu le_rfl).continuousLinearMap_comp G.jι⟩
 

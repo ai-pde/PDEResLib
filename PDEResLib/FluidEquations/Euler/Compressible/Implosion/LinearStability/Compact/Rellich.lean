@@ -87,15 +87,15 @@ theorem exists_norm_sq_le_mul_norm_sq_add_mul_sum_inner {H G : Type*} [NormedAdd
   -- an orthonormal basis of `F` and the vectors `e_i = J† b_i ∈ Y`
   set bF := stdOrthonormalBasis ℂ F
   set m := Module.finrank ℂ F
-  set e : Fin m → H := fun i => ((ContinuousLinearMap.adjoint J) (bF i : G) : H)
-  have heY : ∀ i, e i ∈ Y := fun i => Subtype.prop _
+  set e : Fin m → H := fun i ↦ ((ContinuousLinearMap.adjoint J) (bF i : G) : H)
+  have heY : ∀ i, e i ∈ Y := fun i ↦ Subtype.prop _
   have hPJ : ∀ y : Y, ‖P (J y)‖ ^ 2 = ∑ i, ‖⟪e i, (y : H)⟫_ℂ‖ ^ 2 := by
     intro y
     have h1 := bF.sum_sq_norm_inner_right (F.orthogonalProjectionOnto (J y))
     have h2 : ‖P (J y)‖ = ‖F.orthogonalProjectionOnto (J y)‖ := by
       rw [Submodule.starProjection_apply]; rfl
     rw [h2, ← h1]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     congr 1
     rw [Submodule.inner_orthogonalProjectionOnto_eq_of_mem_left]
     change ‖⟪((bF i : F) : G), J y⟫_ℂ‖ = ‖⟪((ContinuousLinearMap.adjoint J (bF i : G) : Y) : H),
@@ -111,7 +111,7 @@ theorem exists_norm_sq_le_mul_norm_sq_add_mul_sum_inner {H G : Type*} [NormedAdd
     obtain ⟨d, hd, hdist⟩ := Metric.mem_closure_iff.1 hcl ρ hρ
     exact ⟨d, hd, by rwa [dist_eq_norm] at hdist⟩
   choose d hdD hdclose using happ
-  refine ⟨m, d, 8, by norm_num, hdD, fun x => ?_⟩
+  refine ⟨m, d, 8, by norm_num, hdD, fun x ↦ ?_⟩
   -- the orthogonal decomposition `x = Prx + (x − Prx)`
   set Pr := Y.starProjection
   set y : Y := ⟨Pr x, Y.starProjection_apply_mem x⟩
@@ -123,10 +123,10 @@ theorem exists_norm_sq_le_mul_norm_sq_add_mul_sum_inner {H G : Type*} [NormedAdd
     have := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (Pr x) (x - Pr x) h0
     rw [add_sub_cancel] at this
     nlinarith [this]
-  have hsq : ∀ u v : G, ‖u + v‖ ^ 2 ≤ 2 * ‖u‖ ^ 2 + 2 * ‖v‖ ^ 2 := fun u v => by
+  have hsq : ∀ u v : G, ‖u + v‖ ^ 2 ≤ 2 * ‖u‖ ^ 2 + 2 * ‖v‖ ^ 2 := fun u v ↦ by
     nlinarith [norm_add_le u v, norm_nonneg u, norm_nonneg v, norm_nonneg (u + v),
       sq_nonneg (‖u‖ - ‖v‖)]
-  have hsqR : ∀ u v : ℝ, 0 ≤ u → 0 ≤ v → (u + v) ^ 2 ≤ 2 * u ^ 2 + 2 * v ^ 2 := fun u v _ _ => by
+  have hsqR : ∀ u v : ℝ, 0 ≤ u → 0 ≤ v → (u + v) ^ 2 ≤ 2 * u ^ 2 + 2 * v ^ 2 := fun u v _ _ ↦ by
     nlinarith [sq_nonneg (u - v)]
   -- `‖S x‖² ≤ 2‖S Prx‖² + 2‖S(x − Prx)‖²`
   have h1 : ‖S x‖ ^ 2 ≤ 2 * ‖J y‖ ^ 2 + 2 * (a * ‖x‖ ^ 2) := by
@@ -175,7 +175,7 @@ theorem exists_norm_sq_le_mul_norm_sq_add_mul_sum_inner {H G : Type*} [NormedAdd
     rw [hPJ]
     calc ∑ i, ‖⟪e i, (y : H)⟫_ℂ‖ ^ 2
         ≤ ∑ i : Fin m, (2 * ‖⟪d i, x⟫_ℂ‖ ^ 2 + 2 * (ρ ^ 2 * ‖x‖ ^ 2)) :=
-          Finset.sum_le_sum fun i _ => h7 i
+          Finset.sum_le_sum fun i _ ↦ h7 i
       _ = 2 * ∑ i, ‖⟪d i, x⟫_ℂ‖ ^ 2 + 2 * m * (ρ ^ 2 * ‖x‖ ^ 2) := by
           rw [Finset.sum_add_distrib, ← Finset.mul_sum]; simp; ring
   have hρ2 : ρ ^ 2 = b / (16 * (m + 1)) := Real.sq_sqrt (by positivity)
@@ -196,7 +196,7 @@ section FieldConj
 open HyperbolicEquations (pd)
 
 /-- Componentwise complex conjugation on `ℂ⁵`. -/
-def cjL : St5 ≃ₗᵢ[ℝ] St5 := LinearIsometryEquiv.piLpCongrRight 2 fun _ => Complex.conjLIE
+def cjL : St5 ≃ₗᵢ[ℝ] St5 := LinearIsometryEquiv.piLpCongrRight 2 fun _ ↦ Complex.conjLIE
 
 @[simp] theorem cjL_apply (v : St5) (c : Fin 5) : cjL v c = conj (v c) := rfl
 
@@ -205,17 +205,17 @@ theorem cjL_smul (z : ℂ) (v : St5) : cjL (z • v) = conj z • cjL v := by ex
 @[simp] theorem cjL_cjL (v : St5) : cjL (cjL v) = v := by ext c; simp
 
 /-- Pointwise conjugation of a field. -/
-def cjF (W : R3 → St5) : R3 → St5 := fun X => cjL (W X)
+def cjF (W : R3 → St5) : R3 → St5 := fun X ↦ cjL (W X)
 
 theorem contDiff_cjF {W : R3 → St5} (hW : ContDiff ℝ ∞ W) : ContDiff ℝ ∞ (cjF W) :=
   (cjL.toContinuousLinearEquiv : St5 →L[ℝ] St5).contDiff.comp hW
 
 theorem cjF_mem_radialTest {W : R3 → St5} (hW : W ∈ radialTest) : cjF W ∈ radialTest := by
   obtain ⟨h1, h2, u, p, b, h⟩ := hW
-  refine ⟨contDiff_cjF h1, h2.comp_left (by simp), fun r => conj (u r), fun r => conj (p r),
-    fun r => conj (b r), fun X => ?_⟩
+  refine ⟨contDiff_cjF h1, h2.comp_left (by simp), fun r ↦ conj (u r), fun r ↦ conj (p r),
+    fun r ↦ conj (b r), fun X ↦ ?_⟩
   obtain ⟨e1, e2, e3⟩ := h X
-  refine ⟨fun i => ?_, ?_, ?_⟩ <;> simp [cjF, e1, e2, e3]
+  refine ⟨fun i ↦ ?_, ?_, ?_⟩ <;> simp [cjF, e1, e2, e3]
 
 /-- Conjugation of radial test fields. -/
 def cjRad (W : radialTest) : radialTest := ⟨cjF W, cjF_mem_radialTest W.2⟩
@@ -228,8 +228,8 @@ section Ehrling
 
 theorem tsupport_subset_closedBall_iff {F : Type*} [Zero F] {f : R3 → F} {r : ℝ} :
     tsupport f ⊆ Metric.closedBall 0 r ↔ Function.support f ⊆ Metric.closedBall 0 r :=
-  ⟨fun h => (subset_tsupport f).trans h,
-    fun h => closure_minimal h Metric.isClosed_closedBall⟩
+  ⟨fun h ↦ (subset_tsupport f).trans h,
+    fun h ↦ closure_minimal h Metric.isClosed_closedBall⟩
 
 /-- The radial test fields supported in `B̄(0, r)`. -/
 def testsIn (r : ℝ) : Submodule ℂ radialTest where
@@ -298,18 +298,18 @@ theorem exists_integral_ball_le (p : XPar) (n : ℕ) (R : ℝ) :
         rw [mul_add, ← mul_assoc, inv_mul_cancel₀ hϖ.ne', one_mul]
         nlinarith [inv_pos.2 hϖ]
       exact h1.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
-  refine ⟨c⁻¹ * max 1 p.ϖ⁻¹, by positivity, fun W => ?_⟩
+  refine ⟨c⁻¹ * max 1 p.ϖ⁻¹, by positivity, fun W ↦ ?_⟩
   have hcW := W.2.1.continuous
-  have hi : Integrable (fun X => bracket X ^ p.η * wNormSq ((W : R3 → St5) X)) :=
+  have hi : Integrable (fun X ↦ bracket X ^ p.η * wNormSq ((W : R3 → St5) X)) :=
     ((continuous_bracket_rpow _).mul (by unfold wNormSq; fun_prop)).integrable_of_hasCompactSupport
-      (W.2.2.1.mono fun X hX h0 => hX (by simp [h0, wNormSq]))
-  have hi2 : Integrable (fun X => ‖(W : R3 → St5) X‖ ^ 2) :=
+      (W.2.2.1.mono fun X hX h0 ↦ hX (by simp [h0, wNormSq]))
+  have hi2 : Integrable (fun X ↦ ‖(W : R3 → St5) X‖ ^ 2) :=
     (hcW.norm.pow 2).integrable_of_hasCompactSupport
-      (W.2.2.1.mono fun X hX h0 => hX (by simp [h0]))
+      (W.2.2.1.mono fun X hX h0 ↦ hX (by simp [h0]))
   calc ∫ X in Metric.closedBall 0 R, ‖(W : R3 → St5) X‖ ^ 2
       ≤ ∫ X in Metric.closedBall 0 R, c⁻¹ * (bracket X ^ p.η * wNormSq ((W : R3 → St5) X)) := by
         refine setIntegral_mono_on hi2.integrableOn (hi.const_mul _).integrableOn
-          Metric.isClosed_closedBall.measurableSet fun X hX => ?_
+          Metric.isClosed_closedBall.measurableSet fun X hX ↦ ?_
         have h1 := hw X hX
         have h2 := norm_sq_le_wNormSq ((W : R3 → St5) X)
         have h3 := wNormSq_nonneg ((W : R3 → St5) X)
@@ -319,7 +319,7 @@ theorem exists_integral_ball_le (p : XPar) (n : ℕ) (R : ℝ) :
           _ ≤ bracket X ^ p.η * wNormSq ((W : R3 → St5) X) :=
               mul_le_mul_of_nonneg_left h2 (Real.rpow_pos_of_pos (bracket_pos X) _).le
     _ ≤ ∫ X, c⁻¹ * (bracket X ^ p.η * wNormSq ((W : R3 → St5) X)) :=
-        setIntegral_le_integral (hi.const_mul _) (Filter.Eventually.of_forall fun X =>
+        setIntegral_le_integral (hi.const_mul _) (Filter.Eventually.of_forall fun X ↦
           mul_nonneg (inv_pos.2 hc).le (mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le
             (wNormSq_nonneg _)))
     _ = c⁻¹ * ∫ X, bracket X ^ p.η * wNormSq ((W : R3 → St5) X) := integral_const_mul _ _
@@ -333,13 +333,13 @@ abbrev L2Ball (R : ℝ) := Lp St5 2 (volume.restrict (Metric.closedBall (0 : R3)
 /-- **The localized `L²` map** `X^n_{ℂ,η} → L²(B̄_R)`, the extension of `W ↦ W|_{B̄_R}`. -/
 def restrictBall (p : XPar) (n : ℕ) (R : ℝ) : XC p n →L[ℂ] L2Ball R :=
   let f : PreX p n →ₗ[ℂ] L2Ball R :=
-    { toFun := fun W => (memLp_ball (show radialTest from W) R).toLp _
-      map_add' := fun V W => by
+    { toFun := fun W ↦ (memLp_ball (show radialTest from W) R).toLp _
+      map_add' := fun V W ↦ by
         rw [← MemLp.toLp_add]; rfl
-      map_smul' := fun c W => by
+      map_smul' := fun c W ↦ by
         rw [RingHom.id_apply, ← MemLp.toLp_const_smul]; rfl }
   let h := exists_integral_ball_le p n R
-  (f.mkContinuous (√h.choose) fun W => by
+  (f.mkContinuous (√h.choose) fun W ↦ by
     have h1 := h.choose_spec.2 (show radialTest from W)
     have h2 : ‖W‖ ^ 2 = xNormSq p.φ1 p.η p.ϖ n (show radialTest from W) := by
       rw [← inner_self_eq_norm_sq (𝕜 := ℂ)]
@@ -348,7 +348,7 @@ def restrictBall (p : XPar) (n : ℕ) (R : ℝ) : XC p n →L[ℂ] L2Ball R :=
         ‖((show radialTest from W) : R3 → St5) X‖ ^ 2 := by
       change ‖(memLp_ball (show radialTest from W) R).toLp _‖ ^ 2 = _
       rw [PDEResLib.norm_toLp_two_eq_sqrt_integral, Real.sq_sqrt
-        (integral_nonneg fun _ => sq_nonneg _)]
+        (integral_nonneg fun _ ↦ sq_nonneg _)]
     refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 ?_
     rw [h3, mul_pow, Real.sq_sqrt h.choose_spec.1, h2]
     exact h1).extend UniformSpace.Completion.toComplL
@@ -360,7 +360,7 @@ theorem norm_restrictBall_ofRad_sq (p : XPar) (n : ℕ) (R : ℝ) (W : radialTes
     ContinuousLinearMap.extend_eq _ UniformSpace.Completion.denseRange_coe
       (UniformSpace.Completion.isUniformInducing_coe _) _
   rw [e, PDEResLib.norm_toLp_two_eq_sqrt_integral,
-    Real.sq_sqrt (integral_nonneg fun _ => sq_nonneg _)]
+    Real.sq_sqrt (integral_nonneg fun _ ↦ sq_nonneg _)]
 
 end Ehrling
 
@@ -374,14 +374,14 @@ theorem lap_eq_laplacian {W : R3 → St5} (hW : ContDiff ℝ ∞ W) :
   funext X
   rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis W
     (EuclideanSpace.basisFun (Fin 3) ℝ), lap_eq]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   have hd : Differentiable ℝ (fderiv ℝ W) :=
     (hW.fderiv_right (m := 1) (infty_ge 2)).differentiable one_ne_zero
   rw [iteratedFDeriv_two_apply]
   simp only [EuclideanSpace.basisFun_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
-  rw [show pd i W = fun Y => fderiv ℝ W Y (EuclideanSpace.single i 1) from rfl,
-    show pd i (fun Y => fderiv ℝ W Y (EuclideanSpace.single i 1)) X =
-      fderiv ℝ (fun Y => fderiv ℝ W Y (EuclideanSpace.single i 1)) X
+  rw [show pd i W = fun Y ↦ fderiv ℝ W Y (EuclideanSpace.single i 1) from rfl,
+    show pd i (fun Y ↦ fderiv ℝ W Y (EuclideanSpace.single i 1)) X =
+      fderiv ℝ (fun Y ↦ fderiv ℝ W Y (EuclideanSpace.single i 1)) X
         (EuclideanSpace.single i 1) from rfl,
     fderiv_clm_apply (hd X) (differentiableAt_const _)]
   simp
@@ -393,7 +393,7 @@ theorem laplacian_comp_isometry {F : Type*} [NormedAddCommGroup F] [NormedSpace 
   set v := EuclideanSpace.basisFun (Fin 3) ℝ
   rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis (f ∘ Q) v,
     InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis f (v.map Q)]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   have h := (Q.toContinuousLinearEquiv : R3 →L[ℝ] R3).iteratedFDeriv_comp_right hf x
     (i := 2) (infty_ge 2)
   rw [show (f ∘ Q) = f ∘ (Q.toContinuousLinearEquiv : R3 →L[ℝ] R3) from rfl, h,
@@ -405,14 +405,14 @@ theorem laplacian_comp_isometry {F : Type*} [NormedAddCommGroup F] [NormedSpace 
 theorem laplacian_clm_comp {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (l : F →L[ℝ] G) {W : R3 → F}
     (hW : ContDiff ℝ ∞ W) : Laplacian.laplacian (l ∘ W) = l ∘ Laplacian.laplacian W :=
-  funext fun _ => (hW.contDiffAt.of_le (infty_ge 2)).laplacian_CLM_comp_left
+  funext fun _ ↦ (hW.contDiffAt.of_le (infty_ge 2)).laplacian_CLM_comp_left
 
 /-- The `ℝ`-linear map `v ↦ (f(v_{uᵢ}))ᵢ` (velocity part). -/
 def partUL (f : ℂ →L[ℝ] ℝ) : St5 →L[ℝ] R3 :=
   LinearMap.toContinuousLinearMap
-    { toFun := fun v => WithLp.toLp 2 fun i => f (v (uIdx i))
-      map_add' := fun v w => by ext i; simp
-      map_smul' := fun c v => by
+    { toFun := fun v ↦ WithLp.toLp 2 fun i ↦ f (v (uIdx i))
+      map_add' := fun v w ↦ by ext i; simp
+      map_smul' := fun c v ↦ by
         ext i
         simp only [PiLp.smul_apply, RingHom.id_apply]
         exact f.map_smul c _ }
@@ -428,27 +428,27 @@ theorem isEqv_laplacian {U : R3 → R3} {Pf Bf : R3 → ℝ} (hU : ContDiff ℝ 
   intro Q X
   refine ⟨?_, ?_, ?_⟩
   · rw [← laplacian_comp_isometry Q hU X]
-    have e : U ∘ Q = (Q.toContinuousLinearEquiv : R3 →L[ℝ] R3) ∘ U := funext fun Y => (h Q Y).1
+    have e : U ∘ Q = (Q.toContinuousLinearEquiv : R3 →L[ℝ] R3) ∘ U := funext fun Y ↦ (h Q Y).1
     rw [e, laplacian_clm_comp _ hU]
     rfl
   · rw [← laplacian_comp_isometry Q hP X]
-    have e : Pf ∘ Q = Pf := funext fun Y => (h Q Y).2.1
+    have e : Pf ∘ Q = Pf := funext fun Y ↦ (h Q Y).2.1
     rw [e]
   · rw [← laplacian_comp_isometry Q hB X]
-    have e : Bf ∘ Q = Bf := funext fun Y => (h Q Y).2.2
+    have e : Bf ∘ Q = Bf := funext fun Y ↦ (h Q Y).2.2
     rw [e]
 
 theorem isRadialField_of_parts {V : R3 → St5}
-    (h1 : IsRadT (partU Complex.reCLM V) (fun X => Complex.reCLM (V X 3))
-      (fun X => Complex.reCLM (V X 4)))
-    (h2 : IsRadT (partU Complex.imCLM V) (fun X => Complex.imCLM (V X 3))
-      (fun X => Complex.imCLM (V X 4))) : IsRadialField V := by
+    (h1 : IsRadT (partU Complex.reCLM V) (fun X ↦ Complex.reCLM (V X 3))
+      (fun X ↦ Complex.reCLM (V X 4)))
+    (h2 : IsRadT (partU Complex.imCLM V) (fun X ↦ Complex.imCLM (V X 3))
+      (fun X ↦ Complex.imCLM (V X 4))) : IsRadialField V := by
   obtain ⟨u1, p1, b1, h1⟩ := h1
   obtain ⟨u2, p2, b2, h2⟩ := h2
-  refine ⟨fun ξ => (u1 ξ : ℂ) + Complex.I * u2 ξ, fun ξ => (p1 ξ : ℂ) + Complex.I * p2 ξ,
-    fun ξ => (b1 ξ : ℂ) + Complex.I * b2 ξ, fun X => ⟨fun i => ?_, ?_, ?_⟩⟩
-  · have e1 := congrArg (fun v : R3 => v i) (h1 X).1
-    have e2 := congrArg (fun v : R3 => v i) (h2 X).1
+  refine ⟨fun ξ ↦ (u1 ξ : ℂ) + Complex.I * u2 ξ, fun ξ ↦ (p1 ξ : ℂ) + Complex.I * p2 ξ,
+    fun ξ ↦ (b1 ξ : ℂ) + Complex.I * b2 ξ, fun X ↦ ⟨fun i ↦ ?_, ?_, ?_⟩⟩
+  · have e1 := congrArg (fun v : R3 ↦ v i) (h1 X).1
+    have e2 := congrArg (fun v : R3 ↦ v i) (h2 X).1
     simp only [partU, PiLp.toLp_apply, PiLp.smul_apply, smul_eq_mul, Complex.reCLM_apply,
       Complex.imCLM_apply] at e1 e2
     apply Complex.ext <;> simp [e1, e2] <;> ring
@@ -466,13 +466,13 @@ theorem isRadialField_lap {V : R3 → St5} (hV : ContDiff ℝ ∞ V) (hr : IsRad
     IsRadialField (lap V) := by
   rw [lap_eq_laplacian hV]
   have key : ∀ f : ℂ →L[ℝ] ℝ, IsRadT (partU f (Laplacian.laplacian V))
-      (fun X => f (Laplacian.laplacian V X 3)) (fun X => f (Laplacian.laplacian V X 4)) := by
+      (fun X ↦ f (Laplacian.laplacian V X 3)) (fun X ↦ f (Laplacian.laplacian V X 4)) := by
     intro f
     have e1 : partU f (Laplacian.laplacian V) = Laplacian.laplacian (partU f V) := by
       rw [show partU f V = partUL f ∘ V from rfl, laplacian_clm_comp _ hV]; rfl
-    have e2 : ∀ c, (fun X => f (Laplacian.laplacian V X c)) =
-        Laplacian.laplacian (fun X => f (V X c)) := fun c => by
-      rw [show (fun X => f (V X c)) = compL f c ∘ V from rfl, laplacian_clm_comp _ hV]; rfl
+    have e2 : ∀ c, (fun X ↦ f (Laplacian.laplacian V X c)) =
+        Laplacian.laplacian (fun X ↦ f (V X c)) := fun c ↦ by
+      rw [show (fun X ↦ f (V X c)) = compL f c ∘ V from rfl, laplacian_clm_comp _ hV]; rfl
     rw [e1, e2, e2]
     exact (isEqv_laplacian (contDiff_partU hV) (contDiff_part hV 3) (contDiff_part hV 4)
       (isRadT_part hr f).isEqv).isRadT
@@ -483,7 +483,7 @@ theorem isRealField_lap {V : R3 → St5} (hV : ContDiff ℝ ∞ V) (hr : IsRealF
     IsRealField (lap V) := by
   intro X c
   rw [lap_eq_laplacian hV]
-  have e : compL Complex.imCLM c ∘ V = 0 := funext fun Y => hr Y c
+  have e : compL Complex.imCLM c ∘ V = 0 := funext fun Y ↦ hr Y c
   have := congrFun (laplacian_clm_comp (compL Complex.imCLM c) hV) X
   rw [e] at this
   have h0 : Laplacian.laplacian (0 : R3 → ℝ) X = 0 := by
@@ -503,17 +503,17 @@ theorem isRealField_lapIter (j : ℕ) {V : R3 → St5} (hV : ContDiff ℝ ∞ V)
   | succ j ih => rw [lapIter_succ']; exact isRealField_lap (contDiff_lapIter j hV) ih
 
 theorem isRadialField_smul (σ : ℝ → ℂ) {a : R3 → ℂ} (ha : ∀ X, a X = σ ‖X‖) {V : R3 → St5}
-    (hr : IsRadialField V) : IsRadialField (fun X => a X • V X) := by
+    (hr : IsRadialField V) : IsRadialField (fun X ↦ a X • V X) := by
   simp only [ha]
   obtain ⟨u, p, b, h⟩ := hr
-  refine ⟨fun ξ => σ ξ * u ξ, fun ξ => σ ξ * p ξ, fun ξ => σ ξ * b ξ,
-    fun X => ⟨fun i => ?_, ?_, ?_⟩⟩
+  refine ⟨fun ξ ↦ σ ξ * u ξ, fun ξ ↦ σ ξ * p ξ, fun ξ ↦ σ ξ * b ξ,
+    fun X ↦ ⟨fun i ↦ ?_, ?_, ?_⟩⟩
   · simp [(h X).1 i, mul_assoc]
   · simp [(h X).2.1]
   · simp [(h X).2.2]
 
 theorem isRealField_smul {a : R3 → ℝ} {V : R3 → St5} (hr : IsRealField V) :
-    IsRealField (fun X => ((a X : ℝ) : ℂ) • V X) := by
+    IsRealField (fun X ↦ ((a X : ℝ) : ℂ) • V X) := by
   intro X c
   simp [hr X c]
 
@@ -522,21 +522,21 @@ theorem isRealField_smul {a : R3 → ℝ} {V : R3 → St5} (hr : IsRealField V) 
 theorem integral_wInner_lap_symm {F H : R3 → St5} (hF : ContDiff ℝ ∞ F)
     (hFc : HasCompactSupport F) (hH : ContDiff ℝ ∞ H) (hHc : HasCompactSupport H) :
     ∫ X, wInner (F X) (lap H X) = ∫ X, wInner (lap F X) (H X) := by
-  have h1 := integral_wInner_lap (w := fun _ => (1 : ℝ)) contDiff_const hF hFc hH
-  have h2 := integral_wInner_lap (w := fun _ => (1 : ℝ)) contDiff_const hH hHc hF
-  have h0 : ∀ X, fderiv ℝ (fun _ : R3 => (1 : ℝ)) X = 0 := fun X => fderiv_const_apply _
+  have h1 := integral_wInner_lap (w := fun _ ↦ (1 : ℝ)) contDiff_const hF hFc hH
+  have h2 := integral_wInner_lap (w := fun _ ↦ (1 : ℝ)) contDiff_const hH hHc hF
+  have h0 : ∀ X, fderiv ℝ (fun _ : R3 ↦ (1 : ℝ)) X = 0 := fun X ↦ fderiv_const_apply _
   simp only [Complex.ofReal_one, one_mul, h0] at h1 h2
   simp only [zero_apply, Complex.ofReal_zero, zero_mul,
     Finset.sum_const_zero, integral_zero, sub_zero] at h1 h2
   rw [h1]
-  have e : ∀ X, wInner (lap F X) (H X) = conj (wInner (H X) (lap F X)) := fun X =>
+  have e : ∀ X, wInner (lap F X) (H X) = conj (wInner (H X) (lap F X)) := fun X ↦
     (conj_wInner _ _).symm
   simp_rw [e]
   rw [integral_conj, h2, map_neg, ← integral_conj]
   congr 2
   funext X
   rw [map_sum]
-  exact Finset.sum_congr rfl fun i _ => (conj_wInner _ _).symm
+  exact Finset.sum_congr rfl fun i _ ↦ (conj_wInner _ _).symm
 
 theorem integral_wInner_lapIter_symm (j : ℕ) {F H : R3 → St5} (hF : ContDiff ℝ ∞ F)
     (hFc : HasCompactSupport F) (hH : ContDiff ℝ ∞ H) (hHc : HasCompactSupport H) :
@@ -549,7 +549,7 @@ theorem integral_wInner_lapIter_symm (j : ℕ) {F H : R3 → St5} (hF : ContDiff
     rfl
 
 theorem isRealField_add_smul {V U : R3 → St5} (hV : IsRealField V) (hU : IsRealField U)
-    (c : ℝ) : IsRealField (fun X => V X + (c : ℂ) • U X) := by
+    (c : ℝ) : IsRealField (fun X ↦ V X + (c : ℂ) • U X) := by
   intro X i
   simp [hV X i, hU X i]
 
@@ -584,7 +584,7 @@ theorem exists_Iw_one_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) {k :
   obtain ⟨c, K, hc, hcK⟩ := w.comparable
   set c4 : ℝ := c ^ (4 * k)
   have hc4 : 0 < c4 := pow_pos hc _
-  refine ⟨2 * c4⁻¹ + (|C3| + |C2|) * ϖ⁻¹, by positivity, fun W hW => ?_⟩
+  refine ⟨2 * c4⁻¹ + (|C3| + |C2|) * ϖ⁻¹, by positivity, fun W hW ↦ ?_⟩
   have hB3 := hC3 W hW
   have hB2 := hC2 W hW
   set T := RCLike.re (topInner w.field η (2 * k) W W)
@@ -595,7 +595,7 @@ theorem exists_Iw_one_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) {k :
     simp only [Iw, L, re_l2Inner_self]
     refine integral_mono (integrable_bracket_gradSq hW _ 0) (integrable_of_test
       ((continuous_bracket_rpow _).mul (LinearStability.continuous_wNormSq' hc)) hW.2
-        fun X h0 => by simp [h0, wNormSq]) fun X => ?_
+        fun X h0 ↦ by simp [h0, wNormSq]) fun X ↦ ?_
     simp only [gradSq_zero, CharP.cast_eq_zero, mul_zero, zero_mul, zero_add]
     exact mul_le_mul_of_nonneg_left (norm_sq_le_wNormSq _)
       (Real.rpow_pos_of_pos (bracket_pos X) _).le
@@ -607,10 +607,10 @@ theorem exists_Iw_one_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) {k :
     have hl := contDiff_lapIter k hW.1
     have hlc := hasCompactSupport_lapIter k hW.2
     refine integral_mono (integrable_of_test ((continuous_bracket_rpow _).mul
-      (hl.continuous.norm.pow 2)) hlc fun X h0 => by simp [h0])
+      (hl.continuous.norm.pow 2)) hlc fun X h0 ↦ by simp [h0])
       ((integrable_of_test (((w.contDiff_field'.continuous.pow _).mul
         (continuous_bracket_rpow _)).mul (LinearStability.continuous_wNormSq' hl.continuous)) hlc
-          fun X h0 => by simp [h0, wNormSq]).const_mul _) fun X => ?_
+          fun X h0 ↦ by simp [h0, wNormSq]).const_mul _) fun X ↦ ?_
     have hj := bracket_pos X
     have e : bracket X ^ (2 * ((2 * k : ℕ) : ℝ) * 1 + η) = bracket X ^ (4 * k) * bracket X ^ η := by
       rw [Real.rpow_add hj, ← Real.rpow_natCast]; congr 2; push_cast; ring
@@ -653,18 +653,18 @@ theorem exists_h1_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) {k : ℕ
   obtain ⟨C1, hC10, hC1⟩ := exists_Iw_one_le P w η hk hϖ
   obtain ⟨c1, hc1, hc1b⟩ := exists_le_bracket_rpow (E := R3) (2 * ((1 : ℕ) : ℝ) * 1 + η) r
   obtain ⟨c0, hc0, hc0b⟩ := exists_le_bracket_rpow (E := R3) η r
-  refine ⟨3 * c1⁻¹ * C1 + c0⁻¹ * ϖ⁻¹, by positivity, fun W hW hWs => ⟨?_, ?_⟩⟩
+  refine ⟨3 * c1⁻¹ * C1 + c0⁻¹ * ϖ⁻¹, by positivity, fun W hW hWs ↦ ⟨?_, ?_⟩⟩
   · have hx : xNormSq w.field η ϖ (2 * k) W = RCLike.re (topInner w.field η (2 * k) W W) +
         ϖ * RCLike.re (l2Inner η W W) := re_xInner_two_mul _ _ _ hk _ _
     have hT0 := re_topInner_self_nonneg w.field η (2 * k) W
     have hc := hW.1.continuous
     have hL : ∫ X, ‖W X‖ ^ 2 ≤ c0⁻¹ * RCLike.re (l2Inner η W W) := by
       rw [re_l2Inner_self, ← integral_const_mul]
-      refine integral_mono (integrable_of_test (hc.norm.pow 2) hW.2 fun X h0 => by simp [h0])
+      refine integral_mono (integrable_of_test (hc.norm.pow 2) hW.2 fun X h0 ↦ by simp [h0])
         ((integrable_of_test ((continuous_bracket_rpow _).mul
             (LinearStability.continuous_wNormSq' hc))
             hW.2
-          fun X h0 => by simp [h0, wNormSq]).const_mul _) fun X => ?_
+          fun X h0 ↦ by simp [h0, wNormSq]).const_mul _) fun X ↦ ?_
       by_cases hX : X ∈ tsupport W
       · have h1 := hc0b X (mem_closedBall_zero_iff.1 (hWs hX))
         rw [le_inv_mul_iff₀ hc0]
@@ -687,7 +687,7 @@ theorem exists_h1_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) {k : ℕ
       rw [Iw, ← integral_const_mul]
       refine integral_mono (PDEResLib.integrable_norm_sq_of_hasCompactSupport
         (hW.1.continuous_fderiv (by simp)) (hW.2.fderiv (𝕜 := ℝ)))
-        ((integrable_bracket_gradSq hW _ 1).const_mul _) fun X => ?_
+        ((integrable_bracket_gradSq hW _ 1).const_mul _) fun X ↦ ?_
       by_cases hX : X ∈ tsupport W
       · have h1 := hc1b X (mem_closedBall_zero_iff.1 (hWs hX))
         have h2 := norm_fderiv_sq_le_gradSq W X

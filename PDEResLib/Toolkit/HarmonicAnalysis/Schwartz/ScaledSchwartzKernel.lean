@@ -48,7 +48,7 @@ theorem fourier_fourierInv_apply (m : 𝓢(V, ℂ)) (ξ : V) :
 theorem fourier_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (ξ : V) :
     𝓕 (scaledKernel m hN : V → ℂ) ξ = m (N⁻¹ • ξ) := by
   have hfun : (scaledKernel m hN : V → ℂ) =
-      fun x => ((N ^ Module.finrank ℝ V : ℝ) : ℂ) • (fun y => (𝓕⁻ m : 𝓢(V, ℂ)) (N • y)) x := by
+      fun x ↦ ((N ^ Module.finrank ℝ V : ℝ) : ℂ) • (fun y ↦ (𝓕⁻ m : 𝓢(V, ℂ)) (N • y)) x := by
     funext x
     rw [scaledKernel_apply, smul_eq_mul]
   rw [hfun, fourier_const_smul_apply,
@@ -72,19 +72,19 @@ theorem eLpNorm_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (s : ℝ�
   set t := (1 / s).toReal with ht
   have ht0 : 0 ≤ t := ENNReal.toReal_nonneg
   have hNd : 0 < N ^ d := pow_pos hN d
-  have hfun : (scaledKernel m hN : V → ℂ) = ((N ^ d : ℝ) : ℂ) • fun x => K (N • x) := by
+  have hfun : (scaledKernel m hN : V → ℂ) = ((N ^ d : ℝ) : ℂ) • fun x ↦ K (N • x) := by
     funext x
     rw [Pi.smul_apply, smul_eq_mul, scaledKernel_apply]
   have hKc : Continuous K := (𝓕⁻ m : 𝓢(V, ℂ)).continuous
-  have hdil : eLpNorm (fun x => K (N • x)) s volume =
+  have hdil : eLpNorm (fun x ↦ K (N • x)) s volume =
       ENNReal.ofReal ((N ^ d)⁻¹) ^ t * eLpNorm K s volume := by
-    have h1 : eLpNorm (fun x => K (N • x)) s volume =
-        eLpNorm (YoungConvolution.dilate N fun x => ‖K x‖) s volume := by
-      rw [← eLpNorm_norm _ (show AEStronglyMeasurable (fun x => K (N • x)) volume from
+    have h1 : eLpNorm (fun x ↦ K (N • x)) s volume =
+        eLpNorm (YoungConvolution.dilate N fun x ↦ ‖K x‖) s volume := by
+      rw [← eLpNorm_norm _ (show AEStronglyMeasurable (fun x ↦ K (N • x)) volume from
         (hKc.comp (continuous_const.smul continuous_id)).aestronglyMeasurable)]
       rfl
-    rw [h1, YoungConvolution.eLpNorm_dilate volume hN (g := fun x => ‖K x‖)
-      (by fun_prop : Continuous fun x => ‖K x‖).aestronglyMeasurable, eLpNorm_norm _ hKc.aestronglyMeasurable]
+    rw [h1, YoungConvolution.eLpNorm_dilate volume hN (g := fun x ↦ ‖K x‖)
+      (by fun_prop : Continuous fun x ↦ ‖K x‖).aestronglyMeasurable, eLpNorm_norm _ hKc.aestronglyMeasurable]
   rw [hfun, eLpNorm_const_smul, hdil, ← mul_assoc]
   congr 1
   rw [← ofReal_norm, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hNd,
@@ -96,14 +96,14 @@ theorem eLpNorm_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (s : ℝ�
 
 /-- Nonnegative power moments of a Schwartz function belong to every `L^s`, `s ≠ 0`. -/
 theorem memLp_norm_rpow_mul_norm_schwartz (f : 𝓢(V, ℂ)) {s : ℝ≥0∞} (hs : s ≠ 0) {a : ℝ}
-    (ha : 0 ≤ a) : MemLp (fun x => ‖x‖ ^ a * ‖f x‖) s volume := by
-  let b : V → ℂ := fun x => (((1 + ‖x‖ ^ 2) ^ (a / 2) : ℝ) : ℂ)
+    (ha : 0 ≤ a) : MemLp (fun x ↦ ‖x‖ ^ a * ‖f x‖) s volume := by
+  let b : V → ℂ := fun x ↦ (((1 + ‖x‖ ^ 2) ^ (a / 2) : ℝ) : ℂ)
   have hb : b.HasTemperateGrowth :=
     Function.HasTemperateGrowth.comp Complex.ofRealCLM.hasTemperateGrowth
       (Function.hasTemperateGrowth_one_add_norm_sq_rpow V (a / 2))
   let g : 𝓢(V, ℂ) := SchwartzMap.smulLeftCLM ℂ b f
   refine (g.memLp s hs volume).norm.mono'
-    (AEStronglyMeasurable.congr (g := fun x => ‖x‖ ^ a * ‖f x‖) (((measurable_norm.pow_const a).mul f.continuous.norm.measurable).aestronglyMeasurable) (Filter.Eventually.of_forall fun _ => rfl)) ?_
+    (AEStronglyMeasurable.congr (g := fun x ↦ ‖x‖ ^ a * ‖f x‖) (((measurable_norm.pow_const a).mul f.continuous.norm.measurable).aestronglyMeasurable) (Filter.Eventually.of_forall fun _ ↦ rfl)) ?_
   filter_upwards with x
   rw [Real.norm_of_nonneg (mul_nonneg (Real.rpow_nonneg (norm_nonneg _) _) (norm_nonneg _)),
     show g x = b x • f x from SchwartzMap.smulLeftCLM_apply_apply hb f x,
@@ -121,14 +121,14 @@ theorem memLp_norm_rpow_mul_norm_schwartz (f : 𝓢(V, ℂ)) {s : ℝ≥0∞} (h
 /-- Exact scaling of the `L^s` norm of `‖x‖^a K_N(x)`. -/
 theorem eLpNorm_norm_rpow_mul_norm_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ}
     (hN : 0 < N) (s : ℝ≥0∞) (a : ℝ) :
-    eLpNorm (fun x => ‖x‖ ^ a * ‖scaledKernel m hN x‖) s volume =
+    eLpNorm (fun x ↦ ‖x‖ ^ a * ‖scaledKernel m hN x‖) s volume =
       ENNReal.ofReal (N ^ ((Module.finrank ℝ V : ℝ) * (1 - (1 / s).toReal) - a)) *
-        eLpNorm (fun x => ‖x‖ ^ a * ‖(𝓕⁻ m : 𝓢(V, ℂ)) x‖) s volume := by
+        eLpNorm (fun x ↦ ‖x‖ ^ a * ‖(𝓕⁻ m : 𝓢(V, ℂ)) x‖) s volume := by
   let d := Module.finrank ℝ V
-  let g : V → ℝ := fun x => ‖x‖ ^ a * ‖(𝓕⁻ m : 𝓢(V, ℂ)) x‖
+  let g : V → ℝ := fun x ↦ ‖x‖ ^ a * ‖(𝓕⁻ m : 𝓢(V, ℂ)) x‖
   have hg : Measurable g :=
     (measurable_norm.pow_const a).mul (𝓕⁻ m : 𝓢(V, ℂ)).continuous.norm.measurable
-  have hfun : (fun x => ‖x‖ ^ a * ‖scaledKernel m hN x‖) =
+  have hfun : (fun x ↦ ‖x‖ ^ a * ‖scaledKernel m hN x‖) =
       N ^ ((d : ℝ) - a) • YoungConvolution.dilate N g := by
     funext x
     simp only [g, d, Pi.smul_apply, smul_eq_mul, YoungConvolution.dilate, scaledKernel_apply,
@@ -191,7 +191,7 @@ theorem convolution_scaledKernel_eq_of_mul_eq {m₁ m₂ : 𝓢(V, ℂ)} (h : �
   have hg_cont : Continuous g := by
     refine BddAbove.continuous_convolution_right_of_integrable (ContinuousLinearMap.mul ℂ ℂ) ?_
       K₁.integrable K₂.continuous
-    exact ⟨SchwartzMap.seminorm ℝ 0 0 K₂, fun x ⟨y, hy⟩ => hy ▸ norm_le_seminorm ℝ K₂ y⟩
+    exact ⟨SchwartzMap.seminorm ℝ 0 0 K₂, fun x ⟨y, hy⟩ ↦ hy ▸ norm_le_seminorm ℝ K₂ y⟩
   have hg_int : Integrable g := K₁.integrable.integrable_convolution _ K₂.integrable
   have hFg : 𝓕 g = 𝓕 (K₂ : V → ℂ) := by
     funext ξ

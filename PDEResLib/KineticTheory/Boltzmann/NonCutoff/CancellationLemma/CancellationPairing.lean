@@ -29,13 +29,13 @@ theorem integral_cancellation_convolution_mul_eq {d : ℕ}
   have hF : (F : Vel d → ℂ) = 𝓕⁻ (f : Vel d → ℂ) := SchwartzMap.fourierInv_coe _
   have hInv : 𝓕 (F : Vel d → ℂ) = f := by
     rw [← SchwartzMap.fourier_coe]
-    exact congrArg (fun u : 𝓢(Vel d, ℂ) => (u : Vel d → ℂ))
+    exact congrArg (fun u : 𝓢(Vel d, ℂ) ↦ (u : Vel d → ℂ))
       (FourierTransform.fourier_fourierInv_eq f)
   calc
     _ = ∫ ξ, 𝓕 Q ξ * F ξ := by
       rw [FourierL2.integral_fourier_mul_eq hQ F.integrable, hInv]
     _ = _ := by
-      refine integral_congr_ae (ae_of_all _ fun ξ => ?_)
+      refine integral_congr_ae (ae_of_all _ fun ξ ↦ ?_)
       change 𝓕 (S ⋆[ContinuousLinearMap.mul ℂ ℂ] g) ξ * F ξ = _
       rw [Real.fourier_mul_convolution_eq hS hg ξ, hF]
 
@@ -44,10 +44,10 @@ integral of Fourier contraction differences. -/
 theorem HasAngularTailBound.integral_cancellationKernel_convolution_mul_eq
     {d : ℕ} {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0} (h : HasAngularTailBound K s C)
     {ε : ℝ} (hε : 0 < ε) (hεπ : ε < Real.pi / 2)
-    (φ : ℝ → ℝ) (hφ : Measurable φ) (hΦ : Integrable (fun z : Vel d => (φ ‖z‖ : ℂ)))
+    (φ : ℝ → ℝ) (hφ : Measurable φ) (hΦ : Integrable (fun z : Vel d ↦ (φ ‖z‖ : ℂ)))
     {g : Vel d → ℂ} (hg : Integrable g) (f : 𝓢(Vel d, ℂ)) :
-    let S : Vel d → ℂ := fun z => (cancellationKernel d (fun u t => φ u * K.ang t) ε ‖z‖ : ℂ)
-    let Φ : Vel d → ℂ := fun z => (φ ‖z‖ : ℂ)
+    let S : Vel d → ℂ := fun z ↦ (cancellationKernel d (fun u t ↦ φ u * K.ang t) ε ‖z‖ : ℂ)
+    let Φ : Vel d → ℂ := fun z ↦ (φ ‖z‖ : ℂ)
     (∫ v, (S ⋆[ContinuousLinearMap.mul ℂ ℂ] g) v * f v) =
       ∫ ξ, ((UnitSphereArea.unitSphereArea (d - 1) : ℂ) * (∫ θ in Ioc ε (Real.pi / 2),
         (Real.sin θ ^ (d - 2) * K.ang (Real.cos θ)) •
@@ -56,7 +56,7 @@ theorem HasAngularTailBound.integral_cancellationKernel_convolution_mul_eq
   have hS : Integrable S := h.integrable_cancellationKernel hε hεπ φ hφ hΦ
   change (∫ v, (S ⋆[ContinuousLinearMap.mul ℂ ℂ] g) v * f v) = _
   rw [integral_cancellation_convolution_mul_eq hS hg f]
-  refine integral_congr_ae (ae_of_all _ fun ξ => ?_)
+  refine integral_congr_ae (ae_of_all _ fun ξ ↦ ?_)
   have hsymbol := h.fourier_cancellationKernel_apply hε hεπ φ hφ hΦ ξ
   change 𝓕 S ξ = _ at hsymbol
   dsimp only
@@ -70,13 +70,13 @@ theorem integral_cutoff_productDifference_eq_cancellationKernel
     (hb : Measurable K.ang) {ε : ℝ} (hε : 0 ≤ ε)
     (φ : ℝ → ℝ) (hφ : Measurable φ) (vs : Vel d) {p : Vel d → ℝ} (hp : Measurable p) :
     let μ := (volume : Measure (Vel d)).prod (sphereMeasure d)
-    let W := fun x : Vel d × sphere (0 : Vel d) 1 =>
+    let W := fun x : Vel d × sphere (0 : Vel d) 1 ↦
       φ ‖x.1 - vs‖ * (K.angularTruncation ε).ang (⟪x.1 - vs, x.2⟫ / ‖x.1 - vs‖)
-    Integrable (fun x => W x * p (postVel x.1 vs x.2)) μ →
-    Integrable (fun x => W x * p x.1) μ →
+    Integrable (fun x ↦ W x * p (postVel x.1 vs x.2)) μ →
+    Integrable (fun x ↦ W x * p x.1) μ →
       (∫ v, ∫ σ : sphere (0 : Vel d) 1, W (v, σ) * (p (postVel v vs σ) - p v)
           ∂sphereMeasure d) =
-        ∫ v, p v * cancellationKernel d (fun u t => φ u * K.ang t) ε ‖v - vs‖ := by
+        ∫ v, p v * cancellationKernel d (fun u t ↦ φ u * K.ang t) ε ‖v - vs‖ := by
   intro μ W hgain hloss
   let B (u t : ℝ) := if t < 0 then 0 else φ u * K.ang t
   have hB : Measurable (Function.uncurry B) :=
@@ -96,11 +96,11 @@ theorem integral_cutoff_productDifference_eq_cancellationKernel
     simp only [angularTruncation, CollisionKernel.angularTruncation, hguard]
     split_ifs <;> simp
   have he := integral_angularTruncation_postVel_sub_eq hd hB hforward hε hp vs
-    (hgain.congr (ae_of_all _ fun x => by dsimp only; rw [hW x.1 x.2]))
-    (hloss.congr (ae_of_all _ fun x => by dsimp only; rw [hW x.1 x.2]))
+    (hgain.congr (ae_of_all _ fun x ↦ by dsimp only; rw [hW x.1 x.2]))
+    (hloss.congr (ae_of_all _ fun x ↦ by dsimp only; rw [hW x.1 x.2]))
   simp_rw [hW] at he
   refine he.trans ?_
-  refine integral_congr_ae (ae_of_all _ fun v => ?_)
+  refine integral_congr_ae (ae_of_all _ fun v ↦ ?_)
   dsimp only
   congr 1
   unfold cancellationKernel
@@ -116,10 +116,10 @@ profile and the angularly truncated kernel at fixed partner velocity. -/
 theorem HasAngularTailBound.integrable_cutoff_mul_bounded
     {d : ℕ} {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hd : 2 ≤ d) {ε : ℝ} (hε : 0 < ε)
-    {φ : ℝ → ℝ} (hφ : Measurable φ) (hΦ : Integrable (fun z : Vel d => (φ ‖z‖ : ℂ)))
+    {φ : ℝ → ℝ} (hφ : Measurable φ) (hΦ : Integrable (fun z : Vel d ↦ (φ ‖z‖ : ℂ)))
     (vs : Vel d) {p : Vel d × sphere (0 : Vel d) 1 → ℝ} (hp : Measurable p)
     {M : ℝ} (hM : ∀ x, |p x| ≤ M) :
-    Integrable (fun x : Vel d × sphere (0 : Vel d) 1 =>
+    Integrable (fun x : Vel d × sphere (0 : Vel d) 1 ↦
       φ ‖x.1 - vs‖ * (K.angularTruncation ε).ang (⟪x.1 - vs, x.2⟫ / ‖x.1 - vs‖) * p x)
       ((volume : Measure (Vel d)).prod (sphereMeasure d)) := by
   let X := Vel d × sphere (0 : Vel d) 1
@@ -130,13 +130,13 @@ theorem HasAngularTailBound.integrable_cutoff_mul_bounded
   have hB : Measurable B :=
     (K.measurable_angularTruncation_ang h.measurable_ang ε).comp (by fun_prop)
   have hΦm : Measurable Φ := hφ.comp (by fun_prop)
-  have hΦi : Integrable (fun v => ‖Φ v‖) := by
+  have hΦi : Integrable (fun v ↦ ‖Φ v‖) := by
     simpa only [Φ, Complex.norm_real] using hΦ.norm.comp_sub_right vs
   have hW : Measurable W := ((hΦm.comp measurable_fst).mul hB).mul hp
   refine ⟨hW.aestronglyMeasurable, ?_⟩
   change HasFiniteIntegral W (volume.prod (sphereMeasure d))
   rw [hasFiniteIntegral_iff_norm]
-  have hnorm : AEMeasurable (Function.uncurry fun v σ => ENNReal.ofReal ‖W (v, σ)‖)
+  have hnorm : AEMeasurable (Function.uncurry fun v σ ↦ ENNReal.ofReal ‖W (v, σ)‖)
       (volume.prod (sphereMeasure d)) := hW.norm.ennreal_ofReal.aemeasurable
   rw [← lintegral_lintegral hnorm]
   have hsmall : ∀ᵐ v : Vel d ∂volume, ∫⁻ σ, ENNReal.ofReal (B (v, σ)) ∂sphereMeasure d ≤ A := by
@@ -178,13 +178,13 @@ theorem HasAngularTailBound.integral_cutoff_productDifference_eq_fourier
     {d : ℕ} {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0} (h : HasAngularTailBound K s C)
     (hforward : IsForwardSupported K) (hd : 2 ≤ d)
     {ε : ℝ} (hε : 0 < ε) (hεπ : ε < Real.pi / 2)
-    (φ : ℝ → ℝ) (hφ : Measurable φ) (hΦ : Integrable (fun z : Vel d => (φ ‖z‖ : ℂ)))
+    (φ : ℝ → ℝ) (hφ : Measurable φ) (hΦ : Integrable (fun z : Vel d ↦ (φ ‖z‖ : ℂ)))
     {g p : Vel d → ℝ} (hg : Integrable g) (hp : Measurable p)
     (P : 𝓢(Vel d, ℂ)) (hP : ∀ v, P v = (p v : ℂ)) :
-    let W := fun (vs : Vel d) (x : Vel d × sphere (0 : Vel d) 1) =>
+    let W := fun (vs : Vel d) (x : Vel d × sphere (0 : Vel d) 1) ↦
       φ ‖x.1 - vs‖ * (K.angularTruncation ε).ang (⟪x.1 - vs, x.2⟫ / ‖x.1 - vs‖)
-    let Φ : Vel d → ℂ := fun z => (φ ‖z‖ : ℂ)
-    let G : Vel d → ℂ := fun v => (g v : ℂ)
+    let Φ : Vel d → ℂ := fun z ↦ (φ ‖z‖ : ℂ)
+    let G : Vel d → ℂ := fun v ↦ (g v : ℂ)
     (↑(∫ vs, g vs * ∫ v, ∫ σ : sphere (0 : Vel d) 1,
         W vs (v, σ) * (p (postVel v vs σ) - p v) ∂sphereMeasure d) : ℂ) =
       ∫ ξ, ((UnitSphereArea.unitSphereArea (d - 1) : ℂ) * (∫ θ in Ioc ε (Real.pi / 2),
@@ -197,39 +197,39 @@ theorem HasAngularTailBound.integral_cutoff_productDifference_eq_fourier
     rwa [hP, Complex.norm_real, Real.norm_eq_abs] at hnorm
   let μ := (volume : Measure (Vel d)).prod (sphereMeasure d)
   have hW (vs : Vel d) :
-      Integrable (fun x => W vs x * p (postVel x.1 vs x.2)) μ ∧
-        Integrable (fun x => W vs x * p x.1) μ := by
-    have hpost : Measurable (fun x : Vel d × sphere (0 : Vel d) 1 => postVel x.1 vs x.2) := by
+      Integrable (fun x ↦ W vs x * p (postVel x.1 vs x.2)) μ ∧
+        Integrable (fun x ↦ W vs x * p x.1) μ := by
+    have hpost : Measurable (fun x : Vel d × sphere (0 : Vel d) 1 ↦ postVel x.1 vs x.2) := by
       unfold postVel
       fun_prop
-    exact ⟨h.integrable_cutoff_mul_bounded hd hε hφ hΦ vs (hp.comp hpost) (fun _ => hM _),
-      h.integrable_cutoff_mul_bounded hd hε hφ hΦ vs (hp.comp measurable_fst) (fun _ => hM _)⟩
-  let S₀ (z : Vel d) := cancellationKernel d (fun u t => φ u * K.ang t) ε ‖z‖
+    exact ⟨h.integrable_cutoff_mul_bounded hd hε hφ hΦ vs (hp.comp hpost) (fun _ ↦ hM _),
+      h.integrable_cutoff_mul_bounded hd hε hφ hΦ vs (hp.comp measurable_fst) (fun _ ↦ hM _)⟩
+  let S₀ (z : Vel d) := cancellationKernel d (fun u t ↦ φ u * K.ang t) ε ‖z‖
   let S (z : Vel d) : ℂ := ↑(S₀ z)
   have hS : Integrable S := h.integrable_cancellationKernel hε hεπ φ hφ hΦ
   have hG : Integrable G := by
     exact Complex.ofRealCLM.integrable_comp hg
   rw [← h.integral_cancellationKernel_convolution_mul_eq hε hεπ φ hφ hΦ hG P]
   change _ = ∫ v, (S ⋆[ContinuousLinearMap.mul ℂ ℂ] G) v * P v
-  have hterm : Integrable (fun x : Vel d × Vel d => G x.2 * S (x.1 - x.2) * P x.1)
+  have hterm : Integrable (fun x : Vel d × Vel d ↦ G x.2 * S (x.1 - x.2) * P x.1)
       (volume.prod volume) := by
     have hi := hG.convolution_integrand (ContinuousLinearMap.mul ℂ ℂ) hS
     have hb : ∀ᵐ x : Vel d × Vel d ∂(volume.prod volume), ‖P x.1‖ ≤ M :=
-      ae_of_all _ fun x => by
+      ae_of_all _ fun x ↦ by
         rw [hP, Complex.norm_real, Real.norm_eq_abs]
         exact hM _
-    exact hi.mul_bdd (g := fun x : Vel d × Vel d => P x.1)
+    exact hi.mul_bdd (g := fun x : Vel d × Vel d ↦ P x.1)
       (P.continuous.measurable.comp measurable_fst).aestronglyMeasurable hb
   calc
     _ = ∫ vs, ∫ v, G vs * S (v - vs) * P v := by
       rw [← integral_complex_ofReal]
-      refine integral_congr_ae (ae_of_all _ fun vs => ?_)
+      refine integral_congr_ae (ae_of_all _ fun vs ↦ ?_)
       obtain ⟨hgain, hloss⟩ := hW vs
       have hv := integral_cutoff_productDifference_eq_cancellationKernel hd hforward
         h.measurable_ang hε.le φ hφ vs hp hgain hloss
       dsimp only at hv ⊢
       rw [hv, Complex.ofReal_mul, ← integral_complex_ofReal, ← integral_const_mul]
-      refine integral_congr_ae (ae_of_all _ fun v => ?_)
+      refine integral_congr_ae (ae_of_all _ fun v ↦ ?_)
       dsimp only
       rw [hP, Complex.ofReal_mul]
       simp only [G, S, S₀]
@@ -237,12 +237,12 @@ theorem HasAngularTailBound.integral_cutoff_productDifference_eq_fourier
     _ = ∫ v, ∫ vs, G vs * S (v - vs) * P v := by
       exact (integral_integral_swap hterm).symm
     _ = _ := by
-      refine integral_congr_ae (ae_of_all _ fun v => ?_)
+      refine integral_congr_ae (ae_of_all _ fun v ↦ ?_)
       dsimp only
       rw [integral_mul_const]
       congr 1
       rw [← (volume.measurePreserving_sub_left v).integral_comp
-        (MeasurableEquiv.subLeft v).measurableEmbedding (fun z => G z * S (v - z))]
+        (MeasurableEquiv.subLeft v).measurableEmbedding (fun z ↦ G z * S (v - z))]
       simp [convolution_def, mul_comm]
 
 end KineticTheory.Boltzmann.NonCutoff

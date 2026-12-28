@@ -55,7 +55,7 @@ theorem hasCompactSupport_mollify (m : ℕ) {v : EuclideanSpace ℝ (Fin n) → 
 `∂_e (ρₘ ⋆ g) = ρₘ ⋆ ∂_e g`. -/
 theorem fderiv_mollify_apply (m : ℕ) {g : EuclideanSpace ℝ (Fin n) → ℝ} (hg : ContDiff ℝ 1 g)
     (hgc : HasCompactSupport g) (x e : EuclideanSpace ℝ (Fin n)) :
-    fderiv ℝ (mollify m g) x e = mollify m (fun a => fderiv ℝ g a e) x := by
+    fderiv ℝ (mollify m g) x e = mollify m (fun a ↦ fderiv ℝ g a e) x := by
   have hρ : LocallyIntegrable
       ((PDEResLib.bumpOfRadius (EuclideanSpace ℝ (Fin n)) (1 / ((m : ℝ) + 1))).normed volume)
       volume :=
@@ -67,12 +67,12 @@ theorem fderiv_mollify_apply (m : ℕ) {g : EuclideanSpace ℝ (Fin n) → ℝ} 
 
 /-- `∂ⱼ v` of a `C²_c` function is `C¹_c`. -/
 theorem contDiff_coordDeriv {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContDiff ℝ 2 v) (j : Fin n) :
-    ContDiff ℝ 1 (fun a => fderiv ℝ v a (EuclideanSpace.single j 1)) :=
+    ContDiff ℝ 1 (fun a ↦ fderiv ℝ v a (EuclideanSpace.single j 1)) :=
   (hv.fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
 
 theorem hasCompactSupport_coordDeriv {v : EuclideanSpace ℝ (Fin n) → ℝ} (hvc : HasCompactSupport v)
-    (j : Fin n) : HasCompactSupport (fun a => fderiv ℝ v a (EuclideanSpace.single j 1)) :=
-  (hvc.fderiv ℝ).comp_left (g := fun L : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ =>
+    (j : Fin n) : HasCompactSupport (fun a ↦ fderiv ℝ v a (EuclideanSpace.single j 1)) :=
+  (hvc.fderiv ℝ).comp_left (g := fun L : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ ↦
     L (EuclideanSpace.single j 1)) rfl
 
 theorem continuous_coordHessian {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContDiff ℝ 2 v)
@@ -85,7 +85,7 @@ theorem hasCompactSupport_coordHessian {v : EuclideanSpace ℝ (Fin n) → ℝ}
 
 theorem continuous_laplacianCoord {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContDiff ℝ 2 v) :
     Continuous (laplacianCoord v) :=
-  continuous_finsetSum _ fun k _ => continuous_coordHessian hv k k
+  continuous_finsetSum _ fun k _ ↦ continuous_coordHessian hv k k
 
 /-- **The Hessian of a mollification is the mollification of the Hessian** (`v ∈ C²_c`). -/
 theorem coordHessian_mollify (m : ℕ) {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContDiff ℝ 2 v)
@@ -93,9 +93,9 @@ theorem coordHessian_mollify (m : ℕ) {v : EuclideanSpace ℝ (Fin n) → ℝ} 
     coordHessian (mollify m v) i j = mollify m (coordHessian v i j) := by
   funext x
   unfold coordHessian
-  have h1 : (fun y => fderiv ℝ (mollify m v) y (EuclideanSpace.single j 1)) =
-      mollify m (fun a => fderiv ℝ v a (EuclideanSpace.single j 1)) :=
-    funext fun y => fderiv_mollify_apply m (hv.of_le one_le_two) hvc y _
+  have h1 : (fun y ↦ fderiv ℝ (mollify m v) y (EuclideanSpace.single j 1)) =
+      mollify m (fun a ↦ fderiv ℝ v a (EuclideanSpace.single j 1)) :=
+    funext fun y ↦ fderiv_mollify_apply m (hv.of_le one_le_two) hvc y _
   rw [h1, fderiv_mollify_apply m (contDiff_coordDeriv hv j) (hasCompactSupport_coordDeriv hvc j)]
 
 /-! ### Convergence of mollifications in `L^p` -/
@@ -103,18 +103,18 @@ theorem coordHessian_mollify (m : ℕ) {v : EuclideanSpace ℝ (Fin n) → ℝ} 
 /-- `‖ρₘ ⋆ f − f‖_{L^p} → 0` for `f ∈ L^p`, `1 ≤ p < ∞`. -/
 theorem tendsto_eLpNorm_mollify_sub {f : EuclideanSpace ℝ (Fin n) → ℝ} {p : ℝ≥0∞}
     (hf : MemLp f p volume) (hp1 : 1 ≤ p) (hpt : p ≠ ⊤) :
-    Tendsto (fun m => eLpNorm (fun x => mollify m f x - f x) p volume) atTop (𝓝 0) :=
+    Tendsto (fun m ↦ eLpNorm (fun x ↦ mollify m f x - f x) p volume) atTop (𝓝 0) :=
   PDEResLib.tendsto_eLpNorm_normed_convolution_sub
     ((PDEResLib.tendsto_bumpOfRadius_rOut (EuclideanSpace ℝ (Fin n))).comp (tendsto_nhdsWithin_iff.2
       ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ => Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)) hp1 hpt hf
+        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)) hp1 hpt hf
 
 /-! ### Real functions as complex Schwartz functions -/
 
 /-- `∂_e (ℝ ↪ ℂ ∘ g) = ℝ ↪ ℂ ∘ ∂_e g` for differentiable `g`. -/
 theorem fderiv_ofReal_comp_apply {g : EuclideanSpace ℝ (Fin n) → ℝ} (hg : Differentiable ℝ g)
     (x e : EuclideanSpace ℝ (Fin n)) :
-    fderiv ℝ (fun y => ((g y : ℝ) : ℂ)) x e = ((fderiv ℝ g x e : ℝ) : ℂ) := by
+    fderiv ℝ (fun y ↦ ((g y : ℝ) : ℂ)) x e = ((fderiv ℝ g x e : ℝ) : ℂ) := by
   have h := (Complex.ofRealCLM.hasFDerivAt.comp x (hg x).hasFDerivAt).fderiv
   change fderiv ℝ (Complex.ofRealCLM ∘ g) x e = _
   rw [h]
@@ -122,19 +122,19 @@ theorem fderiv_ofReal_comp_apply {g : EuclideanSpace ℝ (Fin n) → ℝ} (hg : 
 
 /-- `‖ℝ ↪ ℂ ∘ g‖_{L^p} = ‖g‖_{L^p}`. -/
 theorem eLpNorm_ofReal_comp (g : EuclideanSpace ℝ (Fin n) → ℝ) (p : ℝ≥0∞) :
-    eLpNorm (fun x => ((g x : ℝ) : ℂ)) p volume = eLpNorm g p volume :=
+    eLpNorm (fun x ↦ ((g x : ℝ) : ℂ)) p volume = eLpNorm g p volume :=
   PDEResLib.eLpNorm_congr_norm_ae_of_iff
     Complex.isometry_ofReal.isEmbedding.aestronglyMeasurable_comp_iff
-    (Eventually.of_forall fun x => by simp)
+    (Eventually.of_forall fun x ↦ by simp)
 
 /-- The coordinate Hessian commutes with `ℝ ↪ ℂ` for `C²` functions. -/
 theorem coordHessian_ofReal_comp {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContDiff ℝ 2 v)
     (i j : Fin n) (x : EuclideanSpace ℝ (Fin n)) :
-    fderiv ℝ (fun y => fderiv ℝ (fun z => ((v z : ℝ) : ℂ)) y (EuclideanSpace.single j 1)) x
+    fderiv ℝ (fun y ↦ fderiv ℝ (fun z ↦ ((v z : ℝ) : ℂ)) y (EuclideanSpace.single j 1)) x
         (EuclideanSpace.single i 1) = ((coordHessian v i j x : ℝ) : ℂ) := by
-  have h1 : (fun y => fderiv ℝ (fun z => ((v z : ℝ) : ℂ)) y (EuclideanSpace.single j 1)) =
-      fun y => ((fderiv ℝ v y (EuclideanSpace.single j 1) : ℝ) : ℂ) :=
-    funext fun y => fderiv_ofReal_comp_apply (hv.differentiable (by norm_num)) y _
+  have h1 : (fun y ↦ fderiv ℝ (fun z ↦ ((v z : ℝ) : ℂ)) y (EuclideanSpace.single j 1)) =
+      fun y ↦ ((fderiv ℝ v y (EuclideanSpace.single j 1) : ℝ) : ℂ) :=
+    funext fun y ↦ fderiv_ofReal_comp_apply (hv.differentiable (by norm_num)) y _
   rw [h1, fderiv_ofReal_comp_apply ((contDiff_coordDeriv hv j).differentiable one_ne_zero)]
   rfl
 
@@ -152,31 +152,31 @@ theorem eLpNorm_coordHessian_le_of_schwartz {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hp
     eLpNorm (coordHessian v i j) p volume ≤
       ENNReal.ofReal C * eLpNorm (laplacianCoord v) p volume := by
   -- the mollifications `vₘ` and their Schwartz complexifications `uₘ`
-  have hvm : ∀ m, ContDiff ℝ ∞ (mollify m v) := fun m => contDiff_mollify m hv.continuous
-  have hvmc : ∀ m, HasCompactSupport (mollify m v) := fun m => hasCompactSupport_mollify m hvc
-  have hvm2 : ∀ m, ContDiff ℝ 2 (mollify m v) := fun m =>
+  have hvm : ∀ m, ContDiff ℝ ∞ (mollify m v) := fun m ↦ contDiff_mollify m hv.continuous
+  have hvmc : ∀ m, HasCompactSupport (mollify m v) := fun m ↦ hasCompactSupport_mollify m hvc
+  have hvm2 : ∀ m, ContDiff ℝ 2 (mollify m v) := fun m ↦
     (hvm m).of_le (WithTop.coe_le_coe.mpr le_top)
-  let u : ℕ → 𝓢(EuclideanSpace ℝ (Fin n), ℂ) := fun m =>
+  let u : ℕ → 𝓢(EuclideanSpace ℝ (Fin n), ℂ) := fun m ↦
     ((hvmc m).comp_left Complex.ofReal_zero).toSchwartzMap
-      (Complex.ofRealCLM.contDiff.comp (hvm m) : ContDiff ℝ ∞ fun x => ((mollify m v x : ℝ) : ℂ))
-  have hu : ∀ m, (u m : EuclideanSpace ℝ (Fin n) → ℂ) = fun x => ((mollify m v x : ℝ) : ℂ) :=
-    fun m => rfl
+      (Complex.ofRealCLM.contDiff.comp (hvm m) : ContDiff ℝ ∞ fun x ↦ ((mollify m v x : ℝ) : ℂ))
+  have hu : ∀ m, (u m : EuclideanSpace ℝ (Fin n) → ℂ) = fun x ↦ ((mollify m v x : ℝ) : ℂ) :=
+    fun m ↦ rfl
   -- Hessian and Laplacian of `uₘ` are those of `vₘ`
   have hhess : ∀ m (i j : Fin n),
       (CZLaplacianSchwartz.hess i j (u m) : EuclideanSpace ℝ (Fin n) → ℂ) =
-        fun x => ((coordHessian (mollify m v) i j x : ℝ) : ℂ) := by
+        fun x ↦ ((coordHessian (mollify m v) i j x : ℝ) : ℂ) := by
     intro m i j
     rw [CZLaplacianSchwartz.hess_coe, hu]
     funext x
     exact coordHessian_ofReal_comp (hvm2 m) i j x
   have hlap : ∀ m, (CZLaplacianSchwartz.lap (u m) : EuclideanSpace ℝ (Fin n) → ℂ) =
-      fun x => ((laplacianCoord (mollify m v) x : ℝ) : ℂ) := by
+      fun x ↦ ((laplacianCoord (mollify m v) x : ℝ) : ℂ) := by
     intro m
     rw [CZLaplacianSchwartz.lap_coe, hu]
     funext x
     unfold laplacianCoord
     push_cast
-    exact Finset.sum_congr rfl fun k _ => coordHessian_ofReal_comp (hvm2 m) k k x
+    exact Finset.sum_congr rfl fun k _ ↦ coordHessian_ofReal_comp (hvm2 m) k k x
   -- the Schwartz estimate for `vₘ`
   have hest : ∀ m, eLpNorm (coordHessian (mollify m v) i j) p volume ≤
       ENNReal.ofReal C * eLpNorm (laplacianCoord (mollify m v)) p volume := by
@@ -186,25 +186,25 @@ theorem eLpNorm_coordHessian_le_of_schwartz {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hp
   -- measurability
   have hmeasH : ∀ (g : EuclideanSpace ℝ (Fin n) → ℝ), ContDiff ℝ 2 g → ∀ (k l : Fin n),
       AEStronglyMeasurable (coordHessian g k l) volume :=
-    fun g hg k l => (continuous_coordHessian hg k l).aestronglyMeasurable
+    fun g hg k l ↦ (continuous_coordHessian hg k l).aestronglyMeasurable
   -- the error terms
-  set a : ℕ → ℝ≥0∞ := fun m =>
+  set a : ℕ → ℝ≥0∞ := fun m ↦
     eLpNorm (coordHessian (mollify m v) i j - coordHessian v i j) p volume with ha
-  set b : ℕ → ℝ≥0∞ := fun m =>
+  set b : ℕ → ℝ≥0∞ := fun m ↦
     ∑ k, eLpNorm (coordHessian (mollify m v) k k - coordHessian v k k) p volume with hb
-  have hconv : ∀ k l : Fin n, Tendsto (fun m =>
+  have hconv : ∀ k l : Fin n, Tendsto (fun m ↦
       eLpNorm (coordHessian (mollify m v) k l - coordHessian v k l) p volume) atTop (𝓝 0) := by
     intro k l
     have h := tendsto_eLpNorm_mollify_sub
       ((continuous_coordHessian hv k l).memLp_of_hasCompactSupport
         (hasCompactSupport_coordHessian hvc k l)) hp1 hpt
-    refine h.congr fun m => ?_
+    refine h.congr fun m ↦ ?_
     congr 1
     funext x
     rw [Pi.sub_apply, coordHessian_mollify m hv hvc]
   have ha0 : Tendsto a atTop (𝓝 0) := hconv i j
   have hb0 : Tendsto b atTop (𝓝 0) := by
-    have := tendsto_finsetSum (Finset.univ : Finset (Fin n)) fun k _ => hconv k k
+    have := tendsto_finsetSum (Finset.univ : Finset (Fin n)) fun k _ ↦ hconv k k
     simpa [hb] using this
   -- the bound for each `m`
   have hbound : ∀ m, eLpNorm (coordHessian v i j) p volume ≤
@@ -242,7 +242,7 @@ theorem eLpNorm_coordHessian_le_of_schwartz {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hp
       _ = _ := add_comm _ _
   -- pass to the limit
   have hlim : Tendsto
-      (fun m => a m + ENNReal.ofReal C * (b m + eLpNorm (laplacianCoord v) p volume)) atTop
+      (fun m ↦ a m + ENNReal.ofReal C * (b m + eLpNorm (laplacianCoord v) p volume)) atTop
       (𝓝 (0 + ENNReal.ofReal C * (0 + eLpNorm (laplacianCoord v) p volume))) :=
     ha0.add (ENNReal.Tendsto.const_mul (hb0.add tendsto_const_nhds) (Or.inr ENNReal.ofReal_ne_top))
   rw [zero_add, zero_add] at hlim
@@ -253,10 +253,10 @@ theorem eLpNorm_coordHessian_le_of_schwartz {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hp
 `‖∂ᵢ∂ⱼv‖_{L^p} ≤ C_CZ ‖Δv‖_{L^p}` for all `v ∈ C²_c(ℝⁿ)` and all `i, j`. -/
 theorem secondDerivativeLp (n : ℕ) {p : ℝ} (hp : 1 < p) : SecondDerivativeLp n p := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · exact ⟨0, le_rfl, fun _ _ _ i => i.elim0⟩
+  · exact ⟨0, le_rfl, fun _ _ _ i ↦ i.elim0⟩
   · have hp1 : 1 < ENNReal.ofReal p := ENNReal.one_lt_ofReal.2 hp
     obtain ⟨C, hC0, hC⟩ := CZLaplacianSchwartz.lp_estimate hn hp1 ENNReal.ofReal_ne_top
-    exact ⟨C, hC0, fun v hv hvc i j =>
+    exact ⟨C, hC0, fun v hv hvc i j ↦
       eLpNorm_coordHessian_le_of_schwartz hp1.le ENNReal.ofReal_ne_top hC hv hvc i j⟩
 
 end CZLaplacian

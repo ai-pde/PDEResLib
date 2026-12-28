@@ -78,7 +78,7 @@ variable {T : ℝ} (hT : 0 ≤ T) (κ : ℝ)
 /-- The curve `s ↦ e^{κ s} • w s` on `ℝ` attached to `w ∈ C([0,T], E)` (extended to `ℝ` by
 projection onto `[0, T]`): removing the weight `e^{-κ s}`. -/
 noncomputable def unweight (w : C(Icc 0 T, E)) : ℝ → E :=
-  fun s => Real.exp (κ * s) • IccExtend hT w s
+  fun s ↦ Real.exp (κ * s) • IccExtend hT w s
 
 theorem continuous_unweight (w : C(Icc 0 T, E)) : Continuous (unweight hT κ w) :=
   (Real.continuous_exp.comp (continuous_const.mul continuous_id)).smul w.continuous.Icc_extend'
@@ -102,12 +102,12 @@ variable [CompleteSpace E] {f : E → E}
 `C([0,T], E)`: the Picard map `Φ v (t) = x₀ + ∫₀ᵗ f (v s) ds` conjugated by the weight
 `v ↦ e^{-κ ·} • v`. -/
 noncomputable def picardMap (hf : Continuous f) (x₀ : E) (w : C(Icc 0 T, E)) : C(Icc 0 T, E) :=
-  ⟨fun t => Real.exp (-(κ * t)) • (x₀ + ∫ s in (0 : ℝ)..(t : ℝ), f (unweight hT κ w s)), by
-    have hc : Continuous fun τ : ℝ =>
+  ⟨fun t ↦ Real.exp (-(κ * t)) • (x₀ + ∫ s in (0 : ℝ)..(t : ℝ), f (unweight hT κ w s)), by
+    have hc : Continuous fun τ : ℝ ↦
         Real.exp (-(κ * τ)) • (x₀ + ∫ s in (0 : ℝ)..τ, f (unweight hT κ w s)) := by
       refine (Real.continuous_exp.comp (continuous_const.mul continuous_id).neg).smul
         (continuous_const.add ?_)
-      refine continuous_iff_continuousAt.mpr fun τ => ?_
+      refine continuous_iff_continuousAt.mpr fun τ ↦ ?_
       exact ((hf.comp (continuous_unweight hT κ w)).integral_hasStrictDerivAt 0
         τ).hasDerivAt.continuousAt
     exact hc.comp continuous_subtype_val⟩
@@ -119,7 +119,7 @@ theorem picardMap_apply (hf : Continuous f) (x₀ : E) (w : C(Icc 0 T, E)) (t : 
 /-- `∫₀ᵗ e^{κ s} ds = (e^{κ t} − 1) / κ` for `κ ≠ 0`. -/
 theorem integral_exp_mul_left {κ t : ℝ} (hκ : κ ≠ 0) :
     ∫ s in (0 : ℝ)..t, Real.exp (κ * s) = (Real.exp (κ * t) - 1) / κ := by
-  rw [integral_comp_mul_left (fun x => Real.exp x) hκ, integral_exp, mul_zero, Real.exp_zero,
+  rw [integral_comp_mul_left (fun x ↦ Real.exp x) hκ, integral_exp, mul_zero, Real.exp_zero,
     smul_eq_mul, div_eq_inv_mul]
 
 /-- **Contraction estimate.**  For a `K`-Lipschitz field and `κ > 0`,
@@ -131,8 +131,8 @@ theorem norm_picardMap_sub_apply_le {K : ℝ≥0} (hf : LipschitzWith K f) (hκ 
       (K / κ) * ‖w₁ - w₂‖ := by
   rcases t with ⟨t, ht⟩
   simp only [picardMap_apply]
-  set g₁ : ℝ → E := fun s => f (unweight hT κ w₁ s) with hg₁
-  set g₂ : ℝ → E := fun s => f (unweight hT κ w₂ s) with hg₂
+  set g₁ : ℝ → E := fun s ↦ f (unweight hT κ w₁ s) with hg₁
+  set g₂ : ℝ → E := fun s ↦ f (unweight hT κ w₂ s) with hg₂
   have hi₁ : IntervalIntegrable g₁ volume 0 t :=
     (hf.continuous.comp (continuous_unweight hT κ w₁)).intervalIntegrable 0 t
   have hi₂ : IntervalIntegrable g₂ volume 0 t :=
@@ -178,7 +178,7 @@ theorem contractingWith_picardMap {K : ℝ≥0} (hf : LipschitzWith K f) (hκ : 
     ContractingWith ⟨K / κ, div_nonneg K.coe_nonneg (lt_of_le_of_lt K.coe_nonneg hκ).le⟩
       (picardMap hT κ hf.continuous x₀) := by
   have hκ0 : 0 < κ := lt_of_le_of_lt K.coe_nonneg hκ
-  refine ⟨?_, LipschitzWith.of_dist_le_mul fun w₁ w₂ => ?_⟩
+  refine ⟨?_, LipschitzWith.of_dist_le_mul fun w₁ w₂ ↦ ?_⟩
   · show (K : ℝ) / κ < 1
     rwa [div_lt_one hκ0]
   · rw [dist_eq_norm, dist_eq_norm]
@@ -215,30 +215,30 @@ theorem exists_unique_solution_Icc {K : ℝ≥0} (hf : LipschitzWith K f) (x₀ 
       rfl
     rw [h1, h2, smul_smul, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_smul]
   have hα0 : α 0 = x₀ := by rw [hα_eq 0 (left_mem_Icc.2 hT), integral_same, add_zero]
-  have hcont : Continuous fun s => f (α s) := hf.continuous.comp (continuous_unweight hT κ w)
+  have hcont : Continuous fun s ↦ f (α s) := hf.continuous.comp (continuous_unweight hT κ w)
   -- fundamental theorem of calculus: the fixed point solves the ODE
   have hderiv : ∀ t ∈ Icc (0 : ℝ) T, HasDerivWithinAt α (f (α t)) (Icc 0 T) t := by
     intro t ht
-    have hG : HasDerivAt (fun τ => x₀ + ∫ s in (0 : ℝ)..τ, f (α s)) (f (α t)) t :=
+    have hG : HasDerivAt (fun τ ↦ x₀ + ∫ s in (0 : ℝ)..τ, f (α s)) (f (α t)) t :=
       (hcont.integral_hasStrictDerivAt 0 t).hasDerivAt.const_add x₀
-    exact hG.hasDerivWithinAt.congr (fun s hs => hα_eq s hs) (hα_eq t ht)
-  refine ⟨α, hα0, hderiv, fun β hβc hβd hβ0 => ?_⟩
+    exact hG.hasDerivWithinAt.congr (fun s hs ↦ hα_eq s hs) (hα_eq t ht)
+  refine ⟨α, hα0, hderiv, fun β hβc hβd hβ0 ↦ ?_⟩
   -- every solution satisfies the integral equation …
   have hβ_eq : ∀ t ∈ Icc (0 : ℝ) T, β t = x₀ + ∫ s in (0 : ℝ)..t, f (β s) := by
     intro t ht
     have hsub : Icc 0 t ⊆ Icc 0 T := Icc_subset_Icc_right ht.2
-    have hint : IntervalIntegrable (fun s => f (β s)) volume 0 t := by
+    have hint : IntervalIntegrable (fun s ↦ f (β s)) volume 0 t := by
       apply ContinuousOn.intervalIntegrable
       rw [uIcc_of_le ht.1]
       exact hf.continuous.comp_continuousOn (hβc.mono hsub)
     have := integral_eq_sub_of_hasDeriv_right_of_le ht.1 (hβc.mono hsub)
-      (fun s hs => hβd s ⟨hs.1, hs.2.trans_le ht.2⟩) hint
+      (fun s hs ↦ hβd s ⟨hs.1, hs.2.trans_le ht.2⟩) hint
     rw [this, hβ0]
     abel
   -- … hence its weighted version is a fixed point of `Ψ`, so it is `w`
-  have hβc' : Continuous fun t : Icc 0 T => β t :=
-    hβc.comp_continuous continuous_subtype_val fun t => t.2
-  set wβ : C(Icc 0 T, E) := ⟨fun t => Real.exp (-(κ * t)) • β t,
+  have hβc' : Continuous fun t : Icc 0 T ↦ β t :=
+    hβc.comp_continuous continuous_subtype_val fun t ↦ t.2
+  set wβ : C(Icc 0 T, E) := ⟨fun t ↦ Real.exp (-(κ * t)) • β t,
     (Real.continuous_exp.comp (continuous_const.mul continuous_subtype_val).neg).smul hβc'⟩
     with hwβ
   have hunw : ∀ s ∈ Icc (0 : ℝ) T, unweight hT κ wβ s = β s := by
@@ -252,7 +252,7 @@ theorem exists_unique_solution_Icc {K : ℝ≥0} (hf : LipschitzWith K f) (x₀ 
       Real.exp (-(κ * t)) • β t
     rw [hβ_eq t ht]
     congr 2
-    refine integral_congr fun s hs => ?_
+    refine integral_congr fun s hs ↦ ?_
     rw [uIcc_of_le ht.1] at hs
     simp only [hunw s ⟨hs.1, hs.2.trans ht.2⟩]
   have hwβw : wβ = w := hΨ.fixedPoint_unique hfix
@@ -281,23 +281,23 @@ theorem exists_forall_hasDerivWithinAt_Ici_of_forall_Icc {f : E → E} {a : ℝ}
     have h2 : a ≤ T₂ := h1.trans h12
     have hsub : Icc a T₁ ⊆ Icc a T₂ := Icc_subset_Icc_right h12
     refine (huniq T₁ h1 (α T₂) ?_ ?_ (hα0 T₂ h2)).symm
-    · exact fun t ht => ((hα T₂ h2 t (hsub ht)).continuousWithinAt).mono hsub
+    · exact fun t ht ↦ ((hα T₂ h2 t (hsub ht)).continuousWithinAt).mono hsub
     · intro t ht
       exact hasDerivWithinAt_Ioi_of_Icc ⟨ht.1.le, ht.2.trans_le h12⟩
         (hα T₂ h2 t (hsub (Ioo_subset_Icc_self ht)))
-  refine ⟨fun t => α (t + 1) t, hα0 (a + 1) (by linarith), fun t ht => ?_⟩
+  refine ⟨fun t ↦ α (t + 1) t, hα0 (a + 1) (by linarith), fun t ht ↦ ?_⟩
   have ht' : a ≤ t := ht
   have h1 : HasDerivWithinAt (α (t + 2)) (f (α (t + 2) t)) (Ici a) t :=
     (hα (t + 2) (by linarith) t ⟨ht', by linarith⟩).mono_of_mem_nhdsWithin
       (Icc_mem_nhdsWithin_Ici_left_of_lt ht' (by linarith))
-  have hev : (fun s => α (s + 1) s) =ᶠ[𝓝[Ici a] t] α (t + 2) := by
+  have hev : (fun s ↦ α (s + 1) s) =ᶠ[𝓝[Ici a] t] α (t + 2) := by
     filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (by linarith : t < t + 1)),
       self_mem_nhdsWithin] with s hs1 hs2
     exact hcompat (s + 1) (t + 2) (by linarith [mem_Ici.1 hs2]) (by linarith [mem_Iio.1 hs1])
       ⟨hs2, by linarith⟩
   have hteq : α (t + 1) t = α (t + 2) t :=
     hcompat (t + 1) (t + 2) (by linarith) (by linarith) ⟨ht', by linarith⟩
-  show HasDerivWithinAt (fun s => α (s + 1) s) (f (α (t + 1) t)) (Ici a) t
+  show HasDerivWithinAt (fun s ↦ α (s + 1) s) (f (α (t + 1) t)) (Ici a) t
   rw [hteq]
   exact h1.congr_of_eventuallyEq hev hteq
 
@@ -314,8 +314,8 @@ theorem eqOn_Ici_of_forall_Icc {f : E → E} {a : ℝ} {x₀ : E}
     EqOn u v (Ici a) := by
   intro t ht
   obtain ⟨α, hα⟩ := h t ht
-  have h1 := hα u (huc.mono Icc_subset_Ici_self) (fun s hs => hu s hs.1) hu0 ⟨ht, le_rfl⟩
-  have h2 := hα v (hvc.mono Icc_subset_Ici_self) (fun s hs => hv s hs.1) hv0 ⟨ht, le_rfl⟩
+  have h1 := hα u (huc.mono Icc_subset_Ici_self) (fun s hs ↦ hu s hs.1) hu0 ⟨ht, le_rfl⟩
+  have h2 := hα v (hvc.mono Icc_subset_Ici_self) (fun s hs ↦ hv s hs.1) hv0 ⟨ht, le_rfl⟩
   rw [h1, h2]
 
 /-- A solution of `x' = f x` on `[a, ∞)` (derivative within `[a, ∞)`) has right derivative
@@ -339,10 +339,10 @@ theorem exists_unique_solution_Ici {K : ℝ≥0} (hf : LipschitzWith K f) (x₀ 
         (∀ t ∈ Ioi (0 : ℝ), HasDerivWithinAt β (f (β t)) (Ioi t) t) → β 0 = x₀ →
         EqOn β α (Ici 0) := by
   obtain ⟨α, hα0, hα⟩ := exists_forall_hasDerivWithinAt_Ici_of_forall_Icc
-    (fun T hT => exists_unique_solution_Icc hf x₀ hT)
-  refine ⟨α, hα0, hα, fun β hβc hβd hβ0 => ?_⟩
-  refine eqOn_Ici_of_forall_Icc (fun T hT => ?_) hβc hβd hβ0
-    (fun t ht => (hα t ht).continuousWithinAt) (fun t ht => hasDerivWithinAt_Ioi_of_Ici hα ht) hα0
+    (fun T hT ↦ exists_unique_solution_Icc hf x₀ hT)
+  refine ⟨α, hα0, hα, fun β hβc hβd hβ0 ↦ ?_⟩
+  refine eqOn_Ici_of_forall_Icc (fun T hT ↦ ?_) hβc hβd hβ0
+    (fun t ht ↦ (hα t ht).continuousWithinAt) (fun t ht ↦ hasDerivWithinAt_Ioi_of_Ici hα ht) hα0
   obtain ⟨α', -, -, huniq⟩ := exists_unique_solution_Icc hf x₀ hT
   exact ⟨α', huniq⟩
 

@@ -27,7 +27,7 @@ noncomputable def Eexp (s : ℝ) : ℂ := Complex.exp ((s : ℂ) * I)
 
 /-- The derivative of `Eexp` at `s` is `Eexp s * I`. -/
 lemma hasDerivAt_Eexp (s : ℝ) : HasDerivAt Eexp (Eexp s * I) s := by
-  have h : HasDerivAt (fun s : ℝ => (s : ℂ) * I) (1 * I) s :=
+  have h : HasDerivAt (fun s : ℝ ↦ (s : ℂ) * I) (1 * I) s :=
     (hasDerivAt_id s).ofReal_comp.mul_const I
   have h2 := h.cexp
   rw [one_mul] at h2
@@ -37,8 +37,8 @@ lemma hasDerivAt_Eexp (s : ℝ) : HasDerivAt Eexp (Eexp s * I) s := by
 lemma contDiff_Eexp : ContDiff ℝ ∞ Eexp :=
   Complex.contDiff_exp.comp (Complex.ofRealCLM.contDiff.mul contDiff_const)
 
-/-- The derivative of order `i` of `Eexp` is given pointwise by `fun s => I ^ i * Eexp s`. -/
-lemma iteratedDeriv_Eexp (i : ℕ) : iteratedDeriv i Eexp = fun s => I ^ i * Eexp s := by
+/-- The derivative of order `i` of `Eexp` is given pointwise by `fun s ↦ I ^ i * Eexp s`. -/
+lemma iteratedDeriv_Eexp (i : ℕ) : iteratedDeriv i Eexp = fun s ↦ I ^ i * Eexp s := by
   induction i with
   | zero => funext s; simp
   | succ i ih =>
@@ -81,30 +81,30 @@ lemma norm_Rk_le (k : Fin (n + 1) → ℤ) : ‖Rk k‖ ≤ 2 * Real.pi * (1 + q
 /-- **Joint smoothness** of a Fourier series with rapidly decreasing smooth coefficients. -/
 theorem contDiff_series_family (A : (Fin (n + 1) → ℤ) → ℝ → ℂ) (hA : ∀ k, ContDiff ℝ ∞ (A k))
     (hb : ∀ i N : ℕ, ∃ C, ∀ k t, ‖iteratedDeriv i (A k) t‖ * (1 + qn k) ^ N ≤ C) :
-    ContDiff ℝ ∞ fun p : ℝ × (Fin (n + 1) → ℝ) => ∑' k, A k p.1 * ek k p.2 := by
+    ContDiff ℝ ∞ fun p : ℝ × (Fin (n + 1) → ℝ) ↦ ∑' k, A k p.1 * ek k p.2 := by
   choose C hC using hb
-  have hC0 : ∀ i N, 0 ≤ C i N := fun i N =>
+  have hC0 : ∀ i N, 0 ≤ C i N := fun i N ↦
     le_trans (by have := qn_nonneg (0 : Fin (n + 1) → ℤ); positivity) (hC i N 0 0)
-  set R : (Fin (n + 1) → ℤ) → ℝ × (Fin (n + 1) → ℝ) →L[ℝ] ℝ := fun k =>
+  set R : (Fin (n + 1) → ℤ) → ℝ × (Fin (n + 1) → ℝ) →L[ℝ] ℝ := fun k ↦
     (Rk k).comp (ContinuousLinearMap.snd ℝ ℝ (Fin (n + 1) → ℝ))
-  have hterm : ∀ k, (fun p : ℝ × (Fin (n + 1) → ℝ) => A k p.1 * ek k p.2)
-      = fun p => (A k ∘ ContinuousLinearMap.fst ℝ ℝ (Fin (n + 1) → ℝ)) p * (Eexp ∘ R k) p := by
+  have hterm : ∀ k, (fun p : ℝ × (Fin (n + 1) → ℝ) ↦ A k p.1 * ek k p.2)
+      = fun p ↦ (A k ∘ ContinuousLinearMap.fst ℝ ℝ (Fin (n + 1) → ℝ)) p * (Eexp ∘ R k) p := by
     intro k; funext p; simp [R, ek_eq_Eexp]
   have hf1 : ∀ k, ContDiff ℝ ∞ (A k ∘ ContinuousLinearMap.fst ℝ ℝ (Fin (n + 1) → ℝ)) :=
-    fun k => (hA k).comp (ContinuousLinearMap.contDiff _)
+    fun k ↦ (hA k).comp (ContinuousLinearMap.contDiff _)
   have hf2 : ∀ k, ContDiff ℝ ∞ (Eexp ∘ R k) :=
-    fun k => contDiff_Eexp.comp (ContinuousLinearMap.contDiff _)
-  set K : ℕ → ℝ := fun m => ∑ i ∈ Finset.range (m + 1),
+    fun k ↦ contDiff_Eexp.comp (ContinuousLinearMap.contDiff _)
+  set K : ℕ → ℝ := fun m ↦ ∑ i ∈ Finset.range (m + 1),
     (m.choose i : ℝ) * C i (m + (n + 1)) * (2 * Real.pi) ^ (m - i)
-  refine contDiff_tsum (N := ⊤) (v := fun m k => K m * ((1 + qn k) ^ (n + 1))⁻¹)
-    (fun k => by rw [hterm k]; exact (hf1 k).mul (hf2 k))
-    (fun m _ => summable_weight.mul_left (K m)) (fun m k p _ => ?_)
+  refine contDiff_tsum (N := ⊤) (v := fun m k ↦ K m * ((1 + qn k) ^ (n + 1))⁻¹)
+    (fun k ↦ by rw [hterm k]; exact (hf1 k).mul (hf2 k))
+    (fun m _ ↦ summable_weight.mul_left (K m)) (fun m k p _ ↦ ?_)
   rw [hterm k]
   have hq1 : 1 ≤ 1 + qn k := by have := qn_nonneg k; linarith
   have hq0 : 0 < 1 + qn k := by linarith
   refine (norm_iteratedFDeriv_mul_le (hf1 k) (hf2 k) p (infty_le m)).trans ?_
   simp only [K, Finset.sum_mul]
-  refine Finset.sum_le_sum fun i hi => ?_
+  refine Finset.sum_le_sum fun i hi ↦ ?_
   have hi' : i ≤ m := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
   -- the coefficient factor
   have h1 : ‖iteratedFDeriv ℝ i (A k ∘ ContinuousLinearMap.fst ℝ ℝ (Fin (n + 1) → ℝ)) p‖
@@ -150,30 +150,30 @@ theorem contDiff_series_family (A : (Fin (n + 1) → ℤ) → ℝ → ℂ) (hA :
 /-- The Fourier series with coefficients `a`. -/
 noncomputable def S (a : (Fin (n + 1) → ℤ) → ℂ) (x : Fin (n + 1) → ℝ) : ℂ := ∑' k, a k * ek k x
 
-/-- If `a` is a rapidly decreasing coefficient sequence, then the map `fun k => a k * ek k x` is
+/-- If `a` is a rapidly decreasing coefficient sequence, then the map `fun k ↦ a k * ek k x` is
 summable. -/
 lemma summable_S {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (x : Fin (n + 1) → ℝ) :
-    Summable fun k => a k * ek k x :=
-  Summable.of_norm (ha.summable_norm.congr fun k => by rw [norm_mul, norm_ek, mul_one])
+    Summable fun k ↦ a k * ek k x :=
+  Summable.of_norm (ha.summable_norm.congr fun k ↦ by rw [norm_mul, norm_ek, mul_one])
 
 /-- `S a` is periodic. -/
-lemma isPeriodic_S (a : (Fin (n + 1) → ℤ) → ℂ) : IsPeriodic (S a) := fun m x => by
+lemma isPeriodic_S (a : (Fin (n + 1) → ℤ) → ℂ) : IsPeriodic (S a) := fun m x ↦ by
   simp only [S, isPeriodic_ek _ m x]
 
 /-- If `a` is a rapidly decreasing coefficient sequence, then `S a` is smooth. -/
 lemma contDiff_S {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) : ContDiff ℝ ∞ (S a) := by
   have hb : ∀ i N : ℕ, ∃ C, ∀ k t,
-      ‖iteratedDeriv i (fun _ : ℝ => a k) t‖ * (1 + qn k) ^ N ≤ C := by
+      ‖iteratedDeriv i (fun _ : ℝ ↦ a k) t‖ * (1 + qn k) ^ N ≤ C := by
     intro i N
     obtain ⟨C, hC⟩ := ha N
-    refine ⟨max C 0, fun k t => ?_⟩
+    refine ⟨max C 0, fun k t ↦ ?_⟩
     rw [iteratedDeriv_const]
     split_ifs
     · exact (hC k).trans (le_max_left _ _)
     · simp
-  have h := contDiff_series_family (n := n) (fun k _ => a k) (fun k => contDiff_const) hb
-  have he : S a = (fun p : ℝ × (Fin (n + 1) → ℝ) => ∑' k, (fun _ : ℝ => a k) p.1 * ek k p.2) ∘
-      (fun x => ((0 : ℝ), x)) := by
+  have h := contDiff_series_family (n := n) (fun k _ ↦ a k) (fun k ↦ contDiff_const) hb
+  have he : S a = (fun p : ℝ × (Fin (n + 1) → ℝ) ↦ ∑' k, (fun _ : ℝ ↦ a k) p.1 * ek k p.2) ∘
+      (fun x ↦ ((0 : ℝ), x)) := by
     funext x; rfl
   rw [he]
   exact h.comp (contDiff_const.prodMk contDiff_id)
@@ -191,7 +191,7 @@ lemma ek_eq_exp_ekD (k : Fin (n + 1) → ℤ) (x : Fin (n + 1) → ℝ) :
 lemma hasFDerivAt_ek (k : Fin (n + 1) → ℤ) (x : Fin (n + 1) → ℝ) :
     HasFDerivAt (ek k) (ek k x • ekD k) x := by
   have h := (ekD k).hasFDerivAt.cexp (x := x)
-  have he : ek k = fun x => Complex.exp (ekD k x) := funext (ek_eq_exp_ekD k)
+  have he : ek k = fun x ↦ Complex.exp (ekD k x) := funext (ek_eq_exp_ekD k)
   rw [he]
   exact h
 
@@ -207,11 +207,11 @@ lemma ekD_single (k : Fin (n + 1) → ℤ) (j : Fin (n + 1)) :
   simp [ekD, dotL_single, Complex.real_smul]
   ring
 
-/-- If `a` is a rapidly decreasing coefficient sequence, then the map `fun k => a k * (2 * Real.pi
+/-- If `a` is a rapidly decreasing coefficient sequence, then the map `fun k ↦ a k * (2 * Real.pi
 * I * k j)` is a rapidly decreasing coefficient sequence. -/
 lemma RD.mul_ekD {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (j : Fin (n + 1)) :
-    RD fun k => a k * (2 * Real.pi * I * k j) := by
-  refine ha.mul (D := 2 * Real.pi) (p := 1) fun k => ?_
+    RD fun k ↦ a k * (2 * Real.pi * I * k j) := by
+  refine ha.mul (D := 2 * Real.pi) (p := 1) fun k ↦ ?_
   rw [← ekD_single, pow_one]
   refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
   have : ‖(Pi.single j (1 : ℝ) : Fin (n + 1) → ℝ)‖ = 1 := by simp [Pi.norm_single]
@@ -222,30 +222,30 @@ lemma RD.mul_ekD {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (j : Fin (n + 1
 `x` is `(∑' k, a k • (ek k x • ekD k))`. -/
 lemma hasFDerivAt_S {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (x : Fin (n + 1) → ℝ) :
     HasFDerivAt (S a) (∑' k, a k • (ek k x • ekD k)) x := by
-  have hu : Summable fun k => ‖a k‖ * (2 * Real.pi * (1 + qn k)) := by
+  have hu : Summable fun k ↦ ‖a k‖ * (2 * Real.pi * (1 + qn k)) := by
     have := (ha.summable_mul 1).mul_left (2 * Real.pi)
-    refine this.congr fun k => ?_
+    refine this.congr fun k ↦ ?_
     ring
-  refine hasFDerivAt_tsum hu (fun k y => (hasFDerivAt_ek k y).const_mul (a k)) (fun k y => ?_)
+  refine hasFDerivAt_tsum hu (fun k y ↦ (hasFDerivAt_ek k y).const_mul (a k)) (fun k y ↦ ?_)
     (summable_S ha 0) x
   rw [norm_smul, norm_smul, norm_ek, one_mul]
   gcongr
   exact norm_ekD_le k
 
-/-- If `a` is a rapidly decreasing coefficient sequence, then the map `fun k => a k • (ek k x •
+/-- If `a` is a rapidly decreasing coefficient sequence, then the map `fun k ↦ a k • (ek k x •
 ekD k)` is summable. -/
 lemma summable_derivS {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (x : Fin (n + 1) → ℝ) :
-    Summable fun k => a k • (ek k x • ekD k) := by
-  refine Summable.of_norm_bounded ((ha.summable_mul 1).mul_left (2 * Real.pi)) fun k => ?_
+    Summable fun k ↦ a k • (ek k x • ekD k) := by
+  refine Summable.of_norm_bounded ((ha.summable_mul 1).mul_left (2 * Real.pi)) fun k ↦ ?_
   rw [norm_smul, norm_smul, norm_ek, one_mul, pow_one]
   calc ‖a k‖ * ‖ekD k‖ ≤ ‖a k‖ * (2 * Real.pi * (1 + qn k)) := by
         gcongr; exact norm_ekD_le k
     _ = _ := by ring
 
 /-- If `a` is a rapidly decreasing coefficient sequence, then the partial derivative of `S a` in
-direction `j` equals `S fun k => a k * (2 * Real.pi * I * k j)`. -/
+direction `j` equals `S fun k ↦ a k * (2 * Real.pi * I * k j)`. -/
 lemma pd_S {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (j : Fin (n + 1)) :
-    pd j (S a) = S fun k => a k * (2 * Real.pi * I * k j) := by
+    pd j (S a) = S fun k ↦ a k * (2 * Real.pi * I * k j) := by
   funext x
   rw [pd_apply, (hasFDerivAt_S ha x).fderiv]
   have h := ((summable_derivS ha x).hasSum).mapL
@@ -256,58 +256,58 @@ lemma pd_S {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (j : Fin (n + 1)) :
     smul_eq_mul, S]
   congr 1; funext k; ring
 
-/-- If `f` is differentiable, then the partial derivative of `fun x => (f x).re` in direction `j`
-is given pointwise by `fun x => (pd j f x).re`. -/
+/-- If `f` is differentiable, then the partial derivative of `fun x ↦ (f x).re` in direction `j`
+is given pointwise by `fun x ↦ (pd j f x).re`. -/
 lemma pd_re {f : (Fin (n + 1) → ℝ) → ℂ} (hf : Differentiable ℝ f) (j : Fin (n + 1)) :
-    pd j (fun x => (f x).re) = fun x => (pd j f x).re := by
+    pd j (fun x ↦ (f x).re) = fun x ↦ (pd j f x).re := by
   funext x
   have h := Complex.reCLM.hasFDerivAt.comp x (hf x).hasFDerivAt
   rw [pd_apply, pd_apply]
-  have : (fun x => (f x).re) = Complex.reCLM ∘ f := by funext y; simp
+  have : (fun x ↦ (f x).re) = Complex.reCLM ∘ f := by funext y; simp
   rw [this, h.fderiv]
   simp
 
-/-- If `a` is a rapidly decreasing coefficient sequence, then the partial derivative of `fun x =>
-(S a x).re` in direction `j` is given pointwise by `fun x => (S (fun k => a k * (2 * Real.pi * I *
+/-- If `a` is a rapidly decreasing coefficient sequence, then the partial derivative of `fun x ↦
+(S a x).re` in direction `j` is given pointwise by `fun x ↦ (S (fun k ↦ a k * (2 * Real.pi * I *
 k j)) x).re`. -/
 lemma pd_re_S {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (j : Fin (n + 1)) :
-    pd j (fun x => (S a x).re) = fun x => (S (fun k => a k * (2 * Real.pi * I * k j)) x).re := by
+    pd j (fun x ↦ (S a x).re) = fun x ↦ (S (fun k ↦ a k * (2 * Real.pi * I * k j)) x).re := by
   rw [pd_re ((contDiff_S ha).differentiable (by simp)), pd_S ha]
 
-/-- If `a` is a rapidly decreasing coefficient sequence, then the Laplacian of `fun x => (S a
-x).re` is given pointwise by `fun x => (S (fun k => a k * ((-(4 * Real.pi ^ 2 * qn k) : ℝ) : ℂ))
+/-- If `a` is a rapidly decreasing coefficient sequence, then the Laplacian of `fun x ↦ (S a
+x).re` is given pointwise by `fun x ↦ (S (fun k ↦ a k * ((-(4 * Real.pi ^ 2 * qn k) : ℝ) : ℂ))
 x).re`. -/
 lemma lap_re_S {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) :
-    lap (fun x => (S a x).re)
-      = fun x => (S (fun k => a k * ((-(4 * Real.pi ^ 2 * qn k) : ℝ) : ℂ)) x).re := by
+    lap (fun x ↦ (S a x).re)
+      = fun x ↦ (S (fun k ↦ a k * ((-(4 * Real.pi ^ 2 * qn k) : ℝ) : ℂ)) x).re := by
   funext x
   unfold Schauder.lap
   simp_rw [pd_re_S ha, pd_re_S (ha.mul_ekD _)]
   rw [← Complex.re_sum]
   congr 1
   simp only [S]
-  rw [← Summable.tsum_finsetSum fun j _ => summable_S ((ha.mul_ekD j).mul_ekD j) x]
+  rw [← Summable.tsum_finsetSum fun j _ ↦ summable_S ((ha.mul_ekD j).mul_ekD j) x]
   congr 1; funext k
   simp only [qn, ← Finset.sum_mul]
   push_cast
   congr 1
   rw [Finset.mul_sum, ← Finset.sum_neg_distrib, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   ring_nf
   rw [Complex.I_sq]
   ring
 
-/-- If `a` is a rapidly decreasing coefficient sequence, then the map `fun k => a k * cfac k` is a
+/-- If `a` is a rapidly decreasing coefficient sequence, then the map `fun k ↦ a k * cfac k` is a
 rapidly decreasing coefficient sequence. -/
-lemma RD.mul_cfac {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) : RD fun k => a k * cfac k :=
-  ha.mul (D := 1) (p := 0) fun k => by simpa using norm_cfac_le k
+lemma RD.mul_cfac {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) : RD fun k ↦ a k * cfac k :=
+  ha.mul (D := 1) (p := 0) fun k ↦ by simpa using norm_cfac_le k
 
 /-- If `a` is a rapidly decreasing coefficient sequence and `a 0 = 0`, then `∫ x, (S a x).re ∂(vol
 (Fin (n + 1)))` vanishes. -/
 lemma integral_re_S {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (h0 : a 0 = 0) :
     ∫ x, (S a x).re ∂(vol (Fin (n + 1))) = 0 := by
   have hb := ha.mul_cfac
-  have he : (fun x => (S a x).re) = lap (fun x => (S (fun k => a k * cfac k) x).re) := by
+  have he : (fun x ↦ (S a x).re) = lap (fun x ↦ (S (fun k ↦ a k * cfac k) x).re) := by
     rw [lap_re_S hb]
     funext x
     congr 2
@@ -361,26 +361,26 @@ open ConvexIntegration
 
 variable {G : ℝ → (Fin (n + 1) → ℝ) → ℝ}
 
-/-- If `G` is smooth and periodic, then the derivative of `fun s => cC (G s) k` at `t` is `cC (dt
+/-- If `G` is smooth and periodic, then the derivative of `fun s ↦ cC (G s) k` at `t` is `cC (dt
 G t) k`. -/
 lemma hasDerivAt_cC (hG : IsSmoothPeriodic G) (k : Fin (n + 1) → ℤ) (t : ℝ) :
-    HasDerivAt (fun s => cC (G s) k) (cC (dt G t) k) t := by
-  have hH : IsSmoothPeriodic fun t x => G t x * ccos k x :=
+    HasDerivAt (fun s ↦ cC (G s) k) (cC (dt G t) k) t := by
+  have hH : IsSmoothPeriodic fun t x ↦ G t x * ccos k x :=
     hG.mul (IsSmoothPeriodic.ofSpace (contDiff_ccos k) (isPeriodic_ccos k))
   have h := hH.hasDerivAt_integral t
-  have hdt : ∀ x, dt (fun t x => G t x * ccos k x) t x = dt G t x * ccos k x := fun x =>
+  have hdt : ∀ x, dt (fun t x ↦ G t x * ccos k x) t x = dt G t x * ccos k x := fun x ↦
     ((hG.hasDerivAt_dt t x).mul_const (ccos k x)).deriv
   simp only [hdt] at h
   exact h
 
-/-- If `G` is smooth and periodic, then the derivative of `fun s => sC (G s) k` at `t` is `sC (dt
+/-- If `G` is smooth and periodic, then the derivative of `fun s ↦ sC (G s) k` at `t` is `sC (dt
 G t) k`. -/
 lemma hasDerivAt_sC (hG : IsSmoothPeriodic G) (k : Fin (n + 1) → ℤ) (t : ℝ) :
-    HasDerivAt (fun s => sC (G s) k) (sC (dt G t) k) t := by
-  have hH : IsSmoothPeriodic fun t x => G t x * csin k x :=
+    HasDerivAt (fun s ↦ sC (G s) k) (sC (dt G t) k) t := by
+  have hH : IsSmoothPeriodic fun t x ↦ G t x * csin k x :=
     hG.mul (IsSmoothPeriodic.ofSpace (contDiff_csin k) (isPeriodic_csin k))
   have h := hH.hasDerivAt_integral t
-  have hdt : ∀ x, dt (fun t x => G t x * csin k x) t x = dt G t x * csin k x := fun x =>
+  have hdt : ∀ x, dt (fun t x ↦ G t x * csin k x) t x = dt G t x * csin k x := fun x ↦
     ((hG.hasDerivAt_dt t x).mul_const (csin k x)).deriv
   simp only [hdt] at h
   exact h
@@ -411,13 +411,13 @@ lemma iteratedDeriv_Acoef (hG : IsSmoothPeriodic G) (k : Fin (n + 1) → ℤ) (i
 /-- If `G` is smooth and periodic, then `Acoef G k` is smooth. -/
 lemma contDiff_Acoef (hG : IsSmoothPeriodic G) (k : Fin (n + 1) → ℤ) :
     ContDiff ℝ ∞ (Acoef G k) := by
-  refine contDiff_of_differentiable_iteratedDeriv fun m _ => ?_
+  refine contDiff_of_differentiable_iteratedDeriv fun m _ ↦ ?_
   rw [iteratedDeriv_Acoef hG]
-  exact fun t => (hasDerivAt_Acoef (isSmoothPeriodic_dt_iter hG m) k t).differentiableAt
+  exact fun t ↦ (hasDerivAt_Acoef (isSmoothPeriodic_dt_iter hG m) k t).differentiableAt
 
-/-- If `G` is smooth and periodic, then the map `fun k => Acoef G k t` is a rapidly decreasing
+/-- If `G` is smooth and periodic, then the map `fun k ↦ Acoef G k t` is a rapidly decreasing
 coefficient sequence. -/
-lemma RD_Acoef (hG : IsSmoothPeriodic G) (t : ℝ) : RD fun k => Acoef G k t :=
+lemma RD_Acoef (hG : IsSmoothPeriodic G) (t : ℝ) : RD fun k ↦ Acoef G k t :=
   (RD_ghat (hG.contDiff_slice t) (hG.periodic t)).mul_cfac
 
 /-- If `G` is smooth and periodic and `∀ t, t ∉ Icc a b → G t = 0`, then there exists `C` such
@@ -430,14 +430,14 @@ lemma bound_Acoef (hG : IsSmoothPeriodic G) {a b : ℝ} (hsupp : ∀ t, t ∉ Ic
   have hfam : ∀ M, ∃ B, ∀ t x, |(lap^[M] ((dt^[i] G) t)) x| ≤ B := by
     intro M
     obtain ⟨B, -, hB⟩ := (isSmoothPeriodic_lap_iter hGi M).exists_bound_of_support
-      (a := a) (b := b) fun t ht => by simp only [hsi t ht, lap_iter_zero]
-    exact ⟨B, fun t x => by simpa [Real.norm_eq_abs] using hB t x⟩
+      (a := a) (b := b) fun t ht ↦ by simp only [hsi t ht, lap_iter_zero]
+    exact ⟨B, fun t x ↦ by simpa [Real.norm_eq_abs] using hB t x⟩
   obtain ⟨B₀, hB₀⟩ := hfam 0
   obtain ⟨B, hB⟩ := hfam N
-  refine ⟨2 ^ (N + 1) * (B₀ + B), fun k t => ?_⟩
+  refine ⟨2 ^ (N + 1) * (B₀ + B), fun k t ↦ ?_⟩
   rw [iteratedDeriv_Acoef hG, Acoef, norm_mul]
   have h := norm_ghat_mul_le (hGi.contDiff_slice t) (hGi.periodic t)
-    (fun x => by simpa using hB₀ t x) (hB t) k
+    (fun x ↦ by simpa using hB₀ t x) (hB t) k
   have hc := norm_cfac_le k
   calc ‖ghat ((dt^[i] G) t) k‖ * ‖cfac k‖ * (1 + qn k) ^ N
       ≤ ‖ghat ((dt^[i] G) t) k‖ * 1 * (1 + qn k) ^ N := by
@@ -452,13 +452,13 @@ theorem exists_solution_family (hG : IsSmoothPeriodic G)
     ∃ U : ℝ → (Fin (n + 1) → ℝ) → ℝ, IsSmoothPeriodic U ∧
       ∀ t, ContDiff ℝ ∞ (U t) ∧ IsPeriodic (U t) ∧ ∫ x, U t x ∂(vol (Fin (n + 1))) = 0 ∧
         lap (U t) = G t := by
-  set U : ℝ → (Fin (n + 1) → ℝ) → ℝ := fun t x => (S (fun k => Acoef G k t) x).re with hU
+  set U : ℝ → (Fin (n + 1) → ℝ) → ℝ := fun t x ↦ (S (fun k ↦ Acoef G k t) x).re with hU
   have hslice_lap : ∀ t, lap (U t) = G t := by
     intro t
-    show lap (fun x => (S (fun k => Acoef G k t) x).re) = G t
+    show lap (fun x ↦ (S (fun k ↦ Acoef G k t) x).re) = G t
     rw [lap_re_S (RD_Acoef hG t)]
     funext x
-    have hcoef : (fun k => Acoef G k t * ((-(4 * Real.pi ^ 2 * qn k) : ℝ) : ℂ)) = ghat (G t) := by
+    have hcoef : (fun k ↦ Acoef G k t * ((-(4 * Real.pi ^ 2 * qn k) : ℝ) : ℂ)) = ghat (G t) := by
       funext k
       rcases eq_or_ne k 0 with rfl | hk
       · simp [Acoef, cfac, ghat_zero (h0 t)]
@@ -468,11 +468,11 @@ theorem exists_solution_family (hG : IsSmoothPeriodic G)
       (RD_ghat (hG.contDiff_slice t) (hG.periodic t)).summable_norm x).tsum_eq
     simp only [S, h, Complex.ofReal_re]
   have hsmooth : IsSmoothPeriodic U := by
-    refine ⟨?_, fun t => (isPeriodic_S _).comp' Complex.re⟩
+    refine ⟨?_, fun t ↦ (isPeriodic_S _).comp' Complex.re⟩
     rw [contDiff_iff_contDiffAt]
     rintro ⟨t₀, x₀⟩
     let χ : ContDiffBump t₀ := ⟨1, 2, one_pos, one_lt_two⟩
-    set G' : ℝ → (Fin (n + 1) → ℝ) → ℝ := fun t x => χ t * G t x with hG'def
+    set G' : ℝ → (Fin (n + 1) → ℝ) → ℝ := fun t x ↦ χ t * G t x with hG'def
     have hG' : IsSmoothPeriodic G' := (IsSmoothPeriodic.ofTime χ.contDiff).mul hG
     have hsupp : ∀ t, t ∉ Icc (t₀ - 2) (t₀ + 2) → G' t = 0 := by
       intro t ht
@@ -486,7 +486,7 @@ theorem exists_solution_family (hG : IsSmoothPeriodic G)
         · rw [abs_of_neg (by linarith)]; linarith
         · rw [abs_of_pos (by linarith)]; linarith
       simp [G', this]
-    have hU' : ContDiff ℝ ∞ fun p : ℝ × (Fin (n + 1) → ℝ) =>
+    have hU' : ContDiff ℝ ∞ fun p : ℝ × (Fin (n + 1) → ℝ) ↦
         (∑' k, Acoef G' k p.1 * ek k p.2).re :=
       Complex.reCLM.contDiff.comp
         (contDiff_series_family _ (contDiff_Acoef hG') (bound_Acoef hG' hsupp))
@@ -499,7 +499,7 @@ theorem exists_solution_family (hG : IsSmoothPeriodic G)
       exact hp.le)
     have hG'G : G' p.1 = G p.1 := by funext x; simp [G', h1]
     simp only [Function.uncurry, U, S, Acoef, hG'G]
-  refine ⟨U, hsmooth, fun t => ⟨hsmooth.contDiff_slice t, hsmooth.periodic t, ?_, hslice_lap t⟩⟩
+  refine ⟨U, hsmooth, fun t ↦ ⟨hsmooth.contDiff_slice t, hsmooth.periodic t, ?_, hslice_lap t⟩⟩
   exact integral_re_S (RD_Acoef hG t) (by simp [Acoef, cfac])
 
 end Schauder.InvLapAux

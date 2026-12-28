@@ -62,16 +62,16 @@ equation by a phase of norm one, leaving a weak derivative with source of
 the same pointwise norm. -/
 theorem exists_hasWeakLineDeriv_of_imaginary_transport
     {c : ℝ} {k : Vel d} (hk : k ≠ 0) {F G : Vel d → ℂ} (hF : Measurable F)
-    (h : HasWeakLineDeriv volume ⊤ F k (fun η => (c : ℂ) * Complex.I * F η - G η)) :
+    (h : HasWeakLineDeriv volume ⊤ F k (fun η ↦ (c : ℂ) * Complex.I * F η - G η)) :
     ∃ F' G' : Vel d → ℂ, Measurable F' ∧ HasWeakLineDeriv volume ⊤ F' k G' ∧
       (∀ η, ‖F' η‖ₑ = ‖F η‖ₑ) ∧ (∀ η, ‖G' η‖ₑ = ‖G η‖ₑ) := by
   let a := transportPhase c k
   have ha : ContDiff ℝ ∞ a := transportPhase_contDiff c k
-  refine ⟨fun η => a η * F η, fun η => a η * -G η, ha.continuous.measurable.mul hF,
+  refine ⟨fun η ↦ a η * F η, fun η ↦ a η * -G η, ha.continuous.measurable.mul hF,
     ?_, ?_, ?_⟩
   · refine (h.bilin_of_contDiffOn (ContinuousLinearMap.mul ℝ ℂ)
       (ha.of_le (by simp)).contDiffOn).congr_ae Filter.EventuallyEq.rfl
-      (Filter.Eventually.of_forall fun η => ?_)
+      (Filter.Eventually.of_forall fun η ↦ ?_)
     simp only [ContinuousLinearMap.mul_apply', a, transportPhase_fderiv c hk]
     ring
   · intro η

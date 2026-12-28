@@ -123,7 +123,7 @@ theorem map_reflect_le (a b : ℝ) :
   set A := s ∩ Icc a b
   have hA : MeasurableSet A := hs.inter measurableSet_Icc
   have hsub : reflect a b ⁻¹' s ∩ Ioo (2 * a - b) (2 * b - a) ⊆
-      A ∪ (fun t => 2 * a - t) ⁻¹' A ∪ (fun t => 2 * b - t) ⁻¹' A := by
+      A ∪ (fun t ↦ 2 * a - t) ⁻¹' A ∪ (fun t ↦ 2 * b - t) ⁻¹' A := by
     intro t ⟨hts, htI⟩
     have hmem := reflect_mem_Icc (a := a) (b := b) (Ioo_subset_Icc_self htI)
     simp only [mem_preimage] at hts
@@ -132,16 +132,16 @@ theorem map_reflect_le (a b : ℝ) :
     · exact Or.inl (Or.inr ⟨hts, hmem⟩)
     · exact Or.inl (Or.inl ⟨hts, hmem⟩)
     · exact Or.inr ⟨hts, hmem⟩
-  have hpre : ∀ c : ℝ, volume ((fun t => c - t) ⁻¹' A) = volume A := fun c =>
+  have hpre : ∀ c : ℝ, volume ((fun t ↦ c - t) ⁻¹' A) = volume A := fun c ↦
     (volume.measurePreserving_sub_left c).measure_preimage hA.nullMeasurableSet
   rw [Measure.map_apply (measurable_reflect a b) hs,
     Measure.restrict_apply (measurable_reflect a b hs), Measure.smul_apply,
     Measure.restrict_apply hs, smul_eq_mul]
   calc volume (reflect a b ⁻¹' s ∩ Ioo (2 * a - b) (2 * b - a))
-      ≤ volume (A ∪ (fun t => 2 * a - t) ⁻¹' A ∪ (fun t => 2 * b - t) ⁻¹' A) :=
+      ≤ volume (A ∪ (fun t ↦ 2 * a - t) ⁻¹' A ∪ (fun t ↦ 2 * b - t) ⁻¹' A) :=
         measure_mono hsub
-    _ ≤ volume A + volume ((fun t => 2 * a - t) ⁻¹' A) +
-          volume ((fun t => 2 * b - t) ⁻¹' A) :=
+    _ ≤ volume A + volume ((fun t ↦ 2 * a - t) ⁻¹' A) +
+          volume ((fun t ↦ 2 * b - t) ⁻¹' A) :=
         (measure_union_le _ _).trans (by gcongr; exact measure_union_le _ _)
     _ = 3 * volume A := by rw [hpre, hpre]; ring
 
@@ -150,7 +150,7 @@ variable {X : Type*} [NormedAddCommGroup X] {p : ℝ≥0∞}
 /-- The **even extension** `f ∘ reflect a b` of `f ∈ Lᵖ(a, b)` is in `Lᵖ(2a - b, 2b - a)`. -/
 theorem memLp_comp_reflect {f : ℝ → X}
     (hf : MemLp f p (volume.restrict (Ioo a b))) :
-    MemLp (fun t => f (reflect a b t)) p (volume.restrict (Ioo (2 * a - b) (2 * b - a))) :=
+    MemLp (fun t ↦ f (reflect a b t)) p (volume.restrict (Ioo (2 * a - b) (2 * b - a))) :=
   (hf.of_measure_le_smul (c := 3) (by simp) (map_reflect_le a b)).comp_of_map
     (measurable_reflect a b).aemeasurable
 
@@ -158,11 +158,11 @@ theorem memLp_comp_reflect {f : ℝ → X}
 `Lᵖ(2a - b, 2b - a)`. -/
 theorem memLp_reflectSign_smul_comp_reflect [NormedSpace ℝ X] {f : ℝ → X}
     (hf : MemLp f p (volume.restrict (Ioo a b))) :
-    MemLp (fun t => reflectSign a b t • f (reflect a b t)) p
+    MemLp (fun t ↦ reflectSign a b t • f (reflect a b t)) p
       (volume.restrict (Ioo (2 * a - b) (2 * b - a))) :=
   (memLp_comp_reflect hf).of_le
     ((measurable_reflectSign a b).aestronglyMeasurable.smul (memLp_comp_reflect hf).aestronglyMeasurable)
-    (Eventually.of_forall fun t => by rw [norm_smul, norm_reflectSign, one_mul])
+    (Eventually.of_forall fun t ↦ by rw [norm_smul, norm_reflectSign, one_mul])
 
 /-- **Fundamental theorem of calculus for the reflection**: if `U t - U s = ∫_s^t w` for
 `s, t ∈ [a, b]`, with `w ∈ L¹(a, b)`, then `U (reflect t) - U (reflect s) = ∫_s^t w̄` for
@@ -174,12 +174,12 @@ theorem reflect_sub_reflect_eq_integral [NormedSpace ℝ X] (hab : a < b) {U w :
     ∀ s ∈ Icc (2 * a - b) (2 * b - a), ∀ t ∈ Icc (2 * a - b) (2 * b - a),
       U (reflect a b t) - U (reflect a b s) =
         ∫ τ in s..t, reflectSign a b τ • w (reflect a b τ) := by
-  set W : ℝ → X := fun τ => reflectSign a b τ • w (reflect a b τ) with hW
+  set W : ℝ → X := fun τ ↦ reflectSign a b τ • w (reflect a b τ) with hW
   have hWI : IntegrableOn W (Icc (2 * a - b) (2 * b - a)) := by
     rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Icc, ← memLp_one_iff_integrable]
     exact memLp_reflectSign_smul_comp_reflect (memLp_one_iff_integrable.2 hw)
   have hii : ∀ x ∈ Icc (2 * a - b) (2 * b - a), ∀ y ∈ Icc (2 * a - b) (2 * b - a),
-      IntervalIntegrable W volume x y := fun x hx y hy =>
+      IntervalIntegrable W volume x y := fun x hx y hy ↦
     (hWI.mono_set (uIcc_subset_Icc hx hy)).intervalIntegrable
   have haI : a ∈ Icc (2 * a - b) (2 * b - a) := ⟨by linarith, by linarith⟩
   have hbI : b ∈ Icc (2 * a - b) (2 * b - a) := ⟨by linarith, by linarith⟩
@@ -188,8 +188,8 @@ theorem reflect_sub_reflect_eq_integral [NormedSpace ℝ X] (hab : a < b) {U w :
   have h0 : ∀ᵐ τ : ℝ, τ ≠ a := by rw [ae_iff]; simp
   have h1 : ∀ᵐ τ : ℝ, τ ≠ b := by rw [ae_iff]; simp
   -- the three pieces
-  have hmid : ∀ x ∈ Icc a b, ∫ τ in a..x, W τ = ∫ τ in a..x, w τ := fun x hx =>
-    intervalIntegral.integral_congr fun τ hτ => by
+  have hmid : ∀ x ∈ Icc a b, ∫ τ in a..x, W τ = ∫ τ in a..x, w τ := fun x hx ↦
+    intervalIntegral.integral_congr fun τ hτ ↦ by
       rw [uIcc_of_le hx.1] at hτ
       have hτ' : τ ∈ Icc a b := ⟨hτ.1, hτ.2.trans hx.2⟩
       simp [hW, reflectSign_of_mem_Icc hτ', reflect_of_mem_Icc hτ']
@@ -244,8 +244,8 @@ derivative of `f` on `(a, b)`, then the even extension `f ∘ reflect a b` has t
 theorem HasWeakLineDeriv.comp_reflect (hab : a < b) {f w : ℝ → X}
     (h : HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ f 1 w) (hw : IntegrableOn w (Ioo a b)) :
     HasWeakLineDeriv volume ⟨Ioo (2 * a - b) (2 * b - a), isOpen_Ioo⟩
-      (fun t => f (reflect a b t)) 1 (fun t => reflectSign a b t • w (reflect a b t)) := by
-  set W : ℝ → X := fun τ => reflectSign a b τ • w (reflect a b τ) with hW
+      (fun t ↦ f (reflect a b t)) 1 (fun t ↦ reflectSign a b t • w (reflect a b t)) := by
+  set W : ℝ → X := fun τ ↦ reflectSign a b τ • w (reflect a b τ) with hW
   obtain ⟨U, -, hUf, hFTC⟩ := h.exists_continuousOn_Icc hab hw
   have hWI : IntegrableOn W (Ioo (2 * a - b) (2 * b - a)) := by
     rw [IntegrableOn, ← memLp_one_iff_integrable]
@@ -254,10 +254,10 @@ theorem HasWeakLineDeriv.comp_reflect (hab : a < b) {f w : ℝ → X}
   have hP := hasWeakLineDeriv_intervalIntegral (Ω := ⟨Ioo (2 * a - b) (2 * b - a), isOpen_Ioo⟩)
     isPreconnected_Ioo haI hWI.locallyIntegrableOn
   have hC : HasWeakLineDeriv volume ⟨Ioo (2 * a - b) (2 * b - a), isOpen_Ioo⟩
-      (fun _ => U a) 1 0 :=
+      (fun _ ↦ U a) 1 0 :=
     (hasWeakLineDeriv_of_contDiffOn contDiffOn_const 1).congr_ae EventuallyEq.rfl
-      (Eventually.of_forall fun t => by simp)
-  refine (hC.add hP).congr_ae ?_ (Eventually.of_forall fun t => by simp)
+      (Eventually.of_forall fun t ↦ by simp)
+  refine (hC.add hP).congr_ae ?_ (Eventually.of_forall fun t ↦ by simp)
   have hR := reflect_sub_reflect_eq_integral hab hw hFTC
   filter_upwards [ae_reflect hUf, ae_restrict_mem measurableSet_Ioo] with t ht htI
   have haI' : a ∈ Icc (2 * a - b) (2 * b - a) := Ioo_subset_Icc_self haI
@@ -276,8 +276,8 @@ variable {V H : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace
 /-- **Extension by reflection** of `u ∈ Lᵖ(a, b; V)` with `u' = w ∈ L^q(a, b; V')`, `1 ≤ q`: the
 even extension of `u` and the odd extension of `w` satisfy `MemW` on `(2a - b, 2b - a)`. -/
 theorem MemW.comp_reflect (hab : a < b) (hq : 1 ≤ q) (h : G.MemW a b p q u w) :
-    G.MemW (2 * a - b) (2 * b - a) p q (fun t => u (reflect a b t))
-      (fun t => reflectSign a b t • w (reflect a b t)) :=
+    G.MemW (2 * a - b) (2 * b - a) p q (fun t ↦ u (reflect a b t))
+      (fun t ↦ reflectSign a b t • w (reflect a b t)) :=
   ⟨memLp_comp_reflect h.memLp, memLp_reflectSign_smul_comp_reflect h.memLp_deriv,
     h.hasWeakLineDeriv.comp_reflect hab (h.memLp_deriv.integrable hq)⟩
 

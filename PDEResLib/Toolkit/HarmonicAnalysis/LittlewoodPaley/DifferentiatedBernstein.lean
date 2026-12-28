@@ -73,7 +73,7 @@ private theorem norm_clm_le_sum_norm_orthonormalBasis {F : Type*}
       _ = D (∑ i, ⟪b i, x⟫ • b i) := congrArg D (b.sum_repr' x).symm
       _ = _ := by simp
   rw [he, Finset.sum_mul]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
   rw [norm_smul, Real.norm_eq_abs]
   have hi : |⟪b i, x⟫| ≤ ‖x‖ := by
     simpa only [b.orthonormal.norm_eq_one, one_mul] using abs_real_inner_le_norm (b i) x
@@ -94,7 +94,7 @@ private theorem lineDerivOp_lineDerivOp_eq_fderiv_fderiv_apply
     (D.differentiable x).hasFDerivAt
   rw [hD] at h₁
   have h₂ := (h₁.clm_apply (hasFDerivAt_const n x)).fderiv
-  have he : ((∂_{n} f : 𝓢(V, ℂ)) : V → ℂ) = fun y => fderiv ℝ f y n :=
+  have he : ((∂_{n} f : 𝓢(V, ℂ)) : V → ℂ) = fun y ↦ fderiv ℝ f y n :=
     funext (SchwartzMap.lineDerivOp_apply_eq_fderiv n f)
   rw [he, h₂]
   simp
@@ -111,7 +111,7 @@ private theorem norm_fderiv_fderiv_le_sum_directional (f : 𝓢(V, ℂ)) (x : V)
   let A : V →L[ℝ] (V →L[ℝ] ℂ) := fderiv ℝ (fderiv ℝ f) x
   let b := stdOrthonormalBasis ℝ V
   have hA : ‖A‖ ≤ ∑ i, ‖A (b i)‖ := norm_clm_le_sum_norm_orthonormalBasis A
-  refine hA.trans (Finset.sum_le_sum fun i _ => ?_)
+  refine hA.trans (Finset.sum_le_sum fun i _ ↦ ?_)
   calc
     ‖A (b i)‖ ≤ ∑ j, ‖A (b i) (b j)‖ :=
       norm_clm_le_sum_norm_orthonormalBasis (A (b i))
@@ -131,13 +131,13 @@ theorem eLpNorm_fderiv_fderiv_le_of_fourier_support_ball
   let ι := Fin (Module.finrank ℝ V) × Fin (Module.finrank ℝ V)
   let b := stdOrthonormalBasis ℝ V
   let D (ij : ι) : 𝓢(V, ℂ) := ∂_{b ij.1} (∂_{b ij.2} f)
-  let M (ij : ι) : V → ℝ := fun x => ‖D ij x‖
+  let M (ij : ι) : V → ℝ := fun x ↦ ‖D ij x‖
   have hnorm (x : V) : ‖fderiv ℝ (fderiv ℝ f) x‖ ≤ ‖(∑ ij : ι, M ij) x‖ := by
     rw [Finset.sum_apply, Real.norm_of_nonneg (by positivity : 0 ≤ ∑ ij : ι, M ij x)]
     exact norm_fderiv_fderiv_le_sum_directional f x
   let C := ENNReal.ofReal ((2 * Real.pi * R) ^ 2) * eLpNorm f 2 volume
   have hC (ij : ι) : eLpNorm (M ij) 2 volume ≤ C := by
-    change eLpNorm (fun x => ‖D ij x‖) 2 volume ≤ C
+    change eLpNorm (fun x ↦ ‖D ij x‖) 2 volume ≤ C
     rw [eLpNorm_norm _ (D ij).continuous.aestronglyMeasurable]
     simpa only [D, C, b.orthonormal.norm_eq_one, mul_one] using
       eLpNorm_lineDerivOp_lineDerivOp_le_of_fourier_support_ball f (b ij.1) (b ij.2) hR hf
@@ -148,7 +148,7 @@ theorem eLpNorm_fderiv_fderiv_le_of_fourier_support_ball
   have hsum : eLpNorm (∑ ij : ι, M ij) 2 volume ≤ ∑ ij : ι, eLpNorm (M ij) 2 volume :=
     eLpNorm_sum_le (μ := (volume : Measure V)) (p := 2) (f := M) (s := Finset.univ) (by norm_num)
   have hsumC : (∑ ij : ι, eLpNorm (M ij) 2 volume) ≤ ∑ _ij : ι, C :=
-    Finset.sum_le_sum fun ij _ => hC ij
+    Finset.sum_le_sum fun ij _ ↦ hC ij
   refine (hmon.trans (hsum.trans hsumC)).trans_eq ?_
   have hcard : Fintype.card ι = (Module.finrank ℝ V) ^ 2 := by
     simp only [ι, Fintype.card_prod, Fintype.card_fin, pow_two]
@@ -157,13 +157,13 @@ theorem eLpNorm_fderiv_fderiv_le_of_fourier_support_ball
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 private theorem norm_fderiv_fderiv_re_le (f : 𝓢(V, ℂ)) (x : V) :
-    ‖fderiv ℝ (fderiv ℝ (fun y => (f y).re)) x‖ ≤ ‖fderiv ℝ (fderiv ℝ f) x‖ := by
+    ‖fderiv ℝ (fderiv ℝ (fun y ↦ (f y).re)) x‖ ≤ ‖fderiv ℝ (fderiv ℝ f) x‖ := by
   let L := ContinuousLinearMap.compL ℝ V ℂ ℝ Complex.reCLM
   have hL (m : V →L[ℝ] ℂ) : ‖L m‖ ≤ ‖m‖ := by
     change ‖Complex.reCLM.comp m‖ ≤ ‖m‖
     simpa only [Complex.reCLM_norm, one_mul] using
       ContinuousLinearMap.opNorm_comp_le Complex.reCLM m
-  have hD : fderiv ℝ (fun y => (f y).re) = L ∘ fderiv ℝ f := by
+  have hD : fderiv ℝ (fun y ↦ (f y).re) = L ∘ fderiv ℝ f := by
     funext y
     exact (Complex.reCLM.hasFDerivAt.comp y (f.differentiable y).hasFDerivAt).fderiv
   have hDf : Differentiable ℝ (fderiv ℝ (f : V → ℂ)) :=
@@ -171,7 +171,7 @@ private theorem norm_fderiv_fderiv_re_le (f : 𝓢(V, ℂ)) (x : V) :
   rw [hD, (L.hasFDerivAt.comp x (hDf x).hasFDerivAt).fderiv]
   let D : V →L[ℝ] (V →L[ℝ] ℂ) := fderiv ℝ (fderiv ℝ f) x
   change ‖L.comp D‖ ≤ ‖D‖
-  refine ContinuousLinearMap.opNorm_le_bound (L.comp D) (norm_nonneg D) fun y => ?_
+  refine ContinuousLinearMap.opNorm_le_bound (L.comp D) (norm_nonneg D) fun y ↦ ?_
   exact (hL (D y)).trans (ContinuousLinearMap.le_opNorm D y)
 
 /-- Real parts preserve the Hessian Bernstein bound. This applies to real
@@ -179,12 +179,12 @@ blocks represented with the complex Fourier transform. -/
 theorem eLpNorm_fderiv_fderiv_re_le_of_fourier_support_ball
     (f : 𝓢(V, ℂ)) {R : ℝ} (hR : 0 ≤ R)
     (hf : ∀ ξ, 𝓕 (f : V → ℂ) ξ ≠ 0 → ‖ξ‖ ≤ R) :
-    eLpNorm (fderiv ℝ (fderiv ℝ (fun x => (f x).re))) 2 volume ≤
+    eLpNorm (fderiv ℝ (fderiv ℝ (fun x ↦ (f x).re))) 2 volume ≤
       (Module.finrank ℝ V : ℝ≥0∞) ^ 2 *
         ENNReal.ofReal ((2 * Real.pi * R) ^ 2) * eLpNorm f 2 volume := by
-  have hm : eLpNorm (fderiv ℝ (fderiv ℝ fun x => (f x).re)) 2 volume ≤
+  have hm : eLpNorm (fderiv ℝ (fderiv ℝ fun x ↦ (f x).re)) 2 volume ≤
       eLpNorm (fderiv ℝ (fderiv ℝ f)) 2 volume :=
-    eLpNorm_mono (f := fderiv ℝ (fderiv ℝ fun x => (f x).re))
+    eLpNorm_mono (f := fderiv ℝ (fderiv ℝ fun x ↦ (f x).re))
       (g := fderiv ℝ (fderiv ℝ f)) (measurable_fderiv ℝ _).aestronglyMeasurable
       (norm_fderiv_fderiv_re_le f)
   exact hm.trans (eLpNorm_fderiv_fderiv_le_of_fourier_support_ball f hR hf)
@@ -192,15 +192,15 @@ theorem eLpNorm_fderiv_fderiv_re_le_of_fourier_support_ball
 private theorem eLpNorm_fderiv_re_le_of_lineDerivOp_le
     (f : 𝓢(V, ℂ)) {p C : ℝ≥0∞} (hp₁ : 1 ≤ p)
     (hC : ∀ i, eLpNorm (∂_{stdOrthonormalBasis ℝ V i} f : 𝓢(V, ℂ)) p volume ≤ C) :
-    eLpNorm (fderiv ℝ (fun x => (f x).re)) p volume ≤
+    eLpNorm (fderiv ℝ (fun x ↦ (f x).re)) p volume ≤
       (Module.finrank ℝ V : ℝ≥0∞) * C := by
   let ι := Fin (Module.finrank ℝ V)
   let b := stdOrthonormalBasis ℝ V
   let D (i : ι) : 𝓢(V, ℂ) := ∂_{b i} f
-  let M (i : ι) : V → ℝ := fun x => ‖D i x‖
-  have hp (x : V) : ‖fderiv ℝ (fun y => (f y).re) x‖ ≤ ‖(∑ i : ι, M i) x‖ := by
+  let M (i : ι) : V → ℝ := fun x ↦ ‖D i x‖
+  have hp (x : V) : ‖fderiv ℝ (fun y ↦ (f y).re) x‖ ≤ ‖(∑ i : ι, M i) x‖ := by
     rw [Finset.sum_apply, Real.norm_of_nonneg (by positivity : 0 ≤ ∑ i : ι, M i x)]
-    have hD : fderiv ℝ (fun y => (f y).re) x = Complex.reCLM.comp (fderiv ℝ f x) :=
+    have hD : fderiv ℝ (fun y ↦ (f y).re) x = Complex.reCLM.comp (fderiv ℝ f x) :=
       (Complex.reCLM.hasFDerivAt.comp x (f.differentiable x).hasFDerivAt).fderiv
     rw [hD]
     refine ((ContinuousLinearMap.opNorm_comp_le Complex.reCLM _).trans_eq (by
@@ -209,17 +209,17 @@ private theorem eLpNorm_fderiv_re_le_of_lineDerivOp_le
       simp only [M, D, SchwartzMap.lineDerivOp_apply_eq_fderiv]
     simp_rw [hM]
     exact norm_clm_le_sum_norm_orthonormalBasis (fderiv ℝ f x)
-  have hm : eLpNorm (fderiv ℝ (fun x => (f x).re)) p volume ≤
+  have hm : eLpNorm (fderiv ℝ (fun x ↦ (f x).re)) p volume ≤
       eLpNorm (∑ i : ι, M i) p volume :=
-    eLpNorm_mono (f := fderiv ℝ (fun x => (f x).re)) (g := ∑ i : ι, M i)
+    eLpNorm_mono (f := fderiv ℝ (fun x ↦ (f x).re)) (g := ∑ i : ι, M i)
       (measurable_fderiv ℝ _).aestronglyMeasurable hp
   have hs : eLpNorm (∑ i : ι, M i) p volume ≤ ∑ i : ι, eLpNorm (M i) p volume :=
     eLpNorm_sum_le (μ := (volume : Measure V)) (p := p) (f := M) (s := Finset.univ) hp₁
   have hb (i : ι) : eLpNorm (M i) p volume ≤ C := by
-    change eLpNorm (fun x => ‖D i x‖) p volume ≤ C
+    change eLpNorm (fun x ↦ ‖D i x‖) p volume ≤ C
     rw [eLpNorm_norm _ (D i).continuous.aestronglyMeasurable]
     exact hC i
-  refine (hm.trans (hs.trans (Finset.sum_le_sum fun i _ => hb i))).trans_eq ?_
+  refine (hm.trans (hs.trans (Finset.sum_le_sum fun i _ ↦ hb i))).trans_eq ?_
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   simp only [ι, Fintype.card_fin]
 
@@ -228,7 +228,7 @@ radius factor is quadratic in dimension three. -/
 theorem eLpNorm_fderiv_re_six_le_of_fourier_support_ball
     (f : 𝓢(V, ℂ)) {R : ℝ} (hR : 0 < R)
     (hf : ∀ ξ, 𝓕 (f : V → ℂ) ξ ≠ 0 → ‖ξ‖ < R) :
-    eLpNorm (fderiv ℝ (fun x => (f x).re)) 6 volume ≤
+    eLpNorm (fderiv ℝ (fun x ↦ (f x).re)) 6 volume ≤
       (Module.finrank ℝ V : ℝ≥0∞) * (volume (ball (0 : V) 1)) ^ (1 / 3 : ℝ) *
         ENNReal.ofReal (2 * Real.pi * R * R ^ ((Module.finrank ℝ V : ℝ) / 3)) *
         eLpNorm f 2 volume := by
@@ -236,7 +236,7 @@ theorem eLpNorm_fderiv_re_six_le_of_fourier_support_ball
     ENNReal.ofReal (2 * Real.pi * R * R ^ ((Module.finrank ℝ V : ℝ) / 3)) *
     eLpNorm f 2 volume
   have he := eLpNorm_fderiv_re_le_of_lineDerivOp_le f (p := 6) (C := C) (by norm_num)
-  refine (he fun i => ?_).trans_eq ?_
+  refine (he fun i ↦ ?_).trans_eq ?_
   · let b := stdOrthonormalBasis ℝ V
     let D : 𝓢(V, ℂ) := ∂_{b i} f
     have hs (ξ : V) (hξ : 𝓕 (D : V → ℂ) ξ ≠ 0) : ‖ξ‖ < R := by
@@ -248,7 +248,7 @@ theorem eLpNorm_fderiv_re_six_le_of_fourier_support_ball
         SchwartzMap.fourier_coe, hz, smul_zero]
     have hl := eLpNorm_schwartz_six_le_of_fourier_support_ball (D) hR hs
     have hd := eLpNorm_lineDerivOp_le_of_fourier_support_ball f (b i) hR.le
-      (fun ξ hξ => (hf ξ hξ).le)
+      (fun ξ hξ ↦ (hf ξ hξ).le)
     rw [b.orthonormal.norm_eq_one, mul_one] at hd
     refine hl.trans ((mul_le_mul' (le_refl _) hd).trans_eq ?_)
     dsimp only [C]
@@ -261,7 +261,7 @@ theorem eLpNorm_fderiv_re_six_le_of_fourier_support_ball
 theorem eLpNorm_fderiv_re_two_le_of_fourier_support_ball
     (f : 𝓢(V, ℂ)) {R : ℝ} (hR : 0 ≤ R)
     (hf : ∀ ξ, 𝓕 (f : V → ℂ) ξ ≠ 0 → ‖ξ‖ ≤ R) :
-    eLpNorm (fderiv ℝ (fun x => (f x).re)) 2 volume ≤
+    eLpNorm (fderiv ℝ (fun x ↦ (f x).re)) 2 volume ≤
       (Module.finrank ℝ V : ℝ≥0∞) * ENNReal.ofReal (2 * Real.pi * R) * eLpNorm f 2 volume := by
   rw [mul_assoc]
   apply eLpNorm_fderiv_re_le_of_lineDerivOp_le f (by norm_num)
@@ -273,7 +273,7 @@ theorem eLpNorm_fderiv_re_two_le_of_fourier_support_ball
 theorem eLpNorm_fderiv_re_top_le_of_fourier_support_ball
     (f : 𝓢(V, ℂ)) {R : ℝ} (hR : 0 < R)
     (hf : ∀ ξ, 𝓕 (f : V → ℂ) ξ ≠ 0 → ‖ξ‖ < R) :
-    eLpNorm (fderiv ℝ (fun x => (f x).re)) ∞ volume ≤
+    eLpNorm (fderiv ℝ (fun x ↦ (f x).re)) ∞ volume ≤
       (Module.finrank ℝ V : ℝ≥0∞) * (volume (ball (0 : V) 1)) ^ (1 / 2 : ℝ) *
         ENNReal.ofReal (2 * Real.pi * R * R ^ ((Module.finrank ℝ V : ℝ) / 2)) *
         eLpNorm f 2 volume := by
@@ -283,7 +283,7 @@ theorem eLpNorm_fderiv_re_top_le_of_fourier_support_ball
   let B := ENNReal.ofReal (2 * Real.pi * R)
   have hb := eLpNorm_fderiv_re_le_of_lineDerivOp_le f (p := ∞)
     (C := A * (B * eLpNorm f 2 volume)) le_top
-  refine (hb fun i => ?_).trans_eq ?_
+  refine (hb fun i ↦ ?_).trans_eq ?_
   · let D : 𝓢(V, ℂ) := ∂_{b i} f
     have hs (ξ : V) (hξ : 𝓕 (D : V → ℂ) ξ ≠ 0) : ‖ξ‖ < R := by
       apply hf
@@ -297,7 +297,7 @@ theorem eLpNorm_fderiv_re_top_le_of_fourier_support_ball
       exact eLpNormEssSup_le_of_ae_enorm_bound
         (ae_enorm_schwartz_le_of_fourier_support_ball D hR hs)
     have hl := eLpNorm_lineDerivOp_le_of_fourier_support_ball f (b i) hR.le
-      (fun ξ hξ => (hf ξ hξ).le)
+      (fun ξ hξ ↦ (hf ξ hξ).le)
     rw [b.orthonormal.norm_eq_one, mul_one] at hl
     exact hD.trans (mul_le_mul_right hl A)
   · dsimp only [A, B]

@@ -48,32 +48,32 @@ theorem mul_lt_of_memLp_of_ae_le (hn : 0 < finrank ℝ E) {Ω : Set E} (hΩ : Is
     (hle : ∀ᵐ z ∂μ.restrict Ω, c * ‖z - y‖ ^ (-a) ≤ w z) :
     a * q < finrank ℝ E := by
   have hqr : (ENNReal.ofReal q).toReal = q := ENNReal.toReal_ofReal hq.le
-  have hmeas : Measurable fun z : E => c * ‖z - y‖ ^ (-a) :=
+  have hmeas : Measurable fun z : E ↦ c * ‖z - y‖ ^ (-a) :=
     ((continuous_id.sub continuous_const).norm.measurable.pow_const _).const_mul c
-  have hnn : ∀ z : E, 0 ≤ c * ‖z - y‖ ^ (-a) := fun z =>
+  have hnn : ∀ z : E, 0 ≤ c * ‖z - y‖ ^ (-a) := fun z ↦
     mul_nonneg hc.le (Real.rpow_nonneg (norm_nonneg _) _)
-  have hv : MemLp (fun z => c * ‖z - y‖ ^ (-a)) (ENNReal.ofReal q) (μ.restrict Ω) := by
-    refine hw.of_le hmeas.aestronglyMeasurable (hle.mono fun z hz => ?_)
+  have hv : MemLp (fun z ↦ c * ‖z - y‖ ^ (-a)) (ENNReal.ofReal q) (μ.restrict Ω) := by
+    refine hw.of_le hmeas.aestronglyMeasurable (hle.mono fun z hz ↦ ?_)
     rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (hnn z)]
     exact hz.trans (le_abs_self _)
-  have hint : Integrable (fun z => ‖c * ‖z - y‖ ^ (-a)‖ ^ q) (μ.restrict Ω) := by
+  have hint : Integrable (fun z ↦ ‖c * ‖z - y‖ ^ (-a)‖ ^ q) (μ.restrict Ω) := by
     have := hv.integrable_norm_rpow (ENNReal.ofReal_pos.2 hq).ne' ENNReal.ofReal_ne_top
     rwa [hqr] at this
-  have hfun : ∀ z : E, ‖c * ‖z - y‖ ^ (-a)‖ ^ q = c ^ q * ‖z - y‖ ^ (-a * q) := fun z => by
+  have hfun : ∀ z : E, ‖c * ‖z - y‖ ^ (-a)‖ ^ q = c ^ q * ‖z - y‖ ^ (-a * q) := fun z ↦ by
     rw [Real.norm_eq_abs, abs_of_nonneg (hnn z),
       Real.mul_rpow hc.le (Real.rpow_nonneg (norm_nonneg _) _), ← Real.rpow_mul (norm_nonneg _)]
   have hcq : 0 < c ^ q := Real.rpow_pos_of_pos hc q
-  have hint2 : IntegrableOn (fun z => ‖z - y‖ ^ (-a * q)) Ω μ := by
+  have hint2 : IntegrableOn (fun z ↦ ‖z - y‖ ^ (-a * q)) Ω μ := by
     have h := (hint.congr (Eventually.of_forall hfun)).const_mul (c ^ q)⁻¹
-    refine h.congr (Eventually.of_forall fun z => ?_)
+    refine h.congr (Eventually.of_forall fun z ↦ ?_)
     simp only
     field_simp
   obtain ⟨r, hr, hrΩ⟩ := Metric.isOpen_iff.1 hΩ y hy
-  have hint3 : IntegrableOn (fun z : E => ‖z‖ ^ (-a * q)) (ball 0 r) μ := by
+  have hint3 : IntegrableOn (fun z : E ↦ ‖z‖ ^ (-a * q)) (ball 0 r) μ := by
     have h := (hint2.mono_set hrΩ)
     rw [← (measurePreserving_sub_right μ y).integrableOn_comp_preimage
       (measurableEmbedding_subRight y)]
-    refine h.mono_set fun z hz => ?_
+    refine h.mono_set fun z hz ↦ ?_
     simpa [mem_preimage, mem_ball, dist_eq_norm] using hz
   have := (integrableOn_ball_norm_rpow_iff μ hn hr (-a * q)).1 hint3
   linarith
@@ -91,7 +91,7 @@ theorem not_ae_le_of_continuousAt [Nontrivial E] {Ω : Set E} (hΩ : IsOpen Ω) 
   set r₀ : ℝ := (M / c) ^ (-(1 / a))
   have hMc : 0 < M / c := div_pos hM0 hc
   have hr₀pos : 0 < r₀ := Real.rpow_pos_of_pos hMc _
-  have hbig : ∀ t : ℝ, 0 < t → t < r₀ → M < c * t ^ (-a) := fun t ht htr => by
+  have hbig : ∀ t : ℝ, 0 < t → t < r₀ → M < c * t ^ (-a) := fun t ht htr ↦ by
     have h1 : r₀ ^ (-a) < t ^ (-a) := Real.rpow_lt_rpow_of_neg ht htr (by linarith)
     have h2 : r₀ ^ (-a) = M / c := by
       rw [← Real.rpow_mul hMc.le, show -(1 / a) * -a = 1 by field_simp, Real.rpow_one]
@@ -102,7 +102,7 @@ theorem not_ae_le_of_continuousAt [Nontrivial E] {Ω : Set E} (hΩ : IsOpen Ω) 
   have hrpos : 0 < r := lt_min hr₀pos (lt_min hδ hρ)
   set S : Set E := ball y r \ {y}
   have hSmeas : MeasurableSet S := measurableSet_ball.diff (measurableSet_singleton y)
-  have hSΩ : S ⊆ Ω := fun z hz => hρΩ (ball_subset_ball ((min_le_right _ _).trans
+  have hSΩ : S ⊆ Ω := fun z hz ↦ hρΩ (ball_subset_ball ((min_le_right _ _).trans
     (min_le_right _ _)) hz.1)
   have hSpos : 0 < μ S := by
     rw [measure_sdiff_null (measure_singleton y)]
@@ -113,7 +113,7 @@ theorem not_ae_le_of_continuousAt [Nontrivial E] {Ω : Set E} (hΩ : IsOpen Ω) 
     rw [measure_eq_zero_iff_ae_notMem]
     filter_upwards [(ae_restrict_iff' hSmeas).1 hae] with z hz hzS
     obtain ⟨h1, h2⟩ := hz hzS
-    have hzy : z ≠ y := fun h => hzS.2 (by rw [h]; exact mem_singleton y)
+    have hzy : z ≠ y := fun h ↦ hzS.2 (by rw [h]; exact mem_singleton y)
     have hpos : 0 < ‖z - y‖ := norm_pos_iff.2 (sub_ne_zero.2 hzy)
     have hzr : ‖z - y‖ < r := by simpa [dist_eq_norm] using hzS.1
     have hbig' := hbig _ hpos (lt_of_lt_of_le hzr (min_le_left _ _))
@@ -185,7 +185,7 @@ private theorem false_of_memWkp_one_of_finrank_eq_one (hn : finrank ℝ E = 1) {
   -- a linear isomorphism `L : ℝ ≃ E`
   set L : ℝ ≃L[ℝ] E := (LinearEquiv.ofFinrankEq ℝ E (by simp [hn])).toContinuousLinearEquiv
   set U : Opens ℝ := ⟨L ⁻¹' Ω, Ω.isOpen.preimage L.continuous⟩
-  have hmaps : MapsTo L U Ω := fun t ht => ht
+  have hmaps : MapsTo L U Ω := fun t ht ↦ ht
   -- the domination of `L`
   haveI : (volume.map (L : ℝ → E)).IsAddHaarMeasure := L.isAddHaarMeasure_map volume
   have hdom : ((volume : Measure ℝ).restrict U).map L ≤
@@ -195,11 +195,11 @@ private theorem false_of_memWkp_one_of_finrank_eq_one (hn : finrank ℝ E = 1) {
       _ = _ := by
           rw [← ENNReal.smul_def]
           exact Measure.isAddLeftInvariant_eq_smul _ μ
-  have hL1 : ∀ x : ℝ, ‖iteratedFDeriv ℝ 1 (L : ℝ → E) x‖ ≤ ‖(L : ℝ →L[ℝ] E)‖ := fun x => by
+  have hL1 : ∀ x : ℝ, ‖iteratedFDeriv ℝ 1 (L : ℝ → E) x‖ ≤ ‖(L : ℝ →L[ℝ] E)‖ := fun x ↦ by
     rw [norm_iteratedFDeriv_one, L.fderiv]
   have hu : MemWkp volume U 1 1 (w ∘ L) := hw.comp_contDiffOn
     (L : ℝ →L[ℝ] E).contDiff.contDiffOn hmaps ENNReal.coe_ne_top hdom
-    (M := ‖(L : ℝ →L[ℝ] E)‖) fun m hm1 hm x _ => by
+    (M := ‖(L : ℝ →L[ℝ] E)‖) fun m hm1 hm x _ ↦ by
       obtain rfl : m = 1 := le_antisymm hm hm1
       exact hL1 x
   -- the lower bound in the coordinate `t`
@@ -212,8 +212,8 @@ private theorem false_of_memWkp_one_of_finrank_eq_one (hn : finrank ℝ E = 1) {
   have hle' : ∀ᵐ t ∂(volume : Measure ℝ).restrict U, c * ‖L t - y‖ ^ (-a) ≤ w (L t) :=
     ae_of_ae_map hLm (hac.ae_le hle)
   set K := ‖(L : ℝ →L[ℝ] E)‖
-  have hK : 0 < K := norm_pos_iff.2 fun h => by
-    have := congrArg (fun A : ℝ →L[ℝ] E => A 1) h
+  have hK : 0 < K := norm_pos_iff.2 fun h ↦ by
+    have := congrArg (fun A : ℝ →L[ℝ] E ↦ A 1) h
     simp at this
   have hle'' : ∀ᵐ t ∂(volume : Measure ℝ).restrict U,
       c * K ^ (-a) * ‖t - t₀‖ ^ (-a) ≤ (w ∘ L) t := by

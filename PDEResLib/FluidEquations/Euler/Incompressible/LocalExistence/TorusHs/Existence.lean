@@ -40,7 +40,7 @@ theorem isLinEulerSolution_congr (hs : (Fintype.card d : ℝ) / 2 + 1 < s)
     IsLinEulerSolution hs v f u₀ T u' := by
   obtain ⟨h1, h2, h3⟩ := h
   have hr : linEulerRhs hs v f u =ᵐ[volume.restrict (Ioc 0 T)] linEulerRhs hs v f u' :=
-    hu.mono fun t ht => by simp only [linEulerRhs, ht]
+    hu.mono fun t ht ↦ by simp only [linEulerRhs, ht]
   have hr' := (ae_restrict_iff' measurableSet_Ioc).1 hr
   refine ⟨h1.ae_eq hu, h2.congr hr, ?_⟩
   filter_upwards [h3, hu, ae_restrict_mem measurableSet_Ioc] with t h3t hut ht
@@ -63,10 +63,10 @@ private theorem dist_le_euler (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T R : �
     (he₂ : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)), l2emb hs (u₂ t) = Φ₂ (projIcc 0 T hT.le t)) :
     dist Φ₁ Φ₂ ≤ 2 * l2DriftConst d hs * R * T * dist g₁ g₂ := by
   have hb : ∀ {g}, g ∈ eulerSpace hs T R → ∀ t, ‖Kato.lift (l2emb hs) hT.le g t‖ ≤ R :=
-    fun hg t => mem_closedBall_zero_iff.1 (Kato.lift_mem _ (l2emb_injective hs) hT.le hg t)
+    fun hg t ↦ mem_closedBall_zero_iff.1 (Kato.lift_mem _ (l2emb_injective hs) hT.le hg t)
   have hl : ∀ {g}, g ∈ eulerSpace hs T R → ∀ t,
       l2emb hs (Kato.lift (l2emb hs) hT.le g t) = g (projIcc 0 T hT.le t) :=
-    fun hg => Kato.lift_spec _ hT.le fun t => image_subset_range _ _ (hg t)
+    fun hg ↦ Kato.lift_spec _ hT.le fun t ↦ image_subset_range _ _ (hg t)
   have hR : 0 ≤ R := (norm_nonneg _).trans (hb hg₁ 0)
   have hCL := l2DriftConst_nonneg (d := d) hs
   refine dist_le_of_ae_sq_le hT (by positivity) he₁ he₂ ?_
@@ -81,12 +81,12 @@ theorem euler_existence (hd : 2 ≤ Fintype.card d) (hs : (Fintype.card d : ℝ)
     ∃ c : ℝ, 0 < c ∧ ∀ u₀ : Solenoidal d s, ∃ u : ℝ → Solenoidal d s,
       IsEulerSolution hs u₀ (c / (1 + ‖u₀‖)) u ∧ StronglyMeasurable u ∧
       (∀ t, ‖u t‖ ≤ 2 * ‖u₀‖ + 1) ∧
-      ContinuousOn (fun t => l2emb hs (u t)) (Icc 0 (c / (1 + ‖u₀‖))) := by
+      ContinuousOn (fun t ↦ l2emb hs (u t)) (Icc 0 (c / (1 + ‖u₀‖))) := by
   set CE := transportEnergyConst d hs with hCEdef
   set CL := l2DriftConst d hs with hCLdef
   have hCE : 0 ≤ CE := transportEnergyConst_nonneg hs
   have hCL : 0 ≤ CL := l2DriftConst_nonneg hs
-  refine ⟨1 / (4 * CE + 8 * CL + 2), by positivity, fun u₀ => ?_⟩
+  refine ⟨1 / (4 * CE + 8 * CL + 2), by positivity, fun u₀ ↦ ?_⟩
   set c := 1 / (4 * CE + 8 * CL + 2) with hcdef
   have hc0 : 0 < c := by positivity
   have hc : c * (4 * CE + 8 * CL + 2) = 1 := by rw [hcdef]; field_simp
@@ -101,7 +101,7 @@ theorem euler_existence (hd : 2 ≤ Fintype.card d) (hs : (Fintype.card d : ℝ)
   have hC : 0 ≤ C := by positivity
   -- smallness: the solution map is a self-map for `T' ≤ τ`
   have hexp : ∀ T', 0 < T' → T' ≤ τ →
-      Real.exp ((2 * (CE * R) + 1) * T') * ‖u₀‖ ^ 2 ≤ R ^ 2 := fun T' hT' hT'τ => by
+      Real.exp ((2 * (CE * R) + 1) * T') * ‖u₀‖ ^ 2 ≤ R ^ 2 := fun T' hT' hT'τ ↦ by
     have hx : (2 * (CE * R) + 1) * T' ≤ 1 := by
       rw [hτdef, le_div_iff₀ (by positivity)] at hT'τ; linarith
     have he : Real.exp ((2 * (CE * R) + 1) * T') ≤ 4 :=
@@ -119,31 +119,31 @@ theorem euler_existence (hd : 2 ≤ Fintype.card d) (hs : (Fintype.card d : ℝ)
         mul_nonneg hc0.le ha, mul_nonneg hCE hc0.le]
   -- the solution maps
   have hmap := fun (T' : ℝ) (hT' : 0 < T') (hT'τ : T' ≤ τ) (g : C(Icc (0 : ℝ) T', VectorField d 0))
-    (hg : g ∈ eulerSpace hs T' R) => exists_solutionMap_euler hd hs hT' u₀ (hexp T' hT' hT'τ) hg
+    (hg : g ∈ eulerSpace hs T' R) ↦ exists_solutionMap_euler hd hs hT' u₀ (hexp T' hT' hT'τ) hg
   choose! Φ U hΦmem hUsol hUbd hUeq using hmap
   -- `B_R ∋ u₀` is nonempty, `Φ` is a contraction in the sup-`L²` metric: a unique fixed point
   have hu₀R : l2emb hs u₀ ∈ ballL2 hs R :=
     ⟨u₀, by rw [Metric.mem_closedBall, dist_zero_right, hRdef]; linarith, rfl⟩
   obtain ⟨g, hg, hfix, -⟩ := Kato.exists_fixedPoint_small_time (isClosed_ballL2 hs R) ⟨_, hu₀R⟩ hC Φ
-    (fun T' hT' hT'τ g hg => hΦmem T' hT' hT'τ g hg)
-    (fun T' hT' hT'τ g₁ hg₁ g₂ hg₂ => dist_le_euler hs hT' hg₁ hg₂ (hUsol T' hT' hT'τ g₁ hg₁)
+    (fun T' hT' hT'τ g hg ↦ hΦmem T' hT' hT'τ g hg)
+    (fun T' hT' hT'τ g₁ hg₁ g₂ hg₂ ↦ dist_le_euler hs hT' hg₁ hg₂ (hUsol T' hT' hT'τ g₁ hg₁)
       (hUsol T' hT' hT'τ g₂ hg₂) (hUbd T' hT' hT'τ g₂ hg₂) (hUeq T' hT' hT'τ g₁ hg₁)
       (hUeq T' hT' hT'τ g₂ hg₂))
     hT hTl
   have hTτ : T ≤ τ := hTl.trans (min_le_left _ _)
-  have hrange : ∀ t, g t ∈ range (l2emb hs) := fun t => image_subset_range _ _ (hg t)
+  have hrange : ∀ t, g t ∈ range (l2emb hs) := fun t ↦ image_subset_range _ _ (hg t)
   -- the fixed point solves Euler
   have hug : U T g =ᵐ[volume.restrict (Ioc 0 T)] Kato.lift (l2emb hs) hT.le g :=
     Kato.ae_eq_lift _ (l2emb_injective hs) hT.le hrange (by
       filter_upwards [hUeq T hT hTτ g hg] with t ht
       rw [ht, hfix])
-  have hb : ∀ t, ‖Kato.lift (l2emb hs) hT.le g t‖ ≤ R := fun t =>
+  have hb : ∀ t, ‖Kato.lift (l2emb hs) hT.le g t‖ ≤ R := fun t ↦
     mem_closedBall_zero_iff.1 (Kato.lift_mem _ (l2emb_injective hs) hT.le hg t)
   refine ⟨Kato.lift (l2emb hs) hT.le g,
     ⟨isLinEulerSolution_congr hs (hUsol T hT hTτ g hg) hug, R, ae_of_all _ hb⟩,
     stronglyMeasurable_lift hs hT.le hg, hb, ?_⟩
-  rw [show (fun t => l2emb hs (Kato.lift (l2emb hs) hT.le g t))
-    = fun t => g (projIcc 0 T hT.le t) from funext (Kato.lift_spec _ hT.le hrange)]
+  rw [show (fun t ↦ l2emb hs (Kato.lift (l2emb hs) hT.le g t))
+    = fun t ↦ g (projIcc 0 T hT.le t) from funext (Kato.lift_spec _ hT.le hrange)]
   exact (g.continuous.comp continuous_projIcc).continuousOn
 
 end FluidEquations.IncompressibleTorus

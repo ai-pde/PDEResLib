@@ -34,17 +34,17 @@ theorem exists_subseq_uniformCauchyOn_compact {K : Set X} (hK : IsCompact K)
   classical
   haveI : CompactSpace K := isCompact_iff_compactSpace.mp hK
   -- the family as bounded continuous functions on `K`
-  set Fb : ℕ → (K →ᵇ ℝ) := fun j =>
+  set Fb : ℕ → (K →ᵇ ℝ) := fun j ↦
     BoundedContinuousFunction.mkOfCompact
-      ⟨fun x : K => F j x, (hF j).continuous.comp continuous_subtype_val⟩ with hFbdef
-  have hFb_apply : ∀ j (x : K), Fb j x = F j x := fun j x => rfl
+      ⟨fun x : K ↦ F j x, (hF j).continuous.comp continuous_subtype_val⟩ with hFbdef
+  have hFb_apply : ∀ j (x : K), Fb j x = F j x := fun j x ↦ rfl
   set A : Set (K →ᵇ ℝ) := Set.range Fb with hAdef
   have hA_in : ∀ (f : K →ᵇ ℝ) (x : K), f ∈ A → f x ∈ Metric.closedBall (0 : ℝ) M := by
     rintro f x ⟨j, rfl⟩
     rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs, hFb_apply]
     exact hM j x
   have hA_equi : Equicontinuous ((↑) : A → K → ℝ) := by
-    refine (LipschitzWith.uniformEquicontinuous (fun f : A => (f : K → ℝ)) L ?_).equicontinuous
+    refine (LipschitzWith.uniformEquicontinuous (fun f : A ↦ (f : K → ℝ)) L ?_).equicontinuous
     rintro ⟨f, j, hj⟩
     show LipschitzWith L (f : K → ℝ)
     rw [← hj]
@@ -54,10 +54,10 @@ theorem exists_subseq_uniformCauchyOn_compact {K : Set X} (hK : IsCompact K)
   have hA_cpt : IsCompact (closure A) :=
     BoundedContinuousFunction.arzela_ascoli (Metric.closedBall (0 : ℝ) M)
       (isCompact_closedBall _ _) A hA_in hA_equi
-  obtain ⟨g, -, φ, hφ, hg⟩ := hA_cpt.tendsto_subseq (x := Fb) fun j => subset_closure ⟨j, rfl⟩
-  refine ⟨φ, hφ, fun ε hε => ?_⟩
+  obtain ⟨g, -, φ, hφ, hg⟩ := hA_cpt.tendsto_subseq (x := Fb) fun j ↦ subset_closure ⟨j, rfl⟩
+  refine ⟨φ, hφ, fun ε hε ↦ ?_⟩
   obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp hg.cauchySeq ε hε
-  refine ⟨N, fun i hi j hj x hx => ?_⟩
+  refine ⟨N, fun i hi j hj x hx ↦ ?_⟩
   have h1 := hN i hi j hj
   have h2 := BoundedContinuousFunction.dist_coe_le_dist (f := Fb (φ i)) (g := Fb (φ j)) ⟨x, hx⟩
   rw [hFb_apply, hFb_apply, Real.dist_eq] at h2

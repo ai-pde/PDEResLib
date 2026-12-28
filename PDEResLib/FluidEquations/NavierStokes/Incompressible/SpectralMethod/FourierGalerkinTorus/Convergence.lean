@@ -47,7 +47,7 @@ theorem IsNSSolution.mono {hs : (Fintype.card d : ℝ) / 2 + 1 < s} {ν : ℝ} {
     {T : ℝ} {u : ℝ → Solenoidal d (s + 1)} (h : IsNSSolution hs ν u₀ T u) {T' : ℝ}
     (hT' : T' ≤ T) : IsNSSolution hs ν u₀ T' u :=
   ⟨IsLinNSSolution.mono h.1 hT',
-    h.2.imp fun _ hR => ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right hT') hR⟩
+    h.2.imp fun _ hR ↦ ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right hT') hR⟩
 
 omit [Fintype d] [DecidableEq d] in
 /-- `(1 + N²)^{x/2} ≤ N^x` for `N ≥ 1`, `x ≤ 0`. -/
@@ -92,9 +92,9 @@ theorem fourierGalerkin_convergence (hd : 2 ≤ Fintype.card d) (hs : (Fintype.c
     have := min_le_right c₁ (1 / (4 * CE + 2))
     rw [← hcdef, le_div_iff₀ (by positivity)] at this
     linarith
-  refine ⟨c, hc, fun a => Real.sqrt ((a ^ 2 + (CT * (2 * a + 1) ^ 2) ^ 2 * c)
+  refine ⟨c, hc, fun a ↦ Real.sqrt ((a ^ 2 + (CT * (2 * a + 1) ^ 2) ^ 2 * c)
     * (1 + (2 * CL * (2 * a + 1) + 1) * c * Real.exp ((2 * CL * (2 * a + 1) + 1) * c))),
-    fun ν hν u₀ => ?_⟩
+    fun ν hν u₀ ↦ ?_⟩
   set a := ‖u₀‖ with hadef
   have ha : 0 ≤ a := norm_nonneg _
   set T := c / (1 + a) with hTdef
@@ -118,11 +118,11 @@ theorem fourierGalerkin_convergence (hd : 2 ≤ Fintype.card d) (hs : (Fintype.c
     have h2 : 2 * CE * ((2 * a + 1) * T) ≤ 2 * CE * (2 * c) :=
       mul_le_mul_of_nonneg_left h1 (by positivity)
     nlinarith
-  refine ⟨u, huT, fun u' hu' => ns_uniqueness hs hν.le hu' huT, fun N hN => ?_⟩
+  refine ⟨u, huT, fun u' hu' ↦ ns_uniqueness hs hν.le hu' huT, fun N hN ↦ ?_⟩
   obtain ⟨uN, huN, huNb⟩ := exists_galerkinSolution hs hν.le N u₀ hT.le hsmall
   refine ⟨uN, huN, huNb, ?_⟩
   have herr := ae_norm_sq_err_le hs hν.le N hT huT.1 (R := R) (by positivity) huR huN
-    (fun t ht => (huNb t ht).trans (by linarith))
+    (fun t ht ↦ (huNb t ht).trans (by linarith))
   filter_upwards [herr] with t ht
   -- the rate `q = (1 + N²)^{(1−s)/2} ≤ N^{1−s}`
   set q := (1 + (N : ℝ) ^ 2) ^ ((1 - s) / 2) with hqdef

@@ -53,17 +53,17 @@ theorem integral_momentInteraction_row_energy {I : Type*} [Fintype I]
     have h := (hf i).mono_measure hν
     exact (memLp_two_iff_integrable_sq_norm h.aestronglyMeasurable).mp h
   have hInner {f g : ℝ → L} (hf : MemLp f 2 ν) (hg : MemLp g 2 ν) :
-      Integrable (fun x => ⟪f x, g x⟫) ν :=
+      Integrable (fun x ↦ ⟪f x, g x⟫) ν :=
     memLp_one_iff_integrable.mp ((innerSL ℝ : L →L[ℝ] L →L[ℝ] ℝ).memLp_of_bilin 1 hf hg)
   have hA (i : I) : Integrable (A i) ν :=
     (hInner ((hp i).mono_measure hν) ((hDQ i).mono_measure hν)).sub
       (hInner ((hDP i).mono_measure hν) ((hq i).mono_measure hν))
-  have hASum : Integrable (fun x => ∑ i, A i x) ν := integrable_finsetSum _ fun i _ => hA i
+  have hASum : Integrable (fun x ↦ ∑ i, A i x) ν := integrable_finsetSum _ fun i _ ↦ hA i
   have hInt : (∫ x, ∑ i, A i x ∂ν) = J t - J a := by
-    rw [integral_finsetSum _ (fun i _ => hA i)]
+    rw [integral_finsetSum _ (fun i _ ↦ hA i)]
     unfold J
     rw [← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     have h := integral_momentInteraction_deriv (μ := μ) (v := v i) le_rfl hat htb
       (hp i) (hq i) (hDP i) (hDQ i) (hP i) (hQ i) (hD i) (hDa i) (hDt i)
     rw [intervalIntegral.integral_of_le hat] at h
@@ -71,8 +71,8 @@ theorem integral_momentInteraction_row_energy {I : Type*} [Fintype I]
   have hRow : ∀ᵐ x ∂ν, (∑ i, A i x) + (1 / 2 : ℝ) * B DQ x ≤
       (1 / 2 : ℝ) * B F x + (4 * ε)⁻¹ * B DP x + ε * B q x := by
     filter_upwards [ae_mono hν heq, ae_mono hν hcoer] with x hx hC
-    exact macroInteraction_row_energy hε (fun i => DQ i x) (fun i => S i x) (fun i => F i x)
-      (fun i => p i x) (fun i => DP i x) (fun i => q i x) hx hC
+    exact macroInteraction_row_energy hε (fun i ↦ DQ i x) (fun i ↦ S i x) (fun i ↦ F i x)
+      (fun i ↦ p i x) (fun i ↦ DP i x) (fun i ↦ q i x) hx hC
   have hL := hASum.add ((hBi DQ hDQ).const_mul (1 / 2))
   have hR := (((hBi F hF).const_mul (1 / 2)).add ((hBi DP hDP).const_mul ((4 * ε)⁻¹))).add
     ((hBi q hq).const_mul ε)
@@ -141,7 +141,7 @@ theorem ae_integral_momentInteraction_row_energy {I : Type*} [Fintype I]
     rw [hq' i, hp', hq'']
     exact ht
   have hDQ' (i : I) : MemLp (DQ' i) 2 (volume.restrict (Ioo a b)) :=
-    (hDQ i).ae_eq (hDQae.mono fun t ht => (ht i).symm)
+    (hDQ i).ae_eq (hDQae.mono fun t ht ↦ (ht i).symm)
   have hDa' (i : I) : HasWeakLineDeriv μ ⊤ (Q' i a : E → ℝ) (v i) (DQ' i a) := by
     simpa only [Q', DQ', intervalIntegral.integral_same, add_zero, if_true] using hDa i
   have hC' : ∀ᵐ x ∂volume.restrict (Ioo a b), (∑ i, ‖DQ' i x‖ ^ 2) ≤ ∑ i, ⟪S i x, DQ' i x⟫ := by
@@ -150,7 +150,7 @@ theorem ae_integral_momentInteraction_row_energy {I : Type*} [Fintype I]
   filter_upwards [ae_all_iff.mpr hD', ae_all_iff.mpr hP, hDQae,
     ae_restrict_mem (μ := (volume : Measure ℝ)) measurableSet_Ioo] with t ht hPt hDt htI
   have h := integral_momentInteraction_row_energy htI.1.le htI.2 hε v P' Q' p q DP DQ' S F
-    hp hq hDP hDQ' hF hP' hQ' hD' hDa' (fun i => (ht i).2) heq hC'
+    hp hq hDP hDQ' hF hP' hQ' hD' hDa' (fun i ↦ (ht i).2) heq hC'
   have hI : (∫ x in a..t, ∑ i, ‖DQ' i x‖ ^ 2) = ∫ x in a..t, ∑ i, ‖DQ i x‖ ^ 2 := by
     simp only [intervalIntegral.integral_of_le htI.1.le]
     apply integral_congr_ae
@@ -159,7 +159,7 @@ theorem ae_integral_momentInteraction_row_energy {I : Type*} [Fintype I]
     filter_upwards [ae_mono hsub hDQae] with x hx
     simp only [hx]
   have hT : (∑ i, ⟪P' i t, DQ' i t⟫) = ∑ i, ⟪P i t, DQ i t⟫ :=
-    Finset.sum_congr rfl fun i _ => congrArg₂ (fun f g : L => ⟪f, g⟫) (hPt i).symm (hDt i)
+    Finset.sum_congr rfl fun i _ ↦ congrArg₂ (fun f g : L ↦ ⟪f, g⟫) (hPt i).symm (hDt i)
   have h₀ : (∑ i, ⟪P' i a, DQ' i a⟫) = ∑ i, ⟪P₀ i, DQ₀ i⟫ := by
     simp only [P', DQ', intervalIntegral.integral_same, add_zero, if_true]
   simpa only [hI, hT, h₀] using h

@@ -11,7 +11,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 Functions on the flat torus are modelled as functions on `ℝ^ι = ι → ℝ` that are `ℤ^ι`-periodic
 (`Torus.IsPeriodic`), and integrals over the torus as integrals over the periodicity cell
 
-  `cube ι = [0,1)^ι = Set.pi univ (fun _ => Ico 0 1)`,
+  `cube ι = [0,1)^ι = Set.pi univ (fun _ ↦ Ico 0 1)`,
 
 which is a fundamental domain for the translation action of the lattice `ℤ^ι`
 (`Torus.isAddFundamentalDomain_cube`, from Mathlib's `ZSpan.isAddFundamentalDomain`).
@@ -44,7 +44,7 @@ variable {ι : Type*}
 /-! ### The lattice `ℤ^ι` -/
 
 /-- The lattice point `m ∈ ℤ^ι` as a vector of `ℝ^ι`. -/
-def latticePt (m : ι → ℤ) : ι → ℝ := fun i => (m i : ℝ)
+def latticePt (m : ι → ℤ) : ι → ℝ := fun i ↦ (m i : ℝ)
 
 /-- `latticePt m i` equals `m i`. -/
 @[simp] lemma latticePt_apply (m : ι → ℤ) (i : ι) : latticePt m i = m i := rfl
@@ -90,7 +90,7 @@ lemma mem_lattice_iff {x : ι → ℝ} : x ∈ lattice ι ↔ ∃ m : ι → ℤ
   constructor
   · intro h
     choose m hm using h
-    exact ⟨m, funext fun i => (hm i).symm⟩
+    exact ⟨m, funext fun i ↦ (hm i).symm⟩
   · rintro ⟨m, rfl⟩ i
     exact ⟨m i, rfl⟩
 
@@ -122,15 +122,15 @@ namespace IsPeriodic
 
 variable {α β : Type*} {f : (ι → ℝ) → α}
 
-/-- `(fun _ : ι → ℝ => a)` is periodic. -/
-lemma const (a : α) : IsPeriodic (fun _ : ι → ℝ => a) := fun _ _ => rfl
+/-- `(fun _ : ι → ℝ ↦ a)` is periodic. -/
+lemma const (a : α) : IsPeriodic (fun _ : ι → ℝ ↦ a) := fun _ _ ↦ rfl
 
 /-- If `f` is periodic, then `g ∘ f` is periodic. -/
-lemma comp (hf : IsPeriodic f) (g : α → β) : IsPeriodic (g ∘ f) := fun m x => by
+lemma comp (hf : IsPeriodic f) (g : α → β) : IsPeriodic (g ∘ f) := fun m x ↦ by
   simp [Function.comp, hf m x]
 
-/-- If `f` is periodic, then the map `fun x => g (f x)` is periodic. -/
-lemma comp' (hf : IsPeriodic f) (g : α → β) : IsPeriodic (fun x => g (f x)) := hf.comp g
+/-- If `f` is periodic, then the map `fun x ↦ g (f x)` is periodic. -/
+lemma comp' (hf : IsPeriodic f) (g : α → β) : IsPeriodic (fun x ↦ g (f x)) := hf.comp g
 
 /-- If `f` is periodic, then `f (latticePt m + x)` equals `f x`. -/
 lemma latticePt_add (hf : IsPeriodic f) (m : ι → ℤ) (x : ι → ℝ) :
@@ -149,32 +149,32 @@ lemma lattice_vadd [Fintype ι] (hf : IsPeriodic f) (z : lattice ι) (x : ι →
   rw [lattice_vadd_eq, hm, hf.latticePt_add]
 
 /-- A translate of a periodic function is periodic. -/
-lemma add_left (hf : IsPeriodic f) (x₀ : ι → ℝ) : IsPeriodic (fun x => f (x₀ + x)) :=
-  fun m x => by show f (x₀ + (x + latticePt m)) = f (x₀ + x); rw [← add_assoc]; exact hf m _
+lemma add_left (hf : IsPeriodic f) (x₀ : ι → ℝ) : IsPeriodic (fun x ↦ f (x₀ + x)) :=
+  fun m x ↦ by show f (x₀ + (x + latticePt m)) = f (x₀ + x); rw [← add_assoc]; exact hf m _
 
 /-- A translate of a periodic function is periodic. -/
-lemma add_right (hf : IsPeriodic f) (x₀ : ι → ℝ) : IsPeriodic (fun x => f (x + x₀)) :=
-  fun m x => by show f (x + latticePt m + x₀) = f (x + x₀); rw [add_right_comm]; exact hf m _
+lemma add_right (hf : IsPeriodic f) (x₀ : ι → ℝ) : IsPeriodic (fun x ↦ f (x + x₀)) :=
+  fun m x ↦ by show f (x + latticePt m + x₀) = f (x + x₀); rw [add_right_comm]; exact hf m _
 
-/-- If `f` is periodic, then the map `fun x => f (x - x₀)` is periodic. -/
-lemma sub_right (hf : IsPeriodic f) (x₀ : ι → ℝ) : IsPeriodic (fun x => f (x - x₀)) :=
-  fun m x => by
+/-- If `f` is periodic, then the map `fun x ↦ f (x - x₀)` is periodic. -/
+lemma sub_right (hf : IsPeriodic f) (x₀ : ι → ℝ) : IsPeriodic (fun x ↦ f (x - x₀)) :=
+  fun m x ↦ by
     show f (x + latticePt m - x₀) = f (x - x₀)
     rw [sub_eq_add_neg, add_right_comm, ← sub_eq_add_neg]; exact hf m _
 
-/-- If `f` is periodic, then the map `fun x => f (-x)` is periodic. -/
-lemma neg (hf : IsPeriodic f) : IsPeriodic (fun x => f (-x)) :=
-  fun m x => by show f (-(x + latticePt m)) = f (-x); rw [neg_add, ← latticePt_neg]; exact hf (-m) _
+/-- If `f` is periodic, then the map `fun x ↦ f (-x)` is periodic. -/
+lemma neg (hf : IsPeriodic f) : IsPeriodic (fun x ↦ f (-x)) :=
+  fun m x ↦ by show f (-(x + latticePt m)) = f (-x); rw [neg_add, ← latticePt_neg]; exact hf (-m) _
 
 /-- The dilate `x ↦ f (n • x)`, `n ∈ ℕ`, of a periodic function is periodic. -/
-lemma nsmul (hf : IsPeriodic f) (n : ℕ) : IsPeriodic (fun x => f ((n : ℝ) • x)) :=
-  fun m x => by
+lemma nsmul (hf : IsPeriodic f) (n : ℕ) : IsPeriodic (fun x ↦ f ((n : ℝ) • x)) :=
+  fun m x ↦ by
     show f ((n : ℝ) • (x + latticePt m)) = f ((n : ℝ) • x)
     rw [smul_add, ← latticePt_nsmul]; exact hf _ _
 
 /-- The dilate `x ↦ f (n • x)`, `n ∈ ℤ`, of a periodic function is periodic. -/
-lemma zsmul (hf : IsPeriodic f) (n : ℤ) : IsPeriodic (fun x => f ((n : ℝ) • x)) :=
-  fun m x => by
+lemma zsmul (hf : IsPeriodic f) (n : ℤ) : IsPeriodic (fun x ↦ f ((n : ℝ) • x)) :=
+  fun m x ↦ by
     have : (n : ℝ) • latticePt m = latticePt (n • m) := by ext i; simp [latticePt]
     show f ((n : ℝ) • (x + latticePt m)) = f ((n : ℝ) • x)
     rw [smul_add, this]; exact hf _ _
@@ -185,41 +185,41 @@ variable {g : (ι → ℝ) → α}
 
 /-- If `f` is periodic and `g` is periodic, then `f + g` is periodic. -/
 lemma add [Add α] (hf : IsPeriodic f) (hg : IsPeriodic g) : IsPeriodic (f + g) :=
-  fun m x => by simp [hf m x, hg m x]
+  fun m x ↦ by simp [hf m x, hg m x]
 
 /-- If `f` is periodic and `g` is periodic, then `f - g` is periodic. -/
 lemma sub [Sub α] (hf : IsPeriodic f) (hg : IsPeriodic g) : IsPeriodic (f - g) :=
-  fun m x => by simp [hf m x, hg m x]
+  fun m x ↦ by simp [hf m x, hg m x]
 
 /-- If `f` is periodic and `g` is periodic, then `f * g` is periodic. -/
 lemma mul [Mul α] (hf : IsPeriodic f) (hg : IsPeriodic g) : IsPeriodic (f * g) :=
-  fun m x => by simp [hf m x, hg m x]
+  fun m x ↦ by simp [hf m x, hg m x]
 
 /-- If `f` is periodic, then `-f` is periodic. -/
 lemma neg' [Neg α] (hf : IsPeriodic f) : IsPeriodic (-f) :=
-  fun m x => by simp [hf m x]
+  fun m x ↦ by simp [hf m x]
 
 /-- If `f` is periodic, then `c • f` is periodic. -/
 lemma smul {R : Type*} [SMul R α] (hf : IsPeriodic f) (c : R) : IsPeriodic (c • f) :=
-  fun m x => by simp [hf m x]
+  fun m x ↦ by simp [hf m x]
 
-/-- If `f` is periodic, then the map `fun x => ‖f x‖` is periodic. -/
-lemma norm [Norm α] (hf : IsPeriodic f) : IsPeriodic (fun x => ‖f x‖) := hf.comp' _
+/-- If `f` is periodic, then the map `fun x ↦ ‖f x‖` is periodic. -/
+lemma norm [Norm α] (hf : IsPeriodic f) : IsPeriodic (fun x ↦ ‖f x‖) := hf.comp' _
 
-/-- If `F` is periodic, then the map `fun x => F x j` is periodic. -/
+/-- If `F` is periodic, then the map `fun x ↦ F x j` is periodic. -/
 lemma apply {δ : Type*} {F : (ι → ℝ) → δ → α} (hF : IsPeriodic F) (j : δ) :
-    IsPeriodic (fun x => F x j) := hF.comp' (fun v => v j)
+    IsPeriodic (fun x ↦ F x j) := hF.comp' (fun v ↦ v j)
 
-/-- If `∀ j, IsPeriodic (F j)`, then `fun x j => F j x` is periodic. -/
+/-- If `∀ j, IsPeriodic (F j)`, then `fun x j ↦ F j x` is periodic. -/
 lemma pi {δ : Type*} {F : δ → (ι → ℝ) → α} (hF : ∀ j, IsPeriodic (F j)) :
-    IsPeriodic (fun x j => F j x) := fun m x => by
+    IsPeriodic (fun x j ↦ F j x) := fun m x ↦ by
   funext j; exact hF j m x
 
-/-- If `∀ j ∈ s, IsPeriodic (F j)`, then `(fun x => ∑ j ∈ s, F j x)` is periodic. -/
+/-- If `∀ j ∈ s, IsPeriodic (F j)`, then `(fun x ↦ ∑ j ∈ s, F j x)` is periodic. -/
 lemma sum {δ : Type*} [AddCommMonoid α] (s : Finset δ) {F : δ → (ι → ℝ) → α}
-    (hF : ∀ j ∈ s, IsPeriodic (F j)) : IsPeriodic (fun x => ∑ j ∈ s, F j x) := fun m x => by
+    (hF : ∀ j ∈ s, IsPeriodic (F j)) : IsPeriodic (fun x ↦ ∑ j ∈ s, F j x) := fun m x ↦ by
   simp only
-  exact Finset.sum_congr rfl fun j hj => hF j hj m x
+  exact Finset.sum_congr rfl fun j hj ↦ hF j hj m x
 
 end pointwise
 
@@ -230,7 +230,7 @@ end IsPeriodic
 variable [Fintype ι]
 
 /-- The unit cube `[0,1)^ι`, a fundamental domain for the lattice `ℤ^ι`. -/
-def cube (ι : Type*) [Fintype ι] : Set (ι → ℝ) := Set.pi univ fun _ => Ico (0 : ℝ) 1
+def cube (ι : Type*) [Fintype ι] : Set (ι → ℝ) := Set.pi univ fun _ ↦ Ico (0 : ℝ) 1
 
 /-- `x` belongs to `cube ι` if and only if for every `i`, `x i` is nonnegative and `x i` is
 strictly less than `1`. -/
@@ -239,11 +239,11 @@ lemma mem_cube_iff {x : ι → ℝ} : x ∈ cube ι ↔ ∀ i, 0 ≤ x i ∧ x i
 
 /-- `cube ι` is measurable. -/
 lemma measurableSet_cube : MeasurableSet (cube ι) :=
-  MeasurableSet.univ_pi fun _ => measurableSet_Ico
+  MeasurableSet.univ_pi fun _ ↦ measurableSet_Ico
 
 /-- The volume of `cube ι` equals one. -/
 @[simp] lemma volume_cube : volume (cube ι) = 1 := by
-  have : cube ι = Set.pi univ fun i => Ico ((0 : ι → ℝ) i) ((1 : ι → ℝ) i) := rfl
+  have : cube ι = Set.pi univ fun i ↦ Ico ((0 : ι → ℝ) i) ((1 : ι → ℝ) i) := rfl
   rw [this, Real.volume_pi_Ico]
   simp
 
@@ -267,9 +267,9 @@ lemma isAddFundamentalDomain_vadd_cube (x₀ : ι → ℝ) :
 section translation
 
 omit [Fintype ι] in
-/-- `(fun x => x₀ + x) ⁻¹' (x₀ +ᵥ s)` equals `s`. -/
+/-- `(fun x ↦ x₀ + x) ⁻¹' (x₀ +ᵥ s)` equals `s`. -/
 lemma preimage_addLeft_vadd (x₀ : ι → ℝ) (s : Set (ι → ℝ)) :
-    (fun x => x₀ + x) ⁻¹' (x₀ +ᵥ s) = s := by
+    (fun x ↦ x₀ + x) ⁻¹' (x₀ +ᵥ s) = s := by
   ext x
   simp only [Set.mem_preimage]
   rw [← vadd_eq_add]
@@ -300,10 +300,10 @@ theorem integrableOn_vadd_cube_iff {f : (ι → ℝ) → E} (hf : IsPeriodic f) 
   (isAddFundamentalDomain_vadd_cube x₀).integrableOn_iff isAddFundamentalDomain_cube
     hf.lattice_vadd
 
-/-- If `f` is periodic, then `fun x => f (x₀ + x)` is integrable on `cube ι` if and only if `f` is
+/-- If `f` is periodic, then `fun x ↦ f (x₀ + x)` is integrable on `cube ι` if and only if `f` is
 integrable on `cube ι`. -/
 theorem integrableOn_cube_add_left_iff {f : (ι → ℝ) → E} (hf : IsPeriodic f) (x₀ : ι → ℝ) :
-    IntegrableOn (fun x => f (x₀ + x)) (cube ι) ↔ IntegrableOn f (cube ι) := by
+    IntegrableOn (fun x ↦ f (x₀ + x)) (cube ι) ↔ IntegrableOn f (cube ι) := by
   have hemb := (MeasurableEquiv.addLeft x₀).measurableEmbedding
   have hmp := (measurePreserving_add_left (volume : Measure (ι → ℝ)) x₀).restrict_preimage_emb hemb
     (x₀ +ᵥ cube ι)
@@ -340,7 +340,7 @@ variable [DecidableEq ι]
 
 /-- The finite box `{0, …, n-1}^ι ⊆ ℤ^ι`. -/
 noncomputable def box (ι : Type*) [Fintype ι] [DecidableEq ι] (n : ℕ) : Finset (ι → ℤ) :=
-  Fintype.piFinset fun _ => Finset.Ico (0 : ℤ) n
+  Fintype.piFinset fun _ ↦ Finset.Ico (0 : ℤ) n
 
 /-- `m` belongs to `box ι n` if and only if for every `i`, `m i` is nonnegative and `m i` is
 strictly less than `n`. -/
@@ -363,7 +363,7 @@ lemma mem_nsmul_cube_iff {n : ℕ} (hn : n ≠ 0) {x : ι → ℝ} :
     simp only [Pi.smul_apply, smul_eq_mul]
     exact ⟨by positivity, by nlinarith⟩
   · intro h
-    refine ⟨fun i => x i / n, ?_, ?_⟩
+    refine ⟨fun i ↦ x i / n, ?_, ?_⟩
     · rw [mem_cube_iff]
       intro i
       obtain ⟨h0, h1⟩ := h i
@@ -379,7 +379,7 @@ lemma nsmul_cube_eq_biUnion {n : ℕ} (hn : n ≠ 0) :
   rw [mem_nsmul_cube_iff hn, Set.mem_iUnion₂]
   constructor
   · intro h
-    refine ⟨fun i => ⌊x i⌋, ?_, ?_⟩
+    refine ⟨fun i ↦ ⌊x i⌋, ?_, ?_⟩
     · rw [mem_box_iff]
       intro i
       obtain ⟨h0, h1⟩ := h i
@@ -403,7 +403,7 @@ lemma nsmul_cube_eq_biUnion {n : ℕ} (hn : n ≠ 0) :
 omit [DecidableEq ι] in
 /-- Distinct lattice translates of the cube are disjoint. -/
 lemma pairwise_disjoint_latticePt_vadd_cube :
-    Pairwise fun m m' : ι → ℤ => Disjoint (latticePt m +ᵥ cube ι) (latticePt m' +ᵥ cube ι) := by
+    Pairwise fun m m' : ι → ℤ ↦ Disjoint (latticePt m +ᵥ cube ι) (latticePt m' +ᵥ cube ι) := by
   intro m m' hne
   rw [Set.disjoint_left]
   intro x hx hx'
@@ -429,8 +429,8 @@ theorem setLIntegral_nsmul_cube {f : (ι → ℝ) → ℝ≥0∞} (hf : IsPeriod
   classical
   rw [nsmul_cube_eq_biUnion hn,
     lintegral_biUnion_finset (pairwise_disjoint_latticePt_vadd_cube.set_pairwise _)
-      (fun m _ => measurableSet_latticePt_vadd_cube m) f]
-  have h : ∀ m ∈ box ι n, ∫⁻ x in latticePt m +ᵥ cube ι, f x = ∫⁻ x in cube ι, f x := fun m _ =>
+      (fun m _ ↦ measurableSet_latticePt_vadd_cube m) f]
+  have h : ∀ m ∈ box ι n, ∫⁻ x in latticePt m +ᵥ cube ι, f x = ∫⁻ x in cube ι, f x := fun m _ ↦
     (isAddFundamentalDomain_vadd_cube _).setLIntegral_eq isAddFundamentalDomain_cube f
       hf.lattice_vadd
   rw [Finset.sum_congr rfl h, Finset.sum_const, card_box, nsmul_eq_mul]
@@ -438,20 +438,20 @@ theorem setLIntegral_nsmul_cube {f : (ι → ℝ) → ℝ≥0∞} (hf : IsPeriod
   rfl
 
 omit [DecidableEq ι] in
-/-- If `n ≠ 0`, then `(fun x : ι → ℝ => (n : ℝ) • x) ⁻¹' ((n : ℝ) • cube ι)` equals `cube ι`. -/
+/-- If `n ≠ 0`, then `(fun x : ι → ℝ ↦ (n : ℝ) • x) ⁻¹' ((n : ℝ) • cube ι)` equals `cube ι`. -/
 lemma preimage_nsmul_nsmul_cube {n : ℕ} (hn : n ≠ 0) :
-    (fun x : ι → ℝ => (n : ℝ) • x) ⁻¹' ((n : ℝ) • cube ι) = cube ι := by
+    (fun x : ι → ℝ ↦ (n : ℝ) • x) ⁻¹' ((n : ℝ) • cube ι) = cube ι := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
   ext x
   rw [Set.mem_preimage, mem_nsmul_cube_iff hn, mem_cube_iff]
-  refine forall_congr' fun i => ?_
+  refine forall_congr' fun i ↦ ?_
   simp only [Pi.smul_apply, smul_eq_mul]
   rw [mul_nonneg_iff_of_pos_left hn', mul_lt_iff_lt_one_right hn']
 
 omit [DecidableEq ι] in
 /-- The pushforward of Lebesgue measure under `x ↦ n • x` is `n^{-|ι|}` times Lebesgue measure. -/
 lemma map_nsmul_volume {n : ℕ} (hn : n ≠ 0) :
-    Measure.map (fun x : ι → ℝ => (n : ℝ) • x) volume
+    Measure.map (fun x : ι → ℝ ↦ (n : ℝ) • x) volume
       = ((n : ℝ≥0∞) ^ Fintype.card ι)⁻¹ • (volume : Measure (ι → ℝ)) := by
   have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn
   have hn'' : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
@@ -485,10 +485,10 @@ theorem setLIntegral_cube_nsmul {f : (ι → ℝ) → ℝ≥0∞} (hf : IsPeriod
   rw [h1, hmap, Measure.restrict_smul, lintegral_smul_measure, setLIntegral_nsmul_cube hf hn,
     smul_eq_mul, ← mul_assoc, ENNReal.inv_mul_cancel (by positivity) (by simp), one_mul]
 
-/-- If `f` is periodic and `n ≠ 0`, then `∫⁻ x in cube ι, f (fun i => n * x i)` is the integral
+/-- If `f` is periodic and `n ≠ 0`, then `∫⁻ x in cube ι, f (fun i ↦ n * x i)` is the integral
 `∫⁻ x in cube ι, f x`. -/
 theorem setLIntegral_cube_nsmul' {f : (ι → ℝ) → ℝ≥0∞} (hf : IsPeriodic f) {n : ℕ} (hn : n ≠ 0) :
-    ∫⁻ x in cube ι, f (fun i => n * x i) = ∫⁻ x in cube ι, f x :=
+    ∫⁻ x in cube ι, f (fun i ↦ n * x i) = ∫⁻ x in cube ι, f x :=
   setLIntegral_cube_nsmul hf hn
 
 variable {E : Type*} [NormedAddCommGroup E]
@@ -496,9 +496,9 @@ variable {E : Type*} [NormedAddCommGroup E]
 /-- Multiplication by a nonzero natural number preserves null sets under pullback for the
 specified restricted measures. -/
 lemma quasiMeasurePreserving_nsmul {n : ℕ} (hn : n ≠ 0) :
-    QuasiMeasurePreserving (fun x : ι → ℝ => (n : ℝ) • x) (volume.restrict (cube ι))
+    QuasiMeasurePreserving (fun x : ι → ℝ ↦ (n : ℝ) • x) (volume.restrict (cube ι))
       volume := by
-  have h : QuasiMeasurePreserving (fun x : ι → ℝ => (n : ℝ) • x) volume volume := by
+  have h : QuasiMeasurePreserving (fun x : ι → ℝ ↦ (n : ℝ) • x) volume volume := by
     refine ⟨(measurable_const_smul _).aemeasurable, ?_⟩
     rw [map_nsmul_volume hn]
     exact (Measure.AbsolutelyContinuous.refl _).smul_left _
@@ -507,9 +507,9 @@ lemma quasiMeasurePreserving_nsmul {n : ℕ} (hn : n ≠ 0) :
 /-- Integrability of the dilate `x ↦ f (n x)` over the cube is the same as that of `f`. -/
 theorem integrableOn_cube_nsmul_iff {f : (ι → ℝ) → E} (hf : IsPeriodic f)
     (hfm : AEStronglyMeasurable f volume) {n : ℕ} (hn : n ≠ 0) :
-    IntegrableOn (fun x => f ((n : ℝ) • x)) (cube ι) ↔ IntegrableOn f (cube ι) := by
+    IntegrableOn (fun x ↦ f ((n : ℝ) • x)) (cube ι) ↔ IntegrableOn f (cube ι) := by
   have hnorm : ∫⁻ x in cube ι, ‖f ((n : ℝ) • x)‖ₑ = ∫⁻ x in cube ι, ‖f x‖ₑ :=
-    setLIntegral_cube_nsmul (hf.comp' fun v => ‖v‖ₑ) hn
+    setLIntegral_cube_nsmul (hf.comp' fun v ↦ ‖v‖ₑ) hn
   constructor
   · rintro ⟨-, hfin⟩
     refine ⟨hfm.restrict, ?_⟩
@@ -524,13 +524,13 @@ theorem setIntegral_cube_nsmul {f : (ι → ℝ) → ℝ} (hf : IsPeriodic f)
     (hfm : AEStronglyMeasurable f volume) {n : ℕ} (hn : n ≠ 0) :
     ∫ x in cube ι, f ((n : ℝ) • x) = ∫ x in cube ι, f x := by
   by_cases hint : IntegrableOn f (cube ι)
-  · have hint' : IntegrableOn (fun x => f ((n : ℝ) • x)) (cube ι) :=
+  · have hint' : IntegrableOn (fun x ↦ f ((n : ℝ) • x)) (cube ι) :=
       (integrableOn_cube_nsmul_iff hf hfm hn).2 hint
     rw [integral_eq_lintegral_pos_part_sub_lintegral_neg_part hint,
       integral_eq_lintegral_pos_part_sub_lintegral_neg_part hint']
-    rw [setLIntegral_cube_nsmul (hf.comp' fun v => ENNReal.ofReal v) hn,
-      setLIntegral_cube_nsmul (hf.comp' fun v => ENNReal.ofReal (-v)) hn]
-  · have hint' : ¬ IntegrableOn (fun x => f ((n : ℝ) • x)) (cube ι) := fun h =>
+    rw [setLIntegral_cube_nsmul (hf.comp' fun v ↦ ENNReal.ofReal v) hn,
+      setLIntegral_cube_nsmul (hf.comp' fun v ↦ ENNReal.ofReal (-v)) hn]
+  · have hint' : ¬ IntegrableOn (fun x ↦ f ((n : ℝ) • x)) (cube ι) := fun h ↦
       hint ((integrableOn_cube_nsmul_iff hf hfm hn).1 h)
     rw [integral_undef hint, integral_undef hint']
 
@@ -539,13 +539,13 @@ end dilation'
 /-! ### The closed cube `[0,1]^ι` -/
 
 /-- `cube ι` is contained in `Icc (0 : ι → ℝ) 1`. -/
-lemma cube_subset_Icc : cube ι ⊆ Icc (0 : ι → ℝ) 1 := fun x hx => by
+lemma cube_subset_Icc : cube ι ⊆ Icc (0 : ι → ℝ) 1 := fun x hx ↦ by
   rw [mem_cube_iff] at hx
-  exact ⟨fun i => (hx i).1, fun i => (hx i).2.le⟩
+  exact ⟨fun i ↦ (hx i).1, fun i ↦ (hx i).2.le⟩
 
 /-- `cube ι` agrees with `Icc (0 : ι → ℝ) 1` almost everywhere with respect to `volume`. -/
 lemma cube_ae_eq_Icc : cube ι =ᵐ[volume] Icc (0 : ι → ℝ) 1 := by
-  have : cube ι = Set.pi univ fun i => Ico ((0 : ι → ℝ) i) ((1 : ι → ℝ) i) := rfl
+  have : cube ι = Set.pi univ fun i ↦ Ico ((0 : ι → ℝ) i) ((1 : ι → ℝ) i) := rfl
   rw [this]
   exact Measure.univ_pi_Ico_ae_eq_Icc
 
@@ -572,10 +572,10 @@ lemma integrableOn_cube_of_continuous {E : Type*} [NormedAddCommGroup E] {f : (�
 /-! ### The fractional part `ℝ^ι → [0,1)^ι` -/
 
 /-- The coordinatewise fractional part `fract x ∈ [0,1)^ι`, with `x - fract x ∈ ℤ^ι`. -/
-noncomputable def fract (x : ι → ℝ) : ι → ℝ := fun i => Int.fract (x i)
+noncomputable def fract (x : ι → ℝ) : ι → ℝ := fun i ↦ Int.fract (x i)
 
 /-- The coordinatewise floor `⌊x⌋ ∈ ℤ^ι`. -/
-noncomputable def floor (x : ι → ℝ) : ι → ℤ := fun i => ⌊x i⌋
+noncomputable def floor (x : ι → ℝ) : ι → ℤ := fun i ↦ ⌊x i⌋
 
 omit [Fintype ι] in
 /-- `fract x i` equals `Int.fract (x i)`. -/
@@ -587,7 +587,7 @@ omit [Fintype ι] in
 
 /-- `fract x` belongs to `cube ι`. -/
 lemma fract_mem_cube (x : ι → ℝ) : fract x ∈ cube ι :=
-  mem_cube_iff.2 fun _ => ⟨Int.fract_nonneg _, Int.fract_lt_one _⟩
+  mem_cube_iff.2 fun _ ↦ ⟨Int.fract_nonneg _, Int.fract_lt_one _⟩
 
 omit [Fintype ι] in
 /-- `fract x + latticePt (floor x)` equals `x`. -/
@@ -627,7 +627,7 @@ lemma IsPeriodic.exists_bound {E : Type*} [NormedAddCommGroup E] {f : (ι → �
     (hf : IsPeriodic f) (hc : Continuous f) : ∃ C, ∀ x, ‖f x‖ ≤ C := by
   obtain ⟨C, hC⟩ := (isCompact_Icc (a := (0 : ι → ℝ)) (b := 1)).exists_bound_of_continuousOn
     hc.continuousOn
-  refine ⟨C, fun x => ?_⟩
+  refine ⟨C, fun x ↦ ?_⟩
   rw [← hf.apply_fract x]
   exact hC _ (cube_subset_Icc (fract_mem_cube x))
 

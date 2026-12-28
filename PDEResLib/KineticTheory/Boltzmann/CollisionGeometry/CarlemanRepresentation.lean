@@ -71,7 +71,7 @@ theorem norm_inv_smul_sub_eq_one_of_mem_orthogonal {h y : Vel d} (hh : h ≠ 0)
     ring
   have hn : ‖h + y‖ ≠ 0 := by
     intro hzero
-    have he := congrArg (fun r : ℝ => r ^ 2) hzero
+    have he := congrArg (fun r : ℝ ↦ r ^ 2) hzero
     rw [norm_add_sq_real, hi] at he
     nlinarith [sq_pos_of_pos (norm_pos_iff.mpr hh), sq_nonneg ‖y‖]
   rw [norm_smul, norm_inv, norm_norm, hnorm, inv_mul_cancel₀ hn]
@@ -104,16 +104,16 @@ theorem lintegral_collisionDisplacements_eq_lintegral_orthogonal (hd : 2 ≤ d)
   let p (u e : Vel d) := -⟪u, e⟫
   let G (u e : Vel d) := ENNReal.ofReal ((2 : ℝ) ^ (d - 1) * (p u e / ‖u‖) ^ (d - 2)) *
     F (p u e • e, -u - p u e • e)
-  have hG : Measurable fun x : Vel d × Vel d => G x.1 x.2 := by
+  have hG : Measurable fun x : Vel d × Vel d ↦ G x.1 x.2 := by
     unfold G p
-    exact (by fun_prop : Measurable fun x : Vel d × Vel d =>
+    exact (by fun_prop : Measurable fun x : Vel d × Vel d ↦
       ENNReal.ofReal ((2 : ℝ) ^ (d - 1) * (-⟪x.1, x.2⟫ / ‖x.1‖) ^ (d - 2))).mul
         (hF.comp (by fun_prop))
   let A (u e : Vel d) := if 0 < p u e then G u e else 0
-  have hpM : Measurable fun x : Vel d × Vel d => p x.1 x.2 := by
+  have hpM : Measurable fun x : Vel d × Vel d ↦ p x.1 x.2 := by
     unfold p
     fun_prop
-  have hA : Measurable fun x : Vel d × Vel d => A x.1 x.2 := by
+  have hA : Measurable fun x : Vel d × Vel d ↦ A x.1 x.2 := by
     have hset : MeasurableSet {x : Vel d × Vel d | 0 < p x.1 x.2} :=
       measurableSet_lt measurable_const hpM
     exact hG.ite hset measurable_const
@@ -162,18 +162,18 @@ theorem lintegral_collisionDisplacements_eq_lintegral_orthogonal (hd : 2 ≤ d)
       have htrans : -((1 / 2 : ℝ) • (u + (u + (2 * p u e) • (e : Vel d)))) =
           -u - p u e • (e : Vel d) := by module
       simp only [H, postVel_zero, postVelStar_zero, h₀, hinc, htrans]
-    · rw [indicator_of_notMem (fun h => he (hsign.mp h)), show A u e = 0 from if_neg he]
+    · rw [indicator_of_notMem (fun h ↦ he (hsign.mp h)), show A u e = 0 from if_neg he]
   rw [h₁, lintegral_lintegral_swap ?_]
   · apply lintegral_congr
     intro e
     have he := norm_eq_of_mem_sphere e
-    have hpair : Measurable (fun u : Vel d => (u, (e : Vel d))) :=
+    have hpair : Measurable (fun u : Vel d ↦ (u, (e : Vel d))) :=
       measurable_id.prodMk measurable_const
-    have hMe : Measurable fun u : Vel d => A u e := by
+    have hMe : Measurable fun u : Vel d ↦ A u e := by
       have h := hA.comp hpair
       simpa only [Function.comp_def] using h
-    rw [← lintegral_neg_eq_self (fun u : Vel d => A u e)]
-    have hMe' : Measurable fun u : Vel d => A (-u) e := hMe.comp measurable_neg
+    rw [← lintegral_neg_eq_self (fun u : Vel d ↦ A u e)]
+    have hMe' : Measurable fun u : Vel d ↦ A (-u) e := hMe.comp measurable_neg
     rw [PDEResLib.lintegral_eq_lintegral_unitAxis he hMe']
     let Y := (ℝ ∙ (e : Vel d))ᗮ
     have hp (t : ℝ) (y : Y) : p (-(t • (e : Vel d) + ↑y)) e = t := by
@@ -231,7 +231,7 @@ theorem lintegral_collision_eq_lintegral_orthogonal (hd : 2 ≤ d) (v : Vel d)
           F (v + t • (e : Vel d) + ↑y, v + t • (e : Vel d), v + ↑y))
             ∂sphereMeasure d := by
   let G (p : Vel d × Vel d) := F (v + p.1 + p.2, v + p.1, v + p.2)
-  have hp : Measurable (fun p : Vel d × Vel d => (v + p.1 + p.2, v + p.1, v + p.2)) := by
+  have hp : Measurable (fun p : Vel d × Vel d ↦ (v + p.1 + p.2, v + p.1, v + p.2)) := by
     fun_prop
   have hG : Measurable G := by
     have h := hF.comp hp
@@ -240,9 +240,9 @@ theorem lintegral_collision_eq_lintegral_orthogonal (hd : 2 ≤ d) (v : Vel d)
       F (vs, postVel v vs σ, postVelStar v vs σ) ∂sphereMeasure d) =
       ∫⁻ u : Vel d, ∫⁻ σ : sphere (0 : Vel d) 1,
         G (-postVelStar u 0 σ, -postVel u 0 σ) ∂sphereMeasure d := by
-    rw [← lintegral_sub_left_eq_self (fun vs : Vel d => ∫⁻ σ : sphere (0 : Vel d) 1,
+    rw [← lintegral_sub_left_eq_self (fun vs : Vel d ↦ ∫⁻ σ : sphere (0 : Vel d) 1,
       F (vs, postVel v vs σ, postVelStar v vs σ) ∂sphereMeasure d) v]
-    exact lintegral_congr fun u => lintegral_congr fun σ =>
+    exact lintegral_congr fun u ↦ lintegral_congr fun σ ↦
       congrArg F (incoming_collision_shift v u σ)
   rw [hshift]
   exact lintegral_collisionDisplacements_eq_lintegral_orthogonal hd hG

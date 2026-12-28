@@ -113,7 +113,7 @@ theorem norm_sub_reflect (i : Fin d) (c : ℝ) (x : Fin d → ℝ) :
     abs_one, mul_one]
 
 theorem reflect_eq_pi (i : Fin d) (c : ℝ) :
-    reflect i c = fun x j => (if j = i then (fun t : ℝ => 2 * c - t) else id) (x j) := by
+    reflect i c = fun x j ↦ (if j = i then (fun t : ℝ ↦ 2 * c - t) else id) (x j) := by
   funext x j
   rw [reflect_apply]
   split_ifs with h
@@ -123,13 +123,13 @@ theorem reflect_eq_pi (i : Fin d) (c : ℝ) :
 theorem measurePreserving_reflect (i : Fin d) (c : ℝ) :
     MeasurePreserving (reflect i c) (volume : Measure (Fin d → ℝ)) volume := by
   rw [reflect_eq_pi, volume_pi]
-  refine measurePreserving_pi (fun _ => volume) (fun _ => volume) fun j => ?_
+  refine measurePreserving_pi (fun _ ↦ volume) (fun _ ↦ volume) fun j ↦ ?_
   split_ifs with h
   · exact Measure.measurePreserving_sub_left volume (2 * c)
   · exact MeasurePreserving.id volume
 
 theorem contDiff_reflect (i : Fin d) (c : ℝ) {n : WithTop ℕ∞} : ContDiff ℝ n (reflect i c) := by
-  have h1 : ContDiff ℝ n (fun x : Fin d → ℝ => x i) := contDiff_apply ℝ ℝ i
+  have h1 : ContDiff ℝ n (fun x : Fin d → ℝ ↦ x i) := contDiff_apply ℝ ℝ i
   exact contDiff_id.sub (((h1.sub contDiff_const).const_smul (2 : ℝ)).smul contDiff_const)
 
 theorem continuous_reflect (i : Fin d) (c : ℝ) : Continuous (reflect i c) :=
@@ -161,12 +161,12 @@ theorem reflectHomeomorph_apply (i : Fin d) (c : ℝ) (x : Fin d → ℝ) :
 theorem hasFDerivAt_reflect (i : Fin d) (c : ℝ) (x : Fin d → ℝ) :
     HasFDerivAt (reflect i c)
       (ContinuousLinearMap.id ℝ (Fin d → ℝ) -
-        ((2 : ℝ) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d => ℝ) i).smulRight
+        ((2 : ℝ) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d ↦ ℝ) i).smulRight
           (Pi.single i (1 : ℝ) : Fin d → ℝ)) x := by
-  have h0 : HasFDerivAt (fun x : Fin d → ℝ => x i)
-      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d => ℝ) i) x := hasFDerivAt_apply i x
-  have h1 : HasFDerivAt (fun x : Fin d → ℝ => 2 * (x i - c))
-      ((2 : ℝ) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d => ℝ) i) x := by
+  have h0 : HasFDerivAt (fun x : Fin d → ℝ ↦ x i)
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d ↦ ℝ) i) x := hasFDerivAt_apply i x
+  have h1 : HasFDerivAt (fun x : Fin d → ℝ ↦ 2 * (x i - c))
+      ((2 : ℝ) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d ↦ ℝ) i) x := by
     have := (h0.sub_const c).const_mul (2 : ℝ)
     simpa [mul_sub] using this
   have h2 := h1.smul_const (Pi.single i (1 : ℝ) : Fin d → ℝ)
@@ -188,17 +188,17 @@ theorem fderiv_reflect_single (i : Fin d) (c : ℝ) (x : Fin d → ℝ) (j : Fin
 /-- Chain rule for the reflection: `∂ⱼ(ψ ∘ reflect)(x) = ±(∂ⱼψ)(reflect x)`. -/
 theorem fderiv_comp_reflect_single {ψ : (Fin d → ℝ) → ℝ} (hψ : Differentiable ℝ ψ)
     (i : Fin d) (c : ℝ) (x : Fin d → ℝ) (j : Fin d) :
-    fderiv ℝ (fun y => ψ (reflect i c y)) x (Pi.single j 1)
+    fderiv ℝ (fun y ↦ ψ (reflect i c y)) x (Pi.single j 1)
       = refSign i j * fderiv ℝ ψ (reflect i c x) (Pi.single j 1) := by
   have h := (hψ (reflect i c x)).hasFDerivAt.comp x (hasFDerivAt_reflect i c x)
-  have h' : HasFDerivAt (fun y => ψ (reflect i c y)) _ x := h
+  have h' : HasFDerivAt (fun y ↦ ψ (reflect i c y)) _ x := h
   rw [h'.fderiv, ContinuousLinearMap.comp_apply, ← (hasFDerivAt_reflect i c x).fderiv,
     fderiv_reflect_single, map_smul, smul_eq_mul]
 
 /-- The hyperplane `{x | x i = c}` is Lebesgue-null. -/
 theorem volume_hyperplane (i : Fin d) (c : ℝ) :
     volume {x : Fin d → ℝ | x i = c} = 0 := by
-  have hsub : {x : Fin d → ℝ | x i = c} ⊆ Set.pi univ (fun j => if j = i then {c} else univ) := by
+  have hsub : {x : Fin d → ℝ | x i = c} ⊆ Set.pi univ (fun j ↦ if j = i then {c} else univ) := by
     intro x hx
     rw [Set.mem_univ_pi]
     intro j
@@ -216,14 +216,14 @@ theorem volume_hyperplane (i : Fin d) (c : ℝ) :
 globally bounded. -/
 theorem deriv_smoothTransition_eq_zero_of_neg {t : ℝ} (ht : t < 0) :
     deriv Real.smoothTransition t = 0 := by
-  have h : Real.smoothTransition =ᶠ[𝓝 t] fun _ => (0 : ℝ) := by
+  have h : Real.smoothTransition =ᶠ[𝓝 t] fun _ ↦ (0 : ℝ) := by
     filter_upwards [Iio_mem_nhds ht] with s hs
     exact Real.smoothTransition.zero_of_nonpos (le_of_lt hs)
   rw [h.deriv_eq, deriv_const]
 
 theorem deriv_smoothTransition_eq_zero_of_one_lt {t : ℝ} (ht : 1 < t) :
     deriv Real.smoothTransition t = 0 := by
-  have h : Real.smoothTransition =ᶠ[𝓝 t] fun _ => (1 : ℝ) := by
+  have h : Real.smoothTransition =ᶠ[𝓝 t] fun _ ↦ (1 : ℝ) := by
     filter_upwards [Ioi_mem_nhds ht] with s hs
     exact Real.smoothTransition.one_of_one_le (le_of_lt hs)
   rw [h.deriv_eq, deriv_const]
@@ -235,7 +235,7 @@ theorem exists_bound_deriv_smoothTransition :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ t, |deriv Real.smoothTransition t| ≤ M := by
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn
     (continuous_deriv_smoothTransition.continuousOn (s := Icc (0 : ℝ) 1))
-  refine ⟨max C 0, le_max_right _ _, fun t => ?_⟩
+  refine ⟨max C 0, le_max_right _ _, fun t ↦ ?_⟩
   by_cases ht : t ∈ Icc (0 : ℝ) 1
   · exact (hC t ht).trans (le_max_left _ _)
   · rw [mem_Icc, not_and_or, not_le, not_le] at ht
@@ -291,15 +291,15 @@ theorem sideCutoff_eq_one (i : Fin d) (c σ : ℝ) (n : ℕ) {x : Fin d → ℝ}
 
 theorem hasFDerivAt_sideArg (i : Fin d) (c σ : ℝ) (n : ℕ) (x : Fin d → ℝ) :
     HasFDerivAt (sideArg i c σ n)
-      (((n : ℝ) + 1) • -(σ • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d => ℝ) i))
+      (((n : ℝ) + 1) • -(σ • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d ↦ ℝ) i))
       x := by
-  have h0 : HasFDerivAt (fun x : Fin d → ℝ => x i)
-      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d => ℝ) i) x := hasFDerivAt_apply i x
+  have h0 : HasFDerivAt (fun x : Fin d → ℝ ↦ x i)
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d ↦ ℝ) i) x := hasFDerivAt_apply i x
   have h1 := (((h0.sub_const c).const_mul σ).neg.mul_const ((n : ℝ) + 1)).sub_const (1 : ℝ)
   exact h1
 
 theorem contDiff_sideArg (i : Fin d) (c σ : ℝ) (n : ℕ) : ContDiff ℝ ∞ (sideArg i c σ n) := by
-  have h1 : ContDiff ℝ ∞ (fun x : Fin d → ℝ => x i) := contDiff_apply ℝ ℝ i
+  have h1 : ContDiff ℝ ∞ (fun x : Fin d → ℝ ↦ x i) := contDiff_apply ℝ ℝ i
   exact ((((h1.sub contDiff_const).const_smul σ).neg).mul contDiff_const).sub contDiff_const
 
 theorem contDiff_sideCutoff (i : Fin d) (c σ : ℝ) (n : ℕ) : ContDiff ℝ ∞ (sideCutoff i c σ n) :=
@@ -311,7 +311,7 @@ theorem continuous_sideCutoff (i : Fin d) (c σ : ℝ) (n : ℕ) : Continuous (s
 theorem hasFDerivAt_sideCutoff (i : Fin d) (c σ : ℝ) (n : ℕ) (x : Fin d → ℝ) :
     HasFDerivAt (sideCutoff i c σ n)
       ((deriv Real.smoothTransition (sideArg i c σ n x)) •
-        (((n : ℝ) + 1) • -(σ • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d => ℝ) i)))
+        (((n : ℝ) + 1) • -(σ • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d ↦ ℝ) i)))
       x :=
   (hasDerivAt_smoothTransition _).comp_hasFDerivAt x (hasFDerivAt_sideArg i c σ n x)
 
@@ -376,17 +376,17 @@ theorem tsupport_sideCutoff_subset (i : Fin d) (c σ : ℝ) (n : ℕ) :
   exact hx (sideCutoff_eq_zero i c σ n hcon.le)
 
 theorem tendsto_two_div_add_atTop_nhds_zero_nat :
-    Tendsto (fun n : ℕ => 2 / ((n : ℝ) + 1)) atTop (𝓝 0) := by
+    Tendsto (fun n : ℕ ↦ 2 / ((n : ℝ) + 1)) atTop (𝓝 0) := by
   have := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul (2 : ℝ)
   rw [mul_zero] at this
-  refine this.congr fun n => ?_
+  refine this.congr fun n ↦ ?_
   rw [mul_one_div]
 
 /-- For `x` strictly on the negative side, `sideCutoff n x = 1` for all large `n`. -/
 theorem eventually_sideCutoff_eq_one (i : Fin d) (c σ : ℝ) (n₀ : ℕ) {x : Fin d → ℝ}
     (hx : σ * (x i - c) < 0) :
     ∀ᶠ n : ℕ in atTop, sideCutoff i c σ n x = 1 := by
-  have hlim : Tendsto (fun n : ℕ => -(2 / ((n : ℝ) + 1))) atTop (𝓝 (-0)) :=
+  have hlim : Tendsto (fun n : ℕ ↦ -(2 / ((n : ℝ) + 1))) atTop (𝓝 (-0)) :=
     (tendsto_two_div_add_atTop_nhds_zero_nat).neg
   rw [neg_zero] at hlim
   filter_upwards [hlim.eventually (lt_mem_nhds hx)] with n hn
@@ -396,7 +396,7 @@ theorem eventually_sideCutoff_eq_one (i : Fin d) (c σ : ℝ) (n₀ : ℕ) {x : 
 theorem eventually_fderiv_sideCutoff_eq_zero (i : Fin d) (c σ : ℝ) (hσ : σ = 1 ∨ σ = -1)
     {x : Fin d → ℝ} (hx : x i ≠ c) (j : Fin d) :
     ∀ᶠ n : ℕ in atTop, fderiv ℝ (sideCutoff i c σ n) x (Pi.single j 1) = 0 := by
-  have hlim : Tendsto (fun n : ℕ => 2 / ((n : ℝ) + 1)) atTop (𝓝 0) :=
+  have hlim : Tendsto (fun n : ℕ ↦ 2 / ((n : ℝ) + 1)) atTop (𝓝 0) :=
     tendsto_two_div_add_atTop_nhds_zero_nat
   have hpos : 0 < |x i - c| := abs_pos.mpr (sub_ne_zero.mpr hx)
   filter_upwards [hlim.eventually (gt_mem_nhds hpos)] with n hn
@@ -426,9 +426,9 @@ theorem integral_mul_fderiv_eq_neg_of_side {V : Set (Fin d → ℝ)} (hV : IsOpe
   have hHo : IsOpen H := isOpen_lt (by fun_prop) continuous_const
   have hAo : IsOpen A := hV.inter hHo
   have hAm : MeasurableSet A := hAo.measurableSet
-  set ζ : ℕ → (Fin d → ℝ) → ℝ := fun n => sideCutoff i c σ n with hζ
+  set ζ : ℕ → (Fin d → ℝ) → ℝ := fun n ↦ sideCutoff i c σ n with hζ
   -- the products `Ψ ζₙ` are test functions on `A`
-  have hΦ : ∀ n, (fun x => Ψ x * ζ n x) ∈ Cc_inftyU d A := by
+  have hΦ : ∀ n, (fun x ↦ Ψ x * ζ n x) ∈ Cc_inftyU d A := by
     intro n
     refine ⟨hΨc.mul_right, ?_, hΨs.mul (contDiff_sideCutoff i c σ n)⟩
     intro x hx
@@ -442,9 +442,9 @@ theorem integral_mul_fderiv_eq_neg_of_side {V : Set (Fin d → ℝ)} (hV : IsOpe
     exact ⟨hΨA ⟨h1, hxH⟩, hxH⟩
   -- Leibniz rule for the products
   have hΨd : Differentiable ℝ Ψ := hΨs.differentiable (by simp)
-  have hζd : ∀ n, Differentiable ℝ (ζ n) := fun n =>
+  have hζd : ∀ n, Differentiable ℝ (ζ n) := fun n ↦
     (contDiff_sideCutoff i c σ n).differentiable (by simp)
-  have hprod : ∀ n x, fderiv ℝ (fun y => Ψ y * ζ n y) x (Pi.single j 1)
+  have hprod : ∀ n x, fderiv ℝ (fun y ↦ Ψ y * ζ n y) x (Pi.single j 1)
       = fderiv ℝ Ψ x (Pi.single j 1) * ζ n x + Ψ x * fderiv ℝ (ζ n) x (Pi.single j 1) := by
     intro n x
     rw [fderiv_fun_mul (hΨd x) (hζd n x)]
@@ -458,18 +458,18 @@ theorem integral_mul_fderiv_eq_neg_of_side {V : Set (Fin d → ℝ)} (hV : IsOpe
   obtain ⟨M, hM0, hM⟩ := exists_bound_deriv_smoothTransition
   have hfm : AEStronglyMeasurable f (volume.restrict A) := hf.aestronglyMeasurable
   have hgm : AEStronglyMeasurable g (volume.restrict A) := hg.aestronglyMeasurable
-  have hDΨc : Continuous fun x => fderiv ℝ Ψ x (Pi.single j 1) := hDΨ.2.2.continuous
-  have hDζc : ∀ n, Continuous fun x => fderiv ℝ (ζ n) x (Pi.single j 1) := fun n =>
+  have hDΨc : Continuous fun x ↦ fderiv ℝ Ψ x (Pi.single j 1) := hDΨ.2.2.continuous
+  have hDζc : ∀ n, Continuous fun x ↦ fderiv ℝ (ζ n) x (Pi.single j 1) := fun n ↦
     ((contDiff_sideCutoff i c σ n).continuous_fderiv (by simp)).clm_apply continuous_const
-  have hζc : ∀ n, Continuous (ζ n) := fun n => continuous_sideCutoff i c σ n
+  have hζc : ∀ n, Continuous (ζ n) := fun n ↦ continuous_sideCutoff i c σ n
   -- (a) `∫ f ∂ⱼΨ ζₙ → ∫ f ∂ⱼΨ`
-  have hlimA : Tendsto (fun n => ∫ x in A, f x * (fderiv ℝ Ψ x (Pi.single j 1) * ζ n x)) atTop
+  have hlimA : Tendsto (fun n ↦ ∫ x in A, f x * (fderiv ℝ Ψ x (Pi.single j 1) * ζ n x)) atTop
       (𝓝 (∫ x in A, f x * fderiv ℝ Ψ x (Pi.single j 1))) := by
-    refine tendsto_integral_of_dominated_convergence (fun x => ‖f x‖ * B) ?_ ?_ ?_ ?_
+    refine tendsto_integral_of_dominated_convergence (fun x ↦ ‖f x‖ * B) ?_ ?_ ?_ ?_
     · intro n; exact hfm.mul (hDΨc.mul (hζc n)).aestronglyMeasurable
     · exact hf.norm.mul_const B
     · intro n
-      refine ae_of_all _ fun x => ?_
+      refine ae_of_all _ fun x ↦ ?_
       rw [norm_mul, norm_mul, Real.norm_eq_abs (fderiv ℝ Ψ x _), Real.norm_eq_abs (ζ n x)]
       have h1 := hB x
       have h2 := abs_sideCutoff_le_one i c σ n x
@@ -480,24 +480,24 @@ theorem integral_mul_fderiv_eq_neg_of_side {V : Set (Fin d → ℝ)} (hV : IsOpe
         _ = ‖f x‖ * B := by ring
     · filter_upwards [ae_restrict_mem hAm] with x hx
       have hev := eventually_sideCutoff_eq_one i c σ 0 hx.2
-      have hζ1 : Tendsto (fun n => ζ n x) atTop (𝓝 1) :=
-        tendsto_const_nhds.congr' (hev.mono fun n hn => hn.symm)
-      have h1 : Tendsto (fun n => f x * (fderiv ℝ Ψ x (Pi.single j 1) * ζ n x)) atTop
+      have hζ1 : Tendsto (fun n ↦ ζ n x) atTop (𝓝 1) :=
+        tendsto_const_nhds.congr' (hev.mono fun n hn ↦ hn.symm)
+      have h1 : Tendsto (fun n ↦ f x * (fderiv ℝ Ψ x (Pi.single j 1) * ζ n x)) atTop
           (𝓝 (f x * (fderiv ℝ Ψ x (Pi.single j 1) * 1))) :=
         tendsto_const_nhds.mul (tendsto_const_nhds.mul hζ1)
       rwa [mul_one] at h1
   -- (b) `∫ f Ψ ∂ⱼζₙ → 0`
-  have hlimB : Tendsto (fun n => ∫ x in A, f x * (Ψ x * fderiv ℝ (ζ n) x (Pi.single j 1))) atTop
+  have hlimB : Tendsto (fun n ↦ ∫ x in A, f x * (Ψ x * fderiv ℝ (ζ n) x (Pi.single j 1))) atTop
       (𝓝 0) := by
     by_cases hj : j = i
     · obtain ⟨L, hL0, hL⟩ := hodd hj
       have h0 : (0 : ℝ) = ∫ x in A, (0 : ℝ) := by simp
       rw [h0]
-      refine tendsto_integral_of_dominated_convergence (fun x => ‖f x‖ * (2 * L * M)) ?_ ?_ ?_ ?_
+      refine tendsto_integral_of_dominated_convergence (fun x ↦ ‖f x‖ * (2 * L * M)) ?_ ?_ ?_ ?_
       · intro n; exact hfm.mul (hΨs.continuous.mul (hDζc n)).aestronglyMeasurable
       · exact hf.norm.mul_const _
       · intro n
-        refine ae_of_all _ fun x => ?_
+        refine ae_of_all _ fun x ↦ ?_
         rw [norm_mul]
         refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
         rw [Real.norm_eq_abs, abs_mul]
@@ -518,7 +518,7 @@ theorem integral_mul_fderiv_eq_neg_of_side {V : Set (Fin d → ℝ)} (hV : IsOpe
           exact hx
         filter_upwards [hnull] with x hx
         have hev := eventually_fderiv_sideCutoff_eq_zero i c σ hσ hx j
-        refine tendsto_const_nhds.congr' (hev.mono fun n hn => ?_)
+        refine tendsto_const_nhds.congr' (hev.mono fun n hn ↦ ?_)
         show (0 : ℝ) = f x * (Ψ x * fderiv ℝ (ζ n) x (Pi.single j 1))
         rw [hn, mul_zero, mul_zero]
     · have : ∀ n, ∫ x in A, f x * (Ψ x * fderiv ℝ (ζ n) x (Pi.single j 1)) = 0 := by
@@ -527,13 +527,13 @@ theorem integral_mul_fderiv_eq_neg_of_side {V : Set (Fin d → ℝ)} (hV : IsOpe
       simp only [this]
       exact tendsto_const_nhds
   -- (c) `∫ g Ψ ζₙ → ∫ g Ψ`
-  have hlimC : Tendsto (fun n => ∫ x in A, g x * (Ψ x * ζ n x)) atTop
+  have hlimC : Tendsto (fun n ↦ ∫ x in A, g x * (Ψ x * ζ n x)) atTop
       (𝓝 (∫ x in A, g x * Ψ x)) := by
-    refine tendsto_integral_of_dominated_convergence (fun x => ‖g x‖ * B') ?_ ?_ ?_ ?_
+    refine tendsto_integral_of_dominated_convergence (fun x ↦ ‖g x‖ * B') ?_ ?_ ?_ ?_
     · intro n; exact hgm.mul (hΨs.continuous.mul (hζc n)).aestronglyMeasurable
     · exact hg.norm.mul_const B'
     · intro n
-      refine ae_of_all _ fun x => ?_
+      refine ae_of_all _ fun x ↦ ?_
       rw [norm_mul, norm_mul, Real.norm_eq_abs (Ψ x), Real.norm_eq_abs (ζ n x)]
       have h1 := hB' x
       have h2 := abs_sideCutoff_le_one i c σ n x
@@ -543,9 +543,9 @@ theorem integral_mul_fderiv_eq_neg_of_side {V : Set (Fin d → ℝ)} (hV : IsOpe
         _ = ‖g x‖ * B' := by ring
     · filter_upwards [ae_restrict_mem hAm] with x hx
       have hev := eventually_sideCutoff_eq_one i c σ 0 hx.2
-      have hζ1 : Tendsto (fun n => ζ n x) atTop (𝓝 1) :=
-        tendsto_const_nhds.congr' (hev.mono fun n hn => hn.symm)
-      have h1 : Tendsto (fun n => g x * (Ψ x * ζ n x)) atTop (𝓝 (g x * (Ψ x * 1))) :=
+      have hζ1 : Tendsto (fun n ↦ ζ n x) atTop (𝓝 1) :=
+        tendsto_const_nhds.congr' (hev.mono fun n hn ↦ hn.symm)
+      have h1 : Tendsto (fun n ↦ g x * (Ψ x * ζ n x)) atTop (𝓝 (g x * (Ψ x * 1))) :=
         tendsto_const_nhds.mul (tendsto_const_nhds.mul hζ1)
       rwa [mul_one] at h1
   -- the identity for each `n`, split into the two pieces
@@ -554,17 +554,17 @@ theorem integral_mul_fderiv_eq_neg_of_side {V : Set (Fin d → ℝ)} (hV : IsOpe
       = -∫ x in A, g x * (Ψ x * ζ n x) := by
     intro n
     have h := hw _ (hΦ n)
-    have hint1 : Integrable (fun x => f x * (fderiv ℝ Ψ x (Pi.single j 1) * ζ n x))
+    have hint1 : Integrable (fun x ↦ f x * (fderiv ℝ Ψ x (Pi.single j 1) * ζ n x))
         (volume.restrict A) := by
       refine hf.mul_bdd (c := B * 1) (hDΨc.mul (hζc n)).aestronglyMeasurable
-        (ae_of_all _ fun x => ?_)
+        (ae_of_all _ fun x ↦ ?_)
       rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
       exact mul_le_mul (hB x) (abs_sideCutoff_le_one i c σ n x) (abs_nonneg _)
         ((abs_nonneg _).trans (hB x))
-    have hint2 : Integrable (fun x => f x * (Ψ x * fderiv ℝ (ζ n) x (Pi.single j 1)))
+    have hint2 : Integrable (fun x ↦ f x * (Ψ x * fderiv ℝ (ζ n) x (Pi.single j 1)))
         (volume.restrict A) := by
       refine hf.mul_bdd (c := B' * (M * ((n : ℝ) + 1)))
-        (hΨs.continuous.mul (hDζc n)).aestronglyMeasurable (ae_of_all _ fun x => ?_)
+        (hΨs.continuous.mul (hDζc n)).aestronglyMeasurable (ae_of_all _ fun x ↦ ?_)
       rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
       exact mul_le_mul (hB' x) (abs_fderiv_sideCutoff_le i c σ hσ n hM x j) (abs_nonneg _)
         ((abs_nonneg _).trans (hB' x))
@@ -573,12 +573,12 @@ theorem integral_mul_fderiv_eq_neg_of_side {V : Set (Fin d → ℝ)} (hV : IsOpe
     funext x
     rw [hprod n x]
     ring
-  have hlimL : Tendsto (fun n => (∫ x in A, f x * (fderiv ℝ Ψ x (Pi.single j 1) * ζ n x))
+  have hlimL : Tendsto (fun n ↦ (∫ x in A, f x * (fderiv ℝ Ψ x (Pi.single j 1) * ζ n x))
       + ∫ x in A, f x * (Ψ x * fderiv ℝ (ζ n) x (Pi.single j 1))) atTop
       (𝓝 ((∫ x in A, f x * fderiv ℝ Ψ x (Pi.single j 1)) + 0)) := hlimA.add hlimB
-  have hlimR : Tendsto (fun n => -∫ x in A, g x * (Ψ x * ζ n x)) atTop
+  have hlimR : Tendsto (fun n ↦ -∫ x in A, g x * (Ψ x * ζ n x)) atTop
       (𝓝 (-∫ x in A, g x * Ψ x)) := hlimC.neg
-  have hEq := tendsto_nhds_unique hlimL (hlimR.congr fun n => (hidn n).symm)
+  have hEq := tendsto_nhds_unique hlimL (hlimR.congr fun n ↦ (hidn n).symm)
   rw [add_zero] at hEq
   exact hEq
 
@@ -615,7 +615,7 @@ theorem setIntegral_comp_reflect (i : Fin d) (c : ℝ) (s : Set (Fin d → ℝ))
     ∫ x in s, F (reflect i c x) = ∫ y in reflect i c ⁻¹' s, F y := by
   have h := (measurePreserving_reflect i c).setIntegral_preimage_emb
     (measurableEmbedding_reflect i c) F (reflect i c ⁻¹' s)
-  rwa [preimage_preimage, show (fun x => reflect i c (reflect i c x)) = id from
+  rwa [preimage_preimage, show (fun x ↦ reflect i c (reflect i c x)) = id from
     funext (reflect_reflect i c), preimage_id] at h
 
 theorem measurePreserving_reflect_restrict (i : Fin d) (c : ℝ) (s : Set (Fin d → ℝ)) :
@@ -623,17 +623,17 @@ theorem measurePreserving_reflect_restrict (i : Fin d) (c : ℝ) (s : Set (Fin d
       (volume.restrict (reflect i c ⁻¹' s)) := by
   have h := (measurePreserving_reflect i c).restrict_preimage_emb
     (measurableEmbedding_reflect i c) (reflect i c ⁻¹' s)
-  rwa [preimage_preimage, show (fun x => reflect i c (reflect i c x)) = id from
+  rwa [preimage_preimage, show (fun x ↦ reflect i c (reflect i c x)) = id from
     funext (reflect_reflect i c), preimage_id] at h
 
 theorem integrableOn_comp_reflect_iff (i : Fin d) (c : ℝ) (s : Set (Fin d → ℝ))
     (F : (Fin d → ℝ) → ℝ) :
-    IntegrableOn (fun x => F (reflect i c x)) s ↔ IntegrableOn F (reflect i c ⁻¹' s) :=
+    IntegrableOn (fun x ↦ F (reflect i c x)) s ↔ IntegrableOn F (reflect i c ⁻¹' s) :=
   (measurePreserving_reflect_restrict i c s).integrable_comp_emb (measurableEmbedding_reflect i c)
 
 theorem tsupport_comp_reflect_subset (i : Fin d) (c : ℝ) (ψ : (Fin d → ℝ) → ℝ) :
-    tsupport (fun y => ψ (reflect i c y)) ⊆ reflect i c ⁻¹' tsupport ψ := by
-  have h1 : Function.support (fun y => ψ (reflect i c y)) = reflect i c ⁻¹' Function.support ψ :=
+    tsupport (fun y ↦ ψ (reflect i c y)) ⊆ reflect i c ⁻¹' tsupport ψ := by
+  have h1 : Function.support (fun y ↦ ψ (reflect i c y)) = reflect i c ⁻¹' Function.support ψ :=
     Function.support_comp_eq_preimage ψ (reflect i c)
   unfold tsupport
   rw [h1]
@@ -645,24 +645,24 @@ vanishes on the hyperplane in the Lipschitz sense. -/
 theorem symmetrization_props (hV : IsOpen V)
     (hVR : V ∩ {x | 0 < σ * (x i - c)} ⊆ reflect i c '' (V ∩ {x | σ * (x i - c) < 0}))
     {ψ : (Fin d → ℝ) → ℝ} (hψ : ψ ∈ Cc_inftyU d V) (j : Fin d) :
-    ContDiff ℝ ∞ (fun y => ψ y + refSign i j * ψ (reflect i c y)) ∧
-    HasCompactSupport (fun y => ψ y + refSign i j * ψ (reflect i c y)) ∧
-    tsupport (fun y => ψ y + refSign i j * ψ (reflect i c y)) ∩ {x | σ * (x i - c) < 0} ⊆ V ∧
+    ContDiff ℝ ∞ (fun y ↦ ψ y + refSign i j * ψ (reflect i c y)) ∧
+    HasCompactSupport (fun y ↦ ψ y + refSign i j * ψ (reflect i c y)) ∧
+    tsupport (fun y ↦ ψ y + refSign i j * ψ (reflect i c y)) ∩ {x | σ * (x i - c) < 0} ⊆ V ∧
     (j = i → ∃ L : ℝ, 0 ≤ L ∧ ∀ x,
       |ψ x + refSign i j * ψ (reflect i c x)| ≤ L * |x i - c|) := by
   obtain ⟨hψc, hψsupp, hψs⟩ := id hψ
-  have hcomp : HasCompactSupport (fun y => ψ (reflect i c y)) :=
+  have hcomp : HasCompactSupport (fun y ↦ ψ (reflect i c y)) :=
     hψc.comp_homeomorph (reflectHomeomorph i c)
   refine ⟨?_, ?_, ?_, ?_⟩
   · exact hψs.add (contDiff_const.mul (hψs.comp (contDiff_reflect i c)))
   · exact hψc.add hcomp.mul_left
   · intro x hx
     obtain ⟨hx1, hx2⟩ := hx
-    have h1 : x ∈ tsupport ψ ∪ tsupport (fun y => refSign i j * ψ (reflect i c y)) :=
+    have h1 : x ∈ tsupport ψ ∪ tsupport (fun y ↦ refSign i j * ψ (reflect i c y)) :=
       tsupport_add _ _ hx1
     rcases h1 with h1 | h1
     · exact hψsupp h1
-    · have h2 : x ∈ tsupport (fun y => ψ (reflect i c y)) := tsupport_mul_subset_right h1
+    · have h2 : x ∈ tsupport (fun y ↦ ψ (reflect i c y)) := tsupport_mul_subset_right h1
       have h3 : reflect i c x ∈ tsupport ψ := tsupport_comp_reflect_subset i c ψ h2
       have h4 : reflect i c x ∈ V ∩ {x | 0 < σ * (x i - c)} :=
         ⟨hψsupp h3, (reflect_mem_pos_side_iff x).mpr hx2⟩
@@ -670,7 +670,7 @@ theorem symmetrization_props (hV : IsOpen V)
   · intro hj
     subst hj
     obtain ⟨K, hK⟩ := hψs.lipschitzWith_of_hasCompactSupport hψc (by simp)
-    refine ⟨2 * K, by positivity, fun x => ?_⟩
+    refine ⟨2 * K, by positivity, fun x ↦ ?_⟩
     rw [refSign_self, neg_one_mul, ← sub_eq_add_neg]
     have h1 : dist (ψ x) (ψ (reflect j c x)) ≤ K * dist x (reflect j c x) := hK.dist_le_mul _ _
     rw [Real.dist_eq, dist_eq_norm, norm_sub_reflect] at h1
@@ -689,10 +689,10 @@ theorem integral_reflectExt_eq (hV : IsOpen V) (i : Fin d) (c σ : ℝ) (hσ : �
         = -∫ x in V ∩ {x | σ * (x i - c) < 0}, g x * φ x)
     {ψ : (Fin d → ℝ) → ℝ} (hψ : ψ ∈ Cc_inftyU d V) :
     ∫ x in V, ({x | σ * (x i - c) < 0}.indicator f x
-        + {x | 0 < σ * (x i - c)}.indicator (fun y => f (reflect i c y)) x)
+        + {x | 0 < σ * (x i - c)}.indicator (fun y ↦ f (reflect i c y)) x)
       * fderiv ℝ ψ x (Pi.single j 1)
       = -∫ x in V, ({x | σ * (x i - c) < 0}.indicator g x
-        + {x | 0 < σ * (x i - c)}.indicator (fun y => refSign i j * g (reflect i c y)) x)
+        + {x | 0 < σ * (x i - c)}.indicator (fun y ↦ refSign i j * g (reflect i c y)) x)
       * ψ x := by
   set H : Set (Fin d → ℝ) := {x | σ * (x i - c) < 0} with hH
   set H' : Set (Fin d → ℝ) := {x | 0 < σ * (x i - c)} with hH'
@@ -709,7 +709,7 @@ theorem integral_reflectExt_eq (hV : IsOpen V) (i : Fin d) (c σ : ℝ) (hσ : �
   have hDψ := fderiv_single_mem_Cc_inftyU hψ j
   obtain ⟨B, hB⟩ := exists_abs_le_of_hasCompactSupport hDψ.2.2.continuous hDψ.1
   obtain ⟨B', hB'⟩ := exists_abs_le_of_hasCompactSupport hψs.continuous hψc
-  have hDψc : Continuous fun x => fderiv ℝ ψ x (Pi.single j 1) := hDψ.2.2.continuous
+  have hDψc : Continuous fun x ↦ fderiv ℝ ψ x (Pi.single j 1) := hDψ.2.2.continuous
   have hR : Continuous (reflect i c) := continuous_reflect i c
   have hpre : reflect i c ⁻¹' (V ∩ H') ⊆ A := preimage_posPart_subset hVR
   have hpre_m : MeasurableSet (reflect i c ⁻¹' (V ∩ H')) :=
@@ -726,60 +726,60 @@ theorem integral_reflectExt_eq (hV : IsOpen V) (i : Fin d) (c σ : ℝ) (hσ : �
       by_contra h
       exact hvan y hy (support_fderiv_subset ℝ h)
     rw [h0]; rfl
-  have hvanψ : ∀ y ∈ A \ reflect i c ⁻¹' (V ∩ H'), ψ (reflect i c y) = 0 := fun y hy =>
+  have hvanψ : ∀ y ∈ A \ reflect i c ⁻¹' (V ∩ H'), ψ (reflect i c y) = 0 := fun y hy ↦
     image_eq_zero_of_notMem_tsupport (hvan y hy)
   -- integrability of the pieces
-  have hfA : IntegrableOn (fun x => f x * fderiv ℝ ψ x (Pi.single j 1)) A := by
-    refine hf.mul_bdd (c := B) hDψc.aestronglyMeasurable (ae_of_all _ fun x => ?_)
+  have hfA : IntegrableOn (fun x ↦ f x * fderiv ℝ ψ x (Pi.single j 1)) A := by
+    refine hf.mul_bdd (c := B) hDψc.aestronglyMeasurable (ae_of_all _ fun x ↦ ?_)
     rw [Real.norm_eq_abs]; exact hB x
-  have hfR : IntegrableOn (fun x => f (reflect i c x) * fderiv ℝ ψ x (Pi.single j 1)) (V ∩ H') := by
-    have h1 : IntegrableOn (fun x => f (reflect i c x)) (V ∩ H') := by
+  have hfR : IntegrableOn (fun x ↦ f (reflect i c x) * fderiv ℝ ψ x (Pi.single j 1)) (V ∩ H') := by
+    have h1 : IntegrableOn (fun x ↦ f (reflect i c x)) (V ∩ H') := by
       rw [integrableOn_comp_reflect_iff]
       exact hf.mono_set hpre
-    refine h1.mul_bdd (c := B) hDψc.aestronglyMeasurable (ae_of_all _ fun x => ?_)
+    refine h1.mul_bdd (c := B) hDψc.aestronglyMeasurable (ae_of_all _ fun x ↦ ?_)
     rw [Real.norm_eq_abs]; exact hB x
-  have hgA : IntegrableOn (fun x => g x * ψ x) A := by
-    refine hg.mul_bdd (c := B') hψs.continuous.aestronglyMeasurable (ae_of_all _ fun x => ?_)
+  have hgA : IntegrableOn (fun x ↦ g x * ψ x) A := by
+    refine hg.mul_bdd (c := B') hψs.continuous.aestronglyMeasurable (ae_of_all _ fun x ↦ ?_)
     rw [Real.norm_eq_abs]; exact hB' x
-  have hgR : IntegrableOn (fun x => refSign i j * g (reflect i c x) * ψ x) (V ∩ H') := by
-    have h1 : IntegrableOn (fun x => g (reflect i c x)) (V ∩ H') := by
+  have hgR : IntegrableOn (fun x ↦ refSign i j * g (reflect i c x) * ψ x) (V ∩ H') := by
+    have h1 : IntegrableOn (fun x ↦ g (reflect i c x)) (V ∩ H') := by
       rw [integrableOn_comp_reflect_iff]
       exact hg.mono_set hpre
     refine (h1.const_mul (refSign i j)).mul_bdd (c := B') hψs.continuous.aestronglyMeasurable
-      (ae_of_all _ fun x => ?_)
+      (ae_of_all _ fun x ↦ ?_)
     rw [Real.norm_eq_abs]; exact hB' x
   -- split the indicator integrals
   have hsplit : ∀ (F G : (Fin d → ℝ) → ℝ) (φ : (Fin d → ℝ) → ℝ),
-      IntegrableOn (fun x => F x * φ x) A → IntegrableOn (fun x => G x * φ x) (V ∩ H') →
+      IntegrableOn (fun x ↦ F x * φ x) A → IntegrableOn (fun x ↦ G x * φ x) (V ∩ H') →
       ∫ x in V, (H.indicator F x + H'.indicator G x) * φ x
         = (∫ x in A, F x * φ x) + ∫ x in V ∩ H', G x * φ x := by
     intro F G φ hF hG
     have e1 : ∀ x, (H.indicator F x + H'.indicator G x) * φ x
-        = H.indicator (fun y => F y * φ y) x + H'.indicator (fun y => G y * φ y) x := by
+        = H.indicator (fun y ↦ F y * φ y) x + H'.indicator (fun y ↦ G y * φ y) x := by
       intro x
       rw [add_mul, Set.indicator_mul_left, Set.indicator_mul_left]
     simp_rw [e1]
-    have i1 : Integrable (H.indicator fun y => F y * φ y) (volume.restrict V) := by
+    have i1 : Integrable (H.indicator fun y ↦ F y * φ y) (volume.restrict V) := by
       rw [integrable_indicator_iff hHm, IntegrableOn, Measure.restrict_restrict hHm, inter_comm]
       exact hF
-    have i2 : Integrable (H'.indicator fun y => G y * φ y) (volume.restrict V) := by
+    have i2 : Integrable (H'.indicator fun y ↦ G y * φ y) (volume.restrict V) := by
       rw [integrable_indicator_iff hH'm, IntegrableOn, Measure.restrict_restrict hH'm, inter_comm]
       exact hG
     rw [integral_add i1 i2, integral_indicator hHm, integral_indicator hH'm,
       Measure.restrict_restrict hHm, Measure.restrict_restrict hH'm, inter_comm H V,
       inter_comm H' V]
-  rw [hsplit f (fun y => f (reflect i c y)) _ hfA hfR,
-    hsplit g (fun y => refSign i j * g (reflect i c y)) _ hgA hgR]
+  rw [hsplit f (fun y ↦ f (reflect i c y)) _ hfA hfR,
+    hsplit g (fun y ↦ refSign i j * g (reflect i c y)) _ hgA hgR]
   -- change of variables in the reflected pieces
   have hcov1 : ∫ x in V ∩ H', f (reflect i c x) * fderiv ℝ ψ x (Pi.single j 1)
-      = ∫ y in A, f y * (refSign i j * fderiv ℝ (fun z => ψ (reflect i c z)) y (Pi.single j 1)) := by
+      = ∫ y in A, f y * (refSign i j * fderiv ℝ (fun z ↦ ψ (reflect i c z)) y (Pi.single j 1)) := by
     have h := setIntegral_comp_reflect i c (V ∩ H')
-      (fun y => f y * fderiv ℝ ψ (reflect i c y) (Pi.single j 1))
+      (fun y ↦ f y * fderiv ℝ ψ (reflect i c y) (Pi.single j 1))
     simp only [reflect_reflect] at h
     rw [h, ← setIntegral_eq_of_subset_of_forall_sdiff_eq_zero
-      (f := fun y => f y * fderiv ℝ ψ (reflect i c y) (Pi.single j 1)) hAm hpre
-      (fun y hy => by rw [hvanD y hy, mul_zero])]
-    refine setIntegral_congr_fun hAm fun y _ => ?_
+      (f := fun y ↦ f y * fderiv ℝ ψ (reflect i c y) (Pi.single j 1)) hAm hpre
+      (fun y hy ↦ by rw [hvanD y hy, mul_zero])]
+    refine setIntegral_congr_fun hAm fun y _ ↦ ?_
     rw [fderiv_comp_reflect_single hψd]
     have := refSign_mul_self i j
     calc f y * fderiv ℝ ψ (reflect i c y) (Pi.single j 1)
@@ -789,58 +789,58 @@ theorem integral_reflectExt_eq (hV : IsOpen V) (i : Fin d) (c σ : ℝ) (hσ : �
   have hcov2 : ∫ x in V ∩ H', refSign i j * g (reflect i c x) * ψ x
       = ∫ y in A, refSign i j * (g y * ψ (reflect i c y)) := by
     have h := setIntegral_comp_reflect i c (V ∩ H')
-      (fun y => refSign i j * (g y * ψ (reflect i c y)))
+      (fun y ↦ refSign i j * (g y * ψ (reflect i c y)))
     simp only [reflect_reflect] at h
-    have e1 : (fun x => refSign i j * g (reflect i c x) * ψ x)
-        = fun x => refSign i j * (g (reflect i c x) * ψ x) := by
+    have e1 : (fun x ↦ refSign i j * g (reflect i c x) * ψ x)
+        = fun x ↦ refSign i j * (g (reflect i c x) * ψ x) := by
       funext x; ring
     rw [e1, h]
     exact (setIntegral_eq_of_subset_of_forall_sdiff_eq_zero
-      (f := fun y => refSign i j * (g y * ψ (reflect i c y))) hAm hpre (fun y hy => by
+      (f := fun y ↦ refSign i j * (g y * ψ (reflect i c y))) hAm hpre (fun y hy ↦ by
         rw [hvanψ y hy, mul_zero, mul_zero])).symm
   rw [hcov1, hcov2]
   -- the symmetrized test function
-  set Ψ : (Fin d → ℝ) → ℝ := fun y => ψ y + refSign i j * ψ (reflect i c y) with hΨ
+  set Ψ : (Fin d → ℝ) → ℝ := fun y ↦ ψ y + refSign i j * ψ (reflect i c y) with hΨ
   obtain ⟨hΨs, hΨc, hΨA, hodd⟩ := symmetrization_props hV hVR hψ j
   have hΨD : ∀ y, fderiv ℝ Ψ y (Pi.single j 1)
       = fderiv ℝ ψ y (Pi.single j 1)
-        + refSign i j * fderiv ℝ (fun z => ψ (reflect i c z)) y (Pi.single j 1) := by
+        + refSign i j * fderiv ℝ (fun z ↦ ψ (reflect i c z)) y (Pi.single j 1) := by
     intro y
-    have hd2 : DifferentiableAt ℝ (fun z => ψ (reflect i c z)) y :=
+    have hd2 : DifferentiableAt ℝ (fun z ↦ ψ (reflect i c z)) y :=
       (hψd _).comp y ((contDiff_reflect i c (n := 1)).differentiable (by simp) y)
     have h : HasFDerivAt Ψ
-        (fderiv ℝ ψ y + refSign i j • fderiv ℝ (fun z => ψ (reflect i c z)) y) y :=
+        (fderiv ℝ ψ y + refSign i j • fderiv ℝ (fun z ↦ ψ (reflect i c z)) y) y :=
       (hψd y).hasFDerivAt.add (hd2.hasFDerivAt.const_mul _)
     rw [h.fderiv]
     simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul]
   have key := integral_mul_fderiv_eq_neg_of_side hV i c σ hσ hf hg j hw hΨs hΨc hΨA hodd
   -- assemble
   have hL : (∫ x in A, f x * fderiv ℝ ψ x (Pi.single j 1))
-      + ∫ y in A, f y * (refSign i j * fderiv ℝ (fun z => ψ (reflect i c z)) y (Pi.single j 1))
+      + ∫ y in A, f y * (refSign i j * fderiv ℝ (fun z ↦ ψ (reflect i c z)) y (Pi.single j 1))
       = ∫ x in A, f x * fderiv ℝ Ψ x (Pi.single j 1) := by
     have hint2 : IntegrableOn
-        (fun y => f y * (refSign i j * fderiv ℝ (fun z => ψ (reflect i c z)) y (Pi.single j 1))) A := by
-      have hc : Continuous fun y => refSign i j * fderiv ℝ (fun z => ψ (reflect i c z)) y (Pi.single j 1) := by
-        have : (fun y => refSign i j * fderiv ℝ (fun z => ψ (reflect i c z)) y (Pi.single j 1))
-            = fun y => refSign i j * (refSign i j * fderiv ℝ ψ (reflect i c y) (Pi.single j 1)) := by
+        (fun y ↦ f y * (refSign i j * fderiv ℝ (fun z ↦ ψ (reflect i c z)) y (Pi.single j 1))) A := by
+      have hc : Continuous fun y ↦ refSign i j * fderiv ℝ (fun z ↦ ψ (reflect i c z)) y (Pi.single j 1) := by
+        have : (fun y ↦ refSign i j * fderiv ℝ (fun z ↦ ψ (reflect i c z)) y (Pi.single j 1))
+            = fun y ↦ refSign i j * (refSign i j * fderiv ℝ ψ (reflect i c y) (Pi.single j 1)) := by
           funext y; rw [fderiv_comp_reflect_single hψd]
         rw [this]
         exact continuous_const.mul (continuous_const.mul (hDψc.comp hR))
-      refine hf.mul_bdd (c := B) hc.aestronglyMeasurable (ae_of_all _ fun x => ?_)
+      refine hf.mul_bdd (c := B) hc.aestronglyMeasurable (ae_of_all _ fun x ↦ ?_)
       rw [fderiv_comp_reflect_single hψd, ← mul_assoc, refSign_mul_self, one_mul,
         Real.norm_eq_abs]
       exact hB _
     rw [← integral_add hfA hint2]
-    refine setIntegral_congr_fun hAm fun y _ => ?_
+    refine setIntegral_congr_fun hAm fun y _ ↦ ?_
     rw [hΨD y]; ring
   have hR' : (∫ x in A, g x * ψ x) + ∫ y in A, refSign i j * (g y * ψ (reflect i c y))
       = ∫ x in A, g x * Ψ x := by
-    have hint2 : IntegrableOn (fun y => refSign i j * (g y * ψ (reflect i c y))) A := by
+    have hint2 : IntegrableOn (fun y ↦ refSign i j * (g y * ψ (reflect i c y))) A := by
       refine (hg.mul_bdd (c := B') (hψs.continuous.comp hR).aestronglyMeasurable
-        (ae_of_all _ fun x => ?_)).const_mul _
+        (ae_of_all _ fun x ↦ ?_)).const_mul _
       rw [Real.norm_eq_abs]; exact hB' _
     rw [← integral_add hgA hint2]
-    refine setIntegral_congr_fun hAm fun y _ => ?_
+    refine setIntegral_congr_fun hAm fun y _ ↦ ?_
     rw [hΨ]; ring
   rw [hL, hR', key]
 
@@ -858,9 +858,9 @@ theorem WkpU.eNorm_le_of_derivELpNorm_le {k : ℕ} {p : ℝ≥0∞} [Fact (1 ≤
   simp only [WkpU.eNorm]
   split_ifs with hp
   · rw [ENNReal.mul_iSup]
-    refine iSup_le fun n => le_iSup_of_le n ?_
+    refine iSup_le fun n ↦ le_iSup_of_le n ?_
     rw [ENNReal.mul_iSup]
-    exact iSup_le fun s => (h n.val s).trans (le_iSup_of_le s le_rfl)
+    exact iSup_le fun s ↦ (h n.val s).trans (le_iSup_of_le s le_rfl)
   · have hp_pos : 0 < p.toReal :=
       ENNReal.toReal_pos (one_pos.trans_le (Fact.out : 1 ≤ p)).ne' hp
     have hCp : C = (C ^ p.toReal) ^ (1 / p.toReal) := by
@@ -869,9 +869,9 @@ theorem WkpU.eNorm_le_of_derivELpNorm_le {k : ℕ} {p : ℝ≥0∞} [Fact (1 ≤
     rw [← ENNReal.mul_rpow_of_nonneg _ _ (by positivity : (0 : ℝ) ≤ 1 / p.toReal)]
     refine ENNReal.rpow_le_rpow ?_ (by positivity)
     rw [Finset.mul_sum]
-    refine Finset.sum_le_sum fun n _ => ?_
+    refine Finset.sum_le_sum fun n _ ↦ ?_
     rw [Finset.mul_sum]
-    refine Finset.sum_le_sum fun s _ => ?_
+    refine Finset.sum_le_sum fun s _ ↦ ?_
     rw [← ENNReal.mul_rpow_of_nonneg _ _ hp_pos.le]
     exact ENNReal.rpow_le_rpow (h n.val s) hp_pos.le
 
@@ -897,9 +897,9 @@ theorem WkpU.derivELpNorm_one_eq {p : ℝ≥0∞} {U : Set (Fin d → ℝ)} {hU 
   have := WkpU.eLpNorm_weakDeriv_eq f 1 le_rfl s
   exact this.symm
 
-/-- Any first-order multi-index `s : Fin 1 → Fin d` is `fun _ => s 0`. -/
-theorem fin_one_fun_eq (s : Fin 1 → Fin d) : (fun _ : Fin 1 => s 0) = s :=
-  funext fun j => by rw [Fin.fin_one_eq_zero j]
+/-- Any first-order multi-index `s : Fin 1 → Fin d` is `fun _ ↦ s 0`. -/
+theorem fin_one_fun_eq (s : Fin 1 → Fin d) : (fun _ : Fin 1 ↦ s 0) = s :=
+  funext fun j ↦ by rw [Fin.fin_one_eq_zero j]
 
 /-- For `k = 1`, components of order `≥ 2` vanish. -/
 theorem WkpU.derivELpNorm_succ_succ {p : ℝ≥0∞} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
@@ -940,46 +940,46 @@ theorem exists_reflectExt {p : ℝ≥0∞} [Fact (1 ≤ p)] {V : Set (Fin d → 
     ⟨by rw [μU, Measure.restrict_apply_univ]; exact (hVb.subset inter_subset_left).measure_lt_top⟩
   -- the data of `u`
   set f : (Fin d → ℝ) → ℝ := ⇑u with hfdef
-  set g : Fin d → (Fin d → ℝ) → ℝ := fun j => (WkpU.weakDeriv u 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ)
+  set g : Fin d → (Fin d → ℝ) → ℝ := fun j ↦ (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ j) : (Fin d → ℝ) → ℝ)
     with hgdef
   have hfLp : MemLp f p (μU d (V ∩ H)) := WkpU.memLp u
-  have hgLp : ∀ j, MemLp (g j) p (μU d (V ∩ H)) := fun j => WkpU.weakDeriv_memLp u 1 le_rfl _
+  have hgLp : ∀ j, MemLp (g j) p (μU d (V ∩ H)) := fun j ↦ WkpU.weakDeriv_memLp u 1 le_rfl _
   have hf : IntegrableOn f (V ∩ H) := hfLp.integrable hp1
-  have hg : ∀ j, IntegrableOn (g j) (V ∩ H) := fun j => (hgLp j).integrable hp1
+  have hg : ∀ j, IntegrableOn (g j) (V ∩ H) := fun j ↦ (hgLp j).integrable hp1
   have hw : ∀ j, ∀ φ ∈ Cc_inftyU d (V ∩ H),
-      ∫ x in V ∩ H, f x * fderiv ℝ φ x (Pi.single j 1) = -∫ x in V ∩ H, g j x * φ x := fun j =>
+      ∫ x in V ∩ H, f x * fderiv ℝ φ x (Pi.single j 1) = -∫ x in V ∩ H, g j x * φ x := fun j ↦
     (isWeakMultiDerivU_fin_one_iff j u.val _).mp
-      (WeakmultiderivU_spec _ u.val (fun _ => j) (WkpU.hasWeakDeriv u 1 le_rfl _))
+      (WeakmultiderivU_spec _ u.val (fun _ ↦ j) (WkpU.hasWeakDeriv u 1 le_rfl _))
   -- the extended functions
-  set ft : (Fin d → ℝ) → ℝ := fun x => H.indicator f x + H'.indicator (fun y => f (reflect i c y)) x
+  set ft : (Fin d → ℝ) → ℝ := fun x ↦ H.indicator f x + H'.indicator (fun y ↦ f (reflect i c y)) x
     with hft
-  set gt : Fin d → (Fin d → ℝ) → ℝ := fun j x => H.indicator (g j) x
-    + H'.indicator (fun y => refSign i j * g j (reflect i c y)) x with hgt
+  set gt : Fin d → (Fin d → ℝ) → ℝ := fun j x ↦ H.indicator (g j) x
+    + H'.indicator (fun y ↦ refSign i j * g j (reflect i c y)) x with hgt
   -- `Lᵖ` bounds for a generic pair (function on `A`, its reflected extension)
   have hext : ∀ (F : (Fin d → ℝ) → ℝ) (a : ℝ), MemLp F p (μU d (V ∩ H)) →
-      MemLp (fun x => H.indicator F x + H'.indicator (fun y => a * F (reflect i c y)) x) p (μU d V) ∧
-      eLpNorm (fun x => H.indicator F x + H'.indicator (fun y => a * F (reflect i c y)) x) p (μU d V)
+      MemLp (fun x ↦ H.indicator F x + H'.indicator (fun y ↦ a * F (reflect i c y)) x) p (μU d V) ∧
+      eLpNorm (fun x ↦ H.indicator F x + H'.indicator (fun y ↦ a * F (reflect i c y)) x) p (μU d V)
         ≤ (1 + ENNReal.ofReal |a|) * eLpNorm F p (μU d (V ∩ H)) := by
     intro F a hF
     have h1 : MemLp (H.indicator F) p (μU d V) := by
       rw [memLp_indicator_iff_restrict hHm, μU, Measure.restrict_restrict hHm, inter_comm]
       exact hF
-    have h2' : MemLp (fun y => a * F (reflect i c y)) p (volume.restrict (H' ∩ V)) := by
+    have h2' : MemLp (fun y ↦ a * F (reflect i c y)) p (volume.restrict (H' ∩ V)) := by
       have h3 : MemLp F p (volume.restrict (reflect i c ⁻¹' (H' ∩ V))) :=
         hF.mono_measure (Measure.restrict_mono hpre le_rfl)
       have h4 := h3.comp_measurePreserving (measurePreserving_reflect_restrict i c (H' ∩ V))
       exact h4.const_mul a
-    have h2 : MemLp (H'.indicator (fun y => a * F (reflect i c y))) p (μU d V) := by
+    have h2 : MemLp (H'.indicator (fun y ↦ a * F (reflect i c y))) p (μU d V) := by
       rw [memLp_indicator_iff_restrict hH'm, μU, Measure.restrict_restrict hH'm]
       exact h2'
     refine ⟨h1.add h2, ?_⟩
     have e1 : eLpNorm (H.indicator F) p (μU d V) = eLpNorm F p (μU d (V ∩ H)) := by
       rw [eLpNorm_indicator_eq_eLpNorm_restrict hHm, μU, Measure.restrict_restrict hHm, inter_comm]
       rfl
-    have e2 : eLpNorm (H'.indicator (fun y => a * F (reflect i c y))) p (μU d V)
+    have e2 : eLpNorm (H'.indicator (fun y ↦ a * F (reflect i c y))) p (μU d V)
         ≤ ENNReal.ofReal |a| * eLpNorm F p (μU d (V ∩ H)) := by
       rw [eLpNorm_indicator_eq_eLpNorm_restrict hH'm, μU, Measure.restrict_restrict hH'm]
-      have e3 : (fun y => a * F (reflect i c y)) = a • (F ∘ reflect i c) := by
+      have e3 : (fun y ↦ a * F (reflect i c y)) = a • (F ∘ reflect i c) := by
         funext y; simp
       have e4 := eLpNorm_const_smul a (F ∘ reflect i c) p (volume.restrict (H' ∩ V))
       have e5 : eLpNorm (F ∘ reflect i c) p (volume.restrict (H' ∩ V))
@@ -989,37 +989,37 @@ theorem exists_reflectExt {p : ℝ≥0∞} [Fact (1 ≤ p)] {V : Set (Fin d → 
           (measurePreserving_reflect_restrict i c (H' ∩ V))
       rw [e3, e4, e5, Real.enorm_eq_ofReal_abs]
       exact mul_le_mul_right (eLpNorm_mono_measure F (Measure.restrict_mono hpre le_rfl)) _
-    calc eLpNorm (fun x => H.indicator F x + H'.indicator (fun y => a * F (reflect i c y)) x) p
+    calc eLpNorm (fun x ↦ H.indicator F x + H'.indicator (fun y ↦ a * F (reflect i c y)) x) p
           (μU d V)
         ≤ eLpNorm (H.indicator F) p (μU d V)
-          + eLpNorm (H'.indicator (fun y => a * F (reflect i c y))) p (μU d V) :=
+          + eLpNorm (H'.indicator (fun y ↦ a * F (reflect i c y))) p (μU d V) :=
           eLpNorm_add_le h1.aestronglyMeasurable h2.aestronglyMeasurable hp1
       _ ≤ eLpNorm F p (μU d (V ∩ H)) + ENNReal.ofReal |a| * eLpNorm F p (μU d (V ∩ H)) :=
           add_le_add e1.le e2
       _ = (1 + ENNReal.ofReal |a|) * eLpNorm F p (μU d (V ∩ H)) := by ring
-  have hft' : ft = fun x => H.indicator f x + H'.indicator (fun y => 1 * f (reflect i c y)) x := by
+  have hft' : ft = fun x ↦ H.indicator f x + H'.indicator (fun y ↦ 1 * f (reflect i c y)) x := by
     funext x; simp [hft]
   have hftLp : MemLp ft p (μU d V) := by rw [hft']; exact (hext f 1 hfLp).1
   have hftN : eLpNorm ft p (μU d V) ≤ 2 * eLpNorm f p (μU d (V ∩ H)) := by
     rw [hft']
     refine (hext f 1 hfLp).2.trans (le_of_eq ?_)
     rw [abs_one, ENNReal.ofReal_one, one_add_one_eq_two]
-  have hgtLp : ∀ j, MemLp (gt j) p (μU d V) := fun j => (hext (g j) (refSign i j) (hgLp j)).1
-  have hgtN : ∀ j, eLpNorm (gt j) p (μU d V) ≤ 2 * eLpNorm (g j) p (μU d (V ∩ H)) := fun j => by
+  have hgtLp : ∀ j, MemLp (gt j) p (μU d V) := fun j ↦ (hext (g j) (refSign i j) (hgLp j)).1
+  have hgtN : ∀ j, eLpNorm (gt j) p (μU d V) ≤ 2 * eLpNorm (g j) p (μU d (V ∩ H)) := fun j ↦ by
     refine (hext (g j) (refSign i j) (hgLp j)).2.trans (le_of_eq ?_)
     rw [abs_refSign, ENNReal.ofReal_one, one_add_one_eq_two]
   -- the classes
   have hftInt : IntegrableOn ft V := hftLp.integrable hp1
-  have hgtInt : ∀ j, IntegrableOn (gt j) V := fun j => (hgtLp j).integrable hp1
+  have hgtInt : ∀ j, IntegrableOn (gt j) V := fun j ↦ (hgtLp j).integrable hp1
   set ftc : Lp_locU d 1 V := Lp_locU.ofLocallyIntegrableOn hV hftInt.locallyIntegrableOn with hftc
-  set gtc : Fin d → Lp_locU d 1 V := fun j =>
+  set gtc : Fin d → Lp_locU d 1 V := fun j ↦
     Lp_locU.ofLocallyIntegrableOn hV (hgtInt j).locallyIntegrableOn with hgtc
   have hftc_coe : ((ftc : (Fin d → ℝ) →ₘ[μU d V] ℝ) : (Fin d → ℝ) → ℝ) =ᵐ[μU d V] ft :=
     Lp_locU.ofLocallyIntegrableOn_coe hV _
   have hgtc_coe : ∀ j, ((gtc j : (Fin d → ℝ) →ₘ[μU d V] ℝ) : (Fin d → ℝ) → ℝ) =ᵐ[μU d V] gt j :=
-    fun j => Lp_locU.ofLocallyIntegrableOn_coe hV _
+    fun j ↦ Lp_locU.ofLocallyIntegrableOn_coe hV _
   -- weak derivatives
-  have hweak : ∀ j, IsWeakMultiDerivU V (fun _ : Fin 1 => j) ftc (gtc j) := by
+  have hweak : ∀ j, IsWeakMultiDerivU V (fun _ : Fin 1 ↦ j) ftc (gtc j) := by
     intro j
     rw [isWeakMultiDerivU_fin_one_iff]
     intro φ hφ
@@ -1036,7 +1036,7 @@ theorem exists_reflectExt {p : ℝ≥0∞} [Fact (1 ≤ p)] {V : Set (Fin d → 
     exact integral_reflectExt_eq hV i c σ hσ hVR hf (hg j) j (hw j) hφ
   have hmem : ftc ∈ WkpU d 1 p V hV :=
     mem_WkpU_one_of_weakDerivs ftc ((memLp_congr_ae hftc_coe).mpr hftLp) gtc hweak
-      (fun j => (memLp_congr_ae (hgtc_coe j)).mpr (hgtLp j))
+      (fun j ↦ (memLp_congr_ae (hgtc_coe j)).mpr (hgtLp j))
   set w : WkpU d 1 p V hV := ⟨ftc, hmem⟩ with hwdef
   have hw_coe : (⇑w : (Fin d → ℝ) → ℝ) =ᵐ[μU d V] ft := hftc_coe
   have hweak' : ∀ s : Fin 1 → Fin d, IsWeakMultiDerivU V s ftc (gtc (s 0)) := by
@@ -1044,7 +1044,7 @@ theorem exists_reflectExt {p : ℝ≥0∞} [Fact (1 ≤ p)] {V : Set (Fin d → 
     have h := hweak (s 0)
     rwa [fin_one_fun_eq s] at h
   have hw_deriv : ∀ s : Fin 1 → Fin d, (WkpU.weakDeriv w 1 le_rfl s : (Fin d → ℝ) → ℝ)
-      =ᵐ[μU d V] gt (s 0) := fun s =>
+      =ᵐ[μU d V] gt (s 0) := fun s ↦
     (WeakmultiderivU_unique hV s w.val (WkpU.hasWeakDeriv w 1 le_rfl s) (gtc (s 0))
       (hweak' s)).trans (hgtc_coe (s 0))
   refine ⟨w, ?_, ?_⟩
@@ -1061,7 +1061,7 @@ theorem exists_reflectExt {p : ℝ≥0∞} [Fact (1 ≤ p)] {V : Set (Fin d → 
       linarith
     simp only [Set.indicator_of_mem hxH, Set.indicator_of_notMem hxH', add_zero]
   · -- norm bound
-    refine WkpU.norm_le_of_derivELpNorm_le w u (by norm_num) fun n s => ?_
+    refine WkpU.norm_le_of_derivELpNorm_le w u (by norm_num) fun n s ↦ ?_
     rw [ENNReal.ofReal_ofNat]
     match n with
     | 0 =>
@@ -1071,7 +1071,7 @@ theorem exists_reflectExt {p : ℝ≥0∞} [Fact (1 ≤ p)] {V : Set (Fin d → 
     | 1 =>
       rw [WkpU.derivELpNorm_one_eq, WkpU.derivELpNorm_one_eq, eLpNorm_congr_ae (hw_deriv s)]
       have h1 := hgtN (s 0)
-      have h2 : WkpU.weakDeriv u 1 le_rfl (fun _ => s 0) = WkpU.weakDeriv u 1 le_rfl s :=
+      have h2 : WkpU.weakDeriv u 1 le_rfl (fun _ ↦ s 0) = WkpU.weakDeriv u 1 le_rfl s :=
         congrArg _ (fin_one_fun_eq s)
       simp only [hgdef] at h1
       rw [h2] at h1
@@ -1095,7 +1095,7 @@ theorem isOpen_cubeK (k : ℕ) : IsOpen (cubeK d k) := by
   have : cubeK d k = ⋂ j : Fin d, {x : Fin d → ℝ | |x j| < if (j : ℕ) < k then 3 else 1} := by
     ext x; simp [cubeK]
   rw [this]
-  exact isOpen_iInter_of_finite fun j =>
+  exact isOpen_iInter_of_finite fun j ↦
     isOpen_lt (continuous_abs.comp (continuous_apply j)) continuous_const
 
 theorem isOpen_cubeHalf (k : ℕ) : IsOpen (cubeHalf d k) := by
@@ -1103,7 +1103,7 @@ theorem isOpen_cubeHalf (k : ℕ) : IsOpen (cubeHalf d k) := by
       else if (j : ℕ) = k then (-1 < x j ∧ x j < 3) else |x j| < 1} := by
     ext x; simp only [cubeHalf, mem_setOf_eq, mem_iInter]
   rw [this]
-  refine isOpen_iInter_of_finite fun j => ?_
+  refine isOpen_iInter_of_finite fun j ↦ ?_
   split_ifs
   · exact isOpen_lt (continuous_abs.comp (continuous_apply j)) continuous_const
   · exact (isOpen_lt continuous_const (continuous_apply j)).inter
@@ -1146,7 +1146,7 @@ theorem cubeK_of_le (k : ℕ) (hk : (d : ℕ) ≤ k) : cubeK d k = Metric.ball (
   ext x
   simp only [cubeK, mem_setOf_eq, Metric.mem_ball, dist_zero_right,
     pi_norm_lt_iff (by norm_num : (0 : ℝ) < 3), Real.norm_eq_abs]
-  refine forall_congr' fun j => ?_
+  refine forall_congr' fun j ↦ ?_
   rw [if_pos (lt_of_lt_of_le j.2 hk)]
 
 theorem ball_one_subset_cubeK (k : ℕ) : Metric.ball (0 : Fin d → ℝ) 1 ⊆ cubeK d k := by
@@ -1167,7 +1167,7 @@ theorem cubeK_eq_cubeHalf_inter {k : ℕ} (i : Fin d) (hi : (i : ℕ) = k) :
   simp only [cubeK, cubeHalf, mem_inter_iff, mem_setOf_eq, one_mul, sub_neg]
   constructor
   · intro h
-    refine ⟨fun j => ?_, ?_⟩
+    refine ⟨fun j ↦ ?_, ?_⟩
     · have hj := h j
       split_ifs with h1 h2
       · rwa [if_pos h1] at hj
@@ -1205,7 +1205,7 @@ theorem cubeHalf_pos_subset_image {k : ℕ} (i : Fin d) (hi : (i : ℕ) = k) :
     rw [abs_lt]; constructor <;> linarith [hj.2]
   · rw [reflect_apply_of_ne _ _ _ hji]
     have hj := hx j
-    have hjk : (j : ℕ) ≠ k := fun h => hji (Fin.ext (by rw [h, hi]))
+    have hjk : (j : ℕ) ≠ k := fun h ↦ hji (Fin.ext (by rw [h, hi]))
     split_ifs with h1
     · rwa [if_pos h1] at hj
     · rwa [if_neg h1, if_neg hjk] at hj
@@ -1216,11 +1216,11 @@ theorem cubeHalf_eq_cubeK_succ_inter {k : ℕ} (i : Fin d) (hi : (i : ℕ) = k) 
     cubeHalf d k = cubeK d (k + 1) ∩ {x | (-1 : ℝ) * (x i - (-1)) < 0} := by
   ext x
   simp only [cubeK, cubeHalf, mem_inter_iff, mem_setOf_eq]
-  have hlin : ∀ t : ℝ, (-1 : ℝ) * (t - (-1)) < 0 ↔ -1 < t := fun t => by constructor <;> intro h <;> linarith
+  have hlin : ∀ t : ℝ, (-1 : ℝ) * (t - (-1)) < 0 ↔ -1 < t := fun t ↦ by constructor <;> intro h <;> linarith
   rw [hlin]
   constructor
   · intro h
-    refine ⟨fun j => ?_, ?_⟩
+    refine ⟨fun j ↦ ?_, ?_⟩
     · have hj := h j
       by_cases h1 : (j : ℕ) < k
       · rw [if_pos h1] at hj; rw [if_pos (by omega)]; exact hj
@@ -1263,7 +1263,7 @@ theorem cubeK_succ_neg_subset_image {k : ℕ} (i : Fin d) (hi : (i : ℕ) = k) :
     constructor <;> linarith [hj.1]
   · rw [reflect_apply_of_ne _ _ _ hji]
     have hj := hx j
-    have hjk : (j : ℕ) ≠ k := fun h => hji (Fin.ext (by rw [h, hi]))
+    have hjk : (j : ℕ) ≠ k := fun h ↦ hji (Fin.ext (by rw [h, hi]))
     by_cases h1 : (j : ℕ) < k
     · rw [if_pos h1]; rwa [if_pos (by omega)] at hj
     · rw [if_neg h1, if_neg hjk]; rwa [if_neg (by omega)] at hj
@@ -1312,16 +1312,16 @@ noncomputable def cutoffMulElem {U : Set (Fin d → ℝ)} {hU : IsOpen U} {p : �
 
 theorem cutoffMulElem_coe {U : Set (Fin d → ℝ)} {hU : IsOpen U} {p : ℝ≥0∞}
     {ζ : (Fin d → ℝ) → ℝ} (hζ : ζ ∈ Cc_inftyU d U) (u : WkpU d 1 p U hU) :
-    (⇑(cutoffMulElem hζ u) : (Fin d → ℝ) → ℝ) =ᵐ[μU d U] fun x => ζ x * u x :=
+    (⇑(cutoffMulElem hζ u) : (Fin d → ℝ) → ℝ) =ᵐ[μU d U] fun x ↦ ζ x * u x :=
   smoothMulClass_coe hζ u.val
 
 theorem weakDeriv_cutoffMulElem_ae {U : Set (Fin d → ℝ)} {hU : IsOpen U} {p : ℝ≥0∞}
     {ζ : (Fin d → ℝ) → ℝ} (hζ : ζ ∈ Cc_inftyU d U) (u : WkpU d 1 p U hU) (s : Fin 1 → Fin d) :
     (WkpU.weakDeriv (cutoffMulElem hζ u) 1 le_rfl s : (Fin d → ℝ) → ℝ)
-      =ᵐ[μU d U] fun x => ζ x * (WkpU.weakDeriv u 1 le_rfl (fun _ => s 0) : (Fin d → ℝ) → ℝ) x
+      =ᵐ[μU d U] fun x ↦ ζ x * (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ s 0) : (Fin d → ℝ) → ℝ) x
         + fderiv ℝ ζ x (Pi.single (s 0) 1) * (u : (Fin d → ℝ) → ℝ) x := by
   have h := weakDeriv_smoothMulClass_ae hζ u (s 0)
-  have e : WkpU.weakDeriv (cutoffMulElem hζ u) 1 le_rfl (fun _ => s 0)
+  have e : WkpU.weakDeriv (cutoffMulElem hζ u) 1 le_rfl (fun _ ↦ s 0)
       = WkpU.weakDeriv (cutoffMulElem hζ u) 1 le_rfl s := congrArg _ (fin_one_fun_eq s)
   rw [← e]
   exact h
@@ -1335,19 +1335,19 @@ theorem exists_norm_cutoffMulElem_le {U : Set (Fin d → ℝ)} {hU : IsOpen U} {
   have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
   -- a uniform bound on all partial derivatives of `ζ`
   have hM : ∃ M : ℝ, 0 ≤ M ∧ ∀ (j : Fin d) x, |fderiv ℝ ζ x (Pi.single j 1)| ≤ M := by
-    have hb : ∀ j : Fin d, ∃ M : ℝ, ∀ x, |fderiv ℝ ζ x (Pi.single j 1)| ≤ M := fun j =>
+    have hb : ∀ j : Fin d, ∃ M : ℝ, ∀ x, |fderiv ℝ ζ x (Pi.single j 1)| ≤ M := fun j ↦
       exists_abs_le_of_hasCompactSupport (fderiv_single_mem_Cc_inftyU hζ j).2.2.continuous
         (fderiv_single_mem_Cc_inftyU hζ j).1
     choose Mj hMj using hb
-    refine ⟨∑ j, |Mj j|, Finset.sum_nonneg fun j _ => abs_nonneg _, fun j x => ?_⟩
+    refine ⟨∑ j, |Mj j|, Finset.sum_nonneg fun j _ ↦ abs_nonneg _, fun j x ↦ ?_⟩
     calc |fderiv ℝ ζ x (Pi.single j 1)| ≤ Mj j := hMj j x
       _ ≤ |Mj j| := le_abs_self _
-      _ ≤ ∑ j, |Mj j| := Finset.single_le_sum (f := fun j => |Mj j|) (fun j _ => abs_nonneg _)
+      _ ≤ ∑ j, |Mj j| := Finset.single_le_sum (f := fun j ↦ |Mj j|) (fun j _ ↦ abs_nonneg _)
           (Finset.mem_univ j)
   obtain ⟨M, hM0, hM⟩ := hM
   set N : ℝ := ∑ n : Fin 2, ∑ _s : Fin n.val → Fin d, (1 : ℝ) with hN
-  have hN0 : 0 ≤ N := Finset.sum_nonneg fun n _ => Finset.sum_nonneg fun _ _ => zero_le_one
-  refine ⟨N * (B + M), mul_nonneg hN0 (add_nonneg hB0 hM0), fun u => ?_⟩
+  have hN0 : 0 ≤ N := Finset.sum_nonneg fun n _ ↦ Finset.sum_nonneg fun _ _ ↦ zero_le_one
+  refine ⟨N * (B + M), mul_nonneg hN0 (add_nonneg hB0 hM0), fun u ↦ ?_⟩
   set v := cutoffMulElem hζ u with hv
   -- each component of `v` is bounded by `(B + M) ‖u‖`
   have hcomp : ∀ (n : Fin 2) (s : Fin n.val → Fin d),
@@ -1355,9 +1355,9 @@ theorem exists_norm_cutoffMulElem_le {U : Set (Fin d → ℝ)} {hU : IsOpen U} {
     intro n s
     have hu0 : eLpNorm (⇑u : (Fin d → ℝ) → ℝ) p (μU d U) ≤ WkpU.eNorm 1 p u :=
       WkpU.derivELpNorm_zero_le_eNorm u
-    have hu1 : ∀ j : Fin d, eLpNorm (WkpU.weakDeriv u 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ) p
-        (μU d U) ≤ WkpU.eNorm 1 p u := fun j =>
-      (WkpU.derivELpNorm_one_eq u (fun _ => j)).symm.le.trans
+    have hu1 : ∀ j : Fin d, eLpNorm (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ j) : (Fin d → ℝ) → ℝ) p
+        (μU d U) ≤ WkpU.eNorm 1 p u := fun j ↦
+      (WkpU.derivELpNorm_one_eq u (fun _ ↦ j)).symm.le.trans
         (WkpU.derivELpNorm_le_eNorm u 1 le_rfl _)
     have hfin : (ENNReal.ofReal (B + M)) * WkpU.eNorm 1 p u ≠ ⊤ :=
       ENNReal.mul_ne_top ENNReal.ofReal_ne_top (WkpU.eNorm_ne_top u)
@@ -1367,7 +1367,7 @@ theorem exists_norm_cutoffMulElem_le {U : Set (Fin d → ℝ)} {hU : IsOpen U} {
       | 0, _ =>
         simp only [WkpU.derivELpNorm]
         rw [eLpNorm_congr_ae (cutoffMulElem_coe hζ u)]
-        calc eLpNorm (fun x => ζ x * u x) p (μU d U)
+        calc eLpNorm (fun x ↦ ζ x * u x) p (μU d U)
             ≤ ‖B‖ₑ * eLpNorm (⇑u : (Fin d → ℝ) → ℝ) p (μU d U) :=
               eLpNorm_mul_le_of_abs_le hB0 hB
           _ ≤ ENNReal.ofReal (B + M) * WkpU.eNorm 1 p u := by
@@ -1376,18 +1376,18 @@ theorem exists_norm_cutoffMulElem_le {U : Set (Fin d → ℝ)} {hU : IsOpen U} {
       | 1, _ =>
         rw [WkpU.derivELpNorm_one_eq, eLpNorm_congr_ae (weakDeriv_cutoffMulElem_ae hζ u s)]
         have hζm : AEStronglyMeasurable ζ (μU d U) := hζ.2.2.continuous.aestronglyMeasurable
-        have hDζm : AEStronglyMeasurable (fun x => fderiv ℝ ζ x (Pi.single (s 0) 1)) (μU d U) :=
+        have hDζm : AEStronglyMeasurable (fun x ↦ fderiv ℝ ζ x (Pi.single (s 0) 1)) (μU d U) :=
           (fderiv_single_mem_Cc_inftyU hζ (s 0)).2.2.continuous.aestronglyMeasurable
-        calc eLpNorm (fun x => ζ x * (WkpU.weakDeriv u 1 le_rfl (fun _ => s 0) : (Fin d → ℝ) → ℝ) x
+        calc eLpNorm (fun x ↦ ζ x * (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ s 0) : (Fin d → ℝ) → ℝ) x
               + fderiv ℝ ζ x (Pi.single (s 0) 1) * (u : (Fin d → ℝ) → ℝ) x) p (μU d U)
-            ≤ eLpNorm (fun x => ζ x * (WkpU.weakDeriv u 1 le_rfl (fun _ => s 0) : (Fin d → ℝ) → ℝ) x)
+            ≤ eLpNorm (fun x ↦ ζ x * (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ s 0) : (Fin d → ℝ) → ℝ) x)
                 p (μU d U)
-              + eLpNorm (fun x => fderiv ℝ ζ x (Pi.single (s 0) 1) * (u : (Fin d → ℝ) → ℝ) x)
+              + eLpNorm (fun x ↦ fderiv ℝ ζ x (Pi.single (s 0) 1) * (u : (Fin d → ℝ) → ℝ) x)
                 p (μU d U) :=
               eLpNorm_add_le
                 (hζm.mul (WkpU.weakDeriv_memLp u 1 le_rfl _).aestronglyMeasurable)
                 (hDζm.mul (WkpU.aestronglyMeasurable u)) Fact.out
-          _ ≤ ‖B‖ₑ * eLpNorm (WkpU.weakDeriv u 1 le_rfl (fun _ => s 0) : (Fin d → ℝ) → ℝ) p (μU d U)
+          _ ≤ ‖B‖ₑ * eLpNorm (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ s 0) : (Fin d → ℝ) → ℝ) p (μU d U)
               + ‖M‖ₑ * eLpNorm (⇑u : (Fin d → ℝ) → ℝ) p (μU d U) :=
               add_le_add (eLpNorm_mul_le_of_abs_le hB0 hB)
                 (eLpNorm_mul_le_of_abs_le hM0 (hM (s 0)))
@@ -1402,12 +1402,12 @@ theorem exists_norm_cutoffMulElem_le {U : Set (Fin d → ℝ)} {hU : IsOpen U} {
   calc ‖v‖ ≤ ∑ n : Fin 2, ∑ s : Fin n.val → Fin d, (WkpU.derivELpNorm v n.val s).toReal :=
         WkpU.norm_le_sum_derivELpNorm v
     _ ≤ ∑ n : Fin 2, ∑ _s : Fin n.val → Fin d, (B + M) * ‖u‖ :=
-        Finset.sum_le_sum fun n _ => Finset.sum_le_sum fun s _ => hcomp n s
+        Finset.sum_le_sum fun n _ ↦ Finset.sum_le_sum fun s _ ↦ hcomp n s
     _ = N * (B + M) * ‖u‖ := by
         rw [hN, mul_assoc, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun n _ => ?_
+        refine Finset.sum_congr rfl fun n _ ↦ ?_
         rw [Finset.sum_mul]
-        refine Finset.sum_congr rfl fun s _ => ?_
+        refine Finset.sum_congr rfl fun s _ ↦ ?_
         rw [one_mul]
 
 /-! ## Extension by zero of a compactly supported `W^{1,p}(U)` function -/
@@ -1419,7 +1419,7 @@ theorem exists_zeroExt {U : Set (Fin d → ℝ)} (hU : IsOpen U) {p : ℝ≥0∞
     (v : WkpU d 1 p U hU) {K : Set (Fin d → ℝ)} (hK : IsCompact K) (hKU : K ⊆ U)
     (hv0 : ∀ᵐ x ∂(μU d U), x ∉ K → (v : (Fin d → ℝ) → ℝ) x = 0)
     (hvd : ∀ j : Fin d, ∀ᵐ x ∂(μU d U), x ∉ K →
-      (WkpU.weakDeriv v 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ) x = 0) :
+      (WkpU.weakDeriv v 1 le_rfl (fun _ ↦ j) : (Fin d → ℝ) → ℝ) x = 0) :
     ∃ v₀ : WkpU d 1 p univ isOpen_univ,
       (⇑v₀ : (Fin d → ℝ) → ℝ) =ᵐ[μU d U] ⇑v ∧
       (∀ᵐ x ∂(μU d univ), x ∉ U → (v₀ : (Fin d → ℝ) → ℝ) x = 0) ∧ ‖v₀‖ ≤ ‖v‖ := by
@@ -1428,35 +1428,35 @@ theorem exists_zeroExt {U : Set (Fin d → ℝ)} (hU : IsOpen U) {p : ℝ≥0∞
   have hμ : μU d univ = volume := Measure.restrict_univ
   -- the zero extensions
   set f : (Fin d → ℝ) → ℝ := U.indicator (⇑v : (Fin d → ℝ) → ℝ) with hf
-  set g : Fin d → (Fin d → ℝ) → ℝ := fun j =>
-    U.indicator (WkpU.weakDeriv v 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ) with hg
+  set g : Fin d → (Fin d → ℝ) → ℝ := fun j ↦
+    U.indicator (WkpU.weakDeriv v 1 le_rfl (fun _ ↦ j) : (Fin d → ℝ) → ℝ) with hg
   have hfLp : MemLp f p (μU d univ) := by
     rw [hμ, memLp_indicator_iff_restrict hUm]; exact WkpU.memLp v
-  have hgLp : ∀ j, MemLp (g j) p (μU d univ) := fun j => by
+  have hgLp : ∀ j, MemLp (g j) p (μU d univ) := fun j ↦ by
     rw [hμ, memLp_indicator_iff_restrict hUm]; exact WkpU.weakDeriv_memLp v 1 le_rfl _
   have hfN : eLpNorm f p (μU d univ) = eLpNorm (⇑v : (Fin d → ℝ) → ℝ) p (μU d U) := by
     rw [hμ, eLpNorm_indicator_eq_eLpNorm_restrict hUm]; rfl
   have hgN : ∀ j, eLpNorm (g j) p (μU d univ)
-      = eLpNorm (WkpU.weakDeriv v 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ) p (μU d U) := fun j => by
+      = eLpNorm (WkpU.weakDeriv v 1 le_rfl (fun _ ↦ j) : (Fin d → ℝ) → ℝ) p (μU d U) := fun j ↦ by
     rw [hμ, eLpNorm_indicator_eq_eLpNorm_restrict hUm]; rfl
   -- classes
   have hfloc : LocallyIntegrableOn f univ volume :=
     (extZ_locallyIntegrable hU (WkpU.memLp v)).locallyIntegrableOn univ
-  have hgloc : ∀ j, LocallyIntegrableOn (g j) univ volume := fun j =>
-    (extZ_locallyIntegrable hU (WkpU.weakDeriv_memLp v 1 le_rfl (fun _ => j))).locallyIntegrableOn
+  have hgloc : ∀ j, LocallyIntegrableOn (g j) univ volume := fun j ↦
+    (extZ_locallyIntegrable hU (WkpU.weakDeriv_memLp v 1 le_rfl (fun _ ↦ j))).locallyIntegrableOn
       univ
   set fc : Lp_locU d 1 univ := Lp_locU.ofLocallyIntegrableOn isOpen_univ hfloc with hfc
-  set gc : Fin d → Lp_locU d 1 univ := fun j => Lp_locU.ofLocallyIntegrableOn isOpen_univ (hgloc j)
+  set gc : Fin d → Lp_locU d 1 univ := fun j ↦ Lp_locU.ofLocallyIntegrableOn isOpen_univ (hgloc j)
     with hgc
   have hfc_coe : ((fc : (Fin d → ℝ) →ₘ[μU d univ] ℝ) : (Fin d → ℝ) → ℝ) =ᵐ[μU d univ] f :=
     Lp_locU.ofLocallyIntegrableOn_coe isOpen_univ _
   have hgc_coe : ∀ j, ((gc j : (Fin d → ℝ) →ₘ[μU d univ] ℝ) : (Fin d → ℝ) → ℝ) =ᵐ[μU d univ] g j :=
-    fun j => Lp_locU.ofLocallyIntegrableOn_coe isOpen_univ _
+    fun j ↦ Lp_locU.ofLocallyIntegrableOn_coe isOpen_univ _
   -- the auxiliary cutoff equal to `1` near `K`
   obtain ⟨O, hOo, hKO, hOU, hOc⟩ := exists_open_between_and_isCompact_closure hK hU hKU
   obtain ⟨χ, hχ, hχ1, -⟩ := exists_cutoff_of_subset hU hOc hOU
   -- weak derivatives of the zero extension
-  have hweak : ∀ j, IsWeakMultiDerivU univ (fun _ : Fin 1 => j) fc (gc j) := by
+  have hweak : ∀ j, IsWeakMultiDerivU univ (fun _ : Fin 1 ↦ j) fc (gc j) := by
     intro j
     rw [isWeakMultiDerivU_fin_one_iff]
     intro ψ hψ
@@ -1464,7 +1464,7 @@ theorem exists_zeroExt {U : Set (Fin d → ℝ)} (hU : IsOpen U) {p : ℝ≥0∞
     have hψd : Differentiable ℝ ψ := hψs.differentiable (by simp)
     have hχd : Differentiable ℝ χ := hχ.2.2.differentiable (by simp)
     -- the localized test function `φ = ψ χ ∈ C_c^∞(U)`
-    set φ : (Fin d → ℝ) → ℝ := fun x => ψ x * χ x with hφ
+    set φ : (Fin d → ℝ) → ℝ := fun x ↦ ψ x * χ x with hφ
     have hφmem : φ ∈ Cc_inftyU d U := smooth_mul_mem_Cc_inftyU hψs hχ
     -- on `O`, `φ = ψ` so the derivatives agree
     have hDφ : ∀ x ∈ O, fderiv ℝ φ x (Pi.single j 1) = fderiv ℝ ψ x (Pi.single j 1) := by
@@ -1473,17 +1473,17 @@ theorem exists_zeroExt {U : Set (Fin d → ℝ)} (hU : IsOpen U) {p : ℝ≥0∞
         filter_upwards [hOo.mem_nhds hx] with y hy
         rw [hφ]; simp only; rw [hχ1 hy, Pi.one_apply, mul_one]
       rw [hev.fderiv_eq]
-    have hφK : ∀ x ∈ K, φ x = ψ x := fun x hx => by
+    have hφK : ∀ x ∈ K, φ x = ψ x := fun x hx ↦ by
       rw [hφ]; simp only; rw [hχ1 (hKO hx), Pi.one_apply, mul_one]
     -- the weak-derivative identity for `v` and `φ`
     have hwv := (isWeakMultiDerivU_fin_one_iff j v.val _).mp
-      (WeakmultiderivU_spec _ v.val (fun _ => j) (WkpU.hasWeakDeriv v 1 le_rfl _)) φ hφmem
+      (WeakmultiderivU_spec _ v.val (fun _ ↦ j) (WkpU.hasWeakDeriv v 1 le_rfl _)) φ hφmem
     -- rewrite both sides
     have e1 : ∫ x in univ, (fc : (Fin d → ℝ) → ℝ) x * fderiv ℝ ψ x (Pi.single j 1)
         = ∫ x in U, (v : (Fin d → ℝ) → ℝ) x * fderiv ℝ φ x (Pi.single j 1) := by
       have h1 : ∫ x in univ, (fc : (Fin d → ℝ) → ℝ) x * fderiv ℝ ψ x (Pi.single j 1)
           = ∫ x in univ, U.indicator
-              (fun y => (v : (Fin d → ℝ) → ℝ) y * fderiv ℝ ψ y (Pi.single j 1)) x := by
+              (fun y ↦ (v : (Fin d → ℝ) → ℝ) y * fderiv ℝ ψ y (Pi.single j 1)) x := by
         refine integral_congr_ae ?_
         filter_upwards [hfc_coe] with x hx
         rw [hx, hf, Set.indicator_mul_left]
@@ -1494,10 +1494,10 @@ theorem exists_zeroExt {U : Set (Fin d → ℝ)} (hU : IsOpen U) {p : ℝ≥0∞
       · rw [hDφ x (hKO hxK)]
       · rw [hx hxK, zero_mul, zero_mul]
     have e2 : ∫ x in univ, (gc j : (Fin d → ℝ) → ℝ) x * ψ x
-        = ∫ x in U, (WkpU.weakDeriv v 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ) x * φ x := by
+        = ∫ x in U, (WkpU.weakDeriv v 1 le_rfl (fun _ ↦ j) : (Fin d → ℝ) → ℝ) x * φ x := by
       have h1 : ∫ x in univ, (gc j : (Fin d → ℝ) → ℝ) x * ψ x
           = ∫ x in univ, U.indicator
-              (fun y => (WkpU.weakDeriv v 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ) y * ψ y) x := by
+              (fun y ↦ (WkpU.weakDeriv v 1 le_rfl (fun _ ↦ j) : (Fin d → ℝ) → ℝ) y * ψ y) x := by
         refine integral_congr_ae ?_
         filter_upwards [hgc_coe j] with x hx
         rw [hx, hg]; simp only; rw [Set.indicator_mul_left]
@@ -1511,7 +1511,7 @@ theorem exists_zeroExt {U : Set (Fin d → ℝ)} (hU : IsOpen U) {p : ℝ≥0∞
     exact hwv
   have hmem : fc ∈ WkpU d 1 p univ isOpen_univ :=
     mem_WkpU_one_of_weakDerivs fc ((memLp_congr_ae hfc_coe).mpr hfLp) gc hweak
-      (fun j => (memLp_congr_ae (hgc_coe j)).mpr (hgLp j))
+      (fun j ↦ (memLp_congr_ae (hgc_coe j)).mpr (hgLp j))
   set v₀ : WkpU d 1 p univ isOpen_univ := ⟨fc, hmem⟩ with hv₀
   have hv₀_coe : (⇑v₀ : (Fin d → ℝ) → ℝ) =ᵐ[μU d univ] f := hfc_coe
   have hweak' : ∀ s : Fin 1 → Fin d, IsWeakMultiDerivU univ s fc (gc (s 0)) := by
@@ -1519,7 +1519,7 @@ theorem exists_zeroExt {U : Set (Fin d → ℝ)} (hU : IsOpen U) {p : ℝ≥0∞
     have h := hweak (s 0)
     rwa [fin_one_fun_eq s] at h
   have hv₀_deriv : ∀ s : Fin 1 → Fin d, (WkpU.weakDeriv v₀ 1 le_rfl s : (Fin d → ℝ) → ℝ)
-      =ᵐ[μU d univ] g (s 0) := fun s =>
+      =ᵐ[μU d univ] g (s 0) := fun s ↦
     (WeakmultiderivU_unique isOpen_univ s v₀.val (WkpU.hasWeakDeriv v₀ 1 le_rfl s) (gc (s 0))
       (hweak' s)).trans (hgc_coe (s 0))
   refine ⟨v₀, ?_, ?_, ?_⟩
@@ -1530,7 +1530,7 @@ theorem exists_zeroExt {U : Set (Fin d → ℝ)} (hU : IsOpen U) {p : ℝ≥0∞
   · filter_upwards [hv₀_coe] with x hx hxU
     rw [hx, hf, Set.indicator_of_notMem hxU]
   · rw [← one_mul ‖v‖]
-    refine WkpU.norm_le_of_derivELpNorm_le v₀ v zero_le_one fun n s => ?_
+    refine WkpU.norm_le_of_derivELpNorm_le v₀ v zero_le_one fun n s ↦ ?_
     rw [ENNReal.ofReal_one, one_mul]
     match n with
     | 0 =>
@@ -1538,7 +1538,7 @@ theorem exists_zeroExt {U : Set (Fin d → ℝ)} (hU : IsOpen U) {p : ℝ≥0∞
       rw [eLpNorm_congr_ae hv₀_coe, hfN]
     | 1 =>
       rw [WkpU.derivELpNorm_one_eq, WkpU.derivELpNorm_one_eq, eLpNorm_congr_ae (hv₀_deriv s), hgN]
-      have h2 : WkpU.weakDeriv v 1 le_rfl (fun _ => s 0) = WkpU.weakDeriv v 1 le_rfl s :=
+      have h2 : WkpU.weakDeriv v 1 le_rfl (fun _ ↦ s 0) = WkpU.weakDeriv v 1 le_rfl s :=
         congrArg _ (fin_one_fun_eq s)
       rw [h2]
     | m + 2 =>
@@ -1567,7 +1567,7 @@ theorem exists_extension_ball {p : ℝ≥0∞} [Fact (1 ≤ p)] :
     exact Metric.closure_ball_subset_closedBall.trans (Metric.closedBall_subset_ball (by norm_num))
   obtain ⟨χ, hχ, hχ1, -⟩ := exists_cutoff_of_subset (isOpen_cubeK (d := d) d) hVc hVU
   obtain ⟨Cχ, hCχ0, hCχ⟩ := exists_norm_cutoffMulElem_le (p := p) hχ
-  refine ⟨Cχ * 4 ^ (d : ℕ), by positivity, fun u => ?_⟩
+  refine ⟨Cχ * 4 ^ (d : ℕ), by positivity, fun u ↦ ?_⟩
   -- reflect `2d` times
   obtain ⟨w, hw_ae, hw_norm⟩ := exists_ext_cubeK hQ Metric.isOpen_ball u d le_rfl
   -- cut off
@@ -1577,9 +1577,9 @@ theorem exists_extension_ball {p : ℝ≥0∞} [Fact (1 ≤ p)] :
     filter_upwards [hv₁_coe] with x hx hxK
     rw [hx, image_eq_zero_of_notMem_tsupport hxK, zero_mul]
   have hvd : ∀ j : Fin d, ∀ᵐ x ∂(μU d (cubeK d d)), x ∉ tsupport χ →
-      (WkpU.weakDeriv (cutoffMulElem hχ w) 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ) x = 0 := by
+      (WkpU.weakDeriv (cutoffMulElem hχ w) 1 le_rfl (fun _ ↦ j) : (Fin d → ℝ) → ℝ) x = 0 := by
     intro j
-    filter_upwards [weakDeriv_cutoffMulElem_ae hχ w (fun _ => j)] with x hx hxK
+    filter_upwards [weakDeriv_cutoffMulElem_ae hχ w (fun _ ↦ j)] with x hx hxK
     refine hx.trans ?_
     have hD : fderiv ℝ χ x = 0 := by
       by_contra h
@@ -1594,7 +1594,7 @@ theorem exists_extension_ball {p : ℝ≥0∞} [Fact (1 ≤ p)] :
     have h1 : (⇑v : (Fin d → ℝ) → ℝ) =ᵐ[μU d (Metric.ball 0 1)] ⇑(cutoffMulElem hχ w) :=
       ae_mono (Measure.restrict_mono hsub le_rfl) hv_ae
     have h2 : (⇑(cutoffMulElem hχ w) : (Fin d → ℝ) → ℝ) =ᵐ[μU d (Metric.ball 0 1)]
-        fun x => χ x * w x :=
+        fun x ↦ χ x * w x :=
       ae_mono (Measure.restrict_mono hsub le_rfl) hv₁_coe
     filter_upwards [h1, h2, hw_ae, ae_restrict_mem Metric.isOpen_ball.measurableSet]
       with x hx1 hx2 hx3 hxB
@@ -1619,7 +1619,7 @@ noncomputable def restrictClass (hU' : IsOpen U') (f : Lp_locU d 1 univ) : Lp_lo
   ⟨AEEqFun.mk (⇑(f : (Fin d → ℝ) →ₘ[μU d univ] ℝ))
       ((f : (Fin d → ℝ) →ₘ[μU d univ] ℝ).aestronglyMeasurable.mono_measure
         (Measure.restrict_mono (subset_univ U') le_rfl)),
-    fun C hC hCU' =>
+    fun C hC hCU' ↦
       (memLp_congr_ae (ae_mono (Measure.restrict_mono hCU' le_rfl) (AEEqFun.coeFn_mk _ _))).mpr
         (f.2 C hC (subset_univ C))⟩
 
@@ -1666,11 +1666,11 @@ noncomputable def WkpU.restrict (hU' : IsOpen U') {p : ℝ≥0∞} (u : WkpU d 1
     mem_WkpU_one_of_weakDerivs (restrictClass hU' u.val)
       ((memLp_congr_ae (restrictClass_coe hU' u.val)).mpr
         ((WkpU.memLp u).mono_measure (Measure.restrict_mono (subset_univ U') le_rfl)))
-      (fun j => restrictClass hU' (WkpU.weakDerivClass u 1 le_rfl (fun _ => j)))
-      (fun j => isWeakMultiDerivU_restrictClass hU' (fun _ => j)
-        (WeakmultiderivU_spec _ u.val (fun _ => j) (WkpU.hasWeakDeriv u 1 le_rfl _)))
-      (fun j => (memLp_congr_ae (restrictClass_coe hU' _)).mpr
-        ((WkpU.weakDeriv_memLp u 1 le_rfl (fun _ => j)).mono_measure
+      (fun j ↦ restrictClass hU' (WkpU.weakDerivClass u 1 le_rfl (fun _ ↦ j)))
+      (fun j ↦ isWeakMultiDerivU_restrictClass hU' (fun _ ↦ j)
+        (WeakmultiderivU_spec _ u.val (fun _ ↦ j) (WkpU.hasWeakDeriv u 1 le_rfl _)))
+      (fun j ↦ (memLp_congr_ae (restrictClass_coe hU' _)).mpr
+        ((WkpU.weakDeriv_memLp u 1 le_rfl (fun _ ↦ j)).mono_measure
           (Measure.restrict_mono (subset_univ U') le_rfl)))⟩
 
 theorem WkpU.restrict_coe (hU' : IsOpen U') {p : ℝ≥0∞} (u : WkpU d 1 p univ isOpen_univ) :
@@ -1694,7 +1694,7 @@ theorem WkpU.norm_restrict_sub_le (hU' : IsOpen U') {p : ℝ≥0∞} [Fact (1 �
     ‖WkpU.restrict hU' u - WkpU.restrict hU' w‖ ≤ ‖u - w‖ := by
   have hle : μU d U' ≤ μU d univ := Measure.restrict_mono (subset_univ U') le_rfl
   rw [← one_mul ‖u - w‖]
-  refine WkpU.norm_le_of_derivELpNorm_le _ _ zero_le_one fun n s => ?_
+  refine WkpU.norm_le_of_derivELpNorm_le _ _ zero_le_one fun n s ↦ ?_
   rw [ENNReal.ofReal_one, one_mul]
   match n with
   | 0 =>
@@ -1745,7 +1745,7 @@ theorem restrict_mem_WkpU0 (hU' : IsOpen U') {p : ℝ≥0∞} [Fact (1 ≤ p)] (
     WkpU.restrict hU' u ∈ WkpU0 d 1 p U' hU' := by
   show WkpU.restrict hU' u ∈ closure (WkpU0.baseSet d 1 p U' hU')
   rw [mem_closure_iff_seq_limit]
-  refine ⟨fun n => WkpU.restrict hU' (mollifyElem u hu n), fun n => ?_, ?_⟩
+  refine ⟨fun n ↦ WkpU.restrict hU' (mollifyElem u hu n), fun n ↦ ?_, ?_⟩
   · -- each restricted mollification is a test-function class on `U'`
     set φb := Mollifier.stdBumpSeq (d := d) n with hφb
     set φ : (Fin d → ℝ) → ℝ := mollify φb univ u.val.val with hφ
@@ -1771,7 +1771,7 @@ theorem restrict_mem_WkpU0 (hU' : IsOpen U') {p : ℝ≥0∞} [Fact (1 ≤ p)] (
       testElem_coe p (mollify_mem_Cc_infty φb (WkpU.memLp u) hu)
     exact h1.trans (ae_mono (Measure.restrict_mono (subset_univ U') le_rfl) h2)
   · rw [tendsto_iff_norm_sub_tendsto_zero]
-    refine squeeze_zero (fun n => norm_nonneg _) (fun n => WkpU.norm_restrict_sub_le hU' _ _) ?_
+    refine squeeze_zero (fun n ↦ norm_nonneg _) (fun n ↦ WkpU.norm_restrict_sub_le hU' _ _) ?_
     exact tendsto_mollifyElem hpt u hu
 
 end Restrict

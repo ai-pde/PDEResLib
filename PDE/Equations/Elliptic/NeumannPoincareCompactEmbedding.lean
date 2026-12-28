@@ -42,7 +42,7 @@ theorem exists_poincare_const_meanZero (hb : Bornology.IsBounded U) (hUc : IsCon
       ‖WkpU.toLp v‖ ^ 2 ≤ Cp * dirichletEnergy v := by
   have hvol : (volume U).toReal ≠ 0 := (volume_toReal_pos (hU := hU) hb hUc.nonempty).ne'
   have hV0 : ∀ v ∈ meanZero (hU := hU) hb, ∀ c : ℝ,
-      ((v : (Fin d → ℝ) → ℝ) =ᵐ[μU d U] fun _ => c) → c = 0 := by
+      ((v : (Fin d → ℝ) → ℝ) =ᵐ[μU d U] fun _ ↦ c) → c = 0 := by
     intro v hv c hc
     have hv' : meanCLM (hU := hU) hb v = 0 := by
       rw [meanCLM_apply]; exact (mem_meanZero_iff hb v).mp hv
@@ -50,12 +50,12 @@ theorem exists_poincare_const_meanZero (hb : Bornology.IsBounded U) (hUc : IsCon
     exact (mul_eq_zero.mp hv').resolve_right hvol
   obtain ⟨C, hC⟩ := exists_poincare_const_of_closed_subspace hUc hcpt (meanZero hb)
     (isClosed_meanZero hb) hV0
-  refine ⟨max C 0, le_max_right _ _, fun v hv => ?_⟩
+  refine ⟨max C 0, le_max_right _ _, fun v hv ↦ ?_⟩
   have h := hC v hv
-  have hE : dirichletEnergy v = ∑ i, ‖WkpU.derivtoLp v 1 le_rfl (fun _ => i)‖ ^ 2 := rfl
+  have hE : dirichletEnergy v = ∑ i, ‖WkpU.derivtoLp v 1 le_rfl (fun _ ↦ i)‖ ^ 2 := rfl
   rw [hE]
   exact h.trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
-    (Finset.sum_nonneg fun i _ => sq_nonneg _))
+    (Finset.sum_nonneg fun i _ ↦ sq_nonneg _))
 
 /-- The same inequality with the hypothesis written as `∫_U v = 0`. -/
 theorem exists_poincare_const_of_integral_zero (hb : Bornology.IsBounded U) (hUc : IsConnected U)
@@ -63,7 +63,7 @@ theorem exists_poincare_const_of_integral_zero (hb : Bornology.IsBounded U) (hUc
     ∃ Cp : ℝ, 0 ≤ Cp ∧ ∀ v : HkU d 1 U hU, ∫ x, v x ∂(μU d U) = 0 →
       ‖WkpU.toLp v‖ ^ 2 ≤ Cp * dirichletEnergy v := by
   obtain ⟨Cp, hCp, hP⟩ := exists_poincare_const_meanZero hb hUc hcpt
-  exact ⟨Cp, hCp, fun v hv => hP v ((mem_meanZero_iff hb v).mpr hv)⟩
+  exact ⟨Cp, hCp, fun v hv ↦ hP v ((mem_meanZero_iff hb v).mpr hv)⟩
 
 /-! ### Poincaré–Wirtinger inequality -/
 
@@ -72,10 +72,10 @@ theorem exists_poincare_const_of_integral_zero (hb : Bornology.IsBounded U) (hUc
 theorem poincare_wirtinger_of_compact (hb : Bornology.IsBounded U) (hUc : IsConnected U)
     (hcpt : CompactEmbeddingH1L2 U hU) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ u : HkU d 1 U hU,
-      (eLpNorm (fun x => (u : (Fin d → ℝ) → ℝ) x - ⨍ y, (u : (Fin d → ℝ) → ℝ) y ∂(μU d U))
+      (eLpNorm (fun x ↦ (u : (Fin d → ℝ) → ℝ) x - ⨍ y, (u : (Fin d → ℝ) → ℝ) y ∂(μU d U))
           2 (μU d U)).toReal ^ 2 ≤ C * dirichletEnergy u := by
   obtain ⟨C, hC0, hC⟩ := exists_poincare_const_meanZero hb hUc hcpt
-  refine ⟨C, hC0, fun u => ?_⟩
+  refine ⟨C, hC0, fun u ↦ ?_⟩
   haveI : IsFiniteMeasure (μU d U) :=
     ⟨by rw [μU, Measure.restrict_apply_univ]; exact hb.measure_lt_top⟩
   have hvol : 0 < (μU d U).real Set.univ := by
@@ -83,7 +83,7 @@ theorem poincare_wirtinger_of_compact (hb : Bornology.IsBounded U) (hUc : IsConn
     exact volume_toReal_pos (hU := hU) hb hUc.nonempty
   set c : ℝ := ⨍ y, (u : (Fin d → ℝ) → ℝ) y ∂(μU d U) with hc
   set w : HkU d 1 U hU := u - c • oneH1 hb with hw
-  have hw_coe : (⇑w : (Fin d → ℝ) → ℝ) =ᵐ[μU d U] fun x => (u : (Fin d → ℝ) → ℝ) x - c := by
+  have hw_coe : (⇑w : (Fin d → ℝ) → ℝ) =ᵐ[μU d U] fun x ↦ (u : (Fin d → ℝ) → ℝ) x - c := by
     filter_upwards [WkpU.coeFn_sub' u (c • oneH1 hb), WkpU.coeFn_smul c (oneH1 hb),
       oneH1_coeFn (hU := hU) hb] with x h1 h2 h3
     rw [h1, h2, smul_eq_mul]

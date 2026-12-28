@@ -32,7 +32,7 @@ variable {u v : (Fin (n + 1) → ℝ) → ℝ}
 
 /-- The zero function is smooth, periodic, and has mean zero. -/
 theorem zero : Admissible (0 : (Fin (n + 1) → ℝ) → ℝ) :=
-  ⟨contDiff_const, fun _ _ => rfl, by simp⟩
+  ⟨contDiff_const, fun _ _ ↦ rfl, by simp⟩
 
 /-- The sum of two smooth periodic functions of mean zero is again admissible. -/
 theorem add (hu : Admissible u) (hv : Admissible v) : Admissible (u + v) :=
@@ -80,10 +80,10 @@ theorem Admissible.eq_of_lap_eq {u v : (Fin (n + 1) → ℝ) → ℝ} (hu : Admi
 `Admissible u` and the Laplacian of `u` equals `f`. -/
 theorem exists_unique_lap_eq {f : (Fin (n + 1) → ℝ) → ℝ} (hf : Admissible f) :
     ∃! u : (Fin (n + 1) → ℝ) → ℝ, Admissible u ∧ lap u = f := by
-  obtain ⟨U, -, hU⟩ := InvLapAux.exists_solution_family (G := fun _ => f)
-    (ConvexIntegration.IsSmoothPeriodic.ofSpace hf.1 hf.2.1) (fun _ => hf.2.2)
+  obtain ⟨U, -, hU⟩ := InvLapAux.exists_solution_family (G := fun _ ↦ f)
+    (ConvexIntegration.IsSmoothPeriodic.ofSpace hf.1 hf.2.1) (fun _ ↦ hf.2.2)
   obtain ⟨h1, h2, h3, h4⟩ := hU 0
-  refine ⟨U 0, ⟨⟨h1, h2, h3⟩, h4⟩, fun v hv => ?_⟩
+  refine ⟨U 0, ⟨⟨h1, h2, h3⟩, h4⟩, fun v hv ↦ ?_⟩
   exact Admissible.eq_of_lap_eq hv.1 ⟨h1, h2, h3⟩ (hv.2.trans h4.symm)
 
 open Classical in
@@ -133,9 +133,9 @@ theorem pd_invLap (hf : Admissible f) (i : Fin (n + 1)) : pd i (invLap f) = invL
 /-- Smooth dependence on a time parameter. -/
 theorem isSmoothPeriodic_invLap {F : ℝ → (Fin (n + 1) → ℝ) → ℝ} (hF : ConvexIntegration.IsSmoothPeriodic F)
     (h0 : ∀ t, ∫ x, F t x ∂(vol (Fin (n + 1))) = 0) :
-    ConvexIntegration.IsSmoothPeriodic fun t => invLap (F t) := by
+    ConvexIntegration.IsSmoothPeriodic fun t ↦ invLap (F t) := by
   obtain ⟨U, hUs, hU⟩ := InvLapAux.exists_solution_family hF h0
-  have : (fun t => invLap (F t)) = U := funext fun t =>
+  have : (fun t ↦ invLap (F t)) = U := funext fun t ↦
     invLap_eq_of ⟨(hU t).1, (hU t).2.1, (hU t).2.2.1⟩ (hU t).2.2.2
   rw [this]
   exact hUs

@@ -41,10 +41,10 @@ local notation "E" => EuclideanSpace ℝ (Fin n)
 `(d/ds) u(X(s), s) = D(uncurry u)(X(s), s)[(b, 1)] = u_t + b · Du`. -/
 theorem hasDerivAt_along_characteristic {u : E → ℝ → ℝ}
     (hu : Differentiable ℝ (Function.uncurry u)) (b x₀ : E) (s : ℝ) :
-    HasDerivAt (fun s => u (x₀ + s • b) s)
+    HasDerivAt (fun s ↦ u (x₀ + s • b) s)
       (fderiv ℝ (Function.uncurry u) (x₀ + s • b, s) (b, 1)) s := by
-  have hγ : HasDerivAt (fun s : ℝ => ((x₀ + s • b, s) : E × ℝ)) ((b, 1) : E × ℝ) s := by
-    have h1 : HasDerivAt (fun s : ℝ => x₀ + s • b) b s := by
+  have hγ : HasDerivAt (fun s : ℝ ↦ ((x₀ + s • b, s) : E × ℝ)) ((b, 1) : E × ℝ) s := by
+    have h1 : HasDerivAt (fun s : ℝ ↦ x₀ + s • b) b s := by
       have := ((hasDerivAt_id s).smul_const b).const_add x₀
       simpa using this
     exact h1.prodMk (hasDerivAt_id s)
@@ -54,7 +54,7 @@ theorem hasDerivAt_along_characteristic {u : E → ℝ → ℝ}
 theorem hasDerivAt_along_characteristic_of_solution {u f : E → ℝ → ℝ}
     (hu : Differentiable ℝ (Function.uncurry u)) {b : E}
     (hpde : ∀ x t, fderiv ℝ (Function.uncurry u) (x, t) (b, 1) = f x t) (x₀ : E) (s : ℝ) :
-    HasDerivAt (fun s => u (x₀ + s • b) s) (f (x₀ + s • b) s) s := by
+    HasDerivAt (fun s ↦ u (x₀ + s • b) s) (f (x₀ + s • b) s) s := by
   have := hasDerivAt_along_characteristic hu b x₀ s
   rwa [hpde] at this
 
@@ -74,19 +74,19 @@ variable {b : EuclideanSpace ℝ (Fin n)} {f : EuclideanSpace ℝ (Fin n) → �
 
 /-- The shifted integrand `(ξ, s) ↦ f(ξ + s • b) s` is `C¹`. -/
 private lemma contDiff_shiftedND (hf : ContDiff ℝ 1 (Function.uncurry f)) :
-    ContDiff ℝ 1 (Function.uncurry (fun (ξ : E) (s : ℝ) => f (ξ + s • b) s)) :=
+    ContDiff ℝ 1 (Function.uncurry (fun (ξ : E) (s : ℝ) ↦ f (ξ + s • b) s)) :=
   hf.comp ((contDiff_fst.add (contDiff_snd.smul contDiff_const)).prodMk contDiff_snd)
 
 private lemma continuous_shiftedND (hf : ContDiff ℝ 1 (Function.uncurry f)) :
-    Continuous (Function.uncurry (fun (ξ : E) (s : ℝ) => f (ξ + s • b) s)) :=
+    Continuous (Function.uncurry (fun (ξ : E) (s : ℝ) ↦ f (ξ + s • b) s)) :=
   (contDiff_shiftedND hf).continuous
 
 /-- Joint continuity of the ξ-partial derivative of the shifted integrand. -/
 private lemma continuous_shiftedPartialND (hf : ContDiff ℝ 1 (Function.uncurry f)) :
-    Continuous (Function.uncurry (fun (ξ : E) (s : ℝ) =>
+    Continuous (Function.uncurry (fun (ξ : E) (s : ℝ) ↦
       fderiv ℝ (Function.uncurry f) (ξ + s • b, s) ∘L
         ContinuousLinearMap.inl ℝ E ℝ)) := by
-  have h1 : Continuous (fun p : E × ℝ =>
+  have h1 : Continuous (fun p : E × ℝ ↦
       fderiv ℝ (Function.uncurry f) (p.1 + p.2 • b, p.2)) :=
     (hf.continuous_fderiv one_ne_zero).comp
       ((continuous_fst.add (continuous_snd.smul continuous_const)).prodMk continuous_snd)
@@ -95,15 +95,15 @@ private lemma continuous_shiftedPartialND (hf : ContDiff ℝ 1 (Function.uncurry
 /-- `HasFDerivAt` of `ξ' ↦ f(ξ' + s • b) s` at every point. -/
 private lemma hasFDerivAt_shiftedSliceND (hf : ContDiff ℝ 1 (Function.uncurry f))
     (ξ : E) (s : ℝ) :
-    HasFDerivAt (fun ξ' => f (ξ' + s • b) s)
+    HasFDerivAt (fun ξ' ↦ f (ξ' + s • b) s)
       (fderiv ℝ (Function.uncurry f) (ξ + s • b, s) ∘L
         ContinuousLinearMap.inl ℝ E ℝ) ξ := by
-  have hinl : HasFDerivAt (fun ξ' : E => ((ξ' + s • b, s) : E × ℝ))
+  have hinl : HasFDerivAt (fun ξ' : E ↦ ((ξ' + s • b, s) : E × ℝ))
       (ContinuousLinearMap.inl ℝ E ℝ) ξ := by
-    have h1 : HasFDerivAt (fun ξ' : E => ξ' + s • b)
+    have h1 : HasFDerivAt (fun ξ' : E ↦ ξ' + s • b)
         (ContinuousLinearMap.id ℝ E) ξ := by
       have ha := hasFDerivAt_id (𝕜 := ℝ) ξ
-      have hb : HasFDerivAt (fun (_ : E) => s • b) (0 : E →L[ℝ] E) ξ := hasFDerivAt_const _ _
+      have hb : HasFDerivAt (fun (_ : E) ↦ s • b) (0 : E →L[ℝ] E) ξ := hasFDerivAt_const _ _
       have := ha.add hb; rwa [add_zero] at this
     have := h1.prodMk (hasFDerivAt_const (s : ℝ) ξ)
     refine this.congr_fderiv ?_
@@ -113,16 +113,16 @@ private lemma hasFDerivAt_shiftedSliceND (hf : ContDiff ℝ 1 (Function.uncurry 
 /-- **FTC**: endpoint derivative of the characteristic primitive. -/
 private lemma hasDerivAt_charPrimND_endpoint
     (hf : ContDiff ℝ 1 (Function.uncurry f)) (ξ : E) (τ : ℝ) :
-    HasDerivAt (fun τ' => ∫ s in (0 : ℝ)..τ', f (ξ + s • b) s)
+    HasDerivAt (fun τ' ↦ ∫ s in (0 : ℝ)..τ', f (ξ + s • b) s)
       (f (ξ + τ • b) τ) τ := by
-  have hslice : Continuous fun s => f (ξ + s • b) s :=
+  have hslice : Continuous fun s ↦ f (ξ + s • b) s :=
     (continuous_shiftedND hf).comp (continuous_const.prodMk continuous_id)
   exact (hslice.integral_hasStrictDerivAt 0 τ).hasDerivAt
 
 /-- Differentiation under the integral sign for the parameter `ξ`. -/
 private lemma hasFDerivAt_charPrimND_param
     (hf : ContDiff ℝ 1 (Function.uncurry f)) (ξ₀ : E) (τ : ℝ) :
-    HasFDerivAt (fun ξ => ∫ s in (0 : ℝ)..τ, f (ξ + s • b) s)
+    HasFDerivAt (fun ξ ↦ ∫ s in (0 : ℝ)..τ, f (ξ + s • b) s)
       (∫ s in (0 : ℝ)..τ,
         fderiv ℝ (Function.uncurry f) (ξ₀ + s • b, s) ∘L
           ContinuousLinearMap.inl ℝ E ℝ) ξ₀ := by
@@ -130,47 +130,47 @@ private lemma hasFDerivAt_charPrimND_param
     (isCompact_closedBall ξ₀ 1).prod isCompact_uIcc
   obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn
     (continuous_shiftedPartialND hf).continuousOn
-  have hcont_slice : ∀ ξ, Continuous fun s => f (ξ + s • b) s :=
-    fun ξ => (continuous_shiftedND hf).comp (continuous_const.prodMk continuous_id)
-  have hcont_deriv_slice : ∀ ξ, Continuous fun s =>
+  have hcont_slice : ∀ ξ, Continuous fun s ↦ f (ξ + s • b) s :=
+    fun ξ ↦ (continuous_shiftedND hf).comp (continuous_const.prodMk continuous_id)
+  have hcont_deriv_slice : ∀ ξ, Continuous fun s ↦
       fderiv ℝ (Function.uncurry f) (ξ + s • b, s) ∘L
         ContinuousLinearMap.inl ℝ E ℝ :=
-    fun ξ => (continuous_shiftedPartialND hf).comp
+    fun ξ ↦ (continuous_shiftedPartialND hf).comp
       (continuous_const.prodMk continuous_id)
   exact intervalIntegral.hasFDerivAt_integral_of_dominated_of_fderiv_le
     (Metric.ball_mem_nhds ξ₀ one_pos)
-    (Eventually.of_forall fun ξ =>
+    (Eventually.of_forall fun ξ ↦
       (hcont_slice ξ).aestronglyMeasurable.restrict)
     ((hcont_slice ξ₀).intervalIntegrable 0 τ)
     ((hcont_deriv_slice ξ₀).aestronglyMeasurable.restrict)
-    (Eventually.of_forall fun s hs ξ hξ =>
+    (Eventually.of_forall fun s hs ξ hξ ↦
       hC (ξ, s) ⟨Metric.mem_closedBall.mpr (Metric.mem_ball.mp hξ).le,
         Set.uIoc_subset_uIcc hs⟩)
     intervalIntegrable_const
-    (Eventually.of_forall fun s _ ξ _ => hasFDerivAt_shiftedSliceND hf ξ s)
+    (Eventually.of_forall fun s _ ξ _ ↦ hasFDerivAt_shiftedSliceND hf ξ s)
 
 /-- Joint `HasFDerivAt` of the characteristic primitive via
 `hasStrictFDerivAt_uncurry_coprod`. -/
 private lemma hasFDerivAt_charPrimND
     (hf : ContDiff ℝ 1 (Function.uncurry f)) (q : E × ℝ) :
     HasFDerivAt
-      (Function.uncurry (fun (ξ : E) (τ : ℝ) =>
+      (Function.uncurry (fun (ξ : E) (τ : ℝ) ↦
         ∫ s in (0 : ℝ)..τ, f (ξ + s • b) s))
       ((∫ s in (0 : ℝ)..q.2,
           fderiv ℝ (Function.uncurry f) (q.1 + s • b, s) ∘L
             ContinuousLinearMap.inl ℝ E ℝ).coprod
         ((1 : ℝ →L[ℝ] ℝ).smulRight (f (q.1 + q.2 • b) q.2))) q := by
-  set W₁ : E → ℝ → (E →L[ℝ] ℝ) := fun ξ τ =>
+  set W₁ : E → ℝ → (E →L[ℝ] ℝ) := fun ξ τ ↦
     ∫ s in (0 : ℝ)..τ, fderiv ℝ (Function.uncurry f) (ξ + s • b, s) ∘L
       ContinuousLinearMap.inl ℝ E ℝ
-  set W₂ : E → ℝ → (ℝ →L[ℝ] ℝ) := fun ξ τ =>
+  set W₂ : E → ℝ → (ℝ →L[ℝ] ℝ) := fun ξ τ ↦
     (1 : ℝ →L[ℝ] ℝ).smulRight (f (ξ + τ • b) τ)
   have df₁ : ∀ᶠ w in 𝓝 q, HasFDerivAt
-      (fun ξ => ∫ s in (0 : ℝ)..w.2, f (ξ + s • b) s) (↿W₁ w) w.1 :=
-    Eventually.of_forall fun w => hasFDerivAt_charPrimND_param hf w.1 w.2
+      (fun ξ ↦ ∫ s in (0 : ℝ)..w.2, f (ξ + s • b) s) (↿W₁ w) w.1 :=
+    Eventually.of_forall fun w ↦ hasFDerivAt_charPrimND_param hf w.1 w.2
   have df₂ : ∀ᶠ w in 𝓝 q, HasFDerivAt
-      (fun τ => ∫ s in (0 : ℝ)..τ, f (w.1 + s • b) s) (↿W₂ w) w.2 :=
-    Eventually.of_forall fun w =>
+      (fun τ ↦ ∫ s in (0 : ℝ)..τ, f (w.1 + s • b) s) (↿W₂ w) w.2 :=
+    Eventually.of_forall fun w ↦
       (hasDerivAt_charPrimND_endpoint hf w.1 w.2).hasFDerivAt
   have cf₁ : ContinuousAt ↿W₁ q :=
     (intervalIntegral.continuous_parametric_primitive_of_continuous
@@ -180,24 +180,24 @@ private lemma hasFDerivAt_charPrimND
         (1 : ℝ →L[ℝ] ℝ)).continuous.comp
       (continuous_shiftedND hf)).continuousAt
   exact (hasStrictFDerivAt_uncurry_coprod
-    (f := fun (ξ : E) (τ : ℝ) => ∫ s in (0 : ℝ)..τ, f (ξ + s • b) s)
+    (f := fun (ξ : E) (τ : ℝ) ↦ ∫ s in (0 : ℝ)..τ, f (ξ + s • b) s)
     df₁ df₂ cf₁ cf₂).hasFDerivAt
 
 /-- Continuity of the joint derivative of the characteristic primitive. -/
 private lemma continuous_charPrimNDDeriv
     (hf : ContDiff ℝ 1 (Function.uncurry f)) :
-    Continuous (fun q : E × ℝ =>
+    Continuous (fun q : E × ℝ ↦
       (∫ s in (0 : ℝ)..q.2,
           fderiv ℝ (Function.uncurry f) (q.1 + s • b, s) ∘L
             ContinuousLinearMap.inl ℝ E ℝ).coprod
         ((1 : ℝ →L[ℝ] ℝ).smulRight (f (q.1 + q.2 • b) q.2))) := by
-  have h1 : Continuous (fun q : E × ℝ =>
+  have h1 : Continuous (fun q : E × ℝ ↦
       ∫ s in (0 : ℝ)..q.2,
         fderiv ℝ (Function.uncurry f) (q.1 + s • b, s) ∘L
           ContinuousLinearMap.inl ℝ E ℝ) :=
     intervalIntegral.continuous_parametric_primitive_of_continuous
       (continuous_shiftedPartialND hf)
-  have h2 : Continuous (fun q : E × ℝ =>
+  have h2 : Continuous (fun q : E × ℝ ↦
       (1 : ℝ →L[ℝ] ℝ).smulRight (f (q.1 + q.2 • b) q.2)) :=
     (ContinuousLinearMap.smulRightL ℝ ℝ ℝ
       (1 : ℝ →L[ℝ] ℝ)).continuous.comp (continuous_shiftedND hf)
@@ -207,7 +207,7 @@ private lemma continuous_charPrimNDDeriv
 /-- The characteristic primitive is jointly `C¹`. -/
 private lemma contDiff_charPrimND
     (hf : ContDiff ℝ 1 (Function.uncurry f)) :
-    ContDiff ℝ 1 (Function.uncurry (fun (ξ : E) (τ : ℝ) =>
+    ContDiff ℝ 1 (Function.uncurry (fun (ξ : E) (τ : ℝ) ↦
       ∫ s in (0 : ℝ)..τ, f (ξ + s • b) s)) :=
   contDiff_one_iff_hasFDerivAt.mpr
     ⟨_, continuous_charPrimNDDeriv hf, hasFDerivAt_charPrimND hf⟩
@@ -220,8 +220,8 @@ theorem contDiff_transportDuhamelND {b : E} {g : E → ℝ} {f : E → ℝ → �
     ContDiff ℝ 1 (Function.uncurry (transportDuhamelND b g f)) := by
   -- Rewrite via characteristic coordinates ξ = x - t • b
   have hueq : Function.uncurry (transportDuhamelND b g f) =
-      fun p : E × ℝ => g (p.1 - p.2 • b) +
-        (Function.uncurry (fun (ξ : E) (τ : ℝ) =>
+      fun p : E × ℝ ↦ g (p.1 - p.2 • b) +
+        (Function.uncurry (fun (ξ : E) (τ : ℝ) ↦
           ∫ s in (0 : ℝ)..τ, f (ξ + s • b) s)) (p.1 - p.2 • b, p.2) := by
     funext ⟨x, t⟩
     simp only [Function.uncurry_apply_pair, transportDuhamelND]
@@ -231,7 +231,7 @@ theorem contDiff_transportDuhamelND {b : E} {g : E → ℝ} {f : E → ℝ → �
     simp only [sub_smul]
     congr 1; abel
   rw [hueq]
-  have hL : ContDiff ℝ 1 (fun p : E × ℝ => ((p.1 - p.2 • b, p.2) : E × ℝ)) :=
+  have hL : ContDiff ℝ 1 (fun p : E × ℝ ↦ ((p.1 - p.2 • b, p.2) : E × ℝ)) :=
     (contDiff_fst.sub (contDiff_snd.smul contDiff_const)).prodMk contDiff_snd
   exact (hg.comp (contDiff_fst.sub (contDiff_snd.smul contDiff_const))).add
     ((contDiff_charPrimND hf).comp hL)
@@ -248,14 +248,14 @@ theorem transportDuhamelND_solves {b : E} {g : E → ℝ} {f : E → ℝ → ℝ
   have hC1 := contDiff_transportDuhamelND (b := b) hg hf
   have hdiff : DifferentiableAt ℝ u (x, t) := hC1.differentiable one_ne_zero (x, t)
   -- The curve γ(r) = (x + r • b, t + r) has derivative (b, 1) at 0
-  have hγ : HasDerivAt (fun r : ℝ => ((x + r • b, t + r) : E × ℝ))
+  have hγ : HasDerivAt (fun r : ℝ ↦ ((x + r • b, t + r) : E × ℝ))
       ((b, 1) : E × ℝ) 0 := by
-    have h1 : HasDerivAt (fun r : ℝ => x + r • b) b 0 := by
+    have h1 : HasDerivAt (fun r : ℝ ↦ x + r • b) b 0 := by
       have := ((hasDerivAt_id (0 : ℝ)).smul_const b).const_add x
       simpa using this
     exact h1.prodMk ((hasDerivAt_id 0).const_add t)
   -- By chain rule: d/dr [u(γ(r))] |_{r=0} = fderiv u (x,t) (b,1)
-  have hchain : HasDerivAt (fun r => u (x + r • b, t + r))
+  have hchain : HasDerivAt (fun r ↦ u (x + r • b, t + r))
       (fderiv ℝ u (x, t) (b, 1)) 0 := by
     have hpt : (x + (0 : ℝ) • b, t + (0 : ℝ)) = (x, t) := by simp
     have hdiff' : DifferentiableAt ℝ u (x + (0 : ℝ) • b, t + (0 : ℝ)) := hpt ▸ hdiff
@@ -265,9 +265,9 @@ theorem transportDuhamelND_solves {b : E} {g : E → ℝ} {f : E → ℝ → ℝ
       congr_arg (fderiv ℝ u) hpt] at h
   -- The key simplification: u(x + r•b, t + r) = g(x - t•b) + ∫ s in 0..(t+r), G s
   -- where G s = f(x + (s - t) • b) s (independent of r!)
-  set G : ℝ → ℝ := fun s => f (x + (s - t) • b) s with hG_def
-  have hfun_eq : (fun r => u (x + r • b, t + r)) =
-      fun r => g (x - t • b) + ∫ s in (0 : ℝ)..(t + r), G s := by
+  set G : ℝ → ℝ := fun s ↦ f (x + (s - t) • b) s with hG_def
+  have hfun_eq : (fun r ↦ u (x + r • b, t + r)) =
+      fun r ↦ g (x - t • b) + ∫ s in (0 : ℝ)..(t + r), G s := by
     funext r
     simp only [hu_def, Function.uncurry_apply_pair, transportDuhamelND, hG_def]
     congr 1
@@ -283,28 +283,28 @@ theorem transportDuhamelND_solves {b : E} {g : E → ℝ} {f : E → ℝ → ℝ
       congr 1; abel
   -- G is continuous
   have hG_cont : Continuous G := by
-    show Continuous fun s => f (x + (s - t) • b) s
+    show Continuous fun s ↦ f (x + (s - t) • b) s
     exact hf.continuous.comp
       ((continuous_const.add ((continuous_id.sub continuous_const).smul
         continuous_const)).prodMk continuous_id)
   -- By FTC: ∫ s in 0..u, G s has derivative G(t) at u = t
-  have hFTC : HasDerivAt (fun u => ∫ s in (0 : ℝ)..u, G s) (G t) t :=
+  have hFTC : HasDerivAt (fun u ↦ ∫ s in (0 : ℝ)..u, G s) (G t) t :=
     (hG_cont.integral_hasStrictDerivAt 0 t).hasDerivAt
   -- Compose with r ↦ t + r: derivative is G(t) * 1 = G(t) at r = 0
-  have hshift : HasDerivAt (fun r => t + r) 1 (0 : ℝ) := by
+  have hshift : HasDerivAt (fun r ↦ t + r) 1 (0 : ℝ) := by
     simpa using (hasDerivAt_id (0 : ℝ)).const_add t
-  have hFTC_comp : HasDerivAt (fun r => ∫ s in (0 : ℝ)..(t + r), G s) (G t) 0 := by
-    have hFTC' : HasDerivAt (fun u => ∫ s in (0 : ℝ)..u, G s) (G t) (t + (0 : ℝ)) := by
+  have hFTC_comp : HasDerivAt (fun r ↦ ∫ s in (0 : ℝ)..(t + r), G s) (G t) 0 := by
+    have hFTC' : HasDerivAt (fun u ↦ ∫ s in (0 : ℝ)..u, G s) (G t) (t + (0 : ℝ)) := by
       rwa [add_zero]
     have := hFTC'.comp (0 : ℝ) hshift
     simp only [Function.comp_def, mul_one] at this
     exact this
   -- The constant g(x - t • b) has derivative 0
-  have hconst_deriv : HasDerivAt (fun _ : ℝ => g (x - t • b)) 0 0 :=
+  have hconst_deriv : HasDerivAt (fun _ : ℝ ↦ g (x - t • b)) 0 0 :=
     hasDerivAt_const 0 _
   -- Combine: d/dr [g(x-t•b) + ∫...] = 0 + G(t) = G(t) = f x t
   have hGt : G t = f x t := by simp only [hG_def, sub_self, zero_smul, add_zero]
-  have hcurve_deriv : HasDerivAt (fun r => u (x + r • b, t + r)) (f x t) 0 := by
+  have hcurve_deriv : HasDerivAt (fun r ↦ u (x + r • b, t + r)) (f x t) 0 := by
     rw [hfun_eq, ← hGt]
     exact hFTC_comp.const_add _
   -- Uniqueness of derivatives
@@ -318,13 +318,13 @@ variable {u f : EuclideanSpace ℝ (Fin n) → ℝ → ℝ} {b x : EuclideanSpac
 
 /-- The **backward characteristic** through `(x,t)`, `X(σ) = x + (σ − t) b`, solves `X' = b`. -/
 theorem hasDerivAt_backwardCharacteristic (b x : E) (t σ : ℝ) :
-    HasDerivAt (fun σ => x + (σ - t) • b) b σ := by
+    HasDerivAt (fun σ ↦ x + (σ - t) • b) b σ := by
   simpa using (((hasDerivAt_id σ).sub_const t).smul_const b).const_add x
 
 /-- The space-time characteristic `σ ↦ (x + (σ − t) b, σ)` has velocity `(b, 1)`
 (the characteristic system `ẋ = b`, `ṫ = 1`). -/
 theorem hasDerivAt_backwardCharacteristic_spaceTime (b x : E) (t σ : ℝ) :
-    HasDerivAt (fun σ => ((x + (σ - t) • b, σ) : E × ℝ)) ((b, 1) : E × ℝ) σ :=
+    HasDerivAt (fun σ ↦ ((x + (σ - t) • b, σ) : E × ℝ)) ((b, 1) : E × ℝ) σ :=
   (hasDerivAt_backwardCharacteristic b x t σ).prodMk (hasDerivAt_id σ)
 
 /-- `X(t) = x`. -/
@@ -338,17 +338,17 @@ theorem backwardCharacteristic_zero (b x : E) (t : ℝ) : x + ((0 : ℝ) - t) �
 `(d/dσ) u(X(σ), σ) = D(uncurry u)(X(σ), σ)[(b,1)] = u_t + b·Du` wherever `u` is differentiable. -/
 theorem hasDerivAt_along_backwardCharacteristic_at
     (hu : DifferentiableAt ℝ (Function.uncurry u) (x + (σ - t) • b, σ)) :
-    HasDerivAt (fun σ => u (x + (σ - t) • b) σ)
+    HasDerivAt (fun σ ↦ u (x + (σ - t) • b) σ)
       (fderiv ℝ (Function.uncurry u) (x + (σ - t) • b, σ) (b, 1)) σ := by
   have hγ := hasDerivAt_backwardCharacteristic_spaceTime b x t σ
   have h0 := hu.hasFDerivAt
-  exact HasFDerivAt.comp_hasDerivAt (f := fun σ : ℝ => (x + (σ - t) • b, σ)) σ h0 hγ
+  exact HasFDerivAt.comp_hasDerivAt (f := fun σ : ℝ ↦ (x + (σ - t) • b, σ)) σ h0 hγ
 
 /-- For a solution of `u_t + b·Du = f` at the point `(X(σ), σ)`: `(d/dσ) u(X(σ), σ) = f(X(σ), σ)`. -/
 theorem hasDerivAt_along_backwardCharacteristic_of_solution
     (hu : DifferentiableAt ℝ (Function.uncurry u) (x + (σ - t) • b, σ))
     (hpde : fderiv ℝ (Function.uncurry u) (x + (σ - t) • b, σ) (b, 1) = f (x + (σ - t) • b) σ) :
-    HasDerivAt (fun σ => u (x + (σ - t) • b) σ) (f (x + (σ - t) • b) σ) σ := by
+    HasDerivAt (fun σ ↦ u (x + (σ - t) • b) σ) (f (x + (σ - t) • b) σ) σ := by
   have := hasDerivAt_along_backwardCharacteristic_at hu
   rwa [hpde] at this
 
@@ -356,14 +356,14 @@ theorem hasDerivAt_along_backwardCharacteristic_of_solution
 `∂ₜ u(x,·)(t) + ⟪b, ∇ₓ u(·,t)(x)⟫ = D(uncurry u)(x,t)[(b,1)]`. -/
 theorem deriv_slice_add_inner_gradient_eq_fderiv
     (hu : DifferentiableAt ℝ (Function.uncurry u) (x, t)) :
-    deriv (fun τ => u x τ) t + ⟪b, gradient (fun y => u y t) x⟫_ℝ
+    deriv (fun τ ↦ u x τ) t + ⟪b, gradient (fun y ↦ u y t) x⟫_ℝ
       = fderiv ℝ (Function.uncurry u) (x, t) (b, 1) := by
-  have h1 : HasDerivAt (fun τ => u x τ) (fderiv ℝ (Function.uncurry u) (x, t) (0, 1)) t :=
+  have h1 : HasDerivAt (fun τ ↦ u x τ) (fderiv ℝ (Function.uncurry u) (x, t) (0, 1)) t :=
     hu.hasFDerivAt.comp_hasDerivAt t ((hasDerivAt_const t x).prodMk (hasDerivAt_id t))
   have h0 := hu.hasFDerivAt.comp x (hasFDerivAt_prodMk_left (𝕜 := ℝ) x t)
-  have h2 : HasFDerivAt (fun y => u y t)
+  have h2 : HasFDerivAt (fun y ↦ u y t)
       ((fderiv ℝ (Function.uncurry u) (x, t)).comp (ContinuousLinearMap.inl ℝ _ ℝ)) x := h0
-  have h3 : ⟪gradient (fun y => u y t) x, b⟫_ℝ = fderiv ℝ (fun y => u y t) x b :=
+  have h3 : ⟪gradient (fun y ↦ u y t) x, b⟫_ℝ = fderiv ℝ (fun y ↦ u y t) x b :=
     InnerProductSpace.toDual_symm_apply
   rw [h1.deriv, real_inner_comm, h3, h2.fderiv, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.inl_apply, ← map_add, Prod.mk_add_mk, zero_add, add_zero]
@@ -378,12 +378,12 @@ theorem sub_eq_integral_along_backwardCharacteristic
     (hpde : ∀ x t, 0 < t → fderiv ℝ (Function.uncurry u) (x, t) (b, 1) = f x t)
     (x : E) (ht : 0 ≤ t) :
     u x t - u (x - t • b) 0 = ∫ s in (0 : ℝ)..t, f (x + (s - t) • b) s := by
-  have hγ : Continuous fun σ : ℝ => (x + (σ - t) • b, σ) := by fun_prop
+  have hγ : Continuous fun σ : ℝ ↦ (x + (σ - t) • b, σ) := by fun_prop
   have hz : ∫ s in (0 : ℝ)..t, f (x + (s - t) • b) s
       = u (x + (t - t) • b) t - u (x + ((0 : ℝ) - t) • b) 0 := by
     refine intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le
-      (f := fun σ => u (x + (σ - t) • b) σ) ht ?_ ?_ ?_
-    · exact hu.comp hγ.continuousOn fun σ (hσ : σ ∈ Set.Icc 0 t) => hσ.1
+      (f := fun σ ↦ u (x + (σ - t) • b) σ) ht ?_ ?_ ?_
+    · exact hu.comp hγ.continuousOn fun σ (hσ : σ ∈ Set.Icc 0 t) ↦ hσ.1
     · intro σ hσ
       exact hasDerivAt_along_backwardCharacteristic_of_solution (hud _ _ hσ.1) (hpde _ _ hσ.1)
     · exact (hf.comp hγ).intervalIntegrable 0 t
@@ -408,8 +408,8 @@ end BackwardCharacteristics
 `∂ₜ u(x,·)(t) + ⟪b, ∇ₓ u(·,t)(x)⟫ = f(x,t)`. -/
 theorem transportDuhamelND_solves_slice {b : E} {g : E → ℝ} {f : E → ℝ → ℝ} (hg : ContDiff ℝ 1 g)
     (hf : ContDiff ℝ 1 (Function.uncurry f)) (x : E) (t : ℝ) :
-    deriv (fun τ => transportDuhamelND b g f x τ) t
-      + ⟪b, gradient (fun y => transportDuhamelND b g f y t) x⟫_ℝ = f x t := by
+    deriv (fun τ ↦ transportDuhamelND b g f x τ) t
+      + ⟪b, gradient (fun y ↦ transportDuhamelND b g f y t) x⟫_ℝ = f x t := by
   rw [deriv_slice_add_inner_gradient_eq_fderiv
     ((contDiff_transportDuhamelND hg hf).differentiable one_ne_zero (x, t))]
   exact transportDuhamelND_solves hg hf x t
@@ -426,7 +426,7 @@ noncomputable def dampedTransportND (b : E) (c : ℝ) (g : E → ℝ) (x : E) (t
 
 theorem contDiff_dampedTransportND {b : E} {c : ℝ} {g : E → ℝ} (hg : ContDiff ℝ 1 g) :
     ContDiff ℝ 1 (Function.uncurry (dampedTransportND b c g)) := by
-  show ContDiff ℝ 1 (fun p : E × ℝ => Real.exp (-c * p.2) * g (p.1 - p.2 • b))
+  show ContDiff ℝ 1 (fun p : E × ℝ ↦ Real.exp (-c * p.2) * g (p.1 - p.2 • b))
   exact (ContDiff.comp Real.contDiff_exp (contDiff_const.mul contDiff_snd)).mul
     (hg.comp (contDiff_fst.sub (contDiff_snd.smul contDiff_const)))
 
@@ -441,14 +441,14 @@ theorem dampedTransportND_solves {b : E} {c : ℝ} {g : E → ℝ} (hg : ContDif
   have hC1 := contDiff_dampedTransportND (b := b) (c := c) hg
   have hdiff : DifferentiableAt ℝ u (x, t) := hC1.differentiable one_ne_zero (x, t)
   -- The curve γ(r) = (x + r • b, t + r) has derivative (b, 1) at 0
-  have hγ : HasDerivAt (fun r : ℝ => ((x + r • b, t + r) : E × ℝ))
+  have hγ : HasDerivAt (fun r : ℝ ↦ ((x + r • b, t + r) : E × ℝ))
       ((b, 1) : E × ℝ) 0 := by
-    have h1 : HasDerivAt (fun r : ℝ => x + r • b) b 0 := by
+    have h1 : HasDerivAt (fun r : ℝ ↦ x + r • b) b 0 := by
       have := ((hasDerivAt_id (0 : ℝ)).smul_const b).const_add x
       simpa using this
     exact h1.prodMk ((hasDerivAt_id 0).const_add t)
   -- By chain rule: d/dr [u(γ(r))] |_{r=0} = fderiv u (x,t) (b,1)
-  have hchain : HasDerivAt (fun r => u (x + r • b, t + r))
+  have hchain : HasDerivAt (fun r ↦ u (x + r • b, t + r))
       (fderiv ℝ u (x, t) (b, 1)) 0 := by
     have hpt : (x + (0 : ℝ) • b, t + (0 : ℝ)) = (x, t) := by simp
     have hdiff' : DifferentiableAt ℝ u (x + (0 : ℝ) • b, t + (0 : ℝ)) := hpt ▸ hdiff
@@ -457,8 +457,8 @@ theorem dampedTransportND_solves {b : E} {c : ℝ} {g : E → ℝ} (hg : ContDif
     rwa [show fderiv ℝ u (x + (0 : ℝ) • b, t + (0 : ℝ)) = fderiv ℝ u (x, t) from
       congr_arg (fderiv ℝ u) hpt] at h
   -- Along γ, the argument x + r•b - (t+r)•b = x - t•b is constant
-  have hfun_eq : (fun r => u (x + r • b, t + r)) =
-      fun r => Real.exp (-c * (t + r)) * g (x - t • b) := by
+  have hfun_eq : (fun r ↦ u (x + r • b, t + r)) =
+      fun r ↦ Real.exp (-c * (t + r)) * g (x - t • b) := by
     funext r
     simp only [hu_def, Function.uncurry_apply_pair, dampedTransportND]
     congr 1
@@ -466,22 +466,22 @@ theorem dampedTransportND_solves {b : E} {c : ℝ} {g : E → ℝ} (hg : ContDif
     simp only [add_smul]
     abel
   -- Derivative of r ↦ exp(-c*(t+r)) at r=0 is -c * exp(-c*t)
-  have hinner : HasDerivAt (fun r => -c * (t + r)) (-c) 0 := by
+  have hinner : HasDerivAt (fun r ↦ -c * (t + r)) (-c) 0 := by
     have := ((hasDerivAt_id (0 : ℝ)).const_add t).const_mul (-c)
     simp only [mul_one] at this
     exact this
-  have hexp : HasDerivAt (fun r => Real.exp (-c * (t + r)))
+  have hexp : HasDerivAt (fun r ↦ Real.exp (-c * (t + r)))
       (Real.exp (-c * t) * (-c)) 0 := by
     have h := HasDerivAt.exp hinner
     rwa [add_zero] at h
   -- Derivative of r ↦ exp(-c*(t+r)) * g(x-t•b) at r=0
-  have hcurve : HasDerivAt (fun r => Real.exp (-c * (t + r)) * g (x - t • b))
+  have hcurve : HasDerivAt (fun r ↦ Real.exp (-c * (t + r)) * g (x - t • b))
       (-c * (Real.exp (-c * t) * g (x - t • b))) 0 := by
     have h := hexp.mul_const (g (x - t • b))
     rwa [show Real.exp (-c * t) * (-c) * g (x - t • b) =
          -c * (Real.exp (-c * t) * g (x - t • b)) from by ring] at h
   -- This equals -c * u(x,t) = -c * dampedTransportND b c g x t
-  have hcurve' : HasDerivAt (fun r => u (x + r • b, t + r))
+  have hcurve' : HasDerivAt (fun r ↦ u (x + r • b, t + r))
       (-c * dampedTransportND b c g x t) 0 := by
     rw [hfun_eq, dampedTransportND]
     exact hcurve

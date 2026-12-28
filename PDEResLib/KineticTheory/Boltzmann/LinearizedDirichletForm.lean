@@ -19,7 +19,7 @@ namespace KineticTheory.Boltzmann
 variable {d : ℕ}
 
 /-- The square root of the standard Maxwellian. -/
-local notation "q" => fun v : Vel d => Real.sqrt (stdMaxwellian d v)
+local notation "q" => fun v : Vel d ↦ Real.sqrt (stdMaxwellian d v)
 /-- An ordered pair of velocities. -/
 local notation "P" => Vel d × Vel d
 /-- Two incoming velocities together with a unit scattering direction. -/
@@ -61,7 +61,7 @@ end MaxwellianTest
 /-- If `g` is measurable, then `perturbationTest g` is measurable. -/
 theorem measurable_perturbationTest {g : Vel d → ℝ} (hg : Measurable g) :
     Measurable (perturbationTest g) := by
-  have hq : Continuous (fun v : Vel d => Real.sqrt (stdMaxwellian d v)) :=
+  have hq : Continuous (fun v : Vel d ↦ Real.sqrt (stdMaxwellian d v)) :=
     (continuous_maxwellian (ρ := 1) (u := 0) (θ := 1)).sqrt
   exact (hq.measurable.comp measurable_snd).mul (hg.comp measurable_fst)
 
@@ -78,19 +78,19 @@ See Mouhot–Strain (2007), §1.2. The lower integral allows infinite form energ
 def linearizedDirichletForm (K : CollisionKernel d) (g : Vel d → ℝ) : ℝ≥0∞ :=
   (1 / 4 : ℝ≥0∞) * ∫⁻ x : Z, ENNReal.ofReal (linearizedDifference g x ^ 2) ∂K.collisionMeasure
 
-/-- `linearizedDifference (fun w => g w - h w) x` equals `linearizedDifference g x -
+/-- `linearizedDifference (fun w ↦ g w - h w) x` equals `linearizedDifference g x -
 linearizedDifference h x`. -/
 private theorem linearizedDifference_sub (g h : Vel d → ℝ) (x : Z) :
-    linearizedDifference (fun w => g w - h w) x =
+    linearizedDifference (fun w ↦ g w - h w) x =
       linearizedDifference g x - linearizedDifference h x := by
   simp only [linearizedDifference, perturbationTest, mul_sub]
   ring
 
-/-- If `ψ` is a collision invariant, then `linearizedDifference (fun w => q w * ψ w) x` vanishes.
+/-- If `ψ` is a collision invariant, then `linearizedDifference (fun w ↦ q w * ψ w) x` vanishes.
 -/
 private theorem linearizedDifference_mul_invariant_eq_zero {ψ : Vel d → ℝ}
     (hψ : IsCollisionInvariant ψ) (x : Z) :
-    linearizedDifference (fun w => q w * ψ w) x = 0 := by
+    linearizedDifference (fun w ↦ q w * ψ w) x = 0 := by
   let v := x.1.1
   let vs := x.1.2
   let σ : Vel d := x.2
@@ -118,8 +118,8 @@ private theorem linearizedDifference_mul_invariant_eq_zero {ψ : Vel d → ℝ}
 /-- The macroscopic projection contributes zero to the linearized collision difference. -/
 theorem linearizedDifference_macroProj_eq_zero (g : Vel d → ℝ) (x : Z) :
     linearizedDifference (macroProj 0 1 g) x = 0 := by
-  let ψ := projPoly 1 (0 : Vel d) 1 (fun w => q w * g w)
-  have hProj : macroProj 0 1 g = fun w => q w * ψ w := by
+  let ψ := projPoly 1 (0 : Vel d) 1 (fun w ↦ q w * g w)
+  have hProj : macroProj 0 1 g = fun w ↦ q w * ψ w := by
     funext w
     have h := sqrt_mul_macroProj (u := (0 : Vel d)) one_pos g w
     rw [projM_eq one_pos one_pos] at h
@@ -134,7 +134,7 @@ theorem linearizedDifference_macroProj_eq_zero (g : Vel d → ℝ) (x : Z) :
 
 /-- Subtracting the macroscopic projection leaves the linearized Dirichlet form unchanged. -/
 theorem linearizedDirichletForm_sub_macroProj (K : CollisionKernel d) (g : Vel d → ℝ) :
-    linearizedDirichletForm K (fun w => g w - macroProj 0 1 g w) =
+    linearizedDirichletForm K (fun w ↦ g w - macroProj 0 1 g w) =
       linearizedDirichletForm K g := by
   unfold linearizedDirichletForm
   simp_rw [linearizedDifference_sub, linearizedDifference_macroProj_eq_zero, sub_zero]
@@ -150,7 +150,7 @@ pairing for any collision measure with pre/post exchange symmetry. -/
 theorem linearizedEnergy_toReal_eq_of_map_swap {μ : Measure Z}
     (hMap : μ.map collisionPair = μ.map (Prod.swap ∘ collisionPair))
     {g : Vel d → ℝ} (hg : Measurable g)
-    (hi : Integrable (fun x : Z =>
+    (hi : Integrable (fun x : Z ↦
       -linearizedDifference g x * linearizedPairTest g (collisionPair x).1) μ) :
     ((1 / 4 : ℝ≥0∞) * ∫⁻ x, ENNReal.ofReal (linearizedDifference g x ^ 2) ∂μ).toReal =
       (1 / 2 : ℝ) * ∫ x, -linearizedDifference g x * linearizedPairTest g (collisionPair x).1
@@ -158,7 +158,7 @@ theorem linearizedEnergy_toReal_eq_of_map_swap {μ : Measure Z}
   let F (p : Pairs) :=
     (linearizedPairTest g p.1 - linearizedPairTest g p.2) * linearizedPairTest g p.1
   have hw : Measurable (linearizedPairTest g) := by
-    have hq : Continuous (fun w : Vel d => Real.sqrt (stdMaxwellian d w)) :=
+    have hq : Continuous (fun w : Vel d ↦ Real.sqrt (stdMaxwellian d w)) :=
       (continuous_maxwellian (ρ := 1) (u := 0) (θ := 1)).sqrt
     unfold linearizedPairTest perturbationTest
     exact ((hq.measurable.comp measurable_snd).mul (hg.comp measurable_fst)).add
@@ -166,7 +166,7 @@ theorem linearizedEnergy_toReal_eq_of_map_swap {μ : Measure Z}
   have hF : Measurable F := ((hw.comp measurable_fst).sub (hw.comp measurable_snd)).mul
     (hw.comp measurable_fst)
   have hI : Integrable (F ∘ collisionPair) μ := by
-    refine hi.congr (Filter.Eventually.of_forall fun x => ?_)
+    refine hi.congr (Filter.Eventually.of_forall fun x ↦ ?_)
     simp only [F, Function.comp_apply, linearizedDifference, linearizedPairTest]
     ring
   have hMeas := continuous_collisionPair (d := d) |>.measurable
@@ -182,11 +182,11 @@ theorem linearizedEnergy_toReal_eq_of_map_swap {μ : Measure Z}
       F (collisionPair x) + F ((collisionPair x).swap) := by
     simp only [F, linearizedDifference, linearizedPairTest, Prod.fst_swap, Prod.snd_swap]
     ring
-  have hS : Integrable (fun x => linearizedDifference g x ^ 2) μ := by
-    refine (hI.add hJ).congr (Filter.Eventually.of_forall fun x => ?_)
+  have hS : Integrable (fun x ↦ linearizedDifference g x ^ 2) μ := by
+    refine (hI.add hJ).congr (Filter.Eventually.of_forall fun x ↦ ?_)
     exact (hsq x).symm
   rw [ENNReal.toReal_mul, ENNReal.toReal_div, ENNReal.toReal_one, ENNReal.toReal_ofNat,
-    ← integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall fun x =>
+    ← integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall fun x ↦
       sq_nonneg (linearizedDifference g x)) hS.aestronglyMeasurable]
   change (1 / 4 : ℝ) * (∫ x, linearizedDifference g x ^ 2 ∂μ) = _
   simp_rw [hsq]
@@ -220,11 +220,11 @@ theorem lintegral_collision_incoming_sq_withDensity {D : Z → ℝ≥0∞}
     (hD.mul hF).aemeasurable, lintegral_prod _ (hD.mul hF).lintegral_prod_right'.aemeasurable]
   apply lintegral_congr
   intro v
-  have hμ : Measurable (fun vs : Vel d => ENNReal.ofReal (stdMaxwellian d vs)) :=
+  have hμ : Measurable (fun vs : Vel d ↦ ENNReal.ofReal (stdMaxwellian d vs)) :=
     continuous_maxwellian.measurable.ennreal_ofReal
-  have hK : Measurable (fun p : Vel d × sphere (0 : Vel d) 1 =>
+  have hK : Measurable (fun p : Vel d × sphere (0 : Vel d) 1 ↦
       D ((v, p.1), p.2)) := hD.comp (by fun_prop)
-  have hin : Measurable (fun vs : Vel d =>
+  have hin : Measurable (fun vs : Vel d ↦
       (∫⁻ σ : sphere (0 : Vel d) 1, D ((v, vs), σ)
         ∂sphereMeasure d) * ENNReal.ofReal (stdMaxwellian d vs)) :=
     (hK.lintegral_prod_right' (ν := sphereMeasure d)).mul hμ
@@ -236,7 +236,7 @@ theorem lintegral_collision_incoming_sq_withDensity {D : Z → ℝ≥0∞}
   let c := ENNReal.ofReal (stdMaxwellian d vs) * ENNReal.ofReal (g v ^ 2)
   let W (σ : sphere (0 : Vel d) 1) := D ((v, vs), σ)
   have hW : Measurable W := by
-    exact hD.comp (show Measurable (fun σ : sphere (0 : Vel d) 1 => ((v, vs), σ)) from
+    exact hD.comp (show Measurable (fun σ : sphere (0 : Vel d) 1 ↦ ((v, vs), σ)) from
       measurable_const.prodMk measurable_id)
   change (∫⁻ σ, W σ * ENNReal.ofReal ((Real.sqrt (stdMaxwellian d vs) * g v) ^ 2)
     ∂sphereMeasure d) = ((∫⁻ σ, W σ ∂sphereMeasure d) *
@@ -253,7 +253,7 @@ theorem linearizedEnergy_split_of_symmetries {μ : Measure Z}
     (hswapMap : μ.map collisionPair = μ.map (Prod.swap ∘ collisionPair))
     (hswap : MeasurePreserving (exchangeParticleLabels (d := d)) μ μ)
     {g : Vel d → ℝ} (hg : Measurable g)
-    (haI : Integrable (fun x => perturbationTest g (collisionPair x).1 ^ 2) μ) :
+    (haI : Integrable (fun x ↦ perturbationTest g (collisionPair x).1 ^ 2) μ) :
     ((1 / 4 : ℝ≥0∞) * ∫⁻ x, ENNReal.ofReal (linearizedDifference g x ^ 2) ∂μ).toReal =
       (∫ x, perturbationTest g (collisionPair x).1 ^ 2 ∂μ) +
       (∫ x, perturbationTest g (collisionPair x).1 *
@@ -280,9 +280,9 @@ theorem linearizedEnergy_split_of_symmetries {μ : Measure Z}
     rw [← memLp_map_measure_iff hT.aestronglyMeasurable
       (continuous_swap.measurable.comp hp).aemeasurable, ← hswapMap]
     exact (memLp_map_measure_iff hT.aestronglyMeasurable hp.aemeasurable).2 h
-  have hc₂ : MemLp c 2 μ := hOut (fun p => perturbationTest g p.1)
+  have hc₂ : MemLp c 2 μ := hOut (fun p ↦ perturbationTest g p.1)
     (htest.comp measurable_fst) ha₂
-  have he₂ : MemLp e 2 μ := hOut (fun p => perturbationTest g p.1.swap)
+  have he₂ : MemLp e 2 μ := hOut (fun p ↦ perturbationTest g p.1.swap)
     (htest.comp (measurable_swap.comp measurable_fst)) hb₂
   let I (x : Z) := (a x + b x - c x - e x) * a x
   have hI : Integrable I μ :=
@@ -296,7 +296,7 @@ theorem linearizedEnergy_split_of_symmetries {μ : Measure Z}
     rw [hJ]
     simp only [I, a, b, c, e, linearizedDifference, linearizedPairTest]
     ring
-  have hjI : Integrable (fun x => I (exchangeParticleLabels x)) μ :=
+  have hjI : Integrable (fun x ↦ I (exchangeParticleLabels x)) μ :=
     (hswap.integrable_comp_emb exchangeParticleLabels.measurableEmbedding).2 hI
   have hE : (∫ x, I (exchangeParticleLabels x) ∂μ) = ∫ x, I x ∂μ :=
     hswap.integral_comp exchangeParticleLabels.measurableEmbedding I
@@ -311,11 +311,11 @@ theorem linearizedEnergy_split_of_symmetries {μ : Measure Z}
       dsimp only [I]
       ring
     simp_rw [hEq]
-    have hB : Integrable (fun x => a x * b x) μ := ha₂.integrable_mul hb₂
-    have hC : Integrable (fun x => a x * c x) μ := ha₂.integrable_mul hc₂
-    have hD : Integrable (fun x => a x * e x) μ := ha₂.integrable_mul he₂
-    have hAB : Integrable (fun x => a x ^ 2 + a x * b x) μ := haI.add hB
-    have hABC : Integrable (fun x => a x ^ 2 + a x * b x - a x * c x) μ := hAB.sub hC
+    have hB : Integrable (fun x ↦ a x * b x) μ := ha₂.integrable_mul hb₂
+    have hC : Integrable (fun x ↦ a x * c x) μ := ha₂.integrable_mul hc₂
+    have hD : Integrable (fun x ↦ a x * e x) μ := ha₂.integrable_mul he₂
+    have hAB : Integrable (fun x ↦ a x ^ 2 + a x * b x) μ := haI.add hB
+    have hABC : Integrable (fun x ↦ a x ^ 2 + a x * b x - a x * c x) μ := hAB.sub hC
     rw [integral_sub hABC hD, integral_sub hAB hC, integral_add haI hB]
 
   rw [hsplit]

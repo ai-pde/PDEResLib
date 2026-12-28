@@ -45,32 +45,32 @@ private theorem windowSymbol_eq_dilate {d : ℕ} (χ : Besov.Cutoff (Vel d)) (j 
   change m ξ = m₀ (((2 : ℝ) ^ j)⁻¹ • ξ)
   have hk := χ.fourierInv_sum_window_blockSchwartz j
   change 𝓕⁻ m = FourierSchwartz.scaledKernel m₀ (pow_pos two_pos j) at hk
-  have hk' := congrArg (fun g : 𝓢(Vel d, ℂ) => 𝓕 g) hk
+  have hk' := congrArg (fun g : 𝓢(Vel d, ℂ) ↦ 𝓕 g) hk
   rw [FourierTransform.fourier_fourierInv_eq] at hk'
   rw [hk', SchwartzMap.fourier_coe, FourierSchwartz.fourier_scaledKernel]
 
 /-- The compactly supported Schwartz test $|v|^γ φ(v)$, where `φ` vanishes near the origin. -/
 private def localizedPowerSchwartz {d : ℕ} (φ : 𝓢(Vel d, ℂ))
-    (hφc : HasCompactSupport (φ : Vel d → ℂ)) (hφ₀ : (φ : Vel d → ℂ) =ᶠ[𝓝 0] fun _ => 0)
+    (hφc : HasCompactSupport (φ : Vel d → ℂ)) (hφ₀ : (φ : Vel d → ℂ) =ᶠ[𝓝 0] fun _ ↦ 0)
     (γ : ℝ) : 𝓢(Vel d, ℂ) := by
-  let P : Vel d → ℂ := fun y => ((‖y‖ ^ γ : ℝ) : ℂ) * φ y
+  let P : Vel d → ℂ := fun y ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * φ y
   have hPc : HasCompactSupport P := hφc.mul_left
   have hPs : ContDiff ℝ ∞ P := by
     rw [contDiff_infty]
-    exact fun i => PDEResLib.contDiff_norm_rpow_mul_of_eventuallyEq_zero (φ.smooth i) hφ₀
+    exact fun i ↦ PDEResLib.contDiff_norm_rpow_mul_of_eventuallyEq_zero (φ.smooth i) hφ₀
   exact hPc.toSchwartzMap hPs
 
 /-- A smooth compactly supported profile vanishing near zero stays Schwartz
 after dilation and multiplication by an arbitrary radial power. -/
 theorem exists_schwartz_norm_rpow_mul_dilate {d : ℕ} (φ : 𝓢(Vel d, ℂ))
     (hφc : HasCompactSupport (φ : Vel d → ℂ))
-    (hφ₀ : (φ : Vel d → ℂ) =ᶠ[𝓝 0] fun _ => 0) (γ : ℝ)
+    (hφ₀ : (φ : Vel d → ℂ) =ᶠ[𝓝 0] fun _ ↦ 0) (γ : ℝ)
     {L : ℝ} (hL : 0 < L) :
     ∃ P : 𝓢(Vel d, ℂ), ∀ v, P v = ((‖v‖ ^ γ : ℝ) : ℂ) * φ (L⁻¹ • v) := by
   let Q := localizedPowerSchwartz φ hφc hφ₀ γ
   let P : 𝓢(Vel d, ℂ) :=
     ((L ^ γ : ℝ) : ℂ) • FourierSchwartz.dilate L⁻¹ (inv_ne_zero hL.ne') Q
-  refine ⟨P, fun v => ?_⟩
+  refine ⟨P, fun v ↦ ?_⟩
   change ((L ^ γ : ℝ) : ℂ) * (((‖L⁻¹ • v‖ ^ γ : ℝ) : ℂ) * φ (L⁻¹ • v)) = _
   rw [← mul_assoc, ← Complex.ofReal_mul, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hL.le),
     Real.mul_rpow (inv_nonneg.mpr hL.le) (norm_nonneg v), ← mul_assoc, Real.inv_rpow hL.le,
@@ -81,10 +81,10 @@ kinetic block has arbitrary decay in the product of the physical and frequency s
 This is the regular-block multiplier bound in He, Lemma 2.1. -/
 theorem exists_norm_sub_fourier_high_kineticPower_le {d : ℕ}
     (φ : 𝓢(Vel d, ℂ)) (hφc : HasCompactSupport (φ : Vel d → ℂ))
-    (hφ₀ : (φ : Vel d → ℂ) =ᶠ[𝓝 0] fun _ => 0) (γ : ℝ) (n : ℕ) :
+    (hφ₀ : (φ : Vel d → ℂ) =ᶠ[𝓝 0] fun _ ↦ 0) (γ : ℝ) (n : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {L N c : ℝ}, 0 < L → 0 < N → 1 / 2 ≤ c → c ≤ 1 →
       ∀ ξ : Vel d, N / 2 ≤ ‖ξ‖ →
-        let Φ : Vel d → ℂ := fun y => ((‖y‖ ^ γ : ℝ) : ℂ) * φ (L⁻¹ • y)
+        let Φ : Vel d → ℂ := fun y ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * φ (L⁻¹ • y)
         ‖𝓕 Φ (c • ξ) - 𝓕 Φ ξ‖ ≤ C * (1 - c) * L ^ (γ + d - n) * N ^ (-(n : ℝ)) := by
   let P := localizedPowerSchwartz φ hφc hφ₀ γ
   let f : 𝓢(Vel d, ℂ) := 𝓕 P
@@ -96,9 +96,9 @@ theorem exists_norm_sub_fourier_high_kineticPower_le {d : ℕ}
     simp only [x, norm_smul, Real.norm_of_nonneg hL.le, mul_div_assoc]
     exact mul_le_mul_of_nonneg_left hξ hL.le
   have hdecay := h (mul_pos hL hN) hc hc₁ x hxN
-  let Φ : Vel d → ℂ := fun y => ((‖y‖ ^ γ : ℝ) : ℂ) * φ (L⁻¹ • y)
+  let Φ : Vel d → ℂ := fun y ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * φ (L⁻¹ • y)
   have hΦ (ζ : Vel d) : 𝓕 Φ ζ = ((L ^ (γ + (d : ℝ)) : ℝ) : ℂ) * f (L • ζ) := by
-    have hf : (P : Vel d → ℂ) = fun y => ((‖y‖ ^ γ : ℝ) : ℂ) * φ y := rfl
+    have hf : (P : Vel d → ℂ) = fun y ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * φ y := rfl
     simpa only [Φ, f, SchwartzMap.fourier_coe, hf, finrank_euclideanSpace_fin] using
       PDEResLib.fourier_norm_rpow_mul_rescaled γ (φ : Vel d → ℂ) hL ζ
   change ‖𝓕 Φ (c • ξ) - 𝓕 Φ ξ‖ ≤ _
@@ -119,36 +119,36 @@ compact frequency multiplier whose support stays away from zero. -/
 theorem exists_rpow_mul_norm_fourierInv_annular_high_kineticPower_le {d : ℕ}
     (m φ : 𝓢(Vel d, ℂ)) (hmc : HasCompactSupport (m : Vel d → ℂ))
     {r : ℝ} (hr : 0 < r) (hm₀ : ∀ ξ ∈ tsupport (m : Vel d → ℂ), r ≤ ‖ξ‖)
-    (hφc : HasCompactSupport (φ : Vel d → ℂ)) (hφ₀ : (φ : Vel d → ℂ) =ᶠ[𝓝 0] fun _ => 0)
+    (hφc : HasCompactSupport (φ : Vel d → ℂ)) (hφ₀ : (φ : Vel d → ℂ) =ᶠ[𝓝 0] fun _ ↦ 0)
     (γ : ℝ) (n : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ L N : ℝ, 1 ≤ L → 1 ≤ N →
       ∀ a : ℝ, 0 ≤ a → a ≤ 2 → ∀ v : Vel d,
-      let Φ : Vel d → ℂ := fun y => ((‖y‖ ^ γ : ℝ) : ℂ) * φ (L⁻¹ • y)
-      ‖v‖ ^ a * ‖𝓕⁻ (fun ξ : Vel d => m (N⁻¹ • ξ) * 𝓕 Φ ξ) v‖ ≤
+      let Φ : Vel d → ℂ := fun y ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * φ (L⁻¹ • y)
+      ‖v‖ ^ a * ‖𝓕⁻ (fun ξ : Vel d ↦ m (N⁻¹ • ξ) * 𝓕 Φ ξ) v‖ ≤
         C * L ^ (γ - n) * N ^ (-(n : ℝ)) := by
   let P := localizedPowerSchwartz φ hφc hφ₀ γ
   let f : 𝓢(Vel d, ℂ) := 𝓕 P
   obtain ⟨C, hC, h⟩ :=
     FourierDecayTopOrder.exists_rpow_mul_norm_fourierInv_dilate_mul_dilate_le_of_support_lower_bound
       m f hmc hr hm₀ n
-  refine ⟨C, hC, fun L N hL hN a ha ha₂ v => ?_⟩
-  let Φ : Vel d → ℂ := fun y => ((‖y‖ ^ γ : ℝ) : ℂ) * φ (L⁻¹ • y)
+  refine ⟨C, hC, fun L N hL hN a ha ha₂ v ↦ ?_⟩
+  let Φ : Vel d → ℂ := fun y ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * φ (L⁻¹ • y)
   have hL₀ : 0 < L := zero_lt_one.trans_le hL
   have hN₀ : 0 < N := zero_lt_one.trans_le hN
   have hΦ (ξ : Vel d) : 𝓕 Φ ξ = ((L ^ (γ + (d : ℝ)) : ℝ) : ℂ) * f (L • ξ) := by
-    have hf : (P : Vel d → ℂ) = fun y => ((‖y‖ ^ γ : ℝ) : ℂ) * φ y := rfl
+    have hf : (P : Vel d → ℂ) = fun y ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * φ y := rfl
     simpa only [Φ, f, SchwartzMap.fourier_coe, hf, finrank_euclideanSpace_fin] using
       PDEResLib.fourier_norm_rpow_mul_rescaled γ (φ : Vel d → ℂ) hL₀ ξ
-  let G : Vel d → ℂ := fun ξ => m (N⁻¹ • ξ) * f (L • ξ)
-  have hG : (fun ξ : Vel d => m (N⁻¹ • ξ) * 𝓕 Φ ξ) =
-      fun ξ => ((L ^ (γ + (d : ℝ)) : ℝ) : ℂ) • G ξ := by
+  let G : Vel d → ℂ := fun ξ ↦ m (N⁻¹ • ξ) * f (L • ξ)
+  have hG : (fun ξ : Vel d ↦ m (N⁻¹ • ξ) * 𝓕 Φ ξ) =
+      fun ξ ↦ ((L ^ (γ + (d : ℝ)) : ℝ) : ℂ) • G ξ := by
     funext ξ
     rw [hΦ]
     simp only [G, smul_eq_mul]
     ring
   have hGN := h L N hL hN a ha ha₂ v
   rw [finrank_euclideanSpace_fin] at hGN
-  change ‖v‖ ^ a * ‖𝓕⁻ (fun ξ : Vel d => m (N⁻¹ • ξ) * 𝓕 Φ ξ) v‖ ≤ _
+  change ‖v‖ ^ a * ‖𝓕⁻ (fun ξ : Vel d ↦ m (N⁻¹ • ξ) * 𝓕 Φ ξ) v‖ ≤ _
   rw [hG, Real.fourierInv_eq_fourier_neg,
     FourierSchwartz.fourier_const_smul_apply, ← Real.fourierInv_eq_fourier_neg,
     norm_smul, Complex.norm_real, Real.norm_eq_abs,
@@ -168,21 +168,21 @@ theorem exists_rpow_mul_norm_fourierInv_annular_high_kineticPower_le {d : ℕ}
 frequency window. The bound is uniform in both dyadic indices for fixed cutoffs. -/
 theorem exists_rpow_mul_norm_fourierInv_window_high_kineticPower_le {d : ℕ}
     (χ : Besov.Cutoff (Vel d)) (φ : 𝓢(Vel d, ℂ))
-    (hφc : HasCompactSupport (φ : Vel d → ℂ)) (hφ₀ : (φ : Vel d → ℂ) =ᶠ[𝓝 0] fun _ => 0)
+    (hφc : HasCompactSupport (φ : Vel d → ℂ)) (hφ₀ : (φ : Vel d → ℂ) =ᶠ[𝓝 0] fun _ ↦ 0)
     (γ : ℝ) (n : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ j k : ℕ, ∀ a : ℝ, 0 ≤ a → a ≤ 2 → ∀ v : Vel d,
       let L := (2 : ℝ) ^ k
       let N := (2 : ℝ) ^ j
       let m : 𝓢(Vel d, ℂ) := ∑ i ∈ Besov.Cutoff.window (j + 2), χ.blockSchwartz i
-      let Φ : Vel d → ℂ := fun y => ((‖y‖ ^ γ : ℝ) : ℂ) * φ (L⁻¹ • y)
-      ‖v‖ ^ a * ‖𝓕⁻ (fun ξ : Vel d => m ξ * 𝓕 Φ ξ) v‖ ≤
+      let Φ : Vel d → ℂ := fun y ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * φ (L⁻¹ • y)
+      ‖v‖ ^ a * ‖𝓕⁻ (fun ξ : Vel d ↦ m ξ * 𝓕 Φ ξ) v‖ ≤
         C * L ^ (γ + (d : ℝ) / 2 - n) * N ^ (-(n : ℝ)) := by
   let m₀ : 𝓢(Vel d, ℂ) := χ.lowSchwartz 3 - χ.lowSchwartz 0
   have hm₀c : HasCompactSupport (m₀ : Vel d → ℂ) :=
     (χ.hasCompactSupport_low 3).sub (χ.hasCompactSupport_low 0)
   obtain ⟨C, hC, h⟩ := exists_rpow_mul_norm_fourierInv_annular_high_kineticPower_le m₀ φ hm₀c
     zero_lt_one (le_norm_of_mem_tsupport_lowSchwartz_sub χ) hφc hφ₀ γ n
-  refine ⟨C, hC, fun j k a ha ha₂ v => ?_⟩
+  refine ⟨C, hC, fun j k a ha ha₂ v ↦ ?_⟩
   let L := (2 : ℝ) ^ k
   let N := (2 : ℝ) ^ j
   have hL : 1 ≤ L := one_le_pow₀ (by norm_num)
@@ -201,7 +201,7 @@ theorem exists_rpow_mul_norm_fourierInv_window_schwartz_le {d : ℕ}
     (χ : Besov.Cutoff (Vel d)) (φ : 𝓢(Vel d, ℂ)) (n : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ j : ℕ, ∀ a : ℝ, 0 ≤ a → a ≤ 2 → ∀ v : Vel d,
       let m : 𝓢(Vel d, ℂ) := ∑ i ∈ Besov.Cutoff.window j, χ.blockSchwartz i
-      ‖v‖ ^ a * ‖𝓕⁻ (fun ξ : Vel d => m ξ * 𝓕 (φ : Vel d → ℂ) ξ) v‖ ≤
+      ‖v‖ ^ a * ‖𝓕⁻ (fun ξ : Vel d ↦ m ξ * 𝓕 (φ : Vel d → ℂ) ξ) v‖ ≤
         C * ((2 : ℝ) ^ (j - 2)) ^ (-(n : ℝ)) := by
   let f : 𝓢(Vel d, ℂ) := 𝓕 φ
   let m₀ : 𝓢(Vel d, ℂ) := χ.lowSchwartz 3 - χ.lowSchwartz 0
@@ -209,10 +209,10 @@ theorem exists_rpow_mul_norm_fourierInv_window_schwartz_le {d : ℕ}
     (χ.hasCompactSupport_low 3).sub (χ.hasCompactSupport_low 0)
   obtain ⟨C, hC, h⟩ := FourierDecayTopOrder.exists_rpow_mul_norm_fourierInv_dilate_mul_dilate_le
     m₀ f hm₀c (le_norm_of_mem_tsupport_lowSchwartz_sub χ) n
-  let g (j : ℕ) : Vel d → ℂ := fun ξ => χ.lowSchwartz (j + 1) ξ * f ξ
+  let g (j : ℕ) : Vel d → ℂ := fun ξ ↦ χ.lowSchwartz (j + 1) ξ * f ξ
   let A (j : ℕ) : ℝ := (∫ ξ, ‖g j ξ‖) + ∫ ξ, ‖iteratedFDeriv ℝ 2 (g j) ξ‖
   let D := max C (max (A 0) (A 1))
-  refine ⟨D, hC.trans (le_max_left _ _), fun j a ha ha₂ v => ?_⟩
+  refine ⟨D, hC.trans (le_max_left _ _), fun j a ha ha₂ v ↦ ?_⟩
   by_cases hj : j < 2
   · let m : 𝓢(Vel d, ℂ) := ∑ i ∈ Besov.Cutoff.window j, χ.blockSchwartz i
     have hm : m = χ.lowSchwartz (j + 1) :=
@@ -224,7 +224,7 @@ theorem exists_rpow_mul_norm_fourierInv_window_schwartz_le {d : ℕ}
         (hgs.iteratedFDeriv i)
     have hn := FourierDecayTopOrder.rpow_mul_norm_fourierInv_le ha
       (by simpa using ha₂) hg hgi v
-    change ‖v‖ ^ a * ‖𝓕⁻ (fun ξ : Vel d => m ξ * 𝓕 (φ : Vel d → ℂ) ξ) v‖ ≤ _
+    change ‖v‖ ^ a * ‖𝓕⁻ (fun ξ : Vel d ↦ m ξ * 𝓕 (φ : Vel d → ℂ) ξ) v‖ ≤ _
     rw [hm]
     simp only [Nat.sub_eq_zero_of_le hj.le, pow_zero, Real.one_rpow, mul_one]
     have hAD : A j ≤ D := by
@@ -240,7 +240,7 @@ theorem exists_rpow_mul_norm_fourierInv_window_schwartz_le {d : ℕ}
     have hm (ξ : Vel d) : m ξ = m₀ (N⁻¹ • ξ) := windowSymbol_eq_dilate χ i ξ
     have hi := h 1 N le_rfl hN a ha ha₂ v
     simp only [one_smul, one_pow, one_mul] at hi
-    change ‖v‖ ^ a * ‖𝓕⁻ (fun ξ : Vel d => m ξ * 𝓕 (φ : Vel d → ℂ) ξ) v‖ ≤ _
+    change ‖v‖ ^ a * ‖𝓕⁻ (fun ξ : Vel d ↦ m ξ * 𝓕 (φ : Vel d → ℂ) ξ) v‖ ≤ _
     simp only [Nat.add_sub_cancel]
     simp_rw [hm]
     rw [← SchwartzMap.fourier_coe]
@@ -253,19 +253,19 @@ theorem exists_rpow_mul_norm_fourierInv_window_schwartz_le {d : ℕ}
 at the physical scale of the expanding annular block. -/
 theorem exists_rpow_mul_norm_fourierInv_mul_high_kineticPower_le {d : ℕ}
     (m φ : 𝓢(Vel d, ℂ))
-    (hφc : HasCompactSupport (φ : Vel d → ℂ)) (hφ₀ : (φ : Vel d → ℂ) =ᶠ[𝓝 0] fun _ => 0)
+    (hφc : HasCompactSupport (φ : Vel d → ℂ)) (hφ₀ : (φ : Vel d → ℂ) =ᶠ[𝓝 0] fun _ ↦ 0)
     (γ : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ L : ℝ, 1 ≤ L → ∀ a : ℝ, 0 ≤ a → a ≤ 2 → ∀ v : Vel d,
-      let Φ : Vel d → ℂ := fun y => ((‖y‖ ^ γ : ℝ) : ℂ) * φ (L⁻¹ • y)
-      ‖v‖ ^ a * ‖𝓕⁻ (fun ξ : Vel d => m ξ * 𝓕 Φ ξ) v‖ ≤ C * L ^ (γ + a) := by
+      let Φ : Vel d → ℂ := fun y ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * φ (L⁻¹ • y)
+      ‖v‖ ^ a * ‖𝓕⁻ (fun ξ : Vel d ↦ m ξ * 𝓕 Φ ξ) v‖ ≤ C * L ^ (γ + a) := by
   let P := localizedPowerSchwartz φ hφc hφ₀ γ
   let f : 𝓢(Vel d, ℂ) := 𝓕 P
-  have hf : (f : Vel d → ℂ) = 𝓕 (fun y => ((‖y‖ ^ γ : ℝ) : ℂ) * φ y) := by
+  have hf : (f : Vel d → ℂ) = 𝓕 (fun y ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * φ y) := by
     dsimp only [f]
     rw [SchwartzMap.fourier_coe]
     rfl
   obtain ⟨C, hC, h⟩ := FourierDecayTopOrder.exists_rpow_mul_norm_fourierInv_smul_mul_le m f
-  refine ⟨C, hC, fun L hL a ha ha₂ v => ?_⟩
+  refine ⟨C, hC, fun L hL a ha ha₂ v ↦ ?_⟩
   have hL₀ : 0 < L := zero_lt_one.trans_le hL
   let x := L⁻¹ • v
   have hv : L • x = v := by simp [x, smul_smul, hL₀.ne']
@@ -277,7 +277,7 @@ theorem exists_rpow_mul_norm_fourierInv_mul_high_kineticPower_le {d : ℕ}
     abs_of_nonneg (Real.rpow_nonneg hL₀.le _)]
   have he := h L⁻¹ (inv_nonneg.mpr hL₀.le) (inv_le_one_of_one_le₀ hL) a ha ha₂ x
   calc
-    _ = (L ^ γ * L ^ a) * (‖x‖ ^ a * ‖𝓕⁻ (fun ξ => m (L⁻¹ • ξ) * f ξ) x‖) := by ring
+    _ = (L ^ γ * L ^ a) * (‖x‖ ^ a * ‖𝓕⁻ (fun ξ ↦ m (L⁻¹ • ξ) * f ξ) x‖) := by ring
     _ ≤ (L ^ γ * L ^ a) * C := mul_le_mul_of_nonneg_left he (by positivity)
     _ = _ := by rw [← Real.rpow_add hL₀, mul_comm]
 
@@ -286,16 +286,16 @@ large-physical-scale limit. This is the obstruction to extending the rapid
 decay of He, Proposition 2.2(i), to low-containing windows. -/
 theorem tendsto_fourierInv_mul_high_kineticPower_rescaled {d : ℕ}
     (m φ : 𝓢(Vel d, ℂ)) (hm : m 0 = 1)
-    (hφc : HasCompactSupport (φ : Vel d → ℂ)) (hφ₀ : (φ : Vel d → ℂ) =ᶠ[𝓝 0] fun _ => 0)
+    (hφc : HasCompactSupport (φ : Vel d → ℂ)) (hφ₀ : (φ : Vel d → ℂ) =ᶠ[𝓝 0] fun _ ↦ 0)
     (γ : ℝ) (v : Vel d) :
-    Filter.Tendsto (fun L : ℝ =>
+    Filter.Tendsto (fun L : ℝ ↦
       ((L ^ (-γ) : ℝ) : ℂ) *
-        𝓕⁻ (fun ξ : Vel d => m ξ *
-          𝓕 (fun y : Vel d => ((‖y‖ ^ γ : ℝ) : ℂ) * φ (L⁻¹ • y)) ξ) (L • v))
+        𝓕⁻ (fun ξ : Vel d ↦ m ξ *
+          𝓕 (fun y : Vel d ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * φ (L⁻¹ • y)) ξ) (L • v))
       Filter.atTop (𝓝 (((‖v‖ ^ γ : ℝ) : ℂ) * φ v)) := by
   let P := localizedPowerSchwartz φ hφc hφ₀ γ
   let f : 𝓢(Vel d, ℂ) := 𝓕 P
-  have hf : (f : Vel d → ℂ) = 𝓕 (fun y => ((‖y‖ ^ γ : ℝ) : ℂ) * φ y) := by
+  have hf : (f : Vel d → ℂ) = 𝓕 (fun y ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * φ y) := by
     dsimp only [f]
     rw [SchwartzMap.fourier_coe]
     rfl

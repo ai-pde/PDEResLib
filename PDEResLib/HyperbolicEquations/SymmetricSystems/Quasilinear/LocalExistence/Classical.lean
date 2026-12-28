@@ -81,11 +81,11 @@ theorem forall_mem_of_ae {X : Type*} [TopologicalSpace X] {T : ℝ} (hT : 0 < T)
   have hUo : IsOpen U :=
     (hg.mono Ioo_subset_Icc_self).isOpen_inter_preimage isOpen_Ioo hB.isOpen_compl
   have hU0 : volume U = 0 := by
-    refine measure_mono_null (fun t ht => ?_) (ae_iff.1 h')
-    exact fun hBt => ht.2 (hBt (Ioo_subset_Ioc_self ht.1))
+    refine measure_mono_null (fun t ht ↦ ?_) (ae_iff.1 h')
+    exact fun hBt ↦ ht.2 (hBt (Ioo_subset_Ioc_self ht.1))
   have hUe : U = ∅ := (hUo.measure_eq_zero_iff volume).1 hU0
   have hcl : IsClosed (Icc 0 T ∩ g ⁻¹' B) := hg.preimage_isClosed_of_isClosed isClosed_Icc hB
-  have hsub : Ioo 0 T ⊆ Icc 0 T ∩ g ⁻¹' B := fun t ht => by
+  have hsub : Ioo 0 T ⊆ Icc 0 T ∩ g ⁻¹' B := fun t ht ↦ by
     refine ⟨Ioo_subset_Icc_self ht, ?_⟩
     by_contra hBt
     have : t ∈ U := ⟨ht, hBt⟩
@@ -112,7 +112,7 @@ theorem hasDerivAt_of_eq_sub_integral {T c : ℝ} {φ g : ℝ → ℝ}
 
 /-- `v ↦ Σₖ Aₖ(v)∂ₖv` is continuous `Hˢ_ℝ → H^{s−1}`. -/
 theorem continuous_drift_self (hs : (n : ℝ) / 2 + 1 < s) :
-    Continuous fun v : 𝐇ᵣ[n, m] s => drift a hs v v := by
+    Continuous fun v : 𝐇ᵣ[n, m] s ↦ drift a hs v v := by
   simp only [drift_apply, quasiOp_apply]
   fun_prop
 
@@ -133,7 +133,7 @@ theorem isLinSolution_congr_self (hs : (n : ℝ) / 2 + 1 < s) {u u' : ℝ → �
     (hu : u =ᵐ[volume.restrict (Ioc 0 T)] u') : IsLinSolution a hs u' 0 u₀ T u' := by
   obtain ⟨h1, h2, h3⟩ := h
   have hr : linRhs a hs u 0 u =ᵐ[volume.restrict (Ioc 0 T)] linRhs a hs u' 0 u' :=
-    hu.mono fun t ht => by simp only [linRhs, ht]
+    hu.mono fun t ht ↦ by simp only [linRhs, ht]
   have hr' := (ae_restrict_iff' measurableSet_Ioc).1 hr
   refine ⟨h1.ae_eq hu, h2.congr hr, ?_⟩
   filter_upwards [h3, hu, ae_restrict_mem measurableSet_Ioc] with t h3t hut ht
@@ -149,9 +149,9 @@ theorem exists_classical_of_isQuasiSolution (hs : (n : ℝ) / 2 + 1 < s) :
       {R : ℝ}, IsQuasiSolution a hs u₀ T u → (∀ᵐ t ∂(volume.restrict (Ioc 0 T)), ‖u t‖ ≤ R) →
       ∃ w : ℝ → 𝐇ᵣ[n, m] s, (∀ᵐ t ∂(volume.restrict (Ioc 0 T)), w t = u t) ∧ w 0 = u₀ ∧
         (∀ t ∈ Icc 0 T, ‖w t‖ ≤ R) ∧
-        ContinuousOn (fun t => l2emb n m hs (w t)) (Icc 0 T) ∧
+        ContinuousOn (fun t ↦ l2emb n m hs (w t)) (Icc 0 T) ∧
         IsClassicalSolution a T
-          (fun t => pointwise n m (half_lt_of_half_add_one_lt hs) (w t : 𝐇[n, m] s)) ∧
+          (fun t ↦ pointwise n m (half_lt_of_half_add_one_lt hs) (w t : 𝐇[n, m] s)) ∧
         ∀ t ∈ Icc 0 T, ∀ x i,
           |pointwise n m (half_lt_of_half_add_one_lt hs) (w t : 𝐇[n, m] s) x i -
             pointwise n m (half_lt_of_half_add_one_lt hs) (u₀ : 𝐇[n, m] s) x i| ≤
@@ -162,18 +162,18 @@ theorem exists_classical_of_isQuasiSolution (hs : (n : ℝ) / 2 + 1 < s) :
   have hs10 : (0 : ℝ) ≤ s - 1 := by linarith [one_lt_of_half_add_one_lt hs]
   obtain ⟨C, hC, hCb⟩ := exists_abs_pointwise_le (m := m) hr1
   obtain ⟨C₀, C₁, hC₀, hC₁, hD⟩ := exists_norm_drift_le a hs (m := m)
-  refine ⟨C * (C₀ + C₁), by positivity, fun {T} hT {u₀} {u} {R} hu huR => ?_⟩
+  refine ⟨C * (C₀ + C₁), by positivity, fun {T} hT {u₀} {u} {R} hu huR ↦ ?_⟩
   -- the primitive `G(t) = u₀ − ∫₀ᵗ Σₖ Aₖ(u)∂ₖu`, continuous into `H^{s−1}`
   have hFi : IntegrableOn (linRhs a hs u 0 u) (Ioc 0 T) := hu.1.2.1
   obtain ⟨G, hGdef⟩ : ∃ G : ℝ → 𝐇[n, m] (s - 1), ∀ t, G t =
       inclusion _ hs1 (u₀ : 𝐇[n, m] s) - ∫ τ in (0 : ℝ)..t, linRhs a hs u 0 u τ :=
-    ⟨_, fun _ => rfl⟩
+    ⟨_, fun _ ↦ rfl⟩
   have hG : ContinuousOn G (Icc 0 T) := by
     have h := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := 0) (b := T)
       (f := linRhs a hs u 0 u)
       (by rw [uIcc_of_le hT.le]; exact (integrableOn_Icc_iff_integrableOn_Ioc enorm_ne_top).2 hFi)
     rw [uIcc_of_le hT.le] at h
-    exact (continuousOn_const.sub h).congr fun t _ => hGdef t
+    exact (continuousOn_const.sub h).congr fun t _ ↦ hGdef t
   -- `G(t)` lies in the image of the closed `Hˢ`-ball for every `t ∈ [0, T]`
   have hB := isClosed_inclusion_image_realSubmodule_closedBall (E := Sp n) (ι := Fin m) hs1 R
   have hGB := forall_mem_of_ae hT hG hB (by
@@ -184,12 +184,12 @@ theorem exists_classical_of_isQuasiSolution (hs : (n : ℝ) / 2 + 1 < s) :
     intro t
     by_cases ht : t ∈ Icc 0 T
     · obtain ⟨y, ⟨hy, hyR⟩, hyG⟩ := hGB t ht
-      exact ⟨⟨y, hy⟩, fun _ => ⟨by simpa using hyR, hyG⟩⟩
-    · exact ⟨u₀, fun h => absurd h ht⟩
+      exact ⟨⟨y, hy⟩, fun _ ↦ ⟨by simpa using hyR, hyG⟩⟩
+    · exact ⟨u₀, fun h ↦ absurd h ht⟩
   choose w hw using hex
-  have hwR : ∀ t ∈ Icc 0 T, ‖w t‖ ≤ R := fun t ht => (hw t ht).1
+  have hwR : ∀ t ∈ Icc 0 T, ‖w t‖ ≤ R := fun t ht ↦ (hw t ht).1
   have hwG : ∀ t ∈ Icc 0 T, inclusion _ hs1 (w t : 𝐇[n, m] s) = G t :=
-    fun t ht => (hw t ht).2
+    fun t ht ↦ (hw t ht).2
   have h0T : (0 : ℝ) ∈ Icc 0 T := left_mem_Icc.2 hT.le
   have hR0 : 0 ≤ R := (norm_nonneg _).trans (hwR 0 h0T)
   have hw0 : w 0 = u₀ := Subtype.ext (inclusion_injective hs1 (by
@@ -198,45 +198,45 @@ theorem exists_classical_of_isQuasiSolution (hs : (n : ℝ) / 2 + 1 < s) :
     filter_upwards [hu.1.2.2, ae_restrict_mem measurableSet_Ioc] with t ht htI
     exact Subtype.ext (inclusion_injective hs1
       ((hwG t (Ioc_subset_Icc_self htI)).trans ((hGdef t).trans ht.symm)))
-  have hl2 : ContinuousOn (fun t => l2emb n m hs (w t)) (Icc 0 T) := by
+  have hl2 : ContinuousOn (fun t ↦ l2emb n m hs (w t)) (Icc 0 T) := by
     refine ((inclusion (St m) (E := Sp n) hs10).continuous.comp_continuousOn hG).congr
-      fun t ht => ?_
+      fun t ht ↦ ?_
     rw [Function.comp_apply, ← hwG t ht, BesselPotentialSpace.inclusion_inclusion, l2emb_apply]
   -- interpolation: `w` is continuous into `H^{s'}`, `n/2 + 1 < s' < s`
   obtain ⟨s', hs's, hs'1, hrt⟩ : ∃ s' : ℝ, s' < s ∧ (n : ℝ) / 2 + 1 < s' ∧ s - 1 ≤ s' :=
     ⟨max (s - 1 / 2) (((n : ℝ) / 2 + 1 + s) / 2), max_lt (by linarith) (by linarith),
       lt_max_of_lt_right (by linarith), le_max_of_le_left (by linarith)⟩
   have hr' : (n : ℝ) / 2 < s' - 1 := by linarith
-  have hw' : ContinuousOn (fun τ => inclusion _ hs's.le (w τ : 𝐇[n, m] s)) (Icc 0 T) :=
-    continuousOn_inclusion_of_bounded (w := fun τ => (w τ : 𝐇[n, m] s)) hrt hs's
-      (M := R) (fun τ hτ => hwR τ hτ) (hG.congr fun τ hτ => hwG τ hτ)
+  have hw' : ContinuousOn (fun τ ↦ inclusion _ hs's.le (w τ : 𝐇[n, m] s)) (Icc 0 T) :=
+    continuousOn_inclusion_of_bounded (w := fun τ ↦ (w τ : 𝐇[n, m] s)) hrt hs's
+      (M := R) (fun τ hτ ↦ hwR τ hτ) (hG.congr fun τ hτ ↦ hwG τ hτ)
   -- hence `Σₖ Aₖ(w)∂ₖw` is continuous into `H^{s'−1}`
   have hq1 : s' - 1 ≤ s' := by linarith
   have hq2 : s' - 1 + 1 ≤ s' := by linarith
   obtain ⟨Q, hQdef⟩ : ∃ Q : 𝐇[n, m] s' → 𝐇[n, m] (s' - 1),
-      ∀ v, Q v = quasiOp a hr' hq1 v (inclusion _ hq2 v) := ⟨_, fun _ => rfl⟩
+      ∀ v, Q v = quasiOp a hr' hq1 v (inclusion _ hq2 v) := ⟨_, fun _ ↦ rfl⟩
   have hQc : Continuous Q := by
-    have : Continuous fun v : 𝐇[n, m] s' => quasiOp a hr' hq1 v (inclusion _ hq2 v) := by
+    have : Continuous fun v : 𝐇[n, m] s' ↦ quasiOp a hr' hq1 v (inclusion _ hq2 v) := by
       simp only [quasiOp_apply]
       exact ((opConst a (s' - 1)).continuous.comp (inclusion (St m) (E := Sp n) hq2).continuous).add
         ((opVar a hr' hq1).continuous.clm_apply (inclusion (St m) (E := Sp n) hq2).continuous)
-    exact this.congr fun v => (hQdef v).symm
+    exact this.congr fun v ↦ (hQdef v).symm
   have hQw : ∀ τ, pointwise n m hr' (Q (inclusion _ hs's.le (w τ : 𝐇[n, m] s)))
-      = classicalOp a (pointwise n m hs0 (w τ : 𝐇[n, m] s)) := fun τ => by
+      = classicalOp a (pointwise n m hs0 (w τ : 𝐇[n, m] s)) := fun τ ↦ by
     have hv := mem_realSubmodule.1 (w τ).2
     rw [hQdef]
     exact pointwise_quasiOp_eq a hs hr' hq1 (hv.inclusion _) ((hv.inclusion _).inclusion _)
       (pointwise_incl _ _ _ _)
       (by rw [pointwise_incl _ (by linarith), pointwise_incl _ hs0])
   have hgc : ∀ x i, ContinuousOn
-      (fun τ => classicalOp a (pointwise n m hs0 (w τ : 𝐇[n, m] s)) x i) (Icc 0 T) :=
-    fun x i => ((pointwiseCLM hr' x i).continuous.comp_continuousOn
-      (hQc.comp_continuousOn hw')).congr fun τ _ => by
+      (fun τ ↦ classicalOp a (pointwise n m hs0 (w τ : 𝐇[n, m] s)) x i) (Icc 0 T) :=
+    fun x i ↦ ((pointwiseCLM hr' x i).continuous.comp_continuousOn
+      (hQc.comp_continuousOn hw')).congr fun τ _ ↦ by
         simp only [Function.comp_apply, pointwiseCLM_apply, hQw]
   -- the pointwise values and the primitive identity
-  have hφc : ∀ x i, ContinuousOn (fun t => pointwise n m hs0 (w t : 𝐇[n, m] s) x i)
-      (Icc 0 T) := fun x i =>
-    ((pointwiseCLM hr1 x i).continuous.comp_continuousOn hG).congr fun t ht => by
+  have hφc : ∀ x i, ContinuousOn (fun t ↦ pointwise n m hs0 (w t : 𝐇[n, m] s) x i)
+      (Icc 0 T) := fun x i ↦
+    ((pointwiseCLM hr1 x i).continuous.comp_continuousOn hG).congr fun t ht ↦ by
       simp only [Function.comp_apply, pointwiseCLM_apply, ← hwG t ht, pointwise_incl hr1 hs0 hs1]
   have hφ : ∀ x i, ∀ t ∈ Icc 0 T, pointwise n m hs0 (w t : 𝐇[n, m] s) x i =
       pointwise n m hs0 (u₀ : 𝐇[n, m] s) x i -
@@ -264,15 +264,15 @@ theorem exists_classical_of_isQuasiSolution (hs : (n : ℝ) / 2 + 1 < s) :
     have := norm_drift_self_le a hs hC₀ hC₁ hD (hwR τ hτ)
     calc C * ‖drift a hs (w τ) (w τ)‖ ≤ C * ((C₀ + C₁) * R * (1 + R)) := by gcongr
       _ = C * (C₀ + C₁) * R * (1 + R) := by ring
-  refine ⟨w, hwu, hw0, hwR, hl2, ⟨fun x => continuousOn_pi.2 fun i => hφc x i,
-    fun t ht x => ⟨(contDiff_pointwise hs (w t : 𝐇[n, m] s)).differentiable one_ne_zero x,
-      hasDerivAt_pi.2 fun i => hasDerivAt_of_eq_sub_integral (hgc x i) (hφ x i) ht⟩⟩,
-    fun t ht x i => ?_⟩
+  refine ⟨w, hwu, hw0, hwR, hl2, ⟨fun x ↦ continuousOn_pi.2 fun i ↦ hφc x i,
+    fun t ht x ↦ ⟨(contDiff_pointwise hs (w t : 𝐇[n, m] s)).differentiable one_ne_zero x,
+      hasDerivAt_pi.2 fun i ↦ hasDerivAt_of_eq_sub_integral (hgc x i) (hφ x i) ht⟩⟩,
+    fun t ht x i ↦ ?_⟩
   rw [hφ x i t ht, sub_sub_cancel_left, abs_neg]
   have hb := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := t)
     (C := C * (C₀ + C₁) * R * (1 + R))
-    (f := fun τ => classicalOp a (pointwise n m hs0 (w τ : 𝐇[n, m] s)) x i)
-    (fun τ hτ => by
+    (f := fun τ ↦ classicalOp a (pointwise n m hs0 (w τ : 𝐇[n, m] s)) x i)
+    (fun τ hτ ↦ by
       rw [uIoc_of_le ht.1] at hτ
       exact hgb τ ⟨hτ.1.le, hτ.2.trans ht.2⟩ x i)
   rw [sub_zero, abs_of_nonneg ht.1, Real.norm_eq_abs] at hb
@@ -284,7 +284,7 @@ theorem isQuasiSolution_of_classical (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} (hT 
     {w : ℝ → 𝐇ᵣ[n, m] s} (hw : AEStronglyMeasurable w (volume.restrict (Ioc 0 T)))
     {R : ℝ} (hR : ∀ t ∈ Icc 0 T, ‖w t‖ ≤ R)
     (hcl : IsClassicalSolution a T
-      (fun t => pointwise n m (half_lt_of_half_add_one_lt hs) (w t : 𝐇[n, m] s))) :
+      (fun t ↦ pointwise n m (half_lt_of_half_add_one_lt hs) (w t : 𝐇[n, m] s))) :
     IsQuasiSolution a hs (w 0) T w := by
   have hr1 : (n : ℝ) / 2 < s - 1 := by linarith
   have hs0 := half_lt_of_half_add_one_lt hs
@@ -292,9 +292,9 @@ theorem isQuasiSolution_of_classical (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} (hT 
     isFiniteMeasure_restrict.2 measure_Ioc_lt_top.ne
   have hRae : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)), ‖w t‖ ≤ R :=
     (ae_restrict_iff' measurableSet_Ioc).2
-      (ae_of_all _ fun t ht => hR t (Ioc_subset_Icc_self ht))
+      (ae_of_all _ fun t ht ↦ hR t (Ioc_subset_Icc_self ht))
   obtain ⟨C₀, C₁, hC₀, hC₁, hD⟩ := exists_norm_drift_le a hs (m := m)
-  have hF : linRhs a hs w 0 w = fun τ => drift a hs (w τ) (w τ) :=
+  have hF : linRhs a hs w 0 w = fun τ ↦ drift a hs (w τ) (w τ) :=
     funext (linRhs_zero a hs w w)
   have hFi : IntegrableOn (linRhs a hs w 0 w) (Ioc 0 T) := by
     rw [hF]
@@ -305,11 +305,11 @@ theorem isQuasiSolution_of_classical (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} (hT 
     exact (hD _ _).trans (mul_le_mul (by gcongr) ht (norm_nonneg _) (by positivity))
   refine ⟨⟨MemLp.of_bound hw R hRae, hFi, ?_⟩, R, hRae⟩
   rw [ae_restrict_iff' measurableSet_Ioc]
-  refine ae_of_all _ fun t ht => ?_
+  refine ae_of_all _ fun t ht ↦ ?_
   have hFt : IntervalIntegrable (linRhs a hs w 0 w) volume 0 t :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le ht.1.le).2
       (hFi.mono_set (Ioc_subset_Ioc_right ht.2))
-  have hreal : ∀ τ, linRhs a hs w 0 w τ ∈ realSubmodule (Sp n) (s - 1) (Fin m) := fun τ => by
+  have hreal : ∀ τ, linRhs a hs w 0 w τ ∈ realSubmodule (Sp n) (s - 1) (Fin m) := fun τ ↦ by
     rw [linRhs_zero]; exact isReal_drift a hs _ _
   have hr : inclusion _ (s' := s - 1) (by linarith) (w 0 : 𝐇[n, m] s)
       - ∫ τ in (0 : ℝ)..t, linRhs a hs w 0 w τ ∈ realSubmodule (Sp n) (s - 1) (Fin m) :=
@@ -322,16 +322,16 @@ theorem isQuasiSolution_of_classical (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} (hT 
   rw [map_sub, ← hcomm]
   simp only [pointwiseCLM_apply]
   rw [pointwise_incl _ hs0, pointwise_incl _ hs0]
-  have hcont : ContinuousOn (fun τ => pointwise n m hs0 (w τ : 𝐇[n, m] s) x i)
+  have hcont : ContinuousOn (fun τ ↦ pointwise n m hs0 (w τ : 𝐇[n, m] s) x i)
       (Icc 0 t) :=
     ((continuous_apply i).comp_continuousOn (hcl.1 x)).mono (Icc_subset_Icc le_rfl ht.2)
-  have hder : ∀ τ ∈ Ioo 0 t, HasDerivAt (fun τ => pointwise n m hs0 (w τ : 𝐇[n, m] s) x i)
+  have hder : ∀ τ ∈ Ioo 0 t, HasDerivAt (fun τ ↦ pointwise n m hs0 (w τ : 𝐇[n, m] s) x i)
       (-(pointwise n m hr1 (linRhs a hs w 0 w τ) x i)) τ := by
     intro τ hτ
     have h := hasDerivAt_pi.1 (hcl.2 τ ⟨hτ.1, hτ.2.trans_le ht.2⟩ x).2 i
     rw [linRhs_zero, pointwise_drift a hs hr1]
     simpa using h
-  have hint : IntervalIntegrable (fun τ => pointwiseCLM hr1 x i (linRhs a hs w 0 w τ)) volume 0 t :=
+  have hint : IntervalIntegrable (fun τ ↦ pointwiseCLM hr1 x i (linRhs a hs w 0 w τ)) volume 0 t :=
     ⟨(pointwiseCLM hr1 x i).integrable_comp hFt.1, (pointwiseCLM hr1 x i).integrable_comp hFt.2⟩
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht.1.le hcont hder hint.neg
   simp only [intervalIntegral.integral_neg] at hftc
@@ -347,9 +347,9 @@ theorem quasilinear_classicalWellPosed (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ)
       ∃ w : ℝ → 𝐇ᵣ[n, m] s,
         IsQuasiSolution a hs u₀ T w ∧ AEStronglyMeasurable w (volume.restrict (Ioc 0 T)) ∧
         w 0 = u₀ ∧ (∀ t ∈ Icc 0 T, ‖w t‖ ≤ 2 * ‖u₀‖ + 1) ∧
-        ContinuousOn (fun t => l2emb n m hs (w t)) (Icc 0 T) ∧
+        ContinuousOn (fun t ↦ l2emb n m hs (w t)) (Icc 0 T) ∧
         IsClassicalSolution a T
-          (fun t => pointwise n m (half_lt_of_half_add_one_lt hs) (w t : 𝐇[n, m] s)) ∧
+          (fun t ↦ pointwise n m (half_lt_of_half_add_one_lt hs) (w t : 𝐇[n, m] s)) ∧
         (∀ t ∈ Icc 0 T, ∀ x i,
           |pointwise n m (half_lt_of_half_add_one_lt hs) (w t : 𝐇[n, m] s) x i -
             pointwise n m (half_lt_of_half_add_one_lt hs) (u₀ : 𝐇[n, m] s) x i| ≤
@@ -357,12 +357,12 @@ theorem quasilinear_classicalWellPosed (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ)
         ∀ w' : ℝ → 𝐇ᵣ[n, m] s, AEStronglyMeasurable w' (volume.restrict (Ioc 0 T)) →
           (∃ R, ∀ t ∈ Icc 0 T, ‖w' t‖ ≤ R) → w' 0 = u₀ →
           IsClassicalSolution a T
-            (fun t => pointwise n m (half_lt_of_half_add_one_lt hs) (w' t : 𝐇[n, m] s)) →
+            (fun t ↦ pointwise n m (half_lt_of_half_add_one_lt hs) (w' t : 𝐇[n, m] s)) →
           ∀ t ∈ Icc 0 T, w' t = w t := by
   obtain ⟨c, hc, hlwp⟩ := quasilinear_localWellPosed a hn hm hs
   obtain ⟨K₀, hK₀, hcl⟩ := exists_classical_of_isQuasiSolution a hs (m := m)
   have hs0 := half_lt_of_half_add_one_lt hs
-  refine ⟨c, 4 * K₀, hc, by positivity, fun u₀ T hT hTc => ?_⟩
+  refine ⟨c, 4 * K₀, hc, by positivity, fun u₀ T hT hTc ↦ ?_⟩
   obtain ⟨u, hu, hum, hub, -, -⟩ := hlwp u₀
   have hu' : IsQuasiSolution a hs u₀ T u := IsQuasiSolution.mono a hs hTc hu
   obtain ⟨w, hwu, hw0, hwR, hwc, hwcl, hwb⟩ :=
@@ -374,8 +374,8 @@ theorem quasilinear_classicalWellPosed (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ)
     filter_upwards [hwu] with t ht
     rw [ht]
     exact hub t
-  refine ⟨w, hwq, hwm, hw0, hwR, hwc, hwcl, fun t ht x i => ?_,
-    fun w' hw'm ⟨R', hR'⟩ hw'0 hw'cl t ht => ?_⟩
+  refine ⟨w, hwq, hwm, hw0, hwR, hwc, hwcl, fun t ht x i ↦ ?_,
+    fun w' hw'm ⟨R', hR'⟩ hw'0 hw'cl t ht ↦ ?_⟩
   · -- `R(1 + R) ≤ 4(1 + ‖u₀‖)²` for `R = 2‖u₀‖ + 1`
     have hα := norm_nonneg u₀
     have h1 : (2 * ‖u₀‖ + 1) * (1 + (2 * ‖u₀‖ + 1)) ≤ 4 * (1 + ‖u₀‖) ^ 2 := by nlinarith
@@ -392,7 +392,7 @@ theorem quasilinear_classicalWellPosed (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ)
     have hpt : ∀ x i, pointwise n m hs0 (w' t : 𝐇[n, m] s) x i
         = pointwise n m hs0 (w t : 𝐇[n, m] s) x i := by
       intro x i
-      have hcont : ContinuousOn (fun τ => (pointwise n m hs0 (w' τ : 𝐇[n, m] s) x i,
+      have hcont : ContinuousOn (fun τ ↦ (pointwise n m hs0 (w' τ : 𝐇[n, m] s) x i,
           pointwise n m hs0 (w τ : 𝐇[n, m] s) x i)) (Icc 0 T) :=
         ((continuous_apply i).comp_continuousOn (hw'cl.1 x)).prodMk
           ((continuous_apply i).comp_continuousOn (hwcl.1 x))
@@ -400,7 +400,7 @@ theorem quasilinear_classicalWellPosed (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ)
       filter_upwards [hae] with τ hτ
       rw [mem_diagonal_iff, hτ]
     exact Subtype.ext (pointwise_injective hs0 (mem_realSubmodule.1 (w' t).2)
-      (mem_realSubmodule.1 (w t).2) (funext fun x => funext fun i => hpt x i))
+      (mem_realSubmodule.1 (w t).2) (funext fun x ↦ funext fun i ↦ hpt x i))
 
 end HyperbolicEquations.Quasilinear
 

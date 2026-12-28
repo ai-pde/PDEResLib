@@ -25,10 +25,10 @@ variable {d : ℕ}
 
 /-! ### Product integrals on the cube -/
 
-/-- `vol (Fin d)` equals `Measure.pi fun _ : Fin d => (volume : Measure ℝ).restrict (Ico (0 : ℝ)
+/-- `vol (Fin d)` equals `Measure.pi fun _ : Fin d ↦ (volume : Measure ℝ).restrict (Ico (0 : ℝ)
 1)`. -/
 theorem vol_eq_pi :
-    vol (Fin d) = Measure.pi fun _ : Fin d => (volume : Measure ℝ).restrict (Ico (0 : ℝ) 1) := by
+    vol (Fin d) = Measure.pi fun _ : Fin d ↦ (volume : Measure ℝ).restrict (Ico (0 : ℝ) 1) := by
   rw [vol, cube, volume_pi, Measure.restrict_pi_pi]
 
 /-- `∫_{[0,1)^d} ∏ᵢ gᵢ(xᵢ) dx = ∏ᵢ ∫₀¹ gᵢ`. -/
@@ -41,7 +41,7 @@ theorem integral_cube_prod (g : Fin d → ℝ → ℝ) :
 theorem prod_ite_one (c : ℝ) (j : Fin d) : (∏ i : Fin d, if i = j then 1 else c) = c ^ (d - 1) := by
   rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ j)]
   simp only [if_true, one_mul]
-  rw [Finset.prod_congr rfl fun i hi => if_neg (Finset.ne_of_mem_erase hi), Finset.prod_const,
+  rw [Finset.prod_congr rfl fun i hi ↦ if_neg (Finset.ne_of_mem_erase hi), Finset.prod_const,
     Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_univ, Fintype.card_fin]
 
 /-! ### One-dimensional factors -/
@@ -59,8 +59,8 @@ theorem integral_Ico_eq_integral_Icc (g : ℝ → ℝ) :
 theorem integral_Icc_comp_pbump_sub (φ : ℝ → ℝ) (c : ℝ) (G : ℝ → ℝ) :
     ∫ t in Icc (0 : ℝ) 1, G (pbump μ φ (t - c)) = ∫ t in Icc (0 : ℝ) 1, G (pbump μ φ t) := by
   rw [setIntegral_Icc_eq_intervalIntegral, setIntegral_Icc_eq_intervalIntegral,
-    intervalIntegral.integral_comp_sub_right (fun t => G (pbump μ φ t)) c]
-  have hper : Function.Periodic (fun t => G (pbump μ φ t)) 1 := (pbump.periodic μ φ).comp G
+    intervalIntegral.integral_comp_sub_right (fun t ↦ G (pbump μ φ t)) c]
+  have hper : Function.Periodic (fun t ↦ G (pbump μ φ t)) 1 := (pbump.periodic μ φ).comp G
   have := hper.intervalIntegral_add_eq (0 - c) 0
   rw [zero_add] at this
   rw [← this]
@@ -98,7 +98,7 @@ theorem integral_pipe (hd : 2 ≤ d) (hμ : 2 ≤ μ) (j : Fin d) :
     haveI : Nontrivial (Fin d) := Fin.nontrivial_iff_two_le.2 hd
     exact exists_ne j
   refine Finset.prod_eq_zero (Finset.mem_univ i) ?_
-  have := integral_Ico_pipeFactor P hμ j i (G := fun t => t) continuous_id rfl
+  have := integral_Ico_pipeFactor P hμ j i (G := fun t ↦ t) continuous_id rfl
   rw [this, if_neg hi]
   simp [P.integral_eq_zero]
 
@@ -107,10 +107,10 @@ theorem integral_pipe_sq (hμ : 2 ≤ μ) (j : Fin d) :
     ∫ x, pipe P μ j x ^ 2 ∂(vol (Fin d)) = (μ⁻¹) ^ (d - 1) := by
   unfold pipe
   simp_rw [← Finset.prod_pow]
-  rw [integral_cube_prod (fun i t => pipeFactor P μ j i t ^ 2)]
+  rw [integral_cube_prod (fun i t ↦ pipeFactor P μ j i t ^ 2)]
   have : ∀ i, ∫ t in Ico (0 : ℝ) 1, pipeFactor P μ j i t ^ 2 = if i = j then 1 else μ⁻¹ := by
     intro i
-    rw [integral_Ico_pipeFactor P hμ j i (G := fun t => t ^ 2) (continuous_pow 2) (by simp)]
+    rw [integral_Ico_pipeFactor P hμ j i (G := fun t ↦ t ^ 2) (continuous_pow 2) (by simp)]
     by_cases hij : i = j <;> simp [hij, P.integral_sq_eq_one]
   simp_rw [this]
   exact prod_ite_one _ j
@@ -122,14 +122,14 @@ theorem integral_abs_pipe_rpow (hμ : 2 ≤ μ) (j : Fin d) {r : ℝ} (hr : 0 < 
   have hprod : ∀ x : Fin d → ℝ, |∏ i, pipeFactor P μ j i (x i)| ^ r
       = ∏ i, |pipeFactor P μ j i (x i)| ^ r := by
     intro x
-    rw [Finset.abs_prod, Real.finsetProd_rpow _ _ fun i _ => abs_nonneg _]
+    rw [Finset.abs_prod, Real.finsetProd_rpow _ _ fun i _ ↦ abs_nonneg _]
   simp_rw [hprod]
-  rw [integral_cube_prod (fun i t => |pipeFactor P μ j i t| ^ r)]
+  rw [integral_cube_prod (fun i t ↦ |pipeFactor P μ j i t| ^ r)]
   have : ∀ i, ∫ t in Ico (0 : ℝ) 1, |pipeFactor P μ j i t| ^ r
       = if i = j then 1 else μ⁻¹ * ∫ s, |P.φ s| ^ r := by
     intro i
-    rw [integral_Ico_pipeFactor P hμ j i (G := fun t => |t| ^ r)
-      (continuous_abs.rpow_const fun _ => Or.inr hr.le) (by simp [Real.zero_rpow hr.ne'])]
+    rw [integral_Ico_pipeFactor P hμ j i (G := fun t ↦ |t| ^ r)
+      (continuous_abs.rpow_const fun _ ↦ Or.inr hr.le) (by simp [Real.zero_rpow hr.ne'])]
     by_cases hij : i = j <;> simp [hij, Real.one_rpow]
   simp_rw [this]
   exact prod_ite_one _ j
@@ -153,8 +153,8 @@ theorem integral_field_apply (hd : 2 ≤ d) (hμ : 2 ≤ μ) (j i : Fin d) :
     ∫ x, mikadoField P b μ j x i ∂(vol (Fin d)) = 0 := by
   unfold mikadoField
   simp only [Pi.smul_apply, smul_eq_mul]
-  have : (fun x => μ ^ b * pipe P μ j x * unitVec j i)
-      = fun x => (μ ^ b * unitVec j i) * pipe P μ j x := by funext x; ring
+  have : (fun x ↦ μ ^ b * pipe P μ j x * unitVec j i)
+      = fun x ↦ (μ ^ b * unitVec j i) * pipe P μ j x := by funext x; ring
   rw [this, integral_const_mul, integral_pipe P hd hμ j, mul_zero]
 
 /-- **`∫ Θ^j_μ W^j_μ = eⱼ`** when `a + b = d − 1`. -/
@@ -164,8 +164,8 @@ theorem integral_density_mul_field (hμ : 2 ≤ μ) (hab : a + b = d - 1) (hd : 
   have hμ0 : 0 < μ := by linarith
   unfold mikadoDensity mikadoField
   simp only [Pi.smul_apply, smul_eq_mul]
-  have : (fun x => μ ^ a * pipe P μ j x * (μ ^ b * pipe P μ j x * unitVec j i))
-      = fun x => (μ ^ a * μ ^ b * unitVec j i) * pipe P μ j x ^ 2 := by funext x; ring
+  have : (fun x ↦ μ ^ a * pipe P μ j x * (μ ^ b * pipe P μ j x * unitVec j i))
+      = fun x ↦ (μ ^ a * μ ^ b * unitVec j i) * pipe P μ j x ^ 2 := by funext x; ring
   rw [this, integral_const_mul, integral_pipe_sq P hμ j, ← Real.rpow_add hμ0, hab]
   have hcast : ((d : ℝ) - 1) = ((d - 1 : ℕ) : ℝ) := by
     rw [Nat.cast_sub hd]; simp
@@ -187,7 +187,7 @@ theorem eLpNorm_density (hμ : 2 ≤ μ) (j : Fin d) {r : ℝ} (hr : 1 ≤ r) :
   simp_rw [hint]
   rw [integral_const_mul, integral_abs_pipe_rpow P hμ j hr0]
   have hc0 : 0 ≤ μ⁻¹ * ∫ s, |P.φ s| ^ r :=
-    mul_nonneg (inv_nonneg.2 hμ0.le) (integral_nonneg fun s => Real.rpow_nonneg (abs_nonneg _) _)
+    mul_nonneg (inv_nonneg.2 hμ0.le) (integral_nonneg fun s ↦ Real.rpow_nonneg (abs_nonneg _) _)
   rw [ENNReal.ofReal_rpow_of_nonneg (mul_nonneg (Real.rpow_nonneg hμ0.le _) (pow_nonneg hc0 _))
     (by positivity)]
   congr 1
@@ -197,16 +197,16 @@ theorem eLpNorm_density (hμ : 2 ≤ μ) (j : Fin d) {r : ℝ} (hr : 1 ≤ r) :
 
 /-- `‖W^j_μ · eⱼ‖_{L^r} = μ^b (μ⁻¹ ‖φ‖_{L^r}^r)^{(d−1)/r}`; the other components vanish. -/
 theorem eLpNorm_field_apply (hμ : 2 ≤ μ) (j i : Fin d) {r : ℝ} (hr : 1 ≤ r) :
-    eLpNorm (fun x => mikadoField P b μ j x i) (ENNReal.ofReal r) (vol (Fin d))
+    eLpNorm (fun x ↦ mikadoField P b μ j x i) (ENNReal.ofReal r) (vol (Fin d))
       = if i = j then ENNReal.ofReal (μ ^ b * (μ⁻¹ * ∫ s, |P.φ s| ^ r) ^ ((d - 1 : ℕ) / r))
         else 0 := by
   split_ifs with hij
   · subst hij
-    have : (fun x => mikadoField P b μ i x i) = mikadoDensity P b μ i := by
+    have : (fun x ↦ mikadoField P b μ i x i) = mikadoDensity P b μ i := by
       funext x; simp [mikadoField, mikadoDensity]
     rw [this]
     exact eLpNorm_density P hμ i hr
-  · have : (fun x => mikadoField P b μ j x i) = fun _ => 0 := by
+  · have : (fun x ↦ mikadoField P b μ j x i) = fun _ ↦ 0 := by
       funext x; simp [mikadoField, hij]
     rw [this]
     simp

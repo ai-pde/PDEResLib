@@ -95,17 +95,17 @@ variable {d : ℕ}
 structure HasFiniteMomentumTransfer (K : CollisionKernel d) : Prop where
   /-- `K.ang` is measurable. -/
   measurable_ang : Measurable K.ang
-  /-- For every `e : Vel d`, if the norm of `e` equals one, then `(fun σ : sphere (0 : Vel d) 1 =>
+  /-- For every `e : Vel d`, if the norm of `e` equals one, then `(fun σ : sphere (0 : Vel d) 1 ↦
   K.ang ⟪e, σ⟫ * (1 - ⟪e, σ⟫))` is integrable with respect to `sphereMeasure d`. -/
   integrable : ∀ e : Vel d, ‖e‖ = 1 →
-    Integrable (fun σ : sphere (0 : Vel d) 1 => K.ang ⟪e, σ⟫ * (1 - ⟪e, σ⟫)) (sphereMeasure d)
+    Integrable (fun σ : sphere (0 : Vel d) 1 ↦ K.ang ⟪e, σ⟫ * (1 - ⟪e, σ⟫)) (sphereMeasure d)
 
 /-- The **angular truncation** `B_ε = B 1_{θ > ε}` of a collision kernel (AMUXY 2008 JFA §4,
 `b_δ = χ(|θ| > δ) b`): the angular part `b` is replaced by
-`angularTruncation (fun _ t => b t) ε 0`, i.e. `b(t) 1_{arccos t > ε}`. -/
+`angularTruncation (fun _ t ↦ b t) ε 0`, i.e. `b(t) 1_{arccos t > ε}`. -/
 def CollisionKernel.angularTruncation (K : CollisionKernel d) (ε : ℝ) : CollisionKernel d where
   kin := K.kin
-  ang := Boltzmann.angularTruncation (fun _ t => K.ang t) ε 0
+  ang := Boltzmann.angularTruncation (fun _ t ↦ K.ang t) ε 0
   kin_nonneg := K.kin_nonneg
   ang_nonneg t := by
     unfold Boltzmann.angularTruncation
@@ -116,13 +116,13 @@ def CollisionKernel.angularTruncation (K : CollisionKernel d) (ε : ℝ) : Colli
 cancellation lemma) of the kernel `B(r, t) = Φ(r) b(t)`. -/
 theorem CollisionKernel.angularTruncation_B (K : CollisionKernel d) (ε : ℝ) (z σ : Vel d) :
     (K.angularTruncation ε).B z σ =
-      Boltzmann.angularTruncation (fun r t => K.kin r * K.ang t) ε ‖z‖ (⟪z, σ⟫ / ‖z‖) := by
+      Boltzmann.angularTruncation (fun r t ↦ K.kin r * K.ang t) ε ‖z‖ (⟪z, σ⟫ / ‖z‖) := by
   simp only [CollisionKernel.B, CollisionKernel.angularTruncation, Boltzmann.angularTruncation]
   split_ifs <;> simp
 
-/-- If `K.ang` is measurable, then `fun σ : sphere (0 : Vel d) 1 => K.B z σ` is measurable. -/
+/-- If `K.ang` is measurable, then `fun σ : sphere (0 : Vel d) 1 ↦ K.B z σ` is measurable. -/
 theorem measurable_B_sphere (K : CollisionKernel d) (hb : Measurable K.ang) (z : Vel d) :
-    Measurable fun σ : sphere (0 : Vel d) 1 => K.B z σ :=
+    Measurable fun σ : sphere (0 : Vel d) 1 ↦ K.B z σ :=
   measurable_const.mul
     (hb.comp ((continuous_const.inner continuous_subtype_val).measurable.div_const _))
 
@@ -174,10 +174,10 @@ namespace HasFiniteMomentumTransfer
 variable {K : CollisionKernel d} (hK : HasFiniteMomentumTransfer K)
 include hK
 
-/-- `(fun σ : sphere (0 : Vel d) 1 => K.ang (⟪z, σ⟫ / ‖z‖) * (1 - ⟪z, σ⟫ / ‖z‖))` is integrable
+/-- `(fun σ : sphere (0 : Vel d) 1 ↦ K.ang (⟪z, σ⟫ / ‖z‖) * (1 - ⟪z, σ⟫ / ‖z‖))` is integrable
 with respect to `sphereMeasure d`. -/
 theorem integrable_ang_mul (z : Vel d) :
-    Integrable (fun σ : sphere (0 : Vel d) 1 =>
+    Integrable (fun σ : sphere (0 : Vel d) 1 ↦
       K.ang (⟪z, σ⟫ / ‖z‖) * (1 - ⟪z, σ⟫ / ‖z‖)) (sphereMeasure d) := by
   rcases eq_or_ne z 0 with rfl | hz
   · simp only [inner_zero_left, zero_div, sub_zero, mul_one]
@@ -189,10 +189,10 @@ theorem integrable_ang_mul (z : Vel d) :
 theorem integrable_B_smul {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (z : Vel d)
     {G : sphere (0 : Vel d) 1 → F} (hG : AEStronglyMeasurable G (sphereMeasure d)) (C : ℝ)
     (hle : ∀ σ : sphere (0 : Vel d) 1, ‖G σ‖ ≤ C * (1 - ⟪z, σ⟫ / ‖z‖)) :
-    Integrable (fun σ : sphere (0 : Vel d) 1 => K.B z σ • G σ) (sphereMeasure d) := by
+    Integrable (fun σ : sphere (0 : Vel d) 1 ↦ K.B z σ • G σ) (sphereMeasure d) := by
   refine Integrable.mono' ((hK.integrable_ang_mul z).const_mul (K.kin ‖z‖ * C))
     ((measurable_B_sphere K hK.measurable_ang z).aestronglyMeasurable.smul hG)
-    (ae_of_all _ fun σ => ?_)
+    (ae_of_all _ fun σ ↦ ?_)
   rw [norm_smul, Real.norm_of_nonneg (K.B_nonneg _ _)]
   calc K.B z σ * ‖G σ‖ ≤ K.B z σ * (C * (1 - ⟪z, σ⟫ / ‖z‖)) :=
         mul_le_mul_of_nonneg_left (hle σ) (K.B_nonneg _ _)
@@ -201,25 +201,25 @@ theorem integrable_B_smul {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- The integrand of the localized momentum transfer is integrable. -/
 theorem integrable_momentumTransfer_integrand (z : Vel d) :
-    Integrable (fun σ : sphere (0 : Vel d) 1 =>
+    Integrable (fun σ : sphere (0 : Vel d) 1 ↦
       if ‖postVelStar z 0 σ‖ ≤ 1 then K.B z σ * (1 - ⟪z, σ⟫ / ‖z‖) else 0)
       (sphereMeasure d) := by
-  have h := hK.integrable_B_smul z (G := fun σ : sphere (0 : Vel d) 1 =>
+  have h := hK.integrable_B_smul z (G := fun σ : sphere (0 : Vel d) 1 ↦
     if ‖postVelStar z 0 σ‖ ≤ 1 then 1 - ⟪z, σ⟫ / ‖z‖ else 0)
     (Measurable.ite (measurableSet_le (by fun_prop) measurable_const)
-      (by fun_prop) measurable_const).aestronglyMeasurable 1 (fun σ => by
+      (by fun_prop) measurable_const).aestronglyMeasurable 1 (fun σ ↦ by
         have h0 := one_sub_inner_div_norm_nonneg z (norm_eq_of_mem_sphere σ)
         split_ifs <;> simp [abs_of_nonneg h0, h0])
-  refine h.congr (ae_of_all _ fun σ => ?_)
+  refine h.congr (ae_of_all _ fun σ ↦ ?_)
   simp only [smul_eq_mul]
   split_ifs <;> simp
 
 /-- The integrand of `remainderWeight` is integrable. -/
 theorem integrable_remainderWeight_integrand (z : Vel d) :
-    Integrable (fun σ : sphere (0 : Vel d) 1 => K.B z σ * min (‖postVelStar z 0 σ‖ ^ 2) 1)
+    Integrable (fun σ : sphere (0 : Vel d) 1 ↦ K.B z σ * min (‖postVelStar z 0 σ‖ ^ 2) 1)
       (sphereMeasure d) :=
-  hK.integrable_B_smul z (G := fun σ : sphere (0 : Vel d) 1 => min (‖postVelStar z 0 σ‖ ^ 2) 1)
-    (by fun_prop) (‖z‖ ^ 2 / 2) fun σ => by
+  hK.integrable_B_smul z (G := fun σ : sphere (0 : Vel d) 1 ↦ min (‖postVelStar z 0 σ‖ ^ 2) 1)
+    (by fun_prop) (‖z‖ ^ 2 / 2) fun σ ↦ by
       rw [Real.norm_of_nonneg (le_min (by positivity) zero_le_one)]
       refine (min_le_left _ _).trans_eq ?_
       rw [norm_postVelStar_zero_sq_eq z (norm_eq_of_mem_sphere σ)]
@@ -229,7 +229,7 @@ end HasFiniteMomentumTransfer
 
 /-- `remainderWeight K z` is nonnegative. -/
 theorem remainderWeight_nonneg (K : CollisionKernel d) (z : Vel d) : 0 ≤ remainderWeight K z :=
-  integral_nonneg fun _ => mul_nonneg (K.B_nonneg _ _) (le_min (by positivity) zero_le_one)
+  integral_nonneg fun _ ↦ mul_nonneg (K.B_nonneg _ _) (le_min (by positivity) zero_le_one)
 
 /-! ### The second-order Taylor bound -/
 
@@ -242,9 +242,9 @@ theorem norm_sub_sub_ite_fderiv_le {φ : Vel d → E} (hφ : Differentiable ℝ 
   split_ifs with h
   · have hmin : min (‖y - x‖ ^ 2) 1 = ‖y - x‖ * ‖y - x‖ := by
       rw [min_eq_left (pow_le_one₀ (norm_nonneg _) h), sq]
-    have hψ : ∀ z ∈ segment ℝ x y, HasFDerivWithinAt (fun z => φ z - fderiv ℝ φ x z)
+    have hψ : ∀ z ∈ segment ℝ x y, HasFDerivWithinAt (fun z ↦ φ z - fderiv ℝ φ x z)
         (fderiv ℝ φ z - fderiv ℝ φ x) (segment ℝ x y) z :=
-      fun z _ => ((hφ z).hasFDerivAt.sub (fderiv ℝ φ x).hasFDerivAt).hasFDerivWithinAt
+      fun z _ ↦ ((hφ z).hasFDerivAt.sub (fderiv ℝ φ x).hasFDerivAt).hasFDerivWithinAt
     have hb : ∀ z ∈ segment ℝ x y, ‖fderiv ℝ φ z - fderiv ℝ φ x‖ ≤ L * ‖y - x‖ := by
       intro z hz
       calc ‖fderiv ℝ φ z - fderiv ℝ φ x‖ ≤ L * ‖z - x‖ := by
@@ -271,35 +271,35 @@ theorem norm_sub_sub_ite_fderiv_le {φ : Vel d → E} (hφ : Differentiable ℝ 
 `∫ B(z, σ) 1_{p(|v′−v|)} (v′ − v) dσ = −½ (∫ B(z, σ) 1_{p(|v′−v|)} (1 − ⟪ẑ, σ⟫) dσ) z`,
 with `v′ − v = −z⁻` (the case `ψ = 1_p` of `integral_mul_smul_postVelStar_zero_eq`). -/
 theorem integral_ite_B_smul_neg_postVelStar_eq (K : CollisionKernel d) (z : Vel d)
-    (p : ℝ → Prop) [DecidablePred p] (hint : Integrable (fun σ : sphere (0 : Vel d) 1 =>
+    (p : ℝ → Prop) [DecidablePred p] (hint : Integrable (fun σ : sphere (0 : Vel d) 1 ↦
       if p ‖postVelStar z 0 σ‖ then K.B z σ else 0) (sphereMeasure d)) :
     ∫ σ : sphere (0 : Vel d) 1, (if p ‖postVelStar z 0 σ‖ then K.B z σ else 0) •
       (-postVelStar z 0 σ) ∂(sphereMeasure d) =
       (-(1 / 2 : ℝ) * ∫ σ : sphere (0 : Vel d) 1,
         (if p ‖postVelStar z 0 σ‖ then K.B z σ * (1 - ⟪z, σ⟫ / ‖z‖) else 0)
           ∂(sphereMeasure d)) • z := by
-  set ψ : ℝ → ℝ := fun x => if p x then 1 else 0
+  set ψ : ℝ → ℝ := fun x ↦ if p x then 1 else 0
   have hB : ∀ σ : sphere (0 : Vel d) 1, (if p ‖postVelStar z 0 σ‖ then K.B z σ else 0) =
-      K.kin ‖z‖ * K.ang (⟪z, σ⟫ / ‖z‖) * ψ ‖postVelStar z 0 σ‖ := fun σ => by
+      K.kin ‖z‖ * K.ang (⟪z, σ⟫ / ‖z‖) * ψ ‖postVelStar z 0 σ‖ := fun σ ↦ by
     simp only [ψ, CollisionKernel.B]
     split_ifs <;> ring
-  have hint' : Integrable (fun σ : sphere (0 : Vel d) 1 =>
+  have hint' : Integrable (fun σ : sphere (0 : Vel d) 1 ↦
       (K.kin ‖z‖ * K.ang (⟪z, σ⟫ / ‖z‖) * ψ ‖postVelStar z 0 σ‖) • postVelStar z 0 σ)
       (sphereMeasure d) :=
     (hint.congr (ae_of_all _ hB)).smul_bdd ‖z‖ (by fun_prop)
-      (ae_of_all _ fun σ => norm_postVelStar_zero_le z (norm_eq_of_mem_sphere σ))
-  have h := integral_mul_smul_postVelStar_zero_eq z (fun t => K.kin ‖z‖ * K.ang t) ψ hint'
-  rw [integral_congr_ae (ae_of_all _ fun σ => by rw [hB σ, smul_neg]), integral_neg, h,
+      (ae_of_all _ fun σ ↦ norm_postVelStar_zero_le z (norm_eq_of_mem_sphere σ))
+  have h := integral_mul_smul_postVelStar_zero_eq z (fun t ↦ K.kin ‖z‖ * K.ang t) ψ hint'
+  rw [integral_congr_ae (ae_of_all _ fun σ ↦ by rw [hB σ, smul_neg]), integral_neg, h,
     ← neg_smul, ← integral_const_mul, ← integral_neg]
   congr 1
-  refine integral_congr_ae (ae_of_all _ fun σ => ?_)
+  refine integral_congr_ae (ae_of_all _ fun σ ↦ ?_)
   simp only [ψ, CollisionKernel.B]
   split_ifs <;> ring
 
 /-- **Azimuthal symmetry**: when `σ ↦ B(z, σ) 1_{|z⁻| ≤ 1}` is integrable (e.g. under Grad's
 cutoff), `∫ B(z, σ) 1_{|v′−v| ≤ 1} (v′ − v) dσ = M(z)`, with `v′ − v = −z⁻`. -/
 theorem integral_indicator_B_smul_postVel_sub_eq (K : CollisionKernel d)
-    (z : Vel d) (hint : Integrable (fun σ : sphere (0 : Vel d) 1 =>
+    (z : Vel d) (hint : Integrable (fun σ : sphere (0 : Vel d) 1 ↦
       if ‖postVelStar z 0 σ‖ ≤ 1 then K.B z σ else 0) (sphereMeasure d)) :
     ∫ σ : sphere (0 : Vel d) 1, (if ‖postVelStar z 0 σ‖ ≤ 1 then K.B z σ else 0) •
       (-postVelStar z 0 σ) ∂(sphereMeasure d) = momentumTransfer K z :=
@@ -312,28 +312,28 @@ continuous `φ` and any linear map `L`,
 `∫ B (φ(v′) − φ(v)) dσ = ∫ B (φ(v′) − φ(v) − L(v′ − v) 1_{|v′−v| ≤ 1}) dσ + L(M(v − v⋆))`. -/
 theorem integral_B_smul_sub_eq [CompleteSpace E] (K : CollisionKernel d) {φ : Vel d → E}
     (hφ : Continuous φ) (L : Vel d →L[ℝ] E) (v vs : Vel d)
-    (hint : Integrable (fun σ : sphere (0 : Vel d) 1 => K.B (v - vs) σ) (sphereMeasure d)) :
+    (hint : Integrable (fun σ : sphere (0 : Vel d) 1 ↦ K.B (v - vs) σ) (sphereMeasure d)) :
     ∫ σ : sphere (0 : Vel d) 1, K.B (v - vs) σ • (φ (postVel v vs σ) - φ v) ∂(sphereMeasure d) =
       (∫ σ : sphere (0 : Vel d) 1, K.B (v - vs) σ • (φ (postVel v vs σ) - φ v -
         if ‖postVel v vs σ - v‖ ≤ 1 then L (postVel v vs σ - v) else 0) ∂(sphereMeasure d)) +
       L (momentumTransfer K (v - vs)) := by
   set z := v - vs
-  have hX : Continuous fun σ : sphere (0 : Vel d) 1 => φ (postVel v vs σ) - φ v := by fun_prop
+  have hX : Continuous fun σ : sphere (0 : Vel d) 1 ↦ φ (postVel v vs σ) - φ v := by fun_prop
   obtain ⟨C, hC⟩ := (isCompact_univ.image hX).isBounded.exists_norm_le
-  have h1 : Integrable (fun σ : sphere (0 : Vel d) 1 =>
+  have h1 : Integrable (fun σ : sphere (0 : Vel d) 1 ↦
       K.B z σ • (φ (postVel v vs σ) - φ v)) (sphereMeasure d) :=
-    hint.smul_bdd C hX.aestronglyMeasurable (ae_of_all _ fun σ => hC _ (mem_image_of_mem _ trivial))
+    hint.smul_bdd C hX.aestronglyMeasurable (ae_of_all _ fun σ ↦ hC _ (mem_image_of_mem _ trivial))
   have hS : MeasurableSet {σ : sphere (0 : Vel d) 1 | ‖postVelStar z 0 σ‖ ≤ 1} :=
     measurableSet_le (by fun_prop) measurable_const
-  have hind : Integrable (fun σ : sphere (0 : Vel d) 1 =>
+  have hind : Integrable (fun σ : sphere (0 : Vel d) 1 ↦
       if ‖postVelStar z 0 σ‖ ≤ 1 then K.B z σ else 0) (sphereMeasure d) :=
-    (hint.indicator hS).congr (ae_of_all _ fun σ => by simp [Set.indicator_apply])
-  have h2 : Integrable (fun σ : sphere (0 : Vel d) 1 =>
+    (hint.indicator hS).congr (ae_of_all _ fun σ ↦ by simp [Set.indicator_apply])
+  have h2 : Integrable (fun σ : sphere (0 : Vel d) 1 ↦
       (if ‖postVelStar z 0 σ‖ ≤ 1 then K.B z σ else 0) • (-postVelStar z 0 σ))
       (sphereMeasure d) :=
-    hind.smul_bdd ‖z‖ (by fun_prop) (ae_of_all _ fun σ => by
+    hind.smul_bdd ‖z‖ (by fun_prop) (ae_of_all _ fun σ ↦ by
       rw [norm_neg]; exact norm_postVelStar_zero_le z (norm_eq_of_mem_sphere σ))
-  have hw : ∀ σ : Vel d, postVel v vs σ - v = -postVelStar z 0 σ := fun σ =>
+  have hw : ∀ σ : Vel d, postVel v vs σ - v = -postVelStar z 0 σ := fun σ ↦
     postVel_sub_self_eq_neg v vs σ
   have hsplit : ∀ σ : sphere (0 : Vel d) 1, K.B z σ • (φ (postVel v vs σ) - φ v -
       if ‖postVel v vs σ - v‖ ≤ 1 then L (postVel v vs σ - v) else 0) =
@@ -349,7 +349,7 @@ theorem integral_B_smul_sub_eq [CompleteSpace E] (K : CollisionKernel d) {φ : V
 
 /-- `σ ↦ B(z, σ)` is integrable under Grad's cutoff. -/
 theorem Cutoff.IsGradCutoff.integrable_B {K : CollisionKernel d} (hK : Cutoff.IsGradCutoff K)
-    (z : Vel d) : Integrable (fun σ : sphere (0 : Vel d) 1 => K.B z σ) (sphereMeasure d) := by
+    (z : Vel d) : Integrable (fun σ : sphere (0 : Vel d) 1 ↦ K.B z σ) (sphereMeasure d) := by
   refine Integrable.const_mul ?_ (K.kin ‖z‖)
   rcases eq_or_ne z 0 with rfl | hz
   · simp only [inner_zero_left, zero_div]
@@ -363,10 +363,10 @@ for every `v, v⋆`). -/
 theorem weakCollision_eq_cutoff_weakCollision [CompleteSpace E] {K : CollisionKernel d}
     (hK : Cutoff.IsGradCutoff K) {φ : Vel d → E} (hφ : Continuous φ) (f g : Vel d → ℝ) :
     weakCollision K f g φ = Cutoff.weakCollision K f g φ := by
-  refine integral_congr_ae (ae_of_all _ fun v => integral_congr_ae (ae_of_all _ fun vs => ?_))
+  refine integral_congr_ae (ae_of_all _ fun v ↦ integral_congr_ae (ae_of_all _ fun vs ↦ ?_))
   have h : ∀ σ : sphere (0 : Vel d) 1, (K.B (v - vs) σ * f vs * g v) •
       (φ (postVel v vs σ) - φ v) = (f vs * g v) • (K.B (v - vs) σ • (φ (postVel v vs σ) - φ v)) :=
-    fun σ => by rw [smul_smul]; ring_nf
+    fun σ ↦ by rw [smul_smul]; ring_nf
   simp only
   rw [integral_congr_ae (ae_of_all _ h), integral_smul,
     integral_B_smul_sub_eq K hφ (fderiv ℝ φ v) v vs (hK.integrable_B _)]
@@ -412,7 +412,7 @@ theorem isGradCutoff_angularTruncation (hK : HasFiniteMomentumTransfer K) {ε : 
     refine Integrable.mono' ((hK.integrable e he).const_mul (1 - cos ε)⁻¹)
       ((K.measurable_angularTruncation_ang hK.measurable_ang ε).comp
         (continuous_const.inner continuous_subtype_val).measurable).aestronglyMeasurable
-      (ae_of_all _ fun σ => ?_)
+      (ae_of_all _ fun σ ↦ ?_)
     have hσ := norm_eq_of_mem_sphere σ
     have h1 : |⟪e, (σ : Vel d)⟫| ≤ 1 :=
       (abs_real_inner_le_norm _ _).trans (by rw [he, hσ, one_mul])
@@ -427,7 +427,7 @@ theorem isGradCutoff_angularTruncation (hK : HasFiniteMomentumTransfer K) {ε : 
     · simp only [norm_zero]
       exact mul_nonneg (inv_nonneg.2 hc.le)
         (mul_nonneg (K.ang_nonneg _) (by linarith [(abs_le.1 h1).2]))
-  · refine (integrable_zero _ _ (sphereMeasure d)).congr (ae_of_all _ fun σ => ?_)
+  · refine (integrable_zero _ _ (sphereMeasure d)).congr (ae_of_all _ fun σ ↦ ?_)
     simp only [angularTruncation, Boltzmann.angularTruncation]
     rw [if_neg (not_lt.2 ((arccos_le_pi _).trans hεπ))]
     rfl
@@ -443,7 +443,7 @@ theorem HasFiniteMomentumTransfer.angularTruncation {K : CollisionKernel d}
     (((K.measurable_angularTruncation_ang hK.measurable_ang ε).comp
       (continuous_const.inner continuous_subtype_val).measurable).mul
         (by fun_prop)).aestronglyMeasurable
-    (ae_of_all _ fun σ => by
+    (ae_of_all _ fun σ ↦ by
       have h1 : |⟪e, (σ : Vel d)⟫| ≤ 1 :=
         (abs_real_inner_le_norm _ _).trans (by rw [he, norm_eq_of_mem_sphere σ, one_mul])
       have h0 : 0 ≤ 1 - ⟪e, (σ : Vel d)⟫ := by linarith [(abs_le.1 h1).2]
@@ -456,42 +456,42 @@ theorem HasFiniteMomentumTransfer.angularTruncation {K : CollisionKernel d}
 : Vel d) 1 => K.B (q.1.1 - q.1.2) q.2` is measurable. -/
 private theorem measurable_B_triple (K : CollisionKernel d) (hk : Measurable K.kin)
     (hb : Measurable K.ang) :
-    Measurable fun q : (Vel d × Vel d) × sphere (0 : Vel d) 1 => K.B (q.1.1 - q.1.2) q.2 :=
+    Measurable fun q : (Vel d × Vel d) × sphere (0 : Vel d) 1 ↦ K.B (q.1.1 - q.1.2) q.2 :=
   K.measurable_B_comp hk hb ((measurable_fst.comp measurable_fst).sub
     (measurable_snd.comp measurable_fst)) (measurable_subtype_coe.comp measurable_snd)
 
 
 /-- Assume `K.kin` is measurable, `K.ang` is measurable, `φ` is continuous, and the Fréchet
-derivative of `φ` is continuous. Then `fun q : (Vel d × Vel d) × sphere (0 : Vel d) 1 =>
+derivative of `φ` is continuous. Then `fun q : (Vel d × Vel d) × sphere (0 : Vel d) 1 ↦
 angularRemainder K φ q.1.1 q.1.2 q.2` is strongly measurable. -/
 theorem stronglyMeasurable_angularRemainder (K : CollisionKernel d) (hk : Measurable K.kin)
     (hb : Measurable K.ang) {φ : Vel d → E} (hφ : Continuous φ)
     (hφ' : Continuous (fderiv ℝ φ)) :
-    StronglyMeasurable fun q : (Vel d × Vel d) × sphere (0 : Vel d) 1 =>
+    StronglyMeasurable fun q : (Vel d × Vel d) × sphere (0 : Vel d) 1 ↦
       angularRemainder K φ q.1.1 q.1.2 q.2 := by
   unfold angularRemainder
   refine (measurable_B_triple K hk hb).stronglyMeasurable.smul
-    (((by fun_prop : Continuous fun q : (Vel d × Vel d) × sphere (0 : Vel d) 1 =>
+    (((by fun_prop : Continuous fun q : (Vel d × Vel d) × sphere (0 : Vel d) 1 ↦
       φ (postVel q.1.1 q.1.2 q.2) - φ q.1.1).stronglyMeasurable).sub ?_)
   exact StronglyMeasurable.ite (measurableSet_le (by fun_prop) measurable_const)
-    (by fun_prop : Continuous fun q : (Vel d × Vel d) × sphere (0 : Vel d) 1 =>
+    (by fun_prop : Continuous fun q : (Vel d × Vel d) × sphere (0 : Vel d) 1 ↦
       fderiv ℝ φ q.1.1 (postVel q.1.1 q.1.2 q.2 - q.1.1)).stronglyMeasurable
     stronglyMeasurable_const
 
 /-- The scalar coefficient of `M(z)`. -/
 private theorem measurable_momentumTransfer_coeff (K : CollisionKernel d) (hk : Measurable K.kin)
     (hb : Measurable K.ang) :
-    Measurable fun z : Vel d => ∫ σ : sphere (0 : Vel d) 1,
+    Measurable fun z : Vel d ↦ ∫ σ : sphere (0 : Vel d) 1,
       (if ‖postVelStar z 0 σ‖ ≤ 1 then K.B z σ * (1 - ⟪z, σ⟫ / ‖z‖) else 0)
         ∂(sphereMeasure d) := by
-  refine (StronglyMeasurable.integral_prod_right' (f := fun q : Vel d × sphere (0 : Vel d) 1 =>
+  refine (StronglyMeasurable.integral_prod_right' (f := fun q : Vel d × sphere (0 : Vel d) 1 ↦
     if ‖postVelStar q.1 0 q.2‖ ≤ 1 then K.B q.1 q.2 * (1 - ⟪q.1, q.2⟫ / ‖q.1‖) else 0)
     ?_).measurable
   exact (Measurable.ite (measurableSet_le (by fun_prop : Continuous fun q : Vel d ×
-      sphere (0 : Vel d) 1 => ‖postVelStar q.1 0 q.2‖).measurable measurable_const)
+      sphere (0 : Vel d) 1 ↦ ‖postVelStar q.1 0 q.2‖).measurable measurable_const)
     ((K.measurable_B_comp hk hb measurable_fst
       (measurable_subtype_coe.comp measurable_snd)).mul (measurable_const.sub
-      ((by fun_prop : Continuous fun q : Vel d × sphere (0 : Vel d) 1 =>
+      ((by fun_prop : Continuous fun q : Vel d × sphere (0 : Vel d) 1 ↦
         ⟪q.1, (q.2 : Vel d)⟫).measurable.div measurable_fst.norm)))
     measurable_const).stronglyMeasurable
 
@@ -504,11 +504,11 @@ theorem measurable_momentumTransfer (K : CollisionKernel d) (hk : Measurable K.k
 /-- If `K.kin` is measurable and `K.ang` is measurable, then `remainderWeight K` is measurable. -/
 theorem measurable_remainderWeight (K : CollisionKernel d) (hk : Measurable K.kin)
     (hb : Measurable K.ang) : Measurable (remainderWeight K) :=
-  (StronglyMeasurable.integral_prod_right' (f := fun q : Vel d × sphere (0 : Vel d) 1 =>
+  (StronglyMeasurable.integral_prod_right' (f := fun q : Vel d × sphere (0 : Vel d) 1 ↦
     K.B q.1 q.2 * min (‖postVelStar q.1 0 q.2‖ ^ 2) 1)
     (((K.measurable_B_comp hk hb measurable_fst
       (measurable_subtype_coe.comp measurable_snd)).mul
-      (by fun_prop : Continuous fun q : Vel d × sphere (0 : Vel d) 1 =>
+      (by fun_prop : Continuous fun q : Vel d × sphere (0 : Vel d) 1 ↦
         min (‖postVelStar q.1 0 q.2‖ ^ 2) 1).measurable).stronglyMeasurable)).measurable
 
 /-! ### Bounds on the angular remainder and the momentum transfer -/
@@ -539,17 +539,17 @@ bounded with Lipschitz derivative. -/
 theorem HasFiniteMomentumTransfer.integrable_angularRemainder (hK : HasFiniteMomentumTransfer K)
     (hφ : Differentiable ℝ φ) (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀) (hφ₂ : LipschitzWith L (fderiv ℝ φ))
     (v vs : Vel d) :
-    Integrable (fun σ => angularRemainder K φ v vs σ) (sphereMeasure d) := by
+    Integrable (fun σ ↦ angularRemainder K φ v vs σ) (sphereMeasure d) := by
   have hc : Continuous φ := hφ.continuous
-  refine hK.integrable_B_smul (v - vs) (G := fun σ : sphere (0 : Vel d) 1 =>
+  refine hK.integrable_B_smul (v - vs) (G := fun σ : sphere (0 : Vel d) 1 ↦
     φ (postVel v vs σ) - φ v -
       if ‖postVel v vs σ - v‖ ≤ 1 then fderiv ℝ φ v (postVel v vs σ - v) else 0) ?_
-    (max (L : ℝ) (2 * C₀) * (‖v - vs‖ ^ 2 / 2)) fun σ => ?_
-  · exact ((by fun_prop : Continuous fun σ : sphere (0 : Vel d) 1 =>
+    (max (L : ℝ) (2 * C₀) * (‖v - vs‖ ^ 2 / 2)) fun σ ↦ ?_
+  · exact ((by fun_prop : Continuous fun σ : sphere (0 : Vel d) 1 ↦
       φ (postVel v vs σ) - φ v).stronglyMeasurable.sub (StronglyMeasurable.ite
-        (measurableSet_le (by fun_prop : Continuous fun σ : sphere (0 : Vel d) 1 =>
+        (measurableSet_le (by fun_prop : Continuous fun σ : sphere (0 : Vel d) 1 ↦
           ‖postVel v vs σ - v‖).measurable measurable_const)
-        (by fun_prop : Continuous fun σ : sphere (0 : Vel d) 1 =>
+        (by fun_prop : Continuous fun σ : sphere (0 : Vel d) 1 ↦
           fderiv ℝ φ v (postVel v vs σ - v)).stronglyMeasurable
         stronglyMeasurable_const)).aestronglyMeasurable
   · refine (norm_sub_sub_ite_fderiv_le hφ hφ₀ hφ₂ v (postVel v vs σ)).trans ?_
@@ -570,7 +570,7 @@ theorem norm_integral_angularRemainder_le (hK : HasFiniteMomentumTransfer K)
       max (L : ℝ) (2 * C₀) * remainderWeight K (v - vs) := by
   rw [remainderWeight, ← integral_const_mul]
   exact norm_integral_le_of_norm_le ((hK.integrable_remainderWeight_integrand _).const_mul _)
-    (ae_of_all _ fun σ => (norm_angularRemainder_le hφ hφ₀ hφ₂ v vs σ).trans
+    (ae_of_all _ fun σ ↦ (norm_angularRemainder_le hφ hφ₀ hφ₂ v vs σ).trans
       (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (hle _ _)
         (le_min (by positivity) zero_le_one)) max_nonneg_of_lipschitz))
 
@@ -595,7 +595,7 @@ theorem norm_momentumTransfer_le (hK : HasFiniteMomentumTransfer K)
       (if ‖postVelStar z 0 σ‖ ≤ 1 then K.B z σ * (1 - ⟪z, σ⟫ / ‖z‖) else 0) ∂(sphereMeasure d) := by
     rw [abs_of_nonneg (integral_nonneg (momentumTransfer_integrand_nonneg K' z))]
     refine integral_mono (hK'.integrable_momentumTransfer_integrand z)
-      (hK.integrable_momentumTransfer_integrand z) fun σ => ?_
+      (hK.integrable_momentumTransfer_integrand z) fun σ ↦ ?_
     split_ifs
     exacts [mul_le_mul_of_nonneg_right (hle _ _)
       (one_sub_inner_div_norm_nonneg z (norm_eq_of_mem_sphere σ)), le_rfl]
@@ -604,7 +604,7 @@ theorem norm_momentumTransfer_le (hK : HasFiniteMomentumTransfer K)
       ≤ ‖z‖⁻¹ * remainderWeight K z := by
     rw [remainderWeight, ← integral_const_mul, ← integral_const_mul]
     refine integral_mono ((hK.integrable_momentumTransfer_integrand z).const_mul _)
-      ((hK.integrable_remainderWeight_integrand z).const_mul _) fun σ => ?_
+      ((hK.integrable_remainderWeight_integrand z).const_mul _) fun σ ↦ ?_
     have hσ := norm_eq_of_mem_sphere σ
     simp only
     split_ifs with hc
@@ -651,7 +651,7 @@ theorem eventually_angularRemainder_angularTruncation_eq (K : CollisionKernel d)
     simp only [angularRemainder, CollisionKernel.B]
     rw [hε]
     rfl
-  · refine Eventually.of_forall fun ε => ?_
+  · refine Eventually.of_forall fun ε ↦ ?_
     simp [angularRemainder, postVel_eq_self_of_inner_div_norm_eq_one hσ heq]
 
 /-- Eventually along `𝓝[>] (0 : ℝ)` in the variable `ε`, `if ‖postVelStar z 0 σ‖ ≤ 1 then
@@ -669,47 +669,47 @@ theorem eventually_momentumTransfer_integrand_angularTruncation_eq (K : Collisio
     simp only [CollisionKernel.B]
     rw [hε]
     rfl
-  · refine Eventually.of_forall fun ε => ?_
+  · refine Eventually.of_forall fun ε ↦ ?_
     simp [heq]
 
-/-- If `HasFiniteMomentumTransfer K`, then the map `fun ε => momentumTransfer (K.angularTruncation
+/-- If `HasFiniteMomentumTransfer K`, then the map `fun ε ↦ momentumTransfer (K.angularTruncation
 ε) z` converges to `momentumTransfer K z` along `𝓝[>] 0`. -/
 theorem tendsto_momentumTransfer_angularTruncation {K : CollisionKernel d}
     (hK : HasFiniteMomentumTransfer K) (z : Vel d) :
-    Tendsto (fun ε => momentumTransfer (K.angularTruncation ε) z) (𝓝[>] 0)
+    Tendsto (fun ε ↦ momentumTransfer (K.angularTruncation ε) z) (𝓝[>] 0)
       (𝓝 (momentumTransfer K z)) := by
   refine (tendsto_const_nhds.mul (tendsto_integral_filter_of_dominated_convergence _
-    (Eventually.of_forall fun ε =>
+    (Eventually.of_forall fun ε ↦
       ((hK.angularTruncation ε).integrable_momentumTransfer_integrand z).aestronglyMeasurable)
-    (Eventually.of_forall fun ε => ae_of_all _ fun σ => ?_)
-    (hK.integrable_momentumTransfer_integrand z) (ae_of_all _ fun σ =>
+    (Eventually.of_forall fun ε ↦ ae_of_all _ fun σ ↦ ?_)
+    (hK.integrable_momentumTransfer_integrand z) (ae_of_all _ fun σ ↦
       tendsto_const_nhds.congr' ((eventually_momentumTransfer_integrand_angularTruncation_eq K
-        z σ).mono fun ε h => h.symm)))).smul_const z
+        z σ).mono fun ε h ↦ h.symm)))).smul_const z
   rw [Real.norm_of_nonneg (momentumTransfer_integrand_nonneg _ z σ)]
   split_ifs
   exacts [mul_le_mul_of_nonneg_right (K.angularTruncation_B_le ε _ _)
     (one_sub_inner_div_norm_nonneg z (norm_eq_of_mem_sphere σ)), le_rfl]
 
 /-- Assume `HasFiniteMomentumTransfer K`, `φ` is differentiable, `∀ v, ‖φ v‖ ≤ C₀`, and `fderiv ℝ
-φ` is Lipschitz with constant `L`. Then `(fun ε => ∫ σ, angularRemainder (K.angularTruncation ε) φ
+φ` is Lipschitz with constant `L`. Then `(fun ε ↦ ∫ σ, angularRemainder (K.angularTruncation ε) φ
 v vs σ ∂(sphereMeasure d))` converges to `(∫ σ, angularRemainder K φ v vs σ ∂(sphereMeasure d))`
 along `𝓝[>] 0`. -/
 theorem tendsto_integral_angularRemainder_angularTruncation [CompleteSpace E]
     {K : CollisionKernel d} (hK : HasFiniteMomentumTransfer K) {φ : Vel d → E}
     (hφ : Differentiable ℝ φ) {C₀ : ℝ} (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀) {L : ℝ≥0}
     (hφ₂ : LipschitzWith L (fderiv ℝ φ)) (v vs : Vel d) :
-    Tendsto (fun ε => ∫ σ, angularRemainder (K.angularTruncation ε) φ v vs σ ∂(sphereMeasure d))
+    Tendsto (fun ε ↦ ∫ σ, angularRemainder (K.angularTruncation ε) φ v vs σ ∂(sphereMeasure d))
       (𝓝[>] 0) (𝓝 (∫ σ, angularRemainder K φ v vs σ ∂(sphereMeasure d))) :=
   tendsto_integral_filter_of_dominated_convergence _
-    (Eventually.of_forall fun ε =>
+    (Eventually.of_forall fun ε ↦
       ((hK.angularTruncation ε).integrable_angularRemainder hφ hφ₀ hφ₂ v vs).aestronglyMeasurable)
-    (Eventually.of_forall fun ε => ae_of_all _ fun σ =>
+    (Eventually.of_forall fun ε ↦ ae_of_all _ fun σ ↦
       (norm_angularRemainder_le hφ hφ₀ hφ₂ v vs σ).trans (mul_le_mul_of_nonneg_left
         (mul_le_mul_of_nonneg_right (K.angularTruncation_B_le ε _ _)
           (le_min (by positivity) zero_le_one)) max_nonneg_of_lipschitz))
     ((hK.integrable_remainderWeight_integrand (v - vs)).const_mul _)
-    (ae_of_all _ fun σ => tendsto_const_nhds.congr'
-      ((eventually_angularRemainder_angularTruncation_eq K φ v vs σ).mono fun ε h => h.symm))
+    (ae_of_all _ fun σ ↦ tendsto_const_nhds.congr'
+      ((eventually_angularRemainder_angularTruncation_eq K φ v vs σ).mono fun ε h ↦ h.symm))
 
 /-! ### The truncation theorem -/
 
@@ -782,7 +782,7 @@ private theorem integrable_weakIntegrand (hK : HasFiniteMomentumTransfer K)
     (hk' : Measurable K'.kin) (hf : AEMeasurable f) (hg : AEMeasurable g)
     (hφ : Differentiable ℝ φ) (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀) (hφ₁ : ∀ v, ‖fderiv ℝ φ v‖ ≤ C₁)
     (hφ₂ : LipschitzWith L (fderiv ℝ φ))
-    (hfg : Integrable (fun p : Vel d × Vel d =>
+    (hfg : Integrable (fun p : Vel d × Vel d ↦
       f p.2 * g p.1 * ((1 + ‖p.1 - p.2‖⁻¹) * remainderWeight K (p.1 - p.2)))) :
     Integrable (weakIntegrand K' f g φ) ((volume : Measure (Vel d)).prod volume) :=
   (hfg.norm.const_mul _).mono' (aestronglyMeasurable_weakIntegrand hk' hK'.measurable_ang hf hg
@@ -807,27 +807,27 @@ theorem tendsto_weakCollision_angularTruncation (hK : HasFiniteMomentumTransfer 
     (hk : Measurable K.kin) (hf : AEMeasurable f) (hg : AEMeasurable g)
     (hφ : Differentiable ℝ φ) (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀) (hφ₁ : ∀ v, ‖fderiv ℝ φ v‖ ≤ C₁)
     (hφ₂ : LipschitzWith L (fderiv ℝ φ))
-    (hfg : Integrable (fun p : Vel d × Vel d =>
+    (hfg : Integrable (fun p : Vel d × Vel d ↦
       f p.2 * g p.1 * ((1 + ‖p.1 - p.2‖⁻¹) * remainderWeight K (p.1 - p.2)))) :
-    Tendsto (fun ε => Cutoff.weakCollision (K.angularTruncation ε) f g φ) (𝓝[>] 0)
+    Tendsto (fun ε ↦ Cutoff.weakCollision (K.angularTruncation ε) f g φ) (𝓝[>] 0)
       (𝓝 (weakCollision K f g φ)) := by
   have hint : ∀ ε, Integrable (weakIntegrand (K.angularTruncation ε) f g φ)
-      ((volume : Measure (Vel d)).prod volume) := fun ε =>
+      ((volume : Measure (Vel d)).prod volume) := fun ε ↦
     integrable_weakIntegrand hK (hK.angularTruncation ε) (K.angularTruncation_B_le ε) hk hf hg
       hφ hφ₀ hφ₁ hφ₂ hfg
   rw [weakCollision_eq_integral_weakIntegrand
-    (integrable_weakIntegrand hK hK (fun _ _ => le_rfl) hk hf hg hφ hφ₀ hφ₁ hφ₂ hfg)]
-  have heq : (fun ε => ∫ p, weakIntegrand (K.angularTruncation ε) f g φ p
+    (integrable_weakIntegrand hK hK (fun _ _ ↦ le_rfl) hk hf hg hφ hφ₀ hφ₁ hφ₂ hfg)]
+  have heq : (fun ε ↦ ∫ p, weakIntegrand (K.angularTruncation ε) f g φ p
       ∂(volume : Measure (Vel d)).prod volume) =ᶠ[𝓝[>] 0]
-      fun ε => Cutoff.weakCollision (K.angularTruncation ε) f g φ := by
+      fun ε ↦ Cutoff.weakCollision (K.angularTruncation ε) f g φ := by
     filter_upwards [self_mem_nhdsWithin] with ε hε
     rw [← weakCollision_eq_cutoff_weakCollision (K.isGradCutoff_angularTruncation hK hε)
       hφ.continuous, weakCollision_eq_integral_weakIntegrand (hint ε)]
   refine Tendsto.congr' heq (tendsto_integral_filter_of_dominated_convergence _
-    (Eventually.of_forall fun ε => (hint ε).aestronglyMeasurable)
-    (Eventually.of_forall fun ε => ae_of_all _ (norm_weakIntegrand_le hK
+    (Eventually.of_forall fun ε ↦ (hint ε).aestronglyMeasurable)
+    (Eventually.of_forall fun ε ↦ ae_of_all _ (norm_weakIntegrand_le hK
       (hK.angularTruncation ε) (K.angularTruncation_B_le ε) hφ hφ₀ hφ₁ hφ₂))
-    (hfg.norm.const_mul _) (ae_of_all _ fun p => ?_))
+    (hfg.norm.const_mul _) (ae_of_all _ fun p ↦ ?_))
   exact ((tendsto_integral_angularRemainder_angularTruncation hK hφ hφ₀ hφ₂ p.1 p.2).add
     (((fderiv ℝ φ p.1).continuous.tendsto _).comp
       (tendsto_momentumTransfer_angularTruncation hK _))).const_smul _
@@ -840,27 +840,27 @@ theorem CollisionKernel.exists_integral_ang_mul_one_sub_eq (K : CollisionKernel 
   by_cases h : ∃ z₀ : Vel d, z₀ ≠ 0
   · obtain ⟨z₀, hz₀⟩ := h
     refine ⟨∫ σ : sphere (0 : Vel d) 1, K.ang (⟪z₀, σ⟫ / ‖z₀‖) * (1 - ⟪z₀, σ⟫ / ‖z₀‖)
-      ∂(sphereMeasure d), integral_nonneg fun σ => mul_nonneg (K.ang_nonneg _)
-      (one_sub_inner_div_norm_nonneg z₀ (norm_eq_of_mem_sphere σ)), fun z hz => ?_⟩
+      ∂(sphereMeasure d), integral_nonneg fun σ ↦ mul_nonneg (K.ang_nonneg _)
+      (one_sub_inner_div_norm_nonneg z₀ (norm_eq_of_mem_sphere σ)), fun z hz ↦ ?_⟩
     simp only [inner_div_norm_eq_inner_inv_smul]
     exact PDEResLib.integral_toSphere_comp_inner_of_norm_eq
       ((norm_smul_inv_norm (𝕜 := ℝ) hz).trans (norm_smul_inv_norm (𝕜 := ℝ) hz₀).symm)
-      fun t => K.ang t * (1 - t)
+      fun t ↦ K.ang t * (1 - t)
   · simp only [not_exists, not_not] at h
-    exact ⟨0, le_rfl, fun z hz => absurd (h z) hz⟩
+    exact ⟨0, le_rfl, fun z hz ↦ absurd (h z) hz⟩
 
 omit [CompleteSpace E] in
 /-- Under finite momentum transfer, `w(z) ≤ c Φ(|z|) |z|²` with `c = c_b/2`. -/
 theorem HasFiniteMomentumTransfer.remainderWeight_le (hK : HasFiniteMomentumTransfer K) :
     ∃ c, 0 ≤ c ∧ ∀ z, remainderWeight K z ≤ c * (K.kin ‖z‖ * ‖z‖ ^ 2) := by
   obtain ⟨c, hc, hcz⟩ := K.exists_integral_ang_mul_one_sub_eq
-  refine ⟨c / 2, by positivity, fun z => ?_⟩
+  refine ⟨c / 2, by positivity, fun z ↦ ?_⟩
   rcases eq_or_ne z 0 with rfl | hz
   · simp [remainderWeight, postVelStar]
   calc remainderWeight K z ≤ ∫ σ : sphere (0 : Vel d) 1, K.kin ‖z‖ * ‖z‖ ^ 2 / 2 *
         (K.ang (⟪z, σ⟫ / ‖z‖) * (1 - ⟪z, σ⟫ / ‖z‖)) ∂(sphereMeasure d) := by
         refine integral_mono (hK.integrable_remainderWeight_integrand z)
-          ((hK.integrable_ang_mul z).const_mul _) fun σ => ?_
+          ((hK.integrable_ang_mul z).const_mul _) fun σ ↦ ?_
         refine (mul_le_mul_of_nonneg_left (min_le_left _ _) (K.B_nonneg _ _)).trans_eq ?_
         rw [norm_postVelStar_zero_sq_eq z (norm_eq_of_mem_sphere σ), CollisionKernel.B]
         ring
@@ -876,20 +876,20 @@ theorem tendsto_weakCollision_angularTruncation_of_integrable_kin_mul
     (hK : HasFiniteMomentumTransfer K) (hk : Measurable K.kin) (hf : AEMeasurable f)
     (hg : AEMeasurable g) (hφ : Differentiable ℝ φ) (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀)
     (hφ₁ : ∀ v, ‖fderiv ℝ φ v‖ ≤ C₁) (hφ₂ : LipschitzWith L (fderiv ℝ φ))
-    (hfg : Integrable (fun p : Vel d × Vel d =>
+    (hfg : Integrable (fun p : Vel d × Vel d ↦
       f p.2 * g p.1 * (K.kin ‖p.1 - p.2‖ * (‖p.1 - p.2‖ + ‖p.1 - p.2‖ ^ 2)))) :
-    Tendsto (fun ε => Cutoff.weakCollision (K.angularTruncation ε) f g φ) (𝓝[>] 0)
+    Tendsto (fun ε ↦ Cutoff.weakCollision (K.angularTruncation ε) f g φ) (𝓝[>] 0)
       (𝓝 (weakCollision K f g φ)) := by
   obtain ⟨c, hc, hw⟩ := hK.remainderWeight_le
   refine tendsto_weakCollision_angularTruncation hK hk hf hg hφ hφ₀ hφ₁ hφ₂ ?_
-  have hm : Measurable fun p : Vel d × Vel d => p.1 - p.2 := measurable_fst.sub measurable_snd
-  have hmeas : AEStronglyMeasurable (fun p : Vel d × Vel d =>
+  have hm : Measurable fun p : Vel d × Vel d ↦ p.1 - p.2 := measurable_fst.sub measurable_snd
+  have hmeas : AEStronglyMeasurable (fun p : Vel d × Vel d ↦
       f p.2 * g p.1 * ((1 + ‖p.1 - p.2‖⁻¹) * remainderWeight K (p.1 - p.2)))
       ((volume : Measure (Vel d)).prod volume) :=
     ((hf.comp_snd.mul hg.comp_fst).mul ((measurable_const.add hm.norm.inv).mul
       ((measurable_remainderWeight K hk hK.measurable_ang).comp hm)).aemeasurable)
       |>.aestronglyMeasurable
-  refine (hfg.norm.const_mul c).mono' hmeas (ae_of_all _ fun p => ?_)
+  refine (hfg.norm.const_mul c).mono' hmeas (ae_of_all _ fun p ↦ ?_)
   set z := p.1 - p.2
   have hw0 := remainderWeight_nonneg K z
   have key : (1 + ‖z‖⁻¹) * remainderWeight K z ≤ c * (K.kin ‖z‖ * (‖z‖ + ‖z‖ ^ 2)) := by

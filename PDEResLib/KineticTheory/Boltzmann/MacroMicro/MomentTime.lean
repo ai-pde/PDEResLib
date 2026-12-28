@@ -39,18 +39,18 @@ theorem ae_eq_moment_primitive_of_weak_tests {a b : ℝ}
   apply ae_eq_moment_primitive_of_dense_tests hS hq hw
   intro v hv η hη hηb
   let L := innerSL ℝ v
-  have hqv : IntegrableOn (fun t => L (q t)) (Ioo a b) := L.integrable_comp hq
-  have hwv : IntegrableOn (fun t => L (w t)) (Ioo a b) := L.integrable_comp hw
+  have hqv : IntegrableOn (fun t ↦ L (q t)) (Ioo a b) := L.integrable_comp hq
+  have hwv : IntegrableOn (fun t ↦ L (w t)) (Ioo a b) := L.integrable_comp hw
   have hη₁ : ContDiff ℝ 1 η := hη.of_le (by simp)
   have hdη : Continuous (deriv η) := (contDiff_one_iff_deriv.mp hη₁).2
-  have hi₁ : IntegrableOn (fun t => ⟪v, q t⟫ * deriv η t) (Ioo a b) :=
+  have hi₁ : IntegrableOn (fun t ↦ ⟪v, q t⟫ * deriv η t) (Ioo a b) :=
     hqv.mul_continuousOn_of_subset hdη.continuousOn measurableSet_Ioo isCompact_Icc
       Ioo_subset_Icc_self
-  have hi₂ : IntegrableOn (fun t => ⟪v, w t⟫ * η t) (Ioo a b) :=
+  have hi₂ : IntegrableOn (fun t ↦ ⟪v, w t⟫ * η t) (Ioo a b) :=
     hwv.mul_continuousOn_of_subset hη.continuous.continuousOn measurableSet_Ioo isCompact_Icc
       Ioo_subset_Icc_self
   have h := he v hv η hη hηb
-  have hi₁' : IntegrableOn (fun t => -(⟪v, q t⟫ * deriv η t)) (Ioo a b) := hi₁.neg
+  have hi₁' : IntegrableOn (fun t ↦ -(⟪v, q t⟫ * deriv η t)) (Ioo a b) := hi₁.neg
   rw [integral_sub hi₁' hi₂, integral_neg] at h
   linarith only [h]
 

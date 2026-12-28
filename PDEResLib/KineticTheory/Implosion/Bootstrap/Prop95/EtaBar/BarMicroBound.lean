@@ -49,10 +49,10 @@ theorem bar_micro_bound_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEst
       (∀ s, 0 ≤ s → H.X (2 * P.k) P.etaLow (W1hat s) < (B'.eps Q δ s) ^ (2 / 3 : ℝ)) →
       ∀ (T : ℝ) W1 Fm, H.IsSystemOn B' δ W1hat W1 Fm T → ∀ s ∈ Ioo 0 T,
       H.BootAt B' δ W1hat W1 Fm s →
-      ∃ D, HasDerivAt (fun τ => B'.YkNorm Wt τ P.ν (2 * P.k + 2) (etaBar B.r) (Fm τ) ^ 2) D s ∧
+      ∃ D, HasDerivAt (fun τ ↦ B'.YkNorm Wt τ P.ν (2 * P.k + 2) (etaBar B.r) (Fm τ) ^ 2) D s ∧
         D ≤ -2 * B'.YkInner Wt s P.ν (2 * P.k + 2) (etaBar B.r)
               (B'.projMicro s (freeTransport (B'.FM s (W1 s + H.A2 W1hat s)))) (Fm s) -
-            2 * B'.YkInner Wt s P.ν (2 * P.k + 2) (etaBar B.r) (B'.projMicro s fun X V =>
+            2 * B'.YkInner Wt s P.ν (2 * P.k + 2) (etaBar B.r) (B'.projMicro s fun X V ↦
               (2 * B'.dM s X V + B'.dMtilde s X V) * B'.FM s (W1 s + H.A2 W1hat s) X V)
               (Fm s) -
             5 * E.Cγ / 24 * ((B'.eps Q δ s)⁻¹ *

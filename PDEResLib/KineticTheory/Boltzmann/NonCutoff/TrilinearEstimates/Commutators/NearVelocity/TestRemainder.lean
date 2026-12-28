@@ -30,7 +30,7 @@ theorem AMUXY.JFA.eLpNorm_two_le_sobolev {s : ℝ} (hs : 0 ≤ s) (h : S) :
     eLpNorm h 2 volume ≤ Hnorm(s, h) := by
   have hnorm : eLpNorm (cS h) 2 volume = eLpNorm h 2 volume :=
     eLpNorm_congr_norm_ae (cS h).continuous.aestronglyMeasurable h.continuous.aestronglyMeasurable
-      (ae_of_all _ fun v => by simp [SchwartzMap.postcompCLM_apply])
+      (ae_of_all _ fun v ↦ by simp [SchwartzMap.postcompCLM_apply])
   rw [← hnorm, ← BesselPotentialSpace.enorm_ofSchwartz_zero]
   exact BesselPotentialSpace.enorm_le_enorm_of_le hs
     (BesselPotentialSpace.ofSchwartz _) (BesselPotentialSpace.ofSchwartz _) (by simp)
@@ -44,18 +44,18 @@ private theorem AMUXY.JFA.exists_lintegral_localIncoming_product_le
         ‖f x.1‖ₑ * ‖g x.2.1‖ₑ * ‖h x.2.1‖ₑ ∂μ) ≤
         D * eLpNorm f 2 volume * eLpNorm g 2 volume * eLpNorm h 2 volume := by
   obtain ⟨D, hD, hsq⟩ := exists_lintegral_localIncoming_displacement_sq_le ht hs hγ
-  refine ⟨D, hD, fun ε f g h => ?_⟩
+  refine ⟨D, hD, fun ε f g h ↦ ?_⟩
   let w (x : Y) := localDensity K γ x * ‖postVel x.2.1 x.1 x.2.2 - x.2.1‖ₑ ^ 2 * ‖f x.1‖ₑ
   let q : ℝ := 1 / 2
   have hq : 0 ≤ q := by norm_num [q]
   have hw : Measurable w := by
     exact ((measurable_localDensity ht.measurable_ang _).mul
-      ((show Measurable (fun x : Y => postVel x.2.1 x.1 x.2.2 - x.2.1) by
+      ((show Measurable (fun x : Y ↦ postVel x.2.1 x.1 x.2.2 - x.2.1) by
         unfold postVel; fun_prop).enorm.pow_const 2)).mul
       (f.continuous.measurable.enorm.comp measurable_fst)
-  have hv : Measurable (fun x : Y => x.2.1) := measurable_fst.comp measurable_snd
-  refine (lintegral_mono (g := fun x : Y => w x * ‖g x.2.1‖ₑ * ‖h x.2.1‖ₑ)
-    fun x => ?_).trans ?_
+  have hv : Measurable (fun x : Y ↦ x.2.1) := measurable_fst.comp measurable_snd
+  refine (lintegral_mono (g := fun x : Y ↦ w x * ‖g x.2.1‖ₑ * ‖h x.2.1‖ₑ)
+    fun x ↦ ?_).trans ?_
   · unfold w
     exact mul_le_mul_left (mul_le_mul_left (mul_le_mul_left
       (mul_le_mul_left (localDensity_truncation_le K ε γ x) _) _) _) _
@@ -141,7 +141,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_lintegral_localTestRemainder_le
   obtain ⟨B, hB, hProd⟩ := exists_lintegral_localIncoming_product_le hC
     hK.s_lt_one hK.neg_three_lt_gamma
   obtain ⟨D, hD, hFactors⟩ := exists_enorm_localCommutator_incoming_gain_factors ℓ hℓ
-  refine ⟨D * (A + B), by finiteness, fun ε f g h => ?_⟩
+  refine ⟨D * (A + B), by finiteness, fun ε f g h ↦ ?_⟩
   let j (x : Y) := localDensity (K.angularTruncation ε) γ x
   let w (x : Y) := postVel x.2.1 x.1 x.2.2
   let X (x : Y) := j x * ‖f x.1‖ₑ * ‖h (w x) - h x.2.1‖ₑ *
@@ -168,8 +168,8 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_lintegral_localTestRemainder_le
   have hj := measurable_localDensity
     (K.measurable_angularTruncation_ang hK.measurable_angular ε) γ
   have hw : Measurable w := by unfold w postVel; fun_prop
-  have hv : Measurable (fun x : Y => x.2.1) := measurable_fst.comp measurable_snd
-  have hf : Measurable (fun x : Y => ‖f x.1‖ₑ) :=
+  have hv : Measurable (fun x : Y ↦ x.2.1) := measurable_fst.comp measurable_snd
+  have hf : Measurable (fun x : Y ↦ ‖f x.1‖ₑ) :=
     (f.continuous.measurable.comp measurable_fst).enorm
   have hg := (g.continuous.measurable.comp hv).enorm
   have hh := (h.continuous.measurable.comp hv).enorm
@@ -177,7 +177,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_lintegral_localTestRemainder_le
     ((h.continuous.measurable.comp hw).sub (h.continuous.measurable.comp hv)).enorm).mul
       ((hw.sub hv).enorm.mul hg)
   have hY : Measurable Y₀ := (((hj.mul ((hw.sub hv).enorm.pow_const 2)).mul hf).mul hg).mul hh
-  have hSum : Measurable (fun x => X x + Y₀ x) := hX.add hY
+  have hSum : Measurable (fun x ↦ X x + Y₀ x) := hX.add hY
   refine (lintegral_mono he₀).trans ?_
   rw [lintegral_const_mul _ hSum, lintegral_add_left hX]
   have hProd' : (∫⁻ x, Y₀ x ∂μ) ≤ B * (eLpNorm f 1 volume + eLpNorm f 2 volume) *

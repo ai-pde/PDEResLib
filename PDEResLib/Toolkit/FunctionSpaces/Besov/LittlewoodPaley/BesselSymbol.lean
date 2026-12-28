@@ -46,11 +46,11 @@ theorem exists_bound_forall_le {P : ℕ → ℝ → Prop} (hmono : ∀ i C C', C
   induction n with
   | zero =>
     obtain ⟨C, hC⟩ := h 0
-    exact ⟨C, fun i hi => by rw [Nat.le_zero.mp hi]; exact hC⟩
+    exact ⟨C, fun i hi ↦ by rw [Nat.le_zero.mp hi]; exact hC⟩
   | succ n ih =>
     obtain ⟨C, hC⟩ := ih
     obtain ⟨C', hC'⟩ := h (n + 1)
-    refine ⟨max C C', fun i hi => ?_⟩
+    refine ⟨max C C', fun i hi ↦ ?_⟩
     rcases Nat.lt_or_ge i (n + 1) with hlt | hge
     · exact hmono i _ _ (le_max_left _ _) (hC i (by omega))
     · rw [show i = n + 1 by omega]
@@ -75,7 +75,7 @@ omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 theorem contDiff_rpowSymbol (σ : ℝ) {a : ℝ} (ha : 0 < a) :
     ContDiff ℝ ∞ (rpowSymbol (V := V) σ a) :=
   Complex.ofRealCLM.contDiff.comp
-    ((contDiff_const.add (contDiff_norm_sq ℝ)).rpow_const_of_ne fun ξ => by positivity)
+    ((contDiff_const.add (contDiff_norm_sq ℝ)).rpow_const_of_ne fun ξ ↦ by positivity)
 
 /-- `θ_j(ξ) (a + ‖ξ‖²)^{σ/2}` as a Schwartz function (`a > 0`). -/
 def blockRpow (σ : ℝ) {a : ℝ} (ha : 0 < a) (j : ℕ) : 𝓢(V, ℂ) :=
@@ -88,10 +88,10 @@ theorem blockRpow_apply (σ : ℝ) {a : ℝ} (ha : 0 < a) (j : ℕ) (ξ : V) :
     χ.blockRpow σ ha j ξ = (χ.block j ξ : ℂ) * rpowSymbol σ a ξ := rfl
 
 omit [MeasurableSpace V] [BorelSpace V] in
-/-- If `0 < a`, then `(χ.blockRpow σ ha j : V → ℂ)` is given pointwise by `fun ξ =>
+/-- If `0 < a`, then `(χ.blockRpow σ ha j : V → ℂ)` is given pointwise by `fun ξ ↦
 (χ.blockSchwartz j : V → ℂ) ξ * rpowSymbol σ a ξ`. -/
 theorem coe_blockRpow (σ : ℝ) {a : ℝ} (ha : 0 < a) (j : ℕ) :
-    (χ.blockRpow σ ha j : V → ℂ) = fun ξ => (χ.blockSchwartz j : V → ℂ) ξ * rpowSymbol σ a ξ :=
+    (χ.blockRpow σ ha j : V → ℂ) = fun ξ ↦ (χ.blockSchwartz j : V → ℂ) ξ * rpowSymbol σ a ξ :=
   rfl
 
 /-- The Schwartz symbol `θ_j(ξ) (1 + ‖ξ‖²)^{σ/2}` of `Δ_j J^σ`. -/
@@ -109,46 +109,46 @@ omit [MeasurableSpace V] [BorelSpace V] in
 /-- Derivatives of `t ↦ t^{σ/2}` are bounded on `[1, 17]`. -/
 theorem exists_bound_iteratedFDerivWithin_rpow (σ : ℝ) (n : ℕ) :
     ∃ C, 0 ≤ C ∧ ∀ i ≤ n, ∀ t ∈ Icc (1 : ℝ) 17,
-      ‖iteratedFDerivWithin ℝ i (fun t : ℝ => t ^ (σ / 2)) (Ioi 0) t‖ ≤ C := by
-  have hg : ContDiffOn ℝ ∞ (fun t : ℝ => t ^ (σ / 2)) (Ioi 0) :=
-    contDiffOn_id.rpow_const_of_ne fun x hx => (mem_Ioi.mp hx).ne'
-  have hsub : Icc (1 : ℝ) 17 ⊆ Ioi 0 := fun t ht => lt_of_lt_of_le one_pos ht.1
+      ‖iteratedFDerivWithin ℝ i (fun t : ℝ ↦ t ^ (σ / 2)) (Ioi 0) t‖ ≤ C := by
+  have hg : ContDiffOn ℝ ∞ (fun t : ℝ ↦ t ^ (σ / 2)) (Ioi 0) :=
+    contDiffOn_id.rpow_const_of_ne fun x hx ↦ (mem_Ioi.mp hx).ne'
+  have hsub : Icc (1 : ℝ) 17 ⊆ Ioi 0 := fun t ht ↦ lt_of_lt_of_le one_pos ht.1
   obtain ⟨C, hC⟩ := exists_bound_forall_le
-    (P := fun i C => ∀ t ∈ Icc (1 : ℝ) 17,
-      ‖iteratedFDerivWithin ℝ i (fun t : ℝ => t ^ (σ / 2)) (Ioi 0) t‖ ≤ C)
-    (fun i C C' hle hP t ht => (hP t ht).trans hle)
-    (fun i => isCompact_Icc.exists_bound_of_continuousOn
+    (P := fun i C ↦ ∀ t ∈ Icc (1 : ℝ) 17,
+      ‖iteratedFDerivWithin ℝ i (fun t : ℝ ↦ t ^ (σ / 2)) (Ioi 0) t‖ ≤ C)
+    (fun i C C' hle hP t ht ↦ (hP t ht).trans hle)
+    (fun i ↦ isCompact_Icc.exists_bound_of_continuousOn
       ((hg.continuousOn_iteratedFDerivWithin (by exact_mod_cast le_top)
         (isOpen_Ioi.uniqueDiffOn)).mono hsub)) n
-  exact ⟨max C 0, le_max_right _ _, fun i hi t ht => (hC i hi t ht).trans (le_max_left _ _)⟩
+  exact ⟨max C 0, le_max_right _ _, fun i hi t ht ↦ (hC i hi t ht).trans (le_max_left _ _)⟩
 
 omit [MeasurableSpace V] [BorelSpace V] in
 /-- Derivatives of `η ↦ ‖η‖²` are bounded on the ball of radius `4`, in the form needed by
 Faà di Bruno: `‖D^i‖ ≤ D^i` for `1 ≤ i ≤ n`. -/
 theorem exists_bound_iteratedFDeriv_normSq (n : ℕ) :
     ∃ D, 1 ≤ D ∧ ∀ i, 1 ≤ i → i ≤ n → ∀ η : V, ‖η‖ ≤ 4 →
-      ‖iteratedFDeriv ℝ i (fun η : V => ‖η‖ ^ 2) η‖ ≤ D ^ i := by
+      ‖iteratedFDeriv ℝ i (fun η : V ↦ ‖η‖ ^ 2) η‖ ≤ D ^ i := by
   obtain ⟨M, hM⟩ := exists_bound_forall_le
-    (P := fun i C => ∀ η ∈ Metric.closedBall (0 : V) 4,
-      ‖iteratedFDeriv ℝ i (fun η : V => ‖η‖ ^ 2) η‖ ≤ C)
-    (fun i C C' hle hP t ht => (hP t ht).trans hle)
-    (fun i => (isCompact_closedBall (0 : V) 4).exists_bound_of_continuousOn
+    (P := fun i C ↦ ∀ η ∈ Metric.closedBall (0 : V) 4,
+      ‖iteratedFDeriv ℝ i (fun η : V ↦ ‖η‖ ^ 2) η‖ ≤ C)
+    (fun i C C' hle hP t ht ↦ (hP t ht).trans hle)
+    (fun i ↦ (isCompact_closedBall (0 : V) 4).exists_bound_of_continuousOn
       ((contDiff_norm_sq ℝ (n := ∞)).continuous_iteratedFDeriv
         (by exact_mod_cast le_top)).continuousOn) n
-  refine ⟨max M 1, le_max_right _ _, fun i hi1 hin η hη => ?_⟩
-  calc ‖iteratedFDeriv ℝ i (fun η : V => ‖η‖ ^ 2) η‖ ≤ M :=
+  refine ⟨max M 1, le_max_right _ _, fun i hi1 hin η hη ↦ ?_⟩
+  calc ‖iteratedFDeriv ℝ i (fun η : V ↦ ‖η‖ ^ 2) η‖ ≤ M :=
         hM i hin η (mem_closedBall_zero_iff.mpr hη)
     _ ≤ max M 1 := le_max_left _ _
     _ ≤ max M 1 ^ i := le_self_pow₀ (le_max_right _ _) (by omega)
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
-/-- If `1 ≤ i`, then `iteratedFDeriv ℝ i (fun η : V => a + ‖η‖ ^ 2) η` equals `iteratedFDeriv ℝ i
-(fun η : V => ‖η‖ ^ 2) η`. -/
+/-- If `1 ≤ i`, then `iteratedFDeriv ℝ i (fun η : V ↦ a + ‖η‖ ^ 2) η` equals `iteratedFDeriv ℝ i
+(fun η : V ↦ ‖η‖ ^ 2) η`. -/
 theorem iteratedFDeriv_const_add_normSq {a : ℝ} {i : ℕ} (hi : 1 ≤ i) (η : V) :
-    iteratedFDeriv ℝ i (fun η : V => a + ‖η‖ ^ 2) η =
-      iteratedFDeriv ℝ i (fun η : V => ‖η‖ ^ 2) η := by
-  have h := iteratedFDeriv_add_apply (𝕜 := ℝ) (i := i) (x := η) (f := fun _ : V => a)
-    (g := fun η : V => ‖η‖ ^ 2) contDiff_const.contDiffAt
+    iteratedFDeriv ℝ i (fun η : V ↦ a + ‖η‖ ^ 2) η =
+      iteratedFDeriv ℝ i (fun η : V ↦ ‖η‖ ^ 2) η := by
+  have h := iteratedFDeriv_add_apply (𝕜 := ℝ) (i := i) (x := η) (f := fun _ : V ↦ a)
+    (g := fun η : V ↦ ‖η‖ ^ 2) contDiff_const.contDiffAt
     ((contDiff_norm_sq ℝ).contDiffAt)
   rw [iteratedFDeriv_const_of_ne (by omega), Pi.zero_apply, zero_add] at h
   exact h
@@ -160,8 +160,8 @@ theorem exists_bound_iteratedFDeriv_rpowSymbol (σ : ℝ) (n : ℕ) :
       ‖iteratedFDeriv ℝ i (rpowSymbol σ ε) η‖ ≤ B := by
   obtain ⟨C, hC0, hC⟩ := exists_bound_iteratedFDerivWithin_rpow σ n
   obtain ⟨D, hD1, hD⟩ := exists_bound_iteratedFDeriv_normSq (V := V) n
-  refine ⟨n ! * C * D ^ n, by positivity, fun i hi ε hε0 hε1 η hη1 hη4 => ?_⟩
-  set f : V → ℝ := fun η => ε + ‖η‖ ^ 2 with hf
+  refine ⟨n ! * C * D ^ n, by positivity, fun i hi ε hε0 hε1 η hη1 hη4 ↦ ?_⟩
+  set f : V → ℝ := fun η ↦ ε + ‖η‖ ^ 2 with hf
   have hfc : ContDiff ℝ ∞ f := contDiff_const.add (contDiff_norm_sq ℝ)
   have hrange : range f ⊆ Ioi 0 := by
     rintro _ ⟨x, rfl⟩
@@ -169,19 +169,19 @@ theorem exists_bound_iteratedFDeriv_rpowSymbol (σ : ℝ) (n : ℕ) :
   have hfη : f η ∈ Icc (1 : ℝ) 17 := by
     simp only [hf, mem_Icc]
     constructor <;> nlinarith [norm_nonneg η]
-  have hreal : ‖iteratedFDeriv ℝ i ((fun t : ℝ => t ^ (σ / 2)) ∘ f) η‖ ≤ i ! * C * D ^ i :=
+  have hreal : ‖iteratedFDeriv ℝ i ((fun t : ℝ ↦ t ^ (σ / 2)) ∘ f) η‖ ≤ i ! * C * D ^ i :=
     norm_iteratedFDeriv_comp_le' hrange isOpen_Ioi.uniqueDiffOn
-      (contDiffOn_id.rpow_const_of_ne fun x hx => (mem_Ioi.mp hx).ne') hfc
-      (by exact_mod_cast le_top) η (fun i' hi' => hC i' (hi'.trans hi) _ hfη)
-      (fun i' h1 hi' => by
+      (contDiffOn_id.rpow_const_of_ne fun x hx ↦ (mem_Ioi.mp hx).ne') hfc
+      (by exact_mod_cast le_top) η (fun i' hi' ↦ hC i' (hi'.trans hi) _ hfη)
+      (fun i' h1 hi' ↦ by
         rw [hf, iteratedFDeriv_const_add_normSq h1]
         exact hD i' h1 (hi'.trans hi) η hη4)
-  have hcx : rpowSymbol σ ε = Complex.ofRealCLM ∘ ((fun t : ℝ => t ^ (σ / 2)) ∘ f) := rfl
+  have hcx : rpowSymbol σ ε = Complex.ofRealCLM ∘ ((fun t : ℝ ↦ t ^ (σ / 2)) ∘ f) := rfl
   calc ‖iteratedFDeriv ℝ i (rpowSymbol σ ε) η‖
-      ≤ ‖Complex.ofRealCLM‖ * ‖iteratedFDeriv ℝ i ((fun t : ℝ => t ^ (σ / 2)) ∘ f) η‖ := by
+      ≤ ‖Complex.ofRealCLM‖ * ‖iteratedFDeriv ℝ i ((fun t : ℝ ↦ t ^ (σ / 2)) ∘ f) η‖ := by
         rw [hcx]
         exact Complex.ofRealCLM.norm_iteratedFDeriv_comp_left
-          ((hfc.rpow_const_of_ne fun ξ => by simp only [hf]; positivity).contDiffAt)
+          ((hfc.rpow_const_of_ne fun ξ ↦ by simp only [hf]; positivity).contDiffAt)
           (by exact_mod_cast le_top)
     _ ≤ 1 * (i ! * C * D ^ i) := by
         rw [Complex.ofRealCLM_norm]
@@ -197,7 +197,7 @@ theorem exists_bound_iteratedFDeriv_rpowSymbol (σ : ℝ) (n : ℕ) :
 omit [MeasurableSpace V] [BorelSpace V] in
 /-- `m_ε = θ_1 (ε + ‖·‖²)^{σ/2}` vanishes near every point outside `1 ≤ ‖η‖ ≤ 4`. -/
 theorem blockRpow_one_eventuallyEq_zero (σ : ℝ) {ε : ℝ} (hε : 0 < ε) {η : V}
-    (h : ‖η‖ < 1 ∨ 4 < ‖η‖) : (χ.blockRpow σ hε 1 : V → ℂ) =ᶠ[𝓝 η] fun _ => 0 := by
+    (h : ‖η‖ < 1 ∨ 4 < ‖η‖) : (χ.blockRpow σ hε 1 : V → ℂ) =ᶠ[𝓝 η] fun _ ↦ 0 := by
   rcases h with h | h
   · filter_upwards [(continuous_norm.tendsto η).eventually (gt_mem_nhds h)] with ξ hξ
     rw [blockRpow_apply, show (1 : ℕ) = 0 + 1 from rfl,
@@ -215,12 +215,12 @@ theorem exists_seminorm_blockRpow_le (σ : ℝ) (k n : ℕ) :
   set B := (4 : ℝ) ^ k * ∑ i ∈ Finset.range (n + 1),
     (n.choose i : ℝ) * SchwartzMap.seminorm ℝ 0 i (χ.blockSchwartz 1) * R with hB
   have hB0 : 0 ≤ B := by positivity
-  refine ⟨B, fun ε hε hε1 => SchwartzMap.seminorm_le_bound ℝ k n _ hB0 fun η => ?_⟩
+  refine ⟨B, fun ε hε hε1 ↦ SchwartzMap.seminorm_le_bound ℝ k n _ hB0 fun η ↦ ?_⟩
   by_cases hη : 1 ≤ ‖η‖ ∧ ‖η‖ ≤ 4
   · have hL := norm_iteratedFDeriv_mul_le (𝕜 := ℝ) (N := ∞) ((χ.blockSchwartz 1).smooth ⊤)
       (contDiff_rpowSymbol σ hε) η (n := n) (by exact_mod_cast le_top)
     rw [coe_blockRpow]
-    calc ‖η‖ ^ k * ‖iteratedFDeriv ℝ n (fun ξ => (χ.blockSchwartz 1 : V → ℂ) ξ *
+    calc ‖η‖ ^ k * ‖iteratedFDeriv ℝ n (fun ξ ↦ (χ.blockSchwartz 1 : V → ℂ) ξ *
           rpowSymbol σ ε ξ) η‖
         ≤ (4 : ℝ) ^ k * ∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) *
             ‖iteratedFDeriv ℝ i (χ.blockSchwartz 1 : V → ℂ) η‖ *
@@ -252,7 +252,7 @@ theorem exists_eLpNorm_fourierInv_le_seminorm :
   obtain ⟨s, C, hC0, hC⟩ := SchwartzMap.exists_finset_seminorm_bound
     ((SchwartzMap.toLpCLM ℝ ℂ 1 (volume : Measure V)).comp
       (FourierTransform.fourierInvCLM ℝ 𝓢(V, ℂ)))
-  refine ⟨s, C, hC0, fun m => ?_⟩
+  refine ⟨s, C, hC0, fun m ↦ ?_⟩
   have h := hC m
   simp only [ContinuousLinearMap.coe_comp, Function.comp_apply,
     FourierTransform.fourierInvCLM_apply, SchwartzMap.toLpCLM_apply,
@@ -267,8 +267,8 @@ theorem exists_eLpNorm_fourierInv_blockRpow_le (σ : ℝ) :
   obtain ⟨s, C, hC0, hC⟩ := exists_eLpNorm_fourierInv_le_seminorm (V := V)
   choose B hB using χ.exists_seminorm_blockRpow_le σ
   refine ⟨ENNReal.ofReal (C * ∑ i ∈ s, B i.1 i.2), ENNReal.ofReal_ne_top,
-    fun ε hε hε1 => (hC _).trans (ENNReal.ofReal_le_ofReal ?_)⟩
-  exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ => hB i.1 i.2 ε hε hε1) hC0
+    fun ε hε hε1 ↦ (hC _).trans (ENNReal.ofReal_le_ofReal ?_)⟩
+  exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ hB i.1 i.2 ε hε hε1) hC0
 
 omit [MeasurableSpace V] [BorelSpace V] in
 /-- The dyadic scaling of the Bessel block symbols. -/
@@ -304,7 +304,7 @@ theorem exists_eLpNorm_fourierInv_besselBlock_le (σ : ℝ) :
   set C₀ := eLpNorm ((𝓕⁻ (χ.besselBlockSchwartz σ 0) : 𝓢(V, ℂ)) : V → ℂ) 1 volume
   refine ⟨max C₀ (ENNReal.ofReal ((2 : ℝ) ^ (-σ)) * C₁),
     max_ne_top (FourierSchwartz.eLpNorm_fourierInv_ne_top _ 1)
-      (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC₁), fun j => ?_⟩
+      (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC₁), fun j ↦ ?_⟩
   rcases j with _ | k
   · simp only [CharP.cast_eq_zero, mul_zero, Real.rpow_zero, ENNReal.ofReal_one, mul_one]
     exact le_max_left _ _
@@ -315,7 +315,7 @@ theorem exists_eLpNorm_fourierInv_besselBlock_le (σ : ℝ) :
   set c : ℂ := ((N ^ σ : ℝ) : ℂ) with hc
   set m : 𝓢(V, ℂ) := c • χ.blockRpow σ hε 1 with hm
   have hK : 𝓕⁻ (χ.besselBlockSchwartz σ (k + 1)) = FourierSchwartz.scaledKernel m hN0 :=
-    fourierInv_eq_scaledKernel hN0 fun ξ => by
+    fourierInv_eq_scaledKernel hN0 fun ξ ↦ by
       rw [χ.besselBlockSchwartz_succ_apply σ k ξ, hm, smul_apply, smul_eq_mul]
   have hcn : ‖c‖ₑ = ENNReal.ofReal (N ^ σ) := by
     rw [hc, ← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
@@ -346,12 +346,12 @@ theorem exists_eLpNorm_fourierInv_besselBlock_le (σ : ℝ) :
 
 /-- The localised derivative symbol `θ_j(ξ) ⟨ξ, m⟩`. -/
 def derivSymbol (m : V) (j : ℕ) : 𝓢(V, ℂ) :=
-  SchwartzMap.smulLeftCLM ℂ (fun ξ => ((inner ℝ ξ m : ℝ) : ℂ)) (χ.blockSchwartz j)
+  SchwartzMap.smulLeftCLM ℂ (fun ξ ↦ ((inner ℝ ξ m : ℝ) : ℂ)) (χ.blockSchwartz j)
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- The complex-valued inner product with a fixed real vector has temperate growth. -/
 theorem hasTemperateGrowth_inner (m : V) :
-    (fun ξ : V => ((inner ℝ ξ m : ℝ) : ℂ)).HasTemperateGrowth := by
+    (fun ξ : V ↦ ((inner ℝ ξ m : ℝ) : ℂ)).HasTemperateGrowth := by
   fun_prop
 
 omit [MeasurableSpace V] [BorelSpace V] in
@@ -368,7 +368,7 @@ theorem fourierInv_derivSymbol_succ (m : V) (k : ℕ) :
   have h2 : ((2 : ℂ) ^ k) ≠ 0 := pow_ne_zero _ two_ne_zero
   have hdil : 𝓕⁻ (((2 : ℂ) ^ k)⁻¹ • χ.derivSymbol m (k + 1)) =
       FourierSchwartz.scaledKernel (χ.derivSymbol m 1) (pow_pos two_pos k) := by
-    refine fourierInv_eq_scaledKernel _ fun ξ => ?_
+    refine fourierInv_eq_scaledKernel _ fun ξ ↦ ?_
     rw [smul_apply, derivSymbol_apply, derivSymbol_apply, block_succ_eq,
       inner_smul_left, smul_eq_mul]
     simp only [RCLike.conj_to_real, Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_pow,

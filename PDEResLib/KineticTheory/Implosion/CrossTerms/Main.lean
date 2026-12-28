@@ -28,13 +28,13 @@ namespace CrossAux
 theorem continuous_xI (Wt : SpatialWeight) {n : ℕ} (hn : Even n) (η ϖ : ℝ) {Wa Wb : MacroField}
     (ha : ContDiff ℝ ∞ Wa) (hb : ContDiff ℝ ∞ Wb) : Continuous (xI Wt n η ϖ Wa Wb) := by
   have hU : ∀ {W : MacroField}, ContDiff ℝ ∞ W → ∀ m,
-      Continuous (lapIter m (fun Y => (W Y).1)) := fun h m =>
+      Continuous (lapIter m (fun Y ↦ (W Y).1)) := fun h m ↦
     (LapAux.contDiff_lapIter (contDiff_fst.comp h) m).continuous
   have hP : ∀ {W : MacroField}, ContDiff ℝ ∞ W → ∀ m,
-      Continuous (lapIter m (fun Y => (W Y).2.1)) := fun h m =>
+      Continuous (lapIter m (fun Y ↦ (W Y).2.1)) := fun h m ↦
     (LapAux.contDiff_lapIter (contDiff_fst.comp (contDiff_snd.comp h)) m).continuous
   have hB : ∀ {W : MacroField}, ContDiff ℝ ∞ W → ∀ m,
-      Continuous (lapIter m (fun Y => (W Y).2.2)) := fun h m =>
+      Continuous (lapIter m (fun Y ↦ (W Y).2.2)) := fun h m ↦
     (LapAux.contDiff_lapIter (contDiff_snd.comp (contDiff_snd.comp h)) m).continuous
   unfold xI topPair macroPair
   simp only [if_pos hn, id]
@@ -53,7 +53,7 @@ theorem integrable_xI (Wt : SpatialWeight) {n : ℕ} (hn : Even n) (η : ℝ) {�
     (ia : Integrable (xI Wt n η ϖ Wa Wa)) (ib : Integrable (xI Wt n η ϖ Wb Wb)) :
     Integrable (xI Wt n η ϖ Wa Wb) := by
   refine ((ia.add ib).div_const 2).mono' (continuous_xI Wt hn η ϖ ha hb).aestronglyMeasurable
-    (Filter.Eventually.of_forall fun X => ?_)
+    (Filter.Eventually.of_forall fun X ↦ ?_)
   rw [Real.norm_eq_abs]
   refine (abs_xI_le Wt hn η hϖ Wa Wb X).trans ?_
   have h1 := xI_nonneg Wt hn η hϖ Wa X
@@ -93,7 +93,7 @@ theorem top_cross_ibp (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even k) (
 /-! ### Lemma 7.2: frozen remainders and coefficient bounds -/
 
 theorem iter_pdV_frz (X : Vel 3) (i : Fin 3) (n : ℕ) (h : PhaseFn) :
-    (pdV i)^[n] (fun _ V => h X V) = fun _ V => (pdV i)^[n] h X V := by
+    (pdV i)^[n] (fun _ V ↦ h X V) = fun _ V ↦ (pdV i)^[n] h X V := by
   induction n generalizing h with
   | zero => rfl
   | succ n ih =>
@@ -101,7 +101,7 @@ theorem iter_pdV_frz (X : Vel 3) (i : Fin 3) (n : ℕ) (h : PhaseFn) :
     exact ih (pdV i h)
 
 theorem pdX_frz (i : Fin 3) (r : Vel 3 → ℝ) :
-    pdX i (fun (_ : Vel 3) (V : Vel 3) => r V) = (0 : PhaseFn) := by
+    pdX i (fun (_ : Vel 3) (V : Vel 3) ↦ r V) = (0 : PhaseFn) := by
   funext X V; simp [pdX]
 
 theorem iter_pdX_zero (i : Fin 3) (n : ℕ) : (pdX i)^[n] (0 : PhaseFn) = 0 := by
@@ -110,25 +110,25 @@ theorem iter_pdX_zero (i : Fin 3) (n : ℕ) : (pdX i)^[n] (0 : PhaseFn) = 0 := b
   | succ n ih => rw [Function.iterate_succ_apply, pdX_zero_ml, ih]
 
 theorem iter_pdX_frz (i : Fin 3) {n : ℕ} (hn : n ≠ 0) (r : Vel 3 → ℝ) :
-    (pdX i)^[n] (fun (_ : Vel 3) (V : Vel 3) => r V) = (0 : PhaseFn) := by
+    (pdX i)^[n] (fun (_ : Vel 3) (V : Vel 3) ↦ r V) = (0 : PhaseFn) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
   rw [Function.iterate_succ_apply, pdX_frz, iter_pdX_zero]
 
 /-- Derivatives of a function frozen in `X`: only `V`-derivatives survive. -/
 theorem pdXV_frz (X : Vel 3) (α β : MI) (h : PhaseFn) :
-    pdXV α β (fun _ V => h X V) =
-      if α = 0 then (fun (_ : Vel 3) (V : Vel 3) => pdXV 0 β h X V) else (0 : PhaseFn) := by
-  have hV : (pdV 0)^[β 0] ((pdV 1)^[β 1] ((pdV 2)^[β 2] (fun _ V => h X V))) =
-      fun _ V => (pdV 0)^[β 0] ((pdV 1)^[β 1] ((pdV 2)^[β 2] h)) X V := by
+    pdXV α β (fun _ V ↦ h X V) =
+      if α = 0 then (fun (_ : Vel 3) (V : Vel 3) ↦ pdXV 0 β h X V) else (0 : PhaseFn) := by
+  have hV : (pdV 0)^[β 0] ((pdV 1)^[β 1] ((pdV 2)^[β 2] (fun _ V ↦ h X V))) =
+      fun _ V ↦ (pdV 0)^[β 0] ((pdV 1)^[β 1] ((pdV 2)^[β 2] h)) X V := by
     rw [iter_pdV_frz, iter_pdV_frz, iter_pdV_frz]
   simp only [pdXV, hV]
   split_ifs with hα
   · subst hα; rfl
-  · set H : Vel 3 → ℝ := fun V => (pdV 0)^[β 0] ((pdV 1)^[β 1] ((pdV 2)^[β 2] h)) X V
-    show (pdX 0)^[α 0] ((pdX 1)^[α 1] ((pdX 2)^[α 2] (fun _ V => H V)))  = (0 : PhaseFn)
+  · set H : Vel 3 → ℝ := fun V ↦ (pdV 0)^[β 0] ((pdV 1)^[β 1] ((pdV 2)^[β 2] h)) X V
+    show (pdX 0)^[α 0] ((pdX 1)^[α 1] ((pdX 2)^[α 2] (fun _ V ↦ H V)))  = (0 : PhaseFn)
     by_cases h2 : α 2 = 0
     · by_cases h1 : α 1 = 0
-      · have h0 : α 0 ≠ 0 := fun h0 => hα (funext fun j => by fin_cases j <;> simp_all)
+      · have h0 : α 0 ≠ 0 := fun h0 ↦ hα (funext fun j ↦ by fin_cases j <;> simp_all)
         rw [h2, h1, Function.iterate_zero_apply, Function.iterate_zero_apply,
           iter_pdX_frz 0 h0]
       · rw [h2, Function.iterate_zero_apply, iter_pdX_frz 1 h1, iter_pdX_zero]
@@ -138,11 +138,11 @@ theorem pdXV_frz (X : Vel 3) (α β : MI) (h : PhaseFn) :
 theorem Dab_zero_Dab (B' : Background) (Wt : SpatialWeight) (s : ℝ) {f : PhaseFn}
     (hf : PhaseCalc.Sm f) (α β : MI) :
     B'.Dab Wt s 0 β (B'.Dab Wt s α 0 f) = B'.Dab Wt s α β f := by
-  have hw : ContDiff ℝ ∞ (fun Y => Wt.φ Y ^ α.abs * B'.Cs s Y ^ (0 : MI).abs) :=
+  have hw : ContDiff ℝ ∞ (fun Y ↦ Wt.φ Y ^ α.abs * B'.Cs s Y ^ (0 : MI).abs) :=
     (Wt.contDiff.pow _).mul ((SpAux.contDiff_Cs B' s).pow _)
   have hp : PhaseCalc.Sm (pdXV α 0 f) := by rw [PhaseCalc.pdXV_eq hf]; exact hf.ddLs _
   have e : B'.Dab Wt s α 0 f =
-      PhaseCalc.mulX (fun Y => Wt.φ Y ^ α.abs * B'.Cs s Y ^ (0 : MI).abs) (pdXV α 0 f) := rfl
+      PhaseCalc.mulX (fun Y ↦ Wt.φ Y ^ α.abs * B'.Cs s Y ^ (0 : MI).abs) (pdXV α 0 f) := rfl
   have hl0 : PhaseCalc.lX 0 = [] := rfl
   have e2 : pdXV 0 β (pdXV α 0 f) = pdXV α β f := by
     rw [PhaseCalc.pdXV_eq hp, PhaseCalc.pdXV_eq hf, PhaseCalc.pdXV_eq hf,
@@ -164,7 +164,7 @@ theorem l2_FM_lt_top (B : Background) (Wt : SpatialWeight) (n : ℕ) : ∃ K : �
     ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ W : MacroField, ContDiff ℝ ∞ W → ∀ X,
       ∀ p ∈ miPairs n, l2NormSq (B'.Dab Wt s p.1 p.2 (B'.FM s W) X) < ⊤ := by
   obtain ⟨K, hK0, hK⟩ := FMAux.FM_Dab_L2_le B Wt n
-  exact ⟨K, hK0, fun B' hB' s hs W hW X p hp =>
+  exact ⟨K, hK0, fun B' hB' s hs W hW X p hp ↦
     (hK B' hB' s hs W hW X p hp).trans_lt ENNReal.ofReal_lt_top⟩
 
 theorem ofReal_DleL2Sq (B : Background) (Wt : SpatialWeight) (n : ℕ) :
@@ -173,18 +173,18 @@ theorem ofReal_DleL2Sq (B : Background) (Wt : SpatialWeight) (n : ℕ) :
         ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 (B'.FM s W) X V ^ 2) := by
   obtain ⟨K, -, hK⟩ := l2_FM_lt_top B Wt n
   intro B' hB' s hs W hW X
-  rw [DleL2Sq, ENNReal.ofReal_sum_of_nonneg fun _ _ => ENNReal.toReal_nonneg]
-  exact Finset.sum_congr rfl fun p hp => ENNReal.ofReal_toReal (hK B' hB' s hs W hW X p hp).ne
+  rw [DleL2Sq, ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ ENNReal.toReal_nonneg]
+  exact Finset.sum_congr rfl fun p hp ↦ ENNReal.ofReal_toReal (hK B' hB' s hs W hW X p hp).ne
 
 /-- **The coefficients**: `Σᵢ (D^α_X cᵢ(W))² ≲ ‖D^{≤m}F_M(W)‖²_{L²_V}` for `|α| ≤ m`
 (the lower bound of Lemma C.13, pointwise). -/
 theorem coef_sq_le (B : Background) (Wt : SpatialWeight) (m : ℕ) : ∃ K : ℝ, 0 ≤ K ∧
     ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ W : MacroField, ContDiff ℝ ∞ W → ∀ X (α : MI),
-      α.abs ≤ m → ∑ i, B'.Dab Wt s α 0 (fun Y _ => fmCoef (W Y) i) X 0 ^ 2 ≤
+      α.abs ≤ m → ∑ i, B'.Dab Wt s α 0 (fun Y _ ↦ fmCoef (W Y) i) X 0 ^ 2 ≤
         K * B'.DleL2Sq Wt s m (B'.FM s W) X := by
   obtain ⟨K, hK0, hK⟩ := FMAux.TL B Wt m
-  refine ⟨K, hK0, fun B' hB' s hs W hW X α hα => ?_⟩
-  have e : ∀ i, B'.Dab Wt s α 0 (fun Y _ => fmCoef (W Y) i) X 0 =
+  refine ⟨K, hK0, fun B' hB' s hs W hW X α hα ↦ ?_⟩
+  have e : ∀ i, B'.Dab Wt s α 0 (fun Y _ ↦ fmCoef (W Y) i) X 0 =
       Wt.φ X ^ (PhaseCalc.lX α).length * PhaseCalc.dXL (PhaseCalc.lX α) (FMAux.wc W i) X := by
     intro i
     have h := congrFun (congrFun (pdXV_liftX (FMAux.contDiff_wc hW i) α) X) 0
@@ -193,7 +193,7 @@ theorem coef_sq_le (B : Background) (Wt : SpatialWeight) (m : ℕ) : ∃ K : ℝ
   simp_rw [e]
   have h := hK B' hB' s hs W hW X (PhaseCalc.lX α) (by rw [PhaseCalc.length_lX]; exact hα)
   rw [← ofReal_DleL2Sq B Wt m B' hB' s hs W hW X, ← ENNReal.ofReal_mul hK0] at h
-  exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg hK0 (Finset.sum_nonneg fun _ _ =>
+  exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg hK0 (Finset.sum_nonneg fun _ _ ↦
     ENNReal.toReal_nonneg))).1 h
 
 /-- `Σᵢ E_m(cᵢ(W))(X) ≲ ‖D^{≤m}F_M(W)(X, ·)‖²_{L²_V}` (`FMAux.TL` for every list of length
@@ -203,7 +203,7 @@ theorem sum_En_le (B : Background) (Wt : SpatialWeight) (m : ℕ) : ∃ K : ℝ,
       ∑ i, FMAux.En Wt m (FMAux.wc W i) X ≤ K * B'.DleL2Sq Wt s m (B'.FM s W) X := by
   obtain ⟨KT, hKT0, hKT⟩ := FMAux.TL B Wt m
   refine ⟨(∑ j ∈ Finset.range (m + 1), (3 : ℝ) ^ j) * KT, by positivity,
-    fun B' hB' s hs W hW X => ?_⟩
+    fun B' hB' s hs W hW X ↦ ?_⟩
   set D := B'.DleL2Sq Wt s m (B'.FM s W) X
   have hr : ∀ j ∈ Finset.range (m + 1), ∀ r : Fin j → Fin 3,
       ∑ i, (Wt.φ X ^ j * PhaseCalc.dXL (List.ofFn r) (FMAux.wc W i) X) ^ 2 ≤ KT * D := by
@@ -212,20 +212,20 @@ theorem sum_En_le (B : Background) (Wt : SpatialWeight) (m : ℕ) : ∃ K : ℝ,
       rw [List.length_ofFn]; exact Nat.lt_succ_iff.1 (Finset.mem_range.1 hj))
     rw [List.length_ofFn, ← ofReal_DleL2Sq B Wt m B' hB' s hs W hW X,
       ← ENNReal.ofReal_mul hKT0] at h
-    exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg hKT0 (Finset.sum_nonneg fun _ _ =>
+    exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg hKT0 (Finset.sum_nonneg fun _ _ ↦
       ENNReal.toReal_nonneg))).1 h
   calc ∑ i, FMAux.En Wt m (FMAux.wc W i) X
       = ∑ j ∈ Finset.range (m + 1), ∑ r : Fin j → Fin 3,
           ∑ i, (Wt.φ X ^ j * PhaseCalc.dXL (List.ofFn r) (FMAux.wc W i) X) ^ 2 := by
         simp only [FMAux.En]
         rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun j _ => Finset.sum_comm
+        exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_comm
     _ ≤ ∑ j ∈ Finset.range (m + 1), ∑ _r : Fin j → Fin 3, KT * D :=
-        Finset.sum_le_sum fun j hj => Finset.sum_le_sum fun r _ => hr j hj r
+        Finset.sum_le_sum fun j hj ↦ Finset.sum_le_sum fun r _ ↦ hr j hj r
     _ = _ := by
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin,
           nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat, Finset.sum_mul]
-        exact Finset.sum_congr rfl fun j _ => by ring
+        exact Finset.sum_congr rfl fun j _ ↦ by ring
 
 /-- **`V`-derivatives do not touch `W`**: `‖D_{α,β}F_M(W)‖²_{L²_V} ≲ ‖D^{≤m}F_M(W)‖²_{L²_V}`
 for `|α| ≤ m` (Leibniz `D_{α,β}(cᵢΦᵢ) = Σ_γ (φ₁^{|γ|}∂^γcᵢ) D_{α−γ,β}Φᵢ`, (C.20), and the
@@ -237,7 +237,7 @@ theorem DabFM_L2_le (B : Background) (Wt : SpatialWeight) (n m : ℕ) : ∃ K : 
           ENNReal.ofReal (K * B'.DleL2Sq Wt s m (B'.FM s W) X) := by
   obtain ⟨K1, hK10, hK1⟩ := FMAux.FM_Dab_L2_le' B Wt n m
   obtain ⟨K2, hK20, hK2⟩ := sum_En_le B Wt m
-  refine ⟨K1 * K2, mul_nonneg hK10 hK20, fun B' hB' s hs W hW X p hp hpm => ?_⟩
+  refine ⟨K1 * K2, mul_nonneg hK10 hK20, fun B' hB' s hs W hW X p hp hpm ↦ ?_⟩
   refine (hK1 B' hB' s hs W hW X p hp hpm).trans (ENNReal.ofReal_le_ofReal ?_)
   rw [mul_assoc]
   exact mul_le_mul_of_nonneg_left (hK2 B' hB' s hs W hW X) hK10
@@ -256,7 +256,7 @@ theorem Dab_add_smul (B' : Background) (Wt : SpatialWeight) (s : ℝ) (α β : M
 at `X`: `‖D^{≤1}R‖²_{L²_V} ≲ ‖D^{≤|α|}F_M(W)‖²_{L²_V}`. -/
 theorem frozen_remainder_le (B : Background) (Wt : SpatialWeight) (α : MI) : ∃ C : ℝ, 0 ≤ C ∧
     ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ W : MacroField, ContDiff ℝ ∞ W → ∀ X,
-      B'.DleL2Sq Wt s 1 (fun _ V => (∑ i, B'.Dab Wt s α 0 (fun Y _ => fmCoef (W Y) i) X 0 *
+      B'.DleL2Sq Wt s 1 (fun _ V ↦ (∑ i, B'.Dab Wt s α 0 (fun Y _ ↦ fmCoef (W Y) i) X 0 *
           B'.basis i s X V) - B'.Dab Wt s α 0 (B'.FM s W) X V) X ≤
         C * B'.DleL2Sq Wt s α.abs (B'.FM s W) X := by
   obtain ⟨K1, hK10, hK1⟩ := coef_sq_le B Wt α.abs
@@ -265,42 +265,42 @@ theorem frozen_remainder_le (B : Background) (Wt : SpatialWeight) (α : MI) : �
   refine ⟨(miPairs 1).card * (2 * Kf + 10 * K2 * K1), by positivity, ?_⟩
   intro B' hB' s hs W hW X
   obtain ⟨a, ha⟩ : ∃ a : Fin 5 → ℝ,
-      a = fun i => B'.Dab Wt s α 0 (fun Y _ => fmCoef (W Y) i) X 0 := ⟨_, rfl⟩
-  have ha' : ∀ i, B'.Dab Wt s α 0 (fun Y _ => fmCoef (W Y) i) X 0 = a i := fun i => by rw [ha]
+      a = fun i ↦ B'.Dab Wt s α 0 (fun Y _ ↦ fmCoef (W Y) i) X 0 := ⟨_, rfl⟩
+  have ha' : ∀ i, B'.Dab Wt s α 0 (fun Y _ ↦ fmCoef (W Y) i) X 0 = a i := fun i ↦ by rw [ha]
   simp_rw [ha']
   obtain ⟨D, hD⟩ : ∃ D, D = B'.DleL2Sq Wt s α.abs (B'.FM s W) X := ⟨_, rfl⟩
   rw [← hD]
-  have hD0 : 0 ≤ D := hD ▸ Finset.sum_nonneg fun _ _ => ENNReal.toReal_nonneg
+  have hD0 : 0 ≤ D := hD ▸ Finset.sum_nonneg fun _ _ ↦ ENNReal.toReal_nonneg
   have hFS := FMAux.sm_FM B' s hW
   have hDS : PhaseCalc.Sm (B'.Dab Wt s α 0 (B'.FM s W)) := SpAux.contDiff_Dab B' Wt s α 0 hFS
-  have hΦS : PhaseCalc.Sm (fun Y V => ∑ i, a i * B'.basis i s Y V) := by
-    have : ContDiff ℝ ∞ (fun q : Vel 3 × Vel 3 => ∑ i, a i * B'.basis i s q.1 q.2) :=
-      ContDiff.sum fun i _ => contDiff_const.mul (FMAux.sm_basis B' i s)
+  have hΦS : PhaseCalc.Sm (fun Y V ↦ ∑ i, a i * B'.basis i s Y V) := by
+    have : ContDiff ℝ ∞ (fun q : Vel 3 × Vel 3 ↦ ∑ i, a i * B'.basis i s q.1 q.2) :=
+      ContDiff.sum fun i _ ↦ contDiff_const.mul (FMAux.sm_basis B' i s)
     exact this
-  obtain ⟨h, hh⟩ : ∃ h : PhaseFn, h = (1 : ℝ) • (fun Y V => ∑ i, a i * B'.basis i s Y V) +
+  obtain ⟨h, hh⟩ : ∃ h : PhaseFn, h = (1 : ℝ) • (fun Y V ↦ ∑ i, a i * B'.basis i s Y V) +
     (-1 : ℝ) • B'.Dab Wt s α 0 (B'.FM s W) := ⟨_, rfl⟩
-  have hR : (fun (_ : Vel 3) V => (∑ i, a i * B'.basis i s X V) -
-      B'.Dab Wt s α 0 (B'.FM s W) X V) = fun _ V => h X V := by
+  have hR : (fun (_ : Vel 3) V ↦ (∑ i, a i * B'.basis i s X V) -
+      B'.Dab Wt s α 0 (B'.FM s W) X V) = fun _ V ↦ h X V := by
     funext Y V; simp only [hh, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
   rw [hR]
-  have hterm : ∀ p ∈ miPairs 1, (l2NormSq (B'.Dab Wt s p.1 p.2 (fun _ V => h X V) X)).toReal ≤
+  have hterm : ∀ p ∈ miPairs 1, (l2NormSq (B'.Dab Wt s p.1 p.2 (fun _ V ↦ h X V) X)).toReal ≤
       (2 * Kf + 10 * K2 * K1) * D := by
     intro p hp
     by_cases hp1 : p.1 = 0
-    · have e : ∀ V, B'.Dab Wt s p.1 p.2 (fun _ V => h X V) X V =
+    · have e : ∀ V, B'.Dab Wt s p.1 p.2 (fun _ V ↦ h X V) X V =
           (∑ i, a i * B'.Dab Wt s 0 p.2 (B'.basis i s) X V) -
             B'.Dab Wt s α p.2 (B'.FM s W) X V := by
         intro V
-        have e1 : B'.Dab Wt s p.1 p.2 (fun _ V => h X V) X V = B'.Dab Wt s 0 p.2 h X V := by
+        have e1 : B'.Dab Wt s p.1 p.2 (fun _ V ↦ h X V) X V = B'.Dab Wt s 0 p.2 h X V := by
           simp only [Dab, pdXV_frz, hp1, ↓reduceIte]
-        have hfi : ∀ i, PhaseCalc.Sm (fun Y V => a i * B'.basis i s Y V) := fun i => by
-          have : ContDiff ℝ ∞ (fun q : Vel 3 × Vel 3 => a i * B'.basis i s q.1 q.2) :=
+        have hfi : ∀ i, PhaseCalc.Sm (fun Y V ↦ a i * B'.basis i s Y V) := fun i ↦ by
+          have : ContDiff ℝ ∞ (fun q : Vel 3 × Vel 3 ↦ a i * B'.basis i s q.1 q.2) :=
             contDiff_const.mul (FMAux.sm_basis B' i s)
           exact this
         rw [e1, hh, Dab_add_smul B' Wt s 0 p.2 hΦS hDS, Dab_zero_Dab B' Wt s hFS,
-          FMAux.Dab_finsum B' Wt s Finset.univ (f := fun i Y V => a i * B'.basis i s Y V)
+          FMAux.Dab_finsum B' Wt s Finset.univ (f := fun i Y V ↦ a i * B'.basis i s Y V)
             hfi]
-        have e2 : ∀ i, B'.Dab Wt s 0 p.2 (fun Y V => a i * B'.basis i s Y V) X V =
+        have e2 : ∀ i, B'.Dab Wt s 0 p.2 (fun Y V ↦ a i * B'.basis i s Y V) X V =
             a i * B'.Dab Wt s 0 p.2 (B'.basis i s) X V := by
           intro i
           have := Dab_add_smul B' Wt s 0 p.2 (FMAux.sm_basis B' i s) (FMAux.sm_basis B' i s)
@@ -309,49 +309,49 @@ theorem frozen_remainder_le (B : Background) (Wt : SpatialWeight) (α : MI) : �
           exact this
         simp only [e2]
         ring
-      have hcg : ∀ i, Continuous fun V => B'.Dab Wt s 0 p.2 (B'.basis i s) X V := fun i => by
-        have h : Continuous ((fun q : Vel 3 × Vel 3 => B'.Dab Wt s 0 p.2 (B'.basis i s) q.1 q.2) ∘
-            fun V : Vel 3 => (X, V)) :=
+      have hcg : ∀ i, Continuous fun V ↦ B'.Dab Wt s 0 p.2 (B'.basis i s) X V := fun i ↦ by
+        have h : Continuous ((fun q : Vel 3 × Vel 3 ↦ B'.Dab Wt s 0 p.2 (B'.basis i s) q.1 q.2) ∘
+            fun V : Vel 3 ↦ (X, V)) :=
           (SpAux.continuous_Dab B' Wt s 0 p.2 (FMAux.sm_basis B' i s)).comp
             (continuous_const.prodMk continuous_id)
         exact h
-      have hcF : Continuous fun V => B'.Dab Wt s α p.2 (B'.FM s W) X V := by
-        have h : Continuous ((fun q : Vel 3 × Vel 3 => B'.Dab Wt s α p.2 (B'.FM s W) q.1 q.2) ∘
-            fun V : Vel 3 => (X, V)) :=
+      have hcF : Continuous fun V ↦ B'.Dab Wt s α p.2 (B'.FM s W) X V := by
+        have h : Continuous ((fun q : Vel 3 × Vel 3 ↦ B'.Dab Wt s α p.2 (B'.FM s W) q.1 q.2) ∘
+            fun V : Vel 3 ↦ (X, V)) :=
           (SpAux.continuous_Dab B' Wt s α p.2 hFS).comp (continuous_const.prodMk continuous_id)
         exact h
-      obtain ⟨c, hc⟩ : ∃ c : Option (Fin 5) → ℝ, c = fun o => o.elim 2 fun i => 10 * a i ^ 2 :=
+      obtain ⟨c, hc⟩ : ∃ c : Option (Fin 5) → ℝ, c = fun o ↦ o.elim 2 fun i ↦ 10 * a i ^ 2 :=
         ⟨_, rfl⟩
-      obtain ⟨g, hg⟩ : ∃ g : Option (Fin 5) → Vel 3 → ℝ, g = fun o => o.elim
-        (fun V => B'.Dab Wt s α p.2 (B'.FM s W) X V)
-        (fun i V => B'.Dab Wt s 0 p.2 (B'.basis i s) X V) := ⟨_, rfl⟩
-      have hpt : ∀ V, B'.Dab Wt s p.1 p.2 (fun _ V => h X V) X V ^ 2 ≤
+      obtain ⟨g, hg⟩ : ∃ g : Option (Fin 5) → Vel 3 → ℝ, g = fun o ↦ o.elim
+        (fun V ↦ B'.Dab Wt s α p.2 (B'.FM s W) X V)
+        (fun i V ↦ B'.Dab Wt s 0 p.2 (B'.basis i s) X V) := ⟨_, rfl⟩
+      have hpt : ∀ V, B'.Dab Wt s p.1 p.2 (fun _ V ↦ h X V) X V ^ 2 ≤
           ∑ o, c o * g o V ^ 2 := by
         intro V
         rw [e V, Fintype.sum_option, hc, hg]
         simp only [Option.elim]
         have h1 := sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset (Fin 5)))
-          (f := fun i => a i * B'.Dab Wt s 0 p.2 (B'.basis i s) X V)
+          (f := fun i ↦ a i * B'.Dab Wt s 0 p.2 (B'.basis i s) X V)
         simp only [Finset.card_univ, Fintype.card_fin, mul_pow, Nat.cast_ofNat] at h1
         have h2 : ∑ i, 10 * a i ^ 2 * B'.Dab Wt s 0 p.2 (B'.basis i s) X V ^ 2 =
             10 * ∑ i, a i ^ 2 * B'.Dab Wt s 0 p.2 (B'.basis i s) X V ^ 2 := by
-          rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by ring
+          rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ ↦ by ring
         rw [h2]
         nlinarith [sq_nonneg ((∑ i, a i * B'.Dab Wt s 0 p.2 (B'.basis i s) X V) +
           B'.Dab Wt s α p.2 (B'.FM s W) X V)]
-      have hc0 : ∀ o, 0 ≤ c o := fun o => by
+      have hc0 : ∀ o, 0 ≤ c o := fun o ↦ by
         rw [hc]
         rcases o with _ | i
         · simp
         · simp only [Option.elim]; positivity
-      have hgc : ∀ o, Continuous (g o) := fun o => by
+      have hgc : ∀ o, Continuous (g o) := fun o ↦ by
         rcases o with _ | i
         · rw [hg]; exact hcF
         · rw [hg]; exact hcg i
       have hl := FMAux.lint_sum_le Finset.univ c g hc0 hgc _ hpt
       have hp' := mem_miPairs_iff_ml.1 hp
       have hβ : p.2.abs ≤ 1 := by rw [hp1, FMAux.miabs_zero] at hp'; omega
-      have hb : ∀ i, ∫⁻ V, ENNReal.ofReal (g (some i) V ^ 2) ≤ ENNReal.ofReal K2 := fun i =>
+      have hb : ∀ i, ∫⁻ V, ENNReal.ofReal (g (some i) V ^ 2) ≤ ENNReal.ofReal K2 := fun i ↦
         hg ▸ hK2 B' hB' s hs X i (0, p.2) (mem_miPairs_iff_ml.2 (by
           show (0 : MI).abs + p.2.abs ≤ 1; rw [FMAux.miabs_zero]; omega))
       have hf : ∫⁻ V, ENNReal.ofReal (g none V ^ 2) ≤ ENNReal.ofReal (Kf * D) :=
@@ -360,11 +360,11 @@ theorem frozen_remainder_le (B : Background) (Wt : SpatialWeight) (α : MI) : �
       have hsa : ∑ i, a i ^ 2 ≤ K1 * D := by
         have := hK1 B' hB' s hs W hW X α le_rfl
         simp_rw [ha'] at this; rw [hD]; exact this
-      have hfin : l2NormSq (B'.Dab Wt s p.1 p.2 (fun _ V => h X V) X) ≤
+      have hfin : l2NormSq (B'.Dab Wt s p.1 p.2 (fun _ V ↦ h X V) X) ≤
           ENNReal.ofReal ((2 * Kf + 10 * K2 * K1) * D) := by
         refine hl.trans ?_
         have hcn : c none = 2 := by rw [hc]; rfl
-        have hcs : ∀ i, c (some i) = 10 * a i ^ 2 := fun i => by rw [hc]; rfl
+        have hcs : ∀ i, c (some i) = 10 * a i ^ 2 := fun i ↦ by rw [hc]; rfl
         rw [Fintype.sum_option, hcn]
         simp only [hcs]
         calc ENNReal.ofReal 2 * (∫⁻ V, ENNReal.ofReal (g none V ^ 2)) +
@@ -372,28 +372,28 @@ theorem frozen_remainder_le (B : Background) (Wt : SpatialWeight) (α : MI) : �
             ≤ ENNReal.ofReal 2 * ENNReal.ofReal (Kf * D) +
               ∑ i, ENNReal.ofReal (10 * a i ^ 2) * ENNReal.ofReal K2 := by
               exact add_le_add (mul_le_mul_right hf _)
-                (Finset.sum_le_sum fun i _ => mul_le_mul_right (hb i) _)
+                (Finset.sum_le_sum fun i _ ↦ mul_le_mul_right (hb i) _)
           _ = ENNReal.ofReal (2 * (Kf * D) + 10 * K2 * ∑ i, a i ^ 2) := by
               rw [← ENNReal.ofReal_mul (by norm_num)]
               simp_rw [← ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ 10 * a _ ^ 2)]
-              rw [← ENNReal.ofReal_sum_of_nonneg fun i _ => by positivity,
-                ← ENNReal.ofReal_add (by positivity) (Finset.sum_nonneg fun i _ => by positivity)]
+              rw [← ENNReal.ofReal_sum_of_nonneg fun i _ ↦ by positivity,
+                ← ENNReal.ofReal_add (by positivity) (Finset.sum_nonneg fun i _ ↦ by positivity)]
               congr 1
               rw [Finset.mul_sum]
-              exact congrArg _ (Finset.sum_congr rfl fun i _ => by ring)
+              exact congrArg _ (Finset.sum_congr rfl fun i _ ↦ by ring)
           _ ≤ _ := by
               refine ENNReal.ofReal_le_ofReal ?_
               have := mul_le_mul_of_nonneg_left hsa (by positivity : (0 : ℝ) ≤ 10 * K2)
               nlinarith
       exact ENNReal.toReal_le_of_le_ofReal (by positivity) hfin
-    · have e : B'.Dab Wt s p.1 p.2 (fun _ V => h X V) X = 0 := by
+    · have e : B'.Dab Wt s p.1 p.2 (fun _ V ↦ h X V) X = 0 := by
         funext V
         simp only [Dab, pdXV_frz, if_neg hp1, Pi.zero_apply, mul_zero]
       rw [e]
       simp only [l2NormSq, Pi.zero_apply]
       norm_num
       positivity
-  calc B'.DleL2Sq Wt s 1 (fun _ V => h X V) X
+  calc B'.DleL2Sq Wt s 1 (fun _ V ↦ h X V) X
       ≤ ∑ _p ∈ miPairs 1, (2 * Kf + 10 * K2 * K1) * D := Finset.sum_le_sum hterm
     _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]; ring
 
@@ -409,11 +409,11 @@ Proved from `CrossAux.moment_comm` ((3.14), (C.11)) and `CrossAux.DabFM_L2_le`. 
 theorem cross_main_terms (hQ : TransportAdmissible Q B.r) (α : MI) :
     ∃ C : ℝ, ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ W, IsMacroRegular (etaBar B.r) W →
       ∀ g, IsPhaseRegular (etaBar B.r) g → B'.projMicro s g = g → ∀ X, ∃ (R : PhaseFn) (E : ℝ),
-        kappa * (∑ i : Fin 3, B'.Dab Wt s α 0 (fun Y _ => (W Y).1 i) X 0 *
-              B'.Dab Wt s α 0 (fun Y _ => B'.momentI1 s g Y i) X 0 +
-          (B'.Dab Wt s α 0 (fun Y _ => (W Y).2.1) X 0 -
-              3 / 2 * B'.Dab Wt s α 0 (fun Y _ => (W Y).2.2) X 0) *
-            B'.Dab Wt s α 0 (fun Y _ => B'.momentI2 s g Y) X 0) =
+        kappa * (∑ i : Fin 3, B'.Dab Wt s α 0 (fun Y _ ↦ (W Y).1 i) X 0 *
+              B'.Dab Wt s α 0 (fun Y _ ↦ B'.momentI1 s g Y i) X 0 +
+          (B'.Dab Wt s α 0 (fun Y _ ↦ (W Y).2.1) X 0 -
+              3 / 2 * B'.Dab Wt s α 0 (fun Y _ ↦ (W Y).2.2) X 0) *
+            B'.Dab Wt s α 0 (fun Y _ ↦ B'.momentI2 s g Y) X 0) =
           (∫ V, freeTransport (B'.Dab Wt s α 0 g) X V *
             (B'.Dab Wt s α 0 (B'.FM s W) X V + R X V)) + E ∧
         B'.DleL2Sq Wt s 1 R X ≤ C * B'.DleL2Sq Wt s α.abs (B'.FM s W) X ∧
@@ -422,76 +422,76 @@ theorem cross_main_terms (hQ : TransportAdmissible Q B.r) (α : MI) :
   obtain ⟨C1, hC10, hC1⟩ := CrossAux.moment_comm B Q Wt hQ α
   obtain ⟨K1, hK10, hK1⟩ := CrossAux.coef_sq_le B Wt α.abs
   obtain ⟨CR, hCR0, hCR⟩ := CrossAux.frozen_remainder_le B Wt α
-  refine ⟨max CR (C1 * √K1), fun B' hB' s hs W hW g hg hm X => ?_⟩
+  refine ⟨max CR (C1 * √K1), fun B' hB' s hs W hW g hg hm X ↦ ?_⟩
   have hcW := hW.1
-  have hU : ∀ j : Fin 3, ContDiff ℝ ∞ (fun Y => (W Y).1 j) := fun j => by
+  have hU : ∀ j : Fin 3, ContDiff ℝ ∞ (fun Y ↦ (W Y).1 j) := fun j ↦ by
     exact (EuclideanSpace.proj j).contDiff.comp (contDiff_fst.comp hcW)
-  have hP : ContDiff ℝ ∞ (fun Y => (W Y).2.1) := contDiff_fst.comp (contDiff_snd.comp hcW)
-  have hB : ContDiff ℝ ∞ (fun Y => (W Y).2.2) := contDiff_snd.comp (contDiff_snd.comp hcW)
+  have hP : ContDiff ℝ ∞ (fun Y ↦ (W Y).2.1) := contDiff_fst.comp (contDiff_snd.comp hcW)
+  have hB : ContDiff ℝ ∞ (fun Y ↦ (W Y).2.2) := contDiff_snd.comp (contDiff_snd.comp hcW)
   have lin : ∀ (u v : Vel 3 → ℝ), ContDiff ℝ ∞ u → ContDiff ℝ ∞ v → ∀ c d : ℝ,
-      B'.Dab Wt s α 0 (fun Y _ => c * u Y + d * v Y) X 0 =
-        c * B'.Dab Wt s α 0 (fun Y _ => u Y) X 0 + d * B'.Dab Wt s α 0 (fun Y _ => v Y) X 0 := by
+      B'.Dab Wt s α 0 (fun Y _ ↦ c * u Y + d * v Y) X 0 =
+        c * B'.Dab Wt s α 0 (fun Y _ ↦ u Y) X 0 + d * B'.Dab Wt s α 0 (fun Y _ ↦ v Y) X 0 := by
     intro u v hu hv c d
-    have e : (fun Y (_ : Vel 3) => c * u Y + d * v Y) =
+    have e : (fun Y (_ : Vel 3) ↦ c * u Y + d * v Y) =
         c • PhaseCalc.liftX u + d • PhaseCalc.liftX v := by
       funext Y V; simp [PhaseCalc.liftX]
     rw [e]
     exact CrossAux.Dab_add_smul B' Wt s α 0 (PhaseCalc.Sm.liftX hu) (PhaseCalc.Sm.liftX hv) c d X 0
   obtain ⟨a, ha⟩ : ∃ a : Fin 5 → ℝ,
-      a = fun i => B'.Dab Wt s α 0 (fun Y _ => fmCoef (W Y) i) X 0 := ⟨_, rfl⟩
+      a = fun i ↦ B'.Dab Wt s α 0 (fun Y _ ↦ fmCoef (W Y) i) X 0 := ⟨_, rfl⟩
   have hai : ∀ (i : Fin 5) (u v : Vel 3 → ℝ), ContDiff ℝ ∞ u → ContDiff ℝ ∞ v → ∀ c d : ℝ,
       (∀ Y, fmCoef (W Y) i = c * u Y + d * v Y) →
-      a i = c * B'.Dab Wt s α 0 (fun Y _ => u Y) X 0 +
-        d * B'.Dab Wt s α 0 (fun Y _ => v Y) X 0 := by
+      a i = c * B'.Dab Wt s α 0 (fun Y _ ↦ u Y) X 0 +
+        d * B'.Dab Wt s α 0 (fun Y _ ↦ v Y) X 0 := by
     intro i u v hu hv c d hY
     rw [ha, ← lin u v hu hv c d]
     simp only [hY]
-  have ha1 := hai 1 _ _ (hU 0) (hU 0) √kappa 0 fun Y => by simp [fmCoef]
-  have ha2 := hai 2 _ _ (hU 1) (hU 1) √kappa 0 fun Y => by simp [fmCoef]
-  have ha3 := hai 3 _ _ (hU 2) (hU 2) √kappa 0 fun Y => by simp [fmCoef]
-  have ha4 := hai 4 _ _ hP hB (2 / √6) (-3 / √6) fun Y => by simp [fmCoef]; ring
+  have ha1 := hai 1 _ _ (hU 0) (hU 0) √kappa 0 fun Y ↦ by simp [fmCoef]
+  have ha2 := hai 2 _ _ (hU 1) (hU 1) √kappa 0 fun Y ↦ by simp [fmCoef]
+  have ha3 := hai 3 _ _ (hU 2) (hU 2) √kappa 0 fun Y ↦ by simp [fmCoef]
+  have ha4 := hai 4 _ _ hP hB (2 / √6) (-3 / √6) fun Y ↦ by simp [fmCoef]; ring
   simp only [zero_mul, add_zero] at ha1 ha2 ha3
   -- the left side of Lemma 7.2 as a combination of the moments
   have hk : √kappa * √kappa = kappa := Real.mul_self_sqrt (by norm_num [kappa])
   have h6 : (√6)⁻¹ * (√6)⁻¹ = (1 / 6 : ℝ) := by
     rw [← mul_inv, Real.mul_self_sqrt (by norm_num)]; norm_num
-  have hLHS : kappa * (∑ i : Fin 3, B'.Dab Wt s α 0 (fun Y _ => (W Y).1 i) X 0 *
-          B'.Dab Wt s α 0 (fun Y _ => B'.momentI1 s g Y i) X 0 +
-        (B'.Dab Wt s α 0 (fun Y _ => (W Y).2.1) X 0 -
-            3 / 2 * B'.Dab Wt s α 0 (fun Y _ => (W Y).2.2) X 0) *
-          B'.Dab Wt s α 0 (fun Y _ => B'.momentI2 s g Y) X 0) =
-      a 1 * (√kappa * B'.Dab Wt s α 0 (fun Y _ => B'.momentI1 s g Y 0) X 0) +
-        a 2 * (√kappa * B'.Dab Wt s α 0 (fun Y _ => B'.momentI1 s g Y 1) X 0) +
-        a 3 * (√kappa * B'.Dab Wt s α 0 (fun Y _ => B'.momentI1 s g Y 2) X 0) +
-        a 4 * (3 * kappa / √6 * B'.Dab Wt s α 0 (fun Y _ => B'.momentI2 s g Y) X 0) := by
+  have hLHS : kappa * (∑ i : Fin 3, B'.Dab Wt s α 0 (fun Y _ ↦ (W Y).1 i) X 0 *
+          B'.Dab Wt s α 0 (fun Y _ ↦ B'.momentI1 s g Y i) X 0 +
+        (B'.Dab Wt s α 0 (fun Y _ ↦ (W Y).2.1) X 0 -
+            3 / 2 * B'.Dab Wt s α 0 (fun Y _ ↦ (W Y).2.2) X 0) *
+          B'.Dab Wt s α 0 (fun Y _ ↦ B'.momentI2 s g Y) X 0) =
+      a 1 * (√kappa * B'.Dab Wt s α 0 (fun Y _ ↦ B'.momentI1 s g Y 0) X 0) +
+        a 2 * (√kappa * B'.Dab Wt s α 0 (fun Y _ ↦ B'.momentI1 s g Y 1) X 0) +
+        a 3 * (√kappa * B'.Dab Wt s α 0 (fun Y _ ↦ B'.momentI1 s g Y 2) X 0) +
+        a 4 * (3 * kappa / √6 * B'.Dab Wt s α 0 (fun Y _ ↦ B'.momentI2 s g Y) X 0) := by
     rw [ha1, ha2, ha3, ha4, Fin.sum_univ_three]
     simp only [div_eq_mul_inv]
-    linear_combination (-(B'.Dab Wt s α 0 (fun Y _ => (W Y).1 0) X 0 *
-        B'.Dab Wt s α 0 (fun Y _ => B'.momentI1 s g Y 0) X 0 +
-      B'.Dab Wt s α 0 (fun Y _ => (W Y).1 1) X 0 *
-        B'.Dab Wt s α 0 (fun Y _ => B'.momentI1 s g Y 1) X 0 +
-      B'.Dab Wt s α 0 (fun Y _ => (W Y).1 2) X 0 *
-        B'.Dab Wt s α 0 (fun Y _ => B'.momentI1 s g Y 2) X 0)) * hk +
-      (-(kappa * B'.Dab Wt s α 0 (fun Y _ => B'.momentI2 s g Y) X 0 *
-        (6 * B'.Dab Wt s α 0 (fun Y _ => (W Y).2.1) X 0 -
-          9 * B'.Dab Wt s α 0 (fun Y _ => (W Y).2.2) X 0))) * h6
+    linear_combination (-(B'.Dab Wt s α 0 (fun Y _ ↦ (W Y).1 0) X 0 *
+        B'.Dab Wt s α 0 (fun Y _ ↦ B'.momentI1 s g Y 0) X 0 +
+      B'.Dab Wt s α 0 (fun Y _ ↦ (W Y).1 1) X 0 *
+        B'.Dab Wt s α 0 (fun Y _ ↦ B'.momentI1 s g Y 1) X 0 +
+      B'.Dab Wt s α 0 (fun Y _ ↦ (W Y).1 2) X 0 *
+        B'.Dab Wt s α 0 (fun Y _ ↦ B'.momentI1 s g Y 2) X 0)) * hk +
+      (-(kappa * B'.Dab Wt s α 0 (fun Y _ ↦ B'.momentI2 s g Y) X 0 *
+        (6 * B'.Dab Wt s α 0 (fun Y _ ↦ (W Y).2.1) X 0 -
+          9 * B'.Dab Wt s α 0 (fun Y _ ↦ (W Y).2.2) X 0))) * h6
   have hD0 : 0 ≤ B'.DleL2Sq Wt s α.abs (B'.FM s W) X :=
-    Finset.sum_nonneg fun _ _ => ENNReal.toReal_nonneg
+    Finset.sum_nonneg fun _ _ ↦ ENNReal.toReal_nonneg
   have hRfun := hCR B' hB' s hs W hcW X
-  have ha' : ∀ i, B'.Dab Wt s α 0 (fun Y _ => fmCoef (W Y) i) X 0 = a i := fun i => by rw [ha]
+  have ha' : ∀ i, B'.Dab Wt s α 0 (fun Y _ ↦ fmCoef (W Y) i) X 0 = a i := fun i ↦ by rw [ha]
   simp only [ha'] at hRfun
-  refine ⟨fun _ V => (∑ i, a i * B'.basis i s X V) - B'.Dab Wt s α 0 (B'.FM s W) X V,
-    kappa * (∑ i : Fin 3, B'.Dab Wt s α 0 (fun Y _ => (W Y).1 i) X 0 *
-          B'.Dab Wt s α 0 (fun Y _ => B'.momentI1 s g Y i) X 0 +
-        (B'.Dab Wt s α 0 (fun Y _ => (W Y).2.1) X 0 -
-            3 / 2 * B'.Dab Wt s α 0 (fun Y _ => (W Y).2.2) X 0) *
-          B'.Dab Wt s α 0 (fun Y _ => B'.momentI2 s g Y) X 0) -
+  refine ⟨fun _ V ↦ (∑ i, a i * B'.basis i s X V) - B'.Dab Wt s α 0 (B'.FM s W) X V,
+    kappa * (∑ i : Fin 3, B'.Dab Wt s α 0 (fun Y _ ↦ (W Y).1 i) X 0 *
+          B'.Dab Wt s α 0 (fun Y _ ↦ B'.momentI1 s g Y i) X 0 +
+        (B'.Dab Wt s α 0 (fun Y _ ↦ (W Y).2.1) X 0 -
+            3 / 2 * B'.Dab Wt s α 0 (fun Y _ ↦ (W Y).2.2) X 0) *
+          B'.Dab Wt s α 0 (fun Y _ ↦ B'.momentI2 s g Y) X 0) -
       ∫ V, freeTransport (B'.Dab Wt s α 0 g) X V * ∑ i, a i * B'.basis i s X V, ?_, ?_, ?_⟩
   · have hI : ∫ V, freeTransport (B'.Dab Wt s α 0 g) X V *
         (B'.Dab Wt s α 0 (B'.FM s W) X V + ((∑ i, a i * B'.basis i s X V) -
           B'.Dab Wt s α 0 (B'.FM s W) X V)) =
         ∫ V, freeTransport (B'.Dab Wt s α 0 g) X V * ∑ i, a i * B'.basis i s X V :=
-      integral_congr_ae (Filter.Eventually.of_forall fun V => by ring)
+      integral_congr_ae (Filter.Eventually.of_forall fun V ↦ by ring)
     rw [hI]; ring
   · exact hRfun.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hD0)
   · rw [hLHS]
@@ -532,7 +532,7 @@ theorem cross_cancellation (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even
   have hc0 : 0 ≤ c := by positivity
   have hνp : 0 ≤ ν ^ (-(1 / 2 : ℝ)) := Real.rpow_nonneg hν.le _
   set A := kappa * c * √((1 + ϖ) / ϖ) * √Cx
-  refine ⟨|Ctop| + |Ct| * ν ^ (-(1 / 2 : ℝ)) * C2 + A, fun B' hB' s hs W hW g hg hm => ?_⟩
+  refine ⟨|Ctop| + |Ct| * ν ^ (-(1 / 2 : ℝ)) * C2 + A, fun B' hB' s hs W hW g hg hm ↦ ?_⟩
   set mf := B'.microForcing s g
   have hcW := hW.1
   have hcm : ContDiff ℝ ∞ mf := CrossAux.contDiff_microForcing B' Wt ⟨rfl, rfl⟩ hs hg
@@ -544,7 +544,7 @@ theorem cross_cancellation (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even
   have h2n : n + n = 2 * n := by ring
   -- integrability of the diagonal integrands
   have iWW : ∀ ϖ' : ℝ, 0 ≤ ϖ' → ∀ m : ℕ, Integrable (CrossAux.xI Wt (2 * m) η ϖ' W W) :=
-    fun ϖ' h m => (FMAux.integrand_facts Wt m η ϖ' h hW).2
+    fun ϖ' h m ↦ (FMAux.integrand_facts Wt m η ϖ' h hW).2
   have imm0 : Integrable (CrossAux.xI Wt (n + n) η 0 mf mf) := (hCx' B' hB' s hs g hg).1
   have imm1 := (hCx B' hB' s hs g hg).1
   have iWW0 : Integrable (CrossAux.xI Wt 0 η ϖ W W) := by
@@ -561,7 +561,7 @@ theorem cross_cancellation (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even
     have e : XnInner Wt 0 η ϖ W mf = ∫ X, CrossAux.xI Wt 0 η ϖ W mf X := rfl
     have e1 : XnInner Wt (n + n) η 0 W mf = ∫ X, CrossAux.xI Wt (n + n) η 0 W mf X := rfl
     rw [e, e1, ← integral_const_mul, ← integral_add iWm0 (iWm1.const_mul c)]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun X => ?_)
+    refine integral_congr_ae (Filter.Eventually.of_forall fun X ↦ ?_)
     simp only [CrossAux.xI, c]
     have e0 : topPair 0 W mf X = macroPair id id W mf X := by
       simp [topPair]; rfl
@@ -571,12 +571,12 @@ theorem cross_cancellation (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even
   -- the `ϖ`-term
   have hW0 : XnInner Wt 0 η ϖ W W ≤ (1 + ϖ) / ϖ * XN ^ 2 := by
     rw [show XN ^ 2 = XnInner Wt (n + n) η ϖ W W from
-      Real.sq_sqrt (integral_nonneg fun X => CrossAux.xI_nonneg Wt ⟨n, rfl⟩ η hϖ.le W X)]
+      Real.sq_sqrt (integral_nonneg fun X ↦ CrossAux.xI_nonneg Wt ⟨n, rfl⟩ η hϖ.le W X)]
     have e : XnInner Wt 0 η ϖ W W = ∫ X, CrossAux.xI Wt 0 η ϖ W W X := rfl
     have e2 : XnInner Wt (n + n) η ϖ W W = ∫ X, CrossAux.xI Wt (n + n) η ϖ W W X := rfl
     rw [e, e2, ← integral_const_mul]
     refine integral_mono iWW0 ((by rw [h2n]; exact iWW ϖ hϖ.le n :
-      Integrable (CrossAux.xI Wt (n + n) η ϖ W W)).const_mul _) fun X => ?_
+      Integrable (CrossAux.xI Wt (n + n) η ϖ W W)).const_mul _) fun X ↦ ?_
     simp only [CrossAux.xI]
     have hT : 0 ≤ topPair (n + n) W W X := by
       unfold topPair macroPair
@@ -584,7 +584,7 @@ theorem cross_cancellation (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even
       · simp only [real_inner_self_eq_norm_sq]
         exact add_nonneg (add_nonneg (sq_nonneg _) (mul_self_nonneg _))
           (mul_nonneg (by norm_num) (mul_self_nonneg _))
-      · refine Finset.sum_nonneg fun i _ => ?_
+      · refine Finset.sum_nonneg fun i _ ↦ ?_
         simp only [real_inner_self_eq_norm_sq]
         exact add_nonneg (add_nonneg (sq_nonneg _) (mul_self_nonneg _))
           (mul_nonneg (by norm_num) (mul_self_nonneg _))
@@ -610,15 +610,15 @@ theorem cross_cancellation (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even
     refine (hCx B' hB' s hs g hg).2.trans (mul_le_mul_of_nonneg_left ?_ hCx0)
     -- `‖g‖_{Y¹_Λ} ≤ ‖g‖_{Y^k_Λ}` for `ν ≤ 1`
     have hfin : B'.YkLamNormSq Q Wt s ν (n + n) η g < ⊤ :=
-      ENNReal.sum_lt_top.2 fun p _ => ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+      ENNReal.sum_lt_top.2 fun p _ ↦ ENNReal.mul_lt_top ENNReal.ofReal_lt_top
         (B'.YLamNormSq_lt_top_ml Q (B'.isPhaseRegular_Dab Wt hg hs p.1 p.2) hs)
     show B'.YkLamNorm Q Wt s ν (0 + 1) η g ^ 2 ≤ B'.YkLamNorm Q Wt s ν (n + n) η g ^ 2
     unfold YkLamNorm
     rw [Real.sq_sqrt ENNReal.toReal_nonneg, Real.sq_sqrt ENNReal.toReal_nonneg]
     refine ENNReal.toReal_mono hfin.ne ?_
     have hsub : miPairs (0 + 1) ⊆ miPairs (n + n) := FMAux.miPairs_mono (by omega)
-    refine (Finset.sum_le_sum fun q hq => ?_).trans
-      (Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => by simp)
+    refine (Finset.sum_le_sum fun q hq ↦ ?_).trans
+      (Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ ↦ by simp)
     gcongr ?_ * _
     refine ENNReal.ofReal_le_ofReal ?_
     unfold yCoeff
@@ -681,13 +681,13 @@ theorem cross_dM (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even k) {η : 
     (hη : η ≤ etaBar B.r) (ν ϖ : ℝ) (hν : 0 < ν) (hν1 : ν ≤ 1) (hϖ : 0 < ϖ) :
     ∃ C : ℝ, ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ W, IsMacroRegular η W →
       ∀ g, IsPhaseRegular η g → B'.projMicro s g = g →
-      |B'.YkInner Wt s ν k η (B'.projMicro s fun X V =>
+      |B'.YkInner Wt s ν k η (B'.projMicro s fun X V ↦
           (2 * B'.dM s X V + B'.dMtilde s X V) * B'.FM s W X V) g| ≤
         C * XnNorm Wt k η ϖ W * B'.YkLamNorm Q Wt s ν k η g := by
   have _ := hη
   obtain ⟨C1, hC10, hC1⟩ := CrossAux.abs_YkInner_dM_le B Q Wt hQ k η hν hν1
   obtain ⟨C2, hC20, hC2⟩ := CrossAux.YkNorm_FM_le_even B Wt hν hk η ϖ hϖ
-  refine ⟨C1 * C2, fun B' hB' s hs W hW g hg hm => ?_⟩
+  refine ⟨C1 * C2, fun B' hB' s hs W hW g hg hm ↦ ?_⟩
   refine (hC1 B' hB' s hs W hW g hg hm).trans ?_
   have hL := B'.YkLamNorm_nonneg_ml Q Wt s ν k η g
   calc C1 * B'.YkLamNorm Q Wt s ν k η g * B'.YkNorm Wt s ν k η (B'.FM s W)
@@ -705,7 +705,7 @@ theorem cross_macro_loss (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even k
         C * B'.YkLamNorm Q Wt s ν (k + 1) η g * XnNorm Wt k η ϖ W := by
   have _ := hη
   obtain ⟨C, hC0, hC⟩ := CrossAux.XnSq_microForcing_le B Q Wt hQ hk η ν ϖ hν hν1 hϖ.le
-  refine ⟨√C, fun B' hB' s hs W hW g hg _ => ?_⟩
+  refine ⟨√C, fun B' hB' s hs W hW g hg _ ↦ ?_⟩
   obtain ⟨hFi, hFle⟩ := hC B' hB' s hs g hg
   have hWi : Integrable (CrossAux.xI Wt k η ϖ W W) := by
     obtain ⟨m, rfl⟩ := hk
@@ -736,7 +736,7 @@ theorem cross_micro_loss (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even k
   obtain ⟨Cx, hCx0, hCx⟩ := CrossAux.crossTop_le B Q Wt hQ k η hν hν1
   obtain ⟨Cd, hCd0, hCd⟩ := CrossAux.abs_YkInner_dM_le B Q Wt hQ k η hν hν1
   obtain ⟨Co, hCo0, hCo⟩ := CrossAux.YkNorm_FM_le_odd B Wt hν hk η ϖ hϖ
-  refine ⟨(Cx + |Ct| * ν ^ (-(1 / 2 : ℝ)) + Cd) * Co, fun B' hB' s hs W hW g hg hm => ?_⟩
+  refine ⟨(Cx + |Ct| * ν ^ (-(1 / 2 : ℝ)) + Cd) * Co, fun B' hB' s hs W hW g hg hm ↦ ?_⟩
   have hFS := FMAux.sm_FM B' s hW.1
   have hfin := CrossAux.YkNormSq_FM_lt_top B' Wt hs ν (k + 1) hW
   set L := B'.YkLamNorm Q Wt s ν k η g with hL
@@ -752,7 +752,7 @@ theorem cross_micro_loss (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even k
   have h4 := hCo B' hB' s hs W hW
   rw [CrossAux.YkInner_macroForcing_split B' Wt hs ν k hW hg]
   set T := B'.YkInner Wt s ν k η (B'.projMicro s (freeTransport (B'.FM s W))) g
-  set D := B'.YkInner Wt s ν k η (B'.projMicro s fun X V =>
+  set D := B'.YkInner Wt s ν k η (B'.projMicro s fun X V ↦
     (2 * B'.dM s X V + B'.dMtilde s X V) * B'.FM s W X V) g
   set X1 := B'.crossTop Wt s k η (B'.FM s W) g
   have hT : |T| ≤ |X1| + |Ct| * ν ^ (-(1 / 2 : ℝ)) * L * N := by

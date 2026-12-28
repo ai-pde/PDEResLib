@@ -25,13 +25,13 @@ local notation "W" => gaussianLocalized (1 / 60) (by norm_num)
 
 private theorem AMUXY.JFA.eLpNorm_schwartz_weightedMeasure (p : ℝ) (f : S) :
     eLpNorm f 2 ((ContinuousWeight.bracketRpow V (2 * p)).measure volume) =
-      eLpNorm (fun v => bracket v ^ p * f v) 2 volume := by
+      eLpNorm (fun v ↦ bracket v ^ p * f v) 2 volume := by
   rw [ContinuousWeight.measure_of_top]
   let w := ContinuousWeight.bracketRpow V (2 * p)
   have h := eLpNorm_sqrt_smul (μ := (volume : Measure V))
-    w.continuous_of_top.measurable.aemeasurable (ae_of_all _ fun v => (w.pos_of_top v).le)
+    w.continuous_of_top.measurable.aemeasurable (ae_of_all _ fun v ↦ (w.pos_of_top v).le)
     f.continuous.aestronglyMeasurable
-  have hmul : AEStronglyMeasurable (fun v => √(w v) • f v) (volume : Measure V) :=
+  have hmul : AEStronglyMeasurable (fun v ↦ √(w v) • f v) (volume : Measure V) :=
     w.continuous_of_top.measurable.sqrt.aestronglyMeasurable.smul f.continuous.aestronglyMeasurable
   have hw (v : V) : Real.sqrt (w v) = bracket v ^ p := by
     rw [show w v = bracket v ^ (2 * p) from rfl, Real.sqrt_eq_rpow,
@@ -65,7 +65,7 @@ private theorem NonCutoff.IsPowerLawNonCutoff.memLp_schwartz_collisionVector
   rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero]
   have he := ne_top_of_le_ne_top (by finiteness) (hbound h)
   rw [nonIsotropicEnergy_eq_eLpNorm_velocityCollisionVector_sq K h.continuous.measurable] at he
-  exact lt_top_iff_ne_top.mpr (fun hh => he (by rw [hh]; simp))
+  exact lt_top_iff_ne_top.mpr (fun hh ↦ he (by rw [hh]; simp))
 
 /-- A Schwartz test in the Phase 1 velocity dissipation graph. -/
 def NonCutoff.IsPowerLawNonCutoff.schwartzToVelocityDissipation
@@ -119,7 +119,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_norm_collisionWeightCommutator_le_s
           ‖(hK.schwartzToVelocityDissipation h).1.snd‖ := by
   intro β a L
   obtain ⟨C, hC, hc⟩ := hK.exists_enorm_collisionWeightCommutator_le_sharp hβ ℓ hℓ
-  refine ⟨C.toReal, ENNReal.toReal_nonneg, fun f g h => ?_⟩
+  refine ⟨C.toReal, ENNReal.toReal_nonneg, fun f g h ↦ ?_⟩
   have hh := hc f g h
   dsimp only at hh
   simp_rw [← WeightedVelocityL2.enorm_ofSchwartz,
@@ -149,7 +149,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_norm_collisionWeightCommutator_le_g
           ‖(hK.schwartzToVelocityDissipation h).1.snd‖ := by
   intro β a L
   obtain ⟨C, hC, hbound⟩ := hK.exists_norm_collisionWeightCommutator_le_sharp hβ ℓ hℓ
-  refine ⟨C, hC, fun f g h => (hbound f g h).trans ?_⟩
+  refine ⟨C, hC, fun f g h ↦ (hbound f g h).trans ?_⟩
   rw [add_mul (L β f) (L 0 f) (L (a + β) g)]
   exact mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left (add_le_add le_rfl (min_le_left _ _)) hC) (norm_nonneg _)

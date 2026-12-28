@@ -92,19 +92,19 @@ theorem le_frequencyEnergy_interpolate {E V G : ℝ≥0∞} {s : ℝ} (hs : 0 < 
     (h : ∀ b : ℝ≥0, b ≠ 0 → E ≤ 3 * ((b : ℝ≥0∞) ^ (2 * s))⁻¹ * V +
       8 * (b : ℝ≥0∞) ^ 2 * G) :
     E ≤ 11 * (V ^ (1 / (1 + s)) * G ^ (s / (1 + s))) := by
-  let ε : ℕ → ℝ≥0∞ := fun n => ENNReal.ofReal (1 / ((n : ℝ) + 1))
+  let ε : ℕ → ℝ≥0∞ := fun n ↦ ENNReal.ofReal (1 / ((n : ℝ) + 1))
   have hε₀ (n : ℕ) : ε n ≠ 0 :=
     (ENNReal.ofReal_pos.mpr (one_div_pos.mpr (by positivity))).ne'
   have hεtop (n : ℕ) : ε n ≠ ⊤ := ENNReal.ofReal_ne_top
   have hε : Tendsto ε atTop (𝓝 0) := by
     simpa [ε, Function.comp_def] using ENNReal.continuous_ofReal.continuousAt.tendsto.comp
       tendsto_one_div_add_atTop_nhds_zero_nat
-  have hVt : Tendsto (fun n => (V + ε n) ^ (1 / (1 + s))) atTop
+  have hVt : Tendsto (fun n ↦ (V + ε n) ^ (1 / (1 + s))) atTop
       (𝓝 (V ^ (1 / (1 + s)))) := by
     have hh := (tendsto_const_nhds (x := V) (f := atTop)).add hε
     exact ENNReal.continuous_rpow_const.continuousAt.tendsto.comp
       (by simpa only [add_zero] using hh)
-  have hGt : Tendsto (fun n => (G + ε n) ^ (s / (1 + s))) atTop
+  have hGt : Tendsto (fun n ↦ (G + ε n) ^ (s / (1 + s))) atTop
       (𝓝 (G ^ (s / (1 + s)))) := by
     have hh := (tendsto_const_nhds (x := G) (f := atTop)).add hε
     exact ENNReal.continuous_rpow_const.continuousAt.tendsto.comp
@@ -114,7 +114,7 @@ theorem le_frequencyEnergy_interpolate {E V G : ℝ≥0∞} {s : ℝ} (hs : 0 < 
     (Or.inl (by norm_num : (11 : ℝ≥0∞) ≠ ⊤))).tendsto
   refine le_of_tendsto_of_tendsto' tendsto_const_nhds
     (ht.comp (ENNReal.Tendsto.mul hVt (Or.inr (ENNReal.rpow_ne_top_of_nonneg (by positivity) hG))
-      hGt (Or.inr (ENNReal.rpow_ne_top_of_nonneg (by positivity) hV)))) fun n => ?_
+      hGt (Or.inr (ENNReal.rpow_ne_top_of_nonneg (by positivity) hV)))) fun n ↦ ?_
   apply optimize_positive hs
     (ne_of_gt (lt_of_lt_of_le (pos_iff_ne_zero.mpr (hε₀ n)) le_add_self))
     (ENNReal.add_ne_top.mpr ⟨hV, hεtop n⟩)
@@ -193,31 +193,31 @@ theorem le_frequencyEnergy_interpolate_two_sources {E V G₀ G₁ c : ℝ≥0∞
       (b : ℝ≥0∞) ^ 4 * G₁)) :
     E ≤ 2 * c * (V ^ (1 / (1 + s)) * G₀ ^ (s / (1 + s)) +
       V ^ (2 / (2 + s)) * G₁ ^ (s / (2 + s))) := by
-  let ε : ℕ → ℝ≥0∞ := fun n => ENNReal.ofReal (1 / ((n : ℝ) + 1))
+  let ε : ℕ → ℝ≥0∞ := fun n ↦ ENNReal.ofReal (1 / ((n : ℝ) + 1))
   have hε₀ (n : ℕ) : ε n ≠ 0 :=
     (ENNReal.ofReal_pos.mpr (one_div_pos.mpr (by positivity))).ne'
   have hεtop (n : ℕ) : ε n ≠ ⊤ := ENNReal.ofReal_ne_top
   have hε : Tendsto ε atTop (𝓝 0) := by
     simpa [ε, Function.comp_def] using ENNReal.continuous_ofReal.continuousAt.tendsto.comp
       tendsto_one_div_add_atTop_nhds_zero_nat
-  have hT (x : ℝ≥0∞) (e : ℝ) : Tendsto (fun n => (x + ε n) ^ e) atTop (𝓝 (x ^ e)) := by
+  have hT (x : ℝ≥0∞) (e : ℝ) : Tendsto (fun n ↦ (x + ε n) ^ e) atTop (𝓝 (x ^ e)) := by
     have hh := (tendsto_const_nhds (x := x) (f := atTop)).add hε
     exact ENNReal.continuous_rpow_const.continuousAt.tendsto.comp
       (by simpa only [add_zero] using hh)
   have hprod (G : ℝ≥0∞) (hG : G ≠ ⊤) (a e : ℝ) (ha : 0 ≤ a) (he : 0 ≤ e) :
-      Tendsto (fun n => (V + ε n) ^ a * (G + ε n) ^ e) atTop (𝓝 (V ^ a * G ^ e)) :=
+      Tendsto (fun n ↦ (V + ε n) ^ a * (G + ε n) ^ e) atTop (𝓝 (V ^ a * G ^ e)) :=
     ENNReal.Tendsto.mul (hT V a) (Or.inr (ENNReal.rpow_ne_top_of_nonneg he hG)) (hT G e)
       (Or.inr (ENNReal.rpow_ne_top_of_nonneg ha hV))
   have hlim := ENNReal.Tendsto.const_mul
     ((hprod G₀ hG₀ (1 / (1 + s)) (s / (1 + s)) (by positivity) (by positivity)).add
       (hprod G₁ hG₁ (2 / (2 + s)) (s / (2 + s)) (by positivity) (by positivity)))
     (Or.inr (ENNReal.mul_ne_top (by norm_num) hc) : _ ∨ 2 * c ≠ ⊤)
-  refine le_of_tendsto_of_tendsto' tendsto_const_nhds hlim fun n => ?_
+  refine le_of_tendsto_of_tendsto' tendsto_const_nhds hlim fun n ↦ ?_
   have hpos (x : ℝ≥0∞) : x + ε n ≠ 0 :=
     ne_of_gt (lt_of_lt_of_le (pos_iff_ne_zero.mpr (hε₀ n)) le_add_self)
   refine optimize_positive_two_sources hs (hpos V) (ENNReal.add_ne_top.mpr ⟨hV, hεtop n⟩)
     (hpos G₀) (ENNReal.add_ne_top.mpr ⟨hG₀, hεtop n⟩) (hpos G₁)
-    (ENNReal.add_ne_top.mpr ⟨hG₁, hεtop n⟩) fun b hb => (h b hb).trans ?_
+    (ENNReal.add_ne_top.mpr ⟨hG₁, hεtop n⟩) fun b hb ↦ (h b hb).trans ?_
   gcongr <;> exact le_self_add
 
 end KineticTheory.AveragingLemma

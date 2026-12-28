@@ -51,12 +51,12 @@ theorem bddAbove_affineMinorants {s : Set E} {g : E → ℝ} {x : E} (hx : x ∈
 theorem affineMinorants_nonempty {s : Set E} {g : E → ℝ} (hg : BddBelow (g '' s)) (x : E) :
     {t | ∃ (ℓ : E →L[ℝ] ℝ) (c : ℝ), (∀ y ∈ s, ℓ y + c ≤ g y) ∧ t = ℓ x + c}.Nonempty := by
   obtain ⟨b, hb⟩ := hg
-  exact ⟨_, 0, b, fun y hy => by simpa using hb ⟨y, hy, rfl⟩, rfl⟩
+  exact ⟨_, 0, b, fun y hy ↦ by simpa using hb ⟨y, hy, rfl⟩, rfl⟩
 
 /-- `Γ ≤ g` on `s` (for `g` bounded below on `s`). -/
 theorem convexEnvelope_le {s : Set E} {g : E → ℝ} (hg : BddBelow (g '' s)) {x : E} (hx : x ∈ s) :
     convexEnvelope s g x ≤ g x := by
-  exact csSup_le (affineMinorants_nonempty hg x) fun _ ⟨ℓ, c, hℓ, ht⟩ => ht ▸ hℓ x hx
+  exact csSup_le (affineMinorants_nonempty hg x) fun _ ⟨ℓ, c, hℓ, ht⟩ ↦ ht ▸ hℓ x hx
 
 /-- Every affine minorant of `g` on `s` lies below `Γ` on `s`. -/
 theorem affine_le_convexEnvelope {s : Set E} {g : E → ℝ} (ℓ : E →L[ℝ] ℝ) (c : ℝ)
@@ -67,7 +67,7 @@ theorem affine_le_convexEnvelope {s : Set E} {g : E → ℝ} (ℓ : E →L[ℝ] 
 /-- `Γ` is convex on a convex `s` (for `g` bounded below on `s`). -/
 theorem convexOn_convexEnvelope {s : Set E} (hs : Convex ℝ s) {g : E → ℝ}
     (hg : BddBelow (g '' s)) : ConvexOn ℝ s (convexEnvelope s g) := by
-  refine ⟨hs, fun x hx y hy a b ha hb hab => ?_⟩
+  refine ⟨hs, fun x hx y hy a b ha hb hab ↦ ?_⟩
   refine csSup_le (affineMinorants_nonempty hg _) ?_
   rintro _ ⟨ℓ, c, hℓ, rfl⟩
   have h1 := affine_le_convexEnvelope ℓ c hℓ hx
@@ -93,14 +93,14 @@ theorem ball_subset_subdiff_contact {s K : Set E} (hK : IsCompact K) (hKs : K �
   · simp at hξ; linarith [norm_nonneg ξ]
   have hξD : ‖ξ‖ * D < M := by rwa [lt_div_iff₀ hDpos] at hξ
   -- `|⟪ξ, y − x₁⟫| < M` on `s`
-  have hinner : ∀ y ∈ s, |⟪ξ, y - x₁⟫| < M := fun y hy =>
+  have hinner : ∀ y ∈ s, |⟪ξ, y - x₁⟫| < M := fun y hy ↦
     (abs_real_inner_le_norm _ _).trans_lt <| (mul_le_mul_of_nonneg_left
       (by simpa [dist_eq_norm] using hD y hy x₁ (hKs hx₁)) (norm_nonneg ξ)).trans_lt hξD
   -- minimise `φ y = g y − ⟪ξ, y⟫` over `K`
   obtain ⟨z, hzK, hz⟩ := hK.exists_isMinOn ⟨x₁, hx₁⟩
     (hg.sub (continuous_const.inner continuous_id).continuousOn :
-      ContinuousOn (fun y => g y - ⟪ξ, y⟫) K)
-  replace hz : ∀ y ∈ K, g z - ⟪ξ, z⟫ ≤ g y - ⟪ξ, y⟫ := fun y hy => hz hy
+      ContinuousOn (fun y ↦ g y - ⟪ξ, y⟫) K)
+  replace hz : ∀ y ∈ K, g z - ⟪ξ, z⟫ ≤ g y - ⟪ξ, y⟫ := fun y hy ↦ hz hy
   set m := g z - ⟪ξ, z⟫
   have hmx₁ : m ≤ -M - ⟪ξ, x₁⟫ := by simpa [hgx₁] using hz x₁ hx₁
   have hmin : ∀ y ∈ s, ⟪ξ, y⟫ + m ≤ g y := by
@@ -118,11 +118,11 @@ theorem ball_subset_subdiff_contact {s K : Set E} (hK : IsCompact K) (hKs : K �
     by_cases hyK : y ∈ K
     · exact (min_le_left _ _).trans (hb ⟨y, hyK, rfl⟩)
     · exact (min_le_right _ _).trans (hg0 y ⟨hy, hyK⟩)
-  have hℓ : ∀ y ∈ s, innerSL ℝ ξ y + m ≤ g y := fun y hy => by
+  have hℓ : ∀ y ∈ s, innerSL ℝ ξ y + m ≤ g y := fun y hy ↦ by
     simpa [innerSL_apply_apply] using hmin y hy
   have hΓz : convexEnvelope s g z = g z := le_antisymm (convexEnvelope_le hgb (hKs hzK))
     (by simpa [innerSL_apply_apply, m] using affine_le_convexEnvelope _ m hℓ (hKs hzK))
-  refine ⟨z, ⟨hzK, hΓz, ?_⟩, fun y hy => ?_⟩
+  refine ⟨z, ⟨hzK, hΓz, ?_⟩, fun y hy ↦ ?_⟩
   · have h1 := (abs_lt.1 (hinner z (hKs hzK))).2
     rw [inner_sub_right] at h1; linarith
   · have := affine_le_convexEnvelope _ m hℓ hy

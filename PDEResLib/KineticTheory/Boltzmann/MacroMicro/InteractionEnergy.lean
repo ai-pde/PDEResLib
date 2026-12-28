@@ -42,8 +42,8 @@ theorem macroInteraction_row_energy {I : Type*} [Fintype I] {ε : ℝ} (hε : 0 
   have hm (i : I) : -⟪spaceMoment i, timeMacro i⟫ ≤
       (4 * ε)⁻¹ * ‖spaceMoment i‖ ^ 2 + ε * ‖timeMacro i‖ ^ 2 := by
     simpa only [inner_neg_left, norm_neg] using inner_le_young hε (-spaceMoment i) (timeMacro i)
-  have hf' := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hf i
-  have hm' := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hm i
+  have hf' := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦ hf i
+  have hm' := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦ hm i
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at hf' hm'
   simp only [Finset.sum_sub_distrib]
   rw [Finset.sum_neg_distrib] at hm'

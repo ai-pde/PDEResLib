@@ -67,15 +67,15 @@ theorem ae_abs_le_norm (v : WkpU d 1 ⊤ U hU) :
 /-- `|∂ᵢv| ≤ ‖v‖_{W^{1,∞}(U)}` a.e. on `U` for `v ∈ W^{1,∞}(U)`. -/
 theorem ae_abs_weakDeriv_le_norm (v : WkpU d 1 ⊤ U hU) (i : Fin d) :
     ∀ᵐ x ∂(μU d U),
-      |(WkpU.weakDeriv v 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x| ≤ ‖v‖ := by
+      |(WkpU.weakDeriv v 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x| ≤ ‖v‖ := by
   have h1 := ae_abs_le_toReal_eLpNorm_top
-    (WkpU.weakDeriv_memLp v 1 le_rfl (fun _ => i)).eLpNorm_ne_top
-  have h2 : (eLpNorm (WkpU.weakDeriv v 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) ⊤
+    (WkpU.weakDeriv_memLp v 1 le_rfl (fun _ ↦ i)).eLpNorm_ne_top
+  have h2 : (eLpNorm (WkpU.weakDeriv v 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) ⊤
       (μU d U)).toReal ≤ ‖v‖ := by
-    have h := WkpU.norm_derivtoLp_le v 1 le_rfl (fun _ => i)
+    have h := WkpU.norm_derivtoLp_le v 1 le_rfl (fun _ ↦ i)
     rw [Lp.norm_def] at h
     simp only [WkpU.derivtoLp] at h
-    rw [eLpNorm_congr_ae (WkpU.weakDeriv_memLp v 1 le_rfl (fun _ => i)).coeFn_toLp] at h
+    rw [eLpNorm_congr_ae (WkpU.weakDeriv_memLp v 1 le_rfl (fun _ ↦ i)).coeFn_toLp] at h
     exact h
   filter_upwards [h1] with x hx
   exact hx.trans h2
@@ -93,7 +93,7 @@ theorem abs_mollify_univ_le (φ : ContDiffBump (0 : Fin d → ℝ))
     filter_upwards [hg1] with t ht
     simpa [extZ] using ht
   simp only [mollify, convolution_def, ContinuousLinearMap.lsmul_apply, smul_eq_mul]
-  have hint : Integrable (fun t => C * φ.normed volume (x - t)) volume :=
+  have hint : Integrable (fun t ↦ C * φ.normed volume (x - t)) volume :=
     (integrable_normed_shift φ x).const_mul C
   have hbound : ∀ᵐ t ∂volume,
       ‖extZ univ g t * φ.normed volume (x - t)‖ ≤ C * φ.normed volume (x - t) := by
@@ -110,10 +110,10 @@ theorem abs_mollify_univ_le (φ : ContDiffBump (0 : Fin d → ℝ))
 theorem norm_fderiv_mollify_le_of_weakDeriv_bounded (v : WkpU d 1 ⊤ univ isOpen_univ)
     {L : ℝ} (hL : 0 ≤ L)
     (hv : ∀ i : Fin d, ∀ᵐ x ∂(μU d univ),
-      |(WkpU.weakDeriv v 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x| ≤ L)
+      |(WkpU.weakDeriv v 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x| ≤ L)
     (φ : ContDiffBump (0 : Fin d → ℝ)) (x : Fin d → ℝ) :
     ‖fderiv ℝ (mollify φ univ v.val.val) x‖ ≤ (d : ℝ) * L := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun w => ?_
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun w ↦ ?_
   have hw : w = ∑ i : Fin d, w i • Pi.single i (1 : ℝ) := by
     ext j
     simp [Finset.sum_apply, Pi.smul_apply, Pi.single_apply, smul_eq_mul]
@@ -126,12 +126,12 @@ theorem norm_fderiv_mollify_le_of_weakDeriv_bounded (v : WkpU d 1 ⊤ univ isOpe
         conv_lhs => rw [hw]
         rw [map_sum, Real.norm_eq_abs]
         congr 1
-        refine Finset.sum_congr rfl fun i _ => ?_
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
         rw [map_smul, smul_eq_mul]
     _ ≤ ∑ i : Fin d, |w i * fderiv ℝ (mollify φ univ v.val.val) x (Pi.single i 1)| :=
         Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ _i : Fin d, ‖w‖ * L := by
-        refine Finset.sum_le_sum fun i _ => ?_
+        refine Finset.sum_le_sum fun i _ ↦ ?_
         rw [abs_mul]
         refine mul_le_mul ?_ (hpart i) (abs_nonneg _) (norm_nonneg _)
         rw [← Real.norm_eq_abs]
@@ -145,10 +145,10 @@ theorem norm_fderiv_mollify_le_of_weakDeriv_bounded (v : WkpU d 1 ⊤ univ isOpe
 theorem lipschitzWith_mollify_of_weakDeriv_bounded (v : WkpU d 1 ⊤ univ isOpen_univ)
     {L : ℝ} (hL : 0 ≤ L)
     (hv : ∀ i : Fin d, ∀ᵐ x ∂(μU d univ),
-      |(WkpU.weakDeriv v 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x| ≤ L)
+      |(WkpU.weakDeriv v 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x| ≤ L)
     (φ : ContDiffBump (0 : Fin d → ℝ)) :
     LipschitzWith ((d : ℝ) * L).toNNReal (mollify φ univ v.val.val) := by
-  refine lipschitzWith_of_nnnorm_fderiv_le (𝕜 := ℝ) ?_ fun x => ?_
+  refine lipschitzWith_of_nnnorm_fderiv_le (𝕜 := ℝ) ?_ fun x ↦ ?_
   · exact (mollify_contDiff φ isOpen_univ (WkpU.memLp v) (n := 1)).differentiable (by simp)
   · rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal _ (by positivity)]
     exact norm_fderiv_mollify_le_of_weakDeriv_bounded v hL hv φ x
@@ -161,32 +161,32 @@ with `|F| ≤ M` everywhere and `F = v` a.e. -/
 theorem exists_lipschitz_representative_univ (v : WkpU d 1 ⊤ univ isOpen_univ)
     {L M : ℝ} (hL : 0 ≤ L) (hM : 0 ≤ M)
     (hv : ∀ i : Fin d, ∀ᵐ x ∂(μU d univ),
-      |(WkpU.weakDeriv v 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x| ≤ L)
+      |(WkpU.weakDeriv v 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x| ≤ L)
     (hvM : ∀ᵐ x ∂(μU d univ), |(v : (Fin d → ℝ) → ℝ) x| ≤ M) :
     ∃ F : (Fin d → ℝ) → ℝ, LipschitzWith ((d : ℝ) * L).toNNReal F ∧ (∀ x, |F x| ≤ M) ∧
       (⇑v : (Fin d → ℝ) → ℝ) =ᵐ[μU d univ] F := by
   set K : NNReal := ((d : ℝ) * L).toNNReal with hK
-  have hconv : ∀ᵐ x ∂(μU d univ), Tendsto (fun n => mollify (Mollifier.stdBumpSeq n) univ v.val.val x)
+  have hconv : ∀ᵐ x ∂(μU d univ), Tendsto (fun n ↦ mollify (Mollifier.stdBumpSeq n) univ v.val.val x)
       atTop (𝓝 ((v : (Fin d → ℝ) → ℝ) x)) :=
     ae_tendsto_mollify_class isOpen_univ (LplocLocallyIntegU d 1 le_rfl univ isOpen_univ v.val.2)
-  set A : Set (Fin d → ℝ) := {x | Tendsto (fun n => mollify (Mollifier.stdBumpSeq n) univ v.val.val x)
+  set A : Set (Fin d → ℝ) := {x | Tendsto (fun n ↦ mollify (Mollifier.stdBumpSeq n) univ v.val.val x)
       atTop (𝓝 ((v : (Fin d → ℝ) → ℝ) x)) ∧ |(v : (Fin d → ℝ) → ℝ) x| ≤ M} with hA
   have hAae : ∀ᵐ x ∂(μU d univ), x ∈ A := by
     filter_upwards [hconv, hvM] with x h1 h2
     exact ⟨h1, h2⟩
   have hlip : LipschitzOnWith K (⇑v : (Fin d → ℝ) → ℝ) A := by
-    refine LipschitzOnWith.of_dist_le_mul fun x hx y hy => ?_
+    refine LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_
     have hn : ∀ n, dist (mollify (Mollifier.stdBumpSeq n) univ v.val.val x)
         (mollify (Mollifier.stdBumpSeq n) univ v.val.val y) ≤ K * dist x y :=
-      fun n => (lipschitzWith_mollify_of_weakDeriv_bounded v hL hv
+      fun n ↦ (lipschitzWith_mollify_of_weakDeriv_bounded v hL hv
         (Mollifier.stdBumpSeq n)).dist_le_mul x y
-    have hlim : Tendsto (fun n => dist (mollify (Mollifier.stdBumpSeq n) univ v.val.val x)
+    have hlim : Tendsto (fun n ↦ dist (mollify (Mollifier.stdBumpSeq n) univ v.val.val x)
         (mollify (Mollifier.stdBumpSeq n) univ v.val.val y)) atTop
         (𝓝 (dist ((v : (Fin d → ℝ) → ℝ) x) ((v : (Fin d → ℝ) → ℝ) y))) :=
       hx.1.dist hy.1
     exact le_of_tendsto' hlim hn
   obtain ⟨G, hG, hGv⟩ := hlip.extend_real
-  refine ⟨fun x => max (min (G x) M) (-M), (hG.min_const M).max_const (-M), fun x => ?_, ?_⟩
+  refine ⟨fun x ↦ max (min (G x) M) (-M), (hG.min_const M).max_const (-M), fun x ↦ ?_, ?_⟩
   · rw [abs_le]
     exact ⟨le_max_right _ _, max_le (min_le_right _ _) (by linarith)⟩
   · filter_upwards [hAae] with x hx
@@ -205,12 +205,12 @@ theorem exists_lipschitz_representative_ball :
           (∀ x, |F x| ≤ C * ‖u‖) ∧
           (⇑u : (Fin d → ℝ) → ℝ) =ᵐ[μU d (Metric.ball 0 1)] F := by
   obtain ⟨C, hC0, hE⟩ := exists_extension_ball (d := d) (p := ⊤)
-  refine ⟨C, hC0, fun u => ?_⟩
+  refine ⟨C, hC0, fun u ↦ ?_⟩
   obtain ⟨v, hv_ae, -, hv_norm⟩ := hE u
   have hL : 0 ≤ C * ‖u‖ := by positivity
   obtain ⟨F, hF, hFM, hvF⟩ := exists_lipschitz_representative_univ v hL hL
-    (fun i => (ae_abs_weakDeriv_le_norm v i).mono fun x hx => hx.trans hv_norm)
-    ((ae_abs_le_norm v).mono fun x hx => hx.trans hv_norm)
+    (fun i ↦ (ae_abs_weakDeriv_le_norm v i).mono fun x hx ↦ hx.trans hv_norm)
+    ((ae_abs_le_norm v).mono fun x hx ↦ hx.trans hv_norm)
   refine ⟨F, hF, hFM, ?_⟩
   exact hv_ae.symm.trans (ae_mono (Measure.restrict_mono (subset_univ _) le_rfl) hvF)
 

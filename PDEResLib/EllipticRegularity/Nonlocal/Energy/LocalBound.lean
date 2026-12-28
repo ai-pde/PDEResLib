@@ -40,7 +40,7 @@ def ConcentricCacc (s H : ℝ) (u : E → ℝ) : Prop :=
             (∫⁻ x in ball (0 : E) r, ENNReal.ofReal (max (u x - k) 0 ^ 2)) +
           ENNReal.ofReal ((r / (r - ρ)) ^ ((d : ℝ) + 2 * s) * r ^ (-(2 * s))) *
             (∫⁻ x in ball (0 : E) r, ENNReal.ofReal (max (u x - k) 0)) *
-              fractionalTail d s (fun x => max (u x - k) 0) 0 r)
+              fractionalTail d s (fun x ↦ max (u x - k) 0) 0 r)
 
 /-! ### The coefficients of the `j`-th step -/
 
@@ -149,7 +149,7 @@ theorem exists_unit_localBound (hd : 0 < d) {s H : ℝ} (hs : 0 < s) (hs1 : s < 
       (∫⁻ x in ball (0 : E) 1, ENNReal.ofReal (max (u x) 0 ^ 2)) ≠ ⊤ → ConcentricCacc s H u →
       ∀ δ : ℝ, 0 < δ → δ ≤ 1 → ∀ᵐ y ∂volume.restrict (ball (0 : E) (1 / 2)),
         ENNReal.ofReal (u y) ≤
-          ENNReal.ofReal δ * fractionalTail d s (fun y => max (u y) 0) 0 (1 / 2) +
+          ENNReal.ofReal δ * fractionalTail d s (fun y ↦ max (u y) 0) 0 (1 / 2) +
             ENNReal.ofReal (C * δ ^ (-β)) *
               (∫⁻ x in ball (0 : E) 1, ENNReal.ofReal (max (u x) 0 ^ 2)) ^ (1 / 2 : ℝ) := by
   obtain ⟨C₁, hC₁, hstep⟩ := exists_lintegral_max_sub_sq_le_of_fractionalTail_le hd hs hH
@@ -166,20 +166,20 @@ theorem exists_unit_localBound (hd : 0 < d) {s H : ℝ} (hs : 0 < s) (hs1 : s < 
   have hK₀ : 0 < K₀ := by positivity
   refine ⟨Real.sqrt K₀, 1 / (2 * γ), Real.sqrt_pos.mpr hK₀, by positivity, ?_⟩
   intro u hu hu2 hcacc δ hδ hδ1
-  set Tl := fractionalTail d s (fun y => max (u y) 0) 0 (1 / 2)
+  set Tl := fractionalTail d s (fun y ↦ max (u y) 0) 0 (1 / 2)
   set I₀ := ∫⁻ x in ball (0 : E) 1, ENNReal.ofReal (max (u x) 0 ^ 2)
-  have hmeas : ∀ c : ℝ, Measurable fun x => ENNReal.ofReal (max (u x - c) 0 ^ 2) := fun c =>
+  have hmeas : ∀ c : ℝ, Measurable fun x ↦ ENNReal.ofReal (max (u x - c) 0 ^ 2) := fun c ↦
     (((hu.sub measurable_const).max measurable_const).pow_const 2).ennreal_ofReal
   -- trivial cases
   by_cases hT : Tl = ⊤
-  · refine Filter.Eventually.of_forall fun y => ?_
+  · refine Filter.Eventually.of_forall fun y ↦ ?_
     rw [hT, ENNReal.mul_top (by simpa using hδ), top_add]
     exact le_top
   set y₀ := I₀.toReal
   have hI₀ : I₀ = ENNReal.ofReal y₀ := (ENNReal.ofReal_toReal hu2).symm
   rcases (ENNReal.toReal_nonneg (a := I₀)).eq_or_lt with h0 | hy₀
   · have hz : I₀ = 0 := ((ENNReal.toReal_eq_zero_iff _).mp h0.symm).resolve_right hu2
-    have hm0 : Measurable fun x => ENNReal.ofReal (max (u x) 0 ^ 2) := by
+    have hm0 : Measurable fun x ↦ ENNReal.ofReal (max (u x) 0 ^ 2) := by
       simpa using hmeas 0
     have hae := (lintegral_eq_zero_iff hm0).mp hz
     refine ae_restrict_of_ae_restrict_of_subset (ball_subset_ball (by norm_num : (1 / 2 : ℝ) ≤ 1)) ?_
@@ -197,33 +197,33 @@ theorem exists_unit_localBound (hd : 0 < d) {s H : ℝ} (hs : 0 < s) (hs1 : s < 
     positivity
   have hδt : δ * t₀ ≤ k := le_add_of_nonneg_right (by positivity)
   -- radii, levels and energies
-  set ρ : ℕ → ℝ := fun j => 1 / 2 + (1 / 2) ^ (j + 1)
-  set kl : ℕ → ℝ := fun j => k * (1 - (1 / 2) ^ j)
-  have hρ1 : ∀ j, ρ j ≤ 1 := fun j => by
+  set ρ : ℕ → ℝ := fun j ↦ 1 / 2 + (1 / 2) ^ (j + 1)
+  set kl : ℕ → ℝ := fun j ↦ k * (1 - (1 / 2) ^ j)
+  have hρ1 : ∀ j, ρ j ≤ 1 := fun j ↦ by
     have : (1 / 2 : ℝ) ^ (j + 1) ≤ 1 / 2 := by
       rw [pow_succ]; exact mul_le_of_le_one_left (by norm_num) (pow_le_one₀ (by norm_num)
         (by norm_num))
     simp only [ρ]; linarith
-  have hρ2 : ∀ j, 1 / 2 ≤ ρ j := fun j => by simp only [ρ]; have := pow_pos (by norm_num : (0:ℝ) < 1 / 2) (j + 1); linarith
-  have hkl0 : ∀ j, 0 ≤ kl j := fun j =>
+  have hρ2 : ∀ j, 1 / 2 ≤ ρ j := fun j ↦ by simp only [ρ]; have := pow_pos (by norm_num : (0:ℝ) < 1 / 2) (j + 1); linarith
+  have hkl0 : ∀ j, 0 ≤ kl j := fun j ↦
     mul_nonneg hk.le (by linarith [pow_le_one₀ (n := j) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)])
-  have hklk : ∀ j, kl j ≤ k := fun j => by
+  have hklk : ∀ j, kl j ≤ k := fun j ↦ by
     simp only [kl]; nlinarith [pow_pos (by norm_num : (0 : ℝ) < 1 / 2) j]
-  set J : ℕ → ENNReal := fun j =>
+  set J : ℕ → ENNReal := fun j ↦
     ∫⁻ x in ball (0 : E) (ρ j), ENNReal.ofReal (max (u x - kl j) 0 ^ 2)
-  have hJI : ∀ j, J j ≤ I₀ := fun j =>
-    (lintegral_mono_set (ball_subset_ball (hρ1 j))).trans (lintegral_mono fun x =>
+  have hJI : ∀ j, J j ≤ I₀ := fun j ↦
+    (lintegral_mono_set (ball_subset_ball (hρ1 j))).trans (lintegral_mono fun x ↦
       ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (le_max_right _ _)
         (max_le_max (by linarith [hkl0 j]) le_rfl) 2))
-  set Y : ℕ → ℝ := fun j => (J j).toReal
-  have hJY : ∀ j, J j = ENNReal.ofReal (Y j) := fun j =>
+  set Y : ℕ → ℝ := fun j ↦ (J j).toReal
+  have hJY : ∀ j, J j = ENNReal.ofReal (Y j) := fun j ↦
     (ENNReal.ofReal_toReal ((hJI j).trans_lt hu2.lt_top).ne).symm
-  have hY0 : ∀ j, 0 ≤ Y j := fun j => ENNReal.toReal_nonneg
+  have hY0 : ∀ j, 0 ≤ Y j := fun j ↦ ENNReal.toReal_nonneg
   -- the tail of the truncations
-  have htail : ∀ j c, 0 ≤ c → fractionalTail d s (fun x => max (u x - c) 0) 0 (ρ j) ≤
-      ENNReal.ofReal (4 * t₀) := fun j c hc => by
-    calc _ ≤ fractionalTail d s (fun y => max (u y) 0) 0 (ρ j) :=
-          fractionalTail_mono (fun y => by
+  have htail : ∀ j c, 0 ≤ c → fractionalTail d s (fun x ↦ max (u x - c) 0) 0 (ρ j) ≤
+      ENNReal.ofReal (4 * t₀) := fun j c hc ↦ by
+    calc _ ≤ fractionalTail d s (fun y ↦ max (u y) 0) 0 (ρ j) :=
+          fractionalTail_mono (fun y ↦ by
             rw [abs_of_nonneg (le_max_right _ _), abs_of_nonneg (le_max_right _ _)]
             exact max_le_max (by linarith) le_rfl) 0 _
       _ ≤ ENNReal.ofReal ((ρ j / (1 / 2)) ^ (2 * s)) * Tl :=
@@ -239,7 +239,7 @@ theorem exists_unit_localBound (hd : 0 < d) {s H : ℝ} (hs : 0 < s) (hs1 : s < 
   -- the recursion
   set C₀ := A * δ⁻¹ * ((k ^ 2) ^ γ)⁻¹
   have hC₀ : 0 < C₀ := by positivity
-  have hrec : ∀ j, Y (j + 1) ≤ C₀ * b ^ j * Y j ^ (1 + γ) := fun j => by
+  have hrec : ∀ j, Y (j + 1) ≤ C₀ * b ^ j * Y j ^ (1 + γ) := fun j ↦ by
     set g : ℝ := (1 / 2) ^ (j + 3)
     have hg : 0 < g := by positivity
     have hgρ : g < ρ j - ρ (j + 1) := by
@@ -313,14 +313,14 @@ theorem exists_unit_localBound (hd : 0 < d) {s H : ℝ} (hs : 0 < s) (hs1 : s < 
   have hlim := (DeGiorgi.tendsto_zero_of_le_mul_rpow hC₀ hb hγ0 hY0 hrec hinit).2
   -- conclusion: `(u − k)₊ = 0` a.e. on `B_{1/2}`
   have hfin : ∀ j, ∫⁻ x in ball (0 : E) (1 / 2), ENNReal.ofReal (max (u x - k) 0 ^ 2) ≤
-      ENNReal.ofReal (Y j) := fun j => by
+      ENNReal.ofReal (Y j) := fun j ↦ by
     rw [← hJY]
-    exact (lintegral_mono_set (ball_subset_ball (hρ2 j))).trans (lintegral_mono fun x =>
+    exact (lintegral_mono_set (ball_subset_ball (hρ2 j))).trans (lintegral_mono fun x ↦
       ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (le_max_right _ _)
         (max_le_max (by linarith [hklk j]) le_rfl) 2))
   have hzero : ∫⁻ x in ball (0 : E) (1 / 2), ENNReal.ofReal (max (u x - k) 0 ^ 2) = 0 := by
     have hle : ∀ j, (∫⁻ x in ball (0 : E) (1 / 2), ENNReal.ofReal (max (u x - k) 0 ^ 2)).toReal ≤
-        Y j := fun j => ENNReal.toReal_le_of_le_ofReal (hY0 j) (hfin j)
+        Y j := fun j ↦ ENNReal.toReal_le_of_le_ofReal (hY0 j) (hfin j)
     have h0 := ge_of_tendsto' hlim hle
     have hne : ∫⁻ x in ball (0 : E) (1 / 2), ENNReal.ofReal (max (u x - k) 0 ^ 2) ≠ ⊤ :=
       ((hfin 0).trans_lt ENNReal.ofReal_lt_top).ne

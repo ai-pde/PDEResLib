@@ -102,7 +102,7 @@ theorem subset_and_closedBall_subset_of_forall_add_smul_mem {U A : Set E} {w : E
     (hr₀ : 0 < r₀) (h : ∀ ρ : ℝ, 0 < ρ → ρ < r₀ → ∀ x ∈ A, ∀ k : E, ‖k + (Λ * ρ) • w‖ ≤ ρ →
       ∀ t ∈ Icc (0 : ℝ) 1, x + t • k ∈ U) :
     A ⊆ U ∧ ∀ ρ ∈ Ioo 0 r₀, ∀ x ∈ A, closedBall (x - ρ • (Λ • w)) ρ ⊆ U := by
-  refine ⟨fun x hx => ?_, closedBall_subset_of_forall_add_smul_mem h⟩
+  refine ⟨fun x hx ↦ ?_, closedBall_subset_of_forall_add_smul_mem h⟩
   have hρ : 0 < r₀ / 2 := half_pos hr₀
   simpa using h (r₀ / 2) hρ (by linarith) x hx (-((Λ * (r₀ / 2)) • w)) (by simp [hρ.le]) 0
     ⟨le_rfl, zero_le_one⟩
@@ -130,10 +130,10 @@ theorem exists_eLpNorm_restrict_le_of_hasBallTranslationEstimate_of_closedBall_s
   have hΛ : 0 ≤ Λ := (norm_nonneg v).trans hv
   set K : ℝ≥0∞ := ENNReal.ofReal (2 ^ s) with hK_def
   refine ⟨C * (1 + K), ENNReal.mul_lt_top hC (ENNReal.add_lt_top.2
-    ⟨ENNReal.one_lt_top, ENNReal.ofReal_lt_top⟩), fun U A g M hA hAU hball hg hT => ?_⟩
+    ⟨ENNReal.one_lt_top, ENNReal.ofReal_lt_top⟩), fun U A g M hA hAU hball hg hT ↦ ?_⟩
   have hmem := fun {x z : E} (hx : x ∈ A) {t : ℝ} (ht : t ∈ Ico 0 r₀)
-    (hz : ‖z - (x - t • v)‖ ≤ t) => mem_of_norm_sub_sub_smul_le hAU hball hx ht hz
-  refine (hmain U A g (K * M) hA hAU (fun x hx z hz => ?_) hg ?_).trans ?_
+    (hz : ‖z - (x - t • v)‖ ≤ t) ↦ mem_of_norm_sub_sub_smul_le hAU hball hx ht hz
+  refine (hmain U A g (K * M) hA hAU (fun x hx z hz ↦ ?_) hg ?_).trans ?_
   · obtain ⟨t, ht, hzt⟩ := exists_norm_sub_sub_smul_le_of_mem_insert_finiteCone (half_pos hr₀)
       (mem_insert_of_mem _ hz)
     exact hmem hx ⟨ht.1, by linarith [ht.2]⟩ hzt
@@ -143,16 +143,16 @@ theorem exists_eLpNorm_restrict_le_of_hasBallTranslationEstimate_of_closedBall_s
     rcases S.eq_empty_or_nonempty with rfl | ⟨z₀, hz₀⟩
     · simp
     -- the points of `S` and their translates lie in `U`, with ball room
-    have hSU : S ⊆ U := fun z hz => by
+    have hSU : S ⊆ U := fun z hz ↦ by
       obtain ⟨x, hx, h₁, -⟩ := hSk z hz
       obtain ⟨t, ht, hzt⟩ := exists_norm_sub_sub_smul_le_of_mem_insert_finiteCone (by positivity) h₁
       exact hmem hx ⟨ht.1, by linarith [ht.2]⟩ hzt
-    have hSkU : ∀ z ∈ S, z + k ∈ U := fun z hz => by
+    have hSkU : ∀ z ∈ S, z + k ∈ U := fun z hz ↦ by
       obtain ⟨x, hx, -, h₂⟩ := hSk z hz
       obtain ⟨t, ht, hzt⟩ := exists_norm_sub_sub_smul_le_of_mem_insert_finiteCone (by positivity) h₂
       exact hmem hx ⟨ht.1, by linarith [ht.2]⟩ hzt
     have hroom : ∀ z ∈ S, ∀ b ∈ closedBall (-((2 * ρ) • v)) (2 * ρ), z + b ∈ U :=
-      fun z hz b hb => by
+      fun z hz b hb ↦ by
         obtain ⟨x, hx, h₁, -⟩ := hSk z hz
         obtain ⟨t, ht, hzt⟩ :=
           exists_norm_sub_sub_smul_le_of_mem_insert_finiteCone (by positivity) h₁
@@ -183,11 +183,11 @@ theorem exists_eLpNorm_restrict_le_of_hasBallTranslationEstimate_of_closedBall_s
     have hest := hT S k (-((2 * ρ) • v)) (2 * ρ) hS (by positivity) hSU hSkU hroom hc hk
     rw [eLpNorm_le_iff_lintegral_rpow_le ?_ hp0 hp]
     swap
-    · have hgS : ∀ {T : Set E}, T ⊆ U → AEStronglyMeasurable g (μ.restrict T) := fun hTU =>
+    · have hgS : ∀ {T : Set E}, T ⊆ U → AEStronglyMeasurable g (μ.restrict T) := fun hTU ↦
         hg.aestronglyMeasurable.mono_measure (Measure.restrict_mono hTU le_rfl)
       have hV : MeasurableSet ((· + (-k)) ⁻¹' S) := measurable_add_const _ hS
       exact (AEStronglyMeasurable.comp_add_right_restrict hV
-        (hgS fun z hz => by simpa using hSkU _ hz) fun x hx => by simpa using hx).sub (hgS hSU)
+        (hgS fun z hz ↦ by simpa using hSkU _ hz) fun x hx ↦ by simpa using hx).sub (hgS hSU)
     refine hest.trans_eq ?_
     rw [← mul_assoc, ENNReal.mul_rpow_of_nonneg _ _ hP.le, hK_def,
       ← ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_rpow_of_nonneg (by positivity)
@@ -232,9 +232,9 @@ theorem exists_enorm_setAverage_ball_sub_le_of_hasBallTranslationEstimate (hp : 
     (ENNReal.inv_ne_top.2 hc) (ENNReal.inv_ne_top.2 hc))
     (ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_ball_lt_top.ne)) ENNReal.ofReal_ne_top
   refine ⟨K ^ (1 / p.toReal), ENNReal.rpow_ne_top_of_nonneg (by positivity) hK,
-    fun U A g M v r₀ hv hball hg hT x y ρ ρ₂ hx hy hρ hρ₂ hρ₂' hxy hρr => ?_⟩
+    fun U A g M v r₀ hv hball hg hT x y ρ ρ₂ hx hy hρ hρ₂ hρ₂' hxy hρr ↦ ?_⟩
   have hΛ : 0 ≤ Λ := (norm_nonneg v).trans hv
-  have hvΛ : ∀ t : ℝ, 0 ≤ t → ‖t • v‖ ≤ t * Λ := fun t ht => by
+  have hvΛ : ∀ t : ℝ, 0 ≤ t → ‖t • v‖ ≤ t * Λ := fun t ht ↦ by
     rw [norm_smul, Real.norm_of_nonneg ht]
     exact mul_le_mul_of_nonneg_left hv ht
   -- a strongly measurable representative
@@ -249,7 +249,7 @@ theorem exists_enorm_setAverage_ball_sub_le_of_hasBallTranslationEstimate (hp : 
   have hAm : MeasurableSet A' := measurableSet_ball
   have hBm : MeasurableSet B' := measurableSet_ball
   have hvol : ∀ (z : E) (r : ℝ), ρ / 2 ≤ r →
-      c * ENNReal.ofReal (ρ ^ finrank ℝ E) ≤ μ (ball z r) := fun z r hr => by
+      c * ENNReal.ofReal (ρ ^ finrank ℝ E) ≤ μ (ball z r) := fun z r hr ↦ by
     rw [Measure.addHaar_ball_of_pos μ z (by linarith), mul_right_comm,
       ← ENNReal.ofReal_mul (by positivity), ← mul_pow]
     gcongr
@@ -262,7 +262,7 @@ theorem exists_enorm_setAverage_ball_sub_le_of_hasBallTranslationEstimate (hp : 
   have hAt : μ A' ≠ ∞ := measure_ball_lt_top.ne
   have hBt : μ B' ≠ ∞ := measure_ball_lt_top.ne
   -- the mutual distances and the ball room
-  have hD : ∀ a ∈ A', ∀ b ∈ B', ‖b - a‖ ≤ (5 + Λ) / 2 * ρ := fun a ha b hb => by
+  have hD : ∀ a ∈ A', ∀ b ∈ B', ‖b - a‖ ≤ (5 + Λ) / 2 * ρ := fun a ha b hb ↦ by
     rw [mem_ball, dist_eq_norm] at ha hb
     have e₁ := hvΛ (ρ₂ - ρ / 2) (by linarith)
     have e₂ : (ρ₂ - ρ / 2) * Λ ≤ ρ / 2 * Λ := mul_le_mul_of_nonneg_right (by linarith) hΛ
@@ -279,9 +279,9 @@ theorem exists_enorm_setAverage_ball_sub_le_of_hasBallTranslationEstimate (hp : 
   have hLr : (5 + Λ) / 2 * ρ ≤ (Λ + 2) * s := by rw [hs]; nlinarith
   have htr : ∀ k : E, ‖k‖ ≤ (5 + Λ) / 2 * ρ →
       ∫⁻ z in {z | z ∈ A' ∧ z + k ∈ B'}, ‖g' (z + k) - g' z‖ₑ ^ p.toReal ∂μ ≤
-        ENNReal.ofReal (s ^ (τ * p.toReal)) * M ^ p.toReal := fun k hk => by
+        ENNReal.ofReal (s ^ (τ * p.toReal)) * M ^ p.toReal := fun k hk ↦ by
     refine hT' _ k (-(s • v)) s (hAm.inter (measurable_add_const k hBm)) (by positivity)
-      (fun z hz => hAU hz.1) (fun z hz => hBU hz.2) (fun z hz b hb => ?_) ?_ (hk.trans hLr)
+      (fun z hz ↦ hAU hz.1) (fun z hz ↦ hBU hz.2) (fun z hz b hb ↦ ?_) ?_ (hk.trans hLr)
     · have hz' : ‖z - (x - (ρ / 2) • v)‖ < ρ / 2 := by
         have := hz.1
         rwa [mem_ball, dist_eq_norm] at this
@@ -297,12 +297,12 @@ theorem exists_enorm_setAverage_ball_sub_le_of_hasBallTranslationEstimate (hp : 
     hg.aestronglyMeasurable.stronglyMeasurable_mk hAm hBm hA0 hAt hB0 hBt
     (hg'.integrableOn_of_subset hp hAU hAt) (hg'.integrableOn_of_subset hp hBU hBt) hP hD htr
   -- back to `g`
-  have hav : ∀ S ⊆ U, ⨍ z in S, g z ∂μ = ⨍ z in S, g' z ∂μ := fun S hS =>
+  have hav : ∀ S ⊆ U, ⨍ z in S, g z ∂μ = ⨍ z in S, g' z ∂μ := fun S hS ↦
     average_congr (ae_restrict_of_ae_restrict_of_subset hS hgg')
   rw [hav A' hAU, hav B' hBU]
   -- the constant
   have hinv : ∀ X : ℝ≥0∞, c * ENNReal.ofReal (ρ ^ finrank ℝ E) ≤ X →
-      X⁻¹ ≤ c⁻¹ * ENNReal.ofReal (ρ ^ (-n)) := fun X hX => by
+      X⁻¹ ≤ c⁻¹ * ENNReal.ofReal (ρ ^ (-n)) := fun X hX ↦ by
     refine (ENNReal.inv_le_inv.2 hX).trans_eq ?_
     rw [ENNReal.mul_inv (Or.inr ENNReal.ofReal_ne_top) (Or.inr (ENNReal.ofReal_pos.2 hρn).ne'),
       ← ENNReal.ofReal_inv_of_pos hρn, Real.rpow_neg hρ.le, Real.rpow_natCast]
@@ -363,7 +363,7 @@ theorem exists_ae_edist_setAverage_ball_le_of_hasBallTranslationEstimate (hp : 1
       (Real.rpow_lt_one (by norm_num) (by norm_num) hα)
   set C₂ := C₁ * (1 - r)⁻¹
   refine ⟨C₂, ENNReal.mul_ne_top hC₁ (ENNReal.inv_ne_top.2 (tsub_pos_of_lt hr).ne'),
-    fun U A g M v r₀ hv hAU hball hg hT => ?_⟩
+    fun U A g M v r₀ hv hAU hball hg hT ↦ ?_⟩
   have hΛ : 0 ≤ Λ := (norm_nonneg v).trans hv
   set T := toMeasurable μ U
   have hT' : MeasurableSet T := measurableSet_toMeasurable μ U
@@ -376,29 +376,29 @@ theorem exists_ae_edist_setAverage_ball_le_of_hasBallTranslationEstimate (hp : 1
   filter_upwards [(IsUnifLocDoublingMeasure.vitaliFamily μ 1).ae_tendsto_lintegral_enorm_sub_div
     hf] with x hx hxA ρ hρ hρr
   have hxT : x ∈ T := subset_toMeasurable μ U (hAU hxA)
-  set ρs : ℕ → ℝ := fun N => ρ * (1 / 2) ^ N with hρs_def
-  have hρs : ∀ N, 0 < ρs N := fun N => by positivity
-  have hρsle : ∀ N, ρs N ≤ ρ := fun N =>
+  set ρs : ℕ → ℝ := fun N ↦ ρ * (1 / 2) ^ N with hρs_def
+  have hρs : ∀ N, 0 < ρs N := fun N ↦ by positivity
+  have hρsle : ∀ N, ρs N ≤ ρ := fun N ↦
     mul_le_of_le_one_right hρ.le (pow_le_one₀ (by norm_num) (by norm_num))
-  have hρsucc : ∀ N, ρs (N + 1) = ρs N / 2 := fun N => by
+  have hρsucc : ∀ N, ρs (N + 1) = ρs N / 2 := fun N ↦ by
     simp only [hρs_def, pow_succ]
     ring
-  set a : ℕ → G := fun N => ⨍ z in ball (x - ρs N • v) (ρs N), g z ∂μ with ha
-  have hKN : ∀ N, ball (x - ρs N • v) (ρs N) ⊆ U := fun N =>
+  set a : ℕ → G := fun N ↦ ⨍ z in ball (x - ρs N • v) (ρs N), g z ∂μ with ha
+  have hKN : ∀ N, ball (x - ρs N • v) (ρs N) ⊆ U := fun N ↦
     ball_subset_closedBall.trans (hball _ ⟨hρs N, by linarith [hρsle N, hρs N]⟩ x hxA)
   -- the ball averages converge to `g x`
-  have hδ : Tendsto (fun N => 1 * (ρs N * (1 + Λ))) atTop (𝓝[>] 0) := by
-    refine tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun N => by
+  have hδ : Tendsto (fun N ↦ 1 * (ρs N * (1 + Λ))) atTop (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun N ↦ by
       simp only [mem_Ioi, one_mul]; exact mul_pos (hρs N) (by linarith)⟩
     have h0 := ((tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
       (by norm_num)).const_mul ρ).mul_const (1 + Λ)
     simpa [hρs_def] using h0
   have hleb := hx.comp (IsUnifLocDoublingMeasure.tendsto_closedBall_filterAt μ (K := 1)
-    (fun _ => x) _ hδ (Eventually.of_forall fun N => mem_closedBall_self (by
+    (fun _ ↦ x) _ hδ (Eventually.of_forall fun N ↦ mem_closedBall_self (by
       have := hρs N; nlinarith)))
   have hdom : ∀ N, edist (a N) (g x) ≤ R *
       ((∫⁻ y in closedBall x (1 * (ρs N * (1 + Λ))), ‖f y - f x‖ₑ ∂μ) /
-        μ (closedBall x (1 * (ρs N * (1 + Λ))))) := fun N => by
+        μ (closedBall x (1 * (ρs N * (1 + Λ))))) := fun N ↦ by
     set K := ball (x - ρs N • v) (ρs N)
     set B := closedBall x (1 * (ρs N * (1 + Λ)))
     have hKm : MeasurableSet K := measurableSet_ball
@@ -411,8 +411,8 @@ theorem exists_ae_edist_setAverage_ball_le_of_hasBallTranslationEstimate (hp : 1
     have h1 : ‖a N - g x‖ₑ ≤ (μ K)⁻¹ * ∫⁻ z in K, ‖g z - g x‖ₑ ∂μ := by
       simpa using enorm_setAverage_sub_rpow_le hK0 hKt hgK (g x) le_rfl
     have h2 : ∫⁻ z in K, ‖g z - g x‖ₑ ∂μ ≤ ∫⁻ y in B, ‖f y - f x‖ₑ ∂μ := by
-      refine le_trans (le_of_eq (setLIntegral_congr_fun hKm fun z hz => ?_))
-        (lintegral_mono_set fun z hz => ?_)
+      refine le_trans (le_of_eq (setLIntegral_congr_fun hKm fun z hz ↦ ?_))
+        (lintegral_mono_set fun z hz ↦ ?_)
       · rw [hf_def, indicator_of_mem (subset_toMeasurable μ U (hKN N hz)),
           indicator_of_mem hxT]
       · rw [mem_closedBall, dist_eq_norm, one_mul]
@@ -429,7 +429,7 @@ theorem exists_ae_edist_setAverage_ball_le_of_hasBallTranslationEstimate (hp : 1
         ENNReal.ofReal_mul (pow_nonneg (hρs N).le _)]
       exact le_of_eq (by ring)
     have h3 : (μ K)⁻¹ ≤ R * (μ B)⁻¹ := by
-      rw [ENNReal.inv_le_iff_le_mul (fun _ => hK0) (fun h => absurd h hKt)]
+      rw [ENNReal.inv_le_iff_le_mul (fun _ ↦ hK0) (fun h ↦ absurd h hKt)]
       calc (1 : ℝ≥0∞) = μ B * (μ B)⁻¹ := (ENNReal.mul_inv_cancel hB0 hBt).symm
         _ ≤ R * μ K * (μ B)⁻¹ := by gcongr
         _ = μ K * (R * (μ B)⁻¹) := by ring
@@ -441,11 +441,11 @@ theorem exists_ae_edist_setAverage_ball_le_of_hasBallTranslationEstimate (hp : 1
     rw [tendsto_iff_edist_tendsto_0]
     have h0 := ENNReal.Tendsto.const_mul hleb (Or.inr ENNReal.ofReal_ne_top : _ ∨ R ≠ ⊤)
     rw [mul_zero] at h0
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ => zero_le)
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ ↦ zero_le)
       hdom
   -- telescoping
   have hstep : ∀ k : ℕ, edist (a (k + 1)) (a k) ≤ C₁ * ENNReal.ofReal (ρ ^ α) * M * r ^ k :=
-    fun k => by
+    fun k ↦ by
     rw [edist_eq_enorm_sub,
       show a (k + 1) = ⨍ z in ball (x - (ρs k / 2) • v) (ρs k / 2), g z ∂μ by rw [← hρsucc]]
     refine (hC₁b U A g M v r₀ hv hball hg hT x x (ρs k) (ρs k) hxA hxA (hρs k)
@@ -458,14 +458,14 @@ theorem exists_ae_edist_setAverage_ball_le_of_hasBallTranslationEstimate (hp : 1
       ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow (by positivity)]
     ring
   have hsum : ∀ N : ℕ, edist (a N) (a 0) ≤
-      C₁ * ENNReal.ofReal (ρ ^ α) * M * ∑ k ∈ Finset.range N, r ^ k := fun N => by
+      C₁ * ENNReal.ofReal (ρ ^ α) * M * ∑ k ∈ Finset.range N, r ^ k := fun N ↦ by
     induction N with
     | zero => simp
     | succ N ih =>
       rw [Finset.sum_range_succ, mul_add]
       exact (edist_triangle _ (a N) _).trans (add_le_add (hstep N) ih |>.trans_eq
         (add_comm _ _))
-  have hbound : ∀ N : ℕ, edist (a N) (a 0) ≤ C₂ * ENNReal.ofReal (ρ ^ α) * M := fun N =>
+  have hbound : ∀ N : ℕ, edist (a N) (a 0) ≤ C₂ * ENNReal.ofReal (ρ ^ α) * M := fun N ↦
     (hsum N).trans (by
       rw [mul_right_comm C₁ (1 - r)⁻¹, mul_right_comm (C₁ * _) (1 - r)⁻¹,
         ← ENNReal.tsum_geometric]
@@ -502,8 +502,8 @@ theorem exists_null_enorm_sub_le_of_hasBallTranslationEstimate_of_closedBall_sub
     exists_ae_edist_setAverage_ball_le_of_hasBallTranslationEstimate (μ := μ) (G := G)
       hp hp' hτn Λ
   refine ⟨2 * C₂ + C₁, ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top ENNReal.ofNat_ne_top hC₂, hC₁⟩,
-    fun U A g M v r₀ hv hAU hball hg hT => ?_⟩
-  refine ⟨_, ae_iff.1 (hC₂b U A g M v r₀ hv hAU hball hg hT), fun x hx y hy hxy => ?_⟩
+    fun U A g M v r₀ hv hAU hball hg hT ↦ ?_⟩
+  refine ⟨_, ae_iff.1 (hC₂b U A g M v r₀ hv hAU hball hg hT), fun x hx y hy hxy ↦ ?_⟩
   have hPx := not_not.1 hx.2 hx.1
   have hPy := not_not.1 hy.2 hy.1
   rcases eq_or_ne x y with rfl | hne

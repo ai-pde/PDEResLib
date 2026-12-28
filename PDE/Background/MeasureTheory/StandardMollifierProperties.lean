@@ -111,7 +111,7 @@ theorem integral_scaled (hη : IsStdMollifier η) (hε : 0 < ε) : ∫ z, scaled
 
 /-- The translated, reflected kernel `y ↦ η_ε(x − y)` is supported in `closedBall x ε`. -/
 theorem support_scaled_sub_subset (hη : IsStdMollifier η) (hε : 0 < ε) (x : X) :
-    support (fun y => scaled η ε (x - y)) ⊆ closedBall x ε := by
+    support (fun y ↦ scaled η ε (x - y)) ⊆ closedBall x ε := by
   intro y hy
   have := support_scaled_subset hη hε (mem_support.2 (mem_support.1 hy))
   rw [mem_closedBall_zero_iff] at this
@@ -120,8 +120,8 @@ theorem support_scaled_sub_subset (hη : IsStdMollifier η) (hε : 0 < ε) (x : 
 /-- `∫_s η_ε(x − y) dy = 1` whenever `closedBall x ε ⊆ s`. -/
 theorem setIntegral_scaled_sub (hη : IsStdMollifier η) (hε : 0 < ε) {x : X} {s : Set X}
     (hs : closedBall x ε ⊆ s) : ∫ y in s, scaled η ε (x - y) = 1 := by
-  rw [setIntegral_eq_integral_of_forall_compl_eq_zero (fun y hy => ?_),
-    integral_sub_left_eq_self (fun z => scaled η ε z) volume x, integral_scaled hη hε]
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero (fun y hy ↦ ?_),
+    integral_sub_left_eq_self (fun z ↦ scaled η ε z) volume x, integral_scaled hη hε]
   by_contra h
   exact hy (hs (support_scaled_sub_subset hη hε x (mem_support.2 h)))
 
@@ -137,7 +137,7 @@ theorem mollifyWith_eq_setIntegral (hη : IsStdMollifier η) (hε : 0 < ε) {f :
     rw [this, zero_mul]
   unfold mollifyWith
   rw [setIntegral_eq_integral_of_forall_compl_eq_zero hvan,
-    setIntegral_eq_integral_of_forall_compl_eq_zero (fun y hy => hvan y (fun h => hy (hsU h)))]
+    setIntegral_eq_integral_of_forall_compl_eq_zero (fun y hy ↦ hvan y (fun h ↦ hy (hsU h)))]
 
 /-- If `closedBall x ε ⊆ K ⊆ U`, `f^ε(x) = ∫ η_ε(x − y) (1_K f)(y) dy`. -/
 theorem mollifyWith_eq_integral_indicator (hη : IsStdMollifier η) (hε : 0 < ε) {f : X → ℝ}
@@ -150,15 +150,15 @@ theorem mollifyWith_eq_integral_indicator (hη : IsStdMollifier η) (hε : 0 < �
 /-- Integrability of `y ↦ η_ε(x − y) g(y)` on a set where `g` is integrable. -/
 theorem integrableOn_scaled_sub_mul (hη : IsStdMollifier η) (hε : 0 < ε) {g : (Fin n → ℝ) → ℝ}
     {s : Set (Fin n → ℝ)} (hg : IntegrableOn g s) (x : Fin n → ℝ) :
-    IntegrableOn (fun y => scaled η ε (x - y) * g y) s := by
+    IntegrableOn (fun y ↦ scaled η ε (x - y) * g y) s := by
   obtain ⟨M, hM⟩ := hη.exists_bound
-  refine Integrable.bdd_mul (c := M / ε ^ n) hg ?_ (Eventually.of_forall fun y => ?_)
+  refine Integrable.bdd_mul (c := M / ε ^ n) hg ?_ (Eventually.of_forall fun y ↦ ?_)
   · exact ((continuous_scaled hη).comp (continuous_const.sub continuous_id)).aestronglyMeasurable
   · rw [Real.norm_eq_abs]; exact abs_scaled_le hε hM _
 
 theorem integrableOn_scaled_sub_mul_const (hη : IsStdMollifier η) (x : Fin n → ℝ) (ε : ℝ)
     (C : ℝ) :
-    IntegrableOn (fun y => scaled η ε (x - y) * C) (closedBall x ε) :=
+    IntegrableOn (fun y ↦ scaled η ε (x - y) * C) (closedBall x ε) :=
   (((continuous_scaled hη).comp (continuous_const.sub continuous_id)).continuousOn.integrableOn_compact
     (isCompact_closedBall _ _)).mul_const C
 
@@ -168,9 +168,9 @@ theorem mollifyWith_sub_eq (hη : IsStdMollifier η) (hε : 0 < ε) {f : (Fin n 
     (hf : IntegrableOn f (closedBall x ε)) :
     mollifyWith η ε f U x - f x = ∫ y in closedBall x ε, scaled η ε (x - y) * (f y - f x) := by
   rw [mollifyWith_eq_setIntegral hη hε subset_rfl hx]
-  have h1 : IntegrableOn (fun y => scaled η ε (x - y) * f y) (closedBall x ε) :=
+  have h1 : IntegrableOn (fun y ↦ scaled η ε (x - y) * f y) (closedBall x ε) :=
     integrableOn_scaled_sub_mul hη hε hf x
-  have h2 : IntegrableOn (fun y => scaled η ε (x - y) * f x) (closedBall x ε) :=
+  have h2 : IntegrableOn (fun y ↦ scaled η ε (x - y) * f x) (closedBall x ε) :=
     integrableOn_scaled_sub_mul_const hη x ε (f x)
   simp_rw [mul_sub]
   rw [integral_sub h1 h2, integral_mul_const,
@@ -184,12 +184,12 @@ theorem abs_mollifyWith_sub_le (hη : IsStdMollifier η) (hε : 0 < ε) {f : (Fi
     (hC : ∀ y ∈ closedBall x ε, |f y - f x| ≤ C) :
     |mollifyWith η ε f U x - f x| ≤ C := by
   rw [mollifyWith_sub_eq hη hε hx hf]
-  have hint : IntegrableOn (fun y => scaled η ε (x - y) * C) (closedBall x ε) :=
+  have hint : IntegrableOn (fun y ↦ scaled η ε (x - y) * C) (closedBall x ε) :=
     integrableOn_scaled_sub_mul_const hη x ε C
   have hle : ∀ᵐ y ∂(volume.restrict (closedBall x ε)),
       ‖scaled η ε (x - y) * (f y - f x)‖ ≤ scaled η ε (x - y) * C := by
     rw [ae_restrict_iff' measurableSet_closedBall]
-    refine Eventually.of_forall fun y hy => ?_
+    refine Eventually.of_forall fun y hy ↦ ?_
     rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (scaled_nonneg hη hε _)]
     exact mul_le_mul_of_nonneg_left (hC y hy) (scaled_nonneg hη hε _)
   have := norm_integral_le_of_norm_le hint hle
@@ -212,12 +212,12 @@ theorem ae_of_forall_ball {U : Set (Fin n → ℝ)} (hU : IsOpen U) {P : (Fin n 
     by_cases hqm : closedBall q (2 * (1 / ((m : ℝ) + 1))) ⊆ U
     · filter_upwards [h q _ (by positivity) hqm] with x hx hx'
       exact hx hx'.1
-    · exact Eventually.of_forall fun x hx => absurd hx.2 hqm
+    · exact Eventually.of_forall fun x hx ↦ absurd hx.2 hqm
   filter_upwards [key] with x hx hxU
   obtain ⟨ρ, hρ, hρU⟩ := Metric.isOpen_iff.mp hU x hxU
   obtain ⟨m, hm⟩ := exists_nat_one_div_lt (show 0 < ρ / 3 by positivity)
   obtain ⟨q, hqD, hqx⟩ := hDd.exists_dist_lt x (show 0 < 1 / ((m : ℝ) + 1) by positivity)
-  refine hx q hqD m ⟨mem_ball.2 hqx, fun y hy => hρU ?_⟩
+  refine hx q hqD m ⟨mem_ball.2 hqx, fun y hy ↦ hρU ?_⟩
   rw [mem_ball]
   rw [mem_closedBall] at hy
   calc dist y x ≤ dist y q + dist q x := dist_triangle _ _ _
@@ -262,7 +262,7 @@ theorem contDiffOn_mollifyWith (hη : IsStdMollifier η) {U : Set (Fin n → ℝ
 theorem ae_tendsto_mollifyWith_ball (hη : IsStdMollifier η) {U : Set (Fin n → ℝ)}
     {f : (Fin n → ℝ) → ℝ} (hf : LocallyIntegrableOn f U volume) {q : Fin n → ℝ} {r : ℝ}
     (hr : 0 < r) (hqU : closedBall q (2 * r) ⊆ U) :
-    ∀ᵐ x, x ∈ ball q r → Tendsto (fun ε => mollifyWith η ε f U x) (𝓝[>] 0) (𝓝 (f x)) := by
+    ∀ᵐ x, x ∈ ball q r → Tendsto (fun ε ↦ mollifyWith η ε f U x) (𝓝[>] 0) (𝓝 (f x)) := by
   set K := closedBall q (2 * r) with hK
   have hKint : IntegrableOn f K := hf.integrableOn_compact_subset hqU (isCompact_closedBall _ _)
   set g := K.indicator f with hg_def
@@ -283,12 +283,12 @@ theorem ae_tendsto_mollifyWith_ball (hη : IsStdMollifier η) {U : Set (Fin n �
   have hgx : g x = f x := indicator_of_mem hxK f
   have hev : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 < ε ∧ ε < r :=
     eventually_mem_nhdsWithin.and (eventually_nhdsWithin_of_eventually_nhds (Iio_mem_nhds hr))
-  have havg : Tendsto (fun ε => ⨍ y in closedBall x ε, ‖g y - g x‖) (𝓝[>] 0) (𝓝 0) :=
+  have havg : Tendsto (fun ε ↦ ⨍ y in closedBall x ε, ‖g y - g x‖) (𝓝[>] 0) (𝓝 0) :=
     hx.comp (Besicovitch.tendsto_filterAt volume x)
-  have hmain : Tendsto (fun ε => ∫ y, scaled η ε (x - y) • g y) (𝓝[>] 0) (𝓝 (g x)) := by
+  have hmain : Tendsto (fun ε ↦ ∫ y, scaled η ε (x - y) • g y) (𝓝[>] 0) (𝓝 (g x)) := by
     refine tendsto_integral_smul_of_tendsto_average_norm_sub
       (M * volume.real (ball (0 : Fin n → ℝ) 1)) havg ?_ ?_ ?_ ?_
-    · exact Eventually.of_forall fun ε => hg.integrableOn_isCompact (isCompact_closedBall _ _)
+    · exact Eventually.of_forall fun ε ↦ hg.integrableOn_isCompact (isCompact_closedBall _ _)
     · refine tendsto_const_nhds.congr' ?_
       filter_upwards [self_mem_nhdsWithin] with ε hε
       rw [integral_sub_left_eq_self (scaled η ε) volume x, integral_scaled hη hε]
@@ -312,15 +312,15 @@ theorem ae_tendsto_mollifyWith_ball (hη : IsStdMollifier η) {U : Set (Fin n �
 theorem ae_tendsto_mollifyWith (hη : IsStdMollifier η) {U : Set (Fin n → ℝ)} (hU : IsOpen U)
     {f : (Fin n → ℝ) → ℝ} (hf : LocallyIntegrableOn f U volume) :
     ∀ᵐ x ∂(volume.restrict U),
-      Tendsto (fun ε => mollifyWith η ε f U x) (𝓝[>] 0) (𝓝 (f x)) :=
-  ae_restrict_of_forall_ball hU fun _ _ hr hqU => ae_tendsto_mollifyWith_ball hη hf hr hqU
+      Tendsto (fun ε ↦ mollifyWith η ε f U x) (𝓝[>] 0) (𝓝 (f x)) :=
+  ae_restrict_of_forall_ball hU fun _ _ hr hqU ↦ ae_tendsto_mollifyWith_ball hη hf hr hqU
 
 /-- **Local uniform convergence**: if `f ∈ C(U)` then `f^ε → f` uniformly on every `V ⋐ U`
 (`closure V` compact and contained in `U`). -/
 theorem tendstoUniformlyOn_mollifyWith (hη : IsStdMollifier η) {U : Set (Fin n → ℝ)}
     (hU : IsOpen U) {f : (Fin n → ℝ) → ℝ} (hf : ContinuousOn f U) {V : Set (Fin n → ℝ)}
     (hV : closure V ⊆ U) (hVc : IsCompact (closure V)) :
-    TendstoUniformlyOn (fun ε x => mollifyWith η ε f U x) f (𝓝[>] 0) V := by
+    TendstoUniformlyOn (fun ε x ↦ mollifyWith η ε f U x) f (𝓝[>] 0) V := by
   obtain ⟨ρ, hρ, hρU⟩ := hVc.exists_cthickening_subset_open hU hV
   set K := cthickening ρ (closure V) with hK
   have hKc : IsCompact K := hVc.cthickening
@@ -333,7 +333,7 @@ theorem tendstoUniformlyOn_mollifyWith (hη : IsStdMollifier η) {U : Set (Fin n
       (eventually_nhdsWithin_of_eventually_nhds (Iio_mem_nhds (lt_min hρ hs)))
   filter_upwards [hev] with ε hε x hxV
   have hεpos : 0 < ε := hε.1
-  have hball : closedBall x ε ⊆ K := fun y hy =>
+  have hball : closedBall x ε ⊆ K := fun y hy ↦
     mem_cthickening_of_dist_le y x ρ _ (subset_closure hxV)
       ((mem_closedBall.1 hy).trans (hε.2.le.trans (min_le_left _ _)))
   have hballU : closedBall x ε ⊆ U := hball.trans hρU

@@ -90,7 +90,7 @@ private theorem sum_leraySymbol_mul (k : d → ℤ) (x : d → ℂ) (i : d) :
       zero_mul, Finset.sum_ite_eq, Finset.mem_univ, if_true]
     congr 1
     rw [Finset.mul_sum, Finset.sum_div]
-    refine Finset.sum_congr rfl fun j _ => ?_
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
     push_cast
     ring
 
@@ -110,7 +110,7 @@ private theorem sum_mul_sum_leraySymbol (k : d → ℤ) (x : d → ℂ) :
     have hNs : (normSq k : ℂ) = ∑ i, (k i : ℂ) ^ 2 := by simp [normSq]
     rw [sub_eq_zero]
     set S := ∑ j, (k j : ℂ) * x j
-    rw [Finset.sum_congr rfl (fun i _ => show (k i : ℂ) * ((k i : ℂ) * S / (normSq k : ℂ)) =
+    rw [Finset.sum_congr rfl (fun i _ ↦ show (k i : ℂ) * ((k i : ℂ) * S / (normSq k : ℂ)) =
       (k i : ℂ) ^ 2 * (S / (normSq k : ℂ)) by ring), ← Finset.sum_mul, ← hNs,
       mul_div_cancel₀ _ hN']
 
@@ -121,8 +121,8 @@ private theorem sum_leraySymbol_mul_of_div (k : d → ℤ) (x : d → ℂ) (i : 
 
 /-- The Leray projector `ℙ` onto divergence-free fields. -/
 def leray : VectorField d s →L[ℂ] VectorField d s :=
-  (PiLp.continuousLinearEquiv 2 ℂ (fun _ : d => TorusSobolev d s)).symm.toContinuousLinearMap.comp
-    (ContinuousLinearMap.pi fun i =>
+  (PiLp.continuousLinearEquiv 2 ℂ (fun _ : d ↦ TorusSobolev d s)).symm.toContinuousLinearMap.comp
+    (ContinuousLinearMap.pi fun i ↦
       ∑ j, (TorusSobolev.mult (leraySymbol i j) (isMultiplier_leraySymbol (s := s) i j)).comp
           (component j))
 
@@ -137,10 +137,10 @@ private theorem comp_leray (u : VectorField d s) (i : d) : component i (leray u)
 @[simp] theorem coeff_leray (u : VectorField d s) (i : d) (k : d → ℤ) :
     coeff (leray u) i k = ∑ j, leraySymbol i j k * coeff u j k := by
   rw [coeff, comp_leray, ← TorusSobolev.coeffCLM_apply, map_sum]
-  exact Finset.sum_congr rfl fun j _ => TorusSobolev.coeff_mult _ _ _ k
+  exact Finset.sum_congr rfl fun j _ ↦ TorusSobolev.coeff_mult _ _ _ k
 
 theorem leray_leray (u : VectorField d s) : leray (leray u) = leray u := by
-  refine ext_coeff fun i k => ?_
+  refine ext_coeff fun i k ↦ ?_
   rw [coeff_leray]
   simp only [coeff_leray]
   exact sum_leraySymbol_mul_of_div k _ i (sum_mul_sum_leraySymbol k _)
@@ -149,10 +149,10 @@ theorem inner_leray_left (u v : VectorField d s) : ⟪leray u, v⟫_ℂ = ⟪u, 
   rw [inner_eq, inner_eq]
   simp_rw [comp_leray, sum_inner, inner_sum]
   rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_
   rw [TorusSobolev.inner_mult_left]
   congr 1
-  exact TorusSobolev.ext fun k => by rw [TorusSobolev.coeff_mult, TorusSobolev.coeff_mult,
+  exact TorusSobolev.ext fun k ↦ by rw [TorusSobolev.coeff_mult, TorusSobolev.coeff_mult,
       conj_leraySymbol]
 
 theorem norm_leray_le (u : VectorField d s) : ‖leray u‖ ≤ ‖u‖ := by
@@ -170,12 +170,12 @@ theorem isDivFree_leray (u : VectorField d s) : IsDivFree (leray u) := by
   exact sum_mul_sum_leraySymbol k _
 
 theorem leray_of_isDivFree {u : VectorField d s} (hu : IsDivFree u) : leray u = u :=
-  ext_coeff fun i k => by rw [coeff_leray]; exact sum_leraySymbol_mul_of_div k _ i (hu k)
+  ext_coeff fun i k ↦ by rw [coeff_leray]; exact sum_leraySymbol_mul_of_div k _ i (hu k)
 
 theorem IsReal.leray {u : VectorField d s} (hu : IsReal u) : IsReal (leray u) := by
   intro i k
   rw [coeff_leray, coeff_leray, map_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [leraySymbol_neg, hu j k, map_mul, conj_leraySymbol, leraySymbol_comm]
 
 theorem leray_mem_sigma {u : VectorField d s} (hu : IsReal u) : leray u ∈ solenoidal d s :=
@@ -183,7 +183,7 @@ theorem leray_mem_sigma {u : VectorField d s} (hu : IsReal u) : leray u ∈ sole
 
 theorem leray_incl (h : t ≤ s) (u : VectorField d s) : leray (inclusion h u) = inclusion h (leray u)
     :=
-  ext_coeff fun i k => by simp only [coeff_leray, coeff_inclusion]
+  ext_coeff fun i k ↦ by simp only [coeff_leray, coeff_inclusion]
 
 end Leray
 

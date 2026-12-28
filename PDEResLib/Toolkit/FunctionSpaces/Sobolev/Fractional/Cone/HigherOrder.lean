@@ -209,8 +209,8 @@ theorem MemWsp.memWkp_of_hasConeCondition (hΩ : HasConeCondition (Ω : Set E))
     (hpq : q ≤ p ∨ p.toReal⁻¹ - (t - m) / n < q.toReal⁻¹) : MemWkp μ Ω q m f := by
   have hmk : m ≤ ⌊t⌋₊ := Nat.le_floor hm
   refine memWkp_iff_weakIteratedFDeriv.2 ⟨(h.1.of_le hmk).hasWeakFTaylorSeriesUpTo,
-    fun j hj => h.memLp_weakIteratedFDeriv_of_hasConeCondition hΩ hb hp1 hp ht (hj.trans hmk) hq1
-      (hpq.imp id fun h' => lt_of_le_of_lt ?_ h')⟩
+    fun j hj ↦ h.memLp_weakIteratedFDeriv_of_hasConeCondition hΩ hb hp1 hp ht (hj.trans hmk) hq1
+      (hpq.imp id fun h' ↦ lt_of_le_of_lt ?_ h')⟩
   have : (t - m) / n ≤ (t - j) / n := div_le_div_of_nonneg_right (by
     have : (j : ℝ) ≤ m := by exact_mod_cast hj
     linarith) (Nat.cast_nonneg _)

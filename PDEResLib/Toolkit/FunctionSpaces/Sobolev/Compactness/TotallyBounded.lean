@@ -58,7 +58,7 @@ theorem totallyBounded_of_forall_exists_dist_lt {X : Type*} [PseudoMetricSpace X
   intro ε hε
   obtain ⟨t, ht, hst⟩ := h (ε / 2) (half_pos hε)
   obtain ⟨u, hu, hut⟩ := Metric.totallyBounded_iff.1 ht (ε / 2) (half_pos hε)
-  refine ⟨u, hu, fun x hx => ?_⟩
+  refine ⟨u, hu, fun x hx ↦ ?_⟩
   obtain ⟨y, hy, hxy⟩ := hst x hx
   obtain ⟨z, hz, hyz⟩ := mem_iUnion₂.1 (hut hy)
   refine mem_iUnion₂.2 ⟨z, hz, ?_⟩
@@ -69,10 +69,10 @@ theorem totallyBounded_of_forall_exists_dist_lt {X : Type*} [PseudoMetricSpace X
 coordinate projections are totally bounded is totally bounded (Tychonoff). -/
 theorem totallyBounded_pi_of_forall {ι : Type*} {X : ι → Type*} [∀ i, UniformSpace (X i)]
     [∀ i, CompleteSpace (X i)] {S : Set (∀ i, X i)}
-    (h : ∀ i, TotallyBounded ((fun x => x i) '' S)) : TotallyBounded S :=
-  (isCompact_univ_pi fun i => (h i).closure.isCompact_of_isClosed isClosed_closure
-    ).totallyBounded.subset fun _ hx =>
-      mem_univ_pi.2 fun i => subset_closure (mem_image_of_mem (fun x => x i) hx)
+    (h : ∀ i, TotallyBounded ((fun x ↦ x i) '' S)) : TotallyBounded S :=
+  (isCompact_univ_pi fun i ↦ (h i).closure.isCompact_of_isClosed isClosed_closure
+    ).totallyBounded.subset fun _ hx ↦
+      mem_univ_pi.2 fun i ↦ subset_closure (mem_image_of_mem (fun x ↦ x i) hx)
 
 /-! ### A discrete Arzelà–Ascoli lemma in `Lᵖ` -/
 
@@ -90,7 +90,7 @@ theorem totallyBounded_setOf_ae_eq_of_lipschitzOn {Ω : Set α} (hΩ : TotallyBo
     (hB : ∀ h ∈ S, ∀ x ∈ Ω, ‖h x‖ ≤ B)
     (hL : ∀ h ∈ S, ∀ x ∈ Ω, ∀ y ∈ Ω, dist (h x) (h y) ≤ L * dist x y) :
     TotallyBounded {u : Lp F p (μ.restrict Ω) | ∃ h ∈ S, u =ᵐ[μ.restrict Ω] h} := by
-  refine Metric.totallyBounded_of_finite_discretization fun ε hε => ?_
+  refine Metric.totallyBounded_of_finite_discretization fun ε hε ↦ ?_
   set A : Set (Lp F p (μ.restrict Ω)) := {u | ∃ h ∈ S, u =ᵐ[μ.restrict Ω] h}
   set C : ℝ := (μ Ω ^ p.toReal⁻¹).toReal
   have hC : 0 ≤ C := ENNReal.toReal_nonneg
@@ -108,7 +108,7 @@ theorem totallyBounded_setOf_ae_eq_of_lipschitzOn {Ω : Set α} (hΩ : TotallyBo
   obtain ⟨tF, -, htFf, hFcov⟩ :=
     finite_approx_of_totallyBounded (isCompact_closedBall (0 : F) B).totallyBounded η hη
   -- the chosen representative of an element of `A`
-  have hA : ∀ u : A, ∃ h ∈ S, (u : Lp F p (μ.restrict Ω)) =ᵐ[μ.restrict Ω] h := fun u => u.2
+  have hA : ∀ u : A, ∃ h ∈ S, (u : Lp F p (μ.restrict Ω)) =ᵐ[μ.restrict Ω] h := fun u ↦ u.2
   choose rep hrepS hrep using hA
   -- the code: a point of the net of `closedBall 0 B` near each value on the net of `Ω`
   have hcode : ∀ (u : A) (a : tΩ), ∃ b : tF, dist (rep u a) b < η := by
@@ -120,7 +120,7 @@ theorem totallyBounded_setOf_ae_eq_of_lipschitzOn {Ω : Set α} (hΩ : TotallyBo
   choose code hcode using hcode
   haveI := htΩf.to_subtype
   haveI := htFf.to_subtype
-  refine ⟨tΩ → tF, Fintype.ofFinite _, code, fun u v huv => ?_⟩
+  refine ⟨tΩ → tF, Fintype.ofFinite _, code, fun u v huv ↦ ?_⟩
   -- two elements with the same code are uniformly `c η`-close on `Ω`
   have hclose : ∀ x ∈ Ω, ‖rep u x - rep v x‖ ≤ c * η := by
     intro x hx
@@ -132,7 +132,7 @@ theorem totallyBounded_setOf_ae_eq_of_lipschitzOn {Ω : Set α} (hΩ : TotallyBo
     have h3 := hL _ (hrepS u) x hx a (htΩ ha)
     have h4 := hL _ (hrepS v) a (htΩ ha) x hx
     have hLa : L * dist x a ≤ |L| * η :=
-      (le_abs_self L |> fun h => mul_le_mul_of_nonneg_right h dist_nonneg).trans
+      (le_abs_self L |> fun h ↦ mul_le_mul_of_nonneg_right h dist_nonneg).trans
         (mul_le_mul_of_nonneg_left hxa.le (abs_nonneg L))
     have hLa' : L * dist a x ≤ |L| * η := by rwa [dist_comm]
     rw [← dist_eq_norm]
@@ -155,7 +155,7 @@ theorem totallyBounded_setOf_ae_eq_of_lipschitzOn {Ω : Set α} (hΩ : TotallyBo
     have hm := ((Lp.aestronglyMeasurable (u : Lp F p (μ.restrict Ω))).sub
       (Lp.aestronglyMeasurable (v : Lp F p (μ.restrict Ω)))).congr hae
     have := eLpNorm_le_of_ae_bound (p := p) (μ := μ.restrict Ω) (f := rep u - rep v)
-      (C := c * η) hm (ae_restrict_of_forall_mem hΩm fun x hx => hclose x hx)
+      (C := c * η) hm (ae_restrict_of_forall_mem hΩm fun x hx ↦ hclose x hx)
     simpa [Measure.restrict_apply MeasurableSet.univ] using this
   rw [Lp.dist_def, eLpNorm_congr_ae hae]
   calc (eLpNorm (rep u - rep v) p (μ.restrict Ω)).toReal
@@ -195,7 +195,7 @@ theorem totallyBounded_setOf_contDiffOn (hp : p ≠ ∞) {Ω U : Set E}
   have hμΩ : μ Ω ≠ ∞ := (measure_mono (self_subset_cthickening Ω)).trans_lt hK.measure_lt_top |>.ne
   haveI : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hμΩ
   have hp1 : 1 ≤ p := Fact.out
-  refine totallyBounded_of_forall_exists_dist_lt fun ε hε => ?_
+  refine totallyBounded_of_forall_exists_dist_lt fun ε hε ↦ ?_
   -- the mollification scale
   set r : ℝ := min r₀ (ε / (2 * (|M| + 1)))
   have hr : 0 < r := lt_min hr₀ (by positivity)
@@ -244,26 +244,26 @@ theorem totallyBounded_setOf_contDiffOn (hp : p ≠ ∞) {Ω U : Set E}
   have hT := totallyBounded_setOf_ae_eq_of_lipschitzOn (p := p) (μ := μ)
     (hΩ.isCompact_closure.totallyBounded.subset subset_closure) hΩm hμΩ S (B := Cρ * C₁)
     (L := Lρ * C₁)
-    (fun h ⟨ψ, hψ, hψM, hh⟩ x _ => by
+    (fun h ⟨ψ, hψ, hψM, hh⟩ x _ ↦ by
       obtain ⟨hint, hle⟩ := hL1 ψ hψ hψM
       rw [hh]
-      exact (norm_normed_convolution_le φ hint (fun y => (le_abs_self _).trans (hCρ y)) x).trans
+      exact (norm_normed_convolution_le φ hint (fun y ↦ (le_abs_self _).trans (hCρ y)) x).trans
         (mul_le_mul_of_nonneg_left hle hCρ0))
-    (fun h ⟨ψ, hψ, hψM, hh⟩ x _ y _ => by
+    (fun h ⟨ψ, hψ, hψM, hh⟩ x _ y _ ↦ by
       obtain ⟨hint, hle⟩ := hL1 ψ hψ hψM
       rw [hh]
       refine (dist_normed_convolution_le_of_lipschitzWith φ hint hLρ x y).trans ?_
       rw [mul_right_comm]
       exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hle Lρ.2) dist_nonneg)
-  refine ⟨_, hT, fun u ⟨ψ, hψ, hψM, hDψM, hu⟩ => ?_⟩
+  refine ⟨_, hT, fun u ⟨ψ, hψ, hψM, hDψM, hu⟩ ↦ ?_⟩
   obtain ⟨hint, -⟩ := hL1 ψ hψ hψM
   set h := φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] K.indicator ψ
   have hhc : Continuous h :=
     φ.hasCompactSupport_normed.continuous_convolution_left _ φ.continuous_normed
       hint.locallyIntegrable
   have hhm : MemLp h p (μ.restrict Ω) :=
-    MemLp.of_bound hhc.aestronglyMeasurable (Cρ * C₁) (Eventually.of_forall fun x =>
-      (norm_normed_convolution_le φ hint (fun y => (le_abs_self _).trans (hCρ y)) x).trans
+    MemLp.of_bound hhc.aestronglyMeasurable (Cρ * C₁) (Eventually.of_forall fun x ↦
+      (norm_normed_convolution_le φ hint (fun y ↦ (le_abs_self _).trans (hCρ y)) x).trans
         (mul_le_mul_of_nonneg_left (hL1 ψ hψ hψM).2 hCρ0))
   refine ⟨hhm.toLp h, ⟨h, ⟨ψ, hψ, hψM, rfl⟩, hhm.coeFn_toLp⟩, ?_⟩
   have hae : ⇑u - ⇑(hhm.toLp h) =ᵐ[μ.restrict Ω] ψ - h := by

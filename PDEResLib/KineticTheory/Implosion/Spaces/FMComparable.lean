@@ -38,16 +38,16 @@ theorem weighted_elliptic (Wt : SpatialWeight) (k : ℕ) (η : ℝ) : ∃ K : �
         ∫⁻ X, ENNReal.ofReal (bracket X ^ η * (Wt.φ X ^ (2 * (2 * k)) * lapIter k u X ^ 2 +
           u X ^ 2)) := by
   rcases k with _ | k
-  · refine ⟨1, zero_le_one, fun u _ => ?_⟩
+  · refine ⟨1, zero_le_one, fun u _ ↦ ?_⟩
     rw [ENNReal.ofReal_one, one_mul]
-    refine lintegral_mono fun X => ENNReal.ofReal_le_ofReal ?_
+    refine lintegral_mono fun X ↦ ENNReal.ofReal_le_ofReal ?_
     have hJ := Real.rpow_nonneg (bracket_pos X).le η
     have e : En Wt (2 * 0) u X = u X ^ 2 := by simp [En, PhaseCalc.dXL]
     rw [e]
     simp only [mul_zero, pow_zero, one_mul, lapIter, Function.iterate_zero, id]
     nlinarith [sq_nonneg (u X), mul_nonneg hJ (sq_nonneg (u X))]
   · obtain ⟨K, hK0, hK⟩ := WEAux.we_general Wt η (2 * k + 1)
-    refine ⟨K, hK0, fun u hu => ?_⟩
+    refine ⟨K, hK0, fun u hu ↦ ?_⟩
     have h := hK u hu
     rw [show 2 * k + 1 + 1 = 2 * (k + 1) by ring,
       show 2 * (k + 1) / 2 = k + 1 by omega, show 2 * (k + 1) - 2 * (k + 1) = 0 by omega] at h
@@ -59,7 +59,7 @@ theorem weighted_elliptic (Wt : SpatialWeight) (k : ℕ) (η : ℝ) : ∃ K : �
 theorem yCoeff_pos {ν : ℝ} (hν : 0 < ν) (k : ℕ) (α β : MI) : 0 < yCoeff ν k α β := by
   unfold yCoeff
   have hf : (0 : ℝ) < α.fact := by
-    unfold MI.fact; exact_mod_cast Finset.prod_pos fun i _ => Nat.factorial_pos _
+    unfold MI.fact; exact_mod_cast Finset.prod_pos fun i _ ↦ Nat.factorial_pos _
   exact mul_pos (zpow_pos hν _) (div_pos (by exact_mod_cast Nat.factorial_pos _) hf)
 
 /-- **Upper bound of Lemma C.13**: `‖F_M(W)‖²_{Y^{2k}_η} ≲ ‖W‖²_{X^{2k}_η}` (as lower integrals). -/
@@ -71,42 +71,42 @@ theorem upper (B : Background) (Wt : SpatialWeight) (ν : ℝ) (k : ℕ) (η ϖ 
   obtain ⟨Ku, hKu0, hKu⟩ := FM_Dab_L2_le B Wt (2 * k)
   obtain ⟨KE, hKE0, hKE⟩ := weighted_elliptic Wt k η
   set Y := ∑ p ∈ miPairs (2 * k), |yCoeff ν (2 * k) p.1 p.2| with hY
-  have hY0 : 0 ≤ Y := Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hY0 : 0 ≤ Y := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
   set cϖ := 5 / 3 * max 1 ϖ⁻¹ with hcϖ
   have hcϖ0 : 0 ≤ cϖ := by positivity
-  refine ⟨Y * (Ku * (KE * cϖ)), by positivity, fun B' hB' s hs W hW => ?_⟩
+  refine ⟨Y * (Ku * (KE * cϖ)), by positivity, fun B' hB' s hs W hW ↦ ?_⟩
   have hcW := hW.1
-  set I : Vel 3 → ℝ := fun X => bracket X ^ η * (Wt.φ X ^ (2 * (2 * k)) * topPair (2 * k) W W X +
+  set I : Vel 3 → ℝ := fun X ↦ bracket X ^ η * (Wt.φ X ^ (2 * (2 * k)) * topPair (2 * k) W W X +
     ϖ * macroPair id id W W X) with hI
   set G := ∫⁻ X, ENNReal.ofReal (bracket X ^ η) *
     ENNReal.ofReal (Ku * ∑ i, En Wt (2 * k) (wc W i) X) with hG
   -- Step 1: the velocity integrals
   have h1 : B'.YkNormSq Wt s ν (2 * k) η (B'.FM s W) ≤ ENNReal.ofReal Y * G := by
     unfold YkNormSq
-    rw [hY, ENNReal.ofReal_sum_of_nonneg fun _ _ => abs_nonneg _, Finset.sum_mul]
-    refine Finset.sum_le_sum fun p hp => ?_
+    rw [hY, ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ abs_nonneg _, Finset.sum_mul]
+    refine Finset.sum_le_sum fun p hp ↦ ?_
     gcongr
     · exact le_abs_self _
     · unfold YNormSq
-      exact lintegral_mono fun X => by gcongr; exact hKu B' hB' s hs W hcW X p hp
+      exact lintegral_mono fun X ↦ by gcongr; exact hKu B' hB' s hs W hcW X p hp
   -- Step 2: the elliptic estimate
-  have hEn : ∀ i, Measurable fun X => ENNReal.ofReal (bracket X ^ η * En Wt (2 * k) (wc W i) X) :=
-    fun i => ENNReal.measurable_ofReal.comp ((contDiff_bracket_rpow η).continuous.mul
+  have hEn : ∀ i, Measurable fun X ↦ ENNReal.ofReal (bracket X ^ η * En Wt (2 * k) (wc W i) X) :=
+    fun i ↦ ENNReal.measurable_ofReal.comp ((contDiff_bracket_rpow η).continuous.mul
       (continuous_En Wt _ (contDiff_wc hcW i))).measurable
   have h2 : G = ENNReal.ofReal Ku * ∑ i, ∫⁻ X, ENNReal.ofReal (bracket X ^ η *
       En Wt (2 * k) (wc W i) X) := by
-    rw [hG, ← lintegral_finsetSum _ fun i _ => hEn i, ← lintegral_const_mul' _ _
+    rw [hG, ← lintegral_finsetSum _ fun i _ ↦ hEn i, ← lintegral_const_mul' _ _
       ENNReal.ofReal_ne_top]
-    refine lintegral_congr fun X => ?_
+    refine lintegral_congr fun X ↦ ?_
     have hJ := Real.rpow_nonneg (bracket_pos X).le η
     rw [← ENNReal.ofReal_mul hJ,
-      ← ENNReal.ofReal_sum_of_nonneg fun i _ => mul_nonneg hJ (En_nonneg _ _ _ _),
+      ← ENNReal.ofReal_sum_of_nonneg fun i _ ↦ mul_nonneg hJ (En_nonneg _ _ _ _),
       ← ENNReal.ofReal_mul hKu0]
     congr 1
     rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun i _ => by ring
-  have hR : ∀ i, Measurable fun X => ENNReal.ofReal (bracket X ^ η * (Wt.φ X ^ (2 * (2 * k)) *
-      lapIter k (wc W i) X ^ 2 + wc W i X ^ 2)) := fun i =>
+    exact Finset.sum_congr rfl fun i _ ↦ by ring
+  have hR : ∀ i, Measurable fun X ↦ ENNReal.ofReal (bracket X ^ η * (Wt.φ X ^ (2 * (2 * k)) *
+      lapIter k (wc W i) X ^ 2 + wc W i X ^ 2)) := fun i ↦
     ENNReal.measurable_ofReal.comp ((contDiff_bracket_rpow η).continuous.mul
       (((Wt.contDiff.continuous.pow _).mul ((contDiff_lapIter_wc hcW k i).continuous.pow 2)).add
         ((contDiff_wc hcW i).continuous.pow 2))).measurable
@@ -115,25 +115,25 @@ theorem upper (B : Background) (Wt : SpatialWeight) (ν : ℝ) (k : ℕ) (η ϖ 
     calc ∑ i, ∫⁻ X, ENNReal.ofReal (bracket X ^ η * En Wt (2 * k) (wc W i) X)
         ≤ ∑ i, ENNReal.ofReal KE * ∫⁻ X, ENNReal.ofReal (bracket X ^ η * (Wt.φ X ^ (2 * (2 * k)) *
           lapIter k (wc W i) X ^ 2 + wc W i X ^ 2)) :=
-          Finset.sum_le_sum fun i _ => hKE _ (contDiff_wc hcW i)
+          Finset.sum_le_sum fun i _ ↦ hKE _ (contDiff_wc hcW i)
       _ = ENNReal.ofReal KE * ∫⁻ X, ∑ i, ENNReal.ofReal (bracket X ^ η *
           (Wt.φ X ^ (2 * (2 * k)) * lapIter k (wc W i) X ^ 2 + wc W i X ^ 2)) := by
-          rw [← Finset.mul_sum, lintegral_finsetSum _ fun i _ => hR i]
+          rw [← Finset.mul_sum, lintegral_finsetSum _ fun i _ ↦ hR i]
       _ ≤ _ := by
           gcongr with X
           have hJ := Real.rpow_nonneg (bracket_pos X).le η
           have hφ0 : 0 ≤ Wt.φ X ^ (2 * (2 * k)) := by
             obtain ⟨c, C, hc, h⟩ := Wt.comparable
             exact pow_nonneg (le_trans (by have := bracket_pos X; positivity) (h X).1) _
-          rw [← ENNReal.ofReal_sum_of_nonneg fun i _ => by positivity]
+          rw [← ENNReal.ofReal_sum_of_nonneg fun i _ ↦ by positivity]
           refine ENNReal.ofReal_le_ofReal ?_
           rw [hI]
           simp only
           rw [topPair_eq hcW, macroPair_eq]
           set A := ∑ i, lapIter k (wc W i) X ^ 2
           set Bs := ∑ i, wc W i X ^ 2
-          have hA0 : 0 ≤ A := Finset.sum_nonneg fun _ _ => sq_nonneg _
-          have hB0 : 0 ≤ Bs := Finset.sum_nonneg fun _ _ => sq_nonneg _
+          have hA0 : 0 ≤ A := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+          have hB0 : 0 ≤ Bs := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
           have e : ∑ i, bracket X ^ η * (Wt.φ X ^ (2 * (2 * k)) * lapIter k (wc W i) X ^ 2 +
               wc W i X ^ 2) = bracket X ^ η * (Wt.φ X ^ (2 * (2 * k)) * A + Bs) := by
             rw [← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.mul_sum]
@@ -151,7 +151,7 @@ theorem upper (B : Background) (Wt : SpatialWeight) (ν : ℝ) (k : ℕ) (η ϖ 
   -- conclusion
   have hI0 : ∫⁻ X, ENNReal.ofReal (cϖ * I X) = ENNReal.ofReal cϖ * ∫⁻ X, ENNReal.ofReal (I X) := by
     rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    refine lintegral_congr fun X => ?_
+    refine lintegral_congr fun X ↦ ?_
     rw [ENNReal.ofReal_mul hcϖ0]
   calc _ ≤ ENNReal.ofReal Y * G := h1
     _ ≤ ENNReal.ofReal Y * (ENNReal.ofReal Ku * (ENNReal.ofReal KE *
@@ -172,7 +172,7 @@ theorem norm_iteratedFDeriv_sq_le {u : Vel 3 → ℝ} (hu : ContDiff ℝ ∞ u) 
   have h1 := PhaseCalc.norm_le_sum_basis (iteratedFDeriv ℝ m u X)
   simp_rw [← dXL_ofFn hu] at h1
   have h2 := sq_sum_le (Finset.univ : Finset (Fin m → Fin 3))
-    fun r => |PhaseCalc.dXL (List.ofFn r) u X|
+    fun r ↦ |PhaseCalc.dXL (List.ofFn r) u X|
   simp only [Finset.card_univ, Fintype.card_fun, Fintype.card_fin, sq_abs] at h2
   push_cast at h2
   exact (pow_le_pow_left₀ (norm_nonneg _) h1 2).trans h2
@@ -188,11 +188,11 @@ theorem lower (B : Background) (Wt : SpatialWeight) {ν : ℝ} (hν : 0 < ν) (k
   set cL := 3 / 5 * (81 ^ k * 9 ^ k + ϖ) * KT with hcL
   have hcL0 : 0 ≤ cL := by positivity
   set Yi := ∑ q ∈ miPairs (2 * k), (yCoeff ν (2 * k) q.1 q.2)⁻¹ with hYi
-  have hYi0 : 0 ≤ Yi := Finset.sum_nonneg fun q _ => (inv_pos.2 (yCoeff_pos hν _ _ _)).le
-  refine ⟨cL * Yi, by positivity, fun B' hB' s hs W hW => ?_⟩
+  have hYi0 : 0 ≤ Yi := Finset.sum_nonneg fun q _ ↦ (inv_pos.2 (yCoeff_pos hν _ _ _)).le
+  refine ⟨cL * Yi, by positivity, fun B' hB' s hs W hW ↦ ?_⟩
   have hcW := hW.1
   set F := B'.FM s W with hF
-  set S : Vel 3 → ℝ≥0∞ := fun X => ∑ p ∈ miPairs (2 * k),
+  set S : Vel 3 → ℝ≥0∞ := fun X ↦ ∑ p ∈ miPairs (2 * k),
     ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 F X V ^ 2) with hS
   -- pointwise
   have hpt : ∀ X : Vel 3, ENNReal.ofReal (bracket X ^ η * (Wt.φ X ^ (2 * (2 * k)) * topPair (2 *
@@ -204,10 +204,10 @@ theorem lower (B : Background) (Wt : SpatialWeight) {ν : ℝ} (hν : 0 < ν) (k
       obtain ⟨c, C, hc, h⟩ := Wt.comparable
       exact le_trans (by have := bracket_pos X; positivity) (h X).1
     rw [topPair_eq hcW, macroPair_eq]
-    set Q : (Fin (2 * k) → Fin 3) → ℝ := fun r => ∑ i,
+    set Q : (Fin (2 * k) → Fin 3) → ℝ := fun r ↦ ∑ i,
       (Wt.φ X ^ (2 * k) * PhaseCalc.dXL (List.ofFn r) (wc W i) X) ^ 2 with hQ
-    have hQ0 : ∀ r, 0 ≤ Q r := fun r => Finset.sum_nonneg fun _ _ => sq_nonneg _
-    have hBs0 : 0 ≤ ∑ i, wc W i X ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
+    have hQ0 : ∀ r, 0 ≤ Q r := fun r ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+    have hBs0 : 0 ≤ ∑ i, wc W i X ^ 2 := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
     have hA : Wt.φ X ^ (2 * (2 * k)) * ∑ i, lapIter k (wc W i) X ^ 2 ≤
         81 ^ k * ∑ r, Q r := by
       have hi : ∀ i, lapIter k (wc W i) X ^ 2 ≤
@@ -228,7 +228,7 @@ theorem lower (B : Background) (Wt : SpatialWeight) {ν : ℝ} (hν : 0 < ν) (k
         _ = 81 ^ k * ∑ r, Q r := by
             rw [hQ, Finset.sum_comm]
             simp only [Finset.mul_sum]
-            refine Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun i _ => ?_
+            refine Finset.sum_congr rfl fun r _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_
             rw [show (81 : ℝ) ^ k = 9 ^ k * 9 ^ k by rw [← mul_pow]; norm_num,
               show 2 * (2 * k) = 2 * k + 2 * k by ring, pow_add]
             ring
@@ -251,7 +251,7 @@ theorem lower (B : Background) (Wt : SpatialWeight) {ν : ℝ} (hν : 0 < ν) (k
             ENNReal.ofReal (∑ i, wc W i X ^ 2))) := by
           rw [ENNReal.ofReal_mul hJ, ENNReal.ofReal_mul (by norm_num),
             ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul (by positivity),
-            ENNReal.ofReal_mul hϖ.le, ENNReal.ofReal_sum_of_nonneg fun r _ => hQ0 r]
+            ENNReal.ofReal_mul hϖ.le, ENNReal.ofReal_sum_of_nonneg fun r _ ↦ hQ0 r]
       _ ≤ ENNReal.ofReal (bracket X ^ η) * (ENNReal.ofReal (3 / 5) * (ENNReal.ofReal (81 ^ k) *
           ∑ _r : Fin (2 * k) → Fin 3, ENNReal.ofReal KT * S X + ENNReal.ofReal ϖ *
             (ENNReal.ofReal KT * S X))) := by
@@ -267,11 +267,11 @@ theorem lower (B : Background) (Wt : SpatialWeight) {ν : ℝ} (hν : 0 < ν) (k
             ENNReal.ofReal_add (by positivity) hϖ.le, ENNReal.ofReal_mul (by positivity)]
           ring
   -- integrate
-  have hmeas : ∀ p ∈ miPairs (2 * k), Measurable fun X => ENNReal.ofReal (bracket X ^ η) *
+  have hmeas : ∀ p ∈ miPairs (2 * k), Measurable fun X ↦ ENNReal.ofReal (bracket X ^ η) *
       ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 F X V ^ 2) := by
     intro p _
     refine (ENNReal.measurable_ofReal.comp (contDiff_bracket_rpow η).continuous.measurable).mul
-      (Measurable.lintegral_prod_right' (f := fun q : Vel 3 × Vel 3 =>
+      (Measurable.lintegral_prod_right' (f := fun q : Vel 3 × Vel 3 ↦
         ENNReal.ofReal (B'.Dab Wt s p.1 p.2 F q.1 q.2 ^ 2)) ?_)
     exact ENNReal.measurable_ofReal.comp
       ((SpAux.continuous_Dab B' Wt s p.1 p.2 (sm_FM B' s hcW)).pow 2).measurable
@@ -285,22 +285,22 @@ theorem lower (B : Background) (Wt : SpatialWeight) {ν : ℝ} (hν : 0 < ν) (k
             ENNReal.ofReal_one, one_mul]
       _ ≤ _ := by
           gcongr
-          exact Finset.single_le_sum (f := fun q : MI × MI => ENNReal.ofReal (yCoeff ν (2 * k)
-            q.1 q.2) * YNormSq η (B'.Dab Wt s q.1 q.2 F)) (fun _ _ => bot_le) hp
+          exact Finset.single_le_sum (f := fun q : MI × MI ↦ ENNReal.ofReal (yCoeff ν (2 * k)
+            q.1 q.2) * YNormSq η (B'.Dab Wt s q.1 q.2 F)) (fun _ _ ↦ bot_le) hp
   calc _ ≤ ∫⁻ X, ENNReal.ofReal (bracket X ^ η) * (ENNReal.ofReal cL * S X) := lintegral_mono hpt
     _ = ENNReal.ofReal cL * ∑ p ∈ miPairs (2 * k), YNormSq η (B'.Dab Wt s p.1 p.2 F) := by
         have e : ∀ X : Vel 3, ENNReal.ofReal (bracket X ^ η) * (ENNReal.ofReal cL * S X) =
             ENNReal.ofReal cL * ∑ p ∈ miPairs (2 * k), ENNReal.ofReal (bracket X ^ η) *
               ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 F X V ^ 2) := by
           intro X; rw [hS, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
-          exact Finset.sum_congr rfl fun p _ => by ring
+          exact Finset.sum_congr rfl fun p _ ↦ by ring
         simp_rw [e]
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_finsetSum _ hmeas]
         rfl
     _ ≤ ENNReal.ofReal cL * ∑ p ∈ miPairs (2 * k), ENNReal.ofReal (yCoeff ν (2 * k) p.1 p.2)⁻¹ *
           B'.YkNormSq Wt s ν (2 * k) η F := by gcongr with p hp; exact hY p hp
     _ = _ := by
-        rw [← Finset.sum_mul, ← ENNReal.ofReal_sum_of_nonneg fun q _ =>
+        rw [← Finset.sum_mul, ← ENNReal.ofReal_sum_of_nonneg fun q _ ↦
           (inv_pos.2 (yCoeff_pos hν _ _ _)).le, ← mul_assoc, ← ENNReal.ofReal_mul hcL0]
 
 end FMAux
@@ -316,7 +316,7 @@ theorem YNorm_FM_comparable (ν : ℝ) (hν : 0 < ν) (k : ℕ) (hk : 1 ≤ k) (
   obtain ⟨Cl, hCl0, hCl⟩ := FMAux.lower B Wt hν k η ϖ hϖ
   set Cl' := max Cl 1 with hCl'
   have hCl'0 : 0 < Cl' := lt_of_lt_of_le one_pos (le_max_right _ _)
-  refine ⟨1 / √Cl', √Cu, by positivity, fun B' hB' s hs W hW => ?_⟩
+  refine ⟨1 / √Cl', √Cu, by positivity, fun B' hB' s hs W hW ↦ ?_⟩
   obtain ⟨hnn, hint⟩ := FMAux.integrand_facts Wt k η ϖ hϖ.le hW
   set Xi := XnInner Wt (2 * k) η ϖ W W with hXi
   have hXi0 : 0 ≤ Xi := integral_nonneg hnn
@@ -349,7 +349,7 @@ theorem YNorm_FM_comparable (ν : ℝ) (hν : 0 < ν) (k : ℕ) (hk : 1 ≤ k) (
 `r < 3/2` makes `⟨X⟩^{η−2r}` integrable at infinity (`η − 2r ≤ 4r − 9 < −3`). -/
 theorem XnNorm_error_le (k : ℕ) {η : ℝ} (hη : η ≤ etaBar B.r) (ϖ : ℝ) (hr32 : B.r < 3 / 2) :
     ∃ C : ℝ, ∀ B', B.Sibling B' → ∀ s, 0 ≤ s →
-      XnNorm Wt (2 * k) η ϖ (fun X => (B'.Cs s X ^ 3 • B'.errorU s X,
+      XnNorm Wt (2 * k) η ϖ (fun X ↦ (B'.Cs s X ^ 3 • B'.errorU s X,
         B'.Cs s X ^ 3 * B'.errorP s X, 0)) ≤ C * B'.Rs s ^ (-B.r) := by
   have hr1 := B.P.one_lt_r
   set p := η - 2 * B.r with hp
@@ -359,7 +359,7 @@ theorem XnNorm_error_le (k : ℕ) {η : ℝ} (hη : η ≤ etaBar B.r) (ϖ : ℝ
     have h := (hI 1 le_rfl).2
     rw [Real.one_rpow, one_mul] at h
     rw [← h]
-    exact integral_nonneg fun X => Set.indicator_nonneg (fun Y hY => Real.rpow_nonneg
+    exact integral_nonneg fun X ↦ Set.indicator_nonneg (fun Y hY ↦ Real.rpow_nonneg
       (norm_nonneg _) _) X
   obtain ⟨K0, hK00, hK0⟩ := SpAux.Cs3_error_deriv_le B (2 * k)
   obtain ⟨K1, hK10, hK1⟩ := SpAux.Cs3_error_deriv_le B 0
@@ -368,16 +368,16 @@ theorem XnNorm_error_le (k : ℕ) {η : ℝ} (hη : η ≤ etaBar B.r) (ϖ : ℝ
   have hCp0 : 0 ≤ Cp := le_max_right _ _
   set Kt := 2 * (Cp ^ (4 * k) * 9 ^ k * K0 ^ 2 + |ϖ| * K1 ^ 2) with hKt
   have hKt0 : 0 ≤ Kt := by positivity
-  refine ⟨√(Kt * I), fun B' hB' s hs => ?_⟩
+  refine ⟨√(Kt * I), fun B' hB' s hs ↦ ?_⟩
   set R := B'.Rs s with hR
   have hR1 : 1 ≤ R := SpAux.one_le_Rs B' hs
   have hR0 : 0 < R := by linarith
-  set W : MacroField := fun X => (B'.Cs s X ^ 3 • B'.errorU s X,
+  set W : MacroField := fun X ↦ (B'.Cs s X ^ 3 • B'.errorU s X,
     B'.Cs s X ^ 3 * B'.errorP s X, 0) with hW
-  set U : Vel 3 → Vel 3 := fun Y => B'.Cs s Y ^ 3 • B'.errorU s Y with hU
-  set P : Vel 3 → ℝ := fun Y => B'.Cs s Y ^ 3 * B'.errorP s Y with hP
-  have hPe : B'.errorP s = fun Y => (3 : ℝ) • B'.errorC s Y :=
-    funext fun Y => by rw [(B'.errorRho_eq s Y).2, smul_eq_mul]
+  set U : Vel 3 → Vel 3 := fun Y ↦ B'.Cs s Y ^ 3 • B'.errorU s Y with hU
+  set P : Vel 3 → ℝ := fun Y ↦ B'.Cs s Y ^ 3 * B'.errorP s Y with hP
+  have hPe : B'.errorP s = fun Y ↦ (3 : ℝ) • B'.errorC s Y :=
+    funext fun Y ↦ by rw [(B'.errorRho_eq s Y).2, smul_eq_mul]
   have hUc : ContDiff ℝ ∞ U :=
     ((SpAux.contDiff_Cs B' s).pow 3).smul (SpAux.contDiff_errorU B' s)
   have hPc : ContDiff ℝ ∞ P := by
@@ -387,13 +387,13 @@ theorem XnNorm_error_le (k : ℕ) {η : ℝ} (hη : η ≤ etaBar B.r) (ϖ : ℝ
   -- the pointwise bound
   have hpt : ∀ X : Vel 3, ‖bracket X ^ η * (Wt.φ X ^ (2 * (2 * k)) * topPair (2 * k) W W X +
       ϖ * macroPair id id W W X)‖ ≤ Kt * R ^ (6 - 6 * B.r) *
-        Set.indicator {X : Vel 3 | R ≤ ‖X‖} (fun X => ‖X‖ ^ p) X := by
+        Set.indicator {X : Vel 3 | R ≤ ‖X‖} (fun X ↦ ‖X‖ ^ p) X := by
     intro X
     have hJ := bracket_pos X
     set J := bracket X with hJdef
     set ind := Set.indicator {Y : Vel 3 | R ≤ ‖Y‖} (1 : Vel 3 → ℝ) X with hind
     set Q := R ^ (3 - 3 * B.r) * J ^ (-B.r) * ind with hQ
-    have hind0 : 0 ≤ ind := Set.indicator_nonneg (fun _ _ => zero_le_one) X
+    have hind0 : 0 ≤ ind := Set.indicator_nonneg (fun _ _ ↦ zero_le_one) X
     have hQ0 : 0 ≤ Q := by positivity
     -- the top-order terms
     have hT : topPair (2 * k) W W X = ‖lapIter k U X‖ ^ 2 + lapIter k P X ^ 2 := by
@@ -457,7 +457,7 @@ theorem XnNorm_error_le (k : ℕ) {η : ℝ} (hη : η ≤ etaBar B.r) (ϖ : ℝ
         _ = Kt * Q ^ 2 := by rw [hKt]; ring
     -- the weight
     have hw : J ^ η * Q ^ 2 ≤ R ^ (6 - 6 * B.r) *
-        Set.indicator {X : Vel 3 | R ≤ ‖X‖} (fun X => ‖X‖ ^ p) X := by
+        Set.indicator {X : Vel 3 | R ≤ ‖X‖} (fun X ↦ ‖X‖ ^ p) X := by
       by_cases hX : R ≤ ‖X‖
       · have hi : ind = 1 := by simp [hind, hX]
         rw [Set.indicator_of_mem (show X ∈ {X : Vel 3 | R ≤ ‖X‖} from hX), hQ, hi, mul_one]
@@ -481,7 +481,7 @@ theorem XnNorm_error_le (k : ℕ) {η : ℝ} (hη : η ≤ etaBar B.r) (ϖ : ℝ
           mul_le_mul_of_nonneg_left hmain (Real.rpow_nonneg hJ.le _)
       _ = Kt * (J ^ η * Q ^ 2) := by ring
       _ ≤ Kt * (R ^ (6 - 6 * B.r) *
-          Set.indicator {X : Vel 3 | R ≤ ‖X‖} (fun X => ‖X‖ ^ p) X) := by gcongr
+          Set.indicator {X : Vel 3 | R ≤ ‖X‖} (fun X ↦ ‖X‖ ^ p) X) := by gcongr
       _ = _ := by ring
   -- integrate
   obtain ⟨hint, hval⟩ := hI R hR1
@@ -499,8 +499,8 @@ theorem XnNorm_error_le (k : ℕ) {η : ℝ} (hη : η ≤ etaBar B.r) (ϖ : ℝ
       _ ≤ ∫ X, ‖bracket X ^ η * (Wt.φ X ^ (2 * (2 * k)) * topPair (2 * k) W W X +
           ϖ * macroPair id id W W X)‖ := norm_integral_le_integral_norm _
       _ ≤ ∫ X, Kt * R ^ (6 - 6 * B.r) *
-          Set.indicator {X : Vel 3 | R ≤ ‖X‖} (fun X => ‖X‖ ^ p) X :=
-          integral_mono_of_nonneg (Filter.Eventually.of_forall fun X => norm_nonneg _)
+          Set.indicator {X : Vel 3 | R ≤ ‖X‖} (fun X ↦ ‖X‖ ^ p) X :=
+          integral_mono_of_nonneg (Filter.Eventually.of_forall fun X ↦ norm_nonneg _)
             (hint.const_mul _) (Filter.Eventually.of_forall hpt)
       _ = Kt * I * (R ^ (6 - 6 * B.r) * R ^ (p + 3)) := by
           rw [integral_const_mul, hval]; ring

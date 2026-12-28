@@ -138,24 +138,24 @@ theorem exists_phiPU_pos_of_chiPU_ne_zero (hN : 0 < N) {t : ℝ} (ht : chiPU N t
 theorem normPU_pos (hN : 0 < N) (t : ℝ) : 0 < normPU N t := by
   unfold normPU
   have hs : 0 ≤ ∑ k ∈ Finset.range N, phiPU N k t ^ 2 :=
-    Finset.sum_nonneg fun k _ => sq_nonneg _
+    Finset.sum_nonneg fun k _ ↦ sq_nonneg _
   rcases eq_or_ne (chiPU N t) 0 with h | h
   · rw [h]; linarith
   · obtain ⟨k, hk, hpos⟩ := exists_phiPU_pos_of_chiPU_ne_zero hN h
     have : 0 < ∑ k ∈ Finset.range N, phiPU N k t ^ 2 :=
       lt_of_lt_of_le (pow_pos hpos 2) (Finset.single_le_sum
-        (f := fun k => phiPU N k t ^ 2) (fun k _ => sq_nonneg _) hk)
+        (f := fun k ↦ phiPU N k t ^ 2) (fun k _ ↦ sq_nonneg _) hk)
     linarith [chiPU_le_one (N := N) t]
 
 /-- `normPU N` is smooth. -/
 theorem contDiff_normPU : ContDiff ℝ ∞ (normPU N) :=
-  (ContDiff.sum fun k _ => (contDiff_phiPU k).pow 2).add (contDiff_const.sub (chiPU N).contDiff)
+  (ContDiff.sum fun k _ ↦ (contDiff_phiPU k).pow 2).add (contDiff_const.sub (chiPU N).contDiff)
 
 /-- If `0 < N`, then `zeta N k` is smooth. -/
 theorem contDiff_zeta (hN : 0 < N) (k : ℕ) : ContDiff ℝ ∞ (zeta N k) := by
-  have hs : ContDiff ℝ ∞ fun t => Real.sqrt (normPU N t) :=
-    contDiff_normPU.sqrt fun t => (normPU_pos hN t).ne'
-  exact (contDiff_phiPU k).mul (hs.inv fun t => (Real.sqrt_pos.2 (normPU_pos hN t)).ne')
+  have hs : ContDiff ℝ ∞ fun t ↦ Real.sqrt (normPU N t) :=
+    contDiff_normPU.sqrt fun t ↦ (normPU_pos hN t).ne'
+  exact (contDiff_phiPU k).mul (hs.inv fun t ↦ (Real.sqrt_pos.2 (normPU_pos hN t)).ne')
 
 /-- `zeta N k t` is nonnegative. -/
 theorem zeta_nonneg (k : ℕ) (t : ℝ) : 0 ≤ zeta N k t :=
@@ -183,7 +183,7 @@ bounded above by `1`. -/
 theorem zeta_sq_le_one (hN : 0 < N) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) {k : ℕ}
     (hk : k ∈ Finset.range N) : zeta N k t ^ 2 ≤ 1 := by
   rw [← sum_zeta_sq hN ht]
-  exact Finset.single_le_sum (f := fun k => zeta N k t ^ 2) (fun k _ => sq_nonneg _) hk
+  exact Finset.single_le_sum (f := fun k ↦ zeta N k t ^ 2) (fun k _ ↦ sq_nonneg _) hk
 
 /-- Assume `0 < N`, `t ∈ Icc (0 : ℝ) 1`, and `k ∈ Finset.range N`. Then `zeta N k t` is bounded
 above by `1`. -/
@@ -233,11 +233,11 @@ theorem sum_zeta_le_two (hN : 0 < N) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     intro c
     by_cases hc : ∃ k ∈ Finset.range N, (k : ℤ) = c
     · obtain ⟨k₀, hk₀, hk₀c⟩ := hc
-      rw [Finset.sum_eq_single_of_mem k₀ hk₀ fun k _ hne => if_neg fun h => hne (by omega),
+      rw [Finset.sum_eq_single_of_mem k₀ hk₀ fun k _ hne ↦ if_neg fun h ↦ hne (by omega),
         if_pos hk₀c]
       exact zeta_le_one hN ht hk₀
     · push Not at hc
-      rw [Finset.sum_eq_zero fun k hk => if_neg (hc k hk)]
+      rw [Finset.sum_eq_zero fun k hk ↦ if_neg (hc k hk)]
       norm_num
   linarith [hone (m + 1), hone (m + 2)]
 

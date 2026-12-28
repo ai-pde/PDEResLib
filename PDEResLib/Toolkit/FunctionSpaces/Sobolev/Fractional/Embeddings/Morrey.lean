@@ -79,15 +79,15 @@ theorem enorm_setAverage_sub_setAverage_rpow_le (hg : LocallyIntegrable g μ) (h
   have he : 0 ≤ e := by positivity
   have hstep : ∀ w ∈ B₂, ‖(⨍ z in B₁, g z ∂μ) - g w‖ₑ ^ p.toReal ≤
       (μ B₁)⁻¹ * ENNReal.ofReal ((2 * R) ^ e) *
-        ∫⁻ z, ‖g w - g z‖ₑ ^ p.toReal / ‖w - z‖ₑ ^ e ∂μ := fun w hw => by
+        ∫⁻ z, ‖g w - g z‖ₑ ^ p.toReal / ‖w - z‖ₑ ^ e ∂μ := fun w hw ↦ by
     rw [enorm_sub_rev]
     refine (enorm_const_sub_setAverage_rpow_le hB₁0 hB₁t hi₁ hp hp' (g w)).trans ?_
     rw [mul_assoc]
     gcongr
     rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    refine (setLIntegral_mono' measurableSet_closedBall fun z hz => ?_).trans
+    refine (setLIntegral_mono' measurableSet_closedBall fun z hz ↦ ?_).trans
       (setLIntegral_le_lintegral _ _)
-    refine rpow_le_mul_div_of_norm_le' hq he ?_ fun h => by rw [h, sub_self]
+    refine rpow_le_mul_div_of_norm_le' hq he ?_ fun h ↦ by rw [h, sub_self]
     have a := mem_closedBall.1 (h₂ hw)
     have b := mem_closedBall.1 (h₁ hz)
     rw [← dist_eq_norm]
@@ -132,12 +132,12 @@ theorem exists_enorm_setAverage_sub_setAverage_le (hp : 1 ≤ p) (hp' : p ≠ �
   refine ⟨(V⁻¹ * V⁻¹ * ENNReal.ofReal K) ^ p.toReal⁻¹, ENNReal.rpow_ne_top_of_nonneg
     (inv_nonneg.2 hq.le) (ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hV0)
       (ENNReal.inv_ne_top.2 hV0)) ENNReal.ofReal_ne_top),
-    fun g hg x₁ x₂ y r₁ r₂ R hR hr₁ hr₂ h₁ h₂ => ?_⟩
+    fun g hg x₁ x₂ y r₁ r₂ R hR hr₁ hr₂ h₁ h₂ ↦ ?_⟩
   have hr₁0 : 0 < r₁ := by linarith
   have hr₂0 : 0 < r₂ := by linarith
   have hmain := enorm_setAverage_sub_setAverage_rpow_le (μ := μ) hg hp hp' hτ hr₁0 hr₂0 h₁ h₂
   set W := (ENNReal.ofReal ((R / 4) ^ finrank ℝ E) * V)⁻¹ with hWdef
-  have hball : ∀ (x : E) (r : ℝ), R / 4 ≤ r → (μ (closedBall x r))⁻¹ ≤ W := fun x r hr => by
+  have hball : ∀ (x : E) (r : ℝ), R / 4 ≤ r → (μ (closedBall x r))⁻¹ ≤ W := fun x r hr ↦ by
     rw [Measure.addHaar_closedBall' μ x (by linarith)]
     refine ENNReal.inv_le_inv.2 ?_
     gcongr
@@ -215,22 +215,22 @@ theorem exists_fracDiffENorm_top_le_univ (hp : 1 ≤ p) (hp' : p ≠ ∞) (hτn 
   have hC₂ : C₂ ≠ ⊤ := ENNReal.mul_ne_top hC₁ (ENNReal.inv_ne_top.2 (tsub_pos_of_lt hρ).ne')
   refine ⟨2 * C₂ + C₁ * ENNReal.ofReal (2 ^ α), ENNReal.add_ne_top.2
     ⟨ENNReal.mul_ne_top ENNReal.ofNat_ne_top hC₂, ENNReal.mul_ne_top hC₁ ENNReal.ofReal_ne_top⟩,
-    fun g hg => ?_⟩
+    fun g hg ↦ ?_⟩
   set S := fracDiffENorm μ univ p τ g
   -- at Lebesgue points, `g` is close to its averages
   have hL : ∀ᵐ x ∂μ, ∀ r : ℝ, 0 < r →
       edist (g x) (⨍ z in closedBall x r, g z ∂μ) ≤ C₂ * ENNReal.ofReal (r ^ α) * S := by
     filter_upwards [IsUnifLocDoublingMeasure.ae_tendsto_average μ hg 1] with x hx r hr
-    set a : ℕ → G := fun N => ⨍ z in closedBall x (r * (1 / 2) ^ N), g z ∂μ with ha
-    have hδ : Tendsto (fun N : ℕ => r * (1 / 2 : ℝ) ^ N) atTop (𝓝[>] 0) := by
-      refine tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun N => by
+    set a : ℕ → G := fun N ↦ ⨍ z in closedBall x (r * (1 / 2) ^ N), g z ∂μ with ha
+    have hδ : Tendsto (fun N : ℕ ↦ r * (1 / 2 : ℝ) ^ N) atTop (𝓝[>] 0) := by
+      refine tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun N ↦ by
         simp only [mem_Ioi]; positivity⟩
       simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
         (by norm_num)).const_mul r
-    have hlim : Tendsto a atTop (𝓝 (g x)) := hx (fun _ => x) _ hδ
-      (Eventually.of_forall fun N => mem_closedBall_self (by positivity))
+    have hlim : Tendsto a atTop (𝓝 (g x)) := hx (fun _ ↦ x) _ hδ
+      (Eventually.of_forall fun N ↦ mem_closedBall_self (by positivity))
     have hstep : ∀ k : ℕ, edist (a (k + 1)) (a k) ≤ C₁ * ENNReal.ofReal (r ^ α) * S * ρ ^ k :=
-      fun k => by
+      fun k ↦ by
       have hRk : 0 < r * (1 / 2 : ℝ) ^ k := by positivity
       rw [edist_eq_enorm_sub]
       refine (hC₁b g hg x x x _ _ _ hRk (by rw [pow_succ]; linarith) (by linarith)
@@ -240,14 +240,14 @@ theorem exists_fracDiffENorm_top_le_univ (hp : 1 ≤ p) (hp' : p ≠ ∞) (hτn 
         ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow (by positivity)]
       ring
     have hsum : ∀ N : ℕ, edist (a N) (a 0) ≤
-        C₁ * ENNReal.ofReal (r ^ α) * S * ∑ k ∈ Finset.range N, ρ ^ k := fun N => by
+        C₁ * ENNReal.ofReal (r ^ α) * S * ∑ k ∈ Finset.range N, ρ ^ k := fun N ↦ by
       induction N with
       | zero => simp
       | succ N ih =>
         rw [Finset.sum_range_succ, mul_add]
         exact (edist_triangle _ (a N) _).trans (add_le_add (hstep N) ih |>.trans_eq
           (add_comm _ _))
-    have hbound : ∀ N : ℕ, edist (a N) (a 0) ≤ C₂ * ENNReal.ofReal (r ^ α) * S := fun N =>
+    have hbound : ∀ N : ℕ, edist (a N) (a 0) ≤ C₂ * ENNReal.ofReal (r ^ α) * S := fun N ↦
       (hsum N).trans (by
         rw [mul_right_comm C₁ (1 - ρ)⁻¹, mul_right_comm (C₁ * _) (1 - ρ)⁻¹,
           ← ENNReal.tsum_geometric]
@@ -272,7 +272,7 @@ theorem exists_fracDiffENorm_top_le_univ (hp : 1 ≤ p) (hp' : p ≠ ∞) (hτn 
       C₁ * ENNReal.ofReal ((2 * r) ^ α) * S := by
     rw [edist_eq_enorm_sub]
     refine hC₁b g hg x y x r r (2 * r) (by positivity) (by linarith) (by linarith)
-      (closedBall_subset_closedBall (by linarith)) fun w hw => ?_
+      (closedBall_subset_closedBall (by linarith)) fun w hw ↦ ?_
     rw [mem_closedBall] at hw ⊢
     calc dist w x ≤ dist w y + dist y x := dist_triangle _ _ _
       _ ≤ r + r := by

@@ -29,10 +29,10 @@ private theorem ae_linearizedDifference_congr (K : CollisionKernel d)
   let ν : Measure P := volume.prod volume
   let μ := ν.prod (sphereMeasure d)
   let I : CollisionKernel d :=
-    { kin := fun _ => 1
-      ang := fun _ => 1
-      kin_nonneg := fun _ => zero_le_one
-      ang_nonneg := fun _ => zero_le_one }
+    { kin := fun _ ↦ 1
+      ang := fun _ ↦ 1
+      kin_nonneg := fun _ ↦ zero_le_one
+      ang_nonneg := fun _ ↦ zero_le_one }
   have hI : I.collisionMeasure = μ := by
     unfold CollisionKernel.collisionMeasure
     simp [I, μ, ν, CollisionKernel.B]
@@ -73,12 +73,12 @@ private theorem linearizedDirichletForm_congr_ae (K : CollisionKernel d)
   filter_upwards [ae_linearizedDifference_congr K hg hh he] with x hx
   rw [hx]
 
-/-- `linearizedDirichletForm K (fun v => r * g v)` equals `ENNReal.ofReal (r ^ 2) *
+/-- `linearizedDirichletForm K (fun v ↦ r * g v)` equals `ENNReal.ofReal (r ^ 2) *
 linearizedDirichletForm K g`. -/
 private theorem linearizedDirichletForm_mul (K : CollisionKernel d) (r : ℝ) (g : Vel d → ℝ) :
-    linearizedDirichletForm K (fun v => r * g v) =
+    linearizedDirichletForm K (fun v ↦ r * g v) =
       ENNReal.ofReal (r ^ 2) * linearizedDirichletForm K g := by
-  have he (x : Z) : linearizedDifference (fun v => r * g v) x =
+  have he (x : Z) : linearizedDifference (fun v ↦ r * g v) x =
       r * linearizedDifference g x := by
     simp only [linearizedDifference, perturbationTest]
     ring
@@ -96,11 +96,11 @@ private theorem polyGrowth_collisionInvariant {ψ : Vel d → ℝ} (hψ : IsColl
   exact ((PolyGrowth.const a).add ((PolyGrowth.const b).inner PolyGrowth.id)).add
     ((PolyGrowth.const c).mul (PolyGrowth.id.norm.pow 2))
 
-/-- `(fun v : Vel d => bracket v ^ p)` is continuous and grows at most polynomially in velocity.
+/-- `(fun v : Vel d ↦ bracket v ^ p)` is continuous and grows at most polynomially in velocity.
 -/
 private theorem polyGrowth_bracket_power (p : ℝ) :
-    PolyGrowth (fun v : Vel d => bracket v ^ p) := by
-  refine ⟨continuous_bracket_rpow p, 1, 2 * ⌈|p|⌉₊, fun v => ?_⟩
+    PolyGrowth (fun v : Vel d ↦ bracket v ^ p) := by
+  refine ⟨continuous_bracket_rpow p, 1, 2 * ⌈|p|⌉₊, fun v ↦ ?_⟩
   rw [Real.norm_of_nonneg (bracket_rpow_nonneg _ _), one_mul]
   exact (bracket_rpow_le_pow v p).trans
     (pow_le_pow_left₀ (bracket_pos _).le (bracket_le_one_add _) _)
@@ -120,7 +120,7 @@ private theorem memLp_invariantTest (p : ℝ) {ψ : Vel d → ℝ} (hψ : IsColl
   apply (memLp_two_iff_integrable_sq ht.measurable.aestronglyMeasurable).2
   have h := (((polyGrowth_bracket_power (d := d) (-(p / 2))).pow 2).mul
       (hp.pow 2)).integrable_maxwellian_mul (ρ := 1) (u := 0) (θ := 1) one_pos
-  refine h.congr (Eventually.of_forall fun v => ?_)
+  refine h.congr (Eventually.of_forall fun v ↦ ?_)
   dsimp only []
   rw [show maxwellian 1 (0 : Vel d) 1 v = stdMaxwellian d v from rfl]
   unfold invariantTest
@@ -155,7 +155,7 @@ private theorem eq_zero_of_model_null_of_orthogonal (hd : 2 ≤ d) (q p : ℝ)
   have hy : y =ᵐ[volume] invariantTest p ψ := (memLp_invariantTest p hψ).coeFn_toLp
   have hpair := hu y ⟨ψ, hψ, hy⟩
   rw [inner_invariantTest_eq p u y hy] at hpair
-  have hg : removeVelocityWeight p u =ᵐ[volume] fun v => Real.sqrt (stdMaxwellian d v) * ψ v := by
+  have hg : removeVelocityWeight p u =ᵐ[volume] fun v ↦ Real.sqrt (stdMaxwellian d v) * ψ v := by
     filter_upwards [hU] with v hv
     unfold removeVelocityWeight
     rw [hv, ← mul_assoc, ← Real.rpow_add (bracket_pos v), neg_add_cancel,
@@ -165,11 +165,11 @@ private theorem eq_zero_of_model_null_of_orthogonal (hd : 2 ≤ d) (q p : ℝ)
     apply integral_congr_ae
     filter_upwards [hg] with v hv
     rw [hv, ← pow_two, mul_pow, Real.sq_sqrt (stdMaxwellian_pos v).le]
-  have hInt : Integrable (fun v => stdMaxwellian d v * ψ v ^ 2) :=
+  have hInt : Integrable (fun v ↦ stdMaxwellian d v * ψ v ^ 2) :=
     ((polyGrowth_collisionInvariant hψ).pow 2).integrable_maxwellian_mul
       (ρ := 1) (u := 0) (θ := 1) one_pos
   have hz := (integral_eq_zero_iff_of_nonneg_ae
-    (Eventually.of_forall fun v => mul_nonneg (stdMaxwellian_pos v).le (sq_nonneg _)) hInt).1 he
+    (Eventually.of_forall fun v ↦ mul_nonneg (stdMaxwellian_pos v).le (sq_nonneg _)) hInt).1 he
   apply Lp.eq_zero_iff_ae_eq_zero.2
   filter_upwards [hU, hz] with v hv hzero
   have hψv : ψ v = 0 := by
@@ -204,7 +204,7 @@ theorem exists_weighted_coercivity_of_joint_kernel_lower_bound (hd : 2 ≤ d) {K
         (linearizedDifference (removeVelocityWeight p u) x ^ 2) ∂μ).toReal := by
     rw [L2NormSq.norm_sq_eq_integral]
     simp_rw [Real.norm_eq_abs, sq_abs]
-    rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun x => sq_nonneg (D u x))
+    rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun x ↦ sq_nonneg (D u x))
       ((Lp.stronglyMeasurable (D u)).measurable.pow_const 2).aestronglyMeasurable]
     congr 1
     apply lintegral_congr_ae
@@ -213,7 +213,7 @@ theorem exists_weighted_coercivity_of_joint_kernel_lower_bound (hd : 2 ≤ d) {K
   have hscale (r : ℝ) (hr : 0 < r) (u : H) (hu : u ∈ dom) :
       r • u ∈ dom ∧ Q (r • u) = r ^ 2 * Q u := by
     have he : removeVelocityWeight p (r • u : H) =ᵐ[volume]
-        fun v => r * removeVelocityWeight p u v := by
+        fun v ↦ r * removeVelocityWeight p u v := by
       filter_upwards [Lp.coeFn_smul r u] with v hv
       have he' : (r • u : H) v = r * u v := hv
       simp only [removeVelocityWeight, he']
@@ -222,7 +222,7 @@ theorem exists_weighted_coercivity_of_joint_kernel_lower_bound (hd : 2 ≤ d) {K
       measurable_removeVelocityWeight p (Lp.stronglyMeasurable u).measurable
     have hform := linearizedDirichletForm_congr_ae K (hm (r • u))
       (measurable_const.mul (hm u)) he
-    change E (r • u) = linearizedDirichletForm K (fun v => r * removeVelocityWeight p u v)
+    change E (r • u) = linearizedDirichletForm K (fun v ↦ r * removeVelocityWeight p u v)
       at hform
     rw [linearizedDirichletForm_mul] at hform
     change E (r • u) = ENNReal.ofReal (r ^ 2) * E u at hform
@@ -257,13 +257,13 @@ theorem exists_weighted_coercivity_of_joint_kernel_lower_bound (hd : 2 ≤ d) {K
         with x hx hz
       exact hx.symm.trans hz
     unfold smallDisplacementDirichletForm
-    rw [lintegral_eq_zero_of_ae_eq_zero (he0.mono fun x hx => by simp [hx]), mul_zero]
+    rw [lintegral_eq_zero_of_ae_eq_zero (he0.mono fun x hx ↦ by simp [hx]), mul_zero]
   letI : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨by norm_num⟩
   letI : SecondCountableTopology H := MeasureTheory.Lp.SecondCountableTopology
   obtain ⟨η, hη, hgap⟩ := exists_mul_norm_sq_le_of_compact_error_of_homogeneous
     D hT (microscopicTests p) dom Q hδ
-    (fun _ _ => mul_nonneg hB.le ENNReal.toReal_nonneg) hscale hdom hcompact hker
-  refine ⟨η / B, div_pos hη hB, fun u hu => ?_⟩
+    (fun _ _ ↦ mul_nonneg hB.le ENNReal.toReal_nonneg) hscale hdom hcompact hker
+  refine ⟨η / B, div_pos hη hB, fun u hu ↦ ?_⟩
   by_cases hfin : E u = ⊤
   · change ENNReal.ofReal (η / B * ‖u‖ ^ 2) ≤ E u
     rw [hfin]
@@ -279,19 +279,19 @@ theorem exists_weighted_coercivity_of_joint_kernel_lower_bound (hd : 2 ≤ d) {K
     rw [div_mul_eq_mul_div, div_le_iff₀ hB, mul_comm (E u).toReal]
     exact h
 
-/-- If `0 < d` and `ψ` is a collision invariant, then `macroProj 0 1 (fun v => Real.sqrt
-(stdMaxwellian d v) * ψ v)` is given pointwise by `fun v => Real.sqrt (stdMaxwellian d v) * ψ v`.
+/-- If `0 < d` and `ψ` is a collision invariant, then `macroProj 0 1 (fun v ↦ Real.sqrt
+(stdMaxwellian d v) * ψ v)` is given pointwise by `fun v ↦ Real.sqrt (stdMaxwellian d v) * ψ v`.
 -/
 private theorem macroProj_invariantTest_zero_weight {ψ : Vel d → ℝ}
     (hd : 0 < d) (hψ : IsCollisionInvariant ψ) :
-    macroProj 0 1 (fun v => Real.sqrt (stdMaxwellian d v) * ψ v) =
-      fun v => Real.sqrt (stdMaxwellian d v) * ψ v := by
+    macroProj 0 1 (fun v ↦ Real.sqrt (stdMaxwellian d v) * ψ v) =
+      fun v ↦ Real.sqrt (stdMaxwellian d v) * ψ v := by
   funext v
   have hs := sqrt_mul_macroProj (u := (0 : Vel d)) one_pos
-    (fun v => Real.sqrt (stdMaxwellian d v) * ψ v) v
-  have he : (fun w : Vel d =>
+    (fun v ↦ Real.sqrt (stdMaxwellian d v) * ψ v) v
+  have he : (fun w : Vel d ↦
       Real.sqrt (maxwellian 1 (0 : Vel d) 1 w) * (Real.sqrt (stdMaxwellian d w) * ψ w)) =
-      fun w => maxwellian 1 (0 : Vel d) 1 w * ψ w := by
+      fun w ↦ maxwellian 1 (0 : Vel d) 1 w * ψ w := by
     funext w
     change Real.sqrt (stdMaxwellian d w) * (Real.sqrt (stdMaxwellian d w) * ψ w) =
       stdMaxwellian d w * ψ w
@@ -314,14 +314,14 @@ private theorem integral_sub_macroProj_mul_invariant (hd : 0 < d)
       funext v
       norm_num [invariantTest, f]
     exact he ▸ memLp_invariantTest 0 hψ
-  have hh (i : HydroIdx d) : Integrable (fun v => h v * macroBasis 0 1 i v) := by
-    have hp : Integrable (fun v => macroProj 0 1 g v * macroBasis 0 1 i v) := by
+  have hh (i : HydroIdx d) : Integrable (fun v ↦ h v * macroBasis 0 1 i v) := by
+    have hp : Integrable (fun v ↦ macroProj 0 1 g v * macroBasis 0 1 i v) := by
       simp_rw [macroProj, Finset.sum_mul, mul_assoc]
-      exact integrable_finsetSum _ fun j _ => (integrable_macroBasis_mul_macroBasis
+      exact integrable_finsetSum _ fun j _ ↦ (integrable_macroBasis_mul_macroBasis
         (u := (0 : Vel d)) one_pos j i).const_mul _
-    have he : (fun v => h v * macroBasis 0 1 i v) =
-        (fun v => g v * macroBasis 0 1 i v) -
-          (fun v => macroProj 0 1 g v * macroBasis 0 1 i v) := by
+    have he : (fun v ↦ h v * macroBasis 0 1 i v) =
+        (fun v ↦ g v * macroBasis 0 1 i v) -
+          (fun v ↦ macroProj 0 1 g v * macroBasis 0 1 i v) := by
       funext v
       simp only [h, Pi.sub_apply, sub_mul]
     rw [he]
@@ -337,7 +337,7 @@ private theorem integral_sub_macroProj_mul_invariant (hd : 0 < d)
   calc
     _ = ∫ v, h v * macroProj 0 1 f v := by rw [macroProj_invariantTest_zero_weight hd hψ]
     _ = ∫ v, macroProj 0 1 h v * f v :=
-      (integral_macroProj_mul_eq hh (fun i => hf.integrable_mul (memLp_macroBasis one_pos i))).symm
+      (integral_macroProj_mul_eq hh (fun i ↦ hf.integrable_mul (memLp_macroBasis one_pos i))).symm
     _ = 0 := by simp [hP]
 
 /-- The projected form of the zero-loss estimate, for inputs whose microscopic
@@ -347,17 +347,17 @@ theorem exists_weighted_coercivity_sub_macroProj (hd : 2 ≤ d) {K : CollisionKe
     (hK : ∀ z σ : Vel d, 0 < ‖z‖ → ‖σ‖ = 1 → deviationAngle z σ ∈ Ioc 0 θ₀ →
       c * ‖z‖ ^ γ * Real.sin (deviationAngle z σ / 2) ^ (-((d : ℝ) - 1 + α)) ≤ K.B z σ) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ {g : Vel d → ℝ}, Measurable g → MemLp g 2 volume →
-      MemLp (fun v => bracket v ^ ((γ + α) / 2) * (g v - macroProj 0 1 g v)) 2 volume →
+      MemLp (fun v ↦ bracket v ^ ((γ + α) / 2) * (g v - macroProj 0 1 g v)) 2 volume →
       ENNReal.ofReal δ * (∫⁻ v, ENNReal.ofReal
         (bracket v ^ (γ + α) * (g v - macroProj 0 1 g v) ^ 2)) ≤ linearizedDirichletForm K g := by
   obtain ⟨δ, hδ, hgap⟩ := exists_weighted_coercivity_of_joint_kernel_lower_bound hd hγ hα hθ₀ hc hK
-  refine ⟨δ, hδ, fun {g} hg hg₂ hgW => ?_⟩
+  refine ⟨δ, hδ, fun {g} hg hg₂ hgW ↦ ?_⟩
   let p := γ + α
   let f (v : Vel d) := g v - macroProj 0 1 g v
   let w (v : Vel d) := bracket v ^ (p / 2) * f v
   let u := hgW.toLp w
   have hu : u =ᵐ[volume] w := hgW.coeFn_toLp
-  have hf : Measurable f := hg.sub (Finset.measurable_sum _ fun i _ =>
+  have hf : Measurable f := hg.sub (Finset.measurable_sum _ fun i _ ↦
     measurable_const.mul (continuous_macroBasis i).measurable)
   have he : removeVelocityWeight p u =ᵐ[volume] f := by
     filter_upwards [hu] with v hv
@@ -367,7 +367,7 @@ theorem exists_weighted_coercivity_sub_macroProj (hd : 2 ≤ d) {K : CollisionKe
     rw [← mul_assoc, ← Real.rpow_add (bracket_pos v), neg_add_cancel, Real.rpow_zero, one_mul]
   have hm (ψ : Vel d → ℝ) (hs : IsCollisionInvariant ψ) :
       (∫ v, removeVelocityWeight p u v * (Real.sqrt (stdMaxwellian d v) * ψ v)) = 0 := by
-    have hi := integral_congr_ae (he.mul (ae_eq_rfl : (fun v => Real.sqrt (stdMaxwellian d v) *
+    have hi := integral_congr_ae (he.mul (ae_eq_rfl : (fun v ↦ Real.sqrt (stdMaxwellian d v) *
       ψ v) =ᵐ[volume] _))
     exact hi.trans (integral_sub_macroProj_mul_invariant (by omega) hg₂ hs)
   have hE := hgap u hm
@@ -400,16 +400,16 @@ theorem exists_weighted_coercivity_sub_macroProj_of_nonpos (hd : 2 ≤ d) {K : C
       ENNReal.ofReal δ * (∫⁻ v, ENNReal.ofReal
         (bracket v ^ (γ + α) * (g v - macroProj 0 1 g v) ^ 2)) ≤ linearizedDirichletForm K g := by
   obtain ⟨δ, hδ, hgap⟩ := exists_weighted_coercivity_sub_macroProj hd hγ hα hθ₀ hc hK
-  refine ⟨δ, hδ, fun {g} hg hg₂ => hgap hg hg₂ ?_⟩
+  refine ⟨δ, hδ, fun {g} hg hg₂ ↦ hgap hg hg₂ ?_⟩
   let f (v : Vel d) := g v - macroProj 0 1 g v
   have hP : MemLp (macroProj 0 1 g) 2 volume := by
     unfold macroProj
-    exact memLp_finsetSum _ fun i _ => (memLp_macroBasis (u := (0 : Vel d)) one_pos i).const_mul _
+    exact memLp_finsetSum _ fun i _ ↦ (memLp_macroBasis (u := (0 : Vel d)) one_pos i).const_mul _
   have hf : MemLp f 2 volume := hg₂.sub hP
   let W (v : Vel d) := bracket v ^ ((γ + α) / 2)
   have hW : Measurable W := (continuous_bracket_rpow _).measurable
   refine hf.of_le (hW.aestronglyMeasurable.mul hf.aestronglyMeasurable) ?_
-  refine Eventually.of_forall fun v => ?_
+  refine Eventually.of_forall fun v ↦ ?_
   rw [norm_mul, Real.norm_of_nonneg (bracket_rpow_nonneg _ _)]
   exact mul_le_of_le_one_left (norm_nonneg _)
     (Real.rpow_le_one_of_one_le_of_nonpos (one_le_bracket v) (by linarith))

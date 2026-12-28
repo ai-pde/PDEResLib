@@ -76,13 +76,13 @@ theorem map_boundedCollisionPair_eq (q a b E : ℝ) :
 /-- The density of the bounded collision model relative to velocity volume and sphere measure. -/
 def boundedCollisionDensity (q a b E : ℝ) (x : Z) : ℝ≥0∞ :=
   (Prod.fst ⁻¹' energyBall E).indicator
-    (fun x : Z => ENNReal.ofReal ((boundedCollisionKernel q a b).B (x.1.1 - x.1.2) x.2)) x
+    (fun x : Z ↦ ENNReal.ofReal ((boundedCollisionKernel q a b).B (x.1.1 - x.1.2) x.2)) x
 
 /-- `boundedCollisionDensity (d := d) q a b E` is measurable. -/
 theorem measurable_boundedCollisionDensity (q a b E : ℝ) :
     Measurable (boundedCollisionDensity (d := d) q a b E) := by
-  have hz : Continuous (fun x : Z => x.1.1 - x.1.2) := by fun_prop
-  have hs : Continuous (fun x : Z => (x.2 : Vel d)) := by fun_prop
+  have hz : Continuous (fun x : Z ↦ x.1.1 - x.1.2) := by fun_prop
+  have hs : Continuous (fun x : Z ↦ (x.2 : Vel d)) := by fun_prop
   unfold boundedCollisionDensity CollisionKernel.B
   exact ((((measurable_boundedCollisionKernel_kin q a b).comp hz.norm.measurable).mul
     ((measurable_boundedCollisionKernel_ang q a b).comp
@@ -201,7 +201,7 @@ theorem exists_compact_boundedCollisionGain (hd : 2 ≤ d) (second : Bool)
         ∂boundedCollisionMeasure q a b E := by
   simpa only [withDensity_one] using
     (exists_compact_boundedCollisionGain_withDensity hd second q ha hb hE
-      (W := 1) measurable_one (C := 1) ENNReal.one_ne_top (fun _ _ => le_rfl))
+      (W := 1) measurable_one (C := 1) ENNReal.one_ne_top (fun _ _ ↦ le_rfl))
 
 /-- A bounded multiplier of the bounded collision model gives a compact incoming
 cross-loss pairing on velocity L². -/
@@ -232,13 +232,13 @@ theorem exists_compact_boundedCollisionCrossLoss_withDensity
     change (((ν.prod ν).prod ρ).withDensity (D * W)).map Prod.fst ≤ _
     rw [map_fst_collision_withDensity hm]
     have he : (M * ρ univ) • (ν.prod ν).restrict S =
-        (ν.prod ν).withDensity (S.indicator (fun _ : P => M * ρ univ)) := by
+        (ν.prod ν).withDensity (S.indicator (fun _ : P ↦ M * ρ univ)) := by
       rw [withDensity_indicator hS, withDensity_const]
     rw [he]
     apply withDensity_mono
-    refine Filter.Eventually.of_forall fun y => ?_
+    refine Filter.Eventually.of_forall fun y ↦ ?_
     have hpoint (σ : sphere (0 : Vel d) 1) : (D * W) (y, σ) ≤
-        S.indicator (fun _ : P => M) y := by
+        S.indicator (fun _ : P ↦ M) y := by
       by_cases hx : D (y, σ) = 0
       · simp [hx]
       · have hy := (boundedCollisionDensity_ne_zero hx).1
@@ -257,8 +257,8 @@ theorem exists_compact_boundedCollisionCrossLoss_withDensity
   obtain ⟨K, hK, hpair⟩ := exists_compact_pairing_of_le_smul_restrict hS hSt hMt hdom
   rw [boundedCollisionMeasure_eq_withDensity,
     ← withDensity_mul _ (measurable_boundedCollisionDensity q a b E) hW]
-  refine ⟨K, hK, fun u v => (hpair u v).trans ?_⟩
-  have hp : Measurable (fun y : P => v y.1 * u y.2) :=
+  refine ⟨K, hK, fun u v ↦ (hpair u v).trans ?_⟩
+  have hp : Measurable (fun y : P ↦ v y.1 * u y.2) :=
     ((Lp.stronglyMeasurable v).measurable.comp measurable_fst).mul
       ((Lp.stronglyMeasurable u).measurable.comp measurable_snd)
   exact integral_map measurable_fst.aemeasurable hp.aestronglyMeasurable
@@ -293,11 +293,11 @@ theorem boundedCollisionEnergy_split (q a b E : ℝ) {g : Vel d → ℝ} (hg : M
         perturbationTest g (collisionPair x).2.swap ∂boundedCollisionMeasure q a b E) := by
   let T (x : Z) := perturbationTest g (collisionPair x).1
   have htest : Measurable (perturbationTest g) := by
-    have hm : Measurable (fun v : Vel d => Real.sqrt (stdMaxwellian d v)) :=
+    have hm : Measurable (fun v : Vel d ↦ Real.sqrt (stdMaxwellian d v)) :=
       continuous_maxwellian.sqrt.measurable
     exact (hm.comp measurable_snd).mul (hg.comp measurable_fst)
   have hT : Measurable T := htest.comp continuous_collisionPair.measurable.fst
-  have hTI : Integrable (fun x => T x ^ 2) (boundedCollisionMeasure q a b E) := by
+  have hTI : Integrable (fun x ↦ T x ^ 2) (boundedCollisionMeasure q a b E) := by
     refine ⟨(hT.pow_const _).aestronglyMeasurable, ?_⟩
     unfold HasFiniteIntegral
     simp_rw [← ofReal_norm, Real.norm_of_nonneg (sq_nonneg (T _))]
@@ -306,7 +306,7 @@ theorem boundedCollisionEnergy_split (q a b E : ℝ) {g : Vel d → ℝ} (hg : M
     exact hfin.lt_top
   rw [linearizedEnergy_split_of_symmetries (map_boundedCollisionPair_eq q a b E)
     (measurePreserving_exchangeParticleLabels_bounded q a b E) hg hTI]
-  rw [integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall fun x => sq_nonneg (T x))
+  rw [integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall fun x ↦ sq_nonneg (T x))
     hTI.aestronglyMeasurable, lintegral_boundedCollision_incoming_sq q a b E hg]
 
 /-- If `‖v - vs‖ ∈ Icc 1 2` and `(v, vs) ∈ energyBall E`, then `boundedCollisionDensity q
@@ -359,7 +359,7 @@ private theorem exists_boundedCollisionAngularMass_ge (hd : 2 ≤ d) (q : ℝ)
     rw [show A = ∫⁻ θ, (Ioo α β).indicator f θ from
       (lintegral_indicator measurableSet_Ioo f).symm,
       lintegral_pos_iff_support (hf.indicator measurableSet_Ioo)]
-    refine lt_of_lt_of_le (b := volume (Ioo α β)) ?_ (measure_mono (fun θ hθ => ?_))
+    refine lt_of_lt_of_le (b := volume (Ioo α β)) ?_ (measure_mono (fun θ hθ ↦ ?_))
     · rw [Real.volume_Ioo]
       exact ENNReal.ofReal_pos.mpr (sub_pos.mpr hαβ)
     · rw [Function.mem_support, indicator_of_mem hθ]
@@ -370,7 +370,7 @@ private theorem exists_boundedCollisionAngularMass_ge (hd : 2 ≤ d) (q : ℝ)
   refine ⟨ENNReal.ofReal S * A * c, ENNReal.mul_pos
     (ENNReal.mul_pos (ENNReal.ofReal_pos.mpr hS).ne' hA.ne').ne' hc.ne',
     ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hAt) ENNReal.ofReal_ne_top,
-    fun E v vs hr hE => ?_⟩
+    fun E v vs hr hE ↦ ?_⟩
   rw [mul_assoc]
   let r := ‖v - vs‖
   let G (θ : ℝ) := if Real.cos θ ∈ Icc (Real.cos β) (Real.cos α)
@@ -391,7 +391,7 @@ private theorem exists_boundedCollisionAngularMass_ge (hd : 2 ≤ d) (q : ℝ)
       exact Real.rpow_le_rpow_of_nonpos (zero_lt_one.trans_le hr.1) hr.2 (le_of_not_ge h)
   unfold A
   rw [← lintegral_mul_const' _ _ ENNReal.ofReal_ne_top]
-  have hsub : Ioo α β ⊆ Ioo 0 Real.pi := fun _ hθ => ⟨hα.trans hθ.1, hθ.2.trans hβ⟩
+  have hsub : Ioo α β ⊆ Ioo 0 Real.pi := fun _ hθ ↦ ⟨hα.trans hθ.1, hθ.2.trans hβ⟩
   refine le_trans ?_ (lintegral_mono_set hsub)
   apply setLIntegral_mono' measurableSet_Ioo
   intro θ hθ
@@ -428,11 +428,11 @@ theorem exists_boundedCollisionFrequency_ge (hd : 2 ≤ d) (q : ℝ)
   let D := A * ENNReal.ofReal m
   refine ⟨D * volume B, ENNReal.mul_pos
     (ENNReal.mul_pos hA.ne' (ENNReal.ofReal_pos.mpr hm).ne').ne' hB.ne',
-    ENNReal.mul_ne_top (ENNReal.mul_ne_top hAt ENNReal.ofReal_ne_top) hBt, fun v hv => ?_⟩
+    ENNReal.mul_ne_top (ENNReal.mul_ne_top hAt ENNReal.ofReal_ne_top) hBt, fun v hv ↦ ?_⟩
   unfold boundedCollisionFrequency
-  have hD : D * volume B = ∫⁻ z, B.indicator (fun _ => D) z := by
+  have hD : D * volume B = ∫⁻ z, B.indicator (fun _ ↦ D) z := by
     rw [lintegral_indicator hBo.measurableSet, lintegral_const, Measure.restrict_apply_univ]
-  rw [hD, ← lintegral_sub_right_eq_self (fun z => B.indicator (fun _ => D) z) v]
+  rw [hD, ← lintegral_sub_right_eq_self (fun z ↦ B.indicator (fun _ ↦ D) z) v]
   apply lintegral_mono
   intro vs
   dsimp only []
@@ -467,7 +467,7 @@ theorem smul_boundedCollisionMeasure_le {K : CollisionKernel d}
   rw [boundedCollisionMeasure_eq_withDensity, CollisionKernel.collisionMeasure,
     ← withDensity_smul _ (measurable_boundedCollisionDensity _ _ _ _)]
   apply withDensity_mono
-  refine Filter.Eventually.of_forall fun x => ?_
+  refine Filter.Eventually.of_forall fun x ↦ ?_
   dsimp only [Pi.smul_apply, smul_eq_mul]
   by_cases hx : boundedCollisionDensity (γ + a) (Real.cos β) (Real.cos α) E x = 0
   · simp [hx]
@@ -526,7 +526,7 @@ private theorem exists_boundedCollision_multiplier_bound (q a b E : ℝ) (hE : 0
     isCompact_iff_compactSpace.mp (isCompact_sphere _ _)
   have hS : IsCompact S := hB.prod isCompact_univ
   obtain ⟨C, hC⟩ := hS.bddAbove_image hf.continuousOn
-  refine ⟨ENNReal.ofReal C, ENNReal.ofReal_ne_top, fun x hx => ENNReal.ofReal_le_ofReal ?_⟩
+  refine ⟨ENNReal.ofReal C, ENNReal.ofReal_ne_top, fun x hx ↦ ENNReal.ofReal_le_ofReal ?_⟩
   have henergy := (boundedCollisionDensity_ne_zero hx).1
   change ‖x.1.1‖ ^ 2 + ‖x.1.2‖ ^ 2 ≤ E at henergy
   have hb (v : Vel d) (hv : ‖v‖ ^ 2 ≤ E) : v ∈ closedBall 0 (Real.sqrt E) := by
@@ -571,24 +571,24 @@ theorem exists_boundedCollisionEnergy_split_compact (hd : 2 ≤ d) (q p : ℝ)
     hd false q ha hb hE hg.measurable.ennreal_ofReal hC₁t hC₁
   obtain ⟨K₂, hK₂, hpair₂⟩ := exists_compact_boundedCollisionGain_withDensity
     hd true q ha hb hE hh.measurable.ennreal_ofReal hC₂t hC₂
-  refine ⟨K₀ - K₁ - K₂, (hK₀.sub hK₁).sub hK₂, fun u hfin => ?_⟩
+  refine ⟨K₀ - K₁ - K₂, (hK₀.sub hK₁).sub hK₂, fun u hfin ↦ ?_⟩
   rw [boundedCollisionEnergy_split q a b E
     (measurable_removeVelocityWeight p (Lp.stronglyMeasurable u).measurable) hfin]
   simp only [sub_apply, inner_sub_right, hpair₀ u u, hpair₁ u u, hpair₂ u u]
   let μ := boundedCollisionMeasure (d := d) q a b E
   have hrewrite {m : Z → ℝ} (hm : Continuous m) (hm₀ : ∀ x, 0 ≤ m x) (f : Z → ℝ) :
-      (∫ x, f x ∂μ.withDensity (fun x => ENNReal.ofReal (m x))) = ∫ x, m x * f x ∂μ := by
+      (∫ x, f x ∂μ.withDensity (fun x ↦ ENNReal.ofReal (m x))) = ∫ x, m x * f x ∂μ := by
     rw [integral_withDensity_eq_integral_toReal_smul hm.measurable.ennreal_ofReal
-      (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+      (Filter.Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
     simp only [ENNReal.toReal_ofReal (hm₀ _), smul_eq_mul]
-  rw [hrewrite hc (fun _ => mul_nonneg (ht₀ _) (ht₀ _)),
-    hrewrite hg (fun _ => mul_nonneg (ht₀ _) (ht₀ _)),
-    hrewrite hh (fun _ => mul_nonneg (ht₀ _) (ht₀ _))]
+  rw [hrewrite hc (fun _ ↦ mul_nonneg (ht₀ _) (ht₀ _)),
+    hrewrite hg (fun _ ↦ mul_nonneg (ht₀ _) (ht₀ _)),
+    hrewrite hh (fun _ ↦ mul_nonneg (ht₀ _) (ht₀ _))]
   have hc' : (∫ x : Z, perturbationTest (removeVelocityWeight p u) (collisionPair x).1 *
       perturbationTest (removeVelocityWeight p u) (collisionPair x).1.swap ∂μ) =
         ∫ x : Z, c x * (u x.1.1 * u x.1.2) ∂μ := by
     apply integral_congr_ae
-    exact Filter.Eventually.of_forall fun x => by
+    exact Filter.Eventually.of_forall fun x ↦ by
       simp only [c, test, collisionPair, Prod.fst_swap, Prod.snd_swap,
         perturbationTest, removeVelocityWeight]
       ring
@@ -596,7 +596,7 @@ theorem exists_boundedCollisionEnergy_split_compact (hd : 2 ≤ d) (q p : ℝ)
       perturbationTest (removeVelocityWeight p u) (collisionPair x).2 ∂μ) =
         ∫ x : Z, g x * (u x.1.1 * u (gainPostVelocity false x)) ∂μ := by
     apply integral_congr_ae
-    exact Filter.Eventually.of_forall fun x => by
+    exact Filter.Eventually.of_forall fun x ↦ by
       simp only [g, test, collisionPair, perturbationTest, removeVelocityWeight, gainPostVelocity,
         Bool.false_eq_true, if_false]
       ring
@@ -604,7 +604,7 @@ theorem exists_boundedCollisionEnergy_split_compact (hd : 2 ≤ d) (q p : ℝ)
       perturbationTest (removeVelocityWeight p u) (collisionPair x).2.swap ∂μ) =
         ∫ x : Z, h x * (u x.1.1 * u (gainPostVelocity true x)) ∂μ := by
     apply integral_congr_ae
-    exact Filter.Eventually.of_forall fun x => by
+    exact Filter.Eventually.of_forall fun x ↦ by
       simp only [h, test, collisionPair, Prod.fst_swap, Prod.snd_swap,
         perturbationTest, removeVelocityWeight, gainPostVelocity, if_true]
       ring
@@ -617,7 +617,7 @@ private theorem boundedCollisionFrequency_le (q a b E : ℝ) (v : Vel d) :
     boundedCollisionFrequency q a b E v ≤
       ENNReal.ofReal ((2 : ℝ) ^ |q|) * sphereMeasure d univ := by
   let C := ENNReal.ofReal ((2 : ℝ) ^ |q|) * sphereMeasure d univ
-  have hμ : Measurable (fun w : Vel d => ENNReal.ofReal (stdMaxwellian d w)) :=
+  have hμ : Measurable (fun w : Vel d ↦ ENNReal.ofReal (stdMaxwellian d w)) :=
     continuous_maxwellian.measurable.ennreal_ofReal
   have hI : (∫ w : Vel d, stdMaxwellian d w) = 1 := integral_stdMaxwellian
   have hInt : Integrable (stdMaxwellian d) := by
@@ -626,13 +626,13 @@ private theorem boundedCollisionFrequency_le (q a b E : ℝ) (v : Vel d) :
     exact zero_ne_one hI
   have hMass : (∫⁻ w : Vel d, ENNReal.ofReal (stdMaxwellian d w)) = 1 := by
     rw [← ofReal_integral_eq_lintegral_ofReal hInt
-      (Filter.Eventually.of_forall fun w => (stdMaxwellian_pos w).le), hI, ENNReal.ofReal_one]
+      (Filter.Eventually.of_forall fun w ↦ (stdMaxwellian_pos w).le), hI, ENNReal.ofReal_one]
   change _ ≤ C
   rw [← mul_one C, ← hMass, ← lintegral_const_mul C hμ]
   apply lintegral_mono
   intro vs
   apply mul_le_mul_left
-  exact (lintegral_mono fun σ => boundedCollisionDensity_le q a b E ((v, vs), σ)).trans_eq
+  exact (lintegral_mono fun σ ↦ boundedCollisionDensity_le q a b E ((v, vs), σ)).trans_eq
     (lintegral_const _)
 
 /-- If `0 ≤ E` and `v` lies outside `closedBall 0 (Real.sqrt E)`, then `boundedCollisionFrequency
@@ -642,7 +642,7 @@ private theorem boundedCollisionFrequency_eq_zero_of_outside (q a b : ℝ) {E : 
     boundedCollisionFrequency q a b E v = 0 := by
   unfold boundedCollisionFrequency
   apply lintegral_eq_zero_of_ae_eq_zero
-  refine Filter.Eventually.of_forall fun vs => ?_
+  refine Filter.Eventually.of_forall fun vs ↦ ?_
   have h : ∀ σ : sphere (0 : Vel d) 1, boundedCollisionDensity q a b E ((v, vs), σ) = 0 := by
     intro σ
     by_contra he
@@ -723,7 +723,7 @@ theorem exists_boundedCollision_local_control (hd : 2 ≤ d) (q p : ℝ)
   let c := A * ENNReal.ofReal m
   have hc : 0 < c := ENNReal.mul_pos hA.ne' (ENNReal.ofReal_pos.mpr hm).ne'
   have hct : c ≠ ⊤ := ENNReal.mul_ne_top hAt ENNReal.ofReal_ne_top
-  refine ⟨c.toReal, ENNReal.toReal_pos hc.ne' hct, K, hK, fun u => ?_⟩
+  refine ⟨c.toReal, ENNReal.toReal_pos hc.ne' hct, K, hK, fun u ↦ ?_⟩
   let S : Set (Vel d) := {v | ‖v‖ ≤ T}
   let J := ∫⁻ v in S, ENNReal.ofReal (u v ^ 2)
   let D := ∫⁻ v, boundedCollisionFrequency q a b E v *

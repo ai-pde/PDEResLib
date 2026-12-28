@@ -34,7 +34,7 @@ theorem exists_local_bracket_maxwellian_product_le (p a b : ℝ) (hab : 2 * b < 
   let k : ℝ := (2 * Real.pi) ^ (-(3 : ℝ) / 2)
   let D := k ^ (-b) * k ^ a * Real.exp (a / 2)
   have hD : 0 ≤ D := by unfold D k; positivity
-  refine ⟨D * A, mul_nonneg hD hA, fun w y hwy => ?_⟩
+  refine ⟨D * A, mul_nonneg hD hA, fun w y hwy ↦ ?_⟩
   have hnw : ‖w‖ ≤ 1 + ‖y‖ := by linarith [norm_le_norm_sub_add w y]
   have hsq : ‖w‖ ^ 2 ≤ 2 * ‖y‖ ^ 2 + 2 := by
     have h := pow_le_pow_left₀ (norm_nonneg _) hnw 2
@@ -136,7 +136,7 @@ theorem exists_enorm_bracket_increment_local (ℓ : ℝ) (hℓ : 0 ≤ ℓ) :
         C * ENNReal.ofReal (bracket v ^ ℓ) * ‖w - v‖ₑ := by
   obtain ⟨D, hD, hTaylor⟩ := exists_enorm_local_bracketTaylorRemainder_le ℓ hℓ
   let W (v : V) := bracket v ^ ℓ
-  refine ⟨D + ENNReal.ofReal |ℓ|, by finiteness, fun v w hvw => ?_⟩
+  refine ⟨D + ENNReal.ofReal |ℓ|, by finiteness, fun v w hvw ↦ ?_⟩
   let d := w - v
   have hder : ‖fderiv ℝ W v d‖ₑ ≤
       ENNReal.ofReal |ℓ| * ENNReal.ofReal (bracket v ^ ℓ) * ‖d‖ₑ := by
@@ -246,7 +246,7 @@ theorem exists_localCommutatorGaussian_first_difference_le (ℓ : ℝ) :
     (by norm_num [a, b]) (by norm_num [a])
   obtain ⟨L, hL, hLip⟩ := exists_abs_stdMaxwellian_rpow_sub_le_min (d := 3) (a := b)
     (by norm_num [b])
-  refine ⟨A * B * L, by positivity, fun w v u hw hv => ?_⟩
+  refine ⟨A * B * L, by positivity, fun w v u hw hv ↦ ?_⟩
   have hM (z : V) (p : ℝ) := Real.rpow_pos_of_pos (stdMaxwellian_pos z) p
   have he : localCommutatorGaussian w u - localCommutatorGaussian v u =
       (M w ^ (-b) * M u ^ a) * (M v ^ (-b) * M u ^ a) * (M v ^ b - M w ^ b) := by

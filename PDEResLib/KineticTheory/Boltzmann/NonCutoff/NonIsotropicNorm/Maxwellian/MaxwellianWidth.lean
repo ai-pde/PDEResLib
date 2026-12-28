@@ -59,7 +59,7 @@ theorem collisionDifferenceEnergyWith_angularTruncation_le
   rw [collisionDifferenceEnergyWith_eq_lintegral_mul K hk hb hf hg,
     collisionDifferenceEnergyWith_eq_lintegral_mul (K.angularTruncation ε) hk
       (K.measurable_angularTruncation_ang hb ε) hf hg]
-  refine lintegral_mono fun x => ENNReal.ofReal_le_ofReal ?_
+  refine lintegral_mono fun x ↦ ENNReal.ofReal_le_ofReal ?_
   apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
   apply mul_le_mul_of_nonneg_right _ (hf₀ _)
   unfold CollisionKernel.B
@@ -72,10 +72,10 @@ private theorem integrable_cutoff_collisionDifference_sq_of_integrable_backgroun
     (hfwd : ∀ t < 0, K.ang t = 0) (hk : ∀ r, K.kin r = 1)
     {ε : ℝ} (hε : 0 ≤ ε) {M g : Vel d → ℝ} (hMi : Integrable M)
     (hMm : Measurable M) (hM₀ : ∀ v, 0 ≤ M v) (hg : Measurable g)
-    (hgi : Integrable (fun v => g v ^ 2))
-    (hG : IntegrableOn (cancellationGain d (fun _ t => K.ang t) 0) (Ioc ε (Real.pi / 2)))
-    (hL : IntegrableOn (cancellationLoss d (fun _ t => K.ang t) 0) (Ioc ε (Real.pi / 2))) :
-    Integrable (fun x : Z => (K.angularTruncation ε).B (x.1.1 - x.1.2) x.2 *
+    (hgi : Integrable (fun v ↦ g v ^ 2))
+    (hG : IntegrableOn (cancellationGain d (fun _ t ↦ K.ang t) 0) (Ioc ε (Real.pi / 2)))
+    (hL : IntegrableOn (cancellationLoss d (fun _ t ↦ K.ang t) 0) (Ioc ε (Real.pi / 2))) :
+    Integrable (fun x : Z ↦ (K.angularTruncation ε).B (x.1.1 - x.1.2) x.2 *
       M x.1.2 * (g (postVel x.1.1 x.1.2 x.2) - g x.1.1) ^ 2) ν := by
   let A (x : Z) := (K.angularTruncation ε).B (x.1.1 - x.1.2) x.2 * M x.1.2
   have ha (x : Z) : 0 ≤ A x :=
@@ -83,20 +83,20 @@ private theorem integrable_cutoff_collisionDifference_sq_of_integrable_backgroun
   obtain ⟨hpost, hpre, _, _⟩ := integrable_and_integral_maxwellian_gain_loss
     hd hb K.ang_nonneg hfwd hε hMi
     (hg.pow_const 2) hgi hG hL
-  have hi : Integrable (fun x : Z => A x * g (postVel x.1.1 x.1.2 x.2) ^ 2) ν := by
+  have hi : Integrable (fun x : Z ↦ A x * g (postVel x.1.1 x.1.2 x.2) ^ 2) ν := by
     simpa only [A, CollisionKernel.B, CollisionKernel.angularTruncation, hk, one_mul,
       angularTruncation] using hpost
-  have hj : Integrable (fun x : Z => A x * g x.1.1 ^ 2) ν := by
+  have hj : Integrable (fun x : Z ↦ A x * g x.1.1 ^ 2) ν := by
     simpa only [A, CollisionKernel.B, CollisionKernel.angularTruncation, hk, one_mul,
       angularTruncation] using hpre
   have hkm : Measurable K.kin := by
-    rw [show K.kin = fun _ => 1 from funext hk]
+    rw [show K.kin = fun _ ↦ 1 from funext hk]
     exact measurable_const
   have hA : Measurable A := ((K.angularTruncation ε).measurable_B_comp hkm
     (K.measurable_angularTruncation_ang hb ε) (by fun_prop) (by fun_prop)).mul
     (hMm.comp (by fun_prop))
   refine ((hi.add hj).const_mul 2).mono' (hA.mul (by fun_prop)).aestronglyMeasurable
-    (ae_of_all _ fun x => ?_)
+    (ae_of_all _ fun x ↦ ?_)
   change ‖A x * (g (postVel x.1.1 x.1.2 x.2) - g x.1.1) ^ 2‖ ≤
     2 * (A x * g (postVel x.1.1 x.1.2 x.2) ^ 2 + A x * g x.1.1 ^ 2)
   rw [Real.norm_of_nonneg (mul_nonneg (ha x) (sq_nonneg _)), ← mul_add, mul_left_comm]
@@ -109,10 +109,10 @@ private theorem integrable_maxwellian_collisionDifference_sq
     (hd : 2 ≤ d) {K : CollisionKernel d} (hb : Measurable K.ang)
     (hfwd : ∀ t < 0, K.ang t = 0) (hk : ∀ r, K.kin r = 1)
     {ε : ℝ} (hε : 0 ≤ ε) {θ : ℝ} (hθ : 0 < θ)
-    {g : Vel d → ℝ} (hg : Measurable g) (hgi : Integrable (fun v => g v ^ 2))
-    (hG : IntegrableOn (cancellationGain d (fun _ t => K.ang t) 0) (Ioc ε (Real.pi / 2)))
-    (hL : IntegrableOn (cancellationLoss d (fun _ t => K.ang t) 0) (Ioc ε (Real.pi / 2))) :
-    Integrable (fun x : Z => (K.angularTruncation ε).B (x.1.1 - x.1.2) x.2 *
+    {g : Vel d → ℝ} (hg : Measurable g) (hgi : Integrable (fun v ↦ g v ^ 2))
+    (hG : IntegrableOn (cancellationGain d (fun _ t ↦ K.ang t) 0) (Ioc ε (Real.pi / 2)))
+    (hL : IntegrableOn (cancellationLoss d (fun _ t ↦ K.ang t) 0) (Ioc ε (Real.pi / 2))) :
+    Integrable (fun x : Z ↦ (K.angularTruncation ε).B (x.1.1 - x.1.2) x.2 *
       maxwellian 1 0 θ x.1.2 * (g (postVel x.1.1 x.1.2 x.2) - g x.1.1) ^ 2) ν :=
   integrable_cutoff_collisionDifference_sq_of_integrable_background hd hb hfwd hk hε
     (integrable_maxwellian hθ) continuous_maxwellian.measurable
@@ -126,9 +126,9 @@ theorem cutoff_collisionDifferenceEnergyWith_eq_lintegral_fourier_of_mass_one
     (hs : s < 1) (hk : ∀ r, K.kin r = 1) {ε : ℝ} (hε : ε ∈ Ioc 0 Real.pi)
     {M g : Vel d → ℝ} (hMi : Integrable M) (hMm : Measurable M) (hM₀ : ∀ w, 0 ≤ M w)
     (hmass : ∫ w, M w = 1) (hgc : Continuous g) (hgi : Integrable g)
-    (hg₂ : Integrable (fun v => g v ^ 2)) (hgF : Integrable (𝓕 (fun v => (g v : ℂ)))) :
-    let F := 𝓕 (fun v => (g v : ℂ))
-    let H := 𝓕 (fun v => (M v : ℂ))
+    (hg₂ : Integrable (fun v ↦ g v ^ 2)) (hgF : Integrable (𝓕 (fun v ↦ (g v : ℂ)))) :
+    let F := 𝓕 (fun v ↦ (g v : ℂ))
+    let H := 𝓕 (fun v ↦ (M v : ℂ))
     collisionDifferenceEnergyWith (K.angularTruncation ε) M g =
       ∫⁻ ξ : Vel d, ∫⁻ σ : sphere (0 : Vel d) 1,
         ENNReal.ofReal ((K.angularTruncation ε).ang (⟪ξ, (σ : Vel d)⟫ / ‖ξ‖) *
@@ -142,22 +142,22 @@ theorem cutoff_collisionDifferenceEnergyWith_eq_lintegral_fourier_of_mass_one
   have hRm : Measurable R.ang := K.measurable_angularTruncation_ang h.measurable_ang ε
   have hkm : Measurable R.kin := by
     change Measurable K.kin
-    rw [show K.kin = fun _ => 1 from funext hk]
+    rw [show K.kin = fun _ ↦ 1 from funext hk]
     exact measurable_const
   obtain ⟨hG, hL⟩ := h.integrableOn_maxwellian_cancellationGain_loss hε
   obtain ⟨hQ, heq⟩ := integral_collisionDifference_sq_eq_fourier_of_mass_one
-    hd h.measurable_ang K.ang_nonneg hfwd hε.1.le hR hk (fun _ => rfl)
+    hd h.measurable_ang K.ang_nonneg hfwd hε.1.le hR hk (fun _ ↦ rfl)
     hMi hMm hM₀ hmass hgc hgi hg₂ hgF hG hL
   rw [collisionDifferenceEnergyWith_eq_lintegral_mul _ hkm hRm hMm hgc.measurable,
     ← ofReal_integral_eq_lintegral_ofReal
       (integrable_cutoff_collisionDifference_sq_of_integrable_background hd h.measurable_ang
         hfwd hk hε.1.le hMi hMm hM₀ hgc.measurable hg₂ hG hL)
-      (ae_of_all _ fun x => mul_nonneg (mul_nonneg (R.B_nonneg _ _) (hM₀ _)) (sq_nonneg _)),
+      (ae_of_all _ fun x ↦ mul_nonneg (mul_nonneg (R.B_nonneg _ _) (hM₀ _)) (sq_nonneg _)),
     heq]
-  let F := 𝓕 (fun v => (g v : ℂ))
-  let H := 𝓕 (fun v => (M v : ℂ))
+  let F := 𝓕 (fun v ↦ (g v : ℂ))
+  let H := 𝓕 (fun v ↦ (M v : ℂ))
   have hH (z : Vel d) : ‖H z‖ ≤ 1 := by
-    refine (FourierL2.norm_fourier_le (fun v => (M v : ℂ)) z).trans_eq ?_
+    refine (FourierL2.norm_fourier_le (fun v ↦ (M v : ℂ)) z).trans_eq ?_
     simpa only [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hM₀ _)] using hmass
   have hpt (x : Vel d × sphere (0 : Vel d) 1) :
       0 ≤ ‖F x.1‖ ^ 2 + ‖F (postVel x.1 0 x.2)‖ ^ 2 -
@@ -173,7 +173,7 @@ theorem cutoff_collisionDifferenceEnergyWith_eq_lintegral_fourier_of_mass_one
     nlinarith [sq_nonneg (‖u‖ - ‖v‖)]
   dsimp only at hQ ⊢
   rw [ofReal_integral_eq_lintegral_ofReal hQ
-    (ae_of_all _ fun x => mul_nonneg (R.ang_nonneg _) (hpt x)),
+    (ae_of_all _ fun x ↦ mul_nonneg (R.ang_nonneg _) (hpt x)),
     lintegral_prod _ hQ.aemeasurable.ennreal_ofReal]
 
 /-- The cutoff collision difference energies for two Maxwellian widths satisfy a comparison
@@ -183,19 +183,19 @@ private theorem exists_cutoff_maxwellianWidth_le
     (h : HasAngularTailBound K s C) (hfwd : ∀ t < 0, K.ang t = 0)
     (hs : s < 1) (hk : ∀ r, K.kin r = 1) {θ θ' : ℝ} (hθ : 0 < θ) (hθ' : 0 < θ') :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ ε ∈ Ioc 0 Real.pi, ∀ {g : Vel d → ℝ}, Continuous g →
-      Integrable g → Integrable (fun v => g v ^ 2) → Integrable (𝓕 (fun v => (g v : ℂ))) →
+      Integrable g → Integrable (fun v ↦ g v ^ 2) → Integrable (𝓕 (fun v ↦ (g v : ℂ))) →
       collisionDifferenceEnergyWith (K.angularTruncation ε) (maxwellian 1 0 θ) g ≤
         B * collisionDifferenceEnergyWith (K.angularTruncation ε) (maxwellian 1 0 θ') g := by
   obtain ⟨B, hB, hbound⟩ :=
     exists_integral_maxwellian_collisionDifference_sq_le (d := d) hθ hθ'
-  refine ⟨ENNReal.ofReal B, ENNReal.ofReal_ne_top, fun ε hε g hgc hgi hg₂ hgF => ?_⟩
+  refine ⟨ENNReal.ofReal B, ENNReal.ofReal_ne_top, fun ε hε g hgc hgi hg₂ hgF ↦ ?_⟩
   obtain ⟨hG, hL⟩ := h.integrableOn_maxwellian_cancellationGain_loss hε
   let R := K.angularTruncation ε
   have hR : Cutoff.IsGradCutoff R :=
     K.isGradCutoff_angularTruncation (h.hasFiniteMomentumTransfer hd hs) hε.1
   have hk' : Measurable R.kin := by
     change Measurable K.kin
-    rw [show K.kin = fun _ => 1 from funext hk]
+    rw [show K.kin = fun _ ↦ 1 from funext hk]
     exact measurable_const
   have hb := K.measurable_angularTruncation_ang h.measurable_ang ε
   have hform (t : ℝ) (ht : 0 < t) :
@@ -207,20 +207,20 @@ private theorem exists_cutoff_maxwellianWidth_le
     exact (ofReal_integral_eq_lintegral_ofReal
       (integrable_maxwellian_collisionDifference_sq hd h.measurable_ang hfwd hk hε.1.le
         ht hgc.measurable hg₂ hG hL)
-      (ae_of_all _ fun x => mul_nonneg (mul_nonneg (R.B_nonneg _ _)
+      (ae_of_all _ fun x ↦ mul_nonneg (mul_nonneg (R.B_nonneg _ _)
         (maxwellian_nonneg zero_le_one ht.le _)) (sq_nonneg _))).symm
   rw [hform θ hθ, hform θ' hθ', ← ENNReal.ofReal_mul hB.le]
   exact ENNReal.ofReal_le_ofReal (hbound h.measurable_ang K.ang_nonneg hfwd hd hε.1.le
-    hR hk (fun _ => rfl) hG hL hgc hgi hg₂ hgF)
+    hR hk (fun _ ↦ rfl) hG hL hgc hgi hg₂ hgF)
 
 /-- Assume `K.kin` is measurable, `K.ang` is measurable, `f` is measurable, and `g` is measurable.
-Then `collisionDifferenceEnergyWith K f g` is bounded above by `liminf (fun n : ℕ =>
+Then `collisionDifferenceEnergyWith K f g` is bounded above by `liminf (fun n : ℕ ↦
 collisionDifferenceEnergyWith (K.angularTruncation ((n : ℝ) + 1)⁻¹) f g) atTop`. -/
 private theorem collisionDifferenceEnergyWith_le_liminf_angularTruncation
     (K : CollisionKernel d) (hk : Measurable K.kin) (hb : Measurable K.ang)
     {f g : Vel d → ℝ} (hf : Measurable f) (hg : Measurable g) :
     collisionDifferenceEnergyWith K f g ≤
-      liminf (fun n : ℕ => collisionDifferenceEnergyWith
+      liminf (fun n : ℕ ↦ collisionDifferenceEnergyWith
         (K.angularTruncation ((n : ℝ) + 1)⁻¹) f g) atTop := by
   let ε (n : ℕ) := ((n : ℝ) + 1)⁻¹
   let F (R : CollisionKernel d) (x : Z) :=
@@ -231,12 +231,12 @@ private theorem collisionDifferenceEnergyWith_le_liminf_angularTruncation
     unfold U F
     have hB := (K.angularTruncation (ε n)).measurable_B_comp hk
       (K.measurable_angularTruncation_ang hb _)
-      (show Measurable (fun x : Z => x.1.1 - x.1.2) by fun_prop)
-      (show Measurable (fun x : Z => (x.2 : Vel d)) by fun_prop)
+      (show Measurable (fun x : Z ↦ x.1.1 - x.1.2) by fun_prop)
+      (show Measurable (fun x : Z ↦ (x.2 : Vel d)) by fun_prop)
     exact ((hB.mul (hf.comp (by fun_prop))).mul (by fun_prop)).ennreal_ofReal
   have hε : Tendsto ε atTop (𝓝 0) :=
     tendsto_inv_atTop_zero.comp (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
-  have heq (x : Z) : (fun n => U n x) =ᶠ[atTop] fun _ : ℕ => F K x := by
+  have heq (x : Z) : (fun n ↦ U n x) =ᶠ[atTop] fun _ : ℕ ↦ F K x := by
     let z := x.1.1 - x.1.2
     let t := ⟪z, (x.2 : Vel d)⟫ / ‖z‖
     by_cases hpos : 0 < Real.arccos t
@@ -260,17 +260,17 @@ private theorem collisionDifferenceEnergyWith_le_liminf_angularTruncation
       have hs : ‖postVel x.1.1 x.1.2 x.2 - x.1.1‖ ^ 2 = 0 := hsq.trans (by ring)
       have he : postVel x.1.1 x.1.2 x.2 = x.1.1 :=
         sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp hs))
-      exact Eventually.of_forall fun n => by simp [U, F, he]
-  have hlim (x : Z) : liminf (fun n => U n x) atTop = F K x :=
+      exact Eventually.of_forall fun n ↦ by simp [U, F, he]
+  have hlim (x : Z) : liminf (fun n ↦ U n x) atTop = F K x :=
     (tendsto_const_nhds.congr' (heq x).symm).liminf_eq
   have hEn (n : ℕ) : collisionDifferenceEnergyWith (K.angularTruncation (ε n)) f g =
       ∫⁻ x : Z, U n x ∂ν :=
     collisionDifferenceEnergyWith_eq_lintegral_mul (K.angularTruncation (ε n)) hk
       (K.measurable_angularTruncation_ang hb _) hf hg
-  change _ ≤ liminf (fun n => collisionDifferenceEnergyWith (K.angularTruncation (ε n)) f g) _
+  change _ ≤ liminf (fun n ↦ collisionDifferenceEnergyWith (K.angularTruncation (ε n)) f g) _
   simp_rw [hEn]
   rw [collisionDifferenceEnergyWith_eq_lintegral_mul K hk hb hf hg]
-  exact (le_of_eq (lintegral_congr fun x => (hlim x).symm)).trans (lintegral_liminf_le hm)
+  exact (le_of_eq (lintegral_congr fun x ↦ (hlim x).symm)).trans (lintegral_liminf_le hm)
 
 /-- A uniform upper bound for the angular truncations bounds the full
 collision-difference energy. No finiteness of the full energy is needed. -/
@@ -280,7 +280,7 @@ theorem collisionDifferenceEnergyWith_le_of_angularTruncation_le
     (hbound : ∀ ε ∈ Ioc 0 Real.pi, collisionDifferenceEnergyWith (K.angularTruncation ε) f g ≤ B) :
     collisionDifferenceEnergyWith K f g ≤ B := by
   refine (collisionDifferenceEnergyWith_le_liminf_angularTruncation K hk hb hf hg).trans ?_
-  refine Filter.liminf_le_of_frequently_le' (Filter.Frequently.of_forall fun n => ?_)
+  refine Filter.liminf_le_of_frequently_le' (Filter.Frequently.of_forall fun n ↦ ?_)
   have hn : 0 < ((n : ℝ) + 1)⁻¹ := by positivity
   have hnπ : ((n : ℝ) + 1)⁻¹ ≤ Real.pi := by
     exact (inv_le_one₀ (by positivity)).2 (by linarith [Nat.cast_nonneg (α := ℝ) n])
@@ -297,8 +297,8 @@ theorem NonCutoff.HasAngularTailBound.exists_forward_representative
       R.collisionMeasure = K.collisionMeasure := by
   let R : CollisionKernel d :=
     { K with
-      ang := fun t => if t < 0 then 0 else K.ang t
-      ang_nonneg := fun t => by split_ifs; exacts [le_rfl, K.ang_nonneg _] }
+      ang := fun t ↦ if t < 0 then 0 else K.ang t
+      ang_nonneg := fun t ↦ by split_ifs; exacts [le_rfl, K.ang_nonneg _] }
   have hRa : Measurable R.ang := Measurable.ite (measurableSet_lt measurable_id measurable_const)
     measurable_const h.measurable_ang
   have hR0 (t : ℝ) (ht : t < 0) : R.ang t = 0 := if_pos ht
@@ -308,8 +308,8 @@ theorem NonCutoff.HasAngularTailBound.exists_forward_representative
     · exact K.ang_nonneg _
     · exact le_rfl
   have htail : HasAngularTailBound R s C := by
-    refine ⟨hRa, fun ε hε => ?_⟩
-    refine (setLIntegral_mono' measurableSet_Ioc fun t ht => ENNReal.ofReal_le_ofReal ?_).trans
+    refine ⟨hRa, fun ε hε ↦ ?_⟩
+    refine (setLIntegral_mono' measurableSet_Ioc fun t ht ↦ ENNReal.ofReal_le_ofReal ?_).trans
       (h.lintegral_Ioc_le ε hε)
     exact mul_le_mul_of_nonneg_left (hRL _) (pow_nonneg
       (Real.sin_nonneg_of_nonneg_of_le_pi (hε.1.trans ht.1).le ht.2) _)
@@ -327,7 +327,7 @@ theorem NonCutoff.HasAngularTailBound.exists_forward_representative
     by_cases ht' : t < 0
     · rw [if_pos ht', ht ht']
     · rw [if_neg ht']
-  exact ⟨R, rfl, htail, hR0, fun t ht => if_neg (not_lt.mpr ht), hM⟩
+  exact ⟨R, rfl, htail, hR0, fun t ht ↦ if_neg (not_lt.mpr ht), hM⟩
 
 /-- AMUXY JFA (2012), (2.20), for the first collision energy. The
 comparison holds directly for the energies, with no additive term. -/
@@ -336,7 +336,7 @@ theorem NonCutoff.HasAngularTailBound.exists_collisionDifferenceEnergyWith_maxwe
     (h : HasAngularTailBound K s C) (hfwd : IsForwardSupported K) (hs : s < 1)
     (hk : ∀ r, K.kin r = 1) {θ θ' : ℝ} (hθ : 0 < θ) (hθ' : 0 < θ') :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ {g : Vel d → ℝ}, Continuous g →
-      Integrable g → Integrable (fun v => g v ^ 2) → Integrable (𝓕 (fun v => (g v : ℂ))) →
+      Integrable g → Integrable (fun v ↦ g v ^ 2) → Integrable (𝓕 (fun v ↦ (g v : ℂ))) →
       collisionDifferenceEnergyWith K (maxwellian 1 0 θ) g ≤
         B * collisionDifferenceEnergyWith K (maxwellian 1 0 θ') g := by
   obtain ⟨R, hkin, htail, hR0, _, hM⟩ := h.exists_forward_representative hfwd
@@ -344,32 +344,32 @@ theorem NonCutoff.HasAngularTailBound.exists_collisionDifferenceEnergyWith_maxwe
   have hkR (r : ℝ) : R.kin r = 1 := by rw [hkin, hk]
   obtain ⟨B, hB, hcut⟩ := exists_cutoff_maxwellianWidth_le hd htail hR0 hs hkR hθ hθ'
   have hk' : Measurable R.kin := by
-    rw [show R.kin = fun _ => 1 from funext hkR]
+    rw [show R.kin = fun _ ↦ 1 from funext hkR]
     exact measurable_const
-  refine ⟨B, hB, fun {g} hgc hgi hg₂ hgF => ?_⟩
+  refine ⟨B, hB, fun {g} hgc hgi hg₂ hgF ↦ ?_⟩
   have hchange (f : Vel d → ℝ) :
       collisionDifferenceEnergyWith R f g = collisionDifferenceEnergyWith K f g := by
     simp only [collisionDifferenceEnergyWith, hM]
   rw [← hchange _, ← hchange _]
   refine collisionDifferenceEnergyWith_le_of_angularTruncation_le R hk' hRa
-    continuous_maxwellian.measurable hgc.measurable fun ε hε => ?_
+    continuous_maxwellian.measurable hgc.measurable fun ε hε ↦ ?_
   exact (hcut ε hε hgc hgi hg₂ hgF).trans (mul_le_mul_right
     (collisionDifferenceEnergyWith_angularTruncation_le R hk' hRa continuous_maxwellian.measurable
-      (fun w => maxwellian_nonneg zero_le_one hθ'.le w) hgc.measurable _) B)
+      (fun w ↦ maxwellian_nonneg zero_le_one hθ'.le w) hgc.measurable _) B)
 
 /-- Scaling a background by a nonnegative constant scales the collision energy. -/
 theorem collisionDifferenceEnergyWith_mul_const_background
     (K : CollisionKernel d) {a : ℝ} (ha : 0 ≤ a) (m g : Vel d → ℝ) :
-    collisionDifferenceEnergyWith K (fun v => a * m v) g =
+    collisionDifferenceEnergyWith K (fun v ↦ a * m v) g =
       ENNReal.ofReal a * collisionDifferenceEnergyWith K m g := by
   unfold collisionDifferenceEnergyWith
   simp_rw [mul_assoc, ENNReal.ofReal_mul ha, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
 
 /-- If `0 < ρ`, then there exists `(θ c : ℝ)` such that `θ` is positive and `c` is positive and
-`collisionGaussian d ρ` is given pointwise by `fun v => c * maxwellian 1 0 θ v`. -/
+`collisionGaussian d ρ` is given pointwise by `fun v ↦ c * maxwellian 1 0 θ v`. -/
 private theorem exists_collisionGaussian_eq_mul_maxwellian (d : ℕ) {ρ : ℝ} (hρ : 0 < ρ) :
     ∃ (θ c : ℝ), 0 < θ ∧ 0 < c ∧
-      collisionGaussian d ρ = fun v => c * maxwellian 1 0 θ v := by
+      collisionGaussian d ρ = fun v ↦ c * maxwellian 1 0 θ v := by
   let θ := (2 * ρ)⁻¹
   let c := (2 * Real.pi) ^ (-(d : ℝ) / 2) / (2 * Real.pi * θ) ^ (-(d : ℝ) / 2)
   have hθ : 0 < θ := by unfold θ; positivity
@@ -390,7 +390,7 @@ theorem NonCutoff.HasAngularTailBound.exists_collisionDifferenceEnergyWith_gauss
     (h : HasAngularTailBound K s C) (hfwd : IsForwardSupported K) (hs : s < 1)
     (hk : ∀ r, K.kin r = 1) {ρ ρ' : ℝ} (hρ : 0 < ρ) (hρ' : 0 < ρ') :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ {g : Vel d → ℝ}, Continuous g →
-      Integrable g → Integrable (fun v => g v ^ 2) → Integrable (𝓕 (fun v => (g v : ℂ))) →
+      Integrable g → Integrable (fun v ↦ g v ^ 2) → Integrable (𝓕 (fun v ↦ (g v : ℂ))) →
       collisionDifferenceEnergyWith K (collisionGaussian d ρ) g ≤
         B * collisionDifferenceEnergyWith K (collisionGaussian d ρ') g := by
   obtain ⟨θ, c, hθ, hc, he⟩ := exists_collisionGaussian_eq_mul_maxwellian d hρ
@@ -400,7 +400,7 @@ theorem NonCutoff.HasAngularTailBound.exists_collisionDifferenceEnergyWith_gauss
   let A := ENNReal.ofReal c * B * (ENNReal.ofReal c')⁻¹
   have hc₀ : ENNReal.ofReal c' ≠ 0 := (ENNReal.ofReal_pos.mpr hc').ne'
   refine ⟨A, ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hB)
-    (ENNReal.inv_ne_top.mpr hc₀), fun {g} hg hg₁ hg₂ hgF => ?_⟩
+    (ENNReal.inv_ne_top.mpr hc₀), fun {g} hg hg₁ hg₂ hgF ↦ ?_⟩
   rw [he, he', collisionDifferenceEnergyWith_mul_const_background _ hc.le,
     collisionDifferenceEnergyWith_mul_const_background _ hc'.le]
   refine (mul_le_mul_right (hh hg hg₁ hg₂ hgF) _).trans_eq ?_
@@ -418,7 +418,7 @@ theorem NonCutoff.HasAngularTailBound.exists_collisionDifferenceEnergyWith_brack
     (hd : 2 ≤ d) (hs : s < 1) (hρ : 0 < ρ) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ g : 𝓢(Vel d, ℝ),
       collisionDifferenceEnergyWith (K.regularizedPower β) (collisionGaussian d ρ)
-          (fun v => bracket v ^ a * g v) ≤
+          (fun v ↦ bracket v ^ a * g v) ≤
         D * (collisionDifferenceEnergyWith (K.regularizedPower (β + 2 * a))
           (collisionGaussian d ρ) g +
           ∫⁻ v : Vel d, ENNReal.ofReal (bracket v ^ (β + 2 * a) * g v ^ 2)) := by
@@ -441,7 +441,7 @@ theorem NonCutoff.HasAngularTailBound.exists_collisionDifferenceEnergyWith_brack
   let D := A * (B * E + 1)
   have hD : D ≠ ⊤ := ENNReal.mul_ne_top hA
     (ENNReal.add_ne_top.mpr ⟨ENNReal.mul_ne_top hB hE, by simp⟩)
-  refine ⟨D, hD, fun g => ?_⟩
+  refine ⟨D, hD, fun g ↦ ?_⟩
   let w (v : Vel d) := bracket v ^ ℓ
   have hwg : w.HasTemperateGrowth := by
     unfold w
@@ -451,13 +451,13 @@ theorem NonCutoff.HasAngularTailBound.exists_collisionDifferenceEnergyWith_brack
   have hg' (v : Vel d) : g' v = bracket v ^ ℓ * g v :=
     SchwartzMap.smulLeftCLM_apply_apply hwg g v
   let z : 𝓢(Vel d, ℂ) := g'.postcompCLM Complex.ofRealCLM
-  have hzi : Integrable (𝓕 (fun v => (g' v : ℂ))) := by
-    rw [show (fun v => (g' v : ℂ)) = (z : Vel d → ℂ) from rfl, ← SchwartzMap.fourier_coe]
+  have hzi : Integrable (𝓕 (fun v ↦ (g' v : ℂ))) := by
+    rw [show (fun v ↦ (g' v : ℂ)) = (z : Vel d → ℂ) from rfl, ← SchwartzMap.fourier_coe]
     exact (𝓕 z).integrable
-  have hg₂ : Integrable (fun v => g' v ^ 2) := by
+  have hg₂ : Integrable (fun v ↦ g' v ^ 2) := by
     simpa only [pow_two] using
-      g'.integrable.mul_bdd (g := fun v => g' v) g'.continuous.aestronglyMeasurable
-        (ae_of_all _ (fun v => SchwartzMap.norm_le_seminorm (𝕜 := ℝ) g' v))
+      g'.integrable.mul_bdd (g := fun v ↦ g' v) g'.continuous.aestronglyMeasurable
+        (ae_of_all _ (fun v ↦ SchwartzMap.norm_le_seminorm (𝕜 := ℝ) g' v))
   have he (v : Vel d) : bracket v ^ (-β / 2) * g' v = bracket v ^ a * g v := by
     rw [hg', ← mul_assoc, ← Real.rpow_add (bracket_pos v)]
     congr 2
@@ -510,18 +510,18 @@ theorem NonCutoff.HasAngularTailBound.exists_collisionDifferenceEnergyWith_regul
   have hkR (r : ℝ) : R.kin r = 1 := by simp [R, CollisionKernel.regularizedPower]
   obtain ⟨L, hL, hwidth⟩ := hR.exists_collisionDifferenceEnergyWith_gaussian_maxwell_le
     hd hfwd hs hkR hρ₂ hρ₂'
-  refine ⟨A * (L * B + 1), by finiteness, fun g => ?_⟩
+  refine ⟨A * (L * B + 1), by finiteness, fun g ↦ ?_⟩
   let w (v : Vel d) := bracket v ^ (β / 2)
   have hw : w.HasTemperateGrowth := by unfold w; simp_rw [bracket_rpow_eq]; fun_prop
   let u : 𝓢(Vel d, ℝ) := SchwartzMap.smulLeftCLM ℝ w g
   have hu (v : Vel d) : u v = bracket v ^ (β / 2) * g v :=
     SchwartzMap.smulLeftCLM_apply_apply hw g v
-  have hu₂ : Integrable (fun v => u v ^ 2) := by
+  have hu₂ : Integrable (fun v ↦ u v ^ 2) := by
     simpa only [Real.norm_eq_abs, sq_abs] using
       (u.memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero
   let U := u.postcompCLM Complex.ofRealCLM
-  have hUF : Integrable (𝓕 (fun v => (u v : ℂ))) := by
-    rw [show (fun v => (u v : ℂ)) = (U : Vel d → ℂ) from rfl, ← SchwartzMap.fourier_coe]
+  have hUF : Integrable (𝓕 (fun v ↦ (u v : ℂ))) := by
+    rw [show (fun v ↦ (u v : ℂ)) = (U : Vel d → ℂ) from rfl, ← SchwartzMap.fourier_coe]
     exact (𝓕 U : 𝓢(Vel d, ℂ)).integrable
   have hstrip (v : Vel d) : bracket v ^ (-β / 2) * u v = g v := by
     rw [hu, ← mul_assoc, ← Real.rpow_add (bracket_pos v),
@@ -553,26 +553,26 @@ theorem exists_collisionDifferenceEnergyWith_regularized_maxwellian_rpow_le_nonI
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hk : ∀ r ≥ 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) {ρ : ℝ} (hρ : 0 < ρ) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ g : 𝓢(Vel 3, ℝ),
       collisionDifferenceEnergyWith (K.regularizedPower γ)
-          (fun v => stdMaxwellian 3 v ^ ρ) g ≤
+          (fun v ↦ stdMaxwellian 3 v ^ ρ) g ≤
         D * nonIsotropicEnergy K g := by
   obtain ⟨C, hC, a, ha, haπ, c, hc, hlo⟩ :=
     exists_hasAngularTailBound_and_local_lower_of_tendsto K hs hb₀ hb hmass hasymp
   obtain ⟨A, hA, hw⟩ := hC.exists_collisionDifferenceEnergyWith_regularized_gaussian_le (β := γ)
     hfwd (by decide) hs' (show 0 < ρ / 2 by positivity) (show 0 < 1 / 2 by norm_num)
   obtain ⟨D, hD, hreg⟩ := exists_nonIsotropicEnergy_regularized_comparable K hs hs' hγ hb₀
-    hfwd hb hmass (fun r hr => hk r hr.le) hasymp
+    hfwd hb hmass (fun r hr ↦ hk r hr.le) hasymp
   obtain ⟨L, hL, hweight⟩ :=
     exists_lintegral_weighted_sq_le_nonIsotropicEnergy hb (by decide) hs.le ha haπ hc hlo hk
   let c₀ : ℝ := (2 * Real.pi) ^ (-(3 : ℝ) / 2)
   have hc₀ : 0 < c₀ := by unfold c₀; positivity
   let Q : ℝ := c₀ ^ ρ / c₀
   have hQ : 0 ≤ Q := by unfold Q; positivity
-  have heq : (fun v : Vel 3 => stdMaxwellian 3 v ^ ρ) =
-      fun v => Q * collisionGaussian 3 (ρ / 2) v := by
+  have heq : (fun v : Vel 3 ↦ stdMaxwellian 3 v ^ ρ) =
+      fun v ↦ Q * collisionGaussian 3 (ρ / 2) v := by
     funext v
     rw [stdMaxwellian_def, Real.mul_rpow (by positivity) (Real.exp_nonneg _), ← Real.exp_mul,
       collisionGaussian]
@@ -580,7 +580,7 @@ theorem exists_collisionDifferenceEnergyWith_regularized_maxwellian_rpow_le_nonI
     rw [← mul_assoc, show Q * c₀ = c₀ ^ ρ from div_mul_cancel₀ _ hc₀.ne']
     congr 2
     ring
-  refine ⟨ENNReal.ofReal Q * (A * (D + L)), by finiteness, fun g => ?_⟩
+  refine ⟨ENNReal.ofReal Q * (A * (D + L)), by finiteness, fun g ↦ ?_⟩
   rw [heq, collisionDifferenceEnergyWith_mul_const_background _ hQ, mul_assoc (ENNReal.ofReal Q)]
   refine mul_le_mul_right ((hw g).trans ?_) _
   have hJ : collisionDifferenceEnergyWith (K.regularizedPower γ) (collisionGaussian 3 (1 / 2)) g ≤
@@ -591,8 +591,8 @@ theorem exists_collisionDifferenceEnergyWith_regularized_maxwellian_rpow_le_nonI
     exact le_add_right le_rfl
   have hW : (∫⁻ v : Vel 3, ENNReal.ofReal (bracket v ^ γ * g v ^ 2)) ≤
       L * nonIsotropicEnergy K g := by
-    refine (lintegral_mono (g := fun v : Vel 3 =>
-      ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2)) (fun v => ?_)).trans
+    refine (lintegral_mono (g := fun v : Vel 3 ↦
+      ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2)) (fun v ↦ ?_)).trans
         (hweight g g.continuous.measurable)
     exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right
       (bracket_rpow_mono (by linarith [hs.le])) (sq_nonneg _))
@@ -610,10 +610,10 @@ theorem exists_nonIsotropicEnergy_bracket_rpow_le
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hk : ∀ r > 0, K.kin r = r ^ γ) (hr : ∀ r > 0, R.kin r = r ^ β)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ g : 𝓢(Vel 3, ℝ),
-      nonIsotropicEnergy R (fun v => bracket v ^ ((γ - β) / 2) * g v) ≤
+      nonIsotropicEnergy R (fun v ↦ bracket v ^ ((γ - β) / 2) * g v) ≤
         D * nonIsotropicEnergy K g := by
   let a := (γ - β) / 2
   have ha : β + 2 * a = γ := by dsimp only [a]; ring
@@ -644,7 +644,7 @@ theorem exists_nonIsotropicEnergy_bracket_rpow_le
     ENNReal.mul_ne_top (ENNReal.mul_ne_top
       (ENNReal.mul_ne_top hB (ENNReal.add_ne_top.mpr ⟨hP, hU⟩))
       (ENNReal.add_ne_top.mpr ⟨by simp, ENNReal.inv_ne_top.mpr hL.ne'⟩)) hA
-  refine ⟨D, hD, fun g => ?_⟩
+  refine ⟨D, hD, fun g ↦ ?_⟩
   let f (v : Vel 3) := bracket v ^ a * g v
   let K₀ := K.regularizedPower γ
   let R₀ := K.regularizedPower β
@@ -701,10 +701,10 @@ theorem exists_nonIsotropicEnergy_bracket_rpow_comparable
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hk : ∀ r > 0, K.kin r = r ^ γ) (hr : ∀ r > 0, R.kin r = r ^ β)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ g : 𝓢(Vel 3, ℝ),
-      let f := fun v => bracket v ^ ((γ - β) / 2) * g v
+      let f := fun v ↦ bracket v ^ ((γ - β) / 2) * g v
       nonIsotropicEnergy R f ≤ D * nonIsotropicEnergy K g ∧
         nonIsotropicEnergy K g ≤ D * nonIsotropicEnergy R f := by
   have hRf : IsForwardSupported R := by
@@ -716,7 +716,7 @@ theorem exists_nonIsotropicEnergy_bracket_rpow_comparable
   obtain ⟨B, hB, h₂⟩ := exists_nonIsotropicEnergy_bracket_rpow_le
     R K hs hs' hβ hγ hb₀ hRf (hang.symm ▸ hb) hang.symm
     (by simpa only [hang] using hmass) hr hk (by simpa only [hang] using hasymp)
-  refine ⟨max A B, (max_lt hA.lt_top hB.lt_top).ne, fun g => ?_⟩
+  refine ⟨max A B, (max_lt hA.lt_top hB.lt_top).ne, fun g ↦ ?_⟩
   refine ⟨(h₁ g).trans (mul_le_mul_left (le_max_left _ _) _), ?_⟩
   let w (v : Vel 3) := bracket v ^ ((γ - β) / 2)
   have hw : w.HasTemperateGrowth := by unfold w; simp_rw [bracket_rpow_eq]; fun_prop
@@ -726,8 +726,8 @@ theorem exists_nonIsotropicEnergy_bracket_rpow_comparable
   have he (v : Vel 3) : bracket v ^ ((β - γ) / 2) * f v = g v := by
     rw [hf, ← mul_assoc, ← Real.rpow_add (bracket_pos v),
       show (β - γ) / 2 + (γ - β) / 2 = 0 by ring, Real.rpow_zero, one_mul]
-  have heq : (fun v => bracket v ^ ((β - γ) / 2) * f v) = (g : Vel 3 → ℝ) := funext he
-  have hfq : (f : Vel 3 → ℝ) = fun v => bracket v ^ ((γ - β) / 2) * g v := funext hf
+  have heq : (fun v ↦ bracket v ^ ((β - γ) / 2) * f v) = (g : Vel 3 → ℝ) := funext he
+  have hfq : (f : Vel 3 → ℝ) = fun v ↦ bracket v ^ ((γ - β) / 2) * g v := funext hf
   have hh := h₂ f
   rw [heq, hfq] at hh
   exact hh.trans (mul_le_mul_left (le_max_right _ _) _)

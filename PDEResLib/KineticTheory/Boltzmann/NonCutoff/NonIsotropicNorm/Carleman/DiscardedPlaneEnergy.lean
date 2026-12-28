@@ -67,7 +67,7 @@ private theorem lintegral_plane_rpow_shift_le_atRadius {α β s ρ k t L₀ : �
     Real.exp (-(ρ * ‖v + (y : V)‖ ^ 2)))
   let U := ENNReal.ofReal ((g (v + t • (e : V)) - g v) ^ 2)
   have hM : Measurable M :=
-    (((by fun_prop : Measurable fun y : L => ‖y‖ ^ (α - k)).mul
+    (((by fun_prop : Measurable fun y : L ↦ ‖y‖ ^ (α - k)).mul
       (continuous_bracket_rpow β).measurable).mul (by fun_prop)).ennreal_ofReal
   have hS : MeasurableSet {y : L | ‖y‖ ≤ L₀ * t} :=
     measurableSet_le measurable_norm measurable_const
@@ -161,7 +161,7 @@ private theorem lintegral_discardedPlane_le_on_atRadius
     change (∫⁻ t : ℝ, f t ∂ν) ≤ _
     rw [show (∫⁻ t : ℝ, f t ∂ν) = ∫⁻ t in I, w t * f t from
       lintegral_withDensity_eq_lintegral_mul _ hw hf]
-    refine le_trans (le_of_eq (setLIntegral_congr_fun hI (fun t ht => ?_))) (hT a)
+    refine le_trans (le_of_eq (setLIntegral_congr_fun hI (fun t ht ↦ ?_))) (hT a)
     have ht₀ : 0 < t := hIpos ht
     simp only [w, f, ← ENNReal.ofReal_add (Real.exp_nonneg _) (Real.exp_nonneg _),
       ← ENNReal.ofReal_mul (Real.rpow_nonneg ht₀.le _)]
@@ -170,7 +170,7 @@ private theorem lintegral_discardedPlane_le_on_atRadius
   let P := P₀ * ENNReal.ofReal (L₀ ^ k)
   have hP : P ≠ ⊤ := ENNReal.mul_ne_top hP₀ ENNReal.ofReal_ne_top
   obtain ⟨D, hD, hdiff⟩ := lintegral_axial_gaussian_difference_le hd hp hq ν hν
-  refine ⟨P * (D * A), ENNReal.mul_ne_top hP (ENNReal.mul_ne_top hD hA), fun g hg => ?_⟩
+  refine ⟨P * (D * A), ENNReal.mul_ne_top hP (ENNReal.mul_ne_top hD hA), fun g hg ↦ ?_⟩
   have hp' : α - k + β = α + β - k := by ring
   simp only [hp'] at hplane
   let p := α + β - k
@@ -178,7 +178,7 @@ private theorem lintegral_discardedPlane_le_on_atRadius
     ENNReal.ofReal (transverseBracketSq v e ^ (p / 2)) *
       ENNReal.ofReal (Real.exp (-(ρ * ⟪v, (e : V)⟫ ^ 2))) *
       ENNReal.ofReal ((g (v + t • (e : V)) - g v) ^ 2)
-  have hF : Measurable fun x : (V × S) × ℝ => F x.1.1 x.1.2 x.2 := by
+  have hF : Measurable fun x : (V × S) × ℝ ↦ F x.1.1 x.1.2 x.2 := by
     unfold F transverseBracketSq
     fun_prop
   have hdom (v : V) (e : S) (t : ℝ) (ht : t ∈ I) :
@@ -190,26 +190,26 @@ private theorem lintegral_discardedPlane_le_on_atRadius
       (ρ := ρ) (P := P₀) hL₀ hk (hIpos ht) v e g (hplane v e (norm_eq_of_mem_sphere e))
   have hslice (v : V) (e : S) : Measurable (F v e) := by
     unfold F
-    have hsub : Measurable fun t : ℝ => (g (v + t • (e : V)) - g v) ^ 2 :=
-      ((hg.comp (by fun_prop : Measurable fun t : ℝ => v + t • (e : V))).sub
+    have hsub : Measurable fun t : ℝ ↦ (g (v + t • (e : V)) - g v) ^ 2 :=
+      ((hg.comp (by fun_prop : Measurable fun t : ℝ ↦ v + t • (e : V))).sub
         measurable_const).pow_const 2
     exact measurable_const.mul hsub.ennreal_ofReal
   have hint (f : ℝ → ℝ≥0∞) (hf : Measurable f) : (∫⁻ t in I, P * (w t * f t)) =
       P * ∫⁻ t : ℝ, f t ∂ν := by
-    have hm : Measurable fun t => w t * f t := hw.mul hf
+    have hm : Measurable fun t ↦ w t * f t := hw.mul hf
     let μ : Measure ℝ := (volume : Measure ℝ).restrict I
     have hdens := lintegral_withDensity_eq_lintegral_mul μ
       (f := w) hw (g := f) hf
     have hmul := lintegral_const_mul (μ := μ) P hm
     exact hmul.trans (congrArg (P * ·) hdens.symm)
-  have ht₁ : Measurable fun ve : V × S => ∫⁻ t : ℝ, F ve.1 ve.2 t ∂ν :=
+  have ht₁ : Measurable fun ve : V × S ↦ ∫⁻ t : ℝ, F ve.1 ve.2 t ∂ν :=
     hF.lintegral_prod_right'
-  refine ⟨fun ve => P * ∫⁻ t : ℝ, F ve.1 ve.2 t ∂ν, measurable_const.mul ht₁, ?_, ?_⟩
+  refine ⟨fun ve ↦ P * ∫⁻ t : ℝ, F ve.1 ve.2 t ∂ν, measurable_const.mul ht₁, ?_, ?_⟩
   · intro v e
     exact (setLIntegral_mono' hI (hdom v e)).trans_eq (hint (F v e) (hslice v e))
   · let T (ve : V × S) := ∫⁻ t : ℝ, F ve.1 ve.2 t ∂ν
     let μ := (volume : Measure V).prod (sphereMeasure 3)
-    have hPT : Measurable fun ve : V × S => P * T ve := measurable_const.mul ht₁
+    have hPT : Measurable fun ve : V × S ↦ P * T ve := measurable_const.mul ht₁
     change (∫⁻ v : V, ∫⁻ e : S, P * T (v, e) ∂sphereMeasure 3) ≤ _
     rw [← lintegral_prod _ hPT.aemeasurable, lintegral_const_mul (μ := μ) P ht₁,
       lintegral_prod _ ht₁.aemeasurable]
@@ -279,7 +279,7 @@ theorem discardedPlaneEnergyAtRadius_envelope {α β s ρ L₀ : ℝ} (hs : 0 < 
     (by linarith) (by linarith) hρ measurableSet_Ioi
     (Ioi_subset_Ioi (show (0 : ℝ) ≤ 1 by norm_num)) hB
     (by simpa only [show δ - 1 - 2 * s = -(1 + 2 * s - δ) by ring] using hW)
-  refine ⟨C + D, ENNReal.add_ne_top.mpr ⟨hC, hD⟩, fun g hg => ?_⟩
+  refine ⟨C + D, ENNReal.add_ne_top.mpr ⟨hC, hD⟩, fun g hg ↦ ?_⟩
   obtain ⟨J, hJ, hJpt, hc⟩ := hc₀ g hg
   obtain ⟨H, hH, hHpt, hd⟩ := hd₀ g hg
   let F (v : V) (e : S) (t : ℝ) :=
@@ -303,7 +303,7 @@ theorem discardedPlaneEnergyAtRadius_envelope {α β s ρ L₀ : ℝ} (hs : 0 < 
         · exact zero_lt_one
     have h₁ : Disjoint (Ioo (0 : ℝ) 1) (Ioi 1) := by
       rw [Set.disjoint_left]
-      exact fun _ h h' => lt_asymm h.2 h'
+      exact fun _ h h' ↦ lt_asymm h.2 h'
     have h₂ : Disjoint (Ioo (0 : ℝ) 1 ∪ Ioi 1) {1} := by
       rw [Set.disjoint_left]
       intro t ht ht'
@@ -319,10 +319,10 @@ theorem discardedPlaneEnergyAtRadius_envelope {α β s ρ L₀ : ℝ} (hs : 0 < 
     intro v
     exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right
       (bracket_rpow_mono (by linarith)) (sq_nonneg _))
-  refine ⟨fun ve => J ve + H ve, hJ.add hH, ?_, ?_⟩
+  refine ⟨fun ve ↦ J ve + H ve, hJ.add hH, ?_, ?_⟩
   · intro v e
     exact (le_of_eq (hsplit v e)).trans (add_le_add (hJpt v e) (hHpt v e))
-  · have hm : Measurable fun ve : V × S => J ve + H ve := hJ.add hH
+  · have hm : Measurable fun ve : V × S ↦ J ve + H ve := hJ.add hH
     rw [← lintegral_prod _ hm.aemeasurable, lintegral_add_left hJ,
       lintegral_prod _ hJ.aemeasurable, lintegral_prod _ hH.aemeasurable, add_mul]
     exact add_le_add (hc.trans (mul_le_mul_right (hw _ (by positivity)) C))
@@ -338,9 +338,9 @@ theorem discardedPlaneEnergyAtRadius_le {α β s ρ L₀ : ℝ} (hs : 0 < s) (h�
       discardedPlaneEnergyAtRadius α β s ρ L₀ g ≤
         C * (∫⁻ v : V, ENNReal.ofReal (bracket v ^ (α + β - 1) * g v ^ 2)) := by
   obtain ⟨C, hC, h⟩ := discardedPlaneEnergyAtRadius_envelope hs hρ hL₀ hα hβ
-  refine ⟨C, hC, fun g hg => ?_⟩
+  refine ⟨C, hC, fun g hg ↦ ?_⟩
   obtain ⟨J, _, hJ, hb⟩ := h g hg
-  exact (lintegral_mono fun v => lintegral_mono (hJ v)).trans hb
+  exact (lintegral_mono fun v ↦ lintegral_mono (hJ v)).trans hb
 
 /-- A common bound for AMUXY JFA (2012), equations (2.5) and (2.6).
 The original kinetic power uses `(α, β) = (1 + 2s + γ, 0)`.
@@ -370,7 +370,7 @@ theorem discardedPlaneEnergy_power_and_regularized_le {s γ ρ : ℝ}
   have h₀' : 1 + 2 * s + γ - 1 = γ + 2 * s := by ring
   simp only [h₀] at h₁
   simp only [h₀'] at h₂
-  exact ⟨max A B, (max_lt hA.lt_top hB.lt_top).ne, fun g hg =>
+  exact ⟨max A B, (max_lt hA.lt_top hB.lt_top).ne, fun g hg ↦
     ⟨(h₁ g hg).trans (mul_le_mul_left (le_max_left _ _) _),
       (h₂ g hg).trans (mul_le_mul_left (le_max_right _ _) _)⟩⟩
 

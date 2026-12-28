@@ -46,22 +46,22 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
 /-- `Γ` is **cyclically monotone**: `c`-cyclically monotone for `c(x, y) = −⟪x, y⟫`. -/
 def IsCyclicallyMonotone (Γ : Set (V × V)) : Prop :=
-  IsCCyclicallyMonotone (fun z : V × V => -⟪z.1, z.2⟫) Γ
+  IsCCyclicallyMonotone (fun z : V × V ↦ -⟪z.1, z.2⟫) Γ
 
 theorem isCyclicallyMonotone_iff {Γ : Set (V × V)} :
     IsCyclicallyMonotone Γ ↔ ∀ (n : ℕ) (z : Fin (n + 1) → V × V), (∀ i, z i ∈ Γ) →
       ∑ i, ⟪(z i).2, (z (i + 1)).1 - (z i).1⟫ ≤ 0 := by
-  refine forall_congr' fun n => forall_congr' fun z => imp_congr_right fun _ => ?_
+  refine forall_congr' fun n ↦ forall_congr' fun z ↦ imp_congr_right fun _ ↦ ?_
   simp only [inner_sub_right, Finset.sum_sub_distrib, Finset.sum_neg_distrib,
     real_inner_comm (z _).2]
   constructor <;> intro h <;> linarith
 
 /-- For the quadratic cost, `c`-cyclical monotonicity is cyclical monotonicity. -/
 theorem isCCyclicallyMonotone_sq_iff {Γ : Set (V × V)} :
-    IsCCyclicallyMonotone (fun z : V × V => ‖z.1 - z.2‖ ^ 2) Γ ↔ IsCyclicallyMonotone Γ := by
-  refine forall_congr' fun n => forall_congr' fun z => imp_congr_right fun _ => ?_
+    IsCCyclicallyMonotone (fun z : V × V ↦ ‖z.1 - z.2‖ ^ 2) Γ ↔ IsCyclicallyMonotone Γ := by
+  refine forall_congr' fun n ↦ forall_congr' fun z ↦ imp_congr_right fun _ ↦ ?_
   have hshift : ∑ i, ‖(z (i + 1)).1‖ ^ 2 = ∑ i, ‖(z i).1‖ ^ 2 :=
-    Fintype.sum_equiv (Equiv.addRight 1) _ _ fun i => rfl
+    Fintype.sum_equiv (Equiv.addRight 1) _ _ fun i ↦ rfl
   simp only [norm_sub_sq_real, Finset.sum_add_distrib, Finset.sum_sub_distrib,
     ← Finset.mul_sum, Finset.sum_neg_distrib, hshift]
   constructor <;> intro h <;> nlinarith
@@ -79,7 +79,7 @@ theorem chainVal_cycle {n : ℕ} (z : Fin (n + 1) → V × V) :
     chainVal z (z 0).1 = ∑ i, ⟪(z i).2, (z (i + 1)).1 - (z i).1⟫ := by
   rw [Fin.sum_univ_castSucc, chainVal, Fin.last_add_one]
   congr 1
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [Fin.coeSucc_eq_succ]
 
 /-- Appending a point `q` to a chain. -/
@@ -95,7 +95,7 @@ theorem chainVal_eq {n : ℕ} (z : Fin (n + 1) → V × V) (w : V) :
   ring
 
 theorem continuous_chainVal {n : ℕ} (z : Fin (n + 1) → V × V) : Continuous (chainVal z) := by
-  have h : chainVal z = fun w => chainVal z 0 + ⟪(z (Fin.last n)).2, w⟫ :=
+  have h : chainVal z = fun w ↦ chainVal z 0 + ⟪(z (Fin.last n)).2, w⟫ :=
     funext (chainVal_eq z)
   rw [h]
   exact continuous_const.add (continuous_const.inner continuous_id)
@@ -122,20 +122,20 @@ theorem chainVal_le_potential {n : ℕ} {z : Fin (n + 1) → V × V} (h0 : z 0 =
 
 /-- The one-point chain: `⟪p.2, w − p.1⟫ ≤ φ(w)`. -/
 theorem inner_le_potential (hp : p ∈ Γ) (w : V) : (⟪p.2, w - p.1⟫ : EReal) ≤ potential Γ p w := by
-  have h := chainVal_le_potential (z := fun _ : Fin 1 => p) rfl (fun _ => hp) w
+  have h := chainVal_le_potential (z := fun _ : Fin 1 ↦ p) rfl (fun _ ↦ hp) w
   simpa [chainVal] using h
 
 theorem potential_ne_bot (hp : p ∈ Γ) (w : V) : potential Γ p w ≠ ⊥ :=
   ne_bot_of_le_ne_bot (EReal.coe_ne_bot _) (inner_le_potential hp w)
 
 theorem lowerSemicontinuous_potential : LowerSemicontinuous (potential Γ p) := by
-  refine lowerSemicontinuous_iSup fun n => lowerSemicontinuous_iSup fun z =>
-    lowerSemicontinuous_iSup fun _ => ?_
+  refine lowerSemicontinuous_iSup fun n ↦ lowerSemicontinuous_iSup fun z ↦
+    lowerSemicontinuous_iSup fun _ ↦ ?_
   exact (continuous_coe_real_ereal.comp (continuous_chainVal z)).lowerSemicontinuous
 
 /-- Cyclic monotonicity gives `φ(p.1) ≤ 0`. -/
 theorem potential_base_le_zero (hΓ : IsCyclicallyMonotone Γ) : potential Γ p p.1 ≤ 0 := by
-  refine iSup_le fun n => iSup_le fun z => iSup_le fun ⟨h0, hz⟩ => ?_
+  refine iSup_le fun n ↦ iSup_le fun z ↦ iSup_le fun ⟨h0, hz⟩ ↦ ?_
   rw [← h0, chainVal_cycle]
   exact EReal.coe_le_coe_iff.mpr (by exact_mod_cast isCyclicallyMonotone_iff.mp hΓ n z hz)
 
@@ -149,12 +149,12 @@ theorem add_coe_neg_add_coe (a : EReal) (r : ℝ) : a + ((-r : ℝ) : EReal) + (
 theorem potential_add_inner_le (hq : q ∈ Γ) (w : V) :
     potential Γ p q.1 + ⟪q.2, w - q.1⟫ ≤ potential Γ p w := by
   have hle : potential Γ p q.1 ≤ potential Γ p w + ((-⟪q.2, w - q.1⟫ : ℝ) : EReal) := by
-    refine iSup_le fun n => iSup_le fun z => iSup_le fun ⟨h0, hz⟩ => ?_
+    refine iSup_le fun n ↦ iSup_le fun z ↦ iSup_le fun ⟨h0, hz⟩ ↦ ?_
     have hsnoc : (Fin.snoc z q : Fin (n + 2) → V × V) 0 = p := by
       have : (0 : Fin (n + 2)) = Fin.castSucc (0 : Fin (n + 1)) := rfl
       rw [this, Fin.snoc_castSucc, h0]
-    have hmem : ∀ i, (Fin.snoc z q : Fin (n + 2) → V × V) i ∈ Γ := fun i => by
-      refine Fin.lastCases ?_ (fun j => ?_) i
+    have hmem : ∀ i, (Fin.snoc z q : Fin (n + 2) → V × V) i ∈ Γ := fun i ↦ by
+      refine Fin.lastCases ?_ (fun j ↦ ?_) i
       · rw [Fin.snoc_last]; exact hq
       · rw [Fin.snoc_castSucc]; exact hz j
     have h := chainVal_le_potential hsnoc hmem w
@@ -181,7 +181,7 @@ theorem potential_combo_le (hp : p ∈ Γ) {x y : V} (hx : potential Γ p x ≠ 
     (hy : potential Γ p y ≠ ⊤) {a b : ℝ} (hab : a + b = 1) (ha : 0 ≤ a) (hb : 0 ≤ b) :
     potential Γ p (a • x + b • y) ≤
       ((a * (potential Γ p x).toReal + b * (potential Γ p y).toReal : ℝ) : EReal) := by
-  refine iSup_le fun n => iSup_le fun z => iSup_le fun ⟨h0, hz⟩ => ?_
+  refine iSup_le fun n ↦ iSup_le fun z ↦ iSup_le fun ⟨h0, hz⟩ ↦ ?_
   have hxle : chainVal z x ≤ (potential Γ p x).toReal := by
     have h := chainVal_le_potential h0 hz x
     rw [← EReal.coe_toReal hx (potential_ne_bot hp x)] at h
@@ -195,11 +195,11 @@ theorem potential_combo_le (hp : p ∈ Γ) {x y : V} (hx : potential Γ p x ≠ 
     (mul_le_mul_of_nonneg_left hyle hb))
 
 theorem convexOn_potential (hp : p ∈ Γ) :
-    ConvexOn ℝ {w | potential Γ p w ≠ ⊤} (fun w => (potential Γ p w).toReal) := by
+    ConvexOn ℝ {w | potential Γ p w ≠ ⊤} (fun w ↦ (potential Γ p w).toReal) := by
   have hdom : Convex ℝ {w | potential Γ p w ≠ ⊤} := by
     intro x hx y hy a b ha hb hab
     exact ne_top_of_le_ne_top (EReal.coe_ne_top _) (potential_combo_le hp hx hy hab ha hb)
-  refine ⟨hdom, fun x hx y hy a b ha hb hab => ?_⟩
+  refine ⟨hdom, fun x hx y hy a b ha hb hab ↦ ?_⟩
   have h := potential_combo_le hp hx hy hab ha hb
   have hfin : potential Γ p (a • x + b • y) ≠ ⊤ := hdom hx hy ha hb hab
   rw [← EReal.coe_toReal hfin (potential_ne_bot hp _)] at h
@@ -211,11 +211,11 @@ theorem convexOn_potential (hp : p ∈ Γ) :
 monotone. -/
 theorem isCyclicallyMonotone_of_subgradient {f : V → ℝ}
     (h : ∀ q ∈ Γ, ∀ q' ∈ Γ, f q.1 + ⟪q.2, q'.1 - q.1⟫ ≤ f q'.1) : IsCyclicallyMonotone Γ := by
-  refine isCyclicallyMonotone_iff.mpr fun n z hz => ?_
+  refine isCyclicallyMonotone_iff.mpr fun n z hz ↦ ?_
   have hshift : ∑ i, f (z (i + 1)).1 = ∑ i, f (z i).1 :=
-    Fintype.sum_equiv (Equiv.addRight 1) _ _ fun i => rfl
+    Fintype.sum_equiv (Equiv.addRight 1) _ _ fun i ↦ rfl
   calc ∑ i, ⟪(z i).2, (z (i + 1)).1 - (z i).1⟫ ≤ ∑ i, (f (z (i + 1)).1 - f (z i).1) :=
-        Finset.sum_le_sum fun i _ => by linarith [h (z i) (hz i) (z (i + 1)) (hz (i + 1))]
+        Finset.sum_le_sum fun i _ ↦ by linarith [h (z i) (hz i) (z (i + 1)) (hz (i + 1))]
     _ = 0 := by rw [Finset.sum_sub_distrib, hshift, sub_self]
 
 /-- **Rockafellar's theorem.** `Γ ⊆ V × V` is cyclically monotone iff it lies in the
@@ -223,18 +223,18 @@ subdifferential of a lower semicontinuous function `φ : V → EReal`, never `�
 domain and finite on the first projection of `Γ`. -/
 theorem isCyclicallyMonotone_iff_exists_potential :
     IsCyclicallyMonotone Γ ↔ ∃ φ : V → EReal, LowerSemicontinuous φ ∧ (∀ w, φ w ≠ ⊥) ∧
-      ConvexOn ℝ {w | φ w ≠ ⊤} (fun w => (φ w).toReal) ∧
+      ConvexOn ℝ {w | φ w ≠ ⊤} (fun w ↦ (φ w).toReal) ∧
       ∀ q ∈ Γ, φ q.1 ≠ ⊤ ∧ ∀ w, φ q.1 + ⟪q.2, w - q.1⟫ ≤ φ w := by
   constructor
   · intro hΓ
     rcases Γ.eq_empty_or_nonempty with hempty | ⟨p, hp⟩
-    · refine ⟨fun _ => 0, lowerSemicontinuous_const, fun _ => EReal.zero_ne_bot, ?_, ?_⟩
-      · simpa using (convexOn_const (0 : ℝ) convex_univ : ConvexOn ℝ univ fun _ : V => (0 : ℝ))
+    · refine ⟨fun _ ↦ 0, lowerSemicontinuous_const, fun _ ↦ EReal.zero_ne_bot, ?_, ?_⟩
+      · simpa using (convexOn_const (0 : ℝ) convex_univ : ConvexOn ℝ univ fun _ : V ↦ (0 : ℝ))
       · intro q hq; rw [hempty] at hq; exact absurd hq (Set.notMem_empty q)
     · exact ⟨potential Γ p, lowerSemicontinuous_potential, potential_ne_bot hp,
-        convexOn_potential hp, fun q hq => ⟨potential_ne_top hΓ hq, potential_add_inner_le hq⟩⟩
+        convexOn_potential hp, fun q hq ↦ ⟨potential_ne_top hΓ hq, potential_add_inner_le hq⟩⟩
   · rintro ⟨φ, -, hbot, -, hφ⟩
-    refine isCyclicallyMonotone_of_subgradient (f := fun w => (φ w).toReal) fun q hq q' hq' => ?_
+    refine isCyclicallyMonotone_of_subgradient (f := fun w ↦ (φ w).toReal) fun q hq q' hq' ↦ ?_
     have h := (hφ q hq).2 q'.1
     rw [← EReal.coe_toReal (hφ q hq).1 (hbot _), ← EReal.coe_toReal (hφ q' hq').1 (hbot _),
       ← EReal.coe_add] at h

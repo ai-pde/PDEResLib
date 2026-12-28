@@ -35,11 +35,11 @@ namespace LinearStability
 open HyperbolicEquations (pd)
 
 /-- `diag(w_U, w_P, w_B)`. -/
-def Dm : St5 →L[ℂ] St5 := matOf fun i j => if i = j then wt i else 0
+def Dm : St5 →L[ℂ] St5 := matOf fun i j ↦ if i = j then wt i else 0
 
 /-- `e_k ⊗ e_P + e_P ⊗ e_k`. -/
 def Sm (k : Fin 3) : St5 →L[ℂ] St5 :=
-  matOf fun i j => if (i = uIdx k ∧ j = 3) ∨ (i = 3 ∧ j = uIdx k) then 1 else 0
+  matOf fun i j ↦ if (i = uIdx k ∧ j = 3) ∨ (i = 3 ∧ j = uIdx k) then 1 else 0
 
 theorem uIdx_ne_three (k : Fin 3) : uIdx k ≠ 3 := by
   intro h; have := congrArg Fin.val h; simp [uIdx] at this; omega
@@ -48,25 +48,25 @@ theorem uIdx_ne_four (k : Fin 3) : uIdx k ≠ 4 := by
   intro h; have := congrArg Fin.val h; simp [uIdx] at this; omega
 
 theorem Dm_apply (v : St5) (i : Fin 5) : Dm v i = wt i * v i := by
-  simp [Dm, matOf_apply, apply_ite (fun x : ℝ => (x : ℂ)), ite_mul]
+  simp [Dm, matOf_apply, apply_ite (fun x : ℝ ↦ (x : ℂ)), ite_mul]
 
 theorem Sm_apply (k : Fin 3) (v : St5) (i : Fin 5) :
     Sm k v i = if i = uIdx k then v 3 else if i = 3 then v (uIdx k) else 0 := by
   simp only [Sm, matOf_apply]
   by_cases h1 : i = uIdx k
-  · subst h1; simp [uIdx_ne_three k, apply_ite (fun x : ℝ => (x : ℂ)), ite_mul]
+  · subst h1; simp [uIdx_ne_three k, apply_ite (fun x : ℝ ↦ (x : ℂ)), ite_mul]
   · by_cases h2 : i = 3
-    · subst h2; simp [h1, apply_ite (fun x : ℝ => (x : ℂ)), ite_mul]
+    · subst h2; simp [h1, apply_ite (fun x : ℝ ↦ (x : ℂ)), ite_mul]
     · simp [h1, h2]
 
 theorem inner_Dm_left (y u : St5) : ⟪Dm y, u⟫_ℂ = wInner y u := by
   simp only [PiLp.inner_apply, Dm_apply, RCLike.inner_apply, wInner, map_mul,
     Complex.conj_ofReal]
-  refine Finset.sum_congr rfl fun c _ => by ring
+  refine Finset.sum_congr rfl fun c _ ↦ by ring
 
 theorem norm_sq_le_wNormSq (v : St5) : ‖v‖ ^ 2 ≤ wNormSq v := by
   rw [EuclideanSpace.norm_sq_eq, wNormSq]
-  refine Finset.sum_le_sum fun c _ => ?_
+  refine Finset.sum_le_sum fun c _ ↦ ?_
   have : 1 ≤ wt c := by unfold wt; split_ifs <;> norm_num
   nlinarith [sq_nonneg ‖v c‖]
 
@@ -76,15 +76,15 @@ theorem re_inner_matOf_le (M : Fin 5 → Fin 5 → ℝ) (v : St5) :
     RCLike.re ⟪matOf M v, v⟫_ℂ ≤ (∑ i, ∑ j, |M i j|) * ‖v‖ ^ 2 := by
   simp only [PiLp.inner_apply, matOf_apply, RCLike.inner_apply]
   rw [map_sum, Finset.sum_mul]
-  refine Finset.sum_le_sum fun i _ => (RCLike.re_le_norm (K := ℂ) _).trans ?_
+  refine Finset.sum_le_sum fun i _ ↦ (RCLike.re_le_norm (K := ℂ) _).trans ?_
   rw [norm_mul, RCLike.norm_conj, mul_comm]
   have hs : ‖∑ j, (M i j : ℂ) * v j‖ ≤ ∑ j, |M i j| * ‖v‖ := by
-    refine (norm_sum_le (E := ℂ) _ _).trans (Finset.sum_le_sum fun j _ => ?_)
+    refine (norm_sum_le (E := ℂ) _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
     rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
     exact mul_le_mul_of_nonneg_left (norm_apply_le v j) (abs_nonneg _)
   calc ‖∑ j, (M i j : ℂ) * v j‖ * ‖v i‖ ≤ (∑ j, |M i j| * ‖v‖) * ‖v‖ :=
         mul_le_mul hs (norm_apply_le v i) (norm_nonneg _)
-          (Finset.sum_nonneg fun j _ => by positivity)
+          (Finset.sum_nonneg fun j _ ↦ by positivity)
     _ = (∑ j, |M i j|) * ‖v‖ ^ 2 := by rw [Finset.sum_mul, Finset.sum_mul]; congr 1; funext j; ring
 
 theorem isSelfAdjoint_matOf {M : Fin 5 → Fin 5 → ℝ} (hM : ∀ i j, M i j = M j i) :
@@ -94,25 +94,25 @@ theorem isSelfAdjoint_matOf {M : Fin 5 → Fin 5 → ℝ} (hM : ∀ i j, M i j =
   simp only [ContinuousLinearMap.coe_coe, PiLp.inner_apply, matOf_apply, RCLike.inner_apply,
     map_sum, map_mul, Complex.conj_ofReal, Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
   rw [hM]
   ring
 
 theorem isSelfAdjoint_Dm : IsSelfAdjoint Dm :=
-  isSelfAdjoint_matOf fun i j => by by_cases h : i = j <;> simp [h, eq_comm]
+  isSelfAdjoint_matOf fun i j ↦ by by_cases h : i = j <;> simp [h, eq_comm]
 
 theorem isSelfAdjoint_Sm (k : Fin 3) : IsSelfAdjoint (Sm k) :=
-  isSelfAdjoint_matOf fun i j => by
+  isSelfAdjoint_matOf fun i j ↦ by
     congr 1
-    exact propext ⟨fun h => h.symm.imp (fun h => ⟨h.2, h.1⟩) (fun h => ⟨h.2, h.1⟩),
-      fun h => h.symm.imp (fun h => ⟨h.2, h.1⟩) (fun h => ⟨h.2, h.1⟩)⟩
+    exact propext ⟨fun h ↦ h.symm.imp (fun h ↦ ⟨h.2, h.1⟩) (fun h ↦ ⟨h.2, h.1⟩),
+      fun h ↦ h.symm.imp (fun h ↦ ⟨h.2, h.1⟩) (fun h ↦ ⟨h.2, h.1⟩)⟩
 
 theorem matOf_aMat (k : Fin 3) (a c : ℝ) (v : St5) :
     matOf (aMat k a c) v = (a : ℂ) • v + (c : ℂ) • Sm k v := by
   ext i
   rw [matOf_apply, PiLp.add_apply, PiLp.smul_apply, PiLp.smul_apply, Sm_apply]
   simp only [aMat, Complex.ofReal_add, add_mul, Finset.sum_add_distrib,
-    apply_ite (fun x : ℝ => (x : ℂ)), ite_mul, Complex.ofReal_zero, zero_mul,
+    apply_ite (fun x : ℝ ↦ (x : ℂ)), ite_mul, Complex.ofReal_zero, zero_mul,
     Finset.sum_ite_eq, Finset.mem_univ, if_true, smul_eq_mul]
   congr 1
   by_cases h1 : i = uIdx k
@@ -142,9 +142,9 @@ structure CoeffSmooth (bg : Background) (s : ℝ) : Prop where
 
 /-- The entries of the zero-order matrix `Z` of `opE bg s`. -/
 def zEnt (bg : Background) (s : ℝ) (X : R3) : Fin 5 → Fin 5 → ℝ :=
-  zMat (fun i j => fderiv ℝ bg.Ub X (e3 j) i) (div3 bg.Ub X) (bg.EC s X)
-    (fun i => fderiv ℝ (bg.Cs s) X (e3 i)) (fun i => fderiv ℝ bg.C X (e3 i))
-    (bg.C X / bg.Cs s X) (fun i => bg.EU s X i) bg.cv
+  zMat (fun i j ↦ fderiv ℝ bg.Ub X (e3 j) i) (div3 bg.Ub X) (bg.EC s X)
+    (fun i ↦ fderiv ℝ (bg.Cs s) X (e3 i)) (fun i ↦ fderiv ℝ bg.C X (e3 i))
+    (bg.C X / bg.Cs s X) (fun i ↦ bg.EU s X i) bg.cv
 
 /-- The transport speed `c_x X_k + Ū_k`. -/
 def aFun (bg : Background) (k : Fin 3) (X : R3) : ℝ := bg.cx * X k + bg.Ub X k
@@ -158,21 +158,21 @@ theorem contDiff_aFun (k : Fin 3) : ContDiff ℝ ∞ (aFun bg k) :=
   (contDiff_const.mul (EuclideanSpace.proj k : R3 →L[ℝ] ℝ).contDiff).add
     ((EuclideanSpace.proj k : R3 →L[ℝ] ℝ).contDiff.comp h.Ub)
 
-theorem contDiff_zEnt (i j : Fin 5) : ContDiff ℝ ∞ fun X => zEnt bg s X i j := by
-  have hgU : ∀ a b : Fin 3, ContDiff ℝ ∞ fun X => fderiv ℝ bg.Ub X (e3 b) a := fun a b =>
+theorem contDiff_zEnt (i j : Fin 5) : ContDiff ℝ ∞ fun X ↦ zEnt bg s X i j := by
+  have hgU : ∀ a b : Fin 3, ContDiff ℝ ∞ fun X ↦ fderiv ℝ bg.Ub X (e3 b) a := fun a b ↦
     (EuclideanSpace.proj a : R3 →L[ℝ] ℝ).contDiff.comp
       ((h.Ub.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const)
-  have hdiv : ContDiff ℝ ∞ fun X => div3 bg.Ub X := by
+  have hdiv : ContDiff ℝ ∞ fun X ↦ div3 bg.Ub X := by
     unfold div3
-    exact ContDiff.sum fun a _ => (EuclideanSpace.proj a : R3 →L[ℝ] ℝ).contDiff.comp
+    exact ContDiff.sum fun a _ ↦ (EuclideanSpace.proj a : R3 →L[ℝ] ℝ).contDiff.comp
       ((h.Ub.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const)
-  have hdCs : ∀ a : Fin 3, ContDiff ℝ ∞ fun X => fderiv ℝ (bg.Cs s) X (e3 a) := fun a =>
+  have hdCs : ∀ a : Fin 3, ContDiff ℝ ∞ fun X ↦ fderiv ℝ (bg.Cs s) X (e3 a) := fun a ↦
     (h.Cs.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
-  have hdC : ∀ a : Fin 3, ContDiff ℝ ∞ fun X => fderiv ℝ bg.C X (e3 a) := fun a =>
+  have hdC : ∀ a : Fin 3, ContDiff ℝ ∞ fun X ↦ fderiv ℝ bg.C X (e3 a) := fun a ↦
     (h.C.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
-  have hrat : ContDiff ℝ ∞ fun X => bg.C X / bg.Cs s X :=
-    h.C.div h.Cs fun X => (h.Cs_pos X).ne'
-  have hEU : ∀ a : Fin 3, ContDiff ℝ ∞ fun X => bg.EU s X a := fun a =>
+  have hrat : ContDiff ℝ ∞ fun X ↦ bg.C X / bg.Cs s X :=
+    h.C.div h.Cs fun X ↦ (h.Cs_pos X).ne'
+  have hEU : ∀ a : Fin 3, ContDiff ℝ ∞ fun X ↦ bg.EU s X a := fun a ↦
     (EuclideanSpace.proj a : R3 →L[ℝ] ℝ).contDiff.comp h.EU
   have hEC := h.EC
   unfold zEnt zMat
@@ -197,10 +197,10 @@ theorem contDiff_zEnt (i j : Fin 5) : ContDiff ℝ ∞ fun X => zEnt bg s X i j 
 `SD.op W = D (opE W)`. -/
 def SD : HyperbolicEquations.SymmetricSystem 3 5 where
   A k X := ((aFun bg k X : ℝ) : ℂ) • Dm + ((bg.Cs s X : ℝ) : ℂ) • Sm k
-  B X := -matOf fun i j => wt i * zEnt bg s X i j
+  B X := -matOf fun i j ↦ wt i * zEnt bg s X i j
   contDiff_A k := ((Complex.ofRealCLM.contDiff.comp (contDiff_aFun h k)).smul contDiff_const).add
     ((Complex.ofRealCLM.contDiff.comp h.Cs).smul contDiff_const)
-  contDiff_B := (LinearStability.contDiff_matOf' fun i j => contDiff_const.mul (contDiff_zEnt h i
+  contDiff_B := (LinearStability.contDiff_matOf' fun i j ↦ contDiff_const.mul (contDiff_zEnt h i
       j)).neg
   isSelfAdjoint_A k X := by
     rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
@@ -223,11 +223,11 @@ theorem SD_op (W : R3 → St5) (X : R3) : (SD h).op W X = Dm (opE bg s W X) := b
   rw [neg_add, mul_add, mul_neg, Finset.mul_sum, Finset.mul_sum, neg_neg]
   refine congrArg₂ (· + ·) ?_ ?_
   · refine congrArg Neg.neg ?_
-    refine Finset.sum_congr rfl fun c _ => ?_
+    refine Finset.sum_congr rfl fun c _ ↦ ?_
     rw [mul_add, mul_left_comm (wt i : ℂ) (bg.Cs s X : ℂ), wt_mul_Sm]
     simp only [aFun]
     ring
-  · refine Finset.sum_congr rfl fun x _ => ?_
+  · refine Finset.sum_congr rfl fun x _ ↦ ?_
     simp only [zEnt, Complex.ofReal_mul]
     ring
 
@@ -235,10 +235,10 @@ end SD
 
 /-! ### The weight `⟨X⟩^η` -/
 
-theorem good_bracket_rpow (η : ℝ) : HyperbolicEquations.WeightedL2.Good fun X : R3 =>
+theorem good_bracket_rpow (η : ℝ) : HyperbolicEquations.WeightedL2.Good fun X : R3 ↦
     bracket X ^ η :=
-  ⟨fun X => Real.rpow_pos_of_pos (bracket_pos X) η,
-    contDiff_bracket.rpow_const_of_ne fun X => (bracket_pos X).ne'⟩
+  ⟨fun X ↦ Real.rpow_pos_of_pos (bracket_pos X) η,
+    contDiff_bracket.rpow_const_of_ne fun X ↦ (bracket_pos X).ne'⟩
 
 /-- **The weighted energy identity** for `opE`: by the K5 energy identity applied to the
 `√w`-conjugate of the symmetrized system. -/
@@ -251,17 +251,17 @@ theorem re_l2Inner_opE_eq {bg : Background} {s : ℝ} (h : CoeffSmooth bg s) (η
   have hV' := HyperbolicEquations.WeightedL2.isTest_sqrt_smul hg hW
   have E := (HyperbolicEquations.WeightedL2.wSys (SD h) hg).re_integral_inner_op_self hV'
   rw [HyperbolicEquations.WeightedL2.wSys_op (SD h) hg hW] at E
-  have hL : (fun X => ⟪√(bracket X ^ η) • (SD h).op W X, √(bracket X ^ η) • W X⟫_ℂ) =
-      fun X => ((bracket X ^ η : ℝ) : ℂ) * wInner (opE bg s W X) (W X) := by
+  have hL : (fun X ↦ ⟪√(bracket X ^ η) • (SD h).op W X, √(bracket X ^ η) • W X⟫_ℂ) =
+      fun X ↦ ((bracket X ^ η : ℝ) : ℂ) * wInner (opE bg s W X) (W X) := by
     funext X
     have hs : √(bracket X ^ η) * √(bracket X ^ η) = bracket X ^ η :=
       Real.mul_self_sqrt (Real.rpow_pos_of_pos (bracket_pos X) η).le
     rw [SD_op, ← Complex.coe_smul, ← Complex.coe_smul, inner_smul_left, inner_smul_right,
       Complex.conj_ofReal, inner_Dm_left, ← mul_assoc, ← Complex.ofReal_mul, hs]
-  have hR : (fun X => RCLike.re ⟪((1 / 2 : ℂ) •
+  have hR : (fun X ↦ RCLike.re ⟪((1 / 2 : ℂ) •
       (HyperbolicEquations.WeightedL2.wSys (SD h) hg).divA X -
       (HyperbolicEquations.WeightedL2.wSys (SD h) hg).B X) (√(bracket X ^ η) • W X),
-        √(bracket X ^ η) • W X⟫_ℂ) = fun X => bracket X ^ η * RCLike.re ⟪((1 / 2 : ℂ) •
+        √(bracket X ^ η) • W X⟫_ℂ) = fun X ↦ bracket X ^ η * RCLike.re ⟪((1 / 2 : ℂ) •
       (SD h).divA X - (HyperbolicEquations.WeightedL2.wSys (SD h) hg).B X) (W X), W X⟫_ℂ := by
     funext X
     have hs : √(bracket X ^ η) * √(bracket X ^ η) = bracket X ^ η :=
@@ -285,7 +285,7 @@ theorem re_inner_Dm (v : St5) : RCLike.re ⟪Dm v, v⟫_ℂ = wNormSq v := by
   rw [inner_Dm_left, wInner_self]
   simp
 
-theorem matOf_neg (M : Fin 5 → Fin 5 → ℝ) : matOf (fun i j => -M i j) = -matOf M := by
+theorem matOf_neg (M : Fin 5 → Fin 5 → ℝ) : matOf (fun i j ↦ -M i j) = -matOf M := by
   ext v i
   simp only [matOf_apply, neg_apply, PiLp.neg_apply, Complex.ofReal_neg, neg_mul,
     Finset.sum_neg_distrib]
@@ -293,39 +293,39 @@ theorem matOf_neg (M : Fin 5 → Fin 5 → ℝ) : matOf (fun i j => -M i j) = -m
 theorem sum_abs_le_of_le {M : Fin 5 → Fin 5 → ℝ} {c : ℝ} (h : ∀ i j, |M i j| ≤ c) :
     ∑ i, ∑ j, |M i j| ≤ 25 * c := by
   calc ∑ i, ∑ j, |M i j| ≤ ∑ _i : Fin 5, ∑ _j : Fin 5, c :=
-        Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => h i j
+        Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ h i j
     _ = 25 * c := by simp; ring
 
 theorem abs_re_inner_matOf_le {M : Fin 5 → Fin 5 → ℝ} {c : ℝ} (h : ∀ i j, |M i j| ≤ c)
     (v : St5) : |RCLike.re ⟪matOf M v, v⟫_ℂ| ≤ 25 * c * ‖v‖ ^ 2 := by
   have h1 := (re_inner_matOf_le M v).trans
     (mul_le_mul_of_nonneg_right (sum_abs_le_of_le h) (sq_nonneg _))
-  have h2 := (re_inner_matOf_le (fun i j => -M i j) v).trans
-    (mul_le_mul_of_nonneg_right (sum_abs_le_of_le (c := c) fun i j => by
+  have h2 := (re_inner_matOf_le (fun i j ↦ -M i j) v).trans
+    (mul_le_mul_of_nonneg_right (sum_abs_le_of_le (c := c) fun i j ↦ by
       rw [abs_neg]; exact h i j) (sq_nonneg _))
   rw [matOf_neg, neg_apply, inner_neg_left, map_neg] at h2
   exact abs_le.2 ⟨by linarith, h1⟩
 
 theorem abs_re_inner_Sm_le (k : Fin 3) (v : St5) : |RCLike.re ⟪Sm k v, v⟫_ℂ| ≤ 25 * ‖v‖ ^ 2 := by
-  have := abs_re_inner_matOf_le (c := 1) (M := fun i j =>
+  have := abs_re_inner_matOf_le (c := 1) (M := fun i j ↦
     if (i = uIdx k ∧ j = 3) ∨ (i = 3 ∧ j = uIdx k) then 1 else 0)
-    (fun i j => by split_ifs <;> simp) v
+    (fun i j ↦ by split_ifs <;> simp) v
   simpa [Sm] using this
 
 theorem fderiv_aFun (bg : Background) (hU : ContDiff ℝ ∞ bg.Ub) (k : Fin 3) (X v : R3) :
     fderiv ℝ (aFun bg k) X v = bg.cx * v k + fderiv ℝ bg.Ub X v k := by
-  have h1 : HasFDerivAt (fun Y : R3 => Y k) (EuclideanSpace.proj k : R3 →L[ℝ] ℝ) X :=
+  have h1 : HasFDerivAt (fun Y : R3 ↦ Y k) (EuclideanSpace.proj k : R3 →L[ℝ] ℝ) X :=
     (EuclideanSpace.proj k : R3 →L[ℝ] ℝ).hasFDerivAt
   have h2 : HasFDerivAt bg.Ub (fderiv ℝ bg.Ub X) X :=
     (hU.differentiable (by simp) X).hasFDerivAt
   have h3 := (h1.const_mul bg.cx).add ((EuclideanSpace.proj k : R3 →L[ℝ] ℝ).hasFDerivAt.comp X h2)
-  rw [show aFun bg k = fun Y => bg.cx * Y k + bg.Ub Y k from rfl,
-    HasFDerivAt.fderiv (f := fun Y : R3 => bg.cx * Y k + bg.Ub Y k) h3]
+  rw [show aFun bg k = fun Y ↦ bg.cx * Y k + bg.Ub Y k from rfl,
+    HasFDerivAt.fderiv (f := fun Y : R3 ↦ bg.cx * Y k + bg.Ub Y k) h3]
   simp
 
 /-- `∂ₖ⟨X⟩^η / (2⟨X⟩^η) = η Xₖ / (2(1 + |X|²))`. -/
 theorem pdw_bracket (η : ℝ) (k : Fin 3) (X : R3) :
-    HyperbolicEquations.WeightedL2.pdw (fun Y : R3 => bracket Y ^ η) k X / (2 * bracket X ^ η) =
+    HyperbolicEquations.WeightedL2.pdw (fun Y : R3 ↦ bracket Y ^ η) k X / (2 * bracket X ^ η) =
       η * X k / (2 * (1 + ‖X‖ ^ 2)) := by
   unfold HyperbolicEquations.WeightedL2.pdw
   rw [fderiv_bracket_rpow]
@@ -337,15 +337,15 @@ theorem pdw_bracket (η : ℝ) (k : Fin 3) (X : R3) :
   field_simp
 
 theorem matOf_add (M N : Fin 5 → Fin 5 → ℝ) :
-    matOf (fun i j => M i j + N i j) = matOf M + matOf N := by
+    matOf (fun i j ↦ M i j + N i j) = matOf M + matOf N := by
   ext v i
   simp only [matOf_apply, add_apply, PiLp.add_apply, Complex.ofReal_add, add_mul,
     Finset.sum_add_distrib]
 
-theorem matOf_diag (c : ℝ) : matOf (fun i j => c * (if i = j then wt i else 0)) =
+theorem matOf_diag (c : ℝ) : matOf (fun i j ↦ c * (if i = j then wt i else 0)) =
     (c : ℂ) • Dm := by
   simp only [matOf, Dm, Finset.smul_sum, smul_smul]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
   split_ifs <;> simp
 
 /-- The error of the zero-order part relative to `3c̄_v D`. -/
@@ -353,9 +353,9 @@ def zErr (bg : Background) (s : ℝ) (X : R3) : ℝ :=
   ∑ i, ∑ j, |wt i * zEnt bg s X i j - 3 * bg.cv * (if i = j then wt i else 0)|
 
 theorem re_inner_zero_order_le (bg : Background) (s : ℝ) (X : R3) (v : St5) :
-    RCLike.re ⟪matOf (fun i j => wt i * zEnt bg s X i j) v, v⟫_ℂ ≤
+    RCLike.re ⟪matOf (fun i j ↦ wt i * zEnt bg s X i j) v, v⟫_ℂ ≤
       3 * bg.cv * wNormSq v + 25 * zErr bg s X * ‖v‖ ^ 2 := by
-  have hsplit : (fun i j => wt i * zEnt bg s X i j) = fun i j =>
+  have hsplit : (fun i j ↦ wt i * zEnt bg s X i j) = fun i j ↦
       3 * bg.cv * (if i = j then wt i else 0) +
         (wt i * zEnt bg s X i j - 3 * bg.cv * (if i = j then wt i else 0)) := by
     funext i j; ring
@@ -363,13 +363,13 @@ theorem re_inner_zero_order_le (bg : Background) (s : ℝ) (X : R3) (v : St5) :
     smul_apply, inner_smul_left, Complex.conj_ofReal,
     RCLike.re_to_complex, Complex.re_ofReal_mul, ← RCLike.re_to_complex, re_inner_Dm]
   have := abs_re_inner_matOf_le (c := zErr bg s X)
-    (M := fun i j => wt i * zEnt bg s X i j - 3 * bg.cv * (if i = j then wt i else 0))
-    (fun i j => Finset.single_le_sum (f := fun j => |wt i * zEnt bg s X i j -
-        3 * bg.cv * (if i = j then wt i else 0)|) (fun _ _ => abs_nonneg _) (Finset.mem_univ j)
-      |>.trans (Finset.single_le_sum (f := fun i => ∑ j, |wt i * zEnt bg s X i j -
-        3 * bg.cv * (if i = j then wt i else 0)|) (fun _ _ => Finset.sum_nonneg fun _ _ =>
+    (M := fun i j ↦ wt i * zEnt bg s X i j - 3 * bg.cv * (if i = j then wt i else 0))
+    (fun i j ↦ Finset.single_le_sum (f := fun j ↦ |wt i * zEnt bg s X i j -
+        3 * bg.cv * (if i = j then wt i else 0)|) (fun _ _ ↦ abs_nonneg _) (Finset.mem_univ j)
+      |>.trans (Finset.single_le_sum (f := fun i ↦ ∑ j, |wt i * zEnt bg s X i j -
+        3 * bg.cv * (if i = j then wt i else 0)|) (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
           abs_nonneg _) (Finset.mem_univ i))) v
-  linarith [le_abs_self (RCLike.re ⟪matOf (fun i j => wt i * zEnt bg s X i j -
+  linarith [le_abs_self (RCLike.re ⟪matOf (fun i j ↦ wt i * zEnt bg s X i j -
     3 * bg.cv * (if i = j then wt i else 0)) v, v⟫_ℂ)]
 
 
@@ -399,7 +399,7 @@ def errFun (bg : Background) (s η : ℝ) (X : R3) : ℝ :=
       ∑ k : Fin 3, |η * X k / (2 * (1 + ‖X‖ ^ 2))| * |bg.Cs s X| + zErr bg s X)
 
 theorem zErr_nonneg (bg : Background) (s : ℝ) (X : R3) : 0 ≤ zErr bg s X :=
-  Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
+  Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
 
 section SDbound2
 
@@ -418,7 +418,7 @@ theorem re_inner_divA (X : R3) (v : St5) :
       wNormSq v + fderiv ℝ (bg.Cs s) X (e3 k) * RCLike.re ⟪Sm k v, v⟫_ℂ) := by
   simp only [HyperbolicEquations.SymmetricSystem.divA, sum_apply,
     sum_inner, map_sum]
-  refine Finset.sum_congr rfl fun k _ => ?_
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [fderiv_SDA h, fderiv_aFun bg h.Ub]
   rw [add_apply, smul_apply, smul_apply, inner_add_left, map_add, re_inner_ofReal_smul,
     re_inner_ofReal_smul, re_inner_Dm]
@@ -435,25 +435,25 @@ theorem re_inner_N_le (η : ℝ) (X : R3) (v : St5) :
   set Vn := ‖v‖ ^ 2
   have hVW : Vn ≤ Wn := norm_sq_le_wNormSq v
   have hV0 : 0 ≤ Vn := sq_nonneg _
-  set r : Fin 3 → ℝ := fun k => η * X k / (2 * J) with hr
+  set r : Fin 3 → ℝ := fun k ↦ η * X k / (2 * J) with hr
   have hB : (HyperbolicEquations.WeightedL2.wSys (SD h) (good_bracket_rpow η)).B X =
-      -matOf (fun i j => wt i * zEnt bg s X i j) -
+      -matOf (fun i j ↦ wt i * zEnt bg s X i j) -
         ∑ k, r k • (SD h).A k X := by
-    change (SD h).B X - ∑ k, (HyperbolicEquations.WeightedL2.pdw (fun Y : R3 => bracket Y ^ η) k X /
+    change (SD h).B X - ∑ k, (HyperbolicEquations.WeightedL2.pdw (fun Y : R3 ↦ bracket Y ^ η) k X /
       (2 * bracket X ^ η)) • (SD h).A k X = _
     simp only [pdw_bracket, r, J]
     rfl
   have expand : RCLike.re ⟪((1 / 2 : ℂ) • (SD h).divA X -
       (HyperbolicEquations.WeightedL2.wSys (SD h) (good_bracket_rpow η)).B X) v, v⟫_ℂ =
       1 / 2 * RCLike.re ⟪(SD h).divA X v, v⟫_ℂ +
-        RCLike.re ⟪matOf (fun i j => wt i * zEnt bg s X i j) v, v⟫_ℂ +
+        RCLike.re ⟪matOf (fun i j ↦ wt i * zEnt bg s X i j) v, v⟫_ℂ +
         ∑ k, r k * RCLike.re ⟪(SD h).A k X v, v⟫_ℂ := by
     rw [hB]
     simp only [sub_apply, smul_apply, neg_apply, sum_apply,
       inner_sub_left, inner_smul_left, sum_inner, map_sub, map_sum,
       inner_neg_left, map_neg]
     have e2 : ∀ x, RCLike.re ⟪r x • (SD h).A x X v, v⟫_ℂ =
-        r x * RCLike.re ⟪(SD h).A x X v, v⟫_ℂ := fun x => by
+        r x * RCLike.re ⟪(SD h).A x X v, v⟫_ℂ := fun x ↦ by
       rw [← Complex.coe_smul, re_inner_ofReal_smul]
     have e1 : (starRingEnd ℂ) (1 / 2) = ((1 / 2 : ℝ) : ℂ) := by
       rw [show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by push_cast; ring, Complex.conj_ofReal]
@@ -467,27 +467,27 @@ theorem re_inner_N_le (η : ℝ) (X : R3) (v : St5) :
   rw [expand, re_inner_divA h]
   simp only [re_inner_SDA h]
   have hZ := re_inner_zero_order_le bg s X v
-  set Sk : Fin 3 → ℝ := fun k => RCLike.re ⟪Sm k v, v⟫_ℂ with hSk
-  have hS : ∀ k, |Sk k| ≤ 25 * Vn := fun k => abs_re_inner_Sm_le k v
+  set Sk : Fin 3 → ℝ := fun k ↦ RCLike.re ⟪Sm k v, v⟫_ℂ with hSk
+  have hS : ∀ k, |Sk k| ≤ 25 * Vn := fun k ↦ abs_re_inner_Sm_le k v
   have hsum1 : ∑ k : Fin 3, fderiv ℝ (bg.Cs s) X (e3 k) * Sk k ≤
       (∑ k : Fin 3, |fderiv ℝ (bg.Cs s) X (e3 k)|) * (25 * Vn) := by
     rw [Finset.sum_mul]
-    refine Finset.sum_le_sum fun k _ => (le_abs_self _).trans ?_
+    refine Finset.sum_le_sum fun k _ ↦ (le_abs_self _).trans ?_
     rw [abs_mul]
     exact mul_le_mul_of_nonneg_left (hS k) (abs_nonneg _)
   have hsum2 : ∑ k : Fin 3, r k * (bg.Cs s X * Sk k) ≤
       (∑ k : Fin 3, |η * X k / (2 * (1 + ‖X‖ ^ 2))| * |bg.Cs s X|) * (25 * Vn) := by
     rw [Finset.sum_mul]
-    refine Finset.sum_le_sum fun k _ => (le_abs_self _).trans ?_
+    refine Finset.sum_le_sum fun k _ ↦ (le_abs_self _).trans ?_
     rw [abs_mul, abs_mul, ← mul_assoc]
     exact mul_le_mul_of_nonneg_left (hS k) (by positivity)
   have hdiv : div3 bg.Ub X = ∑ k : Fin 3, fderiv ℝ bg.Ub X (e3 k) k := rfl
   have hnorm : ‖X‖ ^ 2 = ∑ k : Fin 3, X k * X k := by
     rw [EuclideanSpace.norm_sq_eq]
-    exact Finset.sum_congr rfl fun k _ => by rw [Real.norm_eq_abs, sq_abs, sq]
+    exact Finset.sum_congr rfl fun k _ ↦ by rw [Real.norm_eq_abs, sq_abs, sq]
   have hinner : inner ℝ X (bg.Ub X) = ∑ k : Fin 3, X k * bg.Ub X k := by
     simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial]
-    exact Finset.sum_congr rfl fun k _ => by ring
+    exact Finset.sum_congr rfl fun k _ ↦ by ring
   set T1 := 1 / 2 * div3 bg.Ub X - η * bg.cx / (2 * J) + η * inner ℝ X (bg.Ub X) / (2 * J)
   have hA : ∑ k : Fin 3, (1 / 2 * ((bg.cx + fderiv ℝ bg.Ub X (e3 k) k) * Wn) +
       r k * (aFun bg k X * Wn)) = (bg.cx / 2 * (η + 3) + T1) * Wn := by
@@ -513,9 +513,9 @@ theorem re_inner_N_le (η : ℝ) (X : R3) (v : St5) :
     linarith
   have hT1W := mul_le_mul_of_nonneg_right hT1 hW0
   have hK1 : 0 ≤ ∑ k : Fin 3, |fderiv ℝ (bg.Cs s) X (e3 k)| :=
-    Finset.sum_nonneg fun _ _ => abs_nonneg _
+    Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
   have hK2 : 0 ≤ ∑ k : Fin 3, |η * X k / (2 * (1 + ‖X‖ ^ 2))| * |bg.Cs s X| :=
-    Finset.sum_nonneg fun _ _ => by positivity
+    Finset.sum_nonneg fun _ _ ↦ by positivity
   have hz := zErr_nonneg bg s X
   have hVW1 := mul_le_mul_of_nonneg_left hVW (a := 1 / 2 * ∑ k : Fin 3,
     |fderiv ℝ (bg.Cs s) X (e3 k)| + ∑ k : Fin 3, |η * X k / (2 * (1 + ‖X‖ ^ 2))| *
@@ -524,12 +524,12 @@ theorem re_inner_N_le (η : ℝ) (X : R3) (v : St5) :
   calc _ = ∑ k : Fin 3, (1 / 2 * ((bg.cx + fderiv ℝ bg.Ub X (e3 k) k) * Wn) +
           r k * (aFun bg k X * Wn)) + 1 / 2 * ∑ k : Fin 3, fderiv ℝ (bg.Cs s) X (e3 k) * Sk k +
           ∑ k : Fin 3, r k * (bg.Cs s X * Sk k) +
-          RCLike.re ⟪matOf (fun i j => wt i * zEnt bg s X i j) v, v⟫_ℂ := by
+          RCLike.re ⟪matOf (fun i j ↦ wt i * zEnt bg s X i j) v, v⟫_ℂ := by
         simp only [Fin.sum_univ_three, Sk, Wn]
         ring
     _ ≤ _ := by
         rw [hA]
-        have hZ' : RCLike.re ⟪matOf (fun i j => wt i * zEnt bg s X i j) v, v⟫_ℂ ≤
+        have hZ' : RCLike.re ⟪matOf (fun i j ↦ wt i * zEnt bg s X i j) v, v⟫_ℂ ≤
           3 * bg.cv * Wn + 25 * zErr bg s X * Vn := hZ
         nlinarith [hsum1, hsum2, hZ', hT1W, hVW1]
 
@@ -539,7 +539,7 @@ end SDbound2
 
 theorem hasCompactSupport_of_zero {f : R3 → ℝ} {W : R3 → St5} (hW : HasCompactSupport W)
     (h : ∀ X, W X = 0 → f X = 0) : HasCompactSupport f :=
-  hW.mono fun X hX hW0 => hX (h X hW0)
+  hW.mono fun X hX hW0 ↦ hX (h X hW0)
 
 /-- **Weighted `L²` estimate** (4.16) for `opE`, with the error controlled by any continuous
 majorant `E` of `errFun`. -/
@@ -550,21 +550,21 @@ theorem re_l2Inner_opE_le {bg : Background} {s : ℝ} (h : CoeffSmooth bg s) (η
       ∫ X, (3 * bg.cv + bg.cx / 2 * (η + 3) + E X) * bracket X ^ η * wNormSq (W X) := by
   rw [re_l2Inner_opE_eq h η hW]
   set S := HyperbolicEquations.WeightedL2.wSys (SD h) (good_bracket_rpow η)
-  have hcA : Continuous fun X => (SD h).divA X := by
+  have hcA : Continuous fun X ↦ (SD h).divA X := by
     unfold HyperbolicEquations.SymmetricSystem.divA
-    exact continuous_finsetSum _ fun k _ =>
+    exact continuous_finsetSum _ fun k _ ↦
       (((SD h).contDiff_A k).continuous_fderiv (by simp)).clm_apply continuous_const
-  have hcB : Continuous fun X => S.B X := S.contDiff_B.continuous
-  have hcN : Continuous fun X => (1 / 2 : ℂ) • (SD h).divA X - S.B X :=
+  have hcB : Continuous fun X ↦ S.B X := S.contDiff_B.continuous
+  have hcN : Continuous fun X ↦ (1 / 2 : ℂ) • (SD h).divA X - S.B X :=
     (hcA.const_smul (1 / 2 : ℂ)).sub hcB
   have hcW := hW.1.continuous
   have hj := continuous_bracket_rpow (E := R3) η
-  refine integral_mono ?_ ?_ fun X => ?_
+  refine integral_mono ?_ ?_ fun X ↦ ?_
   · refine Continuous.integrable_of_hasCompactSupport (hj.mul (RCLike.continuous_re.comp
-      ((hcN.clm_apply hcW).inner hcW))) (hasCompactSupport_of_zero hW.2 fun X h0 => ?_)
+      ((hcN.clm_apply hcW).inner hcW))) (hasCompactSupport_of_zero hW.2 fun X h0 ↦ ?_)
     simp [h0]
   · refine Continuous.integrable_of_hasCompactSupport (((continuous_const.add hE).mul hj).mul
-      (by unfold wNormSq; fun_prop)) (hasCompactSupport_of_zero hW.2 fun X h0 => ?_)
+      (by unfold wNormSq; fun_prop)) (hasCompactSupport_of_zero hW.2 fun X h0 ↦ ?_)
     simp [h0, wNormSq]
   · have hp : 0 ≤ bracket X ^ η := (Real.rpow_pos_of_pos (bracket_pos X) η).le
     have h1 := re_inner_N_le h η X (W X)
@@ -588,16 +588,16 @@ theorem abs_zMat_sub_le (gU : Fin 3 → Fin 3 → ℝ) (divU EC : ℝ) (dCs dC :
     (ratio : ℝ) (EU : Fin 3 → ℝ) (cv : ℝ) (i j : Fin 5) :
     |zMat gU divU EC dCs dC ratio EU cv i j - (if i = j then 3 * cv else 0)| ≤
       zSize gU divU EC dCs dC ratio EU := by
-  have hg : ∀ a b, |gU a b| ≤ ∑ a, ∑ b, |gU a b| := fun a b =>
-    (Finset.single_le_sum (f := fun b => |gU a b|) (fun _ _ => abs_nonneg _)
-      (Finset.mem_univ b)).trans (Finset.single_le_sum (f := fun a => ∑ b, |gU a b|)
-        (fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _) (Finset.mem_univ a))
-  have hs : ∀ (f : Fin 3 → ℝ) a, |f a| ≤ ∑ a, |f a| := fun f a =>
-    Finset.single_le_sum (f := fun a => |f a|) (fun _ _ => abs_nonneg _) (Finset.mem_univ a)
-  have n1 : 0 ≤ ∑ a, ∑ b, |gU a b| := Finset.sum_nonneg fun _ _ =>
-    Finset.sum_nonneg fun _ _ => abs_nonneg _
-  have n2 : ∀ f : Fin 3 → ℝ, 0 ≤ ∑ a, |f a| := fun f => Finset.sum_nonneg fun _ _ => abs_nonneg _
-  have hr : ∀ a, |ratio * dC a| ≤ |ratio| * ∑ a, |dC a| := fun a => by
+  have hg : ∀ a b, |gU a b| ≤ ∑ a, ∑ b, |gU a b| := fun a b ↦
+    (Finset.single_le_sum (f := fun b ↦ |gU a b|) (fun _ _ ↦ abs_nonneg _)
+      (Finset.mem_univ b)).trans (Finset.single_le_sum (f := fun a ↦ ∑ b, |gU a b|)
+        (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) (Finset.mem_univ a))
+  have hs : ∀ (f : Fin 3 → ℝ) a, |f a| ≤ ∑ a, |f a| := fun f a ↦
+    Finset.single_le_sum (f := fun a ↦ |f a|) (fun _ _ ↦ abs_nonneg _) (Finset.mem_univ a)
+  have n1 : 0 ≤ ∑ a, ∑ b, |gU a b| := Finset.sum_nonneg fun _ _ ↦
+    Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+  have n2 : ∀ f : Fin 3 → ℝ, 0 ≤ ∑ a, |f a| := fun f ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+  have hr : ∀ a, |ratio * dC a| ≤ |ratio| * ∑ a, |dC a| := fun a ↦ by
     rw [abs_mul]; exact mul_le_mul_of_nonneg_left (hs dC a) (abs_nonneg _)
   have hra := abs_nonneg ratio
   have hd := abs_nonneg divU
@@ -614,7 +614,7 @@ theorem abs_zMat_sub_le (gU : Fin 3 → Fin 3 → ℝ) (divU EC : ℝ) (dCs dC :
     · have := hg ⟨i, hi⟩ ⟨j, hj⟩
       rw [abs_le]
       constructor <;> nlinarith [abs_le.1 (le_refl |gU ⟨i, hi⟩ ⟨j, hj⟩|), n2 dCs, n2 EU]
-  · have hij : i ≠ j := fun h => hj (h ▸ hi)
+  · have hij : i ≠ j := fun h ↦ hj (h ▸ hi)
     simp only [hij, if_false, sub_zero]
     by_cases hj3 : j = 3 <;> simp only [hj3, if_true, if_false]
     · have := hs dCs ⟨i, hi⟩
@@ -625,7 +625,7 @@ theorem abs_zMat_sub_le (gU : Fin 3 → Fin 3 → ℝ) (divU EC : ℝ) (dCs dC :
     · have := hr ⟨i, hi⟩
       rw [abs_le]
       constructor <;> nlinarith [abs_le.1 (le_refl |ratio * dC ⟨i, hi⟩|), n2 EU, n2 dCs]
-  · have hij : i ≠ j := fun h => hi (h ▸ hj)
+  · have hij : i ≠ j := fun h ↦ hi (h ▸ hj)
     simp only [hij, if_false, sub_zero]
     by_cases hi3 : i = 3 <;> simp only [hi3, if_true, if_false]
     · have := hs dCs ⟨j, hj⟩
@@ -642,7 +642,7 @@ theorem abs_zMat_sub_le (gU : Fin 3 → Fin 3 → ℝ) (divU EC : ℝ) (dCs dC :
       rw [abs_le]
       constructor <;> nlinarith [abs_le.1 (le_refl |divU|), abs_le.1 (le_refl |EC|), n2 dCs, n2 EU]
     · subst hi3
-      have hne : (3 : Fin 5) = j ↔ False := ⟨fun h => hj3 h.symm, False.elim⟩
+      have hne : (3 : Fin 5) = j ↔ False := ⟨fun h ↦ hj3 h.symm, False.elim⟩
       simp only [hj3, hne, if_true, if_false, sub_zero, abs_zero]
       nlinarith [n2 dCs, n2 EU]
     · have hne : i ≠ j := by rw [hj3]; exact hi3
@@ -651,27 +651,27 @@ theorem abs_zMat_sub_le (gU : Fin 3 → Fin 3 → ℝ) (divU EC : ℝ) (dCs dC :
       constructor <;> nlinarith [abs_le.1 (le_refl |EC|), n2 dCs, n2 EU]
     · have heq : i = j := by
         apply Fin.ext
-        have h1 : (i : ℕ) ≠ 3 := fun h => hi3 (Fin.ext h)
-        have h2 : (j : ℕ) ≠ 3 := fun h => hj3 (Fin.ext h)
+        have h1 : (i : ℕ) ≠ 3 := fun h ↦ hi3 (Fin.ext h)
+        have h2 : (j : ℕ) ≠ 3 := fun h ↦ hj3 (Fin.ext h)
         omega
       simp only [hj3, heq, if_true, if_false]
       rw [abs_le]
       constructor <;> nlinarith [abs_le.1 (le_refl |divU|), n2 dCs, n2 EU]
 
 theorem zErr_le (bg : Background) (s : ℝ) (X : R3) :
-    zErr bg s X ≤ 25 * (3 / 2 * zSize (fun i j => fderiv ℝ bg.Ub X (e3 j) i) (div3 bg.Ub X)
-      (bg.EC s X) (fun i => fderiv ℝ (bg.Cs s) X (e3 i)) (fun i => fderiv ℝ bg.C X (e3 i))
-      (bg.C X / bg.Cs s X) (fun i => bg.EU s X i)) := by
+    zErr bg s X ≤ 25 * (3 / 2 * zSize (fun i j ↦ fderiv ℝ bg.Ub X (e3 j) i) (div3 bg.Ub X)
+      (bg.EC s X) (fun i ↦ fderiv ℝ (bg.Cs s) X (e3 i)) (fun i ↦ fderiv ℝ bg.C X (e3 i))
+      (bg.C X / bg.Cs s X) (fun i ↦ bg.EU s X i)) := by
   unfold zErr
-  refine sum_abs_le_of_le fun i j => ?_
+  refine sum_abs_le_of_le fun i j ↦ ?_
   have hw : 0 < wt i := wt_pos i
   have hw' : wt i ≤ 3 / 2 := by unfold wt; split_ifs <;> norm_num
   rw [show wt i * zEnt bg s X i j - 3 * bg.cv * (if i = j then wt i else 0) =
       wt i * (zEnt bg s X i j - (if i = j then 3 * bg.cv else 0)) by split_ifs <;> ring,
     abs_mul, abs_of_pos hw]
-  have h1 := abs_zMat_sub_le (fun i j => fderiv ℝ bg.Ub X (e3 j) i) (div3 bg.Ub X) (bg.EC s X)
-    (fun i => fderiv ℝ (bg.Cs s) X (e3 i)) (fun i => fderiv ℝ bg.C X (e3 i))
-    (bg.C X / bg.Cs s X) (fun i => bg.EU s X i) bg.cv i j
+  have h1 := abs_zMat_sub_le (fun i j ↦ fderiv ℝ bg.Ub X (e3 j) i) (div3 bg.Ub X) (bg.EC s X)
+    (fun i ↦ fderiv ℝ (bg.Cs s) X (e3 i)) (fun i ↦ fderiv ℝ bg.C X (e3 i))
+    (bg.C X / bg.Cs s X) (fun i ↦ bg.EU s X i) bg.cv i j
   have h0 := (abs_nonneg _).trans h1
   exact (mul_le_mul_of_nonneg_left h1 hw.le).trans (mul_le_mul_of_nonneg_right hw' h0)
 
@@ -690,7 +690,7 @@ theorem abs_fderiv_scalar_le {f : R3 → ℝ} (X : R3) (k : Fin 3) :
 theorem abs_div3_le {f : R3 → R3} (X : R3) : |div3 f X| ≤ 3 * ‖fderiv ℝ f X‖ := by
   unfold div3
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-  refine (Finset.sum_le_sum fun k _ => abs_fderiv_vec_le (f := f) X k k).trans ?_
+  refine (Finset.sum_le_sum fun k _ ↦ abs_fderiv_vec_le (f := f) X k k).trans ?_
   simp
 
 /-- The constant of `errFun_le`. -/
@@ -742,12 +742,12 @@ theorem errFun_le (bg : Background) (s η : ℝ) (X : R3) {r K Kη ρ : ℝ} (hr
     have := mul_le_mul hKη hi (abs_nonneg _) hKη0
     nlinarith
   have t4 : ∑ k : Fin 3, |fderiv ℝ (bg.Cs s) X (e3 k)| ≤ 3 * (K * G) := by
-    refine (Finset.sum_le_sum fun k _ => (abs_fderiv_scalar_le X k).trans hCs1).trans ?_
+    refine (Finset.sum_le_sum fun k _ ↦ (abs_fderiv_scalar_le X k).trans hCs1).trans ?_
     simp
   have t5 : ∑ k : Fin 3, |η * X k / (2 * (1 + ‖X‖ ^ 2))| * |bg.Cs s X| ≤
       3 * (0.5 * Kη * (K * G + ρ * j ^ (-1 : ℝ))) := by
-    refine (Finset.sum_le_sum (g := fun _ => 0.5 * Kη * (K * G + ρ * j ^ (-1 : ℝ)))
-      fun k _ => ?_).trans (by simp)
+    refine (Finset.sum_le_sum (g := fun _ ↦ 0.5 * Kη * (K * G + ρ * j ^ (-1 : ℝ)))
+      fun k _ ↦ ?_).trans (by simp)
     rw [hJ, abs_div, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 * j ^ 2), hI]
     have hXk : |X k| ≤ j := (by simpa using PiLp.norm_apply_le X k : |X k| ≤ ‖X‖).trans hX
     have hc : |bg.Cs s X| ≤ K * (j * G) + ρ := h1r ▸ hCs0
@@ -764,16 +764,16 @@ theorem errFun_le (bg : Background) (s η : ℝ) (X : R3) {r K Kη ρ : ℝ} (hr
     unfold zSize
     have a1 := abs_div3_le (f := bg.Ub) X
     have a2 : ∑ a : Fin 3, ∑ b : Fin 3, |fderiv ℝ bg.Ub X (e3 b) a| ≤ 9 * (K * G) := by
-      refine (Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun b _ =>
+      refine (Finset.sum_le_sum fun a _ ↦ Finset.sum_le_sum fun b _ ↦
         (abs_fderiv_vec_le X b a).trans hU1).trans ?_
       simp; ring_nf; rfl
     have a3 : ∑ a : Fin 3, |fderiv ℝ bg.C X (e3 a)| ≤ 3 * (K * G) :=
-      (Finset.sum_le_sum fun k _ => (abs_fderiv_scalar_le X k).trans hC1).trans (by simp)
+      (Finset.sum_le_sum fun k _ ↦ (abs_fderiv_scalar_le X k).trans hC1).trans (by simp)
     have a4 : ∑ a : Fin 3, |bg.EU s X a| ≤ 3 * (K * G) :=
-      (Finset.sum_le_sum fun k _ => (by simpa using PiLp.norm_apply_le (bg.EU s X) k :
+      (Finset.sum_le_sum fun k _ ↦ (by simpa using PiLp.norm_apply_le (bg.EU s X) k :
         |bg.EU s X k| ≤ ‖bg.EU s X‖).trans hEU).trans (by simp)
     have a5 : |bg.C X / bg.Cs s X| * ∑ a : Fin 3, |fderiv ℝ bg.C X (e3 a)| ≤ K * (3 * (K * G)) :=
-      mul_le_mul hrat a3 (Finset.sum_nonneg fun _ _ => abs_nonneg _) hK
+      mul_le_mul hrat a3 (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) hK
     nlinarith
   unfold errFun errConst
   have hKG := mul_nonneg hK hG0

@@ -62,18 +62,18 @@ variable {n : ℕ}
 /-- `‖A (e_{s 0}, …, e_{s (j-1)})‖ ≤ |A|_Frob`. -/
 theorem norm_apply_single_le_norm_toFrobenius
     (A : EuclideanSpace ℝ (Fin n) [×j]→L[ℝ] F) (s : Fin j → Fin n) :
-    ‖A fun m => EuclideanSpace.single (s m) 1‖ ≤ ‖FrobeniusMultilinear.toFrobenius A‖ := by
+    ‖A fun m ↦ EuclideanSpace.single (s m) 1‖ ≤ ‖FrobeniusMultilinear.toFrobenius A‖ := by
   simpa using FrobeniusMultilinear.norm_ofFrobenius_apply_le (FrobeniusMultilinear.toFrobenius A)
-    fun m => EuclideanSpace.single (s m) (1 : ℝ)
+    fun m ↦ EuclideanSpace.single (s m) (1 : ℝ)
 
 /-- The operator norm is at most the `ℓ¹` norm of the values on tuples of basis vectors. -/
 theorem norm_le_sum_norm_apply_single (A : EuclideanSpace ℝ (Fin n) [×j]→L[ℝ] F) :
-    ‖A‖ ≤ ∑ s : Fin j → Fin n, ‖A fun m => EuclideanSpace.single (s m) 1‖ := by
-  refine ContinuousMultilinearMap.opNorm_le_bound (sum_nonneg fun _ _ => norm_nonneg _)
-    fun v => ?_
+    ‖A‖ ≤ ∑ s : Fin j → Fin n, ‖A fun m ↦ EuclideanSpace.single (s m) 1‖ := by
+  refine ContinuousMultilinearMap.opNorm_le_bound (sum_nonneg fun _ _ ↦ norm_nonneg _)
+    fun v ↦ ?_
   set b := EuclideanSpace.basisFun (Fin n) ℝ
   rw [continuousMultilinearMap_apply_eq_sum b A v, sum_mul]
-  refine (norm_sum_le _ _).trans (sum_le_sum fun s _ => ?_)
+  refine (norm_sum_le _ _).trans (sum_le_sum fun s _ ↦ ?_)
   rw [norm_smul, Real.norm_eq_abs, abs_prod, mul_comm]
   simp only [b, EuclideanSpace.basisFun_apply]
   gcongr with m
@@ -84,7 +84,7 @@ theorem norm_le_sum_norm_apply_single (A : EuclideanSpace ℝ (Fin n) [×j]→L[
 /-- `|A|_Frob ≤ √(nʲ) Σ_s ‖A (e_s)‖`, for values in any normed space. -/
 theorem norm_toFrobenius_le_sum_norm_apply_single (A : EuclideanSpace ℝ (Fin n) [×j]→L[ℝ] F) :
     ‖FrobeniusMultilinear.toFrobenius A‖ ≤
-      √((n : ℝ) ^ j) * ∑ s : Fin j → Fin n, ‖A fun m => EuclideanSpace.single (s m) 1‖ := by
+      √((n : ℝ) ^ j) * ∑ s : Fin j → Fin n, ‖A fun m ↦ EuclideanSpace.single (s m) 1‖ := by
   refine (FrobeniusMultilinear.norm_toFrobenius_le A).trans ?_
   rw [finrank_euclideanSpace_fin]
   gcongr
@@ -95,7 +95,7 @@ over all ordered tuples of coordinate directions. -/
 theorem norm_toFrobenius_sq_eq_sum_norm_apply_single {G : Type*} [NormedAddCommGroup G]
     [InnerProductSpace ℝ G] (A : EuclideanSpace ℝ (Fin n) [×j]→L[ℝ] G) :
     ‖FrobeniusMultilinear.toFrobenius A‖ ^ 2 =
-      ∑ s : Fin j → Fin n, ‖A fun m => EuclideanSpace.single (s m) 1‖ ^ 2 := by
+      ∑ s : Fin j → Fin n, ‖A fun m ↦ EuclideanSpace.single (s m) 1‖ ^ 2 := by
   simpa using FrobeniusMultilinear.norm_sq_eq_sum (EuclideanSpace.basisFun (Fin n) ℝ)
     (FrobeniusMultilinear.toFrobenius A)
 
@@ -108,18 +108,18 @@ theorem MemWkp.ae_norm_toFrobenius_sq_eq_sum_multinomial {G : Type*} [NormedAddC
     ∀ᵐ x ∂μ.restrict Ω, ‖FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω j u x)‖ ^ 2 =
       ∑ α ∈ piAntidiag univ j, (Nat.multinomial univ α : ℝ) * ‖weakPartialDeriv μ Ω α u x‖ ^ 2 := by
   have : ∀ᵐ x ∂μ.restrict Ω, ∀ s : Fin j → Fin n, weakPartialDeriv μ Ω (multiIndexOf s) u x =
-      weakIteratedFDeriv μ Ω j u x fun m => EuclideanSpace.single (s m) 1 :=
-    ae_all_iff.2 fun s => h.weakPartialDeriv_ae_eq s rfl hj
+      weakIteratedFDeriv μ Ω j u x fun m ↦ EuclideanSpace.single (s m) 1 :=
+    ae_all_iff.2 fun s ↦ h.weakPartialDeriv_ae_eq s rfl hj
   filter_upwards [this] with x hx
   rw [norm_toFrobenius_sq_eq_sum_norm_apply_single]
   simp_rw [← hx]
-  exact sum_comp_multiIndexOf fun α => ‖weakPartialDeriv μ Ω α u x‖ ^ 2
+  exact sum_comp_multiIndexOf fun α ↦ ‖weakPartialDeriv μ Ω α u x‖ ^ 2
 
 private theorem sum_norm_apply_single_rpow_le (A : EuclideanSpace ℝ (Fin n) [×j]→L[ℝ] F)
     {q : ℝ} (hq : 0 ≤ q) :
-    ∑ s : Fin j → Fin n, ‖A fun m => EuclideanSpace.single (s m) 1‖ ^ q ≤
+    ∑ s : Fin j → Fin n, ‖A fun m ↦ EuclideanSpace.single (s m) 1‖ ^ q ≤
       (n : ℝ) ^ j * ‖FrobeniusMultilinear.toFrobenius A‖ ^ q := by
-  calc ∑ s : Fin j → Fin n, ‖A fun m => EuclideanSpace.single (s m) 1‖ ^ q
+  calc ∑ s : Fin j → Fin n, ‖A fun m ↦ EuclideanSpace.single (s m) 1‖ ^ q
       ≤ ∑ _s : Fin j → Fin n, ‖FrobeniusMultilinear.toFrobenius A‖ ^ q := by
         gcongr with s
         exact norm_apply_single_le_norm_toFrobenius A s
@@ -128,23 +128,23 @@ private theorem sum_norm_apply_single_rpow_le (A : EuclideanSpace ℝ (Fin n) [�
 private theorem norm_toFrobenius_rpow_le (A : EuclideanSpace ℝ (Fin n) [×j]→L[ℝ] F) {q : ℝ}
     (hq : 1 ≤ q) :
     ‖FrobeniusMultilinear.toFrobenius A‖ ^ q ≤ ((n : ℝ) ^ j) ^ (q / 2) * ((n : ℝ) ^ j) ^ (q - 1) *
-      ∑ s : Fin j → Fin n, ‖A fun m => EuclideanSpace.single (s m) 1‖ ^ q := by
+      ∑ s : Fin j → Fin n, ‖A fun m ↦ EuclideanSpace.single (s m) 1‖ ^ q := by
   have h0 : (0 : ℝ) ≤ (n : ℝ) ^ j := by positivity
   calc ‖FrobeniusMultilinear.toFrobenius A‖ ^ q
-      ≤ (√((n : ℝ) ^ j) * ∑ s : Fin j → Fin n, ‖A fun m => EuclideanSpace.single (s m) 1‖) ^ q :=
+      ≤ (√((n : ℝ) ^ j) * ∑ s : Fin j → Fin n, ‖A fun m ↦ EuclideanSpace.single (s m) 1‖) ^ q :=
         Real.rpow_le_rpow (norm_nonneg _) (norm_toFrobenius_le_sum_norm_apply_single A)
           (by linarith)
     _ = ((n : ℝ) ^ j) ^ (q / 2) *
-          (∑ s : Fin j → Fin n, ‖A fun m => EuclideanSpace.single (s m) 1‖) ^ q := by
-        rw [Real.mul_rpow (Real.sqrt_nonneg _) (sum_nonneg fun _ _ => norm_nonneg _),
+          (∑ s : Fin j → Fin n, ‖A fun m ↦ EuclideanSpace.single (s m) 1‖) ^ q := by
+        rw [Real.mul_rpow (Real.sqrt_nonneg _) (sum_nonneg fun _ _ ↦ norm_nonneg _),
           Real.sqrt_eq_rpow, ← Real.rpow_mul h0]
         ring_nf
     _ ≤ ((n : ℝ) ^ j) ^ (q / 2) * (((n : ℝ) ^ j) ^ (q - 1) *
-          ∑ s : Fin j → Fin n, ‖A fun m => EuclideanSpace.single (s m) 1‖ ^ q) := by
+          ∑ s : Fin j → Fin n, ‖A fun m ↦ EuclideanSpace.single (s m) 1‖ ^ q) := by
         gcongr
         simpa using Real.rpow_sum_le_const_mul_sum_rpow_of_nonneg (s := univ)
-          (f := fun s : Fin j → Fin n => ‖A fun m => EuclideanSpace.single (s m) 1‖) hq
-          (fun _ _ => norm_nonneg _)
+          (f := fun s : Fin j → Fin n ↦ ‖A fun m ↦ EuclideanSpace.single (s m) 1‖) hq
+          (fun _ _ ↦ norm_nonneg _)
     _ = _ := by ring
 
 /-- **The norm of a linear form on `ℝⁿ` in coordinates**: `‖ℓ‖² = Σᵢ ℓ(eᵢ)²`, the squared Euclidean
@@ -167,7 +167,7 @@ theorem norm_le_sqrt_mul_of_forall_abs_apply_single_le (ℓ : EuclideanSpace ℝ
   have hM : 0 ≤ M := (abs_nonneg _).trans (h ⟨0, hn⟩)
   rw [← Real.sqrt_sq (norm_nonneg ℓ), norm_sq_eq_sum_sq_apply_single, ← Real.sqrt_sq hM,
     ← Real.sqrt_mul (Nat.cast_nonneg n)]
-  refine Real.sqrt_le_sqrt ((sum_le_sum fun i _ => ?_).trans_eq
+  refine Real.sqrt_le_sqrt ((sum_le_sum fun i _ ↦ ?_).trans_eq
     (by rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]))
   exact (sq_abs _).symm.trans_le (pow_le_pow_left₀ (abs_nonneg _) (h i) 2)
 end Pointwise
@@ -182,12 +182,12 @@ variable {n : ℕ} {μ : Measure (EuclideanSpace ℝ (Fin n))} {Ω : Opens (Eucl
 /-- `Σ_s ‖∂_s u‖ₚ^q = Σ_{|α| = j} (j!/α!) ‖∂^α u‖ₚ^q` over the tuples `s` of `j ≤ k` directions. -/
 private theorem MemWkp.sum_lpNorm_apply_single_rpow_eq {u : EuclideanSpace ℝ (Fin n) → F}
     (h : MemWkp μ Ω p k u) (hj : j ≤ k) (q : ℝ) :
-    ∑ s : Fin j → Fin n, lpNorm (fun x => weakIteratedFDeriv μ Ω j u x fun m =>
+    ∑ s : Fin j → Fin n, lpNorm (fun x ↦ weakIteratedFDeriv μ Ω j u x fun m ↦
       EuclideanSpace.single (s m) 1) p (μ.restrict Ω) ^ q =
       ∑ α ∈ piAntidiag univ j, (Nat.multinomial univ α : ℝ) *
         lpNorm (weakPartialDeriv μ Ω α u) p (μ.restrict Ω) ^ q := by
   rw [← sum_comp_multiIndexOf]
-  exact sum_congr rfl fun s _ => by rw [lpNorm_congr_ae (h.weakPartialDeriv_ae_eq s rfl hj)]
+  exact sum_congr rfl fun s _ ↦ by rw [lpNorm_congr_ae (h.weakPartialDeriv_ae_eq s rfl hj)]
 
 /-- `1 ≤ |α|!/α! ≤ k!` for `|α| = j ≤ k`. -/
 private theorem one_le_multinomial_le {α : Fin n → ℕ} (hα : α ∈ piAntidiag univ j) (hj : j ≤ k) :
@@ -195,7 +195,7 @@ private theorem one_le_multinomial_le {α : Fin n → ℕ} (hα : α ∈ piAntid
   refine ⟨by exact_mod_cast Nat.multinomial_pos univ α, ?_⟩
   have h := Nat.multinomial_spec univ α
   rw [(mem_piAntidiag.1 hα).1] at h
-  exact_mod_cast (Nat.le_mul_of_pos_left _ (prod_pos fun i _ => Nat.factorial_pos (α i))).trans
+  exact_mod_cast (Nat.le_mul_of_pos_left _ (prod_pos fun i _ ↦ Nat.factorial_pos (α i))).trans
     (h.le.trans (Nat.factorial_le hj))
 
 namespace WkpSpace
@@ -209,31 +209,31 @@ private theorem toReal_ne_zero (hp : p ≠ ∞) : p.toReal ≠ 0 :=
 private theorem norm_rpow_eq_sum_integral (hp : p ≠ ∞) (u : WkpSpace μ Ω p k F) :
     ‖u‖ ^ p.toReal = ∑ j : Fin (k + 1), ∫ x in Ω,
       ‖FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω j u x)‖ ^ p.toReal ∂μ := by
-  rw [norm_eq_sum hp, one_div, Real.rpow_inv_rpow (sum_nonneg fun _ _ => by positivity)
+  rw [norm_eq_sum hp, one_div, Real.rpow_inv_rpow (sum_nonneg fun _ _ ↦ by positivity)
     (toReal_ne_zero hp)]
-  refine sum_congr rfl fun j _ => ?_
+  refine sum_congr rfl fun j _ ↦ ?_
   have hm := u.memLp_toFrobenius_weakIteratedFDeriv (Nat.lt_succ_iff.1 j.2)
   rw [← lpNorm_rpow_eq_integral hm.aestronglyMeasurable (zero_lt_one.trans_le Fact.out).ne' hp, Lp.norm_def,
     eLpNorm_congr_ae (coeFn_derivLp _ _ u), toReal_eLpNorm]
 
 private theorem lpNorm_apply_single_rpow_eq (hp : p ≠ ∞) (u : WkpSpace μ Ω p k F) (j : ℕ)
     (hj : j ≤ k) (s : Fin j → Fin n) :
-    lpNorm (fun x => weakIteratedFDeriv μ Ω j u x fun m => EuclideanSpace.single (s m) 1) p
+    lpNorm (fun x ↦ weakIteratedFDeriv μ Ω j u x fun m ↦ EuclideanSpace.single (s m) 1) p
       (μ.restrict Ω) ^ p.toReal = ∫ x in Ω,
-        ‖weakIteratedFDeriv μ Ω j u x fun m => EuclideanSpace.single (s m) 1‖ ^ p.toReal ∂μ :=
+        ‖weakIteratedFDeriv μ Ω j u x fun m ↦ EuclideanSpace.single (s m) 1‖ ^ p.toReal ∂μ :=
   lpNorm_rpow_eq_integral (memLp_apply_const (u.memWkp.memLp_weakIteratedFDeriv hj) _).aestronglyMeasurable
     (zero_lt_one.trans_le Fact.out).ne' hp
 
 private theorem integrable_norm_apply_single_rpow (hp : p ≠ ∞) (u : WkpSpace μ Ω p k F) (j : ℕ)
     (hj : j ≤ k) (s : Fin j → Fin n) :
-    Integrable (fun x => ‖weakIteratedFDeriv μ Ω j u x fun m => EuclideanSpace.single (s m) 1‖ ^
+    Integrable (fun x ↦ ‖weakIteratedFDeriv μ Ω j u x fun m ↦ EuclideanSpace.single (s m) 1‖ ^
       p.toReal) (μ.restrict Ω) :=
   (memLp_apply_const (u.memWkp.memLp_weakIteratedFDeriv hj) _).integrable_norm_rpow
     (zero_lt_one.trans_le Fact.out).ne' hp
 
 private theorem integrable_norm_toFrobenius_rpow (hp : p ≠ ∞) (u : WkpSpace μ Ω p k F) (j : ℕ)
     (hj : j ≤ k) :
-    Integrable (fun x => ‖FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω j u x)‖ ^
+    Integrable (fun x ↦ ‖FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω j u x)‖ ^
       p.toReal) (μ.restrict Ω) :=
   (u.memLp_toFrobenius_weakIteratedFDeriv hj).integrable_norm_rpow
     (zero_lt_one.trans_le Fact.out).ne' hp
@@ -247,17 +247,17 @@ private theorem pow_le_max_pow (hj : j ≤ k) : (n : ℝ) ^ j ≤ (max (n : ℝ)
 `Σ_{j ≤ k} Σ_{s : Fin j → Fin n} ‖D^j u (e_s)‖ₚᵖ ≤ max(n, 1)ᵏ ‖u‖ᵖ`. -/
 theorem sum_lpNorm_apply_single_rpow_le (hp : p ≠ ∞) (u : WkpSpace μ Ω p k F) :
     ∑ j : Fin (k + 1), ∑ s : Fin j → Fin n,
-      lpNorm (fun x => weakIteratedFDeriv μ Ω j u x fun m => EuclideanSpace.single (s m) 1) p
+      lpNorm (fun x ↦ weakIteratedFDeriv μ Ω j u x fun m ↦ EuclideanSpace.single (s m) 1) p
         (μ.restrict Ω) ^ p.toReal ≤ (max (n : ℝ) 1) ^ k * ‖u‖ ^ p.toReal := by
   rw [norm_rpow_eq_sum_integral hp, mul_sum]
-  refine sum_le_sum fun j _ => ?_
+  refine sum_le_sum fun j _ ↦ ?_
   have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.2
   simp_rw [lpNorm_apply_single_rpow_eq hp u j hj]
-  rw [← integral_finsetSum _ fun s _ => integrable_norm_apply_single_rpow hp u j hj s,
+  rw [← integral_finsetSum _ fun s _ ↦ integrable_norm_apply_single_rpow hp u j hj s,
     ← integral_const_mul]
-  refine integral_mono (integrable_finsetSum _ fun s _ =>
+  refine integral_mono (integrable_finsetSum _ fun s _ ↦
     integrable_norm_apply_single_rpow hp u j hj s)
-    ((integrable_norm_toFrobenius_rpow hp u j hj).const_mul _) fun x => ?_
+    ((integrable_norm_toFrobenius_rpow hp u j hj).const_mul _) fun x ↦ ?_
   refine (sum_norm_apply_single_rpow_le _ ENNReal.toReal_nonneg).trans ?_
   gcongr
   exact pow_le_max_pow hj
@@ -267,20 +267,20 @@ and `K = max(n, 1)ᵏ`, `‖u‖ᵖ ≤ K^{3p/2 - 1} Σ_{j ≤ k} Σ_{s : Fin j 
 theorem norm_rpow_le_sum_lpNorm_apply_single (hp : p ≠ ∞) (u : WkpSpace μ Ω p k F) :
     ‖u‖ ^ p.toReal ≤ ((max (n : ℝ) 1) ^ k) ^ (3 * p.toReal / 2 - 1) *
       ∑ j : Fin (k + 1), ∑ s : Fin j → Fin n,
-        lpNorm (fun x => weakIteratedFDeriv μ Ω j u x fun m => EuclideanSpace.single (s m) 1) p
+        lpNorm (fun x ↦ weakIteratedFDeriv μ Ω j u x fun m ↦ EuclideanSpace.single (s m) 1) p
           (μ.restrict Ω) ^ p.toReal := by
   have hq : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp (Fact.out : 1 ≤ p)
   set K : ℝ := (max (n : ℝ) 1) ^ k
   have hK : 1 ≤ K := one_le_pow₀ (le_max_right _ _)
   rw [norm_rpow_eq_sum_integral hp, mul_sum]
-  refine sum_le_sum fun j _ => ?_
+  refine sum_le_sum fun j _ ↦ ?_
   have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.2
   simp_rw [lpNorm_apply_single_rpow_eq hp u j hj]
-  rw [← integral_finsetSum _ fun s _ => integrable_norm_apply_single_rpow hp u j hj s,
+  rw [← integral_finsetSum _ fun s _ ↦ integrable_norm_apply_single_rpow hp u j hj s,
     ← integral_const_mul]
   refine integral_mono (integrable_norm_toFrobenius_rpow hp u j hj)
-    ((integrable_finsetSum _ fun s _ =>
-      integrable_norm_apply_single_rpow hp u j hj s).const_mul _) fun x => ?_
+    ((integrable_finsetSum _ fun s _ ↦
+      integrable_norm_apply_single_rpow hp u j hj s).const_mul _) fun x ↦ ?_
   refine (norm_toFrobenius_rpow_le _ hq).trans ?_
   have hC : ((n : ℝ) ^ (j : ℕ)) ^ (p.toReal / 2) * ((n : ℝ) ^ (j : ℕ)) ^ (p.toReal - 1) ≤
       K ^ (3 * p.toReal / 2 - 1) := by
@@ -297,18 +297,18 @@ theorem norm_rpow_le_sum_lpNorm_apply_single (hp : p ≠ ∞) (u : WkpSpace μ �
 theorem norm_sq_eq_sum_lpNorm_apply_single {G : Type*} [NormedAddCommGroup G]
     [InnerProductSpace ℝ G] [CompleteSpace G] (u : WkpSpace μ Ω 2 k G) :
     ‖u‖ ^ 2 = ∑ j : Fin (k + 1), ∑ s : Fin j → Fin n,
-      lpNorm (fun x => weakIteratedFDeriv μ Ω j u x fun m => EuclideanSpace.single (s m) 1) 2
+      lpNorm (fun x ↦ weakIteratedFDeriv μ Ω j u x fun m ↦ EuclideanSpace.single (s m) 1) 2
         (μ.restrict Ω) ^ 2 := by
   have h := norm_rpow_eq_sum_integral (p := 2) ENNReal.ofNat_ne_top u
   simp only [ENNReal.toReal_ofNat, Real.rpow_two] at h
   rw [h]
-  refine sum_congr rfl fun j _ => ?_
+  refine sum_congr rfl fun j _ ↦ ?_
   have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.2
-  have h' := fun s => lpNorm_apply_single_rpow_eq (p := 2) ENNReal.ofNat_ne_top u j hj s
-  have hi := fun s => integrable_norm_apply_single_rpow (p := 2) ENNReal.ofNat_ne_top u j hj s
+  have h' := fun s ↦ lpNorm_apply_single_rpow_eq (p := 2) ENNReal.ofNat_ne_top u j hj s
+  have hi := fun s ↦ integrable_norm_apply_single_rpow (p := 2) ENNReal.ofNat_ne_top u j hj s
   simp only [ENNReal.toReal_ofNat, Real.rpow_two] at h' hi
   simp_rw [h', norm_toFrobenius_sq_eq_sum_norm_apply_single]
-  exact integral_finsetSum _ fun s _ => hi s
+  exact integral_finsetSum _ fun s _ ↦ hi s
 
 /-- **The `H^k` norm in multi-index form**: for values in a Hilbert space,
 `‖u‖²_{H^k} = Σ_{|α| ≤ k} (|α|!/α!) ‖∂^α u‖²_{L²}`. -/
@@ -317,7 +317,7 @@ theorem norm_sq_eq_sum_multinomial_mul_lpNorm_weakPartialDeriv {G : Type*} [Norm
     ‖u‖ ^ 2 = ∑ j : Fin (k + 1), ∑ α ∈ piAntidiag univ (j : ℕ),
       (Nat.multinomial univ α : ℝ) * lpNorm (weakPartialDeriv μ Ω α u) 2 (μ.restrict Ω) ^ 2 := by
   rw [norm_sq_eq_sum_lpNorm_apply_single]
-  refine sum_congr rfl fun j _ => ?_
+  refine sum_congr rfl fun j _ ↦ ?_
   have h := u.memWkp.sum_lpNorm_apply_single_rpow_eq (Nat.lt_succ_iff.1 j.2) 2
   simp only [Real.rpow_two] at h
   exact h
@@ -329,9 +329,9 @@ theorem sum_lpNorm_weakPartialDeriv_rpow_le (hp : p ≠ ∞) (u : WkpSpace μ Ω
       lpNorm (weakPartialDeriv μ Ω α u) p (μ.restrict Ω) ^ p.toReal ≤
         (max (n : ℝ) 1) ^ k * ‖u‖ ^ p.toReal := by
   refine le_trans ?_ (sum_lpNorm_apply_single_rpow_le hp u)
-  refine sum_le_sum fun j _ => ?_
+  refine sum_le_sum fun j _ ↦ ?_
   rw [u.memWkp.sum_lpNorm_apply_single_rpow_eq (Nat.lt_succ_iff.1 j.2)]
-  refine sum_le_sum fun α hα => ?_
+  refine sum_le_sum fun α hα ↦ ?_
   exact le_mul_of_one_le_left (Real.rpow_nonneg lpNorm_nonneg _)
     (one_le_multinomial_le hα (Nat.lt_succ_iff.1 j.2)).1
 
@@ -345,9 +345,9 @@ theorem norm_rpow_le_sum_lpNorm_weakPartialDeriv (hp : p ≠ ∞) (u : WkpSpace 
   rw [mul_assoc]
   gcongr
   rw [mul_sum]
-  refine sum_le_sum fun j _ => ?_
+  refine sum_le_sum fun j _ ↦ ?_
   rw [u.memWkp.sum_lpNorm_apply_single_rpow_eq (Nat.lt_succ_iff.1 j.2), mul_sum]
-  refine sum_le_sum fun α hα => ?_
+  refine sum_le_sum fun α hα ↦ ?_
   exact mul_le_mul_of_nonneg_right (one_le_multinomial_le hα (Nat.lt_succ_iff.1 j.2)).2
     (Real.rpow_nonneg lpNorm_nonneg _)
 

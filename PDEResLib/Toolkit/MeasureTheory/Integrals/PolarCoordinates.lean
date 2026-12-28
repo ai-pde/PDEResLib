@@ -66,14 +66,14 @@ theorem lintegral_volumeIoiPow (n : ℕ) {g : ℝ → ℝ≥0∞} (hg : Measurab
     ∫⁻ r : Ioi (0 : ℝ), g r ∂volumeIoiPow n =
       ∫⁻ r in Ioi (0 : ℝ), ENNReal.ofReal (r ^ n) * g r := by
   rw [Measure.volumeIoiPow, lintegral_withDensity_eq_lintegral_mul _ (by fun_prop) (by fun_prop)]
-  exact lintegral_subtype_comap measurableSet_Ioi fun r => ENNReal.ofReal (r ^ n) * g r
+  exact lintegral_subtype_comap measurableSet_Ioi fun r ↦ ENNReal.ofReal (r ^ n) * g r
 
 /-! ### Fubini in polar coordinates -/
 
 omit [MeasurableSpace E] [BorelSpace E] in
 private theorem comp_homeomorphUnitSphereProd {α : Type*} (f : E → α) :
-    (fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) => f (p.2.1 • (p.1 : E))) ∘
-      homeomorphUnitSphereProd E = fun x : ({0}ᶜ : Set E) => f x := by
+    (fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) ↦ f (p.2.1 • (p.1 : E))) ∘
+      homeomorphUnitSphereProd E = fun x : ({0}ᶜ : Set E) ↦ f x := by
   ext x
   simp only [Function.comp_apply]
   rw [← homeomorphUnitSphereProd_symm_apply_coe, Homeomorph.symm_apply_apply]
@@ -84,7 +84,7 @@ omit [NormedSpace ℝ F] in
 /-- **Integrability in polar coordinates**: `f` is integrable iff `(ω, r) ↦ f (r ω)` is integrable
 for `μ.toSphere ⊗ rⁿ⁻¹ dr`. -/
 theorem integrable_toSphere_prod_iff {f : E → F} :
-    Integrable (fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) => f (p.2.1 • (p.1 : E)))
+    Integrable (fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) ↦ f (p.2.1 • (p.1 : E)))
       (μ.toSphere.prod (volumeIoiPow (finrank ℝ E - 1))) ↔ Integrable f μ := by
   rw [← μ.measurePreserving_homeomorphUnitSphereProd.integrable_comp_emb
     (Homeomorph.measurableEmbedding _), comp_homeomorphUnitSphereProd]
@@ -97,9 +97,9 @@ theorem integral_eq_integral_toSphere_prod (f : E → F) :
       ∂(μ.toSphere.prod (volumeIoiPow (finrank ℝ E - 1))) := by
   rw [← μ.measurePreserving_homeomorphUnitSphereProd.integral_comp
     (Homeomorph.measurableEmbedding _),
-    ← Function.comp_def (f := fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) => f (p.2.1 • (p.1 : E))),
+    ← Function.comp_def (f := fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) ↦ f (p.2.1 • (p.1 : E))),
     comp_homeomorphUnitSphereProd,
-    integral_subtype_comap (measurableSet_singleton _).compl fun x => f x,
+    integral_subtype_comap (measurableSet_singleton _).compl fun x ↦ f x,
     restrict_compl_singleton]
 
 /-- `∫⁻ f dμ` as a lower integral over `sphere 0 1 × (0, ∞)` against `μ.toSphere ⊗ rⁿ⁻¹ dr`. -/
@@ -108,9 +108,9 @@ theorem lintegral_eq_lintegral_toSphere_prod (f : E → ℝ≥0∞) :
       ∂(μ.toSphere.prod (volumeIoiPow (finrank ℝ E - 1))) := by
   rw [← μ.measurePreserving_homeomorphUnitSphereProd.lintegral_comp_emb
     (Homeomorph.measurableEmbedding _),
-    ← Function.comp_def (f := fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) => f (p.2.1 • (p.1 : E))),
+    ← Function.comp_def (f := fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) ↦ f (p.2.1 • (p.1 : E))),
     comp_homeomorphUnitSphereProd,
-    lintegral_subtype_comap (measurableSet_singleton _).compl fun x => f x,
+    lintegral_subtype_comap (measurableSet_singleton _).compl fun x ↦ f x,
     restrict_compl_singleton]
 
 /-- **Polar coordinates** (sphere outside): for integrable `f`,
@@ -119,7 +119,7 @@ theorem integral_eq_integral_toSphere_integral_Ioi {f : E → F} (hf : Integrabl
     ∫ x, f x ∂μ = ∫ ω : sphere (0 : E) 1,
       (∫ r in Ioi (0 : ℝ), r ^ (finrank ℝ E - 1) • f (r • (ω : E))) ∂μ.toSphere := by
   rw [integral_eq_integral_toSphere_prod, integral_prod _ ((integrable_toSphere_prod_iff μ).2 hf)]
-  exact integral_congr_ae (ae_of_all _ fun ω => integral_volumeIoiPow _ fun r => f (r • (ω : E)))
+  exact integral_congr_ae (ae_of_all _ fun ω ↦ integral_volumeIoiPow _ fun r ↦ f (r • (ω : E)))
 
 /-- **Polar coordinates** (radius outside): for integrable `f`,
 `∫ f dμ = ∫_{(0,∞)} rⁿ⁻¹ ∫_S f(r ω) dμ.toSphere(ω) dr`. -/
@@ -128,7 +128,7 @@ theorem integral_eq_integral_Ioi_integral_toSphere {f : E → F} (hf : Integrabl
       r ^ (finrank ℝ E - 1) • ∫ ω : sphere (0 : E) 1, f (r • (ω : E)) ∂μ.toSphere := by
   rw [integral_eq_integral_toSphere_prod,
     integral_prod_symm _ ((integrable_toSphere_prod_iff μ).2 hf),
-    integral_volumeIoiPow (g := fun r => ∫ ω : sphere (0 : E) 1, f (r • (ω : E)) ∂μ.toSphere)]
+    integral_volumeIoiPow (g := fun r ↦ ∫ ω : sphere (0 : E) 1, f (r • (ω : E)) ∂μ.toSphere)]
 
 /-- **Polar coordinates for lower integrals** (sphere outside). -/
 theorem lintegral_eq_lintegral_toSphere_lintegral_Ioi {f : E → ℝ≥0∞} (hf : Measurable f) :
@@ -136,7 +136,7 @@ theorem lintegral_eq_lintegral_toSphere_lintegral_Ioi {f : E → ℝ≥0∞} (hf
       (∫⁻ r in Ioi (0 : ℝ), ENNReal.ofReal (r ^ (finrank ℝ E - 1)) * f (r • (ω : E)))
         ∂μ.toSphere := by
   rw [lintegral_eq_lintegral_toSphere_prod, lintegral_prod _ (by fun_prop)]
-  exact lintegral_congr fun ω => lintegral_volumeIoiPow _ (g := fun r => f (r • (ω : E)))
+  exact lintegral_congr fun ω ↦ lintegral_volumeIoiPow _ (g := fun r ↦ f (r • (ω : E)))
     (by fun_prop)
 
 /-- **Polar coordinates for lower integrals** (radius outside). -/
@@ -144,10 +144,10 @@ theorem lintegral_eq_lintegral_Ioi_lintegral_toSphere {f : E → ℝ≥0∞} (hf
     ∫⁻ x, f x ∂μ = ∫⁻ r in Ioi (0 : ℝ),
       ENNReal.ofReal (r ^ (finrank ℝ E - 1)) *
         ∫⁻ ω : sphere (0 : E) 1, f (r • (ω : E)) ∂μ.toSphere := by
-  have hm : Measurable fun p : sphere (0 : E) 1 × ℝ => f (p.2 • (p.1 : E)) := by fun_prop
+  have hm : Measurable fun p : sphere (0 : E) 1 × ℝ ↦ f (p.2 • (p.1 : E)) := by fun_prop
   rw [lintegral_eq_lintegral_toSphere_prod, lintegral_prod_symm _ (by fun_prop),
     lintegral_volumeIoiPow _
-      (g := fun r => ∫⁻ ω : sphere (0 : E) 1, f (r • (ω : E)) ∂μ.toSphere)
+      (g := fun r ↦ ∫⁻ ω : sphere (0 : E) 1, f (r • (ω : E)) ∂μ.toSphere)
       hm.lintegral_prod_left']
 
 /-! ### Radial functions and product functions -/
@@ -157,9 +157,9 @@ theorem lintegral_eq_lintegral_Ioi_lintegral_toSphere {f : E → ℝ≥0∞} (hf
 theorem lintegral_fun_norm_eq_toSphere_mul {f : ℝ → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ x, f ‖x‖ ∂μ =
       μ.toSphere univ * ∫⁻ r in Ioi (0 : ℝ), ENNReal.ofReal (r ^ (finrank ℝ E - 1)) * f r := by
-  rw [lintegral_eq_lintegral_Ioi_lintegral_toSphere μ (f := fun x => f ‖x‖) (by fun_prop),
+  rw [lintegral_eq_lintegral_Ioi_lintegral_toSphere μ (f := fun x ↦ f ‖x‖) (by fun_prop),
     ← lintegral_const_mul _ (by fun_prop)]
-  refine setLIntegral_congr_fun measurableSet_Ioi fun r (hr : 0 < r) => ?_
+  refine setLIntegral_congr_fun measurableSet_Ioi fun r (hr : 0 < r) ↦ ?_
   simp_rw [norm_smul, norm_eq_of_mem_sphere, mul_one, Real.norm_of_nonneg hr.le]
   rw [lintegral_const]
   ring
@@ -173,8 +173,8 @@ theorem integral_eq_integral_toSphere_mul_integral_Ioi {L : Type*} [RCLike L] (G
     ∫ x, G x ∂μ = (∫ u, g u ∂μ.toSphere) *
       ∫ r in Ioi (0 : ℝ), r ^ (finrank ℝ E - 1) • h r := by
   rw [integral_eq_integral_toSphere_prod μ G, ← integral_volumeIoiPow,
-    ← integral_prod_mul (L := L) g (fun r : Ioi (0 : ℝ) => h r)]
-  exact integral_congr_ae (ae_of_all _ fun p => hG p.1 p.2 p.2.2)
+    ← integral_prod_mul (L := L) g (fun r : Ioi (0 : ℝ) ↦ h r)]
+  exact integral_congr_ae (ae_of_all _ fun p ↦ hG p.1 p.2 p.2.2)
 
 /-! ### Scaling of the surface measure of spheres -/
 
@@ -184,11 +184,11 @@ sphere under `ω ↦ c + r ω`, multiplied by `rᵈ`. -/
 theorem euclideanHausdorffMeasure_restrict_sphere (d : ℕ) (c : E) {r : ℝ} (hr : 0 < r) :
     (μHE[d] : Measure E).restrict (sphere c r) =
       ENNReal.ofReal (r ^ d) •
-        ((μHE[d] : Measure E).restrict (sphere 0 1)).map (fun ω => c + r • ω) := by
-  have hm : Measurable (fun ω : E => c + r • ω) := by fun_prop
+        ((μHE[d] : Measure E).restrict (sphere 0 1)).map (fun ω ↦ c + r • ω) := by
+  have hm : Measurable (fun ω : E ↦ c + r • ω) := by fun_prop
   ext t ht
   rw [restrict_apply ht, Measure.smul_apply, map_apply hm ht, restrict_apply (hm ht)]
-  have himg : t ∩ sphere c r = c +ᵥ (r • ((fun ω : E => c + r • ω) ⁻¹' t ∩ sphere 0 1)) := by
+  have himg : t ∩ sphere c r = c +ᵥ (r • ((fun ω : E ↦ c + r • ω) ⁻¹' t ∩ sphere 0 1)) := by
     ext x
     simp only [mem_inter_iff, mem_preimage, mem_sphere_iff_norm, sub_zero, Set.mem_vadd_set,
       Set.mem_smul_set, vadd_eq_add]
@@ -208,7 +208,7 @@ theorem euclideanHausdorffMeasure_restrict_sphere (d : ℕ) (c : E) {r : ℝ} (h
 
 omit [FiniteDimensional ℝ E] [Nontrivial E] in
 private theorem measurableEmbedding_add_smul (c : E) {r : ℝ} (hr : r ≠ 0) :
-    MeasurableEmbedding (fun ω : E => c + r • ω) :=
+    MeasurableEmbedding (fun ω : E ↦ c + r • ω) :=
   (Homeomorph.addLeft c).measurableEmbedding.comp (Homeomorph.smulOfNeZero r hr).measurableEmbedding
 
 omit [FiniteDimensional ℝ E] [Nontrivial E] in
@@ -233,7 +233,7 @@ omit [FiniteDimensional ℝ E] [Nontrivial E] in
 theorem euclideanHausdorffMeasure_sphere_eq_mul (d : ℕ) (c : E) {r : ℝ} (hr : 0 < r) :
     (μHE[d] : Measure E) (sphere c r) =
       ENNReal.ofReal (r ^ d) * (μHE[d] : Measure E) (sphere 0 1) := by
-  simpa using setLIntegral_sphere_eq_mul d c hr (fun _ => 1)
+  simpa using setLIntegral_sphere_eq_mul d c hr (fun _ ↦ 1)
 
 omit [FiniteDimensional ℝ E] [Nontrivial E] in
 /-- **Scaling of the measure of spheres**, real form:

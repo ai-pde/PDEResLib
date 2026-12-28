@@ -66,7 +66,7 @@ Mathlib's `deriv` junk value is `0`). -/
 theorem deriv2_nonneg_of_convexOn {Φ : ℝ → ℝ} (hconv : ConvexOn ℝ Set.univ Φ)
     (hdiff : Differentiable ℝ Φ) (s : ℝ) : 0 ≤ deriv (deriv Φ) s := by
   have hm : Monotone (deriv Φ) :=
-    monotoneOn_univ.mp (hconv.monotoneOn_deriv fun x _ => hdiff x)
+    monotoneOn_univ.mp (hconv.monotoneOn_deriv fun x _ ↦ hdiff x)
   exact hm.deriv_nonneg
 
 variable {d : ℕ}
@@ -101,9 +101,9 @@ theorem convex_subsolution_inequality
     (φ : E → ℝ) (Dφ : E → Fin d → ℝ)
     (hφ_nonneg : ∀ x, 0 ≤ φ x)
     (hint_curv : IntegrableOn
-      (fun x => ∑ i, ∑ j, a x i j * p x i * (deriv (deriv Φ) (u x) * p x j * φ x)) U)
+      (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (deriv (deriv Φ) (u x) * p x j * φ x)) U)
     (hint_flux : IntegrableOn
-      (fun x => ∑ i, ∑ j, a x i j * p x i * (deriv Φ (u x) * Dφ x j)) U)
+      (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (deriv Φ (u x) * Dφ x j)) U)
     (htested : ∫ x in U, (∑ i, ∑ j, a x i j * p x i *
         (deriv (deriv Φ) (u x) * p x j * φ x + deriv Φ (u x) * Dφ x j)) = 0) :
     ∫ x in U, (∑ i, ∑ j, a x i j * p x i * (deriv Φ (u x) * Dφ x j)) ≤ 0 := by
@@ -123,12 +123,12 @@ theorem convex_subsolution_inequality
     have hfact : ∑ i, ∑ j, a x i j * p x i * (deriv (deriv Φ) (u x) * p x j * φ x) =
         deriv (deriv Φ) (u x) * φ x * ∑ i, ∑ j, a x i j * p x i * p x j := by
       rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ => ?_
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
       rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun j _ => by ring
+      exact Finset.sum_congr rfl fun j _ ↦ by ring
     rw [hfact]
     have hpsd : 0 ≤ ∑ i, ∑ j, a x i j * p x i * p x j :=
-      le_trans (mul_nonneg hlam (Finset.sum_nonneg fun i _ => sq_nonneg _))
+      le_trans (mul_nonneg hlam (Finset.sum_nonneg fun i _ ↦ sq_nonneg _))
         (hell_lower x hx (p x))
     exact mul_nonneg (mul_nonneg (hΦ'' (u x)) (hφ_nonneg x)) hpsd
   linarith [htested, hsplit]
@@ -152,9 +152,9 @@ theorem convex_subsolution_inequality_of_subsolution
     (φ : E → ℝ) (Dφ : E → Fin d → ℝ)
     (hφ_nonneg : ∀ x, 0 ≤ φ x)
     (hint_curv : IntegrableOn
-      (fun x => ∑ i, ∑ j, a x i j * p x i * (deriv (deriv Φ) (u x) * p x j * φ x)) U)
+      (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (deriv (deriv Φ) (u x) * p x j * φ x)) U)
     (hint_flux : IntegrableOn
-      (fun x => ∑ i, ∑ j, a x i j * p x i * (deriv Φ (u x) * Dφ x j)) U)
+      (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (deriv Φ (u x) * Dφ x j)) U)
     -- the subsolution inequality tested at the nonnegative `ψ = Φ'(u)φ`
     (htested_le : ∫ x in U, (∑ i, ∑ j, a x i j * p x i *
         (deriv (deriv Φ) (u x) * p x j * φ x + deriv Φ (u x) * Dφ x j)) ≤ 0) :
@@ -173,12 +173,12 @@ theorem convex_subsolution_inequality_of_subsolution
     have hfact : ∑ i, ∑ j, a x i j * p x i * (deriv (deriv Φ) (u x) * p x j * φ x) =
         deriv (deriv Φ) (u x) * φ x * ∑ i, ∑ j, a x i j * p x i * p x j := by
       rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ => ?_
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
       rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun j _ => by ring
+      exact Finset.sum_congr rfl fun j _ ↦ by ring
     rw [hfact]
     have hpsd : 0 ≤ ∑ i, ∑ j, a x i j * p x i * p x j :=
-      le_trans (mul_nonneg hlam (Finset.sum_nonneg fun i _ => sq_nonneg _))
+      le_trans (mul_nonneg hlam (Finset.sum_nonneg fun i _ ↦ sq_nonneg _))
         (hell_lower x hx (p x))
     exact mul_nonneg (mul_nonneg (hΦ'' (u x)) (hφ_nonneg x)) hpsd
   linarith [htested_le, hsplit]
@@ -203,9 +203,9 @@ theorem memLp_comp_of_lipschitz {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {p : ENNReal} {u : α → ℝ}
     {Φ : ℝ → ℝ} {M : ℝ} (hM : 0 ≤ M)
     (hΦ_lip : ∀ a b, |Φ a - Φ b| ≤ M * |a - b|) (hΦ0 : Φ 0 = 0)
-    (hu : MemLp u p μ) : MemLp (fun x => Φ (u x)) p μ := by
+    (hu : MemLp u p μ) : MemLp (fun x ↦ Φ (u x)) p μ := by
   have hlip : LipschitzWith (Real.toNNReal M) Φ :=
-    LipschitzWith.of_dist_le_mul fun a b => by
+    LipschitzWith.of_dist_le_mul fun a b ↦ by
       rw [Real.dist_eq, Real.dist_eq, Real.coe_toNNReal M hM]
       exact hΦ_lip a b
   exact hlip.comp_memLp hΦ0 hu
@@ -218,11 +218,11 @@ theorem memLp_deriv_mul_of_bounded {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {p : ENNReal} {u pi : α → ℝ}
     {Φ : ℝ → ℝ} {M : ℝ} (hM : ∀ s, |deriv Φ s| ≤ M)
     (hu_meas : AEMeasurable u μ) (hpi : MemLp pi p μ) :
-    MemLp (fun x => deriv Φ (u x) * pi x) p μ := by
-  have hmeas : AEStronglyMeasurable (fun x => deriv Φ (u x) * pi x) μ :=
+    MemLp (fun x ↦ deriv Φ (u x) * pi x) p μ := by
+  have hmeas : AEStronglyMeasurable (fun x ↦ deriv Φ (u x) * pi x) μ :=
     (((measurable_deriv Φ).comp_aemeasurable hu_meas).aestronglyMeasurable).mul
       hpi.aestronglyMeasurable
-  refine MemLp.of_le_mul (c := M) hpi hmeas (Filter.Eventually.of_forall fun x => ?_)
+  refine MemLp.of_le_mul (c := M) hpi hmeas (Filter.Eventually.of_forall fun x ↦ ?_)
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
   exact mul_le_mul_of_nonneg_right (hM (u x)) (abs_nonneg _)
 
@@ -241,7 +241,7 @@ theorem flux_nonpos_of_dominated_limit {α : Type*} [MeasurableSpace α]
     (hmeas : ∀ k, AEStronglyMeasurable (hseq k) μ)
     (hbound_int : Integrable bound μ)
     (hbound : ∀ k, ∀ᵐ x ∂μ, ‖hseq k x‖ ≤ bound x)
-    (hae : ∀ᵐ x ∂μ, Filter.Tendsto (fun k => hseq k x) Filter.atTop (nhds (h x)))
+    (hae : ∀ᵐ x ∂μ, Filter.Tendsto (fun k ↦ hseq k x) Filter.atTop (nhds (h x)))
     (hle : ∀ k, ∫ x, hseq k x ∂μ ≤ 0) :
     ∫ x, h x ∂μ ≤ 0 :=
   le_of_tendsto'

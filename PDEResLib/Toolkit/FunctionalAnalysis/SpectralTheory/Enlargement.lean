@@ -43,7 +43,7 @@ theorem IsExtensionAlong.hasEigenvalue {L : X →ₗ.[ℂ] X} {l : E →ₗ.[ℂ
     {z : ℂ} (hz : HasEigenvalue l z) : HasEigenvalue L z := by
   obtain ⟨x, hx, he⟩ := hz
   obtain ⟨hx', he'⟩ := h x
-  refine ⟨⟨i x, hx'⟩, fun hz => hx (hi (hz.trans i.map_zero.symm)), ?_⟩
+  refine ⟨⟨i x, hx'⟩, fun hz ↦ hx (hi (hz.trans i.map_zero.symm)), ?_⟩
   rw [he', he, map_smul]
 
 variable (B : X →ₗ.[ℂ] X) (l : E →ₗ.[ℂ] E)
@@ -77,7 +77,7 @@ theorem enlargementResolvent_rightInverse
   have hu : z • (u : X) - L u = y - i f := by
     change z • (u : X) - (B u + i f) = y - i f
     rw [← sub_sub]
-    exact congrArg (fun q => q - i f) (smul_sub_apply_resolvent hB y)
+    exact congrArg (fun q ↦ q - i f) (smul_sub_apply_resolvent hB y)
   have hw : z • (w : X) - L w = i f := by
     change L w = i (l v) at he
     change z • i v - L w = i f
@@ -93,7 +93,7 @@ private theorem hasResolventAt_enlargement_of_norm_lt
       (enlargementResolvent B l i A z) := by
   let L := C0Semigroup.addBounded B (i.comp A)
   have hR := enlargementResolvent_rightInverse B l i A h hB hl
-  have hinj : Function.Injective (fun x : L.domain => z • (x : X) - L x) := by
+  have hinj : Function.Injective (fun x : L.domain ↦ z • (x : X) - L x) := by
     let Y : L.domain →ₗ[ℂ] X := z • L.domain.subtype - L.toFun
     change Function.Injective Y
     apply LinearMap.ker_eq_bot.mp
@@ -115,11 +115,11 @@ private theorem hasResolventAt_enlargement_of_norm_lt
       exact (not_lt_of_ge hle) (by simpa using mul_lt_mul_of_pos_right hn hp)
     apply Subtype.ext
     simpa [hzero] using he.symm
-  refine ⟨hR, fun x => ?_⟩
+  refine ⟨hR, fun x ↦ ?_⟩
   obtain ⟨hm, he⟩ := hR (z • (x : X) - L x)
   exact congrArg Subtype.val (hinj (show
-    (fun x : L.domain => z • (x : X) - L x) ⟨_, hm⟩ =
-      (fun x : L.domain => z • (x : X) - L x) x from he))
+    (fun x : L.domain ↦ z • (x : X) - L x) ⟨_, hm⟩ =
+      (fun x : L.domain ↦ z • (x : X) - L x) x from he))
 
 variable [CompleteSpace E] [CompleteSpace X]
 
@@ -128,8 +128,8 @@ private theorem differentiableOn_enlargementResolvent {Ω : Set ℂ}
     DifferentiableOn ℂ (enlargementResolvent B l i A) Ω := by
   have hdB := ((analyticOnNhd_resolvent B).mono hB).differentiableOn
   have hdl := ((analyticOnNhd_resolvent l).mono hl).differentiableOn
-  have hi : DifferentiableOn ℂ (fun _ : ℂ => i) Ω := differentiableOn_const i
-  have hA : DifferentiableOn ℂ (fun _ : ℂ => A) Ω := differentiableOn_const A
+  have hi : DifferentiableOn ℂ (fun _ : ℂ ↦ i) Ω := differentiableOn_const i
+  have hA : DifferentiableOn ℂ (fun _ : ℂ ↦ A) Ω := differentiableOn_const A
   exact hdB.add (hi.clm_comp (hdl.clm_comp (hA.clm_comp hdB)))
 
 /-- On a connected open set of common constituent resolvent points, the
@@ -147,14 +147,14 @@ theorem hasResolventAt_enlargement
   let L := C0Semigroup.addBounded B (i.comp A)
   have h₀ : z₀ ∈ resolventSet L :=
     ⟨_, hasResolventAt_enlargement_of_norm_lt B l i A h (hB hz₀) (hl hz₀) hn⟩
-  refine ⟨enlargementResolvent_rightInverse B l i A h (hB hz) (hl hz), fun x => ?_⟩
+  refine ⟨enlargementResolvent_rightInverse B l i A h (hB hz) (hl hz), fun x ↦ ?_⟩
   let F (w : ℂ) := enlargementResolvent B l i A w (w • (x : X) - L x)
   have hF : AnalyticOnNhd ℂ F Ω := by
     apply DifferentiableOn.analyticOnNhd _ ho
-    have hw : DifferentiableOn ℂ (fun w : ℂ => w) Ω := differentiableOn_id
+    have hw : DifferentiableOn ℂ (fun w : ℂ ↦ w) Ω := differentiableOn_id
     have hd := (hw.smul_const (x : X)).sub (differentiableOn_const (c := L x))
     exact (differentiableOn_enlargementResolvent B l i A hB hl).clm_apply hd
-  have he : F =ᶠ[𝓝 z₀] fun _ => (x : X) := by
+  have he : F =ᶠ[𝓝 z₀] fun _ ↦ (x : X) := by
     filter_upwards [(isOpen_resolventSet L).mem_nhds h₀, ho.mem_nhds hz₀] with w hwL hw
     obtain ⟨hm, he⟩ := enlargementResolvent_rightInverse B l i A h (hB hw) (hl hw)
       (w • (x : X) - L x)
@@ -194,7 +194,7 @@ private theorem isPreconnected_halfPlane_diff {a : ℝ} {s : Set ℂ} (hs : s.Co
         · change a + Real.exp (Real.log (z.re - a)) = z.re
           rw [Real.exp_log hp, add_sub_cancel]
         · rfl
-      exact ⟨w, fun h => hzs (he ▸ h), he⟩
+      exact ⟨w, fun h ↦ hzs (he ▸ h), he⟩
   rw [← himage]
   exact ((hs.preimage hf).isPathConnected_compl_of_one_lt_rank hr).isConnected.isPreconnected.image
     f hfcont.continuousOn
@@ -210,7 +210,7 @@ theorem spectrum_inter_halfPlane_addBounded
     (hLoc : spectrum l ∩ {z : ℂ | a < z.re} = s)
     (hEig : ∀ z ∈ s, HasEigenvalue l z)
     (hB : {z : ℂ | a < z.re} ⊆ resolventSet B)
-    (hlim : Tendsto (fun t : ℝ => ‖(i.comp A).comp (resolvent B t)‖) atTop (𝓝 0)) :
+    (hlim : Tendsto (fun t : ℝ ↦ ‖(i.comp A).comp (resolvent B t)‖) atTop (𝓝 0)) :
     spectrum (C0Semigroup.addBounded B (i.comp A)) ∩ {z : ℂ | a < z.re} = s ∧
       ∀ z : ℂ, a < z.re → z ∉ s →
         HasResolventAt (C0Semigroup.addBounded B (i.comp A)) z
@@ -223,13 +223,13 @@ theorem spectrum_inter_halfPlane_addBounded
   have hΩ : IsOpen Ω := hΩeq ▸
     (isOpen_lt continuous_const Complex.continuous_re).inter (isOpen_resolventSet l)
   have hc : IsPreconnected Ω := isPreconnected_halfPlane_diff hs
-  have hl : Ω ⊆ resolventSet l := fun z hz => by
+  have hl : Ω ⊆ resolventSet l := fun z hz ↦ by
     by_contra hbad
     exact hz.2 (hLoc ▸ ⟨hbad, hz.1⟩)
   have hsmall := (tendsto_order.1 hlim).2 1 zero_lt_one
   obtain ⟨M, hM⟩ := eventually_atTop.1 ((eventually_gt_atTop a).and hsmall)
   let g (t : ℝ) : ℂ := ((M + Real.exp t : ℝ) : ℂ)
-  have hg : Function.Injective g := fun _ _ he =>
+  have hg : Function.Injective g := fun _ _ he ↦
     Real.exp_injective (add_left_cancel (Complex.ofReal_injective he))
   have hgu : ∃ t : ℝ, g t ∉ s := by
     by_contra! hall
@@ -239,8 +239,8 @@ theorem spectrum_inter_halfPlane_addBounded
   obtain ⟨ht₀, hn⟩ := hM (M + Real.exp t) (le_add_of_nonneg_right (Real.exp_pos t).le)
   have htg : g t ∈ Ω := ⟨ht₀, ht⟩
   have hR (z : ℂ) (hz : z ∈ Ω) :=
-    hasResolventAt_enlargement B l i A h hΩ hc (fun _ hw => hB hw.1) hl htg hn hz
-  refine ⟨Set.Subset.antisymm ?_ ?_, fun z hz hzs => hR z ⟨hz, hzs⟩⟩
+    hasResolventAt_enlargement B l i A h hΩ hc (fun _ hw ↦ hB hw.1) hl htg hn hz
+  refine ⟨Set.Subset.antisymm ?_ ?_, fun z hz hzs ↦ hR z ⟨hz, hzs⟩⟩
   · intro z hz
     by_contra hzs
     exact hz.1 ⟨_, hR z ⟨hz.2, hzs⟩⟩
@@ -266,7 +266,7 @@ theorem IsExtensionAlong.rieszProjClosed_comp
     ← AnalyticFredholmAux.circleIntegral_clm post (hlc.circleIntegrable hr)]
   congr 1
   apply circleIntegral.integral_congr hr
-  exact fun z hz => h.resolvent_comp (hL hz) (hl hz)
+  exact fun z hz ↦ h.resolvent_comp (hL hz) (hl hz)
 
 /-- Under the one-step resolvent formula on a circle, the large-space
 spectral projector has range equal to the image of the small one.
@@ -286,11 +286,11 @@ theorem range_rieszProjClosed_eq_image_of_enlargement
   let P := rieszProjClosed L c r
   let p := rieszProjClosed l c r
   let F (z : ℂ) : X →L[ℂ] E := (resolvent l z).comp (A.comp (resolvent B z))
-  have hL : Metric.sphere c r ⊆ resolventSet L := fun z hz => ⟨_, hR z hz⟩
+  have hL : Metric.sphere c r ⊆ resolventSet L := fun z hz ↦ ⟨_, hR z hz⟩
   have hBs := Metric.sphere_subset_closedBall.trans hB
   have hBc := ((analyticOnNhd_resolvent B).continuousOn).mono hBs
   have hlc := ((analyticOnNhd_resolvent l).continuousOn).mono hl
-  have hAc : ContinuousOn (fun _ : ℂ => A) (Metric.sphere c r) := continuousOn_const
+  have hAc : ContinuousOn (fun _ : ℂ ↦ A) (Metric.sphere c r) := continuousOn_const
   have hFc : ContinuousOn F (Metric.sphere c r) :=
     hlc.clm_comp (hAc.clm_comp hBc)
   have hF := hFc.circleIntegrable hr.le
@@ -302,10 +302,10 @@ theorem range_rieszProjClosed_eq_image_of_enlargement
     have he : (∮ z in C(c, r), resolvent L z) =
         (∮ z in C(c, r), resolvent B z + (compL ℂ X E X i) (F z)) := by
       apply circleIntegral.integral_congr hr.le
-      exact fun z hz => (hR z hz).resolvent_eq
+      exact fun z hz ↦ (hR z hz).resolvent_eq
     refine ⟨J, ?_⟩
     change d • circleIntegral (resolvent L) c r = _
-    have hI : CircleIntegrable (fun z => compL ℂ X E X i (F z)) c r :=
+    have hI : CircleIntegrable (fun z ↦ compL ℂ X E X i (F z)) c r :=
       ((compL ℂ X E X i).continuous.comp_continuousOn hFc).circleIntegrable hr.le
     have hadd := circleIntegral.integral_add (hBc.circleIntegrable hr.le) hI
     change (∮ z in C(c, r), resolvent B z + compL ℂ X E X i (F z)) = _ at hadd
@@ -364,7 +364,7 @@ theorem eigenvector_lift_of_enlargement
     (hx : C0Semigroup.addBounded B (i.comp A) x = μ • (x : X)) :
     ∃ y : l.domain, i y = x ∧ l y = μ • (y : E) := by
   let L := C0Semigroup.addBounded B (i.comp A)
-  have hL : Metric.sphere c r ⊆ resolventSet L := fun z hz => ⟨_, hR z hz⟩
+  have hL : Metric.sphere c r ⊆ resolventSet L := fun z hz ↦ ⟨_, hR z hz⟩
   have hxP := rieszProjClosed_apply_eq_self_of_eigen hr.le hL hμ x hx
   have hxran : (x : X) ∈ Set.range (rieszProjClosed L c r) := ⟨x, hxP⟩
   rw [range_rieszProjClosed_eq_image_of_enlargement B l i A h hi hr hB hl hR] at hxran

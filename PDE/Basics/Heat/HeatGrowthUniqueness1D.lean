@@ -33,55 +33,55 @@ lemma norm_E1_eq_abs (p : E 1) : ‖p‖ = |p 0| := by
 /-- **Whole-line comparison with a `liminf` condition**: `u_xx − u_t ≤ 0` on `ℝ × (0,T]`,
 `u(·,0) ≥ 0`, and `∀ ε > 0, ∃ R, ∀ x t, R ≤ |x| → t ∈ [0,T] → −ε ≤ u x t` ⇒ `u ≥ 0`. -/
 theorem nonneg_of_supersolution_liminf_1D {T : ℝ} (hT : 0 < T) {u : ℝ → ℝ → ℝ}
-    (hcont : ContinuousOn (fun p : ℝ × ℝ => u p.1 p.2) (univ ×ˢ Icc 0 T))
-    (hspace : ∀ x t, t ∈ Ioc 0 T → ContDiffAt ℝ 2 (fun y => u y t) x)
+    (hcont : ContinuousOn (fun p : ℝ × ℝ ↦ u p.1 p.2) (univ ×ˢ Icc 0 T))
+    (hspace : ∀ x t, t ∈ Ioc 0 T → ContDiffAt ℝ 2 (fun y ↦ u y t) x)
     (htime : ∀ x t, t ∈ Ioc 0 T → ∃ d, HasDerivAt (u x) d t ∧
-      deriv (fun y => deriv (fun y' => u y' t) y) x - d ≤ 0)
+      deriv (fun y ↦ deriv (fun y' ↦ u y' t) y) x - d ≤ 0)
     (h0 : ∀ x, 0 ≤ u x 0)
     (hinf : ∀ ε > 0, ∃ R, ∀ x t, R ≤ |x| → t ∈ Icc 0 T → -ε ≤ u x t) :
     ∀ x, ∀ t ∈ Icc 0 T, 0 ≤ u x t := by
   have hcoord : ContDiff ℝ 2 (fun x' : E 1 ↦ x' 0) := by fun_prop
   have hmain := nonneg_of_supersolution_liminf (n := 1) (by norm_num) hT
-    (u := fun p τ => u (p 0) τ)
+    (u := fun p τ ↦ u (p 0) τ)
     (hcont := by
-      show ContinuousOn ((fun p : ℝ × ℝ => u p.1 p.2) ∘
-        (fun p : E 1 × ℝ => (p.1 (0 : Fin 1), p.2))) (univ ×ˢ Icc 0 T)
+      show ContinuousOn ((fun p : ℝ × ℝ ↦ u p.1 p.2) ∘
+        (fun p : E 1 × ℝ ↦ (p.1 (0 : Fin 1), p.2))) (univ ×ˢ Icc 0 T)
       exact hcont.comp
-        ((PiLp.continuous_apply (p := 2) (β := fun _ : Fin 1 => ℝ) 0 |>.comp
+        ((PiLp.continuous_apply (p := 2) (β := fun _ : Fin 1 ↦ ℝ) 0 |>.comp
           continuous_fst).prodMk continuous_snd).continuousOn
-        (fun ⟨_, τ⟩ ⟨_, hτ⟩ => ⟨trivial, hτ⟩))
-    (hspace := fun p τ hτ => by
-      show ContDiffAt ℝ 2 ((fun y : ℝ => u y τ) ∘ (fun x' : E 1 => x' (0 : Fin 1))) p
+        (fun ⟨_, τ⟩ ⟨_, hτ⟩ ↦ ⟨trivial, hτ⟩))
+    (hspace := fun p τ hτ ↦ by
+      show ContDiffAt ℝ 2 ((fun y : ℝ ↦ u y τ) ∘ (fun x' : E 1 ↦ x' (0 : Fin 1))) p
       exact (hspace (p 0) τ hτ).comp p hcoord.contDiffAt)
-    (htime := fun p τ hτ => by
+    (htime := fun p τ hτ ↦ by
       obtain ⟨d, hd, hle⟩ := htime (p 0) τ hτ
       refine ⟨d, hd, ?_⟩
       rwa [laplacian_comp_coord (hspace (p 0) τ hτ)])
-    (h0 := fun p => h0 (p 0))
-    (hinf := fun ε hε => by
+    (h0 := fun p ↦ h0 (p 0))
+    (hinf := fun ε hε ↦ by
       obtain ⟨R, hR⟩ := hinf ε hε
-      exact ⟨R, fun p t hp ht => hR (p 0) t (by rwa [norm_E1_eq_abs] at hp) ht⟩)
+      exact ⟨R, fun p t hp ht ↦ hR (p 0) t (by rwa [norm_E1_eq_abs] at hp) ht⟩)
   intro x t ht
-  exact hmain (WithLp.toLp 2 (fun _ : Fin 1 => x)) t ht
+  exact hmain (WithLp.toLp 2 (fun _ : Fin 1 ↦ x)) t ht
 
 /-! ### Classical heat solutions on a time slab -/
 
 /-- **Classical solution** of `u_t = u_xx` on `ℝ × (0,T]`, continuous on `ℝ × [0,T]`. -/
 structure IsHeatSolution1DOn (T : ℝ) (u : ℝ → ℝ → ℝ) : Prop where
-  cont : ContinuousOn (fun p : ℝ × ℝ => u p.1 p.2) (univ ×ˢ Icc 0 T)
-  space : ∀ x t, t ∈ Ioc 0 T → ContDiffAt ℝ 2 (fun y => u y t) x
+  cont : ContinuousOn (fun p : ℝ × ℝ ↦ u p.1 p.2) (univ ×ˢ Icc 0 T)
+  space : ∀ x t, t ∈ Ioc 0 T → ContDiffAt ℝ 2 (fun y ↦ u y t) x
   time : ∀ x t, t ∈ Ioc 0 T →
-    HasDerivAt (u x) (deriv (fun y => deriv (fun y' => u y' t) y) x) t
+    HasDerivAt (u x) (deriv (fun y ↦ deriv (fun y' ↦ u y' t) y) x) t
 
 /-- If `f` is `C²` at `x`, then `f'` is differentiable at `x` with derivative `f''(x)`. -/
 lemma hasDerivAt_deriv_of_contDiffAt_two {f : ℝ → ℝ} {x : ℝ} (hf : ContDiffAt ℝ 2 f x) :
     HasDerivAt (deriv f) (deriv (deriv f) x) x := by
   obtain ⟨f', hf', hf'1⟩ := (contDiffAt_succ_iff_hasFDerivAt (n := 1)).mp hf
-  have heq : deriv f =ᶠ[𝓝 x] fun y => f' y 1 := by
+  have heq : deriv f =ᶠ[𝓝 x] fun y ↦ f' y 1 := by
     obtain ⟨s, hs, hsf⟩ := hf'
     filter_upwards [hs] with y hy
     exact (hsf y hy).hasDerivAt.deriv
-  have h1 : DifferentiableAt ℝ (fun y => f' y 1) x :=
+  have h1 : DifferentiableAt ℝ (fun y ↦ f' y 1) x :=
     (hf'1.differentiableAt (by norm_num)).clm_apply (differentiableAt_const _)
   rw [heq.deriv_eq]
   exact h1.hasDerivAt.congr_of_eventuallyEq heq
@@ -89,38 +89,38 @@ lemma hasDerivAt_deriv_of_contDiffAt_two {f : ℝ → ℝ} {x : ℝ} (hf : ContD
 /-- Second derivative of a difference of `C²` functions. -/
 lemma deriv_deriv_sub {f g : ℝ → ℝ} {x : ℝ} (hf : ∀ y, ContDiffAt ℝ 2 f y)
     (hg : ∀ y, ContDiffAt ℝ 2 g y) :
-    deriv (fun y => deriv (fun y' => f y' - g y') y) x =
-      deriv (fun y => deriv f y) x - deriv (fun y => deriv g y) x := by
-  have h1 : (fun y => deriv (fun y' => f y' - g y') y) = fun y => deriv f y - deriv g y := by
+    deriv (fun y ↦ deriv (fun y' ↦ f y' - g y') y) x =
+      deriv (fun y ↦ deriv f y) x - deriv (fun y ↦ deriv g y) x := by
+  have h1 : (fun y ↦ deriv (fun y' ↦ f y' - g y') y) = fun y ↦ deriv f y - deriv g y := by
     funext y
     exact (((hf y).differentiableAt (by norm_num)).hasDerivAt.sub
       ((hg y).differentiableAt (by norm_num)).hasDerivAt).deriv
   rw [h1]
-  have h2 : HasDerivAt (fun y => deriv f y - deriv g y)
+  have h2 : HasDerivAt (fun y ↦ deriv f y - deriv g y)
       (deriv (deriv f) x - deriv (deriv g) x) x :=
     (hasDerivAt_deriv_of_contDiffAt_two (hf x)).sub (hasDerivAt_deriv_of_contDiffAt_two (hg x))
   exact h2.deriv
 
 theorem IsHeatSolution1DOn.neg {T : ℝ} {u : ℝ → ℝ → ℝ} (hu : IsHeatSolution1DOn T u) :
-    IsHeatSolution1DOn T (fun x t => -u x t) where
+    IsHeatSolution1DOn T (fun x t ↦ -u x t) where
   cont := hu.cont.neg
-  space := fun x t ht => (hu.space x t ht).neg
-  time := fun x t ht => by
+  space := fun x t ht ↦ (hu.space x t ht).neg
+  time := fun x t ht ↦ by
     have h := (hu.time x t ht).neg
-    have heq : deriv (fun y => deriv (fun y' => -u y' t) y) x =
-        -deriv (fun y => deriv (fun y' => u y' t) y) x := by
-      have h1 : (fun y => deriv (fun y' => -u y' t) y) = fun y => -deriv (fun y' => u y' t) y := by
+    have heq : deriv (fun y ↦ deriv (fun y' ↦ -u y' t) y) x =
+        -deriv (fun y ↦ deriv (fun y' ↦ u y' t) y) x := by
+      have h1 : (fun y ↦ deriv (fun y' ↦ -u y' t) y) = fun y ↦ -deriv (fun y' ↦ u y' t) y := by
         funext y; exact deriv.neg
       rw [h1]; exact deriv.neg
     rw [heq]; exact h
 
 theorem IsHeatSolution1DOn.sub {T : ℝ} {u v : ℝ → ℝ → ℝ} (hu : IsHeatSolution1DOn T u)
-    (hv : IsHeatSolution1DOn T v) : IsHeatSolution1DOn T (fun x t => u x t - v x t) where
+    (hv : IsHeatSolution1DOn T v) : IsHeatSolution1DOn T (fun x t ↦ u x t - v x t) where
   cont := hu.cont.sub hv.cont
-  space := fun x t ht => (hu.space x t ht).sub (hv.space x t ht)
-  time := fun x t ht => by
+  space := fun x t ht ↦ (hu.space x t ht).sub (hv.space x t ht)
+  time := fun x t ht ↦ by
     have h := (hu.time x t ht).sub (hv.time x t ht)
-    rw [deriv_deriv_sub (fun y => hu.space y t ht) (fun y => hv.space y t ht)]
+    rw [deriv_deriv_sub (fun y ↦ hu.space y t ht) (fun y ↦ hv.space y t ht)]
     exact h
 
 /-! ### The exponential barrier -/
@@ -132,44 +132,44 @@ noncomputable def expBarrier (a x t : ℝ) : ℝ :=
 lemma expBarrier_pos (a x t : ℝ) : 0 < expBarrier a x t := by
   unfold expBarrier; positivity
 
-lemma contDiff_expBarrier_x (a t : ℝ) : ContDiff ℝ 2 (fun x => expBarrier a x t) := by
+lemma contDiff_expBarrier_x (a t : ℝ) : ContDiff ℝ 2 (fun x ↦ expBarrier a x t) := by
   unfold expBarrier; fun_prop
 
 lemma hasDerivAt_expBarrier_x (a t x : ℝ) :
-    HasDerivAt (fun x => expBarrier a x t)
+    HasDerivAt (fun x ↦ expBarrier a x t)
       (2 * a * Real.exp (2 * a * x + 4 * a ^ 2 * t) -
         2 * a * Real.exp (-(2 * a * x) + 4 * a ^ 2 * t)) x := by
   unfold expBarrier
-  have h1 : HasDerivAt (fun x => Real.exp (2 * a * x + 4 * a ^ 2 * t))
+  have h1 : HasDerivAt (fun x ↦ Real.exp (2 * a * x + 4 * a ^ 2 * t))
       (Real.exp (2 * a * x + 4 * a ^ 2 * t) * (2 * a)) x :=
     (Real.hasDerivAt_exp _).comp x (((hasDerivAt_id x).const_mul (2 * a)).add_const _
       |>.congr_deriv (by simp))
-  have h2 : HasDerivAt (fun x => Real.exp (-(2 * a * x) + 4 * a ^ 2 * t))
+  have h2 : HasDerivAt (fun x ↦ Real.exp (-(2 * a * x) + 4 * a ^ 2 * t))
       (Real.exp (-(2 * a * x) + 4 * a ^ 2 * t) * (-(2 * a))) x :=
     (Real.hasDerivAt_exp _).comp x ((((hasDerivAt_id x).const_mul (2 * a)).neg).add_const _
       |>.congr_deriv (by simp))
-  have h : HasDerivAt (fun x => Real.exp (2 * a * x + 4 * a ^ 2 * t) +
+  have h : HasDerivAt (fun x ↦ Real.exp (2 * a * x + 4 * a ^ 2 * t) +
       Real.exp (-(2 * a * x) + 4 * a ^ 2 * t))
       (Real.exp (2 * a * x + 4 * a ^ 2 * t) * (2 * a) +
         Real.exp (-(2 * a * x) + 4 * a ^ 2 * t) * (-(2 * a))) x := h1.add h2
   exact h.congr_deriv (by ring)
 
 lemma deriv_deriv_expBarrier_x (a t x : ℝ) :
-    deriv (fun y => deriv (fun y' => expBarrier a y' t) y) x = 4 * a ^ 2 * expBarrier a x t := by
-  have h1 : (fun y => deriv (fun y' => expBarrier a y' t) y) = fun y =>
+    deriv (fun y ↦ deriv (fun y' ↦ expBarrier a y' t) y) x = 4 * a ^ 2 * expBarrier a x t := by
+  have h1 : (fun y ↦ deriv (fun y' ↦ expBarrier a y' t) y) = fun y ↦
       2 * a * Real.exp (2 * a * y + 4 * a ^ 2 * t) -
         2 * a * Real.exp (-(2 * a * y) + 4 * a ^ 2 * t) :=
-    funext fun y => (hasDerivAt_expBarrier_x a t y).deriv
+    funext fun y ↦ (hasDerivAt_expBarrier_x a t y).deriv
   rw [h1]
-  have h2 : HasDerivAt (fun y => Real.exp (2 * a * y + 4 * a ^ 2 * t))
+  have h2 : HasDerivAt (fun y ↦ Real.exp (2 * a * y + 4 * a ^ 2 * t))
       (Real.exp (2 * a * x + 4 * a ^ 2 * t) * (2 * a)) x :=
     (Real.hasDerivAt_exp _).comp x (((hasDerivAt_id x).const_mul (2 * a)).add_const _
       |>.congr_deriv (by simp))
-  have h3 : HasDerivAt (fun y => Real.exp (-(2 * a * y) + 4 * a ^ 2 * t))
+  have h3 : HasDerivAt (fun y ↦ Real.exp (-(2 * a * y) + 4 * a ^ 2 * t))
       (Real.exp (-(2 * a * x) + 4 * a ^ 2 * t) * (-(2 * a))) x :=
     (Real.hasDerivAt_exp _).comp x ((((hasDerivAt_id x).const_mul (2 * a)).neg).add_const _
       |>.congr_deriv (by simp))
-  have h : HasDerivAt (fun y => 2 * a * Real.exp (2 * a * y + 4 * a ^ 2 * t) -
+  have h : HasDerivAt (fun y ↦ 2 * a * Real.exp (2 * a * y + 4 * a ^ 2 * t) -
       2 * a * Real.exp (-(2 * a * y) + 4 * a ^ 2 * t))
       (2 * a * (Real.exp (2 * a * x + 4 * a ^ 2 * t) * (2 * a)) -
         2 * a * (Real.exp (-(2 * a * x) + 4 * a ^ 2 * t) * (-(2 * a)))) x :=
@@ -177,17 +177,17 @@ lemma deriv_deriv_expBarrier_x (a t x : ℝ) :
   rw [h.deriv]; unfold expBarrier; ring
 
 lemma hasDerivAt_expBarrier_t (a x t : ℝ) :
-    HasDerivAt (fun t => expBarrier a x t) (4 * a ^ 2 * expBarrier a x t) t := by
+    HasDerivAt (fun t ↦ expBarrier a x t) (4 * a ^ 2 * expBarrier a x t) t := by
   unfold expBarrier
-  have h1 : HasDerivAt (fun t => Real.exp (2 * a * x + 4 * a ^ 2 * t))
+  have h1 : HasDerivAt (fun t ↦ Real.exp (2 * a * x + 4 * a ^ 2 * t))
       (Real.exp (2 * a * x + 4 * a ^ 2 * t) * (4 * a ^ 2)) t :=
     (Real.hasDerivAt_exp _).comp t (((hasDerivAt_id t).const_mul (4 * a ^ 2)).const_add _
       |>.congr_deriv (by simp))
-  have h2 : HasDerivAt (fun t => Real.exp (-(2 * a * x) + 4 * a ^ 2 * t))
+  have h2 : HasDerivAt (fun t ↦ Real.exp (-(2 * a * x) + 4 * a ^ 2 * t))
       (Real.exp (-(2 * a * x) + 4 * a ^ 2 * t) * (4 * a ^ 2)) t :=
     (Real.hasDerivAt_exp _).comp t (((hasDerivAt_id t).const_mul (4 * a ^ 2)).const_add _
       |>.congr_deriv (by simp))
-  have h : HasDerivAt (fun t => Real.exp (2 * a * x + 4 * a ^ 2 * t) +
+  have h : HasDerivAt (fun t ↦ Real.exp (2 * a * x + 4 * a ^ 2 * t) +
       Real.exp (-(2 * a * x) + 4 * a ^ 2 * t))
       (Real.exp (2 * a * x + 4 * a ^ 2 * t) * (4 * a ^ 2) +
         Real.exp (-(2 * a * x) + 4 * a ^ 2 * t) * (4 * a ^ 2)) t := h1.add h2
@@ -218,33 +218,33 @@ theorem le_zero_of_exp_growth {T : ℝ} (hT : 0 < T) {w : ℝ → ℝ → ℝ}
   have key : ∀ ε > 0, w x t ≤ ε * expBarrier a x t := by
     intro ε hε
     have hU := nonneg_of_supersolution_liminf_1D hT
-      (u := fun y s => ε * expBarrier a y s - w y s)
+      (u := fun y s ↦ ε * expBarrier a y s - w y s)
       (hcont := by
         apply ContinuousOn.sub _ hw.cont
         apply Continuous.continuousOn
         unfold expBarrier; fun_prop)
-      (hspace := fun y s hs =>
+      (hspace := fun y s hs ↦
         ((contDiff_expBarrier_x a s).contDiffAt.const_smul ε).sub (hw.space y s hs))
-      (htime := fun y s hs => by
+      (htime := fun y s hs ↦ by
         refine ⟨ε * (4 * a ^ 2 * expBarrier a y s) -
-          deriv (fun z => deriv (fun z' => w z' s) z) y, ?_, ?_⟩
+          deriv (fun z ↦ deriv (fun z' ↦ w z' s) z) y, ?_, ?_⟩
         · exact ((hasDerivAt_expBarrier_t a y s).const_mul ε).sub (hw.time y s hs)
-        · have hf : ∀ z, ContDiffAt ℝ 2 (fun z' => ε * expBarrier a z' s) z := fun z =>
+        · have hf : ∀ z, ContDiffAt ℝ 2 (fun z' ↦ ε * expBarrier a z' s) z := fun z ↦
             (contDiff_expBarrier_x a s).contDiffAt.const_smul ε
-          rw [deriv_deriv_sub hf (fun z => hw.space z s hs)]
-          have h2 : deriv (fun z => deriv (fun z' => ε * expBarrier a z' s) z) y =
+          rw [deriv_deriv_sub hf (fun z ↦ hw.space z s hs)]
+          have h2 : deriv (fun z ↦ deriv (fun z' ↦ ε * expBarrier a z' s) z) y =
               ε * (4 * a ^ 2 * expBarrier a y s) := by
-            have h1 : (fun z => deriv (fun z' => ε * expBarrier a z' s) z) =
-                fun z => ε * deriv (fun z' => expBarrier a z' s) z :=
-              funext fun z => deriv_const_mul_field ε
+            have h1 : (fun z ↦ deriv (fun z' ↦ ε * expBarrier a z' s) z) =
+                fun z ↦ ε * deriv (fun z' ↦ expBarrier a z' s) z :=
+              funext fun z ↦ deriv_const_mul_field ε
             rw [h1, deriv_const_mul_field, deriv_deriv_expBarrier_x]
           rw [h2]
           exact le_of_eq (by ring))
-      (h0 := fun y => by
+      (h0 := fun y ↦ by
         simp only [h0, sub_zero]
         exact (mul_pos hε (expBarrier_pos a y 0)).le)
-      (hinf := fun ε' hε' => by
-        refine ⟨Real.log (max (A / ε) 1) / a, fun y s hy hs => ?_⟩
+      (hinf := fun ε' hε' ↦ by
+        refine ⟨Real.log (max (A / ε) 1) / a, fun y s hy hs ↦ ?_⟩
         have hmax : 0 < max (A / ε) 1 := lt_max_of_lt_right one_pos
         have hexp : max (A / ε) 1 ≤ Real.exp (a * |y|) := by
           rw [← Real.exp_log hmax]
@@ -288,8 +288,8 @@ theorem eq_zero_of_exp_growth {T : ℝ} (hT : 0 < T) {w : ℝ → ℝ → ℝ}
     ∀ x, ∀ t ∈ Icc 0 T, w x t = 0 := by
   intro x t ht
   have h1 := le_zero_of_exp_growth hT hw h0 ha hA x t ht
-  have h2 := le_zero_of_exp_growth hT hw.neg (fun y => by simp [h0]) ha
-    (fun y s hs => by rw [abs_neg]; exact hA y s hs) x t ht
+  have h2 := le_zero_of_exp_growth hT hw.neg (fun y ↦ by simp [h0]) ha
+    (fun y s hs ↦ by rw [abs_neg]; exact hA y s hs) x t ht
   linarith
 
 /-- Two heat solutions on `ℝ × [0,T]` with the same initial data whose difference has exponential
@@ -300,7 +300,7 @@ theorem eq_of_exp_growth {T : ℝ} (hT : 0 < T) {u v : ℝ → ℝ → ℝ}
     (hA : ∀ x t, t ∈ Icc 0 T → |u x t - v x t| ≤ A * Real.exp (a * |x|)) :
     ∀ x, ∀ t ∈ Icc 0 T, u x t = v x t := by
   intro x t ht
-  have := eq_zero_of_exp_growth hT (hu.sub hv) (fun y => by simp [h0]) ha hA x t ht
+  have := eq_zero_of_exp_growth hT (hu.sub hv) (fun y ↦ by simp [h0]) ha hA x t ht
   linarith
 
 /-! ### The polynomial barrier `x² + 2t + 1` and uniqueness in the linear growth class -/
@@ -311,27 +311,27 @@ noncomputable def polyBarrier (x t : ℝ) : ℝ := x ^ 2 + 2 * t + 1
 lemma polyBarrier_pos {x t : ℝ} (ht : 0 ≤ t) : 0 < polyBarrier x t := by
   unfold polyBarrier; positivity
 
-lemma contDiff_polyBarrier_x (t : ℝ) : ContDiff ℝ 2 (fun x => polyBarrier x t) := by
+lemma contDiff_polyBarrier_x (t : ℝ) : ContDiff ℝ 2 (fun x ↦ polyBarrier x t) := by
   unfold polyBarrier; fun_prop
 
 lemma hasDerivAt_polyBarrier_x (t x : ℝ) :
-    HasDerivAt (fun x => polyBarrier x t) (2 * x) x := by
+    HasDerivAt (fun x ↦ polyBarrier x t) (2 * x) x := by
   unfold polyBarrier
   have h := (((hasDerivAt_id x).pow 2).add_const (2 * t)).add_const 1
   refine h.congr_deriv ?_
   simp
 
 lemma deriv_deriv_polyBarrier_x (t x : ℝ) :
-    deriv (fun y => deriv (fun y' => polyBarrier y' t) y) x = 2 := by
-  have h1 : (fun y => deriv (fun y' => polyBarrier y' t) y) = fun y => 2 * y :=
-    funext fun y => (hasDerivAt_polyBarrier_x t y).deriv
+    deriv (fun y ↦ deriv (fun y' ↦ polyBarrier y' t) y) x = 2 := by
+  have h1 : (fun y ↦ deriv (fun y' ↦ polyBarrier y' t) y) = fun y ↦ 2 * y :=
+    funext fun y ↦ (hasDerivAt_polyBarrier_x t y).deriv
   rw [h1]
-  have h2 : HasDerivAt (fun y : ℝ => 2 * y) 2 x := by
+  have h2 : HasDerivAt (fun y : ℝ ↦ 2 * y) 2 x := by
     simpa using (hasDerivAt_id x).const_mul (2 : ℝ)
   exact h2.deriv
 
 lemma hasDerivAt_polyBarrier_t (x t : ℝ) :
-    HasDerivAt (fun t => polyBarrier x t) 2 t := by
+    HasDerivAt (fun t ↦ polyBarrier x t) 2 t := by
   unfold polyBarrier
   have h := (((hasDerivAt_id t).const_mul 2).const_add (x ^ 2)).add_const 1
   refine h.congr_deriv ?_
@@ -360,31 +360,31 @@ theorem le_zero_of_linear_growth {T : ℝ} (hT : 0 < T) {w : ℝ → ℝ → ℝ
   have key : ∀ ε > 0, w x t ≤ ε * polyBarrier x t := by
     intro ε hε
     have hU := nonneg_of_supersolution_liminf_1D hT
-      (u := fun y s => ε * polyBarrier y s - w y s)
+      (u := fun y s ↦ ε * polyBarrier y s - w y s)
       (hcont := by
         apply ContinuousOn.sub _ hw.cont
         apply Continuous.continuousOn
         unfold polyBarrier; fun_prop)
-      (hspace := fun y s hs =>
+      (hspace := fun y s hs ↦
         ((contDiff_polyBarrier_x s).contDiffAt.const_smul ε).sub (hw.space y s hs))
-      (htime := fun y s hs => by
-        refine ⟨ε * 2 - deriv (fun z => deriv (fun z' => w z' s) z) y, ?_, ?_⟩
+      (htime := fun y s hs ↦ by
+        refine ⟨ε * 2 - deriv (fun z ↦ deriv (fun z' ↦ w z' s) z) y, ?_, ?_⟩
         · exact ((hasDerivAt_polyBarrier_t y s).const_mul ε).sub (hw.time y s hs)
-        · have hf : ∀ z, ContDiffAt ℝ 2 (fun z' => ε * polyBarrier z' s) z := fun z =>
+        · have hf : ∀ z, ContDiffAt ℝ 2 (fun z' ↦ ε * polyBarrier z' s) z := fun z ↦
             (contDiff_polyBarrier_x s).contDiffAt.const_smul ε
-          rw [deriv_deriv_sub hf (fun z => hw.space z s hs)]
-          have h2 : deriv (fun z => deriv (fun z' => ε * polyBarrier z' s) z) y = ε * 2 := by
-            have h1 : (fun z => deriv (fun z' => ε * polyBarrier z' s) z) =
-                fun z => ε * deriv (fun z' => polyBarrier z' s) z :=
-              funext fun z => deriv_const_mul_field ε
+          rw [deriv_deriv_sub hf (fun z ↦ hw.space z s hs)]
+          have h2 : deriv (fun z ↦ deriv (fun z' ↦ ε * polyBarrier z' s) z) y = ε * 2 := by
+            have h1 : (fun z ↦ deriv (fun z' ↦ ε * polyBarrier z' s) z) =
+                fun z ↦ ε * deriv (fun z' ↦ polyBarrier z' s) z :=
+              funext fun z ↦ deriv_const_mul_field ε
             rw [h1, deriv_const_mul_field, deriv_deriv_polyBarrier_x]
           rw [h2]
           exact le_of_eq (by ring))
-      (h0 := fun y => by
+      (h0 := fun y ↦ by
         simp only [h0, sub_zero]
         exact (mul_pos hε (polyBarrier_pos le_rfl)).le)
-      (hinf := fun ε' hε' => by
-        refine ⟨max 1 ((|A| + |C|) / ε), fun y s hy hs => ?_⟩
+      (hinf := fun ε' hε' ↦ by
+        refine ⟨max 1 ((|A| + |C|) / ε), fun y s hy hs ↦ ?_⟩
         have hw' := (abs_le.mp (hA y s hs)).2
         have := linear_le_polyBarrier hε hs.1 hy
         linarith)
@@ -408,8 +408,8 @@ theorem eq_zero_of_linear_growth {T : ℝ} (hT : 0 < T) {w : ℝ → ℝ → ℝ
     ∀ x, ∀ t ∈ Icc 0 T, w x t = 0 := by
   intro x t ht
   have h1 := le_zero_of_linear_growth hT hw h0 hA x t ht
-  have h2 := le_zero_of_linear_growth hT hw.neg (fun y => by simp [h0])
-    (fun y s hs => by rw [abs_neg]; exact hA y s hs) x t ht
+  have h2 := le_zero_of_linear_growth hT hw.neg (fun y ↦ by simp [h0])
+    (fun y s hs ↦ by rw [abs_neg]; exact hA y s hs) x t ht
   linarith
 
 /-- `A + C|x| ≤ (|A| + |C|) e^{|x|}`. -/
@@ -426,8 +426,8 @@ theorem eq_of_linear_growth {T : ℝ} (hT : 0 < T) {u v : ℝ → ℝ → ℝ}
     (hv' : ∀ x t, t ∈ Icc 0 T → |v x t| ≤ A₂ + C₂ * |x|) :
     ∀ x, ∀ t ∈ Icc 0 T, u x t = v x t := by
   intro x t ht
-  have := eq_zero_of_linear_growth hT (hu.sub hv) (fun y => by simp [h0])
-    (A := A₁ + A₂) (C := C₁ + C₂) (fun y s hs => by
+  have := eq_zero_of_linear_growth hT (hu.sub hv) (fun y ↦ by simp [h0])
+    (A := A₁ + A₂) (C := C₁ + C₂) (fun y s hs ↦ by
       calc |u y s - v y s| ≤ |u y s| + |v y s| := abs_sub _ _
         _ ≤ (A₁ + A₂) + (C₁ + C₂) * |y| := by linarith [hu' y s hs, hv' y s hs]) x t ht
   linarith

@@ -48,7 +48,7 @@ theorem WkpSpace.exists_extension_of_hasLipschitzBoundary
     hL.exists_extension_memWkp_one μ F hb hV hΩV
   obtain ⟨T', hT'⟩ := WkpSpace.exists_continuousLinearMap_of_extension (μ := μ) (p := p)
     (n := 1) T hTΩ hTae (hTb p hp) (hTW p hp)
-  refine ⟨T', K, hK, hKV, fun u => ⟨(hT' u).1, ?_⟩⟩
+  refine ⟨T', K, hK, hKV, fun u ↦ ⟨(hT' u).1, ?_⟩⟩
   filter_upwards [(hT' u).2] with x hx hxK
   rw [hx, hTK _ x hxK]
 

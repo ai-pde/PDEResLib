@@ -31,10 +31,10 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-- The Schrödinger symbol `e^{−itω(ξ)}`, `ω(ξ) = 4π²‖ξ‖²` (Mathlib's frequency variable). -/
 def schrodingerSymbol (t : ℝ) : BoundedSymbol V where
-  m := fun ξ => Complex.exp (((-(t * (4 * π ^ 2 * ‖ξ‖ ^ 2)) : ℝ) : ℂ) * Complex.I)
+  m := fun ξ ↦ Complex.exp (((-(t * (4 * π ^ 2 * ‖ξ‖ ^ 2)) : ℝ) : ℂ) * Complex.I)
   measurable := by fun_prop
   bound := 1
-  norm_le := fun ξ => by rw [Complex.norm_exp_ofReal_mul_I]
+  norm_le := fun ξ ↦ by rw [Complex.norm_exp_ofReal_mul_I]
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] in
 lemma schrodingerSymbol_m (t : ℝ) (ξ : V) :
@@ -67,7 +67,7 @@ theorem propagator_zero (f : Lp ℂ 2 (volume : Measure V)) : propagator 0 f = f
 theorem propagator_propagator (t s : ℝ) (f : Lp ℂ 2 (volume : Measure V)) :
     propagator t (propagator s f) = propagator (t + s) f := by
   rw [propagator_apply, propagator_apply, propagator_apply, multiplier_multiplier]
-  refine multiplier_congr (funext fun ξ => ?_) f
+  refine multiplier_congr (funext fun ξ ↦ ?_) f
   rw [BoundedSymbol.mul_m, schrodingerSymbol_m, schrodingerSymbol_m, schrodingerSymbol_m,
     ← Complex.exp_add]
   congr 1
@@ -96,7 +96,7 @@ theorem adjoint_propagator (t : ℝ) :
     ContinuousLinearMap.adjoint (propagator t : Lp ℂ 2 (volume : Measure V) →L[ℂ] _) =
       propagator (-t) := by
   rw [propagator, adjoint_multiplierCLM]
-  exact ContinuousLinearMap.ext fun g => multiplier_congr (conjSymbol_schrodingerSymbol_m t) g
+  exact ContinuousLinearMap.ext fun g ↦ multiplier_congr (conjSymbol_schrodingerSymbol_m t) g
 
 /-- `𝓕(S(t)f) = e^{−itω} · 𝓕f` in `L²`. -/
 theorem fourier_propagator (t : ℝ) (f : Lp ℂ 2 (volume : Measure V)) :
@@ -106,10 +106,10 @@ theorem fourier_propagator (t : ℝ) (f : Lp ℂ 2 (volume : Measure V)) :
 /-- The multiplier identity pointwise a.e.: `𝓕(S(t)f)(ξ) = e^{−it·4π²‖ξ‖²} 𝓕f(ξ)` for a.e. `ξ`. -/
 theorem coeFn_fourier_propagator (t : ℝ) (f : Lp ℂ 2 (volume : Measure V)) :
     ((𝓕 (propagator t f) : Lp ℂ 2 (volume : Measure V)) : V → ℂ) =ᵐ[volume]
-      fun ξ => Complex.exp (-(Complex.I * t * (4 * π ^ 2 * ‖ξ‖ ^ 2))) *
+      fun ξ ↦ Complex.exp (-(Complex.I * t * (4 * π ^ 2 * ‖ξ‖ ^ 2))) *
         (𝓕 f : Lp ℂ 2 (volume : Measure V)) ξ := by
   rw [fourier_propagator]
-  refine (coeFn_mulL2 _ _).trans (Filter.Eventually.of_forall fun ξ => ?_)
+  refine (coeFn_mulL2 _ _).trans (Filter.Eventually.of_forall fun ξ ↦ ?_)
   simp only [schrodingerSymbol_m]
   congr 2
   push_cast
@@ -117,12 +117,12 @@ theorem coeFn_fourier_propagator (t : ℝ) (f : Lp ℂ 2 (volume : Measure V)) :
 
 /-- **Strong continuity**: `t ↦ S(t)f` is continuous into `L²`. -/
 theorem continuous_propagator (f : Lp ℂ 2 (volume : Measure V)) :
-    Continuous fun t : ℝ => propagator t f := by
+    Continuous fun t : ℝ ↦ propagator t f := by
   rw [continuous_iff_continuousAt]
   intro t₀
   simp only [ContinuousAt, propagator_apply]
-  refine tendsto_multiplier (fun t => schrodingerSymbol t) (schrodingerSymbol t₀) (C := 1)
-    (fun t ξ => (norm_schrodingerSymbol_m t ξ).le) (fun ξ => ?_) f
+  refine tendsto_multiplier (fun t ↦ schrodingerSymbol t) (schrodingerSymbol t₀) (C := 1)
+    (fun t ξ ↦ (norm_schrodingerSymbol_m t ξ).le) (fun ξ ↦ ?_) f
   simp only [schrodingerSymbol_m]
   exact (Continuous.tendsto (by fun_prop) t₀)
 

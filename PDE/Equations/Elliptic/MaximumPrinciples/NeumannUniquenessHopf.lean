@@ -19,7 +19,7 @@ namespace Elliptic
 /-- The general elliptic operator with `A = I`, `b = 0`, `c = 0` is `−Δ` (at `C²` points). -/
 theorem ellipticOp_identity_eq_neg_laplacian {n : ℕ} {u : EuclideanSpace ℝ (Fin n) → ℝ} {x : EuclideanSpace ℝ (Fin n)}
     (_hu : ContDiffAt ℝ 2 u x) :
-    ellipticOp (fun _ => (1 : Matrix (Fin n) (Fin n) ℝ)) (fun _ _ => 0) (fun _ => 0) u x
+    ellipticOp (fun _ ↦ (1 : Matrix (Fin n) (Fin n) ℝ)) (fun _ _ ↦ 0) (fun _ ↦ 0) u x
       = -Heat.laplacian u x := by
   -- Step 1: Simplify ellipticOp: b=0 and c=0 terms vanish
   simp only [ellipticOp, zero_mul, Finset.sum_const_zero, add_zero]
@@ -51,18 +51,18 @@ theorem harmonic_const_of_neumann_zero {n : ℕ} (_hn : 0 < n) {U : Set (Euclide
     have hcomp : IsCompact (closure U) := hb.isCompact_closure
     obtain ⟨xm, hxm_mem, hxm_max⟩ := hcomp.exists_isMaxOn hUne.closure hcont
     -- Step 2: The subsolution condition: ellipticOp ... w x ≤ 0
-    have hsub : ∀ x ∈ U, ellipticOp (fun _ => (1 : Matrix (Fin n) (Fin n) ℝ))
-        (fun _ _ => 0) (fun _ => 0) w x ≤ 0 := by
+    have hsub : ∀ x ∈ U, ellipticOp (fun _ ↦ (1 : Matrix (Fin n) (Fin n) ℝ))
+        (fun _ _ ↦ 0) (fun _ ↦ 0) w x ≤ 0 := by
       intro x hx
       rw [ellipticOp_identity_eq_neg_laplacian (hsmooth x hx), hharm x hx, neg_zero]
     -- Step 3: IsUniformlyElliptic for the identity matrix
-    have hA : IsUniformlyElliptic (fun _ => (1 : Matrix (Fin n) (Fin n) ℝ)) U 1 := by
-      refine ⟨one_pos, fun x _ ξ => ?_⟩
+    have hA : IsUniformlyElliptic (fun _ ↦ (1 : Matrix (Fin n) (Fin n) ℝ)) U 1 := by
+      refine ⟨one_pos, fun x _ ξ ↦ ?_⟩
       simp only [one_mul, Matrix.one_mulVec]
       exact le_of_eq (by simp [dotProduct, sq])
     -- Step 4: Symmetry, boundedness of A and b
     have hAsymm : ∀ x ∈ U, ((1 : Matrix (Fin n) (Fin n) ℝ)).IsSymm :=
-      fun _ _ => Matrix.isSymm_one
+      fun _ _ ↦ Matrix.isSymm_one
     have hAbd : ∀ x ∈ U, ∀ i j, |(1 : Matrix (Fin n) (Fin n) ℝ) i j| ≤ 1 := by
       intro _ _ i j; simp [Matrix.one_apply]; split_ifs <;> norm_num
     have hbz : ∀ x ∈ U, ∀ i, |(0 : Fin n → ℝ) i| ≤ 0 := by
@@ -77,7 +77,7 @@ theorem harmonic_const_of_neumann_zero {n : ℕ} (_hn : 0 < n) {U : Set (Euclide
     · -- Case A: interior maximum → strong max principle gives w constant on U
       exact ⟨w xm, extend_const (w xm)
         (strong_max_principle hU hconn hA hAsymm hAbd hbz hcont hsmooth hsub hxmU
-          (fun x hx => hxm_max (subset_closure hx)))⟩
+          (fun x hx ↦ hxm_max (subset_closure hx)))⟩
     · -- Case B: xm ∈ frontier U (boundary maximum)
       have hxm_fr : xm ∈ frontier U := by
         refine ⟨hxm_mem, ?_⟩
@@ -88,19 +88,19 @@ theorem harmonic_const_of_neumann_zero {n : ℕ} (_hn : 0 < n) {U : Set (Euclide
         obtain ⟨xi, hxi, hxi_eq⟩ := hc
         have hconst_U : ∀ x ∈ U, w x = w xi :=
           strong_max_principle hU hconn hA hAsymm hAbd hbz hcont hsmooth hsub hxi
-            (fun x hx => by rw [hxi_eq]; exact hxm_max (subset_closure hx))
+            (fun x hx ↦ by rw [hxi_eq]; exact hxm_max (subset_closure hx))
         exact ⟨w xm, extend_const (w xm)
-          (fun x hx => by rw [hconst_U x hx, hxi_eq])⟩
+          (fun x hx ↦ by rw [hconst_U x hx, hxi_eq])⟩
       · -- No interior max: ∀ x ∈ U, w x < w xm
         push Not at hc
-        have hstrict_U : ∀ x ∈ U, w x < w xm := fun x hx =>
+        have hstrict_U : ∀ x ∈ U, w x < w xm := fun x hx ↦
           lt_of_le_of_ne (hxm_max (subset_closure hx)) (hc x hx)
         -- Get the sphere data from hsphere
         obtain ⟨y, r, hr, hball, hx₀_sphere, hnu⟩ := hsphere xm hxm_fr
         -- Apply Hopf boundary-point lemma
         obtain ⟨κ, hκ_pos, hκ_evt⟩ := hopf_boundary_point hU hA hAsymm hAbd hbz
           hcont hsmooth hsub hr hball hx₀_sphere hxm_mem
-          (fun x hx => hstrict_U x (hball hx))
+          (fun x hx ↦ hstrict_U x (hball hx))
         -- Contradiction: Hopf gives positive normal derivative but Neumann says 0
         exfalso
         have hdiff_xm : DifferentiableAt ℝ w xm := hdiff xm hxm_fr
@@ -112,9 +112,9 @@ theorem harmonic_const_of_neumann_zero {n : ℕ} (_hn : 0 < n) {U : Set (Euclide
             rw [this, neg_one_smul, neg_sub]
           rw [hveq, map_smul, hbc xm hxm_fr, smul_zero]
         -- HasDerivAt along the ray
-        have hder : HasDerivAt (fun s : ℝ => w (xm + s • (y - xm)))
+        have hder : HasDerivAt (fun s : ℝ ↦ w (xm + s • (y - xm)))
             (fderiv ℝ w xm (y - xm)) 0 := by
-          have hline : HasDerivAt (fun s : ℝ => xm + s • (y - xm)) (y - xm) 0 := by
+          have hline : HasDerivAt (fun s : ℝ ↦ xm + s • (y - xm)) (y - xm) 0 := by
             have := (hasDerivAt_const 0 xm).add
               ((hasDerivAt_id (0 : ℝ)).smul_const (y - xm))
             simp only [zero_add, one_smul] at this; exact this
@@ -132,7 +132,7 @@ theorem harmonic_const_of_neumann_zero {n : ℕ} (_hn : 0 < n) {U : Set (Euclide
             w xm - w (xm + s • (y - xm)) ≤ κ / 2 * s := by
           have hbd : ∀ᶠ s in nhds (0 : ℝ),
               |w (xm + s • (y - xm)) - w xm| ≤ κ / 2 * |s| :=
-            (hiso.def (by linarith : (0 : ℝ) < κ / 2)).mono fun s hs => by
+            (hiso.def (by linarith : (0 : ℝ) < κ / 2)).mono fun s hs ↦ by
               simp only [Real.norm_eq_abs] at hs; exact hs
           filter_upwards [hbd.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin]
             with s hs hs_pos
@@ -147,6 +147,6 @@ theorem harmonic_const_of_neumann_zero {n : ℕ} (_hn : 0 < n) {U : Set (Euclide
   · -- U = ∅ case: closure U = ∅, any C works
     rw [Set.not_nonempty_iff_eq_empty] at hUne
     subst hUne
-    exact ⟨0, fun x hx => absurd hx (by simp)⟩
+    exact ⟨0, fun x hx ↦ absurd hx (by simp)⟩
 
 end Elliptic

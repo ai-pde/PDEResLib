@@ -53,13 +53,13 @@ variable {V}
 namespace Cutoff
 
 /-- Elements of `Cutoff V` can be evaluated as functions of type `V → ℝ`. -/
-instance : CoeFun (Cutoff V) fun _ => V → ℝ := ⟨Cutoff.toFun⟩
+instance : CoeFun (Cutoff V) fun _ ↦ V → ℝ := ⟨Cutoff.toFun⟩
 
 /-- Dyadic cutoffs exist (a smooth bump with radii `1` and `2`). -/
 instance : Nonempty (Cutoff V) := by
   let c : ContDiffBump (0 : V) := ⟨1, 2, one_pos, one_lt_two⟩
-  exact ⟨⟨c, c.contDiff, fun ξ hξ => c.one_of_mem_closedBall (by simpa using hξ),
-    fun ξ hξ => c.zero_of_le_dist (by simpa using hξ)⟩⟩
+  exact ⟨⟨c, c.contDiff, fun ξ hξ ↦ c.one_of_mem_closedBall (by simpa using hξ),
+    fun ξ hξ ↦ c.zero_of_le_dist (by simpa using hξ)⟩⟩
 
 variable (χ : Cutoff V)
 
@@ -98,7 +98,7 @@ theorem low_succ_apply (N : ℕ) (ξ : V) :
 /-- The dyadic blocks: `block 0 = low 0` and `block (j + 1) = low (j + 1) - low j`. -/
 def block : ℕ → V → ℝ
   | 0 => χ.low 0
-  | j + 1 => fun ξ => χ.low (j + 1) ξ - χ.low j ξ
+  | j + 1 => fun ξ ↦ χ.low (j + 1) ξ - χ.low j ξ
 
 /-- `χ.block 0` equals `χ.low 0`. -/
 theorem block_zero : χ.block 0 = χ.low 0 := rfl
@@ -135,14 +135,14 @@ theorem block_succ_eq_zero_of_le {j : ℕ} {ξ : V} (h : ‖ξ‖ ≤ 2 ^ j) :
 /-- Support of a block: if `block j ξ ≠ 0` then `‖ξ‖ < 2^{j+1}`, and `2^{j-1} < ‖ξ‖` for
 `j ≥ 1`. -/
 theorem norm_lt_of_block_ne_zero {j : ℕ} {ξ : V} (h : χ.block j ξ ≠ 0) : ‖ξ‖ < 2 ^ (j + 1) :=
-  lt_of_not_ge fun h' => h (χ.block_eq_zero_of_le h')
+  lt_of_not_ge fun h' ↦ h (χ.block_eq_zero_of_le h')
 
 /-- If `1 ≤ j` and `χ.block j ξ ≠ 0`, then `2 ^ (j - 1)` is strictly less than the norm of `ξ`. -/
 theorem lt_norm_of_block_ne_zero {j : ℕ} {ξ : V} (hj : 1 ≤ j) (h : χ.block j ξ ≠ 0) :
     2 ^ (j - 1) < ‖ξ‖ := by
   obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
   simp only [add_tsub_cancel_right]
-  exact lt_of_not_ge fun h' => h (χ.block_succ_eq_zero_of_le h')
+  exact lt_of_not_ge fun h' ↦ h (χ.block_succ_eq_zero_of_le h')
 
 /-- **Dyadic scaling law** `block (j + 1) ξ = block 1 (2^{-j} ξ)`. -/
 theorem block_succ_eq (j : ℕ) (ξ : V) :
@@ -187,7 +187,7 @@ theorem block_mul_sum_window (χ' : Cutoff V) (k : ℕ) (ξ : V) :
   by_cases h : χ'.block k ξ = 0
   · simp [h]
   · rw [χ.sum_window_eq_one (χ'.norm_lt_of_block_ne_zero h)
-      (fun hk => χ'.lt_norm_of_block_ne_zero hk h), mul_one]
+      (fun hk ↦ χ'.lt_norm_of_block_ne_zero hk h), mul_one]
 
 /-- `j` belongs to `window k` if and only if `k` is bounded above by `j + 1` and `j` is bounded
 above by `k + 1`. -/
@@ -204,7 +204,7 @@ theorem block_mul_block_eq_zero_of_notMem_window {i j : ℕ} (h : j ∉ window i
   by_contra hne
   have hi : χ.block i v ≠ 0 := left_ne_zero_of_mul hne
   have hj : χ.block j v ≠ 0 := right_ne_zero_of_mul hne
-  have key : ∀ {k l : ℕ}, χ.block k v ≠ 0 → χ.block l v ≠ 0 → k ≤ l + 1 := fun {k l} hk hl => by
+  have key : ∀ {k l : ℕ}, χ.block k v ≠ 0 → χ.block l v ≠ 0 → k ≤ l + 1 := fun {k l} hk hl ↦ by
     by_contra hlt
     have h1 := (χ.lt_norm_of_block_ne_zero (by omega) hk).trans (χ.norm_lt_of_block_ne_zero hl)
     have := (pow_lt_pow_iff_right₀ (by norm_num : (1 : ℝ) < 2)).1 h1
@@ -260,17 +260,17 @@ theorem weight_mul_weight_neg (ℓ : ℝ) (j : ℕ) : weight ℓ j * weight (-�
 
 variable [FiniteDimensional ℝ V]
 
-/-- `(fun ξ : V => (χ.low N ξ : ℂ))` has compact support. -/
+/-- `(fun ξ : V ↦ (χ.low N ξ : ℂ))` has compact support. -/
 theorem hasCompactSupport_low (N : ℕ) :
-    HasCompactSupport (fun ξ : V => (χ.low N ξ : ℂ)) :=
-  HasCompactSupport.intro (isCompact_closedBall (0 : V) (2 ^ (N + 1))) fun ξ hξ => by
+    HasCompactSupport (fun ξ : V ↦ (χ.low N ξ : ℂ)) :=
+  HasCompactSupport.intro (isCompact_closedBall (0 : V) (2 ^ (N + 1))) fun ξ hξ ↦ by
     rw [mem_closedBall_zero_iff, not_le] at hξ
     simp [χ.low_eq_zero hξ.le]
 
-/-- `(fun ξ : V => (χ.block j ξ : ℂ))` has compact support. -/
+/-- `(fun ξ : V ↦ (χ.block j ξ : ℂ))` has compact support. -/
 theorem hasCompactSupport_block (j : ℕ) :
-    HasCompactSupport (fun ξ : V => (χ.block j ξ : ℂ)) :=
-  HasCompactSupport.intro (isCompact_closedBall (0 : V) (2 ^ (j + 1))) fun ξ hξ => by
+    HasCompactSupport (fun ξ : V ↦ (χ.block j ξ : ℂ)) :=
+  HasCompactSupport.intro (isCompact_closedBall (0 : V) (2 ^ (j + 1))) fun ξ hξ ↦ by
     rw [mem_closedBall_zero_iff, not_le] at hξ
     simp [χ.block_eq_zero_of_le hξ.le]
 

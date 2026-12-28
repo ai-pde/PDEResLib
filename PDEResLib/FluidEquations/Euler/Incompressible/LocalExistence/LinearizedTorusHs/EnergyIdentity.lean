@@ -46,18 +46,18 @@ private lemma norm_sq_primitive {T : ℝ} (hT : 0 < T) (W₀ : VectorField d 0)
     (hG : IntervalIntegrable G volume 0 T) {t : ℝ} (ht : t ∈ Icc 0 T) :
     ‖W₀ - ∫ τ in (0 : ℝ)..t, G τ‖ ^ 2
       = ‖W₀‖ ^ 2 - 2 * ∫ τ in (0 : ℝ)..t, (⟪G τ, W₀ - ∫ σ in (0 : ℝ)..τ, G σ⟫_ℂ).re := by
-  set W : ℝ → VectorField d 0 := fun t => W₀ - ∫ τ in (0 : ℝ)..t, G τ with hW
-  set f : ℝ → ℝ := fun t => ‖W t‖ ^ 2 with hf
-  have hsub : ∀ x ∈ uIcc 0 T, IntervalIntegrable G volume 0 x := fun x hx =>
+  set W : ℝ → VectorField d 0 := fun t ↦ W₀ - ∫ τ in (0 : ℝ)..t, G τ with hW
+  set f : ℝ → ℝ := fun t ↦ ‖W t‖ ^ 2 with hf
+  have hsub : ∀ x ∈ uIcc 0 T, IntervalIntegrable G volume 0 x := fun x hx ↦
     hG.mono_set (uIcc_subset_uIcc left_mem_uIcc hx)
-  have hsubn : ∀ x ∈ uIcc 0 T, IntervalIntegrable (fun τ => ‖G τ‖) volume 0 x := fun x hx =>
+  have hsubn : ∀ x ∈ uIcc 0 T, IntervalIntegrable (fun τ ↦ ‖G τ‖) volume 0 x := fun x hx ↦
     (hsub x hx).norm
   -- `W` is bounded on `[0,T]`
   have hWc : ContinuousOn W (uIcc 0 T) :=
     continuousOn_const.sub (intervalIntegral.continuousOn_primitive_interval' hG left_mem_uIcc)
   obtain ⟨C, hC⟩ := (isCompact_uIcc (a := (0 : ℝ)) (b := T)).exists_bound_of_continuousOn hWc
   -- `f = ‖W‖²` is absolutely continuous
-  have hφ : AbsolutelyContinuousOnInterval (fun x => ∫ τ in (0 : ℝ)..x, ‖G τ‖) 0 T :=
+  have hφ : AbsolutelyContinuousOnInterval (fun x ↦ ∫ τ in (0 : ℝ)..x, ‖G τ‖) 0 T :=
     hG.norm.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc
   have hpt : ∀ x ∈ uIcc 0 T, ∀ y ∈ uIcc 0 T, dist (f x) (f y)
       ≤ 2 * C * dist (∫ τ in (0 : ℝ)..x, ‖G τ‖) (∫ τ in (0 : ℝ)..y, ‖G τ‖) := by
@@ -78,12 +78,12 @@ private lemma norm_sq_primitive {T : ℝ} (hT : 0 < T) (W₀ : VectorField d 0)
   have hfac : AbsolutelyContinuousOnInterval f 0 T := by
     unfold AbsolutelyContinuousOnInterval at hφ ⊢
     apply squeeze_zero' ?_ ?_ (by simpa using hφ.const_mul (2 * C))
-    · exact Filter.Eventually.of_forall fun _ => Finset.sum_nonneg fun _ _ => dist_nonneg
+    · exact Filter.Eventually.of_forall fun _ ↦ Finset.sum_nonneg fun _ _ ↦ dist_nonneg
     rw [eventually_inf_principal]
     filter_upwards with ⟨n, I⟩ hnI
     simp only [AbsolutelyContinuousOnInterval.disjWithin, mem_setOf_eq] at hnI
     rw [Finset.mul_sum]
-    exact Finset.sum_le_sum fun i hi => hpt _ (hnI.1 i hi).1 _ (hnI.1 i hi).2
+    exact Finset.sum_le_sum fun i hi ↦ hpt _ (hnI.1 i hi).1 _ (hnI.1 i hi).2
   -- FTC on `[0,t]`
   have hsub' : uIcc 0 t ⊆ uIcc 0 T := uIcc_subset_uIcc left_mem_uIcc
     (by rw [uIcc_of_le hT.le]; exact ht)
@@ -118,13 +118,13 @@ theorem ae_norm_sq_eq_of_primitive (hs : 1 ≤ s) {T : ℝ} (hT : 0 < T) {w : �
   -- measurability of `w` is not needed: `w` agrees a.e. with the continuous primitive
   have _ := hwm
   have h0 : (0 : ℝ) ≤ s - 1 := by linarith
-  set G : ℝ → VectorField d 0 := fun τ => VectorField.inclusion (t := 0) h0 (g τ) with hG
+  set G : ℝ → VectorField d 0 := fun τ ↦ VectorField.inclusion (t := 0) h0 (g τ) with hG
   have hGi : IntervalIntegrable G volume 0 T :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2
       (((VectorField.inclusion (d := d) h0).integrable_comp hg))
   have hgi : IntervalIntegrable g volume 0 T :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 hg
-  set W : ℝ → VectorField d 0 := fun t => VectorField.inclusion (t := 0) (by linarith) w₀ - ∫ τ in
+  set W : ℝ → VectorField d 0 := fun t ↦ VectorField.inclusion (t := 0) (by linarith) w₀ - ∫ τ in
       (0 : ℝ)..t, G τ
     with hW
   have hWw : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)), VectorField.inclusion (t := 0) (by linarith) (w t) =

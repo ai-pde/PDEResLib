@@ -30,17 +30,17 @@ theorem lintegral_comp_postVel_partner_le_of_inner_ratio_ge {η : ℝ} (hη : -1
   have hU : MeasurableSet U :=
     (measurableSet_singleton 0).compl.inter (measurableSet_le measurable_const
       ((continuous_id.inner continuous_const).measurable.div continuous_norm.measurable))
-  have h0 : (0 : Vel d) ∉ U := fun h => h.1 rfl
+  have h0 : (0 : Vel d) ∉ U := fun h ↦ h.1 rfl
   let G (w : Vel d) := F (v + w)
   have h := lintegral_comp_smulAddNormSmul_le_of_inner_ratio_ge
     (volume : Measure (Vel d)) (a := (1 / 2 : ℝ)) (b := (1 / 2 : ℝ))
-    (by norm_num) (by norm_num) le_rfl hσ hU h0 hη (fun _ hu => hu.2) G
+    (by norm_num) (by norm_num) le_rfl hσ hU h0 hη (fun _ hu ↦ hu.2) G
   rw [finrank_euclideanSpace_fin, lintegral_add_left_eq_self] at h
   let ν : Measure (Vel d) := volume
   have hmp := measurePreserving_sub_right ν v
   rw [← hmp.setLIntegral_comp_preimage_emb (measurableEmbedding_subRight v)] at h
   refine Eq.trans_le ?_ h
-  have hs : (fun vs : Vel d => vs - v) ⁻¹' U =
+  have hs : (fun vs : Vel d ↦ vs - v) ⁻¹' U =
       {vs : Vel d | vs ≠ v ∧ η ≤ ⟪vs - v, σ⟫ / ‖vs - v‖} := by
     ext vs
     simp only [mem_preimage, U, mem_setOf_eq, sub_ne_zero]
@@ -77,9 +77,9 @@ def gainPostVelocity (second : Bool) (x : Z) : Vel d :=
 private theorem measurable_gainPostVelocity (second : Bool) :
     Measurable (gainPostVelocity (d := d) second) := by
   cases second
-  · change Measurable (fun x : Z => postVel x.1.1 x.1.2 x.2)
+  · change Measurable (fun x : Z ↦ postVel x.1.1 x.1.2 x.2)
     fun_prop
-  · change Measurable (fun x : Z => postVelStar x.1.1 x.1.2 x.2)
+  · change Measurable (fun x : Z ↦ postVelStar x.1.1 x.1.2 x.2)
     fun_prop
 
 /-- A bounded collision density supported in a velocity ball with scattering cosines
@@ -95,7 +95,7 @@ theorem map_gainPostVelocity_le_smul_restrict
     let S := (closedBall (0 : Vel d) T) ×ˢ (closedBall (0 : Vel d) T)
     let J := ENNReal.ofReal (((1 / 2 : ℝ) ^ (d - 1)) * (1 / 2 + 1 / 2 * (-κ)))⁻¹
     (((ν.prod ν).prod (sphereMeasure d)).withDensity W).map
-        (fun x => (x.1.1, gainPostVelocity second x)) ≤
+        (fun x ↦ (x.1.1, gainPostVelocity second x)) ≤
       (C * J * sphereMeasure d univ) • (ν.prod ν).restrict S := by
   let ν : Measure (Vel d) := volume
   let ρ := sphereMeasure d
@@ -130,22 +130,22 @@ theorem map_gainPostVelocity_le_smul_restrict
         simp only [F, Pi.one_apply, indicator_of_mem (show V x ∈ A ∩ S from ⟨hz, hy⟩)]
       · rw [show I x = (V ⁻¹' A).indicator 1 x from rfl,
           indicator_of_notMem (show x ∉ V ⁻¹' A from hz)]
-        simp only [F, indicator_of_notMem (show V x ∉ A ∩ S from fun h => hz h.1)]
+        simp only [F, indicator_of_notMem (show V x ∉ A ∩ S from fun h ↦ hz h.1)]
   rw [hmap, Measure.smul_apply, Measure.restrict_apply hA]
-  have hWF : Measurable (fun x => W x * F (V x)) := hW.mul (hF.comp hV)
+  have hWF : Measurable (fun x ↦ W x * F (V x)) := hW.mul (hF.comp hV)
   have heSwap : (∫⁻ x, W x * F (V x) ∂μ) =
       ∫⁻ y : (sphere (0 : Vel d) 1) × (Vel d × Vel d),
         W y.swap * F (V y.swap) ∂ρ.prod (ν.prod ν) :=
-    (lintegral_prod_swap (fun x => W x * F (V x))).symm
+    (lintegral_prod_swap (fun x ↦ W x * F (V x))).symm
   rw [heSwap]
   have hswap : Measurable
-      (fun y : (sphere (0 : Vel d) 1) × (Vel d × Vel d) => W y.swap * F (V y.swap)) :=
+      (fun y : (sphere (0 : Vel d) 1) × (Vel d × Vel d) ↦ W y.swap * F (V y.swap)) :=
     hWF.comp measurable_swap
   rw [lintegral_prod _ hswap.aemeasurable]
   have hslice (σ : sphere (0 : Vel d) 1) :
       (∫⁻ y : Vel d × Vel d, W (y, σ) * F (V (y, σ)) ∂ν.prod ν) ≤
         C * J * ∫⁻ y : Vel d × Vel d, F y ∂ν.prod ν := by
-    have hsec : Measurable (fun y : Vel d × Vel d => W (y, σ) * F (V (y, σ))) :=
+    have hsec : Measurable (fun y : Vel d × Vel d ↦ W (y, σ) * F (V (y, σ))) :=
       hWF.comp (measurable_id.prodMk measurable_const)
     rw [lintegral_prod _ hsec.aemeasurable, lintegral_prod _ hF.aemeasurable,
       ← lintegral_const_mul' _ _ (ENNReal.mul_ne_top hCt ENNReal.ofReal_ne_top)]
@@ -155,16 +155,16 @@ theorem map_gainPostVelocity_le_smul_restrict
       vs ≠ v ∧ -κ ≤ ⟪v - vs, (σ : Vel d)⟫ / ‖v - vs‖
       else vs ≠ v ∧ -κ ≤ ⟪vs - v, (σ : Vel d)⟫ / ‖vs - v‖
     have hP : MeasurableSet {vs | P vs} := by
-      have hforw : Measurable (fun vs : Vel d => ⟪v - vs, (σ : Vel d)⟫ / ‖v - vs‖) := by
+      have hforw : Measurable (fun vs : Vel d ↦ ⟪v - vs, (σ : Vel d)⟫ / ‖v - vs‖) := by
         fun_prop
-      have hback : Measurable (fun vs : Vel d => ⟪vs - v, (σ : Vel d)⟫ / ‖vs - v‖) := by
+      have hback : Measurable (fun vs : Vel d ↦ ⟪vs - v, (σ : Vel d)⟫ / ‖vs - v‖) := by
         fun_prop
       cases second
       · exact (measurableSet_singleton v).compl.inter (measurableSet_le measurable_const hback)
       · exact (measurableSet_singleton v).compl.inter (measurableSet_le measurable_const hforw)
     have hpoint (vs : Vel d) : W ((v, vs), σ) * F (V ((v, vs), σ)) ≤
         ({vs | P vs} : Set (Vel d)).indicator
-          (fun vs => C * F (V ((v, vs), σ))) vs := by
+          (fun vs ↦ C * F (V ((v, vs), σ))) vs := by
       by_cases hzero : W ((v, vs), σ) = 0
       · simp [hzero]
       · have hs := hsupp ((v, vs), σ) hzero
@@ -186,9 +186,9 @@ theorem map_gainPostVelocity_le_smul_restrict
     have hη : -1 < -κ := by linarith
     cases second
     · exact lintegral_comp_postVel_partner_le_of_inner_ratio_ge hη v
-        (norm_eq_of_mem_sphere σ) (fun w => F (v, w))
+        (norm_eq_of_mem_sphere σ) (fun w ↦ F (v, w))
     · exact lintegral_comp_postVelStar_partner_le_of_inner_ratio_ge hη v
-        (norm_eq_of_mem_sphere σ) (fun w => F (v, w))
+        (norm_eq_of_mem_sphere σ) (fun w ↦ F (v, w))
   refine (lintegral_mono hslice).trans_eq ?_
   rw [lintegral_const, lintegral_indicator_one (hA.inter hS), smul_eq_mul]
   ac_rfl
@@ -227,8 +227,8 @@ theorem exists_compact_gain_pairing
   obtain ⟨K, hK, hpair⟩ := exists_compact_pairing_of_le_smul_restrict
     (measurableSet_closedBall.prod measurableSet_closedBall) hSt hJ
     (map_gainPostVelocity_le_smul_restrict hd second hκ hW hCt hC hsupp)
-  refine ⟨K, hK, fun u v => (hpair u v).trans ?_⟩
-  have hm : Measurable (fun y : Vel d × Vel d => v y.1 * u y.2) :=
+  refine ⟨K, hK, fun u v ↦ (hpair u v).trans ?_⟩
+  have hm : Measurable (fun y : Vel d × Vel d ↦ v y.1 * u y.2) :=
     ((Lp.stronglyMeasurable v).measurable.comp measurable_fst).mul
       ((Lp.stronglyMeasurable u).measurable.comp measurable_snd)
   exact integral_map hV.aemeasurable hm.aestronglyMeasurable

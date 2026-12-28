@@ -74,13 +74,13 @@ theorem existsUnique_mixedDNWeakSolution_of_norm_toLp_sq_le
   have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
   obtain ⟨u, ⟨hu_mem, hu_V⟩, huniq⟩ := existsUnique_of_isCoercive_on (helmholtzBilin (Ω := Ω) 0)
     V hV (by positivity : (0 : ℝ) < 1 / (1 + Cp))
-    (fun v hv => dirichletForm_coercive_on_subspace V hCp hP v hv) 0 (l2RHS f)
+    (fun v hv ↦ dirichletForm_coercive_on_subspace V hCp hP v hv) 0 (l2RHS f)
   rw [sub_zero] at hu_mem
-  refine ⟨u, ⟨hu_mem, fun v hv => ?_⟩, fun u' ⟨hu'_mem, hu'⟩ => ?_⟩
+  refine ⟨u, ⟨hu_mem, fun v hv ↦ ?_⟩, fun u' ⟨hu'_mem, hu'⟩ ↦ ?_⟩
   · have h := hu_V v hv
     rw [helmholtzBilin_apply, helmholtzForm, zero_mul, add_zero, l2RHS_apply] at h
     exact h
-  · refine huniq u' ⟨by rw [sub_zero]; exact hu'_mem, fun φ hφ => ?_⟩
+  · refine huniq u' ⟨by rw [sub_zero]; exact hu'_mem, fun φ hφ ↦ ?_⟩
     rw [helmholtzBilin_apply, helmholtzForm, zero_mul, add_zero, l2RHS_apply]
     exact hu' φ hφ
 
@@ -89,7 +89,7 @@ theorem eq_smul_oneH1_of_ae_eq_const
     (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     {v : WkpSpace volume Ω 2 1 ℝ} {c : ℝ}
     (hc : (v : EuclideanSpace ℝ (Fin d) → ℝ)
-      =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))] fun _ => c) :
+      =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))] fun _ ↦ c) :
     v = c • oneH1 hb := by
   refine WkpSpace.ext (Lp.ext ?_)
   rw [WkpSpace.toLp_smul]
@@ -104,17 +104,17 @@ theorem exists_norm_toLp_sq_le_mul_dirichletEnergy_of_isClosed
     (hcpt : IsCompactOperator (WkpSpace.toLpCLM ℝ volume Ω 2 1 ℝ))
     (V : Submodule ℝ (WkpSpace volume Ω 2 1 ℝ)) (hV : IsClosed (V : Set (WkpSpace volume Ω 2 1 ℝ)))
     (hconst : ∀ u ∈ V, ∀ c : ℝ, (u : EuclideanSpace ℝ (Fin d) → ℝ)
-      =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))] (fun _ => c) → u = 0) :
+      =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))] (fun _ ↦ c) → u = 0) :
     ∃ Cp : ℝ, 0 ≤ Cp ∧ ∀ v ∈ V, ‖v.toLp‖ ^ 2 ≤ Cp * dirichletEnergy v := by
   obtain ⟨C, hC0, hC⟩ :=
     WkpSpace.exists_eLpNorm_le_of_isClosed_of_isCompactOperator hΩc hcpt V hV hconst
-  refine ⟨C ^ 2, sq_nonneg C, fun v hv => ?_⟩
+  refine ⟨C ^ 2, sq_nonneg C, fun v hv ↦ ?_⟩
   -- `‖D¹v‖_{L²}` in the operator norm is at most the Frobenius norm `‖derivLp 1 v‖`
   have hD : (eLpNorm (weakIteratedFDeriv volume Ω 1 (v : EuclideanSpace ℝ (Fin d) → ℝ)) 2
       (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))).toReal ≤ ‖v.derivLp 1 le_rfl‖ := by
     rw [← toReal_enorm, WkpSpace.enorm_derivLp]
     refine ENNReal.toReal_mono ?_ (eLpNorm_mono
-      (v.memWkp.memLp_weakIteratedFDeriv (j := 1) le_rfl).aestronglyMeasurable fun x => ?_)
+      (v.memWkp.memLp_weakIteratedFDeriv (j := 1) le_rfl).aestronglyMeasurable fun x ↦ ?_)
     · rw [← WkpSpace.enorm_derivLp 1 le_rfl v]
       exact enorm_ne_top
     · exact FrobeniusMultilinear.norm_le_norm_toFrobenius _
@@ -140,7 +140,7 @@ theorem exists_norm_toLp_sq_le_mul_dirichletEnergy_of_mem_ker
     ∃ Cp : ℝ, 0 ≤ Cp ∧ ∀ v ∈ LinearMap.ker (T : WkpSpace volume Ω 2 1 ℝ →ₗ[ℝ] Γ),
       ‖v.toLp‖ ^ 2 ≤ Cp * dirichletEnergy v := by
   refine exists_norm_toLp_sq_le_mul_dirichletEnergy_of_isClosed hΩc hcpt _ T.isClosed_ker
-    fun v hv c hc => ?_
+    fun v hv c hc ↦ ?_
   have hv' := hv
   rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, eq_smul_oneH1_of_ae_eq_const hb hc,
     map_smul, smul_eq_zero] at hv'
@@ -189,14 +189,14 @@ theorem boundary_integral_normalDeriv_eq_zero_of_weak_identity (hΩ : IsOpen Ω)
     (hweak : ∫ x in Ω, ⟪gradient u x, gradient ψ x⟫ = ∫ x in Ω, f x * ψ x) :
     ∫ x in C₂, ψ x * ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫
         ∂μHE[Module.finrank ℝ E - 1] = 0 := by
-  have hG := integral_boundaryMeasure_mul_inner_gradient_eq (B := fun _ => (0 : E))
-    (c := fun _ => (0 : ℝ))
-    (f := fun x => -f x) hΩ hb hC1 hO hΩO hu hψ continuousOn_const continuousOn_const
-    hf.neg (fun x hx => by simp only [inner_zero_left, zero_mul, add_zero]; linarith [hpde x hx])
-  have hint : ∫ x in Ω, (-f x - ⟪(fun _ => (0 : E)) x, gradient u x⟫ -
-      (fun _ => (0 : ℝ)) x * u x) * ψ x = -∫ x in Ω, f x * ψ x := by
+  have hG := integral_boundaryMeasure_mul_inner_gradient_eq (B := fun _ ↦ (0 : E))
+    (c := fun _ ↦ (0 : ℝ))
+    (f := fun x ↦ -f x) hΩ hb hC1 hO hΩO hu hψ continuousOn_const continuousOn_const
+    hf.neg (fun x hx ↦ by simp only [inner_zero_left, zero_mul, add_zero]; linarith [hpde x hx])
+  have hint : ∫ x in Ω, (-f x - ⟪(fun _ ↦ (0 : E)) x, gradient u x⟫ -
+      (fun _ ↦ (0 : ℝ)) x * u x) * ψ x = -∫ x in Ω, f x * ψ x := by
     rw [← integral_neg]
-    refine setIntegral_congr_fun hΩ.measurableSet fun x _ => ?_
+    refine setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ ?_
     simp only [inner_zero_left, sub_zero, zero_mul]
     ring
   rw [hint, hweak, add_neg_cancel] at hG
@@ -206,7 +206,7 @@ theorem boundary_integral_normalDeriv_eq_zero_of_weak_identity (hΩ : IsOpen Ω)
       ∫ x in C₂, ψ x * ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫
           ∂μHE[Module.finrank ℝ E - 1] := by
     refine setIntegral_eq_of_subset_of_ae_sdiff_eq_zero
-      isClosed_frontier.measurableSet.nullMeasurableSet hC₂ (Eventually.of_forall fun x hx => ?_)
+      isClosed_frontier.measurableSet.nullMeasurableSet hC₂ (Eventually.of_forall fun x hx ↦ ?_)
     have hx1 : x ∈ C₁ := by
       have := hx.1
       rw [hbd] at this

@@ -64,11 +64,11 @@ theorem MemWkp.exists_memWkp_top_eqOn (hf : MemWkp μ Ω p 1 f) {K : Set E} (hK 
   set U : Opens E := ⟨thickening δ K, isOpen_thickening⟩
   have hUΩ : (U : Set E) ⊆ Ω := (thickening_subset_cthickening δ K).trans hδΩ
   have hUle : U ≤ Ω := hUΩ
-  set f' : E → F := (Ω : Set E).indicator fun x => χ x • f x
+  set f' : E → F := (Ω : Set E).indicator fun x ↦ χ x • f x
   have hf' : MemWkp μ ⊤ p 1 f' :=
     hf.memWkp_indicator_contDiffOn_smul (hχ.of_le (by exact_mod_cast le_top)).contDiffOn hχc
       hχΩ ⊤
-  have heq : EqOn f' f U := fun x hx => by
+  have heq : EqOn f' f U := fun x hx ↦ by
     simp only [f', indicator_of_mem (hUΩ hx),
       hχ1 (thickening_subset_cthickening δ K hx), Pi.one_apply, one_smul]
   refine ⟨U, self_subset_thickening hδ K, hUΩ, f', hf', heq, ?_⟩
@@ -76,7 +76,7 @@ theorem MemWkp.exists_memWkp_top_eqOn (hf : MemWkp μ Ω p 1 f) {K : Set E} (hK 
     (hf'.hasWeakFDeriv_weakFDeriv le_rfl).mono le_top
   have h2 : HasWeakFDeriv μ U f' (weakFDeriv μ Ω f) :=
     ((hf.hasWeakFDeriv_weakFDeriv le_rfl).mono hUle).congr_ae
-      ((ae_restrict_mem U.isOpen.measurableSet).mono fun x hx => (heq hx).symm)
+      ((ae_restrict_mem U.isOpen.measurableSet).mono fun x hx ↦ (heq hx).symm)
       EventuallyEq.rfl
   exact h1.ae_eq h2
 
@@ -143,7 +143,7 @@ theorem MemWkp.measure_ball_rpow_mul_enorm_le_of_closedBall_subset (hf : MemWkp 
   have hhg := eqOn_of_localize hUΩ hgc hgf hhc hhf heq
   have hB : ball x r ⊆ U := ball_subset_closedBall.trans hKU
   have hf'f : f' =ᵐ[μ.restrict (ball x r)] f :=
-    (ae_restrict_mem measurableSet_ball).mono fun z hz => heq (hB hz)
+    (ae_restrict_mem measurableSet_ball).mono fun z hz ↦ heq (hB hz)
   rw [← hhg (hKU (mem_closedBall_self hr.le)), ← eLpNorm_congr_ae hf'f,
     ← eLpNorm_congr_ae (ae_restrict_of_ae_restrict_of_subset hB hD)]
   exact hsup x r hr
@@ -155,10 +155,10 @@ theorem ae_restrict_of_forall_exists_ball {P : E → Prop}
     (h : ∀ z ∈ Ω, ∃ r > 0, ∀ᵐ x ∂μ.restrict (ball z r), P x) : ∀ᵐ x ∂μ.restrict Ω, P x := by
   choose! r hr hP using h
   obtain ⟨t, htΩ, htc, hcover⟩ := TopologicalSpace.countable_cover_nhdsWithin
-    (f := fun z => ball z (r z)) (s := (Ω : Set E))
-    (fun z hz => mem_nhdsWithin_of_mem_nhds (ball_mem_nhds z (hr z hz)))
+    (f := fun z ↦ ball z (r z)) (s := (Ω : Set E))
+    (fun z hz ↦ mem_nhdsWithin_of_mem_nhds (ball_mem_nhds z (hr z hz)))
   exact ae_restrict_of_ae_restrict_of_subset hcover
-    ((ae_restrict_biUnion_iff _ htc _).2 fun z hz => hP z (htΩ hz))
+    ((ae_restrict_biUnion_iff _ htc _).2 fun z hz ↦ hP z (htΩ hz))
 
 /-- Near every point of `Ω`, `f ∈ W^{1,p}(Ω; F)` (`n < p ≤ ∞`, `1 ≤ p`) agrees a.e. with a
 continuous function. -/
@@ -191,13 +191,13 @@ theorem MemWkp.exists_continuousOn_ae_eq (hf : MemWkp μ Ω p 1 f) (hp1 : 1 ≤ 
     (hnp : (finrank ℝ E : ℝ≥0∞) < p) :
     ∃ g : E → F, ContinuousOn g Ω ∧ g =ᵐ[μ.restrict Ω] f := by
   have key : ∀ z : E, ∃ ρ : ℝ, ∃ h : E → F, z ∈ Ω → 0 < ρ ∧ ball z ρ ⊆ Ω ∧ Continuous h ∧
-      h =ᵐ[μ.restrict (ball z ρ)] f := fun z => by
+      h =ᵐ[μ.restrict (ball z ρ)] f := fun z ↦ by
     by_cases hz : z ∈ Ω
     · obtain ⟨ρ, hρ, hρΩ, h, hh, hhf⟩ := hf.exists_ball_continuous_ae_eq hp1 hnp hz
-      exact ⟨ρ, h, fun _ => ⟨hρ, hρΩ, hh, hhf⟩⟩
-    · exact ⟨0, 0, fun h => absurd h hz⟩
+      exact ⟨ρ, h, fun _ ↦ ⟨hρ, hρΩ, hh, hhf⟩⟩
+    · exact ⟨0, 0, fun h ↦ absurd h hz⟩
   choose ρ h hρh using key
-  set g : E → F := fun x => h x x
+  set g : E → F := fun x ↦ h x x
   -- `g` agrees with `h z` on `B(z, ρ z)`
   have hgh : ∀ z ∈ Ω, EqOn g (h z) (ball z (ρ z)) := by
     intro z hz x hx
@@ -209,12 +209,12 @@ theorem MemWkp.exists_continuousOn_ae_eq (hf : MemWkp μ Ω p 1 f) (hp1 : 1 ≤ 
     filter_upwards [ae_restrict_of_ae_restrict_of_subset inter_subset_left hzf,
       ae_restrict_of_ae_restrict_of_subset inter_subset_right hxf] with y hy1 hy2
     rw [hy1, hy2]
-  refine ⟨g, fun z hz => ?_, ?_⟩
+  refine ⟨g, fun z hz ↦ ?_, ?_⟩
   · obtain ⟨hz0, -, hzc, -⟩ := hρh z hz
     refine (hzc.continuousAt.congr ?_).continuousWithinAt
     filter_upwards [isOpen_ball.mem_nhds (mem_ball_self hz0)] with x hx
     exact (hgh z hz hx).symm
-  · refine ae_restrict_of_forall_exists_ball fun z hz => ⟨ρ z, (hρh z hz).1, ?_⟩
+  · refine ae_restrict_of_forall_exists_ball fun z hz ↦ ⟨ρ z, (hρh z hz).1, ?_⟩
     filter_upwards [(hρh z hz).2.2.2, ae_restrict_mem measurableSet_ball] with x hx hxB
     rw [hgh z hz hxB, hx]
 

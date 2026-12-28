@@ -22,17 +22,17 @@ private abbrev sndL : P →L[ℝ] E := WithLp.sndL 2 ℝ E E
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 private theorem hasCompactSupport_separated_mul {f g : E → ℂ}
     (hf : HasCompactSupport f) (hg : HasCompactSupport g) :
-    HasCompactSupport (fun z : P => f (fstL z) * g (sndL z)) := by
+    HasCompactSupport (fun z : P ↦ f (fstL z) * g (sndL z)) := by
   let e := WithLp.prodContinuousLinearEquiv 2 ℝ E E
   apply HasCompactSupport.of_support_subset_isCompact
     ((hf.prod hg).image e.symm.continuous)
   intro z hz
   have h := Function.mem_support.mp hz
   refine ⟨e z, ⟨subset_tsupport _ ?_, subset_tsupport _ ?_⟩, e.symm_apply_apply z⟩
-  · exact Function.mem_support.mpr fun hz => h (by
+  · exact Function.mem_support.mpr fun hz ↦ h (by
       change f (fstL z) = 0 at hz
       rw [hz, zero_mul])
-  · exact Function.mem_support.mpr fun hz => h (by
+  · exact Function.mem_support.mpr fun hz ↦ h (by
       change g (sndL z) = 0 at hz
       rw [hz, mul_zero])
 
@@ -43,7 +43,7 @@ def symbolWindow (w : 𝓢(E, ℂ)) (z : P) : ℂ :=
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 theorem hasCompactSupport_symbolWindow (w : 𝓢(E, ℂ))
     (hw : HasCompactSupport (w : E → ℂ)) : HasCompactSupport (symbolWindow w) := by
-  have hc : HasCompactSupport (fun x => conj (w x)) := hw.comp_left (by simp)
+  have hc : HasCompactSupport (fun x ↦ conj (w x)) := hw.comp_left (by simp)
   exact (hasCompactSupport_separated_mul hc hc).mul_right
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
@@ -51,20 +51,20 @@ theorem contDiff_symbolWindow (w : 𝓢(E, ℂ)) : ContDiff ℝ ∞ (symbolWindo
   unfold symbolWindow
   simp only [Real.fourierChar_apply]
   have hs : ContDiff ℝ ∞ (w : E → ℂ) := w.smooth _
-  have h1 : ContDiff ℝ ∞ (fun z : P => conj (w (fstL z))) :=
+  have h1 : ContDiff ℝ ∞ (fun z : P ↦ conj (w (fstL z))) :=
     (RCLike.conjCLE (K := ℂ)).contDiff.comp (hs.comp (fstL (E := E)).contDiff)
-  have h2 : ContDiff ℝ ∞ (fun z : P => conj (w (sndL z))) :=
+  have h2 : ContDiff ℝ ∞ (fun z : P ↦ conj (w (sndL z))) :=
     (RCLike.conjCLE (K := ℂ)).contDiff.comp (hs.comp (sndL (E := E)).contDiff)
-  have hm : ContDiff ℝ ∞ (fun z : P => ⟪fstL z, sndL z⟫) :=
+  have hm : ContDiff ℝ ∞ (fun z : P ↦ ⟪fstL z, sndL z⟫) :=
     ContDiff.inner ℝ (fstL (E := E)).contDiff (sndL (E := E)).contDiff
-  have hp : ContDiff ℝ ∞ (fun z : P => (↑(2 * π * ⟪fstL z, sndL z⟫) : ℂ)) :=
+  have hp : ContDiff ℝ ∞ (fun z : P ↦ (↑(2 * π * ⟪fstL z, sndL z⟫) : ℂ)) :=
     Complex.ofRealCLM.contDiff.comp (contDiff_const.mul hm)
   exact (h1.mul h2).mul (by fun_prop)
 
 /-- Windowed symbol at a position and frequency center. -/
 def localizedSymbol (w : 𝓢(E, ℂ)) (hw : HasCompactSupport (w : E → ℂ))
     (a : P → ℂ) (ha : ContDiff ℝ ∞ a) (p : P) : 𝓢(P, ℂ) :=
-  ((hasCompactSupport_symbolWindow w hw).mul_left (f := fun z => a (p + z))).toSchwartzMap
+  ((hasCompactSupport_symbolWindow w hw).mul_left (f := fun z ↦ a (p + z))).toSchwartzMap
     ((ha.comp (contDiff_const.add contDiff_id)).mul (contDiff_symbolWindow w))
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
@@ -84,7 +84,7 @@ theorem inverseWindowTransform_eq (w f : 𝓢(E, ℂ)) (z : E × E) :
 
 theorem continuous_inverseWindowTransform (w f : 𝓢(E, ℂ)) :
     Continuous (inverseWindowTransform w f) := by
-  rw [show inverseWindowTransform w f = fun z => shortTimeFourier w f (z.1, -z.2)
+  rw [show inverseWindowTransform w f = fun z ↦ shortTimeFourier w f (z.1, -z.2)
     from funext (inverseWindowTransform_eq w f)]
   exact (continuous_shortTimeFourier w f).comp (continuous_fst.prodMk continuous_snd.neg)
 
@@ -98,7 +98,7 @@ theorem lintegral_enorm_sq_inverseWindowTransform (w f : 𝓢(E, ℂ)) :
   apply lintegral_congr
   intro x
   simp_rw [inverseWindowTransform_eq]
-  exact lintegral_neg_eq_self (μ := volume) (fun ξ => ‖shortTimeFourier w f (x, ξ)‖ₑ ^ 2)
+  exact lintegral_neg_eq_self (μ := volume) (fun ξ ↦ ‖shortTimeFourier w f (x, ξ)‖ₑ ^ 2)
 
 private def localizedInput (w f : 𝓢(E, ℂ)) (p q : E) : 𝓢(E, ℂ) :=
   FourierSchwartz.modulate q (FourierSchwartz.translate (-p) (windowMul w p f))
@@ -159,7 +159,7 @@ theorem lintegral_sq_weightedSymbolKernel (w : 𝓢(E, ℂ)) (hw : HasCompactSup
   rw [← h]
   change (∫⁻ k : E × E, F (WithLp.toLp 2 (k - (z.2, z.1))) ∂volume.prod volume) = _
   exact lintegral_sub_right_eq_self (μ := volume.prod volume)
-    (fun k : E × E => F (WithLp.toLp 2 k)) (z.2, z.1)
+    (fun k : E × E ↦ F (WithLp.toLp 2 k)) (z.2, z.1)
 
 /-- A localized bilinear pairing, estimated by the weighted mixed kernel. -/
 private theorem enorm_integral_localizedSymbol_mul_le
@@ -243,7 +243,7 @@ private theorem enorm_integral_localizedPairIntegrand (w f g : 𝓢(E, ℂ))
       ‖∫ y : P, localizedSymbol w hw a ha (WithLp.toLp 2 (p, q)) y *
         (localizedInput w f p q (fstL y) * localizedInput w g q p (sndL y))‖ₑ := by
   let t : P := WithLp.toLp 2 (p, q)
-  rw [← integral_add_left_eq_self (fun y => localizedPairIntegrand w a f g y (p, q)) t]
+  rw [← integral_add_left_eq_self (fun y ↦ localizedPairIntegrand w a f g y (p, q)) t]
   have he (y : P) : localizedPairIntegrand w a f g (t + y) (p, q) =
       (𝐞 (⟪p, q⟫) : ℂ) * (localizedSymbol w hw a ha t y *
         (localizedInput w f p q (fstL y) * localizedInput w g q p (sndL y))) := by
@@ -261,12 +261,12 @@ private theorem enorm_integral_localizedPairIntegrand (w f g : 𝓢(E, ℂ))
   rw [← ofReal_norm (↑(𝐞 (⟪p, q⟫)) : ℂ), Circle.norm_coe, ENNReal.ofReal_one, one_mul]
 
 private theorem integrable_sq_schwartz (w : 𝓢(E, ℂ)) :
-    Integrable (fun x => ‖w x‖ ^ 2) :=
+    Integrable (fun x ↦ ‖w x‖ ^ 2) :=
   (w.memLp 2 two_ne_zero volume).integrable_norm_pow (by norm_num)
 
 private theorem integrable_pairIntegrand {a : P → ℂ} (ha : Continuous a)
     {M : ℝ} (hM : ∀ y, ‖a y‖ ≤ M) (f g : 𝓢(E, ℂ)) : Integrable (pairIntegrand a f g) := by
-  have hi : Integrable (fun y : P => ‖f (fstL y)‖ * ‖g (sndL y)‖) := by
+  have hi : Integrable (fun y : P ↦ ‖f (fstL y)‖ * ‖g (sndL y)‖) := by
     rw [← (WithLp.volume_preserving_toLp E E).integrable_comp_emb
       (MeasurableEquiv.toLp 2 (E × E)).measurableEmbedding]
     exact f.integrable.norm.mul_prod g.integrable.norm
@@ -308,13 +308,13 @@ private theorem integral_localizedPairIntegrand
       (((∫ v, ‖w v‖ ^ 2 : ℝ) : ℂ) ^ 2) * pairIntegrand a f g y := by
   have h₀ (x : E) :
       (∫ v, ((‖w (x - v)‖ ^ 2 : ℝ) : ℂ)) = ((∫ v, ‖w v‖ ^ 2 : ℝ) : ℂ) := by
-    rw [integral_sub_left_eq_self (fun v => ((‖w v‖ ^ 2 : ℝ) : ℂ)) volume x,
+    rw [integral_sub_left_eq_self (fun v ↦ ((‖w v‖ ^ 2 : ℝ) : ℂ)) volume x,
       integral_complex_ofReal]
   have hprod : (∫ z : E × E, ((‖w (fstL y - z.1)‖ ^ 2 : ℝ) : ℂ) *
       ((‖w (sndL y - z.2)‖ ^ 2 : ℝ) : ℂ) ∂volume.prod volume) =
       (((∫ v, ‖w v‖ ^ 2 : ℝ) : ℂ) ^ 2) := by
-    rw [integral_prod_mul (fun v => ((‖w (fstL y - v)‖ ^ 2 : ℝ) : ℂ))
-      (fun v => ((‖w (sndL y - v)‖ ^ 2 : ℝ) : ℂ)), h₀, h₀, pow_two]
+    rw [integral_prod_mul (fun v ↦ ((‖w (fstL y - v)‖ ^ 2 : ℝ) : ℂ))
+      (fun v ↦ ((‖w (sndL y - v)‖ ^ 2 : ℝ) : ℂ)), h₀, h₀, pow_two]
   change (∫ z : E × E, pairIntegrand a f g y * _ * _ ∂volume.prod volume) = _
   simp_rw [mul_assoc, integral_const_mul, hprod]
   ring
@@ -322,15 +322,15 @@ private theorem integral_localizedPairIntegrand
 private theorem integrable_localizedPairIntegrand
     (w f g : 𝓢(E, ℂ)) {a : P → ℂ} (ha : Continuous a) {M : ℝ}
     (hM : ∀ y, ‖a y‖ ≤ M) :
-    Integrable (fun yz : P × (E × E) => localizedPairIntegrand w a f g yz.1 yz.2)
+    Integrable (fun yz : P × (E × E) ↦ localizedPairIntegrand w a f g yz.1 yz.2)
       (volume.prod (volume.prod volume)) := by
-  have hc : Continuous (fun yz : P × (E × E) => localizedPairIntegrand w a f g yz.1 yz.2) := by
+  have hc : Continuous (fun yz : P × (E × E) ↦ localizedPairIntegrand w a f g yz.1 yz.2) := by
     unfold localizedPairIntegrand pairIntegrand
     fun_prop
   refine (integrable_prod_iff hc.aestronglyMeasurable).2
-    ⟨Filter.Eventually.of_forall fun y => ?_, ?_⟩
-  · have hi (x : E) : Integrable (fun v => ((‖w (x - v)‖ ^ 2 : ℝ) : ℂ)) :=
-      (show Integrable (fun v => ((‖w v‖ ^ 2 : ℝ) : ℂ)) from
+    ⟨Filter.Eventually.of_forall fun y ↦ ?_, ?_⟩
+  · have hi (x : E) : Integrable (fun v ↦ ((‖w (x - v)‖ ^ 2 : ℝ) : ℂ)) :=
+      (show Integrable (fun v ↦ ((‖w v‖ ^ 2 : ℝ) : ℂ)) from
         (integrable_sq_schwartz w).ofReal).comp_sub_left x
     simpa only [localizedPairIntegrand, mul_assoc] using
       ((hi (fstL y)).mul_prod (hi (sndL y))).const_mul (pairIntegrand a f g y)
@@ -339,10 +339,10 @@ private theorem integrable_localizedPairIntegrand
       simp only [localizedPairIntegrand, norm_mul, Complex.norm_real,
         Real.norm_of_nonneg (sq_nonneg (_ : ℝ))]
       simp_rw [mul_assoc]
-      rw [integral_const_mul, integral_prod_mul (fun v => ‖w (fstL y - v)‖ ^ 2)
-        (fun v => ‖w (sndL y - v)‖ ^ 2), pow_two]
-      rw [integral_sub_left_eq_self (fun v => ‖w v‖ ^ 2) volume (fstL y),
-        integral_sub_left_eq_self (fun v => ‖w v‖ ^ 2) volume (sndL y)]
+      rw [integral_const_mul, integral_prod_mul (fun v ↦ ‖w (fstL y - v)‖ ^ 2)
+        (fun v ↦ ‖w (sndL y - v)‖ ^ 2), pow_two]
+      rw [integral_sub_left_eq_self (fun v ↦ ‖w v‖ ^ 2) volume (fstL y),
+        integral_sub_left_eq_self (fun v ↦ ‖w v‖ ^ 2) volume (sndL y)]
     simp_rw [he]
     exact (integrable_pairIntegrand ha hM f g).norm.mul_const _
 
@@ -350,18 +350,18 @@ private theorem integrable_localizedPairIntegrand
 private theorem continuous_integral_fourierChar_smul {X V : Type*} [TopologicalSpace X]
     [FirstCountableTopology X] [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
-    {G : X → V → ℂ} (hG : Continuous fun q : X × V => G q.1 q.2)
+    {G : X → V → ℂ} (hG : Continuous fun q : X × V ↦ G q.1 q.2)
     {k : X → V} (hk : Continuous k) {b : V → ℝ} (hb : Integrable b) (h : ∀ x y, ‖G x y‖ ≤ b y) :
-    Continuous fun x => ∫ y, 𝐞 (-⟪y, k x⟫) • G x y := by
-  have hF : Continuous (fun q : X × V => 𝐞 (-⟪q.2, k q.1⟫) • G q.1 q.2) :=
+    Continuous fun x ↦ ∫ y, 𝐞 (-⟪y, k x⟫) • G x y := by
+  have hF : Continuous (fun q : X × V ↦ 𝐞 (-⟪q.2, k q.1⟫) • G q.1 q.2) :=
     (Real.continuous_fourierChar.comp
       (continuous_snd.inner (hk.comp continuous_fst)).neg).smul hG
-  have h₁ (x : X) : Continuous fun y => 𝐞 (-⟪y, k x⟫) • G x y :=
-    hF.comp (f := fun y => (x, y)) (Continuous.prodMk_right x)
-  have h₂ (y : V) : Continuous fun x => 𝐞 (-⟪y, k x⟫) • G x y :=
-    hF.comp (f := fun x => (x, y)) (Continuous.prodMk_left y)
-  refine continuous_of_dominated (bound := b) (fun x => (h₁ x).aestronglyMeasurable)
-    (fun x => Eventually.of_forall fun y => ?_) hb (Eventually.of_forall h₂)
+  have h₁ (x : X) : Continuous fun y ↦ 𝐞 (-⟪y, k x⟫) • G x y :=
+    hF.comp (f := fun y ↦ (x, y)) (Continuous.prodMk_right x)
+  have h₂ (y : V) : Continuous fun x ↦ 𝐞 (-⟪y, k x⟫) • G x y :=
+    hF.comp (f := fun x ↦ (x, y)) (Continuous.prodMk_left y)
+  refine continuous_of_dominated (bound := b) (fun x ↦ (h₁ x).aestronglyMeasurable)
+    (fun x ↦ Eventually.of_forall fun y ↦ ?_) hb (Eventually.of_forall h₂)
   rw [Circle.norm_smul]
   exact h x y
 
@@ -373,30 +373,30 @@ private theorem measurable_weightedSymbolKernel (w : 𝓢(E, ℂ)) (hw : HasComp
     WithLp.toLp 2 (z.2.1 - z.1.2, z.2.2 - z.1.1)
   let e := WithLp.prodContinuousLinearEquiv 2 ℝ E E
   have hkc : Continuous k := e.symm.continuous.comp (by fun_prop :
-    Continuous (fun z : (E × E) × (E × E) => (z.2.1 - z.1.2, z.2.2 - z.1.1)))
-  have hpc : Continuous (fun z : (E × E) × (E × E) => WithLp.toLp 2 z.1) :=
+    Continuous (fun z : (E × E) × (E × E) ↦ (z.2.1 - z.1.2, z.2.2 - z.1.1)))
+  have hpc : Continuous (fun z : (E × E) × (E × E) ↦ WithLp.toLp 2 z.1) :=
     e.symm.continuous.comp continuous_fst
   have hwindow := (contDiff_symbolWindow w).continuous
   have hac := ha.continuous
-  have hC : Continuous (fun z => 𝓕 (A z) (k z)) := by
+  have hC : Continuous (fun z ↦ 𝓕 (A z) (k z)) := by
     simp only [SchwartzMap.fourier_coe, Real.fourier_eq, A, localizedSymbol_apply]
     let G (z : (E × E) × (E × E)) (y : P) : ℂ := a (WithLp.toLp 2 z.1 + y) * symbolWindow w y
-    have hG : Continuous fun q : ((E × E) × (E × E)) × P => G q.1 q.2 :=
+    have hG : Continuous fun q : ((E × E) × (E × E)) × P ↦ G q.1 q.2 :=
       (hac.comp ((hpc.comp continuous_fst).add continuous_snd)).mul (hwindow.comp continuous_snd)
-    have hb : Integrable fun y : P => M * ‖symbolWindow w y‖ :=
+    have hb : Integrable fun y : P ↦ M * ‖symbolWindow w y‖ :=
       (hwindow.integrable_of_hasCompactSupport (hasCompactSupport_symbolWindow w hw)).norm.const_mul M
     have hGb (z : (E × E) × (E × E)) (y : P) : ‖G z y‖ ≤ M * ‖symbolWindow w y‖ := by
       rw [norm_mul]
       exact mul_le_mul_of_nonneg_right (hM _) (norm_nonneg _)
     exact continuous_integral_fourierChar_smul hG hkc hb hGb
-  change Measurable (fun z : (E × E) × (E × E) =>
+  change Measurable (fun z : (E × E) × (E × E) ↦
     ENNReal.ofReal (helmholtzWeight (z.2.1 - z.1.2)) *
       ENNReal.ofReal (helmholtzWeight (z.2.2 - z.1.1)) * ‖𝓕 (A z) (k z)‖ₑ)
-  have h1 : Measurable (fun z : (E × E) × (E × E) =>
+  have h1 : Measurable (fun z : (E × E) × (E × E) ↦
       ENNReal.ofReal (helmholtzWeight (z.2.1 - z.1.2))) := by
     unfold helmholtzWeight
     fun_prop
-  have h2 : Measurable (fun z : (E × E) × (E × E) =>
+  have h2 : Measurable (fun z : (E × E) × (E × E) ↦
       ENNReal.ofReal (helmholtzWeight (z.2.2 - z.1.1))) := by
     unfold helmholtzWeight
     fun_prop
@@ -417,10 +417,10 @@ theorem enorm_leftSymbolPairing_mul_window_le (w f g : 𝓢(E, ℂ))
           (∫⁻ x, ‖g x‖ₑ ^ 2) ^ (1 / 2 : ℝ)) := by
   let W := ∫⁻ x, ‖w x‖ₑ ^ 2
   let c : ℝ := ∫ x, ‖w x‖ ^ 2
-  have hc : 0 ≤ c := integral_nonneg fun _ => sq_nonneg _
+  have hc : 0 ≤ c := integral_nonneg fun _ ↦ sq_nonneg _
   have hW : ENNReal.ofReal c = W := by
     rw [ofReal_integral_eq_lintegral_ofReal (integrable_sq_schwartz w)
-      (Eventually.of_forall fun _ => sq_nonneg _)]
+      (Eventually.of_forall fun _ ↦ sq_nonneg _)]
     apply lintegral_congr
     intro x
     rw [← ofReal_norm, ENNReal.ofReal_pow (norm_nonneg _)]
@@ -430,7 +430,7 @@ theorem enorm_leftSymbolPairing_mul_window_le (w f g : 𝓢(E, ℂ))
     simp_rw [integral_localizedPairIntegrand, integral_const_mul]
     rfl
   rw [integral_integral_swap (integrable_localizedPairIntegrand w f g ha.continuous hM)] at hr
-  have hnorm := congrArg (fun z : ℂ => ‖z‖ₑ) hr
+  have hnorm := congrArg (fun z : ℂ ↦ ‖z‖ₑ) hr
   beta_reduce at hnorm
   have hco : ‖(c : ℂ)‖ₑ = W := by
     rw [← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg hc, hW]

@@ -61,13 +61,13 @@ variable (d) in
 existence method). -/
 def timeTestFunctions (I : Set ℝ) : Submodule ℝ (ℝ × (Vel d × Vel d) → ℝ) where
   carrier := {ψ | IsTimeTestFunction I ψ}
-  add_mem' {ψ₁ ψ₂} h₁ h₂ := ⟨h₁.1.add h₂.1, h₁.2.1.add h₂.2.1, fun q hq => by
+  add_mem' {ψ₁ ψ₂} h₁ h₂ := ⟨h₁.1.add h₂.1, h₁.2.1.add h₂.2.1, fun q hq ↦ by
     by_cases h : ψ₁ q = 0
     · exact h₂.2.2 q (by simpa [h] using hq)
     · exact h₁.2.2 q h⟩
-  zero_mem' := ⟨contDiff_const, HasCompactSupport.zero, fun _ hq => absurd rfl hq⟩
-  smul_mem' c ψ h := ⟨h.1.const_smul c, h.2.1.smul_left (f := fun _ => c),
-    fun q hq => h.2.2 q (right_ne_zero_of_mul hq)⟩
+  zero_mem' := ⟨contDiff_const, HasCompactSupport.zero, fun _ hq ↦ absurd rfl hq⟩
+  smul_mem' c ψ h := ⟨h.1.const_smul c, h.2.1.smul_left (f := fun _ ↦ c),
+    fun q hq ↦ h.2.2 q (right_ne_zero_of_mul hq)⟩
 
 theorem mem_timeTestFunctions {I : Set ℝ} {ψ : ℝ × (Vel d × Vel d) → ℝ} :
     ψ ∈ timeTestFunctions d I ↔ IsTimeTestFunction I ψ :=
@@ -75,11 +75,11 @@ theorem mem_timeTestFunctions {I : Set ℝ} {ψ : ℝ × (Vel d × Vel d) → �
 
 /-- The free-transport derivative `v · ∇ₓ ψ(x, v)`. -/
 def transportDeriv (ψ : Vel d × Vel d → ℝ) (p : Vel d × Vel d) : ℝ :=
-  fderiv ℝ (fun y => ψ (y, p.2)) p.1 p.2
+  fderiv ℝ (fun y ↦ ψ (y, p.2)) p.1 p.2
 
 /-- The force term `E(x) · ∇ᵥ ψ(x, v)`. -/
 def forceDeriv (E : Vel d → Vel d) (ψ : Vel d × Vel d → ℝ) (p : Vel d × Vel d) : ℝ :=
-  fderiv ℝ (fun w => ψ (p.1, w)) p.2 (E p.1)
+  fderiv ℝ (fun w ↦ ψ (p.1, w)) p.2 (E p.1)
 
 /-- The spatial density `ρ_f(x) = ∫ f(x, v) dv`. -/
 def density (f : Vel d × Vel d → ℝ) (x : Vel d) : ℝ := ∫ v, f (x, v)

@@ -42,8 +42,8 @@ variable {d : ℕ}
 /-- `f` solves `∂ₜ f + v · ∇ₓ f + E · ∇ᵥ f = 0` on `(0, T)` in the sense of distributions. -/
 def IsWeakVlasov (E : ℝ → Vel d → Vel d) (f : ℝ → Vel d × Vel d → ℝ) (T : ℝ) : Prop :=
   ∀ ψ : ℝ × (Vel d × Vel d) → ℝ, IsTimeTestFunction (Set.Ioo 0 T) ψ →
-    ∫ t in Set.Ioo 0 T, ∫ p, f t p * (deriv (fun s => ψ (s, p)) t +
-      transportDeriv (fun q => ψ (t, q)) p + forceDeriv (E t) (fun q => ψ (t, q)) p) = 0
+    ∫ t in Set.Ioo 0 T, ∫ p, f t p * (deriv (fun s ↦ ψ (s, p)) t +
+      transportDeriv (fun q ↦ ψ (t, q)) p + forceDeriv (E t) (fun q ↦ ψ (t, q)) p) = 0
 
 /-- The Coulomb field `E[ρ](x) = κ |S^{d−1}|⁻¹ ∫ ρ(y) (x − y)/|x − y|ᵈ dy`, with
 `|S^{d−1}| = UnitSphereArea.unitSphereArea d = d |B(0, 1)|`. -/
@@ -52,6 +52,6 @@ def coulombField (κ : ℝ) (ρ : Vel d → ℝ) (x : Vel d) : Vel d :=
 
 /-- The Vlasov–Poisson system, weakly: `f` solves the Vlasov equation in its own Coulomb field. -/
 def IsWeakVlasovPoisson (κ : ℝ) (f : ℝ → Vel d × Vel d → ℝ) (T : ℝ) : Prop :=
-  IsWeakVlasov (fun t => coulombField κ (density (f t))) f T
+  IsWeakVlasov (fun t ↦ coulombField κ (density (f t))) f T
 
 end KineticTheory.Vlasov

@@ -44,8 +44,8 @@ theorem one_le_gsq (x : R3) : 1 ≤ gsq x := by unfold gsq; nlinarith [norm_nonn
 
 theorem contDiff_gsq : ContDiff ℝ ∞ gsq := contDiff_const.add (contDiff_norm_sq ℝ)
 
-theorem contDiff_gsq_rpow (s : ℝ) : ContDiff ℝ ∞ fun x => gsq x ^ s :=
-  contDiff_gsq.rpow_const_of_ne fun x => (gsq_pos x).ne'
+theorem contDiff_gsq_rpow (s : ℝ) : ContDiff ℝ ∞ fun x ↦ gsq x ^ s :=
+  contDiff_gsq.rpow_const_of_ne fun x ↦ (gsq_pos x).ne'
 
 theorem norm_le_gsq_rpow (x : R3) : ‖x‖ ≤ gsq x ^ ((1 : ℝ) / 2) := by
   rw [← Real.sqrt_eq_rpow]
@@ -61,13 +61,13 @@ theorem norm_iteratedFDeriv_clm_le {F : Type*} [NormedAddCommGroup F] [NormedSpa
     exact (L.le_opNorm x).trans (mul_le_mul_of_nonneg_left (norm_le_gsq_rpow x) (norm_nonneg _))
   · rw [norm_iteratedFDeriv_one, L.fderiv]
     simp
-  · have h : fderiv ℝ L = fun _ => L := funext fun y => L.fderiv
+  · have h : fderiv ℝ L = fun _ ↦ L := funext fun y ↦ L.fderiv
     rw [← norm_iteratedFDeriv_fderiv, h, iteratedFDeriv_const_of_ne (Nat.succ_ne_zero m)]
     simp only [Pi.zero_apply, norm_zero]
     exact mul_nonneg (norm_nonneg _) (Real.rpow_pos_of_pos (gsq_pos x) _).le
 
 theorem fderiv_gsq_rpow (s : ℝ) :
-    fderiv ℝ (fun x => gsq x ^ s) = fun x => gsq x ^ (s - 1) • ((2 * s) • innerSL ℝ x) := by
+    fderiv ℝ (fun x ↦ gsq x ^ s) = fun x ↦ gsq x ^ (s - 1) • ((2 * s) • innerSL ℝ x) := by
   funext x
   have h1 : HasFDerivAt gsq (2 • innerSL ℝ x) x :=
     (hasStrictFDerivAt_norm_sq x).hasFDerivAt.const_add 1
@@ -81,29 +81,29 @@ theorem fderiv_gsq_rpow (s : ℝ) :
 /-- **Symbol estimate** for `(1 + |x|²)^s`. -/
 theorem norm_iteratedFDeriv_gpow_le (j : ℕ) :
     ∀ s : ℝ, ∃ C : ℝ, ∀ x : R3,
-      ‖iteratedFDeriv ℝ j (fun x => gsq x ^ s) x‖ ≤ C * gsq x ^ (s - j / 2) := by
+      ‖iteratedFDeriv ℝ j (fun x ↦ gsq x ^ s) x‖ ≤ C * gsq x ^ (s - j / 2) := by
   induction j using Nat.strong_induction_on with
   | _ j ih =>
     intro s
     rcases j with _ | j
-    · refine ⟨1, fun x => ?_⟩
+    · refine ⟨1, fun x ↦ ?_⟩
       rw [norm_iteratedFDeriv_zero, Real.norm_eq_abs,
         abs_of_pos (Real.rpow_pos_of_pos (gsq_pos x) _)]
       simp
     · have hC : ∀ i ∈ Finset.range (j + 1), ∃ C : ℝ, ∀ x : R3,
-          ‖iteratedFDeriv ℝ i (fun x => gsq x ^ (s - 1)) x‖ ≤ C * gsq x ^ (s - 1 - i / 2) :=
-        fun i hi => ih i (by simp at hi; omega) (s - 1)
+          ‖iteratedFDeriv ℝ i (fun x ↦ gsq x ^ (s - 1)) x‖ ≤ C * gsq x ^ (s - 1 - i / 2) :=
+        fun i hi ↦ ih i (by simp at hi; omega) (s - 1)
       choose! C hC using hC
       refine ⟨∑ i ∈ Finset.range (j + 1),
         (j.choose i : ℝ) * |C i| * ‖(2 * s) • innerSL ℝ (E := R3)‖,
-        fun x => ?_⟩
+        fun x ↦ ?_⟩
       rw [← norm_iteratedFDeriv_fderiv, fderiv_gsq_rpow]
-      have hL : ContDiff ℝ ∞ fun y : R3 => (2 * s) • innerSL ℝ y :=
+      have hL : ContDiff ℝ ∞ fun y : R3 ↦ (2 * s) • innerSL ℝ y :=
         ((2 * s) • innerSL ℝ (E := R3)).contDiff
       refine (norm_iteratedFDeriv_smul_le (contDiff_gsq_rpow (s - 1)) hL x
         (by exact_mod_cast le_top)).trans ?_
       rw [Finset.sum_mul]
-      refine Finset.sum_le_sum fun i hi => ?_
+      refine Finset.sum_le_sum fun i hi ↦ ?_
       have hij : i ≤ j := by simp at hi; omega
       have h1 := hC i hi x
       have h2 := norm_iteratedFDeriv_clm_le ((2 * s) • innerSL ℝ (E := R3)) (j - i) x
@@ -118,8 +118,8 @@ theorem norm_iteratedFDeriv_gpow_le (j : ℕ) :
       have hp1 : 0 ≤ gsq x ^ (s - 1 - i / 2) := (Real.rpow_pos_of_pos hg _).le
       have hp2 : 0 ≤ gsq x ^ ((1 - ((j - i : ℕ) : ℝ)) / 2) := (Real.rpow_pos_of_pos hg _).le
       have hch : (0 : ℝ) ≤ j.choose i := Nat.cast_nonneg _
-      calc (j.choose i : ℝ) * ‖iteratedFDeriv ℝ i (fun x => gsq x ^ (s - 1)) x‖ *
-            ‖iteratedFDeriv ℝ (j - i) (fun y : R3 => (2 * s) • innerSL ℝ y) x‖
+      calc (j.choose i : ℝ) * ‖iteratedFDeriv ℝ i (fun x ↦ gsq x ^ (s - 1)) x‖ *
+            ‖iteratedFDeriv ℝ (j - i) (fun y : R3 ↦ (2 * s) • innerSL ℝ y) x‖
           ≤ (j.choose i : ℝ) * (|C i| * gsq x ^ (s - 1 - i / 2)) *
             (‖(2 * s) • innerSL ℝ (E := R3)‖ * gsq x ^ ((1 - ((j - i : ℕ) : ℝ)) / 2)) := by
             gcongr
@@ -130,28 +130,28 @@ theorem norm_iteratedFDeriv_gpow_le (j : ℕ) :
 
 /-- **Derivatives of `log(1 + |x|²)`**: `‖Dʲ log g‖ ≲ⱼ g^{−j/2}` for `j ≥ 1`. -/
 theorem norm_iteratedFDeriv_log_le (j : ℕ) (hj : 1 ≤ j) :
-    ∃ C : ℝ, ∀ x : R3, ‖iteratedFDeriv ℝ j (fun x => Real.log (gsq x)) x‖ ≤
+    ∃ C : ℝ, ∀ x : R3, ‖iteratedFDeriv ℝ j (fun x ↦ Real.log (gsq x)) x‖ ≤
       C * gsq x ^ (-((j : ℝ) / 2)) := by
   obtain ⟨j, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
-  have hd : fderiv ℝ (fun x => Real.log (gsq x)) =
-      fun x => gsq x ^ (-1 : ℝ) • (2 • innerSL ℝ x) := by
+  have hd : fderiv ℝ (fun x ↦ Real.log (gsq x)) =
+      fun x ↦ gsq x ^ (-1 : ℝ) • (2 • innerSL ℝ x) := by
     funext x
     have h1 : HasFDerivAt gsq (2 • innerSL ℝ x) x :=
       (hasStrictFDerivAt_norm_sq x).hasFDerivAt.const_add 1
     rw [(h1.log (gsq_pos x).ne').fderiv, Real.rpow_neg_one]
   have hC : ∀ i ∈ Finset.range (j + 1), ∃ C : ℝ, ∀ x : R3,
-      ‖iteratedFDeriv ℝ i (fun x => gsq x ^ (-1 : ℝ)) x‖ ≤ C * gsq x ^ (-1 - (i : ℝ) / 2) :=
-    fun i _ => norm_iteratedFDeriv_gpow_le i (-1)
+      ‖iteratedFDeriv ℝ i (fun x ↦ gsq x ^ (-1 : ℝ)) x‖ ≤ C * gsq x ^ (-1 - (i : ℝ) / 2) :=
+    fun i _ ↦ norm_iteratedFDeriv_gpow_le i (-1)
   choose! C hC using hC
   refine ⟨∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) * |C i| * ‖(2 : ℕ) • innerSL ℝ (E := R3)‖,
-    fun x => ?_⟩
+    fun x ↦ ?_⟩
   rw [← norm_iteratedFDeriv_fderiv, hd]
-  have hL : ContDiff ℝ ∞ fun y : R3 => (2 : ℕ) • innerSL ℝ y :=
+  have hL : ContDiff ℝ ∞ fun y : R3 ↦ (2 : ℕ) • innerSL ℝ y :=
     ((2 : ℕ) • innerSL ℝ (E := R3)).contDiff
   refine (norm_iteratedFDeriv_smul_le (contDiff_gsq_rpow (-1)) hL x
     (by exact_mod_cast le_top)).trans ?_
   rw [Finset.sum_mul]
-  refine Finset.sum_le_sum fun i hi => ?_
+  refine Finset.sum_le_sum fun i hi ↦ ?_
   have hij : i ≤ j := by simp at hi; omega
   have h1 := hC i hi x
   have h2 := norm_iteratedFDeriv_clm_le ((2 : ℕ) • innerSL ℝ (E := R3)) (j - i) x
@@ -165,8 +165,8 @@ theorem norm_iteratedFDeriv_log_le (j : ℕ) (hj : 1 ≤ j) :
     ring
   have hp1 : 0 ≤ gsq x ^ (-1 - (i : ℝ) / 2) := (Real.rpow_pos_of_pos hg _).le
   have hch : (0 : ℝ) ≤ j.choose i := Nat.cast_nonneg _
-  calc (j.choose i : ℝ) * ‖iteratedFDeriv ℝ i (fun x => gsq x ^ (-1 : ℝ)) x‖ *
-        ‖iteratedFDeriv ℝ (j - i) (fun y : R3 => (2 : ℕ) • innerSL ℝ y) x‖
+  calc (j.choose i : ℝ) * ‖iteratedFDeriv ℝ i (fun x ↦ gsq x ^ (-1 : ℝ)) x‖ *
+        ‖iteratedFDeriv ℝ (j - i) (fun y : R3 ↦ (2 : ℕ) • innerSL ℝ y) x‖
       ≤ (j.choose i : ℝ) * (|C i| * gsq x ^ (-1 - (i : ℝ) / 2)) *
         (‖(2 : ℕ) • innerSL ℝ (E := R3)‖ * gsq x ^ ((1 - ((j - i : ℕ) : ℝ)) / 2)) := by
         gcongr
@@ -205,7 +205,7 @@ theorem symbAt_leib_of_norm_iteratedFDeriv_le {G H : Type*} [NormedAddCommGroup 
   intro n
   refine (hL n).trans ?_
   rw [leib, Finset.sum_mul, Finset.sum_mul]
-  refine Finset.sum_le_sum fun i hi => ?_
+  refine Finset.sum_le_sum fun i hi ↦ ?_
   have hin : i ≤ n := by simp at hi; omega
   have e : (bracket X)⁻¹ ^ n = (bracket X)⁻¹ ^ i * (bracket X)⁻¹ ^ (n - i) := by
     rw [← pow_add]; congr 1; omega
@@ -219,46 +219,46 @@ theorem symbAt_leib_of_norm_iteratedFDeriv_le {G H : Type*} [NormedAddCommGroup 
 
 theorem SymbAt.smul {f : R3 → ℝ} {g : R3 → F} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g)
     {K L : ℕ → ℝ} {A B : ℝ} {X : R3} (h1 : SymbAt f K A X) (h2 : SymbAt g L B X) :
-    SymbAt (fun y => f y • g y) (leib K L) (A * B) X :=
+    SymbAt (fun y ↦ f y • g y) (leib K L) (A * B) X :=
   symbAt_leib_of_norm_iteratedFDeriv_le
-      (fun _ => norm_iteratedFDeriv_smul_le hf hg X (by exact_mod_cast le_top))
+      (fun _ ↦ norm_iteratedFDeriv_smul_le hf hg X (by exact_mod_cast le_top))
     h1 h2
 
 /-- Leibniz rule for `X ↦ f(X) (g(X))`, `f` operator-valued. -/
 theorem SymbAt.clm_apply {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     {f : R3 → G →L[ℝ] F} {g : R3 → G} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g)
     {K L : ℕ → ℝ} {A B : ℝ} {X : R3} (h1 : SymbAt f K A X) (h2 : SymbAt g L B X) :
-    SymbAt (fun y => f y (g y)) (leib K L) (A * B) X :=
+    SymbAt (fun y ↦ f y (g y)) (leib K L) (A * B) X :=
   symbAt_leib_of_norm_iteratedFDeriv_le
-      (fun _ => norm_iteratedFDeriv_clm_apply hf hg X (by exact_mod_cast le_top))
+      (fun _ ↦ norm_iteratedFDeriv_clm_apply hf hg X (by exact_mod_cast le_top))
     h1 h2
 
 /-- Moving a nonnegative factor from `A` into the constants. -/
 theorem SymbAt.scale {f : R3 → F} {K : ℕ → ℝ} {A c : ℝ} {X : R3} (h : SymbAt f K (c * A) X) :
-    SymbAt f (fun i => c * K i) A X := fun i => (h i).trans (le_of_eq (by ring))
+    SymbAt f (fun i ↦ c * K i) A X := fun i ↦ (h i).trans (le_of_eq (by ring))
 
 theorem leib_nonneg {K L : ℕ → ℝ} (hK : ∀ i, 0 ≤ K i) (hL : ∀ i, 0 ≤ L i) (n : ℕ) :
     0 ≤ leib K L n :=
-  Finset.sum_nonneg fun i _ => mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (hK i)) (hL _)
+  Finset.sum_nonneg fun i _ ↦ mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (hK i)) (hL _)
 
 theorem SymbAt.mul {f g : R3 → ℝ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g)
     {K L : ℕ → ℝ} {A B : ℝ} {X : R3} (h1 : SymbAt f K A X) (h2 : SymbAt g L B X) :
-    SymbAt (fun y => f y * g y) (leib K L) (A * B) X :=
+    SymbAt (fun y ↦ f y * g y) (leib K L) (A * B) X :=
   SymbAt.smul hf hg h1 h2
 
 theorem SymbAt.mono {f : R3 → F} {K : ℕ → ℝ} {A B : ℝ} {X : R3} (h : SymbAt f K A X)
-    (hK : ∀ i, 0 ≤ K i) (hAB : A ≤ B) : SymbAt f K B X := fun i =>
+    (hK : ∀ i, 0 ≤ K i) (hAB : A ≤ B) : SymbAt f K B X := fun i ↦
   (h i).trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hAB (hK i))
     (rho_nonneg X i))
 
 theorem SymbAt.mono_K {f : R3 → F} {K L : ℕ → ℝ} {A : ℝ} {X : R3} (h : SymbAt f K A X)
-    (hA : 0 ≤ A) (hKL : ∀ i, K i ≤ L i) : SymbAt f L A X := fun i =>
+    (hA : 0 ≤ A) (hKL : ∀ i, K i ≤ L i) : SymbAt f L A X := fun i ↦
   (h i).trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (hKL i) hA)
     (rho_nonneg X i))
 
 theorem SymbAt.add {f g : R3 → F} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g)
     {K L : ℕ → ℝ} {A : ℝ} {X : R3} (h1 : SymbAt f K A X) (h2 : SymbAt g L A X) :
-    SymbAt (fun y => f y + g y) (fun i => K i + L i) A X := fun i => by
+    SymbAt (fun y ↦ f y + g y) (fun i ↦ K i + L i) A X := fun i ↦ by
   have := iteratedFDeriv_add_apply (i := i) (f := f) (g := g) (x := X)
     (hf.contDiffAt.of_le (by exact_mod_cast le_top))
     (hg.contDiffAt.of_le (by exact_mod_cast le_top))
@@ -269,12 +269,12 @@ theorem SymbAt.add {f g : R3 → F} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ
   linarith
 
 theorem SymbAt.neg {f : R3 → F} {K : ℕ → ℝ} {A : ℝ} {X : R3} (h : SymbAt f K A X) :
-    SymbAt (fun y => -f y) K A X := fun i => by
+    SymbAt (fun y ↦ -f y) K A X := fun i ↦ by
   change ‖iteratedFDeriv ℝ i (-f) X‖ ≤ _
   rw [iteratedFDeriv_neg_apply, norm_neg]; exact h i
 
 theorem SymbAt.const_smul {f : R3 → F} (hf : ContDiff ℝ ∞ f) {K : ℕ → ℝ} {A : ℝ} {X : R3}
-    (h : SymbAt f K A X) (c : ℝ) : SymbAt (fun y => c • f y) K (|c| * A) X := fun i => by
+    (h : SymbAt f K A X) (c : ℝ) : SymbAt (fun y ↦ c • f y) K (|c| * A) X := fun i ↦ by
   rw [iteratedFDeriv_const_smul_apply' (hf.contDiffAt.of_le (by exact_mod_cast le_top)),
     norm_smul, Real.norm_eq_abs]
   have := mul_le_mul_of_nonneg_left (h i) (abs_nonneg c)
@@ -283,7 +283,7 @@ theorem SymbAt.const_smul {f : R3 → F} (hf : ContDiff ℝ ∞ f) {K : ℕ → 
 /-- Composition on the left with a continuous linear map. -/
 theorem SymbAt.clm_comp {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {f : R3 → F}
     (hf : ContDiff ℝ ∞ f) (L : F →L[ℝ] G) {K : ℕ → ℝ} {A : ℝ} {X : R3}
-    (h : SymbAt f K A X) : SymbAt (fun y => L (f y)) K (‖L‖ * A) X := fun i => by
+    (h : SymbAt f K A X) : SymbAt (fun y ↦ L (f y)) K (‖L‖ * A) X := fun i ↦ by
   have := L.iteratedFDeriv_comp_left (hf.contDiffAt (x := X)) (i := i)
     (by exact_mod_cast le_top)
   change ‖iteratedFDeriv ℝ i (L ∘ f) X‖ ≤ _
@@ -294,7 +294,7 @@ theorem SymbAt.clm_comp {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {
 
 /-- The derivative: `SymbAt (Df)` with the shifted constants and `A⟨X⟩⁻¹`. -/
 theorem SymbAt.fderiv {f : R3 → F} {K : ℕ → ℝ} {A : ℝ} {X : R3} (h : SymbAt f K A X) :
-    SymbAt (fderiv ℝ f) (fun i => K (i + 1)) (A * (bracket X)⁻¹) X := fun i => by
+    SymbAt (fderiv ℝ f) (fun i ↦ K (i + 1)) (A * (bracket X)⁻¹) X := fun i ↦ by
   rw [norm_iteratedFDeriv_fderiv]
   refine (h (i + 1)).trans (le_of_eq ?_)
   ring
@@ -324,22 +324,22 @@ theorem norm_iteratedFDeriv_inv_le {c y : ℝ} (hc : 0 < c) (hy : c ≤ y) {i n 
 theorem SymbAt.inv {h : R3 → ℝ} (hh : ContDiff ℝ ∞ h) (hpos : ∀ y, 0 < h y) {c : ℝ}
     (hc : 0 < c) {X : R3} (hcX : c ≤ h X) {K : ℕ → ℝ}
     (hK : ∀ i, 1 ≤ i → ‖iteratedFDeriv ℝ i h X‖ ≤ K i * (bracket X)⁻¹ ^ i) :
-    SymbAt (fun y => (h y)⁻¹) (invK c K) 1 X := fun n => by
+    SymbAt (fun y ↦ (h y)⁻¹) (invK c K) 1 X := fun n ↦ by
   set M := 1 + ∑ i ∈ Finset.range (n + 1), |K i|
   have hM : 1 ≤ M := by
-    have : 0 ≤ ∑ i ∈ Finset.range (n + 1), |K i| := Finset.sum_nonneg fun _ _ => abs_nonneg _
+    have : 0 ≤ ∑ i ∈ Finset.range (n + 1), |K i| := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
     linarith
   have hg : ContDiffOn ℝ ∞ (Inv.inv : ℝ → ℝ) (Set.Ioi 0) :=
-    (contDiffOn_inv (𝕜 := ℝ)).mono fun x hx => ne_of_gt hx
+    (contDiffOn_inv (𝕜 := ℝ)).mono fun x hx ↦ ne_of_gt hx
   have := norm_iteratedFDeriv_comp_le' (g := (Inv.inv : ℝ → ℝ)) (f := h) (n := n)
     (t := Set.Ioi 0) (by rintro _ ⟨y, rfl⟩; exact hpos y) isOpen_Ioi.uniqueDiffOn hg hh
     (by exact_mod_cast le_top) X (C := n ! * (1 + c⁻¹) ^ (n + 1)) (D := M * (bracket X)⁻¹)
-    (fun i hi => norm_iteratedFDeriv_inv_le hc hcX hi) (fun i hi1 hin => by
+    (fun i hi ↦ norm_iteratedFDeriv_inv_le hc hcX hi) (fun i hi1 hin ↦ by
       refine (hK i hi1).trans ?_
       rw [mul_pow]
       refine mul_le_mul_of_nonneg_right ?_ (rho_nonneg X i)
       have h1 : |K i| ≤ ∑ j ∈ Finset.range (n + 1), |K j| :=
-        Finset.single_le_sum (f := fun j => |K j|) (fun _ _ => abs_nonneg _)
+        Finset.single_le_sum (f := fun j ↦ |K j|) (fun _ _ ↦ abs_nonneg _)
           (Finset.mem_range.2 (by omega))
       calc K i ≤ M := by linarith [le_abs_self (K i)]
         _ ≤ M ^ i := le_self_pow₀ hM (by omega))
@@ -350,12 +350,12 @@ theorem SymbAt.inv {h : R3 → ℝ} (hh : ContDiff ℝ ∞ h) (hpos : ∀ y, 0 <
 /-- `⟨X⟩` is a symbol of order `1`. -/
 theorem exists_symb_bracket : ∃ K : ℕ → ℝ, (∀ i, 0 ≤ K i) ∧ ∀ X, SymbAt bracket K (bracket X) X :=
     by
-  have h := fun j => norm_iteratedFDeriv_gpow_le j (1 / 2)
+  have h := fun j ↦ norm_iteratedFDeriv_gpow_le j (1 / 2)
   choose C hC using h
-  refine ⟨fun i => |C i|, fun _ => abs_nonneg _, fun X i => ?_⟩
-  have hf : bracket = fun x => gsq x ^ ((1 : ℝ) / 2) := by
+  refine ⟨fun i ↦ |C i|, fun _ ↦ abs_nonneg _, fun X i ↦ ?_⟩
+  have hf : bracket = fun x ↦ gsq x ^ ((1 : ℝ) / 2) := by
     funext x; rw [bracket, Real.sqrt_eq_rpow]; rfl
-  have hfi : iteratedFDeriv ℝ i bracket X = iteratedFDeriv ℝ i (fun x => gsq x ^ ((1 : ℝ) / 2)) X :=
+  have hfi : iteratedFDeriv ℝ i bracket X = iteratedFDeriv ℝ i (fun x ↦ gsq x ^ ((1 : ℝ) / 2)) X :=
       by
     rw [hf]
   rw [hfi]
@@ -376,19 +376,19 @@ theorem exists_symb_bracket : ∃ K : ℕ → ℝ, (∀ i, 0 ≤ K i) ∧ ∀ X,
 theorem exists_symb_of_eq_const {f : R3 → ℝ} (hf : ContDiff ℝ ∞ f) {ρ0 a : ℝ}
     (hc : ∀ X, ρ0 ≤ ‖X‖ → f X = a) :
     ∃ K : ℕ → ℝ, (∀ i, 0 ≤ K i) ∧ ∀ X, SymbAt f K 1 X := by
-  have hg : HasCompactSupport (fun X => f X - a) := by
-    refine HasCompactSupport.intro (isCompact_closedBall (0 : R3) ρ0) fun X hX => ?_
+  have hg : HasCompactSupport (fun X ↦ f X - a) := by
+    refine HasCompactSupport.intro (isCompact_closedBall (0 : R3) ρ0) fun X hX ↦ ?_
     simp only [Metric.mem_closedBall, dist_zero_right, not_le] at hX
     simp [hc X hX.le]
-  have hgs : ContDiff ℝ ∞ (fun X => f X - a) := hf.sub contDiff_const
-  have hb : ∀ i : ℕ, ∃ M : ℝ, ∀ X, ‖iteratedFDeriv ℝ i (fun X => f X - a) X‖ ≤ M := fun i =>
+  have hgs : ContDiff ℝ ∞ (fun X ↦ f X - a) := hf.sub contDiff_const
+  have hb : ∀ i : ℕ, ∃ M : ℝ, ∀ X, ‖iteratedFDeriv ℝ i (fun X ↦ f X - a) X‖ ≤ M := fun i ↦
     (hgs.continuous_iteratedFDeriv (by exact_mod_cast le_top)).bounded_above_of_compact_support
       (hg.iteratedFDeriv i)
   choose M hM using hb
   set J := √(1 + max ρ0 0 ^ 2)
   have hJ : 1 ≤ J := by rw [Real.one_le_sqrt]; nlinarith [sq_nonneg (max ρ0 0)]
-  refine ⟨fun i => (|M i| + |a|) * J ^ i, fun i => by positivity, fun X i => ?_⟩
-  have hfg : f = fun X => (f X - a) + a := by funext X; ring
+  refine ⟨fun i ↦ (|M i| + |a|) * J ^ i, fun i ↦ by positivity, fun X i ↦ ?_⟩
+  have hfg : f = fun X ↦ (f X - a) + a := by funext X; ring
   have hρ := rho_nonneg X i
   rcases i with _ | i
   · rw [norm_iteratedFDeriv_zero]
@@ -398,14 +398,14 @@ theorem exists_symb_of_eq_const {f : R3 → ℝ} (hf : ContDiff ℝ ∞ f) {ρ0 
     calc ‖f X‖ = ‖(f X - a) + a‖ := by ring_nf
       _ ≤ ‖f X - a‖ + |a| := by rw [← Real.norm_eq_abs a]; exact norm_add_le _ _
       _ ≤ |M 0| + |a| := by linarith [le_abs_self (M 0)]
-  · have hD : iteratedFDeriv ℝ (i + 1) f X = iteratedFDeriv ℝ (i + 1) (fun X => f X - a) X := by
+  · have hD : iteratedFDeriv ℝ (i + 1) f X = iteratedFDeriv ℝ (i + 1) (fun X ↦ f X - a) X := by
       conv_lhs => rw [hfg]
-      rw [fun_iteratedFDeriv_add_apply (f := fun X => f X - a) (g := fun _ => a)
+      rw [fun_iteratedFDeriv_add_apply (f := fun X ↦ f X - a) (g := fun _ ↦ a)
         (hgs.contDiffAt.of_le (by exact_mod_cast le_top)) contDiff_const.contDiffAt,
         iteratedFDeriv_const_of_ne (Nat.succ_ne_zero i), Pi.zero_apply, add_zero]
     rw [hD]
     by_cases hX : ρ0 < ‖X‖
-    · have hz : (fun X => f X - a) =ᶠ[nhds X] fun _ => 0 := by
+    · have hz : (fun X ↦ f X - a) =ᶠ[nhds X] fun _ ↦ 0 := by
         filter_upwards [(continuous_norm.isOpen_preimage _ isOpen_Ioi).mem_nhds hX] with Y hY
         simp [hc Y (le_of_lt hY)]
       rw [(hz.iteratedFDeriv ℝ (i + 1)).eq_of_nhds, iteratedFDeriv_const_of_ne
@@ -421,7 +421,7 @@ theorem exists_symb_of_eq_const {f : R3 → ℝ} (hf : ContDiff ℝ ∞ f) {ρ0 
         rw [← mul_pow]
         refine one_le_pow₀ ?_
         rw [← div_eq_mul_inv, one_le_div (bracket_pos X)]; exact hjX
-      calc ‖iteratedFDeriv ℝ (i + 1) (fun X => f X - a) X‖ ≤ |M (i + 1)| + |a| := by
+      calc ‖iteratedFDeriv ℝ (i + 1) (fun X ↦ f X - a) X‖ ≤ |M (i + 1)| + |a| := by
             linarith [hM (i + 1) X, le_abs_self (M (i + 1)), abs_nonneg a]
         _ ≤ (|M (i + 1)| + |a|) * (J ^ (i + 1) * (bracket X)⁻¹ ^ (i + 1)) :=
             le_mul_of_one_le_right (by positivity) h1

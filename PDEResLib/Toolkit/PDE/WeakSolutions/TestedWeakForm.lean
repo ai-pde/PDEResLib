@@ -69,9 +69,9 @@ theorem hasWeakLineDeriv_of_forall_integral_mul_deriv_eq {a b c : ℝ} (hab : a 
   have hsum := hC.add hP
   have hwI : IntegrableOn w (Icc a b) := by
     rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Icc]; exact hw
-  refine hsum.congr_ae ?_ (Eventually.of_forall fun t => by simp)
+  refine hsum.congr_ae ?_ (Eventually.of_forall fun t ↦ by simp)
   filter_upwards [hae, ae_restrict_mem measurableSet_Ioo] with t ht htI
-  have hi : ∀ x ∈ Icc a b, IntervalIntegrable w volume a x := fun x hx =>
+  have hi : ∀ x ∈ Icc a b, IntervalIntegrable w volume a x := fun x hx ↦
     (hwI.mono_set (by rw [uIcc_of_le hx.1]; exact Icc_subset_Icc_right hx.2)).intervalIntegrable
   have hi' : IntervalIntegrable w volume t₀ t :=
     (hi t₀ (Ioo_subset_Icc_self ht₀)).symm.trans (hi t (Ioo_subset_Icc_self htI))
@@ -100,14 +100,14 @@ theorem memW_of_forall_hasWeakLineDeriv_apply {S : Set V}
     (hS : Dense (Submodule.span ℝ S : Set V)) (hp : 1 ≤ p) (hq : 1 ≤ q)
     (hu : MemLp u p (volume.restrict (Ioo a b))) (hw : MemLp w q (volume.restrict (Ioo a b)))
     (h : ∀ v ∈ S, HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩
-      (fun t => G.jι (u t) v) 1 (fun t => w t v)) :
+      (fun t ↦ G.jι (u t) v) 1 (fun t ↦ w t v)) :
     G.MemW a b p q u w := by
-  have hf : LocallyIntegrableOn (fun t => G.jι (u t)) (Ioo a b) :=
+  have hf : LocallyIntegrableOn (fun t ↦ G.jι (u t)) (Ioo a b) :=
     locallyIntegrableOn_of_memLp hp (G.jι.comp_memLp' hu)
   have hg : LocallyIntegrableOn w (Ioo a b) := locallyIntegrableOn_of_memLp hq hw
   refine ⟨hu, hw, ?_⟩
   rw [hasWeakLineDeriv_iff_integral]
-  refine ⟨hf, hg, fun φ => ContinuousLinearMap.ext_on hS fun v hv => ?_⟩
+  refine ⟨hf, hg, fun φ ↦ ContinuousLinearMap.ext_on hS fun v hv ↦ ?_⟩
   have hv' := (hasWeakLineDeriv_iff_integral.1 (h v hv)).2.2 φ
   rw [neg_apply,
     ContinuousLinearMap.integral_apply (integrable_fderiv_testFunction_smul φ 1 hf),
@@ -124,8 +124,8 @@ theorem memW_of_forall_weak_initial (hab : a < b) {S : Set V}
       -∫ t in Ioo a b, G.jι (u t) v * deriv η t =
         η a * ⟪u₀, G.ι v⟫ + ∫ t in Ioo a b, w t v * η t) :
     G.MemW a b p q u w := by
-  refine G.memW_of_forall_hasWeakLineDeriv_apply hS hp hq hu hw fun v hv => ?_
-  have hwv : MemLp (fun t => w t v) q (volume.restrict (Ioo a b)) :=
+  refine G.memW_of_forall_hasWeakLineDeriv_apply hS hp hq hu hw fun v hv ↦ ?_
+  have hwv : MemLp (fun t ↦ w t v) q (volume.restrict (Ioo a b)) :=
     (ContinuousLinearMap.apply ℝ ℝ v).comp_memLp' hw
   haveI : IsFiniteMeasure (volume.restrict (Ioo a b)) :=
     isFiniteMeasure_restrict.2 measure_Ioo_lt_top.ne
@@ -139,7 +139,7 @@ agrees a.e. with `ι ∘ u` on `(a, b)`, and the paper-form identities hold for 
 dense span, then `ũ a = u₀`. -/
 theorem eq_left_of_forall_weak_initial (hab : a < b) {S : Set V}
     (hS : Dense (Submodule.span ℝ S : Set V)) {ũ : ℝ → H} (hc : ContinuousOn ũ (Icc a b))
-    (hae : ũ =ᵐ[volume.restrict (Ioo a b)] fun t => G.ι (u t))
+    (hae : ũ =ᵐ[volume.restrict (Ioo a b)] fun t ↦ G.ι (u t))
     (hw : IntegrableOn w (Ioo a b)) (u₀ : H)
     (h : ∀ v ∈ S, ∀ η : ℝ → ℝ, ContDiff ℝ ∞ η → (∀ t, b ≤ t → η t = 0) →
       -∫ t in Ioo a b, G.jι (u t) v * deriv η t =
@@ -147,21 +147,21 @@ theorem eq_left_of_forall_weak_initial (hab : a < b) {S : Set V}
     ũ a = u₀ := by
   have key : ∀ v ∈ S, ⟪ũ a, G.ι v⟫ = ⟪u₀, G.ι v⟫ := by
     intro v hv
-    have hwv : IntegrableOn (fun t => w t v) (Ioo a b) :=
+    have hwv : IntegrableOn (fun t ↦ w t v) (Ioo a b) :=
       (ContinuousLinearMap.apply ℝ ℝ v).integrable_comp hw
-    have hqc : ContinuousOn (fun t => ⟪ũ t, G.ι v⟫) (Icc a b) :=
+    have hqc : ContinuousOn (fun t ↦ ⟪ũ t, G.ι v⟫) (Icc a b) :=
       hc.inner continuousOn_const
-    have hql : LocallyIntegrableOn (fun t => G.jι (u t) v) (Ioo a b) := by
+    have hql : LocallyIntegrableOn (fun t ↦ G.jι (u t) v) (Ioo a b) := by
       refine (hqc.integrableOn_compact isCompact_Icc).mono_set Ioo_subset_Icc_self
         |>.congr_fun_ae ?_ |>.locallyIntegrableOn
       filter_upwards [hae] with t ht
       simp [ht, jι_apply]
     have hprim := ae_eq_add_integral_of_forall_integral_mul_deriv_eq hql hwv (h v hv)
-    have hwI : IntegrableOn (fun t => w t v) (Icc a b) := by
+    have hwI : IntegrableOn (fun t ↦ w t v) (Icc a b) := by
       rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Icc]; exact hwv
-    have hpc : ContinuousOn (fun t => ⟪u₀, G.ι v⟫ + ∫ s in a..t, w s v) (Icc a b) := by
+    have hpc : ContinuousOn (fun t ↦ ⟪u₀, G.ι v⟫ + ∫ s in a..t, w s v) (Icc a b) := by
       have := intervalIntegral.continuousOn_primitive_interval (a := a) (b := b)
-        (f := fun t => w t v) (by rwa [uIcc_of_le hab.le])
+        (f := fun t ↦ w t v) (by rwa [uIcc_of_le hab.le])
       rw [uIcc_of_le hab.le] at this
       exact continuousOn_const.add this
     have heq := eqOn_Icc_of_ae_eq hab hqc hpc (by
@@ -169,7 +169,7 @@ theorem eq_left_of_forall_weak_initial (hab : a < b) {S : Set V}
       rw [ht, ← ht', jι_apply])
     simpa using heq (left_mem_Icc.2 hab.le)
   have hj : G.j (ũ a - u₀) = 0 :=
-    ContinuousLinearMap.ext_on hS fun v hv => by
+    ContinuousLinearMap.ext_on hS fun v hv ↦ by
       simp [j_apply, key v hv]
   exact sub_eq_zero.1 (G.j_injective (by simpa using hj))
 
@@ -211,17 +211,17 @@ theorem ae_eq_add_intervalIntegral_of_forall_weak_initial {S : Set E}
   let J := InnerProductSpace.toDual ℝ E
   have hJ (x : E) : G.jι x = J x := by
     ext v; simp [G, J, GelfandTriple.jι_apply, GelfandTriple.refl_ι]
-  have hw' : IntegrableOn (fun t => innerSL ℝ (w t)) (Ioo a b) := (innerSL ℝ).integrable_comp hw
+  have hw' : IntegrableOn (fun t ↦ innerSL ℝ (w t)) (Ioo a b) := (innerSL ℝ).integrable_comp hw
   have h' : ∀ v ∈ S, ∀ η : ℝ → ℝ, ContDiff ℝ ∞ η → (∀ t, b ≤ t → η t = 0) →
       -∫ t in Ioo a b, G.jι (q t) v * deriv η t =
-        η a * ⟪q₀, G.ι v⟫ + ∫ t in Ioo a b, innerSL ℝ (w t) v * η t := fun v hv η hη hb => by
+        η a * ⟪q₀, G.ι v⟫ + ∫ t in Ioo a b, innerSL ℝ (w t) v * η t := fun v hv η hη hb ↦ by
     simpa [G, GelfandTriple.jι_apply, GelfandTriple.refl_ι] using he v hv η hη hb
   have hW := G.memW_of_forall_weak_initial hab hS le_rfl le_rfl
     (memLp_one_iff_integrable.2 hq) (memLp_one_iff_integrable.2 hw') q₀ h'
   obtain ⟨ũ, hc, hae, hdiff⟩ := hW.exists_continuousOn_Icc hab le_rfl
-  have hc' : ContinuousOn (fun t => J.symm (ũ t)) (Icc a b) :=
+  have hc' : ContinuousOn (fun t ↦ J.symm (ũ t)) (Icc a b) :=
     J.symm.continuous.comp_continuousOn hc
-  have hae' : (fun t => J.symm (ũ t)) =ᵐ[volume.restrict (Ioo a b)] fun t => G.ι (q t) := by
+  have hae' : (fun t ↦ J.symm (ũ t)) =ᵐ[volume.restrict (Ioo a b)] fun t ↦ G.ι (q t) := by
     filter_upwards [hae] with t ht
     simp [ht, hJ, G, GelfandTriple.refl_ι]
   have h0 := G.eq_left_of_forall_weak_initial hab hS hc' hae' hw' q₀ h'

@@ -55,7 +55,7 @@ omit [CompleteSpace X] in
 private theorem rs_no_sep_seq (hT : IsCompactOperator T) {R ε : ℝ} (hε : 0 < ε) (f : ℕ → X)
     (hf : ∀ n, ‖f n‖ ≤ R) (hsep : ∀ m n, m < n → ε ≤ ‖T (f m) - T (f n)‖) : False := by
   obtain ⟨K, hK, hK'⟩ := hT.image_closedBall_subset_compact R
-  obtain ⟨y, -, ψ, hψ, hψy⟩ := hK.tendsto_subseq (x := fun n => T (f n))
+  obtain ⟨y, -, ψ, hψ, hψy⟩ := hK.tendsto_subseq (x := fun n ↦ T (f n))
     (fun n ↦ hK' ⟨f n, mem_closedBall_zero_iff.2 (hf n), rfl⟩)
   obtain ⟨N, hN⟩ := Metric.cauchySeq_iff'.1 hψy.cauchySeq ε hε
   have h1 : ‖T (f (ψ (N + 1))) - T (f (ψ N))‖ < ε := by
@@ -76,7 +76,7 @@ private theorem rs_riesz_step {F G : Submodule 𝕜 X} (hF : IsClosed (F : Set X
     obtain ⟨x, hxG, hxF⟩ := hne
     exact ⟨⟨x, hxG⟩, by simpa using hxF⟩
   obtain ⟨⟨x, hx⟩, hxn, hxy⟩ := riesz_lemma_of_norm_lt hc (R := ‖c‖ + 1) (by linarith) h₁ h₂
-  refine ⟨x, hx, by simpa using hxn, fun y hy => ?_⟩
+  refine ⟨x, hx, by simpa using hxn, fun y hy ↦ ?_⟩
   have := hxy ⟨y, hFG hy⟩ (by simpa using hy)
   simpa using this
 
@@ -90,8 +90,8 @@ private theorem rs_false_of_increasing (hT : IsCompactOperator T) {ε : ℝ} (h�
     (hstep : ∀ n, ∀ y ∈ V (n + 1), T y - lam n • y ∈ V n) : False := by
   obtain ⟨c, hc⟩ := NormedField.exists_one_lt_norm 𝕜
   have hmono' : Monotone V := monotone_nat_of_le_succ hmono
-  choose f hfV hfn hfar using fun n => rs_riesz_step (hVc n) (hmono n) (hstrict n) hc
-  refine rs_no_sep_seq hT hε f hfn fun m n hmn => ?_
+  choose f hfV hfn hfar using fun n ↦ rs_riesz_step (hVc n) (hmono n) (hstrict n) hc
+  refine rs_no_sep_seq hT hε f hfn fun m n hmn ↦ ?_
   have hlam0 : lam n ≠ 0 := by
     intro h; have := hlam n; rw [h, norm_zero] at this; linarith
   set w := (T (f n) - lam n • f n) - T (f m) with hw
@@ -116,8 +116,8 @@ private theorem rs_false_of_decreasing (hT : IsCompactOperator T) {ε : ℝ} (h�
     (hstep : ∀ n, ∀ y ∈ W n, T y - lam n • y ∈ W (n + 1)) : False := by
   obtain ⟨c, hc⟩ := NormedField.exists_one_lt_norm 𝕜
   have hanti' : Antitone W := antitone_nat_of_succ_le hanti
-  choose f hfW hfn hfar using fun n => rs_riesz_step (hWc (n + 1)) (hanti n) (hstrict n) hc
-  refine rs_no_sep_seq hT hε f hfn fun m n hmn => ?_
+  choose f hfW hfn hfar using fun n ↦ rs_riesz_step (hWc (n + 1)) (hanti n) (hstrict n) hc
+  refine rs_no_sep_seq hT hε f hfn fun m n hmn ↦ ?_
   have hlam0 : lam m ≠ 0 := by
     intro h; have := hlam m; rw [h, norm_zero] at this; linarith
   set w := (T (f m) - lam m • f m) - T (f n) with hw
@@ -166,13 +166,13 @@ omit [CompleteSpace X] in
 to some `w` with `(K − ν) w = y`. -/
 private theorem rs_exists_subseq (hK : IsCompactOperator K) (hν : ν ≠ 0) {R : ℝ} {u : ℕ → X}
     (hu : ∀ k, ‖u k‖ ≤ R) {y : X}
-    (hy : Tendsto (fun k => (K - ν • 1 : X →L[𝕜] X) (u k)) atTop (𝓝 y)) :
+    (hy : Tendsto (fun k ↦ (K - ν • 1 : X →L[𝕜] X) (u k)) atTop (𝓝 y)) :
     ∃ ψ : ℕ → ℕ, StrictMono ψ ∧ ∃ w : X, Tendsto (u ∘ ψ) atTop (𝓝 w) ∧
       (K - ν • 1 : X →L[𝕜] X) w = y := by
   obtain ⟨C, hC, hC'⟩ := hK.image_closedBall_subset_compact R
-  obtain ⟨v, -, ψ, hψ, hψv⟩ := hC.tendsto_subseq (x := fun k => K (u k))
+  obtain ⟨v, -, ψ, hψ, hψv⟩ := hC.tendsto_subseq (x := fun k ↦ K (u k))
     (fun k ↦ hC' ⟨u k, mem_closedBall_zero_iff.2 (hu k), rfl⟩)
-  have heq : u ∘ ψ = fun k => ν⁻¹ • (K (u (ψ k)) - (K - ν • 1 : X →L[𝕜] X) (u (ψ k))) := by
+  have heq : u ∘ ψ = fun k ↦ ν⁻¹ • (K (u (ψ k)) - (K - ν • 1 : X →L[𝕜] X) (u (ψ k))) := by
     funext k
     simp only [Function.comp_apply, sub_apply, smul_apply, one_apply_eq_self, sub_sub_cancel,
       smul_smul, inv_mul_cancel₀ hν, one_smul]
@@ -180,7 +180,7 @@ private theorem rs_exists_subseq (hK : IsCompactOperator K) (hν : ν ≠ 0) {R 
     rw [heq]
     exact (hψv.sub (hy.comp hψ.tendsto_atTop)).const_smul ν⁻¹
   refine ⟨ψ, hψ, _, hlim, ?_⟩
-  have h1 : Tendsto (fun k => (K - ν • 1 : X →L[𝕜] X) ((u ∘ ψ) k)) atTop
+  have h1 : Tendsto (fun k ↦ (K - ν • 1 : X →L[𝕜] X) ((u ∘ ψ) k)) atTop
       (𝓝 ((K - ν • 1 : X →L[𝕜] X) (ν⁻¹ • (v - y)))) :=
     ((K - ν • 1 : X →L[𝕜] X).continuous.tendsto _).comp hlim
   exact tendsto_nhds_unique h1 (hy.comp hψ.tendsto_atTop)
@@ -196,27 +196,27 @@ private theorem rs_exists_bound (hK : IsCompactOperator K) (hν : ν ≠ 0) :
   by_contra hcon
   push Not at hcon
   have hx : ∀ n : ℕ, ∃ x : X, ((n : ℝ) + 1) * ‖S x‖ < infDist x (N : Set X) :=
-    fun n => hcon _ (by positivity)
+    fun n ↦ hcon _ (by positivity)
   choose x hxn using hx
-  have hdpos : ∀ n, 0 < infDist (x n) (N : Set X) := fun n =>
+  have hdpos : ∀ n, 0 < infDist (x n) (N : Set X) := fun n ↦
     lt_of_le_of_lt (by positivity) (hxn n)
-  have hz : ∀ n, ∃ z ∈ (N : Set X), dist (x n) z < 2 * infDist (x n) (N : Set X) := fun n =>
+  have hz : ∀ n, ∃ z ∈ (N : Set X), dist (x n) z < 2 * infDist (x n) (N : Set X) := fun n ↦
     (infDist_lt_iff hNne).1 (by linarith [hdpos n])
   choose z hzN hzd using hz
-  set u : ℕ → X := fun n => x n - z n with hu
-  have hSu : ∀ n, S (u n) = S (x n) := fun n => by
+  set u : ℕ → X := fun n ↦ x n - z n with hu
+  have hSu : ∀ n, S (u n) = S (x n) := fun n ↦ by
     have : S (z n) = 0 := hzN n
     simp [hu, map_sub, this]
-  have hun : ∀ n, ‖u n‖ < 2 * infDist (x n) (N : Set X) := fun n => by
+  have hun : ∀ n, ‖u n‖ < 2 * infDist (x n) (N : Set X) := fun n ↦ by
     simpa [hu, dist_eq_norm] using hzd n
-  have hdu : ∀ n, infDist (x n) (N : Set X) ≤ ‖u n‖ := fun n => by
+  have hdu : ∀ n, infDist (x n) (N : Set X) ≤ ‖u n‖ := fun n ↦ by
     simpa [hu, dist_eq_norm] using infDist_le_dist_of_mem (x := x n) (hzN n)
-  have hu0 : ∀ n, u n ≠ 0 := fun n h => by
+  have hu0 : ∀ n, u n ≠ 0 := fun n h ↦ by
     have := hdu n; rw [h, norm_zero] at this; linarith [hdpos n]
   obtain ⟨c, hc⟩ := NormedField.exists_one_lt_norm 𝕜
   have hc0 : 0 < ‖c‖ := lt_trans one_pos hc
-  choose a ha0 hwlt hwge _hjunk using fun n => rescale_to_shell hc (ε := 1) one_pos (hu0 n)
-  set w : ℕ → X := fun n => a n • u n with hw
+  choose a ha0 hwlt hwge _hjunk using fun n ↦ rescale_to_shell hc (ε := 1) one_pos (hu0 n)
+  set w : ℕ → X := fun n ↦ a n • u n with hw
   -- lower bound on the distance to the kernel
   have hdw : ∀ n, 1 / (2 * ‖c‖) ≤ infDist (w n) (N : Set X) := by
     intro n
@@ -260,12 +260,12 @@ private theorem rs_exists_bound (hK : IsCompactOperator K) (hν : ν ≠ 0) :
     calc ‖a n‖ * ‖S (x n)‖ * ((n : ℝ) + 1) = ‖a n‖ * (((n : ℝ) + 1) * ‖S (x n)‖) := by ring
       _ ≤ ‖a n‖ * ‖u n‖ := mul_le_mul_of_nonneg_left this h6
       _ ≤ 1 := by rw [← h2]; exact h3.le
-  have hSw0 : Tendsto (fun n => S (w n)) atTop (𝓝 0) :=
+  have hSw0 : Tendsto (fun n ↦ S (w n)) atTop (𝓝 0) :=
     squeeze_zero_norm hSw tendsto_one_div_add_atTop_nhds_zero_nat
   obtain ⟨ψ, -, w₀, hw₀, hSw₀⟩ :=
-    rs_exists_subseq hK hν (R := 1) (u := w) (fun n => (hwlt n).le) hSw0
+    rs_exists_subseq hK hν (R := 1) (u := w) (fun n ↦ (hwlt n).le) hSw0
   have hw₀N : w₀ ∈ (N : Set X) := hSw₀
-  have hd : Tendsto (fun k => dist ((w ∘ ψ) k) w₀) atTop (𝓝 0) :=
+  have hd : Tendsto (fun k ↦ dist ((w ∘ ψ) k) w₀) atTop (𝓝 0) :=
     tendsto_iff_dist_tendsto_zero.1 hw₀
   obtain ⟨k, hk⟩ := (hd.eventually (gt_mem_nhds (show (0 : ℝ) < 1 / (2 * ‖c‖) by
     positivity))).exists
@@ -282,22 +282,22 @@ private theorem rs_isClosed_range (hK : IsCompactOperator K) (hν : ν ≠ 0) :
   set N : Submodule 𝕜 X := LinearMap.ker (S : X →ₗ[𝕜] X) with hN
   have hNne : (N : Set X).Nonempty := ⟨0, N.zero_mem⟩
   obtain ⟨C, hC, hbound⟩ := rs_exists_bound hK hν
-  refine isClosed_of_closure_subset fun y hy => ?_
+  refine isClosed_of_closure_subset fun y hy ↦ ?_
   obtain ⟨ys, hys, hlim⟩ := mem_closure_iff_seq_limit.1 hy
   choose xs hxs using hys
   obtain ⟨B, hB⟩ := isBounded_iff_forall_norm_le.1 (isBounded_range_of_tendsto ys hlim)
-  have hz : ∀ k, ∃ z ∈ (N : Set X), dist (xs k) z < C * B + 1 := fun k => by
+  have hz : ∀ k, ∃ z ∈ (N : Set X), dist (xs k) z < C * B + 1 := fun k ↦ by
     refine (infDist_lt_iff hNne).1 (lt_of_le_of_lt (hbound (xs k)) ?_)
     have : ‖S (xs k)‖ ≤ B := by rw [hxs k]; exact hB _ ⟨k, rfl⟩
     nlinarith
   choose z hzN hzd using hz
-  have hu : ∀ k, ‖xs k - z k‖ ≤ C * B + 1 := fun k => by
+  have hu : ∀ k, ‖xs k - z k‖ ≤ C * B + 1 := fun k ↦ by
     rw [← dist_eq_norm]; exact (hzd k).le
-  have hSu : ∀ k, S (xs k - z k) = ys k := fun k => by
+  have hSu : ∀ k, S (xs k - z k) = ys k := fun k ↦ by
     have : S (z k) = 0 := hzN k
     rw [map_sub, this, sub_zero, hxs k]
-  obtain ⟨-, -, w, -, hw⟩ := rs_exists_subseq hK hν (u := fun k => xs k - z k) hu
-    (y := y) (hlim.congr fun k => (hSu k).symm)
+  obtain ⟨-, -, w, -, hw⟩ := rs_exists_subseq hK hν (u := fun k ↦ xs k - z k) hu
+    (y := y) (hlim.congr fun k ↦ (hSu k).symm)
   exact ⟨w, hw⟩
 
 omit [CompleteSpace X] in
@@ -313,7 +313,7 @@ private theorem rs_finiteDimensional_ker [CompleteSpace 𝕜] (hK : IsCompactOpe
   have hpre : IsCompact ((Subtype.val : E → X) ⁻¹' (ν⁻¹ • Kc)) :=
     hclosed.isClosedEmbedding_subtypeVal.isCompact_preimage hA
   refine FiniteDimensional.of_isCompact_closedBall₀ 𝕜 one_pos
-    (hpre.of_isClosed_subset isClosed_closedBall fun x hx => ?_)
+    (hpre.of_isClosed_subset isClosed_closedBall fun x hx ↦ ?_)
   have hx1 : ‖(x : X)‖ ≤ 1 := by simpa using hx
   have hSx : S (x : X) = 0 := x.2
   have hKx : K (x : X) = ν • (x : X) := by
@@ -364,8 +364,8 @@ omit [CompleteSpace X] in
 theorem exists_ascent (hT : IsCompactOperator T) (hμ : μ ≠ 0) :
     ∃ m : ℕ, ∀ n, m ≤ n → LinearMap.ker (powSub T μ n) = LinearMap.ker (powSub T μ m) := by
   set S : X →L[𝕜] X := T - μ • 1 with hS
-  set V : ℕ → Submodule 𝕜 X := fun n => LinearMap.ker (powSub T μ n) with hV
-  have hmem : ∀ n x, x ∈ V n ↔ (S ^ n) x = 0 := fun n x => rs_mem_ker_powSub
+  set V : ℕ → Submodule 𝕜 X := fun n ↦ LinearMap.ker (powSub T μ n) with hV
+  have hmem : ∀ n x, x ∈ V n ↔ (S ^ n) x = 0 := fun n x ↦ rs_mem_ker_powSub
   -- stabilization
   have hstab : ∀ m, V m = V (m + 1) → ∀ n, m ≤ n → V n = V m := by
     intro m hm
@@ -382,7 +382,7 @@ theorem exists_ascent (hT : IsCompactOperator T) (hμ : μ ≠ 0) :
       rw [show m + (j + 1) = j + m + 1 by ring, hstep, add_comm j m]
       exact ih (Nat.le_add_right _ _)
   by_contra hne
-  have hmono : ∀ n, V n ≤ V (n + 1) := fun n x hx => by
+  have hmono : ∀ n, V n ≤ V (n + 1) := fun n x hx ↦ by
     rw [hmem] at hx ⊢
     rw [pow_succ', mul_apply_eq_comp, hx, map_zero]
   have hstrict : ∀ n, ∃ x ∈ V (n + 1), x ∉ V n := by
@@ -390,10 +390,10 @@ theorem exists_ascent (hT : IsCompactOperator T) (hμ : μ ≠ 0) :
     by_contra hn
     push Not at hn
     exact hne ⟨n, hstab n (le_antisymm (hmono n) hn)⟩
-  have hcomm : ∀ n, T * S ^ n = S ^ n * T := fun n => ((rs_commute T μ).pow_right n).eq
+  have hcomm : ∀ n, T * S ^ n = S ^ n * T := fun n ↦ ((rs_commute T μ).pow_right n).eq
   refine rs_false_of_increasing hT (norm_pos_iff.2 hμ) V
-    (fun n => ContinuousLinearMap.isClosed_ker (S ^ n)) hmono hstrict ?_ (fun _ => μ)
-    (fun _ => le_rfl) ?_
+    (fun n ↦ ContinuousLinearMap.isClosed_ker (S ^ n)) hmono hstrict ?_ (fun _ ↦ μ)
+    (fun _ ↦ le_rfl) ?_
   · intro n y hy
     rw [hmem] at hy ⊢
     rw [← mul_apply_eq_comp, ← hcomm, mul_apply_eq_comp, hy, map_zero]
@@ -406,8 +406,8 @@ omit [CompleteSpace X] in
 theorem exists_descent (hT : IsCompactOperator T) (hμ : μ ≠ 0) :
     ∃ m : ℕ, ∀ n, m ≤ n → LinearMap.range (powSub T μ n) = LinearMap.range (powSub T μ m) := by
   set S : X →L[𝕜] X := T - μ • 1 with hS
-  set W : ℕ → Submodule 𝕜 X := fun n => LinearMap.range (powSub T μ n) with hW
-  have hmem : ∀ n y, y ∈ W n ↔ ∃ x, (S ^ n) x = y := fun n y => rs_mem_range_powSub
+  set W : ℕ → Submodule 𝕜 X := fun n ↦ LinearMap.range (powSub T μ n) with hW
+  have hmem : ∀ n y, y ∈ W n ↔ ∃ x, (S ^ n) x = y := fun n y ↦ rs_mem_range_powSub
   have hstab : ∀ m, W m = W (m + 1) → ∀ n, m ≤ n → W n = W m := by
     intro m hm
     have hstep : ∀ j, W (j + m + 1) = W (j + m) := by
@@ -435,17 +435,17 @@ theorem exists_descent (hT : IsCompactOperator T) (hμ : μ ≠ 0) :
       rw [show m + (j + 1) = j + m + 1 by ring, hstep, add_comm j m]
       exact ih (Nat.le_add_right _ _)
   by_contra hne
-  have hanti : ∀ n, W (n + 1) ≤ W n := fun n y hy => by
+  have hanti : ∀ n, W (n + 1) ≤ W n := fun n y hy ↦ by
     obtain ⟨x, rfl⟩ := (hmem _ _).1 hy
     exact (hmem _ _).2 ⟨S x, by rw [pow_succ, mul_apply_eq_comp]⟩
   have hstrict : ∀ n, ∃ x ∈ W n, x ∉ W (n + 1) := by
     intro n
     by_contra hn
     push Not at hn
-    exact hne ⟨n, hstab n (le_antisymm (fun y hy => hn y hy) (hanti n))⟩
-  have hcomm : ∀ n, T * S ^ n = S ^ n * T := fun n => ((rs_commute T μ).pow_right n).eq
+    exact hne ⟨n, hstab n (le_antisymm (fun y hy ↦ hn y hy) (hanti n))⟩
+  have hcomm : ∀ n, T * S ^ n = S ^ n * T := fun n ↦ ((rs_commute T μ).pow_right n).eq
   refine rs_false_of_decreasing hT (norm_pos_iff.2 hμ) W
-    (fun n => isClosed_range_pow hT hμ n) hanti hstrict ?_ (fun _ => μ) (fun _ => le_rfl) ?_
+    (fun n ↦ isClosed_range_pow hT hμ n) hanti hstrict ?_ (fun _ ↦ μ) (fun _ ↦ le_rfl) ?_
   · intro n y hy
     obtain ⟨x, rfl⟩ := (hmem _ _).1 hy
     refine (hmem _ _).2 ⟨T x, ?_⟩
@@ -466,7 +466,7 @@ theorem exists_isCompl (hT : IsCompactOperator T) (hμ : μ ≠ 0) :
   set S : X →L[𝕜] X := T - μ • 1 with hS
   obtain ⟨p, hp⟩ := exists_ascent hT hμ
   obtain ⟨q, hq⟩ := exists_descent hT hμ
-  refine ⟨max p q, fun m hm => ?_⟩
+  refine ⟨max p q, fun m hm ↦ ?_⟩
   have hker : LinearMap.ker (powSub T μ (m + m)) = LinearMap.ker (powSub T μ m) := by
     rw [hp (m + m) (le_trans ((le_max_left _ _).trans hm) (Nat.le_add_right _ _)),
       hp m ((le_max_left _ _).trans hm)]
@@ -511,11 +511,11 @@ theorem finite_spectrum_inter (hT : IsCompactOperator T) {ε : ℝ} (hε : 0 < �
   by_contra hinf
   set s := {z ∈ spectrum 𝕜 T | ε ≤ ‖z‖}
   let e := Set.Infinite.natEmbedding s hinf
-  set μs : ℕ → 𝕜 := fun i => (e i : 𝕜) with hμs
-  have hinj : Function.Injective μs := fun i j h => e.injective (Subtype.ext h)
-  have hspec : ∀ i, μs i ∈ spectrum 𝕜 T := fun i => (e i).2.1
-  have hge : ∀ i, ε ≤ ‖μs i‖ := fun i => (e i).2.2
-  have hne : ∀ i, μs i ≠ 0 := fun i h => by
+  set μs : ℕ → 𝕜 := fun i ↦ (e i : 𝕜) with hμs
+  have hinj : Function.Injective μs := fun i j h ↦ e.injective (Subtype.ext h)
+  have hspec : ∀ i, μs i ∈ spectrum 𝕜 T := fun i ↦ (e i).2.1
+  have hge : ∀ i, ε ≤ ‖μs i‖ := fun i ↦ (e i).2.2
+  have hne : ∀ i, μs i ≠ 0 := fun i h ↦ by
     have := hge i; rw [h, norm_zero] at this; linarith
   have hev : ∀ i, ∃ v : X, T v = μs i • v ∧ v ≠ 0 := by
     intro i
@@ -531,16 +531,16 @@ theorem finite_spectrum_inter (hT : IsCompactOperator T) {ε : ℝ} (hε : 0 < �
     have : Commute (P n) (T - c • 1) :=
       ((hcomm n).symm).sub_right ((Commute.one_right (P n)).smul_right c)
     rw [← mul_apply_eq_comp, this.eq, mul_apply_eq_comp]
-  set V : ℕ → Submodule 𝕜 X := fun n => LinearMap.ker ((P n : X →L[𝕜] X) : X →ₗ[𝕜] X) with hV
-  have hmem : ∀ n x, x ∈ V n ↔ (P n) x = 0 := fun n x => by simp [hV]
-  have hPs : ∀ n x, (P (n + 1)) x = (T - μs n • 1) ((P n) x) := fun n x => rfl
-  have hmono : ∀ n, V n ≤ V (n + 1) := fun n x hx => by
+  set V : ℕ → Submodule 𝕜 X := fun n ↦ LinearMap.ker ((P n : X →L[𝕜] X) : X →ₗ[𝕜] X) with hV
+  have hmem : ∀ n x, x ∈ V n ↔ (P n) x = 0 := fun n x ↦ by simp [hV]
+  have hPs : ∀ n x, (P (n + 1)) x = (T - μs n • 1) ((P n) x) := fun n x ↦ rfl
+  have hmono : ∀ n, V n ≤ V (n + 1) := fun n x hx ↦ by
     rw [hmem] at hx ⊢; rw [hPs, hx, map_zero]
-  have hinv : ∀ n, ∀ y ∈ V n, T y ∈ V n := fun n y hy => by
+  have hinv : ∀ n, ∀ y ∈ V n, T y ∈ V n := fun n y hy ↦ by
     rw [hmem] at hy ⊢
     rw [← mul_apply_eq_comp, ← (hcomm n).eq, mul_apply_eq_comp, hy,
       map_zero]
-  have hstep : ∀ n, ∀ y ∈ V (n + 1), T y - μs n • y ∈ V n := fun n y hy => by
+  have hstep : ∀ n, ∀ y ∈ V (n + 1), T y - μs n • y ∈ V n := fun n y hy ↦ by
     rw [hmem] at hy ⊢
     have : T y - μs n • y = (T - μs n • 1) y := by simp
     rw [this, hcomm', ← hPs, hy]
@@ -566,7 +566,7 @@ theorem finite_spectrum_inter (hT : IsCompactOperator T) {ε : ℝ} (hε : 0 < �
       rw [sub_ne_zero]
       intro h
       exact (Nat.ne_of_lt (Finset.mem_range.1 hi)).symm (hinj h)
-  exact rs_false_of_increasing hT hε V (fun n => ContinuousLinearMap.isClosed_ker (P n)) hmono
+  exact rs_false_of_increasing hT hε V (fun n ↦ ContinuousLinearMap.isClosed_ker (P n)) hmono
     hstrict hinv μs hge hstep
 
 theorem countable_spectrum (hT : IsCompactOperator T) : (spectrum 𝕜 T).Countable := by
@@ -578,6 +578,6 @@ theorem countable_spectrum (hT : IsCompactOperator T) : (spectrum 𝕜 T).Counta
     · obtain ⟨n, hn⟩ := exists_nat_one_div_lt (norm_pos_iff.2 h0)
       exact Or.inr (Set.mem_iUnion.2 ⟨n, hz, hn.le⟩)
   refine Set.Countable.mono hsub ((Set.countable_singleton 0).union
-    (Set.countable_iUnion fun n => (finite_spectrum_inter hT (by positivity)).countable))
+    (Set.countable_iUnion fun n ↦ (finite_spectrum_inter hT (by positivity)).countable))
 
 end RieszSchauder

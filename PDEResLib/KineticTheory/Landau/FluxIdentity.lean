@@ -125,7 +125,7 @@ theorem kernelDeriv_zero (γ : ℝ) (e : Vel d) : kernelDeriv γ 0 e = 0 := by
 
 /-- For `γ > −1`, `z ↦ Φ(z) e` is differentiable everywhere, with derivative `kernelDeriv`. -/
 theorem hasFDerivAt_kernel {γ : ℝ} (hγ : -1 < γ) (z e : Vel d) :
-    HasFDerivAt (fun x => kernel γ x e) (kernelDeriv γ z e) z := by
+    HasFDerivAt (fun x ↦ kernel γ x e) (kernelDeriv γ z e) z := by
   have hp : 1 < γ + 2 := by linarith
   by_cases hz : z = 0
   · subst hz
@@ -137,21 +137,21 @@ theorem hasFDerivAt_kernel {γ : ℝ} (hγ : -1 < γ) (z e : Vel d) :
     simp only [kernel_zero_left (by linarith : γ ≠ -2), sub_zero,
       zero_apply]
     refine IsBigO.trans_isLittleO ?_ h0
-    refine IsBigO.of_bound (2 * ‖e‖) (Eventually.of_forall fun x => ?_)
+    refine IsBigO.of_bound (2 * ‖e‖) (Eventually.of_forall fun x ↦ ?_)
     rw [Real.norm_eq_abs, abs_of_nonneg (rpow_nonneg (norm_nonneg x) _)]
     linarith [norm_kernel_le γ x e]
   have hpos : 0 < ‖z‖ := norm_pos_iff.2 hz
   have h1 := (hasFDerivAt_norm_rpow z hp).smul_const e
   have hsq := ((hasFDerivAt_id z).norm_sq).rpow_const (p := γ / 2)
     (Or.inl (by simp [hz]))
-  have hfun : (fun x : Vel d => (‖id x‖ ^ 2) ^ (γ / 2)) = fun x => ‖x‖ ^ γ := by
+  have hfun : (fun x : Vel d ↦ (‖id x‖ ^ 2) ^ (γ / 2)) = fun x ↦ ‖x‖ ^ γ := by
     funext x
     rw [id, ← rpow_natCast, ← rpow_mul (norm_nonneg x)]
     congr 1; push_cast; ring
   rw [hfun] at hsq
   have h2 := (hsq.mul (innerSL ℝ e).hasFDerivAt).smul (hasFDerivAt_id z)
-  have hE : (fun x => kernel γ x e) =
-      fun x => ‖x‖ ^ (γ + 2) • e - (‖x‖ ^ γ * innerSL ℝ e x) • id x := by
+  have hE : (fun x ↦ kernel γ x e) =
+      fun x ↦ ‖x‖ ^ (γ + 2) • e - (‖x‖ ^ γ * innerSL ℝ e x) • id x := by
     funext x; rw [kernel_eq, innerSL_apply_apply, real_inner_comm, id]
   rw [hE]
   refine (h1.sub h2).congr_fderiv ?_
@@ -186,7 +186,7 @@ theorem sum_kernelDeriv {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ (
       γ * ‖z‖ ^ (γ - 2) * ‖z‖ ^ 2 + Fintype.card ι * ‖z‖ ^ γ := by
     rw [Finset.sum_add_distrib, ← Finset.mul_sum, b.sum_inner_mul_inner,
       real_inner_self_eq_norm_sq, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_assoc]
-  rw [Finset.sum_congr rfl (fun j _ => hterm j), Finset.sum_sub_distrib, ← Finset.smul_sum,
+  rw [Finset.sum_congr rfl (fun j _ ↦ hterm j), Finset.sum_sub_distrib, ← Finset.smul_sum,
     ← Finset.sum_smul, b.sum_repr', hsum, mul_assoc, hr, hcard, kernelDiv]
   module
 
@@ -246,31 +246,31 @@ section IBP
 
 variable {γ : ℝ} {f : Vel d → ℝ}
 
-/-- If `-1 < γ`, then `fun z : Vel d => kernel γ z e` is continuous. -/
-theorem continuous_kernel (hγ : -1 < γ) (e : Vel d) : Continuous fun z : Vel d => kernel γ z e :=
-  continuous_iff_continuousAt.2 fun z => (hasFDerivAt_kernel hγ z e).continuousAt
+/-- If `-1 < γ`, then `fun z : Vel d ↦ kernel γ z e` is continuous. -/
+theorem continuous_kernel (hγ : -1 < γ) (e : Vel d) : Continuous fun z : Vel d ↦ kernel γ z e :=
+  continuous_iff_continuousAt.2 fun z ↦ (hasFDerivAt_kernel hγ z e).continuousAt
 
-/-- If `-1 < γ`, then the Fréchet derivative of `fun x => kernel γ (v - x) e` at `w` is
+/-- If `-1 < γ`, then the Fréchet derivative of `fun x ↦ kernel γ (v - x) e` at `w` is
 `(kernelDeriv γ (v - w) e).comp (-ContinuousLinearMap.id ℝ (Vel d))`. -/
 theorem hasFDerivAt_kernel_sub (hγ : -1 < γ) (v e w : Vel d) :
-    HasFDerivAt (fun x => kernel γ (v - x) e)
+    HasFDerivAt (fun x ↦ kernel γ (v - x) e)
       ((kernelDeriv γ (v - w) e).comp (-ContinuousLinearMap.id ℝ (Vel d))) w :=
   (hasFDerivAt_kernel hγ (v - w) e).comp w ((hasFDerivAt_id w).const_sub v)
 
-/-- If `-1 < γ`, then `fderiv ℝ (fun x => kernel γ (v - x) e) w h` equals `-kernelDeriv γ (v - w)
+/-- If `-1 < γ`, then `fderiv ℝ (fun x ↦ kernel γ (v - x) e) w h` equals `-kernelDeriv γ (v - w)
 e h`. -/
 theorem fderiv_kernel_sub_apply (hγ : -1 < γ) (v e w h : Vel d) :
-    fderiv ℝ (fun x => kernel γ (v - x) e) w h = -kernelDeriv γ (v - w) e h := by
+    fderiv ℝ (fun x ↦ kernel γ (v - x) e) w h = -kernelDeriv γ (v - w) e h := by
   rw [(hasFDerivAt_kernel_sub hγ v e w).fderiv]; simp
 
 /-- `w ↦ f(w) Φ(v − w) e` is integrable when `(1 + |w|)^{γ+2} f` is. -/
 theorem integrable_smul_kernel (hγ : -1 < γ) (hf : AEStronglyMeasurable f)
-    (hfi : Integrable (fun w => (1 + ‖w‖) ^ (γ + 2) * f w)) (v e : Vel d) :
-    Integrable (fun w => f w • kernel γ (v - w) e) := by
+    (hfi : Integrable (fun w ↦ (1 + ‖w‖) ^ (γ + 2) * f w)) (v e : Vel d) :
+    Integrable (fun w ↦ f w • kernel γ (v - w) e) := by
   refine Integrable.mono' (hfi.norm.const_mul (2 * (1 + ‖v‖) ^ (γ + 2) * ‖e‖))
     (hf.smul ((continuous_kernel hγ e).comp
       (continuous_const.sub continuous_id)).aestronglyMeasurable)
-    (Eventually.of_forall fun w => ?_)
+    (Eventually.of_forall fun w ↦ ?_)
   have hb := norm_sub_rpow_le (q := γ + 2) (p := γ + 2) (by linarith) le_rfl v w
   have hk := norm_kernel_le γ (v - w) e
   have hW : 0 ≤ (1 + ‖w‖) ^ (γ + 2) := by positivity
@@ -283,13 +283,13 @@ theorem integrable_smul_kernel (hγ : -1 < γ) (hf : AEStronglyMeasurable f)
 
 /-- `w ↦ ∂ₑ f(w) Φ(v − w) e'` is integrable when `(1 + |w|)^{γ+2} |∇f|` is. -/
 theorem integrable_fderiv_smul_kernel (hγ : -1 < γ)
-    (hgi : Integrable (fun w => (1 + ‖w‖) ^ (γ + 2) * ‖gradient f w‖)) (v e e' : Vel d) :
-    Integrable (fun w => fderiv ℝ f w e • kernel γ (v - w) e') := by
+    (hgi : Integrable (fun w ↦ (1 + ‖w‖) ^ (γ + 2) * ‖gradient f w‖)) (v e e' : Vel d) :
+    Integrable (fun w ↦ fderiv ℝ f w e • kernel γ (v - w) e') := by
   refine Integrable.mono' (hgi.const_mul (2 * (1 + ‖v‖) ^ (γ + 2) * ‖e‖ * ‖e'‖))
     ((measurable_fderiv_apply_const ℝ f e).aestronglyMeasurable.smul
       ((continuous_kernel hγ e').comp
         (continuous_const.sub continuous_id)).aestronglyMeasurable)
-    (Eventually.of_forall fun w => ?_)
+    (Eventually.of_forall fun w ↦ ?_)
   have hb := norm_sub_rpow_le (q := γ + 2) (p := γ + 2) (by linarith) le_rfl v w
   have hk := norm_kernel_le γ (v - w) e'
   have hd : |fderiv ℝ f w e| ≤ ‖gradient f w‖ * ‖e‖ := by
@@ -303,17 +303,17 @@ theorem integrable_fderiv_smul_kernel (hγ : -1 < γ)
 
 /-- `w ↦ f(w) DΦ(v − w)[h] e` is integrable when `(1 + |w|)^{γ+2} f` is. -/
 theorem integrable_smul_kernelDeriv (hγ : -1 < γ) (hf : AEStronglyMeasurable f)
-    (hfi : Integrable (fun w => (1 + ‖w‖) ^ (γ + 2) * f w)) (v e h : Vel d) :
-    Integrable (fun w => f w • kernelDeriv γ (v - w) e h) := by
-  have hmeas : Measurable fun w : Vel d => kernelDeriv γ (v - w) e h := by
-    have : (fun w : Vel d => kernelDeriv γ (v - w) e h) =
-        (fun z => fderiv ℝ (fun x => kernel γ x e) z h) ∘ (fun w => v - w) := by
+    (hfi : Integrable (fun w ↦ (1 + ‖w‖) ^ (γ + 2) * f w)) (v e h : Vel d) :
+    Integrable (fun w ↦ f w • kernelDeriv γ (v - w) e h) := by
+  have hmeas : Measurable fun w : Vel d ↦ kernelDeriv γ (v - w) e h := by
+    have : (fun w : Vel d ↦ kernelDeriv γ (v - w) e h) =
+        (fun z ↦ fderiv ℝ (fun x ↦ kernel γ x e) z h) ∘ (fun w ↦ v - w) := by
       funext w; simp [(hasFDerivAt_kernel hγ (v - w) e).fderiv]
     rw [this]
     exact (measurable_fderiv_apply_const ℝ _ h).comp (measurable_const.sub measurable_id)
   refine Integrable.mono'
     (hfi.norm.const_mul ((|γ + 2| + |γ| + 2) * (1 + ‖v‖) ^ (γ + 2) * ‖e‖ * ‖h‖))
-    (hf.smul hmeas.aestronglyMeasurable) (Eventually.of_forall fun w => ?_)
+    (hf.smul hmeas.aestronglyMeasurable) (Eventually.of_forall fun w ↦ ?_)
   have hb := norm_sub_rpow_le (q := γ + 1) (p := γ + 2) (by linarith) (by linarith) v w
   have hk := norm_kernelDeriv_apply_le γ (v - w) e h
   have hW : 0 ≤ (1 + ‖w‖) ^ (γ + 2) := by positivity
@@ -334,55 +334,55 @@ theorem kernel_gradient_eq_sum {ι : Type*} [Fintype ι] (b : OrthonormalBasis �
   rw [← kernelLin_apply, map_sum]
   simp only [map_smul, kernelLin_apply, real_inner_comm, inner_gradient_left]
 
-/-- If `-1 < γ` and `fun w => (1 + ‖w‖) ^ (γ + 2) * ‖gradient f w‖` is integrable, then `fun w =>
+/-- If `-1 < γ` and `fun w ↦ (1 + ‖w‖) ^ (γ + 2) * ‖gradient f w‖` is integrable, then `fun w ↦
 kernel γ (v - w) (gradient f w)` is integrable. -/
 theorem integrable_kernel_gradient (hγ : -1 < γ)
-    (hgi : Integrable (fun w => (1 + ‖w‖) ^ (γ + 2) * ‖gradient f w‖)) (v : Vel d) :
-    Integrable (fun w => kernel γ (v - w) (gradient f w)) := by
+    (hgi : Integrable (fun w ↦ (1 + ‖w‖) ^ (γ + 2) * ‖gradient f w‖)) (v : Vel d) :
+    Integrable (fun w ↦ kernel γ (v - w) (gradient f w)) := by
   let b := EuclideanSpace.basisFun (Fin d) ℝ
   simp_rw [kernel_gradient_eq_sum b]
-  exact integrable_finsetSum _ fun j _ => integrable_fderiv_smul_kernel hγ hgi v (b j) (b j)
+  exact integrable_finsetSum _ fun j _ ↦ integrable_fderiv_smul_kernel hγ hgi v (b j) (b j)
 
 /-- **Integration by parts for the drift.** For `γ > −1` and differentiable `f` with
 `(1 + |w|)^{γ+2} f` and `(1 + |w|)^{γ+2} |∇f|` integrable,
 `b[f](v) = ∫ Φ(v − w) ∇f(w) dw`. -/
 theorem drift_eq_integral_kernel_gradient (hγ : -1 < γ) (hf : Differentiable ℝ f)
-    (hfi : Integrable (fun w => (1 + ‖w‖) ^ (γ + 2) * f w))
-    (hgi : Integrable (fun w => (1 + ‖w‖) ^ (γ + 2) * ‖gradient f w‖)) (v : Vel d) :
+    (hfi : Integrable (fun w ↦ (1 + ‖w‖) ^ (γ + 2) * f w))
+    (hgi : Integrable (fun w ↦ (1 + ‖w‖) ^ (γ + 2) * ‖gradient f w‖)) (v : Vel d) :
     drift γ f v = ∫ w, kernel γ (v - w) (gradient f w) := by
   let b := EuclideanSpace.basisFun (Fin d) ℝ
   have hfm : AEStronglyMeasurable f := hf.continuous.aestronglyMeasurable
   have hibp : ∀ j, ∫ w, fderiv ℝ f w (b j) • kernel γ (v - w) (b j) =
       ∫ w, f w • kernelDeriv γ (v - w) (b j) (b j) := by
     intro j
-    have hcongr : (fun w => f w • fderiv ℝ (fun x => kernel γ (v - x) (b j)) w (b j)) =
-        fun w => -(f w • kernelDeriv γ (v - w) (b j) (b j)) := by
+    have hcongr : (fun w ↦ f w • fderiv ℝ (fun x ↦ kernel γ (v - x) (b j)) w (b j)) =
+        fun w ↦ -(f w • kernelDeriv γ (v - w) (b j) (b j)) := by
       funext w; rw [fderiv_kernel_sub_apply hγ, smul_neg]
     have h := integral_smul_fderiv_eq_neg_fderiv_smul_of_integrable (μ := volume)
-      (f := f) (g := fun w => kernel γ (v - w) (b j)) (v := b j)
+      (f := f) (g := fun w ↦ kernel γ (v - w) (b j)) (v := b j)
       (integrable_fderiv_smul_kernel hγ hgi v (b j) (b j))
       (by rw [hcongr]; exact (integrable_smul_kernelDeriv hγ hfm hfi v (b j) (b j)).neg)
       (integrable_smul_kernel hγ hfm hfi v (b j))
-      (fun x _ => hf x) (fun x _ => (hasFDerivAt_kernel_sub hγ v (b j) x).differentiableAt)
+      (fun x _ ↦ hf x) (fun x _ ↦ (hasFDerivAt_kernel_sub hγ v (b j) x).differentiableAt)
     rw [hcongr, integral_neg, neg_inj] at h
     exact h.symm
   simp_rw [kernel_gradient_eq_sum b]
-  rw [integral_finsetSum _ fun j _ => integrable_fderiv_smul_kernel hγ hgi v (b j) (b j),
-    Finset.sum_congr rfl fun j _ => hibp j,
-    ← integral_finsetSum _ fun j _ => integrable_smul_kernelDeriv hγ hfm hfi v (b j) (b j)]
+  rw [integral_finsetSum _ fun j _ ↦ integrable_fderiv_smul_kernel hγ hgi v (b j) (b j),
+    Finset.sum_congr rfl fun j _ ↦ hibp j,
+    ← integral_finsetSum _ fun j _ ↦ integrable_smul_kernelDeriv hγ hfm hfi v (b j) (b j)]
   simp only [drift, ← Finset.smul_sum, sum_kernelDeriv]
 
 /-- **The Landau flux identity.** For `γ > −1` and differentiable `f` with
 `(1 + |w|)^{γ+2} f` and `(1 + |w|)^{γ+2} |∇f|` integrable, and any `g`,
 `A[f](v)∇g(v) − g(v) b[f](v) = ∫ Φ(v − w)(f(w)∇g(v) − g(v)∇f(w)) dw`. -/
 theorem flux_eq_integral (hγ : -1 < γ) (hf : Differentiable ℝ f)
-    (hfi : Integrable (fun w => (1 + ‖w‖) ^ (γ + 2) * f w))
-    (hgi : Integrable (fun w => (1 + ‖w‖) ^ (γ + 2) * ‖gradient f w‖))
+    (hfi : Integrable (fun w ↦ (1 + ‖w‖) ^ (γ + 2) * f w))
+    (hgi : Integrable (fun w ↦ (1 + ‖w‖) ^ (γ + 2) * ‖gradient f w‖))
     (g : Vel d → ℝ) (v : Vel d) :
     diffMatrix γ f v (gradient g v) - g v • drift γ f v =
       ∫ w, (f w • kernel γ (v - w) (gradient g v)
         - g v • kernel γ (v - w) (gradient f w)) := by
-  have h2 : Integrable (fun w => g v • kernel γ (v - w) (gradient f w)) :=
+  have h2 : Integrable (fun w ↦ g v • kernel γ (v - w) (gradient f w)) :=
     (integrable_kernel_gradient hγ hgi v).smul (g v)
   rw [integral_sub (integrable_smul_kernel hγ hf.continuous.aestronglyMeasurable hfi v _) h2,
     integral_smul,

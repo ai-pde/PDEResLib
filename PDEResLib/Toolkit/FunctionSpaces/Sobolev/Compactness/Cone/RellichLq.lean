@@ -58,13 +58,13 @@ theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_hasConeCondition_of_lt (hp : p �
     (hfM : ∀ n, eLpNorm (f n) p (μ.restrict Ω) ≤ ENNReal.ofReal M)
     (hDfM : ∀ n, eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω) ≤ ENNReal.ofReal M) :
     ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g q (μ.restrict Ω) ∧
-      Tendsto (fun n => eLpNorm (f (φ n) - g) q (μ.restrict Ω)) atTop (𝓝 0) :=
+      Tendsto (fun n ↦ eLpNorm (f (φ n) - g) q (μ.restrict Ω)) atTop (𝓝 0) :=
   MemWkp.exists_subseq_tendsto_eLpNorm_of_compact_of_lt hp hΩb.measure_lt_top.ne
-    (fun _ hf _ hfM hDfM => MemWkp.exists_subseq_tendsto_eLpNorm_of_hasConeCondition hp hΩ hΩb hf
+    (fun _ hf _ hfM hDfM ↦ MemWkp.exists_subseq_tendsto_eLpNorm_of_hasConeCondition hp hΩ hΩb hf
       hfM hDfM)
-    (fun _ hps _ hsn => by
+    (fun _ hps _ hsn ↦ by
       obtain ⟨C, hC, hCb⟩ := hΩ.exists_eLpNorm_le μ F Fact.out hp hps (by simpa only [one_div])
-      exact ⟨C, hC.ne, fun f hf => by simpa only [eLpNorm_weakFDeriv] using hCb f hf⟩)
+      exact ⟨C, hC.ne, fun f hf ↦ by simpa only [eLpNorm_weakFDeriv] using hCb f hf⟩)
     hq hpqn hf hfM hDfM
 
 /-- **Rellich–Kondrachov in `L^q` on bounded domains with the cone condition, total
@@ -79,7 +79,7 @@ theorem totallyBounded_setOf_memWkp_of_hasConeCondition_of_lt [Fact (1 ≤ q)] (
       eLpNorm f p (μ.restrict Ω) ≤ ENNReal.ofReal M ∧
       eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) ≤ ENNReal.ofReal M ∧
       u =ᵐ[μ.restrict Ω] f} :=
-  totallyBounded_setOf_memWkp_of_exists_subseq_tendsto fun _ hf hfM hDfM =>
+  totallyBounded_setOf_memWkp_of_exists_subseq_tendsto fun _ hf hfM hDfM ↦
     MemWkp.exists_subseq_tendsto_eLpNorm_of_hasConeCondition_of_lt hp hΩ hΩb hq hpqn hf hfM hDfM
 
 end Unbundled

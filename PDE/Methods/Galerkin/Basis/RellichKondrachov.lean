@@ -52,13 +52,13 @@ lemma weakDeriv_eq_classical_of_rep {U : Set (Fin d → ℝ)} {hU : IsOpen U}
     (hrep : (u.val.val : (Fin d → ℝ) → ℝ) =ᵐ[μU d U] φ)
     (s : Fin 1 → Fin d) (hn : ((1 : ℕ+) : ℕ) ≤ 1) :
     (WkpU.weakDeriv u 1 hn s : (Fin d → ℝ) → ℝ)
-      =ᵐ[μU d U] fun x => (iteratedFDeriv ℝ 1 φ x) (unitSeq s) := by
+      =ᵐ[μU d U] fun x ↦ (iteratedFDeriv ℝ 1 φ x) (unitSeq s) := by
   obtain ⟨hDcomp, hDsupp, hDsmooth⟩ := id (FderivCcinfty s hφ)
-  have hDcont : Continuous fun x => (iteratedFDeriv ℝ 1 φ x) (unitSeq s) :=
+  have hDcont : Continuous fun x ↦ (iteratedFDeriv ℝ 1 φ x) (unitSeq s) :=
     hDsmooth.continuous
-  have hDmem : MemLp (fun x => (iteratedFDeriv ℝ 1 φ x) (unitSeq s)) 1 volume :=
+  have hDmem : MemLp (fun x ↦ (iteratedFDeriv ℝ 1 φ x) (unitSeq s)) 1 volume :=
     hDcont.memLp_of_hasCompactSupport hDcomp
-  have hmk_mem : (AEEqFun.mk (fun x => (iteratedFDeriv ℝ 1 φ x) (unitSeq s))
+  have hmk_mem : (AEEqFun.mk (fun x ↦ (iteratedFDeriv ℝ 1 φ x) (unitSeq s))
       hDcont.aestronglyMeasurable : (Fin d → ℝ) →ₘ[μU d U] ℝ) ∈ Lp_locU d 1 U := by
     intro C hC hCU
     refine (memLp_congr_ae (ae_mono (Measure.restrict_mono hCU le_rfl)
@@ -66,7 +66,7 @@ lemma weakDeriv_eq_classical_of_rep {U : Set (Fin d → ℝ)} {hU : IsOpen U}
     exact hDmem.mono_measure Measure.restrict_le_self
   set Df : Lp_locU d 1 U := ⟨_, hmk_mem⟩ with hDfdef
   have hDf_coe : ((Df : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)
-      =ᵐ[μU d U] fun x => (iteratedFDeriv ℝ 1 φ x) (unitSeq s) := AEEqFun.coeFn_mk _ _
+      =ᵐ[μU d U] fun x ↦ (iteratedFDeriv ℝ 1 φ x) (unitSeq s) := AEEqFun.coeFn_mk _ _
   have hIs : IsWeakMultiDerivU U s u.val Df :=
     isWeakMultiDerivU_one_of_Cc hU hφ s hrep hDf_coe
   have huniq := WeakmultiderivU_unique hU s u.val (WkpU.hasWeakDeriv u 1 hn s) Df hIs
@@ -78,64 +78,64 @@ theorem eLpNorm_sub_mollify_of_rep {U : Set (Fin d → ℝ)} {hU : IsOpen U}
     (φb : ContDiffBump (0 : Fin d → ℝ))
     {u : WkpU d 1 2 U hU} {φ : (Fin d → ℝ) → ℝ} (hφ : φ ∈ Cc_inftyU d U)
     (hrep : (u.val.val : (Fin d → ℝ) → ℝ) =ᵐ[μU d U] φ) :
-    eLpNorm (fun x => (u.val.val : (Fin d → ℝ) → ℝ) x - mollify φb U u.val.val x)
+    eLpNorm (fun x ↦ (u.val.val : (Fin d → ℝ) → ℝ) x - mollify φb U u.val.val x)
         2 (μU d U)
       ≤ ENNReal.ofReal φb.rOut * ((d : ℕ) : ℝ≥0∞) * WkpU.eNorm 1 2 u := by
   obtain ⟨hφcomp, hφsupp, hφsmooth⟩ := id hφ
   have hφc1 : ContDiff ℝ 1 φ := hφsmooth.of_le (by exact_mod_cast le_top)
   have hn : ((1 : ℕ+) : ℕ) ≤ 1 := le_rfl
   -- pass to the representative, to `volume`, flip, and apply G3b
-  have h1 : eLpNorm (fun x => (u.val.val : (Fin d → ℝ) → ℝ) x - mollify φb U u.val.val x)
-      2 (μU d U) = eLpNorm (fun x => φ x - mollify φb U u.val.val x) 2 (μU d U) := by
-    refine eLpNorm_congr_ae (hrep.mono fun x hx => ?_)
+  have h1 : eLpNorm (fun x ↦ (u.val.val : (Fin d → ℝ) → ℝ) x - mollify φb U u.val.val x)
+      2 (μU d U) = eLpNorm (fun x ↦ φ x - mollify φb U u.val.val x) 2 (μU d U) := by
+    refine eLpNorm_congr_ae (hrep.mono fun x hx ↦ ?_)
     dsimp only
     rw [hx]
-  have h2 : eLpNorm (fun x => φ x - mollify φb U u.val.val x) 2 (μU d U)
-      ≤ eLpNorm (fun x => φ x - mollify φb U u.val.val x) 2 volume :=
+  have h2 : eLpNorm (fun x ↦ φ x - mollify φb U u.val.val x) 2 (μU d U)
+      ≤ eLpNorm (fun x ↦ φ x - mollify φb U u.val.val x) 2 volume :=
     eLpNorm_mono_measure _ Measure.restrict_le_self
-  have h3 : eLpNorm (fun x => φ x - mollify φb U u.val.val x) 2 volume
-      = eLpNorm (fun x => mollify φb U u.val.val x - φ x) 2 volume := by
+  have h3 : eLpNorm (fun x ↦ φ x - mollify φb U u.val.val x) 2 volume
+      = eLpNorm (fun x ↦ mollify φb U u.val.val x - φ x) 2 volume := by
     refine Eq.trans ?_
-      (eLpNorm_neg (fun x => mollify φb U u.val.val x - φ x) 2 volume)
-    refine eLpNorm_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+      (eLpNorm_neg (fun x ↦ mollify φb U u.val.val x - φ x) 2 volume)
+    refine eLpNorm_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
     dsimp only [Pi.neg_apply]
     ring
   have h4 := eLpNorm_mollify_sub_le φb hU (f := u.val.val) hrep hφ
   -- per direction: the classical partial is the weak derivative, and its `L²` norm is
   -- bounded by the Sobolev norm
   have h5 : ∀ i : Fin d,
-      eLpNorm (fun x => fderiv ℝ φ x (Pi.single i 1)) 2 volume ≤ WkpU.eNorm 1 2 u := by
+      eLpNorm (fun x ↦ fderiv ℝ φ x (Pi.single i 1)) 2 volume ≤ WkpU.eNorm 1 2 u := by
     intro i
-    obtain ⟨hDcomp, hDsupp, hDsmooth⟩ := id (FderivCcinfty (fun _ : Fin 1 => i) hφ)
-    have hDe : (fun x => fderiv ℝ φ x (Pi.single i 1))
-        = fun x => (iteratedFDeriv ℝ 1 φ x) (unitSeq (fun _ : Fin 1 => i)) := by
+    obtain ⟨hDcomp, hDsupp, hDsmooth⟩ := id (FderivCcinfty (fun _ : Fin 1 ↦ i) hφ)
+    have hDe : (fun x ↦ fderiv ℝ φ x (Pi.single i 1))
+        = fun x ↦ (iteratedFDeriv ℝ 1 φ x) (unitSeq (fun _ : Fin 1 ↦ i)) := by
       funext x
       rw [iteratedFDeriv_one_apply]
       rfl
-    have hind : (fun x => (iteratedFDeriv ℝ 1 φ x) (unitSeq (fun _ : Fin 1 => i)))
-        = U.indicator fun x => (iteratedFDeriv ℝ 1 φ x) (unitSeq (fun _ : Fin 1 => i)) := by
+    have hind : (fun x ↦ (iteratedFDeriv ℝ 1 φ x) (unitSeq (fun _ : Fin 1 ↦ i)))
+        = U.indicator fun x ↦ (iteratedFDeriv ℝ 1 φ x) (unitSeq (fun _ : Fin 1 ↦ i)) := by
       funext z
       by_cases hz : z ∈ U
       · rw [Set.indicator_of_mem hz]
       · rw [Set.indicator_of_notMem hz]
         exact image_eq_zero_of_notMem_tsupport
-          (f := fun x => (iteratedFDeriv ℝ 1 φ x) (unitSeq (fun _ : Fin 1 => i)))
-          fun hmem => hz (hDsupp hmem)
-    have hstep : eLpNorm (fun x => (iteratedFDeriv ℝ 1 φ x) (unitSeq (fun _ : Fin 1 => i)))
+          (f := fun x ↦ (iteratedFDeriv ℝ 1 φ x) (unitSeq (fun _ : Fin 1 ↦ i)))
+          fun hmem ↦ hz (hDsupp hmem)
+    have hstep : eLpNorm (fun x ↦ (iteratedFDeriv ℝ 1 φ x) (unitSeq (fun _ : Fin 1 ↦ i)))
         2 volume
-        = eLpNorm (fun x => (iteratedFDeriv ℝ 1 φ x) (unitSeq (fun _ : Fin 1 => i)))
+        = eLpNorm (fun x ↦ (iteratedFDeriv ℝ 1 φ x) (unitSeq (fun _ : Fin 1 ↦ i)))
         2 (μU d U) := by
       conv_lhs => rw [hind]
       exact eLpNorm_indicator_eq_eLpNorm_restrict hU.measurableSet
     rw [hDe, hstep]
-    have hid := weakDeriv_eq_classical_of_rep hφ hrep (fun _ : Fin 1 => i) hn
-    rw [eLpNorm_congr_ae hid.symm, WkpU.eLpNorm_weakDeriv_eq u 1 hn (fun _ : Fin 1 => i)]
-    exact WkpU.derivELpNorm_le_eNorm u 1 hn (fun _ : Fin 1 => i)
-  have h6 : eLpNorm (fun x => ‖fderiv ℝ φ x‖) 2 volume
+    have hid := weakDeriv_eq_classical_of_rep hφ hrep (fun _ : Fin 1 ↦ i) hn
+    rw [eLpNorm_congr_ae hid.symm, WkpU.eLpNorm_weakDeriv_eq u 1 hn (fun _ : Fin 1 ↦ i)]
+    exact WkpU.derivELpNorm_le_eNorm u 1 hn (fun _ : Fin 1 ↦ i)
+  have h6 : eLpNorm (fun x ↦ ‖fderiv ℝ φ x‖) 2 volume
       ≤ ((d : ℕ) : ℝ≥0∞) * WkpU.eNorm 1 2 u := by
     refine (eLpNorm_fderiv_le_sum hφc1).trans ?_
-    calc (∑ i : Fin d, eLpNorm (fun x => fderiv ℝ φ x (Pi.single i 1)) 2 volume)
-        ≤ ∑ _i : Fin d, WkpU.eNorm 1 2 u := Finset.sum_le_sum fun i _ => h5 i
+    calc (∑ i : Fin d, eLpNorm (fun x ↦ fderiv ℝ φ x (Pi.single i 1)) 2 volume)
+        ≤ ∑ _i : Fin d, WkpU.eNorm 1 2 u := Finset.sum_le_sum fun i _ ↦ h5 i
       _ = ((d : ℕ) : ℝ≥0∞) * WkpU.eNorm 1 2 u := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   rw [h1]
@@ -158,11 +158,11 @@ lemma WkpU.eLpNorm_coe_le {U : Set (Fin d → ℝ)} {hU : IsOpen U} (f : WkpU d 
 /-- The `L²` seminorm of a difference of classes is bounded by the Sobolev distance. -/
 lemma WkpU.eLpNorm_coe_sub_le {U : Set (Fin d → ℝ)} {hU : IsOpen U}
     (f g : WkpU d 1 2 U hU) :
-    eLpNorm (fun x => (f.val.val : (Fin d → ℝ) → ℝ) x
+    eLpNorm (fun x ↦ (f.val.val : (Fin d → ℝ) → ℝ) x
         - (g.val.val : (Fin d → ℝ) → ℝ) x) 2 (μU d U)
       ≤ ENNReal.ofReal ‖f - g‖ := by
   have hval : (f - g).val.val = f.val.val - g.val.val := rfl
-  have hae : (fun x => (f.val.val : (Fin d → ℝ) → ℝ) x
+  have hae : (fun x ↦ (f.val.val : (Fin d → ℝ) → ℝ) x
       - (g.val.val : (Fin d → ℝ) → ℝ) x)
       =ᵐ[μU d U] (((f - g).val.val : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ) := by
     rw [hval]
@@ -179,7 +179,7 @@ test-function classes.  Density: both sides are continuous along `W^{1,2}` conve
 theorem eLpNorm_sub_mollify_of_mem_WkpU0 {U : Set (Fin d → ℝ)} {hU : IsOpen U}
     (φb : ContDiffBump (0 : Fin d → ℝ))
     {v : WkpU d 1 2 U hU} (hv : v ∈ WkpU0 d 1 2 U hU) :
-    eLpNorm (fun x => (v.val.val : (Fin d → ℝ) → ℝ) x - mollify φb U v.val.val x)
+    eLpNorm (fun x ↦ (v.val.val : (Fin d → ℝ) → ℝ) x - mollify φb U v.val.val x)
         2 (μU d U)
       ≤ ENNReal.ofReal φb.rOut * ((d : ℕ) : ℝ≥0∞) * WkpU.eNorm 1 2 v := by
   have hv' : v ∈ closure (WkpU0.baseSet d 1 2 U hU) := hv
@@ -188,7 +188,7 @@ theorem eLpNorm_sub_mollify_of_mem_WkpU0 {U : Set (Fin d → ℝ)} {hU : IsOpen 
   set K : ℝ≥0∞ := ENNReal.ofReal φb.rOut * ((d : ℕ) : ℝ≥0∞) + 2 with hK
   -- the target inequality holds with an extra `K·‖w n − v‖` slack, for every n
   have hbound : ∀ n,
-      eLpNorm (fun x => (v.val.val : (Fin d → ℝ) → ℝ) x - mollify φb U v.val.val x)
+      eLpNorm (fun x ↦ (v.val.val : (Fin d → ℝ) → ℝ) x - mollify φb U v.val.val x)
           2 (μU d U)
         ≤ ENNReal.ofReal φb.rOut * ((d : ℕ) : ℝ≥0∞) * WkpU.eNorm 1 2 v
             + K * ENNReal.ofReal ‖w n - v‖ := by
@@ -199,32 +199,32 @@ theorem eLpNorm_sub_mollify_of_mem_WkpU0 {U : Set (Fin d → ℝ)} {hU : IsOpen 
     have hMv : Continuous (mollify φb U v.val.val) :=
       (mollify_contDiff φb hU (WkpU.memLp v) (n := 1)).continuous
     have hA : AEStronglyMeasurable
-        (fun x => (v.val.val : (Fin d → ℝ) → ℝ) x
+        (fun x ↦ (v.val.val : (Fin d → ℝ) → ℝ) x
           - ((w n).val.val : (Fin d → ℝ) → ℝ) x) (μU d U) :=
       v.val.val.aestronglyMeasurable.sub (w n).val.val.aestronglyMeasurable
     have hB : AEStronglyMeasurable
-        (fun x => ((w n).val.val : (Fin d → ℝ) → ℝ) x - mollify φb U (w n).val.val x)
+        (fun x ↦ ((w n).val.val : (Fin d → ℝ) → ℝ) x - mollify φb U (w n).val.val x)
         (μU d U) :=
       (w n).val.val.aestronglyMeasurable.sub hMwn.aestronglyMeasurable
     have hC : AEStronglyMeasurable
-        (fun x => mollify φb U (w n).val.val x - mollify φb U v.val.val x) (μU d U) :=
+        (fun x ↦ mollify φb U (w n).val.val x - mollify φb U v.val.val x) (μU d U) :=
       hMwn.aestronglyMeasurable.sub hMv.aestronglyMeasurable
-    have hsplit : (fun x => (v.val.val : (Fin d → ℝ) → ℝ) x - mollify φb U v.val.val x)
-        = (fun x => (v.val.val : (Fin d → ℝ) → ℝ) x
+    have hsplit : (fun x ↦ (v.val.val : (Fin d → ℝ) → ℝ) x - mollify φb U v.val.val x)
+        = (fun x ↦ (v.val.val : (Fin d → ℝ) → ℝ) x
             - ((w n).val.val : (Fin d → ℝ) → ℝ) x)
-          + ((fun x => ((w n).val.val : (Fin d → ℝ) → ℝ) x
+          + ((fun x ↦ ((w n).val.val : (Fin d → ℝ) → ℝ) x
               - mollify φb U (w n).val.val x)
-            + fun x => mollify φb U (w n).val.val x - mollify φb U v.val.val x) := by
+            + fun x ↦ mollify φb U (w n).val.val x - mollify φb U v.val.val x) := by
       funext x
       simp only [Pi.add_apply]
       ring
     -- the three pieces
-    have hAbound : eLpNorm (fun x => (v.val.val : (Fin d → ℝ) → ℝ) x
+    have hAbound : eLpNorm (fun x ↦ (v.val.val : (Fin d → ℝ) → ℝ) x
         - ((w n).val.val : (Fin d → ℝ) → ℝ) x) 2 (μU d U)
         ≤ ENNReal.ofReal ‖w n - v‖ := by
       refine (WkpU.eLpNorm_coe_sub_le v (w n)).trans (le_of_eq ?_)
       exact congrArg ENNReal.ofReal (norm_sub_rev v (w n))
-    have hBbound : eLpNorm (fun x => ((w n).val.val : (Fin d → ℝ) → ℝ) x
+    have hBbound : eLpNorm (fun x ↦ ((w n).val.val : (Fin d → ℝ) → ℝ) x
         - mollify φb U (w n).val.val x) 2 (μU d U)
         ≤ ENNReal.ofReal φb.rOut * ((d : ℕ) : ℝ≥0∞) * WkpU.eNorm 1 2 v
           + ENNReal.ofReal φb.rOut * ((d : ℕ) : ℝ≥0∞) * ENNReal.ofReal ‖w n - v‖ := by
@@ -240,17 +240,17 @@ theorem eLpNorm_sub_mollify_of_mem_WkpU0 {U : Set (Fin d → ℝ)} {hU : IsOpen 
         _ ≤ ENNReal.ofReal ‖v‖ + ENNReal.ofReal ‖w n - v‖ := ENNReal.ofReal_add_le
         _ = WkpU.eNorm 1 2 v + ENNReal.ofReal ‖w n - v‖ := by
             rw [WkpU.eNorm_eq_ofReal_norm]
-    have hCbound : eLpNorm (fun x => mollify φb U (w n).val.val x
+    have hCbound : eLpNorm (fun x ↦ mollify φb U (w n).val.val x
         - mollify φb U v.val.val x) 2 (μU d U)
         ≤ ENNReal.ofReal ‖w n - v‖ := by
-      have hC_eq : (fun x => mollify φb U (w n).val.val x - mollify φb U v.val.val x)
+      have hC_eq : (fun x ↦ mollify φb U (w n).val.val x - mollify φb U v.val.val x)
           = mollify φb U ((w n).val.val - v.val.val) := by
         funext x
         rw [mollify_sub φb hU (WkpU.memLp (w n)) (WkpU.memLp v) x]
       have hval : (w n).val.val - v.val.val = ((w n) - v).val.val := rfl
-      calc eLpNorm (fun x => mollify φb U (w n).val.val x - mollify φb U v.val.val x)
+      calc eLpNorm (fun x ↦ mollify φb U (w n).val.val x - mollify φb U v.val.val x)
             2 (μU d U)
-          ≤ eLpNorm (fun x => mollify φb U (w n).val.val x - mollify φb U v.val.val x)
+          ≤ eLpNorm (fun x ↦ mollify φb U (w n).val.val x - mollify φb U v.val.val x)
             2 volume := eLpNorm_mono_measure _ Measure.restrict_le_self
         _ = eLpNorm (mollify φb U ((w n).val.val - v.val.val)) 2 volume := by rw [hC_eq]
         _ ≤ eLpNorm (((w n).val.val - v.val.val : (Fin d → ℝ) →ₘ[μU d U] ℝ) :
@@ -259,25 +259,25 @@ theorem eLpNorm_sub_mollify_of_mem_WkpU0 {U : Set (Fin d → ℝ)} {hU : IsOpen 
         _ ≤ ENNReal.ofReal ‖w n - v‖ := by
             rw [hval]
             exact WkpU.eLpNorm_coe_le ((w n) - v)
-    calc eLpNorm (fun x => (v.val.val : (Fin d → ℝ) → ℝ) x - mollify φb U v.val.val x)
+    calc eLpNorm (fun x ↦ (v.val.val : (Fin d → ℝ) → ℝ) x - mollify φb U v.val.val x)
           2 (μU d U)
-        = eLpNorm ((fun x => (v.val.val : (Fin d → ℝ) → ℝ) x
+        = eLpNorm ((fun x ↦ (v.val.val : (Fin d → ℝ) → ℝ) x
             - ((w n).val.val : (Fin d → ℝ) → ℝ) x)
-          + ((fun x => ((w n).val.val : (Fin d → ℝ) → ℝ) x
+          + ((fun x ↦ ((w n).val.val : (Fin d → ℝ) → ℝ) x
               - mollify φb U (w n).val.val x)
-            + fun x => mollify φb U (w n).val.val x - mollify φb U v.val.val x))
+            + fun x ↦ mollify φb U (w n).val.val x - mollify φb U v.val.val x))
           2 (μU d U) := by rw [← hsplit]
-      _ ≤ eLpNorm (fun x => (v.val.val : (Fin d → ℝ) → ℝ) x
+      _ ≤ eLpNorm (fun x ↦ (v.val.val : (Fin d → ℝ) → ℝ) x
             - ((w n).val.val : (Fin d → ℝ) → ℝ) x) 2 (μU d U)
-          + eLpNorm ((fun x => ((w n).val.val : (Fin d → ℝ) → ℝ) x
+          + eLpNorm ((fun x ↦ ((w n).val.val : (Fin d → ℝ) → ℝ) x
               - mollify φb U (w n).val.val x)
-            + fun x => mollify φb U (w n).val.val x - mollify φb U v.val.val x)
+            + fun x ↦ mollify φb U (w n).val.val x - mollify φb U v.val.val x)
             2 (μU d U) := eLpNorm_add_le hA (hB.add hC) one_le_two
-      _ ≤ eLpNorm (fun x => (v.val.val : (Fin d → ℝ) → ℝ) x
+      _ ≤ eLpNorm (fun x ↦ (v.val.val : (Fin d → ℝ) → ℝ) x
             - ((w n).val.val : (Fin d → ℝ) → ℝ) x) 2 (μU d U)
-          + (eLpNorm (fun x => ((w n).val.val : (Fin d → ℝ) → ℝ) x
+          + (eLpNorm (fun x ↦ ((w n).val.val : (Fin d → ℝ) → ℝ) x
               - mollify φb U (w n).val.val x) 2 (μU d U)
-            + eLpNorm (fun x => mollify φb U (w n).val.val x
+            + eLpNorm (fun x ↦ mollify φb U (w n).val.val x
               - mollify φb U v.val.val x) 2 (μU d U)) :=
           add_le_add le_rfl (eLpNorm_add_le hB hC one_le_two)
       _ ≤ ENNReal.ofReal ‖w n - v‖
@@ -295,15 +295,15 @@ theorem eLpNorm_sub_mollify_of_mem_WkpU0 {U : Set (Fin d → ℝ)} {hU : IsOpen 
     exact ENNReal.add_ne_top.mpr
       ⟨ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.natCast_ne_top _),
         ENNReal.ofNat_ne_top⟩
-  have hnorm0 : Tendsto (fun n => ‖w n - v‖) atTop (𝓝 0) :=
+  have hnorm0 : Tendsto (fun n ↦ ‖w n - v‖) atTop (𝓝 0) :=
     tendsto_iff_norm_sub_tendsto_zero.mp hw_lim
-  have hslack : Tendsto (fun n => K * ENNReal.ofReal ‖w n - v‖) atTop (𝓝 0) := by
-    have h1 : Tendsto (fun n => ENNReal.ofReal ‖w n - v‖) atTop (𝓝 0) := by
+  have hslack : Tendsto (fun n ↦ K * ENNReal.ofReal ‖w n - v‖) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun n ↦ ENNReal.ofReal ‖w n - v‖) atTop (𝓝 0) := by
       have := ENNReal.tendsto_ofReal hnorm0
       rwa [ENNReal.ofReal_zero] at this
     have h2 := ENNReal.Tendsto.const_mul h1 (Or.inr hK_ne_top)
     rwa [mul_zero] at h2
-  have htend : Tendsto (fun n =>
+  have htend : Tendsto (fun n ↦
       ENNReal.ofReal φb.rOut * ((d : ℕ) : ℝ≥0∞) * WkpU.eNorm 1 2 v
         + K * ENNReal.ofReal ‖w n - v‖) atTop
       (𝓝 (ENNReal.ofReal φb.rOut * ((d : ℕ) : ℝ≥0∞) * WkpU.eNorm 1 2 v)) := by
@@ -317,7 +317,7 @@ theorem eLpNorm_sub_mollify_of_mem_WkpU0 {U : Set (Fin d → ℝ)} {hU : IsOpen 
 /-- The shifted mollification kernel `t ↦ η(x − t)` as an element of `L²(U)`. -/
 noncomputable def kernelLp (φb : ContDiffBump (0 : Fin d → ℝ)) (U : Set (Fin d → ℝ))
     (x : Fin d → ℝ) : Lp ℝ 2 (μU d U) :=
-  MemLp.toLp (fun t => φb.normed volume (x - t))
+  MemLp.toLp (fun t ↦ φb.normed volume (x - t))
     (((φb.continuous_normed.comp
         (continuous_const.sub continuous_id)).memLp_of_hasCompactSupport
       (IsCompact.of_isClosed_subset (isCompact_closedBall x φb.rOut) (isClosed_tsupport _)
@@ -329,7 +329,7 @@ lemma mollify_eq_inner (φb : ContDiffBump (0 : Fin d → ℝ)) (hU : IsOpen U)
     mollify φb U (w : (Fin d → ℝ) →ₘ[μU d U] ℝ) x = inner ℝ w (kernelLp φb U x) := by
   rw [mollify_eq_integral_muU φb hU _ x, L2.inner_def]
   refine integral_congr_ae ?_
-  have hcoe : ⇑(kernelLp φb U x) =ᵐ[μU d U] fun t => φb.normed volume (x - t) := by
+  have hcoe : ⇑(kernelLp φb U x) =ᵐ[μU d U] fun t ↦ φb.normed volume (x - t) := by
     simp only [kernelLp]
     exact MemLp.coeFn_toLp _
   filter_upwards [hcoe] with t ht
@@ -345,9 +345,9 @@ lemma tendsto_eLpNorm_mollify_sub_of_weak {U : Set (Fin d → ℝ)} (hU : IsOpen
     {y : ℕ → Lp ℝ 2 (μU d U)} {a : Lp ℝ 2 (μU d U)} {C : ℝ}
     (hybdd : ∀ j, ‖y j‖ ≤ C)
     (hweak : ∀ v : Lp ℝ 2 (μU d U),
-      Tendsto (fun j => inner ℝ (y j) v) atTop (𝓝 (inner ℝ a v))) :
-    Tendsto (fun j => eLpNorm
-        (fun x => mollify φb U (y j : (Fin d → ℝ) →ₘ[μU d U] ℝ) x
+      Tendsto (fun j ↦ inner ℝ (y j) v) atTop (𝓝 (inner ℝ a v))) :
+    Tendsto (fun j ↦ eLpNorm
+        (fun x ↦ mollify φb U (y j : (Fin d → ℝ) →ₘ[μU d U] ℝ) x
           - mollify φb U (a : (Fin d → ℝ) →ₘ[μU d U] ℝ) x) 2 (μU d U))
       atTop (𝓝 0) := by
   haveI : IsFiniteMeasure (μU d U) := by
@@ -366,32 +366,32 @@ lemma tendsto_eLpNorm_mollify_sub_of_weak {U : Set (Fin d → ℝ)} (hU : IsOpen
     intro x
     rw [Lp.norm_def]
     have h1 : eLpNorm (⇑(kernelLp φb U x)) 2 (μU d U)
-        = eLpNorm (fun t => φb.normed volume (x - t)) 2 (μU d U) := by
+        = eLpNorm (fun t ↦ φb.normed volume (x - t)) 2 (μU d U) := by
       refine eLpNorm_congr_ae ?_
       simp only [kernelLp]
       exact MemLp.coeFn_toLp _
-    have h2 : eLpNorm (fun t => φb.normed volume (x - t)) 2 (μU d U)
-        ≤ eLpNorm (fun t => φb.normed volume (x - t)) 2 volume :=
+    have h2 : eLpNorm (fun t ↦ φb.normed volume (x - t)) 2 (μU d U)
+        ≤ eLpNorm (fun t ↦ φb.normed volume (x - t)) 2 volume :=
       eLpNorm_mono_measure _ Measure.restrict_le_self
-    have h3 : eLpNorm (fun t => φb.normed volume (x - t)) 2 volume
+    have h3 : eLpNorm (fun t ↦ φb.normed volume (x - t)) 2 volume
         = eLpNorm (φb.normed volume) 2 volume := by
       rw [eLpNorm_eq_lintegral_rpow_enorm (by norm_num) (by norm_num),
         eLpNorm_eq_lintegral_rpow_enorm (by norm_num) (by norm_num)]
       congr 1
-      have hm : Measurable fun t : Fin d → ℝ =>
+      have hm : Measurable fun t : Fin d → ℝ ↦
           ‖φb.normed volume t‖ₑ ^ ((2:ℝ≥0∞)).toReal :=
         (ENNReal.continuous_rpow_const.measurable).comp
           (φb.continuous_normed.measurable.enorm)
       exact lintegral_comp_const_sub hm x
     exact ENNReal.toReal_mono hηmem.eLpNorm_lt_top.ne (h1.le.trans (h2.trans h3.le))
   -- pointwise convergence via the pairing
-  have hpt : ∀ x, Tendsto (fun j =>
+  have hpt : ∀ x, Tendsto (fun j ↦
       mollify φb U (y j : (Fin d → ℝ) →ₘ[μU d U] ℝ) x
         - mollify φb U (a : (Fin d → ℝ) →ₘ[μU d U] ℝ) x) atTop (𝓝 0) := by
     intro x
     have h2 := (hweak (kernelLp φb U x)).sub_const (inner ℝ a (kernelLp φb U x))
     rw [sub_self] at h2
-    refine h2.congr fun j => ?_
+    refine h2.congr fun j ↦ ?_
     rw [mollify_eq_inner φb hU (y j) x, mollify_eq_inner φb hU a x]
   -- uniform bound via Cauchy–Schwarz
   set D := (C + ‖a‖) * Kb with hD
@@ -406,11 +406,11 @@ lemma tendsto_eLpNorm_mollify_sub_of_weak {U : Set (Fin d → ℝ)} (hU : IsOpen
             (add_nonneg hC0 (norm_nonneg a))
           exact (norm_sub_le _ _).trans (add_le_add (hybdd j) le_rfl)
   -- measurability of the squared enorms
-  have hFmeas : ∀ j, Measurable fun x =>
+  have hFmeas : ∀ j, Measurable fun x ↦
       ‖mollify φb U (y j : (Fin d → ℝ) →ₘ[μU d U] ℝ) x
         - mollify φb U (a : (Fin d → ℝ) →ₘ[μU d U] ℝ) x‖ₑ ^ (2:ℝ) := by
     intro j
-    have hcj : Continuous fun x =>
+    have hcj : Continuous fun x ↦
         mollify φb U (y j : (Fin d → ℝ) →ₘ[μU d U] ℝ) x
           - mollify φb U (a : (Fin d → ℝ) →ₘ[μU d U] ℝ) x :=
       ((mollify_contDiff φb hU (Lp.memLp (y j)) (n := 1)).continuous).sub
@@ -418,11 +418,11 @@ lemma tendsto_eLpNorm_mollify_sub_of_weak {U : Set (Fin d → ℝ)} (hU : IsOpen
     exact (ENNReal.continuous_rpow_const.measurable).comp hcj.enorm.measurable
   -- lintegral-level dominated convergence
   have hlim := tendsto_lintegral_of_dominated_convergence (μ := μU d U)
-    (F := fun j x => ‖mollify φb U (y j : (Fin d → ℝ) →ₘ[μU d U] ℝ) x
+    (F := fun j x ↦ ‖mollify φb U (y j : (Fin d → ℝ) →ₘ[μU d U] ℝ) x
       - mollify φb U (a : (Fin d → ℝ) →ₘ[μU d U] ℝ) x‖ₑ ^ (2:ℝ))
-    (f := fun _ => 0)
-    (fun _ => ENNReal.ofReal D ^ (2:ℝ)) hFmeas
-    (fun j => Filter.Eventually.of_forall fun x => by
+    (f := fun _ ↦ 0)
+    (fun _ ↦ ENNReal.ofReal D ^ (2:ℝ)) hFmeas
+    (fun j ↦ Filter.Eventually.of_forall fun x ↦ by
       refine ENNReal.rpow_le_rpow ?_ (by norm_num)
       rw [← enorm_norm, Real.norm_eq_abs, Real.enorm_of_nonneg (abs_nonneg _)]
       exact ENNReal.ofReal_le_ofReal (hDbd j x))
@@ -431,10 +431,10 @@ lemma tendsto_eLpNorm_mollify_sub_of_weak {U : Set (Fin d → ℝ)} (hU : IsOpen
       exact ENNReal.mul_ne_top
         (ENNReal.rpow_ne_top_of_nonneg (by norm_num) ENNReal.ofReal_ne_top)
         (measure_ne_top _ _))
-    (Filter.Eventually.of_forall fun x => by
+    (Filter.Eventually.of_forall fun x ↦ by
       have h1 := (hpt x).abs
       rw [abs_zero] at h1
-      have h2 : Tendsto (fun j => ENNReal.ofReal
+      have h2 : Tendsto (fun j ↦ ENNReal.ofReal
           |mollify φb U (y j : (Fin d → ℝ) →ₘ[μU d U] ℝ) x
             - mollify φb U (a : (Fin d → ℝ) →ₘ[μU d U] ℝ) x|) atTop (𝓝 0) := by
         have := ENNReal.tendsto_ofReal h1
@@ -442,7 +442,7 @@ lemma tendsto_eLpNorm_mollify_sub_of_weak {U : Set (Fin d → ℝ)} (hU : IsOpen
       have h3 := ((ENNReal.continuous_rpow_const (y := (2:ℝ))).tendsto
         (0 : ℝ≥0∞)).comp h2
       rw [show ((0:ℝ≥0∞) ^ (2:ℝ)) = 0 from ENNReal.zero_rpow_of_pos (by norm_num)] at h3
-      refine h3.congr fun j => ?_
+      refine h3.congr fun j ↦ ?_
       dsimp only [Function.comp]
       congr 1
       rw [← enorm_norm, Real.norm_eq_abs, Real.enorm_of_nonneg (abs_nonneg _)])
@@ -450,7 +450,7 @@ lemma tendsto_eLpNorm_mollify_sub_of_weak {U : Set (Fin d → ℝ)} (hU : IsOpen
   -- back to the eLpNorm
   have h4 := ((ENNReal.continuous_rpow_const (y := 1/(2:ℝ))).tendsto (0 : ℝ≥0∞)).comp hlim
   rw [show ((0:ℝ≥0∞) ^ (1/(2:ℝ))) = 0 from ENNReal.zero_rpow_of_pos (by norm_num)] at h4
-  refine h4.congr fun j => ?_
+  refine h4.congr fun j ↦ ?_
   dsimp only [Function.comp]
   rw [eLpNorm_eq_lintegral_rpow_enorm (by norm_num) (by norm_num)]
   have htwo : ((2:ℝ≥0∞).toReal) = (2:ℝ) := by norm_num
@@ -475,8 +475,8 @@ theorem rellich_kondrachov {U : Set (Fin d → ℝ)} {hU : IsOpen U}
     (hUbdd : Bornology.IsBounded U)
     (u : ℕ → H1U0 d U hU) {C : ℝ} (hbdd : ∀ n, ‖u n‖ ≤ C) :
     ∃ (m : ℕ → ℕ) (a : Lp ℝ 2 (μU d U)), StrictMono m ∧
-      Tendsto (fun j => WkpU.toLp (u (m j)).val) atTop (𝓝 a) := by
-  have hybdd : ∀ n, ‖WkpU.toLp (u n).val‖ ≤ C := fun n =>
+      Tendsto (fun j ↦ WkpU.toLp (u (m j)).val) atTop (𝓝 a) := by
+  have hybdd : ∀ n, ‖WkpU.toLp (u n).val‖ ≤ C := fun n ↦
     (WkpU.norm_toLp_le (u n).val).trans (hbdd n)
   have hC0 : 0 ≤ C := (norm_nonneg _).trans (hybdd 0)
   by_cases hfd : FiniteDimensional ℝ (Lp ℝ 2 (μU d U))
@@ -484,12 +484,12 @@ theorem rellich_kondrachov {U : Set (Fin d → ℝ)} {hU : IsOpen U}
     haveI := hfd
     obtain ⟨a, -, m, hm, hconv⟩ := tendsto_subseq_of_bounded
       (Metric.isBounded_closedBall (x := (0 : Lp ℝ 2 (μU d U))) (r := C))
-      (fun n => mem_closedBall_zero_iff.mpr (hybdd n))
+      (fun n ↦ mem_closedBall_zero_iff.mpr (hybdd n))
     exact ⟨m, a, hm, hconv⟩
   · -- infinite-dimensional: weak subsequence + mollifier splitting
     obtain ⟨m, a, hm, hweak⟩ := bounded_seq_weak_subseq_in_hilbert hfd hybdd
-    have hybdd' : ∀ j, ‖WkpU.toLp (u (m j)).val‖ ≤ C := fun j => hybdd (m j)
-    have hcauchy : CauchySeq (fun j => WkpU.toLp (u (m j)).val) := by
+    have hybdd' : ∀ j, ‖WkpU.toLp (u (m j)).val‖ ≤ C := fun j ↦ hybdd (m j)
+    have hcauchy : CauchySeq (fun j ↦ WkpU.toLp (u (m j)).val) := by
       rw [Metric.cauchySeq_iff]
       intro ε hε
       -- mollifier radius: `r · 2Cd ≤ ε/3`
@@ -513,7 +513,7 @@ theorem rellich_kondrachov {U : Set (Fin d → ℝ)} {hU : IsOpen U}
         (ENNReal.ofReal_pos.mpr (by positivity : (0:ℝ) < ε/6))
       rw [eventually_atTop] at hev
       obtain ⟨N, hN⟩ := hev
-      refine ⟨N, fun p hp q hq => ?_⟩
+      refine ⟨N, fun p hp q hq ↦ ?_⟩
       set v : WkpU d 1 2 U hU := (u (m p)).val - (u (m q)).val with hvdef
       have hv0 : v ∈ WkpU0 d 1 2 U hU := Submodule.sub_mem _ (u (m p)).2 (u (m q)).2
       -- the distance is the class `eLpNorm`
@@ -535,14 +535,14 @@ theorem rellich_kondrachov {U : Set (Fin d → ℝ)} {hU : IsOpen U}
         (mollify_contDiff φb hU (WkpU.memLp v) (n := 1)).continuous
       -- split off the mollification
       have hsplitv : ((v.val.val : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)
-          = (fun x => ((v.val.val : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ) x
+          = (fun x ↦ ((v.val.val : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ) x
               - mollify φb U v.val.val x)
-            + fun x => mollify φb U v.val.val x := by
+            + fun x ↦ mollify φb U v.val.val x := by
         funext x
         simp only [Pi.add_apply]
         ring
       -- piece 1: the uniform mollification error
-      have hpiece1 : eLpNorm (fun x =>
+      have hpiece1 : eLpNorm (fun x ↦
           ((v.val.val : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ) x
             - mollify φb U v.val.val x) 2 (μU d U) ≤ ENNReal.ofReal (ε/3) := by
         refine (eLpNorm_sub_mollify_of_mem_WkpU0 φb hv0).trans ?_
@@ -571,14 +571,14 @@ theorem rellich_kondrachov {U : Set (Fin d → ℝ)} {hU : IsOpen U}
         (mollify_contDiff φb hU (Lp.memLp _) (n := 1)).continuous
       have hMa : Continuous (mollify φb U (a : (Fin d → ℝ) →ₘ[μU d U] ℝ)) :=
         (mollify_contDiff φb hU (Lp.memLp a) (n := 1)).continuous
-      have hpiece2 : eLpNorm (fun x => mollify φb U v.val.val x) 2 (μU d U)
+      have hpiece2 : eLpNorm (fun x ↦ mollify φb U v.val.val x) 2 (μU d U)
           ≤ ENNReal.ofReal (ε/6) + ENNReal.ofReal (ε/6) := by
-        have heq : (fun x => mollify φb U v.val.val x)
-            = (fun x => mollify φb U
+        have heq : (fun x ↦ mollify φb U v.val.val x)
+            = (fun x ↦ mollify φb U
                 ((WkpU.toLp (u (m p)).val : Lp ℝ 2 (μU d U)) :
                   (Fin d → ℝ) →ₘ[μU d U] ℝ) x
                 - mollify φb U (a : (Fin d → ℝ) →ₘ[μU d U] ℝ) x)
-              + fun x => mollify φb U (a : (Fin d → ℝ) →ₘ[μU d U] ℝ) x
+              + fun x ↦ mollify φb U (a : (Fin d → ℝ) →ₘ[μU d U] ℝ) x
                 - mollify φb U
                   ((WkpU.toLp (u (m q)).val : Lp ℝ 2 (μU d U)) :
                     (Fin d → ℝ) →ₘ[μU d U] ℝ) x := by
@@ -591,18 +591,18 @@ theorem rellich_kondrachov {U : Set (Fin d → ℝ)} {hU : IsOpen U}
           (hMp.aestronglyMeasurable.sub hMa.aestronglyMeasurable)
           (hMa.aestronglyMeasurable.sub hMq.aestronglyMeasurable) one_le_two) ?_
         refine add_le_add (le_of_lt (hN p hp)) ?_
-        have hflip : eLpNorm (fun x => mollify φb U (a : (Fin d → ℝ) →ₘ[μU d U] ℝ) x
+        have hflip : eLpNorm (fun x ↦ mollify φb U (a : (Fin d → ℝ) →ₘ[μU d U] ℝ) x
             - mollify φb U ((WkpU.toLp (u (m q)).val : Lp ℝ 2 (μU d U)) :
               (Fin d → ℝ) →ₘ[μU d U] ℝ) x) 2 (μU d U)
-            = eLpNorm (fun x => mollify φb U
+            = eLpNorm (fun x ↦ mollify φb U
                 ((WkpU.toLp (u (m q)).val : Lp ℝ 2 (μU d U)) :
                   (Fin d → ℝ) →ₘ[μU d U] ℝ) x
               - mollify φb U (a : (Fin d → ℝ) →ₘ[μU d U] ℝ) x) 2 (μU d U) := by
-          refine Eq.trans ?_ (eLpNorm_neg (fun x => mollify φb U
+          refine Eq.trans ?_ (eLpNorm_neg (fun x ↦ mollify φb U
             ((WkpU.toLp (u (m q)).val : Lp ℝ 2 (μU d U)) :
               (Fin d → ℝ) →ₘ[μU d U] ℝ) x
             - mollify φb U (a : (Fin d → ℝ) →ₘ[μU d U] ℝ) x) 2 (μU d U))
-          refine eLpNorm_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+          refine eLpNorm_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
           dsimp only [Pi.neg_apply]
           ring
         rw [hflip]
@@ -613,14 +613,14 @@ theorem rellich_kondrachov {U : Set (Fin d → ℝ)} {hU : IsOpen U}
           ≤ ENNReal.ofReal (ε/3) + (ENNReal.ofReal (ε/6) + ENNReal.ofReal (ε/6)) := by
         calc eLpNorm ((v.val.val : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)
               2 (μU d U)
-            = eLpNorm ((fun x =>
+            = eLpNorm ((fun x ↦
                 ((v.val.val : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ) x
                   - mollify φb U v.val.val x)
-              + fun x => mollify φb U v.val.val x) 2 (μU d U) := by rw [← hsplitv]
-          _ ≤ eLpNorm (fun x =>
+              + fun x ↦ mollify φb U v.val.val x) 2 (μU d U) := by rw [← hsplitv]
+          _ ≤ eLpNorm (fun x ↦
                 ((v.val.val : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ) x
                   - mollify φb U v.val.val x) 2 (μU d U)
-              + eLpNorm (fun x => mollify φb U v.val.val x) 2 (μU d U) :=
+              + eLpNorm (fun x ↦ mollify φb U v.val.val x) 2 (μU d U) :=
               eLpNorm_add_le
                 (v.val.val.aestronglyMeasurable.sub hmoll_cont.aestronglyMeasurable)
                 hmoll_cont.aestronglyMeasurable one_le_two
@@ -668,20 +668,20 @@ theorem isCompactOperator_toL2CLM {U : Set (Fin d → ℝ)} {hU : IsOpen U}
       exact ⟨u, mem_closedBall_zero_iff.mp hu_ball, by rwa [hu_eq]⟩
     choose u hu_norm hu_dist using happrox
     obtain ⟨m, a, hm, hconv⟩ := rellich_kondrachov hUbdd u hu_norm
-    have hconv' : Tendsto (fun j => H1U0.toL2CLM (u (m j))) atTop (𝓝 a) := hconv
+    have hconv' : Tendsto (fun j ↦ H1U0.toL2CLM (u (m j))) atTop (𝓝 a) := hconv
     refine ⟨a, ?_, m, hm, ?_⟩
-    · refine mem_closure_of_tendsto hconv' (Filter.Eventually.of_forall fun j => ?_)
+    · refine mem_closure_of_tendsto hconv' (Filter.Eventually.of_forall fun j ↦ ?_)
       exact ⟨u (m j), mem_closedBall_zero_iff.mpr (hu_norm (m j)), rfl⟩
     · rw [tendsto_iff_dist_tendsto_zero]
-      have hg : Tendsto (fun j : ℕ => 1/(j+1 : ℝ)
+      have hg : Tendsto (fun j : ℕ ↦ 1/(j+1 : ℝ)
           + dist (H1U0.toL2CLM (u (m j))) a) atTop (𝓝 0) := by
-        have h1 : Tendsto (fun j : ℕ => 1/(j+1 : ℝ)) atTop (𝓝 0) :=
+        have h1 : Tendsto (fun j : ℕ ↦ 1/(j+1 : ℝ)) atTop (𝓝 0) :=
           tendsto_one_div_add_atTop_nhds_zero_nat
-        have h2 : Tendsto (fun j => dist (H1U0.toL2CLM (u (m j))) a) atTop (𝓝 0) :=
+        have h2 : Tendsto (fun j ↦ dist (H1U0.toL2CLM (u (m j))) a) atTop (𝓝 0) :=
           tendsto_iff_dist_tendsto_zero.mp hconv'
         have h3 := h1.add h2
         rwa [add_zero] at h3
-      refine squeeze_zero (fun j => dist_nonneg) (fun j => ?_) hg
+      refine squeeze_zero (fun j ↦ dist_nonneg) (fun j ↦ ?_) hg
       have htri : dist ((x ∘ m) j) a
           ≤ dist (x (m j)) (H1U0.toL2CLM (u (m j)))
             + dist (H1U0.toL2CLM (u (m j))) a := dist_triangle _ _ _

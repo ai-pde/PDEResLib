@@ -51,18 +51,18 @@ local notation "n" => (Module.finrank ℝ E : ℝ)
 then `[g]_{W^{s,p}(E)}ᵖ ≤ ∫ φ(h)ᵖ / ‖h‖^{n+sp} dμ(h)` (`0 < p < ∞`). -/
 theorem fracDiffENorm_rpow_le_of_translation (hp0 : p ≠ 0) (hp : p ≠ ⊤)
     (hg : AEStronglyMeasurable g μ) {φ : E → ℝ≥0∞}
-    (hφ : ∀ h, eLpNorm (fun x => g (x + h) - g x) p μ ≤ φ h) :
+    (hφ : ∀ h, eLpNorm (fun x ↦ g (x + h) - g x) p μ ≤ φ h) :
     fracDiffENorm μ univ p s g ^ p.toReal ≤
       ∫⁻ h, φ h ^ p.toReal / ‖h‖ₑ ^ (n + s * p.toReal) ∂μ := by
   rw [fracDiffENorm_rpow_eq_lintegral_translation hp0 hp hg]
-  exact lintegral_mono fun h => by gcongr; exact hφ h
+  exact lintegral_mono fun h ↦ by gcongr; exact hφ h
 
 /-- If all translation differences vanish in `Lᵖ`, the seminorm vanishes (`0 < p < ∞`). -/
 theorem fracDiffENorm_eq_zero_of_translation (hp0 : p ≠ 0) (hp : p ≠ ⊤)
-    (hg : AEStronglyMeasurable g μ) (h0 : ∀ h, eLpNorm (fun x => g (x + h) - g x) p μ = 0) :
+    (hg : AEStronglyMeasurable g μ) (h0 : ∀ h, eLpNorm (fun x ↦ g (x + h) - g x) p μ = 0) :
     fracDiffENorm μ univ p s g = 0 := by
   have hq0 : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  have h := fracDiffENorm_rpow_le_of_translation (s := s) hp0 hp hg (φ := 0) fun h => (h0 h).le
+  have h := fracDiffENorm_rpow_le_of_translation (s := s) hp0 hp hg (φ := 0) fun h ↦ (h0 h).le
   simp only [Pi.zero_apply, ENNReal.zero_rpow_of_pos hq0, ENNReal.zero_div, lintegral_zero,
     nonpos_iff_eq_zero] at h
   exact (ENNReal.rpow_eq_zero_iff_of_pos hq0).1 h
@@ -73,7 +73,7 @@ for `0 < s < 1` and `1 ≤ p < ∞`,
 (bound `‖g(· + h) - g‖_{Lᵖ}` by `min(A ‖h‖, 2 ‖g‖_{Lᵖ})` and integrate). -/
 theorem fracDiffENorm_le_of_translation (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hs0 : 0 < s) (hs1 : s < 1)
     (hg : AEStronglyMeasurable g μ) {A : ℝ≥0∞}
-    (hA : ∀ h, eLpNorm (fun x => g (x + h) - g x) p μ ≤ A * ‖h‖ₑ) :
+    (hA : ∀ h, eLpNorm (fun x ↦ g (x + h) - g x) p μ ≤ A * ‖h‖ₑ) :
     fracDiffENorm μ univ p s g ≤
       (ENNReal.ofReal (n / (p.toReal * s * (1 - s))) * μ (ball 0 1)) ^ p.toReal⁻¹ *
         (2 * eLpNorm g p μ) ^ (1 - s) * A ^ s := by
@@ -87,12 +87,12 @@ theorem fracDiffENorm_le_of_translation (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hs0 : 
   set C := (ENNReal.ofReal (n / (p.toReal * s * (1 - s))) * μ (ball 0 1)) ^ p.toReal⁻¹
   -- degenerate cases
   rcases eq_or_ne A 0 with rfl | hA0
-  · rw [fracDiffENorm_eq_zero_of_translation hp0 hp hg fun h =>
+  · rw [fracDiffENorm_eq_zero_of_translation hp0 hp hg fun h ↦
       le_antisymm ((hA h).trans (by rw [zero_mul])) zero_le]
     exact zero_le
   rcases eq_or_ne N 0 with hN0 | hN0
   · have hN0' : eLpNorm g p μ = 0 := hN0
-    rw [fracDiffENorm_eq_zero_of_translation hp0 hp hg fun h =>
+    rw [fracDiffENorm_eq_zero_of_translation hp0 hp hg fun h ↦
       le_antisymm ((eLpNorm_comp_add_sub_le hp1 hg h).trans (by rw [hN0', mul_zero])) zero_le]
     exact zero_le
   have hC0 : C ≠ 0 := by
@@ -118,7 +118,7 @@ theorem fracDiffENorm_le_of_translation (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hs0 : 
   have h1 : fracDiffENorm μ univ p s g ^ p.toReal ≤
       eLpNorm (fracLipKernel p s a b) p μ ^ p.toReal := by
     refine (fracDiffENorm_rpow_le_of_translation hp0 hp hg
-      (φ := fun h => ENNReal.ofReal (min (a * ‖h‖) b)) fun h => ?_).trans_eq ?_
+      (φ := fun h ↦ ENNReal.ofReal (min (a * ‖h‖) b)) fun h ↦ ?_).trans_eq ?_
     · rw [ENNReal.ofReal_min, ENNReal.ofReal_mul ha.le, ofReal_norm, ENNReal.ofReal_toReal hAt,
         ENNReal.ofReal_toReal h2Nt]
       exact le_min (hA h) (eLpNorm_comp_add_sub_le hp1 hg h)
@@ -146,8 +146,8 @@ theorem MemWkp.fracDiffENorm_le (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 ≤ p) (hp :
     fracDiffENorm μ univ p s f ≤
       (ENNReal.ofReal (n / (p.toReal * s * (1 - s))) * μ (ball 0 1)) ^ p.toReal⁻¹ *
         (2 * eLpNorm f p μ) ^ (1 - s) * eLpNorm (weakFDeriv μ ⊤ f) p μ ^ s := by
-  refine fracDiffENorm_le_of_translation hp1 hp hs0 hs1 hf.memLp_top.aestronglyMeasurable fun h => ?_
-  have := hf.eLpNorm_sub_comp_add_le hp1 hp (A := univ) (h := h) fun _ _ _ _ => by simp
+  refine fracDiffENorm_le_of_translation hp1 hp hs0 hs1 hf.memLp_top.aestronglyMeasurable fun h ↦ ?_
+  have := hf.eLpNorm_sub_comp_add_le hp1 hp (A := univ) (h := h) fun _ _ _ _ ↦ by simp
   simpa only [Measure.restrict_univ, restrict_top_eq, mul_comm] using this
 
 /-- `W^{1,p}(E) ⊆ W^{s,p}(E)`: `[f]_{W^{s,p}(E)} < ∞` for `f ∈ W^{1,p}(E; F)`, `1 ≤ p < ∞`,
@@ -168,8 +168,8 @@ theorem MemWkp.fracDiffENorm_lt_top (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 ≤ p) (
 `k = ⌊s⌋₊ < m`, so `D^k f ∈ W^{1,p}(E)` and `[D^k f]_{W^{fract s, p}(E)} < ∞`. -/
 theorem MemWkp.memWsp_of_le {m : ℕ} (hf : MemWkp μ ⊤ p m f) (hp1 : 1 ≤ p) (hp : p ≠ ⊤)
     (hs0 : 0 ≤ s) (hsm : s ≤ m) : MemWsp μ ⊤ p s f := by
-  refine ⟨hf.of_le (Nat.floor_le_of_le hsm), fun hfr => ?_⟩
-  have hlt : (⌊s⌋₊ : ℝ) < s := (Nat.floor_le hs0).lt_of_ne fun h => hfr (by
+  refine ⟨hf.of_le (Nat.floor_le_of_le hsm), fun hfr ↦ ?_⟩
+  have hlt : (⌊s⌋₊ : ℝ) < s := (Nat.floor_le hs0).lt_of_ne fun h ↦ hfr (by
     rw [← h, Int.fract_natCast])
   have hk : ⌊s⌋₊ + 1 ≤ m := by exact_mod_cast hlt.trans_le hsm
   have hσ0 : 0 < Int.fract s := (Int.fract_nonneg s).lt_of_ne (Ne.symm hfr)

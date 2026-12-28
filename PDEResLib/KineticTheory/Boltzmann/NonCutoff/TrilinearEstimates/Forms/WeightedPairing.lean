@@ -34,20 +34,20 @@ private theorem AMUXY.JFA.gaussianWeightedInputEnergy_regularizedKineticRatio_eq
   let R := K.regularizedPower γ
   let F (x : Z) := Real.sqrt (M x.1.2) * perturbationInputDifference f g (collisionPair x) ^ 2
   let w (x : Z) := regularizedKineticRatio γ ‖x.1.1 - x.1.2‖
-  have hΔ : Measurable (fun x : Z => perturbationInputDifference f g (collisionPair x)) := by
+  have hΔ : Measurable (fun x : Z ↦ perturbationInputDifference f g (collisionPair x)) := by
     unfold perturbationInputDifference collisionPair
     fun_prop
-  have hM : Measurable (fun x : Z => Real.sqrt (M x.1.2)) :=
+  have hM : Measurable (fun x : Z ↦ Real.sqrt (M x.1.2)) :=
     (continuous_maxwellian.measurable.comp measurable_fst.snd).sqrt
   have hF : Measurable F := hM.mul (hΔ.pow_const 2)
-  have hdist : Measurable (fun x : Z => ‖x.1.1 - x.1.2‖) :=
+  have hdist : Measurable (fun x : Z ↦ ‖x.1.1 - x.1.2‖) :=
     (measurable_fst.fst.sub measurable_fst.snd).norm
   have hw : Measurable w := (measurable_regularizedKineticRatio γ).comp hdist
   have hR : Measurable R.kin := by
-    change Measurable (fun r : ℝ => (1 + r ^ 2) ^ (γ / 2))
+    change Measurable (fun r : ℝ ↦ (1 + r ^ 2) ^ (γ / 2))
     fun_prop
   have hB (J : CollisionKernel 3) (hJ : Measurable J.kin) (hJa : Measurable J.ang) :
-      Measurable (fun x : Z => ENNReal.ofReal (J.B (x.1.1 - x.1.2) x.2)) :=
+      Measurable (fun x : Z ↦ ENNReal.ofReal (J.B (x.1.1 - x.1.2) x.2)) :=
     (J.measurable_B_comp hJ hJa (by fun_prop) (by fun_prop)).ennreal_ofReal
   have he (x : Z) : regularizedKineticRatio γ ‖x.1.1 - x.1.2‖ *
       Real.sqrt (M x.1.2) * perturbationInputDifference f g (collisionPair x) ^ 2 =
@@ -55,7 +55,7 @@ private theorem AMUXY.JFA.gaussianWeightedInputEnergy_regularizedKineticRatio_eq
   unfold gaussianWeightedInputEnergy
   simp only [Pi.one_apply, one_mul, he]
   unfold CollisionKernel.collisionMeasure
-  have hWF : Measurable (fun x : Z => ENNReal.ofReal (w x * F x)) :=
+  have hWF : Measurable (fun x : Z ↦ ENNReal.ofReal (w x * F x)) :=
     (hw.mul hF).ennreal_ofReal
   rw [lintegral_withDensity_eq_lintegral_mul _ (hB K hk hb) hWF,
     lintegral_withDensity_eq_lintegral_mul _ (hB R hR hb) hF.ennreal_ofReal]
@@ -88,15 +88,15 @@ private theorem AMUXY.JFA.two_weight_pairing_bound (K : CollisionKernel 3) (hkm 
     (hT : gaussianWeightedTestEnergy K w h ≤ D₂ * nonIsotropicEnergy J h) :
     ‖symmetricPerturbationPairing K f g h‖ₑ ≤
       ENNReal.ofReal (1 / 2) * (2 * D₁) ^ (1 / 2 : ℝ) * D₂ ^ (1 / 2 : ℝ) *
-        (eLpNorm (fun v => bracket v ^ (β / 2) * f v) 2 volume *
+        (eLpNorm (fun v ↦ bracket v ^ (β / 2) * f v) 2 volume *
           (nonIsotropicEnergy J g) ^ (1 / 2 : ℝ) +
-         eLpNorm (fun v => bracket v ^ (β / 2) * g v) 2 volume *
+         eLpNorm (fun v ↦ bracket v ^ (β / 2) * g v) 2 volume *
           (nonIsotropicEnergy J f) ^ (1 / 2 : ℝ)) * (nonIsotropicEnergy J h) ^ (1 / 2 : ℝ) := by
   let p : ℝ := 1 / 2
   have hp : 0 ≤ p := by norm_num [p]
   have hLp (u : V → ℝ) (hu : Measurable u) :
       (weightedVelocityEnergy β u) ^ p =
-        eLpNorm (fun v => bracket v ^ (β / 2) * u v) 2 volume := by
+        eLpNorm (fun v ↦ bracket v ^ (β / 2) * u v) 2 volume := by
     rw [eLpNorm_two_bracket_mul_eq (β / 2) hu.aestronglyMeasurable]
     simp only [weightedVelocityEnergy, p, mul_div_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0)]
   have hI' := ENNReal.rpow_le_rpow (mul_le_mul_right hI 2) hp
@@ -122,7 +122,7 @@ private theorem AMUXY.JFA.two_weight_pairing_bound (K : CollisionKernel 3) (hkm 
 weighted input terms when `γ ≥ -3s`. -/
 theorem NonCutoff.IsPowerLawNonCutoff.exists_symmetricPairing_regularized_le_weighted
     {K : CollisionKernel 3} {s γ : ℝ} (hK : IsPowerLawNonCutoff K s γ) (hγ : -3 * s ≤ γ) :
-    let N (f : V → ℝ) := eLpNorm (fun v => bracket v ^ (s + γ / 2) * f v) 2 volume
+    let N (f : V → ℝ) := eLpNorm (fun v ↦ bracket v ^ (s + γ / 2) * f v) 2 volume
     let J (f : V → ℝ) := (nonIsotropicEnergy K f) ^ (1 / 2 : ℝ)
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f g h : S,
       ‖symmetricPerturbationPairing (K.regularizedPower γ) f g h‖ₑ ≤
@@ -136,17 +136,17 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_symmetricPairing_regularized_le_wei
   obtain ⟨B, hB, hT⟩ := hK.exists_gaussianWeightedTestEnergy_regularizedPower_le
   let R := K.regularizedPower γ
   have hRm : Measurable R.kin := by
-    change Measurable (fun r : ℝ => (1 + r ^ 2) ^ (γ / 2))
+    change Measurable (fun r : ℝ ↦ (1 + r ^ 2) ^ (γ / 2))
     fun_prop
   refine ⟨ENNReal.ofReal (1 / 2) * (2 * A) ^ (1 / 2 : ℝ) * B ^ (1 / 2 : ℝ),
     ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
       (ENNReal.rpow_ne_top_of_nonneg (by norm_num) (by finiteness)))
-      (ENNReal.rpow_ne_top_of_nonneg (by norm_num) hB), fun f g h => ?_⟩
+      (ENNReal.rpow_ne_top_of_nonneg (by norm_num) hB), fun f g h ↦ ?_⟩
   have hR' : J.regularizedPower γ = R := by
     unfold R CollisionKernel.regularizedPower
     simp only [hAng]
   have h := two_weight_pairing_bound R hRm hK.measurable_angular
-    (w := 1) measurable_const (fun _ _ => zero_lt_one)
+    (w := 1) measurable_const (fun _ _ ↦ zero_lt_one)
     f.continuous.measurable g.continuous.measurable h.continuous.measurable
     (by simpa only [gaussianWeightedInputEnergy, Pi.one_apply, one_mul, Real.sqrt_eq_rpow,
       nonIsotropicEnergy, he, hR', weightedVelocityEnergy] using hI f g) (hT h)
@@ -157,7 +157,7 @@ as Theorem 1.2. -/
 theorem NonCutoff.IsPowerLawNonCutoff.exists_collisionForm_le_weighted_of_gamma_gt_neg_three_halves
     {K : CollisionKernel 3} {s γ : ℝ} (hK : IsPowerLawNonCutoff K s γ)
     (hγ : -(3 / 2 : ℝ) < γ) (hγ' : -3 * s ≤ γ) :
-    let N (f : V → ℝ) := eLpNorm (fun v => bracket v ^ (s + γ / 2) * f v) 2 volume
+    let N (f : V → ℝ) := eLpNorm (fun v ↦ bracket v ^ (s + γ / 2) * f v) 2 volume
     let J (f : V → ℝ) := (nonIsotropicEnergy K f) ^ (1 / 2 : ℝ)
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f g h : S,
       ‖collisionForm K f g h‖ₑ ≤ C * (N f * J g + N g * J f) * J h := by
@@ -172,10 +172,10 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_collisionForm_le_weighted_of_gamma_
   refine ⟨ENNReal.ofReal (1 / 2) * (2 * A) ^ (1 / 2 : ℝ) * B ^ (1 / 2 : ℝ),
     ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
       (ENNReal.rpow_ne_top_of_nonneg (by norm_num) (by finiteness)))
-      (ENNReal.rpow_ne_top_of_nonneg (by norm_num) hB), fun f g h => ?_⟩
+      (ENNReal.rpow_ne_top_of_nonneg (by norm_num) hB), fun f g h ↦ ?_⟩
   have hhE : nonIsotropicEnergy J h ≠ ⊤ := ne_top_of_le_ne_top (by finiteness) (hE h)
   have hbnd := two_weight_pairing_bound J hkm hJ.measurable_angular
-    (measurable_regularizedKineticRatio γ) (fun _ _ => regularizedKineticRatio_pos _ _)
+    (measurable_regularizedKineticRatio γ) (fun _ _ ↦ regularizedKineticRatio_pos _ _)
     f.continuous.measurable g.continuous.measurable h.continuous.measurable
     (by rw [gaussianWeightedInputEnergy_regularizedKineticRatio_eq hkm hJ.measurable_angular
           hJ.kinetic_power f.continuous.measurable g.continuous.measurable]

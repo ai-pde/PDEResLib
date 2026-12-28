@@ -98,7 +98,7 @@ theorem euclideanHausdorffMeasure_image_le_of_dist_le {f : X → Y} {g : X → Z
     exact h x hx y hy
   have himg : (f ∘ invFunOn g t) '' (g '' t) = f '' t := by
     rw [image_image]
-    exact image_congr fun x hx => hφ x hx
+    exact image_congr fun x hx ↦ hφ x hx
   have hH := hL.hausdorffMeasure_image_le (d := (d : ℝ)) (Nat.cast_nonneg d)
   rw [himg, ENNReal.rpow_natCast] at hH
   simp only [euclideanHausdorffMeasure_def, Measure.smul_apply, ENNReal.smul_def, smul_eq_mul]
@@ -188,7 +188,7 @@ theorem _root_.ContinuousLinearMap.normDet_eq_sqrt_det (A : U →L[ℝ] V) :
 
 /-- The norm determinant depends continuously on the map. -/
 theorem _root_.ContinuousLinearMap.continuous_normDet :
-    Continuous fun A : U →L[ℝ] V => (A : U →ₗ[ℝ] V).normDet := by
+    Continuous fun A : U →L[ℝ] V ↦ (A : U →ₗ[ℝ] V).normDet := by
   simp_rw [ContinuousLinearMap.normDet_eq_sqrt_det]
   exact Real.continuous_sqrt.comp (ContinuousLinearMap.continuous_det.comp
     ((ContinuousLinearMap.adjoint (𝕜 := ℝ) (E := U) (F := V)).continuous.clm_comp
@@ -219,10 +219,10 @@ theorem _root_.ApproximatesLinearOn.ae_norm_fderiv_sub_le {A : E →L[ℝ] F} {�
     (hf' : ∀ x ∈ s, HasFDerivWithinAt f (f' x) s x) : ∀ᵐ x ∂μ.restrict s, ‖f' x - A‖₊ ≤ δ := by
   filter_upwards [Besicovitch.ae_tendsto_measure_inter_div μ s, ae_restrict_mem hs]
   intro x hx xs
-  apply ContinuousLinearMap.opNorm_le_bound _ δ.2 fun z => ?_
+  apply ContinuousLinearMap.opNorm_le_bound _ δ.2 fun z ↦ ?_
   suffices H : ∀ ε, 0 < ε → ‖(f' x - A) z‖ ≤ (δ + ε) * (‖z‖ + ε) + ‖f' x - A‖ * ε by
     have :
-      Tendsto (fun ε : ℝ => ((δ : ℝ) + ε) * (‖z‖ + ε) + ‖f' x - A‖ * ε) (𝓝[>] 0)
+      Tendsto (fun ε : ℝ ↦ ((δ : ℝ) + ε) * (‖z‖ + ε) + ‖f' x - A‖ * ε) (𝓝[>] 0)
         (𝓝 ((δ + 0) * (‖z‖ + 0) + ‖f' x - A‖ * 0)) :=
       Tendsto.mono_left (Continuous.tendsto (by fun_prop) 0) nhdsWithin_le_nhds
     simp only [add_zero, mul_zero] at this
@@ -308,7 +308,7 @@ private theorem exists_approx_constant (A : U →L[ℝ] V) {η : ℝ≥0} (hη :
           ((1 + η : ℝ≥0) : ℝ≥0∞) * μHE[finrank ℝ U] (g '' t))) := by
   by_cases hA : Injective A
   swap
-  · exact ⟨1, one_pos, fun h => absurd h hA⟩
+  · exact ⟨1, one_pos, fun h ↦ absurd h hA⟩
   obtain ⟨K, -, hK⟩ := (A : U →ₗ[ℝ] V).exists_antilipschitzWith (LinearMap.ker_eq_bot.2 hA)
   have hK' : AntilipschitzWith K A := hK
   set D := (A : U →ₗ[ℝ] V).normDet with hD_def
@@ -329,13 +329,13 @@ private theorem exists_approx_constant (A : U →L[ℝ] V) {η : ℝ≥0} (hη :
       1 < (1 + η) * (1 - δ * K) ^ finrank ℝ U ∧ (δ : ℝ) < ρ := by
     refine Eventually.and ?_ (Eventually.and ?_ (Eventually.and ?_ ?_))
     · refine Tendsto.eventually_lt_const (v := 1) (lt_add_of_pos_right 1 hη) ?_
-      have := (show Continuous fun δ : ℝ≥0 => (1 + δ * K) ^ finrank ℝ U by fun_prop).tendsto 0
+      have := (show Continuous fun δ : ℝ≥0 ↦ (1 + δ * K) ^ finrank ℝ U by fun_prop).tendsto 0
       simpa using this
     · refine Tendsto.eventually_lt_const (v := 0) one_pos ?_
-      have := (show Continuous fun δ : ℝ≥0 => δ * K by fun_prop).tendsto 0
+      have := (show Continuous fun δ : ℝ≥0 ↦ δ * K by fun_prop).tendsto 0
       simpa using this
     · refine Tendsto.eventually_const_lt (v := 1 + η) (lt_add_of_pos_right 1 hη) ?_
-      have := (show Continuous fun δ : ℝ≥0 => (1 + η) * (1 - δ * K) ^ finrank ℝ U by
+      have := (show Continuous fun δ : ℝ≥0 ↦ (1 + η) * (1 - δ * K) ^ finrank ℝ U by
         fun_prop).tendsto 0
       simpa using this
     · refine Tendsto.eventually_lt_const (v := 0) hρ ?_
@@ -343,7 +343,7 @@ private theorem exists_approx_constant (A : U →L[ℝ] V) {η : ℝ≥0} (hη :
       simpa using this
   obtain ⟨δ, ⟨hδ1, hδ2, hδ3, hδ4⟩, hδpos⟩ :=
     ((h2.filter_mono nhdsWithin_le_nhds).and self_mem_nhdsWithin).exists (f := 𝓝[>] 0)
-  refine ⟨δ, hδpos, fun _ => ⟨fun B hB => ?_, fun t g hg => ?_, fun t g hg => ?_⟩⟩
+  refine ⟨δ, hδpos, fun _ ↦ ⟨fun B hB ↦ ?_, fun t g hg ↦ ?_, fun t g hg ↦ ?_⟩⟩
   · obtain ⟨hB1, hB2⟩ := hρB (show dist B A < ρ by rw [dist_eq_norm]; linarith)
     have hc : ((1 + η : ℝ≥0) : ℝ≥0∞) = ENNReal.ofReal (1 + η) := by
       rw [← ENNReal.ofReal_coe_nnreal]
@@ -369,15 +369,15 @@ private theorem exists_approx_constant (A : U →L[ℝ] V) {η : ℝ≥0} (hη :
 /-- `a ≤ b` if `a ≤ (1 + η)² b` for every `η > 0`. -/
 private theorem le_of_forall_le_one_add_sq_mul {a b : ℝ≥0∞}
     (h : ∀ η : ℝ≥0, 0 < η → a ≤ ((1 + η : ℝ≥0) : ℝ≥0∞) ^ 2 * b) : a ≤ b := by
-  have h1 : Tendsto (fun η : ℝ≥0 => ((1 + η : ℝ≥0) : ℝ≥0∞) ^ 2) (𝓝 0) (𝓝 1) := by
-    have : Continuous fun η : ℝ≥0 => ((1 + η : ℝ≥0) : ℝ≥0∞) ^ 2 :=
+  have h1 : Tendsto (fun η : ℝ≥0 ↦ ((1 + η : ℝ≥0) : ℝ≥0∞) ^ 2) (𝓝 0) (𝓝 1) := by
+    have : Continuous fun η : ℝ≥0 ↦ ((1 + η : ℝ≥0) : ℝ≥0∞) ^ 2 :=
       (ENNReal.continuous_pow 2).comp
         (ENNReal.continuous_coe.comp (continuous_const.add continuous_id))
     simpa using this.tendsto 0
   have hT := (ENNReal.Tendsto.mul_const (b := b) h1 (Or.inl one_ne_zero)).mono_left
     (nhdsWithin_le_nhds (s := Ioi 0))
   rw [one_mul] at hT
-  exact ge_of_tendsto hT (eventually_nhdsWithin_of_forall fun η hη => h η hη)
+  exact ge_of_tendsto hT (eventually_nhdsWithin_of_forall fun η hη ↦ h η hη)
 
 /-- The area formula up to the factor `(1 + η)²`, upper bound. -/
 private theorem euclideanHausdorffMeasure_image_le_mul_lintegral (hs : MeasurableSet s)
@@ -387,11 +387,11 @@ private theorem euclideanHausdorffMeasure_image_le_mul_lintegral (hs : Measurabl
       ∫⁻ x in s, ENNReal.ofReal (f' x : U →ₗ[ℝ] V).normDet ∂μHE[finrank ℝ U] := by
   rcases s.eq_empty_or_nonempty with rfl | hs_ne
   · simp
-  choose δ hδpos hδ using fun A : U →L[ℝ] V => exists_approx_constant A hη
+  choose δ hδpos hδ using fun A : U →L[ℝ] V ↦ exists_approx_constant A hη
   obtain ⟨t, A, t_disj, t_meas, t_cover, ht, hA⟩ :=
     exists_partition_approximatesLinearOn_of_hasFDerivWithinAt f s f' hf' δ
-      fun A => (hδpos A).ne'
-  have hAinj : ∀ n, Injective (A n) := fun n => by
+      fun A ↦ (hδpos A).ne'
+  have hAinj : ∀ n, Injective (A n) := fun n ↦ by
     obtain ⟨y, hy, hAy⟩ := hA hs_ne n
     rw [hAy]
     exact hinj y hy
@@ -403,21 +403,21 @@ private theorem euclideanHausdorffMeasure_image_le_mul_lintegral (hs : Measurabl
     _ ≤ ∑' n, μHE[finrank ℝ U] (f '' (s ∩ t n)) := measure_iUnion_le _
     _ ≤ ∑' n, c * (ENNReal.ofReal (A n : U →ₗ[ℝ] V).normDet *
           μHE[finrank ℝ U] (s ∩ t n)) :=
-        ENNReal.tsum_le_tsum fun n => (hδ (A n) (hAinj n)).2.1 _ _ (ht n)
+        ENNReal.tsum_le_tsum fun n ↦ (hδ (A n) (hAinj n)).2.1 _ _ (ht n)
     _ = ∑' n, ∫⁻ _ in s ∩ t n, c * ENNReal.ofReal (A n : U →ₗ[ℝ] V).normDet
           ∂μHE[finrank ℝ U] := by
         simp only [setLIntegral_const, mul_assoc]
     _ ≤ ∑' n, ∫⁻ x in s ∩ t n, c ^ 2 * ENNReal.ofReal (f' x : U →ₗ[ℝ] V).normDet
           ∂μHE[finrank ℝ U] := by
-        refine ENNReal.tsum_le_tsum fun n => lintegral_mono_ae ?_
+        refine ENNReal.tsum_le_tsum fun n ↦ lintegral_mono_ae ?_
         filter_upwards [(ht n).ae_norm_fderiv_sub_le _ (hs.inter (t_meas n)) f'
-          fun x hx => (hf' x hx.1).mono inter_subset_left] with x hx
+          fun x hx ↦ (hf' x hx.1).mono inter_subset_left] with x hx
         have hB := ((hδ (A n) (hAinj n)).1 (f' x) (by exact_mod_cast hx)).1
         calc _ ≤ c * (c * ENNReal.ofReal (f' x : U →ₗ[ℝ] V).normDet) := by gcongr
           _ = _ := by ring
     _ = ∫⁻ x in s, c ^ 2 * ENNReal.ofReal (f' x : U →ₗ[ℝ] V).normDet ∂μHE[finrank ℝ U] := by
-        rw [← lintegral_iUnion (fun n => hs.inter (t_meas n))
-          (pairwise_disjoint_mono t_disj fun n => inter_subset_right), ← inter_iUnion,
+        rw [← lintegral_iUnion (fun n ↦ hs.inter (t_meas n))
+          (pairwise_disjoint_mono t_disj fun n ↦ inter_subset_right), ← inter_iUnion,
           inter_eq_self_of_subset_left t_cover]
     _ = _ := lintegral_const_mul' _ _ (ENNReal.pow_ne_top ENNReal.coe_ne_top)
 
@@ -429,11 +429,11 @@ private theorem lintegral_le_mul_euclideanHausdorffMeasure_image (hs : Measurabl
       ((1 + η : ℝ≥0) : ℝ≥0∞) ^ 2 * μHE[finrank ℝ U] (f '' s) := by
   rcases s.eq_empty_or_nonempty with rfl | hs_ne
   · simp
-  choose δ hδpos hδ using fun A : U →L[ℝ] V => exists_approx_constant A hη
+  choose δ hδpos hδ using fun A : U →L[ℝ] V ↦ exists_approx_constant A hη
   obtain ⟨t, A, t_disj, t_meas, t_cover, ht, hA⟩ :=
     exists_partition_approximatesLinearOn_of_hasFDerivWithinAt f s f' hf' δ
-      fun A => (hδpos A).ne'
-  have hAinj : ∀ n, Injective (A n) := fun n => by
+      fun A ↦ (hδpos A).ne'
+  have hAinj : ∀ n, Injective (A n) := fun n ↦ by
     obtain ⟨y, hy, hAy⟩ := hA hs_ne n
     rw [hAy]
     exact hinj y hy
@@ -445,18 +445,18 @@ private theorem lintegral_le_mul_euclideanHausdorffMeasure_image (hs : Measurabl
         = ∑' n, ∫⁻ x in s ∩ t n, ENNReal.ofReal (f' x : U →ₗ[ℝ] V).normDet
           ∂μHE[finrank ℝ U] := by
         conv_lhs => rw [s_eq]
-        exact lintegral_iUnion (fun n => hs.inter (t_meas n))
-          (pairwise_disjoint_mono t_disj fun n => inter_subset_right) _
+        exact lintegral_iUnion (fun n ↦ hs.inter (t_meas n))
+          (pairwise_disjoint_mono t_disj fun n ↦ inter_subset_right) _
     _ ≤ ∑' n, ∫⁻ _ in s ∩ t n, c * ENNReal.ofReal (A n : U →ₗ[ℝ] V).normDet
           ∂μHE[finrank ℝ U] := by
-        refine ENNReal.tsum_le_tsum fun n => lintegral_mono_ae ?_
+        refine ENNReal.tsum_le_tsum fun n ↦ lintegral_mono_ae ?_
         filter_upwards [(ht n).ae_norm_fderiv_sub_le _ (hs.inter (t_meas n)) f'
-          fun x hx => (hf' x hx.1).mono inter_subset_left] with x hx
+          fun x hx ↦ (hf' x hx.1).mono inter_subset_left] with x hx
         exact ((hδ (A n) (hAinj n)).1 (f' x) (by exact_mod_cast hx)).2
     _ = ∑' n, c * (ENNReal.ofReal (A n : U →ₗ[ℝ] V).normDet * μHE[finrank ℝ U] (s ∩ t n)) := by
         simp only [setLIntegral_const, mul_assoc]
     _ ≤ ∑' n, c * (c * μHE[finrank ℝ U] (f '' (s ∩ t n))) :=
-        ENNReal.tsum_le_tsum fun n =>
+        ENNReal.tsum_le_tsum fun n ↦
           mul_le_mul_right ((hδ (A n) (hAinj n)).2.2 _ _ (ht n)) _
     _ = c ^ 2 * ∑' n, μHE[finrank ℝ U] (f '' (s ∩ t n)) := by
         rw [← ENNReal.tsum_mul_left]
@@ -466,11 +466,11 @@ private theorem lintegral_le_mul_euclideanHausdorffMeasure_image (hs : Measurabl
     _ = _ := by
       congr 1
       conv_rhs => rw [s_eq, image_iUnion]
-      refine (measure_iUnion (fun i j hij => ?_) fun i => ?_).symm
+      refine (measure_iUnion (fun i j hij ↦ ?_) fun i ↦ ?_).symm
       · exact Disjoint.image (Disjoint.mono inter_subset_right inter_subset_right (t_disj hij)) hf
           inter_subset_left inter_subset_left
       · exact (hs.inter (t_meas i)).image_of_continuousOn_injOn
-          (fun x hx => ((hf' x hx.1).mono inter_subset_left).continuousWithinAt)
+          (fun x hx ↦ ((hf' x hx.1).mono inter_subset_left).continuousWithinAt)
           (hf.mono inter_subset_left)
 
 /-- **The area formula** for a map `f : U → V` between finite-dimensional real inner product
@@ -484,9 +484,9 @@ theorem lintegral_normDet_fderiv_eq_euclideanHausdorffMeasure_image (hs : Measur
     ∫⁻ x in s, ENNReal.ofReal (f' x : U →ₗ[ℝ] V).normDet ∂μHE[finrank ℝ U] =
       μHE[finrank ℝ U] (f '' s) :=
   le_antisymm
-    (le_of_forall_le_one_add_sq_mul fun _ hη =>
+    (le_of_forall_le_one_add_sq_mul fun _ hη ↦
       lintegral_le_mul_euclideanHausdorffMeasure_image hs hf' hinj hf hη)
-    (le_of_forall_le_one_add_sq_mul fun _ hη =>
+    (le_of_forall_le_one_add_sq_mul fun _ hη ↦
       euclideanHausdorffMeasure_image_le_mul_lintegral hs hf' hinj hη)
 
 /-- **The area formula, measure form**: under the hypotheses of the area formula, the
@@ -496,17 +496,17 @@ theorem map_withDensity_normDet_fderiv_eq (hs : MeasurableSet s)
     (hf' : ∀ x ∈ s, HasFDerivWithinAt f (f' x) s x) (hinj : ∀ x ∈ s, Injective (f' x))
     (hf : InjOn f s) :
     (((μHE[finrank ℝ U] : Measure U).restrict s).withDensity
-        fun x => ENNReal.ofReal (f' x : U →ₗ[ℝ] V).normDet).map f =
+        fun x ↦ ENNReal.ofReal (f' x : U →ₗ[ℝ] V).normDet).map f =
       (μHE[finrank ℝ U] : Measure V).restrict (f '' s) := by
   classical
-  have hfc : ContinuousOn f s := fun x hx => (hf' x hx).continuousWithinAt
+  have hfc : ContinuousOn f s := fun x hx ↦ (hf' x hx).continuousWithinAt
   have hu : Measurable (s.piecewise f 0) :=
     hfc.measurable_piecewise continuous_zero.continuousOn hs
-  have hfu : ∀ x ∈ s, s.piecewise f 0 x = f x := fun x hx => piecewise_eq_of_mem _ _ _ hx
+  have hfu : ∀ x ∈ s, s.piecewise f 0 x = f x := fun x hx ↦ piecewise_eq_of_mem _ _ _ hx
   have h'f : AEMeasurable f (((μHE[finrank ℝ U] : Measure U).restrict s).withDensity
-      fun x => ENNReal.ofReal (f' x : U →ₗ[ℝ] V).normDet) :=
+      fun x ↦ ENNReal.ofReal (f' x : U →ₗ[ℝ] V).normDet) :=
     ⟨s.piecewise f 0, hu, (withDensity_absolutelyContinuous _ _).ae_le
-      (ae_restrict_of_forall_mem hs fun x hx => (hfu x hx).symm)⟩
+      (ae_restrict_of_forall_mem hs fun x hx ↦ (hfu x hx).symm)⟩
   ext t ht
   have hpre : MeasurableSet (f ⁻¹' t ∩ s) := by
     have : f ⁻¹' t ∩ s = s.piecewise f 0 ⁻¹' t ∩ s := by
@@ -518,7 +518,7 @@ theorem map_withDensity_normDet_fderiv_eq (hs : MeasurableSet s)
     exact (hu ht).inter hs
   rw [map_apply_of_aemeasurable h'f ht, restrict_apply ht, withDensity_apply',
     Measure.restrict_restrict' hs, lintegral_normDet_fderiv_eq_euclideanHausdorffMeasure_image
-      hpre (fun x hx => (hf' x hx.2).mono inter_subset_right) (fun x hx => hinj x hx.2)
+      hpre (fun x hx ↦ (hf' x hx.2).mono inter_subset_right) (fun x hx ↦ hinj x hx.2)
       (hf.mono inter_subset_right), image_preimage_inter]
 
 end AreaFormula
@@ -541,15 +541,15 @@ private theorem sq_normDet_subtypeL_add_smulRight (hv : ℓ v = 1)
         LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) →ₗ[ℝ] E).normDet ^ 2 =
       (1 + ⟪(((InnerProductSpace.toDual ℝ (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ))).symm L :
         LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) : E), v⟫) ^ 2 + ‖L‖ ^ 2 / ‖ℓ‖ ^ 2 := by
-  have hℓ : ℓ ≠ 0 := fun h => by simp [h] at hv
+  have hℓ : ℓ ≠ 0 := fun h ↦ by simp [h] at hv
   have hℓn : 0 < ‖ℓ‖ := norm_pos_iff.2 hℓ
   -- the Riesz vectors of `L` (in `ker ℓ`) and of `ℓ` (in `E`)
   set a : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) :=
     (InnerProductSpace.toDual ℝ (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ))).symm L
   set ℓs : E := (InnerProductSpace.toDual ℝ E).symm ℓ
   have ha : ∀ h : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ), L h = ⟪(a : E), h⟫ :=
-    fun h => (InnerProductSpace.toDual_symm_apply).symm
-  have hℓs : ∀ x : E, ℓ x = ⟪ℓs, x⟫ := fun x => (InnerProductSpace.toDual_symm_apply).symm
+    fun h ↦ (InnerProductSpace.toDual_symm_apply).symm
+  have hℓs : ∀ x : E, ℓ x = ⟪ℓs, x⟫ := fun x ↦ (InnerProductSpace.toDual_symm_apply).symm
   have hℓsn : ‖ℓs‖ = ‖ℓ‖ := (InnerProductSpace.toDual ℝ E).symm.norm_map ℓ
   have haℓs : ⟪(a : E), ℓs⟫ = 0 := by rw [real_inner_comm, ← hℓs]; exact a.2
   -- `v = y + ‖ℓ‖⁻² ℓs` with `y ∈ ker ℓ`
@@ -580,12 +580,12 @@ private theorem sq_normDet_subtypeL_add_smulRight (hv : ℓ v = 1)
       ∑ j, ⟪(b j : E), x⟫ * ⟪(b j : E), z⟫ = ⟪(x : E), z⟫ := by
     intro x z
     rw [← Submodule.coe_inner, ← b.sum_inner_mul_inner x z]
-    exact Finset.sum_congr rfl fun j _ => by rw [Submodule.coe_inner, Submodule.coe_inner,
+    exact Finset.sum_congr rfl fun j _ ↦ by rw [Submodule.coe_inner, Submodule.coe_inner,
       real_inner_comm (b j : E) (x : E)]
-  set X : Matrix (Fin d) (Fin 2) ℝ := Matrix.of fun i k => ![⟪(b i : E), a⟫, ⟪(b i : E), y⟫] k
+  set X : Matrix (Fin d) (Fin 2) ℝ := Matrix.of fun i k ↦ ![⟪(b i : E), a⟫, ⟪(b i : E), y⟫] k
   set Y : Matrix (Fin 2) (Fin d) ℝ :=
-    Matrix.of fun k j => ![‖v‖ ^ 2 * ⟪(b j : E), a⟫ + ⟪(b j : E), y⟫, ⟪(b j : E), a⟫] k
-  have hgram : Matrix.gram ℝ (fun i => (((LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)).subtypeL +
+    Matrix.of fun k j ↦ ![‖v‖ ^ 2 * ⟪(b j : E), a⟫ + ⟪(b j : E), y⟫, ⟪(b j : E), a⟫] k
+  have hgram : Matrix.gram ℝ (fun i ↦ (((LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)).subtypeL +
       L.smulRight v : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) →L[ℝ] E) :
         LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) →ₗ[ℝ] E) (b i)) = 1 + X * Y := by
     ext i j
@@ -644,14 +644,14 @@ theorem normDet_subtypeL_add_smulRight (hv : ℓ v = 1)
         LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) →L[ℝ] E) :
         LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) →ₗ[ℝ] E).normDet =
       ‖L ∘L kerProjAlong ℓ hv - ℓ‖ / ‖ℓ‖ := by
-  have hℓ : ℓ ≠ 0 := fun h => by simp [h] at hv
+  have hℓ : ℓ ≠ 0 := fun h ↦ by simp [h] at hv
   have hℓn : 0 < ‖ℓ‖ := norm_pos_iff.2 hℓ
   set a : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) :=
     (InnerProductSpace.toDual ℝ (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ))).symm L
   set ℓs : E := (InnerProductSpace.toDual ℝ E).symm ℓ
   have ha : ∀ h : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ), L h = ⟪(a : E), h⟫ :=
-    fun h => (InnerProductSpace.toDual_symm_apply).symm
-  have hℓs : ∀ x : E, ℓ x = ⟪ℓs, x⟫ := fun x => (InnerProductSpace.toDual_symm_apply).symm
+    fun h ↦ (InnerProductSpace.toDual_symm_apply).symm
+  have hℓs : ∀ x : E, ℓ x = ⟪ℓs, x⟫ := fun x ↦ (InnerProductSpace.toDual_symm_apply).symm
   have hℓsn : ‖ℓs‖ = ‖ℓ‖ := (InnerProductSpace.toDual ℝ E).symm.norm_map ℓ
   have haℓs : ⟪(a : E), ℓs⟫ = 0 := by rw [real_inner_comm, ← hℓs]; exact a.2
   -- `ψ = L ∘ π - ℓ` is the functional of `a - (1 + ⟪a, v⟫) ℓs`
@@ -712,13 +712,13 @@ theorem hasFDerivWithinAt_graphAlong {g' : LinearMap.ker (ℓ : E →ₗ[ℝ] �
 
 /-- The graph map is injective: `π ∘ graphAlong = id`. -/
 theorem injective_graphAlong (hv : ℓ v = 1) : Injective (graphAlong ℓ v g) :=
-  fun y y' h => by simpa using congrArg (kerProjAlong ℓ hv) h
+  fun y y' h ↦ by simpa using congrArg (kerProjAlong ℓ hv) h
 
 /-- The derivative `h ↦ h + L h • v` of a graph map is injective. -/
 theorem injective_subtypeL_add_smulRight (hv : ℓ v = 1)
     (L : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) →L[ℝ] ℝ) :
     Injective ((LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)).subtypeL + L.smulRight v) :=
-  fun h h' e => by simpa using congrArg (kerProjAlong ℓ hv) e
+  fun h h' e ↦ by simpa using congrArg (kerProjAlong ℓ hv) e
 
 /-- The graph map of a continuous function is a measurable embedding. -/
 theorem measurableEmbedding_graphAlong [MeasurableSpace E] [BorelSpace E] (hv : ℓ v = 1)
@@ -733,15 +733,15 @@ theorem measurableEmbedding_graphAlong [MeasurableSpace E] [BorelSpace E] (hv : 
       refine ⟨kerProjAlong ℓ hv x, ?_⟩
       rw [graphAlong_apply, show g (kerProjAlong ℓ hv x) = ℓ x from hx, coe_kerProjAlong_add_smul]
   refine MeasurableEmbedding.of_measurable_inverse (continuous_graphAlong hg).measurable ?_
-    (kerProjAlong ℓ hv).continuous.measurable fun y => kerProjAlong_graphAlong hv y
+    (kerProjAlong ℓ hv).continuous.measurable fun y ↦ kerProjAlong_graphAlong hv y
   rw [hr]
   exact (isClosed_eq (hg.comp (kerProjAlong ℓ hv).continuous) ℓ.continuous).measurableSet
 
 /-- The Jacobian `y ↦ ‖Dg(y) ∘ π - ℓ‖ / ‖ℓ‖` of a chart is measurable. -/
 theorem GraphChart.measurable_jacobian [MeasurableSpace E] [BorelSpace E]
     {R : ∀ H : Submodule ℝ E, (H → ℝ) → Prop} {Ω : Set E} (c : GraphChart R Ω) :
-    Measurable fun y => ‖fderiv ℝ c.g y ∘L kerProjAlong c.ℓ c.hv - c.ℓ‖ / ‖c.ℓ‖ := by
-  have hF : Continuous fun L : LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ) →L[ℝ] ℝ =>
+    Measurable fun y ↦ ‖fderiv ℝ c.g y ∘L kerProjAlong c.ℓ c.hv - c.ℓ‖ / ‖c.ℓ‖ := by
+  have hF : Continuous fun L : LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ) →L[ℝ] ℝ ↦
       ‖L ∘L kerProjAlong c.ℓ c.hv - c.ℓ‖ / ‖c.ℓ‖ := by
     fun_prop
   exact hF.measurable.comp (measurable_fderiv ℝ c.g)
@@ -768,8 +768,8 @@ theorem euclideanHausdorffMeasure_image_graphAlong (hv : ℓ v = 1)
       ∫⁻ y in A, ENNReal.ofReal (‖g' y ∘L kerProjAlong ℓ hv - ℓ‖ / ‖ℓ‖)
         ∂μHE[finrank ℝ E - 1] := by
   rw [← finrank_ker_eq hv, ← lintegral_normDet_fderiv_eq_euclideanHausdorffMeasure_image hA
-    (fun y hy => hasFDerivWithinAt_graphAlong (hg y hy))
-    (fun y _ => injective_subtypeL_add_smulRight hv _) (injective_graphAlong hv).injOn]
+    (fun y hy ↦ hasFDerivWithinAt_graphAlong (hg y hy))
+    (fun y _ ↦ injective_subtypeL_add_smulRight hv _) (injective_graphAlong hv).injOn]
   simp only [normDet_subtypeL_add_smulRight hv]
 
 end Graph
@@ -790,7 +790,7 @@ theorem GraphChart.boundaryMeasure_restrict_cylinder_eq (c : GraphChart R Ω) {�
     (hg : ∀ y ∈ ball (kerProjAlong c.ℓ c.hv c.center) ρ, DifferentiableAt ℝ c.g y) :
     (boundaryMeasure Ω).restrict (c.cylinder ρ η) =
       (((μHE[finrank ℝ E - 1] : Measure (LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ))).restrict
-        (ball (kerProjAlong c.ℓ c.hv c.center) ρ)).withDensity fun y =>
+        (ball (kerProjAlong c.ℓ c.hv c.center) ρ)).withDensity fun y ↦
           ENNReal.ofReal (‖fderiv ℝ c.g y ∘L kerProjAlong c.ℓ c.hv - c.ℓ‖ / ‖c.ℓ‖)).map
         (graphAlong c.ℓ c.v c.g) := by
   have hΦ := (continuous_graphAlong (ℓ := c.ℓ) (v := c.v) c.continuous_g).measurable
@@ -801,7 +801,7 @@ theorem GraphChart.boundaryMeasure_restrict_cylinder_eq (c : GraphChart R Ω) {�
       rw [inter_assoc, inter_comm (c.cylinder ρ η), ← inter_assoc],
     c.inter_frontier_inter_cylinder_eq_image A hρ hη0 hη]
   exact euclideanHausdorffMeasure_image_graphAlong c.hv ((hΦ hA).inter measurableSet_ball)
-    fun y hy => (hg y hy.2).hasFDerivAt.hasFDerivWithinAt
+    fun y hy ↦ (hg y hy.2).hasFDerivAt.hasFDerivWithinAt
 
 /-- **Integrals over the boundary in a chart** (area formula, lower integral form):
 `∫_{∂Ω ∩ cylinder} f dσ = ∫_{ball} f (Φ y) J y dν(y)` for every `f ≥ 0`, with `Φ` the graph
@@ -818,7 +818,7 @@ theorem GraphChart.setLIntegral_boundaryMeasure_cylinder (c : GraphChart R Ω) {
     (measurableEmbedding_graphAlong c.hv c.continuous_g).lintegral_map]
   exact lintegral_withDensity_eq_lintegral_mul_non_measurable _
     (ENNReal.measurable_ofReal.comp c.measurable_jacobian)
-    (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top) _
+    (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top) _
 
 /-- **Integrals over the boundary in a chart** (area formula, Bochner form):
 `∫_{∂Ω ∩ cylinder} F dσ = ∫_{ball} J y • F (Φ y) dν(y)` for every `F : E → G`, with `Φ` the
@@ -835,7 +835,7 @@ theorem GraphChart.setIntegral_boundaryMeasure_cylinder (c : GraphChart R Ω) {�
     (measurableEmbedding_graphAlong c.hv c.continuous_g).integral_map]
   refine (integral_withDensity_eq_integral_smul
     (measurable_real_toNNReal.comp c.measurable_jacobian) _).trans
-    (integral_congr_ae (Eventually.of_forall fun y => ?_))
+    (integral_congr_ae (Eventually.of_forall fun y ↦ ?_))
   simp only [comp_apply, NNReal.smul_def,
     Real.coe_toNNReal _ (div_nonneg (norm_nonneg _) (norm_nonneg _))]
 

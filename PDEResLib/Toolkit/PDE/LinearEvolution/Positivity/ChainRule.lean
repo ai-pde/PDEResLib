@@ -58,7 +58,7 @@ theorem abs_intervalIntegral_sub_mul_le {f : ℝ → ℝ} {y z c ε : ℝ} (hyz 
       smul_eq_mul]
   rw [e, ← Real.norm_eq_abs]
   have := intervalIntegral.norm_integral_le_of_norm_le_const (a := y) (b := z) (C := ε)
-    (f := fun s => f s - c) fun s hs => by
+    (f := fun s ↦ f s - c) fun s hs ↦ by
       rw [uIoc_of_le hyz] at hs
       exact (Real.norm_eq_abs _).trans_le (hb s (Ioc_subset_Icc_self hs))
   rwa [abs_of_nonneg (sub_nonneg.2 hyz)] at this
@@ -77,12 +77,12 @@ private theorem abs_inv_mul_sub_lt {I c h ε : ℝ} (hh : 0 < h) (hε : 0 < ε)
 `h⁻¹ ∫_{x−h}^x f → f(x)` as `h → 0⁺`. -/
 theorem tendsto_average_sub_left {f : ℝ → ℝ} {a b x : ℝ} (hf : ContinuousOn f (Icc a b))
     (hx : x ∈ Ioc a b) :
-    Tendsto (fun h => h⁻¹ * ∫ s in (x - h)..x, f s) (𝓝[>] 0) (𝓝 (f x)) := by
+    Tendsto (fun h ↦ h⁻¹ * ∫ s in (x - h)..x, f s) (𝓝[>] 0) (𝓝 (f x)) := by
   rw [Metric.tendsto_nhdsWithin_nhds]
   intro ε hε
   obtain ⟨δ, hδ, hfδ⟩ := Metric.continuousWithinAt_iff.1 (hf x (Ioc_subset_Icc_self hx)) (ε / 2)
     (half_pos hε)
-  refine ⟨min δ (x - a), lt_min hδ (sub_pos.2 hx.1), fun {h} hh hhd => ?_⟩
+  refine ⟨min δ (x - a), lt_min hδ (sub_pos.2 hx.1), fun {h} hh hhd ↦ ?_⟩
   have hh0 : 0 < h := hh
   rw [Real.dist_eq, sub_zero, abs_of_pos hh0] at hhd
   have h1 := min_le_left δ (x - a)
@@ -91,7 +91,7 @@ theorem tendsto_average_sub_left {f : ℝ → ℝ} {a b x : ℝ} (hf : Continuou
   have hI : IntervalIntegrable f volume (x - h) x :=
     (hf.mono (by rwa [uIcc_of_le (by linarith)])).intervalIntegrable
   have key := abs_intervalIntegral_sub_mul_le (c := f x) (ε := ε / 2) (by linarith) hI
-    fun s hs => by
+    fun s hs ↦ by
       have := hfδ (hsub hs) (by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hs.1, hs.2])
       rw [Real.dist_eq] at this
       exact this.le
@@ -102,12 +102,12 @@ theorem tendsto_average_sub_left {f : ℝ → ℝ} {a b x : ℝ} (hf : Continuou
 `h⁻¹ ∫_x^{x+h} f → f(x)` as `h → 0⁺`. -/
 theorem tendsto_average_add_right {f : ℝ → ℝ} {a b x : ℝ} (hf : ContinuousOn f (Icc a b))
     (hx : x ∈ Ico a b) :
-    Tendsto (fun h => h⁻¹ * ∫ s in x..(x + h), f s) (𝓝[>] 0) (𝓝 (f x)) := by
+    Tendsto (fun h ↦ h⁻¹ * ∫ s in x..(x + h), f s) (𝓝[>] 0) (𝓝 (f x)) := by
   rw [Metric.tendsto_nhdsWithin_nhds]
   intro ε hε
   obtain ⟨δ, hδ, hfδ⟩ := Metric.continuousWithinAt_iff.1 (hf x (Ico_subset_Icc_self hx)) (ε / 2)
     (half_pos hε)
-  refine ⟨min δ (b - x), lt_min hδ (sub_pos.2 hx.2), fun {h} hh hhd => ?_⟩
+  refine ⟨min δ (b - x), lt_min hδ (sub_pos.2 hx.2), fun {h} hh hhd ↦ ?_⟩
   have hh0 : 0 < h := hh
   rw [Real.dist_eq, sub_zero, abs_of_pos hh0] at hhd
   have h1 := min_le_left δ (b - x)
@@ -116,7 +116,7 @@ theorem tendsto_average_add_right {f : ℝ → ℝ} {a b x : ℝ} (hf : Continuo
   have hI : IntervalIntegrable f volume x (x + h) :=
     (hf.mono (by rwa [uIcc_of_le (by linarith)])).intervalIntegrable
   have key := abs_intervalIntegral_sub_mul_le (c := f x) (ε := ε / 2) (by linarith) hI
-    fun s hs => by
+    fun s hs ↦ by
       have := hfδ (hsub hs) (by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hs.1, hs.2])
       rw [Real.dist_eq] at this
       exact this.le
@@ -131,7 +131,7 @@ section Steklov
 
 /-- The kernel `h⁻¹ 𝟙_{[0, h]}` of the backward Steklov average. -/
 private def steklovKernel (h : ℝ) : ℝ → ℝ :=
-  (Icc 0 h).indicator fun _ => h⁻¹
+  (Icc 0 h).indicator fun _ ↦ h⁻¹
 
 private theorem integrable_steklovKernel (h : ℝ) : Integrable (steklovKernel h) :=
   (integrableOn_const (C := h⁻¹) (s := Icc 0 h) (μ := volume)
@@ -143,7 +143,7 @@ private theorem integral_steklovKernel {h : ℝ} (hh : 0 < h) : ∫ s, steklovKe
 
 private theorem support_steklovKernel_subset (h : ℝ) :
     Function.support (steklovKernel h) ⊆ Metric.closedBall 0 h := by
-  refine Set.support_indicator_subset.trans fun s hs => ?_
+  refine Set.support_indicator_subset.trans fun s hs ↦ ?_
   rw [Real.closedBall_eq_Icc]
   exact ⟨by linarith [hs.1, hs.2], by linarith [hs.2]⟩
 
@@ -151,12 +151,12 @@ private theorem support_steklovKernel_subset (h : ℝ) :
 `Kₕ = h⁻¹ 𝟙_{[0, h]}`. -/
 private theorem tendsto_eLpNorm_steklov_sub {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     [CompleteSpace G] {p : ℝ≥0∞} (hp : 1 ≤ p) (hp' : p ≠ ⊤) {g : ℝ → G} (hg : MemLp g p volume) :
-    Tendsto (fun h => eLpNorm (steklovKernel h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] g - g) p
+    Tendsto (fun h ↦ eLpNorm (steklovKernel h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] g - g) p
       volume) (𝓝[>] 0) (𝓝 0) := by
   refine tendsto_eLpNorm_convolution_sub_of_support_subset (r := id)
     (Eventually.of_forall integrable_steklovKernel)
-    (Eventually.of_forall fun h => Eventually.of_forall fun s => ?_)
-    (eventually_mem_nhdsWithin.mono fun h hh => integral_steklovKernel hh)
+    (Eventually.of_forall fun h ↦ Eventually.of_forall fun s ↦ ?_)
+    (eventually_mem_nhdsWithin.mono fun h hh ↦ integral_steklovKernel hh)
     (Eventually.of_forall support_steklovKernel_subset)
     (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id) hp hp' hg
   simp only [steklovKernel, Pi.zero_apply]
@@ -181,13 +181,13 @@ namespace MemW
 theorem inner_continuousRep_sub_eq [p.HolderConjugate q] (hab : a < b) (h : G.MemW a b p q u w)
     (v : V) {s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) :
     ⟪G.continuousRep a b u t - G.continuousRep a b u s, G.ι v⟫ = ∫ τ in s..t, w τ v := by
-  have hc : G.MemW a b p q (fun _ => v) 0 := by
+  have hc : G.MemW a b p q (fun _ ↦ v) 0 := by
     refine ⟨memLp_const v, MemLp.zero (ε := StrongDual ℝ V), ?_⟩
     exact (hasWeakLineDeriv_of_contDiffOn contDiffOn_const 1).congr_ae EventuallyEq.rfl
-      (Eventually.of_forall fun τ => by simp)
+      (Eventually.of_forall fun τ ↦ by simp)
   have e := h.inner_continuousRep_eq hab hc hs ht
-  have hrep : ∀ τ ∈ Icc a b, G.continuousRep a b (fun _ => v) τ = G.ι v := fun τ hτ =>
-    G.eqOn_continuousRep hab continuousOn_const (Eventually.of_forall fun _ => rfl) hτ
+  have hrep : ∀ τ ∈ Icc a b, G.continuousRep a b (fun _ ↦ v) τ = G.ι v := fun τ hτ ↦
+    G.eqOn_continuousRep hab continuousOn_const (Eventually.of_forall fun _ ↦ rfl) hτ
   rw [hrep t ht, hrep s hs] at e
   simp only [Pi.zero_apply, zero_apply, add_zero] at e
   rw [inner_sub_left, e]
@@ -210,23 +210,23 @@ theorem le_add_two_mul_integral_of_subgradient (hab : a < b) (h : G.MemW a b 2 2
   · subst hta; simp
   set μ : Measure ℝ := volume.restrict (Ioo a b) with hμ
   set ũ := G.continuousRep a b u
-  set f : ℝ → ℝ := fun τ => Φ (ũ τ) with hfdef
+  set f : ℝ → ℝ := fun τ ↦ Φ (ũ τ) with hfdef
   have hc := h.continuousOn_continuousRep hab
   have hae := h.continuousRep_ae_eq hab
   have hf : ContinuousOn f (Icc a b) := hΦ.comp_continuousOn hc
-  have hfi : ∀ x ∈ Icc a b, ∀ y ∈ Icc a b, IntervalIntegrable f volume x y := fun x hx y hy =>
+  have hfi : ∀ x ∈ Icc a b, ∀ y ∈ Icc a b, IntervalIntegrable f volume x y := fun x hx y hy ↦
     (hf.mono (uIcc_subset_Icc hx hy)).intervalIntegrable
-  set z : ℝ → V := fun τ => N (u τ) with hzdef
+  set z : ℝ → V := fun τ ↦ N (u τ) with hzdef
   have hz : MemLp z 2 μ := MemLp.of_le_mul h.memLp (hN.comp_aestronglyMeasurable h.memLp.aestronglyMeasurable)
-    (Eventually.of_forall fun τ => hNC (u τ))
+    (Eventually.of_forall fun τ ↦ hNC (u τ))
   -- pairings with `z` are integrable on `(a, b)`
   have hpair : ∀ {F : ℝ → StrongDual ℝ V}, MemLp F 2 μ →
-      IntegrableOn (fun τ => F τ (z τ)) (Ioo a b) :=
-    fun {F} hF => (hF.norm.integrable_mul hz.norm).mono'
+      IntegrableOn (fun τ ↦ F τ (z τ)) (Ioo a b) :=
+    fun {F} hF ↦ (hF.norm.integrable_mul hz.norm).mono'
       ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ hF.aestronglyMeasurable hz.aestronglyMeasurable)
-      (Eventually.of_forall fun τ => (F _).le_opNorm _)
+      (Eventually.of_forall fun τ ↦ (F _).le_opNorm _)
   have hii : ∀ {φ : ℝ → ℝ}, IntegrableOn φ (Ioo a b) → ∀ x ∈ Icc a b, ∀ y ∈ Icc a b,
-      IntervalIntegrable φ volume x y := fun hφ x hx y hy => by
+      IntervalIntegrable φ volume x y := fun hφ x hx y hy ↦ by
     refine (IntegrableOn.mono_set ?_ (uIcc_subset_Icc hx hy)).intervalIntegrable
     rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Icc]
     exact hφ
@@ -234,30 +234,30 @@ theorem le_add_two_mul_integral_of_subgradient (hab : a < b) (h : G.MemW a b 2 2
   set g : ℝ → StrongDual ℝ V := (Ioo a b).indicator w with hgdef
   have hg : MemLp g 2 volume :=
     (memLp_indicator_iff_restrict (ε := StrongDual ℝ V) measurableSet_Ioo.nullMeasurableSet).2 h.memLp_deriv
-  set S : ℝ → ℝ → StrongDual ℝ V := fun ε =>
+  set S : ℝ → ℝ → StrongDual ℝ V := fun ε ↦
     steklovKernel ε ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] g with hSdef
-  have hS : ∀ ε, MemLp (S ε) 2 volume := fun ε =>
+  have hS : ∀ ε, MemLp (S ε) 2 volume := fun ε ↦
     memLp_convolution_lsmul (integrable_steklovKernel ε) hg one_le_two
   have hSv : ∀ ε, 0 < ε → ∀ᵐ τ, τ ∈ Ioo (a + ε) b → ∀ v,
       S ε τ v = ε⁻¹ * ∫ σ in (τ - ε)..τ, w σ v := by
     intro ε hε
     filter_upwards [ae_convolutionExistsAt_lsmul (integrable_steklovKernel ε) hg one_le_two]
       with τ hτ hτI v
-    have hint : Integrable (fun s => steklovKernel ε s • g (τ - s)) := hτ
+    have hint : Integrable (fun s ↦ steklovKernel ε s • g (τ - s)) := hτ
     rw [hSdef]
     simp only
     rw [convolution_lsmul, ContinuousLinearMap.integral_apply hint]
-    have e1 : (fun s => (steklovKernel ε s • g (τ - s)) v) =
-        (Icc 0 ε).indicator (fun s => ε⁻¹ * g (τ - s) v) := by
+    have e1 : (fun s ↦ (steklovKernel ε s • g (τ - s)) v) =
+        (Icc 0 ε).indicator (fun s ↦ ε⁻¹ * g (τ - s) v) := by
       funext s
       by_cases hs : s ∈ Icc 0 ε
       · simp [steklovKernel, indicator_of_mem hs]
       · simp [steklovKernel, indicator_of_notMem hs]
     rw [e1, integral_indicator measurableSet_Icc, integral_Icc_eq_integral_Ioc,
       ← intervalIntegral.integral_of_le hε.le, intervalIntegral.integral_const_mul,
-      intervalIntegral.integral_comp_sub_left (fun σ => g σ v), sub_zero]
+      intervalIntegral.integral_comp_sub_left (fun σ ↦ g σ v), sub_zero]
     congr 1
-    refine intervalIntegral.integral_congr fun σ hσ => ?_
+    refine intervalIntegral.integral_congr fun σ hσ ↦ ?_
     rw [uIcc_of_le (by linarith)] at hσ
     have hσI : σ ∈ Ioo a b := ⟨by linarith [hσ.1, hτI.1], by linarith [hσ.2, hτI.2]⟩
     simp only [hgdef, indicator_of_mem hσI]
@@ -269,11 +269,11 @@ theorem le_add_two_mul_integral_of_subgradient (hab : a < b) (h : G.MemW a b 2 2
     have hε0 := hε.1
     have hεt : a + ε < t := by linarith [hε.2]
     have hm : Icc (a + ε) t ⊆ Icc a b := Icc_subset_Icc (by linarith) ht.2
-    have hSz : IntegrableOn (fun τ => S ε τ (z τ)) (Ioo a b) := hpair ((hS ε).restrict _)
-    have hshift : IntervalIntegrable (fun τ => f (τ - ε)) volume (a + ε) t := by
+    have hSz : IntegrableOn (fun τ ↦ S ε τ (z τ)) (Ioo a b) := hpair ((hS ε).restrict _)
+    have hshift : IntervalIntegrable (fun τ ↦ f (τ - ε)) volume (a + ε) t := by
       refine ContinuousOn.intervalIntegrable ?_
       rw [uIcc_of_le hεt.le]
-      refine hf.comp (continuousOn_id.sub continuousOn_const) fun τ hτ => ?_
+      refine hf.comp (continuousOn_id.sub continuousOn_const) fun τ hτ ↦ ?_
       exact ⟨by linarith [hτ.1], by linarith [hτ.2, ht.2]⟩
     have hmono : ∫ τ in (a + ε)..t, (f τ - f (τ - ε)) ≤
         ∫ τ in (a + ε)..t, 2 * ε * S ε τ (z τ) := by
@@ -316,18 +316,18 @@ theorem le_add_two_mul_integral_of_subgradient (hab : a < b) (h : G.MemW a b 2 2
           mul_le_mul_of_nonneg_left key (inv_nonneg.2 hε0.le)
       _ = _ := by field_simp
   /- Step 2: `∫_{a+ε}^t ⟨Sε, z⟩ → ∫_a^t ⟨w, z⟩` as `ε → 0⁺`. -/
-  have hwz : IntegrableOn (fun τ => w τ (z τ)) (Ioo a b) := hpair h.memLp_deriv
+  have hwz : IntegrableOn (fun τ ↦ w τ (z τ)) (Ioo a b) := hpair h.memLp_deriv
   set Z : ℝ := (eLpNorm z 2 μ).toReal
-  have hlim : Tendsto (fun ε => ∫ τ in (a + ε)..t, S ε τ (z τ)) (𝓝[>] 0)
+  have hlim : Tendsto (fun ε ↦ ∫ τ in (a + ε)..t, S ε τ (z τ)) (𝓝[>] 0)
       (𝓝 (∫ τ in a..t, w τ (z τ))) := by
-    set Ψ : ℝ → ℝ := fun y => ∫ τ in a..y, w τ (z τ)
-    have hΨ : Tendsto (fun ε => Ψ (a + ε)) (𝓝[>] 0) (𝓝 0) := by
+    set Ψ : ℝ → ℝ := fun y ↦ ∫ τ in a..y, w τ (z τ)
+    have hΨ : Tendsto (fun ε ↦ Ψ (a + ε)) (𝓝[>] 0) (𝓝 0) := by
       have hcont : ContinuousOn Ψ (Icc a b) := by
         have := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := a) (b := b)
-          (f := fun τ => w τ (z τ))
+          (f := fun τ ↦ w τ (z τ))
           (by rw [uIcc_of_le hab.le, IntegrableOn, ← restrict_Ioo_eq_restrict_Icc]; exact hwz)
         rwa [uIcc_of_le hab.le] at this
-      have h1 : Tendsto (fun ε => a + ε) (𝓝[>] 0) (𝓝[Icc a b] a) := by
+      have h1 : Tendsto (fun ε ↦ a + ε) (𝓝[>] 0) (𝓝[Icc a b] a) := by
         refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
         · simpa using (tendsto_const_nhds (x := a)).add
             (tendsto_nhdsWithin_of_tendsto_nhds (tendsto_id (x := 𝓝 (0 : ℝ))))
@@ -335,18 +335,18 @@ theorem le_add_two_mul_integral_of_subgradient (hab : a < b) (h : G.MemW a b 2 2
           exact ⟨by linarith [hε.1], by linarith [hε.2]⟩
       have := (hcont a ⟨le_rfl, hab.le⟩).tendsto.comp h1
       simpa [Ψ, Function.comp_def] using this
-    have hD : Tendsto (fun ε => (eLpNorm (S ε - g) 2 volume).toReal * Z) (𝓝[>] 0) (𝓝 0) := by
+    have hD : Tendsto (fun ε ↦ (eLpNorm (S ε - g) 2 volume).toReal * Z) (𝓝[>] 0) (𝓝 0) := by
       have := ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp
         (tendsto_eLpNorm_steklov_sub one_le_two ENNReal.ofNat_ne_top hg)).mul_const Z
       simpa using this
     rw [tendsto_iff_norm_sub_tendsto_zero]
-    refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_
+    refine squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_
       (by simpa using hD.add hΨ.abs)
     filter_upwards [Ioo_mem_nhdsGT (sub_pos.2 hta)] with ε hε
     have hεt : a + ε < t := by linarith [hε.2]
     have haε : a + ε ∈ Icc a b := ⟨by linarith [hε.1], by linarith [ht.2]⟩
     have ha : a ∈ Icc a b := ⟨le_rfl, hab.le⟩
-    have hSz : IntegrableOn (fun τ => S ε τ (z τ)) (Ioo a b) := hpair ((hS ε).restrict _)
+    have hSz : IntegrableOn (fun τ ↦ S ε τ (z τ)) (Ioo a b) := hpair ((hS ε).restrict _)
     have hsplit := intervalIntegral.integral_add_adjacent_intervals (hii hwz a ha _ haε)
       (hii hwz _ haε t ht)
     have hdiff : (∫ τ in (a + ε)..t, S ε τ (z τ)) - ∫ τ in a..t, w τ (z τ) =

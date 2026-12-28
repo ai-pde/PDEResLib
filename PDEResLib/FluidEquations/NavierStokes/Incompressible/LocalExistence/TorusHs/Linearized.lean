@@ -71,9 +71,9 @@ private theorem incl_of_eq {t t' : ℝ} (e : t = t') (h : t ≤ t') (x : VectorF
       ∀ y : VectorField d t', ⟪(VectorField.inclusion h x : VectorField d t), VectorField.inclusion
           h y⟫_ℂ = ⟪x, y⟫_ℂ := by
   subst e
-  have hid : ∀ z : VectorField d t, VectorField.inclusion h z = z := fun z => ext_coeff fun i k =>
+  have hid : ∀ z : VectorField d t, VectorField.inclusion h z = z := fun z ↦ ext_coeff fun i k ↦
       coeff_inclusion h z i k
-  exact ⟨by rw [hid], fun y => by rw [hid, hid]⟩
+  exact ⟨by rw [hid], fun y ↦ by rw [hid, hid]⟩
 
 private theorem viscForm_apply (u w : Solenoidal d (s + 1)) :
     viscForm d s u w = ∑ j, (⟪partialDeriv (s := s + 1) j (u : VectorField d (s + 1)),
@@ -99,7 +99,7 @@ private theorem linNSForm_apply (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν : 
 private theorem sum_norm_pderiv_le (u : VectorField d (s + 1)) :
     ∑ j, ‖partialDeriv j u‖ ^ 2 ≤ (2 * Real.pi * ‖u‖) ^ 2 := by
   rw [sum_norm_partialDeriv_sq]
-  have key : ∀ a b : ℝ, 4 * Real.pi ^ 2 * (a ^ 2 - b ^ 2) ≤ (2 * Real.pi * a) ^ 2 := fun a b => by
+  have key : ∀ a b : ℝ, 4 * Real.pi ^ 2 * (a ^ 2 - b ^ 2) ≤ (2 * Real.pi * a) ^ 2 := fun a b ↦ by
     nlinarith [mul_nonneg (sq_nonneg Real.pi) (sq_nonneg b)]
   exact key _ _
 
@@ -108,11 +108,11 @@ private theorem abs_visc_le (u w : VectorField d (s + 1)) :
     |∑ j, (⟪partialDeriv j u, partialDeriv j w⟫_ℂ).re| ≤ 4 * Real.pi ^ 2 * ‖u‖ * ‖w‖ := by
   have h1 : |∑ j, (⟪partialDeriv j u, partialDeriv j w⟫_ℂ).re| ≤ ∑ j, ‖partialDeriv j u‖ *
       ‖partialDeriv j w‖ :=
-    (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ =>
+    (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ ↦
       (Complex.abs_re_le_norm _).trans (norm_inner_le_norm _ _))
-  have h2 := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun j => ‖partialDeriv j u‖)
-    (fun j => ‖partialDeriv j w‖)
-  refine h1.trans ((pow_le_pow_iff_left₀ (Finset.sum_nonneg fun j _ => by positivity)
+  have h2 := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun j ↦ ‖partialDeriv j u‖)
+    (fun j ↦ ‖partialDeriv j w‖)
+  refine h1.trans ((pow_le_pow_iff_left₀ (Finset.sum_nonneg fun j _ ↦ by positivity)
     (by positivity) two_ne_zero).1 ?_)
   calc _ ≤ _ := h2
     _ ≤ (2 * Real.pi * ‖u‖) ^ 2 * (2 * Real.pi * ‖w‖) ^ 2 :=
@@ -128,7 +128,7 @@ private theorem visc_self (w : Solenoidal d (s + 1)) :
       partialDeriv (s := s + 1) j (w : VectorField d (s + 1))⟫_ℂ).re = ‖partialDeriv (s := s + 1) j
           (w : VectorField d (s + 1))‖
           ^ 2 :=
-    fun j => by rw [← real_inner_eq, real_inner_self_eq_norm_sq]
+    fun j ↦ by rw [← real_inner_eq, real_inner_self_eq_norm_sq]
   have h2 : ‖(solenoidalTriple d s).ι w‖
       = ‖(VectorField.inclusion (t := s + 1 - 1) (by linarith) (w : VectorField d (s + 1)) :
           VectorField d (s + 1 - 1))‖ := by
@@ -147,9 +147,9 @@ theorem parabolicForm_linNS (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ}
   have hK0 : 0 ≤ K := (norm_nonneg _).trans (hK 0)
   have hC0 := transportConst_nonneg (d := d) s
   have hE0 := transportEnergyConst_nonneg (d := d) hs
-  refine ⟨fun u w => ?_, fun t u w => ?_, fun t w => ?_, by positivity⟩
+  refine ⟨fun u w ↦ ?_, fun t u w ↦ ?_, fun t w ↦ ?_, by positivity⟩
   · -- measurability: the viscous part is constant in `t`
-    have hc : Continuous fun x : Solenoidal d s => transportForm hs x u w := by
+    have hc : Continuous fun x : Solenoidal d s ↦ transportForm hs x u w := by
       simp only [transportForm_apply]
       fun_prop
     simp only [linNSForm_apply]
@@ -210,7 +210,7 @@ theorem linNSForm_lower (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (h�
     mul_le_mul_of_nonneg_left (hK t) hE0
   have h4 : 0 ≤ ν * ∑ j, (⟪partialDeriv (s := s + 1) j (w : VectorField d (s + 1)),
       partialDeriv (s := s + 1) j (w : VectorField d (s + 1))⟫_ℂ).re :=
-    mul_nonneg hν (Finset.sum_nonneg fun j _ => by
+    mul_nonneg hν (Finset.sum_nonneg fun j _ ↦ by
       rw [← real_inner_eq, real_inner_self_eq_norm_sq]; positivity)
   rw [linNSForm_apply, transportForm_apply, h2]
   have := sq_nonneg ‖(VectorField.inclusion (t := s) (by linarith) (w : VectorField d (s + 1)) :
@@ -283,7 +283,7 @@ private theorem linNSForm_eq_rpair (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν
             (partialDeriv j (w : VectorField d (s + 1)))⟫_ℂ
       = ⟪partialDeriv j (x : VectorField d (s + 1)), partialDeriv j (w : VectorField d (s + 1))⟫_ℂ
           :=
-    fun j => (incl_of_eq (by ring) _ _).2 _
+    fun j ↦ (incl_of_eq (by ring) _ _).2 _
   rw [map_sub, map_smul, sub_apply, smul_apply, rpair_leray _ hw, rpair_apply, rpair_apply,
     drift_incl, pair_inclusion_left, pair_inclusion_laplacian, linNSForm_apply, transportForm_apply]
   simp only [hv, Complex.neg_re, Complex.re_sum, smul_eq_mul]
@@ -306,27 +306,27 @@ private theorem isLinNSSolution_of_primitive (hs : (Fintype.card d : ℝ) / 2 + 
   obtain ⟨Φ, hΦ⟩ : ∃ Φ : Solenoidal d s →L[ℝ] VectorField d (s - 1),
       ∀ x, Φ x = VectorField.inclusion (t := s - 1) (by linarith) (x : VectorField d s) :=
     ⟨((VectorField.inclusion (d := d) (t := s - 1) (s := s) (by linarith)).restrictScalars ℝ).comp
-      (solenoidal d s).subtypeL, fun _ => rfl⟩
-  have hΦσ : ∀ x, Φ x ∈ solenoidal d (s - 1) := fun x => by
+      (solenoidal d s).subtypeL, fun _ ↦ rfl⟩
+  have hΦσ : ∀ x, Φ x ∈ solenoidal d (s - 1) := fun x ↦ by
     rw [hΦ]; exact (TorusSobolev.Solenoidal.inclusion (t := s - 1) (by linarith) x).2
   have hΦu : ∀ x : Solenoidal d (s + 1), Φ ((solenoidalTriple d s).ι x)
       = VectorField.inclusion (t := s - 1) (s := s + 1) (by linarith) (x : VectorField d (s + 1)) :=
-          fun x => by
+          fun x ↦ by
     rw [hΦ]; exact VectorField.inclusion_inclusion _ _ _
   -- (i) integrability of the right-hand side
   have hRm : AEStronglyMeasurable (linNSRhs hs ν v u) (volume.restrict (Ioc 0 T)) := by
-    have hc : Continuous fun p : Solenoidal d s × Solenoidal d (s + 1) =>
+    have hc : Continuous fun p : Solenoidal d s × Solenoidal d (s + 1) ↦
         leray (drift hs p.1 (TorusSobolev.Solenoidal.inclusion (t := s) (s := s + 1) (by linarith)
             p.2))
           - ν • VectorField.inclusion (t := s - 1) (s := s + 1 - 2) (by linarith)
             (laplacian (p.2 : VectorField d (s + 1))) := by
       simp only [drift_apply, TorusSobolev.Solenoidal.coe_inclusion]
       fun_prop
-    have he : linNSRhs hs ν v u = (fun p : Solenoidal d s × Solenoidal d (s + 1) =>
+    have he : linNSRhs hs ν v u = (fun p : Solenoidal d s × Solenoidal d (s + 1) ↦
         leray (drift hs p.1 (TorusSobolev.Solenoidal.inclusion (t := s) (s := s + 1) (by linarith)
             p.2))
           - ν • VectorField.inclusion (t := s - 1) (s := s + 1 - 2) (by linarith)
-            (laplacian (p.2 : VectorField d (s + 1)))) ∘ fun t => (v t, u t) := by
+            (laplacian (p.2 : VectorField d (s + 1)))) ∘ fun t ↦ (v t, u t) := by
       funext t
       simp only [linNSRhs, Function.comp_apply]
     rw [he]
@@ -335,7 +335,7 @@ private theorem isLinNSSolution_of_primitive (hs : (Fintype.card d : ℝ) / 2 + 
     obtain ⟨Lc, hL⟩ : ∃ Lc : ℝ, ∀ x : VectorField d (s + 1), ‖laplacian x‖ ≤ Lc * ‖x‖ :=
       ⟨_, (laplacian (d := d) (s := s + 1)).le_opNorm⟩
     refine Integrable.mono' (hui.norm.const_mul (transportConst d (s - 1) * K + ‖ν‖ * Lc)) hRm
-      (.of_forall fun t => ?_)
+      (.of_forall fun t ↦ ?_)
     have := transportConst_nonneg (d := d) (s - 1)
     have hvK := hK t
     have := mul_nonneg this ((norm_nonneg _).trans hvK)
@@ -378,11 +378,11 @@ private theorem isLinNSSolution_of_primitive (hs : (Fintype.card d : ℝ) / 2 + 
       linNSRhs hs ν v u τ with hz_def
   have hzσ : z ∈ solenoidal d (s - 1) :=
     add_mem (sub_mem (hΦσ _) (hΦσ _)) (intervalIntegral_mem_sigma hRσ)
-  have hz : z = 0 := eq_zero_of_re_pair hzσ fun w hw => by
+  have hz : z = 0 := eq_zero_of_re_pair hzσ fun w hw ↦ by
     set L : VectorField d (s - 1) →L[ℝ] ℝ := rpair.flip w with hL
-    have hLapp : ∀ F, L F = rpair F w := fun F => rfl
+    have hLapp : ∀ F, L F = rpair F w := fun F ↦ rfl
     have hgL : ∀ x : Solenoidal d s, (solenoidalTriple d s).j x ⟨w,
-        hw⟩ = L (Φ x) := fun x => by
+        hw⟩ = L (Φ x) := fun x ↦ by
       rw [GelfandTriple.j_apply, hLapp, hΦ, inner_eq_rpair_linEuler]
     have hpt : ∫ τ in (0 : ℝ)..t, u' τ ⟨w, hw⟩
         = ∫ τ in (0 : ℝ)..t, -L (linNSRhs hs ν v u τ) := by
@@ -395,7 +395,7 @@ private theorem isLinNSSolution_of_primitive (hs : (Fintype.card d : ℝ) / 2 + 
       rw [Pi.zero_apply, zero_apply, linNSForm_eq_rpair] at h'
       rw [hLapp, linNSRhs]
       linarith
-    have h1 := congrArg (fun φ : StrongDual ℝ (Solenoidal d (s + 1)) => φ ⟨w, hw⟩) ht
+    have h1 := congrArg (fun φ : StrongDual ℝ (Solenoidal d (s + 1)) ↦ φ ⟨w, hw⟩) ht
     simp only [add_apply] at h1
     have hev := (ContinuousLinearMap.apply ℝ ℝ (⟨w,
         hw⟩ : Solenoidal d (s + 1))).intervalIntegral_comp_comm hu't

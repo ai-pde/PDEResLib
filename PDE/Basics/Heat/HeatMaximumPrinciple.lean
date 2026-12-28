@@ -75,12 +75,12 @@ lemma local_max_implies_second_deriv_nonpos
   refine ⟨hderiv0, ?_⟩
   by_contra hpos
   have hmin := isLocalMin_of_deriv_deriv_pos (lt_of_not_ge hpos) hderiv0 h_smooth.continuousAt
-  exact hpos <| le_of_eq (by simpa using (show f =ᶠ[nhds x₀] fun _ => f x₀ from by
+  exact hpos <| le_of_eq (by simpa using (show f =ᶠ[nhds x₀] fun _ ↦ f x₀ from by
     filter_upwards [h_max, hmin] with x a b using le_antisymm a b).deriv.deriv_eq)
 
 theorem isLocalMin_of_iteratedFDeriv
     {f : ℝ → ℝ} {x₀ : ℝ}
-    (hf : (iteratedFDeriv ℝ 2 f x₀) (fun _ => 1) > 0)
+    (hf : (iteratedFDeriv ℝ 2 f x₀) (fun _ ↦ 1) > 0)
     (hd : deriv f x₀ = 0)
     (hc : ContinuousAt f x₀) :
     IsLocalMin f x₀ := by
@@ -122,7 +122,7 @@ lemma perturb_dt
       {l T ε : ℝ} {u : ℝ → ℝ → ℝ} {v : ℝ → ℝ → ℝ}
       (hv_def : v = fun x t ↦ u x t + ε * x ^ 2) :
       ∀ x t, (x, t) ∈ Interior l T
-      → deriv (fun t' => v x t') t = deriv (fun t' => u x t') t := by
+      → deriv (fun t' ↦ v x t') t = deriv (fun t' ↦ u x t') t := by
 
       intro x t ht_interior
       simp [hv_def]
@@ -132,14 +132,14 @@ lemma perturb_dxx
       (hv_def : v = fun x t ↦ u x t + ε * x ^ 2)
       (h_smooth : ContDiffOn ℝ 2 (fun p : ℝ × ℝ ↦ u p.1 p.2) (Ω_T l T)) :
       ∀ x t, (x, t) ∈ Interior l T
-      → deriv (fun x' => deriv (fun x'' => v x'' t) x') x
-          = deriv (fun x' => deriv (fun x'' => u x'' t) x') x + 2 * ε := by
+      → deriv (fun x' ↦ deriv (fun x'' ↦ v x'' t) x') x
+          = deriv (fun x' ↦ deriv (fun x'' ↦ u x'' t) x') x + 2 * ε := by
 
       intro x t ht_interior
 
       simp [hv_def]
       calc
-          deriv (fun x' => deriv (fun x'' ↦ u x'' t + ε * x'' ^ 2) x') x
+          deriv (fun x' ↦ deriv (fun x'' ↦ u x'' t + ε * x'' ^ 2) x') x
           = iteratedDeriv 2 (fun x' ↦ u x' t + ε * x' ^ 2) x := by
                 rw [iteratedDeriv_succ, iteratedDeriv_one]
           _= iteratedDeriv 2 (fun x' ↦ u x' t) x + iteratedDeriv 2 (fun x' ↦ ε * x' ^ 2) x
@@ -161,7 +161,7 @@ lemma heat_equation_perturbation_ineq
         (h_smooth : ContDiffOn ℝ 2 (fun p : ℝ × ℝ ↦ u p.1 p.2) (Ω_T l T))
         (h_pde : ∀ (x t : ℝ), (x, t) ∈ Interior l T → deriv (fun t' ↦ u x t') t = α * deriv (fun x' ↦ deriv (fun x'' ↦ u x'' t) x') x) :
         ∀ x t, (x, t) ∈ Interior l T →
-        (deriv (fun t' => v x t') t) - α * (deriv (fun x' => deriv (fun x'' => v x'' t) x') x) < 0 := by
+        (deriv (fun t' ↦ v x t') t) - α * (deriv (fun x' ↦ deriv (fun x'' ↦ v x'' t) x') x) < 0 := by
 
         intro x t ht_interior
         rw [perturb_dt hv_def x t ht_interior,
@@ -181,36 +181,36 @@ lemma heat_equation_perturbation_ineq
 
 lemma iteratedFDeriv_two_eval_xx_eq_iteratedDeriv_slice
     {u : ℝ → ℝ → ℝ} {x₀ t : ℝ}
-    (hF : ContDiff ℝ 2 (fun p : ℝ × ℝ => u p.1 p.2)) :
-    iteratedFDeriv ℝ 2 (fun p : ℝ × ℝ => u p.1 p.2) (x₀, t) ![(1,0), (1,0)]
-      = iteratedDeriv 2 (fun x' : ℝ => u x' t) x₀ := by
+    (hF : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ u p.1 p.2)) :
+    iteratedFDeriv ℝ 2 (fun p : ℝ × ℝ ↦ u p.1 p.2) (x₀, t) ![(1,0), (1,0)]
+      = iteratedDeriv 2 (fun x' : ℝ ↦ u x' t) x₀ := by
 
-  let F : ℝ × ℝ → ℝ := fun p => u p.1 p.2
+  let F : ℝ × ℝ → ℝ := fun p ↦ u p.1 p.2
   let L : ℝ →L[ℝ] ℝ × ℝ := ContinuousLinearMap.inl ℝ ℝ ℝ
 
-  have hshift : ContDiff ℝ 2 (fun p : ℝ × ℝ => F (p + (0, t))) :=
+  have hshift : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ F (p + (0, t))) :=
     hF.comp (by simpa using (contDiff_id.add contDiff_const :
-      ContDiff ℝ 2 (fun p : ℝ × ℝ => p + (0, t))))
+      ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ p + (0, t))))
 
   have hslice :
-      iteratedFDeriv ℝ 2 (fun x : ℝ => F (L x + (0, t))) x₀ =
-        (iteratedFDeriv ℝ 2 (fun p : ℝ × ℝ => F (p + (0, t))) (L x₀)).compContinuousLinearMap
-          (fun _ => L) := by
+      iteratedFDeriv ℝ 2 (fun x : ℝ ↦ F (L x + (0, t))) x₀ =
+        (iteratedFDeriv ℝ 2 (fun p : ℝ × ℝ ↦ F (p + (0, t))) (L x₀)).compContinuousLinearMap
+          (fun _ ↦ L) := by
     exact
       ContinuousLinearMap.iteratedFDeriv_comp_right (𝕜 := ℝ) (n := 2)
-        (f := fun p : ℝ × ℝ => F (p + (0, t))) (g := L) hshift x₀ (by simp)
+        (f := fun p : ℝ × ℝ ↦ F (p + (0, t))) (g := L) hshift x₀ (by simp)
 
-  have h1 : iteratedFDeriv ℝ 2 (fun x : ℝ => F (L x + (0, t))) x₀ ![1, 1]
+  have h1 : iteratedFDeriv ℝ 2 (fun x : ℝ ↦ F (L x + (0, t))) x₀ ![1, 1]
         = iteratedFDeriv ℝ 2 F (x₀, t) ![(1,0), (1,0)] := by
     rw [hslice]
     simp only [ContinuousMultilinearMap.compContinuousLinearMap_apply, L,
       ContinuousLinearMap.inl_apply]
-    convert congrArg (fun A => A ![(1,0), (1,0)])
+    convert congrArg (fun A ↦ A ![(1,0), (1,0)])
       (iteratedFDeriv_comp_add_right (𝕜 := ℝ) (n := 2) (f := F) (a := (0, t)) (x := (x₀, 0)))
        <;> first | (rename_i i; fin_cases i <;> rfl) | simp
 
-  have h2 : iteratedFDeriv ℝ 2 (fun x : ℝ => F (L x + (0, t))) x₀ ![1, 1]
-        = iteratedDeriv 2 (fun x' : ℝ => u x' t) x₀ := by
+  have h2 : iteratedFDeriv ℝ 2 (fun x : ℝ ↦ F (L x + (0, t))) x₀ ![1, 1]
+        = iteratedDeriv 2 (fun x' : ℝ ↦ u x' t) x₀ := by
     rw [iteratedFDeriv_apply_eq_iteratedDeriv_mul_prod]; simp [F, L]
 
   exact h1.symm.trans h2
@@ -286,7 +286,7 @@ lemma u_xx_continuous {l T x₀ : ℝ} {u : ℝ → ℝ → ℝ}
       let F : ℝ × ℝ → ℝ := fun p ↦ fderivWithin ℝ f (Ω_T l T) p v
 
       have hF_diff : DifferentiableWithinAt ℝ F (Ω_T l T) (x₀, t) := by
-        have hfderiv_smooth : ContDiffOn ℝ 1 (fun p => fderivWithin ℝ f (Ω_T l T) p) (Ω_T l T) :=
+        have hfderiv_smooth : ContDiffOn ℝ 1 (fun p ↦ fderivWithin ℝ f (Ω_T l T) p) (Ω_T l T) :=
           (h_smooth.fderivWithin hΩ (by norm_num : (1 : WithTop ℕ∞) + 1 ≤ 2))
         simpa [F] using
           (hfderiv_smooth.differentiableOn (by norm_num : (1 : WithTop ℕ∞) ≠ 0) (x₀, t) h_pt).clm_apply
@@ -308,11 +308,11 @@ lemma u_xx_continuous {l T x₀ : ℝ} {u : ℝ → ℝ → ℝ}
       rw [iteratedFDerivWithin_two_apply f hΩ h_pt]
       simp [Matrix.cons_val_zero, Matrix.cons_val_one]
 
-    rw [continuousWithinAt_congr (fun t ht => Step1 t ht) (Step1 T ⟨le_of_lt hT, le_refl T⟩)]
+    rw [continuousWithinAt_congr (fun t ht ↦ Step1 t ht) (Step1 T ⟨le_of_lt hT, le_refl T⟩)]
     exact (@u_xx_conti_Ω_T l T u hT (lt_trans hx_pos hx_lt) h_smooth).continuousWithinAt
         (by simp [Ω_T, hx_pos.le, hx_lt.le, hT.le]) |>.comp
         (continuousWithinAt_const.prodMk continuousWithinAt_id)
-        (fun t ht => ⟨⟨hx_pos.le, hx_lt.le⟩, ht⟩)
+        (fun t ht ↦ ⟨⟨hx_pos.le, hx_lt.le⟩, ht⟩)
 
     exact Icc_mem_nhdsLE hT
 
@@ -457,46 +457,46 @@ lemma heat_equation_no_interior_max
     (h_smooth : ContDiffOn ℝ 2 (fun p : ℝ × ℝ ↦ u p.1 p.2) (Ω_T l T))
     (h_int_nhds : ∀ p ∈ Interior l T, Ω_T l T ∈ 𝓝 p)
     (h_v_pde_ineq : ∀ x t, (x, t) ∈ Interior l T →
-      (deriv (fun t' => v x t') t) - α * (deriv (fun x' => deriv (fun x'' => v x'' t) x') x) < 0) :
+      (deriv (fun t' ↦ v x t') t) - α * (deriv (fun x' ↦ deriv (fun x'' ↦ v x'' t) x') x) < 0) :
     ∀ x₀ t₀, (x₀, t₀) ∈ Interior l T → ¬ IsMaxOn (fun p ↦ v p.1 p.2) (Ω_T l T) (x₀, t₀) := by
 
     intro x₀ t₀ h0 hmax
 
     have h_nhds : Ω_T l T ∈ 𝓝 (x₀, t₀) := h_int_nhds (x₀, t₀) h0
-    have h_max_2d : IsLocalMax (fun p : ℝ × ℝ => v p.1 p.2) (x₀, t₀) :=
+    have h_max_2d : IsLocalMax (fun p : ℝ × ℝ ↦ v p.1 p.2) (x₀, t₀) :=
       hmax.isLocalMax h_nhds
 
-    have h_smooth_time : ContDiffAt ℝ 2 (fun t' => v x₀ t') t₀ := by
+    have h_smooth_time : ContDiffAt ℝ 2 (fun t' ↦ v x₀ t') t₀ := by
       subst hv_def
       apply ContDiffAt.add
       · exact (h_smooth.contDiffAt h_nhds).comp t₀
           ((contDiffAt_const.prodMk contDiffAt_id))
-      · simpa using (contDiff_const : ContDiff ℝ 2 fun _ : ℝ => ε * x₀ ^ 2).contDiffAt
+      · simpa using (contDiff_const : ContDiff ℝ 2 fun _ : ℝ ↦ ε * x₀ ^ 2).contDiffAt
 
-    have h_smooth_space : ContDiffAt ℝ 2 (fun x' => v x' t₀) x₀ := by
+    have h_smooth_space : ContDiffAt ℝ 2 (fun x' ↦ v x' t₀) x₀ := by
       subst hv_def
       apply ContDiffAt.add
       · exact (h_smooth.contDiffAt h_nhds).comp x₀
           ((contDiffAt_id.prodMk contDiffAt_const))
       · simpa using (contDiff_const.mul (contDiff_id.pow 2)).contDiffAt
 
-    have h_vt_zero : deriv (fun t' => v x₀ t') t₀ = 0 := by
+    have h_vt_zero : deriv (fun t' ↦ v x₀ t') t₀ = 0 := by
         exact (local_max_implies_second_deriv_nonpos h_smooth_time <| by
           exact
-            (hmax.isLocalMax h_nhds).comp_tendsto (g := fun t => (x₀, t))
+            (hmax.isLocalMax h_nhds).comp_tendsto (g := fun t ↦ (x₀, t))
               (continuous_const.prodMk continuous_id).continuousAt).1
 
     have h_vxx_le :
-        deriv (fun x' => deriv (fun x'' => v x'' t₀) x') x₀ ≤ 0 := by
+        deriv (fun x' ↦ deriv (fun x'' ↦ v x'' t₀) x') x₀ ≤ 0 := by
       simpa using
         (local_max_implies_second_deriv_nonpos h_smooth_space <| by
           exact
-            (hmax.isLocalMax h_nhds).comp_tendsto (g := fun x => (x, t₀))
+            (hmax.isLocalMax h_nhds).comp_tendsto (g := fun x ↦ (x, t₀))
               (continuous_id.prodMk continuous_const).continuousAt).2
 
     have hpde_nonneg :
-        0 ≤ (deriv (fun t' => v x₀ t') t₀) -
-            α * (deriv (fun x' => deriv (fun x'' => v x'' t₀) x') x₀) := by
+        0 ≤ (deriv (fun t' ↦ v x₀ t') t₀) -
+            α * (deriv (fun x' ↦ deriv (fun x'' ↦ v x'' t₀) x') x₀) := by
       rw [h_vt_zero]; nlinarith [hα, h_vxx_le]
 
     exact not_lt_of_ge hpde_nonneg (h_v_pde_ineq x₀ t₀ h0)
@@ -603,11 +603,11 @@ lemma max_v_on_S_boundary
 
 theorem heat_equation_max_principle
   (u : ℝ → ℝ → ℝ) (hl : 0 < l) (hT : 0 < T) (hα : 0 < α )
-  (h_smooth : ContDiffOn ℝ 2 (fun p : ℝ × ℝ => u p.1 p.2) (Ω_T l T))
+  (h_smooth : ContDiffOn ℝ 2 (fun p : ℝ × ℝ ↦ u p.1 p.2) (Ω_T l T))
   (h_pde : ∀ x t, (x, t) ∈ Interior l T →
-    deriv (fun t' => u x t') t = α * deriv (fun x' => deriv (fun x'' => u x'' t) x') x) :
-  sSup ((fun p : ℝ × ℝ => u p.1 p.2) '' (Ω_T l T)) =
-        sSup ((fun p : ℝ × ℝ => u p.1 p.2) '' (S_boundary l T)) := by
+    deriv (fun t' ↦ u x t') t = α * deriv (fun x' ↦ deriv (fun x'' ↦ u x'' t) x') x) :
+  sSup ((fun p : ℝ × ℝ ↦ u p.1 p.2) '' (Ω_T l T)) =
+        sSup ((fun p : ℝ × ℝ ↦ u p.1 p.2) '' (S_boundary l T)) := by
 
   have h_compact : IsCompact (Ω_T l T) := isCompact_Icc.prod isCompact_Icc
   have h_nonempty : (Ω_T l T).Nonempty := ⟨(0, 0), by simp [Ω_T, hl.le, hT.le]⟩
@@ -625,51 +625,51 @@ theorem heat_equation_max_principle
     rcases h with ⟨hx, rfl⟩ | ⟨rfl, ht⟩ | ⟨rfl, ht⟩ <;>
     refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith [hl.le, hT.le]
 
-  have h_cont : ContinuousOn (fun p : ℝ × ℝ => u p.1 p.2) (Ω_T l T) := by
+  have h_cont : ContinuousOn (fun p : ℝ × ℝ ↦ u p.1 p.2) (Ω_T l T) := by
     exact h_smooth.continuousOn
 
-  have h_Scont : ContinuousOn (fun p : ℝ × ℝ => u p.1 p.2) (S_boundary l T) :=
+  have h_Scont : ContinuousOn (fun p : ℝ × ℝ ↦ u p.1 p.2) (S_boundary l T) :=
      h_cont.mono h_sub
 
-  have hΩu_ne : (((fun p : ℝ × ℝ => u p.1 p.2) '' (Ω_T l T)) : Set ℝ).Nonempty := by
+  have hΩu_ne : (((fun p : ℝ × ℝ ↦ u p.1 p.2) '' (Ω_T l T)) : Set ℝ).Nonempty := by
     rcases h_nonempty with ⟨p, hp⟩
     exact ⟨u p.1 p.2, ⟨p, hp, rfl⟩⟩
 
-  have hΩu_bdd : BddAbove (((fun p : ℝ × ℝ => u p.1 p.2) '' (Ω_T l T)) : Set ℝ) := by
+  have hΩu_bdd : BddAbove (((fun p : ℝ × ℝ ↦ u p.1 p.2) '' (Ω_T l T)) : Set ℝ) := by
     simpa using (h_compact.image_of_continuousOn h_cont).bddAbove
 
-  have hSbdy_u_bdd : BddAbove ((fun p : ℝ × ℝ => u p.1 p.2) '' (S_boundary l T)) := by
+  have hSbdy_u_bdd : BddAbove ((fun p : ℝ × ℝ ↦ u p.1 p.2) '' (S_boundary l T)) := by
     simpa using (h_Scompact.image_of_continuousOn h_Scont).bddAbove
 
   have hSbdy_u_ne :
-      (((fun p : ℝ × ℝ => u p.1 p.2) '' (S_boundary l T)) : Set ℝ).Nonempty := by
+      (((fun p : ℝ × ℝ ↦ u p.1 p.2) '' (S_boundary l T)) : Set ℝ).Nonempty := by
     rcases h_Snonempty with ⟨p, hp⟩
     exact ⟨u p.1 p.2, ⟨p, hp, rfl⟩⟩
 
   have main_step: ∀ ε > 0,
-    sSup ((fun p : ℝ × ℝ => u p.1 p.2) '' (Ω_T l T))
-      ≤ sSup ((fun p : ℝ × ℝ => u p.1 p.2) '' (S_boundary l T)) + ε * l^2 := by
+    sSup ((fun p : ℝ × ℝ ↦ u p.1 p.2) '' (Ω_T l T))
+      ≤ sSup ((fun p : ℝ × ℝ ↦ u p.1 p.2) '' (S_boundary l T)) + ε * l^2 := by
 
     intro ε hε
     set v := fun x t ↦ u x t + ε * x ^ 2 with hv_def
 
-    have hΩv_bdd : BddAbove (((fun p : ℝ × ℝ => v p.1 p.2) '' (Ω_T l T)) : Set ℝ) := by
+    have hΩv_bdd : BddAbove (((fun p : ℝ × ℝ ↦ v p.1 p.2) '' (Ω_T l T)) : Set ℝ) := by
       simpa using (h_compact.image_of_continuousOn (by fun_prop)).bddAbove
 
-    have hΩv_ne : (((fun p : ℝ × ℝ => v p.1 p.2) '' (Ω_T l T)) : Set ℝ).Nonempty := by
+    have hΩv_ne : (((fun p : ℝ × ℝ ↦ v p.1 p.2) '' (Ω_T l T)) : Set ℝ).Nonempty := by
       rcases h_nonempty with ⟨p, hp⟩
       exact ⟨v p.1 p.2, ⟨p, hp, rfl⟩⟩
 
-    have hSbdy_v_ne : (((fun p : ℝ × ℝ => v p.1 p.2) '' (S_boundary l T)) : Set ℝ).Nonempty := by
+    have hSbdy_v_ne : (((fun p : ℝ × ℝ ↦ v p.1 p.2) '' (S_boundary l T)) : Set ℝ).Nonempty := by
       rcases h_Snonempty with ⟨p, hp⟩
       exact ⟨v p.1 p.2, ⟨p, hp, rfl⟩⟩
 
-    have hSbdy_v_bdd : BddAbove ((fun p : ℝ × ℝ => v p.1 p.2) '' (S_boundary l T)) := by
+    have hSbdy_v_bdd : BddAbove ((fun p : ℝ × ℝ ↦ v p.1 p.2) '' (S_boundary l T)) := by
       simpa using (h_Scompact.image_of_continuousOn (by fun_prop)).bddAbove
 
     have Step1 :
-     sSup ((fun p : ℝ × ℝ => v p.1 p.2) '' (Ω_T l T))
-       = sSup ((fun p : ℝ × ℝ => v p.1 p.2) '' (S_boundary l T)) := by
+     sSup ((fun p : ℝ × ℝ ↦ v p.1 p.2) '' (Ω_T l T))
+       = sSup ((fun p : ℝ × ℝ ↦ v p.1 p.2) '' (S_boundary l T)) := by
 
       refine le_antisymm (csSup_le hΩv_ne ?_) (csSup_le hSbdy_v_ne ?_)
       · have hv_cont : ContinuousOn (fun p ↦ v p.1 p.2) (Ω_T l T) := by
@@ -686,10 +686,10 @@ theorem heat_equation_max_principle
         exact le_csSup hΩv_bdd ⟨p, h_sub hp, rfl⟩
 
     have Step2 :
-        sSup ((fun p : ℝ × ℝ => v p.1 p.2) '' (Ω_T l T)) ≥
-          sSup ((fun p : ℝ × ℝ => u p.1 p.2) '' (Ω_T l T)) := by
-        show sSup ((fun p : ℝ × ℝ => u p.1 p.2) '' (Ω_T l T)) ≤
-            sSup ((fun p : ℝ × ℝ => v p.1 p.2) '' (Ω_T l T))
+        sSup ((fun p : ℝ × ℝ ↦ v p.1 p.2) '' (Ω_T l T)) ≥
+          sSup ((fun p : ℝ × ℝ ↦ u p.1 p.2) '' (Ω_T l T)) := by
+        show sSup ((fun p : ℝ × ℝ ↦ u p.1 p.2) '' (Ω_T l T)) ≤
+            sSup ((fun p : ℝ × ℝ ↦ v p.1 p.2) '' (Ω_T l T))
         refine csSup_le hΩu_ne ?_
         rintro y ⟨p, hp, rfl⟩
         refine le_trans ?_ (le_csSup hΩv_bdd ⟨p, hp, rfl⟩)
@@ -698,8 +698,8 @@ theorem heat_equation_max_principle
         linarith
 
     have Step3 :
-        sSup ((fun p : ℝ × ℝ => v p.1 p.2) '' (Ω_T l T)) ≤
-          sSup ((fun p : ℝ × ℝ => u p.1 p.2) '' (S_boundary l T)) + ε * l^2 := by
+        sSup ((fun p : ℝ × ℝ ↦ v p.1 p.2) '' (Ω_T l T)) ≤
+          sSup ((fun p : ℝ × ℝ ↦ u p.1 p.2) '' (S_boundary l T)) + ε * l^2 := by
       rw [Step1]
       refine csSup_le ?_ ?_
       · exact ⟨v 0 0, ⟨(0, 0), by simp [S_boundary, hl.le, hT.le], rfl⟩⟩
@@ -716,19 +716,19 @@ theorem heat_equation_max_principle
     exact le_trans Step2 Step3
 
   have Step4 :
-    sSup ((fun p : ℝ × ℝ => u p.1 p.2) '' (Ω_T l T)) ≤
-      sSup ((fun p : ℝ × ℝ => u p.1 p.2) '' (S_boundary l T)) := by
+    sSup ((fun p : ℝ × ℝ ↦ u p.1 p.2) '' (Ω_T l T)) ≤
+      sSup ((fun p : ℝ × ℝ ↦ u p.1 p.2) '' (S_boundary l T)) := by
       apply le_of_forall_pos_le_add
       intro δ hδ
       linarith [main_step (δ / l ^ 2) (by positivity),
                   div_mul_cancel₀ δ (pow_ne_zero 2 hl.ne')]
 
   have Step5 :
-      sSup ((fun p : ℝ × ℝ => u p.1 p.2) '' (Ω_T l T)) ≥
-        sSup ((fun p : ℝ × ℝ => u p.1 p.2) '' (S_boundary l T)) := by
+      sSup ((fun p : ℝ × ℝ ↦ u p.1 p.2) '' (Ω_T l T)) ≥
+        sSup ((fun p : ℝ × ℝ ↦ u p.1 p.2) '' (S_boundary l T)) := by
     have h_le :
-        ∀ y ∈ ((fun p : ℝ × ℝ => u p.1 p.2) '' (S_boundary l T)),
-          y ≤ sSup ((fun p : ℝ × ℝ => u p.1 p.2) '' (Ω_T l T)) := by
+        ∀ y ∈ ((fun p : ℝ × ℝ ↦ u p.1 p.2) '' (S_boundary l T)),
+          y ≤ sSup ((fun p : ℝ × ℝ ↦ u p.1 p.2) '' (Ω_T l T)) := by
       intro y hy
       rcases hy with ⟨p, hp, rfl⟩
       exact le_csSup hΩu_bdd ⟨p, h_sub hp, rfl⟩

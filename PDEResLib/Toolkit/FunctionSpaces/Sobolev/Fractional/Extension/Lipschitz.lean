@@ -83,7 +83,7 @@ theorem memWsp_iff_of_mem_Ioo (hs : s ∈ Ioo (0 : ℝ) 1) :
     exact fracDiffENorm_linearIsometryEquiv_comp
       (continuousMultilinearCurryFin0 ℝ E F).symm f
   rw [MemWsp, h₀, h₁, memWkp_zero_iff, e]
-  exact and_congr_right fun _ => ⟨fun h => h hs.1.ne', fun h _ => h⟩
+  exact and_congr_right fun _ ↦ ⟨fun h ↦ h hs.1.ne', fun h _ ↦ h⟩
 
 end Order
 
@@ -149,7 +149,7 @@ theorem exists_fracDiffENorm_univ_smul_comp_le (hp : 1 ≤ p) (hp' : p ≠ ⊤) 
     (hlip : LipschitzOnWith Λ σ N) {φ : E → ℝ} (hφ : ContDiff ℝ 1 φ) (hφc : HasCompactSupport φ)
     (hφN : tsupport φ ⊆ N) (hφ1 : ∀ x, ‖φ x‖ ≤ 1) :
     ∃ B : ℝ≥0, ∀ f : E → G, AEStronglyMeasurable f (μ.restrict U) →
-      fracDiffENorm μ univ p s (fun x => φ x • f (σ x)) ≤
+      fracDiffENorm μ univ p s (fun x ↦ φ x • f (σ x)) ≤
         B * (eLpNorm f p (μ.restrict U) + fracDiffENorm μ U p s f) := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
   obtain ⟨δ, hδ, hδN⟩ := hφc.isCompact.exists_thickening_subset_open hN hφN
@@ -168,18 +168,18 @@ theorem exists_fracDiffENorm_univ_smul_comp_le (hp : 1 ≤ p) (hp' : p ≠ ⊤) 
   have ha₂ : a₂ ≠ ⊤ := ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.add_ne_top.2
     ⟨ENNReal.ofReal_ne_top, ENNReal.mul_ne_top (by simp) ENNReal.ofReal_ne_top⟩) hc)
     (ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg hC)
-  refine ⟨(a₁ + a₂).toNNReal, fun f hf => ?_⟩
+  refine ⟨(a₁ + a₂).toNNReal, fun f hf ↦ ?_⟩
   rw [ENNReal.coe_toNNReal (ENNReal.add_ne_top.2 ⟨ha₁, ha₂⟩)]
   have hfσ : AEStronglyMeasurable (f ∘ σ) (μ.restrict N) :=
     hf.comp_of_map_le hσ.aemeasurable hdom
   have h₁ := fracDiffENorm_univ_smul_le_of_thickening_subset (μ := μ) (M := 1) hp hp' hs₀.le
     hN.measurableSet hδ hδN (subset_tsupport φ) hL.lipschitzOnWith
-    (fun x _ => by simpa using hφ1 x) hfσ
+    (fun x _ ↦ by simpa using hφ1 x) hfσ
   have h₂ := fracDiffENorm_comp_le_of_map_le (p := p) hN.measurableSet hσ hdom hlip hs₀.le hf
   have h₃ := eLpNorm_comp_le_of_map_le hf hσ.aemeasurable hdom p
   set X := fracDiffENorm μ U p s f
   set Y := eLpNorm f p (μ.restrict U)
-  calc fracDiffENorm μ univ p s (fun x => φ x • f (σ x))
+  calc fracDiffENorm μ univ p s (fun x ↦ φ x • f (σ x))
       ≤ ((1 : ℝ≥0) : ℝ≥0∞) * fracDiffENorm μ N p s (f ∘ σ) +
           K * c * eLpNorm (f ∘ σ) p (μ.restrict N) := h₁
     _ ≤ ((1 : ℝ≥0) : ℝ≥0∞) * (a₁ * X) + K * c * (C ^ (1 / p).toReal * Y) := by gcongr
@@ -209,8 +209,8 @@ theorem LipschitzAtlas.exists_fracDiffENorm_extension_le (A : LipschitzAtlas Ω)
       fracDiffENorm μ univ p s (A.extension G f) ≤
         C * (eLpNorm f p (μ.restrict Ω) + fracDiffENorm μ Ω p s f) := by
   have hB : ∀ o, ∃ B : ℝ≥0, ∀ f : E → G, AEStronglyMeasurable f (μ.restrict Ω) →
-      fracDiffENorm μ univ p s (fun x => A.partition o x • f (A.foldMap o x)) ≤
-        B * (eLpNorm f p (μ.restrict Ω) + fracDiffENorm μ Ω p s f) := fun o => by
+      fracDiffENorm μ univ p s (fun x ↦ A.partition o x • f (A.foldMap o x)) ≤
+        B * (eLpNorm f p (μ.restrict Ω) + fracDiffENorm μ Ω p s f) := fun o ↦ by
     obtain ⟨Λ, hΛ⟩ := A.lipschitzOnWith_foldMap o
     exact exists_fracDiffENorm_univ_smul_comp_le hp hp' hs₀ hs₁ (A.isOpen_foldDomain o)
       (A.measurable_foldMap hΩ o) (by simp) (A.map_foldMap_le μ hΩ o) hΛ
@@ -218,13 +218,13 @@ theorem LipschitzAtlas.exists_fracDiffENorm_extension_le (A : LipschitzAtlas Ω)
       (A.hasCompactSupport_partition o) (A.tsupport_partition_subset_foldDomain o)
       (A.norm_partition_le_one o)
   choose B hB using hB
-  refine ⟨∑ o, B o, fun f hf => ?_⟩
+  refine ⟨∑ o, B o, fun f hf ↦ ?_⟩
   have e : A.extension G f =
-      fun x => ∑ o ∈ Finset.univ, (fun o x => A.partition o x • f (A.foldMap o x)) o x := rfl
+      fun x ↦ ∑ o ∈ Finset.univ, (fun o x ↦ A.partition o x • f (A.foldMap o x)) o x := rfl
   rw [e]
-  refine (fracDiffENorm_sum_le Finset.univ hp fun o _ =>
+  refine (fracDiffENorm_sum_le Finset.univ hp fun o _ ↦
     (A.aestronglyMeasurable_piece μ hΩ o hf).restrict).trans ?_
-  refine (Finset.sum_le_sum fun o _ => hB o f hf).trans_eq ?_
+  refine (Finset.sum_le_sum fun o _ ↦ hB o f hf).trans_eq ?_
   rw [ENNReal.ofNNReal_finsetSum, Finset.sum_mul]
 
 end Atlas
@@ -260,12 +260,12 @@ theorem HasLipschitzBoundary.exists_extension_fracDiffENorm_le (hL : HasLipschit
             C * (eLpNorm f p (μ.restrict Ω) + fracDiffENorm μ Ω p s f) := by
   obtain ⟨A⟩ := hL.nonempty_atlas hb
   refine ⟨A.extension G, _, A.isCompact_iUnion_tsupport_partition,
-    fun f x hx => A.extension_apply_of_mem f hx, A.support_extension_subset,
-    fun f g h => A.extension_ae_eq μ hΩ h, fun f hf => A.aestronglyMeasurable_extension μ hΩ hf,
-    fun p s hp hp' hs₀ hs₁ => ?_⟩
+    fun f x hx ↦ A.extension_apply_of_mem f hx, A.support_extension_subset,
+    fun f g h ↦ A.extension_ae_eq μ hΩ h, fun f hf ↦ A.aestronglyMeasurable_extension μ hΩ hf,
+    fun p s hp hp' hs₀ hs₁ ↦ ?_⟩
   obtain ⟨C, hC⟩ := A.exists_fracDiffENorm_extension_le (μ := μ) (G := G) hΩ hp hp' hs₀ hs₁
   set C₀ : ℝ≥0 := Fintype.card (Option A.ι) * (2 : ℝ≥0) ^ (1 / p).toReal
-  refine ⟨max C₀ C, fun f hf => ⟨?_, (hC f hf).trans ?_⟩⟩
+  refine ⟨max C₀ C, fun f hf ↦ ⟨?_, (hC f hf).trans ?_⟩⟩
   · refine (A.eLpNorm_extension_le μ hΩ hp hf).trans ?_
     have : (Fintype.card (Option A.ι) : ℝ≥0∞) * 2 ^ (1 / p).toReal = C₀ := by
       simp only [C₀, ENNReal.coe_mul, ENNReal.coe_natCast,
@@ -306,12 +306,12 @@ theorem WspSpace.exists_extension_of_hasLipschitzBoundary (hL : HasLipschitzBoun
     hL.exists_extension_fracDiffENorm_le μ F hb hΩ
   obtain ⟨C, hC⟩ := hTb p s hp1 hp hs₀ hs₁
   have htop : ∀ f : E → F, fracDiffENorm μ ((⊤ : Opens E) : Set E) p s f =
-      fracDiffENorm μ univ p s f := fun f => by rw [Opens.coe_top]
+      fracDiffENorm μ univ p s f := fun f ↦ by rw [Opens.coe_top]
   have hfu : ∀ u : WspSpace μ Ω p s F, AEStronglyMeasurable (u : E → F) (μ.restrict Ω) ∧
-      eLpNorm (u : E → F) p (μ.restrict Ω) < ⊤ ∧ fracDiffENorm μ Ω p s u < ⊤ := fun u => by
+      eLpNorm (u : E → F) p (μ.restrict Ω) < ⊤ ∧ fracDiffENorm μ Ω p s u < ⊤ := fun u ↦ by
     obtain ⟨h₁, h₂⟩ := (memWsp_iff_of_mem_Ioo hs).1 u.memWsp
     exact ⟨h₁.aestronglyMeasurable, h₁.eLpNorm_lt_top, h₂⟩
-  have hmem : ∀ u : WspSpace μ Ω p s F, MemWsp μ ⊤ p s (T u) := fun u => by
+  have hmem : ∀ u : WspSpace μ Ω p s F, MemWsp μ ⊤ p s (T u) := fun u ↦ by
     obtain ⟨h₁, h₂, h₃⟩ := hfu u
     refine (memWsp_iff_of_mem_Ioo hs).2 ⟨?_, ?_⟩
     · rw [restrict_top_eq]
@@ -320,21 +320,21 @@ theorem WspSpace.exists_extension_of_hasLipschitzBoundary (hL : HasLipschitzBoun
       exact (hC _ h₁).2.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top
         (ENNReal.add_lt_top.2 ⟨h₂, h₃⟩))
   have hcoe : ∀ u : WspSpace μ Ω p s F,
-      (WspSpace.ofMemWsp (hmem u) : E → F) =ᵐ[μ] T u := fun u => by
+      (WspSpace.ofMemWsp (hmem u) : E → F) =ᵐ[μ] T u := fun u ↦ by
     simpa only [restrict_top_eq] using WspSpace.coeFn_ofMemWsp (hmem u)
   have hT₀ : ∀ u v : WspSpace μ Ω p s F, (T (u + v : WspSpace μ Ω p s F) : E → F) =ᵐ[μ]
-      T u + T v := fun u v => by
+      T u + T v := fun u v ↦ by
     rw [← map_add]
     exact hTae _ _ (Lp.coeFn_add u.toLp v.toLp)
   have hT₁ : ∀ (a : ℝ) (u : WspSpace μ Ω p s F),
-      (T (a • u : WspSpace μ Ω p s F) : E → F) =ᵐ[μ] a • T u := fun a u => by
+      (T (a • u : WspSpace μ Ω p s F) : E → F) =ᵐ[μ] a • T u := fun a u ↦ by
     rw [← map_smul]
     exact hTae _ _ (Lp.coeFn_smul a u.toLp)
   have htopae : ∀ f g : E → F, f =ᵐ[μ.restrict ((⊤ : Opens E) : Set E)] g ↔ f =ᵐ[μ] g :=
-    fun f g => by rw [restrict_top_eq]
+    fun f g ↦ by rw [restrict_top_eq]
   let T₀ : WspSpace μ Ω p s F →ₗ[ℝ] WspSpace μ ⊤ p s F :=
-    { toFun := fun u => WspSpace.ofMemWsp (hmem u)
-      map_add' := fun u v => by
+    { toFun := fun u ↦ WspSpace.ofMemWsp (hmem u)
+      map_add' := fun u v ↦ by
         refine WspSpace.ext (Lp.ext ?_)
         show _ =ᵐ[_] ⇑((WspSpace.ofMemWsp (hmem u)).toLp + (WspSpace.ofMemWsp (hmem v)).toLp)
         have h₅ := (htopae _ _).1 (Lp.coeFn_add (WspSpace.ofMemWsp (hmem u)).toLp
@@ -342,7 +342,7 @@ theorem WspSpace.exists_extension_of_hasLipschitzBoundary (hL : HasLipschitzBoun
         refine (htopae _ _).2 ?_
         filter_upwards [hcoe (u + v), hcoe u, hcoe v, hT₀ u v, h₅] with x h₁ h₂ h₃ h₄ h₅
         rw [h₅, Pi.add_apply, h₁, h₄, Pi.add_apply, ← h₂, ← h₃]
-      map_smul' := fun a u => by
+      map_smul' := fun a u ↦ by
         refine WspSpace.ext (Lp.ext ?_)
         show _ =ᵐ[_] ⇑(a • (WspSpace.ofMemWsp (hmem u)).toLp)
         have h₄ := (htopae _ _).1 (Lp.coeFn_smul a (WspSpace.ofMemWsp (hmem u)).toLp)
@@ -350,7 +350,7 @@ theorem WspSpace.exists_extension_of_hasLipschitzBoundary (hL : HasLipschitzBoun
         filter_upwards [hcoe (a • u), hcoe u, hT₁ a u, h₄] with x h₁ h₂ h₃ h₄
         rw [h₄, Pi.smul_apply, h₁, h₃, Pi.smul_apply, ← h₂] }
   have hT₀u : ∀ u, (T₀ u : E → F) =ᵐ[μ] T u := hcoe
-  have hbound : ∀ u, ‖T₀ u‖ ≤ (3 * C : ℝ≥0) * ‖u‖ := fun u => by
+  have hbound : ∀ u, ‖T₀ u‖ ≤ (3 * C : ℝ≥0) * ‖u‖ := fun u ↦ by
     obtain ⟨h₁, -, -⟩ := hfu u
     have hL₁ := WspSpace.eLpNorm_restrict_le_enorm u
     have hS₁ := WspSpace.fracDiffENorm_le_enorm_of_mem_Ioo hs u
@@ -371,11 +371,11 @@ theorem WspSpace.exists_extension_of_hasLipschitzBoundary (hL : HasLipschitzBoun
     rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_coe_nnreal,
       ← ENNReal.ofReal_mul NNReal.zero_le_coe] at h
     exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h
-  refine ⟨T₀.mkContinuous (3 * C) hbound, K, hK, fun u => ⟨?_, ?_⟩⟩
+  refine ⟨T₀.mkContinuous (3 * C) hbound, K, hK, fun u ↦ ⟨?_, ?_⟩⟩
   · refine WspSpace.ext (Lp.ext ?_)
     filter_upwards [WspSpace.coeFn_restrict (p := p) (s := s) (F := F) le_top
         (T₀.mkContinuous (3 * C) hbound u), ae_restrict_of_ae (s := (Ω : Set E)) (hT₀u u),
-      (ae_restrict_iff' hΩ).2 (Eventually.of_forall fun x hx => hTΩ (u : E → F) x hx)]
+      (ae_restrict_iff' hΩ).2 (Eventually.of_forall fun x hx ↦ hTΩ (u : E → F) x hx)]
       with x h₁ h₂ h₃
     change (WspSpace.restrict p s F le_top (T₀.mkContinuous (3 * C) hbound u) : E → F) x =
       (u : E → F) x
@@ -385,7 +385,7 @@ theorem WspSpace.exists_extension_of_hasLipschitzBoundary (hL : HasLipschitzBoun
   · filter_upwards [hT₀u u] with x hx hxK
     change (T₀ u : E → F) x = 0
     rw [hx]
-    exact notMem_support.1 fun h => hxK (hTK _ h)
+    exact notMem_support.1 fun h ↦ hxK (hTK _ h)
 
 end Bundled
 
@@ -410,13 +410,13 @@ theorem HasLipschitzBoundary.exists_eLpNorm_le_of_le_fracSobolevConjugate
   obtain ⟨T, K, -, hTΩ, -, -, hTm, hTb⟩ := hL.exists_extension_fracDiffENorm_le μ G hb hΩ
   obtain ⟨C, hC⟩ := hTb p s (by exact_mod_cast hp) ENNReal.coe_ne_top hs₀ hs₁
   set S := fracSobolevConst μ s p
-  refine ⟨C + S * C, fun f hf => ?_⟩
+  refine ⟨C + S * C, fun f hf ↦ ?_⟩
   have hTf : MemLp (T f) p μ :=
     (memLp_iff_eLpNorm_of_ne_zero (ENNReal.coe_ne_zero.2 (zero_lt_one.trans_le hp).ne')).2
       ((hC f hf.aestronglyMeasurable).1.trans_lt
         (ENNReal.mul_lt_top ENNReal.coe_lt_top hf.eLpNorm_lt_top))
   have heq : eLpNorm f q (μ.restrict Ω) = eLpNorm (T f) q (μ.restrict Ω) :=
-    eLpNorm_congr_ae ((ae_restrict_iff' hΩ).2 (Eventually.of_forall fun x hx =>
+    eLpNorm_congr_ae ((ae_restrict_iff' hΩ).2 (Eventually.of_forall fun x hx ↦
       (hTΩ f x hx).symm))
   set X := eLpNorm f p (μ.restrict Ω) + fracDiffENorm μ Ω p s f
   rw [heq]
@@ -450,7 +450,7 @@ theorem WspSpace.dense_setOf_testFunction_of_hasLipschitzBoundary
   obtain ⟨T, _, _, hT⟩ :=
     WspSpace.exists_extension_of_hasLipschitzBoundary (μ := μ) (F := F) hL hb hp hs₀ hs₁
   set ρ := WspSpace.restrict (μ := μ) p s F (le_top : Ω ≤ ⊤)
-  have hsurj : Function.Surjective ρ := fun u => ⟨T u, (hT u).1⟩
+  have hsurj : Function.Surjective ρ := fun u ↦ ⟨T u, (hT u).1⟩
   refine (hsurj.denseRange.dense_image ρ.continuous
     (WspSpace.dense_setOf_testFunction (μ := μ) (s := s) (F := F) hp)).mono ?_
   rintro _ ⟨w, ⟨φ, hφ⟩, rfl⟩

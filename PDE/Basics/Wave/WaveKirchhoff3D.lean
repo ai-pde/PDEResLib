@@ -63,7 +63,7 @@ integral `p ↦ ∫_{S²} Φ(x₀ + p.1 • ω, p.2) dσ(ω)` has Fréchet deriv
 lemma hasFDerivAt_parametric_sphere_integral {Φ : EuclideanSpace ℝ (Fin 3) × ℝ → G}
     (hΦ : ContDiff ℝ 1 Φ) (x₀ : EuclideanSpace ℝ (Fin 3)) (p : ℝ × ℝ) :
     HasFDerivAt
-      (fun q : ℝ × ℝ =>
+      (fun q : ℝ × ℝ ↦
         ∫ ω in Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
           Φ (x₀ + q.1 • ω, q.2) ∂surfaceArea)
       (∫ ω in Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
@@ -73,20 +73,20 @@ lemma hasFDerivAt_parametric_sphere_integral {Φ : EuclideanSpace ℝ (Fin 3) ×
   set S := Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1
   -- The affine map ω-slice: q ↦ (x₀ + q.1 • ω, q.2)
   have hA : ∀ ω : EuclideanSpace ℝ (Fin 3), ∀ q : ℝ × ℝ,
-      HasFDerivAt (fun q : ℝ × ℝ => (x₀ + q.1 • ω, q.2))
+      HasFDerivAt (fun q : ℝ × ℝ ↦ (x₀ + q.1 • ω, q.2))
         (sphereSlope ω) q := by
     intro ω q
-    have h1 : HasFDerivAt (fun q : ℝ × ℝ => q.1 • ω)
+    have h1 : HasFDerivAt (fun q : ℝ × ℝ ↦ q.1 • ω)
         ((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight ω) q :=
       (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.smul_const ω
-    have h2 : HasFDerivAt (fun q : ℝ × ℝ => x₀ + q.1 • ω)
+    have h2 : HasFDerivAt (fun q : ℝ × ℝ ↦ x₀ + q.1 • ω)
         ((0 : (ℝ × ℝ) →L[ℝ] EuclideanSpace ℝ (Fin 3)) +
           (ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight ω) q :=
       (hasFDerivAt_const x₀ q).add h1
     rw [zero_add] at h2
     exact h2.prodMk (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt
   -- Pointwise chain rule: for all ω, q
-  have hPtAll : ∀ ω, ∀ q : ℝ × ℝ, HasFDerivAt (fun q : ℝ × ℝ => Φ (x₀ + q.1 • ω, q.2))
+  have hPtAll : ∀ ω, ∀ q : ℝ × ℝ, HasFDerivAt (fun q : ℝ × ℝ ↦ Φ (x₀ + q.1 • ω, q.2))
       ((fderiv ℝ Φ (x₀ + q.1 • ω, q.2)).comp (sphereSlope ω)) q := by
     intro ω q
     exact ((hΦ.differentiable one_ne_zero _).hasFDerivAt).comp q (hA ω q)
@@ -94,16 +94,16 @@ lemma hasFDerivAt_parametric_sphere_integral {Φ : EuclideanSpace ℝ (Fin 3) ×
   have hΦ_cont : Continuous Φ := hΦ.continuous
   have hfderiv_cont : Continuous (fderiv ℝ Φ) := hΦ.continuous_fderiv one_ne_zero
   -- Continuity of ω ↦ (fderiv Φ at base point) ∘ (sphereSlope ω)
-  have hF'_ω_cont : Continuous fun ω : EuclideanSpace ℝ (Fin 3) =>
+  have hF'_ω_cont : Continuous fun ω : EuclideanSpace ℝ (Fin 3) ↦
       (fderiv ℝ Φ (x₀ + p.1 • ω, p.2)).comp (sphereSlope ω) := by
-    have h_fderiv_ω : Continuous fun ω : EuclideanSpace ℝ (Fin 3) =>
+    have h_fderiv_ω : Continuous fun ω : EuclideanSpace ℝ (Fin 3) ↦
         fderiv ℝ Φ (x₀ + p.1 • ω, p.2) :=
       hfderiv_cont.comp ((continuous_const.add (continuous_id.const_smul p.1)).prodMk
         continuous_const)
-    have h_slope : Continuous fun ω : EuclideanSpace ℝ (Fin 3) => sphereSlope ω := by
-      show Continuous fun ω => ((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight ω).prod
+    have h_slope : Continuous fun ω : EuclideanSpace ℝ (Fin 3) ↦ sphereSlope ω := by
+      show Continuous fun ω ↦ ((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight ω).prod
         (ContinuousLinearMap.snd ℝ ℝ ℝ)
-      have hfst : Continuous fun ω : EuclideanSpace ℝ (Fin 3) =>
+      have hfst : Continuous fun ω : EuclideanSpace ℝ (Fin 3) ↦
           (ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight ω :=
         (ContinuousLinearMap.smulRightL ℝ (ℝ × ℝ) (EuclideanSpace ℝ (Fin 3))
           (ContinuousLinearMap.fst ℝ ℝ ℝ)).continuous
@@ -117,7 +117,7 @@ lemma hasFDerivAt_parametric_sphere_integral {Φ : EuclideanSpace ℝ (Fin 3) ×
   have hslope_norm : ∀ ω ∈ S, ‖sphereSlope ω‖ ≤ 1 := by
     intro ω hω
     have hω1 : ‖ω‖ = 1 := mem_sphere_zero_iff_norm.mp hω
-    refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun q => ?_
+    refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun q ↦ ?_
     simp only [sphereSlope_apply, one_mul]
     rw [Prod.norm_mk, max_le_iff]
     exact ⟨(norm_smul_le q.1 ω).trans (by rw [hω1, mul_one]; exact norm_fst_le q),
@@ -127,7 +127,7 @@ lemma hasFDerivAt_parametric_sphere_integral {Φ : EuclideanSpace ℝ (Fin 3) ×
   have hK_compact : IsCompact K := isCompact_closedBall p 1
   have hSK_compact : IsCompact (S ×ˢ K) := (isCompact_sphere _ _).prod hK_compact
   -- Continuous function whose sup we bound: (ω, q) ↦ fderiv Φ (x₀ + q.1 • ω, q.2)
-  have hfderiv_joint : Continuous fun (wq : EuclideanSpace ℝ (Fin 3) × (ℝ × ℝ)) =>
+  have hfderiv_joint : Continuous fun (wq : EuclideanSpace ℝ (Fin 3) × (ℝ × ℝ)) ↦
       fderiv ℝ Φ (x₀ + wq.2.1 • wq.1, wq.2.2) :=
     hfderiv_cont.comp ((continuous_const.add (continuous_snd.fst.smul continuous_fst)).prodMk
       continuous_snd.snd)
@@ -146,18 +146,18 @@ lemma hasFDerivAt_parametric_sphere_integral {Φ : EuclideanSpace ℝ (Fin 3) ×
       _ = ‖fderiv ℝ Φ (x₀ + q.1 • ω, q.2)‖ := mul_one _
       _ ≤ C := hC ⟨ω, q⟩ hmem
   -- Slice continuity
-  have hslice : ∀ q : ℝ × ℝ, Continuous fun ω : EuclideanSpace ℝ (Fin 3) =>
+  have hslice : ∀ q : ℝ × ℝ, Continuous fun ω : EuclideanSpace ℝ (Fin 3) ↦
       Φ (x₀ + q.1 • ω, q.2) := by
     intro q
     apply hΦ_cont.comp
     exact (continuous_const.add (continuous_id.const_smul q.1)).prodMk continuous_const
   -- Apply the differentiation-under-the-integral theorem
   refine hasFDerivAt_integral_of_dominated_of_fderiv_le
-    (F := fun q ω => Φ (x₀ + q.1 • ω, q.2))
-    (F' := fun q ω => (fderiv ℝ Φ (x₀ + q.1 • ω, q.2)).comp (sphereSlope ω))
-    (bound := fun _ => C)
+    (F := fun q ω ↦ Φ (x₀ + q.1 • ω, q.2))
+    (F' := fun q ω ↦ (fderiv ℝ Φ (x₀ + q.1 • ω, q.2)).comp (sphereSlope ω))
+    (bound := fun _ ↦ C)
     (Metric.ball_mem_nhds p one_pos) ?_ ?_ ?_ ?_ ?_ ?_
-  · exact Eventually.of_forall fun q => (hslice q).aestronglyMeasurable
+  · exact Eventually.of_forall fun q ↦ (hslice q).aestronglyMeasurable
   · haveI : IsFiniteMeasure (surfaceArea.restrict (Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1)) :=
       instSurfaceAreaSphereIsFiniteMeasure
     obtain ⟨C, hC⟩ := (isCompact_sphere (0 : EuclideanSpace ℝ (Fin 3)) 1).exists_bound_of_continuousOn
@@ -169,16 +169,16 @@ lemma hasFDerivAt_parametric_sphere_integral {Φ : EuclideanSpace ℝ (Fin 3) ×
   · filter_upwards [ae_restrict_mem Metric.isClosed_sphere.measurableSet] with ω hω
     exact hbound ω hω
   · exact MeasureTheory.integrable_const C
-  · exact Eventually.of_forall fun ω q _ => hPtAll ω q
+  · exact Eventually.of_forall fun ω q _ ↦ hPtAll ω q
 
 /-- Continuity of the parametric sphere integral for a continuous integrand. -/
 lemma continuous_parametric_sphere_integral {Φ : EuclideanSpace ℝ (Fin 3) × ℝ → G}
     (hΦ : Continuous Φ) (x₀ : EuclideanSpace ℝ (Fin 3)) :
-    Continuous (fun q : ℝ × ℝ =>
+    Continuous (fun q : ℝ × ℝ ↦
       ∫ ω in Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
         Φ (x₀ + q.1 • ω, q.2) ∂surfaceArea) := by
   have h0 : Continuous
-      (Function.uncurry fun (q : ℝ × ℝ) (ω : EuclideanSpace ℝ (Fin 3)) =>
+      (Function.uncurry fun (q : ℝ × ℝ) (ω : EuclideanSpace ℝ (Fin 3)) ↦
         Φ (x₀ + q.1 • ω, q.2)) :=
     hΦ.comp ((continuous_const.add (continuous_fst.fst.smul continuous_snd)).prodMk
       continuous_fst.snd)
@@ -196,13 +196,13 @@ set_option maxHeartbeats 800000 in
 `(r, t) ↦ ∫_{S²} u(x₀ + r • ω) t dσ(ω)` is `C²` on `ℝ × ℝ`. -/
 theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ}
     (hu : ContDiff ℝ 2 (Function.uncurry u)) (x₀ : EuclideanSpace ℝ (Fin 3)) :
-    ContDiff ℝ 2 (fun p : ℝ × ℝ =>
+    ContDiff ℝ 2 (fun p : ℝ × ℝ ↦
       ∫ ω in Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
         u (x₀ + p.1 • ω) p.2 ∂surfaceArea) := by
   -- Abbreviate: Φ = uncurry u, S = unit sphere
   set Φ := Function.uncurry u with hΦ_def
   set S := Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1
-  set F : ℝ × ℝ → ℝ := fun p => ∫ ω in S, Φ (x₀ + p.1 • ω, p.2) ∂surfaceArea with hF_def
+  set F : ℝ × ℝ → ℝ := fun p ↦ ∫ ω in S, Φ (x₀ + p.1 • ω, p.2) ∂surfaceArea with hF_def
   -- Show F = target
   suffices hF : ContDiff ℝ 2 F by exact hF
   -- Hypotheses we'll use repeatedly
@@ -211,9 +211,9 @@ theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) 
   -- Level 1: F is C^1 with identified derivative
   -- The derivative of F at q is ∫ ω, (fderiv ℝ Φ (x₀ + q.1 • ω, q.2)).comp (sphereSlope ω) dσ
   set F' : ℝ × ℝ → (ℝ × ℝ) →L[ℝ] ℝ :=
-    fun q => ∫ ω in S, (fderiv ℝ Φ (x₀ + q.1 • ω, q.2)).comp (sphereSlope ω) ∂surfaceArea
+    fun q ↦ ∫ ω in S, (fderiv ℝ Φ (x₀ + q.1 • ω, q.2)).comp (sphereSlope ω) ∂surfaceArea
     with hF'_def
-  have hF_deriv : ∀ q, HasFDerivAt F (F' q) q := fun q =>
+  have hF_deriv : ∀ q, HasFDerivAt F (F' q) q := fun q ↦
     hasFDerivAt_parametric_sphere_integral hΦ1 x₀ q
   -- Level 2: show F is C^2 via contDiff_succ_iff_hasFDerivAt
   -- 2 = (1 : ℕ) + 1 in ℕ∞ω
@@ -234,12 +234,12 @@ theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) 
 
   set R : EuclideanSpace ℝ (Fin 3) →
       ((EuclideanSpace ℝ (Fin 3) × ℝ) →L[ℝ] ℝ) →L[ℝ] ((ℝ × ℝ) →L[ℝ] ℝ) :=
-    fun ω => (ContinuousLinearMap.compL ℝ (ℝ × ℝ) (EuclideanSpace ℝ (Fin 3) × ℝ) ℝ).flip
+    fun ω ↦ (ContinuousLinearMap.compL ℝ (ℝ × ℝ) (EuclideanSpace ℝ (Fin 3) × ℝ) ℝ).flip
       (sphereSlope ω) with hR_def
 
   -- Continuity of sphereSlope in ω
-  have h_slope_cont : Continuous fun ω : EuclideanSpace ℝ (Fin 3) => sphereSlope ω := by
-    show Continuous fun ω => ((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight ω).prod
+  have h_slope_cont : Continuous fun ω : EuclideanSpace ℝ (Fin 3) ↦ sphereSlope ω := by
+    show Continuous fun ω ↦ ((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight ω).prod
       (ContinuousLinearMap.snd ℝ ℝ ℝ)
     exact (ContinuousLinearMap.prodₗ (R := ℝ) (S := ℝ)
       (M := ℝ × ℝ) (M₂ := EuclideanSpace ℝ (Fin 3))
@@ -251,7 +251,7 @@ theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) 
   have hslope_norm : ∀ ω ∈ S, ‖sphereSlope ω‖ ≤ 1 := by
     intro ω hω
     have hω1 : ‖ω‖ = 1 := mem_sphere_zero_iff_norm.mp hω
-    refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun q => ?_
+    refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun q ↦ ?_
     simp only [sphereSlope_apply, one_mul]
     rw [Prod.norm_mk, max_le_iff]
     exact ⟨(norm_smul_le q.1 ω).trans (by rw [hω1, mul_one]; exact norm_fst_le q),
@@ -259,13 +259,13 @@ theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) 
 
   -- A_ω : (ℝ × ℝ) → (E3 × ℝ) with constant derivative sphereSlope ω
   have hAω : ∀ ω : EuclideanSpace ℝ (Fin 3), ∀ q : ℝ × ℝ,
-      HasFDerivAt (fun q : ℝ × ℝ => ((x₀ + q.1 • ω : EuclideanSpace ℝ (Fin 3)),
+      HasFDerivAt (fun q : ℝ × ℝ ↦ ((x₀ + q.1 • ω : EuclideanSpace ℝ (Fin 3)),
         (q.2 : ℝ))) (sphereSlope ω) q := by
     intro ω q
-    have h1 : HasFDerivAt (fun q : ℝ × ℝ => q.1 • ω)
+    have h1 : HasFDerivAt (fun q : ℝ × ℝ ↦ q.1 • ω)
         ((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight ω) q :=
       (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.smul_const ω
-    have h2 : HasFDerivAt (fun q : ℝ × ℝ => x₀ + q.1 • ω)
+    have h2 : HasFDerivAt (fun q : ℝ × ℝ ↦ x₀ + q.1 • ω)
         ((0 : (ℝ × ℝ) →L[ℝ] EuclideanSpace ℝ (Fin 3)) +
           (ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight ω) q :=
       (hasFDerivAt_const x₀ q).add h1
@@ -274,20 +274,20 @@ theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) 
 
   -- Pointwise HasFDerivAt for the integrand of F'
   have hPt_F' : ∀ ω, ∀ q : ℝ × ℝ,
-      HasFDerivAt (fun q => R ω (Ψ (x₀ + q.1 • ω, q.2)))
+      HasFDerivAt (fun q ↦ R ω (Ψ (x₀ + q.1 • ω, q.2)))
         ((R ω).comp ((fderiv ℝ Ψ (x₀ + q.1 • ω, q.2)).comp (sphereSlope ω))) q := by
     intro ω q
     exact (R ω).hasFDerivAt.comp q
       ((hΨ_diff (x₀ + q.1 • ω, q.2)).hasFDerivAt.comp q (hAω ω q))
 
   -- Joint continuity of second-derivative integrand in (ω, q)
-  have h_deriv_joint : Continuous fun (wq : EuclideanSpace ℝ (Fin 3) × (ℝ × ℝ)) =>
+  have h_deriv_joint : Continuous fun (wq : EuclideanSpace ℝ (Fin 3) × (ℝ × ℝ)) ↦
       (R wq.1).comp ((fderiv ℝ Ψ (x₀ + wq.2.1 • wq.1, wq.2.2)).comp (sphereSlope wq.1)) := by
-    have h_fΨ : Continuous fun (wq : EuclideanSpace ℝ (Fin 3) × (ℝ × ℝ)) =>
+    have h_fΨ : Continuous fun (wq : EuclideanSpace ℝ (Fin 3) × (ℝ × ℝ)) ↦
         fderiv ℝ Ψ (x₀ + wq.2.1 • wq.1, wq.2.2) :=
       hΨ_fderiv_cont.comp
         ((continuous_const.add (continuous_snd.fst.smul continuous_fst)).prodMk continuous_snd.snd)
-    have h_sl : Continuous fun (wq : EuclideanSpace ℝ (Fin 3) × (ℝ × ℝ)) =>
+    have h_sl : Continuous fun (wq : EuclideanSpace ℝ (Fin 3) × (ℝ × ℝ)) ↦
         sphereSlope wq.1 := h_slope_cont.comp continuous_fst
     have h_inner := (ContinuousLinearMap.compL ℝ (ℝ × ℝ) (EuclideanSpace ℝ (Fin 3) × ℝ)
       ((EuclideanSpace ℝ (Fin 3) × ℝ) →L[ℝ] ℝ)).continuous₂.comp₂ h_fΨ h_sl
@@ -298,10 +298,10 @@ theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) 
       ((ℝ × ℝ) →L[ℝ] ℝ)).continuous₂.comp₂ hR_wq h_inner
 
   -- Slice continuity for measurability
-  have hslice_F' : ∀ q' : ℝ × ℝ, Continuous fun ω : EuclideanSpace ℝ (Fin 3) =>
+  have hslice_F' : ∀ q' : ℝ × ℝ, Continuous fun ω : EuclideanSpace ℝ (Fin 3) ↦
       R ω (Ψ (x₀ + q'.1 • ω, q'.2)) := by
     intro q'
-    show Continuous fun ω => (Ψ (x₀ + q'.1 • ω, q'.2)).comp (sphereSlope ω)
+    show Continuous fun ω ↦ (Ψ (x₀ + q'.1 • ω, q'.2)).comp (sphereSlope ω)
     exact (ContinuousLinearMap.compL ℝ (ℝ × ℝ) (EuclideanSpace ℝ (Fin 3) × ℝ)
       ℝ).continuous₂.comp₂
       (hΨ_cont.comp ((continuous_const.add (continuous_id.const_smul q'.1)).prodMk
@@ -311,15 +311,15 @@ theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) 
   haveI : IsFiniteMeasure (surfaceArea.restrict S) := instSurfaceAreaSphereIsFiniteMeasure
 
   -- Continuity of R
-  have hR_cont : Continuous fun ω : EuclideanSpace ℝ (Fin 3) => R ω :=
+  have hR_cont : Continuous fun ω : EuclideanSpace ℝ (Fin 3) ↦ R ω :=
     ((ContinuousLinearMap.compL ℝ (ℝ × ℝ) (EuclideanSpace ℝ (Fin 3) × ℝ) ℝ).flip.continuous).comp
       h_slope_cont
 
   -- Slice continuity for F'' integrand (ω-slice for fixed q')
-  have hslice_F''_cont : ∀ q' : ℝ × ℝ, Continuous fun ω : EuclideanSpace ℝ (Fin 3) =>
+  have hslice_F''_cont : ∀ q' : ℝ × ℝ, Continuous fun ω : EuclideanSpace ℝ (Fin 3) ↦
       (R ω).comp ((fderiv ℝ Ψ (x₀ + q'.1 • ω, q'.2)).comp (sphereSlope ω)) := by
     intro q'
-    have h_fΨ' : Continuous fun ω : EuclideanSpace ℝ (Fin 3) =>
+    have h_fΨ' : Continuous fun ω : EuclideanSpace ℝ (Fin 3) ↦
         fderiv ℝ Ψ (x₀ + q'.1 • ω, q'.2) :=
       hΨ_fderiv_cont.comp ((continuous_const.add
         (continuous_id.const_smul q'.1)).prodMk continuous_const)
@@ -330,10 +330,10 @@ theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) 
         ((EuclideanSpace ℝ (Fin 3) × ℝ) →L[ℝ] ℝ)).continuous₂.comp₂ h_fΨ' h_slope_cont)
 
   -- Slice continuity for F'' integrand (q-slice for fixed ω)
-  have hslice_F''_q : ∀ ω : EuclideanSpace ℝ (Fin 3), Continuous fun q' : ℝ × ℝ =>
+  have hslice_F''_q : ∀ ω : EuclideanSpace ℝ (Fin 3), Continuous fun q' : ℝ × ℝ ↦
       (R ω).comp ((fderiv ℝ Ψ (x₀ + q'.1 • ω, q'.2)).comp (sphereSlope ω)) := by
     intro ω
-    have h_fΨ_ω : Continuous fun q' : ℝ × ℝ =>
+    have h_fΨ_ω : Continuous fun q' : ℝ × ℝ ↦
         fderiv ℝ Ψ (x₀ + q'.1 • ω, q'.2) :=
       hΨ_fderiv_cont.comp ((continuous_const.add (continuous_fst.smul continuous_const)).prodMk
         continuous_snd)
@@ -346,7 +346,7 @@ theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) 
 
   -- Show ContDiff ℝ ↑1 F'. First cast ↑1 to the literal 1 in ℕ∞ω
   rw [show (↑(1 : ℕ) : WithTop ℕ∞) = 1 from Nat.cast_one, contDiff_one_iff_hasFDerivAt]
-  refine ⟨fun q => ∫ ω in S,
+  refine ⟨fun q ↦ ∫ ω in S,
       (R ω).comp ((fderiv ℝ Ψ (x₀ + q.1 • ω, q.2)).comp (sphereSlope ω)) ∂surfaceArea,
     ?_, ?_⟩
   -- Part 1: Continuity of the second derivative integral
@@ -376,11 +376,11 @@ theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) 
     obtain ⟨C, hC⟩ := @IsCompact.isBounded _ ContinuousLinearMap.toPseudoMetricSpace
       _ (hSK_compact.image h_deriv_joint) |>.subset_closedBall 0
     refine hasFDerivAt_integral_of_dominated_of_fderiv_le
-      (F := fun q' ω => R ω (Ψ (x₀ + q'.1 • ω, q'.2)))
-      (F' := fun q' ω => (R ω).comp ((fderiv ℝ Ψ (x₀ + q'.1 • ω, q'.2)).comp (sphereSlope ω)))
-      (bound := fun _ => C)
+      (F := fun q' ω ↦ R ω (Ψ (x₀ + q'.1 • ω, q'.2)))
+      (F' := fun q' ω ↦ (R ω).comp ((fderiv ℝ Ψ (x₀ + q'.1 • ω, q'.2)).comp (sphereSlope ω)))
+      (bound := fun _ ↦ C)
       (Metric.ball_mem_nhds q one_pos) ?_ ?_ ?_ ?_ ?_ ?_
-    · exact Eventually.of_forall fun q' => (hslice_F' q').aestronglyMeasurable
+    · exact Eventually.of_forall fun q' ↦ (hslice_F' q').aestronglyMeasurable
     · -- Integrability at base point
       obtain ⟨C₀, hC₀⟩ := @IsCompact.isBounded _ ContinuousLinearMap.toPseudoMetricSpace
         _ ((isCompact_sphere (0 : EuclideanSpace ℝ (Fin 3)) 1).image (hslice_F' q))
@@ -395,7 +395,7 @@ theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) 
         from ⟨hω, Metric.mem_closedBall.mpr (Metric.mem_ball.mp hq').le⟩))
       rwa [Metric.mem_closedBall, dist_zero_right] at hmem
     · exact MeasureTheory.integrable_const C
-    · exact Eventually.of_forall fun ω q' _ => hPt_F' ω q'
+    · exact Eventually.of_forall fun ω q' _ ↦ hPt_F' ω q'
 
 end ParametricRegularity
 
@@ -424,10 +424,10 @@ itself**: for radial data `y ↦ φ(‖y‖)` and center `x₀ = 0`, the integra
 `meanData (φ ∘ ‖·‖) 0 s = φ(|s|)`. This is the simplification that turns
 Kirchhoff's formula into the explicit radial (spherical-wave) solution. -/
 theorem meanData_radial_zero (φ : ℝ → ℝ) (s : ℝ) :
-    meanData (fun y : EuclideanSpace ℝ (Fin 3) => φ ‖y‖) 0 s = φ |s| := by
+    meanData (fun y : EuclideanSpace ℝ (Fin 3) ↦ φ ‖y‖) 0 s = φ |s| := by
   unfold meanData
   have hconst : ∀ y ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
-      φ ‖(0 : EuclideanSpace ℝ (Fin 3)) + s • y‖ = φ |s| := fun y hy => by
+      φ ‖(0 : EuclideanSpace ℝ (Fin 3)) + s • y‖ = φ |s| := fun y hy ↦ by
     rw [zero_add, norm_smul, mem_sphere_zero_iff_norm.mp hy, mul_one,
       Real.norm_eq_abs]
   rw [setIntegral_congr_fun Metric.isClosed_sphere.measurableSet hconst,
@@ -442,14 +442,14 @@ solution of the fixed-end half-line problem with data
 theorem sphericalMeanW_isSolutionWaveBVP1D {c : ℝ} (hc : 0 < c)
     {φ ψ : EuclideanSpace ℝ (Fin 3) → ℝ} {u : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ}
     (hu : IsSolutionWaveIVP3D c φ ψ u) (x₀ : EuclideanSpace ℝ (Fin 3)) :
-    IsSolutionWaveBVP1D c (fun r => r * meanData φ x₀ r)
-      (fun r => r * meanData ψ x₀ r) (sphericalMeanW u x₀) := by
+    IsSolutionWaveBVP1D c (fun r ↦ r * meanData φ x₀ r)
+      (fun r ↦ r * meanData ψ x₀ r) (sphericalMeanW u x₀) := by
   -- Global C² regularity of the uncurried sphericalMeanW
   have hF_C2 : ContDiff ℝ 2 (Function.uncurry (sphericalMeanW u x₀)) := by
     have hI := contDiff_two_parametric_sphere_integral hu.contDiff x₀
     -- sphericalMeanW u x₀ r t = r * (1/(4π) * ∫ ω, u(x₀+r•ω) t dσ)
     -- uncurry (sphericalMeanW u x₀) p = p.1 * (1/(4π) * F p) where F is C²
-    show ContDiff ℝ 2 fun p : ℝ × ℝ => sphericalMeanW u x₀ p.1 p.2
+    show ContDiff ℝ 2 fun p : ℝ × ℝ ↦ sphericalMeanW u x₀ p.1 p.2
     simp only [sphericalMeanW, timeSphericalMean]
     exact contDiff_fst.mul (hI.const_smul (1 / (4 * π)))
   refine ⟨hF_C2.contDiffOn, ?_, ?_, ?_, ?_⟩
@@ -463,19 +463,19 @@ theorem sphericalMeanW_isSolutionWaveBVP1D {c : ℝ} (hc : 0 < c)
     intro x _
     rw [sphericalMeanW_initPos hu x₀ x]
     rfl
-  · -- initVel: HasDerivWithinAt (fun τ => W x τ) (x * meanData ψ x₀ x) (Ici 0) 0
+  · -- initVel: HasDerivWithinAt (fun τ ↦ W x τ) (x * meanData ψ x₀ x) (Ici 0) 0
     intro x _
     -- The global C² gives differentiable slices
     have hdiff : DifferentiableAt ℝ (Function.uncurry (sphericalMeanW u x₀)) (x, 0) :=
       hF_C2.differentiable (by norm_num) (x, 0)
     -- HasDerivAt of the time slice
-    have hda : HasDerivAt (fun τ => sphericalMeanW u x₀ x τ)
+    have hda : HasDerivAt (fun τ ↦ sphericalMeanW u x₀ x τ)
         (fderiv ℝ (Function.uncurry (sphericalMeanW u x₀)) (x, 0) (0, 1)) 0 :=
       hasDerivAt_slice_snd hdiff
     -- The derivative value equals tderiv, which equals x * meanData ψ x₀ x
     have hval : fderiv ℝ (Function.uncurry (sphericalMeanW u x₀)) (x, 0) (0, 1)
         = x * meanData ψ x₀ x := by
-      have heq : deriv (fun τ => sphericalMeanW u x₀ x τ) 0 = x * meanData ψ x₀ x := by
+      have heq : deriv (fun τ ↦ sphericalMeanW u x₀ x τ) 0 = x * meanData ψ x₀ x := by
         have := sphericalMeanW_initVel hu x₀ x
         simp only [tderiv] at this
         rw [this]; rfl
@@ -489,34 +489,34 @@ derivative of the reduced unknown at `r = 0` recovers the solution value,
 theorem hasDerivAt_sphericalMeanW_zero {c : ℝ}
     {φ ψ : EuclideanSpace ℝ (Fin 3) → ℝ} {u : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ}
     (hu : IsSolutionWaveIVP3D c φ ψ u) (x₀ : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
-    HasDerivAt (fun r => sphericalMeanW u x₀ r t) (u x₀ t) 0 := by
+    HasDerivAt (fun r ↦ sphericalMeanW u x₀ r t) (u x₀ t) 0 := by
   -- sphericalMeanW u x₀ r t = r * timeSphericalMean u x₀ r t
   -- Product rule at r = 0: d/dr[r * g(r)] = 1·g(0) + 0·g'(0) = g(0) = u x₀ t
   -- Global C² of the uncurried sphericalMeanW
   have hF_C2 : ContDiff ℝ 2 (Function.uncurry (sphericalMeanW u x₀)) := by
     have hI := contDiff_two_parametric_sphere_integral hu.contDiff x₀
-    show ContDiff ℝ 2 fun p : ℝ × ℝ => sphericalMeanW u x₀ p.1 p.2
+    show ContDiff ℝ 2 fun p : ℝ × ℝ ↦ sphericalMeanW u x₀ p.1 p.2
     simp only [sphericalMeanW, timeSphericalMean]
     exact contDiff_fst.mul (hI.const_smul (1 / (4 * π)))
   -- The r-slice r ↦ sphericalMeanW u x₀ r t is differentiable everywhere
-  have hdiff_r : DifferentiableAt ℝ (fun r => sphericalMeanW u x₀ r t) 0 := by
+  have hdiff_r : DifferentiableAt ℝ (fun r ↦ sphericalMeanW u x₀ r t) 0 := by
     have hd : DifferentiableAt ℝ (Function.uncurry (sphericalMeanW u x₀)) (0, t) :=
       hF_C2.differentiable (by norm_num) (0, t)
     exact (hasDerivAt_slice_fst hd).differentiableAt
   -- Express as product: HasDerivAt (r ↦ r * g r) at 0
   -- where g r = timeSphericalMean u x₀ r t
   -- From the product rule: derivative = 1 * g(0) + 0 * g'(0) = g(0)
-  have hg_diff : DifferentiableAt ℝ (fun r => timeSphericalMean u x₀ r t) 0 := by
+  have hg_diff : DifferentiableAt ℝ (fun r ↦ timeSphericalMean u x₀ r t) 0 := by
     -- timeSphericalMean u x₀ r t = (1/(4π)) * F(r,t) where F(p) = ∫ ω, u(x₀+p.1•ω) p.2 dσ is C²
     have hI := contDiff_two_parametric_sphere_integral hu.contDiff x₀
     -- F ∘ (r ↦ (r,t)) is differentiable as composition of C² and smooth
-    have hslice : ContDiff ℝ 2 (fun r : ℝ =>
+    have hslice : ContDiff ℝ 2 (fun r : ℝ ↦
         ∫ ω in Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
           u (x₀ + r • ω) t ∂surfaceArea) :=
       hI.comp (contDiff_id.prodMk contDiff_const)
     exact (hslice.differentiable (by norm_num) _).const_mul (1 / (4 * π))
-  have hprod : HasDerivAt (fun r => r * timeSphericalMean u x₀ r t)
-      (1 * timeSphericalMean u x₀ 0 t + 0 * deriv (fun r => timeSphericalMean u x₀ r t) 0) 0 :=
+  have hprod : HasDerivAt (fun r ↦ r * timeSphericalMean u x₀ r t)
+      (1 * timeSphericalMean u x₀ 0 t + 0 * deriv (fun r ↦ timeSphericalMean u x₀ r t) 0) 0 :=
     (hasDerivAt_id 0).mul hg_diff.hasDerivAt
   simp only [one_mul, zero_mul, add_zero, timeSphericalMean_zero_radius] at hprod
   exact hprod
@@ -529,8 +529,8 @@ theorem sphericalMeanW_eq_fixedEndSolution {c : ℝ} (hc : 0 < c)
     (hu : IsSolutionWaveIVP3D c φ ψ u) (x₀ : EuclideanSpace ℝ (Fin 3))
     {r t : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t) :
     sphericalMeanW u x₀ r t
-      = fixedEndSolution c (fun ρ => ρ * meanData φ x₀ ρ)
-          (fun ρ => ρ * meanData ψ x₀ ρ) r t := by
+      = fixedEndSolution c (fun ρ ↦ ρ * meanData φ x₀ ρ)
+          (fun ρ ↦ ρ * meanData ψ x₀ ρ) r t := by
   exact (sphericalMeanW_isSolutionWaveBVP1D hc hu x₀).eq_fixedEndSolution hc hr ht
 
 end Assembly
@@ -541,24 +541,24 @@ section TwoStepFormula
 differentiable in the radius. -/
 theorem contDiff_meanData {φ : EuclideanSpace ℝ (Fin 3) → ℝ}
     (hφ : ContDiff ℝ 2 φ) (x₀ : EuclideanSpace ℝ (Fin 3)) :
-    ContDiff ℝ 2 (fun s => meanData φ x₀ s) := by
+    ContDiff ℝ 2 (fun s ↦ meanData φ x₀ s) := by
   -- meanData φ x₀ s = (1/(4π)) * ∫_{S²} φ(x₀ + s • ω) dσ(ω)
-  -- Instantiate the parametric sphere integral with u := fun y _ => φ y
+  -- Instantiate the parametric sphere integral with u := fun y _ ↦ φ y
   -- so that uncurry u = φ ∘ Prod.fst, which is C².
-  have hu : ContDiff ℝ 2 (Function.uncurry (fun (y : EuclideanSpace ℝ (Fin 3)) (_ : ℝ) => φ y)) :=
+  have hu : ContDiff ℝ 2 (Function.uncurry (fun (y : EuclideanSpace ℝ (Fin 3)) (_ : ℝ) ↦ φ y)) :=
     hφ.comp contDiff_fst
   have hI := contDiff_two_parametric_sphere_integral hu x₀
-  -- hI : ContDiff ℝ 2 (fun p : ℝ × ℝ => ∫ ω in S², φ(x₀ + p.1 • ω) dσ)
+  -- hI : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ ∫ ω in S², φ(x₀ + p.1 • ω) dσ)
   -- Compose with s ↦ (s, 0) to get C² of s ↦ ∫ ω, φ(x₀ + s • ω) dσ
-  have hslice : ContDiff ℝ 2 (fun s : ℝ =>
+  have hslice : ContDiff ℝ 2 (fun s : ℝ ↦
       ∫ ω in Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
         φ (x₀ + s • ω) ∂surfaceArea) := by
-    have hembed : ContDiff ℝ 2 (fun s : ℝ => (s, (0 : ℝ))) :=
+    have hembed : ContDiff ℝ 2 (fun s : ℝ ↦ (s, (0 : ℝ))) :=
       contDiff_id.prodMk contDiff_const
     exact hI.comp hembed
   -- meanData φ x₀ s = (1/(4π)) * (that C² function s)
   -- Show the goal function equals constant * hslice
-  suffices h : ContDiff ℝ 2 (fun s => 1 / (4 * π) *
+  suffices h : ContDiff ℝ 2 (fun s ↦ 1 / (4 * π) *
       (∫ ω in Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
         φ (x₀ + s • ω) ∂surfaceArea)) from h
   exact contDiff_const.mul hslice
@@ -569,50 +569,50 @@ directional derivative of the data,
 `φ̄'(r) = (1/4π) ∫_{S²} ⟪∇φ(x₀ + r ω), ω⟫ dσ(ω)`. -/
 theorem deriv_meanData {φ : EuclideanSpace ℝ (Fin 3) → ℝ}
     (hφ : ContDiff ℝ 2 φ) (x₀ : EuclideanSpace ℝ (Fin 3)) (r : ℝ) :
-    deriv (fun s => meanData φ x₀ s) r
+    deriv (fun s ↦ meanData φ x₀ s) r
       = 1 / (4 * π) * ∫ ω in Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
           ⟪gradient φ (x₀ + r • ω), ω⟫ ∂surfaceArea := by
   set S := Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 with hS_def
   -- The τ-independent integrand Φ(y, τ) = φ(y) is C¹.
-  have hΦ : ContDiff ℝ 1 (fun p : EuclideanSpace ℝ (Fin 3) × ℝ => φ p.1) :=
+  have hΦ : ContDiff ℝ 1 (fun p : EuclideanSpace ℝ (Fin 3) × ℝ ↦ φ p.1) :=
     (hφ.of_le one_le_two).comp contDiff_fst
   -- Differentiate under the integral at the parameter (r, 0).
   have hF := hasFDerivAt_parametric_sphere_integral hΦ x₀ (r, 0)
   -- Compose with the line s ↦ (s, 0), of derivative (1, 0).
-  have hline : HasDerivAt (fun s : ℝ => ((s : ℝ), (0 : ℝ))) (1, 0) r :=
+  have hline : HasDerivAt (fun s : ℝ ↦ ((s : ℝ), (0 : ℝ))) (1, 0) r :=
     (hasDerivAt_id r).prodMk (hasDerivAt_const r (0 : ℝ))
   have hcomp := hF.comp_hasDerivAt r hline
   -- Integrability of the CLM-valued derivative integrand on the unit sphere.
-  have hfderiv_cont : Continuous (fderiv ℝ (fun p : EuclideanSpace ℝ (Fin 3) × ℝ => φ p.1)) :=
+  have hfderiv_cont : Continuous (fderiv ℝ (fun p : EuclideanSpace ℝ (Fin 3) × ℝ ↦ φ p.1)) :=
     hΦ.continuous_fderiv one_ne_zero
-  have h_slope_cont : Continuous fun ω : EuclideanSpace ℝ (Fin 3) => sphereSlope ω := by
-    show Continuous fun ω => ((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight ω).prod
+  have h_slope_cont : Continuous fun ω : EuclideanSpace ℝ (Fin 3) ↦ sphereSlope ω := by
+    show Continuous fun ω ↦ ((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight ω).prod
       (ContinuousLinearMap.snd ℝ ℝ ℝ)
     exact (ContinuousLinearMap.prodₗ (R := ℝ) (S := ℝ)
       (M := ℝ × ℝ) (M₂ := EuclideanSpace ℝ (Fin 3))
       (M₃ := ℝ)).toContinuousLinearMap.continuous.comp
       ((ContinuousLinearMap.smulRightL ℝ (ℝ × ℝ) (EuclideanSpace ℝ (Fin 3))
         (ContinuousLinearMap.fst ℝ ℝ ℝ)).continuous.prodMk continuous_const)
-  have hcont : Continuous fun ω : EuclideanSpace ℝ (Fin 3) =>
-      (fderiv ℝ (fun p : EuclideanSpace ℝ (Fin 3) × ℝ => φ p.1) (x₀ + r • ω, (0 : ℝ))).comp
+  have hcont : Continuous fun ω : EuclideanSpace ℝ (Fin 3) ↦
+      (fderiv ℝ (fun p : EuclideanSpace ℝ (Fin 3) × ℝ ↦ φ p.1) (x₀ + r • ω, (0 : ℝ))).comp
         (sphereSlope ω) :=
     (ContinuousLinearMap.compL ℝ (ℝ × ℝ) (EuclideanSpace ℝ (Fin 3) × ℝ)
       ℝ).continuous₂.comp₂
       (hfderiv_cont.comp ((continuous_const.add (continuous_id.const_smul r)).prodMk
         continuous_const)) h_slope_cont
-  have hint : Integrable (fun ω : EuclideanSpace ℝ (Fin 3) =>
-      (fderiv ℝ (fun p : EuclideanSpace ℝ (Fin 3) × ℝ => φ p.1) (x₀ + r • ω, (0 : ℝ))).comp
+  have hint : Integrable (fun ω : EuclideanSpace ℝ (Fin 3) ↦
+      (fderiv ℝ (fun p : EuclideanSpace ℝ (Fin 3) × ℝ ↦ φ p.1) (x₀ + r • ω, (0 : ℝ))).comp
         (sphereSlope ω)) (surfaceArea.restrict S) :=
     SphereIntegral.integrableOn_sphere_of_continuous hcont
   -- Evaluate the integral of CLMs at the direction (1, 0).
   have hval : (∫ ω in S,
-        (fderiv ℝ (fun p : EuclideanSpace ℝ (Fin 3) × ℝ => φ p.1) (x₀ + r • ω, (0 : ℝ))).comp
+        (fderiv ℝ (fun p : EuclideanSpace ℝ (Fin 3) × ℝ ↦ φ p.1) (x₀ + r • ω, (0 : ℝ))).comp
           (sphereSlope ω) ∂surfaceArea) ((1 : ℝ), (0 : ℝ))
       = ∫ ω in S, ⟪gradient φ (x₀ + r • ω), ω⟫ ∂surfaceArea := by
     rw [ContinuousLinearMap.integral_apply hint]
-    refine integral_congr_ae (Eventually.of_forall fun ω => ?_)
+    refine integral_congr_ae (Eventually.of_forall fun ω ↦ ?_)
     have hφd : DifferentiableAt ℝ φ (x₀ + r • ω) := hφ.differentiable (by norm_num) _
-    have hΦd : HasFDerivAt (fun p : EuclideanSpace ℝ (Fin 3) × ℝ => φ p.1)
+    have hΦd : HasFDerivAt (fun p : EuclideanSpace ℝ (Fin 3) × ℝ ↦ φ p.1)
         ((fderiv ℝ φ (x₀ + r • ω)).comp
           (ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ (Fin 3)) ℝ))
         (x₀ + r • ω, (0 : ℝ)) := by
@@ -622,13 +622,13 @@ theorem deriv_meanData {φ : EuclideanSpace ℝ (Fin 3) → ℝ}
       have h := hφd.hasFDerivAt.comp
         ((x₀ + r • ω, (0 : ℝ)) : EuclideanSpace ℝ (Fin 3) × ℝ) hfst
       simpa [Function.comp_def] using h
-    show ((fderiv ℝ (fun p : EuclideanSpace ℝ (Fin 3) × ℝ => φ p.1)
+    show ((fderiv ℝ (fun p : EuclideanSpace ℝ (Fin 3) × ℝ ↦ φ p.1)
         (x₀ + r • ω, (0 : ℝ))).comp (sphereSlope ω)) ((1 : ℝ), (0 : ℝ))
       = ⟪gradient φ (x₀ + r • ω), ω⟫
     rw [hΦd.fderiv]
     simp
   -- Assemble: the derivative of meanData is the claimed integral.
-  have hd : HasDerivAt (fun s => meanData φ x₀ s)
+  have hd : HasDerivAt (fun s ↦ meanData φ x₀ s)
       (1 / (4 * π) * ∫ ω in S, ⟪gradient φ (x₀ + r • ω), ω⟫ ∂surfaceArea) r := by
     have h1 := hcomp.const_mul (1 / (4 * π))
     rw [hval] at h1
@@ -675,21 +675,21 @@ theorem IsSolutionWaveIVP3D.eq_kirchhoff_mean {c : ℝ} (hc : 0 < c)
     {φ ψ : EuclideanSpace ℝ (Fin 3) → ℝ} {u : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ}
     (hu : IsSolutionWaveIVP3D c φ ψ u) (x₀ : EuclideanSpace ℝ (Fin 3))
     {t : ℝ} (ht : 0 < t) :
-    u x₀ t = meanData φ x₀ (c * t) + (c * t) * deriv (fun s => meanData φ x₀ s) (c * t)
+    u x₀ t = meanData φ x₀ (c * t) + (c * t) * deriv (fun s ↦ meanData φ x₀ s) (c * t)
       + t * meanData ψ x₀ (c * t) := by
   -- ===== Regularity setup =====
   have hφC2 : ContDiff ℝ 2 φ := by
-    have : φ = fun x => u x 0 := funext fun x => (hu.initPos x).symm
+    have : φ = fun x ↦ u x 0 := funext fun x ↦ (hu.initPos x).symm
     rw [this]; exact hu.contDiff.comp (contDiff_id.prodMk contDiff_const)
   have hψ_cont : Continuous ψ := by
-    have : ψ = fun x => deriv (u x) 0 := funext fun x => (hu.initVel x).symm
+    have : ψ = fun x ↦ deriv (u x) 0 := funext fun x ↦ (hu.initVel x).symm
     rw [this]
     have hd : ∀ x, DifferentiableAt ℝ (Function.uncurry u) (x, 0) :=
-      fun x => hu.contDiff.differentiable (by norm_num) (x, 0)
-    have heq : (fun x => deriv (u x) 0) = fun x =>
+      fun x ↦ hu.contDiff.differentiable (by norm_num) (x, 0)
+    have heq : (fun x ↦ deriv (u x) 0) = fun x ↦
         fderiv ℝ (Function.uncurry u) (x, 0) (0, 1) := by
       funext x
-      have hline : HasDerivAt (fun τ : ℝ => ((x : EuclideanSpace ℝ (Fin 3)), τ)) (0, 1) (0 : ℝ) :=
+      have hline : HasDerivAt (fun τ : ℝ ↦ ((x : EuclideanSpace ℝ (Fin 3)), τ)) (0, 1) (0 : ℝ) :=
         (hasDerivAt_const 0 x).prodMk (hasDerivAt_id 0)
       have h := (hd x).hasFDerivAt.comp_hasDerivAt (0 : ℝ) hline
       simp only [Function.uncurry, Function.comp_def] at h
@@ -698,20 +698,20 @@ theorem IsSolutionWaveIVP3D.eq_kirchhoff_mean {c : ℝ} (hc : 0 < c)
     exact ((hu.contDiff.continuous_fderiv (by norm_num)).comp
       (continuous_id.prodMk continuous_const)).clm_apply continuous_const
   -- C² regularity of the spherical mean of φ
-  have hmPC2 : ContDiff ℝ 2 (fun s => meanData φ x₀ s) := contDiff_meanData hφC2 x₀
+  have hmPC2 : ContDiff ℝ 2 (fun s ↦ meanData φ x₀ s) := contDiff_meanData hφC2 x₀
   -- Continuity of the spherical mean of ψ
-  have hmPc : Continuous (fun s => meanData ψ x₀ s) := by
+  have hmPc : Continuous (fun s ↦ meanData ψ x₀ s) := by
     simp only [meanData]
     exact continuous_const.mul
       ((continuous_parametric_sphere_integral (hψ_cont.comp continuous_fst) x₀).comp
-        (continuous_id.prodMk (continuous_const : Continuous (fun _ : ℝ => (0 : ℝ)))))
+        (continuous_id.prodMk (continuous_const : Continuous (fun _ : ℝ ↦ (0 : ℝ)))))
   -- Abbreviations
-  set mP := fun s => meanData φ x₀ s with hmP_def
-  set mQ := fun s => meanData ψ x₀ s with hmQ_def
+  set mP := fun s ↦ meanData φ x₀ s with hmP_def
+  set mQ := fun s ↦ meanData ψ x₀ s with hmQ_def
   -- Data functions for the half-line BVP
-  have hP0 : (fun ρ => ρ * mP ρ) 0 = 0 := by simp
-  have hQ0 : (fun ρ => ρ * mQ ρ) 0 = 0 := by simp
-  have hQ_contOn : ContinuousOn (fun ρ => ρ * mQ ρ) (Set.Ici 0) :=
+  have hP0 : (fun ρ ↦ ρ * mP ρ) 0 = 0 := by simp
+  have hQ0 : (fun ρ ↦ ρ * mQ ρ) 0 = 0 := by simp
+  have hQ_contOn : ContinuousOn (fun ρ ↦ ρ * mQ ρ) (Set.Ici 0) :=
     (continuous_id.mul (hmPc.comp (Homeomorph.refl ℝ).continuous)).continuousOn
   have hct : 0 < c * t := mul_pos hc ht
   -- ===== Step 1: HasDerivAt of W at r = 0 =====
@@ -726,38 +726,38 @@ theorem IsSolutionWaveIVP3D.eq_kirchhoff_mean {c : ℝ} (hc : 0 < c)
     exact fixedEndSolution_eval_focus hc hP0 hQ0 hQ_contOn hr hrt
   -- ===== Step 4: Compute HasDerivAt of the closed form at r = 0 =====
   -- Derivative of r ↦ (ct+r) * mP(ct+r): product rule gives mP(ct) + ct * mP'(ct) at r=0
-  have hmP_diff : ∀ s, DifferentiableAt ℝ mP s := fun s => hmPC2.differentiable (by norm_num) s
-  have hProd : ∀ a, HasDerivAt (fun s => s * mP s) (mP a + a * deriv mP a) a := by
+  have hmP_diff : ∀ s, DifferentiableAt ℝ mP s := fun s ↦ hmPC2.differentiable (by norm_num) s
+  have hProd : ∀ a, HasDerivAt (fun s ↦ s * mP s) (mP a + a * deriv mP a) a := by
     intro a
-    have h1 : HasDerivAt (fun s => s) 1 a := hasDerivAt_id a
+    have h1 : HasDerivAt (fun s ↦ s) 1 a := hasDerivAt_id a
     have h2 : HasDerivAt mP (deriv mP a) a := (hmP_diff a).hasDerivAt
     have h := h1.mul h2
     simp only [one_mul] at h
     exact h
   -- Term A: d/dr[(ct+r)*mP(ct+r) - (ct-r)*mP(ct-r)] / 2 at r=0
-  have hA1 : HasDerivAt (fun r => (c * t + r) * mP (c * t + r))
+  have hA1 : HasDerivAt (fun r ↦ (c * t + r) * mP (c * t + r))
       (mP (c * t) + c * t * deriv mP (c * t)) 0 := by
-    have hplus : HasDerivAt (fun r => c * t + r) 1 (0 : ℝ) :=
+    have hplus : HasDerivAt (fun r ↦ c * t + r) 1 (0 : ℝ) :=
       (hasDerivAt_id (0 : ℝ)).const_add (c * t)
     have h := (hProd (c * t)).comp_of_eq 0 hplus (by ring)
     simp only [mul_one, Function.comp_def] at h
     exact h
-  have hA2 : HasDerivAt (fun r => (c * t - r) * mP (c * t - r))
+  have hA2 : HasDerivAt (fun r ↦ (c * t - r) * mP (c * t - r))
       (-(mP (c * t) + c * t * deriv mP (c * t))) 0 := by
-    have hminus : HasDerivAt (fun r : ℝ => c * t - r) (-1) (0 : ℝ) :=
+    have hminus : HasDerivAt (fun r : ℝ ↦ c * t - r) (-1) (0 : ℝ) :=
       (hasDerivAt_id (0 : ℝ)).const_sub (c * t)
     have h := (hProd (c * t)).comp_of_eq 0 hminus (by ring)
     simp only [Function.comp_def] at h
     exact h.congr_deriv (by ring)
-  have hA : HasDerivAt (fun r =>
+  have hA : HasDerivAt (fun r ↦
       ((c * t + r) * mP (c * t + r) - (c * t - r) * mP (c * t - r)) / 2)
       (mP (c * t) + c * t * deriv mP (c * t)) 0 := by
     have h := (hA1.sub hA2).div_const 2
     exact h.congr_deriv (by ring)
   -- Term B: d/dr[1/(2c) * ∫_{ct-r}^{ct+r} s*mQ(s) ds] at r=0
-  have hQc : Continuous (fun s => s * mQ s) := continuous_id.mul hmPc
+  have hQc : Continuous (fun s ↦ s * mQ s) := continuous_id.mul hmPc
   -- FTC: d/du ∫_0^u f = f(u)
-  have hFTC : HasDerivAt (fun u => ∫ s in (0:ℝ)..u, s * mQ s)
+  have hFTC : HasDerivAt (fun u ↦ ∫ s in (0:ℝ)..u, s * mQ s)
       (c * t * mQ (c * t)) (c * t) :=
     intervalIntegral.integral_hasDerivAt_right
       (hQc.intervalIntegrable 0 (c * t))
@@ -767,57 +767,57 @@ theorem IsSolutionWaveIVP3D.eq_kirchhoff_mean {c : ℝ} (hc : 0 < c)
   have hQsplit : ∀ r, ∫ s in (c * t - r)..(c * t + r), s * mQ s
       = (∫ s in (0:ℝ)..(c * t + r), s * mQ s) - ∫ s in (0:ℝ)..(c * t - r), s * mQ s := by
     intro r
-    have h1 : IntervalIntegrable (fun s => s * mQ s) volume 0 (c * t - r) :=
+    have h1 : IntervalIntegrable (fun s ↦ s * mQ s) volume 0 (c * t - r) :=
       hQc.intervalIntegrable 0 (c * t - r)
-    have h2 : IntervalIntegrable (fun s => s * mQ s) volume (c * t - r) (c * t + r) :=
+    have h2 : IntervalIntegrable (fun s ↦ s * mQ s) volume (c * t - r) (c * t + r) :=
       hQc.intervalIntegrable (c * t - r) (c * t + r)
     have := intervalIntegral.integral_add_adjacent_intervals h1 h2
     linarith
   -- Compose FTC with inner functions
-  have hFTC_plus : HasDerivAt (fun r => ∫ s in (0:ℝ)..(c * t + r), s * mQ s)
+  have hFTC_plus : HasDerivAt (fun r ↦ ∫ s in (0:ℝ)..(c * t + r), s * mQ s)
       (c * t * mQ (c * t)) 0 := by
-    have hplus : HasDerivAt (fun r => c * t + r) 1 (0 : ℝ) :=
+    have hplus : HasDerivAt (fun r ↦ c * t + r) 1 (0 : ℝ) :=
       (hasDerivAt_id (0 : ℝ)).const_add (c * t)
     have h := hFTC.comp_of_eq 0 hplus (by ring)
     simp only [mul_one, Function.comp_def] at h; exact h
-  have hFTC_minus : HasDerivAt (fun r => ∫ s in (0:ℝ)..(c * t - r), s * mQ s)
+  have hFTC_minus : HasDerivAt (fun r ↦ ∫ s in (0:ℝ)..(c * t - r), s * mQ s)
       (-(c * t * mQ (c * t))) 0 := by
-    have hminus : HasDerivAt (fun r : ℝ => c * t - r) (-1) (0 : ℝ) :=
+    have hminus : HasDerivAt (fun r : ℝ ↦ c * t - r) (-1) (0 : ℝ) :=
       (hasDerivAt_id (0 : ℝ)).const_sub (c * t)
     have h := hFTC.comp_of_eq 0 hminus (by ring)
     simp only [Function.comp_def] at h
     exact h.congr_deriv (by ring)
-  have hIntB : HasDerivAt (fun r => ∫ s in (c * t - r)..(c * t + r), s * mQ s)
+  have hIntB : HasDerivAt (fun r ↦ ∫ s in (c * t - r)..(c * t + r), s * mQ s)
       (2 * (c * t * mQ (c * t))) 0 := by
     simp_rw [hQsplit]
     exact (hFTC_plus.sub hFTC_minus).congr_deriv (by ring)
-  have hB : HasDerivAt (fun r =>
+  have hB : HasDerivAt (fun r ↦
       (1 / (2 * c)) * ∫ s in (c * t - r)..(c * t + r), s * mQ s)
       ((1 / (2 * c)) * (2 * (c * t * mQ (c * t)))) 0 :=
     hIntB.const_mul (1 / (2 * c))
   -- ===== Combine: HasDerivAt of the full closed form at r = 0 =====
-  have hC_deriv : HasDerivAt (fun r =>
+  have hC_deriv : HasDerivAt (fun r ↦
       ((c * t + r) * mP (c * t + r) - (c * t - r) * mP (c * t - r)) / 2
         + (1 / (2 * c)) * ∫ s in (c * t - r)..(c * t + r), s * mQ s)
       (mP (c * t) + c * t * deriv mP (c * t)
         + (1 / (2 * c)) * (2 * (c * t * mQ (c * t)))) 0 :=
     hA.add hB
   -- ===== Step 5: Derivative uniqueness =====
-  have hW_within : HasDerivWithinAt (fun r => sphericalMeanW u x₀ r t)
+  have hW_within : HasDerivWithinAt (fun r ↦ sphericalMeanW u x₀ r t)
       (u x₀ t) (Set.Ici 0) 0 := hW0.hasDerivWithinAt
   -- Agreement on [0, ct)
-  have hWC_eq : (fun r =>
+  have hWC_eq : (fun r ↦
       ((c * t + r) * mP (c * t + r) - (c * t - r) * mP (c * t - r)) / 2
         + (1 / (2 * c)) * ∫ s in (c * t - r)..(c * t + r), s * mQ s)
-      =ᶠ[nhdsWithin 0 (Set.Ici 0)] (fun r => sphericalMeanW u x₀ r t) := by
+      =ᶠ[nhdsWithin 0 (Set.Ici 0)] (fun r ↦ sphericalMeanW u x₀ r t) := by
     filter_upwards [inter_mem_nhdsWithin (Set.Ici 0) (Iio_mem_nhds hct)] with r hr
     exact (hWC r hr.1 hr.2).symm
-  have hC_within : HasDerivWithinAt (fun r =>
+  have hC_within : HasDerivWithinAt (fun r ↦
       ((c * t + r) * mP (c * t + r) - (c * t - r) * mP (c * t - r)) / 2
         + (1 / (2 * c)) * ∫ s in (c * t - r)..(c * t + r), s * mQ s)
       (u x₀ t) (Set.Ici 0) 0 :=
     hW_within.congr_of_eventuallyEq hWC_eq (hWC 0 le_rfl hct).symm
-  have hC_within2 : HasDerivWithinAt (fun r =>
+  have hC_within2 : HasDerivWithinAt (fun r ↦
       ((c * t + r) * mP (c * t + r) - (c * t - r) * mP (c * t - r)) / 2
         + (1 / (2 * c)) * ∫ s in (c * t - r)..(c * t + r), s * mQ s)
       (mP (c * t) + c * t * deriv mP (c * t)
@@ -851,17 +851,17 @@ theorem IsSolutionWaveIVP3D.eq_kirchhoff {c : ℝ} (hc : 0 < c)
   have hct : 0 < c * t := mul_pos hc ht
   -- ===== Regularity of the data (extracted from the solution) =====
   have hφC2 : ContDiff ℝ 2 φ := by
-    have : φ = fun x => u x 0 := funext fun x => (hu.initPos x).symm
+    have : φ = fun x ↦ u x 0 := funext fun x ↦ (hu.initPos x).symm
     rw [this]; exact hu.contDiff.comp (contDiff_id.prodMk contDiff_const)
   have hψ_cont : Continuous ψ := by
-    have : ψ = fun x => deriv (u x) 0 := funext fun x => (hu.initVel x).symm
+    have : ψ = fun x ↦ deriv (u x) 0 := funext fun x ↦ (hu.initVel x).symm
     rw [this]
     have hd : ∀ x, DifferentiableAt ℝ (Function.uncurry u) (x, 0) :=
-      fun x => hu.contDiff.differentiable (by norm_num) (x, 0)
-    have heq : (fun x => deriv (u x) 0) = fun x =>
+      fun x ↦ hu.contDiff.differentiable (by norm_num) (x, 0)
+    have heq : (fun x ↦ deriv (u x) 0) = fun x ↦
         fderiv ℝ (Function.uncurry u) (x, 0) (0, 1) := by
       funext x
-      have hline : HasDerivAt (fun τ : ℝ => ((x : EuclideanSpace ℝ (Fin 3)), τ)) (0, 1) (0 : ℝ) :=
+      have hline : HasDerivAt (fun τ : ℝ ↦ ((x : EuclideanSpace ℝ (Fin 3)), τ)) (0, 1) (0 : ℝ) :=
         (hasDerivAt_const 0 x).prodMk (hasDerivAt_id 0)
       have h := (hd x).hasFDerivAt.comp_hasDerivAt (0 : ℝ) hline
       simp only [Function.uncurry, Function.comp_def] at h
@@ -872,31 +872,31 @@ theorem IsSolutionWaveIVP3D.eq_kirchhoff {c : ℝ} (hc : 0 < c)
   -- Continuity of the gradient of φ (via the Riesz isometry)
   have hgrad_cont : Continuous (gradient φ) := by
     have hf : Continuous (fderiv ℝ φ) := hφC2.continuous_fderiv (by norm_num)
-    show Continuous fun x =>
+    show Continuous fun x ↦
       (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin 3))).symm (fderiv ℝ φ x)
     exact (LinearIsometryEquiv.continuous _).comp hf
   -- ===== Change of variables on the light sphere =====
   set s := c * t with hs_def
   have hcov := integral_sphere_change_vars x₀ s hct
-    (fun y => φ y + ⟪gradient φ y, y - x₀⟫ + t * ψ y)
+    (fun y ↦ φ y + ⟪gradient φ y, y - x₀⟫ + t * ψ y)
   -- Pull back and simplify the direction factor
-  have hpt : (fun ω : EuclideanSpace ℝ (Fin 3) =>
+  have hpt : (fun ω : EuclideanSpace ℝ (Fin 3) ↦
         φ (x₀ + s • ω) + ⟪gradient φ (x₀ + s • ω), x₀ + s • ω - x₀⟫ + t * ψ (x₀ + s • ω))
-      = fun ω => φ (x₀ + s • ω) + s * ⟪gradient φ (x₀ + s • ω), ω⟫ + t * ψ (x₀ + s • ω) := by
+      = fun ω ↦ φ (x₀ + s • ω) + s * ⟪gradient φ (x₀ + s • ω), ω⟫ + t * ψ (x₀ + s • ω) := by
     funext ω
     rw [add_sub_cancel_left, real_inner_smul_right]
   -- ===== Integrability of the three pieces on the unit sphere =====
-  have haff : Continuous fun ω : EuclideanSpace ℝ (Fin 3) => x₀ + s • ω :=
+  have haff : Continuous fun ω : EuclideanSpace ℝ (Fin 3) ↦ x₀ + s • ω :=
     continuous_const.add (continuous_id.const_smul s)
-  have h1 : IntegrableOn (fun ω : EuclideanSpace ℝ (Fin 3) => φ (x₀ + s • ω))
+  have h1 : IntegrableOn (fun ω : EuclideanSpace ℝ (Fin 3) ↦ φ (x₀ + s • ω))
       (Metric.sphere 0 1) surfaceArea :=
     SphereIntegral.integrableOn_sphere_of_continuous (hφC2.continuous.comp haff)
   have h2 : IntegrableOn
-      (fun ω : EuclideanSpace ℝ (Fin 3) => s * ⟪gradient φ (x₀ + s • ω), ω⟫)
+      (fun ω : EuclideanSpace ℝ (Fin 3) ↦ s * ⟪gradient φ (x₀ + s • ω), ω⟫)
       (Metric.sphere 0 1) surfaceArea :=
     SphereIntegral.integrableOn_sphere_of_continuous
       (continuous_const.mul ((hgrad_cont.comp haff).inner continuous_id))
-  have h3 : IntegrableOn (fun ω : EuclideanSpace ℝ (Fin 3) => t * ψ (x₀ + s • ω))
+  have h3 : IntegrableOn (fun ω : EuclideanSpace ℝ (Fin 3) ↦ t * ψ (x₀ + s • ω))
       (Metric.sphere 0 1) surfaceArea :=
     SphereIntegral.integrableOn_sphere_of_continuous
       (continuous_const.mul (hψ_cont.comp haff))
@@ -909,7 +909,7 @@ theorem IsSolutionWaveIVP3D.eq_kirchhoff {c : ℝ} (hc : 0 < c)
         + t * (∫ ω in Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
             ψ (x₀ + s • ω) ∂surfaceArea) := by
     have h12 : IntegrableOn
-        (fun ω : EuclideanSpace ℝ (Fin 3) =>
+        (fun ω : EuclideanSpace ℝ (Fin 3) ↦
           φ (x₀ + s • ω) + s * ⟪gradient φ (x₀ + s • ω), ω⟫)
         (Metric.sphere 0 1) surfaceArea := h1.add h2
     rw [integral_add h12 h3, integral_add h1 h2, integral_const_mul,
@@ -918,7 +918,7 @@ theorem IsSolutionWaveIVP3D.eq_kirchhoff {c : ℝ} (hc : 0 < c)
   have key : 1 / (4 * π * c ^ 2 * t ^ 2)
       * (∫ y in Metric.sphere x₀ s,
           (φ y + ⟪gradient φ y, y - x₀⟫ + t * ψ y) ∂surfaceArea)
-      = meanData φ x₀ s + s * deriv (fun σ => meanData φ x₀ σ) s
+      = meanData φ x₀ s + s * deriv (fun σ ↦ meanData φ x₀ σ) s
         + t * meanData ψ x₀ s := by
     rw [hcov, hpt, hsplit, deriv_meanData hφC2 x₀ s]
     simp only [meanData]
@@ -960,7 +960,7 @@ under precomposition with the projection:
   vectors project to the 2D basis, the third to `0`.
 
 * **L2** `IsSolutionWaveIVP2D.lift` : `IsSolutionWaveIVP2D c φ ψ u →
-  IsSolutionWaveIVP3D c (φ ∘ P) (ψ ∘ P) (fun x t => u (P x) t)` — assembled
+  IsSolutionWaveIVP3D c (φ ∘ P) (ψ ∘ P) (fun x t ↦ u (P x) t)` — assembled
   from L1 (waveEq transfers pointwise since `c² Δ₃ u₃(·,t) x = c² Δ₂ u₂(·,t) (P x)`).
 
 Applying `eq_kirchhoff` to the lift at the lifted center `ι x = (x₁, x₂, 0)`
@@ -991,7 +991,7 @@ on the product-type model `GeneralizedGraphFull.EN m = WithLp 2 (EM m × ℝ)`:
            * ENNReal.ofReal (r / √(r² − ‖z‖²)) ∂volume`
 
 and the identical `surface_integral_lowerHemisphere` (with
-`lowerHemisphereGraph m r = fun z => −√(r² − ‖z‖²)`). Together with
+`lowerHemisphereGraph m r = fun z ↦ −√(r² − ‖z‖²)`). Together with
 `sphere_eq_union_graphs` (sphere = upper graph ∪ lower graph ∪ equator) and
 `hausdorffMeasure_sphere_equator_zero` (equator is `μHE`-null), these give L4
 at the `lintegral`/ENNReal level on `EN 2` centered at `0`. The gaps to L4:

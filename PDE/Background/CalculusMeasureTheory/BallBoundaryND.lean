@@ -54,7 +54,7 @@ lemma exists_smooth_sphere_cap_extension (R : ℝ) (hR : 0 < R) :
   have hr2 : R / 2 < 3 * R / 4 := by linarith
   let B : ContDiffBump (0 : EM m) :=
     { rIn := R / 2, rOut := 3 * R / 4, rIn_pos := hr1, rIn_lt_rOut := hr2 }
-  refine ⟨fun z => B z * (Real.sqrt (R ^ 2 - ‖z‖ ^ 2) - R), ?_, fun z hz => ?_⟩
+  refine ⟨fun z ↦ B z * (Real.sqrt (R ^ 2 - ‖z‖ ^ 2) - R), ?_, fun z hz ↦ ?_⟩
   · rw [contDiff_iff_contDiffAt]
     intro z
     by_cases hx : ‖z‖ < R
@@ -143,13 +143,13 @@ theorem exists_smooth_cylinderChart_ball_EN (x₀ : EN m) {R : ℝ} (hR : 0 < R)
     exact Metric.mem_sphere.mp hp
   obtain ⟨L, hL⟩ := exists_linearIsometryEquiv_vertUnit R hR (p - x₀) hp_norm
   let T : EN m ≃ᵃⁱ[ℝ] EN m :=
-    { toFun := fun y => p + L y,
-      invFun := fun y => L.symm (y - p),
-      left_inv := fun y => by simp,
-      right_inv := fun y => by simp,
+    { toFun := fun y ↦ p + L y,
+      invFun := fun y ↦ L.symm (y - p),
+      left_inv := fun y ↦ by simp,
+      right_inv := fun y ↦ by simp,
       linear := L.toLinearEquiv,
       norm_map := L.norm_map,
-      map_vadd' := fun q w => by simp [map_add]; abel }
+      map_vadd' := fun q w ↦ by simp [map_add]; abel }
   obtain ⟨g, hg_smooth, hg_eq⟩ := exists_smooth_sphere_cap_extension (m := m) R hR
   have hr_pos : 0 < R / 2 := half_pos hR
   have h_norm_T : ∀ y : EN m, ‖T y - x₀‖ ^ 2 = ‖horiz y‖ ^ 2 + (vert y + R) ^ 2 := by
@@ -176,7 +176,7 @@ theorem exists_smooth_cylinderChart_ball_EN (x₀ : EN m) {R : ℝ} (hR : 0 < R)
       hr := hr_pos
       hht := hr_pos
       hg := hg_smooth.of_le (WithTop.coe_le_coe.mpr le_top)
-      mem_frontier := fun y hy h_graph => by
+      mem_frontier := fun y hy h_graph ↦ by
         have hy_norm : ‖horiz y‖ < R / 2 := hy.1
         have h_vert : vert y = Real.sqrt (R ^ 2 - ‖horiz y‖ ^ 2) - R := by
           rw [h_graph, hg_eq (horiz y) hy_norm]
@@ -191,7 +191,7 @@ theorem exists_smooth_cylinderChart_ball_EN (x₀ : EN m) {R : ℝ} (hR : 0 < R)
           rwa [Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq hR.le] at this
         rw [frontier_ball x₀ hR.ne', Metric.mem_sphere, dist_eq_norm]
         exact h_Ty
-      mem_inside := fun y hy h_inside => by
+      mem_inside := fun y hy h_inside ↦ by
         have hy_norm : ‖horiz y‖ < R / 2 := hy.1
         have h_vert_lt : vert y < Real.sqrt (R ^ 2 - ‖horiz y‖ ^ 2) - R := by
           calc vert y < g (horiz y) := h_inside
@@ -211,7 +211,7 @@ theorem exists_smooth_cylinderChart_ball_EN (x₀ : EN m) {R : ℝ} (hR : 0 < R)
           rwa [Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq hR.le] at this
         rw [Metric.mem_ball, dist_eq_norm]
         exact h_Ty_lt
-      mem_outside := fun y hy h_outside => by
+      mem_outside := fun y hy h_outside ↦ by
         have hy_norm : ‖horiz y‖ < R / 2 := hy.1
         have h_vert_gt : Real.sqrt (R ^ 2 - ‖horiz y‖ ^ 2) - R < vert y := by
           calc Real.sqrt (R ^ 2 - ‖horiz y‖ ^ 2) - R = g (horiz y) := (hg_eq (horiz y) hy_norm).symm
@@ -252,20 +252,20 @@ theorem exists_smooth_cylinderChart_ball_EN (x₀ : EN m) {R : ℝ} (hR : 0 < R)
 /-- **Open balls have `C¹` boundary** in every dimension `m + 1` (in the sense of the divergence
 theorem). -/
 theorem hasC1Boundary_ball_EN (x₀ : EN m) {R : ℝ} (hR : 0 < R) :
-    HasC1Boundary (Metric.ball x₀ R) := fun _ hp =>
+    HasC1Boundary (Metric.ball x₀ R) := fun _ hp ↦
   let ⟨c, _, hpc⟩ := exists_smooth_cylinderChart_ball_EN x₀ hR hp
   ⟨c, hpc⟩
 
 /-- **Balls have `Cᵏ` boundary** for every `k : ℕ∞` (cylinder charts with `Cᵏ` graph function). -/
 theorem hasCkBoundary_ball_EN (k : ℕ∞) (x₀ : EN m) {R : ℝ} (hR : 0 < R) :
-    HasCkBoundary k (Metric.ball x₀ R) := fun _ hp =>
+    HasCkBoundary k (Metric.ball x₀ R) := fun _ hp ↦
   let ⟨c, hc, hpc⟩ := exists_smooth_cylinderChart_ball_EN x₀ hR hp
   ⟨c, hc.of_le (WithTop.coe_le_coe.mpr le_top), hpc⟩
 
 /-- **Balls have smooth boundary**: every boundary point has a cylinder chart with a `C^∞` graph
 function (`HasSmoothBoundary`, the formalisation of "smooth domain" for balls). -/
 theorem hasSmoothBoundary_ball_EN (x₀ : EN m) {R : ℝ} (hR : 0 < R) :
-    HasSmoothBoundary (Metric.ball x₀ R) := fun _ hp =>
+    HasSmoothBoundary (Metric.ball x₀ R) := fun _ hp ↦
   let ⟨c, hc, hpc⟩ := exists_smooth_cylinderChart_ball_EN x₀ hR hp
   ⟨c, hc, hpc⟩
 
@@ -373,7 +373,7 @@ lemma ball_normal_tangent_cone_orthogonal {x₀ : EN m} {r : ℝ} (hr : 0 < r) {
 
 /-- **The outward unit normal of the ball** is `x ↦ (1/r) • (x - x₀)`. -/
 theorem isOutwardNormal_ball_EN (x₀ : EN m) {r : ℝ} (hr : 0 < r) :
-    IsOutwardNormal (Metric.ball x₀ r) (fun x => (1 / r) • (x - x₀)) := by
+    IsOutwardNormal (Metric.ball x₀ r) (fun x ↦ (1 / r) • (x - x₀)) := by
   intro x hx
   have hx_sph : ‖x - x₀‖ = r := by
     rw [frontier_ball x₀ hr.ne'] at hx

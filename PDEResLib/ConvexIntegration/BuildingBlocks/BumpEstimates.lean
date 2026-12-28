@@ -41,14 +41,14 @@ theorem abs_update_le {ψs : Fin d → ℝ → ℝ} {K : ℝ} (h : ∀ i s, |ψs
   · subst hi; rw [Function.update_self]; exact hg s
   · rw [Function.update_of_ne hi]; exact h i s
 
-/-- `gbump ψs μ lam c x ^ 2` equals `gbump (fun i s => ψs i s ^ 2) μ lam c x`. -/
+/-- `gbump ψs μ lam c x ^ 2` equals `gbump (fun i s ↦ ψs i s ^ 2) μ lam c x`. -/
 theorem gbump_sq (ψs : Fin d → ℝ → ℝ) (μ lam : ℝ) (c x : Fin d → ℝ) :
-    gbump ψs μ lam c x ^ 2 = gbump (fun i s => ψs i s ^ 2) μ lam c x := by
+    gbump ψs μ lam c x ^ 2 = gbump (fun i s ↦ ψs i s ^ 2) μ lam c x := by
   simp only [gbump, pbump, Finset.prod_pow]
 
-/-- If `φ` is a bump profile, then the map `fun s => φ s ^ 2` is a bump profile. -/
-theorem IsBumpProfile.sq {φ : ℝ → ℝ} (h : IsBumpProfile φ) : IsBumpProfile fun s => φ s ^ 2 :=
-  ⟨h.smooth.pow 2, fun s hs => h.support s fun h0 => hs (by rw [h0]; ring)⟩
+/-- If `φ` is a bump profile, then the map `fun s ↦ φ s ^ 2` is a bump profile. -/
+theorem IsBumpProfile.sq {φ : ℝ → ℝ} (h : IsBumpProfile φ) : IsBumpProfile fun s ↦ φ s ^ 2 :=
+  ⟨h.smooth.pow 2, fun s hs ↦ h.support s fun h0 ↦ hs (by rw [h0]; ring)⟩
 
 /-- `L¹` bound of a bump. -/
 theorem eLpNorm_gbump_one_le {ψs : Fin d → ℝ → ℝ} (hψ : ∀ i, IsBumpProfile (ψs i)) {μ : ℝ}
@@ -67,16 +67,16 @@ theorem eLpNorm_le_of_abs_le_mul_gbump {ψs : Fin d → ℝ → ℝ} (hψ : ∀ 
   calc eLpNorm f 1 (vol (Fin d))
       ≤ ENNReal.ofReal M * eLpNorm (gbump ψs μ lam c) 1 (vol (Fin d)) :=
         eLpNorm_le_mul_eLpNorm_of_ae_le_mul hfm
-          (Eventually.of_forall fun y => by simpa only [Real.norm_eq_abs] using hf y) 1
+          (Eventually.of_forall fun y ↦ by simpa only [Real.norm_eq_abs] using hf y) 1
     _ ≤ ENNReal.ofReal M * ENNReal.ofReal (μ ^ (-(d : ℝ)) * K ^ d) := by
         gcongr
         exact eLpNorm_gbump_one_le hψ hμ hlam c hK
     _ = _ := (ENNReal.ofReal_mul hM).symm
 
-/-- If `f` is smooth, then `pdIter σ k (fun y => c * f y)` is given pointwise by `fun y => c *
+/-- If `f` is smooth, then `pdIter σ k (fun y ↦ c * f y)` is given pointwise by `fun y ↦ c *
 pdIter σ k f y`. -/
 theorem pdIter_const_mul {σ : Fin d} {f : (Fin d → ℝ) → ℝ} (hf : ContDiff ℝ ∞ f) (c : ℝ)
-    (k : ℕ) : pdIter σ k (fun y => c * f y) = fun y => c * pdIter σ k f y := by
+    (k : ℕ) : pdIter σ k (fun y ↦ c * f y) = fun y ↦ c * pdIter σ k f y := by
   induction k with
   | zero => rfl
   | succ k ih =>
@@ -90,34 +90,34 @@ theorem eLpNorm_pdIter_mul_gbump_le {ψs : Fin d → ℝ → ℝ} (hψ : ∀ i, 
     (hKd : ∀ m ≤ N, ∀ s, |deriv^[m] (ψs σ) s| ≤ K)
     {b : (Fin d → ℝ) → ℝ} (hb : ContDiff ℝ ∞ b) (hbp : IsPeriodic b) {Bb : ℝ} (hBb : 0 ≤ Bb)
     (hbB : ∀ i ≤ N, ∀ x, |pdIter σ i b x| ≤ Bb) {k : ℕ} (hk : k ≤ N) :
-    eLpNorm (pdIter σ k fun y => b y * gbump ψs μ lam c y) 1 (vol (Fin d))
+    eLpNorm (pdIter σ k fun y ↦ b y * gbump ψs μ lam c y) 1 (vol (Fin d))
       ≤ ENNReal.ofReal (2 ^ k * Bb * (μ ^ (-(d : ℝ)) * K ^ d) * ((lam : ℝ) * μ) ^ k) := by
   have hμ0 : 0 < μ := by linarith
   have hH : 0 ≤ μ ^ (-(d : ℝ)) * K ^ d := by positivity
   refine eLpNorm_pdIter_mul_le hb hbp (contDiff_gbump hψ hμ _ c) le_rfl k hBb hH hΛ
-    (fun i hi x => hbB i (hi.trans hk) x) fun i hi => ?_
-  have e : pdIter σ i (gbump ψs μ lam c) = fun x => ((lam : ℝ) * μ) ^ i *
+    (fun i hi x ↦ hbB i (hi.trans hk) x) fun i hi ↦ ?_
+  have e : pdIter σ i (gbump ψs μ lam c) = fun x ↦ ((lam : ℝ) * μ) ^ i *
       gbump (Function.update ψs σ (deriv^[i] (ψs σ))) μ lam c x :=
     iterate_pd_gbump hψ hμ _ c σ i
   rw [e]
   have hL : 0 ≤ ((lam : ℝ) * μ) ^ i := by positivity
-  have hm : AEStronglyMeasurable (fun x => ((lam : ℝ) * μ) ^ i *
+  have hm : AEStronglyMeasurable (fun x ↦ ((lam : ℝ) * μ) ^ i *
       gbump (Function.update ψs σ (deriv^[i] (ψs σ))) μ lam c x) (vol (Fin d)) :=
     (continuous_const.mul (contDiff_gbump
       (isBumpProfile_update hψ ((hψ σ).iterate_deriv i) σ) hμ _ c).continuous).aestronglyMeasurable
   have h := eLpNorm_le_of_abs_le_mul_gbump
     (isBumpProfile_update hψ ((hψ σ).iterate_deriv i) σ) hμ hlam c
-    (abs_update_le hK (hKd i (hi.trans hk)) σ) hm hL (f := fun x => ((lam : ℝ) * μ) ^ i *
+    (abs_update_le hK (hKd i (hi.trans hk)) σ) hm hL (f := fun x ↦ ((lam : ℝ) * μ) ^ i *
       gbump (Function.update ψs σ (deriv^[i] (ψs σ))) μ lam c x)
-    (fun y => by rw [abs_mul, abs_of_nonneg hL])
+    (fun y ↦ by rw [abs_mul, abs_of_nonneg hL])
   refine h.trans (le_of_eq ?_)
   congr 1; ring
 
 /-- `‖Σⱼ Fⱼ‖_{L^p} ≤ Σⱼ ‖Fⱼ‖_{L^p}` for continuous vector fields. -/
 theorem eLpNorm_fun_sum_le' {E : Type*} [NormedAddCommGroup E] {δ : Type*} (s : Finset δ)
     {F : δ → (Fin d → ℝ) → E} (hF : ∀ j ∈ s, Continuous (F j)) {p : ℝ≥0∞} (hp : 1 ≤ p) :
-    eLpNorm (fun x => ∑ j ∈ s, F j x) p (vol (Fin d)) ≤ ∑ j ∈ s, eLpNorm (F j) p (vol (Fin d)) := by
-  have : (fun x => ∑ j ∈ s, F j x) = ∑ j ∈ s, F j := by funext x; simp [Finset.sum_apply]
+    eLpNorm (fun x ↦ ∑ j ∈ s, F j x) p (vol (Fin d)) ≤ ∑ j ∈ s, eLpNorm (F j) p (vol (Fin d)) := by
+  have : (fun x ↦ ∑ j ∈ s, F j x) = ∑ j ∈ s, F j := by funext x; simp [Finset.sum_apply]
   rw [this]
   exact eLpNorm_sum_le hp
 
@@ -125,10 +125,10 @@ theorem eLpNorm_fun_sum_le' {E : Type*} [NormedAddCommGroup E] {δ : Type*} (s :
 theorem eLpNorm_fun_sum_le_ofReal {E : Type*} [NormedAddCommGroup E] {δ : Type*} [Fintype δ]
     {F : δ → (Fin d → ℝ) → E} (hF : ∀ j, Continuous (F j)) {X : ℝ}
     (hX : ∀ j, eLpNorm (F j) 1 (vol (Fin d)) ≤ ENNReal.ofReal X) :
-    eLpNorm (fun x => ∑ j, F j x) 1 (vol (Fin d)) ≤ ENNReal.ofReal (Fintype.card δ * X) := by
-  refine (eLpNorm_fun_sum_le' Finset.univ (fun j _ => hF j) le_rfl).trans ?_
+    eLpNorm (fun x ↦ ∑ j, F j x) 1 (vol (Fin d)) ≤ ENNReal.ofReal (Fintype.card δ * X) := by
+  refine (eLpNorm_fun_sum_le' Finset.univ (fun j _ ↦ hF j) le_rfl).trans ?_
   calc ∑ j, eLpNorm (F j) 1 (vol (Fin d)) ≤ ∑ _j : δ, ENNReal.ofReal X :=
-        Finset.sum_le_sum fun j _ => hX j
+        Finset.sum_le_sum fun j _ ↦ hX j
     _ = ENNReal.ofReal (Fintype.card δ * X) := by
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
         by_cases hX0 : 0 ≤ X
@@ -142,7 +142,7 @@ theorem eLpNorm_antidiv_le_ofReal {h : (Fin d → ℝ) → ℝ} (hh : IsPeriodic
     {X : ℝ} (hX : 0 ≤ X) (hb : eLpNorm h 1 (vol (Fin d)) ≤ ENNReal.ofReal X) :
     eLpNorm (antidiv h) 1 (vol (Fin d)) ≤ ENNReal.ofReal (d * (2 * X)) := by
   refine (eLpNorm_le_sum_eLpNorm_apply (continuous_antidiv hc) le_rfl).trans
-    (sum_fin_le_ofReal (by positivity) fun k => ?_)
+    (sum_fin_le_ofReal (by positivity) fun k ↦ ?_)
   refine (eLpNorm_antidiv_apply_le hh hc le_rfl ENNReal.one_ne_top k).trans ?_
   rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat]
   gcongr
@@ -189,19 +189,19 @@ theorem eLpNorm_dirAntidiv_le_ofReal {n : ℕ} {σ : Fin (n + 1)} {m : ℕ} (hm 
           field_simp
           ring
   have hS : 0 ≤ ∑ k ∈ Finset.range N, (A / Λ) * (Λ / m) ^ (k + 1) :=
-    Finset.sum_nonneg fun k _ => by positivity
+    Finset.sum_nonneg fun k _ ↦ by positivity
   calc _ ≤ ∑ k ∈ Finset.range N, ENNReal.ofReal ((A / Λ) * (Λ / m) ^ (k + 1))
         + ENNReal.ofReal (2 * ((n + 1 : ℕ) : ℝ) * ((A / Λ) * (Λ ^ (N + 1) / (m : ℝ) ^ N))) :=
         add_le_add (Finset.sum_le_sum h1) h2
     _ = ENNReal.ofReal (∑ k ∈ Finset.range N, (A / Λ) * (Λ / m) ^ (k + 1)
           + 2 * ((n + 1 : ℕ) : ℝ) * ((A / Λ) * (Λ ^ (N + 1) / (m : ℝ) ^ N))) := by
         rw [ENNReal.ofReal_add hS (by positivity),
-          ENNReal.ofReal_sum_of_nonneg fun k _ => by positivity]
+          ENNReal.ofReal_sum_of_nonneg fun k _ ↦ by positivity]
     _ ≤ _ := by
         refine ENNReal.ofReal_le_ofReal ?_
         rw [mul_add, Finset.mul_sum]
         have hAL : 0 ≤ A / Λ := by positivity
-        refine add_le_add (Finset.sum_le_sum fun k _ => ?_) (le_of_eq (by ring))
+        refine add_le_add (Finset.sum_le_sum fun k _ ↦ ?_) (le_of_eq (by ring))
         have h0 : 0 ≤ A / Λ * (Λ / m) ^ (k + 1) := by positivity
         calc A / Λ * (Λ / m) ^ (k + 1) = 1 * (A / Λ * (Λ / m) ^ (k + 1)) := by ring
           _ ≤ (2 * ((n + 1 : ℕ) : ℝ)) * (A / Λ * (Λ / m) ^ (k + 1)) :=
@@ -214,14 +214,14 @@ end generic
 theorem exists_bound_fintype {ι α : Type*} [Fintype ι] [Fintype α]
     {F : α → ℝ → (ι → ℝ) → ℝ} (hF : ∀ a, IsSmoothPeriodic (F a)) :
     ∃ C, 0 ≤ C ∧ ∀ a, ∀ t ∈ Icc (0 : ℝ) 1, ∀ x, |F a t x| ≤ C := by
-  choose C hC0 hC using fun a => (hF a).exists_bound_nonneg 0 1
-  refine ⟨∑ a, C a, Finset.sum_nonneg fun a _ => hC0 a, fun a t ht x => ?_⟩
+  choose C hC0 hC using fun a ↦ (hF a).exists_bound_nonneg 0 1
+  refine ⟨∑ a, C a, Finset.sum_nonneg fun a _ ↦ hC0 a, fun a t ht x ↦ ?_⟩
   rw [← Real.norm_eq_abs]
-  exact (hC a t ht x).trans (Finset.single_le_sum (fun a _ => hC0 a) (Finset.mem_univ a))
+  exact (hC a t ht x).trans (Finset.single_le_sum (fun a _ ↦ hC0 a) (Finset.mem_univ a))
 
 /-- The norm of `(unitVec j : Fin d → ℝ)` is bounded above by `1`. -/
 theorem norm_unitVec_le {d : ℕ} (j : Fin d) : ‖(unitVec j : Fin d → ℝ)‖ ≤ 1 :=
-  (pi_norm_le_iff_of_nonneg zero_le_one).2 fun i => by
+  (pi_norm_le_iff_of_nonneg zero_le_one).2 fun i ↦ by
     rw [unitVec_apply]; split_ifs <;> simp
 
 

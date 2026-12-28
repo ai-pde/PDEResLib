@@ -179,7 +179,7 @@ theorem exists_radius_bound {g : Phase d → ℝ} {κ : ℝ≥0∞} (hκ : κ �
   set c := volume (cyl (0 : Phase d) 1)
   have hc0 : c ≠ 0 := (kinetic d).measure_cyl_pos.ne'
   have hcκ : κ * c ≠ 0 := mul_ne_zero hκ hc0
-  refine ⟨max 1 ((∫⁻ y, ‖g y‖ₑ) / (κ * c)).toReal, fun z₀ r hr h => ?_⟩
+  refine ⟨max 1 ((∫⁻ y, ‖g y‖ₑ) / (κ * c)).toReal, fun z₀ r hr h ↦ ?_⟩
   have h1 : ENNReal.ofReal (r ^ (4 * (d : ℝ) + 2)) * (κ * c) < ∫⁻ y, ‖g y‖ₑ := by
     calc _ = κ * volume (cyl z₀ r) := by rw [volume_cyl z₀ hr]; ring
       _ < _ := h.trans_le (setLIntegral_le_lintegral _ _)
@@ -213,9 +213,9 @@ theorem mul_volume_lt_maximalFunction_le (g : Phase d → ℝ) (κ : ℝ≥0∞)
     {a | 0 < a.2 ∧ κ * volume (cyl a.1 a.2) < ∫⁻ y in cyl a.1 a.2, ‖g y‖ₑ} with ht
   obtain ⟨R, hR⟩ := exists_radius_bound hκ0 hg
   obtain ⟨u, hut, hdisj, hcover⟩ := Vitali.exists_disjoint_subfamily_covering_enlargement
-    (fun a : Phase d × ℝ => cyl a.1 a.2) t (fun a => a.2) 2 one_lt_two
-    (fun a ha => ha.1.le) R (fun a ha => hR a.1 a.2 ha.1 ha.2)
-    (fun a ha => ⟨a.1, self_mem_cyl a.1 ha.1⟩)
+    (fun a : Phase d × ℝ ↦ cyl a.1 a.2) t (fun a ↦ a.2) 2 one_lt_two
+    (fun a ha ↦ ha.1.le) R (fun a ha ↦ hR a.1 a.2 ha.1 ha.2)
+    (fun a ha ↦ ⟨a.1, self_mem_cyl a.1 ha.1⟩)
   -- the enlarged chosen cylinders cover the superlevel set
   have hsub : {z | κ < maximalFunction g z} ⊆ ⋃ b ∈ u, cyl (enlarge b.1 b.2) (5 * b.2) := by
     intro z hz
@@ -225,10 +225,10 @@ theorem mul_volume_lt_maximalFunction_le (g : Phase d → ℝ) (κ : ℝ≥0∞)
   -- the chosen cylinders are countably many
   have hcount : u.Countable := by
     have h := Measure.countable_meas_pos_of_disjoint_iUnion (μ := volume)
-      (As := fun i : u => cyl i.1.1 i.1.2) (fun i => measurableSet_cyl _ _)
-      (fun i j hij => hdisj i.2 j.2 (Subtype.coe_injective.ne hij))
+      (As := fun i : u ↦ cyl i.1.1 i.1.2) (fun i ↦ measurableSet_cyl _ _)
+      (fun i j hij ↦ hdisj i.2 j.2 (Subtype.coe_injective.ne hij))
     have huniv : {i : u | 0 < volume (cyl i.1.1 i.1.2)} = univ :=
-      eq_univ_of_forall fun i => volume_cyl_pos _ (hut i.2).1
+      eq_univ_of_forall fun i ↦ volume_cyl_pos _ (hut i.2).1
     rw [huniv, countable_univ_iff] at h
     exact countable_coe_iff.1 h
   calc κ * volume {z | κ < maximalFunction g z}
@@ -243,8 +243,8 @@ theorem mul_volume_lt_maximalFunction_le (g : Phase d → ℝ) (κ : ℝ≥0∞)
     _ ≤ 5 ^ (4 * d + 2) * ∑' b : u, ∫⁻ y in cyl b.1.1 b.1.2, ‖g y‖ₑ :=
         by gcongr with b; exact (hut b.2).2.le
     _ = 5 ^ (4 * d + 2) * ∫⁻ y in ⋃ b ∈ u, cyl b.1 b.2, ‖g y‖ₑ := by
-        rw [lintegral_biUnion₀ hcount (fun b _ => (measurableSet_cyl _ _).nullMeasurableSet)
-          (fun i hi j hj hij => (hdisj hi hj hij).aedisjoint)]
+        rw [lintegral_biUnion₀ hcount (fun b _ ↦ (measurableSet_cyl _ _).nullMeasurableSet)
+          (fun i hi j hj hij ↦ (hdisj hi hj hij).aedisjoint)]
     _ ≤ 5 ^ (4 * d + 2) * ∫⁻ z, ‖g z‖ₑ :=
         by gcongr; exact Measure.restrict_le_self
 

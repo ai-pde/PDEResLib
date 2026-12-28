@@ -30,8 +30,8 @@ theorem Background.Lmic_estimate_loc_bs (B : Background) (Q : CollisionOperator)
       ∀ ε₀, 0 < ε₀ → ∀ g : ℝ → PhaseFn, IsRegularFamily η g → ∀ s, 0 < s →
       B'.projMicro s (g s) = g s →
         B'.YkInner Wt s ν k η
-            (fun X V => deriv (fun τ => g τ X V) s - B'.Lmic Q ε₀ s (g s) X V) (g s) ≥
-          1 / 2 * deriv (fun τ => (B'.YkNormSq Wt τ ν k η (g τ)).toReal) s +
+            (fun X V ↦ deriv (fun τ ↦ g τ X V) s - B'.Lmic Q ε₀ s (g s) X V) (g s) ≥
+          1 / 2 * deriv (fun τ ↦ (B'.YkNormSq Wt τ ν k η (g τ)).toReal) s +
             B.cx / 2 * (etaBar B.r - η) * B'.YkNorm Wt s ν k η (g s) ^ 2 +
             Cγ / (4 * B'.eps Q ε₀ s) * B'.YkLamNorm Q Wt s ν k η (g s) ^ 2 -
             C * B'.YkNorm Wt s ν k η (g s) ^ (2 * (1 - Q.theta)) *
@@ -51,8 +51,8 @@ theorem Background.Lmic_estimate_loc'_bs (B : Background) (Q : CollisionOperator
       ∀ ε₀, 0 < ε₀ → ∀ g : ℝ → PhaseFn, IsRegularFamily η g → ∀ s, 0 < s →
       B'.projMicro s (g s) = g s → B'.eps Q ε₀ s ≤ 1 →
         B'.YkInner Wt s ν k η
-            (fun X V => deriv (fun τ => g τ X V) s - B'.Lmic Q ε₀ s (g s) X V) (g s) ≥
-          1 / 2 * deriv (fun τ => (B'.YkNormSq Wt τ ν k η (g τ)).toReal) s +
+            (fun X V ↦ deriv (fun τ ↦ g τ X V) s - B'.Lmic Q ε₀ s (g s) X V) (g s) ≥
+          1 / 2 * deriv (fun τ ↦ (B'.YkNormSq Wt τ ν k η (g τ)).toReal) s +
             (2 * B.lamEta η - C * B'.eps Q ε₀ s) * B'.YkNorm Wt s ν k η (g s) ^ 2 +
             Cγ / (6 * B'.eps Q ε₀ s) * B'.YkLamNorm Q Wt s ν k η (g s) ^ 2 :=
   B.Lmic_estimate_core' Q Wt hQ hgain hCγ hν hν1 k hη hY
@@ -62,12 +62,12 @@ derivative written as `deriv` (the form of Theorem 6.3). -/
 theorem hasDerivAt_YkNorm_sq_bs (B' : Background) (Wt : SpatialWeight) {η : ℝ}
     {g : ℝ → PhaseFn} (hg : IsRegularFamily η g) {s : ℝ} (hs : 0 < s) {ν : ℝ} (hν : 0 < ν)
     (k : ℕ) :
-    HasDerivAt (fun τ => B'.YkNorm Wt τ ν k η (g τ) ^ 2)
-      (deriv (fun τ => (B'.YkNormSq Wt τ ν k η (g τ)).toReal) s) s := by
+    HasDerivAt (fun τ ↦ B'.YkNorm Wt τ ν k η (g τ) ^ 2)
+      (deriv (fun τ ↦ (B'.YkNormSq Wt τ ν k η (g τ)).toReal) s) s := by
   have h := B'.hasDerivAt_YkNormSq Wt hg hs hν k
-  have e : (fun τ => B'.YkNorm Wt τ ν k η (g τ) ^ 2) =
-      fun τ => (B'.YkNormSq Wt τ ν k η (g τ)).toReal :=
-    funext fun τ => Real.sq_sqrt ENNReal.toReal_nonneg
+  have e : (fun τ ↦ B'.YkNorm Wt τ ν k η (g τ) ^ 2) =
+      fun τ ↦ (B'.YkNormSq Wt τ ν k η (g τ)).toReal :=
+    funext fun τ ↦ Real.sq_sqrt ENNReal.toReal_nonneg
   rw [e, h.deriv]
   exact h
 

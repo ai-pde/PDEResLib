@@ -22,7 +22,7 @@ local notation "P" => Vel d × Vel d
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
 /-- The square root of the standard Maxwellian. -/
-local notation "q" => fun v : Vel d => Real.sqrt (stdMaxwellian d v)
+local notation "q" => fun v : Vel d ↦ Real.sqrt (stdMaxwellian d v)
 
 /-- The non-isotropic energy is bounded by the single-particle part of
 dissipation and the Maxwellian-difference contribution. This is the
@@ -81,10 +81,10 @@ theorem nonIsotropicEnergy_le_particleDirichletForm_add_maxwellianDifferenceEner
             maxwellianDifferenceEnergy K g) := by
     rw [← collisionDifferenceEnergyWith_stdMaxwellian]
     change (∫⁻ x : Z, J (collisionPair x) ∂K.collisionMeasure) ≤ _
-    have hAm : Measurable (fun x : Z => A (collisionPair x)) :=
+    have hAm : Measurable (fun x : Z ↦ A (collisionPair x)) :=
       hA.comp continuous_collisionPair.measurable
-    refine (lintegral_mono fun x => hpt (collisionPair x)).trans_eq ?_
-    rw [lintegral_const_mul' 2 (fun x => A (collisionPair x) + B (collisionPair x))
+    refine (lintegral_mono fun x ↦ hpt (collisionPair x)).trans_eq ?_
+    rw [lintegral_const_mul' 2 (fun x ↦ A (collisionPair x) + B (collisionPair x))
       (by norm_num), lintegral_add_left hAm, hB2]
   rw [nonIsotropicEnergy_eq_add]
   refine (add_le_add_left hmain _).trans_eq ?_
@@ -107,7 +107,7 @@ theorem NonCutoff.HasAngularTailBound.exists_nonIsotropicEnergy_le_particleDiric
         D * ∫⁻ v, ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2) := by
   obtain ⟨B, hB, hest⟩ := h.exists_lintegral_maxwellianDifferenceEnergy_le
     hfwd hd hs₀ hs hγ hkin
-  refine ⟨3 * B, ENNReal.mul_ne_top (by norm_num) hB, fun {g} hg => ?_⟩
+  refine ⟨3 * B, ENNReal.mul_ne_top (by norm_num) hB, fun {g} hg ↦ ?_⟩
   refine (nonIsotropicEnergy_le_particleDirichletForm_add_maxwellianDifferenceEnergy
     K hk h.measurable_ang hg).trans ?_
   rw [mul_assoc]

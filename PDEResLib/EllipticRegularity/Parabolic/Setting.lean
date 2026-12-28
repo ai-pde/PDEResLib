@@ -114,9 +114,9 @@ structure ParabolicEnergySetting (Y : Type*) [MeasurableSpace Y] (μY : Measure 
   /-- A nonnegative affine change of an admissible function scales its gradient bound by the
   slope. -/
   adm_affine : ∀ z r, ∀ ug ∈ adm z r, ∀ a b : ℝ, 0 ≤ a →
-    ((fun y => a * ug.1 y + b), (fun y => a * ug.2 y)) ∈ adm z r
+    ((fun y ↦ a * ug.1 y + b), (fun y ↦ a * ug.2 y)) ∈ adm z r
   /-- Negating an admissible function preserves its gradient bound. -/
-  adm_neg : ∀ z r, ∀ ug ∈ adm z r, ((fun y => -ug.1 y), ug.2) ∈ adm z r
+  adm_neg : ∀ z r, ∀ ug ∈ adm z r, ((fun y ↦ -ug.1 y), ug.2) ∈ adm z r
   /-- The function in an admissible parabolic pair is measurable. -/
   measurable_fst : ∀ z r, ∀ ug ∈ adm z r, Measurable ug.1
   /-- The gradient bound in an admissible parabolic pair is measurable. -/
@@ -140,7 +140,7 @@ structure ParabolicEnergySetting (Y : Type*) [MeasurableSpace Y] (μY : Measure 
             ∫⁻ y in Ioc (z.1 - θ * r ^ 2) z.1 ×ˢ spatial.ball z.2 r ∩ {y | k < ug.1 y},
               ENNReal.ofReal (ug.2 y ^ 2) ∂(volume.prod μY) +
           (volume.prod μY) (Ioc (z.1 - θ * r ^ 2) z.1 ×ˢ spatial.ball z.2 r) / μY (spatial.ball z.2 r) *
-            essSup (fun s => ∫⁻ x in spatial.ball z.2 r, ENNReal.ofReal (max (ug.1 (s, x) - k) 0 ^ 2) ∂μY)
+            essSup (fun s ↦ ∫⁻ x in spatial.ball z.2 r, ENNReal.ofReal (max (ug.1 (s, x) - k) 0 ^ 2) ∂μY)
               (volume.restrict (Ioc (z.1 - θ * r ^ 2) z.1)) +
           ENNReal.ofReal (r ^ 2 / (r - ρ) ^ 2) *
             ∫⁻ y in Ioc (z.1 - θ * r ^ 2) z.1 ×ˢ spatial.ball z.2 r,
@@ -191,7 +191,7 @@ theorem parabolicCyl_subset_aux (BY : BallFamily Y μY) {z z' : ℝ × Y} {r r' 
     0 < r ∧ BY.ball z'.2 r' ⊆ BY.ball z.2 r ∧ z.1 - r ^ 2 ≤ z'.1 - r' ^ 2 ∧ z'.1 ≤ z.1 := by
   obtain ⟨x', hx'⟩ := nonempty_of_measure_ne_zero (BY.measure_ball_pos z'.2 r' hr').ne'
   have mem : ∀ s ∈ Ioc (z'.1 - r' ^ 2) z'.1, ∀ y ∈ BY.ball z'.2 r',
-      s ∈ Ioc (z.1 - max r 0 ^ 2) z.1 ∧ y ∈ BY.ball z.2 r := fun s hs y hy =>
+      s ∈ Ioc (z.1 - max r 0 ^ 2) z.1 ∧ y ∈ BY.ball z.2 r := fun s hs y hy ↦
     h (show (s, y) ∈ parabolicCyl BY z' r' from ⟨by rwa [max_eq_left hr'.le], hy⟩)
   have htop : z'.1 ∈ Ioc (z'.1 - r' ^ 2) z'.1 := ⟨by linarith [pow_pos hr' 2], le_rfl⟩
   obtain ⟨⟨h1, h2⟩, -⟩ := mem _ htop _ hx'
@@ -200,7 +200,7 @@ theorem parabolicCyl_subset_aux (BY : BallFamily Y μY) {z z' : ℝ × Y} {r r' 
     rw [max_eq_right (not_lt.1 hr)] at h1
     linarith
   rw [max_eq_left hr.le] at mem
-  refine ⟨hr, fun y hy => (mem _ htop y hy).2, ?_, h2⟩
+  refine ⟨hr, fun y hy ↦ (mem _ htop y hy).2, ?_, h2⟩
   by_contra hlt
   rw [not_le] at hlt
   set s := min z'.1 ((z'.1 - r' ^ 2 + (z.1 - r ^ 2)) / 2)
@@ -214,7 +214,7 @@ theorem ae_ae_Ioc_mono {a a' b b' : ℝ} (ha : a ≤ a') (hb : b' ≤ b) {p : �
     (h : ∀ᵐ t₁ ∂(volume.restrict (Ioc a b)), ∀ᵐ t₂ ∂(volume.restrict (Ioc t₁ b)), p t₁ t₂) :
     ∀ᵐ t₁ ∂(volume.restrict (Ioc a' b')), ∀ᵐ t₂ ∂(volume.restrict (Ioc t₁ b')), p t₁ t₂ :=
   ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc ha hb)
-    (h.mono fun _ ht => ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right hb) ht)
+    (h.mono fun _ ht ↦ ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right hb) ht)
 
 variable {P}
 
@@ -222,13 +222,13 @@ variable {P}
 theorem MemPDGPlus.mono {γ : ℝ} {z z' : ℝ × Y} {R R' : ℝ} {u g : ℝ × Y → ℝ}
     (h : MemPDGPlus P γ z R u g) (hB : P.spatial.ball z'.2 R' ⊆ P.spatial.ball z.2 R)
     (ht : z.1 - R ^ 2 ≤ z'.1 - R' ^ 2) (hz : z'.1 ≤ z.1) : MemPDGPlus P γ z' R' u g :=
-  fun x₀ r hr ρ hρ hρr k => ae_ae_Ioc_mono ht hz (h x₀ r (hr.trans hB) ρ hρ hρr k)
+  fun x₀ r hr ρ hρ hρr k ↦ ae_ae_Ioc_mono ht hz (h x₀ r (hr.trans hB) ρ hρ hρr k)
 
 /-- `PDG⁻` passes to smaller cylinders. -/
 theorem MemPDGMinus.mono {γ : ℝ} {z z' : ℝ × Y} {R R' : ℝ} {u g : ℝ × Y → ℝ}
     (h : MemPDGMinus P γ z R u g) (hB : P.spatial.ball z'.2 R' ⊆ P.spatial.ball z.2 R)
     (ht : z.1 - R ^ 2 ≤ z'.1 - R' ^ 2) (hz : z'.1 ≤ z.1) : MemPDGMinus P γ z' R' u g :=
-  fun x₀ r hr ρ hρ hρr k => ae_ae_Ioc_mono ht hz (h x₀ r (hr.trans hB) ρ hρ hρr k)
+  fun x₀ r hr ρ hρ hρr k ↦ ae_ae_Ioc_mono ht hz (h x₀ r (hr.trans hB) ρ hρ hρr k)
 
 /-- `(a v + b − k)₊² = a² (v − (k − b)/a)₊²` for `a > 0`. -/
 theorem ofReal_max_affine_sub_sq {a : ℝ} (ha : 0 < a) (v b k : ℝ) :
@@ -249,10 +249,10 @@ theorem ofReal_max_sub_affine_sq {a : ℝ} (ha : 0 < a) (v b k : ℝ) :
 /-- `PDG⁺` is invariant under `u ↦ a u + b`, `g ↦ a g` (`a ≥ 0`). -/
 theorem MemPDGPlus.affine {γ : ℝ} {z : ℝ × Y} {R : ℝ} {u g : ℝ × Y → ℝ}
     (h : MemPDGPlus P γ z R u g) {a : ℝ} (ha : 0 ≤ a) (b : ℝ) :
-    MemPDGPlus P γ z R (fun y => a * u y + b) (fun y => a * g y) := by
+    MemPDGPlus P γ z R (fun y ↦ a * u y + b) (fun y ↦ a * g y) := by
   intro x₀ r hr ρ hρ hρr k
   rcases ha.eq_or_lt with rfl | ha
-  · refine Filter.Eventually.of_forall fun t₁ => Filter.Eventually.of_forall fun t₂ => ?_
+  · refine Filter.Eventually.of_forall fun t₁ ↦ Filter.Eventually.of_forall fun t₂ ↦ ?_
     simp only [zero_mul, zero_add, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
       ENNReal.ofReal_zero, lintegral_zero, add_zero, lintegral_const, Measure.restrict_apply,
       MeasurableSet.univ, univ_inter]
@@ -260,7 +260,7 @@ theorem MemPDGPlus.affine {γ : ℝ} {z : ℝ × Y} {R : ℝ} {u g : ℝ × Y �
   filter_upwards [h x₀ r hr ρ hρ hρr ((k - b) / a)] with t₁ ht₁
   filter_upwards [ht₁] with t₂ ht₂
   have e2 : ∀ v : ℝ, ENNReal.ofReal ((a * v) ^ 2) = ENNReal.ofReal (a ^ 2) * ENNReal.ofReal (v ^ 2) :=
-    fun v => by rw [← ENNReal.ofReal_mul (sq_nonneg a), mul_pow]
+    fun v ↦ by rw [← ENNReal.ofReal_mul (sq_nonneg a), mul_pow]
   have e3 : {y | k < a * u y + b} = {y | (k - b) / a < u y} := by
     ext y; simp only [mem_setOf_eq, div_lt_iff₀ ha]; constructor <;> intro <;> linarith
   simp only [ofReal_max_affine_sub_sq ha, e2, e3, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
@@ -270,10 +270,10 @@ theorem MemPDGPlus.affine {γ : ℝ} {z : ℝ × Y} {R : ℝ} {u g : ℝ × Y �
 /-- `PDG⁻` is invariant under `u ↦ a u + b`, `g ↦ a g` (`a ≥ 0`). -/
 theorem MemPDGMinus.affine {γ : ℝ} {z : ℝ × Y} {R : ℝ} {u g : ℝ × Y → ℝ}
     (h : MemPDGMinus P γ z R u g) {a : ℝ} (ha : 0 ≤ a) (b : ℝ) :
-    MemPDGMinus P γ z R (fun y => a * u y + b) (fun y => a * g y) := by
+    MemPDGMinus P γ z R (fun y ↦ a * u y + b) (fun y ↦ a * g y) := by
   intro x₀ r hr ρ hρ hρr k
   rcases ha.eq_or_lt with rfl | ha
-  · refine Filter.Eventually.of_forall fun t₁ => Filter.Eventually.of_forall fun t₂ => ?_
+  · refine Filter.Eventually.of_forall fun t₁ ↦ Filter.Eventually.of_forall fun t₂ ↦ ?_
     simp only [zero_mul, zero_add, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
       ENNReal.ofReal_zero, lintegral_zero, add_zero, lintegral_const, Measure.restrict_apply,
       MeasurableSet.univ, univ_inter]
@@ -281,7 +281,7 @@ theorem MemPDGMinus.affine {γ : ℝ} {z : ℝ × Y} {R : ℝ} {u g : ℝ × Y �
   filter_upwards [h x₀ r hr ρ hρ hρr ((k - b) / a)] with t₁ ht₁
   filter_upwards [ht₁] with t₂ ht₂
   have e2 : ∀ v : ℝ, ENNReal.ofReal ((a * v) ^ 2) = ENNReal.ofReal (a ^ 2) * ENNReal.ofReal (v ^ 2) :=
-    fun v => by rw [← ENNReal.ofReal_mul (sq_nonneg a), mul_pow]
+    fun v ↦ by rw [← ENNReal.ofReal_mul (sq_nonneg a), mul_pow]
   have e3 : {y | a * u y + b < k} = {y | u y < (k - b) / a} := by
     ext y; simp only [mem_setOf_eq, lt_div_iff₀ ha]; constructor <;> intro <;> linarith
   simp only [ofReal_max_sub_affine_sq ha, e2, e3, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
@@ -290,17 +290,17 @@ theorem MemPDGMinus.affine {γ : ℝ} {z : ℝ × Y} {R : ℝ} {u g : ℝ × Y �
 
 /-- `PDG⁻` of `u` gives `PDG⁺` of `−u` (levels `k ↦ −k`). -/
 theorem MemPDGMinus.neg {γ : ℝ} {z : ℝ × Y} {R : ℝ} {u g : ℝ × Y → ℝ}
-    (h : MemPDGMinus P γ z R u g) : MemPDGPlus P γ z R (fun y => -u y) g := by
+    (h : MemPDGMinus P γ z R u g) : MemPDGPlus P γ z R (fun y ↦ -u y) g := by
   intro x₀ r hr ρ hρ hρr k
-  have e1 : ∀ v : ℝ, -v - k = -k - v := fun v => by ring
+  have e1 : ∀ v : ℝ, -v - k = -k - v := fun v ↦ by ring
   have e3 : {y | k < -u y} = {y | u y < -k} := by ext y; simp only [mem_setOf_eq, lt_neg]
   simpa only [e1, e3] using h x₀ r hr ρ hρ hρr (-k)
 
 /-- `PDG⁺` of `u` gives `PDG⁻` of `−u` (levels `k ↦ −k`). -/
 theorem MemPDGPlus.neg {γ : ℝ} {z : ℝ × Y} {R : ℝ} {u g : ℝ × Y → ℝ}
-    (h : MemPDGPlus P γ z R u g) : MemPDGMinus P γ z R (fun y => -u y) g := by
+    (h : MemPDGPlus P γ z R u g) : MemPDGMinus P γ z R (fun y ↦ -u y) g := by
   intro x₀ r hr ρ hρ hρr k
-  have e1 : ∀ v : ℝ, k - -v = v - -k := fun v => by ring
+  have e1 : ∀ v : ℝ, k - -v = v - -k := fun v ↦ by ring
   have e3 : {y | -u y < k} = {y | -k < u y} := by ext y; simp only [mem_setOf_eq, neg_lt]
   simpa only [e1, e3] using h x₀ r hr ρ hρ hρr (-k)
 

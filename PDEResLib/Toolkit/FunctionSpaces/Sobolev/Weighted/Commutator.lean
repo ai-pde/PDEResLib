@@ -54,13 +54,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 theorem norm_iteratedFDeriv_bilinear_sub_le (B : F₁ →L[ℝ] F₂ →L[ℝ] G) {a : E → F₁}
     {V : E → F₂} {j : ℕ} (ha : ContDiff ℝ j a) (hV : ContDiff ℝ j V) {C : ℝ} {x : E}
     (hC : ∀ i, 1 ≤ i → i ≤ j → ‖iteratedFDeriv ℝ i a x‖ ≤ C) :
-    ‖iteratedFDeriv ℝ j (fun y => B (a y) (V y)) x -
+    ‖iteratedFDeriv ℝ j (fun y ↦ B (a y) (V y)) x -
         (B (a x)).compContinuousMultilinearMap (iteratedFDeriv ℝ j V x)‖ ≤
       ‖B‖ * (2 ^ j * C) * ∑ r ∈ Finset.range j, ‖iteratedFDeriv ℝ r V x‖ := by
-  have hb : ContDiff ℝ j (fun y => B (a y - a x) (V y)) :=
+  have hb : ContDiff ℝ j (fun y ↦ B (a y - a x) (V y)) :=
     B.isBoundedBilinearMap.contDiff.comp ((ha.sub contDiff_const).prodMk hV)
-  have hsplit : (fun y => B (a y) (V y)) =
-      (fun y => B (a y - a x) (V y)) + (B (a x)) ∘ V := by
+  have hsplit : (fun y ↦ B (a y) (V y)) =
+      (fun y ↦ B (a y - a x) (V y)) + (B (a x)) ∘ V := by
     funext y; simp
   rw [hsplit, iteratedFDeriv_add_apply hb.contDiffAt ((B (a x)).contDiff.comp hV).contDiffAt,
     (B (a x)).iteratedFDeriv_comp_left hV.contDiffAt le_rfl, add_sub_cancel_right]
@@ -70,9 +70,9 @@ theorem norm_iteratedFDeriv_bilinear_sub_le (B : F₁ →L[ℝ] F₂ →L[ℝ] G
   rw [Finset.sum_range_succ']
   conv_rhs => rw [← Finset.sum_range_reflect, Finset.mul_sum]
   simp only [norm_iteratedFDeriv_zero, sub_self, norm_zero, mul_zero, zero_mul, add_zero]
-  refine Finset.sum_le_sum fun i hi => ?_
+  refine Finset.sum_le_sum fun i hi ↦ ?_
   rw [Finset.mem_range] at hi
-  have hD : iteratedFDeriv ℝ (i + 1) (fun y => a y - a x) x = iteratedFDeriv ℝ (i + 1) a x := by
+  have hD : iteratedFDeriv ℝ (i + 1) (fun y ↦ a y - a x) x = iteratedFDeriv ℝ (i + 1) a x := by
     rw [fun_iteratedFDeriv_sub_apply (ha.contDiffAt.of_le (by exact_mod_cast hi))
       contDiff_const.contDiffAt, iteratedFDeriv_const_of_ne (by omega), Pi.zero_apply, sub_zero]
   rw [hD, show j - (i + 1) = j - 1 - i by omega]
@@ -86,7 +86,7 @@ theorem norm_iteratedFDeriv_bilinear_sub_le (B : F₁ →L[ℝ] F₂ →L[ℝ] G
 theorem norm_iteratedFDeriv_clm_apply_sub_le {a : E → F₂ →L[ℝ] G} {V : E → F₂} {j : ℕ}
     (ha : ContDiff ℝ j a) (hV : ContDiff ℝ j V) {C : ℝ} {x : E}
     (hC : ∀ i, 1 ≤ i → i ≤ j → ‖iteratedFDeriv ℝ i a x‖ ≤ C) :
-    ‖iteratedFDeriv ℝ j (fun y => a y (V y)) x -
+    ‖iteratedFDeriv ℝ j (fun y ↦ a y (V y)) x -
         (a x).compContinuousMultilinearMap (iteratedFDeriv ℝ j V x)‖ ≤
       2 ^ j * C * ∑ r ∈ Finset.range j, ‖iteratedFDeriv ℝ r V x‖ := by
   have h := norm_iteratedFDeriv_bilinear_sub_le (ContinuousLinearMap.id ℝ (F₂ →L[ℝ] G)) ha hV hC
@@ -106,18 +106,18 @@ everywhere for `1 ≤ i ≤ j`, then for every measure `ν` (for instance `w dx`
 theorem lintegral_norm_iteratedFDeriv_bilinear_sub_sq_le (B : F₁ →L[ℝ] F₂ →L[ℝ] G)
     {a : E → F₁} {V : E → F₂} {j : ℕ} (ha : ContDiff ℝ j a) (hV : ContDiff ℝ j V) {C : ℝ}
     (hC : ∀ i, 1 ≤ i → i ≤ j → ∀ x, ‖iteratedFDeriv ℝ i a x‖ ≤ C) (ν : Measure E) :
-    ∫⁻ x, ‖iteratedFDeriv ℝ j (fun y => B (a y) (V y)) x -
+    ∫⁻ x, ‖iteratedFDeriv ℝ j (fun y ↦ B (a y) (V y)) x -
         (B (a x)).compContinuousMultilinearMap (iteratedFDeriv ℝ j V x)‖ₑ ^ 2 ∂ν ≤
       ENNReal.ofReal ((‖B‖ * (2 ^ j * C)) ^ 2 * j) *
         ∑ r ∈ Finset.range j, ∫⁻ x, ‖iteratedFDeriv ℝ r V x‖ₑ ^ 2 ∂ν := by
   have hmeas : ∀ r ∈ Finset.range j,
-      Measurable fun x => ‖iteratedFDeriv ℝ r V x‖ₑ ^ 2 := fun r hr =>
+      Measurable fun x ↦ ‖iteratedFDeriv ℝ r V x‖ₑ ^ 2 := fun r hr ↦
     (hV.continuous_iteratedFDeriv
       (by exact_mod_cast (Finset.mem_range.1 hr).le)).enorm.measurable.pow_const 2
   rw [← lintegral_finsetSum _ hmeas, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  refine lintegral_mono fun x => ?_
-  have h := norm_iteratedFDeriv_bilinear_sub_le B ha hV (x := x) fun i hi1 hij => hC i hi1 hij x
-  have hreal : ‖iteratedFDeriv ℝ j (fun y => B (a y) (V y)) x -
+  refine lintegral_mono fun x ↦ ?_
+  have h := norm_iteratedFDeriv_bilinear_sub_le B ha hV (x := x) fun i hi1 hij ↦ hC i hi1 hij x
+  have hreal : ‖iteratedFDeriv ℝ j (fun y ↦ B (a y) (V y)) x -
         (B (a x)).compContinuousMultilinearMap (iteratedFDeriv ℝ j V x)‖ ^ 2 ≤
       (‖B‖ * (2 ^ j * C)) ^ 2 * j *
         ∑ r ∈ Finset.range j, ‖iteratedFDeriv ℝ r V x‖ ^ 2 := by
@@ -128,18 +128,18 @@ theorem lintegral_norm_iteratedFDeriv_bilinear_sub_sq_le (B : F₁ →L[ℝ] F�
     rw [mul_pow, mul_assoc]
     gcongr
     simpa using sq_sum_le_card_mul_sum_sq (s := Finset.range j)
-  calc ‖iteratedFDeriv ℝ j (fun y => B (a y) (V y)) x -
+  calc ‖iteratedFDeriv ℝ j (fun y ↦ B (a y) (V y)) x -
         (B (a x)).compContinuousMultilinearMap (iteratedFDeriv ℝ j V x)‖ₑ ^ 2
-      = ENNReal.ofReal (‖iteratedFDeriv ℝ j (fun y => B (a y) (V y)) x -
+      = ENNReal.ofReal (‖iteratedFDeriv ℝ j (fun y ↦ B (a y) (V y)) x -
         (B (a x)).compContinuousMultilinearMap (iteratedFDeriv ℝ j V x)‖ ^ 2) := by
         rw [ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
     _ ≤ ENNReal.ofReal ((‖B‖ * (2 ^ j * C)) ^ 2 * j *
         ∑ r ∈ Finset.range j, ‖iteratedFDeriv ℝ r V x‖ ^ 2) := ENNReal.ofReal_le_ofReal hreal
     _ = _ := by
         rw [ENNReal.ofReal_mul (by positivity),
-          ENNReal.ofReal_sum_of_nonneg fun _ _ => by positivity]
+          ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ by positivity]
         congr 1
-        refine Finset.sum_congr rfl fun r _ => ?_
+        refine Finset.sum_congr rfl fun r _ ↦ ?_
         rw [ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
 
 /-- **The integrated commutator estimate for an operator-valued coefficient**
@@ -148,7 +148,7 @@ theorem lintegral_norm_iteratedFDeriv_bilinear_sub_sq_le (B : F₁ →L[ℝ] F�
 theorem lintegral_norm_iteratedFDeriv_clm_apply_sub_sq_le {a : E → F₂ →L[ℝ] G} {V : E → F₂}
     {j : ℕ} (ha : ContDiff ℝ j a) (hV : ContDiff ℝ j V) {C : ℝ}
     (hC : ∀ i, 1 ≤ i → i ≤ j → ∀ x, ‖iteratedFDeriv ℝ i a x‖ ≤ C) (ν : Measure E) :
-    ∫⁻ x, ‖iteratedFDeriv ℝ j (fun y => a y (V y)) x -
+    ∫⁻ x, ‖iteratedFDeriv ℝ j (fun y ↦ a y (V y)) x -
         (a x).compContinuousMultilinearMap (iteratedFDeriv ℝ j V x)‖ₑ ^ 2 ∂ν ≤
       ENNReal.ofReal ((2 ^ j * C) ^ 2 * j) *
         ∑ r ∈ Finset.range j, ∫⁻ x, ‖iteratedFDeriv ℝ r V x‖ₑ ^ 2 ∂ν := by

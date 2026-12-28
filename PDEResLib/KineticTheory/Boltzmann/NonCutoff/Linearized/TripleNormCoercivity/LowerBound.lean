@@ -16,14 +16,14 @@ namespace KineticTheory.Boltzmann.NonCutoff
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel 3 × Vel 3) × sphere (0 : Vel 3) 1
 /-- The square root of the standard Maxwellian. -/
-local notation "q" => fun v : Vel 3 => Real.sqrt (stdMaxwellian 3 v)
+local notation "q" => fun v : Vel 3 ↦ Real.sqrt (stdMaxwellian 3 v)
 
 /-- Under the angular tail and kinetic power bounds, the nonisotropic energy is controlled by four
 times the linearized Dirichlet form plus a weighted velocity energy of order $γ+2s$. -/
 private theorem HasAngularTailBound.exists_nonIsotropicEnergy_le_dirichletForm_add_of_power
     {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0} (h : HasAngularTailBound K s C)
     (hs₀ : 0 ≤ s) (hs : s < 1) (hγ : -3 < γ)
-    (hf : IsForwardSupported K) (hk : K.kin = fun r => |r| ^ γ)
+    (hf : IsForwardSupported K) (hk : K.kin = fun r ↦ |r| ^ γ)
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤) :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ {g : Vel 3 → ℝ}, Measurable g →
@@ -38,13 +38,13 @@ private theorem HasAngularTailBound.exists_nonIsotropicEnergy_le_dirichletForm_a
     hf (by decide) hs₀ hs hγs hkM hkE
   obtain ⟨L, hL, hcancel⟩ := h.exists_enorm_mixedCancellation_le hs₀ hs
     (by simpa only [Nat.cast_ofNat] using hγ)
-  refine ⟨4 * (E + L) + A + 1, by finiteness, fun {g} hg => ?_⟩
+  refine ⟨4 * (E + L) + A + 1, by finiteness, fun {g} hg ↦ ?_⟩
   let W := weightedVelocityEnergy (γ + 2 * s) g
   by_cases hW : W = ⊤
   · change _ ≤ _ + _ * W
     rw [hW, ENNReal.mul_top (by positivity), add_top]
     exact le_top
-  have hWγ : weightedVelocityEnergy γ g ≠ ⊤ := ne_top_of_le_ne_top hW (lintegral_mono fun v =>
+  have hWγ : weightedVelocityEnergy γ g ≠ ⊤ := ne_top_of_le_ne_top hW (lintegral_mono fun v ↦
     ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right
       (bracket_rpow_mono (by linarith)) (sq_nonneg _)))
   let R (x : Z) := evenMixedGaussianRemainder (collisionPair x) *
@@ -54,9 +54,9 @@ private theorem HasAngularTailBound.exists_nonIsotropicEnergy_le_dirichletForm_a
     simp_rw [stdMaxwellian_def]
     fun_prop
   have hp := (continuous_collisionPair (d := 3)).measurable
-  have hpost : Measurable (fun x : Z => postVel x.1.1 x.1.2 x.2) :=
+  have hpost : Measurable (fun x : Z ↦ postVel x.1.1 x.1.2 x.2) :=
     measurable_fst.comp (measurable_snd.comp hp)
-  have hpre : Measurable (fun x : Z => x.1.2) := measurable_snd.comp measurable_fst
+  have hpre : Measurable (fun x : Z ↦ x.1.2) := measurable_snd.comp measurable_fst
   have hR : Measurable R := (hEven.comp hp).mul ((hg.comp hpost).mul (hg.comp hpre))
   have hRest (x : Z) : ‖R x‖ₑ =
       ENNReal.ofReal (|evenMixedGaussianRemainder (collisionPair x)| *
@@ -85,9 +85,9 @@ private theorem HasAngularTailBound.exists_nonIsotropicEnergy_le_dirichletForm_a
       simpa only [show (3 - 2 : ℕ) = 1 by decide, pow_one] using hmass ε hε
     have hPi := integrable_referenceMixedGain_angularTruncation hd
       (by simpa only [Nat.cast_ofNat] using hγ) hkM
-      (fun r hr => hkE r hr.le) h.measurable_ang hf hε hmass' hg hWγ
+      (fun r hr ↦ hkE r hr.le) h.measurable_ang hf hε hmass' hg hWγ
     have hsplit := symmetricPerturbationPairing_mixed_eq_even_add_cancellation hd hf
-      h.measurable_ang hε.le (φ := fun r => r ^ γ) (by fun_prop) hkM hkE hg hLi hGi hPi hRI
+      h.measurable_ang hε.le (φ := fun r ↦ r ^ γ) (by fun_prop) hkM hkE hg hLi hGi hPi hRI
     have hbnd : ENNReal.ofReal (symmetricPerturbationPairing J g q g) ≤ (E + L) * W := by
       refine (le_trans ?_ (b := ‖symmetricPerturbationPairing J g q g‖ₑ)) ?_
       · rw [← ofReal_norm]
@@ -116,22 +116,22 @@ theorem exists_nonIsotropicEnergy_le_dirichletForm_add_weightedVelocityEnergy
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hk : ∀ r > 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ g : Vel 3 → ℝ, Measurable g →
       nonIsotropicEnergy K g ≤ 4 * linearizedDirichletForm K g +
         B * weightedVelocityEnergy (γ + 2 * s) g := by
-  let J : CollisionKernel 3 := ⟨fun r => |r| ^ γ, K.ang,
-    fun r => Real.rpow_nonneg (abs_nonneg r) _, K.ang_nonneg⟩
+  let J : CollisionKernel 3 := ⟨fun r ↦ |r| ^ γ, K.ang,
+    fun r ↦ Real.rpow_nonneg (abs_nonneg r) _, K.ang_nonneg⟩
   have he := collisionMeasure_congr_kin_of_pos (J := J)
-    (fun r hr => (hk r hr).trans (by simp [J, abs_of_nonneg hr.le])) rfl
+    (fun r hr ↦ (hk r hr).trans (by simp [J, abs_of_nonneg hr.le])) rfl
   have hforward : IsForwardSupported J := hfwd
   have hB : Measurable J.ang := hb
   obtain ⟨C, hC, _⟩ :=
     exists_hasAngularTailBound_and_local_lower_of_tendsto J hs hb₀ hB hmass hasymp
   obtain ⟨A, hA, hest⟩ := hC.exists_nonIsotropicEnergy_le_dirichletForm_add_of_power
     hs.le hs' hγ hforward rfl hmass
-  exact ⟨A, hA, fun g hg => by
+  exact ⟨A, hA, fun g hg ↦ by
     simpa only [nonIsotropicEnergy, linearizedDirichletForm, ← he] using hest hg⟩
 
 end KineticTheory.Boltzmann.NonCutoff

@@ -10,7 +10,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann
 
-local notation "L" => fun d => Lp ℝ 2 (volume : Measure (Vel d))
+local notation "L" => fun d ↦ Lp ℝ 2 (volume : Measure (Vel d))
 
 /-- The hydrodynamic basis as velocity Hilbert-space elements. -/
 def macroBasisL2 {d : ℕ} (i : HydroIdx d) : L d :=
@@ -54,11 +54,11 @@ theorem velocityMacroProjection_apply_ae {d : ℕ} (g : L d) :
     change ⟪macroBasisL2 i v, g v⟫ = _
     rw [Real.inner_apply, hv, mul_comm]
   filter_upwards [Lp.coeFn_finsetSum (s := Finset.univ)
-    (fun i : HydroIdx d => ⟪macroBasisL2 i, g⟫ • macroBasisL2 i),
-    ae_all_iff.mpr (fun i : HydroIdx d => Lp.coeFn_smul ⟪macroBasisL2 i, g⟫ (macroBasisL2 i)),
-    ae_all_iff.mpr (fun i : HydroIdx d => macroBasisL2_apply_ae i)] with v hS hM hB
+    (fun i : HydroIdx d ↦ ⟪macroBasisL2 i, g⟫ • macroBasisL2 i),
+    ae_all_iff.mpr (fun i : HydroIdx d ↦ Lp.coeFn_smul ⟪macroBasisL2 i, g⟫ (macroBasisL2 i)),
+    ae_all_iff.mpr (fun i : HydroIdx d ↦ macroBasisL2_apply_ae i)] with v hS hM hB
   rw [hS, macroProj, Finset.sum_apply]
-  exact Finset.sum_congr rfl (fun i _ => by rw [hM i, Pi.smul_apply, smul_eq_mul, hB i, he i])
+  exact Finset.sum_congr rfl (fun i _ ↦ by rw [hM i, Pi.smul_apply, smul_eq_mul, hB i, he i])
 
 /-- Orthogonality to every hydrodynamic mode in the microscopic component. -/
 theorem inner_macroBasis_sub_velocityMacroProjection {d : ℕ} (hd : 0 < d)
@@ -82,7 +82,7 @@ representative. -/
 theorem phaseMacroProjectionCLM_apply_ae {X : Type*} [MeasurableSpace X]
     (μ : Measure X) [SFinite μ] {d : ℕ} (f : Lp ℝ 2 (μ.prod (volume : Measure (Vel d)))) :
     (phaseMacroProjectionCLM μ d f : X × Vel d → ℝ) =ᵐ[μ.prod volume]
-      fun z => macroProj 0 1 (fun v => f (z.1, v)) z.2 := by
+      fun z ↦ macroProj 0 1 (fun v ↦ f (z.1, v)) z.2 := by
   let ν := (volume : Measure (Vel d))
   let E := lpUncurry ℝ (E := ℝ) (by norm_num : (2 : ℝ≥0∞) ≠ ⊤) (μ := μ) (ν := ν)
   let g := E.symm f
@@ -100,20 +100,20 @@ theorem phaseMacroProjectionCLM_apply_ae {X : Type*} [MeasurableSpace X]
   filter_upwards [lpUncurry_apply_ae ℝ (by norm_num : (2 : ℝ≥0∞) ≠ ⊤) G,
     (velocityMacroProjection d).coeFn_compLp' g,
     lpUncurry_symm_apply_ae ℝ (by norm_num : (2 : ℝ≥0∞) ≠ ⊤) f] with x hG hx hg
-  change (fun v => E G (x, v)) =ᵐ[ν] _
+  change (fun v ↦ E G (x, v)) =ᵐ[ν] _
   refine hG.trans ?_
   rw [show G x = velocityMacroProjection d (g x) from hx]
-  refine (velocityMacroProjection_apply_ae (g x)).trans (Eventually.of_forall fun v => ?_)
+  refine (velocityMacroProjection_apply_ae (g x)).trans (Eventually.of_forall fun v ↦ ?_)
   unfold macroProj
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   congr 1
-  exact integral_congr_ae (hg.mono fun w hw => congrArg (· * macroBasis 0 1 i w) hw)
+  exact integral_congr_ae (hg.mono fun w hw ↦ congrArg (· * macroBasis 0 1 i w) hw)
 
 /-- The ordinary physical coefficients of the macroscopic projection
 are obtained by changing from the normalized hydrodynamic basis. -/
 def macroPhysicalCoefficients (g : Vel 3 → ℝ) : MacroCoefficients where
   density := ∑ i : HydroIdx 3, (∫ v, g v * macroBasis 0 1 i v) * hydroCoeffA 3 i
-  momentum := fun j => ∑ i : HydroIdx 3, (∫ v, g v * macroBasis 0 1 i v) * hydroCoeffB 1 i j
+  momentum := fun j ↦ ∑ i : HydroIdx 3, (∫ v, g v * macroBasis 0 1 i v) * hydroCoeffB 1 i j
   energy := ∑ i : HydroIdx 3, (∫ v, g v * macroBasis 0 1 i v) * hydroCoeffC 1 i
 
 /-- The macroscopic projection has the polynomial convention of
@@ -140,6 +140,6 @@ theorem macroPhysicalCoefficients_field (g : Vel 3 → ℝ) (v : Vel 3) :
   congr 1
   refine congrArg₂ (· + ·) rfl ?_
   rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun i _ => by rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ ↦ by rw [Finset.mul_sum]
 
 end KineticTheory.Boltzmann

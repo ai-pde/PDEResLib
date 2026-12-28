@@ -161,7 +161,7 @@ theorem exists_finiteCone_subset {ρ η : ℝ} (hρ : ρ < c.r) (hη : η < c.h)
   have hH : 0 < H := lt_min (div_pos (by linarith) hθP) (div_pos (by linarith) (by positivity))
   have hH1 : H * (θ * P + 1) ≤ c.r - ρ := (le_div_iff₀ hθP).1 (min_le_left _ _)
   have hH2 : H * (2 * a) ≤ c.h - η := (le_div_iff₀ (by positivity)).1 (min_le_right _ _)
-  refine ⟨H, θ, hH, hθ, fun x hx => c.finiteCone_subset ?_ ?_ ?_ hx.1 hx.2⟩
+  refine ⟨H, θ, hH, hθ, fun x hx ↦ c.finiteCone_subset ?_ ?_ ?_ hx.1 hx.2⟩
   · nlinarith
   · nlinarith
   · nlinarith
@@ -181,7 +181,7 @@ theorem exists_local_cone {x₀ : E} (hx₀ : x₀ ∈ c.cylinder c.r c.h) :
   obtain ⟨H, θ, hH, hθ, hcone⟩ :=
     c.exists_finiteCone_subset (ρ := ρ) (η := η) (by simp only [ρ]; linarith)
       (by simp only [η]; linarith)
-  exact ⟨τ, H, θ, hτ, hH, hθ, fun x hx =>
+  exact ⟨τ, H, θ, hτ, hH, hθ, fun x hx ↦
     (hcone x ⟨hx.1, hball hx.2⟩).trans inter_subset_left⟩
 
 end LipschitzChart
@@ -205,20 +205,20 @@ theorem exists_cone_cover [Nontrivial E] (A : LipschitzAtlas Ω) :
   -- the charts: uniform cones on the half-size cylinders
   have hc : ∀ i, ∃ H θ : ℝ, 0 < H ∧ 0 < θ ∧
       ∀ x ∈ closure Ω ∩ (A.chart i).cylinder (A.r / 2) (A.h / 2),
-        finiteCone x (A.lipschitzChart i).axis H θ ⊆ interior Ω := fun i => by
+        finiteCone x (A.lipschitzChart i).axis H θ ⊆ interior Ω := fun i ↦ by
     have hr : (A.lipschitzChart i).r = A.r := A.chart_r i
     have hh : (A.lipschitzChart i).h = A.h := A.chart_h i
     obtain ⟨H, θ, hH, hθ, h⟩ := (A.lipschitzChart i).exists_finiteCone_subset
       (ρ := A.r / 2) (η := A.h / 2) (by rw [hr]; linarith [A.r_pos])
       (by rw [hh]; linarith [A.h_pos])
-    exact ⟨H, θ, hH, hθ, fun x hx => (h x hx).trans inter_subset_left⟩
+    exact ⟨H, θ, hH, hθ, fun x hx ↦ (h x hx).trans inter_subset_left⟩
   choose H θ hH hθ hcone using hc
   obtain ⟨H₀, hH₀, hH₀le⟩ := exists_pos_forall_le H hH
   obtain ⟨θ₀, hθ₀, hθ₀le⟩ := exists_pos_forall_le θ hθ
   obtain ⟨d₀, hd₀⟩ := exists_norm_eq E zero_le_one
-  refine ⟨fun o => o.elim (thickening (δ / 2) A.interiorPiece)
-      fun i => (A.chart i).cylinder (A.r / 2) (A.h / 2),
-    fun o => o.elim d₀ fun i => (A.lipschitzChart i).axis, min H₀ (δ / 4), min θ₀ 1,
+  refine ⟨fun o ↦ o.elim (thickening (δ / 2) A.interiorPiece)
+      fun i ↦ (A.chart i).cylinder (A.r / 2) (A.h / 2),
+    fun o ↦ o.elim d₀ fun i ↦ (A.lipschitzChart i).axis, min H₀ (δ / 4), min θ₀ 1,
     lt_min hH₀ (by positivity), lt_min hθ₀ one_pos, ?_, ?_, ?_, ?_⟩
   · rintro (_ | i)
     · exact isOpen_thickening
@@ -233,7 +233,7 @@ theorem exists_cone_cover [Nontrivial E] (A : LipschitzAtlas Ω) :
       exact mem_iUnion.2 ⟨some i, hi⟩
   · rintro (_ | i) x ⟨hx, hxR⟩
     · -- a cone of height `≤ δ / 4` and aperture `≤ 1` lies in `ball x (δ / 2)`
-      refine (finiteCone_subset_ball x d₀ _ _).trans fun y hy => hδK ?_
+      refine (finiteCone_subset_ball x d₀ _ _).trans fun y hy ↦ hδK ?_
       obtain ⟨z, hz, hxz⟩ := mem_thickening_iff.1 hxR
       refine thickening_subset_cthickening _ _ (mem_thickening_iff.2 ⟨z, hz, ?_⟩)
       rw [mem_ball, hd₀] at hy
@@ -250,7 +250,7 @@ satisfies the cone condition with vertices in `closure Ω` and cones in `interio
 theorem exists_coneConditionOn [Nontrivial E] (A : LipschitzAtlas Ω) :
     ∃ H θ : ℝ, 0 < H ∧ 0 < θ ∧ ConeConditionOn (interior Ω) (closure Ω) H θ := by
   obtain ⟨R, d, H, θ, hH, hθ, -, hd, hcov, hcone⟩ := A.exists_cone_cover
-  refine ⟨H, θ, hH, hθ, fun x hx => ?_⟩
+  refine ⟨H, θ, hH, hθ, fun x hx ↦ ?_⟩
   obtain ⟨i, hi⟩ := mem_iUnion.1 (hcov hx)
   exact ⟨d i, hd i, hcone i x ⟨hx, hi⟩⟩
 
@@ -348,7 +348,7 @@ theorem HasLipschitzBoundary.exists_cone_cover [ProperSpace E] [Nontrivial E]
   obtain ⟨ι, hι, R, d, H, θ, δ, hH, hθ, hδ, hR, hd, hcov, hleb, hcone⟩ :=
     hL.exists_finiteCone_cover hb
   refine ⟨ι, hι, R, d, 2 / θ, H * θ / 2, δ, by positivity, hδ, by positivity, hR, hd, hcov,
-    hleb, fun i ρ hρ x hx k hk t ht => ?_⟩
+    hleb, fun i ρ hρ x hx k hk t ht ↦ ?_⟩
   exact add_smul_mem_of_finiteCone_subset hθ
     ((hcone i x ⟨subset_closure hx.1, hx.2⟩).trans interior_subset) hx.1 hρ hk ht
 

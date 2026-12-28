@@ -135,7 +135,7 @@ theorem isWeakSolution_iff {β : ℝ} {F : Lp ℝ 2 (volume.restrict (Ω : Set E
     IsWeakSolution β F G u ↔ ∀ w : WkpSpace volume Ω 2 1 ℝ,
       dirichletForm u w + β * ⟪trace volume Ω 2 ℝ u, trace volume Ω 2 ℝ w⟫ =
         -⟪F, w.toLp⟫ + ⟪G, trace volume Ω 2 ℝ w⟫ :=
-  forall_congr' fun w => by rw [robinRHS_apply, inner_neg_left]; rfl
+  forall_congr' fun w ↦ by rw [robinRHS_apply, inner_neg_left]; rfl
 
 /-- **Coercivity** of the Robin form for `β > 0` on a bounded Lipschitz domain (trace Poincaré
 inequality). -/
@@ -229,7 +229,7 @@ theorem IsClassicalSolution.isWeakSolution_of_ae_eq (hC1 : HasCkBoundary 1 (Ω :
     (hwu : (w : E → ℝ) =ᵐ[volume.restrict (Ω : Set E)] u) :
     IsWeakSolution β (ofContinuousDomain hb hf)
       (ofContinuousBoundary (hC1.hasLipschitzBoundary le_rfl) hb hg) w :=
-  isWeakSolution_of_forall_testFunction (hC1.hasLipschitzBoundary le_rfl) fun φ _ hφ =>
+  isWeakSolution_of_forall_testFunction (hC1.hasLipschitzBoundary le_rfl) fun φ _ hφ ↦
     h.robinForm_trace_eq hC1 hb hf hg hwu (φ.contDiff.of_le (by exact_mod_cast le_top)) hφ
 
 /-- **A classical solution gives a weak solution**: the class of `u` in `H¹(Ω)` (`u` is `C²` on a

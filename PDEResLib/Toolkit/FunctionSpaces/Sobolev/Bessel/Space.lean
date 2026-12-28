@@ -131,7 +131,7 @@ instance instAddCommGroup : AddCommGroup (BesselPotentialSpace E F s p) :=
 
 instance instModule : Module ℂ (BesselPotentialSpace E F s p) :=
   fast_instance%
-    ({ BesselPotentialSpace.equiv E F s p with map_add' := fun _ _ => rfl } : _ ≃+ _).module ℂ
+    ({ BesselPotentialSpace.equiv E F s p with map_add' := fun _ _ ↦ rfl } : _ ≃+ _).module ℂ
 
 /-- The tempered distribution underlying an element of `H^{s,p}`. -/
 def toDistribution (u : BesselPotentialSpace E F s p) : 𝓢'(E, F) :=
@@ -139,7 +139,7 @@ def toDistribution (u : BesselPotentialSpace E F s p) : 𝓢'(E, F) :=
 
 theorem toDistribution_injective :
     Function.Injective (toDistribution : BesselPotentialSpace E F s p → 𝓢'(E, F)) :=
-  fun u v h => by
+  fun u v h ↦ by
     cases u; cases v
     exact congrArg toBesselPotentialSpace (Subtype.ext h)
 
@@ -206,7 +206,7 @@ theorem besselPotential_toDistribution (u : BesselPotentialSpace E F s p) :
 /-- `besselLp u` is the unique `Lᵖ` function representing `J^s u`. -/
 theorem besselLp_eq_iff {u : BesselPotentialSpace E F s p} {g : Lp F p (volume : Measure E)} :
     besselLp u = g ↔ besselPotential E F s u.toDistribution = (g : 𝓢'(E, F)) := by
-  refine ⟨fun h => h ▸ besselPotential_toDistribution u, fun h => ?_⟩
+  refine ⟨fun h ↦ h ▸ besselPotential_toDistribution u, fun h ↦ ?_⟩
   exact injective_lp_toTemperedDistribution ((besselPotential_toDistribution u).symm.trans h)
 
 theorem besselLp_add (u v : BesselPotentialSpace E F s p) :
@@ -238,7 +238,7 @@ theorem besselPotential_neg_besselLp (u : BesselPotentialSpace E F s p) :
 
 /-- `u ↦ J^s u` is injective on `H^{s,p}`. -/
 theorem besselLp_injective : Function.Injective (besselLp : BesselPotentialSpace E F s p → _) :=
-  fun u v h => ext <| by rw [← besselPotential_neg_besselLp u, h, besselPotential_neg_besselLp]
+  fun u v h ↦ ext <| by rw [← besselPotential_neg_besselLp u, h, besselPotential_neg_besselLp]
 
 /-- The element `J^{-s} g` of `H^{s,p}` defined by `g ∈ Lᵖ`: the inverse of `besselLp`. -/
 def ofLp (g : Lp F p (volume : Measure E)) : BesselPotentialSpace E F s p :=
@@ -318,7 +318,7 @@ theorem continuous_toDistribution :
     Continuous (toDistribution : BesselPotentialSpace E F s p → 𝓢'(E, F)) := by
   have h : (toDistribution : BesselPotentialSpace E F s p → 𝓢'(E, F)) =
       besselPotential E F (-s) ∘ Lp.toTemperedDistributionCLM F volume p ∘ besselLpₗᵢ E F s p :=
-    funext fun u => (besselPotential_neg_besselLp u).symm
+    funext fun u ↦ (besselPotential_neg_besselLp u).symm
   rw [h]
   exact (besselPotential E F (-s)).continuous.comp
     ((Lp.toTemperedDistributionCLM F volume p).continuous.comp (besselLpₗᵢ E F s p).continuous)

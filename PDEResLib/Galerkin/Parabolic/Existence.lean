@@ -36,25 +36,25 @@ theorem exists_weakSolution (G : GelfandTriple V H) (B : Basis G) {a : ℝ → V
   have hθ : 0 < θ := ha.θ_pos
   set μ := volume.restrict (Ioc (0 : ℝ) T) with hμ
   /- Step 1: the Galerkin approximations `uₘ = approx (yₘ ·)`. -/
-  choose y hyc hy0 hyac hyd using fun m => galerkin_solution B ha hT hf u₀ m
+  choose y hyc hy0 hyac hyd using fun m ↦ galerkin_solution B ha hT hf u₀ m
   set If := ∫ t in Ioc (0 : ℝ) T, ‖f t‖ ^ 2
   set C := (‖u₀‖ ^ 2 + If / θ + 2 * max γ 0 * T *
     (Real.exp (2 * max γ 0 * T) * (‖u₀‖ ^ 2 + If / θ))) / θ with hC
-  have hmemLp : ∀ m, MemLp (fun t => B.approx (y m t)) 2 μ := by
+  have hmemLp : ∀ m, MemLp (fun t ↦ B.approx (y m t)) 2 μ := by
     intro m
     obtain ⟨Cu, hCu⟩ := isCompact_Icc.exists_bound_of_continuousOn
       (B.continuous_approx (hyc m)).continuousOn (s := Icc (0 : ℝ) T)
     exact MemLp.of_bound (B.continuous_approx (hyc m)).aestronglyMeasurable Cu
-      ((ae_restrict_iff' measurableSet_Ioc).2 (ae_of_all _ fun t ht =>
+      ((ae_restrict_iff' measurableSet_Ioc).2 (ae_of_all _ fun t ht ↦
         hCu t (Ioc_subset_Icc_self ht)))
   /- Step 2-3: lifts to `L²(0,T;V)`, uniformly bounded by the energy estimate. -/
-  let x : ℕ → Lp V 2 μ := fun m => (hmemLp m).toLp _
-  have hx : ∀ m, x m =ᵐ[μ] fun t => B.approx (y m t) := fun m => (hmemLp m).coeFn_toLp
+  let x : ℕ → Lp V 2 μ := fun m ↦ (hmemLp m).toLp _
+  have hx : ∀ m, x m =ᵐ[μ] fun t ↦ B.approx (y m t) := fun m ↦ (hmemLp m).coeFn_toLp
   have hxnorm : ∀ m, ‖x m‖ ≤ Real.sqrt C := by
     intro m
     have h1 : ‖x m‖ ^ 2 = ∫ t in Ioc (0 : ℝ) T, ‖B.approx (y m t)‖ ^ 2 := by
       rw [← real_inner_self_eq_norm_sq, MeasureTheory.L2.inner_def]
-      exact integral_congr_ae ((hx m).mono fun t ht => by
+      exact integral_congr_ae ((hx m).mono fun t ht ↦ by
         simp only [ht, real_inner_self_eq_norm_sq])
     have h2 := galerkin_energy B ha hT hf (hyc m) (hy0 m) (hyac m) (hyd m)
     apply Real.le_sqrt_of_sq_le
@@ -73,23 +73,23 @@ theorem exists_weakSolution (G : GelfandTriple V H) (B : Basis G) {a : ℝ → V
       hφ.1.continuous.continuousOn (s := Icc (0 : ℝ) T)
     obtain ⟨Cφ', hCφ'⟩ := isCompact_Icc.exists_bound_of_continuousOn
       (hφ.1.continuous_deriv le_rfl).continuousOn (s := Icc (0 : ℝ) T)
-    let g₁ : ℝ → StrongDual ℝ V := fun t => (-deriv φ t) • ((innerSL ℝ (G.ι (B.w k))).comp G.ι)
+    let g₁ : ℝ → StrongDual ℝ V := fun t ↦ (-deriv φ t) • ((innerSL ℝ (G.ι (B.w k))).comp G.ι)
     have hg₁ : MemLp g₁ 2 μ := by
       refine MemLp.of_bound ?_ (Cφ' * ‖(innerSL ℝ (G.ι (B.w k))).comp G.ι‖) ?_
       · exact ((hφ.1.continuous_deriv le_rfl).neg.smul continuous_const).aestronglyMeasurable
-      · refine (ae_restrict_iff' measurableSet_Ioc).2 (ae_of_all _ fun t ht => ?_)
+      · refine (ae_restrict_iff' measurableSet_Ioc).2 (ae_of_all _ fun t ht ↦ ?_)
         simp only [g₁, norm_smul, norm_neg]
         gcongr
         exact hCφ' t (Ioc_subset_Icc_self ht)
-    let g₂ : ℝ → StrongDual ℝ V := fun t => φ t • (a t).flip (B.w k)
+    let g₂ : ℝ → StrongDual ℝ V := fun t ↦ φ t • (a t).flip (B.w k)
     have hg₂ : MemLp g₂ 2 μ := by
       refine MemLp.of_bound ?_ (Cφ * (|M| * ‖B.w k‖)) ?_
       · exact hφ.1.continuous.aestronglyMeasurable.smul
           (ha.stronglyMeasurable_flip B (B.w k)).aestronglyMeasurable
-      · refine (ae_restrict_iff' measurableSet_Ioc).2 (ae_of_all _ fun t ht => ?_)
+      · refine (ae_restrict_iff' measurableSet_Ioc).2 (ae_of_all _ fun t ht ↦ ?_)
         simp only [g₂, norm_smul]
         have hfl : ‖(a t).flip (B.w k)‖ ≤ |M| * ‖B.w k‖ :=
-          ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun z => by
+          ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun z ↦ by
             rw [ContinuousLinearMap.flip_apply, Real.norm_eq_abs]
             calc |a t z (B.w k)| ≤ M * ‖z‖ * ‖B.w k‖ := ha.bound t _ _
               _ ≤ |M| * ‖z‖ * ‖B.w k‖ :=
@@ -102,50 +102,50 @@ theorem exists_weakSolution (G : GelfandTriple V H) (B : Basis G) {a : ℝ → V
     obtain ⟨ℓ₂, hℓ₂⟩ := exists_clm_integral g₂ hg₂
     have hev : ∀ᶠ n in atTop, ℓ₁ (x (s n)) + ℓ₂ (x (s n))
         = (∫ t in Ioc (0 : ℝ) T, φ t * f t (B.w k)) + φ 0 * ⟪u₀, G.ι (B.w k)⟫ := by
-      refine eventually_atTop.2 ⟨k + 1, fun n hn => ?_⟩
+      refine eventually_atTop.2 ⟨k + 1, fun n hn ↦ ?_⟩
       have hk : k < s n := lt_of_lt_of_le (Nat.lt_of_succ_le hn) hs.le_apply
       have htest := galerkin_tested B hT ha.bound ha.meas hf (hyc (s n)) (hy0 (s n))
         (hyac (s n)) (hyd (s n)) ⟨k, hk⟩ hφ
       have e1 : ∫ t in Ioc (0 : ℝ) T, g₁ t (x (s n) t)
           = -(∫ t in Ioc (0 : ℝ) T, deriv φ t * ⟪G.ι (B.approx (y (s n) t)), G.ι (B.w k)⟫) := by
         rw [← integral_neg]
-        refine integral_congr_ae ((hx (s n)).mono fun t ht => ?_)
+        refine integral_congr_ae ((hx (s n)).mono fun t ht ↦ ?_)
         simp [g₁, ht, real_inner_comm]
       have e2 : ∫ t in Ioc (0 : ℝ) T, g₂ t (x (s n) t)
           = ∫ t in Ioc (0 : ℝ) T, φ t * a t (B.approx (y (s n) t)) (B.w k) :=
-        integral_congr_ae ((hx (s n)).mono fun t ht => by simp [g₂, ht])
+        integral_congr_ae ((hx (s n)).mono fun t ht ↦ by simp [g₂, ht])
       rw [hℓ₁, hℓ₂, e1, e2]
       exact htest
-    have hlim : Tendsto (fun n => ℓ₁ (x (s n)) + ℓ₂ (x (s n))) atTop (𝓝 (ℓ₁ U + ℓ₂ U)) :=
+    have hlim : Tendsto (fun n ↦ ℓ₁ (x (s n)) + ℓ₂ (x (s n))) atTop (𝓝 (ℓ₁ U + ℓ₂ U)) :=
       (tendsto_clm_of_weak hconv ℓ₁).add (tendsto_clm_of_weak hconv ℓ₂)
-    have heq := tendsto_nhds_unique hlim (tendsto_const_nhds.congr' (hev.mono fun n h => h.symm))
+    have heq := tendsto_nhds_unique hlim (tendsto_const_nhds.congr' (hev.mono fun n h ↦ h.symm))
     rw [hℓ₁, hℓ₂] at heq
     rw [← heq, ← integral_neg]
     congr 2
     funext t; simp [g₁, real_inner_comm]
   /- Step 5: density of `span (wₖ)` extends the weak formulation to all `v ∈ V`. -/
-  refine ⟨fun t => U t, Lp.memLp U, ?_⟩
+  refine ⟨fun t ↦ U t, Lp.memLp U, ?_⟩
   intro v φ hφ
   obtain ⟨Cφ, hCφ⟩ := isCompact_Icc.exists_bound_of_continuousOn
     hφ.1.continuous.continuousOn (s := Icc (0 : ℝ) T)
   obtain ⟨Cφ', hCφ'⟩ := isCompact_Icc.exists_bound_of_continuousOn
     (hφ.1.continuous_deriv le_rfl).continuousOn (s := Icc (0 : ℝ) T)
   have hbd : ∀ᵐ t ∂μ, ‖φ t‖ ≤ Cφ ∧ ‖deriv φ t‖ ≤ Cφ' :=
-    (ae_restrict_iff' measurableSet_Ioc).2 (ae_of_all _ fun t ht =>
+    (ae_restrict_iff' measurableSet_Ioc).2 (ae_of_all _ fun t ht ↦
       ⟨hCφ t (Ioc_subset_Icc_self ht), hCφ' t (Ioc_subset_Icc_self ht)⟩)
-  have hUm : AEStronglyMeasurable (fun t => U t) μ := Lp.aestronglyMeasurable U
-  have hUint : Integrable (fun t => ‖U t‖) μ := ((Lp.memLp U).integrable one_le_two).norm
-  have hfint : Integrable (fun t => ‖f t‖) μ := (hf.integrable one_le_two).norm
+  have hUm : AEStronglyMeasurable (fun t ↦ U t) μ := Lp.aestronglyMeasurable U
+  have hUint : Integrable (fun t ↦ ‖U t‖) μ := ((Lp.memLp U).integrable one_le_two).norm
+  have hfint : Integrable (fun t ↦ ‖f t‖) μ := (hf.integrable one_le_two).norm
   obtain ⟨Λ₁, hΛ₁⟩ := exists_clm_of_integral' (μ := μ)
-    (fun t => (-deriv φ t) • ((innerSL ℝ (G.ι (U t))).comp G.ι))
-    (fun z => by
-      have : AEStronglyMeasurable (fun t => -deriv φ t * ⟪G.ι (U t), G.ι z⟫) μ :=
+    (fun t ↦ (-deriv φ t) • ((innerSL ℝ (G.ι (U t))).comp G.ι))
+    (fun z ↦ by
+      have : AEStronglyMeasurable (fun t ↦ -deriv φ t * ⟪G.ι (U t), G.ι z⟫) μ :=
         (hφ.1.continuous_deriv le_rfl).neg.aestronglyMeasurable.mul
           ((G.ι.continuous.comp_aestronglyMeasurable hUm).inner aestronglyMeasurable_const)
-      refine this.congr (ae_of_all _ fun t => ?_)
+      refine this.congr (ae_of_all _ fun t ↦ ?_)
       simp)
-    (fun t => Cφ' * (‖G.ι‖ * ‖G.ι‖) * ‖U t‖) (hUint.const_mul _)
-    (hbd.mono fun t ht z => by
+    (fun t ↦ Cφ' * (‖G.ι‖ * ‖G.ι‖) * ‖U t‖) (hUint.const_mul _)
+    (hbd.mono fun t ht z ↦ by
       simp only [FunLike.coe_smul, Pi.smul_apply, ContinuousLinearMap.coe_comp,
         Function.comp_apply, innerSL_apply_apply, smul_eq_mul, abs_mul]
       have h0 : 0 ≤ Cφ' := le_trans (norm_nonneg _) ht.2
@@ -155,15 +155,15 @@ theorem exists_weakSolution (G : GelfandTriple V H) (B : Basis G) {a : ℝ → V
         _ ≤ Cφ' * ((‖G.ι‖ * ‖U t‖) * (‖G.ι‖ * ‖z‖)) := by
             gcongr <;> exact G.ι.le_opNorm _
         _ = Cφ' * (‖G.ι‖ * ‖G.ι‖) * ‖U t‖ * ‖z‖ := by ring)
-  obtain ⟨Λ₂, hΛ₂⟩ := exists_clm_of_integral' (μ := μ) (fun t => φ t • a t (U t))
-    (fun z => by
-      have hfl : AEStronglyMeasurable (fun t => (a t).flip z (U t)) μ :=
-        Continuous.comp_aestronglyMeasurable₂ (g := fun (L : StrongDual ℝ V) (w : V) => L w)
+  obtain ⟨Λ₂, hΛ₂⟩ := exists_clm_of_integral' (μ := μ) (fun t ↦ φ t • a t (U t))
+    (fun z ↦ by
+      have hfl : AEStronglyMeasurable (fun t ↦ (a t).flip z (U t)) μ :=
+        Continuous.comp_aestronglyMeasurable₂ (g := fun (L : StrongDual ℝ V) (w : V) ↦ L w)
           isBoundedBilinearMap_apply.continuous
           (ha.stronglyMeasurable_flip B z).aestronglyMeasurable hUm
-      exact (hφ.1.continuous.aestronglyMeasurable.mul hfl).congr (ae_of_all _ fun t => by simp))
-    (fun t => Cφ * |M| * ‖U t‖) (hUint.const_mul _)
-    (hbd.mono fun t ht z => by
+      exact (hφ.1.continuous.aestronglyMeasurable.mul hfl).congr (ae_of_all _ fun t ↦ by simp))
+    (fun t ↦ Cφ * |M| * ‖U t‖) (hUint.const_mul _)
+    (hbd.mono fun t ht z ↦ by
       simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, abs_mul]
       have h0 : 0 ≤ Cφ := le_trans (norm_nonneg _) ht.1
       calc |φ t| * |a t (U t) z| ≤ Cφ * (|M| * ‖U t‖ * ‖z‖) :=
@@ -172,13 +172,13 @@ theorem exists_weakSolution (G : GelfandTriple V H) (B : Basis G) {a : ℝ → V
                 (mul_le_mul_of_nonneg_right (le_abs_self M) (norm_nonneg _)) (norm_nonneg _)))
               (abs_nonneg _) h0
         _ = Cφ * |M| * ‖U t‖ * ‖z‖ := by ring)
-  obtain ⟨Λ₃, hΛ₃⟩ := exists_clm_of_integral' (μ := μ) (fun t => φ t • f t)
-    (fun z => by
-      have hfz : AEStronglyMeasurable (fun t => f t z) μ :=
+  obtain ⟨Λ₃, hΛ₃⟩ := exists_clm_of_integral' (μ := μ) (fun t ↦ φ t • f t)
+    (fun z ↦ by
+      have hfz : AEStronglyMeasurable (fun t ↦ f t z) μ :=
         (ContinuousLinearMap.apply ℝ ℝ z).continuous.comp_aestronglyMeasurable hf.aestronglyMeasurable
-      exact (hφ.1.continuous.aestronglyMeasurable.mul hfz).congr (ae_of_all _ fun t => by simp))
-    (fun t => Cφ * ‖f t‖) (hfint.const_mul _)
-    (hbd.mono fun t ht z => by
+      exact (hφ.1.continuous.aestronglyMeasurable.mul hfz).congr (ae_of_all _ fun t ↦ by simp))
+    (fun t ↦ Cφ * ‖f t‖) (hfint.const_mul _)
+    (hbd.mono fun t ht z ↦ by
       simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, abs_mul]
       have h0 : 0 ≤ Cφ := le_trans (norm_nonneg _) ht.1
       calc |φ t| * |f t z| ≤ Cφ * (‖f t‖ * ‖z‖) :=
@@ -192,9 +192,9 @@ theorem exists_weakSolution (G : GelfandTriple V H) (B : Basis G) {a : ℝ → V
     intro z; rw [hΛ₂]; congr 1
   have e3 : ∀ z, Λ₃ z = ∫ t in Ioc (0 : ℝ) T, φ t * f t z := by
     intro z; rw [hΛ₃]; congr 1
-  have e0 : ∀ z, Λ₀ z = φ 0 * ⟪u₀, G.ι z⟫ := fun z => by simp [Λ₀]
+  have e0 : ∀ z, Λ₀ z = φ 0 * ⟪u₀, G.ι z⟫ := fun z ↦ by simp [Λ₀]
   let D : StrongDual ℝ V := Λ₁ + Λ₂ - Λ₃ - Λ₀
-  have hD : ∀ z, D z = Λ₁ z + Λ₂ z - Λ₃ z - Λ₀ z := fun z => rfl
+  have hD : ∀ z, D z = Λ₁ z + Λ₂ z - Λ₃ z - Λ₀ z := fun z ↦ rfl
   have hker : Submodule.span ℝ (Set.range B.w) ≤ LinearMap.ker (D : V →ₗ[ℝ] ℝ) := by
     rw [Submodule.span_le]
     rintro _ ⟨k, rfl⟩

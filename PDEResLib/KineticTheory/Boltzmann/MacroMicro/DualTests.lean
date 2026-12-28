@@ -45,7 +45,7 @@ def macroMomentDual (i : J) : S :=
 of basis in the Gaussian moment span. -/
 theorem exists_macroMomentDual_eq_sum (i : J) :
     ∃ c : J → ℝ, macroMomentDual i = ∑ j, c j • macroMomentSchwartz j :=
-  ⟨fun j => (macroMomentGram⁻¹) j i, rfl⟩
+  ⟨fun j ↦ (macroMomentGram⁻¹) j i, rfl⟩
 
 private theorem macroMomentDual_toLp (i : J) :
     (macroMomentDual i).toLp 2 volume = ∑ j, (macroMomentGram⁻¹) j i • macroMomentLp j := by
@@ -60,11 +60,11 @@ theorem inner_macroMoment_macroMomentDual (i j : J) :
       if i = j then 1 else 0 := by
   rw [macroMomentDual_toLp, inner_sum]
   simp only [real_inner_smul_right]
-  have h := congrArg (fun M : Matrix J J ℝ => M i j) (Matrix.mul_nonsing_inv macroMomentGram
+  have h := congrArg (fun M : Matrix J J ℝ ↦ M i j) (Matrix.mul_nonsing_inv macroMomentGram
     macroMomentGram_det_unit)
   rw [Matrix.mul_apply, Matrix.one_apply] at h
   refine Eq.trans ?_ h
-  exact Finset.sum_congr rfl fun k _ => by rw [mul_comm]; rfl
+  exact Finset.sum_congr rfl fun k _ ↦ by rw [mul_comm]; rfl
 
 /-- Testing the velocity transport polynomial with the moment dual
 extracts the corresponding left-hand side in (6.3). -/

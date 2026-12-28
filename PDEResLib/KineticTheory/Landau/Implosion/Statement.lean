@@ -62,37 +62,37 @@ theorem landau_implosion {γ : ℝ} (hγ : √3 < γ) (hγ2 : γ ≤ 2) (P : Imp
     ∃ εs : ℝ, 0 < εs ∧ ∀ ε₀ : ℝ, 0 < ε₀ → ε₀ ≤ εs →
       ∃ (fin : Vel 3 → Vel 3 → ℝ) (f : ℝ → Vel 3 → Vel 3 → ℝ),
         -- the initial datum
-        ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fun p : Vel 3 × Vel 3 => fin p.1 p.2) ∧
+        ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fun p : Vel 3 × Vel 3 ↦ fin p.1 p.2) ∧
         (∀ x v, 0 < fin x v) ∧
         (∃ c K : ℝ, 0 < K ∧ ∀ x v, fin x v ≤ c * Real.exp (-K * ‖v‖ ^ 2)) ∧
         (∃ c₁ c₂ : ℝ, 0 < c₁ ∧ ∀ x, c₁ ≤ massDensity fin x ∧ massDensity fin x ≤ c₂) ∧
         (∃ K : ℝ, ∀ x, ‖momentumDensity fin x‖ ≤ K ∧ energyDensity fin x ≤ K) ∧
-        Tendsto (fun x => momentumDensity fin x) (cocompact (Vel 3)) (𝓝 0) ∧
-        (∃ e : ℝ, 0 < e ∧ Tendsto (fun x => energyDensity fin x) (cocompact (Vel 3)) (𝓝 e)) ∧
+        Tendsto (fun x ↦ momentumDensity fin x) (cocompact (Vel 3)) (𝓝 0) ∧
+        (∃ e : ℝ, 0 < e ∧ Tendsto (fun x ↦ energyDensity fin x) (cocompact (Vel 3)) (𝓝 e)) ∧
         -- the solution
         IsLandauSolution γ ε₀ 1 f ∧ (∀ x v, f 0 x v = fin x v) ∧
         -- (a) regularity: bounded, Hölder and gradient blowup at the origin, smooth elsewhere
         (∃ K : ℝ, ∀ t ∈ Ico (0 : ℝ) 1, ∀ x v, f t x v ≤ K) ∧
         (∀ (α : NNReal), 0 < α → α ≤ 1 → ∀ K : NNReal, ∃ t₀ < (1 : ℝ),
-          ∀ t ∈ Ioo t₀ 1, ¬ HolderWith K α (fun x => f t x 0)) ∧
+          ∀ t ∈ Ioo t₀ 1, ¬ HolderWith K α (fun x ↦ f t x 0)) ∧
         (∀ v (M : ℝ), ∃ t₀ < (1 : ℝ), ∀ t ∈ Ioo t₀ 1, ∃ x : Vel 3,
-          ‖x‖ ≤ (1 - t) ^ (1 / P.r) ∧ M < ‖fderiv ℝ (fun y => f t y v) x‖) ∧
+          ‖x‖ ≤ (1 - t) ^ (1 / P.r) ∧ M < ‖fderiv ℝ (fun y ↦ f t y v) x‖) ∧
         (∀ x : Vel 3, x ≠ 0 → ∀ v, ∀ j : ℕ, j ≤ 16 → ∃ K : ℝ, ∀ t ∈ Ico (0 : ℝ) 1,
-          ‖iteratedFDeriv ℝ j (fun p : Vel 3 × Vel 3 => f t p.1 p.2) (x, v)‖ ≤ K) ∧
+          ‖iteratedFDeriv ℝ j (fun p : Vel 3 × Vel 3 ↦ f t p.1 p.2) (x, v)‖ ≤ K) ∧
         -- (b) hydrodynamic limit in self-similar variables (1.6)
         (∀ X V : Vel 3, Tendsto
-          (fun t => f t ((1 - t) ^ (1 / P.r) • X) ((1 - t) ^ (1 / P.r - 1) • V))
+          (fun t ↦ f t ((1 - t) ^ (1 / P.r) • X) ((1 - t) ^ (1 / P.r - 1) • V))
           (𝓝[<] 1) (𝓝 (profileMaxwellian P X V))) ∧
         -- (c) implosion of the hydrodynamic fields (1.7)
         (∀ X : Vel 3, Tendsto
-          (fun t => (1 - t) ^ (3 * (P.r - 1) / P.r) *
+          (fun t ↦ (1 - t) ^ (3 * (P.r - 1) / P.r) *
             massDensity (f t) ((1 - t) ^ (1 / P.r) • X)) (𝓝[<] 1) (𝓝 (P.rho X))) ∧
         (∀ X : Vel 3, Tendsto
-          (fun t => (1 - t) ^ (4 * (P.r - 1) / P.r) •
+          (fun t ↦ (1 - t) ^ (4 * (P.r - 1) / P.r) •
             momentumDensity (f t) ((1 - t) ^ (1 / P.r) • X)) (𝓝[<] 1)
             (𝓝 (P.rho X • P.vel X))) ∧
         (∀ X : Vel 3, Tendsto
-          (fun t => (1 - t) ^ (5 * (P.r - 1) / P.r) *
+          (fun t ↦ (1 - t) ^ (5 * (P.r - 1) / P.r) *
             energyDensity (f t) ((1 - t) ^ (1 / P.r) • X)) (𝓝[<] 1)
             (𝓝 (3 * P.rho X * P.theta X + P.rho X * ‖P.vel X‖ ^ 2))) :=
   landau_implosion_of_assumptions hγ hγ2 P hr hguo hlwp

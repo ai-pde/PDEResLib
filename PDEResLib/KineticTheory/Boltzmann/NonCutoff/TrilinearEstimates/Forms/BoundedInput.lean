@@ -25,7 +25,7 @@ local notation "Z" => P × S
 /-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
 /-- The square root of the standard Maxwellian. -/
-local notation "q" => fun v : V => Real.sqrt (M v)
+local notation "q" => fun v : V ↦ Real.sqrt (M v)
 
 /-- Bound a bounded Lipschitz increment by the smaller of its squared distance and a constant. -/
 private theorem AMUXY.JFA.squared_difference_le_min {f : V → ℝ} {L : ℝ≥0} {A : ℝ} (hA : 0 ≤ A)
@@ -65,7 +65,7 @@ private theorem AMUXY.JFA.exists_lintegral_gaussian_min_partner_difference_le
     simp only [Nat.cast_ofNat]
     congr 2
     ring
-  refine ⟨ENNReal.ofReal c * D, by finiteness, fun {g} hg => ?_⟩
+  refine ⟨ENNReal.ofReal c * D, by finiteness, fun {g} hg ↦ ?_⟩
   let F (p : P × P) := ENNReal.ofReal (q p.1.1 * min (‖p.2.1 - p.1.1‖ ^ 2) 1 * g p.1.2 ^ 2)
   have hF : Measurable F := by simp only [F, hq]; fun_prop
   change (∫⁻ x : Z, F ((collisionPair x).1.swap, (collisionPair x).2.swap)
@@ -114,7 +114,7 @@ private theorem AMUXY.JFA.gaussianWeightedInputEnergy_one_le {K : CollisionKerne
   have hY : Measurable Y := by simp only [Y, stdMaxwellian_def]; fun_prop
   unfold gaussianWeightedInputEnergy collisionDifferenceEnergyWith
   simp only [Pi.one_apply, one_mul]
-  refine (lintegral_mono (g := fun x => 2 * (a * X x + b * Y x)) fun x => ?_).trans_eq ?_
+  refine (lintegral_mono (g := fun x ↦ 2 * (a * X x + b * Y x)) fun x ↦ ?_).trans_eq ?_
   · let v := x.1.1
     let w := x.1.2
     let vp := postVel v w x.2
@@ -150,9 +150,9 @@ private theorem AMUXY.JFA.gaussianWeightedInputEnergy_one_le {K : CollisionKerne
       ENNReal.ofReal_add (by positivity) (by positivity),
       ENNReal.ofReal_mul (sq_nonneg A), ENNReal.ofReal_mul (sq_nonneg _)] at heReal
     rwa [he]
-  · have hm : Measurable (fun x : Z => a * X x + b * Y x) :=
+  · have hm : Measurable (fun x : Z ↦ a * X x + b * Y x) :=
       (measurable_const.mul hX).add (measurable_const.mul hY)
-    have h1 : Measurable (fun x : Z => a * X x) := measurable_const.mul hX
+    have h1 : Measurable (fun x : Z ↦ a * X x) := measurable_const.mul hX
     rw [lintegral_const_mul _ hm, lintegral_add_left h1,
       lintegral_const_mul _ hX, lintegral_const_mul _ hY]
 
@@ -236,7 +236,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_symmetricPairing_le_of_lipschitz
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ {f g h : V → ℝ} {A : ℝ} {L : ℝ≥0}, 0 ≤ A →
       (∀ v, |f v| ≤ A) → LipschitzWith L f → Measurable g → Measurable h →
       nonIsotropicEnergy K g ≠ ⊤ → nonIsotropicEnergy K h ≠ ⊤ →
-      Tendsto (fun ε => symmetricPerturbationPairing (K.angularTruncation ε) f g h)
+      Tendsto (fun ε ↦ symmetricPerturbationPairing (K.angularTruncation ε) f g h)
         (𝓝[>] (0 : ℝ)) (𝓝 (symmetricPerturbationPairing K f g h)) ∧
       ‖symmetricPerturbationPairing K f g h‖ₑ ≤ C *
         (ENNReal.ofReal A * (nonIsotropicEnergy K g) ^ (1 / 2 : ℝ) +
@@ -244,10 +244,10 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_symmetricPairing_le_of_lipschitz
         (nonIsotropicEnergy K h) ^ (1 / 2 : ℝ) := by
   intro β
   let J : CollisionKernel 3 :=
-    { K with kin := fun r => |r| ^ γ, kin_nonneg := fun r => Real.rpow_nonneg (abs_nonneg r) _ }
+    { K with kin := fun r ↦ |r| ^ γ, kin_nonneg := fun r ↦ Real.rpow_nonneg (abs_nonneg r) _ }
   have hk : Measurable J.kin := continuous_abs.measurable.pow_const _
   have hkin (r : ℝ) (hr : 0 ≤ r) : J.kin r = r ^ γ := by simp [J, abs_of_nonneg hr]
-  have hJ : IsPowerLawNonCutoff J s γ := {hK with kinetic_power := fun r hr => hkin r hr.le}
+  have hJ : IsPowerLawNonCutoff J s γ := {hK with kinetic_power := fun r hr ↦ hkin r hr.le}
   have heq (r : ℝ) (hr : 0 < r) : J.kin r = K.kin r :=
     (hkin r hr.le).trans (hK.kinetic_power r hr).symm
   have he := collisionMeasure_congr_kin_of_pos (K := J) (J := K) heq rfl
@@ -264,7 +264,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_symmetricPairing_le_of_lipschitz
       (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
         (ENNReal.rpow_ne_top_of_nonneg (by norm_num) (by finiteness)))
       (ENNReal.rpow_ne_top_of_nonneg (by norm_num) hW')) (by norm_num),
-    fun {f g h A L} hA hfb hL hg hh hgE hhE => ?_⟩
+    fun {f g h A L} hA hfb hL hg hh hgE hhE ↦ ?_⟩
   have hf := hL.continuous.measurable
   have hgE' : nonIsotropicEnergy J g ≠ ⊤ := by simpa only [nonIsotropicEnergy, he] using hgE
   have hhE' : nonIsotropicEnergy J h ≠ ⊤ := by simpa only [nonIsotropicEnergy, he] using hhE
@@ -276,14 +276,14 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_symmetricPairing_le_of_lipschitz
   have hG : G ≠ ⊤ := ne_top_of_le_ne_top (ENNReal.mul_ne_top hE hgE') (hW hg)
   have hInput := hInputBound hA hfb hL hg hgE'
   have hTest := hTestBound hh hhE'
-  have hInt : Integrable (fun x : Z => perturbationInputDifference f g (collisionPair x) *
+  have hInt : Integrable (fun x : Z ↦ perturbationInputDifference f g (collisionPair x) *
       (perturbationTest h (collisionPair x).1 - perturbationTest h (collisionPair x).2))
       J.collisionMeasure := by
-    have hm' : Measurable (fun p : P × P => perturbationInputDifference f g p *
+    have hm' : Measurable (fun p : P × P ↦ perturbationInputDifference f g p *
         (perturbationTest h p.1 - perturbationTest h p.2)) := by
       simp only [perturbationInputDifference, perturbationTest, stdMaxwellian_def]
       fun_prop
-    have hm : Measurable (fun x : Z => perturbationInputDifference f g (collisionPair x) *
+    have hm : Measurable (fun x : Z ↦ perturbationInputDifference f g (collisionPair x) *
         (perturbationTest h (collisionPair x).1 - perturbationTest h (collisionPair x).2)) :=
       hm'.comp continuous_collisionPair.measurable
     refine ⟨hm.aestronglyMeasurable, hasFiniteIntegral_iff_eNorm.mpr ?_⟩
@@ -305,14 +305,14 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_symmetricPairing_le_of_lipschitz
         (ENNReal.rpow_ne_top_of_nonneg (by norm_num) (ENNReal.mul_ne_top (by norm_num) hIn))
         (ENNReal.rpow_ne_top_of_nonneg (by norm_num) hTe)
     exact (lintegral_enorm_perturbationDifferences_le_gaussianWeighted J hk
-      hJ.measurable_angular (measurable_const : Measurable (fun _ : ℝ => (1 : ℝ)))
-      (fun _ _ => zero_lt_one) hf hg hh).trans_lt hfin.lt_top
+      hJ.measurable_angular (measurable_const : Measurable (fun _ : ℝ ↦ (1 : ℝ)))
+      (fun _ _ ↦ zero_lt_one) hf hg hh).trans_lt hfin.lt_top
   have ht := tendsto_symmetricPerturbationPairing_angularTruncation J hk hJ.measurable_angular hInt
   refine ⟨by simpa only [symmetricPerturbationPairing, hcut, he] using ht, ?_⟩
   have hBound : ‖symmetricPerturbationPairing J f g h‖ₑ ≤
       C * (a * F ^ R + ENNReal.ofReal ((L : ℝ) + A) * G ^ R) * H ^ R := by
     refine (enorm_symmetricPerturbationPairing_le_gaussianWeighted J hk hJ.measurable_angular
-      (measurable_const : Measurable (fun _ : ℝ => (1 : ℝ))) (fun _ _ => zero_lt_one)
+      (measurable_const : Measurable (fun _ : ℝ ↦ (1 : ℝ))) (fun _ _ ↦ zero_lt_one)
       hf hg hh).trans ?_
     have hIn := ENNReal.rpow_le_rpow (mul_le_mul_right hInput 2) (by norm_num : 0 ≤ R)
     have hTe := ENNReal.rpow_le_rpow hTest (by norm_num : 0 ≤ R)

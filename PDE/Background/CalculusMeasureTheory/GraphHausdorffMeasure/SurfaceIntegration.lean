@@ -41,7 +41,7 @@ variable {m : ℕ} {U : Set (EM m)} {f : EM m → ℝ}
 
 /-- The graph map viewed as a map out of the base subtype `↥U`. On `↥U`
 it is a continuous injection, hence a measurable embedding. -/
-def baseEmb (f : EM m → ℝ) (U : Set (EM m)) : ↥U → EN m := fun z => graphMap f z.1
+def baseEmb (f : EM m → ℝ) (U : Set (EM m)) : ↥U → EN m := fun z ↦ graphMap f z.1
 
 /-- The graph over a set is the graph map's image (definitional, but
 `graph` does not rewrite, so we record it). -/
@@ -56,9 +56,9 @@ lemma baseEmb_image (T : Set ↥U) :
 lemma baseEmb_continuous (hf : ContDiffOn ℝ 1 f U) :
     Continuous (baseEmb f U) :=
   (continuousOn_graphMap hf.continuousOn).comp_continuous continuous_subtype_val
-    (fun z => z.2)
+    (fun z ↦ z.2)
 
-lemma baseEmb_injective : Function.Injective (baseEmb f U) := fun _a _b h =>
+lemma baseEmb_injective : Function.Injective (baseEmb f U) := fun _a _b h ↦
   Subtype.ext (graphMap_injective h)
 
 lemma range_baseEmb : Set.range (baseEmb f U) = graph f U := by
@@ -80,7 +80,7 @@ def baseVol (U : Set (EM m)) : Measure ↥U := Measure.comap Subtype.val volume
 /-- The weighted base measure `√(1+‖∇f‖²) · volume` on `↥U`, whose
 pushforward along `baseEmb` will be shown to equal the surface measure. -/
 def baseArea (f : EM m → ℝ) (U : Set (EM m)) : Measure ↥U :=
-  (baseVol U).withDensity (fun z => ENNReal.ofReal (jac f z.1))
+  (baseVol U).withDensity (fun z ↦ ENNReal.ofReal (jac f z.1))
 
 /-- Converting a subtype integral back to a set integral on the base
 (any integrand — measurable-embedding `lintegral_map` needs no
@@ -98,8 +98,8 @@ private lemma setLIntegral_baseVol (hU : IsOpen U) {V : Set (EM m)}
   have hVU : MeasurableSet (Subtype.val ⁻¹' V : Set ↥U) :=
     hV.preimage measurable_subtype_coe
   rw [← lintegral_indicator hVU]
-  have hpt : (fun a : ↥U => (Subtype.val ⁻¹' V).indicator (fun a => H a.1) a)
-      = fun a : ↥U => (V.indicator H) a.1 := by
+  have hpt : (fun a : ↥U ↦ (Subtype.val ⁻¹' V).indicator (fun a ↦ H a.1) a)
+      = fun a : ↥U ↦ (V.indicator H) a.1 := by
     funext a
     by_cases h : a.1 ∈ V <;> simp [Set.mem_preimage, h]
   rw [hpt, lintegral_baseVol hU (V.indicator H), ← lintegral_indicator hU.measurableSet,
@@ -129,14 +129,14 @@ theorem comap_euclideanHausdorff_eq_baseArea (hm : 0 < m) (hU : IsOpen U)
     rw [hemb.comap_apply, himg,
       area_formula hm (hV.inter hU) (hf.mono Set.inter_subset_right),
       baseArea, withDensity_apply _ ((hV.preimage continuous_subtype_val).measurableSet),
-      setLIntegral_baseVol hU hV.measurableSet (fun x => ENNReal.ofReal (jac f x))]
+      setLIntegral_baseVol hU hV.measurableSet (fun x ↦ ENNReal.ofReal (jac f x))]
   -- Covering `↥U` by opens of finite weighted measure (where `jac < n`).
-  set Wn : ℕ → Set (EM m) := fun n =>
+  set Wn : ℕ → Set (EM m) := fun n ↦
     (U ∩ jac f ⁻¹' Set.Iio (n : ℝ)) ∩ Metric.ball 0 (n : ℝ) with hWn
-  have hWn_open : ∀ n, IsOpen (Wn n) := fun n =>
+  have hWn_open : ∀ n, IsOpen (Wn n) := fun n ↦
     ((continuousOn_jac hU hf).isOpen_inter_preimage hU isOpen_Iio).inter Metric.isOpen_ball
-  set B : ℕ → Set ↥U := fun n => Subtype.val ⁻¹' Wn n with hB
-  have hB_open : ∀ n, IsOpen (B n) := fun n => (hWn_open n).preimage continuous_subtype_val
+  set B : ℕ → Set ↥U := fun n ↦ Subtype.val ⁻¹' Wn n with hB
+  have hB_open : ∀ n, IsOpen (B n) := fun n ↦ (hWn_open n).preimage continuous_subtype_val
   have hB_cover : ⋃ n, B n = Set.univ := by
     rw [Set.eq_univ_iff_forall]
     intro a
@@ -149,7 +149,7 @@ theorem comap_euclideanHausdorff_eq_baseArea (hm : 0 < m) (hU : IsOpen U)
     rw [hB, baseArea, withDensity_apply _ ((hWn_open n).measurableSet.preimage
         measurable_subtype_coe),
       setLIntegral_baseVol hU (hWn_open n).measurableSet
-        (fun x => ENNReal.ofReal (jac f x))]
+        (fun x ↦ ENNReal.ofReal (jac f x))]
     refine ne_top_of_le_ne_top (b := ENNReal.ofReal (n : ℝ)
         * volume (Metric.ball (0 : EM m) (n : ℝ)))
       (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
@@ -158,7 +158,7 @@ theorem comap_euclideanHausdorff_eq_baseArea (hm : 0 < m) (hU : IsOpen U)
     calc ∫⁻ x in Wn n ∩ U, ENNReal.ofReal (jac f x) ∂volume
         ≤ ∫⁻ _x in Wn n ∩ U, ENNReal.ofReal (n : ℝ) ∂volume := by
           refine setLIntegral_mono_ae aemeasurable_const
-            (Filter.Eventually.of_forall fun x hx => ?_)
+            (Filter.Eventually.of_forall fun x hx ↦ ?_)
           exact ENNReal.ofReal_le_ofReal (le_of_lt hx.1.1.2)
       _ = ENNReal.ofReal (n : ℝ) * volume (Wn n ∩ U) := setLIntegral_const _ _
       _ ≤ ENNReal.ofReal (n : ℝ) * volume (Metric.ball (0 : EM m) (n : ℝ)) := by
@@ -183,7 +183,7 @@ theorem area_formula_measurable (hm : 0 < m) (hU : IsOpen U)
       Set.inter_eq_left.mpr hSU, graph_eq_image]
   rw [← himg, ← hemb.comap_apply, comap_euclideanHausdorff_eq_baseArea hm hU hf,
     baseArea, withDensity_apply _ (hS.preimage measurable_subtype_coe),
-    setLIntegral_baseVol hU hS (fun x => ENNReal.ofReal (jac f x)),
+    setLIntegral_baseVol hU hS (fun x ↦ ENNReal.ofReal (jac f x)),
     Set.inter_eq_left.mpr hSU]
 
 /-! ### Surface integration -/
@@ -208,15 +208,15 @@ theorem surface_lintegral (hm : 0 < m) (hU : IsOpen U) (hf : ContDiffOn ℝ 1 f 
     ∫⁻ x in graph f U, g x ∂μHE[m]
       = ∫⁻ z in U, g (graphMap f z) * ENNReal.ofReal (jac f z) ∂volume := by
   have hemb := measurableEmbedding_baseEmb hU hf
-  have hw_cont : Continuous (fun z : ↥U => jac f z.1) :=
-    (continuousOn_jac hU hf).comp_continuous continuous_subtype_val (fun z => z.2)
-  have hw_meas : Measurable (fun z : ↥U => ENNReal.ofReal (jac f z.1)) :=
+  have hw_cont : Continuous (fun z : ↥U ↦ jac f z.1) :=
+    (continuousOn_jac hU hf).comp_continuous continuous_subtype_val (fun z ↦ z.2)
+  have hw_meas : Measurable (fun z : ↥U ↦ ENNReal.ofReal (jac f z.1)) :=
     (ENNReal.continuous_ofReal.comp hw_cont).measurable
   rw [euclideanHausdorff_graph_eq_map hm hU hf, hemb.lintegral_map, baseArea,
     lintegral_withDensity_eq_lintegral_mul (baseVol U) hw_meas
-      (g := fun a => g (baseEmb f U a)) (hg.comp hemb.measurable),
-    ← lintegral_baseVol hU (fun x => g (graphMap f x) * ENNReal.ofReal (jac f x))]
-  refine lintegral_congr fun a => ?_
+      (g := fun a ↦ g (baseEmb f U a)) (hg.comp hemb.measurable),
+    ← lintegral_baseVol hU (fun x ↦ g (graphMap f x) * ENNReal.ofReal (jac f x))]
+  refine lintegral_congr fun a ↦ ?_
   simp only [Pi.mul_apply]
   exact mul_comm _ _
 
@@ -230,18 +230,18 @@ on the graph). -/
 theorem surface_integral (hm : 0 < m) (hU : IsOpen U) (hf : ContDiffOn ℝ 1 f U) (g : EN m → ℝ) :
     ∫ x in graph f U, g x ∂μHE[m] = ∫ z in U, g (graphMap f z) * jac f z ∂volume := by
   have hemb := measurableEmbedding_baseEmb hU hf
-  have hw_cont : Continuous (fun z : ↥U => jac f z.1) :=
-    (continuousOn_jac hU hf).comp_continuous continuous_subtype_val (fun z => z.2)
-  have hw_meas : Measurable (fun z : ↥U => ENNReal.ofReal (jac f z.1)) :=
+  have hw_cont : Continuous (fun z : ↥U ↦ jac f z.1) :=
+    (continuousOn_jac hU hf).comp_continuous continuous_subtype_val (fun z ↦ z.2)
+  have hw_meas : Measurable (fun z : ↥U ↦ ENNReal.ofReal (jac f z.1)) :=
     (ENNReal.continuous_ofReal.comp hw_cont).measurable
   rw [euclideanHausdorff_graph_eq_map hm hU hf, hemb.integral_map, baseArea,
     integral_withDensity_eq_integral_toReal_smul hw_meas
-      (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+      (Filter.Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
   have hsub := integral_subtype_comap (μ := (volume : Measure (EM m))) hU.measurableSet
-    (fun x : EM m => (ENNReal.ofReal (jac f x)).toReal • g (graphMap f x))
+    (fun x : EM m ↦ (ENNReal.ofReal (jac f x)).toReal • g (graphMap f x))
   rw [baseVol]
   erw [hsub]
-  refine setIntegral_congr_fun hU.measurableSet fun z _ => ?_
+  refine setIntegral_congr_fun hU.measurableSet fun z _ ↦ ?_
   rw [smul_eq_mul, ENNReal.toReal_ofReal (jac_pos (f := f) z).le, mul_comm]
 
 end GeneralizedGraph

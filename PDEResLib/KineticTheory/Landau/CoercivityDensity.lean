@@ -74,7 +74,7 @@ theorem exists_norm_fderiv_cutoff_le :
   obtain ⟨B, hB⟩ := (hχ.continuous_fderiv one_ne_zero).bounded_above_of_compact_support
     ((cutoffBump d).hasCompactSupport.fderiv (𝕜 := ℝ))
   have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB 0)
-  refine ⟨B, hB0, fun n v => ?_⟩
+  refine ⟨B, hB0, fun n v ↦ ?_⟩
   set c : ℝ := ((n : ℝ) + 1)⁻¹ with hc
   have hc0 : 0 ≤ c := by positivity
   have hc1 : c ≤ 1 := inv_le_one_of_one_le₀ (by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)])
@@ -132,7 +132,7 @@ theorem abs_cutoffErr_le (n : ℕ) (g : Vel d → ℝ) (v : Vel d) :
 theorem norm_fderiv_cutoffErr_le {B : ℝ} (hB : ∀ (n : ℕ) (v : Vel d), ‖fderiv ℝ (cutoff n) v‖ ≤ B)
     (n : ℕ) {g : Vel d → ℝ} (hg : Differentiable ℝ g) (v : Vel d) :
     ‖fderiv ℝ (cutoffErr n g) v‖ ≤ ‖fderiv ℝ g v‖ + B * |g v| := by
-  have hc : DifferentiableAt ℝ (fun x => cutoff (d := d) n x - 1) v :=
+  have hc : DifferentiableAt ℝ (fun x ↦ cutoff (d := d) n x - 1) v :=
     (((contDiff_cutoff n).differentiable (by simp)) v).sub_const 1
   have he : fderiv ℝ (cutoffErr n g) v =
       (cutoff n v - 1) • fderiv ℝ g v + g v • fderiv ℝ (cutoff n) v := by
@@ -155,18 +155,18 @@ theorem norm_fderiv_cutoffErr_le {B : ℝ} (hB : ∀ (n : ℕ) (v : Vel d), ‖f
 theorem tendsto_integral_of_eventually_zero {F : ℕ → Vel d → ℝ} {Φ : Vel d → ℝ}
     (hΦ : Integrable Φ) (hF : ∀ n, AEStronglyMeasurable (F n)) (hb : ∀ n v, |F n v| ≤ Φ v)
     (h0 : ∀ v, ∀ᶠ n in atTop, F n v = 0) :
-    Tendsto (fun n => ∫ v, F n v) atTop (𝓝 0) := by
+    Tendsto (fun n ↦ ∫ v, F n v) atTop (𝓝 0) := by
   have h := tendsto_integral_of_dominated_convergence Φ hF hΦ
-    (fun n => Eventually.of_forall fun v => by rw [Real.norm_eq_abs]; exact hb n v)
-    (Eventually.of_forall fun v => tendsto_const_nhds.congr' (by
+    (fun n ↦ Eventually.of_forall fun v ↦ by rw [Real.norm_eq_abs]; exact hb n v)
+    (Eventually.of_forall fun v ↦ tendsto_const_nhds.congr' (by
       filter_upwards [h0 v] with n hn; rw [hn]))
   simpa using h
 
 /-- `∫ (χₙ − 1) g h → 0` when `g h ∈ L¹` and `g` is continuous. -/
 theorem tendsto_integral_cutoffErr_mul {g h : Vel d → ℝ} (hgc : Continuous g)
-    (hhm : AEStronglyMeasurable h) (hgh : Integrable fun v => g v * h v) :
-    Tendsto (fun n => ∫ v, cutoffErr n g v * h v) atTop (𝓝 0) := by
-  refine tendsto_integral_of_eventually_zero hgh.abs (fun n => ?_) (fun n v => ?_) (fun v => ?_)
+    (hhm : AEStronglyMeasurable h) (hgh : Integrable fun v ↦ g v * h v) :
+    Tendsto (fun n ↦ ∫ v, cutoffErr n g v * h v) atTop (𝓝 0) := by
+  refine tendsto_integral_of_eventually_zero hgh.abs (fun n ↦ ?_) (fun n v ↦ ?_) (fun v ↦ ?_)
   · exact ((((contDiff_cutoff n).continuous.sub continuous_const).mul
       hgc).aestronglyMeasurable).mul hhm
   · rw [abs_mul, abs_mul]
@@ -176,9 +176,9 @@ theorem tendsto_integral_cutoffErr_mul {g h : Vel d → ℝ} (hgc : Continuous g
 
 /-- `∫ |(χₙ − 1) g|² → 0` for continuous `g ∈ L²`. -/
 theorem tendsto_integral_cutoffErr_sq {g : Vel d → ℝ} (hgc : Continuous g)
-    (hg : Integrable fun v => g v ^ 2) :
-    Tendsto (fun n => ∫ v, cutoffErr n g v ^ 2) atTop (𝓝 0) := by
-  refine tendsto_integral_of_eventually_zero hg (fun n => ?_) (fun n v => ?_) (fun v => ?_)
+    (hg : Integrable fun v ↦ g v ^ 2) :
+    Tendsto (fun n ↦ ∫ v, cutoffErr n g v ^ 2) atTop (𝓝 0) := by
+  refine tendsto_integral_of_eventually_zero hg (fun n ↦ ?_) (fun n v ↦ ?_) (fun v ↦ ?_)
   · exact ((((contDiff_cutoff n).continuous.sub continuous_const).mul hgc).pow
       2).aestronglyMeasurable
   · rw [abs_of_nonneg (sq_nonneg _), ← sq_abs, ← sq_abs (g v)]
@@ -218,7 +218,7 @@ theorem cutoffErrH1_le {B : ℝ} (hB : ∀ (n : ℕ) (v : Vel d), ‖fderiv ℝ 
 theorem continuous_cutoffErrH1 {p : ℝ} (n : ℕ) {g : Vel d → ℝ} (hg : ContDiff ℝ 1 g) :
     Continuous (cutoffErrH1 p n g) := by
   have he := contDiff_cutoffErr (m := 1) n hg
-  exact ((continuous_const.add continuous_norm).rpow_const fun v =>
+  exact ((continuous_const.add continuous_norm).rpow_const fun v ↦
     Or.inl (by positivity : (1 : ℝ) + ‖v‖ ≠ 0)).mul
     ((he.continuous.pow 2).add ((he.continuous_fderiv one_ne_zero).norm.pow 2))
 
@@ -229,7 +229,7 @@ theorem integrable_cutoffErrH1 (g : 𝓢(Vel d, ℝ)) {p : ℝ} (hp : 0 ≤ p) (
   obtain ⟨i1, i2⟩ := integrable_weight_mul_sq_and_sq_schwartz g hp
   refine ((i1.const_mul (1 + 2 * B ^ 2)).add (i2.const_mul 2)).mono'
     (continuous_cutoffErrH1 n (g.smooth 1)).aestronglyMeasurable
-    (Eventually.of_forall fun v => ?_)
+    (Eventually.of_forall fun v ↦ ?_)
   have h0 : 0 ≤ cutoffErrH1 p n g v := by rw [cutoffErrH1]; positivity
   rw [Real.norm_eq_abs, abs_of_nonneg h0]
   exact cutoffErrH1_le hB n g.differentiable v
@@ -237,17 +237,17 @@ theorem integrable_cutoffErrH1 (g : 𝓢(Vel d, ℝ)) {p : ℝ} (hp : 0 ≤ p) (
 /-- **Weighted `H¹` convergence of the cutoff approximation** for Schwartz `g`:
 `∫ (1 + |v|)^p (|(χₙ − 1)g|² + |∇((χₙ − 1)g)|²) → 0`. -/
 theorem tendsto_integral_weight_cutoffErr (g : 𝓢(Vel d, ℝ)) {p : ℝ} (hp : 0 ≤ p) :
-    Tendsto (fun n => ∫ v, cutoffErrH1 p n g v) atTop (𝓝 0) := by
+    Tendsto (fun n ↦ ∫ v, cutoffErrH1 p n g v) atTop (𝓝 0) := by
   obtain ⟨B, -, hB⟩ := exists_norm_fderiv_cutoff_le (d := d)
   obtain ⟨i1, i2⟩ := integrable_weight_mul_sq_and_sq_schwartz g hp
   refine tendsto_integral_of_eventually_zero ((i1.const_mul (1 + 2 * B ^ 2)).add (i2.const_mul 2))
-    (fun n => (continuous_cutoffErrH1 n (g.smooth 1)).aestronglyMeasurable) (fun n v => ?_)
-    (fun v => ?_)
+    (fun n ↦ (continuous_cutoffErrH1 n (g.smooth 1)).aestronglyMeasurable) (fun n v ↦ ?_)
+    (fun v ↦ ?_)
   · have h0 : 0 ≤ cutoffErrH1 p n g v := by rw [cutoffErrH1]; positivity
     rw [abs_of_nonneg h0]
     exact cutoffErrH1_le hB n g.differentiable v
   · filter_upwards [cutoffErr_eventually_zero g v] with n hn
-    have hn' : cutoffErr n g =ᶠ[𝓝 v] fun _ => (0 : ℝ) := hn
+    have hn' : cutoffErr n g =ᶠ[𝓝 v] fun _ ↦ (0 : ℝ) := hn
     have hf : fderiv ℝ (cutoffErr n g) v = 0 := by
       rw [hn'.fderiv_eq]; exact fderiv_const_apply _
     rw [cutoffErrH1, hn'.eq_of_nhds, hf]; simp

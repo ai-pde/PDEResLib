@@ -17,10 +17,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "L" => Lp ℝ 2 μ
 
 private theorem tendsto_signedSlopeStep (ε : ℝ) (hε : ε ≠ 0) :
-    Tendsto (fun n : ℕ => ε * (1 / ((n : ℝ) + 1))) atTop (𝓝[≠] 0) := by
+    Tendsto (fun n : ℕ ↦ ε * (1 / ((n : ℝ) + 1))) atTop (𝓝[≠] 0) := by
   refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
   · simpa only [mul_zero] using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul ε
-  · exact Eventually.of_forall fun n => mem_compl_singleton_iff.mpr
+  · exact Eventually.of_forall fun n ↦ mem_compl_singleton_iff.mpr
       (mul_ne_zero hε (one_div_ne_zero (by positivity)))
 
 /-- The time product rule for a pairing with one spatial derivative.
@@ -39,7 +39,7 @@ theorem integral_momentInteraction_deriv {a b s t : ℝ} (ha : a ≤ s) (h : s �
     (∫ x in s..t, ⟪p x, DQ x⟫ - ⟪DP x, q x⟫) = ⟪P t, DQ t⟫ - ⟪P s, DQ s⟫ := by
   let μ₀ := volume.restrict (Ioo a b)
   let ν := volume.restrict (Ioc s t)
-  have hνSet : Ioc s t ⊆ Ioo a b := fun _ hx => ⟨ha.trans_lt hx.1, hx.2.trans_lt ht⟩
+  have hνSet : Ioc s t ⊆ Ioo a b := fun _ hx ↦ ⟨ha.trans_lt hx.1, hx.2.trans_lt ht⟩
   have hν : ν ≤ μ₀ := Measure.restrict_mono hνSet le_rfl
   have hpν := hp.mono_measure hν
   have hqν := hq.mono_measure hν
@@ -49,7 +49,7 @@ theorem integral_momentInteraction_deriv {a b s t : ℝ} (ha : a ≤ s) (h : s �
   have hr : Tendsto r atTop (𝓝[≠] 0) := by
     simpa only [one_mul] using tendsto_signedSlopeStep 1 one_ne_zero
   have hr' : Tendsto (-r) atTop (𝓝[≠] 0) := by
-    change Tendsto (fun n : ℕ => -(1 / ((n : ℝ) + 1))) atTop (𝓝[≠] 0)
+    change Tendsto (fun n : ℕ ↦ -(1 / ((n : ℝ) + 1))) atTop (𝓝[≠] 0)
     simpa only [neg_one_mul] using tendsto_signedSlopeStep (-1) (by norm_num)
   let F (n : ℕ) (x : ℝ) := ⟪p x, momentSlope v (r n) (Q x)⟫ -
     ⟪momentSlope v (-r n) (P x), q x⟫
@@ -61,7 +61,7 @@ theorem integral_momentInteraction_deriv {a b s t : ℝ} (ha : a ≤ s) (h : s �
   have hQc := (absolutelyContinuousOnInterval_of_sub_eq_integral hab hqI hQ).continuousOn
   have hSub : Ioc s t ⊆ uIcc a b := by
     rw [uIcc_of_le hab]
-    exact fun x hx => ⟨ha.trans hx.1.le, hx.2.trans ht.le⟩
+    exact fun x hx ↦ ⟨ha.trans hx.1.le, hx.2.trans ht.le⟩
   have hPm : AEStronglyMeasurable P ν :=
     (hPc.mono hSub).aestronglyMeasurable measurableSet_Ioc
   have hQm : AEStronglyMeasurable Q ν :=
@@ -69,7 +69,7 @@ theorem integral_momentInteraction_deriv {a b s t : ℝ} (ha : a ≤ s) (h : s �
   have hF (n : ℕ) : AEStronglyMeasurable (F n) ν :=
     (hpν.aestronglyMeasurable.inner ((momentSlope v (r n)).continuous.comp_aestronglyMeasurable hQm)).sub
       (((momentSlope v (-r n)).continuous.comp_aestronglyMeasurable hPm).inner hqν.aestronglyMeasurable)
-  have hInt : Integrable (fun x => ‖p x‖ * ‖DQ x‖ + ‖DP x‖ * ‖q x‖) ν :=
+  have hInt : Integrable (fun x ↦ ‖p x‖ * ‖DQ x‖ + ‖DP x‖ * ‖q x‖) ν :=
     (hpν.norm.integrable_mul hDQν.norm).add (hDPν.norm.integrable_mul hqν.norm)
   have hBound (n : ℕ) : ∀ᵐ x ∂ν, ‖F n x‖ ≤ ‖p x‖ * ‖DQ x‖ + ‖DP x‖ * ‖q x‖ := by
     filter_upwards [hDν] with x hx
@@ -78,7 +78,7 @@ theorem integral_momentInteraction_deriv {a b s t : ℝ} (ha : a ≤ s) (h : s �
         (mul_le_mul_of_nonneg_left (norm_momentSlope_le hx.2 _) (norm_nonneg _)))
       ((norm_inner_le_norm _ _).trans
         (mul_le_mul_of_nonneg_right (norm_momentSlope_le hx.1 _) (norm_nonneg _))))
-  have hLim : ∀ᵐ x ∂ν, Tendsto (fun n => F n x) atTop (𝓝 (⟪p x, DQ x⟫ - ⟪DP x, q x⟫)) := by
+  have hLim : ∀ᵐ x ∂ν, Tendsto (fun n ↦ F n x) atTop (𝓝 (⟪p x, DQ x⟫ - ⟪DP x, q x⟫)) := by
     filter_upwards [hDν] with x hx
     exact (tendsto_const_nhds.inner ((tendsto_momentSlope hx.2).comp hr)).sub
       (((tendsto_momentSlope hx.1).comp hr').inner tendsto_const_nhds)
@@ -93,13 +93,13 @@ theorem integral_momentInteraction_deriv {a b s t : ℝ} (ha : a ≤ s) (h : s �
     simp only [hB, intervalIntegral.integral_of_le h] at he
     convert he using 1
     apply integral_congr_ae
-    exact ae_of_all _ fun x => by
+    exact ae_of_all _ fun x ↦ by
       simp only [F, inner_momentSlope v (r n) (P x) (q x), sub_eq_add_neg]
-  have hR : Tendsto (fun n => ⟪P t, momentSlope v (r n) (Q t)⟫ -
+  have hR : Tendsto (fun n ↦ ⟪P t, momentSlope v (r n) (Q t)⟫ -
       ⟪P s, momentSlope v (r n) (Q s)⟫) atTop (𝓝 (⟪P t, DQ t⟫ - ⟪P s, DQ s⟫)) :=
     (tendsto_const_nhds.inner ((tendsto_momentSlope htD).comp hr)).sub
       (tendsto_const_nhds.inner ((tendsto_momentSlope hsD).comp hr))
   rw [intervalIntegral.integral_of_le h]
-  exact tendsto_nhds_unique hL (hR.congr fun n => (hEq n).symm)
+  exact tendsto_nhds_unique hL (hR.congr fun n ↦ (hEq n).symm)
 
 end KineticTheory.Boltzmann

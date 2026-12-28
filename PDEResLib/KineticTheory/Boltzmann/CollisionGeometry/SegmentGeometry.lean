@@ -76,26 +76,26 @@ theorem lineMap_postVel_left_sub (v vs σ : Vel d) (κ : ℝ) :
   rw [← lineMap_apply_one_sub, lineMap_postVel_sub]
   congr 1; ring
 
-/-- The map `fun v => lineMap v (postVel v vs σ) κ` is given pointwise by `fun v => vs +
+/-- The map `fun v ↦ lineMap v (postVel v vs σ) κ` is given pointwise by `fun v ↦ vs +
 smulAddNormSmul (1 - κ / 2) (κ / 2) σ (v - vs)`. -/
 private theorem lineMap_postVel_eq (vs σ : Vel d) (κ : ℝ) :
-    (fun v => lineMap v (postVel v vs σ) κ) =
-      fun v => vs + smulAddNormSmul (1 - κ / 2) (κ / 2) σ (v - vs) :=
-  funext fun v => by rw [← lineMap_postVel_sub, add_sub_cancel]
+    (fun v ↦ lineMap v (postVel v vs σ) κ) =
+      fun v ↦ vs + smulAddNormSmul (1 - κ / 2) (κ / 2) σ (v - vs) :=
+  funext fun v ↦ by rw [← lineMap_postVel_sub, add_sub_cancel]
 
-/-- The map `fun v => lineMap (postVel v vs σ) v κ` is given pointwise by `fun v => vs +
+/-- The map `fun v ↦ lineMap (postVel v vs σ) v κ` is given pointwise by `fun v ↦ vs +
 smulAddNormSmul ((1 + κ) / 2) ((1 - κ) / 2) σ (v - vs)`. -/
 private theorem lineMap_postVel_left_eq (vs σ : Vel d) (κ : ℝ) :
-    (fun v => lineMap (postVel v vs σ) v κ) =
-      fun v => vs + smulAddNormSmul ((1 + κ) / 2) ((1 - κ) / 2) σ (v - vs) :=
-  funext fun v => by rw [← lineMap_postVel_left_sub, add_sub_cancel]
+    (fun v ↦ lineMap (postVel v vs σ) v κ) =
+      fun v ↦ vs + smulAddNormSmul ((1 + κ) / 2) ((1 - κ) / 2) σ (v - vs) :=
+  funext fun v ↦ by rw [← lineMap_postVel_left_sub, add_sub_cancel]
 
 /-! ### The Jacobian (2.8) -/
 
 /-- **He (2.8)** for the parametrization (2.12) `κ(v) = v + κ(v′ − v)`, in dimension `d`:
 `det ∂κ(v)/∂v = (1 − κ/2)^{d−1}((1 − κ/2) + (κ/2)⟪(v − v⋆)/|v − v⋆|, σ⟫)` (He: `d = 3`). -/
 theorem det_fderiv_lineMap_postVel (hκ : κ ≠ 2) (hv : v ≠ vs) :
-    (fderiv ℝ (fun v => lineMap v (postVel v vs σ) κ) v).det =
+    (fderiv ℝ (fun v ↦ lineMap v (postVel v vs σ) κ) v).det =
       (1 - κ / 2) ^ (d - 1) * ((1 - κ / 2) + κ / 2 * (⟪v - vs, σ⟫ / ‖v - vs‖)) := by
   rw [lineMap_postVel_eq, fderiv_const_add, fderiv_comp_sub,
     det_fderiv_smulAddNormSmul (by contrapose! hκ; linarith) _ _ (sub_ne_zero.2 hv),
@@ -105,7 +105,7 @@ theorem det_fderiv_lineMap_postVel (hκ : κ ≠ 2) (hv : v ≠ vs) :
 `((1 + κ)/2)^{d−1}((1 + κ)/2 + ((1 − κ)/2)⟪(v − v⋆)/|v − v⋆|, σ⟫)`. This is (2.8) with
 `κ ↦ 1 − κ`; (2.8) as printed belongs to (2.12). -/
 theorem det_fderiv_lineMap_postVel_left (hκ : κ ≠ -1) (hv : v ≠ vs) :
-    (fderiv ℝ (fun v => lineMap (postVel v vs σ) v κ) v).det =
+    (fderiv ℝ (fun v ↦ lineMap (postVel v vs σ) v κ) v).det =
       ((1 + κ) / 2) ^ (d - 1) * ((1 + κ) / 2 + (1 - κ) / 2 * (⟪v - vs, σ⟫ / ‖v - vs‖)) := by
   rw [lineMap_postVel_left_eq, fderiv_const_add, fderiv_comp_sub,
     det_fderiv_smulAddNormSmul (by contrapose! hκ; linarith) _ _ (sub_ne_zero.2 hv),
@@ -115,7 +115,7 @@ theorem det_fderiv_lineMap_postVel_left (hκ : κ ≠ -1) (hv : v ≠ vs) :
 hemisphere `⟪v − v⋆, σ⟫ ≥ 0`, for every `κ ∈ [0, 1]`. -/
 theorem half_pow_le_det_fderiv_lineMap_postVel (hκ : κ ∈ Icc (0 : ℝ) 1) (hv : v ≠ vs)
     (hfw : 0 ≤ ⟪v - vs, σ⟫) :
-    (1 / 2 : ℝ) ^ d ≤ (fderiv ℝ (fun v => lineMap v (postVel v vs σ) κ) v).det := by
+    (1 / 2 : ℝ) ^ d ≤ (fderiv ℝ (fun v ↦ lineMap v (postVel v vs σ) κ) v).det := by
   rw [lineMap_postVel_eq, fderiv_const_add, fderiv_comp_sub]
   refine le_trans ?_ (pow_finrank_le_det_fderiv_smulAddNormSmul (by linarith [hκ.2])
     (by linarith [hκ.1]) (sub_ne_zero.2 hv) hfw)
@@ -126,7 +126,7 @@ theorem half_pow_le_det_fderiv_lineMap_postVel (hκ : κ ∈ Icc (0 : ℝ) 1) (h
 hemisphere, for every `κ ∈ [0, 1]`. -/
 theorem half_pow_le_det_fderiv_lineMap_postVel_left (hκ : κ ∈ Icc (0 : ℝ) 1) (hv : v ≠ vs)
     (hfw : 0 ≤ ⟪v - vs, σ⟫) :
-    (1 / 2 : ℝ) ^ d ≤ (fderiv ℝ (fun v => lineMap (postVel v vs σ) v κ) v).det := by
+    (1 / 2 : ℝ) ^ d ≤ (fderiv ℝ (fun v ↦ lineMap (postVel v vs σ) v κ) v).det := by
   rw [lineMap_postVel_left_eq, fderiv_const_add, fderiv_comp_sub]
   refine le_trans ?_ (pow_finrank_le_det_fderiv_smulAddNormSmul (by linarith [hκ.1])
     (by linarith [hκ.2]) (sub_ne_zero.2 hv) hfw)
@@ -261,13 +261,13 @@ theorem lintegral_jacobian_mul_lineMap_postVel_eq (hσ : ‖σ‖ = 1) (hκ : κ
       ∫⁻ w, G (vs + smulAddNormSmulInv (1 - κ / 2) (κ / 2) σ (w - vs)) w := by
   have h := lintegral_jacobian_mul_smulAddNormSmul_eq (volume : Measure (Vel d))
     (a := 1 - κ / 2) (b := κ / 2) (by linarith [hκ.1]) (by linarith [hκ.2]) hσ
-    fun u w => G (u + vs) (w + vs)
+    fun u w ↦ G (u + vs) (w + vs)
   rw [finrank_euclideanSpace_fin] at h
   rw [← lintegral_add_right_eq_self _ vs,
-    ← lintegral_add_right_eq_self (fun w => G (vs + _) w) vs]
+    ← lintegral_add_right_eq_self (fun w ↦ G (vs + _) w) vs]
   simp only [add_sub_cancel_right, add_comm vs]
   rw [← h]
-  refine lintegral_congr fun u => ?_
+  refine lintegral_congr fun u ↦ ?_
   have e := lineMap_postVel_sub (u + vs) vs σ κ
   rw [add_sub_cancel_right] at e
   rw [← e, sub_add_cancel]
@@ -281,13 +281,13 @@ theorem integral_jacobian_smul_lineMap_postVel_eq {F : Type*} [NormedAddCommGrou
       ∫ w, G (vs + smulAddNormSmulInv (1 - κ / 2) (κ / 2) σ (w - vs)) w := by
   have h := integral_jacobian_smul_smulAddNormSmul_eq (volume : Measure (Vel d))
     (a := 1 - κ / 2) (b := κ / 2) (by linarith [hκ.1]) (by linarith [hκ.2]) hσ
-    fun u w => G (u + vs) (w + vs)
+    fun u w ↦ G (u + vs) (w + vs)
   rw [finrank_euclideanSpace_fin] at h
   rw [← integral_add_right_eq_self _ vs,
-    ← integral_add_right_eq_self (fun w => G (vs + _) w) vs]
+    ← integral_add_right_eq_self (fun w ↦ G (vs + _) w) vs]
   simp only [add_sub_cancel_right, add_comm vs]
   rw [← h]
-  refine integral_congr_ae (ae_of_all _ fun u => ?_)
+  refine integral_congr_ae (ae_of_all _ fun u ↦ ?_)
   have e := lineMap_postVel_sub (u + vs) vs σ κ
   rw [add_sub_cancel_right] at e
   simp only
@@ -312,13 +312,13 @@ theorem lintegral_comp_lineMap_postVel_le (hσ : ‖σ‖ = 1) (hκ : κ ∈ Icc
       2 ^ d * ∫⁻ w, F w := by
   have h := lintegral_comp_smulAddNormSmul_le (volume : Measure (Vel d))
     (a := 1 - κ / 2) (b := κ / 2) (by linarith [hκ.2]) (by linarith [hκ.1])
-    (by linarith [hκ.2]) hσ fun u => F (vs + u)
+    (by linarith [hκ.2]) hσ fun u ↦ F (vs + u)
   rw [finrank_euclideanSpace_fin, lintegral_add_left_eq_self] at h
   have hmp := measurePreserving_sub_right (volume : Measure (Vel d)) vs
   rw [← hmp.setLIntegral_comp_preimage_emb (measurableEmbedding_subRight vs)] at h
   simp only [preimage_setOf_eq] at h
   refine le_trans (le_of_eq ?_) (h.trans (by gcongr; exact ofReal_inv_pow_le (by linarith [hκ.2])))
-  refine lintegral_congr fun v => ?_
+  refine lintegral_congr fun v ↦ ?_
   rw [← lineMap_postVel_sub, add_sub_cancel]
 
 /-- **He's change of variables as an inequality**, parametrization (2.6), uniformly in
@@ -328,7 +328,7 @@ theorem lintegral_comp_lineMap_postVel_left_le (hσ : ‖σ‖ = 1) (hκ : κ �
     ∫⁻ v in {v : Vel d | 0 < ⟪v - vs, σ⟫}, F (lineMap (postVel v vs σ) v κ) ≤
       2 ^ d * ∫⁻ w, F w := by
   have e : ∀ v : Vel d, lineMap (postVel v vs σ) v κ = lineMap v (postVel v vs σ) (1 - κ) :=
-    fun v => (lineMap_apply_one_sub _ _ _).symm
+    fun v ↦ (lineMap_apply_one_sub _ _ _).symm
   simp_rw [e]
   exact lintegral_comp_lineMap_postVel_le hσ ⟨by linarith [hκ.2], by linarith [hκ.1]⟩ vs F
 
@@ -341,16 +341,16 @@ theorem lintegral_lineMap_postVel_le (hσ : ‖σ‖ = 1) (hκ : κ ∈ Ico (0 :
       2 ^ d * ∫⁻ w, G (vs + smulAddNormSmulInv (1 - κ / 2) (κ / 2) σ (w - vs)) w := by
   have h := lintegral_smulAddNormSmul_le (volume : Measure (Vel d))
     (a := 1 - κ / 2) (b := κ / 2) (by linarith [hκ.1]) (by linarith [hκ.2]) hσ
-    fun u w => G (vs + u) (vs + w)
+    fun u w ↦ G (vs + u) (vs + w)
   rw [finrank_euclideanSpace_fin] at h
   have hmp := measurePreserving_sub_right (volume : Measure (Vel d)) vs
   rw [← hmp.setLIntegral_comp_preimage_emb (measurableEmbedding_subRight vs)] at h
   simp only [preimage_setOf_eq, add_sub_cancel] at h
   rw [← lintegral_add_left_eq_self
-    (fun w => G (vs + smulAddNormSmulInv (1 - κ / 2) (κ / 2) σ (w - vs)) w) vs]
+    (fun w ↦ G (vs + smulAddNormSmulInv (1 - κ / 2) (κ / 2) σ (w - vs)) w) vs]
   simp only [add_sub_cancel_left]
   refine le_trans (le_of_eq ?_) (h.trans (by gcongr; exact ofReal_inv_pow_le (by linarith [hκ.2])))
-  refine lintegral_congr fun v => ?_
+  refine lintegral_congr fun v ↦ ?_
   rw [← lineMap_postVel_sub, add_sub_cancel]
 
 /-- **He's change of variables with a kernel factor**, parametrization (2.12), `κ ∈ [0, 1)`:
@@ -364,20 +364,20 @@ theorem lintegral_kernel_mul_comp_lineMap_postVel_le (hσ : ‖σ‖ = 1) (hκ :
         (⟪smulAddNormSmulInv (1 - κ / 2) (κ / 2) σ (w - vs), σ⟫ /
           ‖smulAddNormSmulInv (1 - κ / 2) (κ / 2) σ (w - vs)‖) * F w := by
   have h := lintegral_lineMap_postVel_le hσ hκ vs
-    fun v w => B ‖v - vs‖ (⟪v - vs, σ⟫ / ‖v - vs‖) * F w
+    fun v w ↦ B ‖v - vs‖ (⟪v - vs, σ⟫ / ‖v - vs‖) * F w
   simpa only [add_sub_cancel_left] using h
 
 /-! ### The `κ`-integrated forms -/
 
 /-- `(κ, v) ↦ v + κ(v′ − v)` is jointly continuous. -/
 theorem continuous_lineMap_postVel (vs σ : Vel d) :
-    Continuous fun p : ℝ × Vel d => lineMap p.2 (postVel p.2 vs σ) p.1 := by
+    Continuous fun p : ℝ × Vel d ↦ lineMap p.2 (postVel p.2 vs σ) p.1 := by
   simp only [lineMap_apply_module']
   fun_prop
 
 /-- The inverse `(κ, w) ↦ κ⁻¹(w)` is jointly measurable. -/
 theorem measurable_lineMap_postVel_inv (vs σ : Vel d) :
-    Measurable fun p : ℝ × Vel d =>
+    Measurable fun p : ℝ × Vel d ↦
       vs + smulAddNormSmulInv (1 - p.1 / 2) (p.1 / 2) σ (p.2 - vs) :=
   measurable_const.add (Measurable.smulAddNormSmulInv (by fun_prop) (by fun_prop)
     (by fun_prop) σ)
@@ -391,7 +391,7 @@ theorem lintegral_Icc_lintegral_comp_lineMap_postVel_le (hσ : ‖σ‖ = 1) (vs
         F κ (lineMap v (postVel v vs σ) κ) ≤
       2 ^ d * ∫⁻ κ in Icc (0 : ℝ) 1, ∫⁻ w, F κ w := by
   rw [← lintegral_const_mul' _ _ (ENNReal.pow_ne_top ENNReal.ofNat_ne_top)]
-  exact setLIntegral_mono' measurableSet_Icc fun κ hκ =>
+  exact setLIntegral_mono' measurableSet_Icc fun κ hκ ↦
     lintegral_comp_lineMap_postVel_le hσ hκ vs (F κ)
 
 /-- **He's `κ`-integrated change of variables** for an integrand depending on `κ`, `v` and
@@ -419,7 +419,7 @@ theorem lintegral_lintegral_Icc_comp_lineMap_postVel_le (hσ : ‖σ‖ = 1) (vs
       2 ^ d * ∫⁻ κ in Icc (0 : ℝ) 1, ∫⁻ w, F κ w := by
   rw [lintegral_lintegral_swap]
   · exact lintegral_Icc_lintegral_comp_lineMap_postVel_le hσ vs F
-  · refine (hF.comp (f := fun p : Vel d × ℝ => (p.2, lineMap p.1 (postVel p.1 vs σ) p.2))
+  · refine (hF.comp (f := fun p : Vel d × ℝ ↦ (p.2, lineMap p.1 (postVel p.1 vs σ) p.2))
       ?_).aemeasurable
     refine Continuous.measurable ?_
     simp only [lineMap_apply_module']

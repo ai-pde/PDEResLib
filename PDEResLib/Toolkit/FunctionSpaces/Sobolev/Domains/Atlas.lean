@@ -77,14 +77,14 @@ structure GraphAtlas (R : ∀ H : Submodule ℝ E, (H → ℝ) → Prop) (Ω : S
 attribute [instance] GraphAtlas.fintype
 
 /-- A **Lipschitz atlas** for `Ω`: a finite atlas whose graph functions are all `L`-Lipschitz. -/
-structure LipschitzAtlas (Ω : Set E) extends GraphAtlas (fun _ _ => True) Ω where
+structure LipschitzAtlas (Ω : Set E) extends GraphAtlas (fun _ _ ↦ True) Ω where
   /-- The common Lipschitz constant of the graphs. -/
   L : ℝ≥0
   lipschitzWith : ∀ i, LipschitzWith L (chart i).g
 
 /-- A **`C^k` atlas** for `Ω` (`k : ℕ`): a finite atlas of class `C^k` whose graph functions have
 all derivatives of order `≤ k` bounded by a common constant `M` on the whole hyperplane. -/
-structure CkAtlas (k : ℕ) (Ω : Set E) extends GraphAtlas (fun _ g => ContDiff ℝ k g) Ω where
+structure CkAtlas (k : ℕ) (Ω : Set E) extends GraphAtlas (fun _ g ↦ ContDiff ℝ k g) Ω where
   /-- The common bound of the derivatives of order `≤ k` of the graphs. -/
   M : ℝ
   norm_iteratedFDeriv_le : ∀ i, ∀ j ≤ k, ∀ y, ‖iteratedFDeriv ℝ j (chart i).g y‖ ≤ M
@@ -136,12 +136,12 @@ Lipschitz constant. -/
 @[simps!]
 noncomputable def CkAtlas.toLipschitzAtlas {k : ℕ} {Ω : Set E} (A : CkAtlas k Ω) (hk : 1 ≤ k) :
     LipschitzAtlas Ω where
-  toGraphAtlas := A.toGraphAtlas.mono fun _ _ _ _ => trivial
+  toGraphAtlas := A.toGraphAtlas.mono fun _ _ _ _ ↦ trivial
   L := A.M.toNNReal
   lipschitzWith i := by
     refine lipschitzWith_of_nnnorm_fderiv_le
       ((A.chart i).mem_class.differentiable (by exact_mod_cast (zero_lt_one.trans_le hk).ne'))
-      fun y => ?_
+      fun y ↦ ?_
     rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal', ← norm_iteratedFDeriv_one]
     exact le_max_of_le_left (A.norm_iteratedFDeriv_le i 1 hk y)
 
@@ -162,7 +162,7 @@ theorem GraphChart.isBounded_cylinder (c : GraphChart R Ω) (ρ η : ℝ) :
   obtain ⟨B, hB⟩ := (isCompact_closedBall (π c.center) ρ).exists_bound_of_continuousOn
     c.continuous_g.continuousOn
   refine (isBounded_closedBall (x := c.center)
-    (r := ρ + (η + B + |c.ℓ c.center|) * ‖c.v‖)).subset fun x hx => ?_
+    (r := ρ + (η + B + |c.ℓ c.center|) * ‖c.v‖)).subset fun x hx ↦ ?_
   have hxB : |c.g (π x)| ≤ B := by
     rw [← Real.norm_eq_abs]
     refine hB _ ?_
@@ -182,7 +182,7 @@ theorem GraphChart.isBounded_cylinder (c : GraphChart R Ω) (ρ η : ℝ) :
 /-- In finite dimension, a set with an atlas has bounded closure. -/
 theorem GraphAtlas.isBounded_closure (A : GraphAtlas R Ω) : IsBounded (closure Ω) :=
   (A.isCompact_interiorPiece.isBounded.union
-    (isBounded_iUnion.2 fun i => (A.chart i).isBounded_cylinder _ _)).subset A.closure_subset
+    (isBounded_iUnion.2 fun i ↦ (A.chart i).isBounded_cylinder _ _)).subset A.closure_subset
 
 /-- In finite dimension, a set with an atlas is bounded. -/
 theorem GraphAtlas.isBounded (A : GraphAtlas R Ω) : IsBounded Ω :=
@@ -200,9 +200,9 @@ variable {R : ∀ H : Submodule ℝ E, (H → ℝ) → Prop} {Ω : Set E}
 theorem exists_pos_forall_le {ι : Type*} [Finite ι] (f : ι → ℝ) (hf : ∀ i, 0 < f i) :
     ∃ ρ, 0 < ρ ∧ ∀ i, ρ ≤ f i := by
   have : ∀ᶠ ρ in 𝓝[>] (0 : ℝ), ∀ i, ρ < f i :=
-    Filter.eventually_all.2 fun i => nhdsWithin_le_nhds (eventually_lt_nhds (hf i))
+    Filter.eventually_all.2 fun i ↦ nhdsWithin_le_nhds (eventually_lt_nhds (hf i))
   obtain ⟨ρ, h1, h2⟩ := (this.and self_mem_nhdsWithin).exists
-  exact ⟨ρ, h2, fun i => (h1 i).le⟩
+  exact ⟨ρ, h2, fun i ↦ (h1 i).le⟩
 
 /-- Reindex a finite union over a `Finset` of a type by `Fin`. -/
 private theorem biUnion_eq_iUnion_fin {α β : Type*} (t : Finset α) (s : α → Set β) :
@@ -221,13 +221,13 @@ theorem HasGraphBoundary.exists_finite_chart_cover (h : HasGraphBoundary R Ω)
     (hfc : IsCompact (frontier Ω)) :
     ∃ (n : ℕ) (c : Fin n → GraphChart R Ω),
       frontier Ω ⊆ ⋃ i, (c i).cylinder ((c i).r / 2) (c i).h := by
-  choose c hc _ using fun y : frontier Ω => h.exists_chart y.2 univ_mem
-  have hmem : ∀ y : frontier Ω, (y : E) ∈ (c y).cylinder ((c y).r / 2) (c y).h := fun y => by
+  choose c hc _ using fun y : frontier Ω ↦ h.exists_chart y.2 univ_mem
+  have hmem : ∀ y : frontier Ω, (y : E) ∈ (c y).cylinder ((c y).r / 2) (c y).h := fun y ↦ by
     simpa [hc y] using (c y).center_mem_cylinder (half_pos (c y).r_pos) (c y).h_pos
-  obtain ⟨t, ht⟩ := hfc.elim_finite_subcover (fun y => (c y).cylinder ((c y).r / 2) (c y).h)
-    (fun y => (c y).isOpen_cylinder _ _) fun y hy => mem_iUnion.2 ⟨⟨y, hy⟩, hmem ⟨y, hy⟩⟩
-  refine ⟨t.card, fun j => c (t.equivFin.symm j), ?_⟩
-  rw [← biUnion_eq_iUnion_fin t (fun y => (c y).cylinder ((c y).r / 2) (c y).h)]
+  obtain ⟨t, ht⟩ := hfc.elim_finite_subcover (fun y ↦ (c y).cylinder ((c y).r / 2) (c y).h)
+    (fun y ↦ (c y).isOpen_cylinder _ _) fun y hy ↦ mem_iUnion.2 ⟨⟨y, hy⟩, hmem ⟨y, hy⟩⟩
+  refine ⟨t.card, fun j ↦ c (t.equivFin.symm j), ?_⟩
+  rw [← biUnion_eq_iUnion_fin t (fun y ↦ (c y).cylinder ((c y).r / 2) (c y).h)]
   exact ht
 
 /-- **Uniformisation.** If `closure Ω` is compact and the half-radius cylinders of finitely many
@@ -239,45 +239,45 @@ theorem GraphAtlas.nonempty_of_finite_cover {ι : Type*} [Finite ι] (c : ι →
     (hcov : frontier Ω ⊆ ⋃ i, (c i).cylinder ((c i).r / 2) (c i).h) :
     Nonempty (GraphAtlas R Ω) := by
   obtain ⟨ρ, hρ, hρle⟩ :=
-    exists_pos_forall_le (fun i => (c i).r / 2) fun i => half_pos (c i).r_pos
-  obtain ⟨η, hη, hηle⟩ := exists_pos_forall_le (fun i => (c i).h) fun i => (c i).h_pos
+    exists_pos_forall_le (fun i ↦ (c i).r / 2) fun i ↦ half_pos (c i).r_pos
+  obtain ⟨η, hη, hηle⟩ := exists_pos_forall_le (fun i ↦ (c i).h) fun i ↦ (c i).h_pos
   have hfc : IsCompact (frontier Ω) :=
     hc.of_isClosed_subset isClosed_frontier frontier_subset_closure
   -- a chart of the given family at every frontier point
-  choose i hi using fun y : frontier Ω => mem_iUnion.1 (hcov y.2)
+  choose i hi using fun y : frontier Ω ↦ mem_iUnion.1 (hcov y.2)
   have hgraph : ∀ y : frontier Ω,
-      (c (i y)).g (kerProjAlong (c (i y)).ℓ (c (i y)).hv y) = (c (i y)).ℓ y := fun y =>
+      (c (i y)).g (kerProjAlong (c (i y)).ℓ (c (i y)).hv y) = (c (i y)).ℓ y := fun y ↦
     (c (i y)).apply_eq_of_mem_frontier y.2
       ((c (i y)).cylinder_mono (half_le_self (c (i y)).r_pos.le) le_rfl (hi y))
   have hρr : ∀ y : frontier Ω,
       ρ + ‖kerProjAlong (c (i y)).ℓ (c (i y)).hv (y - (c (i y)).center)‖ ≤ (c (i y)).r :=
-    fun y => by linarith [hρle (i y), (hi y).1]
+    fun y ↦ by linarith [hρle (i y), (hi y).1]
   -- recentre it at the frontier point, with the common radius and height
-  let d : frontier Ω → GraphChart R Ω := fun y =>
+  let d : frontier Ω → GraphChart R Ω := fun y ↦
     (c (i y)).recenter y (hgraph y) ρ η hρ hη (hρr y) (hηle (i y))
-  have hmem : ∀ y : frontier Ω, (y : E) ∈ (d y).cylinder (ρ / 2) (η / 2) := fun y =>
+  have hmem : ∀ y : frontier Ω, (y : E) ∈ (d y).cylinder (ρ / 2) (η / 2) := fun y ↦
     (d y).center_mem_cylinder (half_pos hρ) (half_pos hη)
-  obtain ⟨t, ht⟩ := hfc.elim_finite_subcover (fun y => (d y).cylinder (ρ / 2) (η / 2))
-    (fun y => (d y).isOpen_cylinder _ _) fun y hy => mem_iUnion.2 ⟨⟨y, hy⟩, hmem ⟨y, hy⟩⟩
+  obtain ⟨t, ht⟩ := hfc.elim_finite_subcover (fun y ↦ (d y).cylinder (ρ / 2) (η / 2))
+    (fun y ↦ (d y).isOpen_cylinder _ _) fun y hy ↦ mem_iUnion.2 ⟨⟨y, hy⟩, hmem ⟨y, hy⟩⟩
   rw [biUnion_eq_iUnion_fin] at ht
   set S := ⋃ j : Fin t.card, (d (t.equivFin.symm j)).cylinder (ρ / 2) (η / 2)
-  have hSo : IsOpen S := isOpen_iUnion fun j => (d _).isOpen_cylinder _ _
+  have hSo : IsOpen S := isOpen_iUnion fun j ↦ (d _).isOpen_cylinder _ _
   exact ⟨{
     ι := Fin t.card
-    chart := fun j => d (t.equivFin.symm j)
+    chart := fun j ↦ d (t.equivFin.symm j)
     r := ρ
     h := η
     r_pos := hρ
     h_pos := hη
-    chart_r := fun _ => rfl
-    chart_h := fun _ => rfl
+    chart_r := fun _ ↦ rfl
+    chart_h := fun _ ↦ rfl
     frontier_subset := ht
     interiorPiece := closure Ω \ S
     isCompact_interiorPiece := hc.diff hSo
-    interiorPiece_subset := fun x hx => by
+    interiorPiece_subset := fun x hx ↦ by
       rw [← closure_sdiff_frontier]
-      exact ⟨hx.1, fun hxf => hx.2 (ht hxf)⟩
-    closure_subset := fun x hx => by
+      exact ⟨hx.1, fun hxf ↦ hx.2 (ht hxf)⟩
+    closure_subset := fun x hx ↦ by
       by_cases hxS : x ∈ S
       · exact Or.inr hxS
       · exact Or.inl ⟨hx, hxS⟩ }⟩
@@ -296,14 +296,14 @@ theorem HasLipschitzBoundary.nonempty_atlas_of_isCompact (h : HasLipschitzBounda
     (hc : IsCompact (closure Ω)) : Nonempty (LipschitzAtlas Ω) := by
   obtain ⟨n, c, hcov⟩ := HasGraphBoundary.exists_finite_chart_cover h
     (hc.of_isClosed_subset isClosed_frontier frontier_subset_closure)
-  obtain ⟨L, hL⟩ := Finite.exists_le fun i => (c i).mem_class.choose
-  let c' : Fin n → GraphChart (fun _ g => LipschitzWith L g) Ω := fun i =>
+  obtain ⟨L, hL⟩ := Finite.exists_le fun i ↦ (c i).mem_class.choose
+  let c' : Fin n → GraphChart (fun _ g ↦ LipschitzWith L g) Ω := fun i ↦
     (c i).replaceGraph (c i).g (c i).continuous_g ((c i).mem_class.choose_spec.weaken (hL i))
-      fun _ _ => rfl
+      fun _ _ ↦ rfl
   obtain ⟨A⟩ := GraphAtlas.nonempty_of_finite_cover c' hc hcov
-  exact ⟨{ toGraphAtlas := A.mono fun _ _ _ _ => trivial
+  exact ⟨{ toGraphAtlas := A.mono fun _ _ _ _ ↦ trivial
            L := L
-           lipschitzWith := fun i => (A.chart i).mem_class }⟩
+           lipschitzWith := fun i ↦ (A.chart i).mem_class }⟩
 
 /-- **Existence of a Lipschitz atlas.** A bounded set with Lipschitz boundary in a proper space
 (e.g. a finite-dimensional one) has a Lipschitz atlas. -/
@@ -314,25 +314,25 @@ theorem HasLipschitzBoundary.nonempty_atlas [ProperSpace E] (h : HasLipschitzBou
 /-- Cut off the graph function of a `C^k` chart outside the footprint of its cylinder, so that its
 derivatives of order `≤ k` are bounded on the whole hyperplane. -/
 private theorem exists_cutoff_chart [FiniteDimensional ℝ E] {k : ℕ}
-    (c : GraphChart (fun _ g => ContDiff ℝ ((k : ℕ∞) : WithTop ℕ∞) g) Ω) :
+    (c : GraphChart (fun _ g ↦ ContDiff ℝ ((k : ℕ∞) : WithTop ℕ∞) g) Ω) :
     ∃ M : ℝ, ∃ c' : GraphChart
-      (fun _ g => ContDiff ℝ k g ∧ ∀ j ≤ k, ∀ y, ‖iteratedFDeriv ℝ j g y‖ ≤ M) Ω,
+      (fun _ g ↦ ContDiff ℝ k g ∧ ∀ j ≤ k, ∀ y, ‖iteratedFDeriv ℝ j g y‖ ≤ M) Ω,
       c'.cylinder (c'.r / 2) c'.h = c.cylinder (c.r / 2) c.h := by
   set π := kerProjAlong c.ℓ c.hv
   let φ : ContDiffBump (π c.center) := ⟨c.r, 2 * c.r, c.r_pos, by linarith [c.r_pos]⟩
-  let g' := fun y => φ y * c.g y
+  let g' := fun y ↦ φ y * c.g y
   have hgk : ContDiff ℝ k c.g := by exact_mod_cast c.mem_class
   have hg' : ContDiff ℝ k g' := φ.contDiff.mul hgk
   have hsupp : HasCompactSupport g' := φ.hasCompactSupport.mul_right
-  have hbd : ∀ j : Fin (k + 1), ∃ C, ∀ y, ‖iteratedFDeriv ℝ j g' y‖ ≤ C := fun j =>
+  have hbd : ∀ j : Fin (k + 1), ∃ C, ∀ y, ‖iteratedFDeriv ℝ j g' y‖ ≤ C := fun j ↦
     (hg'.continuous_iteratedFDeriv (by exact_mod_cast Nat.lt_succ_iff.1 j.2)
       ).bounded_above_of_compact_support (hsupp.iteratedFDeriv j)
   choose C hC using hbd
   obtain ⟨M, hM⟩ := Finite.exists_le C
-  have hgg' : ∀ y, ‖y - π c.center‖ < c.r → g' y = c.g y := fun y hy => by
+  have hgg' : ∀ y, ‖y - π c.center‖ < c.r → g' y = c.g y := fun y hy ↦ by
     simp only [g', φ.one_of_mem_closedBall (mem_closedBall_iff_norm.2 hy.le), one_mul]
   exact ⟨M, c.replaceGraph g' hg'.continuous
-    ⟨hg', fun j hj y => (hC ⟨j, Nat.lt_succ_of_le hj⟩ y).trans (hM _)⟩ hgg',
+    ⟨hg', fun j hj y ↦ (hC ⟨j, Nat.lt_succ_of_le hj⟩ y).trans (hM _)⟩ hgg',
     c.cylinder_replaceGraph (half_le_self c.r_pos.le) _⟩
 
 /-- **Existence of a `C^k` atlas.** A bounded set with `C^k` boundary (`k` finite) in a
@@ -343,22 +343,22 @@ theorem HasCkBoundary.nonempty_ckAtlas [FiniteDimensional ℝ E] {k : ℕ} (h : 
   have hc := hb.isCompact_closure
   obtain ⟨n, c, hcov⟩ := HasGraphBoundary.exists_finite_chart_cover h
     (hc.of_isClosed_subset isClosed_frontier frontier_subset_closure)
-  choose M c' hc' using fun i => exists_cutoff_chart (c i)
+  choose M c' hc' using fun i ↦ exists_cutoff_chart (c i)
   obtain ⟨M₀, hM₀⟩ := Finite.exists_le M
   let c'' : Fin n → GraphChart
-      (fun _ g => ContDiff ℝ k g ∧ ∀ j ≤ k, ∀ y, ‖iteratedFDeriv ℝ j g y‖ ≤ M₀) Ω := fun i =>
+      (fun _ g ↦ ContDiff ℝ k g ∧ ∀ j ≤ k, ∀ y, ‖iteratedFDeriv ℝ j g y‖ ≤ M₀) Ω := fun i ↦
     (c' i).replaceGraph (c' i).g (c' i).continuous_g
-      ⟨(c' i).mem_class.1, fun j hj y => ((c' i).mem_class.2 j hj y).trans (hM₀ i)⟩
-      fun _ _ => rfl
-  obtain ⟨A⟩ := GraphAtlas.nonempty_of_finite_cover c'' hc fun x hx => by
+      ⟨(c' i).mem_class.1, fun j hj y ↦ ((c' i).mem_class.2 j hj y).trans (hM₀ i)⟩
+      fun _ _ ↦ rfl
+  obtain ⟨A⟩ := GraphAtlas.nonempty_of_finite_cover c'' hc fun x hx ↦ by
     obtain ⟨i, hi⟩ := mem_iUnion.1 (hcov hx)
     refine mem_iUnion.2 ⟨i, ?_⟩
     change x ∈ (c' i).cylinder ((c' i).r / 2) (c' i).h
     rw [hc' i]
     exact hi
-  exact ⟨{ toGraphAtlas := A.mono fun _ _ _ hg => hg.1
+  exact ⟨{ toGraphAtlas := A.mono fun _ _ _ hg ↦ hg.1
            M := M₀
-           norm_iteratedFDeriv_le := fun i => (A.chart i).mem_class.2 }⟩
+           norm_iteratedFDeriv_le := fun i ↦ (A.chart i).mem_class.2 }⟩
 
 end Existence
 

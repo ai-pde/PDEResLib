@@ -24,19 +24,19 @@ private theorem exists_extend_bilinear_right
   have hG (x : X) (y : Y) : G x (j y) = f x y := LinearMap.extendOfNorm_eq hj (h x) y
   let F : X →ₗ[ℝ] B →L[ℝ] T :=
     { toFun := G
-      map_add' := fun x x' => by
+      map_add' := fun x x' ↦ by
         apply ContinuousLinearMap.ext
         intro b
         exact congrFun (hj.equalizer (G (x + x')).continuous (G x + G x').continuous
-          (funext fun y => by simp only [Function.comp_apply, add_apply,
+          (funext fun y ↦ by simp only [Function.comp_apply, add_apply,
             hG, map_add, LinearMap.add_apply])) b
-      map_smul' := fun r x => by
+      map_smul' := fun r x ↦ by
         apply ContinuousLinearMap.ext
         intro b
         exact congrFun (hj.equalizer (G (r • x)).continuous (r • G x).continuous
-          (funext fun y => by simp only [Function.comp_apply, smul_apply,
+          (funext fun y ↦ by simp only [Function.comp_apply, smul_apply,
             hG, map_smul, LinearMap.smul_apply])) b }
-  exact ⟨F, hG, fun x b hb hbound => LinearMap.opNorm_extendOfNorm_le hj hb hbound⟩
+  exact ⟨F, hG, fun x b hb hbound ↦ LinearMap.opNorm_extendOfNorm_le hj hb hbound⟩
 
 set_option maxSynthPendingDepth 4 in
 set_option synthInstance.maxSize 1024 in
@@ -53,11 +53,11 @@ theorem exists_extend_trilinear_of_bound
   have hinner (x : X) : ∃ G : B →L[ℝ] C →L[ℝ] T,
       ‖G‖ ≤ D * ‖i x‖ ∧ ∀ y z, G (j y) (k z) = f x y z := by
     obtain ⟨g, hg, hgb⟩ := exists_extend_bilinear_right (f x) k hk
-      (fun y => ⟨D * ‖i x‖ * ‖j y‖, h x y⟩)
+      (fun y ↦ ⟨D * ‖i x‖ * ‖j y‖, h x y⟩)
     have hb (y : Y) : ‖g y‖ ≤ (D * ‖i x‖) * ‖j y‖ :=
       hgb y _ (by positivity) (h x y)
     exact ⟨g.extendOfNorm j, LinearMap.opNorm_extendOfNorm_le hj (by positivity) hb,
-      fun y z => by rw [LinearMap.extendOfNorm_eq hj ⟨D * ‖i x‖, hb⟩, hg]⟩
+      fun y z ↦ by rw [LinearMap.extendOfNorm_eq hj ⟨D * ‖i x‖, hb⟩, hg]⟩
   choose G hGnorm hGeq using hinner
   have heq {u v : B →L[ℝ] C →L[ℝ] T}
       (he : ∀ y z, u (j y) (k z) = v (j y) (k z)) : u = v := by
@@ -72,16 +72,16 @@ theorem exists_extend_trilinear_of_bound
     exact congrFun (hj.equalizer u.continuous v.continuous (funext hb)) b
   let g : X →ₗ[ℝ] B →L[ℝ] C →L[ℝ] T :=
     { toFun := G
-      map_add' := fun x x' => heq fun y z => by
+      map_add' := fun x x' ↦ heq fun y z ↦ by
         simp only [add_apply, hGeq, map_add, LinearMap.add_apply]
-      map_smul' := fun r x => heq fun y z => by
+      map_smul' := fun r x ↦ heq fun y z ↦ by
         simp only [smul_apply, hGeq, map_smul, LinearMap.smul_apply, RingHom.id_apply] }
   have hg : ∀ x, ‖g x‖ ≤ D * ‖i x‖ := hGnorm
   letI : IsBoundedSMul ℝ (B →L[ℝ] C →L[ℝ] T) :=
     NormedSpace.toIsBoundedSMul (𝕜 := ℝ) (E := B →L[ℝ] C →L[ℝ] T)
   let F : A →L[ℝ] B →L[ℝ] C →L[ℝ] T :=
     LinearMap.extendOfNorm (σ₁₂ := RingHom.id ℝ) g i
-  refine ⟨F, ?_, fun x y z => ?_⟩
+  refine ⟨F, ?_, fun x y z ↦ ?_⟩
   · intro a b c
     have hF : ‖F a‖ ≤ D * ‖a‖ := LinearMap.norm_extendOfNorm_apply_le (f := g) hi D hg a
     calc
@@ -102,13 +102,13 @@ theorem trilinear_eq_of_dense
     {F G : A →L[ℝ] B →L[ℝ] C →L[ℝ] T}
     (h : ∀ x y z, F (i x) (j y) (k z) = G (i x) (j y) (k z)) : F = G := by
   have hₖ (x : X) (y : Y) : F (i x) (j y) = G (i x) (j y) :=
-    ContinuousLinearMap.ext fun c => congrFun
+    ContinuousLinearMap.ext fun c ↦ congrFun
       (hk.equalizer (F (i x) (j y)).continuous (G (i x) (j y)).continuous
         (funext (h x y))) c
   have hⱼ (x : X) : F (i x) = G (i x) :=
-    ContinuousLinearMap.ext fun b => congrFun
+    ContinuousLinearMap.ext fun b ↦ congrFun
       (hj.equalizer (F (i x)).continuous (G (i x)).continuous (funext (hₖ x))) b
-  exact ContinuousLinearMap.ext fun a => congrFun
+  exact ContinuousLinearMap.ext fun a ↦ congrFun
     (hi.equalizer F.continuous G.continuous (funext hⱼ)) a
 
 end PDEResLib

@@ -49,7 +49,7 @@ theorem projMacro_dM_term_le (hQ : TransportAdmissible Q B.r) (α β : MI) (η :
     ∃ C : ℝ, ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ g, IsPhaseRegular η g →
       B'.projMicro s g = g →
       |∫ X, bracket X ^ η * ∫ V, B'.Dab Wt s α β
-          (B'.projMacro s fun X V => B'.dMtilde s X V * g X V) X V *
+          (B'.projMacro s fun X V ↦ B'.dMtilde s X V * g X V) X V *
           B'.Dab Wt s α β g X V| ≤
         C * (∑ q ∈ miPairs (α.abs + β.abs), (YNormSq η (B'.Dab Wt s q.1 q.2 g)).toReal) ^
             (1 - Q.theta) *
@@ -61,17 +61,17 @@ theorem projMacro_dM_term_le (hQ : TransportAdmissible Q B.r) (α β : MI) (η :
   have hθg : Q.gain * Q.theta = 3 := by
     rw [CollisionOperator.theta]; field_simp
   obtain ⟨K₀, hK₀, hpair⟩ := B.sq_pairing_macro_le Q Wt (θ := Q.theta) (by rw [hθg]; norm_num) α β
-  choose Kd hKd0 hKd using fun p : Fin 5 × MI => B.dMt_basis_gauss Wt p.1 p.2
+  choose Kd hKd0 hKd using fun p : Fin 5 × MI ↦ B.dMt_basis_gauss Wt p.1 p.2
   set KD := ∑ i : Fin 5, ∑ q ∈ miPairs α.abs, Kd (i, q.1)
   have hKD : ∀ i (a : MI), a.abs ≤ α.abs → Kd (i, a) ≤ KD := by
     intro i a ha
     have h1 : Kd (i, a) ≤ ∑ q ∈ miPairs α.abs, Kd (i, q.1) :=
-      Finset.single_le_sum (f := fun q : MI × MI => Kd (i, q.1)) (fun q _ => hKd0 (i, q.1))
+      Finset.single_le_sum (f := fun q : MI × MI ↦ Kd (i, q.1)) (fun q _ ↦ hKd0 (i, q.1))
         (show (a, (0 : MI)) ∈ miPairs α.abs from
           mem_miPairs_iff_ml.2 (show a.abs + MI.abs 0 ≤ α.abs by rw [FMAux.miabs_zero]; omega))
-    exact h1.trans (Finset.single_le_sum (f := fun i => ∑ q ∈ miPairs α.abs, Kd (i, q.1))
-      (fun i _ => Finset.sum_nonneg fun q _ => hKd0 (i, q.1)) (Finset.mem_univ i))
-  have hKD0 : 0 ≤ KD := Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun q _ => hKd0 (i, q.1)
+    exact h1.trans (Finset.single_le_sum (f := fun i ↦ ∑ q ∈ miPairs α.abs, Kd (i, q.1))
+      (fun i _ ↦ Finset.sum_nonneg fun q _ ↦ hKd0 (i, q.1)) (Finset.mem_univ i))
+  have hKD0 : 0 ≤ KD := Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun q _ ↦ hKd0 (i, q.1)
   obtain ⟨C2, hC2⟩ := B.lam_interp_cubic Q hQ
   obtain ⟨Ci, hCi, hint⟩ := sum_lintegral_lam_le Q Wt hθ0 hθ1
   set N := 2 * α.abs + 5
@@ -80,25 +80,25 @@ theorem projMacro_dM_term_le (hQ : TransportAdmissible Q B.r) (α β : MI) (η :
   have hKc : 0 ≤ Kc := by positivity
   set cardA : ℝ := ((miPairs α.abs).card : ℝ)
   refine ⟨√Kc * √(cardA * Ci ^ Q.theta) * √(1 * Ci ^ Q.theta),
-    fun B' hB' s hs g hg hm => ?_⟩
-  set G : Fin 5 → PhaseFn := fun i Y W => B'.dMtilde s Y W * B'.basis i s Y W
-  have hP : B'.projMacro s (fun X V => B'.dMtilde s X V * g X V) =
-      fun Y V => ∑ i, FMAux.Iv (fun Y W => g Y W * G i Y W) Y * B'.basis i s Y V := by
+    fun B' hB' s hs g hg hm ↦ ?_⟩
+  set G : Fin 5 → PhaseFn := fun i Y W ↦ B'.dMtilde s Y W * B'.basis i s Y W
+  have hP : B'.projMacro s (fun X V ↦ B'.dMtilde s X V * g X V) =
+      fun Y V ↦ ∑ i, FMAux.Iv (fun Y W ↦ g Y W * G i Y W) Y * B'.basis i s Y V := by
     funext Y V
     simp only [projMacro, pairV, FMAux.Iv, G]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     congr 1
-    exact integral_congr_ae (Filter.Eventually.of_forall fun W => by ring)
+    exact integral_congr_ae (Filter.Eventually.of_forall fun W ↦ by ring)
   rw [hP]
   -- the pointwise bound
-  set A : MI × MI → Vel 3 → ℝ≥0∞ := fun q X => ∫⁻ V, ENNReal.ofReal
+  set A : MI × MI → Vel 3 → ℝ≥0∞ := fun q X ↦ ∫⁻ V, ENNReal.ofReal
     (B'.Lam Q s X V ^ Q.theta * B'.Dab Wt s q.1 q.2 g X V ^ 2)
-  have hAm : ∀ q, Measurable (A q) := fun q =>
-    (ENNReal.measurable_ofReal.comp (((B'.continuous_Lam_ml Q s).rpow_const fun p =>
+  have hAm : ∀ q, Measurable (A q) := fun q ↦
+    (ENNReal.measurable_ofReal.comp (((B'.continuous_Lam_ml Q s).rpow_const fun p ↦
       Or.inl (B'.Lam_pos_pt Q s p.1 p.2).ne').mul ((SpAux.continuous_Dab B' Wt s q.1 q.2
         hg.1).pow 2)).measurable).lintegral_prod_right'
-  have hpt : ∀ X, ENNReal.ofReal ((∫ V, B'.Dab Wt s α β (fun Y V => ∑ i,
-      FMAux.Iv (fun Y W => g Y W * G i Y W) Y * B'.basis i s Y V) X V *
+  have hpt : ∀ X, ENNReal.ofReal ((∫ V, B'.Dab Wt s α β (fun Y V ↦ ∑ i,
+      FMAux.Iv (fun Y W ↦ g Y W * G i Y W) Y * B'.basis i s Y V) X V *
         B'.Dab Wt s α β g X V) ^ 2) ≤
       ENNReal.ofReal Kc * (∑ q ∈ miPairs α.abs, A q X) * A (α, β) X := by
     intro X
@@ -119,8 +119,8 @@ theorem projMacro_dM_term_le (hQ : TransportAdmissible Q B.r) (α β : MI) (η :
             gcongr
             · exact hKD i a ha
       _ = _ := rfl
-    have h1 := hpair B' hB' s hs η g hg G (fun i => B'.sm_dMt_basis i s)
-      (fun i => B.locPoly_dMt_basis Wt hB' hs i) X N c hc _
+    have h1 := hpair B' hB' s hs η g hg G (fun i ↦ B'.sm_dMt_basis i s)
+      (fun i ↦ B.locPoly_dMt_basis Wt hB' hs i) X N c hc _
       (FMAux.cont_Dab_slice B' Wt s α β hg.1 X)
     refine h1.trans ?_
     -- `c² C̄_s^{−2(γ+3)θ} ≤ (KD C2)²`
@@ -145,12 +145,12 @@ theorem projMacro_dM_term_le (hQ : TransportAdmissible Q B.r) (α β : MI) (η :
         ENNReal.ofReal_toReal (gaussMom_lt_top N).ne, ENNReal.ofReal_toReal (gaussMom_lt_top M).ne]
     rw [eKc]
     gcongr
-  have key := ofReal_abs_integral_le_of_sq η (Finset.measurable_sum _ fun q _ => hAm q)
+  have key := ofReal_abs_integral_le_of_sq η (Finset.measurable_sum _ fun q _ ↦ hAm q)
     (hAm (α, β)) hpt
   set Nr := ∑ q ∈ miPairs (α.abs + β.abs), (YNormSq η (B'.Dab Wt s q.1 q.2 g)).toReal
   set Lr := ∑ q ∈ miPairs (α.abs + β.abs), (B'.YLamNormSq Q s η (B'.Dab Wt s q.1 q.2 g)).toReal
-  have hN0 : 0 ≤ Nr := Finset.sum_nonneg fun _ _ => ENNReal.toReal_nonneg
-  have hL0 : 0 ≤ Lr := Finset.sum_nonneg fun _ _ => ENNReal.toReal_nonneg
+  have hN0 : 0 ≤ Nr := Finset.sum_nonneg fun _ _ ↦ ENNReal.toReal_nonneg
+  have hL0 : 0 ≤ Lr := Finset.sum_nonneg fun _ _ ↦ ENNReal.toReal_nonneg
   set P : ℝ := Ci ^ Q.theta * Nr ^ (1 - Q.theta) * Lr ^ Q.theta
   have hP0 : 0 ≤ P := mul_nonneg (mul_nonneg (Real.rpow_nonneg hCi.le _)
     (Real.rpow_nonneg hN0 _)) (Real.rpow_nonneg hL0 _)
@@ -159,8 +159,8 @@ theorem projMacro_dM_term_le (hQ : TransportAdmissible Q B.r) (α β : MI) (η :
       ENNReal.ofReal (cardA * P) := by
     simp_rw [Finset.mul_sum]
     have e := lintegral_finsetSum' (μ := volume) (miPairs α.abs)
-      (f := fun q X => ENNReal.ofReal (bracket X ^ η) * A q X)
-      (fun q _ => ((measurable_ofReal_bracket η).mul (hAm q)).aemeasurable)
+      (f := fun q X ↦ ENNReal.ofReal (bracket X ^ η) * A q X)
+      (fun q _ ↦ ((measurable_ofReal_bracket η).mul (hAm q)).aemeasurable)
     refine (le_of_eq e).trans ?_
     refine (hint B' s η hs g hg (miPairs α.abs) (miPairs (α.abs + β.abs))
       (FMAux.miPairs_mono (by omega))).trans (le_of_eq ?_)
@@ -171,8 +171,8 @@ theorem projMacro_dM_term_le (hQ : TransportAdmissible Q B.r) (α β : MI) (η :
     rw [Finset.sum_singleton, Finset.card_singleton] at h
     refine h.trans (le_of_eq ?_)
     congr 1; simp only [P]; push_cast; ring
-  have key2 : ENNReal.ofReal |∫ X, bracket X ^ η * ∫ V, B'.Dab Wt s α β (fun Y V => ∑ i,
-      FMAux.Iv (fun Y W => g Y W * G i Y W) Y * B'.basis i s Y V) X V *
+  have key2 : ENNReal.ofReal |∫ X, bracket X ^ η * ∫ V, B'.Dab Wt s α β (fun Y V ↦ ∑ i,
+      FMAux.Iv (fun Y W ↦ g Y W * G i Y W) Y * B'.basis i s Y V) X V *
         B'.Dab Wt s α β g X V| ≤ ENNReal.ofReal (√Kc * (√(cardA * P) * √(1 * P))) := by
     refine key.trans ?_
     rw [ofReal_rpow_half hKc, ENNReal.ofReal_mul (Real.sqrt_nonneg _),
@@ -203,17 +203,17 @@ theorem projMacro_transport_estimate (hQ : TransportAdmissible Q B.r) (k : ℕ) 
       B'.projMicro s g = g →
       B'.YkInner Wt s ν k η (B'.projMacro s (freeTransport g)) g ≤
         C * B'.YkNorm Wt s ν k η g * B'.YkLamNorm Q Wt s ν k η g := by
-  have hterm := fun p : MI × MI => B.projMacro_transport_term_le Q Wt hQ p.1 p.2 η
+  have hterm := fun p : MI × MI ↦ B.projMacro_transport_term_le Q Wt hQ p.1 p.2 η
   choose C hC using hterm
   set A := ∑ p ∈ miPairs k, |C p|
-  have hA : 0 ≤ A := Finset.sum_nonneg fun p _ => abs_nonneg (C p)
-  refine ⟨(miPairs k).card * A * k.factorial, fun B' hB s hs g hg hm => ?_⟩
+  have hA : 0 ≤ A := Finset.sum_nonneg fun p _ ↦ abs_nonneg (C p)
+  refine ⟨(miPairs k).card * A * k.factorial, fun B' hB s hs g hg hm ↦ ?_⟩
   have key := B'.abs_YkInner_le_of_terms Q Wt hg hs hν hν1 k (B'.projMacro s (freeTransport g))
-    (θ := 1 / 2) (by norm_num) (by norm_num) hA (fun p hp => by
+    (θ := 1 / 2) (by norm_num) (by norm_num) hA (fun p hp ↦ by
       refine (hC p B' hB s hs g hg hm).trans ?_
       rw [show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num]
       gcongr
-      exact (le_abs_self _).trans (Finset.single_le_sum (fun q _ => abs_nonneg (C q)) hp))
+      exact (le_abs_self _).trans (Finset.single_le_sum (fun q _ ↦ abs_nonneg (C q)) hp))
   refine (le_abs_self _).trans (key.trans (le_of_eq ?_))
   norm_num
 
@@ -225,24 +225,24 @@ theorem projMacro_dM_estimate (hQ : TransportAdmissible Q B.r) (k : ℕ) (η ν 
     (hν : 0 < ν) (hν1 : ν ≤ 1) :
     ∃ C : ℝ, ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ g, IsPhaseRegular η g →
       B'.projMicro s g = g →
-      |B'.YkInner Wt s ν k η (B'.projMacro s fun X V => B'.dMtilde s X V * g X V) g| ≤
+      |B'.YkInner Wt s ν k η (B'.projMacro s fun X V ↦ B'.dMtilde s X V * g X V) g| ≤
         C * B'.YkNorm Wt s ν k η g ^ (2 * (1 - Q.theta)) *
           B'.YkLamNorm Q Wt s ν k η g ^ (2 * Q.theta) := by
   have hg3 := hQ.three_lt_gain
   have hθ0 : 0 ≤ Q.theta := (div_pos (by norm_num) (by linarith)).le
   have hθ1 : Q.theta ≤ 1 := by
     rw [CollisionOperator.theta, div_le_one (by linarith)]; linarith
-  have hterm := fun p : MI × MI => B.projMacro_dM_term_le Q Wt hQ p.1 p.2 η
+  have hterm := fun p : MI × MI ↦ B.projMacro_dM_term_le Q Wt hQ p.1 p.2 η
   choose C hC using hterm
   set A := ∑ p ∈ miPairs k, |C p|
-  have hA : 0 ≤ A := Finset.sum_nonneg fun p _ => abs_nonneg (C p)
-  refine ⟨(miPairs k).card * A * k.factorial, fun B' hB s hs g hg hm => ?_⟩
+  have hA : 0 ≤ A := Finset.sum_nonneg fun p _ ↦ abs_nonneg (C p)
+  refine ⟨(miPairs k).card * A * k.factorial, fun B' hB s hs g hg hm ↦ ?_⟩
   have key := B'.abs_YkInner_le_of_terms Q Wt hg hs hν hν1 k
-    (B'.projMacro s fun X V => B'.dMtilde s X V * g X V)
-    hθ0 hθ1 hA (fun p hp => by
+    (B'.projMacro s fun X V ↦ B'.dMtilde s X V * g X V)
+    hθ0 hθ1 hA (fun p hp ↦ by
       refine (hC p B' hB s hs g hg hm).trans ?_
       gcongr
-      exact (le_abs_self _).trans (Finset.single_le_sum (fun q _ => abs_nonneg (C q)) hp))
+      exact (le_abs_self _).trans (Finset.single_le_sum (fun q _ ↦ abs_nonneg (C q)) hp))
   exact key
 
 /-! ### Theorem 6.3 -/
@@ -266,16 +266,16 @@ from `contDiff_linColl_of_regular` (`Calculus/CollisionSmoothPhase.lean`) and th
 theorem Lmic_pairing_split {η : ℝ} {g : ℝ → PhaseFn} (hg : IsRegularFamily η g) {s : ℝ}
     (hs : 0 < s) (ε₀ ν : ℝ) (k : ℕ) :
     B.YkInner Wt s ν k η
-        (fun X V => deriv (fun τ => g τ X V) s - B.Lmic Q ε₀ s (g s) X V) (g s) =
-      B.YkInner Wt s ν k η (fun X V => deriv (fun τ => g τ X V) s + B.transport (g s) X V +
+        (fun X V ↦ deriv (fun τ ↦ g τ X V) s - B.Lmic Q ε₀ s (g s) X V) (g s) =
+      B.YkInner Wt s ν k η (fun X V ↦ deriv (fun τ ↦ g τ X V) s + B.transport (g s) X V +
           (B.dM s X V - 3 / 2 * B.cv) * g s X V) (g s) -
         (B.eps Q ε₀ s)⁻¹ * B.YkInner Wt s ν k η (B.linColl Q s (g s)) (g s) -
         B.YkInner Wt s ν k η (B.projMacro s (freeTransport (g s))) (g s) +
         B.YkInner Wt s ν k η
-          (B.projMacro s fun X V => B.dMtilde s X V * g s X V) (g s) :=
+          (B.projMacro s fun X V ↦ B.dMtilde s X V * g s X V) (g s) :=
   PairSplit.Lmic_pairing_split_of_linColl B Q Wt hg hs ε₀ ν k
     (B.contDiff_linColl_of_regular Wt Q hs.le (hg.isPhaseRegular s))
-    fun p _ => B.YNormSq_Dab_linColl_lt_top Wt Q hs.le (hg.isPhaseRegular s) p.1 p.2
+    fun p _ ↦ B.YNormSq_Dab_linColl_lt_top Wt Q hs.le (hg.isPhaseRegular s) p.1 p.2
 
 /-- **Core of Theorem 6.3, (6.8a)**, at a given `ν`, with the coercivity of `L_M` at `ν`
 (Lemma 6.5) as a hypothesis and micro-ness at `s` only (for `Lmic_estimate` and
@@ -290,8 +290,8 @@ theorem Lmic_estimate_core (hQ : TransportAdmissible Q B.r) {Cγ ν : ℝ} (hν 
       ∀ ε₀, 0 < ε₀ → ∀ g : ℝ → PhaseFn, IsRegularFamily η g → ∀ s, 0 < s →
       B'.projMicro s (g s) = g s →
         B'.YkInner Wt s ν k η
-            (fun X V => deriv (fun τ => g τ X V) s - B'.Lmic Q ε₀ s (g s) X V) (g s) ≥
-          1 / 2 * deriv (fun τ => (B'.YkNormSq Wt τ ν k η (g τ)).toReal) s +
+            (fun X V ↦ deriv (fun τ ↦ g τ X V) s - B'.Lmic Q ε₀ s (g s) X V) (g s) ≥
+          1 / 2 * deriv (fun τ ↦ (B'.YkNormSq Wt τ ν k η (g τ)).toReal) s +
             B.cx / 2 * (etaBar B.r - η) * B'.YkNorm Wt s ν k η (g s) ^ 2 +
             Cγ / (4 * B'.eps Q ε₀ s) * B'.YkLamNorm Q Wt s ν k η (g s) ^ 2 -
             C * B'.YkNorm Wt s ν k η (g s) ^ (2 * (1 - Q.theta)) *
@@ -300,7 +300,7 @@ theorem Lmic_estimate_core (hQ : TransportAdmissible Q B.r) {Cγ ν : ℝ} (hν 
   obtain ⟨C1, hC1⟩ := B.transport_estimate_k Q Wt hQ k hη ν hν hν1
   obtain ⟨C2, hC2⟩ := B.projMacro_transport_estimate Q Wt hQ k η ν hν hν1
   obtain ⟨C3, hC3⟩ := B.projMacro_dM_estimate Q Wt hQ k η ν hν hν1
-  refine ⟨|C1| + |C2| + |C3|, fun B' hB ε₀ hε₀ g hg s hs hms => ?_⟩
+  refine ⟨|C1| + |C2| + |C3|, fun B' hB ε₀ hε₀ g hg s hs hms ↦ ?_⟩
   have hgs := hg.isPhaseRegular s
   have hrr : B'.r = B.r := by simp only [Background.r, hB.1]
   have hcv : B'.cv = B.cv := by simp only [Background.cv, hrr]
@@ -359,8 +359,8 @@ theorem Lmic_estimate_core' (hQ : TransportAdmissible Q B.r) (hgain : Q.gain ≤
       ∀ ε₀, 0 < ε₀ → ∀ g : ℝ → PhaseFn, IsRegularFamily η g → ∀ s, 0 < s →
       B'.projMicro s (g s) = g s → B'.eps Q ε₀ s ≤ 1 →
         B'.YkInner Wt s ν k η
-            (fun X V => deriv (fun τ => g τ X V) s - B'.Lmic Q ε₀ s (g s) X V) (g s) ≥
-          1 / 2 * deriv (fun τ => (B'.YkNormSq Wt τ ν k η (g τ)).toReal) s +
+            (fun X V ↦ deriv (fun τ ↦ g τ X V) s - B'.Lmic Q ε₀ s (g s) X V) (g s) ≥
+          1 / 2 * deriv (fun τ ↦ (B'.YkNormSq Wt τ ν k η (g τ)).toReal) s +
             (2 * B.lamEta η - C * B'.eps Q ε₀ s) * B'.YkNorm Wt s ν k η (g s) ^ 2 +
             Cγ / (6 * B'.eps Q ε₀ s) * B'.YkLamNorm Q Wt s ν k η (g s) ^ 2 := by
   have hg3 := hQ.three_lt_gain
@@ -370,7 +370,7 @@ theorem Lmic_estimate_core' (hQ : TransportAdmissible Q B.r) (hgain : Q.gain ≤
   obtain ⟨C, hC⟩ := B.Lmic_estimate_core Q Wt hQ hν hν1 k hη hY
   have ha : 0 < Cγ / 24 := by positivity
   obtain ⟨K, hK, hYg⟩ := young_eps (abs_nonneg C) ha hθh hθ1
-  refine ⟨K + C ^ 2 / (4 * (Cγ / 24)), fun B' hB ε₀ hε0 g hg s hs hm hε1' => ?_⟩
+  refine ⟨K + C ^ 2 / (4 * (Cγ / 24)), fun B' hB ε₀ hε0 g hg s hs hm hε1' ↦ ?_⟩
   have hmain := hC B' hB ε₀ hε0 g hg s hs hm
   set ε := B'.eps Q ε₀ s
   have hε : 0 < ε := mul_pos hε0 (Real.exp_pos _)
@@ -410,17 +410,17 @@ theorem Lmic_estimate (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimate
       ∀ ε₀, 0 < ε₀ → ε₀ ≤ 1 → ∀ g : ℝ → PhaseFn, IsRegularFamily η g →
       (∀ s, 0 ≤ s → B'.projMicro s (g s) = g s) → ∀ s, 0 < s →
         B'.YkInner Wt s ν k η
-            (fun X V => deriv (fun τ => g τ X V) s - B'.Lmic Q ε₀ s (g s) X V) (g s) ≥
-          1 / 2 * deriv (fun τ => (B'.YkNormSq Wt τ ν k η (g τ)).toReal) s +
+            (fun X V ↦ deriv (fun τ ↦ g τ X V) s - B'.Lmic Q ε₀ s (g s) X V) (g s) ≥
+          1 / 2 * deriv (fun τ ↦ (B'.YkNormSq Wt τ ν k η (g τ)).toReal) s +
             B.cx / 2 * (etaBar B.r - η) * B'.YkNorm Wt s ν k η (g s) ^ 2 +
             E.Cγ / (4 * B'.eps Q ε₀ s) * B'.YkLamNorm Q Wt s ν k η (g s) ^ 2 -
             C * B'.YkNorm Wt s ν k η (g s) ^ (2 * (1 - Q.theta)) *
               B'.YkLamNorm Q Wt s ν k η (g s) ^ (2 * Q.theta) -
             C * B'.YkNorm Wt s ν k η (g s) * B'.YkLamNorm Q Wt s ν k η (g s) := by
   obtain ⟨νk, hνk0, hνk1, hcoer⟩ := E.hk_coercive k η
-  refine ⟨νk, hνk0, hνk1, fun ν hν hνk => ?_⟩
+  refine ⟨νk, hνk0, hνk1, fun ν hν hνk ↦ ?_⟩
   obtain ⟨C, hC⟩ := B.Lmic_estimate_core Q Wt hQ hν (hνk.trans hνk1) k hη (hcoer ν hν hνk)
-  exact ⟨C, fun B' hB ε₀ hε₀ _ g hg hm s hs => hC B' hB ε₀ hε₀ g hg s hs (hm s hs.le)⟩
+  exact ⟨C, fun B' hB ε₀ hε₀ _ g hg hm s hs ↦ hC B' hB ε₀ hε₀ g hg s hs (hm s hs.le)⟩
 
 /-- **BCGJVY Theorem 6.3, (6.8b)**: `⟨(∂_s − L_mic) g, g⟩_{Y^k_η} ≥ ½ d/ds‖g‖²_{Y^k_η} +
 (2λ_η − Cε_s)‖g‖²_{Y^k_η} + C̄_γ/(6ε_s) ‖g‖²_{Y^k_{Λ,η}}` (uses `ε_s ≤ 1`, i.e. `ω > 0`).
@@ -433,15 +433,15 @@ theorem Lmic_estimate' (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimat
       ∀ ε₀, 0 < ε₀ → ε₀ ≤ 1 → ∀ g : ℝ → PhaseFn, IsRegularFamily η g →
       (∀ s, 0 ≤ s → B'.projMicro s (g s) = g s) → ∀ s, 0 < s →
         B'.YkInner Wt s ν k η
-            (fun X V => deriv (fun τ => g τ X V) s - B'.Lmic Q ε₀ s (g s) X V) (g s) ≥
-          1 / 2 * deriv (fun τ => (B'.YkNormSq Wt τ ν k η (g τ)).toReal) s +
+            (fun X V ↦ deriv (fun τ ↦ g τ X V) s - B'.Lmic Q ε₀ s (g s) X V) (g s) ≥
+          1 / 2 * deriv (fun τ ↦ (B'.YkNormSq Wt τ ν k η (g τ)).toReal) s +
             (2 * B.lamEta η - C * B'.eps Q ε₀ s) * B'.YkNorm Wt s ν k η (g s) ^ 2 +
             E.Cγ / (6 * B'.eps Q ε₀ s) * B'.YkLamNorm Q Wt s ν k η (g s) ^ 2 := by
   obtain ⟨νk, hνk0, hνk1, hcoer⟩ := E.hk_coercive k η
-  refine ⟨νk, hνk0, hνk1, fun ν hν hνk => ?_⟩
+  refine ⟨νk, hνk0, hνk1, fun ν hν hνk ↦ ?_⟩
   obtain ⟨C, hC⟩ := B.Lmic_estimate_core' Q Wt hQ hgain E.Cγ_pos hν (hνk.trans hνk1) k hη
     (hcoer ν hν hνk)
-  refine ⟨C, fun B' hB ε₀ hε0 hε1 g hg hm s hs => hC B' hB ε₀ hε0 g hg s hs (hm s hs.le) ?_⟩
+  refine ⟨C, fun B' hB ε₀ hε0 hε1 g hg hm s hs ↦ hC B' hB ε₀ hε0 g hg s hs (hm s hs.le) ?_⟩
   have hrr : B'.r = B.r := by simp only [Background.r, hB.1]
   have : Real.exp (-(omega Q.γ B'.r * s)) ≤ 1 := by rw [Real.exp_le_one_iff, hrr]; nlinarith
   exact mul_le_one₀ hε1 (Real.exp_pos _).le this
@@ -458,35 +458,35 @@ theorem YNormSq_Dab_FM_lt_top {η : ℝ} {W : MacroField} (hW : IsMacroRegular �
   have hS : B.Sibling B := ⟨rfl, rfl⟩
   have h1 := hCu B hS s hs W hW
   have h2 := (FMAux.integrand_facts Wt (α.abs + β.abs) η 1 zero_le_one hW).2.lintegral_lt_top
-  have h3 := Finset.single_le_sum (f := fun p => ENNReal.ofReal (yCoeff 1 (2 * (α.abs + β.abs)) p.1
-      p.2) * YNormSq η (B.Dab Wt s p.1 p.2 (B.FM s W))) (fun _ _ => bot_le) hp
+  have h3 := Finset.single_le_sum (f := fun p ↦ ENNReal.ofReal (yCoeff 1 (2 * (α.abs + β.abs)) p.1
+      p.2) * YNormSq η (B.Dab Wt s p.1 p.2 (B.FM s W))) (fun _ _ ↦ bot_le) hp
   exact ENNReal.lt_top_of_mul_ne_top_right ((h3.trans h1).trans_lt
     (ENNReal.mul_lt_top ENNReal.ofReal_lt_top h2)).ne
       (ENNReal.ofReal_pos.2 (FMAux.yCoeff_pos one_pos _ _ _)).ne'
 
-theorem continuous_M1_ml (s : ℝ) : Continuous fun p : Vel 3 × Vel 3 => B.M1 s p.1 p.2 := by
+theorem continuous_M1_ml (s : ℝ) : Continuous fun p : Vel 3 × Vel 3 ↦ B.M1 s p.1 p.2 := by
   have hC := B.continuous_Cs_ml s
   have hU := B.continuous_Ubar_ml
   have hmu : Continuous mu := by unfold mu maxwellian; fun_prop
   simp_rw [M1_eq_mu]
-  refine ((hC.comp continuous_fst).inv₀ fun p => (B.Cs_pos s p.1).ne').pow 3 |>.mul ?_
+  refine ((hC.comp continuous_fst).inv₀ fun p ↦ (B.Cs_pos s p.1).ne').pow 3 |>.mul ?_
   unfold Vring
-  exact hmu.comp (((hC.comp continuous_fst).inv₀ fun p => (B.Cs_pos s p.1).ne').smul
+  exact hmu.comp (((hC.comp continuous_fst).inv₀ fun p ↦ (B.Cs_pos s p.1).ne').smul
     (continuous_snd.sub (hU.comp continuous_fst)))
 
 /-- **Cauchy–Schwarz against the dissipation**: if `|f| ≤ G` with `G` continuous, then
 `|⟨f, h⟩_{Y_η}| ≤ (∫⟨X⟩^η ∫ G²/Λ)^{1/2} (C ‖h‖²_{Y_{Λ,η}})^{1/2}`. -/
 theorem abs_pairing_le_lam : ∃ C : ℝ, 0 < C ∧ ∀ (B : Background) (s η : ℝ) (f G h : PhaseFn),
-    IsPhaseRegular η h → Continuous (fun p : Vel 3 × Vel 3 => G p.1 p.2) →
+    IsPhaseRegular η h → Continuous (fun p : Vel 3 × Vel 3 ↦ G p.1 p.2) →
     (∀ X V, |f X V| ≤ G X V) →
     ENNReal.ofReal |∫ X, bracket X ^ η * ∫ V, f X V * h X V| ≤
       (∫⁻ X, ENNReal.ofReal (bracket X ^ η) * ∫⁻ V, ENNReal.ofReal (G X V ^ 2 / B.Lam Q s X V)) ^
         (1 / 2 : ℝ) * (ENNReal.ofReal C * B.YLamNormSq Q s η h) ^ (1 / 2 : ℝ) := by
   obtain ⟨C, hC, hlam⟩ := lintegral_lam_le_sigma Q
-  refine ⟨C, hC, fun B s η f G h hh hG hfG => ?_⟩
-  have hhc : Continuous fun p : Vel 3 × Vel 3 => h p.1 p.2 := hh.1.continuous
+  refine ⟨C, hC, fun B s η f G h hh hG hfG ↦ ?_⟩
+  have hhc : Continuous fun p : Vel 3 × Vel 3 ↦ h p.1 p.2 := hh.1.continuous
   have hLc := B.continuous_Lam_ml Q s
-  refine (ofReal_abs_integral_integral_le (fun X => Real.rpow_nonneg (bracket_pos X).le η)
+  refine (ofReal_abs_integral_integral_le (fun X ↦ Real.rpow_nonneg (bracket_pos X).le η)
     _).trans ?_
   have hpt : ∀ X V, ENNReal.ofReal |f X V * h X V| ≤
       ENNReal.ofReal (G X V ^ 2 / B.Lam Q s X V) ^ (1 - 1 / 2 : ℝ) *
@@ -503,21 +503,21 @@ theorem abs_pairing_le_lam : ∃ C : ℝ, 0 < C ∧ ∀ (B : Background) (s η :
         rw [mul_pow, sq_abs]; field_simp, ← Real.sqrt_eq_rpow, Real.sqrt_sq (by positivity),
       abs_mul]
     exact mul_le_mul_of_nonneg_right (hfG X V) (abs_nonneg _)
-  have ha : Measurable (Function.uncurry fun X V =>
+  have ha : Measurable (Function.uncurry fun X V ↦
       ENNReal.ofReal (G X V ^ 2 / B.Lam Q s X V)) :=
     ENNReal.measurable_ofReal.comp ((hG.pow 2).div hLc
-      fun p => (B.Lam_pos_pt Q s p.1 p.2).ne').measurable
-  have hb : Measurable (Function.uncurry fun X V =>
+      fun p ↦ (B.Lam_pos_pt Q s p.1 p.2).ne').measurable
+  have hb : Measurable (Function.uncurry fun X V ↦
       ENNReal.ofReal (B.Lam Q s X V * h X V ^ 2)) :=
     ENNReal.measurable_ofReal.comp (hLc.mul (hhc.pow 2)).measurable
-  refine (lintegral_mono fun X => ?_).trans ((lintegral_interp ha hb (measurable_ofReal_bracket η)
+  refine (lintegral_mono fun X ↦ ?_).trans ((lintegral_interp ha hb (measurable_ofReal_bracket η)
     (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)).trans ?_)
   · gcongr with V; exact hpt X V
   · rw [show (1 - 1 / 2 : ℝ) = 1 / 2 by norm_num]
     gcongr
     unfold YLamNormSq
     rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    refine lintegral_mono fun X => ?_
+    refine lintegral_mono fun X ↦ ?_
     rw [mul_left_comm]
     gcongr
     exact hlam B s X (h X) (B.isSchwartzFn_local_ml hh s X)

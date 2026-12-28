@@ -56,13 +56,13 @@ theorem exists_eLpNorm_le_of_hasConeCondition_of_forall_tendsto_const (hp : p �
     (hΩc : IsPreconnected (Ω : Set E)) {S : Set (E → F)} (hS : ∀ f ∈ S, MemWkp μ Ω p 1 f)
     (hscale : ∀ f ∈ S, ∀ c : ℝ, 0 < c → c • f ∈ S)
     (hlim : ∀ f : ℕ → E → F, (∀ n, f n ∈ S) → ∀ c : F,
-      Tendsto (fun n => eLpNorm (f n - fun _ => c) p (μ.restrict Ω)) atTop (𝓝 0) →
-      Tendsto (fun n => eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω)) atTop
+      Tendsto (fun n ↦ eLpNorm (f n - fun _ ↦ c) p (μ.restrict Ω)) atTop (𝓝 0) →
+      Tendsto (fun n ↦ eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω)) atTop
         (𝓝 0) → c = 0) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ f ∈ S, eLpNorm f p (μ.restrict Ω) ≤
       ENNReal.ofReal C * eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) :=
   exists_eLpNorm_le_of_forall_tendsto_const_of_compact hΩc
-    (fun _ hf _ hfM hDfM => MemWkp.exists_subseq_tendsto_eLpNorm_of_hasConeCondition hp hΩ hΩb hf
+    (fun _ hf _ hfM hDfM ↦ MemWkp.exists_subseq_tendsto_eLpNorm_of_hasConeCondition hp hΩ hΩb hf
       hfM hDfM) hS hscale hlim
 
 /-- **Poincaré inequality on a closed class** on bounded connected domains with the cone
@@ -74,14 +74,14 @@ theorem exists_eLpNorm_le_of_hasConeCondition_of_isClosed (hp : p ≠ ∞)
     (hΩc : IsPreconnected (Ω : Set E)) {S : Set (E → F)} (hS : ∀ f ∈ S, MemWkp μ Ω p 1 f)
     (hsmul : ∀ f ∈ S, ∀ c : ℝ, c • f ∈ S)
     (hclosed : ∀ (f : ℕ → E → F) (g : E → F), (∀ n, f n ∈ S) → MemWkp μ Ω p 1 g →
-      Tendsto (fun n => eLpNorm (f n - g) p (μ.restrict Ω)) atTop (𝓝 0) →
-      Tendsto (fun n => eLpNorm (weakIteratedFDeriv μ Ω 1 (f n) - weakIteratedFDeriv μ Ω 1 g) p
+      Tendsto (fun n ↦ eLpNorm (f n - g) p (μ.restrict Ω)) atTop (𝓝 0) →
+      Tendsto (fun n ↦ eLpNorm (weakIteratedFDeriv μ Ω 1 (f n) - weakIteratedFDeriv μ Ω 1 g) p
         (μ.restrict Ω)) atTop (𝓝 0) → g ∈ S)
-    (hconst : ∀ c : F, (fun _ => c) ∈ S → c = 0) :
+    (hconst : ∀ c : F, (fun _ ↦ c) ∈ S → c = 0) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ f ∈ S, eLpNorm f p (μ.restrict Ω) ≤
       ENNReal.ofReal C * eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) :=
   exists_eLpNorm_le_of_isClosed_of_compact hΩc
-    (fun _ hf _ hfM hDfM => MemWkp.exists_subseq_tendsto_eLpNorm_of_hasConeCondition hp hΩ hΩb hf
+    (fun _ hf _ hfM hDfM ↦ MemWkp.exists_subseq_tendsto_eLpNorm_of_hasConeCondition hp hΩ hΩb hf
       hfM hDfM) hS hsmul hclosed hconst
 
 /-- **The Poincaré–Wirtinger inequality** on bounded connected domains with the cone condition:
@@ -91,10 +91,10 @@ theorem exists_eLpNorm_sub_setAverage_le_of_hasConeCondition (hp : p ≠ ∞)
     (hΩ : HasConeCondition (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E))
     (hΩc : IsPreconnected (Ω : Set E)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ f : E → F, MemWkp μ Ω p 1 f →
-      eLpNorm (fun x => f x - ⨍ y in Ω, f y ∂μ) p (μ.restrict Ω) ≤
+      eLpNorm (fun x ↦ f x - ⨍ y in Ω, f y ∂μ) p (μ.restrict Ω) ≤
         ENNReal.ofReal C * eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) :=
   exists_eLpNorm_sub_setAverage_le_of_compact hΩc hΩb.measure_lt_top.ne
-    (fun _ hf _ hfM hDfM => MemWkp.exists_subseq_tendsto_eLpNorm_of_hasConeCondition hp hΩ hΩb hf
+    (fun _ hf _ hfM hDfM ↦ MemWkp.exists_subseq_tendsto_eLpNorm_of_hasConeCondition hp hΩ hΩb hf
       hfM hDfM)
 
 /-- **The mean-zero Poincaré inequality** on bounded connected domains with the cone condition:
@@ -107,7 +107,7 @@ theorem exists_eLpNorm_le_of_hasConeCondition_of_setIntegral_eq_zero (hp : p ≠
       eLpNorm f p (μ.restrict Ω) ≤
         ENNReal.ofReal C * eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) :=
   exists_eLpNorm_le_of_setIntegral_eq_zero_of_compact hΩc hΩb.measure_lt_top.ne
-    (fun _ hf _ hfM hDfM => MemWkp.exists_subseq_tendsto_eLpNorm_of_hasConeCondition hp hΩ hΩb hf
+    (fun _ hf _ hfM hDfM ↦ MemWkp.exists_subseq_tendsto_eLpNorm_of_hasConeCondition hp hΩ hΩb hf
       hfM hDfM)
 
 /-- **Poincaré inequality for functions vanishing on a set of positive measure** on bounded
@@ -122,7 +122,7 @@ theorem exists_eLpNorm_le_of_hasConeCondition_of_measure_le (hp : p ≠ ∞)
         eLpNorm f p (μ.restrict Ω) ≤
           ENNReal.ofReal C * eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) :=
   exists_eLpNorm_le_of_measure_le_of_compact hΩc
-    (fun _ hf _ hfM hDfM => MemWkp.exists_subseq_tendsto_eLpNorm_of_hasConeCondition hp hΩ hΩb hf
+    (fun _ hf _ hfM hDfM ↦ MemWkp.exists_subseq_tendsto_eLpNorm_of_hasConeCondition hp hΩ hΩb hf
       hfM hDfM) hm
 
 end Unbundled
@@ -142,11 +142,11 @@ theorem WkpSpace.exists_eLpNorm_le_of_hasConeCondition_of_isClosed (hp : p ≠ �
     (hΩ : HasConeCondition (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E))
     (hΩc : IsPreconnected (Ω : Set E)) (V : Submodule ℝ (WkpSpace μ Ω p 1 F))
     (hV : IsClosed (V : Set (WkpSpace μ Ω p 1 F)))
-    (hconst : ∀ u ∈ V, ∀ c : F, (u : E → F) =ᵐ[μ.restrict Ω] (fun _ => c) → u = 0) :
+    (hconst : ∀ u ∈ V, ∀ c : F, (u : E → F) =ᵐ[μ.restrict Ω] (fun _ ↦ c) → u = 0) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ u ∈ V, eLpNorm u p (μ.restrict Ω) ≤
       ENNReal.ofReal C * eLpNorm (weakIteratedFDeriv μ Ω 1 u) p (μ.restrict Ω) :=
   WkpSpace.exists_eLpNorm_le_of_isClosed_of_compact hΩc
-    (fun _ hf _ hfM hDfM => MemWkp.exists_subseq_tendsto_eLpNorm_of_hasConeCondition hp hΩ hΩb hf
+    (fun _ hf _ hfM hDfM ↦ MemWkp.exists_subseq_tendsto_eLpNorm_of_hasConeCondition hp hΩ hΩb hf
       hfM hDfM) V hV hconst
 
 end Bundled

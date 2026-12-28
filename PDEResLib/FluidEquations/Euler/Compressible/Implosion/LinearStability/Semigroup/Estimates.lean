@@ -44,7 +44,7 @@ theorem semigroup_estimates_abstract (A : H →ₗ.[ℂ] H) (TL : C0Semigroup �
       (continuous_const.mul (continuous_fst.norm.pow 2))
   have hcl := forall_closure_graph hS hd
   have hTD : TD.IsBound 1 (-lam) := by
-    refine C0Semigroup.isBound_of_re_inner_le TD fun x => ?_
+    refine C0Semigroup.isBound_of_re_inner_le TD fun x ↦ ?_
     obtain ⟨y, hy, hyx⟩ := exists_apply_eq_of_eq hgen x
     obtain ⟨z, hz, hzy⟩ := exists_apply_eq_of_eq hTL ⟨(y : H), y.2⟩
     have h1 : TD.generator x = A.closure z - K x := by
@@ -54,7 +54,7 @@ theorem semigroup_estimates_abstract (A : H →ₗ.[ℂ] H) (TL : C0Semigroup �
     simp only [Set.mem_setOf_eq] at h2
     rw [h1]
     rwa [hz, hy] at h2
-  refine ⟨TD, hgen, hTD, ?_, fun z hz => C0Semigroup.mem_resolventSet_generator hTD hz⟩
+  refine ⟨TD, hgen, hTD, ?_, fun z hz ↦ C0Semigroup.mem_resolventSet_generator hTD hz⟩
   obtain ⟨TL', hgen', hb', -⟩ := C0Semigroup.exists_perturbation TD hTD K
   rw [hgen, addBounded_addBounded_neg] at hgen'
   intro t ht
@@ -93,7 +93,7 @@ theorem semigroup_estimates {p : XPar} {k : ℕ} (TL : C0Semigroup ℂ (XC p (2 
       TD.generator = C0Semigroup.addBounded TL.generator (-K) ∧
       TD.IsBound 1 (-lam) ∧ TL.IsBound 1 (-lam + ‖K‖) ∧
       {z : ℂ | -lam < z.re} ⊆ Spectral.resolventSet TD.generator := by
-  refine semigroup_estimates_abstract (preOpX p (2 * k) (LERad P)) TL hTL K fun x => ?_
+  refine semigroup_estimates_abstract (preOpX p (2 * k) (LERad P)) TL hTL K fun x ↦ ?_
   obtain ⟨x, W, rfl⟩ := x
   have := hd W
   rwa [show preOpX p (2 * k) (LERad P) ⟨ofRadL p (2 * k) W, ⟨W, rfl⟩⟩ = ofRad (LERad P W) from
@@ -103,7 +103,7 @@ theorem semigroup_estimates {p : XPar} {k : ℕ} (TL : C0Semigroup ℂ (XC p (2 
 theorem norm_mkQ_apply_le {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
     (E : Submodule ℝ X) (A : X →L[ℂ] X) (hA : ∀ v ∈ E, A v ∈ E) (v : X) :
     ‖E.mkQ (A v)‖ ≤ ‖A‖ * ‖E.mkQ v‖ := by
-  refine le_of_forall_pos_lt_add fun ε hε => ?_
+  refine le_of_forall_pos_lt_add fun ε hε ↦ ?_
   obtain ⟨m, hm, hm'⟩ := Submodule.Quotient.norm_mk_lt (E.mkQ v)
     (show 0 < ε / (‖A‖ + 1) by positivity)
   have hvm : v - m ∈ E := by
@@ -126,10 +126,10 @@ theorem norm_mkQ_apply_le {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
 private theorem continuousOn_perturbation_integrand {X : Type*} [NormedAddCommGroup X]
     [NormedSpace ℂ X] [CompleteSpace X] (TL : C0Semigroup ℂ X)
     {g : ℝ → X} {τ : ℝ} (hg : ContinuousOn g (Icc 0 τ)) :
-    ContinuousOn (fun s => TL (τ - s) (g s)) (Icc 0 τ) :=
-  TL.continuousOn_uncurry.comp (f := fun s => (τ - s, g s))
+    ContinuousOn (fun s ↦ TL (τ - s) (g s)) (Icc 0 τ) :=
+  TL.continuousOn_uncurry.comp (f := fun s ↦ (τ - s, g s))
     ((continuousOn_const.sub continuousOn_id).prodMk hg)
-    fun _ hs => ⟨sub_nonneg.2 hs.2, mem_univ _⟩
+    fun _ hs ↦ ⟨sub_nonneg.2 hs.2, mem_univ _⟩
 
 /-- A bounded perturbation preserves a closed real subspace invariant under the semigroup and
 the perturbation (variation of constants and Grönwall in the quotient). -/
@@ -141,19 +141,19 @@ theorem perturbation_preserves {X : Type*} [NormedAddCommGroup X] [NormedSpace �
     {t : ℝ} (ht : 0 ≤ t) {f : X} (hf : f ∈ E) : S t f ∈ E := by
   obtain ⟨M, om, hM, hom, hb⟩ := TL.exists_isBound
   let q : X →L[ℝ] X ⧸ E := E.mkQL
-  let φ : ℝ → ℝ := fun s => ‖q (S s f)‖
+  let φ : ℝ → ℝ := fun s ↦ ‖q (S s f)‖
   let Cc : ℝ := M * Real.exp (om * t) * ‖B‖
   have hCc : 0 ≤ Cc := by positivity
-  have hu : ContinuousOn (fun s => S s f) (Ici 0) := S.continuousOn_apply f
+  have hu : ContinuousOn (fun s ↦ S s f) (Ici 0) := S.continuousOn_apply f
   have hφc : ContinuousOn φ (Ici 0) := (q.continuous.comp_continuousOn hu).norm
   -- the integral inequality
   have hineq : ∀ τ ∈ Icc 0 t, φ τ ≤ Cc * ∫ s in (0 : ℝ)..τ, φ s := by
     intro τ hτ
-    have hright : ContinuousOn (fun s : ℝ => B (S s f)) (Icc 0 τ) :=
+    have hright : ContinuousOn (fun s : ℝ ↦ B (S s f)) (Icc 0 τ) :=
       B.continuous.comp_continuousOn (hu.mono Icc_subset_Ici_self)
-    have hg : ContinuousOn (fun s => TL (τ - s) (B (S s f))) (Icc 0 τ) :=
+    have hg : ContinuousOn (fun s ↦ TL (τ - s) (B (S s f))) (Icc 0 τ) :=
       continuousOn_perturbation_integrand TL hright
-    have hgi : IntervalIntegrable (fun s => TL (τ - s) (B (S s f))) volume 0 τ :=
+    have hgi : IntervalIntegrable (fun s ↦ TL (τ - s) (B (S s f))) volume 0 τ :=
       hg.intervalIntegrable_of_Icc hτ.1
     have h1 : q (S τ f) = ∫ s in (0 : ℝ)..τ, q (TL (τ - s) (B (S s f))) := by
       rw [hS τ hτ.1, map_add, (q.intervalIntegral_comp_comm hgi)]
@@ -176,24 +176,24 @@ theorem perturbation_preserves {X : Type*} [NormedAddCommGroup X] [NormedSpace �
       (intervalIntegral.integral_mono_on hτ.1 ?_ ?_ h2)
     · exact ((q.continuous.comp_continuousOn hg).norm.mono (by
         rw [uIcc_of_le hτ.1])).intervalIntegrable
-    · exact ((continuousOn_const.mul hφc).mono fun s hs => by
+    · exact ((continuousOn_const.mul hφc).mono fun s hs ↦ by
         rw [uIcc_of_le hτ.1] at hs; exact hs.1).intervalIntegrable
   -- Grönwall for `Φ(τ) = ∫₀^τ φ`
-  let Φ : ℝ → ℝ := fun τ => ∫ s in (0 : ℝ)..τ, φ s
+  let Φ : ℝ → ℝ := fun τ ↦ ∫ s in (0 : ℝ)..τ, φ s
   have hφo : ContinuousOn φ (Ioi 0) := hφc.mono Ioi_subset_Ici_self
-  have hΦd : ∀ τ ∈ Ioo 0 t, HasDerivAt Φ (φ τ) τ := fun τ hτ =>
+  have hΦd : ∀ τ ∈ Ioo 0 t, HasDerivAt Φ (φ τ) τ := fun τ hτ ↦
     intervalIntegral.integral_hasDerivAt_right
-      ((hφc.mono fun s hs => by rw [uIcc_of_le hτ.1.le] at hs; exact hs.1).intervalIntegrable)
+      ((hφc.mono fun s hs ↦ by rw [uIcc_of_le hτ.1.le] at hs; exact hs.1).intervalIntegrable)
       (hφo.stronglyMeasurableAtFilter isOpen_Ioi τ hτ.1)
       (hφc.continuousAt (Ici_mem_nhds hτ.1))
   have hΦc : ContinuousOn Φ (Icc 0 t) := by
     have := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := 0) (b := t)
-      (f := φ) ((hφc.mono fun s hs => by
+      (f := φ) ((hφc.mono fun s hs ↦ by
         rw [uIcc_of_le ht] at hs; exact hs.1).integrableOn_compact isCompact_uIcc)
     rwa [uIcc_of_le ht] at this
-  have hΦ0 : ∀ τ ∈ Icc 0 t, Φ τ ≤ 0 := fun τ hτ => by
+  have hΦ0 : ∀ τ ∈ Icc 0 t, Φ τ ≤ 0 := fun τ hτ ↦ by
     have := Gronwall.le_mul_exp_of_hasDerivAt_le_Icc hΦc hΦd
-      (fun τ hτ => hineq τ (Ioo_subset_Icc_self hτ)) hτ
+      (fun τ hτ ↦ hineq τ (Ioo_subset_Icc_self hτ)) hτ
     simpa [Φ] using this
   have h0 : φ t ≤ 0 :=
     (hineq t ⟨ht, le_rfl⟩).trans (mul_nonpos_of_nonneg_of_nonpos hCc (hΦ0 t ⟨ht, le_rfl⟩))
@@ -213,7 +213,7 @@ theorem TD_real {p : XPar} {k : ℕ} (TL TD : C0Semigroup ℂ (XC p (2 * k)))
   obtain ⟨S, hSgen, -, hvoc⟩ := C0Semigroup.exists_perturbation TL hb (-K)
   rw [C0Semigroup.eq_of_generator_eq TD S (hgen.trans hSgen.symm) ht]
   exact perturbation_preserves TL (XReal p (2 * k)) (Submodule.isClosed_topologicalClosure _)
-    hTL (-K) (fun g hg => by simpa using (XReal p (2 * k)).neg_mem (hK g hg)) S hvoc ht hf
+    hTL (-K) (fun g hg ↦ by simpa using (XReal p (2 * k)).neg_mem (hK g hg)) S hvoc ht hf
 
 /-- Gelfand's formula in finite dimension: if every eigenvalue of `b` has modulus `< r`, then
 `‖bⁿ‖ ≤ C rⁿ`. -/
@@ -244,7 +244,7 @@ theorem fd_pow_bound {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [Fin
         exact (sub_eq_zero.1 this).symm
       have := hev z _ (sub_ne_zero.2 hne) hbw
       exact_mod_cast this
-  have hρ := spectrum.spectralRadius_lt_of_forall_lt b (r := r') fun z hz => by
+  have hρ := spectrum.spectralRadius_lt_of_forall_lt b (r := r') fun z hz ↦ by
     rw [enorm_eq_nnnorm]
     exact ENNReal.coe_lt_coe.2 (hσ z hz)
   have hev2 : ∀ᶠ n : ℕ in Filter.atTop, (‖b ^ n‖₊ : ENNReal) ^ (1 / n : ℝ) < (r' : ENNReal) :=
@@ -260,13 +260,13 @@ theorem fd_pow_bound {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [Fin
     have h2 : (‖b ^ n‖₊ : ℝ) < ((r' ^ n : NNReal) : ℝ) := by exact_mod_cast h
     rw [NNReal.coe_pow] at h2
     exact h2.le
-  refine ⟨1 + ∑ n ∈ Finset.range (N + 1), ‖b ^ n‖ / r ^ n, fun n => ?_⟩
+  refine ⟨1 + ∑ n ∈ Finset.range (N + 1), ‖b ^ n‖ / r ^ n, fun n ↦ ?_⟩
   have hs0 : 0 ≤ ∑ n ∈ Finset.range (N + 1), ‖b ^ n‖ / r ^ n :=
-    Finset.sum_nonneg fun _ _ => by positivity
+    Finset.sum_nonneg fun _ _ ↦ by positivity
   have hrn : 0 < r ^ n := by positivity
   by_cases hn : n < N + 1
   · have h1 : ‖b ^ n‖ / r ^ n ≤ ∑ n ∈ Finset.range (N + 1), ‖b ^ n‖ / r ^ n :=
-      Finset.single_le_sum (f := fun n => ‖b ^ n‖ / r ^ n) (fun _ _ => by positivity)
+      Finset.single_le_sum (f := fun n ↦ ‖b ^ n‖ / r ^ n) (fun _ _ ↦ by positivity)
         (Finset.mem_range.2 hn)
     have : ‖b ^ n‖ = ‖b ^ n‖ / r ^ n * r ^ n := by field_simp
     rw [this]
@@ -292,12 +292,12 @@ theorem unstable_backward {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
     rintro _ ⟨y, rfl⟩
     change (Q * Q) y = Q y
     rw [hQ]
-  have hVQ : ∀ f, Q f = f → f ∈ V := fun f h => ⟨f, h⟩
-  have hD : ∀ f ∈ V, f ∈ TL.generator.domain := fun f hf => by
+  have hVQ : ∀ f, Q f = f → f ∈ V := fun f h ↦ ⟨f, h⟩
+  have hD : ∀ f ∈ V, f ∈ TL.generator.domain := fun f hf ↦ by
     rw [← hQV f hf]; exact hdom f
-  have hTV : ∀ t : ℝ, 0 ≤ t → ∀ f ∈ V, TL t f ∈ V := fun t ht f hf => by
+  have hTV : ∀ t : ℝ, 0 ≤ t → ∀ f ∈ V, TL t f ∈ V := fun t ht f hf ↦ by
     apply hVQ
-    have := congrArg (fun T : H →L[ℂ] H => T f) (hcomm t ht).eq
+    have := congrArg (fun T : H →L[ℂ] H ↦ T f) (hcomm t ht).eq
     change TL t (Q f) = Q (TL t f) at this
     rw [← this, hQV f hf]
   have hAV : ∀ x : TL.generator.domain, (x : H) ∈ V → TL.generator x ∈ V := by
@@ -311,12 +311,12 @@ theorem unstable_backward {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
     intro ν v hv hv0 hvν
     set W : Submodule ℂ H := V ⊓ LinearMap.ker ((TL 1 : H →ₗ[ℂ] H) - ν • LinearMap.id)
     have hWV : W ≤ V := inf_le_left
-    have hmemW : ∀ x, x ∈ W ↔ x ∈ V ∧ TL 1 x = ν • x := fun x => by
+    have hmemW : ∀ x, x ∈ W ↔ x ∈ V ∧ TL 1 x = ν • x := fun x ↦ by
       simp only [W, Submodule.mem_inf, LinearMap.mem_ker, LinearMap.sub_apply,
         LinearMap.smul_apply, LinearMap.id_apply, ContinuousLinearMap.coe_coe, sub_eq_zero]
     haveI : FiniteDimensional ℂ W := Submodule.finiteDimensional_of_le hWV
     haveI : Nontrivial W := nontrivial_of_ne (⟨v, (hmemW v).2 ⟨hv, hvν⟩⟩ : W) 0
-      (fun h => hv0 (congrArg Subtype.val h))
+      (fun h ↦ hv0 (congrArg Subtype.val h))
     have hAW : ∀ x : W, TL.generator ⟨(x : H), hD x (hWV x.2)⟩ ∈ W := by
       intro x
       have hx := (hmemW x).1 x.2
@@ -326,18 +326,18 @@ theorem unstable_backward {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
           TL.generator.domain) = ν • ⟨(x : H), hD x (hWV x.2)⟩ := Subtype.ext hx.2
       rw [this, LinearPMap.map_smul]
     let B : W →ₗ[ℂ] W :=
-      { toFun := fun x => ⟨TL.generator ⟨(x : H), hD x (hWV x.2)⟩, hAW x⟩
-        map_add' := fun x y => Subtype.ext (by
+      { toFun := fun x ↦ ⟨TL.generator ⟨(x : H), hD x (hWV x.2)⟩, hAW x⟩
+        map_add' := fun x y ↦ Subtype.ext (by
           change TL.generator ⟨(x : H) + y, _⟩ = TL.generator ⟨(x : H), _⟩ +
             TL.generator ⟨(y : H), _⟩
           rw [← LinearPMap.map_add]; rfl)
-        map_smul' := fun c x => Subtype.ext (by
+        map_smul' := fun c x ↦ Subtype.ext (by
           change TL.generator ⟨c • (x : H), _⟩ = c • TL.generator ⟨(x : H), _⟩
           rw [← LinearPMap.map_smul]; rfl) }
     obtain ⟨z, hz⟩ := Module.End.exists_eigenvalue B
     obtain ⟨u, hu⟩ := hz.exists_hasEigenvector
     have hBu : B u = z • u := Module.End.mem_eigenspace_iff.1 hu.1
-    have hu0 : (u : H) ≠ 0 := fun h => hu.2 (Subtype.ext h)
+    have hu0 : (u : H) ≠ 0 := fun h ↦ hu.2 (Subtype.ext h)
     have hAu : TL.generator ⟨(u : H), hD u (hWV u.2)⟩ = z • (u : H) := congrArg Subtype.val hBu
     have hre := hspec z ⟨(u : H), hD u (hWV u.2)⟩ hu0 (hQV _ (hWV u.2)) hAu
     have hexp := TL.apply_eq_exp_smul_of_eigen ⟨(u : H), hD u (hWV u.2)⟩ hAu zero_le_one
@@ -352,19 +352,19 @@ theorem unstable_backward {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
   -- trivial `V`
   by_cases hVt : Nontrivial V
   swap
-  · refine ⟨0, fun t ht f hf => ?_⟩
+  · refine ⟨0, fun t ht f hf ↦ ?_⟩
     rw [not_nontrivial_iff_subsingleton] at hVt
     have : (⟨f, hVQ f hf⟩ : V) = 0 := Subsingleton.elim _ _
     have hf0 : f = 0 := congrArg Subtype.val this
     simp [hf0]
   -- `a = T 1` on `V` and its inverse
   set a : V →L[ℂ] V := LinearMap.toContinuousLinearMap
-    ((TL 1 : H →ₗ[ℂ] H).restrict fun x hx => hTV 1 zero_le_one x hx)
-  have ha_apply : ∀ x : V, ((a x : V) : H) = TL 1 x := fun x => rfl
+    ((TL 1 : H →ₗ[ℂ] H).restrict fun x hx ↦ hTV 1 zero_le_one x hx)
+  have ha_apply : ∀ x : V, ((a x : V) : H) = TL 1 x := fun x ↦ rfl
   have hainj : Function.Injective a := by
-    refine (injective_iff_map_eq_zero a).2 fun x hx => ?_
+    refine (injective_iff_map_eq_zero a).2 fun x hx ↦ ?_
     by_contra hx0
-    have hx0' : (x : H) ≠ 0 := fun h => hx0 (Subtype.ext h)
+    have hx0' : (x : H) ≠ 0 := fun h ↦ hx0 (Subtype.ext h)
     have h1 : TL 1 x = (0 : ℂ) • (x : H) := by
       rw [zero_smul, ← ha_apply]; exact congrArg Subtype.val hx
     have := key 0 x x.2 hx0' h1
@@ -372,8 +372,8 @@ theorem unstable_backward {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
     linarith [Real.exp_pos (-lamU)]
   set e : V ≃ₗ[ℂ] V := LinearEquiv.ofInjectiveEndo (a : V →ₗ[ℂ] V) hainj
   set b : V →L[ℂ] V := LinearMap.toContinuousLinearMap (e.symm : V →ₗ[ℂ] V)
-  have hba : ∀ x, b (a x) = x := fun x => e.symm_apply_apply x
-  have hab : ∀ x, a (b x) = x := fun x => e.apply_symm_apply x
+  have hba : ∀ x, b (a x) = x := fun x ↦ e.symm_apply_apply x
+  have hab : ∀ x, a (b x) = x := fun x ↦ e.apply_symm_apply x
   have hbev : ∀ μ : ℂ, ∀ w : V, w ≠ 0 → b w = μ • w → ‖μ‖ < Real.exp lamU := by
     intro μ w hw hbw
     have hμ : μ ≠ 0 := by
@@ -385,7 +385,7 @@ theorem unstable_backward {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
       rw [hab, map_smul] at this
       calc a w = μ⁻¹ • (μ • a w) := by rw [smul_smul, inv_mul_cancel₀ hμ, one_smul]
         _ = μ⁻¹ • w := by rw [← this]
-    have hw' : (w : H) ≠ 0 := fun h => hw (Subtype.ext h)
+    have hw' : (w : H) ≠ 0 := fun h ↦ hw (Subtype.ext h)
     have := key μ⁻¹ w w.2 hw' (by rw [← ha_apply, haw]; rfl)
     rw [norm_inv] at this
     have hμ0 : 0 < ‖μ‖ := norm_pos_iff.2 hμ
@@ -393,7 +393,7 @@ theorem unstable_backward {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
     exact this
   obtain ⟨C0, hC0⟩ := fd_pow_bound b (Real.exp_pos lamU) hbev
   obtain ⟨M, om, hM, hom, hb⟩ := TL.exists_isBound
-  refine ⟨C0 * M * Real.exp om * Real.exp |lamU|, fun t ht f hf => ?_⟩
+  refine ⟨C0 * M * Real.exp om * Real.exp |lamU|, fun t ht f hf ↦ ?_⟩
   set n : ℕ := ⌊t⌋₊ + 1
   have hnt : t < n := by simp only [n]; push_cast; exact Nat.lt_floor_add_one t
   have hnt' : (n : ℝ) ≤ t + 1 := by

@@ -77,7 +77,7 @@ theorem ae_eq_of_uniqueStep (hτ : 0 < τ)
     {x : X} (hx : x ∈ I) {u v : ℝ → Y}
     (hu : ∀ T : ℝ, ∃ b, T ≤ b ∧ ∃ y, P 0 b x u y) (hv : ∀ T : ℝ, ∃ b, T ≤ b ∧ ∃ z, P 0 b x v z) :
     ∀ᵐ t ∂volume.restrict (Ioi 0), u t = v t := by
-  refine ae_restrict_Ioi_of_forall_exists_le fun T => ?_
+  refine ae_restrict_Ioi_of_forall_exists_le fun T ↦ ?_
   obtain ⟨n, hn⟩ := exists_nat_ge (T / τ)
   have hT : T ≤ n * τ := by rwa [div_le_iff₀ hτ] at hn
   have hn0 : (0 : ℝ) ≤ n * τ := by positivity
@@ -105,7 +105,7 @@ theorem IsSegmentFamily.exists_ae_unique_of_uniformStep (hP : IsSegmentFamily P)
       ∀ v : ℝ → Y, (∀ T : ℝ, ∃ b, T ≤ b ∧ ∃ z, P 0 b x v z) →
         ∀ᵐ t ∂volume.restrict (Ioi 0), v t = u t := by
   obtain ⟨u, hu⟩ := hP.exists_forall_of_uniformStep hτ hstep hx
-  refine ⟨u, hu, fun v hv => ae_eq_of_uniqueStep hτ hrestrict hstay hunique hx hv fun T => ?_⟩
+  refine ⟨u, hu, fun v hv ↦ ae_eq_of_uniqueStep hτ hrestrict hstay hunique hx hv fun T ↦ ?_⟩
   obtain ⟨b, hb, y, -, h⟩ := hu T
   exact ⟨b, hb, y, h⟩
 

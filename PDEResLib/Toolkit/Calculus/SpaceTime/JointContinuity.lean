@@ -18,10 +18,10 @@ namespace Toolkit.Calculus
 /-- **Joint continuity from continuity in time and local equi-Lipschitz bounds in space.** -/
 theorem continuousOn_prod_of_continuousWithinAt_of_lipschitz {E : Type*} [PseudoMetricSpace E]
     {f : ℝ → E → ℝ} {I : Set ℝ}
-    (ht : ∀ z, ∀ s ∈ I, ContinuousWithinAt (fun τ => f τ z) I s)
+    (ht : ∀ z, ∀ s ∈ I, ContinuousWithinAt (fun τ ↦ f τ z) I s)
     (hL : ∀ z₀ : E, ∃ δ > 0, ∃ L : ℝ, ∀ s ∈ I, ∀ z, dist z z₀ < δ →
       dist (f s z) (f s z₀) ≤ L * dist z z₀) :
-    ContinuousOn (fun p : ℝ × E => f p.1 p.2) (I ×ˢ univ) := by
+    ContinuousOn (fun p : ℝ × E ↦ f p.1 p.2) (I ×ˢ univ) := by
   rw [Metric.continuousOn_iff]
   rintro ⟨s₀, z₀⟩ ⟨hs₀, -⟩ ε hε
   obtain ⟨δ₁, hδ₁, L, hLz⟩ := hL z₀

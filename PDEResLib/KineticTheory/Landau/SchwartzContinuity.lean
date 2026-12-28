@@ -39,7 +39,7 @@ def convConst (d : ℕ) : ℝ := ∫ w : Vel d, (1 + ‖w‖) ^ (-((d : ℝ) + 1
 
 /-- `convConst d` is nonnegative. -/
 theorem convConst_nonneg : 0 ≤ convConst d :=
-  integral_nonneg fun w => by positivity
+  integral_nonneg fun w ↦ by positivity
 
 /-- **Explicit derivative bound for `K * f`**: if `(1 + |x|)^{k+d+1}|∇ⁿf(x)| ≤ S`, then
 `|∇ⁿ(K * f)(v)| ≤ ‖B‖ S C I_d (1 + |v|)^{k+d+1}` (`convK_contDiff_bound` with the constant). -/
@@ -59,7 +59,7 @@ theorem norm_iteratedFDeriv_convK_le (hKc : Continuous K) (hK : ∀ z, ‖K z‖
     unfold convK
     refine (norm_integral_le_of_norm_le
       (integrable_one_add_norm_neg.const_mul (‖B‖ * S * C * (1 + ‖v‖) ^ (k + d + 1)))
-      (Eventually.of_forall fun w =>
+      (Eventually.of_forall fun w ↦
         norm_conv_integrand_le hK B (norm_nonneg B) B.le_opNorm₂ hS v w)).trans (le_of_eq ?_)
     rw [integral_const_mul, convConst]; ring
   | succ n ih =>
@@ -67,9 +67,9 @@ theorem norm_iteratedFDeriv_convK_le (hKc : Continuous K) (hK : ∀ z, ‖K z‖
     have hS0 : 0 ≤ S := le_trans (by positivity) (hS 0)
     rw [← norm_iteratedFDeriv_fderiv, fderiv_convK hKc hK B f]
     have hS' : ∀ x, (1 + ‖x‖) ^ (k + d + 1) *
-        ‖iteratedFDeriv ℝ n (SchwartzMap.fderivCLM ℝ (Vel d) F f) x‖ ≤ S := fun x => by
+        ‖iteratedFDeriv ℝ n (SchwartzMap.fderivCLM ℝ (Vel d) F f) x‖ ≤ S := fun x ↦ by
       have e : ⇑(SchwartzMap.fderivCLM ℝ (Vel d) F f) = fderiv ℝ f :=
-        funext fun y => SchwartzMap.fderivCLM_apply ℝ f y
+        funext fun y ↦ SchwartzMap.fderivCLM_apply ℝ f y
       rw [e, norm_iteratedFDeriv_fderiv]; exact hS x
     refine (ih (B.precompL (Vel d)) _ hS' v).trans ?_
     have := convConst_nonneg (d := d)
@@ -89,7 +89,7 @@ theorem one_add_pow_mul_norm_iteratedFDeriv_bilin_le {E F G : Type} [NormedAddCo
     (hh : ContDiff ℝ ∞ h) (ha : ContDiff ℝ ∞ a) {m N k : ℕ} {α β : ℝ} (hα : 0 ≤ α)
     (hA : ∀ i ≤ m, ∀ v, ‖iteratedFDeriv ℝ i a v‖ ≤ α * (1 + ‖v‖) ^ N)
     (hH : ∀ j ≤ m, ∀ v, (1 + ‖v‖) ^ (N + k) * ‖iteratedFDeriv ℝ j h v‖ ≤ β) (v : Vel d) :
-    (1 + ‖v‖) ^ k * ‖iteratedFDeriv ℝ m (fun x => B (h x) (a x)) v‖ ≤ ‖B‖ * 2 ^ m * (α * β) := by
+    (1 + ‖v‖) ^ k * ‖iteratedFDeriv ℝ m (fun x ↦ B (h x) (a x)) v‖ ≤ ‖B‖ * 2 ^ m * (α * β) := by
   have hb := ContinuousLinearMap.norm_iteratedFDeriv_le_of_bilinear (𝕜 := ℝ) (D := Vel d) B hh
     ha v (n := m) (by exact_mod_cast le_top)
   have hv : 0 ≤ (1 + ‖v‖) ^ k := by positivity
@@ -107,14 +107,14 @@ theorem one_add_pow_mul_norm_iteratedFDeriv_bilin_le {E F G : Type} [NormedAddCo
       _ = (m.choose i : ℝ) * (α * ((1 + ‖v‖) ^ (N + k) * ‖iteratedFDeriv ℝ i h v‖)) := by
           rw [pow_add]; ring
       _ ≤ (m.choose i : ℝ) * (α * β) := by gcongr
-  calc (1 + ‖v‖) ^ k * ‖iteratedFDeriv ℝ m (fun x => B (h x) (a x)) v‖
+  calc (1 + ‖v‖) ^ k * ‖iteratedFDeriv ℝ m (fun x ↦ B (h x) (a x)) v‖
       ≤ (1 + ‖v‖) ^ k * (‖B‖ * ∑ i ∈ Finset.range (m + 1), (m.choose i : ℝ) *
           ‖iteratedFDeriv ℝ i h v‖ * ‖iteratedFDeriv ℝ (m - i) a v‖) :=
         mul_le_mul_of_nonneg_left hb hv
     _ = ‖B‖ * ∑ i ∈ Finset.range (m + 1), (1 + ‖v‖) ^ k * ((m.choose i : ℝ) *
           ‖iteratedFDeriv ℝ i h v‖ * ‖iteratedFDeriv ℝ (m - i) a v‖) := by
         rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun i _ => by ring
+        refine Finset.sum_congr rfl fun i _ ↦ by ring
     _ ≤ ‖B‖ * ∑ i ∈ Finset.range (m + 1), (m.choose i : ℝ) * (α * β) :=
         mul_le_mul_of_nonneg_left (Finset.sum_le_sum hterm) (norm_nonneg B)
     _ = ‖B‖ * 2 ^ m * (α * β) := by
@@ -161,7 +161,7 @@ theorem collision_schwartz_seminorm_le (hγ : 0 ≤ γ) (k n : ℕ) :
           (‖gradCLM (d := d)‖ * 2 ^ M)) +
       ‖ContinuousLinearMap.lsmul ℝ ℝ (E := Vel d)‖ * 2 ^ (n + 1) *
         ((‖ContinuousLinearMap.lsmul ℝ ℝ (E := Vel d)‖ * 2 ^ M * |(d : ℝ) - 1| * convConst d) *
-          2 ^ M)), by positivity, fun f g v => ?_⟩
+          2 ^ M)), by positivity, fun f g v ↦ ?_⟩
   obtain ⟨Pf, hPf⟩ : ∃ P, (Finset.Iic (M, M)).sup (schwartzSeminormFamily ℝ (Vel d) ℝ) f = P :=
     ⟨_, rfl⟩
   obtain ⟨Pg, hPg⟩ : ∃ P, (Finset.Iic (M, M)).sup (schwartzSeminormFamily ℝ (Vel d) ℝ) g = P :=
@@ -171,18 +171,18 @@ theorem collision_schwartz_seminorm_le (hγ : 0 ≤ γ) (k n : ℕ) :
   have hPg0 : 0 ≤ Pg := hPg ▸ apply_nonneg _ _
   -- Schwartz decay in terms of `Pf`, `Pg`
   have hdf : ∀ a b : ℕ, a ≤ M → b ≤ M → ∀ x : Vel d,
-      (1 + ‖x‖) ^ a * ‖iteratedFDeriv ℝ b f x‖ ≤ 2 ^ M * Pf := fun a b ha hb x =>
+      (1 + ‖x‖) ^ a * ‖iteratedFDeriv ℝ b f x‖ ≤ 2 ^ M * Pf := fun a b ha hb x ↦
     hPf ▸ SchwartzMap.one_add_le_sup_seminorm_apply (𝕜 := ℝ) (m := (M, M)) ha hb f x
   have hdg : ∀ a b : ℕ, a ≤ M → b ≤ M → ∀ x : Vel d,
-      (1 + ‖x‖) ^ a * ‖iteratedFDeriv ℝ b g x‖ ≤ 2 ^ M * Pg := fun a b ha hb x =>
+      (1 + ‖x‖) ^ a * ‖iteratedFDeriv ℝ b g x‖ ≤ 2 ^ M * Pg := fun a b ha hb x ↦
     hPg ▸ SchwartzMap.one_add_le_sup_seminorm_apply (𝕜 := ℝ) (m := (M, M)) ha hb g x
   -- the coefficient bounds
   have hA : ∀ i ≤ n + 1, ∀ v : Vel d, ‖iteratedFDeriv ℝ i (diffCLM γ f) v‖ ≤
       ‖ContinuousLinearMap.lsmul ℝ ℝ (E := Vel d →L[ℝ] Vel d)‖ * (2 ^ M * Pf) * 2 *
-        convConst d * (1 + ‖v‖) ^ (⌈γ + 2⌉₊ + d + 1) := fun i hi v =>
+        convConst d * (1 + ‖v‖) ^ (⌈γ + 2⌉₊ + d + 1) := fun i hi v ↦
     norm_iteratedFDeriv_convK_le (continuous_kernelCLM (γ := γ) (by linarith))
       (norm_kernelCLM_le (γ := γ) (by linarith)) i (ContinuousLinearMap.lsmul ℝ ℝ) f
-      (S := 2 ^ M * Pf) (fun x => hdf _ _ (by omega) (by omega) x) v
+      (S := 2 ^ M * Pf) (fun x ↦ hdf _ _ (by omega) (by omega) x) v
   have hb : ∀ i ≤ n + 1, ∀ v : Vel d, ‖iteratedFDeriv ℝ i (drift γ f) v‖ ≤
       ‖ContinuousLinearMap.lsmul ℝ ℝ (E := Vel d)‖ * (2 ^ M * Pf) * |(d : ℝ) - 1| *
         convConst d * (1 + ‖v‖) ^ (⌈γ + 1⌉₊ + d + 1) := by
@@ -191,7 +191,7 @@ theorem collision_schwartz_seminorm_le (hγ : 0 ≤ γ) (k n : ℕ) :
       funext (drift_eq_convK f)]
     exact norm_iteratedFDeriv_convK_le (continuous_kernelDiv hγ) (norm_kernelDiv_le_pow hγ) i
       (ContinuousLinearMap.lsmul ℝ ℝ) f (S := 2 ^ M * Pf)
-      (fun x => hdf _ _ (by omega) (by omega) x) v
+      (fun x ↦ hdf _ _ (by omega) (by omega) x) v
   -- the bounds on `∇g` and `g`
   have hG : ∀ j ≤ n + 1, ∀ v : Vel d,
       (1 + ‖v‖) ^ (⌈γ + 2⌉₊ + d + 1 + k) * ‖iteratedFDeriv ℝ j (gradS g) v‖ ≤
@@ -199,7 +199,7 @@ theorem collision_schwartz_seminorm_le (hγ : 0 ≤ γ) (k n : ℕ) :
     intro j hj v
     have e : ⇑(gradS g) = gradCLM ∘ ⇑(SchwartzMap.fderivCLM ℝ (Vel d) ℝ g) := rfl
     have e2 : ⇑(SchwartzMap.fderivCLM ℝ (Vel d) ℝ g) = fderiv ℝ g :=
-      funext fun y => SchwartzMap.fderivCLM_apply ℝ g y
+      funext fun y ↦ SchwartzMap.fderivCLM_apply ℝ g y
     have h1 : ‖iteratedFDeriv ℝ j (gradS g) v‖ ≤ ‖gradCLM (d := d)‖ *
         ‖iteratedFDeriv ℝ (j + 1) g v‖ := by
       rw [e]
@@ -215,11 +215,11 @@ theorem collision_schwartz_seminorm_le (hγ : 0 ≤ γ) (k n : ℕ) :
       _ ≤ _ := by gcongr
   have hg : ∀ j ≤ n + 1, ∀ v : Vel d,
       (1 + ‖v‖) ^ (⌈γ + 1⌉₊ + d + 1 + k) * ‖iteratedFDeriv ℝ j g v‖ ≤ 2 ^ M * Pg :=
-    fun j hj v => hdg _ _ (by omega) (by omega) v
+    fun j hj v ↦ hdg _ _ (by omega) (by omega) v
   -- `Q(f, g) = tr ∘ ∇(flux)`
   have hQ : collision γ (⇑f) (⇑g) =
       velTraceCLM ∘ ⇑(SchwartzMap.fderivCLM ℝ (Vel d) (Vel d) (fluxS hγ f g)) :=
-    funext fun x => (collisionS_apply hγ f g x).symm
+    funext fun x ↦ (collisionS_apply hγ f g x).symm
   obtain ⟨T1, hT1⟩ : ∃ T : 𝓢(Vel d, Vel d), T = SchwartzMap.bilinLeftCLM
       (ContinuousLinearMap.apply ℝ (Vel d)) (hasTemperateGrowth_diffCLM (γ := γ) (by linarith) f)
       (gradS g) := ⟨_, rfl⟩
@@ -234,7 +234,7 @@ theorem collision_schwartz_seminorm_le (hγ : 0 ≤ γ) (k n : ℕ) :
       ((SchwartzMap.fderivCLM ℝ (Vel d) (Vel d) (fluxS hγ f g)).contDiffAt n) le_rfl).trans ?_
     have e2 : ⇑(SchwartzMap.fderivCLM ℝ (Vel d) (Vel d) (fluxS hγ f g)) =
         fderiv ℝ (fluxS hγ f g) :=
-      funext fun y => SchwartzMap.fderivCLM_apply ℝ _ y
+      funext fun y ↦ SchwartzMap.fderivCLM_apply ℝ _ y
     rw [e2, norm_iteratedFDeriv_fderiv, hflux,
       iteratedFDeriv_sub_apply (T1.contDiffAt _) (T2.contDiffAt _)]
     gcongr

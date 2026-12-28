@@ -47,9 +47,9 @@ def charField (q : (ℝ × ℝ) × ℝ) : (ℝ × ℝ) × ℝ :=
   ((E.a q.1 q.2, E.b q.1 q.2), E.c q.1 q.2)
 
 /-- `C¹` coefficients give a `C¹` characteristic field. -/
-theorem contDiff_charField (ha : ContDiff ℝ 1 (fun q : (ℝ × ℝ) × ℝ => E.a q.1 q.2))
-    (hb : ContDiff ℝ 1 (fun q : (ℝ × ℝ) × ℝ => E.b q.1 q.2))
-    (hc : ContDiff ℝ 1 (fun q : (ℝ × ℝ) × ℝ => E.c q.1 q.2)) : ContDiff ℝ 1 E.charField :=
+theorem contDiff_charField (ha : ContDiff ℝ 1 (fun q : (ℝ × ℝ) × ℝ ↦ E.a q.1 q.2))
+    (hb : ContDiff ℝ 1 (fun q : (ℝ × ℝ) × ℝ ↦ E.b q.1 q.2))
+    (hc : ContDiff ℝ 1 (fun q : (ℝ × ℝ) × ℝ ↦ E.c q.1 q.2)) : ContDiff ℝ 1 E.charField :=
   (ha.prodMk hb).prodMk hc
 
 /-- A **`C¹` characteristic flow** for the initial strip `s ↦ (γ s, h s)` near `s₀`: `Φ (s, t)` is
@@ -59,7 +59,7 @@ structure IsCharacteristicFlow (γ : ℝ → ℝ × ℝ) (h : ℝ → ℝ) (s₀
     (Φ : ℝ × ℝ → (ℝ × ℝ) × ℝ) : Prop where
   contDiffAt : ContDiffAt ℝ 1 Φ (s₀, 0)
   init : ∀ᶠ s in 𝓝 s₀, Φ (s, 0) = (γ s, h s)
-  ode : ∀ᶠ q in 𝓝 (s₀, (0 : ℝ)), HasDerivAt (fun t => Φ (q.1, t)) (E.charField (Φ q)) q.2
+  ode : ∀ᶠ q in 𝓝 (s₀, (0 : ℝ)), HasDerivAt (fun t ↦ Φ (q.1, t)) (E.charField (Φ q)) q.2
 
 /-- Every `C¹` initial strip admits a `C¹` characteristic flow (the `C¹` dependence of ODE
 solutions on the initial point, specialised to the characteristic system). -/
@@ -75,17 +75,17 @@ variable {E}
 `γ'(s₀)` and `(0, 1)` to `(a, b)(γ s₀, h s₀)`. -/
 theorem IsCharacteristicFlow.fderiv_fst_apply {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ} {s₀ : ℝ}
     {Φ : ℝ × ℝ → (ℝ × ℝ) × ℝ} (hΦ : E.IsCharacteristicFlow γ h s₀ Φ) :
-    fderiv ℝ (fun q => (Φ q).1) (s₀, 0) (1, 0) = deriv γ s₀ ∧
-      fderiv ℝ (fun q => (Φ q).1) (s₀, 0) (0, 1) = (E.a (γ s₀) (h s₀), E.b (γ s₀) (h s₀)) := by
-  set ψ : ℝ × ℝ → ℝ × ℝ := fun q => (Φ q).1 with hψdef
+    fderiv ℝ (fun q ↦ (Φ q).1) (s₀, 0) (1, 0) = deriv γ s₀ ∧
+      fderiv ℝ (fun q ↦ (Φ q).1) (s₀, 0) (0, 1) = (E.a (γ s₀) (h s₀), E.b (γ s₀) (h s₀)) := by
+  set ψ : ℝ × ℝ → ℝ × ℝ := fun q ↦ (Φ q).1 with hψdef
   have hψ : ContDiffAt ℝ 1 ψ (s₀, 0) := hΦ.contDiffAt.fst
   have hA : HasFDerivAt ψ (fderiv ℝ ψ (s₀, 0)) (s₀, 0) :=
     (hψ.differentiableAt one_ne_zero).hasFDerivAt
   have hΦ₀ : Φ (s₀, 0) = (γ s₀, h s₀) := hΦ.init.self_of_nhds
   constructor
-  · have hc : HasDerivAt (fun s : ℝ => (s, (0 : ℝ))) ((1 : ℝ), (0 : ℝ)) s₀ :=
+  · have hc : HasDerivAt (fun s : ℝ ↦ (s, (0 : ℝ))) ((1 : ℝ), (0 : ℝ)) s₀ :=
       (hasDerivAt_id s₀).prodMk (hasDerivAt_const s₀ (0 : ℝ))
-    have h1 : HasDerivAt (fun s => ψ (s, 0)) (fderiv ℝ ψ (s₀, 0) (1, 0)) s₀ := by
+    have h1 : HasDerivAt (fun s ↦ ψ (s, 0)) (fderiv ℝ ψ (s₀, 0) (1, 0)) s₀ := by
       have := hA.comp_hasDerivAt s₀ hc
       exact this
     have h2 : HasDerivAt γ (fderiv ℝ ψ (s₀, 0) (1, 0)) s₀ := by
@@ -93,12 +93,12 @@ theorem IsCharacteristicFlow.fderiv_fst_apply {γ : ℝ → ℝ × ℝ} {h : ℝ
       filter_upwards [hΦ.init] with s hs
       simp only [hψdef, hs]
     exact h2.deriv.symm
-  · have hc : HasDerivAt (fun t : ℝ => (s₀, t)) ((0 : ℝ), (1 : ℝ)) 0 :=
+  · have hc : HasDerivAt (fun t : ℝ ↦ (s₀, t)) ((0 : ℝ), (1 : ℝ)) 0 :=
       (hasDerivAt_const (0 : ℝ) s₀).prodMk (hasDerivAt_id 0)
-    have h1 : HasDerivAt (fun t => ψ (s₀, t)) (fderiv ℝ ψ (s₀, 0) (0, 1)) 0 := by
+    have h1 : HasDerivAt (fun t ↦ ψ (s₀, t)) (fderiv ℝ ψ (s₀, 0) (0, 1)) 0 := by
       have := hA.comp_hasDerivAt 0 hc
       exact this
-    have h2 : HasDerivAt (fun t => (Φ (s₀, t)).1) (E.charField (Φ (s₀, 0))).1 0 :=
+    have h2 : HasDerivAt (fun t ↦ (Φ (s₀, t)).1) (E.charField (Φ (s₀, 0))).1 0 :=
       hΦ.ode.self_of_nhds.fst
     have h3 := h1.unique h2
     rw [h3, hΦ₀]
@@ -108,16 +108,16 @@ theorem IsCharacteristicFlow.fderiv_fst_apply {γ : ℝ → ℝ × ℝ} {h : ℝ
 theorem IsCharacteristicFlow.injective_fderiv_fst {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ} {s₀ : ℝ}
     (htr : E.transversality γ h s₀ ≠ 0) {Φ : ℝ × ℝ → (ℝ × ℝ) × ℝ}
     (hΦ : E.IsCharacteristicFlow γ h s₀ Φ) :
-    Function.Injective (fderiv ℝ (fun q => (Φ q).1) (s₀, 0)) := by
+    Function.Injective (fderiv ℝ (fun q ↦ (Φ q).1) (s₀, 0)) := by
   obtain ⟨h1, h2⟩ := hΦ.fderiv_fst_apply
-  set A := fderiv ℝ (fun q => (Φ q).1) (s₀, 0)
+  set A := fderiv ℝ (fun q ↦ (Φ q).1) (s₀, 0)
   have hlin : ∀ v : ℝ × ℝ, A v = v.1 • deriv γ s₀ + v.2 • (E.a (γ s₀) (h s₀), E.b (γ s₀) (h s₀)) := by
     intro v
     have hv : v = v.1 • ((1 : ℝ), (0 : ℝ)) + v.2 • ((0 : ℝ), (1 : ℝ)) := by
       ext <;> simp
     conv_lhs => rw [hv]
     rw [map_add, map_smul, map_smul, h1, h2]
-  refine (injective_iff_map_eq_zero A).mpr fun v hv => ?_
+  refine (injective_iff_map_eq_zero A).mpr fun v hv ↦ ?_
   rw [hlin] at hv
   have e1 : v.1 * (deriv γ s₀).1 + v.2 * E.a (γ s₀) (h s₀) = 0 := by
     have := congrArg Prod.fst hv
@@ -144,14 +144,14 @@ theorem exists_localSolution_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ}
     ∃ u : ℝ × ℝ → ℝ, E.IsLocalC1Solution u (γ s₀) ∧ CauchyDataOnCurve u γ h s₀ ∧
       ∃ χ : ℝ × ℝ → ℝ × ℝ, ContinuousAt χ (γ s₀) ∧ χ (γ s₀) = (s₀, 0) ∧
         (∀ᶠ p in 𝓝 (γ s₀), (Φ (χ p)).1 = p) ∧ ∀ p, u p = (Φ (χ p)).2 := by
-  set ψ : ℝ × ℝ → ℝ × ℝ := fun q => (Φ q).1 with hψdef
+  set ψ : ℝ × ℝ → ℝ × ℝ := fun q ↦ (Φ q).1 with hψdef
   have hψ : ContDiffAt ℝ 1 ψ (s₀, 0) := hΦ.contDiffAt.fst
   set A := fderiv ℝ ψ (s₀, 0) with hAdef
   have hA : HasFDerivAt ψ A (s₀, 0) := (hψ.differentiableAt one_ne_zero).hasFDerivAt
   have hinj : Function.Injective A := hΦ.injective_fderiv_fst htr
   let Aeq : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ) :=
     (LinearEquiv.ofInjectiveEndo (A : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ)) hinj).toContinuousLinearEquiv
-  have hAeq : (Aeq : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) = A := ContinuousLinearMap.ext fun v => rfl
+  have hAeq : (Aeq : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) = A := ContinuousLinearMap.ext fun v ↦ rfl
   have hA' : HasFDerivAt ψ (Aeq : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) (s₀, 0) := by
     rw [hAeq]
     exact hA
@@ -170,23 +170,23 @@ theorem exists_localSolution_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ}
   have hχ₀ : χ (γ s₀) = (s₀, 0) := by
     rw [← hψ₀]
     exact Ψ.left_inv hq₀
-  set u : ℝ × ℝ → ℝ := fun p => (Φ (χ p)).2 with hudef
+  set u : ℝ × ℝ → ℝ := fun p ↦ (Φ (χ p)).2 with hudef
   have hu : ContDiffAt ℝ 1 u (γ s₀) := by
-    have h1 : ContDiffAt ℝ 1 (fun q => (Φ q).2) (χ (γ s₀)) := by
+    have h1 : ContDiffAt ℝ 1 (fun q ↦ (Φ q).2) (χ (γ s₀)) := by
       rw [hχ₀]
       exact hΦ.contDiffAt.snd
     exact h1.comp (γ s₀) hχ
   -- a good open neighbourhood of `γ s₀`
   have hS : ∀ᶠ p in 𝓝 (γ s₀), p ∈ Ψ.target ∧ ContDiffAt ℝ 1 u p ∧
-      HasDerivAt (fun t => Φ ((χ p).1, t)) (E.charField (Φ (χ p))) (χ p).2 := by
+      HasDerivAt (fun t ↦ Φ ((χ p).1, t)) (E.charField (Φ (χ p))) (χ p).2 := by
     have h1 : ∀ᶠ p in 𝓝 (γ s₀), p ∈ Ψ.target := Ψ.open_target.mem_nhds hp₀
     refine h1.and ((hu.eventually (by simp)).and ?_)
     have := hΦ.ode
     rw [← hχ₀] at this
     exact hχ.continuousAt.eventually this
   obtain ⟨V, hVS, hVo, hp₀V⟩ := mem_nhds_iff.mp hS
-  refine ⟨u, ⟨V, hVo, hp₀V, fun p hp => (hVS hp).2.1.contDiffWithinAt, fun p hp => ?_⟩, ?_,
-    χ, hχ.continuousAt, hχ₀, ?_, fun p => rfl⟩
+  refine ⟨u, ⟨V, hVo, hp₀V, fun p hp ↦ (hVS hp).2.1.contDiffWithinAt, fun p hp ↦ ?_⟩, ?_,
+    χ, hχ.continuousAt, hχ₀, ?_, fun p ↦ rfl⟩
   · -- the equation at `p = ψ q`, `q = χ p`
     obtain ⟨hpt, hpu, hode⟩ := hVS hp
     set q := χ p with hqdef
@@ -196,16 +196,16 @@ theorem exists_localSolution_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ}
     have hcf : E.charField (Φ q) = ((E.a p (u p), E.b p (u p)), E.c p (u p)) := by
       rw [hΦq]
       rfl
-    have hz : HasDerivAt (fun t => (Φ (q.1, t)).2) (E.c p (u p)) q.2 := by
+    have hz : HasDerivAt (fun t ↦ (Φ (q.1, t)).2) (E.c p (u p)) q.2 := by
       have := hode.snd
       rw [hcf] at this
       exact this
-    have hxy : HasDerivAt (fun t => ψ (q.1, t)) (E.a p (u p), E.b p (u p)) q.2 := by
+    have hxy : HasDerivAt (fun t ↦ ψ (q.1, t)) (E.a p (u p), E.b p (u p)) q.2 := by
       have := hode.fst
       rw [hcf] at this
       exact this
     have hev : ∀ᶠ t in 𝓝 q.2, (Φ (q.1, t)).2 = u (ψ (q.1, t)) := by
-      have hcont : ContinuousAt (fun t : ℝ => (q.1, t)) q.2 :=
+      have hcont : ContinuousAt (fun t : ℝ ↦ (q.1, t)) q.2 :=
         (continuous_const.prodMk continuous_id).continuousAt
       have hmem : ∀ᶠ t in 𝓝 q.2, (q.1, t) ∈ Ψ.source :=
         hcont.eventually_mem (Ψ.open_source.mem_nhds hqs)
@@ -217,7 +217,7 @@ theorem exists_localSolution_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ}
       show HasFDerivAt u (fderiv ℝ u p) (ψ q)
       rw [hψq]
       exact hdu.hasFDerivAt
-    have hcomp : HasDerivAt (fun t => u (ψ (q.1, t)))
+    have hcomp : HasDerivAt (fun t ↦ u (ψ (q.1, t)))
         (fderiv ℝ u p (E.a p (u p), E.b p (u p))) q.2 := by
       have := hdu'.comp_hasDerivAt q.2 hxy
       exact this
@@ -230,7 +230,7 @@ theorem exists_localSolution_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ}
       ext <;> simp
     rw [hab, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
   · -- Cauchy data
-    have hcont : ContinuousAt (fun s : ℝ => (s, (0 : ℝ))) s₀ :=
+    have hcont : ContinuousAt (fun s : ℝ ↦ (s, (0 : ℝ))) s₀ :=
       (continuous_id.prodMk continuous_const).continuousAt
     have hmem : ∀ᶠ s in 𝓝 s₀, (s, (0 : ℝ)) ∈ Ψ.source :=
       hcont.eventually_mem (Ψ.open_source.mem_nhds hq₀)
@@ -252,7 +252,7 @@ theorem eq_along_flow_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ} {s₀ 
     (hv : E.IsLocalC1Solution v (γ s₀)) (hvd : CauchyDataOnCurve v γ h s₀) :
     ∀ᶠ q in 𝓝 (s₀, (0 : ℝ)), v (Φ q).1 = (Φ q).2 := by
   obtain ⟨W, hWo, hp₀W, hvC1, hvPDE⟩ := hv
-  set ψ : ℝ × ℝ → ℝ × ℝ := fun q => (Φ q).1 with hψdef
+  set ψ : ℝ × ℝ → ℝ × ℝ := fun q ↦ (Φ q).1 with hψdef
   have hΦ₀ : Φ (s₀, 0) = (γ s₀, h s₀) := hΦ.init.self_of_nhds
   have hψ₀ : ψ (s₀, 0) = γ s₀ := by simp only [hψdef, hΦ₀]
   have hv₀ : v (γ s₀) = h s₀ := hvd.self_of_nhds
@@ -264,7 +264,7 @@ theorem eq_along_flow_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ} {s₀ 
     (hvC1.continuousOn_fderiv_of_isOpen hWo le_rfl).continuousAt (hWo.mem_nhds hp₀W)
   set M : ℝ := ‖fderiv ℝ v (γ s₀)‖ + 1 with hMdef
   have hM : ∀ᶠ p in 𝓝 (γ s₀), ‖fderiv ℝ v p‖ ≤ M :=
-    (hfd.norm.eventually_lt_const (lt_add_one _)).mono fun p hp => hp.le
+    (hfd.norm.eventually_lt_const (lt_add_one _)).mono fun p hp ↦ hp.le
   have hM0 : 0 ≤ M := by positivity
   -- continuity at `(s₀, 0)`
   have hΦc : ContinuousAt Φ (s₀, 0) := hΦ.contDiffAt.continuousAt
@@ -272,10 +272,10 @@ theorem eq_along_flow_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ} {s₀ 
   have hvc : ContinuousAt v (ψ (s₀, 0)) := by
     rw [hψ₀]
     exact hvW.continuousAt
-  have hvψc : ContinuousAt (fun q => (ψ q, v (ψ q))) (s₀, 0) := hψc.prodMk (hvc.comp hψc)
+  have hvψc : ContinuousAt (fun q ↦ (ψ q, v (ψ q))) (s₀, 0) := hψc.prodMk (hvc.comp hψc)
   -- the good neighbourhood of `(s₀, 0)`
   have hgood : ∀ᶠ q in 𝓝 (s₀, (0 : ℝ)),
-      HasDerivAt (fun t => Φ (q.1, t)) (E.charField (Φ q)) q.2 ∧ ψ q ∈ W ∧ Φ q ∈ T ∧
+      HasDerivAt (fun t ↦ Φ (q.1, t)) (E.charField (Φ q)) q.2 ∧ ψ q ∈ W ∧ Φ q ∈ T ∧
       (ψ q, v (ψ q)) ∈ T ∧ ‖fderiv ℝ v (ψ q)‖ ≤ M ∧
       (Φ (q.1, 0) = (γ q.1, h q.1) ∧ v (γ q.1) = h q.1) := by
     refine hΦ.ode.and (Filter.Eventually.and ?_ (Filter.Eventually.and ?_
@@ -303,17 +303,17 @@ theorem eq_along_flow_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ} {s₀ 
       rw [Prod.dist_eq]
       refine max_lt hs ?_
       rwa [Real.dist_eq, sub_zero]
-    set f : ℝ → ℝ := fun t => (Φ (s, t)).2 - v (ψ (s, t)) with hfdef
-    set f' : ℝ → ℝ := fun t => E.c (ψ (s, t)) (Φ (s, t)).2 -
+    set f : ℝ → ℝ := fun t ↦ (Φ (s, t)).2 - v (ψ (s, t)) with hfdef
+    set f' : ℝ → ℝ := fun t ↦ E.c (ψ (s, t)) (Φ (s, t)).2 -
       fderiv ℝ v (ψ (s, t)) (E.a (ψ (s, t)) (Φ (s, t)).2, E.b (ψ (s, t)) (Φ (s, t)).2) with hf'def
     have hderiv : ∀ t' : ℝ, |t'| < ε → HasDerivAt f (f' t') t' := by
       intro t' ht'
       obtain ⟨hode, hW, -, -, -, -⟩ := hgood' (hq t' ht')
-      have hz : HasDerivAt (fun t => (Φ (s, t)).2) (E.charField (Φ (s, t'))).2 t' := hode.snd
-      have hxy : HasDerivAt (fun t => ψ (s, t)) (E.charField (Φ (s, t'))).1 t' := hode.fst
+      have hz : HasDerivAt (fun t ↦ (Φ (s, t)).2) (E.charField (Φ (s, t'))).2 t' := hode.snd
+      have hxy : HasDerivAt (fun t ↦ ψ (s, t)) (E.charField (Φ (s, t'))).1 t' := hode.fst
       have hdv : DifferentiableAt ℝ v (ψ (s, t')) :=
         (hvC1.differentiableOn one_ne_zero).differentiableAt (hWo.mem_nhds hW)
-      have hcomp : HasDerivAt (fun t => v (ψ (s, t)))
+      have hcomp : HasDerivAt (fun t ↦ v (ψ (s, t)))
           (fderiv ℝ v (ψ (s, t')) (E.charField (Φ (s, t'))).1) t' := by
         have := hdv.hasFDerivAt.comp_hasDerivAt t' hxy
         exact this
@@ -375,32 +375,32 @@ theorem eq_along_flow_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ} {s₀ 
       intro t' ht'
       rcases le_or_gt 0 t' with h0 | h0
       · -- forward time
-        have hsub : ∀ x ∈ Icc 0 t', |x| < ε := fun x hx => by
+        have hsub : ∀ x ∈ Icc 0 t', |x| < ε := fun x hx ↦ by
           rw [abs_of_nonneg hx.1]
           exact lt_of_le_of_lt hx.2 (by rwa [abs_of_nonneg h0] at ht')
         refine eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right (f := f) (f' := f')
           (K := K) (a := 0) (b := t') ?_ ?_ hf0 ?_ t' ⟨h0, le_rfl⟩
-        · exact fun x hx => (hderiv x (hsub x hx)).continuousAt.continuousWithinAt
-        · exact fun x hx => (hderiv x (hsub x (Ico_subset_Icc_self hx))).hasDerivWithinAt
-        · exact fun x hx => hbound x (hsub x (Ico_subset_Icc_self hx))
+        · exact fun x hx ↦ (hderiv x (hsub x hx)).continuousAt.continuousWithinAt
+        · exact fun x hx ↦ (hderiv x (hsub x (Ico_subset_Icc_self hx))).hasDerivWithinAt
+        · exact fun x hx ↦ hbound x (hsub x (Ico_subset_Icc_self hx))
       · -- backward time: apply Grönwall to `x ↦ f (-x)`
-        have hsub : ∀ x ∈ Icc 0 (-t'), |(-x)| < ε := fun x hx => by
+        have hsub : ∀ x ∈ Icc 0 (-t'), |(-x)| < ε := fun x hx ↦ by
           rw [abs_neg, abs_of_nonneg hx.1]
           exact lt_of_le_of_lt hx.2 (by rwa [abs_of_neg h0] at ht')
-        have hderiv' : ∀ x ∈ Icc 0 (-t'), HasDerivAt (fun x => f (-x)) (f' (-x) * (-1)) x :=
-          fun x hx => (hderiv (-x) (hsub x hx)).comp x (hasDerivAt_neg x)
+        have hderiv' : ∀ x ∈ Icc 0 (-t'), HasDerivAt (fun x ↦ f (-x)) (f' (-x) * (-1)) x :=
+          fun x hx ↦ (hderiv (-x) (hsub x hx)).comp x (hasDerivAt_neg x)
         have := eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right
-          (f := fun x => f (-x)) (f' := fun x => f' (-x) * (-1)) (K := K) (a := 0) (b := -t')
-          (fun x hx => (hderiv' x hx).continuousAt.continuousWithinAt)
-          (fun x hx => (hderiv' x (Ico_subset_Icc_self hx)).hasDerivWithinAt)
+          (f := fun x ↦ f (-x)) (f' := fun x ↦ f' (-x) * (-1)) (K := K) (a := 0) (b := -t')
+          (fun x hx ↦ (hderiv' x hx).continuousAt.continuousWithinAt)
+          (fun x hx ↦ (hderiv' x (Ico_subset_Icc_self hx)).hasDerivWithinAt)
           (by simpa using hf0)
-          (fun x hx => by
+          (fun x hx ↦ by
             rw [norm_mul, norm_neg, norm_one, mul_one]
             exact hbound (-x) (hsub x (Ico_subset_Icc_self hx)))
           (-t') ⟨by linarith, le_rfl⟩
         simpa using this
     exact sub_eq_zero.mp (hzero t ht)
-  refine Metric.eventually_nhds_iff.mpr ⟨ε, hε, fun q hq => ?_⟩
+  refine Metric.eventually_nhds_iff.mpr ⟨ε, hε, fun q hq ↦ ?_⟩
   rw [Prod.dist_eq, max_lt_iff, Real.dist_eq (x := q.2), sub_zero] at hq
   exact (key q.1 q.2 hq.1 hq.2).symm
 
@@ -412,7 +412,7 @@ theorem localCauchy_of_flow {γ : ℝ → ℝ × ℝ} {h : ℝ → ℝ} {s₀ : 
       ∀ v : ℝ × ℝ → ℝ, E.IsLocalC1Solution v (γ s₀) → CauchyDataOnCurve v γ h s₀ →
         v =ᶠ[𝓝 (γ s₀)] u := by
   obtain ⟨u, hu, hud, χ, hχc, hχ₀, hχinv, hu_eq⟩ := exists_localSolution_of_flow htr hΦ
-  refine ⟨u, hu, hud, fun v hv hvd => ?_⟩
+  refine ⟨u, hu, hud, fun v hv hvd ↦ ?_⟩
   have h1 : ∀ᶠ p in 𝓝 (γ s₀), v (Φ (χ p)).1 = (Φ (χ p)).2 := by
     have := eq_along_flow_of_flow hF hΦ hv hvd
     rw [← hχ₀] at this
@@ -445,7 +445,7 @@ starts at `α (x, 0) = x` and solves `∂ₜ α = F (α)`. -/
 def HasC1LocalFlow {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] (F : X → X) (x₀ : X) :
     Prop :=
   ∃ α : X × ℝ → X, ContDiffAt ℝ 1 α (x₀, 0) ∧ (∀ᶠ x in 𝓝 x₀, α (x, 0) = x) ∧
-    ∀ᶠ p in 𝓝 (x₀, (0 : ℝ)), HasDerivAt (fun t => α (p.1, t)) (F (α p)) p.2
+    ∀ᶠ p in 𝓝 (x₀, (0 : ℝ)), HasDerivAt (fun t ↦ α (p.1, t)) (F (α p)) p.2
 
 namespace QuasilinearFirstOrder2D
 
@@ -457,11 +457,11 @@ theorem hasC1CharacteristicFlows_of_hasC1LocalFlow
     (hflow : ∀ x₀, HasC1LocalFlow E.charField x₀) : E.HasC1CharacteristicFlows := by
   intro γ h s₀ hγ hh
   obtain ⟨α, hα, hinit, hode⟩ := hflow (γ s₀, h s₀)
-  have hm : ContDiffAt ℝ 1 (fun q : ℝ × ℝ => ((γ q.1, h q.1), q.2)) (s₀, 0) :=
+  have hm : ContDiffAt ℝ 1 (fun q : ℝ × ℝ ↦ ((γ q.1, h q.1), q.2)) (s₀, 0) :=
     (((hγ.comp contDiff_fst).prodMk (hh.comp contDiff_fst)).prodMk contDiff_snd).contDiffAt
-  refine ⟨fun q => α ((γ q.1, h q.1), q.2), ?_, ?_, ?_⟩
+  refine ⟨fun q ↦ α ((γ q.1, h q.1), q.2), ?_, ?_, ?_⟩
   · exact hα.comp (s₀, 0) hm
-  · have hc : ContinuousAt (fun s => (γ s, h s)) s₀ :=
+  · have hc : ContinuousAt (fun s ↦ (γ s, h s)) s₀ :=
       (hγ.continuous.prodMk hh.continuous).continuousAt
     exact hc.eventually hinit
   · exact hm.continuousAt.eventually hode

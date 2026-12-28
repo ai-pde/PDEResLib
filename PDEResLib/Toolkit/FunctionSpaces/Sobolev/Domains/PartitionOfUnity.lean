@@ -46,7 +46,7 @@ theorem exists_smooth_partition_of_frontier_subset (hb : IsBounded Ω) {ι : Typ
   -- a bounded open neighbourhood of `closure Ω`
   set B := thickening 1 (closure Ω)
   have hB : IsBounded B := hb.closure.thickening
-  set U : Option ι → Set E := fun o => o.elim (interior Ω) S ∩ B
+  set U : Option ι → Set E := fun o ↦ o.elim (interior Ω) S ∩ B
   have hUo : ∀ o, IsOpen (U o) := by
     rintro (_ | i)
     · exact isOpen_interior.inter isOpen_thickening
@@ -60,9 +60,9 @@ theorem exists_smooth_partition_of_frontier_subset (hb : IsBounded Ω) {ι : Typ
       exact mem_iUnion.2 ⟨some i, hi, hxB⟩
   obtain ⟨f, hf⟩ :=
     SmoothPartitionOfUnity.exists_isSubordinate 𝓘(ℝ, E) isClosed_closure U hUo hcover
-  refine ⟨fun o => f o, fun o => contMDiff_iff_contDiff.1 (f o).contMDiff, fun o => ?_,
-    fun o x => ⟨f.nonneg o x, f.le_one o x⟩, fun x hx => ?_,
-    (hf none).trans inter_subset_left, fun i => (hf (some i)).trans inter_subset_left⟩
+  refine ⟨fun o ↦ f o, fun o ↦ contMDiff_iff_contDiff.1 (f o).contMDiff, fun o ↦ ?_,
+    fun o x ↦ ⟨f.nonneg o x, f.le_one o x⟩, fun x hx ↦ ?_,
+    (hf none).trans inter_subset_left, fun i ↦ (hf (some i)).trans inter_subset_left⟩
   · exact isCompact_of_isClosed_isBounded (isClosed_tsupport _)
       (hB.subset ((hf o).trans inter_subset_right))
   · have := f.sum_eq_one hx
@@ -79,7 +79,7 @@ theorem GraphAtlas.exists_smooth_partition {R : ∀ H : Submodule ℝ E, (H → 
       tsupport (ψ none) ⊆ interior Ω ∧
       ∀ i, tsupport (ψ (some i)) ⊆ (A.chart i).cylinder (A.r / 2) (A.h / 2) ∩ W :=
   exists_smooth_partition_of_frontier_subset A.isBounded _
-    (fun i => ((A.chart i).isOpen_cylinder _ _).inter hW) fun x hx => by
+    (fun i ↦ ((A.chart i).isOpen_cylinder _ _).inter hW) fun x hx ↦ by
       obtain ⟨i, hi⟩ := mem_iUnion.1 (A.frontier_subset hx)
       exact mem_iUnion.2 ⟨i, hi, hΩW (frontier_subset_closure hx)⟩
 

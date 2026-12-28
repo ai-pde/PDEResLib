@@ -21,7 +21,7 @@ variable {d : ℕ}
 /-- The standard Maxwellian in dimension `d`. -/
 local notation "μ" => stdMaxwellian d
 /-- The square root of the standard Maxwellian. -/
-local notation "q" => fun v : Vel d => Real.sqrt (stdMaxwellian d v)
+local notation "q" => fun v : Vel d ↦ Real.sqrt (stdMaxwellian d v)
 /-- An ordered pair of velocities. -/
 local notation "P" => (Vel d × Vel d)
 /-- Local notation for `(P × sphere (0 : Vel d) 1)`. -/
@@ -77,19 +77,19 @@ theorem lintegral_collisionPair_swap_labels (K : CollisionKernel d)
     simp only [postVel, postVelStar, add_comm x.1.2 x.1.1, sub_eq_add_neg, hn, smul_neg, neg_neg]
   change (∫⁻ x, F (collisionPair x) ∂ν.withDensity b) =
     ∫⁻ x, F ((collisionPair x).1.swap, (collisionPair x).2.swap) ∂ν.withDensity b
-  have hleft : Measurable (fun x : Z => F (collisionPair x)) :=
+  have hleft : Measurable (fun x : Z ↦ F (collisionPair x)) :=
     hF.comp continuous_collisionPair.measurable
-  have hright : Measurable fun x : Z => F ((collisionPair x).1.swap, (collisionPair x).2.swap) := by
-    have he : (fun x : Z => F ((collisionPair x).1.swap, (collisionPair x).2.swap)) =
-        (fun x : Z => F (collisionPair x)) ∘ T := funext fun x => congrArg F (hp x).symm
+  have hright : Measurable fun x : Z ↦ F ((collisionPair x).1.swap, (collisionPair x).2.swap) := by
+    have he : (fun x : Z ↦ F ((collisionPair x).1.swap, (collisionPair x).2.swap)) =
+        (fun x : Z ↦ F (collisionPair x)) ∘ T := funext fun x ↦ congrArg F (hp x).symm
     rw [he]
     exact hleft.comp hT.measurable
   rw [lintegral_withDensity_eq_lintegral_mul _ hb₀ hleft,
     lintegral_withDensity_eq_lintegral_mul _ hb₀ hright]
-  have hm : Measurable fun x : Z => b x * F (collisionPair x) :=
+  have hm : Measurable fun x : Z ↦ b x * F (collisionPair x) :=
     hb₀.mul (hF.comp continuous_collisionPair.measurable)
   refine (hT.lintegral_comp hm).symm.trans ?_
-  exact lintegral_congr fun x => by simp only [hbd, hp, Pi.mul_apply]
+  exact lintegral_congr fun x ↦ by simp only [hbd, hp, Pi.mul_apply]
 
 /-- The two unweighted quadratic terms controlling the product difference
 in AMUXY JFA (2012), equation (3.2). -/
@@ -120,10 +120,10 @@ theorem lintegral_perturbationInputDifference_sq_le (K : CollisionKernel d)
     apply ENNReal.ofReal_le_ofReal
     nlinarith [sq_nonneg (a p - b p)]
   have hp := (continuous_collisionPair (d := d)).measurable
-  have hmA : Measurable (fun x : Z => A (collisionPair x)) := hA.comp hp
-  have hmB : Measurable (fun x : Z => B (collisionPair x)) := hB.comp hp
-  refine (lintegral_mono fun x => he (collisionPair x)).trans_eq ?_
-  have hm : Measurable fun x : Z => A (collisionPair x) + B (collisionPair x) := hmA.add hmB
+  have hmA : Measurable (fun x : Z ↦ A (collisionPair x)) := hA.comp hp
+  have hmB : Measurable (fun x : Z ↦ B (collisionPair x)) := hB.comp hp
+  refine (lintegral_mono fun x ↦ he (collisionPair x)).trans_eq ?_
+  have hm : Measurable fun x : Z ↦ A (collisionPair x) + B (collisionPair x) := hmA.add hmB
   rw [lintegral_const_mul _ hm, lintegral_add_left hmA,
     lintegral_collisionPair_swap_labels K hk hb hB, ← lintegral_map hA hp,
     map_collisionPair_eq K hk hb, lintegral_map hA (continuous_swap.comp
@@ -184,20 +184,20 @@ theorem lintegral_perturbationTest_sub_sq_le (K : CollisionKernel d)
     rw [hqs] at hs
     rw [mul_comm (h p.1.1), mul_comm (h p.2.1)] at hs
     simpa only [A, B, perturbationTest] using hs
-  refine (lintegral_mono fun x => he (collisionPair x)).trans_eq ?_
-  have hmA : Measurable fun x : Z => ENNReal.ofReal (A (collisionPair x)) :=
+  refine (lintegral_mono fun x ↦ he (collisionPair x)).trans_eq ?_
+  have hmA : Measurable fun x : Z ↦ ENNReal.ofReal (A (collisionPair x)) :=
     hkA.comp continuous_collisionPair.measurable
-  have hmB : Measurable fun x : Z => ENNReal.ofReal (B (collisionPair x)) :=
+  have hmB : Measurable fun x : Z ↦ ENNReal.ofReal (B (collisionPair x)) :=
     hkB.comp continuous_collisionPair.measurable
-  have hm : Measurable fun x : Z =>
+  have hm : Measurable fun x : Z ↦
       ENNReal.ofReal (A (collisionPair x)) + ENNReal.ofReal (B (collisionPair x)) := hmA.add hmB
   rw [lintegral_const_mul _ hm, lintegral_add_left hmA, hsA, hsB]
-  refine congrArg (fun x : ℝ≥0∞ => 2 * x) ?_
+  refine congrArg (fun x : ℝ≥0∞ ↦ 2 * x) ?_
   unfold nonIsotropicEnergy
-  refine congrArg (fun x : ℝ≥0∞ =>
+  refine congrArg (fun x : ℝ≥0∞ ↦
     x + ∫⁻ y : Z, ENNReal.ofReal (B ((collisionPair y).1.swap, (collisionPair y).2.swap))
       ∂K.collisionMeasure) ?_
-  exact lintegral_congr fun x => congrArg ENNReal.ofReal (by
+  exact lintegral_congr fun x ↦ congrArg ENNReal.ofReal (by
     unfold A collisionPair
     simp only [Prod.fst_swap, Prod.snd_swap]
     ring)
@@ -206,7 +206,7 @@ theorem lintegral_perturbationTest_sub_sq_le (K : CollisionKernel d)
 theorem symmetricPerturbationPairing_eq_integral (K : CollisionKernel d)
     (hk : Measurable K.kin) (hb : Measurable K.ang)
     {f g h : Vel d → ℝ} (hf : Measurable f) (hg : Measurable g) (hh : Measurable h)
-    (hI : Integrable (fun x : Z => perturbationInputDifference f g (collisionPair x) *
+    (hI : Integrable (fun x : Z ↦ perturbationInputDifference f g (collisionPair x) *
       perturbationTest h (collisionPair x).1) K.collisionMeasure) :
     symmetricPerturbationPairing K f g h =
       ∫ x : Z, perturbationInputDifference f g (collisionPair x) *
@@ -215,7 +215,7 @@ theorem symmetricPerturbationPairing_eq_integral (K : CollisionKernel d)
   have hμ : Continuous μ := continuous_maxwellian
   have hq : Continuous q := Real.continuous_sqrt.comp hμ
   have hA : Measurable A := by unfold A perturbationInputDifference perturbationTest; fun_prop
-  have hi : Integrable (fun x : Z => A (collisionPair x).swap) K.collisionMeasure :=
+  have hi : Integrable (fun x : Z ↦ A (collisionPair x).swap) K.collisionMeasure :=
     (integrable_comp_collisionPair_iff K hk hb hA.stronglyMeasurable).mp hI
   have hs := integral_comp_collisionPair_eq K hk hb hA.stronglyMeasurable
   have he (p : P × P) : perturbationInputDifference f g p *
@@ -225,7 +225,7 @@ theorem symmetricPerturbationPairing_eq_integral (K : CollisionKernel d)
     ring
   unfold symmetricPerturbationPairing
   simp only [he]
-  rw [integral_add (show Integrable (fun x : Z => A (collisionPair x)) K.collisionMeasure
+  rw [integral_add (show Integrable (fun x : Z ↦ A (collisionPair x)) K.collisionMeasure
     from hI) hi, ← hs]
   change 1 / 2 * (_ + _) = ∫ x : Z, A (collisionPair x) ∂K.collisionMeasure
   ring
@@ -235,25 +235,25 @@ cutoff weak operator when the gain and loss integrals converge absolutely. -/
 theorem symmetricPerturbationPairing_eq_cutoff_weakCollision (K : CollisionKernel d)
     (hk : Measurable K.kin) (hb : Measurable K.ang)
     {f g h : Vel d → ℝ} (hf : Measurable f) (hg : Measurable g) (hh : Measurable h)
-    (hloss : Integrable (fun x : Z =>
+    (hloss : Integrable (fun x : Z ↦
       f (collisionPair x).1.2 * g (collisionPair x).1.1 * perturbationTest h (collisionPair x).1)
       K.collisionMeasure)
-    (hgain : Integrable (fun x : Z =>
+    (hgain : Integrable (fun x : Z ↦
       f (collisionPair x).2.2 * g (collisionPair x).2.1 * perturbationTest h (collisionPair x).1)
       K.collisionMeasure) :
     symmetricPerturbationPairing K f g h =
-      Cutoff.weakCollision K (fun v => q v * f v) (fun v => q v * g v) (fun v => h v / q v) := by
+      Cutoff.weakCollision K (fun v ↦ q v * f v) (fun v ↦ q v * g v) (fun v ↦ h v / q v) := by
   let A (p : P × P) := f p.2.2 * g p.2.1 * perturbationTest h p.1
   let L (p : P × P) := f p.1.2 * g p.1.1 * perturbationTest h p.1
   have hμ : Continuous μ := continuous_maxwellian
   have hq : Continuous q := Real.continuous_sqrt.comp hμ
   have hA : Measurable A := by unfold A perturbationTest; fun_prop
-  have hgain' : Integrable (fun x : Z => A (collisionPair x).swap) K.collisionMeasure :=
+  have hgain' : Integrable (fun x : Z ↦ A (collisionPair x).swap) K.collisionMeasure :=
     (integrable_comp_collisionPair_iff K hk hb hA.stronglyMeasurable).mp hgain
-  have hI : Integrable (fun x : Z =>
+  have hI : Integrable (fun x : Z ↦
       perturbationInputDifference f g (collisionPair x) * perturbationTest h (collisionPair x).1)
       K.collisionMeasure := by
-    refine (hgain.sub hloss).congr (ae_of_all _ fun x => ?_)
+    refine (hgain.sub hloss).congr (ae_of_all _ fun x ↦ ?_)
     simp only [Pi.sub_apply, perturbationInputDifference, sub_mul]
   have he (x : Z) :
       A (collisionPair x).swap - L (collisionPair x) =
@@ -280,20 +280,20 @@ theorem symmetricPerturbationPairing_eq_cutoff_weakCollision (K : CollisionKerne
         (∫ x : Z, L (collisionPair x) ∂K.collisionMeasure) := by
       rw [← integral_sub hgain hloss]
       apply integral_congr_ae
-      exact ae_of_all _ fun x => by simp only [perturbationInputDifference, sub_mul]
+      exact ae_of_all _ fun x ↦ by simp only [perturbationInputDifference, sub_mul]
     _ = ∫ x : Z, A (collisionPair x).swap - L (collisionPair x) ∂K.collisionMeasure := by
       rw [integral_comp_collisionPair_eq K hk hb hA.stronglyMeasurable,
         integral_sub hgain' hloss]
     _ = _ := by
       rw [integral_collisionMeasure K hk hb]
-      have hi : Integrable (fun x : Z => K.B (x.1.1 - x.1.2) x.2 •
+      have hi : Integrable (fun x : Z ↦ K.B (x.1.1 - x.1.2) x.2 •
           (A (collisionPair x).swap - L (collisionPair x)))
           ((volume.prod volume).prod (sphereMeasure d)) :=
         (integrable_collisionMeasure_iff K hk hb).mp (hgain'.sub hloss)
       rw [← integral_integral_integral_eq_integral_prod hi]
       unfold Cutoff.weakCollision
-      refine integral_congr_ae (ae_of_all _ fun v => integral_congr_ae (ae_of_all _ fun vs =>
-        integral_congr_ae (ae_of_all _ fun σ => ?_)))
+      refine integral_congr_ae (ae_of_all _ fun v ↦ integral_congr_ae (ae_of_all _ fun vs ↦
+        integral_congr_ae (ae_of_all _ fun σ ↦ ?_)))
       dsimp only
       rw [he]
       simp only [smul_eq_mul]
@@ -317,15 +317,15 @@ theorem lintegral_enorm_perturbationDifferences_le (K : CollisionKernel d)
   have hp := (continuous_collisionPair (d := d)).measurable
   have hF : Measurable F := by unfold F perturbationInputDifference; fun_prop
   have hG : Measurable G := by unfold G perturbationTest; fun_prop
-  have hFn : AEMeasurable (fun x => ‖F x‖ₑ) K.collisionMeasure :=
+  have hFn : AEMeasurable (fun x ↦ ‖F x‖ₑ) K.collisionMeasure :=
     (measurable_enorm.comp hF).aemeasurable
-  have hGn : AEMeasurable (fun x => ‖G x‖ₑ) K.collisionMeasure :=
+  have hGn : AEMeasurable (fun x ↦ ‖G x‖ₑ) K.collisionMeasure :=
     (measurable_enorm.comp hG).aemeasurable
   have he (t : ℝ) : ‖t‖ₑ ^ (2 : ℝ) = ENNReal.ofReal (t ^ 2) := by
     rw [ENNReal.rpow_two, ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _),
       Real.norm_eq_abs, sq_abs]
   have hc := Inequalities.lintegral_mul_mul_le
-    (w := fun _ : Z => 1) aemeasurable_const hFn hGn
+    (w := fun _ : Z ↦ 1) aemeasurable_const hFn hGn
   simp only [one_mul, he] at hc
   change (∫⁻ x, ‖F x * G x‖ₑ ∂K.collisionMeasure) ≤ _
   simp only [enorm_mul]
@@ -358,7 +358,7 @@ theorem integrable_perturbationDifferences_of_energy (K : CollisionKernel d)
     (hfg : (∫⁻ x : Z, ENNReal.ofReal (perturbationInputDifference f g (collisionPair x) ^ 2)
       ∂K.collisionMeasure) ≠ ⊤)
     (henergy : nonIsotropicEnergy K h ≠ ⊤) :
-    Integrable (fun x : Z => perturbationInputDifference f g (collisionPair x) *
+    Integrable (fun x : Z ↦ perturbationInputDifference f g (collisionPair x) *
       (perturbationTest h (collisionPair x).1 - perturbationTest h (collisionPair x).2))
       K.collisionMeasure := by
   have hμ : Continuous μ := continuous_maxwellian
@@ -377,8 +377,8 @@ collision pairs that vanishes when the incoming and outgoing pairs coincide. -/
 theorem tendsto_integral_collisionPair_angularTruncation (K : CollisionKernel d)
     (hk : Measurable K.kin) (hb : Measurable K.ang) {D : P × P → ℝ}
     (hD : ∀ p : P, D (p, p) = 0)
-    (hI : Integrable (fun x : Z => D (collisionPair x)) K.collisionMeasure) :
-    Tendsto (fun ε => ∫ x : Z, D (collisionPair x) ∂(K.angularTruncation ε).collisionMeasure)
+    (hI : Integrable (fun x : Z ↦ D (collisionPair x)) K.collisionMeasure) :
+    Tendsto (fun ε ↦ ∫ x : Z, D (collisionPair x) ∂(K.angularTruncation ε).collisionMeasure)
       (𝓝[>] (0 : ℝ)) (𝓝 (∫ x : Z, D (collisionPair x) ∂K.collisionMeasure)) := by
   let ν : Measure Z := (volume.prod volume).prod (sphereMeasure d)
   let F (x : Z) := K.B (x.1.1 - x.1.2) x.2 • D (collisionPair x)
@@ -393,7 +393,7 @@ theorem tendsto_integral_collisionPair_angularTruncation (K : CollisionKernel d)
   have hbound (ε : ℝ) (x : Z) : ‖J ε x‖ ≤ ‖F x‖ := by
     unfold J
     split_ifs <;> simp
-  have hpoint (x : Z) : Tendsto (fun ε => J ε x) (𝓝[>] 0) (𝓝 (F x)) := by
+  have hpoint (x : Z) : Tendsto (fun ε ↦ J ε x) (𝓝[>] 0) (𝓝 (F x)) := by
     have hx := norm_eq_of_mem_sphere x.2
     rcases (abs_le.mp (PDEResLib.abs_inner_div_norm_le_one (x.1.1 - x.1.2) hx)).2.lt_or_eq
       with hlt | heq
@@ -417,8 +417,8 @@ theorem tendsto_integral_collisionPair_angularTruncation (K : CollisionKernel d)
         rw [show collisionPair x = (x.1, x.1) by simp [collisionPair, hp, hps], hD, smul_zero]
       simp [J, hz]
   have hlim := tendsto_integral_filter_of_dominated_convergence
-    (fun x => ‖F x‖) (Eventually.of_forall hJ)
-    (Eventually.of_forall fun ε => ae_of_all ν (hbound ε))
+    (fun x ↦ ‖F x‖) (Eventually.of_forall hJ)
+    (Eventually.of_forall fun ε ↦ ae_of_all ν (hbound ε))
     hF.norm (ae_of_all ν hpoint)
   have hfull : (∫ x : Z, D (collisionPair x) ∂K.collisionMeasure) = ∫ x, F x ∂ν :=
     integral_collisionMeasure K hk hb _
@@ -427,7 +427,7 @@ theorem tendsto_integral_collisionPair_angularTruncation (K : CollisionKernel d)
     rw [integral_collisionMeasure (K.angularTruncation ε) hk
       (K.measurable_angularTruncation_ang hb ε)]
     apply integral_congr_ae
-    refine ae_of_all _ fun x => ?_
+    refine ae_of_all _ fun x ↦ ?_
     change (K.angularTruncation ε).B (x.1.1 - x.1.2) x.2 • D (collisionPair x) = J ε x
     rw [CollisionKernel.angularTruncation_B]
     unfold J F t Boltzmann.angularTruncation
@@ -439,10 +439,10 @@ theorem tendsto_integral_collisionPair_angularTruncation (K : CollisionKernel d)
 product of the two collision differences is integrable. -/
 theorem tendsto_symmetricPerturbationPairing_angularTruncation (K : CollisionKernel d)
     (hk : Measurable K.kin) (hb : Measurable K.ang) {f g h : Vel d → ℝ}
-    (hI : Integrable (fun x : Z => perturbationInputDifference f g (collisionPair x) *
+    (hI : Integrable (fun x : Z ↦ perturbationInputDifference f g (collisionPair x) *
       (perturbationTest h (collisionPair x).1 - perturbationTest h (collisionPair x).2))
       K.collisionMeasure) :
-    Tendsto (fun ε => symmetricPerturbationPairing (K.angularTruncation ε) f g h)
+    Tendsto (fun ε ↦ symmetricPerturbationPairing (K.angularTruncation ε) f g h)
       (𝓝[>] (0 : ℝ)) (𝓝 (symmetricPerturbationPairing K f g h)) := by
   let D (p : P × P) := perturbationInputDifference f g p *
     (perturbationTest h p.1 - perturbationTest h p.2)
@@ -459,13 +459,13 @@ theorem collisionMeasure_congr_kin_of_pos {K J : CollisionKernel 3}
     (measurableSet_eq_fun measurable_fst measurable_snd).compl
   have hp : ∀ᵐ p : Vel 3 × Vel 3 ∂(volume.prod volume), p.1 ≠ p.2 := by
     rw [Measure.ae_prod_iff_ae_ae hset]
-    exact ae_of_all _ fun v => by
+    exact ae_of_all _ fun v ↦ by
       filter_upwards [(volume : Measure (Vel 3)).ae_ne v] with w hw
       exact Ne.symm hw
   unfold CollisionKernel.collisionMeasure
   apply withDensity_congr_ae
   filter_upwards [Measure.ae_prod_iff_ae_ae (hset.preimage measurable_fst) |>.mpr
-    (hp.mono fun p hp => ae_of_all (sphereMeasure 3) fun _ => hp)] with x hx
+    (hp.mono fun p hp ↦ ae_of_all (sphereMeasure 3) fun _ ↦ hp)] with x hx
   unfold CollisionKernel.B
   rw [hkin _ (norm_pos_iff.mpr (sub_ne_zero.mpr hx)), hang]
 

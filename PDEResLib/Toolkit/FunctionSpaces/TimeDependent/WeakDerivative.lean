@@ -38,7 +38,7 @@ private lemma setIntegral_Ioo_eq_intervalIntegral {a b : ℝ} {F : ℝ → ℝ}
     (hF : ∀ t, t ∉ Ioo a b → F t = 0) : ∫ t in Ioo a b, F t = ∫ t in a..b, F t := by
   rcases le_or_gt a b with hab | hba
   · rw [intervalIntegral.integral_of_le hab, integral_Ioc_eq_integral_Ioo]
-  · have h0 : F = 0 := funext fun t => hF t (by simp [Ioo_eq_empty_of_le hba.le])
+  · have h0 : F = 0 := funext fun t ↦ hF t (by simp [Ioo_eq_empty_of_le hba.le])
     simp [h0]
 
 /-- **Weak derivatives on an interval, classically**: `h` is the weak derivative of `g` on
@@ -50,16 +50,16 @@ theorem hasWeakLineDeriv_Ioo_iff {a b : ℝ} {g h : ℝ → ℝ} :
         ∀ φ : ℝ → ℝ, ContDiff ℝ ∞ φ → HasCompactSupport φ → tsupport φ ⊆ Ioo a b →
           ∫ t in a..b, deriv φ t * g t = -∫ t in a..b, φ t * h t := by
   rw [hasWeakLineDeriv_iff]
-  refine and_congr_right' <| and_congr_right' <| forall_congr' fun φ =>
-    imp_congr_right fun _ => imp_congr_right fun _ => imp_congr_right fun hs => ?_
-  have hz : ∀ t, t ∉ Ioo a b → φ t = 0 := fun t ht =>
-    image_eq_zero_of_notMem_tsupport fun h => ht (hs h)
-  have hz' : ∀ t, t ∉ Ioo a b → deriv φ t = 0 := fun t ht =>
-    image_eq_zero_of_notMem_tsupport fun h => ht (hs (tsupport_deriv_subset h))
+  refine and_congr_right' <| and_congr_right' <| forall_congr' fun φ ↦
+    imp_congr_right fun _ ↦ imp_congr_right fun _ ↦ imp_congr_right fun hs ↦ ?_
+  have hz : ∀ t, t ∉ Ioo a b → φ t = 0 := fun t ht ↦
+    image_eq_zero_of_notMem_tsupport fun h ↦ ht (hs h)
+  have hz' : ∀ t, t ∉ Ioo a b → deriv φ t = 0 := fun t ht ↦
+    image_eq_zero_of_notMem_tsupport fun h ↦ ht (hs (tsupport_deriv_subset h))
   change ∫ t in Ioo a b, deriv φ t • g t = -∫ t in Ioo a b, φ t • h t ↔ _
   simp only [smul_eq_mul]
-  rw [setIntegral_Ioo_eq_intervalIntegral fun t ht => by rw [hz' t ht, zero_mul],
-    setIntegral_Ioo_eq_intervalIntegral fun t ht => by rw [hz t ht, zero_mul]]
+  rw [setIntegral_Ioo_eq_intervalIntegral fun t ht ↦ by rw [hz' t ht, zero_mul],
+    setIntegral_Ioo_eq_intervalIntegral fun t ht ↦ by rw [hz t ht, zero_mul]]
 
 /-- For `g, h ∈ L¹(a, b)`, the identity `∫_a^b φ' g = -∫_a^b φ h` for every `φ ∈ C^∞_c((a, b))`
 makes `h` the weak derivative of `g` on `(a, b)`. -/
@@ -80,7 +80,7 @@ private lemma exists_ae_eq_primitive {T : ℝ} (hT : 0 < T) {g h : ℝ → ℝ}
   exact ⟨c, by rwa [← Measure.restrict_congr_set Ioo_ae_eq_Ioc]⟩
 
 private lemma ac_primitive {T : ℝ} (hT : 0 < T) {h : ℝ → ℝ} (hh : IntegrableOn h (Ioc 0 T))
-    (c : ℝ) : AbsolutelyContinuousOnInterval (fun t => c + ∫ s in (0 : ℝ)..t, h s) 0 T :=
+    (c : ℝ) : AbsolutelyContinuousOnInterval (fun t ↦ c + ∫ s in (0 : ℝ)..t, h s) 0 T :=
   (contDiffOn_const (c := c) (n := 1)).absolutelyContinuousOnInterval.add
     (((intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2
       hh).absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc)
@@ -91,7 +91,7 @@ private lemma integral_deriv_mul_of_primitive {T : ℝ} (hT : 0 < T) {g h : ℝ 
     (hc : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)), g t = c + ∫ s in (0 : ℝ)..t, h s)
     {φ : ℝ → ℝ} (hφ : ContDiff ℝ 1 φ) (hφT : φ T = 0) :
     ∫ t in (0 : ℝ)..T, deriv φ t * g t = -(φ 0 * c) - ∫ t in (0 : ℝ)..T, φ t * h t := by
-  set C : ℝ → ℝ := fun t => c + ∫ s in (0 : ℝ)..t, h s with hC
+  set C : ℝ → ℝ := fun t ↦ c + ∫ s in (0 : ℝ)..t, h s with hC
   have hhI : IntervalIntegrable h volume 0 T :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 hh
   have hibp := (ac_primitive hT hh c).integral_mul_deriv_eq_deriv_mul
@@ -115,10 +115,10 @@ theorem integral_deriv_mul_of_weakDeriv_of_C1 {T : ℝ} (hT : 0 < T) {g h : ℝ 
     {φ : ℝ → ℝ} (hφ : ContDiff ℝ 1 φ) (hφs : tsupport φ ⊆ Ioo 0 T) :
     ∫ t in (0 : ℝ)..T, deriv φ t * g t = -∫ t in (0 : ℝ)..T, φ t * h t := by
   obtain ⟨c, hc⟩ := exists_ae_eq_primitive hT hh hgh
-  have hz : ∀ t, t ∉ Ioo 0 T → φ t = 0 := fun t ht =>
-    image_eq_zero_of_notMem_tsupport fun h => ht (hφs h)
-  rw [integral_deriv_mul_of_primitive hT hh hc hφ (hz T fun h => lt_irrefl T h.2),
-    hz 0 fun h => lt_irrefl 0 h.1]
+  have hz : ∀ t, t ∉ Ioo 0 T → φ t = 0 := fun t ht ↦
+    image_eq_zero_of_notMem_tsupport fun h ↦ ht (hφs h)
+  rw [integral_deriv_mul_of_primitive hT hh hc hφ (hz T fun h ↦ lt_irrefl T h.2),
+    hz 0 fun h ↦ lt_irrefl 0 h.1]
   ring
 
 /-- Integration by parts against a `C¹` test vanishing at `T`: the boundary term at `0` is given
@@ -132,7 +132,7 @@ theorem integral_deriv_mul_of_weakDeriv {T : ℝ} (hT : 0 < T) {g h : ℝ → �
   obtain ⟨c, hc⟩ := exists_ae_eq_primitive hT hh hgh
   have hcont := (ac_primitive hT hh c).continuousOn
   rw [uIcc_of_le hT.le] at hcont
-  have hae' : gc =ᵐ[volume.restrict (Icc 0 T)] fun t => c + ∫ s in (0 : ℝ)..t, h s := by
+  have hae' : gc =ᵐ[volume.restrict (Icc 0 T)] fun t ↦ c + ∫ s in (0 : ℝ)..t, h s := by
     rw [← Measure.restrict_congr_set Ioc_ae_eq_Icc]
     filter_upwards [hae, hc] with t h1 h2
     rw [h1, h2]
@@ -148,10 +148,10 @@ theorem hasWeakLineDeriv_Ioo_iff_C1 {T : ℝ} {g h : ℝ → ℝ} (hg : Integrab
     HasWeakLineDeriv volume ⟨Ioo 0 T, isOpen_Ioo⟩ g 1 h ↔
       ∀ φ : ℝ → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ → tsupport φ ⊆ Ioo 0 T →
         ∫ t in (0 : ℝ)..T, deriv φ t * g t = -∫ t in (0 : ℝ)..T, φ t * h t := by
-  refine ⟨fun hgh φ hφ _ hs => ?_, fun H => hasWeakLineDeriv_Ioo_of_integrableOn hg hh
-    fun φ hφ hc hs => H φ (hφ.of_le (by exact_mod_cast le_top)) hc hs⟩
+  refine ⟨fun hgh φ hφ _ hs ↦ ?_, fun H ↦ hasWeakLineDeriv_Ioo_of_integrableOn hg hh
+    fun φ hφ hc hs ↦ H φ (hφ.of_le (by exact_mod_cast le_top)) hc hs⟩
   rcases le_or_gt T 0 with hT | hT
-  · have hφ0 : φ = 0 := funext fun t => image_eq_zero_of_notMem_tsupport fun ht =>
+  · have hφ0 : φ = 0 := funext fun t ↦ image_eq_zero_of_notMem_tsupport fun ht ↦
       absurd ((hs ht).1.trans (hs ht).2) (not_lt.2 hT)
     subst hφ0
     simp
@@ -167,11 +167,11 @@ theorem hasWeakLineDeriv_dual_iff_C1 {V : Type*} [NormedAddCommGroup V] [NormedS
       ∀ v : V, ∀ φ : ℝ → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ → tsupport φ ⊆ Ioo 0 T →
         ∫ t in (0 : ℝ)..T, deriv φ t * f t v = -∫ t in (0 : ℝ)..T, φ t * g t v := by
   rw [TimeDependent.hasWeakLineDeriv_iff_forall_apply]
-  have hC1 := fun v => hasWeakLineDeriv_Ioo_iff_C1 (Integrable.apply_continuousLinearMap hf v)
+  have hC1 := fun v ↦ hasWeakLineDeriv_Ioo_iff_C1 (Integrable.apply_continuousLinearMap hf v)
     (Integrable.apply_continuousLinearMap hg v)
-  exact ⟨fun h v => (hC1 v).1 (h.2.2 v), fun h =>
+  exact ⟨fun h v ↦ (hC1 v).1 (h.2.2 v), fun h ↦
     ⟨(hf.mono_set Ioo_subset_Ioc_self).locallyIntegrableOn,
-      (hg.mono_set Ioo_subset_Ioc_self).locallyIntegrableOn, fun v => (hC1 v).2 (h v)⟩⟩
+      (hg.mono_set Ioo_subset_Ioc_self).locallyIntegrableOn, fun v ↦ (hC1 v).2 (h v)⟩⟩
 
 /-- **`C¹` tests, `H`-valued derivative of `ι ∘ u`**: for `u ∈ L¹(0, T; V)` and `w ∈ L¹(0, T; H)`,
 `w` is the weak derivative of `ι ∘ u` on `(0, T)` iff `∫₀ᵀ φ' ⟪ιu, ιv⟫ = -∫₀ᵀ φ ⟪w, ιv⟫` for every
@@ -180,14 +180,14 @@ theorem hasWeakLineDeriv_ι_iff_C1 {V H : Type*} [NormedAddCommGroup V] [NormedS
     [CompleteSpace V] [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
     (G : GelfandTriple V H) {T : ℝ} {u : ℝ → V} {w : ℝ → H} (hu : IntegrableOn u (Ioc 0 T))
     (hw : IntegrableOn w (Ioc 0 T)) :
-    HasWeakLineDeriv volume ⟨Ioo 0 T, isOpen_Ioo⟩ (fun t => G.ι (u t)) 1 w ↔
+    HasWeakLineDeriv volume ⟨Ioo 0 T, isOpen_Ioo⟩ (fun t ↦ G.ι (u t)) 1 w ↔
       ∀ v : V, ∀ φ : ℝ → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ → tsupport φ ⊆ Ioo 0 T →
         ∫ t in (0 : ℝ)..T, deriv φ t * ⟪G.ι (u t), G.ι v⟫ =
           -∫ t in (0 : ℝ)..T, φ t * ⟪w t, G.ι v⟫ := by
   rw [G.hasWeakLineDeriv_iff_j, hasWeakLineDeriv_dual_iff_C1
-    (f := fun t => G.j (G.ι (u t))) (G.jι.integrable_comp hu) (G.j.integrable_comp hw)]
-  have hιu : IntegrableOn (fun t => G.ι (u t)) (Ioc 0 T) := G.ι.integrable_comp hu
-  exact ⟨fun h => h.2.2, fun h => ⟨(hιu.mono_set Ioo_subset_Ioc_self).locallyIntegrableOn,
+    (f := fun t ↦ G.j (G.ι (u t))) (G.jι.integrable_comp hu) (G.j.integrable_comp hw)]
+  have hιu : IntegrableOn (fun t ↦ G.ι (u t)) (Ioc 0 T) := G.ι.integrable_comp hu
+  exact ⟨fun h ↦ h.2.2, fun h ↦ ⟨(hιu.mono_set Ioo_subset_Ioc_self).locallyIntegrableOn,
     (hw.mono_set Ioo_subset_Ioc_self).locallyIntegrableOn, h⟩⟩
 
 end PDEResLib

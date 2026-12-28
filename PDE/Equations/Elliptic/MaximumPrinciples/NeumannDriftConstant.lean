@@ -40,7 +40,7 @@ theorem const_of_subsolution_neumann_zero {U : Set E} (hU : IsOpen U)
       x₀ ∈ Metric.sphere y r ∧ ν x₀ = (1 / r) • (x₀ - y))
     {w : E → ℝ} (hcont : ContinuousOn w (closure U))
     (hdiff : ∀ x ∈ frontier U, DifferentiableAt ℝ w x) (hsmooth : ∀ x ∈ U, ContDiffAt ℝ 2 w x)
-    (hsub : ∀ x ∈ U, ellipticOp A b (fun _ => 0) w x ≤ 0)
+    (hsub : ∀ x ∈ U, ellipticOp A b (fun _ ↦ 0) w x ≤ 0)
     (hbc : ∀ x ∈ frontier U, fderiv ℝ w x (ν x) = 0) :
     ∃ C : ℝ, ∀ x ∈ closure U, w x = C := by
   by_cases hUne : U.Nonempty
@@ -53,7 +53,7 @@ theorem const_of_subsolution_neumann_zero {U : Set E} (hU : IsOpen U)
     by_cases hxmU : xm ∈ U
     · exact ⟨w xm, extend_const (w xm)
         (strong_max_principle hU hconn hA hAsymm hAbd hbM hcont hsmooth hsub hxmU
-          (fun x hx => hxm_max (subset_closure hx)))⟩
+          (fun x hx ↦ hxm_max (subset_closure hx)))⟩
     · have hxm_fr : xm ∈ frontier U := by
         refine ⟨hxm_mem, ?_⟩
         rwa [hU.interior_eq]
@@ -61,16 +61,16 @@ theorem const_of_subsolution_neumann_zero {U : Set E} (hU : IsOpen U)
       · obtain ⟨xi, hxi, hxi_eq⟩ := hc
         have hconst_U : ∀ x ∈ U, w x = w xi :=
           strong_max_principle hU hconn hA hAsymm hAbd hbM hcont hsmooth hsub hxi
-            (fun x hx => by rw [hxi_eq]; exact hxm_max (subset_closure hx))
+            (fun x hx ↦ by rw [hxi_eq]; exact hxm_max (subset_closure hx))
         exact ⟨w xm, extend_const (w xm)
-          (fun x hx => by rw [hconst_U x hx, hxi_eq])⟩
+          (fun x hx ↦ by rw [hconst_U x hx, hxi_eq])⟩
       · push Not at hc
-        have hstrict_U : ∀ x ∈ U, w x < w xm := fun x hx =>
+        have hstrict_U : ∀ x ∈ U, w x < w xm := fun x hx ↦
           lt_of_le_of_ne (hxm_max (subset_closure hx)) (hc x hx)
         obtain ⟨y, r, hr, hball, hx₀_sphere, hnu⟩ := hsphere xm hxm_fr
         obtain ⟨κ, hκ_pos, hκ_evt⟩ := hopf_boundary_point hU hA hAsymm hAbd hbM
           hcont hsmooth hsub hr hball hx₀_sphere hxm_mem
-          (fun x hx => hstrict_U x (hball hx))
+          (fun x hx ↦ hstrict_U x (hball hx))
         exfalso
         have hdiff_xm : DifferentiableAt ℝ w xm := hdiff xm hxm_fr
         have hdir_zero : fderiv ℝ w xm (y - xm) = 0 := by
@@ -79,9 +79,9 @@ theorem const_of_subsolution_neumann_zero {U : Set E} (hU : IsOpen U)
             have : -r * (1 / r) = -1 := by field_simp
             rw [this, neg_one_smul, neg_sub]
           rw [hveq, map_smul, hbc xm hxm_fr, smul_zero]
-        have hder : HasDerivAt (fun s : ℝ => w (xm + s • (y - xm)))
+        have hder : HasDerivAt (fun s : ℝ ↦ w (xm + s • (y - xm)))
             (fderiv ℝ w xm (y - xm)) 0 := by
-          have hline : HasDerivAt (fun s : ℝ => xm + s • (y - xm)) (y - xm) 0 := by
+          have hline : HasDerivAt (fun s : ℝ ↦ xm + s • (y - xm)) (y - xm) 0 := by
             have := (hasDerivAt_const 0 xm).add
               ((hasDerivAt_id (0 : ℝ)).smul_const (y - xm))
             simp only [zero_add, one_smul] at this; exact this
@@ -97,7 +97,7 @@ theorem const_of_subsolution_neumann_zero {U : Set E} (hU : IsOpen U)
             w xm - w (xm + s • (y - xm)) ≤ κ / 2 * s := by
           have hbd : ∀ᶠ s in nhds (0 : ℝ),
               |w (xm + s • (y - xm)) - w xm| ≤ κ / 2 * |s| :=
-            (hiso.def (by linarith : (0 : ℝ) < κ / 2)).mono fun s hs => by
+            (hiso.def (by linarith : (0 : ℝ) < κ / 2)).mono fun s hs ↦ by
               simp only [Real.norm_eq_abs] at hs; exact hs
           filter_upwards [hbd.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin]
             with s hs hs_pos
@@ -110,7 +110,7 @@ theorem const_of_subsolution_neumann_zero {U : Set E} (hU : IsOpen U)
           (inferInstance : Filter.NeBot (nhdsWithin (0 : ℝ) (Set.Ioi 0))).ne])
   · rw [Set.not_nonempty_iff_eq_empty] at hUne
     subst hUne
-    exact ⟨0, fun x hx => absurd hx (by simp)⟩
+    exact ⟨0, fun x hx ↦ absurd hx (by simp)⟩
 
 /-! ### The drift operator `Δu + a·∇u` in the elliptic layer -/
 
@@ -126,16 +126,16 @@ theorem fderiv_apply_eq_sum (u : E → ℝ) (x v : E) :
     simpa [EuclideanSpace.basisFun_repr, EuclideanSpace.basisFun_apply] using h
   conv_lhs => rw [← hv]
   rw [map_sum]
-  exact Finset.sum_congr rfl fun i _ => by rw [map_smul, smul_eq_mul]
+  exact Finset.sum_congr rfl fun i _ ↦ by rw [map_smul, smul_eq_mul]
 
 /-- **Bridge**: `ellipticOp 1 (−a) 0 u x = −(Δu(x) + ⟪a(x), ∇u(x)⟫)` at a `C²` point. -/
 theorem ellipticOp_one_drift_eq {u : E → ℝ} {x : E} (hu : ContDiffAt ℝ 2 u x) (a : E → E) :
-    ellipticOp (fun _ => (1 : Matrix (Fin n) (Fin n) ℝ)) (fun y i => -(a y) i) (fun _ => 0) u x
+    ellipticOp (fun _ ↦ (1 : Matrix (Fin n) (Fin n) ℝ)) (fun y i ↦ -(a y) i) (fun _ ↦ 0) u x
       = -(Δ u x + ⟪a x, gradient u x⟫) := by
   have h0 := ellipticOp_identity_eq_neg_laplacian hu
-  have hsplit : ellipticOp (fun _ => (1 : Matrix (Fin n) (Fin n) ℝ)) (fun y i => -(a y) i)
-      (fun _ => 0) u x
-      = ellipticOp (fun _ => (1 : Matrix (Fin n) (Fin n) ℝ)) (fun _ _ => 0) (fun _ => 0) u x
+  have hsplit : ellipticOp (fun _ ↦ (1 : Matrix (Fin n) (Fin n) ℝ)) (fun y i ↦ -(a y) i)
+      (fun _ ↦ 0) u x
+      = ellipticOp (fun _ ↦ (1 : Matrix (Fin n) (Fin n) ℝ)) (fun _ _ ↦ 0) (fun _ ↦ 0) u x
         + ∑ i, -(a x) i * fderiv ℝ u x (EuclideanSpace.single i 1) := by
     simp only [ellipticOp, zero_mul, Finset.sum_const_zero, add_zero]
   rw [hsplit, h0, Basics.laplacian_eq_mathlib, real_inner_comm, inner_gradient_eq_fderiv,
@@ -143,7 +143,7 @@ theorem ellipticOp_one_drift_eq {u : E → ℝ} {x : E} (hu : ContDiffAt ℝ 2 u
   have : ∑ i, -(a x) i * fderiv ℝ u x (EuclideanSpace.single i 1)
       = -∑ i, (a x) i * fderiv ℝ u x (EuclideanSpace.single i 1) := by
     rw [← Finset.sum_neg_distrib]
-    exact Finset.sum_congr rfl fun i _ => by ring
+    exact Finset.sum_congr rfl fun i _ ↦ by ring
   rw [this]; ring
 
 /-- Coordinates are bounded by the norm: `|vᵢ| ≤ ‖v‖`. -/
@@ -170,31 +170,31 @@ theorem neumann_drift_const_of_nonneg {U : Set E} (hU : IsOpen U)
   have hUsub : U ⊆ O := subset_closure.trans hUO
   -- regularity of `u`
   have hcont : ContinuousOn u (closure U) := hu.continuousOn.mono hUO
-  have hsmooth : ∀ x ∈ U, ContDiffAt ℝ 2 u x := fun x hx =>
+  have hsmooth : ∀ x ∈ U, ContDiffAt ℝ 2 u x := fun x hx ↦
     hu.contDiffAt (hO.mem_nhds (hUsub hx))
-  have hdiff : ∀ x ∈ frontier U, DifferentiableAt ℝ u x := fun x hx =>
+  have hdiff : ∀ x ∈ frontier U, DifferentiableAt ℝ u x := fun x hx ↦
     (hu.contDiffAt (hO.mem_nhds (hUO (frontier_subset_closure hx)))).differentiableAt
       (by norm_num)
   -- the drift is bounded on `Ū`
   obtain ⟨M, hM⟩ := hb.isCompact_closure.exists_bound_of_continuousOn ha
-  set bdrift : E → Fin n → ℝ := fun y i => -(a y) i with hbdrift
-  have hbM : ∀ x ∈ U, ∀ i, |bdrift x i| ≤ M := fun x hx i => by
+  set bdrift : E → Fin n → ℝ := fun y i ↦ -(a y) i with hbdrift
+  have hbM : ∀ x ∈ U, ∀ i, |bdrift x i| ≤ M := fun x hx i ↦ by
     simp only [hbdrift, abs_neg]
     exact (abs_coord_le_norm (a x) i).trans (hM x (subset_closure hx))
   -- the identity coefficient matrix
-  have hA : IsUniformlyElliptic (fun _ => (1 : Matrix (Fin n) (Fin n) ℝ)) U 1 := by
-    refine ⟨one_pos, fun x _ ξ => ?_⟩
+  have hA : IsUniformlyElliptic (fun _ ↦ (1 : Matrix (Fin n) (Fin n) ℝ)) U 1 := by
+    refine ⟨one_pos, fun x _ ξ ↦ ?_⟩
     simp only [one_mul, Matrix.one_mulVec]
     exact le_of_eq (by simp [dotProduct, sq])
-  have hAsymm : ∀ x ∈ U, ((1 : Matrix (Fin n) (Fin n) ℝ)).IsSymm := fun _ _ => Matrix.isSymm_one
+  have hAsymm : ∀ x ∈ U, ((1 : Matrix (Fin n) (Fin n) ℝ)).IsSymm := fun _ _ ↦ Matrix.isSymm_one
   have hAbd : ∀ x ∈ U, ∀ i j, |(1 : Matrix (Fin n) (Fin n) ℝ) i j| ≤ 1 := by
     intro _ _ i j; simp [Matrix.one_apply]; split_ifs <;> norm_num
   -- `u` is a subsolution
-  have hsub : ∀ x ∈ U, ellipticOp (fun _ => (1 : Matrix (Fin n) (Fin n) ℝ)) bdrift (fun _ => 0)
-      u x ≤ 0 := fun x hx => by
+  have hsub : ∀ x ∈ U, ellipticOp (fun _ ↦ (1 : Matrix (Fin n) (Fin n) ℝ)) bdrift (fun _ ↦ 0)
+      u x ≤ 0 := fun x hx ↦ by
     rw [hbdrift, ellipticOp_one_drift_eq (hsmooth x hx), hpde x hx]
     linarith [hf x (subset_closure hx)]
-  have hbc' : ∀ x ∈ frontier U, fderiv ℝ u x (ν x) = 0 := fun x hx => by
+  have hbc' : ∀ x ∈ frontier U, fderiv ℝ u x (ν x) = 0 := fun x hx ↦ by
     rw [← inner_gradient_eq_fderiv]; exact hbc x hx
   obtain ⟨C, hC⟩ := const_of_subsolution_neumann_zero hU hb hconn hA hAsymm hAbd hbM hsphere
     hcont hdiff hsmooth hsub hbc'
@@ -202,7 +202,7 @@ theorem neumann_drift_const_of_nonneg {U : Set E} (hU : IsOpen U)
   -- `f = 0` on `U` since `u` is locally constant there, then on `Ū` by continuity
   have hfU : ∀ x ∈ U, f x = 0 := by
     intro x hx
-    have hev : u =ᶠ[𝓝 x] fun _ => C := by
+    have hev : u =ᶠ[𝓝 x] fun _ ↦ C := by
       filter_upwards [hU.mem_nhds hx] with y hy
       exact hC y (subset_closure hy)
     have hΔ : Δ u x = 0 := by

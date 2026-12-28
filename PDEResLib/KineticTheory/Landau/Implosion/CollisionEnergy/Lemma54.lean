@@ -35,31 +35,31 @@ theorem norm_field_le {B : Vel 3 → Vel 3 → Vel 3}
   rw [hlin]
   refine (norm_sum_le _ _).trans ?_
   calc ∑ k, ‖⟪𝔟 k, ξ⟫ • B V (𝔟 k)‖ ≤ ∑ _k : Fin 3, ‖ξ‖ * Ka := by
-        refine Finset.sum_le_sum fun k _ => ?_
+        refine Finset.sum_le_sum fun k _ ↦ ?_
         rw [norm_smul, Real.norm_eq_abs]
         exact mul_le_mul (abs_inner_basis_le k ξ) (hKa k) (norm_nonneg _) (norm_nonneg _)
     _ = _ := by simp
 
 /-- If `φ` is differentiable at `V` and `Y` is differentiable at `V`, then the norm of `fderiv ℝ
-(fun x => φ x • Y x) V` is bounded above by `|φ V| * ‖fderiv ℝ Y V‖ + ‖fderiv ℝ φ V‖ * ‖Y V‖`. -/
+(fun x ↦ φ x • Y x) V` is bounded above by `|φ V| * ‖fderiv ℝ Y V‖ + ‖fderiv ℝ φ V‖ * ‖Y V‖`. -/
 theorem norm_fderiv_smul_le {φ : Vel 3 → ℝ} {Y : Vel 3 → Vel 3} {V : Vel 3}
     (hφ : DifferentiableAt ℝ φ V) (hY : DifferentiableAt ℝ Y V) :
-    ‖fderiv ℝ (fun x => φ x • Y x) V‖ ≤ |φ V| * ‖fderiv ℝ Y V‖ + ‖fderiv ℝ φ V‖ * ‖Y V‖ := by
-  have h : fderiv ℝ (fun x => φ x • Y x) V =
+    ‖fderiv ℝ (fun x ↦ φ x • Y x) V‖ ≤ |φ V| * ‖fderiv ℝ Y V‖ + ‖fderiv ℝ φ V‖ * ‖Y V‖ := by
+  have h : fderiv ℝ (fun x ↦ φ x • Y x) V =
       φ V • fderiv ℝ Y V + (fderiv ℝ φ V).smulRight (Y V) :=
     (hφ.hasFDerivAt.smul hY.hasFDerivAt).fderiv
   rw [h]
   refine (norm_add_le _ _).trans ?_
   rw [norm_smul, ContinuousLinearMap.norm_smulRight_apply, Real.norm_eq_abs]
 
-/-- If `0 ≤ p`, then the map `fun V => (1 + ‖V‖) ^ p` has at most polynomial growth in velocity.
+/-- If `0 ≤ p`, then the map `fun V ↦ (1 + ‖V‖) ^ p` has at most polynomial growth in velocity.
 -/
-theorem polyBd_weight {p : ℝ} (hp : 0 ≤ p) : PolyBd fun V => (1 + ‖V‖) ^ p :=
-  ⟨1, p, hp, fun V => by rw [abs_of_pos (by positivity), one_mul]⟩
+theorem polyBd_weight {p : ℝ} (hp : 0 ≤ p) : PolyBd fun V ↦ (1 + ‖V‖) ^ p :=
+  ⟨1, p, hp, fun V ↦ by rw [abs_of_pos (by positivity), one_mul]⟩
 
-/-- The map `fun V => ‖ringV c u V‖` has at most polynomial growth in velocity. -/
-theorem polyBd_ringV (c : ℝ) (u : Vel 3) : PolyBd fun V => ‖ringV c u V‖ := by
-  refine ⟨|c⁻¹| * (1 + ‖u‖), 1, zero_le_one, fun V => ?_⟩
+/-- The map `fun V ↦ ‖ringV c u V‖` has at most polynomial growth in velocity. -/
+theorem polyBd_ringV (c : ℝ) (u : Vel 3) : PolyBd fun V ↦ ‖ringV c u V‖ := by
+  refine ⟨|c⁻¹| * (1 + ‖u‖), 1, zero_le_one, fun V ↦ ?_⟩
   rw [abs_norm, ringV, norm_smul, Real.norm_eq_abs, Real.rpow_one, mul_assoc]
   refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
   calc ‖V - u‖ ≤ ‖V‖ + ‖u‖ := norm_sub_le _ _
@@ -68,7 +68,7 @@ theorem polyBd_ringV (c : ℝ) (u : Vel 3) : PolyBd fun V => ‖ringV c u V‖ :
 /-- If `g` is a Schwartz function, then the gradient of `g` is continuously differentiable. -/
 theorem contDiff_gradient_schwartz {g : Vel 3 → ℝ} (hg : IsSchwartzFn g) :
     ContDiff ℝ 1 (gradient g) := by
-  have e : gradient g = fun x => (InnerProductSpace.toDual ℝ (Vel 3)).symm (fderiv ℝ g x) := rfl
+  have e : gradient g = fun x ↦ (InnerProductSpace.toDual ℝ (Vel 3)).symm (fderiv ℝ g x) := rfl
   rw [e]
   exact (InnerProductSpace.toDual ℝ (Vel 3)).symm.toContinuousLinearEquiv.contDiff.comp
     ((schwartzFn_contDiff hg (n := 2)).fderiv_right (by norm_num))
@@ -76,46 +76,46 @@ theorem contDiff_gradient_schwartz {g : Vel 3 → ℝ} (hg : IsSchwartzFn g) :
 /-- If `Φ` has at most polynomial growth in velocity and `∀ V, |Ψ V| ≤ Φ V`, then `Ψ` has at most
 polynomial growth in velocity. -/
 theorem PolyBd.of_le' {Φ Ψ : Vel 3 → ℝ} (hΦ : PolyBd Φ) (h : ∀ V, |Ψ V| ≤ Φ V) : PolyBd Ψ :=
-  hΦ.of_le fun V => (h V).trans (le_abs_self _)
+  hΦ.of_le fun V ↦ (h V).trans (le_abs_self _)
 
 /-- Regularity of the fields `A∇φ`, `φ b`, `φ A V̊` entering the integrations by parts. -/
 theorem fields_regular (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) {f φ : Vel 3 → ℝ}
     (hf : IsSchwartzFn f) (hφ : IsSchwartzFn φ) :
-    (ContDiff ℝ 1 (fun V => Aloc γ c u f V (gradient φ V)) ∧
-      PolyBd (fun V => ‖Aloc γ c u f V (gradient φ V)‖) ∧
-      PolyBd (fun V => ‖fderiv ℝ (fun V => Aloc γ c u f V (gradient φ V)) V‖)) ∧
-    (ContDiff ℝ 1 (fun V => φ V • bloc γ c u f V) ∧
-      PolyBd (fun V => ‖φ V • bloc γ c u f V‖) ∧
-      PolyBd (fun V => ‖fderiv ℝ (fun V => φ V • bloc γ c u f V) V‖)) ∧
-    (ContDiff ℝ 1 (fun V => φ V • Aloc γ c u f V (ringV c u V)) ∧
-      PolyBd (fun V => ‖φ V • Aloc γ c u f V (ringV c u V)‖) ∧
-      PolyBd (fun V => ‖fderiv ℝ (fun V => φ V • Aloc γ c u f V (ringV c u V)) V‖)) := by
+    (ContDiff ℝ 1 (fun V ↦ Aloc γ c u f V (gradient φ V)) ∧
+      PolyBd (fun V ↦ ‖Aloc γ c u f V (gradient φ V)‖) ∧
+      PolyBd (fun V ↦ ‖fderiv ℝ (fun V ↦ Aloc γ c u f V (gradient φ V)) V‖)) ∧
+    (ContDiff ℝ 1 (fun V ↦ φ V • bloc γ c u f V) ∧
+      PolyBd (fun V ↦ ‖φ V • bloc γ c u f V‖) ∧
+      PolyBd (fun V ↦ ‖fderiv ℝ (fun V ↦ φ V • bloc γ c u f V) V‖)) ∧
+    (ContDiff ℝ 1 (fun V ↦ φ V • Aloc γ c u f V (ringV c u V)) ∧
+      PolyBd (fun V ↦ ‖φ V • Aloc γ c u f V (ringV c u V)‖) ∧
+      PolyBd (fun V ↦ ‖fderiv ℝ (fun V ↦ φ V • Aloc γ c u f V (ringV c u V)) V‖)) := by
   have hγ' : -1 < γ := by linarith
   have hF := isSchwartzFn_sqrtM1loc_mul hc u hf
   obtain ⟨hFm, hFi, -⟩ := sqrtM1_regular (γ := γ) hc u hf
   obtain ⟨hFi', hFg⟩ := schwartzFn_integrable_weight hF (γ + 2)
-  have hFC : ContDiff ℝ 1 (fun W => √(M1loc c u W) * f W) := schwartzFn_contDiff hF
+  have hFC : ContDiff ℝ 1 (fun W ↦ √(M1loc c u W) * f W) := schwartzFn_contDiff hF
   obtain ⟨K, hK0, hK⟩ := coeff_poly hγ hF
   have hφC : ContDiff ℝ 1 φ := schwartzFn_contDiff hφ
   have hφd := hφC.differentiable one_ne_zero
   obtain ⟨B0, hB0⟩ := (rapidDecay_of_schwartz hφ).bdd
   obtain ⟨B1, hB1⟩ := (rapidDecay_gradient hφ).bdd
   obtain ⟨B2, hB2⟩ := (rapidDecay_fderiv_gradient hφ).bdd
-  have hB1' : ∀ V, ‖gradient φ V‖ ≤ B1 := fun V => by simpa using hB1 V
-  have hB2' : ∀ V, ‖fderiv ℝ (gradient φ) V‖ ≤ B2 := fun V => by simpa using hB2 V
-  have hDφ : ∀ V, ‖fderiv ℝ φ V‖ ≤ B1 := fun V => by rw [← norm_gradient_eq]; exact hB1' V
+  have hB1' : ∀ V, ‖gradient φ V‖ ≤ B1 := fun V ↦ by simpa using hB1 V
+  have hB2' : ∀ V, ‖fderiv ℝ (gradient φ) V‖ ≤ B2 := fun V ↦ by simpa using hB2 V
+  have hDφ : ∀ V, ‖fderiv ℝ φ V‖ ≤ B1 := fun V ↦ by rw [← norm_gradient_eq]; exact hB1' V
   have hlin : ∀ V ξ, Aloc γ c u f V ξ = ∑ k, ⟪𝔟 k, ξ⟫ • Aloc γ c u f V (𝔟 k) :=
-    fun V ξ => diffMatrix_eq_sum_basis hγ' hFm hFi V ξ
-  have hAd : ∀ k, ContDiff ℝ 1 fun V => Aloc γ c u f V (𝔟 k) := fun k =>
+    fun V ξ ↦ diffMatrix_eq_sum_basis hγ' hFm hFi V ξ
+  have hAd : ∀ k, ContDiff ℝ 1 fun V ↦ Aloc γ c u f V (𝔟 k) := fun k ↦
     contDiff_diffMatrix hγ' hFm hFi _
-  set P : Vel 3 → ℝ := fun V => (1 + ‖V‖) ^ (γ + 2)
+  set P : Vel 3 → ℝ := fun V ↦ (1 + ‖V‖) ^ (γ + 2)
   have hP : PolyBd P := polyBd_weight (by linarith)
-  have hP0 : ∀ V, 0 ≤ P V := fun V => by positivity
-  have hKA : ∀ V k, ‖Aloc γ c u f V (𝔟 k)‖ ≤ K * P V := fun V k => (hK V).1 k
-  have hKD : ∀ V k, ‖fderiv ℝ (fun V' => Aloc γ c u f V' (𝔟 k)) V‖ ≤ K * P V :=
-    fun V k => (hK V).2.1 k
-  have hKb : ∀ V, ‖bloc γ c u f V‖ ≤ K * P V := fun V => (hK V).2.2.1
-  have hKDb : ∀ V, ‖fderiv ℝ (bloc γ c u f) V‖ ≤ K * P V := fun V => (hK V).2.2.2
+  have hP0 : ∀ V, 0 ≤ P V := fun V ↦ by positivity
+  have hKA : ∀ V k, ‖Aloc γ c u f V (𝔟 k)‖ ≤ K * P V := fun V k ↦ (hK V).1 k
+  have hKD : ∀ V k, ‖fderiv ℝ (fun V' ↦ Aloc γ c u f V' (𝔟 k)) V‖ ≤ K * P V :=
+    fun V k ↦ (hK V).2.1 k
+  have hKb : ∀ V, ‖bloc γ c u f V‖ ≤ K * P V := fun V ↦ (hK V).2.2.1
+  have hKDb : ∀ V, ‖fderiv ℝ (bloc γ c u f) V‖ ≤ K * P V := fun V ↦ (hK V).2.2.2
   have hbC : ContDiff ℝ 1 (bloc γ c u f) :=
     contDiff_drift hγ' (hFC.differentiable one_ne_zero) hFi' hFg
   have hR := polyBd_ringV c u
@@ -124,33 +124,33 @@ theorem fields_regular (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) {f φ
   have hB2n : 0 ≤ B2 := (norm_nonneg _).trans (hB2' 0)
   have hB0n : 0 ≤ B0 := (abs_nonneg _).trans (hB0 0)
   -- the field `A ∇φ`
-  have hC0 : ContDiff ℝ 1 fun V => Aloc γ c u f V (gradient φ V) :=
+  have hC0 : ContDiff ℝ 1 fun V ↦ Aloc γ c u f V (gradient φ V) :=
     contDiff_diffMatrix_field hγ' hFm hFi (contDiff_gradient_schwartz hφ)
   -- the field `A V̊`
-  have hCr : ContDiff ℝ 1 fun V => Aloc γ c u f V (ringV c u V) :=
+  have hCr : ContDiff ℝ 1 fun V ↦ Aloc γ c u f V (ringV c u V) :=
     contDiff_diffMatrix_field hγ' hFm hFi hrC
   have hAr : ∀ V, ‖Aloc γ c u f V (ringV c u V)‖ ≤ 3 * (‖ringV c u V‖ * (K * P V)) :=
-    fun V => norm_field_le hlin (hKA V) _
-  have hDAr : ∀ V, ‖fderiv ℝ (fun V => Aloc γ c u f V (ringV c u V)) V‖ ≤
+    fun V ↦ norm_field_le hlin (hKA V) _
+  have hDAr : ∀ V, ‖fderiv ℝ (fun V ↦ Aloc γ c u f V (ringV c u V)) V‖ ≤
       3 * (c⁻¹ * (K * P V) + ‖ringV c u V‖ * (K * P V)) := by
     intro V
     have h := (norm_fderiv_field_le hlin (hrC.differentiable one_ne_zero V)
-      (fun k => (hAd k).differentiable one_ne_zero V) (hKA V) (hKD V)).2
+      (fun k ↦ (hAd k).differentiable one_ne_zero V) (hKA V) (hKD V)).2
     refine h.trans ?_
     have := norm_fderiv_ringV_le hc u V
     have := hP0 V
     gcongr
   refine ⟨⟨hC0, ?_, ?_⟩, ⟨hφC.smul hbC, ?_, ?_⟩, ⟨hφC.smul hCr, ?_, ?_⟩⟩
-  · refine (((PolyBd.const (3 * B1 * K)).mul hP)).of_le' fun V => ?_
+  · refine (((PolyBd.const (3 * B1 * K)).mul hP)).of_le' fun V ↦ ?_
     rw [abs_norm]
     refine (norm_field_le hlin (hKA V) _).trans ?_
     have := hP0 V
     calc 3 * (‖gradient φ V‖ * (K * P V)) ≤ 3 * (B1 * (K * P V)) := by gcongr; exact hB1' V
       _ = _ := by ring
-  · refine (((PolyBd.const (3 * (B2 + B1) * K)).mul hP)).of_le' fun V => ?_
+  · refine (((PolyBd.const (3 * (B2 + B1) * K)).mul hP)).of_le' fun V ↦ ?_
     rw [abs_norm]
     have h := (norm_fderiv_field_le hlin ((contDiff_gradient_schwartz hφ).differentiable
-      one_ne_zero V) (fun k => (hAd k).differentiable one_ne_zero V) (hKA V) (hKD V)).2
+      one_ne_zero V) (fun k ↦ (hAd k).differentiable one_ne_zero V) (hKA V) (hKD V)).2
     refine h.trans ?_
     have := hP0 V
     have h1 := hB1' V
@@ -158,12 +158,12 @@ theorem fields_regular (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) {f φ
     calc 3 * (‖fderiv ℝ (gradient φ) V‖ * (K * P V) + ‖gradient φ V‖ * (K * P V))
         ≤ 3 * (B2 * (K * P V) + B1 * (K * P V)) := by gcongr
       _ = _ := by ring
-  · refine (((PolyBd.const (B0 * K)).mul hP)).of_le' fun V => ?_
+  · refine (((PolyBd.const (B0 * K)).mul hP)).of_le' fun V ↦ ?_
     rw [abs_norm, norm_smul, Real.norm_eq_abs]
     calc |φ V| * ‖bloc γ c u f V‖ ≤ B0 * (K * P V) :=
           mul_le_mul (hB0 V) (hKb V) (norm_nonneg _) hB0n
       _ = _ := by ring
-  · refine (((PolyBd.const ((B0 + B1) * K)).mul hP)).of_le' fun V => ?_
+  · refine (((PolyBd.const ((B0 + B1) * K)).mul hP)).of_le' fun V ↦ ?_
     rw [abs_norm]
     refine (norm_fderiv_smul_le (hφd V) (hbC.differentiable one_ne_zero V)).trans ?_
     have := hP0 V
@@ -172,7 +172,7 @@ theorem fields_regular (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) {f φ
           add_le_add (mul_le_mul (hB0 V) (hKDb V) (norm_nonneg _) hB0n)
             (mul_le_mul (hDφ V) (hKb V) (norm_nonneg _) hB1n)
       _ = _ := by ring
-  · refine ((((PolyBd.const (3 * B0 * K)).mul hR).mul hP)).of_le' fun V => ?_
+  · refine ((((PolyBd.const (3 * B0 * K)).mul hR).mul hP)).of_le' fun V ↦ ?_
     rw [abs_norm, norm_smul, Real.norm_eq_abs]
     have := hP0 V
     calc |φ V| * ‖Aloc γ c u f V (ringV c u V)‖
@@ -180,7 +180,7 @@ theorem fields_regular (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) {f φ
           mul_le_mul (hB0 V) (hAr V) (norm_nonneg _) hB0n
       _ = 3 * B0 * K * ‖ringV c u V‖ * P V := by ring
   · refine ((((PolyBd.const (3 * (B0 * c⁻¹ * K + B1 * 3 * K))).mul hP).add
-      (((PolyBd.const (3 * (B0 + B1) * K)).mul hR).mul hP))).of_le' fun V => ?_
+      (((PolyBd.const (3 * (B0 + B1) * K)).mul hR).mul hP))).of_le' fun V ↦ ?_
     rw [abs_norm]
     refine (norm_fderiv_smul_le (hφd V) (hCr.differentiable one_ne_zero V)).trans ?_
     have := hP0 V
@@ -208,16 +208,16 @@ theorem abs_integral_le_sqrt {I P Q : Vel 3 → ℝ} (hIm : AEStronglyMeasurable
         K / 2 * (t * a - b) ^ 2 / t := by field_simp; ring
     rw [e]; positivity
   have hI : Integrable I := by
-    refine ((hP.add hQ).const_mul K).mono' hIm (Filter.Eventually.of_forall fun V => ?_)
+    refine ((hP.add hQ).const_mul K).mono' hIm (Filter.Eventually.of_forall fun V ↦ ?_)
     rw [Real.norm_eq_abs]
     have := hpt 1 one_pos V
     simp only [Pi.add_apply]
     nlinarith [mul_nonneg hK (hP0 V), mul_nonneg hK (hQ0 V)]
   have key : ∀ t > 0, |∫ V, I V| ≤ t * (K / 2 * ∫ V, P V) + K / 2 * (∫ V, Q V) / t := by
     intro t ht
-    have hR : Integrable fun V => t * (K / 2) * P V + K / 2 / t * Q V :=
+    have hR : Integrable fun V ↦ t * (K / 2) * P V + K / 2 / t * Q V :=
       (hP.const_mul _).add (hQ.const_mul _)
-    have := integral_mono hI.abs hR fun V => hpt t ht V
+    have := integral_mono hI.abs hR fun V ↦ hpt t ht V
     rw [integral_add (hP.const_mul _) (hQ.const_mul _), integral_const_mul,
       integral_const_mul] at this
     calc |∫ V, I V| ≤ ∫ V, |I V| := abs_integral_le_integral_abs
@@ -250,12 +250,12 @@ theorem sigmaForm_le_loc {c : ℝ} (hc : 0 < c) (u V ξ : Vel 3) :
   nlinarith [mul_le_mul_of_nonneg_right h1 (sq_nonneg ⟪ξ, unitDir 0 (ringV c u V)⟫),
     bracket_rpow_pos (ringV c u V) (γ + 2)]
 
-/-- If `0 < c` and `0 ≤ p`, then the map `fun V => bracket (ringV c u V) ^ p` has at most
+/-- If `0 < c` and `0 ≤ p`, then the map `fun V ↦ bracket (ringV c u V) ^ p` has at most
 polynomial growth in velocity. -/
 theorem polyBd_bracket_ringV {c : ℝ} (hc : 0 < c) (u : Vel 3) {p : ℝ} (hp : 0 ≤ p) :
-    PolyBd fun V => bracket (ringV c u V) ^ p := by
+    PolyBd fun V ↦ bracket (ringV c u V) ^ p := by
   set L : ℝ := 1 + c⁻¹ * (1 + ‖u‖)
-  refine ⟨L ^ p, p, hp, fun V => ?_⟩
+  refine ⟨L ^ p, p, hp, fun V ↦ ?_⟩
   rw [abs_of_pos (bracket_rpow_pos _ _), ← Real.mul_rpow (by positivity) (by positivity)]
   refine Real.rpow_le_rpow (bracket_pos _).le ?_ hp
   refine (bracket_le_one_add _).trans ?_
@@ -266,28 +266,28 @@ theorem polyBd_bracket_ringV {c : ℝ} (hc : 0 < c) (u : Vel 3) {p : ℝ} (hp : 
     mul_nonneg hci.le (mul_nonneg (norm_nonneg u) (norm_nonneg V)),
     mul_nonneg hci.le (norm_nonneg V)]
 
-/-- If `X` is measurable, then the map `fun V => sigmaForm γ c u V (X V)` is measurable. -/
+/-- If `X` is measurable, then the map `fun V ↦ sigmaForm γ c u V (X V)` is measurable. -/
 theorem measurable_sigmaForm_loc (c : ℝ) (u : Vel 3) {X : Vel 3 → Vel 3} (hX : Measurable X) :
-    Measurable fun V => sigmaForm γ c u V (X V) := by
-  have : Measurable fun W : Vel 3 => bracket W := continuous_bracket.measurable
+    Measurable fun V ↦ sigmaForm γ c u V (X V) := by
+  have : Measurable fun W : Vel 3 ↦ bracket W := continuous_bracket.measurable
   simp only [sigmaForm, perpProj, ringV]
   fun_prop
 
-/-- The map `fun V => bracket (ringV c u V) ^ p` is continuous. -/
+/-- The map `fun V ↦ bracket (ringV c u V) ^ p` is continuous. -/
 theorem continuous_bracket_ringV (c : ℝ) (u : Vel 3) (p : ℝ) :
-    Continuous fun V => bracket (ringV c u V) ^ p := by
-  have : Continuous fun V => ringV c u V := by unfold ringV; fun_prop
-  exact (continuous_bracket.comp this).rpow_const fun V => Or.inl (bracket_pos _).ne'
+    Continuous fun V ↦ bracket (ringV c u V) ^ p := by
+  have : Continuous fun V ↦ ringV c u V := by unfold ringV; fun_prop
+  exact (continuous_bracket.comp this).rpow_const fun V ↦ Or.inl (bracket_pos _).ne'
 
-/-- The map `fun V => LamLoc γ c u V` is continuous. -/
-theorem continuous_LamLoc (c : ℝ) (u : Vel 3) : Continuous fun V => LamLoc γ c u V :=
+/-- The map `fun V ↦ LamLoc γ c u V` is continuous. -/
+theorem continuous_LamLoc (c : ℝ) (u : Vel 3) : Continuous fun V ↦ LamLoc γ c u V :=
   continuous_const.mul (continuous_bracket_ringV c u _)
 
 /-- Integrability of `Λ g²` and `⟨∇g, Σ∇g⟩` for Schwartz `g`. -/
 theorem integrable_local (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) {g : Vel 3 → ℝ}
     (hg : IsSchwartzFn g) :
-    Integrable (fun V => LamLoc γ c u V * g V ^ 2) ∧
-      Integrable (fun V => sigmaForm γ c u V (gradient g V)) := by
+    Integrable (fun V ↦ LamLoc γ c u V * g V ^ 2) ∧
+      Integrable (fun V ↦ sigmaForm γ c u V (gradient g V)) := by
   have hJ := polyBd_bracket_ringV hc u (p := γ + 2) (by linarith)
   have hgr := rapidDecay_of_schwartz hg
   have hGr := rapidDecay_gradient hg
@@ -296,13 +296,13 @@ theorem integrable_local (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) {g 
   · refine (((hgr.mul hgr).poly_mul ((PolyBd.const (c ^ (γ + 3))).mul hJ))).integrable
       ((continuous_const.mul (continuous_bracket_ringV c u _)).mul (hgc.mul hgc)
         ).aestronglyMeasurable |>.congr ?_
-    exact Filter.Eventually.of_forall fun V => by simp only [LamLoc, sq]
+    exact Filter.Eventually.of_forall fun V ↦ by simp only [LamLoc, sq]
   · refine (((hGr.mul hGr).poly_mul ((PolyBd.const (c ^ (γ + 5))).mul hJ))).integrable
       ((continuous_const.mul (continuous_bracket_ringV c u _)).mul
         ((schwartzFn_continuous_gradient hg).norm.mul
           (schwartzFn_continuous_gradient hg).norm)).aestronglyMeasurable |>.mono'
       (measurable_sigmaForm_loc c u (schwartzFn_continuous_gradient hg).measurable
-        ).aestronglyMeasurable (Filter.Eventually.of_forall fun V => ?_)
+        ).aestronglyMeasurable (Filter.Eventually.of_forall fun V ↦ ?_)
     rw [Real.norm_eq_abs, abs_of_nonneg (sigmaForm_nonneg_loc c hc.le u V _)]
     refine (sigmaForm_le_loc hc u V _).trans (le_of_eq ?_)
     ring
@@ -312,7 +312,7 @@ theorem integrable_local (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) {g 
 theorem lamL2_eq (c : ℝ) (hc : 0 ≤ c) (u : Vel 3) {g : Vel 3 → ℝ} (hg : Continuous g) :
     lamL2 γ c u g = √(∫ V, LamLoc γ c u V * g V ^ 2) := by
   rw [lamL2, integral_eq_lintegral_of_nonneg_ae]
-  · exact Filter.Eventually.of_forall fun V => mul_nonneg (LamLoc_nonneg c hc u V) (sq_nonneg _)
+  · exact Filter.Eventually.of_forall fun V ↦ mul_nonneg (LamLoc_nonneg c hc u V) (sq_nonneg _)
   · exact ((continuous_LamLoc c u).mul (hg.pow 2)).aestronglyMeasurable
 
 /-! ### Lemma 5.4: pointwise algebra -/
@@ -394,7 +394,7 @@ theorem Nloc_core (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ K : ℝ, 0 ≤
   have hk := kappa2_pos
   have hk1 : kappa2 ≤ 1 := by norm_num [kappa2]
   set K := (1 + kappa2 + kappa2 ^ 2) * (K₁ + Kb + K₅) with hKdef
-  refine ⟨K, by positivity, fun c hc u f g h hf hg hh => ?_⟩
+  refine ⟨K, by positivity, fun c hc u f g h hf hg hh ↦ ?_⟩
   have hγ' : -1 < γ := by linarith
   set W := wL2 N c u f
   have hW0 : 0 ≤ W := wL2_nonneg N c u f
@@ -402,7 +402,7 @@ theorem Nloc_core (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ K : ℝ, 0 ≤
   obtain ⟨hFm, hFi, hFi0⟩ := sqrtM1_regular (γ := γ) hc u hf
   have hF := isSchwartzFn_sqrtM1loc_mul hc u hf
   obtain ⟨hFi', hFg⟩ := schwartzFn_integrable_weight hF (γ + 2)
-  have hsym : ∀ V x y, ⟪Aloc γ c u f V x, y⟫ = ⟪x, Aloc γ c u f V y⟫ := fun V x y =>
+  have hsym : ∀ V x y, ⟪Aloc γ c u f V x, y⟫ = ⟪x, Aloc γ c u f V y⟫ := fun V x y ↦
     inner_diffMatrix_comm (by linarith) hFm hFi0 V x y
   obtain ⟨⟨C0g, P0g, D0g⟩, ⟨C1g, P1g, D1g⟩, ⟨C2g, P2g, D2g⟩⟩ := fields_regular hγ hc u hf hg
   obtain ⟨-, -, ⟨C2h, P2h, D2h⟩⟩ := fields_regular hγ hc u hf hh
@@ -412,32 +412,32 @@ theorem Nloc_core (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ K : ℝ, 0 ≤
   have hhc := hhC.continuous
   have hgrc := schwartzFn_continuous_gradient hg
   have hhrc := schwartzFn_continuous_gradient hh
-  have hArC : ContDiff ℝ 1 fun V => Aloc γ c u f V (ringV c u V) :=
+  have hArC : ContDiff ℝ 1 fun V ↦ Aloc γ c u f V (ringV c u V) :=
     contDiff_diffMatrix_field hγ' hFm hFi (contDiff_ringV c u)
   have hbC : ContDiff ℝ 1 (bloc γ c u f) := contDiff_drift hγ'
     ((schwartzFn_contDiff hF (n := 1)).differentiable one_ne_zero) hFi' hFg
   have hrc : Continuous (ringV c u) := (contDiff_ringV c u).continuous
   obtain ⟨iLg, iSg⟩ := integrable_local hγ hc u hg
   obtain ⟨iLh, iSh⟩ := integrable_local hγ hc u hh
-  set Qg : Vel 3 → ℝ := fun V => LamLoc γ c u V * g V ^ 2 + sigmaForm γ c u V (gradient g V)
-  set Qh : Vel 3 → ℝ := fun V => LamLoc γ c u V * h V ^ 2 + sigmaForm γ c u V (gradient h V)
-  set Pg : Vel 3 → ℝ := fun V => LamLoc γ c u V * g V ^ 2
-  have hLam0 : ∀ V, 0 ≤ LamLoc γ c u V := fun V => LamLoc_nonneg c hc.le u V
-  have hS0 : ∀ V ξ, 0 ≤ sigmaForm γ c u V ξ := fun V ξ => sigmaForm_nonneg_loc c hc.le u V ξ
-  have hQg0 : ∀ V, 0 ≤ Qg V := fun V => add_nonneg (mul_nonneg (hLam0 V) (sq_nonneg _)) (hS0 V _)
-  have hQh0 : ∀ V, 0 ≤ Qh V := fun V => add_nonneg (mul_nonneg (hLam0 V) (sq_nonneg _)) (hS0 V _)
-  have hPg0 : ∀ V, 0 ≤ Pg V := fun V => mul_nonneg (hLam0 V) (sq_nonneg _)
+  set Qg : Vel 3 → ℝ := fun V ↦ LamLoc γ c u V * g V ^ 2 + sigmaForm γ c u V (gradient g V)
+  set Qh : Vel 3 → ℝ := fun V ↦ LamLoc γ c u V * h V ^ 2 + sigmaForm γ c u V (gradient h V)
+  set Pg : Vel 3 → ℝ := fun V ↦ LamLoc γ c u V * g V ^ 2
+  have hLam0 : ∀ V, 0 ≤ LamLoc γ c u V := fun V ↦ LamLoc_nonneg c hc.le u V
+  have hS0 : ∀ V ξ, 0 ≤ sigmaForm γ c u V ξ := fun V ξ ↦ sigmaForm_nonneg_loc c hc.le u V ξ
+  have hQg0 : ∀ V, 0 ≤ Qg V := fun V ↦ add_nonneg (mul_nonneg (hLam0 V) (sq_nonneg _)) (hS0 V _)
+  have hQh0 : ∀ V, 0 ≤ Qh V := fun V ↦ add_nonneg (mul_nonneg (hLam0 V) (sq_nonneg _)) (hS0 V _)
+  have hPg0 : ∀ V, 0 ≤ Pg V := fun V ↦ mul_nonneg (hLam0 V) (sq_nonneg _)
   have iQg : Integrable Qg := iLg.add iSg
   have iQh : Integrable Qh := iLh.add iSh
-  have sQh1 : ∀ V, √(sigmaForm γ c u V (gradient h V)) ≤ √(Qh V) := fun V =>
+  have sQh1 : ∀ V, √(sigmaForm γ c u V (gradient h V)) ≤ √(Qh V) := fun V ↦
     Real.sqrt_le_sqrt (le_add_of_nonneg_left (mul_nonneg (hLam0 V) (sq_nonneg _)))
-  have sQh2 : ∀ V, √(LamLoc γ c u V * h V ^ 2) ≤ √(Qh V) := fun V =>
+  have sQh2 : ∀ V, √(LamLoc γ c u V * h V ^ 2) ≤ √(Qh V) := fun V ↦
     Real.sqrt_le_sqrt (le_add_of_nonneg_right (hS0 V _))
-  have sQg1 : ∀ V, √(sigmaForm γ c u V (gradient g V)) ≤ √(Qg V) := fun V =>
+  have sQg1 : ∀ V, √(sigmaForm γ c u V (gradient g V)) ≤ √(Qg V) := fun V ↦
     Real.sqrt_le_sqrt (le_add_of_nonneg_left (mul_nonneg (hLam0 V) (sq_nonneg _)))
   -- final monotonicity in the constant
   have mono : ∀ K' : ℝ, K' ≤ K → ∀ X Y : ℝ, 0 ≤ X → 0 ≤ Y →
-      K' * c⁻¹ ^ 3 * W * X * Y ≤ K * c⁻¹ ^ 3 * W * X * Y := fun K' hK' X Y hX hY => by
+      K' * c⁻¹ ^ 3 * W * X * Y ≤ K * c⁻¹ ^ 3 * W * X * Y := fun K' hK' X Y hX hY ↦ by
     have := mul_nonneg (mul_nonneg (mul_nonneg hci.le hW0) hX) hY
     nlinarith
   have hK1 : K₁ ≤ K := by
@@ -457,9 +457,9 @@ theorem Nloc_core (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ K : ℝ, 0 ≤
     rw [hKdef]; nlinarith [mul_nonneg (by positivity : (0 : ℝ) ≤ 1 + kappa2)
       (by positivity : (0 : ℝ) ≤ K₁ + Kb + K₅), mul_nonneg (sq_nonneg kappa2) hKb0,
       mul_nonneg (sq_nonneg kappa2) hK₅0]
-  have hIP : 0 ≤ ∫ V, Pg V := integral_nonneg fun V => hPg0 V
-  have hIQg : 0 ≤ ∫ V, Qg V := integral_nonneg fun V => hQg0 V
-  have hIQh : 0 ≤ ∫ V, Qh V := integral_nonneg fun V => hQh0 V
+  have hIP : 0 ≤ ∫ V, Pg V := integral_nonneg fun V ↦ hPg0 V
+  have hIQg : 0 ≤ ∫ V, Qg V := integral_nonneg fun V ↦ hQg0 V
+  have hIQh : 0 ≤ ∫ V, Qh V := integral_nonneg fun V ↦ hQh0 V
   constructor
   · -- `N₁`
     have e0 : ∫ V, Nloc γ c u 0 f g V * h V =
@@ -467,7 +467,7 @@ theorem Nloc_core (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ K : ℝ, 0 ≤
       integral_divergence_mul_schwartz C0g hh P0g D0g
     rw [e0, abs_neg]
     refine (abs_integral_le_sqrt ((C0g.continuous.inner hhrc).aestronglyMeasurable) iQg iQh hQg0
-      hQh0 (by positivity) fun V => ?_).trans (mono _ hK1 _ _ (Real.sqrt_nonneg _)
+      hQh0 (by positivity) fun V ↦ ?_).trans (mono _ hK1 _ _ (Real.sqrt_nonneg _)
         (Real.sqrt_nonneg _))
     refine (hK₁ c hc u f hf V _ _).trans ?_
     exact mul_le_mul (mul_le_mul_of_nonneg_left (sQg1 V) (by positivity)) (sQh1 V)
@@ -479,7 +479,7 @@ theorem Nloc_core (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ K : ℝ, 0 ≤
       rw [integral_divergence_mul_schwartz C1g hh P1g D1g, neg_neg]
     rw [e]
     refine (abs_integral_le_sqrt (((hgc.smul hbC.continuous).inner hhrc).aestronglyMeasurable)
-      iLg iQh hPg0 hQh0 (by positivity) fun V => ?_).trans (mono _ hKb' _ _
+      iLg iQh hPg0 hQh0 (by positivity) fun V ↦ ?_).trans (mono _ hKb' _ _
         (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
     have hb := hKb c hc u f hf V
     have hw := weight_le_sqrt_lam_sigma (γ := γ) hc u V (g V) (gradient h V)
@@ -508,7 +508,7 @@ theorem Nloc_core (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ K : ℝ, 0 ≤
       ring
     rw [e]
     refine (abs_integral_le_sqrt ((continuous_const.mul ((hgc.smul hArC.continuous).inner
-      hhrc)).aestronglyMeasurable) iLg iQh hPg0 hQh0 (by positivity) fun V => ?_).trans
+      hhrc)).aestronglyMeasurable) iLg iQh hPg0 hQh0 (by positivity) fun V ↦ ?_).trans
         (mono _ hKk1 _ _ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
     have hA := hK₁ c hc u f hf V (ringV c u V) (gradient h V)
     have hr := sqrt_sigma_ringV_le (γ := γ) hc u V
@@ -532,7 +532,7 @@ theorem Nloc_core (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ K : ℝ, 0 ≤
   -- `N₄`
   have c3 : |∫ V, Nloc γ c u 3 f g V * h V| ≤ K * c⁻¹ ^ 3 * W * √(∫ V, Pg V) * √(∫ V, Qh V) := by
     have e : ∫ V, Nloc γ c u 3 f g V * h V = ∫ V, kappa2 * c⁻¹ *
-        (divergence (fun V => h V • Aloc γ c u f V (ringV c u V)) V * g V) := by
+        (divergence (fun V ↦ h V • Aloc γ c u f V (ringV c u V)) V * g V) := by
       have ep : ∀ V, Nloc γ c u 3 f g V * h V =
           -(kappa2 * c⁻¹) * ⟪h V • Aloc γ c u f V (ringV c u V), gradient g V⟫ := by
         intro V
@@ -544,10 +544,10 @@ theorem Nloc_core (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ K : ℝ, 0 ≤
       rw [integral_divergence_mul_schwartz C2h hg P2h D2h]
       ring
     rw [e]
-    refine (abs_integral_le_sqrt (I := fun V => kappa2 * c⁻¹ *
-      (divergence (fun V => h V • Aloc γ c u f V (ringV c u V)) V * g V))
+    refine (abs_integral_le_sqrt (I := fun V ↦ kappa2 * c⁻¹ *
+      (divergence (fun V ↦ h V • Aloc γ c u f V (ringV c u V)) V * g V))
       ((continuous_const.mul ((continuous_divergence C2h).mul
-      hgc)).aestronglyMeasurable) iLg iQh hPg0 hQh0 (by positivity) fun V => ?_).trans
+      hgc)).aestronglyMeasurable) iLg iQh hPg0 hQh0 (by positivity) fun V ↦ ?_).trans
         (mono _ hKk _ _ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
     have hhd := hhC.differentiable one_ne_zero V
     obtain ⟨hArd, hdiv⟩ := hK₅ c hc u f hf V
@@ -561,13 +561,13 @@ theorem Nloc_core (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ K : ℝ, 0 ≤
     have hsS := Real.sqrt_nonneg (sigmaForm γ c u V (gradient h V))
     have hsL := Real.sqrt_nonneg (LamLoc γ c u V)
     have hJ := (bracket_rpow_pos (ringV c u V) (γ + 2)).le
-    have t1 : |h V * divergence (fun V => Aloc γ c u f V (ringV c u V)) V| ≤
+    have t1 : |h V * divergence (fun V ↦ Aloc γ c u f V (ringV c u V)) V| ≤
         |h V| * (K₅ * W * c ^ (γ + 1) * bracket (ringV c u V) ^ (γ + 2)) := by
       rw [abs_mul]; gcongr
     have t2 : |⟪gradient h V, Aloc γ c u f V (ringV c u V)⟫| ≤
         K₁ * c⁻¹ ^ 3 * W * (c * √(LamLoc γ c u V)) * √(sigmaForm γ c u V (gradient h V)) := by
       refine hA.trans ?_; gcongr
-    calc |kappa2 * c⁻¹ * ((h V * divergence (fun V => Aloc γ c u f V (ringV c u V)) V +
+    calc |kappa2 * c⁻¹ * ((h V * divergence (fun V ↦ Aloc γ c u f V (ringV c u V)) V +
           ⟪gradient h V, Aloc γ c u f V (ringV c u V)⟫) * g V)|
         ≤ kappa2 * c⁻¹ * ((|h V| * (K₅ * W * c ^ (γ + 1) * bracket (ringV c u V) ^ (γ + 2)) +
           K₁ * c⁻¹ ^ 3 * W * (c * √(LamLoc γ c u V)) *
@@ -593,10 +593,10 @@ theorem Nloc_core (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ K : ℝ, 0 ≤
   -- `N₅`
   have c4 : |∫ V, Nloc γ c u 4 f g V * h V| ≤ K * c⁻¹ ^ 3 * W * √(∫ V, Pg V) * √(∫ V, Qh V) := by
     simp only [Nloc]
-    refine (abs_integral_le_sqrt (I := fun V => kappa2 ^ 2 * c⁻¹ ^ 2 * g V *
+    refine (abs_integral_le_sqrt (I := fun V ↦ kappa2 ^ 2 * c⁻¹ ^ 2 * g V *
       ⟪ringV c u V, Aloc γ c u f V (ringV c u V)⟫ * h V)
       ((((continuous_const.mul hgc).mul (hrc.inner hArC.continuous)).mul
-        hhc).aestronglyMeasurable) iLg iQh hPg0 hQh0 (by positivity) fun V => ?_).trans
+        hhc).aestronglyMeasurable) iLg iQh hPg0 hQh0 (by positivity) fun V ↦ ?_).trans
         (mono _ hKk2 _ _ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
     have hA := hK₁ c hc u f hf V (ringV c u V) (ringV c u V)
     rw [real_inner_comm] at hA
@@ -632,10 +632,10 @@ theorem Nloc_core (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ K : ℝ, 0 ≤
   -- `N₆`
   have c5 : |∫ V, Nloc γ c u 5 f g V * h V| ≤ K * c⁻¹ ^ 3 * W * √(∫ V, Pg V) * √(∫ V, Qh V) := by
     simp only [Nloc]
-    refine (abs_integral_le_sqrt (I := fun V => kappa2 * c⁻¹ * g V *
+    refine (abs_integral_le_sqrt (I := fun V ↦ kappa2 * c⁻¹ * g V *
       ⟪bloc γ c u f V, ringV c u V⟫ * h V)
       ((((continuous_const.mul hgc).mul (hbC.continuous.inner hrc)).mul
-        hhc).aestronglyMeasurable) iLg iQh hPg0 hQh0 (by positivity) fun V => ?_).trans
+        hhc).aestronglyMeasurable) iLg iQh hPg0 hQh0 (by positivity) fun V ↦ ?_).trans
         (mono _ hKkb _ _ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
     have hb := hKb c hc u f hf V
     have hlh := lam_abs_mul_abs (γ := γ) c hc.le u V (g V) (h V)
@@ -691,8 +691,8 @@ theorem nonlinLoc_eq_sum (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) {f 
     nonlinLoc γ c u f g V = ∑ i, Nloc γ c u i f g V := by
   have hθ : 0 < 3 / 5 * c ^ 2 := by positivity
   set s : Vel 3 → ℝ := sqrtMaxwellian u (3 / 5 * c ^ 2) with hsdef
-  have hsM : ∀ W, √(M1loc c u W) = s W := fun W => rfl
-  set F : Vel 3 → ℝ := fun W => √(M1loc c u W) * f W with hFdef
+  have hsM : ∀ W, √(M1loc c u W) = s W := fun W ↦ rfl
+  set F : Vel 3 → ℝ := fun W ↦ √(M1loc c u W) * f W with hFdef
   have hF : IsSchwartzFn F := isSchwartzFn_sqrtM1loc_mul hc u hf
   obtain ⟨hFi, hFg⟩ := schwartzFn_integrable_weight hF (γ + 2)
   have hFC : ContDiff ℝ 1 F := schwartzFn_contDiff hF
@@ -704,21 +704,21 @@ theorem nonlinLoc_eq_sum (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) {f 
   have hsd : Differentiable ℝ s := (contDiff_sqrtMaxwellian (n := 1) hθ).differentiable one_ne_zero
   set κ : ℝ := kappa2 * c⁻¹ with hκ
   set r : Vel 3 → Vel 3 := ringV c u with hr
-  set A : Vel 3 → Vel 3 → Vel 3 := fun V e => diffMatrix γ F V e with hA
+  set A : Vel 3 → Vel 3 → Vel 3 := fun V e ↦ diffMatrix γ F V e with hA
   set b : Vel 3 → Vel 3 := drift γ F with hb
   have hAadd : ∀ V e e', A V (e + e') = A V e + A V e' := diffMatrix_add_right hγ' hFm hFi
-  have hAsmul : ∀ V (t : ℝ) e, A V (t • e) = t • A V e := fun V t e =>
+  have hAsmul : ∀ V (t : ℝ) e, A V (t • e) = t • A V e := fun V t e ↦
     diffMatrix_smul_right γ F V t e
-  have hgs : ∀ V, gradient s V = -(s V) • (κ • r V) := fun V => by
+  have hgs : ∀ V, gradient s V = -(s V) • (κ • r V) := fun V ↦ by
     rw [hsdef, gradient_sqrtMaxwellian hθ, two_theta_inv_smul hc]
-  have hGg : ∀ V, gradient (fun W => s W * g W) V = s V • (gradient g V - g V • (κ • r V)) := by
+  have hGg : ∀ V, gradient (fun W ↦ s W * g W) V = s V • (gradient g V - g V • (κ • r V)) := by
     intro V
     rw [gradient_mul_eq (hsd V) (hgd V), hgs]
     module
-  set Ψ : Vel 3 → Vel 3 := fun V => A V (gradient g V) - (κ * g V) • A V (r V) - g V • b V
+  set Ψ : Vel 3 → Vel 3 := fun V ↦ A V (gradient g V) - (κ * g V) • A V (r V) - g V • b V
     with hΨ
-  have hflux : (fun V => diffMatrix γ F V (gradient (fun W => √(M1loc c u W) * g W) V) -
-      (√(M1loc c u V) * g V) • drift γ F V) = fun V => s V • Ψ V := by
+  have hflux : (fun V ↦ diffMatrix γ F V (gradient (fun W ↦ √(M1loc c u W) * g W) V) -
+      (√(M1loc c u V) * g V) • drift γ F V) = fun V ↦ s V • Ψ V := by
     funext V
     simp only [hsM]
     rw [hGg]
@@ -728,39 +728,39 @@ theorem nonlinLoc_eq_sum (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) {f 
     module
   -- differentiability
   have hdg : ContDiff ℝ 1 (fderiv ℝ g) := hgC2.fderiv_right (by norm_num)
-  have D1 : ContDiff ℝ 1 fun V => A V (gradient g V) := by
+  have D1 : ContDiff ℝ 1 fun V ↦ A V (gradient g V) := by
     simp_rw [hA, diffMatrix_gradient_eq_sum hγ' hFm hFi g]
-    exact ContDiff.sum fun j _ => (hdg.clm_apply contDiff_const).smul
+    exact ContDiff.sum fun j _ ↦ (hdg.clm_apply contDiff_const).smul
       (contDiff_diffMatrix hγ' hFm hFi _)
-  have D2 : ContDiff ℝ 1 fun V => A V (r V) := contDiff_diffMatrix_field hγ' hFm hFi
+  have D2 : ContDiff ℝ 1 fun V ↦ A V (r V) := contDiff_diffMatrix_field hγ' hFm hFi
     (contDiff_ringV c u)
   have D3 : ContDiff ℝ 1 b := contDiff_drift hγ' (hFC.differentiable one_ne_zero) hFi hFg
-  have d1 : DifferentiableAt ℝ (fun V => A V (gradient g V)) V :=
+  have d1 : DifferentiableAt ℝ (fun V ↦ A V (gradient g V)) V :=
     D1.differentiable one_ne_zero V
-  have d2 : DifferentiableAt ℝ (fun V => g V • A V (r V)) V :=
+  have d2 : DifferentiableAt ℝ (fun V ↦ g V • A V (r V)) V :=
     (hgd V).smul (D2.differentiable one_ne_zero V)
-  have d3 : DifferentiableAt ℝ (fun V => g V • b V) V :=
+  have d3 : DifferentiableAt ℝ (fun V ↦ g V • b V) V :=
     (hgd V).smul (D3.differentiable one_ne_zero V)
-  have eΨ : Ψ = fun V => (A V (gradient g V) - κ • (g V • A V (r V))) - g V • b V := by
+  have eΨ : Ψ = fun V ↦ (A V (gradient g V) - κ • (g V • A V (r V))) - g V • b V := by
     funext V; simp only [hΨ, smul_smul]
   have hΨd : DifferentiableAt ℝ Ψ V := by
     rw [eΨ]; exact (d1.sub (d2.const_smul κ)).sub d3
-  have hdivΨ : divergence Ψ V = divergence (fun V => A V (gradient g V)) V -
-      κ * divergence (fun V => g V • A V (r V)) V - divergence (fun V => g V • b V) V := by
-    have d2' : DifferentiableAt ℝ (fun V => κ • (g V • A V (r V))) V := d2.const_smul κ
-    have d12 : DifferentiableAt ℝ (fun V => A V (gradient g V) - κ • (g V • A V (r V))) V :=
+  have hdivΨ : divergence Ψ V = divergence (fun V ↦ A V (gradient g V)) V -
+      κ * divergence (fun V ↦ g V • A V (r V)) V - divergence (fun V ↦ g V • b V) V := by
+    have d2' : DifferentiableAt ℝ (fun V ↦ κ • (g V • A V (r V))) V := d2.const_smul κ
+    have d12 : DifferentiableAt ℝ (fun V ↦ A V (gradient g V) - κ • (g V • A V (r V))) V :=
       d1.sub d2'
     rw [eΨ, divergence_sub d12 d3, divergence_sub d1 d2', divergence_const_smul]
   have key : nonlinLoc γ c u f g V =
-      divergence (fun V' => Aloc γ c u f V' (gradient g V')) V -
-      (kappa2 * c⁻¹) * divergence (fun V' => g V' • Aloc γ c u f V' (ringV c u V')) V -
-      divergence (fun V' => g V' • bloc γ c u f V') V -
+      divergence (fun V' ↦ Aloc γ c u f V' (gradient g V')) V -
+      (kappa2 * c⁻¹) * divergence (fun V' ↦ g V' • Aloc γ c u f V' (ringV c u V')) V -
+      divergence (fun V' ↦ g V' • bloc γ c u f V') V -
       (kappa2 * c⁻¹) * (⟪ringV c u V, Aloc γ c u f V (gradient g V)⟫ -
         (kappa2 * c⁻¹) * g V * ⟪ringV c u V, Aloc γ c u f V (ringV c u V)⟫ -
         g V * ⟪ringV c u V, bloc γ c u f V⟫) := by
-    show (√(M1loc c u V))⁻¹ * collision γ F (fun W => √(M1loc c u W) * g W) V =
-      divergence (fun V => A V (gradient g V)) V -
-      κ * divergence (fun V => g V • A V (r V)) V - divergence (fun V => g V • b V) V -
+    show (√(M1loc c u V))⁻¹ * collision γ F (fun W ↦ √(M1loc c u W) * g W) V =
+      divergence (fun V ↦ A V (gradient g V)) V -
+      κ * divergence (fun V ↦ g V • A V (r V)) V - divergence (fun V ↦ g V • b V) V -
       κ * (⟪r V, A V (gradient g V)⟫ - κ * g V * ⟪r V, A V (r V)⟫ - g V * ⟪r V, b V⟫)
     rw [collision, hflux, divergence_smul_eq (hsd V) hΨd, hgs, hdivΨ, hsM]
     have hs0 : s V ≠ 0 := (sqrtMaxwellian_pos hθ V).ne'
@@ -780,11 +780,11 @@ theorem Nloc_le (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ C : ℝ, ∀ (i 
         C * c⁻¹ ^ 3 * wL2 N c u f * sigmaLoc γ c u g * sigmaLoc γ c u h := by
   obtain ⟨K, hK0, hK⟩ := Nloc_core hγ N hN
   obtain ⟨Cs, hCs1, hCs⟩ := sigmaLocSq_comparable hγ
-  refine ⟨K * Cs, fun i c hc u f g h hf hg hh => ?_⟩
+  refine ⟨K * Cs, fun i c hc u f g h hf hg hh ↦ ?_⟩
   have hs : ∀ {φ : Vel 3 → ℝ}, IsSchwartzFn φ →
       √(∫ V, (LamLoc γ c u V * φ V ^ 2 + sigmaForm γ c u V (gradient φ V))) ≤
-        √Cs * sigmaLoc γ c u φ := fun hφ =>
-    sqrt_integral_local_le (fun c hc u g hg => (hCs c hc u g hg).2) (by linarith) hc u hφ
+        √Cs * sigmaLoc γ c u φ := fun hφ ↦
+    sqrt_integral_local_le (fun c hc u g hg ↦ (hCs c hc u g hg).2) (by linarith) hc u hφ
   have hW := wL2_nonneg N c u f
   have hci : 0 < c⁻¹ ^ 3 := by positivity
   have hsC := Real.sqrt_nonneg Cs
@@ -809,7 +809,7 @@ theorem Nloc_le (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ C : ℝ, ∀ (i 
     obtain ⟨iLg, iSg⟩ := integrable_local hγ hc u hg
     have hL : √(∫ V, LamLoc γ c u V * g V ^ 2) ≤
         √(∫ V, (LamLoc γ c u V * g V ^ 2 + sigmaForm γ c u V (gradient g V))) :=
-      Real.sqrt_le_sqrt (integral_mono iLg (iLg.add iSg) fun V =>
+      Real.sqrt_le_sqrt (integral_mono iLg (iLg.add iSg) fun V ↦
         le_add_of_nonneg_right (sigmaForm_nonneg_loc c hc.le u V _))
     calc K * c⁻¹ ^ 3 * wL2 N c u f * √(∫ V, LamLoc γ c u V * g V ^ 2) *
           √(∫ V, (LamLoc γ c u V * h V ^ 2 + sigmaForm γ c u V (gradient h V)))
@@ -829,10 +829,10 @@ theorem Nloc_le_Lam (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ C : ℝ, ∀
         C * c⁻¹ ^ 3 * wL2 N c u f * lamL2 γ c u g * sigmaLoc γ c u h := by
   obtain ⟨K, hK0, hK⟩ := Nloc_core hγ N hN
   obtain ⟨Cs, hCs1, hCs⟩ := sigmaLocSq_comparable hγ
-  refine ⟨K * √Cs, fun i hi c hc u f g h hf hg hh => ?_⟩
+  refine ⟨K * √Cs, fun i hi c hc u f g h hf hg hh ↦ ?_⟩
   refine ((hK c hc u f g h hf hg hh).2 i hi).trans ?_
   rw [lamL2_eq c hc.le u (schwartzFn_contDiff hg (n := 0)).continuous]
-  have h1 := sqrt_integral_local_le (fun c hc u g hg => (hCs c hc u g hg).2)
+  have h1 := sqrt_integral_local_le (fun c hc u g hg ↦ (hCs c hc u g hg).2)
     (by linarith) hc u hh
   have hW := wL2_nonneg N c u f
   have := Real.sqrt_nonneg (∫ V, LamLoc γ c u V * g V ^ 2)
@@ -849,14 +849,14 @@ function, and `∀ V, |Φ V| ≤ |P V| * |h V|`. Then `Φ` is integrable. -/
 theorem integrable_of_polyBd_mul {Φ P h : Vel 3 → ℝ} (hΦ : Continuous Φ) (hP : PolyBd P)
     (hh : IsSchwartzFn h) (hle : ∀ V, |Φ V| ≤ |P V| * |h V|) : Integrable Φ := by
   obtain ⟨K, p, -, hK⟩ := hP
-  exact ((rapidDecay_of_schwartz hh).of_le (K := K) (p := p) fun V =>
+  exact ((rapidDecay_of_schwartz hh).of_le (K := K) (p := p) fun V ↦
     (hle V).trans (mul_le_mul_of_nonneg_right (hK V) (abs_nonneg _))).integrable
     hΦ.aestronglyMeasurable
 
 /-- Each piece `Nᵢ(f, g) h` of (5.10) is integrable. -/
 theorem integrable_Nloc_mul (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) {f g h : Vel 3 → ℝ}
     (hf : IsSchwartzFn f) (hg : IsSchwartzFn g) (hh : IsSchwartzFn h) (i : Fin 6) :
-    Integrable fun V => Nloc γ c u i f g V * h V := by
+    Integrable fun V ↦ Nloc γ c u i f g V * h V := by
   have hγ' : -1 < γ := by linarith
   obtain ⟨⟨C0, P0, D0⟩, ⟨C1, P1, D1⟩, ⟨C2, P2, D2⟩⟩ := fields_regular hγ hc u hf hg
   obtain ⟨hFm, hFi, -⟩ := sqrtM1_regular (γ := γ) hc u hf
@@ -864,18 +864,18 @@ theorem integrable_Nloc_mul (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) 
   obtain ⟨hFi', hFg⟩ := schwartzFn_integrable_weight hF (γ + 2)
   have hbC : ContDiff ℝ 1 (bloc γ c u f) := contDiff_drift hγ'
     ((schwartzFn_contDiff hF (n := 1)).differentiable one_ne_zero) hFi' hFg
-  have hArC : ContDiff ℝ 1 fun V => Aloc γ c u f V (ringV c u V) :=
+  have hArC : ContDiff ℝ 1 fun V ↦ Aloc γ c u f V (ringV c u V) :=
     contDiff_diffMatrix_field hγ' hFm hFi (contDiff_ringV c u)
   have hgc := (schwartzFn_contDiff hg (n := 0)).continuous
   have hhc := (schwartzFn_contDiff hh (n := 0)).continuous
   have hrc : Continuous (ringV c u) := (contDiff_ringV c u).continuous
   have hR := polyBd_ringV c u
   have hdiv : ∀ {F : Vel 3 → Vel 3}, ContDiff ℝ 1 F →
-      PolyBd (fun V => ‖fderiv ℝ F V‖) → ∀ (a : ℝ),
-      Integrable fun V => a * divergence F V * h V := by
+      PolyBd (fun V ↦ ‖fderiv ℝ F V‖) → ∀ (a : ℝ),
+      Integrable fun V ↦ a * divergence F V * h V := by
     intro F hFC hFD a
     refine integrable_of_polyBd_mul ((continuous_const.mul (continuous_divergence hFC)).mul hhc)
-      ((PolyBd.const (|a| * 3)).mul hFD) hh fun V => ?_
+      ((PolyBd.const (|a| * 3)).mul hFD) hh fun V ↦ ?_
     have h3 := abs_divergence_le ((hFC.differentiable one_ne_zero) V)
     beta_reduce
     calc |a * divergence F V * h V| = |a| * |divergence F V| * |h V| := by
@@ -890,7 +890,7 @@ theorem integrable_Nloc_mul (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) 
   · refine integrable_of_polyBd_mul (by
       simp only [Nloc]
       exact (continuous_const.mul (hrc.inner C0.continuous)).mul hhc)
-      ((PolyBd.const (kappa2 * c⁻¹)).mul (hR.mul P0)) hh fun V => ?_
+      ((PolyBd.const (kappa2 * c⁻¹)).mul (hR.mul P0)) hh fun V ↦ ?_
     beta_reduce
     simp only [Nloc]
     have hk : 0 < kappa2 * c⁻¹ := by have := kappa2_pos; positivity
@@ -905,7 +905,7 @@ theorem integrable_Nloc_mul (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) 
     refine integrable_of_polyBd_mul (by
       simp only [Nloc]
       exact (((continuous_const.mul hgc).mul (hrc.inner hArC.continuous))).mul hhc)
-      ((PolyBd.const (kappa2 ^ 2 * c⁻¹ ^ 2)).mul (hR.mul P2)) hh fun V => ?_
+      ((PolyBd.const (kappa2 ^ 2 * c⁻¹ ^ 2)).mul (hR.mul P2)) hh fun V ↦ ?_
     beta_reduce
     simp only [Nloc]
     calc |kappa2 ^ 2 * c⁻¹ ^ 2 * g V * ⟪ringV c u V, Aloc γ c u f V (ringV c u V)⟫ * h V|
@@ -922,7 +922,7 @@ theorem integrable_Nloc_mul (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) 
     refine integrable_of_polyBd_mul (by
       simp only [Nloc]
       exact (((continuous_const.mul hgc).mul (hbC.continuous.inner hrc))).mul hhc)
-      ((PolyBd.const (kappa2 * c⁻¹)).mul (hR.mul P1)) hh fun V => ?_
+      ((PolyBd.const (kappa2 * c⁻¹)).mul (hR.mul P1)) hh fun V ↦ ?_
     beta_reduce
     simp only [Nloc]
     calc |kappa2 * c⁻¹ * g V * ⟪bloc γ c u f V, ringV c u V⟫ * h V|

@@ -49,19 +49,19 @@ theorem nonlin_combine_df {C1 C2 C3 C4 C5 Kf t1 t2 t3 t4 t5 t6 t7 t8 L La Lb Nd 
   have a4 := abs_nonneg C4; have a5 := abs_nonneg C5
   have hK0 : 0 ≤ K := by positivity
   have hKf0 : 0 ≤ Kf := by linarith
-  have k1 : ∀ c : ℝ, |c| ≤ K → |c| ≤ K * Kf ^ 2 := fun c hc =>
+  have k1 : ∀ c : ℝ, |c| ≤ K → |c| ≤ K * Kf ^ 2 := fun c hc ↦
     hc.trans (le_mul_of_one_le_right hK0 (by nlinarith))
-  have k2 : ∀ c : ℝ, |c| ≤ K → |c| * Kf ≤ K * Kf ^ 2 := fun c hc => by
+  have k2 : ∀ c : ℝ, |c| ≤ K → |c| * Kf ≤ K * Kf ^ 2 := fun c hc ↦ by
     rw [sq, ← mul_assoc]
     exact (mul_le_mul_of_nonneg_right hc hKf0).trans (le_mul_of_one_le_right (by positivity) hKf)
-  have k3 : ∀ c : ℝ, |c| ≤ K → |c| * Kf ^ 2 ≤ K * Kf ^ 2 := fun c hc =>
+  have k3 : ∀ c : ℝ, |c| ≤ K → |c| * Kf ^ 2 ≤ K * Kf ^ 2 := fun c hc ↦
     mul_le_mul_of_nonneg_right hc (by positivity)
   have b1 : |C1| ≤ K := by rw [hK]; linarith
   have b2 : |C2| ≤ K := by rw [hK]; linarith
   have b3 : |C3| ≤ K := by rw [hK]; linarith
   have b4 : |C4| ≤ K := by rw [hK]; linarith
   have b5 : |C5| ≤ K := by rw [hK]; linarith
-  have u : ∀ {c y : ℝ}, 0 ≤ y → c * y ≤ |c| * y := fun hy =>
+  have u : ∀ {c y : ℝ}, 0 ≤ y → c * y ≤ |c| * y := fun hy ↦
     mul_le_mul_of_nonneg_right (le_abs_self _) hy
   have s1 : |t1| ≤ K * Kf ^ 2 * (Nd * La * L) := by
     calc |t1| ≤ |C1| * (Nd * La * L) := by
@@ -202,12 +202,12 @@ theorem nonlinDiff_pairing_le_df (E : B.CollisionYEstimates Q Wt) (H : MacroStab
   intro B' hB s hs a b d wA wB wD ha hb hd hwA hwB hwD
   have hmax : max k' 22 = k' := max_eq_left hk22
   have hFMb : ∀ {w : MacroField}, IsMacroRegular ηb w → IsPhaseRegular ηb (B'.FM s w) :=
-    fun hw => (B'.isRegularFamily_FM_rf hw).isPhaseRegular s
+    fun hw ↦ (B'.isRegularFamily_FM_rf hw).isPhaseRegular s
   have hFMl : ∀ {w : MacroField}, IsMacroRegular ηb w → IsPhaseRegular ηl (B'.FM s w) :=
-    fun hw => isPhaseRegular_mono_bs hηle (hFMb hw)
+    fun hw ↦ isPhaseRegular_mono_bs hηle (hFMb hw)
   have hFMe : ∀ {w : MacroField}, IsMacroRegular ηb w → IsPhaseRegular E.etaLow (B'.FM s w) :=
-    fun hw => by rw [hEta]; exact hFMl hw
-  have hmac : ∀ w, B'.projMacro s (B'.FM s w) = B'.FM s w := fun w => B'.projMacro_FM_bs s w
+    fun hw ↦ by rw [hEta]; exact hFMl hw
+  have hmac : ∀ w, B'.projMacro s (B'.FM s w) = B'.FM s w := fun w ↦ B'.projMacro_FM_bs s w
   have hdl : IsPhaseRegular ηl d := isPhaseRegular_mono_bs hηle hd
   -- the Y-norms of the macroscopic parts
   have hF4 := mul_nonneg hCF40 hCn40
@@ -215,10 +215,10 @@ theorem nonlinDiff_pairing_le_df (E : B.CollisionYEstimates Q Wt) (H : MacroStab
   have hCFlK : CFl ≤ Kf := by rw [hKf]; linarith
   have hF4K : CF4 * Cn4 ≤ Kf := by rw [hKf]; linarith
   have yb : ∀ {w : MacroField}, IsMacroRegular ηb w →
-      B'.YkNorm Wt s ν k' ηb (B'.FM s w) ≤ Kf * H.X k' ηb w := fun hw =>
+      B'.YkNorm Wt s ν k' ηb (B'.FM s w) ≤ Kf * H.X k' ηb w := fun hw ↦
     (hCFb B' hB s hs _ hw).trans (mul_le_mul_of_nonneg_right hCFbK (Real.sqrt_nonneg _))
   have yl : ∀ {w : MacroField}, IsMacroRegular ηb w →
-      B'.YkNorm Wt s ν k' ηl (B'.FM s w) ≤ Kf * H.X k' ηl w := fun hw =>
+      B'.YkNorm Wt s ν k' ηl (B'.FM s w) ≤ Kf * H.X k' ηl w := fun hw ↦
     (hCFl B' hB s hs _ (isMacroRegular_mono_bs hηle hw)).trans (mul_le_mul_of_nonneg_right
       hCFlK (Real.sqrt_nonneg _))
   have y4 : ∀ {w : MacroField}, IsMacroRegular ηb w →
@@ -247,8 +247,8 @@ theorem nonlinDiff_pairing_le_df (E : B.CollisionYEstimates Q Wt) (H : MacroStab
     (hFMb hwA) hb (hFMb hwB) hd (hFMb hwD) hdl
   rw [hsplit]
   have hYF : ∀ (n : ℕ) (η : ℝ) (w : MacroField), 0 ≤ B'.YkNorm Wt s ν n η (B'.FM s w) :=
-    fun _ _ _ => B'.YkNorm_nonneg_ml Wt _ _ _ _ _
-  have hX : ∀ (n : ℕ) (η : ℝ) (w : MacroField), 0 ≤ H.X n η w := fun _ _ _ => Real.sqrt_nonneg _
+    fun _ _ _ ↦ B'.YkNorm_nonneg_ml Wt _ _ _ _ _
+  have hX : ∀ (n : ℕ) (η : ℝ) (w : MacroField), 0 ≤ H.X n η w := fun _ _ _ ↦ Real.sqrt_nonneg _
   exact nonlin_combine_df h1 h2 h3 h4 h5 h6 h7 h8 (yb hwA) (yb hwB) (yl hwA) (yl hwB) (yl hwD)
     (y4 hwA) (y4 hwB) (y4 hwD) hKf1 (B'.YkLamNorm_nonneg_ml Q Wt s ν k' ηl d)
     (B'.YkLamNorm_nonneg_ml Q Wt s ν k' ηb a) (B'.YkLamNorm_nonneg_ml Q Wt s ν k' ηb b)
@@ -307,7 +307,7 @@ theorem inv_mul_le_two_mul_inv_mul_sq_add_df {ε u C Kb P S L Nd YD YD4 La Lb Pl
         C * S * L ^ 2 + C * G * L + Mq * L := by rw [hMq, hG]; ring
     rw [← this]; exact hP
   -- Young: `qL ≤ (u/2)L² + (1/(2u))q²`
-  have young : ∀ q : ℝ, q * L ≤ u / 2 * L ^ 2 + 1 / (2 * u) * q ^ 2 := fun q => by
+  have young : ∀ q : ℝ, q * L ≤ u / 2 * L ^ 2 + 1 / (2 * u) * q ^ 2 := fun q ↦ by
     have e : u / 2 * L ^ 2 + 1 / (2 * u) * q ^ 2 - q * L = (u * L - q) ^ 2 / (2 * u) := by
       field_simp; ring
     have : 0 ≤ (u * L - q) ^ 2 / (2 * u) := by positivity

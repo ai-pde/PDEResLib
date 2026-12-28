@@ -27,7 +27,7 @@ private theorem form_approx (L : V →L[ℝ] V →L[ℝ] ℝ) {m : ℕ} (d e : F
     L (B.approx d) (B.approx e) = ∑ j, ∑ k, d j * e k * L (B.w j) (B.w k) := by
   simp [Basis.approx, map_sum, map_smul, Finset.mul_sum, mul_assoc]
   rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
 /-- A continuous linear functional evaluates a Galerkin sum by pairing the coefficients with its
 values on the basis. -/
@@ -40,11 +40,11 @@ theorem galerkin_secondOrder_energy (ha : SecondOrderForm G a₀ a₁ M K θ γ)
     {f : ℝ → H} (hf : MemLp f 2 (volume.restrict (Ioc (0 : ℝ) T))) (u₀ : V) (u₁ : H) :
     ∃ C : ℝ, ∀ (m : ℕ) (y z : ℝ → Fin m → ℝ), Continuous y → Continuous z →
       y 0 = B.coeffV m u₀ → z 0 = B.coeffH m u₁ →
-      (∀ k, AbsolutelyContinuousOnInterval (fun t => y t k) 0 T) →
-      (∀ k, AbsolutelyContinuousOnInterval (fun t => z t k) 0 T) →
-      (∀ᵐ t ∂(volume.restrict (Icc 0 T)), ∀ k, HasDerivAt (fun s => y s k) (z t k) t) →
+      (∀ k, AbsolutelyContinuousOnInterval (fun t ↦ y t k) 0 T) →
+      (∀ k, AbsolutelyContinuousOnInterval (fun t ↦ z t k) 0 T) →
+      (∀ᵐ t ∂(volume.restrict (Icc 0 T)), ∀ k, HasDerivAt (fun s ↦ y s k) (z t k) t) →
       (∀ᵐ t ∂(volume.restrict (Icc 0 T)), ∀ k,
-        HasDerivAt (fun s => z s k)
+        HasDerivAt (fun s ↦ z s k)
           (⟪f t, G.ι (B.w k)⟫ - (a₀ t (B.approx (y t)) (B.w k) + a₁ t (B.approx (y t)) (B.w k))) t) →
       ∀ t ∈ Icc 0 T, ‖B.approx (y t)‖ ^ 2 + ‖G.ι (B.approx (z t))‖ ^ 2 ≤ C := by
   have hθ := ha.θ_pos
@@ -53,69 +53,69 @@ theorem galerkin_secondOrder_energy (ha : SecondOrderForm G a₀ a₁ M K θ γ)
   have hC₁0 : 0 ≤ C₁ := by rw [hC₁]; positivity
   refine ⟨(1 + 1 / θ) * (Real.exp (C₁ * T) * (δ + ∫ s in (0:ℝ)..T, ‖f s‖ ^ 2)), ?_⟩
   intro m y z hyc hzc hy0 hz0 hyac hzac hyd hzd t ht
-  have hlip : ∀ s r (u v : V), |a₀ r u v - a₀ s u v| ≤ |K| * ‖u‖ * ‖v‖ * |r - s| := fun s r u v =>
+  have hlip : ∀ s r (u v : V), |a₀ r u v - a₀ s u v| ≤ |K| * ‖u‖ * ‖v‖ * |r - s| := fun s r u v ↦
     (ha.lipschitz₀ s r u v).trans (by
       calc _ ≤ |K| * |r - s| * ‖u‖ * ‖v‖ := by gcongr; exact le_abs_self K
         _ = _ := by ring)
-  have ha_ac : ∀ j k : Fin m, AbsolutelyContinuousOnInterval (fun s => a₀ s (B.w j) (B.w k)) 0 T :=
-    fun j k => (LipschitzWith.of_dist_le_mul (f := fun s => a₀ s (B.w j) (B.w k))
-      (K := Real.toNNReal (|K| * ‖B.w j‖ * ‖B.w k‖)) fun s r => by
+  have ha_ac : ∀ j k : Fin m, AbsolutelyContinuousOnInterval (fun s ↦ a₀ s (B.w j) (B.w k)) 0 T :=
+    fun j k ↦ (LipschitzWith.of_dist_le_mul (f := fun s ↦ a₀ s (B.w j) (B.w k))
+      (K := Real.toNNReal (|K| * ‖B.w j‖ * ‖B.w k‖)) fun s r ↦ by
         rw [Real.dist_eq, Real.dist_eq, Real.coe_toNNReal _ (by positivity)]
         exact hlip r s _ _).lipschitzOnWith.absolutelyContinuousOnInterval
   -- the energy, in coordinates
-  set E : ℝ → ℝ := fun s => ∑ k, z s k * z s k
+  set E : ℝ → ℝ := fun s ↦ ∑ k, z s k * z s k
     + ∑ j, ∑ k, y s j * y s k * a₀ s (B.w j) (B.w k) + (|γ| + 1) * ∑ k, y s k * y s k
   have hEac : AbsolutelyContinuousOnInterval E 0 T :=
-    ((AbsolutelyContinuousOnInterval.sum _ fun k _ => (hzac k).fun_mul (hzac k)).fun_add
-      (AbsolutelyContinuousOnInterval.sum _ fun j _ => AbsolutelyContinuousOnInterval.sum _
-        fun k _ => ((hyac j).fun_mul (hyac k)).fun_mul (ha_ac j k))).fun_add
-      ((AbsolutelyContinuousOnInterval.sum _ fun k _ => (hyac k).fun_mul (hyac k)).const_mul _)
+    ((AbsolutelyContinuousOnInterval.sum _ fun k _ ↦ (hzac k).fun_mul (hzac k)).fun_add
+      (AbsolutelyContinuousOnInterval.sum _ fun j _ ↦ AbsolutelyContinuousOnInterval.sum _
+        fun k _ ↦ ((hyac j).fun_mul (hyac k)).fun_mul (ha_ac j k))).fun_add
+      ((AbsolutelyContinuousOnInterval.sum _ fun k _ ↦ (hyac k).fun_mul (hyac k)).const_mul _)
   have hE : ∀ s, E s = ‖G.ι (B.approx (z s))‖ ^ 2 + a₀ s (B.approx (y s)) (B.approx (y s))
-      + (|γ| + 1) * ‖G.ι (B.approx (y s))‖ ^ 2 := fun s => by
+      + (|γ| + 1) * ‖G.ι (B.approx (y s))‖ ^ 2 := fun s ↦ by
     simp only [E, ← real_inner_self_eq_norm_sq, B.inner_approx, form_approx]
   -- Gårding: `E ≥ ‖ιuₘ'‖² + θ‖uₘ‖² + ‖ιuₘ‖²`
   have hlow : ∀ s, ‖G.ι (B.approx (z s))‖ ^ 2 + θ * ‖B.approx (y s)‖ ^ 2
-      + ‖G.ι (B.approx (y s))‖ ^ 2 ≤ E s := fun s => by
+      + ‖G.ι (B.approx (y s))‖ ^ 2 ≤ E s := fun s ↦ by
     rw [hE]
     linarith [ha.garding s (B.approx (y s)),
       mul_le_mul_of_nonneg_right (le_abs_self γ) (sq_nonneg ‖G.ι (B.approx (y s))‖)]
   have hineq : ∀ᵐ s ∂(volume.restrict (Icc (0:ℝ) T)), deriv E s ≤ C₁ * E s + ‖f s‖ ^ 2 := by
     have ha_diff : ∀ᵐ s ∂(volume.restrict (Icc (0:ℝ) T)),
-        ∀ j k : Fin m, DifferentiableAt ℝ (fun s => a₀ s (B.w j) (B.w k)) s := by
+        ∀ j k : Fin m, DifferentiableAt ℝ (fun s ↦ a₀ s (B.w j) (B.w k)) s := by
       rw [ae_restrict_iff' measurableSet_Icc]
-      filter_upwards [ae_all_iff.2 fun j => ae_all_iff.2 fun k => (ha_ac j k).ae_differentiableAt]
+      filter_upwards [ae_all_iff.2 fun j ↦ ae_all_iff.2 fun k ↦ (ha_ac j k).ae_differentiableAt]
         with s hs hsI j k
       exact hs j k (by rwa [uIcc_of_le hT.le])
     filter_upwards [ha_diff, hyd, hzd] with s hda hy hz
     set u := B.approx (y s)
     set v := B.approx (z s)
-    set Q := ∑ j, ∑ k, y s j * y s k * deriv (fun s => a₀ s (B.w j) (B.w k)) s
+    set Q := ∑ j, ∑ k, y s j * y s k * deriv (fun s ↦ a₀ s (B.w j) (B.w k)) s
     have hder : HasDerivAt E _ s :=
-      ((HasDerivAt.fun_sum fun k _ => (hz k).fun_mul (hz k)).add
-        (HasDerivAt.fun_sum fun j _ => HasDerivAt.fun_sum fun k _ =>
+      ((HasDerivAt.fun_sum fun k _ ↦ (hz k).fun_mul (hz k)).add
+        (HasDerivAt.fun_sum fun j _ ↦ HasDerivAt.fun_sum fun k _ ↦
           ((hy j).fun_mul (hy k)).fun_mul (hda j k).hasDerivAt)).add
-        ((HasDerivAt.fun_sum fun k _ => (hy k).fun_mul (hy k)).const_mul (|γ| + 1))
+        ((HasDerivAt.fun_sum fun k _ ↦ (hy k).fun_mul (hy k)).const_mul (|γ| + 1))
     have h1 := clm_approx B ((innerSL ℝ (f s)).comp G.ι - (a₀ s u + a₁ s u)) (z s)
     simp only [FunLike.coe_sub, FunLike.coe_add, Pi.sub_apply, Pi.add_apply,
       ContinuousLinearMap.comp_apply, innerSL_apply_apply] at h1
     have e1 : ∑ k : Fin m, ((⟪f s, G.ι (B.w k)⟫ - (a₀ s u (B.w k) + a₁ s u (B.w k))) * z s k
         + z s k * (⟪f s, G.ι (B.w k)⟫ - (a₀ s u (B.w k) + a₁ s u (B.w k))))
         = 2 * (⟪f s, G.ι v⟫ - (a₀ s u v + a₁ s u v)) := by
-      rw [h1, Finset.mul_sum]; exact Finset.sum_congr rfl fun k _ => by ring
+      rw [h1, Finset.mul_sum]; exact Finset.sum_congr rfl fun k _ ↦ by ring
     have e2 : ∑ j, ∑ k, ((z s j * y s k + y s j * z s k) * a₀ s (B.w j) (B.w k)
-        + y s j * y s k * deriv (fun s => a₀ s (B.w j) (B.w k)) s) = a₀ s v u + a₀ s u v + Q := by
+        + y s j * y s k * deriv (fun s ↦ a₀ s (B.w j) (B.w k)) s) = a₀ s v u + a₀ s u v + Q := by
       rw [form_approx, form_approx]; simp only [add_mul, Finset.sum_add_distrib]; rfl
     have e3 : ∑ k : Fin m, (z s k * y s k + y s k * z s k) = 2 * ⟪G.ι u, G.ι v⟫ := by
-      rw [B.inner_approx, Finset.mul_sum]; exact Finset.sum_congr rfl fun k _ => by ring
+      rw [B.inner_approx, Finset.mul_sum]; exact Finset.sum_congr rfl fun k _ ↦ by ring
     rw [hder.deriv, e1, e2, e3, ha.symm₀ s v u]
     -- the frozen-coefficient derivative `Q` is bounded by the Lipschitz constant
     have hQ : |Q| ≤ |K| * ‖u‖ * ‖u‖ := by
-      have hfr : HasDerivAt (fun r => a₀ r u u) Q s := by
+      have hfr : HasDerivAt (fun r ↦ a₀ r u u) Q s := by
         simp only [u, form_approx]
-        exact HasDerivAt.fun_sum fun j _ => HasDerivAt.fun_sum fun k _ =>
+        exact HasDerivAt.fun_sum fun j _ ↦ HasDerivAt.fun_sum fun k _ ↦
           (hda j k).hasDerivAt.const_mul _
       simpa only [Real.norm_eq_abs] using hfr.le_of_lip' (by positivity)
-        (Eventually.of_forall fun r => by simpa only [Real.norm_eq_abs] using hlip s r u u)
+        (Eventually.of_forall fun r ↦ by simpa only [Real.norm_eq_abs] using hlip s r u u)
     have hb1 := real_inner_le_norm (f s) (G.ι v)
     have hb2 := (neg_abs_le (a₁ s u v)).trans' (neg_le_neg ((ha.bound₁ s u v).trans
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self M) (norm_nonneg _))
@@ -154,7 +154,7 @@ theorem galerkin_secondOrder_energy (ha : SecondOrderForm G a₀ a₁ M K θ γ)
       sq_nonneg ‖G.ι (B.approx (z 0))‖, sq_nonneg ‖G.ι (B.approx (y 0))‖]
   have hgr := AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral hT.le hC₁0 hEac
     ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 hf.norm.integrable_sq) hineq
-    (fun _ _ => sq_nonneg _) hE0 hδ0 t ht
+    (fun _ _ ↦ sq_nonneg _) hE0 hδ0 t ht
   have hl := hlow t
   have hu : ‖B.approx (y t)‖ ^ 2 ≤ E t / θ := by
     rw [le_div_iff₀ hθ]; nlinarith [sq_nonneg ‖G.ι (B.approx (z t))‖, sq_nonneg ‖G.ι (B.approx (y t))‖]

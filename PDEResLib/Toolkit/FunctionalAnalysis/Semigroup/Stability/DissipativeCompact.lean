@@ -42,7 +42,7 @@ theorem isBound_of_re_inner_le (T : C0Semigroup ℂ H) {ω : ℝ}
   obtain ⟨M, ω₀, -, -, hT⟩ := T.exists_isBound
   have hlt : ω₀ < max ω ω₀ + 1 := by linarith [le_max_right ω ω₀]
   obtain ⟨T'', hgen, hb⟩ := C0Semigroup.exists_generator_eq_of_re_inner_le T.generator ω h
-    (lam₀ := max ω ω₀ + 1) (by linarith [le_max_left ω ω₀]) fun y =>
+    (lam₀ := max ω ω₀ + 1) (by linarith [le_max_left ω ω₀]) fun y ↦
       ⟨⟨_, C0Semigroup.resolvent_mem_domain hT hlt y⟩,
         C0Semigroup.smul_sub_generator_resolvent hT hlt y⟩
   intro t ht
@@ -79,7 +79,7 @@ theorem exists_compact_energy_approx (J : H →L[ℂ] Y) (hJ : IsCompactOperator
     rw [map_smul, map_smul, ← smul_sub, norm_smul, Complex.norm_real, norm_inv, norm_norm] at h1
     rwa [inv_mul_le_iff₀ hxpos, mul_comm] at h1
   refine ⟨(ContinuousLinearMap.adjoint J).comp (P.comp J),
-    hJ.clm_comp ((ContinuousLinearMap.adjoint J).comp P), fun x => ?_⟩
+    hJ.clm_comp ((ContinuousLinearMap.adjoint J).comp P), fun x ↦ ?_⟩
   have h0 : ⟪P (J x), J x - P (J x)⟫_ℂ = 0 := by
     rw [inner_eq_zero_symm]
     exact Submodule.starProjection_inner_eq_zero _ _ (F.starProjection_apply_mem _)
@@ -106,7 +106,7 @@ theorem exists_dissipative_compact_split (T : C0Semigroup ℂ H) (J : H →L[ℂ
   obtain ⟨K, hK, hJK⟩ := exists_compact_energy_approx J hJ hε
   obtain ⟨M, ω₀, -, -, hT⟩ := T.exists_isBound
   obtain ⟨T', hgen, -, -⟩ := T.exists_perturbation hT (-K)
-  refine ⟨K, hK, T', hgen, isBound_of_re_inner_le T' fun x => ?_⟩
+  refine ⟨K, hK, T', hgen, isBound_of_re_inner_le T' fun x ↦ ?_⟩
   have hx : (x : H) ∈ T.generator.domain :=
     (SetLike.ext_iff.1 (LinearPMap.ext_iff.1 hgen).1 _).1 x.2
   have hval : T'.generator x = T.generator ⟨x, hx⟩ - K x := by
@@ -136,7 +136,7 @@ theorem exists_stable_splitting_of_dissipative (T : C0Semigroup ℂ H) (J : H �
     (ε := (ω' + lam) / 2) (by linarith)
   have hS : T.generator = C0Semigroup.addBounded T'.generator K := by
     have hdom : T'.generator.domain = T.generator.domain := by rw [hgen]; rfl
-    refine LinearPMap.ext hdom.symm fun y hy hy' => ?_
+    refine LinearPMap.ext hdom.symm fun y hy hy' ↦ ?_
     show T.generator ⟨y, hy⟩ = T'.generator ⟨y, hy'⟩ + K y
     rw [(LinearPMap.ext_iff.1 hgen).2 (hf := hy') (hg := hy), C0Semigroup.addBounded_apply]
     simp

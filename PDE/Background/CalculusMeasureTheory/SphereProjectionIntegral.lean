@@ -38,7 +38,7 @@ noncomputable def slopeCLM (ω : E) : (E × ℝ) →L[ℝ] ℝ :=
 @[simp] lemma slopeCLM_apply (ω : E) (p : E × ℝ) : slopeCLM ω p = p.2 + ⟪ω, p.1⟫ := rfl
 
 /-- `slopeCLM` depends continuously on the direction `ω`. -/
-lemma continuous_slopeCLM : Continuous fun ω : E => slopeCLM ω := by
+lemma continuous_slopeCLM : Continuous fun ω : E ↦ slopeCLM ω := by
   unfold slopeCLM
   exact continuous_const.add
     (((ContinuousLinearMap.compL ℝ (E × ℝ) E ℝ).flip (ContinuousLinearMap.fst ℝ E ℝ)).continuous.comp
@@ -46,7 +46,7 @@ lemma continuous_slopeCLM : Continuous fun ω : E => slopeCLM ω := by
 
 /-- Operator norm bound for the affine-slope functional. -/
 lemma norm_slopeCLM_le (ω : E) : ‖slopeCLM ω‖ ≤ 1 + ‖ω‖ := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun p => ?_
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun p ↦ ?_
   calc ‖slopeCLM ω p‖ = ‖p.2 + ⟪ω, p.1⟫‖ := rfl
     _ ≤ ‖p.2‖ + ‖⟪ω, p.1⟫‖ := norm_add_le _ _
     _ ≤ ‖p‖ + ‖ω‖ * ‖p.1‖ := by
@@ -65,7 +65,7 @@ lemma integrableOn_sphere_of_continuous {G : Type} [NormedAddCommGroup G] {g : E
     (by filter_upwards [ae_restrict_mem isClosed_sphere.measurableSet] with x hx using hC x hx)
 
 /-- For a fixed parameter `p`, the slope `ω ↦ slopeCLM ω p` is continuous in the direction. -/
-lemma continuous_slopeCLM_apply (p : E × ℝ) : Continuous fun ω : E => slopeCLM ω p := by
+lemma continuous_slopeCLM_apply (p : E × ℝ) : Continuous fun ω : E ↦ slopeCLM ω p := by
   simp only [slopeCLM_apply]
   exact continuous_const.add (continuous_id.inner continuous_const)
 
@@ -73,12 +73,12 @@ lemma continuous_slopeCLM_apply (p : E × ℝ) : Continuous fun ω : E => slopeC
 `p ↦ ∫ ω in sphere 0 1, f (slopeCLM ω p) • c ω`. -/
 lemma continuous_integral_slope_smul {G : Type} [NormedAddCommGroup G] [NormedSpace ℝ G]
     {f : ℝ → ℝ} (hf : Continuous f) {c : E → G} (hc : Continuous c) :
-    Continuous fun p : E × ℝ => ∫ ω in sphere (0 : E) 1, f (slopeCLM ω p) • c ω ∂surfaceArea := by
-  have h1 : Continuous fun q : (E × ℝ) × E => slopeCLM q.2 q.1 := by
+    Continuous fun p : E × ℝ ↦ ∫ ω in sphere (0 : E) 1, f (slopeCLM ω p) • c ω ∂surfaceArea := by
+  have h1 : Continuous fun q : (E × ℝ) × E ↦ slopeCLM q.2 q.1 := by
     simp only [slopeCLM_apply]
     exact (continuous_fst.snd).add (continuous_snd.inner continuous_fst.fst)
   have h0 : Continuous
-      (Function.uncurry fun (p : E × ℝ) (ω : E) => f (slopeCLM ω p) • c ω) :=
+      (Function.uncurry fun (p : E × ℝ) (ω : E) ↦ f (slopeCLM ω p) • c ω) :=
     (hf.comp h1).smul (hc.comp continuous_snd)
   have h2 := continuous_parametric_integral_of_continuous
     (μ := surfaceArea.restrict (sphere (0 : E) 1)) h0 (isCompact_sphere (0 : E) 1)
@@ -90,7 +90,7 @@ lemma continuous_integral_slope_smul {G : Type} [NormedAddCommGroup G] [NormedSp
 This is the "next" coefficient in the smoothness induction. -/
 lemma continuous_smulRight_slopeCLM {G : Type} [NormedAddCommGroup G] [NormedSpace ℝ G]
     {c : E → G} (hc : Continuous c) :
-    Continuous fun ω : E => (slopeCLM ω).smulRight (c ω) :=
+    Continuous fun ω : E ↦ (slopeCLM ω).smulRight (c ω) :=
   isBoundedBilinearMap_smulRight.continuous.comp (continuous_slopeCLM.prodMk hc)
 
 /-- Pointwise derivative of the integrand: for a fixed direction `ω` and vector `v`,
@@ -98,15 +98,15 @@ the map `p ↦ f (slopeCLM ω p) • v` has Fréchet derivative
 `deriv f (slopeCLM ω p) • (slopeCLM ω).smulRight v` at `p`. -/
 lemma hasFDerivAt_slope_smul {G : Type} [NormedAddCommGroup G] [NormedSpace ℝ G]
     {f : ℝ → ℝ} (hf : Differentiable ℝ f) (ω : E) (v : G) (p : E × ℝ) :
-    HasFDerivAt (fun q : E × ℝ => f (slopeCLM ω q) • v)
+    HasFDerivAt (fun q : E × ℝ ↦ f (slopeCLM ω q) • v)
       (deriv f (slopeCLM ω p) • (slopeCLM ω).smulRight v) p := by
-  have h1 : HasFDerivAt (fun q : E × ℝ => f (slopeCLM ω q))
+  have h1 : HasFDerivAt (fun q : E × ℝ ↦ f (slopeCLM ω q))
       (deriv f (slopeCLM ω p) • slopeCLM ω) p :=
     (hf (slopeCLM ω p)).hasDerivAt.comp_hasFDerivAt p (slopeCLM ω).hasFDerivAt
   have h2 := h1.smul_const v
   have h3 : (deriv f (slopeCLM ω p) • slopeCLM ω).smulRight v
       = deriv f (slopeCLM ω p) • (slopeCLM ω).smulRight v := by
-    refine ContinuousLinearMap.ext fun q => ?_
+    refine ContinuousLinearMap.ext fun q ↦ ?_
     simp [smul_smul]
   rwa [h3] at h2
 
@@ -117,7 +117,7 @@ compactness of the sphere and of the slope range. -/
 lemma hasFDerivAt_integral_slope_smul {G : Type} [NormedAddCommGroup G] [NormedSpace ℝ G]
     [CompleteSpace G] {f : ℝ → ℝ} (hf : Differentiable ℝ f) (hf' : Continuous (deriv f))
     {c : E → G} (hc : Continuous c) (p₀ : E × ℝ) :
-    HasFDerivAt (fun p : E × ℝ => ∫ ω in sphere (0 : E) 1, f (slopeCLM ω p) • c ω ∂surfaceArea)
+    HasFDerivAt (fun p : E × ℝ ↦ ∫ ω in sphere (0 : E) 1, f (slopeCLM ω p) • c ω ∂surfaceArea)
       (∫ ω in sphere (0 : E) 1,
         deriv f (slopeCLM ω p₀) • (slopeCLM ω).smulRight (c ω) ∂surfaceArea) p₀ := by
   set M : ℝ := 2 * (‖p₀‖ + 1) with hM
@@ -152,10 +152,10 @@ lemma hasFDerivAt_integral_slope_smul {G : Type} [NormedAddCommGroup G] [NormedS
     rw [norm_smul, Real.norm_eq_abs]
     exact mul_le_mul hd hsr (norm_nonneg _) hC₁0
   refine hasFDerivAt_integral_of_dominated_of_fderiv_le
-    (F := fun p ω => f (slopeCLM ω p) • c ω)
-    (F' := fun p ω => deriv f (slopeCLM ω p) • (slopeCLM ω).smulRight (c ω))
-    (bound := fun _ => C₁ * (2 * C₂)) (ball_mem_nhds p₀ one_pos) ?_ ?_ ?_ ?_ ?_ ?_
-  · exact Eventually.of_forall fun x =>
+    (F := fun p ω ↦ f (slopeCLM ω p) • c ω)
+    (F' := fun p ω ↦ deriv f (slopeCLM ω p) • (slopeCLM ω).smulRight (c ω))
+    (bound := fun _ ↦ C₁ * (2 * C₂)) (ball_mem_nhds p₀ one_pos) ?_ ?_ ?_ ?_ ?_ ?_
+  · exact Eventually.of_forall fun x ↦
       ((hf.continuous.comp (continuous_slopeCLM_apply x)).smul hc).aestronglyMeasurable
   · exact integrableOn_sphere_of_continuous
       ((hf.continuous.comp (continuous_slopeCLM_apply p₀)).smul hc)
@@ -164,7 +164,7 @@ lemma hasFDerivAt_integral_slope_smul {G : Type} [NormedAddCommGroup G] [NormedS
   · filter_upwards [ae_restrict_mem isClosed_sphere.measurableSet] with ω hω
     exact key ω hω
   · exact integrable_const _
-  · exact Eventually.of_forall fun ω x _ => hasFDerivAt_slope_smul hf ω (c ω) x
+  · exact Eventually.of_forall fun ω x _ ↦ hasFDerivAt_slope_smul hf ω (c ω) x
 
 /-- Smoothness induction engine: for `f : ℝ → ℝ` of class `C^m` and a continuous coefficient
 `c : E → G`, the parametric sphere integral
@@ -175,7 +175,7 @@ space) is what makes the induction on `m` close: differentiating produces the in
 lemma contDiff_integral_slope_smul (m : ℕ) :
     ∀ (G : Type) [NormedAddCommGroup G] [NormedSpace ℝ G] [CompleteSpace G]
       (f : ℝ → ℝ), ContDiff ℝ m f → ∀ (c : E → G), Continuous c →
-      ContDiff ℝ m (fun p : E × ℝ =>
+      ContDiff ℝ m (fun p : E × ℝ ↦
         ∫ ω in sphere (0 : E) 1, f (slopeCLM ω p) • c ω ∂surfaceArea) := by
   induction m with
   | zero =>
@@ -188,10 +188,10 @@ lemma contDiff_integral_slope_smul (m : ℕ) :
     have hf' : ContDiff ℝ n (deriv f) := (contDiff_succ_iff_deriv.mp hf).2.2
     have hdiff : Differentiable ℝ f := (contDiff_succ_iff_deriv.mp hf).1
     rw [Nat.cast_succ, contDiff_succ_iff_hasFDerivAt]
-    refine ⟨fun p => ∫ ω in sphere (0 : E) 1,
+    refine ⟨fun p ↦ ∫ ω in sphere (0 : E) 1,
         deriv f (slopeCLM ω p) • (slopeCLM ω).smulRight (c ω) ∂surfaceArea, ?_, ?_⟩
     · exact ih ((E × ℝ) →L[ℝ] G) (deriv f) hf' _ (continuous_smulRight_slopeCLM hc)
-    · exact fun p => hasFDerivAt_integral_slope_smul hdiff hf'.continuous hc p
+    · exact fun p ↦ hasFDerivAt_integral_slope_smul hdiff hf'.continuous hc p
 
 /-- **Target A: parametric smoothness of sphere integrals.**
 For `f : ℝ → ℝ` of class `C^m`, the map
@@ -199,20 +199,20 @@ For `f : ℝ → ℝ` of class `C^m`, the map
 is `C^m` jointly on `EuclideanSpace ℝ (Fin 3) × ℝ`.
 This is the analytic engine behind spherical means and Kirchhoff's formula. -/
 theorem contDiff_integral_sphere_inner (m : ℕ) {f : ℝ → ℝ} (hf : ContDiff ℝ m f) :
-    ContDiff ℝ m (fun p : E × ℝ =>
+    ContDiff ℝ m (fun p : E × ℝ ↦
       ∫ ω in sphere (0 : E) 1, f (p.2 + ⟪ω, p.1⟫) ∂surfaceArea) := by
-  have h := contDiff_integral_slope_smul m ℝ f hf (fun _ => (1 : ℝ)) continuous_const
+  have h := contDiff_integral_slope_smul m ℝ f hf (fun _ ↦ (1 : ℝ)) continuous_const
   simpa [smul_eq_mul] using h
 
 /-- Curried version of `contDiff_integral_sphere_inner` in the space variable `x`. -/
 theorem contDiff_integral_sphere_inner_left (m : ℕ) {f : ℝ → ℝ} (hf : ContDiff ℝ m f) (t : ℝ) :
-    ContDiff ℝ m (fun x : E =>
+    ContDiff ℝ m (fun x : E ↦
       ∫ ω in sphere (0 : E) 1, f (t + ⟪ω, x⟫) ∂surfaceArea) :=
   (contDiff_integral_sphere_inner m hf).comp (contDiff_id.prodMk contDiff_const)
 
 /-- Curried version of `contDiff_integral_sphere_inner` in the time variable `t`. -/
 theorem contDiff_integral_sphere_inner_right (m : ℕ) {f : ℝ → ℝ} (hf : ContDiff ℝ m f) (x : E) :
-    ContDiff ℝ m (fun t : ℝ =>
+    ContDiff ℝ m (fun t : ℝ ↦
       ∫ ω in sphere (0 : E) 1, f (t + ⟪ω, x⟫) ∂surfaceArea) :=
   (contDiff_integral_sphere_inner m hf).comp (contDiff_const.prodMk contDiff_id)
 
@@ -246,9 +246,9 @@ lemma integral_sphere_comp_isometryEquiv (T : E ≃ₗᵢ[ℝ] E) (u : E → ℝ
 
 /-- Continuity in `r` of the aligned sphere integral `r ↦ ∫ ω in sphere 0 1, g (r * ω 2)`. -/
 lemma continuous_integral_sphere_coord {g : ℝ → ℝ} (hg : Continuous g) :
-    Continuous fun r : ℝ =>
+    Continuous fun r : ℝ ↦
       ∫ ω in sphere (0 : E) 1, g (r * ω 2) ∂surfaceArea := by
-  have h0 : Continuous (Function.uncurry fun (r : ℝ) (ω : E) => g (r * ω 2)) := by
+  have h0 : Continuous (Function.uncurry fun (r : ℝ) (ω : E) ↦ g (r * ω 2)) := by
     refine hg.comp (continuous_fst.mul ?_)
     exact (EuclideanSpace.proj (2 : Fin 3)).continuous.comp continuous_snd
   have h2 := continuous_parametric_integral_of_continuous
@@ -261,13 +261,13 @@ lemma continuous_integral_sphere_coord {g : ℝ → ℝ} (hg : Continuous g) :
 lemma integral_sphere_coord_scaled {g : ℝ → ℝ} {r : ℝ} (hr : 0 < r) :
     ∫ x in sphere (0 : E) r, g (x 2) ∂surfaceArea
       = r ^ 2 * ∫ ω in sphere (0 : E) 1, g (r * ω 2) ∂surfaceArea := by
-  have h := integral_sphere_change_vars (0 : E) r hr (fun x => g (x 2))
+  have h := integral_sphere_change_vars (0 : E) r hr (fun x ↦ g (x 2))
   simpa using h
 
 /-- Integrability of `x ↦ g (x 2)` on a ball. -/
 lemma integrableOn_coord_ball {g : ℝ → ℝ} (hg : Continuous g) (R : ℝ) :
-    IntegrableOn (fun x : E => g (x 2)) (Metric.ball 0 R) volume := by
-  have hcont : Continuous fun x : E => g (x 2) :=
+    IntegrableOn (fun x : E ↦ g (x 2)) (Metric.ball 0 R) volume := by
+  have hcont : Continuous fun x : E ↦ g (x 2) :=
     hg.comp (EuclideanSpace.proj (2 : Fin 3)).continuous
   exact (hcont.locallyIntegrable.integrableOn_isCompact
     (isCompact_closedBall (0 : E) R)).mono_set Metric.ball_subset_closedBall
@@ -278,7 +278,7 @@ lemma integral_ball_coord_polar {g : ℝ → ℝ} (hg : Continuous g) (R : ℝ) 
       = ∫ r in Set.Ioo 0 R,
           r ^ 2 * ∫ ω in sphere (0 : E) 1, g (r * ω 2) ∂surfaceArea := by
   rw [integral_ball_polar R _ (integrableOn_coord_ball hg R)]
-  refine setIntegral_congr_fun measurableSet_Ioo fun r hr => ?_
+  refine setIntegral_congr_fun measurableSet_Ioo fun r hr ↦ ?_
   exact integral_sphere_coord_scaled hr.1
 
 /-- The last coordinate transforms correctly under the repo's isometry `E ≃ₗᵢ EN 2`. -/
@@ -302,7 +302,7 @@ lemma integral_ball_coord_transfer (g : ℝ → ℝ) {R : ℝ} (hR : 0 < R) :
   -- step 1: through the linear isometry `E ≃ₗᵢ EN 2`
   have h_embed : MeasurableEmbedding E_to_EN2 := E_to_EN2.toHomeomorph.measurableEmbedding
   have h1 := E_to_EN2.measurePreserving.setIntegral_preimage_emb h_embed
-    (fun y : GeneralizedDivergenceStandalone.EN 2 => g ((WithLp.ofLp y).2))
+    (fun y : GeneralizedDivergenceStandalone.EN 2 ↦ g ((WithLp.ofLp y).2))
     (Metric.ball (0 : GeneralizedDivergenceStandalone.EN 2) R)
   have h_ball : E_to_EN2 ⁻¹' Metric.ball (0 : GeneralizedDivergenceStandalone.EN 2) R
       = Metric.ball (0 : E) R := by
@@ -318,7 +318,7 @@ lemma integral_ball_coord_transfer (g : ℝ → ℝ) {R : ℝ} (hR : 0 < R) :
     exact (WithLp.prodContinuousLinearEquiv 2 ℝ
       (GeneralizedDivergenceStandalone.EM 2) ℝ).toHomeomorph.measurableEmbedding
   have h2 := h_mp.setIntegral_preimage_emb h_embed2
-    (fun p : GeneralizedDivergenceStandalone.EM 2 × ℝ => g p.2) (sliceRegion R)
+    (fun p : GeneralizedDivergenceStandalone.EM 2 × ℝ ↦ g p.2) (sliceRegion R)
   have h_pre : (WithLp.ofLp :
       GeneralizedDivergenceStandalone.EN 2 → GeneralizedDivergenceStandalone.EM 2 × ℝ)
         ⁻¹' sliceRegion R = Metric.ball (0 : GeneralizedDivergenceStandalone.EN 2) R := by
@@ -362,31 +362,31 @@ lemma integral_sliceRegion {g : ℝ → ℝ} (hg : Continuous g) {R : ℝ} (hR :
     · nlinarith [norm_nonneg p.1, sq_abs p.2, abs_nonneg p.2]
     · rw [Real.norm_eq_abs]
       nlinarith [norm_nonneg p.1, sq_abs p.2, abs_nonneg p.2]
-  have h_int : IntegrableOn (fun p : GeneralizedDivergenceStandalone.EM 2 × ℝ => g p.2)
+  have h_int : IntegrableOn (fun p : GeneralizedDivergenceStandalone.EM 2 × ℝ ↦ g p.2)
       (sliceRegion R) volume :=
     ((hg.comp continuous_snd).locallyIntegrable.integrableOn_isCompact
       (isCompact_closedBall _ _)).mono_set hS_sub
   rw [← integral_indicator (measurableSet_sliceRegion R)]
   have h_int_ind : Integrable
-      ((sliceRegion R).indicator fun p : GeneralizedDivergenceStandalone.EM 2 × ℝ => g p.2)
+      ((sliceRegion R).indicator fun p : GeneralizedDivergenceStandalone.EM 2 × ℝ ↦ g p.2)
       ((volume : Measure (GeneralizedDivergenceStandalone.EM 2)).prod (volume : Measure ℝ)) := by
     rw [hvol]
     exact (integrable_indicator_iff (measurableSet_sliceRegion R)).mpr h_int
   rw [← hvol, integral_prod_symm _ h_int_ind]
   rw [← integral_indicator measurableSet_Ioo]
-  refine integral_congr_ae (Eventually.of_forall fun h => ?_)
+  refine integral_congr_ae (Eventually.of_forall fun h ↦ ?_)
   show (∫ z : GeneralizedDivergenceStandalone.EM 2,
-      (sliceRegion R).indicator (fun p => g p.2) (z, h))
-    = (Set.Ioo (-R) R).indicator (fun h => g h * (π * (R ^ 2 - h ^ 2))) h
+      (sliceRegion R).indicator (fun p ↦ g p.2) (z, h))
+    = (Set.Ioo (-R) R).indicator (fun h ↦ g h * (π * (R ^ 2 - h ^ 2))) h
   by_cases hh : h ∈ Set.Ioo (-R) R
   · have hh2 : h ^ 2 < R ^ 2 := by
       obtain ⟨h1', h2'⟩ := hh
       nlinarith
     have hpos : (0 : ℝ) ≤ R ^ 2 - h ^ 2 := by linarith
-    have h_inner_eq : (fun z : GeneralizedDivergenceStandalone.EM 2 =>
-        (sliceRegion R).indicator (fun p => g p.2) (z, h))
+    have h_inner_eq : (fun z : GeneralizedDivergenceStandalone.EM 2 ↦
+        (sliceRegion R).indicator (fun p ↦ g p.2) (z, h))
         = (Metric.ball (0 : GeneralizedDivergenceStandalone.EM 2)
-            (Real.sqrt (R ^ 2 - h ^ 2))).indicator (fun _ => g h) := by
+            (Real.sqrt (R ^ 2 - h ^ 2))).indicator (fun _ ↦ g h) := by
       ext z
       have hmem : z ∈ Metric.ball (0 : GeneralizedDivergenceStandalone.EM 2)
           (Real.sqrt (R ^ 2 - h ^ 2)) ↔ (z, h) ∈ sliceRegion R := by
@@ -395,7 +395,7 @@ lemma integral_sliceRegion {g : ℝ → ℝ} (hg : Continuous g) {R : ℝ} (hR :
         constructor <;> intro hz <;> linarith
       by_cases hz : (z, h) ∈ sliceRegion R
       · rw [Set.indicator_of_mem hz, Set.indicator_of_mem (hmem.mpr hz)]
-      · rw [Set.indicator_of_notMem hz, Set.indicator_of_notMem (fun hc => hz (hmem.mp hc))]
+      · rw [Set.indicator_of_notMem hz, Set.indicator_of_notMem (fun hc ↦ hz (hmem.mp hc))]
     rw [h_inner_eq, integral_indicator measurableSet_ball, setIntegral_const,
       Set.indicator_of_mem hh]
     have hvol_ball : (volume (Metric.ball (0 : GeneralizedDivergenceStandalone.EM 2)
@@ -409,11 +409,11 @@ lemma integral_sliceRegion {g : ℝ → ℝ} (hg : Continuous g) {R : ℝ} (hR :
     rw [Set.mem_Ioo, not_and_or, not_lt, not_lt] at hh'
     have hh2 : R ^ 2 ≤ h ^ 2 := by
       rcases hh' with h1' | h1' <;> nlinarith
-    have h_inner_zero : (fun z : GeneralizedDivergenceStandalone.EM 2 =>
-        (sliceRegion R).indicator (fun p => g p.2) (z, h))
-        = fun _ : GeneralizedDivergenceStandalone.EM 2 => (0 : ℝ) := by
+    have h_inner_zero : (fun z : GeneralizedDivergenceStandalone.EM 2 ↦
+        (sliceRegion R).indicator (fun p ↦ g p.2) (z, h))
+        = fun _ : GeneralizedDivergenceStandalone.EM 2 ↦ (0 : ℝ) := by
       ext z
-      refine Set.indicator_of_notMem (fun hc => ?_) _
+      refine Set.indicator_of_notMem (fun hc ↦ ?_) _
       have : ‖z‖ ^ 2 + h ^ 2 < R ^ 2 := hc
       nlinarith [norm_nonneg z, sq_nonneg ‖z‖]
     rw [h_inner_zero, integral_zero, Set.indicator_of_notMem hh]
@@ -424,15 +424,15 @@ lemma integral_slice_eq_primitives {g : ℝ → ℝ} (hg : Continuous g) {R : �
     ∫ h in Set.Ioo (-R) R, g h * (π * (R ^ 2 - h ^ 2))
       = π * R ^ 2 * ((∫ x in (0:ℝ)..R, g x) - ∫ x in (0:ℝ)..(-R), g x)
         - π * ((∫ x in (0:ℝ)..R, x ^ 2 * g x) - ∫ x in (0:ℝ)..(-R), x ^ 2 * g x) := by
-  have hgi : ∀ a b : ℝ, IntervalIntegrable g volume a b := fun a b =>
+  have hgi : ∀ a b : ℝ, IntervalIntegrable g volume a b := fun a b ↦
     hg.intervalIntegrable a b
-  have hg2 : Continuous fun x : ℝ => x ^ 2 * g x := (continuous_pow 2).mul hg
-  have hg2i : ∀ a b : ℝ, IntervalIntegrable (fun x => x ^ 2 * g x) volume a b := fun a b =>
+  have hg2 : Continuous fun x : ℝ ↦ x ^ 2 * g x := (continuous_pow 2).mul hg
+  have hg2i : ∀ a b : ℝ, IntervalIntegrable (fun x ↦ x ^ 2 * g x) volume a b := fun a b ↦
     hg2.intervalIntegrable a b
   rw [← MeasureTheory.integral_Ioc_eq_integral_Ioo,
     ← intervalIntegral.integral_of_le (by linarith : -R ≤ R)]
   have h_expand : ∀ h : ℝ, g h * (π * (R ^ 2 - h ^ 2))
-      = π * R ^ 2 * g h - π * (h ^ 2 * g h) := fun h => by ring
+      = π * R ^ 2 * g h - π * (h ^ 2 * g h) := fun h ↦ by ring
   simp_rw [h_expand]
   rw [intervalIntegral.integral_sub ((hg.const_mul _).intervalIntegrable _ _)
       ((hg2.const_mul _).intervalIntegrable _ _),
@@ -452,30 +452,30 @@ slices) and differentiating in `R` at `R = r`. -/
 lemma integral_sphere_coord_eq {g : ℝ → ℝ} (hg : Continuous g) {r : ℝ} (hr : 0 < r) :
     ∫ ω in sphere (0 : E) 1, g (r * ω 2) ∂surfaceArea
       = 2 * π * ∫ s in (-1:ℝ)..1, g (s * r) := by
-  set S : ℝ → ℝ := fun ρ => ∫ ω in sphere (0 : E) 1, g (ρ * ω 2) ∂surfaceArea with hS_def
+  set S : ℝ → ℝ := fun ρ ↦ ∫ ω in sphere (0 : E) 1, g (ρ * ω 2) ∂surfaceArea with hS_def
   have hS_cont : Continuous S := continuous_integral_sphere_coord hg
-  set G : ℝ → ℝ := fun R => ∫ x in (0:ℝ)..R, g x with hG_def
-  set H : ℝ → ℝ := fun R => ∫ x in (0:ℝ)..R, x ^ 2 * g x with hH_def
-  set A : ℝ → ℝ := fun R => ∫ ρ in (0:ℝ)..R, ρ ^ 2 * S ρ with hA_def
-  set B : ℝ → ℝ := fun R => π * R ^ 2 * (G R - G (-R)) - π * (H R - H (-R)) with hB_def
-  have hg2 : Continuous fun x : ℝ => x ^ 2 * g x := (continuous_pow 2).mul hg
-  have hshell : Continuous fun ρ : ℝ => ρ ^ 2 * S ρ := (continuous_pow 2).mul hS_cont
+  set G : ℝ → ℝ := fun R ↦ ∫ x in (0:ℝ)..R, g x with hG_def
+  set H : ℝ → ℝ := fun R ↦ ∫ x in (0:ℝ)..R, x ^ 2 * g x with hH_def
+  set A : ℝ → ℝ := fun R ↦ ∫ ρ in (0:ℝ)..R, ρ ^ 2 * S ρ with hA_def
+  set B : ℝ → ℝ := fun R ↦ π * R ^ 2 * (G R - G (-R)) - π * (H R - H (-R)) with hB_def
+  have hg2 : Continuous fun x : ℝ ↦ x ^ 2 * g x := (continuous_pow 2).mul hg
+  have hshell : Continuous fun ρ : ℝ ↦ ρ ^ 2 * S ρ := (continuous_pow 2).mul hS_cont
   -- derivative of the polar side
   have hA : HasDerivAt A (r ^ 2 * S r) r :=
     intervalIntegral.integral_hasDerivAt_right (hshell.intervalIntegrable 0 r)
       hshell.aestronglyMeasurable.stronglyMeasurableAtFilter hshell.continuousAt
   -- derivative of the slice side
   have hFTC : ∀ (f : ℝ → ℝ), Continuous f → ∀ x : ℝ,
-      HasDerivAt (fun R => ∫ t in (0:ℝ)..R, f t) (f x) x := fun f hf x =>
+      HasDerivAt (fun R ↦ ∫ t in (0:ℝ)..R, f t) (f x) x := fun f hf x ↦
     intervalIntegral.integral_hasDerivAt_right (hf.intervalIntegrable 0 x)
       hf.aestronglyMeasurable.stronglyMeasurableAtFilter hf.continuousAt
   have hGr : HasDerivAt G (g r) r := hFTC g hg r
-  have hGm : HasDerivAt (fun R => G (-R)) (g (-r) * (-1)) r :=
+  have hGm : HasDerivAt (fun R ↦ G (-R)) (g (-r) * (-1)) r :=
     (hFTC g hg (-r)).comp r ((hasDerivAt_id r).neg)
   have hHr : HasDerivAt H (r ^ 2 * g r) r := hFTC _ hg2 r
-  have hHm : HasDerivAt (fun R => H (-R)) ((-r) ^ 2 * g (-r) * (-1)) r :=
+  have hHm : HasDerivAt (fun R ↦ H (-R)) ((-r) ^ 2 * g (-r) * (-1)) r :=
     (hFTC _ hg2 (-r)).comp r ((hasDerivAt_id r).neg)
-  have hsq : HasDerivAt (fun R : ℝ => π * R ^ 2) (π * (2 * r ^ 1)) r :=
+  have hsq : HasDerivAt (fun R : ℝ ↦ π * R ^ 2) (π * (2 * r ^ 1)) r :=
     (hasDerivAt_pow 2 r).const_mul π
   have hB : HasDerivAt B
       (π * (2 * r ^ 1) * (G r - G (-r)) + π * r ^ 2 * (g r - g (-r) * (-1))
@@ -549,7 +549,7 @@ theorem integral_sphere_inner_eq {g : ℝ → ℝ} (hg : Continuous g) (v : E) :
     -- rewrite the integrand along T
     have hv_eq : v = ‖v‖ • u := by
       rw [hu_def, smul_smul, mul_inv_cancel₀ hvn.ne', one_smul]
-    have h_rot := integral_sphere_comp_isometryEquiv T (fun ω => g ⟪ω, v⟫)
+    have h_rot := integral_sphere_comp_isometryEquiv T (fun ω ↦ g ⟪ω, v⟫)
     have h_integrand : ∀ ω : E, g ⟪T ω, v⟫ = g (‖v‖ * ω 2) := by
       intro ω
       have h1 : ⟪T ω, v⟫ = ‖v‖ * ⟪T ω, u⟫ := by
@@ -562,7 +562,7 @@ theorem integral_sphere_inner_eq {g : ℝ → ℝ} (hg : Continuous g) (v : E) :
         rw [he3_def]
         simpa using EuclideanSpace.inner_single_right (2 : Fin 3) (1 : ℝ) ω
       rw [h1, h2, h3]
-    rw [← h_rot, show (fun ω : E => g ⟪T ω, v⟫) = fun ω : E => g (‖v‖ * ω 2) from
+    rw [← h_rot, show (fun ω : E ↦ g ⟪T ω, v⟫) = fun ω : E ↦ g (‖v‖ * ω 2) from
       funext h_integrand] at *
     calc ∫ ω in sphere (0 : E) 1, g (‖v‖ * ω 2) ∂surfaceArea
         = 2 * π * ∫ s in (-1:ℝ)..1, g (s * ‖v‖) := integral_sphere_coord_eq hg hvn

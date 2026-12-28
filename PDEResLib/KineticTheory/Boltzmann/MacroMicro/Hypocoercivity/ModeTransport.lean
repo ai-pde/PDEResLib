@@ -21,19 +21,19 @@ def modeSpeed (ξ v : Vel 3) : ℝ := ⟪ξ, v⟫
 
 /-- The domain of multiplication by the relative Fourier speed. -/
 def modeSpeedDomain (ξ : Vel 3) : Submodule ℝ ModeVelocity where
-  carrier := {f | MemLp (fun v => modeSpeed ξ v * f v) 2 volume}
+  carrier := {f | MemLp (fun v ↦ modeSpeed ξ v * f v) 2 volume}
   zero_mem' := (MemLp.zero (μ := (volume : Measure (Vel 3))) (p := 2) (ε := ℝ)).ae_eq <|
-    (Lp.coeFn_zero ℝ 2 (volume : Measure (Vel 3))).mono fun v hv => by
+    (Lp.coeFn_zero ℝ 2 (volume : Measure (Vel 3))).mono fun v hv ↦ by
       change 0 = modeSpeed ξ v * (0 : ModeVelocity) v
       rw [hv, Pi.zero_apply, mul_zero]
   add_mem' := by
     intro f g hf hg
-    exact (hf.add hg).ae_eq ((Lp.coeFn_add f g).mono fun v hv => by
+    exact (hf.add hg).ae_eq ((Lp.coeFn_add f g).mono fun v hv ↦ by
       change modeSpeed ξ v * f v + modeSpeed ξ v * g v = modeSpeed ξ v * (f + g) v
       rw [hv, Pi.add_apply, mul_add])
   smul_mem' := by
     intro a f hf
-    exact (hf.const_smul a).ae_eq ((Lp.coeFn_smul a f).mono fun v hv => by
+    exact (hf.const_smul a).ae_eq ((Lp.coeFn_smul a f).mono fun v hv ↦ by
       change a * (modeSpeed ξ v * f v) = modeSpeed ξ v * (a • f) v
       rw [hv, Pi.smul_apply, smul_eq_mul, mul_left_comm])
 
@@ -41,8 +41,8 @@ def modeSpeedDomain (ξ : Vel 3) : Submodule ℝ ModeVelocity where
 def modeSpeedOp (ξ : Vel 3) : ModeVelocity →ₗ.[ℝ] ModeVelocity where
   domain := modeSpeedDomain ξ
   toFun :=
-    { toFun := fun f => f.property.toLp _
-      map_add' := fun f g => by
+    { toFun := fun f ↦ f.property.toLp _
+      map_add' := fun f g ↦ by
         apply Lp.ext
         filter_upwards [(f + g : modeSpeedDomain ξ).property.coeFn_toLp,
           f.property.coeFn_toLp, g.property.coeFn_toLp,
@@ -52,7 +52,7 @@ def modeSpeedOp (ξ : Vel 3) : ModeVelocity →ₗ.[ℝ] ModeVelocity where
         rw [h₁, h₄, Pi.add_apply, h₂, h₃]
         change modeSpeed ξ v * ((f : ModeVelocity) + (g : ModeVelocity)) v = _
         rw [h₅, Pi.add_apply, mul_add]
-      map_smul' := fun a f => by
+      map_smul' := fun a f ↦ by
         apply Lp.ext
         filter_upwards [(a • f : modeSpeedDomain ξ).property.coeFn_toLp,
           f.property.coeFn_toLp, Lp.coeFn_smul a (f.property.toLp _),
@@ -66,7 +66,7 @@ def modeSpeedOp (ξ : Vel 3) : ModeVelocity →ₗ.[ℝ] ModeVelocity where
 /-- The multiplier acts by the physical velocity polynomial on representatives. -/
 theorem modeSpeedOp_apply_ae (ξ : Vel 3) (f : (modeSpeedOp ξ).domain) :
     ((modeSpeedOp ξ f : ModeVelocity) : Vel 3 → ℝ) =ᵐ[volume]
-      fun v => modeSpeed ξ v * (f : ModeVelocity) v :=
+      fun v ↦ modeSpeed ξ v * (f : ModeVelocity) v :=
   f.property.coeFn_toLp
 
 /-- Multiplication by the real speed is symmetric. -/
@@ -90,9 +90,9 @@ theorem modeSpeedSchwartz_apply (ξ : Vel 3) (f : 𝓢(Vel 3, ℝ)) (v : Vel 3) 
 /-- The transport domain contains the Schwartz velocity tests. -/
 theorem schwartz_mem_modeSpeedDomain (ξ : Vel 3) (f : 𝓢(Vel 3, ℝ)) :
     f.toLp 2 volume ∈ (modeSpeedOp ξ).domain := by
-  change MemLp (fun v => modeSpeed ξ v * f.toLp 2 volume v) 2 volume
+  change MemLp (fun v ↦ modeSpeed ξ v * f.toLp 2 volume v) 2 volume
   exact ((modeSpeedSchwartz ξ f).memLp 2 two_ne_zero volume).ae_eq <|
-    (f.coeFn_toLp two_ne_zero volume).mono fun v hv => by
+    (f.coeFn_toLp two_ne_zero volume).mono fun v hv ↦ by
       change modeSpeedSchwartz ξ f v = modeSpeed ξ v * (f.toLp 2 volume) v
       rw [modeSpeedSchwartz_apply, hv]
 

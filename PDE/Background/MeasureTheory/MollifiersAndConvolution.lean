@@ -43,7 +43,7 @@ theorem stdBumpSeq_rOut (n : ℕ) : (stdBumpSeq (d := d) n).rOut = 1 / ((n : ℝ
 
 theorem stdBumpSeq_rIn (n : ℕ) : (stdBumpSeq (d := d) n).rIn = 1 / ((n : ℝ) + 1) / 2 := rfl
 
-theorem tendsto_stdBumpSeq_rOut : Tendsto (fun n => (stdBumpSeq (d := d) n).rOut) atTop (𝓝 0) := by
+theorem tendsto_stdBumpSeq_rOut : Tendsto (fun n ↦ (stdBumpSeq (d := d) n).rOut) atTop (𝓝 0) := by
   simp only [stdBumpSeq_rOut]
   exact tendsto_one_div_add_atTop_nhds_zero_nat
 
@@ -70,7 +70,7 @@ theorem mollify_eq_convolution (φ : ContDiffBump (0 : X)) (u : X → ℝ) {U K 
     rw [dist_eq_norm]
     linarith [this]
   rw [show (∫ t, φ.normed volume (x - t) * K.indicator u t) =
-        ∫ t, K.indicator (fun t => φ.normed volume (x - t) * u t) t from by
+        ∫ t, K.indicator (fun t ↦ φ.normed volume (x - t) * u t) t from by
     congr 1; ext t; simp only [indicator]; split_ifs with h <;> [rfl; ring]]
   rw [integral_indicator hK.measurableSet]
   rw [show (∫ t in U, u t * φ.normed volume (x - t)) =
@@ -79,7 +79,7 @@ theorem mollify_eq_convolution (φ : ContDiffBump (0 : X)) (u : X → ℝ) {U K 
   have hvan : ∀ t, t ∉ K → φ.normed volume (x - t) * u t = 0 := by
     intro t ht; simp [show φ.normed volume (x - t) = 0 from by
       by_contra h; exact ht (hsupp t h)]
-  rw [setIntegral_eq_integral_of_forall_compl_eq_zero (fun t ht => hvan t (fun h => ht (hKU h)))]
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero (fun t ht ↦ hvan t (fun h ↦ ht (hKU h)))]
   rw [setIntegral_eq_integral_of_forall_compl_eq_zero hvan]
 
 /-- Inside `U` the mollification is also the convolution of the cut-off `1_K u` with `η`. -/
@@ -125,7 +125,7 @@ theorem hasFDerivAt_mollify (φ : ContDiffBump (0 : X)) {u : X → ℝ} {U : Set
       _ ≤ φ.rOut + φ.rOut := by linarith [hxb'.le]
       _ = 2 * φ.rOut := by ring
   exact hconv.congr_of_eventuallyEq
-    (Filter.eventuallyEq_of_mem hmem (fun x hx => heq x hx))
+    (Filter.eventuallyEq_of_mem hmem (fun x hx ↦ heq x hx))
 
 /-- `D u^φ(x₀) v = ∫_U u(y) Dη(x₀ − y) v dy`. -/
 theorem fderiv_mollify_apply (φ : ContDiffBump (0 : X)) {u : X → ℝ} {U : Set X}
@@ -143,7 +143,7 @@ theorem fderiv_mollify_apply (φ : ContDiffBump (0 : X)) {u : X → ℝ} {U : Se
     (hg_int.integrable_indicator measurableSet_closedBall).locallyIntegrable
   rw [convolution_precompR_apply (ContinuousLinearMap.lsmul ℝ ℝ) hg_li
     (φ.hasCompactSupport_normed.fderiv ℝ) (φ.contDiff_normed.continuous_fderiv one_ne_zero) x₀ v]
-  -- Now: (g ⋆[lsmul ℝ ℝ, vol] (fun a => fderiv ℝ (φ.normed vol) a v)) x₀
+  -- Now: (g ⋆[lsmul ℝ ℝ, vol] (fun a ↦ fderiv ℝ (φ.normed vol) a v)) x₀
   --     = ∫ t, g t * fderiv ℝ (φ.normed vol) (x₀ - t) v
   simp only [convolution_eq_swap, ContinuousLinearMap.lsmul_apply, smul_eq_mul, g]
   -- RHS: ∫ y in U, u y * fderiv ℝ (φ.normed volume) (x₀ - y) v
@@ -167,22 +167,22 @@ theorem fderiv_mollify_apply (φ : ContDiffBump (0 : X)) {u : X → ℝ} {U : Se
       linarith [norm_sub_rev t x₀, φ.rOut_pos]
     rw [fderiv_of_notMem_tsupport ℝ hout, zero_apply, mul_zero]
   rw [show (∫ t, K.indicator u t * fderiv ℝ (φ.normed volume) (x₀ - t) v) =
-        ∫ t, K.indicator (fun t => u t * fderiv ℝ (φ.normed volume) (x₀ - t) v) t from by
+        ∫ t, K.indicator (fun t ↦ u t * fderiv ℝ (φ.normed volume) (x₀ - t) v) t from by
     congr 1; ext t; simp only [indicator]; split_ifs <;> [rfl; ring]]
   rw [integral_indicator measurableSet_closedBall,
       setIntegral_eq_integral_of_forall_compl_eq_zero hfv,
       setIntegral_eq_integral_of_forall_compl_eq_zero
-        (fun t ht => hfv t (fun h => ht (hx h)))]
+        (fun t ht ↦ hfv t (fun h ↦ ht (hx h)))]
 
 set_option maxHeartbeats 400000 in
 /-- The translated, reflected bump `y ↦ η(x₀ − y)` is a test function on `U` when
 `closedBall x₀ rOut ⊆ U`. -/
 theorem reflected_bump_mem_Cc_inftyU (φ : ContDiffBump (0 : X)) {U : Set X} {x₀ : X}
     (hx : closedBall x₀ φ.rOut ⊆ U) :
-    (fun y => φ.normed volume (x₀ - y)) ∈ Cc_inftyU d U := by
+    (fun y ↦ φ.normed volume (x₀ - y)) ∈ Cc_inftyU d U := by
   refine ⟨?_, ?_, ?_⟩
   · -- HasCompactSupport
-    have : (fun y => φ.normed volume (x₀ - y)) = φ.normed volume ∘ (Homeomorph.subLeft x₀) := by
+    have : (fun y ↦ φ.normed volume (x₀ - y)) = φ.normed volume ∘ (Homeomorph.subLeft x₀) := by
       ext y; simp [Homeomorph.subLeft]
     rw [this]
     exact φ.hasCompactSupport_normed.comp_homeomorph _
@@ -190,8 +190,8 @@ theorem reflected_bump_mem_Cc_inftyU (φ : ContDiffBump (0 : X)) {U : Set X} {x�
     intro y hy
     apply hx
     -- tsupport of the composition lies in the preimage of tsupport of φ.normed
-    have hsub : tsupport (fun y => φ.normed volume (x₀ - y)) ⊆
-        (fun y => x₀ - y) ⁻¹' tsupport (φ.normed volume) := by
+    have hsub : tsupport (fun y ↦ φ.normed volume (x₀ - y)) ⊆
+        (fun y ↦ x₀ - y) ⁻¹' tsupport (φ.normed volume) := by
       apply closure_minimal
       · intro y hy
         show x₀ - y ∈ tsupport (φ.normed volume)
@@ -207,12 +207,12 @@ theorem reflected_bump_mem_Cc_inftyU (φ : ContDiffBump (0 : X)) {U : Set X} {x�
 
 /-- `D_y [η(x₀ − y)] v = − Dη(x₀ − y) v`. -/
 theorem fderiv_reflected_bump (φ : ContDiffBump (0 : X)) (x₀ y v : X) :
-    fderiv ℝ (fun y => φ.normed volume (x₀ - y)) y v = -(fderiv ℝ (φ.normed volume) (x₀ - y) v) := by
-  have hsub : HasFDerivAt (fun y => x₀ - y) (-ContinuousLinearMap.id ℝ X) y :=
+    fderiv ℝ (fun y ↦ φ.normed volume (x₀ - y)) y v = -(fderiv ℝ (φ.normed volume) (x₀ - y) v) := by
+  have hsub : HasFDerivAt (fun y ↦ x₀ - y) (-ContinuousLinearMap.id ℝ X) y :=
     (hasFDerivAt_id y).const_sub x₀
   have hdiff : DifferentiableAt ℝ (φ.normed volume) (x₀ - y) :=
     (φ.contDiff_normed.differentiable one_ne_zero).differentiableAt
-  have hcomp : HasFDerivAt (fun y => φ.normed volume (x₀ - y))
+  have hcomp : HasFDerivAt (fun y ↦ φ.normed volume (x₀ - y))
       (fderiv ℝ (φ.normed volume) (x₀ - y) ∘L (-ContinuousLinearMap.id ℝ X)) y :=
     hdiff.hasFDerivAt.comp y hsub
   rw [hcomp.fderiv, ContinuousLinearMap.comp_apply, neg_apply,
@@ -222,7 +222,7 @@ theorem fderiv_reflected_bump (φ : ContDiffBump (0 : X)) (x₀ y v : X) :
 `f ∈ L¹_loc(U)` vanish, then `D f^φ(x₀) = 0` whenever `closedBall x₀ (2 rOut) ⊆ U`. -/
 theorem fderiv_mollify_eq_zero_of_weakDeriv_zero (φ : ContDiffBump (0 : X)) {U : Set X}
     (hU : IsOpen U) (f : Lp_locU d 1 U)
-    (hf : ∀ i : Fin d, IsWeakMultiDerivU U (fun _ : Fin 1 => i) f 0)
+    (hf : ∀ i : Fin d, IsWeakMultiDerivU U (fun _ : Fin 1 ↦ i) f 0)
     {x₀ : X} (hx : closedBall x₀ (2 * φ.rOut) ⊆ U) :
     fderiv ℝ (mollify φ (f : X → ℝ) U) x₀ = 0 := by
   -- Local integrability from Lp_locU
@@ -231,9 +231,9 @@ theorem fderiv_mollify_eq_zero_of_weakDeriv_zero (φ : ContDiffBump (0 : X)) {U 
     obtain ⟨r, hr, hrU⟩ := Metric.isOpen_iff.mp hU x hx'
     exact ⟨closedBall x (r / 2), nhdsWithin_le_nhds (Metric.closedBall_mem_nhds x (by positivity)),
       memLp_one_iff_integrable.mp (f.prop _ (isCompact_closedBall _ _)
-        (fun y hy => hrU (Metric.closedBall_subset_ball (by linarith) hy)))⟩
+        (fun y hy ↦ hrU (Metric.closedBall_subset_ball (by linarith) hy)))⟩
   -- Test function: reflected bump
-  set ψ : X → ℝ := fun y => φ.normed volume (x₀ - y) with hψ_def
+  set ψ : X → ℝ := fun y ↦ φ.normed volume (x₀ - y) with hψ_def
   have hψ_test : ψ ∈ Cc_inftyU d U :=
     reflected_bump_mem_Cc_inftyU φ
       ((Metric.closedBall_subset_closedBall (by linarith [φ.rOut_pos])).trans hx)
@@ -245,14 +245,14 @@ theorem fderiv_mollify_eq_zero_of_weakDeriv_zero (φ : ContDiffBump (0 : X)) {U 
       ext j; simp [Finset.sum_apply, Pi.smul_apply, Pi.single_apply, smul_eq_mul,
         Finset.mem_univ]]
     rw [map_sum]
-    exact Finset.sum_eq_zero fun i _ => by rw [map_smul, h_basis i, smul_zero]
+    exact Finset.sum_eq_zero fun i _ ↦ by rw [map_smul, h_basis i, smul_zero]
   -- For each basis direction eᵢ
   intro i
   rw [fderiv_mollify_apply φ hu hx (Pi.single i 1)]
   -- Goal: ∫ y in U, ↑f y * fderiv ℝ (φ.normed volume) (x₀ - y) (Pi.single i 1) = 0
   -- Use fderiv_reflected_bump to negate
   simp_rw [show ∀ y, fderiv ℝ (φ.normed volume) (x₀ - y) (Pi.single i 1) =
-      -(fderiv ℝ ψ y (Pi.single i 1)) from fun y => by
+      -(fderiv ℝ ψ y (Pi.single i 1)) from fun y ↦ by
     have := fderiv_reflected_bump φ x₀ y (Pi.single i 1)
     linarith]
   simp_rw [mul_neg, integral_neg, neg_eq_zero]
@@ -279,7 +279,7 @@ mollification of a function with zero weak gradient is constant. -/
 theorem mollify_eq_of_weakDeriv_zero (φ : ContDiffBump (0 : X)) {U V : Set X}
     (hU : IsOpen U) (hV : IsOpen V) (hVc : IsPreconnected V)
     (hVU : ∀ z ∈ V, closedBall z (2 * φ.rOut) ⊆ U) (f : Lp_locU d 1 U)
-    (hf : ∀ i : Fin d, IsWeakMultiDerivU U (fun _ : Fin 1 => i) f 0)
+    (hf : ∀ i : Fin d, IsWeakMultiDerivU U (fun _ : Fin 1 ↦ i) f 0)
     {x y : X} (hx : x ∈ V) (hy : y ∈ V) :
     mollify φ (f : X → ℝ) U x = mollify φ (f : X → ℝ) U y := by
   -- Local integrability of f on U
@@ -288,10 +288,10 @@ theorem mollify_eq_of_weakDeriv_zero (φ : ContDiffBump (0 : X)) {U V : Set X}
     obtain ⟨r, hr, hrU⟩ := Metric.isOpen_iff.mp hU z hz'
     exact ⟨closedBall z (r / 2), nhdsWithin_le_nhds (Metric.closedBall_mem_nhds z (by positivity)),
       memLp_one_iff_integrable.mp (f.prop _ (isCompact_closedBall _ _)
-        (fun w hw => hrU (Metric.closedBall_subset_ball (by linarith) hw)))⟩
+        (fun w hw ↦ hrU (Metric.closedBall_subset_ball (by linarith) hw)))⟩
   exact IsOpen.is_const_of_fderiv_eq_zero hV hVc
-    (fun z hz => (hasFDerivAt_mollify φ hu (hVU z hz)).differentiableAt.differentiableWithinAt)
-    (fun z hz => fderiv_mollify_eq_zero_of_weakDeriv_zero φ hU f hf (hVU z hz))
+    (fun z hz ↦ (hasFDerivAt_mollify φ hu (hVU z hz)).differentiableAt.differentiableWithinAt)
+    (fun z hz ↦ fderiv_mollify_eq_zero_of_weakDeriv_zero φ hU f hf (hVU z hz))
     hx hy
 
 /-- In a connected open set any two points lie in a common open preconnected subset that stays a
@@ -353,7 +353,7 @@ theorem exists_open_preconnected_of_isConnected {U : Set X} (hU : IsOpen U) (hUc
 `u^{η_n}(x) → u(x)` for a.e. `x ∈ U` along the standard bump sequence. -/
 theorem ae_tendsto_mollify {u : X → ℝ} {U : Set X} (hU : IsOpen U)
     (hu : LocallyIntegrableOn u U volume) :
-    ∀ᵐ x ∂volume, x ∈ U → Tendsto (fun n => mollify (stdBumpSeq n) u U x) atTop (𝓝 (u x)) := by
+    ∀ᵐ x ∂volume, x ∈ U → Tendsto (fun n ↦ mollify (stdBumpSeq n) u U x) atTop (𝓝 (u x)) := by
   -- Ratio bound for stdBumpSeq: rOut ≤ 2 * rIn
   have hratio : ∀ᶠ n in atTop, (stdBumpSeq (d := d) n).rOut ≤ 2 * (stdBumpSeq (d := d) n).rIn := by
     apply Filter.Eventually.of_forall; intro n
@@ -361,7 +361,7 @@ theorem ae_tendsto_mollify {u : X → ℝ} {U : Set X} (hU : IsOpen U)
   -- Countable exhaustion: suffices to show a.e. convergence on each "good" set
   suffices hkey : ∀ m : ℕ, ∀ᵐ x ∂volume,
       (x ∈ ball (0 : X) (m : ℝ) ∧ closedBall x (1 / ((m : ℝ) + 1)) ⊆ U) →
-      Tendsto (fun n => mollify (stdBumpSeq n) u U x) atTop (𝓝 (u x)) by
+      Tendsto (fun n ↦ mollify (stdBumpSeq n) u U x) atTop (𝓝 (u x)) by
     have hae := ae_all_iff.mpr hkey
     filter_upwards [hae] with x hx hxU
     obtain ⟨r, hr, hrU⟩ := Metric.isOpen_iff.mp hU x hxU
@@ -386,15 +386,15 @@ theorem ae_tendsto_mollify {u : X → ℝ} {U : Set X} (hU : IsOpen U)
     have : S = ⋂ z ∈ Uᶜ, {y : X | rm / 2 ≤ dist z y} := by
       ext y; simp only [S, mem_setOf_eq, mem_iInter, mem_compl_iff]
       constructor
-      · intro h z hz; exact not_lt.mp (fun hlt => hz (h (mem_ball.mpr hlt)))
+      · intro h z hz; exact not_lt.mp (fun hlt ↦ hz (h (mem_ball.mpr hlt)))
       · intro h z hz; by_contra hzU; exact absurd (h z hzU) (not_le.mpr (mem_ball.mp hz))
     rw [this]
-    exact isClosed_biInter fun z _ =>
+    exact isClosed_biInter fun z _ ↦
       isClosed_le continuous_const (continuous_const.dist continuous_id)
   -- Compact set K = closedBall 0 (m+1) ∩ S, a compact subset of U
   set K : Set X := closedBall 0 ((m : ℝ) + 1) ∩ S with hK_def
   have hK_compact : IsCompact K := (isCompact_closedBall _ _).inter_right hS_closed
-  have hKU : K ⊆ U := fun y ⟨_, hy⟩ => hy (mem_ball_self (by positivity : 0 < rm / 2))
+  have hKU : K ⊆ U := fun y ⟨_, hy⟩ ↦ hy (mem_ball_self (by positivity : 0 < rm / 2))
   -- K.indicator u is integrable hence locally integrable
   have hK_int : IntegrableOn u K volume := hu.integrableOn_compact_subset hKU hK_compact
   have hg_li : LocallyIntegrable (K.indicator u) volume :=
@@ -408,7 +408,7 @@ theorem ae_tendsto_mollify {u : X → ℝ} {U : Set X} (hU : IsOpen U)
   obtain ⟨hxm, hx_cb⟩ := hx_good
   -- Show x ∈ K
   have hxK : x ∈ K := by
-    refine ⟨mem_closedBall.mpr ?_, fun z hz => ?_⟩
+    refine ⟨mem_closedBall.mpr ?_, fun z hz ↦ ?_⟩
     · simp only [dist_zero_right]
       exact le_of_lt (lt_of_lt_of_le (mem_ball_zero_iff.mp hxm) (by linarith : (m : ℝ) ≤ (m : ℝ) + 1))
     · have : dist z x < rm / 2 := mem_ball.mp hz
@@ -416,11 +416,11 @@ theorem ae_tendsto_mollify {u : X → ℝ} {U : Set X} (hU : IsOpen U)
   -- K.indicator u x = u x since x ∈ K
   rw [indicator_of_mem hxK] at hconv
   -- Eventually mollify = convolution (for n large)
-  have h_eq : (fun n => mollify (stdBumpSeq n) u U x) =ᶠ[atTop]
-      (fun n => ((stdBumpSeq n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
+  have h_eq : (fun n ↦ mollify (stdBumpSeq n) u U x) =ᶠ[atTop]
+      (fun n ↦ ((stdBumpSeq n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
         K.indicator u) x) := by
     rw [Filter.eventuallyEq_iff_exists_mem]
-    refine ⟨Ici (2 * m + 1), Ici_mem_atTop _, fun n hn => ?_⟩
+    refine ⟨Ici (2 * m + 1), Ici_mem_atTop _, fun n hn ↦ ?_⟩
     rw [mem_Ici] at hn
     have hrOut : (stdBumpSeq (d := d) n).rOut ≤ rm / 2 := by
       rw [stdBumpSeq_rOut, hrm_def, div_div]
@@ -429,10 +429,10 @@ theorem ae_tendsto_mollify {u : X → ℝ} {U : Set X} (hU : IsOpen U)
       exact one_div_le_one_div_of_le (by positivity) h_le
     have hrm_le : rm ≤ 1 := by
       rw [hrm_def]; exact (div_le_one (by positivity : (0 : ℝ) < (m : ℝ) + 1)).mpr (by linarith)
-    exact mollify_eq_convolution (stdBumpSeq n) u hK_compact hKU (fun y hy => by
+    exact mollify_eq_convolution (stdBumpSeq n) u hK_compact hKU (fun y hy ↦ by
       have hdy : dist y x ≤ (stdBumpSeq n).rOut := mem_closedBall.mp hy
       have hnx : ‖x‖ < (m : ℝ) := mem_ball_zero_iff.mp hxm
-      refine ⟨mem_closedBall.mpr ?_, fun z hz => ?_⟩
+      refine ⟨mem_closedBall.mpr ?_, fun z hz ↦ ?_⟩
       · simp only [dist_zero_right]
         have hni : ‖y‖ ≤ ‖x‖ + ‖y - x‖ := norm_le_insert' y x
         rw [dist_eq_norm] at hdy
@@ -446,7 +446,7 @@ theorem ae_tendsto_mollify {u : X → ℝ} {U : Set X} (hU : IsOpen U)
 
 /-- **Zero weak gradient ⇒ a.e. constant** on a connected open set. -/
 theorem ae_eq_const_of_weakDeriv_zero {U : Set X} (hU : IsOpen U) (hUc : IsConnected U)
-    (f : Lp_locU d 1 U) (hf : ∀ i : Fin d, IsWeakMultiDerivU U (fun _ : Fin 1 => i) f 0) :
+    (f : Lp_locU d 1 U) (hf : ∀ i : Fin d, IsWeakMultiDerivU U (fun _ : Fin 1 ↦ i) f 0) :
     ∃ c : ℝ, ∀ᵐ x ∂(μU d U), (f : X → ℝ) x = c := by
   -- Local integrability of f on U
   have hu : LocallyIntegrableOn (f : X → ℝ) U volume := by
@@ -454,16 +454,16 @@ theorem ae_eq_const_of_weakDeriv_zero {U : Set X} (hU : IsOpen U) (hUc : IsConne
     obtain ⟨r, hr, hrU⟩ := Metric.isOpen_iff.mp hU z hz'
     exact ⟨closedBall z (r / 2), nhdsWithin_le_nhds (Metric.closedBall_mem_nhds z (by positivity)),
       memLp_one_iff_integrable.mp (f.prop _ (isCompact_closedBall _ _)
-        (fun w hw => hrU (Metric.closedBall_subset_ball (by linarith) hw)))⟩
+        (fun w hw ↦ hrU (Metric.closedBall_subset_ball (by linarith) hw)))⟩
   -- A.e. convergence of mollification: u^{η_n}(x) → u(x) for a.e. x ∈ U
   have hae := ae_tendsto_mollify hU hu
   -- Pick a base point z₀ ∈ U from the a.e. convergence set
   have ⟨z₀, hz₀U, hz₀good⟩ : ∃ z₀ ∈ U,
-      Tendsto (fun n => mollify (stdBumpSeq n) (f : X → ℝ) U z₀) atTop (𝓝 ((f : X → ℝ) z₀)) := by
+      Tendsto (fun n ↦ mollify (stdBumpSeq n) (f : X → ℝ) U z₀) atTop (𝓝 ((f : X → ℝ) z₀)) := by
     by_contra hall; push Not at hall
-    have h1 : volume U ≤ volume {x | ¬(x ∈ U → Tendsto (fun n => mollify (stdBumpSeq n)
+    have h1 : volume U ≤ volume {x | ¬(x ∈ U → Tendsto (fun n ↦ mollify (stdBumpSeq n)
         (f : X → ℝ) U x) atTop (𝓝 ((f : X → ℝ) x)))} :=
-      measure_mono fun x hxU => show ¬(x ∈ U → _) from fun h => hall x hxU (h hxU)
+      measure_mono fun x hxU ↦ show ¬(x ∈ U → _) from fun h ↦ hall x hxU (h hxU)
     rw [ae_iff.mp hae] at h1
     exact absurd (hU.measure_pos volume hUc.nonempty) (not_lt.mpr h1)
   -- The constant is f(z₀)
@@ -483,11 +483,11 @@ theorem ae_eq_const_of_weakDeriv_zero {U : Set X} (hU : IsOpen U) (hUc : IsConne
     filter_upwards [this] with n hn
     linarith [show (stdBumpSeq (d := d) n).rOut < δ / 2 from hn]
   -- Eventually mollify(x) = mollify(z₀) (constant on V)
-  have h_eq : (fun n => mollify (stdBumpSeq n) (f : X → ℝ) U x) =ᶠ[atTop]
-      (fun n => mollify (stdBumpSeq n) (f : X → ℝ) U z₀) := by
+  have h_eq : (fun n ↦ mollify (stdBumpSeq n) (f : X → ℝ) U x) =ᶠ[atTop]
+      (fun n ↦ mollify (stdBumpSeq n) (f : X → ℝ) U z₀) := by
     filter_upwards [h_ev] with n hn
     exact mollify_eq_of_weakDeriv_zero (stdBumpSeq n) hU hVo hVpc
-      (fun z hzV => (closedBall_subset_closedBall hn).trans (hVcb z hzV)) f hf hxV hz₀V
+      (fun z hzV ↦ (closedBall_subset_closedBall hn).trans (hVcb z hzV)) f hf hxV hz₀V
   -- Conclude by uniqueness of limits in a T₂ space
   exact tendsto_nhds_unique (hx hxU) (Tendsto.congr' h_eq.symm hz₀good)
 

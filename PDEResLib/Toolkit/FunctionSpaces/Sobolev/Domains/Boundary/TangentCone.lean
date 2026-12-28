@@ -48,8 +48,8 @@ section Orthogonal
 private theorem IsOutwardNormal.eventually_notMem_frontier (h : IsOutwardNormal Ω x n) {w : E}
     (hw : ⟪w, n⟫ ≠ 0) : ∀ᶠ p in 𝓝[>] (0 : ℝ) ×ˢ 𝓝 w, x + p.1 • p.2 ∉ frontier Ω := by
   rcases hw.lt_or_gt with hw | hw
-  · exact ((h.2 w).1 hw).mono fun _ hp hf => hf.2 hp
-  · exact ((h.2 w).2 hw).mono fun _ hp hf => hp hf.1
+  · exact ((h.2 w).1 hw).mono fun _ hp hf ↦ hf.2 hp
+  · exact ((h.2 w).2 hw).mono fun _ hp hf ↦ hp hf.1
 
 /-- Points `x + tᵢ wᵢ` with `tᵢ → 0+`, `wᵢ → w₀`, `⟪w₀, n⟫ ≠ 0` are eventually off the
 frontier. -/
@@ -69,27 +69,27 @@ theorem IsOutwardNormal.inner_eq_zero_of_mem_tangentConeAt (h : IsOutwardNormal 
   rw [real_inner_comm]
   by_contra hne
   obtain ⟨c, d, hc, hd, hcd⟩ := mem_tangentConeAt_iff_exists_seq_norm_tendsto_atTop.1 hy
-  have hinv : Tendsto (fun k => (c k)⁻¹) atTop (𝓝 0) :=
+  have hinv : Tendsto (fun k ↦ (c k)⁻¹) atTop (𝓝 0) :=
     tendsto_zero_iff_norm_tendsto_zero.2
       (by simpa [norm_inv, Function.comp_def] using tendsto_inv_atTop_zero.comp hc)
   have hc0 : ∀ᶠ k in atTop, c k ≠ 0 :=
-    (hc.eventually (eventually_gt_atTop 0)).mono fun k hk => norm_pos_iff.1 hk
+    (hc.eventually (eventually_gt_atTop 0)).mono fun k hk ↦ norm_pos_iff.1 hk
   have heq : ∀ᶠ k in atTop, x + (c k)⁻¹ • (c k • d k) ∈ frontier Ω :=
-    (hd.and hc0).mono fun k hk => by rw [inv_smul_smul₀ hk.2]; exact hk.1
+    (hd.and hc0).mono fun k hk ↦ by rw [inv_smul_smul₀ hk.2]; exact hk.1
   by_cases hpos : ∃ᶠ k in atTop, 0 < c k
   · haveI := frequently_iff_neBot.1 hpos
-    refine h.false_of_tendsto (l := atTop ⊓ 𝓟 {k | 0 < c k}) (t := fun k => (c k)⁻¹)
-      (w := fun k => c k • d k) ?_ (hcd.mono_left inf_le_left) hne
+    refine h.false_of_tendsto (l := atTop ⊓ 𝓟 {k | 0 < c k}) (t := fun k ↦ (c k)⁻¹)
+      (w := fun k ↦ c k • d k) ?_ (hcd.mono_left inf_le_left) hne
       (heq.filter_mono inf_le_left)
     exact tendsto_nhdsWithin_iff.2 ⟨hinv.mono_left inf_le_left,
-      eventually_inf_principal.2 (Eventually.of_forall fun k hk =>
+      eventually_inf_principal.2 (Eventually.of_forall fun k hk ↦
         mem_Ioi.2 (inv_pos.2 (show 0 < c k from hk)))⟩
   · have hneg : ∀ᶠ k in atTop, c k < 0 :=
-      ((not_frequently.1 hpos).and hc0).mono fun k hk => lt_of_le_of_ne (not_lt.1 hk.1) hk.2
-    refine h.false_of_tendsto (t := fun k => -(c k)⁻¹) (w := fun k => -(c k • d k)) ?_ hcd.neg
-      (by rwa [inner_neg_left, neg_ne_zero]) (heq.mono fun k hk => by rwa [neg_smul_neg])
+      ((not_frequently.1 hpos).and hc0).mono fun k hk ↦ lt_of_le_of_ne (not_lt.1 hk.1) hk.2
+    refine h.false_of_tendsto (t := fun k ↦ -(c k)⁻¹) (w := fun k ↦ -(c k • d k)) ?_ hcd.neg
+      (by rwa [inner_neg_left, neg_ne_zero]) (heq.mono fun k hk ↦ by rwa [neg_smul_neg])
     exact tendsto_nhdsWithin_iff.2 ⟨by simpa using hinv.neg,
-      hneg.mono fun k hk => by simpa using hk⟩
+      hneg.mono fun k hk ↦ by simpa using hk⟩
 
 end Orthogonal
 
@@ -103,7 +103,7 @@ variable [CompleteSpace E]
 `tangentConeAt ℝ (frontier Ω) x = {y | ⟪ν x, y⟫ = 0}` at every frontier point `x`. -/
 theorem HasCkBoundary.tangentConeAt_frontier (h : HasCkBoundary 1 Ω) (hx : x ∈ frontier Ω) :
     tangentConeAt ℝ (frontier Ω) x = {y | ⟪outwardNormal Ω x, y⟫ = 0} := by
-  refine Subset.antisymm (fun y hy =>
+  refine Subset.antisymm (fun y hy ↦
     (h.isOutwardNormal_outwardNormal le_rfl hx).inner_eq_zero_of_mem_tangentConeAt hy) ?_
   intro τ hτ
   obtain ⟨c, rfl, -⟩ := HasGraphBoundary.exists_chart h hx univ_mem
@@ -151,11 +151,11 @@ theorem HasCkBoundary.eq_outwardNormal_iff (h : HasCkBoundary 1 Ω) (hx : x ∈ 
   have hν1 := hν.norm_eq_one
   constructor
   · rintro rfl
-    refine ⟨hν1, fun y hy => hν.inner_eq_zero_of_mem_tangentConeAt hy,
+    refine ⟨hν1, fun y hy ↦ hν.inner_eq_zero_of_mem_tangentConeAt hy,
       hν.eventually_notMem_closure (by rw [real_inner_self_eq_norm_sq, hν1]; norm_num), ?_⟩
     have hneg : ⟪-ν, ν⟫ < 0 := by
       rw [inner_neg_left, real_inner_self_eq_norm_sq, hν1]; norm_num
-    exact (hν.eventually_mem_interior hneg).mono fun t ht => by
+    exact (hν.eventually_mem_interior hneg).mono fun t ht ↦ by
       rw [sub_eq_add_neg, ← smul_neg]; exact interior_subset ht
   · rintro ⟨hn, htan, hout, -⟩
     set a := ⟪n, ν⟫

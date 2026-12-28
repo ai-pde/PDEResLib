@@ -41,9 +41,9 @@ theorem fourierMultiplierCLM_eq_sum_window (m : 𝓢(V, ℂ)) (j : ℕ)
       TemperedDistribution.fourierMultiplierCLM ℂ (m : V → ℂ)
         (∑ i ∈ window j, χ.blockOp i u) := by
   have hsum := TemperedDistribution.fourierMultiplierCLM_sum ℂ
-    (g := fun i => (χ.blockSchwartz i : V → ℂ) * (m : V → ℂ)) (s := window j)
-    fun i _ => (χ.blockSchwartz i).hasTemperateGrowth.mul m.hasTemperateGrowth
-  have hfun : (fun ξ => ∑ i ∈ window j, ((χ.blockSchwartz i : V → ℂ) * (m : V → ℂ)) ξ) =
+    (g := fun i ↦ (χ.blockSchwartz i : V → ℂ) * (m : V → ℂ)) (s := window j)
+    fun i _ ↦ (χ.blockSchwartz i).hasTemperateGrowth.mul m.hasTemperateGrowth
+  have hfun : (fun ξ ↦ ∑ i ∈ window j, ((χ.blockSchwartz i : V → ℂ) * (m : V → ℂ)) ξ) =
       (m : V → ℂ) := by
     funext ξ
     simp only [Pi.mul_apply, blockSchwartz_apply]
@@ -75,7 +75,7 @@ theorem besovNorm_fourierMultiplierCLM_le {a : V → ℂ} (ha : a.HasTemperateGr
     rw [ENNReal.add_sub_cancel_right (ENNReal.inv_ne_top.mpr
       (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ p)).ne'), inv_one]
   have hblock : ∀ j, χ.blockOp j (TemperedDistribution.fourierMultiplierCLM ℂ a u) =
-      TemperedDistribution.fourierMultiplierCLM ℂ (m j : V → ℂ) u := fun j => by
+      TemperedDistribution.fourierMultiplierCLM ℂ (m j : V → ℂ) u := fun j ↦ by
     rw [blockOp, TemperedDistribution.fourierMultiplierCLM_fourierMultiplierCLM_apply ha
       (χ.blockSchwartz j).hasTemperateGrowth]
     congr 2
@@ -84,7 +84,7 @@ theorem besovNorm_fourierMultiplierCLM_le {a : V → ℂ} (ha : a.HasTemperateGr
   have hpt : ∀ j, χ.besovSeq (s - σ) p (TemperedDistribution.fourierMultiplierCLM ℂ a u) j ≤
       C' * ∑ i ∈ window j, χ.besovSeq s p u i := by
     intro j
-    have hvan : ∀ ξ, χ.block j ξ = 0 → m j ξ = 0 := fun ξ h => by simp [hm, h]
+    have hvan : ∀ ξ, χ.block j ξ = 0 → m j ξ = 0 := fun ξ h ↦ by simp [hm, h]
     have hY := distLpNorm_fourierMultiplierCLM_le (q := p) (m j) le_rfl
       (∑ i ∈ window j, χ.blockOp i u)
     rw [hs1, ← χ.fourierMultiplierCLM_eq_sum_window (m j) j hvan u] at hY
@@ -98,7 +98,7 @@ theorem besovNorm_fourierMultiplierCLM_le {a : V → ℂ} (ha : a.HasTemperateGr
           exact hY.trans (mul_le_mul' (hC j) (distLpNorm_sum_le _ _))
       _ = C * ∑ i ∈ window j, weight s j * distLpNorm p (χ.blockOp i u) := by
           simp only [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun i _ => ?_
+          refine Finset.sum_congr rfl fun i _ ↦ ?_
           have hw : weight s j = weight (s - σ) j * weight σ j := by
             rw [← weight_add, sub_add_cancel]
           rw [hw]
@@ -109,14 +109,14 @@ theorem besovNorm_fourierMultiplierCLM_le {a : V → ℂ} (ha : a.HasTemperateGr
           exact weight_le_of_mem_window hi
       _ = C' * ∑ i ∈ window j, χ.besovSeq s p u i := by
           rw [hC', Finset.mul_sum, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun i _ => ?_
+          refine Finset.sum_congr rfl fun i _ ↦ ?_
           simp only [besovSeq]
           ring
   calc χ.besovNorm (s - σ) p q (TemperedDistribution.fourierMultiplierCLM ℂ a u)
-      ≤ eLpNorm (fun j => C' * ∑ i ∈ window j, χ.besovSeq s p u i) q Measure.count :=
+      ≤ eLpNorm (fun j ↦ C' * ∑ i ∈ window j, χ.besovSeq s p u i) q Measure.count :=
         eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable
-          fun j => by simpa using hpt j
-    _ = C' * eLpNorm (fun j => ∑ i ∈ window j, χ.besovSeq s p u i) q Measure.count :=
+          fun j ↦ by simpa using hpt j
+    _ = C' * eLpNorm (fun j ↦ ∑ i ∈ window j, χ.besovSeq s p u i) q Measure.count :=
         eLpNorm_count_const_mul _ _
     _ ≤ C' * (3 * χ.besovNorm s p q u) := mul_le_mul_right (eLpNorm_count_window_le _ hq) _
     _ = 3 * C' * χ.besovNorm s p q u := by ring
@@ -133,7 +133,7 @@ theorem besovNorm_lineDeriv_le (m : V) (hq : 1 ≤ q) (u : 𝓢'(V, ℂ)) :
   rw [TemperedDistribution.lineDeriv_eq_fourierMultiplierCLM, besovNorm_smul, mul_assoc _ (3 * _)]
   exact mul_le_mul_right (χ.besovNorm_fourierMultiplierCLM_le (s := s) (p := p)
     (hasTemperateGrowth_inner m)
-    (χ.derivSymbol m) (fun j ξ => χ.derivSymbol_apply m j ξ)
+    (χ.derivSymbol m) (fun j ξ ↦ χ.derivSymbol_apply m j ξ)
     (χ.eLpNorm_fourierInv_derivSymbol_le m) hq u) _
 
 end Cutoff

@@ -15,10 +15,10 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.NonCutoff
 
-/-- If `-(d : ℝ) < β`, then `fun v : Vel d => ((‖v‖ ^ β * χ.block k v : ℝ) : ℂ)` is integrable. -/
+/-- If `-(d : ℝ) < β`, then `fun v : Vel d ↦ ((‖v‖ ^ β * χ.block k v : ℝ) : ℂ)` is integrable. -/
 private theorem integrable_rpow_mul_physical_block {d : ℕ} [NeZero d]
     (χ : Besov.Cutoff (Vel d)) (k : ℕ) {β : ℝ} (hβ : -(d : ℝ) < β) :
-    Integrable fun v : Vel d => ((‖v‖ ^ β * χ.block k v : ℝ) : ℂ) := by
+    Integrable fun v : Vel d ↦ ((‖v‖ ^ β * χ.block k v : ℝ) : ℂ) := by
   simpa only [← Complex.ofReal_mul, Besov.Cutoff.blockSchwartz_apply] using
     (PDEResLib.integrable_norm_rpow_mul_of_support_subset_ball
       (R := 2 ^ (k + 1)) (by simpa only [finrank_euclideanSpace_fin] using hβ)
@@ -36,7 +36,7 @@ The same local integrability range as for the kinetic factor suffices. -/
 theorem integrable_physical_block_kinetic_moment {d : ℕ} [NeZero d]
     (χ : Besov.Cutoff (Vel d)) (k : ℕ) {γ s : ℝ} (hγ : -(d : ℝ) < γ) (hs : 0 ≤ s)
     {g : Vel d → ℝ} (hg : Integrable g) (H : 𝓢(Vel d, ℝ)) :
-    Integrable (fun p : Vel d × Vel d => g p.2 * H p.1 *
+    Integrable (fun p : Vel d × Vel d ↦ g p.2 * H p.1 *
       ((‖p.1 - p.2‖ ^ γ * χ.block k (p.1 - p.2)) *
         (‖p.1 - p.2‖ + ‖p.1 - p.2‖ ^ (2 * s)))) := by
   let J (z : Vel d) := (‖z‖ ^ γ * χ.block k z) * (‖z‖ + ‖z‖ ^ (2 * s))
@@ -53,7 +53,7 @@ theorem integrable_physical_block_kinetic_moment {d : ℕ} [NeZero d]
   have hshift := measurePreserving_prod_sub_swap (volume : Measure (Vel d)) volume
   have hprod := hshift.integrable_comp_of_integrable (hg.mul_prod hJ)
   refine (hprod.mul_bdd (H.continuous.measurable.comp measurable_fst).aestronglyMeasurable
-    (ae_of_all _ fun p => SchwartzMap.norm_le_seminorm ℝ H p.1)).congr (ae_of_all _ ?_)
+    (ae_of_all _ fun p ↦ SchwartzMap.norm_le_seminorm ℝ H p.1)).congr (ae_of_all _ ?_)
   intro p
   change g p.2 * J (p.1 - p.2) * H p.1 = g p.2 * H p.1 * J (p.1 - p.2)
   ring
@@ -66,7 +66,7 @@ private theorem exists_abs_rpow_mul_block_succ_le {d : ℕ} (χ : Besov.Cutoff (
       |‖z‖ ^ β * χ.block (k + 1) z| ≤ M * ((2 : ℝ) ^ k) ^ β := by
   let A := SchwartzMap.seminorm ℝ 0 0 (χ.blockSchwartz 1)
   have hA : 0 ≤ A := apply_nonneg _ _
-  refine ⟨4 ^ max β 0 * A, by positivity, fun k z => ?_⟩
+  refine ⟨4 ^ max β 0 * A, by positivity, fun k z ↦ ?_⟩
   let L := (2 : ℝ) ^ k
   let y := L⁻¹ • z
   have hL : 0 < L := by dsimp [L]; positivity
@@ -131,8 +131,8 @@ private theorem physical_block_inputs {K : CollisionKernel 3} {s γ : ℝ} {C : 
     (χ : Besov.Cutoff (Vel 3)) (k : ℕ)
     {φ : ℝ → ℝ} (hφ : Measurable φ) (hrad : ∀ z : Vel 3, φ ‖z‖ = ‖z‖ ^ γ * χ.block k z)
     (g H : 𝓢(Vel 3, ℝ)) (T : 𝓢(Vel 3, ℂ)) :
-    Integrable (fun z : Vel 3 => (φ ‖z‖ : ℂ)) ∧
-      Tendsto (fun ε => Cutoff.signedWeakCollision (K.angularTruncation ε) φ g H T)
+    Integrable (fun z : Vel 3 ↦ (φ ‖z‖ : ℂ)) ∧
+      Tendsto (fun ε ↦ Cutoff.signedWeakCollision (K.angularTruncation ε) φ g H T)
         (𝓝[>] 0) (𝓝 (signedWeakCollision K φ g H T)) := by
   refine ⟨?_, h.tendsto_signedWeakCollision_angularTruncation_schwartz_test (by decide) hs hφ
     g.continuous.measurable.aemeasurable H.continuous.measurable.aemeasurable T ?_⟩
@@ -158,9 +158,9 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_high_kinetic_block_
   obtain ⟨B, hB, hbound⟩ := h.exists_enorm_signedWeakCollision_le_of_bounded_kinetic_weight
     hf hs₀ hs
   obtain ⟨M, hM, hweight⟩ := exists_abs_rpow_mul_block_succ_le χ (γ + 2 * s)
-  refine ⟨B * ENNReal.ofReal M, ENNReal.mul_ne_top hB ENNReal.ofReal_ne_top, fun k => ?_⟩
+  refine ⟨B * ENNReal.ofReal M, ENNReal.mul_ne_top hB ENNReal.ofReal_ne_top, fun k ↦ ?_⟩
   obtain ⟨φ, hφ, hrad, hw⟩ := exists_radial_physical_block χ hχ γ (k + 1)
-  refine ⟨φ, hφ, hrad, fun g H T hT L hL hTs => ?_⟩
+  refine ⟨φ, hφ, hrad, fun g H T hT L hL hTs ↦ ?_⟩
   obtain ⟨hφi, hlim⟩ := physical_block_inputs h hs₀.le hs hγ χ (k + 1) hφ hrad g H T
   have hm : 0 ≤ M * ((2 : ℝ) ^ k) ^ (γ + 2 * s) := by positivity
   have hb (u : ℝ) (hu : 0 < u) :
@@ -201,9 +201,9 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_nonnegative_low_kin
     rw [abs_mul, abs_of_nonneg (by positivity)]
     exact mul_le_mul (Real.rpow_le_rpow (norm_nonneg _) hr hβ) hcut (abs_nonneg _) (by positivity)
   refine ⟨B * ENNReal.ofReal M, ENNReal.mul_ne_top hB ENNReal.ofReal_ne_top,
-    φ, hφ, hrad, fun g H T hT L hL hTs => ?_⟩
+    φ, hφ, hrad, fun g H T hT L hL hTs ↦ ?_⟩
   obtain ⟨hφi, hlim⟩ := physical_block_inputs h hs₀.le hs (by linarith) χ 0 hφ hrad g H T
-  refine (hbound hφ hφi hM (fun _ hu => hw hu hweight) g.continuous.measurable
+  refine (hbound hφ hφi hM (fun _ hu ↦ hw hu hweight) g.continuous.measurable
     g.integrable H T hT hlim L hL hTs).trans_eq ?_
   rw [ENNReal.ofReal_mul hM]
   ac_rfl
@@ -236,7 +236,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_singular_low_kineti
       dsimp [β]
       linarith)).re
     refine (hi.mul_bdd (c := SchwartzMap.seminorm ℝ 0 0 (χ.blockSchwartz 0))
-      hχm.aestronglyMeasurable (ae_of_all _ fun z => ?_)).congr ?_
+      hχm.aestronglyMeasurable (ae_of_all _ fun z ↦ ?_)).congr ?_
     · simpa only [Besov.Cutoff.blockSchwartz_apply, Complex.norm_real] using
         SchwartzMap.norm_le_seminorm ℝ (χ.blockSchwartz 0) z
     · filter_upwards [Measure.ae_ne volume (0 : Vel 3)] with z hz
@@ -259,7 +259,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_singular_low_kineti
     rw [hAeq]
     exact hUi.eLpNorm_ne_top
   refine ⟨B * eLpNorm A 2 volume, ENNReal.mul_ne_top hB hA, φ, hφ, hrad,
-    fun g H T hT L hL hTs => ?_⟩
+    fun g H T hT L hL hTs ↦ ?_⟩
   obtain ⟨hφi, hlim⟩ := physical_block_inputs h hs₀.le hs hγ χ 0 hφ hrad g H T
   refine (hbound hφ hφi g.continuous.measurable g.integrable H T hT hlim L hL hTs).trans_eq ?_
   change B * (ENNReal.ofReal (L ^ (2 * s)) * eLpNorm A 2 volume) * _ = _

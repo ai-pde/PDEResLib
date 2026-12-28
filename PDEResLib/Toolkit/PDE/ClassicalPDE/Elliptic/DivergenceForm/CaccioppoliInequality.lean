@@ -66,7 +66,7 @@ theorem sq_sum_bilin_le {d : ℕ} {a : Fin d → Fin d → ℝ}
     have pw : ∀ (i j : Fin d), a i j * (ξ i + t * ζ i) * (ξ j + t * ζ j) =
       a i j * ξ i * ξ j + t * (a i j * ξ i * ζ j) +
       t * (a i j * ζ i * ξ j) + t ^ 2 * (a i j * ζ i * ζ j) :=
-      fun i j => by ring
+      fun i j ↦ by ring
     have hexp : ∑ i, ∑ j, a i j * (ξ i + t * ζ i) * (ξ j + t * ζ j) =
         Bξξ + 2 * t * Bξζ + t ^ 2 * Bζζ := by
       simp_rw [pw]
@@ -123,18 +123,18 @@ theorem setIntegral_sum_sq_le_of_tested_identity {α : Type*} [MeasurableSpace �
       ∑ i, ∑ j, a x i j * ξ i * ξ j ≤ Lam * ∑ i, ξ i ^ 2)
     -- solution data
     (v : α → ℝ) (p : α → Fin d → ℝ)
-    (hv2 : Integrable (fun x => v x ^ 2) (μ.restrict T))
+    (hv2 : Integrable (fun x ↦ v x ^ 2) (μ.restrict T))
     -- cutoff
     (η : α → ℝ) (Dη : α → Fin d → ℝ) (C₀ : ℝ)
     (hη1 : ∀ x ∈ S, η x = 1)
     (hDη_bd : ∀ x, ∑ i, (Dη x i) ^ 2 ≤ C₀ ^ 2)
     -- integrability of the two pieces of the tested identity
     (hint_eta2_quad : Integrable
-      (fun x => ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) (μ.restrict T))
+      (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) (μ.restrict T))
     (hint_eta_cross : Integrable
-      (fun x => ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x)) (μ.restrict T))
+      (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x)) (μ.restrict T))
     -- integrability of `η² |p|²`
-    (hint_eta2p2 : Integrable (fun x => η x ^ 2 * ∑ i, (p x i) ^ 2) (μ.restrict T))
+    (hint_eta2p2 : Integrable (fun x ↦ η x ^ 2 * ∑ i, (p x i) ^ 2) (μ.restrict T))
     -- the tested identity
     (htested : ∫ x in T,
       (∑ i, ∑ j, a x i j * p x i *
@@ -206,12 +206,12 @@ theorem setIntegral_sum_sq_le_of_tested_identity {α : Type*} [MeasurableSpace �
         intro ξ
         have h1 := hell_lower x hx ξ
         have h2 : 0 ≤ ∑ i : Fin d, ξ i ^ 2 :=
-          Finset.sum_nonneg fun i _ => sq_nonneg _
+          Finset.sum_nonneg fun i _ ↦ sq_nonneg _
         have h3 : 0 ≤ lam * ∑ i : Fin d, ξ i ^ 2 := mul_nonneg hlam.le h2
         linarith
       -- CS: c² ≤ (Σaᵢⱼpᵢpⱼ)(Σaᵢⱼ(Dη)ᵢ(Dη)ⱼ) ≤ Λ²|p|²|Dη|² ≤ Λ²|p|²C₀²
       set sp2 := ∑ i, (p x i) ^ 2
-      have hsp2_nn : 0 ≤ sp2 := Finset.sum_nonneg fun i _ => sq_nonneg _
+      have hsp2_nn : 0 ≤ sp2 := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
       have hcross_sq : (∑ i, ∑ j, a x i j * p x i * Dη x j) ^ 2 ≤
           Lam ^ 2 * sp2 * C₀ ^ 2 := by
         calc (∑ i, ∑ j, a x i j * p x i * Dη x j) ^ 2
@@ -258,9 +258,9 @@ theorem setIntegral_sum_sq_le_of_tested_identity {α : Type*} [MeasurableSpace �
         have h2 : 0 ≤ 4 * v x ^ 2 * (Lam ^ 2 * C₀ ^ 2 * sp2 - c ^ 2) :=
           mul_nonneg (by positivity) (by nlinarith)
         linarith
-    let cross : α → ℝ := fun x => ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x)
-    let grad : α → ℝ := fun x => lam / 2 * (η x ^ 2 * ∑ i, (p x i) ^ 2)
-    let lower : α → ℝ := fun x => 2 * Lam ^ 2 * C₀ ^ 2 / lam * (v x ^ 2)
+    let cross : α → ℝ := fun x ↦ ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x)
+    let grad : α → ℝ := fun x ↦ lam / 2 * (η x ^ 2 * ∑ i, (p x i) ^ 2)
+    let lower : α → ℝ := fun x ↦ 2 * Lam ^ 2 * C₀ ^ 2 / lam * (v x ^ 2)
     have hcross : IntegrableOn cross T μ := hint_eta_cross
     have hgrad : IntegrableOn grad T μ := hint_eta2p2.const_mul _
     have hlower : IntegrableOn lower T μ := hv2.const_mul _
@@ -277,7 +277,7 @@ theorem setIntegral_sum_sq_le_of_tested_identity {α : Type*} [MeasurableSpace �
     exact hnonneg
   /-  (4) Absorb: λIp ≤ (λ/2)Ip + (2Λ²C₀²/λ)Iv  ⟹  Ip ≤ (4Λ²C₀²/λ²)Iv  -/
   have hIv_nn : 0 ≤ Iv :=
-    setIntegral_nonneg (hT) (fun x _ => sq_nonneg _)
+    setIntegral_nonneg (hT) (fun x _ ↦ sq_nonneg _)
   have hIp_bd : Ip ≤ 4 * Lam ^ 2 * C₀ ^ 2 / lam ^ 2 * Iv := by
     have hcombine : lam * Ip ≤ lam / 2 * Ip + 2 * Lam ^ 2 * C₀ ^ 2 / lam * Iv :=
       hlower_int.trans (hsplit ▸ hRHS_bd)
@@ -295,8 +295,8 @@ theorem setIntegral_sum_sq_le_of_tested_identity {α : Type*} [MeasurableSpace �
       intro x hx; rw [hη1 x hx]; ring
     rw [setIntegral_congr_fun hS heq]
     exact setIntegral_mono_set hint_eta2p2
-      (ae_of_all _ fun x =>
-        mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun i _ => sq_nonneg _))
+      (ae_of_all _ fun x ↦
+        mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun i _ ↦ sq_nonneg _))
       (Filter.Eventually.of_forall hST)
   /-  (6) Package: ≤ max 1 (4C₀²Λ²/λ²) · Iv  -/
   calc ∫ x in S, (∑ i, (p x i) ^ 2) ∂μ
@@ -322,7 +322,7 @@ elliptic equations). -/
 theorem setIntegral_ball_half_sum_sq_le
     -- coefficients
     (a : E → Fin d → Fin d → ℝ)
-    (hmeas : ∀ i j, Measurable (fun x => a x i j))
+    (hmeas : ∀ i j, Measurable (fun x ↦ a x i j))
     (hsymm : ∀ x i j, a x i j = a x j i)
     -- ellipticity
     (lam Lam : ℝ) (hlam : 0 < lam) (hLam : 0 < Lam)
@@ -332,8 +332,8 @@ theorem setIntegral_ball_half_sum_sq_le
       ∑ i, ∑ j, a x i j * ξ i * ξ j ≤ Lam * ∑ i, ξ i ^ 2)
     -- solution data
     (v : E → ℝ) (p : E → Fin d → ℝ)
-    (hv2 : IntegrableOn (fun x => v x ^ 2) B₁)
-    (hp2 : IntegrableOn (fun x => ∑ i, (p x i) ^ 2) B₁)
+    (hv2 : IntegrableOn (fun x ↦ v x ^ 2) B₁)
+    (hp2 : IntegrableOn (fun x ↦ ∑ i, (p x i) ^ 2) B₁)
     -- cutoff
     (η : E → ℝ) (Dη : E → Fin d → ℝ) (C₀ : ℝ) (hC₀ : 0 ≤ C₀)
     (hη01 : ∀ x, η x ∈ Set.Icc (0 : ℝ) 1)
@@ -342,12 +342,12 @@ theorem setIntegral_ball_half_sum_sq_le
     (hDη_bd : ∀ x, ∑ i, (Dη x i) ^ 2 ≤ C₀ ^ 2)
     -- integrability of the two pieces of the tested identity
     (hint_eta2_quad : IntegrableOn
-      (fun x => ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) B₁)
+      (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) B₁)
     (hint_eta_cross : IntegrableOn
-      (fun x => ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x)) B₁)
+      (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x)) B₁)
     -- integrability of η² |p|² (derived from hp2 + bounded η in practice,
     -- hypothesized to keep the proof focused on the PDE argument)
-    (hint_eta2p2 : IntegrableOn (fun x => η x ^ 2 * ∑ i, (p x i) ^ 2) B₁)
+    (hint_eta2p2 : IntegrableOn (fun x ↦ η x ^ 2 * ∑ i, (p x i) ^ 2) B₁)
     -- THE TESTED IDENTITY (tested weak formulation with product rule)
     (htested : ∫ x in B₁,
       (∑ i, ∑ j, a x i j * p x i *
@@ -358,7 +358,7 @@ theorem setIntegral_ball_half_sum_sq_le
         ∫ x in B₁, v x ^ 2 ∂volume := by
   exact setIntegral_sum_sq_le_of_tested_identity Metric.isOpen_ball.measurableSet
     Metric.isOpen_ball.measurableSet (Metric.ball_subset_ball (by norm_num)) a
-    (fun x _ i j => hsymm x i j) lam Lam hlam hLam hell_lower hell_upper v p hv2 η Dη C₀ hη1
+    (fun x _ i j ↦ hsymm x i j) lam Lam hlam hLam hell_lower hell_upper v p hv2 η Dη C₀ hη1
     hDη_bd hint_eta2_quad hint_eta_cross hint_eta2p2 htested
 
 /-! ### The Caccioppoli inequality with a source term
@@ -401,7 +401,7 @@ theorem young_source_cross {C₀ η w g t : ℝ} (hC₀ : 0 ≤ C₀) (ht : 0 �
     have hsq : (2 * w * g) ^ 2 ≤ (C₀ * (w ^ 2 + t)) ^ 2 := by
       have : (2 * w * g) ^ 2 ≤ 4 * w ^ 2 * (C₀ ^ 2 * t) := by nlinarith [sq_nonneg w]
       nlinarith [sq_nonneg (C₀ * (w ^ 2 - t))]
-    exact abs_le_of_sq_le_sq' hsq (by positivity) |>.2 |> fun h =>
+    exact abs_le_of_sq_le_sq' hsq (by positivity) |>.2 |> fun h ↦
       abs_le.mpr ⟨(abs_le_of_sq_le_sq' hsq (by positivity)).1, h⟩
   have h1 : -(C₀ * (w ^ 2 + t)) ≤ 2 * w * g := (abs_le.mp hbound).1
   have h2 : 2 * w * g ≤ C₀ * (w ^ 2 + t) := (abs_le.mp hbound).2
@@ -441,29 +441,29 @@ theorem tested_source_integrand_nonneg {d : ℕ} {a : Fin d → Fin d → ℝ}
         (∑ j, G j * (η ^ 2 * p j)) +
         (lam / 2 * (η ^ 2 * ∑ i, p i ^ 2) + (4 * Lam ^ 2 * C₀ ^ 2 / lam + C₀) * w ^ 2 +
           (C₀ + 1 / lam) * ∑ j, G j ^ 2) := by
-  have hpsd : ∀ ξ : Fin d → ℝ, 0 ≤ ∑ i, ∑ j, a i j * ξ i * ξ j := fun ξ => by
+  have hpsd : ∀ ξ : Fin d → ℝ, 0 ≤ ∑ i, ∑ j, a i j * ξ i * ξ j := fun ξ ↦ by
     have h1 := hell_lower ξ
-    have h2 : 0 ≤ ∑ i, ξ i ^ 2 := Finset.sum_nonneg fun i _ => sq_nonneg _
+    have h2 : 0 ≤ ∑ i, ξ i ^ 2 := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
     nlinarith [mul_nonneg hlam.le h2]
   set s := ∑ i, p i ^ 2 with hs_def
   set t := ∑ j, G j ^ 2 with ht_def
-  have hs : 0 ≤ s := Finset.sum_nonneg fun i _ => sq_nonneg _
-  have ht : 0 ≤ t := Finset.sum_nonneg fun i _ => sq_nonneg _
+  have hs : 0 ≤ s := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
+  have ht : 0 ≤ t := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
   -- the three scalar quantities
   set c := ∑ i, ∑ j, a i j * p i * Dη j with hc_def
   set g := ∑ j, G j * Dη j with hg_def
   set h := ∑ j, G j * p j with hh_def
   have hcross : ∑ i, ∑ j, a i j * p i * (2 * η * Dη j * w) = 2 * η * w * c := by
     rw [hc_def, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun j _ => by ring
+    exact Finset.sum_congr rfl fun j _ ↦ by ring
   have hGcross : ∑ j, G j * (2 * η * Dη j * w) = 2 * η * w * g := by
     rw [hg_def, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun j _ => by ring
+    exact Finset.sum_congr rfl fun j _ ↦ by ring
   have hGquad : ∑ j, G j * (η ^ 2 * p j) = η ^ 2 * h := by
     rw [hh_def, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun j _ => by ring
+    exact Finset.sum_congr rfl fun j _ ↦ by ring
   -- the three Cauchy–Schwarz bounds
   have hc2 : c ^ 2 ≤ Lam ^ 2 * s * C₀ ^ 2 := by
     calc c ^ 2 ≤ (∑ i, ∑ j, a i j * p i * p j) * (∑ i, ∑ j, a i j * Dη i * Dη j) :=
@@ -499,20 +499,20 @@ theorem setIntegral_ball_sum_sq_le_of_tested_source (y : E) {r R : ℝ} (hrR : r
     (hell_upper : ∀ x ∈ Metric.ball y R, ∀ ξ : Fin d → ℝ,
       ∑ i, ∑ j, a x i j * ξ i * ξ j ≤ Lam * ∑ i, ξ i ^ 2)
     (w : E → ℝ) (p : E → Fin d → ℝ) (G : E → Fin d → ℝ)
-    (hw2 : IntegrableOn (fun x => w x ^ 2) (Metric.ball y R))
-    (hG2 : IntegrableOn (fun x => ∑ j, G x j ^ 2) (Metric.ball y R))
+    (hw2 : IntegrableOn (fun x ↦ w x ^ 2) (Metric.ball y R))
+    (hG2 : IntegrableOn (fun x ↦ ∑ j, G x j ^ 2) (Metric.ball y R))
     (η : E → ℝ) (Dη : E → Fin d → ℝ) (C₀ : ℝ) (hC₀ : 0 ≤ C₀)
     (hη01 : ∀ x, η x ∈ Set.Icc (0 : ℝ) 1)
     (hη1 : ∀ x ∈ Metric.ball y r, η x = 1)
     (hDη_bd : ∀ x, ∑ i, Dη x i ^ 2 ≤ C₀ ^ 2)
     (hint_quad : IntegrableOn
-      (fun x => ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) (Metric.ball y R))
+      (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) (Metric.ball y R))
     (hint_cross : IntegrableOn
-      (fun x => ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * w x)) (Metric.ball y R))
+      (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * w x)) (Metric.ball y R))
     (hint_Gcross : IntegrableOn
-      (fun x => ∑ j, G x j * (2 * η x * Dη x j * w x)) (Metric.ball y R))
-    (hint_Gquad : IntegrableOn (fun x => ∑ j, G x j * (η x ^ 2 * p x j)) (Metric.ball y R))
-    (hint_eta2p2 : IntegrableOn (fun x => η x ^ 2 * ∑ i, p x i ^ 2) (Metric.ball y R))
+      (fun x ↦ ∑ j, G x j * (2 * η x * Dη x j * w x)) (Metric.ball y R))
+    (hint_Gquad : IntegrableOn (fun x ↦ ∑ j, G x j * (η x ^ 2 * p x j)) (Metric.ball y R))
+    (hint_eta2p2 : IntegrableOn (fun x ↦ η x ^ 2 * ∑ i, p x i ^ 2) (Metric.ball y R))
     (htested : ∫ x in Metric.ball y R,
       ∑ j, (2 * η x * Dη x j * w x + η x ^ 2 * p x j) * (∑ i, a x i j * p x i + G x j) = 0) :
     ∫ x in Metric.ball y r, ∑ i, p x i ^ 2 ≤
@@ -532,23 +532,23 @@ theorem setIntegral_ball_sum_sq_le_of_tested_source (y : E) {r R : ℝ} (hrR : r
       (∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) +
       (∑ j, G x j * (2 * η x * Dη x j * w x)) + (∑ j, G x j * (η x ^ 2 * p x j)) := by
     intro x
-    rw [Finset.sum_comm (f := fun i j => a x i j * p x i * (2 * η x * Dη x j * w x)),
-      Finset.sum_comm (f := fun i j => a x i j * p x i * (η x ^ 2 * p x j)),
+    rw [Finset.sum_comm (f := fun i j ↦ a x i j * p x i * (2 * η x * Dη x j * w x)),
+      Finset.sum_comm (f := fun i j ↦ a x i j * p x i * (η x ^ 2 * p x j)),
       ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun j _ => ?_
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
     rw [add_mul, mul_add, mul_add, Finset.mul_sum, Finset.mul_sum]
     have e1 : ∑ i, a x i j * p x i * (2 * η x * Dη x j * w x) =
         ∑ i, 2 * η x * Dη x j * w x * (a x i j * p x i) :=
-      Finset.sum_congr rfl fun i _ => by ring
+      Finset.sum_congr rfl fun i _ ↦ by ring
     have e2 : ∑ i, a x i j * p x i * (η x ^ 2 * p x j) =
         ∑ i, η x ^ 2 * p x j * (a x i j * p x i) :=
-      Finset.sum_congr rfl fun i _ => by ring
+      Finset.sum_congr rfl fun i _ ↦ by ring
     rw [e1, e2]
     ring
-  have i1 : IntegrableOn (fun x =>
+  have i1 : IntegrableOn (fun x ↦
       (∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * w x)) +
       (∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j))) BR := hint_cross.add hint_quad
-  have i2 : IntegrableOn (fun x =>
+  have i2 : IntegrableOn (fun x ↦
       (∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * w x)) +
       (∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) +
       (∑ j, G x j * (2 * η x * Dη x j * w x))) BR := i1.add hint_Gcross
@@ -564,36 +564,36 @@ theorem setIntegral_ball_sum_sq_le_of_tested_source (y : E) {r R : ℝ} (hrR : r
   /- (2) lower bound `λ Ip ≤ ∫ η² Σ a p p` -/
   have hlower : lam * Ip ≤ ∫ x in BR, ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j) := by
     rw [hIp_def, ← integral_const_mul]
-    refine setIntegral_mono_on (hint_eta2p2.const_mul _) hint_quad hmeas fun x hx => ?_
+    refine setIntegral_mono_on (hint_eta2p2.const_mul _) hint_quad hmeas fun x hx ↦ ?_
     have hfact : ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j) =
         η x ^ 2 * ∑ i, ∑ j, a x i j * p x i * p x j := by
       rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ => ?_
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
       rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun j _ => by ring
+      exact Finset.sum_congr rfl fun j _ ↦ by ring
     rw [hfact]
     calc lam * (η x ^ 2 * ∑ i, p x i ^ 2) = η x ^ 2 * (lam * ∑ i, p x i ^ 2) := by ring
       _ ≤ η x ^ 2 * ∑ i, ∑ j, a x i j * p x i * p x j :=
           mul_le_mul_of_nonneg_left (hell_lower x hx (p x)) (sq_nonneg _)
   /- (3) the pointwise Young bound, integrated -/
-  have i3 : IntegrableOn (fun x =>
+  have i3 : IntegrableOn (fun x ↦
       (∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * w x)) +
       (∑ j, G x j * (2 * η x * Dη x j * w x))) BR := hint_cross.add hint_Gcross
-  have i4 : IntegrableOn (fun x =>
+  have i4 : IntegrableOn (fun x ↦
       (∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * w x)) +
       (∑ j, G x j * (2 * η x * Dη x j * w x)) + (∑ j, G x j * (η x ^ 2 * p x j))) BR :=
     i3.add hint_Gquad
-  have i5 : IntegrableOn (fun x =>
+  have i5 : IntegrableOn (fun x ↦
       lam / 2 * (η x ^ 2 * ∑ i, p x i ^ 2) + A * w x ^ 2) BR :=
     (hint_eta2p2.const_mul _).add (hw2.const_mul _)
-  have i6 : IntegrableOn (fun x =>
+  have i6 : IntegrableOn (fun x ↦
       lam / 2 * (η x ^ 2 * ∑ i, p x i ^ 2) + A * w x ^ 2 + B * ∑ j, G x j ^ 2) BR :=
     i5.add (hG2.const_mul _)
   have hnn : 0 ≤ ∫ x in BR,
       ((∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * w x)) +
       (∑ j, G x j * (2 * η x * Dη x j * w x)) + (∑ j, G x j * (η x ^ 2 * p x j)) +
       (lam / 2 * (η x ^ 2 * ∑ i, p x i ^ 2) + A * w x ^ 2 + B * ∑ j, G x j ^ 2)) :=
-    setIntegral_nonneg hmeas fun x hx =>
+    setIntegral_nonneg hmeas fun x hx ↦
       tested_source_integrand_nonneg (hsymm x hx) hlam hLam (hell_lower x hx) (hell_upper x hx)
         hC₀ (hη01 x) (hDη_bd x)
   rw [integral_add i4 i6, integral_add i3 hint_Gquad, integral_add hint_cross hint_Gcross,
@@ -615,7 +615,7 @@ theorem setIntegral_ball_sum_sq_le_of_tested_source (y : E) {r R : ℝ} (hrR : r
       intro x hx; rw [hη1 x hx]; ring
     rw [setIntegral_congr_fun Metric.isOpen_ball.measurableSet heq]
     exact setIntegral_mono_set hint_eta2p2
-      (ae_of_all _ fun x => mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun i _ => sq_nonneg _))
+      (ae_of_all _ fun x ↦ mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun i _ ↦ sq_nonneg _))
       (Filter.Eventually.of_forall (Metric.ball_subset_ball hrR))
   exact hrestrict.trans hIp_bd
 

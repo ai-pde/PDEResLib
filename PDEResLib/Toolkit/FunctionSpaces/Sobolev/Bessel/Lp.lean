@@ -64,7 +64,7 @@ variable {s t : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
 /-- `u ∈ H^{s,p}` iff `J^s u` has finite `Lᵖ` size. -/
 theorem memSobolev_iff_distLpNorm_ne_top {u : 𝓢'(E, ℂ)} :
     MemSobolev s p u ↔ Besov.distLpNorm p (besselPotential E ℂ s u) ≠ ⊤ := by
-  refine ⟨fun ⟨g, hg⟩ => ?_, fun h => ?_⟩
+  refine ⟨fun ⟨g, hg⟩ ↦ ?_, fun h ↦ ?_⟩
   · rw [hg, Besov.distLpNorm_coe]
     exact enorm_ne_top
   · obtain ⟨g, hg, -⟩ := Besov.exists_eq_of_distLpNorm_ne_top h
@@ -108,9 +108,9 @@ def restrictCLM (T : 𝓢'(E, ℂ) →ₗ[ℂ] 𝓢'(E, ℂ)) {C : ℝ≥0∞} (
       C * Besov.distLpNorm p (besselPotential E ℂ s u)) :
     BesselPotentialSpace E ℂ s p →L[ℂ] BesselPotentialSpace E ℂ t p :=
   LinearMap.mkContinuous
-    { toFun := fun u => ofMemSobolev (MemSobolev.of_distLpNorm_le hC hT u.memSobolev)
-      map_add' := fun u v => ext <| by simp
-      map_smul' := fun c u => ext <| by simp }
+    { toFun := fun u ↦ ofMemSobolev (MemSobolev.of_distLpNorm_le hC hT u.memSobolev)
+      map_add' := fun u v ↦ ext <| by simp
+      map_smul' := fun c u ↦ ext <| by simp }
     C.toReal (norm_ofMemSobolev_le hC hT)
 
 @[simp]
@@ -145,7 +145,7 @@ theorem exists_distLpNorm_besselPotential_fourierMultiplierCLM_le (hn : 0 < n) (
         Besov.distLpNorm p (besselPotential _ ℂ s (fourierMultiplierCLM ℂ m u)) ≤
           C * Besov.distLpNorm p (besselPotential _ ℂ s u) := by
   obtain ⟨C, hC, h⟩ := Mikhlin.exists_distLpNorm_fourierMultiplierCLM_le hn hp1 hp2 A
-  exact ⟨C, hC, fun m hm hsym s u => by
+  exact ⟨C, hC, fun m hm hsym s u ↦ by
     rw [besselPotential_fourierMultiplierCLM hm]; exact h m hm hsym _⟩
 
 /-- Mikhlin multipliers map `H^{s,p}` to `H^{s,p}`, `1 < p < ∞`. -/
@@ -166,12 +166,12 @@ theorem exists_distLpNorm_besselPotential_le (hn : 0 < n) (hp1 : 1 < p) (hp2 : p
   obtain ⟨A, hA⟩ := Mikhlin.isSymbolZero_bessel_neg (V := EuclideanSpace ℝ (Fin n))
     (t := s - s') (by linarith) (n + 2)
   obtain ⟨C, hC, h⟩ := Mikhlin.exists_distLpNorm_fourierMultiplierCLM_le hn hp1 hp2 A
-  refine ⟨C, hC, fun u => ?_⟩
+  refine ⟨C, hC, fun u ↦ ?_⟩
   have heq : besselPotential _ ℂ s' u = besselPotential _ ℂ (s' - s) (besselPotential _ ℂ s u) := by
     rw [besselPotential_besselPotential_apply, show s + (s' - s) = s' by ring]
   have hsym : IsSymbolZero (n + 2) A
-      (fun x : EuclideanSpace ℝ (Fin n) => (((1 + ‖x‖ ^ 2) ^ ((s' - s) / 2) : ℝ) : ℂ)) :=
-    hA.congr fun x => by congr 3; ring
+      (fun x : EuclideanSpace ℝ (Fin n) ↦ (((1 + ‖x‖ ^ 2) ^ ((s' - s) / 2) : ℝ) : ℂ)) :=
+    hA.congr fun x ↦ by congr 3; ring
   rw [heq]
   exact h _ (by fun_prop) hsym _
 
@@ -190,10 +190,10 @@ theorem exists_distLpNorm_besselPotential_lineDerivOp_le (hn : 0 < n) (hp1 : 1 <
         C * Besov.distLpNorm p (besselPotential _ ℂ s u) := by
   obtain ⟨A, hA⟩ := Mikhlin.isSymbolZero_inner_mul_bessel v (n + 2)
   obtain ⟨C, hC, h⟩ := exists_distLpNorm_besselPotential_fourierMultiplierCLM_le hn hp1 hp2 A
-  refine ⟨‖2 * π * Complex.I‖ₑ * C, ENNReal.mul_ne_top enorm_ne_top hC, fun s u => ?_⟩
+  refine ⟨‖2 * π * Complex.I‖ₑ * C, ENNReal.mul_ne_top enorm_ne_top hC, fun s u ↦ ?_⟩
   have heq : besselPotential _ ℂ (s - 1) (∂_{v} u) =
       (2 * π * Complex.I) • besselPotential _ ℂ s
-        (fourierMultiplierCLM ℂ (fun x : EuclideanSpace ℝ (Fin n) =>
+        (fourierMultiplierCLM ℂ (fun x : EuclideanSpace ℝ (Fin n) ↦
           Complex.ofReal (inner ℝ x v * (1 + ‖x‖ ^ 2) ^ (-1 / 2 : ℝ))) u) := by
     have h1 : besselPotential _ ℂ (s - 1) (∂_{v} u) =
         besselPotential _ ℂ s (besselPotential _ ℂ (-1) (∂_{v} u)) := by
@@ -209,7 +209,7 @@ theorem _root_.TemperedDistribution.MemSobolev.lineDerivOp_of_one_lt (hn : 0 < n
     (hp2 : p ≠ ⊤) {s : ℝ} {u : 𝓢'(EuclideanSpace ℝ (Fin n), ℂ)} (hu : MemSobolev s p u)
     (v : EuclideanSpace ℝ (Fin n)) : MemSobolev (s - 1) p (∂_{v} u) := by
   obtain ⟨C, hC, h⟩ := exists_distLpNorm_besselPotential_lineDerivOp_le hn hp1 hp2 v
-  exact MemSobolev.of_distLpNorm_le (T := fun u => ∂_{v} u) hC (h s) hu
+  exact MemSobolev.of_distLpNorm_le (T := fun u ↦ ∂_{v} u) hC (h s) hu
 
 /-! ### The bundled operators -/
 
@@ -252,7 +252,7 @@ theorem toDistribution_inclusionOfOneLt (hn : 0 < n) (hp1 : 1 < p) (hp2 : p ≠ 
 
 theorem inclusionOfOneLt_injective (hn : 0 < n) (hp1 : 1 < p) (hp2 : p ≠ ⊤) (h : s' ≤ s) :
     Function.Injective (inclusionOfOneLt (n := n) hn hp1 hp2 h) :=
-  fun u v huv => ext <| by
+  fun u v huv ↦ ext <| by
     rw [← toDistribution_inclusionOfOneLt hn hp1 hp2 h u,
       ← toDistribution_inclusionOfOneLt hn hp1 hp2 h v, huv]
 

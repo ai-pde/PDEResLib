@@ -28,8 +28,8 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_maxwell_b
       ∀ j : ℕ, ∃ φ : ℝ → ℝ, IsSeparatedKineticProfile ρ j (χ.lowSchwartz 0 : Vel 3 → ℂ) φ ∧
         ∀ l : ℕ, l + 5 ≤ j → ∀ g h f : 𝓢(Vel 3, ℂ),
         (∀ v, (g v).im = 0) → (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-        ‖signedWeakCollision K φ (fun v => (χ.schwartzBlockOp j g v).re)
-            (fun v => (χ.schwartzBlockOp l h v).re) (separatedOutputOp χ j f)‖ₑ ≤
+        ‖signedWeakCollision K φ (fun v ↦ (χ.schwartzBlockOp j g v).re)
+            (fun v ↦ (χ.schwartzBlockOp l h v).re) (separatedOutputOp χ j f)‖ₑ ≤
           (C₁ * ENNReal.ofReal (((2 : ℝ) ^ l) ^ (2 * s) * ((2 : ℝ) ^ j) ^ (-(n : ℝ))) +
             C₂ * ENNReal.ofReal (((2 : ℝ) ^ l) ^ (3 / 2 : ℝ) * ((2 : ℝ) ^ j) ^ (1 - (n : ℝ)))) *
           (eLpNorm (χ.schwartzBlockOp j g) 1 volume * eLpNorm (χ.schwartzBlockOp l h) 2 volume *
@@ -41,7 +41,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_maxwell_b
   obtain ⟨A, B, hA, hB, hBlocks⟩ :=
     h.exists_enorm_signedWeakCollision_separated_blocks_le_of_bounds hforward hs₀.le hs χ hχ
   refine ⟨A * ENNReal.ofReal M, B * Q, ENNReal.mul_ne_top hA ENNReal.ofReal_ne_top,
-    ENNReal.mul_ne_top hB hQ, fun j => ?_⟩
+    ENNReal.mul_ne_top hB hQ, fun j ↦ ?_⟩
   -- The real radial profile of the localized Maxwell factor `χ₀`.
   obtain ⟨φ, hφ, hφi, hRep, hF⟩ := exists_real_profile_fourier_annular_low_kineticPower
     χ hχ hρ (γ := 0) (by norm_num : -(3 : ℝ) < 0) j
@@ -57,14 +57,14 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_maxwell_b
       (φ ‖v‖ : ℂ) = 𝓕⁻ (separatedKineticSymbol ρ j (𝓕 (P : Vel 3 → ℂ))) v := hRep v
   -- Pointwise kinetic bound `|φ(u)| ≤ M N^{-n} u^{-2s}`.
   have hw := abs_le_mul_rpow_neg_of_norm_rpow_mul_abs_le (φ := φ)
-    (a := M * ((2 : ℝ) ^ j) ^ (-(n : ℝ))) fun v => by
+    (a := M * ((2 : ℝ) ^ j) ^ (-(n : ℝ))) fun v ↦ by
       have hb := hKin j (2 * s) (by linarith) (by linarith) v
       change ‖v‖ ^ (2 * s) *
         ‖𝓕⁻ (separatedKineticSymbol ρ j (𝓕 (P : Vel 3 → ℂ))) v‖ ≤ _ at hb
       rwa [← hRep', Complex.norm_real, Real.norm_eq_abs] at hb
   refine (hBlocks hφ.measurable W hWφ (by positivity) hw
     (Q := Q * ENNReal.ofReal (((2 : ℝ) ^ j) ^ (-((n + 2 : ℕ) : ℝ))))
-    (fun ε hε hεπ G hG hGs F => hCan j hε hεπ φ hφ.measurable hφi hF hG hGs F)
+    (fun ε hε hεπ G hG hGs F ↦ hCan j hε hεπ φ hφ.measurable hφi hF hG hGs F)
     l hgap g h f hg hh hf).trans (mul_le_mul_left (add_le_add (le_of_eq ?_) ?_) _)
   · rw [mul_assoc A, ← ENNReal.ofReal_mul hM]
     congr 2

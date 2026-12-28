@@ -59,13 +59,13 @@ theorem sq_dirichletForm_le (u v : WkpSpace volume Ω 2 1 ℝ) :
 /-- The Dirichlet form on the Hilbert space `H¹₀(Ω)`, as a continuous bilinear map. -/
 noncomputable def dirichletFormCLM : H1Zero volume Ω ℝ →L[ℝ] H1Zero volume Ω ℝ →L[ℝ] ℝ :=
   LinearMap.mkContinuous₂
-    (LinearMap.mk₂ ℝ (fun u v : H1Zero volume Ω ℝ => dirichletForm u.1 v.1)
-      (fun u₁ u₂ v => dirichletForm_add_left u₁.1 u₂.1 v.1)
-      (fun c u v => (dirichletForm_smul_left c u.1 v.1).trans (smul_eq_mul c _).symm)
-      (fun u v₁ v₂ => dirichletForm_add_right u.1 v₁.1 v₂.1)
-      (fun c u v => (dirichletForm_smul_right u.1 c v.1).trans (smul_eq_mul c _).symm))
+    (LinearMap.mk₂ ℝ (fun u v : H1Zero volume Ω ℝ ↦ dirichletForm u.1 v.1)
+      (fun u₁ u₂ v ↦ dirichletForm_add_left u₁.1 u₂.1 v.1)
+      (fun c u v ↦ (dirichletForm_smul_left c u.1 v.1).trans (smul_eq_mul c _).symm)
+      (fun u v₁ v₂ ↦ dirichletForm_add_right u.1 v₁.1 v₂.1)
+      (fun c u v ↦ (dirichletForm_smul_right u.1 c v.1).trans (smul_eq_mul c _).symm))
     (Fintype.card (Fin d))
-    (fun u v => by
+    (fun u v ↦ by
       show ‖dirichletForm u.1 v.1‖ ≤ (Fintype.card (Fin d)) * ‖u‖ * ‖v‖
       rw [Real.norm_eq_abs]
       exact (abs_dirichletForm_le u.1 v.1).trans_eq (by rw [finrank_euclideanSpace]; rfl))
@@ -96,7 +96,7 @@ theorem dirichletFormCLM_isCoercive {Cp : ℝ} (hCp : 0 ≤ Cp)
       ‖u.1.toLp‖ ^ 2 ≤ Cp * ‖u.1.derivLp 1 le_rfl‖ ^ 2) :
     IsCoercive (dirichletFormCLM (Ω := Ω)) := by
   have h1 : (0 : ℝ) < 1 + Cp := by linarith
-  refine ⟨(1 + Cp)⁻¹, inv_pos.mpr h1, fun u => ?_⟩
+  refine ⟨(1 + Cp)⁻¹, inv_pos.mpr h1, fun u ↦ ?_⟩
   have hk := norm_sq_le_one_add_mul_dirichletEnergy_of_norm_toLp_sq_le u (hPoincare u)
   rw [dirichletFormCLM_apply, dirichletForm_self]
   calc (1 + Cp)⁻¹ * ‖u‖ * ‖u‖ = (1 + Cp)⁻¹ * ‖u‖ ^ 2 := by ring
@@ -121,14 +121,14 @@ def IsWeakSolutionPoisson (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpa
 
 /-- The coefficients of `−Δ`: `aᵢⱼ = δᵢⱼ`, `b = 0`, `c = 0`. -/
 noncomputable def laplaceCoeffs (d : ℕ) : ParabolicCoeffs d :=
-  laplaceDriftCoeffs (fun _ _ => (0 : ℝ)) (fun _ => measurable_const)
+  laplaceDriftCoeffs (fun _ _ ↦ (0 : ℝ)) (fun _ ↦ measurable_const)
 
 theorem laplaceCoeffs_isSecondOrderOnly : IsSecondOrderOnly (laplaceCoeffs d) :=
-  ⟨fun _ _ => rfl, fun _ => rfl⟩
+  ⟨fun _ _ ↦ rfl, fun _ ↦ rfl⟩
 
 theorem laplaceCoeffs_isBounded : (laplaceCoeffs d).IsBounded 1 := by
-  have h := laplaceDriftCoeffs_isBounded (d := d) (fun _ _ => (0 : ℝ)) (fun _ => measurable_const)
-    (Mb := 0) (fun _ _ => by simp)
+  have h := laplaceDriftCoeffs_isBounded (d := d) (fun _ _ ↦ (0 : ℝ)) (fun _ ↦ measurable_const)
+    (Mb := 0) (fun _ _ ↦ by simp)
   have hmax : max (1 : ℝ) 0 = 1 := max_eq_left zero_le_one
   rw [hmax] at h
   exact h
@@ -141,7 +141,7 @@ theorem inner_partialDerivLp_eq_integral (u v : H1Zero volume Ω ℝ) (i : Fin d
     ⟪u.1.partialDerivLp i le_rfl, v.1.partialDerivLp i le_rfl⟫_ℝ
       = ∫ x in Ω, u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp i le_rfl x := by
   rw [L2.inner_def]
-  refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+  refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
   simp only [Real.inner_apply]
 
 /-- The Dirichlet form is the bilinear form of the Laplace coefficients. -/
@@ -149,23 +149,23 @@ theorem dirichletForm_eq_parabilinform_laplace (u v : H1Zero volume Ω ℝ) :
     dirichletForm u.1 v.1 = parabilinform (laplaceCoeffs d) u v := by
   rw [laplaceCoeffs, parabilinform_laplaceDriftCoeffs]
   have hint : ∀ i : Fin d, Integrable
-      (fun x => u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp i le_rfl x)
+      (fun x ↦ u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp i le_rfl x)
       (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) :=
-    fun i => by
+    fun i ↦ by
       have hu := Lp.memLp (u.1.partialDerivLp i le_rfl)
       have hv := Lp.memLp (v.1.partialDerivLp i le_rfl)
       exact hu.integrable_mul hv
   simp only [zero_mul, Finset.sum_const_zero, add_zero]
-  rw [integral_finsetSum _ (fun i _ => hint i)]
+  rw [integral_finsetSum _ (fun i _ ↦ hint i)]
   rw [dirichletForm_eq_sum]
-  exact Finset.sum_congr rfl fun i _ => inner_partialDerivLp_eq_integral u v i
+  exact Finset.sum_congr rfl fun i _ ↦ inner_partialDerivLp_eq_integral u v i
 
 /-- `IsWeakSolutionPoisson` agrees with the divergence-form notion `Elliptic.IsWeakSolution` for
 the Laplace coefficients. -/
 theorem isWeakSolutionPoisson_iff_isWeakSolution
     (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))) (u : H1Zero volume Ω ℝ) :
     IsWeakSolutionPoisson f u ↔ IsWeakSolution (laplaceCoeffs d) f u :=
-  forall_congr' fun v => by rw [dirichletForm_eq_parabilinform_laplace]
+  forall_congr' fun v ↦ by rw [dirichletForm_eq_parabilinform_laplace]
 
 /-- Testing the weak formulation with `v = u`: `E(u) = ⟪f, u⟫_{L²}`. -/
 theorem IsWeakSolutionPoisson.dirichletEnergy_eq

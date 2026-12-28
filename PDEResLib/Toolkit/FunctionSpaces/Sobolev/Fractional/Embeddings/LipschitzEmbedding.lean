@@ -48,9 +48,9 @@ theorem HasLipschitzBoundary.exists_fracDiffENorm_le (hL : HasLipschitzBoundary 
         C * (eLpNorm f p (μ.restrict Ω) + eLpNorm (weakFDeriv μ Ω f) p (μ.restrict Ω)) := by
   obtain ⟨ι, _, R, d, Λ, r₀, hr₀, hΛ, hRo, hd, hcov, hpath⟩ := hL.exists_shift_cover hb
   refine exists_fracDiffENorm_le_of_shift_cover hb.measure_lt_top.ne
-    (fun i => (hRo i).measurableSet) (subset_closure.trans hcov) (fun _ => Λ) hr₀
-    (fun ρ hρ hρr => ⟨fun i => (Λ * ρ) • d i, fun i => ?_,
-      fun i x hx y hy hxy => hpath i ρ ⟨hρ, hρr⟩ x hx y hy hxy⟩) hp1 hp hσ0 hσ1
+    (fun i ↦ (hRo i).measurableSet) (subset_closure.trans hcov) (fun _ ↦ Λ) hr₀
+    (fun ρ hρ hρr ↦ ⟨fun i ↦ (Λ * ρ) • d i, fun i ↦ ?_,
+      fun i x hx y hy hxy ↦ hpath i ρ ⟨hρ, hρr⟩ x hx y hy hxy⟩) hp1 hp hσ0 hσ1
   rw [norm_smul, Real.norm_of_nonneg (by positivity)]
   exact mul_le_of_le_one_right (by positivity) (hd i)
 
@@ -70,8 +70,8 @@ theorem MemWkp.fracDiffENorm_lt_top_of_hasLipschitzBoundary (hf : MemWkp μ Ω p
 theorem MemWkp.memWsp_of_hasLipschitzBoundary {m : ℕ} {s : ℝ} (hf : MemWkp μ Ω p m f)
     (hL : HasLipschitzBoundary (Ω : Set E)) (hb : Bornology.IsBounded (Ω : Set E))
     (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hs0 : 0 ≤ s) (hsm : s ≤ m) : MemWsp μ Ω p s f := by
-  refine ⟨hf.of_le (Nat.floor_le_of_le hsm), fun hfr => ?_⟩
-  have hlt : (⌊s⌋₊ : ℝ) < s := (Nat.floor_le hs0).lt_of_ne fun h => hfr (by
+  refine ⟨hf.of_le (Nat.floor_le_of_le hsm), fun hfr ↦ ?_⟩
+  have hlt : (⌊s⌋₊ : ℝ) < s := (Nat.floor_le hs0).lt_of_ne fun h ↦ hfr (by
     rw [← h, Int.fract_natCast])
   have hk : ⌊s⌋₊ + 1 ≤ m := by exact_mod_cast hlt.trans_le hsm
   exact (hf.weakIteratedFDeriv_memWkp hk).fracDiffENorm_lt_top_of_hasLipschitzBoundary hL hb hp1

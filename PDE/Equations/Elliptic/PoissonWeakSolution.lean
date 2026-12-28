@@ -39,21 +39,21 @@ variable {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
 theorem gradComp_ae_eq_of_repr (w : WkpU d 1 2 U hU) {φ : (Fin d → ℝ) → ℝ}
     (hφ : φ ∈ Cc_inftyU d U) (hw : ⇑w =ᵐ[μU d U] φ) (i : Fin d) :
     ((gradComp w i : Lp ℝ 2 (μU d U)) : (Fin d → ℝ) → ℝ) =ᵐ[μU d U]
-      fun x => fderiv ℝ φ x (Pi.single i 1) := by
-  have hDCc := FderivCcinfty (fun _ : Fin 1 => i) hφ
-  have hIs : IsWeakMultiDerivU U (fun _ : Fin 1 => i) w.val
+      fun x ↦ fderiv ℝ φ x (Pi.single i 1) := by
+  have hDCc := FderivCcinfty (fun _ : Fin 1 ↦ i) hφ
+  have hIs : IsWeakMultiDerivU U (fun _ : Fin 1 ↦ i) w.val
       (ccClass (U := U) hDCc.2.2.continuous hDCc.1) :=
-    isWeakMultiDerivU_one_of_Cc hU hφ (fun _ => i) hw
+    isWeakMultiDerivU_one_of_Cc hU hφ (fun _ ↦ i) hw
       (ccClass_coe hDCc.2.2.continuous hDCc.1)
-  have huniq := WeakmultiderivU_unique hU (fun _ : Fin 1 => i) w.val
-      (WkpU.hasWeakDeriv w 1 le_rfl (fun _ => i))
+  have huniq := WeakmultiderivU_unique hU (fun _ : Fin 1 ↦ i) w.val
+      (WkpU.hasWeakDeriv w 1 le_rfl (fun _ ↦ i))
       (ccClass (U := U) hDCc.2.2.continuous hDCc.1) hIs
   have h1 : ((gradComp w i : Lp ℝ 2 (μU d U)) : (Fin d → ℝ) → ℝ) =ᵐ[μU d U]
-      (WkpU.weakDeriv w 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) :=
-    (WkpU.weakDeriv_memLp w 1 le_rfl (fun _ => i)).coeFn_toLp
+      (WkpU.weakDeriv w 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) :=
+    (WkpU.weakDeriv_memLp w 1 le_rfl (fun _ ↦ i)).coeFn_toLp
   refine h1.trans (huniq.trans ((ccClass_coe hDCc.2.2.continuous hDCc.1).trans
-    (.of_forall fun x => ?_)))
-  show (iteratedFDeriv ℝ 1 φ x) (unitSeq (fun _ : Fin 1 => i)) = fderiv ℝ φ x (Pi.single i 1)
+    (.of_forall fun x ↦ ?_)))
+  show (iteratedFDeriv ℝ 1 φ x) (unitSeq (fun _ : Fin 1 ↦ i)) = fderiv ℝ φ x (Pi.single i 1)
   rw [iteratedFDeriv_one_apply]; rfl
 
 /-! ### The Dirichlet form as a continuous bilinear map on `H¹₀(U)` -/
@@ -78,7 +78,7 @@ theorem sq_dirichletForm_le (u v : WkpU d 1 2 U hU) :
   unfold dirichletForm dirichletEnergy
   have h : |∑ i, ⟪gradComp u i, gradComp v i⟫_ℝ| ≤ ∑ i, ‖gradComp u i‖ * ‖gradComp v i‖ :=
     (Finset.abs_sum_le_sum_abs _ _).trans
-      (Finset.sum_le_sum fun i _ => abs_real_inner_le_norm _ _)
+      (Finset.sum_le_sum fun i _ ↦ abs_real_inner_le_norm _ _)
   calc (∑ i, ⟪gradComp u i, gradComp v i⟫_ℝ) ^ 2
       = |∑ i, ⟪gradComp u i, gradComp v i⟫_ℝ| ^ 2 := (sq_abs _).symm
     _ ≤ (∑ i, ‖gradComp u i‖ * ‖gradComp v i‖) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) h 2
@@ -88,13 +88,13 @@ theorem sq_dirichletForm_le (u v : WkpU d 1 2 U hU) :
 /-- The Dirichlet form on the Hilbert space `H¹₀(U)`, as a continuous bilinear map. -/
 noncomputable def dirichletFormCLM : H1U0 d U hU →L[ℝ] H1U0 d U hU →L[ℝ] ℝ :=
   LinearMap.mkContinuous₂
-    (LinearMap.mk₂ ℝ (fun u v : H1U0 d U hU => dirichletForm u.val v.val)
-      (fun u₁ u₂ v => dirichletForm_add_left u₁.val u₂.val v.val)
-      (fun c u v => (dirichletForm_smul_left c u.val v.val).trans (smul_eq_mul c _).symm)
-      (fun u v₁ v₂ => dirichletForm_add_right u.val v₁.val v₂.val)
-      (fun c u v => (dirichletForm_smul_right u.val c v.val).trans (smul_eq_mul c _).symm))
+    (LinearMap.mk₂ ℝ (fun u v : H1U0 d U hU ↦ dirichletForm u.val v.val)
+      (fun u₁ u₂ v ↦ dirichletForm_add_left u₁.val u₂.val v.val)
+      (fun c u v ↦ (dirichletForm_smul_left c u.val v.val).trans (smul_eq_mul c _).symm)
+      (fun u v₁ v₂ ↦ dirichletForm_add_right u.val v₁.val v₂.val)
+      (fun c u v ↦ (dirichletForm_smul_right u.val c v.val).trans (smul_eq_mul c _).symm))
     (Fintype.card (Fin d))
-    (fun u v => by
+    (fun u v ↦ by
       show ‖dirichletForm u.val v.val‖ ≤ (Fintype.card (Fin d)) * ‖u‖ * ‖v‖
       rw [Real.norm_eq_abs]
       exact abs_dirichletForm_le u.val v.val)
@@ -106,7 +106,7 @@ noncomputable def dirichletFormCLM : H1U0 d U hU →L[ℝ] H1U0 d U hU →L[ℝ]
 gradient norm used by the Poincaré inequality). -/
 theorem dirichletEnergy_eq_sum_multiIndex (u : WkpU d 1 2 U hU) :
     dirichletEnergy u = ∑ s : Fin 1 → Fin d, ‖WkpU.derivtoLp u 1 le_rfl s‖ ^ 2 := by
-  rw [sum_funUnique_fin (fun s => ‖WkpU.derivtoLp u 1 le_rfl s‖ ^ 2)]; rfl
+  rw [sum_funUnique_fin (fun s ↦ ‖WkpU.derivtoLp u 1 le_rfl s‖ ^ 2)]; rfl
 
 /-- `‖u‖²_{L²} = ⟪u,u⟫_{L²}` for the `L²` part of an `H¹` element. -/
 theorem l2Inner_self_eq_norm_sq (u : WkpU d 1 2 U hU) :
@@ -129,7 +129,7 @@ theorem dirichletFormCLM_isCoercive {Cp : ℝ} (hCp : 0 ≤ Cp)
       ≤ Cp * ∑ s : Fin 1 → Fin d, ‖WkpU.derivtoLp u.val (1 : ℕ+) (le_refl 1) s‖ ^ 2) :
     IsCoercive (dirichletFormCLM (hU := hU)) := by
   have h1 : (0 : ℝ) < 1 + Cp := by linarith
-  refine ⟨(1 + Cp)⁻¹, inv_pos.mpr h1, fun u => ?_⟩
+  refine ⟨(1 + Cp)⁻¹, inv_pos.mpr h1, fun u ↦ ?_⟩
   have hk := norm_sq_le_dirichletEnergy_of_poincare u (hPoincare u)
   rw [dirichletFormCLM_apply, dirichletForm_self]
   calc (1 + Cp)⁻¹ * ‖u‖ * ‖u‖ = (1 + Cp)⁻¹ * ‖u‖ ^ 2 := by ring
@@ -152,14 +152,14 @@ def IsWeakSolutionPoisson (f : Lp ℝ 2 (μU d U)) (u : H1U0 d U hU) : Prop :=
 
 /-- The coefficients of `−Δ`: `aᵢⱼ = δᵢⱼ`, `b = 0`, `c = 0`. -/
 noncomputable def laplaceCoeffs (d : ℕ+) : ParabolicCoeffs d :=
-  laplaceDriftCoeffs (fun _ _ => (0 : ℝ)) (fun _ => measurable_const)
+  laplaceDriftCoeffs (fun _ _ ↦ (0 : ℝ)) (fun _ ↦ measurable_const)
 
 theorem laplaceCoeffs_isSecondOrderOnly : IsSecondOrderOnly (laplaceCoeffs d) :=
-  ⟨fun _ _ => rfl, fun _ => rfl⟩
+  ⟨fun _ _ ↦ rfl, fun _ ↦ rfl⟩
 
 theorem laplaceCoeffs_isBounded : (laplaceCoeffs d).IsBounded 1 := by
-  have h := laplaceDriftCoeffs_isBounded (d := d) (fun _ _ => (0 : ℝ)) (fun _ => measurable_const)
-    (Mb := 0) (fun _ _ => by simp)
+  have h := laplaceDriftCoeffs_isBounded (d := d) (fun _ _ ↦ (0 : ℝ)) (fun _ ↦ measurable_const)
+    (Mb := 0) (fun _ _ ↦ by simp)
   have hmax : max (1 : ℝ) 0 = 1 := max_eq_left zero_le_one
   rw [hmax] at h
   exact h
@@ -172,8 +172,8 @@ theorem inner_gradComp_eq_integral (u v : H1U0 d U hU) (i : Fin d) :
     ⟪gradComp u.val i, gradComp v.val i⟫_ℝ = ∫ x, partialU i u x * partialU i v x ∂(μU d U) := by
   rw [L2.inner_def]
   refine integral_congr_ae ?_
-  filter_upwards [(WkpU.weakDeriv_memLp u.val 1 le_rfl (fun _ => i)).coeFn_toLp,
-    (WkpU.weakDeriv_memLp v.val 1 le_rfl (fun _ => i)).coeFn_toLp] with x hx hy
+  filter_upwards [(WkpU.weakDeriv_memLp u.val 1 le_rfl (fun _ ↦ i)).coeFn_toLp,
+    (WkpU.weakDeriv_memLp v.val 1 le_rfl (fun _ ↦ i)).coeFn_toLp] with x hx hy
   simp only [gradComp, WkpU.derivtoLp, RCLike.inner_apply, RCLike.conj_to_real] at hx hy ⊢
   rw [hx, hy, partialU, partialU]; ring
 
@@ -181,18 +181,18 @@ theorem inner_gradComp_eq_integral (u v : H1U0 d U hU) (i : Fin d) :
 theorem dirichletForm_eq_parabilinform_laplace (u v : H1U0 d U hU) :
     dirichletForm u.val v.val = parabilinform (laplaceCoeffs d) u v := by
   rw [laplaceCoeffs, parabilinform_laplaceDriftCoeffs]
-  have hint : ∀ i : Fin d, Integrable (fun x => partialU i u x * partialU i v x) (μU d U) :=
-    fun i => HkU.integrable_weakDeriv_mul u.val v.val 1 le_rfl (fun _ => i)
+  have hint : ∀ i : Fin d, Integrable (fun x ↦ partialU i u x * partialU i v x) (μU d U) :=
+    fun i ↦ HkU.integrable_weakDeriv_mul u.val v.val 1 le_rfl (fun _ ↦ i)
   simp only [zero_mul, Finset.sum_const_zero, add_zero]
-  rw [integral_finsetSum _ (fun i _ => hint i)]
+  rw [integral_finsetSum _ (fun i _ ↦ hint i)]
   unfold dirichletForm
-  exact Finset.sum_congr rfl fun i _ => inner_gradComp_eq_integral u v i
+  exact Finset.sum_congr rfl fun i _ ↦ inner_gradComp_eq_integral u v i
 
 /-- `IsWeakSolutionPoisson` agrees with the divergence-form notion `Elliptic.IsWeakSolution` for
 the Laplace coefficients. -/
 theorem isWeakSolutionPoisson_iff_isWeakSolution (f : Lp ℝ 2 (μU d U)) (u : H1U0 d U hU) :
     IsWeakSolutionPoisson f u ↔ IsWeakSolution (laplaceCoeffs d) f u :=
-  forall_congr' fun v => by rw [dirichletForm_eq_parabilinform_laplace]
+  forall_congr' fun v ↦ by rw [dirichletForm_eq_parabilinform_laplace]
 
 /-- **Existence and uniqueness of the weak solution** of `−Δu = f`, `u = 0` on `∂U`, for bounded
 `U` and `f ∈ L²(U)` (Lax–Milgram for the coercive Dirichlet form). -/

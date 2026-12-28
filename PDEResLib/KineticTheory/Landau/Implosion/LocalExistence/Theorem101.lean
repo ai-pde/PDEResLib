@@ -42,12 +42,12 @@ theorem exists_global_of_continuation {α : Type*} (Sol : ℝ → (ℝ → α) �
   obtain ⟨T₀, hT₀, F₀, hF₀, hF₀0⟩ := hex
   have hT₀S : T₀ ∈ S := ⟨hT₀, F₀, hF₀, hF₀0⟩
   -- the glued function
-  let pick : ∀ s : ℝ, (∃ T ∈ S, s < T) → ℝ := fun s h => Classical.choose h
-  have pick_spec : ∀ s h, pick s h ∈ S ∧ s < pick s h := fun s h => Classical.choose_spec h
-  let sol : ∀ T, T ∈ S → ℝ → α := fun T hT => Classical.choose hT.2
+  let pick : ∀ s : ℝ, (∃ T ∈ S, s < T) → ℝ := fun s h ↦ Classical.choose h
+  have pick_spec : ∀ s h, pick s h ∈ S ∧ s < pick s h := fun s h ↦ Classical.choose_spec h
+  let sol : ∀ T, T ∈ S → ℝ → α := fun T hT ↦ Classical.choose hT.2
   have sol_spec : ∀ T (hT : T ∈ S), Sol T (sol T hT) ∧ sol T hT 0 = u₀ :=
-    fun T hT => Classical.choose_spec hT.2
-  let G : ℝ → α := fun s =>
+    fun T hT ↦ Classical.choose_spec hT.2
+  let G : ℝ → α := fun s ↦
     if h : ∃ T ∈ S, s < T then sol (pick s h) (pick_spec s h).1 s else u₀
   -- any two solutions agree on their common interval
   have agree : ∀ T₁ T₂ F₁ F₂, 0 < T₁ → 0 < T₂ → Sol T₁ F₁ → Sol T₂ F₂ → F₁ 0 = F₂ 0 →
@@ -64,7 +64,7 @@ theorem exists_global_of_continuation {α : Type*} (Sol : ℝ → (ℝ → α) �
     have h1 := pick_spec s h
     exact agree T _ _ _ hT.1 h1.1.1 (sol_spec T hT).1 (sol_spec _ h1.1).1
       ((sol_spec T hT).2.trans (sol_spec _ h1.1).2.symm) s hs.1 hs.2 h1.2
-  have hGsol : ∀ T ∈ S, Sol T G := fun T hT => hloc T _ G (hG T hT) (sol_spec T hT).1
+  have hGsol : ∀ T ∈ S, Sol T G := fun T hT ↦ hloc T _ G (hG T hT) (sol_spec T hT).1
   have hG0 : G 0 = u₀ := by
     rw [← hG T₀ hT₀S 0 ⟨le_rfl, hT₀⟩]; exact (sol_spec T₀ hT₀S).2
   refine ⟨G, hG0, ?_⟩
@@ -73,12 +73,12 @@ theorem exists_global_of_continuation {α : Type*} (Sol : ℝ → (ℝ → α) �
     by_contra hcon
     push Not at hcon
     obtain ⟨T₁, hT₁, hT₁S⟩ := hcon
-    have hbdd : BddAbove S := ⟨T₁, fun T hT => (hT₁S T hT).le⟩
+    have hbdd : BddAbove S := ⟨T₁, fun T hT ↦ (hT₁S T hT).le⟩
     set Tstar := sSup S
     have hTstar : T₀ ≤ Tstar := le_csSup hbdd hT₀S
     have hpos : 0 < Tstar := lt_of_lt_of_le hT₀ hTstar
     have hsolstar : Sol Tstar G := by
-      refine hunion Tstar G hpos fun T' hT' hT'lt => ?_
+      refine hunion Tstar G hpos fun T' hT' hT'lt ↦ ?_
       obtain ⟨T, hTS, hT'T⟩ := exists_lt_of_lt_csSup ⟨T₀, hT₀S⟩ hT'lt
       exact hmono T T' G hT' hT'T.le (hGsol T hTS)
     obtain ⟨T', hT'gt, G', hG'sol, hG'eq⟩ := hcont Tstar hpos G hsolstar hG0
@@ -111,8 +111,8 @@ in `s` with derivative given by (10.1) on `(0, T)`. -/
 def IsAugmentedSolutionOn (H : MacroStability B (landau γ hγ hc ht) Wt P) (B' : Background)
     (ε₀ gflag : ℝ) (W1 : ℝ → MacroField) (T : ℝ) (Ft : ℝ → PhaseFn) : Prop :=
   (∀ s ∈ Ico 0 T, IsPhaseRegular (etaBar B.r) (Ft s)) ∧
-  (∀ X V, ContinuousWithinAt (fun τ => Ft τ X V) (Ico 0 T) 0) ∧
-  ∀ s ∈ Ioo 0 T, ∀ X V, HasDerivAt (fun τ => Ft τ X V) (augRHS H B' ε₀ gflag W1 s (Ft s) X V) s
+  (∀ X V, ContinuousWithinAt (fun τ ↦ Ft τ X V) (Ico 0 T) 0) ∧
+  ∀ s ∈ Ioo 0 T, ∀ X V, HasDerivAt (fun τ ↦ Ft τ X V) (augRHS H B' ε₀ gflag W1 s (Ft s) X V) s
 
 /-- `‖F‖_{Y^{k_L}_{η̄}}` at time `s` with the parameter `ν` of `P`. -/
 def ykL (Wt : SpatialWeight) (B' : Background) (P : Parameters B (landau γ hγ hc ht)) (s : ℝ)
@@ -126,21 +126,21 @@ variable (H : MacroStability B (landau γ hγ hc ht) Wt P) {B' : Background} {ε
 theorem IsAugmentedSolutionOn.mono {T T' : ℝ} {Ft : ℝ → PhaseFn}
     (h : IsAugmentedSolutionOn H B' ε₀ gflag W1 T Ft) (hT : T' ≤ T) :
     IsAugmentedSolutionOn H B' ε₀ gflag W1 T' Ft :=
-  ⟨fun s hs => h.1 s ⟨hs.1, lt_of_lt_of_le hs.2 hT⟩,
-    fun X V => (h.2.1 X V).mono (Ico_subset_Ico_right hT),
-    fun s hs => h.2.2 s ⟨hs.1, lt_of_lt_of_le hs.2 hT⟩⟩
+  ⟨fun s hs ↦ h.1 s ⟨hs.1, lt_of_lt_of_le hs.2 hT⟩,
+    fun X V ↦ (h.2.1 X V).mono (Ico_subset_Ico_right hT),
+    fun s hs ↦ h.2.2 s ⟨hs.1, lt_of_lt_of_le hs.2 hT⟩⟩
 
 /-- The augmented solution property is invariant under the prescribed equality of solution paths.
 -/
 theorem IsAugmentedSolutionOn.congr {T : ℝ} {Ft Gt : ℝ → PhaseFn}
     (h : IsAugmentedSolutionOn H B' ε₀ gflag W1 T Ft) (hFG : ∀ s ∈ Ico 0 T, Ft s = Gt s) :
     IsAugmentedSolutionOn H B' ε₀ gflag W1 T Gt := by
-  refine ⟨fun s hs => hFG s hs ▸ h.1 s hs, fun X V => ?_, fun s hs X V => ?_⟩
+  refine ⟨fun s hs ↦ hFG s hs ▸ h.1 s hs, fun X V ↦ ?_, fun s hs X V ↦ ?_⟩
   · by_cases hT : 0 < T
-    · exact (h.2.1 X V).congr (fun τ hτ => by rw [hFG τ hτ]) (by rw [hFG 0 ⟨le_rfl, hT⟩])
+    · exact (h.2.1 X V).congr (fun τ hτ ↦ by rw [hFG τ hτ]) (by rw [hFG 0 ⟨le_rfl, hT⟩])
     · rw [Ico_eq_empty (by simpa using hT)]
       simp [ContinuousWithinAt]
-  · have hev : (fun τ => Gt τ X V) =ᶠ[𝓝 s] fun τ => Ft τ X V := by
+  · have hev : (fun τ ↦ Gt τ X V) =ᶠ[𝓝 s] fun τ ↦ Ft τ X V := by
       filter_upwards [Ioo_mem_nhds hs.1 hs.2] with τ hτ
       rw [hFG τ ⟨hτ.1.le, hτ.2⟩]
     rw [← hFG s ⟨hs.1.le, hs.2⟩]
@@ -151,7 +151,7 @@ on their union. -/
 theorem IsAugmentedSolutionOn.of_forall_lt {T : ℝ} {Ft : ℝ → PhaseFn} (hT : 0 < T)
     (h : ∀ T', 0 < T' → T' < T → IsAugmentedSolutionOn H B' ε₀ gflag W1 T' Ft) :
     IsAugmentedSolutionOn H B' ε₀ gflag W1 T Ft := by
-  refine ⟨fun s hs => ?_, fun X V => ?_, fun s hs => ?_⟩
+  refine ⟨fun s hs ↦ ?_, fun X V ↦ ?_, fun s hs ↦ ?_⟩
   · exact (h ((s + T) / 2) (by linarith [hs.1, hs.2]) (by linarith [hs.2])).1 s
       ⟨hs.1, by linarith [hs.2]⟩
   · have h1 := (h (T / 2) (by linarith) (by linarith)).2.1 X V
@@ -159,7 +159,7 @@ theorem IsAugmentedSolutionOn.of_forall_lt {T : ℝ} {Ft : ℝ → PhaseFn} (hT 
       have : Ico 0 (T / 2) ∈ 𝓝[Ico 0 T] (0 : ℝ) := by
         rw [mem_nhdsWithin]
         exact ⟨Iio (T / 2), isOpen_Iio, by simp; linarith,
-          fun x hx => ⟨hx.2.1, hx.1⟩⟩
+          fun x hx ↦ ⟨hx.2.1, hx.1⟩⟩
       exact this)
   · exact (h ((s + T) / 2) (by linarith [hs.1, hs.2]) (by linarith [hs.2])).2.2 s
       ⟨hs.1, by linarith [hs.2]⟩
@@ -287,19 +287,19 @@ theorem augmented_global {ζ₁ ζ₂ c Cb : ℝ} (hL : LWPHolds H ζ₁ ζ₂ c
   obtain ⟨-, -, -, -, hwp, -⟩ := hL
   intro gflag hg ε₀ hε₀ hε₁ B' hB W1 hW1 hball F0 hF0 hsmall ⟨ζ, hζ, hapriori⟩
   obtain ⟨hex, huniq, hcont, -⟩ := hwp gflag hg ε₀ hε₀ hε₁ B' hB W1 hW1 hball
-  let Sol : ℝ → (ℝ → PhaseFn) → Prop := fun T F =>
+  let Sol : ℝ → (ℝ → PhaseFn) → Prop := fun T F ↦
     IsAugmentedSolutionOn H B' ε₀ gflag W1 T F ∧ ∀ s ∈ Ico 0 T, ykL Wt B' P s (F s) ≤ ζ₁
   obtain ⟨F, hF0, hF⟩ := exists_global_of_continuation Sol F0
-    (fun T F G hFG h => ⟨h.1.congr H hFG, fun s hs => hFG s hs ▸ h.2 s hs⟩)
-    (fun T T' F _ hT h => ⟨h.1.mono H hT, fun s hs => h.2 s ⟨hs.1, lt_of_lt_of_le hs.2 hT⟩⟩)
-    (fun T F hT h => ⟨IsAugmentedSolutionOn.of_forall_lt H hT fun T' h1 h2 => (h T' h1 h2).1,
-      fun s hs => (h ((s + T) / 2) (by linarith [hs.1, hs.2]) (by linarith [hs.2])).2 s
+    (fun T F G hFG h ↦ ⟨h.1.congr H hFG, fun s hs ↦ hFG s hs ▸ h.2 s hs⟩)
+    (fun T T' F _ hT h ↦ ⟨h.1.mono H hT, fun s hs ↦ h.2 s ⟨hs.1, lt_of_lt_of_le hs.2 hT⟩⟩)
+    (fun T F hT h ↦ ⟨IsAugmentedSolutionOn.of_forall_lt H hT fun T' h1 h2 ↦ (h T' h1 h2).1,
+      fun s hs ↦ (h ((s + T) / 2) (by linarith [hs.1, hs.2]) (by linarith [hs.2])).2 s
         ⟨hs.1, by linarith [hs.2]⟩⟩)
-    (fun T F G hF hG h0 => huniq T F G hF.1 hG.1 hF.2 hG.2 h0)
+    (fun T F G hF hG h0 ↦ huniq T F G hF.1 hG.1 hF.2 hG.2 h0)
     (by
       obtain ⟨T, hT, Ft, hFt, hFt0, hbd⟩ := hex F0 hF0 hsmall
-      exact ⟨T, hT, Ft, ⟨hFt, fun s hs => le_trans (hbd s hs) (min_le_left _ _)⟩, hFt0⟩)
-    (fun T hT F hF hF0' => by
+      exact ⟨T, hT, Ft, ⟨hFt, fun s hs ↦ le_trans (hbd s hs) (min_le_left _ _)⟩, hFt0⟩)
+    (fun T hT F hF hF0' ↦ by
       obtain ⟨T', hTT', G, hG, hGb, hGF⟩ :=
         hcont T hT F hF.1 ⟨ζ, hζ, hapriori T hT F hF.1 hF0' hF.2⟩
       exact ⟨T', hTT', G, ⟨hG, hGb⟩, hGF⟩)

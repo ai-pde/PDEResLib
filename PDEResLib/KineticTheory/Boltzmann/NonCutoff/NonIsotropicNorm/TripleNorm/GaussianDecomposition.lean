@@ -22,7 +22,7 @@ theorem stdMaxwellian_rpow_mul_post (v vs σ : Vel d) (hσ : ‖σ‖ = 1) (a : 
     stdMaxwellian d (postVel v vs σ) ^ a * stdMaxwellian d (postVelStar v vs σ) ^ a =
       stdMaxwellian d v ^ a * stdMaxwellian d vs ^ a := by
   have hw (v : Vel d) : 0 ≤ stdMaxwellian d v := (stdMaxwellian_pos v).le
-  have he := congrArg (fun x : ℝ => x ^ (2 : ℕ)) (sqrt_stdMaxwellian_mul_post v vs σ hσ)
+  have he := congrArg (fun x : ℝ ↦ x ^ (2 : ℕ)) (sqrt_stdMaxwellian_mul_post v vs σ hσ)
   simp only [mul_pow, Real.sq_sqrt (hw _)] at he
   rw [← Real.mul_rpow (hw _) (hw _), ← Real.mul_rpow (hw _) (hw _), he]
 
@@ -54,7 +54,7 @@ theorem sqrt_stdMaxwellian_eq_quartic_difference_add (v vs : Vel d) :
 
 /-- Positive powers of the standard Maxwellian are globally Lipschitz. -/
 theorem exists_lipschitzWith_stdMaxwellian_rpow {a : ℝ} (ha : 0 < a) :
-    ∃ C : ℝ≥0, LipschitzWith C (fun v : Vel d => stdMaxwellian d v ^ a) := by
+    ∃ C : ℝ≥0, LipschitzWith C (fun v : Vel d ↦ stdMaxwellian d v ^ a) := by
   let c := ((2 * Real.pi) ^ (-(d : ℝ) / 2)) ^ a
   have hc : 0 ≤ c := by dsimp [c]; positivity
   let m (v : Vel d) := c * Real.exp (-(a / 2) * ‖v‖ ^ 2)
@@ -70,7 +70,7 @@ theorem exists_lipschitzWith_stdMaxwellian_rpow {a : ℝ} (ha : 0 < a) :
       smul_smul, mul_assoc] using h
   refine ⟨(c * (a + 2)).toNNReal, ?_⟩
   simp_rw [hm]
-  apply lipschitzWith_of_nnnorm_fderiv_le (𝕜 := ℝ) (fun v => (hd v).differentiableAt)
+  apply lipschitzWith_of_nnnorm_fderiv_le (𝕜 := ℝ) (fun v ↦ (hd v).differentiableAt)
   intro v
   rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal _ (by positivity), (hd v).fderiv]
   have hv : ‖v‖ ≤ 1 + ‖v‖ ^ 2 := by nlinarith [sq_nonneg (‖v‖ - 1)]
@@ -105,7 +105,7 @@ theorem exists_abs_stdMaxwellian_rpow_sub_le_min {a : ℝ} (ha : 0 < a) :
       (Real.exp_le_one_iff.mpr (by linarith [sq_nonneg ‖v‖]))
   let L := max (C : ℝ) (2 * M)
   have hL : 0 ≤ L := (NNReal.coe_nonneg C).trans (le_max_left _ _)
-  refine ⟨L, hL, fun v w => ?_⟩
+  refine ⟨L, hL, fun v w ↦ ?_⟩
   rw [mul_min_of_nonneg _ _ hL, mul_one]
   refine le_min ?_ ?_
   · have he := hC.dist_le_mul w v
@@ -124,7 +124,7 @@ theorem exists_abs_maxwellian_rpow_sub_pow_four_post_sub_le {a : ℝ} (ha : 0 < 
         (stdMaxwellian d v ^ a - stdMaxwellian d vs ^ a) ^ 4| ≤
         L * (min ‖v - vs‖ 1) ^ 3 * min ‖postVel v vs σ - v‖ 1 := by
   obtain ⟨L, hL, hb⟩ := exists_abs_stdMaxwellian_rpow_sub_le_min (d := d) ha
-  refine ⟨8 * L ^ 4, by positivity, fun v vs σ => ?_⟩
+  refine ⟨8 * L ^ 4, by positivity, fun v vs σ ↦ ?_⟩
   let m (v : Vel d) := stdMaxwellian d v ^ a
   let w := postVel v vs σ
   let ws := postVelStar v vs σ
@@ -174,7 +174,7 @@ theorem exists_kineticPower_mul_stdMaxwellian_rpow_sub_pow_four_le
       ‖v - vs‖ ^ γ * (stdMaxwellian d v ^ a - stdMaxwellian d vs ^ a) ^ 4 ≤
         C * ‖v - vs‖ ^ (γ + 4) := by
   obtain ⟨L, hL⟩ := exists_lipschitzWith_stdMaxwellian_rpow (d := d) ha
-  refine ⟨(L : ℝ) ^ 4, by positivity, fun v vs hne => ?_⟩
+  refine ⟨(L : ℝ) ^ 4, by positivity, fun v vs hne ↦ ?_⟩
   have hdiff := hL.dist_le_mul v vs
   rw [dist_eq_norm, Real.norm_eq_abs, dist_eq_norm] at hdiff
   have hp := pow_le_pow_left₀ (abs_nonneg _) hdiff 4
@@ -196,10 +196,10 @@ of variables in equation (3.5). -/
 theorem integral_perturbationInputDifference_mul_maxwellian_eq_cutoff_weakCollision
     (K : CollisionKernel d) (hk : Measurable K.kin) (hb : Measurable K.ang)
     (a : ℝ) {f g h : Vel d → ℝ} (hf : Measurable f) (hg : Measurable g) (hh : Measurable h)
-    (hloss : Integrable (fun x : Z =>
+    (hloss : Integrable (fun x : Z ↦
       (stdMaxwellian d x.1.2 ^ a * f x.1.2) *
         (stdMaxwellian d x.1.1 ^ a * g x.1.1) * h x.1.1) K.collisionMeasure)
-    (hgain : Integrable (fun x : Z =>
+    (hgain : Integrable (fun x : Z ↦
       (stdMaxwellian d (postVelStar x.1.1 x.1.2 x.2) ^ a *
         f (postVelStar x.1.1 x.1.2 x.2)) *
         (stdMaxwellian d (postVel x.1.1 x.1.2 x.2) ^ a *
@@ -207,17 +207,17 @@ theorem integral_perturbationInputDifference_mul_maxwellian_eq_cutoff_weakCollis
     (∫ x : Z, perturbationInputDifference f g (collisionPair x) *
       (stdMaxwellian d x.1.2 ^ a * stdMaxwellian d x.1.1 ^ a * h x.1.1)
       ∂K.collisionMeasure) =
-      Cutoff.weakCollision K (fun v => stdMaxwellian d v ^ a * f v)
-        (fun v => stdMaxwellian d v ^ a * g v) h := by
+      Cutoff.weakCollision K (fun v ↦ stdMaxwellian d v ^ a * f v)
+        (fun v ↦ stdMaxwellian d v ^ a * g v) h := by
   let F (v : Vel d) := stdMaxwellian d v ^ a * f v
   let G (v : Vel d) := stdMaxwellian d v ^ a * g v
   let A (p : P × P) := F p.2.2 * G p.2.1 * h p.1.1
   let L (p : P × P) := F p.1.2 * G p.1.1 * h p.1.1
   have hμ : Continuous (stdMaxwellian d) := continuous_maxwellian
-  have hpow : Continuous (fun v : Vel d => stdMaxwellian d v ^ a) :=
-    hμ.rpow_const fun v => Or.inl (stdMaxwellian_pos v).ne'
+  have hpow : Continuous (fun v : Vel d ↦ stdMaxwellian d v ^ a) :=
+    hμ.rpow_const fun v ↦ Or.inl (stdMaxwellian_pos v).ne'
   have hA : Measurable A := by unfold A F G; fun_prop
-  have hgain' : Integrable (fun x : Z => A (collisionPair x).swap) K.collisionMeasure :=
+  have hgain' : Integrable (fun x : Z ↦ A (collisionPair x).swap) K.collisionMeasure :=
     (integrable_comp_collisionPair_iff K hk hb hA.stronglyMeasurable).mp hgain
   have hEq (x : Z) :
       perturbationInputDifference f g (collisionPair x) *
@@ -236,20 +236,20 @@ theorem integral_perturbationInputDifference_mul_maxwellian_eq_cutoff_weakCollis
     _ = ∫ x : Z, A (collisionPair x) - L (collisionPair x) ∂K.collisionMeasure :=
       integral_congr_ae (ae_of_all _ hEq)
     _ = ∫ x : Z, A (collisionPair x).swap - L (collisionPair x) ∂K.collisionMeasure := by
-      rw [integral_sub (show Integrable (fun x : Z => A (collisionPair x)) _ from hgain)
-        (show Integrable (fun x : Z => L (collisionPair x)) _ from hloss),
-        integral_sub hgain' (show Integrable (fun x : Z => L (collisionPair x)) _ from hloss),
+      rw [integral_sub (show Integrable (fun x : Z ↦ A (collisionPair x)) _ from hgain)
+        (show Integrable (fun x : Z ↦ L (collisionPair x)) _ from hloss),
+        integral_sub hgain' (show Integrable (fun x : Z ↦ L (collisionPair x)) _ from hloss),
         integral_comp_collisionPair_eq K hk hb hA.stronglyMeasurable]
     _ = _ := by
       rw [integral_collisionMeasure K hk hb]
-      have hI : Integrable (fun x : Z => K.B (x.1.1 - x.1.2) x.2 •
+      have hI : Integrable (fun x : Z ↦ K.B (x.1.1 - x.1.2) x.2 •
           (A (collisionPair x).swap - L (collisionPair x)))
           ((volume.prod volume).prod (sphereMeasure d)) :=
         (integrable_collisionMeasure_iff K hk hb).mp (hgain'.sub hloss)
       rw [← integral_integral_integral_eq_integral_prod hI]
       unfold Cutoff.weakCollision
-      refine integral_congr_ae (ae_of_all _ fun v => integral_congr_ae (ae_of_all _ fun vs =>
-        integral_congr_ae (ae_of_all _ fun σ => ?_)))
+      refine integral_congr_ae (ae_of_all _ fun v ↦ integral_congr_ae (ae_of_all _ fun vs ↦
+        integral_congr_ae (ae_of_all _ fun σ ↦ ?_)))
       simp only [A, L, Prod.fst_swap, Prod.snd_swap, collisionPair, F, G, smul_eq_mul]
       ring
 

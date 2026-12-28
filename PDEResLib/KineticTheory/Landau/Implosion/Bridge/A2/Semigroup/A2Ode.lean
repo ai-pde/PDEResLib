@@ -28,11 +28,11 @@ variable {P : ImplodingProfile} {χ : R3 → ℝ} {w : Phi1Weight P χ} {η ϖ :
   {k : ℕ}
 
 /-- The single-index multi-index `(a)`. -/
-def idx1 (a : Fin 3) : Fin 1 → Fin 3 := fun _ => a
+def idx1 (a : Fin 3) : Fin 1 → Fin 3 := fun _ ↦ a
 
 /-- `∂_{(a)} U = ∂ₐ U`. -/
 theorem iteratedFDeriv_idx1_apply (U : R3 → St5) (a : Fin 3) (X : R3) :
-    iteratedFDeriv ℝ 1 U X (fun l => EuclideanSpace.single (idx1 a l) (1 : ℝ)) =
+    iteratedFDeriv ℝ 1 U X (fun l ↦ EuclideanSpace.single (idx1 a l) (1 : ℝ)) =
       HyperbolicEquations.pd a U X := by
   rw [iteratedFDeriv_one_apply]
   rfl
@@ -85,15 +85,15 @@ theorem repr_generator (hk : 4 ≤ k) {T : C0Semigroup ℂ (XC (w.par η ϖ hϖ)
     rw [e]
     exact preOpX_apply _ _ _ W
   choose W hW1 hW2 using hpW
-  have t1 : Tendsto (fun m => repr (w := w) (η := η) (hϖ := hϖ) (k := k) (p m).2 X) atTop
+  have t1 : Tendsto (fun m ↦ repr (w := w) (η := η) (hϖ := hϖ) (k := k) (p m).2 X) atTop
       (𝓝 (repr (T.generator y) X)) :=
     ((evalC w η hϖ k (Fin.elim0 : Fin 0 → Fin 3) X).continuous.tendsto _).comp
       ((continuous_snd.tendsto _).comp hlim)
-  have t2 : Tendsto (fun m => evalLE w η hϖ k P X (p m).1) atTop
+  have t2 : Tendsto (fun m ↦ evalLE w η hϖ k P X (p m).1) atTop
       (𝓝 (evalLE w η hϖ k P X (y : XC (w.par η ϖ hϖ) (2 * k)))) :=
     ((evalLE w η hϖ k P X).continuous.tendsto _).comp ((continuous_fst.tendsto _).comp hlim)
   have e : ∀ m, repr (w := w) (η := η) (hϖ := hϖ) (k := k) (p m).2 X =
-      evalLE w η hϖ k P X (p m).1 := fun m => by
+      evalLE w η hϖ k P X (p m).1 := fun m ↦ by
     rw [hW1, hW2, repr_ofRad (by omega), evalLE_ofRad (by omega)]
     rfl
   simp_rw [e] at t1

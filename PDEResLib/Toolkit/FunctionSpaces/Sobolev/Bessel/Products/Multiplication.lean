@@ -133,16 +133,16 @@ theorem lintegral_mul_sq_le {α : Type*} [MeasurableSpace α] {μ : Measure α} 
   have hpq : (2 : ℝ).HolderConjugate 2 := by
     rw [Real.holderConjugate_iff]; norm_num
   have h := ENNReal.lintegral_mul_le_Lp_mul_Lq μ hpq
-    (f := fun x => K x ^ (1 / 2 : ℝ)) (g := fun x => K x ^ (1 / 2 : ℝ) * G x)
+    (f := fun x ↦ K x ^ (1 / 2 : ℝ)) (g := fun x ↦ K x ^ (1 / 2 : ℝ) * G x)
     (hK.pow_const _) ((hK.pow_const _).mul hG)
-  have h1 : ∀ x, ((fun x => K x ^ (1 / 2 : ℝ)) * fun x => K x ^ (1 / 2 : ℝ) * G x) x =
-      K x * G x := fun x => by
+  have h1 : ∀ x, ((fun x ↦ K x ^ (1 / 2 : ℝ)) * fun x ↦ K x ^ (1 / 2 : ℝ) * G x) x =
+      K x * G x := fun x ↦ by
     simp only [Pi.mul_apply]
     rw [← mul_assoc, ← ENNReal.rpow_add_of_nonneg _ _ (by norm_num) (by norm_num)]
     norm_num
-  have h2 : ∀ x, (K x ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = K x := fun x => by
+  have h2 : ∀ x, (K x ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = K x := fun x ↦ by
     rw [← ENNReal.rpow_mul]; norm_num
-  have h3 : ∀ x, (K x ^ (1 / 2 : ℝ) * G x) ^ (2 : ℝ) = K x * G x ^ 2 := fun x => by
+  have h3 : ∀ x, (K x ^ (1 / 2 : ℝ) * G x) ^ (2 : ℝ) = K x * G x ^ 2 := fun x ↦ by
     rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), h2, ENNReal.rpow_two]
   simp only [h1, h2, h3] at h
   calc (∫⁻ x, K x * G x ∂μ) ^ 2
@@ -161,7 +161,7 @@ theorem lintegral_convolution_sq_le {K G : E → ℝ≥0∞} (hK : AEMeasurable 
     ∫⁻ ξ, (∫⁻ ζ, K ζ * G (ξ - ζ)) ^ 2 ≤ (∫⁻ ζ, K ζ) ^ 2 * ∫⁻ η, G η ^ 2 := by
   have h := eLpNorm_lintegral_mul_sub_le hK hG.aemeasurable (p := 2) (r := 1) (q := 2)
     one_le_two le_rfl two_pos (by norm_num)
-  have hC : AEStronglyMeasurable (fun ξ => ∫⁻ ζ, K ζ * G (ξ - ζ)) (volume : Measure E) :=
+  have hC : AEStronglyMeasurable (fun ξ ↦ ∫⁻ ζ, K ζ * G (ξ - ζ)) (volume : Measure E) :=
     (hK.comp_snd.mul ((hG.comp measurable_sub).aemeasurable)).lintegral_prod_right'.aestronglyMeasurable
   have hsq (f : E → ℝ≥0∞) (hf : AEStronglyMeasurable f volume) :
       eLpNorm f 2 volume ^ 2 = ∫⁻ x, f x ^ 2 := by
@@ -182,32 +182,32 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F
 `𝓕((𝓕⁻ q) • f)(ξ) = ∫ q(ζ) • 𝓕f(ξ - ζ) dζ`. -/
 theorem fourier_fourierInv_smul_eq_integral {q : E → ℂ} (hq : Integrable q) {f : E → F}
     (hf : Integrable f) (ξ : E) :
-    𝓕 (fun x => 𝓕⁻ q x • f x) ξ = ∫ ζ, q ζ • 𝓕 f (ξ - ζ) := by
-  set G : E → E → F := fun x ζ =>
+    𝓕 (fun x ↦ 𝓕⁻ q x • f x) ξ = ∫ ζ, q ζ • 𝓕 f (ξ - ζ) := by
+  set G : E → E → F := fun x ζ ↦
     (Complex.exp (↑(-2 * Real.pi * ⟪x, ξ⟫) * Complex.I) *
       (Complex.exp (↑(2 * Real.pi * ⟪ζ, x⟫) * Complex.I) * q ζ)) • f x with hG
   have hGint : Integrable (Function.uncurry G) (volume.prod volume) := by
-    have hmaj : Integrable (fun p : E × E => ‖q p.2‖ * ‖f p.1‖) (volume.prod volume) :=
-      (Integrable.mul_prod hf.norm hq.norm).congr (ae_of_all _ fun p => mul_comm _ _)
-    refine hmaj.mono' ?_ (ae_of_all _ fun ⟨x, ζ⟩ => ?_)
+    have hmaj : Integrable (fun p : E × E ↦ ‖q p.2‖ * ‖f p.1‖) (volume.prod volume) :=
+      (Integrable.mul_prod hf.norm hq.norm).congr (ae_of_all _ fun p ↦ mul_comm _ _)
+    refine hmaj.mono' ?_ (ae_of_all _ fun ⟨x, ζ⟩ ↦ ?_)
     · refine AEStronglyMeasurable.smul ?_ hf.aestronglyMeasurable.comp_fst
       refine AEStronglyMeasurable.mul (Continuous.aestronglyMeasurable (by fun_prop)) ?_
       exact AEStronglyMeasurable.mul (Continuous.aestronglyMeasurable (by fun_prop))
         hq.aestronglyMeasurable.comp_snd
     · rw [Function.uncurry_apply_pair, hG]
       simp only [norm_smul, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, le_refl]
-  calc 𝓕 (fun x => 𝓕⁻ q x • f x) ξ
+  calc 𝓕 (fun x ↦ 𝓕⁻ q x • f x) ξ
       = ∫ x, ∫ ζ, G x ζ := by
         rw [Real.fourier_eq']
-        refine integral_congr_ae (ae_of_all _ fun x => ?_)
+        refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
         simp only [hG, Real.fourierInv_eq', smul_eq_mul]
         rw [smul_smul, ← integral_const_mul, integral_smul_const]
     _ = ∫ ζ, ∫ x, G x ζ := integral_integral_swap hGint
     _ = ∫ ζ, q ζ • 𝓕 f (ξ - ζ) := by
-        refine integral_congr_ae (ae_of_all _ fun ζ => ?_)
+        refine integral_congr_ae (ae_of_all _ fun ζ ↦ ?_)
         dsimp only
         rw [Real.fourier_eq', ← integral_smul]
-        refine integral_congr_ae (ae_of_all _ fun x => ?_)
+        refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
         simp only [hG, smul_smul]
         congr 1
         have hexp : Complex.exp (↑(-2 * Real.pi * ⟪x, ξ⟫) * Complex.I) *
@@ -230,7 +230,7 @@ theorem memLp_top_fourierInv {q : E → ℂ} (hq : Integrable q) :
 omit [CompleteSpace F] in
 /-- `(𝓕⁻ q) • f` is integrable for integrable `q` and `f`. -/
 theorem integrable_fourierInv_smul {q : E → ℂ} (hq : Integrable q) {f : E → F}
-    (hf : Integrable f) : Integrable fun x => 𝓕⁻ q x • f x :=
+    (hf : Integrable f) : Integrable fun x ↦ 𝓕⁻ q x • f x :=
   hf.bdd_smul (∫ ζ, ‖q ζ‖) (continuous_fourierInv_of_integrable hq).aestronglyMeasurable
     (ae_of_all _ (norm_fourierInv_le q))
 
@@ -246,7 +246,7 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F
 `⟨ξ⟩^s ‖𝓕(φ f)(ξ)‖ ≤ 2^{|s|/2} ∫ ⟨ζ⟩^{|s|} ‖q(ζ)‖ ⟨ξ - ζ⟩^s ‖𝓕f(ξ - ζ)‖ dζ`. -/
 theorem ofReal_rpow_mul_enorm_fourier_fourierInv_smul_le {q : E → ℂ} (hq : Integrable q)
     {f : E → F} (hf : Integrable f) (s : ℝ) (ξ : E) :
-    ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (s / 2)) * ‖𝓕 (fun x => 𝓕⁻ q x • f x) ξ‖ₑ ≤
+    ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (s / 2)) * ‖𝓕 (fun x ↦ 𝓕⁻ q x • f x) ξ‖ₑ ≤
       ENNReal.ofReal (2 ^ (|s| / 2)) *
         ∫⁻ ζ, ENNReal.ofReal ((1 + ‖ζ‖ ^ 2) ^ (|s| / 2)) * ‖q ζ‖ₑ *
           (ENNReal.ofReal ((1 + ‖ξ - ζ‖ ^ 2) ^ (s / 2)) * ‖𝓕 f (ξ - ζ)‖ₑ) := by
@@ -257,7 +257,7 @@ theorem ofReal_rpow_mul_enorm_fourier_fourierInv_smul_le {q : E → ℂ} (hq : I
     _ = ∫⁻ ζ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (s / 2)) * (‖q ζ‖ₑ * ‖𝓕 f (ξ - ζ)‖ₑ) := by
         rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
         simp only [enorm_smul]
-    _ ≤ _ := lintegral_mono fun ζ => by
+    _ ≤ _ := lintegral_mono fun ζ ↦ by
         have h := ofReal_one_add_norm_sq_rpow_half_le ξ (ξ - ζ) s
         rw [sub_sub_cancel] at h
         calc _ ≤ ENNReal.ofReal (2 ^ (|s| / 2)) * ENNReal.ofReal ((1 + ‖ζ‖ ^ 2) ^ (|s| / 2)) *
@@ -276,13 +276,13 @@ theorem ofReal_one_add_norm_sq_rpow_eq_sq (t : ℝ) (η : E) :
 `∫ (1 + ‖ζ‖²)^{a/2} ‖q(ζ)‖ dζ < ∞`, and `|s| ≤ a`. For every integrable `f`,
 `∫ (1 + ‖ξ‖²)^s ‖𝓕(φ f)(ξ)‖² dξ ≤ (2^{|s|/2} ∫ ⟨ζ⟩^a ‖q(ζ)‖ dζ)² ∫ (1 + ‖ξ‖²)^s ‖𝓕f(ξ)‖² dξ`. -/
 theorem lintegral_rpow_mul_enorm_fourier_fourierInv_smul_le {a s : ℝ} (hs : |s| ≤ a)
-    {q : E → ℂ} (hq : Integrable q) (hqa : Integrable fun ζ => (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖)
+    {q : E → ℂ} (hq : Integrable q) (hqa : Integrable fun ζ ↦ (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖)
     {f : E → F} (hf : Integrable f) :
-    ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖𝓕 (fun x => 𝓕⁻ q x • f x) ξ‖ₑ ^ 2 ≤
+    ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖𝓕 (fun x ↦ 𝓕⁻ q x • f x) ξ‖ₑ ^ 2 ≤
       ENNReal.ofReal (2 ^ (|s| / 2) * ∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) ^ 2 *
         ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖𝓕 f ξ‖ₑ ^ 2 := by
-  set K : E → ℝ≥0∞ := fun ζ => ENNReal.ofReal ((1 + ‖ζ‖ ^ 2) ^ (|s| / 2)) * ‖q ζ‖ₑ with hK_def
-  set G : E → ℝ≥0∞ := fun η => ENNReal.ofReal ((1 + ‖η‖ ^ 2) ^ (s / 2)) * ‖𝓕 f η‖ₑ with hG_def
+  set K : E → ℝ≥0∞ := fun ζ ↦ ENNReal.ofReal ((1 + ‖ζ‖ ^ 2) ^ (|s| / 2)) * ‖q ζ‖ₑ with hK_def
+  set G : E → ℝ≥0∞ := fun η ↦ ENNReal.ofReal ((1 + ‖η‖ ^ 2) ^ (s / 2)) * ‖𝓕 f η‖ₑ with hG_def
   have hK : AEMeasurable K :=
     (ENNReal.measurable_ofReal.comp (continuous_one_add_norm_sq_rpow _).measurable).aemeasurable.mul
       hq.aemeasurable.enorm
@@ -290,18 +290,18 @@ theorem lintegral_rpow_mul_enorm_fourier_fourierInv_smul_le {a s : ℝ} (hs : |s
     (ENNReal.measurable_ofReal.comp (continuous_one_add_norm_sq_rpow _).measurable).mul
       (FourierL2.continuous_fourier_of_integrable hf).enorm.measurable
   have hKint : ∫⁻ ζ, K ζ ≤ ENNReal.ofReal (∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) := by
-    rw [ofReal_integral_eq_lintegral_ofReal hqa (ae_of_all _ fun ζ => by positivity)]
-    refine lintegral_mono fun ζ => ?_
+    rw [ofReal_integral_eq_lintegral_ofReal hqa (ae_of_all _ fun ζ ↦ by positivity)]
+    refine lintegral_mono fun ζ ↦ ?_
     rw [ENNReal.ofReal_mul (by positivity), ofReal_norm]
     gcongr ?_ * _
     exact ENNReal.ofReal_le_ofReal (one_add_norm_sq_rpow_le_rpow ζ (by linarith))
-  have hpt : ∀ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖𝓕 (fun x => 𝓕⁻ q x • f x) ξ‖ₑ ^ 2 ≤
-      ENNReal.ofReal (2 ^ (|s| / 2)) ^ 2 * (∫⁻ ζ, K ζ * G (ξ - ζ)) ^ 2 := fun ξ => by
+  have hpt : ∀ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖𝓕 (fun x ↦ 𝓕⁻ q x • f x) ξ‖ₑ ^ 2 ≤
+      ENNReal.ofReal (2 ^ (|s| / 2)) ^ 2 * (∫⁻ ζ, K ζ * G (ξ - ζ)) ^ 2 := fun ξ ↦ by
     rw [ofReal_one_add_norm_sq_rpow_eq_sq s ξ, ← mul_pow, ← mul_pow]
     exact pow_le_pow_left₀ (by positivity)
       (ofReal_rpow_mul_enorm_fourier_fourierInv_smul_le hq hf s ξ) 2
   have hG2 : ∫⁻ η, G η ^ 2 = ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖𝓕 f ξ‖ₑ ^ 2 := by
-    refine lintegral_congr fun η => ?_
+    refine lintegral_congr fun η ↦ ?_
     rw [hG_def, mul_pow, ← ofReal_one_add_norm_sq_rpow_eq_sq]
   calc _ ≤ ∫⁻ ξ, ENNReal.ofReal (2 ^ (|s| / 2)) ^ 2 * (∫⁻ ζ, K ζ * G (ξ - ζ)) ^ 2 :=
         lintegral_mono hpt
@@ -317,9 +317,9 @@ theorem lintegral_rpow_mul_enorm_fourier_fourierInv_smul_le {a s : ℝ} (hs : |s
 
 /-- Finiteness form of the multiplier estimate: `φ f ∈ H^s` on the Fourier side if `f` is. -/
 theorem lintegral_fourier_fourierInv_smul_lt_top {a s : ℝ} (hs : |s| ≤ a) {q : E → ℂ}
-    (hq : Integrable q) (hqa : Integrable fun ζ => (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) {f : E → F}
+    (hq : Integrable q) (hqa : Integrable fun ζ ↦ (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) {f : E → F}
     (hf : Integrable f) (h : ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖𝓕 f ξ‖ₑ ^ 2 < ⊤) :
-    ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖𝓕 (fun x => 𝓕⁻ q x • f x) ξ‖ₑ ^ 2 < ⊤ :=
+    ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖𝓕 (fun x ↦ 𝓕⁻ q x • f x) ξ‖ₑ ^ 2 < ⊤ :=
   (lintegral_rpow_mul_enorm_fourier_fourierInv_smul_le hs hq hqa hf).trans_lt
     (ENNReal.mul_lt_top (by finiteness) h)
 
@@ -329,11 +329,11 @@ end Estimate
 `a`. -/
 theorem integrable_one_add_norm_sq_rpow_mul_norm {V : Type*} [NormedAddCommGroup V]
     [NormedSpace ℝ V] (a : ℝ) (g : 𝓢(E, V)) :
-    Integrable fun ζ => (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖g ζ‖ := by
+    Integrable fun ζ ↦ (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖g ζ‖ := by
   set n : ℕ := ⌈a / 2⌉₊
-  have hmaj : Integrable fun ζ : E => (2 : ℝ) ^ n * (‖ζ‖ ^ 0 * ‖g ζ‖ + ‖ζ‖ ^ (2 * n) * ‖g ζ‖) :=
+  have hmaj : Integrable fun ζ : E ↦ (2 : ℝ) ^ n * (‖ζ‖ ^ 0 * ‖g ζ‖ + ‖ζ‖ ^ (2 * n) * ‖g ζ‖) :=
     ((g.integrable_pow_mul volume 0).add (g.integrable_pow_mul volume (2 * n))).const_mul _
-  refine hmaj.mono' ?_ (ae_of_all _ fun ζ => ?_)
+  refine hmaj.mono' ?_ (ae_of_all _ fun ζ ↦ ?_)
   · exact ((continuous_one_add_norm_sq_rpow _).mul g.continuous.norm).aestronglyMeasurable
   · rw [Real.norm_of_nonneg (by positivity)]
     have ht : 0 ≤ ‖ζ‖ ^ 2 := by positivity
@@ -366,7 +366,7 @@ section Integrable
 /-- **Multiplication by `φ = 𝓕⁻ q` preserves `L¹ ∩ H^s`**, `|s| ≤ a`: if `f` is integrable with
 `∫ (1 + ‖ξ‖²)^s ‖𝓕f(ξ)‖² dξ < ∞`, then `φ f` lies in `H^s`. -/
 theorem memSobolev_fourierInv_smul (hs : |s| ≤ a) (hq : Integrable q)
-    (hqa : Integrable fun ζ => (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) {f : E → F} (hf : Integrable f)
+    (hqa : Integrable fun ζ ↦ (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) {f : E → F} (hf : Integrable f)
     (h : ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖𝓕 f ξ‖ₑ ^ 2 < ⊤) :
     MemSobolev s 2
       ((memLp_one_iff_integrable.2 (integrable_fourierInv_smul hq hf)).toLp _ : 𝓢'(E, F)) :=
@@ -376,13 +376,13 @@ theorem memSobolev_fourierInv_smul (hs : |s| ≤ a) (hq : Integrable q)
 /-- **The multiplier estimate in `H^s`**: for `φ = 𝓕⁻ q` with `∫ ⟨ζ⟩^a ‖q(ζ)‖ dζ < ∞`, `|s| ≤ a`,
 and an integrable `f ∈ H^s`, `‖φ f‖_{H^s} ≤ 2^{|s|/2} (∫ ⟨ζ⟩^a ‖q(ζ)‖ dζ) ‖f‖_{H^s}`. -/
 theorem norm_ofMemSobolev_fourierInv_smul_le (hs : |s| ≤ a) (hq : Integrable q)
-    (hqa : Integrable fun ζ => (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) {f : E → F} (hf : Integrable f)
+    (hqa : Integrable fun ζ ↦ (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) {f : E → F} (hf : Integrable f)
     (h : ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖𝓕 f ξ‖ₑ ^ 2 < ⊤) :
     ‖ofMemSobolev (memSobolev_fourierInv_smul hs hq hqa hf h)‖ ≤
       (2 ^ (|s| / 2) * ∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) *
         ‖ofMemSobolev (memSobolev_of_integrable hf h)‖ := by
   have hC : 0 ≤ 2 ^ (|s| / 2) * ∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖ :=
-    mul_nonneg (by positivity) (integral_nonneg fun ζ => by positivity)
+    mul_nonneg (by positivity) (integral_nonneg fun ζ ↦ by positivity)
   have key : ‖ofMemSobolev (memSobolev_fourierInv_smul hs hq hqa hf h)‖ₑ ^ 2 ≤
       (ENNReal.ofReal (2 ^ (|s| / 2) * ∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) *
         ‖ofMemSobolev (memSobolev_of_integrable hf h)‖ₑ) ^ 2 := by
@@ -417,7 +417,7 @@ end Integrable
 section Operator
 
 variable (hs : |s| ≤ a) (hq : Integrable q)
-  (hqa : Integrable fun ζ => (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖)
+  (hqa : Integrable fun ζ ↦ (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖)
 
 /-- Multiplication by `φ = 𝓕⁻ q` on Schwartz functions, `f ↦ φ f`, as a linear map
 `𝓢(E, F) → H^s(E; F)`, for `|s| ≤ a` and `∫ ⟨ζ⟩^a ‖q(ζ)‖ dζ < ∞`. -/
@@ -481,14 +481,14 @@ integrable function `(𝓕⁻ q) f`. -/
 theorem toDistribution_smulLeftFourierInv_ofSchwartz (f : 𝓢(E, F)) :
     (smulLeftFourierInv hs hq hqa (ofSchwartz f)).toDistribution =
       ((memLp_one_iff_integrable.2 (integrable_fourierInv_smul hq f.integrable)).toLp
-        (fun x => 𝓕⁻ q x • f x) : 𝓢'(E, F)) := by
+        (fun x ↦ 𝓕⁻ q x • f x) : 𝓢'(E, F)) := by
   rw [smulLeftFourierInv_ofSchwartz, toDistribution_ofMemSobolev]
 
 /-- On a Schwartz function `f`, the Fourier transform of `smulLeftFourierInv (ofSchwartz f)` is the
 Fourier integral `𝓕((𝓕⁻ q) f)`. -/
 theorem coeFn_fourierRep_smulLeftFourierInv_ofSchwartz (f : 𝓢(E, F)) :
     (fourierRep (smulLeftFourierInv hs hq hqa (ofSchwartz f)) : E → F) =ᵐ[volume]
-      𝓕 (fun x => 𝓕⁻ q x • f x) := by
+      𝓕 (fun x ↦ 𝓕⁻ q x • f x) := by
   rw [smulLeftFourierInv_ofSchwartz]
   exact coeFn_fourierRep_ofMemSobolev_of_integrable (integrable_fourierInv_smul hq f.integrable)
     (lintegral_fourier_fourierInv_smul_lt_top hs hq hqa f.integrable
@@ -505,7 +505,7 @@ theorem norm_smulLeftFourierInv_le :
     ‖smulLeftFourierInv (F := F) hs hq hqa‖ ≤
       2 ^ (|s| / 2) * ∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖ :=
   norm_extendOfSchwartz_le (by simp) _
-    (mul_nonneg (by positivity) (integral_nonneg fun ζ => by positivity))
+    (mul_nonneg (by positivity) (integral_nonneg fun ζ ↦ by positivity))
     (norm_smulLeftFourierInvₗ_le hs hq hqa)
 
 /-- Uniqueness: a bounded operator on `H^s` which is multiplication by `𝓕⁻ q` on Schwartz
@@ -524,18 +524,18 @@ theorem existsUnique_smulLeftFourierInv :
     ∃! M : BesselPotentialSpace E F s 2 →L[ℂ] BesselPotentialSpace E F s 2, ∀ f : 𝓢(E, F),
       (M (ofSchwartz f)).toDistribution =
         ((memLp_one_iff_integrable.2 (integrable_fourierInv_smul hq f.integrable)).toLp
-          (fun x => 𝓕⁻ q x • f x) : 𝓢'(E, F)) :=
+          (fun x ↦ 𝓕⁻ q x • f x) : 𝓢'(E, F)) :=
   ⟨smulLeftFourierInv hs hq hqa, toDistribution_smulLeftFourierInv_ofSchwartz hs hq hqa,
-    fun M hM => smulLeftFourierInv_unique hs hq hqa M fun f => ext (hM f)⟩
+    fun M hM ↦ smulLeftFourierInv_unique hs hq hqa M fun f ↦ ext (hM f)⟩
 
 include hs hq hqa in
 /-- **Existence and uniqueness, Fourier form**: there is exactly one bounded operator `M` on
 `H^s(E; F)` with `𝓕(M f) = 𝓕((𝓕⁻ q) f)` almost everywhere for every Schwartz function `f`. -/
 theorem existsUnique_smulLeftFourierInv_fourierRep :
     ∃! M : BesselPotentialSpace E F s 2 →L[ℂ] BesselPotentialSpace E F s 2, ∀ f : 𝓢(E, F),
-      (fourierRep (M (ofSchwartz f)) : E → F) =ᵐ[volume] 𝓕 (fun x => 𝓕⁻ q x • f x) := by
+      (fourierRep (M (ofSchwartz f)) : E → F) =ᵐ[volume] 𝓕 (fun x ↦ 𝓕⁻ q x • f x) := by
   refine ⟨smulLeftFourierInv hs hq hqa, coeFn_fourierRep_smulLeftFourierInv_ofSchwartz hs hq hqa,
-    fun M hM => smulLeftFourierInv_unique hs hq hqa M fun f => ?_⟩
+    fun M hM ↦ smulLeftFourierInv_unique hs hq hqa M fun f ↦ ?_⟩
   refine (fourierRepₗᵢ E F s).injective (Lp.ext ((hsMeasure_absolutelyContinuous s).ae_le ?_))
   simp only [fourierRepₗᵢ_apply]
   filter_upwards [hM f, coeFn_fourierRep_smulLeftFourierInv_ofSchwartz hs hq hqa f] with ξ h₁ h₂
@@ -549,12 +549,12 @@ theorem inclusion_smulLeftFourierInv {s' : ℝ} (h : s' ≤ s) (hs' : |s'| ≤ a
       smulLeftFourierInv hs' hq hqa (inclusion F h u) := by
   have key : inclusion F h ∘L smulLeftFourierInv hs hq hqa =
       smulLeftFourierInv hs' hq hqa ∘L inclusion F h := by
-    refine ext_ofSchwartz (by simp) fun f => ?_
+    refine ext_ofSchwartz (by simp) fun f ↦ ?_
     simp only [ContinuousLinearMap.comp_apply, inclusion_ofSchwartz]
     refine ext ?_
     rw [toDistribution_inclusion, toDistribution_smulLeftFourierInv_ofSchwartz,
       toDistribution_smulLeftFourierInv_ofSchwartz]
-  exact congrArg (fun M => M u) key
+  exact congrArg (fun M ↦ M u) key
 
 end Operator
 
@@ -563,7 +563,7 @@ end Operator
 section Identification
 
 variable (hs : |s| ≤ a) (hq : Integrable q)
-  (hqa : Integrable fun ζ => (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖)
+  (hqa : Integrable fun ζ ↦ (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖)
 
 /-- If `φ = 𝓕⁻ q` has temperate growth (e.g. `q` is a Schwartz function), then
 `smulLeftFourierInv` is Mathlib's multiplication `TemperedDistribution.smulLeftCLM` of tempered
@@ -573,7 +573,7 @@ theorem toDistribution_smulLeftFourierInv (hφ : (𝓕⁻ q).HasTemperateGrowth)
     (smulLeftFourierInv hs hq hqa u).toDistribution = smulLeftCLM F (𝓕⁻ q) u.toDistribution := by
   refine induction_on_ofSchwartz (by simp) u
     (isClosed_eq (continuous_toDistribution.comp (smulLeftFourierInv hs hq hqa).continuous)
-      ((smulLeftCLM F (𝓕⁻ q)).continuous.comp continuous_toDistribution)) fun f => ?_
+      ((smulLeftCLM F (𝓕⁻ q)).continuous.comp continuous_toDistribution)) fun f ↦ ?_
   simp only [Function.comp_apply]
   rw [toDistribution_smulLeftFourierInv_ofSchwartz, toDistribution_ofSchwartz]
   ext ψ
@@ -587,21 +587,21 @@ theorem toDistribution_smulLeftFourierInv (hφ : (𝓕⁻ q).HasTemperateGrowth)
 `φ = 𝓕⁻ q`: `(φ u)(x) = φ(x) u(x)` for almost every `x`. -/
 theorem coeFn_toL2_smulLeftFourierInv (hs0 : 0 ≤ s) (u : BesselPotentialSpace E F s 2) :
     (toL2 F hs0 (smulLeftFourierInv hs hq hqa u) : E → F) =ᵐ[volume]
-      fun x => 𝓕⁻ q x • toL2 F hs0 u x := by
+      fun x ↦ 𝓕⁻ q x • toL2 F hs0 u x := by
   set T : Lp F 2 (volume : Measure E) →L[ℂ] Lp F 2 (volume : Measure E) :=
     (ContinuousLinearMap.lsmul ℂ ℂ : ℂ →L[ℂ] F →L[ℂ] F).holderL volume ∞ 2 2
       ((memLp_top_fourierInv hq).toLp _) with hT
-  have hTg : ∀ g : Lp F 2 (volume : Measure E), (T g : E → F) =ᵐ[volume] fun x => 𝓕⁻ q x • g x :=
-    fun g => by
+  have hTg : ∀ g : Lp F 2 (volume : Measure E), (T g : E → F) =ᵐ[volume] fun x ↦ 𝓕⁻ q x • g x :=
+    fun g ↦ by
       filter_upwards [ContinuousLinearMap.coeFn_holder (r := 2)
         (ContinuousLinearMap.lsmul ℂ ℂ : ℂ →L[ℂ] F →L[ℂ] F)
         ((memLp_top_fourierInv hq).toLp _) g, (memLp_top_fourierInv hq).coeFn_toLp] with x h₁ h₂
       rw [hT, show ∀ v, ((ContinuousLinearMap.lsmul ℂ ℂ : ℂ →L[ℂ] F →L[ℂ] F).holderL volume ∞ 2 2
         ((memLp_top_fourierInv hq).toLp _)) v = ContinuousLinearMap.holder 2
-          (ContinuousLinearMap.lsmul ℂ ℂ) ((memLp_top_fourierInv hq).toLp _) v from fun _ => rfl,
+          (ContinuousLinearMap.lsmul ℂ ℂ) ((memLp_top_fourierInv hq).toLp _) v from fun _ ↦ rfl,
         h₁, h₂, ContinuousLinearMap.lsmul_apply]
   have key : toL2 F hs0 ∘L smulLeftFourierInv hs hq hqa = T ∘L toL2 F hs0 := by
-    refine ext_ofSchwartz (by simp) fun f => ?_
+    refine ext_ofSchwartz (by simp) fun f ↦ ?_
     simp only [ContinuousLinearMap.comp_apply, toL2_ofSchwartz]
     refine (toL2_eq_iff hs0).2 ?_
     rw [toDistribution_smulLeftFourierInv_ofSchwartz]
@@ -610,7 +610,7 @@ theorem coeFn_toL2_smulLeftFourierInv (hs0 : 0 ≤ s) (u : BesselPotentialSpace 
       (integrable_fourierInv_smul hq f.integrable)), hTg (f.toLp 2), f.coeFn_toLp two_ne_zero volume]
       with x h₁ h₂ h₃
     rw [h₁, h₂, h₃]
-  have hu := congrArg (fun M => M u) key
+  have hu := congrArg (fun M ↦ M u) key
   simp only [ContinuousLinearMap.comp_apply] at hu
   rw [hu]
   exact hTg _
@@ -686,7 +686,7 @@ theorem norm_ofSchwartz_smulLeftCLM_le (φ : 𝓢(E, ℂ)) (f : 𝓢(E, F)) :
     rw [toDistribution_ofSchwartz, toDistribution_ofMemSobolev, toDistribution_ofSchwartz]
     ext ψ
     rw [SchwartzMap.coe_apply, smulLeftCLM_apply_apply, SchwartzMap.coe_apply]
-    refine integral_congr_ae (ae_of_all _ fun x => ?_)
+    refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
     dsimp only
     rw [SchwartzMap.smulLeftCLM_apply_apply φ.hasTemperateGrowth,
       SchwartzMap.smulLeftCLM_apply_apply φ.hasTemperateGrowth, smul_smul, smul_eq_mul, mul_comm]

@@ -133,7 +133,7 @@ theorem HasAngularTailBound.exists_lintegral_postMaxwellian_rpow_diff_sq_le_weig
   let β := γ + 2 * s
   by_cases hβ : 0 ≤ β
   · obtain ⟨D, hD, hAng⟩ := h.exists_lintegral_postMaxwellian_rpow_diff_sq_le hd hs₀ hs γ hρ ha
-    exact ⟨D, hD, fun v u => by simpa only [if_pos (show 0 ≤ γ + 2 * s from hβ)] using hAng v u⟩
+    exact ⟨D, hD, fun v u ↦ by simpa only [if_pos (show 0 ≤ γ + 2 * s from hβ)] using hAng v u⟩
   obtain ⟨A, hA, hdiff⟩ := exists_stdMaxwellian_rpow_sub_sq_le_min (d := d) ha
   obtain ⟨B, hB, hgauss⟩ := exists_bracket_sub_rpow_mul_maxwellian_rpow_le d 0 ha
   obtain ⟨P, hP, hpoly⟩ := exists_bracket_sub_rpow_mul_maxwellian_rpow_le
@@ -148,7 +148,7 @@ theorem HasAngularTailBound.exists_lintegral_postMaxwellian_rpow_diff_sq_le_weig
   let J := angularMomentConst d s
   have hU : 0 ≤ U := by dsimp only [U]; positivity
   have hJ : 0 ≤ J := angularMomentConst_nonneg hs
-  refine ⟨C * ENNReal.ofReal (U * J), by finiteness, fun v u => ?_⟩
+  refine ⟨C * ENNReal.ofReal (U * J), by finiteness, fun v u ↦ ?_⟩
   let z := v - u
   let S := sphere (0 : Vel d) 1
   let b (σ : S) := K.ang (⟪z, (σ : Vel d)⟫ / ‖z‖)
@@ -156,7 +156,7 @@ theorem HasAngularTailBound.exists_lintegral_postMaxwellian_rpow_diff_sq_le_weig
   let T := U * bracket v ^ β * bracket z ^ (-(2 * s)) * (bracket u ^ 2)⁻¹
   have hT : 0 ≤ T := mul_nonneg (mul_nonneg (mul_nonneg hU (bracket_rpow_nonneg _ _))
     (bracket_rpow_nonneg _ _)) (inv_nonneg.mpr (sq_nonneg _))
-  have hm : Measurable (fun σ : S => ENNReal.ofReal (b σ * m σ)) :=
+  have hm : Measurable (fun σ : S ↦ ENNReal.ofReal (b σ * m σ)) :=
     ((h.measurable_ang.comp (by fun_prop)).mul (by unfold m; fun_prop)).ennreal_ofReal
   have hpt (σ : S) :
       ENNReal.ofReal (b σ * bracket z ^ γ * stdMaxwellian d (postVelStar v u σ) ^ ρ *

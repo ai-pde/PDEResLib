@@ -64,11 +64,11 @@ private theorem AMUXY.JFA.collisionForm_ae {K : CollisionKernel 3} {s γ : ℝ}
   have I₃ := hh.congr_ae hh' h₃
   refine tendsto_nhds_unique tendsto_const_nhds
     (hK.tendsto_collisionForm_of_tendsto_sub hγ (l := atTop (α := ℕ))
-      (F := fun _ => f) (G := fun _ => g) (H := fun _ => h)
+      (F := fun _ ↦ f) (G := fun _ ↦ g) (H := fun _ ↦ h)
       hf' hg' hh' I₁.memLp I₂.memLp I₃.memLp I₁.energy I₂.energy I₃.energy
-      (fun _ => ⟨hf.measurable, hf.memLp, hf.energy⟩)
-      (fun _ => ⟨hg.measurable, hg.memLp, hg.energy⟩)
-      (fun _ => ⟨hh.measurable, hh.memLp, hh.energy⟩) ?_ ?_ ?_ ?_)
+      (fun _ ↦ ⟨hf.measurable, hf.memLp, hf.energy⟩)
+      (fun _ ↦ ⟨hg.measurable, hg.memLp, hg.energy⟩)
+      (fun _ ↦ ⟨hh.measurable, hh.memLp, hh.energy⟩) ?_ ?_ ?_ ?_)
   · simpa only [hnorm] using tendsto_const_nhds
   · simpa only [hzero hf.measurable hf' h₁] using tendsto_const_nhds
   · simpa only [hzero hg.measurable hg' h₂] using tendsto_const_nhds
@@ -79,7 +79,7 @@ private theorem AMUXY.JFA.collisionForm_graph_bound {K : CollisionKernel 3} {s �
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (u v w : D K),
       ‖collisionForm K u.toL2 v.toL2 w.toL2‖ ≤ C * ‖u‖ * ‖v‖ * ‖w‖ := by
   obtain ⟨A, hA, hbound⟩ := hK.exists_collisionForm_le_one_sided_product hγ
-  refine ⟨2 * A.toReal, by positivity, fun u v w => ?_⟩
+  refine ⟨2 * A.toReal, by positivity, fun u v w ↦ ?_⟩
   have h := hbound u.measurable_toL2 v.measurable_toL2 w.measurable_toL2
     (Lp.memLp u.toL2) u.finite_dissipation v.finite_dissipation w.finite_dissipation
   rw [u.collisionRoot_eq, v.collisionRoot_eq, w.collisionRoot_eq, ← Lp.enorm_def] at h
@@ -173,7 +173,7 @@ private theorem AMUXY.JFA.graphPairing_add {K : CollisionKernel 3} {s γ : ℝ}
 
 private def AMUXY.JFA.globalCollisionMultilinear {K : CollisionKernel 3} {s γ : ℝ}
     (hK : IsPowerLawNonCutoff K s γ) (hγ : max (-3) (-3 / 2 - 2 * s) < γ) :
-    MultilinearMap (RingHom.id ℝ) (fun _ : Fin 3 => D K) ℝ where
+    MultilinearMap (RingHom.id ℝ) (fun _ : Fin 3 ↦ D K) ℝ where
   toFun x := graphPairing K (x 0) (x 1) (x 2)
   map_update_add' x i u v := by
     have hi : i = 0 ∨ i = 1 ∨ i = 2 := by omega
@@ -207,11 +207,11 @@ continuous trilinear map on the velocity dissipation graph of the evolution. -/
 def NonCutoff.IsPowerLawNonCutoff.globalCollisionForm
     {K : CollisionKernel 3} {s γ : ℝ}
     (hK : IsPowerLawNonCutoff K s γ) (hγ : max (-3) (-3 / 2 - 2 * s) < γ) :
-    ContinuousMultilinearMap ℝ (fun _ : Fin 3 => D K) ℝ := by
+    ContinuousMultilinearMap ℝ (fun _ : Fin 3 ↦ D K) ℝ := by
   let B := collisionForm_graph_bound hK hγ
   let C := B.choose
   have hC := B.choose_spec.2
-  refine (globalCollisionMultilinear hK hγ).mkContinuous C (fun x => ?_)
+  refine (globalCollisionMultilinear hK hγ).mkContinuous C (fun x ↦ ?_)
   rw [Fin.prod_univ_three]
   simpa only [globalCollisionMultilinear, MultilinearMap.coe_mk, graphPairing, C, B, mul_assoc]
     using hC (x 0) (x 1) (x 2)

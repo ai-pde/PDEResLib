@@ -32,7 +32,7 @@ theorem exists_mem_of_ae_restrict {I S : Set ℝ} (hI : MeasurableSet I) (hSI : 
   by_contra hne
   simp only [not_exists, not_and] at hne
   have h0 : volume ({s | ¬ p s} ∩ I) = 0 := by rw [← Measure.restrict_apply' hI]; exact ae_iff.1 h
-  exact hS (measure_mono_null (show S ⊆ {s | ¬ p s} ∩ I from fun s hs => ⟨hne s hs, hSI hs⟩) h0)
+  exact hS (measure_mono_null (show S ⊆ {s | ¬ p s} ∩ I from fun s hs ↦ ⟨hne s hs, hSI hs⟩) h0)
 
 omit [SFinite μY] in
 /-- Iterated doubling: `|B(x, s)| ≤ C_D^m |B(x, t)|` for `s ≤ 2^m t`, `C_D = max C_D 1`. -/
@@ -146,13 +146,13 @@ theorem propagation_slice {γ : ℝ} {z : ℝ × Y} {r : ℝ} (hr : 0 < r) {u g 
           ENNReal.ofReal (γ * (r' - ρ) ^ (-2 : ℝ)) *
             (ENNReal.ofReal (τ - σ) * μY (P.spatial.ball z.2 r')) := by
   filter_upwards [hgood, ae_restrict_mem measurableSet_Ioc] with τ h2 hτ
-  have huτ : Measurable fun x => u (τ, x) := hu.comp measurable_prodMk_left
+  have huτ : Measurable fun x ↦ u (τ, x) := hu.comp measurable_prodMk_left
   have hcheb := ofReal_sq_mul_measure_le (μ := μY) huτ (P.spatial.ball z.2 ρ) (k := 0)
     (h := 1 - θ₀) (by linarith)
   simp only [TwoTimeIneq, sub_zero] at hcheb h2
   refine hcheb.trans (le_self_add.trans (h2.trans ?_))
   gcongr
-  · have := setLIntegral_max_sub_sq_le (μ := μY) (u := fun x => u (σ, x)) (k := 0)
+  · have := setLIntegral_max_sub_sq_le (μ := μY) (u := fun x ↦ u (σ, x)) (k := 0)
       (hu.comp measurable_prodMk_left) hσ1
     simpa only [sub_zero, one_pow, ENNReal.ofReal_one, one_mul] using this
   · have hsub : Ioc σ τ ×ˢ P.spatial.ball z.2 r' ⊆ parabolicCyl P.spatial z r := by
@@ -194,7 +194,7 @@ theorem energy_short_le {γ : ℝ} {z : ℝ × Y} {r : ℝ} (hr : 0 < r) {u g : 
   calc _ ≤ ENNReal.ofReal ((1 - k) ^ 2) * μY (P.spatial.ball z.2 r') +
         ENNReal.ofReal (γ * (r' - ρ) ^ (-2 : ℝ)) * (ENNReal.ofReal ((1 - k) ^ 2) *
           (ENNReal.ofReal (T - σ) * μY (P.spatial.ball z.2 r'))) :=
-      add_le_add (setLIntegral_max_sub_sq_le' (μ := μY) (u := fun x => u (σ, x))
+      add_le_add (setLIntegral_max_sub_sq_le' (μ := μY) (u := fun x ↦ u (σ, x))
         (hu.comp measurable_prodMk_left) hσ1) (mul_le_mul_right h3 _)
     _ = _ := by ring
 
@@ -230,8 +230,8 @@ theorem slice_info_short {γ : ℝ} {z : ℝ × Y} {r : ℝ} (hr : 0 < r) {u g :
     (by linarith) hgood hσ1
   filter_upwards [ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right hT₀) hprop,
     ae_restrict_mem measurableSet_Ioc] with τ hτ hτmem
-  have huτ : Measurable fun x => u (τ, x) := hum.comp measurable_prodMk_left
-  have huσ : Measurable fun x => u (σ, x) := hum.comp measurable_prodMk_left
+  have huτ : Measurable fun x ↦ u (τ, x) := hum.comp measurable_prodMk_left
+  have huσ : Measurable fun x ↦ u (σ, x) := hum.comp measurable_prodMk_left
   have hGH := measure_inter_lt_add_inter_le (μY := μY) huτ (P.spatial.ball z.2 ρ) (1 - α₁ / 8)
   have hPQ := measure_inter_lt_add_inter_le (μY := μY) huσ (P.spatial.ball z.2 r') 0
   set G := μY (P.spatial.ball z.2 ρ ∩ {x | 1 - α₁ / 8 < u (τ, x)})
@@ -358,7 +358,7 @@ theorem step_lemma {γ : ℝ} (hγ : 0 ≤ γ) {α : ℝ} (hα : 0 < α) (hα1 :
     calc γ * (Np : ℝ) ^ 2 * δ ≤ (γ * (Np : ℝ) ^ 2 + 1) * (α₁ / (4 * (γ * (Np : ℝ) ^ 2 + 1))) :=
           mul_le_mul (by linarith) (min_le_right _ _) hδ.le (by positivity)
       _ = α₁ / 4 := by field_simp
-  refine ⟨δ, hδ, min_le_left _ _, fun lam hlam hlam1 hδlam => ?_⟩
+  refine ⟨δ, hδ, min_le_left _ _, fun lam hlam hlam1 hδlam ↦ ?_⟩
   set θ' := δ / (2 * lam ^ 2) with hθ'def
   have hθ' : 0 < θ' := by positivity
   have hθ'1 : θ' ≤ 1 := by rw [div_le_one (by positivity)]; exact hδlam
@@ -387,7 +387,7 @@ theorem step_lemma {γ : ℝ} (hγ : 0 ≤ γ) {α : ℝ} (hα : 0 < α) (hα1 :
   have hρr' : ρ < r' := by linarith
   have hr'r : r' ≤ r := by linarith
   have hBsub : P.spatial.ball z.2 r' ⊆ P.spatial.ball z.2 r := P.spatial.ball_mono _ hr'r
-  set kk : ℕ → ℝ := fun j => 1 - α₁ / 8 / 2 ^ j with hkk
+  set kk : ℕ → ℝ := fun j ↦ 1 - α₁ / 8 / 2 ^ j with hkk
   have hu1' := hu1
   rw [parabolicCyl_of_pos _ _ hr] at hu1'
   have hgood : ∀ᵐ σ ∂(volume.restrict (Ioc (z.1 - r ^ 2) z.1)),
@@ -395,10 +395,10 @@ theorem step_lemma {γ : ℝ} (hγ : 0 ≤ γ) {α : ℝ} (hα : 0 < α) (hα1 :
       (∀ᵐ t₂ ∂(volume.restrict (Ioc σ z.1)), TwoTimeIneq P γ u g z.2 ρ r' 0 σ t₂) ∧
       ∀ j : ℕ, ∀ᵐ t₂ ∂(volume.restrict (Ioc σ z.1)), TwoTimeIneq P γ u g z.2 ρ r' (kk j) σ t₂ := by
     filter_upwards [ae_slice_of_ae_prod hu1', hP z.2 r' hBsub ρ hρ0 hρr' 0,
-      ae_all_iff.2 fun j => hP z.2 r' hBsub ρ hρ0 hρr' (kk j)] with σ h1 h2 h3
+      ae_all_iff.2 fun j ↦ hP z.2 r' hBsub ρ hρ0 hρr' (kk j)] with σ h1 h2 h3
     exact ⟨ae_restrict_of_ae_restrict_of_subset hBsub h1, h2, h3⟩
   obtain ⟨σ, hσS, hσ1, hσ0, hσk⟩ := exists_mem_of_ae_restrict measurableSet_Ioc
-    (fun s hs => ⟨hS' hs, (hS hs).2.trans (by
+    (fun s hs ↦ ⟨hS' hs, (hS hs).2.trans (by
       have := mul_pos hδ (pow_pos hR₁ 2); linarith)⟩) hS0 hgood
   have hσ := hS hσS
   have hσlow : z.1 - r ^ 2 < σ := hS' hσS
@@ -410,7 +410,7 @@ theorem step_lemma {γ : ℝ} (hγ : 0 ≤ γ) {α : ℝ} (hα : 0 < α) (hα1 :
     rw [show r' - ρ = R₁ / Np by rw [hr'def]; ring, Real.rpow_neg hRN.le, Real.rpow_two]
     field_simp
   have hΓ0 : 0 ≤ γ * (r' - ρ) ^ (-2 : ℝ) := by rw [hΓ]; positivity
-  have hΓh : ∀ τ, τ ≤ T₀ → γ * (r' - ρ) ^ (-2 : ℝ) * (τ - σ) ≤ α₁ / 4 := fun τ hτ => by
+  have hΓh : ∀ τ, τ ≤ T₀ → γ * (r' - ρ) ^ (-2 : ℝ) * (τ - σ) ≤ α₁ / 4 := fun τ hτ ↦ by
     rcases le_total τ σ with h | h
     · exact (mul_nonpos_of_nonneg_of_nonpos hΓ0 (by linarith)).trans (by positivity)
     calc γ * (r' - ρ) ^ (-2 : ℝ) * (τ - σ) ≤ γ * (Np : ℝ) ^ 2 / R₁ ^ 2 * (δ * R₁ ^ 2) := by
@@ -436,7 +436,7 @@ theorem step_lemma {γ : ℝ} (hγ : 0 ≤ γ) {α : ℝ} (hα : 0 < α) (hα1 :
     P.one_le_nu (by positivity : 0 < α₁ / 4) (by positivity : 0 < α₁ / 8) N hPS
     (ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc hσlow.le hpT)
       (isoperimetric_ae_ball P hr hadm hρ0 (by linarith : ρ ≤ r)))
-    (fun j _ => by simpa only [hkk, sub_sub_cancel] using
+    (fun j _ ↦ by simpa only [hkk, sub_sub_cancel] using
       energy_short_le P hr hum hu1 hr'r hσlow hpT (hσk j) hσ1)
   set A := (volume.prod μY) (Ioc σ T₀ ×ˢ P.spatial.ball z.2 ρ ∩ {y | 1 - α₁ / 8 / 2 ^ N < u y})
   have hK2 : μY (P.spatial.ball z.2 r') + ENNReal.ofReal (γ * (r' - ρ) ^ (-2 : ℝ)) *

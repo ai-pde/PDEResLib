@@ -64,13 +64,13 @@ omit [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] 
 `(id, T)_# μ`. -/
 theorem eq_map_graph {μ : Measure V} {π : Measure (V × V)} (hπ : π.map Prod.fst = μ)
     {T : V → V} (hT : Measurable T) (hae : ∀ᵐ z ∂π, z.2 = T z.1) :
-    π = μ.map fun x => (x, T x) := by
-  have hg : Measurable fun x : V => (x, T x) := measurable_id.prodMk hT
+    π = μ.map fun x ↦ (x, T x) := by
+  have hg : Measurable fun x : V ↦ (x, T x) := measurable_id.prodMk hT
   calc π = π.map id := Measure.map_id.symm
-    _ = π.map fun z => (z.1, T z.1) :=
-        Measure.map_congr (hae.mono fun z hz => Prod.ext rfl hz)
-    _ = (π.map Prod.fst).map fun x => (x, T x) := (Measure.map_map hg measurable_fst).symm
-    _ = μ.map fun x => (x, T x) := by rw [hπ]
+    _ = π.map fun z ↦ (z.1, T z.1) :=
+        Measure.map_congr (hae.mono fun z hz ↦ Prod.ext rfl hz)
+    _ = (π.map Prod.fst).map fun x ↦ (x, T x) := (Measure.map_map hg measurable_fst).symm
+    _ = μ.map fun x ↦ (x, T x) := by rw [hπ]
 
 /-- **Structure of optimal couplings.** An optimal coupling for the quadratic cost, with
 `μ ≪ ℓ` and finite cost, is concentrated on the graph of the gradient of a convex function. -/
@@ -79,16 +79,16 @@ theorem exists_convex_of_isOptimal {ℓ : Measure V} [ℓ.IsAddHaarMeasure] {μ 
     (hfin : optimalCost quadCost μ ν ≠ ⊤) :
     ∃ (φ : V → ℝ) (U : Set V), IsOpen U ∧ Convex ℝ U ∧ ConvexOn ℝ U φ ∧ μ Uᶜ = 0 ∧
       (∀ᵐ x ∂μ, x ∈ U ∧ DifferentiableAt ℝ φ x) ∧ (∀ᵐ z ∂π, z.2 = gradient φ z.1) ∧
-      π = μ.map fun x => (x, gradient φ x) := by
-  set c : V × V → ℝ≥0 := fun z => ‖z.1 - z.2‖₊ ^ 2 with hc
+      π = μ.map fun x ↦ (x, gradient φ x) := by
+  set c : V × V → ℝ≥0 := fun z ↦ ‖z.1 - z.2‖₊ ^ 2 with hc
   have hcc : Continuous c := (continuous_nnnorm.comp (continuous_fst.sub continuous_snd)).pow 2
-  have hcost : transportCost (fun w => (c w : ℝ≥0∞)) π ≠ ⊤ := by
+  have hcost : transportCost (fun w ↦ (c w : ℝ≥0∞)) π ≠ ⊤ := by
     show transportCost quadCost π ≠ ⊤
     rw [hπ.cost_eq]; exact hfin
   set Γ : Set (V × V) := π.support with hΓ
   -- the support is cyclically monotone
   have hcm := isCCyclicallyMonotone_support hcc hπ hcost
-  have hreal : (fun w => ((c w : ℝ≥0) : ℝ)) = fun w : V × V => ‖w.1 - w.2‖ ^ 2 := by
+  have hreal : (fun w ↦ ((c w : ℝ≥0) : ℝ)) = fun w : V × V ↦ ‖w.1 - w.2‖ ^ 2 := by
     funext w; simp [hc]
   rw [hreal] at hcm
   have hcyc : IsCyclicallyMonotone Γ := isCCyclicallyMonotone_sq_iff.mp hcm
@@ -97,7 +97,7 @@ theorem exists_convex_of_isOptimal {ℓ : Measure V} [ℓ.IsAddHaarMeasure] {μ 
   set D : Set V := {w | φb w ≠ ⊤} with hD
   have hDc : Convex ℝ D := hconv.1
   set U : Set V := interior D with hU
-  set φ : V → ℝ := fun w => (φb w).toReal with hφ
+  set φ : V → ℝ := fun w ↦ (φb w).toReal with hφ
   have hUo : IsOpen U := isOpen_interior
   have hUc : Convex ℝ U := hDc.interior
   have hφc : ConvexOn ℝ U φ := hconv.subset interior_subset hUc
@@ -148,7 +148,7 @@ theorem isOptimal_half_add {μ ν : Measure V} {π π' : Measure (V × V)}
     IsOptimal quadCost μ ν ((2⁻¹ : ℝ≥0∞) • (π + π')) := by
   have h2 : (2⁻¹ : ℝ≥0∞) • ((2 : ℝ≥0∞) • (1 : ℝ≥0∞)) = 1 := by
     rw [smul_eq_mul, smul_eq_mul, mul_one, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]
-  have hhalf : ∀ m : Measure V, (2⁻¹ : ℝ≥0∞) • (m + m) = m := fun m => by
+  have hhalf : ∀ m : Measure V, (2⁻¹ : ℝ≥0∞) • (m + m) = m := fun m ↦ by
     rw [← two_smul ℝ≥0∞ m, smul_smul, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top,
       one_smul]
   refine ⟨⟨?_, ?_⟩, ?_⟩
@@ -170,15 +170,15 @@ theorem exists_convexOn_isOptimal_map_gradient {ℓ : Measure V} [ℓ.IsAddHaarM
     (hfin : optimalCost quadCost μ ν ≠ ⊤) :
     ∃ (φ : V → ℝ) (U : Set V) (T : V → V), IsOpen U ∧ Convex ℝ U ∧ ConvexOn ℝ U φ ∧
       μ Uᶜ = 0 ∧ Measurable T ∧ (∀ᵐ x ∂μ, HasGradientAt φ (T x) x) ∧
-      IsOptimal quadCost μ ν (μ.map fun x => (x, T x)) ∧ μ.map T = ν ∧
-      ∀ π, IsOptimal quadCost μ ν π → π = μ.map fun x => (x, T x) := by
+      IsOptimal quadCost μ ν (μ.map fun x ↦ (x, T x)) ∧ μ.map T = ν ∧
+      ∀ π, IsOptimal quadCost μ ν π → π = μ.map fun x ↦ (x, T x) := by
   obtain ⟨π₀, hπ₀⟩ := exists_isOptimal continuous_quadCost.lowerSemicontinuous μ ν
   obtain ⟨φ, U, hUo, hUc, hφc, hU0, hdiff, -, hπ₀eq⟩ := exists_convex_of_isOptimal hμ hπ₀ hfin
   set T : V → V := gradient φ with hT
   have hTm : Measurable T := measurable_gradient φ
-  have hg : Measurable fun x : V => (x, T x) := measurable_id.prodMk hTm
-  have hopt : IsOptimal quadCost μ ν (μ.map fun x => (x, T x)) := hπ₀eq ▸ hπ₀
-  refine ⟨φ, U, T, hUo, hUc, hφc, hU0, hTm, ?_, hopt, ?_, fun π hπ => ?_⟩
+  have hg : Measurable fun x : V ↦ (x, T x) := measurable_id.prodMk hTm
+  have hopt : IsOptimal quadCost μ ν (μ.map fun x ↦ (x, T x)) := hπ₀eq ▸ hπ₀
+  refine ⟨φ, U, T, hUo, hUc, hφc, hU0, hTm, ?_, hopt, ?_, fun π hπ ↦ ?_⟩
   · filter_upwards [hdiff] with x hx
     exact hx.2.hasGradientAt
   · have h := hopt.isCoupling.map_snd
@@ -186,12 +186,12 @@ theorem exists_convexOn_isOptimal_map_gradient {ℓ : Measure V} [ℓ.IsAddHaarM
   · -- uniqueness via the average of `π` and `(id, T)_# μ`
     have hρ := isOptimal_half_add hπ hopt
     obtain ⟨ψ, -, -, -, -, -, -, hρae, -⟩ := exists_convex_of_isOptimal hμ hρ hfin
-    set ρ : Measure (V × V) := (2⁻¹ : ℝ≥0∞) • (π + μ.map fun x => (x, T x)) with hρdef
-    have h2ρ : (2 : ℝ≥0∞) • ρ = π + μ.map fun x => (x, T x) := by
+    set ρ : Measure (V × V) := (2⁻¹ : ℝ≥0∞) • (π + μ.map fun x ↦ (x, T x)) with hρdef
+    have h2ρ : (2 : ℝ≥0∞) • ρ = π + μ.map fun x ↦ (x, T x) := by
       rw [hρdef, smul_smul, ENNReal.mul_inv_cancel two_ne_zero ENNReal.ofNat_ne_top, one_smul]
     have hac1 : π ≪ ρ :=
       Measure.absolutelyContinuous_of_le_smul (h2ρ ▸ Measure.le_add_right le_rfl)
-    have hac2 : (μ.map fun x => (x, T x)) ≪ ρ :=
+    have hac2 : (μ.map fun x ↦ (x, T x)) ≪ ρ :=
       Measure.absolutelyContinuous_of_le_smul (h2ρ ▸ Measure.le_add_left le_rfl)
     rw [eq_map_graph hπ.isCoupling.map_fst (measurable_gradient ψ) (hac1.ae_le hρae),
       ← eq_map_graph hopt.isCoupling.map_fst (measurable_gradient ψ) (hac2.ae_le hρae)]

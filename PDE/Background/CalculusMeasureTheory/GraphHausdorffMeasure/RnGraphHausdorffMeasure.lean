@@ -63,7 +63,7 @@ lemma exists_lipschitzOnWith_graphMap {U : Set (EM m)} {f : EM m → ℝ}
   have hC0 : 0 ≤ C' := le_max_right _ _
   have hflip : LipschitzOnWith C'.toNNReal f K := by
     refine hKc.lipschitzOnWith_of_nnnorm_hasFDerivWithin_le
-      (f' := fun x => fderiv ℝ f x) (fun x hx => ?_) (fun x hx => ?_)
+      (f' := fun x ↦ fderiv ℝ f x) (fun x hx ↦ ?_) (fun x hx ↦ ?_)
     · exact (((hf.differentiableOn one_ne_zero).differentiableAt
         (hU.mem_nhds (hKU hx))).hasFDerivAt).hasFDerivWithinAt
     · rw [← norm_toNNReal]
@@ -120,7 +120,7 @@ private lemma mem_closedCube_iff {c : EM m} {t : ℝ} {x : EM m} :
       ∀ l, (c l - t / 2 ≤ x l ∧ x l ≤ c l + t / 2) := by
   unfold closedCube
   rw [Set.mem_setOf_eq]
-  refine forall_congr' fun l => ?_
+  refine forall_congr' fun l ↦ ?_
   rw [abs_le]
   constructor
   · rintro ⟨u1, u2⟩; exact ⟨by linarith, by linarith⟩
@@ -132,7 +132,7 @@ private lemma mem_openCube_iff {c : EM m} {t : ℝ} {x : EM m} :
       ∀ l, (c l - t / 2 < x l ∧ x l < c l + t / 2) := by
   unfold openCube
   rw [Set.mem_setOf_eq]
-  refine forall_congr' fun l => ?_
+  refine forall_congr' fun l ↦ ?_
   rw [abs_lt]
   constructor
   · rintro ⟨u1, u2⟩; exact ⟨by linarith, by linarith⟩
@@ -154,12 +154,12 @@ private lemma exists_grid_index {h : ℝ} (hh : 0 < h) {N : ℕ} (hN : 0 < N) {t
   · refine ⟨i0.toNat, by omega, ?_, ?_⟩
     · have hfl : (i0 : ℝ) * h ≤ t := (le_div_iff₀ hh).mp (Int.floor_le _)
       have hcast : ((i0.toNat : ℕ) : ℝ) = (i0 : ℝ) := by
-        exact_mod_cast congrArg (fun n : ℤ => (n : ℝ)) (Int.toNat_of_nonneg hi0nn)
+        exact_mod_cast congrArg (fun n : ℤ ↦ (n : ℝ)) (Int.toNat_of_nonneg hi0nn)
       rw [hcast]; exact hfl
     · have hfl := Int.lt_floor_add_one (t / h)
       have hfl2 : t < ((i0 : ℝ) + 1) * h := by rw [← div_lt_iff₀ hh]; exact hfl
       have hcast : ((i0.toNat : ℕ) : ℝ) = (i0 : ℝ) := by
-        exact_mod_cast congrArg (fun n : ℤ => (n : ℝ)) (Int.toNat_of_nonneg hi0nn)
+        exact_mod_cast congrArg (fun n : ℤ ↦ (n : ℝ)) (Int.toNat_of_nonneg hi0nn)
       rw [hcast]; exact hfl2.le
   · have hi0N : i0 = N := le_antisymm hi0le hge
     have htop : (N : ℝ) ≤ t / h := by
@@ -223,13 +223,13 @@ private lemma abs_jac_sub_le {f : EM m → ℝ} {x y : EM m} {ε : ℝ}
 interiors are pairwise disjoint. -/
 private lemma lintegral_grid_split {ι : Type*} [Fintype ι] {R : Set (EM m)}
     (c : ι → EM m) (t : ι → ℝ) (ht : ∀ p, 0 < t p)
-    (hdisj : Pairwise fun p q =>
+    (hdisj : Pairwise fun p q ↦
       openCube (c p) (t p) ∩ openCube (c q) (t q) = ∅)
     (hcover : (⋃ p, closedCube (c p) (t p)) = R) (g : EM m → ℝ≥0∞) :
     ∫⁻ z in R, g z = ∑ p, ∫⁻ z in closedCube (c p) (t p), g z := by
   have hfr : ∀ p, volume (closedCube (c p) (t p)
       \ interior (closedCube (c p) (t p))) = 0 :=
-    fun p => volume_frontier_closedCube _ (ht p).le
+    fun p ↦ volume_frontier_closedCube _ (ht p).le
   have hae : ∀ p, (closedCube (c p) (t p) : Set (EM m))
       =ᵐ[volume] interior (closedCube (c p) (t p)) := by
     intro p
@@ -238,7 +238,7 @@ private lemma lintegral_grid_split {ι : Type*} [Fintype ι] {R : Set (EM m)}
       rw [Set.sdiff_eq_empty.mpr interior_subset]
       exact measure_empty⟩
   have hdisj' : Pairwise (Function.onFun Disjoint
-      fun p => interior (closedCube (c p) (t p))) := by
+      fun p ↦ interior (closedCube (c p) (t p))) := by
     intro p q hpq
     apply Set.disjoint_iff_inter_eq_empty.mpr
     apply Set.eq_empty_of_subset_empty
@@ -258,10 +258,10 @@ private lemma lintegral_grid_split {ι : Type*} [Fintype ι] {R : Set (EM m)}
     · rw [Set.sdiff_eq_empty.mpr ?_]
       · exact measure_empty
       · rw [← hcover]
-        exact Set.iUnion_mono fun p => interior_subset
+        exact Set.iUnion_mono fun p ↦ interior_subset
   rw [setLIntegral_congr hRae,
-    lintegral_iUnion (fun p => isOpen_interior.measurableSet) hdisj', tsum_fintype]
-  exact Finset.sum_congr rfl fun p _ => (setLIntegral_congr (hae p)).symm
+    lintegral_iUnion (fun p ↦ isOpen_interior.measurableSet) hdisj', tsum_fintype]
+  exact Finset.sum_congr rfl fun p _ ↦ (setLIntegral_congr (hae p)).symm
 
 private lemma le_of_forall_pos_le_add' {a b : ℝ} (h : ∀ η, 0 < η → a ≤ b + η) :
     a ≤ b := by
@@ -285,23 +285,23 @@ private lemma exists_grid (z₀ : EM m) {s : ℝ} (hs : 0 < s) {N : ℕ}
     ∃ ctr : (Fin m → Fin N) → EM m,
       (∀ p, closedCube (ctr p) (s / N) ⊆ closedCube z₀ s) ∧
       (⋃ p : Fin m → Fin N, closedCube (ctr p) (s / N)) = closedCube z₀ s ∧
-      Pairwise fun p q : Fin m → Fin N =>
+      Pairwise fun p q : Fin m → Fin N ↦
         openCube (ctr p) (s / N) ∩ openCube (ctr q) (s / N) = ∅ := by
   classical
   have hNR : (0 : ℝ) < N := by exact_mod_cast hNpos
   set h := s / N with hh
   have hhpos : 0 < h := by rw [hh]; positivity
   have hNh : (N : ℝ) * h = s := by rw [hh]; field_simp
-  set a : Fin m → ℝ := fun l => z₀ l - s / 2 with ha
-  set ctr : (Fin m → Fin N) → EM m := fun p =>
-    (WithLp.toLp 2 (fun l => a l + ((p l : ℝ) + 1 / 2) * h) : EM m) with hctr
+  set a : Fin m → ℝ := fun l ↦ z₀ l - s / 2 with ha
+  set ctr : (Fin m → Fin N) → EM m := fun p ↦
+    (WithLp.toLp 2 (fun l ↦ a l + ((p l : ℝ) + 1 / 2) * h) : EM m) with hctr
   have hctrl : ∀ (p : Fin m → Fin N) (l : Fin m),
-      (ctr p) l = a l + ((p l : ℝ) + 1 / 2) * h := fun p l => rfl
+      (ctr p) l = a l + ((p l : ℝ) + 1 / 2) * h := fun p l ↦ rfl
   have hmemQ : ∀ (p : Fin m → Fin N) (x : EM m), x ∈ closedCube (ctr p) h ↔
       ∀ l, (a l + (p l : ℝ) * h ≤ x l ∧ x l ≤ a l + ((p l : ℝ) + 1) * h) := by
     intro p x
     rw [mem_closedCube_iff]
-    refine forall_congr' fun l => ?_
+    refine forall_congr' fun l ↦ ?_
     rw [hctrl]
     constructor
     · rintro ⟨u1, u2⟩; exact ⟨by linarith, by linarith⟩
@@ -310,7 +310,7 @@ private lemma exists_grid (z₀ : EM m) {s : ℝ} (hs : 0 < s) {N : ℕ}
       ∀ l, (a l + (p l : ℝ) * h < x l ∧ x l < a l + ((p l : ℝ) + 1) * h) := by
     intro p x
     rw [mem_openCube_iff]
-    refine forall_congr' fun l => ?_
+    refine forall_congr' fun l ↦ ?_
     rw [hctrl]
     constructor
     · rintro ⟨u1, u2⟩; exact ⟨by linarith, by linarith⟩
@@ -319,7 +319,7 @@ private lemma exists_grid (z₀ : EM m) {s : ℝ} (hs : 0 < s) {N : ℕ}
       ∀ l, (a l ≤ x l ∧ x l ≤ a l + s) := by
     intro x
     rw [mem_closedCube_iff]
-    refine forall_congr' fun l => ?_
+    refine forall_congr' fun l ↦ ?_
     rw [ha]
     constructor
     · rintro ⟨u1, u2⟩; exact ⟨by linarith, by linarith⟩
@@ -338,10 +338,10 @@ private lemma exists_grid (z₀ : EM m) {s : ℝ} (hs : 0 < s) {N : ℕ}
     apply Set.Subset.antisymm (Set.iUnion_subset hQR)
     intro x hx
     rw [hmemR] at hx
-    choose i hiN hi1 hi2 using fun l => exists_grid_index hhpos hNpos
+    choose i hiN hi1 hi2 using fun l ↦ exists_grid_index hhpos hNpos
       (by linarith [(hx l).1] : (0:ℝ) ≤ x l - a l)
       (by rw [hNh]; linarith [(hx l).2] : x l - a l ≤ (N : ℝ) * h)
-    refine Set.mem_iUnion.mpr ⟨fun l => ⟨i l, hiN l⟩, ?_⟩
+    refine Set.mem_iUnion.mpr ⟨fun l ↦ ⟨i l, hiN l⟩, ?_⟩
     rw [hmemQ]
     intro l
     constructor
@@ -349,7 +349,7 @@ private lemma exists_grid (z₀ : EM m) {s : ℝ} (hs : 0 < s) {N : ℕ}
       linarith [hi1 l]
     · show x l ≤ a l + (((⟨i l, hiN l⟩ : Fin N) : ℝ) + 1) * h
       linarith [hi2 l]
-  have hodisj : Pairwise fun p q : Fin m → Fin N =>
+  have hodisj : Pairwise fun p q : Fin m → Fin N ↦
       openCube (ctr p) h ∩ openCube (ctr q) h = ∅ := by
     intro p q hpq
     rw [Set.eq_empty_iff_forall_notMem]
@@ -380,7 +380,7 @@ private lemma graph_inter_null {U : Set (EM m)} {f : EM m → ℝ} (hU : IsOpen 
         ∪ (closedCube c₂ h \ interior (closedCube c₂ h)) := by
     rintro x ⟨hxp, hxq⟩
     by_cases hx : x ∈ interior (closedCube c₁ h)
-    · refine Or.inr ⟨hxq, fun hx' => ?_⟩
+    · refine Or.inr ⟨hxq, fun hx' ↦ ?_⟩
       have hi1 := interior_closedCube_subset _ hh hx
       have hi2 := interior_closedCube_subset _ hh hx'
       rw [Set.eq_empty_iff_forall_notMem] at hdisj
@@ -460,8 +460,8 @@ private lemma eq_of_grid_estimates {μ I V : ℝ≥0∞} (hIfin : I ≠ ⊤)
       with ε h1 h2 using ⟨h1, h2⟩
   -- `a ≤ b`: the upper bound's RHS tends to `b`.
   have hab : a ≤ b := by
-    have hg : Tendsto (fun ε : ℝ => (1 + ε) ^ m * (b + ε * v)) (𝓝[>] (0:ℝ)) (𝓝 b) := by
-      have hcont : ContinuousAt (fun ε : ℝ => (1 + ε) ^ m * (b + ε * v)) 0 := by fun_prop
+    have hg : Tendsto (fun ε : ℝ ↦ (1 + ε) ^ m * (b + ε * v)) (𝓝[>] (0:ℝ)) (𝓝 b) := by
+      have hcont : ContinuousAt (fun ε : ℝ ↦ (1 + ε) ^ m * (b + ε * v)) 0 := by fun_prop
       have hlim := hcont.tendsto.mono_left
         (nhdsWithin_le_nhds (a := (0:ℝ)) (s := Set.Ioi 0))
       simpa using hlim
@@ -469,13 +469,13 @@ private lemma eq_of_grid_estimates {μ I V : ℝ≥0∞} (hIfin : I ≠ ⊤)
     filter_upwards [hev] with ε hε using hup ε hε.1 hε.2
   -- `b ≤ a`: the lower bound's LHS tends to `b`, its RHS to `a`.
   have hba : b ≤ a := by
-    have hh1 : Tendsto (fun ε : ℝ => (1 - ε) ^ m * b) (𝓝[>] (0:ℝ)) (𝓝 b) := by
-      have hcont : ContinuousAt (fun ε : ℝ => (1 - ε) ^ m * b) 0 := by fun_prop
+    have hh1 : Tendsto (fun ε : ℝ ↦ (1 - ε) ^ m * b) (𝓝[>] (0:ℝ)) (𝓝 b) := by
+      have hcont : ContinuousAt (fun ε : ℝ ↦ (1 - ε) ^ m * b) 0 := by fun_prop
       have hlim := hcont.tendsto.mono_left
         (nhdsWithin_le_nhds (a := (0:ℝ)) (s := Set.Ioi 0))
       simpa using hlim
-    have hk1 : Tendsto (fun ε : ℝ => a + ε * v) (𝓝[>] (0:ℝ)) (𝓝 a) := by
-      have hcont : ContinuousAt (fun ε : ℝ => a + ε * v) 0 := by fun_prop
+    have hk1 : Tendsto (fun ε : ℝ ↦ a + ε * v) (𝓝[>] (0:ℝ)) (𝓝 a) := by
+      have hcont : ContinuousAt (fun ε : ℝ ↦ a + ε * v) 0 := by fun_prop
       have hlim := hcont.tendsto.mono_left
         (nhdsWithin_le_nhds (a := (0:ℝ)) (s := Set.Ioi 0))
       simpa using hlim
@@ -526,7 +526,7 @@ private lemma cube_grid_estimate {U : Set (EM m)} {f : EM m → ℝ} (hU : IsOpe
   set h := s / N with hh
   have hhpos : 0 < h := by rw [hh]; positivity
   have hctrQ : ∀ p : Fin m → Fin N, ctr p ∈ closedCube (ctr p) h :=
-    fun p => center_mem_closedCube _ hhpos.le
+    fun p ↦ center_mem_closedCube _ hhpos.le
   -- Gradient oscillation on each cell.
   have hgrad : ∀ p : Fin m → Fin N, ∀ x ∈ closedCube (ctr p) h,
       ‖fderiv ℝ f x - fderiv ℝ f (ctr p)‖ ≤ ε := by
@@ -543,18 +543,18 @@ private lemma cube_grid_estimate {U : Set (EM m)} {f : EM m → ℝ} (hU : IsOpe
     rw [dist_eq_norm] at this
     exact this.le
   -- Per-cell area estimates and Jacobian oscillation.
-  have hcell := fun p : Fin m → Fin N =>
+  have hcell := fun p : Fin m → Fin N ↦
     local_area_estimate hU hf (convex_closedCube _ _) ((hQR p).trans hsub)
       (hctrQ p) ⟨hε0, hε1⟩ (hgrad p) (closedCube (ctr p) h) subset_rfl
   have hJosc : ∀ p : Fin m → Fin N, ∀ x ∈ closedCube (ctr p) h,
       |jac f x - jac f (ctr p)| ≤ ε :=
-    fun p x hx => abs_jac_sub_le (hgrad p x hx)
+    fun p x hx ↦ abs_jac_sub_le (hgrad p x hx)
   -- Integral splitting along the grid.
   have hsplit : ∀ g : EM m → ℝ≥0∞,
       ∫⁻ z in R, g z = ∑ p : Fin m → Fin N, ∫⁻ z in closedCube (ctr p) h, g z :=
-    fun g => lintegral_grid_split ctr (fun _ => h) (fun _ => hhpos) hodisj hcover g
+    fun g ↦ lintegral_grid_split ctr (fun _ ↦ h) (fun _ ↦ hhpos) hodisj hcover g
   have hVsum : V = ∑ p : Fin m → Fin N, volume (closedCube (ctr p) h) := by
-    have h1 := hsplit fun _ => 1
+    have h1 := hsplit fun _ ↦ 1
     rw [hV]
     simpa [setLIntegral_one] using h1
   have hIsum : I = ∑ p : Fin m → Fin N,
@@ -572,14 +572,14 @@ private lemma cube_grid_estimate {U : Set (EM m)} {f : EM m → ℝ} (hU : IsOpe
       intro p
       rw [← setLIntegral_const]
       refine setLIntegral_mono'
-        (isCompact_closedCube _ hhpos.le).isClosed.measurableSet fun x hx => ?_
+        (isCompact_closedCube _ hhpos.le).isClosed.measurableSet fun x hx ↦ ?_
       rw [← ENNReal.ofReal_add (jac_pos x).le hε0.le]
       apply ENNReal.ofReal_le_ofReal
       have := (abs_le.mp (hJosc p x hx)).1
       linarith
     calc S ≤ ∑ p : Fin m → Fin N, ∫⁻ z in closedCube (ctr p) h,
           (ENNReal.ofReal (jac f z) + ENNReal.ofReal ε) :=
-        Finset.sum_le_sum fun p _ => hstep p
+        Finset.sum_le_sum fun p _ ↦ hstep p
       _ = ∫⁻ z in R, (ENNReal.ofReal (jac f z) + ENNReal.ofReal ε) :=
         (hsplit _).symm
       _ = I + ENNReal.ofReal ε * V := by
@@ -594,7 +594,7 @@ private lemma cube_grid_estimate {U : Set (EM m)} {f : EM m → ℝ} (hU : IsOpe
           ≤ ∫⁻ _z in closedCube (ctr p) h,
               (ENNReal.ofReal (jac f (ctr p)) + ENNReal.ofReal ε) := by
             refine setLIntegral_mono'
-              (isCompact_closedCube _ hhpos.le).isClosed.measurableSet fun x hx => ?_
+              (isCompact_closedCube _ hhpos.le).isClosed.measurableSet fun x hx ↦ ?_
             rw [← ENNReal.ofReal_add (jac_pos (ctr p)).le hε0.le]
             apply ENNReal.ofReal_le_ofReal
             have := (abs_le.mp (hJosc p x hx)).2
@@ -607,7 +607,7 @@ private lemma cube_grid_estimate {U : Set (EM m)} {f : EM m → ℝ} (hU : IsOpe
       _ ≤ ∑ p : Fin m → Fin N,
           (ENNReal.ofReal (jac f (ctr p)) * volume (closedCube (ctr p) h)
             + ENNReal.ofReal ε * volume (closedCube (ctr p) h)) :=
-        Finset.sum_le_sum fun p _ => hstep p
+        Finset.sum_le_sum fun p _ ↦ hstep p
       _ = S + ENNReal.ofReal ε * ∑ p : Fin m → Fin N,
           volume (closedCube (ctr p) h) := by
         rw [Finset.sum_add_distrib, Finset.mul_sum, hS]
@@ -624,17 +624,17 @@ private lemma cube_grid_estimate {U : Set (EM m)} {f : EM m → ℝ} (hU : IsOpe
           measure_iUnion_fintype_le _ _
       _ ≤ ∑ p : Fin m → Fin N, ENNReal.ofReal ((1 + ε) ^ m * jac f (ctr p))
             * volume (closedCube (ctr p) h) :=
-          Finset.sum_le_sum fun p _ => (hcell p).2
+          Finset.sum_le_sum fun p _ ↦ (hcell p).2
       _ = ENNReal.ofReal ((1 + ε) ^ m) * S := by
           rw [hS, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun p _ => ?_
+          refine Finset.sum_congr rfl fun p _ ↦ ?_
           rw [ENNReal.ofReal_mul (by positivity), mul_assoc]
       _ ≤ ENNReal.ofReal ((1 + ε) ^ m) * (I + ENNReal.ofReal ε * V) :=
           mul_le_mul_right hSle _
   · -- Lower bound: a.e.-additivity of the (almost disjoint) graph pieces.
     have hAE : ((Finset.univ : Finset (Fin m → Fin N)) : Set (Fin m → Fin N)).Pairwise
         (Function.onFun (AEDisjoint μHE[m])
-          fun p => graph f (closedCube (ctr p) h)) := by
+          fun p ↦ graph f (closedCube (ctr p) h)) := by
       intro p _ q _ hpq
       exact graph_inter_null hU hf hhpos ((hQR p).trans hsub)
         ((hQR q).trans hsub) (hodisj hpq)
@@ -650,7 +650,7 @@ private lemma cube_grid_estimate {U : Set (EM m)} {f : EM m → ℝ} (hU : IsOpe
       calc ∑ p : Fin m → Fin N, ENNReal.ofReal ((1 - ε) ^ m * jac f (ctr p))
             * volume (closedCube (ctr p) h)
           ≤ ∑ p : Fin m → Fin N, μHE[m] (graph f (closedCube (ctr p) h)) :=
-            Finset.sum_le_sum fun p _ => (hcell p).1
+            Finset.sum_le_sum fun p _ ↦ (hcell p).1
         _ = μHE[m] (⋃ p ∈ (Finset.univ : Finset (Fin m → Fin N)),
               graph f (closedCube (ctr p) h)) :=
             (measure_biUnion_finset₀ hAE hmeasF).symm
@@ -670,7 +670,7 @@ private lemma cube_grid_estimate {U : Set (EM m)} {f : EM m → ℝ} (hU : IsOpe
                   ENNReal.ofReal ((1 - ε) ^ m * jac f (ctr p))
                     * volume (closedCube (ctr p) h) := by
                   rw [hS, Finset.mul_sum]
-                  refine Finset.sum_congr rfl fun p _ => ?_
+                  refine Finset.sum_congr rfl fun p _ ↦ ?_
                   rw [ENNReal.ofReal_mul (pow_nonneg (by linarith) m), mul_assoc]
               _ ≤ μ := hμsum
           · have hb1 : ENNReal.ofReal ((1 - ε) ^ m) ≤ 1 :=
@@ -699,11 +699,11 @@ theorem cube_area {U : Set (EM m)} {f : EM m → ℝ} (hU : IsOpen U)
     have hle : (∫⁻ z in closedCube z₀ s, ENNReal.ofReal (jac f z))
         ≤ ENNReal.ofReal C * volume (closedCube z₀ s) := by
       rw [← setLIntegral_const]
-      refine setLIntegral_mono' hRcomp.isClosed.measurableSet fun x hx => ?_
+      refine setLIntegral_mono' hRcomp.isClosed.measurableSet fun x hx ↦ ?_
       exact ENNReal.ofReal_le_ofReal ((le_abs_self _).trans (hC x hx))
     exact ne_top_of_le_ne_top
       (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hVfin) hle
-  exact eq_of_grid_estimates hIfin hVfin fun ε hε0 hε1 =>
+  exact eq_of_grid_estimates hIfin hVfin fun ε hε0 hε1 ↦
     cube_grid_estimate hU hf z₀ hs hsub hε0 hε1
 
 /- ======================= from Build/Main.lean ======================= -/
@@ -753,20 +753,20 @@ theorem area_formula (hm : 0 < m) {U : Set (EM m)} {f : EM m → ℝ} (hU : IsOp
   rcases Set.eq_empty_or_nonempty U with rfl | hne
   · simp [graph]
   obtain ⟨z, s, hprop, hdisj, hunion⟩ := dyadic_decomposition hm hU hne one_pos
-  set Q : ℕ → Set (EM m) := fun n => closedCube (z n) (s n) with hQdef
-  have hQU : ∀ n, Q n ⊆ U := fun n => (hprop n).2.2
-  have hQs : ∀ n, 0 < s n := fun n => (hprop n).1
-  have hcompact : ∀ n, IsCompact (Q n) := fun n => isCompact_closedCube _ (hQs n).le
-  have hconvex : ∀ n, Convex ℝ (Q n) := fun n => convex_closedCube _ _
+  set Q : ℕ → Set (EM m) := fun n ↦ closedCube (z n) (s n) with hQdef
+  have hQU : ∀ n, Q n ⊆ U := fun n ↦ (hprop n).2.2
+  have hQs : ∀ n, 0 < s n := fun n ↦ (hprop n).1
+  have hcompact : ∀ n, IsCompact (Q n) := fun n ↦ isCompact_closedCube _ (hQs n).le
+  have hconvex : ∀ n, Convex ℝ (Q n) := fun n ↦ convex_closedCube _ _
   have hsq : ∀ n, μHE[m] (graph f (Q n)) = ∫⁻ w in Q n, ENNReal.ofReal (jac f w) :=
-    fun n => cube_area hU hf (z n) (hQs n) (hQU n)
+    fun n ↦ cube_area hU hf (z n) (hQs n) (hQU n)
   -- The graph decomposes along the cubes.
   have hgraph : graph f U = ⋃ n, graph f (Q n) := by
     rw [graph, ← hunion, Set.image_iUnion]
     rfl
   -- Frontiers are volume-null, so cubes agree a.e. with their
   -- (pairwise disjoint) interiors.
-  have hfr_null : ∀ n, volume (Q n \ interior (Q n)) = 0 := fun n =>
+  have hfr_null : ∀ n, volume (Q n \ interior (Q n)) = 0 := fun n ↦
     volume_frontier_closedCube _ (hQs n).le
   have hae : ∀ n, (Q n : Set (EM m)) =ᵐ[volume] interior (Q n) := by
     intro n
@@ -774,8 +774,8 @@ theorem area_formula (hm : 0 < m) {U : Set (EM m)} {f : EM m → ℝ} (hU : IsOp
     exact ⟨hfr_null n, by
       rw [Set.sdiff_eq_empty.mpr interior_subset]
       exact measure_empty⟩
-  have hdisj' : Pairwise (Function.onFun Disjoint fun n => interior (Q n)) :=
-    fun a b hab => Set.disjoint_iff_inter_eq_empty.mpr (hdisj hab)
+  have hdisj' : Pairwise (Function.onFun Disjoint fun n ↦ interior (Q n)) :=
+    fun a b hab ↦ Set.disjoint_iff_inter_eq_empty.mpr (hdisj hab)
   -- The integral over `U` is the sum of the integrals over the cubes.
   have hUae : (U : Set (EM m)) =ᵐ[volume] ⋃ n, interior (Q n) := by
     rw [MeasureTheory.ae_eq_set]
@@ -789,12 +789,12 @@ theorem area_formula (hm : 0 < m) {U : Set (EM m)} {f : EM m → ℝ} (hU : IsOp
       exact Set.mem_iUnion.mpr ⟨n, hxn, hxint n⟩
     · rw [Set.sdiff_eq_empty.mpr ?_]
       · exact measure_empty
-      · exact Set.iUnion_subset fun n => interior_subset.trans (hQU n)
+      · exact Set.iUnion_subset fun n ↦ interior_subset.trans (hQU n)
   have htotal : ∫⁻ w in U, ENNReal.ofReal (jac f w)
       = ∑' n, ∫⁻ w in Q n, ENNReal.ofReal (jac f w) := by
     rw [setLIntegral_congr hUae,
-      lintegral_iUnion (fun n => isOpen_interior.measurableSet) hdisj']
-    exact tsum_congr fun n => (setLIntegral_congr (hae n)).symm
+      lintegral_iUnion (fun n ↦ isOpen_interior.measurableSet) hdisj']
+    exact tsum_congr fun n ↦ (setLIntegral_congr (hae n)).symm
   -- UPPER BOUND: countable subadditivity.
   have hupper : μHE[m] (graph f U) ≤ ∫⁻ w in U, ENNReal.ofReal (jac f w) := by
     rw [hgraph, htotal]
@@ -805,9 +805,9 @@ theorem area_formula (hm : 0 < m) {U : Set (EM m)} {f : EM m → ℝ} (hU : IsOp
   -- over the null frontiers), so additivity applies.
   have hlower : ∫⁻ w in U, ENNReal.ofReal (jac f w) ≤ μHE[m] (graph f U) := by
     rw [htotal, ENNReal.tsum_eq_iSup_sum]
-    refine iSup_le fun F => ?_
+    refine iSup_le fun F ↦ ?_
     have hAE : (F : Set ℕ).Pairwise (Function.onFun (AEDisjoint μHE[m])
-        fun n => graph f (Q n)) := by
+        fun n ↦ graph f (Q n)) := by
       intro a _ b _ hab
       show μHE[m] (graph f (Q a) ∩ graph f (Q b)) = 0
       have hinter : graph f (Q a) ∩ graph f (Q b) = graph f (Q a ∩ Q b) := by
@@ -817,7 +817,7 @@ theorem area_formula (hm : 0 < m) {U : Set (EM m)} {f : EM m → ℝ} (hU : IsOp
       have hsub : Q a ∩ Q b ⊆ (Q a \ interior (Q a)) ∪ (Q b \ interior (Q b)) := by
         rintro x ⟨hxa, hxb⟩
         by_cases hx : x ∈ interior (Q a)
-        · refine Or.inr ⟨hxb, fun hx' => ?_⟩
+        · refine Or.inr ⟨hxb, fun hx' ↦ ?_⟩
           have hmem : x ∈ interior (Q a) ∩ interior (Q b) := ⟨hx, hx'⟩
           rw [hdisj hab] at hmem
           exact hmem
@@ -840,11 +840,11 @@ theorem area_formula (hm : 0 < m) {U : Set (EM m)} {f : EM m → ℝ} (hU : IsOp
         ((continuousOn_graphMap hf.continuousOn).mono (hQU n))).measurableSet).nullMeasurableSet
     calc ∑ n ∈ F, ∫⁻ w in Q n, ENNReal.ofReal (jac f w)
         = ∑ n ∈ F, μHE[m] (graph f (Q n)) :=
-          Finset.sum_congr rfl fun n _ => (hsq n).symm
+          Finset.sum_congr rfl fun n _ ↦ (hsq n).symm
       _ = μHE[m] (⋃ n ∈ F, graph f (Q n)) :=
           (measure_biUnion_finset₀ hAE hmeasF).symm
       _ ≤ μHE[m] (graph f U) := by
-          refine measure_mono (Set.iUnion₂_subset fun n _ => ?_)
+          refine measure_mono (Set.iUnion₂_subset fun n _ ↦ ?_)
           exact Set.image_mono (hQU n)
   exact le_antisymm hupper hlower
 
@@ -912,8 +912,8 @@ theorem measure_split_two {μ : Measure X} {A B N : Set X}
 
 /-- The Jacobian of a constant function is `1` (a flat graph is
 isometric to its shadow). -/
-@[simp] theorem jac_const (c : ℝ) (z : EM m) : jac (fun _ => c) z = 1 := by
-  have h0 : fderiv ℝ (fun _ : EM m => c) z = 0 := fderiv_const_apply c
+@[simp] theorem jac_const (c : ℝ) (z : EM m) : jac (fun _ ↦ c) z = 1 := by
+  have h0 : fderiv ℝ (fun _ : EM m ↦ c) z = 0 := fderiv_const_apply c
   rw [jac, h0]
   simp
 
@@ -921,7 +921,7 @@ isometric to its shadow). -/
 and the simplest application: for `f ≡ c`, `√(1+‖∇f‖²) = 1`, so the
 integral is just `volume U`. -/
 theorem area_flat_graph (hm : 0 < m) {U : Set (EM m)} (hU : IsOpen U) (c : ℝ) :
-    μHE[m] (graph (fun _ => c) U) = volume U := by
+    μHE[m] (graph (fun _ ↦ c) U) = volume U := by
   rw [area_formula hm hU (contDiffOn_const)]
   simp
 
@@ -1023,7 +1023,7 @@ variable {m : ℕ} {U : Set (EM m)} {f : EM m → ℝ}
 
 /-- The graph map viewed as a map out of the base subtype `↥U`. On `↥U`
 it is a continuous injection, hence a measurable embedding. -/
-def baseEmb (f : EM m → ℝ) (U : Set (EM m)) : ↥U → EN m := fun z => graphMap f z.1
+def baseEmb (f : EM m → ℝ) (U : Set (EM m)) : ↥U → EN m := fun z ↦ graphMap f z.1
 
 /-- The graph over a set is the graph map's image (definitional, but
 `graph` does not rewrite, so we record it). -/
@@ -1038,9 +1038,9 @@ lemma baseEmb_image (T : Set ↥U) :
 lemma baseEmb_continuous (hf : ContDiffOn ℝ 1 f U) :
     Continuous (baseEmb f U) :=
   (continuousOn_graphMap hf.continuousOn).comp_continuous continuous_subtype_val
-    (fun z => z.2)
+    (fun z ↦ z.2)
 
-lemma baseEmb_injective : Function.Injective (baseEmb f U) := fun _a _b h =>
+lemma baseEmb_injective : Function.Injective (baseEmb f U) := fun _a _b h ↦
   Subtype.ext (graphMap_injective h)
 
 lemma range_baseEmb : Set.range (baseEmb f U) = graph f U := by
@@ -1062,7 +1062,7 @@ def baseVol (U : Set (EM m)) : Measure ↥U := Measure.comap Subtype.val volume
 /-- The weighted base measure `√(1+‖∇f‖²) · volume` on `↥U`, whose
 pushforward along `baseEmb` will be shown to equal the surface measure. -/
 def baseArea (f : EM m → ℝ) (U : Set (EM m)) : Measure ↥U :=
-  (baseVol U).withDensity (fun z => ENNReal.ofReal (jac f z.1))
+  (baseVol U).withDensity (fun z ↦ ENNReal.ofReal (jac f z.1))
 
 /-- Converting a subtype integral back to a set integral on the base
 (any integrand — measurable-embedding `lintegral_map` needs no
@@ -1080,8 +1080,8 @@ private lemma setLIntegral_baseVol (hU : IsOpen U) {V : Set (EM m)}
   have hVU : MeasurableSet (Subtype.val ⁻¹' V : Set ↥U) :=
     hV.preimage measurable_subtype_coe
   rw [← lintegral_indicator hVU]
-  have hpt : (fun a : ↥U => (Subtype.val ⁻¹' V).indicator (fun a => H a.1) a)
-      = fun a : ↥U => (V.indicator H) a.1 := by
+  have hpt : (fun a : ↥U ↦ (Subtype.val ⁻¹' V).indicator (fun a ↦ H a.1) a)
+      = fun a : ↥U ↦ (V.indicator H) a.1 := by
     funext a
     by_cases h : a.1 ∈ V <;> simp [Set.mem_preimage, h]
   rw [hpt, lintegral_baseVol hU (V.indicator H), ← lintegral_indicator hU.measurableSet,
@@ -1111,14 +1111,14 @@ theorem comap_euclideanHausdorff_eq_baseArea (hm : 0 < m) (hU : IsOpen U)
     rw [hemb.comap_apply, himg,
       area_formula hm (hV.inter hU) (hf.mono Set.inter_subset_right),
       baseArea, withDensity_apply _ ((hV.preimage continuous_subtype_val).measurableSet),
-      setLIntegral_baseVol hU hV.measurableSet (fun x => ENNReal.ofReal (jac f x))]
+      setLIntegral_baseVol hU hV.measurableSet (fun x ↦ ENNReal.ofReal (jac f x))]
   -- Covering `↥U` by opens of finite weighted measure (where `jac < n`).
-  set Wn : ℕ → Set (EM m) := fun n =>
+  set Wn : ℕ → Set (EM m) := fun n ↦
     (U ∩ jac f ⁻¹' Set.Iio (n : ℝ)) ∩ Metric.ball 0 (n : ℝ) with hWn
-  have hWn_open : ∀ n, IsOpen (Wn n) := fun n =>
+  have hWn_open : ∀ n, IsOpen (Wn n) := fun n ↦
     ((continuousOn_jac hU hf).isOpen_inter_preimage hU isOpen_Iio).inter Metric.isOpen_ball
-  set B : ℕ → Set ↥U := fun n => Subtype.val ⁻¹' Wn n with hB
-  have hB_open : ∀ n, IsOpen (B n) := fun n => (hWn_open n).preimage continuous_subtype_val
+  set B : ℕ → Set ↥U := fun n ↦ Subtype.val ⁻¹' Wn n with hB
+  have hB_open : ∀ n, IsOpen (B n) := fun n ↦ (hWn_open n).preimage continuous_subtype_val
   have hB_cover : ⋃ n, B n = Set.univ := by
     rw [Set.eq_univ_iff_forall]
     intro a
@@ -1131,7 +1131,7 @@ theorem comap_euclideanHausdorff_eq_baseArea (hm : 0 < m) (hU : IsOpen U)
     rw [hB, baseArea, withDensity_apply _ ((hWn_open n).measurableSet.preimage
         measurable_subtype_coe),
       setLIntegral_baseVol hU (hWn_open n).measurableSet
-        (fun x => ENNReal.ofReal (jac f x))]
+        (fun x ↦ ENNReal.ofReal (jac f x))]
     refine ne_top_of_le_ne_top (b := ENNReal.ofReal (n : ℝ)
         * volume (Metric.ball (0 : EM m) (n : ℝ)))
       (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
@@ -1140,7 +1140,7 @@ theorem comap_euclideanHausdorff_eq_baseArea (hm : 0 < m) (hU : IsOpen U)
     calc ∫⁻ x in Wn n ∩ U, ENNReal.ofReal (jac f x) ∂volume
         ≤ ∫⁻ _x in Wn n ∩ U, ENNReal.ofReal (n : ℝ) ∂volume := by
           refine setLIntegral_mono_ae aemeasurable_const
-            (Filter.Eventually.of_forall fun x hx => ?_)
+            (Filter.Eventually.of_forall fun x hx ↦ ?_)
           exact ENNReal.ofReal_le_ofReal (le_of_lt hx.1.1.2)
       _ = ENNReal.ofReal (n : ℝ) * volume (Wn n ∩ U) := setLIntegral_const _ _
       _ ≤ ENNReal.ofReal (n : ℝ) * volume (Metric.ball (0 : EM m) (n : ℝ)) := by
@@ -1165,7 +1165,7 @@ theorem area_formula_measurable (hm : 0 < m) (hU : IsOpen U)
       Set.inter_eq_left.mpr hSU, graph_eq_image]
   rw [← himg, ← hemb.comap_apply, comap_euclideanHausdorff_eq_baseArea hm hU hf,
     baseArea, withDensity_apply _ (hS.preimage measurable_subtype_coe),
-    setLIntegral_baseVol hU hS (fun x => ENNReal.ofReal (jac f x)),
+    setLIntegral_baseVol hU hS (fun x ↦ ENNReal.ofReal (jac f x)),
     Set.inter_eq_left.mpr hSU]
 
 /-! ### Surface integration -/
@@ -1190,15 +1190,15 @@ theorem surface_lintegral (hm : 0 < m) (hU : IsOpen U) (hf : ContDiffOn ℝ 1 f 
     ∫⁻ x in graph f U, g x ∂μHE[m]
       = ∫⁻ z in U, g (graphMap f z) * ENNReal.ofReal (jac f z) ∂volume := by
   have hemb := measurableEmbedding_baseEmb hU hf
-  have hw_cont : Continuous (fun z : ↥U => jac f z.1) :=
-    (continuousOn_jac hU hf).comp_continuous continuous_subtype_val (fun z => z.2)
-  have hw_meas : Measurable (fun z : ↥U => ENNReal.ofReal (jac f z.1)) :=
+  have hw_cont : Continuous (fun z : ↥U ↦ jac f z.1) :=
+    (continuousOn_jac hU hf).comp_continuous continuous_subtype_val (fun z ↦ z.2)
+  have hw_meas : Measurable (fun z : ↥U ↦ ENNReal.ofReal (jac f z.1)) :=
     (ENNReal.continuous_ofReal.comp hw_cont).measurable
   rw [euclideanHausdorff_graph_eq_map hm hU hf, hemb.lintegral_map, baseArea,
     lintegral_withDensity_eq_lintegral_mul (baseVol U) hw_meas
-      (g := fun a => g (baseEmb f U a)) (hg.comp hemb.measurable),
-    ← lintegral_baseVol hU (fun x => g (graphMap f x) * ENNReal.ofReal (jac f x))]
-  refine lintegral_congr fun a => ?_
+      (g := fun a ↦ g (baseEmb f U a)) (hg.comp hemb.measurable),
+    ← lintegral_baseVol hU (fun x ↦ g (graphMap f x) * ENNReal.ofReal (jac f x))]
+  refine lintegral_congr fun a ↦ ?_
   simp only [Pi.mul_apply]
   exact mul_comm _ _
 

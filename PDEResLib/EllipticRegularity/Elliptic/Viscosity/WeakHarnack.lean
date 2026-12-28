@@ -26,7 +26,7 @@ local notation "E" => EuclideanSpace ℝ (Fin d)
 /-- `a ≤ ofReal (K (s + η))` for all `η > 0` gives `a ≤ ofReal (K s)` (`K > 0`, `s ≥ 0`). -/
 theorem le_ofReal_mul_of_forall_pos {a : ENNReal} {K s : ℝ} (hK : 0 < K) (hs : 0 ≤ s)
     (h : ∀ η : ℝ, 0 < η → a ≤ ENNReal.ofReal (K * (s + η))) : a ≤ ENNReal.ofReal (K * s) := by
-  refine ENNReal.le_of_forall_pos_le_add fun η hη _ => ?_
+  refine ENNReal.le_of_forall_pos_le_add fun η hη _ ↦ ?_
   refine (h (η / K) (by positivity)).trans_eq ?_
   rw [mul_add, mul_div_cancel₀ _ hK.ne', ENNReal.ofReal_add (by positivity) η.coe_nonneg,
     ENNReal.ofReal_coe_nnreal]
@@ -42,7 +42,7 @@ theorem exists_setLAverage_rpow_le_mul_add_of_isPucciSuper_unit (hd : 0 < d) (hl
   obtain ⟨ε, C, ε₁, hε, hC, hε₁, hcore⟩ := lintegral_rpow_le_of_isPucciSuper hd hl hlL
   obtain ⟨K, hK⟩ : ∃ K, K = C ^ (1 / ε) := ⟨_, rfl⟩
   have hK0 : 0 < K := by rw [hK]; positivity
-  refine ⟨ε, K * (1 + 1 / ε₁), hε, mul_pos hK0 (by positivity), fun u f hu hfc hu0 x hx => ?_⟩
+  refine ⟨ε, K * (1 + 1 / ε₁), hε, mul_pos hK0 (by positivity), fun u f hu hfc hu0 x hx ↦ ?_⟩
   have hB : ball (0 : E) (1 / 4) ⊆ ball 0 1 := ball_subset_ball (by norm_num)
   have hux := hu0 x (hB hx)
   set F := eLpNorm f d (volume.restrict (ball (0 : E) 1))
@@ -58,10 +58,10 @@ theorem exists_setLAverage_rpow_le_mul_add_of_isPucciSuper_unit (hd : 0 < d) (hl
     intro τ hτ0 huxτ hFτ
     have hv := hu.affine hl hlL (inv_nonneg.2 hτ0.le) 0
     have key := hcore _ _ hv
-      (continuousOn_const.mul hfc) (fun y hy => by have := hu0 y hy; positivity) x hx
+      (continuousOn_const.mul hfc) (fun y hy ↦ by have := hu0 y hy; positivity) x hx
       (by rw [add_zero, inv_mul_le_one₀ hτ0]; exact huxτ)
       (by
-        rw [show (fun y => τ⁻¹ * f y) = τ⁻¹ • f from rfl, eLpNorm_const_smul,
+        rw [show (fun y ↦ τ⁻¹ * f y) = τ⁻¹ • f from rfl, eLpNorm_const_smul,
           Real.enorm_of_nonneg (by positivity)]
         calc ENNReal.ofReal τ⁻¹ * F ≤ ENNReal.ofReal τ⁻¹ * ENNReal.ofReal (ε₁ * τ) := by gcongr
           _ = ENNReal.ofReal ε₁ := by
@@ -71,7 +71,7 @@ theorem exists_setLAverage_rpow_le_mul_add_of_isPucciSuper_unit (hd : 0 < d) (hl
       calc ∫⁻ y in ball (0 : E) (1 / 4), ENNReal.ofReal (u y ^ ε)
           = ∫⁻ y in ball (0 : E) (1 / 4), ENNReal.ofReal (τ ^ ε) *
               ENNReal.ofReal ((τ⁻¹ * u y + 0) ^ ε) := by
-            refine setLIntegral_congr_fun measurableSet_ball fun y hy => ?_
+            refine setLIntegral_congr_fun measurableSet_ball fun y hy ↦ ?_
             rw [← ENNReal.ofReal_mul (by positivity), add_zero,
               Real.mul_rpow (by positivity) (hu0 y (hB hy)), ← mul_assoc, Real.inv_rpow hτ0.le,
               mul_inv_cancel₀ (by positivity), one_mul]
@@ -92,7 +92,7 @@ theorem exists_setLAverage_rpow_le_mul_add_of_isPucciSuper_unit (hd : 0 < d) (hl
   -- let `η → 0`
   have hFr : F = ENNReal.ofReal F.toReal := (ENNReal.ofReal_toReal hF.ne).symm
   have hmain := le_ofReal_mul_of_forall_pos hK0 (by positivity : 0 ≤ u x + F.toReal / ε₁)
-    fun η hη => hτ _ (by positivity)
+    fun η hη ↦ hτ _ (by positivity)
       (by linarith [div_nonneg (ENNReal.toReal_nonneg (a := F)) hε₁.le]) (by
       refine (le_of_eq hFr).trans (ENNReal.ofReal_le_ofReal ?_)
       have h1 : ε₁ * (F.toReal / ε₁) = F.toReal := by field_simp
@@ -120,21 +120,21 @@ theorem exists_setLAverage_rpow_le_mul_add_of_isPucciSuper_ball (hd : 0 < d) (hl
             (ENNReal.ofReal (u x) +
               ENNReal.ofReal R * eLpNorm f d (volume.restrict (ball z R))) := by
   obtain ⟨ε, C, hε, hC, hwh⟩ := exists_setLAverage_rpow_le_mul_add_of_isPucciSuper_unit hd hl hlL
-  refine ⟨ε, C, hε, hC, fun u f z R hR hu hfc hu0 x hx => ?_⟩
-  have hpre : ∀ ρ, (fun y => z + R • y) ⁻¹' ball z (R * ρ) = ball 0 ρ := fun ρ => by
+  refine ⟨ε, C, hε, hC, fun u f z R hR hu hfc hu0 x hx ↦ ?_⟩
+  have hpre : ∀ ρ, (fun y ↦ z + R • y) ⁻¹' ball z (R * ρ) = ball 0 ρ := fun ρ ↦ by
     simpa only [smul_zero, add_zero] using preimage_affine_ball z 0 hR ρ
-  have h1 : (fun y => z + R • y) ⁻¹' ball z R = ball 0 1 := by simpa using hpre 1
+  have h1 : (fun y ↦ z + R • y) ⁻¹' ball z R = ball 0 1 := by simpa using hpre 1
   have hv := hu.comp_affine z hR
   rw [h1] at hv
   have hxz : z + R • (R⁻¹ • (x - z)) = x := by simp [smul_smul, hR.ne']
   have key := hwh _ _ hv
-    (continuousOn_const.mul (hfc.comp (by fun_prop : Continuous fun y => z + R • y).continuousOn
-      fun y hy => by rw [← h1] at hy; exact hy))
-    (fun y hy => hu0 _ (by rw [← h1] at hy; exact hy)) (R⁻¹ • (x - z)) (by
+    (continuousOn_const.mul (hfc.comp (by fun_prop : Continuous fun y ↦ z + R • y).continuousOn
+      fun y hy ↦ by rw [← h1] at hy; exact hy))
+    (fun y hy ↦ hu0 _ (by rw [← h1] at hy; exact hy)) (R⁻¹ • (x - z)) (by
       rw [← hpre, Set.mem_preimage, hxz, mul_one_div]; exact hx)
   rw [hxz, ← hpre (1 / 4),
-    setLAverage_comp_affine volume z hR (ball z (R * (1 / 4))) fun y => ENNReal.ofReal (u y ^ ε),
-    ← h1, show (fun y => R ^ 2 * f (z + R • y)) = R ^ 2 • fun y => f (z + R • y) from rfl,
+    setLAverage_comp_affine volume z hR (ball z (R * (1 / 4))) fun y ↦ ENNReal.ofReal (u y ^ ε),
+    ← h1, show (fun y ↦ R ^ 2 * f (z + R • y)) = R ^ 2 • fun y ↦ f (z + R • y) from rfl,
     eLpNorm_const_smul, eLpNorm_comp_affine hd z hR _
       (hfc.aestronglyMeasurable measurableSet_ball), Real.enorm_of_nonneg (by positivity),
     ← mul_assoc, ← ENNReal.ofReal_mul (by positivity), mul_one_div] at key

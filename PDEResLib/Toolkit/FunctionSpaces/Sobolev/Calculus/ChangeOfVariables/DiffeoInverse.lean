@@ -152,10 +152,10 @@ theorem _root_.PDEResLib.map_restrict_le_of_leftInvOn_of_contDiffOn {U V : Opens
     (hMΨ : ∀ m, 1 ≤ m → m ≤ k → ∀ y ∈ V, ‖iteratedFDeriv ℝ m Ψ y‖ ≤ M') :
     (μ.restrict U).map Φ ≤ ENNReal.ofReal (max M' 1 ^ finrank ℝ E) • μ := by
   have hk0 : (k : WithTop ℕ∞) ≠ 0 := by exact_mod_cast (by omega : k ≠ 0)
-  refine (map_restrict_le_of_leftInvOn (μ := μ) U.isOpen (fun x hx =>
+  refine (map_restrict_le_of_leftInvOn (μ := μ) U.isOpen (fun x hx ↦
     (hΦ.differentiableOn hk0).differentiableAt (U.isOpen.mem_nhds hx)) hmaps
-    (fun y hy => (hΨ.differentiableOn hk0).differentiableAt (V.isOpen.mem_nhds hy)) hleft
-    fun y hy => ?_).trans (by gcongr; exact Measure.restrict_le_self)
+    (fun y hy ↦ (hΨ.differentiableOn hk0).differentiableAt (V.isOpen.mem_nhds hy)) hleft
+    fun y hy ↦ ?_).trans (by gcongr; exact Measure.restrict_le_self)
   rw [← norm_iteratedFDeriv_one]
   exact hMΨ 1 le_rfl hk y hy
 

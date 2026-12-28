@@ -73,7 +73,7 @@ theorem lintegral_one_add_norm_sq_rpow_neg_lt_top {s : ℝ}
     ∫⁻ ξ : E, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (-s)) < ⊤ := by
   have hint := integrable_rpow_neg_one_add_norm_sq (E := E) (μ := volume) hs
   rw [show -(2 * s) / 2 = -s by ring] at hint
-  rw [← ofReal_integral_eq_lintegral_ofReal hint (Eventually.of_forall fun ξ => by positivity)]
+  rw [← ofReal_integral_eq_lintegral_ofReal hint (Eventually.of_forall fun ξ ↦ by positivity)]
   exact ENNReal.ofReal_lt_top
 
 theorem sobolevEmbeddingConst_lt_top {s : ℝ} (hs : (Module.finrank ℝ E : ℝ) < 2 * s) :
@@ -95,18 +95,18 @@ theorem lintegral_pow_mul_enorm_le (s : ℝ) (k : ℕ) {G : E → F}
     ∫⁻ ξ, ‖ξ‖ₑ ^ k * ‖G ξ‖ₑ ≤
       (∫⁻ ξ : E, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ ((k : ℝ) - s))) ^ (1 / 2 : ℝ) *
         (∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2) ^ (1 / 2 : ℝ) := by
-  set a : E → ℝ≥0∞ := fun ξ => ENNReal.ofReal (‖ξ‖ ^ k * (1 + ‖ξ‖ ^ 2) ^ (-s / 2)) with ha
-  set b : E → ℝ≥0∞ := fun ξ => ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (s / 2)) * ‖G ξ‖ₑ with hb
-  have hab : ∀ ξ, ‖ξ‖ₑ ^ k * ‖G ξ‖ₑ = (a * b) ξ := fun ξ => by
+  set a : E → ℝ≥0∞ := fun ξ ↦ ENNReal.ofReal (‖ξ‖ ^ k * (1 + ‖ξ‖ ^ 2) ^ (-s / 2)) with ha
+  set b : E → ℝ≥0∞ := fun ξ ↦ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (s / 2)) * ‖G ξ‖ₑ with hb
+  have hab : ∀ ξ, ‖ξ‖ₑ ^ k * ‖G ξ‖ₑ = (a * b) ξ := fun ξ ↦ by
     simp only [ha, hb, Pi.mul_apply]
     rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), mul_assoc,
       one_add_norm_sq_rpow_mul_rpow, show -s / 2 + s / 2 = 0 by ring, Real.rpow_zero, mul_one,
       ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
   have haM : AEMeasurable a volume := by fun_prop
-  have hbM : AEMeasurable b volume := (by fun_prop : Measurable fun ξ : E =>
+  have hbM : AEMeasurable b volume := (by fun_prop : Measurable fun ξ : E ↦
     ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (s / 2))).aemeasurable.mul hG.enorm
   have h := ENNReal.lintegral_mul_le_Lp_mul_Lq volume Real.HolderConjugate.two_two haM hbM
-  have ha2 : ∀ ξ, a ξ ^ (2 : ℝ) ≤ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ ((k : ℝ) - s)) := fun ξ => by
+  have ha2 : ∀ ξ, a ξ ^ (2 : ℝ) ≤ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ ((k : ℝ) - s)) := fun ξ ↦ by
     simp only [ha, ENNReal.rpow_two]
     rw [← ENNReal.ofReal_pow (by positivity)]
     refine ENNReal.ofReal_le_ofReal ?_
@@ -123,7 +123,7 @@ theorem lintegral_pow_mul_enorm_le (s : ℝ) (k : ℕ) {G : E → F}
       _ ≤ (1 + ‖ξ‖ ^ 2) ^ (k : ℝ) * (1 + ‖ξ‖ ^ 2) ^ (-s) := by gcongr
       _ = (1 + ‖ξ‖ ^ 2) ^ ((k : ℝ) - s) := by
           rw [one_add_norm_sq_rpow_mul_rpow, sub_eq_add_neg]
-  have hb2 : ∀ ξ, b ξ ^ (2 : ℝ) = ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2 := fun ξ => by
+  have hb2 : ∀ ξ, b ξ ^ (2 : ℝ) = ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2 := fun ξ ↦ by
     simp only [hb, ENNReal.rpow_two]
     rw [mul_pow, ← ENNReal.ofReal_pow (by positivity), ← Real.rpow_mul_natCast (by positivity)]
     congr 3
@@ -141,10 +141,10 @@ theorem integrable_pow_mul_of_lintegral_lt_top {s : ℝ} {G : E → F}
     (hG : AEStronglyMeasurable G volume)
     (hfin : ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2 < ⊤) {k : ℕ}
     (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - k)) :
-    Integrable (fun ξ => ‖ξ‖ ^ k * ‖G ξ‖) := by
+    Integrable (fun ξ ↦ ‖ξ‖ ^ k * ‖G ξ‖) := by
   refine ⟨((continuous_norm.pow k).aestronglyMeasurable).mul hG.norm, ?_⟩
   rw [hasFiniteIntegral_iff_enorm]
-  have he : ∀ ξ, ‖‖ξ‖ ^ k * ‖G ξ‖‖ₑ = ‖ξ‖ₑ ^ k * ‖G ξ‖ₑ := fun ξ => by
+  have he : ∀ ξ, ‖‖ξ‖ ^ k * ‖G ξ‖‖ₑ = ‖ξ‖ₑ ^ k * ‖G ξ‖ₑ := fun ξ ↦ by
     rw [enorm_mul, enorm_pow, enorm_norm, enorm_norm]
   simp_rw [he]
   refine (lintegral_pow_mul_enorm_le s k hG).trans_lt (ENNReal.mul_lt_top ?_ ?_)
@@ -169,7 +169,7 @@ theorem tendsto_fourierInv_cocompact (G : E → F) :
 /-- `‖𝓕⁻ G (x)‖ ≤ ∫ ‖G‖`. -/
 theorem enorm_fourierInv_le (G : E → F) (x : E) : ‖𝓕⁻ G x‖ₑ ≤ ∫⁻ ξ, ‖G ξ‖ₑ := by
   rw [Real.fourierInv_eq]
-  refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun ξ => ?_)
+  refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun ξ ↦ ?_)
   rw [Circle.smul_def, enorm_smul, ← ofReal_norm, Circle.norm_coe, ENNReal.ofReal_one, one_mul]
 
 theorem fourierInv_congr_ae {G₁ G₂ : E → F} (h : G₁ =ᵐ[volume] G₂) : 𝓕⁻ G₁ = 𝓕⁻ G₂ := by
@@ -200,7 +200,7 @@ section Integrability
 /-- **Moments of the Fourier transform**: `‖ξ‖^k ‖𝓕u(ξ)‖ ∈ L¹` for `u ∈ H^s`, `d < 2(s - k)`. -/
 theorem integrable_pow_mul_fourierRep (u : BesselPotentialSpace E F s 2) {k : ℕ}
     (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - k)) :
-    Integrable (fun ξ => ‖ξ‖ ^ k * ‖fourierRep u ξ‖) :=
+    Integrable (fun ξ ↦ ‖ξ‖ ^ k * ‖fourierRep u ξ‖) :=
   integrable_pow_mul_of_lintegral_lt_top (aestronglyMeasurable_fourierRep u)
     (lintegral_fourierRep_lt_top u) hs
 
@@ -269,7 +269,7 @@ theorem ae_eq_fourierInv_fourierRep (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
     (f : E → F) =ᵐ[volume] 𝓕⁻ (fourierRep u : E → F) :=
   ae_eq_of_lp_toTemperedDistribution_eq _
     (continuous_fourierInv_of_integrable (integrable_fourierRep hs u)).locallyIntegrable
-    fun φ => by rw [← h, toDistribution_apply_eq_integral u (integrable_fourierRep hs u)]
+    fun φ ↦ by rw [← h, toDistribution_apply_eq_integral u (integrable_fourierRep hs u)]
 
 /-- **Sobolev embedding, `L^∞` bound**: `‖f‖_{L^∞} ≤ C_{E,s} ‖f‖_{H^s}` for `s > d/2` and an
 `Lᵖ` function `f` which is the element `u` of `H^s`. -/
@@ -334,8 +334,8 @@ variable (F) in
 (`norm_toZeroAtInfty_le`); `toZeroAtInfty hs u` represents `u` (`toDistribution_apply_eq`). -/
 def toZeroAtInfty (hs : (Module.finrank ℝ E : ℝ) < 2 * s) :
     BesselPotentialSpace E F s 2 →L[ℂ] C₀(E, F) :=
-  (toZeroAtInftyₗ F hs).mkContinuous (sobolevEmbeddingConst E s).toReal fun u => by
-    refine (BoundedContinuousFunction.norm_le (by positivity)).2 fun x => ?_
+  (toZeroAtInftyₗ F hs).mkContinuous (sobolevEmbeddingConst E s).toReal fun u ↦ by
+    refine (BoundedContinuousFunction.norm_le (by positivity)).2 fun x ↦ ?_
     exact norm_fourierInv_fourierRep_le hs u x
 
 theorem toZeroAtInfty_apply (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
@@ -364,7 +364,7 @@ section ContDiff
 theorem contDiff_fourier_fourierRep (u : BesselPotentialSpace E F s 2) {n : ℕ}
     (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - n)) :
     ContDiff ℝ n (𝓕 (fourierRep u : E → F)) :=
-  Real.contDiff_fourier (N := (n : ℕ∞)) fun k hk => integrable_pow_mul_fourierRep u <| by
+  Real.contDiff_fourier (N := (n : ℕ∞)) fun k hk ↦ integrable_pow_mul_fourierRep u <| by
     have : (k : ℝ) ≤ n := by exact_mod_cast hk
     linarith
 
@@ -374,7 +374,7 @@ theorem contDiff_fourierInv (u : BesselPotentialSpace E F s 2) {n : ℕ}
     (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - n)) :
     ContDiff ℝ n (𝓕⁻ (fourierRep u : E → F)) := by
   rw [Real.fourierInv_eq_fourier_comp_neg]
-  refine Real.contDiff_fourier (N := (n : ℕ∞)) fun k hk => ?_
+  refine Real.contDiff_fourier (N := (n : ℕ∞)) fun k hk ↦ ?_
   have := (integrable_pow_mul_fourierRep u (k := k) (by
     have : (k : ℝ) ≤ n := by exact_mod_cast hk
     linarith)).comp_neg
@@ -391,7 +391,7 @@ theorem exists_contDiff_rep (u : BesselPotentialSpace E F s 2) {n : ℕ}
 theorem exists_smooth_rep {u : 𝓢'(E, F)} (h : ∀ s : ℝ, MemSobolev s 2 u) :
     ∃ g : E → F, ContDiff ℝ ∞ g ∧ ∀ φ : 𝓢(E, ℂ), u φ = ∫ x, φ x • g x := by
   set u₀ : BesselPotentialSpace E F 0 2 := ofMemSobolev (h 0)
-  have hrep : ∀ n : ℕ, ContDiff ℝ n (𝓕⁻ (fourierRep u₀ : E → F)) := fun n => by
+  have hrep : ∀ n : ℕ, ContDiff ℝ n (𝓕⁻ (fourierRep u₀ : E → F)) := fun n ↦ by
     set t : ℝ := n + Module.finrank ℝ E + 1
     set v : BesselPotentialSpace E F t 2 := ofMemSobolev (h t)
     rw [fourierInv_congr_ae (fourierRep_ae_eq u₀ v

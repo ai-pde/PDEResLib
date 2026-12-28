@@ -101,8 +101,8 @@ theorem isClosed_setOf_le_kerProjAlong (hg : Continuous g) :
 
 /-- Points `x + t • w` tend to `x` as `t → 0⁺`. -/
 private theorem tendsto_add_smul_nhdsGT (x w : E) :
-    Tendsto (fun t : ℝ => x + t • w) (𝓝[>] 0) (𝓝 x) := by
-  have : Tendsto (fun t : ℝ => x + t • w) (𝓝 0) (𝓝 (x + (0 : ℝ) • w)) :=
+    Tendsto (fun t : ℝ ↦ x + t • w) (𝓝[>] 0) (𝓝 x) := by
+  have : Tendsto (fun t : ℝ ↦ x + t • w) (𝓝 0) (𝓝 (x + (0 : ℝ) • w)) :=
     (continuous_const.add (continuous_id.smul continuous_const)).tendsto 0
   rw [zero_smul, add_zero] at this
   exact this.mono_left nhdsWithin_le_nhds
@@ -119,8 +119,8 @@ theorem interior_inter_eq_setOf_lt (hg : Continuous g) (hU : IsOpen U)
     (hsub : {x ∈ U | g (kerProjAlong ℓ hv x) < ℓ x} ⊆ Ω)
     (hsup : Ω ∩ U ⊆ {x | g (kerProjAlong ℓ hv x) ≤ ℓ x}) :
     interior Ω ∩ U = {x ∈ U | g (kerProjAlong ℓ hv x) < ℓ x} := by
-  refine Subset.antisymm (fun x ⟨hxi, hxU⟩ => ⟨hxU, ?_⟩)
-    (fun x hx => ⟨interior_maximal hsub (isOpen_setOf_lt_kerProjAlong hg hU) hx, hx.1⟩)
+  refine Subset.antisymm (fun x ⟨hxi, hxU⟩ ↦ ⟨hxU, ?_⟩)
+    (fun x hx ↦ ⟨interior_maximal hsub (isOpen_setOf_lt_kerProjAlong hg hU) hx, hx.1⟩)
   -- the points `x - t • v`, `t > 0` small, lie in `Ω ∩ U`, so they are not below the graph
   by_contra hlt
   obtain ⟨t, ht0, ht⟩ :=
@@ -136,7 +136,7 @@ theorem closure_inter_eq_setOf_le (hg : Continuous g) (hU : IsOpen U)
     (hsub : {x ∈ U | g (kerProjAlong ℓ hv x) < ℓ x} ⊆ Ω)
     (hsup : Ω ∩ U ⊆ {x | g (kerProjAlong ℓ hv x) ≤ ℓ x}) :
     closure Ω ∩ U = {x ∈ U | g (kerProjAlong ℓ hv x) ≤ ℓ x} := by
-  refine Subset.antisymm (fun x ⟨hxc, hxU⟩ => ⟨hxU, ?_⟩) (fun x ⟨hxU, hx⟩ => ⟨?_, hxU⟩)
+  refine Subset.antisymm (fun x ⟨hxc, hxU⟩ ↦ ⟨hxU, ?_⟩) (fun x ⟨hxU, hx⟩ ↦ ⟨?_, hxU⟩)
   · have h1 : x ∈ closure (U ∩ Ω) := hU.inter_closure ⟨hxU, hxc⟩
     rw [inter_comm] at h1
     exact closure_minimal hsup (isClosed_setOf_le_kerProjAlong hg) h1
@@ -162,10 +162,10 @@ theorem frontier_inter_eq (hg : Continuous g) (hU : IsOpen U)
   constructor
   · rintro ⟨⟨hxc, hxi⟩, hxU⟩
     have h1 : g (kerProjAlong ℓ hv x) ≤ ℓ x := (hc.subset ⟨hxc, hxU⟩).2
-    have h2 : ¬ g (kerProjAlong ℓ hv x) < ℓ x := fun h => hxi (hi.superset ⟨hxU, h⟩).1
+    have h2 : ¬ g (kerProjAlong ℓ hv x) < ℓ x := fun h ↦ hxi (hi.superset ⟨hxU, h⟩).1
     exact ⟨hxU, le_antisymm h1 (not_lt.1 h2)⟩
   · rintro ⟨hxU, hx⟩
-    refine ⟨⟨(hc.superset ⟨hxU, hx.le⟩).1, fun hxi => ?_⟩, hxU⟩
+    refine ⟨⟨(hc.superset ⟨hxU, hx.le⟩).1, fun hxi ↦ ?_⟩, hxU⟩
     exact (hi.subset ⟨hxi, hxU⟩).2.ne hx
 
 /-- For open `Ω`, a sandwich on `U` is the equation `Ω ∩ U = {x ∈ U | g (π x) < ℓ x}`. -/
@@ -194,7 +194,7 @@ theorem isLocalSupergraph_iff_inter_eq_of_isOpen (hΩ : IsOpen Ω) :
   · rintro ⟨ℓ, v, hv, g, U, hg, hR, hU, hx₀, hsub, hsup⟩
     exact ⟨ℓ, v, hv, g, U, hg, hR, hU, hx₀, inter_eq_setOf_lt_of_isOpen hΩ hg hU hsub hsup⟩
   · rintro ⟨ℓ, v, hv, g, U, hg, hR, hU, hx₀, heq⟩
-    refine ⟨ℓ, v, hv, g, U, hg, hR, hU, hx₀, fun x hx => (heq.superset hx).1, fun x hx => ?_⟩
+    refine ⟨ℓ, v, hv, g, U, hg, hR, hU, hx₀, fun x hx ↦ (heq.superset hx).1, fun x hx ↦ ?_⟩
     exact (heq.subset hx).2.le
 
 /-- **Openness criterion.** If at every frontier point `Ω` is locally the strict supergraph of a
@@ -204,7 +204,7 @@ theorem isOpen_of_forall_frontier_inter_eq
       (g : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → ℝ) (U : Set E), Continuous g ∧ IsOpen U ∧ x₀ ∈ U ∧
         Ω ∩ U = {x ∈ U | g (kerProjAlong ℓ hv x) < ℓ x}) :
     IsOpen Ω := by
-  refine interior_eq_iff_isOpen.1 (interior_subset.antisymm fun x hxΩ => ?_)
+  refine interior_eq_iff_isOpen.1 (interior_subset.antisymm fun x hxΩ ↦ ?_)
   by_contra hxi
   obtain ⟨ℓ, v, hv, g, U, hg, hU, hxU, heq⟩ := h x ⟨subset_closure hxΩ, hxi⟩
   exact hxi (interior_maximal (heq.symm.subset.trans inter_subset_left)
@@ -216,8 +216,8 @@ theorem HasGraphBoundary.isOpen_iff_inter_eq (h : HasGraphBoundary R Ω) :
     IsOpen Ω ↔ ∀ x₀ ∈ frontier Ω, ∃ (ℓ : E →L[ℝ] ℝ) (v : E) (hv : ℓ v = 1)
       (g : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → ℝ) (U : Set E), Continuous g ∧ R _ g ∧ IsOpen U ∧
         x₀ ∈ U ∧ Ω ∩ U = {x ∈ U | g (kerProjAlong ℓ hv x) < ℓ x} := by
-  refine ⟨fun hΩ x₀ hx₀ => (isLocalSupergraph_iff_inter_eq_of_isOpen hΩ).1 (h x₀ hx₀),
-    fun h' => isOpen_of_forall_frontier_inter_eq fun x₀ hx₀ => ?_⟩
+  refine ⟨fun hΩ x₀ hx₀ ↦ (isLocalSupergraph_iff_inter_eq_of_isOpen hΩ).1 (h x₀ hx₀),
+    fun h' ↦ isOpen_of_forall_frontier_inter_eq fun x₀ hx₀ ↦ ?_⟩
   obtain ⟨ℓ, v, hv, g, U, hg, -, hU, hx₀U, heq⟩ := h' x₀ hx₀
   exact ⟨ℓ, v, hv, g, U, hg, hU, hx₀U, heq⟩
 
@@ -240,17 +240,17 @@ theorem IsLocalSupergraph.mono
 theorem HasGraphBoundary.mono
     (hRR' : ∀ (H : Submodule ℝ E) (g : H → ℝ), Continuous g → R H g → R' H g)
     (h : HasGraphBoundary R Ω) : HasGraphBoundary R' Ω :=
-  fun x₀ hx₀ => (h x₀ hx₀).mono hRR'
+  fun x₀ hx₀ ↦ (h x₀ hx₀).mono hRR'
 
 /-- A `C^k` boundary is a `C^l` boundary for `l ≤ k`. -/
 theorem HasCkBoundary.mono {k l : ℕ∞} (hlk : l ≤ k) (h : HasCkBoundary k Ω) :
     HasCkBoundary l Ω :=
-  HasGraphBoundary.mono (fun _ _ _ hg => hg.of_le (by exact_mod_cast hlk)) h
+  HasGraphBoundary.mono (fun _ _ _ hg ↦ hg.of_le (by exact_mod_cast hlk)) h
 
 /-- A Lipschitz boundary is a `C⁰` (continuous graph) boundary. -/
 theorem HasLipschitzBoundary.hasCkBoundary_zero (h : HasLipschitzBoundary Ω) :
     HasCkBoundary 0 Ω :=
-  HasGraphBoundary.mono (fun _ _ hg _ => contDiff_zero.2 hg) h
+  HasGraphBoundary.mono (fun _ _ hg _ ↦ contDiff_zero.2 hg) h
 
 /-- **A `C^k` boundary with `1 ≤ k` is a Lipschitz boundary.** The `C¹` graph function is
 Lipschitz near the base point; extend it from a small ball by McShane's extension and shrink the
@@ -266,7 +266,7 @@ theorem HasCkBoundary.hasLipschitzBoundary {k : ℕ∞} (hk : 1 ≤ k)
   obtain ⟨g', hg', hgg'⟩ := (hK.mono hball).extend_real
   refine ⟨ℓ, v, hv, g', U ∩ π ⁻¹' Metric.ball (π x₀) ε, hg'.continuous, ⟨K, hg'⟩,
     hU.inter (Metric.isOpen_ball.preimage π.continuous), ⟨hx₀U, Metric.mem_ball_self hε⟩,
-    fun x ⟨⟨hxU, hxB⟩, hx⟩ => hsub ⟨hxU, (hgg' hxB).symm ▸ hx⟩, fun x ⟨hxΩ, hxU, hxB⟩ => ?_⟩
+    fun x ⟨⟨hxU, hxB⟩, hx⟩ ↦ hsub ⟨hxU, (hgg' hxB).symm ▸ hx⟩, fun x ⟨hxΩ, hxU, hxB⟩ ↦ ?_⟩
   have := hsup ⟨hxΩ, hxU⟩
   simp only [mem_setOf_eq] at this ⊢
   rwa [← hgg' hxB]
@@ -304,56 +304,56 @@ theorem IsLocalSupergraph.interior (h : IsLocalSupergraph R Ω x₀) :
 theorem IsLocalSupergraph.closure (h : IsLocalSupergraph R Ω x₀) :
     IsLocalSupergraph R (closure Ω) x₀ := by
   obtain ⟨ℓ, v, hv, g, U, hg, hR, hU, hx₀, hsub, hsup⟩ := h
-  refine ⟨ℓ, v, hv, g, U, hg, hR, hU, hx₀, hsub.trans subset_closure, fun x hx => ?_⟩
+  refine ⟨ℓ, v, hv, g, U, hg, hR, hU, hx₀, hsub.trans subset_closure, fun x hx ↦ ?_⟩
   exact ((closure_inter_eq_setOf_le hg hU hsub hsup).subset hx).2
 
 /-- The interior of a set with a graph boundary has a graph boundary of the same class. -/
 theorem HasGraphBoundary.interior (h : HasGraphBoundary R Ω) :
     HasGraphBoundary R (interior Ω) :=
-  fun x₀ hx₀ => (h x₀ (frontier_interior_subset hx₀)).interior
+  fun x₀ hx₀ ↦ (h x₀ (frontier_interior_subset hx₀)).interior
 
 /-- The closure of a set with a graph boundary has a graph boundary of the same class. -/
 theorem HasGraphBoundary.closure (h : HasGraphBoundary R Ω) :
     HasGraphBoundary R (closure Ω) :=
-  fun x₀ hx₀ => (h x₀ (frontier_closure_subset hx₀)).closure
+  fun x₀ hx₀ ↦ (h x₀ (frontier_closure_subset hx₀)).closure
 
 /-- The complement of a local supergraph is a local supergraph, for the reversed data
 `(-ℓ, -v, -g)`, provided the class `R` is stable under `g ↦ -g ∘ φ` for continuous linear maps
 `φ` between hyperplanes. -/
 theorem IsLocalSupergraph.compl
-    (hR : ∀ (H H' : Submodule ℝ E) (φ : H' →L[ℝ] H) (g : H → ℝ), R H g → R H' fun y => -g (φ y))
+    (hR : ∀ (H H' : Submodule ℝ E) (φ : H' →L[ℝ] H) (g : H → ℝ), R H g → R H' fun y ↦ -g (φ y))
     (h : IsLocalSupergraph R Ω x₀) : IsLocalSupergraph R Ωᶜ x₀ := by
   obtain ⟨ℓ, v, hv, g, U, hg, hgR, hU, hx₀, hsub, hsup⟩ := h
   have hv' : (-ℓ) (-v) = 1 := by simp [hv]
   set φ := (kerProjAlong ℓ hv).comp (LinearMap.ker ((-ℓ : E →L[ℝ] ℝ) : E →ₗ[ℝ] ℝ)).subtypeL
-  have hφ : ∀ x, φ (kerProjAlong (-ℓ) hv' x) = kerProjAlong ℓ hv x := fun x => by
+  have hφ : ∀ x, φ (kerProjAlong (-ℓ) hv' x) = kerProjAlong ℓ hv x := fun x ↦ by
     have : (kerProjAlong (-ℓ) hv' x : E) = x - ℓ x • v := by
       rw [coe_kerProjAlong, neg_apply, neg_smul_neg]
     simp only [φ, ContinuousLinearMap.comp_apply, Submodule.subtypeL_apply, this,
       kerProjAlong_sub_smul]
-  refine ⟨-ℓ, -v, hv', fun y => -g (φ y), U, (hg.comp φ.continuous).neg, hR _ _ φ g hgR, hU, hx₀,
-    fun x ⟨hxU, hx⟩ hxΩ => ?_, fun x ⟨hxΩ, hxU⟩ => ?_⟩
+  refine ⟨-ℓ, -v, hv', fun y ↦ -g (φ y), U, (hg.comp φ.continuous).neg, hR _ _ φ g hgR, hU, hx₀,
+    fun x ⟨hxU, hx⟩ hxΩ ↦ ?_, fun x ⟨hxΩ, hxU⟩ ↦ ?_⟩
   · have := hsup ⟨hxΩ, hxU⟩
     simp only [hφ, neg_apply, neg_lt_neg_iff, mem_setOf_eq] at hx this
     linarith
   · simp only [hφ, neg_apply, neg_le_neg_iff, mem_setOf_eq]
-    exact not_lt.1 fun hlt => hxΩ (hsub ⟨hxU, hlt⟩)
+    exact not_lt.1 fun hlt ↦ hxΩ (hsub ⟨hxU, hlt⟩)
 
 /-- The complement of a set with a graph boundary has a graph boundary of the same class, provided
 the class is stable under `g ↦ -g ∘ φ` for continuous linear maps `φ` between hyperplanes. -/
 theorem HasGraphBoundary.compl
-    (hR : ∀ (H H' : Submodule ℝ E) (φ : H' →L[ℝ] H) (g : H → ℝ), R H g → R H' fun y => -g (φ y))
+    (hR : ∀ (H H' : Submodule ℝ E) (φ : H' →L[ℝ] H) (g : H → ℝ), R H g → R H' fun y ↦ -g (φ y))
     (h : HasGraphBoundary R Ω) : HasGraphBoundary R Ωᶜ :=
-  fun x₀ hx₀ => (h x₀ (frontier_compl Ω ▸ hx₀)).compl hR
+  fun x₀ hx₀ ↦ (h x₀ (frontier_compl Ω ▸ hx₀)).compl hR
 
 /-- The complement of a set with Lipschitz boundary has Lipschitz boundary. -/
 theorem HasLipschitzBoundary.compl (h : HasLipschitzBoundary Ω) : HasLipschitzBoundary Ωᶜ :=
-  HasGraphBoundary.compl (fun _ _ φ _ ⟨L, hL⟩ => ⟨L * ‖φ‖₊, (hL.comp φ.lipschitz).neg⟩) h
+  HasGraphBoundary.compl (fun _ _ φ _ ⟨L, hL⟩ ↦ ⟨L * ‖φ‖₊, (hL.comp φ.lipschitz).neg⟩) h
 
 /-- The complement of a set with `C^k` boundary has `C^k` boundary. -/
 theorem HasCkBoundary.compl {k : ℕ∞} (h : HasCkBoundary k Ω) : HasCkBoundary k Ωᶜ :=
-  HasGraphBoundary.compl (R := fun _ g => ContDiff ℝ k g)
-    (fun _ _ φ _ hg => ContDiff.neg (ContDiff.comp hg φ.contDiff)) h
+  HasGraphBoundary.compl (R := fun _ g ↦ ContDiff ℝ k g)
+    (fun _ _ φ _ hg ↦ ContDiff.neg (ContDiff.comp hg φ.contDiff)) h
 
 end Instances
 
@@ -370,23 +370,23 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
 under composition with continuous linear maps between hyperplanes. -/
 theorem IsLocalSupergraph.image_continuousLinearEquiv
     (hR : ∀ (H : Submodule ℝ E) (H' : Submodule ℝ E') (φ : H' →L[ℝ] H) (g : H → ℝ),
-      R H g → R' H' fun y => g (φ y))
+      R H g → R' H' fun y ↦ g (φ y))
     (e : E ≃L[ℝ] E') (h : IsLocalSupergraph R Ω x₀) : IsLocalSupergraph R' (e '' Ω) (e x₀) := by
   obtain ⟨ℓ, v, hv, g, U, hg, hgR, hU, hx₀, hsub, hsup⟩ := h
   set ℓ' : E' →L[ℝ] ℝ := ℓ.comp (e.symm : E' →L[ℝ] E)
   have hv' : ℓ' (e v) = 1 := by simp [ℓ', hv]
   set φ := (kerProjAlong ℓ hv).comp
     ((e.symm : E' →L[ℝ] E).comp (LinearMap.ker (ℓ' : E' →ₗ[ℝ] ℝ)).subtypeL)
-  have hφ : ∀ x, φ (kerProjAlong ℓ' hv' x) = kerProjAlong ℓ hv (e.symm x) := fun x => by
+  have hφ : ∀ x, φ (kerProjAlong ℓ' hv' x) = kerProjAlong ℓ hv (e.symm x) := fun x ↦ by
     have : e.symm (kerProjAlong ℓ' hv' x : E') = e.symm x - ℓ' x • v := by
       rw [coe_kerProjAlong, map_sub, map_smul, e.symm_apply_apply]
     simp only [φ, ContinuousLinearMap.comp_apply, Submodule.subtypeL_apply,
       ContinuousLinearEquiv.coe_coe, this, kerProjAlong_sub_smul]
-  have hℓ' : ∀ x, ℓ' x = ℓ (e.symm x) := fun _ => rfl
+  have hℓ' : ∀ x, ℓ' x = ℓ (e.symm x) := fun _ ↦ rfl
   rw [e.image_eq_preimage_symm]
-  refine ⟨ℓ', e v, hv', fun y => g (φ y), e.symm ⁻¹' U, hg.comp φ.continuous, hR _ _ φ g hgR,
-    hU.preimage e.symm.continuous, by simpa using hx₀, fun x ⟨hxU, hx⟩ => ?_,
-    fun x ⟨hxΩ, hxU⟩ => ?_⟩
+  refine ⟨ℓ', e v, hv', fun y ↦ g (φ y), e.symm ⁻¹' U, hg.comp φ.continuous, hR _ _ φ g hgR,
+    hU.preimage e.symm.continuous, by simpa using hx₀, fun x ⟨hxU, hx⟩ ↦ ?_,
+    fun x ⟨hxΩ, hxU⟩ ↦ ?_⟩
   · simp only [hφ, hℓ'] at hx
     exact hsub ⟨hxU, hx⟩
   · simp only [mem_setOf_eq, hφ, hℓ']
@@ -395,7 +395,7 @@ theorem IsLocalSupergraph.image_continuousLinearEquiv
 /-- A graph boundary is carried to a graph boundary by a continuous linear equivalence. -/
 theorem HasGraphBoundary.image_continuousLinearEquiv
     (hR : ∀ (H : Submodule ℝ E) (H' : Submodule ℝ E') (φ : H' →L[ℝ] H) (g : H → ℝ),
-      R H g → R' H' fun y => g (φ y))
+      R H g → R' H' fun y ↦ g (φ y))
     (e : E ≃L[ℝ] E') (h : HasGraphBoundary R Ω) : HasGraphBoundary R' (e '' Ω) := by
   intro x' hx'
   have hfr : frontier (e '' Ω) = e '' frontier Ω := (e.toHomeomorph.image_frontier Ω).symm
@@ -406,26 +406,26 @@ theorem HasGraphBoundary.image_continuousLinearEquiv
 `ℓ, v`, with `g` replaced by `y ↦ g (y - π a) + ℓ a`. The class must be stable under such
 changes. -/
 theorem IsLocalSupergraph.image_add_right
-    (hR : ∀ (H : Submodule ℝ E) (c : H) (d : ℝ) (g : H → ℝ), R H g → R H fun y => g (y - c) + d)
+    (hR : ∀ (H : Submodule ℝ E) (c : H) (d : ℝ) (g : H → ℝ), R H g → R H fun y ↦ g (y - c) + d)
     (a : E) (h : IsLocalSupergraph R Ω x₀) :
     IsLocalSupergraph R ((· + a) '' Ω) (x₀ + a) := by
   obtain ⟨ℓ, v, hv, g, U, hg, hgR, hU, hx₀, hsub, hsup⟩ := h
   set π := kerProjAlong ℓ hv
   have key : ∀ x, (g (π x - π a) + ℓ a < ℓ x ↔ g (π (x - a)) < ℓ (x - a)) ∧
-      (g (π x - π a) + ℓ a ≤ ℓ x ↔ g (π (x - a)) ≤ ℓ (x - a)) := fun x => by
+      (g (π x - π a) + ℓ a ≤ ℓ x ↔ g (π (x - a)) ≤ ℓ (x - a)) := fun x ↦ by
     simp only [map_sub]; constructor <;> constructor <;> intro <;> linarith
   rw [Set.image_add_right]
-  refine ⟨ℓ, v, hv, fun y => g (y - π a) + ℓ a, (· - a) ⁻¹' U,
+  refine ⟨ℓ, v, hv, fun y ↦ g (y - π a) + ℓ a, (· - a) ⁻¹' U,
     (hg.comp (continuous_id.sub continuous_const)).add continuous_const, hR _ (π a) (ℓ a) g hgR,
     hU.preimage (continuous_id.sub continuous_const), by simpa using hx₀,
-    fun x ⟨hxU, hx⟩ => ?_, fun x ⟨hxΩ, hxU⟩ => ?_⟩
+    fun x ⟨hxU, hx⟩ ↦ ?_, fun x ⟨hxΩ, hxU⟩ ↦ ?_⟩
   · have := hsub ⟨hxU, (key x).1.1 hx⟩
     simpa [sub_eq_add_neg] using this
   · exact (key x).2.2 (hsup ⟨by simpa [sub_eq_add_neg] using hxΩ, hxU⟩)
 
 /-- A graph boundary is carried to a graph boundary by a translation `x ↦ x + a`. -/
 theorem HasGraphBoundary.image_add_right
-    (hR : ∀ (H : Submodule ℝ E) (c : H) (d : ℝ) (g : H → ℝ), R H g → R H fun y => g (y - c) + d)
+    (hR : ∀ (H : Submodule ℝ E) (c : H) (d : ℝ) (g : H → ℝ), R H g → R H fun y ↦ g (y - c) + d)
     (a : E) (h : HasGraphBoundary R Ω) : HasGraphBoundary R ((· + a) '' Ω) := by
   intro x' hx'
   have hfr : frontier ((· + a) '' Ω) = (· + a) '' frontier Ω :=
@@ -447,9 +447,9 @@ must be stable under composition with continuous linear maps between hyperplanes
 translations with added constants. -/
 theorem HasGraphBoundary.image_continuousAffineEquiv
     (hR : ∀ (H : Submodule ℝ E) (H' : Submodule ℝ E') (φ : H' →L[ℝ] H) (g : H → ℝ),
-      R H g → R' H' fun y => g (φ y))
+      R H g → R' H' fun y ↦ g (φ y))
     (hR' : ∀ (H : Submodule ℝ E') (c : H) (d : ℝ) (g : H → ℝ), R' H g →
-      R' H fun y => g (y - c) + d)
+      R' H fun y ↦ g (y - c) + d)
     (e : E ≃ᴬ[ℝ] E') (h : HasGraphBoundary R Ω) : HasGraphBoundary R' (e '' Ω) := by
   have : e '' Ω = (· + e 0) '' (linearPart e '' Ω) := by
     rw [image_image]; simp only [linearPart_add]
@@ -459,51 +459,51 @@ theorem HasGraphBoundary.image_continuousAffineEquiv
 /-- The Lipschitz class is stable under composition with continuous linear maps. -/
 private theorem lipschitz_comp {H : Type*} {H' : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
     [NormedAddCommGroup H'] [NormedSpace ℝ H'] (φ : H' →L[ℝ] H) {g : H → ℝ}
-    (hg : ∃ L, LipschitzWith L g) : ∃ L, LipschitzWith L fun y => g (φ y) :=
+    (hg : ∃ L, LipschitzWith L g) : ∃ L, LipschitzWith L fun y ↦ g (φ y) :=
   let ⟨L, hL⟩ := hg; ⟨L * ‖φ‖₊, hL.comp φ.lipschitz⟩
 
 /-- The Lipschitz class is stable under translation and adding constants. -/
 private theorem lipschitz_translate {H : Type*} [NormedAddCommGroup H] (c : H) (d : ℝ)
-    {g : H → ℝ} (hg : ∃ L, LipschitzWith L g) : ∃ L, LipschitzWith L fun y => g (y - c) + d := by
+    {g : H → ℝ} (hg : ∃ L, LipschitzWith L g) : ∃ L, LipschitzWith L fun y ↦ g (y - c) + d := by
   obtain ⟨L, hL⟩ := hg
-  refine ⟨L, LipschitzWith.of_dist_le_mul fun x y => ?_⟩
+  refine ⟨L, LipschitzWith.of_dist_le_mul fun x y ↦ ?_⟩
   simpa [dist_eq_norm] using hL.dist_le_mul (x - c) (y - c)
 
 /-- A continuous linear equivalence carries a Lipschitz boundary to a Lipschitz boundary. -/
 theorem HasLipschitzBoundary.image_continuousLinearEquiv (e : E ≃L[ℝ] E')
     (h : HasLipschitzBoundary Ω) : HasLipschitzBoundary (e '' Ω) :=
-  HasGraphBoundary.image_continuousLinearEquiv (fun _ _ φ _ hg => lipschitz_comp φ hg) e h
+  HasGraphBoundary.image_continuousLinearEquiv (fun _ _ φ _ hg ↦ lipschitz_comp φ hg) e h
 
 /-- A continuous linear equivalence carries a `C^k` boundary to a `C^k` boundary. -/
 theorem HasCkBoundary.image_continuousLinearEquiv {k : ℕ∞} (e : E ≃L[ℝ] E')
     (h : HasCkBoundary k Ω) : HasCkBoundary k (e '' Ω) :=
-  HasGraphBoundary.image_continuousLinearEquiv (R := fun _ g => ContDiff ℝ k g)
-    (R' := fun _ g => ContDiff ℝ k g) (fun _ _ φ _ hg => ContDiff.comp hg φ.contDiff) e h
+  HasGraphBoundary.image_continuousLinearEquiv (R := fun _ g ↦ ContDiff ℝ k g)
+    (R' := fun _ g ↦ ContDiff ℝ k g) (fun _ _ φ _ hg ↦ ContDiff.comp hg φ.contDiff) e h
 
 /-- A translation carries a Lipschitz boundary to a Lipschitz boundary. -/
 theorem HasLipschitzBoundary.image_add_right (a : E) (h : HasLipschitzBoundary Ω) :
     HasLipschitzBoundary ((· + a) '' Ω) :=
-  HasGraphBoundary.image_add_right (fun _ c d _ hg => lipschitz_translate c d hg) a h
+  HasGraphBoundary.image_add_right (fun _ c d _ hg ↦ lipschitz_translate c d hg) a h
 
 /-- A translation carries a `C^k` boundary to a `C^k` boundary. -/
 theorem HasCkBoundary.image_add_right {k : ℕ∞} (a : E) (h : HasCkBoundary k Ω) :
     HasCkBoundary k ((· + a) '' Ω) :=
-  HasGraphBoundary.image_add_right (R := fun _ g => ContDiff ℝ k g)
-    (fun _ _ _ _ hg => ContDiff.add (ContDiff.comp hg (contDiff_id.sub contDiff_const))
+  HasGraphBoundary.image_add_right (R := fun _ g ↦ ContDiff ℝ k g)
+    (fun _ _ _ _ hg ↦ ContDiff.add (ContDiff.comp hg (contDiff_id.sub contDiff_const))
       contDiff_const) a h
 
 /-- A continuous affine equivalence carries a Lipschitz boundary to a Lipschitz boundary. -/
 theorem HasLipschitzBoundary.image_continuousAffineEquiv (e : E ≃ᴬ[ℝ] E')
     (h : HasLipschitzBoundary Ω) : HasLipschitzBoundary (e '' Ω) :=
-  HasGraphBoundary.image_continuousAffineEquiv (fun _ _ φ _ hg => lipschitz_comp φ hg)
-    (fun _ c d _ hg => lipschitz_translate c d hg) e h
+  HasGraphBoundary.image_continuousAffineEquiv (fun _ _ φ _ hg ↦ lipschitz_comp φ hg)
+    (fun _ c d _ hg ↦ lipschitz_translate c d hg) e h
 
 /-- A continuous affine equivalence carries a `C^k` boundary to a `C^k` boundary. -/
 theorem HasCkBoundary.image_continuousAffineEquiv {k : ℕ∞} (e : E ≃ᴬ[ℝ] E')
     (h : HasCkBoundary k Ω) : HasCkBoundary k (e '' Ω) :=
-  HasGraphBoundary.image_continuousAffineEquiv (R := fun _ g => ContDiff ℝ k g)
-    (R' := fun _ g => ContDiff ℝ k g) (fun _ _ φ _ hg => ContDiff.comp hg φ.contDiff)
-    (fun _ _ _ _ hg => ContDiff.add (ContDiff.comp hg (contDiff_id.sub contDiff_const))
+  HasGraphBoundary.image_continuousAffineEquiv (R := fun _ g ↦ ContDiff ℝ k g)
+    (R' := fun _ g ↦ ContDiff ℝ k g) (fun _ _ φ _ hg ↦ ContDiff.comp hg φ.contDiff)
+    (fun _ _ _ _ hg ↦ ContDiff.add (ContDiff.comp hg (contDiff_id.sub contDiff_const))
       contDiff_const) e h
 
 end Invariance

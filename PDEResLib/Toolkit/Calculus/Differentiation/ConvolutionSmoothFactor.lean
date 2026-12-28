@@ -69,7 +69,7 @@ theorem iteratedFDeriv_convolution_right [CompleteSpace E] {f : V → ℝ} (hf :
     rw [iteratedFDeriv_succ_eq_comp_left, iteratedFDeriv_succ_eq_comp_left, ih,
       Function.comp_apply, fderiv_convolution_right' hf h1 (hgc.iteratedFDeriv n)]
     have := clm_comp_convolution
-      (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (n + 1) => V) E).symm.toLinearIsometry.toContinuousLinearMap
+      (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (n + 1) ↦ V) E).symm.toLinearIsometry.toContinuousLinearMap
       hf (h1.continuous_fderiv one_ne_zero) ((hgc.iteratedFDeriv (𝕜 := ℝ) n).fderiv ℝ) x
     simpa using this
 
@@ -80,14 +80,14 @@ theorem norm_convolution_le_of_bound {f : V → ℝ} {B : ℝ} (hfm : AEStrongly
   rw [convolution_lsmul]
   calc ‖∫ y, f y • g (x - y) ∂μ‖ ≤ ∫ y, ‖f y • g (x - y)‖ ∂μ := norm_integral_le_integral_norm _
     _ ≤ ∫ y, B * ‖g (x - y)‖ ∂μ := by
-        apply integral_mono_of_nonneg (ae_of_all _ fun y => norm_nonneg _)
+        apply integral_mono_of_nonneg (ae_of_all _ fun y ↦ norm_nonneg _)
           ((hg.comp_sub_left x).norm.const_mul B)
-        refine ae_of_all _ fun y => ?_
+        refine ae_of_all _ fun y ↦ ?_
         show ‖f y • g (x - y)‖ ≤ B * ‖g (x - y)‖
         rw [norm_smul, Real.norm_eq_abs]
         exact mul_le_mul_of_nonneg_right (hfB y) (norm_nonneg _)
     _ = B * ∫ y, ‖g y‖ ∂μ := by
-        rw [integral_const_mul, integral_sub_left_eq_self (fun y => ‖g y‖) μ x]
+        rw [integral_const_mul, integral_sub_left_eq_self (fun y ↦ ‖g y‖) μ x]
 
 /-- The Laplacian of a convolution falls on the smooth compactly supported factor. -/
 theorem laplacian_convolution_right {f : V → ℝ} (hf : LocallyIntegrable f μ) {g : V → ℝ}
@@ -95,12 +95,12 @@ theorem laplacian_convolution_right {f : V → ℝ} (hf : LocallyIntegrable f μ
     Δ (f ⋆[lsmul ℝ ℝ, μ] g) x = (f ⋆[lsmul ℝ ℝ, μ] Δ g) x := by
   set b := stdOrthonormalBasis ℝ V
   let T : (V [×2]→L[ℝ] ℝ) →L[ℝ] ℝ :=
-    ∑ i, ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 => V) ℝ ![b i, b i]
+    ∑ i, ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 ↦ V) ℝ ![b i, b i]
   have hT : ∀ h : V → ℝ, ∀ y, Δ h y = T (iteratedFDeriv ℝ 2 h y) := by
     intro h y
     rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_stdOrthonormalBasis]
     simp [T, b]
-  have hΔg : Δ g = T ∘ iteratedFDeriv ℝ 2 g := funext fun y => hT g y
+  have hΔg : Δ g = T ∘ iteratedFDeriv ℝ 2 g := funext fun y ↦ hT g y
   rw [hT, iteratedFDeriv_convolution_right hf hg hgc 2,
     clm_comp_convolution T hf (hg.continuous_iteratedFDeriv (WithTop.coe_le_coe.2 le_top)) (hgc.iteratedFDeriv 2), hΔg]
 
@@ -123,7 +123,7 @@ theorem exists_forall_norm_iteratedFDeriv_normed_convolution_sub_le {g : V → �
   have hGu : UniformContinuous (iteratedFDeriv ℝ n g) :=
     hGc.uniformContinuous_of_tendsto_cocompact hGs.is_zero_at_infty
   obtain ⟨δ, hδ, hδ'⟩ := Metric.uniformContinuous_iff.1 hGu ε hε
-  refine ⟨δ, hδ, fun φ hφ x => ?_⟩
+  refine ⟨δ, hδ, fun φ hφ x ↦ ?_⟩
   rw [iteratedFDeriv_convolution_right φ.integrable_normed.locallyIntegrable hg hgc n,
     ← dist_eq_norm]
   apply φ.dist_normed_convolution_le hGc.aestronglyMeasurable

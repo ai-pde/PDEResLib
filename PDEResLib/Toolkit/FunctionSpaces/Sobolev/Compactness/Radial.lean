@@ -83,30 +83,30 @@ theorem sq_le_two_mul_integral_abs_mul_abs_deriv {U : ℝ → ℝ} (hU : ContDif
     have h3 : |R| ≥ R := le_abs_self R
     linarith
   have hUd : Differentiable ℝ U := hU.differentiable one_ne_zero
-  have hderiv : ∀ s, HasDerivAt (fun s => U s ^ 2) (2 * U s * deriv U s) s := by
+  have hderiv : ∀ s, HasDerivAt (fun s ↦ U s ^ 2) (2 * U s * deriv U s) s := by
     intro s
     have h := (hUd s).hasDerivAt.pow 2
     simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one] at h
     exact h
-  have hcont : Continuous fun s => 2 * U s * deriv U s :=
+  have hcont : Continuous fun s ↦ 2 * U s * deriv U s :=
     (continuous_const.mul hU.continuous).mul (hU.continuous_deriv le_rfl)
-  have hcs : HasCompactSupport fun s => 2 * U s * deriv U s :=
+  have hcs : HasCompactSupport fun s ↦ 2 * U s * deriv U s :=
     (hUc.mul_left).mul_right
-  have hint : Integrable fun s => 2 * U s * deriv U s := hcont.integrable_of_hasCompactSupport hcs
+  have hint : Integrable fun s ↦ 2 * U s * deriv U s := hcont.integrable_of_hasCompactSupport hcs
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := r) (b := R)
-    (fun s _ => hderiv s) hint.intervalIntegrable
+    (fun s _ ↦ hderiv s) hint.intervalIntegrable
   rw [hUR] at hftc
   have h1 : U r ^ 2 = -∫ s in r..R, 2 * U s * deriv U s := by
     rw [hftc]
     ring
-  have hcont' : Continuous fun s => |U s| * |deriv U s| :=
+  have hcont' : Continuous fun s ↦ |U s| * |deriv U s| :=
     (hU.continuous.abs).mul (hU.continuous_deriv le_rfl).abs
-  have hcs' : HasCompactSupport fun s => |U s| * |deriv U s| := by
-    have : (fun s => |U s| * |deriv U s|) = fun s => |U s * deriv U s| := by
+  have hcs' : HasCompactSupport fun s ↦ |U s| * |deriv U s| := by
+    have : (fun s ↦ |U s| * |deriv U s|) = fun s ↦ |U s * deriv U s| := by
       funext s; rw [abs_mul]
     rw [this]
     exact (hUc.mul_right).abs
-  have hint' : Integrable fun s => |U s| * |deriv U s| :=
+  have hint' : Integrable fun s ↦ |U s| * |deriv U s| :=
     hcont'.integrable_of_hasCompactSupport hcs'
   calc U r ^ 2 = -∫ s in r..R, 2 * U s * deriv U s := h1
     _ ≤ |∫ s in r..R, 2 * U s * deriv U s| := neg_le_abs _
@@ -122,8 +122,8 @@ theorem sq_le_two_mul_integral_abs_mul_abs_deriv {U : ℝ → ℝ} (hU : ContDif
     _ ≤ 2 * ∫ s in Ioi r, |U s| * |deriv U s| := by
         refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
         exact setIntegral_mono_set hint'.integrableOn
-          (ae_of_all _ fun s => mul_nonneg (abs_nonneg _) (abs_nonneg _))
-          (ae_of_all _ fun s hs => hs.1)
+          (ae_of_all _ fun s ↦ mul_nonneg (abs_nonneg _) (abs_nonneg _))
+          (ae_of_all _ fun s hs ↦ hs.1)
 
 /-- **One-dimensional decay inequality, weighted form**: for a `C¹` profile `U` with compact
 support, `r > 0` and `d : ℕ`, `U(r)² ≤ 2 r^{1-d} ∫_r^∞ |U(s)| |U'(s)| s^{d-1} ds`. -/
@@ -132,22 +132,22 @@ theorem sq_le_two_mul_inv_pow_mul_integral {U : ℝ → ℝ} (hU : ContDiff ℝ 
     U r ^ 2 ≤ 2 * (r ^ (d - 1))⁻¹ * ∫ s in Ioi r, |U s| * |deriv U s| * s ^ (d - 1) := by
   have h1 := sq_le_two_mul_integral_abs_mul_abs_deriv hU hUc r
   have hrp : 0 < r ^ (d - 1) := pow_pos hr _
-  have hcont0 : Continuous fun s => |U s| * |deriv U s| :=
+  have hcont0 : Continuous fun s ↦ |U s| * |deriv U s| :=
     (hU.continuous.abs).mul (hU.continuous_deriv le_rfl).abs
-  have hcs0 : HasCompactSupport fun s => |U s| * |deriv U s| := by
-    have : (fun s => |U s| * |deriv U s|) = fun s => |U s * deriv U s| := by
+  have hcs0 : HasCompactSupport fun s ↦ |U s| * |deriv U s| := by
+    have : (fun s ↦ |U s| * |deriv U s|) = fun s ↦ |U s * deriv U s| := by
       funext s; rw [abs_mul]
     rw [this]
     exact (hUc.mul_right).abs
-  have hint0 : Integrable fun s => |U s| * |deriv U s| :=
+  have hint0 : Integrable fun s ↦ |U s| * |deriv U s| :=
     hcont0.integrable_of_hasCompactSupport hcs0
-  have hint : Integrable fun s => |U s| * |deriv U s| * s ^ (d - 1) :=
+  have hint : Integrable fun s ↦ |U s| * |deriv U s| * s ^ (d - 1) :=
     (hcont0.mul (continuous_pow _)).integrable_of_hasCompactSupport hcs0.mul_right
   have h2 : ∫ s in Ioi r, |U s| * |deriv U s| ≤
       (r ^ (d - 1))⁻¹ * ∫ s in Ioi r, |U s| * |deriv U s| * s ^ (d - 1) := by
     rw [← integral_const_mul]
     refine setIntegral_mono_on hint0.integrableOn (hint.const_mul _).integrableOn
-      measurableSet_Ioi fun s hs => ?_
+      measurableSet_Ioi fun s hs ↦ ?_
     have hpow : r ^ (d - 1) ≤ s ^ (d - 1) := pow_le_pow_left₀ hr.le (le_of_lt hs) _
     have hnn : 0 ≤ |U s| * |deriv U s| := mul_nonneg (abs_nonneg _) (abs_nonneg _)
     calc |U s| * |deriv U s| = |U s| * |deriv U s| * (r ^ (d - 1) * (r ^ (d - 1))⁻¹) := by

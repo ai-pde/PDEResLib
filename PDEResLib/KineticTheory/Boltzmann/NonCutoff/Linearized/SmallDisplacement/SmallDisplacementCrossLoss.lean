@@ -24,10 +24,10 @@ def smallDisplacementCrossLossKernel (q θ₀ p : ℝ) (x : P) : ℝ :=
     (Real.sqrt (stdMaxwellian d x.1) * bracket x.1 ^ (-(p / 2))) *
     (Real.sqrt (stdMaxwellian d x.2) * bracket x.2 ^ (-(p / 2)))
 
-/-- `(fun v : Vel d => bracket v ^ p)` is continuous and grows at most polynomially in velocity.
+/-- `(fun v : Vel d ↦ bracket v ^ p)` is continuous and grows at most polynomially in velocity.
 -/
-private theorem polyGrowth_bracket_rpow (p : ℝ) : PolyGrowth (fun v : Vel d => bracket v ^ p) := by
-  refine ⟨continuous_bracket_rpow p, 1, ⌈max p 0⌉₊, fun v => ?_⟩
+private theorem polyGrowth_bracket_rpow (p : ℝ) : PolyGrowth (fun v : Vel d ↦ bracket v ^ p) := by
+  refine ⟨continuous_bracket_rpow p, 1, ⌈max p 0⌉₊, fun v ↦ ?_⟩
   have hp : p ≤ (⌈max p 0⌉₊ : ℕ) := (le_max_left _ _).trans (Nat.le_ceil _)
   rw [one_mul, Real.norm_of_nonneg (Real.rpow_nonneg (bracket_pos v).le _)]
   calc
@@ -35,11 +35,11 @@ private theorem polyGrowth_bracket_rpow (p : ℝ) : PolyGrowth (fun v : Vel d =>
     _ = bracket v ^ ⌈max p 0⌉₊ := Real.rpow_natCast _ _
     _ ≤ _ := pow_le_pow_left₀ (bracket_pos v).le (bracket_le_one_add v) _
 
-/-- If `-(d : ℝ) < a`, then `(fun x : P => ‖x.1 - x.2‖ ^ a * (bracket x.1 ^ p * stdMaxwellian d
+/-- If `-(d : ℝ) < a`, then `(fun x : P ↦ ‖x.1 - x.2‖ ^ a * (bracket x.1 ^ p * stdMaxwellian d
 x.1) * (bracket x.2 ^ p * stdMaxwellian d x.2))` is integrable with respect to `(μ).prod μ`. -/
 private theorem integrable_weighted_relativePower_mul_maxwellians {a : ℝ}
     (ha : -(d : ℝ) < a) (p : ℝ) :
-    Integrable (fun x : P => ‖x.1 - x.2‖ ^ a * (bracket x.1 ^ p * stdMaxwellian d x.1) *
+    Integrable (fun x : P ↦ ‖x.1 - x.2‖ ^ a * (bracket x.1 ^ p * stdMaxwellian d x.1) *
       (bracket x.2 ^ p * stdMaxwellian d x.2)) ((μ).prod μ) := by
   let m : ℝ := (2 * Real.pi) ^ (-(d : ℝ) / 2)
   let G (x : P) := ‖x.1 - x.2‖ ^ a * (bracket x.1 ^ p * stdMaxwellian d x.1) *
@@ -68,7 +68,7 @@ private theorem integrable_weighted_relativePower_mul_maxwellians {a : ℝ}
     rw [← lintegral_const_mul _ hf]
     have he : (∫⁻ w, ENNReal.ofReal m * F (w - v) ∂μ) =
         ∫⁻ w, ENNReal.ofReal m * F w ∂μ :=
-      lintegral_sub_right_eq_self (fun z => ENNReal.ofReal m * F z) v
+      lintegral_sub_right_eq_self (fun z ↦ ENNReal.ofReal m * F z) v
     rw [← he]
     apply lintegral_mono
     intro w
@@ -86,13 +86,13 @@ private theorem integrable_weighted_relativePower_mul_maxwellians {a : ℝ}
   refine ⟨hG.aestronglyMeasurable, ?_⟩
   rw [hasFiniteIntegral_iff_ofReal (Filter.Eventually.of_forall hpG),
     lintegral_prod _ hG.ennreal_ofReal.aemeasurable]
-  have hint : Integrable (fun v => bracket v ^ (a + p) * stdMaxwellian d v) μ := by
+  have hint : Integrable (fun v ↦ bracket v ^ (a + p) * stdMaxwellian d v) μ := by
     simpa only [stdMaxwellian, mul_comm] using
       (polyGrowth_bracket_rpow (d := d) (a + p)).integrable_maxwellian_mul
         (ρ := 1) (u := 0) (θ := 1) one_pos
   have hL (v : Vel d) : (∫⁻ w, ENNReal.ofReal (G (v, w)) ∂μ) ≤
       (ENNReal.ofReal m * C) * ENNReal.ofReal (bracket v ^ (a + p) * stdMaxwellian d v) := by
-    have hf : Measurable (fun w : Vel d => ENNReal.ofReal (‖v - w‖ ^ a * W w)) :=
+    have hf : Measurable (fun w : Vel d ↦ ENNReal.ofReal (‖v - w‖ ^ a * W w)) :=
       ENNReal.measurable_ofReal.comp
         (((measurable_const.sub measurable_id).norm.pow measurable_const).mul hW.measurable)
     calc
@@ -114,7 +114,7 @@ private theorem integrable_weighted_relativePower_mul_maxwellians {a : ℝ}
         unfold W
         rw [← mul_assoc, ← Real.rpow_add (bracket_pos v)]
   refine lt_of_le_of_lt (lintegral_mono hL) ?_
-  have hf : Measurable (fun v : Vel d =>
+  have hf : Measurable (fun v : Vel d ↦
       ENNReal.ofReal (bracket v ^ (a + p) * stdMaxwellian d v)) :=
     ((continuous_bracket_rpow (a + p)).mul continuous_maxwellian).measurable.ennreal_ofReal
   rw [lintegral_const_mul _ hf]
@@ -129,7 +129,7 @@ theorem memLp_smallDisplacementCrossLossKernel (hd : 2 ≤ d) {q : ℝ}
   let S := UnitSphereArea.unitSphereArea (d - 1) * (2 * Real.pi) ^ (d - 1)
   have hS : 0 ≤ S := mul_nonneg (UnitSphereArea.unitSphereArea_nonneg _) (by positivity)
   have hk : Measurable k := by
-    have hW : Measurable (fun v : Vel d =>
+    have hW : Measurable (fun v : Vel d ↦
         Real.sqrt (stdMaxwellian d v) * bracket v ^ (-(p / 2))) :=
       (continuous_maxwellian.sqrt.mul (continuous_bracket_rpow _)).measurable
     have hA := (measurable_smallDisplacementDensity (d := d) q θ₀).lintegral_prod_right'
@@ -197,7 +197,7 @@ private theorem measurable_angularMass (q θ₀ : ℝ) : Measurable (angularMass
 
 /-- `angularMass q θ₀ x` is finite. -/
 private theorem angularMass_lt_top (q θ₀ : ℝ) (x : P) : angularMass q θ₀ x < ⊤ := by
-  refine lt_of_le_of_lt (lintegral_mono fun σ => ?_)
+  refine lt_of_le_of_lt (lintegral_mono fun σ ↦ ?_)
     (show (∫⁻ _ : sphere (0 : Vel d) 1, ENNReal.ofReal (‖x.1 - x.2‖ ^ q)
       ∂sphereMeasure d) < ⊤ from by
       rw [lintegral_const]
@@ -216,14 +216,14 @@ private theorem map_fst_smallDisplacementMeasure (q θ₀ : ℝ) :
 proved square-integrable above. -/
 theorem integral_smallDisplacement_crossLoss_eq_kernel (q θ₀ p : ℝ)
     {u : Vel d → ℝ} (hu : Measurable u) :
-    (∫ x : Z, perturbationTest (fun v => bracket v ^ (-(p / 2)) * u v) x.1 *
-      perturbationTest (fun v => bracket v ^ (-(p / 2)) * u v) x.1.swap
+    (∫ x : Z, perturbationTest (fun v ↦ bracket v ^ (-(p / 2)) * u v) x.1 *
+      perturbationTest (fun v ↦ bracket v ^ (-(p / 2)) * u v) x.1.swap
         ∂smallDisplacementMeasure q θ₀) =
     ∫ x : P, smallDisplacementCrossLossKernel q θ₀ p x * (u x.1 * u x.2) ∂(μ).prod μ := by
   let g (v : Vel d) := bracket v ^ (-(p / 2)) * u v
   let F (x : P) := perturbationTest g x * perturbationTest g x.swap
   have hg : Measurable g := (continuous_bracket_rpow _).measurable.mul hu
-  have hq : Continuous (fun w : Vel d => Real.sqrt (stdMaxwellian d w)) :=
+  have hq : Continuous (fun w : Vel d ↦ Real.sqrt (stdMaxwellian d w)) :=
     continuous_maxwellian.sqrt
   have hP : Measurable (perturbationTest g) :=
     (hq.measurable.comp measurable_snd).mul (hg.comp measurable_fst)
@@ -233,7 +233,7 @@ theorem integral_smallDisplacement_crossLoss_eq_kernel (q θ₀ p : ℝ)
     map_fst_smallDisplacementMeasure, integral_withDensity_eq_integral_toReal_smul
       (measurable_angularMass _ _) (Filter.Eventually.of_forall (angularMass_lt_top _ _))]
   apply integral_congr_ae
-  exact Filter.Eventually.of_forall fun x => by
+  exact Filter.Eventually.of_forall fun x ↦ by
     dsimp [F, perturbationTest, angularMass, smallDisplacementCrossLossKernel, g]
     ring
 
@@ -241,8 +241,8 @@ theorem integral_smallDisplacement_crossLoss_eq_kernel (q θ₀ p : ℝ)
 cross-loss operator. -/
 theorem integral_smallDisplacement_crossLoss_eq_inner (hd : 2 ≤ d) {q : ℝ}
     (hq : -(d : ℝ) < 2 * q) (θ₀ p : ℝ) (u : Lp ℝ 2 μ) :
-    (∫ x : Z, perturbationTest (fun v => bracket v ^ (-(p / 2)) * u v) x.1 *
-      perturbationTest (fun v => bracket v ^ (-(p / 2)) * u v) x.1.swap
+    (∫ x : Z, perturbationTest (fun v ↦ bracket v ^ (-(p / 2)) * u v) x.1 *
+      perturbationTest (fun v ↦ bracket v ^ (-(p / 2)) * u v) x.1.swap
         ∂smallDisplacementMeasure q θ₀) =
     ⟪u, squareIntegrableKernelOperator
       (memLp_smallDisplacementCrossLossKernel hd hq θ₀ p) u⟫_ℝ := by

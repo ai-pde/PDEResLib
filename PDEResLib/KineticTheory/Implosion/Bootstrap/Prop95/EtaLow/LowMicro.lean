@@ -56,11 +56,11 @@ theorem low_micro_bound_lw (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEst
       (∀ s, 0 ≤ s → H.X (2 * P.k) P.etaLow (W1hat s) < (B'.eps Q δ s) ^ (2 / 3 : ℝ)) →
       ∀ (T : ℝ) W1 Fm, H.IsSystemOn B' δ W1hat W1 Fm T → ∀ s ∈ Ioo 0 T,
       H.BootAt B' δ W1hat W1 Fm s →
-      ∃ D, HasDerivAt (fun τ => B'.YkNorm Wt τ P.ν (2 * P.k + 2) P.etaLow (Fm τ) ^ 2) D s ∧
+      ∃ D, HasDerivAt (fun τ ↦ B'.YkNorm Wt τ P.ν (2 * P.k + 2) P.etaLow (Fm τ) ^ 2) D s ∧
         D ≤ -(4 * B.lamEta P.etaLow) * B'.YkNorm Wt s P.ν (2 * P.k + 2) P.etaLow (Fm s) ^ 2 -
             2 * (B'.YkInner Wt s P.ν (2 * P.k + 2) P.etaLow
               (B'.projMicro s (freeTransport (B'.FM s (W1 s)))) (Fm s) +
-            B'.YkInner Wt s P.ν (2 * P.k + 2) P.etaLow (B'.projMicro s fun X V =>
+            B'.YkInner Wt s P.ν (2 * P.k + 2) P.etaLow (B'.projMicro s fun X V ↦
               (2 * B'.dM s X V + B'.dMtilde s X V) * B'.FM s (W1 s) X V) (Fm s)) -
             2 * B'.YkInner Wt s P.ν (2 * P.k + 2) P.etaLow
               (B'.macroForcing s (B'.FM s (H.A2 W1hat s))) (Fm s) -

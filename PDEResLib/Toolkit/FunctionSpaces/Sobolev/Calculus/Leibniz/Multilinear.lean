@@ -54,24 +54,24 @@ private theorem zero_notMem_map_succ {j : ℕ} (s : Finset (Fin j)) :
   simp [Fin.succ_ne_zero]
 
 private theorem preimage_succ_map {j : ℕ} (s : Finset (Fin j)) :
-    univ.filter (fun i : Fin j => i.succ ∈ s.map (Fin.succEmb j)) = s := by
+    univ.filter (fun i : Fin j ↦ i.succ ∈ s.map (Fin.succEmb j)) = s := by
   ext i
   simp
 
 private theorem preimage_succ_insert {j : ℕ} (s : Finset (Fin j)) :
-    univ.filter (fun i : Fin j => i.succ ∈ insert 0 (s.map (Fin.succEmb j))) = s := by
+    univ.filter (fun i : Fin j ↦ i.succ ∈ insert 0 (s.map (Fin.succEmb j))) = s := by
   ext i
   simp [Fin.succ_ne_zero]
 
 private theorem finsetFinSucc_bijective (j : ℕ) : Function.Bijective (finsetFinSucc j) := by
-  refine ⟨fun a b hab => ?_, fun t => ?_⟩
+  refine ⟨fun a b hab ↦ ?_, fun t ↦ ?_⟩
   · rcases a with s | s <;> rcases b with s' | s' <;> simp only [finsetFinSucc] at hab
     · rw [← preimage_succ_map s, hab, preimage_succ_map]
     · exact absurd (hab ▸ mem_insert_self 0 _) (zero_notMem_map_succ s)
     · exact absurd (hab ▸ mem_insert_self 0 _) (zero_notMem_map_succ s')
     · rw [← preimage_succ_insert s, hab, preimage_succ_insert]
-  · set s := univ.filter (fun i : Fin j => i.succ ∈ t)
-    have hs : ∀ i : Fin j, i.succ ∈ s.map (Fin.succEmb j) ↔ i.succ ∈ t := fun i => by simp [s]
+  · set s := univ.filter (fun i : Fin j ↦ i.succ ∈ t)
+    have hs : ∀ i : Fin j, i.succ ∈ s.map (Fin.succEmb j) ↔ i.succ ∈ t := fun i ↦ by simp [s]
     by_cases h0 : (0 : Fin (j + 1)) ∈ t
     · refine ⟨Sum.inr s, ?_⟩
       ext i
@@ -91,7 +91,7 @@ theorem sum_finset_fin_succ {M : Type*} [AddCommMonoid M] (j : ℕ)
     ∑ t, G t = ∑ s : Finset (Fin j), G (s.map (Fin.succEmb j)) +
       ∑ s : Finset (Fin j), G (insert 0 (s.map (Fin.succEmb j))) := by
   rw [← Fintype.sum_bijective _ (finsetFinSucc_bijective j) (G ∘ finsetFinSucc j) G
-    (fun _ => rfl), Fintype.sum_sum_type]
+    (fun _ ↦ rfl), Fintype.sum_sum_type]
   rfl
 
 end Subsets
@@ -102,11 +102,11 @@ section Reindex
 
 /-- The map `Fin (a + 1) → Fin (j + 1)` sending `0` to `0` and `i + 1` to `e i + 1`. -/
 private def consZeroSucc {a j : ℕ} (e : Fin a → Fin j) : Fin (a + 1) → Fin (j + 1) :=
-  Fin.cons 0 fun i => (e i).succ
+  Fin.cons 0 fun i ↦ (e i).succ
 
 private theorem strictMono_consZeroSucc {a j : ℕ} {e : Fin a → Fin j} (he : StrictMono e) :
     StrictMono (consZeroSucc e) := by
-  refine Fin.strictMono_iff_lt_succ.2 fun i => ?_
+  refine Fin.strictMono_iff_lt_succ.2 fun i ↦ ?_
   rcases a with _ | a
   · exact i.elim0
   cases i using Fin.cases with
@@ -118,7 +118,7 @@ private theorem strictMono_consZeroSucc {a j : ℕ} {e : Fin a → Fin j} (he : 
 private theorem cons_comp_consZeroSucc {X : Type*} {a j : ℕ} (e : Fin a → Fin j) (v : X)
     (m : Fin j → X) (i : Fin (a + 1)) :
     (Fin.cons v m : Fin (j + 1) → X) (consZeroSucc e i) =
-      (Fin.cons v (fun l => m (e l)) : Fin (a + 1) → X) i := by
+      (Fin.cons v (fun l ↦ m (e l)) : Fin (a + 1) → X) i := by
   cases i using Fin.cases with
   | zero => simp [consZeroSucc]
   | succ i => simp [consZeroSucc]
@@ -131,7 +131,7 @@ increasing order, along any increasing enumeration `g` of `t`. -/
 private theorem apply_orderEmbOfFin_eq (R : (i : ℕ) → E [×i]→L[ℝ] G) {n a : ℕ}
     (t : Finset (Fin n)) (h : #t = a) (w : Fin n → E) {g : Fin a → Fin n} (hg : StrictMono g)
     (hgt : ∀ i, g i ∈ t) :
-    R #t (fun i => w (t.orderEmbOfFin rfl i)) = R a (fun i => w (g i)) := by
+    R #t (fun i ↦ w (t.orderEmbOfFin rfl i)) = R a (fun i ↦ w (g i)) := by
   rw [orderEmbOfFin_unique h hgt hg]
   subst h
   rfl
@@ -157,7 +157,7 @@ def leibniz (j : ℕ) (P : (i : ℕ) → E [×i]→L[ℝ] ℝ) (Q : (i : ℕ) �
 theorem leibniz_apply (j : ℕ) (P : (i : ℕ) → E [×i]→L[ℝ] ℝ) (Q : (i : ℕ) → E [×i]→L[ℝ] F)
     (m : Fin j → E) :
     leibniz j P Q m = ∑ s : Finset (Fin j),
-      P #s (fun i => m (s.orderEmbOfFin rfl i)) • Q #sᶜ (fun i => m (sᶜ.orderEmbOfFin rfl i)) := by
+      P #s (fun i ↦ m (s.orderEmbOfFin rfl i)) • Q #sᶜ (fun i ↦ m (sᶜ.orderEmbOfFin rfl i)) := by
   simp only [leibniz, _root_.sum_apply,
     ContinuousMultilinearMap.curryFinFinset_symm_apply, finSumEquivOfFinset_inl,
     finSumEquivOfFinset_inr, ContinuousMultilinearMap.smulRight_apply,
@@ -169,14 +169,14 @@ theorem leibniz_zero_apply (P : (i : ℕ) → E [×i]→L[ℝ] ℝ) (Q : (i : �
   rw [leibniz_apply, Fintype.sum_unique]
   have h1 : #(default : Finset (Fin 0)) = 0 := Finset.card_eq_zero.2 (Subsingleton.elim _ _)
   have h2 : #(default : Finset (Fin 0))ᶜ = 0 := Finset.card_eq_zero.2 (Subsingleton.elim _ _)
-  rw [apply_orderEmbOfFin_eq P _ h1 m (g := Fin.elim0) (fun i => i.elim0) (fun i => i.elim0),
-    apply_orderEmbOfFin_eq Q _ h2 m (g := Fin.elim0) (fun i => i.elim0) (fun i => i.elim0)]
+  rw [apply_orderEmbOfFin_eq P _ h1 m (g := Fin.elim0) (fun i ↦ i.elim0) (fun i ↦ i.elim0),
+    apply_orderEmbOfFin_eq Q _ h2 m (g := Fin.elim0) (fun i ↦ i.elim0) (fun i ↦ i.elim0)]
   congr 2 <;> exact Subsingleton.elim _ _
 
 /-- The Leibniz multilinear map is bounded by `Σ_s ‖P |s|‖ ‖Q |sᶜ|‖`. -/
 theorem norm_leibniz_le (j : ℕ) (P : (i : ℕ) → E [×i]→L[ℝ] ℝ) (Q : (i : ℕ) → E [×i]→L[ℝ] F) :
     ‖leibniz j P Q‖ ≤ ∑ s : Finset (Fin j), ‖P #s‖ * ‖Q #sᶜ‖ := by
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun s _ => ?_)
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun s _ ↦ ?_)
   rw [LinearIsometryEquiv.norm_map, ContinuousMultilinearMap.norm_smulRight]
 
 /-- The Leibniz multilinear map is bounded by `M Σ_s ‖Q |sᶜ|‖` if `‖P i‖ ≤ M` for `i ≤ j`. -/
@@ -185,7 +185,7 @@ theorem norm_leibniz_le_of_le (j : ℕ) {P : (i : ℕ) → E [×i]→L[ℝ] ℝ}
     ‖leibniz j P Q‖ ≤ M * ∑ s : Finset (Fin j), ‖Q #sᶜ‖ := by
   refine (norm_leibniz_le j P Q).trans ?_
   rw [Finset.mul_sum]
-  exact Finset.sum_le_sum fun s _ => mul_le_mul_of_nonneg_right
+  exact Finset.sum_le_sum fun s _ ↦ mul_le_mul_of_nonneg_right
     (hP _ ((card_le_univ s).trans_eq (Fintype.card_fin j))) (norm_nonneg _)
 
 /-- **The recursion behind the Leibniz rule**: in `leibniz (j + 1) P Q (v, m)` the first vector
@@ -195,17 +195,17 @@ P |s| (m|_s) • Q (|sᶜ|+1) (v, m|_{sᶜ}))`. -/
 theorem leibniz_succ_apply_cons (j : ℕ) (P : (i : ℕ) → E [×i]→L[ℝ] ℝ)
     (Q : (i : ℕ) → E [×i]→L[ℝ] F) (v : E) (m : Fin j → E) :
     leibniz (j + 1) P Q (Fin.cons v m) = ∑ s : Finset (Fin j),
-      (P (#s + 1) (Fin.cons v fun i => m (s.orderEmbOfFin rfl i)) •
-          Q #sᶜ (fun i => m (sᶜ.orderEmbOfFin rfl i)) +
-        P #s (fun i => m (s.orderEmbOfFin rfl i)) •
-          Q (#sᶜ + 1) (Fin.cons v fun i => m (sᶜ.orderEmbOfFin rfl i))) := by
+      (P (#s + 1) (Fin.cons v fun i ↦ m (s.orderEmbOfFin rfl i)) •
+          Q #sᶜ (fun i ↦ m (sᶜ.orderEmbOfFin rfl i)) +
+        P #s (fun i ↦ m (s.orderEmbOfFin rfl i)) •
+          Q (#sᶜ + 1) (Fin.cons v fun i ↦ m (sᶜ.orderEmbOfFin rfl i))) := by
   rw [leibniz_apply, sum_finset_fin_succ, add_comm, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun s _ => ?_
+  refine Finset.sum_congr rfl fun s _ ↦ ?_
   set e := s.orderEmbOfFin rfl
   set e' := sᶜ.orderEmbOfFin rfl
   have hs : #s ≤ j := (card_le_univ s).trans_eq (Fintype.card_fin j)
   have hsc : #sᶜ = j - #s := by rw [card_compl, Fintype.card_fin]
-  have he' : ∀ i, e' i ∉ s := fun i => mem_compl.1 (sᶜ.orderEmbOfFin_mem rfl i)
+  have he' : ∀ i, e' i ∉ s := fun i ↦ mem_compl.1 (sᶜ.orderEmbOfFin_mem rfl i)
   set w : Fin (j + 1) → E := Fin.cons v m
   congr 1
   · -- the subset `insert 0 (s.map succ)`: the vector `v` goes to `P`
@@ -214,11 +214,11 @@ theorem leibniz_succ_apply_cons (j : ℕ) (P : (i : ℕ) → E [×i]→L[ℝ] �
     have htc : #tᶜ = #sᶜ := by
       rw [card_compl, Fintype.card_fin, ht, hsc]
       omega
-    have h1 : ∀ i, consZeroSucc e i ∈ t := fun i => by
+    have h1 : ∀ i, consZeroSucc e i ∈ t := fun i ↦ by
       cases i using Fin.cases with
       | zero => exact mem_insert_self _ _
       | succ i => simp [t, consZeroSucc, e]
-    have h2 : ∀ i, (e' i).succ ∈ tᶜ := fun i => by simp [t, Fin.succ_ne_zero, he' i]
+    have h2 : ∀ i, (e' i).succ ∈ tᶜ := fun i ↦ by simp [t, Fin.succ_ne_zero, he' i]
     rw [apply_orderEmbOfFin_eq P t ht w (strictMono_consZeroSucc e.strictMono) h1,
       apply_orderEmbOfFin_eq Q tᶜ htc w ((Fin.strictMono_succ).comp e'.strictMono) h2]
     simp only [w, cons_comp_consZeroSucc, Function.comp_apply, Fin.cons_succ]
@@ -228,8 +228,8 @@ theorem leibniz_succ_apply_cons (j : ℕ) (P : (i : ℕ) → E [×i]→L[ℝ] �
     have htc : #tᶜ = #sᶜ + 1 := by
       rw [card_compl, Fintype.card_fin, ht, hsc]
       omega
-    have h1 : ∀ i, (e i).succ ∈ t := fun i => by simp [t, e]
-    have h2 : ∀ i, consZeroSucc e' i ∈ tᶜ := fun i => by
+    have h1 : ∀ i, (e i).succ ∈ t := fun i ↦ by simp [t, e]
+    have h2 : ∀ i, consZeroSucc e' i ∈ tᶜ := fun i ↦ by
       cases i using Fin.cases with
       | zero => exact mem_compl.2 (zero_notMem_map_succ s)
       | succ i => simp [t, consZeroSucc, he' i]

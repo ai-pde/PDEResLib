@@ -49,22 +49,22 @@ open PhaseCalc
 /-! ### Phase regularity: algebra -/
 
 theorem continuous_weight (η : ℝ) (m : ℕ) :
-    Continuous fun q : Vel 3 × Vel 3 => bracket q.1 ^ η * bracket q.2 ^ m :=
+    Continuous fun q : Vel 3 × Vel 3 ↦ bracket q.1 ^ η * bracket q.2 ^ m :=
   ((continuous_bracket.comp continuous_fst).rpow_const
-    fun _ => Or.inl (bracket_pos _).ne').mul
+    fun _ ↦ Or.inl (bracket_pos _).ne').mul
     ((continuous_bracket.comp continuous_snd).pow m)
 
 theorem weight_nonneg (η : ℝ) (m : ℕ) (X V : Vel 3) : 0 ≤ bracket X ^ η * bracket V ^ m :=
   mul_nonneg (Real.rpow_nonneg (bracket_pos X).le _) (pow_nonneg (bracket_pos V).le _)
 
 theorem continuous_pdXV {g : PhaseFn} (hg : Sm g) (α β : MI) :
-    Continuous fun q : Vel 3 × Vel 3 => pdXV α β g q.1 q.2 := by
+    Continuous fun q : Vel 3 × Vel 3 ↦ pdXV α β g q.1 q.2 := by
   have h : Sm (pdXV α β g) := by rw [pdXV_eq hg]; exact hg.ddLs _
   exact h.continuous
 
 private theorem continuous_const_mul_weight_sq (c η : ℝ) (m : ℕ)
     {g : PhaseFn} (hg : Sm g) (α β : MI) :
-    Continuous (fun q : Vel 3 × Vel 3 =>
+    Continuous (fun q : Vel 3 × Vel 3 ↦
       c * (bracket q.1 ^ η * bracket q.2 ^ m * pdXV α β g q.1 q.2 ^ 2)) :=
   (continuous_const (y := c)).mul ((continuous_weight η m).mul ((continuous_pdXV hg α β).pow 2))
 
@@ -91,24 +91,24 @@ theorem fin_term {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (c : ℝ) (
         ≤ |c| * (bracket X ^ η' * bracket V ^ m * pdXV α β g X V ^ 2) :=
           mul_le_mul_of_nonneg_right (le_abs_self c) h0
       _ ≤ _ := mul_le_mul_of_nonneg_left h1 (abs_nonneg c)
-  refine lt_of_le_of_lt (lintegral_mono fun X => lintegral_mono fun V => e X V) ?_
+  refine lt_of_le_of_lt (lintegral_mono fun X ↦ lintegral_mono fun V ↦ e X V) ?_
   simp_rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (hg.2 α β m)
 
 theorem isPhaseRegular_const_mul {η : ℝ} {f : PhaseFn} (hf : IsPhaseRegular η f) (c : ℝ) :
-    IsPhaseRegular η (fun X V => c * f X V) := by
-  refine ⟨contDiff_const.mul hf.1, fun α β m => ?_⟩
-  have e : (fun X V => c * f X V) = c • f := rfl
+    IsPhaseRegular η (fun X V ↦ c * f X V) := by
+  refine ⟨contDiff_const.mul hf.1, fun α β m ↦ ?_⟩
+  have e : (fun X V ↦ c * f X V) = c • f := rfl
   rw [e, pdXV_smul hf.1]
   have h := fin_term hf (c ^ 2) α β m le_rfl
-  refine lt_of_le_of_lt (lintegral_mono fun X => lintegral_mono fun V => le_of_eq ?_) h
+  refine lt_of_le_of_lt (lintegral_mono fun X ↦ lintegral_mono fun V ↦ le_of_eq ?_) h
   simp only [Pi.smul_apply, smul_eq_mul]
   ring_nf
 
 theorem isPhaseRegular_pdX {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (i : Fin 3) :
     IsPhaseRegular η (pdX i g) := by
   have hS : Sm g := hg.1
-  refine ⟨by rw [pdX_eq hS]; exact hS.deriv _, fun α β m => ?_⟩
+  refine ⟨by rw [pdX_eq hS]; exact hS.deriv _, fun α β m ↦ ?_⟩
   rw [pdXV_pdX hg.1]
   have h := fin_term hg 1 (α + Pi.single i 1) β m (η' := η + 2 * α.abs) (by
     rw [abs_add_single]; push_cast; linarith)
@@ -117,14 +117,14 @@ theorem isPhaseRegular_pdX {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (
 theorem isPhaseRegular_mulV {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (i : Fin 3) :
     IsPhaseRegular η (mulV i g) := by
   have hS : Sm g := hg.1
-  refine ⟨hS.mulV i, fun α β m => ?_⟩
+  refine ⟨hS.mulV i, fun α β m ↦ ?_⟩
   rw [pdXV_mulV hg.1]
-  set F : Fin 2 → PhaseFn := ![fun X V => 2 * (bracket X ^ (η + 2 * α.abs) * bracket V ^ (m + 2) *
-      pdXV α β g X V ^ 2), fun X V => 2 * (β i : ℝ) ^ 2 * (bracket X ^ (η + 2 * α.abs) *
+  set F : Fin 2 → PhaseFn := ![fun X V ↦ 2 * (bracket X ^ (η + 2 * α.abs) * bracket V ^ (m + 2) *
+      pdXV α β g X V ^ 2), fun X V ↦ 2 * (β i : ℝ) ^ 2 * (bracket X ^ (η + 2 * α.abs) *
           bracket V ^ m *
       pdXV α (β - Pi.single i 1) g X V ^ 2)] with hF
-  refine lintegral_lintegral_lt_top_of_sum_ml Finset.univ F (fun j => ?_) (fun j X V => ?_)
-    (fun j _ => ?_) _ (fun X V => ?_)
+  refine lintegral_lintegral_lt_top_of_sum_ml Finset.univ F (fun j ↦ ?_) (fun j X V ↦ ?_)
+    (fun j _ ↦ ?_) _ (fun X V ↦ ?_)
   · fin_cases j
     · exact continuous_const_mul_weight_sq 2 (η + 2 * α.abs) (m + 2) hg.1 α β
     · exact continuous_const_mul_weight_sq (2 * (β i : ℝ) ^ 2) (η + 2 * α.abs) m
@@ -187,29 +187,29 @@ theorem sc_eq_sum {u : PhaseFn} (hu : Sm u) (a b : ℝ) (X V : Vel 3) :
 
 theorem sq_sum_le_card {ι : Type*} [Fintype ι] (t : ι → ℝ) :
     (∑ i, t i) ^ 2 ≤ Fintype.card ι * ∑ i, t i ^ 2 := by
-  have := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun _ => (1 : ℝ)) t
+  have := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun _ ↦ (1 : ℝ)) t
   simpa [Finset.card_univ] using this
 
 theorem isPhaseRegular_sc {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (a b : ℝ) :
     IsPhaseRegular η (sc a b g) := by
   have hS : Sm g := hg.1
-  refine ⟨hS.sc a b, fun α β m => ?_⟩
+  refine ⟨hS.sc a b, fun α β m ↦ ?_⟩
   have hpS : Sm (pdXV α β g) := by rw [pdXV_eq hS]; exact hS.ddLs _
   rw [pdXV_sc hS]
   set c := a * α.abs + b * β.abs
   set ι := Fin 3 ⊕ Fin 3 ⊕ Unit
-  set t : ι → PhaseFn := fun i X V => Sum.elim (fun j => a * X j * pdXV (α + Pi.single j 1) β g X V)
-    (Sum.elim (fun j => b * V j * pdXV α (β + Pi.single j 1) g X V)
-      fun _ => c * pdXV α β g X V) i with ht
-  let fX (j : Fin 3) : PhaseFn := fun X V =>
+  set t : ι → PhaseFn := fun i X V ↦ Sum.elim (fun j ↦ a * X j * pdXV (α + Pi.single j 1) β g X V)
+    (Sum.elim (fun j ↦ b * V j * pdXV α (β + Pi.single j 1) g X V)
+      fun _ ↦ c * pdXV α β g X V) i with ht
+  let fX (j : Fin 3) : PhaseFn := fun X V ↦
     7 * a ^ 2 * (bracket X ^ (η + 2 * (α + Pi.single j 1).abs) * bracket V ^ m *
       pdXV (α + Pi.single j 1) β g X V ^ 2)
-  let fV (j : Fin 3) : PhaseFn := fun X V =>
+  let fV (j : Fin 3) : PhaseFn := fun X V ↦
     7 * b ^ 2 * (bracket X ^ (η + 2 * α.abs) * bracket V ^ (m + 2) *
       pdXV α (β + Pi.single j 1) g X V ^ 2)
-  let fZ : PhaseFn := fun X V =>
+  let fZ : PhaseFn := fun X V ↦
     7 * c ^ 2 * (bracket X ^ (η + 2 * α.abs) * bracket V ^ m * pdXV α β g X V ^ 2)
-  let F : ι → PhaseFn := Sum.elim fX (Sum.elim fV (fun _ => fZ))
+  let F : ι → PhaseFn := Sum.elim fX (Sum.elim fV (fun _ ↦ fZ))
   have hsum : ∀ X V, (sc a b (pdXV α β g) + c • pdXV α β g) X V = ∑ i, t i X V := by
     intro X V
     show sc a b (pdXV α β g) X V + c * pdXV α β g X V = _
@@ -219,24 +219,24 @@ theorem isPhaseRegular_sc {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (a
       pdX_pdXV hS, pdV_pdXV hS]
     ring
   have hcard : (Fintype.card ι : ℝ) = 7 := by simp [ι]
-  have hfX (j : Fin 3) : Continuous (fun p : Vel 3 × Vel 3 => fX j p.1 p.2) := by
+  have hfX (j : Fin 3) : Continuous (fun p : Vel 3 × Vel 3 ↦ fX j p.1 p.2) := by
     have h := continuous_const_mul_weight_sq (7 * a ^ 2) (η + 2 * (α + Pi.single j 1).abs) m
       (g := g) hS (α + Pi.single j 1) β
     dsimp only [fX]
     with_reducible
       exact h
-  have hfV (j : Fin 3) : Continuous (fun p : Vel 3 × Vel 3 => fV j p.1 p.2) := by
+  have hfV (j : Fin 3) : Continuous (fun p : Vel 3 × Vel 3 ↦ fV j p.1 p.2) := by
     have h := continuous_const_mul_weight_sq (7 * b ^ 2) (η + 2 * α.abs) (m + 2)
       (g := g) hS α (β + Pi.single j 1)
     dsimp only [fV]
     with_reducible
       exact h
-  have hfZ : Continuous (fun p : Vel 3 × Vel 3 => fZ p.1 p.2) := by
+  have hfZ : Continuous (fun p : Vel 3 × Vel 3 ↦ fZ p.1 p.2) := by
     have h := continuous_const_mul_weight_sq (7 * c ^ 2) (η + 2 * α.abs) m (g := g) hS α β
     dsimp only [fZ]
     with_reducible
       exact h
-  have hcont (i : ι) : Continuous (fun p : Vel 3 × Vel 3 => F i p.1 p.2) := by
+  have hcont (i : ι) : Continuous (fun p : Vel 3 × Vel 3 ↦ F i p.1 p.2) := by
     rcases i with j | j | z
     · exact hfX j
     · exact hfV j
@@ -254,17 +254,17 @@ theorem isPhaseRegular_sc {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (a
     · exact fin_term hg (7 * a ^ 2) (α + Pi.single j 1) β m le_rfl
     · exact fin_term hg (7 * b ^ 2) α (β + Pi.single j 1) (m + 2) le_rfl
     · exact fin_term hg (7 * c ^ 2) α β m le_rfl
-  let G : PhaseFn := fun X V => bracket X ^ (η + 2 * α.abs) * bracket V ^ m *
+  let G : PhaseFn := fun X V ↦ bracket X ^ (η + 2 * α.abs) * bracket V ^ m *
     (sc a b (pdXV α β g) + c • pdXV α β g) X V ^ 2
   change (∫⁻ X, ∫⁻ V, ENNReal.ofReal (G X V)) < ⊤
   refine lintegral_lintegral_lt_top_of_sum_ml Finset.univ F hcont hnonneg
-    (fun i _ => hfinite i) G (fun X V => ?_)
+    (fun i _ ↦ hfinite i) G (fun X V ↦ ?_)
   · dsimp only [G]
     rw [hsum]
     have hw := weight_nonneg (η + 2 * α.abs) m X V
-    have h1 := mul_le_mul_of_nonneg_left (sq_sum_le_card fun i => t i X V) hw
+    have h1 := mul_le_mul_of_nonneg_left (sq_sum_le_card fun i ↦ t i X V) hw
     rw [hcard, Finset.mul_sum, Finset.mul_sum] at h1
-    refine h1.trans (Finset.sum_le_sum fun i _ => ?_)
+    refine h1.trans (Finset.sum_le_sum fun i _ ↦ ?_)
     have hJX := bracket_pos X
     have hJV := bracket_pos V
     rcases i with j | j | u
@@ -317,7 +317,7 @@ theorem isPhaseRegular_freeTransport {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegul
 
 theorem isPhaseRegular_transport (B' : Background) {η : ℝ} {g : PhaseFn}
     (hg : IsPhaseRegular η g) : IsPhaseRegular η (B'.transport g) := by
-  have e : B'.transport g = fun X V => freeTransport g X V + sc B'.cx B'.cv g X V := by
+  have e : B'.transport g = fun X V ↦ freeTransport g X V + sc B'.cx B'.cv g X V := by
     funext X V; rw [← SpAux.transport_sub_free B' hg.1]; ring
   rw [e]
   exact isPhaseRegular_add (isPhaseRegular_freeTransport hg) (isPhaseRegular_sc hg _ _)
@@ -326,17 +326,17 @@ theorem isPhaseRegular_transport (B' : Background) {η : ℝ} {g : PhaseFn}
 /-! ### The time derivative and symbol multipliers -/
 
 theorem isPhaseRegular_dt {η : ℝ} {g : ℝ → PhaseFn} (hg : IsRegularFamily η g) (s : ℝ) :
-    IsPhaseRegular η (fun X V => deriv (fun τ => g τ X V) s) := by
+    IsPhaseRegular η (fun X V ↦ deriv (fun τ ↦ g τ X V) s) := by
   have hT : SmT g := hg.1
-  have e : (fun X V => deriv (fun τ => g τ X V) s) = dt g s := rfl
+  have e : (fun X V ↦ deriv (fun τ ↦ g τ X V) s) = dt g s := rfl
   rw [e]
-  refine ⟨(hT.dts s).slice s, fun α β m => ?_⟩
-  refine lt_of_le_of_lt (lintegral_mono fun X => lintegral_mono fun V => ?_)
+  refine ⟨(hT.dts s).slice s, fun α β m ↦ ?_⟩
+  refine lt_of_le_of_lt (lintegral_mono fun X ↦ lintegral_mono fun V ↦ ?_)
     (hg.2 |s| α β m 1)
   rw [pdXV_dt hT]
-  refine le_trans (le_of_eq ?_) (le_iSup₂ (f := fun τ (_ : τ ∈ Icc (-|s|) |s|) =>
+  refine le_trans (le_of_eq ?_) (le_iSup₂ (f := fun τ (_ : τ ∈ Icc (-|s|) |s|) ↦
     ENNReal.ofReal (bracket X ^ (η + 2 * α.abs) * bracket V ^ m *
-      iteratedDeriv 1 (fun τ => pdXV α β (g τ) X V) τ ^ 2)) s ⟨neg_abs_le s, le_abs_self s⟩)
+      iteratedDeriv 1 (fun τ ↦ pdXV α β (g τ) X V) τ ^ 2)) s ⟨neg_abs_le s, le_abs_self s⟩)
   simp only [iteratedDeriv_one]
   rfl
 
@@ -345,7 +345,7 @@ theorem bracket_Vring_le (B : Background) {s : ℝ} (hs : 0 ≤ s) :
     ∃ A : ℝ, 0 ≤ A ∧ ∀ X V, bracket (B.Vring s X V) ≤ A * bracket V := by
   obtain ⟨cs, hcs, hcsb⟩ := Landau.Implosion.PMReg.Cs_lower_fixed B hs
   obtain ⟨KU, hKU, hU⟩ := SpAux.Ubar_le B
-  refine ⟨1 + KU + cs⁻¹, by positivity, fun X V => ?_⟩
+  refine ⟨1 + KU + cs⁻¹, by positivity, fun X V ↦ ?_⟩
   have hC := B.Cs_pos s X
   have hJ1 := one_le_bracket V
   have hJV := norm_le_bracket V
@@ -371,12 +371,12 @@ theorem isPhaseRegular_symMul {B : Background} {Wt : SpatialWeight}
     {Km : ℝ} {N : ℕ} (hm0 : ∀ X V, 0 ≤ m (B, s) X V)
     (hm : ∀ X V, m (B, s) X V ≤ Km * bracket (B.Vring s X V) ^ N)
     {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) :
-    IsPhaseRegular η (fun Y W => c (B, s) Y W * g Y W) := by
+    IsPhaseRegular η (fun Y W ↦ c (B, s) Y W * g Y W) := by
   have hadm : SpAux.Adm B (B, s) := ⟨⟨rfl, rfl⟩, hs⟩
   have hcS : Sm (c (B, s)) := hc.smooth (B, s) hadm
   have hgS : Sm g := hg.1
-  have hcg : Sm (fun Y W => c (B, s) Y W * g Y W) := ContDiff.mul hcS hgS
-  refine ⟨hcg, fun α β M => ?_⟩
+  have hcg : Sm (fun Y W ↦ c (B, s) Y W * g Y W) := ContDiff.mul hcS hgS
+  refine ⟨hcg, fun α β M ↦ ?_⟩
   set n := α.abs + β.abs
   obtain ⟨K, hK0, hK⟩ := B.abs_Dab_mul_le_of_sym Wt hc α β
   obtain ⟨cφ, Cφ, hcφ, hφ⟩ := Wt.comparable
@@ -388,12 +388,12 @@ theorem isPhaseRegular_symMul {B : Background} {Wt : SpatialWeight}
     by_contra h; push Not at h; nlinarith
   set E := ((cφ ^ α.abs * cs ^ β.abs) ^ 2)⁻¹
   set Ct := E * (K * (Km * A ^ N)) ^ 2 * (miPairs n).card
-  set F : MI × MI → PhaseFn := fun q X V =>
+  set F : MI × MI → PhaseFn := fun q X V ↦
     Ct * (bracket X ^ η * bracket V ^ (M + 2 * N) * B.Dab Wt s q.1 q.2 g X V ^ 2) with hF
-  have hDreg : ∀ q : MI × MI, IsPhaseRegular η (B.Dab Wt s q.1 q.2 g) := fun q =>
+  have hDreg : ∀ q : MI × MI, IsPhaseRegular η (B.Dab Wt s q.1 q.2 g) := fun q ↦
     B.isPhaseRegular_Dab Wt hg hs q.1 q.2
-  refine lintegral_lintegral_lt_top_of_sum_ml (miPairs n) F (fun q => ?_) (fun q X V => ?_)
-    (fun q _ => ?_) _ (fun X V => ?_)
+  refine lintegral_lintegral_lt_top_of_sum_ml (miPairs n) F (fun q ↦ ?_) (fun q X V ↦ ?_)
+    (fun q _ ↦ ?_) _ (fun X V ↦ ?_)
   · exact continuous_const.mul ((continuous_weight _ _).mul
       ((SpAux.continuous_Dab B Wt s q.1 q.2 hgS).pow 2))
   · exact mul_nonneg (by positivity) (mul_nonneg (weight_nonneg _ _ X V) (sq_nonneg _))
@@ -402,10 +402,10 @@ theorem isPhaseRegular_symMul {B : Background} {Wt : SpatialWeight}
   · -- the pointwise bound
     have hJX := bracket_pos X
     have hJV := bracket_pos V
-    set P := pdXV α β (fun Y W => c (B, s) Y W * g Y W) X V
-    set D := B.Dab Wt s α β (fun Y W => c (B, s) Y W * g Y W) X V
+    set P := pdXV α β (fun Y W ↦ c (B, s) Y W * g Y W) X V
+    set D := B.Dab Wt s α β (fun Y W ↦ c (B, s) Y W * g Y W) X V
     set S := ∑ q ∈ miPairs n, |B.Dab Wt s q.1 q.2 g X V|
-    have hS0 : 0 ≤ S := Finset.sum_nonneg fun _ _ => abs_nonneg _
+    have hS0 : 0 ≤ S := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
     have hD : D = Wt.φ X ^ α.abs * B.Cs s X ^ β.abs * P := rfl
     have hφX : cφ * bracket X ≤ Wt.φ X := (hφ X).1
     have hlow : cφ ^ α.abs * cs ^ β.abs * (bracket X ^ α.abs * |P|) ≤ |D| := by
@@ -427,8 +427,8 @@ theorem isPhaseRegular_symMul {B : Background} {Wt : SpatialWeight}
       calc K * m (B, s) X V * S ≤ K * (Km * A ^ N * bracket V ^ N) * S := by gcongr
         _ = _ := by ring
     have hS2 : S ^ 2 ≤ (miPairs n).card * ∑ q ∈ miPairs n, B.Dab Wt s q.1 q.2 g X V ^ 2 := by
-      have := Finset.sum_mul_sq_le_sq_mul_sq (miPairs n) (fun _ => (1 : ℝ))
-        (fun q => |B.Dab Wt s q.1 q.2 g X V|)
+      have := Finset.sum_mul_sq_le_sq_mul_sq (miPairs n) (fun _ ↦ (1 : ℝ))
+        (fun q ↦ |B.Dab Wt s q.1 q.2 g X V|)
       simpa [sq_abs] using this
     have hc0 : 0 < cφ ^ α.abs * cs ^ β.abs := by positivity
     have hP2 : bracket X ^ (2 * α.abs) * P ^ 2 ≤ E * D ^ 2 := by
@@ -469,23 +469,23 @@ theorem isPhaseRegular_symMul {B : Background} {Wt : SpatialWeight}
 /-- The transport part `(∂_s + T + d_M − (3/2)c̄_v) g` is phase regular. -/
 theorem isPhaseRegular_transportPart (B : Background) (Wt : SpatialWeight) {η : ℝ}
     {g : ℝ → PhaseFn} (hg : IsRegularFamily η g) {s : ℝ} (hs : 0 ≤ s) :
-    IsPhaseRegular η (fun X V => deriv (fun τ => g τ X V) s + B.transport (g s) X V +
+    IsPhaseRegular η (fun X V ↦ deriv (fun τ ↦ g τ X V) s + B.transport (g s) X V +
       (B.dM s X V - 3 / 2 * B.cv) * g s X V) := by
   have hgs := hg.isPhaseRegular s
   have hr : 0 ≤ B.r := by have := B.P.one_lt_r; simp only [Background.r]; positivity
-  have hdM : IsPhaseRegular η (fun Y W => B.dM s Y W * g s Y W) :=
-    isPhaseRegular_symMul (m := fun j X V => bracket X ^ (-B.r) * bracket (j.1.Vring j.2 X V) ^ 3)
-      (B.sym_dM Wt) hs (Km := 1) (N := 3) (fun X V => by
+  have hdM : IsPhaseRegular η (fun Y W ↦ B.dM s Y W * g s Y W) :=
+    isPhaseRegular_symMul (m := fun j X V ↦ bracket X ^ (-B.r) * bracket (j.1.Vring j.2 X V) ^ 3)
+      (B.sym_dM Wt) hs (Km := 1) (N := 3) (fun X V ↦ by
         dsimp only
         exact mul_nonneg (Real.rpow_nonneg (bracket_pos X).le _)
-          (pow_nonneg (bracket_pos _).le _)) (fun X V => by
+          (pow_nonneg (bracket_pos _).le _)) (fun X V ↦ by
         dsimp only
         rw [one_mul]
         exact mul_le_of_le_one_left (pow_nonneg (bracket_pos _).le _)
           (Real.rpow_le_one_of_one_le_of_nonpos (one_le_bracket X) (by linarith))) hgs
-  have e : (fun X V => deriv (fun τ => g τ X V) s + B.transport (g s) X V +
-      (B.dM s X V - 3 / 2 * B.cv) * g s X V) = fun X V =>
-      (deriv (fun τ => g τ X V) s + B.transport (g s) X V) +
+  have e : (fun X V ↦ deriv (fun τ ↦ g τ X V) s + B.transport (g s) X V +
+      (B.dM s X V - 3 / 2 * B.cv) * g s X V) = fun X V ↦
+      (deriv (fun τ ↦ g τ X V) s + B.transport (g s) X V) +
         (B.dM s X V * g s X V + (-(3 / 2 * B.cv)) * g s X V) := by
     funext X V; ring
   rw [e]
@@ -494,16 +494,16 @@ theorem isPhaseRegular_transportPart (B : Background) (Wt : SpatialWeight) {η :
 
 theorem isPhaseRegular_dMtilde_mul (B : Background) (Wt : SpatialWeight) {η : ℝ} {h : PhaseFn}
     (hh : IsPhaseRegular η h) {s : ℝ} (hs : 0 ≤ s) :
-    IsPhaseRegular η (fun X V => B.dMtilde s X V * h X V) := by
+    IsPhaseRegular η (fun X V ↦ B.dMtilde s X V * h X V) := by
   obtain ⟨c, Kc, hc, hKc, hb⟩ := SpAux.Cs_bounds B
   exact isPhaseRegular_symMul
-    (m := fun j X V => j.1.Cs j.2 X * (bracket X)⁻¹ * bracket (j.1.Vring j.2 X V) ^ 3)
+    (m := fun j X V ↦ j.1.Cs j.2 X * (bracket X)⁻¹ * bracket (j.1.Vring j.2 X V) ^ 3)
     (B.sym_dMtilde Wt) hs (Km := Kc) (N := 3)
-    (fun X V => by
+    (fun X V ↦ by
       dsimp only
       exact mul_nonneg (mul_nonneg (B.Cs_pos s X).le (inv_nonneg.2 (bracket_pos X).le))
         (pow_nonneg (bracket_pos _).le _))
-    (fun X V => by
+    (fun X V ↦ by
       dsimp only
       have hC := (hb B ⟨rfl, rfl⟩ s X).2 hs
       have hJ : (bracket X)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (one_le_bracket X)
@@ -518,16 +518,16 @@ theorem isPhaseRegular_dMtilde_mul (B : Background) (Wt : SpatialWeight) {η : �
 /-- `P_M` is linear on functions with Schwartz slices. -/
 theorem projMacro_sub (B : Background) {η : ℝ} {F G : PhaseFn} (hF : IsPhaseRegular η F)
     (hG : IsPhaseRegular η G) (s : ℝ) (X V : Vel 3) :
-    B.projMacro s (fun Y W => F Y W - G Y W) X V =
+    B.projMacro s (fun Y W ↦ F Y W - G Y W) X V =
       B.projMacro s F X V - B.projMacro s G X V := by
   unfold Background.projMacro pairV
   rw [← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [← sub_mul]
   congr 1
   rw [← integral_sub (B.integrable_mul_basis_of_schwartz (hF.schwartzFn X) i s X)
     (B.integrable_mul_basis_of_schwartz (hG.schwartzFn X) i s X)]
-  exact integral_congr_ae (Filter.Eventually.of_forall fun W => by simp only; ring)
+  exact integral_congr_ae (Filter.Eventually.of_forall fun W ↦ by simp only; ring)
 
 /-! ### Additivity of the pairing -/
 
@@ -544,40 +544,40 @@ theorem YkInner_add (Wt : SpatialWeight) (B' : Background) (s ν : ℝ) (k : ℕ
     (h₁ : Sm f₁) (h₂ : Sm f₂) (hg : IsPhaseRegular η g) (hs : 0 ≤ s)
     (y₁ : ∀ p ∈ miPairs k, YNormSq η (B'.Dab Wt s p.1 p.2 f₁) < ⊤)
     (y₂ : ∀ p ∈ miPairs k, YNormSq η (B'.Dab Wt s p.1 p.2 f₂) < ⊤) :
-    B'.YkInner Wt s ν k η (fun X V => f₁ X V + f₂ X V) g =
+    B'.YkInner Wt s ν k η (fun X V ↦ f₁ X V + f₂ X V) g =
       B'.YkInner Wt s ν k η f₁ g + B'.YkInner Wt s ν k η f₂ g := by
   unfold YkInner
   rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun p hp => ?_
+  refine Finset.sum_congr rfl fun p hp ↦ ?_
   rw [← mul_add]
   congr 1
   set Dg := B'.Dab Wt s p.1 p.2 g
   have hgD : YNormSq η Dg < ⊤ := YNormSq_lt_top_ml (B'.isPhaseRegular_Dab Wt hg hs p.1 p.2)
-  have hDgc : Continuous fun q : Vel 3 × Vel 3 => Dg q.1 q.2 :=
+  have hDgc : Continuous fun q : Vel 3 × Vel 3 ↦ Dg q.1 q.2 :=
     SpAux.continuous_Dab B' Wt s p.1 p.2 hg.1
-  have hadd : ∀ X V, B'.Dab Wt s p.1 p.2 (fun X V => f₁ X V + f₂ X V) X V =
+  have hadd : ∀ X V, B'.Dab Wt s p.1 p.2 (fun X V ↦ f₁ X V + f₂ X V) X V =
       B'.Dab Wt s p.1 p.2 f₁ X V + B'.Dab Wt s p.1 p.2 f₂ X V := by
     intro X V
     have := PhaseCalc.pdXV_add h₁ h₂ p.1 p.2
     simp only [Dab]
-    rw [show (fun X V => f₁ X V + f₂ X V) = f₁ + f₂ from rfl, this]
+    rw [show (fun X V ↦ f₁ X V + f₂ X V) = f₁ + f₂ from rfl, this]
     simp only [Pi.add_apply]; ring
   -- the generic facts for one summand
   have key : ∀ f : PhaseFn, Sm f → YNormSq η (B'.Dab Wt s p.1 p.2 f) < ⊤ →
-      (∀ᵐ X, Integrable fun V => B'.Dab Wt s p.1 p.2 f X V * Dg X V) ∧
-      Integrable fun X => bracket X ^ η * ∫ V, B'.Dab Wt s p.1 p.2 f X V * Dg X V := by
+      (∀ᵐ X, Integrable fun V ↦ B'.Dab Wt s p.1 p.2 f X V * Dg X V) ∧
+      Integrable fun X ↦ bracket X ^ η * ∫ V, B'.Dab Wt s p.1 p.2 f X V * Dg X V := by
     intro f hf hy
     set D := B'.Dab Wt s p.1 p.2 f
-    have hDc : Continuous fun q : Vel 3 × Vel 3 => D q.1 q.2 :=
+    have hDc : Continuous fun q : Vel 3 × Vel 3 ↦ D q.1 q.2 :=
       SpAux.continuous_Dab B' Wt s p.1 p.2 hf
-    have hm : ∀ F : PhaseFn, (Continuous fun q : Vel 3 × Vel 3 => F q.1 q.2) →
-        Measurable fun X => ∫⁻ V, ENNReal.ofReal (F X V ^ 2) := fun F hF =>
+    have hm : ∀ F : PhaseFn, (Continuous fun q : Vel 3 × Vel 3 ↦ F q.1 q.2) →
+        Measurable fun X ↦ ∫⁻ V, ENNReal.ofReal (F X V ^ 2) := fun F hF ↦
       (ENNReal.measurable_ofReal.comp (hF.pow 2).measurable).lintegral_prod_right'
-    have hfinX : ∀ F : PhaseFn, (Continuous fun q : Vel 3 × Vel 3 => F q.1 q.2) →
+    have hfinX : ∀ F : PhaseFn, (Continuous fun q : Vel 3 × Vel 3 ↦ F q.1 q.2) →
         YNormSq η F < ⊤ → ∀ᵐ X, ∫⁻ V, ENNReal.ofReal (F X V ^ 2) < ⊤ := by
       intro F hF hy
       have h := ae_lt_top ((measurable_ofReal_bracket η).mul (hm F hF)) hy.ne
-      refine h.mono fun X hX => ?_
+      refine h.mono fun X hX ↦ ?_
       have hJ : ENNReal.ofReal (bracket X ^ η) ≠ 0 :=
         (ENNReal.ofReal_pos.2 (Real.rpow_pos_of_pos (bracket_pos X) _)).ne'
       exact ENNReal.lt_top_of_mul_ne_top_right hX.ne hJ
@@ -589,18 +589,18 @@ theorem YkInner_add (Wt : SpatialWeight) (B' : Background) (s ν : ℝ) (k : ℕ
       rw [abs_mul]
       nlinarith [sq_nonneg (|D X V| - |Dg X V|), sq_abs (D X V), sq_abs (Dg X V),
         abs_nonneg (D X V), abs_nonneg (Dg X V)]
-    have hmV : ∀ X, Measurable fun V => ENNReal.ofReal (D X V ^ 2) := fun X =>
+    have hmV : ∀ X, Measurable fun V ↦ ENNReal.ofReal (D X V ^ 2) := fun X ↦
       ENNReal.measurable_ofReal.comp ((hDc.pow 2).comp
         (continuous_const.prodMk continuous_id)).measurable
     have hsplit : ∀ X, ∫⁻ V, ‖D X V * Dg X V‖ₑ ≤
-        (∫⁻ V, ENNReal.ofReal (D X V ^ 2)) + ∫⁻ V, ENNReal.ofReal (Dg X V ^ 2) := fun X =>
-      (lintegral_mono fun V => hpt X V).trans (le_of_eq (lintegral_add_left (hmV X) _))
-    have hcV : ∀ X, Continuous fun V => D X V * Dg X V := fun X =>
+        (∫⁻ V, ENNReal.ofReal (D X V ^ 2)) + ∫⁻ V, ENNReal.ofReal (Dg X V ^ 2) := fun X ↦
+      (lintegral_mono fun V ↦ hpt X V).trans (le_of_eq (lintegral_add_left (hmV X) _))
+    have hcV : ∀ X, Continuous fun V ↦ D X V * Dg X V := fun X ↦
       ((hDc.mul hDgc).comp (continuous_const.prodMk continuous_id) : _)
-    refine ⟨((hfinX D hDc hy).and (hfinX Dg hDgc hgD)).mono fun X hX =>
+    refine ⟨((hfinX D hDc hy).and (hfinX Dg hDgc hgD)).mono fun X hX ↦
       ⟨(hcV X).aestronglyMeasurable, (hsplit X).trans_lt (ENNReal.add_lt_top.2 hX)⟩, ?_⟩
     refine ⟨?_, ?_⟩
-    · have hsm : StronglyMeasurable fun X => ∫ V, D X V * Dg X V :=
+    · have hsm : StronglyMeasurable fun X ↦ ∫ V, D X V * Dg X V :=
         (hDc.mul hDgc).stronglyMeasurable.integral_prod_right'
       exact ((contDiff_bracket_rpow η).continuous.aestronglyMeasurable).mul
         hsm.aestronglyMeasurable
@@ -608,20 +608,20 @@ theorem YkInner_add (Wt : SpatialWeight) (B' : Background) (s ν : ℝ) (k : ℕ
       calc ∫⁻ X, ‖bracket X ^ η * ∫ V, D X V * Dg X V‖ₑ
           ≤ ∫⁻ X, (ENNReal.ofReal (bracket X ^ η) * (∫⁻ V, ENNReal.ofReal (D X V ^ 2)) +
               ENNReal.ofReal (bracket X ^ η) * ∫⁻ V, ENNReal.ofReal (Dg X V ^ 2)) := by
-            refine lintegral_mono fun X => ?_
+            refine lintegral_mono fun X ↦ ?_
             rw [enorm_mul, Real.enorm_eq_ofReal_abs, abs_of_nonneg (Real.rpow_nonneg
               (bracket_pos X).le _), ← mul_add]
             gcongr
             exact (enorm_integral_le_lintegral_enorm _).trans (hsplit X)
         _ = YNormSq η D + YNormSq η Dg := by
             unfold YNormSq
-            exact lintegral_add_left (f := fun X => ENNReal.ofReal (bracket X ^ η) *
+            exact lintegral_add_left (f := fun X ↦ ENNReal.ofReal (bracket X ^ η) *
               ∫⁻ V, ENNReal.ofReal (D X V ^ 2)) ((measurable_ofReal_bracket η).mul (hm D hDc)) _
         _ < ⊤ := ENNReal.add_lt_top.2 ⟨hy, hgD⟩
   obtain ⟨a₁, i₁⟩ := key f₁ h₁ (y₁ p hp)
   obtain ⟨a₂, i₂⟩ := key f₂ h₂ (y₂ p hp)
   rw [← integral_add i₁ i₂]
-  refine integral_congr_ae ((a₁.and a₂).mono fun X hX => ?_)
+  refine integral_congr_ae ((a₁.and a₂).mono fun X hX ↦ ?_)
   simp only [hadd, add_mul]
   rw [integral_add hX.1 hX.2, mul_add]
 
@@ -632,24 +632,24 @@ namespace PairSplit
 open PhaseCalc
 
 theorem YNormSq_const_mul (η c : ℝ) (u : PhaseFn) :
-    YNormSq η (fun X V => c * u X V) = ENNReal.ofReal (c ^ 2) * YNormSq η u := by
+    YNormSq η (fun X V ↦ c * u X V) = ENNReal.ofReal (c ^ 2) * YNormSq η u := by
   unfold YNormSq
   rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  refine lintegral_congr fun X => ?_
+  refine lintegral_congr fun X ↦ ?_
   have h : ∫⁻ V, ENNReal.ofReal ((c * u X V) ^ 2) =
       ENNReal.ofReal (c ^ 2) * ∫⁻ V, ENNReal.ofReal (u X V ^ 2) := by
     rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    refine lintegral_congr fun V => ?_
+    refine lintegral_congr fun V ↦ ?_
     rw [← ENNReal.ofReal_mul (sq_nonneg c), mul_pow]
   simp only [h]
   ring
 
 theorem YkInner_const_mul_ps (Wt : SpatialWeight) (B' : Background) (s ν : ℝ) (k : ℕ) (η : ℝ)
     {f : PhaseFn} (hf : Sm f) (c : ℝ) (g : PhaseFn) :
-    B'.YkInner Wt s ν k η (fun X V => c * f X V) g = c * B'.YkInner Wt s ν k η f g := by
+    B'.YkInner Wt s ν k η (fun X V ↦ c * f X V) g = c * B'.YkInner Wt s ν k η f g := by
   unfold YkInner
   rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun p _ => ?_
+  refine Finset.sum_congr rfl fun p _ ↦ ?_
   simp only [B'.Dab_const_mul_ml Wt s hf c, mul_assoc, integral_const_mul]
   have key : ∀ (F : Vel 3 → ℝ) (y : ℝ), c * (y * ∫ X, F X) = ∫ X, y * (c * F X) := by
     intro F y; rw [integral_const_mul, integral_const_mul]; ring
@@ -664,19 +664,19 @@ theorem Lmic_pairing_split_of_linColl (B : Background) (Q : CollisionOperator)
     (hs : 0 < s) (ε₀ ν : ℝ) (k : ℕ) (hLS : Sm (B.linColl Q s (g s)))
     (hLY : ∀ p ∈ miPairs k, YNormSq η (B.Dab Wt s p.1 p.2 (B.linColl Q s (g s))) < ⊤) :
     B.YkInner Wt s ν k η
-        (fun X V => deriv (fun τ => g τ X V) s - B.Lmic Q ε₀ s (g s) X V) (g s) =
-      B.YkInner Wt s ν k η (fun X V => deriv (fun τ => g τ X V) s + B.transport (g s) X V +
+        (fun X V ↦ deriv (fun τ ↦ g τ X V) s - B.Lmic Q ε₀ s (g s) X V) (g s) =
+      B.YkInner Wt s ν k η (fun X V ↦ deriv (fun τ ↦ g τ X V) s + B.transport (g s) X V +
           (B.dM s X V - 3 / 2 * B.cv) * g s X V) (g s) -
         (B.eps Q ε₀ s)⁻¹ * B.YkInner Wt s ν k η (B.linColl Q s (g s)) (g s) -
         B.YkInner Wt s ν k η (B.projMacro s (freeTransport (g s))) (g s) +
         B.YkInner Wt s ν k η
-          (B.projMacro s fun X V => B.dMtilde s X V * g s X V) (g s) := by
+          (B.projMacro s fun X V ↦ B.dMtilde s X V * g s X V) (g s) := by
   have hgs := hg.isPhaseRegular s
-  set A : PhaseFn := fun X V => deriv (fun τ => g τ X V) s + B.transport (g s) X V +
+  set A : PhaseFn := fun X V ↦ deriv (fun τ ↦ g τ X V) s + B.transport (g s) X V +
     (B.dM s X V - 3 / 2 * B.cv) * g s X V with hA
   set L := B.linColl Q s (g s)
   set P1 := B.projMacro s (freeTransport (g s))
-  set P2 := B.projMacro s fun X V => B.dMtilde s X V * g s X V
+  set P2 := B.projMacro s fun X V ↦ B.dMtilde s X V * g s X V
   set e := (B.eps Q ε₀ s)⁻¹
   have hFT := isPhaseRegular_freeTransport hgs
   have hDT := isPhaseRegular_dMtilde_mul B Wt hgs hs.le
@@ -685,32 +685,32 @@ theorem Lmic_pairing_split_of_linColl (B : Background) (Q : CollisionOperator)
     Landau.Implosion.PMReg.isPhaseRegular_projMacro' hFT B hs.le
   have r2 : IsPhaseRegular η P2 :=
     Landau.Implosion.PMReg.isPhaseRegular_projMacro' hDT B hs.le
-  have rR : IsPhaseRegular η (fun X V => A X V + (P2 X V + (-1) * P1 X V)) :=
+  have rR : IsPhaseRegular η (fun X V ↦ A X V + (P2 X V + (-1) * P1 X V)) :=
     isPhaseRegular_add rA (isPhaseRegular_add r2 (isPhaseRegular_const_mul r1 _))
   have yfin : ∀ {f : PhaseFn}, IsPhaseRegular η f → ∀ p ∈ miPairs k,
-      YNormSq η (B.Dab Wt s p.1 p.2 f) < ⊤ := fun hf p _ =>
+      YNormSq η (B.Dab Wt s p.1 p.2 f) < ⊤ := fun hf p _ ↦
     YNormSq_lt_top_ml (B.isPhaseRegular_Dab Wt hf hs.le p.1 p.2)
-  have hLc : ∀ p ∈ miPairs k, YNormSq η (B.Dab Wt s p.1 p.2 (fun X V => (-e) * L X V)) < ⊤ := by
+  have hLc : ∀ p ∈ miPairs k, YNormSq η (B.Dab Wt s p.1 p.2 (fun X V ↦ (-e) * L X V)) < ⊤ := by
     intro p hp
-    have e1 : B.Dab Wt s p.1 p.2 (fun X V => (-e) * L X V) =
-        fun X V => (-e) * B.Dab Wt s p.1 p.2 L X V := by
+    have e1 : B.Dab Wt s p.1 p.2 (fun X V ↦ (-e) * L X V) =
+        fun X V ↦ (-e) * B.Dab Wt s p.1 p.2 L X V := by
       funext X V; exact B.Dab_const_mul_ml Wt s hLS _ p.1 p.2 X V
     rw [e1, YNormSq_const_mul]
     exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (hLY p hp)
   -- the pointwise decomposition
-  have hpt : (fun X V => deriv (fun τ => g τ X V) s - B.Lmic Q ε₀ s (g s) X V) =
-      fun X V => (A X V + (P2 X V + (-1) * P1 X V)) + (-e) * L X V := by
+  have hpt : (fun X V ↦ deriv (fun τ ↦ g τ X V) s - B.Lmic Q ε₀ s (g s) X V) =
+      fun X V ↦ (A X V + (P2 X V + (-1) * P1 X V)) + (-e) * L X V := by
     funext X V
     simp only [Background.Lmic, hA, P1, P2, L, e]
     rw [projMacro_sub B hFT hDT s X V]
     ring
-  have hRS : Sm (fun X V => A X V + (P2 X V + (-1) * P1 X V)) := rR.1
+  have hRS : Sm (fun X V ↦ A X V + (P2 X V + (-1) * P1 X V)) := rR.1
   have hAS : Sm A := rA.1
   have h2S : Sm P2 := r2.1
-  have h21S : Sm (fun X V => P2 X V + (-1) * P1 X V) :=
+  have h21S : Sm (fun X V ↦ P2 X V + (-1) * P1 X V) :=
     (isPhaseRegular_add r2 (isPhaseRegular_const_mul r1 _)).1
-  have hLS' : Sm (fun X V => (-e) * L X V) := ContDiff.mul contDiff_const hLS
-  have hPS : Sm (fun X V => (-1) * P1 X V) := ContDiff.mul contDiff_const r1.1
+  have hLS' : Sm (fun X V ↦ (-e) * L X V) := ContDiff.mul contDiff_const hLS
+  have hPS : Sm (fun X V ↦ (-1) * P1 X V) := ContDiff.mul contDiff_const r1.1
   rw [hpt, CrossAux.YkInner_add Wt B s ν k hRS hLS' hgs hs.le (yfin rR) hLc,
     CrossAux.YkInner_add Wt B s ν k hAS h21S hgs
       hs.le (yfin rA) (yfin (isPhaseRegular_add r2 (isPhaseRegular_const_mul r1 _))),

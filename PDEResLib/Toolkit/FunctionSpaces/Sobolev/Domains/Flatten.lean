@@ -128,26 +128,26 @@ theorem image_shearAlong_setOf (P : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → 
 /-- The shear maps the region above the graph onto the half-space `{c < ℓ}`. -/
 theorem image_shearAlong_setOf_lt :
     shearAlong ℓ hv g c '' {x | g (kerProjAlong ℓ hv x) < ℓ x} = {z | c < ℓ z} := by
-  simpa only [sub_pos] using image_shearAlong_setOf ℓ hv (g := g) (c := c) fun _ s => 0 < s
+  simpa only [sub_pos] using image_shearAlong_setOf ℓ hv (g := g) (c := c) fun _ s ↦ 0 < s
 
 /-- The shear maps the closed region above the graph onto the closed half-space `{c ≤ ℓ}`. -/
 theorem image_shearAlong_setOf_le :
     shearAlong ℓ hv g c '' {x | g (kerProjAlong ℓ hv x) ≤ ℓ x} = {z | c ≤ ℓ z} := by
-  simpa only [sub_nonneg] using image_shearAlong_setOf ℓ hv (g := g) (c := c) fun _ s => 0 ≤ s
+  simpa only [sub_nonneg] using image_shearAlong_setOf ℓ hv (g := g) (c := c) fun _ s ↦ 0 ≤ s
 
 /-- The shear maps the graph onto the hyperplane `{ℓ = c}`. -/
 theorem image_shearAlong_setOf_eq :
     shearAlong ℓ hv g c '' {x | ℓ x = g (kerProjAlong ℓ hv x)} = {z | ℓ z = c} := by
-  simpa only [sub_eq_zero] using image_shearAlong_setOf ℓ hv (g := g) (c := c) fun _ s => s = 0
+  simpa only [sub_eq_zero] using image_shearAlong_setOf ℓ hv (g := g) (c := c) fun _ s ↦ s = 0
 
 /-- The shear is continuous for continuous `g`. -/
 theorem continuous_shearAlong (hg : Continuous g) : Continuous (shearAlong ℓ hv g c) := by
-  change Continuous fun x => x - (g (kerProjAlong ℓ hv x) - c) • v
+  change Continuous fun x ↦ x - (g (kerProjAlong ℓ hv x) - c) • v
   fun_prop
 
 /-- The inverse shear is continuous for continuous `g`. -/
 theorem continuous_shearAlong_symm (hg : Continuous g) : Continuous (shearAlong ℓ hv g c).symm := by
-  change Continuous fun x => x + (g (kerProjAlong ℓ hv x) - c) • v
+  change Continuous fun x ↦ x + (g (kerProjAlong ℓ hv x) - c) • v
   fun_prop
 
 /-- The shear as a homeomorphism, for continuous `g`. -/
@@ -169,7 +169,7 @@ theorem coe_shearAlongHomeomorph_symm (hg : Continuous g) :
 /-- The shear is Lipschitz with constant `1 + ‖v‖ L ‖π‖` for an `L`-Lipschitz `g`. -/
 theorem lipschitzWith_shearAlong {L : ℝ≥0} (hg : LipschitzWith L g) :
     LipschitzWith (1 + ‖v‖₊ * L * ‖kerProjAlong ℓ hv‖₊) (shearAlong ℓ hv g c) := by
-  refine LipschitzWith.of_dist_le_mul fun x y => ?_
+  refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
   have hxy : shearAlong ℓ hv g c x - shearAlong ℓ hv g c y =
       (x - y) - (g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv y)) • v := by
     simp only [shearAlong_apply]; module
@@ -184,7 +184,7 @@ theorem lipschitzWith_shearAlong {L : ℝ≥0} (hg : LipschitzWith L g) :
 /-- The inverse shear is Lipschitz with constant `1 + ‖v‖ L ‖π‖` for an `L`-Lipschitz `g`. -/
 theorem lipschitzWith_shearAlong_symm {L : ℝ≥0} (hg : LipschitzWith L g) :
     LipschitzWith (1 + ‖v‖₊ * L * ‖kerProjAlong ℓ hv‖₊) (shearAlong ℓ hv g c).symm := by
-  refine LipschitzWith.of_dist_le_mul fun x y => ?_
+  refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
   have hxy : (shearAlong ℓ hv g c).symm x - (shearAlong ℓ hv g c).symm y =
       (x - y) + (g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv y)) • v := by
     simp only [shearAlong_symm_apply]; module
@@ -230,10 +230,10 @@ omit [SecondCountableTopology E] in
 /-- **The shear preserves Haar measure** for measurable `g`. -/
 theorem measurePreserving_shearAlong [FiniteDimensional ℝ E] (μ : Measure E) [μ.IsAddHaarMeasure]
     (hg : Measurable g) : MeasurePreserving (shearAlong ℓ hv g c) μ μ := by
-  have h := measurePreserving_fiberwise hv μ (φ := fun y t => t - (g y - c))
-    (by change Measurable fun p : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) × ℝ => p.2 - (g p.1 - c)
+  have h := measurePreserving_fiberwise hv μ (φ := fun y t ↦ t - (g y - c))
+    (by change Measurable fun p : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) × ℝ ↦ p.2 - (g p.1 - c)
         fun_prop)
-    (fun y => (measurePreserving_sub_right volume (g y - c)).map_eq)
+    (fun y ↦ (measurePreserving_sub_right volume (g y - c)).map_eq)
   convert h using 1
   ext x
   simp only [shearAlong_apply, coe_kerProjAlong]
@@ -258,8 +258,8 @@ variable (ℓ) (hv : ℓ v = 1) (g : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) →
 /-- The **reflection** `x ↦ x + (2 * (g (π x) - ℓ x)) • v` across the graph `{ℓ x = g (π x)}`
 along `v`, an involution. In graph coordinates it is `(y, t) ↦ (y, 2 g y - t)`. -/
 noncomputable def reflectAlong : E ≃ E :=
-  Function.Involutive.toPerm (fun x => x + (2 * (g (kerProjAlong ℓ hv x) - ℓ x)) • v)
-    fun x => by simp [hv]; module
+  Function.Involutive.toPerm (fun x ↦ x + (2 * (g (kerProjAlong ℓ hv x) - ℓ x)) • v)
+    fun x ↦ by simp [hv]; module
 
 /-- The reflection is `x ↦ x + (2 * (g (π x) - ℓ x)) • v`. -/
 theorem reflectAlong_apply (x : E) :
@@ -330,7 +330,7 @@ theorem image_reflectAlong_setOf_gt :
 
 /-- The reflection is continuous for continuous `g`. -/
 theorem continuous_reflectAlong (hg : Continuous g) : Continuous (reflectAlong ℓ hv g) := by
-  change Continuous fun x => x + (2 * (g (kerProjAlong ℓ hv x) - ℓ x)) • v
+  change Continuous fun x ↦ x + (2 * (g (kerProjAlong ℓ hv x) - ℓ x)) • v
   fun_prop
 
 /-- The reflection is measurable for measurable `g`. -/
@@ -344,10 +344,10 @@ theorem measurable_reflectAlong [MeasurableSpace E] [BorelSpace E] [SecondCounta
 theorem measurePreserving_reflectAlong [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E]
     (μ : Measure E) [μ.IsAddHaarMeasure] (hg : Measurable g) :
     MeasurePreserving (reflectAlong ℓ hv g) μ μ := by
-  have h := measurePreserving_fiberwise hv μ (φ := fun y t => 2 * g y - t)
-    (by change Measurable fun p : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) × ℝ => 2 * g p.1 - p.2
+  have h := measurePreserving_fiberwise hv μ (φ := fun y t ↦ 2 * g y - t)
+    (by change Measurable fun p : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) × ℝ ↦ 2 * g p.1 - p.2
         fun_prop)
-    (fun y => (Measure.measurePreserving_sub_left volume (2 * g y)).map_eq)
+    (fun y ↦ (Measure.measurePreserving_sub_left volume (2 * g y)).map_eq)
   convert h using 1
   ext x
   simp only [reflectAlong_apply, coe_kerProjAlong]
@@ -363,7 +363,7 @@ private theorem norm_coe_kerProjAlong_add_smul_le (x : E) (t : ℝ) :
 theorem lipschitzWith_reflectAlong {L : ℝ≥0} (hg : LipschitzWith L g) :
     LipschitzWith (‖kerProjAlong ℓ hv‖₊ + ‖v‖₊ * (‖ℓ‖₊ + 2 * L * ‖kerProjAlong ℓ hv‖₊))
       (reflectAlong ℓ hv g) := by
-  refine LipschitzWith.of_dist_le_mul fun x y => ?_
+  refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
   set d := g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv y)
   have hxy : reflectAlong ℓ hv g x - reflectAlong ℓ hv g y =
       (kerProjAlong ℓ hv (x - y) : E) + (2 * d - ℓ (x - y)) • v := by

@@ -161,16 +161,16 @@ theorem lintegral_mul_sq_le {K G : V → ℝ≥0∞} (hK : Measurable K) (hG : M
   have hpq : (2 : ℝ).HolderConjugate 2 := by
     rw [Real.holderConjugate_iff]; norm_num
   have h := ENNReal.lintegral_mul_le_Lp_mul_Lq (volume : Measure V) hpq
-    (f := fun ζ => K ζ ^ (1 / 2 : ℝ)) (g := fun ζ => K ζ ^ (1 / 2 : ℝ) * G ζ)
+    (f := fun ζ ↦ K ζ ^ (1 / 2 : ℝ)) (g := fun ζ ↦ K ζ ^ (1 / 2 : ℝ) * G ζ)
     (hK.pow_const _).aemeasurable ((hK.pow_const _).mul hG).aemeasurable
-  have h1 : ∀ ζ, ((fun ζ => K ζ ^ (1 / 2 : ℝ)) * fun ζ => K ζ ^ (1 / 2 : ℝ) * G ζ) ζ =
-      K ζ * G ζ := fun ζ => by
+  have h1 : ∀ ζ, ((fun ζ ↦ K ζ ^ (1 / 2 : ℝ)) * fun ζ ↦ K ζ ^ (1 / 2 : ℝ) * G ζ) ζ =
+      K ζ * G ζ := fun ζ ↦ by
     simp only [Pi.mul_apply]
     rw [← mul_assoc, ← ENNReal.rpow_add_of_nonneg (1 / 2 : ℝ) (1 / 2 : ℝ) (by norm_num) (by norm_num)]
     norm_num
-  have h2 : ∀ ζ, (K ζ ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = K ζ := fun ζ => by
+  have h2 : ∀ ζ, (K ζ ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = K ζ := fun ζ ↦ by
     rw [← ENNReal.rpow_mul]; norm_num
-  have h3 : ∀ ζ, (K ζ ^ (1 / 2 : ℝ) * G ζ) ^ (2 : ℝ) = K ζ * G ζ ^ (2 : ℝ) := fun ζ => by
+  have h3 : ∀ ζ, (K ζ ^ (1 / 2 : ℝ) * G ζ) ^ (2 : ℝ) = K ζ * G ζ ^ (2 : ℝ) := fun ζ ↦ by
     rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), h2]
   simp only [h1, h2, h3] at h
   calc (∫⁻ ζ, K ζ * G ζ) ^ (2 : ℝ)
@@ -184,23 +184,23 @@ theorem lintegral_mul_sq_le {K G : V → ℝ≥0∞} (hK : Measurable K) (hG : M
 `K, F : V → ℝ≥0∞`, `∫ (∫ K(ζ) F(ξ−ζ) dζ)² dξ ≤ (∫ K)² ∫ F²`. -/
 theorem lintegral_convolution_sq_le {K F : V → ℝ≥0∞} (hK : Measurable K) (hF : Measurable F) :
     ∫⁻ ξ, (∫⁻ ζ, K ζ * F (ξ - ζ)) ^ (2 : ℝ) ≤ (∫⁻ ζ, K ζ) ^ (2 : ℝ) * ∫⁻ η, F η ^ (2 : ℝ) := by
-  have hG : Measurable fun p : V × V => K p.2 * F (p.1 - p.2) ^ (2 : ℝ) :=
+  have hG : Measurable fun p : V × V ↦ K p.2 * F (p.1 - p.2) ^ (2 : ℝ) :=
     (hK.comp measurable_snd).mul ((hF.comp (measurable_fst.sub measurable_snd)).pow_const _)
   calc ∫⁻ ξ, (∫⁻ ζ, K ζ * F (ξ - ζ)) ^ (2 : ℝ)
       ≤ ∫⁻ ξ, (∫⁻ ζ, K ζ) * ∫⁻ ζ, K ζ * F (ξ - ζ) ^ (2 : ℝ) :=
-        lintegral_mono fun ξ => lintegral_mul_sq_le hK (hF.comp (measurable_const.sub measurable_id))
+        lintegral_mono fun ξ ↦ lintegral_mul_sq_le hK (hF.comp (measurable_const.sub measurable_id))
     _ = (∫⁻ ζ, K ζ) * ∫⁻ ξ, ∫⁻ ζ, K ζ * F (ξ - ζ) ^ (2 : ℝ) :=
         lintegral_const_mul _ hG.lintegral_prod_right'
     _ = (∫⁻ ζ, K ζ) * ∫⁻ ζ, ∫⁻ ξ, K ζ * F (ξ - ζ) ^ (2 : ℝ) := by
         rw [lintegral_lintegral_swap hG.aemeasurable]
     _ = (∫⁻ ζ, K ζ) * ∫⁻ ζ, K ζ * ∫⁻ η, F η ^ (2 : ℝ) := by
         congr 1
-        refine lintegral_congr fun ζ => ?_
-        have hm : Measurable fun ξ => F (ξ - ζ) ^ (2 : ℝ) :=
+        refine lintegral_congr fun ζ ↦ ?_
+        have hm : Measurable fun ξ ↦ F (ξ - ζ) ^ (2 : ℝ) :=
           (hF.comp (measurable_id.sub measurable_const)).pow_const _
         rw [lintegral_const_mul _ hm]
         congr 1
-        exact lintegral_sub_right_eq_self (fun η => F η ^ (2 : ℝ)) ζ
+        exact lintegral_sub_right_eq_self (fun η ↦ F η ^ (2 : ℝ)) ζ
     _ = (∫⁻ ζ, K ζ) ^ (2 : ℝ) * ∫⁻ η, F η ^ (2 : ℝ) := by
         rw [lintegral_mul_const _ hK, ENNReal.rpow_two, sq, mul_assoc]
 
@@ -208,15 +208,15 @@ theorem lintegral_convolution_sq_le {K F : V → ℝ≥0∞} (hK : Measurable K)
 
 /-- For `q ∈ L¹` and a Schwartz function `f`, `𝓕((𝓕⁻ q) · f)(ξ) = ∫ q(ζ) 𝓕f(ξ − ζ) dζ`. -/
 theorem fourier_mul_eq_convolution {q : V → ℂ} (hq : Integrable q) (f : 𝓢(V, ℂ)) (ξ : V) :
-    𝓕 (fun x => 𝓕⁻ q x * f x) ξ = ∫ ζ, q ζ * 𝓕 (f : V → ℂ) (ξ - ζ) := by
+    𝓕 (fun x ↦ 𝓕⁻ q x * f x) ξ = ∫ ζ, q ζ * 𝓕 (f : V → ℂ) (ξ - ζ) := by
   -- the double integrand
-  set F : V → V → ℂ := fun x ζ =>
+  set F : V → V → ℂ := fun x ζ ↦
     Complex.exp (↑(-2 * Real.pi * ⟪x, ξ⟫) * Complex.I) *
       (Complex.exp (↑(2 * Real.pi * ⟪ζ, x⟫) * Complex.I) * q ζ * f x) with hF
   have hFint : Integrable (Function.uncurry F) (volume.prod volume) := by
-    have hmaj : Integrable (fun p : V × V => ‖(f : V → ℂ) p.1‖ * ‖q p.2‖) (volume.prod volume) :=
+    have hmaj : Integrable (fun p : V × V ↦ ‖(f : V → ℂ) p.1‖ * ‖q p.2‖) (volume.prod volume) :=
       Integrable.mul_prod (f.integrable (μ := volume)).norm hq.norm
-    refine hmaj.mono' ?_ (Filter.Eventually.of_forall fun ⟨x, ζ⟩ => ?_)
+    refine hmaj.mono' ?_ (Filter.Eventually.of_forall fun ⟨x, ζ⟩ ↦ ?_)
     · apply AEStronglyMeasurable.mul
       · exact (Continuous.aestronglyMeasurable (by fun_prop))
       · apply AEStronglyMeasurable.mul
@@ -227,10 +227,10 @@ theorem fourier_mul_eq_convolution {q : V → ℂ} (hq : Integrable q) (f : 𝓢
     · simp only [Function.uncurry_apply_pair, hF, norm_mul, Complex.norm_exp_ofReal_mul_I,
         one_mul]
       exact le_of_eq (mul_comm _ _)
-  calc 𝓕 (fun x => 𝓕⁻ q x * f x) ξ
+  calc 𝓕 (fun x ↦ 𝓕⁻ q x * f x) ξ
       = ∫ x, ∫ ζ, F x ζ := by
         rw [Real.fourier_eq']
-        refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+        refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
         simp only [hF, Real.fourierInv_eq', smul_eq_mul]
         rw [← integral_mul_const, ← integral_const_mul]
     _ = ∫ ζ, ∫ x, F x ζ := integral_integral_swap hFint
@@ -253,8 +253,8 @@ theorem fourier_mul_eq_convolution {q : V → ℂ} (hq : Integrable q) (f : 𝓢
 /-- `lintegral_convolution_sq_le` for an a.e.-measurable kernel `K`. -/
 theorem lintegral_convolution_sq_le' {K F : V → ℝ≥0∞} (hK : AEMeasurable K) (hF : Measurable F) :
     ∫⁻ ξ, (∫⁻ ζ, K ζ * F (ξ - ζ)) ^ (2 : ℝ) ≤ (∫⁻ ζ, K ζ) ^ (2 : ℝ) * ∫⁻ η, F η ^ (2 : ℝ) := by
-  have h1 : ∀ ξ, ∫⁻ ζ, K ζ * F (ξ - ζ) = ∫⁻ ζ, hK.mk K ζ * F (ξ - ζ) := fun ξ =>
-    lintegral_congr_ae (hK.ae_eq_mk.mono fun ζ h => by simp only [h])
+  have h1 : ∀ ξ, ∫⁻ ζ, K ζ * F (ξ - ζ) = ∫⁻ ζ, hK.mk K ζ * F (ξ - ζ) := fun ξ ↦
+    lintegral_congr_ae (hK.ae_eq_mk.mono fun ζ h ↦ by simp only [h])
   have h2 : ∫⁻ ζ, K ζ = ∫⁻ ζ, hK.mk K ζ := lintegral_congr_ae hK.ae_eq_mk
   simp_rw [h1, h2]
   exact lintegral_convolution_sq_le hK.measurable_mk hF
@@ -278,7 +278,7 @@ theorem tendsto_fourierInv_cocompact (q : V → ℂ) : Tendsto (𝓕⁻ q) (coco
 for `φ = 𝓕⁻ q` (here `⟨ξ⟩ˢ = weight (s/2) ξ`). -/
 theorem weight_mul_enorm_fourier_mul_le {q : V → ℂ} (hq : Integrable q) (f : 𝓢(V, ℂ)) (s : ℝ)
     (ξ : V) :
-    SchwartzHs.weight (s / 2) ξ * ‖𝓕 (fun x => 𝓕⁻ q x * f x) ξ‖ₑ ≤
+    SchwartzHs.weight (s / 2) ξ * ‖𝓕 (fun x ↦ 𝓕⁻ q x * f x) ξ‖ₑ ≤
       ENNReal.ofReal (2 ^ (|s| / 2)) *
         ∫⁻ ζ, (SchwartzHs.weight (|s| / 2) ζ * ‖q ζ‖ₑ) *
           (SchwartzHs.weight (s / 2) (ξ - ζ) * ‖𝓕 (f : V → ℂ) (ξ - ζ)‖ₑ) := by
@@ -292,7 +292,7 @@ theorem weight_mul_enorm_fourier_mul_le {q : V → ℂ} (hq : Integrable q) (f :
     _ ≤ ∫⁻ ζ, ENNReal.ofReal (2 ^ (|s| / 2)) *
           ((SchwartzHs.weight (|s| / 2) ζ * ‖q ζ‖ₑ) *
             (SchwartzHs.weight (s / 2) (ξ - ζ) * ‖𝓕 (f : V → ℂ) (ξ - ζ)‖ₑ)) := by
-        refine lintegral_mono fun ζ => ?_
+        refine lintegral_mono fun ζ ↦ ?_
         have h := weight_half_le ξ (ξ - ζ) s
         rw [_root_.sub_sub_cancel] at h
         calc SchwartzHs.weight (s / 2) ξ * (‖q ζ‖ₑ * ‖𝓕 (f : V → ℂ) (ξ - ζ)‖ₑ)
@@ -306,20 +306,20 @@ theorem weight_mul_enorm_fourier_mul_le {q : V → ℂ} (hq : Integrable q) (f :
 `∫ (1 + |ζ|²)^{a/2} |q(ζ)| dζ < ∞`, then for `|s| ≤ a` and every Schwartz `f`,
 `‖φ f‖²_{Hˢ} ≤ (2^{|s|/2} ∫ ⟨ζ⟩^a |q(ζ)| dζ)² ‖f‖²_{Hˢ}`. -/
 theorem hsENormSqFn_mul_le {a s : ℝ} (hs : |s| ≤ a) {q : V → ℂ} (hq : Integrable q)
-    (hqa : Integrable fun ζ => (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) (f : 𝓢(V, ℂ)) :
-    hsENormSqFn s (fun x => 𝓕⁻ q x * f x) ≤
+    (hqa : Integrable fun ζ ↦ (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) (f : 𝓢(V, ℂ)) :
+    hsENormSqFn s (fun x ↦ 𝓕⁻ q x * f x) ≤
       ENNReal.ofReal (2 ^ (|s| / 2) * ∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) ^ (2 : ℝ) *
         SchwartzHs.hsENormSq s f := by
-  set K : V → ℝ≥0∞ := fun ζ => SchwartzHs.weight (|s| / 2) ζ * ‖q ζ‖ₑ with hK
-  set F : V → ℝ≥0∞ := fun η => SchwartzHs.weight (s / 2) η * ‖𝓕 (f : V → ℂ) η‖ₑ with hF
+  set K : V → ℝ≥0∞ := fun ζ ↦ SchwartzHs.weight (|s| / 2) ζ * ‖q ζ‖ₑ with hK
+  set F : V → ℝ≥0∞ := fun η ↦ SchwartzHs.weight (s / 2) η * ‖𝓕 (f : V → ℂ) η‖ₑ with hF
   have hKm : AEMeasurable K := (measurable_weight _).aemeasurable.mul hq.aemeasurable.enorm
   have hFm : Measurable F :=
     (measurable_weight _).mul ((𝓕 f).continuous.measurable.enorm)
   -- the `L¹` norm of the kernel
   have hKint : ∫⁻ ζ, K ζ ≤ ENNReal.ofReal (∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) := by
     rw [ofReal_integral_eq_lintegral_ofReal hqa
-      (Filter.Eventually.of_forall fun ζ => by positivity)]
-    refine lintegral_mono fun ζ => ?_
+      (Filter.Eventually.of_forall fun ζ ↦ by positivity)]
+    refine lintegral_mono fun ζ ↦ ?_
     rw [ENNReal.ofReal_mul (by positivity), ofReal_norm]
     apply mul_le_mul_left
     calc SchwartzHs.weight (|s| / 2) ζ ≤ SchwartzHs.weight (a / 2) ζ :=
@@ -328,19 +328,19 @@ theorem hsENormSqFn_mul_le {a s : ℝ} (hs : |s| ≤ a) {q : V → ℂ} (hq : In
           unfold SchwartzHs.weight
           rw [ENNReal.ofReal_rpow_of_pos (by positivity)]
   -- pointwise squared bound
-  have hpt : ∀ ξ, SchwartzHs.weight s ξ * ‖𝓕 (fun x => 𝓕⁻ q x * f x) ξ‖ₑ ^ (2 : ℝ) ≤
-      ENNReal.ofReal (2 ^ (|s| / 2)) ^ (2 : ℝ) * (∫⁻ ζ, K ζ * F (ξ - ζ)) ^ (2 : ℝ) := fun ξ => by
+  have hpt : ∀ ξ, SchwartzHs.weight s ξ * ‖𝓕 (fun x ↦ 𝓕⁻ q x * f x) ξ‖ₑ ^ (2 : ℝ) ≤
+      ENNReal.ofReal (2 ^ (|s| / 2)) ^ (2 : ℝ) * (∫⁻ ζ, K ζ * F (ξ - ζ)) ^ (2 : ℝ) := fun ξ ↦ by
     rw [← weight_sq, ← ENNReal.mul_rpow_of_nonneg _ _ (by norm_num),
       ← ENNReal.mul_rpow_of_nonneg _ _ (by norm_num)]
     exact ENNReal.rpow_le_rpow (weight_mul_enorm_fourier_mul_le hq f s ξ) (by norm_num)
   -- `∫ F² = ‖f‖²_{Hˢ}`
   have hF2 : ∫⁻ η, F η ^ (2 : ℝ) = SchwartzHs.hsENormSq s f := by
     unfold SchwartzHs.hsENormSq
-    refine lintegral_congr fun η => ?_
+    refine lintegral_congr fun η ↦ ?_
     simp only [hF, fourierTransformCLM_apply, fourier_coe]
     rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), weight_sq]
-  calc hsENormSqFn s (fun x => 𝓕⁻ q x * f x)
-      = ∫⁻ ξ, SchwartzHs.weight s ξ * ‖𝓕 (fun x => 𝓕⁻ q x * f x) ξ‖ₑ ^ (2 : ℝ) := rfl
+  calc hsENormSqFn s (fun x ↦ 𝓕⁻ q x * f x)
+      = ∫⁻ ξ, SchwartzHs.weight s ξ * ‖𝓕 (fun x ↦ 𝓕⁻ q x * f x) ξ‖ₑ ^ (2 : ℝ) := rfl
     _ ≤ ∫⁻ ξ, ENNReal.ofReal (2 ^ (|s| / 2)) ^ (2 : ℝ) * (∫⁻ ζ, K ζ * F (ξ - ζ)) ^ (2 : ℝ) :=
         lintegral_mono hpt
     _ = ENNReal.ofReal (2 ^ (|s| / 2)) ^ (2 : ℝ) * ∫⁻ ξ, (∫⁻ ζ, K ζ * F (ξ - ζ)) ^ (2 : ℝ) :=
@@ -360,12 +360,12 @@ theorem hsENormSqFn_mul_le {a s : ℝ} (hs : |s| ≤ a) {q : V → ℂ} (hq : In
 /-- **Multiplication by `φ = 𝓕⁻ q` is bounded on `Hˢ`, `|s| ≤ a`** (Schwartz level):
 `‖φ f‖_{Hˢ} ≤ 2^{|s|/2} (∫ (1 + |ζ|²)^{a/2} |q(ζ)| dζ) ‖f‖_{Hˢ}` for every Schwartz `f`. -/
 theorem hsENormFn_mul_le {a s : ℝ} (hs : |s| ≤ a) {q : V → ℂ} (hq : Integrable q)
-    (hqa : Integrable fun ζ => (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) (f : 𝓢(V, ℂ)) :
-    hsENormFn s (fun x => 𝓕⁻ q x * f x) ≤
+    (hqa : Integrable fun ζ ↦ (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) (f : 𝓢(V, ℂ)) :
+    hsENormFn s (fun x ↦ 𝓕⁻ q x * f x) ≤
       ENNReal.ofReal (2 ^ (|s| / 2) * ∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) *
         SchwartzHs.hsENorm s f := by
   unfold hsENormFn SchwartzHs.hsENorm
-  calc hsENormSqFn s (fun x => 𝓕⁻ q x * f x) ^ (1 / 2 : ℝ)
+  calc hsENormSqFn s (fun x ↦ 𝓕⁻ q x * f x) ^ (1 / 2 : ℝ)
       ≤ (ENNReal.ofReal (2 ^ (|s| / 2) * ∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) ^ (2 : ℝ) *
           SchwartzHs.hsENormSq s f) ^ (1 / 2 : ℝ) :=
         ENNReal.rpow_le_rpow (hsENormSqFn_mul_le hs hq hqa f) (by norm_num)
@@ -378,13 +378,13 @@ theorem hsENormFn_mul_le {a s : ℝ} (hs : |s| ≤ a) {q : V → ℂ} (hq : Inte
 /-- A Schwartz function has finite weighted `L¹` norm `∫ (1 + |ζ|²)^{a/2} |g(ζ)| dζ` for every
 `a ≥ 0`. -/
 theorem integrable_weight_mul_schwartz {a : ℝ} (ha : 0 ≤ a) (g : 𝓢(V, ℂ)) :
-    Integrable fun ζ => (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖g ζ‖ := by
+    Integrable fun ζ ↦ (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖g ζ‖ := by
   set n : ℕ := ⌈a / 2⌉₊ with hn
-  have hmaj : Integrable fun ζ : V => (2 : ℝ) ^ n * (‖ζ‖ ^ 0 * ‖g ζ‖ + ‖ζ‖ ^ (2 * n) * ‖g ζ‖) :=
+  have hmaj : Integrable fun ζ : V ↦ (2 : ℝ) ^ n * (‖ζ‖ ^ 0 * ‖g ζ‖ + ‖ζ‖ ^ (2 * n) * ‖g ζ‖) :=
     ((g.integrable_pow_mul volume 0).add (g.integrable_pow_mul volume (2 * n))).const_mul _
-  refine hmaj.mono' ?_ (Filter.Eventually.of_forall fun ζ => ?_)
+  refine hmaj.mono' ?_ (Filter.Eventually.of_forall fun ζ ↦ ?_)
   · exact ((((continuous_const.add (continuous_norm.pow 2)).rpow_const
-      (fun ζ => Or.inr (by linarith))).mul g.continuous.norm)).aestronglyMeasurable
+      (fun ζ ↦ Or.inr (by linarith))).mul g.continuous.norm)).aestronglyMeasurable
   · rw [Real.norm_of_nonneg (by positivity)]
     have ht : 0 ≤ ‖ζ‖ ^ 2 := by positivity
     have h1 : (1 + ‖ζ‖ ^ 2) ^ (a / 2) ≤ (1 + ‖ζ‖ ^ 2) ^ (n : ℝ) :=
@@ -413,10 +413,10 @@ theorem schwartz_eq_fourierInv_fourier (φ : 𝓢(V, ℂ)) :
 `φ ∈ 𝓢`, `s ∈ ℝ` and every Schwartz `f`,
 `‖φ f‖_{Hˢ} ≤ 2^{|s|/2} (∫ (1 + |ζ|²)^{|s|/2} |𝓕φ(ζ)| dζ) ‖f‖_{Hˢ}`. -/
 theorem hsENormFn_mul_le_of_schwartz (φ : 𝓢(V, ℂ)) (s : ℝ) (f : 𝓢(V, ℂ)) :
-    hsENormFn s (fun x => φ x * f x) ≤
+    hsENormFn s (fun x ↦ φ x * f x) ≤
       ENNReal.ofReal (2 ^ (|s| / 2) * ∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (|s| / 2) * ‖𝓕 (φ : V → ℂ) ζ‖) *
         SchwartzHs.hsENorm s f := by
-  have hφ : (fun x => φ x * f x) = fun x => 𝓕⁻ (𝓕 (φ : V → ℂ)) x * f x := by
+  have hφ : (fun x ↦ φ x * f x) = fun x ↦ 𝓕⁻ (𝓕 (φ : V → ℂ)) x * f x := by
     rw [← schwartz_eq_fourierInv_fourier]
   rw [hφ]
   exact hsENormFn_mul_le le_rfl (𝓕 φ).integrable (integrable_weight_mul_schwartz (abs_nonneg s) (𝓕 φ)) f

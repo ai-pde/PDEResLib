@@ -74,7 +74,7 @@ variable {E : Type*} [NormedAddCommGroup E]
 def bracketWeight (ℓ : ℝ) (v : E) : ℂ := (((1 + ‖v‖ ^ 2) ^ (ℓ / 2) : ℝ) : ℂ)
 
 theorem bracketWeight_def (ℓ : ℝ) :
-    (bracketWeight ℓ : E → ℂ) = fun v => (((1 + ‖v‖ ^ 2) ^ (ℓ / 2) : ℝ) : ℂ) :=
+    (bracketWeight ℓ : E → ℂ) = fun v ↦ (((1 + ‖v‖ ^ 2) ^ (ℓ / 2) : ℝ) : ℂ) :=
   rfl
 
 theorem bracketWeight_eq (ℓ : ℝ) (v : E) : bracketWeight ℓ v = ((bracket v ^ ℓ : ℝ) : ℂ) := by
@@ -90,7 +90,7 @@ theorem bracketWeight_mul_bracketWeight (ℓ ℓ' : ℝ) :
     ← Real.rpow_add (bracket_pos v)]
 
 @[simp]
-theorem bracketWeight_zero : (bracketWeight 0 : E → ℂ) = fun _ => 1 := by
+theorem bracketWeight_zero : (bracketWeight 0 : E → ℂ) = fun _ ↦ 1 := by
   funext v
   simp [bracketWeight]
 
@@ -274,7 +274,7 @@ instance instAddCommGroup : AddCommGroup (WeightedBesselPotentialSpace E F m ℓ
 instance instModule : Module ℂ (WeightedBesselPotentialSpace E F m ℓ p) :=
   fast_instance%
     ({ WeightedBesselPotentialSpace.equiv E F m ℓ p with
-      map_add' := fun _ _ => rfl } : _ ≃+ _).module ℂ
+      map_add' := fun _ _ ↦ rfl } : _ ≃+ _).module ℂ
 
 /-- The tempered distribution underlying an element of `H^{m,p}_ℓ`. -/
 def toDistribution (u : WeightedBesselPotentialSpace E F m ℓ p) : 𝓢'(E, F) :=
@@ -282,7 +282,7 @@ def toDistribution (u : WeightedBesselPotentialSpace E F m ℓ p) : 𝓢'(E, F) 
 
 theorem toDistribution_injective :
     Function.Injective
-      (toDistribution : WeightedBesselPotentialSpace E F m ℓ p → 𝓢'(E, F)) := fun u v h => by
+      (toDistribution : WeightedBesselPotentialSpace E F m ℓ p → 𝓢'(E, F)) := fun u v h ↦ by
   cases u; cases v
   exact congrArg toWeightedBesselPotentialSpace (Subtype.ext h)
 
@@ -548,7 +548,7 @@ theorem norm_inclusion_apply_le {m' : ℝ} (h : m ≤ m')
     ((toBesselₗᵢ E F' m' ℓ 2).norm_map u)
 
 theorem norm_inclusion_le {m' : ℝ} (h : m ≤ m') : ‖inclusion F' (E := E) (ℓ := ℓ) h‖ ≤ 1 :=
-  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun u => by
+  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun u ↦ by
     rw [one_mul]
     exact norm_inclusion_apply_le h u
 
@@ -619,11 +619,11 @@ theorem dualPairing_ofSchwartz (f g : 𝓢(E, F')) :
       (𝓕 (SchwartzMap.fourierMultiplierCLM F' (bracketWeight (-m))
         (SchwartzMap.smulLeftCLM F' (bracketWeight (-ℓ)) g)) ξ) =
       inner ℂ (𝓕 (SchwartzMap.smulLeftCLM F' (bracketWeight ℓ) f) ξ)
-        (𝓕 (SchwartzMap.smulLeftCLM F' (bracketWeight (-ℓ)) g) ξ) := fun ξ => by
+        (𝓕 (SchwartzMap.smulLeftCLM F' (bracketWeight (-ℓ)) g) ξ) := fun ξ ↦ by
     rw [fourier_fourierMultiplierCLM_bracketWeight, fourier_fourierMultiplierCLM_bracketWeight,
       inner_bracketWeight_smul_bracketWeight_neg_smul]
-  have e : ∀ s : ℝ, (fun ξ : E => (((1 + ‖ξ‖ ^ 2) ^ (s / 2) : ℝ) : ℂ)) = bracketWeight s :=
-    fun s => rfl
+  have e : ∀ s : ℝ, (fun ξ : E ↦ (((1 + ‖ξ‖ ^ 2) ^ (s / 2) : ℝ) : ℂ)) = bracketWeight s :=
+    fun s ↦ rfl
   simp only [e]
   rw [integral_congr_ae (Filter.Eventually.of_forall h1),
     SchwartzMap.integral_inner_fourier_fourier]

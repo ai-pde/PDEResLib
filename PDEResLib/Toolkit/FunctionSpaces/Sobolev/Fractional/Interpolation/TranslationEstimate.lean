@@ -130,16 +130,16 @@ private theorem lintegral_sub_comp_add_rpow_le_aux (hp1 : 1 ≤ p) (hp : p ≠ �
   set q := p.toReal with hq_def
   have hq0 : 0 < q := zero_lt_one.trans_le hq1
   set e := n + s * q with he_def
-  set K : E → E → ℝ≥0∞ := fun x y => ‖g x - g y‖ₑ ^ q / ‖x - y‖ₑ ^ e with hK_def
+  set K : E → E → ℝ≥0∞ := fun x y ↦ ‖g x - g y‖ₑ ^ q / ‖x - y‖ₑ ^ e with hK_def
   have hKm : ∀ {φ ψ : E × E → E}, Measurable φ → Measurable ψ →
-      Measurable fun z => K (φ z) (ψ z) := fun hφ hψ =>
+      Measurable fun z ↦ K (φ z) (ψ z) := fun hφ hψ ↦
     (((hg.comp_measurable hφ).sub (hg.comp_measurable hψ)).enorm.pow_const _).div
       ((hφ.sub hψ).enorm.pow_const _)
   have hK₁ : ∀ {φ ψ : E → E}, Measurable φ → Measurable ψ →
-      Measurable fun z => K (φ z) (ψ z) := fun hφ hψ =>
+      Measurable fun z ↦ K (φ z) (ψ z) := fun hφ hψ ↦
     (((hg.comp_measurable hφ).sub (hg.comp_measurable hψ)).enorm.pow_const _).div
       ((hφ.sub hψ).enorm.pow_const _)
-  have hKs : ∀ x y, K x y = K y x := fun x y => by
+  have hKs : ∀ x y, K x y = K y x := fun x y ↦ by
     simp only [hK_def, enorm_sub_rev (g x), enorm_sub_rev x]
   have hT : fracDiffENorm μ Ω p s g ^ q = ∫⁻ x in Ω, ∫⁻ y in Ω, K x y ∂μ ∂μ :=
     fracDiffENorm_rpow_eq_lintegral hp0 hp hg.aestronglyMeasurable
@@ -148,8 +148,8 @@ private theorem lintegral_sub_comp_add_rpow_le_aux (hp1 : 1 ≤ p) (hp : p ≠ �
   have hct : c ≠ ⊤ := ENNReal.mul_ne_top
     (ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top)
     (ENNReal.rpow_ne_top_of_nonneg he ENNReal.ofReal_ne_top)
-  set I₁ : E → ℝ≥0∞ := fun x => ∫⁻ ζ in B, K (x + h) (x + ζ) ∂μ
-  set I₂ : E → ℝ≥0∞ := fun x => ∫⁻ ζ in B, K (x + ζ) x ∂μ
+  set I₁ : E → ℝ≥0∞ := fun x ↦ ∫⁻ ζ in B, K (x + h) (x + ζ) ∂μ
+  set I₂ : E → ℝ≥0∞ := fun x ↦ ∫⁻ ζ in B, K (x + ζ) x ∂μ
   have hI₁m : Measurable I₁ :=
     (hKm (measurable_fst.add_const h) (measurable_fst.add measurable_snd)).lintegral_prod_right'
   have hI₂m : Measurable I₂ :=
@@ -157,9 +157,9 @@ private theorem lintegral_sub_comp_add_rpow_le_aux (hp1 : 1 ≤ p) (hp : p ≠ �
   -- the pointwise bound, by averaging over `ζ ∈ B`
   have hpt : ∀ x ∈ A, ‖g (x + h) - g x‖ₑ ^ q ≤ (μ B)⁻¹ * (c * (I₁ x + I₂ x)) := by
     intro x _
-    have hm : Measurable fun ζ => K (x + h) (x + ζ) :=
+    have hm : Measurable fun ζ ↦ K (x + h) (x + ζ) :=
       hK₁ measurable_const (measurable_const.add measurable_id)
-    have hm' : Measurable fun ζ => K (x + ζ) x :=
+    have hm' : Measurable fun ζ ↦ K (x + ζ) x :=
       hK₁ (measurable_const.add measurable_id) measurable_const
     calc ‖g (x + h) - g x‖ₑ ^ q = (μ B)⁻¹ * (μ B * ‖g (x + h) - g x‖ₑ ^ q) :=
           (ENNReal.inv_mul_cancel_left hB0 hBt).symm
@@ -167,7 +167,7 @@ private theorem lintegral_sub_comp_add_rpow_le_aux (hp1 : 1 ≤ p) (hp : p ≠ �
           gcongr (μ B)⁻¹ * ?_
           rw [mul_comm, ← setLIntegral_const, ← lintegral_add_left hm,
             ← lintegral_const_mul' _ _ hct]
-          refine setLIntegral_mono ((hm.add hm').const_mul c) fun ζ hζ => ?_
+          refine setLIntegral_mono ((hm.add hm').const_mul c) fun ζ hζ ↦ ?_
           calc ‖g (x + h) - g x‖ₑ ^ q
               ≤ (‖g (x + h) - g (x + ζ)‖ₑ + ‖g (x + ζ) - g x‖ₑ) ^ q := by
                 gcongr
@@ -185,17 +185,17 @@ private theorem lintegral_sub_comp_add_rpow_le_aux (hp1 : 1 ≤ p) (hp : p ≠ �
             _ = c * (K (x + h) (x + ζ) + K (x + ζ) x) := by rw [hc_def]; ring
   -- the two double integrals are bounded by `T`
   have hI₁ : ∫⁻ x in A, I₁ x ∂μ ≤ T := by
-    have hm : Measurable fun x => ∫⁻ y in Ω, K (x + h) y ∂μ :=
+    have hm : Measurable fun x ↦ ∫⁻ y in Ω, K (x + h) y ∂μ :=
       (hKm (measurable_fst.add_const h) measurable_snd).lintegral_prod_right'
     calc ∫⁻ x in A, I₁ x ∂μ ≤ ∫⁻ x in A, ∫⁻ y in Ω, K (x + h) y ∂μ ∂μ :=
-          setLIntegral_mono hm fun x hx =>
+          setLIntegral_mono hm fun x hx ↦
             setLIntegral_comp_add_left_le (K (x + h)) x (hball x hx)
-      _ ≤ T := setLIntegral_comp_add_right_le (fun x => ∫⁻ y in Ω, K x y ∂μ) h hAh
+      _ ≤ T := setLIntegral_comp_add_right_le (fun x ↦ ∫⁻ y in Ω, K x y ∂μ) h hAh
   have hI₂ : ∫⁻ x in A, I₂ x ∂μ ≤ T := by
-    have hm : Measurable fun x => ∫⁻ y in Ω, K x y ∂μ :=
+    have hm : Measurable fun x ↦ ∫⁻ y in Ω, K x y ∂μ :=
       (hKm measurable_fst measurable_snd).lintegral_prod_right'
     calc ∫⁻ x in A, I₂ x ∂μ ≤ ∫⁻ x in A, ∫⁻ y in Ω, K x y ∂μ ∂μ :=
-          setLIntegral_mono hm fun x hx => by
+          setLIntegral_mono hm fun x hx ↦ by
             simp only [I₂, hKs _ x]
             exact setLIntegral_comp_add_left_le (K x) x (hball x hx)
       _ ≤ T := lintegral_mono_set hAΩ
@@ -289,12 +289,12 @@ theorem lintegral_sub_comp_add_rpow_le_of_midpoint_ball_subset (hp1 : 1 ≤ p) (
     rw [sub_eq_iff_eq_add, ← add_smul]; norm_num
   have hmain := lintegral_sub_comp_add_rpow_le_of_closedBall_subset (μ := μ) hp1 hp he hg
     (half_pos ht) hAΩ hAh (R := ‖h‖)
-    (fun ζ hζ => by
+    (fun ζ hζ ↦ by
       rw [mem_closedBall, dist_eq_norm] at hζ
       calc ‖ζ‖ = ‖(ζ - (2 : ℝ)⁻¹ • h) + (2 : ℝ)⁻¹ • h‖ := by rw [sub_add_cancel]
         _ ≤ ‖h‖ / 2 + ‖h‖ / 2 := (norm_add_le _ _).trans (add_le_add hζ hhalf.le)
         _ = ‖h‖ := by ring)
-    (fun ζ hζ => by
+    (fun ζ hζ ↦ by
       rw [mem_closedBall, dist_eq_norm, ← norm_neg, neg_sub] at hζ
       calc ‖h - ζ‖ = ‖(h - (2 : ℝ)⁻¹ • h) + ((2 : ℝ)⁻¹ • h - ζ)‖ := by
             rw [sub_add_sub_cancel]
@@ -332,7 +332,7 @@ omit [NormedSpace ℝ E] in
 /-- A translation estimate with ball room persists for a larger size `M'`. -/
 theorem HasBallTranslationEstimate.mono {μ : Measure E} {U : Set E} {g : E → G} {p : ℝ≥0∞}
     {θ L : ℝ} {M M' : ℝ≥0∞} (hg : HasBallTranslationEstimate μ U g p θ L M) (hM : M ≤ M') :
-    HasBallTranslationEstimate μ U g p θ L M' := fun B h c r hB hr hBU hBh hball hc hh =>
+    HasBallTranslationEstimate μ U g p θ L M' := fun B h c r hB hr hBU hBh hball hc hh ↦
   (hg B h c r hB hr hBU hBh hball hc hh).trans (by gcongr)
 
 variable [FiniteDimensional ℝ E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
@@ -353,15 +353,15 @@ theorem hasBallTranslationEstimate_fracDiffENorm (hp1 : 1 ≤ p) (hp : p ≠ ⊤
   intro B h c r _ hr hBU hBh hball hc hh
   have hq0 : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hp1).ne' hp
   have hL : 0 ≤ L := nonneg_of_mul_nonneg_left ((norm_nonneg c).trans hc) hr
-  have hζ : ∀ ζ ∈ closedBall c r, ‖ζ‖ ≤ (L + 1) * r := fun ζ hζ => by
+  have hζ : ∀ ζ ∈ closedBall c r, ‖ζ‖ ≤ (L + 1) * r := fun ζ hζ ↦ by
     rw [mem_closedBall, dist_eq_norm] at hζ
     calc ‖ζ‖ = ‖(ζ - c) + c‖ := by rw [sub_add_cancel]
       _ ≤ r + L * r := (norm_add_le _ _).trans (add_le_add hζ hc)
       _ = (L + 1) * r := by ring
   have hmain := lintegral_sub_comp_add_rpow_le_of_closedBall_subset (μ := μ) hp1 hp he hg hr hBU
     hBh (R := (2 * L + 1) * r)
-    (fun ζ hζ' => (hζ ζ hζ').trans (by nlinarith))
-    (fun ζ hζ' => (norm_sub_le _ _).trans (by nlinarith [hζ ζ hζ'])) hball
+    (fun ζ hζ' ↦ (hζ ζ hζ').trans (by nlinarith))
+    (fun ζ hζ' ↦ (norm_sub_le _ _).trans (by nlinarith [hζ ζ hζ'])) hball
   refine hmain.trans_eq ?_
   rw [Measure.addHaar_closedBall μ _ hr.le, mul_assoc (2 ^ p.toReal),
     ofReal_mul_rpow_mul_inv (by linarith) hr _ he, ENNReal.mul_rpow_of_nonneg _ _ hq0.le,
@@ -379,23 +379,23 @@ theorem eLpNorm_sub_comp_add_le_interp {Ω A : Set E} {g : E → G}
     (hg : AEStronglyMeasurable g (μ.restrict Ω)) (hAΩ : A ⊆ Ω) {h : E}
     (hAh : ∀ x ∈ A, x + h ∈ Ω) {q q₂ : ℝ≥0∞} (hp0 : p ≠ 0) (hq₂ : 1 ≤ q₂) {l : ℝ} (hl0 : 0 ≤ l)
     (hl1 : l ≤ 1) (hrel : q⁻¹ = ENNReal.ofReal (1 - l) * p⁻¹ + ENNReal.ofReal l * q₂⁻¹) :
-    eLpNorm (fun x => g (x + h) - g x) q (μ.restrict A) ≤
-      eLpNorm (fun x => g (x + h) - g x) p (μ.restrict A) ^ (1 - l) *
+    eLpNorm (fun x ↦ g (x + h) - g x) q (μ.restrict A) ≤
+      eLpNorm (fun x ↦ g (x + h) - g x) p (μ.restrict A) ^ (1 - l) *
         (2 * eLpNorm g q₂ (μ.restrict Ω)) ^ l := by
   set g₀ := hg.mk g
   have hm := hg.stronglyMeasurable_mk
   have hgA : AEStronglyMeasurable g (μ.restrict A) :=
     (hg.mono_measure (Measure.restrict_mono hAΩ le_rfl))
-  have hghA : AEStronglyMeasurable (fun x => g (x + h)) (μ.restrict A) :=
-    ⟨fun x => g₀ (x + h), hm.comp_measurable (measurable_add_const h),
+  have hghA : AEStronglyMeasurable (fun x ↦ g (x + h)) (μ.restrict A) :=
+    ⟨fun x ↦ g₀ (x + h), hm.comp_measurable (measurable_add_const h),
       ae_eq_comp_add_right_restrict hg.ae_eq_mk hAh⟩
   have hI := Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow (hghA.sub hgA) hp0
     (zero_lt_one.trans_le hq₂).ne' (sub_nonneg.2 hl1) (sub_le_self _ hl0)
     (by rwa [sub_sub_cancel])
   rw [sub_sub_cancel] at hI
   refine hI.trans (mul_le_mul_of_nonneg_left (ENNReal.rpow_le_rpow ?_ hl0) zero_le)
-  calc eLpNorm (fun x => g (x + h) - g x) q₂ (μ.restrict A)
-      ≤ eLpNorm (fun x => g (x + h)) q₂ (μ.restrict A) + eLpNorm g q₂ (μ.restrict A) :=
+  calc eLpNorm (fun x ↦ g (x + h) - g x) q₂ (μ.restrict A)
+      ≤ eLpNorm (fun x ↦ g (x + h)) q₂ (μ.restrict A) + eLpNorm g q₂ (μ.restrict A) :=
         eLpNorm_sub_le hq₂
     _ ≤ eLpNorm g q₂ (μ.restrict Ω) + eLpNorm g q₂ (μ.restrict Ω) :=
         add_le_add (eLpNorm_comp_add_right_restrict_le g hAh q₂)
@@ -420,20 +420,20 @@ theorem HasBallTranslationEstimate.interp {U : Set E} {g : E → G} {M N : ℝ�
   have hl1' : 0 ≤ 1 - l := sub_nonneg.2 hl1
   have hgB : AEStronglyMeasurable g (μ.restrict B) :=
     hg.mono_measure (Measure.restrict_mono hBU le_rfl)
-  have hghB : AEStronglyMeasurable (fun x => g (x + h)) (μ.restrict B) :=
-    ⟨fun x => hg.mk g (x + h), hg.stronglyMeasurable_mk.comp_measurable (measurable_add_const h),
+  have hghB : AEStronglyMeasurable (fun x ↦ g (x + h)) (μ.restrict B) :=
+    ⟨fun x ↦ hg.mk g (x + h), hg.stronglyMeasurable_mk.comp_measurable (measurable_add_const h),
       ae_eq_comp_add_right_restrict hg.ae_eq_mk hBh⟩
-  have hm : AEStronglyMeasurable (fun x => g (x + h) - g x) (μ.restrict B) := hghB.sub hgB
-  have h₁ : eLpNorm (fun x => g (x + h) - g x) p (μ.restrict B) ≤
+  have hm : AEStronglyMeasurable (fun x ↦ g (x + h) - g x) (μ.restrict B) := hghB.sub hgB
+  have h₁ : eLpNorm (fun x ↦ g (x + h) - g x) p (μ.restrict B) ≤
       ENNReal.ofReal (r ^ θ) * M := by
     have h₀ := hG B h c r hB hr hBU hBh hball hc hh
     rw [← eLpNorm_rpow_toReal_eq_lintegral hp0 hp (by fun_prop)] at h₀
     rwa [← ENNReal.rpow_le_rpow_iff hp', ENNReal.mul_rpow_of_nonneg _ _ hp'.le,
       ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg hr.le θ) hp'.le, ← Real.rpow_mul hr.le]
-  have hmain : eLpNorm (fun x => g (x + h) - g x) q (μ.restrict B) ≤
+  have hmain : eLpNorm (fun x ↦ g (x + h) - g x) q (μ.restrict B) ≤
       ENNReal.ofReal (r ^ (θ * (1 - l))) * (M ^ (1 - l) * (2 * N) ^ l) := by
     refine (eLpNorm_sub_comp_add_le_interp hg hBU hBh hp0 hq₂ hl0 hl1 hrel).trans ?_
-    calc eLpNorm (fun x => g (x + h) - g x) p (μ.restrict B) ^ (1 - l) *
+    calc eLpNorm (fun x ↦ g (x + h) - g x) p (μ.restrict B) ^ (1 - l) *
           (2 * eLpNorm g q₂ (μ.restrict U)) ^ l
         ≤ (ENNReal.ofReal (r ^ θ) * M) ^ (1 - l) * (2 * N) ^ l := by gcongr
       _ = _ := by
@@ -456,7 +456,7 @@ theorem HasBallTranslationEstimate.congr_ae {E : Type*} [NormedAddCommGroup E] [
     [μ.IsAddHaarMeasure] {G : Type*} [NormedAddCommGroup G] {p : ℝ≥0∞} {τ : ℝ} {U : Set E}
     {g g' : E → G} {L : ℝ} {M : ℝ≥0∞}
     (hT : HasBallTranslationEstimate μ U g p τ L M) (hgg' : g =ᵐ[μ.restrict U] g') :
-    HasBallTranslationEstimate μ U g' p τ L M := fun B k c r hB hr hBU hBk hball hc hk => by
+    HasBallTranslationEstimate μ U g' p τ L M := fun B k c r hB hr hBU hBk hball hc hk ↦ by
   refine le_trans (le_of_eq (lintegral_congr_ae ?_)) (hT B k c r hB hr hBU hBk hball hc hk)
   filter_upwards [ae_eq_comp_add_right_restrict hgg'.symm hBk,
     ae_restrict_of_ae_restrict_of_subset hBU hgg'.symm] with z h₁ h₂
@@ -479,11 +479,11 @@ theorem MemWkp.eLpNorm_sub_comp_add_le_interp (hf : MemWkp μ Ω p 1 f) (hp1 : 1
     (hp : p ≠ ⊤) {A : Set E} {h : E} (hA : ∀ x ∈ A, ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ Ω)
     {q q₂ : ℝ≥0∞} (hq₂ : 1 ≤ q₂) {l : ℝ} (hl0 : 0 ≤ l) (hl1 : l ≤ 1)
     (hrel : q⁻¹ = ENNReal.ofReal (1 - l) * p⁻¹ + ENNReal.ofReal l * q₂⁻¹) :
-    eLpNorm (fun x => f (x + h) - f x) q (μ.restrict A) ≤
+    eLpNorm (fun x ↦ f (x + h) - f x) q (μ.restrict A) ≤
       (‖h‖ₑ * eLpNorm (weakFDeriv μ Ω f) p (μ.restrict Ω)) ^ (1 - l) *
         (2 * eLpNorm f q₂ (μ.restrict Ω)) ^ l := by
-  have hAΩ : A ⊆ Ω := fun x hx => by simpa using hA x hx 0 ⟨le_rfl, zero_le_one⟩
-  have hAh : ∀ x ∈ A, x + h ∈ Ω := fun x hx => by simpa using hA x hx 1 ⟨zero_le_one, le_rfl⟩
+  have hAΩ : A ⊆ Ω := fun x hx ↦ by simpa using hA x hx 0 ⟨le_rfl, zero_le_one⟩
+  have hAh : ∀ x ∈ A, x + h ∈ Ω := fun x hx ↦ by simpa using hA x hx 1 ⟨zero_le_one, le_rfl⟩
   refine (PDEResLib.eLpNorm_sub_comp_add_le_interp hf.aestronglyMeasurable hAΩ hAh
     (zero_lt_one.trans_le hp1).ne' hq₂ hl0 hl1 hrel).trans ?_
   gcongr

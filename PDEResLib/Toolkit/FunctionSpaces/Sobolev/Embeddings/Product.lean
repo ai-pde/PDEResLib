@@ -42,7 +42,7 @@ private theorem MemWkp.memLp_sobolevConjugate_two {G : Type*} [NormedAddCommGrou
 `u • Dv + Du ⊗ v` (`PDEResLib.MemWkp.weakFDeriv_smul`). -/
 theorem MemWkp.smul_of_memWkp_two (hn : 3 ≤ finrank ℝ E) {u : E → ℝ} {v : E → F}
     (hu : MemWkp μ ⊤ 2 1 u) (hv : MemWkp μ ⊤ 2 1 v) :
-    MemWkp μ ⊤ (sobolevConjugate (finrank ℝ E) 1) 1 (fun x => u x • v x) := by
+    MemWkp μ ⊤ (sobolevConjugate (finrank ℝ E) 1) 1 (fun x ↦ u x • v x) := by
   set n := finrank ℝ E
   have hn1 : (1 : ℝ≥0) < n := by exact_mod_cast (by omega : 1 < n)
   have hn2 : (2 : ℝ≥0) < n := by exact_mod_cast (by omega : 2 < n)

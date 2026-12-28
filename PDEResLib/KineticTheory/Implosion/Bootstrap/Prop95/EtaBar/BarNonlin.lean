@@ -38,23 +38,23 @@ theorem bar_micro_split_bs {B : Background} (Q : CollisionOperator) (Wt : Spatia
     {B' : Background} (hB : B.Sibling B') {ε₀ s : ℝ} (hs : 0 ≤ s) (ν : ℝ) (k : ℕ) {η : ℝ}
     (hη : η ≤ etaBar B.r) {Fm : ℝ → PhaseFn} (hg : IsPhaseRegular η (Fm s)) {W : MacroField}
     (hW : IsMacroRegular η W)
-    (hder : ∀ X V, HasDerivAt (fun τ => Fm τ X V)
+    (hder : ∀ X V, HasDerivAt (fun τ ↦ Fm τ X V)
       (B'.Lmic Q ε₀ s (Fm s) X V - B'.macroForcing s (B'.FM s W) X V +
-        (B'.eps Q ε₀ s)⁻¹ * B'.nonlinColl Q s (fun Y U => Fm s Y U + B'.FM s W Y U)
-          (fun Y U => Fm s Y U + B'.FM s W Y U) X V - B'.errorForcing s X V) s)
+        (B'.eps Q ε₀ s)⁻¹ * B'.nonlinColl Q s (fun Y U ↦ Fm s Y U + B'.FM s W Y U)
+          (fun Y U ↦ Fm s Y U + B'.FM s W Y U) X V - B'.errorForcing s X V) s)
     (hN : YLin B' Wt s η (B'.nonlinColl Q s (Fm s) (Fm s)) ∧
       YLin B' Wt s η (B'.nonlinColl Q s (Fm s) (B'.FM s W)) ∧
       YLin B' Wt s η (B'.nonlinColl Q s (B'.FM s W) (Fm s)) ∧
       YLin B' Wt s η (B'.nonlinColl Q s (B'.FM s W) (B'.FM s W)))
-    (hexp : ∀ X V, B'.nonlinColl Q s (fun Y U => Fm s Y U + B'.FM s W Y U)
-        (fun Y U => Fm s Y U + B'.FM s W Y U) X V =
+    (hexp : ∀ X V, B'.nonlinColl Q s (fun Y U ↦ Fm s Y U + B'.FM s W Y U)
+        (fun Y U ↦ Fm s Y U + B'.FM s W Y U) X V =
       B'.nonlinColl Q s (Fm s) (Fm s) X V + (B'.nonlinColl Q s (Fm s) (B'.FM s W) X V +
         (B'.nonlinColl Q s (B'.FM s W) (Fm s) X V +
           B'.nonlinColl Q s (B'.FM s W) (B'.FM s W) X V))) :
     B'.YkInner Wt s ν k η
-        (fun X V => deriv (fun τ => Fm τ X V) s - B'.Lmic Q ε₀ s (Fm s) X V) (Fm s) =
+        (fun X V ↦ deriv (fun τ ↦ Fm τ X V) s - B'.Lmic Q ε₀ s (Fm s) X V) (Fm s) =
       -B'.YkInner Wt s ν k η (B'.projMicro s (freeTransport (B'.FM s W))) (Fm s) -
-        B'.YkInner Wt s ν k η (B'.projMicro s fun X V =>
+        B'.YkInner Wt s ν k η (B'.projMicro s fun X V ↦
           (2 * B'.dM s X V + B'.dMtilde s X V) * B'.FM s W X V) (Fm s) +
         (B'.eps Q ε₀ s)⁻¹ * (B'.YkInner Wt s ν k η (B'.nonlinColl Q s (Fm s) (Fm s)) (Fm s) +
           B'.YkInner Wt s ν k η (B'.nonlinColl Q s (Fm s) (B'.FM s W)) (Fm s) +
@@ -63,7 +63,7 @@ theorem bar_micro_split_bs {B : Background} (Q : CollisionOperator) (Wt : Spatia
         B'.YkInner Wt s ν k η (B'.errorForcing s) (Fm s) := by
   obtain ⟨s1, s2, y1, y2, hmf⟩ := CrossAux.macroForcing_pieces_bs B' Wt hs hW
   set f₁ := B'.projMicro s (freeTransport (B'.FM s W))
-  set f₂ := B'.projMicro s fun X V => (2 * B'.dM s X V + B'.dMtilde s X V) * B'.FM s W X V
+  set f₂ := B'.projMicro s fun X V ↦ (2 * B'.dM s X V + B'.dMtilde s X V) * B'.FM s W X V
   set N₁ := B'.nonlinColl Q s (Fm s) (Fm s)
   set N₂ := B'.nonlinColl Q s (Fm s) (B'.FM s W)
   set N₃ := B'.nonlinColl Q s (B'.FM s W) (Fm s)
@@ -74,20 +74,20 @@ theorem bar_micro_split_bs {B : Background} (Q : CollisionOperator) (Wt : Spatia
   have hf₁ : YLin B' Wt s η f₁ := ⟨s1, y1⟩
   have hf₂ : YLin B' Wt s η f₂ := ⟨s2, y2⟩
   have he : YLin B' Wt s η e :=
-    ⟨B'.sm_errorForcing_ml s, fun a b => B.yfin_errorForcing_bs Wt hη a b B' hB s hs⟩
+    ⟨B'.sm_errorForcing_ml s, fun a b ↦ B.yfin_errorForcing_bs Wt hη a b B' hB s hs⟩
   -- the first argument
-  set NS : PhaseFn := fun X V => N₁ X V + (N₂ X V + (N₃ X V + N₄ X V))
+  set NS : PhaseFn := fun X V ↦ N₁ X V + (N₂ X V + (N₃ X V + N₄ X V))
   have hNS : YLin B' Wt s η NS := h1.add (h2.add (h3.add h4))
-  set A : PhaseFn := fun X V => (-1) * f₁ X V
-  set Bf : PhaseFn := fun X V => (-1) * f₂ X V
-  set C : PhaseFn := fun X V => c * NS X V
-  set D : PhaseFn := fun X V => (-1) * e X V
+  set A : PhaseFn := fun X V ↦ (-1) * f₁ X V
+  set Bf : PhaseFn := fun X V ↦ (-1) * f₂ X V
+  set C : PhaseFn := fun X V ↦ c * NS X V
+  set D : PhaseFn := fun X V ↦ (-1) * e X V
   have hA : YLin B' Wt s η A := hf₁.const_mul _
   have hBf : YLin B' Wt s η Bf := hf₂.const_mul _
   have hC : YLin B' Wt s η C := hNS.const_mul _
   have hD : YLin B' Wt s η D := he.const_mul _
-  have hfun : (fun X V => deriv (fun τ => Fm τ X V) s - B'.Lmic Q ε₀ s (Fm s) X V) =
-      fun X V => A X V + (Bf X V + (C X V + D X V)) := by
+  have hfun : (fun X V ↦ deriv (fun τ ↦ Fm τ X V) s - B'.Lmic Q ε₀ s (Fm s) X V) =
+      fun X V ↦ A X V + (Bf X V + (C X V + D X V)) := by
     funext X V
     rw [(hder X V).deriv, hexp X V, hmf]
     simp only [A, Bf, C, D, NS]
@@ -113,16 +113,16 @@ theorem Background.projMacro_FM_bs (B' : Background) (s : ℝ) (W : MacroField) 
 /-- **Bilinear expansion of `N(f + g, f + g)`** when the slices `M₁^{1/2}f(X, ·)`,
 `M₁^{1/2}g(X, ·)` are Schwartz (`CollisionOperator.add_left`, `add_right`). -/
 theorem Background.nonlinColl_add_add_bs (B' : Background) (Q : CollisionOperator) (s : ℝ)
-    {f g : PhaseFn} (hf : ∀ X, IsSchwartzFn (fun V => √(B'.M1 s X V) * f X V))
-    (hg : ∀ X, IsSchwartzFn (fun V => √(B'.M1 s X V) * g X V)) (X V : Vel 3) :
-    B'.nonlinColl Q s (fun Y U => f Y U + g Y U) (fun Y U => f Y U + g Y U) X V =
+    {f g : PhaseFn} (hf : ∀ X, IsSchwartzFn (fun V ↦ √(B'.M1 s X V) * f X V))
+    (hg : ∀ X, IsSchwartzFn (fun V ↦ √(B'.M1 s X V) * g X V)) (X V : Vel 3) :
+    B'.nonlinColl Q s (fun Y U ↦ f Y U + g Y U) (fun Y U ↦ f Y U + g Y U) X V =
       B'.nonlinColl Q s f f X V + (B'.nonlinColl Q s f g X V +
         (B'.nonlinColl Q s g f X V + B'.nonlinColl Q s g g X V)) := by
-  set u : Vel 3 → ℝ := fun W => √(B'.M1 s X W) * f X W
-  set v : Vel 3 → ℝ := fun W => √(B'.M1 s X W) * g X W
+  set u : Vel 3 → ℝ := fun W ↦ √(B'.M1 s X W) * f X W
+  set v : Vel 3 → ℝ := fun W ↦ √(B'.M1 s X W) * g X W
   have hu := hf X
   have hv := hg X
-  have e : (fun W => √(B'.M1 s X W) * (f X W + g X W)) = u + v := by
+  have e : (fun W ↦ √(B'.M1 s X W) * (f X W + g X W)) = u + v := by
     funext W; simp only [u, v, Pi.add_apply]; ring
   unfold Background.nonlinColl
   rw [e, Q.add_left hu hv (IsSchwartzFn.add_lb hu hv), Q.add_right hu hu hv,
@@ -136,7 +136,7 @@ theorem Background.nonlinColl_add_add_bs (B' : Background) (Q : CollisionOperato
 of `N(F̃_m + F̃_M, F̃_m + F̃_M)` (`nonlinColl_add_add_bs`). -/
 theorem Background.isSchwartzFn_sqrtM1_mul_of_phaseRegular_bs (B' : Background)
     (Wt : SpatialWeight) {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) {s : ℝ} (hs : 0 ≤ s)
-    (X : Vel 3) : IsSchwartzFn (fun V => √(B'.M1 s X V) * g X V) :=
+    (X : Vel 3) : IsSchwartzFn (fun V ↦ √(B'.M1 s X V) * g X V) :=
   (B'.isSchwartzFamily_sqrtM1_mul Wt hs hg.isSchwartzFamily).isSchwartzFn X
 
 /-- **Finite `Y_η` norms of the weighted derivatives of `N(f, g)`** for phase-regular `f`, `g`
@@ -159,7 +159,7 @@ theorem Background.nonlinColl_ylin_bs {B : Background} (Q : CollisionOperator)
     (Wt : SpatialWeight) {B' : Background} (hB : B.Sibling B') {s : ℝ} (hs : 0 ≤ s)
     {f g : PhaseFn} (hf : IsPhaseRegular (etaBar B.r) f) (hg : IsPhaseRegular (etaBar B.r) g) :
     Background.YLin B' Wt s (etaBar B.r) (B'.nonlinColl Q s f g) :=
-  ⟨B'.contDiff_nonlinColl_of_regular Wt Q hs hf hg, fun a b =>
+  ⟨B'.contDiff_nonlinColl_of_regular Wt Q hs hf hg, fun a b ↦
     Background.yfin_nonlinColl_bs Q Wt hB hs hf hg a b⟩
 
 end KineticTheory.Implosion

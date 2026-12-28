@@ -25,13 +25,13 @@ private theorem support_lowSchwartz_zero_subset_ball {d : ℕ} (χ : Besov.Cutof
   by_contra! h
   apply hy
   have hz : χ.low 0 y = 0 := χ.low_eq_zero (by simpa using h)
-  simpa using congrArg (fun t : ℝ => (t : ℂ)) hz
+  simpa using congrArg (fun t : ℝ ↦ (t : ℂ)) hz
 
-/-- If `-(d : ℝ) < γ`, then `(fun v : Vel d => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v)` is
+/-- If `-(d : ℝ) < γ`, then `(fun v : Vel d ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v)` is
 integrable. -/
 private theorem integrable_low_kineticPower {d : ℕ} [NeZero d] (χ : Besov.Cutoff (Vel d))
     {γ : ℝ} (hγ : -(d : ℝ) < γ) :
-    Integrable (fun v : Vel d => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) :=
+    Integrable (fun v : Vel d ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) :=
   PDEResLib.integrable_norm_rpow_mul_of_support_subset_ball
     (by simpa only [finrank_euclideanSpace_fin] using hγ)
     (χ.lowSchwartz 0).continuous.measurable
@@ -42,13 +42,13 @@ private theorem integrable_low_kineticPower {d : ℕ} [NeZero d] (χ : Besov.Cut
 since the cutoff is compactly supported. -/
 theorem integrable_norm_pow_mul_low_kineticPower {d : ℕ} [NeZero d]
     (χ : Besov.Cutoff (Vel d)) {γ : ℝ} (hγ : -(d : ℝ) < γ) (n : ℕ) :
-    Integrable (fun v : Vel d =>
+    Integrable (fun v : Vel d ↦
       (‖v‖ ^ n : ℝ) • (((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v)) := by
   let F (v : Vel d) : ℂ := ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v
   have hF : Integrable F := integrable_low_kineticPower χ hγ
   refine (hF.norm.const_mul ((2 : ℝ) ^ n)).mono'
     ((measurable_norm.pow_const n).aestronglyMeasurable.smul hF.aestronglyMeasurable)
-    (ae_of_all _ fun z => ?_)
+    (ae_of_all _ fun z ↦ ?_)
   rw [norm_smul, Real.norm_of_nonneg (pow_nonneg (norm_nonneg z) _)]
   by_cases hz : χ.lowSchwartz 0 z = 0
   · have hzero : F z = 0 := mul_eq_zero_of_right _ hz
@@ -66,15 +66,15 @@ private theorem exists_norm_fourier_low_kineticPower_le_on_dilate
     {r : ℝ} (hr : 0 < r) (hm : ∀ ξ, m ξ ≠ 0 → r ≤ ‖ξ‖)
     {γ : ℝ} (hγ : -(d : ℝ) < γ) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ N : ℝ, 0 < N → ∀ ξ, m (N⁻¹ • ξ) ≠ 0 →
-      ‖𝓕 (fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) ξ‖ ≤
+      ‖𝓕 (fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) ξ‖ ≤
         B * N ^ (-(d + γ)) := by
-  let Φ : Vel d → ℂ := fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v
+  let Φ : Vel d → ℂ := fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v
   let β : ℝ := (d : ℝ) + γ
   have hβ : 0 < β := by dsimp [β]; linarith
   obtain ⟨A, hA, hb⟩ := norm_iteratedFDeriv_fourier_low_kineticPower_le χ hγ 0
   let B := A * r ^ (-β)
   have hB : 0 ≤ B := mul_nonneg hA (Real.rpow_nonneg hr.le _)
-  refine ⟨B, hB, fun N hN₀ ξ hx => ?_⟩
+  refine ⟨B, hB, fun N hN₀ ξ hx ↦ ?_⟩
   have hξ := hm _ hx
   rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hN₀.le), ← div_eq_inv_mul] at hξ
   have hs := (le_div_iff₀ hN₀).mp hξ
@@ -97,10 +97,10 @@ theorem exists_norm_fourierInv_dilate_mul_fourier_low_kineticPower_le
     {r : ℝ} (hr : 0 < r) (hm : ∀ ξ, m ξ ≠ 0 → r ≤ ‖ξ‖)
     {γ : ℝ} (hγ : -(d : ℝ) < γ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ N : ℝ, 0 < N → ∀ v : Vel d,
-      let Φ : Vel d → ℂ := fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v
-      ‖𝓕⁻ (fun ξ => m (N⁻¹ • ξ) * 𝓕 Φ ξ) v‖ ≤ C * N ^ (-γ) := by
+      let Φ : Vel d → ℂ := fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v
+      ‖𝓕⁻ (fun ξ ↦ m (N⁻¹ • ξ) * 𝓕 Φ ξ) v‖ ≤ C * N ^ (-γ) := by
   obtain ⟨B, hB, H⟩ := exists_norm_fourier_low_kineticPower_le_on_dilate χ m hr hm hγ
-  refine ⟨B * (∫ x, ‖m x‖), mul_nonneg hB (integral_nonneg fun _ => norm_nonneg _), ?_⟩
+  refine ⟨B * (∫ x, ‖m x‖), mul_nonneg hB (integral_nonneg fun _ ↦ norm_nonneg _), ?_⟩
   intro N hN v Φ
   have hΦ : Integrable Φ := integrable_low_kineticPower χ hγ
   let Q := B * N ^ (-(d + γ))
@@ -112,16 +112,16 @@ theorem exists_norm_fourierInv_dilate_mul_fourier_low_kineticPower_le
     by_cases hx : m (N⁻¹ • ξ) = 0
     · simp [M, hx]
     · exact mul_le_mul_of_nonneg_left (H N hN ξ hx) (norm_nonneg _)
-  have hi : Integrable (fun ξ : Vel d => m (N⁻¹ • ξ) * 𝓕 Φ ξ) volume :=
+  have hi : Integrable (fun ξ : Vel d ↦ m (N⁻¹ • ξ) * 𝓕 Φ ξ) volume :=
     (m.integrable.comp_smul (inv_ne_zero hN.ne')).mul_bdd
       (FourierL2.continuous_fourier_of_integrable hΦ).aestronglyMeasurable
       (ae_of_all _ (FourierL2.norm_fourier_le _))
   have hvol : (∫ ξ : Vel d, M ξ) = N ^ d * ∫ ξ : Vel d, ‖m ξ‖ := by
-    change (∫ ξ : Vel d, (fun x : Vel d => ‖m x‖) (N⁻¹ • ξ)) = _
-    rw [Measure.integral_comp_smul volume (fun x : Vel d => ‖m x‖) N⁻¹,
+    change (∫ ξ : Vel d, (fun x : Vel d ↦ ‖m x‖) (N⁻¹ • ξ)) = _
+    rw [Measure.integral_comp_smul volume (fun x : Vel d ↦ ‖m x‖) N⁻¹,
       smul_eq_mul, finrank_euclideanSpace_fin, inv_pow, inv_inv,
       abs_of_nonneg (pow_nonneg hN.le _)]
-  refine (FourierL2.norm_fourierInv_le (fun ξ : Vel d => m (N⁻¹ • ξ) * 𝓕 Φ ξ) v).trans
+  refine (FourierL2.norm_fourierInv_le (fun ξ : Vel d ↦ m (N⁻¹ • ξ) * 𝓕 Φ ξ) v).trans
     ((integral_mono hi.norm (hM.const_mul Q) hpoint).trans_eq ?_)
   rw [integral_const_mul, hvol, ← Real.rpow_natCast N d]
   dsimp only [Q]
@@ -136,15 +136,15 @@ theorem exists_eLpNorm_fourierInv_dilate_mul_fourier_low_kineticPower_le
     {r : ℝ} (hr : 0 < r) (hm : ∀ ξ, m ξ ≠ 0 → r ≤ ‖ξ‖)
     {γ : ℝ} (hγ : -(d : ℝ) < γ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ N : ℝ, 1 ≤ N →
-      let Φ : Vel d → ℂ := fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v
-      eLpNorm (𝓕⁻ (fun ξ => m (N⁻¹ • ξ) * 𝓕 Φ ξ)) 2 volume ≤
+      let Φ : Vel d → ℂ := fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v
+      eLpNorm (𝓕⁻ (fun ξ ↦ m (N⁻¹ • ξ) * 𝓕 Φ ξ)) 2 volume ≤
         C * ENNReal.ofReal (N ^ (-(γ + (d : ℝ) / 2))) := by
-  let Φ : Vel d → ℂ := fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v
+  let Φ : Vel d → ℂ := fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v
   let β : ℝ := (d : ℝ) + γ
   have hΦ : Integrable Φ := integrable_low_kineticPower χ hγ
   obtain ⟨B, hB, H⟩ := exists_norm_fourier_low_kineticPower_le_on_dilate χ m hr hm hγ
   refine ⟨ENNReal.ofReal B * eLpNorm m 2 volume,
-    ENNReal.mul_ne_top ENNReal.ofReal_ne_top (m.memLp 2 two_ne_zero volume).eLpNorm_ne_top, fun N hN => ?_⟩
+    ENNReal.mul_ne_top ENNReal.ofReal_ne_top (m.memLp 2 two_ne_zero volume).eLpNorm_ne_top, fun N hN ↦ ?_⟩
   have hN₀ : 0 < N := zero_lt_one.trans_le hN
   dsimp only
   have h := PDEResLib.eLpNorm_fourierInv_dilate_mul_le m hN₀
@@ -164,9 +164,9 @@ theorem exists_eLpNorm_norm_rpow_mul_fourierInv_annular_low_kineticPower_le
     {r : ℝ} (hr : 0 < r) (hm : ∀ ξ, m ξ ≠ 0 → r ≤ ‖ξ‖) {γ p : ℝ}
     (hγ : -(d : ℝ) < γ) (hp : 0 < p) (hp₂ : p ≤ 2) (hγp : -(d : ℝ) < γ + p - 1) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ N : ℝ, 1 ≤ N →
-      let Φ : Vel d → ℂ := fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v
-      eLpNorm (fun v => ((‖v‖ ^ p : ℝ) : ℂ) *
-        𝓕⁻ (fun ξ => m (N⁻¹ • ξ) * 𝓕 Φ ξ) v) 2 volume ≤
+      let Φ : Vel d → ℂ := fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v
+      eLpNorm (fun v ↦ ((‖v‖ ^ p : ℝ) : ℂ) *
+        𝓕⁻ (fun ξ ↦ m (N⁻¹ • ξ) * 𝓕 Φ ξ) v) 2 volume ≤
           C * ENNReal.ofReal (commutatorL2Rate (γ + p + (d : ℝ) / 2) N) := by
   let φ := χ.lowSchwartz 0
   let Φ (q : ℝ) (v : Vel d) := ((‖v‖ ^ q : ℝ) : ℂ) * φ v
@@ -182,13 +182,13 @@ theorem exists_eLpNorm_norm_rpow_mul_fourierInv_annular_low_kineticPower_le
     (by simpa only [finrank_euclideanSpace_fin] using hγp)
   obtain ⟨C₂, hC₂, hshift⟩ :=
     exists_eLpNorm_fourierInv_dilate_mul_fourier_low_kineticPower_le χ m hr hm hq
-  refine ⟨C₁ + C₂, ENNReal.add_ne_top.mpr ⟨hC₁, hC₂⟩, fun N hN => ?_⟩
+  refine ⟨C₁ + C₂, ENNReal.add_ne_top.mpr ⟨hC₁, hC₂⟩, fun N hN ↦ ?_⟩
   have hN₀ : 0 < N := zero_lt_one.trans_le hN
-  let W (q : ℝ) : Vel d → ℂ := 𝓕⁻ (fun ξ => m (N⁻¹ • ξ) * 𝓕 (Φ q) ξ)
+  let W (q : ℝ) : Vel d → ℂ := 𝓕⁻ (fun ξ ↦ m (N⁻¹ • ξ) * 𝓕 (Φ q) ξ)
   let P (v : Vel d) := ((‖v‖ ^ p : ℝ) : ℂ) * W γ v
   let E (v : Vel d) := P v - W (γ + p) v
   have hW (q : ℝ) (hq : -(d : ℝ) < q) : Continuous (W q) := by
-    have hi : Integrable (fun ξ => m (N⁻¹ • ξ) * 𝓕 (Φ q) ξ) :=
+    have hi : Integrable (fun ξ ↦ m (N⁻¹ • ξ) * 𝓕 (Φ q) ξ) :=
       (m.integrable.comp_smul (inv_ne_zero hN₀.ne')).mul_bdd
         (FourierL2.continuous_fourier_of_integrable (hΦ q hq)).aestronglyMeasurable
         (ae_of_all _ (FourierL2.norm_fourier_le (Φ q)))
@@ -240,7 +240,7 @@ theorem exists_rpow_mul_norm_fourierInv_cutoff_schwartz_le
     {d : ℕ} {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ) (P : 𝓢(Vel d, ℂ)) (n : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ j : ℕ, ∀ a : ℝ, 0 ≤ a → a ≤ 2 → ∀ v : Vel d,
       let N := (2 : ℝ) ^ j
-      ‖v‖ ^ a * ‖𝓕⁻ (fun ξ : Vel d =>
+      ‖v‖ ^ a * ‖𝓕⁻ (fun ξ : Vel d ↦
         (AnnularCutoff.cutoff ρ (1 / 16) (N⁻¹ • ξ) : ℂ) * 𝓕 (P : Vel d → ℂ) ξ) v‖ ≤
         C * N ^ (-(n : ℝ)) := by
   let m : 𝓢(Vel d, ℂ) := annularCutoffSchwartz hρ
@@ -248,12 +248,12 @@ theorem exists_rpow_mul_norm_fourierInv_cutoff_schwartz_le
     (AnnularCutoff.hasCompactSupport_cutoff (V := Vel d) hρ (by norm_num)).comp_left
       Complex.ofReal_zero
   have hms : ∀ ξ ∈ tsupport (m : Vel d → ℂ), (1 / 32 : ℝ) ≤ ‖ξ‖ :=
-    closure_minimal (fun ξ hξ => annularCutoffSchwartz_norm_le hρ ξ hξ)
+    closure_minimal (fun ξ hξ ↦ annularCutoffSchwartz_norm_le hρ ξ hξ)
       (isClosed_le continuous_const continuous_norm)
   obtain ⟨C, hC, hb⟩ :=
     FourierDecayTopOrder.exists_rpow_mul_norm_fourierInv_dilate_mul_dilate_le_of_support_lower_bound
       m (𝓕 P) hmc (by norm_num) hms n
-  refine ⟨C, hC, fun j a ha ha₂ v => ?_⟩
+  refine ⟨C, hC, fun j a ha ha₂ v ↦ ?_⟩
   let N := (2 : ℝ) ^ j
   have hN : 1 ≤ N := one_le_pow₀ (by norm_num)
   have hb' := hb 1 N le_rfl hN a ha ha₂ v
@@ -269,13 +269,13 @@ theorem exists_eLpNorm_norm_rpow_mul_fourierInv_cutoff_low_kineticPower_le
     (hγ : -(d : ℝ) < γ) (hp : 0 < p) (hp₂ : p ≤ 2) (hγp : -(d : ℝ) < γ + p - 1) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ j : ℕ,
       let N := (2 : ℝ) ^ j
-      let Φ : Vel d → ℂ := fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v
-      eLpNorm (fun v => ((‖v‖ ^ p : ℝ) : ℂ) * 𝓕⁻ (fun ξ : Vel d =>
+      let Φ : Vel d → ℂ := fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v
+      eLpNorm (fun v ↦ ((‖v‖ ^ p : ℝ) : ℂ) * 𝓕⁻ (fun ξ : Vel d ↦
         (AnnularCutoff.cutoff ρ (1 / 16) (N⁻¹ • ξ) : ℂ) * 𝓕 Φ ξ) v) 2 volume ≤
         C * ENNReal.ofReal (commutatorL2Rate (γ + p + (d : ℝ) / 2) N) := by
   obtain ⟨C, hC, H⟩ := exists_eLpNorm_norm_rpow_mul_fourierInv_annular_low_kineticPower_le
     χ (annularCutoffSchwartz hρ) (by norm_num) (annularCutoffSchwartz_norm_le hρ) hγ hp hp₂ hγp
-  exact ⟨C, hC, fun j => H ((2 : ℝ) ^ j) (one_le_pow₀ (by norm_num))⟩
+  exact ⟨C, hC, fun j ↦ H ((2 : ℝ) ^ j) (one_le_pow₀ (by norm_num))⟩
 
 /-- In the positive range of He, Proposition 2.2(ii), the exact cutoff
 has two `L²` majorants and one bounded majorant. The second `L²` component
@@ -287,8 +287,8 @@ theorem exists_norm_norm_rpow_mul_fourierInv_cutoff_low_kineticPower_le_add
     ∃ C D E : ℝ≥0∞, C ≠ ⊤ ∧ D ≠ ⊤ ∧ E ≠ ⊤ ∧ ∀ j : ℕ,
       let N := (2 : ℝ) ^ j
       let b := min (γ + p) 1
-      let Φ (q : ℝ) : Vel d → ℂ := fun v => ((‖v‖ ^ q : ℝ) : ℂ) * χ.lowSchwartz 0 v
-      let W (q : ℝ) := 𝓕⁻ (fun ξ : Vel d =>
+      let Φ (q : ℝ) : Vel d → ℂ := fun v ↦ ((‖v‖ ^ q : ℝ) : ℂ) * χ.lowSchwartz 0 v
+      let W (q : ℝ) := 𝓕⁻ (fun ξ : Vel d ↦
         (AnnularCutoff.cutoff ρ (1 / 16) (N⁻¹ • ξ) : ℂ) * 𝓕 (Φ q) ξ)
       ∃ B₁ B₂ : Vel d → ℝ,
         eLpNorm B₁ 2 volume ≤ C * ENNReal.ofReal (N ^ (-b - (d : ℝ) / 2)) ∧
@@ -308,7 +308,7 @@ theorem exists_norm_norm_rpow_mul_fourierInv_cutoff_low_kineticPower_le_add
     (by simpa only [finrank_euclideanSpace_fin] using hγ) hβ
   obtain ⟨D, hD, hshift⟩ := exists_eLpNorm_fourierInv_dilate_mul_fourier_low_kineticPower_le
     χ m (by norm_num) (annularCutoffSchwartz_norm_le hρ) hq
-  refine ⟨C, D, E, hC, hD, hE, fun j => ?_⟩
+  refine ⟨C, D, E, hC, hD, hE, fun j ↦ ?_⟩
   let N := (2 : ℝ) ^ j
   have hN : 1 ≤ N := one_le_pow₀ (by norm_num)
   have hN₀ : 0 < N := zero_lt_one.trans_le hN
@@ -322,8 +322,8 @@ theorem exists_norm_norm_rpow_mul_fourierInv_cutoff_low_kineticPower_le_add
       (φ : Vel d → ℂ) γ p (integrable_low_kineticPower χ hγ)
         (integrable_low_kineticPower χ hq)] at ha
     filter_upwards [ha] with v hv
-    let W (q : ℝ) := 𝓕⁻ (fun ξ : Vel d =>
-      m (N⁻¹ • ξ) * 𝓕 (fun y => ((‖y‖ ^ q : ℝ) : ℂ) * φ y) ξ)
+    let W (q : ℝ) := 𝓕⁻ (fun ξ : Vel d ↦
+      m (N⁻¹ • ξ) * 𝓕 (fun y ↦ ((‖y‖ ^ q : ℝ) : ℂ) * φ y) ξ)
     let a : ℂ := ((‖v‖ ^ p : ℝ) : ℂ)
     change ‖W γ v * a - W (γ + p) v‖ ≤ _ at hv
     change ‖a * W γ v‖ ≤ ‖B₁ v‖ + ‖W (γ + p) v‖ + ‖B₂ v‖
@@ -339,8 +339,8 @@ theorem exists_norm_rpow_mul_norm_fourierInv_cutoff_low_kineticPower_le
     (hγ : -(d : ℝ) < γ) (hp : 0 < p) (hp₂ : p ≤ 2) (hβ : 0 < γ + p) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ j : ℕ, ∀ v : Vel d,
       let N := (2 : ℝ) ^ j
-      let Φ : Vel d → ℂ := fun y => ((‖y‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 y
-      ‖v‖ ^ p * ‖𝓕⁻ (fun ξ : Vel d =>
+      let Φ : Vel d → ℂ := fun y ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 y
+      ‖v‖ ^ p * ‖𝓕⁻ (fun ξ : Vel d ↦
         (AnnularCutoff.cutoff ρ (1 / 16) (N⁻¹ • ξ) : ℂ) * 𝓕 Φ ξ) v‖ ≤
         C * N ^ (-min (γ + p) 1) := by
   let m : 𝓢(Vel d, ℂ) := annularCutoffSchwartz hρ
@@ -359,12 +359,12 @@ theorem exists_norm_rpow_mul_norm_fourierInv_cutoff_low_kineticPower_le
   let C := A + B + ENNReal.ofReal D
   have hC : C ≠ ⊤ := by
     exact ENNReal.add_ne_top.mpr ⟨ENNReal.add_ne_top.mpr ⟨hA, hB⟩, ENNReal.ofReal_ne_top⟩
-  refine ⟨C.toReal, ENNReal.toReal_nonneg, fun j v => ?_⟩
+  refine ⟨C.toReal, ENNReal.toReal_nonneg, fun j v ↦ ?_⟩
   let N := (2 : ℝ) ^ j
   have hN : 1 ≤ N := one_le_pow₀ (by norm_num)
   have hN₀ : 0 < N := zero_lt_one.trans_le hN
   let Φ (q : ℝ) (y : Vel d) := ((‖y‖ ^ q : ℝ) : ℂ) * ψ y
-  let W (q : ℝ) : Vel d → ℂ := 𝓕⁻ (fun ξ => m (N⁻¹ • ξ) * 𝓕 (Φ q) ξ)
+  let W (q : ℝ) : Vel d → ℂ := 𝓕⁻ (fun ξ ↦ m (N⁻¹ • ξ) * 𝓕 (Φ q) ξ)
   obtain ⟨U, V, hU, hV, hsub⟩ := hSplit N hN
   simp_rw [← PDEResLib.fourierInv_dilate_mul_fourier_norm_rpow_sub_eq_integral
     m hN₀ (ψ : Vel d → ℂ) γ p (integrable_low_kineticPower χ hγ)
@@ -375,11 +375,11 @@ theorem exists_norm_rpow_mul_norm_fourierInv_cutoff_low_kineticPower_le
   let f (v : Vel d) := ‖v‖ ^ p * ‖W γ v‖
   have hf : Continuous f := by
     have hΦ : Integrable (Φ γ) := integrable_low_kineticPower χ hγ
-    have hF : Integrable (fun ξ : Vel d => m (N⁻¹ • ξ) * 𝓕 (Φ γ) ξ) volume :=
+    have hF : Integrable (fun ξ : Vel d ↦ m (N⁻¹ • ξ) * 𝓕 (Φ γ) ξ) volume :=
       (m.integrable.comp_smul (inv_ne_zero hN₀.ne')).mul_bdd
       (FourierL2.continuous_fourier_of_integrable hΦ).aestronglyMeasurable
       (ae_of_all _ (FourierL2.norm_fourier_le _))
-    exact (continuous_norm.rpow_const (fun _ => Or.inr hp.le)).mul
+    exact (continuous_norm.rpow_const (fun _ ↦ Or.inr hp.le)).mul
       (FourierL2.continuous_fourierInv_of_integrable hF).norm
   have hs (v : Vel d) : ‖W (γ + p) v‖ ≤ D * N ^ (-b) :=
     (hShift N hN₀ v).trans (mul_le_mul_of_nonneg_left
@@ -412,7 +412,7 @@ theorem exists_norm_rpow_mul_norm_fourierInv_cutoff_low_kineticPower_le
   have hall : (Set.univ : Set (Vel d)) ⊆ {y | f y ≤ C.toReal * N ^ (-b)} := by
     have hd := (Measure.dense_of_ae hae).closure_eq
     rw [← hd]
-    exact closure_minimal (fun _ h => h) hclosed
+    exact closure_minimal (fun _ h ↦ h) hclosed
   exact hall (Set.mem_univ v)
 
 /-- Quantitative annular decay with any power strictly below one. -/
@@ -423,8 +423,8 @@ theorem exists_eLpNorm_norm_rpow_mul_fourierInv_cutoff_low_kineticPower_le_dyadi
     (hrb : r ≤ γ + 2 * s + 3 / 2) (hr : r < 1) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ j : ℕ,
       let N := (2 : ℝ) ^ j
-      let Φ : Vel 3 → ℂ := fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v
-      eLpNorm (fun v => ((‖v‖ ^ (2 * s) : ℝ) : ℂ) * 𝓕⁻ (fun ξ : Vel 3 =>
+      let Φ : Vel 3 → ℂ := fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v
+      eLpNorm (fun v ↦ ((‖v‖ ^ (2 * s) : ℝ) : ℂ) * 𝓕⁻ (fun ξ : Vel 3 ↦
         (AnnularCutoff.cutoff ρ (1 / 16) (N⁻¹ • ξ) : ℂ) * 𝓕 Φ ξ) v) 2 volume ≤
         C * ENNReal.ofReal (N ^ (-r)) := by
   obtain ⟨C, hC, H⟩ := exists_eLpNorm_norm_rpow_mul_fourierInv_cutoff_low_kineticPower_le
@@ -432,7 +432,7 @@ theorem exists_eLpNorm_norm_rpow_mul_fourierInv_cutoff_low_kineticPower_le_dyadi
   let b := γ + 2 * s + 3 / 2
   obtain ⟨D, hD, hd⟩ := PDEResLib.scaledPowerCommutatorRate_le_rpow_of_lt_one
     (b := b) hrb hr
-  refine ⟨C * ENNReal.ofReal D, ENNReal.mul_ne_top hC ENNReal.ofReal_ne_top, fun j => ?_⟩
+  refine ⟨C * ENNReal.ofReal D, ENNReal.mul_ne_top hC ENNReal.ofReal_ne_top, fun j ↦ ?_⟩
   let N := (2 : ℝ) ^ j
   have hN : 1 ≤ N := one_le_pow₀ (by norm_num)
   refine (H j).trans ?_
@@ -446,9 +446,9 @@ theorem exists_schwartz_fourierInv_cutoff_low_kineticPower
     {d : ℕ} [NeZero d] (χ : Besov.Cutoff (Vel d))
     {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ) {γ : ℝ} (hγ : -(d : ℝ) < γ) (j : ℕ) :
     ∃ P : 𝓢(Vel d, ℂ), ∀ v,
-      P v = 𝓕⁻ (fun ξ : Vel d =>
+      P v = 𝓕⁻ (fun ξ : Vel d ↦
         (AnnularCutoff.cutoff ρ (1 / 16) (((2 : ℝ) ^ j)⁻¹ • ξ) : ℂ) *
-          𝓕 (fun z : Vel d => ((‖z‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 z) ξ) v := by
+          𝓕 (fun z : Vel d ↦ ((‖z‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 z) ξ) v := by
   let N : ℝ := (2 : ℝ) ^ j
   have hN : 0 < N := by positivity
   let F (z : Vel d) : ℂ := ((‖z‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 z
@@ -464,7 +464,7 @@ theorem exists_schwartz_fourierInv_cutoff_low_kineticPower
   have hGc : HasCompactSupport G := by
     apply HasCompactSupport.intro (isCompact_closedBall (0 : Vel d) (32 * N))
     intro ξ hξ
-    have hbound : 32 * N < ‖ξ‖ := lt_of_not_ge (fun h => hξ (mem_closedBall_zero_iff.mpr h))
+    have hbound : 32 * N < ‖ξ‖ := lt_of_not_ge (fun h ↦ hξ (mem_closedBall_zero_iff.mpr h))
     have hscale : (32 : ℝ) ≤ ‖N⁻¹ • ξ‖ := by
       rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hN.le), ← div_eq_inv_mul]
       exact (le_div_iff₀ hN).2 (by simpa only [mul_comm N] using hbound.le)
@@ -473,7 +473,7 @@ theorem exists_schwartz_fourierInv_cutoff_low_kineticPower
     change (AnnularCutoff.cutoff ρ (1 / 16) (N⁻¹ • ξ) : ℂ) * 𝓕 F ξ = 0
     rw [hz, Complex.ofReal_zero, zero_mul]
   let P := hGc.toSchwartzMap hG
-  refine ⟨𝓕⁻ P, fun v => ?_⟩
+  refine ⟨𝓕⁻ P, fun v ↦ ?_⟩
   rw [SchwartzMap.fourierInv_coe]
   rfl
 
@@ -483,13 +483,13 @@ theorem exists_real_profile_fourier_annular_low_kineticPower {d : ℕ} [NeZero d
     (χ : Besov.Cutoff (Vel d)) (hχ : ∀ (A : Vel d ≃ₗᵢ[ℝ] Vel d) v, χ (A v) = χ v)
     {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ) {γ : ℝ} (hγ : -(d : ℝ) < γ)
     (j : ℕ) :
-    ∃ φ : ℝ → ℝ, Continuous φ ∧ Integrable (fun v : Vel d => (φ ‖v‖ : ℂ)) ∧
-      (∀ v : Vel d, (φ ‖v‖ : ℂ) = 𝓕⁻ (fun ξ : Vel d =>
+    ∃ φ : ℝ → ℝ, Continuous φ ∧ Integrable (fun v : Vel d ↦ (φ ‖v‖ : ℂ)) ∧
+      (∀ v : Vel d, (φ ‖v‖ : ℂ) = 𝓕⁻ (fun ξ : Vel d ↦
         (AnnularCutoff.cutoff ρ (1 / 16) (((2 : ℝ) ^ j)⁻¹ • ξ) : ℂ) *
-        𝓕 (fun y : Vel d => ((‖y‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 y) ξ) v) ∧
-      ∀ ξ : Vel d, 𝓕 (fun v : Vel d => (φ ‖v‖ : ℂ)) ξ =
+        𝓕 (fun y : Vel d ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 y) ξ) v) ∧
+      ∀ ξ : Vel d, 𝓕 (fun v : Vel d ↦ (φ ‖v‖ : ℂ)) ξ =
         (AnnularCutoff.cutoff ρ (1 / 16) (((2 : ℝ) ^ j)⁻¹ • ξ) : ℂ) *
-        𝓕 (fun y : Vel d => ((‖y‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 y) ξ := by
+        𝓕 (fun y : Vel d ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 y) ξ := by
   obtain ⟨u, hu⟩ := exists_ne (0 : Vel d)
   let e : sphere (0 : Vel d) 1 :=
     ⟨‖u‖⁻¹ • u, mem_sphere_zero_iff_norm.2 (norm_smul_inv_norm hu)⟩
@@ -505,10 +505,10 @@ theorem exists_real_profile_fourier_annular_low_kineticPower {d : ℕ} [NeZero d
     simp only [AnnularCutoff.cutoff, norm_smul, A.norm_map]
   have hfr (A : Vel d ≃ₗᵢ[ℝ] Vel d) (y : Vel d) : f (A y) = f y := by
     simp only [f, A.norm_map, hχ]
-  have hfi : Integrable (fun y : Vel d => (f y : ℂ)) := by
+  have hfi : Integrable (fun y : Vel d ↦ (f y : ℂ)) := by
     simpa only [hf] using integrable_low_kineticPower χ hγ
   simpa only [hm, hf] using PDEResLib.exists_real_profile_fourierInv_mul_fourier
-    e m f (fun ξ => by rw [hm, Complex.ofReal_im]) hmr hfr hfi
+    e m f (fun ξ ↦ by rw [hm, Complex.ofReal_im]) hmr hfr hfi
 
 /-- Represent the independently localized Fourier transform of a real radial
 Schwartz profile by a real radial Schwartz function. -/
@@ -518,10 +518,10 @@ theorem exists_real_profile_fourierInv_cutoff_schwartz {d : ℕ} [NeZero d]
     (hPr : ∀ (A : Vel d ≃ₗᵢ[ℝ] Vel d) v, P (A v) = P v) :
     ∃ φ : ℝ → ℝ, Continuous φ ∧ ∃ W : 𝓢(Vel d, ℂ),
       (∀ v, (φ ‖v‖ : ℂ) = W v) ∧
-      (∀ v, (φ ‖v‖ : ℂ) = 𝓕⁻ (fun ξ : Vel d =>
+      (∀ v, (φ ‖v‖ : ℂ) = 𝓕⁻ (fun ξ : Vel d ↦
         (AnnularCutoff.cutoff ρ (1 / 16) (((2 : ℝ) ^ j)⁻¹ • ξ) : ℂ) *
         𝓕 (P : Vel d → ℂ) ξ) v) ∧
-      ∀ ξ, 𝓕 (fun v : Vel d => (φ ‖v‖ : ℂ)) ξ =
+      ∀ ξ, 𝓕 (fun v : Vel d ↦ (φ ‖v‖ : ℂ)) ξ =
         (AnnularCutoff.cutoff ρ (1 / 16) (((2 : ℝ) ^ j)⁻¹ • ξ) : ℂ) *
         𝓕 (P : Vel d → ℂ) ξ := by
   obtain ⟨u, hu⟩ := exists_ne (0 : Vel d)
@@ -534,17 +534,17 @@ theorem exists_real_profile_fourierInv_cutoff_schwartz {d : ℕ} [NeZero d]
   have hmr (A : Vel d ≃ₗᵢ[ℝ] Vel d) (ξ : Vel d) : m (A ξ) = m ξ := by
     rw [hm, hm]
     simp only [AnnularCutoff.cutoff, norm_smul, A.norm_map]
-  have hre : (fun v => ((P v).re : ℂ)) = (P : Vel d → ℂ) :=
-    funext fun v => Complex.ext rfl (by simpa only [Complex.ofReal_im] using (hP v).symm)
+  have hre : (fun v ↦ ((P v).re : ℂ)) = (P : Vel d → ℂ) :=
+    funext fun v ↦ Complex.ext rfl (by simpa only [Complex.ofReal_im] using (hP v).symm)
   obtain ⟨φ, hc, _, hRep, hF⟩ := PDEResLib.exists_real_profile_fourierInv_mul_fourier
-    e m (fun v => (P v).re) (fun ξ => by rw [hm, Complex.ofReal_im]) hmr
-    (fun A v => by rw [hPr A v]) (by rw [hre]; exact P.integrable)
+    e m (fun v ↦ (P v).re) (fun ξ ↦ by rw [hm, Complex.ofReal_im]) hmr
+    (fun A v ↦ by rw [hPr A v]) (by rw [hre]; exact P.integrable)
   rw [hre] at hRep hF
   let W := SchwartzMap.fourierMultiplierCLM ℂ (m : Vel d → ℂ) P
-  refine ⟨φ, hc, W, fun v => ?_, fun v => ?_, fun ξ => ?_⟩
+  refine ⟨φ, hc, W, fun v ↦ ?_, fun v ↦ ?_, fun ξ ↦ ?_⟩
   · rw [hRep, show W = 𝓕⁻ (SchwartzMap.smulLeftCLM ℂ m (𝓕 P)) from rfl,
       SchwartzMap.fourierInv_coe]
-    have he : (fun ξ => m ξ * 𝓕 (P : Vel d → ℂ) ξ) =
+    have he : (fun ξ ↦ m ξ * 𝓕 (P : Vel d → ℂ) ξ) =
         ((SchwartzMap.smulLeftCLM ℂ m (𝓕 P)) : Vel d → ℂ) := by
       funext ξ
       rw [SchwartzMap.smulLeftCLM_apply_apply m.hasTemperateGrowth, smul_eq_mul,

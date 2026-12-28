@@ -124,7 +124,7 @@ theorem MemWkp.exists_eLpNorm_le_of_le_sobolevConjugate (hp : 1 ≤ p) (hpn : p 
   set s := sobolevConjugate (finrank ℝ E) p with hs
   have hs0 : 0 < s := sobolevConjugate_pos hp0 hpn
   have hps : p < s := lt_sobolevConjugate hp0 hpn
-  refine ⟨max 1 C₀, max_ne_top ENNReal.one_ne_top ENNReal.coe_ne_top, fun f hf r hpr hrs => ?_⟩
+  refine ⟨max 1 C₀, max_ne_top ENNReal.one_ne_top ENNReal.coe_ne_top, fun f hf r hpr hrs ↦ ?_⟩
   have hgns : eLpNorm f s μ ≤ C₀ * eLpNorm (weakIteratedFDeriv μ ⊤ 1 f) p μ :=
     hf.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq hp hn (inv_sobolevConjugate hp0 hpn)
   have hfm : AEStronglyMeasurable f μ := hf.memLp_top.aestronglyMeasurable

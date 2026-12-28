@@ -35,11 +35,11 @@ theorem bar_macro_core_bs (hQ : TransportAdmissible Q B.r) (H : MacroStability B
     {W1hat W1 : ℝ → MacroField} {Fm : ℝ → PhaseFn} {T s : ℝ}
     (hW : IsMacroFamily (etaBar B.r) W1hat) (hsys : H.IsSystemOn B' ε₀ W1hat W1 Fm T)
     (hs : s ∈ Ioo 0 T) :
-    HasDerivAt (fun τ => H.X (2 * P.k + 2) (etaBar B.r) (W1 τ + H.A2 W1hat τ) ^ 2)
+    HasDerivAt (fun τ ↦ H.X (2 * P.k + 2) (etaBar B.r) (W1 τ + H.A2 W1hat τ) ^ 2)
       (2 * XnInner Wt (2 * P.k + 2) (etaBar B.r) (H.ϖ (2 * P.k + 2) (etaBar B.r))
-        (dtW (fun τ => W1 τ + H.A2 W1hat τ) s) (W1 s + H.A2 W1hat s)) s ∧
+        (dtW (fun τ ↦ W1 τ + H.A2 W1hat τ) s) (W1 s + H.A2 W1hat s)) s ∧
     XnInner Wt (2 * P.k + 2) (etaBar B.r) (H.ϖ (2 * P.k + 2) (etaBar B.r))
-        (dtW (fun τ => W1 τ + H.A2 W1hat τ) s) (W1 s + H.A2 W1hat s) =
+        (dtW (fun τ ↦ W1 τ + H.A2 W1hat τ) s) (W1 s + H.A2 W1hat s) =
       XnInner Wt (2 * P.k + 2) (etaBar B.r) (H.ϖ (2 * P.k + 2) (etaBar B.r))
           (H.LEs B' s (W1 s + H.A2 W1hat s)) (W1 s + H.A2 W1hat s) +
         XnInner Wt (2 * P.k + 2) (etaBar B.r) (H.ϖ (2 * P.k + 2) (etaBar B.r))
@@ -58,17 +58,17 @@ theorem bar_macro_core_bs (hQ : TransportAdmissible Q B.r) (H : MacroStability B
   have hloc : IsMacroFamilyLoc η W1 := by rw [hηdef, ← hrr]; exact hsys.2.2.2.2
   have hFm : IsRegularFamily η Fm := by rw [hηdef, ← hrr]; exact hsys.2.1
   have hA2 := H.A2_solves W1hat hW
-  have hsum : IsMacroFamilyLoc η (fun τ => W1 τ + H.A2 W1hat τ) := hloc.add_bs hA2.2.1
+  have hsum : IsMacroFamilyLoc η (fun τ ↦ W1 τ + H.A2 W1hat τ) := hloc.add_bs hA2.2.1
   set W2 := H.A2 W1hat s with hW2def
   have hW1 : IsMacroRegular η (W1 s) := (hfam.2.1 s).1
   have hW2 : IsMacroRegular η W2 := (hA2.1.2.1 s).1
   have hWs : IsMacroRegular η (W1 s + W2) := Background.isMacroRegular_add_bs hW1 hW2
   -- the derivative
-  have hder : HasDerivAt (fun τ => H.X (2 * P.k + 2) η (W1 τ + H.A2 W1hat τ) ^ 2)
-      (2 * XnInner Wt (2 * P.k + 2) η ϖ (dtW (fun τ => W1 τ + H.A2 W1hat τ) s)
+  have hder : HasDerivAt (fun τ ↦ H.X (2 * P.k + 2) η (W1 τ + H.A2 W1hat τ) ^ 2)
+      (2 * XnInner Wt (2 * P.k + 2) η ϖ (dtW (fun τ ↦ W1 τ + H.A2 W1hat τ) s)
         (W1 s + W2)) s := by
-    have e : (fun τ => H.X (2 * P.k + 2) η (W1 τ + H.A2 W1hat τ) ^ 2) =
-        fun τ => XnInner Wt (2 * (P.k + 1)) η ϖ (W1 τ + H.A2 W1hat τ)
+    have e : (fun τ ↦ H.X (2 * P.k + 2) η (W1 τ + H.A2 W1hat τ) ^ 2) =
+        fun τ ↦ XnInner Wt (2 * (P.k + 1)) η ϖ (W1 τ + H.A2 W1hat τ)
           (W1 τ + H.A2 W1hat τ) := by
       funext τ; rw [H.X_sq_bs, e2]
     rw [e]
@@ -83,13 +83,13 @@ theorem bar_macro_core_bs (hQ : TransportAdmissible Q B.r) (H : MacroStability B
   set Cf : MacroField := B'.microForcing s (Fm s) with hCfdef
   set Df : MacroField := B'.errorMacro s with hDfdef
   have hLEs := H.LEs_add_bs hB hs.1 hW1 hW2
-  have hdt : dtW (fun τ => W1 τ + H.A2 W1hat τ) s + Df = (A + Kf) + Cf := by
+  have hdt : dtW (fun τ ↦ W1 τ + H.A2 W1hat τ) s + Df = (A + Kf) + Cf := by
     funext X
     have h1 := hWeq X
     have h2 := hA2.2.2 s hs.1 X
-    have h : deriv (fun τ => W1 τ X + H.A2 W1hat τ X) s = _ := (h1.add h2).deriv
-    have hdX : dtW (fun τ => W1 τ + H.A2 W1hat τ) s X =
-        deriv (fun τ => W1 τ X + H.A2 W1hat τ X) s := rfl
+    have h : deriv (fun τ ↦ W1 τ X + H.A2 W1hat τ X) s = _ := (h1.add h2).deriv
+    have hdX : dtW (fun τ ↦ W1 τ + H.A2 W1hat τ) s X =
+        deriv (fun τ ↦ W1 τ X + H.A2 W1hat τ X) s := rfl
     have hAX : A X = H.LEs B' s (W1 s) X + H.LEs B' s W2 X := by
       rw [hAdef, hLEs]; rfl
     have hKX : Kf X = H.K (W1hat s) X - H.K (W1 s) X := by
@@ -101,7 +101,7 @@ theorem bar_macro_core_bs (hQ : TransportAdmissible Q B.r) (H : MacroStability B
   have hAr : IsMacroRegular η A := H.LEs_isMacroRegular_bs hB hs.1 hWs
   have hKr : IsMacroRegular η Kf := (H.K_regular _).1
   have hDr : IsMacroRegular η Df := B.isMacroRegular_errorMacro_bs hB hs0 le_rfl
-  have hdtr : IsMacroRegular η (dtW (fun τ => W1 τ + H.A2 W1hat τ) s) :=
+  have hdtr : IsMacroRegular η (dtW (fun τ ↦ W1 τ + H.A2 W1hat τ) s) :=
     (hsum.isMacroRegular_bs s).2
   have hFms : IsPhaseRegular η (Fm s) := hFm.isPhaseRegular s
   have hCc : ContDiff ℝ ∞ Cf := Background.CrossAux.contDiff_microForcing B Wt hB hs0 hFms
@@ -191,7 +191,7 @@ theorem bar_macro_bound_bs (hQ : TransportAdmissible Q B.r) (H : MacroStability 
       (∀ s, 0 ≤ s → H.X (2 * P.k) P.etaLow (W1hat s) < (B'.eps Q δ s) ^ (2 / 3 : ℝ)) →
       ∀ (T : ℝ) W1 Fm, H.IsSystemOn B' δ W1hat W1 Fm T → ∀ s ∈ Ioo 0 T,
       H.BootAt B' δ W1hat W1 Fm s →
-      ∃ D, HasDerivAt (fun τ => kappa * H.X (2 * P.k + 2) (etaBar B.r)
+      ∃ D, HasDerivAt (fun τ ↦ kappa * H.X (2 * P.k + 2) (etaBar B.r)
           (W1 τ + H.A2 W1hat τ) ^ 2) D s ∧
         D ≤ 2 * kappa * XnInner Wt (2 * P.k + 2) (etaBar B.r) (H.ϖ (2 * P.k + 2) (etaBar B.r))
             (W1 s + H.A2 W1hat s) (B'.microForcing s (Fm s)) +
@@ -230,7 +230,7 @@ theorem bar_macro_bound_bs (hQ : TransportAdmissible Q B.r) (H : MacroStability 
   obtain ⟨hε0, hεδ, hw7, hRs2⟩ := scale_facts_bs P hδ hδle hR hs0
   set ε := B'.eps Q δ s with hεdef
   have hε1 : ε ≤ 1 := hεδ.trans hδle
-  have hpow : ∀ {a b : ℝ}, a ≤ b → ε ^ b ≤ ε ^ a := fun hab =>
+  have hpow : ∀ {a b : ℝ}, a ≤ b → ε ^ b ≤ ε ^ a := fun hab ↦
     Real.rpow_le_rpow_of_exponent_ge hε0 hε1 hab
   have hrr : B'.r = B.r := rfl
   -- the pieces
@@ -287,12 +287,12 @@ theorem bar_macro_bound_bs (hQ : TransportAdmissible Q B.r) (H : MacroStability 
       _ = _ := by ring
   -- (a) the critical term
   have hcrit := hcr B' hB hR01' s hs0 W hWs hWrad
-  set S : Vel 3 → ℝ := fun X => ‖(W X).1‖ ^ 2 + (W X).2.1 ^ 2 + (W X).2.2 ^ 2 with hS
-  have hS0 : ∀ X, 0 ≤ S X := fun X => by positivity
-  have iL : Integrable (fun X => bracket X ^ ηl * S X) := (integral_sqW_le_bs Wt P.k ηl hϖl0 hWl).1
+  set S : Vel 3 → ℝ := fun X ↦ ‖(W X).1‖ ^ 2 + (W X).2.1 ^ 2 + (W X).2.2 ^ 2 with hS
+  have hS0 : ∀ X, 0 ≤ S X := fun X ↦ by positivity
+  have iL : Integrable (fun X ↦ bracket X ^ ηl * S X) := (integral_sqW_le_bs Wt P.k ηl hϖl0 hWl).1
   have hJL : ∫ X, bracket X ^ ηl * S X ≤ ϖl⁻¹ * XnInner Wt (2 * P.k) ηl ϖl W W :=
     (integral_sqW_le_bs Wt P.k ηl hϖl0 hWl).2
-  have iB : Integrable (fun X => bracket X ^ ηb * S X) :=
+  have iB : Integrable (fun X ↦ bracket X ^ ηb * S X) :=
     (integral_sqW_le_bs Wt (P.k + 1) ηb hϖb0 hWs).1
   have hJB : ∫ X, bracket X ^ ηb * S X ≤ ϖb⁻¹ * XnInner Wt (2 * P.k + 2) ηb ϖb W W := by
     have h := (integral_sqW_le_bs Wt (P.k + 1) ηb hϖb0 hWs).2
@@ -310,14 +310,14 @@ theorem bar_macro_bound_bs (hQ : TransportAdmissible Q B.r) (H : MacroStability 
     linarith
   have hint_le : ∫ X, (bracket X ^ (ηb - B.r) + B'.Rs s ^ (-B.r + 1) * bracket X ^ (ηb - 1)) * S X ≤
       (∫ X, bracket X ^ ηl * S X) + B'.Rs s ^ (-B.r + 1) * ∫ X, bracket X ^ ηb * S X := by
-    have iR : Integrable (fun X => bracket X ^ ηl * S X +
+    have iR : Integrable (fun X ↦ bracket X ^ ηl * S X +
         B'.Rs s ^ (-B.r + 1) * (bracket X ^ ηb * S X)) := iL.add (iB.const_mul _)
     have hsp : ∫ X, (bracket X ^ ηl * S X + B'.Rs s ^ (-B.r + 1) * (bracket X ^ ηb * S X)) =
         (∫ X, bracket X ^ ηl * S X) + B'.Rs s ^ (-B.r + 1) * ∫ X, bracket X ^ ηb * S X := by
       rw [integral_add iL (iB.const_mul _), integral_const_mul]
     rw [← hsp]
-    refine integral_mono_of_nonneg (Eventually.of_forall fun X => ?_) iR
-      (Eventually.of_forall fun X => ?_)
+    refine integral_mono_of_nonneg (Eventually.of_forall fun X ↦ ?_) iR
+      (Eventually.of_forall fun X ↦ ?_)
     · have := hS0 X
       have h1 := Real.rpow_nonneg (bracket_pos X).le (ηb - B.r)
       have h2 := Real.rpow_nonneg (bracket_pos X).le (ηb - 1)
@@ -352,7 +352,7 @@ theorem bar_macro_bound_bs (hQ : TransportAdmissible Q B.r) (H : MacroStability 
     rw [← H.X_sq_bs]; exact hxb2
   have hI0 : 0 ≤ ∫ X, (bracket X ^ (ηb - B.r) + B'.Rs s ^ (-B.r + 1) * bracket X ^ (ηb - 1)) *
       S X :=
-    integral_nonneg fun X => by
+    integral_nonneg fun X ↦ by
       have := hS0 X
       have h1 := Real.rpow_nonneg (bracket_pos X).le (ηb - B.r)
       have h2 := Real.rpow_nonneg (bracket_pos X).le (ηb - 1)
@@ -415,7 +415,7 @@ theorem bar_macro_bound_bs (hQ : TransportAdmissible Q B.r) (H : MacroStability 
       _ ≤ |Cr| * ε ^ (1 / 2 : ℝ) :=
           mul_le_mul_of_nonneg_left (hRs2.trans h6) (abs_nonneg _)
   -- combine
-  refine ⟨kappa * (2 * XnInner Wt (2 * P.k + 2) ηb ϖb (dtW (fun τ => W1 τ + H.A2 W1hat τ) s) W),
+  refine ⟨kappa * (2 * XnInner Wt (2 * P.k + 2) ηb ϖb (dtW (fun τ ↦ W1 τ + H.A2 W1hat τ) s) W),
     hder.const_mul kappa, ?_⟩
   rw [heq]
   have hκ : (0 : ℝ) ≤ kappa := by unfold kappa; norm_num

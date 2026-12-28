@@ -42,9 +42,9 @@ theorem laplacian_eq_sum_of_hasFDerivAt {F : Type*} [NormedAddCommGroup F] [Norm
     (hf' : ∀ y, HasFDerivAt f (f' y) y) (hf'' : HasFDerivAt f' f'' x) :
     Δ f x = ∑ i, f'' (stdOrthonormalBasis ℝ E i) (stdOrthonormalBasis ℝ E i) := by
   rw [laplacian_eq_iteratedFDeriv_stdOrthonormalBasis]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [iteratedFDeriv_two_apply]
-  have h1 : fderiv ℝ f = f' := funext fun y => (hf' y).fderiv
+  have h1 : fderiv ℝ f = f' := funext fun y ↦ (hf' y).fderiv
   rw [h1, hf''.fderiv]
   simp
 
@@ -94,9 +94,9 @@ lemma freq_mul_freq {lam : ℝ} (hlam : 0 ≤ lam) : freq lam * freq lam = -lam 
 
 /-- `r ↦ e^{c r}` (as a function of a real variable) has derivative `e^{c r} c`. -/
 lemma hasDerivAt_exp_freq (lam : ℝ) (r : ℝ) :
-    HasDerivAt (fun r : ℝ => Complex.exp (freq lam * (r : ℂ)))
+    HasDerivAt (fun r : ℝ ↦ Complex.exp (freq lam * (r : ℂ)))
       (Complex.exp (freq lam * (r : ℂ)) * freq lam) r := by
-  have h0 : HasDerivAt (fun r : ℝ => (r : ℂ)) 1 r := by
+  have h0 : HasDerivAt (fun r : ℝ ↦ (r : ℂ)) 1 r := by
     have := (hasDerivAt_id r).ofReal_comp
     simpa using this
   have h1 := (h0.const_mul (freq lam)).cexp
@@ -119,10 +119,10 @@ theorem hasFDerivAt_planeWave (lam : ℝ) (ω x : E) :
 /-- Second derivative of the plane wave. -/
 theorem hasFDerivAt_planeWaveDeriv (lam : ℝ) (ω x : E) :
     HasFDerivAt (planeWaveDeriv lam ω) (planeWaveDeriv2 lam ω x) x := by
-  have hz : HasFDerivAt (fun y => planeWave lam ω y * freq lam) (freq lam • planeWaveDeriv lam ω x)
+  have hz : HasFDerivAt (fun y ↦ planeWave lam ω y * freq lam) (freq lam • planeWaveDeriv lam ω x)
       x := (hasFDerivAt_planeWave lam ω x).mul_const (freq lam)
   have h := (ContinuousLinearMap.smulRightL ℝ E ℂ (innerSL ℝ ω)).hasFDerivAt.comp x hz
-  refine h.congr_of_eventuallyEq (Eventually.of_forall fun y => ?_)
+  refine h.congr_of_eventuallyEq (Eventually.of_forall fun y ↦ ?_)
   rfl
 
 /-- The "diagonal" value of the second derivative: `f''(v)(v) = c² e^{c⟪ω,x⟫} ⟪ω,v⟫²`. -/
@@ -144,7 +144,7 @@ lemma sum_planeWaveDeriv2 [FiniteDimensional ℝ E] (lam : ℝ) (ω x : E) :
   congr 1
   rw [← (stdOrthonormalBasis ℝ E).sum_sq_inner_left ω]
   push_cast
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   ring
 
 /-- **Pointwise Helmholtz equation** for a plane wave:
@@ -199,20 +199,20 @@ lemma norm_sphere (ω : Metric.sphere (0 : E) 1) : ‖(ω : E)‖ = 1 := by
   rwa [mem_sphere_zero_iff_norm] at this
 
 lemma continuous_planeWave_sphere (lam : ℝ) (x : E) :
-    Continuous (fun ω : Metric.sphere (0 : E) 1 => planeWave lam (ω : E) x) := by
+    Continuous (fun ω : Metric.sphere (0 : E) 1 ↦ planeWave lam (ω : E) x) := by
   unfold planeWave
   exact (continuous_const.mul (Complex.continuous_ofReal.comp
     (continuous_subtype_val.inner continuous_const))).cexp
 
 lemma continuous_smulRightL_innerSL_sphere :
-    Continuous (fun ω : Metric.sphere (0 : E) 1 =>
+    Continuous (fun ω : Metric.sphere (0 : E) 1 ↦
       ContinuousLinearMap.smulRightL ℝ E ℂ (innerSL ℝ (ω : E))) :=
   (ContinuousLinearMap.smulRightL ℝ E ℂ).continuous.comp
     ((innerSL ℝ).continuous.comp continuous_subtype_val)
 
 lemma continuous_planeWaveDeriv_sphere (lam : ℝ) (x : E) :
-    Continuous (fun ω : Metric.sphere (0 : E) 1 => planeWaveDeriv lam (ω : E) x) := by
-  have h : Continuous (fun ω : Metric.sphere (0 : E) 1 =>
+    Continuous (fun ω : Metric.sphere (0 : E) 1 ↦ planeWaveDeriv lam (ω : E) x) := by
+  have h : Continuous (fun ω : Metric.sphere (0 : E) 1 ↦
       ContinuousLinearMap.smulRightL ℝ E ℂ (innerSL ℝ (ω : E))
         (planeWave lam (ω : E) x * freq lam)) :=
     continuous_smulRightL_innerSL_sphere.clm_apply
@@ -220,7 +220,7 @@ lemma continuous_planeWaveDeriv_sphere (lam : ℝ) (x : E) :
   exact h
 
 lemma continuous_planeWaveDeriv2_sphere (lam : ℝ) (x : E) :
-    Continuous (fun ω : Metric.sphere (0 : E) 1 => planeWaveDeriv2 lam (ω : E) x) := by
+    Continuous (fun ω : Metric.sphere (0 : E) 1 ↦ planeWaveDeriv2 lam (ω : E) x) := by
   unfold planeWaveDeriv2
   exact continuous_smulRightL_innerSL_sphere.clm_comp
     ((continuous_planeWaveDeriv_sphere lam x).const_smul (freq lam))
@@ -235,21 +235,21 @@ noncomputable scoped instance instNormedAddCommGroupCLM2 :
 variable (σ : Measure (Metric.sphere (0 : E) 1)) [IsFiniteMeasure σ] {lam : ℝ}
 
 lemma integrable_planeWave_sphere (lam : ℝ) (x : E) :
-    Integrable (fun ω : Metric.sphere (0 : E) 1 => planeWave lam (ω : E) x) σ :=
+    Integrable (fun ω : Metric.sphere (0 : E) 1 ↦ planeWave lam (ω : E) x) σ :=
   (integrable_const (1 : ℝ)).mono' (continuous_planeWave_sphere lam x).aestronglyMeasurable
-    (Eventually.of_forall fun ω => by simp [norm_planeWave])
+    (Eventually.of_forall fun ω ↦ by simp [norm_planeWave])
 
 lemma integrable_planeWaveDeriv_sphere (hlam : 0 ≤ lam) (x : E) :
-    Integrable (fun ω : Metric.sphere (0 : E) 1 => planeWaveDeriv lam (ω : E) x) σ :=
+    Integrable (fun ω : Metric.sphere (0 : E) 1 ↦ planeWaveDeriv lam (ω : E) x) σ :=
   (integrable_const (Real.sqrt lam)).mono'
     (continuous_planeWaveDeriv_sphere lam x).aestronglyMeasurable
-    (Eventually.of_forall fun ω => by
+    (Eventually.of_forall fun ω ↦ by
       rw [norm_planeWaveDeriv hlam, norm_sphere, mul_one])
 
 lemma integrable_planeWaveDeriv2_sphere (hlam : 0 ≤ lam) (x : E) :
-    Integrable (fun ω : Metric.sphere (0 : E) 1 => planeWaveDeriv2 lam (ω : E) x) σ :=
+    Integrable (fun ω : Metric.sphere (0 : E) 1 ↦ planeWaveDeriv2 lam (ω : E) x) σ :=
   (integrable_const lam).mono' (continuous_planeWaveDeriv2_sphere lam x).aestronglyMeasurable
-    (Eventually.of_forall fun ω => by
+    (Eventually.of_forall fun ω ↦ by
       have := norm_planeWaveDeriv2_le hlam (ω : E) x
       rw [norm_sphere, one_pow, mul_one] at this
       exact this)
@@ -260,25 +260,25 @@ theorem hasFDerivAt_sphereIntegralPlaneWave (hlam : 0 ≤ lam) (x : E) :
       (∫ ω : Metric.sphere (0 : E) 1, planeWaveDeriv lam (ω : E) x ∂σ) x := by
   unfold sphereIntegralPlaneWave
   refine hasFDerivAt_integral_of_dominated_of_fderiv_le (s := Set.univ)
-    (bound := fun _ => Real.sqrt lam) Filter.univ_mem
-    (Eventually.of_forall fun x' => (continuous_planeWave_sphere lam x').aestronglyMeasurable)
+    (bound := fun _ ↦ Real.sqrt lam) Filter.univ_mem
+    (Eventually.of_forall fun x' ↦ (continuous_planeWave_sphere lam x').aestronglyMeasurable)
     (integrable_planeWave_sphere σ lam x)
     (continuous_planeWaveDeriv_sphere lam x).aestronglyMeasurable
-    (Eventually.of_forall fun ω x' _ => ?_) (integrable_const _)
-    (Eventually.of_forall fun ω x' _ => hasFDerivAt_planeWave lam (ω : E) x')
+    (Eventually.of_forall fun ω x' _ ↦ ?_) (integrable_const _)
+    (Eventually.of_forall fun ω x' _ ↦ hasFDerivAt_planeWave lam (ω : E) x')
   rw [norm_planeWaveDeriv hlam, norm_sphere, mul_one]
 
 /-- **Differentiation under the sphere integral** (second derivative). -/
 theorem hasFDerivAt_sphereIntegralPlaneWave_deriv (hlam : 0 ≤ lam) (x : E) :
-    HasFDerivAt (fun x' => ∫ ω : Metric.sphere (0 : E) 1, planeWaveDeriv lam (ω : E) x' ∂σ)
+    HasFDerivAt (fun x' ↦ ∫ ω : Metric.sphere (0 : E) 1, planeWaveDeriv lam (ω : E) x' ∂σ)
       (∫ ω : Metric.sphere (0 : E) 1, planeWaveDeriv2 lam (ω : E) x ∂σ) x := by
-  refine hasFDerivAt_integral_of_dominated_of_fderiv_le (s := Set.univ) (bound := fun _ => lam)
+  refine hasFDerivAt_integral_of_dominated_of_fderiv_le (s := Set.univ) (bound := fun _ ↦ lam)
     Filter.univ_mem
-    (Eventually.of_forall fun x' => (continuous_planeWaveDeriv_sphere lam x').aestronglyMeasurable)
+    (Eventually.of_forall fun x' ↦ (continuous_planeWaveDeriv_sphere lam x').aestronglyMeasurable)
     (integrable_planeWaveDeriv_sphere σ hlam x)
     (continuous_planeWaveDeriv2_sphere lam x).aestronglyMeasurable
-    (Eventually.of_forall fun ω x' _ => ?_) (integrable_const _)
-    (Eventually.of_forall fun ω x' _ => hasFDerivAt_planeWaveDeriv lam (ω : E) x')
+    (Eventually.of_forall fun ω x' _ ↦ ?_) (integrable_const _)
+    (Eventually.of_forall fun ω x' _ ↦ hasFDerivAt_planeWaveDeriv lam (ω : E) x')
   have := norm_planeWaveDeriv2_le hlam (ω : E) x'
   rwa [norm_sphere, one_pow, mul_one] at this
 
@@ -297,10 +297,10 @@ theorem laplacian_sphereIntegral_planeWave (hlam : 0 ≤ lam) (x : E) :
       (hint.apply_continuousLinearMap _)]
   simp_rw [hsum]
   rw [← integral_finset_sum _
-    (fun i _ => (hint.apply_continuousLinearMap _).apply_continuousLinearMap _)]
+    (fun i _ ↦ (hint.apply_continuousLinearMap _).apply_continuousLinearMap _)]
   unfold sphereIntegralPlaneWave
   rw [← integral_const_mul]
-  refine integral_congr_ae (Eventually.of_forall fun ω => ?_)
+  refine integral_congr_ae (Eventually.of_forall fun ω ↦ ?_)
   show ∑ i, _ = _
   rw [sum_planeWaveDeriv2, norm_sphere, freq_mul_freq hlam]
   push_cast
@@ -308,26 +308,26 @@ theorem laplacian_sphereIntegral_planeWave (hlam : 0 ≤ lam) (x : E) :
 
 /-- **Heat equation**: `u(x,t) = e^{−λt} φ(x)` satisfies `Δu − u_t = 0` on `E × ℝ`. -/
 theorem heat_eq_exp_mul_sphereIntegral_planeWave (hlam : 0 ≤ lam) (x : E) (t : ℝ) :
-    Δ (fun y => Complex.exp (-(lam : ℂ) * (t : ℂ)) * sphereIntegralPlaneWave σ lam y) x -
-      deriv (fun τ : ℝ => Complex.exp (-(lam : ℂ) * (τ : ℂ)) * sphereIntegralPlaneWave σ lam x) t
+    Δ (fun y ↦ Complex.exp (-(lam : ℂ) * (t : ℂ)) * sphereIntegralPlaneWave σ lam y) x -
+      deriv (fun τ : ℝ ↦ Complex.exp (-(lam : ℂ) * (τ : ℂ)) * sphereIntegralPlaneWave σ lam x) t
       = 0 := by
   set a : ℂ := Complex.exp (-(lam : ℂ) * (t : ℂ)) with ha
   -- spatial Laplacian of `a • φ`
-  have hlap : Δ (fun y => a * sphereIntegralPlaneWave σ lam y) x =
+  have hlap : Δ (fun y ↦ a * sphereIntegralPlaneWave σ lam y) x =
       a * (-lam * sphereIntegralPlaneWave σ lam x) := by
     rw [← laplacian_sphereIntegral_planeWave σ hlam x]
-    have h1 := fun y => (hasFDerivAt_sphereIntegralPlaneWave σ hlam y).const_mul a
+    have h1 := fun y ↦ (hasFDerivAt_sphereIntegralPlaneWave σ hlam y).const_mul a
     have h2 := (hasFDerivAt_sphereIntegralPlaneWave_deriv σ hlam x).const_smul a
     rw [laplacian_eq_sum_of_hasFDerivAt h1 h2,
       laplacian_eq_sum_of_hasFDerivAt (hasFDerivAt_sphereIntegralPlaneWave σ hlam)
         (hasFDerivAt_sphereIntegralPlaneWave_deriv σ hlam x), Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     simp only [ContinuousLinearMap.coe_smul', Pi.smul_apply, smul_eq_mul]
   -- time derivative
-  have hτ : HasDerivAt (fun τ : ℝ => Complex.exp (-(lam : ℂ) * (τ : ℂ)) *
+  have hτ : HasDerivAt (fun τ : ℝ ↦ Complex.exp (-(lam : ℂ) * (τ : ℂ)) *
       sphereIntegralPlaneWave σ lam x)
       (Complex.exp (-(lam : ℂ) * (t : ℂ)) * (-(lam : ℂ) * 1) * sphereIntegralPlaneWave σ lam x) t := by
-    have h0 : HasDerivAt (fun τ : ℝ => (τ : ℂ)) 1 t := by
+    have h0 : HasDerivAt (fun τ : ℝ ↦ (τ : ℂ)) 1 t := by
       have := (hasDerivAt_id t).ofReal_comp
       simpa using this
     exact ((h0.const_mul (-(lam : ℂ))).cexp).mul_const _

@@ -56,14 +56,14 @@ def scaledMomentumTransfer (K : CollisionKernel d) (s : ℝ) (ψ : ℝ → ℝ) 
 `r^{2−2s}|z|^{−2s} ∫ b(⟪ẑ, σ⟫) ψ(r|v − v′|) (v − v′) dσ = U_r(z)`, whenever the left side
 converges absolutely. -/
 theorem smul_integral_smul_postVelStar_zero_eq_scaledMomentumTransfer (K : CollisionKernel d)
-    (s : ℝ) (ψ : ℝ → ℝ) (r : ℝ) (z : Vel d) (hint : Integrable (fun σ : sphere (0 : Vel d) 1 =>
+    (s : ℝ) (ψ : ℝ → ℝ) (r : ℝ) (z : Vel d) (hint : Integrable (fun σ : sphere (0 : Vel d) 1 ↦
       (K.ang (⟪z, σ⟫ / ‖z‖) * ψ (r * ‖postVelStar z 0 σ‖)) • postVelStar z 0 σ)
       (sphereMeasure d)) :
     (r ^ (2 - 2 * s) * ‖z‖ ^ (-2 * s)) • ∫ σ : sphere (0 : Vel d) 1,
         (K.ang (⟪z, σ⟫ / ‖z‖) * ψ (r * ‖postVelStar z 0 σ‖)) • postVelStar z 0 σ
           ∂sphereMeasure d =
       scaledMomentumTransfer K s ψ r z := by
-  rw [integral_mul_smul_postVelStar_zero_eq z K.ang (fun x => ψ (r * x)) hint, smul_smul]
+  rw [integral_mul_smul_postVelStar_zero_eq z K.ang (fun x ↦ ψ (r * x)) hint, smul_smul]
   rfl
 
 variable {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0}

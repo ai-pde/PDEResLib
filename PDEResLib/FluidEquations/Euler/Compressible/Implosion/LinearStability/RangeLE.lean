@@ -64,12 +64,12 @@ theorem norm_le_of_re_inner_le (A : E →ₗ.[ℂ] E) {om : ℝ}
 /-- **Range of `λ − Ā`**: dense range of `λ − A` on `D(A)` gives `λ − Ā` onto. -/
 theorem exists_closure_smul_sub_eq (A : E →ₗ.[ℂ] E) (hdense : Dense (A.domain : Set E))
     {om : ℝ} (hd : ∀ x : A.domain, RCLike.re ⟪A x, (x : E)⟫_ℂ ≤ om * ‖(x : E)‖ ^ 2) {lam : ℝ}
-    (hlam : om < lam) (hran : DenseRange fun x : A.domain => lam • (x : E) - A x) (y : E) :
+    (hlam : om < lam) (hran : DenseRange fun x : A.domain ↦ lam • (x : E) - A x) (y : E) :
     ∃ x : A.closure.domain, lam • (x : E) - A.closure x = y := by
   have hcl := A.isClosable_of_re_inner_le hdense hd
   obtain ⟨u, hu, hlim⟩ := mem_closure_iff_seq_limit.1 (hran y)
   choose z hz using hu
-  set f : ℕ → E := fun n => (z n : E)
+  set f : ℕ → E := fun n ↦ (z n : E)
   have hlin : ∀ n m, lam • (f n - f m) - A (z n - z m) =
       (lam • (z n : E) - A (z n)) - (lam • (z m : E) - A (z m)) := by
     intro n m; rw [LinearPMap.map_sub]; simp only [f, smul_sub]; abel
@@ -79,15 +79,15 @@ theorem exists_closure_smul_sub_eq (A : E →ₗ.[ℂ] E) (hdense : Dense (A.dom
     have := norm_le_of_re_inner_le A hd hlam (z n - z m)
     simp only [Submodule.coe_sub] at this
     rwa [← hlin]
-  have hconv : Tendsto (fun n => lam • (z n : E) - A (z n)) atTop (𝓝 y) := by
-    have : (fun n => lam • (z n : E) - A (z n)) = fun n => u n := funext fun n => hz n
+  have hconv : Tendsto (fun n ↦ lam • (z n : E) - A (z n)) atTop (𝓝 y) := by
+    have : (fun n ↦ lam • (z n : E) - A (z n)) = fun n ↦ u n := funext fun n ↦ hz n
     rw [this]; exact hlim
   have hpos : 0 < lam - om := by linarith
   have hcf : CauchySeq f := by
     rw [Metric.cauchySeq_iff]
     intro ε hε
     obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.1 hconv.cauchySeq (ε * (lam - om)) (by positivity)
-    refine ⟨N, fun m hm n hn => ?_⟩
+    refine ⟨N, fun m hm n hn ↦ ?_⟩
     rw [dist_eq_norm]
     have h1 := hN m hm n hn
     rw [dist_eq_norm] at h1
@@ -96,15 +96,15 @@ theorem exists_closure_smul_sub_eq (A : E →ₗ.[ℂ] E) (hdense : Dense (A.dom
       _ < (lam - om)⁻¹ * (ε * (lam - om)) := mul_lt_mul_of_pos_left h1 (inv_pos.2 hpos)
       _ = ε := by field_simp
   obtain ⟨x, hx⟩ := cauchySeq_tendsto_of_complete hcf
-  have hAz : Tendsto (fun n => A (z n)) atTop (𝓝 (lam • x - y)) := by
-    have : (fun n => A (z n)) = fun n => lam • f n - (lam • (z n : E) - A (z n)) := by
+  have hAz : Tendsto (fun n ↦ A (z n)) atTop (𝓝 (lam • x - y)) := by
+    have : (fun n ↦ A (z n)) = fun n ↦ lam • f n - (lam • (z n : E) - A (z n)) := by
       funext n; simp [f]
     rw [this]
     exact (hx.const_smul lam).sub hconv
   have hmem : (x, lam • x - y) ∈ A.graph.topologicalClosure := by
     rw [← SetLike.mem_coe, Submodule.topologicalClosure_coe]
     exact mem_closure_of_tendsto (hx.prodMk_nhds hAz)
-      (Eventually.of_forall fun n => (A.mem_graph_iff).2 ⟨z n, rfl, rfl⟩)
+      (Eventually.of_forall fun n ↦ (A.mem_graph_iff).2 ⟨z n, rfl, rfl⟩)
   rw [hcl.graph_closure_eq_closure_graph] at hmem
   obtain ⟨x', hx1, hx2⟩ := (A.closure.mem_graph_iff).1 hmem
   refine ⟨x', ?_⟩
@@ -159,7 +159,7 @@ end Abstract
 section Embedding
 
 /-- The tuple `(e_{d 0}, …, e_{d (j-1)})` of coordinate vectors of `ℝ³`. -/
-local notation "𝐞[" d "]" => fun l => EuclideanSpace.single ((d : Fin _ → Fin 3) l) (1 : ℝ)
+local notation "𝐞[" d "]" => fun l ↦ EuclideanSpace.single ((d : Fin _ → Fin 3) l) (1 : ℝ)
 
 variable (P : ImplodingProfile)
 
@@ -180,18 +180,18 @@ theorem exists_xNormSq_le_hkNormSq {χ : R3 → ℝ} (w : Phi1Weight P χ) (η �
     nlinarith
   set N : ℝ := (Fintype.card ι : ℝ)
   set w' := ContinuousWeight.bracketRpow R3 (η + 4 * k)
-  have hw' : ∀ X, w' X = bracket X ^ (η + 4 * k) := fun X => rfl
-  refine ⟨3 / 2 * K ^ (4 * k) * N * N + 3 / 2 * |ϖ|, by positivity, fun W hW => ?_⟩
+  have hw' : ∀ X, w' X = bracket X ^ (η + 4 * k) := fun X ↦ rfl
+  refine ⟨3 / 2 * K ^ (4 * k) * N * N + 3 / 2 * |ϖ|, by positivity, fun W hW ↦ ?_⟩
   have hH := HyperbolicEquations.SymmetricSystem.hkNormSq_nonneg' (2 * k) w' W
   have hint : ∀ {r : ℕ} (i : Fin r → Fin 3),
-      Integrable fun X => w' X * ‖iteratedFDeriv ℝ r W X 𝐞[i]‖ ^ 2 := fun {r} i =>
+      Integrable fun X ↦ w' X * ‖iteratedFDeriv ℝ r W X 𝐞[i]‖ ^ 2 := fun {r} i ↦
     HyperbolicEquations.SymmetricSystem.integrable_weight_mul_norm_sq w'
       (HyperbolicEquations.continuous_iteratedFDeriv_apply (contDiff_infty.1 hW.1 r) 𝐞[i])
       (HyperbolicEquations.hasCompactSupport_iteratedFDeriv_apply hW.2 r 𝐞[i])
   rw [xNormSq, re_xInner_two_mul _ _ _ hk, re_topInner_even, re_l2Inner_self]
   -- the top-order part
-  have hi : ∀ i, Integrable fun X => w' X * ‖iteratedFDeriv ℝ (2 * k) W X 𝐞[d i]‖ ^ 2 :=
-    fun i => hint (d i)
+  have hi : ∀ i, Integrable fun X ↦ w' X * ‖iteratedFDeriv ℝ (2 * k) W X 𝐞[d i]‖ ^ 2 :=
+    fun i ↦ hint (d i)
   have hl := contDiff_lapIter k hW.1
   have hlc := hasCompactSupport_lapIter k hW.2
   have hT : ∫ X, w.field X ^ (2 * (2 * k)) * bracket X ^ η * wNormSq (lapIter k W X) ≤
@@ -201,8 +201,8 @@ theorem exists_xNormSq_le_hkNormSq {χ : R3 → ℝ} (w : Phi1Weight P χ) (η �
           refine integral_mono (integrable_of_test (((w.contDiff_field'.continuous.pow _).mul
             (continuous_bracket_rpow _)).mul
               (LinearStability.continuous_wNormSq' hl.continuous)) hlc
-              fun X h0 => by simp [h0, wNormSq])
-            ((integrable_finsetSum _ fun i _ => hi i).const_mul _) fun X => ?_
+              fun X h0 ↦ by simp [h0, wNormSq])
+            ((integrable_finsetSum _ fun i _ ↦ hi i).const_mul _) fun X ↦ ?_
           have hj := bracket_pos X
           have h1 : w.field X ^ (2 * (2 * k)) ≤ K ^ (4 * k) * bracket X ^ (4 * k) := by
             rw [show 2 * (2 * k) = 4 * k by ring, ← mul_pow]
@@ -213,12 +213,12 @@ theorem exists_xNormSq_le_hkNormSq {χ : R3 → ℝ} (w : Phi1Weight P χ) (η �
             rw [hd W (contDiff_infty.1 hW.1 (2 * k)) X]
             refine (pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le _ _) 2).trans ?_
             have := sq_sum_le_card_mul_sum_sq (s := Finset.univ)
-              (f := fun i => ‖iteratedFDeriv ℝ (2 * k) W X 𝐞[d i]‖)
+              (f := fun i ↦ ‖iteratedFDeriv ℝ (2 * k) W X 𝐞[d i]‖)
             simpa [N] using this
           have h3 : bracket X ^ (4 * k) * bracket X ^ η = w' X := by
             rw [hw', Real.rpow_add hj, ← Real.rpow_natCast]; push_cast; ring
           have hS : 0 ≤ ∑ i, ‖iteratedFDeriv ℝ (2 * k) W X 𝐞[d i]‖ ^ 2 :=
-            Finset.sum_nonneg fun _ _ => sq_nonneg _
+            Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
           have hp : 0 ≤ bracket X ^ η := (Real.rpow_pos_of_pos hj _).le
           calc w.field X ^ (2 * (2 * k)) * bracket X ^ η * wNormSq (lapIter k W X)
               ≤ (K ^ (4 * k) * bracket X ^ (4 * k)) * bracket X ^ η *
@@ -229,7 +229,7 @@ theorem exists_xNormSq_le_hkNormSq {χ : R3 → ℝ} (w : Phi1Weight P χ) (η �
                   ∑ i, ‖iteratedFDeriv ℝ (2 * k) W X 𝐞[d i]‖ ^ 2) := by ring
             _ = _ := by rw [h3, Finset.mul_sum]
       _ = 3 / 2 * K ^ (4 * k) * N * ∑ i, ∫ X, w' X * ‖iteratedFDeriv ℝ (2 * k) W X 𝐞[d i]‖ ^ 2 := by
-          rw [integral_const_mul, integral_finsetSum _ fun i _ => hi i]
+          rw [integral_const_mul, integral_finsetSum _ fun i _ ↦ hi i]
       _ ≤ 3 / 2 * K ^ (4 * k) * N * ∑ _i : ι, hkNormSq (2 * k) w' W := by
           gcongr with i
           exact HyperbolicEquations.SymmetricSystem.integral_le_hkNormSq le_rfl w' (d i) W
@@ -239,8 +239,8 @@ theorem exists_xNormSq_le_hkNormSq {χ : R3 → ℝ} (w : Phi1Weight P χ) (η �
     have h0 := HyperbolicEquations.SymmetricSystem.integral_le_hkNormSq (Nat.zero_le (2 * k)) w'
       (Fin.elim0 : Fin 0 → Fin 3) W
     refine (integral_mono (integrable_of_test ((continuous_bracket_rpow _).mul
-      (LinearStability.continuous_wNormSq' hW.1.continuous)) hW.2 fun X h0 => by simp [h0, wNormSq])
-      ((hint (Fin.elim0 : Fin 0 → Fin 3)).const_mul (3 / 2)) fun X => ?_).trans ?_
+      (LinearStability.continuous_wNormSq' hW.1.continuous)) hW.2 fun X h0 ↦ by simp [h0, wNormSq])
+      ((hint (Fin.elim0 : Fin 0 → Fin 3)).const_mul (3 / 2)) fun X ↦ ?_).trans ?_
     · simp only [iteratedFDeriv_zero_apply]
       show bracket X ^ η * wNormSq (W X) ≤ 3 / 2 * (w' X * ‖W X‖ ^ 2)
       have hj := bracket_pos X
@@ -278,7 +278,7 @@ theorem exists_test_resolvent_approx_of {m : ℕ} {w : ContinuousWeight (⊤ : O
     (hgen : T.generator = ((LEsys P).preOpHk m w).closure) (hT : T.IsBound M om) {lam : ℝ}
     (hlam' : om < lam) (V : 𝓓((⊤ : Opens R3), St5)) {δ : ℝ} (hδ : 0 < δ) :
     ∃ U : 𝓓((⊤ : Opens R3), St5), hkNormSq m w
-      (fun X => (lam : ℂ) • (U : R3 → St5) X - LE P U X - (V : R3 → St5) X) ≤ δ := by
+      (fun X ↦ (lam : ℂ) • (U : R3 → St5) X - LE P U X - (V : R3 → St5) X) ≤ δ := by
   set ι := testFunctionToWeightedWkpSpace ℂ (volume : Measure R3) w 2 m St5
   obtain ⟨x, hx⟩ := exists_norm_smul_sub_apply_sub_lt hgen hT hlam' (ι V) (Real.sqrt_pos.2 hδ)
   obtain ⟨U, hU⟩ := x.2
@@ -289,7 +289,7 @@ theorem exists_test_resolvent_approx_of {m : ℕ} {w : ContinuousWeight (⊤ : O
     exact HyperbolicEquations.SymmetricSystem.preOpHk_apply _ _ _ U
   refine ⟨U, ?_⟩
   set F : 𝓓((⊤ : Opens R3), St5) := (lam : ℂ) • U - (LEsys P).opTest U - V
-  have hF : (F : R3 → St5) = fun X => (lam : ℂ) • (U : R3 → St5) X - LE P U X -
+  have hF : (F : R3 → St5) = fun X ↦ (lam : ℂ) • (U : R3 → St5) X - LE P U X -
       (V : R3 → St5) X := by
     funext X
     simp [F, HyperbolicEquations.SymmetricSystem.opTest, LEsys_op]
@@ -309,9 +309,9 @@ theorem exists_test_resolvent_approx_of {m : ℕ} {w : ContinuousWeight (⊤ : O
 theorem exists_test_resolvent_approx (η : ℝ) (k : ℕ) :
     ∃ Λ : ℝ, ∀ lam : ℝ, Λ ≤ lam → ∀ (V : 𝓓((⊤ : Opens R3), St5)) (δ : ℝ), 0 < δ →
       ∃ U : 𝓓((⊤ : Opens R3), St5), hkNormSq (2 * k) (ContinuousWeight.bracketRpow R3 (η + 4 * k))
-        (fun X => (lam : ℂ) • (U : R3 → St5) X - LE P U X - (V : R3 → St5) X) ≤ δ := by
+        (fun X ↦ (lam : ℂ) • (U : R3 → St5) X - LE P U X - (V : R3 → St5) X) ≤ δ := by
   obtain ⟨T, M, om, hgen, hT⟩ := exists_c0Semigroup_LE_hkw P (2 * k) (η + 4 * k)
-  exact ⟨om + 1, fun lam hlam V δ hδ =>
+  exact ⟨om + 1, fun lam hlam V δ hδ ↦
     exists_test_resolvent_approx_of P T hgen hT (by linarith) V hδ⟩
 
 /-- **Radial resolvent approximation in K5's space.** For large `λ`, every radial test field `V`
@@ -325,11 +325,11 @@ average `Π` (`Radialize/`: Haar measure on `O(3)`) maps it to the radial test f
 theorem exists_radial_resolvent_approx (η : ℝ) (k : ℕ) :
     ∃ Λ : ℝ, ∀ lam : ℝ, Λ ≤ lam → ∀ (V : radialTest) (ε : ℝ), 0 < ε → ∃ W : radialTest,
       hkNormSq (2 * k) (ContinuousWeight.bracketRpow R3 (η + 4 * k))
-        (fun X => (lam : ℂ) • (W : R3 → St5) X - LE P W X - (V : R3 → St5) X) ≤ ε := by
+        (fun X ↦ (lam : ℂ) • (W : R3 → St5) X - LE P W X - (V : R3 → St5) X) ≤ ε := by
   obtain ⟨Λ, hΛ⟩ := exists_test_resolvent_approx P η k
-  refine ⟨Λ, fun lam hlam V ε hε => ?_⟩
+  refine ⟨Λ, fun lam hlam V ε hε ↦ ?_⟩
   set w := ContinuousWeight.bracketRpow R3 (η + 4 * k)
-  have hw : ∀ X Y : R3, ‖X‖ = ‖Y‖ → w X = w Y := fun X Y h => by
+  have hw : ∀ X Y : R3, ‖X‖ = ‖Y‖ → w X = w Y := fun X Y h ↦ by
     change bracket X ^ (η + 4 * k) = bracket Y ^ (η + 4 * k)
     simp only [bracket, h]
   set C : ℝ := 625 * 9 ^ (2 * k)
@@ -338,11 +338,11 @@ theorem exists_radial_resolvent_approx (η : ℝ) (k : ℕ) :
   obtain ⟨U, hU⟩ := hΛ lam hlam V' (ε / C) (div_pos hε hC)
   refine ⟨radialize U, ?_⟩
   set F : 𝓓((⊤ : Opens R3), St5) := (lam : ℂ) • U - (LEsys P).opTest U - V'
-  have hF : (F : R3 → St5) = fun X => (lam : ℂ) • (U : R3 → St5) X - LE P U X -
+  have hF : (F : R3 → St5) = fun X ↦ (lam : ℂ) • (U : R3 → St5) X - LE P U X -
       (V : R3 → St5) X := by
     funext X
     simp [F, V', HyperbolicEquations.SymmetricSystem.opTest, LEsys_op]
-  have hR : (radialize F : R3 → St5) = fun X => (lam : ℂ) • (radialize U : R3 → St5) X -
+  have hR : (radialize F : R3 → St5) = fun X ↦ (lam : ℂ) • (radialize U : R3 → St5) X -
       LE P (radialize U) X - (V : R3 → St5) X := by
     have hop : (radialize ((LEsys P).opTest U) : R3 → St5) = LE P (radialize U) := by
       rw [radialize_apply, radialize_apply]
@@ -363,11 +363,11 @@ theorem exists_radial_resolvent_approx (η : ℝ) (k : ℕ) :
 theorem denseRange_smul_sub_LE {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) {ϖ : ℝ}
     (hϖ : 0 < ϖ) {k : ℕ} (hk : 1 ≤ k) :
     ∃ Λ : ℝ, ∀ lam : ℝ, Λ ≤ lam →
-      DenseRange fun x : (preOpX (w.par η ϖ hϖ) (2 * k) (LERad P)).domain =>
+      DenseRange fun x : (preOpX (w.par η ϖ hϖ) (2 * k) (LERad P)).domain ↦
         lam • (x : XC (w.par η ϖ hϖ) (2 * k)) - preOpX (w.par η ϖ hϖ) (2 * k) (LERad P) x := by
   obtain ⟨Λ, hΛ⟩ := exists_radial_resolvent_approx P η k
   obtain ⟨C, hC0, hC⟩ := exists_xNormSq_le_hkNormSq P w η ϖ hk
-  refine ⟨Λ, fun lam hlam => ?_⟩
+  refine ⟨Λ, fun lam hlam ↦ ?_⟩
   rw [Metric.denseRange_iff]
   intro y r hr
   obtain ⟨V, hV⟩ := Metric.denseRange_iff.1 (denseRange_ofRad (w.par η ϖ hϖ) (2 * k)) y (r / 2)
@@ -378,7 +378,7 @@ theorem denseRange_smul_sub_LE {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ
   set U : radialTest := (lam : ℂ) • W - LERad P W - V
   have hU : IsTestField (U : R3 → St5) := ⟨U.2.1, U.2.2.1⟩
   have hUf : (U : R3 → St5) =
-      fun X => (lam : ℂ) • (W : R3 → St5) X - LE P W X - (V : R3 → St5) X := rfl
+      fun X ↦ (lam : ℂ) • (W : R3 → St5) X - LE P W X - (V : R3 → St5) X := rfl
   refine ⟨⟨ofRadL (w.par η ϖ hϖ) (2 * k) W, ⟨W, rfl⟩⟩, ?_⟩
   have e : lam • (ofRadL (w.par η ϖ hϖ) (2 * k) W : XC (w.par η ϖ hϖ) (2 * k)) -
       preOpX (w.par η ϖ hϖ) (2 * k) (LERad P) ⟨ofRadL (w.par η ϖ hϖ) (2 * k) W, ⟨W, rfl⟩⟩ -

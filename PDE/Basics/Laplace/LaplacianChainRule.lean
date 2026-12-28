@@ -18,7 +18,7 @@ variable {n : ℕ}
 /-- **Chain rule** `Δ(φ ∘ u)(x) = φ''(u x) ‖∇u(x)‖² + φ'(u x) Δu(x)`. -/
 theorem laplacian_comp {φ : ℝ → ℝ} (hφ : ContDiff ℝ 2 φ) {u : E n → ℝ} {x : E n}
     (hu : ContDiffAt ℝ 2 u x) :
-    laplacian (fun y => φ (u y)) x =
+    laplacian (fun y ↦ φ (u y)) x =
       deriv (deriv φ) (u x) * ‖gradient u x‖ ^ 2 + deriv φ (u x) * laplacian u x := by
   -- Regularity setup
   have hφ_diff : Differentiable ℝ φ := hφ.differentiable (by norm_num)
@@ -31,11 +31,11 @@ theorem laplacian_comp {φ : ℝ → ℝ} (hφ : ContDiff ℝ 2 φ) {u : E n →
         (hu.comp (x, x) contDiffAt_snd) contDiffAt_id (by norm_num) :
         ContDiffAt ℝ 1 _ x)).differentiableAt (by norm_num)
   -- deriv φ ∘ u differentiable at x
-  have ha : DifferentiableAt ℝ (fun y => deriv φ (u y)) x :=
+  have ha : DifferentiableAt ℝ (fun y ↦ deriv φ (u y)) x :=
     (hφ'_diff (u x)).comp x hu_diff
   -- Gradient chain rule: gradient (φ ∘ u) =ᶠ (deriv φ ∘ u) • gradient u
-  have hge : (fun y => gradient (fun z => φ (u z)) y) =ᶠ[𝓝 x]
-      (fun y => deriv φ (u y) • gradient u y) := by
+  have hge : (fun y ↦ gradient (fun z ↦ φ (u z)) y) =ᶠ[𝓝 x]
+      (fun y ↦ deriv φ (u y) • gradient u y) := by
     filter_upwards [hu.eventually (by norm_num)] with y hy
     unfold gradient
     change (InnerProductSpace.toDual ℝ (E n)).symm (fderiv ℝ (φ ∘ u) y) = _
@@ -52,16 +52,16 @@ theorem laplacian_comp {φ : ℝ → ℝ} (hφ : ContDiff ℝ 2 φ) {u : E n →
     ContinuousLinearMap.toLinearMap_smul, LinearMap.map_smul, smul_eq_mul]
   -- trace of smulRight term
   have h_tr : LinearMap.trace ℝ (E n)
-      (↑((fderiv ℝ (fun y => deriv φ (u y)) x).smulRight (gradient u x)) : E n →ₗ[ℝ] E n) =
-      (fderiv ℝ (fun y => deriv φ (u y)) x) (gradient u x) := by
+      (↑((fderiv ℝ (fun y ↦ deriv φ (u y)) x).smulRight (gradient u x)) : E n →ₗ[ℝ] E n) =
+      (fderiv ℝ (fun y ↦ deriv φ (u y)) x) (gradient u x) := by
     change LinearMap.trace ℝ (E n)
-      ((↑(fderiv ℝ (fun y => deriv φ (u y)) x) : E n →ₗ[ℝ] ℝ).smulRight (gradient u x)) = _
+      ((↑(fderiv ℝ (fun y ↦ deriv φ (u y)) x) : E n →ₗ[ℝ] ℝ).smulRight (gradient u x)) = _
     exact LinearMap.trace_smulRight _ _
   rw [h_tr]
-  -- Compute (fderiv ℝ (fun y => deriv φ (u y)) x) (gradient u x)
-  have hchain : (fderiv ℝ (fun y => deriv φ (u y)) x) (gradient u x) =
+  -- Compute (fderiv ℝ (fun y ↦ deriv φ (u y)) x) (gradient u x)
+  have hchain : (fderiv ℝ (fun y ↦ deriv φ (u y)) x) (gradient u x) =
       deriv (deriv φ) (u x) * ‖gradient u x‖ ^ 2 := by
-    have hfderiv : fderiv ℝ (fun y => deriv φ (u y)) x =
+    have hfderiv : fderiv ℝ (fun y ↦ deriv φ (u y)) x =
         deriv (deriv φ) (u x) • fderiv ℝ u x := by
       change fderiv ℝ (deriv φ ∘ u) x = _
       exact ((hφ'_diff (u x)).hasDerivAt.comp_hasFDerivAt x hu_diff.hasFDerivAt).fderiv
@@ -78,13 +78,13 @@ theorem deriv2_nonneg_of_convexOn {φ : ℝ → ℝ} (hφ : ContDiff ℝ 2 φ) (
     (s : ℝ) : 0 ≤ deriv (deriv φ) s := by
   have hdiff : Differentiable ℝ φ := hφ.differentiable (by norm_num)
   have hm : Monotone (deriv φ) :=
-    monotoneOn_univ.mp (hconv.monotoneOn_deriv fun x _ => hdiff x)
+    monotoneOn_univ.mp (hconv.monotoneOn_deriv fun x _ ↦ hdiff x)
   exact hm.deriv_nonneg
 
 /-- **Convex functions of harmonic functions are subharmonic**: `Δ(φ ∘ u) ≥ 0` where `Δu = 0`. -/
 theorem laplacian_comp_nonneg_of_convexOn {φ : ℝ → ℝ} (hφ : ContDiff ℝ 2 φ)
     (hconv : ConvexOn ℝ univ φ) {u : E n → ℝ} {x : E n} (hu : ContDiffAt ℝ 2 u x)
-    (hharm : laplacian u x = 0) : 0 ≤ laplacian (fun y => φ (u y)) x := by
+    (hharm : laplacian u x = 0) : 0 ≤ laplacian (fun y ↦ φ (u y)) x := by
   rw [laplacian_comp hφ hu, hharm, mul_zero, add_zero]
   exact mul_nonneg (deriv2_nonneg_of_convexOn hφ hconv _) (sq_nonneg _)
 

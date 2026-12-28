@@ -24,7 +24,7 @@ omit [CompleteSpace X] in
 private theorem addBounded_neg_cancel (B : X →ₗ.[ℂ] X) (K : X →L[ℂ] X) :
     addBounded (addBounded B K) (-K) = B := by
   refine LinearPMap.ext (show (addBounded (addBounded B K) (-K)).domain = B.domain from rfl)
-    fun y hy hy' => ?_
+    fun y hy hy' ↦ ?_
   change B ⟨y, hy'⟩ + K y + (-K) y = B ⟨y, hy'⟩
   simp
 
@@ -33,7 +33,7 @@ theorem commute_rieszProjClosed (L : C0Semigroup ℂ X) {c : ℂ} {r : ℝ}
     (hr : 0 < r) (hL : Metric.sphere c r ⊆ Spectral.resolventSet L.generator)
     {t : ℝ} (ht : 0 ≤ t) :
     Commute (L t) (Spectral.rieszProjClosed L.generator c r) := by
-  exact comp_eq_of_generator_intertwines L L _ (fun x =>
+  exact comp_eq_of_generator_intertwines L L _ (fun x ↦
     ⟨Spectral.rieszProjClosed_mem_domain hr hL x, Spectral.rieszProjClosed_commute hr hL x⟩) ht
 
 /-- A dissipative semigroup supplies the large-space resolvent hypotheses
@@ -49,13 +49,13 @@ theorem spectrum_inter_halfPlane_generator_addBounded
         Spectral.HasResolventAt (addBounded B.generator (i.comp A)) z
           (Spectral.enlargementResolvent B.generator l i A z) := by
   refine Spectral.spectrum_inter_halfPlane_addBounded B.generator l i A h hi hs hLoc hEig
-    (fun z hz => B.mem_resolventSet_generator hB (hω.trans_lt hz)) ?_
-  have hinv : Tendsto (fun t : ℝ => (t - ω)⁻¹) atTop (𝓝 0) :=
+    (fun z hz ↦ B.mem_resolventSet_generator hB (hω.trans_lt hz)) ?_
+  have hinv : Tendsto (fun t : ℝ ↦ (t - ω)⁻¹) atTop (𝓝 0) :=
     tendsto_inv_atTop_zero.comp (tendsto_atTop_add_const_right _ (-ω) tendsto_id)
-  have hu : Tendsto (fun t : ℝ => (‖i.comp A‖ * MB) * (t - ω)⁻¹) atTop (𝓝 0) := by
+  have hu : Tendsto (fun t : ℝ ↦ (‖i.comp A‖ * MB) * (t - ω)⁻¹) atTop (𝓝 0) := by
     simpa using hinv.const_mul (‖i.comp A‖ * MB)
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hu
-  · exact Eventually.of_forall fun _ => norm_nonneg _
+  · exact Eventually.of_forall fun _ ↦ norm_nonneg _
   · filter_upwards [eventually_gt_atTop ω] with t ht
     calc
       ‖(i.comp A).comp (Spectral.resolvent B.generator t)‖ ≤
@@ -91,11 +91,11 @@ theorem apply_eq_add_integral_perturbation_left
 
 private theorem integral_exp_mul_le {b t : ℝ} (hb : b < 0) :
     (∫ s in (0 : ℝ)..t, Real.exp (b * s)) ≤ (-b)⁻¹ := by
-  have hd (s : ℝ) : HasDerivAt (fun y : ℝ => Real.exp (b * y) / b) (Real.exp (b * s)) s := by
+  have hd (s : ℝ) : HasDerivAt (fun y : ℝ ↦ Real.exp (b * y) / b) (Real.exp (b * s)) s := by
     have h := ((((hasDerivAt_id s).const_mul b).exp).div_const b)
     simpa only [id_eq, mul_one, mul_div_cancel_right₀ _ hb.ne] using h
-  have hc : Continuous (fun s : ℝ => Real.exp (b * s)) := by fun_prop
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => hd s)
+  have hc : Continuous (fun s : ℝ ↦ Real.exp (b * s)) := by fun_prop
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ hd s)
     (hc.intervalIntegrable _ _)]
   simp only [mul_zero, Real.exp_zero, inv_neg]
   rw [one_div]
@@ -125,9 +125,9 @@ theorem norm_comp_sub_projection_le_of_enlargement
   have hQ (y : E) : Q (i y) = i (q y) := by
     have he : P (i y) = i (p y) := DFunLike.congr_fun hP y
     simp [Q, q, he, map_sub]
-  refine opNorm_le_bound _ (by positivity) fun x => ?_
+  refine opNorm_le_bound _ (by positivity) fun x ↦ ?_
   let F (s : ℝ) := i (q (l (t - s) (A (B s x))))
-  have hBcont : ContinuousOn (fun s => B s x) (Icc 0 t) :=
+  have hBcont : ContinuousOn (fun s ↦ B s x) (Icc 0 t) :=
     (B.continuousOn_apply x).mono (Icc_subset_Ici_self : Icc 0 t ⊆ Ici (0 : ℝ))
   have hF : ContinuousOn F (Icc 0 t) := by
     let path (s : ℝ) : ℝ × E := (t - s, A (B s x))
@@ -136,14 +136,14 @@ theorem norm_comp_sub_projection_le_of_enlargement
     have hm : MapsTo path (Icc 0 t) (Ici 0 ×ˢ univ) := by
       intro s hs
       exact ⟨sub_nonneg.mpr hs.2, mem_univ _⟩
-    change ContinuousOn ((i.comp q) ∘ ((fun p : ℝ × E => l p.1 p.2) ∘ path)) (Icc 0 t)
+    change ContinuousOn ((i.comp q) ∘ ((fun p : ℝ × E ↦ l p.1 p.2) ∘ path)) (Icc 0 t)
     exact (i.comp q).continuous.comp_continuousOn (l.continuousOn_uncurry.comp hp hm)
   have hFi : IntervalIntegrable F volume 0 t :=
     hF.intervalIntegrable_of_Icc ht
   have hEq : Q (L t x) = Q (B t x) + ∫ s in (0 : ℝ)..t, F s := by
     rw [apply_eq_add_integral_perturbation_left B L (i.comp A) hL ht x, Q.map_add]
     apply congrArg (Q (B t x) + ·)
-    have hc : ContinuousOn (fun s => L (t - s) ((i.comp A) (B s x))) (Icc 0 t) := by
+    have hc : ContinuousOn (fun s ↦ L (t - s) ((i.comp A) (B s x))) (Icc 0 t) := by
       let path (s : ℝ) : ℝ × X := (t - s, (i.comp A) (B s x))
       have hp : ContinuousOn path (Icc 0 t) :=
         (continuousOn_const.sub continuousOn_id).prodMk
@@ -151,7 +151,7 @@ theorem norm_comp_sub_projection_le_of_enlargement
       have hm : MapsTo path (Icc 0 t) (Ici 0 ×ˢ univ) := by
         intro s hs
         exact ⟨sub_nonneg.mpr hs.2, mem_univ _⟩
-      change ContinuousOn ((fun p : ℝ × X => L p.1 p.2) ∘ path) (Icc 0 t)
+      change ContinuousOn ((fun p : ℝ × X ↦ L p.1 p.2) ∘ path) (Icc 0 t)
       exact L.continuousOn_uncurry.comp hp hm
     rw [← Q.intervalIntegral_comp_comm (hc.intervalIntegrable_of_Icc ht)]
     apply intervalIntegral.integral_congr
@@ -183,7 +183,7 @@ theorem norm_comp_sub_projection_le_of_enlargement
   have hInt : ‖∫ s in (0 : ℝ)..t, F s‖ ≤ C / (a - ω) * Real.exp (a * t) * ‖x‖ := by
     let D := C * Real.exp (a * t) * ‖x‖
     have hD : 0 ≤ D := by dsimp [D]; positivity
-    have hc : Continuous (fun s : ℝ => D * Real.exp ((ω - a) * s)) := by fun_prop
+    have hc : Continuous (fun s : ℝ ↦ D * Real.exp ((ω - a) * s)) := by fun_prop
     calc
       ‖∫ s in (0 : ℝ)..t, F s‖ ≤ ∫ s in (0 : ℝ)..t, ‖F s‖ :=
         intervalIntegral.norm_integral_le_integral_norm ht

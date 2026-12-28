@@ -65,11 +65,11 @@ theorem generator_hasCore_domain (S : C0Semigroup 𝕜 H) :
 /-- `d/dr re ⟪Q (S r x), S r x⟫` for `x` in the generator domain. -/
 private theorem hasDerivAt_re_inner_apply (S : C0Semigroup 𝕜 H) (Q : H →L[𝕜] H)
     (x : S.generator.domain) {s : ℝ} (hs : 0 < s) :
-    HasDerivAt (fun r => RCLike.re ⟪Q (S r x), S r x⟫_𝕜)
+    HasDerivAt (fun r ↦ RCLike.re ⟪Q (S r x), S r x⟫_𝕜)
       (RCLike.re ⟪Q (S s x), S s (S.generator x)⟫_𝕜 +
         RCLike.re ⟪Q (S s (S.generator x)), S s x⟫_𝕜) s := by
   have hy := S.hasDerivAt_apply x hs
-  have hQ : HasDerivAt (fun r => Q (S r x)) (Q (S s (S.generator x))) s :=
+  have hQ : HasDerivAt (fun r ↦ Q (S r x)) (Q (S s (S.generator x))) s :=
     (Q.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt s hy
   have hi := hQ.inner 𝕜 hy
   have hre := (RCLike.reCLM (K := 𝕜)).hasFDerivAt.comp_hasDerivAt s hi
@@ -118,8 +118,8 @@ theorem re_inner_apply_le_of_lyapunov_of_hasCore (S : C0Semigroup 𝕜 H) (Q : H
   have hdom : ∀ x : S.generator.domain,
       RCLike.re ⟪Q (S t x), S t x⟫_𝕜 ≤ Real.exp (-c * t) * RCLike.re ⟪Q x, (x : H)⟫_𝕜 := by
     intro x
-    set q : ℝ → ℝ := fun r => RCLike.re ⟪Q (S r x), S r x⟫_𝕜
-    set F : ℝ → ℝ := fun r => Real.exp (c * r) * q r
+    set q : ℝ → ℝ := fun r ↦ RCLike.re ⟪Q (S r x), S r x⟫_𝕜
+    set F : ℝ → ℝ := fun r ↦ Real.exp (c * r) * q r
     have hqc : ContinuousOn q (Ici 0) := by
       have hc := S.continuousOn_apply x
       exact RCLike.continuous_re.comp_continuousOn
@@ -132,12 +132,12 @@ theorem re_inner_apply_le_of_lyapunov_of_hasCore (S : C0Semigroup 𝕜 H) (Q : H
             RCLike.re ⟪Q (S r (S.generator x)), S r x⟫_𝕜)) r := by
       intro r hr
       rw [interior_Ici] at hr
-      have he : HasDerivAt (fun r => Real.exp (c * r)) (Real.exp (c * r) * c) r := by
+      have he : HasDerivAt (fun r ↦ Real.exp (c * r)) (Real.exp (c * r) * c) r := by
         simpa using HasDerivAt.exp ((hasDerivAt_id r).const_mul c)
       exact (he.mul (hasDerivAt_re_inner_apply S Q x hr)).congr_deriv (by ring)
     have hanti : AntitoneOn F (Ici 0) := by
       refine antitoneOn_of_deriv_nonpos (convex_Ici 0) hFc
-        (fun r hr => (hFd r hr).differentiableAt.differentiableWithinAt) fun r hr => ?_
+        (fun r hr ↦ (hFd r hr).differentiableAt.differentiableWithinAt) fun r hr ↦ ?_
       rw [(hFd r hr).deriv]
       have hr' : 0 ≤ r := (interior_subset hr : r ∈ Ici (0 : ℝ))
       have hmem := S.apply_mem_domain x.2 hr'
@@ -161,7 +161,7 @@ theorem re_inner_apply_le_of_lyapunov_of_hasCore (S : C0Semigroup 𝕜 H) (Q : H
     · exact continuous_const.mul (RCLike.continuous_re.comp (Q.continuous.inner continuous_id))
   have hsub : (S.generator.domain : Set H) ⊆ {f : H | RCLike.re ⟪Q (S t f), S t f⟫_𝕜 ≤
       Real.exp (-c * t) * RCLike.re ⟪Q f, f⟫_𝕜} :=
-    fun x hx => hdom ⟨x, hx⟩
+    fun x hx ↦ hdom ⟨x, hx⟩
   have := closure_minimal hsub hcl
   rw [S.dense_domain.closure_eq] at this
   exact this (mem_univ f)
@@ -247,10 +247,10 @@ theorem norm_apply_le_of_hypocoercive_compensator (S : C0Semigroup 𝕜 H) {C : 
     ‖S t f‖ ≤ √((1 + 2 * ε * k) / (1 - 2 * ε * k)) * Real.exp (-(κ / (1 + 2 * ε * k)) * t) *
       ‖f‖ := by
   set Q := A.modifiedEntropyOperator K ε
-  have hlo : ∀ f, (1 - 2 * ε * k) / 2 * ‖f‖ ^ 2 ≤ RCLike.re ⟪Q f, f⟫_𝕜 := fun f => by
+  have hlo : ∀ f, (1 - 2 * ε * k) / 2 * ‖f‖ ^ 2 ≤ RCLike.re ⟪Q f, f⟫_𝕜 := fun f ↦ by
     have h := hA.le_re_inner_modifiedEntropyOperator hε f
     linarith
-  have hhi : ∀ f, RCLike.re ⟪Q f, f⟫_𝕜 ≤ (1 + 2 * ε * k) / 2 * ‖f‖ ^ 2 := fun f => by
+  have hhi : ∀ f, RCLike.re ⟪Q f, f⟫_𝕜 ≤ (1 + 2 * ε * k) / 2 * ‖f‖ ^ 2 := fun f ↦ by
     have h := hA.re_inner_modifiedEntropyOperator_le hε f
     linarith
   -- the dissipation inequality on the core
@@ -338,8 +338,8 @@ theorem norm_apply_le_of_hypocoercive_compensator_of_parity (S : C0Semigroup �
     simp only [add_zero, zero_mul, zero_div, sub_zero]
     linarith
   have h := S.norm_apply_le_of_hypocoercive_compensator hC hA hskew hCL hCT hCP hgen hPL
-    (fun x => lm * ‖x - U.starProjection x‖ ^ 2) (C₁ := 0) (δ₁ := 1) hmicro (fun _ => le_rfl)
-    le_rfl le_rfl hCM (fun x hT hP => by
+    (fun x ↦ lm * ‖x - U.starProjection x‖ ^ 2) (C₁ := 0) (δ₁ := 1) hmicro (fun _ ↦ le_rfl)
+    le_rfl le_rfl hCM (fun x hT hP ↦ by
       simp only [_root_.map_zero, add_zero, _root_.zero_apply, norm_zero, zero_mul, zero_add]
       rw [_root_.map_sub]
       linarith [haux x hT hP, norm_sub_le ((T.compStarProjection U).compensator (L x))

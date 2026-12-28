@@ -35,7 +35,7 @@ private theorem drift_eq_zero_of_n (hn : n = 0) (hs : (n : ℝ) / 2 + 1 < s)
     (v h : 𝐇ᵣ[n, m] s) : drift a hs v h = 0 := by
   subst hn
   rw [drift_apply, quasiOp_apply]
-  refine ext_component fun i => ?_
+  refine ext_component fun i ↦ ?_
   rw [map_add, comp_opConst, comp_opVar]
   simp
 
@@ -48,7 +48,7 @@ private theorem norm_eq_zero_of_m {t : ℝ} (hm : m = 0) (u : 𝐇[n, m] t) : �
 
 /-- The frequency truncations `P_N φ ∈ H^{s+1}` converge to `φ` in `Hˢ`. -/
 private theorem tendsto_incl_projSmooth {r : ℝ} (h : r ≤ r + 1) (φ : 𝐇[n, m] r) :
-    Tendsto (fun N : ℕ => inclusion _ h (projSmooth _ (N : ℝ) h φ)) atTop (𝓝 φ) := by
+    Tendsto (fun N : ℕ ↦ inclusion _ h (projSmooth _ (N : ℝ) h φ)) atTop (𝓝 φ) := by
   simp_rw [inclusion_projSmooth]
   exact (tendsto_proj φ).comp tendsto_natCast_atTop_atTop
 
@@ -85,11 +85,11 @@ theorem IsSolutionOn.norm_sq_le {hs : (n : ℝ) / 2 + 1 < s} {T R : ℝ}
   have hwm : AEStronglyMeasurable w (volume.restrict (Ioc 0 t)) := h'.2.1
   set g := hwm.mk w with hg_def
   have hg : StronglyMeasurable g := hwm.stronglyMeasurable_mk
-  set v : ℝ → 𝐇ᵣ[n, m] s := fun τ => if ‖g τ‖ ≤ R then g τ else 0 with hv_def
+  set v : ℝ → 𝐇ᵣ[n, m] s := fun τ ↦ if ‖g τ‖ ≤ R then g τ else 0 with hv_def
   have hv : StronglyMeasurable v :=
     StronglyMeasurable.ite (measurableSet_le hg.norm.measurable measurable_const) hg
       stronglyMeasurable_const
-  have hvR : ∀ τ, ‖v τ‖ ≤ R := fun τ => by
+  have hvR : ∀ τ, ‖v τ‖ ≤ R := fun τ ↦ by
     simp only [hv_def]
     split_ifs with h1
     exacts [h1, by simpa using hR0]
@@ -122,17 +122,17 @@ theorem IsSolutionOn.norm_sq_le {hs : (n : ℝ) / 2 + 1 < s} {T R : ℝ}
 /-- **Weak continuity** in `Hˢ`. -/
 theorem IsSolutionOn.continuousOn_inner {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ}
     {w : ℝ → 𝐇ᵣ[n, m] s} (h : IsSolutionOn a hs T w) (φ : 𝐇[n, m] s) :
-    ContinuousOn (fun t => inner ℂ (w t : 𝐇[n, m] s) φ) (Icc 0 T) := by
+    ContinuousOn (fun t ↦ inner ℂ (w t : 𝐇[n, m] s) φ) (Icc 0 T) := by
   obtain ⟨R, hR⟩ := h.1
   have h1 : s ≤ s + 1 := by linarith
   -- against `P_N φ ∈ H^{s+1}`: a continuous functional of `incl (w t) ∈ H^{s−1}`
-  have hc : ∀ N : ℕ, ContinuousOn (fun t => inner ℂ (w t : 𝐇[n, m] s)
-      (inclusion _ h1 (projSmooth _ (N : ℝ) h1 φ))) (Icc 0 T) := fun N => by
-    have hp : Continuous fun f : 𝐇[n, m] (s - 1) =>
+  have hc : ∀ N : ℕ, ContinuousOn (fun t ↦ inner ℂ (w t : 𝐇[n, m] s)
+      (inclusion _ h1 (projSmooth _ (N : ℝ) h1 φ))) (Icc 0 T) := fun N ↦ by
+    have hp : Continuous fun f : 𝐇[n, m] (s - 1) ↦
         pair f (projSmooth _ (N : ℝ) h1 φ) := by
       unfold pair
       fun_prop
-    refine (hp.comp_continuousOn h.continuousOn_incl).congr fun t _ => ?_
+    refine (hp.comp_continuousOn h.continuousOn_incl).congr fun t _ ↦ ?_
     exact (pair_inclusion_left _ _).symm
   refine TendstoUniformlyOn.continuousOn (p := atTop) ?_ (Eventually.of_forall hc).frequently
   rw [Metric.tendstoUniformlyOn_iff]
@@ -156,18 +156,18 @@ private theorem IsSolutionOn.norm_sq_le_exp_abs {hs : (n : ℝ) / 2 + 1 < s} {T 
     ∃ K : ℝ, ∀ t₀ ∈ Icc 0 T, ∀ t ∈ Icc 0 T,
       ‖w t‖ ^ 2 ≤ Real.exp (K * |t - t₀|) * ‖w t₀‖ ^ 2 := by
   refine ⟨max (2 * (quasiEnergyConst a hs * R) + 1) (2 * (quasiEnergyConst a.neg hs * R) + 1),
-    fun t₀ ht₀ t ht => ?_⟩
+    fun t₀ ht₀ t ht ↦ ?_⟩
   have hw0 : 0 ≤ ‖w t₀‖ ^ 2 := by positivity
   rcases le_total t₀ t with htt | htt
   · have hb := (h.shift ht₀).norm_sq_le (R := R)
-      (fun τ hτ => hR _ ⟨by linarith [hτ.1, ht₀.1], by linarith [hτ.2]⟩) (t - t₀)
+      (fun τ hτ ↦ hR _ ⟨by linarith [hτ.1, ht₀.1], by linarith [hτ.2]⟩) (t - t₀)
       ⟨by linarith, by linarith [ht.2]⟩
     simp only [add_sub_cancel, add_zero] at hb
     refine hb.trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) hw0)
     rw [abs_of_nonneg (sub_nonneg.2 htt)]
     exact mul_le_mul_of_nonneg_right (le_max_left _ _) (sub_nonneg.2 htt)
   · have hb := (h.reverse ht₀).norm_sq_le (R := R)
-      (fun τ hτ => hR _ ⟨by linarith [hτ.2], by linarith [hτ.1, ht₀.2]⟩) (t₀ - t)
+      (fun τ hτ ↦ hR _ ⟨by linarith [hτ.2], by linarith [hτ.1, ht₀.2]⟩) (t₀ - t)
       ⟨by linarith, by linarith [ht.1]⟩
     simp only [sub_sub_cancel, sub_zero] at hb
     refine hb.trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) hw0)
@@ -179,31 +179,31 @@ theorem IsSolutionOn.continuousOn {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ}
     {w : ℝ → 𝐇ᵣ[n, m] s} (h : IsSolutionOn a hs T w) : ContinuousOn w (Icc 0 T) := by
   obtain ⟨R, hR⟩ := h.1
   obtain ⟨K, hK⟩ := h.norm_sq_le_exp_abs hR
-  refine Topology.IsInducing.subtypeVal.continuousOn_iff.2 fun t₀ ht₀ => ?_
+  refine Topology.IsInducing.subtypeVal.continuousOn_iff.2 fun t₀ ht₀ ↦ ?_
   set x₀ : 𝐇[n, m] s := (w t₀ : 𝐇[n, m] s) with hx₀
   -- `‖w(t) − w(t₀)‖² ≤ U(t) → U(t₀) = 0`
-  set U : ℝ → ℝ := fun t => (Real.exp (K * |t - t₀|) + 1) * ‖x₀‖ ^ 2
+  set U : ℝ → ℝ := fun t ↦ (Real.exp (K * |t - t₀|) + 1) * ‖x₀‖ ^ 2
     - 2 * RCLike.re (inner ℂ (w t : 𝐇[n, m] s) x₀) with hU_def
   have hU : ContinuousWithinAt U (Icc 0 T) t₀ := by
     have h1 := (RCLike.continuous_re.continuousAt).comp_continuousWithinAt
       ((h.continuousOn_inner x₀) t₀ ht₀)
     refine ContinuousWithinAt.sub ?_ (h1.const_smul (2 : ℝ))
-    exact (by fun_prop : Continuous fun t =>
+    exact (by fun_prop : Continuous fun t ↦
       (Real.exp (K * |t - t₀|) + 1) * ‖x₀‖ ^ 2).continuousWithinAt
   have hU0 : U t₀ = 0 := by
     simp only [hU_def, sub_self, abs_zero, mul_zero, Real.exp_zero]
     rw [← hx₀, inner_self_eq_norm_sq]
     ring
-  have hsq : Tendsto (fun t => ‖(w t : 𝐇[n, m] s) - x₀‖ ^ 2) (𝓝[Icc 0 T] t₀) (𝓝 0) := by
+  have hsq : Tendsto (fun t ↦ ‖(w t : 𝐇[n, m] s) - x₀‖ ^ 2) (𝓝[Icc 0 T] t₀) (𝓝 0) := by
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (hU0 ▸ hU.tendsto)
-      (Eventually.of_forall fun t => by positivity) ?_
+      (Eventually.of_forall fun t ↦ by positivity) ?_
     filter_upwards [self_mem_nhdsWithin] with t ht
     have hb : ‖(w t : 𝐇[n, m] s)‖ ^ 2 ≤ Real.exp (K * |t - t₀|) * ‖x₀‖ ^ 2 :=
       hK t₀ ht₀ t ht
     rw [norm_sub_sq (𝕜 := ℂ)]
     simp only [hU_def]
     linarith
-  have hn : Tendsto (fun t => ‖(w t : 𝐇[n, m] s) - x₀‖) (𝓝[Icc 0 T] t₀) (𝓝 0) := by
+  have hn : Tendsto (fun t ↦ ‖(w t : 𝐇[n, m] s) - x₀‖) (𝓝[Icc 0 T] t₀) (𝓝 0) := by
     have := (Real.continuous_sqrt.tendsto 0).comp hsq
     simpa [Function.comp_def, Real.sqrt_sq_eq_abs] using this
   exact tendsto_iff_norm_sub_tendsto_zero.2 hn
@@ -211,9 +211,9 @@ theorem IsSolutionOn.continuousOn {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ}
 /-- `w ∈ C¹([0, T]; H^{s−1})` with `∂ₜw = −Σₖ Aₖ(w)∂ₖw`. -/
 theorem IsSolutionOn.hasDerivWithinAt {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ}
     {w : ℝ → 𝐇ᵣ[n, m] s} (h : IsSolutionOn a hs T w) {t : ℝ} (ht : t ∈ Icc 0 T) :
-    HasDerivWithinAt (fun τ => inclusion _ (s' := s - 1) (by linarith) (w τ : 𝐇[n, m] s))
+    HasDerivWithinAt (fun τ ↦ inclusion _ (s' := s - 1) (by linarith) (w τ : 𝐇[n, m] s))
       (-drift a hs (w t) (w t)) (Icc 0 T) t := by
-  have hg : ContinuousOn (fun τ => drift a hs (w τ) (w τ)) (Icc 0 T) :=
+  have hg : ContinuousOn (fun τ ↦ drift a hs (w τ) (w τ)) (Icc 0 T) :=
     (continuous_drift_self a hs).comp_continuousOn h.continuousOn
   haveI : Fact (t ∈ Icc 0 T) := ⟨ht⟩
   have hd := intervalIntegral.integral_hasDerivWithinAt_right (s := Icc 0 T) (t := Icc 0 T)
@@ -222,7 +222,7 @@ theorem IsSolutionOn.hasDerivWithinAt {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ}
   have := (hasDerivWithinAt_const t (Icc 0 T)
     (inclusion _ (s' := s - 1) (by linarith) (w 0 : 𝐇[n, m] s))).sub hd
   rw [zero_sub] at this
-  exact this.congr_of_mem (fun τ hτ => h.2.2 τ hτ) ht
+  exact this.congr_of_mem (fun τ hτ ↦ h.2.2 τ hτ) ht
 
 end HyperbolicEquations.Quasilinear
 

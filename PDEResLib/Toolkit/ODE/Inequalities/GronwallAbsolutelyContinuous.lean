@@ -35,30 +35,30 @@ theorem le_exp_neg_mul_add_integral_of_ae_le {E e σ : ℝ → ℝ} {κ a b t : 
   have he' : IntervalIntegrable e volume a t := he.mono_set hsub
   have hσ' : IntervalIntegrable σ volume a t := hσ.mono_set hsub
   -- the indefinite integral and the exponential are absolutely continuous on `[a, t]`
-  set F : ℝ → ℝ := fun s => E a + ∫ τ in a..s, e τ with hFdef
+  set F : ℝ → ℝ := fun s ↦ E a + ∫ τ in a..s, e τ with hFdef
   have hF : AbsolutelyContinuousOnInterval F a t := by
     have h1 := he'.absolutelyContinuousOnInterval_intervalIntegral (c := a) (by simp)
-    have h2 := (ContDiffOn.absolutelyContinuousOnInterval (f := fun _ : ℝ => E a) (a := a)
+    have h2 := (ContDiffOn.absolutelyContinuousOnInterval (f := fun _ : ℝ ↦ E a) (a := a)
       (b := t) contDiffOn_const).add h1
     exact h2
-  have hX : AbsolutelyContinuousOnInterval (fun s => rexp (κ * s)) a t :=
+  have hX : AbsolutelyContinuousOnInterval (fun s ↦ rexp (κ * s)) a t :=
     ContDiffOn.absolutelyContinuousOnInterval (by fun_prop)
-  have hEF : ∀ s ∈ Icc a t, E s = F s := fun s hs => hE s ⟨hs.1, hs.2.trans ht.2⟩
+  have hEF : ∀ s ∈ Icc a t, E s = F s := fun s hs ↦ hE s ⟨hs.1, hs.2.trans ht.2⟩
   -- integration by parts: `e^{κt} F(t) - e^{κa} F(a) = ∫ₐᵗ (κ e^{κτ} F + e^{κτ} F')`
   have hparts := hX.integral_deriv_mul_eq_sub hF
   have hderivF : ∀ᵐ τ, τ ∈ uIoc a t → deriv F τ = e τ := by
     filter_upwards [he'.ae_hasDerivAt_integral] with τ hτ hmem
     have h := hτ (uIoc_subset_uIcc hmem) a (by simp)
     exact (h.const_add (E a)).deriv
-  have hbound : ∫ τ in a..t, (deriv (fun s => rexp (κ * s)) τ * F τ +
+  have hbound : ∫ τ in a..t, (deriv (fun s ↦ rexp (κ * s)) τ * F τ +
       rexp (κ * τ) * deriv F τ) ≤ ∫ τ in a..t, rexp (κ * τ) * σ τ := by
-    have hint : IntervalIntegrable (fun τ => deriv (fun s => rexp (κ * s)) τ * F τ +
+    have hint : IntervalIntegrable (fun τ ↦ deriv (fun s ↦ rexp (κ * s)) τ * F τ +
         rexp (κ * τ) * deriv F τ) volume a t :=
       (hX.intervalIntegrable_deriv.mul_continuousOn hF.continuousOn).add
         (hF.intervalIntegrable_deriv.continuousOn_mul hX.continuousOn)
     refine integral_mono_ae_restrict ht.1 hint
-      (hσ'.continuousOn_mul (by fun_prop : ContinuousOn (fun τ => rexp (κ * τ)) _)) ?_
-    have hdexp : ∀ τ, deriv (fun s => rexp (κ * s)) τ = κ * rexp (κ * τ) := fun τ => by
+      (hσ'.continuousOn_mul (by fun_prop : ContinuousOn (fun τ ↦ rexp (κ * τ)) _)) ?_
+    have hdexp : ∀ τ, deriv (fun s ↦ rexp (κ * s)) τ = κ * rexp (κ * τ) := fun τ ↦ by
       have h := ((hasDerivAt_id τ).const_mul κ).exp
       simp only [id, mul_one] at h
       rw [h.deriv]; ring
@@ -80,7 +80,7 @@ theorem le_exp_neg_mul_add_integral_of_ae_le {E e σ : ℝ → ℝ} {κ a b t : 
         gcongr; linarith
     _ = _ := by
         rw [mul_add, ← mul_assoc, ← Real.exp_add, ← intervalIntegral.integral_const_mul]
-        refine congrArg₂ (· + ·) ?_ (integral_congr fun τ _ => ?_)
+        refine congrArg₂ (· + ·) ?_ (integral_congr fun τ _ ↦ ?_)
         · congr 2; ring
         · rw [← mul_assoc, ← Real.exp_add]
           congr 2

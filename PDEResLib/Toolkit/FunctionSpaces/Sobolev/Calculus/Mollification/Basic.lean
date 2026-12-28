@@ -66,20 +66,20 @@ attribute [local instance] Measure.IsAddHaarMeasure.isNegInvariant_of_innerRegul
 theorem HasWeakLineDeriv.convolution_fderiv_apply_eq {f g : E → F} {v : E}
     (h : HasWeakLineDeriv μ Ω f v g) {k : E → ℝ} (hk : ContDiff ℝ ∞ k)
     (hks : support k ⊆ closedBall 0 r) (hx : x ∈ shrinkOpens Ω r) :
-    ((fun t => fderiv ℝ k t v) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x =
+    ((fun t ↦ fderiv ℝ k t v) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x =
       (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) x := by
-  have hψs : support (fun y => k (x - y)) ⊆ closedBall x r := fun y hy => by
+  have hψs : support (fun y ↦ k (x - y)) ⊆ closedBall x r := fun y hy ↦ by
     simpa [mem_closedBall, dist_eq_norm, norm_sub_rev] using hks hy
-  let ψ : 𝓓(Ω, ℝ) := ⟨fun y => k (x - y), hk.comp (contDiff_const.sub contDiff_id),
-    HasCompactSupport.intro (isCompact_closedBall x r) fun y hy =>
-      notMem_support.1 fun h => hy (hψs h),
+  let ψ : 𝓓(Ω, ℝ) := ⟨fun y ↦ k (x - y), hk.comp (contDiff_const.sub contDiff_id),
+    HasCompactSupport.intro (isCompact_closedBall x r) fun y hy ↦
+      notMem_support.1 fun h ↦ hy (hψs h),
     (closure_minimal hψs isClosed_closedBall).trans hx⟩
-  have hd : ∀ y, fderiv ℝ ψ y v = -fderiv ℝ k (x - y) v := fun y => by
-    have : HasFDerivAt (fun y => k (x - y))
+  have hd : ∀ y, fderiv ℝ ψ y v = -fderiv ℝ k (x - y) v := fun y ↦ by
+    have : HasFDerivAt (fun y ↦ k (x - y))
         ((fderiv ℝ k (x - y)).comp (-ContinuousLinearMap.id ℝ E)) y :=
       ((hk.differentiable (by simp)).differentiableAt.hasFDerivAt).comp y
         ((hasFDerivAt_id y).const_sub x)
-    change fderiv ℝ (fun y => k (x - y)) y v = _
+    change fderiv ℝ (fun y ↦ k (x - y)) y v = _
     rw [this.fderiv]
     simp
   have h1 := h.integral_fderiv_smul_eq ψ
@@ -130,7 +130,7 @@ theorem HasWeakFTaylorSeriesUpTo.iteratedFDeriv_convolution_eq {n : ℕ} {f : E 
       convolution_def]
     refine (ContinuousLinearEquiv.integral_comp_comm (𝕜 := ℝ) (μ := μ)
       (E := E →L[ℝ] (E [×j]→L[ℝ] F)) (F := E [×(j + 1)]→L[ℝ] F)
-      (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) => E)
+      (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) ↦ E)
         F).symm.toContinuousLinearEquiv
         _).symm.trans ?_
     congr 1
@@ -138,7 +138,7 @@ theorem HasWeakFTaylorSeriesUpTo.iteratedFDeriv_convolution_eq {n : ℕ} {f : E 
     simp only [ContinuousLinearMap.lsmul_apply]
     rw [map_smul]
     congr 1
-    exact (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) => E) F).symm_apply_apply _
+    exact (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) ↦ E) F).symm_apply_apply _
 
 end WeakConvolution
 
@@ -195,14 +195,14 @@ compact set `K ⊆ Ω` and `j ≤ n`, `D^j (φ i.normed μ ⋆ f) → D^j f` in 
 theorem MemWkp.tendsto_eLpNorm_restrict_iteratedFDeriv_normed_convolution_sub
     (h : MemWkp μ Ω p n f) (hp : 1 ≤ p) (hp' : p ≠ ⊤) {K : Set E} (hK : IsCompact K)
     (hKΩ : K ⊆ Ω) {ι : Type*} {φ : ι → ContDiffBump (0 : E)} {l : Filter ι}
-    (hφ : Tendsto (fun i => (φ i).rOut) l (𝓝 0)) (hj : j ≤ n) :
-    Tendsto (fun i => eLpNorm (fun x => iteratedFDeriv ℝ j
+    (hφ : Tendsto (fun i ↦ (φ i).rOut) l (𝓝 0)) (hj : j ≤ n) :
+    Tendsto (fun i ↦ eLpNorm (fun x ↦ iteratedFDeriv ℝ j
       ((φ i).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x - weakIteratedFDeriv μ Ω j f x) p
         (μ.restrict K)) l (𝓝 0) := by
   refine (tendsto_eLpNorm_restrict_normed_convolution_sub hK hKΩ hφ hp hp'
     (h.memLp_weakIteratedFDeriv hj)).congr' ?_
   filter_upwards [hφ.eventually (hK.eventually_subset_shrinkOpens hKΩ)] with i hi
-  refine eLpNorm_congr_ae (ae_restrict_of_forall_mem hK.measurableSet fun x hx => ?_)
+  refine eLpNorm_congr_ae (ae_restrict_of_forall_mem hK.measurableSet fun x hx ↦ ?_)
   simp only [Pi.sub_apply, h.iteratedFDeriv_normed_convolution (φ i) hj (hi hx)]
 
 /-- **Interior mollification of Sobolev functions**: for `f ∈ W^{n,p}(Ω)`, `1 ≤ p < ∞`, the
@@ -213,7 +213,7 @@ theorem MemWkp.normed_convolution_shrinkOpens (h : MemWkp μ Ω p n f) (hp : 1 �
     MemWkp μ (shrinkOpens Ω φ.rOut) p n (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) := by
   refine memWkp_of_contDiffOn ((contDiffOn_normed_convolution φ
     (locallyIntegrableOn_of_memLp_restrict h.memLp hp)).of_le
-      (WithTop.coe_le_coe.2 le_top)) fun j hj => ?_
+      (WithTop.coe_le_coe.2 le_top)) fun j hj ↦ ?_
   set D := weakIteratedFDeriv μ Ω j f
   have hD : MemLp ((Ω : Set E).indicator D) p μ :=
     (memLp_indicator_iff_restrict (ε := E [×j]→L[ℝ] F) Ω.isOpen.measurableSet.nullMeasurableSet).2
@@ -222,10 +222,10 @@ theorem MemWkp.normed_convolution_shrinkOpens (h : MemWkp μ Ω p n f) (hp : 1 �
     ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').2 ((eLpNorm_normed_convolution_le φ hp hD.aestronglyMeasurable).trans_lt hD.eLpNorm_lt_top))
   refine MemLp.ae_eq (ε := E [×j]→L[ℝ] F) ?_ (hm.restrict _)
   refine (ae_restrict_of_forall_mem
-    (shrinkOpens Ω φ.rOut).isOpen.measurableSet fun x hx => ?_)
+    (shrinkOpens Ω φ.rOut).isOpen.measurableSet fun x hx ↦ ?_)
   rw [h.iteratedFDeriv_normed_convolution φ hj hx]
   exact convolution_eq_of_eqOn _ (support_normed_subset_closedBall φ)
-    fun y hy => indicator_of_mem (hx hy) D
+    fun y hy ↦ indicator_of_mem (hx hy) D
 
 /-- For `f ∈ W^{n,p}(E)` and `j ≤ n`, `D^j (φ.normed μ ⋆ f) = φ.normed μ ⋆ D^j f` everywhere. -/
 theorem MemWkp.iteratedFDeriv_normed_convolution_top (h : MemWkp μ ⊤ p n f)
@@ -265,18 +265,18 @@ theorem MemWkp.normed_convolution (h : MemWkp μ ⊤ p n f) (hp : 1 ≤ p) (hp' 
     MemWkp μ ⊤ p n (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) :=
   memWkp_of_contDiffOn ((h.contDiff_normed_convolution hp φ).of_le
     (WithTop.coe_le_coe.2 le_top)).contDiffOn
-    fun j hj => by simpa using h.memLp_iteratedFDeriv_normed_convolution hp hp' φ hj
+    fun j hj ↦ by simpa using h.memLp_iteratedFDeriv_normed_convolution hp hp' φ hj
 
 /-- **Convergence of mollified Sobolev functions on `E`**: for `f ∈ W^{n,p}(E)`, `1 ≤ p < ∞`, and
 `j ≤ n`, `D^j (φ i.normed μ ⋆ f) → D^j f` in `Lᵖ(E)` as the radii tend to `0`. -/
 theorem MemWkp.tendsto_eLpNorm_iteratedFDeriv_normed_convolution_sub (h : MemWkp μ ⊤ p n f)
     (hp : 1 ≤ p) (hp' : p ≠ ⊤) {ι : Type*} {φ : ι → ContDiffBump (0 : E)} {l : Filter ι}
-    (hφ : Tendsto (fun i => (φ i).rOut) l (𝓝 0)) (hj : j ≤ n) :
-    Tendsto (fun i => eLpNorm (fun x => iteratedFDeriv ℝ j
+    (hφ : Tendsto (fun i ↦ (φ i).rOut) l (𝓝 0)) (hj : j ≤ n) :
+    Tendsto (fun i ↦ eLpNorm (fun x ↦ iteratedFDeriv ℝ j
       ((φ i).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x - weakIteratedFDeriv μ ⊤ j f x) p
         μ) l (𝓝 0) := by
   refine (tendsto_eLpNorm_normed_convolution_sub hφ hp hp'
-    (h.memLp_weakIteratedFDeriv_top hj)).congr fun i => ?_
+    (h.memLp_weakIteratedFDeriv_top hj)).congr fun i ↦ ?_
   congr 1
   funext x
   simp only [Pi.sub_apply, h.iteratedFDeriv_normed_convolution_top (φ i) hj x]
@@ -288,7 +288,7 @@ theorem memWkp_normed_convolution (φ : ContDiffBump (0 : E)) (hp : 1 ≤ p) (hp
     MemWkp μ ⊤ p k (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) :=
   memWkp_of_contDiffOn (((φ.hasCompactSupport_normed (μ := μ)).contDiff_convolution_left _
     φ.contDiff_normed (hf.locallyIntegrable hp)).of_le (by exact_mod_cast le_top)).contDiffOn
-    fun j _ => by simpa using memLp_iteratedFDeriv_normed_convolution φ hp hp' hf j
+    fun j _ ↦ by simpa using memLp_iteratedFDeriv_normed_convolution φ hp hp' hf j
 
 end Sobolev
 
@@ -309,10 +309,10 @@ theorem exists_contDiff_eqOn_one_tsupport_subset_mem_Icc {K U : Set E} (hK : IsC
     (isOpen_thickening.subset_interior_iff.2 (thickening_subset_cthickening δ K))
   obtain ⟨χ, h1, h0, hI⟩ := exists_contMDiffMap_one_nhds_of_subset_interior 𝓘(ℝ, E)
     hK.isClosed hKi (n := ⊤)
-  have hs : support χ ⊆ cthickening δ K := fun x hx => by_contra fun h => hx (h0 x h)
-  refine ⟨χ, contMDiff_iff_contDiff.1 χ.contMDiff, ?_, ?_, fun x hx => h1.self_of_nhdsSet x hx,
+  have hs : support χ ⊆ cthickening δ K := fun x hx ↦ by_contra fun h ↦ hx (h0 x h)
+  refine ⟨χ, contMDiff_iff_contDiff.1 χ.contMDiff, ?_, ?_, fun x hx ↦ h1.self_of_nhdsSet x hx,
     hI⟩
-  · exact HasCompactSupport.intro hK.cthickening fun x hx => h0 x hx
+  · exact HasCompactSupport.intro hK.cthickening fun x hx ↦ h0 x hx
   · exact (closure_minimal hs isClosed_cthickening).trans hsub
 
 /-- **Smooth Urysohn functions**: for a compact set `K` inside an open set `U` there is a smooth,

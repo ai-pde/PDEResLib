@@ -102,14 +102,14 @@ def lpConjugation (e : H ≃ₗᵢ⋆[ℂ] H) : Lp H p μ ≃ₗᵢ⋆[ℂ] Lp H
 variable (p μ) in
 /-- The `Lᵖ` conjugation acts pointwise almost everywhere. -/
 theorem coeFn_lpConjugation (e : H ≃ₗᵢ⋆[ℂ] H) (u : Lp H p μ) :
-    ⇑(lpConjugation p μ e u) =ᵐ[μ] fun x => e (u x) :=
+    ⇑(lpConjugation p μ e u) =ᵐ[μ] fun x ↦ e (u x) :=
   ContinuousLinearMap.coeFn_compLpL (p := p) (μ := μ)
     (e.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H) u
 
 /-- The fixed points of the `Lᵖ` conjugation are the functions fixed almost everywhere. -/
 theorem lpConjugation_eq_self_iff {e : H ≃ₗᵢ⋆[ℂ] H} {u : Lp H p μ} :
     lpConjugation p μ e u = u ↔ ∀ᵐ x ∂μ, e (u x) = u x := by
-  refine ⟨fun h => ?_, fun h => Lp.ext ?_⟩
+  refine ⟨fun h ↦ ?_, fun h ↦ Lp.ext ?_⟩
   · have h' : ⇑(lpConjugation p μ e u) =ᵐ[μ] ⇑u := by rw [h]
     filter_upwards [coeFn_lpConjugation p μ e u, h'] with x h₁ h₂
     exact h₁.symm.trans h₂
@@ -140,19 +140,19 @@ def lpConj : Lp ℂ p μ ≃ₗᵢ⋆[ℂ] Lp ℂ p μ :=
   lpConjugation p μ (starₗᵢ ℂ)
 
 /-- The conjugation on `Lᵖ(μ; ℂ)` is the pointwise conjugation almost everywhere. -/
-theorem coeFn_lpConj (u : Lp ℂ p μ) : ⇑(lpConj p μ u) =ᵐ[μ] fun x => conj (u x) :=
+theorem coeFn_lpConj (u : Lp ℂ p μ) : ⇑(lpConj p μ u) =ᵐ[μ] fun x ↦ conj (u x) :=
   coeFn_lpConjugation p μ _ u
 
 /-- The conjugation on `Lᵖ(μ; ℂ)` is an involution. -/
 @[simp]
 theorem lpConj_lpConj (u : Lp ℂ p μ) : lpConj p μ (lpConj p μ u) = u :=
-  lpConjugation_lpConjugation (fun z => star_star z) u
+  lpConjugation_lpConjugation (fun z ↦ star_star z) u
 
 /-- The fixed points of the conjugation on `Lᵖ(μ; ℂ)` are the functions real almost
 everywhere. -/
 theorem lpConj_eq_self_iff {u : Lp ℂ p μ} : lpConj p μ u = u ↔ ∀ᵐ x ∂μ, (u x).im = 0 :=
   lpConjugation_eq_self_iff.trans (Filter.eventually_congr (Filter.Eventually.of_forall
-    fun _ => Complex.conj_eq_iff_im))
+    fun _ ↦ Complex.conj_eq_iff_im))
 
 /-- The conjugation on `L²(μ; ℂ)` conjugates inner products. -/
 theorem inner_lpConj (a b : Lp ℂ 2 μ) :
@@ -204,8 +204,8 @@ theorem temperedConjugation_temperedConjugation (u : 𝓢'(D, ℂ)) :
 /-- The fixed points of the conjugation are exactly the real distributions. -/
 theorem temperedConjugation_eq_self_iff {u : 𝓢'(D, ℂ)} :
     temperedConjugation u = u ↔ u.IsReal := by
-  refine ⟨fun h φ => ?_, fun h => ?_⟩
-  · have hφ := congrArg (fun T : 𝓢'(D, ℂ) => conj (T φ)) h
+  refine ⟨fun h φ ↦ ?_, fun h ↦ ?_⟩
+  · have hφ := congrArg (fun T : 𝓢'(D, ℂ) ↦ conj (T φ)) h
     simpa only [temperedConjugation_apply, RCLike.conj_conj] using hφ
   · ext φ
     rw [temperedConjugation_apply, h, RCLike.conj_conj]
@@ -217,7 +217,7 @@ theorem temperedConjugation_map_of_isReal {D' : Type*} [NormedAddCommGroup D'] [
     temperedConjugation (T u) = T (temperedConjugation u) :=
   intertwine_of_map_fixed temperedConjugation.toLinearMap temperedConjugation.toLinearMap
     temperedConjugation_temperedConjugation T
-    (fun v hv => temperedConjugation_eq_self_iff.2 (hT v (temperedConjugation_eq_self_iff.1 hv))) u
+    (fun v hv ↦ temperedConjugation_eq_self_iff.2 (hT v (temperedConjugation_eq_self_iff.1 hv))) u
 
 /-- Multiplication by a real function of temperate growth commutes with conjugation. -/
 theorem temperedConjugation_smulLeftCLM {g : D → ℂ} (hg : g.HasTemperateGrowth)
@@ -244,7 +244,7 @@ theorem temperedConjugation_besselPotential (r : ℝ) (u : 𝓢'(E, ℂ)) :
     temperedConjugation (TemperedDistribution.besselPotential E ℂ r u) =
       TemperedDistribution.besselPotential E ℂ r (temperedConjugation u) :=
   temperedConjugation_map_of_isReal (TemperedDistribution.besselPotential E ℂ r).toLinearMap
-    (fun _ hv => hv.besselPotential r) u
+    (fun _ hv ↦ hv.besselPotential r) u
 
 /-- The conjugate of an `Lᵖ` distribution is the distribution of the pointwise conjugate. -/
 theorem temperedConjugation_lp {p : ℝ≥0∞} [Fact (1 ≤ p)] (f : Lp ℂ p (volume : Measure E)) :
@@ -274,7 +274,7 @@ private theorem toBessel_temperedConjugation {u : 𝓢'(E, ℂ)} :
     TemperedDistribution.smulLeftCLM ℂ (bracketWeight ℓ) (temperedConjugation u) =
       temperedConjugation (TemperedDistribution.smulLeftCLM ℂ (bracketWeight ℓ) u) :=
   (temperedConjugation_smulLeftCLM (hasTemperateGrowth_bracketWeight ℓ)
-    (fun v => by rw [bracketWeight_eq, Complex.conj_ofReal]) u).symm
+    (fun v ↦ by rw [bracketWeight_eq, Complex.conj_ofReal]) u).symm
 
 private theorem memWeightedSobolev_temperedConjugation {u : 𝓢'(E, ℂ)}
     (hu : MemWeightedSobolev m ℓ p u) : MemWeightedSobolev m ℓ p (temperedConjugation u) := by

@@ -33,7 +33,7 @@ theorem exists_quartic_maxwellian_rpow_mul_post_sub_sq_le {a b : ℝ}
   obtain ⟨D, hD, hquartic⟩ := exists_abs_maxwellian_rpow_sub_pow_four_post_sub_le (d := d) ha
   obtain ⟨B, hB, hgauss⟩ := exists_bracket_sub_rpow_mul_maxwellian_rpow_le d 0 hb
   obtain ⟨N, hN, hb₀⟩ := exists_stdMaxwellian_rpow_sub_sq_le_min (d := d) hb
-  refine ⟨2 * (D ^ 2 * B + A ^ 8 * N), by positivity, fun v vs σ => ?_⟩
+  refine ⟨2 * (D ^ 2 * B + A ^ 8 * N), by positivity, fun v vs σ ↦ ?_⟩
   let w := postVel v vs σ
   let ws := postVelStar v vs σ
   let u := M w ^ a - M ws ^ a
@@ -164,7 +164,7 @@ theorem exists_kineticPower_sq_div_regularized_mul_quartic_post_sub_sq_le
   obtain ⟨A, hA, hquartic⟩ := exists_quartic_maxwellian_rpow_mul_post_sub_sq_le
     (d := d) ha hb
   have h2 : 0 ≤ (2 : ℝ) ^ |2 * γ| := by positivity
-  refine ⟨A * 2 ^ |2 * γ|, mul_nonneg hA h2, fun v vs σ => ?_⟩
+  refine ⟨A * 2 ^ |2 * γ|, mul_nonneg hA h2, fun v vs σ ↦ ?_⟩
   dsimp only
   let r := ‖v - vs‖
   let w := postVel v vs σ
@@ -186,7 +186,7 @@ theorem exists_kineticPower_sq_div_regularized_mul_quartic_post_sub_sq_le
     _ = _ := by ring
 
 private def quarticPowerKernel (K : CollisionKernel d) (a : ℝ) : CollisionKernel d :=
-  ⟨fun r => |r| ^ a, K.ang, fun r => Real.rpow_nonneg (abs_nonneg r) _, K.ang_nonneg⟩
+  ⟨fun r ↦ |r| ^ a, K.ang, fun r ↦ Real.rpow_nonneg (abs_nonneg r) _, K.ang_nonneg⟩
 
 private theorem exists_quarticGaussian_moment_power [NeZero d] {K : CollisionKernel d}
     {s : ℝ} {C : ℝ≥0} (h : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
@@ -208,7 +208,7 @@ private theorem exists_quarticGaussian_moment_power [NeZero d] {K : CollisionKer
     (ρ := b / 2) (by positivity)
   obtain ⟨B, hB, hpost⟩ := hP.exists_lintegral_min_mul_postGaussian_le hfwd hd hs₀ hs ha hkin
     (ρ := b / 2) (by positivity)
-  refine ⟨A + B, by finiteness, fun vs => ?_⟩
+  refine ⟨A + B, by finiteness, fun vs ↦ ?_⟩
   let U (v : Vel d) (σ : S) :=
     (P a).B (v - vs) σ * min (‖postVel v vs σ - v‖ ^ 2) 1
   have hU₀ (v : Vel d) (σ : S) : 0 ≤ U v σ :=
@@ -217,7 +217,7 @@ private theorem exists_quarticGaussian_moment_power [NeZero d] {K : CollisionKer
     ((P a).measurable_B_comp (continuous_abs.measurable.pow_const _) h.measurable_ang
       (by fun_prop) (by fun_prop)).mul (by fun_prop)
   have hqm : Measurable q := by unfold q; fun_prop
-  have hpreM : Measurable (Function.uncurry fun v σ => ENNReal.ofReal (U v σ * q v)) :=
+  have hpreM : Measurable (Function.uncurry fun v σ ↦ ENNReal.ofReal (U v σ * q v)) :=
     (hU.mul (hqm.comp measurable_fst)).ennreal_ofReal
   have hpre' : (∫⁻ v : Vel d, ∫⁻ σ : S, ENNReal.ofReal (U v σ * q v)
       ∂sphereMeasure d) ≤ A * ENNReal.ofReal (bracket vs ^ (a + 2 * s)) := by
@@ -277,7 +277,7 @@ private theorem quarticGaussian_moment_regularized [NeZero d] {K : CollisionKern
     ((P a).B (v - vs) σ * min (‖postVel v vs σ - v‖ ^ 2) 1 *
       (q v + q (postVel v vs σ)))
   have hFm (a : ℝ) : Measurable (Function.uncurry (F' a)) := by
-    have hB : Measurable (fun x : Vel d × S => (P a).B (x.1 - vs) x.2) :=
+    have hB : Measurable (fun x : Vel d × S ↦ (P a).B (x.1 - vs) x.2) :=
       (P a).measurable_B_comp (continuous_abs.measurable.pow_const _) hk
         (by fun_prop) (by fun_prop)
     have hqM : Measurable q := by unfold q; fun_prop
@@ -311,17 +311,17 @@ private theorem quarticGaussian_moment_regularized [NeZero d] {K : CollisionKern
     apply ENNReal.ofReal_le_ofReal
     refine (mul_le_mul_of_nonneg_right hB Q).trans_eq ?_
     ring
-  refine (lintegral_mono fun v => lintegral_mono (hpt v)).trans ?_
+  refine (lintegral_mono fun v ↦ lintegral_mono (hpt v)).trans ?_
   have hout (v : Vel d) :
       (∫⁻ σ : S, ENNReal.ofReal L * (F' γ v σ + F' η v σ) ∂sphereMeasure d) =
         ENNReal.ofReal L * ((∫⁻ σ : S, F' γ v σ ∂sphereMeasure d) +
           ∫⁻ σ : S, F' η v σ ∂sphereMeasure d) := by
     have hg₀ : Measurable (F' γ v) := (hFm γ).of_uncurry_left
     have hη₀ : Measurable (F' η v) := (hFm η).of_uncurry_left
-    rw [lintegral_const_mul _ (show Measurable (fun σ => F' γ v σ + F' η v σ) from
+    rw [lintegral_const_mul _ (show Measurable (fun σ ↦ F' γ v σ + F' η v σ) from
       hg₀.add hη₀), lintegral_add_left hg₀]
   simp_rw [hout]
-  have hsum : Measurable (fun v : Vel d => (∫⁻ σ : S, F' γ v σ ∂sphereMeasure d) +
+  have hsum : Measurable (fun v : Vel d ↦ (∫⁻ σ : S, F' γ v σ ∂sphereMeasure d) +
       ∫⁻ σ : S, F' η v σ ∂sphereMeasure d) :=
     (hFm γ).lintegral_prod_right.add (hFm η).lintegral_prod_right
   rw [lintegral_const_mul _ hsum, lintegral_add_left (hFm γ).lintegral_prod_right,
@@ -366,7 +366,7 @@ theorem HasAngularTailBound.exists_lintegral_regularized_min_maxwellian_sum_le
   obtain ⟨A, hA, hA₀⟩ := hl γ hγ
   obtain ⟨B, hB, hB₀⟩ := hl η hη
   let L : ℝ := 2 ^ |γ|
-  refine ⟨ENNReal.ofReal c * ENNReal.ofReal L * (A + B), by finiteness, fun {g} hg => ?_⟩
+  refine ⟨ENNReal.ofReal c * ENNReal.ofReal L * (A + B), by finiteness, fun {g} hg ↦ ?_⟩
   let U (x : Z) := ENNReal.ofReal (min (‖postVel x.1.1 x.1.2 x.2 - x.1.1‖ ^ 2) 1 *
     (q x.1.1 + q (postVel x.1.1 x.1.2 x.2)))
   let H (x : Z) := ENNReal.ofReal (g x.1.2 ^ 2)
@@ -374,12 +374,12 @@ theorem HasAngularTailBound.exists_lintegral_regularized_min_maxwellian_sum_le
   have hU : Measurable U := by unfold U q; fun_prop
   have hH : Measurable H := by unfold H; fun_prop
   have hkin : Measurable R.kin := by
-    change Measurable (fun r : ℝ => (1 + r ^ 2) ^ (γ / 2))
+    change Measurable (fun r : ℝ ↦ (1 + r ^ 2) ^ (γ / 2))
     fun_prop
   have hW : Measurable W :=
     (R.measurable_B_comp hkin h.measurable_ang (by fun_prop) (by fun_prop)).ennreal_ofReal
-  have hUH : Measurable (fun x => U x * H x) := hU.mul hH
-  have hWU : Measurable (fun x => W x * U x) := hW.mul hU
+  have hUH : Measurable (fun x ↦ U x * H x) := hU.mul hH
+  have hWU : Measurable (fun x ↦ W x * U x) := hW.mul hU
   have he (x : Z) : ENNReal.ofReal
         ((M x.1.1 ^ b + M (postVel x.1.1 x.1.2 x.2) ^ b) *
           min (‖postVel x.1.1 x.1.2 x.2 - x.1.1‖ ^ 2) 1 * g x.1.2 ^ 2) =
@@ -399,9 +399,9 @@ theorem HasAngularTailBound.exists_lintegral_regularized_min_maxwellian_sum_le
   unfold CollisionKernel.collisionMeasure
   rw [lintegral_withDensity_eq_lintegral_mul _ hW hUH]
   simp only [Pi.mul_apply, ← mul_assoc]
-  have hWUH : Measurable (fun x : Z => (W x * U x) * H x) := hWU.mul hH
+  have hWUH : Measurable (fun x : Z ↦ (W x * U x) * H x) := hWU.mul hH
   rw [lintegral_prod _ hWUH.aemeasurable, lintegral_prod_symm' _ hWUH.lintegral_prod_right']
-  have hG : Measurable (fun v : Vel d => ENNReal.ofReal
+  have hG : Measurable (fun v : Vel d ↦ ENNReal.ofReal
     (bracket v ^ (γ + 2 * s) * g v ^ 2)) :=
     ((continuous_bracket_rpow _).measurable.mul (hg.pow_const 2)).ennreal_ofReal
   rw [← lintegral_const_mul _ hG]
@@ -441,24 +441,24 @@ theorem HasAngularTailBound.exists_lintegral_quartic_post_sub_sq_le
     exists_kineticPower_sq_div_regularized_mul_quartic_post_sub_sq_le (d := d) ha hb hγ
   obtain ⟨B, hB, hmoment⟩ :=
     h.exists_lintegral_regularized_min_maxwellian_sum_le hfwd hd hs₀ hs hγs hb
-  refine ⟨ENNReal.ofReal A * B, by finiteness, fun {g} hg => ?_⟩
+  refine ⟨ENNReal.ofReal A * B, by finiteness, fun {g} hg ↦ ?_⟩
   let P := Vel d × Vel d
   let Z := P × sphere (0 : Vel d) 1
   let R := K.regularizedPower γ
   let F (x : P × P) := ENNReal.ofReal ((M x.1.1 ^ b + M x.2.1 ^ b) *
     min (‖x.2.1 - x.1.1‖ ^ 2) 1 * g x.1.2 ^ 2)
   have hM : Continuous (M : Vel d → ℝ) := continuous_maxwellian
-  have hMr : Measurable (fun v : Vel d => M v ^ b) := hM.measurable.pow_const _
+  have hMr : Measurable (fun v : Vel d ↦ M v ^ b) := hM.measurable.pow_const _
   have hF : Measurable F := by
     unfold F
-    have hdisp : Measurable (fun x : P × P => min (‖x.2.1 - x.1.1‖ ^ 2) 1) := by
+    have hdisp : Measurable (fun x : P × P ↦ min (‖x.2.1 - x.1.1‖ ^ 2) 1) := by
       dsimp [P]
       fun_prop
     exact ((((hMr.comp (measurable_fst.comp measurable_fst)).add
       (hMr.comp (measurable_fst.comp measurable_snd))).mul hdisp).mul
         ((hg.comp (measurable_snd.comp measurable_fst)).pow_const 2)).ennreal_ofReal
   have hk : Measurable R.kin := by
-    change Measurable (fun r : ℝ => (1 + r ^ 2) ^ (γ / 2))
+    change Measurable (fun r : ℝ ↦ (1 + r ^ 2) ^ (γ / 2))
     fun_prop
   let T (x : Z) := F ((collisionPair x).1.swap, (collisionPair x).2.swap)
   have hT : Measurable T := hF.comp (by
@@ -468,7 +468,7 @@ theorem HasAngularTailBound.exists_lintegral_quartic_post_sub_sq_le
   have hswap : (∫⁻ x : Z, T x ∂ R.collisionMeasure) =
       ∫⁻ x : Z, F (collisionPair x) ∂ R.collisionMeasure :=
     (lintegral_collisionPair_swap_labels R hk h.measurable_ang hF).symm
-  refine (lintegral_mono (g := fun x => ENNReal.ofReal A * T x) ?_).trans ?_
+  refine (lintegral_mono (g := fun x ↦ ENNReal.ofReal A * T x) ?_).trans ?_
   · intro x
     let v := x.1.1
     let u := x.1.2
@@ -557,12 +557,12 @@ theorem HasAngularTailBound.exists_lintegral_regularized_test_product_sub_sq_le
           M (postVelStar x.1.1 x.1.2 x.2) ^ b * g (postVel x.1.1 x.1.2 x.2)) ^ 2)
           ∂(K.regularizedPower γ).collisionMeasure) ≤
         2 * collisionDifferenceEnergyWith (K.regularizedPower γ)
-          (fun v => M v ^ (2 * b)) g +
+          (fun v ↦ M v ^ (2 * b)) g +
         D * (∫⁻ v : Vel d, ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2)) := by
   obtain ⟨A, hA, hgauss⟩ := exists_stdMaxwellian_rpow_sub_sq_le_min (d := d) hb
   obtain ⟨B, hB, hmoment⟩ :=
     h.exists_lintegral_regularized_min_maxwellian_sum_le hfwd hd hs₀ hs hγs hb
-  refine ⟨ENNReal.ofReal (2 * A) * B, by finiteness, fun {g} hg => ?_⟩
+  refine ⟨ENNReal.ofReal (2 * A) * B, by finiteness, fun {g} hg ↦ ?_⟩
   let P := Vel d × Vel d
   let Z := P × sphere (0 : Vel d) 1
   let R := K.regularizedPower γ
@@ -572,14 +572,14 @@ theorem HasAngularTailBound.exists_lintegral_regularized_test_product_sub_sq_le
   have hm : Measurable m := continuous_maxwellian.measurable.pow_const _
   have hF : Measurable F := by
     unfold F
-    have hdisp : Measurable (fun x : P × P => min (‖x.2.1 - x.1.1‖ ^ 2) 1) := by
+    have hdisp : Measurable (fun x : P × P ↦ min (‖x.2.1 - x.1.1‖ ^ 2) 1) := by
       dsimp [P]
       fun_prop
     exact ((((hm.comp (measurable_fst.comp measurable_fst)).add
       (hm.comp (measurable_fst.comp measurable_snd))).mul hdisp).mul
         ((hg.comp (measurable_snd.comp measurable_fst)).pow_const 2)).ennreal_ofReal
   have hk : Measurable R.kin := by
-    change Measurable (fun r : ℝ => (1 + r ^ 2) ^ (γ / 2))
+    change Measurable (fun r : ℝ ↦ (1 + r ^ 2) ^ (γ / 2))
     fun_prop
   let T (x : Z) := F ((collisionPair x).2.swap, (collisionPair x).1.swap)
   have hT : Measurable T := hF.comp (by
@@ -593,17 +593,17 @@ theorem HasAngularTailBound.exists_lintegral_regularized_test_product_sub_sq_le
     (g (postVel x.1.1 x.1.2 x.2) - g x.1.1) ^ 2)
   have hJ : Measurable J := by
     unfold J
-    have hMb : Measurable (fun v : Vel d => M v ^ (2 * b)) :=
+    have hMb : Measurable (fun v : Vel d ↦ M v ^ (2 * b)) :=
       continuous_maxwellian.measurable.pow_const _
-    have hsnd : Measurable (fun x : Z => x.1.2) := measurable_snd.comp measurable_fst
-    have hdiff : Measurable (fun x : Z =>
+    have hsnd : Measurable (fun x : Z ↦ x.1.2) := measurable_snd.comp measurable_fst
+    have hdiff : Measurable (fun x : Z ↦
         g (postVel x.1.1 x.1.2 x.2) - g x.1.1) := by
-      have hw : Measurable (fun x : Z => postVel x.1.1 x.1.2 x.2) :=
+      have hw : Measurable (fun x : Z ↦ postVel x.1.1 x.1.2 x.2) :=
         measurable_fst.comp (measurable_snd.comp continuous_collisionPair.measurable)
       exact (hg.comp hw).sub (hg.comp (measurable_fst.comp measurable_fst))
     exact ((hMb.comp hsnd).mul (hdiff.pow_const 2)).ennreal_ofReal
   let c := ENNReal.ofReal (2 * A)
-  refine (lintegral_mono (g := fun x => 2 * J x + c * T x) fun x => ?_).trans ?_
+  refine (lintegral_mono (g := fun x ↦ 2 * J x + c * T x) fun x ↦ ?_).trans ?_
   · exact regularized_test_product_pointwise hA hgauss g x
   · rw [lintegral_add_left (hJ.const_mul _), lintegral_const_mul _ hJ,
       lintegral_const_mul _ hT, hswap, mul_assoc]
@@ -618,7 +618,7 @@ theorem exists_kineticPower_div_regularized_mul_quartic_sq_le {a γ : ℝ}
       (‖v - vs‖ ^ γ / bracket ‖v - vs‖ ^ γ) ^ 2 *
         ((M v ^ a - M vs ^ a) ^ 4) ^ 2 ≤ C := by
   obtain ⟨D, hD, hdiff⟩ := exists_abs_stdMaxwellian_rpow_sub_le_min (d := d) ha
-  refine ⟨D ^ 8 * 2 ^ |2 * γ|, by positivity, fun v vs => ?_⟩
+  refine ⟨D ^ 8 * 2 ^ |2 * γ|, by positivity, fun v vs ↦ ?_⟩
   let r := ‖v - vs‖
   let q := M v ^ a - M vs ^ a
   have hdiff' : |q| ≤ D * min r 1 := by simpa only [r, q, norm_sub_rev vs v] using hdiff vs v

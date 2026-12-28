@@ -27,22 +27,22 @@ variable {d : ℕ+}
 
 /-- Translation by `h e_k`: `translate h k φ x = φ (x + h e_k)`. -/
 def translate (h : ℝ) (k : Fin d) (φ : (Fin d → ℝ) → ℝ) : (Fin d → ℝ) → ℝ :=
-  fun x => φ (x + Pi.single k h)
+  fun x ↦ φ (x + Pi.single k h)
 
 /-- The difference quotient `D_k^h φ (x) = (φ(x + h e_k) − φ(x)) / h`. -/
 noncomputable def diffQuot (h : ℝ) (k : Fin d) (φ : (Fin d → ℝ) → ℝ) : (Fin d → ℝ) → ℝ :=
-  fun x => h⁻¹ * (φ (x + Pi.single k h) - φ x)
+  fun x ↦ h⁻¹ * (φ (x + Pi.single k h) - φ x)
 
 /-- The operator `φ ↦ −D_k^{−h}(ζ² D_k^h φ)` of the boundary regularity proof. -/
 noncomputable def tangentialOp (ζ : (Fin d → ℝ) → ℝ) (h : ℝ) (k : Fin d) (φ : (Fin d → ℝ) → ℝ) :
     (Fin d → ℝ) → ℝ :=
-  fun x => -(diffQuot (-h) k (fun y => ζ y ^ 2 * diffQuot h k φ y) x)
+  fun x ↦ -(diffQuot (-h) k (fun y ↦ ζ y ^ 2 * diffQuot h k φ y) x)
 
 theorem translate_eq_comp (h : ℝ) (k : Fin d) (φ : (Fin d → ℝ) → ℝ) :
     translate h k φ = φ ∘ (Homeomorph.addRight (Pi.single k h : Fin d → ℝ)) := rfl
 
 theorem diffQuot_eq (h : ℝ) (k : Fin d) (φ : (Fin d → ℝ) → ℝ) :
-    diffQuot h k φ = (fun _ => h⁻¹) * (translate h k φ - φ) := rfl
+    diffQuot h k φ = (fun _ ↦ h⁻¹) * (translate h k φ - φ) := rfl
 
 theorem contDiff_translate {m : WithTop ℕ∞} {φ : (Fin d → ℝ) → ℝ} (hφ : ContDiff ℝ m φ)
     (h : ℝ) (k : Fin d) : ContDiff ℝ m (translate h k φ) :=
@@ -63,7 +63,7 @@ theorem hasCompactSupport_diffQuot {φ : (Fin d → ℝ) → ℝ} (hφ : HasComp
   exact ((hasCompactSupport_translate hφ h k).sub hφ).mul_left
 
 theorem tsupport_translate_subset (h : ℝ) (k : Fin d) (φ : (Fin d → ℝ) → ℝ) :
-    tsupport (translate h k φ) ⊆ (fun x => x + Pi.single k h) ⁻¹' tsupport φ := by
+    tsupport (translate h k φ) ⊆ (fun x ↦ x + Pi.single k h) ⁻¹' tsupport φ := by
   refine closure_minimal ?_ ((isClosed_tsupport φ).preimage (continuous_id.add continuous_const))
   intro x hx
   exact subset_tsupport φ hx
@@ -75,7 +75,7 @@ theorem tsupport_sub_subset (f g : (Fin d → ℝ) → ℝ) :
     ((isClosed_tsupport f).union (isClosed_tsupport g))
 
 theorem tsupport_diffQuot_subset (h : ℝ) (k : Fin d) (φ : (Fin d → ℝ) → ℝ) :
-    tsupport (diffQuot h k φ) ⊆ (fun x => x + Pi.single k h) ⁻¹' tsupport φ ∪ tsupport φ := by
+    tsupport (diffQuot h k φ) ⊆ (fun x ↦ x + Pi.single k h) ⁻¹' tsupport φ ∪ tsupport φ := by
   rw [diffQuot_eq]
   exact (tsupport_mul_subset_right).trans
     ((tsupport_sub_subset _ _).trans (union_subset_union (tsupport_translate_subset h k φ) le_rfl))
@@ -113,7 +113,7 @@ theorem diffQuot_mem_Cc_inftyU {n k : Fin d} (hk : k ≠ n) (h : ℝ) {φ : (Fin
 /-- Multiplication by a smooth function preserves `C_c^∞(U)`. -/
 theorem smooth_mul_mem_Cc_inftyU' {U : Set (Fin d → ℝ)} {ζ : (Fin d → ℝ) → ℝ}
     (hζ : ContDiff ℝ ∞ ζ) {φ : (Fin d → ℝ) → ℝ} (hφ : φ ∈ Cc_inftyU d U) :
-    (fun x => ζ x * φ x) ∈ Cc_inftyU d U := by
+    (fun x ↦ ζ x * φ x) ∈ Cc_inftyU d U := by
   obtain ⟨hc, hsub, hsm⟩ := hφ
   exact ⟨hc.mul_left, tsupport_mul_subset_right.trans hsub, hζ.mul hsm⟩
 

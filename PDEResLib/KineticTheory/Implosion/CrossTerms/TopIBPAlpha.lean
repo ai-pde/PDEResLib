@@ -34,17 +34,17 @@ open PhaseCalc CrossAux
 local notation "ê" i => (EuclideanSpace.single i (1 : ℝ) : Vel 3)
 
 theorem cont_ft {h : PhaseFn} (hh : Sm h) :
-    Continuous (fun p : Vel 3 × Vel 3 => freeTransport h p.1 p.2) := by
-  have e : (fun p : Vel 3 × Vel 3 => freeTransport h p.1 p.2) =
-      fun p => ∑ k : Fin 3, p.2 k * pdX k h p.1 p.2 :=
-    funext fun p => freeTransport_eq_sum h p.1 p.2
+    Continuous (fun p : Vel 3 × Vel 3 ↦ freeTransport h p.1 p.2) := by
+  have e : (fun p : Vel 3 × Vel 3 ↦ freeTransport h p.1 p.2) =
+      fun p ↦ ∑ k : Fin 3, p.2 k * pdX k h p.1 p.2 :=
+    funext fun p ↦ freeTransport_eq_sum h p.1 p.2
   rw [e]
-  refine continuous_finsetSum _ fun k _ => (contDiff_coordV k).continuous.mul ?_
+  refine continuous_finsetSum _ fun k _ ↦ (contDiff_coordV k).continuous.mul ?_
   rw [pdX_eq hh k]
   exact (hh.deriv _).continuous
 
 theorem cont_ft_slice {h : PhaseFn} (hh : Sm h) (X : Vel 3) :
-    Continuous (fun V => freeTransport h X V) :=
+    Continuous (fun V ↦ freeTransport h X V) :=
   (cont_ft hh).comp (continuous_const.prodMk continuous_id)
 
 theorem cont_slice {h : PhaseFn} (hh : Sm h) (X : Vel 3) : Continuous (h X) :=
@@ -55,7 +55,7 @@ theorem kerW_le_wG (N : ℕ) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibling B' →
     kerW B' s N X V ≤ K * wG B' s (N + 1) X V := by
   obtain ⟨KV, hKV, hV⟩ := norm_V_le' B
   obtain ⟨c, Kc, hc, hKc, hb⟩ := SpAux.Cs_bounds B
-  refine ⟨1 + KV + Kc, by positivity, fun B' hB' s hs X V => ?_⟩
+  refine ⟨1 + KV + Kc, by positivity, fun B' hB' s hs X V ↦ ?_⟩
   have hJ1 := one_le_bracket X
   have hj1 := one_le_bracket (B'.Vring s X V)
   have hM := Real.sqrt_nonneg (B'.M1 s X V)
@@ -82,7 +82,7 @@ include Wt in
 /-- The micro forcing has coefficients `cᵢ(mf) = −μᵢ(g)` (`μ₀ = 0` for micro `g`). -/
 theorem wc_mf_eq {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s) {η : ℝ}
     {g : PhaseFn} (hg : IsPhaseRegular η g) (hm : B'.projMicro s g = g) (i : Fin 5) :
-    FMAux.wc (B'.microForcing s g) i = fun X => (-1) * CrossAux.muMom B' s g i X := by
+    FMAux.wc (B'.microForcing s g) i = fun X ↦ (-1) * CrossAux.muMom B' s g i X := by
   rw [CrossAux.wc_microForcing B Wt hB' hs hg i]
   funext X
   have h0 := (CrossAux.muMom_micro Wt B' hs hg hm X).1
@@ -92,21 +92,21 @@ theorem wc_mf_eq {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s)
 theorem En_mono (u : Vel 3 → ℝ) (X : Vel 3) {m m' : ℕ} (h : m ≤ m') :
     FMAux.En Wt m u X ≤ FMAux.En Wt m' u X :=
   Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.2 (by omega))
-    fun _ _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
+    fun _ _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 
 theorem PW_mono (W : MacroField) (X : Vel 3) {m m' : ℕ} (h : m ≤ m') :
     PW Wt m W X ≤ PW Wt m' W X :=
-  Finset.sum_le_sum fun _ _ => En_mono Wt _ X h
+  Finset.sum_le_sum fun _ _ ↦ En_mono Wt _ X h
 
 theorem pdX_mul3 {f G : PhaseFn} (hf : Sm f) (hG : Sm G) (j : Fin 3) (X V : Vel 3) :
-    pdX j (fun Y W => W j * (f Y W * G Y W)) X V =
+    pdX j (fun Y W ↦ W j * (f Y W * G Y W)) X V =
       pdX j f X V * (V j * G X V) + f X V * (V j * pdX j G X V) := by
-  have hfW : DifferentiableAt ℝ (fun Y => f Y V) X :=
+  have hfW : DifferentiableAt ℝ (fun Y ↦ f Y V) X :=
     ((FMAux.contDiff_sliceX hf V).differentiable (by simp)) X
-  have hGW : DifferentiableAt ℝ (fun Y => G Y V) X :=
+  have hGW : DifferentiableAt ℝ (fun Y ↦ G Y V) X :=
     ((FMAux.contDiff_sliceX hG V).differentiable (by simp)) X
-  have hfg : DifferentiableAt ℝ (fun Y => f Y V * G Y V) X := hfW.mul hGW
-  show fderiv ℝ (fun Y => V j * (f Y V * G Y V)) X (ê j) = _
+  have hfg : DifferentiableAt ℝ (fun Y ↦ f Y V * G Y V) X := hfW.mul hGW
+  show fderiv ℝ (fun Y ↦ V j * (f Y V * G Y V)) X (ê j) = _
   rw [fderiv_const_mul hfg, fderiv_fun_mul hfW hGW]
   simp only [smul_apply, add_apply, smul_eq_mul, pdX]
   ring
@@ -115,23 +115,23 @@ theorem pdX_Gt (B' : Background) (s : ℝ) {W : MacroField} (hW : ContDiff ℝ �
     (j : Fin 3) (X V : Vel 3) :
     pdX j (Gt Wt B' s W α) X V = ∑ i, (dX (ê j) (aC Wt W α i) X * B'.basis i s X V +
       aC Wt W α i X * pdX j (B'.basis i s) X V) := by
-  have hΦW : ∀ i, DifferentiableAt ℝ (fun Y => B'.basis i s Y V) X := fun i =>
+  have hΦW : ∀ i, DifferentiableAt ℝ (fun Y ↦ B'.basis i s Y V) X := fun i ↦
     ((FMAux.contDiff_sliceX (FMAux.sm_basis B' i s) V).differentiable (by simp)) X
-  have haD : ∀ i, DifferentiableAt ℝ (aC Wt W α i) X := fun i =>
+  have haD : ∀ i, DifferentiableAt ℝ (aC Wt W α i) X := fun i ↦
     ((contDiff_aC Wt hW α i).differentiable (by simp)) X
-  show fderiv ℝ (fun Y => ∑ i, aC Wt W α i Y * B'.basis i s Y V) X (ê j) = _
+  show fderiv ℝ (fun Y ↦ ∑ i, aC Wt W α i Y * B'.basis i s Y V) X (ê j) = _
   have hp : ∀ i ∈ (Finset.univ : Finset (Fin 5)),
-      DifferentiableAt ℝ (fun Y => aC Wt W α i Y * B'.basis i s Y V) X :=
-    fun i _ => (haD i).mul (hΦW i)
+      DifferentiableAt ℝ (fun Y ↦ aC Wt W α i Y * B'.basis i s Y V) X :=
+    fun i _ ↦ (haD i).mul (hΦW i)
   rw [fderiv_fun_sum hp, _root_.sum_apply]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [fderiv_fun_mul (haD i) (hΦW i)]
   simp only [smul_apply, add_apply, smul_eq_mul, pdX,
     dX]
   ring
 
 theorem aC_eq (W : MacroField) (α : MI) (i : Fin 5) :
-    aC Wt W α i = fun Y => Wt.φ Y ^ (lX α).length * dXL (lX α) (FMAux.wc W i) Y := by
+    aC Wt W α i = fun Y ↦ Wt.φ Y ^ (lX α).length * dXL (lX α) (FMAux.wc W i) Y := by
   funext Y; simp only [aC, length_lX]
 
 theorem abs_aux {a b c d J : ℝ} (h : a - b = c - d) (hc : |c| ≤ J) :
@@ -160,7 +160,7 @@ theorem alpha_term (hQ : TransportAdmissible Q B.r) (α : MI) (η : ℝ) : ∃ C
   obtain ⟨KV, hKV0, hKV⟩ := norm_V_le' B
   obtain ⟨cφ, Cφ, C1, hcφ, hC1, hφb⟩ := SpAux.phi_bounds Wt
   refine ⟨5 * Cmc + Ccs * Cr + 3 * (|η| * (Ccs * (5 * Kb))), by positivity,
-    fun B' hB' s hs W hW g hg hm => ?_⟩
+    fun B' hB' s hs W hW g hg hm ↦ ?_⟩
   -- notation
   have hWc := hW.1
   have hf : IsPhaseRegular η (B'.Dab Wt s α 0 g) := B'.isPhaseRegular_Dab Wt hg hs α 0
@@ -170,51 +170,51 @@ theorem alpha_term (hQ : TransportAdmissible Q B.r) (α : MI) (η : ℝ) : ∃ C
     SpAux.contDiff_Dab B' Wt s α 0 (FMAux.sm_FM B' s hWc)
   set G := Gt Wt B' s W α with hGdef
   have hGS : Sm G := sm_Gt Wt B' s hWc α
-  have hRS : Sm (fun X V => B'.Dab Wt s α 0 (B'.FM s W) X V - G X V) := hFS.sub hGS
-  have hΦ : ∀ i, Sm (B'.basis i s) := fun i => FMAux.sm_basis B' i s
-  have hac : ∀ i, ContDiff ℝ ∞ (aC Wt W α i) := fun i => contDiff_aC Wt hWc α i
+  have hRS : Sm (fun X V ↦ B'.Dab Wt s α 0 (B'.FM s W) X V - G X V) := hFS.sub hGS
+  have hΦ : ∀ i, Sm (B'.basis i s) := fun i ↦ FMAux.sm_basis B' i s
+  have hac : ∀ i, ContDiff ℝ ∞ (aC Wt W α i) := fun i ↦ contDiff_aC Wt hWc α i
   set PWm := PW Wt m W with hPWm
   set Pg := B'.DleLamSq Q Wt s m g with hPg
   have hPW0 : ∀ X, 0 ≤ PWm X := PW_nonneg Wt m W
   have hPg0 : ∀ X, 0 ≤ Pg X := CrossAux.DleLamSq_nonneg Q Wt B' s m g
-  have hJpos : ∀ X : Vel 3, 0 < bracket X ^ η := fun X => Real.rpow_pos_of_pos (bracket_pos X) η
+  have hJpos : ∀ X : Vel 3, 0 < bracket X ^ η := fun X ↦ Real.rpow_pos_of_pos (bracket_pos X) η
   have hφpos : ∀ X, 0 < Wt.φ X := WEAux.phi_pos Wt
   -- `|aᵢ| ≤ PW^{1/2}`
-  have ha_le : ∀ i X, |aC Wt W α i X| ≤ √(PWm X) := fun i X => by
+  have ha_le : ∀ i X, |aC Wt W α i X| ≤ √(PWm X) := fun i X ↦ by
     have h := abs_phi_dXL_le_sqrt_En Wt (FMAux.wc W i) X (l := lX α) (m := m)
       (by rw [length_lX])
     rw [length_lX] at h
     refine h.trans (Real.sqrt_le_sqrt ?_)
-    exact Finset.single_le_sum (f := fun i => FMAux.En Wt m (FMAux.wc W i) X)
-      (fun i _ => FMAux.En_nonneg _ _ _ _) (Finset.mem_univ i)
+    exact Finset.single_le_sum (f := fun i ↦ FMAux.En Wt m (FMAux.wc W i) X)
+      (fun i _ ↦ FMAux.En_nonneg _ _ _ _) (Finset.mem_univ i)
   -- `∫ Λ f² ≤ ‖D^{≤m}g‖²_Λ`
   have hlam : ∀ X, (∫⁻ V, ENNReal.ofReal (B'.Lam Q s X V * f X V ^ 2)).toReal ≤ Pg X :=
-    fun X => CrossAux.lam_le_DleLamSq Q Wt B' s g (p := (α, 0)) (m := m)
+    fun X ↦ CrossAux.lam_le_DleLamSq Q Wt B' s g (p := (α, 0)) (m := m)
       (by show α.abs + MI.abs 0 ≤ m; rw [FMAux.miabs_zero]; omega) X
-  have hlamf : ∀ X, ∫⁻ V, ENNReal.ofReal (B'.Lam Q s X V * f X V ^ 2) < ⊤ := fun X =>
+  have hlamf : ∀ X, ∫⁻ V, ENNReal.ofReal (B'.Lam Q s X V * f X V ^ 2) < ⊤ := fun X ↦
     CrossAux.lam_lt_top Q Wt B' s hg α 0 X
   ------------------------------------------------------------------
   -- (e1): Lemma 7.2 at the point `X`
-  set S1 : Vel 3 → ℝ := fun X => ∑ i, aC Wt W α i X *
+  set S1 : Vel 3 → ℝ := fun X ↦ ∑ i, aC Wt W α i X *
     (Wt.φ X ^ m * dXL (lX α) (CrossAux.muMom B' s g i) X) with hS1
-  set P1 : Vel 3 → ℝ := fun X => ∫ V, freeTransport f X V * G X V with hP1
-  have hTfΦ : ∀ i X, Integrable fun V => freeTransport f X V * B'.basis i s X V := fun i X =>
+  set P1 : Vel 3 → ℝ := fun X ↦ ∫ V, freeTransport f X V * G X V with hP1
+  have hTfΦ : ∀ i X, Integrable fun V ↦ freeTransport f X V * B'.basis i s X V := fun i X ↦
     (hmc B' hB' s hs η g hg i X).1
-  have hTfG : ∀ X, Integrable fun V => freeTransport f X V * G X V := fun X => by
-    refine (integrable_finsetSum Finset.univ fun i _ =>
+  have hTfG : ∀ X, Integrable fun V ↦ freeTransport f X V * G X V := fun X ↦ by
+    refine (integrable_finsetSum Finset.univ fun i _ ↦
       (hTfΦ i X).const_mul (aC Wt W α i X)).congr
-      (Filter.Eventually.of_forall fun V => ?_)
+      (Filter.Eventually.of_forall fun V ↦ ?_)
     simp only [G, Gt, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun i _ => by ring
+    exact Finset.sum_congr rfl fun i _ ↦ by ring
   have hP1eq : ∀ X, P1 X = ∑ i, aC Wt W α i X *
-      ∫ V, freeTransport f X V * B'.basis i s X V := fun X => by
+      ∫ V, freeTransport f X V * B'.basis i s X V := fun X ↦ by
     have e : P1 X = ∫ V, ∑ i, aC Wt W α i X * (freeTransport f X V * B'.basis i s X V) :=
-      integral_congr_ae (Filter.Eventually.of_forall fun V => by
+      integral_congr_ae (Filter.Eventually.of_forall fun V ↦ by
         simp only [G, Gt, Finset.mul_sum]
-        exact Finset.sum_congr rfl fun i _ => by ring)
-    rw [e, integral_finsetSum _ fun i _ => (hTfΦ i X).const_mul (aC Wt W α i X)]
-    exact Finset.sum_congr rfl fun i _ => integral_const_mul _ _
-  have he1 : ∀ X, |S1 X - P1 X| ≤ 5 * Cmc * (√(PWm X) * √(Pg X)) := fun X => by
+        exact Finset.sum_congr rfl fun i _ ↦ by ring)
+    rw [e, integral_finsetSum _ fun i _ ↦ (hTfΦ i X).const_mul (aC Wt W α i X)]
+    exact Finset.sum_congr rfl fun i _ ↦ integral_const_mul _ _
+  have he1 : ∀ X, |S1 X - P1 X| ≤ 5 * Cmc * (√(PWm X) * √(Pg X)) := fun X ↦ by
     rw [hP1eq X]
     simp only [S1]
     rw [← Finset.sum_sub_distrib]
@@ -222,33 +222,33 @@ theorem alpha_term (hQ : TransportAdmissible Q B.r) (α : MI) (η : ℝ) : ∃ C
     calc ∑ i, |aC Wt W α i X * (Wt.φ X ^ m * dXL (lX α) (CrossAux.muMom B' s g i) X) -
           aC Wt W α i X * ∫ V, freeTransport f X V * B'.basis i s X V|
         ≤ ∑ _i : Fin 5, √(PWm X) * (Cmc * √(Pg X)) := by
-          refine Finset.sum_le_sum fun i _ => ?_
+          refine Finset.sum_le_sum fun i _ ↦ ?_
           rw [← mul_sub, abs_mul]
           exact mul_le_mul (ha_le i X) (hmc B' hB' s hs η g hg i X).2 (abs_nonneg _)
             (Real.sqrt_nonneg _)
       _ = _ := by simp; ring
   ------------------------------------------------------------------
   -- (e2): the remainder
-  have hTRb : ∀ X V, |freeTransport (fun X V => B'.Dab Wt s α 0 (B'.FM s W) X V - G X V) X V|
-      ≤ Cr * √(PWm X) * kerW B' s N X V := fun X V =>
+  have hTRb : ∀ X V, |freeTransport (fun X V ↦ B'.Dab Wt s α 0 (B'.FM s W) X V - G X V) X V|
+      ≤ Cr * √(PWm X) * kerW B' s N X V := fun X V ↦
     (hr B' hB' s hs W hWc X V).trans (le_of_eq rfl)
-  set R2 : Vel 3 → ℝ := fun X => ∫ V, f X V * freeTransport
-    (fun X V => B'.Dab Wt s α 0 (B'.FM s W) X V - G X V) X V with hR2
-  have he2 : ∀ X, |R2 X| ≤ Ccs * Cr * (√(PWm X) * √(Pg X)) := fun X => by
-    have h := hcs B' hB' s hs X (f X) (fun V => freeTransport
-      (fun X V => B'.Dab Wt s α 0 (B'.FM s W) X V - G X V) X V)
+  set R2 : Vel 3 → ℝ := fun X ↦ ∫ V, f X V * freeTransport
+    (fun X V ↦ B'.Dab Wt s α 0 (B'.FM s W) X V - G X V) X V with hR2
+  have he2 : ∀ X, |R2 X| ≤ Ccs * Cr * (√(PWm X) * √(Pg X)) := fun X ↦ by
+    have h := hcs B' hB' s hs X (f X) (fun V ↦ freeTransport
+      (fun X V ↦ B'.Dab Wt s α 0 (B'.FM s W) X V - G X V) X V)
       (cont_slice hfS X) (cont_ft_slice hRS X) (Cr * √(PWm X)) (by positivity)
-      (fun V => (hTRb X V).trans (le_of_eq (by ring))) (hlamf X)
+      (fun V ↦ (hTRb X V).trans (le_of_eq (by ring))) (hlamf X)
     refine h.trans ?_
     have := Real.sqrt_le_sqrt (hlam X)
     calc Ccs * (Cr * √(PWm X)) *
           √(∫⁻ V, ENNReal.ofReal (B'.Lam Q s X V * f X V ^ 2)).toReal
         ≤ Ccs * (Cr * √(PWm X)) * √(Pg X) := by gcongr
       _ = _ := by ring
-  have hR2int : ∀ X, Integrable fun V => f X V * freeTransport
-      (fun X V => B'.Dab Wt s α 0 (B'.FM s W) X V - G X V) X V := fun X =>
+  have hR2int : ∀ X, Integrable fun V ↦ f X V * freeTransport
+      (fun X V ↦ B'.Dab Wt s α 0 (B'.FM s W) X V - G X V) X V := fun X ↦
     (integrable_mul_and_abs_integral_mul_le B' s (N + 1) X (cont_slice hfS X) (cont_ft_slice hRS X)
-      (A := Cr * √(PWm X) * Kk) (by positivity) (fun V => (hTRb X V).trans (by
+      (A := Cr * √(PWm X) * Kk) (by positivity) (fun V ↦ (hTRb X V).trans (by
         have := hKk B' hB' s hs X V
         have : 0 ≤ Cr * √(PWm X) := by positivity
         calc Cr * √(PWm X) * kerW B' s N X V ≤ Cr * √(PWm X) * (Kk * wG B' s (N + 1) X V) :=
@@ -256,41 +256,41 @@ theorem alpha_term (hQ : TransportAdmissible Q B.r) (α : MI) (η : ℝ) : ∃ C
           _ = _ := by ring)) (l2_lt_top hf X)).1
   ------------------------------------------------------------------
   -- (e3): the integration by parts
-  set H : Fin 3 → PhaseFn := fun j X V => V j * (f X V * G X V) with hH
-  have hHL : ∀ j, FMAux.LDX (H j) := fun j => by
-    have h := LDX.sum5 (F := fun i X V => aC Wt W α i X * (f X V * mulV j (B'.basis i s) X V))
-      (fun i => LDX.mulX' (hac i) (FMAux.LDX_mul' hf (CrossAux.sm_VPhi B Wt hB' hs i j) 5
+  set H : Fin 3 → PhaseFn := fun j X V ↦ V j * (f X V * G X V) with hH
+  have hHL : ∀ j, FMAux.LDX (H j) := fun j ↦ by
+    have h := LDX.sum5 (F := fun i X V ↦ aC Wt W α i X * (f X V * mulV j (B'.basis i s) X V))
+      (fun i ↦ LDX.mulX' (hac i) (FMAux.LDX_mul' hf (CrossAux.sm_VPhi B Wt hB' hs i j) 5
         (CrossAux.hGb_VPhi B Wt hB' hs i j)))
-    have e : H j = fun X V => ∑ i, aC Wt W α i X * (f X V * mulV j (B'.basis i s) X V) := by
+    have e : H j = fun X V ↦ ∑ i, aC Wt W α i X * (f X V * mulV j (B'.basis i s) X V) := by
       funext X V
       simp only [H, G, Gt, mulV, Finset.mul_sum]
-      exact Finset.sum_congr rfl fun i _ => by ring
+      exact Finset.sum_congr rfl fun i _ ↦ by ring
     rw [e]; exact h
-  set Iv : Fin 3 → Vel 3 → ℝ := fun j => FMAux.Iv (H j) with hIv
-  have hIvc : ∀ j, ContDiff ℝ ∞ (Iv j) := fun j => (hHL j).contDiff
-  have hdIv : ∀ j X, dX (ê j) (Iv j) X = ∫ V, pdX j (H j) X V := fun j X => by
+  set Iv : Fin 3 → Vel 3 → ℝ := fun j ↦ FMAux.Iv (H j) with hIv
+  have hIvc : ∀ j, ContDiff ℝ ∞ (Iv j) := fun j ↦ (hHL j).contDiff
+  have hdIv : ∀ j X, dX (ê j) (Iv j) X = ∫ V, pdX j (H j) X V := fun j X ↦ by
     have h := (hHL j).dXL_Iv [j]
     have e : ddL ([j].map eX) (H j) = pdX j (H j) := by rw [pdX_eq (hHL j).1 j]; rfl
     rw [e] at h
     exact congrFun h X
-  have hpdXint : ∀ j X, Integrable (pdX j (H j) X) := fun j X => by
+  have hpdXint : ∀ j X, Integrable (pdX j (H j) X) := fun j X ↦ by
     rw [pdX_eq (hHL j).1 j]; exact ((hHL j).dd j).integrable X
-  set Q1 : Vel 3 → ℝ := fun X => ∫ V, f X V * freeTransport G X V with hQ1
-  have hQ1int : ∀ X, Integrable fun V => f X V * freeTransport G X V := fun X => by
-    have hs1 : Integrable fun V => ∑ j, pdX j (H j) X V :=
-      integrable_finsetSum _ fun j _ => hpdXint j X
-    refine (hs1.sub (hTfG X)).congr (Filter.Eventually.of_forall fun V => ?_)
+  set Q1 : Vel 3 → ℝ := fun X ↦ ∫ V, f X V * freeTransport G X V with hQ1
+  have hQ1int : ∀ X, Integrable fun V ↦ f X V * freeTransport G X V := fun X ↦ by
+    have hs1 : Integrable fun V ↦ ∑ j, pdX j (H j) X V :=
+      integrable_finsetSum _ fun j _ ↦ hpdXint j X
+    refine (hs1.sub (hTfG X)).congr (Filter.Eventually.of_forall fun V ↦ ?_)
     simp only [Pi.sub_apply]
     rw [sum_pdX_H hfS hGS X V]; ring
-  have hsumId : ∀ X, ∑ j, dX (ê j) (Iv j) X = P1 X + Q1 X := fun X => by
+  have hsumId : ∀ X, ∑ j, dX (ê j) (Iv j) X = P1 X + Q1 X := fun X ↦ by
     simp only [hdIv]
-    rw [← integral_finsetSum _ fun j _ => hpdXint j X,
+    rw [← integral_finsetSum _ fun j _ ↦ hpdXint j X,
       show P1 X + Q1 X = ∫ V, (freeTransport f X V * G X V + f X V * freeTransport G X V) from
         (integral_add (hTfG X) (hQ1int X)).symm]
-    exact integral_congr_ae (Filter.Eventually.of_forall fun V => sum_pdX_H hfS hGS X V)
+    exact integral_congr_ae (Filter.Eventually.of_forall fun V ↦ sum_pdX_H hfS hGS X V)
   -- bounds on `Iv` and its derivative (velocity Cauchy–Schwarz)
   have hVG : ∀ X V (j : Fin 3), |V j * G X V| ≤
-      (5 * KV * Kb * √(PWm X)) * wG B' s (N + 1) X V := fun X V j => by
+      (5 * KV * Kb * √(PWm X)) * wG B' s (N + 1) X V := fun X V j ↦ by
     have hVj : |V j| ≤ KV * bracket (B'.Vring s X V) :=
       (by rw [← Real.norm_eq_abs]; exact PiLp.norm_apply_le V j : |V j| ≤ ‖V‖).trans
         (hKV B' hB' s hs X V)
@@ -299,7 +299,7 @@ theorem alpha_term (hQ : TransportAdmissible Q B.r) (α : MI) (η : ℝ) : ∃ C
       refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
       calc ∑ i, |aC Wt W α i X * B'.basis i s X V|
           ≤ ∑ _i : Fin 5, √(PWm X) * (Kb * wG B' s N X V) := by
-            refine Finset.sum_le_sum fun i _ => ?_
+            refine Finset.sum_le_sum fun i _ ↦ ?_
             rw [abs_mul]
             have hb := hKb B' hB' s hs i 0 (by simp [FMAux.miabs_zero]) X V
             rw [FMAux.Dab_zero] at hb
@@ -313,22 +313,22 @@ theorem alpha_term (hQ : TransportAdmissible Q B.r) (α : MI) (η : ℝ) : ∃ C
           wG B' s N X V))) := mul_le_mul hVj hG (abs_nonneg _) (by positivity)
       _ = _ := by ring
   have hIvb : ∀ j X, |Iv j X| ≤ (5 * KV * Kb * √(PWm X)) * √(Iμ (N + 1)) *
-      √(∫⁻ V, ENNReal.ofReal (f X V ^ 2)).toReal := fun j X => by
-    have hKc : Continuous fun V : Vel 3 => V j * G X V :=
+      √(∫⁻ V, ENNReal.ofReal (f X V ^ 2)).toReal := fun j X ↦ by
+    have hKc : Continuous fun V : Vel 3 ↦ V j * G X V :=
       (EuclideanSpace.proj (𝕜 := ℝ) j).continuous.mul (cont_slice hGS X)
-    have h := (integrable_mul_and_abs_integral_mul_le B' s (N + 1) X (K := fun V => V j * G X V)
+    have h := (integrable_mul_and_abs_integral_mul_le B' s (N + 1) X (K := fun V ↦ V j * G X V)
       (cont_slice hfS X) hKc
-      (by positivity) (fun V => hVG X V j) (l2_lt_top hf X)).2
+      (by positivity) (fun V ↦ hVG X V j) (l2_lt_top hf X)).2
     refine le_of_eq_of_le ?_ h
     simp only [Iv, FMAux.Iv, H]
     congr 1
-    refine integral_congr_ae (Filter.Eventually.of_forall fun V => ?_)
+    refine integral_congr_ae (Filter.Eventually.of_forall fun V ↦ ?_)
     ring
   -- the derivative of `Iv` (for integrability only)
-  have hφinv : ∀ X, (Wt.φ X)⁻¹ ≤ cφ⁻¹ := fun X => inv_anti₀ hcφ
+  have hφinv : ∀ X, (Wt.φ X)⁻¹ ≤ cφ⁻¹ := fun X ↦ inv_anti₀ hcφ
     ((le_mul_of_one_le_right hcφ.le (one_le_bracket X)).trans (hφb X).1)
   set PW1 := PW Wt (m + 1) W with hPW1
-  have hPW01 : ∀ X, √(PWm X) ≤ √(PW1 X) := fun X =>
+  have hPW01 : ∀ X, √(PWm X) ≤ √(PW1 X) := fun X ↦
     Real.sqrt_le_sqrt (PW_mono Wt W X (Nat.le_succ m))
   have hpdG : ∀ j X V, |V j * pdX j G X V| ≤
       (5 * KV * Kb * (cφ⁻¹ * ((m + 1) * C1 + 2))) * √(PW1 X) * wG B' s (N + 1) X V := by
@@ -345,12 +345,12 @@ theorem alpha_term (hQ : TransportAdmissible Q B.r) (α : MI) (η : ℝ) : ∃ C
         cφ⁻¹ * ((m + 1) * C1 + 2) * √(PW1 X) * (Kb * wG B' s N X V) := by
       intro i
       have hEi : √(FMAux.En Wt (m + 1) (FMAux.wc W i) X) ≤ √(PW1 X) := Real.sqrt_le_sqrt
-        (Finset.single_le_sum (f := fun i => FMAux.En Wt (m + 1) (FMAux.wc W i) X)
-          (fun i _ => FMAux.En_nonneg _ _ _ _) (Finset.mem_univ i))
+        (Finset.single_le_sum (f := fun i ↦ FMAux.En Wt (m + 1) (FMAux.wc W i) X)
+          (fun i _ ↦ FMAux.En_nonneg _ _ _ _) (Finset.mem_univ i))
       have hda : |dX (ê j) (aC Wt W α i) X| ≤ cφ⁻¹ * (((m + 1 : ℕ) : ℝ) * C1 + 1) *
           √(PW1 X) := by
         rw [aC_eq]
-        refine (abs_dX_coef_le Wt hC1 (fun X => (hφb X).2.2) (FMAux.contDiff_wc hWc i)
+        refine (abs_dX_coef_le Wt hC1 (fun X ↦ (hφb X).2.2) (FMAux.contDiff_wc hWc i)
           (lX α) (m := m + 1) (by rw [length_lX]; omega) j X).trans ?_
         have := hφinv X
         have := Real.sqrt_nonneg (FMAux.En Wt (m + 1) (FMAux.wc W i) X)
@@ -385,7 +385,7 @@ theorem alpha_term (hQ : TransportAdmissible Q B.r) (α : MI) (η : ℝ) : ∃ C
         5 * (cφ⁻¹ * ((m + 1) * C1 + 2) * √(PW1 X) * (Kb * wG B' s N X V)) := by
       refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
       calc _ ≤ ∑ _i : Fin 5, cφ⁻¹ * ((m + 1) * C1 + 2) * √(PW1 X) * (Kb * wG B' s N X V) :=
-            Finset.sum_le_sum fun i _ => hterm i
+            Finset.sum_le_sum fun i _ ↦ hterm i
         _ = _ := by simp
     have := bracket_pos (B'.Vring s X V)
     calc |V j| * |∑ i, (dX (ê j) (aC Wt W α i) X * B'.basis i s X V +
@@ -394,11 +394,11 @@ theorem alpha_term (hQ : TransportAdmissible Q B.r) (α : MI) (η : ℝ) : ∃ C
           (5 * (cφ⁻¹ * ((m + 1) * C1 + 2) * √(PW1 X) * (Kb * wG B' s N X V))) :=
           mul_le_mul hVj hs5 (abs_nonneg _) (by positivity)
       _ = _ := by ring
-  set Qe : Fin 3 → Vel 3 → ℝ≥0∞ := fun j X => (∫⁻ V, ENNReal.ofReal (pdX j f X V ^ 2)) +
+  set Qe : Fin 3 → Vel 3 → ℝ≥0∞ := fun j X ↦ (∫⁻ V, ENNReal.ofReal (pdX j f X V ^ 2)) +
     ∫⁻ V, ENNReal.ofReal (f X V ^ 2) with hQe
-  have hpfS : ∀ j, Sm (pdX j f) := fun j => by rw [pdX_eq hfS j]; exact hfS.deriv _
-  have hpfR : ∀ j, IsPhaseRegular η (pdX j f) := fun j => PairSplit.isPhaseRegular_pdX hf j
-  have hQefin : ∀ j X, Qe j X < ⊤ := fun j X =>
+  have hpfS : ∀ j, Sm (pdX j f) := fun j ↦ by rw [pdX_eq hfS j]; exact hfS.deriv _
+  have hpfR : ∀ j, IsPhaseRegular η (pdX j f) := fun j ↦ PairSplit.isPhaseRegular_pdX hf j
+  have hQefin : ∀ j X, Qe j X < ⊤ := fun j X ↦
     ENNReal.add_lt_top.2 ⟨l2_lt_top (hpfR j) X, l2_lt_top hf X⟩
   set K3 := (5 * KV * Kb + 5 * KV * Kb * (cφ⁻¹ * ((m + 1) * C1 + 2))) * √(Iμ (N + 1))
   have hK3 : 0 ≤ K3 := by positivity
@@ -408,22 +408,22 @@ theorem alpha_term (hQ : TransportAdmissible Q B.r) (α : MI) (η : ℝ) : ∃ C
       Real.sqrt_le_sqrt (ENNReal.toReal_mono (hQefin j X).ne le_self_add)
     have hq2 : √(∫⁻ V, ENNReal.ofReal (f X V ^ 2)).toReal ≤ √((Qe j X).toReal) :=
       Real.sqrt_le_sqrt (ENNReal.toReal_mono (hQefin j X).ne le_add_self)
-    have hKc1 : Continuous fun V : Vel 3 => V j * G X V :=
+    have hKc1 : Continuous fun V : Vel 3 ↦ V j * G X V :=
       (EuclideanSpace.proj (𝕜 := ℝ) j).continuous.mul (cont_slice hGS X)
-    have hKc2 : Continuous fun V : Vel 3 => V j * pdX j G X V :=
+    have hKc2 : Continuous fun V : Vel 3 ↦ V j * pdX j G X V :=
       (EuclideanSpace.proj (𝕜 := ℝ) j).continuous.mul
         (cont_slice (by rw [pdX_eq hGS j]; exact hGS.deriv _) X)
-    have g1 := integrable_mul_and_abs_integral_mul_le B' s (N + 1) X (K := fun V => V j * G X V)
+    have g1 := integrable_mul_and_abs_integral_mul_le B' s (N + 1) X (K := fun V ↦ V j * G X V)
       (cont_slice (hpfS j) X)
-      hKc1 (by positivity) (fun V => hVG X V j) (l2_lt_top (hpfR j) X)
+      hKc1 (by positivity) (fun V ↦ hVG X V j) (l2_lt_top (hpfR j) X)
     have g2 := integrable_mul_and_abs_integral_mul_le B' s (N + 1) X
-      (K := fun V => V j * pdX j G X V) (cont_slice hfS X)
-      hKc2 (by positivity) (fun V => hpdG j X V) (l2_lt_top hf X)
+      (K := fun V ↦ V j * pdX j G X V) (cont_slice hfS X)
+      hKc2 (by positivity) (fun V ↦ hpdG j X V) (l2_lt_top hf X)
     rw [hdIv]
     have e : ∫ V, pdX j (H j) X V = (∫ V, pdX j f X V * (V j * G X V)) +
         ∫ V, f X V * (V j * pdX j G X V) := by
       rw [← integral_add g1.1 g2.1]
-      exact integral_congr_ae (Filter.Eventually.of_forall fun V => pdX_mul3 hfS hGS j X V)
+      exact integral_congr_ae (Filter.Eventually.of_forall fun V ↦ pdX_mul3 hfS hGS j X V)
     rw [e]
     refine (abs_add_le _ _).trans ?_
     have hI := Real.sqrt_nonneg (Iμ (N + 1))
@@ -437,56 +437,56 @@ theorem alpha_term (hQ : TransportAdmissible Q B.r) (α : MI) (η : ℝ) : ∃ C
           · gcongr
       _ = _ := by simp only [K3]; ring
   have hIvb' : ∀ j X, |Iv j X| ≤ (5 * KV * Kb * √(Iμ (N + 1))) *
-      (√(PWm X) * √((∫⁻ V, ENNReal.ofReal (f X V ^ 2)).toReal)) := fun j X =>
+      (√(PWm X) * √((∫⁻ V, ENNReal.ofReal (f X V ^ 2)).toReal)) := fun j X ↦
     (hIvb j X).trans (le_of_eq (by ring))
-  have hJm : ∀ (j : Fin 3) X, |dX (ê j) (fun X => bracket X ^ η) X| ≤ |η| * bracket X ^ (η - 1) :=
-    fun j X => WEAux.abs_dX_bracket_rpow_le η X (norm_single_le j)
-  have hJm' : ∀ X : Vel 3, bracket X ^ (η - 1) ≤ bracket X ^ η := fun X =>
+  have hJm : ∀ (j : Fin 3) X, |dX (ê j) (fun X ↦ bracket X ^ η) X| ≤ |η| * bracket X ^ (η - 1) :=
+    fun j X ↦ WEAux.abs_dX_bracket_rpow_le η X (norm_single_le j)
+  have hJm' : ∀ X : Vel 3, bracket X ^ (η - 1) ≤ bracket X ^ η := fun X ↦
     Real.rpow_le_rpow_of_exponent_le (one_le_bracket X) (by linarith)
-  have hJ1 : ∀ X : Vel 3, bracket X ^ (η - 1) * bracket X = bracket X ^ η := fun X => by
+  have hJ1 : ∀ X : Vel 3, bracket X ^ (η - 1) * bracket X = bracket X ^ η := fun X ↦ by
     rw [Real.rpow_sub_one (bracket_pos X).ne', div_mul_cancel₀ _ (bracket_pos X).ne']
-  have hJc : ContDiff ℝ ∞ (fun X : Vel 3 => bracket X ^ η) := contDiff_bracket_rpow η
-  set Qf : Vel 3 → ℝ≥0∞ := fun X => ∫⁻ V, ENNReal.ofReal (f X V ^ 2) with hQf
+  have hJc : ContDiff ℝ ∞ (fun X : Vel 3 ↦ bracket X ^ η) := contDiff_bracket_rpow η
+  set Qf : Vel 3 → ℝ≥0∞ := fun X ↦ ∫⁻ V, ENNReal.ofReal (f X V ^ 2) with hQf
   have hQfm : Measurable Qf :=
     (ENNReal.measurable_ofReal.comp (hfS.continuous.pow 2).measurable).lintegral_prod_right'
-  have hQem : ∀ j, Measurable (fun X => ∫⁻ V, ENNReal.ofReal (pdX j f X V ^ 2)) := fun j =>
+  have hQem : ∀ j, Measurable (fun X ↦ ∫⁻ V, ENNReal.ofReal (pdX j f X V ^ 2)) := fun j ↦
     (ENNReal.measurable_ofReal.comp ((hpfS j).continuous.pow 2).measurable).lintegral_prod_right'
-  have hQeint : ∀ j, ∫⁻ X, ENNReal.ofReal (bracket X ^ η) * Qe j X < ⊤ := fun j => by
+  have hQeint : ∀ j, ∫⁻ X, ENNReal.ofReal (bracket X ^ η) * Qe j X < ⊤ := fun j ↦ by
     simp only [Qe, mul_add]
-    have hm1 : Measurable fun X => ENNReal.ofReal (bracket X ^ η) *
+    have hm1 : Measurable fun X ↦ ENNReal.ofReal (bracket X ^ η) *
         ∫⁻ V, ENNReal.ofReal (pdX j f X V ^ 2) := (measurable_ofReal_bracket η).mul (hQem j)
     rw [lintegral_add_left hm1]
     exact ENNReal.add_lt_top.2 ⟨lint_YN (hpfR j), lint_YN hf⟩
   have hPW1m : Measurable PW1 := (continuous_PW Wt (m + 1) hWc).measurable
   have hPWmm : Measurable PWm := (continuous_PW Wt m hWc).measurable
   -- the integrability conditions of the integration by parts
-  have ie3 : ∀ j, Integrable (fun X => bracket X ^ η * dX (ê j) (Iv j) X) := fun j =>
+  have ie3 : ∀ j, Integrable (fun X ↦ bracket X ^ η * dX (ê j) (Iv j) X) := fun j ↦
     integrable_of_bd (P := PW1) (Qe := Qe j)
       (hJc.continuous.mul (contDiff_dX (hIvc j) _).continuous).aestronglyMeasurable hPW1m
-      (PW_nonneg Wt (m + 1) W) (lint_PW_lt_top Wt (m + 1) hW) (hQeint j) hK3 fun X => by
+      (PW_nonneg Wt (m + 1) W) (lint_PW_lt_top Wt (m + 1) hW) (hQeint j) hK3 fun X ↦ by
         rw [abs_mul, abs_of_pos (hJpos X)]
         calc bracket X ^ η * |dX (ê j) (Iv j) X| ≤ bracket X ^ η * (K3 * (√(PW1 X) *
               √((Qe j X).toReal))) := mul_le_mul_of_nonneg_left (hdIvb j X) (hJpos X).le
           _ = _ := by ring
   have hK1 : 0 ≤ 5 * KV * Kb * √(Iμ (N + 1)) := by positivity
-  have ie3' : ∀ j, Integrable (fun X => dX (ê j) (fun X => bracket X ^ η) X * Iv j X) := fun j =>
+  have ie3' : ∀ j, Integrable (fun X ↦ dX (ê j) (fun X ↦ bracket X ^ η) X * Iv j X) := fun j ↦
     integrable_of_bd (P := PWm) (Qe := Qf)
       ((contDiff_dX hJc _).continuous.mul (hIvc j).continuous).aestronglyMeasurable hPWmm
       hPW0 (lint_PW_lt_top Wt m hW) (lint_YN hf) (C := |η| * (5 * KV * Kb * √(Iμ (N + 1))))
-      (by positivity) fun X => by
+      (by positivity) fun X ↦ by
         rw [abs_mul]
-        calc |dX (ê j) (fun X => bracket X ^ η) X| * |Iv j X|
+        calc |dX (ê j) (fun X ↦ bracket X ^ η) X| * |Iv j X|
             ≤ (|η| * bracket X ^ η) * ((5 * KV * Kb * √(Iμ (N + 1))) *
               (√(PWm X) * √((Qf X).toReal))) :=
               mul_le_mul ((hJm j X).trans (mul_le_mul_of_nonneg_left (hJm' X) (abs_nonneg _)))
                 (hIvb' j X) (abs_nonneg _) (mul_nonneg (abs_nonneg _) (hJpos X).le)
           _ = _ := by ring
-  have ie3'' : ∀ j, Integrable (fun X => bracket X ^ η * Iv j X / Wt.φ X) := fun j =>
+  have ie3'' : ∀ j, Integrable (fun X ↦ bracket X ^ η * Iv j X / Wt.φ X) := fun j ↦
     integrable_of_bd (P := PWm) (Qe := Qf)
       ((hJc.continuous.mul (hIvc j).continuous).div Wt.contDiff.continuous
-        fun X => (hφpos X).ne').aestronglyMeasurable hPWmm
+        fun X ↦ (hφpos X).ne').aestronglyMeasurable hPWmm
       hPW0 (lint_PW_lt_top Wt m hW) (lint_YN hf) (C := cφ⁻¹ * (5 * KV * Kb * √(Iμ (N + 1))))
-      (by positivity) fun X => by
+      (by positivity) fun X ↦ by
         rw [abs_div, abs_mul, abs_of_pos (hJpos X), abs_of_pos (hφpos X), div_eq_mul_inv]
         calc bracket X ^ η * |Iv j X| * (Wt.φ X)⁻¹
             ≤ bracket X ^ η * ((5 * KV * Kb * √(Iμ (N + 1))) *
@@ -496,10 +496,10 @@ theorem alpha_term (hQ : TransportAdmissible Q B.r) (α : MI) (η : ℝ) : ∃ C
                   (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))))
           _ = _ := by ring
   have hibp : ∀ j, ∫ X, bracket X ^ η * dX (ê j) (Iv j) X =
-      -∫ X, dX (ê j) (fun X => bracket X ^ η) X * Iv j X := fun j =>
+      -∫ X, dX (ê j) (fun X ↦ bracket X ^ η) X * Iv j X := fun j ↦
     ibp_w Wt hJc (hIvc j) (norm_single_le j) (ie3 j) (ie3' j) (ie3'' j)
   -- the boundary term
-  have hBd : ∀ X : Vel 3, |∑ j, dX (ê j) (fun X => bracket X ^ η) X * Iv j X| ≤
+  have hBd : ∀ X : Vel 3, |∑ j, dX (ê j) (fun X ↦ bracket X ^ η) X * Iv j X| ≤
       3 * (|η| * (Ccs * (5 * Kb))) * (bracket X ^ η * (√(PWm X) * √(Pg X))) := by
     intro X
     have hIv : ∀ j, |Iv j X| ≤ Ccs * (5 * Kb * √(PWm X) * bracket X) * √(Pg X) := by
@@ -512,7 +512,7 @@ theorem alpha_term (hQ : TransportAdmissible Q B.r) (α : MI) (η : ℝ) : ∃ C
           refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
           calc ∑ i, |aC Wt W α i X * B'.basis i s X V|
               ≤ ∑ _i : Fin 5, √(PWm X) * (Kb * wG B' s N X V) := by
-                refine Finset.sum_le_sum fun i _ => ?_
+                refine Finset.sum_le_sum fun i _ ↦ ?_
                 rw [abs_mul]
                 have hb := hKb B' hB' s hs i 0 (by simp [FMAux.miabs_zero]) X V
                 rw [FMAux.Dab_zero] at hb
@@ -528,13 +528,13 @@ theorem alpha_term (hQ : TransportAdmissible Q B.r) (α : MI) (η : ℝ) : ∃ C
           _ = (5 * Kb * √(PWm X)) * ((1 + ‖V‖) * wG B' s N X V) := by ring
           _ ≤ (5 * Kb * √(PWm X)) * (bracket X * kerW B' s N X V) := by gcongr
           _ = _ := by ring
-      have hKc1 : Continuous fun V : Vel 3 => V j * G X V :=
+      have hKc1 : Continuous fun V : Vel 3 ↦ V j * G X V :=
         (EuclideanSpace.proj (𝕜 := ℝ) j).continuous.mul (cont_slice hGS X)
-      have h := hcs B' hB' s hs X (f X) (fun V => V j * G X V) (cont_slice hfS X) hKc1
+      have h := hcs B' hB' s hs X (f X) (fun V ↦ V j * G X V) (cont_slice hfS X) hKc1
         (5 * Kb * √(PWm X) * bracket X) (by have := bracket_pos X; positivity) hKb' (hlamf X)
       have e : Iv j X = ∫ V, f X V * (V j * G X V) := by
         simp only [Iv, FMAux.Iv, H]
-        exact integral_congr_ae (Filter.Eventually.of_forall fun V => by ring)
+        exact integral_congr_ae (Filter.Eventually.of_forall fun V ↦ by ring)
       rw [e]
       refine h.trans ?_
       have hs := Real.sqrt_le_sqrt (hlam X)
@@ -542,10 +542,10 @@ theorem alpha_term (hQ : TransportAdmissible Q B.r) (α : MI) (η : ℝ) : ∃ C
       exact mul_le_mul_of_nonneg_left hs (mul_nonneg hCcs0 (mul_nonneg (mul_nonneg
         (mul_nonneg (by norm_num) hKb0) (Real.sqrt_nonneg _)) hj.le))
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-    calc ∑ j, |dX (ê j) (fun X => bracket X ^ η) X * Iv j X|
+    calc ∑ j, |dX (ê j) (fun X ↦ bracket X ^ η) X * Iv j X|
         ≤ ∑ _j : Fin 3, |η| * bracket X ^ (η - 1) * (Ccs * (5 * Kb * √(PWm X) * bracket X) *
           √(Pg X)) := by
-          refine Finset.sum_le_sum fun j _ => ?_
+          refine Finset.sum_le_sum fun j _ ↦ ?_
           rw [abs_mul]
           exact mul_le_mul (hJm j X) (hIv j) (abs_nonneg _)
             (mul_nonneg (abs_nonneg _) (Real.rpow_nonneg (bracket_pos X).le _))
@@ -557,7 +557,7 @@ theorem alpha_term (hQ : TransportAdmissible Q B.r) (α : MI) (η : ℝ) : ∃ C
       (Wt.φ X ^ m * dXL (lX α) (FMAux.wc (B'.microForcing s g) i) X) = -S1 X := by
     intro X
     simp only [S1, ← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [wc_mf_eq B Wt hB' hs hg hm i,
       CrossAux.dXL_const_mul (CrossAux.contDiff_muMom B Wt hB' hs hg i) (-1) (lX α)]
     ring
@@ -565,41 +565,41 @@ theorem alpha_term (hQ : TransportAdmissible Q B.r) (α : MI) (η : ℝ) : ∃ C
       Q1 X + R2 X := by
     intro X
     rw [show Q1 X + R2 X = ∫ V, (f X V * freeTransport G X V + f X V * freeTransport
-      (fun X V => B'.Dab Wt s α 0 (B'.FM s W) X V - G X V) X V) from
+      (fun X V ↦ B'.Dab Wt s α 0 (B'.FM s W) X V - G X V) X V) from
       (integral_add (hQ1int X) (hR2int X)).symm]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun V => ?_)
+    refine integral_congr_ae (Filter.Eventually.of_forall fun V ↦ ?_)
     simp only
     rw [ft_sub hFS hGS X V]; ring
-  set Jd : Vel 3 → ℝ := fun X => bracket X ^ η * (√(PWm X) * √(Pg X)) with hJd
+  set Jd : Vel 3 → ℝ := fun X ↦ bracket X ^ η * (√(PWm X) * √(Pg X)) with hJd
   have iJd : Integrable Jd :=
-    integrable_of_bd (P := PWm) (Qe := fun X => ENNReal.ofReal (Pg X)) (C := 1)
+    integrable_of_bd (P := PWm) (Qe := fun X ↦ ENNReal.ofReal (Pg X)) (C := 1)
       ((hJc.continuous.measurable.mul (hPWmm.sqrt.mul
         (measurable_DleLamSq Q Wt B' s m hg.1).sqrt)).aestronglyMeasurable) hPWmm hPW0
       (lint_PW_lt_top Wt m hW) (by
         simp_rw [← ENNReal.ofReal_mul (Real.rpow_nonneg (bracket_pos _).le _)]
-        exact lint_Lam_lt_top Q Wt B' hs m hg) zero_le_one fun X => by
+        exact lint_Lam_lt_top Q Wt B' hs m hg) zero_le_one fun X ↦ by
         rw [ENNReal.toReal_ofReal (hPg0 X), one_mul, abs_of_nonneg (mul_nonneg (hJpos X).le
           (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)))]
-  have iA : Integrable fun X => bracket X ^ η * ∑ i, aC Wt W α i X *
+  have iA : Integrable fun X ↦ bracket X ^ η * ∑ i, aC Wt W α i X *
       (Wt.φ X ^ m * dXL (lX α) (FMAux.wc (B'.microForcing s g) i) X) := by
-    have one_c : Continuous fun _ : Vel 3 => (1 : ℝ) := continuous_const
-    have one_b : ∀ X : Vel 3, |(fun _ : Vel 3 => (1 : ℝ)) X| ≤ 1 := fun X => by simp
-    refine (integrable_finsetSum Finset.univ fun i _ =>
+    have one_c : Continuous fun _ : Vel 3 ↦ (1 : ℝ) := continuous_const
+    have one_b : ∀ X : Vel 3, |(fun _ : Vel 3 ↦ (1 : ℝ)) X| ≤ 1 := fun X ↦ by simp
+    refine (integrable_finsetSum Finset.univ fun i _ ↦
       intP' Wt (wreg_wc Wt hW i) (wreg_mf B Q Wt hQ hB' hs hg i) (lX α) (lX α)
         (N := m + m) (by rw [length_lX]) one_c one_b).congr
-      (Filter.Eventually.of_forall fun X => ?_)
+      (Filter.Eventually.of_forall fun X ↦ ?_)
     simp only [Finset.mul_sum, aC]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [pow_add]; ring
   have hBm : AEStronglyMeasurable
-      (fun X => ∫ V, freeTransport (B'.Dab Wt s α 0 (B'.FM s W)) X V * f X V) := by
-    have hc : Continuous fun p : Vel 3 × Vel 3 =>
+      (fun X ↦ ∫ V, freeTransport (B'.Dab Wt s α 0 (B'.FM s W)) X V * f X V) := by
+    have hc : Continuous fun p : Vel 3 × Vel 3 ↦
         freeTransport (B'.Dab Wt s α 0 (B'.FM s W)) p.1 p.2 * f p.1 p.2 :=
       (cont_ft hFS).mul hfS.continuous
     exact hc.stronglyMeasurable.integral_prod_right'.aestronglyMeasurable
-  have ie3s : Integrable fun X => bracket X ^ η * ∑ j, dX (ê j) (Iv j) X :=
-    (integrable_finsetSum Finset.univ fun j _ => ie3 j).congr
-      (Filter.Eventually.of_forall fun X => by simp only [Finset.mul_sum])
+  have ie3s : Integrable fun X ↦ bracket X ^ η * ∑ j, dX (ê j) (Iv j) X :=
+    (integrable_finsetSum Finset.univ fun j _ ↦ ie3 j).congr
+      (Filter.Eventually.of_forall fun X ↦ by simp only [Finset.mul_sum])
   have hid : ∀ X : Vel 3, (bracket X ^ η * ∑ i, aC Wt W α i X *
       (Wt.φ X ^ m * dXL (lX α) (FMAux.wc (B'.microForcing s g) i) X)) -
       bracket X ^ η * ∫ V, freeTransport (B'.Dab Wt s α 0 (B'.FM s W)) X V * f X V =
@@ -619,23 +619,23 @@ theorem alpha_term (hQ : TransportAdmissible Q B.r) (α : MI) (η : ℝ) : ∃ C
           Ccs * Cr * (√(PWm X) * √(Pg X))) :=
           mul_le_mul_of_nonneg_left (by linarith) (hJpos X).le
       _ = _ := by simp only [Jd]; ring
-  have iBf : Integrable fun X => bracket X ^ η *
+  have iBf : Integrable fun X ↦ bracket X ^ η *
       ∫ V, freeTransport (B'.Dab Wt s α 0 (B'.FM s W)) X V * f X V := by
     refine (iA.norm.add ((iJd.const_mul (5 * Cmc + Ccs * Cr)).add ie3s.norm)).mono'
-      (hJc.continuous.aestronglyMeasurable.mul hBm) (Filter.Eventually.of_forall fun X => ?_)
+      (hJc.continuous.aestronglyMeasurable.mul hBm) (Filter.Eventually.of_forall fun X ↦ ?_)
     rw [Real.norm_eq_abs]
     refine (abs_aux (hid X) (he12 X)).trans (le_of_eq ?_)
     simp only [Pi.add_apply, Real.norm_eq_abs]
     exact add_assoc _ _ _
-  have ie12 : Integrable fun X => bracket X ^ η * (-(S1 X - P1 X) - R2 X) :=
-    ((iA.sub iBf).add ie3s).congr (Filter.Eventually.of_forall fun X => by
+  have ie12 : Integrable fun X ↦ bracket X ^ η * (-(S1 X - P1 X) - R2 X) :=
+    ((iA.sub iBf).add ie3s).congr (Filter.Eventually.of_forall fun X ↦ by
       simp only [Pi.add_apply, Pi.sub_apply]; rw [hid X]; ring)
   have he3 : ∫ X, bracket X ^ η * ∑ j, dX (ê j) (Iv j) X =
-      -∫ X, ∑ j, dX (ê j) (fun X => bracket X ^ η) X * Iv j X := by
-    rw [integral_finsetSum _ fun j _ => ie3' j, ← Finset.sum_neg_distrib]
+      -∫ X, ∑ j, dX (ê j) (fun X ↦ bracket X ^ η) X * Iv j X := by
+    rw [integral_finsetSum _ fun j _ ↦ ie3' j, ← Finset.sum_neg_distrib]
     simp only [← hibp]
-    rw [← integral_finsetSum _ fun j _ => ie3 j]
-    exact integral_congr_ae (Filter.Eventually.of_forall fun X => by
+    rw [← integral_finsetSum _ fun j _ ↦ ie3 j]
+    exact integral_congr_ae (Filter.Eventually.of_forall fun X ↦ by
       simp only [Finset.mul_sum])
   rw [← integral_sub iA iBf, integral_congr_ae (Filter.Eventually.of_forall hid),
     integral_sub ie12 ie3s, he3, sub_neg_eq_add]
@@ -645,12 +645,12 @@ theorem alpha_term (hQ : TransportAdmissible Q B.r) (α : MI) (η : ℝ) : ∃ C
     (mul_nonneg (abs_nonneg _) (mul_nonneg hCcs0 (mul_nonneg (by norm_num) hKb0)))
   have j1 : |∫ X, bracket X ^ η * (-(S1 X - P1 X) - R2 X)| ≤
       (5 * Cmc + Ccs * Cr) * (Jl Q Wt B' s η m W g).toReal :=
-    abs_int_le_Jl Q Wt B' hs m hW hg (F := fun X => bracket X ^ η * (-(S1 X - P1 X) - R2 X)) hc1
+    abs_int_le_Jl Q Wt B' hs m hW hg (F := fun X ↦ bracket X ^ η * (-(S1 X - P1 X) - R2 X)) hc1
       he12
-  have j2 : |∫ X, ∑ j, dX (ê j) (fun X => bracket X ^ η) X * Iv j X| ≤
+  have j2 : |∫ X, ∑ j, dX (ê j) (fun X ↦ bracket X ^ η) X * Iv j X| ≤
       3 * (|η| * (Ccs * (5 * Kb))) * (Jl Q Wt B' s η m W g).toReal :=
     abs_int_le_Jl Q Wt B' hs m hW hg
-      (F := fun X => ∑ j, dX (ê j) (fun X => bracket X ^ η) X * Iv j X) hc2 hBd
+      (F := fun X ↦ ∑ j, dX (ê j) (fun X ↦ bracket X ^ η) X * Iv j X) hc2 hBd
   refine (abs_add_le _ _).trans ?_
   calc _ ≤ (5 * Cmc + Ccs * Cr) * (Jl Q Wt B' s η m W g).toReal +
         3 * (|η| * (Ccs * (5 * Kb))) * (Jl Q Wt B' s η m W g).toReal := add_le_add j1 j2

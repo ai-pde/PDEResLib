@@ -41,7 +41,7 @@ theorem form_approx_left (L : V →L[ℝ] V →L[ℝ] ℝ) {m : ℕ} (d : Fin m 
 
 /-- Continuous coefficient paths give a continuous Galerkin approximation in the energy space. -/
 theorem continuous_approx {m : ℕ} {y : ℝ → Fin m → ℝ} (hy : Continuous y) :
-    Continuous fun t => B.approx (y t) := by
+    Continuous fun t ↦ B.approx (y t) := by
   unfold approx
   fun_prop
 
@@ -54,19 +54,19 @@ variable {G : GelfandTriple V H} (B : Basis G) {a : ℝ → V →L[ℝ] V →L[�
 theorem galerkin_solution (ha : ParabolicForm G a M θ γ) (hT : 0 < T)
     (hf : MemLp f 2 (volume.restrict (Ioc (0 : ℝ) T))) (u₀ : H) (m : ℕ) :
     ∃ y : ℝ → Fin m → ℝ, Continuous y ∧ y 0 = B.coeffH m u₀ ∧
-      (∀ k, AbsolutelyContinuousOnInterval (fun t => y t k) 0 T) ∧
+      (∀ k, AbsolutelyContinuousOnInterval (fun t ↦ y t k) 0 T) ∧
       ∀ᵐ t ∂(volume.restrict (Icc 0 T)), ∀ k,
-        HasDerivAt (fun s => y s k) (f t (B.w k) - a t (B.approx (y t)) (B.w k)) t := by
+        HasDerivAt (fun s ↦ y s k) (f t (B.w k) - a t (B.approx (y t)) (B.w k)) t := by
   set S := ∑ i : Fin m, ‖B.w i‖ with hSdef
-  have hS : ∀ i : Fin m, ‖B.w i‖ ≤ S := fun i =>
-    Finset.single_le_sum (f := fun i : Fin m => ‖B.w i‖) (fun i _ => norm_nonneg _)
+  have hS : ∀ i : Fin m, ‖B.w i‖ ≤ S := fun i ↦
+    Finset.single_le_sum (f := fun i : Fin m ↦ ‖B.w i‖) (fun i _ ↦ norm_nonneg _)
       (Finset.mem_univ i)
-  have hS0 : 0 ≤ S := Finset.sum_nonneg fun i _ => norm_nonneg _
+  have hS0 : 0 ≤ S := Finset.sum_nonneg fun i _ ↦ norm_nonneg _
   have hrestr : volume.restrict (Ioc (0 : ℝ) T) = volume.restrict (Icc 0 T) :=
     Measure.restrict_congr_set Ioc_ae_eq_Icc
   have hf' : MemLp f 2 (volume.restrict (Icc 0 T)) := hrestr ▸ hf
   let L : StrongDual ℝ V →L[ℝ] (Fin m → ℝ) :=
-    ContinuousLinearMap.pi fun k => ContinuousLinearMap.apply ℝ ℝ (B.w k)
+    ContinuousLinearMap.pi fun k ↦ ContinuousLinearMap.apply ℝ ℝ (B.w k)
   have hA : ∀ t (k j : Fin m), |a t (B.w j) (B.w k)| ≤ |M| * S * S := by
     intro t k j
     calc |a t (B.w j) (B.w k)| ≤ M * ‖B.w j‖ * ‖B.w k‖ := ha.bound t _ _
@@ -74,31 +74,31 @@ theorem galerkin_solution (ha : ParabolicForm G a M θ γ) (hT : 0 < T)
           mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self M)
             (norm_nonneg _)) (norm_nonneg _)
       _ ≤ |M| * S * S := by gcongr <;> exact hS _
-  have hFm : ∀ k : Fin m, AEStronglyMeasurable (fun t => f t (B.w k))
-      (volume.restrict (Icc 0 T)) := fun k =>
+  have hFm : ∀ k : Fin m, AEStronglyMeasurable (fun t ↦ f t (B.w k))
+      (volume.restrict (Icc 0 T)) := fun k ↦
     (ContinuousLinearMap.apply ℝ ℝ (B.w k)).continuous.comp_aestronglyMeasurable hf'.aestronglyMeasurable
-  have hFint : IntegrableOn (fun t => ‖fun k : Fin m => f t (B.w k)‖) (Icc 0 T) := by
-    refine ((hf'.integrable one_le_two).norm.mul_const S).mono' ?_ (ae_of_all _ fun t => ?_)
+  have hFint : IntegrableOn (fun t ↦ ‖fun k : Fin m ↦ f t (B.w k)‖) (Icc 0 T) := by
+    refine ((hf'.integrable one_le_two).norm.mul_const S).mono' ?_ (ae_of_all _ fun t ↦ ?_)
     · exact (L.continuous.comp_aestronglyMeasurable hf'.aestronglyMeasurable).norm
     · rw [norm_norm]
-      refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun k => ?_
+      refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun k ↦ ?_
       calc ‖f t (B.w k)‖ ≤ ‖f t‖ * ‖B.w k‖ := (f t).le_opNorm _
         _ ≤ ‖f t‖ * S := by gcongr; exact hS k
   obtain ⟨y, hyc, hy0, hyac, hyd⟩ := exists_galerkin_solution hT
-    (fun t k j => a t (B.w j) (B.w k)) (fun t k => f t (B.w k)) (B.coeffH m u₀)
-    (κ := |M| * S * S) (by positivity) hA (fun k j => ha.meas _ _) hFm hFint
-  refine ⟨y, hyc, hy0, hyac, hyd.mono fun t ht k => ?_⟩
+    (fun t k j ↦ a t (B.w j) (B.w k)) (fun t k ↦ f t (B.w k)) (B.coeffH m u₀)
+    (κ := |M| * S * S) (by positivity) hA (fun k j ↦ ha.meas _ _) hFm hFint
+  refine ⟨y, hyc, hy0, hyac, hyd.mono fun t ht k ↦ ?_⟩
   convert ht k using 2
   rw [B.form_approx_left]
-  exact Finset.sum_congr rfl fun j _ => mul_comm _ _
+  exact Finset.sum_congr rfl fun j _ ↦ mul_comm _ _
 
 /-- **Energy estimate** for the Galerkin approximations, uniform in `m`. -/
 theorem galerkin_energy (ha : ParabolicForm G a M θ γ) (hT : 0 < T)
     (hf : MemLp f 2 (volume.restrict (Ioc (0 : ℝ) T))) {u₀ : H} {m : ℕ} {y : ℝ → Fin m → ℝ}
     (hyc : Continuous y) (hy0 : y 0 = B.coeffH m u₀)
-    (hyac : ∀ k, AbsolutelyContinuousOnInterval (fun t => y t k) 0 T)
+    (hyac : ∀ k, AbsolutelyContinuousOnInterval (fun t ↦ y t k) 0 T)
     (hyd : ∀ᵐ t ∂(volume.restrict (Icc 0 T)), ∀ k,
-        HasDerivAt (fun s => y s k) (f t (B.w k) - a t (B.approx (y t)) (B.w k)) t) :
+        HasDerivAt (fun s ↦ y s k) (f t (B.w k) - a t (B.approx (y t)) (B.w k)) t) :
     θ * ∫ t in Ioc (0 : ℝ) T, ‖B.approx (y t)‖ ^ 2
       ≤ ‖u₀‖ ^ 2 + (∫ t in Ioc (0 : ℝ) T, ‖f t‖ ^ 2) / θ + 2 * max γ 0 * T *
         (Real.exp (2 * max γ 0 * T) * (‖u₀‖ ^ 2 + (∫ t in Ioc (0 : ℝ) T, ‖f t‖ ^ 2) / θ)) := by
@@ -107,12 +107,12 @@ theorem galerkin_energy (ha : ParabolicForm G a M θ γ) (hT : 0 < T)
   set γ' := max γ 0 with hγ'
   have hγ'0 : 0 ≤ γ' := le_max_right _ _
   set K₀ := Real.exp (2 * γ' * T) * (‖u₀‖ ^ 2 + If / θ) with hK₀
-  set u : ℝ → V := fun t => B.approx (y t) with hu
-  set E : ℝ → ℝ := fun t => ∑ k, y t k ^ 2 with hEdef
-  have hE : ∀ t, E t = ‖G.ι (u t)‖ ^ 2 := fun t => (B.norm_approx_sq _).symm
+  set u : ℝ → V := fun t ↦ B.approx (y t) with hu
+  set E : ℝ → ℝ := fun t ↦ ∑ k, y t k ^ 2 with hEdef
+  have hE : ∀ t, E t = ‖G.ι (u t)‖ ^ 2 := fun t ↦ (B.norm_approx_sq _).symm
   have hEac : AbsolutelyContinuousOnInterval E 0 T :=
-    AbsolutelyContinuousOnInterval.sum Finset.univ fun k _ =>
-      ((hyac k).fun_mul (hyac k)).congr_of_eqOn (fun t _ => by ring)
+    AbsolutelyContinuousOnInterval.sum Finset.univ fun k _ ↦
+      ((hyac k).fun_mul (hyac k)).congr_of_eqOn (fun t _ ↦ by ring)
   have hkey : ∀ t, ∑ k, y t k * (f t (B.w k) - a t (u t) (B.w k))
       = f t (u t) - a t (u t) (u t) := by
     intro t
@@ -121,11 +121,11 @@ theorem galerkin_energy (ha : ParabolicForm G a M θ γ) (hT : 0 < T)
   have hderiv : ∀ᵐ t ∂(volume.restrict (Icc 0 T)),
       deriv E t = 2 * (f t (u t) - a t (u t) (u t)) := by
     filter_upwards [hyd] with t ht
-    have h := HasDerivAt.sum (u := Finset.univ) fun k _ => (ht k).pow 2
+    have h := HasDerivAt.sum (u := Finset.univ) fun k _ ↦ (ht k).pow 2
     rw [← hkey, Finset.mul_sum]
     convert h.deriv using 1
     · congr 1; ext s; simp [hEdef]
-    · refine Finset.sum_congr rfl fun k _ => ?_
+    · refine Finset.sum_congr rfl fun k _ ↦ ?_
       simp [hu]; ring
   have hpt : ∀ t x, 2 * (f t x - a t x x)
       ≤ ‖f t‖ ^ 2 / θ - θ * ‖x‖ ^ 2 + 2 * γ' * ‖G.ι x‖ ^ 2 := by
@@ -139,9 +139,9 @@ theorem galerkin_energy (ha : ParabolicForm G a M θ γ) (hT : 0 < T)
       rw [div_add' _ _ _ hθ.ne', le_div_iff₀ hθ]
       nlinarith [sq_nonneg (‖f t‖ - θ * ‖x‖)]
     nlinarith
-  have hfint : Integrable (fun t => ‖f t‖ ^ 2) (volume.restrict (Ioc 0 T)) :=
+  have hfint : Integrable (fun t ↦ ‖f t‖ ^ 2) (volume.restrict (Ioc 0 T)) :=
     hf.norm.integrable_sq
-  have hφint : IntervalIntegrable (fun t => ‖f t‖ ^ 2 / θ) volume 0 T :=
+  have hφint : IntervalIntegrable (fun t ↦ ‖f t‖ ^ 2 / θ) volume 0 T :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 (hfint.div_const θ)
   have hineq : ∀ᵐ t ∂(volume.restrict (Icc 0 T)),
       deriv E t ≤ (2 * γ') * E t + ‖f t‖ ^ 2 / θ := by
@@ -155,7 +155,7 @@ theorem galerkin_energy (ha : ParabolicForm G a M θ γ) (hT : 0 < T)
     exact pow_le_pow_left₀ (norm_nonneg _) (B.norm_projH_le m u₀) 2
   have hgron := AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral hT.le (by positivity)
       hEac hφint hineq
-    (fun t _ => by positivity) hE0 (sq_nonneg _)
+    (fun t _ ↦ by positivity) hE0 (sq_nonneg _)
   have hIf : ∫ s in (0 : ℝ)..T, ‖f s‖ ^ 2 / θ = If / θ := by
     rw [intervalIntegral.integral_of_le hT.le, integral_div]
   rw [hIf] at hgron
@@ -164,7 +164,7 @@ theorem galerkin_energy (ha : ParabolicForm G a M θ γ) (hT : 0 < T)
   have hderint : Integrable (deriv E) (volume.restrict (Ioc 0 T)) :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).1 hEac.intervalIntegrable_deriv
   have hucont : Continuous u := B.continuous_approx hyc
-  have huint : Integrable (fun t => ‖u t‖ ^ 2) (volume.restrict (Ioc 0 T)) :=
+  have huint : Integrable (fun t ↦ ‖u t‖ ^ 2) (volume.restrict (Ioc 0 T)) :=
     (hucont.norm.pow 2).integrableOn_Icc.mono_set Ioc_subset_Icc_self
   have hIoc : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)),
       θ * ‖u t‖ ^ 2 ≤ 2 * γ' * K₀ + ‖f t‖ ^ 2 / θ - deriv E t := by
@@ -175,9 +175,9 @@ theorem galerkin_energy (ha : ParabolicForm G a M θ γ) (hT : 0 < T)
     rw [hE t] at hEt
     have := mul_le_mul_of_nonneg_left hEt (by positivity : 0 ≤ 2 * γ')
     linarith [hpt t (u t)]
-  have hR1 : Integrable (fun t => 2 * γ' * K₀ + ‖f t‖ ^ 2 / θ) (volume.restrict (Ioc 0 T)) :=
+  have hR1 : Integrable (fun t ↦ 2 * γ' * K₀ + ‖f t‖ ^ 2 / θ) (volume.restrict (Ioc 0 T)) :=
     (integrable_const _).add (hfint.div_const θ)
-  have hR : Integrable (fun t => 2 * γ' * K₀ + ‖f t‖ ^ 2 / θ - deriv E t)
+  have hR : Integrable (fun t ↦ 2 * γ' * K₀ + ‖f t‖ ^ 2 / θ - deriv E t)
       (volume.restrict (Ioc 0 T)) := hR1.sub hderint
   have hmono := integral_mono_ae (huint.const_mul θ) hR hIoc
   rw [integral_const_mul, integral_sub hR1 hderint,
@@ -185,18 +185,18 @@ theorem galerkin_energy (ha : ParabolicForm G a M θ γ) (hT : 0 < T)
     hFTC] at hmono
   have hvol : (volume.restrict (Ioc (0 : ℝ) T)).real univ = T := by simp [hT.le]
   rw [hvol, smul_eq_mul] at hmono
-  have hET : 0 ≤ E T := Finset.sum_nonneg fun k _ => sq_nonneg _
+  have hET : 0 ≤ E T := Finset.sum_nonneg fun k _ ↦ sq_nonneg _
   have : T * (2 * γ' * K₀) = 2 * γ' * T * K₀ := by ring
   linarith
 
 /-- The Galerkin equation tested against `wₖ` (`k < m`) and a time test `φ`. -/
 theorem galerkin_tested (hT : 0 < T) (hM : ∀ t u v, |a t u v| ≤ M * ‖u‖ * ‖v‖)
-    (hmeas : ∀ u v, Measurable fun t => a t u v)
+    (hmeas : ∀ u v, Measurable fun t ↦ a t u v)
     (hf : MemLp f 2 (volume.restrict (Ioc (0 : ℝ) T))) {u₀ : H} {m : ℕ} {y : ℝ → Fin m → ℝ}
     (hyc : Continuous y) (hy0 : y 0 = B.coeffH m u₀)
-    (hyac : ∀ k, AbsolutelyContinuousOnInterval (fun t => y t k) 0 T)
+    (hyac : ∀ k, AbsolutelyContinuousOnInterval (fun t ↦ y t k) 0 T)
     (hyd : ∀ᵐ t ∂(volume.restrict (Icc 0 T)), ∀ k,
-        HasDerivAt (fun s => y s k) (f t (B.w k) - a t (B.approx (y t)) (B.w k)) t)
+        HasDerivAt (fun s ↦ y s k) (f t (B.w k) - a t (B.approx (y t)) (B.w k)) t)
     (k : Fin m) {φ : ℝ → ℝ} (hφ : IsTimeTest T φ) :
     -(∫ t in Ioc (0 : ℝ) T, deriv φ t * ⟪G.ι (B.approx (y t)), G.ι (B.w k)⟫)
       + ∫ t in Ioc (0 : ℝ) T, φ t * a t (B.approx (y t)) (B.w k)
@@ -206,32 +206,32 @@ theorem galerkin_tested (hT : 0 < T) (hM : ∀ t u v, |a t u v| ≤ M * ‖u‖ 
   have hibp := hφac.integral_deriv_mul_eq_sub (hyac k)
   rw [hφ.2 T le_rfl, hy0, intervalIntegral.integral_of_le hT.le] at hibp
   have hder : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)),
-      deriv (fun s => y s k) t = f t (B.w k) - a t (B.approx (y t)) (B.w k) :=
-    ae_restrict_of_ae_restrict_of_subset Ioc_subset_Icc_self (hyd.mono fun t ht => (ht k).deriv)
-  have hcongr : ∫ t in Ioc (0 : ℝ) T, (deriv φ t * y t k + φ t * deriv (fun s => y s k) t)
+      deriv (fun s ↦ y s k) t = f t (B.w k) - a t (B.approx (y t)) (B.w k) :=
+    ae_restrict_of_ae_restrict_of_subset Ioc_subset_Icc_self (hyd.mono fun t ht ↦ (ht k).deriv)
+  have hcongr : ∫ t in Ioc (0 : ℝ) T, (deriv φ t * y t k + φ t * deriv (fun s ↦ y s k) t)
       = ∫ t in Ioc (0 : ℝ) T, (deriv φ t * y t k + (φ t * f t (B.w k)
           - φ t * a t (B.approx (y t)) (B.w k))) :=
-    integral_congr_ae (hder.mono fun t ht => by simp only [ht]; ring)
+    integral_congr_ae (hder.mono fun t ht ↦ by simp only [ht]; ring)
   rw [hcongr] at hibp
-  have i1 : Integrable (fun t => deriv φ t * y t k) (volume.restrict (Ioc 0 T)) :=
+  have i1 : Integrable (fun t ↦ deriv φ t * y t k) (volume.restrict (Ioc 0 T)) :=
     (((hφ.1.continuous_deriv le_rfl).mul ((continuous_apply k).comp hyc)).integrableOn_Icc).mono_set
       Ioc_subset_Icc_self
-  have hfk : IntegrableOn (fun t => f t (B.w k)) (Ioc 0 T) :=
+  have hfk : IntegrableOn (fun t ↦ f t (B.w k)) (Ioc 0 T) :=
     (hf.integrable one_le_two).apply_continuousLinearMap (B.w k)
-  have i2 : Integrable (fun t => φ t * f t (B.w k)) (volume.restrict (Ioc 0 T)) :=
+  have i2 : Integrable (fun t ↦ φ t * f t (B.w k)) (volume.restrict (Ioc 0 T)) :=
     IntegrableOn.continuousOn_mul_of_subset hφ.1.continuous.continuousOn hfk isCompact_Icc
       measurableSet_Ioc Ioc_subset_Icc_self
   obtain ⟨Cu, hCu⟩ := isCompact_Icc.exists_bound_of_continuousOn
     (B.continuous_approx hyc).continuousOn (s := Icc (0 : ℝ) T)
-  have hak : IntegrableOn (fun t => a t (B.approx (y t)) (B.w k)) (Ioc 0 T) := by
+  have hak : IntegrableOn (fun t ↦ a t (B.approx (y t)) (B.w k)) (Ioc 0 T) := by
     refine Integrable.of_bound ?_ (|M| * Cu * ‖B.w k‖) ?_
-    · have : (fun t => a t (B.approx (y t)) (B.w k))
-          = fun t => ∑ j, y t j * a t (B.w j) (B.w k) := by
+    · have : (fun t ↦ a t (B.approx (y t)) (B.w k))
+          = fun t ↦ ∑ j, y t j * a t (B.w j) (B.w k) := by
         funext t; rw [B.form_approx_left]
       rw [this]
-      exact (Finset.measurable_fun_sum _ fun j _ =>
+      exact (Finset.measurable_fun_sum _ fun j _ ↦
         (((continuous_apply j).comp hyc).measurable.mul (hmeas _ _))).aestronglyMeasurable
-    · refine (ae_restrict_iff' measurableSet_Ioc).2 (ae_of_all _ fun t ht => ?_)
+    · refine (ae_restrict_iff' measurableSet_Ioc).2 (ae_of_all _ fun t ht ↦ ?_)
       rw [Real.norm_eq_abs]
       calc |a t (B.approx (y t)) (B.w k)| ≤ M * ‖B.approx (y t)‖ * ‖B.w k‖ := hM _ _ _
         _ ≤ |M| * ‖B.approx (y t)‖ * ‖B.w k‖ :=
@@ -239,11 +239,11 @@ theorem galerkin_tested (hT : 0 < T) (hM : ∀ t u v, |a t u v| ≤ M * ‖u‖ 
               (norm_nonneg _)) (norm_nonneg _)
         _ ≤ |M| * Cu * ‖B.w k‖ := by
             gcongr; exact hCu t (Ioc_subset_Icc_self ht)
-  have i3 : Integrable (fun t => φ t * a t (B.approx (y t)) (B.w k))
+  have i3 : Integrable (fun t ↦ φ t * a t (B.approx (y t)) (B.w k))
       (volume.restrict (Ioc 0 T)) :=
     IntegrableOn.continuousOn_mul_of_subset hφ.1.continuous.continuousOn hak isCompact_Icc
       measurableSet_Ioc Ioc_subset_Icc_self
-  have i23 : Integrable (fun t => φ t * f t (B.w k) - φ t * a t (B.approx (y t)) (B.w k))
+  have i23 : Integrable (fun t ↦ φ t * f t (B.w k) - φ t * a t (B.approx (y t)) (B.w k))
       (volume.restrict (Ioc 0 T)) := i2.sub i3
   rw [integral_add i1 i23, integral_sub i2 i3] at hibp
   simp only [Basis.coeffH] at hibp

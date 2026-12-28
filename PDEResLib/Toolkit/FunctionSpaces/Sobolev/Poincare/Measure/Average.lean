@@ -33,14 +33,14 @@ theorem integral_sq_eq_integral_sq_sub_average_add (hu : MemLp u 2 ν) :
     ∫ x, u x ^ 2 ∂ν = ∫ x, (u x - ⨍ y, u y ∂ν) ^ 2 ∂ν + ν.real univ * (⨍ y, u y ∂ν) ^ 2 := by
   set c : ℝ := ⨍ y, u y ∂ν
   have hu1 : Integrable u ν := hu.integrable one_le_two
-  have hu2 : Integrable (fun x => u x ^ 2) ν := hu.integrable_sq
+  have hu2 : Integrable (fun x ↦ u x ^ 2) ν := hu.integrable_sq
   have hmean : ∫ x, u x ∂ν = ν.real univ * c := by
     rw [← measure_smul_average ν u, smul_eq_mul]
-  have hexp : ∀ x, (u x - c) ^ 2 = u x ^ 2 - 2 * c * u x + c ^ 2 := fun x => by ring
+  have hexp : ∀ x, (u x - c) ^ 2 = u x ^ 2 - 2 * c * u x + c ^ 2 := fun x ↦ by ring
   have h1 : ∫ x, (u x - c) ^ 2 ∂ν =
       ∫ x, u x ^ 2 ∂ν - 2 * c * ∫ x, u x ∂ν + ν.real univ * c ^ 2 := by
     simp only [hexp]
-    have h2 : Integrable (fun x => u x ^ 2 - 2 * c * u x) ν := hu2.sub (hu1.const_mul _)
+    have h2 : Integrable (fun x ↦ u x ^ 2 - 2 * c * u x) ν := hu2.sub (hu1.const_mul _)
     rw [integral_add h2 (integrable_const _), integral_sub hu2 (hu1.const_mul _),
       integral_const_mul, integral_const, smul_eq_mul]
   rw [h1, hmean]
@@ -52,11 +52,11 @@ theorem measureReal_mul_sq_average_le (hu : MemLp u 2 ν) {Z : Set α} (hZ : Mea
     (hZ0 : ∀ x ∈ Z, u x = 0) :
     ν.real Z * (⨍ y, u y ∂ν) ^ 2 ≤ ∫ x, (u x - ⨍ y, u y ∂ν) ^ 2 ∂ν := by
   set c : ℝ := ⨍ y, u y ∂ν
-  have hint : Integrable (fun x => (u x - c) ^ 2) ν := (hu.sub (memLp_const c)).integrable_sq
+  have hint : Integrable (fun x ↦ (u x - c) ^ 2) ν := (hu.sub (memLp_const c)).integrable_sq
   calc ν.real Z * c ^ 2 = ∫ x in Z, (u x - c) ^ 2 ∂ν := by
-        rw [setIntegral_congr_fun hZ (g := fun _ => c ^ 2) fun x hx => by simp [hZ0 x hx],
+        rw [setIntegral_congr_fun hZ (g := fun _ ↦ c ^ 2) fun x hx ↦ by simp [hZ0 x hx],
           setIntegral_const, smul_eq_mul]
     _ ≤ ∫ x, (u x - c) ^ 2 ∂ν :=
-        setIntegral_le_integral hint (Filter.Eventually.of_forall fun x => sq_nonneg _)
+        setIntegral_le_integral hint (Filter.Eventually.of_forall fun x ↦ sq_nonneg _)
 
 end PDEResLib

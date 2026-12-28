@@ -41,8 +41,8 @@ private lemma exists_smooth_sphere_cap_extension (R : ℝ) (hR : 0 < R) :
   have hr2 : R / 2 < 3 * R / 4 := by linarith
   let B : ContDiffBump (0 : GeneralizedDivergenceStandalone.EM 2) :=
     { rIn := R / 2, rOut := 3 * R / 4, rIn_pos := hr1, rIn_lt_rOut := hr2 }
-  use fun x' => B x' * (Real.sqrt (R ^ 2 - ‖x'‖ ^ 2) - R)
-  refine ⟨?_, fun x' hx' => ?_⟩
+  use fun x' ↦ B x' * (Real.sqrt (R ^ 2 - ‖x'‖ ^ 2) - R)
+  refine ⟨?_, fun x' hx' ↦ ?_⟩
   · rw [contDiff_iff_contDiffAt]
     intro x'
     by_cases hx : ‖x'‖ < R
@@ -126,13 +126,13 @@ private lemma hasC1Boundary_ball_EN2 (R : ℝ) (hR : 0 < R) :
   rcases h_exists_iso with ⟨L, hL⟩
 
   let T : (GeneralizedDivergenceStandalone.EN 2) ≃ᵃⁱ[ℝ] (GeneralizedDivergenceStandalone.EN 2) :=
-    { toFun := fun y => x₀ + L y,
-      invFun := fun y => L.symm (y - x₀),
-      left_inv := fun y => by simp,
-      right_inv := fun y => by simp,
+    { toFun := fun y ↦ x₀ + L y,
+      invFun := fun y ↦ L.symm (y - x₀),
+      left_inv := fun y ↦ by simp,
+      right_inv := fun y ↦ by simp,
       linear := L.toLinearEquiv,
       norm_map := L.norm_map,
-      map_vadd' := fun p v => by simp [map_add]; abel }
+      map_vadd' := fun p v ↦ by simp [map_add]; abel }
 
   rcases exists_smooth_sphere_cap_extension R hR with ⟨g, hg_C1, hg_eq⟩
   let r := R / 2
@@ -142,7 +142,7 @@ private lemma hasC1Boundary_ball_EN2 (R : ℝ) (hR : 0 < R) :
   have hht_pos : 0 < ht := half_pos hR
 
   have h_norm_T : ∀ y : GeneralizedDivergenceStandalone.EN 2, ‖T y‖^2 = ‖GeneralizedDivergenceStandalone.horiz y‖^2 + (GeneralizedDivergenceStandalone.vert y + R)^2 :=
-    fun y => norm_T_sq_eq_horiz_vert R hR x₀ L hL y
+    fun y ↦ norm_T_sq_eq_horiz_vert R hR x₀ L hL y
 
   let c : GeneralizedDivergenceStandalone.CylinderChart (Metric.ball (0 : GeneralizedDivergenceStandalone.EN 2) R) := {
     T := T
@@ -152,7 +152,7 @@ private lemma hasC1Boundary_ball_EN2 (R : ℝ) (hR : 0 < R) :
     hr := hr_pos
     hht := hht_pos
     hg := hg_C1
-    mem_frontier := fun y hy h_graph => by
+    mem_frontier := fun y hy h_graph ↦ by
       have hy_norm : ‖GeneralizedDivergenceStandalone.horiz y‖ < R / 2 := hy.1
       have h_vert : GeneralizedDivergenceStandalone.vert y = Real.sqrt (R^2 - ‖GeneralizedDivergenceStandalone.horiz y‖^2) - R := by
         rw [h_graph, hg_eq (GeneralizedDivergenceStandalone.horiz y) hy_norm]
@@ -171,7 +171,7 @@ private lemma hasC1Boundary_ball_EN2 (R : ℝ) (hR : 0 < R) :
         rwa [Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq hR.le] at this
       rw [frontier_ball (0 : GeneralizedDivergenceStandalone.EN 2) (by exact Ne.symm (Std.ne_of_lt hR)), mem_sphere_zero_iff_norm]
       exact h_Ty
-    mem_inside := fun y hy h_inside => by
+    mem_inside := fun y hy h_inside ↦ by
       have hy_norm : ‖GeneralizedDivergenceStandalone.horiz y‖ < R / 2 := hy.1
       have h_vert_lt : GeneralizedDivergenceStandalone.vert y < Real.sqrt (R^2 - ‖GeneralizedDivergenceStandalone.horiz y‖^2) - R := by
         calc GeneralizedDivergenceStandalone.vert y < g (GeneralizedDivergenceStandalone.horiz y) := h_inside
@@ -205,7 +205,7 @@ private lemma hasC1Boundary_ball_EN2 (R : ℝ) (hR : 0 < R) :
         rwa [Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq hR.le] at this
       rw [mem_ball_zero_iff]
       exact h_Ty_lt
-    mem_outside := fun y hy h_outside => by
+    mem_outside := fun y hy h_outside ↦ by
       have hy_norm : ‖GeneralizedDivergenceStandalone.horiz y‖ < R / 2 := hy.1
       have h_vert_gt : GeneralizedDivergenceStandalone.vert y > Real.sqrt (R^2 - ‖GeneralizedDivergenceStandalone.horiz y‖^2) - R := by
         calc GeneralizedDivergenceStandalone.vert y > g (GeneralizedDivergenceStandalone.horiz y) := h_outside
@@ -272,11 +272,11 @@ private def CylinderChart_mono {Ω : Set (GeneralizedDivergenceStandalone.EN 2)}
   hr := hr'
   hht := hht'
   hg := c.hg
-  mem_frontier := fun y ⟨hy1, hy2⟩ hg =>
+  mem_frontier := fun y ⟨hy1, hy2⟩ hg ↦
     c.mem_frontier y ⟨hy1.trans_le hr_le, hy2.trans_le hht_le⟩ hg
-  mem_inside := fun y ⟨hy1, hy2⟩ hlt =>
+  mem_inside := fun y ⟨hy1, hy2⟩ hlt ↦
     c.mem_inside y ⟨hy1.trans_le hr_le, hy2.trans_le hht_le⟩ hlt
-  mem_outside := fun y ⟨hy1, hy2⟩ hgt =>
+  mem_outside := fun y ⟨hy1, hy2⟩ hgt ↦
     c.mem_outside y ⟨hy1.trans_le hr_le, hy2.trans_le hht_le⟩ hgt
 
 private lemma exists_smooth_ball_cap_inner_extension (ε : ℝ) (hε : 0 < ε) :
@@ -287,7 +287,7 @@ private lemma exists_smooth_ball_cap_inner_extension (ε : ℝ) (hε : 0 < ε) :
   have hr2 : ε / 2 < 3 * ε / 4 := by linarith
   let B : ContDiffBump (0 : GeneralizedDivergenceStandalone.EM 2) :=
     { rIn := ε / 2, rOut := 3 * ε / 4, rIn_pos := hr1, rIn_lt_rOut := hr2 }
-  refine ⟨fun x' => B x' * (ε - Real.sqrt (ε ^ 2 - ‖x'‖ ^ 2)), ?_, fun x' hx' => ?_⟩
+  refine ⟨fun x' ↦ B x' * (ε - Real.sqrt (ε ^ 2 - ‖x'‖ ^ 2)), ?_, fun x' hx' ↦ ?_⟩
   · rw [contDiff_iff_contDiffAt]
     intro x'
     by_cases hx : ‖x'‖ < ε
@@ -328,19 +328,19 @@ private lemma CylinderChart_recenter {Ω : Set (GeneralizedDivergenceStandalone.
     ∃ c' : GeneralizedDivergenceStandalone.CylinderChart Ω,
       c'.T 0 = c.T w ∧ c'.g 0 = 0 := by
   let T' : (GeneralizedDivergenceStandalone.EN 2) ≃ᵃⁱ[ℝ] (GeneralizedDivergenceStandalone.EN 2) := {
-    toFun := fun y => c.T (y + w)
-    invFun := fun y => c.T.symm y - w
-    left_inv := fun y => by simp [add_sub_cancel_right]
-    right_inv := fun y => by simp [sub_add_cancel]
+    toFun := fun y ↦ c.T (y + w)
+    invFun := fun y ↦ c.T.symm y - w
+    left_inv := fun y ↦ by simp [add_sub_cancel_right]
+    right_inv := fun y ↦ by simp [sub_add_cancel]
     linear := c.T.linear
     norm_map := c.T.norm_map
-    map_vadd' := fun p v => by
+    map_vadd' := fun p v ↦ by
       change c.T (v + p + w) = c.T.linear v + c.T (p + w)
       have : v + p + w = v + (p + w) := by abel
       rw [this]
       exact c.T.map_vadd' (p + w) v
   }
-  let g' : GeneralizedDivergenceStandalone.EM 2 → ℝ := fun z =>
+  let g' : GeneralizedDivergenceStandalone.EM 2 → ℝ := fun z ↦
     c.g (z + GeneralizedDivergenceStandalone.horiz w) - GeneralizedDivergenceStandalone.vert w
   have hg'_C1 : ContDiff ℝ 1 g' :=
     (c.hg.comp (contDiff_id.add contDiff_const)).sub contDiff_const
@@ -373,19 +373,19 @@ private lemma CylinderChart_recenter {Ω : Set (GeneralizedDivergenceStandalone.
     hr := hr'_pos
     hht := hht'_pos
     hg := hg'_C1
-    mem_frontier := fun y hy h_front => by
+    mem_frontier := fun y hy h_front ↦ by
       have h_front' : GeneralizedDivergenceStandalone.vert (y + w) = c.g (GeneralizedDivergenceStandalone.horiz (y + w)) := by
         change GeneralizedDivergenceStandalone.vert y + GeneralizedDivergenceStandalone.vert w = c.g (GeneralizedDivergenceStandalone.horiz y + GeneralizedDivergenceStandalone.horiz w)
         change GeneralizedDivergenceStandalone.vert y = c.g (GeneralizedDivergenceStandalone.horiz y + GeneralizedDivergenceStandalone.horiz w) - GeneralizedDivergenceStandalone.vert w at h_front
         linarith
       exact c.mem_frontier (y + w) (h_in_cyl y hy) h_front'
-    mem_inside := fun y hy h_inside => by
+    mem_inside := fun y hy h_inside ↦ by
       have h_inside' : GeneralizedDivergenceStandalone.vert (y + w) < c.g (GeneralizedDivergenceStandalone.horiz (y + w)) := by
         change GeneralizedDivergenceStandalone.vert y + GeneralizedDivergenceStandalone.vert w < c.g (GeneralizedDivergenceStandalone.horiz y + GeneralizedDivergenceStandalone.horiz w)
         change GeneralizedDivergenceStandalone.vert y < c.g (GeneralizedDivergenceStandalone.horiz y + GeneralizedDivergenceStandalone.horiz w) - GeneralizedDivergenceStandalone.vert w at h_inside
         linarith
       exact c.mem_inside (y + w) (h_in_cyl y hy) h_inside'
-    mem_outside := fun y hy h_outside => by
+    mem_outside := fun y hy h_outside ↦ by
       have h_outside' : c.g (GeneralizedDivergenceStandalone.horiz (y + w)) < GeneralizedDivergenceStandalone.vert (y + w) := by
         change c.g (GeneralizedDivergenceStandalone.horiz y + GeneralizedDivergenceStandalone.horiz w) < GeneralizedDivergenceStandalone.vert y + GeneralizedDivergenceStandalone.vert w
         change c.g (GeneralizedDivergenceStandalone.horiz y + GeneralizedDivergenceStandalone.horiz w) - GeneralizedDivergenceStandalone.vert w < GeneralizedDivergenceStandalone.vert y at h_outside
@@ -409,7 +409,7 @@ private lemma hasC1Boundary_diff_closedBall_omega
     (hx_Omega : x ∈ frontier Ω) :
     ∃ c : GeneralizedDivergenceStandalone.CylinderChart (Ω \ Metric.closedBall x₀ ε), x ∈ c.U := by
   rcases h_c1 x hx_Omega with ⟨c, hx_in_cU⟩
-  have hx_not_ball : x ∉ Metric.closedBall x₀ ε := fun hx_ball => by
+  have hx_not_ball : x ∉ Metric.closedBall x₀ ε := fun hx_ball ↦ by
     have h1 : x ∈ Ω := h_subset hx_ball
     have h2 : x ∉ interior Ω := hx_Omega.2
     rw [hΩ.interior_eq] at h2
@@ -425,7 +425,7 @@ private lemma hasC1Boundary_diff_closedBall_omega
     rcases lt_trichotomy (GeneralizedDivergenceStandalone.vert w) (c.g (GeneralizedDivergenceStandalone.horiz w)) with h | h | h
     · have := c.mem_inside _ hw h
       rw [c.T.apply_symm_apply] at this
-      exact absurd this (fun h_in => hx_not_ball (by
+      exact absurd this (fun h_in ↦ hx_not_ball (by
         have h2 : x ∉ interior Ω := hx_Omega.2
         rw [hΩ.interior_eq] at h2
         exact absurd h_in h2))
@@ -435,20 +435,20 @@ private lemma hasC1Boundary_diff_closedBall_omega
       exact absurd (frontier_subset_closure hx_Omega) (Set.disjoint_left.mp c.image_upper_disjoint_closure ⟨w, ⟨hw, h⟩, c.T.apply_symm_apply x⟩)
 
   let T' : (GeneralizedDivergenceStandalone.EN 2) ≃ᵃⁱ[ℝ] (GeneralizedDivergenceStandalone.EN 2) := {
-    toFun := fun y => c.T (y + w)
-    invFun := fun y => c.T.symm y - w
-    left_inv := fun y => by simp [add_sub_cancel_right]
-    right_inv := fun y => by simp [sub_add_cancel]
+    toFun := fun y ↦ c.T (y + w)
+    invFun := fun y ↦ c.T.symm y - w
+    left_inv := fun y ↦ by simp [add_sub_cancel_right]
+    right_inv := fun y ↦ by simp [sub_add_cancel]
     linear := c.T.linear
     norm_map := c.T.norm_map
-    map_vadd' := fun p v => by
+    map_vadd' := fun p v ↦ by
       change c.T (v + p + w) = c.T.linear v + c.T (p + w)
       have : v + p + w = v + (p + w) := by abel
       rw [this]
       exact c.T.map_vadd' (p + w) v
   }
 
-  let g' : GeneralizedDivergenceStandalone.EM 2 → ℝ := fun z =>
+  let g' : GeneralizedDivergenceStandalone.EM 2 → ℝ := fun z ↦
     c.g (z + GeneralizedDivergenceStandalone.horiz w) - GeneralizedDivergenceStandalone.vert w
   have hg'_C1 : ContDiff ℝ 1 g' :=
     (c.hg.comp (contDiff_id.add contDiff_const)).sub contDiff_const
@@ -537,7 +537,7 @@ private lemma hasC1Boundary_diff_closedBall_omega
     hr := hr'_pos
     hht := hht'_pos
     hg := hg'_C1
-    mem_frontier := fun y hy h_front' => by
+    mem_frontier := fun y hy h_front' ↦ by
       have h_in_U := hball_sub (hr''_sub (by rw [Metric.mem_ball, dist_zero_right]; exact (h_cyl_sub y hy).1))
       have h_front2 : GeneralizedDivergenceStandalone.vert (y + w) = c.g (GeneralizedDivergenceStandalone.horiz (y + w)) := by
         change GeneralizedDivergenceStandalone.vert y + GeneralizedDivergenceStandalone.vert w = c.g (GeneralizedDivergenceStandalone.horiz y + GeneralizedDivergenceStandalone.horiz w)
@@ -546,7 +546,7 @@ private lemma hasC1Boundary_diff_closedBall_omega
       have h_Ty : T' y = c.T (y + w) := rfl
       rw [frontier_diff_closedBall_of_isOpen Ω hΩ x₀ ε hε h_subset, h_Ty]
       exact Or.inl (c.mem_frontier (y + w) (h_cyl_sub y hy).2 h_front2)
-    mem_inside := fun y hy h_inside' => by
+    mem_inside := fun y hy h_inside' ↦ by
       have h_in_U := hball_sub (hr''_sub (by rw [Metric.mem_ball, dist_zero_right]; exact (h_cyl_sub y hy).1))
       have h_inside : GeneralizedDivergenceStandalone.vert (y + w) < c.g (GeneralizedDivergenceStandalone.horiz (y + w)) := by
         change GeneralizedDivergenceStandalone.vert y + GeneralizedDivergenceStandalone.vert w < c.g (GeneralizedDivergenceStandalone.horiz y + GeneralizedDivergenceStandalone.horiz w)
@@ -555,7 +555,7 @@ private lemma hasC1Boundary_diff_closedBall_omega
       have h_Ty : T' y = c.T (y + w) := rfl
       rw [h_Ty]
       exact ⟨c.mem_inside (y + w) (h_cyl_sub y hy).2 h_inside, h_in_U.2⟩
-    mem_outside := fun y hy h_outside' h_in_diff => by
+    mem_outside := fun y hy h_outside' h_in_diff ↦ by
       have h_outside : c.g (GeneralizedDivergenceStandalone.horiz (y + w)) < GeneralizedDivergenceStandalone.vert (y + w) := by
         change c.g (GeneralizedDivergenceStandalone.horiz y + GeneralizedDivergenceStandalone.horiz w) < GeneralizedDivergenceStandalone.vert y + GeneralizedDivergenceStandalone.vert w
         change c.g (GeneralizedDivergenceStandalone.horiz y + GeneralizedDivergenceStandalone.horiz w) - GeneralizedDivergenceStandalone.vert w < GeneralizedDivergenceStandalone.vert y at h_outside'
@@ -594,13 +594,13 @@ private lemma hasC1Boundary_diff_closedBall_sphere
     with ⟨L, hL_eq⟩
 
   let T : (GeneralizedDivergenceStandalone.EN 2) ≃ᵃⁱ[ℝ] (GeneralizedDivergenceStandalone.EN 2) :=
-    { toFun := fun y => x + L y,
-      invFun := fun y => L.symm (y - x),
-      left_inv := fun y => by simp,
-      right_inv := fun y => by simp,
+    { toFun := fun y ↦ x + L y,
+      invFun := fun y ↦ L.symm (y - x),
+      left_inv := fun y ↦ by simp,
+      right_inv := fun y ↦ by simp,
       linear := L.toLinearEquiv,
       norm_map := L.norm_map,
-      map_vadd' := fun p v => by simp [map_add]; abel }
+      map_vadd' := fun p v ↦ by simp [map_add]; abel }
 
   rcases exists_smooth_ball_cap_inner_extension ε hε with ⟨g, hg_C1, hg_eq⟩
 
@@ -687,7 +687,7 @@ private lemma hasC1Boundary_diff_closedBall_sphere
     hr := hr_pos
     hht := hht_pos
     hg := hg_C1
-    mem_frontier := fun y hy h_graph => by
+    mem_frontier := fun y hy h_graph ↦ by
       have hy_norm : ‖GeneralizedDivergenceStandalone.horiz y‖ < ε / 2 := hy.1.trans_le (min_le_left _ _)
       have h_vert : GeneralizedDivergenceStandalone.vert y = ε - Real.sqrt (ε^2 - ‖GeneralizedDivergenceStandalone.horiz y‖^2) := by
         rw [h_graph, hg_eq (GeneralizedDivergenceStandalone.horiz y) hy_norm]
@@ -707,7 +707,7 @@ private lemma hasC1Boundary_diff_closedBall_sphere
         rw [dist_eq_norm]
         exact h_Ty
       exact Or.inr (by rwa [Metric.mem_sphere])
-    mem_inside := fun y hy h_inside => by
+    mem_inside := fun y hy h_inside ↦ by
       have hy_norm : ‖GeneralizedDivergenceStandalone.horiz y‖ < ε / 2 := hy.1.trans_le (min_le_left _ _)
       have h_vert_lt : GeneralizedDivergenceStandalone.vert y < ε - Real.sqrt (ε^2 - ‖GeneralizedDivergenceStandalone.horiz y‖^2) := by
         calc GeneralizedDivergenceStandalone.vert y < g (GeneralizedDivergenceStandalone.horiz y) := h_inside
@@ -724,11 +724,11 @@ private lemma hasC1Boundary_diff_closedBall_sphere
       have h_Ty_gt : ‖T y - x₀‖ > ε := by
         have := Real.sqrt_lt_sqrt (sq_nonneg ε) h_Ty_sq_gt
         rwa [Real.sqrt_sq hε.le, Real.sqrt_sq (norm_nonneg _)] at this
-      have h_not_in_ball : T y ∉ Metric.closedBall x₀ ε := fun h_in => by
+      have h_not_in_ball : T y ∉ Metric.closedBall x₀ ε := fun h_in ↦ by
         rw [Metric.mem_closedBall, dist_eq_norm] at h_in
         exact not_le_of_gt h_Ty_gt h_in
       exact ⟨h_T_sub y hy, h_not_in_ball⟩
-    mem_outside := fun y hy h_outside h_in_diff => by
+    mem_outside := fun y hy h_outside h_in_diff ↦ by
       have hy_norm : ‖GeneralizedDivergenceStandalone.horiz y‖ < ε / 2 := hy.1.trans_le (min_le_left _ _)
       have h_vert_gt : GeneralizedDivergenceStandalone.vert y > ε - Real.sqrt (ε^2 - ‖GeneralizedDivergenceStandalone.horiz y‖^2) := by
         calc GeneralizedDivergenceStandalone.vert y > g (GeneralizedDivergenceStandalone.horiz y) := h_outside
@@ -867,19 +867,19 @@ private lemma hasC1Boundary_ball_translated_EN2
   obtain ⟨c, hc⟩ := hasC1Boundary_ball_EN2 r hr (y - x₀) h_y_sub
   let c' : GeneralizedDivergenceStandalone.CylinderChart (Metric.ball x₀ r) := {
     T := {
-      toFun := fun z => x₀ + c.T z
-      invFun := fun z => c.T.symm (z - x₀)
-      left_inv := fun z => by
+      toFun := fun z ↦ x₀ + c.T z
+      invFun := fun z ↦ c.T.symm (z - x₀)
+      left_inv := fun z ↦ by
         change c.T.symm (x₀ + c.T z - x₀) = z
         rw [add_sub_cancel_left]
         exact c.T.symm_apply_apply z
-      right_inv := fun z => by
+      right_inv := fun z ↦ by
         change x₀ + c.T (c.T.symm (z - x₀)) = z
         rw [c.T.apply_symm_apply]
         abel
       linear := c.T.linear
       norm_map := c.T.norm_map
-      map_vadd' := fun p v => by
+      map_vadd' := fun p v ↦ by
         have h_vadd : c.T (v +ᵥ p) = c.T.linear v +ᵥ c.T p :=
           c.T.map_vadd' p v
         change x₀ + c.T (v +ᵥ p) = c.T.linear v +ᵥ (x₀ + c.T p)
@@ -893,21 +893,21 @@ private lemma hasC1Boundary_ball_translated_EN2
     hr := c.hr
     hht := c.hht
     hg := c.hg
-    mem_frontier := fun z hz h_graph => by
+    mem_frontier := fun z hz h_graph ↦ by
       have h1 := c.mem_frontier z hz h_graph
       rw [frontier_ball 0 hr.ne', mem_sphere_zero_iff_norm] at h1
       rw [frontier_ball x₀ hr.ne', mem_sphere_iff_norm]
       change ‖x₀ + c.T z - x₀‖ = r
       rw [add_sub_cancel_left]
       exact h1
-    mem_inside := fun z hz h_inside => by
+    mem_inside := fun z hz h_inside ↦ by
       have h1 := c.mem_inside z hz h_inside
       rw [Metric.mem_ball, dist_zero_right] at h1
       rw [Metric.mem_ball, dist_eq_norm]
       change ‖x₀ + c.T z - x₀‖ < r
       rw [add_sub_cancel_left]
       exact h1
-    mem_outside := fun z hz h_outside => by
+    mem_outside := fun z hz h_outside ↦ by
       have h1 := c.mem_outside z hz h_outside
       rw [Metric.mem_ball, dist_zero_right] at h1
       rw [Metric.mem_ball, dist_eq_norm]

@@ -60,7 +60,7 @@ the graph of a function of class `R` over `(ℝ ∙ ν)ᗮ`, in the direction `�
 stable under `g ↦ c (g ∘ φ - f)` with `c > 0` and continuous linear `φ`, `f` on hyperplanes. -/
 theorem isLocalSupergraph_iff_orthogonal
     (hR : ∀ (H H' : Submodule ℝ E) (φ : H' →L[ℝ] H) (f : H' →L[ℝ] ℝ) (c : ℝ), 0 < c →
-      ∀ g : H → ℝ, R H g → R H' fun y => c * (g (φ y) - f y)) :
+      ∀ g : H → ℝ, R H g → R H' fun y ↦ c * (g (φ y) - f y)) :
     IsLocalSupergraph R Ω x₀ ↔ ∃ ν : E, ‖ν‖ = 1 ∧ ∃ (g : (ℝ ∙ ν)ᗮ → ℝ) (U : Set E),
       Continuous g ∧ R _ g ∧ IsOpen U ∧ x₀ ∈ U ∧
       {x ∈ U | g ((ℝ ∙ ν)ᗮ.orthogonalProjectionOnto x) < ⟪x, ν⟫} ⊆ Ω ∧
@@ -89,9 +89,9 @@ theorem isLocalSupergraph_iff_orthogonal
       rw [h1, h2]
       field_simp
       ring
-    refine ⟨ν, hν, fun y => ‖v‖ * (g (φ y) - f y), U,
+    refine ⟨ν, hν, fun y ↦ ‖v‖ * (g (φ y) - f y), U,
       continuous_const.mul ((hg.comp φ.continuous).sub f.continuous), hR _ _ φ f _ hnv g hgR, hU,
-      hx₀, fun x ⟨hxU, hx⟩ => hsub ⟨hxU, ?_⟩, fun x hx => ?_⟩
+      hx₀, fun x ⟨hxU, hx⟩ ↦ hsub ⟨hxU, ?_⟩, fun x hx ↦ ?_⟩
     · by_contra hle
       have := mul_nonneg hnv.le (sub_nonneg.2 (not_lt.1 hle))
       linarith [key x]
@@ -112,11 +112,11 @@ theorem isLocalSupergraph_iff_orthogonal
         simp only [φ, ContinuousLinearMap.comp_apply, Submodule.subtypeL_apply]
         rw [coe_kerProjAlong_innerSL, Submodule.orthogonalProjectionOnto_mem_subspace_eq_self]
       rw [this, zero_apply, sub_zero, one_mul]
-    have hℓ : ∀ x, innerSL ℝ ν x = ⟪x, ν⟫ := fun x => by
+    have hℓ : ∀ x, innerSL ℝ ν x = ⟪x, ν⟫ := fun x ↦ by
       rw [innerSL_apply_apply, real_inner_comm]
-    refine ⟨innerSL ℝ ν, ν, hv, fun y => 1 * (g (φ y) -
+    refine ⟨innerSL ℝ ν, ν, hv, fun y ↦ 1 * (g (φ y) -
       (0 : LinearMap.ker (innerSL ℝ ν : E →ₗ[ℝ] ℝ) →L[ℝ] ℝ) y), U, ?_,
-      hR _ _ φ 0 1 one_pos g hgR, hU, hx₀, fun x ⟨hxU, hx⟩ => hsub ⟨hxU, ?_⟩, fun x hx => ?_⟩
+      hR _ _ φ 0 1 one_pos g hgR, hU, hx₀, fun x ⟨hxU, hx⟩ ↦ hsub ⟨hxU, ?_⟩, fun x hx ↦ ?_⟩
     · exact continuous_const.mul ((hg.comp φ.continuous).sub continuous_const)
     · simp only [key, hℓ] at hx
       exact hx
@@ -126,12 +126,12 @@ theorem isLocalSupergraph_iff_orthogonal
 /-- **Orthogonal form of a graph boundary**, for classes stable under `g ↦ c (g ∘ φ - f)`. -/
 theorem hasGraphBoundary_iff_orthogonal
     (hR : ∀ (H H' : Submodule ℝ E) (φ : H' →L[ℝ] H) (f : H' →L[ℝ] ℝ) (c : ℝ), 0 < c →
-      ∀ g : H → ℝ, R H g → R H' fun y => c * (g (φ y) - f y)) :
+      ∀ g : H → ℝ, R H g → R H' fun y ↦ c * (g (φ y) - f y)) :
     HasGraphBoundary R Ω ↔ ∀ x₀ ∈ frontier Ω, ∃ ν : E, ‖ν‖ = 1 ∧
       ∃ (g : (ℝ ∙ ν)ᗮ → ℝ) (U : Set E), Continuous g ∧ R _ g ∧ IsOpen U ∧ x₀ ∈ U ∧
       {x ∈ U | g ((ℝ ∙ ν)ᗮ.orthogonalProjectionOnto x) < ⟪x, ν⟫} ⊆ Ω ∧
       Ω ∩ U ⊆ {x | g ((ℝ ∙ ν)ᗮ.orthogonalProjectionOnto x) ≤ ⟪x, ν⟫} :=
-  forall₂_congr fun _ _ => isLocalSupergraph_iff_orthogonal hR
+  forall₂_congr fun _ _ ↦ isLocalSupergraph_iff_orthogonal hR
 
 /-- **Orthogonal form of a Lipschitz boundary.** Near every frontier point, `Ω` is the region
 above the graph of a Lipschitz function over `(ℝ ∙ ν)ᗮ`, for a unit vector `ν`. -/
@@ -140,11 +140,11 @@ theorem hasLipschitzBoundary_iff_orthogonal :
       ∃ (g : (ℝ ∙ ν)ᗮ → ℝ) (U : Set E), (∃ L, LipschitzWith L g) ∧ IsOpen U ∧ x₀ ∈ U ∧
       {x ∈ U | g ((ℝ ∙ ν)ᗮ.orthogonalProjectionOnto x) < ⟪x, ν⟫} ⊆ Ω ∧
       Ω ∩ U ⊆ {x | g ((ℝ ∙ ν)ᗮ.orthogonalProjectionOnto x) ≤ ⟪x, ν⟫} := by
-  rw [HasLipschitzBoundary, hasGraphBoundary_iff_orthogonal fun _ _ φ f c _ g ⟨L, hL⟩ =>
+  rw [HasLipschitzBoundary, hasGraphBoundary_iff_orthogonal fun _ _ φ f c _ g ⟨L, hL⟩ ↦
     ⟨‖c‖₊ * (L * ‖φ‖₊ + ‖f‖₊),
       (lipschitzWith_smul c).comp ((hL.comp φ.lipschitz).sub f.lipschitz)⟩]
-  refine forall₂_congr fun _ _ => exists_congr fun ν => and_congr_right fun _ => ?_
-  refine exists₂_congr fun g U => ⟨fun ⟨_, hL, h⟩ => ⟨hL, h⟩, fun ⟨hL, h⟩ => ?_⟩
+  refine forall₂_congr fun _ _ ↦ exists_congr fun ν ↦ and_congr_right fun _ ↦ ?_
+  refine exists₂_congr fun g U ↦ ⟨fun ⟨_, hL, h⟩ ↦ ⟨hL, h⟩, fun ⟨hL, h⟩ ↦ ?_⟩
   obtain ⟨L, hL'⟩ := hL
   exact ⟨hL'.continuous, ⟨L, hL'⟩, h⟩
 
@@ -155,9 +155,9 @@ theorem hasCkBoundary_iff_orthogonal {k : ℕ∞} :
       ∃ (g : (ℝ ∙ ν)ᗮ → ℝ) (U : Set E), ContDiff ℝ k g ∧ IsOpen U ∧ x₀ ∈ U ∧
       {x ∈ U | g ((ℝ ∙ ν)ᗮ.orthogonalProjectionOnto x) < ⟪x, ν⟫} ⊆ Ω ∧
       Ω ∩ U ⊆ {x | g ((ℝ ∙ ν)ᗮ.orthogonalProjectionOnto x) ≤ ⟪x, ν⟫} := by
-  rw [HasCkBoundary, hasGraphBoundary_iff_orthogonal (R := fun _ g => ContDiff ℝ k g)
-    fun _ _ φ f _ _ _ hg => contDiff_const.mul ((ContDiff.comp hg φ.contDiff).sub f.contDiff)]
-  refine forall₂_congr fun _ _ => exists_congr fun ν => and_congr_right fun _ => ?_
-  exact exists₂_congr fun g U => ⟨fun ⟨_, hg, h⟩ => ⟨hg, h⟩, fun ⟨hg, h⟩ => ⟨hg.continuous, hg, h⟩⟩
+  rw [HasCkBoundary, hasGraphBoundary_iff_orthogonal (R := fun _ g ↦ ContDiff ℝ k g)
+    fun _ _ φ f _ _ _ hg ↦ contDiff_const.mul ((ContDiff.comp hg φ.contDiff).sub f.contDiff)]
+  refine forall₂_congr fun _ _ ↦ exists_congr fun ν ↦ and_congr_right fun _ ↦ ?_
+  exact exists₂_congr fun g U ↦ ⟨fun ⟨_, hg, h⟩ ↦ ⟨hg, h⟩, fun ⟨hg, h⟩ ↦ ⟨hg.continuous, hg, h⟩⟩
 
 end PDEResLib

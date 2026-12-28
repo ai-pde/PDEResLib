@@ -156,17 +156,17 @@ lemma perturb_dt
   fun x t _ ↦ by simp [hv_def]
 
 lemma diff_shifted_f (f : E n → ℝ) (hf_smooth : ContDiff ℝ ⊤ f) (y x' : E n) :
-  DifferentiableAt ℝ (fun x'' => f (x'' - y)) x' := by
+  DifferentiableAt ℝ (fun x'' ↦ f (x'' - y)) x' := by
   exact Differentiable.differentiableAt ((hf_smooth.differentiable
       (by exact WithTop.top_ne_zero)).comp (differentiable_id.sub (differentiable_const y)))
 
 lemma gradient_const_mul (Φ f : E n → ℝ) (hf_smooth : ContDiff ℝ ⊤ f) (y : E n) (x' : E n) :
-    gradient (fun x'' => Φ y * f (x'' - y)) x' = Φ y • gradient (fun x'' => f (x'' - y)) x' := by
+    gradient (fun x'' ↦ Φ y * f (x'' - y)) x' = Φ y • gradient (fun x'' ↦ f (x'' - y)) x' := by
   simp_rw [← smul_eq_mul]
   unfold gradient
   rw [fderiv_fun_const_smul (diff_shifted_f n f hf_smooth y x') (Φ y)]
   exact map_smul (InnerProductSpace.toDual ℝ (E n)).symm (Φ y)
-      (fderiv ℝ (fun x'' => f (x'' - y)) x')
+      (fderiv ℝ (fun x'' ↦ f (x'' - y)) x')
 
 /-- `Δ(ε‖·‖²) = 2nε` on `ℝⁿ`. -/
 lemma laplacian_norm_sq_smul {ε : ℝ} (x : E n) :

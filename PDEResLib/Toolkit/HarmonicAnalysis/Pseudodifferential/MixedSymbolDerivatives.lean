@@ -14,17 +14,17 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- Successively apply directional derivatives in the order given. -/
 def directionalDerivatives (l : List V) (f : V → ℂ) : V → ℂ :=
-  l.foldl (fun g v x => fderiv ℝ g x v) f
+  l.foldl (fun g v x ↦ fderiv ℝ g x v) f
 
 @[simp] theorem directionalDerivatives_nil (f : V → ℂ) :
     directionalDerivatives [] f = f := rfl
 
 theorem directionalDerivatives_cons (v : V) (l : List V) (f : V → ℂ) :
     directionalDerivatives (v :: l) f =
-      directionalDerivatives l (fun x => fderiv ℝ f x v) := rfl
+      directionalDerivatives l (fun x ↦ fderiv ℝ f x v) := rfl
 
 private theorem contDiff_directionalDerivative {f : V → ℂ}
-    (hf : ContDiff ℝ ∞ f) (v : V) : ContDiff ℝ ∞ (fun x => fderiv ℝ f x v) := by
+    (hf : ContDiff ℝ ∞ f) (v : V) : ContDiff ℝ ∞ (fun x ↦ fderiv ℝ f x v) := by
   have h : ContDiff ℝ ∞ (fderiv ℝ f) := hf.fderiv_right (by simp)
   exact h.clm_apply contDiff_const
 
@@ -43,7 +43,7 @@ theorem hasCompactSupport_directionalDerivatives (l : List V) {f : V → ℂ}
 theorem tsupport_directionalDerivatives_subset (l : List V) (f : V → ℂ) :
     tsupport (directionalDerivatives l f) ⊆ tsupport f := by
   induction l generalizing f with
-  | nil => exact fun _ h => h
+  | nil => exact fun _ h ↦ h
   | cons v l ih => exact (ih _).trans (tsupport_fderiv_apply_subset ℝ v)
 
 theorem directionalDerivatives_add (l : List V) {f g : V → ℂ}
@@ -54,26 +54,26 @@ theorem directionalDerivatives_add (l : List V) {f g : V → ℂ}
   | nil => rfl
   | cons v l ih =>
     simp only [directionalDerivatives_cons]
-    have he : (fun x => fderiv ℝ (f + g) x v) =
-        (fun x => fderiv ℝ f x v) + (fun x => fderiv ℝ g x v) := by
+    have he : (fun x ↦ fderiv ℝ (f + g) x v) =
+        (fun x ↦ fderiv ℝ f x v) + (fun x ↦ fderiv ℝ g x v) := by
       funext x
       rw [fderiv_add (hf.differentiable (by simp) x) (hg.differentiable (by simp) x)]
       rfl
     rw [he, ih (contDiff_directionalDerivative hf v) (contDiff_directionalDerivative hg v)]
 
 theorem directionalDerivatives_comp_add_left (l : List V) (p : V) (f : V → ℂ) :
-    directionalDerivatives l (fun x => f (p + x)) =
-      fun x => directionalDerivatives l f (p + x) := by
+    directionalDerivatives l (fun x ↦ f (p + x)) =
+      fun x ↦ directionalDerivatives l f (p + x) := by
   induction l generalizing f with
   | nil => rfl
   | cons v l ih =>
     simp only [directionalDerivatives_cons]
-    have he : (fun x => fderiv ℝ (fun y => f (p + y)) x v) =
-        fun x => fderiv ℝ f (p + x) v := by
+    have he : (fun x ↦ fderiv ℝ (fun y ↦ f (p + y)) x v) =
+        fun x ↦ fderiv ℝ f (p + x) v := by
       funext x
       rw [fderiv_comp_add_left]
     rw [he]
-    exact ih (fun x => fderiv ℝ f x v)
+    exact ih (fun x ↦ fderiv ℝ f x v)
 
 /-- Leibniz estimate using bounds for the sublists of the derivative word. -/
 theorem norm_directionalDerivatives_mul_le (l : List V) {f g : V → ℂ}
@@ -93,7 +93,7 @@ theorem norm_directionalDerivatives_mul_le (l : List V) {f g : V → ℂ}
     let dg (x : V) := fderiv ℝ g x v
     have hdf : ContDiff ℝ ∞ df := contDiff_directionalDerivative hf v
     have hdg : ContDiff ℝ ∞ dg := contDiff_directionalDerivative hg v
-    have he : (fun y => fderiv ℝ (f * g) y v) = df * g + f * dg := by
+    have he : (fun y ↦ fderiv ℝ (f * g) y v) = df * g + f * dg := by
       funext y
       rw [fderiv_mul (hf.differentiable (by simp) y) (hg.differentiable (by simp) y)]
       simp only [df, dg, Pi.add_apply, Pi.mul_apply, add_apply,
@@ -103,10 +103,10 @@ theorem norm_directionalDerivatives_mul_le (l : List V) {f g : V → ℂ}
       (hdf.mul hg) (hf.mul hdg)
     rw [he, ha]
     change ‖directionalDerivatives l (df * g) x + directionalDerivatives l (f * dg) x‖ ≤ _
-    have h1 := ih hdf hg (fun s hs => hM (v :: s) (hs.cons_cons v))
-      (fun s hs => hN s (hs.cons v))
-    have h2 := ih hf hdg (fun s hs => hM s (hs.cons v))
-      (fun s hs => hN (v :: s) (hs.cons_cons v))
+    have h1 := ih hdf hg (fun s hs ↦ hM (v :: s) (hs.cons_cons v))
+      (fun s hs ↦ hN s (hs.cons v))
+    have h2 := ih hf hdg (fun s hs ↦ hM s (hs.cons v))
+      (fun s hs ↦ hN (v :: s) (hs.cons_cons v))
     exact (norm_add_le _ _).trans ((add_le_add h1 h2).trans_eq (by rw [pow_succ]; ring))
 
 private theorem directionalDerivatives_reverse_eq_listDeriv
@@ -137,7 +137,7 @@ def IsMixedDerivativeWord (l : List (I ⊕ I)) : Prop :=
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 theorem IsMixedDerivativeWord.length_le {l : List (I ⊕ I)}
     (hl : IsMixedDerivativeWord l) : l.length ≤ 4 := by
-  have he : (fun x : I ⊕ I => decide (¬ x.isLeft = true)) = Sum.isRight := by
+  have he : (fun x : I ⊕ I ↦ decide (¬ x.isLeft = true)) = Sum.isRight := by
     funext x
     cases x <;> rfl
   rw [List.length_eq_countP_add_countP Sum.isLeft, he]
@@ -169,10 +169,10 @@ private theorem exists_bound_window_derivatives (w : 𝓢(E, ℂ))
       (contDiff_symbolWindow w)).continuous.norm.bddAbove_range_of_hasCompactSupport
         (hasCompactSupport_directionalDerivatives _ (hasCompactSupport_symbolWindow w hw)).norm
     rcases hh with ⟨D, hD⟩
-    exact ⟨D, fun x => hD ⟨x, rfl⟩⟩
+    exact ⟨D, fun x ↦ hD ⟨x, rfl⟩⟩
   choose D hD using h₁
   obtain ⟨B, hB⟩ := ((List.finite_length_le (I ⊕ I) 4).image D).bddAbove
-  exact ⟨max B 0, le_max_right _ _, fun l hl x =>
+  exact ⟨max B 0, le_max_right _ _, fun l hl x ↦
     (hD l x).trans ((hB ⟨l, hl, rfl⟩).trans (le_max_left _ _))⟩
 
 omit [MeasurableSpace E] [BorelSpace E] in
@@ -186,7 +186,7 @@ private theorem norm_localSymbol_derivatives_le (w : 𝓢(E, ℂ))
       16 * M * D := by
   have hMe : 0 ≤ M := (norm_nonneg _).trans (hM.norm_le (0 : P))
   have he : (localizedSymbol w hw a ha p : P → ℂ) =
-      (fun y => a (p + y)) * symbolWindow w := by
+      (fun y ↦ a (p + y)) * symbolWindow w := by
     funext y
     exact localizedSymbol_apply w hw a ha p y
   rw [he]
@@ -195,7 +195,7 @@ private theorem norm_localSymbol_derivatives_le (w : 𝓢(E, ℂ))
     (M := M) (N := D) ?_ ?_ x).trans ?_
   · intro s hs y
     obtain ⟨l', hl', rfl⟩ := List.sublist_map_iff.mp hs
-    change ‖directionalDerivatives (l'.map blockDirection) (fun y => a (p + y)) y‖ ≤ M
+    change ‖directionalDerivatives (l'.map blockDirection) (fun y ↦ a (p + y)) y‖ ≤ M
     rw [directionalDerivatives_comp_add_left]
     exact hM l' (hl.sublist hl') _
   · intro s hs y
@@ -259,15 +259,15 @@ private theorem norm_helmholtzFst_helmholtzSnd_le (f : 𝓢(P, ℂ)) (x : P) {C 
   let d : ℝ := Module.finrank ℝ E
   have hR : ‖∑ j : I, FourierSchwartz.listDeriv (secondWord j) f x‖ ≤ d * C := by
     refine (norm_sum_le _ _).trans ?_
-    simpa [d] using Finset.sum_le_sum (fun j (_ : j ∈ Finset.univ) => h2 j)
+    simpa [d] using Finset.sum_le_sum (fun j (_ : j ∈ Finset.univ) ↦ h2 j)
   have hC (i : I) : ‖∑ j : I, FourierSchwartz.listDeriv (firstWord i ++ secondWord j) f x‖ ≤
       d * C := by
     refine (norm_sum_le _ _).trans ?_
-    simpa [d] using Finset.sum_le_sum (fun j (_ : j ∈ Finset.univ) => h12 i j)
+    simpa [d] using Finset.sum_le_sum (fun j (_ : j ∈ Finset.univ) ↦ h12 i j)
   have hL : ‖∑ i : I, (FourierSchwartz.listDeriv (firstWord i) f x -
       ∑ j : I, FourierSchwartz.listDeriv (firstWord i ++ secondWord j) f x)‖ ≤ d * (C + d * C) := by
     refine (norm_sum_le _ _).trans ?_
-    have h := Finset.sum_le_sum (fun i (_ : i ∈ Finset.univ) =>
+    have h := Finset.sum_le_sum (fun i (_ : i ∈ Finset.univ) ↦
       (norm_sub_le _ _).trans (add_le_add (h1 i) (hC i)))
     simpa [d, mul_add] using h
   simp only [helmholtzFst_helmholtzSnd_expand, sub_apply, sum_apply]
@@ -287,21 +287,21 @@ theorem exists_lintegral_sq_localSymbol_helmholtz_le (w : 𝓢(E, ℂ))
   have hSc : IsCompact S := hasCompactSupport_symbolWindow w hw
   let c : ℝ := (1 + Module.finrank ℝ E) ^ 2 * 16 * K
   let D := ENNReal.ofReal c * volume S ^ (1 / 2 : ℝ)
-  refine ⟨D, ENNReal.mul_ne_top ENNReal.ofReal_ne_top ?_, fun {a} ha {M} hM p => ?_⟩
+  refine ⟨D, ENNReal.mul_ne_top ENNReal.ofReal_ne_top ?_, fun {a} ha {M} hM p ↦ ?_⟩
   · exact ENNReal.rpow_ne_top_of_nonneg (by norm_num) hSc.measure_lt_top.ne
   let f := localizedSymbol w hw a ha p
   have hMn : 0 ≤ M := (norm_nonneg _).trans (hM.norm_le (0 : P))
   have hc : 0 ≤ c := by dsimp [c]; positivity
   have hsup : tsupport (f : P → ℂ) ⊆ S := by
-    change tsupport ((fun y => a (p + y)) * symbolWindow w) ⊆ S
+    change tsupport ((fun y ↦ a (p + y)) * symbolWindow w) ⊆ S
     exact tsupport_mul_subset_right
   have hder (l : List P) : tsupport (FourierSchwartz.listDeriv l f : P → ℂ) ⊆ S := by
     rw [← directionalDerivatives_reverse_eq_listDeriv]
     exact (tsupport_directionalDerivatives_subset _ _).trans hsup
   have hzero (x : P) (hx : x ∉ S) : helmholtzFst (helmholtzSnd f) x = 0 := by
-    have hf : f x = 0 := image_eq_zero_of_notMem_tsupport (fun h => hx (hsup h))
+    have hf : f x = 0 := image_eq_zero_of_notMem_tsupport (fun h ↦ hx (hsup h))
     have hd (l : List P) : FourierSchwartz.listDeriv l f x = 0 :=
-      image_eq_zero_of_notMem_tsupport (fun h => hx (hder l h))
+      image_eq_zero_of_notMem_tsupport (fun h ↦ hx (hder l h))
     simp only [helmholtzFst_helmholtzSnd_expand, sub_apply, sum_apply, hf, hd,
       Finset.sum_const_zero, sub_zero]
   have hpt (x : P) : ‖helmholtzFst (helmholtzSnd f) x‖ ≤ c * M := by
@@ -323,11 +323,11 @@ theorem exists_lintegral_sq_localSymbol_helmholtz_le (w : 𝓢(E, ℂ))
     dsimp [c]
     ring
   calc
-    _ ≤ ∫⁻ x : P, S.indicator (fun _ => ENNReal.ofReal (c * M) ^ 2) x := by
+    _ ≤ ∫⁻ x : P, S.indicator (fun _ ↦ ENNReal.ofReal (c * M) ^ 2) x := by
       apply lintegral_mono
       intro x
       change ‖helmholtzFst (helmholtzSnd f) x‖ₑ ^ 2 ≤
-        S.indicator (fun _ => ENNReal.ofReal (c * M) ^ 2) x
+        S.indicator (fun _ ↦ ENNReal.ofReal (c * M) ^ 2) x
       by_cases hx : x ∈ S
       · rw [Set.indicator_of_mem hx, ← ofReal_norm]
         exact pow_le_pow_left' (ENNReal.ofReal_le_ofReal (hpt x)) 2

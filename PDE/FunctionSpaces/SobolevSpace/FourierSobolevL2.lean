@@ -66,7 +66,7 @@ theorem hsENorm_lt_top {s : ℝ} {f : Lp ℂ 2 (volume : Measure V)} (hf : MemHs
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [BorelSpace V] in
 theorem measurable_weight [OpensMeasurableSpace V] (s : ℝ) :
-    Measurable (fun ξ : V => SchwartzHs.weight s ξ) := by
+    Measurable (fun ξ : V ↦ SchwartzHs.weight s ξ) := by
   unfold SchwartzHs.weight
   exact (ENNReal.measurable_ofReal.comp (by fun_prop)).pow_const s
 
@@ -75,7 +75,7 @@ theorem aemeasurable_fourierFn (f : Lp ℂ 2 (volume : Measure V)) :
   (Lp.memLp _).1.aemeasurable
 
 theorem aemeasurable_integrand (s : ℝ) (f : Lp ℂ 2 (volume : Measure V)) :
-    AEMeasurable (fun ξ => SchwartzHs.weight s ξ * ‖fourierFn f ξ‖ₑ ^ (2 : ℝ)) :=
+    AEMeasurable (fun ξ ↦ SchwartzHs.weight s ξ * ‖fourierFn f ξ‖ₑ ^ (2 : ℝ)) :=
   (measurable_weight s).aemeasurable.mul ((aemeasurable_fourierFn f).enorm.pow_const _)
 
 /-! ### `H⁰ = L²` and the Schwartz case -/
@@ -109,7 +109,7 @@ theorem hsENormSq_toLp (s : ℝ) (u : 𝓢(V, ℂ)) :
     hsENormSq s (u.toLp 2) = SchwartzHs.hsENormSq s u := by
   unfold hsENormSq SchwartzHs.hsENormSq
   refine lintegral_congr_ae ?_
-  have h : fourierFn (u.toLp 2) =ᵐ[volume] fun ξ => fourierTransformCLM ℂ u ξ := by
+  have h : fourierFn (u.toLp 2) =ᵐ[volume] fun ξ ↦ fourierTransformCLM ℂ u ξ := by
     have h1 : (𝓕 (u.toLp 2) : Lp ℂ 2 (volume : Measure V)) = (𝓕 u).toLp 2 :=
       SchwartzMap.toLp_fourier_eq u
     have h2 := ((𝓕 u : 𝓢(V, ℂ)).coeFn_toLp 2 (volume : Measure V))
@@ -123,13 +123,13 @@ theorem memHs_toLp (s : ℝ) (u : 𝓢(V, ℂ)) : MemHs s (u.toLp 2) := by
   rw [MemHs, hsENormSq_toLp]
   unfold SchwartzHs.hsENormSq
   set g : 𝓢(V, ℂ) := fourierTransformCLM ℂ u with hg
-  have hw : Function.HasTemperateGrowth (fun ξ : V => (1 + ‖ξ‖ ^ 2) ^ s) :=
+  have hw : Function.HasTemperateGrowth (fun ξ : V ↦ (1 + ‖ξ‖ ^ 2) ^ s) :=
     Function.hasTemperateGrowth_one_add_norm_sq_rpow V s
   set C : ℝ := (SchwartzMap.seminorm ℂ 0 0) g with hC
-  have hS : Integrable (fun ξ : V => ‖(smulLeftCLM ℂ (fun ξ : V => (1 + ‖ξ‖ ^ 2) ^ s) g) ξ‖) :=
-    (smulLeftCLM ℂ (fun ξ : V => (1 + ‖ξ‖ ^ 2) ^ s) g).integrable.norm
-  have hint : Integrable (fun ξ : V => (1 + ‖ξ‖ ^ 2) ^ s * ‖g ξ‖ ^ 2) := by
-    refine (hS.const_mul C).mono' ?_ (Eventually.of_forall fun ξ => ?_)
+  have hS : Integrable (fun ξ : V ↦ ‖(smulLeftCLM ℂ (fun ξ : V ↦ (1 + ‖ξ‖ ^ 2) ^ s) g) ξ‖) :=
+    (smulLeftCLM ℂ (fun ξ : V ↦ (1 + ‖ξ‖ ^ 2) ^ s) g).integrable.norm
+  have hint : Integrable (fun ξ : V ↦ (1 + ‖ξ‖ ^ 2) ^ s * ‖g ξ‖ ^ 2) := by
+    refine (hS.const_mul C).mono' ?_ (Eventually.of_forall fun ξ ↦ ?_)
     · exact (hw.1.continuous.mul (g.continuous.norm.pow 2)).aestronglyMeasurable
     · have h1 : (0 : ℝ) ≤ (1 + ‖ξ‖ ^ 2) ^ s := by positivity
       have h2 : ‖g ξ‖ ≤ C := g.norm_le_seminorm ℂ ξ
@@ -139,13 +139,13 @@ theorem memHs_toLp (s : ℝ) (u : 𝓢(V, ℂ)) : MemHs s (u.toLp 2) := by
       calc (1 + ‖ξ‖ ^ 2) ^ s * ‖g ξ‖ ^ 2 = ((1 + ‖ξ‖ ^ 2) ^ s * ‖g ξ‖) * ‖g ξ‖ := by ring
         _ ≤ ((1 + ‖ξ‖ ^ 2) ^ s * ‖g ξ‖) * C := by gcongr
         _ = C * ((1 + ‖ξ‖ ^ 2) ^ s * ‖g ξ‖) := by ring
-  have hae : (fun ξ : V => SchwartzHs.weight s ξ * ‖g ξ‖ₑ ^ (2 : ℝ)) =
-      fun ξ => ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s * ‖g ξ‖ ^ 2) := by
+  have hae : (fun ξ : V ↦ SchwartzHs.weight s ξ * ‖g ξ‖ₑ ^ (2 : ℝ)) =
+      fun ξ ↦ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s * ‖g ξ‖ ^ 2) := by
     funext ξ
     unfold SchwartzHs.weight
     rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_rpow_of_pos (by positivity),
       ← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) (by norm_num), Real.rpow_two]
-  rw [hae, ← ofReal_integral_eq_lintegral_ofReal hint (Eventually.of_forall fun ξ => by positivity)]
+  rw [hae, ← ofReal_integral_eq_lintegral_ofReal hint (Eventually.of_forall fun ξ ↦ by positivity)]
   exact ENNReal.ofReal_lt_top
 
 /-! ### Interpolation -/
@@ -180,12 +180,12 @@ def embeddingConst (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 theorem lintegral_weight_neg_lt_top {s : ℝ} (hs : (Module.finrank ℝ V : ℝ) < 2 * s) :
     ∫⁻ ξ : V, SchwartzHs.weight (-s) ξ < ⊤ := by
   have hint := integrable_rpow_neg_one_add_norm_sq (E := V) (μ := volume) hs
-  have heq : (fun ξ : V => SchwartzHs.weight (-s) ξ) =
-      fun ξ => ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (-(2 * s) / 2)) := by
+  have heq : (fun ξ : V ↦ SchwartzHs.weight (-s) ξ) =
+      fun ξ ↦ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (-(2 * s) / 2)) := by
     funext ξ
     unfold SchwartzHs.weight
     rw [ENNReal.ofReal_rpow_of_pos (by positivity), show -(2 * s) / 2 = -s by ring]
-  rw [heq, ← ofReal_integral_eq_lintegral_ofReal hint (Eventually.of_forall fun ξ => by positivity)]
+  rw [heq, ← ofReal_integral_eq_lintegral_ofReal hint (Eventually.of_forall fun ξ ↦ by positivity)]
   exact ENNReal.ofReal_lt_top
 
 theorem embeddingConst_lt_top {s : ℝ} (hs : (Module.finrank ℝ V : ℝ) < 2 * s) :
@@ -201,8 +201,8 @@ lemma two_holderConjugate_two : (2 : ℝ).HolderConjugate 2 := by
 theorem lintegral_enorm_le (s : ℝ) {F : V → ℂ} (hF : AEMeasurable F) :
     ∫⁻ ξ, ‖F ξ‖ₑ ≤
       embeddingConst V s * (∫⁻ ξ, SchwartzHs.weight s ξ * ‖F ξ‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-  set a : V → ℝ≥0∞ := fun ξ => SchwartzHs.weight (-s) ξ ^ (1 / 2 : ℝ) with ha
-  set b : V → ℝ≥0∞ := fun ξ => SchwartzHs.weight s ξ ^ (1 / 2 : ℝ) * ‖F ξ‖ₑ with hb
+  set a : V → ℝ≥0∞ := fun ξ ↦ SchwartzHs.weight (-s) ξ ^ (1 / 2 : ℝ) with ha
+  set b : V → ℝ≥0∞ := fun ξ ↦ SchwartzHs.weight s ξ ^ (1 / 2 : ℝ) * ‖F ξ‖ₑ with hb
   have hab : ∀ ξ, ‖F ξ‖ₑ = (a * b) ξ := by
     intro ξ
     have hb0 : ENNReal.ofReal (1 + ‖ξ‖ ^ 2) ≠ 0 := by
@@ -262,7 +262,7 @@ theorem exists_continuous_rep {s : ℝ} (hs : (Module.finrank ℝ V : ℝ) < 2 *
       (∀ x, ‖g x‖ₑ ≤ embeddingConst V s * hsENorm s f) ∧ (f : V → ℂ) =ᵐ[volume] g := by
   have hF := integrable_fourierFn hs hf
   refine ⟨𝓕⁻ (fourierFn f), FourierL2.continuous_fourierInv_of_integrable hF, ?_,
-    fun x => (enorm_fourierInv_le hF x).trans (lintegral_enorm_fourierFn_le s f),
+    fun x ↦ (enorm_fourierInv_le hF x).trans (lintegral_enorm_fourierFn_le s f),
     FourierL2.ae_eq_fourierInv_fourier f hF⟩
   rw [Real.fourierInv_eq_fourier_comp_neg]
   exact tendsto_integral_exp_inner_smul_cocompact _
@@ -297,12 +297,12 @@ theorem enorm_pow_le_weight (k : ℕ) (ξ : V) :
 
 /-- If `f ∈ Hˢ` for all `s`, every moment `‖ξ‖^k |𝓕f(ξ)|` is integrable. -/
 theorem integrable_pow_mul_fourierFn {f : Lp ℂ 2 (volume : Measure V)} (hf : ∀ s, MemHs s f)
-    (k : ℕ) : Integrable (fun ξ => ‖ξ‖ ^ k * ‖fourierFn f ξ‖) := by
+    (k : ℕ) : Integrable (fun ξ ↦ ‖ξ‖ ^ k * ‖fourierFn f ξ‖) := by
   set s : ℝ := (k : ℝ) + Module.finrank ℝ V + 1 with hs_def
   have hs : (Module.finrank ℝ V : ℝ) < 2 * (s - k) := by rw [hs_def]; linarith
   set F := fourierFn f with hFdef
-  set a : V → ℝ≥0∞ := fun ξ => ‖ξ‖ₑ ^ (k : ℝ) * SchwartzHs.weight (-s) ξ ^ (1 / 2 : ℝ) with ha
-  set b : V → ℝ≥0∞ := fun ξ => SchwartzHs.weight s ξ ^ (1 / 2 : ℝ) * ‖F ξ‖ₑ with hb
+  set a : V → ℝ≥0∞ := fun ξ ↦ ‖ξ‖ₑ ^ (k : ℝ) * SchwartzHs.weight (-s) ξ ^ (1 / 2 : ℝ) with ha
+  set b : V → ℝ≥0∞ := fun ξ ↦ SchwartzHs.weight s ξ ^ (1 / 2 : ℝ) * ‖F ξ‖ₑ with hb
   have hab : ∀ ξ, ‖ξ‖ₑ ^ (k : ℝ) * ‖F ξ‖ₑ = (a * b) ξ := by
     intro ξ
     have hb0 : ENNReal.ofReal (1 + ‖ξ‖ ^ 2) ≠ 0 := by
@@ -360,7 +360,7 @@ theorem integrable_pow_mul_fourierFn {f : Lp ℂ 2 (volume : Measure V)} (hf : �
   · exact ((continuous_norm.pow k).aestronglyMeasurable).mul (aemeasurable_fourierFn f).norm.aestronglyMeasurable
   · rw [hasFiniteIntegral_iff_enorm]
     refine lt_of_eq_of_lt ?_ hfin
-    refine lintegral_congr fun ξ => ?_
+    refine lintegral_congr fun ξ ↦ ?_
     rw [enorm_mul, enorm_pow, enorm_norm, enorm_norm, ← ENNReal.rpow_natCast]
 
 /-- **`⋂ₛ Hˢ(V) ⊂ C^∞(V)`**: if `f ∈ Hˢ` for every `s ∈ ℝ`, then `f` has a `C^∞` representative
@@ -373,7 +373,7 @@ theorem exists_smooth_rep {f : Lp ℂ 2 (volume : Measure V)} (hf : ∀ s, MemHs
     exact (integrable_norm_iff (aemeasurable_fourierFn f).aestronglyMeasurable).mp h0
   refine ⟨𝓕⁻ (fourierFn f), ?_, FourierL2.ae_eq_fourierInv_fourier f hF⟩
   rw [Real.fourierInv_eq_fourier_comp_neg]
-  refine Real.contDiff_fourier (N := ⊤) fun k _ => ?_
+  refine Real.contDiff_fourier (N := ⊤) fun k _ ↦ ?_
   have := (integrable_pow_mul_fourierFn hf k).comp_neg
   simpa only [norm_neg] using this
 

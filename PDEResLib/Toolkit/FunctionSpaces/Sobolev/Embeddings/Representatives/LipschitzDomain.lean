@@ -62,9 +62,9 @@ theorem exists_lipschitz_ae_eq_top_of_dist_lt (hL : HasLipschitzBoundary (Ω : S
           ENNReal.ofReal Λ * eLpNorm (weakIteratedFDeriv μ Ω 1 f) ⊤ (μ.restrict Ω) *
             ‖x - y‖ₑ := by
   obtain ⟨Λ, r₀, hΛ, hr₀, hpath⟩ := hL.exists_path_cover hΩb
-  refine ⟨Λ, r₀, hΛ, hr₀, fun f hf => ?_⟩
+  refine ⟨Λ, r₀, hΛ, hr₀, fun f hf ↦ ?_⟩
   obtain ⟨g, hgc, hgf, hgB, hgL⟩ := hf.exists_segment_lipschitz_ae_eq
-  refine ⟨g, hgc, hgf, hgB, fun x hx y hy hxy => ?_⟩
+  refine ⟨g, hgc, hgf, hgB, fun x hx y hy hxy ↦ ?_⟩
   obtain ⟨x', y', h1, h2, h3, hlen⟩ := hpath x hx y hy hxy
   set D := eLpNorm (weakIteratedFDeriv μ Ω 1 f) ⊤ (μ.restrict Ω)
   rw [eLpNorm_weakFDeriv] at hgL
@@ -95,7 +95,7 @@ theorem exists_lipschitzOnWith_ae_eq_top (hL : HasLipschitzBoundary (Ω : Set E)
           eLpNorm (weakIteratedFDeriv μ Ω 1 f) ⊤ (μ.restrict Ω)).toNNReal) g
           (closure (Ω : Set E)) := by
   obtain ⟨Λ, r₀, hΛ, hr₀, hrep⟩ := hL.exists_lipschitz_ae_eq_top_of_dist_lt (μ := μ) (F := F) hΩb
-  refine ⟨(max Λ (2 / r₀)).toNNReal, fun f hf => ?_⟩
+  refine ⟨(max Λ (2 / r₀)).toNNReal, fun f hf ↦ ?_⟩
   obtain ⟨g, -, hgf, hgB, hgL⟩ := hrep f hf
   set A := eLpNorm f ⊤ (μ.restrict Ω)
   set D := eLpNorm (weakIteratedFDeriv μ Ω 1 f) ⊤ (μ.restrict Ω)
@@ -105,7 +105,7 @@ theorem exists_lipschitzOnWith_ae_eq_top (hL : HasLipschitzBoundary (Ω : Set E)
   have hK : (K : ℝ≥0∞) = ENNReal.ofReal (max Λ (2 / r₀)) * (A + D) := by
     rw [ENNReal.coe_mul, ENNReal.coe_toNNReal hAD]; rfl
   -- `g` is `K`-Lipschitz on `Ω`
-  have hgK : LipschitzOnWith K g Ω := fun x hx y hy => by
+  have hgK : LipschitzOnWith K g Ω := fun x hx y hy ↦ by
     rw [edist_eq_enorm_sub, hK]
     rcases lt_or_ge (dist x y) r₀ with hxy | hxy
     · refine (hgL x hx y hy hxy).trans ?_
@@ -124,14 +124,14 @@ theorem exists_lipschitzOnWith_ae_eq_top (hL : HasLipschitzBoundary (Ω : Set E)
             · rw [edist_dist]; exact ENNReal.ofReal_le_ofReal hxy
   obtain ⟨g', hg'g, hg'⟩ := exists_holderOnWith_closure_eqOn one_pos (holderOnWith_one.2 hgK)
   have hg'L : LipschitzOnWith K g' (closure Ω) := holderOnWith_one.1 hg'
-  refine ⟨g', ?_, fun x hx => ?_, hg'L⟩
+  refine ⟨g', ?_, fun x hx ↦ ?_, hg'L⟩
   · filter_upwards [ae_restrict_mem Ω.isOpen.measurableSet, hgf] with x hx h
     rw [hg'g hx, h]
   · haveI := mem_closure_iff_nhdsWithin_neBot.1 hx
     have hlim : Tendsto g' (𝓝[(Ω : Set E)] x) (𝓝 (g' x)) :=
       ((hg'L.continuousOn x hx).mono subset_closure).tendsto
     refine le_of_tendsto (continuous_enorm.continuousAt.tendsto.comp hlim)
-      (eventually_nhdsWithin_of_forall fun y hy => ?_)
+      (eventually_nhdsWithin_of_forall fun y hy ↦ ?_)
     rw [Function.comp_apply, hg'g hy]
     exact hgB y hy
 
@@ -146,7 +146,7 @@ theorem exists_lipschitzWith_ae_eq_top (hL : HasLipschitzBoundary (Ω : Set E))
         LipschitzWith (C * (eLpNorm f ⊤ (μ.restrict Ω) +
           eLpNorm (weakIteratedFDeriv μ Ω 1 f) ⊤ (μ.restrict Ω)).toNNReal) g := by
   obtain ⟨C, hC⟩ := hL.exists_lipschitzOnWith_ae_eq_top (μ := μ) (F := ℝ) hΩb
-  refine ⟨C, fun f hf => ?_⟩
+  refine ⟨C, fun f hf ↦ ?_⟩
   obtain ⟨g, hgf, hgB, hgL⟩ := hC f hf
   obtain ⟨g', hg'L, hg'g⟩ := hgL.extend_real
   set M := (eLpNorm f ⊤ (μ.restrict Ω)).toReal
@@ -154,12 +154,12 @@ theorem exists_lipschitzWith_ae_eq_top (hL : HasLipschitzBoundary (Ω : Set E))
     (ENNReal.ofReal_toReal hf.memLp.eLpNorm_ne_top).symm
   have hM0 : 0 ≤ M := ENNReal.toReal_nonneg
   -- truncating at `±M` does not change `g` on `closure Ω`
-  have htr : ∀ x ∈ closure (Ω : Set E), max (-M) (min M (g' x)) = g x := fun x hx => by
+  have htr : ∀ x ∈ closure (Ω : Set E), max (-M) (min M (g' x)) = g x := fun x hx ↦ by
     have h := hgB x hx
     rw [hM, ← ofReal_norm, ENNReal.ofReal_le_ofReal_iff hM0, Real.norm_eq_abs] at h
     rw [← hg'g hx, min_eq_right (le_abs_self _ |>.trans h), max_eq_right (neg_le.1
       ((neg_le_abs _).trans h))]
-  refine ⟨fun x => max (-M) (min M (g' x)), ?_, fun x => ?_, (hg'L.const_min M).const_max (-M)⟩
+  refine ⟨fun x ↦ max (-M) (min M (g' x)), ?_, fun x ↦ ?_, (hg'L.const_min M).const_max (-M)⟩
   · filter_upwards [ae_restrict_mem Ω.isOpen.measurableSet, hgf] with x hx h
     rw [htr x (subset_closure hx), h]
   · rw [hM, ← ofReal_norm, Real.norm_eq_abs]

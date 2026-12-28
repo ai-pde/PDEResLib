@@ -7,7 +7,7 @@ import PDE.FunctionSpaces.SobolevSpace.SobolevExtensionBall
 
 For `x₀ : ℝᵈ` and `r : Fin d → ℝ` with all `rᵢ > 0`, let `A x = x₀ + (rᵢ xᵢ)ᵢ` be the diagonal
 affine map (`Sobolev.Affine.affMap x₀ r`; the isotropic dilation `x ↦ x₀ + R • x` is the case
-`r = fun _ => R`, `Sobolev.Affine.affMap_const`). For an open set `U` and `V = A⁻¹(U)` the pullback
+`r = fun _ ↦ R`, `Sobolev.Affine.affMap_const`). For an open set `U` and `V = A⁻¹(U)` the pullback
 `u ↦ u ∘ A` maps
 
 * `L¹_loc(U) → L¹_loc(V)` (`Sobolev.Affine.pullbackClass`),
@@ -36,7 +36,7 @@ variable {d : ℕ+}
 
 /-- The diagonal linear map `x ↦ (rᵢ xᵢ)ᵢ`. -/
 noncomputable def affLin (r : Fin d → ℝ) : (Fin d → ℝ) →L[ℝ] (Fin d → ℝ) :=
-  ContinuousLinearMap.pi fun i => r i • ContinuousLinearMap.proj i
+  ContinuousLinearMap.pi fun i ↦ r i • ContinuousLinearMap.proj i
 
 @[simp] theorem affLin_apply (r x : Fin d → ℝ) (i : Fin d) : affLin r x i = r i * x i := by
   simp [affLin]
@@ -66,14 +66,14 @@ noncomputable def affMap (x₀ r : Fin d → ℝ) (x : Fin d → ℝ) : Fin d �
 theorem affMap_apply (x₀ r x : Fin d → ℝ) (i : Fin d) : affMap x₀ r x i = x₀ i + r i * x i := by
   simp [affMap]
 
-/-- The isotropic case: `affMap x₀ (fun _ => R) x = x₀ + R • x`. -/
+/-- The isotropic case: `affMap x₀ (fun _ ↦ R) x = x₀ + R • x`. -/
 theorem affMap_const (x₀ : Fin d → ℝ) (R : ℝ) (x : Fin d → ℝ) :
-    affMap x₀ (fun _ => R) x = x₀ + R • x := by
+    affMap x₀ (fun _ ↦ R) x = x₀ + R • x := by
   funext i; simp [affMap_apply]
 
 /-- The inverse affine map `A⁻¹ y = ((yᵢ − x₀ᵢ)/rᵢ)ᵢ`. -/
 noncomputable def affInv (x₀ r : Fin d → ℝ) (y : Fin d → ℝ) : Fin d → ℝ :=
-  affLin (fun i => (r i)⁻¹) (y - x₀)
+  affLin (fun i ↦ (r i)⁻¹) (y - x₀)
 
 theorem affInv_apply (x₀ r y : Fin d → ℝ) (i : Fin d) :
     affInv x₀ r y i = (r i)⁻¹ * (y i - x₀ i) := by
@@ -92,7 +92,7 @@ theorem affMap_affInv {x₀ r : Fin d → ℝ} (hr : ∀ i, r i ≠ 0) (y : Fin 
 
 /-- `A⁻¹` is itself a diagonal affine map. -/
 theorem affInv_eq_affMap (x₀ r : Fin d → ℝ) :
-    affInv x₀ r = affMap (affInv x₀ r 0) (fun i => (r i)⁻¹) := by
+    affInv x₀ r = affMap (affInv x₀ r 0) (fun i ↦ (r i)⁻¹) := by
   funext y i
   rw [affInv_apply, affMap_apply, affInv_apply, Pi.zero_apply]
   ring
@@ -144,7 +144,7 @@ theorem preimage_affInv {x₀ r : Fin d → ℝ} (hr : ∀ i, r i ≠ 0) {U V : 
   simp [affMap_affInv hr]
 
 theorem prod_pos_of_pos {r : Fin d → ℝ} (hr : ∀ i, 0 < r i) : 0 < ∏ i, r i :=
-  Finset.prod_pos fun i _ => hr i
+  Finset.prod_pos fun i _ ↦ hr i
 
 /-! ## The Jacobian identity -/
 
@@ -158,7 +158,7 @@ theorem map_affMap_volume (x₀ : Fin d → ℝ) {r : Fin d → ℝ} (hr : ∀ i
       ((affLin r : (Fin d → ℝ) →L[ℝ] (Fin d → ℝ)) : (Fin d → ℝ) →ₗ[ℝ] (Fin d → ℝ)) ≠ 0 := by
     rw [det_affLin]; exact hprod.ne'
   have h1 := Measure.map_linearMap_addHaar_eq_smul_addHaar (volume : Measure (Fin d → ℝ)) hdet
-  have h2 : affMap x₀ r = (fun y : Fin d → ℝ => x₀ + y) ∘
+  have h2 : affMap x₀ r = (fun y : Fin d → ℝ ↦ x₀ + y) ∘
       ⇑((affLin r : (Fin d → ℝ) →L[ℝ] (Fin d → ℝ)) : (Fin d → ℝ) →ₗ[ℝ] (Fin d → ℝ)) := rfl
   have hmeas : Measurable
       ⇑((affLin r : (Fin d → ℝ) →L[ℝ] (Fin d → ℝ)) : (Fin d → ℝ) →ₗ[ℝ] (Fin d → ℝ)) :=
@@ -232,7 +232,7 @@ theorem integral_comp_affMap (hr : ∀ i, 0 < r i) (hU : MeasurableSet U)
 theorem measure_univ_muU_eq (hr : ∀ i, 0 < r i) (hU : MeasurableSet U)
     (hVeq : affMap x₀ r ⁻¹' U = V) :
     μU d V univ = ENNReal.ofReal (∏ i, r i)⁻¹ * μU d U univ := by
-  have h := congrArg (fun μ : Measure (Fin d → ℝ) => μ univ) (map_affMap_muU x₀ hr hU hVeq)
+  have h := congrArg (fun μ : Measure (Fin d → ℝ) ↦ μ univ) (map_affMap_muU x₀ hr hU hVeq)
   simp only [Measure.map_apply (measurable_affMap x₀ r) MeasurableSet.univ, preimage_univ,
     Measure.smul_apply, smul_eq_mul] at h
   exact h
@@ -251,12 +251,12 @@ theorem average_comp_affMap (hr : ∀ i, 0 < r i) (hU : MeasurableSet U)
 /-! ## Transport in the inverse direction -/
 
 theorem inv_pos_of_pos {r : Fin d → ℝ} (hr : ∀ i, 0 < r i) : ∀ i, 0 < (r i)⁻¹ :=
-  fun i => inv_pos.mpr (hr i)
+  fun i ↦ inv_pos.mpr (hr i)
 
 theorem preimage_affInv' (hr : ∀ i, 0 < r i) (hVeq : affMap x₀ r ⁻¹' U = V) :
-    affMap (affInv x₀ r 0) (fun i => (r i)⁻¹) ⁻¹' V = U := by
+    affMap (affInv x₀ r 0) (fun i ↦ (r i)⁻¹) ⁻¹' V = U := by
   rw [← affInv_eq_affMap]
-  exact preimage_affInv (fun i => (hr i).ne') hVeq
+  exact preimage_affInv (fun i ↦ (hr i).ne') hVeq
 
 theorem memLp_comp_affInv (hr : ∀ i, 0 < r i) (hV : MeasurableSet V)
     (hVeq : affMap x₀ r ⁻¹' U = V) {g : (Fin d → ℝ) → ℝ} {p : ℝ≥0∞} (hg : MemLp g p (μU d V)) :
@@ -284,7 +284,7 @@ noncomputable def pullbackClass (hr : ∀ i, 0 < r i) (hU : IsOpen U)
     have hACU : affMap x₀ r '' C ⊆ U := by
       rw [image_subset_iff, hVeq]; exact hCV
     have hpre : affMap x₀ r ⁻¹' (affMap x₀ r '' C) = C :=
-      preimage_image_eq C (injective_affMap fun i => (hr i).ne')
+      preimage_image_eq C (injective_affMap fun i ↦ (hr i).ne')
     have h1 : MemLp ((f : (Fin d → ℝ) → ℝ) ∘ affMap x₀ r) 1 (μU d C) :=
       memLp_comp_affMap hr hAC.isClosed.measurableSet hpre (f.2 _ hAC hACU)
     refine (memLp_congr_ae ?_).mpr h1
@@ -319,7 +319,7 @@ theorem pullbackClass_sub (hr : ∀ i, 0 < r i) (hU : IsOpen U)
 
 theorem comp_affMap_mem_Cc_inftyU (hr : ∀ i, 0 < r i) (hVeq : affMap x₀ r ⁻¹' U = V)
     {φ : (Fin d → ℝ) → ℝ} (hφ : φ ∈ Cc_inftyU d U) : φ ∘ affMap x₀ r ∈ Cc_inftyU d V := by
-  have hr' : ∀ i, r i ≠ 0 := fun i => (hr i).ne'
+  have hr' : ∀ i, r i ≠ 0 := fun i ↦ (hr i).ne'
   refine ⟨hφ.1.comp_homeomorph (affHomeo x₀ hr'), ?_, hφ.2.2.comp (contDiff_affMap x₀ r)⟩
   intro x hx
   have hx' : x ∈ (affHomeo x₀ hr') ⁻¹' tsupport φ := by
@@ -330,7 +330,7 @@ theorem comp_affMap_mem_Cc_inftyU (hr : ∀ i, 0 < r i) (hVeq : affMap x₀ r �
 
 theorem comp_affInv_mem_Cc_inftyU (hr : ∀ i, 0 < r i) (hVeq : affMap x₀ r ⁻¹' U = V)
     {ψ : (Fin d → ℝ) → ℝ} (hψ : ψ ∈ Cc_inftyU d V) : ψ ∘ affInv x₀ r ∈ Cc_inftyU d U := by
-  have hr' : ∀ i, r i ≠ 0 := fun i => (hr i).ne'
+  have hr' : ∀ i, r i ≠ 0 := fun i ↦ (hr i).ne'
   refine ⟨hψ.1.comp_homeomorph (affHomeo x₀ hr').symm, ?_, hψ.2.2.comp (contDiff_affInv x₀ r)⟩
   intro y hy
   have hy' : y ∈ (affHomeo x₀ hr').symm ⁻¹' tsupport ψ := by
@@ -346,11 +346,11 @@ theorem iteratedFDeriv_comp_affMap {n : ℕ} {φ : (Fin d → ℝ) → ℝ} (hφ
     (x : Fin d → ℝ) (s : Fin n → Fin d) :
     iteratedFDeriv ℝ n (φ ∘ affMap x₀ r) x (unitSeq s)
       = (∏ j, r (s j)) • iteratedFDeriv ℝ n φ (affMap x₀ r x) (unitSeq s) := by
-  have hφ' : ContDiff ℝ n (fun z => φ (x₀ + z)) := hφ.comp (contDiff_const.add contDiff_id)
-  have h1 : φ ∘ affMap x₀ r = (fun z => φ (x₀ + z)) ∘ (affLin r) := rfl
+  have hφ' : ContDiff ℝ n (fun z ↦ φ (x₀ + z)) := hφ.comp (contDiff_const.add contDiff_id)
+  have h1 : φ ∘ affMap x₀ r = (fun z ↦ φ (x₀ + z)) ∘ (affLin r) := rfl
   rw [h1, ContinuousLinearMap.iteratedFDeriv_comp_right (affLin r) hφ' x le_rfl,
     ContinuousMultilinearMap.compContinuousLinearMap_apply, iteratedFDeriv_comp_add_left]
-  have h2 : (fun j => affLin r (unitSeq s j)) = fun j => r (s j) • unitSeq s j := by
+  have h2 : (fun j ↦ affLin r (unitSeq s j)) = fun j ↦ r (s j) • unitSeq s j := by
     funext j; exact affLin_single r (s j)
   rw [h2, ContinuousMultilinearMap.map_smul_univ]
   rfl
@@ -365,7 +365,7 @@ theorem isWeakMultiDerivU_pullbackClass (hr : ∀ i, 0 < r i) (hU : IsOpen U)
     IsWeakMultiDerivU V s (pullbackClass hr hU hVeq f)
       ((∏ j, r (s j)) • pullbackClass hr hU hVeq Df) := by
   intro ψ hψ
-  have hr' : ∀ i, r i ≠ 0 := fun i => (hr i).ne'
+  have hr' : ∀ i, r i ≠ 0 := fun i ↦ (hr i).ne'
   set c : ℝ := ∏ j, r (s j) with hc
   set φ : (Fin d → ℝ) → ℝ := ψ ∘ affInv x₀ r with hφdef
   have hφ : φ ∈ Cc_inftyU d U := comp_affInv_mem_Cc_inftyU hr hVeq hψ
@@ -376,12 +376,12 @@ theorem isWeakMultiDerivU_pullbackClass (hr : ∀ i, 0 < r i) (hU : IsOpen U)
     intro x
     conv_lhs => rw [hψeq]
     exact iteratedFDeriv_comp_affMap (hφ.2.2.of_le (WithTop.coe_le_coe.mpr le_top)) x s
-  have hφc : Continuous fun y => iteratedFDeriv ℝ n φ y (unitSeq s) :=
+  have hφc : Continuous fun y ↦ iteratedFDeriv ℝ n φ y (unitSeq s) :=
     (FderivCcinfty s hφ).2.2.continuous
   have hm1 : AEStronglyMeasurable
-      (fun y => (f : (Fin d → ℝ) → ℝ) y • iteratedFDeriv ℝ n φ y (unitSeq s)) (μU d U) :=
+      (fun y ↦ (f : (Fin d → ℝ) → ℝ) y • iteratedFDeriv ℝ n φ y (unitSeq s)) (μU d U) :=
     (f : (Fin d → ℝ) →ₘ[μU d U] ℝ).aestronglyMeasurable.smul hφc.aestronglyMeasurable
-  have hm2 : AEStronglyMeasurable (fun y => φ y • (Df : (Fin d → ℝ) → ℝ) y) (μU d U) :=
+  have hm2 : AEStronglyMeasurable (fun y ↦ φ y • (Df : (Fin d → ℝ) → ℝ) y) (μU d U) :=
     hφ.2.2.continuous.aestronglyMeasurable.smul
       (Df : (Fin d → ℝ) →ₘ[μU d U] ℝ).aestronglyMeasurable
   have hL : ∫ x, ((pullbackClass hr hU hVeq f : Lp_locU d 1 V) : (Fin d → ℝ) → ℝ) x •
@@ -418,7 +418,7 @@ noncomputable def pullback (hr : ∀ i, 0 < r i) (hU : IsOpen U) (hV : IsOpen V)
     (hVeq : affMap x₀ r ⁻¹' U = V) {k : ℕ} {p : ℝ≥0∞} (u : WkpU d k p U hU) :
     WkpU d k p V hV :=
   ⟨pullbackClass hr hU hVeq u.val, by
-    refine ⟨?_, fun n hn s => ?_⟩
+    refine ⟨?_, fun n hn s ↦ ?_⟩
     · exact (memLp_congr_ae (pullbackClass_coe hr hU hVeq u.val)).mpr
         (memLp_comp_affMap hr hU.measurableSet hVeq (WkpU.memLp u))
     · have hIs := isWeakMultiDerivU_pullbackClass hr hU hVeq s
@@ -446,7 +446,7 @@ theorem pullback_coe (hr : ∀ i, 0 < r i) (hU : IsOpen U) (hV : IsOpen V)
 
 theorem pullback_coe' (hr : ∀ i, 0 < r i) (hU : IsOpen U) (hV : IsOpen V)
     (hVeq : affMap x₀ r ⁻¹' U = V) (u : WkpU d k p U hU) :
-    ⇑(pullback hr hU hV hVeq u) =ᵐ[μU d V] fun x => u (affMap x₀ r x) :=
+    ⇑(pullback hr hU hV hVeq u) =ᵐ[μU d V] fun x ↦ u (affMap x₀ r x) :=
   pullbackClass_coe hr hU hVeq u.val
 
 /-- `D^s(u ∘ A) = (∏ⱼ r_{sⱼ}) (D^s u) ∘ A` a.e. -/
@@ -476,7 +476,7 @@ theorem weakDeriv_pullback_ae' (hr : ∀ i, 0 < r i) (hU : IsOpen U) (hV : IsOpe
     (hVeq : affMap x₀ r ⁻¹' U = V) (u : WkpU d k p U hU) (n : ℕ+) (hn : n ≤ k)
     (s : Fin n → Fin d) :
     (WkpU.weakDeriv (pullback hr hU hV hVeq u) n hn s : (Fin d → ℝ) → ℝ)
-      =ᵐ[μU d V] fun x => (∏ j, r (s j)) *
+      =ᵐ[μU d V] fun x ↦ (∏ j, r (s j)) *
         (WkpU.weakDeriv u n hn s : (Fin d → ℝ) → ℝ) (affMap x₀ r x) :=
   weakDeriv_pullback_ae hr hU hV hVeq u n hn s
 
@@ -508,7 +508,7 @@ theorem derivELpNorm_pullback (hr : ∀ i, 0 < r i) (hU : IsOpen U) (hV : IsOpen
 
 theorem enorm_prod_eq_ofReal (hr : ∀ i, 0 < r i) {n : ℕ} (s : Fin n → Fin d) :
     ‖∏ j, r (s j)‖ₑ = ENNReal.ofReal (∏ j, r (s j)) :=
-  Real.enorm_eq_ofReal (Finset.prod_nonneg fun j _ => (hr (s j)).le)
+  Real.enorm_eq_ofReal (Finset.prod_nonneg fun j _ ↦ (hr (s j)).le)
 
 /-- **Operator bound**: `‖u ∘ A‖_{W^{k,p}(V)} ≤ (max 1 ‖r‖)^k (∏ᵢ rᵢ)^{-1/p} ‖u‖_{W^{k,p}(U)}`. -/
 theorem norm_pullback_le [Fact (1 ≤ p)] (hr : ∀ i, 0 < r i) (hU : IsOpen U) (hV : IsOpen V)
@@ -517,12 +517,12 @@ theorem norm_pullback_le [Fact (1 ≤ p)] (hr : ∀ i, 0 < r i) (hU : IsOpen U) 
       ≤ (max 1 ‖r‖) ^ k * (∏ i, r i)⁻¹ ^ (1 / p).toReal * ‖u‖ := by
   have hprod : 0 < ∏ i, r i := prod_pos_of_pos hr
   have hK : 0 ≤ (max 1 ‖r‖) ^ k * (∏ i, r i)⁻¹ ^ (1 / p).toReal := by positivity
-  refine WkpU.norm_le_of_derivELpNorm_le _ _ hK fun n s => ?_
+  refine WkpU.norm_le_of_derivELpNorm_le _ _ hK fun n s ↦ ?_
   rw [derivELpNorm_pullback hr hU hV hVeq u n s, enorm_prod_eq_ofReal hr s]
   by_cases hnk : n ≤ k
   · have h1 : ∏ j, r (s j) ≤ (max 1 ‖r‖) ^ k := by
       calc ∏ j, r (s j) ≤ ∏ _j : Fin n, max 1 ‖r‖ :=
-            Finset.prod_le_prod (fun j _ => (hr (s j)).le) (fun j _ =>
+            Finset.prod_le_prod (fun j _ ↦ (hr (s j)).le) (fun j _ ↦
               (le_abs_self _).trans ((norm_le_pi_norm r (s j)).trans (le_max_right _ _)))
         _ = (max 1 ‖r‖) ^ n := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
         _ ≤ (max 1 ‖r‖) ^ k := pow_le_pow_right₀ (le_max_left _ _) hnk
@@ -535,7 +535,7 @@ theorem norm_pullback_le [Fact (1 ≤ p)] (hr : ∀ i, 0 < r i) (hU : IsOpen U) 
       | succ m =>
         simp only [WkpU.derivELpNorm]
         rw [dif_neg]
-        exact fun h => hnk h
+        exact fun h ↦ hnk h
     simp [h0]
 
 /-- The pullback is Lipschitz: `‖u ∘ A − w ∘ A‖ ≤ K ‖u − w‖`. -/
@@ -554,15 +554,15 @@ theorem pullback_mem_WkpU0 [Fact (1 ≤ p)] (hr : ∀ i, 0 < r i) (hU : IsOpen U
   have hu' : u ∈ closure (WkpU0.baseSet d k p U hU) := hu
   rw [mem_closure_iff_seq_limit] at hu' ⊢
   obtain ⟨ψ, hψ, hlim⟩ := hu'
-  refine ⟨fun n => pullback hr hU hV hVeq (ψ n), fun n => ?_, ?_⟩
+  refine ⟨fun n ↦ pullback hr hU hV hVeq (ψ n), fun n ↦ ?_, ?_⟩
   · obtain ⟨φ, hφ, hae⟩ := hψ n
     refine ⟨φ ∘ affMap x₀ r, comp_affMap_mem_Cc_inftyU hr hVeq hφ, ?_⟩
     exact (pullback_coe hr hU hV hVeq (ψ n)).trans (ae_comp_affMap hr hU.measurableSet hVeq hae)
   · rw [tendsto_iff_norm_sub_tendsto_zero] at hlim ⊢
     have h := hlim.const_mul ((max 1 ‖r‖) ^ k * (∏ i, r i)⁻¹ ^ (1 / p).toReal)
     rw [mul_zero] at h
-    exact squeeze_zero (fun n => norm_nonneg _)
-      (fun n => norm_pullback_sub_le hr hU hV hVeq (ψ n) u) h
+    exact squeeze_zero (fun n ↦ norm_nonneg _)
+      (fun n ↦ norm_pullback_sub_le hr hU hV hVeq (ψ n) u) h
 
 /-! ## `L^p` distances under pullback -/
 

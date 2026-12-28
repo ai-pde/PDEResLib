@@ -100,20 +100,20 @@ theorem Cs_bounds : ∃ c K : ℝ, 0 < c ∧ 0 < K ∧ ∀ B', B.Sibling B' → 
     c * bracket X ^ (-B.r + 1) ≤ B'.Cs s X ∧ (0 ≤ s → B'.Cs s X ≤ K) := by
   obtain ⟨c, K, hc, h⟩ := B.P.sound_comparable
   refine ⟨min c 1, max K 1, lt_min hc one_pos, lt_of_lt_of_le one_pos (le_max_right _ _),
-    fun B' hB' s X => ?_⟩
+    fun B' hB' s X ↦ ?_⟩
   obtain ⟨hP, -⟩ := hB'
   have h' := h
   rw [← hP] at h'
   have hr : B.r = B'.r := by simp [Background.r, hP]
   rw [hr]
-  exact ⟨Cs_lower_of B' (fun X => (h' X).1) s X,
-    fun hs => Cs_le_of B' (fun X => (h' X).2) hs X⟩
+  exact ⟨Cs_lower_of B' (fun X ↦ (h' X).1) s X,
+    fun hs ↦ Cs_le_of B' (fun X ↦ (h' X).2) hs X⟩
 
 theorem Ubar_le : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibling B' → ∀ s X,
     ‖B'.Ubar X‖ ≤ K * B'.Cs s X := by
   obtain ⟨c, K', hc, -, hb⟩ := Cs_bounds B
   obtain ⟨K, hK⟩ := B.P.vel_decay 0
-  refine ⟨max K 0 / c, by positivity, fun B' hB' s X => ?_⟩
+  refine ⟨max K 0 / c, by positivity, fun B' hB' s X ↦ ?_⟩
   have h1 := hK X
   rw [norm_iteratedFDeriv_zero] at h1
   have hU : B'.Ubar X = velField B.P.U X := by
@@ -134,7 +134,7 @@ theorem bracket_inv_le_Cs_rpow (a : ℝ) (ha : (B.r - 1) * a ≤ 1) : ∃ C : �
     ∀ s, 0 ≤ s → ∀ X, bracket X ^ (-1 : ℝ) ≤ C * B'.Cs s X ^ a := by
   obtain ⟨c, K, hc, hK, hb⟩ := Cs_bounds B
   rcases le_or_gt 0 a with h0 | h0
-  · refine ⟨(c ^ a)⁻¹, fun B' hB' s _ X => ?_⟩
+  · refine ⟨(c ^ a)⁻¹, fun B' hB' s _ X ↦ ?_⟩
     have hcs := (hb B' hB' s X).1
     have hJ := bracket_pos X
     have hca : 0 < c ^ a := rpow_pos_of_pos hc a
@@ -145,7 +145,7 @@ theorem bracket_inv_le_Cs_rpow (a : ℝ) (ha : (B.r - 1) * a ≤ 1) : ∃ C : �
       Real.rpow_le_rpow_of_exponent_le (one_le_bracket X) (by nlinarith)
     rw [inv_mul_eq_div, le_div_iff₀ hca]
     nlinarith
-  · refine ⟨(K ^ a)⁻¹, fun B' hB' s hs X => ?_⟩
+  · refine ⟨(K ^ a)⁻¹, fun B' hB' s hs X ↦ ?_⟩
     have hcs := (hb B' hB' s X)
     have hpos : 0 < B'.Cs s X := B'.Cs_pos s X
     have e1 : K ^ a ≤ B'.Cs s X ^ a := Real.rpow_le_rpow_of_nonpos hpos (hcs.2 hs) h0.le
@@ -167,7 +167,7 @@ theorem Lam_rpow (s : ℝ) (X V : Vel 3) (p : ℝ) :
 
 /-- `C̄_s` is smooth in `X`. -/
 theorem contDiff_Cs (s : ℝ) : ContDiff ℝ ∞ (B.Cs s) := by
-  have hχ : ContDiff ℝ ∞ (fun X : Vel 3 => B.χ ((B.Rs s)⁻¹ • X)) :=
+  have hχ : ContDiff ℝ ∞ (fun X : Vel 3 ↦ B.χ ((B.Rs s)⁻¹ • X)) :=
     B.contDiff_χ.comp (contDiff_id.const_smul _)
   exact (B.P.contDiff_sound.mul hχ).add (contDiff_const.mul (contDiff_const.sub hχ))
 
@@ -179,17 +179,17 @@ theorem fderiv_χ_bound : ∃ M : ℝ, 0 ≤ M ∧ ∀ y : Vel 3,
     hc.continuousOn
   have hout : ∀ y : Vel 3, 2 < ‖y‖ → fderiv ℝ B.χ y = 0 := by
     intro y hy
-    have : B.χ =ᶠ[nhds y] fun _ => 0 := by
+    have : B.χ =ᶠ[nhds y] fun _ ↦ 0 := by
       filter_upwards [(isOpen_lt (continuous_const (y := (2 : ℝ))) continuous_norm).mem_nhds hy] with z hz
       exact B.χ_eq_zero z (le_of_lt hz)
     rw [this.fderiv_eq]; simp
   have hin : ∀ y : Vel 3, ‖y‖ < 1 → fderiv ℝ B.χ y = 0 := by
     intro y hy
-    have : B.χ =ᶠ[nhds y] fun _ => 1 := by
+    have : B.χ =ᶠ[nhds y] fun _ ↦ 1 := by
       filter_upwards [(isOpen_lt continuous_norm continuous_const).mem_nhds hy] with z hz
       exact B.χ_eq_one z (le_of_lt hz)
     rw [this.fderiv_eq]; simp
-  refine ⟨max M 0, le_max_right _ _, fun y => ⟨?_, fun h => ⟨?_, ?_⟩⟩⟩
+  refine ⟨max M 0, le_max_right _ _, fun y ↦ ⟨?_, fun h ↦ ⟨?_, ?_⟩⟩⟩
   · by_cases hy : ‖y‖ ≤ 2
     · exact (hM y (by simpa using hy)).trans (le_max_left _ _)
     · rw [hout y (not_le.mp hy)]; simp
@@ -205,7 +205,7 @@ theorem Cs_fderiv_le : ∃ C : ℝ, 0 ≤ C ∧ ∀ B', B.Sibling B' → ∀ s, 
   obtain ⟨M, hM0, hM⟩ := fderiv_χ_bound B
   set A : ℝ := max K1 0 + (max K 0 + 5 ^ ((B.r - 1) / 2)) * √5 * M with hA
   have hA0 : 0 ≤ A := by positivity
-  refine ⟨A / c, by positivity, fun B' hB' s hs X => ?_⟩
+  refine ⟨A / c, by positivity, fun B' hB' s hs X ↦ ?_⟩
   obtain ⟨hP, hχ⟩ := hB'
   have hr : B'.r = B.r := by simp [Background.r, hP]
   set R := B'.Rs s with hRdef
@@ -215,12 +215,12 @@ theorem Cs_fderiv_le : ∃ C : ℝ, 0 ≤ C ∧ ∀ B', B.Sibling B' → ∀ s, 
   set sf := soundField B.P.C with hsf
   set cR := R ^ (-B.r + 1) with hcR
   have hcR0 : 0 < cR := rpow_pos_of_pos hR0 _
-  set χR : Vel 3 → ℝ := fun Z => B.χ (R⁻¹ • Z) with hχR
+  set χR : Vel 3 → ℝ := fun Z ↦ B.χ (R⁻¹ • Z) with hχR
   have hJ := bracket_pos X
   have hJ1 := one_le_bracket X
   have hJr : 0 < bracket X ^ (-B.r + 1) := rpow_pos_of_pos hJ _
   -- the formula for `C̄_s`
-  have hCs : B'.Cs s = fun Z => sf Z * χR Z + cR * (1 - χR Z) := by
+  have hCs : B'.Cs s = fun Z ↦ sf Z * χR Z + cR * (1 - χR Z) := by
     funext Z; simp only [Cs, hP, hχ, hr, hsf, hχR, hcR, hRdef]
   have hsfd : Differentiable ℝ sf := B.P.contDiff_sound.differentiable (by simp)
   have hχd : Differentiable ℝ B.χ := B.contDiff_χ.differentiable (by simp)
@@ -231,7 +231,7 @@ theorem Cs_fderiv_le : ∃ C : ℝ, 0 ≤ C ∧ ∀ B', B.Sibling B' → ∀ s, 
     rw [hCs]
     have := ((hsfd X).hasFDerivAt.mul hχRd).add ((hasFDerivAt_const cR X).mul
       ((hasFDerivAt_const 1 X).sub hχRd))
-    refine this.congr_fderiv (ContinuousLinearMap.ext fun v => ?_)
+    refine this.congr_fderiv (ContinuousLinearMap.ext fun v ↦ ?_)
     simp; ring
   rw [hD.fderiv]
   have ht0 : 0 ≤ χR X := B.χ_nonneg _
@@ -320,7 +320,7 @@ theorem phi_bounds (Wt : SpatialWeight) : ∃ c C C1 : ℝ, 0 < c ∧ 0 ≤ C1 �
     c * bracket X ≤ Wt.φ X ∧ Wt.φ X ≤ C * bracket X ∧ ‖fderiv ℝ Wt.φ X‖ ≤ C1 := by
   obtain ⟨c, C, hc, h⟩ := Wt.comparable
   obtain ⟨C1, h1⟩ := Wt.deriv_le 1
-  refine ⟨c, C, max C1 0, hc, le_max_right _ _, fun X => ⟨(h X).1, (h X).2, ?_⟩⟩
+  refine ⟨c, C, max C1 0, hc, le_max_right _ _, fun X ↦ ⟨(h X).1, (h X).2, ?_⟩⟩
   have e := h1 X
   rw [norm_iteratedFDeriv_one] at e
   simp only [Nat.cast_one, sub_self, Real.rpow_zero, mul_one] at e
@@ -335,17 +335,17 @@ theorem nsmul_pow_pred_mul (x : ℝ) (n : ℕ) : (n • x ^ (n - 1)) * x = n * x
 /-- `|∇(φ₁^a C̄_s^b)| ≲ φ₁^a C̄_s^b ⟨X⟩⁻¹`. -/
 theorem fderiv_weight_le (Wt : SpatialWeight) (a b : ℕ) : ∃ C : ℝ, 0 ≤ C ∧
     ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ X,
-      ‖fderiv ℝ (fun Y => Wt.φ Y ^ a * B'.Cs s Y ^ b) X‖ ≤
+      ‖fderiv ℝ (fun Y ↦ Wt.φ Y ^ a * B'.Cs s Y ^ b) X‖ ≤
         C * (Wt.φ X ^ a * B'.Cs s X ^ b) * (bracket X)⁻¹ := by
   obtain ⟨cφ, Cφ, C1, hcφ, hC1, hφ⟩ := phi_bounds Wt
   obtain ⟨CC, hCC, hCs⟩ := Cs_fderiv_le B
-  refine ⟨a * (C1 / cφ) + b * CC, by positivity, fun B' hB' s hs X => ?_⟩
+  refine ⟨a * (C1 / cφ) + b * CC, by positivity, fun B' hB' s hs X ↦ ?_⟩
   have hJ := bracket_pos X
   have hφ0 : 0 < Wt.φ X := lt_of_lt_of_le (mul_pos hcφ hJ) (hφ X).1
   have hC0 : 0 < B'.Cs s X := B'.Cs_pos s X
   have hφd : DifferentiableAt ℝ Wt.φ X := Wt.contDiff.differentiable (by simp) X
   have hCd : DifferentiableAt ℝ (B'.Cs s) X := (contDiff_Cs B' s).differentiable (by simp) X
-  have hD : HasFDerivAt (fun Y => Wt.φ Y ^ a * B'.Cs s Y ^ b) _ X :=
+  have hD : HasFDerivAt (fun Y ↦ Wt.φ Y ^ a * B'.Cs s Y ^ b) _ X :=
     (hφd.hasFDerivAt.pow a).mul (hCd.hasFDerivAt.pow b)
   rw [hD.fderiv]
   set φ := Wt.φ X
@@ -386,7 +386,7 @@ theorem fderiv_weight_le (Wt : SpatialWeight) (a b : ℕ) : ∃ C : ℝ, 0 ≤ C
 theorem norm_V_le : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibling B' → ∀ s X V,
     ‖V‖ ≤ K * B'.Cs s X * bracket (B'.Vring s X V) := by
   obtain ⟨KU, hKU, hU⟩ := Ubar_le B
-  refine ⟨KU + 1, by positivity, fun B' hB' s X V => ?_⟩
+  refine ⟨KU + 1, by positivity, fun B' hB' s X V ↦ ?_⟩
   have hCs : 0 < B'.Cs s X := B'.Cs_pos s X
   have hj : 1 ≤ bracket (B'.Vring s X V) := one_le_bracket _
   have e : V = B'.Ubar X + B'.Cs s X • B'.Vring s X V := by
@@ -413,16 +413,16 @@ def SymbFam {ι : Type*} (P : ι → Prop) (f F : ι → Vel 3 → ℝ) : Prop :
 theorem SymbFam.mul {ι : Type*} {P : ι → Prop} {f F g G : ι → Vel 3 → ℝ}
     (hf : SymbFam P f F) (hg : SymbFam P g G) (hF : ∀ j X, 0 ≤ F j X)
     (hG : ∀ j X, 0 ≤ G j X) :
-    SymbFam P (fun j X => f j X * g j X) (fun j X => F j X * G j X) := by
-  refine ⟨fun j hj => (hf.1 j hj).mul (hg.1 j hj), fun k => ?_⟩
+    SymbFam P (fun j X ↦ f j X * g j X) (fun j X ↦ F j X * G j X) := by
+  refine ⟨fun j hj ↦ (hf.1 j hj).mul (hg.1 j hj), fun k ↦ ?_⟩
   choose A hA using hf.2
   choose B hB using hg.2
   refine ⟨∑ i ∈ Finset.range (k + 1), (k.choose i : ℝ) * (|A i| * |B (k - i)|),
-    fun j hj X => ?_⟩
+    fun j hj X ↦ ?_⟩
   refine (norm_iteratedFDeriv_mul_le (hf.1 j hj) (hg.1 j hj) X
     (by exact_mod_cast le_top)).trans ?_
   rw [Finset.sum_mul, Finset.sum_mul]
-  refine Finset.sum_le_sum fun i hi => ?_
+  refine Finset.sum_le_sum fun i hi ↦ ?_
   have hik : i ≤ k := by simp at hi; omega
   have hJ : 0 ≤ (bracket X)⁻¹ := inv_nonneg.2 (bracket_pos X).le
   have e : (bracket X)⁻¹ ^ k = (bracket X)⁻¹ ^ i * (bracket X)⁻¹ ^ (k - i) := by
@@ -442,8 +442,8 @@ theorem SymbFam.mul {ι : Type*} {P : ι → Prop} {f F g G : ι → Vel 3 → �
     _ = _ := by rw [e]; ring
 
 theorem SymbFam.one {ι : Type*} (P : ι → Prop) :
-    SymbFam P (fun _ _ => 1) (fun _ _ => 1) := by
-  refine ⟨fun _ _ => contDiff_const, fun k => ⟨1, fun j _ X => ?_⟩⟩
+    SymbFam P (fun _ _ ↦ 1) (fun _ _ ↦ 1) := by
+  refine ⟨fun _ _ ↦ contDiff_const, fun k ↦ ⟨1, fun j _ X ↦ ?_⟩⟩
   have hJ : 0 ≤ (bracket X)⁻¹ ^ k := pow_nonneg (inv_nonneg.2 (bracket_pos X).le) k
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · simp
@@ -451,20 +451,20 @@ theorem SymbFam.one {ι : Type*} (P : ι → Prop) :
 
 theorem SymbFam.pow {ι : Type*} {P : ι → Prop} {f F : ι → Vel 3 → ℝ} (hf : SymbFam P f F)
     (hF : ∀ j X, 0 ≤ F j X) (n : ℕ) :
-    SymbFam P (fun j X => f j X ^ n) (fun j X => F j X ^ n) := by
+    SymbFam P (fun j X ↦ f j X ^ n) (fun j X ↦ F j X ^ n) := by
   induction n with
   | zero => simpa using SymbFam.one P
   | succ n ih =>
-    have := ih.mul hf (fun j X => pow_nonneg (hF j X) n) hF
+    have := ih.mul hf (fun j X ↦ pow_nonneg (hF j X) n) hF
     simpa [pow_succ] using this
 
 /-- `φ₁` is in the class: `|Dᵏφ₁| ≲ φ₁ ⟨X⟩^{−k}`. -/
 theorem symb_phi {ι : Type*} (P : ι → Prop) (Wt : SpatialWeight) :
-    SymbFam P (fun _ => Wt.φ) (fun _ => Wt.φ) := by
+    SymbFam P (fun _ ↦ Wt.φ) (fun _ ↦ Wt.φ) := by
   obtain ⟨c, C, hc, hφ⟩ := Wt.comparable
-  refine ⟨fun _ _ => Wt.contDiff, fun k => ?_⟩
+  refine ⟨fun _ _ ↦ Wt.contDiff, fun k ↦ ?_⟩
   obtain ⟨Ck, hCk⟩ := Wt.deriv_le k
-  refine ⟨|Ck| * c⁻¹ ^ k, fun _ _ X => ?_⟩
+  refine ⟨|Ck| * c⁻¹ ^ k, fun _ _ X ↦ ?_⟩
   have hJ := bracket_pos X
   have hφ0 : 0 < Wt.φ X := lt_of_lt_of_le (mul_pos hc hJ) (hφ X).1
   have e : Wt.φ X ^ (1 - (k : ℝ)) = Wt.φ X * (Wt.φ X)⁻¹ ^ k := by
@@ -481,10 +481,10 @@ theorem symb_phi {ι : Type*} (P : ι → Prop) (Wt : SpatialWeight) :
 
 /-- Derivatives of a rescaled cutoff `ψ(R⁻¹ X)` (`ψ` locally constant off `1 ≤ |y| ≤ 2`). -/
 theorem cutoff_deriv (ψ : Vel 3 → ℝ) (hψ : ContDiff ℝ ∞ ψ)
-    (hloc : ∀ y : Vel 3, (‖y‖ < 1 ∨ 2 < ‖y‖) → ∃ c, ψ =ᶠ[nhds y] fun _ => c) {k : ℕ}
+    (hloc : ∀ y : Vel 3, (‖y‖ < 1 ∨ 2 < ‖y‖) → ∃ c, ψ =ᶠ[nhds y] fun _ ↦ c) {k : ℕ}
     (hk : k ≠ 0) : ∃ M : ℝ, 0 ≤ M ∧ ∀ R : ℝ, 1 ≤ R → ∀ X : Vel 3,
-      ‖iteratedFDeriv ℝ k (fun Z => ψ (R⁻¹ • Z)) X‖ ≤ M * (bracket X)⁻¹ ^ k ∧
-      (iteratedFDeriv ℝ k (fun Z => ψ (R⁻¹ • Z)) X ≠ 0 → bracket X ≤ √5 * R) := by
+      ‖iteratedFDeriv ℝ k (fun Z ↦ ψ (R⁻¹ • Z)) X‖ ≤ M * (bracket X)⁻¹ ^ k ∧
+      (iteratedFDeriv ℝ k (fun Z ↦ ψ (R⁻¹ • Z)) X ≠ 0 → bracket X ≤ √5 * R) := by
   have hc : Continuous (iteratedFDeriv ℝ k ψ) :=
     hψ.continuous_iteratedFDeriv (by exact_mod_cast le_top)
   obtain ⟨M, hM⟩ := (isCompact_closedBall (0 : Vel 3) 2).exists_bound_of_continuousOn
@@ -494,19 +494,19 @@ theorem cutoff_deriv (ψ : Vel 3 → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     obtain ⟨c, hc⟩ := hloc y hy
     rw [(hc.iteratedFDeriv (𝕜 := ℝ) k).eq_of_nhds, iteratedFDeriv_const_of_ne hk]
     rfl
-  refine ⟨max M 0 * √5 ^ k, by positivity, fun R hR X => ?_⟩
+  refine ⟨max M 0 * √5 ^ k, by positivity, fun R hR X ↦ ?_⟩
   have hR0 : 0 < R := by linarith
   set L : Vel 3 →L[ℝ] Vel 3 := R⁻¹ • ContinuousLinearMap.id ℝ (Vel 3)
-  have hL : (fun Z => ψ (R⁻¹ • Z)) = ψ ∘ L := rfl
+  have hL : (fun Z ↦ ψ (R⁻¹ • Z)) = ψ ∘ L := rfl
   have hLn : ‖L‖ ≤ R⁻¹ := by
     rw [norm_smul, norm_inv, Real.norm_of_nonneg hR0.le]
     exact mul_le_of_le_one_right (by positivity) ContinuousLinearMap.norm_id_le
   rw [hL, L.iteratedFDeriv_comp_right hψ X (by exact_mod_cast le_top)]
   by_cases hz : iteratedFDeriv ℝ k ψ (L X) = 0
-  · have h0 : (iteratedFDeriv ℝ k ψ (L X)).compContinuousLinearMap (fun _ => L) = 0 := by
+  · have h0 : (iteratedFDeriv ℝ k ψ (L X)).compContinuousLinearMap (fun _ ↦ L) = 0 := by
       rw [hz]; ext m; simp
     rw [h0, norm_zero]
-    exact ⟨by have := bracket_pos X; positivity, fun h => absurd rfl h⟩
+    exact ⟨by have := bracket_pos X; positivity, fun h ↦ absurd rfl h⟩
   have hy : 1 ≤ ‖L X‖ ∧ ‖L X‖ ≤ 2 := by
     by_contra h
     rw [not_and_or, not_le, not_le] at h
@@ -527,8 +527,8 @@ theorem cutoff_deriv (ψ : Vel 3 → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     calc (1 : ℝ) = √5 * (bracket X)⁻¹ * (bracket X / √5) := by field_simp
       _ ≤ √5 * (bracket X)⁻¹ * R := by
         gcongr; rw [div_le_iff₀ (by positivity)]; linarith
-  refine ⟨?_, fun _ => hJR⟩
-  calc ‖(iteratedFDeriv ℝ k ψ (L X)).compContinuousLinearMap fun _ => L‖
+  refine ⟨?_, fun _ ↦ hJR⟩
+  calc ‖(iteratedFDeriv ℝ k ψ (L X)).compContinuousLinearMap fun _ ↦ L‖
       ≤ ‖iteratedFDeriv ℝ k ψ (L X)‖ * ∏ _i : Fin k, ‖L‖ :=
         ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _
     _ ≤ max M 0 * ∏ _i : Fin k, (√5 * (bracket X)⁻¹) := by
@@ -556,7 +556,7 @@ theorem rpow_le_of_bracket_le {R : ℝ} (_hR : 0 < R) {X : Vel 3} (hJR : bracket
 /-- The index set of the uniform estimates: siblings `B'` of `B` and times `s ≥ 0`. -/
 def Adm (j : Background × ℝ) : Prop := B.Sibling j.1 ∧ 0 ≤ j.2
 
-theorem locConst_χ : ∀ y : Vel 3, (‖y‖ < 1 ∨ 2 < ‖y‖) → ∃ c, B.χ =ᶠ[nhds y] fun _ => c := by
+theorem locConst_χ : ∀ y : Vel 3, (‖y‖ < 1 ∨ 2 < ‖y‖) → ∃ c, B.χ =ᶠ[nhds y] fun _ ↦ c := by
   intro y hy
   rcases hy with hy | hy
   · refine ⟨1, ?_⟩
@@ -568,29 +568,29 @@ theorem locConst_χ : ∀ y : Vel 3, (‖y‖ < 1 ∨ 2 < ‖y‖) → ∃ c, B.
 
 /-- `C̄_s` is in the class: `|Dᵏ C̄_s| ≲ₖ C̄_s ⟨X⟩^{−k}`, uniformly over siblings and `s ≥ 0`
 ((3.1a) and the cutoff; cf. BCGJVY Lemma 3.2). -/
-theorem symb_Cs : SymbFam (Adm B) (fun j => j.1.Cs j.2) (fun j => j.1.Cs j.2) := by
-  refine ⟨fun j _ => contDiff_Cs j.1 j.2, fun k => ?_⟩
+theorem symb_Cs : SymbFam (Adm B) (fun j ↦ j.1.Cs j.2) (fun j ↦ j.1.Cs j.2) := by
+  refine ⟨fun j _ ↦ contDiff_Cs j.1 j.2, fun k ↦ ?_⟩
   rcases Nat.eq_zero_or_pos k with rfl | hk
-  · refine ⟨1, fun j _ X => ?_⟩
+  · refine ⟨1, fun j _ X ↦ ?_⟩
     rw [norm_iteratedFDeriv_zero, Real.norm_of_nonneg (j.1.Cs_pos j.2 X).le]; simp
   obtain ⟨c, Kc, hc, hKc, hb⟩ := Cs_bounds B
   choose Ksd hKsd using B.P.sound_decay
   have hlocψ : ∀ y : Vel 3, (‖y‖ < 1 ∨ 2 < ‖y‖) →
-      ∃ c, (fun y => 1 - B.χ y) =ᶠ[nhds y] fun _ => c := by
+      ∃ c, (fun y ↦ 1 - B.χ y) =ᶠ[nhds y] fun _ ↦ c := by
     intro y hy
     obtain ⟨c, hc⟩ := locConst_χ B y hy
-    exact ⟨1 - c, hc.mono fun z hz => by simp [hz]⟩
-  choose Mχ hMχ0 hMχ using fun i (hi : i ≠ 0) => cutoff_deriv B.χ B.contDiff_χ (locConst_χ B) hi
-  obtain ⟨Mψ, hMψ0, hMψ⟩ := cutoff_deriv (fun y => 1 - B.χ y)
+    exact ⟨1 - c, hc.mono fun z hz ↦ by simp [hz]⟩
+  choose Mχ hMχ0 hMχ using fun i (hi : i ≠ 0) ↦ cutoff_deriv B.χ B.contDiff_χ (locConst_χ B) hi
+  obtain ⟨Mψ, hMψ0, hMψ⟩ := cutoff_deriv (fun y ↦ 1 - B.χ y)
     (contDiff_const.sub B.contDiff_χ) hlocψ hk.ne'
-  set Mχ' : ℕ → ℝ := fun i => if h : i = 0 then 1 else Mχ i h with hMχ'
-  have hMχ'0 : ∀ i, 0 ≤ Mχ' i := fun i => by
+  set Mχ' : ℕ → ℝ := fun i ↦ if h : i = 0 then 1 else Mχ i h with hMχ'
+  have hMχ'0 : ∀ i, 0 ≤ Mχ' i := fun i ↦ by
     simp only [hMχ']; split_ifs with h
     · exact zero_le_one
     · exact hMχ0 i h
   set A : ℝ := (∑ i ∈ Finset.range (k + 1), (k.choose i : ℝ) * (|Ksd i| * Mχ' (k - i))) +
     5 ^ ((B.r - 1) / 2) * Mψ with hA
-  refine ⟨A / c, fun j hj X => ?_⟩
+  refine ⟨A / c, fun j hj X ↦ ?_⟩
   obtain ⟨B', s⟩ := j
   obtain ⟨⟨hP, hχ⟩, hs⟩ : B.Sibling B' ∧ 0 ≤ s := hj
   simp only
@@ -601,30 +601,30 @@ theorem symb_Cs : SymbFam (Adm B) (fun j => j.1.Cs j.2) (fun j => j.1.Cs j.2) :=
   set sf := soundField B.P.C with hsf
   set cR := R ^ (-B.r + 1) with hcR
   have hcR0 : 0 < cR := rpow_pos_of_pos hR0 _
-  set χR : Vel 3 → ℝ := fun Z => B.χ (R⁻¹ • Z) with hχR
-  set ψR : Vel 3 → ℝ := fun Z => (fun y => 1 - B.χ y) (R⁻¹ • Z) with hψR
+  set χR : Vel 3 → ℝ := fun Z ↦ B.χ (R⁻¹ • Z) with hχR
+  set ψR : Vel 3 → ℝ := fun Z ↦ (fun y ↦ 1 - B.χ y) (R⁻¹ • Z) with hψR
   have hJ := bracket_pos X
   have hJi : 0 ≤ (bracket X)⁻¹ := inv_nonneg.2 hJ.le
   set J := bracket X ^ (-B.r + 1) with hJdef
   have hJ0 : 0 < J := rpow_pos_of_pos hJ _
-  have hCs : B'.Cs s = (fun Z => sf Z * χR Z) + cR • ψR := by
+  have hCs : B'.Cs s = (fun Z ↦ sf Z * χR Z) + cR • ψR := by
     funext Z; simp only [Cs, hP, hχ, hr, hsf, hχR, hψR, hcR, hRdef, Pi.add_apply, Pi.smul_apply,
       smul_eq_mul]
   have hsfc : ContDiff ℝ ∞ sf := B.P.contDiff_sound
   have hχc : ContDiff ℝ ∞ χR := B.contDiff_χ.comp (contDiff_id.const_smul _)
   have hψc : ContDiff ℝ ∞ ψR := (contDiff_const.sub B.contDiff_χ).comp (contDiff_id.const_smul _)
   have hkle : ((k : ℕ∞) : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := by exact_mod_cast le_top
-  have hA1 : ContDiffAt ℝ k (fun Z => sf Z * χR Z) X := (hsfc.mul hχc).contDiffAt.of_le hkle
+  have hA1 : ContDiffAt ℝ k (fun Z ↦ sf Z * χR Z) X := (hsfc.mul hχc).contDiffAt.of_le hkle
   have hA2 : ContDiffAt ℝ k (cR • ψR) X := (hψc.const_smul cR).contDiffAt.of_le hkle
   conv_lhs => rw [hCs, _root_.iteratedFDeriv_add_apply hA1 hA2,
     iteratedFDeriv_const_smul_apply (hψc.contDiffAt.of_le hkle)]
   -- the two pieces
-  have h1 : ‖iteratedFDeriv ℝ k (fun Z => sf Z * χR Z) X‖ ≤
+  have h1 : ‖iteratedFDeriv ℝ k (fun Z ↦ sf Z * χR Z) X‖ ≤
       (∑ i ∈ Finset.range (k + 1), (k.choose i : ℝ) * (|Ksd i| * Mχ' (k - i))) * J *
         (bracket X)⁻¹ ^ k := by
     refine (norm_iteratedFDeriv_mul_le hsfc hχc X hkle).trans ?_
     rw [Finset.sum_mul, Finset.sum_mul]
-    refine Finset.sum_le_sum fun i hi => ?_
+    refine Finset.sum_le_sum fun i hi ↦ ?_
     have hik : i ≤ k := by simp at hi; omega
     have e : (bracket X)⁻¹ ^ k = (bracket X)⁻¹ ^ i * (bracket X)⁻¹ ^ (k - i) := by
       rw [← pow_add]; congr 1; omega
@@ -660,28 +660,28 @@ theorem symb_Cs : SymbFam (Adm B) (fun j => j.1.Cs j.2) (fun j => j.1.Cs j.2) :=
           mul_le_mul hcRle hb1 (norm_nonneg _) (by positivity)
       _ = _ := by ring
   have hcs := (hb B' ⟨hP, hχ⟩ s X).1
-  calc ‖iteratedFDeriv ℝ k (fun Z => sf Z * χR Z) X + cR • iteratedFDeriv ℝ k ψR X‖
+  calc ‖iteratedFDeriv ℝ k (fun Z ↦ sf Z * χR Z) X + cR • iteratedFDeriv ℝ k ψR X‖
       ≤ A * J * (bracket X)⁻¹ ^ k := by
         refine (norm_add_le _ _).trans ?_
         rw [hA]; nlinarith [h1, h2]
     _ ≤ A * (B'.Cs s X / c) * (bracket X)⁻¹ ^ k := by
         have hA0 : 0 ≤ A := by
           rw [hA]
-          refine add_nonneg (Finset.sum_nonneg fun i _ => ?_) (by positivity)
+          refine add_nonneg (Finset.sum_nonneg fun i _ ↦ ?_) (by positivity)
           exact mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (abs_nonneg _) (hMχ'0 _))
         gcongr; rw [le_div_iff₀ hc]; linarith
     _ = A / c * B'.Cs s X * (bracket X)⁻¹ ^ k := by ring
 
 /-- `x ↦ x^p` is smooth on `(0, ∞)`. -/
-theorem contDiffOn_rpow_Ioi (p : ℝ) : ContDiffOn ℝ ∞ (fun y : ℝ => y ^ p) (Ioi 0) :=
-  fun _ hy => (Real.contDiffAt_rpow_const_of_ne (ne_of_gt hy)).contDiffWithinAt
+theorem contDiffOn_rpow_Ioi (p : ℝ) : ContDiffOn ℝ ∞ (fun y : ℝ ↦ y ^ p) (Ioi 0) :=
+  fun _ hy ↦ (Real.contDiffAt_rpow_const_of_ne (ne_of_gt hy)).contDiffWithinAt
 
 /-- `V̊` is jointly smooth. -/
 theorem contDiff_Vring (B' : Background) (s : ℝ) :
-    ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => B'.Vring s p.1 p.2) := by
-  have hC : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => (B'.Cs s p.1)⁻¹) :=
-    ((contDiff_Cs B' s).comp contDiff_fst).inv fun p => (B'.Cs_pos s p.1).ne'
-  have hU : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => B'.Ubar p.1) :=
+    ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ B'.Vring s p.1 p.2) := by
+  have hC : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ (B'.Cs s p.1)⁻¹) :=
+    ((contDiff_Cs B' s).comp contDiff_fst).inv fun p ↦ (B'.Cs_pos s p.1).ne'
+  have hU : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ B'.Ubar p.1) :=
     B'.P.contDiff_vel.comp contDiff_fst
   exact hC.smul (contDiff_snd.sub hU)
 
@@ -690,20 +690,20 @@ end SpAux
 
 /-- `√M₁` and `M₁^{−1/2}` are jointly smooth. -/
 theorem SpAux.sm_M1 (B' : Background) (s : ℝ) :
-    ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => B'.M1 s p.1 p.2) ∧
+    ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ B'.M1 s p.1 p.2) ∧
       ∀ p : Vel 3 × Vel 3, 0 < B'.M1 s p.1 p.2 := by
-  have hpos : ∀ p : Vel 3 × Vel 3, 0 < B'.M1 s p.1 p.2 := fun p => by
+  have hpos : ∀ p : Vel 3 × Vel 3, 0 < B'.M1 s p.1 p.2 := fun p ↦ by
     rw [M1_eq_mu]; unfold mu maxwellian
     have := B'.Cs_pos s p.1
     positivity
   refine ⟨?_, hpos⟩
-  have e : (fun p : Vel 3 × Vel 3 => B'.M1 s p.1 p.2) = fun p =>
+  have e : (fun p : Vel 3 × Vel 3 ↦ B'.M1 s p.1 p.2) = fun p ↦
       (B'.Cs s p.1)⁻¹ ^ 3 * ((2 * π * (3 / 5)) ^ (-((3 : ℕ) : ℝ) / 2) *
         Real.exp (-‖B'.Vring s p.1 p.2‖ ^ 2 / (2 * (3 / 5)))) := by
     funext p; rw [M1_eq_mu]; unfold mu maxwellian; simp
   rw [e]
-  have hC : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => (B'.Cs s p.1)⁻¹) :=
-    ((SpAux.contDiff_Cs B' s).comp contDiff_fst).inv fun p => (B'.Cs_pos s p.1).ne'
+  have hC : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ (B'.Cs s p.1)⁻¹) :=
+    ((SpAux.contDiff_Cs B' s).comp contDiff_fst).inv fun p ↦ (B'.Cs_pos s p.1).ne'
   exact (hC.pow 3).mul (contDiff_const.mul (Real.contDiff_exp.comp
     ((((contDiff_norm_sq ℝ).comp (SpAux.contDiff_Vring B' s)).neg).div_const _)))
 

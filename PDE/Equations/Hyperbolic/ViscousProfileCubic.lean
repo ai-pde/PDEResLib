@@ -37,18 +37,18 @@ namespace Hyperbolic.ViscousProfile
 noncomputable def travelingWave (y : ℝ → ℝ) (s ε : ℝ) (x t : ℝ) : ℝ := y ((x - s * t) / ε)
 
 theorem hasDerivAt_travelingWave_x {y : ℝ → ℝ} (hy : Differentiable ℝ y) {s ε : ℝ} (x t : ℝ) :
-    HasDerivAt (fun x => travelingWave y s ε x t) (deriv y ((x - s * t) / ε) * (1 / ε)) x := by
-  have h1 : HasDerivAt (fun x => (x - s * t) / ε) (1 / ε) x := by
+    HasDerivAt (fun x ↦ travelingWave y s ε x t) (deriv y ((x - s * t) / ε) * (1 / ε)) x := by
+  have h1 : HasDerivAt (fun x ↦ (x - s * t) / ε) (1 / ε) x := by
     have := ((hasDerivAt_id x).sub_const (s * t)).div_const ε
     simpa using this
   exact (hy _).hasDerivAt.comp x h1
 
 theorem hasDerivAt_travelingWave_t {y : ℝ → ℝ} (hy : Differentiable ℝ y) {s ε : ℝ} (x t : ℝ) :
-    HasDerivAt (fun t => travelingWave y s ε x t) (deriv y ((x - s * t) / ε) * (-s / ε)) t := by
-  have h1 : HasDerivAt (fun t => (x - s * t) / ε) (-s / ε) t := by
-    have h0 : HasDerivAt (fun t : ℝ => x - s * t) (0 - s * 1) t :=
+    HasDerivAt (fun t ↦ travelingWave y s ε x t) (deriv y ((x - s * t) / ε) * (-s / ε)) t := by
+  have h1 : HasDerivAt (fun t ↦ (x - s * t) / ε) (-s / ε) t := by
+    have h0 : HasDerivAt (fun t : ℝ ↦ x - s * t) (0 - s * 1) t :=
       (hasDerivAt_const t x).sub ((hasDerivAt_id' t).const_mul s)
-    have h0' : HasDerivAt (fun t : ℝ => (x - s * t) / ε) ((0 - s * 1) / ε) t := h0.div_const ε
+    have h0' : HasDerivAt (fun t : ℝ ↦ (x - s * t) / ε) ((0 - s * 1) / ε) t := h0.div_const ε
     convert h0' using 1
     ring
   exact (hy _).hasDerivAt.comp t h1
@@ -64,12 +64,12 @@ theorem travelingWave_pde {p y : ℝ → ℝ} (hy : Differentiable ℝ y) (hy' :
         deriv (deriv y) ((x - s * t) / ε)) / ε := by
   have hx := hasDerivAt_travelingWave_x hy (s := s) (ε := ε) x t
   have ht := hasDerivAt_travelingWave_t hy (s := s) (ε := ε) x t
-  have hdx : (fun x => deriv (fun ξ => travelingWave y s ε ξ t) x) =
-      fun x => deriv y ((x - s * t) / ε) * (1 / ε) :=
-    funext fun x => (hasDerivAt_travelingWave_x hy x t).deriv
-  have hxx : HasDerivAt (fun x => deriv y ((x - s * t) / ε) * (1 / ε))
+  have hdx : (fun x ↦ deriv (fun ξ ↦ travelingWave y s ε ξ t) x) =
+      fun x ↦ deriv y ((x - s * t) / ε) * (1 / ε) :=
+    funext fun x ↦ (hasDerivAt_travelingWave_x hy x t).deriv
+  have hxx : HasDerivAt (fun x ↦ deriv y ((x - s * t) / ε) * (1 / ε))
       (deriv (deriv y) ((x - s * t) / ε) * (1 / ε) * (1 / ε)) x := by
-    have h1 : HasDerivAt (fun x => (x - s * t) / ε) (1 / ε) x := by
+    have h1 : HasDerivAt (fun x ↦ (x - s * t) / ε) (1 / ε) x := by
       have := ((hasDerivAt_id x).sub_const (s * t)).div_const ε
       simpa using this
     exact ((hy' _).hasDerivAt.comp x h1).mul_const (1 / ε)
@@ -86,24 +86,24 @@ theorem firstIntegral {p y : ℝ → ℝ} (hp : Differentiable ℝ p) (hy : Diff
     (hode : ∀ z, deriv (deriv y) z = (deriv p (y z) - s) * deriv y z)
     (hb : Tendsto y atBot (𝓝 b)) (hb' : Tendsto (deriv y) atBot (𝓝 0)) (z : ℝ) :
     deriv y z = p (y z) - p b - s * (y z - b) := by
-  set h : ℝ → ℝ := fun z => deriv y z - (p (y z) - p b - s * (y z - b)) with hh
-  have hd : ∀ z, HasDerivAt h 0 z := fun z => by
+  set h : ℝ → ℝ := fun z ↦ deriv y z - (p (y z) - p b - s * (y z - b)) with hh
+  have hd : ∀ z, HasDerivAt h 0 z := fun z ↦ by
     have h1 : HasDerivAt (deriv y) (deriv (deriv y) z) z := (hy' z).hasDerivAt
-    have h2 : HasDerivAt (fun z => p (y z)) (deriv p (y z) * deriv y z) z :=
+    have h2 : HasDerivAt (fun z ↦ p (y z)) (deriv p (y z) * deriv y z) z :=
       (hp (y z)).hasDerivAt.comp z (hy z).hasDerivAt
-    have h3 : HasDerivAt (fun z => p (y z) - p b - s * (y z - b))
+    have h3 : HasDerivAt (fun z ↦ p (y z) - p b - s * (y z - b))
         (deriv p (y z) * deriv y z - s * deriv y z) z :=
       (h2.sub_const (p b)).sub (((hy z).hasDerivAt.sub_const b).const_mul s)
     have h4 : HasDerivAt h (deriv (deriv y) z - (deriv p (y z) * deriv y z - s * deriv y z)) z :=
       h1.sub h3
     convert h4 using 1
     rw [hode z]; ring
-  have hconst : ∀ z, h z = h 0 := fun z =>
-    is_const_of_deriv_eq_zero (fun z => (hd z).differentiableAt) (fun z => (hd z).deriv) z 0
+  have hconst : ∀ z, h z = h 0 := fun z ↦
+    is_const_of_deriv_eq_zero (fun z ↦ (hd z).differentiableAt) (fun z ↦ (hd z).deriv) z 0
   have hlim : Tendsto h atBot (𝓝 (0 - (p b - p b - s * (b - b)))) :=
     hb'.sub ((((hp.continuous.tendsto b).comp hb).sub_const (p b)).sub ((hb.sub_const b).const_mul s))
   have hlim' : Tendsto h atBot (𝓝 (h 0)) :=
-    tendsto_const_nhds.congr' (Eventually.of_forall fun z => (hconst z).symm)
+    tendsto_const_nhds.congr' (Eventually.of_forall fun z ↦ (hconst z).symm)
   have h0 : h 0 = 0 - (p b - p b - s * (b - b)) := tendsto_nhds_unique hlim' hlim
   have hz := hconst z
   rw [h0] at hz
@@ -123,7 +123,7 @@ theorem hasDerivAt_cubicFlux (v : ℝ) : HasDerivAt cubicFlux (3 * v ^ 2 - 1) v 
 
 theorem deriv_cubicFlux (v : ℝ) : deriv cubicFlux v = 3 * v ^ 2 - 1 := (hasDerivAt_cubicFlux v).deriv
 
-theorem differentiable_cubicFlux : Differentiable ℝ cubicFlux := fun v => (hasDerivAt_cubicFlux v).differentiableAt
+theorem differentiable_cubicFlux : Differentiable ℝ cubicFlux := fun v ↦ (hasDerivAt_cubicFlux v).differentiableAt
 
 /-- The shock speed `s = a² + ab + b² − 1`. -/
 def cubicShockSpeed (a b : ℝ) : ℝ := a ^ 2 + a * b + b ^ 2 - 1
@@ -242,7 +242,7 @@ theorem chordCondition_iff_linearStability {a b : ℝ} (hab : a ≠ b) :
 noncomputable def quarticFlux (v : ℝ) : ℝ := (v ^ 2 - 1) ^ 2
 
 theorem hasDerivAt_quarticFlux (v : ℝ) : HasDerivAt quarticFlux (4 * v * (v ^ 2 - 1)) v := by
-  have h1 : HasDerivAt (fun v : ℝ => v ^ 2 - 1) (2 * v) v := by
+  have h1 : HasDerivAt (fun v : ℝ ↦ v ^ 2 - 1) (2 * v) v := by
     simpa using (hasDerivAt_pow 2 v).sub_const (1 : ℝ)
   have h2 := (hasDerivAt_pow 2 (v ^ 2 - 1)).comp v h1
   have h3 : HasDerivAt quarticFlux (↑(2 : ℕ) * (v ^ 2 - 1) ^ (2 - 1) * (2 * v)) v := h2
@@ -272,7 +272,7 @@ theorem quartic_profileF (y : ℝ) :
 /-- The **chord condition fails** for the quartic shock: a profile from `b = 1` down to `a = −3/2`
 would need `F < 0` on `(−3/2, 1)`, but `F(0) = 3/8 > 0`. -/
 theorem quartic_not_chordCondition :
-    ¬ ChordCondition (fun y => quarticFlux y - quarticFlux (-3 / 2) - (-5 / 8) * (y - (-3 / 2)))
+    ¬ ChordCondition (fun y ↦ quarticFlux y - quarticFlux (-3 / 2) - (-5 / 8) * (y - (-3 / 2)))
       (-3 / 2) 1 := by
   intro h
   have h0 := h 0 (by norm_num) (by norm_num)

@@ -62,7 +62,7 @@ theorem eq_zero_of_inner_testToLp {v : L2 n m}
 theorem testToLp_op_adjoint_adjoint {φ : Sp n → St m} (hφ : IsTest φ) :
     testToLp (IsTest.op S.adjoint.adjoint hφ) = testToLp (IsTest.op S hφ) := by
   rw [← sub_eq_zero]
-  refine eq_zero_of_inner_testToLp fun ψ hψ => ?_
+  refine eq_zero_of_inner_testToLp fun ψ hψ ↦ ?_
   rw [inner_sub_right, sub_eq_zero,
     ← inner_conj_symm (testToLp hψ) (testToLp (IsTest.op S hφ)), inner_testToLp_op S hφ hψ,
     inner_conj_symm, inner_testToLp_op S.adjoint hψ hφ]
@@ -74,13 +74,13 @@ def weakGraph : Set (L2 n m × L2 n m) :=
 
 theorem isClosed_weakGraph : IsClosed S.weakGraph := by
   simp only [weakGraph, Set.setOf_forall]
-  exact isClosed_iInter fun φ => isClosed_iInter fun hφ =>
+  exact isClosed_iInter fun φ ↦ isClosed_iInter fun hφ ↦
     isClosed_eq (continuous_snd.inner continuous_const) (continuous_fst.inner continuous_const)
 
 theorem topologicalClosure_graph_subset :
     (S.preOp.graph.topologicalClosure : Set (L2 n m × L2 n m)) ⊆ S.weakGraph := by
   rw [Submodule.topologicalClosure_coe]
-  refine closure_minimal (fun p hp φ hφ => ?_) S.isClosed_weakGraph
+  refine closure_minimal (fun p hp φ hφ ↦ ?_) S.isClosed_weakGraph
   obtain ⟨f, h1, h2⟩ := (LinearPMap.mem_graph_iff _).mp hp
   rw [← h1, ← h2]
   exact S.inner_preOp_testToLp f hφ
@@ -88,8 +88,8 @@ theorem topologicalClosure_graph_subset :
 /-- `L` on test functions is closable. -/
 theorem isClosable_preOp : S.preOp.IsClosable := by
   refine ⟨S.preOp.graph.topologicalClosure.toLinearPMap,
-    (Submodule.toLinearPMap_graph_eq _ fun x hx hx0 => ?_).symm⟩
-  refine eq_zero_of_inner_testToLp fun ψ hψ => ?_
+    (Submodule.toLinearPMap_graph_eq _ fun x hx hx0 ↦ ?_).symm⟩
+  refine eq_zero_of_inner_testToLp fun ψ hψ ↦ ?_
   have h := S.topologicalClosure_graph_subset hx ψ hψ
   rw [hx0, inner_zero_left] at h
   rw [← inner_conj_symm, h, map_zero]
@@ -125,14 +125,14 @@ theorem re_inner_closure_le {C : ℝ} (hS : S.Regular C) (f : S.preOp.closure.do
 theorem isClosed_range_sub_of_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [CompleteSpace E] (A : E →ₗ.[ℂ] E) (hA : A.IsClosed) (c : ℂ) {d : ℝ} (hd : 0 < d)
     (hlow : ∀ x : A.domain, d * ‖(x : E)‖ ≤ ‖c • (x : E) - A x‖) :
-    IsClosed (Set.range fun x : A.domain => c • (x : E) - A x) := by
+    IsClosed (Set.range fun x : A.domain ↦ c • (x : E) - A x) := by
   set G := A.graph
   haveI : CompleteSpace G := hA.completeSpace_coe
   let Ψ : G →L[ℂ] E :=
     (c • ContinuousLinearMap.fst ℂ E E - ContinuousLinearMap.snd ℂ E E).comp G.subtypeL
-  have hΨ : ∀ p : G, Ψ p = c • (p : E × E).1 - (p : E × E).2 := fun p => rfl
+  have hΨ : ∀ p : G, Ψ p = c • (p : E × E).1 - (p : E × E).2 := fun p ↦ rfl
   clear_value Ψ
-  have hrange : Set.range Ψ = Set.range fun x : A.domain => c • (x : E) - A x := by
+  have hrange : Set.range Ψ = Set.range fun x : A.domain ↦ c • (x : E) - A x := by
     ext y
     constructor
     · rintro ⟨⟨p, hp⟩, rfl⟩
@@ -233,7 +233,7 @@ theorem exists_c0Semigroup {C : ℝ} (hS : S.Regular C) :
     nlinarith [mul_nonneg this (mul_nonneg (Nat.cast_nonneg n) hC)]
   have hlam : rate n C < lam := by linarith
   set T := (lam : ℂ) • S.preOp.closure.domain.subtype - S.preOp.closure.toFun
-  have hT : ∀ x, T x = (lam : ℂ) • (x : L2 n m) - S.preOp.closure x := fun x => rfl
+  have hT : ∀ x, T x = (lam : ℂ) • (x : L2 n m) - S.preOp.closure x := fun x ↦ rfl
   have hcl : IsClosed (LinearMap.range T : Set (L2 n m)) := by
     rw [LinearMap.coe_range]
     have := isClosed_range_sub_of_le S.preOp.closure S.isClosable_preOp.closure_isClosed
@@ -244,7 +244,7 @@ theorem exists_c0Semigroup {C : ℝ} (hS : S.Regular C) :
     rw [← hcl.submodule_topologicalClosure_eq, Submodule.topologicalClosure_eq_top_iff]
     exact S.orthogonal_range_smul_sub_closure hS (by linarith)
   refine C0Semigroup.exists_generator_eq_of_re_inner_le _ (rate n C) (S.re_inner_closure_le hS) hlam
-      fun y => ?_
+      fun y ↦ ?_
   obtain ⟨x, hx⟩ := LinearMap.mem_range.mp (htop ▸ Submodule.mem_top : y ∈ LinearMap.range T)
   exact ⟨x, by rw [RCLike.real_smul_eq_coe_smul (K := ℂ), ← hx, hT]; rfl⟩
 

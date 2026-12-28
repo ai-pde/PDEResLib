@@ -29,7 +29,7 @@ def MacroCoefficients.field (a : MacroCoefficients) (v : Vel 3) : ℝ :=
 
 /-- Scale the polynomial coefficients by the derivative of a scalar test. -/
 def MacroCoefficients.scale (r : ℝ) (a : MacroCoefficients) : MacroCoefficients :=
-  ⟨r * a.density, fun j => r * a.momentum j, r * a.energy⟩
+  ⟨r * a.density, fun j ↦ r * a.momentum j, r * a.energy⟩
 
 @[simp] theorem MacroCoefficients.scale_field (r : ℝ) (a : MacroCoefficients) (v : Vel 3) :
     (a.scale r).field v = r * a.field v := by
@@ -42,7 +42,7 @@ basis consisting of the constant, coordinates and squared velocity norm. -/
 def MacroCoefficients.ofVelocity (f : Vel 3 → ℝ) : MacroCoefficients :=
   let m (i : HydroIdx 3) := ∫ v, f v * macroBasis 0 1 i v
   let c := m .energy / Real.sqrt 6
-  ⟨m .mass - 3 * c, fun j => m (.mom j), c⟩
+  ⟨m .mass - 3 * c, fun j ↦ m (.mom j), c⟩
 
 /-- Expanding the normalized hydrodynamic modes gives the polynomial
 convention used in the macroscopic transport system. -/

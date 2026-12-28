@@ -17,40 +17,40 @@ variable {n : ℕ}
 
 /-- The Gaussian moment `∫ Φ(z,1) |z|^p dz` is finite (integrability). -/
 theorem integrable_heatKernelND_mul_norm_rpow {α : ℝ} (hα : 0 < α) {t : ℝ} (ht : 0 < t) {p : ℝ}
-    (hp : 0 ≤ p) : Integrable (fun z : E n => heatKernelND α z t * ‖z‖ ^ p) := by
+    (hp : 0 ≤ p) : Integrable (fun z : E n ↦ heatKernelND α z t * ‖z‖ ^ p) := by
   -- Factor out the constant prefactor
-  have h_eq : (fun z : E n => heatKernelND α z t * ‖z‖ ^ p) =
+  have h_eq : (fun z : E n ↦ heatKernelND α z t * ‖z‖ ^ p) =
       (1 / (Real.sqrt (4 * Real.pi * α * t)) ^ n) •
-      (fun z : E n => ‖z‖ ^ p * Real.exp (-‖z‖ ^ 2 / (4 * α * t))) := by
+      (fun z : E n ↦ ‖z‖ ^ p * Real.exp (-‖z‖ ^ 2 / (4 * α * t))) := by
     ext z; simp only [heatKernelND, Pi.smul_apply, smul_eq_mul]; ring
   rw [h_eq]; apply Integrable.smul
-  -- Reduce to: Integrable (fun z : E n => ‖z‖^p * exp(-‖z‖²/(4αt)))
+  -- Reduce to: Integrable (fun z : E n ↦ ‖z‖^p * exp(-‖z‖²/(4αt)))
   by_cases hn : n = 0
   · -- E 0 is a subsingleton
     subst hn
-    have h0 : ∀ z : E 0, z = 0 := fun z => Subsingleton.elim z 0
-    have : (fun z : E 0 => ‖z‖ ^ p * Real.exp (-‖z‖ ^ 2 / (4 * α * t))) =
-        fun _ => (0 : ℝ) ^ p * Real.exp 0 := by
+    have h0 : ∀ z : E 0, z = 0 := fun z ↦ Subsingleton.elim z 0
+    have : (fun z : E 0 ↦ ‖z‖ ^ p * Real.exp (-‖z‖ ^ 2 / (4 * α * t))) =
+        fun _ ↦ (0 : ℝ) ^ p * Real.exp 0 := by
       ext z; rw [h0 z, norm_zero, show (0 : ℝ) ^ 2 = 0 from by norm_num,
         show -(0 : ℝ) / (4 * α * t) = 0 from by ring]
     rw [this]; exact integrable_const _
   · -- n ≥ 1: use integrable_fun_norm_addHaar to reduce to 1D
     haveI : Nonempty (Fin n) := ⟨⟨0, Nat.pos_of_ne_zero hn⟩⟩
     -- Rewrite exponent to match integrable_rpow_mul_exp_neg_mul_sq form
-    have h_rw : (fun z : E n => ‖z‖ ^ p * Real.exp (-‖z‖ ^ 2 / (4 * α * t))) =
-        (fun r : ℝ => r ^ p * Real.exp (-(1 / (4 * α * t)) * r ^ 2)) ∘ (‖·‖) := by
+    have h_rw : (fun z : E n ↦ ‖z‖ ^ p * Real.exp (-‖z‖ ^ 2 / (4 * α * t))) =
+        (fun r : ℝ ↦ r ^ p * Real.exp (-(1 / (4 * α * t)) * r ^ 2)) ∘ (‖·‖) := by
       ext z; congr 1; congr 1
       have : (4 : ℝ) * α * t ≠ 0 := ne_of_gt (by positivity)
       field_simp
     rw [h_rw]
     apply (MeasureTheory.integrable_fun_norm_addHaar volume
-      (f := fun r : ℝ => r ^ p * Real.exp (-(1 / (4 * α * t)) * r ^ 2))).mpr
+      (f := fun r : ℝ ↦ r ^ p * Real.exp (-(1 / (4 * α * t)) * r ^ 2))).mpr
     rw [show Module.finrank ℝ (E n) = n from finrank_euclideanSpace_fin]
     have hb : (0 : ℝ) < 1 / (4 * α * t) := by positivity
     have hs : (-1 : ℝ) < ((n - 1 : ℕ) : ℝ) + p := by
       calc (-1 : ℝ) < 0 := by norm_num
         _ ≤ ((n - 1 : ℕ) : ℝ) + p := by positivity
-    exact (integrable_rpow_mul_exp_neg_mul_sq hb hs).integrableOn.congr_fun (fun y hy => by
+    exact (integrable_rpow_mul_exp_neg_mul_sq hb hs).integrableOn.congr_fun (fun y hy ↦ by
       simp only [smul_eq_mul, mem_Ioi] at *
       rw [← mul_assoc]; congr 1
       rw [← Real.rpow_natCast y (n - 1), ← Real.rpow_add hy]
@@ -95,7 +95,7 @@ theorem integral_heatKernelND_mul_norm_rpow (hn : 0 < n) {α : ℝ} (hα : 0 < �
   have hne : (Real.sqrt t ^ n : ℝ) ≠ 0 := pow_ne_zero n hsqrt_ne
   -- Step 1: Change of variables y = √t • z
   have h_smul := Measure.integral_comp_smul_of_nonneg (volume : Measure (E n))
-    (fun y => heatKernelND α y t * ‖y‖ ^ p) (Real.sqrt t) (hR := hsqrt_pos.le)
+    (fun y ↦ heatKernelND α y t * ‖y‖ ^ p) (Real.sqrt t) (hR := hsqrt_pos.le)
   rw [finrank_euclideanSpace_fin, smul_eq_mul] at h_smul
   -- h_smul : ∫ z, f(√t•z) = (√t^n)⁻¹ * ∫ y, f y
   -- Step 2: Apply pointwise identity to simplify the integrand
@@ -109,7 +109,7 @@ theorem integral_heatKernelND_mul_norm_rpow (hn : 0 < n) {α : ℝ} (hα : 0 < �
 theorem integral_heatKernelND_mul_norm_rpow_le (hn : 0 < n) {α : ℝ} (hα : 0 < α) {p : ℝ}
     (hp : 0 ≤ p) :
     ∃ C : ℝ, ∀ t : ℝ, 0 < t → ∫ y : E n, heatKernelND α y t * ‖y‖ ^ p ≤ C * t ^ (p / 2) :=
-  ⟨∫ z : E n, heatKernelND α z 1 * ‖z‖ ^ p, fun t ht =>
+  ⟨∫ z : E n, heatKernelND α z 1 * ‖z‖ ^ p, fun t ht ↦
     le_of_eq ((integral_heatKernelND_mul_norm_rpow hn hα ht hp).trans (mul_comm _ _))⟩
 
 end Heat

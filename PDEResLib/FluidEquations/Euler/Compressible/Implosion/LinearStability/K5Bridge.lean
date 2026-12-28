@@ -55,14 +55,14 @@ def LEsys : SymmetricSystem 3 5 where
   contDiff_A k := by
     have ha := contDiff_aFun (coeffSmooth_limBg P) k
     have hc : ContDiff ℝ ∞ (soundField P.C) := P.contDiff_sound
-    refine LinearStability.contDiff_matOf' fun i j => ?_
+    refine LinearStability.contDiff_matOf' fun i j ↦ ?_
     unfold aMat
     split_ifs
     · exact ha.add hc
     · simp only [add_zero]; exact ha
     · simp only [zero_add]; exact hc
     · exact contDiff_const
-  contDiff_B := (LinearStability.contDiff_matOf' fun i j => contDiff_zEnt (coeffSmooth_limBg P) i
+  contDiff_B := (LinearStability.contDiff_matOf' fun i j ↦ contDiff_zEnt (coeffSmooth_limBg P) i
       j).neg
   isSelfAdjoint_A k X := isSelfAdjoint_matOf (aMat_symm k _ _)
 
@@ -76,16 +76,16 @@ theorem gsq_rpow_le_of_le {a b : ℝ} (hab : a ≤ b) (X : R3) : gsq X ^ a ≤ g
 
 /-- The weight `⟨X⟩^η` is smooth. -/
 theorem contDiff_bracketRpow (η : ℝ) : ContDiff ℝ ∞ (ContinuousWeight.bracketRpow R3 η) :=
-  contDiff_bracket.rpow_const_of_ne fun X => (bracket_pos X).ne'
+  contDiff_bracket.rpow_const_of_ne fun X ↦ (bracket_pos X).ne'
 
 /-- `‖Dʲ⟨X⟩^η‖ ≲ ⟨X⟩^η` for every `j`. -/
 theorem exists_norm_iteratedFDeriv_bracketRpow_le (η : ℝ) (j : ℕ) :
     ∃ C, ∀ X : R3, ‖iteratedFDeriv ℝ j (ContinuousWeight.bracketRpow R3 η) X‖ ≤
       C * ContinuousWeight.bracketRpow R3 η X := by
   obtain ⟨C, hC⟩ := norm_iteratedFDeriv_gpow_le j (η / 2)
-  refine ⟨|C|, fun X => ?_⟩
+  refine ⟨|C|, fun X ↦ ?_⟩
   have e : bracket X ^ η = gsq X ^ (η / 2) := congrFun (bracket_rpow_eq_gsq η) X
-  change ‖iteratedFDeriv ℝ j (fun X => bracket X ^ η) X‖ ≤ |C| * bracket X ^ η
+  change ‖iteratedFDeriv ℝ j (fun X ↦ bracket X ^ η) X‖ ≤ |C| * bracket X ^ η
   rw [bracket_rpow_eq_gsq, e]
   refine (hC X).trans ?_
   have hp : 0 ≤ gsq X ^ (η / 2 - j / 2) := (Real.rpow_pos_of_pos (gsq_pos X) _).le
@@ -98,8 +98,8 @@ theorem exists_norm_iteratedFDeriv_bracketRpow_le (η : ℝ) (j : ℕ) :
 
 theorem norm_matOf_le (M : Fin 5 → Fin 5 → ℝ) : ‖matOf M‖ ≤ ∑ i, ∑ j, |M i j| := by
   unfold matOf
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ =>
-    (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_))
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦
+    (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_))
   rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
   exact mul_le_of_le_one_right (abs_nonneg _) (LinearStability.norm_elem_le' i j)
 
@@ -107,7 +107,7 @@ theorem norm_matOf_le (M : Fin 5 → Fin 5 → ℝ) : ‖matOf M‖ ≤ ∑ i, �
 theorem exists_norm_LEsys_A_le : ∃ KA : ℝ, 0 ≤ KA ∧ ∀ l X,
     ‖(LEsys P).A l X‖ ≤ KA * gsq X ^ ((1 : ℝ) / 2) := by
   obtain ⟨K, hK1, hb⟩ := exists_profile_bounds P
-  refine ⟨25 * (P.cx + 2 * K), by have := cx_pos P; positivity, fun l X => ?_⟩
+  refine ⟨25 * (P.cx + 2 * K), by have := cx_pos P; positivity, fun l X ↦ ?_⟩
   obtain ⟨-, b2, -, b4⟩ := hb X
   have hj1 := one_le_bracket X
   have hg1 : 1 ≤ gsq X ^ ((1 : ℝ) / 2) := Real.one_le_rpow (one_le_gsq X) (by norm_num)
@@ -126,7 +126,7 @@ theorem exists_norm_LEsys_A_le : ∃ KA : ℝ, 0 ≤ KA ∧ ∀ l X,
         rw [abs_mul, abs_of_pos hcx]
         nlinarith
   have hent : ∀ i j, |aMat l (P.cx * X l + velField P.U X l) (soundField P.C X) i j| ≤
-      (P.cx + 2 * K) * gsq X ^ ((1 : ℝ) / 2) := fun i j => by
+      (P.cx + 2 * K) * gsq X ^ ((1 : ℝ) / 2) := fun i j ↦ by
     unfold aMat
     have hcx := cx_pos P
     have e1 : |P.cx * X l + velField P.U X l| + |soundField P.C X| ≤
@@ -153,33 +153,33 @@ namespace DBnd
 variable {lo k : ℕ} {f g : R3 → ℝ} {C D : ℝ}
 
 theorem mono (h : DBnd lo k f C) (hCD : C ≤ D) : DBnd lo k f D :=
-  ⟨h.1, fun j h1 h2 X => (h.2 j h1 h2 X).trans hCD⟩
+  ⟨h.1, fun j h1 h2 X ↦ (h.2 j h1 h2 X).trans hCD⟩
 
-theorem add (hf : DBnd lo k f C) (hg : DBnd lo k g D) : DBnd lo k (fun X => f X + g X) (C + D) := by
-  refine ⟨hf.1.add hg.1, fun j h1 h2 X => ?_⟩
-  rw [show (fun X => f X + g X) = f + g from rfl,
+theorem add (hf : DBnd lo k f C) (hg : DBnd lo k g D) : DBnd lo k (fun X ↦ f X + g X) (C + D) := by
+  refine ⟨hf.1.add hg.1, fun j h1 h2 X ↦ ?_⟩
+  rw [show (fun X ↦ f X + g X) = f + g from rfl,
     iteratedFDeriv_add_apply (hf.1.contDiffAt.of_le (by exact_mod_cast le_top))
       (hg.1.contDiffAt.of_le (by exact_mod_cast le_top))]
   exact (norm_add_le _ _).trans (add_le_add (hf.2 j h1 h2 X) (hg.2 j h1 h2 X))
 
-theorem const_mul (hf : DBnd lo k f C) (c : ℝ) : DBnd lo k (fun X => c * f X) (|c| * C) := by
-  refine ⟨contDiff_const.mul hf.1, fun j h1 h2 X => ?_⟩
-  rw [show (fun X => c * f X) = fun X => c • f X from rfl,
+theorem const_mul (hf : DBnd lo k f C) (c : ℝ) : DBnd lo k (fun X ↦ c * f X) (|c| * C) := by
+  refine ⟨contDiff_const.mul hf.1, fun j h1 h2 X ↦ ?_⟩
+  rw [show (fun X ↦ c * f X) = fun X ↦ c • f X from rfl,
     iteratedFDeriv_const_smul_apply' (hf.1.contDiffAt.of_le (by exact_mod_cast le_top)),
     norm_smul, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_left (hf.2 j h1 h2 X) (abs_nonneg c)
 
-theorem neg (hf : DBnd lo k f C) : DBnd lo k (fun X => -f X) C := by
+theorem neg (hf : DBnd lo k f C) : DBnd lo k (fun X ↦ -f X) C := by
   have := hf.const_mul (-1)
   simp only [neg_mul, one_mul, abs_neg, abs_one] at this
   exact this
 
-theorem sub (hf : DBnd lo k f C) (hg : DBnd lo k g D) : DBnd lo k (fun X => f X - g X) (C + D) := by
+theorem sub (hf : DBnd lo k f C) (hg : DBnd lo k g D) : DBnd lo k (fun X ↦ f X - g X) (C + D) := by
   have := hf.add hg.neg
   simpa [sub_eq_add_neg] using this
 
-theorem const (c : ℝ) : DBnd lo k (fun _ => c) |c| := by
-  refine ⟨contDiff_const, fun j _ _ X => ?_⟩
+theorem const (c : ℝ) : DBnd lo k (fun _ ↦ c) |c| := by
+  refine ⟨contDiff_const, fun j _ _ X ↦ ?_⟩
   rcases j with _ | j
   · simp
   · rw [iteratedFDeriv_const_of_ne (Nat.succ_ne_zero j)]; simp
@@ -187,7 +187,7 @@ theorem const (c : ℝ) : DBnd lo k (fun _ => c) |c| := by
 theorem comp_clm {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {h : R3 → F}
     (hh : ContDiff ℝ ∞ h) (L : F →L[ℝ] ℝ) (hL : ‖L‖ ≤ 1) {c : ℝ}
     (hb : ∀ j, lo ≤ j → j ≤ k → ∀ X, ‖iteratedFDeriv ℝ j h X‖ ≤ c) : DBnd lo k (L ∘ h) c := by
-  refine ⟨L.contDiff.comp hh, fun j h1 h2 X => ?_⟩
+  refine ⟨L.contDiff.comp hh, fun j h1 h2 X ↦ ?_⟩
   refine (L.norm_iteratedFDeriv_comp_left (N := ∞) hh.contDiffAt
     (by exact_mod_cast le_top)).trans ?_
   have := hb j h1 h2 X
@@ -203,15 +203,15 @@ def DB (lo k : ℕ) (f : R3 → ℝ) : Prop := ∃ C, DBnd lo k f C
 
 namespace DB
 variable {lo k : ℕ} {f g : R3 → ℝ}
-theorem add (hf : DB lo k f) (hg : DB lo k g) : DB lo k (fun X => f X + g X) :=
+theorem add (hf : DB lo k f) (hg : DB lo k g) : DB lo k (fun X ↦ f X + g X) :=
   let ⟨_, h1⟩ := hf; let ⟨_, h2⟩ := hg; ⟨_, h1.add h2⟩
-theorem sub (hf : DB lo k f) (hg : DB lo k g) : DB lo k (fun X => f X - g X) :=
+theorem sub (hf : DB lo k f) (hg : DB lo k g) : DB lo k (fun X ↦ f X - g X) :=
   let ⟨_, h1⟩ := hf; let ⟨_, h2⟩ := hg; ⟨_, h1.sub h2⟩
-theorem neg (hf : DB lo k f) : DB lo k (fun X => -f X) := let ⟨_, h1⟩ := hf; ⟨_, h1.neg⟩
-theorem const_mul (hf : DB lo k f) (c : ℝ) : DB lo k (fun X => c * f X) :=
+theorem neg (hf : DB lo k f) : DB lo k (fun X ↦ -f X) := let ⟨_, h1⟩ := hf; ⟨_, h1.neg⟩
+theorem const_mul (hf : DB lo k f) (c : ℝ) : DB lo k (fun X ↦ c * f X) :=
   let ⟨_, h1⟩ := hf; ⟨_, h1.const_mul c⟩
-theorem const (c : ℝ) : DB lo k (fun _ => c) := ⟨_, DBnd.const c⟩
-theorem mul_const (hf : DB lo k f) (c : ℝ) : DB lo k (fun X => f X * c) := by
+theorem const (c : ℝ) : DB lo k (fun _ ↦ c) := ⟨_, DBnd.const c⟩
+theorem mul_const (hf : DB lo k f) (c : ℝ) : DB lo k (fun X ↦ f X * c) := by
   have := hf.const_mul c; simpa [mul_comm] using this
 theorem of_eq (hf : DB lo k f) (h : ∀ X, f X = g X) : DB lo k g := by
   rw [show g = f from (funext h).symm]; exact hf
@@ -223,10 +223,10 @@ theorem exists_profile_deriv_bounds (k : ℕ) : ∃ KK : ℝ, ∀ j, j ≤ k →
     ‖iteratedFDeriv ℝ j (velField P.U) X‖ ≤ KK ∧ ‖iteratedFDeriv ℝ j (soundField P.C) X‖ ≤ KK := by
   choose Kv hKv using P.vel_decay
   choose Ks hKs using P.sound_decay
-  refine ⟨∑ j ∈ Finset.range (k + 1), (|Kv j| + |Ks j|), fun j hj X => ?_⟩
+  refine ⟨∑ j ∈ Finset.range (k + 1), (|Kv j| + |Ks j|), fun j hj X ↦ ?_⟩
   have hjr : j ∈ Finset.range (k + 1) := Finset.mem_range.2 (by omega)
   have hle : |Kv j| + |Ks j| ≤ ∑ j ∈ Finset.range (k + 1), (|Kv j| + |Ks j|) :=
-    Finset.single_le_sum (f := fun j => |Kv j| + |Ks j|) (fun _ _ => by positivity) hjr
+    Finset.single_le_sum (f := fun j ↦ |Kv j| + |Ks j|) (fun _ _ ↦ by positivity) hjr
   have hj1 : 1 ≤ bracket X := one_le_bracket X
   have hp : bracket X ^ (-P.r + 1 - j) ≤ 1 :=
     Real.rpow_le_one_of_one_le_of_nonpos hj1 (by
@@ -242,48 +242,48 @@ theorem exists_profile_deriv_bounds (k : ℕ) : ∃ KK : ℝ, ∀ j, j ≤ k →
       _ ≤ _ := by linarith [abs_nonneg (Kv j)]
 
 theorem norm_proj_le (a : Fin 3) : ‖(EuclideanSpace.proj a : R3 →L[ℝ] ℝ)‖ ≤ 1 :=
-  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v => by
+  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ by
     simpa using PiLp.norm_apply_le v a
 
-theorem db_gU (k : ℕ) (a b : Fin 3) : DB 0 k fun X => fderiv ℝ (velField P.U) X (e3 b) a := by
+theorem db_gU (k : ℕ) (a b : Fin 3) : DB 0 k fun X ↦ fderiv ℝ (velField P.U) X (e3 b) a := by
   obtain ⟨KK, hKK⟩ := exists_profile_deriv_bounds P (k + 1)
   set L : (R3 →L[ℝ] R3) →L[ℝ] ℝ := (EuclideanSpace.proj a : R3 →L[ℝ] ℝ).comp
     (ContinuousLinearMap.apply ℝ R3 (e3 b))
   have hL : ‖L‖ ≤ 1 := (ContinuousLinearMap.opNorm_comp_le _ _).trans (by
     have h1 := norm_proj_le a
     have h2 : ‖ContinuousLinearMap.apply ℝ R3 (e3 b)‖ ≤ 1 :=
-      (ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun T => by
+      (ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun T ↦ by
         rw [ContinuousLinearMap.apply_apply, mul_comm]; exact T.le_opNorm _).trans
         (by simp [e3])
     nlinarith [norm_nonneg (ContinuousLinearMap.apply ℝ R3 (e3 b))])
   refine ⟨KK, DBnd.comp_clm (P.contDiff_vel.fderiv_right (m := ∞) le_rfl) L hL
-    fun j _ hj X => ?_⟩
+    fun j _ hj X ↦ ?_⟩
   rw [norm_iteratedFDeriv_fderiv]
   exact (hKK (j + 1) (by omega) X).1
 
-theorem db_dC (k : ℕ) (a : Fin 3) : DB 0 k fun X => fderiv ℝ (soundField P.C) X (e3 a) := by
+theorem db_dC (k : ℕ) (a : Fin 3) : DB 0 k fun X ↦ fderiv ℝ (soundField P.C) X (e3 a) := by
   obtain ⟨KK, hKK⟩ := exists_profile_deriv_bounds P (k + 1)
   set L : (R3 →L[ℝ] ℝ) →L[ℝ] ℝ := ContinuousLinearMap.apply ℝ ℝ (e3 a)
   have hL : ‖L‖ ≤ 1 :=
-    (ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun T => by
+    (ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun T ↦ by
       rw [ContinuousLinearMap.apply_apply, mul_comm]; exact T.le_opNorm _).trans (by simp [e3])
   refine ⟨KK, DBnd.comp_clm (P.contDiff_sound.fderiv_right (m := ∞) le_rfl) L hL
-    fun j _ hj X => ?_⟩
+    fun j _ hj X ↦ ?_⟩
   rw [norm_iteratedFDeriv_fderiv]
   exact (hKK (j + 1) (by omega) X).2
 
-theorem db_vel (k : ℕ) (a : Fin 3) : DB 0 k fun X => velField P.U X a := by
+theorem db_vel (k : ℕ) (a : Fin 3) : DB 0 k fun X ↦ velField P.U X a := by
   obtain ⟨KK, hKK⟩ := exists_profile_deriv_bounds P k
   exact ⟨KK, DBnd.comp_clm P.contDiff_vel (EuclideanSpace.proj a) (norm_proj_le a)
-    fun j _ hj X => (hKK j hj X).1⟩
+    fun j _ hj X ↦ (hKK j hj X).1⟩
 
 theorem db_sound (k : ℕ) : DB 0 k (soundField P.C) := by
   obtain ⟨KK, hKK⟩ := exists_profile_deriv_bounds P k
-  exact ⟨KK, P.contDiff_sound, fun j _ hj X => (hKK j hj X).2⟩
+  exact ⟨KK, P.contDiff_sound, fun j _ hj X ↦ (hKK j hj X).2⟩
 
-theorem db_coord (k : ℕ) (a : Fin 3) (c : ℝ) : DB 1 k fun X : R3 => c * X a := by
+theorem db_coord (k : ℕ) (a : Fin 3) (c : ℝ) : DB 1 k fun X : R3 ↦ c * X a := by
   set L : R3 →L[ℝ] ℝ := c • (EuclideanSpace.proj a : R3 →L[ℝ] ℝ)
-  refine ⟨‖L‖, L.contDiff, fun j hj _ X => ?_⟩
+  refine ⟨‖L‖, L.contDiff, fun j hj _ X ↦ ?_⟩
   refine (norm_iteratedFDeriv_clm_le L j X).trans ?_
   have : gsq X ^ ((1 - (j : ℝ)) / 2) ≤ 1 :=
     Real.rpow_le_one_of_one_le_of_nonpos (one_le_gsq X) (by
@@ -293,39 +293,39 @@ theorem db_coord (k : ℕ) (a : Fin 3) (c : ℝ) : DB 1 k fun X : R3 => c * X a 
 
 theorem DB.lower {lo k : ℕ} {f : R3 → ℝ} (h : DB lo k f) {lo' : ℕ} (hlo : lo ≤ lo') :
     DB lo' k f :=
-  let ⟨C, h1, h2⟩ := h; ⟨C, h1, fun j hj hjk X => h2 j (hlo.trans hj) hjk X⟩
+  let ⟨C, h1, h2⟩ := h; ⟨C, h1, fun j hj hjk X ↦ h2 j (hlo.trans hj) hjk X⟩
 
 /-- Matrices with entrywise derivative bounds. -/
-theorem db_matOf {lo k : ℕ} {M : R3 → Fin 5 → Fin 5 → ℝ} (hM : ∀ i l, DB lo k fun X => M X i l) :
-    ∃ C, ContDiff ℝ ∞ (fun X => matOf (M X)) ∧ ∀ j, lo ≤ j → j ≤ k → ∀ X,
-      ‖iteratedFDeriv ℝ j (fun X => matOf (M X)) X‖ ≤ C := by
+theorem db_matOf {lo k : ℕ} {M : R3 → Fin 5 → Fin 5 → ℝ} (hM : ∀ i l, DB lo k fun X ↦ M X i l) :
+    ∃ C, ContDiff ℝ ∞ (fun X ↦ matOf (M X)) ∧ ∀ j, lo ≤ j → j ≤ k → ∀ X,
+      ‖iteratedFDeriv ℝ j (fun X ↦ matOf (M X)) X‖ ≤ C := by
   choose C hC using hM
-  refine ⟨∑ i, ∑ l, C i l, LinearStability.contDiff_matOf' fun i l => (hC i l).1, fun j h1 h2 X =>
+  refine ⟨∑ i, ∑ l, C i l, LinearStability.contDiff_matOf' fun i l ↦ (hC i l).1, fun j h1 h2 X ↦
       ?_⟩
-  exact (LinearStability.norm_iteratedFDeriv_matOf_sum_le (fun i l => (hC i l).1) j X).trans
-    (Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun l _ => (hC i l).2 j h1 h2 X)
+  exact (LinearStability.norm_iteratedFDeriv_matOf_sum_le (fun i l ↦ (hC i l).1) j X).trans
+    (Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun l _ ↦ (hC i l).2 j h1 h2 X)
 
 
-theorem db_div (k : ℕ) : DB 0 k fun X => div3 (velField P.U) X := by
-  refine ((db_gU P k 0 0).add (db_gU P k 1 1)).add (db_gU P k 2 2) |>.of_eq fun X => ?_
+theorem db_div (k : ℕ) : DB 0 k fun X ↦ div3 (velField P.U) X := by
+  refine ((db_gU P k 0 0).add (db_gU P k 1 1)).add (db_gU P k 2 2) |>.of_eq fun X ↦ ?_
   simp [div3, Fin.sum_univ_three, e3]
 
 theorem db_A (k : ℕ) (i m : Fin 5) (q : Fin 3) :
-    DB 1 k fun X => aMat q (P.cx * X q + velField P.U X q) (soundField P.C X) i m := by
-  have ha : DB 1 k fun X => P.cx * X q + velField P.U X q :=
+    DB 1 k fun X ↦ aMat q (P.cx * X q + velField P.U X q) (soundField P.C X) i m := by
+  have ha : DB 1 k fun X ↦ P.cx * X q + velField P.U X q :=
     (db_coord k q P.cx).add ((db_vel P k q).lower (Nat.zero_le 1))
   have hc := (db_sound P k).lower (Nat.zero_le 1)
   unfold aMat
   split_ifs
   · exact ha.add hc
-  · exact ha.of_eq fun X => by ring
-  · exact hc.of_eq fun X => by ring
-  · exact (DB.const 0).of_eq fun X => by ring
+  · exact ha.of_eq fun X ↦ by ring
+  · exact hc.of_eq fun X ↦ by ring
+  · exact (DB.const 0).of_eq fun X ↦ by ring
 
-theorem db_Z (k : ℕ) (i m : Fin 5) : DB 0 k fun X => zEnt (limBg P) 0 X i m := by
-  have hz : ∀ X, zMat (fun a b => fderiv ℝ (velField P.U) X (e3 b) a) (div3 (velField P.U) X) 0
-      (fun a => fderiv ℝ (soundField P.C) X (e3 a)) (fun a => fderiv ℝ (soundField P.C) X (e3 a))
-      1 (fun _ => 0) P.cv i m = zEnt (limBg P) 0 X i m := fun X => by
+theorem db_Z (k : ℕ) (i m : Fin 5) : DB 0 k fun X ↦ zEnt (limBg P) 0 X i m := by
+  have hz : ∀ X, zMat (fun a b ↦ fderiv ℝ (velField P.U) X (e3 b) a) (div3 (velField P.U) X) 0
+      (fun a ↦ fderiv ℝ (soundField P.C) X (e3 a)) (fun a ↦ fderiv ℝ (soundField P.C) X (e3 a))
+      1 (fun _ ↦ 0) P.cv i m = zEnt (limBg P) 0 X i m := fun X ↦ by
     simp only [zEnt, limBg_EC, limBg_EU]
     rw [show (limBg P).C X / (limBg P).Cs 0 X = 1 from div_self (P.soundField_pos X).ne']
     simp only [PiLp.zero_apply]
@@ -356,37 +356,37 @@ theorem db_Z (k : ℕ) (i m : Fin 5) : DB 0 k fun X => zEnt (limBg P) 0 X i m :=
 theorem LEsys_regular_coeffBound (k : ℕ) :
     ∃ C : ℝ, (LEsys P).Regular C ∧ (∀ j, CoeffBound ((LEsys P).A j) k C) ∧
       CoeffBound (LEsys P).B k C := by
-  have hA : ∀ q : Fin 3, ∃ C, ContDiff ℝ ∞ (fun X => matOf (fun i m =>
+  have hA : ∀ q : Fin 3, ∃ C, ContDiff ℝ ∞ (fun X ↦ matOf (fun i m ↦
       aMat q (P.cx * X q + velField P.U X q) (soundField P.C X) i m)) ∧
-      ∀ j, 1 ≤ j → j ≤ max k 1 → ∀ X, ‖iteratedFDeriv ℝ j (fun X => matOf (fun i m =>
+      ∀ j, 1 ≤ j → j ≤ max k 1 → ∀ X, ‖iteratedFDeriv ℝ j (fun X ↦ matOf (fun i m ↦
         aMat q (P.cx * X q + velField P.U X q) (soundField P.C X) i m)) X‖ ≤ C :=
-    fun q => db_matOf fun i m => db_A P (max k 1) i m q
+    fun q ↦ db_matOf fun i m ↦ db_A P (max k 1) i m q
   choose CA hcA hbA using hA
-  obtain ⟨CB, hcB, hbB⟩ := db_matOf (lo := 0) (k := k) fun i m => db_Z P k i m
+  obtain ⟨CB, hcB, hbB⟩ := db_matOf (lo := 0) (k := k) fun i m ↦ db_Z P k i m
   set C := ∑ q, |CA q| + |CB|
-  have hCA : ∀ q, CA q ≤ C := fun q => (le_abs_self _).trans (by
-    have := Finset.single_le_sum (f := fun q => |CA q|) (fun _ _ => abs_nonneg _)
+  have hCA : ∀ q, CA q ≤ C := fun q ↦ (le_abs_self _).trans (by
+    have := Finset.single_le_sum (f := fun q ↦ |CA q|) (fun _ _ ↦ abs_nonneg _)
       (Finset.mem_univ q)
     have := abs_nonneg CB
     simp only [C]; linarith)
   have hCB : CB ≤ C := (le_abs_self _).trans (by
-    have : 0 ≤ ∑ q, |CA q| := Finset.sum_nonneg fun _ _ => abs_nonneg _
+    have : 0 ≤ ∑ q, |CA q| := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
     simp only [C]; linarith)
   have hC0 : 0 ≤ C := by
-    have : 0 ≤ ∑ q, |CA q| := Finset.sum_nonneg fun _ _ => abs_nonneg _
+    have : 0 ≤ ∑ q, |CA q| := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
     have := abs_nonneg CB
     simp only [C]; linarith
-  have hBeq : (LEsys P).B = fun X => -matOf (fun i m => zEnt (limBg P) 0 X i m) := rfl
+  have hBeq : (LEsys P).B = fun X ↦ -matOf (fun i m ↦ zEnt (limBg P) 0 X i m) := rfl
   have hBn : ∀ j X, ‖iteratedFDeriv ℝ j (LEsys P).B X‖ =
-      ‖iteratedFDeriv ℝ j (fun X => matOf (fun i m => zEnt (limBg P) 0 X i m)) X‖ := by
+      ‖iteratedFDeriv ℝ j (fun X ↦ matOf (fun i m ↦ zEnt (limBg P) 0 X i m)) X‖ := by
     intro j X
-    rw [hBeq, show (fun X => -matOf (fun i m => zEnt (limBg P) 0 X i m)) =
-      -(fun X => matOf (fun i m => zEnt (limBg P) 0 X i m)) from rfl, iteratedFDeriv_neg_apply,
+    rw [hBeq, show (fun X ↦ -matOf (fun i m ↦ zEnt (limBg P) 0 X i m)) =
+      -(fun X ↦ matOf (fun i m ↦ zEnt (limBg P) 0 X i m)) from rfl, iteratedFDeriv_neg_apply,
       norm_neg]
-  refine ⟨C, ⟨hC0, fun q X => ?_, fun X => ?_⟩,
-    fun q => ⟨contDiff_infty.1 ((LEsys P).contDiff_A q) k,
-      fun j h1 h2 X => (hbA q j h1 (h2.trans (le_max_left _ _)) X).trans (hCA q)⟩,
-    ⟨contDiff_infty.1 (LEsys P).contDiff_B k, fun j h1 h2 X => by
+  refine ⟨C, ⟨hC0, fun q X ↦ ?_, fun X ↦ ?_⟩,
+    fun q ↦ ⟨contDiff_infty.1 ((LEsys P).contDiff_A q) k,
+      fun j h1 h2 X ↦ (hbA q j h1 (h2.trans (le_max_left _ _)) X).trans (hCA q)⟩,
+    ⟨contDiff_infty.1 (LEsys P).contDiff_B k, fun j h1 h2 X ↦ by
       rw [hBn]; exact (hbB j (Nat.zero_le _) h2 X).trans hCB⟩⟩
   · rw [← norm_iteratedFDeriv_one]
     exact (hbA q 1 le_rfl (le_max_right _ _) X).trans (hCA q)
@@ -404,18 +404,18 @@ theorem LEsys_weight (η : ℝ) (k : ℕ) :
         C * ContinuousWeight.bracketRpow R3 η x) ∧
       ∀ j : ℕ, 1 ≤ j → j ≤ k + 1 → ∀ l x,
         ‖(LEsys P).A l x‖ *
-          ‖iteratedFDeriv ℝ j (fun y => Real.log (ContinuousWeight.bracketRpow R3 η y)) x‖ ≤
+          ‖iteratedFDeriv ℝ j (fun y ↦ Real.log (ContinuousWeight.bracketRpow R3 η y)) x‖ ≤
             C := by
   obtain ⟨KA, hKA, hA⟩ := exists_norm_LEsys_A_le P
   obtain ⟨C1, hC1⟩ := norm_iteratedFDeriv_gpow_le 1 (η / 2)
   have hL : ∀ j ∈ Finset.range (k + 2), ∃ C : ℝ, 1 ≤ j → ∀ x : R3,
-      ‖iteratedFDeriv ℝ j (fun x => Real.log (gsq x)) x‖ ≤ C * gsq x ^ (-((j : ℝ) / 2)) :=
-    fun j _ => if hj : 1 ≤ j then (norm_iteratedFDeriv_log_le j hj).imp fun _ h _ => h
-      else ⟨0, fun h => absurd h hj⟩
+      ‖iteratedFDeriv ℝ j (fun x ↦ Real.log (gsq x)) x‖ ≤ C * gsq x ^ (-((j : ℝ) / 2)) :=
+    fun j _ ↦ if hj : 1 ≤ j then (norm_iteratedFDeriv_log_le j hj).imp fun _ h _ ↦ h
+      else ⟨0, fun h ↦ absurd h hj⟩
   choose! CL hCL using hL
   set SL := ∑ j ∈ Finset.range (k + 2), |CL j|
-  refine ⟨KA * |C1| + KA * (|η / 2| * SL), fun l x => ?_, fun j hj hjk l x => ?_⟩
-  · have hw : ⇑(ContinuousWeight.bracketRpow R3 η) = fun X => gsq X ^ (η / 2) :=
+  refine ⟨KA * |C1| + KA * (|η / 2| * SL), fun l x ↦ ?_, fun j hj hjk l x ↦ ?_⟩
+  · have hw : ⇑(ContinuousWeight.bracketRpow R3 η) = fun X ↦ gsq X ^ (η / 2) :=
       bracket_rpow_eq_gsq η
     rw [hw, ← norm_iteratedFDeriv_one]
     have h1 := hC1 x
@@ -425,22 +425,22 @@ theorem LEsys_weight (η : ℝ) (k : ℕ) :
       rw [← Real.rpow_add hg]; congr 1; push_cast; ring
     have hp : 0 ≤ gsq x ^ (η / 2) := (Real.rpow_pos_of_pos hg _).le
     have hp2 : 0 ≤ gsq x ^ (η / 2 - ((1 : ℕ) : ℝ) / 2) := (Real.rpow_pos_of_pos hg _).le
-    calc ‖(LEsys P).A l x‖ * ‖iteratedFDeriv ℝ 1 (fun X => gsq X ^ (η / 2)) x‖
+    calc ‖(LEsys P).A l x‖ * ‖iteratedFDeriv ℝ 1 (fun X ↦ gsq X ^ (η / 2)) x‖
         ≤ (KA * gsq x ^ ((1 : ℝ) / 2)) * (|C1| * gsq x ^ (η / 2 - ((1 : ℕ) : ℝ) / 2)) :=
           mul_le_mul hA' (h1.trans (mul_le_mul_of_nonneg_right (le_abs_self _) hp2))
             (norm_nonneg _) (by positivity)
       _ = KA * |C1| * gsq x ^ (η / 2) := by rw [← hexp]; ring
       _ ≤ (KA * |C1| + KA * (|η / 2| * SL)) * gsq x ^ (η / 2) := by
           gcongr
-          have : 0 ≤ SL := Finset.sum_nonneg fun _ _ => abs_nonneg _
+          have : 0 ≤ SL := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
           have : 0 ≤ KA * (|η / 2| * SL) := by positivity
           linarith
-  · have hw : (fun y => Real.log (ContinuousWeight.bracketRpow R3 η y)) =
-        fun y => (η / 2) • Real.log (gsq y) := by
+  · have hw : (fun y ↦ Real.log (ContinuousWeight.bracketRpow R3 η y)) =
+        fun y ↦ (η / 2) • Real.log (gsq y) := by
       funext y
       change Real.log (bracket y ^ η) = _
       rw [congrFun (bracket_rpow_eq_gsq η) y, Real.log_rpow (gsq_pos y), smul_eq_mul]
-    rw [hw, iteratedFDeriv_const_smul_apply' ((contDiff_gsq.log fun y =>
+    rw [hw, iteratedFDeriv_const_smul_apply' ((contDiff_gsq.log fun y ↦
       (gsq_pos y).ne').contDiffAt.of_le (by exact_mod_cast le_top)), norm_smul, Real.norm_eq_abs]
     have hjr : j ∈ Finset.range (k + 2) := Finset.mem_range.2 (by omega)
     have h1 := hCL j hjr hj x
@@ -450,15 +450,15 @@ theorem LEsys_weight (η : ℝ) (k : ℕ) :
       exact Real.rpow_le_one_of_one_le_of_nonpos (one_le_gsq x) (by
         have : (1 : ℝ) ≤ j := by exact_mod_cast hj
         linarith)
-    have hCj : |CL j| ≤ SL := Finset.single_le_sum (f := fun j => |CL j|)
-      (fun _ _ => abs_nonneg _) hjr
+    have hCj : |CL j| ≤ SL := Finset.single_le_sum (f := fun j ↦ |CL j|)
+      (fun _ _ ↦ abs_nonneg _) hjr
     have hp : 0 ≤ gsq x ^ (-((j : ℝ) / 2)) := (Real.rpow_pos_of_pos hg _).le
     have hp1 : 0 ≤ gsq x ^ ((1 : ℝ) / 2) := (Real.rpow_pos_of_pos hg _).le
-    have hb : ‖iteratedFDeriv ℝ j (fun x => Real.log (gsq x)) x‖ ≤
+    have hb : ‖iteratedFDeriv ℝ j (fun x ↦ Real.log (gsq x)) x‖ ≤
         SL * gsq x ^ (-((j : ℝ) / 2)) :=
       h1.trans (mul_le_mul_of_nonneg_right ((le_abs_self _).trans hCj) hp)
-    have hSL : 0 ≤ SL := Finset.sum_nonneg fun _ _ => abs_nonneg _
-    calc ‖(LEsys P).A l x‖ * (|η / 2| * ‖iteratedFDeriv ℝ j (fun x => Real.log (gsq x)) x‖)
+    have hSL : 0 ≤ SL := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+    calc ‖(LEsys P).A l x‖ * (|η / 2| * ‖iteratedFDeriv ℝ j (fun x ↦ Real.log (gsq x)) x‖)
         ≤ (KA * gsq x ^ ((1 : ℝ) / 2)) * (|η / 2| * (SL * gsq x ^ (-((j : ℝ) / 2)))) :=
           mul_le_mul (hA l x) (mul_le_mul_of_nonneg_left hb (abs_nonneg _))
             (by positivity) (by positivity)
@@ -481,10 +481,10 @@ theorem exists_c0Semigroup_LE_hkw (k : ℕ) (η : ℝ) :
   have h1 : C1 ≤ C := le_max_left _ _
   have h2 : C2 ≤ C := le_max_right _ _
   refine (LEsys P).exists_c0Semigroup_hkw (HkWeighted.regular_mono hreg h1)
-    (fun j => HkWeighted.coeffBound_mono (hA j) h1) (HkWeighted.coeffBound_mono hB h1)
+    (fun j ↦ HkWeighted.coeffBound_mono (hA j) h1) (HkWeighted.coeffBound_mono hB h1)
     (ContinuousWeight.bracketRpow R3 η) (contDiff_bracketRpow η)
-    (fun i _ => exists_norm_iteratedFDeriv_bracketRpow_le η i) (fun j x => (hW1 j x).trans ?_)
-    (fun j hj hjk l x => (hW2 j hj hjk l x).trans h2)
+    (fun i _ ↦ exists_norm_iteratedFDeriv_bracketRpow_le η i) (fun j x ↦ (hW1 j x).trans ?_)
+    (fun j hj hjk l x ↦ (hW2 j hj hjk l x).trans h2)
   exact mul_le_mul_of_nonneg_right h2 (PDEResLib.bracket_rpow_pos x η).le
 
 /-- **Finite-codimension stability of `L_E` in `Hᵏ_{⟨X⟩^η}`** (K5 `exists_stable_splitting_hkw`),
@@ -512,7 +512,7 @@ theorem exists_stable_splitting_LE_hkw {k : ℕ} (hk : 1 ≤ k) (η : ℝ)
       (∃ C : ℝ, ∀ t : ℝ, 0 ≤ t → ∀ x, Q x = 0 → ‖T t x‖ ≤ C * Real.exp (ω' * t) * ‖x‖) ∧
       (Spectral.spectrum T.generator ∩ {z : ℂ | ω' < z.re}).Finite := by
   refine (LEsys P).exists_stable_splitting_hkw hk (ContinuousWeight.bracketRpow R3 η) T hT χ hχ hK
-    (fun U => ?_) hω'
+    (fun U ↦ ?_) hω'
   rw [LEsys_op]
   exact hdiss U
 

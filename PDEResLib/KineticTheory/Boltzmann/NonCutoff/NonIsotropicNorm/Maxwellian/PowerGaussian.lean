@@ -78,7 +78,7 @@ theorem exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_le
   let p := α + β
   let M : ℝ := 2 ^ |α| * 2 ^ |p / 2|
   let W (v : E) := Real.exp (-(ρ / 2 * ‖v‖ ^ 2))
-  let k (z : E) : ℝ≥0∞ := (ball (0 : E) 1).indicator (fun v => ENNReal.ofReal (‖v‖ ^ α)) z
+  let k (z : E) : ℝ≥0∞ := (ball (0 : E) 1).indicator (fun v ↦ ENNReal.ofReal (‖v‖ ^ α)) z
   let A : ℝ≥0∞ := ∫⁻ z : E, k z
   let B : ℝ≥0∞ := ∫⁻ v : E, ENNReal.ofReal (W v)
   have hA : A ≠ ⊤ := by
@@ -112,7 +112,7 @@ theorem exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_le
     measurableSet_ball
   have hM : 0 ≤ M := by dsimp [M]; positivity
   refine ⟨ENNReal.ofReal (M * D) * (A + B),
-    ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.add_ne_top.mpr ⟨hA, hB⟩), fun u => ?_⟩
+    ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.add_ne_top.mpr ⟨hA, hB⟩), fun u ↦ ?_⟩
   have hpt (z : E) : ENNReal.ofReal (‖z‖ ^ α * bracket z ^ β * bracket (z + u) ^ δ *
       Real.exp (-(ρ * ‖z + u‖ ^ 2))) ≤
         (ENNReal.ofReal (M * D) * ENNReal.ofReal (bracket u ^ p)) *
@@ -161,12 +161,12 @@ theorem exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_le
         (hkz ▸ le_self_add)
     · simp only [if_neg hz, one_mul]
       exact le_add_self
-  have hWm : Measurable fun z : E => ENNReal.ofReal (W (z + u)) := by unfold W; fun_prop
+  have hWm : Measurable fun z : E ↦ ENNReal.ofReal (W (z + u)) := by unfold W; fun_prop
   have htrans : (∫⁻ z : E, ENNReal.ofReal (W (z + u))) = B := by
-    have hm : Measurable fun v : E => ENNReal.ofReal (W v) := by unfold W; fun_prop
+    have hm : Measurable fun v : E ↦ ENNReal.ofReal (W v) := by unfold W; fun_prop
     exact (measurePreserving_add_right (volume : Measure E) u).lintegral_comp hm
   refine (lintegral_mono hpt).trans_eq ?_
-  have hsum : Measurable fun z : E => k z + ENNReal.ofReal (W (z + u)) := hk.add hWm
+  have hsum : Measurable fun z : E ↦ k z + ENNReal.ofReal (W (z + u)) := hk.add hWm
   rw [lintegral_const_mul _ hsum, lintegral_add_left hk, htrans]
   change _ = ENNReal.ofReal (M * D) * (A + B) * ENNReal.ofReal (bracket u ^ p)
   dsimp only [A]
@@ -192,7 +192,7 @@ theorem exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_ge [Nontrivial E]
   let B : ℝ := Real.exp (-(ρ * 3 ^ 2)) / D
   have hB : 0 < B := div_pos (Real.exp_pos _) hD
   refine ⟨ENNReal.ofReal B * V, ENNReal.mul_pos (ENNReal.ofReal_pos.mpr hB).ne' hV.ne',
-    ENNReal.mul_ne_top ENNReal.ofReal_ne_top hVtop, fun u => ?_⟩
+    ENNReal.mul_ne_top ENNReal.ofReal_ne_top hVtop, fun u ↦ ?_⟩
   obtain ⟨a, ha, hau, hva⟩ : ∃ a : E, ‖a‖ = 2 ∧ 2 ≤ ‖a - u‖ ∧ V ≤ volume (ball a 1) := by
     by_cases h : 2 ≤ ‖e - u‖
     · exact ⟨e, he, h, min_le_left _ _⟩
@@ -203,7 +203,7 @@ theorem exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_ge [Nontrivial E]
   let F (w : E) := ENNReal.ofReal
     (‖w - u‖ ^ α * bracket (w - u) ^ β * Real.exp (-(ρ * ‖w‖ ^ 2)))
   have hFm : Measurable F :=
-    (((by fun_prop : Measurable fun w : E => ‖w - u‖ ^ α).mul
+    (((by fun_prop : Measurable fun w : E ↦ ‖w - u‖ ^ α).mul
       ((continuous_bracket_rpow β).measurable.comp (by fun_prop))).mul
       (by fun_prop)).ennreal_ofReal
   have htrans : (∫⁻ z : E, F (z + u)) = ∫⁻ w : E, F w :=
@@ -296,7 +296,7 @@ theorem exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_comparable [Nontrivi
       a⁻¹ * a = 1 := ENNReal.inv_mul_cancel ha.ne' hat
   refine ⟨C, max_lt (lt_top_iff_ne_top.mpr (ENNReal.mul_ne_top hBt
     (ENNReal.inv_ne_top.mpr hA'.ne'))) (lt_top_iff_ne_top.mpr
-    (ENNReal.mul_ne_top hBt' (ENNReal.inv_ne_top.mpr hA.ne'))) |>.ne, fun u => ?_⟩
+    (ENNReal.mul_ne_top hBt' (ENNReal.inv_ne_top.mpr hA.ne'))) |>.ne, fun u ↦ ?_⟩
   let W := ENNReal.ofReal (bracket u ^ (α + β))
   have hcompare {a b F G : ℝ≥0∞} (ha : 0 < a) (hat : a ≠ ⊤)
       (hf : F ≤ b * W) (hg : a * W ≤ G) (hc : b * a⁻¹ ≤ C) :
@@ -327,7 +327,7 @@ private theorem lintegral_submodule_norm_rpow_mul_bracket_mul_gaussian_eq
     (‖z‖ ^ a * bracket z ^ b * Real.exp (-(ρ * ‖z + u‖ ^ 2)))
   have hJ (a b : ℝ) : J a b = ∫⁻ z : F, A a b z := by
     have hA : Measurable (A a b) :=
-      (((by fun_prop : Measurable fun z : F => ‖z‖ ^ a).mul
+      (((by fun_prop : Measurable fun z : F ↦ ‖z‖ ^ a).mul
         (continuous_bracket_rpow b).measurable).mul (by fun_prop)).ennreal_ofReal
     rw [← e.measurePreserving.lintegral_comp hA]
     apply lintegral_congr
@@ -335,9 +335,9 @@ private theorem lintegral_submodule_norm_rpow_mul_bracket_mul_gaussian_eq
     simp only [A, ← map_add e, e.norm_map, bracket]
   let M := ENNReal.ofReal (Real.exp (-(ρ * ‖(↑w : E)‖ ^ 2)))
   have hI (a b : ℝ) : I a b = J a b * M := by
-    have hF : Measurable (fun z : L => ENNReal.ofReal
+    have hF : Measurable (fun z : L ↦ ENNReal.ofReal
         (‖z‖ ^ a * bracket z ^ b * Real.exp (-(ρ * ‖z + u‖ ^ 2)))) :=
-      (((by fun_prop : Measurable fun z : L => ‖z‖ ^ a).mul
+      (((by fun_prop : Measurable fun z : L ↦ ‖z‖ ^ a).mul
         (continuous_bracket_rpow b).measurable).mul (by fun_prop)).ennreal_ofReal
     rw [← lintegral_mul_const M hF]
     apply lintegral_congr
@@ -370,7 +370,7 @@ theorem exists_lintegral_submodule_norm_rpow_mul_bracket_mul_gaussian_comparable
   letI : Nontrivial F := Module.nontrivial_of_finrank_pos (R := ℝ) (by rwa [hf])
   obtain ⟨C, hC, hc⟩ := exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_comparable
     (E := F) (by simpa only [hf] using hα) (by simpa only [hf] using hα') hsum hρ
-  refine ⟨C, hC, fun L hL u w => ?_⟩
+  refine ⟨C, hC, fun L hL u w ↦ ?_⟩
   let e : L ≃ₗᵢ[ℝ] F := ((stdOrthonormalBasis ℝ L).reindex (finCongr hL)).repr
   dsimp only
   rw [lintegral_submodule_norm_rpow_mul_bracket_mul_gaussian_eq L e,
@@ -396,7 +396,7 @@ theorem exists_lintegral_submodule_norm_rpow_mul_bracket_mul_gaussian_bounds
   obtain ⟨A, hA, hAt, ha⟩ := exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_ge (E := F) α β hρ
   obtain ⟨B, hB, hb⟩ := exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_le
     (E := F) α β 0 (by simpa only [hf] using hα) hρ
-  refine ⟨A, B, hA, hAt, hB, fun L hL u w => ?_⟩
+  refine ⟨A, B, hA, hAt, hB, fun L hL u w ↦ ?_⟩
   let e : L ≃ₗᵢ[ℝ] F := ((stdOrthonormalBasis ℝ L).reindex (finCongr hL)).repr
   dsimp only [I, W]
   rw [lintegral_submodule_norm_rpow_mul_bracket_mul_gaussian_eq L e, ← mul_assoc, ← mul_assoc]

@@ -21,7 +21,7 @@ theorem HasAngularTailBound.enorm_cutoff_signedWeakCollision_add_firstOrder_le
     {d : ℕ} {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hd : 2 ≤ d) (hs : s < 1)
     {ε L : ℝ} (hε : 0 < ε) (hL : 0 < L)
-    {φ : ℝ → ℝ} (hφ : Measurable φ) (hΦ : Integrable (fun z : Vel d => (φ ‖z‖ : ℂ)))
+    {φ : ℝ → ℝ} (hφ : Measurable φ) (hΦ : Integrable (fun z : Vel d ↦ (φ ‖z‖ : ℂ)))
     {g : Vel d → ℝ} (hg : Integrable g) (H T : 𝓢(Vel d, ℝ)) :
     let U (z : Vel d) := ∫ σ : sphere (0 : Vel d) 1,
       ((K.angularTruncation ε).ang (⟪z, (σ : Vel d)⟫ / ‖z‖) *
@@ -63,10 +63,10 @@ theorem HasAngularTailBound.enorm_cutoff_signedWeakCollision_add_firstOrder_le
     ((Td.continuous.comp hv).clm_apply (hw.sub hv))
   have hA : Measurable A := hJ.measurable.indicator hE
   have hInt {p : X → ℝ} (hp : Measurable p) {M : ℝ} (hM : ∀ x, ‖p x‖ ≤ M) :
-      Integrable (fun x => c x * p x) μ := by
+      Integrable (fun x ↦ c x * p x) μ := by
     have hh := h.integrable_cutoff_mul_partner_mul_bounded hd hε hφ hΦ hg
-      (p := fun x => (p x : ℂ)) hp.complex_ofReal (fun x => by simpa using hM x)
-    exact (Complex.reCLM.integrable_comp hh).congr (ae_of_all _ fun x => by
+      (p := fun x ↦ (p x : ℂ)) hp.complex_ofReal (fun x ↦ by simpa using hM x)
+    exact (Complex.reCLM.integrable_comp hh).congr (ae_of_all _ fun x ↦ by
       simp [c, B, rel, pre, K', Complex.real_smul])
   have hi : Integrable I μ := by
     apply hInt hD.measurable (M := SchwartzMap.seminorm ℝ 0 0 H *
@@ -107,8 +107,8 @@ theorem HasAngularTailBound.enorm_cutoff_signedWeakCollision_add_firstOrder_le
     exact integral_prod _ hv
   have hIeq : Cutoff.signedWeakCollision K' φ g H T = ∫ x : X, I x ∂μ := by
     rw [hswap I hi]
-    refine integral_congr_ae (ae_of_all _ fun v => integral_congr_ae (ae_of_all _ fun vs => ?_))
-    refine integral_congr_ae (ae_of_all _ fun σ => ?_)
+    refine integral_congr_ae (ae_of_all _ fun v ↦ integral_congr_ae (ae_of_all _ fun vs ↦ ?_))
+    refine integral_congr_ae (ae_of_all _ fun σ ↦ ?_)
     simp only [I, D, c, B, rel, pre, w, CollisionKernel.B,
       CollisionKernel.angularKernel, one_mul, smul_eq_mul]
     ring
@@ -125,15 +125,15 @@ theorem HasAngularTailBound.enorm_cutoff_signedWeakCollision_add_firstOrder_le
         apply measurableSet_le _ measurable_const
         unfold d postVelStar
         fun_prop
-      refine (hb.indicator hm).congr (ae_of_all _ fun σ => ?_)
+      refine (hb.indicator hm).congr (ae_of_all _ fun σ ↦ ?_)
       by_cases hc : L * ‖d σ‖ ≤ 1
       · rw [indicator_of_mem (show σ ∈ {i : S | L * ‖d i‖ ≤ 1} from hc)]
         simp [a, smallDisplacementIndicator, CollisionKernel.B, CollisionKernel.angularKernel,
           K', hc]
       · rw [indicator_of_notMem (show σ ∉ {i : S | L * ‖d i‖ ≤ 1} from hc)]
         simp [a, smallDisplacementIndicator, hc]
-    have hai : Integrable (fun σ : S => a σ • d σ) τ := by
-      refine ha.smul_bdd ‖z‖ (by unfold d postVelStar; fun_prop) (ae_of_all _ fun σ => ?_)
+    have hai : Integrable (fun σ : S ↦ a σ • d σ) τ := by
+      refine ha.smul_bdd ‖z‖ (by unfold d postVelStar; fun_prop) (ae_of_all _ fun σ ↦ ?_)
       exact norm_postVelStar_zero_le z (norm_eq_of_mem_sphere σ)
     have hform (σ : S) : F (vs, v, σ) =
         -(φ ‖z‖ * g vs * H v) * (Td v) (a σ • d σ) := by
@@ -157,7 +157,7 @@ theorem HasAngularTailBound.enorm_cutoff_signedWeakCollision_add_firstOrder_le
   refine lintegral_mono_ae ?_
   filter_upwards [hR.prod_right_ae] with vs hvs
   rw [lintegral_prod _ hvs.aestronglyMeasurable.enorm]
-  refine lintegral_mono fun v => lintegral_mono fun σ => ?_
+  refine lintegral_mono fun v ↦ lintegral_mono fun σ ↦ ?_
   let x : X := (vs, v, σ)
   have heq : R x = c x * H (pre x) * cutoffTestRemainder T L⁻¹ (pre x) (w x) := by
     have hTd : Td (pre x) = fderiv ℝ T (pre x) := rfl

@@ -33,21 +33,21 @@ theorem eLpNorm_congr_norm_ae_of_iff {f : α → F} {g : α → G}
   by_cases hf : AEStronglyMeasurable f μ
   · exact eLpNorm_congr_norm_ae hf (hfg.1 hf) h
   · rw [eLpNorm_of_not_aestronglyMeasurable hf,
-      eLpNorm_of_not_aestronglyMeasurable fun hg => hf (hfg.2 hg)]
+      eLpNorm_of_not_aestronglyMeasurable fun hg ↦ hf (hfg.2 hg)]
 
 /-- Composition with a linear isometric equivalence preserves `Lᵖ` seminorms. -/
 theorem eLpNorm_linearIsometryEquiv_comp {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F]
     [NormedSpace 𝕜 G] (e : F ≃ₗᵢ[𝕜] G) (f : α → F) :
-    eLpNorm (fun x => e (f x)) p μ = eLpNorm f p μ :=
+    eLpNorm (fun x ↦ e (f x)) p μ = eLpNorm f p μ :=
   eLpNorm_congr_norm_ae_of_iff e.toHomeomorph.isEmbedding.aestronglyMeasurable_comp_iff
-    (Eventually.of_forall fun x => e.norm_map (f x))
+    (Eventually.of_forall fun x ↦ e.norm_map (f x))
 
 /-- Composition with a linear isometric equivalence preserves `Lᵖ`. -/
 theorem MemLp.linearIsometryEquiv_comp {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedSpace 𝕜 F]
     [NormedSpace 𝕜 G] (e : F ≃ₗᵢ[𝕜] G) {f : α → F} (hf : MemLp f p μ) :
-    MemLp (fun x => e (f x)) p μ :=
+    MemLp (fun x ↦ e (f x)) p μ :=
   hf.congr_norm (e.continuous.comp_aestronglyMeasurable hf.aestronglyMeasurable)
-    (Eventually.of_forall fun x => (e.norm_map (f x)).symm)
+    (Eventually.of_forall fun x ↦ (e.norm_map (f x)).symm)
 
 /-- A function continuous on a set which contains almost every point is a.e. strongly
 measurable; the set need not be measurable. -/

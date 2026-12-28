@@ -36,7 +36,7 @@ private theorem exists_smallDisplacementAngularMass_ge (hd : 2 ≤ d) (q : ℝ) 
       exact_mod_cast (show 0 < d - 1 by omega)
     have hΓ := Real.Gamma_pos_of_pos (half_pos hdp)
     positivity
-  refine ⟨S * (a / 2 * (a / Real.pi) ^ (d - 2)), by positivity, fun v vs hr => ?_⟩
+  refine ⟨S * (a / 2 * (a / Real.pi) ^ (d - 2)), by positivity, fun v vs hr ↦ ?_⟩
   let b := bracket (v - vs)
   let δ := min θ₀ 1 / (1 + ‖v - vs‖)
   have hb : 0 < b := bracket_pos _
@@ -80,13 +80,13 @@ theorem exists_smallDisplacementFrequency_ge (hd : 2 ≤ d) (q : ℝ) {θ₀ : �
     exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_ge (E := Vel d) q β
       (by norm_num : 0 < (1 / 2 : ℝ))
   refine ⟨ENNReal.ofReal (A * m) * D, by positivity,
-    ENNReal.mul_ne_top ENNReal.ofReal_ne_top hDt, fun v => ?_⟩
+    ENNReal.mul_ne_top ENNReal.ofReal_ne_top hDt, fun v ↦ ?_⟩
   rw [mul_assoc]
   refine (mul_le_mul_right (hdconv v) _).trans ?_
   let f (z : Vel d) := ENNReal.ofReal (‖z‖ ^ q * bracket z ^ β *
     Real.exp (-(1 / 2 * ‖z + v‖ ^ 2)))
   change ENNReal.ofReal (A * m) * (∫⁻ z, f z) ≤ _
-  rw [← lintegral_sub_right_eq_self (fun z => f z) v,
+  rw [← lintegral_sub_right_eq_self (fun z ↦ f z) v,
     ← lintegral_const_mul _ (by unfold f bracket; fun_prop)]
   apply lintegral_mono_ae
   filter_upwards [compl_mem_ae_iff.2 (measure_singleton v)] with vs hvs
@@ -156,7 +156,7 @@ theorem smallDisplacementAngularMass_le (hd : 2 ≤ d) (q θ₀ : ℝ)
     (if θ ∈ Ioc 0 θ₀ ∧ r * Real.sin (θ / 2) ≤ 1 then ENNReal.ofReal (r ^ q) else 0)
   have hF : (∫⁻ θ in Ioo 0 Real.pi, F θ) ≤ ENNReal.ofReal a * U := by
     calc
-      _ ≤ ∫⁻ θ in Ioo 0 Real.pi, (Ioc (0 : ℝ) a).indicator (fun _ => U) θ := by
+      _ ≤ ∫⁻ θ in Ioo 0 Real.pi, (Ioc (0 : ℝ) a).indicator (fun _ ↦ U) θ := by
         apply setLIntegral_mono' measurableSet_Ioo
         intro θ hθ
         unfold F
@@ -201,14 +201,14 @@ theorem exists_smallDisplacementFrequency_le (hd : 2 ≤ d) {q : ℝ}
     exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_le (E := Vel d) q β 0
       (by simpa using hq) (by norm_num : 0 < (1 / 2 : ℝ))
   refine ⟨ENNReal.ofReal (A * m) * D,
-    ENNReal.mul_ne_top ENNReal.ofReal_ne_top hDt, fun v => ?_⟩
+    ENNReal.mul_ne_top ENNReal.ofReal_ne_top hDt, fun v ↦ ?_⟩
   let f (z : Vel d) := ENNReal.ofReal (‖z‖ ^ q * bracket z ^ β *
     Real.exp (-(1 / 2 * ‖z + v‖ ^ 2)))
   have hf : (∫⁻ z, f z) ≤ D * ENNReal.ofReal (bracket v ^ (q + β)) := by
     simpa only [f, Real.rpow_zero, mul_one] using hdconv v
   rw [mul_assoc]
   refine le_trans ?_ (mul_le_mul_right hf _)
-  rw [← lintegral_sub_right_eq_self (fun z => f z) v,
+  rw [← lintegral_sub_right_eq_self (fun z ↦ f z) v,
     ← lintegral_const_mul _ (by unfold f bracket; fun_prop)]
   apply lintegral_mono_ae
   filter_upwards [compl_mem_ae_iff.2 (measure_singleton v)] with vs hvs
@@ -241,7 +241,7 @@ theorem lintegral_sin_pow_displacementWindow_ge (d : ℕ) {r R θ₀ : ℝ}
   have ha : 0 < a := by dsimp [a]; positivity
   have hbt : b ≤ θ₀ := ht.trans (min_le_left _ _)
   have hb : b ≤ 1 := ht.trans (min_le_right _ _)
-  have hsub : Ioo a b ⊆ Ioo 0 Real.pi := fun θ h =>
+  have hsub : Ioo a b ⊆ Ioo 0 Real.pi := fun θ h ↦
     ⟨ha.trans h.1, h.2.trans_le (hb.trans (by linarith [Real.pi_gt_three]))⟩
   have hIn : (∫⁻ _ in Ioo a b, U) ≤ ∫⁻ θ in Ioo a b, F θ := by
     apply setLIntegral_mono' measurableSet_Ioo
@@ -299,7 +299,7 @@ theorem displacementWindowAngularMass_le (hd : 2 ≤ d) (q θ₀ lo : ℝ) {hi :
       (if θ ∈ Ioc 0 θ₀ ∧ r * Real.sin (θ / 2) ∈ Icc lo hi then ENNReal.ofReal (r ^ q) else 0)) ≤
         ENNReal.ofReal a * U := by
     calc
-      _ ≤ ∫⁻ θ in Ioo 0 Real.pi, (Ioc (0 : ℝ) a).indicator (fun _ => U) θ := by
+      _ ≤ ∫⁻ θ in Ioo 0 Real.pi, (Ioc (0 : ℝ) a).indicator (fun _ ↦ U) θ := by
         apply setLIntegral_mono' measurableSet_Ioo
         intro θ hθ
         split

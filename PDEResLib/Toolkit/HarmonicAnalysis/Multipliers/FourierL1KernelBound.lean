@@ -42,18 +42,18 @@ def derivSum (m : 𝓢(V, ℂ)) : ℝ :=
 
 /-- `‖D^j m‖` is integrable for a Schwartz function `m`. -/
 theorem integrable_norm_iteratedFDeriv (m : 𝓢(V, ℂ)) (j : ℕ) :
-    Integrable (fun v => ‖iteratedFDeriv ℝ j (m : V → ℂ) v‖) volume := by
+    Integrable (fun v ↦ ‖iteratedFDeriv ℝ j (m : V → ℂ) v‖) volume := by
   have h := integrable_pow_mul_iteratedFDeriv volume m 0 j
   simpa only [pow_zero, one_mul] using h
 
 theorem derivSum_nonneg (m : 𝓢(V, ℂ)) : 0 ≤ derivSum m :=
-  Finset.sum_nonneg fun _ _ => integral_nonneg fun _ => norm_nonneg _
+  Finset.sum_nonneg fun _ _ ↦ integral_nonneg fun _ ↦ norm_nonneg _
 
 theorem integral_norm_iteratedFDeriv_le_derivSum (m : 𝓢(V, ℂ)) {j : ℕ}
     (hj : j ≤ Module.finrank ℝ V + 1) :
     ∫ v, ‖iteratedFDeriv ℝ j (m : V → ℂ) v‖ ≤ derivSum m :=
-  Finset.single_le_sum (f := fun j => ∫ v, ‖iteratedFDeriv ℝ j (m : V → ℂ) v‖)
-    (fun _ _ => integral_nonneg fun _ => norm_nonneg _) (Finset.mem_range.mpr (by omega))
+  Finset.single_le_sum (f := fun j ↦ ∫ v, ‖iteratedFDeriv ℝ j (m : V → ℂ) v‖)
+    (fun _ _ ↦ integral_nonneg fun _ ↦ norm_nonneg _) (Finset.mem_range.mpr (by omega))
 
 /-! ### Pointwise bounds on `𝓕 m` -/
 
@@ -68,7 +68,7 @@ theorem pow_mul_norm_fourier_le (m : 𝓢(V, ℂ)) (x : V) :
     ‖x‖ ^ (Module.finrank ℝ V + 1) * ‖𝓕 (m : V → ℂ) x‖ ≤
       2 ^ (Module.finrank ℝ V + 1) * derivSum m := by
   have h := Real.pow_mul_norm_iteratedFDeriv_fourier_le (m.smooth ⊤)
-    (fun k n _ _ => integrable_pow_mul_iteratedFDeriv volume m k n) (k := 0)
+    (fun k n _ _ ↦ integrable_pow_mul_iteratedFDeriv volume m k n) (k := 0)
     (n := Module.finrank ℝ V + 1) le_top le_top x
   rw [Finset.sum_product, Finset.sum_range_one] at h
   simp only [norm_iteratedFDeriv_zero, pow_zero, one_mul, Nat.cast_zero, mul_zero, zero_add] at h
@@ -136,7 +136,7 @@ theorem norm_fourierInv_le_weight (m : 𝓢(V, ℂ)) (x : V) :
 
 /-- The weight `(1 + |x|)^{-(d+1)}` is integrable. -/
 theorem integrable_weight :
-    Integrable (fun x : V => (1 + ‖x‖) ^ (-((Module.finrank ℝ V : ℝ) + 1))) volume :=
+    Integrable (fun x : V ↦ (1 + ‖x‖) ^ (-((Module.finrank ℝ V : ℝ) + 1))) volume :=
   integrable_one_add_norm (by linarith)
 
 /-- **`L¹` bound from a weighted pointwise bound**: if `‖g(x)‖ ≤ A (1 + |x|)^{-(d+1)}` for all
@@ -149,8 +149,8 @@ theorem eLpNorm_one_le_of_norm_le_weight {g : V → ℂ} (hg : AEStronglyMeasura
   have hint := integrable_weight (V := V)
   rw [eLpNorm_one_eq_lintegral_enorm hg, ← integral_const_mul,
     ofReal_integral_eq_lintegral_ofReal (hint.const_mul A)
-      (Filter.Eventually.of_forall fun x => mul_nonneg hA (by positivity))]
-  refine lintegral_mono fun x => ?_
+      (Filter.Eventually.of_forall fun x ↦ mul_nonneg hA (by positivity))]
+  refine lintegral_mono fun x ↦ ?_
   rw [← ofReal_norm]
   exact ENNReal.ofReal_le_ofReal (h x)
 
@@ -161,7 +161,7 @@ def kernelConst (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   weightConst V * ∫ x : V, (1 + ‖x‖) ^ (-((Module.finrank ℝ V : ℝ) + 1))
 
 theorem kernelConst_nonneg : 0 ≤ kernelConst V :=
-  mul_nonneg (weightConst_pos (V := V)).le (integral_nonneg fun _ => by positivity)
+  mul_nonneg (weightConst_pos (V := V)).le (integral_nonneg fun _ ↦ by positivity)
 
 /-- **Compact multiplier kernel estimate**: `‖𝓕 m‖_{L¹} ≤ C_d Σ_{j ≤ d+1} ‖D^j m‖_{L¹}`. -/
 theorem eLpNorm_fourier_one_le (m : 𝓢(V, ℂ)) :

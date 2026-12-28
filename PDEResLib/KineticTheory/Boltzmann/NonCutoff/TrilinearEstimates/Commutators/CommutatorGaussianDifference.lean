@@ -50,7 +50,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_lintegral_gaussian_clippedTestEnerg
     dsimp only [c]
     congr 2
     ring
-  refine ⟨ENNReal.ofReal c * (A + B), by finiteness, fun o {h} hh => ?_⟩
+  refine ⟨ENNReal.ofReal c * (A + B), by finiteness, fun o {h} hh ↦ ?_⟩
   rw [he]
   let Y (v u : V) (σ : S) := if o then postVel v u σ else v
   let F (x : Z) := ENNReal.ofReal (Real.exp (-((ρ / 2) * ‖Y x.1.1 x.1.2 x.2‖ ^ 2)) *
@@ -115,7 +115,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.lintegral_far_le_regularized
   let D := ENNReal.ofReal ((2 : ℝ) ^ |γ|)
   have hA : MeasurableSet A := measurableSet_lt measurable_const (by fun_prop)
   have hkr : Measurable R.kin := by
-    change Measurable (fun r : ℝ => (1 + r ^ 2) ^ (γ / 2))
+    change Measurable (fun r : ℝ ↦ (1 + r ^ 2) ^ (γ / 2))
     fun_prop
   have hm (T : CollisionKernel 3) (hk : Measurable T.kin) (hb : Measurable T.ang)
     : Measurable (P T) :=
@@ -216,7 +216,7 @@ private theorem AMUXY.JFA.lintegral_pairSum_le {μ : Measure Z} {U V' : Z → �
     (hU : Measurable U) (hV : Measurable V') {D A B : ℝ≥0∞}
     (h₁ : (∫⁻ x, U x ∂μ) ≤ A * B) (h₂ : (∫⁻ x, V' x ∂μ) ≤ A * B) :
     (∫⁻ x, D * (U x + V' x) ∂μ) ≤ D * (A + A) * B := by
-  have hm : Measurable (fun x => U x + V' x) := hU.add hV
+  have hm : Measurable (fun x ↦ U x + V' x) := hU.add hV
   rw [lintegral_const_mul _ hm, lintegral_add_left hU, mul_assoc, add_mul]
   exact mul_le_mul_right (add_le_add h₁ h₂) D
 
@@ -238,11 +238,11 @@ private theorem AMUXY.JFA.measurable_far_gaussian_factors (ℓ : ℝ) {f g h : V
     have hy : Continuous (y o) := by
       cases o
       · exact continuous_snd.comp continuous_fst
-      · change Continuous (fun x : Z => postVelStar x.1.1 x.1.2 x.2)
+      · change Continuous (fun x : Z ↦ postVelStar x.1.1 x.1.2 x.2)
         unfold postVelStar
         fun_prop
     exact ((continuous_maxwellian.comp hy).rpow_const
-      (fun x => Or.inl (stdMaxwellian_pos _).ne')).measurable
+      (fun x ↦ Or.inl (stdMaxwellian_pos _).ne')).measurable
   have hX (o : Bool) : Measurable (X o) := by
     exact (((hqM _ _).mul hd).mul (hf.comp (measurable_snd.comp measurable_fst))).mul
       (hg.comp (measurable_fst.comp measurable_fst))
@@ -284,7 +284,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_lintegral_far_background_commutator
   have hU : U ≠ ⊤ := by unfold U; finiteness
   have hV₀ : V₀ ≠ ⊤ := ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hp hU)
     (ENNReal.rpow_ne_top_of_nonneg hp hB)
-  refine ⟨D, by unfold D; finiteness, fun {f g h} hf hg hh => ?_⟩
+  refine ⟨D, by unfold D; finiteness, fun {f g h} hf hg hh ↦ ?_⟩
   let μ := K.collisionMeasure.restrict {x : Z | 1 < ‖x.1.1 - x.1.2‖}
   let w (x : Z) := postVel x.1.1 x.1.2 x.2
   let y (o : Bool) (x : Z) := if o then postVelStar x.1.1 x.1.2 x.2 else x.1.2
@@ -303,7 +303,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_lintegral_far_background_commutator
     else min (weightedVelocityEnergy 0 f * weightedVelocityEnergy (a + β) g)
       (weightedVelocityEnergy β f * weightedVelocityEnergy a g)
   have hXX (o : Bool) : (∫⁻ x, ‖X o x‖ₑ ^ (2 : ℝ) ∂μ) ≤ U * I := by
-    refine (hK.lintegral_far_le_regularized (F := fun x => ‖X o x‖ₑ ^ (2 : ℝ))
+    refine (hK.lintegral_far_le_regularized (F := fun x ↦ ‖X o x‖ₑ ^ (2 : ℝ))
       ((hX o).enorm.pow_const _)).trans ?_
     have he (x : Z) : ‖X o x‖ₑ ^ (2 : ℝ) = ENNReal.ofReal (q (1 / 4) o x * d x ^ 2 *
         (f x.1.2 ^ 2 * g x.1.1 ^ 2)) := by
@@ -328,7 +328,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_lintegral_far_background_commutator
   have hI : I ^ p = if 0 ≤ β then L β f * L (a + β) g
       else min (L 0 f * L (a + β) g) (L β f * L a g) := by
     have hm {x y : ℝ≥0∞} : (min x y) ^ p = min (x ^ p) (y ^ p) :=
-      Monotone.map_min (fun _ _ h => ENNReal.rpow_le_rpow h hp)
+      Monotone.map_min (fun _ _ h ↦ ENNReal.rpow_le_rpow h hp)
     unfold I L
     split_ifs <;> simp only [hm, ENNReal.mul_rpow_of_nonneg _ _ hp, p]
   have hs (o : Bool) : (∫⁻ x, ‖X o x‖ₑ * ‖Y o x‖ₑ ∂μ) ≤ V₀ * I ^ p * L β h := by
@@ -343,7 +343,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_lintegral_far_background_commutator
         (‖X false x‖ₑ * ‖Y false x‖ₑ + ‖X true x‖ₑ * ‖Y true x‖ₑ) :=
     enorm_gaussian_partnerDifference_le m₀ hE hDiff ℓ f g h x
   rw [← hI]
-  have hmeas (o : Bool) : Measurable (fun x => ‖X o x‖ₑ * ‖Y o x‖ₑ) :=
+  have hmeas (o : Bool) : Measurable (fun x ↦ ‖X o x‖ₑ * ‖Y o x‖ₑ) :=
     (hX o).enorm.mul (hY o).enorm
   refine (lintegral_mono hpnt).trans ((lintegral_pairSum_le
     (hmeas false) (hmeas true) ((hs false).trans_eq (mul_assoc _ _ _))
@@ -368,6 +368,6 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_lintegral_far_gaussian_commutatorDi
   obtain ⟨E, hE, hDiff⟩ := exists_stdMaxwellian_rpow_sub_sq_le_min (d := 3)
     (a := 1 / 2) (by norm_num)
   exact hK.exists_lintegral_far_background_commutatorDifference_le ℓ hℓ
-    (fun v : V => M v ^ (1 / 2 : ℝ)) hE (fun a b => hDiff b a)
+    (fun v : V ↦ M v ^ (1 / 2 : ℝ)) hE (fun a b ↦ hDiff b a)
 
 end KineticTheory.Boltzmann

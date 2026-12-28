@@ -19,7 +19,7 @@ local notation "S" => sphere (0 : Vel d) 1
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
 /-- The square root of the standard Maxwellian. -/
-local notation "q" => fun v : Vel d => Real.sqrt (stdMaxwellian d v)
+local notation "q" => fun v : Vel d ↦ Real.sqrt (stdMaxwellian d v)
 
 /-- If `‖σ‖ = 1`, then `⟪postVel v w σ - w, v - postVel v w σ⟫` vanishes. -/
 private theorem postVel_sub_orthogonal_displacement (v w σ : Vel d) (hσ : ‖σ‖ = 1) :
@@ -68,7 +68,7 @@ private theorem exists_evenMixedGaussianRemainder_bound (dim : ℕ) :
         C * min (‖v - postVel v w σ‖ ^ 2) 1 *
           Real.exp (-(‖postVel v w σ‖ ^ 2 + ‖w‖ ^ 2) / 80) := by
   obtain ⟨C, hC, hbound⟩ := exists_abs_even_maxwellian_cross_sub_le dim
-  refine ⟨C, hC, fun v w σ hσ hf => ?_⟩
+  refine ⟨C, hC, fun v w σ hσ hf ↦ ?_⟩
   simpa only [evenMixedGaussianRemainder, Real.sqrt_eq_rpow] using hbound
     (postVel v w σ) w (v - postVel v w σ) (postVel_sub_orthogonal_displacement v w σ hσ)
     (norm_displacement_le_postVel_sub v w σ hf)
@@ -83,7 +83,7 @@ private theorem collisionMeasure_ae_forward (K : CollisionKernel d)
   have hU : Measurable U := (K.measurable_B_comp hk hb (by fun_prop) (by fun_prop)).ennreal_ofReal
   let ν : Measure Z := (volume.prod volume).prod (sphereMeasure d)
   have hbase : ∀ᵐ x ∂ν, U x ≠ 0 → 0 ≤ ⟪x.1.1 - x.1.2, (x.2 : Vel d)⟫ := by
-    refine Filter.Eventually.of_forall fun x hx => le_of_not_gt fun hneg => hx ?_
+    refine Filter.Eventually.of_forall fun x hx ↦ le_of_not_gt fun hneg ↦ hx ?_
     have hh : K.ang (⟪x.1.1 - x.1.2, (x.2 : Vel d)⟫ / ‖x.1.1 - x.1.2‖) = 0 :=
       hf.ang_div_norm_eq_zero_of_inner_neg (norm_eq_of_mem_sphere x.2) hneg
     simp only [U, CollisionKernel.B, hh, mul_zero, ENNReal.ofReal_zero]
@@ -131,7 +131,7 @@ private theorem NonCutoff.HasAngularTailBound.exists_lintegral_mixedGaussianSqua
         B * weightedVelocityEnergy (γ + 2 * s) g := by
   obtain ⟨B, hB, hest⟩ := h.exists_lintegral_min_mul_postGaussian_le
     hfwd hd hs₀ hs hγ hkin hρ
-  refine ⟨B, hB, fun {g} hg => ?_⟩
+  refine ⟨B, hB, fun {g} hg ↦ ?_⟩
   let U (x : Z) := ENNReal.ofReal (K.B (x.1.1 - x.1.2) x.2)
   let G (x : Z) := mixedGaussianSquare ρ g (collisionPair x)
   have hU : Measurable U :=
@@ -141,10 +141,10 @@ private theorem NonCutoff.HasAngularTailBound.exists_lintegral_mixedGaussianSqua
   change (∫⁻ x : Z, G x ∂((volume.prod volume).prod (sphereMeasure d)).withDensity U) ≤ _
   rw [lintegral_withDensity_eq_lintegral_mul _ hU hG]
   simp only [Pi.mul_apply]
-  have hUG : Measurable (fun x : Z => U x * G x) := hU.mul hG
+  have hUG : Measurable (fun x : Z ↦ U x * G x) := hU.mul hG
   rw [lintegral_prod _ hUG.aemeasurable, lintegral_prod_symm' _ hUG.lintegral_prod_right']
   unfold weightedVelocityEnergy
-  have hW : Measurable (fun v : Vel d => ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2)) :=
+  have hW : Measurable (fun v : Vel d ↦ ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2)) :=
     ((continuous_bracket_rpow _).measurable.mul (hg.pow_const _)).ennreal_ofReal
   rw [← lintegral_const_mul _ hW]
   apply lintegral_mono
@@ -153,7 +153,7 @@ private theorem NonCutoff.HasAngularTailBound.exists_lintegral_mixedGaussianSqua
     min (‖postVel v vs σ - v‖ ^ 2) 1 * Real.exp (-(ρ * ‖postVel v vs σ‖ ^ 2)))
   have hF : Measurable (Function.uncurry F) := by
     have hK := K.measurable_B_comp hk h.measurable_ang
-      (measurable_fst.sub_const vs : Measurable (fun p : Vel d × S => p.1 - vs))
+      (measurable_fst.sub_const vs : Measurable (fun p : Vel d × S ↦ p.1 - vs))
       (measurable_subtype_coe.comp measurable_snd)
     exact (hK.mul (by fun_prop) |>.mul (by fun_prop)).ennreal_ofReal
   have he (v : Vel d) (σ : S) : U ((v, vs), σ) * G ((v, vs), σ) =
@@ -165,7 +165,7 @@ private theorem NonCutoff.HasAngularTailBound.exists_lintegral_mixedGaussianSqua
     congr 1
     ring
   simp_rw [he, lintegral_mul_const _ hF.of_uncurry_left]
-  have hFo : Measurable (fun v => ∫⁻ σ, F v σ ∂sphereMeasure d) :=
+  have hFo : Measurable (fun v ↦ ∫⁻ σ, F v σ ∂sphereMeasure d) :=
     hF.lintegral_prod_right'
   rw [lintegral_mul_const _ hFo,
     ENNReal.ofReal_mul (bracket_rpow_nonneg _ _), ← mul_assoc]
@@ -186,7 +186,7 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_abs_evenMixedGaussianRema
   obtain ⟨B, hB, hest⟩ := h.exists_lintegral_mixedGaussianSquare_le
     hfwd hd hs₀ hs hγ hk hkin (ρ := 1 / 80) (by norm_num)
   obtain ⟨A, hA, hgauss⟩ := exists_evenMixedGaussianRemainder_bound d
-  refine ⟨ENNReal.ofReal A * (2 * B), by finiteness, fun {g} hg => ?_⟩
+  refine ⟨ENNReal.ofReal A * (2 * B), by finiteness, fun {g} hg ↦ ?_⟩
   let H := mixedGaussianSquare (1 / 80) g
   let T (p : P × P) := (p.2.swap, p.1.swap)
   have hH : Measurable H := measurable_mixedGaussianSquare _ hg
@@ -237,7 +237,7 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_abs_evenMixedGaussianRema
       ← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_mul hA]
     exact ENNReal.ofReal_le_ofReal hmain
   refine (lintegral_mono_ae hpoint).trans ?_
-  have hm : Measurable (fun x : Z => H (collisionPair x)) := hH.comp
+  have hm : Measurable (fun x : Z ↦ H (collisionPair x)) := hH.comp
     continuous_collisionPair.measurable
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_add_left hm, hsym,
     ← two_mul, mul_assoc, mul_assoc 2]

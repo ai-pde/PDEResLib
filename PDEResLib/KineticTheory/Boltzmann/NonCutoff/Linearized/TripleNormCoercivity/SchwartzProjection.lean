@@ -23,7 +23,7 @@ private theorem hasTemperateGrowth_hydroPoly_zero_one {d : ℕ} (i : HydroIdx d)
   | energy =>
     let c := (√(2 * d : ℝ))⁻¹
     have he : hydroPoly (0 : Vel d) 1 .energy =
-        ((fun v : Vel d => ‖v‖ ^ 2) - fun _ => (d : ℝ)) * fun _ => c := by
+        ((fun v : Vel d ↦ ‖v‖ ^ 2) - fun _ ↦ (d : ℝ)) * fun _ ↦ c := by
       funext v
       simp [hydroPoly, c, div_eq_mul_inv]
     rw [he]
@@ -59,8 +59,8 @@ theorem subMacroProjSchwartz_apply {d : ℕ} (g : 𝓢(Vel d, ℝ)) (v : Vel d) 
 the Schwartz core. -/
 theorem weightedVelocityEnergy_ne_top_ofSchwartz {d : ℕ} (p : ℝ) (g : 𝓢(Vel d, ℝ)) :
     weightedVelocityEnergy p g ≠ ⊤ := by
-  let h := SchwartzMap.smulLeftCLM ℝ (fun v : Vel d => bracket v ^ (p / 2)) g
-  have ht : (fun v : Vel d => bracket v ^ (p / 2)).HasTemperateGrowth := by
+  let h := SchwartzMap.smulLeftCLM ℝ (fun v : Vel d ↦ bracket v ^ (p / 2)) g
+  have ht : (fun v : Vel d ↦ bracket v ^ (p / 2)).HasTemperateGrowth := by
     simp_rw [bracket_rpow_eq]
     fun_prop
   have hmem := h.memLp 2 two_ne_zero volume
@@ -86,9 +86,9 @@ theorem weightedVelocityEnergy_ne_top_ofSchwartz {d : ℕ} (p : ℝ) (g : 𝓢(V
 /-- Schwartz inputs meet the weighted (L^2) premises for the B2 bound at
 every polynomial velocity weight. -/
 theorem memLp_bracket_rpow_mul_sub_macroProj {d : ℕ} (p : ℝ) (g : 𝓢(Vel d, ℝ)) :
-    MemLp (fun v => bracket v ^ p * (g v - macroProj 0 1 g v)) 2 volume := by
-  let h := SchwartzMap.smulLeftCLM ℝ (fun v : Vel d => bracket v ^ p) (subMacroProjSchwartz g)
-  have ht : (fun v : Vel d => bracket v ^ p).HasTemperateGrowth := by
+    MemLp (fun v ↦ bracket v ^ p * (g v - macroProj 0 1 g v)) 2 volume := by
+  let h := SchwartzMap.smulLeftCLM ℝ (fun v : Vel d ↦ bracket v ^ p) (subMacroProjSchwartz g)
+  have ht : (fun v : Vel d ↦ bracket v ^ p).HasTemperateGrowth := by
     simp_rw [bracket_rpow_eq]
     fun_prop
   have he (v : Vel d) : h v = bracket v ^ p * (g v - macroProj 0 1 g v) := by

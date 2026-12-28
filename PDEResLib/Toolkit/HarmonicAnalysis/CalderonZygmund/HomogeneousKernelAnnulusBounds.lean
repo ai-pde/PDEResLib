@@ -55,14 +55,14 @@ theorem measurableSet_openAnnulus (s t : ℝ) : MeasurableSet {y : E | s < ‖y�
   (measurableSet_lt measurable_const measurable_norm).inter
     (measurableSet_lt measurable_norm measurable_const)
 
-theorem continuousOn_rpow_norm (β : ℝ) : ContinuousOn (fun y : E => ‖y‖ ^ β) {0}ᶜ :=
-  continuous_norm.continuousOn.rpow_const fun _ hy => Or.inl (norm_ne_zero_iff.mpr hy)
+theorem continuousOn_rpow_norm (β : ℝ) : ContinuousOn (fun y : E ↦ ‖y‖ ^ β) {0}ᶜ :=
+  continuous_norm.continuousOn.rpow_const fun _ hy ↦ Or.inl (norm_ne_zero_iff.mpr hy)
 
 /-- `‖y‖^β` is integrable on every open annulus `{s < ‖y‖ < t}`, `s > 0`. -/
 theorem integrableOn_rpow_norm_annulus (β : ℝ) {s t : ℝ} (hs : 0 < s) :
-    IntegrableOn (fun y : E => ‖y‖ ^ β) {y | s < ‖y‖ ∧ ‖y‖ < t} :=
+    IntegrableOn (fun y : E ↦ ‖y‖ ^ β) {y | s < ‖y‖ ∧ ‖y‖ < t} :=
   (Distrib.PVHomogeneous.integrableOn_annulus (continuousOn_rpow_norm β) hs t).mono_set
-    fun y hy => ⟨hy.1, hy.2.le⟩
+    fun y hy ↦ ⟨hy.1, hy.2.le⟩
 
 theorem natCast_finrank_sub_one : ((dim E - 1 : ℕ) : ℝ) = (dim E : ℝ) - 1 := by
   rw [Nat.cast_sub (Module.finrank_pos (R := ℝ) (M := E)), Nat.cast_one]
@@ -78,13 +78,13 @@ theorem setIntegral_rpow_norm_annulus (β : ℝ) {s t : ℝ} (hs : 0 < s) (hst :
       (volume : Measure E).toSphere.real univ * ∫ r in s..t, r ^ ((dim E : ℝ) - 1 + β) := by
   rw [← integral_indicator (measurableSet_openAnnulus s t)]
   rw [PDEResLib.integral_eq_integral_toSphere_mul_integral_Ioi volume
-    ({y : E | s < ‖y‖ ∧ ‖y‖ < t}.indicator fun y => ‖y‖ ^ β) (fun _ => (1 : ℝ))
-    ((Ioo s t).indicator fun r => r ^ β)]
+    ({y : E | s < ‖y‖ ∧ ‖y‖ < t}.indicator fun y ↦ ‖y‖ ^ β) (fun _ ↦ (1 : ℝ))
+    ((Ioo s t).indicator fun r ↦ r ^ β)]
   · rw [integral_const, smul_eq_mul, mul_one]
     congr 1
-    calc ∫ r in Ioi (0 : ℝ), r ^ (dim E - 1) * (Ioo s t).indicator (fun r => r ^ β) r
-        = ∫ r in Ioi (0 : ℝ), (Ioo s t).indicator (fun r => r ^ ((dim E : ℝ) - 1 + β)) r := by
-          refine setIntegral_congr_fun measurableSet_Ioi fun r hr => ?_
+    calc ∫ r in Ioi (0 : ℝ), r ^ (dim E - 1) * (Ioo s t).indicator (fun r ↦ r ^ β) r
+        = ∫ r in Ioi (0 : ℝ), (Ioo s t).indicator (fun r ↦ r ^ ((dim E : ℝ) - 1 + β)) r := by
+          refine setIntegral_congr_fun measurableSet_Ioi fun r hr ↦ ?_
           have hr' : 0 < r := hr
           by_cases hmem : r ∈ Ioo s t
           · simp only [indicator_of_mem hmem]
@@ -92,7 +92,7 @@ theorem setIntegral_rpow_norm_annulus (β : ℝ) {s t : ℝ} (hs : 0 < s) (hst :
           · simp [indicator_of_notMem hmem]
       _ = ∫ r in Ioo s t, r ^ ((dim E : ℝ) - 1 + β) := by
           have hI : Ioi (0 : ℝ) ∩ Ioo s t = Ioo s t :=
-            inter_eq_right.mpr fun r hr => lt_trans hs hr.1
+            inter_eq_right.mpr fun r hr ↦ lt_trans hs hr.1
           rw [setIntegral_indicator measurableSet_Ioo, hI]
       _ = ∫ r in s..t, r ^ ((dim E : ℝ) - 1 + β) := by
           rw [intervalIntegral.integral_of_le hst, integral_Ioc_eq_integral_Ioo]
@@ -129,10 +129,10 @@ theorem setIntegral_rpow_norm_annulus_le {α : ℝ} (hα : 0 < α) (hα1 : α �
 
 /-- `‖y‖^β` is integrable on `{s < ‖y‖}` for `β < −d`, `s > 0`. -/
 theorem integrableOn_rpow_norm_gtNorm {β : ℝ} (hβ : β < -(dim E : ℝ)) {s : ℝ} (hs : 0 < s) :
-    IntegrableOn (fun y : E => ‖y‖ ^ β) {y | s < ‖y‖} := by
+    IntegrableOn (fun y : E ↦ ‖y‖ ^ β) {y | s < ‖y‖} := by
   rw [← integrable_indicator_iff (Distrib.PVHomogeneous.measurableSet_gtNorm s)]
-  refine Distrib.PVHomogeneous.integrable_of_toSphere_mul _ (fun _ => (1 : ℝ))
-    ((Ioi s).indicator fun r => r ^ β) ?_ (integrable_const 1) ?_
+  refine Distrib.PVHomogeneous.integrable_of_toSphere_mul _ (fun _ ↦ (1 : ℝ))
+    ((Ioi s).indicator fun r ↦ r ^ β) ?_ (integrable_const 1) ?_
   · intro u r hr
     have hn : ‖r • (u : E)‖ = r := Distrib.PVHomogeneous.norm_smul_sphere u hr.le
     by_cases hmem : r ∈ Ioi s
@@ -144,11 +144,11 @@ theorem integrableOn_rpow_norm_gtNorm {β : ℝ} (hβ : β < -(dim E : ℝ)) {s 
         show ¬ (s < ‖r • (u : E)‖)
         rw [hn]; exact hmem
       rw [indicator_of_notMem hx, indicator_of_notMem hmem, mul_zero]
-  · have h1 : IntegrableOn (fun r : ℝ => r ^ ((dim E : ℝ) - 1 + β)) (Ioi s) :=
+  · have h1 : IntegrableOn (fun r : ℝ ↦ r ^ ((dim E : ℝ) - 1 + β)) (Ioi s) :=
       integrableOn_Ioi_rpow_of_lt (by linarith) hs
-    have h2 : IntegrableOn ((Ioi s).indicator fun r : ℝ => r ^ ((dim E : ℝ) - 1 + β)) (Ioi 0) :=
+    have h2 : IntegrableOn ((Ioi s).indicator fun r : ℝ ↦ r ^ ((dim E : ℝ) - 1 + β)) (Ioi 0) :=
       ((integrable_indicator_iff measurableSet_Ioi).mpr h1).integrableOn
-    refine h2.congr_fun (fun r hr => ?_) measurableSet_Ioi
+    refine h2.congr_fun (fun r hr ↦ ?_) measurableSet_Ioi
     have hr' : 0 < r := hr
     by_cases hmem : r ∈ Ioi s
     · simp only [indicator_of_mem hmem]
@@ -162,13 +162,13 @@ theorem setIntegral_rpow_norm_gtNorm {β : ℝ} (hβ : β < -(dim E : ℝ)) {s :
       (volume : Measure E).toSphere.real univ * (-s ^ ((dim E : ℝ) + β) / ((dim E : ℝ) + β)) := by
   rw [← integral_indicator (Distrib.PVHomogeneous.measurableSet_gtNorm s)]
   rw [PDEResLib.integral_eq_integral_toSphere_mul_integral_Ioi volume
-    ({y : E | s < ‖y‖}.indicator fun y => ‖y‖ ^ β) (fun _ => (1 : ℝ))
-    ((Ioi s).indicator fun r => r ^ β)]
+    ({y : E | s < ‖y‖}.indicator fun y ↦ ‖y‖ ^ β) (fun _ ↦ (1 : ℝ))
+    ((Ioi s).indicator fun r ↦ r ^ β)]
   · rw [integral_const, smul_eq_mul, mul_one]
     congr 1
-    calc ∫ r in Ioi (0 : ℝ), r ^ (dim E - 1) * (Ioi s).indicator (fun r => r ^ β) r
-        = ∫ r in Ioi (0 : ℝ), (Ioi s).indicator (fun r => r ^ ((dim E : ℝ) - 1 + β)) r := by
-          refine setIntegral_congr_fun measurableSet_Ioi fun r hr => ?_
+    calc ∫ r in Ioi (0 : ℝ), r ^ (dim E - 1) * (Ioi s).indicator (fun r ↦ r ^ β) r
+        = ∫ r in Ioi (0 : ℝ), (Ioi s).indicator (fun r ↦ r ^ ((dim E : ℝ) - 1 + β)) r := by
+          refine setIntegral_congr_fun measurableSet_Ioi fun r hr ↦ ?_
           have hr' : 0 < r := hr
           by_cases hmem : r ∈ Ioi s
           · simp only [indicator_of_mem hmem]
@@ -176,7 +176,7 @@ theorem setIntegral_rpow_norm_gtNorm {β : ℝ} (hβ : β < -(dim E : ℝ)) {s :
           · simp [indicator_of_notMem hmem]
       _ = ∫ r in Ioi s, r ^ ((dim E : ℝ) - 1 + β) := by
           have hI : Ioi (0 : ℝ) ∩ Ioi s = Ioi s :=
-            inter_eq_right.mpr fun r hr => lt_trans hs hr
+            inter_eq_right.mpr fun r hr ↦ lt_trans hs hr
           rw [setIntegral_indicator measurableSet_Ioi, hI]
       _ = -s ^ ((dim E : ℝ) - 1 + β + 1) / ((dim E : ℝ) - 1 + β + 1) :=
           integral_Ioi_rpow_of_lt (by linarith) hs
@@ -221,14 +221,14 @@ theorem setIntegral_rpow_norm_annulus_le_E {N : ℕ} (hN : 1 ≤ N) {α : ℝ} (
   haveI : Nontrivial (E N) := by
     have h : (EuclideanSpace.single (⟨0, by omega⟩ : Fin N) (1 : ℝ) : E N) ≠ 0 := by
       intro h
-      have := congrArg (fun v : E N => v ⟨0, by omega⟩) h
+      have := congrArg (fun v : E N ↦ v ⟨0, by omega⟩) h
       simp at this
     exact nontrivial_of_ne _ _ h
   have := setIntegral_rpow_norm_annulus_le (E := E N) hα hα1 hs hst
   rwa [finrank_E] at this
 
 theorem integrableOn_rpow_norm_annulus_E {N : ℕ} (β : ℝ) {s t : ℝ} (hs : 0 < s) :
-    IntegrableOn (fun y : E N => ‖y‖ ^ β) {y | s < ‖y‖ ∧ ‖y‖ < t} := by
+    IntegrableOn (fun y : E N ↦ ‖y‖ ^ β) {y | s < ‖y‖ ∧ ‖y‖ < t} := by
   rcases Nat.eq_zero_or_pos N with hN | hN
   · subst hN
     have : {y : E 0 | s < ‖y‖ ∧ ‖y‖ < t} = ∅ := by
@@ -244,7 +244,7 @@ theorem integrableOn_rpow_norm_annulus_E {N : ℕ} (β : ℝ) {s t : ℝ} (hs : 
   · haveI : Nontrivial (E N) := by
       have h : (EuclideanSpace.single (⟨0, by omega⟩ : Fin N) (1 : ℝ) : E N) ≠ 0 := by
         intro h
-        have := congrArg (fun v : E N => v ⟨0, by omega⟩) h
+        have := congrArg (fun v : E N ↦ v ⟨0, by omega⟩) h
         simp at this
       exact nontrivial_of_ne _ _ h
     exact integrableOn_rpow_norm_annulus β hs
@@ -252,11 +252,11 @@ theorem integrableOn_rpow_norm_annulus_E {N : ℕ} (β : ℝ) {s t : ℝ} (hs : 
 /-- `‖y‖^{α−N−1}` is integrable on `{s < ‖y‖}` for `α < 1`, `s > 0`, `N ≥ 1`. -/
 theorem integrableOn_rpow_norm_gtNorm_E {N : ℕ} (hN : 1 ≤ N) {α : ℝ} (hα1 : α < 1) {s : ℝ}
     (hs : 0 < s) :
-    IntegrableOn (fun y : E N => ‖y‖ ^ (α - N - 1)) {y | s < ‖y‖} := by
+    IntegrableOn (fun y : E N ↦ ‖y‖ ^ (α - N - 1)) {y | s < ‖y‖} := by
   haveI : Nontrivial (E N) := by
     have h : (EuclideanSpace.single (⟨0, by omega⟩ : Fin N) (1 : ℝ) : E N) ≠ 0 := by
       intro h
-      have := congrArg (fun v : E N => v ⟨0, by omega⟩) h
+      have := congrArg (fun v : E N ↦ v ⟨0, by omega⟩) h
       simp at this
     exact nontrivial_of_ne _ _ h
   refine integrableOn_rpow_norm_gtNorm (E := E N) ?_ hs
@@ -269,7 +269,7 @@ theorem setIntegral_rpow_norm_gtNorm_eq_E {N : ℕ} (hN : 1 ≤ N) {α : ℝ} (h
   haveI : Nontrivial (E N) := by
     have h : (EuclideanSpace.single (⟨0, by omega⟩ : Fin N) (1 : ℝ) : E N) ≠ 0 := by
       intro h
-      have := congrArg (fun v : E N => v ⟨0, by omega⟩) h
+      have := congrArg (fun v : E N ↦ v ⟨0, by omega⟩) h
       simp at this
     exact nontrivial_of_ne _ _ h
   have := setIntegral_rpow_norm_gtNorm_eq (E := E N) hα1 hs

@@ -16,7 +16,7 @@ what the Lax–Milgram step of the semigroup method for the wave equation provid
 group of isometries `S : ℝ → E →L[ℝ] E` (`IsSkewSymmetric.exists_isIsometryGroup_isGeneratedBy`):
 
 * `S 0 = 1`, `S (s + t) = S s * S t`, `‖S t z‖ = ‖z‖`, `t ↦ S t z` continuous (`IsIsometryGroup`);
-* for `z ∈ D`: `S t z ∈ D`, `A (S t z) = S t (A z)` and `HasDerivAt (fun t => S t z) (S t (A z)) t`
+* for `z ∈ D`: `S t z ∈ D`, `A (S t z) = S t (A z)` and `HasDerivAt (fun t ↦ S t z) (S t (A z)) t`
   (`IsGeneratedBy`).
 
 ## Proof (Yosida-type approximation by bounded skew-adjoint operators)
@@ -101,12 +101,12 @@ local instance : NormedAlgebra ℚ (E →L[ℝ] E) := NormedAlgebra.restrictScal
 
 /-- Derivative of the orbit `t ↦ exp (t • K) z`. -/
 theorem hasDerivAt_exp_smul_apply (K : E →L[ℝ] E) (z : E) (t : ℝ) :
-    HasDerivAt (fun s : ℝ => exp (s • K) z) (exp (t • K) (K z)) t := by
+    HasDerivAt (fun s : ℝ ↦ exp (s • K) z) (exp (t • K) (K z)) t := by
   have h := (hasDerivAt_exp_smul_const K t).clm_apply (hasDerivAt_const t z)
   simpa using h
 
 theorem continuous_exp_smul_apply (K : E →L[ℝ] E) (z : E) :
-    Continuous fun s : ℝ => exp (s • K) z :=
+    Continuous fun s : ℝ ↦ exp (s • K) z :=
   (differentiable_exp_smul_const ℝ K).continuous.clm_apply continuous_const
 
 /-- The group law `exp ((s + t) • K) = exp (s • K) * exp (t • K)`. -/
@@ -122,27 +122,27 @@ variable {K L : E →L[ℝ] E}
 /-- `exp (t • K)` is an isometry for skew-adjoint `K`. -/
 theorem norm_exp_smul_apply (hK : IsSkewAdjointCLM K) (t : ℝ) (z : E) :
     ‖exp (t • K) z‖ = ‖z‖ := by
-  have hf : ∀ s : ℝ, HasDerivAt (fun s : ℝ => ⟪exp (s • K) z, exp (s • K) z⟫_ℝ) 0 s := by
+  have hf : ∀ s : ℝ, HasDerivAt (fun s : ℝ ↦ ⟪exp (s • K) z, exp (s • K) z⟫_ℝ) 0 s := by
     intro s
     have h := (hasDerivAt_exp_smul_apply K z s).inner ℝ (hasDerivAt_exp_smul_apply K z s)
     refine h.congr_deriv ?_
     rw [exp_smul_apply_apply, hK.inner_self, real_inner_comm, hK.inner_self, add_zero]
-  have hconst := is_const_of_deriv_eq_zero (fun s => (hf s).differentiableAt)
-    (fun s => (hf s).deriv) t 0
+  have hconst := is_const_of_deriv_eq_zero (fun s ↦ (hf s).differentiableAt)
+    (fun s ↦ (hf s).deriv) t 0
   simp only [exp_zero_smul, one_apply_eq_self, real_inner_self_eq_norm_sq] at hconst
   exact (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 hconst
 
 theorem opNorm_exp_smul_le (hK : IsSkewAdjointCLM K) (t : ℝ) : ‖exp (t • K)‖ ≤ 1 :=
-  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun z => by
+  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun z ↦ by
     rw [hK.norm_exp_smul_apply, one_mul]
 
 /-- Lipschitz bound `‖exp (t • K) z - z‖ ≤ |t| ‖K z‖`. -/
 theorem norm_exp_smul_sub_le (hK : IsSkewAdjointCLM K) (t : ℝ) (z : E) :
     ‖exp (t • K) z - z‖ ≤ |t| * ‖K z‖ := by
-  have h := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (f := fun s : ℝ => exp (s • K) z)
-    (f' := fun s : ℝ => exp (s • K) (K z)) (s := Set.univ) (C := ‖K z‖) (x := 0) (y := t)
-    (fun s _ => (hasDerivAt_exp_smul_apply K z s).hasDerivWithinAt)
-    (fun s _ => (hK.norm_exp_smul_apply s (K z)).le) convex_univ (Set.mem_univ _) (Set.mem_univ _)
+  have h := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (f := fun s : ℝ ↦ exp (s • K) z)
+    (f' := fun s : ℝ ↦ exp (s • K) (K z)) (s := Set.univ) (C := ‖K z‖) (x := 0) (y := t)
+    (fun s _ ↦ (hasDerivAt_exp_smul_apply K z s).hasDerivWithinAt)
+    (fun s _ ↦ (hK.norm_exp_smul_apply s (K z)).le) convex_univ (Set.mem_univ _) (Set.mem_univ _)
   simpa [exp_zero_smul, Real.norm_eq_abs, mul_comm] using h
 
 /-- For commuting skew-adjoint `K`, `L`: `‖exp (t • K) z - exp (t • L) z‖ ≤ |t| ‖K z - L z‖`. -/
@@ -169,8 +169,8 @@ omit [CompleteSpace E] in
 /-- Strong convergence of a uniformly bounded family on a dense set extends to the whole space. -/
 theorem tendsto_apply_of_dense {ι : Type*} {l : Filter ι} {T : ι → E →L[ℝ] E} {T' : E →L[ℝ] E}
     {C : ℝ} (hT : ∀ i, ‖T i‖ ≤ C) (hT' : ‖T'‖ ≤ C) {s : Set E} (hs : Dense s)
-    (h : ∀ z ∈ s, Tendsto (fun i => T i z) l (𝓝 (T' z))) (y : E) :
-    Tendsto (fun i => T i y) l (𝓝 (T' y)) := by
+    (h : ∀ z ∈ s, Tendsto (fun i ↦ T i z) l (𝓝 (T' z))) (y : E) :
+    Tendsto (fun i ↦ T i y) l (𝓝 (T' y)) := by
   rw [Metric.tendsto_nhds]
   intro ε hε
   have hC : 0 ≤ C := (norm_nonneg _).trans hT'
@@ -196,8 +196,8 @@ omit [CompleteSpace E] in
 /-- A pointwise Cauchy, uniformly bounded sequence on a dense set is pointwise Cauchy on the
 whole space. -/
 theorem cauchySeq_apply_of_dense {T : ℕ → E →L[ℝ] E} {C : ℝ} (hT : ∀ n, ‖T n‖ ≤ C) {s : Set E}
-    (hs : Dense s) (h : ∀ z ∈ s, CauchySeq fun n => T n z) (y : E) :
-    CauchySeq fun n => T n y := by
+    (hs : Dense s) (h : ∀ z ∈ s, CauchySeq fun n ↦ T n z) (y : E) :
+    CauchySeq fun n ↦ T n y := by
   rw [Metric.cauchySeq_iff]
   intro ε hε
   have hC : 0 ≤ C := (norm_nonneg _).trans (hT 0)
@@ -205,7 +205,7 @@ theorem cauchySeq_apply_of_dense {T : ℕ → E →L[ℝ] E} {C : ℝ} (hT : ∀
   obtain ⟨w, hw, hyw⟩ := hs.exists_dist_lt y hδ
   rw [dist_eq_norm] at hyw
   obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.1 (h w hw) (ε / 2) (by positivity)
-  refine ⟨N, fun m hm n hn => ?_⟩
+  refine ⟨N, fun m hm n hn ↦ ?_⟩
   have hi := hN m hm n hn
   rw [dist_eq_norm] at hi ⊢
   have e1 : ‖T m (y - w)‖ ≤ C * ‖y - w‖ := (T m).le_of_opNorm_le (hT m) _
@@ -223,22 +223,22 @@ theorem cauchySeq_apply_of_dense {T : ℕ → E →L[ℝ] E} {C : ℝ} (hT : ∀
 /-- The strong limit of a pointwise Cauchy, uniformly bounded sequence of operators is a bounded
 operator. -/
 theorem exists_strongLimit {T : ℕ → E →L[ℝ] E} {C : ℝ} (hT : ∀ n, ‖T n‖ ≤ C)
-    (h : ∀ y, CauchySeq fun n => T n y) :
-    ∃ T' : E →L[ℝ] E, ∀ y, Tendsto (fun n => T n y) atTop (𝓝 (T' y)) := by
-  have hL : ∀ y, Tendsto (fun n => T n y) atTop (𝓝 (limUnder atTop fun n => T n y)) :=
-    fun y => (h y).tendsto_limUnder
+    (h : ∀ y, CauchySeq fun n ↦ T n y) :
+    ∃ T' : E →L[ℝ] E, ∀ y, Tendsto (fun n ↦ T n y) atTop (𝓝 (T' y)) := by
+  have hL : ∀ y, Tendsto (fun n ↦ T n y) atTop (𝓝 (limUnder atTop fun n ↦ T n y)) :=
+    fun y ↦ (h y).tendsto_limUnder
   let L : E →ₗ[ℝ] E :=
-    { toFun := fun y => limUnder atTop fun n => T n y
-      map_add' := fun y y' => by
+    { toFun := fun y ↦ limUnder atTop fun n ↦ T n y
+      map_add' := fun y y' ↦ by
         refine tendsto_nhds_unique (hL (y + y')) ?_
         simpa only [map_add] using (hL y).add (hL y')
-      map_smul' := fun c y => by
+      map_smul' := fun c y ↦ by
         refine tendsto_nhds_unique (hL (c • y)) ?_
         simpa only [map_smul, RingHom.id_apply] using (hL y).const_smul c }
   have hC : 0 ≤ C := (norm_nonneg _).trans (hT 0)
-  refine ⟨L.mkContinuous C fun y => ?_, fun y => hL y⟩
+  refine ⟨L.mkContinuous C fun y ↦ ?_, fun y ↦ hL y⟩
   exact le_of_tendsto (hL y).norm
-    (Eventually.of_forall fun n => (T n).le_of_opNorm_le (hT n) y)
+    (Eventually.of_forall fun n ↦ (T n).le_of_opNorm_le (hT n) y)
 
 /-! ### Skew-symmetric operators with the range condition: resolvents -/
 
@@ -307,7 +307,7 @@ theorem shift_injective (hA : IsSkewSymmetric A) {lam : ℝ} (hlam : lam ≠ 0) 
 omit [CompleteSpace E] in
 theorem shift_bijective (hA : IsSkewSymmetric A) (hR : HasResolventRange A) {lam : ℝ}
     (hlam : lam ≠ 0) : Function.Bijective (shift A lam) :=
-  ⟨shift_injective hA hlam, fun y => by
+  ⟨shift_injective hA hlam, fun y ↦ by
     obtain ⟨z, hz⟩ := hR lam hlam y
     exact ⟨z, by rw [shift_apply]; exact hz⟩⟩
 
@@ -351,7 +351,7 @@ theorem norm_resolventD_le {lam : ℝ} (hlam : lam ≠ 0) (y : E) :
 omit [CompleteSpace E] in
 /-- The resolvent `R λ = (λ - A)⁻¹` as a bounded operator on `E`. -/
 def resolvent (lam : ℝ) (hlam : lam ≠ 0) : E →L[ℝ] E :=
-  (D.subtype ∘ₗ resolventD hA hR lam hlam).mkContinuous |lam|⁻¹ fun y =>
+  (D.subtype ∘ₗ resolventD hA hR lam hlam).mkContinuous |lam|⁻¹ fun y ↦
     norm_resolventD_le hA hR hlam y
 
 omit [CompleteSpace E] in
@@ -383,7 +383,7 @@ omit [CompleteSpace E] in
 /-- `‖λ R λ‖ ≤ 1`. -/
 theorem opNorm_smul_resolvent_le {lam : ℝ} (hlam : lam ≠ 0) :
     ‖lam • resolvent hA hR lam hlam‖ ≤ 1 :=
-  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun y => by
+  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun y ↦ by
     rw [smul_apply, norm_smul, Real.norm_eq_abs, one_mul]
     have h := norm_resolvent_apply_le hA hR hlam y
     have hpos : 0 < |lam| := abs_pos.mpr hlam
@@ -482,25 +482,25 @@ include hA hR
 
 /-- `μₙ R μₙ y → y` whenever `|μₙ| → ∞`. -/
 theorem tendsto_smul_resolvent {mu : ℕ → ℝ} (hmu : ∀ n, mu n ≠ 0)
-    (hlim : Tendsto (fun n => |mu n|) atTop atTop) (y : E) :
-    Tendsto (fun n => mu n • resolvent hA hR (mu n) (hmu n) y) atTop (𝓝 y) := by
-  have hT : ∀ n, ‖mu n • resolvent hA hR (mu n) (hmu n)‖ ≤ 1 := fun n =>
+    (hlim : Tendsto (fun n ↦ |mu n|) atTop atTop) (y : E) :
+    Tendsto (fun n ↦ mu n • resolvent hA hR (mu n) (hmu n) y) atTop (𝓝 y) := by
+  have hT : ∀ n, ‖mu n • resolvent hA hR (mu n) (hmu n)‖ ≤ 1 := fun n ↦
     opNorm_smul_resolvent_le hA hR (hmu n)
   have h1 : ‖(1 : E →L[ℝ] E)‖ ≤ 1 := ContinuousLinearMap.norm_id_le
-  have key : ∀ z ∈ (D : Set E), Tendsto (fun n => (mu n • resolvent hA hR (mu n) (hmu n)) z)
+  have key : ∀ z ∈ (D : Set E), Tendsto (fun n ↦ (mu n • resolvent hA hR (mu n) (hmu n)) z)
       atTop (𝓝 ((1 : E →L[ℝ] E) z)) := by
     intro z hz
     have heq : ∀ n, (mu n • resolvent hA hR (mu n) (hmu n)) z - z
-        = resolvent hA hR (mu n) (hmu n) (A ⟨z, hz⟩) := fun n =>
+        = resolvent hA hR (mu n) (hmu n) (A ⟨z, hz⟩) := fun n ↦
       smul_resolvent_sub hA hR (hmu n) ⟨z, hz⟩
-    have h2 : Tendsto (fun n => resolvent hA hR (mu n) (hmu n) (A ⟨z, hz⟩)) atTop (𝓝 0) := by
+    have h2 : Tendsto (fun n ↦ resolvent hA hR (mu n) (hmu n) (A ⟨z, hz⟩)) atTop (𝓝 0) := by
       rw [tendsto_zero_iff_norm_tendsto_zero]
-      refine squeeze_zero (fun n => norm_nonneg _)
-        (fun n => norm_resolvent_apply_le hA hR (hmu n) _) ?_
-      have : Tendsto (fun n => |mu n|⁻¹) atTop (𝓝 0) := tendsto_inv_atTop_zero.comp hlim
+      refine squeeze_zero (fun n ↦ norm_nonneg _)
+        (fun n ↦ norm_resolvent_apply_le hA hR (hmu n) _) ?_
+      have : Tendsto (fun n ↦ |mu n|⁻¹) atTop (𝓝 0) := tendsto_inv_atTop_zero.comp hlim
       simpa using this.mul_const ‖A ⟨z, hz⟩‖
     rw [one_apply_eq_self, ← tendsto_sub_nhds_zero_iff]
-    exact h2.congr fun n => (heq n).symm
+    exact h2.congr fun n ↦ (heq n).symm
   have := tendsto_apply_of_dense hT h1 (dense_domain hA hR) key y
   simpa only [one_apply_eq_self, smul_apply] using this
 
@@ -511,13 +511,13 @@ omit hA hR in
 theorem neg_natSucc_ne_zero (n : ℕ) : -((n : ℝ) + 1) ≠ 0 := neg_ne_zero.mpr (by positivity)
 
 omit hA hR in
-theorem tendsto_abs_natSucc : Tendsto (fun n : ℕ => |(n : ℝ) + 1|) atTop atTop := by
-  have : Tendsto (fun n : ℕ => (n : ℝ) + 1) atTop atTop :=
+theorem tendsto_abs_natSucc : Tendsto (fun n : ℕ ↦ |(n : ℝ) + 1|) atTop atTop := by
+  have : Tendsto (fun n : ℕ ↦ (n : ℝ) + 1) atTop atTop :=
     tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds
-  exact this.congr fun n => (abs_of_pos (by positivity)).symm
+  exact this.congr fun n ↦ (abs_of_pos (by positivity)).symm
 
 omit hA hR in
-theorem tendsto_abs_neg_natSucc : Tendsto (fun n : ℕ => |-((n : ℝ) + 1)|) atTop atTop := by
+theorem tendsto_abs_neg_natSucc : Tendsto (fun n : ℕ ↦ |-((n : ℝ) + 1)|) atTop atTop := by
   simpa only [abs_neg] using tendsto_abs_natSucc
 
 /-- The bounded skew-adjoint approximants `B n = ((n+1)²/2) (R (n+1) + R (-(n+1)))`. -/
@@ -556,23 +556,23 @@ theorem yosida_apply_eq (n : ℕ) (z : D) :
   module
 
 /-- `B n z → A z` for `z ∈ D`. -/
-theorem tendsto_yosida (z : D) : Tendsto (fun n => yosida hA hR n z) atTop (𝓝 (A z)) := by
+theorem tendsto_yosida (z : D) : Tendsto (fun n ↦ yosida hA hR n z) atTop (𝓝 (A z)) := by
   have h1 := tendsto_smul_resolvent hA hR natSucc_ne_zero tendsto_abs_natSucc (A z)
   have h2 := tendsto_smul_resolvent hA hR neg_natSucc_ne_zero tendsto_abs_neg_natSucc (A z)
   have h := (h1.add h2).const_smul (1 / 2 : ℝ)
   have e : (1 / 2 : ℝ) • (A z + A z) = A z := by
     rw [smul_add, ← add_smul]; norm_num
   rw [e] at h
-  exact h.congr fun n => (yosida_apply_eq hA hR n z).symm
+  exact h.congr fun n ↦ (yosida_apply_eq hA hR n z).symm
 
 /-- The approximating orbits are Cauchy on `D`. -/
 theorem cauchySeq_exp_yosida (t : ℝ) (z : D) :
-    CauchySeq fun n => exp (t • yosida hA hR n) (z : E) := by
+    CauchySeq fun n ↦ exp (t • yosida hA hR n) (z : E) := by
   rw [Metric.cauchySeq_iff]
   intro ε hε
   have hc := (tendsto_yosida hA hR z).cauchySeq
   obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.1 hc (ε / (|t| + 1)) (by positivity)
-  refine ⟨N, fun m hm n hn => ?_⟩
+  refine ⟨N, fun m hm n hn ↦ ?_⟩
   rw [dist_eq_norm]
   have hmn := hN m hm n hn
   rw [dist_eq_norm] at hmn
@@ -588,7 +588,7 @@ theorem cauchySeq_exp_yosida (t : ℝ) (z : D) :
 /-! #### Properties of a strong limit `S` of `exp (t • B n)` -/
 
 variable {S : ℝ → E →L[ℝ] E}
-  (hS : ∀ t y, Tendsto (fun n => exp (t • yosida hA hR n) y) atTop (𝓝 (S t y)))
+  (hS : ∀ t y, Tendsto (fun n ↦ exp (t • yosida hA hR n) y) atTop (𝓝 (S t y)))
 include hS
 
 omit [CompleteSpace E] in
@@ -600,7 +600,7 @@ theorem limit_zero : S 0 = 1 := by
 
 theorem limit_norm (t : ℝ) (y : E) : ‖S t y‖ = ‖y‖ := by
   refine tendsto_nhds_unique (hS t y).norm ?_
-  exact tendsto_const_nhds.congr fun n =>
+  exact tendsto_const_nhds.congr fun n ↦
     ((yosida_skewAdjoint hA hR n).norm_exp_smul_apply t y).symm
 
 theorem limit_add (s t : ℝ) : S (s + t) = S s * S t := by
@@ -611,14 +611,14 @@ theorem limit_add (s t : ℝ) : S (s + t) = S s * S t := by
         + exp (s • yosida hA hR n) (S t y) := by
     intro n
     rw [exp_smul_add, map_sub, sub_add_cancel]; rfl
-  have h2 : Tendsto (fun n => exp (s • yosida hA hR n) (exp (t • yosida hA hR n) y - S t y))
+  have h2 : Tendsto (fun n ↦ exp (s • yosida hA hR n) (exp (t • yosida hA hR n) y - S t y))
       atTop (𝓝 0) := by
     rw [tendsto_zero_iff_norm_tendsto_zero]
     have h3 := tendsto_zero_iff_norm_tendsto_zero.1 (tendsto_sub_nhds_zero_iff.2 (hS t y))
-    exact h3.congr fun n => ((yosida_skewAdjoint hA hR n).norm_exp_smul_apply s _).symm
+    exact h3.congr fun n ↦ ((yosida_skewAdjoint hA hR n).norm_exp_smul_apply s _).symm
   have h4 := h2.add (hS s (S t y))
   rw [zero_add] at h4
-  exact h4.congr fun n => (h1 n).symm
+  exact h4.congr fun n ↦ (h1 n).symm
 
 /-- Uniform-in-`t` estimate: `‖exp (t • B n) y - S t y‖ ≤ 2 ‖y - w‖ + |t| ‖B n w - A w‖`
 for every `w ∈ D`. -/
@@ -627,9 +627,9 @@ theorem norm_exp_yosida_sub_limit_le (n : ℕ) (t : ℝ) (y : E) {w : E} (hw : w
       ≤ 2 * ‖y - w‖ + |t| * ‖yosida hA hR n w - A ⟨w, hw⟩‖ := by
   have hw1 : ‖exp (t • yosida hA hR n) w - S t w‖ ≤ |t| * ‖yosida hA hR n w - A ⟨w, hw⟩‖ := by
     refine le_of_tendsto_of_tendsto (b := atTop)
-      (f := fun m => ‖exp (t • yosida hA hR n) w - exp (t • yosida hA hR m) w‖)
-      (g := fun m => |t| * ‖yosida hA hR n w - yosida hA hR m w‖) ?_ ?_
-      (Eventually.of_forall fun m => ?_)
+      (f := fun m ↦ ‖exp (t • yosida hA hR n) w - exp (t • yosida hA hR m) w‖)
+      (g := fun m ↦ |t| * ‖yosida hA hR n w - yosida hA hR m w‖) ?_ ?_
+      (Eventually.of_forall fun m ↦ ?_)
     · exact (tendsto_const_nhds.sub (hS t w)).norm
     · exact ((tendsto_const_nhds.sub (tendsto_yosida hA hR ⟨w, hw⟩)).norm).const_mul _
     · exact IsSkewAdjointCLM.norm_exp_smul_sub_exp_smul_le (yosida_skewAdjoint hA hR n)
@@ -649,7 +649,7 @@ theorem norm_exp_yosida_sub_limit_le (n : ℕ) (t : ℝ) (y : E) {w : E} (hw : w
 
 /-- Locally uniform convergence in `t` of `exp (t • B n) (y n)` to `S t y₀` when `y n → y₀`. -/
 theorem tendstoLocallyUniformly_exp_yosida {y : ℕ → E} {y₀ : E} (hy : Tendsto y atTop (𝓝 y₀)) :
-    TendstoLocallyUniformly (fun n t => exp (t • yosida hA hR n) (y n)) (fun t => S t y₀)
+    TendstoLocallyUniformly (fun n t ↦ exp (t • yosida hA hR n) (y n)) (fun t ↦ S t y₀)
       atTop := by
   rw [tendstoLocallyUniformly_iff_forall_isCompact]
   intro K hK
@@ -658,10 +658,10 @@ theorem tendstoLocallyUniformly_exp_yosida {y : ℕ → E} {y₀ : E} (hy : Tend
   obtain ⟨T, hT⟩ := hK.isBounded.subset_closedBall 0
   obtain ⟨w, hw, hyw⟩ := (dense_domain hA hR).exists_dist_lt y₀ (by positivity : (0:ℝ) < ε / 8)
   rw [dist_eq_norm] at hyw
-  have h1 : Tendsto (fun n => T * ‖yosida hA hR n w - A ⟨w, hw⟩‖) atTop (𝓝 0) := by
+  have h1 : Tendsto (fun n ↦ T * ‖yosida hA hR n w - A ⟨w, hw⟩‖) atTop (𝓝 0) := by
     have := ((tendsto_sub_nhds_zero_iff.2 (tendsto_yosida hA hR ⟨w, hw⟩)).norm).const_mul T
     simpa using this
-  have h2 : Tendsto (fun n => ‖y n - y₀‖) atTop (𝓝 0) :=
+  have h2 : Tendsto (fun n ↦ ‖y n - y₀‖) atTop (𝓝 0) :=
     tendsto_zero_iff_norm_tendsto_zero.1 (tendsto_sub_nhds_zero_iff.2 hy)
   have ev1 : ∀ᶠ n in atTop, T * ‖yosida hA hR n w - A ⟨w, hw⟩‖ < ε / 4 :=
     h1.eventually (gt_mem_nhds (by positivity))
@@ -686,30 +686,30 @@ theorem tendstoLocallyUniformly_exp_yosida {y : ℕ → E} {y₀ : E} (hy : Tend
     mul_le_mul_of_nonneg_right htT (norm_nonneg _)
   linarith
 
-theorem continuous_limit (y : E) : Continuous fun t => S t y :=
+theorem continuous_limit (y : E) : Continuous fun t ↦ S t y :=
   (tendstoLocallyUniformly_exp_yosida hA hR hS (tendsto_const_nhds (x := y))).continuous
-    (Eventually.of_forall fun n => continuous_exp_smul_apply (yosida hA hR n) y).frequently
+    (Eventually.of_forall fun n ↦ continuous_exp_smul_apply (yosida hA hR n) y).frequently
 
 /-- The derivative identity `d/dt S t z = S t (A z)` for `z ∈ D`. -/
 theorem hasDerivAt_limit (t : ℝ) (z : D) :
-    HasDerivAt (fun t => S t (z : E)) (S t (A z)) t := by
+    HasDerivAt (fun t ↦ S t (z : E)) (S t (A z)) t := by
   have hf' := tendstoLocallyUniformly_exp_yosida hA hR hS (tendsto_yosida hA hR z)
   exact hasDerivAt_of_tendstoLocallyUniformlyOn isOpen_univ hf'.tendstoLocallyUniformlyOn
-    (Eventually.of_forall fun n t _ => hasDerivAt_exp_smul_apply (yosida hA hR n) (z : E) t)
-    (fun t _ => hS t z) (Set.mem_univ t)
+    (Eventually.of_forall fun n t _ ↦ hasDerivAt_exp_smul_apply (yosida hA hR n) (z : E) t)
+    (fun t _ ↦ hS t z) (Set.mem_univ t)
 
 omit [CompleteSpace E] in
 /-- `S t` commutes with the resolvents. -/
 theorem resolvent_limit {lam : ℝ} (hlam : lam ≠ 0) (t : ℝ) (y : E) :
     resolvent hA hR lam hlam (S t y) = S t (resolvent hA hR lam hlam y) := by
   refine tendsto_nhds_unique ?_ (hS t (resolvent hA hR lam hlam y))
-  have h1 : Tendsto (fun n => resolvent hA hR lam hlam (exp (t • yosida hA hR n) y)) atTop
+  have h1 : Tendsto (fun n ↦ resolvent hA hR lam hlam (exp (t • yosida hA hR n) y)) atTop
       (𝓝 (resolvent hA hR lam hlam (S t y))) :=
     ((resolvent hA hR lam hlam).continuous.tendsto _).comp (hS t y)
-  refine h1.congr fun n => ?_
+  refine h1.congr fun n ↦ ?_
   have hc : Commute (exp (t • yosida hA hR n)) (resolvent hA hR lam hlam) :=
     ((commute_yosida_resolvent hA hR n hlam).smul_left t).exp_left
-  exact congrArg (fun T : E →L[ℝ] E => T y) hc.eq.symm
+  exact congrArg (fun T : E →L[ℝ] E ↦ T y) hc.eq.symm
 
 omit [CompleteSpace E] in
 /-- Invariance of `D` and commutation with `A`: `S t z ∈ D`, `A (S t z) = S t (A z)`. -/
@@ -735,14 +735,14 @@ structure IsIsometryGroup (S : ℝ → E →L[ℝ] E) : Prop where
   map_zero : S 0 = 1
   map_add : ∀ s t, S (s + t) = S s * S t
   norm_apply : ∀ t z, ‖S t z‖ = ‖z‖
-  continuous_apply : ∀ z, Continuous fun t => S t z
+  continuous_apply : ∀ z, Continuous fun t ↦ S t z
 
 /-- `S` is generated by `A` on `D`: `D` is invariant, `A (S t z) = S t (A z)` and
 `d/dt S t z = S t (A z)` for `z ∈ D`. -/
 structure IsGeneratedBy {D : Submodule ℝ E} (S : ℝ → E →L[ℝ] E) (A : D →ₗ[ℝ] E) : Prop where
   mem : ∀ (t : ℝ) (z : D), S t z ∈ D
   map_apply : ∀ (t : ℝ) (z : D), A ⟨S t z, mem t z⟩ = S t (A z)
-  hasDerivAt : ∀ (t : ℝ) (z : D), HasDerivAt (fun s => S s (z : E)) (S t (A z)) t
+  hasDerivAt : ∀ (t : ℝ) (z : D), HasDerivAt (fun s ↦ S s (z : E)) (S t (A z)) t
 
 /-- **Stone's theorem** (skew-symmetric form / Lumer–Phillips for isometry groups): a
 skew-symmetric operator `A : D →ₗ[ℝ] E` on a real Hilbert space with `Ran (λ - A) = E` for all
@@ -751,17 +751,17 @@ skew-symmetric operator `A : D →ₗ[ℝ] E` on a real Hilbert space with `Ran 
 theorem IsSkewSymmetric.exists_isIsometryGroup_isGeneratedBy {D : Submodule ℝ E}
     {A : D →ₗ[ℝ] E} (hA : IsSkewSymmetric A) (hR : HasResolventRange A) :
     ∃ S : ℝ → E →L[ℝ] E, IsIsometryGroup S ∧ IsGeneratedBy S A := by
-  have hcs : ∀ t y, CauchySeq fun n => exp (t • yosida hA hR n) y := fun t y =>
-    cauchySeq_apply_of_dense (T := fun n => exp (t • yosida hA hR n)) (C := 1)
-      (fun n => (yosida_skewAdjoint hA hR n).opNorm_exp_smul_le t) (dense_domain hA hR)
-      (fun z hz => cauchySeq_exp_yosida hA hR t ⟨z, hz⟩) y
+  have hcs : ∀ t y, CauchySeq fun n ↦ exp (t • yosida hA hR n) y := fun t y ↦
+    cauchySeq_apply_of_dense (T := fun n ↦ exp (t • yosida hA hR n)) (C := 1)
+      (fun n ↦ (yosida_skewAdjoint hA hR n).opNorm_exp_smul_le t) (dense_domain hA hR)
+      (fun z hz ↦ cauchySeq_exp_yosida hA hR t ⟨z, hz⟩) y
   have hex : ∀ t, ∃ T' : E →L[ℝ] E,
-      ∀ y, Tendsto (fun n => exp (t • yosida hA hR n) y) atTop (𝓝 (T' y)) := fun t =>
-    exists_strongLimit (fun n => (yosida_skewAdjoint hA hR n).opNorm_exp_smul_le t) (hcs t)
+      ∀ y, Tendsto (fun n ↦ exp (t • yosida hA hR n) y) atTop (𝓝 (T' y)) := fun t ↦
+    exists_strongLimit (fun n ↦ (yosida_skewAdjoint hA hR n).opNorm_exp_smul_le t) (hcs t)
   choose S hS using hex
   exact ⟨S, ⟨limit_zero hA hR hS, limit_add hA hR hS, limit_norm hA hR hS,
     continuous_limit hA hR hS⟩,
-    ⟨fun t z => (limit_mem hA hR hS t z).1, fun t z => (limit_mem hA hR hS t z).2,
+    ⟨fun t z ↦ (limit_mem hA hR hS t z).1, fun t z ↦ (limit_mem hA hR hS t z).2,
       hasDerivAt_limit hA hR hS⟩⟩
 
 end

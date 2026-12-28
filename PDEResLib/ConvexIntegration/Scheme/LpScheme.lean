@@ -45,8 +45,8 @@ theorem ρ_smooth : IsSmoothPeriodic s.ρ := s.sol.ρ_smooth
 theorem u_smooth : IsSmoothPeriodic s.u := s.sol.u_smooth
 /-- `s.R` is smooth and periodic. -/
 theorem R_smooth : IsSmoothPeriodic s.R := s.sol.R_smooth
-/-- `fun t x => pd i (s.u t) x` is smooth and periodic. -/
-theorem pd_u_smooth (i : ι) : IsSmoothPeriodic fun t x => pd i (s.u t) x := s.u_smooth.pd i
+/-- `fun t x ↦ pd i (s.u t) x` is smooth and periodic. -/
+theorem pd_u_smooth (i : ι) : IsSmoothPeriodic fun t x ↦ pd i (s.u t) x := s.u_smooth.pd i
 
 end ClassicalDefect
 
@@ -60,7 +60,7 @@ variable (p p' pt : ℝ≥0∞)
 
 /-- The `W^{1,p̃}` observable of a state: `(u(t), (∂ᵢ u(t))ᵢ)` in `L^{p̃}`. -/
 noncomputable def ClassicalDefect.w (s : ClassicalDefect ι) (t : ℝ) : W1pSpace ι pt :=
-  (s.u_smooth.toLp pt t, fun i => (s.pd_u_smooth i).toLp pt t)
+  (s.u_smooth.toLp pt t, fun i ↦ (s.pd_u_smooth i).toLp pt t)
 
 variable [Fact (1 ≤ p)] [Fact (1 ≤ p')] [Fact (1 ≤ pt)]
 
@@ -131,14 +131,14 @@ omit [Fact (1 ≤ pt)] in
 theorem ClassicalDefect.w_congr {s₀ s₁ : ClassicalDefect ι} {t : ℝ} (h : s₁.u t = s₀.u t) :
     s₁.w pt t = s₀.w pt t := by
   unfold ClassicalDefect.w
-  refine Prod.ext (s₁.u_smooth.toLp_congr pt s₀.u_smooth h) (funext fun i => ?_)
+  refine Prod.ext (s₁.u_smooth.toLp_congr pt s₀.u_smooth h) (funext fun i ↦ ?_)
   exact (s₁.pd_u_smooth i).toLp_congr pt (s₀.pd_u_smooth i) (by simp only [h])
 
 /-- `‖w(s₁)(t) − w(s₀)(t)‖ ≤ ‖u₁(t) − u₀(t)‖_{W^{1,p̃}}`. -/
 theorem ClassicalDefect.norm_w_sub_le (s₀ s₁ : ClassicalDefect ι) (t : ℝ) :
-    ‖s₁.w pt t - s₀.w pt t‖ ≤ w1pNorm pt fun x => s₁.u t x - s₀.u t x := by
-  have hw := w1pNorm_nonneg pt fun x => s₁.u t x - s₀.u t x
-  have hc : ContDiff ℝ 1 (fun x => s₁.u t x - s₀.u t x) :=
+    ‖s₁.w pt t - s₀.w pt t‖ ≤ w1pNorm pt fun x ↦ s₁.u t x - s₀.u t x := by
+  have hw := w1pNorm_nonneg pt fun x ↦ s₁.u t x - s₀.u t x
+  have hc : ContDiff ℝ 1 (fun x ↦ s₁.u t x - s₀.u t x) :=
     ((s₁.u_smooth.contDiff_slice t).sub (s₀.u_smooth.contDiff_slice t)).of_le (by simp)
   rw [Prod.norm_def]
   refine max_le ?_ ?_
@@ -148,8 +148,8 @@ theorem ClassicalDefect.norm_w_sub_le (s₀ s₁ : ClassicalDefect ι) (t : ℝ)
     intro i
     rw [ClassicalDefect.w, ClassicalDefect.w, Pi.sub_apply,
       (s₁.pd_u_smooth i).norm_toLp_sub pt (s₀.pd_u_smooth i)]
-    have hd : (fun x => pd i (s₁.u t) x - pd i (s₀.u t) x)
-        = pd i fun x => s₁.u t x - s₀.u t x := by
+    have hd : (fun x ↦ pd i (s₁.u t) x - pd i (s₀.u t) x)
+        = pd i fun x ↦ s₁.u t x - s₀.u t x := by
       have h := pd_sub ((s₁.u_smooth.contDiff_slice t).differentiable (by simp))
         ((s₀.u_smooth.contDiff_slice t).differentiable (by simp)) i
       funext x
@@ -167,8 +167,8 @@ theorem hasStep_of_hasStepLp {M : ℝ} (hM : 0 < M) (hp : p ≠ ∞) (hp' : p' �
   obtain ⟨ρ₁, u₁, R₁, sol, est⟩ := h hη hδ hσ s₀.ρ s₀.u s₀.R s₀.sol
   set s₁ : ClassicalDefect ι := ⟨ρ₁, u₁, R₁, sol⟩ with hs₁
   refine ⟨s₁, ?_⟩
-  refine ⟨fun t ht => ?_, fun t ht => ?_, fun t ht => ?_, fun t ht => ?_, fun t => ?_,
-    fun t ht => ?_, fun t ht => ?_, fun t ht => ?_, fun t ht => ?_⟩
+  refine ⟨fun t ht ↦ ?_, fun t ht ↦ ?_, fun t ht ↦ ?_, fun t ht ↦ ?_, fun t ↦ ?_,
+    fun t ht ↦ ?_, fun t ht ↦ ?_, fun t ht ↦ ?_, fun t ht ↦ ?_⟩
   · rw [lpScheme_ρ, lpScheme_ρ, s₁.ρ_smooth.norm_toLp_sub p s₀.ρ_smooth]
     have he := est.ρ_le t ht
     change _ ≤ M * _ * (eLpNorm (s₀.R t) 1 (vol ι)).toReal ^ _ at he

@@ -28,13 +28,13 @@ variable {ι : Type*} [Fintype ι]
 theorem toReal_eLpNorm_sum_le {E : Type*} [NormedAddCommGroup E] {δ : Type*} (s : Finset δ)
     {F : δ → (ι → ℝ) → E} (hF : ∀ k ∈ s, Continuous (F k)) (hper : ∀ k ∈ s, IsPeriodic (F k))
     {p : ℝ≥0∞} (hp : 1 ≤ p) :
-    (eLpNorm (fun x => ∑ k ∈ s, F k x) p (vol ι)).toReal
+    (eLpNorm (fun x ↦ ∑ k ∈ s, F k x) p (vol ι)).toReal
       ≤ ∑ k ∈ s, (eLpNorm (F k) p (vol ι)).toReal := by
   have h := eLpNorm_sum_le (f := F) (s := s) (μ := vol ι) hp
-  have e : (∑ k ∈ s, F k) = fun x => ∑ k ∈ s, F k x := by
+  have e : (∑ k ∈ s, F k) = fun x ↦ ∑ k ∈ s, F k x := by
     funext x; simp [Finset.sum_apply]
   rw [e] at h
-  have hfin : ∀ k ∈ s, eLpNorm (F k) p (vol ι) ≠ ⊤ := fun k hk =>
+  have hfin : ∀ k ∈ s, eLpNorm (F k) p (vol ι) ≠ ⊤ := fun k hk ↦
     (hper k hk).eLpNorm_ne_top (hF k hk) p
   rw [← ENNReal.toReal_sum hfin]
   exact ENNReal.toReal_mono (ENNReal.sum_ne_top.2 hfin) h
@@ -50,7 +50,7 @@ variable [DecidableEq ι]
 `‖f g(l ·)‖_{L¹} ≤ ‖f‖_{L¹} ‖g‖_{L¹} + 2 ‖Df‖_∞ ‖g‖_{L¹} / l`. -/
 theorem toReal_eLpNorm_mul_nsmul_le {f g : (ι → ℝ) → ℝ} (hf : IsPeriodic f)
     (hfc : ContDiff ℝ 1 f) (hg : IsPeriodic g) (hgc : Continuous g) {l : ℕ} (hl : l ≠ 0) :
-    (eLpNorm (fun x => f x * g ((l : ℝ) • x)) 1 (vol ι)).toReal
+    (eLpNorm (fun x ↦ f x * g ((l : ℝ) • x)) 1 (vol ι)).toReal
       ≤ (eLpNorm f 1 (vol ι)).toReal * (eLpNorm g 1 (vol ι)).toReal
         + 2 * supNorm (fderiv ℝ f) / l * (eLpNorm g 1 (vol ι)).toReal := by
   have h := eLpNorm_mul_nsmul_le hf hfc hg hgc (le_refl (1 : ℝ)) hl
@@ -78,18 +78,18 @@ variable {d : ℕ}
 /-- The `L¹` bound of the bilinear antidivergence, for the vector field. -/
 theorem eLpNorm_bilinearAntidiv_vec_le {n : ℕ} {f g : (Fin (n + 1) → ℝ) → ℝ} (hf : IsPeriodic f)
     (hfc : ContDiff ℝ 1 f) (hg : IsPeriodic g) (hgc : Continuous g) {k : ℕ} (hk : k ≠ 0) :
-    eLpNorm (bilinearAntidiv f fun y => g ((k : ℝ) • y)) 1 (vol (Fin (n + 1)))
+    eLpNorm (bilinearAntidiv f fun y ↦ g ((k : ℝ) • y)) 1 (vol (Fin (n + 1)))
       ≤ ENNReal.ofReal (((n + 1 : ℕ) : ℝ) * (4 * c1Norm f) * (k : ℝ)⁻¹)
         * eLpNorm g 1 (vol (Fin (n + 1))) := by
-  have hc : Continuous (bilinearAntidiv f fun y => g ((k : ℝ) • y)) :=
+  have hc : Continuous (bilinearAntidiv f fun y ↦ g ((k : ℝ) • y)) :=
     continuous_bilinearAntidiv hfc (hgc.comp (continuous_const_smul _))
   have h0 := c1Norm_nonneg f
   refine (eLpNorm_le_sum_eLpNorm_apply hc le_rfl).trans ?_
-  calc ∑ j, eLpNorm (fun x => bilinearAntidiv f (fun y => g ((k : ℝ) • y)) x j) 1
+  calc ∑ j, eLpNorm (fun x ↦ bilinearAntidiv f (fun y ↦ g ((k : ℝ) • y)) x j) 1
         (vol (Fin (n + 1)))
       ≤ ∑ _j : Fin (n + 1), ENNReal.ofReal (4 * c1Norm f)
           * ((k : ℝ≥0∞)⁻¹ * eLpNorm g 1 (vol (Fin (n + 1)))) :=
-        Finset.sum_le_sum fun j _ =>
+        Finset.sum_le_sum fun j _ ↦
           eLpNorm_bilinearAntidiv_nsmul_le hf hfc hg hgc le_rfl ENNReal.one_ne_top hk j
     _ = _ := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, inv_natCast_eq hk,
@@ -103,14 +103,14 @@ every `t ∈ Icc a b`, the supremum norm of `fderiv ℝ (F t)` is bounded above 
 theorem exists_bound_supNorm_fderiv {F : ℝ → (Fin d → ℝ) → ℝ} (hF : IsSmoothPeriodic F)
     (a b : ℝ) : ∃ K, 0 ≤ K ∧ ∀ t ∈ Icc a b, supNorm (fderiv ℝ (F t)) ≤ K := by
   obtain ⟨K, hK0, hK⟩ := hF.exists_bound_fderiv a b
-  exact ⟨K, hK0, fun t ht => supNorm_le hK0 fun x => hK t ht x⟩
+  exact ⟨K, hK0, fun t ht ↦ supNorm_le hK0 fun x ↦ hK t ht x⟩
 
 /-- If `g` is periodic and `g` is continuously differentiable, then the supremum norm of `fderiv ℝ
-fun y => g ((c : ℝ) • y)` is bounded above by `c * supNorm (fderiv ℝ g)`. -/
+fun y ↦ g ((c : ℝ) • y)` is bounded above by `c * supNorm (fderiv ℝ g)`. -/
 theorem supNorm_fderiv_nsmul_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {g : (Fin d → ℝ) → E} (hg : IsPeriodic g) (hgc : ContDiff ℝ 1 g) (c : ℕ) :
-    supNorm (fderiv ℝ fun y => g ((c : ℝ) • y)) ≤ c * supNorm (fderiv ℝ g) := by
-  refine supNorm_le (mul_nonneg (Nat.cast_nonneg c) (supNorm_nonneg _)) fun y => ?_
+    supNorm (fderiv ℝ fun y ↦ g ((c : ℝ) • y)) ≤ c * supNorm (fderiv ℝ g) := by
+  refine supNorm_le (mul_nonneg (Nat.cast_nonneg c) (supNorm_nonneg _)) fun y ↦ ?_
   rw [fderiv_comp_smul (f := g) (x := y) (c : ℝ), norm_smul,
     Real.norm_of_nonneg (Nat.cast_nonneg c)]
   exact mul_le_mul_of_nonneg_left
@@ -118,9 +118,9 @@ theorem supNorm_fderiv_nsmul_le {E : Type*} [NormedAddCommGroup E] [NormedSpace 
 
 /-- `‖c v‖_{W^{1,p}} = |c| ‖v‖_{W^{1,p}}`. -/
 theorem w1pNorm_const_smul (p : ℝ≥0∞) {v : (Fin d → ℝ) → Fin d → ℝ} (hv : Differentiable ℝ v)
-    (c : ℝ) : w1pNorm p (fun x => c • v x) = |c| * w1pNorm p v := by
+    (c : ℝ) : w1pNorm p (fun x ↦ c • v x) = |c| * w1pNorm p v := by
   unfold w1pNorm
-  have e : (fun x => c • v x) = c • v := rfl
+  have e : (fun x ↦ c • v x) = c • v := rfl
   rw [e]
   simp_rw [pd_const_smul hv c, eLpNorm_const_smul,
     ENNReal.toReal_mul, Real.enorm_eq_ofReal_abs,
@@ -130,7 +130,7 @@ theorem w1pNorm_const_smul (p : ℝ≥0∞) {v : (Fin d → ℝ) → Fin d → �
 theorem w1pNorm_sum_le {p : ℝ≥0∞} (hp : 1 ≤ p) {δ : Type*} [DecidableEq δ] (s : Finset δ)
     {v : δ → (Fin d → ℝ) → Fin d → ℝ} (hv : ∀ k ∈ s, ContDiff ℝ 1 (v k))
     (hvp : ∀ k ∈ s, IsPeriodic (v k)) :
-    w1pNorm p (fun x => ∑ k ∈ s, v k x) ≤ ∑ k ∈ s, w1pNorm p (v k) := by
+    w1pNorm p (fun x ↦ ∑ k ∈ s, v k x) ≤ ∑ k ∈ s, w1pNorm p (v k) := by
   induction s using Finset.induction_on with
   | empty =>
     simp only [Finset.sum_empty]
@@ -138,11 +138,11 @@ theorem w1pNorm_sum_le {p : ℝ≥0∞} (hp : 1 ≤ p) {δ : Type*} [DecidableEq
   | insert a s ha ih =>
     have hva : ContDiff ℝ 1 (v a) := hv a (Finset.mem_insert_self a s)
     have hvpa : IsPeriodic (v a) := hvp a (Finset.mem_insert_self a s)
-    have hv' : ∀ k ∈ s, ContDiff ℝ 1 (v k) := fun k hk => hv k (Finset.mem_insert_of_mem hk)
-    have hvp' : ∀ k ∈ s, IsPeriodic (v k) := fun k hk => hvp k (Finset.mem_insert_of_mem hk)
+    have hv' : ∀ k ∈ s, ContDiff ℝ 1 (v k) := fun k hk ↦ hv k (Finset.mem_insert_of_mem hk)
+    have hvp' : ∀ k ∈ s, IsPeriodic (v k) := fun k hk ↦ hvp k (Finset.mem_insert_of_mem hk)
     simp only [Finset.sum_insert ha]
-    refine (w1pNorm_add_le hp hva (ContDiff.sum fun k hk => hv' k hk) hvpa
-      (IsPeriodic.sum s fun k hk => hvp' k hk)).trans ?_
+    refine (w1pNorm_add_le hp hva (ContDiff.sum fun k hk ↦ hv' k hk) hvpa
+      (IsPeriodic.sum s fun k hk ↦ hvp' k hk)).trans ?_
     exact add_le_add le_rfl (ih hv' hvp')
 
 end vec
@@ -170,8 +170,8 @@ variable (P : Profile) {d : ℕ}
 /-- `‖φ‖_∞`. -/
 noncomputable def phiMax : ℝ := ⨆ s, |P.φ s|
 
-/-- The range of `fun s => |P.φ s|` is bounded above. -/
-theorem bddAbove_abs_φ : BddAbove (Set.range fun s => |P.φ s|) :=
+/-- The range of `fun s ↦ |P.φ s|` is bounded above. -/
+theorem bddAbove_abs_φ : BddAbove (Set.range fun s ↦ |P.φ s|) :=
   (P.continuous.abs).bddAbove_range_of_hasCompactSupport P.hasCompactSupport.abs
 
 /-- The absolute value of `P.φ s` is bounded above by `phiMax P`. -/
@@ -188,7 +188,7 @@ theorem abs_pipe_le (μ : ℝ) (j : Fin d) (y : Fin d → ℝ) : |pipe P μ j y|
   unfold pipe pipeMax
   rw [Finset.abs_prod]
   calc ∏ i, |pipeFactor P μ j i (y i)| ≤ ∏ _i : Fin d, max 1 (phiMax P) :=
-        Finset.prod_le_prod₀ (fun i _ => abs_nonneg _) fun i _ => by
+        Finset.prod_le_prod₀ (fun i _ ↦ abs_nonneg _) fun i _ ↦ by
           unfold pipeFactor
           split_ifs
           · simp

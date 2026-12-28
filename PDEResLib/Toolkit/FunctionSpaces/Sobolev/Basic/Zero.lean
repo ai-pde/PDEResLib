@@ -96,7 +96,7 @@ the "zero trace" space: e.g. for `k = 1` its elements are `C¹` functions with `
 `∂Ω`. -/
 def MemWkpZero (μ : Measure E) (Ω : Opens E) (p : ℝ≥0∞) (k : ℕ) (f : E → F) : Prop :=
   MemWkp μ Ω p k f ∧ ∃ φ : ℕ → 𝓓(Ω, F), ∀ j ≤ k,
-    Tendsto (fun n => eLpNorm (fun x => iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x)
+    Tendsto (fun n ↦ eLpNorm (fun x ↦ iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x)
       p (μ.restrict Ω)) atTop (𝓝 0)
 
 end Def
@@ -112,26 +112,26 @@ variable {α G H : Type*} {m : MeasurableSpace α} {ν : Measure α} [NormedAddC
 theorem tendsto_eLpNorm_zero_of_ae_le_mul {a : ι → α → G}
     {b : ι → α → H} (C : ℝ) (hb : ∀ n, AEStronglyMeasurable (b n) ν)
     (hle : ∀ n, ∀ᵐ x ∂ν, ‖b n x‖ ≤ C * ‖a n x‖)
-    (ha : Tendsto (fun n => eLpNorm (a n) p ν) l (𝓝 0)) :
-    Tendsto (fun n => eLpNorm (b n) p ν) l (𝓝 0) := by
+    (ha : Tendsto (fun n ↦ eLpNorm (a n) p ν) l (𝓝 0)) :
+    Tendsto (fun n ↦ eLpNorm (b n) p ν) l (𝓝 0) := by
   have hlim := ENNReal.Tendsto.const_mul ha (Or.inr (ENNReal.ofReal_ne_top (r := C)))
   rw [mul_zero] at hlim
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => bot_le)
-    fun n => eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hb n) (hle n) p
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
+    fun n ↦ eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hb n) (hle n) p
 
 /-- Sums of sequences converging in `eLpNorm` (any `p`, with the constant `LpAddConst p`). -/
 theorem tendsto_eLpNorm_add_sub_add {a b : ι → α → G} {a₀ b₀ : α → G}
-    (hma : ∀ n, AEStronglyMeasurable (fun x => a n x - a₀ x) ν)
-    (hmb : ∀ n, AEStronglyMeasurable (fun x => b n x - b₀ x) ν)
-    (ha : Tendsto (fun n => eLpNorm (fun x => a n x - a₀ x) p ν) l (𝓝 0))
-    (hb : Tendsto (fun n => eLpNorm (fun x => b n x - b₀ x) p ν) l (𝓝 0)) :
-    Tendsto (fun n => eLpNorm (fun x => (a n x + b n x) - (a₀ x + b₀ x)) p ν) l (𝓝 0) := by
+    (hma : ∀ n, AEStronglyMeasurable (fun x ↦ a n x - a₀ x) ν)
+    (hmb : ∀ n, AEStronglyMeasurable (fun x ↦ b n x - b₀ x) ν)
+    (ha : Tendsto (fun n ↦ eLpNorm (fun x ↦ a n x - a₀ x) p ν) l (𝓝 0))
+    (hb : Tendsto (fun n ↦ eLpNorm (fun x ↦ b n x - b₀ x) p ν) l (𝓝 0)) :
+    Tendsto (fun n ↦ eLpNorm (fun x ↦ (a n x + b n x) - (a₀ x + b₀ x)) p ν) l (𝓝 0) := by
   have hlim := ENNReal.Tendsto.const_mul (ha.add hb) (Or.inr (ENNReal.LpAddConst_lt_top p).ne)
   rw [add_zero, mul_zero] at hlim
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => bot_le)
-    fun n => ?_
-  have : (fun x => (a n x + b n x) - (a₀ x + b₀ x)) =
-      (fun x => a n x - a₀ x) + fun x => b n x - b₀ x := by
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
+    fun n ↦ ?_
+  have : (fun x ↦ (a n x + b n x) - (a₀ x + b₀ x)) =
+      (fun x ↦ a n x - a₀ x) + fun x ↦ b n x - b₀ x := by
     funext x
     simp only [Pi.add_apply]
     abel
@@ -176,7 +176,7 @@ omit [MeasurableSpace E] [FiniteDimensional ℝ E] [BorelSpace E] [CompleteSpace
 /-- The iterated derivatives of a test function on `Ω` vanish outside `Ω`. -/
 theorem iteratedFDeriv_testFunction_eq_zero (φ : 𝓓(Ω, F)) (j : ℕ) {x : E}
     (hx : x ∉ (Ω : Set E)) : iteratedFDeriv ℝ j φ x = 0 :=
-  Function.notMem_support.1 fun h => hx (φ.tsupport_subset (support_iteratedFDeriv_subset j h))
+  Function.notMem_support.1 fun h ↦ hx (φ.tsupport_subset (support_iteratedFDeriv_subset j h))
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [CompleteSpace F] in
 /-- The `L^r` norm over `Ω` of the derivative of a function supported in `Ω` is its `L^r` norm
@@ -194,7 +194,7 @@ variable [μ.IsAddHaarMeasure]
 /-- A test function is in `W^{k,p}(Ω)`. -/
 theorem memWkp_testFunction (φ : 𝓓(Ω, F)) : MemWkp μ Ω p k φ :=
   memWkp_of_contDiffOn (φ.contDiff.of_le (by exact_mod_cast le_top)).contDiffOn
-    fun j _ => memLp_iteratedFDeriv_testFunction φ j
+    fun j _ ↦ memLp_iteratedFDeriv_testFunction φ j
 
 /-- The weak derivatives of a test function are its classical derivatives. -/
 theorem weakIteratedFDeriv_testFunction_ae_eq (φ : 𝓓(Ω, F)) (j : ℕ) :
@@ -204,8 +204,8 @@ theorem weakIteratedFDeriv_testFunction_ae_eq (φ : 𝓓(Ω, F)) (j : ℕ) :
 
 /-- A test function is in `W₀^{k,p}(Ω)`. -/
 theorem memWkpZero_testFunction (φ : 𝓓(Ω, F)) : MemWkpZero μ Ω p k φ := by
-  refine ⟨memWkp_testFunction φ, fun _ => φ, fun j _ => ?_⟩
-  refine tendsto_const_nhds.congr fun n => ?_
+  refine ⟨memWkp_testFunction φ, fun _ ↦ φ, fun j _ ↦ ?_⟩
+  refine tendsto_const_nhds.congr fun n ↦ ?_
   rw [← eLpNorm_zero (ε := E [×j]→L[ℝ] F) (p := p) (μ := μ.restrict Ω)]
   refine eLpNorm_congr_ae ?_
   filter_upwards [weakIteratedFDeriv_testFunction_ae_eq (μ := μ) φ j] with x hx
@@ -235,24 +235,24 @@ theorem MemWkpZero.memLp (h : MemWkpZero μ Ω p k f) : MemLp f p (μ.restrict �
 omit [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- `W₀^{k,p}` is decreasing in `k`. -/
 theorem MemWkpZero.of_le (h : MemWkpZero μ Ω p k f) (hjk : j ≤ k) : MemWkpZero μ Ω p j f :=
-  ⟨h.1.of_le hjk, h.2.imp fun _ hφ i hi => hφ i (hi.trans hjk)⟩
+  ⟨h.1.of_le hjk, h.2.imp fun _ hφ i hi ↦ hφ i (hi.trans hjk)⟩
 
 /-- Membership in `W₀^{k,p}(Ω)` only depends on the a.e. class of `f` on `Ω`. -/
 theorem MemWkpZero.congr_ae (h : MemWkpZero μ Ω p k f) (hfg : f =ᵐ[μ.restrict Ω] g) :
     MemWkpZero μ Ω p k g := by
   obtain ⟨hf, φ, hφ⟩ := h
-  refine ⟨hf.congr_ae hfg, φ, fun j hj => (hφ j hj).congr fun n => eLpNorm_congr_ae ?_⟩
+  refine ⟨hf.congr_ae hfg, φ, fun j hj ↦ (hφ j hj).congr fun n ↦ eLpNorm_congr_ae ?_⟩
   filter_upwards [weakIteratedFDeriv_congr_ae (j := j) hfg] with x hx
   rw [hx]
 
 /-- Membership in `W₀^{k,p}(Ω)` only depends on the a.e. class of `f` on `Ω`. -/
 theorem memWkpZero_congr_ae (hfg : f =ᵐ[μ.restrict Ω] g) :
     MemWkpZero μ Ω p k f ↔ MemWkpZero μ Ω p k g :=
-  ⟨fun h => h.congr_ae hfg, fun h => h.congr_ae hfg.symm⟩
+  ⟨fun h ↦ h.congr_ae hfg, fun h ↦ h.congr_ae hfg.symm⟩
 
 /-- The zero function is in `W₀^{k,p}(Ω)`. -/
 theorem memWkpZero_zero : MemWkpZero μ Ω p k (0 : E → F) := by
-  refine ⟨memWkp_zero, fun _ => 0, fun j hj => tendsto_const_nhds.congr fun n => ?_⟩
+  refine ⟨memWkp_zero, fun _ ↦ 0, fun j hj ↦ tendsto_const_nhds.congr fun n ↦ ?_⟩
   rw [← eLpNorm_zero (ε := E [×j]→L[ℝ] F) (p := p) (μ := μ.restrict Ω)]
   refine eLpNorm_congr_ae ?_
   filter_upwards [(HasWeakFTaylorSeriesUpTo.zero (μ := μ) (Ω := Ω) (k := k)
@@ -264,7 +264,7 @@ namespace MemWkpZero
 /-- `W₀^{k,p}(Ω)` is closed under negation. -/
 theorem neg (h : MemWkpZero μ Ω p k f) : MemWkpZero μ Ω p k (-f) := by
   obtain ⟨hf, φ, hφ⟩ := h
-  refine ⟨hf.neg, fun n => -φ n, fun j hj => (hφ j hj).congr fun n => ?_⟩
+  refine ⟨hf.neg, fun n ↦ -φ n, fun j hj ↦ (hφ j hj).congr fun n ↦ ?_⟩
   rw [← eLpNorm_neg]
   refine eLpNorm_congr_ae ?_
   filter_upwards [hf.weakIteratedFDeriv_neg hj] with x hx
@@ -276,12 +276,12 @@ theorem add (hf : MemWkpZero μ Ω p k f) (hg : MemWkpZero μ Ω p k g) :
     MemWkpZero μ Ω p k (f + g) := by
   obtain ⟨hf, φ, hφ⟩ := hf
   obtain ⟨hg, ψ, hψ⟩ := hg
-  refine ⟨hf.add hg, fun n => φ n + ψ n, fun j hj => ?_⟩
+  refine ⟨hf.add hg, fun n ↦ φ n + ψ n, fun j hj ↦ ?_⟩
   refine (tendsto_eLpNorm_add_sub_add
-    (fun n => (aestronglyMeasurable_iteratedFDeriv_testFunction (φ n) j _).sub
+    (fun n ↦ (aestronglyMeasurable_iteratedFDeriv_testFunction (φ n) j _).sub
       (hf.memLp_weakIteratedFDeriv hj).aestronglyMeasurable)
-    (fun n => (aestronglyMeasurable_iteratedFDeriv_testFunction (ψ n) j _).sub
-      (hg.memLp_weakIteratedFDeriv hj).aestronglyMeasurable) (hφ j hj) (hψ j hj)).congr fun n => ?_
+    (fun n ↦ (aestronglyMeasurable_iteratedFDeriv_testFunction (ψ n) j _).sub
+      (hg.memLp_weakIteratedFDeriv hj).aestronglyMeasurable) (hφ j hj) (hψ j hj)).congr fun n ↦ ?_
   refine eLpNorm_congr_ae ?_
   filter_upwards [hf.weakIteratedFDeriv_add hg hj] with x hx
   rw [hx, FunLike.coe_add, iteratedFDeriv_add_apply (contDiffAt_testFunction (φ n) j x)
@@ -295,19 +295,19 @@ theorem sub (hf : MemWkpZero μ Ω p k f) (hg : MemWkpZero μ Ω p k g) :
 /-- Postcomposition of a function in `W₀^{k,p}(Ω)` with a continuous linear map of the
 values. -/
 theorem continuousLinearMap_comp (A : F →L[ℝ] G) (h : MemWkpZero μ Ω p k f) :
-    MemWkpZero μ Ω p k (fun x => A (f x)) := by
+    MemWkpZero μ Ω p k (fun x ↦ A (f x)) := by
   obtain ⟨hf, φ, hφ⟩ := h
-  refine ⟨hf.continuousLinearMap_comp A, fun n => TestFunction.postcompCLM A (φ n),
-    fun j hj => ?_⟩
+  refine ⟨hf.continuousLinearMap_comp A, fun n ↦ TestFunction.postcompCLM A (φ n),
+    fun j hj ↦ ?_⟩
   refine tendsto_eLpNorm_zero_of_ae_le_mul ‖A‖
-    (fun n => (aestronglyMeasurable_iteratedFDeriv_testFunction _ j _).sub
+    (fun n ↦ (aestronglyMeasurable_iteratedFDeriv_testFunction _ j _).sub
       ((hf.continuousLinearMap_comp A).memLp_weakIteratedFDeriv hj).aestronglyMeasurable)
-    (fun n => ?_) (hφ j hj)
+    (fun n ↦ ?_) (hφ j hj)
   filter_upwards [hf.weakIteratedFDeriv_continuousLinearMap_comp A hj] with x hx
   rw [hx, TestFunction.postcompCLM_apply, A.iteratedFDeriv_comp_left
     (contDiffAt_testFunction (φ n) j x) le_rfl]
   have e : ∀ X Y : E [×j]→L[ℝ] F, A.compContinuousMultilinearMap X -
-      A.compContinuousMultilinearMap Y = A.compContinuousMultilinearMap (X - Y) := fun X Y => by
+      A.compContinuousMultilinearMap Y = A.compContinuousMultilinearMap (X - Y) := fun X Y ↦ by
     ext; simp
   rw [e]
   exact A.norm_compContinuousMultilinearMap_le _
@@ -336,62 +336,62 @@ up to order `k` converge in `Lᵖ(Ω)` to those of `f ∈ W^{k,p}(Ω; F)`, `1 �
 `f ∈ W₀^{k,p}(Ω; F)`. (A diagonal argument; no inner product on `E` is needed.) -/
 theorem memWkpZero_of_forall_tendsto (hp : 1 ≤ p) {g : ℕ → E → F}
     (hg : ∀ n, MemWkpZero μ Ω p k (g n)) (hf : MemWkp μ Ω p k f)
-    (h : ∀ j ≤ k, Tendsto (fun n => eLpNorm (fun x => weakIteratedFDeriv μ Ω j (g n) x -
+    (h : ∀ j ≤ k, Tendsto (fun n ↦ eLpNorm (fun x ↦ weakIteratedFDeriv μ Ω j (g n) x -
       weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω)) atTop (𝓝 0)) :
     MemWkpZero μ Ω p k f := by
-  have hε : ∀ n : ℕ, (0 : ℝ≥0∞) < ((n + 1 : ℕ) : ℝ≥0∞)⁻¹ := fun n =>
+  have hε : ∀ n : ℕ, (0 : ℝ≥0∞) < ((n + 1 : ℕ) : ℝ≥0∞)⁻¹ := fun n ↦
     ENNReal.inv_pos.2 (ENNReal.natCast_ne_top _)
-  have hchoose : ∀ n, ∃ φ : 𝓓(Ω, F), ∀ j ≤ k, eLpNorm (fun x => iteratedFDeriv ℝ j φ x -
+  have hchoose : ∀ n, ∃ φ : 𝓓(Ω, F), ∀ j ≤ k, eLpNorm (fun x ↦ iteratedFDeriv ℝ j φ x -
       weakIteratedFDeriv μ Ω j (g n) x) p (μ.restrict Ω) ≤ ((n + 1 : ℕ) : ℝ≥0∞)⁻¹ := by
     intro n
     obtain ⟨-, ψ, hψ⟩ := hg n
-    have hev : ∀ᶠ m in atTop, ∀ j ∈ Finset.range (k + 1), eLpNorm (fun x =>
+    have hev : ∀ᶠ m in atTop, ∀ j ∈ Finset.range (k + 1), eLpNorm (fun x ↦
         iteratedFDeriv ℝ j (ψ m) x - weakIteratedFDeriv μ Ω j (g n) x) p (μ.restrict Ω) <
           ((n + 1 : ℕ) : ℝ≥0∞)⁻¹ :=
-      (eventually_all_finset _).2 fun j hj =>
+      (eventually_all_finset _).2 fun j hj ↦
         (hψ j (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj))).eventually (gt_mem_nhds (hε n))
     obtain ⟨m, hm⟩ := hev.exists
-    exact ⟨ψ m, fun j hj => (hm j (Finset.mem_range.2 (Nat.lt_succ_of_le hj))).le⟩
+    exact ⟨ψ m, fun j hj ↦ (hm j (Finset.mem_range.2 (Nat.lt_succ_of_le hj))).le⟩
   choose φ hφ using hchoose
-  refine ⟨hf, φ, fun j hj => ?_⟩
-  have hle : ∀ n, eLpNorm (fun x => iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x) p
-      (μ.restrict Ω) ≤ ((n + 1 : ℕ) : ℝ≥0∞)⁻¹ + eLpNorm (fun x =>
+  refine ⟨hf, φ, fun j hj ↦ ?_⟩
+  have hle : ∀ n, eLpNorm (fun x ↦ iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x) p
+      (μ.restrict Ω) ≤ ((n + 1 : ℕ) : ℝ≥0∞)⁻¹ + eLpNorm (fun x ↦
         weakIteratedFDeriv μ Ω j (g n) x - weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω) := by
     intro n
     refine le_trans (le_of_eq ?_) ((eLpNorm_add_le hp).trans (add_le_add (hφ n j hj) le_rfl))
     congr 1
     ext x
     simp
-  have hlim : Tendsto (fun n : ℕ => ((n + 1 : ℕ) : ℝ≥0∞)⁻¹) atTop (𝓝 0) :=
+  have hlim : Tendsto (fun n : ℕ ↦ ((n + 1 : ℕ) : ℝ≥0∞)⁻¹) atTop (𝓝 0) :=
     ENNReal.tendsto_inv_nat_nhds_zero.comp (tendsto_add_atTop_nat 1)
   have h0 := hlim.add (h j hj)
   rw [add_zero] at h0
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ => bot_le) hle
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ ↦ bot_le) hle
 
 /-- **`W₀^{1,p}(Ω)` is closed in `W^{1,p}(Ω)`**, `1 ≤ p`: if `g n ∈ W₀^{1,p}(Ω)` converge to
 `f ∈ W^{1,p}(Ω)` in `Lᵖ(Ω)` with `D (g n) → D f` in `Lᵖ(Ω)`, then `f ∈ W₀^{1,p}(Ω)`. The case
 `k = 1` of `memWkpZero_of_forall_tendsto`. -/
 theorem memWkpZero_of_tendsto (hp : 1 ≤ p) {g : ℕ → E → F} (hg : ∀ n, MemWkpZero μ Ω p 1 (g n))
     {f : E → F} (hf : MemWkp μ Ω p 1 f)
-    (h0 : Tendsto (fun n => eLpNorm (fun x => g n x - f x) p (μ.restrict Ω)) atTop (𝓝 0))
-    (h1 : Tendsto (fun n => eLpNorm (fun x => weakFDeriv μ Ω (g n) x - weakFDeriv μ Ω f x) p
+    (h0 : Tendsto (fun n ↦ eLpNorm (fun x ↦ g n x - f x) p (μ.restrict Ω)) atTop (𝓝 0))
+    (h1 : Tendsto (fun n ↦ eLpNorm (fun x ↦ weakFDeriv μ Ω (g n) x - weakFDeriv μ Ω f x) p
       (μ.restrict Ω)) atTop (𝓝 0)) :
     MemWkpZero μ Ω p 1 f := by
-  refine memWkpZero_of_forall_tendsto hp hg hf fun j hj => ?_
+  refine memWkpZero_of_forall_tendsto hp hg hf fun j hj ↦ ?_
   rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hj with rfl | rfl
-  · refine h0.congr fun n => eLpNorm_congr_norm_ae
+  · refine h0.congr fun n ↦ eLpNorm_congr_norm_ae
       ((hg n).memWkp.memLp.aestronglyMeasurable.sub hf.memLp.aestronglyMeasurable)
       (((hg n).memWkp.memLp_weakIteratedFDeriv (Nat.zero_le 1)).aestronglyMeasurable.sub
         (hf.memLp_weakIteratedFDeriv (Nat.zero_le 1)).aestronglyMeasurable)
-      (ae_of_all _ fun x => ?_)
+      (ae_of_all _ fun x ↦ ?_)
     rw [weakIteratedFDeriv_zero_apply, weakIteratedFDeriv_zero_apply, ← map_sub,
       LinearIsometryEquiv.norm_map, Pi.sub_apply]
-  · refine h1.congr fun n => eLpNorm_congr_norm_ae
+  · refine h1.congr fun n ↦ eLpNorm_congr_norm_ae
       (((hg n).memWkp.memLp_weakFDeriv le_rfl).aestronglyMeasurable.sub
         (hf.memLp_weakFDeriv le_rfl).aestronglyMeasurable)
       (((hg n).memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.sub
         (hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable)
-      (ae_of_all _ fun x => ?_)
+      (ae_of_all _ fun x ↦ ?_)
     rw [weakIteratedFDeriv_one_eq, weakIteratedFDeriv_one_eq, ← map_sub,
       LinearIsometryEquiv.norm_map, Pi.sub_apply]
 
@@ -409,13 +409,13 @@ variable {E₂ : Type*} [NormedAddCommGroup E₂] [InnerProductSpace ℝ E₂] [
 measured pointwise in the operator norm or in the norm of `FrobeniusMultilinear`. -/
 theorem tendsto_eLpNorm_toFrobenius_iff
     {a : ι → α → E₂ [×j]→L[ℝ] F₂} (ha : ∀ i, AEStronglyMeasurable (a i) ν) :
-    Tendsto (fun i => eLpNorm (fun x => FrobeniusMultilinear.toFrobenius (a i x)) p ν) l (𝓝 0) ↔
-      Tendsto (fun i => eLpNorm (a i) p ν) l (𝓝 0) :=
-  ⟨tendsto_eLpNorm_zero_of_ae_le_mul 1 ha fun i => ae_of_all _ fun x => by
+    Tendsto (fun i ↦ eLpNorm (fun x ↦ FrobeniusMultilinear.toFrobenius (a i x)) p ν) l (𝓝 0) ↔
+      Tendsto (fun i ↦ eLpNorm (a i) p ν) l (𝓝 0) :=
+  ⟨tendsto_eLpNorm_zero_of_ae_le_mul 1 ha fun i ↦ ae_of_all _ fun x ↦ by
       simpa using FrobeniusMultilinear.norm_le_norm_toFrobenius (a i x),
     tendsto_eLpNorm_zero_of_ae_le_mul _
-      (fun i => FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable (ha i))
-      fun i => ae_of_all _ fun x =>
+      (fun i ↦ FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable (ha i))
+      fun i ↦ ae_of_all _ fun x ↦
       FrobeniusMultilinear.norm_toFrobenius_le (a i x)⟩
 
 end Frobenius
@@ -430,12 +430,12 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 inner-product space `E`), as in the norm of the bundled space `WkpSpace`. -/
 theorem memWkpZero_iff_frobenius [BorelSpace E] :
     MemWkpZero μ Ω p k f ↔ MemWkp μ Ω p k f ∧ ∃ φ : ℕ → 𝓓(Ω, F), ∀ j ≤ k,
-      Tendsto (fun n => eLpNorm (fun x => FrobeniusMultilinear.toFrobenius
+      Tendsto (fun n ↦ eLpNorm (fun x ↦ FrobeniusMultilinear.toFrobenius
         (iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x)) p (μ.restrict Ω))
         atTop (𝓝 0) :=
-  and_congr_right fun hf => exists_congr fun φ => forall₂_congr fun j hj =>
-    (tendsto_eLpNorm_toFrobenius_iff (a := fun n x =>
-      iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x) fun n =>
+  and_congr_right fun hf ↦ exists_congr fun φ ↦ forall₂_congr fun j hj ↦
+    (tendsto_eLpNorm_toFrobenius_iff (a := fun n x ↦
+      iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x) fun n ↦
       ((φ n).contDiff.continuous_iteratedFDeriv
         (by exact_mod_cast le_top)).aestronglyMeasurable.sub
         (hf.memLp_weakIteratedFDeriv hj).aestronglyMeasurable).symm
@@ -492,12 +492,12 @@ They are needed as direct instances: Mathlib's `Submodule.smul` asks for `SMul �
 
 /-- Multiplication by scalars of `𝕜` on `W₀^{k,p}(Ω; F)`, that of `W^{k,p}(Ω; F)`. -/
 instance WkpZero.instSMul : SMul 𝕜 (WkpZero μ Ω p k F) :=
-  ⟨fun c u => ⟨c • (u : WkpSpace μ Ω p k F), smul_mem_WkpZero c u.2⟩⟩
+  ⟨fun c u ↦ ⟨c • (u : WkpSpace μ Ω p k F), smul_mem_WkpZero c u.2⟩⟩
 
 /-- The module structure of `W₀^{k,p}(Ω; F)` over `𝕜`, that of `W^{k,p}(Ω; F)`. -/
 instance WkpZero.instModule : Module 𝕜 (WkpZero μ Ω p k F) :=
   Function.Injective.module 𝕜 (WkpZero μ Ω p k F).subtype.toAddMonoidHom
-    Subtype.val_injective fun _ _ => rfl
+    Subtype.val_injective fun _ _ ↦ rfl
 
 @[simp, norm_cast]
 theorem WkpZero.coe_smul (c : 𝕜) (u : WkpZero μ Ω p k F) :
@@ -505,7 +505,7 @@ theorem WkpZero.coe_smul (c : 𝕜) (u : WkpZero μ Ω p k F) :
 
 instance WkpZero.instIsScalarTower [SMul ℝ 𝕜] [IsScalarTower ℝ 𝕜 F] :
     IsScalarTower ℝ 𝕜 (WkpZero μ Ω p k F) :=
-  ⟨fun c d u => Subtype.ext (smul_assoc c d (u : WkpSpace μ Ω p k F))⟩
+  ⟨fun c d u ↦ Subtype.ext (smul_assoc c d (u : WkpSpace μ Ω p k F))⟩
 
 end Scalar
 
@@ -560,25 +560,25 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 `j ≤ k` (measured pointwise in the operator norm). -/
 theorem WkpSpace.tendsto_iff_eLpNorm {ι : Type*} {l : Filter ι}
     {u : ι → WkpSpace μ Ω p k F} {u₀ : WkpSpace μ Ω p k F} :
-    Tendsto u l (𝓝 u₀) ↔ ∀ j ≤ k, Tendsto (fun i => eLpNorm (fun x =>
+    Tendsto u l (𝓝 u₀) ↔ ∀ j ≤ k, Tendsto (fun i ↦ eLpNorm (fun x ↦
       weakIteratedFDeriv μ Ω j (u i) x - weakIteratedFDeriv μ Ω j u₀ x) p (μ.restrict Ω))
       l (𝓝 0) := by
   rw [(toPiLpₗᵢ μ Ω p k F).isometry.isUniformInducing.isInducing.tendsto_nhds_iff,
     (PiLp.homeomorph p _).isInducing.tendsto_nhds_iff, tendsto_pi_nhds]
-  have key : ∀ (j : ℕ) (hj : j ≤ k), Tendsto (fun i => derivLp j hj (u i)) l
-      (𝓝 (derivLp j hj u₀)) ↔ Tendsto (fun i => eLpNorm (fun x =>
+  have key : ∀ (j : ℕ) (hj : j ≤ k), Tendsto (fun i ↦ derivLp j hj (u i)) l
+      (𝓝 (derivLp j hj u₀)) ↔ Tendsto (fun i ↦ eLpNorm (fun x ↦
         weakIteratedFDeriv μ Ω j (u i) x - weakIteratedFDeriv μ Ω j u₀ x) p (μ.restrict Ω))
         l (𝓝 0) := by
     intro j hj
     rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
     refine Iff.trans ?_ (tendsto_eLpNorm_toFrobenius_iff
-      (fun i => ((u i).memWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable.sub
+      (fun i ↦ ((u i).memWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable.sub
         (u₀.memWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable))
-    refine tendsto_congr fun i => eLpNorm_congr_ae ?_
+    refine tendsto_congr fun i ↦ eLpNorm_congr_ae ?_
     filter_upwards [coeFn_derivLp j hj (u i), coeFn_derivLp j hj u₀] with x h1 h2
     rw [Pi.sub_apply, h1, h2, FrobeniusMultilinear.toFrobenius_sub]
-  exact ⟨fun h j hj => (key j hj).1 (h ⟨j, Nat.lt_succ_of_le hj⟩),
-    fun h j => (key j (Nat.lt_succ_iff.1 j.2)).2 (h j (Nat.lt_succ_iff.1 j.2))⟩
+  exact ⟨fun h j hj ↦ (key j hj).1 (h ⟨j, Nat.lt_succ_of_le hj⟩),
+    fun h j ↦ (key j (Nat.lt_succ_iff.1 j.2)).2 (h j (Nat.lt_succ_iff.1 j.2))⟩
 
 /-! The normed structure of `W₀^{k,p}`: one normed group, `WkpZero.instNormedAddCommGroup` (the
 norm of `W^{k,p}`, built over the submodule's seminormed group by
@@ -594,7 +594,7 @@ searches (e.g. the norm of `L² →L[ℝ] H^{-k}`) find them. -/
 /-- The norm of `W₀^{k,p}`, that of `W^{k,p}`: the seminormed group of the submodule is a normed
 group (`NormedAddCommGroup.ofSeparation`). -/
 instance WkpZero.instNormedAddCommGroup : NormedAddCommGroup (WkpZero μ Ω p k F) :=
-  NormedAddCommGroup.ofSeparation fun u hu =>
+  NormedAddCommGroup.ofSeparation fun u hu ↦
     Subtype.ext (norm_eq_zero.1 (hu : ‖(u : WkpSpace μ Ω p k F)‖ = 0))
 
 /-- Shortcut instance: the seminormed group of `W₀^{k,p}`, that of
@@ -625,16 +625,16 @@ theorem WkpZero_eq_topologicalClosure :
   rw [mem_closure_iff_seq_limit, SetLike.mem_coe, mem_WkpZero_iff]
   constructor
   · rintro ⟨-, φ, hφ⟩
-    refine ⟨fun n => testFunctionToWkpSpace μ Ω p k F (φ n), fun n => LinearMap.mem_range_self _ _,
-      WkpSpace.tendsto_iff_eLpNorm.2 fun j hj => (hφ j hj).congr fun n => ?_⟩
+    refine ⟨fun n ↦ testFunctionToWkpSpace μ Ω p k F (φ n), fun n ↦ LinearMap.mem_range_self _ _,
+      WkpSpace.tendsto_iff_eLpNorm.2 fun j hj ↦ (hφ j hj).congr fun n ↦ ?_⟩
     refine eLpNorm_congr_ae ?_
     filter_upwards [weakIteratedFDeriv_testFunctionToWkpSpace_ae_eq (μ := μ) (p := p) (k := k)
       (φ n) j] with x hx
     rw [hx]
   · rintro ⟨v, hv, hlim⟩
     choose φ hφ using hv
-    refine ⟨u.memWkp, φ, fun j hj => (WkpSpace.tendsto_iff_eLpNorm.1 hlim j hj).congr
-      fun n => ?_⟩
+    refine ⟨u.memWkp, φ, fun j hj ↦ (WkpSpace.tendsto_iff_eLpNorm.1 hlim j hj).congr
+      fun n ↦ ?_⟩
     refine eLpNorm_congr_ae ?_
     filter_upwards [weakIteratedFDeriv_testFunctionToWkpSpace_ae_eq (μ := μ) (p := p) (k := k)
       (φ n) j] with x hx
@@ -700,9 +700,9 @@ spelled `WkpZero μ Ω 2 k F` (`= HkZero μ Ω k F`), since `HkZero` asks for a 
 on `F`. -/
 def HkZero.toLpCLM : WkpZero μ Ω 2 k F →L[𝕜] Lp F 2 (μ.restrict Ω) :=
   (WkpSpace.toLpCLM 𝕜 μ Ω 2 k F).comp
-    ({ toFun := fun u => (u : WkpSpace μ Ω 2 k F)
-       map_add' := fun _ _ => rfl
-       map_smul' := fun _ _ => rfl
+    ({ toFun := fun u ↦ (u : WkpSpace μ Ω 2 k F)
+       map_add' := fun _ _ ↦ rfl
+       map_smul' := fun _ _ ↦ rfl
        cont := continuous_subtype_val } : WkpZero μ Ω 2 k F →L[𝕜] WkpSpace μ Ω 2 k F)
 
 /-- The inclusion `H^k₀ → L²` maps `u` to its class in `L²`. -/
@@ -762,12 +762,12 @@ variable (μ Ω k F) in
 /-- The inclusion `L²(Ω; F) → H^{-k}(Ω; F)`, `f ↦ (v ↦ ⟪f, v⟫_{L²})`, of norm at most `1`. -/
 def HkNeg.ofLp : Lp F 2 (μ.restrict Ω) →L[ℝ] HkNeg μ Ω k F :=
   LinearMap.mkContinuous
-    { toFun := fun f => (innerSL ℝ f).comp (HkZero.toLpCLM ℝ μ Ω k F)
-      map_add' := fun f g => by ext v; simp
-      map_smul' := fun c f => by ext v; simp }
-    1 fun f => by
+    { toFun := fun f ↦ (innerSL ℝ f).comp (HkZero.toLpCLM ℝ μ Ω k F)
+      map_add' := fun f g ↦ by ext v; simp
+      map_smul' := fun c f ↦ by ext v; simp }
+    1 fun f ↦ by
       rw [one_mul]
-      refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg f) fun v => ?_
+      refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg f) fun v ↦ ?_
       simp only [LinearMap.coe_mk, AddHom.coe_mk, ContinuousLinearMap.coe_comp,
         Function.comp_apply, innerSL_apply_apply]
       exact (norm_inner_le_norm f _).trans (mul_le_mul_of_nonneg_left
@@ -862,15 +862,15 @@ theorem tendsto_setIntegral_smul_of_tendsto_eLpNorm {G : Type*} [NormedAddCommGr
     [NormedSpace ℝ G] {ψ : E → ℝ} (hψ : Continuous ψ) (hψc : HasCompactSupport ψ)
     {a : ℕ → E → G} {a₀ : E → G} (ha : ∀ n, MemLp (a n) p (μ.restrict Ω))
     (ha₀ : MemLp a₀ p (μ.restrict Ω))
-    (h : Tendsto (fun n => eLpNorm (fun x => a n x - a₀ x) p (μ.restrict Ω)) atTop (𝓝 0)) :
-    Tendsto (fun n => ∫ x in Ω, ψ x • a n x ∂μ) atTop (𝓝 (∫ x in Ω, ψ x • a₀ x ∂μ)) := by
+    (h : Tendsto (fun n ↦ eLpNorm (fun x ↦ a n x - a₀ x) p (μ.restrict Ω)) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ ∫ x in Ω, ψ x • a n x ∂μ) atTop (𝓝 (∫ x in Ω, ψ x • a₀ x ∂μ)) := by
   have e : ∀ {b : E → G} (hb : MemLp b p (μ.restrict Ω)),
-      ∫ x in Ω, ψ x • hb.toLp b x ∂μ = ∫ x in Ω, ψ x • b x ∂μ := fun hb =>
-    integral_congr_ae (hb.coeFn_toLp.mono fun x hx => by dsimp only; rw [hx])
+      ∫ x in Ω, ψ x • hb.toLp b x ∂μ = ∫ x in Ω, ψ x • b x ∂μ := fun hb ↦
+    integral_congr_ae (hb.coeFn_toLp.mono fun x hx ↦ by dsimp only; rw [hx])
   have := tendsto_setIntegral_smul_of_tendsto_Lp hψ hψc
     ((Lp.tendsto_Lp_iff_tendsto_eLpNorm'' a ha a₀ ha₀).2 h)
   rw [e ha₀] at this
-  exact this.congr fun n => e (ha n)
+  exact this.congr fun n ↦ e (ha n)
 
 omit [CompleteSpace F] in
 /-- Passing to the limit in the integration by parts, for functions vanishing outside `Ω ⊆ Ω'`:
@@ -881,29 +881,29 @@ since elaborating it for spaces of multilinear maps is expensive.) -/
 private theorem hasWeakFDeriv_indicator_of_tendsto {G₁ G₂ : Type*} [NormedAddCommGroup G₁]
     [NormedSpace ℝ G₁] [CompleteSpace G₁] [NormedAddCommGroup G₂] [NormedSpace ℝ G₂]
     (L : G₂ ≃ₗᵢ[ℝ] (E →L[ℝ] G₁)) (hΩ : Ω ≤ Ω') {a : ℕ → E → G₁} {b : ℕ → E → G₂}
-    {a₀ : E → G₁} {b₀ : E → G₂} (hab : ∀ n, HasWeakFDeriv μ Ω' (a n) (fun x => L (b n x)))
+    {a₀ : E → G₁} {b₀ : E → G₂} (hab : ∀ n, HasWeakFDeriv μ Ω' (a n) (fun x ↦ L (b n x)))
     (ha0 : ∀ n, ∀ x ∉ (Ω : Set E), a n x = 0) (hb0 : ∀ n, ∀ x ∉ (Ω : Set E), b n x = 0)
     (ha : ∀ n, MemLp (a n) p (μ.restrict Ω)) (hb : ∀ n, MemLp (b n) p (μ.restrict Ω))
     (ha₀ : MemLp a₀ p (μ.restrict Ω)) (hb₀ : MemLp b₀ p (μ.restrict Ω))
-    (hta : Tendsto (fun n => eLpNorm (fun x => a n x - a₀ x) p (μ.restrict Ω)) atTop (𝓝 0))
-    (htb : Tendsto (fun n => eLpNorm (fun x => b n x - b₀ x) p (μ.restrict Ω)) atTop (𝓝 0)) :
-    HasWeakFDeriv μ Ω' ((Ω : Set E).indicator a₀) (fun x => L ((Ω : Set E).indicator b₀ x)) := by
+    (hta : Tendsto (fun n ↦ eLpNorm (fun x ↦ a n x - a₀ x) p (μ.restrict Ω)) atTop (𝓝 0))
+    (htb : Tendsto (fun n ↦ eLpNorm (fun x ↦ b n x - b₀ x) p (μ.restrict Ω)) atTop (𝓝 0)) :
+    HasWeakFDeriv μ Ω' ((Ω : Set E).indicator a₀) (fun x ↦ L ((Ω : Set E).indicator b₀ x)) := by
   have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
   have hΩ'm : MeasurableSet (Ω' : Set E) := Ω'.isOpen.measurableSet
   have hli := locallyIntegrableOn_of_memLp_restrict (memLp_indicator_of_le hΩ ha₀) Fact.out
   have hli1 := locallyIntegrableOn_of_memLp_restrict (memLp_indicator_of_le hΩ hb₀) Fact.out
-  refine ⟨(L : G₂ →L[ℝ] E →L[ℝ] G₁).locallyIntegrableOn_comp hli1, fun v => ?_⟩
+  refine ⟨(L : G₂ →L[ℝ] E →L[ℝ] G₁).locallyIntegrableOn_comp hli1, fun v ↦ ?_⟩
   let C : G₂ →L[ℝ] G₁ := (ContinuousLinearMap.apply ℝ G₁ v).comp (L : G₂ →L[ℝ] E →L[ℝ] G₁)
-  refine ⟨hli, C.locallyIntegrableOn_comp hli1, fun ψ => ?_⟩
-  have hψ' : Continuous fun x => fderiv ℝ ψ x v :=
+  refine ⟨hli, C.locallyIntegrableOn_comp hli1, fun ψ ↦ ?_⟩
+  have hψ' : Continuous fun x ↦ fderiv ℝ ψ x v :=
     (ψ.contDiff.continuous_fderiv (by simp)).clm_apply continuous_const
   have hL := tendsto_setIntegral_smul_of_tendsto_eLpNorm hψ'
     (ψ.hasCompactSupport.fderiv_apply ℝ v) ha ha₀ hta
   have hR := (tendsto_setIntegral_smul_of_tendsto_eLpNorm ψ.continuous ψ.hasCompactSupport
-    (fun n => C.comp_memLp' (hb n)) (C.comp_memLp' hb₀)
+    (fun n ↦ C.comp_memLp' (hb n)) (C.comp_memLp' hb₀)
     (tendsto_eLpNorm_zero_of_ae_le_mul ‖C‖
-      (fun n => ((C.comp_memLp' (hb n)).sub (C.comp_memLp' hb₀)).aestronglyMeasurable)
-      (fun n => ae_of_all _ fun x => by
+      (fun n ↦ ((C.comp_memLp' (hb n)).sub (C.comp_memLp' hb₀)).aestronglyMeasurable)
+      (fun n ↦ ae_of_all _ fun x ↦ by
       simp only [Function.comp_apply, ← map_sub]
       exact C.le_opNorm _) htb)).neg
   have hn : ∀ n, ∫ x in Ω, fderiv ℝ ψ x v • a n x ∂μ =
@@ -911,19 +911,19 @@ private theorem hasWeakFDeriv_indicator_of_tendsto {G₁ G₂ : Type*} [NormedAd
     intro n
     have hw := ((hab n).hasWeakLineDeriv v).setIntegral_fderiv_smul_eq ψ
     rw [setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hΩ'm hΩ
-      (fun x hx => by simp [ha0 n x hx.2]),
+      (fun x hx ↦ by simp [ha0 n x hx.2]),
       setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hΩ'm hΩ
-      (fun x hx => by simp [hb0 n x hx.2])] at hw
+      (fun x hx ↦ by simp [hb0 n x hx.2])] at hw
     exact hw
   have key := tendsto_nhds_unique (hL.congr hn) hR
   rw [setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hΩ'm hΩ
-      (fun x hx => by simp [Set.indicator_of_notMem hx.2]),
+      (fun x hx ↦ by simp [Set.indicator_of_notMem hx.2]),
     setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hΩ'm hΩ
-      (fun x hx => by simp [Set.indicator_of_notMem hx.2])]
-  refine Eq.trans (setIntegral_congr_fun hΩm fun x hx => ?_) (key.trans ?_)
+      (fun x hx ↦ by simp [Set.indicator_of_notMem hx.2])]
+  refine Eq.trans (setIntegral_congr_fun hΩm fun x hx ↦ ?_) (key.trans ?_)
   · simp only [Set.indicator_of_mem hx]
   · congr 1
-    refine setIntegral_congr_fun hΩm fun x hx => ?_
+    refine setIntegral_congr_fun hΩm fun x hx ↦ ?_
     simp only [Set.indicator_of_mem hx, Function.comp_apply]
     rfl
 
@@ -935,21 +935,21 @@ of the extension of `f` by zero on `Ω'` are the extensions by zero of the weak 
 theorem MemWkpZero.hasWeakFTaylorSeriesUpTo_indicator (h : MemWkpZero μ Ω p k f)
     (hΩ : Ω ≤ Ω') :
     HasWeakFTaylorSeriesUpTo μ Ω' k ((Ω : Set E).indicator f)
-      (fun j => (Ω : Set E).indicator (weakIteratedFDeriv μ Ω j f)) := by
+      (fun j ↦ (Ω : Set E).indicator (weakIteratedFDeriv μ Ω j f)) := by
   obtain ⟨hf, φ, hφ⟩ := h
-  refine ⟨fun x => ?_, fun j hj => ?_⟩
+  refine ⟨fun x ↦ ?_, fun j hj ↦ ?_⟩
   · by_cases hx : x ∈ (Ω : Set E)
     · simp [Set.indicator_of_mem hx]
     · simp only [Set.indicator_of_notMem hx]
       exact (map_zero _).symm
   exact hasWeakFDeriv_indicator_of_tendsto
-    (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) => E) F) hΩ
-    (fun n => (hasWeakFTaylorSeriesUpTo_iteratedFDeriv (μ := μ) (Ω := Ω') (k := k)
+    (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) ↦ E) F) hΩ
+    (fun n ↦ (hasWeakFTaylorSeriesUpTo_iteratedFDeriv (μ := μ) (Ω := Ω') (k := k)
       ((φ n).contDiff.of_le (by exact_mod_cast le_top)).contDiffOn).2 j hj)
-    (fun n x hx => iteratedFDeriv_testFunction_eq_zero (φ n) j hx)
-    (fun n x hx => iteratedFDeriv_testFunction_eq_zero (φ n) (j + 1) hx)
-    (fun n => memLp_iteratedFDeriv_testFunction (φ n) j)
-    (fun n => memLp_iteratedFDeriv_testFunction (φ n) (j + 1))
+    (fun n x hx ↦ iteratedFDeriv_testFunction_eq_zero (φ n) j hx)
+    (fun n x hx ↦ iteratedFDeriv_testFunction_eq_zero (φ n) (j + 1) hx)
+    (fun n ↦ memLp_iteratedFDeriv_testFunction (φ n) j)
+    (fun n ↦ memLp_iteratedFDeriv_testFunction (φ n) (j + 1))
     (hf.memLp_weakIteratedFDeriv hj.le) (hf.memLp_weakIteratedFDeriv hj) (hφ j hj.le)
     (hφ (j + 1) hj)
 
@@ -958,7 +958,7 @@ theorem MemWkpZero.hasWeakFTaylorSeriesUpTo_indicator (h : MemWkpZero μ Ω p k 
 zero is in `W^{k,p}(Ω')`. For `Ω' = ⊤` this is the extension by zero to the whole space. -/
 theorem MemWkpZero.memWkp_indicator (h : MemWkpZero μ Ω p k f) (hΩ : Ω ≤ Ω') :
     MemWkp μ Ω' p k ((Ω : Set E).indicator f) :=
-  memWkp_iff.2 ⟨_, h.hasWeakFTaylorSeriesUpTo_indicator hΩ, fun _ hj =>
+  memWkp_iff.2 ⟨_, h.hasWeakFTaylorSeriesUpTo_indicator hΩ, fun _ hj ↦
     memLp_indicator_of_le hΩ (h.1.memLp_weakIteratedFDeriv hj)⟩
 
 /-- The weak differentials of the extension by zero are the extensions by zero of the weak
@@ -977,13 +977,13 @@ theorem MemWkpZero.indicator (h : MemWkpZero μ Ω p k f) (hΩ : Ω ≤ Ω') :
   have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
   have hres : (μ.restrict Ω').restrict Ω = μ.restrict Ω := by
     rw [Measure.restrict_restrict hΩm, Set.inter_eq_left.2 hΩ]
-  have hmono : ∀ n, ((TestFunction.monoCLM ℝ (φ n) : 𝓓(Ω', F)) : E → F) = φ n := fun n => by
+  have hmono : ∀ n, ((TestFunction.monoCLM ℝ (φ n) : 𝓓(Ω', F)) : E → F) = φ n := fun n ↦ by
     simp [hΩ]
-  refine ⟨h.memWkp_indicator hΩ, fun n => TestFunction.monoCLM ℝ (φ n), fun j hj =>
-    (hφ j hj).congr fun n => ?_⟩
+  refine ⟨h.memWkp_indicator hΩ, fun n ↦ TestFunction.monoCLM ℝ (φ n), fun j hj ↦
+    (hφ j hj).congr fun n ↦ ?_⟩
   rw [← hres]
   refine (eLpNorm_indicator_eq_eLpNorm_restrict (μ := μ.restrict Ω') (p := p)
-    (f := fun x => iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x) hΩm.nullMeasurableSet).symm.trans
+    (f := fun x ↦ iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x) hΩm.nullMeasurableSet).symm.trans
     (eLpNorm_congr_ae ?_)
   filter_upwards [h.weakIteratedFDeriv_indicator_ae_eq hΩ hj] with x hx
   rw [hx, hmono]

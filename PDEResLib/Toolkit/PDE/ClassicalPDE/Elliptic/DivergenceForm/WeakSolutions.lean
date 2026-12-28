@@ -66,12 +66,12 @@ noncomputable def bilinCLM (P : ParabolicCoeffs d) {M : ℝ} (hM : P.IsBounded M
     H1Zero volume Ω ℝ →L[ℝ] H1Zero volume Ω ℝ →L[ℝ] ℝ :=
   LinearMap.mkContinuous₂
     (LinearMap.mk₂ ℝ (parabilinform P)
-      (fun u₁ u₂ v => parabilinform_add_left P hM u₁ u₂ v)
-      (fun k u v => (parabilinform_smul_left P k u v).trans (smul_eq_mul k _).symm)
-      (fun u v₁ v₂ => parabilinform_add_right P hM u v₁ v₂)
-      (fun k u v => (parabilinform_smul_right P k u v).trans (smul_eq_mul k _).symm))
+      (fun u₁ u₂ v ↦ parabilinform_add_left P hM u₁ u₂ v)
+      (fun k u v ↦ (parabilinform_smul_left P k u v).trans (smul_eq_mul k _).symm)
+      (fun u v₁ v₂ ↦ parabilinform_add_right P hM u v₁ v₂)
+      (fun k u v ↦ (parabilinform_smul_right P k u v).trans (smul_eq_mul k _).symm))
     (M * ((d : ℝ) ^ 2 + (d : ℝ) + 1))
-    (fun u v => by
+    (fun u v ↦ by
       show ‖parabilinform P u v‖ ≤ M * ((d : ℝ) ^ 2 + (d : ℝ) + 1) * ‖u‖ * ‖v‖
       rw [Real.norm_eq_abs]
       exact parabilinform_bound P M hM u v)
@@ -87,7 +87,7 @@ lemma parabilinform_of_secondOrderOnly (P : ParabolicCoeffs d)
     parabilinform P u v = ∫ x in Ω, (∑ i, ∑ j,
       P.a i j x * u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp j le_rfl x) := by
   unfold parabilinform
-  refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+  refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
   simp [h2.1, h2.2]
 
 /-- The principal lower bound `θ Σᵢ ‖∂ᵢu‖² ≤ B(u,u)` for a second-order-only operator. -/
@@ -112,7 +112,7 @@ theorem bilinCLM_isCoercive (P : ParabolicCoeffs d) {M θ Cp : ℝ}
     IsCoercive (bilinCLM (Ω := Ω) P hM) := by
   have hθ : 0 < θ := hP_ell.1
   have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
-  refine ⟨θ / (1 + Cp), div_pos hθ h1Cp, fun u => ?_⟩
+  refine ⟨θ / (1 + Cp), div_pos hθ h1Cp, fun u ↦ ?_⟩
   -- the gradient part of the H¹ norm
   set T := ∑ i : Fin d, ‖u.1.partialDerivLp i le_rfl‖ ^ 2 with hT
   -- principal lower bound: θ T ≤ B u u
@@ -148,9 +148,9 @@ theorem existsUnique_weakSolution (P : ParabolicCoeffs d) {M θ Cp : ℝ}
     ∃! u : H1Zero volume Ω ℝ, IsWeakSolution P f u := by
   have hcoer := bilinCLM_isCoercive P hM h2 hP_ell hCp hPoincare
   set r := (HkZero.riesz volume Ω 1 ℝ).symm (HkNeg.ofLp volume Ω 1 ℝ f) with hr
-  have hrep : ∀ w, inner ℝ r w = inner ℝ f w.1.toLp := fun w => by
+  have hrep : ∀ w, inner ℝ r w = inner ℝ f w.1.toLp := fun w ↦ by
     rw [hr, HkZero.inner_riesz_symm_apply, HkNeg.ofLp_apply]
-  refine ⟨hcoer.continuousLinearEquivOfBilin.symm r, fun v => ?_, fun u' hu' => ?_⟩
+  refine ⟨hcoer.continuousLinearEquivOfBilin.symm r, fun v ↦ ?_, fun u' hu' ↦ ?_⟩
   · -- `B(u₀, v) = ⟪equiv u₀, v⟫ = ⟪r, v⟫ = (f, v)_{L²}`
     have h1 := hcoer.continuousLinearEquivOfBilin_apply
       (hcoer.continuousLinearEquivOfBilin.symm r) v
@@ -160,7 +160,7 @@ theorem existsUnique_weakSolution (P : ParabolicCoeffs d) {M θ Cp : ℝ}
       _ = inner ℝ r v := h1.symm
       _ = inner ℝ f v.1.toLp := hrep v
   · -- uniqueness via the Lax–Milgram uniqueness lemma
-    have hrep' : ∀ w, inner ℝ r w = bilinCLM (Ω := Ω) P hM u' w := fun w => by
+    have hrep' : ∀ w, inner ℝ r w = bilinCLM (Ω := Ω) P hM u' w := fun w ↦ by
       rw [hrep w, bilinCLM_apply, hu' w]
     have huniq := hcoer.unique_continuousLinearEquivOfBilin hrep'
     rw [huniq, ContinuousLinearEquiv.symm_apply_apply]

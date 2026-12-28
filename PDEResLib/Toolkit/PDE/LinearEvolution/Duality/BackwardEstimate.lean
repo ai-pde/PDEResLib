@@ -79,14 +79,14 @@ theorem expWeight_spec {β : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T) (hβ : Interv
   have hβ0' : ∀ᵐ t ∂volume.restrict (Icc 0 T), 0 ≤ β t := by
     rwa [← restrict_Ioo_eq_restrict_Icc]
   have hmono : ∀ t ∈ Icc 0 T, 0 ≤ ∫ s in 0..t, β s ∧ ∫ s in 0..t, β s ≤ ∫ s in 0..T, β s :=
-    fun t ht => ⟨intervalIntegral.integral_nonneg_of_ae_restrict ht.1
+    fun t ht ↦ ⟨intervalIntegral.integral_nonneg_of_ae_restrict ht.1
       (ae_restrict_of_ae_restrict_of_subset (Icc_subset_Icc le_rfl ht.2) hβ0'),
       intervalIntegral.integral_mono_interval le_rfl ht.1 ht.2
         (ae_restrict_of_ae_restrict_of_subset Ioc_subset_Icc_self hβ0') hβ⟩
-  have hΛ : AbsolutelyContinuousOnInterval (fun t => 2 * ∫ s in 0..t, β s) 0 T :=
+  have hΛ : AbsolutelyContinuousOnInterval (fun t ↦ 2 * ∫ s in 0..t, β s) 0 T :=
     (hβ.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc).const_mul 2
-  refine ⟨hΛ.of_dist_le_mul (Real.exp_pos (2 * ∫ s in 0..T, β s)).le fun x hx y hy => ?_,
-    fun t ht => ⟨Real.one_le_exp (by linarith [(hmono t ht).1]),
+  refine ⟨hΛ.of_dist_le_mul (Real.exp_pos (2 * ∫ s in 0..T, β s)).le fun x hx y hy ↦ ?_,
+    fun t ht ↦ ⟨Real.one_le_exp (by linarith [(hmono t ht).1]),
       Real.exp_le_exp.2 (by linarith [(hmono t ht).2])⟩, ?_⟩
   · rw [uIcc_of_le hT] at hx hy
     rw [Real.dist_eq, Real.dist_eq]
@@ -110,15 +110,15 @@ variable {V W H : Type*}
 
 /-- The family `t ↦ b(t; ·, h(t)) ∈ W'` is square integrable for `h` continuous. -/
 theorem memLp_gardingForm_flip {h : ℝ → V} (hc : Continuous h) :
-    MemLp (fun t => (P.gardingForm t).flip (h t)) 2 P.μ := by
+    MemLp (fun t ↦ (P.gardingForm t).flip (h t)) 2 P.μ := by
   obtain ⟨S, hS⟩ := isCompact_Icc.exists_bound_of_continuousOn (hc.continuousOn (s := Icc 0 P.T))
-  have hflip : AEStronglyMeasurable (fun t => (P.gardingForm t).flip) P.μ :=
+  have hflip : AEStronglyMeasurable (fun t ↦ (P.gardingForm t).flip) P.μ :=
     (ContinuousLinearMap.flipₗᵢ ℝ W V ℝ).continuous.comp_aestronglyMeasurable
       P.memLp_gardingForm.aestronglyMeasurable
   refine MemLp.of_le_mul (F := W →L[ℝ] V →L[ℝ] ℝ) P.memLp_gardingForm (c := S)
-    (Continuous.comp_aestronglyMeasurable₂ (g := fun (L : V →L[ℝ] W →L[ℝ] ℝ) (v : V) => L v)
+    (Continuous.comp_aestronglyMeasurable₂ (g := fun (L : V →L[ℝ] W →L[ℝ] ℝ) (v : V) ↦ L v)
       (continuous_fst.clm_apply continuous_snd) hflip hc.aestronglyMeasurable) ?_
-  refine ae_restrict_of_forall_mem measurableSet_Ioo fun t ht => ?_
+  refine ae_restrict_of_forall_mem measurableSet_Ioo fun t ht ↦ ?_
   calc ‖(P.gardingForm t).flip (h t)‖ ≤ ‖(P.gardingForm t).flip‖ * ‖h t‖ :=
         ((P.gardingForm t).flip).le_opNorm (h t)
     _ ≤ S * ‖P.gardingForm t‖ := by
@@ -131,10 +131,10 @@ theorem memLp_adjointDual {h : ℝ → V} (hh : h ∈ backwardTests V P.T) :
     MemLp (P.adjointDual h) 2 P.μ := by
   have hc : Continuous h := (differentiable_of_mem_backwardTests hh).continuous
   have hd := continuous_deriv_of_mem_backwardTests hh
-  have h1 : MemLp (fun t => (innerSL ℝ (P.ι (deriv h t))).comp P.incWH) 2 P.μ :=
+  have h1 : MemLp (fun t ↦ (innerSL ℝ (P.ι (deriv h t))).comp P.incWH) 2 P.μ :=
     memLp_of_continuousOn_Icc (((innerSL ℝ).continuous.comp (P.ι.continuous.comp hd)).clm_comp
       continuous_const).continuousOn
-  have h2 : MemLp (fun t => (P.skewForm (h t)).comp P.incWH) 2 P.μ :=
+  have h2 : MemLp (fun t ↦ (P.skewForm (h t)).comp P.incWH) 2 P.μ :=
     memLp_of_continuousOn_Icc ((P.skewForm.continuous.comp hc).clm_comp
       continuous_const).continuousOn
   exact MemLp.add (ε := StrongDual ℝ W) (MemLp.sub (E := StrongDual ℝ W)
@@ -145,9 +145,9 @@ theorem memLp_viscousAdjointDual (κ : ℝ) (r : V →L[ℝ] V →L[ℝ] ℝ) {h
     (hh : h ∈ backwardTests V P.T) : MemLp (P.viscousAdjointDual κ r h) 2 P.μ := by
   have hc : Continuous h := (differentiable_of_mem_backwardTests hh).continuous
   let L : StrongDual ℝ W →L[ℝ] StrongDual ℝ V := (ContinuousLinearMap.compL ℝ V W ℝ).flip P.incVW
-  have h1 : MemLp (fun t => (P.adjointDual h t).comp P.incVW) 2 P.μ :=
+  have h1 : MemLp (fun t ↦ (P.adjointDual h t).comp P.incVW) 2 P.μ :=
     L.comp_memLp' (P.memLp_adjointDual hh)
-  have h2 : MemLp (fun t => κ • r.flip (h t)) 2 P.μ :=
+  have h2 : MemLp (fun t ↦ κ • r.flip (h t)) 2 P.μ :=
     memLp_of_continuousOn_Icc ((r.flip.continuous.comp hc).const_smul κ).continuousOn
   exact MemLp.add (ε := StrongDual ℝ V) h1 h2
 
@@ -219,10 +219,10 @@ private theorem integral_expWeight_mul_eq {β : ℝ → ℝ} (hβ : IntervalInte
   have hT := P.T_pos
   obtain ⟨hwac, -, hwd⟩ := expWeight_spec hT.le hβ hβ0
   set w := expWeight β
-  set φ : ℝ → ℝ := fun t => ‖P.ι (h t)‖ ^ 2
+  set φ : ℝ → ℝ := fun t ↦ ‖P.ι (h t)‖ ^ 2
   have hdiff := differentiable_of_mem_backwardTests hh
   have hd := continuous_deriv_of_mem_backwardTests hh
-  have hφd : ∀ t, HasDerivAt φ (2 * ⟪P.ι (h t), P.ι (deriv h t)⟫) t := fun t =>
+  have hφd : ∀ t, HasDerivAt φ (2 * ⟪P.ι (h t), P.ι (deriv h t)⟫) t := fun t ↦
     (P.ι.hasFDerivAt.comp_hasDerivAt t (hdiff t).hasDerivAt).norm_sq
   have hφac : AbsolutelyContinuousOnInterval φ 0 P.T :=
     ContDiff.absolutelyContinuousOnInterval
@@ -230,29 +230,29 @@ private theorem integral_expWeight_mul_eq {β : ℝ → ℝ} (hβ : IntervalInte
   have hφT : φ P.T = 0 := by simp [φ, hh.2 P.T le_rfl]
   have hwc : ContinuousOn w (Icc 0 P.T) := by
     simpa [uIcc_of_le hT.le] using hwac.continuousOn
-  have hhc : Continuous fun t => ⟪P.ι (h t), P.ι (deriv h t)⟫ :=
+  have hhc : Continuous fun t ↦ ⟪P.ι (h t), P.ι (deriv h t)⟫ :=
     (P.ι.continuous.comp hdiff.continuous).inner (P.ι.continuous.comp hd)
   have hφc : Continuous φ := (P.ι.continuous.comp hdiff.continuous).norm.pow 2
   have hIBP := hwac.integral_mul_deriv_eq_deriv_mul hφac
   simp only [hφT, mul_zero, zero_sub, expWeight_zero, one_mul, w] at hIBP
   have e1 : ∫ t in 0..P.T, w t * deriv φ t =
       ∫ t in 0..P.T, w t * (2 * ⟪P.ι (h t), P.ι (deriv h t)⟫) :=
-    intervalIntegral.integral_congr fun t _ => by rw [(hφd t).deriv]
+    intervalIntegral.integral_congr fun t _ ↦ by rw [(hφd t).deriv]
   have e2 : ∫ t in 0..P.T, deriv w t * φ t = ∫ t in 0..P.T, 2 * (β t * (w t * φ t)) := by
     refine intervalIntegral.integral_congr_ae ?_
     filter_upwards [hwd] with t ht htI
     rw [(ht (uIoc_subset_uIcc htI)).deriv]
     ring
-  have i1 : IntervalIntegrable (fun t => w t * (2 * ⟪P.ι (h t), P.ι (deriv h t)⟫)) volume 0 P.T :=
+  have i1 : IntervalIntegrable (fun t ↦ w t * (2 * ⟪P.ι (h t), P.ι (deriv h t)⟫)) volume 0 P.T :=
     (hwc.mul (hhc.const_mul 2).continuousOn).intervalIntegrable_of_Icc hT.le
-  have i2 : IntervalIntegrable (fun t => β t * (w t * φ t)) volume 0 P.T :=
+  have i2 : IntervalIntegrable (fun t ↦ β t * (w t * φ t)) volume 0 P.T :=
     hβ.mul_continuousOn (by rw [uIcc_of_le hT.le]; exact hwc.mul hφc.continuousOn)
   rw [e1, e2, intervalIntegral.integral_const_mul] at hIBP
   have e3 : ∫ t in 0..P.T, w t * (-⟪P.ι (h t), P.ι (deriv h t)⟫ - β t * φ t) =
       -(1 / 2) * (∫ t in 0..P.T, w t * (2 * ⟪P.ι (h t), P.ι (deriv h t)⟫)) -
         ∫ t in 0..P.T, β t * (w t * φ t) := by
     rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_sub (i1.const_mul _) i2]
-    exact intervalIntegral.integral_congr fun t _ => by ring
+    exact intervalIntegral.integral_congr fun t _ ↦ by ring
   simp only [φ] at e3 hIBP
   rw [e3, hIBP]
   ring
@@ -274,17 +274,17 @@ theorem backward_energy_le {κ Cr : ℝ} (hκ : 0 < κ) (hCr : 0 ≤ Cr) (r : V 
   set q := P.viscousAdjointDual κ r h
   have hq : MemLp q 2 P.μ := P.memLp_viscousAdjointDual κ r hh
   set G := l2Rep P.μ q
-  set β : ℝ → ℝ := fun t => P.gardingCoeff t + (P.skewConst + κ * Cr)
+  set β : ℝ → ℝ := fun t ↦ P.gardingCoeff t + (P.skewConst + κ * Cr)
   have hβi : IntervalIntegrable β volume 0 P.T :=
     P.intervalIntegrable_gardingCoeff.add intervalIntegrable_const
-  have hβ0 : ∀ᵐ t ∂P.μ, 0 ≤ β t := P.gardingCoeff_nonneg.mono fun t ht =>
+  have hβ0 : ∀ᵐ t ∂P.μ, 0 ≤ β t := P.gardingCoeff_nonneg.mono fun t ht ↦
     add_nonneg ht (add_nonneg P.skewConst_nonneg (mul_nonneg hκ.le hCr))
   have hB : ∫ s in 0..P.T, β s = P.backwardRate κ Cr := P.intervalIntegral_backwardCoeff κ Cr
   obtain ⟨hwac, hwb, -⟩ := expWeight_spec hT.le hβi hβ0
   set w := expWeight β
   set E := Real.exp (4 * P.backwardRate κ Cr)
   have hE : 0 < E := Real.exp_pos _
-  have hwE : ∀ t ∈ Icc 0 P.T, w t ^ 2 ≤ E := fun t ht => by
+  have hwE : ∀ t ∈ Icc 0 P.T, w t ^ 2 ≤ E := fun t ht ↦ by
     have h1 := (hwb t ht).2
     have h0 : 0 ≤ w t := (expWeight_pos β t).le
     calc w t ^ 2 ≤ Real.exp (2 * ∫ s in 0..P.T, β s) ^ 2 := pow_le_pow_left₀ h0 h1 2
@@ -296,23 +296,23 @@ theorem backward_energy_le {κ Cr : ℝ} (hκ : 0 < κ) (hCr : 0 ≤ Cr) (r : V 
   have hwc : ContinuousOn w (Icc 0 P.T) := by
     simpa [uIcc_of_le hT.le] using hwac.continuousOn
   -- the test function `w h ∈ L²(0, T; V)`
-  have hwh : MemLp (fun t => w t • h t) 2 P.μ :=
+  have hwh : MemLp (fun t ↦ w t • h t) 2 P.μ :=
     memLp_of_continuousOn_Icc (hwc.smul hc.continuousOn)
   set u := hwh.toLp _
-  have hu : u =ᵐ[P.μ] fun t => w t • h t := hwh.coeFn_toLp
+  have hu : u =ᵐ[P.μ] fun t ↦ w t • h t := hwh.coeFn_toLp
   -- `⟪u, G⟫ = ∫ w q(h)`
-  have hqu : Integrable (fun t => q t (u t)) P.μ :=
+  have hqu : Integrable (fun t ↦ q t (u t)) P.μ :=
     (hq.norm.integrable_mul (Lp.memLp u).norm).mono'
       ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ hq.aestronglyMeasurable
-        (Lp.memLp u).aestronglyMeasurable) (Eventually.of_forall fun t => (q t).le_opNorm (u t))
-  have hqu' : (fun t => q t (u t)) =ᵐ[P.μ] fun t => w t * q t (h t) := by
+        (Lp.memLp u).aestronglyMeasurable) (Eventually.of_forall fun t ↦ (q t).le_opNorm (u t))
+  have hqu' : (fun t ↦ q t (u t)) =ᵐ[P.μ] fun t ↦ w t * q t (h t) := by
     filter_upwards [hu] with t ht
     rw [ht, map_smul, smul_eq_mul]
   have hinner : ⟪u, G⟫ = ∫ t in Ioo 0 P.T, w t * q t (h t) := by
     rw [inner_l2Rep hq u]; exact integral_congr_ae hqu'
   -- the lower bound
-  set D : ℝ → ℝ := fun t => P.gardingConst * ‖P.incVW (h t)‖ ^ 2 + κ * ‖h t‖ ^ 2
-  set K : ℝ → ℝ := fun t =>
+  set D : ℝ → ℝ := fun t ↦ P.gardingConst * ‖P.incVW (h t)‖ ^ 2 + κ * ‖h t‖ ^ 2
+  set K : ℝ → ℝ := fun t ↦
     w t * (-⟪P.ι (h t), P.ι (deriv h t)⟫ - β t * ‖P.ι (h t)‖ ^ 2)
   have hlow : ∀ᵐ t ∂P.μ, K t + D t ≤ w t * q t (h t) := by
     filter_upwards [P.garding, ae_restrict_mem measurableSet_Ioo] with t hg ht
@@ -332,19 +332,19 @@ theorem backward_energy_le {κ Cr : ℝ} (hκ : 0 < κ) (hCr : 0 ≤ Cr) (r : V 
     nlinarith [mul_le_mul_of_nonneg_left hlb (by linarith : (0 : ℝ) ≤ w t),
       mul_nonneg (by linarith : (0 : ℝ) ≤ w t - 1) hD]
   have hKi : IntegrableOn K (Ioo 0 P.T) := by
-    have hcont : ContinuousOn (fun t => w t * -⟪P.ι (h t), P.ι (deriv h t)⟫) (Icc 0 P.T) :=
+    have hcont : ContinuousOn (fun t ↦ w t * -⟪P.ι (h t), P.ι (deriv h t)⟫) (Icc 0 P.T) :=
       hwc.mul ((P.ι.continuous.comp hc).inner (P.ι.continuous.comp hd)).neg.continuousOn
-    have h2 : IntegrableOn (fun t => β t * (w t * ‖P.ι (h t)‖ ^ 2)) (Ioo 0 P.T) :=
+    have h2 : IntegrableOn (fun t ↦ β t * (w t * ‖P.ι (h t)‖ ^ 2)) (Ioo 0 P.T) :=
       ((intervalIntegrable_iff_integrableOn_Ioo_of_le hT.le).1 hβi).mul_continuousOn_of_subset
         (hwc.mul ((P.ι.continuous.comp hc).norm.pow 2).continuousOn) measurableSet_Ioo
         isCompact_Icc Ioo_subset_Icc_self
     refine ((hcont.integrableOn_Icc.mono_set Ioo_subset_Icc_self).sub h2).congr_fun
-      (fun t _ => ?_) measurableSet_Ioo
+      (fun t _ ↦ ?_) measurableSet_Ioo
     simp only [K, Pi.sub_apply]; ring
-  have hX : IntegrableOn (fun t => ‖P.incVW (h t)‖ ^ 2) (Ioo 0 P.T) :=
+  have hX : IntegrableOn (fun t ↦ ‖P.incVW (h t)‖ ^ 2) (Ioo 0 P.T) :=
     ((P.incVW.continuous.comp hc).norm.pow 2).continuousOn.integrableOn_Icc.mono_set
       Ioo_subset_Icc_self
-  have hN : IntegrableOn (fun t => ‖h t‖ ^ 2) (Ioo 0 P.T) :=
+  have hN : IntegrableOn (fun t ↦ ‖h t‖ ^ 2) (Ioo 0 P.T) :=
     (hc.norm.pow 2).continuousOn.integrableOn_Icc.mono_set Ioo_subset_Icc_self
   have hDi : IntegrableOn D (Ioo 0 P.T) := (hX.const_mul _).add (hN.const_mul _)
   have hlow' : ∫ t in Ioo 0 P.T, (K t + D t) ≤ ⟪u, G⟫ := by

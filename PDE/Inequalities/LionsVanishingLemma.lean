@@ -120,22 +120,22 @@ theorem tendsto_eLpNorm_zero_of_interpolate {ι : Type*} {l : Filter ι} {f : ι
     {s t r θ : ℝ} (hs : 0 < s) (ht : 0 < t) (hr : 0 < r) (hθ0 : 0 < θ) (hθ1 : θ ≤ 1)
     (hrel : 1 / r = θ / s + (1 - θ) / t)
     {B : ℝ≥0∞} (hB : B ≠ ⊤) (hbound : ∀ n, eLpNorm (f n) (ENNReal.ofReal t) μ ≤ B)
-    (hlim : Tendsto (fun n => eLpNorm (f n) (ENNReal.ofReal s) μ) l (𝓝 0)) :
-    Tendsto (fun n => eLpNorm (f n) (ENNReal.ofReal r) μ) l (𝓝 0) := by
+    (hlim : Tendsto (fun n ↦ eLpNorm (f n) (ENNReal.ofReal s) μ) l (𝓝 0)) :
+    Tendsto (fun n ↦ eLpNorm (f n) (ENNReal.ofReal r) μ) l (𝓝 0) := by
   have hbnd : ∀ n, eLpNorm (f n) (ENNReal.ofReal r) μ ≤
-      eLpNorm (f n) (ENNReal.ofReal s) μ ^ θ * B ^ (1 - θ) := fun n =>
+      eLpNorm (f n) (ENNReal.ofReal s) μ ^ θ * B ^ (1 - θ) := fun n ↦
     (eLpNorm_le_interpolate_real (hf n) hs ht hr hθ0.le hθ1 hrel).trans
       (mul_le_mul' le_rfl (ENNReal.rpow_le_rpow (hbound n) (by linarith)))
-  have h1 : Tendsto (fun n => eLpNorm (f n) (ENNReal.ofReal s) μ ^ θ) l (𝓝 0) := by
+  have h1 : Tendsto (fun n ↦ eLpNorm (f n) (ENNReal.ofReal s) μ ^ θ) l (𝓝 0) := by
     have hc := (ENNReal.continuous_rpow_const (y := θ)).tendsto 0
     rw [ENNReal.zero_rpow_of_pos hθ0] at hc
     exact hc.comp hlim
-  have h2 : Tendsto (fun n => eLpNorm (f n) (ENNReal.ofReal s) μ ^ θ * B ^ (1 - θ)) l
+  have h2 : Tendsto (fun n ↦ eLpNorm (f n) (ENNReal.ofReal s) μ ^ θ * B ^ (1 - θ)) l
       (𝓝 0) := by
     have hBθ : B ^ (1 - θ) ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg (by linarith) hB
     have := ENNReal.Tendsto.mul_const h1 (Or.inr hBθ)
     rwa [zero_mul] at this
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2 (fun n => zero_le) hbnd
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2 (fun n ↦ zero_le) hbnd
 
 /-! ### Global boundedness in `L^r`, `2 ≤ r ≤ 2*`, of bounded sets of `H¹(ℝᵈ)` -/
 
@@ -153,13 +153,13 @@ theorem eLpNorm_two_le_norm (u : WkpU d 1 2 univ isOpen_univ) :
 
 /-- `‖∂ᵢu‖_{L²} ≤ ‖u‖_{H¹}` for `u ∈ H¹(ℝᵈ)` (as `ℝ≥0∞`). -/
 theorem eLpNorm_weakDeriv_two_le_norm (u : WkpU d 1 2 univ isOpen_univ) (i : Fin d) :
-    eLpNorm (WkpU.weakDeriv u 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) 2 (μU d univ) ≤
+    eLpNorm (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) 2 (μU d univ) ≤
       ENNReal.ofReal ‖u‖ := by
-  have h := WkpU.norm_derivtoLp_le u 1 le_rfl (fun _ => i)
+  have h := WkpU.norm_derivtoLp_le u 1 le_rfl (fun _ ↦ i)
   rw [Lp.norm_def] at h
   simp only [WkpU.derivtoLp] at h
-  rw [eLpNorm_congr_ae (WkpU.weakDeriv_memLp u 1 le_rfl (fun _ => i)).coeFn_toLp] at h
-  rw [← ENNReal.ofReal_toReal (WkpU.weakDeriv_memLp u 1 le_rfl (fun _ => i)).eLpNorm_ne_top]
+  rw [eLpNorm_congr_ae (WkpU.weakDeriv_memLp u 1 le_rfl (fun _ ↦ i)).coeFn_toLp] at h
+  rw [← ENNReal.ofReal_toReal (WkpU.weakDeriv_memLp u 1 le_rfl (fun _ ↦ i)).eLpNorm_ne_top]
   exact ENNReal.ofReal_le_ofReal h
 
 /-- **Sobolev embedding `H¹(ℝᵈ) ⊂ L^{2*}(ℝᵈ)`**, `d ≥ 3`, in the form
@@ -169,12 +169,12 @@ theorem exists_bound_eLpNorm_sobolevConjugate_of_H1 (hd : (2 : ℝ) < d) :
       eLpNorm (u : (Fin d → ℝ) → ℝ) (ENNReal.ofReal (sobolevConjugate d 2)) (μU d univ) ≤
         C * ENNReal.ofReal ‖u‖ := by
   obtain ⟨C₀, hC₀, h⟩ := gns_Wkp (d := d) (p := 2) (by simp) (by simpa using hd)
-  refine ⟨ENNReal.ofReal C₀ * d, ENNReal.mul_ne_top ENNReal.ofReal_ne_top (by simp), fun u => ?_⟩
+  refine ⟨ENNReal.ofReal C₀ * d, ENNReal.mul_ne_top ENNReal.ofReal_ne_top (by simp), fun u ↦ ?_⟩
   have h1 := h u
   simp only [ENNReal.toReal_ofNat] at h1
   refine h1.trans ?_
   calc ENNReal.ofReal C₀ * ∑ i, eLpNorm
-        (WkpU.weakDeriv u 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) 2 (μU d univ)
+        (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) 2 (μU d univ)
       ≤ ENNReal.ofReal C₀ * ∑ _i : Fin d, ENNReal.ofReal ‖u‖ := by
         gcongr with i
         exact eLpNorm_weakDeriv_two_le_norm u i
@@ -194,7 +194,7 @@ theorem exists_bound_eLpNorm_of_H1 (hd : (2 : ℝ) < d) :
   have hmax : max 1 C₁ ≠ ⊤ :=
     ne_top_of_le_ne_top (ENNReal.add_ne_top.mpr ⟨ENNReal.one_ne_top, hC₁⟩)
       (max_le le_self_add le_add_self)
-  refine ⟨max 1 C₁, hmax, fun u r hr2 hrq => ?_⟩
+  refine ⟨max 1 C₁, hmax, fun u r hr2 hrq ↦ ?_⟩
   have hrpos : 0 < r := by linarith
   -- the interpolation parameter
   set θ : ℝ := (1 / r - 1 / q) / (1 / 2 - 1 / q) with hθdef

@@ -59,7 +59,7 @@ def ofRealSchwartzₗ (m w : ℝ) : 𝓢(E, ℝ) →ₗ[ℝ] realSubmodule E m w
       change (ofSchwartz F).toDistribution.IsReal
       rw [toDistribution_ofSchwartz]
       exact (TemperedDistribution.isReal_toTemperedDistribution_iff F.hasTemperateGrowth).2
-        fun x => by simp [F, SchwartzMap.postcompCLM_apply]⟩
+        fun x ↦ by simp [F, SchwartzMap.postcompCLM_apply]⟩
   map_add' f g := by
     apply Subtype.ext
     apply WeightedBesselPotentialSpace.ext
@@ -158,7 +158,7 @@ private theorem exists_ofRealSchwartz_eq_ofRealLp (m w : ℝ) (g : 𝓢(E, ℝ))
     simp [bracketWeight, hP x]
   let realF : 𝓢(E, ℝ) := SchwartzMap.postcompCLM Complex.reCLM F
   have he : SchwartzMap.postcompCLM Complex.ofRealCLM realF = F :=
-    SchwartzMap.ext fun x => by
+    SchwartzMap.ext fun x ↦ by
       change (SchwartzMap.postcompCLM Complex.ofRealCLM realF) x = F x
       simp only [realF, SchwartzMap.postcompCLM_apply,
         Complex.ofRealCLM_apply, Complex.reCLM_apply]

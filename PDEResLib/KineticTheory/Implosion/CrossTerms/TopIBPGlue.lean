@@ -47,7 +47,7 @@ theorem ldx_mulX_bound : ∀ (l : List (Fin 3)) {w : Vel 3 → ℝ}, ContDiff �
     obtain ⟨Ch, hCh⟩ := hh.2 [] X₀
     obtain ⟨Mw, hMw⟩ := (isCompact_closedBall X₀ 1).exists_bound_of_continuousOn
       hw.continuous.continuousOn
-    refine ⟨|Mw| * Ch, fun Y hY W => ?_⟩
+    refine ⟨|Mw| * Ch, fun Y hY W ↦ ?_⟩
     have h1 := hCh Y hY W
     have h2 : |w Y| ≤ |Mw| := ((hMw Y (Metric.ball_subset_closedBall hY)).trans
       (le_abs_self _))
@@ -64,7 +64,7 @@ theorem ldx_mulX_bound : ∀ (l : List (Fin 3)) {w : Vel 3 → ℝ}, ContDiff �
     have hd1 : ContDiff ℝ ∞ (dX (eX (dv := 3) i).1 w) := contDiff_dX hw _
     obtain ⟨C1, hC1⟩ := ih hd1 hh X₀
     obtain ⟨C2, hC2⟩ := ih hw (hh.dd i) X₀
-    refine ⟨C1 + C2, fun Y hY W => ?_⟩
+    refine ⟨C1 + C2, fun Y hY W ↦ ?_⟩
     have e : ddL ((i :: l).map eX) (mulX w h) =
         ddL (l.map eX) (mulX (dX (eX (dv := 3) i).1 w) h) +
           ddL (l.map eX) (mulX w (dd (eX i) h)) := by
@@ -83,15 +83,15 @@ theorem ldx_mulX_bound : ∀ (l : List (Fin 3)) {w : Vel 3 → ℝ}, ContDiff �
       _ ≤ C1 + C2 := add_le_add (hC1 Y hY W) (hC2 Y hY W)
 
 theorem LDX.mulX' {w : Vel 3 → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFn} (hh : FMAux.LDX h) :
-    FMAux.LDX (fun X V => w X * h X V) :=
-  ⟨hh.1.mulX hw, fun l X₀ => ldx_mulX_bound l hw hh X₀⟩
+    FMAux.LDX (fun X V ↦ w X * h X V) :=
+  ⟨hh.1.mulX hw, fun l X₀ ↦ ldx_mulX_bound l hw hh X₀⟩
 
 theorem LDX.add {f g : PhaseFn} (hf : FMAux.LDX f) (hg : FMAux.LDX g) :
-    FMAux.LDX (fun X V => f X V + g X V) := by
-  refine ⟨hf.1.add hg.1, fun l X₀ => ?_⟩
+    FMAux.LDX (fun X V ↦ f X V + g X V) := by
+  refine ⟨hf.1.add hg.1, fun l X₀ ↦ ?_⟩
   obtain ⟨C1, hC1⟩ := hf.2 l X₀
   obtain ⟨C2, hC2⟩ := hg.2 l X₀
-  refine ⟨C1 + C2, fun Y hY W => ?_⟩
+  refine ⟨C1 + C2, fun Y hY W ↦ ?_⟩
   show bracket W ^ 4 * |ddL (l.map eX) (f + g) Y W| ≤ _
   rw [ddL_add hf.1 hg.1, Pi.add_apply, Pi.add_apply]
   have hJ : 0 ≤ bracket W ^ 4 := by have := bracket_pos W; positivity
@@ -101,31 +101,31 @@ theorem LDX.add {f g : PhaseFn} (hf : FMAux.LDX f) (hg : FMAux.LDX g) :
     _ ≤ C1 + C2 := add_le_add (hC1 Y hY W) (hC2 Y hY W)
 
 theorem LDX.sum5 {F : Fin 5 → PhaseFn} (hF : ∀ i, FMAux.LDX (F i)) :
-    FMAux.LDX (fun X V => ∑ i, F i X V) := by
+    FMAux.LDX (fun X V ↦ ∑ i, F i X V) := by
   have h := LDX.add (LDX.add (LDX.add (LDX.add (hF 0) (hF 1)) (hF 2)) (hF 3)) (hF 4)
-  have e : (fun X V => ∑ i, F i X V) =
-      fun X V => F 0 X V + F 1 X V + F 2 X V + F 3 X V + F 4 X V := by
+  have e : (fun X V ↦ ∑ i, F i X V) =
+      fun X V ↦ F 0 X V + F 1 X V + F 2 X V + F 3 X V + F 4 X V := by
     funext X V; rw [Fin.sum_univ_five]
   rw [e]; exact h
 
 /-- `Σⱼ ∂_{Xⱼ}(Vⱼ f G) = (V·∇_X f) G + f (V·∇_X G)`. -/
 theorem sum_pdX_H {f G : PhaseFn} (hf : Sm f) (hG : Sm G) (X V : Vel 3) :
-    ∑ j : Fin 3, pdX j (fun Y W => W j * (f Y W * G Y W)) X V =
+    ∑ j : Fin 3, pdX j (fun Y W ↦ W j * (f Y W * G Y W)) X V =
       freeTransport f X V * G X V + f X V * freeTransport G X V := by
-  have hfW : DifferentiableAt ℝ (fun Y => f Y V) X :=
+  have hfW : DifferentiableAt ℝ (fun Y ↦ f Y V) X :=
     ((FMAux.contDiff_sliceX hf V).differentiable (by simp)) X
-  have hGW : DifferentiableAt ℝ (fun Y => G Y V) X :=
+  have hGW : DifferentiableAt ℝ (fun Y ↦ G Y V) X :=
     ((FMAux.contDiff_sliceX hG V).differentiable (by simp)) X
-  have hfg : DifferentiableAt ℝ (fun Y => f Y V * G Y V) X := hfW.mul hGW
-  have e : ∀ j : Fin 3, pdX j (fun Y W => W j * (f Y W * G Y W)) X V =
-      V j * fderiv ℝ (fun Y => f Y V * G Y V) X (ê j) := by
+  have hfg : DifferentiableAt ℝ (fun Y ↦ f Y V * G Y V) X := hfW.mul hGW
+  have e : ∀ j : Fin 3, pdX j (fun Y W ↦ W j * (f Y W * G Y W)) X V =
+      V j * fderiv ℝ (fun Y ↦ f Y V * G Y V) X (ê j) := by
     intro j
-    show fderiv ℝ (fun Y => V j * (f Y V * G Y V)) X (ê j) = _
+    show fderiv ℝ (fun Y ↦ V j * (f Y V * G Y V)) X (ê j) = _
     rw [fderiv_const_mul hfg]; rfl
   simp_rw [e]
-  have h2 : ∑ j : Fin 3, V j * fderiv ℝ (fun Y => f Y V * G Y V) X (ê j) =
-      fderiv ℝ (fun Y => f Y V * G Y V) X V := by
-    have h := congrArg (fderiv ℝ (fun Y => f Y V * G Y V) X) (Background.vec_eq_sum V)
+  have h2 : ∑ j : Fin 3, V j * fderiv ℝ (fun Y ↦ f Y V * G Y V) X (ê j) =
+      fderiv ℝ (fun Y ↦ f Y V * G Y V) X V := by
+    have h := congrArg (fderiv ℝ (fun Y ↦ f Y V * G Y V) X) (Background.vec_eq_sum V)
     rw [map_sum] at h
     simp only [map_smul, smul_eq_mul] at h
     exact h.symm
@@ -168,7 +168,7 @@ theorem integrable_of_bd {η : ℝ} {F : Vel 3 → ℝ} (hF : AEStronglyMeasurab
           gcongr
           exact ENNReal.ofReal_toReal_le
   refine (lintegral_mono hpt).trans_lt ?_
-  have hm : Measurable fun X => ENNReal.ofReal (bracket X ^ η * P X) :=
+  have hm : Measurable fun X ↦ ENNReal.ofReal (bracket X ^ η * P X) :=
     ENNReal.measurable_ofReal.comp ((contDiff_bracket_rpow η).continuous.measurable.mul hP)
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_add_left hm]
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.add_lt_top.2 ⟨hPf, hQf⟩)
@@ -177,17 +177,17 @@ theorem integrable_of_bd {η : ℝ} {F : Vel 3 → ℝ} (hF : AEStronglyMeasurab
 def PW (m : ℕ) (W : MacroField) (X : Vel 3) : ℝ := ∑ i, FMAux.En Wt m (FMAux.wc W i) X
 
 theorem PW_nonneg (m : ℕ) (W : MacroField) (X : Vel 3) : 0 ≤ PW Wt m W X :=
-  Finset.sum_nonneg fun _ _ => FMAux.En_nonneg _ _ _ _
+  Finset.sum_nonneg fun _ _ ↦ FMAux.En_nonneg _ _ _ _
 
 theorem continuous_PW (m : ℕ) {W : MacroField} (hW : ContDiff ℝ ∞ W) :
     Continuous (PW Wt m W) :=
-  continuous_finsetSum _ fun i _ => FMAux.continuous_En Wt m (FMAux.contDiff_wc hW i)
+  continuous_finsetSum _ fun i _ ↦ FMAux.continuous_En Wt m (FMAux.contDiff_wc hW i)
 
 theorem measurable_DleLamSq (B' : Background) (s : ℝ) (m : ℕ) {g : PhaseFn} (hg : Sm g) :
     Measurable (B'.DleLamSq Q Wt s m g) := by
   unfold DleLamSq
-  refine Finset.measurable_sum _ fun p _ => Measurable.ennreal_toReal ?_
-  have hc : Continuous fun q : Vel 3 × Vel 3 =>
+  refine Finset.measurable_sum _ fun p _ ↦ Measurable.ennreal_toReal ?_
+  have hc : Continuous fun q : Vel 3 × Vel 3 ↦
       B'.Lam Q s q.1 q.2 * B'.Dab Wt s p.1 p.2 g q.1 q.2 ^ 2 :=
     (B'.continuous_Lam_ml Q s).mul ((SpAux.continuous_Dab B' Wt s p.1 p.2 hg).pow 2)
   exact (ENNReal.measurable_ofReal.comp hc.measurable).lintegral_prod_right'
@@ -202,15 +202,15 @@ theorem lint_PW_lt_top {η : ℝ} (m : ℕ) {W : MacroField} (hW : IsMacroRegula
       ∑ i, ENNReal.ofReal (bracket X ^ η * FMAux.En Wt m (FMAux.wc W i) X) := by
     intro X
     have hJ := Real.rpow_nonneg (bracket_pos X).le η
-    rw [PW, Finset.mul_sum, ENNReal.ofReal_sum_of_nonneg fun i _ =>
+    rw [PW, Finset.mul_sum, ENNReal.ofReal_sum_of_nonneg fun i _ ↦
       mul_nonneg hJ (FMAux.En_nonneg _ _ _ _)]
   simp_rw [hpt]
-  have hm : ∀ i, Measurable fun X => ENNReal.ofReal (bracket X ^ η * FMAux.En Wt m
-      (FMAux.wc W i) X) := fun i => ENNReal.measurable_ofReal.comp
+  have hm : ∀ i, Measurable fun X ↦ ENNReal.ofReal (bracket X ^ η * FMAux.En Wt m
+      (FMAux.wc W i) X) := fun i ↦ ENNReal.measurable_ofReal.comp
     ((contDiff_bracket_rpow η).continuous.mul (FMAux.continuous_En Wt m
       (FMAux.contDiff_wc hW.1 i))).measurable
-  rw [lintegral_finsetSum _ fun i _ => hm i]
-  exact ENNReal.sum_lt_top.2 fun i _ => by
+  rw [lintegral_finsetSum _ fun i _ ↦ hm i]
+  exact ENNReal.sum_lt_top.2 fun i _ ↦ by
     have := lintegral_En_lt_top Wt (scalarReg_wc hW i) m []
     simpa [dXL] using this
 
@@ -220,7 +220,7 @@ theorem lint_Lam_lt_top (B' : Background) {s : ℝ} (hs : 0 ≤ s) {η : ℝ} (m
   obtain ⟨Cl, hCl0, hCl⟩ := CrossAux.lintegral_DleLamSq_le Q Wt
   refine (hCl B' s hs one_pos le_rfl m η g hg).trans_lt (ENNReal.mul_lt_top
     ENNReal.ofReal_lt_top ?_)
-  exact ENNReal.sum_lt_top.2 fun p _ => ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+  exact ENNReal.sum_lt_top.2 fun p _ ↦ ENNReal.mul_lt_top ENNReal.ofReal_lt_top
     (B'.YLamNormSq_lt_top_ml Q (B'.isPhaseRegular_Dab Wt hg hs p.1 p.2) hs)
 
 theorem Jl_le (B' : Background) (s η : ℝ) (m : ℕ) {W : MacroField} (hW : ContDiff ℝ ∞ W)
@@ -228,13 +228,13 @@ theorem Jl_le (B' : Background) (s η : ℝ) (m : ℕ) {W : MacroField} (hW : Co
     Jl Q Wt B' s η m W g ≤ (∫⁻ X, ENNReal.ofReal (bracket X ^ η * PW Wt m W X)) ^ (1 / 2 : ℝ) *
       (∫⁻ X, ENNReal.ofReal (bracket X ^ η * B'.DleLamSq Q Wt s m g X)) ^ (1 / 2 : ℝ) := by
   unfold Jl
-  have hm1 : Measurable fun X => ENNReal.ofReal (bracket X ^ η * PW Wt m W X) :=
+  have hm1 : Measurable fun X ↦ ENNReal.ofReal (bracket X ^ η * PW Wt m W X) :=
     ENNReal.measurable_ofReal.comp ((contDiff_bracket_rpow η).continuous.measurable.mul
       (continuous_PW Wt m hW).measurable)
-  have hm2 : Measurable fun X => ENNReal.ofReal (bracket X ^ η * B'.DleLamSq Q Wt s m g X) :=
+  have hm2 : Measurable fun X ↦ ENNReal.ofReal (bracket X ^ η * B'.DleLamSq Q Wt s m g X) :=
     ENNReal.measurable_ofReal.comp ((contDiff_bracket_rpow η).continuous.measurable.mul
       (measurable_DleLamSq Q Wt B' s m hg))
-  refine le_trans (lintegral_mono fun X => ?_) (ENNReal.lintegral_mul_norm_pow_le
+  refine le_trans (lintegral_mono fun X ↦ ?_) (ENNReal.lintegral_mul_norm_pow_le
     hm1.aemeasurable hm2.aemeasurable (by norm_num) (by norm_num) (by norm_num))
   have hJ := Real.rpow_nonneg (bracket_pos X).le η
   have h1 := PW_nonneg Wt m W X
@@ -269,7 +269,7 @@ theorem abs_int_le_Jl (B' : Background) {s : ℝ} (hs : 0 ≤ s) {η : ℝ} (m :
       _ ≤ ∫⁻ X, ‖F X‖ₑ := enorm_integral_le_lintegral_enorm _
       _ ≤ ∫⁻ X, ENNReal.ofReal C * ENNReal.ofReal (bracket X ^ η * (√(PW Wt m W X) *
           √(B'.DleLamSq Q Wt s m g X))) := by
-          refine lintegral_mono fun X => ?_
+          refine lintegral_mono fun X ↦ ?_
           rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_mul hC]
           exact ENNReal.ofReal_le_ofReal (h X)
       _ = _ := lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
@@ -281,17 +281,17 @@ theorem abs_int_le_Jl (B' : Background) {s : ℝ} (hs : 0 ≤ s) {η : ℝ} (m :
 
 theorem wreg_wc {η : ℝ} {W : MacroField} (hW : IsMacroRegular η W) (i : Fin 5) :
     WReg Wt η (FMAux.wc W i) :=
-  ⟨FMAux.contDiff_wc hW.1 i, fun l => lintegral_dXL_sq_lt_top Wt (scalarReg_wc hW i) l le_rfl⟩
+  ⟨FMAux.contDiff_wc hW.1 i, fun l ↦ lintegral_dXL_sq_lt_top Wt (scalarReg_wc hW i) l le_rfl⟩
 
 include Q in
 theorem wreg_mf (hQ : TransportAdmissible Q B.r) {B' : Background} (hB' : B.Sibling B')
     {s : ℝ} (hs : 0 ≤ s) {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (i : Fin 5) :
     WReg Wt η (FMAux.wc (B'.microForcing s g) i) := by
   have hmf := CrossAux.contDiff_microForcing B Wt hB' hs hg
-  refine ⟨FMAux.contDiff_wc hmf i, fun l => ?_⟩
+  refine ⟨FMAux.contDiff_wc hmf i, fun l ↦ ?_⟩
   obtain ⟨C, hC0, hC⟩ := CrossAux.wc_deriv_le B Q Wt hQ l.length
   have hfin := lint_Lam_lt_top Q Wt B' hs (l.length + 1) hg
-  refine lt_of_le_of_lt (lintegral_mono fun X => ?_) (by
+  refine lt_of_le_of_lt (lintegral_mono fun X ↦ ?_) (by
     rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top hfin :
       ∫⁻ X, ENNReal.ofReal (C ^ 2) *

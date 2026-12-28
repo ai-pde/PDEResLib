@@ -45,8 +45,8 @@ variable {a b : ℝ} {p r : ℝ≥0∞} {ι : Type*}
 private theorem exists_ne_zero_rpow_mul_le {q : ℝ} (hq : 0 < q) {K : ℝ≥0∞}
     (hK : K ≠ ∞) {ε : ℝ} (hε : 0 < ε) :
     ∃ N : ℕ, N ≠ 0 ∧ ENNReal.ofReal ((b - a) / N) ^ q⁻¹ * K ≤ ENNReal.ofReal ε := by
-  have h1 : Tendsto (fun N : ℕ => ENNReal.ofReal ((b - a) / N) ^ q⁻¹ * K) atTop (𝓝 0) := by
-    have h2 : Tendsto (fun N : ℕ => (b - a) / (N : ℝ)) atTop (𝓝 0) :=
+  have h1 : Tendsto (fun N : ℕ ↦ ENNReal.ofReal ((b - a) / N) ^ q⁻¹ * K) atTop (𝓝 0) := by
+    have h2 : Tendsto (fun N : ℕ ↦ (b - a) / (N : ℝ)) atTop (𝓝 0) :=
       tendsto_const_div_atTop_nhds_zero_nat (b - a)
     have h3 := ((ENNReal.continuous_rpow_const (y := q⁻¹)).tendsto _).comp
       (ENNReal.tendsto_ofReal h2)
@@ -77,7 +77,7 @@ theorem exists_eLpNorm_sub_cellAverage_le {E : Type*} [NormedAddCommGroup E] [No
     (ENNReal.rpow_ne_top_of_nonneg hr' ENNReal.ofReal_ne_top)
   obtain ⟨N, hN, hNε⟩ :=
     exists_ne_zero_rpow_mul_le (a := a) (b := b) (ENNReal.toReal_pos hp0 hp) hK hε
-  refine ⟨N, hN, fun k => ?_⟩
+  refine ⟨N, hN, fun k ↦ ?_⟩
   have hgm : AEStronglyMeasurable (g k) (volume.restrict (Ioo a b)) :=
     (hu k).2.1.aestronglyMeasurable
   have hgi : IntegrableOn (g k) (Ioo a b) :=
@@ -100,10 +100,10 @@ theorem totallyBounded_of_bounded_of_bounded_deriv [Fact (1 ≤ p)] (hab : a < b
     (hj : Function.Injective j) {f : ι → ℝ → X} {g : ι → ℝ → Y} {C C' : ℝ≥0}
     (hf : ∀ k, MemLp (f k) p (volume.restrict (Ioo a b)))
     (hfC : ∀ k, eLpNorm (f k) p (volume.restrict (Ioo a b)) ≤ C)
-    (hg : ∀ k, HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t => j (i (f k t))) 1 (g k))
+    (hg : ∀ k, HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t ↦ j (i (f k t))) 1 (g k))
     (hgC : ∀ k, eLpNorm (g k) r (volume.restrict (Ioo a b)) ≤ C') :
     TotallyBounded {v : Lp B p (volume.restrict (Ioo a b)) |
-      ∃ k, v =ᵐ[volume.restrict (Ioo a b)] fun t => i (f k t)} :=
+      ∃ k, v =ᵐ[volume.restrict (Ioo a b)] fun t ↦ i (f k t)} :=
   totallyBounded_of_bounded_of_cellAverage hab hp hi j hj hf hfC
     (exists_eLpNorm_sub_cellAverage_le hab Fact.out hp hr hg hgC)
 
@@ -115,10 +115,10 @@ theorem isCompact_closure_of_bounded_of_bounded_deriv [Fact (1 ≤ p)] (hab : a 
     (hj : Function.Injective j) {f : ι → ℝ → X} {g : ι → ℝ → Y} {C C' : ℝ≥0}
     (hf : ∀ k, MemLp (f k) p (volume.restrict (Ioo a b)))
     (hfC : ∀ k, eLpNorm (f k) p (volume.restrict (Ioo a b)) ≤ C)
-    (hg : ∀ k, HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t => j (i (f k t))) 1 (g k))
+    (hg : ∀ k, HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t ↦ j (i (f k t))) 1 (g k))
     (hgC : ∀ k, eLpNorm (g k) r (volume.restrict (Ioo a b)) ≤ C') :
     IsCompact (closure {v : Lp B p (volume.restrict (Ioo a b)) |
-      ∃ k, v =ᵐ[volume.restrict (Ioo a b)] fun t => i (f k t)}) :=
+      ∃ k, v =ᵐ[volume.restrict (Ioo a b)] fun t ↦ i (f k t)}) :=
   isCompact_iff_totallyBounded_isComplete.2
     ⟨(totallyBounded_of_bounded_of_bounded_deriv hab hp hr hi j hj hf hfC hg hgC).closure,
       isClosed_closure.isComplete⟩
@@ -133,21 +133,21 @@ theorem exists_subseq_tendsto_of_bounded_of_bounded_deriv (hab : a < b) (hp1 : 1
     (hj : Function.Injective j) {f : ℕ → ℝ → X} {g : ℕ → ℝ → Y} {C C' : ℝ≥0}
     (hf : ∀ n, MemLp (f n) p (volume.restrict (Ioo a b)))
     (hfC : ∀ n, eLpNorm (f n) p (volume.restrict (Ioo a b)) ≤ C)
-    (hg : ∀ n, HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t => j (i (f n t))) 1 (g n))
+    (hg : ∀ n, HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t ↦ j (i (f n t))) 1 (g n))
     (hgC : ∀ n, eLpNorm (g n) r (volume.restrict (Ioo a b)) ≤ C') :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ v : ℝ → B, MemLp v p (volume.restrict (Ioo a b)) ∧
-      Tendsto (fun n => eLpNorm (fun t => i (f (φ n) t) - v t) p (volume.restrict (Ioo a b)))
+      Tendsto (fun n ↦ eLpNorm (fun t ↦ i (f (φ n) t) - v t) p (volume.restrict (Ioo a b)))
         atTop (𝓝 0) := by
   haveI : Fact (1 ≤ p) := ⟨hp1⟩
   have hK := isCompact_closure_of_bounded_of_bounded_deriv hab hp hr hi j hj hf hfC hg hgC
-  set s : ℕ → Lp B p (volume.restrict (Ioo a b)) := fun n => (i.comp_memLp' (hf n)).toLp _
+  set s : ℕ → Lp B p (volume.restrict (Ioo a b)) := fun n ↦ (i.comp_memLp' (hf n)).toLp _
   have hs : ∀ n, s n ∈ closure {v : Lp B p (volume.restrict (Ioo a b)) |
-      ∃ k, v =ᵐ[volume.restrict (Ioo a b)] fun t => i (f k t)} := fun n =>
+      ∃ k, v =ᵐ[volume.restrict (Ioo a b)] fun t ↦ i (f k t)} := fun n ↦
     subset_closure ⟨n, (i.comp_memLp' (hf n)).coeFn_toLp⟩
   obtain ⟨w, -, φ, hφ, hlim⟩ := hK.tendsto_subseq hs
   refine ⟨φ, hφ, w, Lp.memLp w, ?_⟩
   rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm'] at hlim
-  refine hlim.congr fun n => eLpNorm_congr_ae ?_
+  refine hlim.congr fun n ↦ eLpNorm_congr_ae ?_
   filter_upwards [(i.comp_memLp' (hf (φ n))).coeFn_toLp] with t ht
   simp only [Function.comp_apply, s, Pi.sub_apply, ht]
 

@@ -29,7 +29,7 @@ theorem exists_cutoff_of_subset {U V : Set (Fin d → ℝ)} (hU : IsOpen U)
   obtain ⟨f, hf0, hf1, hf01⟩ := exists_contMDiffMap_zero_one_of_isClosed
     (𝓘(ℝ, Fin d → ℝ)) (M := Fin d → ℝ) (n := (⊤ : ℕ∞)) hW.isClosed_compl isClosed_closure
     (disjoint_compl_left_iff_subset.mpr hVW)
-  refine ⟨f, ⟨?_, ?_, ?_⟩, fun x hx => hf1 (subset_closure hx), hf01⟩
+  refine ⟨f, ⟨?_, ?_, ?_⟩, fun x hx ↦ hf1 (subset_closure hx), hf01⟩
   · -- compact support: `support f ⊆ W`, so `tsupport f ⊆ closure W`
     refine hWc.of_isClosed_subset (isClosed_tsupport _) (closure_mono ?_)
     intro x hx
@@ -70,7 +70,7 @@ theorem exists_compact_nhd_and_cutoff {U V : Set (Fin d → ℝ)} (hU : IsOpen U
   refine ⟨closure W, hWc, hVW.trans (interior_maximal subset_closure hW), hWU, f,
     ⟨hWc.of_isClosed_subset (isClosed_tsupport _) hsupp, hsupp.trans hWU,
       contMDiff_iff_contDiff.mp f.contMDiff⟩,
-    fun x hx => hf1 hx, hsupp, fun x hx => ?_, hf01⟩
-  exact image_eq_zero_of_notMem_tsupport fun h => hx (hsupp h)
+    fun x hx ↦ hf1 hx, hsupp, fun x hx ↦ ?_, hf01⟩
+  exact image_eq_zero_of_notMem_tsupport fun h ↦ hx (hsupp h)
 
 end Sobolev

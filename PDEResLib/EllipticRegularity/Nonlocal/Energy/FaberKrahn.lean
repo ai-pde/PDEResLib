@@ -40,9 +40,9 @@ theorem inner_lower_bound {s : ℝ} (hs : 0 ≤ s) {w : E → ℝ} {A : Set E} (
     ENNReal.ofReal (w x ^ 2 * R ^ (-((d : ℝ) + 2 * s))) * volume (ball x R \ A) ≤
       ∫⁻ y in ball x₀ ρ, K s w x y := by
   rw [← setLIntegral_const]
-  refine (setLIntegral_mono' (measurableSet_ball.diff hA) fun y hy => ?_).trans
+  refine (setLIntegral_mono' (measurableSet_ball.diff hA) fun y hy ↦ ?_).trans
     (lintegral_mono_set (Set.sdiff_subset.trans hR))
-  have hxy : 0 < ‖x - y‖ := norm_pos_iff.mpr (sub_ne_zero.mpr fun h => hy.2 (h ▸ hx))
+  have hxy : 0 < ‖x - y‖ := norm_pos_iff.mpr (sub_ne_zero.mpr fun h ↦ hy.2 (h ▸ hx))
   rw [hw y (hR hy.1) hy.2, sub_zero]
   refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left
     (Real.rpow_le_rpow_of_nonpos hxy ?_ (by linarith [d.cast_nonneg (α := ℝ)])) (sq_nonneg _))
@@ -98,7 +98,7 @@ theorem exists_faberKrahn (hd : 0 < d) {s : ℝ} (hs : 0 < s) :
     lintegral_mono_set (ball_subset_ball hρρ.le)
   rcases le_or_gt R (ρ - ρ') with hRρ | hRρ
   · -- small `A`: the nonlocal Poincaré bound
-    have hdiff : ∀ x, ENNReal.ofReal a ≤ volume (ball x R \ A) := fun x => by
+    have hdiff : ∀ x, ENNReal.ofReal a ≤ volume (ball x R \ A) := fun x ↦ by
       have h1 : volume (ball x R) = ENNReal.ofReal (2 * a) := by
         rw [volume_ball_eq x hR, measureReal_def, hRd, div_mul_cancel₀ _ hV.ne']
       have h2 := le_measure_sdiff (μ := volume) (s₁ := ball x R) (s₂ := A)
@@ -107,7 +107,7 @@ theorem exists_faberKrahn (hd : 0 < d) {s : ℝ} (hs : 0 < s) :
     set c := a * R ^ (-((d : ℝ) + 2 * s))
     have hc : 0 < c := by positivity
     have hpt : ∀ x ∈ ball x₀ ρ', ENNReal.ofReal c * ENNReal.ofReal (w x ^ 2) ≤
-        ∫⁻ y in ball x₀ ρ, K s w x y := fun x hx => by
+        ∫⁻ y in ball x₀ ρ, K s w x y := fun x hx ↦ by
       by_cases hxA : x ∈ A
       · have hball : ball x R ⊆ ball x₀ ρ := ball_subset_ball' (by
           rw [mem_ball] at hx; linarith)

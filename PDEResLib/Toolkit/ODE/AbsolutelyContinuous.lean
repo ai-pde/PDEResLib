@@ -45,7 +45,7 @@ coefficients `deriv dₖ ∈ L²(0,T)` to the vector-valued `u'ₘ = ∑ₖ (der
 absolutely continuous regime `deriv dₖ` is merely square integrable, not continuous. -/
 theorem MeasureTheory.MemLp.smul_const {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
     [NormedSpace ℝ E] {μ : Measure α} {p : ℝ≥0∞} {f : α → ℝ}
-    (hf : MemLp f p μ) (c : E) : MemLp (fun x => f x • c) p μ := by
+    (hf : MemLp f p μ) (c : E) : MemLp (fun x ↦ f x • c) p μ := by
   refine MemLp.of_le_mul (c := ‖c‖) hf (hf.aestronglyMeasurable.smul_const c) ?_
   filter_upwards with x
   rw [norm_smul]
@@ -56,8 +56,8 @@ namespace AbsolutelyContinuousOnInterval
 variable {X : Type*} [PseudoMetricSpace X]
 
 /-- A constant function is absolutely continuous. -/
-theorem const (c : X) (a b : ℝ) : AbsolutelyContinuousOnInterval (fun _ : ℝ => c) a b := by
-  have h : LipschitzOnWith 0 (fun _ : ℝ => c) (Set.uIcc a b) :=
+theorem const (c : X) (a b : ℝ) : AbsolutelyContinuousOnInterval (fun _ : ℝ ↦ c) a b := by
+  have h : LipschitzOnWith 0 (fun _ : ℝ ↦ c) (Set.uIcc a b) :=
     (LipschitzWith.const c).lipschitzOnWith
   exact h.absolutelyContinuousOnInterval
 
@@ -69,10 +69,10 @@ theorem congr_of_eqOn {f g : ℝ → X} {a b : ℝ}
   rw [absolutelyContinuousOnInterval_iff] at hf ⊢
   intro ε hε
   obtain ⟨δ, hδpos, hδ⟩ := hf ε hε
-  refine ⟨δ, hδpos, fun E hE hlen => ?_⟩
+  refine ⟨δ, hδpos, fun E hE hlen ↦ ?_⟩
   have hsum : ∑ i ∈ Finset.range E.1, dist (g (E.2 i).1) (g (E.2 i).2)
       = ∑ i ∈ Finset.range E.1, dist (f (E.2 i).1) (f (E.2 i).2) :=
-    Finset.sum_congr rfl (fun i hi => by
+    Finset.sum_congr rfl (fun i hi ↦ by
       rw [← h (hE.1 i hi).1, ← h (hE.1 i hi).2])
   rw [hsum]
   exact hδ E hE hlen
@@ -80,7 +80,7 @@ theorem congr_of_eqOn {f g : ℝ → X} {a b : ℝ}
 /-- A finite sum of absolutely continuous functions is absolutely continuous. -/
 theorem sum {ι : Type*} (s : Finset ι) {f : ι → ℝ → ℝ} {a b : ℝ}
     (h : ∀ i ∈ s, AbsolutelyContinuousOnInterval (f i) a b) :
-    AbsolutelyContinuousOnInterval (fun t => ∑ i ∈ s, f i t) a b := by
+    AbsolutelyContinuousOnInterval (fun t ↦ ∑ i ∈ s, f i t) a b := by
   classical
   revert h
   induction s using Finset.induction_on with
@@ -88,8 +88,8 @@ theorem sum {ι : Type*} (s : Finset ι) {f : ι → ℝ → ℝ} {a b : ℝ}
   | @insert i s hi ih =>
       intro h
       have h1 : AbsolutelyContinuousOnInterval (f i) a b := h i (Finset.mem_insert_self i s)
-      have h2 := ih (fun j hj => h j (Finset.mem_insert_of_mem hj))
-      exact (h1.add h2).congr_of_eqOn (fun t _ => by simp [Finset.sum_insert hi])
+      have h2 := ih (fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
+      exact (h1.add h2).congr_of_eqOn (fun t _ ↦ by simp [Finset.sum_insert hi])
 
 /-- **Domination**: a function whose increments on `uIcc a b` are bounded by `C` times those of an
 absolutely continuous function `g` is absolutely continuous. -/
@@ -100,10 +100,10 @@ theorem of_dist_le_mul {Y : Type*} [PseudoMetricSpace Y] {f : ℝ → X} {g : �
   rw [absolutelyContinuousOnInterval_iff] at hg ⊢
   intro ε hε
   obtain ⟨δ, hδ, H⟩ := hg (ε / (C + 1)) (by positivity)
-  refine ⟨δ, hδ, fun E hE hsum => ?_⟩
+  refine ⟨δ, hδ, fun E hE hsum ↦ ?_⟩
   calc ∑ i ∈ Finset.range E.1, dist (f (E.2 i).1) (f (E.2 i).2)
       ≤ ∑ i ∈ Finset.range E.1, C * dist (g (E.2 i).1) (g (E.2 i).2) :=
-        Finset.sum_le_sum fun i hi => h _ (hE.1 i hi).1 _ (hE.1 i hi).2
+        Finset.sum_le_sum fun i hi ↦ h _ (hE.1 i hi).1 _ (hE.1 i hi).2
     _ = C * ∑ i ∈ Finset.range E.1, dist (g (E.2 i).1) (g (E.2 i).2) := by rw [Finset.mul_sum]
     _ ≤ C * (ε / (C + 1)) := by gcongr; exact (H E hE hsum).le
     _ < (C + 1) * (ε / (C + 1)) := by gcongr; linarith
@@ -133,7 +133,7 @@ theorem ae_deriv_eq_of_integral_eq (hab : a ≤ b) (hv : IntervalIntegrable v vo
   have huIcc : Set.uIcc a b = Set.Icc a b := Set.uIcc_of_le hab
   have htIcc : t ∈ Set.uIcc a b := by rw [huIcc]; exact Set.Ioo_subset_Icc_self ht
   -- `y` agrees with the (shifted) primitive on a neighbourhood of `t`, since `Ioo a b` is open.
-  have hnhds : (fun x => y a + ∫ s in a..x, v s) =ᶠ[𝓝 t] y := by
+  have hnhds : (fun x ↦ y a + ∫ s in a..x, v s) =ᶠ[𝓝 t] y := by
     filter_upwards [Ioo_mem_nhds ht.1 ht.2] with x hx
     exact (hy x (Set.Ioo_subset_Icc_self hx)).symm
   have haIcc : a ∈ Set.uIcc a b := by rw [huIcc]; exact Set.left_mem_Icc.mpr hab
@@ -171,16 +171,16 @@ theorem AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral {η φ : ℝ 
     (hφnn : ∀ t ∈ Set.Icc (0:ℝ) T, 0 ≤ φ t)
     (hδ : η 0 ≤ δ) (hδnn : 0 ≤ δ) :
     ∀ t ∈ Set.Icc (0:ℝ) T, η t ≤ Real.exp (K * T) * (δ + ∫ s in (0:ℝ)..T, φ s) := by
-  have hexpcd : ContDiff ℝ 1 (fun s : ℝ => Real.exp (-K * s)) :=
+  have hexpcd : ContDiff ℝ 1 (fun s : ℝ ↦ Real.exp (-K * s)) :=
     (contDiff_const.mul contDiff_id).exp
   have hexpderiv : ∀ s : ℝ,
-      HasDerivAt (fun s => Real.exp (-K * s)) (Real.exp (-K * s) * (-K)) s := by
+      HasDerivAt (fun s ↦ Real.exp (-K * s)) (Real.exp (-K * s) * (-K)) s := by
     intro s
-    have h1 : HasDerivAt (fun s : ℝ => -K * s) (-K) s := by
+    have h1 : HasDerivAt (fun s : ℝ ↦ -K * s) (-K) s := by
       simpa using (hasDerivAt_id s).const_mul (-K)
     simpa using h1.exp
   have hintφnn : 0 ≤ ∫ s in (0:ℝ)..T, φ s :=
-    intervalIntegral.integral_nonneg hT (fun s hs => hφnn s ⟨hs.1, hs.2⟩)
+    intervalIntegral.integral_nonneg hT (fun s hs ↦ hφnn s ⟨hs.1, hs.2⟩)
   intro t ht
   obtain ⟨ht0, htT⟩ := ht
   have hsub : Set.Icc (0:ℝ) t ⊆ Set.Icc (0:ℝ) T := Set.Icc_subset_Icc le_rfl htT
@@ -188,23 +188,23 @@ theorem AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral {η φ : ℝ 
   have hηac_t : AbsolutelyContinuousOnInterval η 0 t :=
     hηac.mono (by rw [huIcc0t, Set.uIcc_of_le hT]; exact hsub)
   -- `ψ = η · e^{-K·}` is absolutely continuous on `[0,t]`
-  have hψac : AbsolutelyContinuousOnInterval (fun s => η s * Real.exp (-K * s)) 0 t :=
+  have hψac : AbsolutelyContinuousOnInterval (fun s ↦ η s * Real.exp (-K * s)) 0 t :=
     hηac_t.fun_mul (hexpcd.absolutelyContinuousOnInterval 0 t)
   have hψderiv : ∀ᵐ s, s ∈ Set.uIcc (0:ℝ) t →
-      deriv (fun s => η s * Real.exp (-K * s)) s
+      deriv (fun s ↦ η s * Real.exp (-K * s)) s
         = (deriv η s - K * η s) * Real.exp (-K * s) := by
     filter_upwards [hηac_t.ae_differentiableAt] with s hs hsm
-    have hd : HasDerivAt (fun s => η s * Real.exp (-K * s))
+    have hd : HasDerivAt (fun s ↦ η s * Real.exp (-K * s))
         ((deriv η s - K * η s) * Real.exp (-K * s)) s := by
       have h := ((hs hsm).hasDerivAt).mul (hexpderiv s)
       convert h using 1 <;> first | rfl | ring
     exact hd.deriv
-  have hFTC : (∫ s in (0:ℝ)..t, deriv (fun s => η s * Real.exp (-K * s)) s)
+  have hFTC : (∫ s in (0:ℝ)..t, deriv (fun s ↦ η s * Real.exp (-K * s)) s)
       = η t * Real.exp (-K * t) - η 0 * Real.exp (-K * 0) :=
     hψac.integral_deriv_eq_sub
   have hφint_t : IntervalIntegrable φ volume 0 t :=
     hφint.mono_set (by rw [huIcc0t, Set.uIcc_of_le hT]; exact hsub)
-  have hcompare : (∫ s in (0:ℝ)..t, deriv (fun s => η s * Real.exp (-K * s)) s)
+  have hcompare : (∫ s in (0:ℝ)..t, deriv (fun s ↦ η s * Real.exp (-K * s)) s)
       ≤ ∫ s in (0:ℝ)..t, φ s := by
     refine intervalIntegral.integral_mono_ae_restrict ht0
       hψac.intervalIntegrable_deriv hφint_t ?_
@@ -224,7 +224,7 @@ theorem AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral {η φ : ℝ 
       (hφint.mono_set (by rw [Set.uIcc_of_le htT, Set.uIcc_of_le hT]
                           exact Set.Icc_subset_Icc ht0 le_rfl))
     have hrest : 0 ≤ ∫ s in t..T, φ s :=
-      intervalIntegral.integral_nonneg htT (fun s hs => hφnn s ⟨le_trans ht0 hs.1, hs.2⟩)
+      intervalIntegral.integral_nonneg htT (fun s hs ↦ hφnn s ⟨le_trans ht0 hs.1, hs.2⟩)
     linarith [hadj]
   have hψt : η t * Real.exp (-K * t) ≤ δ + ∫ s in (0:ℝ)..T, φ s := by
     have hchain : η t * Real.exp (-K * t) - η 0 * Real.exp (-K * 0) ≤ ∫ s in (0:ℝ)..T, φ s := by

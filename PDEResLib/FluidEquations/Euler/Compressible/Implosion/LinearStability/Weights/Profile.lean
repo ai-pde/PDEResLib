@@ -106,7 +106,7 @@ theorem modSound_comparable {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) :
   have hκ : 0 < κ := Real.rpow_pos_of_pos (by positivity) _
   set c := min (c0 / (1 + 1 / κ)) (min (c0 * κ) 1 / 2)
   have hc : 0 < c := lt_min (by positivity) (half_pos (lt_min (mul_pos hc0 hκ) one_pos))
-  refine ⟨c, max K0 1, hc, fun R0 s hR0 hs X => ?_⟩
+  refine ⟨c, max K0 1, hc, fun R0 s hR0 hs X ↦ ?_⟩
   have hR := one_le_Rs P hR0 hs
   set R := Rs R0 P.cx s
   set t := χ (R⁻¹ • X)
@@ -188,7 +188,7 @@ theorem modSound_comparable {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) :
 
 theorem iteratedFDeriv_cutoff_eq_zero {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {i : ℕ} (hi : 1 ≤ i)
     {Y : R3} (hY : ‖Y‖ < 1 ∨ 2 < ‖Y‖) : iteratedFDeriv ℝ i χ Y = 0 := by
-  have hc : ∀ a : ℝ, χ =ᶠ[nhds Y] (fun _ => a) → iteratedFDeriv ℝ i χ Y = 0 := fun a h => by
+  have hc : ∀ a : ℝ, χ =ᶠ[nhds Y] (fun _ ↦ a) → iteratedFDeriv ℝ i χ Y = 0 := fun a h ↦ by
     rw [(h.iteratedFDeriv ℝ i).eq_of_nhds, iteratedFDeriv_const_of_ne (by omega)]; rfl
   rcases hY with hY | hY
   · refine hc 1 ?_
@@ -209,28 +209,28 @@ theorem exists_symb_cutoffR {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) :
       SymbAt (cutoffR χ R) K 1 X ∧ ∀ i, 1 ≤ i → iteratedFDeriv ℝ i (cutoffR χ R) X ≠ 0 →
         R ≤ ‖X‖ ∧ ‖X‖ ≤ 2 * R := by
   have hcs : HasCompactSupport χ := by
-    refine HasCompactSupport.intro (isCompact_closedBall (0 : R3) 2) fun X hX => ?_
+    refine HasCompactSupport.intro (isCompact_closedBall (0 : R3) 2) fun X hX ↦ ?_
     simp only [Metric.mem_closedBall, dist_zero_right, not_le] at hX
     exact hχ.eq_zero X hX.le
-  have hb : ∀ i : ℕ, ∃ M : ℝ, ∀ Y, ‖iteratedFDeriv ℝ i χ Y‖ ≤ M := fun i =>
+  have hb : ∀ i : ℕ, ∃ M : ℝ, ∀ Y, ‖iteratedFDeriv ℝ i χ Y‖ ≤ M := fun i ↦
     (hχ.contDiff.continuous_iteratedFDeriv
       (by exact_mod_cast le_top)).bounded_above_of_compact_support (hcs.iteratedFDeriv i)
   choose M hM using hb
-  refine ⟨fun i => |M i| * √5 ^ i + 1, fun i => by positivity, fun R hR X => ?_⟩
+  refine ⟨fun i ↦ |M i| * √5 ^ i + 1, fun i ↦ by positivity, fun R hR X ↦ ?_⟩
   have hR0 : 0 < R := by linarith
   set L : R3 →L[ℝ] R3 := R⁻¹ • ContinuousLinearMap.id ℝ R3
   have hL : ‖L‖ ≤ R⁻¹ := by
-    refine ContinuousLinearMap.opNorm_le_bound _ (inv_nonneg.2 hR0.le) fun x => ?_
+    refine ContinuousLinearMap.opNorm_le_bound _ (inv_nonneg.2 hR0.le) fun x ↦ ?_
     simp [L, norm_smul, abs_of_pos hR0]
   have hcomp : cutoffR χ R = χ ∘ L := by funext Y; rfl
   have hD : ∀ i, iteratedFDeriv ℝ i (cutoffR χ R) X =
-      (iteratedFDeriv ℝ i χ (L X)).compContinuousLinearMap fun _ => L := fun i => by
+      (iteratedFDeriv ℝ i χ (L X)).compContinuousLinearMap fun _ ↦ L := fun i ↦ by
     rw [hcomp, L.iteratedFDeriv_comp_right hχ.contDiff X (by exact_mod_cast le_top)]
   have hLX : ‖L X‖ = ‖X‖ / R := by
     change ‖R⁻¹ • X‖ = _
     rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hR0]; ring
   have hsupp : ∀ i, 1 ≤ i → iteratedFDeriv ℝ i (cutoffR χ R) X ≠ 0 →
-      R ≤ ‖X‖ ∧ ‖X‖ ≤ 2 * R := fun i hi h => by
+      R ≤ ‖X‖ ∧ ‖X‖ ≤ 2 * R := fun i hi h ↦ by
     by_contra hc
     apply h
     rw [hD, iteratedFDeriv_cutoff_eq_zero hχ hi]
@@ -239,7 +239,7 @@ theorem exists_symb_cutoffR {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) :
     rcases not_and_or.1 hc with h1 | h1
     · left; rw [div_lt_one hR0]; linarith
     · right; rw [lt_div_iff₀ hR0]; linarith
-  refine ⟨fun i => ?_, hsupp⟩
+  refine ⟨fun i ↦ ?_, hsupp⟩
   rcases i with _ | i
   · rw [norm_iteratedFDeriv_zero]
     simp only [pow_zero, mul_one]
@@ -274,7 +274,7 @@ theorem exists_symb_sound : ∃ K : ℕ → ℝ, (∀ i, 0 ≤ K i) ∧
     ∀ X, SymbAt (soundField P.C) K (bracket X ^ (-P.r + 1)) X := by
   have h := P.sound_decay
   choose K hK using h
-  refine ⟨fun i => |K i|, fun _ => abs_nonneg _, fun X i => ?_⟩
+  refine ⟨fun i ↦ |K i|, fun _ ↦ abs_nonneg _, fun X i ↦ ?_⟩
   refine (hK i X).trans ?_
   rw [bracket_rpow_sub_nat]
   have : 0 ≤ bracket X ^ (-P.r + 1) * (bracket X)⁻¹ ^ i :=
@@ -286,7 +286,7 @@ theorem exists_symb_vel : ∃ K : ℕ → ℝ, (∀ i, 0 ≤ K i) ∧
     ∀ X, SymbAt (velField P.U) K (bracket X ^ (-P.r + 1)) X := by
   have h := P.vel_decay
   choose K hK using h
-  refine ⟨fun i => |K i|, fun _ => abs_nonneg _, fun X i => ?_⟩
+  refine ⟨fun i ↦ |K i|, fun _ ↦ abs_nonneg _, fun X i ↦ ?_⟩
   refine (hK i X).trans ?_
   rw [bracket_rpow_sub_nat]
   have : 0 ≤ bracket X ^ (-P.r + 1) * (bracket X)⁻¹ ^ i :=
@@ -307,7 +307,7 @@ theorem Rpow_le_of_norm_le {R : ℝ} (hR : 1 ≤ R) {X : R3} (hX : ‖X‖ ≤ 2
   rw [div_eq_mul_inv, ← Real.rpow_neg h5.le, mul_comm]
   ring_nf
 
-theorem modSound_eq_fun {χ : R3 → ℝ} (R0 s : ℝ) : modSound P χ R0 s = fun X =>
+theorem modSound_eq_fun {χ : R3 → ℝ} (R0 s : ℝ) : modSound P χ R0 s = fun X ↦
     (soundField P.C X * cutoffR χ (Rs R0 P.cx s) X +
       (-(Rs R0 P.cx s ^ (-P.r + 1))) • cutoffR χ (Rs R0 P.cx s) X) +
       Rs R0 P.cx s ^ (-P.r + 1) := by
@@ -321,9 +321,9 @@ theorem exists_modSound_symb {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) :
   obtain ⟨Kc, hKc0, hKc⟩ := exists_symb_sound P
   obtain ⟨Kχ, hKχ0, hKχ⟩ := exists_symb_cutoffR hχ
   have hr := P.one_lt_r
-  refine ⟨fun k => leib Kc Kχ k + √5 ^ (P.r - 1) * Kχ k, fun k => ?_,
-    fun R0 s hR0 hs X k hk => ?_⟩
-  · have : 0 ≤ leib Kc Kχ k := Finset.sum_nonneg fun i _ =>
+  refine ⟨fun k ↦ leib Kc Kχ k + √5 ^ (P.r - 1) * Kχ k, fun k ↦ ?_,
+    fun R0 s hR0 hs X k hk ↦ ?_⟩
+  · have : 0 ≤ leib Kc Kχ k := Finset.sum_nonneg fun i _ ↦
       mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (hKc0 i)) (hKχ0 _)
     exact add_nonneg this (mul_nonneg (by positivity) (hKχ0 k))
   have hR := one_le_Rs P hR0 hs
@@ -333,8 +333,8 @@ theorem exists_modSound_symb {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) :
   obtain ⟨hχX, hsupp⟩ := hKχ R hR X
   have hcC := contDiff_cutoffR hχ R
   have hprod := SymbAt.mul P.contDiff_sound hcC (hKc X) hχX
-  have hs1 : ContDiff ℝ ∞ fun X => soundField P.C X * cutoffR χ R X := P.contDiff_sound.mul hcC
-  have hs2 : ContDiff ℝ ∞ fun X => (-b) • cutoffR χ R X := hcC.const_smul _
+  have hs1 : ContDiff ℝ ∞ fun X ↦ soundField P.C X * cutoffR χ R X := P.contDiff_sound.mul hcC
+  have hs2 : ContDiff ℝ ∞ fun X ↦ (-b) • cutoffR χ R X := hcC.const_smul _
   have hk0 : k ≠ 0 := by omega
   rw [modSound_eq_fun, fun_iteratedFDeriv_add_apply ((hs1.add hs2).contDiffAt.of_le
       (by exact_mod_cast le_top)) contDiff_const.contDiffAt,
@@ -371,30 +371,30 @@ theorem modSound_iteratedFDeriv_le {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (
     ∃ K : ℝ, ∀ R0 s : ℝ, 1 ≤ R0 → 0 ≤ s → ∀ X : R3,
       ‖iteratedFDeriv ℝ k (modSound P χ R0 s) X‖ ≤ K * bracket X ^ (-P.r + 1 - k) := by
   obtain ⟨K, -, hK⟩ := exists_modSound_symb P hχ
-  refine ⟨K k, fun R0 s hR0 hs X => ?_⟩
+  refine ⟨K k, fun R0 s hR0 hs X ↦ ?_⟩
   rw [bracket_rpow_sub_nat, ← mul_assoc]
   exact hK R0 s hR0 hs X k hk
 
 /-- `C̄_s` is smooth in `X`. -/
 theorem contDiff_modSound {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (R0 s : ℝ) :
     ContDiff ℝ ∞ (modSound P χ R0 s) := by
-  have h1 : ContDiff ℝ ∞ fun X : R3 => χ ((Rs R0 P.cx s)⁻¹ • X) :=
+  have h1 : ContDiff ℝ ∞ fun X : R3 ↦ χ ((Rs R0 P.cx s)⁻¹ • X) :=
     hχ.contDiff.comp (contDiff_const_smul _)
   exact (P.contDiff_sound.mul h1).add (contDiff_const.mul (contDiff_const.sub h1))
 
 /-- **Lemma 3.2, (3.3b)** (interior repulsivity of the modified profile). -/
 theorem deriv_C_abs_le (ξ : ℝ) (hξ : 0 ≤ ξ) :
-    |deriv (fun t => P.C |t|) ξ| ≤ |deriv P.C ξ| := by
+    |deriv (fun t ↦ P.C |t|) ξ| ≤ |deriv P.C ξ| := by
   rcases hξ.eq_or_lt with rfl | hξ
   · -- an even function has zero derivative at `0`
-    have h0 : deriv (fun t => P.C |t|) 0 = 0 := by
-      by_cases hd : DifferentiableAt ℝ (fun t => P.C |t|) 0
-      · have h1 := deriv_comp_neg (f := fun t => P.C |t|) (x := 0)
+    have h0 : deriv (fun t ↦ P.C |t|) 0 = 0 := by
+      by_cases hd : DifferentiableAt ℝ (fun t ↦ P.C |t|) 0
+      · have h1 := deriv_comp_neg (f := fun t ↦ P.C |t|) (x := 0)
         simp only [abs_neg, neg_zero] at h1
         linarith
       · exact deriv_zero_of_not_differentiableAt hd
     rw [h0, abs_zero]; exact abs_nonneg _
-  · have h : (fun t => P.C |t|) =ᶠ[nhds ξ] P.C := by
+  · have h : (fun t ↦ P.C |t|) =ᶠ[nhds ξ] P.C := by
       filter_upwards [lt_mem_nhds hξ] with t ht
       rw [abs_of_pos ht]
     rw [h.deriv_eq]
@@ -406,16 +406,16 @@ theorem modSound_repulsive {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) :
       ∀ ξ ∈ Icc 0 ξ1, c1 < P.cx + deriv P.U ξ - |deriv (CsRad P χ R0 s) ξ| := by
   obtain ⟨c0, hc0, hrep⟩ := P.repulsive
   have hs := sonicPt_pos P
-  refine ⟨c0, sonicPt P + 1, sonicPt P + 2, hc0, by linarith, fun R0 s hR0 hs0 ξ hξ => ?_⟩
+  refine ⟨c0, sonicPt P + 1, sonicPt P + 2, hc0, by linarith, fun R0 s hR0 hs0 ξ hξ ↦ ?_⟩
   have hR0' : 0 < R0 := by linarith
   have hRs : ξ < Rs R0 P.cx s := by
     have : R0 ≤ Rs R0 P.cx s := le_mul_of_one_le_right hR0'.le
       (Real.one_le_exp (mul_nonneg (cx_pos P).le hs0))
     linarith [hξ.2]
-  have hx := P.modSound_eventuallyEq (fun Y hY => hχ.eq_one Y hY.le) hR0' (s := s)
+  have hx := P.modSound_eventuallyEq (fun Y hY ↦ hχ.eq_one Y hY.le) hR0' (s := s)
     (X := ξ • eR) (by simpa [norm_smul, abs_of_nonneg hξ.1] using hRs)
-  have hc : Continuous fun t : ℝ => t • eR := continuous_id.smul continuous_const
-  have hrad : CsRad P χ R0 s =ᶠ[nhds ξ] fun t => P.C |t| := by
+  have hc : Continuous fun t : ℝ ↦ t • eR := continuous_id.smul continuous_const
+  have hrad : CsRad P χ R0 s =ᶠ[nhds ξ] fun t ↦ P.C |t| := by
     have := hx.comp_tendsto (hc.tendsto ξ)
     filter_upwards [this] with t ht
     simp only [Function.comp] at ht
@@ -442,16 +442,16 @@ theorem repulsive_integrated {c0 : ℝ}
     c0 * ξ ≤ P.cx * ξ + P.U ξ := by
   rcases hξ.eq_or_lt with rfl | hξ
   · simp [P.U_zero]
-  set g : ℝ → ℝ := fun t => P.cx * t + P.U t - c0 * t
-  have hg : ∀ t, HasDerivAt g (P.cx + deriv P.U t - c0) t := fun t => by
+  set g : ℝ → ℝ := fun t ↦ P.cx * t + P.U t - c0 * t
+  have hg : ∀ t, HasDerivAt g (P.cx + deriv P.U t - c0) t := fun t ↦ by
     have h := (((hasDerivAt_id t).const_mul P.cx).add (hasDerivAt_U P t)).sub
       ((hasDerivAt_id t).const_mul c0)
     simp only [id, mul_one] at h
     exact h
   have hmono : MonotoneOn g (Ici 0) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ici 0) (fun t _ => (hg t).continuousAt
-      |>.continuousWithinAt) (fun t _ => (hg t).differentiableAt.differentiableWithinAt)
-      fun t ht => ?_
+    refine monotoneOn_of_deriv_nonneg (convex_Ici 0) (fun t _ ↦ (hg t).continuousAt
+      |>.continuousWithinAt) (fun t _ ↦ (hg t).differentiableAt.differentiableWithinAt)
+      fun t ht ↦ ?_
     rw [(hg t).deriv]
     have := hc0 t (interior_subset ht)
     linarith [abs_nonneg (deriv P.C t)]
@@ -462,7 +462,7 @@ theorem repulsive_integrated {c0 : ℝ}
 /-- **(3.3d)**: `c̄_x + ξ⁻¹Ū(ξ) > c₁` for `ξ > 0` (any `c₁` below the repulsivity constant). -/
 theorem cx_add_U_div_gt : ∃ c1 : ℝ, 0 < c1 ∧ ∀ ξ : ℝ, 0 < ξ → c1 < P.cx + P.U ξ / ξ := by
   obtain ⟨c0, hc0, hrep⟩ := P.repulsive
-  refine ⟨c0 / 2, by positivity, fun ξ hξ => ?_⟩
+  refine ⟨c0 / 2, by positivity, fun ξ hξ ↦ ?_⟩
   have h := repulsive_integrated P hrep hξ.le
   have : P.cx + P.U ξ / ξ = (P.cx * ξ + P.U ξ) / ξ := by field_simp
   rw [this, lt_div_iff₀ hξ]
@@ -472,17 +472,17 @@ theorem cx_add_U_div_gt : ∃ c1 : ℝ, 0 < c1 ∧ ∀ ξ : ℝ, 0 < ξ → c1 <
 theorem outgoing_integrated {c0 : ℝ}
     (hc0 : ∀ ξ : ℝ, 0 ≤ ξ → c0 < P.cx + deriv P.U ξ - |deriv P.C ξ|) {ξ : ℝ}
     (hξ : sonicPt P ≤ ξ) : c0 * (ξ - sonicPt P) ≤ P.cx * ξ + P.U ξ - P.C ξ := by
-  set g : ℝ → ℝ := fun t => P.cx * t + P.U t - P.C t - c0 * t
-  have hg : ∀ t, HasDerivAt g (P.cx + deriv P.U t - deriv P.C t - c0) t := fun t => by
+  set g : ℝ → ℝ := fun t ↦ P.cx * t + P.U t - P.C t - c0 * t
+  have hg : ∀ t, HasDerivAt g (P.cx + deriv P.U t - deriv P.C t - c0) t := fun t ↦ by
     have h := ((((hasDerivAt_id t).const_mul P.cx).add (hasDerivAt_U P t)).sub
       (hasDerivAt_C P t)).sub ((hasDerivAt_id t).const_mul c0)
     simp only [id, mul_one] at h
     exact h
   have hs := (sonicPt_pos P).le
   have hmono : MonotoneOn g (Ici (sonicPt P)) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ici _) (fun t _ => (hg t).continuousAt
-      |>.continuousWithinAt) (fun t _ => (hg t).differentiableAt.differentiableWithinAt)
-      fun t ht => ?_
+    refine monotoneOn_of_deriv_nonneg (convex_Ici _) (fun t _ ↦ (hg t).continuousAt
+      |>.continuousWithinAt) (fun t _ ↦ (hg t).differentiableAt.differentiableWithinAt)
+      fun t ht ↦ ?_
     rw [(hg t).deriv]
     have ht' : sonicPt P ≤ t := interior_subset ht
     have := hc0 t (hs.trans ht')
@@ -503,12 +503,12 @@ theorem modSound_outgoing {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) :
   have hcx := cx_pos P
   have hr := P.one_lt_r
   set M := |Kv| + 2 * |KC|
-  refine ⟨max 1 (2 * M / P.cx + 1), fun R0 s hR0 hs ξ hξ => ?_⟩
+  refine ⟨max 1 (2 * M / P.cx + 1), fun R0 s hR0 hs ξ hξ ↦ ?_⟩
   have hR01 : 1 ≤ R0 := (le_max_left _ _).trans hR0
   have hs' := sonicPt_pos P
   have hξ0 : 0 < ξ := hs'.trans hξ
   have hA : 0 < P.cx * ξ + P.U ξ - P.C ξ := by
-    have := outgoing_integrated P (fun t ht => hrep t ht) hξ.le
+    have := outgoing_integrated P (fun t ht ↦ hrep t ht) hξ.le
     have : 0 < c0 * (ξ - sonicPt P) := mul_pos hc0 (by linarith)
     have hcx' : P.cx = 1 / P.r := rfl
     linarith

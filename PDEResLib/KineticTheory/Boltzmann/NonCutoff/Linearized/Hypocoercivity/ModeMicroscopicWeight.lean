@@ -23,7 +23,7 @@ theorem modeMicroscopicSeminorm_apply (p : ℝ) (hp : p ≤ 0) (f : VelocityMode
 
 /-- The Guo interaction factored through the weighted velocity mode. -/
 def weightedGuoModeInteraction (ξ : Vel 3) (δ p : ℝ) : VelocityMode →L[ℝ] VelocityMode :=
-  modeRotatePair (guoVelocityInteractionOf (fun i => weightedModeMoment p (macroMomentDual i)) ξ δ)
+  modeRotatePair (guoVelocityInteractionOf (fun i ↦ weightedModeMoment p (macroMomentDual i)) ξ δ)
 
 theorem weightedGuoModeInteraction_comp_weight (ξ : Vel 3) (δ p : ℝ) (hp : p ≤ 0)
     (f : VelocityMode) :
@@ -32,7 +32,7 @@ theorem weightedGuoModeInteraction_comp_weight (ξ : Vel 3) (δ p : ℝ) (hp : p
       weightedModeMoment p (macroMomentDual i) (modeVelocityWeight p hp g) = modeDualMoment i g :=
     inner_weightedSchwartz_modeWeight p hp (macroMomentDual i) g
   have h (g : ModeVelocity) :
-      guoVelocityInteractionOf (fun i => weightedModeMoment p (macroMomentDual i)) ξ δ
+      guoVelocityInteractionOf (fun i ↦ weightedModeMoment p (macroMomentDual i)) ξ δ
         (modeVelocityWeight p hp g) = guoVelocityInteraction ξ δ g := by
     exact guoVelocityInteractionOf_apply_eq (he g) ξ δ
   change WithLp.toLp 2 (_, -_) = _
@@ -50,7 +50,7 @@ theorem norm_guoModeMicro_le (ξ : Vel 3) (δ p : ℝ) (hp : p ≤ 0) (f : Veloc
 private theorem modePairWeight_zero (f : VelocityMode) : modePairWeight 0 le_rfl f = f := by
   have he (g : ModeVelocity) : modeVelocityWeight 0 le_rfl g = g := by
     apply Lp.ext
-    exact (coeFn_modeVelocityWeight 0 le_rfl g).mono fun v h => by
+    exact (coeFn_modeVelocityWeight 0 le_rfl g).mono fun v h ↦ by
       exact h.trans (by simp only [Real.rpow_zero, one_mul])
   change WithLp.toLp 2 (modeVelocityWeight 0 le_rfl f.fst, modeVelocityWeight 0 le_rfl f.snd) = f
   rw [he, he]

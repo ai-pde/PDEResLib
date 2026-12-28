@@ -32,29 +32,29 @@ variable {n : ℕ}
 /-- **Nonnegative supersolution of the heat equation** on `Ω × (0,∞)`: `v` is continuous on
 `Ω × (0,∞)`, `C²` in `x`, differentiable in `t` with `∂ₜv = d`, and `Δv ≤ d`, `v ≥ 0`. -/
 structure IsNonnegSupersolution (Ω : Set (E n)) (v d : E n → ℝ → ℝ) : Prop where
-  cont : ContinuousOn (fun p : E n × ℝ => v p.1 p.2) (Ω ×ˢ Ioi 0)
-  space : ∀ x ∈ Ω, ∀ t : ℝ, 0 < t → ContDiffAt ℝ 2 (fun y => v y t) x
+  cont : ContinuousOn (fun p : E n × ℝ ↦ v p.1 p.2) (Ω ×ˢ Ioi 0)
+  space : ∀ x ∈ Ω, ∀ t : ℝ, 0 < t → ContDiffAt ℝ 2 (fun y ↦ v y t) x
   time : ∀ x ∈ Ω, ∀ t : ℝ, 0 < t → HasDerivAt (v x) (d x t) t
-  super : ∀ x ∈ Ω, ∀ t : ℝ, 0 < t → laplacian (fun y => v y t) x ≤ d x t
+  super : ∀ x ∈ Ω, ∀ t : ℝ, 0 < t → laplacian (fun y ↦ v y t) x ≤ d x t
   nonneg : ∀ x ∈ Ω, ∀ t : ℝ, 0 < t → 0 ≤ v x t
 
 variable {Ω : Set (E n)} {v d : E n → ℝ → ℝ}
 
 theorem IsNonnegSupersolution.continuousOn_slice (hv : IsNonnegSupersolution Ω v d) {t : ℝ}
-    (ht : 0 < t) {S : Set (E n)} (hS : S ⊆ Ω) : ContinuousOn (fun y => v y t) S := by
-  have := hv.cont.comp (f := fun y : E n => (y, t)) (Continuous.continuousOn (by fun_prop))
-    (fun y hy => ⟨hS hy, ht⟩)
+    (ht : 0 < t) {S : Set (E n)} (hS : S ⊆ Ω) : ContinuousOn (fun y ↦ v y t) S := by
+  have := hv.cont.comp (f := fun y : E n ↦ (y, t)) (Continuous.continuousOn (by fun_prop))
+    (fun y hy ↦ ⟨hS hy, ht⟩)
   exact this
 
 theorem IsNonnegSupersolution.continuousAt_slice (hΩ : IsOpen Ω) (hv : IsNonnegSupersolution Ω v d)
-    {x : E n} (hx : x ∈ Ω) {t : ℝ} (ht : 0 < t) : ContinuousAt (fun y => v y t) x :=
+    {x : E n} (hx : x ∈ Ω) {t : ℝ} (ht : 0 < t) : ContinuousAt (fun y ↦ v y t) x :=
   (hv.continuousOn_slice ht (subset_refl Ω)).continuousAt (hΩ.mem_nhds hx)
 
 theorem IsNonnegSupersolution.continuousAt_time (hΩ : IsOpen Ω) (hv : IsNonnegSupersolution Ω v d)
     {x : E n} (hx : x ∈ Ω) {t : ℝ} (ht : 0 < t) : ContinuousAt (v x) t := by
   have hmem : (x, t) ∈ Ω ×ˢ Ioi 0 := ⟨hx, ht⟩
   have h := hv.cont.continuousAt ((hΩ.prod isOpen_Ioi).mem_nhds hmem)
-  have := h.comp (f := fun s : ℝ => (x, s)) (by fun_prop : Continuous fun s : ℝ => (x, s)).continuousAt
+  have := h.comp (f := fun s : ℝ ↦ (x, s)) (by fun_prop : Continuous fun s : ℝ ↦ (x, s)).continuousAt
   exact this
 
 /-- One-window propagation inside `Ω`. -/
@@ -65,11 +65,11 @@ theorem IsNonnegSupersolution.pos_of_ball (hn : 0 < n) (hv : IsNonnegSupersoluti
     ∀ y ∈ closedBall x (R - 2 * r), 0 < v y (t₁ + T) := by
   have hball : ball x R ⊆ Ω := ball_subset_closedBall.trans hsub
   refine positivity_propagation (d := d) hn hr hrR hT hTR ?_ ?_ ?_ ?_ ?_ hη hinit
-  · exact hv.cont.mono fun p hp => ⟨hsub hp.1, lt_of_lt_of_le ht₁ hp.2.1⟩
-  · exact fun y hy t ht => hv.space y (hball hy) t (by linarith [ht.1])
-  · exact fun y hy t ht => hv.time y (hball hy) t (by linarith [ht.1])
-  · exact fun y hy t ht => hv.super y (hball hy) t (by linarith [ht.1])
-  · exact fun y hy t ht => hv.nonneg y (hsub hy) t (by linarith [ht.1])
+  · exact hv.cont.mono fun p hp ↦ ⟨hsub hp.1, lt_of_lt_of_le ht₁ hp.2.1⟩
+  · exact fun y hy t ht ↦ hv.space y (hball hy) t (by linarith [ht.1])
+  · exact fun y hy t ht ↦ hv.time y (hball hy) t (by linarith [ht.1])
+  · exact fun y hy t ht ↦ hv.super y (hball hy) t (by linarith [ht.1])
+  · exact fun y hy t ht ↦ hv.nonneg y (hsub hy) t (by linarith [ht.1])
 
 /-- **Positivity spreads for all later times**: if `v(x, t') > 0` and `B̄(x, 4ρ) ⊆ Ω`, then
 `v > 0` on `B̄(x, 2ρ) × (t', ∞)`. -/
@@ -84,7 +84,7 @@ theorem IsNonnegSupersolution.pos_on_closedBall_of_pos (hn : 0 < n) (hΩ : IsOpe
       ∃ r₀, 0 < r₀ ∧ r₀ ≤ ρ ∧ ∀ y ∈ ball x r₀, v x t' / 2 ≤ v y t' := by
     have hc := hv.continuousAt_slice hΩ hxΩ ht'
     obtain ⟨δ, hδ, hδ'⟩ := Metric.continuousAt_iff.mp hc (v x t' / 2) (by positivity)
-    refine ⟨min δ ρ, lt_min hδ hρ, min_le_right _ _, fun y hy => ?_⟩
+    refine ⟨min δ ρ, lt_min hδ hρ, min_le_right _ _, fun y hy ↦ ?_⟩
     have h1 := hδ' (lt_of_lt_of_le (mem_ball.mp hy) (min_le_left _ _))
     rw [Real.dist_eq, abs_lt] at h1
     linarith [h1.1]
@@ -124,7 +124,7 @@ theorem IsNonnegSupersolution.pos_on_closedBall_of_pos (hn : 0 < n) (hΩ : IsOpe
         (nonempty_closedBall.mpr hρ.le)
         (hv.continuousOn_slice ht''pos ((closedBall_subset_closedBall (by linarith)).trans hsub))
       have hη : 0 < v y₀ t'' := hpos'' y₀ (closedBall_subset_closedBall (by linarith) hy₀)
-      have hinit' : ∀ z ∈ ball x ρ, v y₀ t'' ≤ v z t'' := fun z hz =>
+      have hinit' : ∀ z ∈ ball x ρ, v y₀ t'' ≤ v z t'' := fun z hz ↦
         hmin (ball_subset_closedBall hz)
       have hT : 0 < t - t'' := by linarith
       have hTτ : t - t'' ≤ τ / 2 := by push_cast at ht2; linarith
@@ -155,8 +155,8 @@ theorem IsNonnegSupersolution.pos_of_pos (hn : 0 < n) (hΩ : IsOpen Ω) (hconn :
     rw [Metric.isOpen_iff]
     intro x hx
     obtain ⟨ρ, hρ, hsub⟩ := hrad x hx.1
-    refine ⟨2 * ρ, by positivity, fun y hy => ⟨hsub (closedBall_subset_closedBall (by linarith)
-      (ball_subset_closedBall hy)), fun t ht => ?_⟩⟩
+    refine ⟨2 * ρ, by positivity, fun y hy ↦ ⟨hsub (closedBall_subset_closedBall (by linarith)
+      (ball_subset_closedBall hy)), fun t ht ↦ ?_⟩⟩
     have ht' : t₁ < (t₁ + t) / 2 := by linarith
     exact hv.pos_on_closedBall_of_pos hn hΩ hρ hsub (by linarith) (hx.2 _ ht') t (by linarith) y
       (ball_subset_closedBall hy)
@@ -164,8 +164,8 @@ theorem IsNonnegSupersolution.pos_of_pos (hn : 0 < n) (hΩ : IsOpen Ω) (hconn :
     rw [Metric.isOpen_iff]
     intro x hx
     obtain ⟨ρ, hρ, hsub⟩ := hrad x hx.1
-    refine ⟨ρ, hρ, fun y hy => ⟨hsub (closedBall_subset_closedBall (by linarith)
-      (ball_subset_closedBall hy)), fun hyP => hx.2 fun t ht => ?_⟩⟩
+    refine ⟨ρ, hρ, fun y hy ↦ ⟨hsub (closedBall_subset_closedBall (by linarith)
+      (ball_subset_closedBall hy)), fun hyP ↦ hx.2 fun t ht ↦ ?_⟩⟩
     have hyx : dist y x < ρ := mem_ball.mp hy
     have hsub' : closedBall y (4 * (3 * ρ / 4)) ⊆ Ω := by
       refine (closedBall_subset_closedBall' ?_).trans hsub
@@ -179,13 +179,13 @@ theorem IsNonnegSupersolution.pos_of_pos (hn : 0 < n) (hΩ : IsOpen Ω) (hconn :
     rw [Set.disjoint_left]
     intro x hxP hxQ
     exact hxQ.2 hxP.2
-  have hcover : Ω ⊆ P ∪ Q := fun x hx => by
+  have hcover : Ω ⊆ P ∪ Q := fun x hx ↦ by
     by_cases h : ∀ t, t₁ < t → 0 < v x t
     · exact Or.inl ⟨hx, h⟩
     · exact Or.inr ⟨hx, h⟩
   have hne : (Ω ∩ P).Nonempty := by
     obtain ⟨ρ, hρ, hsub⟩ := hrad x₁ hx₁
-    refine ⟨x₁, hx₁, hx₁, fun t ht => ?_⟩
+    refine ⟨x₁, hx₁, hx₁, fun t ht ↦ ?_⟩
     exact hv.pos_on_closedBall_of_pos hn hΩ hρ hsub ht₁ hpos t ht x₁
       (mem_closedBall_self (by positivity))
   have hΩP : Ω ⊆ P := hconn.subset_left_of_subset_union hPopen hQopen hdisj hcover hne
@@ -197,27 +197,27 @@ theorem IsNonnegSupersolution.pos_of_pos (hn : 0 < n) (hΩ : IsOpen Ω) (hconn :
 /-- **Subsolution of the heat equation** on `Ω × (0,∞)`: `f` continuous on `Ω × (0,∞)`, `C²` in
 `x`, differentiable in `t` with `∂ₜf = d`, and `d ≤ Δf`. -/
 structure IsHeatSubsolution (Ω : Set (E n)) (f d : E n → ℝ → ℝ) : Prop where
-  cont : ContinuousOn (fun p : E n × ℝ => f p.1 p.2) (Ω ×ˢ Ioi 0)
-  space : ∀ x ∈ Ω, ∀ t : ℝ, 0 < t → ContDiffAt ℝ 2 (fun y => f y t) x
+  cont : ContinuousOn (fun p : E n × ℝ ↦ f p.1 p.2) (Ω ×ˢ Ioi 0)
+  space : ∀ x ∈ Ω, ∀ t : ℝ, 0 < t → ContDiffAt ℝ 2 (fun y ↦ f y t) x
   time : ∀ x ∈ Ω, ∀ t : ℝ, 0 < t → HasDerivAt (f x) (d x t) t
-  sub : ∀ x ∈ Ω, ∀ t : ℝ, 0 < t → d x t ≤ laplacian (fun y => f y t) x
+  sub : ∀ x ∈ Ω, ∀ t : ℝ, 0 < t → d x t ≤ laplacian (fun y ↦ f y t) x
 
 variable {f : E n → ℝ → ℝ}
 
 /-- `M − f` is a nonnegative supersolution when `f ≤ M` is a subsolution. -/
 theorem IsHeatSubsolution.isNonnegSupersolution_sub (hf : IsHeatSubsolution Ω f d) {M : ℝ}
     (hle : ∀ x ∈ Ω, ∀ t, 0 < t → f x t ≤ M) :
-    IsNonnegSupersolution Ω (fun x t => M - f x t) (fun x t => -d x t) where
+    IsNonnegSupersolution Ω (fun x t ↦ M - f x t) (fun x t ↦ -d x t) where
   cont := continuousOn_const.sub hf.cont
-  space := fun x hx t ht => contDiffAt_const.sub (hf.space x hx t ht)
-  time := fun x hx t ht => (hf.time x hx t ht).const_sub M
-  super := fun x hx t ht => by
-    have h : laplacian (fun y => M - f y t) x =
-        laplacian (fun _ => M) x - laplacian (fun y => f y t) x :=
+  space := fun x hx t ht ↦ contDiffAt_const.sub (hf.space x hx t ht)
+  time := fun x hx t ht ↦ (hf.time x hx t ht).const_sub M
+  super := fun x hx t ht ↦ by
+    have h : laplacian (fun y ↦ M - f y t) x =
+        laplacian (fun _ ↦ M) x - laplacian (fun y ↦ f y t) x :=
       laplacian_sub_of_contDiffAt contDiffAt_const (hf.space x hx t ht)
     rw [h, laplacian_const]
     linarith [hf.sub x hx t ht]
-  nonneg := fun x hx t ht => sub_nonneg.mpr (hle x hx t ht)
+  nonneg := fun x hx t ht ↦ sub_nonneg.mpr (hle x hx t ht)
 
 /-- **Strong maximum principle for the heat equation** on a connected open set `Ω ⊆ ℝⁿ`: a
 subsolution `f ≤ M` of the heat equation on `Ω × (0,∞)` which attains the value `M` at a point
@@ -234,7 +234,7 @@ theorem strong_maximum_principle_heat (hn : 0 < n) (hΩ : IsOpen Ω) (hconn : Is
     rcases lt_or_eq_of_le htt₀ with h | h
     · exact ⟨t, ht, h, sub_pos.mpr hlt⟩
     · subst h
-      have hc : ContinuousAt (fun s => M - f x s) t := hv.continuousAt_time hΩ hx ht
+      have hc : ContinuousAt (fun s ↦ M - f x s) t := hv.continuousAt_time hΩ hx ht
       have hev : ∀ᶠ s in 𝓝 t, 0 < M - f x s := hc.eventually (lt_mem_nhds (sub_pos.mpr hlt))
       have hev' : ∀ᶠ s in 𝓝[<] t, 0 < M - f x s ∧ 0 < s :=
         eventually_nhdsWithin_of_eventually_nhds (hev.and (Ioi_mem_nhds ht))

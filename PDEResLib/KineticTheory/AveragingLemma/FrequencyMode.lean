@@ -40,23 +40,23 @@ theorem lintegral_enorm_sq_le_velocityFrequencyEnergy_add_deriv
     ∫⁻ η, ‖F η‖ₑ ^ 2 ≤
       3 * ((R : ℝ≥0∞) ^ (2 * s))⁻¹ * velocityFrequencyEnergy s F +
         2 * ‖t‖ₑ ^ 2 * ∫⁻ η, ‖G η‖ₑ ^ 2 := by
-  let D : Vel d → ℂ := fun η => F (η + t • k) - F η
+  let D : Vel d → ℂ := fun η ↦ F (η + t • k) - F η
   have hweak := hFG.smul_direction t
-  have hdiff : eLpNorm D 2 volume ≤ eLpNorm (fun η => t • G η) 2 volume := by
+  have hdiff : eLpNorm D 2 volume ≤ eLpNorm (fun η ↦ t • G η) 2 volume := by
     change eLpNorm D 2 volume ≤ eLpNorm (t • G) 2 volume
     simpa only [D, Measure.restrict_univ, TopologicalSpace.Opens.coe_top] using
       hweak.eLpNorm_sub_comp_add_le (A := Set.univ)
-      (fun _ _ _ _ => by simp) (p := 2) (by norm_num)
+      (fun _ _ _ _ ↦ by simp) (p := 2) (by norm_num)
   have hGm : AEStronglyMeasurable G volume := by
     simpa only [TopologicalSpace.Opens.coe_top, Measure.restrict_univ] using
       hFG.2.1.aestronglyMeasurable
-  have hGt : AEStronglyMeasurable (fun η => t • G η) volume := hGm.const_smul t
+  have hGt : AEStronglyMeasurable (fun η ↦ t • G η) volume := hGm.const_smul t
   have hDm : AEStronglyMeasurable D volume :=
     ((hF.comp (measurable_add_const _)).sub hF).aestronglyMeasurable
   have hsquared : (∫⁻ η, ‖D η‖ₑ ^ 2) ≤ ‖t‖ₑ ^ 2 * ∫⁻ η, ‖G η‖ₑ ^ 2 := by
     rw [← eLpNorm_two_sq (g := D) (by fun_prop)]
     calc
-      _ ≤ eLpNorm (fun η => t • G η) 2 volume ^ 2 := by gcongr
+      _ ≤ eLpNorm (fun η ↦ t • G η) 2 volume ^ 2 := by gcongr
       _ = _ := by
         rw [eLpNorm_two_sq (by fun_prop)]
         simp only [enorm_smul, mul_pow]
@@ -64,7 +64,7 @@ theorem lintegral_enorm_sq_le_velocityFrequencyEnergy_add_deriv
   have hshift :=
     lintegral_enorm_sq_le_velocityFrequencyEnergy_add_shiftError hs hR ha hF
       (((hF.comp (measurable_id.add_const (t • k))).sub hF).enorm.pow_const 2)
-      (Filter.Eventually.of_forall fun η => enorm_sq_le_two_mul_add (F η) (F (η + t • k)))
+      (Filter.Eventually.of_forall fun η ↦ enorm_sq_le_two_mul_add (F η) (F (η + t • k)))
   refine hshift.trans ?_
   rw [mul_assoc (2 : ℝ≥0∞)]
   gcongr

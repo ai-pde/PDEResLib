@@ -21,7 +21,7 @@ private theorem angularWeightIncrement_radial_le
     {s : ℝ} (C : ℝ≥0) (ℓ : ℝ) (A : ℝ≥0∞) (hA : A ≠ ⊤)
     (hTaylor : ∀ (v u : V) (σ : S), 0 ≤ ⟪v - u, (σ : V)⟫ →
       let w := postVel v u (σ : V)
-      ‖bracket w ^ ℓ - bracket v ^ ℓ - fderiv ℝ (fun z : V => bracket z ^ ℓ) v (w - v)‖ₑ ≤
+      ‖bracket w ^ ℓ - bracket v ^ ℓ - fderiv ℝ (fun z : V ↦ bracket z ^ ℓ) v (w - v)‖ₑ ≤
         A * ENNReal.ofReal (bracket u ^ |ℓ - 2| * bracket v ^ (ℓ - 2) * ‖w - v‖ ^ 2)) :
     let J := (C : ℝ≥0∞) * ENNReal.ofReal (angularMomentConst 3 s)
     ∀ {K : CollisionKernel 3}, IsForwardSupported K → ∀ (v u : V),
@@ -67,7 +67,7 @@ theorem exists_enorm_integral_angular_weightIncrement_le {s : ℝ} (C : ℝ≥0)
       let W (v : V) := bracket v ^ ℓ
       let X (σ : S) := b σ * (W (postVel v u σ) - W v)
       Integrable X (sphereMeasure 3) →
-      Integrable (fun σ : S => b σ • postVelStar z 0 σ) (sphereMeasure 3) →
+      Integrable (fun σ : S ↦ b σ • postVelStar z 0 σ) (sphereMeasure 3) →
       ‖∫ σ : S, X σ ∂sphereMeasure 3‖ₑ ≤ D * ENNReal.ofReal
         (bracket u ^ |ℓ - 2| * bracket v ^ (ℓ - 2) * ‖z‖ ^ 2 + bracket v ^ (ℓ - 1) * ‖z‖) := by
   obtain ⟨A, hA, hTaylor⟩ := exists_enorm_forward_bracketTaylorRemainder_le ℓ
@@ -113,14 +113,14 @@ theorem exists_enorm_integral_angular_weightIncrement_le {s : ℝ} (C : ℝ≥0)
   have hy : ‖∫ σ : S, Y σ ∂μ‖ₑ ≤ J * ENNReal.ofReal (|ℓ| * (bracket v ^ (ℓ - 1) * ‖z‖)) := by
     have hEq : (∫ σ : S, Y σ ∂μ) = -((∫ σ : S, b σ * t σ ∂μ) * L z) := by
       unfold Y
-      rw [integral_neg, L.integral_comp_comm (φ := fun σ => b σ • δ σ) hV]
+      rw [integral_neg, L.integral_comp_comm (φ := fun σ ↦ b σ • δ σ) hV]
       change -(L (∫ σ : S, b σ • postVelStar z 0 σ ∂sphereMeasure 3)) = _
       rw [integral_smul_postVelStar_zero_eq z hV, map_smul]
       rfl
     rw [hEq, enorm_neg, enorm_mul]
     have h₁ : ‖∫ σ : S, b σ * t σ ∂μ‖ₑ ≤ J := by
       refine (enorm_integral_le_lintegral_enorm _).trans
-        ((lintegral_congr fun σ => ?_).le.trans hmoment')
+        ((lintegral_congr fun σ ↦ ?_).le.trans hmoment')
       exact Real.enorm_of_nonneg (mul_nonneg (K.ang_nonneg _) (ht₀ σ))
     have h₂ : ‖L z‖ₑ ≤ ENNReal.ofReal (|ℓ| * (bracket v ^ (ℓ - 1) * ‖z‖)) := by
       rw [← ofReal_norm, ← mul_assoc]
@@ -154,7 +154,7 @@ private theorem exists_far_radial_gaussian_le (γ ℓ p a : ℝ) {ρ : ℝ} (hρ
     (a := ρ / 4) (by positivity)
   let F := (2 : ℝ) ^ |γ + a|
   have hF : 0 ≤ F := Real.rpow_nonneg (by norm_num) _
-  refine ⟨F * A * B, by positivity, fun v u hr => ?_⟩
+  refine ⟨F * A * B, by positivity, fun v u hr ↦ ?_⟩
   let z := v - u
   let m := stdMaxwellian 3 u
   have hm : 0 < m := stdMaxwellian_pos u
@@ -198,7 +198,7 @@ theorem exists_enorm_far_angular_weightIncrement_le {s : ℝ} (C : ℝ≥0) (hs 
       let b (σ : S) := K.ang (⟪z, (σ : V)⟫ / ‖z‖)
       let X (σ : S) := b σ * (bracket (postVel v u σ) ^ ℓ - bracket v ^ ℓ)
       Integrable X (sphereMeasure 3) →
-      Integrable (fun σ : S => b σ • postVelStar z 0 σ) (sphereMeasure 3) →
+      Integrable (fun σ : S ↦ b σ • postVelStar z 0 σ) (sphereMeasure 3) →
       ENNReal.ofReal (‖z‖ ^ γ * stdMaxwellian 3 u ^ ρ) * ‖∫ σ : S, X σ ∂sphereMeasure 3‖ₑ ≤
         D * ENNReal.ofReal (stdMaxwellian 3 u ^ (ρ / 4) * bracket v ^ (ℓ + γ)) := by
   obtain ⟨D, hD, hangle⟩ := exists_enorm_integral_angular_weightIncrement_le C hs ℓ
@@ -206,7 +206,7 @@ theorem exists_enorm_far_angular_weightIncrement_le {s : ℝ} (C : ℝ≥0) (hs 
   obtain ⟨B, hB, hb⟩ := exists_far_radial_gaussian_le γ ℓ 0 1 hρ
   refine ⟨D * ENNReal.ofReal (A + B), by finiteness, ?_⟩
   intro K hK hfwd v u hr z b X hX hV
-  have hvu : v ≠ u := fun he => by
+  have hvu : v ≠ u := fun he ↦ by
     rw [he, sub_self, norm_zero] at hr
     norm_num at hr
   have h := hangle hK hfwd v u hvu hX hV
@@ -238,7 +238,7 @@ theorem lintegral_cutoff_angularWeight_le {K : CollisionKernel 3} {s : ℝ} {C :
 /-- A positive angular cutoff has finite mass on each sphere. -/
 theorem integrable_cutoff_angularWeight {K : CollisionKernel 3} {s : ℝ} {C : ℝ≥0}
     (hK : HasAngularTailBound K s C) {ε : ℝ} (hε : 0 < ε) {z : V} (hz : z ≠ 0) :
-    Integrable (fun σ : S => (K.angularTruncation ε).ang (⟪z, (σ : V)⟫ / ‖z‖))
+    Integrable (fun σ : S ↦ (K.angularTruncation ε).ang (⟪z, (σ : V)⟫ / ‖z‖))
       (sphereMeasure 3) := by
   simp_rw [inner_div_norm_eq_inner_inv_smul]
   let e := ‖z‖⁻¹ • z
@@ -250,7 +250,7 @@ theorem integrable_cutoff_angularWeight {K : CollisionKernel 3} {s : ℝ} {C : �
   refine ⟨hm.aestronglyMeasurable, ?_⟩
   rw [hasFiniteIntegral_iff_enorm]
   have heq := lintegral_congr (μ := sphereMeasure 3)
-    fun σ : S => Real.enorm_of_nonneg ((K.angularTruncation ε).ang_nonneg ⟪e, (σ : V)⟫)
+    fun σ : S ↦ Real.enorm_of_nonneg ((K.angularTruncation ε).ang_nonneg ⟪e, (σ : V)⟫)
   rw [show (∫⁻ σ : S, ‖b σ‖ₑ ∂sphereMeasure 3) = _ from heq]
   exact (hK.lintegral_sphere_angularTruncation_le (by decide) he hε).trans_lt
     (ENNReal.mul_lt_top ENNReal.coe_lt_top ENNReal.ofReal_lt_top)
@@ -267,8 +267,8 @@ theorem exists_enorm_far_cutoff_angular_weightIncrement_le {K : CollisionKernel 
         ‖∫ σ : S, b σ * (bracket (postVel v u σ) ^ ℓ - bracket v ^ ℓ) ∂sphereMeasure 3‖ₑ ≤
           D * ENNReal.ofReal (stdMaxwellian 3 u ^ (ρ / 4) * bracket v ^ (ℓ + γ)) := by
   obtain ⟨D, hD, h⟩ := exists_enorm_far_angular_weightIncrement_le C hs γ ℓ hρ
-  refine ⟨D, hD, fun {ε} hε v u hr => ?_⟩
-  have hz : v - u ≠ 0 := fun he => by
+  refine ⟨D, hD, fun {ε} hε v u hr ↦ ?_⟩
+  have hz : v - u ≠ 0 := fun he ↦ by
     rw [he, norm_zero] at hr
     norm_num at hr
   have hB := integrable_cutoff_angularWeight hK hε hz
@@ -279,8 +279,8 @@ theorem exists_enorm_far_cutoff_angular_weightIncrement_le {K : CollisionKernel 
   have hX : Continuous X := by unfold X postVelStar; fun_prop
   obtain ⟨U, hU⟩ := isCompact_univ.exists_bound_of_continuousOn hW.continuousOn
   obtain ⟨V₀, hV₀⟩ := isCompact_univ.exists_bound_of_continuousOn hX.continuousOn
-  have hW' := hB.mul_bdd (c := U) hW.aestronglyMeasurable (ae_of_all _ fun σ => hU σ (mem_univ σ))
-  have hX' := hB.smul_bdd V₀ hX.aestronglyMeasurable (ae_of_all _ fun σ => hV₀ σ (mem_univ σ))
+  have hW' := hB.mul_bdd (c := U) hW.aestronglyMeasurable (ae_of_all _ fun σ ↦ hU σ (mem_univ σ))
+  have hX' := hB.smul_bdd V₀ hX.aestronglyMeasurable (ae_of_all _ fun σ ↦ hV₀ σ (mem_univ σ))
   exact h (hK.angularTruncation ε) (hfwd.angularTruncation ε) v u hr hW' hX'
 
 /-- The two exponents in a weighted product may be distributed between
@@ -288,14 +288,14 @@ the factors before applying the (L^2) Cauchy–Schwarz inequality. -/
 private theorem lintegral_bracket_mul_enorm_le {f g : V → ℝ} (hf : Measurable f)
     (hg : Measurable g) (p q : ℝ) :
     (∫⁻ v, ENNReal.ofReal (bracket v ^ (p + q)) * ‖f v‖ₑ * ‖g v‖ₑ) ≤
-      eLpNorm (fun v => bracket v ^ p * f v) 2 volume *
-        eLpNorm (fun v => bracket v ^ q * g v) 2 volume := by
+      eLpNorm (fun v ↦ bracket v ^ p * f v) 2 volume *
+        eLpNorm (fun v ↦ bracket v ^ q * g v) 2 volume := by
   let F (v : V) := bracket v ^ p * f v
   let G (v : V) := bracket v ^ q * g v
   have hF : Measurable F := (continuous_bracket_rpow p).measurable.mul hf
   have hG : Measurable G := (continuous_bracket_rpow q).measurable.mul hg
   have H := ENNReal.lintegral_mul_le_Lp_mul_Lq (volume : Measure V)
-    Real.HolderConjugate.two_two (f := fun v => ‖F v‖ₑ) (g := fun v => ‖G v‖ₑ)
+    Real.HolderConjugate.two_two (f := fun v ↦ ‖F v‖ₑ) (g := fun v ↦ ‖G v‖ₑ)
     hF.enorm.aemeasurable hG.enorm.aemeasurable
   simp only [Pi.mul_apply] at H
   change _ ≤ eLpNorm F 2 volume * eLpNorm G 2 volume
@@ -304,7 +304,7 @@ private theorem lintegral_bracket_mul_enorm_le {f g : V → ℝ} (hf : Measurabl
     eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       hG.aestronglyMeasurable]
   simp only [ENNReal.toReal_ofNat]
-  refine (lintegral_congr fun v => ?_).le.trans H
+  refine (lintegral_congr fun v ↦ ?_).le.trans H
   simp only [F, G, enorm_mul, Real.enorm_of_nonneg (bracket_rpow_nonneg _ _)]
   rw [Real.rpow_add (bracket_pos v), ENNReal.ofReal_mul (bracket_rpow_nonneg _ _)]
   ac_rfl
@@ -314,7 +314,7 @@ allows arbitrary polynomial weight on the Gaussian-localized first input. -/
 theorem exists_enorm_far_cutoff_commutator_angularTerm_le {K : CollisionKernel 3}
     {s : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K) (hs : s < 1)
     (γ ℓ p a : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
-    let N (b : ℝ) (f : V → ℝ) := eLpNorm (fun v => bracket v ^ b * f v) 2 volume
+    let N (b : ℝ) (f : V → ℝ) := eLpNorm (fun v ↦ bracket v ^ b * f v) 2 volume
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ {ε : ℝ}, 0 < ε →
       ∀ {f g h : V → ℝ}, Measurable f → Measurable g → Measurable h →
       ‖∫ v : V, ∫ u in {u : V | 1 < ‖v - u‖},
@@ -328,13 +328,13 @@ theorem exists_enorm_far_cutoff_commutator_angularTerm_le {K : CollisionKernel 3
     3 (-p) (a := ρ / 8) (by positivity)
   let M (u : V) := stdMaxwellian 3 u ^ (ρ / 8)
   have hM : Continuous M :=
-    continuous_maxwellian.rpow_const (fun u => Or.inl (stdMaxwellian_pos u).ne')
+    continuous_maxwellian.rpow_const (fun u ↦ Or.inl (stdMaxwellian_pos u).ne')
   have hMfin : N 0 M ≠ ⊤ := by
     let m := (stdMaxwellianPowerSchwartz 3 (ρ / 8) (by positivity)).postcompCLM Complex.reCLM
     have hm : (m : V → ℝ) = M := by ext u; simp [m, M]
     simpa only [N, Real.rpow_zero, one_mul, hm] using (m.memLp 2 two_ne_zero volume).eLpNorm_ne_top
   let E := D * ENNReal.ofReal A * N 0 M
-  refine ⟨E, by unfold E; finiteness, fun {ε} hε {f g h} hf hg hh => ?_⟩
+  refine ⟨E, by unfold E; finiteness, fun {ε} hε {f g h} hf hg hh ↦ ?_⟩
   let I (v u : V) := ∫ σ : S, (K.angularTruncation ε).ang (⟪v - u, (σ : V)⟫ / ‖v - u‖) *
     (bracket (postVel v u σ) ^ ℓ - bracket v ^ ℓ) ∂sphereMeasure 3
   let U (v u : V) := ‖v - u‖ ^ γ * stdMaxwellian 3 u ^ ρ * f u * g v * h v * I v u
@@ -378,7 +378,7 @@ theorem exists_enorm_far_cutoff_commutator_angularTerm_le {K : CollisionKernel 3
     have hs' : MeasurableSet {u : V | 1 < ‖v - u‖} :=
       measurableSet_lt measurable_const (by fun_prop)
     refine (enorm_integral_le_lintegral_enorm _).trans ?_
-    refine (setLIntegral_mono' hs' (fun u hu => hpt v u hu)).trans ?_
+    refine (setLIntegral_mono' hs' (fun u hu ↦ hpt v u hu)).trans ?_
     refine (setLIntegral_le_lintegral _ _).trans_eq ?_
     simp_rw [mul_right_comm (D * ENNReal.ofReal A)]
     rw [lintegral_const_mul _ hF, mul_right_comm]

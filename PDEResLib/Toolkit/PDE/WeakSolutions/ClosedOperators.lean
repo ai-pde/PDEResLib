@@ -204,9 +204,9 @@ theorem mem_graph_weakLineDerivL2 {v : E} {f g : L} :
 
 /-- `f ↦ ∫ h • f` is continuous on `L²(μ)` for `h` continuous with compact support. -/
 private theorem continuous_integral_smul [IsLocallyFiniteMeasure μ] {h : E → ℝ} (hh : Continuous h)
-    (hc : HasCompactSupport h) : Continuous fun f : L => ∫ x, h x • (f : E → ℝ) x ∂μ := by
+    (hc : HasCompactSupport h) : Continuous fun f : L ↦ ∫ x, h x • (f : E → ℝ) x ∂μ := by
   have hm : MemLp h 2 μ := hh.memLp_of_hasCompactSupport hc
-  have e : (fun f : L => ∫ x, h x • (f : E → ℝ) x ∂μ) = fun f => inner ℝ (hm.toLp h) f := by
+  have e : (fun f : L ↦ ∫ x, h x • (f : E → ℝ) x ∂μ) = fun f ↦ inner ℝ (hm.toLp h) f := by
     funext f
     rw [MeasureTheory.L2.inner_def]
     refine integral_congr_ae ?_
@@ -225,9 +225,9 @@ theorem isClosed_weakLineDerivL2 [IsLocallyFiniteMeasure μ] (v : E) :
     ext p
     simp only [SetLike.mem_coe, mem_weakLineDerivGraphL2, mem_iInter, mem_setOf_eq,
       hasWeakLineDeriv_iff_integral]
-    exact ⟨fun h => h.2.2, fun h => ⟨locallyIntegrableOn_top _, locallyIntegrableOn_top _, h⟩⟩
+    exact ⟨fun h ↦ h.2.2, fun h ↦ ⟨locallyIntegrableOn_top _, locallyIntegrableOn_top _, h⟩⟩
   rw [e]
-  refine isClosed_iInter fun φ => isClosed_eq ?_ ?_
+  refine isClosed_iInter fun φ ↦ isClosed_eq ?_ ?_
   · exact (continuous_integral_smul
       ((φ.contDiff.continuous_fderiv (by simp)).clm_apply continuous_const)
       (φ.hasCompactSupport.fderiv_apply ℝ v)).comp continuous_fst
@@ -245,8 +245,8 @@ theorem ae_eq_add_intervalIntegral_of_hasWeakLineDeriv [IsLocallyFiniteMeasure �
     (h₀ : HasWeakLineDeriv μ ⊤ (q₀ : E → ℝ) v qD₀) :
     ∀ᵐ t ∂volume.restrict (Ioo a b), qD t = qD₀ + ∫ s in a..t, wD s :=
   (isClosed_weakLineDerivL2 v).ae_eq_add_intervalIntegral hw hwD he
-    (hq.mono fun _ h => mem_graph_weakLineDerivL2.2 h)
-    (hW.mono fun _ h => mem_graph_weakLineDerivL2.2 h) (mem_graph_weakLineDerivL2.2 h₀)
+    (hq.mono fun _ h ↦ mem_graph_weakLineDerivL2.2 h)
+    (hW.mono fun _ h ↦ mem_graph_weakLineDerivL2.2 h) (mem_graph_weakLineDerivL2.2 h₀)
 
 /-- **Iterated weak derivatives pass through time primitives** (`∂^α` for `|α| ≤ k`, taken along
 the successive directions `v 0, …, v (k - 1)`, e.g. coordinate vectors). If `q 0 = q₀ 0 + ∫ₐᵗ w 0`

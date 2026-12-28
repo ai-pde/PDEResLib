@@ -20,55 +20,55 @@ variable {n : ℕ}
 noncomputable def barrier (n : ℕ) (x : E n) (t : ℝ) : ℝ := ‖x‖ ^ 2 + (2 * n + 1) * t
 
 theorem laplacian_barrier (x : E n) (t : ℝ) :
-    laplacian (fun y => barrier n y t) x = 2 * n := by
+    laplacian (fun y ↦ barrier n y t) x = 2 * n := by
   unfold barrier
-  have hf : ContDiffAt ℝ 2 (fun x' : E n => 1 * ‖x'‖ ^ 2) x :=
+  have hf : ContDiffAt ℝ 2 (fun x' : E n ↦ 1 * ‖x'‖ ^ 2) x :=
     contDiffAt_const.mul (ContDiffAt.norm_sq ℝ contDiffAt_id)
-  have hg : ContDiffAt ℝ 2 (fun _ : E n => (2 * ↑n + 1) * t) x :=
+  have hg : ContDiffAt ℝ 2 (fun _ : E n ↦ (2 * ↑n + 1) * t) x :=
     contDiffAt_const
-  have h1 : (fun y : E n => ‖y‖ ^ 2 + (2 * ↑n + 1) * t) =
-    fun y => 1 * ‖y‖ ^ 2 + (2 * ↑n + 1) * t := by simp
+  have h1 : (fun y : E n ↦ ‖y‖ ^ 2 + (2 * ↑n + 1) * t) =
+    fun y ↦ 1 * ‖y‖ ^ 2 + (2 * ↑n + 1) * t := by simp
   rw [h1, laplacian_add n _ _ x hf hg, laplacian_norm_sq_smul]
   unfold laplacian div_field gradient
   simp [LinearIsometryEquiv.map_zero]
 
 theorem hasDerivAt_barrier (x : E n) (t : ℝ) :
     HasDerivAt (barrier n x) (2 * n + 1) t := by
-  show HasDerivAt (fun t' => ‖x‖ ^ 2 + (2 * ↑n + 1) * t') (2 * ↑n + 1 : ℝ) t
+  show HasDerivAt (fun t' ↦ ‖x‖ ^ 2 + (2 * ↑n + 1) * t') (2 * ↑n + 1 : ℝ) t
   have := (hasDerivAt_const t (‖x‖ ^ 2)).add
     ((hasDerivAt_id t).const_mul (2 * (n : ℝ) + 1))
   simp only [mul_one, zero_add] at this; exact this
 
 private lemma laplacian_v_eq {u : E n → ℝ → ℝ} {ε : ℝ} {x : E n} {t : ℝ}
-    (hu : ContDiffAt ℝ 2 (fun y => u y t) x) :
-    laplacian (fun y => u y t - ε * barrier n y t) x =
-    laplacian (fun y => u y t) x - 2 * ↑n * ε := by
-  have heq : (fun y : E n => u y t - ε * barrier n y t) =
-      fun y => u y t + (-(ε * barrier n y t)) := by ext y; ring
-  have hcd_barrier : ContDiffAt ℝ 2 (fun y : E n => barrier n y t) x := by
-    show ContDiffAt ℝ 2 (fun y : E n => ‖y‖ ^ 2 + (2 * ↑n + 1) * t) x
+    (hu : ContDiffAt ℝ 2 (fun y ↦ u y t) x) :
+    laplacian (fun y ↦ u y t - ε * barrier n y t) x =
+    laplacian (fun y ↦ u y t) x - 2 * ↑n * ε := by
+  have heq : (fun y : E n ↦ u y t - ε * barrier n y t) =
+      fun y ↦ u y t + (-(ε * barrier n y t)) := by ext y; ring
+  have hcd_barrier : ContDiffAt ℝ 2 (fun y : E n ↦ barrier n y t) x := by
+    show ContDiffAt ℝ 2 (fun y : E n ↦ ‖y‖ ^ 2 + (2 * ↑n + 1) * t) x
     exact (ContDiffAt.norm_sq ℝ contDiffAt_id).add contDiffAt_const
-  have hcd : ContDiffAt ℝ 2 (fun y : E n => -(ε * barrier n y t)) x :=
+  have hcd : ContDiffAt ℝ 2 (fun y : E n ↦ -(ε * barrier n y t)) x :=
     (contDiffAt_const.mul hcd_barrier).neg
-  have step1 := laplacian_add n (fun y => u y t) (fun y => -(ε * barrier n y t)) x hu hcd
+  have step1 := laplacian_add n (fun y ↦ u y t) (fun y ↦ -(ε * barrier n y t)) x hu hcd
   rw [heq, step1, laplacian_neg]
-  have h_barrier_eq : (fun y : E n => ε * barrier n y t) =
-      fun y => ε * ‖y‖ ^ 2 + ε * ((2 * ↑n + 1) * t) := by ext y; unfold barrier; ring
-  have h1 : laplacian (fun y : E n => ε * barrier n y t) x =
-      laplacian (fun y : E n => ε * ‖y‖ ^ 2) x +
-        laplacian (fun _ : E n => ε * ((2 * ↑n + 1) * t)) x := by
+  have h_barrier_eq : (fun y : E n ↦ ε * barrier n y t) =
+      fun y ↦ ε * ‖y‖ ^ 2 + ε * ((2 * ↑n + 1) * t) := by ext y; unfold barrier; ring
+  have h1 : laplacian (fun y : E n ↦ ε * barrier n y t) x =
+      laplacian (fun y : E n ↦ ε * ‖y‖ ^ 2) x +
+        laplacian (fun _ : E n ↦ ε * ((2 * ↑n + 1) * t)) x := by
     conv_lhs => rw [h_barrier_eq]
     exact laplacian_add n _ _ x
       (contDiffAt_const.mul (ContDiffAt.norm_sq ℝ contDiffAt_id)) contDiffAt_const
-  have h2 : laplacian (fun y : E n => ε * ‖y‖ ^ 2) x = 2 * ↑n * ε :=
+  have h2 : laplacian (fun y : E n ↦ ε * ‖y‖ ^ 2) x = 2 * ↑n * ε :=
     laplacian_norm_sq_smul n x
-  have h3 : laplacian (fun _ : E n => ε * ((2 * ↑n + 1) * t)) x = 0 := by
+  have h3 : laplacian (fun _ : E n ↦ ε * ((2 * ↑n + 1) * t)) x = 0 := by
     unfold laplacian div_field gradient; simp [LinearIsometryEquiv.map_zero]
   linarith
 
 private lemma contDiffAt_barrier (x : E n) (t : ℝ) :
-    ContDiffAt ℝ 2 (fun y : E n => barrier n y t) x := by
-  show ContDiffAt ℝ 2 (fun y : E n => ‖y‖ ^ 2 + (2 * ↑n + 1) * t) x
+    ContDiffAt ℝ 2 (fun y : E n ↦ barrier n y t) x := by
+  show ContDiffAt ℝ 2 (fun y : E n ↦ ‖y‖ ^ 2 + (2 * ↑n + 1) * t) x
   exact (ContDiffAt.norm_sq ℝ contDiffAt_id).add contDiffAt_const
 
 open Metric in
@@ -76,10 +76,10 @@ open Metric in
 `ℝⁿ × [0,T]`, `C²` in space and differentiable in time with `u_t = Δu` on `ℝⁿ × (0,T)`, and
 `u(·,0) ≤ M`, then `u ≤ M` on `ℝⁿ × [0,T]`. -/
 theorem le_of_bounded_heat_solution (hn : 0 < n) {T : ℝ} (hT : 0 < T) {u : E n → ℝ → ℝ}
-    (hcont : ContinuousOn (fun p : E n × ℝ => u p.1 p.2) (univ ×ˢ Icc 0 T))
+    (hcont : ContinuousOn (fun p : E n × ℝ ↦ u p.1 p.2) (univ ×ˢ Icc 0 T))
     (hbdd : ∃ B : ℝ, ∀ x t, t ∈ Icc 0 T → |u x t| ≤ B)
-    (hspace : ∀ x t, t ∈ Ioo 0 T → ContDiffAt ℝ 2 (fun y => u y t) x)
-    (htime : ∀ x t, t ∈ Ioo 0 T → HasDerivAt (u x) (laplacian (fun y => u y t) x) t)
+    (hspace : ∀ x t, t ∈ Ioo 0 T → ContDiffAt ℝ 2 (fun y ↦ u y t) x)
+    (htime : ∀ x t, t ∈ Ioo 0 T → HasDerivAt (u x) (laplacian (fun y ↦ u y t) x) t)
     {M : ℝ} (hM : ∀ y, u y 0 ≤ M) : ∀ x, ∀ t ∈ Icc 0 T, u x t ≤ M := by
   have h_open : ∀ x₀ : E n, ∀ t₀ ∈ Ioo 0 T, u x₀ t₀ ≤ M := by
     intro x₀ t₀ ht₀
@@ -106,7 +106,7 @@ theorem le_of_bounded_heat_solution (hn : 0 < n) {T : ℝ} (hT : 0 < T) {u : E n
         linarith
       nlinarith [sq_nonneg (R - 1)]
     -- Define v = u - ε * barrier
-    set v : E n → ℝ → ℝ := fun x t => u x t - ε * barrier n x t
+    set v : E n → ℝ → ℝ := fun x t ↦ u x t - ε * barrier n x t
     set Ω := ball (0 : E n) R
     have hΩ_open : IsOpen Ω := isOpen_ball
     have hΩ_bdd : Bornology.IsBounded Ω := isBounded_ball
@@ -114,28 +114,28 @@ theorem le_of_bounded_heat_solution (hn : 0 < n) {T : ℝ} (hT : 0 < T) {u : E n
     have h_cl_sub : closure (Ω ×ˢ Ioc 0 t₀) ⊆ univ ×ˢ Icc 0 T := by
       rw [closure_prod_eq, closure_Ioc ht₀.1.ne, closure_ball (0 : E n) (ne_of_gt hR_pos)]
       exact prod_mono (subset_univ _) (Icc_subset_Icc le_rfl ht₀.2.le)
-    have h_v_cont : ContinuousOn (fun p : E n × ℝ => v p.1 p.2)
+    have h_v_cont : ContinuousOn (fun p : E n × ℝ ↦ v p.1 p.2)
         (closure (Ω ×ˢ Ioc 0 t₀)) :=
       (hcont.mono h_cl_sub).sub
-        (show Continuous (fun p : E n × ℝ => ε * barrier n p.1 p.2) from by
-          show Continuous (fun p : E n × ℝ => ε * (‖p.1‖ ^ 2 + (2 * ↑n + 1) * p.2))
+        (show Continuous (fun p : E n × ℝ ↦ ε * barrier n p.1 p.2) from by
+          show Continuous (fun p : E n × ℝ ↦ ε * (‖p.1‖ ^ 2 + (2 * ↑n + 1) * p.2))
           fun_prop).continuousOn
     have h_ioc_sub : ∀ t, t ∈ Ioc 0 t₀ → t ∈ Ioo 0 T :=
-      fun t ht => ⟨ht.1, lt_of_le_of_lt ht.2 ht₀.2⟩
+      fun t ht ↦ ⟨ht.1, lt_of_le_of_lt ht.2 ht₀.2⟩
     have h_v_space : ∀ x t, (x, t) ∈ Ω ×ˢ Ioc 0 t₀ →
-        ContDiffAt ℝ 2 (fun x' => v x' t) x := fun x t ⟨_, ht⟩ =>
+        ContDiffAt ℝ 2 (fun x' ↦ v x' t) x := fun x t ⟨_, ht⟩ ↦
       (hspace x t (h_ioc_sub t ht)).sub
         (contDiffAt_const.mul (contDiffAt_barrier x t))
     have h_v_time : ∀ x t, (x, t) ∈ Ω ×ˢ Ioc 0 t₀ →
-        DifferentiableWithinAt ℝ (fun t' => v x t') (Iic t₀) t := fun x t ⟨_, ht⟩ =>
+        DifferentiableWithinAt ℝ (fun t' ↦ v x t') (Iic t₀) t := fun x t ⟨_, ht⟩ ↦
       ((htime x t (h_ioc_sub t ht)).sub
         ((hasDerivAt_barrier x t).const_mul ε)).differentiableAt.differentiableWithinAt
     have h_v_pde : ∀ x t, (x, t) ∈ Ω ×ˢ Ioc 0 t₀ →
-        derivWithin (fun t' => v x t') (Iic t₀) t ≤
-          1 * laplacian (fun x' => v x' t) x := by
+        derivWithin (fun t' ↦ v x t') (Iic t₀) t ≤
+          1 * laplacian (fun x' ↦ v x' t) x := by
       intro x t ⟨_, ht⟩
       have ht_ioo := h_ioc_sub t ht
-      have hda : HasDerivAt (v x) (laplacian (fun y => u y t) x -
+      have hda : HasDerivAt (v x) (laplacian (fun y ↦ u y t) x -
           ε * (2 * ↑n + 1)) t :=
         (htime x t ht_ioo).sub ((hasDerivAt_barrier x t).const_mul ε)
       have hudwa : UniqueDiffWithinAt ℝ (Iic t₀) t := by
@@ -143,8 +143,8 @@ theorem le_of_bounded_heat_solution (hn : 0 < n) {T : ℝ} (hT : 0 < T) {u : E n
         · exact uniqueDiffWithinAt_Iic _
         · exact uniqueDiffWithinAt_of_mem_nhds (Iic_mem_nhds hlt)
       rw [hda.hasDerivWithinAt.derivWithin hudwa, one_mul]
-      have hv_lap : laplacian (fun x' => v x' t) x =
-          laplacian (fun x' => u x' t) x - 2 * ↑n * ε :=
+      have hv_lap : laplacian (fun x' ↦ v x' t) x =
+          laplacian (fun x' ↦ u x' t) x - 2 * ↑n * ε :=
         laplacian_v_eq (hspace x t ht_ioo)
       rw [hv_lap]; linarith
     have h_max_eq := heat_equation_max_principle_of_slice_regularity hn hΩ_open hΩ_bdd
@@ -161,7 +161,7 @@ theorem le_of_bounded_heat_solution (hn : 0 < n) {T : ℝ} (hT : 0 < T) {u : E n
       · subst hs0; show u y 0 - ε * barrier n y 0 ≤ M
         have : barrier n y 0 = ‖y‖ ^ 2 := by unfold barrier; ring
         rw [this]; linarith [hM y, mul_nonneg hε.le (sq_nonneg ‖y‖)]
-      · have h_not_ball : y ∉ ball (0 : E n) R := fun hy =>
+      · have h_not_ball : y ∉ ball (0 : E n) R := fun hy ↦
           h_not_in ⟨hy, lt_of_le_of_ne h_in_cl.2.1 (Ne.symm hs0), h_in_cl.2.2⟩
         have h_norm_ge : R ≤ ‖y‖ := by
           simp only [mem_ball, dist_zero_right, not_lt] at h_not_ball; exact h_not_ball
@@ -177,7 +177,7 @@ theorem le_of_bounded_heat_solution (hn : 0 < n) {T : ℝ} (hT : 0 < T) {u : E n
             linarith
           _ ≤ M := by linarith
     have h_bdry_ne : (closure (Ω ×ˢ Ioc 0 t₀) \ (Ω ×ˢ Ioc 0 t₀)).Nonempty := by
-      refine ⟨(0, 0), ?_, fun h => lt_irrefl 0 h.2.1⟩
+      refine ⟨(0, 0), ?_, fun h ↦ lt_irrefl 0 h.2.1⟩
       rw [h_cl_eq]
       exact ⟨subset_closure (mem_ball_self hR_pos), le_rfl, ht₀.1.le⟩
     have hv_le_M : v x₀ t₀ ≤ M :=
@@ -197,37 +197,37 @@ theorem le_of_bounded_heat_solution (hn : 0 < n) {T : ℝ} (hT : 0 < T) {u : E n
   rcases eq_or_lt_of_le ht₀.2 with hT_eq | h_lt
   · -- t₀ = T: continuity argument
     rw [hT_eq]
-    have h_pair : ContinuousWithinAt (fun t => (x₀, t)) (Icc 0 T) T :=
+    have h_pair : ContinuousWithinAt (fun t ↦ (x₀, t)) (Icc 0 T) T :=
       (Continuous.prodMk_right x₀).continuousWithinAt
-    have h_slice_cont : ContinuousWithinAt (fun t => u x₀ t) (Icc 0 T) T :=
+    have h_slice_cont : ContinuousWithinAt (fun t ↦ u x₀ t) (Icc 0 T) T :=
       (hcont (x₀, T) ⟨trivial, hT.le, le_rfl⟩).comp h_pair
-        (fun t ht => ⟨trivial, ht⟩)
+        (fun t ht ↦ ⟨trivial, ht⟩)
     have hT_pos : 0 < T := hT_eq ▸ h_pos
-    have h_cont_Iio : ContinuousWithinAt (fun t => u x₀ t) (Iio T) T := by
+    have h_cont_Iio : ContinuousWithinAt (fun t ↦ u x₀ t) (Iio T) T := by
       apply h_slice_cont.mono_of_mem_nhdsWithin
       filter_upwards [inter_mem_nhdsWithin (Iio T) (Ici_mem_nhds hT_pos)]
-      exact fun t ⟨h1, h2⟩ => ⟨h2, le_of_lt h1⟩
+      exact fun t ⟨h1, h2⟩ ↦ ⟨h2, le_of_lt h1⟩
     exact le_of_tendsto h_cont_Iio (by
       filter_upwards [inter_mem_nhdsWithin (Iio T) (Ioi_mem_nhds hT_pos)]
-      exact fun t ⟨ht_lt, ht_pos⟩ => h_open x₀ t ⟨ht_pos, ht_lt⟩)
+      exact fun t ⟨ht_lt, ht_pos⟩ ↦ h_open x₀ t ⟨ht_pos, ht_lt⟩)
   · exact h_open x₀ t₀ ⟨h_pos, h_lt⟩
 
 /-- **`sup_{ℝⁿ×[0,T]} u = sup_{ℝⁿ} u(·,0)`** for bounded solutions. -/
 theorem sSup_eq_sSup_initial (hn : 0 < n) {T : ℝ} (hT : 0 < T) {u : E n → ℝ → ℝ}
-    (hcont : ContinuousOn (fun p : E n × ℝ => u p.1 p.2) (univ ×ˢ Icc 0 T))
+    (hcont : ContinuousOn (fun p : E n × ℝ ↦ u p.1 p.2) (univ ×ˢ Icc 0 T))
     (hbdd : ∃ B : ℝ, ∀ x t, t ∈ Icc 0 T → |u x t| ≤ B)
-    (hspace : ∀ x t, t ∈ Ioo 0 T → ContDiffAt ℝ 2 (fun y => u y t) x)
-    (htime : ∀ x t, t ∈ Ioo 0 T → HasDerivAt (u x) (laplacian (fun y => u y t) x) t) :
-    sSup ((fun p : E n × ℝ => u p.1 p.2) '' (univ ×ˢ Icc 0 T)) =
-      sSup (range fun y => u y 0) := by
+    (hspace : ∀ x t, t ∈ Ioo 0 T → ContDiffAt ℝ 2 (fun y ↦ u y t) x)
+    (htime : ∀ x t, t ∈ Ioo 0 T → HasDerivAt (u x) (laplacian (fun y ↦ u y t) x) t) :
+    sSup ((fun p : E n × ℝ ↦ u p.1 p.2) '' (univ ×ˢ Icc 0 T)) =
+      sSup (range fun y ↦ u y 0) := by
   obtain ⟨B, hB⟩ := hbdd
-  set S := (fun p : E n × ℝ => u p.1 p.2) '' (univ ×ˢ Icc 0 T)
-  set I := range fun y : E n => u y 0
+  set S := (fun p : E n × ℝ ↦ u p.1 p.2) '' (univ ×ˢ Icc 0 T)
+  set I := range fun y : E n ↦ u y 0
   have hI_bdd : BddAbove I :=
-    ⟨B, fun _ ⟨y, hy⟩ => hy ▸ le_of_abs_le (hB y 0 ⟨le_rfl, hT.le⟩)⟩
+    ⟨B, fun _ ⟨y, hy⟩ ↦ hy ▸ le_of_abs_le (hB y 0 ⟨le_rfl, hT.le⟩)⟩
   have hI_ne : I.Nonempty := ⟨u 0 0, 0, rfl⟩
   have hS_bdd : BddAbove S :=
-    ⟨B, fun _ ⟨⟨x, t⟩, ⟨_, ht⟩, hxt⟩ => hxt ▸ le_of_abs_le (hB x t ht)⟩
+    ⟨B, fun _ ⟨⟨x, t⟩, ⟨_, ht⟩, hxt⟩ ↦ hxt ▸ le_of_abs_le (hB x t ht)⟩
   have hS_ne : S.Nonempty :=
     ⟨u 0 0, ⟨(0, 0), ⟨trivial, left_mem_Icc.mpr hT.le⟩, rfl⟩⟩
   apply le_antisymm
@@ -235,7 +235,7 @@ theorem sSup_eq_sSup_initial (hn : 0 < n) {T : ℝ} (hT : 0 < T) {u : E n → �
     apply csSup_le hS_ne
     rintro _ ⟨⟨x, t⟩, ⟨_, ht⟩, rfl⟩
     exact le_of_bounded_heat_solution hn hT hcont ⟨B, hB⟩ hspace htime
-      (fun y => le_csSup hI_bdd ⟨y, rfl⟩) x t ht
+      (fun y ↦ le_csSup hI_bdd ⟨y, rfl⟩) x t ht
   · -- sSup I ≤ sSup S
     apply csSup_le hI_ne
     rintro _ ⟨y, rfl⟩

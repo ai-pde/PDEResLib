@@ -79,16 +79,16 @@ theorem pipeFactor_of_ne (μ : ℝ) {j i : Fin d} (h : i ≠ j) (t : ℝ) :
     pipeFactor P μ j i t = pbump μ P.φ (t - (j : ℝ) / d) := by
   simp [pipeFactor, h]
 
-/-- If `pipe P μ j` equals `∏ i, fun x : Fin d`, then `ℝ => pipeFactor P μ j i (x i)`. -/
+/-- `pipe P μ j` is the product over `i` of the functions `x ↦ pipeFactor P μ j i (x i)`. -/
 theorem pipe_eq_prod_fun (μ : ℝ) (j : Fin d) :
-    pipe P μ j = ∏ i, fun x : Fin d → ℝ => pipeFactor P μ j i (x i) := by
+    pipe P μ j = ∏ i, fun x : Fin d → ℝ ↦ pipeFactor P μ j i (x i) := by
   funext x; simp [pipe, Finset.prod_apply]
 
 /-- `ConvexIntegration.pipe P μ j` is periodic. -/
 theorem IsPeriodic.pipe (μ : ℝ) (j : Fin d) : IsPeriodic (ConvexIntegration.pipe P μ j) := by
   intro m x
   unfold ConvexIntegration.pipe
-  refine Finset.prod_congr rfl fun i _ => ?_
+  refine Finset.prod_congr rfl fun i _ ↦ ?_
   simp only [Pi.add_apply, latticePt_apply]
   have := (pipeFactor_periodic P μ j i).int_mul (m i)
   simpa using this (x i)
@@ -96,7 +96,7 @@ theorem IsPeriodic.pipe (μ : ℝ) (j : Fin d) : IsPeriodic (ConvexIntegration.p
 /-- If `2 ≤ μ`, then `pipe P μ j` is smooth. -/
 theorem contDiff_pipe (hμ : 2 ≤ μ) (j : Fin d) : ContDiff ℝ ∞ (pipe P μ j) := by
   rw [pipe_eq_prod_fun]
-  exact contDiff_prod' fun i _ => (pipeFactor_contDiff P hμ j i).comp (contDiff_apply ℝ (fun _ => ℝ) i)
+  exact contDiff_prod' fun i _ ↦ (pipeFactor_contDiff P hμ j i).comp (contDiff_apply ℝ (fun _ ↦ ℝ) i)
 
 /-- If `2 ≤ μ`, then `pipe P μ j` is continuous. -/
 theorem continuous_pipe (hμ : 2 ≤ μ) (j : Fin d) : Continuous (pipe P μ j) :=
@@ -106,7 +106,7 @@ theorem continuous_pipe (hμ : 2 ≤ μ) (j : Fin d) : Continuous (pipe P μ j) 
 theorem pipe_add_smul_unitVec (μ : ℝ) (j : Fin d) (x : Fin d → ℝ) (s : ℝ) :
     pipe P μ j (x + s • unitVec j) = pipe P μ j x := by
   unfold pipe
-  refine Finset.prod_congr rfl fun i _ => ?_
+  refine Finset.prod_congr rfl fun i _ ↦ ?_
   by_cases hij : i = j
   · subst hij; simp [pipeFactor_self]
   · simp [hij]
@@ -118,7 +118,7 @@ theorem IsPeriodic.mikadoDensity (a μ : ℝ) (j : Fin d) :
 
 /-- `ConvexIntegration.mikadoField P b μ j` is periodic. -/
 theorem IsPeriodic.mikadoField (b μ : ℝ) (j : Fin d) :
-    IsPeriodic (ConvexIntegration.mikadoField P b μ j) := fun m x => by
+    IsPeriodic (ConvexIntegration.mikadoField P b μ j) := fun m x ↦ by
   simp only [ConvexIntegration.mikadoField]
   rw [(IsPeriodic.pipe P μ j) m x]
 
@@ -141,13 +141,13 @@ the partial derivative of `g` in direction `j` vanishes. -/
 theorem pd_eq_zero_of_add_smul_unitVec {g : (Fin d → ℝ) → ℝ} (hg : Differentiable ℝ g) (j : Fin d)
     (h : ∀ (x : Fin d → ℝ) (s : ℝ), g (x + s • unitVec j) = g x) : pd j g = 0 := by
   funext x
-  have hline : HasDerivAt (fun s : ℝ => x + s • unitVec j) (unitVec j) 0 := by
+  have hline : HasDerivAt (fun s : ℝ ↦ x + s • unitVec j) (unitVec j) 0 := by
     simpa using ((hasDerivAt_id (0 : ℝ)).smul_const (unitVec j)).const_add x
-  have h1 : HasDerivAt (fun s : ℝ => g (x + s • unitVec j)) (fderiv ℝ g x (unitVec j)) 0 := by
+  have h1 : HasDerivAt (fun s : ℝ ↦ g (x + s • unitVec j)) (fderiv ℝ g x (unitVec j)) 0 := by
     have := (hg (x + (0 : ℝ) • unitVec j)).hasFDerivAt.comp_hasDerivAt 0 hline
     simpa [Function.comp_def] using this
-  have h2 : HasDerivAt (fun s : ℝ => g (x + s • unitVec j)) 0 0 := by
-    have : (fun s : ℝ => g (x + s • unitVec j)) = fun _ => g x := funext fun s => h x s
+  have h2 : HasDerivAt (fun s : ℝ ↦ g (x + s • unitVec j)) 0 0 := by
+    have : (fun s : ℝ ↦ g (x + s • unitVec j)) = fun _ ↦ g x := funext fun s ↦ h x s
     rw [this]; exact hasDerivAt_const _ _
   have := h1.unique h2
   simpa [pd] using this
@@ -161,11 +161,11 @@ theorem pd_pipe_self (hμ : 2 ≤ μ) (j : Fin d) : pd j (pipe P μ j) = 0 :=
   pd_eq_zero_of_add_smul_unitVec ((contDiff_pipe P hμ j).differentiable (by simp)) j
     (pipe_add_smul_unitVec P μ j)
 
-/-- If `2 ≤ μ`, then the partial derivative of `fun x => pipe P μ j x ^ 2` in direction `j`
+/-- If `2 ≤ μ`, then the partial derivative of `fun x ↦ pipe P μ j x ^ 2` in direction `j`
 vanishes. -/
-theorem pd_pipe_sq_self (hμ : 2 ≤ μ) (j : Fin d) : pd j (fun x => pipe P μ j x ^ 2) = 0 :=
+theorem pd_pipe_sq_self (hμ : 2 ≤ μ) (j : Fin d) : pd j (fun x ↦ pipe P μ j x ^ 2) = 0 :=
   pd_eq_zero_of_add_smul_unitVec (((contDiff_pipe P hμ j).pow 2).differentiable (by simp)) j
-    (fun x s => by simp [pipe_add_smul_unitVec])
+    (fun x s ↦ by simp [pipe_add_smul_unitVec])
 
 /-- The `i`-th component of `c · pipe · eⱼ`. -/
 theorem smul_unitVec_apply (c : ℝ) (j i : Fin d) :
@@ -175,32 +175,32 @@ theorem smul_unitVec_apply (c : ℝ) (j i : Fin d) :
 /-- A field of the form `g eⱼ` with `g` independent of `xⱼ` is divergence-free. -/
 theorem div_smul_unitVec_eq_zero {g : (Fin d → ℝ) → ℝ} (hg : Differentiable ℝ g) (j : Fin d)
     (h : ∀ (x : Fin d → ℝ) (s : ℝ), g (x + s • unitVec j) = g x) :
-    div (fun x => g x • unitVec j) = 0 := by
+    div (fun x ↦ g x • unitVec j) = 0 := by
   funext x
   unfold div
-  refine Finset.sum_eq_zero fun i _ => ?_
+  refine Finset.sum_eq_zero fun i _ ↦ ?_
   by_cases hij : i = j
   · subst hij
-    have : (fun y => (g y • unitVec i) i) = g := by funext y; simp
+    have : (fun y ↦ (g y • unitVec i) i) = g := by funext y; simp
     rw [this, pd_eq_zero_of_add_smul_unitVec hg i h]; rfl
-  · have : (fun y => (g y • unitVec j) i) = fun _ => 0 := by funext y; simp [hij]
+  · have : (fun y ↦ (g y • unitVec j) i) = fun _ ↦ 0 := by funext y; simp [hij]
     rw [this, pd_const]; rfl
 
 /-- `div W^j_μ = 0`. -/
 theorem div_mikadoField (hμ : 2 ≤ μ) (b : ℝ) (j : Fin d) : div (mikadoField P b μ j) = 0 :=
   div_smul_unitVec_eq_zero (((contDiff_pipe P hμ j).const_smul (μ ^ b)).differentiable (by simp)) j
-    (fun x s => by simp [pipe_add_smul_unitVec])
+    (fun x s ↦ by simp [pipe_add_smul_unitVec])
 
 /-- `div (Θ^j_μ W^j_μ) = 0`. -/
 theorem div_density_smul_field (hμ : 2 ≤ μ) (a b : ℝ) (j : Fin d) :
-    div (fun x => mikadoDensity P a μ j x • mikadoField P b μ j x) = 0 := by
-  have : (fun x => mikadoDensity P a μ j x • mikadoField P b μ j x)
-      = fun x => (μ ^ a * μ ^ b * pipe P μ j x ^ 2) • unitVec j := by
+    div (fun x ↦ mikadoDensity P a μ j x • mikadoField P b μ j x) = 0 := by
+  have : (fun x ↦ mikadoDensity P a μ j x • mikadoField P b μ j x)
+      = fun x ↦ (μ ^ a * μ ^ b * pipe P μ j x ^ 2) • unitVec j := by
     funext x; simp only [mikadoDensity, mikadoField, smul_smul]; ring_nf
   rw [this]
   exact div_smul_unitVec_eq_zero
     ((((contDiff_pipe P hμ j).pow 2).const_smul (μ ^ a * μ ^ b)).differentiable (by simp)) j
-    (fun x s => by simp [pipe_add_smul_unitVec])
+    (fun x s ↦ by simp [pipe_add_smul_unitVec])
 
 end divergence
 
@@ -276,7 +276,7 @@ theorem pipe_mul_pipe_eq_zero (hd : 3 ≤ d) (hμ : 2 * d < μ) {j k : Fin d} (h
   obtain ⟨i, hij, hik⟩ : ∃ i : Fin d, i ≠ j ∧ i ≠ k := by
     by_contra hcon
     push Not at hcon
-    have hsub : (Finset.univ : Finset (Fin d)) ⊆ {j, k} := fun i _ => by
+    have hsub : (Finset.univ : Finset (Fin d)) ⊆ {j, k} := fun i _ ↦ by
       by_cases h1 : i = j
       · simp [h1]
       · simp [hcon i h1]

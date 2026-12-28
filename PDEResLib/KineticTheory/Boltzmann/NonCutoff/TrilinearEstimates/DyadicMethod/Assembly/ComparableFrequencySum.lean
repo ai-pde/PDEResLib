@@ -30,7 +30,7 @@ theorem exists_tsum_enorm_comparable_collision_sq_le
           let G := χ.schwartzBlockOp j g
           let H := ∑ k ∈ S j, χ.schwartzBlockOp k h
           let T := ∑ k ∈ U j, χ.schwartzBlockOp k f
-          ‖signedWeakCollision K φ (fun v => (G v).re) (fun v => (H v).re) T‖ₑ) ^ 2 ≤
+          ‖signedWeakCollision K φ (fun v ↦ (G v).re) (fun v ↦ (H v).re) T‖ₑ) ^ 2 ≤
           C * (B * eLpNorm g q volume) ^ 2 *
             (‖(PDEResLib.BesselPotentialSpace.ofSchwartz h :
               PDEResLib.BesselPotentialSpace (Vel 3) ℂ a 2)‖ₑ ^ 2 *
@@ -51,7 +51,7 @@ theorem exists_tsum_enorm_comparable_collision_sq_le
     rw [← weight_add, hab, weight, mul_comm (2 * s),
       Real.rpow_natCast_mul (by norm_num : 0 ≤ (2 : ℝ))]
   have hterm (j : ℕ) :
-      ‖signedWeakCollision K φ (fun v => (G j v).re) (fun v => (H j v).re) (T j)‖ₑ ≤
+      ‖signedWeakCollision K φ (fun v ↦ (G j v).re) (fun v ↦ (H j v).re) (T j)‖ₑ ≤
         M * (X j * Y j) := by
     have hS' (k : ℕ) (hk : k ∈ S j) : k < j + 5 ∧ j < k + 5 := by
       have hh := Finset.mem_Icc.1 (hS j hk)
@@ -96,7 +96,7 @@ theorem exists_tsum_enorm_lowHigh_collision_sq_le
           let G := χ.schwartzLowOp (J j) g
           let H := χ.schwartzBlockOp j h
           let T := separatedOutputOp χ j f
-          ‖signedWeakCollision K φ (fun v => (G v).re) (fun v => (H v).re) T‖ₑ
+          ‖signedWeakCollision K φ (fun v ↦ (G v).re) (fun v ↦ (H v).re) T‖ₑ
           else 0) ^ 2 ≤
           C * (B * eLpNorm g q volume) ^ 2 *
             (‖(PDEResLib.BesselPotentialSpace.ofSchwartz h :
@@ -127,7 +127,7 @@ theorem exists_tsum_enorm_lowHigh_collision_sq_le
     rw [← weight_add, hab, weight, mul_comm (2 * s),
       Real.rpow_natCast_mul (by norm_num : 0 ≤ (2 : ℝ))]
   have hterm (j : ℕ) : (if J j + 5 ≤ j then
-        ‖signedWeakCollision K φ (fun v => (G j v).re) (fun v => (H j v).re) (T j)‖ₑ
+        ‖signedWeakCollision K φ (fun v ↦ (G j v).re) (fun v ↦ (H j v).re) (T j)‖ₑ
         else 0) ≤ M * (X j * Y j) := by
     split_ifs with hgap
     · have hh := hblock.1 hgap g h f hf

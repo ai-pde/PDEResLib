@@ -40,13 +40,13 @@ theorem surfaceArea_frontier_lt_top {s : Set E} (hs : IsOpen s)
 private lemma divergence_transport {O : Set E} (hO : IsOpen O) {F : E → E}
     (hF : ContDiffOn ℝ 1 F O) {x : E} (hx : x ∈ O) :
     GeneralizedDivergenceStandalone.div
-        (fun y => E_to_EN2 (F (E_to_EN2.symm y))) (E_to_EN2 x) =
+        (fun y ↦ E_to_EN2 (F (E_to_EN2.symm y))) (E_to_EN2 x) =
       div_field F x := by
   have hFdiff : DifferentiableAt ℝ F x :=
     (hF.contDiffAt (hO.mem_nhds hx)).differentiableAt one_ne_zero
   let FEN : GeneralizedDivergenceStandalone.EN 2 →
       GeneralizedDivergenceStandalone.EN 2 :=
-    fun y => E_to_EN2 (F (E_to_EN2.symm y))
+    fun y ↦ E_to_EN2 (F (E_to_EN2.symm y))
   have hderiv : fderiv ℝ FEN (E_to_EN2 x) =
       (E_to_EN2 : E →L[ℝ] GeneralizedDivergenceStandalone.EN 2).comp
         ((fderiv ℝ F x).comp
@@ -57,16 +57,16 @@ private lemma divergence_transport {O : Set E} (hO : IsOpen O) {F : E → E}
     rw [fderiv_comp (x := E_to_EN2 x) E_to_EN2.differentiableAt
       (hFdiff'.comp (E_to_EN2 x) E_to_EN2.symm.differentiableAt)]
     rw [fderiv_comp (x := E_to_EN2 x) hFdiff' E_to_EN2.symm.differentiableAt]
-    have he : fderiv ℝ (fun y : E => E_to_EN2 y) (F (E_to_EN2.symm (E_to_EN2 x))) =
+    have he : fderiv ℝ (fun y : E ↦ E_to_EN2 y) (F (E_to_EN2.symm (E_to_EN2 x))) =
         (E_to_EN2 : E →L[ℝ] GeneralizedDivergenceStandalone.EN 2) :=
       ContinuousLinearEquiv.fderiv E_to_EN2.toContinuousLinearEquiv
     have he_symm : fderiv ℝ
-        (fun y : GeneralizedDivergenceStandalone.EN 2 => E_to_EN2.symm y) (E_to_EN2 x) =
+        (fun y : GeneralizedDivergenceStandalone.EN 2 ↦ E_to_EN2.symm y) (E_to_EN2 x) =
         (E_to_EN2.symm : GeneralizedDivergenceStandalone.EN 2 →L[ℝ] E) :=
       ContinuousLinearEquiv.fderiv E_to_EN2.symm.toContinuousLinearEquiv
-    change (fderiv ℝ (fun y : E => E_to_EN2 y) (F (E_to_EN2.symm (E_to_EN2 x)))).comp
+    change (fderiv ℝ (fun y : E ↦ E_to_EN2 y) (F (E_to_EN2.symm (E_to_EN2 x)))).comp
         ((fderiv ℝ F (E_to_EN2.symm (E_to_EN2 x))).comp
-          (fderiv ℝ (fun y : GeneralizedDivergenceStandalone.EN 2 => E_to_EN2.symm y)
+          (fderiv ℝ (fun y : GeneralizedDivergenceStandalone.EN 2 ↦ E_to_EN2.symm y)
             (E_to_EN2 x))) =
       (E_to_EN2 : E →L[ℝ] GeneralizedDivergenceStandalone.EN 2).comp
         ((fderiv ℝ F x).comp
@@ -108,10 +108,10 @@ theorem divergence_theorem_vector_field {s : Set E} (hs : IsOpen s)
   let OEN : Set (GeneralizedDivergenceStandalone.EN 2) := E_to_EN2 '' O
   let FEN : GeneralizedDivergenceStandalone.EN 2 →
       GeneralizedDivergenceStandalone.EN 2 :=
-    fun y => E_to_EN2 (F (E_to_EN2.symm y))
+    fun y ↦ E_to_EN2 (F (E_to_EN2.symm y))
   let nEN : GeneralizedDivergenceStandalone.EN 2 →
       GeneralizedDivergenceStandalone.EN 2 :=
-    fun y => E_to_EN2 (n (E_to_EN2.symm y))
+    fun y ↦ E_to_EN2 (n (E_to_EN2.symm y))
   have hsEN : IsOpen sEN := isOpen_image hs
   have hOEN : IsOpen OEN := isOpen_image hO
   have hbEN : Bornology.IsBounded sEN := by
@@ -148,11 +148,11 @@ theorem divergence_theorem_vector_field {s : Set E} (hs : IsOpen s)
     calc
       ∫ x in s, div_field F x =
           ∫ x in s, GeneralizedDivergenceStandalone.div FEN (E_to_EN2 x) := by
-        exact setIntegral_congr_fun hs.measurableSet fun x hx =>
+        exact setIntegral_congr_fun hs.measurableSet fun x hx ↦
           (divergence_transport hO hF (hsO (subset_closure hx))).symm
       _ = ∫ y in sEN, GeneralizedDivergenceStandalone.div FEN y := by
         have h := E_to_EN2.measurePreserving.setIntegral_preimage_emb h_embed
-          (fun y => GeneralizedDivergenceStandalone.div FEN y) sEN
+          (fun y ↦ GeneralizedDivergenceStandalone.div FEN y) sEN
         simpa [hpre_s] using h
   have h_surface_preserving : MeasurePreserving E_to_EN2 surfaceArea
       (μHE[2] : Measure (GeneralizedDivergenceStandalone.EN 2)) := by
@@ -169,10 +169,10 @@ theorem divergence_theorem_vector_field {s : Set E} (hs : IsOpen s)
       ∫ x in frontier s, ⟪F x, n x⟫_ℝ ∂surfaceArea =
         ∫ y in frontier sEN, ⟪FEN y, nEN y⟫_ℝ ∂μHE[2] := by
     have h := h_surface_preserving.setIntegral_preimage_emb h_embed
-      (fun y => ⟪FEN y, nEN y⟫_ℝ) (frontier sEN)
+      (fun y ↦ ⟪FEN y, nEN y⟫_ℝ) (frontier sEN)
     rw [hpre_frontier] at h
-    have h_integrand : (fun x : E => ⟪FEN (E_to_EN2 x), nEN (E_to_EN2 x)⟫_ℝ) =
-        fun x => ⟪F x, n x⟫_ℝ := by
+    have h_integrand : (fun x : E ↦ ⟪FEN (E_to_EN2 x), nEN (E_to_EN2 x)⟫_ℝ) =
+        fun x ↦ ⟪F x, n x⟫_ℝ := by
       funext x
       simp [FEN, nEN, E_to_EN2.inner_map_map]
     rw [h_integrand] at h

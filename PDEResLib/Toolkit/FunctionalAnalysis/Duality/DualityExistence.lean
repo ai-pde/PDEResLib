@@ -47,13 +47,13 @@ with `u ∘ A = ℓ` and `‖u x‖ ≤ p x` for all `x`. -/
 theorem exists_dual_comp_eq_of_norm_le_seminorm (A : V →ₗ[𝕜] E) (ℓ : V →ₗ[𝕜] 𝕜)
     (p : Seminorm 𝕜 E) (h : ∀ φ, ‖ℓ φ‖ ≤ p (A φ)) :
     ∃ u : Module.Dual 𝕜 E, u ∘ₗ A = ℓ ∧ ∀ x, ‖u x‖ ≤ p x := by
-  have hker : LinearMap.ker A ≤ LinearMap.ker ℓ := fun φ hφ => by
+  have hker : LinearMap.ker A ≤ LinearMap.ker ℓ := fun φ hφ ↦ by
     have := h φ
     rw [LinearMap.mem_ker.mp hφ, map_zero] at this
     exact LinearMap.mem_ker.mpr (norm_le_zero_iff.mp this)
   let f : Module.Dual 𝕜 (LinearMap.range A) :=
     ((LinearMap.ker A).liftQ ℓ hker) ∘ₗ A.quotKerEquivRange.symm.toLinearMap
-  have hf : ∀ φ, f ⟨A φ, LinearMap.mem_range_self A φ⟩ = ℓ φ := fun φ => by
+  have hf : ∀ φ, f ⟨A φ, LinearMap.mem_range_self A φ⟩ = ℓ φ := fun φ ↦ by
     have : A.quotKerEquivRange.symm ⟨A φ, LinearMap.mem_range_self A φ⟩ =
         Submodule.Quotient.mk φ := by
       rw [LinearEquiv.symm_apply_eq]; rfl
@@ -62,7 +62,7 @@ theorem exists_dual_comp_eq_of_norm_le_seminorm (A : V →ₗ[𝕜] E) (ℓ : V 
     rintro ⟨_, φ, rfl⟩
     rw [hf]; exact h φ
   obtain ⟨u, hu, hup⟩ := Module.Dual.exists_extension_of_le_seminorm _ f hfp
-  refine ⟨u, LinearMap.ext fun φ => ?_, hup⟩
+  refine ⟨u, LinearMap.ext fun φ ↦ ?_, hup⟩
   rw [LinearMap.comp_apply, ← hf φ]
   exact hu ⟨A φ, LinearMap.mem_range_self A φ⟩
 
@@ -79,12 +79,12 @@ theorem exists_strongDual_comp_eq_of_norm_le (A : V →ₗ[𝕜] E) (ℓ : V →
     (hC : 0 ≤ C) (h : ∀ φ, ‖ℓ φ‖ ≤ C * ‖A φ‖) :
     ∃ u : StrongDual 𝕜 E, (∀ φ, u (A φ) = ℓ φ) ∧ ‖u‖ ≤ C := by
   let p : Seminorm 𝕜 E := C.toNNReal • normSeminorm 𝕜 E
-  have hp : ∀ x, p x = C * ‖x‖ := fun x => by
+  have hp : ∀ x, p x = C * ‖x‖ := fun x ↦ by
     change (C.toNNReal : ℝ) * ‖x‖ = C * ‖x‖
     rw [Real.coe_toNNReal _ hC]
   obtain ⟨u, hu, hup⟩ := exists_dual_comp_eq_of_norm_le_seminorm A ℓ p
-    (fun φ => (h φ).trans_eq (hp _).symm)
-  refine ⟨LinearMap.mkContinuous u C fun x => (hup x).trans_eq (hp x), fun φ => ?_,
+    (fun φ ↦ (h φ).trans_eq (hp _).symm)
+  refine ⟨LinearMap.mkContinuous u C fun x ↦ (hup x).trans_eq (hp x), fun φ ↦ ?_,
     LinearMap.mkContinuous_norm_le _ hC _⟩
   simpa using LinearMap.congr_fun hu φ
 
@@ -101,8 +101,8 @@ theorem exists_inner_eq_of_norm_le (A : V →ₗ[ℝ] H) (ℓ : V →ₗ[ℝ] �
     (h : ∀ φ, |ℓ φ| ≤ C * ‖A φ‖) :
     ∃ u : H, (∀ φ, ⟪u, A φ⟫_ℝ = ℓ φ) ∧ ‖u‖ ≤ C := by
   obtain ⟨w, hw, hwC⟩ := exists_strongDual_comp_eq_of_norm_le A ℓ hC
-    (fun φ => by simpa [Real.norm_eq_abs] using h φ)
-  refine ⟨(InnerProductSpace.toDual ℝ H).symm w, fun φ => ?_, ?_⟩
+    (fun φ ↦ by simpa [Real.norm_eq_abs] using h φ)
+  refine ⟨(InnerProductSpace.toDual ℝ H).symm w, fun φ ↦ ?_, ?_⟩
   · rw [InnerProductSpace.toDual_symm_apply, hw]
   · rwa [LinearIsometryEquiv.norm_map]
 
@@ -113,9 +113,9 @@ theorem exists_apply_eq_of_norm_le (a : V →ₗ[ℝ] StrongDual ℝ H) (ℓ : V
     (hC : 0 ≤ C) (h : ∀ φ, |ℓ φ| ≤ C * ‖a φ‖) :
     ∃ u : H, (∀ φ, a φ u = ℓ φ) ∧ ‖u‖ ≤ C := by
   let A : V →ₗ[ℝ] H := (InnerProductSpace.toDual ℝ H).symm.toLinearEquiv.toLinearMap ∘ₗ a
-  obtain ⟨u, hu, huC⟩ := exists_inner_eq_of_norm_le A ℓ hC (fun φ => by
+  obtain ⟨u, hu, huC⟩ := exists_inner_eq_of_norm_le A ℓ hC (fun φ ↦ by
     simpa [A, LinearIsometryEquiv.norm_map] using h φ)
-  refine ⟨u, fun φ => ?_, huC⟩
+  refine ⟨u, fun φ ↦ ?_, huC⟩
   rw [← hu φ, real_inner_comm]
   simp [A, InnerProductSpace.toDual_symm_apply]
 
@@ -127,7 +127,7 @@ theorem exists_apply_eq_of_coercive (a : V →ₗ[ℝ] StrongDual ℝ H) (j : V 
     (hj : ∀ φ, ‖j φ‖ ≤ K * q φ) (hcoer : ∀ φ, α * q φ ^ 2 ≤ a φ (j φ))
     (hℓ : ∀ φ, |ℓ φ| ≤ M * q φ) :
     ∃ u : H, (∀ φ, a φ u = ℓ φ) ∧ ‖u‖ ≤ M * K / α := by
-  refine exists_apply_eq_of_norm_le a ℓ (by positivity) fun φ => ?_
+  refine exists_apply_eq_of_norm_le a ℓ (by positivity) fun φ ↦ ?_
   -- `α q² ≤ a φ (j φ) ≤ ‖a φ‖ K q`, hence `q ≤ (K/α) ‖a φ‖` (also when `q φ ≤ 0`).
   have hq : q φ ≤ K / α * ‖a φ‖ := by
     rcases le_or_gt (q φ) 0 with hq0 | hq0
@@ -147,7 +147,7 @@ omit [CompleteSpace H] in
 duality solution is unique. -/
 theorem eq_of_apply_eq (a : V →ₗ[ℝ] StrongDual ℝ H) (hsep : ∀ w : H, (∀ φ, a φ w = 0) → w = 0)
     {u₁ u₂ : H} (h : ∀ φ, a φ u₁ = a φ u₂) : u₁ = u₂ :=
-  sub_eq_zero.mp (hsep _ fun φ => by rw [map_sub, h, sub_self])
+  sub_eq_zero.mp (hsep _ fun φ ↦ by rw [map_sub, h, sub_self])
 
 end Hilbert
 

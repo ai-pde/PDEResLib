@@ -95,13 +95,13 @@ theorem enorm_setAverage_sub_setAverage_rpow_le_fracDiffENorm {Ω A B : Set E}
   have he : 0 ≤ e := by positivity
   have hstep : ∀ w ∈ B, ‖(⨍ z in A, g z ∂μ) - g w‖ₑ ^ p.toReal ≤
       (μ A)⁻¹ * ENNReal.ofReal D ^ e *
-        ∫⁻ z in Ω, ‖g w - g z‖ₑ ^ p.toReal / ‖w - z‖ₑ ^ e ∂μ := fun w hw => by
+        ∫⁻ z in Ω, ‖g w - g z‖ₑ ^ p.toReal / ‖w - z‖ₑ ^ e ∂μ := fun w hw ↦ by
     rw [enorm_sub_rev]
     refine (enorm_const_sub_setAverage_rpow_le hA0 hAt hgA hp hp' (g w)).trans ?_
     rw [mul_assoc]
     gcongr
     rw [← lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg he ENNReal.ofReal_ne_top)]
-    exact (setLIntegral_mono' hA fun z hz =>
+    exact (setLIntegral_mono' hA fun z hz ↦
       enorm_sub_rpow_le_mul_div_of_norm_le g hq he
         (by rw [norm_sub_rev]; exact hD z hz w hw)).trans (lintegral_mono_set hAΩ)
   calc _ ≤ (μ B)⁻¹ * ∫⁻ w in B, ‖(⨍ z in A, g z ∂μ) - g w‖ₑ ^ p.toReal ∂μ :=
@@ -153,7 +153,7 @@ theorem enorm_setAverage_sub_setAverage_le_fracDiffENorm {Ω A B : Set E}
   have hc0 : c * ENNReal.ofReal (ρ ^ finrank ℝ E) ≠ 0 :=
     mul_ne_zero hc (ENNReal.ofReal_pos.2 hρn).ne'
   have hinv : ∀ X : ℝ≥0∞, c * ENNReal.ofReal (ρ ^ finrank ℝ E) ≤ X →
-      X⁻¹ ≤ c⁻¹ * ENNReal.ofReal (ρ ^ (-n)) := fun X hX => by
+      X⁻¹ ≤ c⁻¹ * ENNReal.ofReal (ρ ^ (-n)) := fun X hX ↦ by
     refine (ENNReal.inv_le_inv.2 hX).trans_eq ?_
     rw [ENNReal.mul_inv (Or.inr ENNReal.ofReal_ne_top) (Or.inr (ENNReal.ofReal_pos.2 hρn).ne'),
       ← ENNReal.ofReal_inv_of_pos hρn, Real.rpow_neg hρ.le, Real.rpow_natCast]
@@ -209,9 +209,9 @@ theorem exists_enorm_setAverage_finiteCone_sub_le (hp : 1 ≤ p) (hp' : p ≠ �
     ENNReal.rpow_ne_top_of_nonneg (inv_nonneg.2 hq.le) (ENNReal.mul_ne_top (ENNReal.mul_ne_top
       (ENNReal.inv_ne_top.2 hc) (ENNReal.inv_ne_top.2 hc))
         (ENNReal.rpow_ne_top_of_nonneg he ENNReal.ofReal_ne_top)),
-    fun U g hg x y d d' ρ ρ₁ ρ₂ hd hd' hρ hρ₁ hρ₁' hρ₂ hρ₂' hxy hK₁ hK₂ => ?_⟩
+    fun U g hg x y d d' ρ ρ₁ ρ₂ hd hd' hρ hρ₁ hρ₁' hρ₂ hρ₂' hxy hK₁ hK₂ ↦ ?_⟩
   have hvol : ∀ (z w : E) (r : ℝ), ρ / 2 ≤ r →
-      c * ENNReal.ofReal (ρ ^ finrank ℝ E) ≤ μ (finiteCone z w r θ) := fun z w r hr => by
+      c * ENNReal.ofReal (ρ ^ finrank ℝ E) ≤ μ (finiteCone z w r θ) := fun z w r hr ↦ by
     calc c * ENNReal.ofReal (ρ ^ finrank ℝ E)
         = ENNReal.ofReal ((ρ / 2 / 2 * θ) ^ finrank ℝ E) * μ (ball 0 1) := by
           rw [mul_right_comm, ← ENNReal.ofReal_mul (by positivity), ← mul_pow,
@@ -223,7 +223,7 @@ theorem exists_enorm_setAverage_finiteCone_sub_le (hp : 1 ≤ p) (hp' : p ≠ �
     (measure_finiteCone_ne_top _ _ _ _) (measure_finiteCone_ne_top _ _ _ _)
     (hg.integrableOn_of_subset hp hK₁ (measure_finiteCone_ne_top _ _ _ _))
     (hg.integrableOn_of_subset hp hK₂ (measure_finiteCone_ne_top _ _ _ _)) hp hp' hτ hc hρ
-    (by positivity) (hvol _ _ _ hρ₁) (hvol _ _ _ hρ₂) fun a ha b hb => ?_
+    (by positivity) (hvol _ _ _ hρ₁) (hvol _ _ _ hρ₂) fun a ha b hb ↦ ?_
   have h₁ := norm_sub_le_of_mem_finiteCone hd hθ hρ₁' ha
   have h₂ := norm_sub_le_of_mem_finiteCone hd' hθ hρ₂' hb
   calc ‖a - b‖ ≤ ‖a - x‖ + ‖x - y‖ + ‖b - y‖ := by
@@ -247,7 +247,7 @@ private theorem exists_hasBallTranslationEstimate_fracDiffENorm (hp : 1 ≤ p) (
     (ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hq.le ENNReal.ofNat_ne_top)
       (ENNReal.rpow_ne_top_of_nonneg he ENNReal.ofReal_ne_top))
     (ENNReal.inv_ne_top.2 (measure_ball_pos μ _ one_pos).ne')),
-    fun U g hg => hasBallTranslationEstimate_fracDiffENorm hp hp' he hg⟩
+    fun U g hg ↦ hasBallTranslationEstimate_fracDiffENorm hp hp' he hg⟩
 
 /-- **Cone averages at almost every point**: for `1 ≤ p < ∞`, `τ p > n`, `α = τ - n/p` and
 `θ > 0` there is `C < ∞` such that for every `g ∈ Lᵖ(U)`, for a.e. `x ∈ U`, every unit axis `d` and
@@ -264,7 +264,7 @@ theorem exists_ae_edist_setAverage_finiteCone_le (hp : 1 ≤ p) (hp' : p ≠ ∞
   obtain ⟨K, hK, hT⟩ :=
     exists_hasBallTranslationEstimate_fracDiffENorm (μ := μ) (G := G) hp hp' hτn
       (8 * (3 + 2 * θ) / θ)
-  refine ⟨C * K, ENNReal.mul_ne_top hC hK, fun U g hg => ?_⟩
+  refine ⟨C * K, ENNReal.mul_ne_top hC hK, fun U g hg ↦ ?_⟩
   filter_upwards [hmain U g _ hg (hT U g hg.aestronglyMeasurable)] with x hx hxU d ρ hd hρ hKU
   exact (hx hxU d ρ hd hρ hKU).trans_eq (by ring)
 
@@ -309,9 +309,9 @@ theorem exists_null_enorm_sub_le_of_coneConditionOn (hp : 1 ≤ p) (hp' : p ≠ 
   obtain ⟨K, hK, hT⟩ :=
     exists_hasBallTranslationEstimate_fracDiffENorm (μ := μ) (G := G) hp hp' hτn
       (8 * (3 + 2 * θ) / θ)
-  refine ⟨C * K, ENNReal.mul_ne_top hC hK, fun U A g hAU hc hg => ?_⟩
+  refine ⟨C * K, ENNReal.mul_ne_top hC hK, fun U A g hAU hc hg ↦ ?_⟩
   obtain ⟨N, hN, hNb⟩ := hmain U A g _ hAU hc hg (hT U g hg.aestronglyMeasurable)
-  exact ⟨N, hN, fun x hx y hy hxy => (hNb x hx y hy hxy).trans_eq (by ring)⟩
+  exact ⟨N, hN, fun x hx y hy hxy ↦ (hNb x hx y hy hxy).trans_eq (by ring)⟩
 
 /-- **The fractional Morrey embedding under the cone condition, relative form.** Let
 `1 ≤ p < ∞`, `τ p > n`, `α = τ - n/p`, `h, θ > 0`. There is `C < ∞`, depending only on
@@ -346,7 +346,7 @@ theorem exists_fracDiffENorm_top_le_of_coneConditionOn (hp : 1 ≤ p) (hp' : p �
   refine ⟨C₀ + C' + 1, ENNReal.add_ne_top.2 ⟨ENNReal.add_ne_top.2 ⟨hC₀,
     ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top ENNReal.ofNat_ne_top hC₂,
       ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.ofNat_ne_top hc) ENNReal.ofReal_ne_top⟩⟩,
-    ENNReal.one_ne_top⟩, fun U A g hAU hc' hgm => ?_⟩
+    ENNReal.one_ne_top⟩, fun U A g hAU hc' hgm ↦ ?_⟩
   set X := eLpNorm g p (μ.restrict U)
   set S := fracDiffENorm μ U p τ g
   have hCpos : C₀ + C' + 1 ≠ 0 := (lt_of_lt_of_le one_pos le_add_self).ne'
@@ -363,10 +363,10 @@ theorem exists_fracDiffENorm_top_le_of_coneConditionOn (hp : 1 ≤ p) (hp' : p �
   have hST : fracDiffENorm μ T p τ g = S := by
     simp only [S, fracDiffENorm, hres]
   set V := T ∩ ⋃ d ∈ D, {x | finiteCone x d h (θ / 2) ⊆ U}
-  have hVm : MeasurableSet V := hT.inter (isClosed_biUnion_finset fun d _ =>
+  have hVm : MeasurableSet V := hT.inter (isClosed_biUnion_finset fun d _ ↦
     isClosed_setOf_finiteCone_subset U d h (θ / 2)).measurableSet
-  have hAV : A ⊆ V := fun x hx => ⟨hUT (hAU hx), hD U A h hc' hx⟩
-  have hcV : ConeConditionOn T V h (θ / 2) := fun x hx => by
+  have hAV : A ⊆ V := fun x hx ↦ ⟨hUT (hAU hx), hD U A h hc' hx⟩
+  have hcV : ConeConditionOn T V h (θ / 2) := fun x hx ↦ by
     obtain ⟨d, hdD, hdx⟩ := mem_iUnion₂.1 hx.2
     exact ⟨d, hDu d hdD, (show finiteCone x d h (θ / 2) ⊆ U from hdx).trans hUT⟩
   obtain ⟨N, hN0, hNb⟩ := hC₀b T V g inter_subset_left hcV hgT
@@ -377,7 +377,7 @@ theorem exists_fracDiffENorm_top_le_of_coneConditionOn (hp : 1 ≤ p) (hp' : p �
     have h1 : ∀ᵐ x ∂μ.restrict V, x ∈ V := ae_restrict_mem hVm
     have h2 : ∀ᵐ x ∂μ.restrict V, x ∉ N :=
       ae_restrict_of_ae (measure_eq_zero_iff_ae_notMem.1 hN0)
-    have h3 := (ae_restrict_iff' hVm).2 (hL.mono fun x hx hxV => hx hxV.1)
+    have h3 := (ae_restrict_iff' hVm).2 (hL.mono fun x hx hxV ↦ hx hxV.1)
     filter_upwards [h1, h2, h3] with x h1 h2 h3 using ⟨⟨h1, h2⟩, h3⟩
   rw [hST] at hgood hNb
   refine (fracDiffENorm_mono_set hAV g).trans ?_
@@ -414,7 +414,7 @@ theorem exists_fracDiffENorm_top_le_of_coneConditionOn (hp : 1 ≤ p) (hp' : p �
   have hcone : ∀ w ∈ V \ N, (∀ (d : E) (ρ : ℝ), ‖d‖ = 1 → 0 < ρ →
       finiteCone w d ρ (θ / 2) ⊆ T → edist (g w) (⨍ z in finiteCone w d ρ (θ / 2), g z ∂μ) ≤
         C₂ * ENNReal.ofReal (ρ ^ α) * S) → ∃ a : G,
-      edist (g w) a ≤ C₂ * ENNReal.ofReal (h ^ α) * S ∧ ‖a‖ₑ ≤ c * X := fun w hw hP => by
+      edist (g w) a ≤ C₂ * ENNReal.ofReal (h ^ α) * S ∧ ‖a‖ₑ ≤ c * X := fun w hw hP ↦ by
     obtain ⟨d, hdD, hdw⟩ := mem_iUnion₂.1 hw.1.2
     have hKU : finiteCone w d h (θ / 2) ⊆ U := hdw
     have hKt := measure_finiteCone_ne_top (μ := μ) w d h (θ / 2)
@@ -467,7 +467,7 @@ theorem HasConeCondition.exists_fracDiffENorm_top_le {Ω : Set E} (hΩ : HasCone
   obtain ⟨h, θ, hh, hθ, hc⟩ := hΩ
   obtain ⟨C, hC, hmain⟩ := exists_fracDiffENorm_top_le_of_coneConditionOn (μ := μ) (G := G)
     hp hp' hτn hh hθ
-  exact ⟨C, hC, fun g hg => hmain Ω Ω g subset_rfl hc hg⟩
+  exact ⟨C, hC, fun g hg ↦ hmain Ω Ω g subset_rfl hc hg⟩
 
 /-- **The fractional Morrey embedding on bounded sets with Lipschitz boundary**, every order:
 for `1 ≤ p < ∞` and `τ p > n` there is `C < ∞` with
@@ -480,7 +480,7 @@ theorem HasLipschitzBoundary.exists_fracDiffENorm_top_le_fracDiffENorm {Ω : Set
       fracDiffENorm μ Ω ⊤ (τ - n / p.toReal) g ≤
         C * (eLpNorm g p (μ.restrict Ω) + fracDiffENorm μ Ω p τ g) := by
   rcases subsingleton_or_nontrivial E with hE | hE
-  · exact ⟨1, ENNReal.one_ne_top, fun g _ => by rw [fracDiffENorm_of_subsingleton]; exact zero_le⟩
+  · exact ⟨1, ENNReal.one_ne_top, fun g _ ↦ by rw [fracDiffENorm_of_subsingleton]; exact zero_le⟩
   · exact (hL.hasConeCondition hb).exists_fracDiffENorm_top_le hp hp' hτn
 
 /-- **Fractional Morrey embedding on bounded Lipschitz domains**: for `Ω` bounded and measurable

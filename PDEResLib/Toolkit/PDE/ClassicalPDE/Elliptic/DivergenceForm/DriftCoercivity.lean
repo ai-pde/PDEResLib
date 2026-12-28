@@ -36,8 +36,8 @@ theorem parabilinform_congr_on (P P' : ParabolicCoeffs d)
   have hmem : ∀ᵐ x ∂(volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))), x ∈ Ω :=
     ae_restrict_mem Ω.isOpen.measurableSet
   filter_upwards [hmem] with x hx
-  have h1 : ∀ i j, P.a i j x = P'.a i j x := fun i j => ha i j x hx
-  have h2 : ∀ i, P.b i x = P'.b i x := fun i => hb i x hx
+  have h1 : ∀ i j, P.a i j x = P'.a i j x := fun i j ↦ ha i j x hx
+  have h2 : ∀ i, P.b i x = P'.b i x := fun i ↦ hb i x hx
   simp only [h1, h2, hc x hx]
 
 /-- **Pointwise Young inequality for the drift term**: if `Σᵢ bᵢ² ≤ Mb²` and `Mb² ≤ 4AC` with
@@ -48,7 +48,7 @@ theorem neg_le_drift_term {b p : Fin d → ℝ} {Mb A C w : ℝ} (hA : 0 ≤ A) 
   have hCS := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ b p
   set Pp := ∑ i, p i ^ 2 with hPp_def
   set Q := w * w with hQ_def
-  have hPp : 0 ≤ Pp := Finset.sum_nonneg fun i _ => sq_nonneg _
+  have hPp : 0 ≤ Pp := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
   have hQ : 0 ≤ Q := mul_self_nonneg w
   have h1 : ((∑ i, b i * p i) * w) ^ 2 ≤ 4 * A * C * Pp * Q := by
     have hstep : (∑ i, b i * p i) ^ 2 ≤ Mb ^ 2 * Pp :=
@@ -75,29 +75,29 @@ theorem neg_le_integral_drift (P : ParabolicCoeffs d) {M Mb A C : ℝ} (hM : P.I
   have hMb := hM.2.1
   have huf : MemLp (u.1 : EuclideanSpace ℝ (Fin d) → ℝ) 2 (volume.restrict Ω) :=
     Lp.memLp u.1.toLp
-  have hIB : Integrable (fun x => ∑ i, P.b i x * u.1.partialDerivLp i le_rfl x * u.1 x)
+  have hIB : Integrable (fun x ↦ ∑ i, P.b i x * u.1.partialDerivLp i le_rfl x * u.1 x)
       (volume.restrict Ω) :=
-    integrable_finsetSum _ (fun i _ =>
+    integrable_finsetSum _ (fun i _ ↦
       coeff_integrable (P.b i) (P.bMeasurable i) (hMb i) _ _ (Lp.memLp _) huf)
-  have hIsq : ∀ i, Integrable (fun x => u.1.partialDerivLp i le_rfl x ^ 2) (volume.restrict Ω) :=
-    fun i => (Lp.memLp _).integrable_sq
+  have hIsq : ∀ i, Integrable (fun x ↦ u.1.partialDerivLp i le_rfl x ^ 2) (volume.restrict Ω) :=
+    fun i ↦ (Lp.memLp _).integrable_sq
   have hT_int : ∑ i, ‖u.1.partialDerivLp i le_rfl‖ ^ 2
       = ∫ x in Ω, (∑ i, u.1.partialDerivLp i le_rfl x ^ 2) := by
-    rw [integral_finsetSum Finset.univ (fun i _ => hIsq i)]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [integral_finsetSum Finset.univ (fun i _ ↦ hIsq i)]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [norm_sq_eq_integral_mul_self]
-    exact integral_congr_ae (Eventually.of_forall fun x => (sq _).symm)
-  have hI1 : Integrable (fun x => A * ∑ i, u.1.partialDerivLp i le_rfl x ^ 2)
+    exact integral_congr_ae (Eventually.of_forall fun x ↦ (sq _).symm)
+  have hI1 : Integrable (fun x ↦ A * ∑ i, u.1.partialDerivLp i le_rfl x ^ 2)
       (volume.restrict Ω) :=
-    (integrable_finsetSum _ fun i _ => hIsq i).const_mul _
-  have hI2 : Integrable (fun x => C * (u.1 x * u.1 x)) (volume.restrict Ω) :=
+    (integrable_finsetSum _ fun i _ ↦ hIsq i).const_mul _
+  have hI2 : Integrable (fun x ↦ C * (u.1 x * u.1 x)) (volume.restrict Ω) :=
     (huf.integrable_mul huf).const_mul _
   rw [hT_int, norm_sq_eq_integral_mul_self, ← integral_const_mul, ← integral_const_mul,
     ← integral_add hI1 hI2, ← integral_neg]
   refine integral_mono_ae (hI1.add hI2).neg hIB ?_
   filter_upwards [hb] with x hx
-  have h := neg_le_drift_term (b := fun i => P.b i x)
-    (p := fun i => u.1.partialDerivLp i le_rfl x) (w := u.1 x) hA hC hx hAC
+  have h := neg_le_drift_term (b := fun i ↦ P.b i x)
+    (p := fun i ↦ u.1.partialDerivLp i le_rfl x) (w := u.1 x) hA hC hx hAC
   rw [Finset.sum_mul] at h
   exact h
 
@@ -134,10 +134,10 @@ theorem bilinCLM_isCoercive_of_drift_potential (P : ParabolicCoeffs d) {M θ Mb 
     rw [hMb_eq]
     have := mul_le_mul_of_nonneg_right hsr h4.le
     nlinarith
-  refine ⟨(1 - s) * min θ c₀, mul_pos (by linarith) (lt_min hθ hc₀), fun u => ?_⟩
+  refine ⟨(1 - s) * min θ c₀, mul_pos (by linarith) (lt_min hθ hc₀), fun u ↦ ?_⟩
   have huf : MemLp (u.1 : EuclideanSpace ℝ (Fin d) → ℝ) 2 (volume.restrict Ω) :=
     Lp.memLp u.1.toLp
-  have hIC : Integrable (fun x => P.c x * u.1 x * u.1 x) (volume.restrict Ω) :=
+  have hIC : Integrable (fun x ↦ P.c x * u.1 x * u.1 x) (volume.restrict Ω) :=
     coeff_integrable P.c P.cMeasurable hMc _ _ huf huf
   -- gradient part `T` and `L²` part `L` of the `H¹` norm
   set T := ∑ i : Fin d, ‖u.1.partialDerivLp i le_rfl‖ ^ 2 with hT
@@ -156,7 +156,7 @@ theorem bilinCLM_isCoercive_of_drift_potential (P : ParabolicCoeffs d) {M θ Mb 
     calc c₀ * (u.1 x * u.1 x) ≤ P.c x * (u.1 x * u.1 x) := mul_le_mul_of_nonneg_right hx hsq
       _ = P.c x * u.1 x * u.1 x := by ring
   -- combine
-  have hT0 : 0 ≤ T := Finset.sum_nonneg fun i _ => sq_nonneg _
+  have hT0 : 0 ≤ T := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
   have hL0 : 0 ≤ L := sq_nonneg _
   have hmθ : min θ c₀ * T ≤ θ * T := mul_le_mul_of_nonneg_right (min_le_left _ _) hT0
   have hmc : min θ c₀ * L ≤ c₀ * L := mul_le_mul_of_nonneg_right (min_le_right _ _) hL0

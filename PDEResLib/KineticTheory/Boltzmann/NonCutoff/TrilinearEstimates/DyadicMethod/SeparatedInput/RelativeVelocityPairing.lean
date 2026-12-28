@@ -54,23 +54,23 @@ theorem lintegral_relative_mul_comp_lineMap_postVel_mul_le {d : ℕ}
   have hV : Measurable V := (hg.comp measurable_fst).mul (hH.comp (hP κ))
   have hsplit {J : X → ℝ≥0∞} (hJ : Measurable J) :
       ∫⁻ x : X, J x ∂μ = ∫⁻ vs, ∫⁻ v, ∫⁻ σ, J (vs, v, σ) ∂ν := by
-    refine (lintegral_prod J hJ.aemeasurable).trans (lintegral_congr fun vs => ?_)
+    refine (lintegral_prod J hJ.aemeasurable).trans (lintegral_congr fun vs ↦ ?_)
     exact lintegral_prod _ (hJ.comp (measurable_const.prodMk measurable_id)).aemeasurable
   have hleft : (∫⁻ x : X, W x * U x ^ (2 : ℝ) ∂μ) =
       (∫⁻ z : Vel d, ∫⁻ σ, B z σ * A z ^ (2 : ℝ) ∂ν) * ∫⁻ w, f w ^ (2 : ℝ) := by
-    rw [hsplit (J := fun x => W x * U x ^ (2 : ℝ)) (hW.mul (hU.pow_const _))]
+    rw [hsplit (J := fun x ↦ W x * U x ^ (2 : ℝ)) (hW.mul (hU.pow_const _))]
     simpa only [U, W, Z, P, ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 2),
       mul_assoc] using
         lintegral_lintegral_relative_mul_comp_lineMap_postVel_eq
-          (fun z σ => B z σ * A z ^ (2 : ℝ))
+          (fun z σ ↦ B z σ * A z ^ (2 : ℝ))
           (hB.mul ((hA.pow_const _).comp measurable_fst)) ι (hf.pow_const (2 : ℝ))
   have hright : (∫⁻ x : X, W x * V x ^ (2 : ℝ) ∂μ) ≤
       (((∫⁻ vs, g vs ^ (2 : ℝ)) * C) * ∫⁻ w, H w ^ (2 : ℝ)) := by
-    rw [hsplit (J := fun x => W x * V x ^ (2 : ℝ)) (hW.mul (hV.pow_const _))]
+    rw [hsplit (J := fun x ↦ W x * V x ^ (2 : ℝ)) (hW.mul (hV.pow_const _))]
     have hv (vs : Vel d) :
         (∫⁻ v, ∫⁻ σ, W (vs, v, σ) * V (vs, v, σ) ^ (2 : ℝ) ∂ν) ≤
           g vs ^ (2 : ℝ) * (C * ∫⁻ w, H w ^ (2 : ℝ)) := by
-      have hJ : Measurable (Function.uncurry fun v (σ : S) =>
+      have hJ : Measurable (Function.uncurry fun v (σ : S) ↦
           B (v - vs) σ * H (P κ (vs, v, σ)) ^ (2 : ℝ)) :=
         (hW.mul ((hH.comp (hP κ)).pow_const _)).comp (measurable_const.prodMk measurable_id)
       have hform (v : Vel d) (σ : S) :
@@ -82,9 +82,9 @@ theorem lintegral_relative_mul_comp_lineMap_postVel_mul_le {d : ℕ}
         ac_rfl
       simp_rw [hform]
       have hinner (v : Vel d) :
-          Measurable (fun σ : S => B (v - vs) σ * H (P κ (vs, v, σ)) ^ (2 : ℝ)) :=
+          Measurable (fun σ : S ↦ B (v - vs) σ * H (P κ (vs, v, σ)) ^ (2 : ℝ)) :=
         hJ.comp (measurable_const.prodMk measurable_id)
-      have houter : Measurable (fun v => ∫⁻ σ : S,
+      have houter : Measurable (fun v ↦ ∫⁻ σ : S,
           B (v - vs) σ * H (P κ (vs, v, σ)) ^ (2 : ℝ) ∂ν) :=
         hJ.lintegral_prod_right'
       have heq (v : Vel d) :
@@ -96,7 +96,7 @@ theorem lintegral_relative_mul_comp_lineMap_postVel_mul_le {d : ℕ}
       exact mul_le_mul_right (hC vs) _
     refine (lintegral_mono hv).trans_eq ?_
     rw [lintegral_mul_const _ (hg.pow_const (2 : ℝ)), mul_assoc]
-  have hp := hsplit (J := fun x => W x * (U x * V x)) (hW.mul (hU.mul hV))
+  have hp := hsplit (J := fun x ↦ W x * (U x * V x)) (hW.mul (hU.mul hV))
   change (∫⁻ vs, ∫⁻ v, ∫⁻ σ, W (vs, v, σ) * (U (vs, v, σ) * V (vs, v, σ)) ∂ν) ≤ _
   rw [← hp]
   refine (Inequalities.lintegral_mul_mul_le hW.aemeasurable hU.aemeasurable hV.aemeasurable
@@ -134,7 +134,7 @@ private theorem lintegral_relative_min_comp_lineMap_postVel_mul_le
     {κ ι : ℝ} (hκ : κ ∈ Icc 0 1)
     {A f g H : Vel d → ℝ≥0∞} (hA : Measurable A) (hf : Measurable f)
     (hg : Measurable g) (hH : Continuous H) :
-    let B := fun (z : Vel d) (σ : sphere (0 : Vel d) 1) =>
+    let B := fun (z : Vel d) (σ : sphere (0 : Vel d) 1) ↦
       ENNReal.ofReal (K.ang (⟪z, (σ : Vel d)⟫ / ‖z‖) *
         min (‖postVelStar z 0 σ‖ ^ 2) (r ^ 2)) * ENNReal.ofReal (‖z‖ ^ (-2 * s))
     ∫⁻ vs : Vel d, ∫⁻ v, ∫⁻ σ : sphere (0 : Vel d) 1,
@@ -152,7 +152,7 @@ private theorem lintegral_relative_min_comp_lineMap_postVel_mul_le
     refine (h.measurable_ang.comp (by fun_prop)).mul ?_
     unfold postVelStar
     fun_prop
-  have hH₂ : Continuous (fun v => H v ^ (2 : ℝ)) :=
+  have hH₂ : Continuous (fun v ↦ H v ^ (2 : ℝ)) :=
     ENNReal.continuous_rpow_const.comp hH
   -- The moment along the collision segment, at fixed partner velocity.
   have hC (vs : Vel d) :
@@ -172,7 +172,7 @@ private theorem lintegral_relative_min_comp_lineMap_postVel_mul_le
       C * ENNReal.ofReal (angularMomentConst d s * r ^ (2 - 2 * s)) *
         ∫⁻ z, A z ^ (2 : ℝ) := by
     simpa only [B, mul_assoc] using
-      h.lintegral_lintegral_relative_min_mul_le hd hs hr (fun z => A z ^ (2 : ℝ))
+      h.lintegral_lintegral_relative_min_mul_le hd hs hr (fun z ↦ A z ^ (2 : ℝ))
   gcongr
 
 /-- The normalized relative moment pairing in (L²) norm form. The
@@ -223,13 +223,13 @@ theorem HasAngularTailBound.lintegral_physical_relative_min_comp_lineMap_postVel
         ((Φ (v - vs) * f (lineMap v (postVel v vs σ) ι)) *
           (g vs * H (lineMap v (postVel v vs σ) κ))) ∂sphereMeasure d ≤
       relativePairingConst d s C * ENNReal.ofReal (r ^ (2 - 2 * s)) *
-        (eLpNorm (fun z => ENNReal.ofReal (‖z‖ ^ (2 * s)) * Φ z) 2 volume *
+        (eLpNorm (fun z ↦ ENNReal.ofReal (‖z‖ ^ (2 * s)) * Φ z) 2 volume *
           eLpNorm f 2 volume * eLpNorm g 2 volume * eLpNorm H 2 volume) := by
   let A (z : Vel d) := ENNReal.ofReal (‖z‖ ^ (2 * s)) * Φ z
   have hA : Measurable A := ((measurable_norm.pow_const (2 * s)).ennreal_ofReal).mul hΦ
   refine le_trans ?_ (lintegral_relative_min_comp_lineMap_postVel_mul_le_eLpNorm
     h hforward hd hs₀ hs hr (ι := ι) hκ hA hf hg hH)
-  refine lintegral_mono fun vs => lintegral_mono fun v => lintegral_mono fun σ => ?_
+  refine lintegral_mono fun vs ↦ lintegral_mono fun v ↦ lintegral_mono fun σ ↦ ?_
   rw [show ‖postVel v vs σ - v‖ = ‖postVelStar (v - vs) 0 σ‖ by
     rw [postVel_sub_self_eq_neg, norm_neg]]
   by_cases hz : v - vs = 0
@@ -264,7 +264,7 @@ theorem HasAngularTailBound.lintegral_physical_relative_min_average_postVel_mul_
           ((Φ (v - vs) * f (lineMap v (postVel v vs σ) ι)) *
             (g vs * H (lineMap v (postVel v vs σ) (κ t))))) ∂sphereMeasure d ≤
       relativePairingConst d s C * ENNReal.ofReal (r ^ (2 - 2 * s)) *
-        (eLpNorm (fun z => ENNReal.ofReal (‖z‖ ^ (2 * s)) * Φ z) 2 volume *
+        (eLpNorm (fun z ↦ ENNReal.ofReal (‖z‖ ^ (2 * s)) * Φ z) 2 volume *
           eLpNorm f 2 volume * eLpNorm g 2 volume * eLpNorm H 2 volume) := by
   let S := sphere (0 : Vel d) 1
   let X := Vel d × Vel d × S
@@ -279,50 +279,50 @@ theorem HasAngularTailBound.lintegral_physical_relative_min_average_postVel_mul_
   have hJ : Measurable (Function.uncurry J) := by
     have hz : Measurable z := measurable_snd.fst.sub measurable_fst
     have hp : Continuous p := by unfold p postVel; fun_prop
-    let v : X → Vel d := fun x => x.2.1
+    let v : X → Vel d := fun x ↦ x.2.1
     have hv : Continuous v := continuous_fst.comp continuous_snd
     let Y (y : ℝ × X) := lineMap (v y.2) (p y.2) y.1
     have hline : Continuous Y := by
       unfold Y
-      rw [show (fun y : ℝ × X => lineMap (v y.2) (p y.2) y.1) =
-        fun y => y.1 • (p y.2 - v y.2) + v y.2 by
+      rw [show (fun y : ℝ × X ↦ lineMap (v y.2) (p y.2) y.1) =
+        fun y ↦ y.1 • (p y.2 - v y.2) + v y.2 by
           funext y
           exact lineMap_apply_module' (v y.2) (p y.2) y.1]
       exact (continuous_fst.smul ((hp.comp continuous_snd).sub
         (hv.comp continuous_snd))).add (hv.comp continuous_snd)
-    have hι : Measurable (fun x : X => (ι, x)) := measurable_const.prodMk measurable_id
-    have hfix : Measurable (fun x : X => lineMap (v x) (p x) ι) := by
-      change Measurable (Y ∘ (fun x : X => (ι, x)))
+    have hι : Measurable (fun x : X ↦ (ι, x)) := measurable_const.prodMk measurable_id
+    have hfix : Measurable (fun x : X ↦ lineMap (v x) (p x) ι) := by
+      change Measurable (Y ∘ (fun x : X ↦ (ι, x)))
       exact hline.measurable.comp hι
-    have hK : Measurable (fun x : X => K.ang (⟪z x, (x.2.2 : Vel d)⟫ / ‖z x‖)) :=
+    have hK : Measurable (fun x : X ↦ K.ang (⟪z x, (x.2.2 : Vel d)⟫ / ‖z x‖)) :=
       h.measurable_ang.comp (by unfold z; fun_prop)
     let B (x : X) := ENNReal.ofReal (K.ang (⟪z x, (x.2.2 : Vel d)⟫ / ‖z x‖) *
       min (‖p x - x.2.1‖ ^ 2) (r ^ 2))
     have hB : Measurable B := (hK.mul (((hp.measurable.sub measurable_snd.fst).norm.pow_const
       (2 : ℕ)).min measurable_const)).ennreal_ofReal
-    have hf' : Measurable (fun x : X => Φ (z x) * f (lineMap x.2.1 (p x) ι)) :=
+    have hf' : Measurable (fun x : X ↦ Φ (z x) * f (lineMap x.2.1 (p x) ι)) :=
       (hΦ.comp hz).mul (hf.comp hfix)
-    have hg' : Measurable (fun y : ℝ × X => g y.2.1) :=
+    have hg' : Measurable (fun y : ℝ × X ↦ g y.2.1) :=
       (hg.comp measurable_fst).comp measurable_snd
-    have hcomp : Measurable (fun y : ℝ × X => (κ y.1, y.2)) :=
+    have hcomp : Measurable (fun y : ℝ × X ↦ (κ y.1, y.2)) :=
       (hκ.measurable.comp measurable_fst).prodMk measurable_snd
     exact (hB.comp measurable_snd).mul
       ((hf'.comp measurable_snd).mul
         (hg'.mul (hH.measurable.comp (hline.measurable.comp hcomp))))
   have hcollapse (F : X → ℝ≥0∞) (hF : Measurable F) :
       ∫⁻ x, F x ∂μ = ∫⁻ vs, ∫⁻ v, ∫⁻ σ, F (vs, v, σ) ∂sphereMeasure d := by
-    refine (lintegral_prod F hF.aemeasurable).trans (lintegral_congr fun vs => ?_)
+    refine (lintegral_prod F hF.aemeasurable).trans (lintegral_congr fun vs ↦ ?_)
     exact lintegral_prod _ (hF.comp (measurable_const.prodMk measurable_id)).aemeasurable
-  rw [← hcollapse (fun x => ∫⁻ t, J t x ∂τ)
+  rw [← hcollapse (fun x ↦ ∫⁻ t, J t x ∂τ)
     ((measurable_swap_iff.mpr hJ).lintegral_prod_right' (ν := τ))]
   rw [← lintegral_lintegral_swap hJ.aemeasurable]
   let B := relativePairingConst d s C * ENNReal.ofReal (r ^ (2 - 2 * s)) *
-    (eLpNorm (fun z => ENNReal.ofReal (‖z‖ ^ (2 * s)) * Φ z) 2 volume *
+    (eLpNorm (fun z ↦ ENNReal.ofReal (‖z‖ ^ (2 * s)) * Φ z) 2 volume *
       eLpNorm f 2 volume * eLpNorm g 2 volume * eLpNorm H 2 volume)
   have hpoint (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : (∫⁻ x, J t x ∂μ) ≤ B := by
-    have harg : Measurable (fun x : X => (t, x)) := measurable_const.prodMk measurable_id
+    have harg : Measurable (fun x : X ↦ (t, x)) := measurable_const.prodMk measurable_id
     have hJt : Measurable (J t) := by
-      change Measurable (Function.uncurry J ∘ fun x : X => (t, x))
+      change Measurable (Function.uncurry J ∘ fun x : X ↦ (t, x))
       exact hJ.comp harg
     rw [hcollapse (J t) hJt]
     exact h.lintegral_physical_relative_min_comp_lineMap_postVel_mul_le
@@ -345,7 +345,7 @@ theorem HasAngularTailBound.lintegral_large_physical_difference_mul_comp_lineMap
         (‖Φ (v - vs)‖ₑ * ‖T (lineMap v (postVel v vs σ) ι)‖ₑ *
           (‖g vs‖ₑ * ‖H v - H (postVel v vs σ)‖ₑ)) ∂sphereMeasure d ≤
       2 * relativePairingConst d s C * ENNReal.ofReal (r ^ (-2 * s)) *
-        (eLpNorm (fun z => ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖Φ z‖ₑ) 2 volume *
+        (eLpNorm (fun z ↦ ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖Φ z‖ₑ) 2 volume *
           eLpNorm T 2 volume * eLpNorm g 2 volume * eLpNorm H 2 volume) := by
   let A (z : Vel d) := ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖Φ z‖ₑ
   let S := sphere (0 : Vel d) 1
@@ -374,7 +374,7 @@ theorem HasAngularTailBound.lintegral_large_physical_difference_mul_comp_lineMap
   have hV : Measurable V := hW.mul (hH.measurable.comp hu.measurable).enorm
   have hcollapse (P : X → ℝ≥0∞) (hP : Measurable P) :
       ∫⁻ x, P x ∂μ = ∫⁻ vs, ∫⁻ v, ∫⁻ σ, P (vs, v, σ) ∂sphereMeasure d := by
-    refine (lintegral_prod P hP.aemeasurable).trans (lintegral_congr fun vs => ?_)
+    refine (lintegral_prod P hP.aemeasurable).trans (lintegral_congr fun vs ↦ ?_)
     exact lintegral_prod _ (hP.comp (measurable_const.prodMk measurable_id)).aemeasurable
   let R := ENNReal.ofReal ((r ^ 2)⁻¹)
   let B := relativePairingConst d s C * ENNReal.ofReal (r ^ (2 - 2 * s)) *
@@ -397,7 +397,7 @@ theorem HasAngularTailBound.lintegral_large_physical_difference_mul_comp_lineMap
       eLpNorm_eNorm H hH.aestronglyMeasurable, mul_assoc] using h
   calc
     _ ≤ ∫⁻ vs, ∫⁻ v, ∫⁻ σ, R * (U (vs, v, σ) + V (vs, v, σ)) ∂sphereMeasure d := by
-      refine lintegral_mono fun vs => lintegral_mono fun v => lintegral_mono fun σ => ?_
+      refine lintegral_mono fun vs ↦ lintegral_mono fun v ↦ lintegral_mono fun σ ↦ ?_
       let x : X := (vs, v, σ)
       by_cases hfar : r < ‖u x - v‖
       · have hsq : r ^ 2 ≤ ‖u x - v‖ ^ 2 := pow_le_pow_left₀ hr.le hfar.le _
@@ -422,8 +422,8 @@ theorem HasAngularTailBound.lintegral_large_physical_difference_mul_comp_lineMap
       · change (if r < ‖u x - v‖ then _ else 0) * _ ≤ _
         simp [hfar]
     _ = R * ((∫⁻ x, U x ∂μ) + ∫⁻ x, V x ∂μ) := by
-      have hUV : Measurable (fun x => U x + V x) := hU.add hV
-      rw [← hcollapse (fun x => R * (U x + V x)) (measurable_const.mul hUV),
+      have hUV : Measurable (fun x ↦ U x + V x) := hU.add hV
+      rw [← hcollapse (fun x ↦ R * (U x + V x)) (measurable_const.mul hUV),
         lintegral_const_mul _ hUV, lintegral_add_left hU]
     _ ≤ R * (B + B) := mul_le_mul' (le_refl _) (add_le_add hUle hVle)
     _ = _ := by
@@ -448,7 +448,7 @@ theorem HasAngularTailBound.lintegral_large_physical_inputDifference_le
         (‖Φ (v - vs)‖ₑ * ‖T (postVel v vs σ)‖ₑ *
           (‖g vs‖ₑ * ‖H v - H (postVel v vs σ)‖ₑ)) ∂sphereMeasure d ≤
       2 * relativePairingConst d s C * ENNReal.ofReal (r ^ (-2 * s)) *
-        (eLpNorm (fun z => ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖Φ z‖ₑ) 2 volume *
+        (eLpNorm (fun z ↦ ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖Φ z‖ₑ) 2 volume *
           eLpNorm T 2 volume * eLpNorm g 2 volume * eLpNorm H 2 volume) := by
   simpa only [lineMap_apply_one] using
     h.lintegral_large_physical_difference_mul_comp_lineMap_le

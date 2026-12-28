@@ -122,13 +122,13 @@ theorem WkpU.norm_sq_eq_top_add_toLower_sq {k : ℕ} (u : WkpU d (k + 1) 2 U hU)
   congr 1
   all_goals first
     | rfl
-    | (refine Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun s _ => ?_
+    | (refine Finset.sum_congr rfl fun n _ ↦ Finset.sum_congr rfl fun s _ ↦ ?_
        rw [WkpU.componentToLp_toLower_succ])
 
 theorem WkpU.norm_toLower_le {k : ℕ} (u : WkpU d (k + 1) 2 U hU) :
     ‖WkpU.toLower (Nat.le_succ k) u‖ ≤ ‖u‖ := by
   obtain ⟨S, hS0, hu⟩ : ∃ S : ℝ, 0 ≤ S ∧ ‖u‖ ^ 2 = S + ‖WkpU.toLower (Nat.le_succ k) u‖ ^ 2 :=
-    ⟨_, Finset.sum_nonneg fun _ _ => sq_nonneg _, WkpU.norm_sq_eq_top_add_toLower_sq u⟩
+    ⟨_, Finset.sum_nonneg fun _ _ ↦ sq_nonneg _, WkpU.norm_sq_eq_top_add_toLower_sq u⟩
   have h2 : ‖WkpU.toLower (Nat.le_succ k) u‖ ^ 2 ≤ ‖u‖ ^ 2 := by rw [hu]; linarith
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 h2
 
@@ -142,7 +142,7 @@ theorem WkpU.norm_le_sqrt_top_add_toLower {k : ℕ} (u : WkpU d (k + 1) 2 U hU) 
   have hA0 : 0 ≤ A := Real.sqrt_nonneg _
   have hA2 : A ^ 2 = ∑ s : Fin (k + 1) → Fin d,
       ‖WkpU.derivtoLp u ⟨k + 1, Nat.succ_pos k⟩ le_rfl s‖ ^ 2 :=
-    Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+    Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
   have h := WkpU.norm_sq_eq_top_add_toLower_sq u
   rw [← hA2] at h
   have hB0 : 0 ≤ ‖WkpU.toLower (Nat.le_succ k) u‖ := norm_nonneg _
@@ -153,7 +153,7 @@ noncomputable def WkpU.toLowerCLM (k : ℕ) : WkpU d (k + 1) 2 U hU →L[ℝ] Wk
   LinearMap.mkContinuous
     { toFun := WkpU.toLower (Nat.le_succ k)
       map_add' := WkpU.toLower_add _
-      map_smul' := WkpU.toLower_smul _ } 1 (fun u => by
+      map_smul' := WkpU.toLower_smul _ } 1 (fun u ↦ by
         rw [one_mul]; exact WkpU.norm_toLower_le u)
 
 @[simp] theorem WkpU.toLowerCLM_apply {k : ℕ} (u : WkpU d (k + 1) 2 U hU) :
@@ -170,13 +170,13 @@ theorem one_le_succ_pnat (k : ℕ) : ((1 : ℕ+) : ℕ) ≤ k + 1 := Nat.succ_le
 /-- The weak derivative of `∂ᵢu` along `s` is the weak derivative of `u` along `Fin.cons i s`. -/
 theorem WkpU.isWeakMultiDerivU_weakDerivClass_cons (u : WkpU d (k + 1) p U hU) (i : Fin d)
     {n : ℕ} (hn : n + 1 ≤ k + 1) (s : Fin n → Fin d) :
-    IsWeakMultiDerivU U s (WkpU.weakDerivClass u 1 (one_le_succ_pnat k) (fun _ : Fin 1 => i))
+    IsWeakMultiDerivU U s (WkpU.weakDerivClass u 1 (one_le_succ_pnat k) (fun _ : Fin 1 ↦ i))
       (WkpU.weakDerivClass u ⟨n + 1, Nat.succ_pos n⟩ hn (Fin.cons i s)) := by
-  have hg : IsWeakMultiDerivU U (fun _ : Fin 1 => (Fin.cons i s : Fin (n + 1) → Fin d) 0) u.val
-      (WkpU.weakDerivClass u 1 (one_le_succ_pnat k) (fun _ : Fin 1 => i)) := by
+  have hg : IsWeakMultiDerivU U (fun _ : Fin 1 ↦ (Fin.cons i s : Fin (n + 1) → Fin d) 0) u.val
+      (WkpU.weakDerivClass u 1 (one_le_succ_pnat k) (fun _ : Fin 1 ↦ i)) := by
     rw [Fin.cons_zero]
-    exact WeakmultiderivU_spec U u.val (fun _ : Fin 1 => i)
-      (WkpU.hasWeakDeriv u 1 (one_le_succ_pnat k) (fun _ : Fin 1 => i))
+    exact WeakmultiderivU_spec U u.val (fun _ : Fin 1 ↦ i)
+      (WkpU.hasWeakDeriv u 1 (one_le_succ_pnat k) (fun _ : Fin 1 ↦ i))
   have hh : IsWeakMultiDerivU U (Fin.cons i s : Fin (n + 1) → Fin d) u.val
       (WkpU.weakDerivClass u ⟨n + 1, Nat.succ_pos n⟩ hn (Fin.cons i s)) :=
     WeakmultiderivU_spec U u.val (Fin.cons i s)
@@ -187,8 +187,8 @@ theorem WkpU.isWeakMultiDerivU_weakDerivClass_cons (u : WkpU d (k + 1) p U hU) (
 
 /-- `∂ᵢu ∈ W^{k,p}(U)` for `u ∈ W^{k+1,p}(U)`. -/
 theorem WkpU.weakDerivClass_one_mem (u : WkpU d (k + 1) p U hU) (i : Fin d) :
-    WkpU.weakDerivClass u 1 (one_le_succ_pnat k) (fun _ : Fin 1 => i) ∈ WkpU d k p U hU := by
-  refine ⟨WkpU.weakDeriv_memLp u 1 (one_le_succ_pnat k) (fun _ : Fin 1 => i), ?_⟩
+    WkpU.weakDerivClass u 1 (one_le_succ_pnat k) (fun _ : Fin 1 ↦ i) ∈ WkpU d k p U hU := by
+  refine ⟨WkpU.weakDeriv_memLp u 1 (one_le_succ_pnat k) (fun _ : Fin 1 ↦ i), ?_⟩
   rintro ⟨n, hpos⟩ hn s
   obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hn' : n + 1 + 1 ≤ k + 1 := by
@@ -202,17 +202,17 @@ theorem WkpU.weakDerivClass_one_mem (u : WkpU d (k + 1) p U hU) (i : Fin d) :
 
 /-- The first weak partial `∂ᵢu` of `u ∈ W^{k+1,p}(U)`, as an element of `W^{k,p}(U)`. -/
 noncomputable def WkpU.derivElem (u : WkpU d (k + 1) p U hU) (i : Fin d) : WkpU d k p U hU :=
-  ⟨WkpU.weakDerivClass u 1 (one_le_succ_pnat k) (fun _ : Fin 1 => i),
+  ⟨WkpU.weakDerivClass u 1 (one_le_succ_pnat k) (fun _ : Fin 1 ↦ i),
     WkpU.weakDerivClass_one_mem u i⟩
 
 theorem WkpU.derivElem_val (u : WkpU d (k + 1) p U hU) (i : Fin d) :
-    (WkpU.derivElem u i).val = WkpU.weakDerivClass u 1 (one_le_succ_pnat k) (fun _ : Fin 1 => i) :=
+    (WkpU.derivElem u i).val = WkpU.weakDerivClass u 1 (one_le_succ_pnat k) (fun _ : Fin 1 ↦ i) :=
   rfl
 
 /-- The underlying function of `∂ᵢu ∈ W^{k,p}` is the weak derivative `∂ᵢu`. -/
 theorem WkpU.coe_derivElem (u : WkpU d (k + 1) p U hU) (i : Fin d) :
     ((WkpU.derivElem u i : WkpU d k p U hU) : (Fin d → ℝ) → ℝ) =
-      (WkpU.weakDeriv u 1 (one_le_succ_pnat k) (fun _ : Fin 1 => i) : (Fin d → ℝ) → ℝ) := rfl
+      (WkpU.weakDeriv u 1 (one_le_succ_pnat k) (fun _ : Fin 1 ↦ i) : (Fin d → ℝ) → ℝ) := rfl
 
 theorem WkpU.derivElem_toLower (u : WkpU d (k + 2) p U hU) (i : Fin d) :
     WkpU.derivElem (WkpU.toLower (Nat.le_succ (k + 1)) u) i =
@@ -223,16 +223,16 @@ theorem WkpU.derivElem_sub [Fact (1 ≤ p)] (u v : WkpU d (k + 1) p U hU) (i : F
   apply Subtype.ext
   apply Subtype.ext
   apply AEEqFun.ext
-  have h1 := WkpU.weakDeriv_add (u - v) v 1 (one_le_succ_pnat k) (fun _ : Fin 1 => i)
+  have h1 := WkpU.weakDeriv_add (u - v) v 1 (one_le_succ_pnat k) (fun _ : Fin 1 ↦ i)
   rw [sub_add_cancel] at h1
   have h2 : ((WkpU.derivElem u i - WkpU.derivElem v i : WkpU d k p U hU) :
-      (Fin d → ℝ) → ℝ) =ᵐ[μU d U] fun x =>
-        (WkpU.weakDeriv u 1 (one_le_succ_pnat k) (fun _ : Fin 1 => i) : (Fin d → ℝ) → ℝ) x -
-        (WkpU.weakDeriv v 1 (one_le_succ_pnat k) (fun _ : Fin 1 => i) : (Fin d → ℝ) → ℝ) x :=
+      (Fin d → ℝ) → ℝ) =ᵐ[μU d U] fun x ↦
+        (WkpU.weakDeriv u 1 (one_le_succ_pnat k) (fun _ : Fin 1 ↦ i) : (Fin d → ℝ) → ℝ) x -
+        (WkpU.weakDeriv v 1 (one_le_succ_pnat k) (fun _ : Fin 1 ↦ i) : (Fin d → ℝ) → ℝ) x :=
     AEEqFun.coeFn_sub _ _
   refine EventuallyEq.trans ?_ h2.symm
   filter_upwards [h1] with x hx
-  show (WkpU.weakDeriv (u - v) 1 (one_le_succ_pnat k) (fun _ : Fin 1 => i) :
+  show (WkpU.weakDeriv (u - v) 1 (one_le_succ_pnat k) (fun _ : Fin 1 ↦ i) :
     (Fin d → ℝ) → ℝ) x = _
   linarith
 
@@ -247,18 +247,18 @@ theorem WkpU.derivElem_smul [Fact (1 ≤ p)] (c : ℝ) (u : WkpU d (k + 1) p U h
   apply Subtype.ext
   apply Subtype.ext
   apply AEEqFun.ext
-  have h1 := WkpU.weakDeriv_smul c u 1 (one_le_succ_pnat k) (fun _ : Fin 1 => i)
+  have h1 := WkpU.weakDeriv_smul c u 1 (one_le_succ_pnat k) (fun _ : Fin 1 ↦ i)
   have h2 : ((c • WkpU.derivElem u i : WkpU d k p U hU) : (Fin d → ℝ) → ℝ) =ᵐ[μU d U]
-      fun x => c • (WkpU.weakDeriv u 1 (one_le_succ_pnat k) (fun _ : Fin 1 => i) :
+      fun x ↦ c • (WkpU.weakDeriv u 1 (one_le_succ_pnat k) (fun _ : Fin 1 ↦ i) :
         (Fin d → ℝ) → ℝ) x :=
     AEEqFun.coeFn_smul _ _
   exact h1.trans h2.symm
 
 theorem WkpU.toLp_derivElem [Fact (1 ≤ p)] (u : WkpU d (k + 1) p U hU) (i : Fin d) :
-    WkpU.toLp (WkpU.derivElem u i) = WkpU.derivtoLp u 1 (one_le_succ_pnat k) (fun _ => i) := by
+    WkpU.toLp (WkpU.derivElem u i) = WkpU.derivtoLp u 1 (one_le_succ_pnat k) (fun _ ↦ i) := by
   apply Lp.ext
   refine (WkpU.memLp (WkpU.derivElem u i)).coeFn_toLp.trans ?_
-  exact (WkpU.weakDeriv_memLp u 1 (one_le_succ_pnat k) (fun _ => i)).coeFn_toLp.symm
+  exact (WkpU.weakDeriv_memLp u 1 (one_le_succ_pnat k) (fun _ ↦ i)).coeFn_toLp.symm
 
 theorem WkpU.weakDeriv_derivElem_ae (u : WkpU d (k + 1) p U hU) (i : Fin d) (n : ℕ+)
     (hn : n ≤ k) (s : Fin n → Fin d) :
@@ -307,7 +307,7 @@ theorem WkpU.componentToLp_derivElem {k : ℕ} (u : WkpU d (k + 1) 2 U hU) (i : 
   · show WkpU.toLp (WkpU.derivElem u i) =
       WkpU.derivtoLp u (⟨0 + 1, Nat.succ_pos 0⟩ : ℕ+) _ (Fin.cons i s)
     rw [WkpU.toLp_derivElem]
-    have hs : (fun _ : Fin 1 => i) = Fin.cons i s := by
+    have hs : (fun _ : Fin 1 ↦ i) = Fin.cons i s := by
       funext j
       rw [Fin.fin_one_eq_zero j, Fin.cons_zero]
     exact congrArg _ hs
@@ -326,9 +326,9 @@ theorem WkpU.norm_derivElem_le {k : ℕ} (u : WkpU d (k + 1) 2 U hU) (i : Fin d)
           ‖WkpU.componentToLp u (consIndex i x)‖ ^ 2 := by
         simp only [WkpU.componentToLp_derivElem]
     _ = ∑ y ∈ Finset.univ.image (consIndex (k := k) i), ‖WkpU.componentToLp u y‖ ^ 2 := by
-        rw [Finset.sum_image (fun x _ y _ h => consIndex_injective i h)]
+        rw [Finset.sum_image (fun x _ y _ h ↦ consIndex_injective i h)]
     _ ≤ ∑ y : Σ n : Fin (k + 2), Fin n.val → Fin d, ‖WkpU.componentToLp u y‖ ^ 2 :=
-        Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun _ _ _ => sq_nonneg _
+        Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun _ _ _ ↦ sq_nonneg _
     _ = ‖u‖ ^ 2 := (WkpU.norm_sq_eq_sum_components u).symm
 
 /-- **Control of the `W^{k+1,2}` norm by lower-order norms**:
@@ -343,17 +343,17 @@ theorem WkpU.norm_sq_le_toLower_add_derivElem {k : ℕ} (u : WkpU d (k + 1) 2 U 
       ‖WkpU.derivtoLp u ⟨k + 1, Nat.succ_pos k⟩ le_rfl s‖ ^ 2 ≤
         ∑ i, ‖WkpU.derivElem u i‖ ^ 2 := by
     intro s
-    refine le_trans ?_ (Finset.single_le_sum (f := fun i => ‖WkpU.derivElem u i‖ ^ 2)
-      (fun i _ => sq_nonneg _) (Finset.mem_univ (s 0)))
+    refine le_trans ?_ (Finset.single_le_sum (f := fun i ↦ ‖WkpU.derivElem u i‖ ^ 2)
+      (fun i _ ↦ sq_nonneg _) (Finset.mem_univ (s 0)))
     have hs : s = Fin.cons (s 0) (Fin.tail s) := (Fin.cons_self_tail s).symm
     have hle : ‖WkpU.derivtoLp u ⟨k + 1, Nat.succ_pos k⟩ le_rfl s‖ ≤
         ‖WkpU.derivElem u (s 0)‖ := by
       cases k with
       | zero =>
-        have hs1 : (fun _ : Fin 1 => s 0) = s := by
+        have hs1 : (fun _ : Fin 1 ↦ s 0) = s := by
           funext j
           rw [Fin.fin_one_eq_zero j]
-        have e : WkpU.derivtoLp u 1 (one_le_succ_pnat 0) (fun _ => s 0) =
+        have e : WkpU.derivtoLp u 1 (one_le_succ_pnat 0) (fun _ ↦ s 0) =
             WkpU.derivtoLp u ⟨0 + 1, Nat.succ_pos 0⟩ le_rfl s := congrArg _ hs1
         rw [← e, ← WkpU.toLp_derivElem]
         exact WkpU.norm_toLp_le _
@@ -369,7 +369,7 @@ theorem WkpU.norm_sq_le_toLower_add_derivElem {k : ℕ} (u : WkpU d (k + 1) 2 U 
     exact pow_le_pow_left₀ (norm_nonneg _) hle 2
   calc ∑ s : Fin (k + 1) → Fin d, ‖WkpU.derivtoLp u ⟨k + 1, Nat.succ_pos k⟩ le_rfl s‖ ^ 2
       ≤ ∑ _s : Fin (k + 1) → Fin d, ∑ i, ‖WkpU.derivElem u i‖ ^ 2 :=
-        Finset.sum_le_sum fun s _ => hcomp s
+        Finset.sum_le_sum fun s _ ↦ hcomp s
     _ = (d : ℝ) ^ (k + 1) * ∑ i, ‖WkpU.derivElem u i‖ ^ 2 := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin,
           Fintype.card_fin, nsmul_eq_mul]

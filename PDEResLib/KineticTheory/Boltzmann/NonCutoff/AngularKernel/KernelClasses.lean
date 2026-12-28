@@ -90,7 +90,7 @@ private theorem lintegral_Ioi_rpow_neg_one_sub (c : ℝ) {s x : ℝ} (hs : 0 < s
       ENNReal.ofReal (c * (x ^ (-2 * s) / (2 * s))) := by
   have ha : -1 - 2 * s < -1 := by linarith
   by_cases hc : c ≤ 0
-  · have h0 : ∀ θ ∈ Ioi x, ENNReal.ofReal (c * θ ^ (-1 - 2 * s)) = 0 := fun θ hθ =>
+  · have h0 : ∀ θ ∈ Ioi x, ENNReal.ofReal (c * θ ^ (-1 - 2 * s)) = 0 := fun θ hθ ↦
       ENNReal.ofReal_eq_zero.2 (mul_nonpos_of_nonpos_of_nonneg hc
         (rpow_nonneg (hx.trans hθ).le _))
     rw [setLIntegral_congr_fun measurableSet_Ioi h0, lintegral_zero, eq_comm,
@@ -110,17 +110,17 @@ private theorem lintegral_Ioi_rpow_neg_one_sub (c : ℝ) {s x : ℝ} (hs : 0 < s
 theorem IsAngularUpperBoundNearZero.exists_hasAngularTailBound {K : CollisionKernel d} {s : ℝ}
     (h : IsAngularUpperBoundNearZero K s) (hs : 0 < s) : ∃ C, HasAngularTailBound K s C := by
   obtain ⟨θ₀, hθ₀, C₀, hC₀, hI⟩ := h.exists_bound
-  set g : ℝ → ℝ≥0∞ := fun θ => ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos θ))
+  set g : ℝ → ℝ≥0∞ := fun θ ↦ ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos θ))
   set c := max C₀ 0
   set I := (∫⁻ θ in Ioc θ₀ π, g θ).toReal
   have hc : 0 ≤ c := le_max_right _ _
   have hI0 : 0 ≤ I := ENNReal.toReal_nonneg
-  refine ⟨(c / (2 * s) + I * π ^ (2 * s)).toNNReal, h.measurable_ang, fun x hx => ?_⟩
+  refine ⟨(c / (2 * s) + I * π ^ (2 * s)).toNNReal, h.measurable_ang, fun x hx ↦ ?_⟩
   have hxpos : 0 < x ^ (-2 * s) := rpow_pos_of_pos hx.1 _
   -- the part `(x, θ₀]`
   have h1 : ∫⁻ θ in Ioc x θ₀, g θ ≤ ENNReal.ofReal (c * (x ^ (-2 * s) / (2 * s))) := by
     rw [← lintegral_Ioi_rpow_neg_one_sub c hs hx.1]
-    refine (setLIntegral_mono' measurableSet_Ioc fun θ hθ => ?_).trans
+    refine (setLIntegral_mono' measurableSet_Ioc fun θ hθ ↦ ?_).trans
       (lintegral_mono_set Ioc_subset_Ioi_self)
     have hθ0 : 0 < θ := hx.1.trans hθ.1
     exact ENNReal.ofReal_le_ofReal ((hC₀ θ ⟨hθ0, hθ.2⟩).trans
@@ -136,7 +136,7 @@ theorem IsAngularUpperBoundNearZero.exists_hasAngularTailBound {K : CollisionKer
     rw [mul_assoc]
     exact le_mul_of_one_le_right hI0 hπx
   calc ∫⁻ θ in Ioc x π, g θ ≤ ∫⁻ θ in Ioc x θ₀ ∪ Ioc θ₀ π, g θ := by
-        refine lintegral_mono_set fun θ hθ => ?_
+        refine lintegral_mono_set fun θ hθ ↦ ?_
         rcases le_or_gt θ θ₀ with h' | h'
         exacts [Or.inl ⟨hθ.1, h'⟩, Or.inr ⟨h', hθ.2⟩]
     _ ≤ (∫⁻ θ in Ioc x θ₀, g θ) + ∫⁻ θ in Ioc θ₀ π, g θ := lintegral_union_le _ _ _
@@ -159,8 +159,8 @@ theorem isForwardSupported (h : IsNonCutoff K s) : IsForwardSupported K := h.van
 theorem isAngularUpperBoundNearZero (h : IsNonCutoff K s) (hb : Measurable K.ang) :
     IsAngularUpperBoundNearZero K s := by
   obtain ⟨c, C, -, -, hcC⟩ := h.bounds
-  refine ⟨hb, π / 2, ⟨by positivity, by linarith [pi_pos]⟩, C, fun θ hθ => (hcC θ hθ).2, ?_⟩
-  rw [setLIntegral_congr_fun measurableSet_Ioc (g := fun _ => 0) fun θ hθ => by
+  refine ⟨hb, π / 2, ⟨by positivity, by linarith [pi_pos]⟩, C, fun θ hθ ↦ (hcC θ hθ).2, ?_⟩
+  rw [setLIntegral_congr_fun measurableSet_Ioc (g := fun _ ↦ 0) fun θ hθ ↦ by
     simp [h.vanish θ hθ]]
   simp
 
@@ -180,7 +180,7 @@ variable {K K' : CollisionKernel d} {s : ℝ} {C : ℝ≥0}
 theorem HasAngularTailBound.of_ang_le (h : HasAngularTailBound K s C) (hK' : Measurable K'.ang)
     (hle : ∀ t, K'.ang t ≤ K.ang t) : HasAngularTailBound K' s C where
   measurable_ang := hK'
-  lintegral_Ioc_le x hx := (setLIntegral_mono' measurableSet_Ioc fun _ hθ =>
+  lintegral_Ioc_le x hx := (setLIntegral_mono' measurableSet_Ioc fun _ hθ ↦
     ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left (hle _)
       (pow_nonneg (sin_nonneg_of_nonneg_of_le_pi (hx.1.trans hθ.1).le hθ.2) _))).trans
     (h.lintegral_Ioc_le x hx)
@@ -196,7 +196,7 @@ theorem HasAngularTailBound.mono (h : HasAngularTailBound K s C) {C' : ℝ≥0} 
 with the constant enlarged by the maximum angular scale. -/
 theorem HasAngularTailBound.of_order_le (h : HasAngularTailBound K s C) {t : ℝ} (hst : s ≤ t) :
     HasAngularTailBound K t (C * Real.toNNReal (π ^ (2 * (t - s)))) := by
-  refine ⟨h.measurable_ang, fun x hx => (h.lintegral_Ioc_le x hx).trans ?_⟩
+  refine ⟨h.measurable_ang, fun x hx ↦ (h.lintegral_Ioc_le x hx).trans ?_⟩
   have hx' : x ^ (-2 * s) ≤ π ^ (2 * (t - s)) * x ^ (-2 * t) := by
     calc
       _ = x ^ (2 * (t - s)) * x ^ (-2 * t) := by
@@ -213,20 +213,20 @@ theorem HasAngularTailBound.of_order_le (h : HasAngularTailBound K s C) {t : ℝ
 theorem IsForwardSupported.ang_eq_zero (h : IsForwardSupported K) {t : ℝ}
     (ht : t ∈ Ico (-1 : ℝ) 0) : K.ang t = 0 := by
   have h' := h (arccos t)
-    ⟨lt_of_not_ge fun h'' => not_le.2 ht.2 (arccos_le_pi_div_two.1 h''), arccos_le_pi t⟩
+    ⟨lt_of_not_ge fun h'' ↦ not_le.2 ht.2 (arccos_le_pi_div_two.1 h''), arccos_le_pi t⟩
   rwa [cos_arccos ht.1 (ht.2.le.trans zero_le_one)] at h'
 
 /-- The angular factor vanishes for a backward unit direction. -/
 theorem IsForwardSupported.ang_div_norm_eq_zero_of_inner_neg (h : IsForwardSupported K)
     {u σ : Vel d} (hσ : ‖σ‖ = 1) (hneg : ⟪u, σ⟫ < 0) :
     K.ang (⟪u, σ⟫ / ‖u‖) = 0 := by
-  have hu : 0 < ‖u‖ := norm_pos_iff.mpr fun he => by simp [he] at hneg
+  have hu : 0 < ‖u‖ := norm_pos_iff.mpr fun he ↦ by simp [he] at hneg
   exact h.ang_eq_zero ⟨(abs_le.mp (PDEResLib.abs_inner_div_norm_le_one u hσ)).1,
     div_neg_of_neg_of_pos hneg hu⟩
 
 /-- If `K` is forward supported and `∀ t, K'.ang t ≤ K.ang t`, then `K'` is forward supported. -/
 theorem IsForwardSupported.of_ang_le (h : IsForwardSupported K)
-    (hle : ∀ t, K'.ang t ≤ K.ang t) : IsForwardSupported K' := fun θ hθ =>
+    (hle : ∀ t, K'.ang t ≤ K.ang t) : IsForwardSupported K' := fun θ hθ ↦
   le_antisymm ((hle _).trans_eq (h θ hθ)) (K'.ang_nonneg _)
 
 /-- The angular truncations `b 1_{θ > ε}` have the tail bound **with the same constant**. -/

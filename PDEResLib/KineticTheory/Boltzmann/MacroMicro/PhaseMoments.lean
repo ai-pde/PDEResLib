@@ -30,7 +30,7 @@ theorem norm_velocityMomentCLM_le (ψ : Lp ℝ 2 ν) (f : Lp ℝ 2 (μ.prod ν))
 /-- The Hilbert-space moment is the ordinary velocity integral on its
 almost-everywhere representatives. -/
 theorem velocityMomentCLM_apply_ae (ψ : Lp ℝ 2 ν) (f : Lp ℝ 2 (μ.prod ν)) :
-    ⇑(velocityMomentCLM ψ f) =ᵐ[μ] fun x => ∫ v, f (x, v) * ψ v ∂ν := by
+    ⇑(velocityMomentCLM ψ f) =ᵐ[μ] fun x ↦ ∫ v, f (x, v) * ψ v ∂ν := by
   let g := (lpUncurry ℝ (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)).symm f
   filter_upwards [(innerSL ℝ ψ).coeFn_compLp' g,
     lpUncurry_symm_apply_ae ℝ (by norm_num : (2 : ℝ≥0∞) ≠ ⊤) f] with x hx hg

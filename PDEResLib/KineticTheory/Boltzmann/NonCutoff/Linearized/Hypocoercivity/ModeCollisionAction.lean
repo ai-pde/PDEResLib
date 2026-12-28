@@ -52,7 +52,7 @@ private theorem memLp_modeCollisionDifference {K : CollisionKernel 3} {g : Vel 3
   have hm := measurable_modeCollisionDifference hg
   apply (memLp_two_iff_integrable_sq hm.aestronglyMeasurable).2
   refine ⟨(hm.pow_const 2).aestronglyMeasurable, ?_⟩
-  rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ fun z => sq_nonneg _)]
+  rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ fun z ↦ sq_nonneg _)]
   apply lt_top_iff_ne_top.mpr
   intro he
   apply hd
@@ -62,7 +62,7 @@ private theorem integral_modeCollisionDifference_sq {K : CollisionKernel 3}
     {f : Vel 3 → ℝ} (hf : Measurable f) :
     (∫ z, linearizedDifference f z ^ 2 ∂K.collisionMeasure) =
       4 * (linearizedDirichletForm K f).toReal := by
-  rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun _ => sq_nonneg _)
+  rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun _ ↦ sq_nonneg _)
     ((measurable_modeCollisionDifference hf).pow_const 2).aestronglyMeasurable]
   simp only [linearizedDirichletForm, ENNReal.toReal_mul, ENNReal.toReal_div,
     ENNReal.toReal_one, ENNReal.toReal_ofNat]
@@ -114,7 +114,7 @@ theorem exists_modeVelocityCollisionMoment_le {K : CollisionKernel 3} {s γ : �
   have hφ := φ.continuous.measurable
   have hφD : nonIsotropicEnergy K φ ≠ ⊤ := ne_top_of_le_ne_top (by finiteness) (hSch φ)
   let D := Real.sqrt (linearizedDirichletForm K φ).toReal
-  refine ⟨D, Real.sqrt_nonneg _, fun {f l} h => ?_⟩
+  refine ⟨D, Real.sqrt_nonneg _, fun {f l} h ↦ ?_⟩
   have hf := (Lp.stronglyMeasurable f).measurable
   have hf₂ := memLp_modeCollisionDifference hf (modeCollisionEnergy_finite hK hf h.formDomain)
   have hφ₂ := memLp_modeCollisionDifference hφ (modeCollisionEnergy_finite hK hφ hφD)

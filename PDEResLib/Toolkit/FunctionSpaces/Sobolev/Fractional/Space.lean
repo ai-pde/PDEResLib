@@ -93,16 +93,16 @@ theorem mem_Wsp_iff {u : Lp F p (μ.restrict Ω)} : u ∈ Wsp μ Ω p s F ↔ Me
 
 /-- `W^{s,p} ⊆ W^{⌊s⌋₊,p}`. -/
 theorem Wsp_le_Wkp : Wsp μ Ω p s F ≤ Wkp μ Ω p ⌊s⌋₊ F :=
-  fun _ hu => MemWsp.memWkp hu
+  fun _ hu ↦ MemWsp.memWkp hu
 
 /-- For integer `s`, `W^{s,p} = W^{⌊s⌋₊,p}`. -/
 theorem Wsp_of_fract_eq_zero (hs : Int.fract s = 0) : Wsp μ Ω p s F = Wkp μ Ω p ⌊s⌋₊ F :=
-  SetLike.ext fun _ => memWsp_iff_of_fract_eq_zero hs
+  SetLike.ext fun _ ↦ memWsp_iff_of_fract_eq_zero hs
 
 /-- **Integer order**: `W^{k,p}` in the sense of `Wsp` is `Wkp`. -/
 @[simp]
 theorem Wsp_natCast (k : ℕ) : Wsp μ Ω p k F = Wkp μ Ω p k F :=
-  SetLike.ext fun _ => memWsp_natCast
+  SetLike.ext fun _ ↦ memWsp_natCast
 
 /-- The class in `Lᵖ` of a function in `W^{s,p}` belongs to `Wsp`. -/
 theorem MemWsp.toLp_mem (h : MemWsp μ Ω p s f) : h.memLp.toLp f ∈ Wsp μ Ω p s F :=
@@ -155,18 +155,18 @@ submodule `Wsp`, for `ℂ`-valued functions the complex one. -/
 instance instModule {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SMulCommClass ℝ 𝕜 F] :
     Module 𝕜 (WspSpace μ Ω p s F) :=
   letI : SMul 𝕜 (WspSpace μ Ω p s F) :=
-    ⟨fun c u => toWspSpace ⟨c • (u.ofWspSpace : Lp F p (μ.restrict Ω)),
+    ⟨fun c u ↦ toWspSpace ⟨c • (u.ofWspSpace : Lp F p (μ.restrict Ω)),
       smul_mem_Wsp c u.ofWspSpace.2⟩⟩
   fast_instance% Function.Injective.module 𝕜
-    { toFun := fun u : WspSpace μ Ω p s F => (u.ofWspSpace : Lp F p (μ.restrict Ω))
+    { toFun := fun u : WspSpace μ Ω p s F ↦ (u.ofWspSpace : Lp F p (μ.restrict Ω))
       map_zero' := rfl
-      map_add' := fun _ _ => rfl }
-    (fun u v h => by cases u; cases v; exact congrArg toWspSpace (Subtype.ext h)) fun _ _ => rfl
+      map_add' := fun _ _ ↦ rfl }
+    (fun u v h ↦ by cases u; cases v; exact congrArg toWspSpace (Subtype.ext h)) fun _ _ ↦ rfl
 
 instance instIsScalarTower {R 𝕜 : Type*} [NormedField R] [NormedField 𝕜] [NormedSpace R F]
     [NormedSpace 𝕜 F] [SMulCommClass ℝ R F] [SMulCommClass ℝ 𝕜 F] [SMul R 𝕜]
     [IsScalarTower R 𝕜 F] : IsScalarTower R 𝕜 (WspSpace μ Ω p s F) :=
-  ⟨fun c d u => congrArg toWspSpace (Subtype.ext (smul_assoc c d
+  ⟨fun c d u ↦ congrArg toWspSpace (Subtype.ext (smul_assoc c d
     (u.ofWspSpace : Lp F p (μ.restrict Ω))))⟩
 
 /-- `ofWspSpace` is a left inverse of `toWspSpace`. -/
@@ -182,15 +182,15 @@ def toLp (u : WspSpace μ Ω p s F) : Lp F p (μ.restrict Ω) :=
   u.ofWspSpace
 
 /-- An element of `W^{s,p}(Ω; F)` is coerced to (a representative of) its class in `Lᵖ`. -/
-instance : CoeFun (WspSpace μ Ω p s F) (fun _ => E → F) :=
-  ⟨fun u => u.toLp⟩
+instance : CoeFun (WspSpace μ Ω p s F) (fun _ ↦ E → F) :=
+  ⟨fun u ↦ u.toLp⟩
 
 /-- The coercion to functions is the coercion of the class in `Lᵖ`. -/
 theorem coeFn_def (u : WspSpace μ Ω p s F) : (u : E → F) = u.toLp := rfl
 
 /-- An element of the Sobolev space is determined by its class in `Lᵖ`. -/
 theorem toLp_injective : Function.Injective (toLp : WspSpace μ Ω p s F → _) :=
-  fun u v h => by
+  fun u v h ↦ by
     cases u; cases v
     exact congrArg toWspSpace (Subtype.ext h)
 
@@ -249,7 +249,7 @@ theorem toLp_toWkpSpace (u : WspSpace μ Ω p s F) : u.toWkpSpace.toLp = u.toLp 
 
 /-- An element of `W^{s,p}` is determined by its image in `W^{⌊s⌋₊,p}`. -/
 theorem toWkpSpace_injective : Function.Injective (toWkpSpace : WspSpace μ Ω p s F → _) :=
-  fun _ _ h => ext (congrArg WkpSpace.toLp h)
+  fun _ _ h ↦ ext (congrArg WkpSpace.toLp h)
 
 /-- An element of the Sobolev space built from an element of `W^{⌊s⌋₊,p}` in `W^{s,p}`. -/
 def ofWkpSpace (v : WkpSpace μ Ω p ⌊s⌋₊ F) (hv : MemWsp μ Ω p s v) : WspSpace μ Ω p s F :=
@@ -376,7 +376,7 @@ differential `x ↦ D^k u x`, measured in `FrobeniusMultilinear E F k`. -/
 theorem coeFn_fracDiffQuotLp' (hs : Int.fract s ≠ 0) (u : WspSpace μ Ω p s F) :
     (u.fracDiffQuotLp : E × E → FrobeniusMultilinear E F ⌊s⌋₊) =ᵐ[(μ.restrict Ω).prod
       (μ.restrict Ω)] fracDiffQuot p (Int.fract s)
-        (fun x => toFrobenius (weakIteratedFDeriv μ Ω ⌊s⌋₊ u x)) :=
+        (fun x ↦ toFrobenius (weakIteratedFDeriv μ Ω ⌊s⌋₊ u x)) :=
   (coeFn_fracDiffQuotLp hs u).trans (fracDiffQuot_congr_ae (WkpSpace.coeFn_derivLp _ _ _))
 
 /-- For noninteger `s`, the norm of `fracDiffQuotLp u` is the homogeneous seminorm of order `s`,
@@ -469,7 +469,7 @@ theorem toProdLp_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SM
 
 /-- `toProdLp` is injective, since its first component determines `u`. -/
 theorem toProdLp_injective : Function.Injective (toProdLp μ Ω p s F) :=
-  fun _ _ h => toWkpSpace_injective (congrArg WithLp.fst h)
+  fun _ _ h ↦ toWkpSpace_injective (congrArg WithLp.fst h)
 
 /-- The **fractional Sobolev norm** on `W^{s,p}(Ω; F)`, induced by `WspSpace.toProdLp`. -/
 instance instNormedAddCommGroup : NormedAddCommGroup (WspSpace μ Ω p s F) :=
@@ -585,7 +585,7 @@ variable (𝕜 μ Ω p s F) in
 complex-valued functions). -/
 def toLpCLM : WspSpace μ Ω p s F →L[𝕜] Lp F p (μ.restrict Ω) :=
   LinearMap.mkContinuous { toFun := toLp, map_add' := toLp_add, map_smul' := toLp_smul } 1
-    fun u => by simpa using norm_toLp_le u
+    fun u ↦ by simpa using norm_toLp_le u
 
 /-- `toLpCLM u = u.toLp`. -/
 @[simp]
@@ -601,7 +601,7 @@ variable (𝕜 μ Ω p s F) in
 def toWkpSpaceCLM : WspSpace μ Ω p s F →L[𝕜] WkpSpace μ Ω p ⌊s⌋₊ F :=
   LinearMap.mkContinuous
     { toFun := toWkpSpace, map_add' := toWkpSpace_add, map_smul' := toWkpSpace_smul } 1
-    fun u => by simpa using norm_toWkpSpace_le u
+    fun u ↦ by simpa using norm_toWkpSpace_le u
 
 /-- `toWkpSpaceCLM u = u.toWkpSpace`. -/
 @[simp]
@@ -691,13 +691,13 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 quotients of `D^k uₙ` converge in `Lᵖ(Ω × Ω)` to `Q`, then `Q` is the difference quotient of
 `D^k v` (`fracDiffQuot_ae_eq_of_tendsto`), so `v ∈ W^{s,p}` and `(v, Q) = toProdLp v`. -/
 theorem isClosed_range_toProdLp : IsClosed (Set.range (toProdLp μ Ω p s F)) := by
-  refine IsSeqClosed.isClosed fun w G hw hlim => ?_
+  refine IsSeqClosed.isClosed fun w G hw hlim ↦ ?_
   choose u hu using hw
-  have h₁ : Tendsto (fun n => (u n).toWkpSpace) atTop (𝓝 G.fst) :=
-    (((WithLp.continuous_fst p _ _).tendsto G).comp hlim).congr fun n => by
+  have h₁ : Tendsto (fun n ↦ (u n).toWkpSpace) atTop (𝓝 G.fst) :=
+    (((WithLp.continuous_fst p _ _).tendsto G).comp hlim).congr fun n ↦ by
       simp only [Function.comp_apply, ← hu n, toProdLp_fst]
-  have h₂ : Tendsto (fun n => (u n).fracDiffQuotLp) atTop (𝓝 G.snd) :=
-    (((WithLp.continuous_snd p _ _).tendsto G).comp hlim).congr fun n => by
+  have h₂ : Tendsto (fun n ↦ (u n).fracDiffQuotLp) atTop (𝓝 G.snd) :=
+    (((WithLp.continuous_snd p _ _).tendsto G).comp hlim).congr fun n ↦ by
       simp only [Function.comp_apply, ← hu n, toProdLp_snd]
   by_cases hs : Int.fract s = 0
   · have h0 : G.snd = 0 := tendsto_nhds_unique h₂ (by
@@ -707,7 +707,7 @@ theorem isClosed_range_toProdLp : IsClosed (Set.range (toProdLp μ Ω p s F)) :=
     rw [toProdLp_apply, fracDiffQuotLp_of_fract_eq_zero hs, toWkpSpace_ofWkpSpace, ← h0]
     rfl
   have hd := ((WkpSpace.continuous_derivLp ⌊s⌋₊ le_rfl).tendsto G.fst).comp h₁
-  have hae := fracDiffQuot_ae_eq_of_tendsto hd h₂ fun n => (coeFn_fracDiffQuotLp hs (u n)).symm
+  have hae := fracDiffQuot_ae_eq_of_tendsto hd h₂ fun n ↦ (coeFn_fracDiffQuotLp hs (u n)).symm
   have hmem : MemWsp μ Ω p s G.fst := by
     refine memWsp_iff_memWkp_and_homogeneousWspENorm_lt_top.2 ⟨G.fst.memWkp, ?_⟩
     rw [G.fst.homogeneousWspENorm_eq_fracDiffENorm_derivLp hs, fracDiffENorm,
@@ -782,8 +782,8 @@ theorem inner_def (u v : WspSpace μ Ω 2 s F) :
 difference quotients. -/
 theorem inner_fracDiffQuotLp (hs : Int.fract s ≠ 0) (u v : WspSpace μ Ω 2 s F) :
     ⟪u.fracDiffQuotLp, v.fracDiffQuotLp⟫ = ∫ z, ⟪fracDiffQuot 2 (Int.fract s)
-      (fun x => toFrobenius (weakIteratedFDeriv μ Ω ⌊s⌋₊ u x)) z, fracDiffQuot 2 (Int.fract s)
-      (fun x => toFrobenius (weakIteratedFDeriv μ Ω ⌊s⌋₊ v x)) z⟫
+      (fun x ↦ toFrobenius (weakIteratedFDeriv μ Ω ⌊s⌋₊ u x)) z, fracDiffQuot 2 (Int.fract s)
+      (fun x ↦ toFrobenius (weakIteratedFDeriv μ Ω ⌊s⌋₊ v x)) z⟫
       ∂(μ.restrict Ω).prod (μ.restrict Ω) := by
   rw [L2.inner_def]
   refine integral_congr_ae ?_

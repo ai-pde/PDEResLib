@@ -73,7 +73,7 @@ theorem eLpNorm_le_enorm (hs0 : 0 < s) (hs1 : s < 1) (hsp : s * p < Module.finra
     have h := homogeneousWspENorm_le_enorm hfr u
     rw [homogeneousWspENorm_of_mem_Ioo ⟨hs0, hs1⟩] at h
     have h' : ∀ f : E → F, fracDiffENorm μ ((⊤ : Opens E) : Set E) p s f =
-        fracDiffENorm μ univ p s f := fun f => by rw [Opens.coe_top]
+        fracDiffENorm μ univ p s f := fun f ↦ by rw [Opens.coe_top]
     rwa [h'] at h
   calc eLpNorm u q μ ≤ eLpNorm u p μ + fracSobolevConst μ s p * fracDiffENorm μ univ p s u :=
         eLpNorm_le_eLpNorm_add_fracSobolevConst_mul_fracDiffENorm hp hs0 hsp hpq hq (memLp u)
@@ -97,16 +97,16 @@ def toLpOfLE (hs0 : 0 < s) (hs1 : s < 1) (hsp : s * p < Module.finrank ℝ E)
     (hpq : (p : ℝ≥0∞) ≤ q) (hq : q ≤ fracSobolevConjugate (Module.finrank ℝ E) s p) :
     WspSpace μ ⊤ p s F →L[ℝ] Lp F q μ :=
   LinearMap.mkContinuous
-    { toFun := fun u => (memLp_of_le hs0 hs1 hsp hpq hq u).toLp u
-      map_add' := fun u v => by
+    { toFun := fun u ↦ (memLp_of_le hs0 hs1 hsp hpq hq u).toLp u
+      map_add' := fun u v ↦ by
         rw [← MemLp.toLp_add]
         refine MemLp.toLp_congr _ _ ?_
         simpa only [coeFn_def, toLp_add] using ae_eq_of_restrict_top (Lp.coeFn_add u.toLp v.toLp)
-      map_smul' := fun c u => by
+      map_smul' := fun c u ↦ by
         rw [RingHom.id_apply, ← MemLp.toLp_const_smul]
         refine MemLp.toLp_congr _ _ ?_
         simpa only [coeFn_def, toLp_smul] using ae_eq_of_restrict_top (Lp.coeFn_smul c u.toLp) }
-    (1 + fracSobolevConst μ s p) fun u => by
+    (1 + fracSobolevConst μ s p) fun u ↦ by
       simp only [LinearMap.coe_mk, AddHom.coe_mk, Lp.norm_toLp]
       refine ENNReal.toReal_le_of_le_ofReal (by positivity) ?_
       rw [ENNReal.ofReal_mul (by positivity), ofReal_norm]

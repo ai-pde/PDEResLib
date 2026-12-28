@@ -36,8 +36,8 @@ theorem HasAngularTailBound.tendsto_nonIsotropicEnergy_mul_of_tendsto_zero
     {q : ℕ → V → ℝ} (hm : ∀ n, Measurable (q n))
     {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hq : ∀ n v, q n v ^ 2 ≤ A)
     (hdiff : ∀ n v w, (q n w - q n v) ^ 2 ≤ B * min (‖w - v‖ ^ 2) 1)
-    (hlim : ∀ v, Tendsto (fun n => q n v) atTop (𝓝 0)) :
-    Tendsto (fun n => nonIsotropicEnergy K (fun v => q n v * g v)) atTop (𝓝 0) := by
+    (hlim : ∀ v, Tendsto (fun n ↦ q n v) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ nonIsotropicEnergy K (fun v ↦ q n v * g v)) atTop (𝓝 0) := by
   let μ := K.collisionMeasure
   let F (x : Z) := ENNReal.ofReal (M x.1.2 * (g (postVel x.1.1 x.1.2 x.2) - g x.1.1) ^ 2)
   let G (p : P × P) := ENNReal.ofReal (M p.1.2 *
@@ -52,7 +52,7 @@ theorem HasAngularTailBound.tendsto_nonIsotropicEnergy_mul_of_tendsto_zero
   have hF : Measurable F := by simp only [F, stdMaxwellian_def]; fun_prop
   have hG : Measurable G := by simp only [G, stdMaxwellian_def]; fun_prop
   have hcp := (continuous_collisionPair (d := d)).measurable
-  have hG' : Measurable (fun x => G (collisionPair x)) := hG.comp hcp
+  have hG' : Measurable (fun x ↦ G (collisionPair x)) := hG.comp hcp
   have hH : Measurable H := by simp only [H, stdMaxwellian_def]; fun_prop
   have hU (n : ℕ) : Measurable (U n) := by
     have hqn := hm n
@@ -85,7 +85,7 @@ theorem HasAngularTailBound.tendsto_nonIsotropicEnergy_mul_of_tendsto_zero
   have hWfin : (∫⁻ x : Z, W x ∂μ) ≠ ⊤ := by
     have hAF := hF.const_mul (ENNReal.ofReal A)
     have hBG := hG'.const_mul (ENNReal.ofReal B)
-    have hAB : Measurable (fun x : Z => ENNReal.ofReal A * F x +
+    have hAB : Measurable (fun x : Z ↦ ENNReal.ofReal A * F x +
         ENNReal.ofReal B * G (collisionPair x)) := hAF.add hBG
     unfold W
     rw [lintegral_const_mul _ hAB, lintegral_add_left hAF,
@@ -132,21 +132,21 @@ theorem HasAngularTailBound.tendsto_nonIsotropicEnergy_mul_of_tendsto_zero
     apply ENNReal.ofReal_le_ofReal
     rw [mul_assoc]
     exact mul_le_mul_of_nonneg_right (hq _ _) (mul_nonneg (sq_nonneg _) (sq_nonneg _))
-  have hUt (x : Z) : Tendsto (fun n => U n x) atTop (𝓝 0) := by
+  have hUt (x : Z) : Tendsto (fun n ↦ U n x) atTop (𝓝 0) := by
     have h₁ := (hlim (postVel x.1.1 x.1.2 x.2)).mul_const (g (postVel x.1.1 x.1.2 x.2))
     have h₂ := (hlim x.1.1).mul_const (g x.1.1)
     have h₃ := ((h₁.sub h₂).pow 2).const_mul (M x.1.2)
     simpa only [U, Function.comp_def, zero_mul, sub_zero, zero_pow (by decide : (2 : ℕ) ≠ 0),
       mul_zero, ENNReal.ofReal_zero] using ENNReal.continuous_ofReal.continuousAt.tendsto.comp h₃
-  have hJt (x : Z) : Tendsto (fun n => J n x) atTop (𝓝 0) := by
+  have hJt (x : Z) : Tendsto (fun n ↦ J n x) atTop (𝓝 0) := by
     have h₁ := (((hlim x.1.2).mul_const (g x.1.2)).pow 2).mul_const
       ((Real.sqrt (M (postVel x.1.1 x.1.2 x.2)) - Real.sqrt (M x.1.1)) ^ 2)
     simpa only [J, Function.comp_def, zero_mul, zero_pow (by decide : (2 : ℕ) ≠ 0),
       ENNReal.ofReal_zero] using ENNReal.continuous_ofReal.continuousAt.tendsto.comp h₁
-  have hUlim := tendsto_lintegral_of_dominated_convergence (μ := μ) (f := fun _ => 0)
-    W hU (fun n => ae_of_all _ (hpt n)) hWfin (ae_of_all _ hUt)
-  have hJlim := tendsto_lintegral_of_dominated_convergence (μ := μ) (f := fun _ => 0)
-    (fun x => ENNReal.ofReal A * H x) hJ (fun n => ae_of_all _ (hJpt n))
+  have hUlim := tendsto_lintegral_of_dominated_convergence (μ := μ) (f := fun _ ↦ 0)
+    W hU (fun n ↦ ae_of_all _ (hpt n)) hWfin (ae_of_all _ hUt)
+  have hJlim := tendsto_lintegral_of_dominated_convergence (μ := μ) (f := fun _ ↦ 0)
+    (fun x ↦ ENNReal.ofReal A * H x) hJ (fun n ↦ ae_of_all _ (hJpt n))
     (by rw [lintegral_const_mul _ hH]; exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top hsecond)
     (ae_of_all _ hJt)
   simpa only [nonIsotropicEnergy, lintegral_zero, zero_add, U, J] using hUlim.add hJlim
@@ -162,21 +162,21 @@ theorem HasAngularTailBound.exists_compactlySupported_approx_nonIsotropicEnergy
     (hW : (∫⁻ v : V, ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2)) ≠ ⊤) :
     ∃ f : ℕ → V → ℝ, (∀ n, Measurable (f n)) ∧
       (∀ (n : ℕ) v, (n : ℝ) + 1 ≤ ‖v‖ → f n v = 0) ∧
-      Tendsto (fun n => nonIsotropicEnergy K (fun v => g v - f n v)) atTop (𝓝 0) ∧
+      Tendsto (fun n ↦ nonIsotropicEnergy K (fun v ↦ g v - f n v)) atTop (𝓝 0) ∧
       (MemLp g 2 volume →
-        Tendsto (fun n => eLpNorm (fun v => g v - f n v) 2 volume) atTop (𝓝 0)) := by
+        Tendsto (fun n ↦ eLpNorm (fun v ↦ g v - f n v) 2 volume) atTop (𝓝 0)) := by
   let q (n : ℕ) (v : V) := min 1 (max 0 (‖v‖ - n))
   let f (n : ℕ) (v : V) := (1 - q n v) * g v
   have hq₀ (n : ℕ) (v : V) : 0 ≤ q n v := le_min zero_le_one (le_max_left _ _)
   have hq₁ (n : ℕ) (v : V) : q n v ≤ 1 := min_le_left _ _
   have hq (n : ℕ) : LipschitzWith 1 (q n) := by
-    have hf : LipschitzWith 1 (fun v : V => ‖v‖ - n) := by
-      refine lipschitzWith_iff_dist_le_mul.mpr fun v w => ?_
+    have hf : LipschitzWith 1 (fun v : V ↦ ‖v‖ - n) := by
+      refine lipschitzWith_iff_dist_le_mul.mpr fun v w ↦ ?_
       simp only [dist_eq_norm, Real.norm_eq_abs, sub_sub_sub_cancel_right, NNReal.coe_one, one_mul]
       exact abs_norm_sub_norm_le v w
     exact (hf.const_max 0).const_min 1
-  refine ⟨f, fun n => (measurable_const.sub (hq n).continuous.measurable).mul hg,
-    fun n v hv => ?_, ?_⟩
+  refine ⟨f, fun n ↦ (measurable_const.sub (hq n).continuous.measurable).mul hg,
+    fun n v hv ↦ ?_, ?_⟩
   · have hv' : 1 ≤ ‖v‖ - n := by linarith
     simp [f, q, max_eq_right (zero_le_one.trans hv'), min_eq_left hv']
   have hq₂ (n : ℕ) (v : V) : q n v ^ 2 ≤ 1 := by
@@ -192,23 +192,23 @@ theorem HasAngularTailBound.exists_compactlySupported_approx_nonIsotropicEnergy
     constructor
     · simpa only [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) hnear 2
     · simpa only [sq_abs, one_pow] using pow_le_pow_left₀ (abs_nonneg _) hfar 2
-  have hlim (v : V) : Tendsto (fun n => q n v) atTop (𝓝 0) := by
+  have hlim (v : V) : Tendsto (fun n ↦ q n v) atTop (𝓝 0) := by
     refine tendsto_const_nhds.congr' ?_
     obtain ⟨N, hN⟩ := exists_nat_ge ‖v‖
     filter_upwards [eventually_ge_atTop N] with n hn
     have h := hN.trans (Nat.cast_le.mpr hn)
     simp [q, max_eq_left (sub_nonpos.mpr h)]
   have ht := h.tendsto_nonIsotropicEnergy_mul_of_tendsto_zero hd hs hγ hk hkin hg hE hW
-    (fun n => (hq n).continuous.measurable) zero_le_one zero_le_one hq₂ hqd hlim
-  have he (n : ℕ) : (fun v => g v - f n v) = fun v => q n v * g v := by
+    (fun n ↦ (hq n).continuous.measurable) zero_le_one zero_le_one hq₂ hqd hlim
+  have he (n : ℕ) : (fun v ↦ g v - f n v) = fun v ↦ q n v * g v := by
     funext v
     unfold f
     ring
-  refine ⟨by simpa only [he] using ht, fun hm => ?_⟩
+  refine ⟨by simpa only [he] using ht, fun hm ↦ ?_⟩
   simp_rw [he]
   refine tendsto_eLpNorm_zero_of_dominated (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)
-    (fun n => ((hq n).continuous.measurable.mul hg).aestronglyMeasurable) hm.norm
-    (fun n => ae_of_all _ fun v => ?_) (ae_of_all _ fun v => ?_)
+    (fun n ↦ ((hq n).continuous.measurable.mul hg).aestronglyMeasurable) hm.norm
+    (fun n ↦ ae_of_all _ fun v ↦ ?_) (ae_of_all _ fun v ↦ ?_)
   · rw [norm_mul, Real.norm_of_nonneg (hq₀ n v)]
     exact mul_le_of_le_one_left (norm_nonneg _) (hq₁ n v)
   · simpa only [zero_mul] using (hlim v).mul_const (g v)

@@ -73,11 +73,11 @@ theorem continuous_laplacianSymbol : Continuous (laplacianSymbol (E := E)) := by
   fun_prop
 
 theorem measurable_laplacianSymbol [MeasurableSpace E] [OpensMeasurableSpace E] :
-    Measurable fun ξ : E => (laplacianSymbol ξ : ℂ) :=
+    Measurable fun ξ : E ↦ (laplacianSymbol ξ : ℂ) :=
   (Complex.continuous_ofReal.comp continuous_laplacianSymbol).measurable
 
 theorem hasTemperateGrowth_laplacianSymbol [InnerProductSpace ℝ E] :
-    (fun ξ : E => (laplacianSymbol ξ : ℂ)).HasTemperateGrowth := by
+    (fun ξ : E ↦ (laplacianSymbol ξ : ℂ)).HasTemperateGrowth := by
   unfold laplacianSymbol
   fun_prop
 
@@ -114,9 +114,9 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
 
 /-- **The Laplacian is the Fourier multiplier `-4π²‖ξ‖²`**: `𝓕(Δf) = -4π²‖ξ‖² 𝓕f`. -/
 theorem fourier_laplacian_eq_smulLeftCLM (f : 𝓢'(E, F)) :
-    𝓕 (Δ f) = smulLeftCLM F (fun ξ => (laplacianSymbol ξ : ℂ)) (𝓕 f) := by
-  have h : (fun ξ : E => (laplacianSymbol ξ : ℂ)) =
-      ((-(2 * π) ^ 2 : ℝ) : ℂ) • fun ξ : E => ((‖ξ‖ ^ 2 : ℝ) : ℂ) := by
+    𝓕 (Δ f) = smulLeftCLM F (fun ξ ↦ (laplacianSymbol ξ : ℂ)) (𝓕 f) := by
+  have h : (fun ξ : E ↦ (laplacianSymbol ξ : ℂ)) =
+      ((-(2 * π) ^ 2 : ℝ) : ℂ) • fun ξ : E ↦ ((‖ξ‖ ^ 2 : ℝ) : ℂ) := by
     ext ξ
     simp only [laplacianSymbol, Pi.smul_apply, smul_eq_mul]
     push_cast
@@ -127,8 +127,8 @@ theorem fourier_laplacian_eq_smulLeftCLM (f : 𝓢'(E, F)) :
 /-- **`J² = 1 - (2π)⁻² Δ`**: the Bessel potential of order `2` (symbol `1 + ‖ξ‖²`). -/
 theorem besselPotential_two_apply (f : 𝓢'(E, F)) :
     besselPotential E F 2 f = f - ((2 * π) ^ 2)⁻¹ • Δ f := by
-  have h : (fun x : E => (((1 + ‖x‖ ^ 2) ^ ((2 : ℝ) / 2) : ℝ) : ℂ)) =
-      (fun _ => (1 : ℂ)) + fun x => ((‖x‖ ^ 2 : ℝ) : ℂ) := by
+  have h : (fun x : E ↦ (((1 + ‖x‖ ^ 2) ^ ((2 : ℝ) / 2) : ℝ) : ℂ)) =
+      (fun _ ↦ (1 : ℂ)) + fun x ↦ ((‖x‖ ^ 2 : ℝ) : ℂ) := by
     ext x
     simp
   rw [laplacian_eq_fourierMultiplierCLM, besselPotential, h, fourierMultiplierCLM_apply,
@@ -150,7 +150,7 @@ theorem memSobolev_add_two_of_laplacian {r : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ 
 theorem memSobolev_add_two_iff {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
     [CompleteSpace F] {r : ℝ} {u : 𝓢'(E, F)} :
     MemSobolev (r + 2) 2 u ↔ MemSobolev r 2 u ∧ MemSobolev r 2 (Δ u) := by
-  refine ⟨fun h => ⟨h.mono (by linarith), ?_⟩, fun h => memSobolev_add_two_of_laplacian h.1 h.2⟩
+  refine ⟨fun h ↦ ⟨h.mono (by linarith), ?_⟩, fun h ↦ memSobolev_add_two_of_laplacian h.1 h.2⟩
   simpa using h.laplacian
 
 /-- The weak formulation of `-Δu = w` for `Lᵖ` functions: `∫ χ • w = ∫ (-Δχ) • u` for every
@@ -159,8 +159,8 @@ theorem toTemperedDistribution_eq_neg_laplacian_iff {p q : ℝ≥0∞} [Fact (1 
     {u : Lp F p (volume : Measure E)} {w : Lp F q (volume : Measure E)} :
     (w : 𝓢'(E, F)) = -Δ (u : 𝓢'(E, F)) ↔
       ∀ χ : 𝓢(E, ℂ), ∫ x, χ x • w x = ∫ x, (-(Δ χ) x) • u x := by
-  refine ⟨fun h χ => ?_, fun h => ?_⟩
-  · have := congrArg (fun T : 𝓢'(E, F) => T χ) h
+  refine ⟨fun h χ ↦ ?_, fun h ↦ ?_⟩
+  · have := congrArg (fun T : 𝓢'(E, F) ↦ T χ) h
     simpa [integral_neg] using this
   · ext χ
     simpa [integral_neg] using h χ
@@ -189,7 +189,7 @@ variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteS
 theorem fourier_ae_eq_of_laplacian {u w : Lp F 2 (volume : Measure E)}
     (h : (w : 𝓢'(E, F)) = Δ (u : 𝓢'(E, F))) :
     (𝓕 w : Lp F 2 (volume : Measure E)) =ᵐ[volume]
-      fun ξ => (laplacianSymbol ξ : ℂ) • (𝓕 u : Lp F 2 (volume : Measure E)) ξ := by
+      fun ξ ↦ (laplacianSymbol ξ : ℂ) • (𝓕 u : Lp F 2 (volume : Measure E)) ξ := by
   refine ae_eq_smul_of_smulLeftCLM_toTemperedDistribution_eq hasTemperateGrowth_laplacianSymbol
     (Eq.symm ?_)
   rw [← Lp.fourier_toTemperedDistribution_eq, ← Lp.fourier_toTemperedDistribution_eq, h,
@@ -211,7 +211,7 @@ every Schwartz `χ` (`-Δu = w` in the sense of distributions), then `𝓕w = 4�
 theorem fourier_ae_eq_of_weak_neg_laplacian {u w : Lp F 2 (volume : Measure E)}
     (hweak : ∀ χ : 𝓢(E, ℂ), ∫ x, χ x • w x = ∫ x, (-(Δ χ) x) • u x) :
     (𝓕 w : Lp F 2 (volume : Measure E)) =ᵐ[volume]
-      fun ξ => ((4 * π ^ 2 * ‖ξ‖ ^ 2 : ℝ) : ℂ) • (𝓕 u : Lp F 2 (volume : Measure E)) ξ := by
+      fun ξ ↦ ((4 * π ^ 2 * ‖ξ‖ ^ 2 : ℝ) : ℂ) • (𝓕 u : Lp F 2 (volume : Measure E)) ξ := by
   have h := toTemperedDistribution_eq_neg_laplacian_iff.2 hweak
   have hΔ : ((-w : Lp F 2 volume) : 𝓢'(E, F)) = Δ (u : 𝓢'(E, F)) := by
     rw [coe_lp_neg, h, neg_neg]
@@ -238,7 +238,7 @@ section Laplacian
 a.e. -/
 theorem weightedFourier_ae_eq_of_eq_laplacian {u : BesselPotentialSpace E F s 2}
     {v : BesselPotentialSpace E F t 2} (hv : v.toDistribution = Δ u.toDistribution) :
-    weightedFourier v =ᵐ[volume] fun ξ =>
+    weightedFourier v =ᵐ[volume] fun ξ ↦
       ((((1 + ‖ξ‖ ^ 2) ^ ((t - s) / 2) : ℝ) : ℂ) * laplacianSymbol ξ) • weightedFourier u ξ :=
   weightedFourier_ae_eq_of_fourier_eq hasTemperateGrowth_laplacianSymbol
     (by rw [hv, fourier_laplacian_eq_smulLeftCLM])
@@ -246,7 +246,7 @@ theorem weightedFourier_ae_eq_of_eq_laplacian {u : BesselPotentialSpace E F s 2}
 /-- If `v ∈ H^t` represents `Δu` for `u ∈ H^s`, then `𝓕v = -4π²‖ξ‖² 𝓕u` a.e. -/
 theorem fourierRep_ae_eq_of_eq_laplacian {u : BesselPotentialSpace E F s 2}
     {v : BesselPotentialSpace E F t 2} (hv : v.toDistribution = Δ u.toDistribution) :
-    (fourierRep v : E → F) =ᵐ[volume] fun ξ => (laplacianSymbol ξ : ℂ) • fourierRep u ξ :=
+    (fourierRep v : E → F) =ᵐ[volume] fun ξ ↦ (laplacianSymbol ξ : ℂ) • fourierRep u ξ :=
   fourierRep_ae_eq_of_fourier_eq hasTemperateGrowth_laplacianSymbol
     (by rw [hv, fourier_laplacian_eq_smulLeftCLM])
 
@@ -278,7 +278,7 @@ variable (E F) in
 /-- **The Laplacian on Bessel potential spaces**: `Δ : H^s(E; F) →L[ℂ] H^t(E; F)` for `t + 2 ≤ s`,
 of norm at most `4π²` (`opNorm_laplacian_le`). -/
 def laplacian (h : t + 2 ≤ s) : BesselPotentialSpace E F s 2 →L[ℂ] BesselPotentialSpace E F t 2 :=
-  (laplacianₗ E F h).mkContinuous (4 * π ^ 2) fun _ => norm_le_of_eq_laplacian h rfl
+  (laplacianₗ E F h).mkContinuous (4 * π ^ 2) fun _ ↦ norm_le_of_eq_laplacian h rfl
 
 /-- `laplacian` is the distributional Laplacian. -/
 @[simp]
@@ -296,19 +296,19 @@ theorem opNorm_laplacian_le (h : t + 2 ≤ s) : ‖laplacian E F h‖ ≤ 4 * π
 
 /-- **`⟨ξ⟩^t 𝓕(Δu) = ⟨ξ⟩^{t-s} (-4π²‖ξ‖²) ⟨ξ⟩^s 𝓕u`** a.e. (the `L²` form). -/
 theorem weightedFourier_laplacian (h : t + 2 ≤ s) (u : BesselPotentialSpace E F s 2) :
-    weightedFourier (laplacian E F h u) =ᵐ[volume] fun ξ =>
+    weightedFourier (laplacian E F h u) =ᵐ[volume] fun ξ ↦
       ((((1 + ‖ξ‖ ^ 2) ^ ((t - s) / 2) : ℝ) : ℂ) * laplacianSymbol ξ) • weightedFourier u ξ :=
   weightedFourier_ae_eq_of_eq_laplacian rfl
 
 /-- **`𝓕(Δu) = -4π²‖ξ‖² 𝓕u`** a.e., for `u ∈ H^s`. -/
 theorem fourierRep_laplacian (h : t + 2 ≤ s) (u : BesselPotentialSpace E F s 2) :
     (fourierRep (laplacian E F h u) : E → F) =ᵐ[volume]
-      fun ξ => (laplacianSymbol ξ : ℂ) • fourierRep u ξ :=
+      fun ξ ↦ (laplacianSymbol ξ : ℂ) • fourierRep u ξ :=
   fourierRep_ae_eq_of_eq_laplacian rfl
 
 /-- For `u ∈ H^s` and `t + 2 ≤ s`, `-4π²‖ξ‖² 𝓕u ∈ L²((1 + ‖ξ‖²)^t dξ)`. -/
 theorem memLp_laplacianSymbol_smul_fourierRep (h : t + 2 ≤ s) (u : BesselPotentialSpace E F s 2) :
-    MemLp (fun ξ => (laplacianSymbol ξ : ℂ) • fourierRep u ξ) 2 (hsMeasure E t) :=
+    MemLp (fun ξ ↦ (laplacianSymbol ξ : ℂ) • fourierRep u ξ) 2 (hsMeasure E t) :=
   (Lp.memLp (fourierRep (laplacian E F h u))).ae_eq
     ((hsMeasure_absolutelyContinuous t).ae_le (fourierRep_laplacian h u))
 
@@ -318,11 +318,11 @@ theorem fourierRep_smul_sub_laplacian (c : ℂ) {u : BesselPotentialSpace E F s 
     {v : BesselPotentialSpace E F t 2}
     (hv : v.toDistribution = c • u.toDistribution - Δ u.toDistribution) :
     (fourierRep v : E → F) =ᵐ[volume]
-      fun ξ => (c - (laplacianSymbol ξ : ℂ)) • fourierRep u ξ := by
-  refine fourierRep_ae_eq_of_fourier_eq (g := fun ξ => c - (laplacianSymbol ξ : ℂ))
+      fun ξ ↦ (c - (laplacianSymbol ξ : ℂ)) • fourierRep u ξ := by
+  refine fourierRep_ae_eq_of_fourier_eq (g := fun ξ ↦ c - (laplacianSymbol ξ : ℂ))
     ((Function.HasTemperateGrowth.const c).sub hasTemperateGrowth_laplacianSymbol) ?_
-  have hc : (fun ξ : E => c - (laplacianSymbol ξ : ℂ)) =
-      (fun _ => c) - fun ξ => (laplacianSymbol ξ : ℂ) := rfl
+  have hc : (fun ξ : E ↦ c - (laplacianSymbol ξ : ℂ)) =
+      (fun _ ↦ c) - fun ξ ↦ (laplacianSymbol ξ : ℂ) := rfl
   rw [hc, smulLeftCLM_sub (by fun_prop) hasTemperateGrowth_laplacianSymbol, sub_apply,
     smulLeftCLM_const, hv, sub_eq_add_neg, FourierTransform.fourier_add,
     FourierTransform.fourier_neg, fourier_smul, fourier_laplacian_eq_smulLeftCLM, ← sub_eq_add_neg]
@@ -342,7 +342,7 @@ section L2
 
 /-- For `u ∈ H²`, `-4π²‖ξ‖² 𝓕u ∈ L²`. -/
 theorem memLp_laplacianSymbol_smul_fourierRep_two (u : BesselPotentialSpace E F 2 2) :
-    MemLp (fun ξ => (laplacianSymbol ξ : ℂ) • fourierRep u ξ) 2 volume := by
+    MemLp (fun ξ ↦ (laplacianSymbol ξ : ℂ) • fourierRep u ξ) 2 volume := by
   simpa [hsMeasure_zero] using
     memLp_laplacianSymbol_smul_fourierRep (t := 0) (by norm_num) u
 
@@ -359,7 +359,7 @@ transform. -/
 theorem fourier_besselLp_laplacian (h : (0 : ℝ) + 2 ≤ s) {u : Lp F 2 (volume : Measure E)}
     (hu : MemSobolev s 2 (u : 𝓢'(E, F))) :
     (𝓕 (besselLp (laplacian E F h (ofMemSobolev hu))) : Lp F 2 (volume : Measure E))
-      =ᵐ[volume] fun ξ => (laplacianSymbol ξ : ℂ) • (𝓕 u : Lp F 2 (volume : Measure E)) ξ :=
+      =ᵐ[volume] fun ξ ↦ (laplacianSymbol ξ : ℂ) • (𝓕 u : Lp F 2 (volume : Measure E)) ξ :=
   fourier_ae_eq_of_laplacian (by rw [← toDistribution_eq_besselLp_of_zero]; rfl)
 
 /-- **The Laplacian is the weak Laplacian**: for `u ∈ L² ∩ H^s` (`s ≥ 2`) and every Schwartz

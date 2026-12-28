@@ -67,54 +67,54 @@ theorem inverseFlow_self (s : ℝ) (x : Fin d → ℝ) : hX.inverseFlow s s x = 
 
 /-- The joint derivative of `(r, y) ↦ X(s; r, y)`. -/
 theorem differentiable_uncurry (s : ℝ) :
-    Differentiable ℝ fun p : ℝ × (Fin d → ℝ) => X s p.1 p.2 :=
+    Differentiable ℝ fun p : ℝ × (Fin d → ℝ) ↦ X s p.1 p.2 :=
   ((hX.inverseFlow s).contDiff_uncurry).differentiable (by simp)
 
 /-- **The inverse flow map is transported by `u`**: `∂ₜ X(s; t, x) + D_x X(s; t, x) u(t, x) = 0`. -/
 theorem transport (s t : ℝ) (x : Fin d → ℝ) :
-    dt (fun t x => X s t x) t x + fderiv ℝ (X s t) x (u t x) = 0 := by
-  set G : ℝ × (Fin d → ℝ) → Fin d → ℝ := fun p => X s p.1 p.2 with hG
+    dt (fun t x ↦ X s t x) t x + fderiv ℝ (X s t) x (u t x) = 0 := by
+  set G : ℝ × (Fin d → ℝ) → Fin d → ℝ := fun p ↦ X s p.1 p.2 with hG
   have hGd : HasFDerivAt G (fderiv ℝ G (t, x)) (t, x) := (hX.differentiable_uncurry s (t, x)).hasFDerivAt
   -- along the trajectory `r ↦ (r, X(r; t, x))` the map `G` is constant
-  have hc0 : HasDerivAt (fun r : ℝ => ((r, X r t x) : ℝ × (Fin d → ℝ)))
+  have hc0 : HasDerivAt (fun r : ℝ ↦ ((r, X r t x) : ℝ × (Fin d → ℝ)))
       ((1 : ℝ), u t (X t t x)) t := (hasDerivAt_id t).prodMk (hX.hasDerivAt t t x)
   have h1 := ((hX.differentiable_uncurry s (t, X t t x)).hasFDerivAt).comp_hasDerivAt t hc0
   rw [hX.self] at h1
-  have hconst : (G ∘ fun r : ℝ => ((r, X r t x) : ℝ × (Fin d → ℝ))) = fun _ => X s t x := by
+  have hconst : (G ∘ fun r : ℝ ↦ ((r, X r t x) : ℝ × (Fin d → ℝ))) = fun _ ↦ X s t x := by
     funext r; simp [hG, hX.cocycle]
   rw [hconst] at h1
   have h0 : fderiv ℝ G (t, x) ((1 : ℝ), u t x) = 0 := ((hasDerivAt_const t (X s t x)).unique h1).symm
   -- the two partial derivatives
-  have hdt : dt (fun t x => X s t x) t x = fderiv ℝ G (t, x) ((1 : ℝ), (0 : Fin d → ℝ)) := by
-    have h2 : HasDerivAt (fun r : ℝ => ((r, x) : ℝ × (Fin d → ℝ))) ((1 : ℝ), (0 : Fin d → ℝ)) t :=
+  have hdt : dt (fun t x ↦ X s t x) t x = fderiv ℝ G (t, x) ((1 : ℝ), (0 : Fin d → ℝ)) := by
+    have h2 : HasDerivAt (fun r : ℝ ↦ ((r, x) : ℝ × (Fin d → ℝ))) ((1 : ℝ), (0 : Fin d → ℝ)) t :=
       (hasDerivAt_id t).prodMk (hasDerivAt_const t x)
     exact (hGd.comp_hasDerivAt t h2).deriv
   have hdx : fderiv ℝ (X s t) x (u t x) = fderiv ℝ G (t, x) ((0 : ℝ), u t x) :=
-    SFlow.fderiv_slice_apply (θ := fun r y => X s r y) (hX.differentiable_uncurry s) t x (u t x)
+    SFlow.fderiv_slice_apply (θ := fun r y ↦ X s r y) (hX.differentiable_uncurry s) t x (u t x)
   rw [hdt, hdx, ← map_add]
   simpa using h0
 
 /-- The transport property in the form used by `SFlow.dt_add_div_comp`. -/
 theorem inverseFlow_transport (s t : ℝ) (x : Fin d → ℝ) :
-    dt (fun t x => hX.inverseFlow s t x) t x + fderiv ℝ (hX.inverseFlow s t) x (u t x) = 0 :=
+    dt (fun t x ↦ hX.inverseFlow s t x) t x + fderiv ℝ (hX.inverseFlow s t) x (u t x) = 0 :=
   hX.transport s t x
 
 /-- `(s, t, x) ↦ D_x X(s; t, x)` is continuous. -/
 theorem continuous_fderiv :
-    Continuous fun p : ℝ × ℝ × (Fin d → ℝ) => fderiv ℝ (X p.1 p.2.1) p.2.2 := by
-  set G : ℝ × ℝ × (Fin d → ℝ) → Fin d → ℝ := fun p => X p.1 p.2.1 p.2.2 with hG
+    Continuous fun p : ℝ × ℝ × (Fin d → ℝ) ↦ fderiv ℝ (X p.1 p.2.1) p.2.2 := by
+  set G : ℝ × ℝ × (Fin d → ℝ) → Fin d → ℝ := fun p ↦ X p.1 p.2.1 p.2.2 with hG
   have hd : Differentiable ℝ G := hX.contDiff.differentiable (by simp)
-  have e : (fun p : ℝ × ℝ × (Fin d → ℝ) => fderiv ℝ (X p.1 p.2.1) p.2.2)
-      = fun p => (fderiv ℝ G p).comp
+  have e : (fun p : ℝ × ℝ × (Fin d → ℝ) ↦ fderiv ℝ (X p.1 p.2.1) p.2.2)
+      = fun p ↦ (fderiv ℝ G p).comp
           ((ContinuousLinearMap.inr ℝ ℝ (ℝ × (Fin d → ℝ))).comp
             (ContinuousLinearMap.inr ℝ ℝ (Fin d → ℝ))) := by
     funext p
-    have hemb : HasFDerivAt (fun y : Fin d → ℝ => ((p.1, p.2.1, y) : ℝ × ℝ × (Fin d → ℝ)))
+    have hemb : HasFDerivAt (fun y : Fin d → ℝ ↦ ((p.1, p.2.1, y) : ℝ × ℝ × (Fin d → ℝ)))
         ((ContinuousLinearMap.inr ℝ ℝ (ℝ × (Fin d → ℝ))).comp
           (ContinuousLinearMap.inr ℝ ℝ (Fin d → ℝ))) p.2.2 := by
       have h := (hasFDerivAt_const p.1 p.2.2).prodMk
         ((hasFDerivAt_const p.2.1 p.2.2).prodMk (hasFDerivAt_id (𝕜 := ℝ) p.2.2))
-      refine h.congr_fderiv (ContinuousLinearMap.ext fun v => ?_)
+      refine h.congr_fderiv (ContinuousLinearMap.ext fun v ↦ ?_)
       simp
     have h := ((hd (p.1, p.2.1, p.2.2)).hasFDerivAt).comp p.2.2 hemb
     exact h.fderiv
@@ -127,13 +127,13 @@ theorem exists_normD_le_two (a b : ℝ) :
     ∃ ε > 0, ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, |t - s| ≤ ε →
       (hX.sdiff s t).normD ≤ 2 ∧ (hX.sdiff s t).normDinv ≤ 2 := by
   set D : ℝ × ℝ × (Fin d → ℝ) → (Fin d → ℝ) →L[ℝ] (Fin d → ℝ) :=
-    fun p => fderiv ℝ (X p.1 p.2.1) p.2.2 with hD
+    fun p ↦ fderiv ℝ (X p.1 p.2.1) p.2.2 with hD
   set K : Set (ℝ × ℝ × (Fin d → ℝ)) := Icc a b ×ˢ Icc a b ×ˢ Icc (0 : Fin d → ℝ) 1 with hK
   have hKc : IsCompact K := isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc)
   have hu := hKc.uniformContinuousOn_of_continuous hX.continuous_fderiv.continuousOn
   rw [Metric.uniformContinuousOn_iff] at hu
   obtain ⟨δ, hδ, h⟩ := hu 1 one_pos
-  have hDid : ∀ s x, D (s, s, x) = ContinuousLinearMap.id ℝ (Fin d → ℝ) := fun s x => by
+  have hDid : ∀ s x, D (s, s, x) = ContinuousLinearMap.id ℝ (Fin d → ℝ) := fun s x ↦ by
     simp only [hD]
     have : X s s = id := funext (hX.self s)
     rw [this, fderiv_id]
@@ -157,10 +157,10 @@ theorem exists_normD_le_two (a b : ℝ) :
             + ‖ContinuousLinearMap.id ℝ (Fin d → ℝ)‖ := norm_add_le _ _
       _ ≤ 1 + 1 := add_le_add h1.le ContinuousLinearMap.norm_id_le
       _ = 2 := by norm_num
-  refine ⟨δ / 2, half_pos hδ, fun s hs t ht hts => ⟨?_, ?_⟩⟩
-  · exact supNorm_le (by norm_num) fun x => key s hs t ht (by linarith) x
+  refine ⟨δ / 2, half_pos hδ, fun s hs t ht hts ↦ ⟨?_, ?_⟩⟩
+  · exact supNorm_le (by norm_num) fun x ↦ key s hs t ht (by linarith) x
   · rw [normDinv_sdiff]
-    refine supNorm_le (by norm_num) fun x => key t ht s hs ?_ x
+    refine supNorm_le (by norm_num) fun x ↦ key t ht s hs ?_ x
     rw [abs_sub_comm]; linarith
 
 end IsTwoTimeFlow

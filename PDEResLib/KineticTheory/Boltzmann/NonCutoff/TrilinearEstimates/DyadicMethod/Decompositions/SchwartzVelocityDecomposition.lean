@@ -29,13 +29,13 @@ theorem tendsto_velocityInteractionPartialSum_angular_first
     (hk : Measurable K.kin) (hfwd : NonCutoff.IsForwardSupported K)
     {g H : Vel d → ℝ} (hg : AEStronglyMeasurable g) (hH : AEStronglyMeasurable H)
     (T : 𝓢(Vel d, ℂ))
-    (hgh : Integrable (fun p : Vel d × Vel d => g p.2 * H p.1 * K.kin ‖p.1 - p.2‖)
+    (hgh : Integrable (fun p : Vel d × Vel d ↦ g p.2 * H p.1 * K.kin ‖p.1 - p.2‖)
       (volume.prod volume))
-    (hI : Integrable (fun p : Vel d × Vel d => g p.2 * H p.1 *
+    (hI : Integrable (fun p : Vel d × Vel d ↦ g p.2 * H p.1 *
       (K.kin ‖p.1 - p.2‖ * ((1 + ‖p.1 - p.2‖⁻¹) *
         remainderWeight K.angularKernel (p.1 - p.2))))) :
     ∃ S : ℕ → ℂ,
-      (∀ n, Tendsto (fun ε => velocityInteractionPartialSum χ (K.angularTruncation ε) g H T n)
+      (∀ n, Tendsto (fun ε ↦ velocityInteractionPartialSum χ (K.angularTruncation ε) g H T n)
         (𝓝[>] 0) (𝓝 (S n))) ∧ Tendsto S atTop (𝓝 (weakCollision K g H T)) := by
   let i : Fin d := ⟨0, Nat.pos_of_ne_zero (NeZero.ne d)⟩
   let e : Vel d := EuclideanSpace.single i 1
@@ -51,15 +51,15 @@ theorem tendsto_velocityInteractionPartialSum_angular_first
     apply RadialFourier.apply_eq_of_norm_eq _ hχ
     simp [norm_smul, he]
   obtain ⟨M, hM, hb⟩ := χ.exists_norm_low_le
-  refine ⟨fun n => signedWeakCollision K (A n * K.kin) (B n * g) H T, ?_, ?_⟩
+  refine ⟨fun n ↦ signedWeakCollision K (A n * K.kin) (B n * g) H T, ?_, ?_⟩
   · intro n
-    have hI' : Integrable (fun p : Vel d × Vel d => (B n * g) p.2 * H p.1 *
+    have hI' : Integrable (fun p : Vel d × Vel d ↦ (B n * g) p.2 * H p.1 *
         ((A n * K.kin) ‖p.1 - p.2‖ * ((1 + ‖p.1 - p.2‖⁻¹) *
           remainderWeight K.angularKernel (p.1 - p.2)))) := by
       let P (p : Vel d × Vel d) := (B n p.2 * A n ‖p.1 - p.2‖)
       have hm : Measurable P := ((hB n).comp measurable_snd).mul
         ((hA n).comp (measurable_fst.sub measurable_snd).norm)
-      refine (hI.mul_bdd hm.aestronglyMeasurable (c := M ^ 2) (ae_of_all _ fun p => ?_)).congr ?_
+      refine (hI.mul_bdd hm.aestronglyMeasurable (c := M ^ 2) (ae_of_all _ fun p ↦ ?_)).congr ?_
       · change ‖B n p.2 * A n ‖p.1 - p.2‖‖ ≤ M ^ 2
         rw [norm_mul, pow_two]
         exact mul_le_mul (hb n _) (hb n _) (norm_nonneg _) hM
@@ -96,12 +96,12 @@ theorem tendsto_velocityInteractionPartialSum_angular_first
     change Cutoff.signedWeakCollision K' (A n * K.kin) (B n * g) H T =
       velocityInteractionPartialSum χ K' g H T n
     unfold velocityInteractionPartialSum
-    rw [Finset.sum_fiberwise_of_maps_to (fun a _ => Finset.mem_univ
+    rw [Finset.sum_fiberwise_of_maps_to (fun a _ ↦ Finset.mem_univ
       (velocityInteraction a.1 a.2)), Finset.product_eq_sprod, Finset.sum_product]
     refine Eq.trans ?_ hfin
     rw [← integral_integral_integral_eq_integral_prod hD, Cutoff.signedWeakCollision]
-    refine integral_congr_ae (ae_of_all _ fun v => integral_congr_ae (ae_of_all _ fun vs =>
-      integral_congr_ae (ae_of_all _ fun σ => ?_)))
+    refine integral_congr_ae (ae_of_all _ fun v ↦ integral_congr_ae (ae_of_all _ fun vs ↦
+      integral_congr_ae (ae_of_all _ fun σ ↦ ?_)))
     have hkin : K'.kin ‖v - vs‖ = K.kin ‖v - vs‖ := rfl
     simp only [Pi.mul_apply, D, cutoffCollisionDensity, hrad, B, smul_smul]
     rw [K'.B_eq_kin_mul_angularKernel_B, hkin]
@@ -109,11 +109,11 @@ theorem tendsto_velocityInteractionPartialSum_angular_first
     ring
   · rw [weakCollision_eq_signedWeakCollision]
     apply tendsto_signedWeakCollision_mul_of_tendsto_one hK hk hg.aemeasurable hH.aemeasurable T
-      hI hA hB (fun n r => hb n (r • e)) hb
+      hI hA hB (fun n r ↦ hb n (r • e)) hb
     · intro r
-      exact tendsto_const_nhds.congr' <| (χ.eventually_low_eq_one (r • e)).mono fun _ h => h.symm
+      exact tendsto_const_nhds.congr' <| (χ.eventually_low_eq_one (r • e)).mono fun _ h ↦ h.symm
     · intro v
-      exact tendsto_const_nhds.congr' <| (χ.eventually_low_eq_one v).mono fun _ h => h.symm
+      exact tendsto_const_nhds.congr' <| (χ.eventually_low_eq_one v).mono fun _ h ↦ h.symm
 
 /-- Schwartz inputs supply the relative-velocity moments for a power kinetic factor. -/
 theorem NonCutoff.HasAngularTailBound.integrable_schwartz_remainderWeight_rpow
@@ -121,7 +121,7 @@ theorem NonCutoff.HasAngularTailBound.integrable_schwartz_remainderWeight_rpow
     (h : NonCutoff.HasAngularTailBound K s C) (hd : 2 ≤ d) (hs₀ : 0 ≤ s) (hs : s < 1)
     (hγ : -(d : ℝ) < γ) {Φ : ℝ → ℝ} (hΦ : Measurable Φ)
     (hkin : ∀ r ≥ 0, Φ r = r ^ γ) (g H : 𝓢(Vel d, ℝ)) :
-    Integrable (fun p : Vel d × Vel d => g p.2 * H p.1 *
+    Integrable (fun p : Vel d × Vel d ↦ g p.2 * H p.1 *
       (Φ ‖p.1 - p.2‖ * ((1 + ‖p.1 - p.2‖⁻¹) *
         remainderWeight K.angularKernel (p.1 - p.2)))) (volume.prod volume) := by
   have hr (p : Vel d × Vel d) : Φ ‖p.1 - p.2‖ = ‖p.1 - p.2‖ ^ γ :=
@@ -129,7 +129,7 @@ theorem NonCutoff.HasAngularTailBound.integrable_schwartz_remainderWeight_rpow
   have hi {a : ℝ} (ha : -(d : ℝ) < a) :=
     PDEResLib.integrable_schwartz_mul_schwartz_relative_rpow g H
       (by simpa only [finrank_euclideanSpace_fin] using ha)
-  have hm : Integrable (fun p : Vel d × Vel d => g p.2 * H p.1 *
+  have hm : Integrable (fun p : Vel d × Vel d ↦ g p.2 * H p.1 *
       (Φ ‖p.1 - p.2‖ * (‖p.1 - p.2‖ + ‖p.1 - p.2‖ ^ (2 * s)))) := by
     refine ((hi (a := γ + 1) (by linarith)).add (hi (a := γ + 2 * s) (by linarith))).congr ?_
     have hdiag : ∀ᵐ p : Vel d × Vel d ∂(volume.prod volume), p.1 - p.2 ≠ 0 := by
@@ -153,7 +153,7 @@ theorem NonCutoff.HasAngularTailBound.tendsto_velocityInteractionPartialSum_rpow
     (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) (hfwd : NonCutoff.IsForwardSupported K)
     (g H : 𝓢(Vel d, ℝ)) (T : 𝓢(Vel d, ℂ)) :
     ∃ S : ℕ → ℂ,
-      (∀ n, Tendsto (fun ε => velocityInteractionPartialSum χ (K.angularTruncation ε) g H T n)
+      (∀ n, Tendsto (fun ε ↦ velocityInteractionPartialSum χ (K.angularTruncation ε) g H T n)
         (𝓝[>] 0) (𝓝 (S n))) ∧ Tendsto S atTop (𝓝 (weakCollision K g H T)) := by
   have hr (p : Vel d × Vel d) : K.kin ‖p.1 - p.2‖ = ‖p.1 - p.2‖ ^ γ :=
     hkin _ (norm_nonneg _)
@@ -179,7 +179,7 @@ theorem NonCutoff.HasAngularTailBound.tendsto_sum_signedWeakCollision_kineticBlo
     (φ : ℕ → ℝ → ℝ) (hφ : ∀ k, Measurable (φ k))
     (hSpec : ∀ k (z : Vel d), φ k ‖z‖ = ‖z‖ ^ γ * χ.block k z)
     (g H : 𝓢(Vel d, ℝ)) (T : 𝓢(Vel d, ℂ)) :
-    Tendsto (fun n : ℕ => ∑ k ∈ Finset.range (n + 1), signedWeakCollision K (φ k) g H T)
+    Tendsto (fun n : ℕ ↦ ∑ k ∈ Finset.range (n + 1), signedWeakCollision K (φ k) g H T)
       atTop (𝓝 (weakCollision K g H T)) := by
   let Φ (r : ℝ) := |r| ^ γ
   have hΦ : Measurable Φ := continuous_abs.measurable.pow_const _
@@ -196,38 +196,38 @@ theorem NonCutoff.HasAngularTailBound.tendsto_sum_signedWeakCollision_kineticBlo
   have hA (n : ℕ) : Measurable (A n) :=
     (χ.contDiff_low n).continuous.measurable.comp (measurable_id.smul_const e)
   obtain ⟨M, hM, hχM⟩ := χ.exists_norm_low_le
-  let B : ℕ → Vel d → ℝ := fun _ _ => 1
+  let B : ℕ → Vel d → ℝ := fun _ _ ↦ 1
   have hI := h.integrable_schwartz_remainderWeight_rpow hd hs₀ hs hγ hΦ hp g H
   have hT := tendsto_signedWeakCollision_mul_of_tendsto_one
     (h.hasFiniteMomentumTransfer hd hs) hΦ g.continuous.measurable.aemeasurable
     H.continuous.measurable.aemeasurable T hI (A := A) (B := B) hA
-    (fun _ => measurable_const) (M := max M 1)
-    (fun n r => (hχM n (r • e)).trans (le_max_left _ _))
-    (fun n x => by simpa only [B, norm_one] using le_max_right M (1 : ℝ))
-    (fun r => tendsto_const_nhds.congr' <|
-      (χ.eventually_low_eq_one (r • e)).mono fun _ hn => hn.symm)
-    (fun _ => tendsto_const_nhds)
+    (fun _ ↦ measurable_const) (M := max M 1)
+    (fun n r ↦ (hχM n (r • e)).trans (le_max_left _ _))
+    (fun n x ↦ by simpa only [B, norm_one] using le_max_right M (1 : ℝ))
+    (fun r ↦ tendsto_const_nhds.congr' <|
+      (χ.eventually_low_eq_one (r • e)).mono fun _ hn ↦ hn.symm)
+    (fun _ ↦ tendsto_const_nhds)
   have hlim : signedWeakCollision K Φ g H T = weakCollision K g H T := by
     rw [weakCollision_eq_signedWeakCollision]
     unfold signedWeakCollision
-    refine integral_congr_ae (ae_of_all _ fun v => integral_congr_ae (ae_of_all _ fun vs => ?_))
+    refine integral_congr_ae (ae_of_all _ fun v ↦ integral_congr_ae (ae_of_all _ fun vs ↦ ?_))
     dsimp only
     rw [hp _ (norm_nonneg _), hkin _ (norm_nonneg _)]
   rw [← hlim]
-  refine hT.congr' (Eventually.of_forall fun n => ?_)
-  have hi (k : ℕ) : Integrable (fun p : Vel d × Vel d => g p.2 * H p.1 *
+  refine hT.congr' (Eventually.of_forall fun n ↦ ?_)
+  have hi (k : ℕ) : Integrable (fun p : Vel d × Vel d ↦ g p.2 * H p.1 *
       (φ k ‖p.1 - p.2‖ * ((1 + ‖p.1 - p.2‖⁻¹) *
         remainderWeight K.angularKernel (p.1 - p.2)))) := by
     refine (χ.integrable_block_smul (measurable_fst.sub measurable_snd) hI k).congr ?_
-    refine ae_of_all _ fun p => ?_
+    refine ae_of_all _ fun p ↦ ?_
     simp only [hSpec, hp _ (norm_nonneg _), Pi.sub_apply, smul_eq_mul]
     ring
   dsimp only
   rw [← signedWeakCollision_finsetSum_schwartz (h.hasFiniteMomentumTransfer hd hs)
-    (Finset.range (n + 1)) φ (fun k _ => hφ k) g.continuous.measurable.aemeasurable
-    H.continuous.measurable.aemeasurable T (fun k _ => hi k)]
+    (Finset.range (n + 1)) φ (fun k _ ↦ hφ k) g.continuous.measurable.aemeasurable
+    H.continuous.measurable.aemeasurable T (fun k _ ↦ hi k)]
   unfold signedWeakCollision
-  refine integral_congr_ae (ae_of_all _ fun v => integral_congr_ae (ae_of_all _ fun vs => ?_))
+  refine integral_congr_ae (ae_of_all _ fun v ↦ integral_congr_ae (ae_of_all _ fun vs ↦ ?_))
   simp only [B, Pi.mul_apply, hrad, hp _ (norm_nonneg _), Finset.sum_apply,
     hSpec, ← Finset.mul_sum, χ.sum_range_block, one_mul]
   rw [mul_comm (χ.low n (v - vs))]

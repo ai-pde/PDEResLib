@@ -42,11 +42,11 @@ abbrev E (n : ℕ) := Fin (n + 1) → ℝ
 
 /-- The flattening map `Φ(x) = (x' − (x⁰)', x_d − γ(x'))`. -/
 noncomputable def flatten (x0 : E n) (γ : (Fin n → ℝ) → ℝ) (x : E n) : E n :=
-  fun i => if i = Fin.last n then x (Fin.last n) - γ (Fin.init x) else x i - x0 i
+  fun i ↦ if i = Fin.last n then x (Fin.last n) - γ (Fin.init x) else x i - x0 i
 
 /-- The inverse map `Ψ(y) = (y' + (x⁰)', y_d + γ(y' + (x⁰)'))`. -/
 noncomputable def flattenInv (x0 : E n) (γ : (Fin n → ℝ) → ℝ) (y : E n) : E n :=
-  fun i => if i = Fin.last n then y (Fin.last n) + γ (fun j => y (Fin.castSucc j) + x0 (Fin.castSucc j))
+  fun i ↦ if i = Fin.last n then y (Fin.last n) + γ (fun j ↦ y (Fin.castSucc j) + x0 (Fin.castSucc j))
     else y i + x0 i
 
 theorem flatten_last (x0 : E n) (γ : (Fin n → ℝ) → ℝ) (x : E n) :
@@ -68,7 +68,7 @@ theorem flattenInv_flatten (x0 : E n) (γ : (Fin n → ℝ) → ℝ) (x : E n) :
   by_cases hi : i = Fin.last n
   · subst hi
     simp only [flattenInv, if_true, flatten_last]
-    have : (fun j => flatten x0 γ x (Fin.castSucc j) + x0 (Fin.castSucc j)) = Fin.init x := by
+    have : (fun j ↦ flatten x0 γ x (Fin.castSucc j) + x0 (Fin.castSucc j)) = Fin.init x := by
       funext j
       rw [flatten_castSucc]
       simp [Fin.init]
@@ -84,9 +84,9 @@ theorem flatten_flattenInv (x0 : E n) (γ : (Fin n → ℝ) → ℝ) (y : E n) :
   · subst hi
     simp only [flatten, if_true]
     have h1 : flattenInv x0 γ y (Fin.last n) =
-        y (Fin.last n) + γ (fun j => y (Fin.castSucc j) + x0 (Fin.castSucc j)) := by
+        y (Fin.last n) + γ (fun j ↦ y (Fin.castSucc j) + x0 (Fin.castSucc j)) := by
       simp [flattenInv]
-    have h2 : Fin.init (flattenInv x0 γ y) = fun j => y (Fin.castSucc j) + x0 (Fin.castSucc j) := by
+    have h2 : Fin.init (flattenInv x0 γ y) = fun j ↦ y (Fin.castSucc j) + x0 (Fin.castSucc j) := by
       funext j
       simp [Fin.init, flattenInv, (Fin.castSucc_lt_last j).ne]
     rw [h1, h2]
@@ -109,7 +109,7 @@ theorem flatten_surjective (x0 : E n) (γ : (Fin n → ℝ) → ℝ) :
 
 /-- The linear projection `x ↦ x'` onto the first `n` coordinates. -/
 noncomputable def initCLM (n : ℕ) : E n →L[ℝ] (Fin n → ℝ) :=
-  ContinuousLinearMap.pi fun j => ContinuousLinearMap.proj (Fin.castSucc j)
+  ContinuousLinearMap.pi fun j ↦ ContinuousLinearMap.proj (Fin.castSucc j)
 
 theorem initCLM_apply (x : E n) : initCLM n x = Fin.init x := rfl
 
@@ -118,45 +118,45 @@ theorem contDiff_flatten {k : WithTop ℕ∞} (x0 : E n) {γ : (Fin n → ℝ) �
   rw [contDiff_pi]
   intro i
   by_cases hi : i = Fin.last n
-  · have : (fun x : E n => flatten x0 γ x i) = fun x => x (Fin.last n) - γ (initCLM n x) := by
+  · have : (fun x : E n ↦ flatten x0 γ x i) = fun x ↦ x (Fin.last n) - γ (initCLM n x) := by
       funext x
       simp [flatten, hi, initCLM_apply]
     rw [this]
-    exact (contDiff_apply ℝ (fun _ => ℝ) (Fin.last n)).sub (hγ.comp (initCLM n).contDiff)
-  · have : (fun x : E n => flatten x0 γ x i) = fun x => x i - x0 i := by
+    exact (contDiff_apply ℝ (fun _ ↦ ℝ) (Fin.last n)).sub (hγ.comp (initCLM n).contDiff)
+  · have : (fun x : E n ↦ flatten x0 γ x i) = fun x ↦ x i - x0 i := by
       funext x
       simp [flatten, hi]
     rw [this]
-    exact (contDiff_apply ℝ (fun _ => ℝ) i).sub contDiff_const
+    exact (contDiff_apply ℝ (fun _ ↦ ℝ) i).sub contDiff_const
 
 theorem contDiff_flattenInv {k : WithTop ℕ∞} (x0 : E n) {γ : (Fin n → ℝ) → ℝ}
     (hγ : ContDiff ℝ k γ) : ContDiff ℝ k (flattenInv x0 γ) := by
   rw [contDiff_pi]
   intro i
   by_cases hi : i = Fin.last n
-  · have : (fun y : E n => flattenInv x0 γ y i) =
-        fun y => y (Fin.last n) + γ (initCLM n y + Fin.init x0) := by
+  · have : (fun y : E n ↦ flattenInv x0 γ y i) =
+        fun y ↦ y (Fin.last n) + γ (initCLM n y + Fin.init x0) := by
       funext y
       simp only [flattenInv, hi, if_true]
       congr 2
     rw [this]
-    exact (contDiff_apply ℝ (fun _ => ℝ) (Fin.last n)).add (hγ.comp ((initCLM n).contDiff.add contDiff_const))
-  · have : (fun y : E n => flattenInv x0 γ y i) = fun y => y i + x0 i := by
+    exact (contDiff_apply ℝ (fun _ ↦ ℝ) (Fin.last n)).add (hγ.comp ((initCLM n).contDiff.add contDiff_const))
+  · have : (fun y : E n ↦ flattenInv x0 γ y i) = fun y ↦ y i + x0 i := by
       funext y
       simp [flattenInv, hi]
     rw [this]
-    exact (contDiff_apply ℝ (fun _ => ℝ) i).add contDiff_const
+    exact (contDiff_apply ℝ (fun _ ↦ ℝ) i).add contDiff_const
 
 theorem continuous_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Continuous γ) :
     Continuous (flatten x0 γ) := by
-  refine continuous_pi fun i => ?_
+  refine continuous_pi fun i ↦ ?_
   by_cases hi : i = Fin.last n
-  · have : (fun x : E n => flatten x0 γ x i) = fun x => x (Fin.last n) - γ (Fin.init x) := by
+  · have : (fun x : E n ↦ flatten x0 γ x i) = fun x ↦ x (Fin.last n) - γ (Fin.init x) := by
       funext x
       simp [flatten, hi]
     rw [this]
     exact (continuous_apply _).sub (hγ.comp (initCLM n).continuous)
-  · have : (fun x : E n => flatten x0 γ x i) = fun x => x i - x0 i := by
+  · have : (fun x : E n ↦ flatten x0 γ x i) = fun x ↦ x i - x0 i := by
       funext x
       simp [flatten, hi]
     rw [this]
@@ -168,16 +168,16 @@ theorem measurable_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Cont
 
 theorem continuous_flattenInv (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Continuous γ) :
     Continuous (flattenInv x0 γ) := by
-  refine continuous_pi fun i => ?_
+  refine continuous_pi fun i ↦ ?_
   by_cases hi : i = Fin.last n
-  · have : (fun y : E n => flattenInv x0 γ y i) =
-        fun y => y (Fin.last n) + γ (initCLM n y + Fin.init x0) := by
+  · have : (fun y : E n ↦ flattenInv x0 γ y i) =
+        fun y ↦ y (Fin.last n) + γ (initCLM n y + Fin.init x0) := by
       funext y
       simp only [flattenInv, hi, if_true]
       congr 2
     rw [this]
     exact (continuous_apply _).add (hγ.comp ((initCLM n).continuous.add continuous_const))
-  · have : (fun y : E n => flattenInv x0 γ y i) = fun y => y i + x0 i := by
+  · have : (fun y : E n ↦ flattenInv x0 γ y i) = fun y ↦ y i + x0 i := by
       funext y
       simp [flattenInv, hi]
     rw [this]
@@ -199,7 +199,7 @@ theorem flattenEquiv_apply (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Cont
 
 /-- The shear `h ↦ (h', h_d − ℓ(h'))`, the derivative of `Φ` when `ℓ = Dγ(x')`. -/
 noncomputable def shearCLM (ℓ : (Fin n → ℝ) →L[ℝ] ℝ) : E n →L[ℝ] E n :=
-  ContinuousLinearMap.pi fun i =>
+  ContinuousLinearMap.pi fun i ↦
     if i = Fin.last n then ContinuousLinearMap.proj (Fin.last n) - ℓ.comp (initCLM n)
     else ContinuousLinearMap.proj i
 
@@ -211,7 +211,7 @@ theorem shearCLM_apply (ℓ : (Fin n → ℝ) →L[ℝ] ℝ) (h : E n) (i : Fin 
 /-- `DΦ(x) = shearCLM (Dγ(x'))`. -/
 theorem hasFDerivAt_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : ContDiff ℝ 1 γ) (x : E n) :
     HasFDerivAt (flatten x0 γ) (shearCLM (fderiv ℝ γ (Fin.init x))) x := by
-  refine hasFDerivAt_pi'' fun i => ?_
+  refine hasFDerivAt_pi'' fun i ↦ ?_
   have hproj : (ContinuousLinearMap.proj i).comp (shearCLM (fderiv ℝ γ (Fin.init x))) =
       if i = Fin.last n then ContinuousLinearMap.proj (Fin.last n) -
         (fderiv ℝ γ (Fin.init x)).comp (initCLM n) else ContinuousLinearMap.proj i := by
@@ -221,8 +221,8 @@ theorem hasFDerivAt_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Con
   by_cases hi : i = Fin.last n
   · subst hi
     simp only [if_true]
-    have h1 : (fun x : E n => flatten x0 γ x (Fin.last n)) =
-        fun x => x (Fin.last n) - γ (initCLM n x) := by
+    have h1 : (fun x : E n ↦ flatten x0 γ x (Fin.last n)) =
+        fun x ↦ x (Fin.last n) - γ (initCLM n x) := by
       funext x
       rw [flatten_last, initCLM_apply]
     rw [h1]
@@ -230,7 +230,7 @@ theorem hasFDerivAt_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Con
       ((hγ.differentiable one_ne_zero) _).hasFDerivAt
     exact (hasFDerivAt_apply (Fin.last n) x).sub (hγ'.comp x (initCLM n).hasFDerivAt)
   · simp only [hi, if_false]
-    have h1 : (fun x : E n => flatten x0 γ x i) = fun x => x i - x0 i := by
+    have h1 : (fun x : E n ↦ flatten x0 γ x i) = fun x ↦ x i - x0 i := by
       funext x
       simp [flatten, hi]
     rw [h1]
@@ -251,7 +251,7 @@ theorem det_shearMatrix (ℓ : (Fin n → ℝ) →L[ℝ] ℝ) : (shearMatrix ℓ
       hi, if_false]
     simp [hij'']
   rw [Matrix.det_of_lowerTriangular _ hlt]
-  refine Finset.prod_eq_one fun i _ => ?_
+  refine Finset.prod_eq_one fun i _ ↦ ?_
   simp only [shearMatrix, LinearMap.toMatrix'_apply, ContinuousLinearMap.coe_coe, shearCLM_apply]
   by_cases hi : i = Fin.last n
   · subst hi
@@ -276,11 +276,11 @@ theorem abs_det_fderiv_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : 
 theorem lintegral_comp_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : ContDiff ℝ 1 γ)
     (g : E n → ENNReal) : ∫⁻ x, g (flatten x0 γ x) = ∫⁻ y, g y := by
   have h := lintegral_image_eq_lintegral_abs_det_fderiv_mul (μ := volume) MeasurableSet.univ
-    (fun x _ => (hasFDerivAt_flatten x0 hγ x).hasFDerivWithinAt)
+    (fun x _ ↦ (hasFDerivAt_flatten x0 hγ x).hasFDerivWithinAt)
     (flatten_injective x0 γ).injOn g
   rw [image_univ_of_surjective (flatten_surjective x0 γ), Measure.restrict_univ] at h
   rw [h]
-  refine lintegral_congr fun x => ?_
+  refine lintegral_congr fun x ↦ ?_
   rw [det_shearCLM, abs_one, ENNReal.ofReal_one, one_mul]
 
 /-- **`Φ` preserves Lebesgue measure** (the source's "in particular"). -/
@@ -292,7 +292,7 @@ theorem measurePreserving_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ
   rw [Measure.map_apply (measurable_flatten x0 hγ.continuous) hs,
     ← lintegral_indicator_one (measurable_flatten x0 hγ.continuous hs), ← lintegral_indicator_one hs,
     ← hc]
-  refine lintegral_congr fun x => ?_
+  refine lintegral_congr fun x ↦ ?_
   by_cases hx : flatten x0 γ x ∈ s
   · simp [Set.indicator_apply, hx]
   · simp [Set.indicator_apply, hx]
@@ -350,13 +350,13 @@ open Matrix in
 /-- `DΦᵀ ξ = ξ ᵥ* M = (ξ' − ξ_d ∇γ, ξ_d)`. -/
 theorem vecMul_shearMatrix (ℓ : (Fin n → ℝ) →L[ℝ] ℝ) (ξ : E n) :
     ξ ᵥ* shearMatrix ℓ =
-      Fin.snoc (fun j => ξ (Fin.castSucc j) - ξ (Fin.last n) * ℓ (Pi.single j 1)) (ξ (Fin.last n)) := by
+      Fin.snoc (fun j ↦ ξ (Fin.castSucc j) - ξ (Fin.last n) * ℓ (Pi.single j 1)) (ξ (Fin.last n)) := by
   funext j
   simp only [vecMul, dotProduct, Fin.sum_univ_castSucc, shearMatrix_apply']
-  have hne : ∀ k : Fin n, (Fin.castSucc k = Fin.last n) = False := fun k => by
+  have hne : ∀ k : Fin n, (Fin.castSucc k = Fin.last n) = False := fun k ↦ by
     simp [(Fin.castSucc_lt_last k).ne]
   simp only [hne, if_false, if_true]
-  refine Fin.lastCases ?_ (fun j' => ?_) j
+  refine Fin.lastCases ?_ (fun j' ↦ ?_) j
   · rw [Fin.snoc_last, init_e_last, map_zero, sub_zero, e_apply, if_pos rfl, mul_one]
     have : ∀ k : Fin n, ξ (Fin.castSucc k) * e (Fin.last n) (Fin.castSucc k) = 0 := by
       intro k
@@ -381,7 +381,7 @@ theorem dotProduct_vecMul_shearMatrix_ge (ℓ : (Fin n → ℝ) →L[ℝ] ℝ) (
     (1 / (2 * (∑ j : Fin n, ℓ (Pi.single j 1) ^ 2) + 2)) * (ξ ⬝ᵥ ξ) ≤
       (ξ ᵥ* shearMatrix ℓ) ⬝ᵥ (ξ ᵥ* shearMatrix ℓ) := by
   set L2 : ℝ := ∑ j : Fin n, ℓ (Pi.single j 1) ^ 2 with hL2
-  have hL2nn : 0 ≤ L2 := Finset.sum_nonneg fun j _ => sq_nonneg _
+  have hL2nn : 0 ≤ L2 := Finset.sum_nonneg fun j _ ↦ sq_nonneg _
   set b : ℝ := ξ (Fin.last n) with hb
   rw [vecMul_shearMatrix]
   simp only [dotProduct, Fin.sum_univ_castSucc, Fin.snoc_castSucc, Fin.snoc_last]
@@ -397,12 +397,12 @@ theorem dotProduct_vecMul_shearMatrix_ge (ℓ : (Fin n → ℝ) →L[ℝ] ℝ) (
     calc ∑ j : Fin n, ξ (Fin.castSucc j) * ξ (Fin.castSucc j)
         ≤ ∑ j : Fin n, (2 * ((ξ (Fin.castSucc j) - b * ℓ (Pi.single j 1)) *
             (ξ (Fin.castSucc j) - b * ℓ (Pi.single j 1))) + 2 * b ^ 2 * ℓ (Pi.single j 1) ^ 2) :=
-          Finset.sum_le_sum fun j _ => hpt j
+          Finset.sum_le_sum fun j _ ↦ hpt j
       _ = _ := by
           rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
   set S : ℝ := ∑ j : Fin n, (ξ (Fin.castSucc j) - b * ℓ (Pi.single j 1)) *
     (ξ (Fin.castSucc j) - b * ℓ (Pi.single j 1)) with hS
-  have hSnn : 0 ≤ S := Finset.sum_nonneg fun j _ => mul_self_nonneg _
+  have hSnn : 0 ≤ S := Finset.sum_nonneg fun j _ ↦ mul_self_nonneg _
   have hpos : 0 < 2 * L2 + 2 := by linarith
   rw [div_mul_eq_mul_div, one_mul, div_le_iff₀ hpos]
   nlinarith [hsum, hSnn, sq_nonneg b, hL2nn]

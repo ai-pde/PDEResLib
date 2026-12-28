@@ -37,7 +37,7 @@ namespace HyperbolicEquations
 
 /-- The weighted space `L²_w = L²(ℝⁿ, w dx; ℂᵐ)`. -/
 abbrev L2w (n m : ℕ) (w : Sp n → ℝ) :=
-  Lp (St m) 2 ((volume : Measure (Sp n)).withDensity fun x => ENNReal.ofReal (w x))
+  Lp (St m) 2 ((volume : Measure (Sp n)).withDensity fun x ↦ ENNReal.ofReal (w x))
 
 namespace WeightedL2
 
@@ -45,7 +45,7 @@ variable {n m : ℕ} {w : Sp n → ℝ}
 
 /-- The weighted measure `w dx`. -/
 abbrev μw (w : Sp n → ℝ) : Measure (Sp n) :=
-  (volume : Measure (Sp n)).withDensity fun x => ENNReal.ofReal (w x)
+  (volume : Measure (Sp n)).withDensity fun x ↦ ENNReal.ofReal (w x)
 
 /-- The good weights: positive and smooth. -/
 def Good (w : Sp n → ℝ) : Prop := (∀ x, 0 < w x) ∧ ContDiff ℝ ∞ w
@@ -62,30 +62,30 @@ def wIso (hw : Good w) : L2w n m w ≃ₗᵢ[ℂ] L2 n m :=
   PDEResLib.sqrtWeightIso ℂ (St m) volume hw.measurable.aemeasurable (ae_of_all _ hw.1)
 
 theorem wIso_apply_ae (hw : Good w) (f : L2w n m w) :
-    (wIso hw f : Sp n → St m) =ᵐ[volume] fun x => √(w x) • f x :=
+    (wIso hw f : Sp n → St m) =ᵐ[volume] fun x ↦ √(w x) • f x :=
   PDEResLib.sqrtWeightIso_apply_ae hw.measurable.aemeasurable (ae_of_all _ hw.1) f
 
 theorem sqrt_ne (hw : Good w) (x : Sp n) : √(w x) ≠ 0 := (Real.sqrt_pos.2 (hw.1 x)).ne'
 
-theorem contDiff_sqrt (hw : Good w) : ContDiff ℝ ∞ fun x => √(w x) :=
-  hw.2.sqrt fun x => (hw.1 x).ne'
+theorem contDiff_sqrt (hw : Good w) : ContDiff ℝ ∞ fun x ↦ √(w x) :=
+  hw.2.sqrt fun x ↦ (hw.1 x).ne'
 
 theorem isTest_zero : IsTest (0 : Sp n → St m) := ⟨contDiff_const, HasCompactSupport.zero⟩
 
 theorem isTest_sqrt_smul (hw : Good w) {U : Sp n → St m} (hU : IsTest U) :
-    IsTest fun x => √(w x) • U x :=
-  ⟨(contDiff_sqrt hw).smul hU.1, hU.2.smul_left (f := fun x => √(w x))⟩
+    IsTest fun x ↦ √(w x) • U x :=
+  ⟨(contDiff_sqrt hw).smul hU.1, hU.2.smul_left (f := fun x ↦ √(w x))⟩
 
 theorem isTest_inv_sqrt_smul (hw : Good w) {U : Sp n → St m} (hU : IsTest U) :
-    IsTest fun x => (√(w x))⁻¹ • U x :=
+    IsTest fun x ↦ (√(w x))⁻¹ • U x :=
   ⟨((contDiff_sqrt hw).inv (sqrt_ne hw)).smul hU.1,
-    hU.2.smul_left (f := fun x => (√(w x))⁻¹)⟩
+    hU.2.smul_left (f := fun x ↦ (√(w x))⁻¹)⟩
 
 theorem memLp_w_of_isTest (hw : Good w) {U : Sp n → St m} (hU : IsTest U) :
     MemLp U 2 (μw w) := by
   have h := PDEResLib.memLp_inv_sqrt_smul hw.measurable.aemeasurable (ae_of_all _ hw.1)
     (isTest_sqrt_smul hw hU).memLp
-  rwa [show (fun x => (√(w x))⁻¹ • √(w x) • U x) = U from funext fun x => by
+  rwa [show (fun x ↦ (√(w x))⁻¹ • √(w x) • U x) = U from funext fun x ↦ by
     rw [smul_smul, inv_mul_cancel₀ (sqrt_ne hw x), one_smul]] at h
 
 
@@ -121,8 +121,8 @@ def wSys (S : SymmetricSystem n m) (hw : Good w) : SymmetricSystem n m where
   A := S.A
   B x := S.B x - ∑ k, (pdw w k x / (2 * w x)) • S.A k x
   contDiff_A := S.contDiff_A
-  contDiff_B := S.contDiff_B.sub (ContDiff.sum fun k _ =>
-    ((contDiff_pdw hw k).div (contDiff_const.mul hw.2) fun x => (mul_pos (by norm_num : 0 < (2 : ℝ)) (hw.1 x)).ne').smul (S.contDiff_A k))
+  contDiff_B := S.contDiff_B.sub (ContDiff.sum fun k _ ↦
+    ((contDiff_pdw hw k).div (contDiff_const.mul hw.2) fun x ↦ (mul_pos (by norm_num : 0 < (2 : ℝ)) (hw.1 x)).ne').smul (S.contDiff_A k))
   isSelfAdjoint_A := S.isSelfAdjoint_A
 
 theorem regular_wSys {S : SymmetricSystem n m} {C : ℝ} (hS : S.Regular C) (hw : Good w)
@@ -135,7 +135,7 @@ theorem regular_wSys {S : SymmetricSystem n m} {C : ℝ} (hS : S.Regular C) (hw 
   B_le x := by
     show ‖S.B x - ∑ k, (pdw w k x / (2 * w x)) • S.A k x‖ ≤ C + n * C / 2
     have hwx := hw.1 x
-    have hk : ∀ k, ‖(pdw w k x / (2 * w x)) • S.A k x‖ ≤ C / 2 := fun k => by
+    have hk : ∀ k, ‖(pdw w k x / (2 * w x)) • S.A k x‖ ≤ C / 2 := fun k ↦ by
       rw [norm_smul, Real.norm_eq_abs, abs_div, abs_of_pos (by positivity : 0 < 2 * w x)]
       calc |pdw w k x| / (2 * w x) * ‖S.A k x‖
           ≤ ‖fderiv ℝ w x‖ / (2 * w x) * ‖S.A k x‖ := by gcongr; exact abs_pdw_le k x
@@ -144,17 +144,17 @@ theorem regular_wSys {S : SymmetricSystem n m} {C : ℝ} (hS : S.Regular C) (hw 
         _ = C / 2 := by field_simp
     calc _ ≤ ‖S.B x‖ + ‖∑ k, (pdw w k x / (2 * w x)) • S.A k x‖ := norm_sub_le _ _
       _ ≤ C + ∑ _k : Fin n, C / 2 :=
-          add_le_add (hS.B_le x) ((norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => hk k))
+          add_le_add (hS.B_le x) ((norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ ↦ hk k))
       _ = C + n * C / 2 := by simp; ring
 
 theorem pd_sqrt_smul (hw : Good w) {U : Sp n → St m} (hU : IsTest U) (k : Fin n) (x : Sp n) :
-    pd k (fun x => √(w x) • U x) x =
+    pd k (fun x ↦ √(w x) • U x) x =
       √(w x) • pd k U x + (pdw w k x / (2 * √(w x))) • U x := by
   have h1 : HasFDerivAt w (fderiv ℝ w x) x :=
     (hw.2.differentiable (by simp)).differentiableAt.hasFDerivAt
   have h2 := (h1.sqrt (hw.1 x).ne').smul
     ((hU.1.differentiable (by simp)).differentiableAt.hasFDerivAt)
-  have : (fun x => √(w x) • U x) = (fun y => √(w y)) • U := rfl
+  have : (fun x ↦ √(w x) • U x) = (fun y ↦ √(w y)) • U := rfl
   rw [pd, this, h2.fderiv]
   simp only [_root_.add_apply, _root_.smul_apply,
     ContinuousLinearMap.smulRight_apply, pdw]
@@ -163,10 +163,10 @@ theorem pd_sqrt_smul (hw : Good w) {U : Sp n → St m} (hU : IsTest U) (k : Fin 
 
 /-- The conjugation identity `L̃ (√w U) = √w L U`. -/
 theorem wSys_op (S : SymmetricSystem n m) (hw : Good w) {U : Sp n → St m} (hU : IsTest U) :
-    (wSys S hw).op (fun x => √(w x) • U x) = fun x => √(w x) • S.op U x := by
+    (wSys S hw).op (fun x ↦ √(w x) • U x) = fun x ↦ √(w x) • S.op U x := by
   funext x
   have hsq : √(w x) * √(w x) = w x := Real.mul_self_sqrt (hw.1 x).le
-  have hc : ∀ k, pdw w k x / (2 * √(w x)) = pdw w k x / (2 * w x) * √(w x) := fun k => by
+  have hc : ∀ k, pdw w k x / (2 * √(w x)) = pdw w k x / (2 * w x) * √(w x) := fun k ↦ by
     have := sqrt_ne hw x
     set s := √(w x)
     rw [← hsq]; field_simp
@@ -224,11 +224,11 @@ def preOpWAux (S : SymmetricSystem n m) (hw : Good w) : L2w n m w →ₗ.[ℂ] L
   toFun := (wIso (m := m) hw).symm.toLinearEquiv.toLinearMap.comp
     ((wSys S hw).preOp.toFun.comp
       (((wIso (m := m) hw).toLinearEquiv.toLinearMap.domRestrict _).codRestrict
-        (wSys S hw).preOp.domain fun f => (mem_testDomainW_iff hw f.1).1 f.2))
+        (wSys S hw).preOp.domain fun f ↦ (mem_testDomainW_iff hw f.1).1 f.2))
 
 theorem preOpWAux_eq_conj (S : SymmetricSystem n m) (hw : Good w) :
     preOpWAux S hw = (wSys S hw).preOp.conj (wIso hw).toContinuousLinearEquiv.toLinearEquiv :=
-  LinearPMap.ext (Submodule.ext fun f => mem_testDomainW_iff hw f) fun _ _ _ => rfl
+  LinearPMap.ext (Submodule.ext fun f ↦ mem_testDomainW_iff hw f) fun _ _ _ ↦ rfl
 
 theorem preOpWAux_apply (S : SymmetricSystem n m) (hw : Good w) {U : Sp n → St m}
     (hU : IsTest U) (h : MemLp U 2 (μw w)) (hf : h.toLp U ∈ (preOpWAux S hw).domain) :

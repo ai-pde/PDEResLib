@@ -30,18 +30,18 @@ variable {d : ℕ+}
 def euclidBall (d : ℕ+) (δ : ℝ) : Set (Fin d → ℝ) := {x | ∑ i, x i ^ 2 < δ ^ 2}
 
 theorem isOpen_euclidBall (δ : ℝ) : IsOpen (euclidBall d δ) :=
-  isOpen_lt (continuous_finset_sum _ fun i _ => (continuous_apply i).pow 2) continuous_const
+  isOpen_lt (continuous_finset_sum _ fun i _ ↦ (continuous_apply i).pow 2) continuous_const
 
 theorem sq_apply_lt_of_mem_euclidBall {δ : ℝ} {x : Fin d → ℝ} (hx : x ∈ euclidBall d δ)
     (i : Fin d) : x i ^ 2 < δ ^ 2 :=
-  lt_of_le_of_lt (Finset.single_le_sum (fun j _ => sq_nonneg (x j)) (Finset.mem_univ i)) hx
+  lt_of_le_of_lt (Finset.single_le_sum (fun j _ ↦ sq_nonneg (x j)) (Finset.mem_univ i)) hx
 
 theorem abs_apply_lt_of_mem_euclidBall {δ : ℝ} {x : Fin d → ℝ}
     (hx : x ∈ euclidBall d δ) (i : Fin d) : |x i| < |δ| :=
   sq_lt_sq.mp (sq_apply_lt_of_mem_euclidBall hx i)
 
 theorem euclidBall_subset_slab {δ : ℝ} (hδ : 0 ≤ δ) :
-    euclidBall d δ ⊆ {x | |x 0| ≤ δ} := fun x hx => by
+    euclidBall d δ ⊆ {x | |x 0| ≤ δ} := fun x hx ↦ by
   have h := abs_apply_lt_of_mem_euclidBall hx 0
   rw [abs_of_nonneg hδ] at h
   exact h.le
@@ -68,13 +68,13 @@ theorem poincare_sq_of_subset_slab {R : ℝ} (hR : 0 ≤ R) (hUR : U ⊆ {x | |x
     ‖WkpU.toLp u.val‖ ^ 2
       ≤ (2 * R) ^ 2 * ∑ s : Fin 1 → Fin d, ‖WkpU.derivtoLp u.val (1 : ℕ+) (le_refl 1) s‖ ^ 2 := by
   have h1 := Sobolev.norm_toLp_le_of_mem_H1U0 hR hUR u.property
-  set F : (Fin 1 → Fin d) → ℝ := fun s => ‖WkpU.derivtoLp u.val 1 (le_refl 1) s‖ ^ 2 with hF
-  have h2 : F (fun _ => 0) ≤ ∑ s, F s :=
-    Finset.single_le_sum (f := F) (fun s _ => by rw [hF]; exact sq_nonneg _) (Finset.mem_univ _)
+  set F : (Fin 1 → Fin d) → ℝ := fun s ↦ ‖WkpU.derivtoLp u.val 1 (le_refl 1) s‖ ^ 2 with hF
+  have h2 : F (fun _ ↦ 0) ≤ ∑ s, F s :=
+    Finset.single_le_sum (f := F) (fun s _ ↦ by rw [hF]; exact sq_nonneg _) (Finset.mem_univ _)
   calc ‖WkpU.toLp u.val‖ ^ 2
-      ≤ (2 * R * ‖WkpU.derivtoLp u.val 1 le_rfl (fun _ => (0 : Fin d))‖) ^ 2 :=
+      ≤ (2 * R * ‖WkpU.derivtoLp u.val 1 le_rfl (fun _ ↦ (0 : Fin d))‖) ^ 2 :=
         pow_le_pow_left₀ (norm_nonneg _) h1 2
-    _ = (2 * R) ^ 2 * F (fun _ => 0) := by rw [mul_pow]; rfl
+    _ = (2 * R) ^ 2 * F (fun _ ↦ 0) := by rw [mul_pow]; rfl
     _ ≤ (2 * R) ^ 2 * ∑ s, F s := mul_le_mul_of_nonneg_left h2 (sq_nonneg _)
 
 /-! ### Clamping coefficients to a measurable set -/
@@ -93,7 +93,7 @@ theorem clampCoeffs_isBounded (P : ParabolicCoeffs d) (K : Set (Fin d → ℝ))
     (hK : MeasurableSet K) {M : ℝ} (hM0 : 0 ≤ M)
     (hMa : ∀ i j, ∀ x ∈ K, |P.a i j x| ≤ M) (hMb : ∀ i, ∀ x ∈ K, |P.b i x| ≤ M)
     (hMc : ∀ x ∈ K, |P.c x| ≤ M) : (clampCoeffs P K hK).IsBounded M := by
-  refine ⟨fun i j x => ?_, fun i x => ?_, fun x => ?_⟩
+  refine ⟨fun i j x ↦ ?_, fun i x ↦ ?_, fun x ↦ ?_⟩
   · show |K.indicator (P.a i j) x| ≤ M
     by_cases hx : x ∈ K
     · rw [Set.indicator_of_mem hx]; exact hMa i j x hx
@@ -111,8 +111,8 @@ theorem clampCoeffs_isBounded (P : ParabolicCoeffs d) (K : Set (Fin d → ℝ))
 theorem parabilinform_clampCoeffs (P : ParabolicCoeffs d) {K : Set (Fin d → ℝ)}
     (hK : MeasurableSet K) (hUK : U ⊆ K) (u v : H1U0 d U hU) :
     parabilinform (clampCoeffs P K hK) u v = parabilinform P u v :=
-  parabilinform_congr_on _ _ (fun _ _ _ hx => Set.indicator_of_mem (hUK hx) _)
-    (fun _ _ hx => Set.indicator_of_mem (hUK hx) _) (fun _ hx => Set.indicator_of_mem (hUK hx) _)
+  parabilinform_congr_on _ _ (fun _ _ _ hx ↦ Set.indicator_of_mem (hUK hx) _)
+    (fun _ _ hx ↦ Set.indicator_of_mem (hUK hx) _) (fun _ hx ↦ Set.indicator_of_mem (hUK hx) _)
     u v
 
 /-! ### Small-ball well-posedness -/
@@ -133,16 +133,16 @@ theorem existsUnique_weakSolution_euclidBall_small (P : ParabolicCoeffs d)
   have hKc : IsCompact K := isCompact_closedBall 0 1
   have hKm : MeasurableSet K := Metric.isClosed_closedBall.measurableSet
   obtain ⟨Ma, hMa⟩ := hKc.exists_bound_of_continuousOn
-    (f := fun x => fun i j => P.a i j x)
-    (continuous_pi fun i => continuous_pi fun j => hcont_a i j).continuousOn
+    (f := fun x ↦ fun i j ↦ P.a i j x)
+    (continuous_pi fun i ↦ continuous_pi fun j ↦ hcont_a i j).continuousOn
   obtain ⟨Mc, hMc⟩ := hKc.exists_bound_of_continuousOn hcont_c.continuousOn
   set M : ℝ := |Ma| + |Mc| with hMdef
   have hM0 : 0 ≤ M := by positivity
   have hMa' : ∀ i j, ∀ x ∈ K, |P.a i j x| ≤ M := by
     intro i j x hx
     have h1 := hMa x hx
-    have h2 : ‖P.a i j x‖ ≤ ‖fun i j => P.a i j x‖ :=
-      (norm_le_pi_norm (fun j => P.a i j x) j).trans (norm_le_pi_norm (fun i j => P.a i j x) i)
+    have h2 : ‖P.a i j x‖ ≤ ‖fun i j ↦ P.a i j x‖ :=
+      (norm_le_pi_norm (fun j ↦ P.a i j x) j).trans (norm_le_pi_norm (fun i j ↦ P.a i j x) i)
     rw [Real.norm_eq_abs] at h2
     have : |Ma| + 0 ≤ M := by rw [hMdef]; linarith [abs_nonneg Mc]
     linarith [le_abs_self Ma]
@@ -174,7 +174,7 @@ theorem existsUnique_weakSolution_euclidBall_small (P : ParabolicCoeffs d)
           rw [mul_one]
           calc θ * (M / (M + 1)) < θ * 1 := mul_lt_mul_of_pos_left hfrac hθ
             _ = θ := mul_one θ
-  refine ⟨δ, hδ0, fun f => ?_⟩
+  refine ⟨δ, hδ0, fun f ↦ ?_⟩
   have hU : IsOpen (euclidBall d δ) := isOpen_euclidBall δ
   have hUK : euclidBall d δ ⊆ K := (euclidBall_subset_closedBall δ).trans
     (Metric.closedBall_subset_closedBall (by rw [abs_of_nonneg hδ0.le]; exact hδ1'))
@@ -182,8 +182,8 @@ theorem existsUnique_weakSolution_euclidBall_small (P : ParabolicCoeffs d)
   set P' := clampCoeffs P K hKm with hP'
   have hM' : P'.IsBounded M :=
     clampCoeffs_isBounded P K hKm hM0 hMa'
-      (fun i x _ => by rw [hb0 i x, abs_zero]; exact hM0) hMc'
-  have hdf : IsDriftFree P' := fun i x => by
+      (fun i x _ ↦ by rw [hb0 i x, abs_zero]; exact hM0) hMc'
+  have hdf : IsDriftFree P' := fun i x ↦ by
     show K.indicator (P.b i) x = 0
     by_cases hx : x ∈ K
     · rw [Set.indicator_of_mem hx]; exact hb0 i x
@@ -193,12 +193,12 @@ theorem existsUnique_weakSolution_euclidBall_small (P : ParabolicCoeffs d)
     have hmem : ∀ᵐ x ∂(μU d (euclidBall d δ)), x ∈ euclidBall d δ :=
       ae_restrict_mem hU.measurableSet
     filter_upwards [hmem] with x hx ξ
-    have h : ∀ i j, P'.a i j x = P.a i j x := fun i j =>
+    have h : ∀ i j, P'.a i j x = P.a i j x := fun i j ↦
       Set.indicator_of_mem (hUK hx) (P.a i j)
     simp only [h]
     exact hell x ξ
   have hc' : ∀ᵐ x ∂(μU d (euclidBall d δ)), -M ≤ P'.c x :=
-      Filter.Eventually.of_forall fun x => by
+      Filter.Eventually.of_forall fun x ↦ by
     show -M ≤ K.indicator P.c x
     by_cases hx : x ∈ K
     · rw [Set.indicator_of_mem hx]; exact (abs_le.mp (hMc' x hx)).1
@@ -206,9 +206,9 @@ theorem existsUnique_weakSolution_euclidBall_small (P : ParabolicCoeffs d)
   have hPoin := poincare_sq_of_subset_slab (hU := hU) hδ0.le (euclidBall_subset_slab hδ0.le)
   have hEU := existsUnique_weakSolutionDual_of_potential_ge (hU := hU) P' hM' hdf hell'
     (sq_nonneg (2 * δ)) hPoin hM0 hkey hc' (L2ToHinvCLM f)
-  refine (existsUnique_congr fun u => ?_).mp hEU
+  refine (existsUnique_congr fun u ↦ ?_).mp hEU
   rw [isWeakSolutionDual_L2ToHinvCLM]
   unfold IsWeakSolution
-  exact forall_congr' fun v => by rw [parabilinform_clampCoeffs P hKm hUK u v]
+  exact forall_congr' fun v ↦ by rw [parabilinform_clampCoeffs P hKm hUK u v]
 
 end Elliptic

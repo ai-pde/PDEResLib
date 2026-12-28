@@ -63,12 +63,12 @@ theorem exists_subseq_tendsto_eLpNorm_of_totallyBounded [CompleteSpace F]
     {S : Set (Lp F p ν)} (hS : TotallyBounded S) {f : ℕ → α → F} (hf : ∀ n, MemLp (f n) p ν)
     (hfS : ∀ n, (hf n).toLp (f n) ∈ S) :
     ∃ (g : α → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p ν ∧
-      Tendsto (fun n => eLpNorm (f (φ n) - g) p ν) atTop (𝓝 0) := by
+      Tendsto (fun n ↦ eLpNorm (f (φ n) - g) p ν) atTop (𝓝 0) := by
   obtain ⟨a, -, φ, hφ, hlim⟩ := (hS.closure.isCompact_of_isClosed isClosed_closure).tendsto_subseq
-    fun n => subset_closure (hfS n)
+    fun n ↦ subset_closure (hfS n)
   refine ⟨a, φ, hφ, Lp.memLp a, ?_⟩
   rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm'] at hlim
-  refine hlim.congr fun n => eLpNorm_congr_ae ?_
+  refine hlim.congr fun n ↦ eLpNorm_congr_ae ?_
   filter_upwards [(hf (φ n)).coeFn_toLp] with x hx
   simp [Function.comp_apply, hx]
 
@@ -78,13 +78,13 @@ converges to `a` in norm. -/
 theorem tendsto_of_totallyBounded_of_forall_dual {X : Type*} [NormedAddCommGroup X]
     [NormedSpace ℝ X] [CompleteSpace X] {S : Set X} (hS : TotallyBounded S) {u : ℕ → X}
     (hu : ∀ n, u n ∈ S) {a : X}
-    (hweak : ∀ ℓ : StrongDual ℝ X, Tendsto (fun n => ℓ (u n)) atTop (𝓝 (ℓ a))) :
+    (hweak : ∀ ℓ : StrongDual ℝ X, Tendsto (fun n ↦ ℓ (u n)) atTop (𝓝 (ℓ a))) :
     Tendsto u atTop (𝓝 a) := by
   have hK : IsCompact (closure S) := hS.closure.isCompact_of_isClosed isClosed_closure
-  refine tendsto_of_subseq_tendsto fun ns hns => ?_
-  obtain ⟨b, -, φ, hφ, hlim⟩ := hK.tendsto_subseq fun n => subset_closure (hu (ns n))
+  refine tendsto_of_subseq_tendsto fun ns hns ↦ ?_
+  obtain ⟨b, -, φ, hφ, hlim⟩ := hK.tendsto_subseq fun n ↦ subset_closure (hu (ns n))
   refine ⟨φ, ?_⟩
-  have hb : b = a := (SeparatingDual.eq_iff_forall_dual_eq (R := ℝ)).2 fun ℓ =>
+  have hb : b = a := (SeparatingDual.eq_iff_forall_dual_eq (R := ℝ)).2 fun ℓ ↦
     tendsto_nhds_unique ((ℓ.continuous.tendsto b).comp hlim)
       ((hweak ℓ).comp (hns.comp hφ.tendsto_atTop))
   rwa [hb] at hlim
@@ -117,13 +117,13 @@ theorem totallyBounded_setOf_memWkpZero (hp : p ≠ ∞) (hΩ : Bornology.IsBoun
       _ = ENNReal.ofReal M' := by rw [← ENNReal.ofReal_add zero_le_one (abs_nonneg M), add_comm]
   have hT := totallyBounded_setOf_contDiffOn (μ := μ) (F := F) hp hΩ Ω.isOpen.measurableSet
     isOpen_univ one_pos (subset_univ _) M'
-  refine totallyBounded_of_forall_exists_dist_lt fun ε hε => ⟨_, hT, ?_⟩
+  refine totallyBounded_of_forall_exists_dist_lt fun ε hε ↦ ⟨_, hT, ?_⟩
   rintro u ⟨f, ⟨hW, φ, hφ⟩, hfM, hDfM, hu⟩
   -- convergence of the values and of the differentials of the approximating test functions
-  have h0 : Tendsto (fun n => eLpNorm (fun x => φ n x - f x) p (μ.restrict Ω)) atTop (𝓝 0) :=
+  have h0 : Tendsto (fun n ↦ eLpNorm (fun x ↦ φ n x - f x) p (μ.restrict Ω)) atTop (𝓝 0) :=
     tendsto_eLpNorm_zero_of_ae_le_mul 1
-      (fun n => (φ n).contDiff.continuous.aestronglyMeasurable.sub hW.aestronglyMeasurable)
-      (fun n => Eventually.of_forall fun x => by
+      (fun n ↦ (φ n).contDiff.continuous.aestronglyMeasurable.sub hW.aestronglyMeasurable)
+      (fun n ↦ Eventually.of_forall fun x ↦ by
         rw [norm_iteratedFDeriv_zero_sub_weakIteratedFDeriv_zero, one_mul])
       (hφ 0 (Nat.zero_le 1))
   have h1 := hφ 1 le_rfl
@@ -145,9 +145,9 @@ theorem totallyBounded_setOf_memWkpZero (hp : p ≠ ∞) (hΩ : Bornology.IsBoun
     rw [eLpNorm_restrict_eq_of_support_subset hm (hsupp.trans hsK),
       ← eLpNorm_restrict_eq_of_support_subset hm hsupp]
     calc eLpNorm (φ n) p (μ.restrict Ω)
-        = eLpNorm ((fun x => φ n x - f x) + f) p (μ.restrict Ω) := by
+        = eLpNorm ((fun x ↦ φ n x - f x) + f) p (μ.restrict Ω) := by
           congr 1; funext x; simp
-      _ ≤ eLpNorm (fun x => φ n x - f x) p (μ.restrict Ω) + eLpNorm f p (μ.restrict Ω) :=
+      _ ≤ eLpNorm (fun x ↦ φ n x - f x) p (μ.restrict Ω) + eLpNorm f p (μ.restrict Ω) :=
           eLpNorm_add_le hp1
       _ ≤ ENNReal.ofReal 1 + ENNReal.ofReal M := by
           gcongr
@@ -163,18 +163,18 @@ theorem totallyBounded_setOf_memWkpZero (hp : p ≠ ∞) (hΩ : Bornology.IsBoun
     calc eLpNorm (fderiv ℝ (φ n)) p (μ.restrict Ω)
         = eLpNorm (iteratedFDeriv ℝ 1 (φ n)) p (μ.restrict Ω) :=
           eLpNorm_congr_norm_ae (hm.mono_measure Measure.restrict_le_self) hDφ
-            (Eventually.of_forall fun x => (norm_iteratedFDeriv_one _).symm)
+            (Eventually.of_forall fun x ↦ (norm_iteratedFDeriv_one _).symm)
       _ ≤ eLpNorm (iteratedFDeriv ℝ 1 (φ n) - weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) +
             eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) :=
           eLpNorm_le_eLpNorm_sub_add hDφ hD hp1
       _ ≤ ENNReal.ofReal 1 + ENNReal.ofReal M := add_le_add hn1 hDfM
       _ ≤ _ := hMM'
   · -- the distance
-    have hae : ⇑u - ⇑(hmem.toLp (φ n)) =ᵐ[μ.restrict Ω] -fun x => φ n x - f x := by
+    have hae : ⇑u - ⇑(hmem.toLp (φ n)) =ᵐ[μ.restrict Ω] -fun x ↦ φ n x - f x := by
       filter_upwards [hu, hmem.coeFn_toLp] with x h1 h2
       rw [Pi.sub_apply, h1, h2, Pi.neg_apply, neg_sub]
     rw [Lp.dist_def, eLpNorm_congr_ae hae, eLpNorm_neg]
-    calc (eLpNorm (fun x => φ n x - f x) p (μ.restrict Ω)).toReal
+    calc (eLpNorm (fun x ↦ φ n x - f x) p (μ.restrict Ω)).toReal
         ≤ (ENNReal.ofReal (min (ε / 2) 1)).toReal := ENNReal.toReal_mono ENNReal.ofReal_ne_top hn0
       _ < ε := by
           rw [ENNReal.toReal_ofReal (le_min (half_pos hε).le zero_le_one)]
@@ -188,10 +188,10 @@ theorem MemWkpZero.exists_subseq_tendsto_eLpNorm (hp : p ≠ ∞)
     {M : ℝ} (hfM : ∀ n, eLpNorm (f n) p (μ.restrict Ω) ≤ ENNReal.ofReal M)
     (hDfM : ∀ n, eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω) ≤ ENNReal.ofReal M) :
     ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p (μ.restrict Ω) ∧
-      Tendsto (fun n => eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) :=
+      Tendsto (fun n ↦ eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) :=
   exists_subseq_tendsto_eLpNorm_of_totallyBounded
-    (totallyBounded_setOf_memWkpZero (μ := μ) (F := F) hp hΩ M) (fun n => (hf n).memLp)
-    fun n => ⟨f n, hf n, hfM n, hDfM n, (hf n).memLp.coeFn_toLp⟩
+    (totallyBounded_setOf_memWkpZero (μ := μ) (F := F) hp hΩ M) (fun n ↦ (hf n).memLp)
+    fun n ↦ ⟨f n, hf n, hfM n, hDfM n, (hf n).memLp.coeFn_toLp⟩
 
 /-- **Rellich–Kondrachov on `W₀^{1,p}`, sequence form with a gradient bound**: for `E` nontrivial,
 `Ω` bounded open, `1 ≤ p < ∞` and `F` finite-dimensional, a sequence `fₙ ∈ W₀^{1,p}(Ω; F)` with
@@ -202,11 +202,11 @@ theorem MemWkpZero.exists_subseq_tendsto_eLpNorm_of_eLpNorm_le [Nontrivial E] (h
     {M : ℝ} (hDfM : ∀ n, eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω) ≤
       ENNReal.ofReal M) :
     ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p (μ.restrict Ω) ∧
-      Tendsto (fun n => eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) := by
+      Tendsto (fun n ↦ eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) := by
   obtain ⟨C, hC, hP⟩ := exists_eLpNorm_le_of_isBounded (μ := μ) (F := F) hΩ
   set M' := max M (C * M)
-  refine MemWkpZero.exists_subseq_tendsto_eLpNorm hp hΩ hf (M := M') (fun n => ?_)
-    (fun n => (hDfM n).trans (ENNReal.ofReal_le_ofReal (le_max_left _ _)))
+  refine MemWkpZero.exists_subseq_tendsto_eLpNorm hp hΩ hf (M := M') (fun n ↦ ?_)
+    (fun n ↦ (hDfM n).trans (ENNReal.ofReal_le_ofReal (le_max_left _ _)))
   refine (hP p (f n) Fact.out (hf n)).trans ?_
   calc ENNReal.ofReal C * eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω)
       ≤ ENNReal.ofReal C * ENNReal.ofReal M := by gcongr; exact hDfM n
@@ -241,7 +241,7 @@ theorem WkpZero.toLp_mem_setOf_memWkpZero {R : ℝ} {u : WkpZero μ Ω p 1 F} (h
         ≤ ‖WkpSpace.derivLp 1 le_rfl w‖ₑ := by
           rw [WkpSpace.enorm_derivLp]
           exact eLpNorm_mono (w.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
-            fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+            fun x ↦ FrobeniusMultilinear.norm_le_norm_toFrobenius _
       _ ≤ ENNReal.ofReal R := by
           rw [← ofReal_norm]
           exact ENNReal.ofReal_le_ofReal ((WkpSpace.norm_derivLp_le 1 le_rfl w).trans hw)
@@ -263,11 +263,11 @@ subsequence whose classes converge in `Lᵖ(Ω; F)`. -/
 theorem WkpZero.exists_subseq_tendsto_toLp (hp : p ≠ ∞) (hΩ : Bornology.IsBounded (Ω : Set E))
     (u : ℕ → WkpZero μ Ω p 1 F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) :
     ∃ (φ : ℕ → ℕ) (a : Lp F p (μ.restrict Ω)), StrictMono φ ∧
-      Tendsto (fun n => (u (φ n) : WkpSpace μ Ω p 1 F).toLp) atTop (𝓝 a) := by
+      Tendsto (fun n ↦ (u (φ n) : WkpSpace μ Ω p 1 F).toLp) atTop (𝓝 a) := by
   obtain ⟨a, -, φ, hφ, hlim⟩ :=
     (((totallyBounded_setOf_memWkpZero (μ := μ) (F := F) hp hΩ C).closure).isCompact_of_isClosed
       isClosed_closure).tendsto_subseq
-      fun n => subset_closure (WkpZero.toLp_mem_setOf_memWkpZero (hC n))
+      fun n ↦ subset_closure (WkpZero.toLp_mem_setOf_memWkpZero (hC n))
   exact ⟨φ, a, hφ, hlim⟩
 
 /-- **Weak convergence in `Lᵖ` of a bounded sequence of `W₀^{1,p}` is strong**: for `Ω` bounded
@@ -277,11 +277,11 @@ in `Lᵖ(Ω; F)`. -/
 theorem WkpZero.tendsto_toLp_of_forall_dual (hp : p ≠ ∞) (hΩ : Bornology.IsBounded (Ω : Set E))
     (u : ℕ → WkpZero μ Ω p 1 F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) (a : Lp F p (μ.restrict Ω))
     (hweak : ∀ ℓ : StrongDual ℝ (Lp F p (μ.restrict Ω)),
-      Tendsto (fun n => ℓ (u n : WkpSpace μ Ω p 1 F).toLp) atTop (𝓝 (ℓ a))) :
-    Tendsto (fun n => (u n : WkpSpace μ Ω p 1 F).toLp) atTop (𝓝 a) :=
+      Tendsto (fun n ↦ ℓ (u n : WkpSpace μ Ω p 1 F).toLp) atTop (𝓝 (ℓ a))) :
+    Tendsto (fun n ↦ (u n : WkpSpace μ Ω p 1 F).toLp) atTop (𝓝 a) :=
   tendsto_of_totallyBounded_of_forall_dual
     (totallyBounded_setOf_memWkpZero (μ := μ) (F := F) hp hΩ C)
-    (fun n => WkpZero.toLp_mem_setOf_memWkpZero (hC n)) hweak
+    (fun n ↦ WkpZero.toLp_mem_setOf_memWkpZero (hC n)) hweak
 
 end Bundled
 

@@ -63,7 +63,7 @@ lemma integral_sphere_change_vars (x₀ : E) (r : ℝ) (hr : 0 < r) (u : E → �
 
 noncomputable def upperHemisphereGraph (m : ℕ) (r : ℝ) :
     GeneralizedGraphFull.EM m → ℝ :=
-  fun z => Real.sqrt (r ^ 2 - ‖z‖ ^ 2)
+  fun z ↦ Real.sqrt (r ^ 2 - ‖z‖ ^ 2)
 
 def baseBall (m : ℕ) (r : ℝ) : Set (GeneralizedGraphFull.EM m) :=
   Metric.ball 0 r
@@ -92,33 +92,33 @@ lemma jac_upperHemisphereGraph (m : ℕ) (r : ℝ) (z : GeneralizedGraphFull.EM 
 
   have hz_sub_pos : 0 < r^2 - ‖z‖^2 := sub_pos.mpr hz_sq_lt
 
-  have h_fderiv_inner : fderiv ℝ (fun w => r^2 - ‖w‖^2) z = -2 • (innerSL ℝ z) := by
-    have h1 : DifferentiableAt ℝ (fun w => r^2) z := differentiableAt_const _
-    have h2 : DifferentiableAt ℝ (fun w => ‖w‖^2) z := (hasStrictFDerivAt_norm_sq z).differentiableAt
+  have h_fderiv_inner : fderiv ℝ (fun w ↦ r^2 - ‖w‖^2) z = -2 • (innerSL ℝ z) := by
+    have h1 : DifferentiableAt ℝ (fun w ↦ r^2) z := differentiableAt_const _
+    have h2 : DifferentiableAt ℝ (fun w ↦ ‖w‖^2) z := (hasStrictFDerivAt_norm_sq z).differentiableAt
     erw [fderiv_sub h1 h2, fderiv_const, (hasStrictFDerivAt_norm_sq z).hasFDerivAt.fderiv]
     ext v
     simp
 
-  have h_fderiv_comp : fderiv ℝ (fun w => Real.sqrt (r^2 - ‖w‖^2)) z = (1 / (2 * Real.sqrt (r^2 - ‖z‖^2))) • fderiv ℝ (fun w => r^2 - ‖w‖^2) z := by
-    have h1 : DifferentiableAt ℝ (fun w => r^2) z := differentiableAt_const _
-    have h2 : DifferentiableAt ℝ (fun w => ‖w‖^2) z := (hasStrictFDerivAt_norm_sq z).differentiableAt
-    have h_diff : DifferentiableAt ℝ (fun w => r^2 - ‖w‖^2) z := DifferentiableAt.sub h1 h2
+  have h_fderiv_comp : fderiv ℝ (fun w ↦ Real.sqrt (r^2 - ‖w‖^2)) z = (1 / (2 * Real.sqrt (r^2 - ‖z‖^2))) • fderiv ℝ (fun w ↦ r^2 - ‖w‖^2) z := by
+    have h1 : DifferentiableAt ℝ (fun w ↦ r^2) z := differentiableAt_const _
+    have h2 : DifferentiableAt ℝ (fun w ↦ ‖w‖^2) z := (hasStrictFDerivAt_norm_sq z).differentiableAt
+    have h_diff : DifferentiableAt ℝ (fun w ↦ r^2 - ‖w‖^2) z := DifferentiableAt.sub h1 h2
     exact fderiv_sqrt h_diff (ne_of_gt hz_sub_pos)
 
-  have h_fderiv_eval : fderiv ℝ (fun w => Real.sqrt (r^2 - ‖w‖^2)) z = -(1 / Real.sqrt (r^2 - ‖z‖^2)) • (innerSL ℝ z) := by
+  have h_fderiv_eval : fderiv ℝ (fun w ↦ Real.sqrt (r^2 - ‖w‖^2)) z = -(1 / Real.sqrt (r^2 - ‖z‖^2)) • (innerSL ℝ z) := by
     rw [h_fderiv_comp, h_fderiv_inner]
     ext v
     simp [smul_eq_mul]
     ring
 
-  have h_fderiv_norm : ‖fderiv ℝ (fun w => Real.sqrt (r^2 - ‖w‖^2)) z‖ = ‖z‖ / Real.sqrt (r^2 - ‖z‖^2) := by
+  have h_fderiv_norm : ‖fderiv ℝ (fun w ↦ Real.sqrt (r^2 - ‖w‖^2)) z‖ = ‖z‖ / Real.sqrt (r^2 - ‖z‖^2) := by
     rw [h_fderiv_eval, norm_smul, norm_neg, Real.norm_eq_abs, abs_of_pos (one_div_pos.mpr (Real.sqrt_pos.mpr hz_sub_pos))]
     have h_inner_norm : ‖innerSL ℝ z‖ = ‖z‖ := by
       exact innerSL_apply_norm ℝ z
     rw [h_inner_norm]
     ring
 
-  have h_fderiv : ‖fderiv ℝ (fun w => Real.sqrt (r^2 - ‖w‖^2)) z‖^2 = ‖z‖^2 / (r^2 - ‖z‖^2) := by
+  have h_fderiv : ‖fderiv ℝ (fun w ↦ Real.sqrt (r^2 - ‖w‖^2)) z‖^2 = ‖z‖^2 / (r^2 - ‖z‖^2) := by
     rw [h_fderiv_norm]
     rw [div_pow]
     rw [Real.sq_sqrt hz_sub_pos.le]
@@ -156,7 +156,7 @@ lemma integral_height_change_variables (m : ℕ) (R : ℝ) (hR : 0 < R) (z : Gen
     rw [baseBall, Metric.mem_ball, dist_zero_right] at hz
     exact hz
 
-  have h_image : Set.image (fun r => Real.sqrt (r^2 - ‖z‖^2)) (Set.Ioo ‖z‖ R) = Set.Ioo 0 (Real.sqrt (R^2 - ‖z‖^2)) := by
+  have h_image : Set.image (fun r ↦ Real.sqrt (r^2 - ‖z‖^2)) (Set.Ioo ‖z‖ R) = Set.Ioo 0 (Real.sqrt (R^2 - ‖z‖^2)) := by
     ext a
     simp only [Set.mem_image, Set.mem_Ioo]
     constructor
@@ -190,12 +190,12 @@ lemma integral_height_change_variables (m : ℕ) (R : ℝ) (hR : 0 < R) (z : Gen
         rw [this]
         exact Real.sqrt_sq ha1.le
 
-  have h_inj : Set.InjOn (fun r => Real.sqrt (r^2 - ‖z‖^2)) (Set.Ioo ‖z‖ R) := by
+  have h_inj : Set.InjOn (fun r ↦ Real.sqrt (r^2 - ‖z‖^2)) (Set.Ioo ‖z‖ R) := by
     intro x hx y hy hxy
     have hx_pos : 0 ≤ x^2 - ‖z‖^2 := sub_nonneg.mpr (by nlinarith [hx.1, norm_nonneg z])
     have hy_pos : 0 ≤ y^2 - ‖z‖^2 := sub_nonneg.mpr (by nlinarith [hy.1, norm_nonneg z])
     have h1 : x^2 - ‖z‖^2 = y^2 - ‖z‖^2 := by
-      apply_fun (fun a => a^2) at hxy
+      apply_fun (fun a ↦ a^2) at hxy
       rw [Real.sq_sqrt hx_pos, Real.sq_sqrt hy_pos] at hxy
       exact hxy
     have h2 : x^2 = y^2 := by linarith
@@ -205,14 +205,14 @@ lemma integral_height_change_variables (m : ℕ) (R : ℝ) (hR : 0 < R) (z : Gen
     rw [Real.sqrt_sq hx_pos', Real.sqrt_sq hy_pos'] at h2
     exact h2
 
-  have h_deriv_eq : ∀ r ∈ Set.Ioo ‖z‖ R, HasDerivAt (fun x => Real.sqrt (x^2 - ‖z‖^2)) (r / Real.sqrt (r^2 - ‖z‖^2)) r := by
+  have h_deriv_eq : ∀ r ∈ Set.Ioo ‖z‖ R, HasDerivAt (fun x ↦ Real.sqrt (x^2 - ‖z‖^2)) (r / Real.sqrt (r^2 - ‖z‖^2)) r := by
     intro r hr
     have hr_pos : 0 < r := lt_of_le_of_lt (norm_nonneg z) hr.1
     have h_sub_pos : 0 < r^2 - ‖z‖^2 := sub_pos.mpr (by nlinarith [hr.1, norm_nonneg z])
-    have h_diff : DifferentiableAt ℝ (fun x => x^2 - ‖z‖^2) r := (differentiableAt_id.pow 2).sub (differentiableAt_const _)
-    have h_diff_sqrt : DifferentiableAt ℝ (fun x => Real.sqrt (x^2 - ‖z‖^2)) r := DifferentiableAt.sqrt h_diff (ne_of_gt h_sub_pos)
+    have h_diff : DifferentiableAt ℝ (fun x ↦ x^2 - ‖z‖^2) r := (differentiableAt_id.pow 2).sub (differentiableAt_const _)
+    have h_diff_sqrt : DifferentiableAt ℝ (fun x ↦ Real.sqrt (x^2 - ‖z‖^2)) r := DifferentiableAt.sqrt h_diff (ne_of_gt h_sub_pos)
     have hd := h_diff_sqrt.hasDerivAt
-    have hd_val : deriv (fun x => Real.sqrt (x^2 - ‖z‖^2)) r = r / Real.sqrt (r^2 - ‖z‖^2) := by
+    have hd_val : deriv (fun x ↦ Real.sqrt (x^2 - ‖z‖^2)) r = r / Real.sqrt (r^2 - ‖z‖^2) := by
       rw [deriv_sqrt h_diff (ne_of_gt h_sub_pos)]
       erw [deriv_sub (differentiableAt_id.pow 2) (differentiableAt_const _)]
       simp
@@ -224,22 +224,22 @@ lemma integral_height_change_variables (m : ℕ) (R : ℝ) (hR : 0 < R) (z : Gen
     have hr_pos : 0 < r := lt_of_le_of_lt (norm_nonneg z) hr.1
     exact div_nonneg hr_pos.le (Real.sqrt_nonneg _)
 
-  have h_meas_g : Measurable (fun r => Real.sqrt (r^2 - ‖z‖^2)) := by
+  have h_meas_g : Measurable (fun r ↦ Real.sqrt (r^2 - ‖z‖^2)) := by
     apply Continuous.measurable
     exact continuous_sqrt.comp (continuous_id.pow 2 |>.sub continuous_const)
 
-  have h_meas_deriv : Measurable (fun r => r / Real.sqrt (r^2 - ‖z‖^2)) := by
+  have h_meas_deriv : Measurable (fun r ↦ r / Real.sqrt (r^2 - ‖z‖^2)) := by
     exact Measurable.div measurable_id h_meas_g
 
   have h_subst : ∫⁻ h in Set.Ioo 0 (Real.sqrt (R^2 - ‖z‖^2)), f h ∂volume = ∫⁻ r in Set.Ioo ‖z‖ R, f (Real.sqrt (r^2 - ‖z‖^2)) * ENNReal.ofReal (r / Real.sqrt (r^2 - ‖z‖^2)) ∂volume := by
     rw [← h_image]
-    have h_mono : MonotoneOn (fun r => Real.sqrt (r^2 - ‖z‖^2)) (Set.Ioo ‖z‖ R) := by
+    have h_mono : MonotoneOn (fun r ↦ Real.sqrt (r^2 - ‖z‖^2)) (Set.Ioo ‖z‖ R) := by
       intro x hx y hy hxy
       apply Real.sqrt_le_sqrt
       have h1 : 0 ≤ ‖z‖ := norm_nonneg z
       have h2 : ‖z‖ < x := hx.1
       nlinarith
-    have h_int := lintegral_image_eq_lintegral_deriv_mul_of_monotoneOn measurableSet_Ioo (fun r hr => (h_deriv_eq r hr).hasDerivWithinAt) h_mono f
+    have h_int := lintegral_image_eq_lintegral_deriv_mul_of_monotoneOn measurableSet_Ioo (fun r hr ↦ (h_deriv_eq r hr).hasDerivWithinAt) h_mono f
     rw [h_int]
     apply lintegral_congr
     intro r
@@ -312,8 +312,8 @@ lemma integral_upperHalfBall_fubini_1 (m : ℕ) (R : ℝ) (hR : 0 < R)
 
   rw [h_decomp]
 
-  let g : GeneralizedGraphFull.EM m × ℝ → ENNReal := fun p =>
-    {p | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo 0 (Real.sqrt (R^2 - ‖p.1‖^2))}.indicator (fun p => f (WithLp.toLp 2 p)) p
+  let g : GeneralizedGraphFull.EM m × ℝ → ENNReal := fun p ↦
+    {p | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo 0 (Real.sqrt (R^2 - ‖p.1‖^2))}.indicator (fun p ↦ f (WithLp.toLp 2 p)) p
 
   have h_eq : ∫⁻ x in {x | (WithLp.ofLp x).1 ∈ baseBall m R ∧ (WithLp.ofLp x).2 ∈ Set.Ioo 0 (Real.sqrt (R^2 - ‖(WithLp.ofLp x).1‖^2))}, f x ∂volume =
     ∫⁻ p : GeneralizedGraphFull.EM m × ℝ, g p ∂(Measure.prod volume volume) := by
@@ -325,7 +325,7 @@ lemma integral_upperHalfBall_fubini_1 (m : ℕ) (R : ℝ) (hR : 0 < R)
         measurable_fst Metric.isOpen_ball.measurableSet
       have h2 : MeasurableSet {p : GeneralizedGraphFull.EM m × ℝ | 0 < p.2} :=
         isOpen_lt continuous_const continuous_snd |>.measurableSet
-      have h_sub : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ => R^2 - ‖p.1‖^2) :=
+      have h_sub : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ ↦ R^2 - ‖p.1‖^2) :=
         continuous_const.sub ((continuous_norm.comp continuous_fst).pow 2)
       have h3 : MeasurableSet {p : GeneralizedGraphFull.EM m × ℝ | p.2 < Real.sqrt (R^2 - ‖p.1‖^2)} :=
         isOpen_lt continuous_snd (Real.continuous_sqrt.comp h_sub) |>.measurableSet
@@ -349,7 +349,7 @@ lemma integral_upperHalfBall_fubini_1 (m : ℕ) (R : ℝ) (hR : 0 < R)
       measurable_fst Metric.isOpen_ball.measurableSet
     have h2 : MeasurableSet {p : GeneralizedGraphFull.EM m × ℝ | 0 < p.2} :=
       isOpen_lt continuous_const continuous_snd |>.measurableSet
-    have h_sub : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ => R^2 - ‖p.1‖^2) :=
+    have h_sub : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ ↦ R^2 - ‖p.1‖^2) :=
       continuous_const.sub ((continuous_norm.comp continuous_fst).pow 2)
     have h3 : MeasurableSet {p : GeneralizedGraphFull.EM m × ℝ | p.2 < Real.sqrt (R^2 - ‖p.1‖^2)} :=
       isOpen_lt continuous_snd (Real.continuous_sqrt.comp h_sub) |>.measurableSet
@@ -360,9 +360,9 @@ lemma integral_upperHalfBall_fubini_1 (m : ℕ) (R : ℝ) (hR : 0 < R)
 
   have h_aemeas : AEMeasurable g (Measure.prod volume volume) := by
     apply Measurable.aemeasurable
-    have h_toLp : Measurable (fun p : GeneralizedGraphFull.EM m × ℝ => WithLp.toLp 2 p) :=
+    have h_toLp : Measurable (fun p : GeneralizedGraphFull.EM m × ℝ ↦ WithLp.toLp 2 p) :=
       WithLp.measurable_toLp 2 (GeneralizedGraphFull.EM m × ℝ)
-    have h_f_comp : Measurable (fun p : GeneralizedGraphFull.EM m × ℝ => f (WithLp.toLp 2 p)) :=
+    have h_f_comp : Measurable (fun p : GeneralizedGraphFull.EM m × ℝ ↦ f (WithLp.toLp 2 p)) :=
       hf.comp h_toLp
     exact h_f_comp.indicator h_meas
 
@@ -380,34 +380,34 @@ lemma integral_upperHalfBall_fubini_1 (m : ℕ) (R : ℝ) (hR : 0 < R)
     intro h
     by_cases hh : h ∈ Set.Ioo 0 (Real.sqrt (R^2 - ‖z‖^2))
     · have h_in : (z, h) ∈ {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo 0 (Real.sqrt (R^2 - ‖p.1‖^2))} := ⟨hz, hh⟩
-      change {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo 0 (Real.sqrt (R^2 - ‖p.1‖^2))}.indicator (fun p => f (WithLp.toLp 2 p)) (z, h) = _
+      change {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo 0 (Real.sqrt (R^2 - ‖p.1‖^2))}.indicator (fun p ↦ f (WithLp.toLp 2 p)) (z, h) = _
       rw [Set.indicator_of_mem h_in, Set.indicator_of_mem hh]
-    · have h_not_in : (z, h) ∉ {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo 0 (Real.sqrt (R^2 - ‖p.1‖^2))} := fun h_mem => hh h_mem.2
-      change {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo 0 (Real.sqrt (R^2 - ‖p.1‖^2))}.indicator (fun p => f (WithLp.toLp 2 p)) (z, h) = _
+    · have h_not_in : (z, h) ∉ {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo 0 (Real.sqrt (R^2 - ‖p.1‖^2))} := fun h_mem ↦ hh h_mem.2
+      change {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo 0 (Real.sqrt (R^2 - ‖p.1‖^2))}.indicator (fun p ↦ f (WithLp.toLp 2 p)) (z, h) = _
       rw [Set.indicator_of_notMem h_not_in, Set.indicator_of_notMem hh]
   · rw [Set.indicator_of_notMem hz]
     have h_zero_int : ∫⁻ h, g (z, h) ∂volume = 0 := by
-      have h_zero_fun : (fun h => g (z, h)) = 0 := by
+      have h_zero_fun : (fun h ↦ g (z, h)) = 0 := by
         ext h
-        change {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo 0 (Real.sqrt (R^2 - ‖p.1‖^2))}.indicator (fun p => f (WithLp.toLp 2 p)) (z, h) = 0
-        exact Set.indicator_of_notMem (fun h_mem => hz h_mem.1) _
+        change {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo 0 (Real.sqrt (R^2 - ‖p.1‖^2))}.indicator (fun p ↦ f (WithLp.toLp 2 p)) (z, h) = 0
+        exact Set.indicator_of_notMem (fun h_mem ↦ hz h_mem.1) _
       rw [h_zero_fun]
       exact lintegral_zero
     exact h_zero_int
 
 lemma integral_upperHalfBall_fubini_swap_aemeas (m : ℕ) (R : ℝ)
     {f : GeneralizedGraphFull.EN m → ENNReal} (hf : Measurable f) :
-    AEMeasurable (uncurry fun (z : GeneralizedGraphFull.EM m) (r : ℝ) =>
+    AEMeasurable (uncurry fun (z : GeneralizedGraphFull.EM m) (r : ℝ) ↦
       {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo ‖p.1‖ R}.indicator
-      (fun p => f (WithLp.toLp 2 (p.1, Real.sqrt (p.2^2 - ‖p.1‖^2))) * ENNReal.ofReal (p.2 / Real.sqrt (p.2^2 - ‖p.1‖^2)))
+      (fun p ↦ f (WithLp.toLp 2 (p.1, Real.sqrt (p.2^2 - ‖p.1‖^2))) * ENNReal.ofReal (p.2 / Real.sqrt (p.2^2 - ‖p.1‖^2)))
       (z, r)) (Measure.prod volume volume) := by
 
-  have h_eq : (uncurry fun (z : GeneralizedGraphFull.EM m) (r : ℝ) =>
+  have h_eq : (uncurry fun (z : GeneralizedGraphFull.EM m) (r : ℝ) ↦
       {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo ‖p.1‖ R}.indicator
-      (fun p => f (WithLp.toLp 2 (p.1, Real.sqrt (p.2^2 - ‖p.1‖^2))) * ENNReal.ofReal (p.2 / Real.sqrt (p.2^2 - ‖p.1‖^2)))
+      (fun p ↦ f (WithLp.toLp 2 (p.1, Real.sqrt (p.2^2 - ‖p.1‖^2))) * ENNReal.ofReal (p.2 / Real.sqrt (p.2^2 - ‖p.1‖^2)))
       (z, r)) =
     {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo ‖p.1‖ R}.indicator
-      (fun p => f (WithLp.toLp 2 (p.1, Real.sqrt (p.2^2 - ‖p.1‖^2))) * ENNReal.ofReal (p.2 / Real.sqrt (p.2^2 - ‖p.1‖^2))) := by
+      (fun p ↦ f (WithLp.toLp 2 (p.1, Real.sqrt (p.2^2 - ‖p.1‖^2))) * ENNReal.ofReal (p.2 / Real.sqrt (p.2^2 - ‖p.1‖^2))) := by
     ext ⟨z, r⟩
     rfl
 
@@ -432,17 +432,17 @@ lemma integral_upperHalfBall_fubini_swap_aemeas (m : ℕ) (R : ℝ)
   apply Measurable.indicator _ h_set
 
   apply Measurable.mul
-  · have h_sub : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ => p.2^2 - ‖p.1‖^2) :=
+  · have h_sub : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ ↦ p.2^2 - ‖p.1‖^2) :=
       (continuous_snd.pow 2).sub ((continuous_norm.comp continuous_fst).pow 2)
-    have h_prod : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ => (p.1, Real.sqrt (p.2^2 - ‖p.1‖^2))) :=
+    have h_prod : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ ↦ (p.1, Real.sqrt (p.2^2 - ‖p.1‖^2))) :=
       Continuous.prodMk continuous_fst (Real.continuous_sqrt.comp h_sub)
     have h_toLp : Continuous (WithLp.toLp 2 : GeneralizedGraphFull.EM m × ℝ → WithLp 2 (GeneralizedGraphFull.EM m × ℝ)) :=
       WithLp.prod_continuous_toLp 2 (GeneralizedGraphFull.EM m) ℝ
-    have h_inner : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ => WithLp.toLp 2 (p.1, Real.sqrt (p.2^2 - ‖p.1‖^2))) :=
+    have h_inner : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ ↦ WithLp.toLp 2 (p.1, Real.sqrt (p.2^2 - ‖p.1‖^2))) :=
       h_toLp.comp h_prod
     exact hf.comp h_inner.measurable
   · apply ENNReal.continuous_ofReal.measurable.comp
-    have h_sub : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ => p.2^2 - ‖p.1‖^2) :=
+    have h_sub : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ ↦ p.2^2 - ‖p.1‖^2) :=
       (continuous_snd.pow 2).sub ((continuous_norm.comp continuous_fst).pow 2)
     exact continuous_snd.measurable.div (Real.continuous_sqrt.comp h_sub).measurable
 
@@ -450,7 +450,7 @@ lemma integral_upperHalfBall_fubini_swap (m : ℕ) (R : ℝ)
     {f : GeneralizedGraphFull.EN m → ENNReal} (hf : Measurable f) :
     ∫⁻ z in baseBall m R, ∫⁻ r in Set.Ioo ‖z‖ R, f (WithLp.toLp 2 (z, Real.sqrt (r^2 - ‖z‖^2))) * ENNReal.ofReal (r / Real.sqrt (r^2 - ‖z‖^2)) ∂volume ∂volume =
     ∫⁻ r in Set.Ioo 0 R, ∫⁻ z in baseBall m r, f (WithLp.toLp 2 (z, Real.sqrt (r^2 - ‖z‖^2))) * ENNReal.ofReal (r / Real.sqrt (r^2 - ‖z‖^2)) ∂volume ∂volume := by
-  let G := fun (p : GeneralizedGraphFull.EM m × ℝ) =>
+  let G := fun (p : GeneralizedGraphFull.EM m × ℝ) ↦
     f (WithLp.toLp 2 (p.1, Real.sqrt (p.2^2 - ‖p.1‖^2))) * ENNReal.ofReal (p.2 / Real.sqrt (p.2^2 - ‖p.1‖^2))
 
   have h_LHS : ∫⁻ z in baseBall m R, ∫⁻ r in Set.Ioo ‖z‖ R, G (z, r) ∂volume ∂volume =
@@ -466,13 +466,13 @@ lemma integral_upperHalfBall_fubini_swap (m : ℕ) (R : ℝ)
       by_cases hr : r ∈ Set.Ioo ‖z‖ R
       · have h_in : (z, r) ∈ {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo ‖p.1‖ R} := ⟨hz, hr⟩
         rw [Set.indicator_of_mem hr, Set.indicator_of_mem h_in]
-      · have h_not_in : (z, r) ∉ {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo ‖p.1‖ R} := fun h_mem => hr h_mem.2
+      · have h_not_in : (z, r) ∉ {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo ‖p.1‖ R} := fun h_mem ↦ hr h_mem.2
         rw [Set.indicator_of_notMem hr, Set.indicator_of_notMem h_not_in]
     · rw [Set.indicator_of_notMem hz]
       have h_zero_int : ∫⁻ r, {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo ‖p.1‖ R}.indicator G (z, r) ∂volume = 0 := by
-        have h_zero_fun : (fun r => {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo ‖p.1‖ R}.indicator G (z, r)) = 0 := by
+        have h_zero_fun : (fun r ↦ {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo ‖p.1‖ R}.indicator G (z, r)) = 0 := by
           ext r
-          exact Set.indicator_of_notMem (fun h_mem => hz h_mem.1) _
+          exact Set.indicator_of_notMem (fun h_mem ↦ hz h_mem.1) _
         rw [h_zero_fun]
         exact lintegral_zero
       exact h_zero_int.symm
@@ -490,20 +490,20 @@ lemma integral_upperHalfBall_fubini_swap (m : ℕ) (R : ℝ)
       by_cases hz : z ∈ baseBall m r
       · have h_in : (z, r) ∈ {p : GeneralizedGraphFull.EM m × ℝ | p.2 ∈ Set.Ioo 0 R ∧ p.1 ∈ baseBall m p.2} := ⟨hr, hz⟩
         rw [Set.indicator_of_mem hz, Set.indicator_of_mem h_in]
-      · have h_not_in : (z, r) ∉ {p : GeneralizedGraphFull.EM m × ℝ | p.2 ∈ Set.Ioo 0 R ∧ p.1 ∈ baseBall m p.2} := fun h_mem => hz h_mem.2
+      · have h_not_in : (z, r) ∉ {p : GeneralizedGraphFull.EM m × ℝ | p.2 ∈ Set.Ioo 0 R ∧ p.1 ∈ baseBall m p.2} := fun h_mem ↦ hz h_mem.2
         rw [Set.indicator_of_notMem hz, Set.indicator_of_notMem h_not_in]
     · rw [Set.indicator_of_notMem hr]
       have h_zero_int : ∫⁻ z, {p : GeneralizedGraphFull.EM m × ℝ | p.2 ∈ Set.Ioo 0 R ∧ p.1 ∈ baseBall m p.2}.indicator G (z, r) ∂volume = 0 := by
-        have h_zero_fun : (fun z => {p : GeneralizedGraphFull.EM m × ℝ | p.2 ∈ Set.Ioo 0 R ∧ p.1 ∈ baseBall m p.2}.indicator G (z, r)) = 0 := by
+        have h_zero_fun : (fun z ↦ {p : GeneralizedGraphFull.EM m × ℝ | p.2 ∈ Set.Ioo 0 R ∧ p.1 ∈ baseBall m p.2}.indicator G (z, r)) = 0 := by
           ext z
-          exact Set.indicator_of_notMem (fun h_mem => hr h_mem.1) _
+          exact Set.indicator_of_notMem (fun h_mem ↦ hr h_mem.1) _
         rw [h_zero_fun]
         exact lintegral_zero
       exact h_zero_int.symm
 
   rw [h_LHS, h_RHS]
 
-  have h_swap_eq := lintegral_lintegral_swap (f := fun z r => {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo ‖p.1‖ R}.indicator G (z, r)) (integral_upperHalfBall_fubini_swap_aemeas m R hf)
+  have h_swap_eq := lintegral_lintegral_swap (f := fun z r ↦ {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m R ∧ p.2 ∈ Set.Ioo ‖p.1‖ R}.indicator G (z, r)) (integral_upperHalfBall_fubini_swap_aemeas m R hf)
 
   rw [h_swap_eq]
   apply lintegral_congr; intro r
@@ -537,7 +537,7 @@ lemma integral_upperHalfBall_fubini (m : ℕ) (R : ℝ) (hR : 0 < R)
     ∫⁻ h in Set.Ioo 0 (Real.sqrt (R^2 - ‖z‖^2)), f (WithLp.toLp 2 (z, h)) ∂volume =
     ∫⁻ r in Set.Ioo ‖z‖ R, f (WithLp.toLp 2 (z, Real.sqrt (r^2 - ‖z‖^2))) * ENNReal.ofReal (r / Real.sqrt (r^2 - ‖z‖^2)) ∂volume := by
     intro z hz
-    exact integral_height_change_variables m R hR z hz (fun h => f (WithLp.toLp 2 (z, h)))
+    exact integral_height_change_variables m R hR z hz (fun h ↦ f (WithLp.toLp 2 (z, h)))
 
   have h_graph_map : ∀ r ∈ Set.Ioo 0 R, ∀ z ∈ baseBall m r,
     WithLp.toLp 2 (z, Real.sqrt (r^2 - ‖z‖^2)) = GeneralizedGraphFull.graphMap (upperHemisphereGraph m r) z := by
@@ -569,7 +569,7 @@ lemma lintegral_upperHalfBall_polar (m : ℕ) (R : ℝ) (hR : 0 < R) (hm : 0 < m
   simp_rw [surface_integral_upperHemisphere m r hr.1 hm hf]
 
 noncomputable def lowerHemisphereGraph (m : ℕ) (r : ℝ) : GeneralizedGraphFull.EM m → ℝ :=
-  fun z => - Real.sqrt (r^2 - ‖z‖^2)
+  fun z ↦ - Real.sqrt (r^2 - ‖z‖^2)
 
 lemma contDiffOn_lowerHemisphereGraph (m : ℕ) (r : ℝ) (hr : 0 < r) :
     ContDiffOn ℝ 1 (lowerHemisphereGraph m r) (baseBall m r) := by
@@ -596,39 +596,39 @@ lemma jac_lowerHemisphereGraph (m : ℕ) (r : ℝ) (z : GeneralizedGraphFull.EM 
 
   have hz_sub_pos : 0 < r^2 - ‖z‖^2 := sub_pos.mpr hz_sq_lt
 
-  have h_fderiv_inner : fderiv ℝ (fun w => r^2 - ‖w‖^2) z = -2 • (innerSL ℝ z) := by
-    have h1 : DifferentiableAt ℝ (fun w => r^2) z := differentiableAt_const _
-    have h2 : DifferentiableAt ℝ (fun w => ‖w‖^2) z := (hasStrictFDerivAt_norm_sq z).differentiableAt
+  have h_fderiv_inner : fderiv ℝ (fun w ↦ r^2 - ‖w‖^2) z = -2 • (innerSL ℝ z) := by
+    have h1 : DifferentiableAt ℝ (fun w ↦ r^2) z := differentiableAt_const _
+    have h2 : DifferentiableAt ℝ (fun w ↦ ‖w‖^2) z := (hasStrictFDerivAt_norm_sq z).differentiableAt
     erw [fderiv_sub h1 h2, fderiv_const, (hasStrictFDerivAt_norm_sq z).hasFDerivAt.fderiv]
     ext v
     simp
 
-  have h_fderiv_comp : fderiv ℝ (fun w => -Real.sqrt (r^2 - ‖w‖^2)) z = (-1 / (2 * Real.sqrt (r^2 - ‖z‖^2))) • fderiv ℝ (fun w => r^2 - ‖w‖^2) z := by
-    have h1 : DifferentiableAt ℝ (fun w => r^2) z := differentiableAt_const _
-    have h2 : DifferentiableAt ℝ (fun w => ‖w‖^2) z := (hasStrictFDerivAt_norm_sq z).differentiableAt
-    have h_diff : DifferentiableAt ℝ (fun w => r^2 - ‖w‖^2) z := DifferentiableAt.sub h1 h2
-    have h_diff_sqrt : DifferentiableAt ℝ (fun w => Real.sqrt (r^2 - ‖w‖^2)) z := DifferentiableAt.sqrt h_diff (ne_of_gt hz_sub_pos)
-    have h_eq : (fun (w : GeneralizedGraphFull.EM m) => -Real.sqrt (r^2 - ‖w‖^2)) = - (fun w => Real.sqrt (r^2 - ‖w‖^2)) := rfl
+  have h_fderiv_comp : fderiv ℝ (fun w ↦ -Real.sqrt (r^2 - ‖w‖^2)) z = (-1 / (2 * Real.sqrt (r^2 - ‖z‖^2))) • fderiv ℝ (fun w ↦ r^2 - ‖w‖^2) z := by
+    have h1 : DifferentiableAt ℝ (fun w ↦ r^2) z := differentiableAt_const _
+    have h2 : DifferentiableAt ℝ (fun w ↦ ‖w‖^2) z := (hasStrictFDerivAt_norm_sq z).differentiableAt
+    have h_diff : DifferentiableAt ℝ (fun w ↦ r^2 - ‖w‖^2) z := DifferentiableAt.sub h1 h2
+    have h_diff_sqrt : DifferentiableAt ℝ (fun w ↦ Real.sqrt (r^2 - ‖w‖^2)) z := DifferentiableAt.sqrt h_diff (ne_of_gt hz_sub_pos)
+    have h_eq : (fun (w : GeneralizedGraphFull.EM m) ↦ -Real.sqrt (r^2 - ‖w‖^2)) = - (fun w ↦ Real.sqrt (r^2 - ‖w‖^2)) := rfl
     rw [h_eq, fderiv_neg]
     rw [fderiv_sqrt h_diff (ne_of_gt hz_sub_pos)]
     ext v
     simp [smul_eq_mul]
     ring
 
-  have h_fderiv_eval : fderiv ℝ (fun w => -Real.sqrt (r^2 - ‖w‖^2)) z = (1 / Real.sqrt (r^2 - ‖z‖^2)) • (innerSL ℝ z) := by
+  have h_fderiv_eval : fderiv ℝ (fun w ↦ -Real.sqrt (r^2 - ‖w‖^2)) z = (1 / Real.sqrt (r^2 - ‖z‖^2)) • (innerSL ℝ z) := by
     rw [h_fderiv_comp, h_fderiv_inner]
     ext v
     simp [smul_eq_mul]
     ring
 
-  have h_fderiv_norm : ‖fderiv ℝ (fun w => -Real.sqrt (r^2 - ‖w‖^2)) z‖ = ‖z‖ / Real.sqrt (r^2 - ‖z‖^2) := by
+  have h_fderiv_norm : ‖fderiv ℝ (fun w ↦ -Real.sqrt (r^2 - ‖w‖^2)) z‖ = ‖z‖ / Real.sqrt (r^2 - ‖z‖^2) := by
     rw [h_fderiv_eval, norm_smul, Real.norm_eq_abs, abs_of_pos (one_div_pos.mpr (Real.sqrt_pos.mpr hz_sub_pos))]
     have h_inner_norm : ‖innerSL ℝ z‖ = ‖z‖ := by
       exact innerSL_apply_norm ℝ z
     rw [h_inner_norm]
     ring
 
-  have h_fderiv : ‖fderiv ℝ (fun w => -Real.sqrt (r^2 - ‖w‖^2)) z‖^2 = ‖z‖^2 / (r^2 - ‖z‖^2) := by
+  have h_fderiv : ‖fderiv ℝ (fun w ↦ -Real.sqrt (r^2 - ‖w‖^2)) z‖^2 = ‖z‖^2 / (r^2 - ‖z‖^2) := by
     rw [h_fderiv_norm, div_pow, Real.sq_sqrt hz_sub_pos.le]
 
   rw [h_fderiv]
@@ -704,12 +704,12 @@ lemma integral_lowerHalfBall_fubini (m : ℕ) (R : ℝ) (hR : 0 < R)
     calc ∫⁻ x, f x ∂(volume.restrict s)
       _ = ∫⁻ x, f (e (e x)) ∂(volume.restrict s) := by
         congr; ext x; exact congrArg f (neg_neg x).symm
-      _ = ∫⁻ y, f (e y) ∂(Measure.map e (volume.restrict s)) := (lintegral_map_equiv (fun y => f (e y)) e).symm
+      _ = ∫⁻ y, f (e y) ∂(Measure.map e (volume.restrict s)) := (lintegral_map_equiv (fun y ↦ f (e y)) e).symm
       _ = ∫⁻ y, f (e y) ∂(volume.restrict s') := by rw [h_map_restrict]
 
   rw [h_sub]
 
-  have hf_neg : Measurable (fun x => f (e x)) := hf.comp measurable_neg
+  have hf_neg : Measurable (fun x ↦ f (e x)) := hf.comp measurable_neg
   have h_upper := integral_upperHalfBall_fubini m R hR hf_neg
   rw [h_upper]
 
@@ -718,7 +718,7 @@ lemma integral_lowerHalfBall_fubini (m : ℕ) (R : ℝ) (hR : 0 < R)
   let e_base : GeneralizedGraphFull.EM m ≃ᵐ GeneralizedGraphFull.EM m := MeasurableEquiv.neg (GeneralizedGraphFull.EM m)
   have h_base_sub : ∫⁻ z in baseBall m r, f (e (GeneralizedGraphFull.graphMap (upperHemisphereGraph m r) z)) * ENNReal.ofReal (r / Real.sqrt (r^2 - ‖z‖^2)) ∂volume =
                     ∫⁻ w in baseBall m r, f (e (GeneralizedGraphFull.graphMap (upperHemisphereGraph m r) (e_base w))) * ENNReal.ofReal (r / Real.sqrt (r^2 - ‖e_base w‖^2)) ∂volume := by
-    let G := fun z => f (e (GeneralizedGraphFull.graphMap (upperHemisphereGraph m r) z)) * ENNReal.ofReal (r / Real.sqrt (r^2 - ‖z‖^2))
+    let G := fun z ↦ f (e (GeneralizedGraphFull.graphMap (upperHemisphereGraph m r) z)) * ENNReal.ofReal (r / Real.sqrt (r^2 - ‖z‖^2))
     have h_base_s_eq : baseBall m r = e_base ⁻¹' (baseBall m r) := by
       ext z
       simp only [Set.mem_preimage, baseBall, Metric.mem_ball, dist_zero_right, e_base, MeasurableEquiv.neg_apply]
@@ -744,7 +744,7 @@ lemma integral_lowerHalfBall_fubini (m : ℕ) (R : ℝ) (hR : 0 < R)
     calc ∫⁻ z, G z ∂(volume.restrict (baseBall m r))
       _ = ∫⁻ z, G (e_base (e_base z)) ∂(volume.restrict (baseBall m r)) := by
         congr; ext z; exact congrArg G (neg_neg z).symm
-      _ = ∫⁻ w, G (e_base w) ∂(Measure.map e_base (volume.restrict (baseBall m r))) := (lintegral_map_equiv (fun w => G (e_base w)) e_base).symm
+      _ = ∫⁻ w, G (e_base w) ∂(Measure.map e_base (volume.restrict (baseBall m r))) := (lintegral_map_equiv (fun w ↦ G (e_base w)) e_base).symm
       _ = ∫⁻ w, G (e_base w) ∂(volume.restrict (baseBall m r)) := by rw [h_map_restrict_base]
 
   change ∫⁻ z in baseBall m r, f (e (GeneralizedGraphFull.graphMap (upperHemisphereGraph m r) z)) * ENNReal.ofReal (r / Real.sqrt (r^2 - ‖z‖^2)) =
@@ -849,8 +849,8 @@ lemma upperHemisphereGraph_eq_inter (m : ℕ) (r : ℝ) (hr : 0 < r) :
     rw [WithLp.prod_norm_sq_eq_of_L2 x, eq1, eq2]
   constructor
   · rintro ⟨y, hy_mem, hy_eq⟩
-    have hy_fst : y = (WithLp.ofLp x).1 := congr_arg (fun z => (WithLp.ofLp z).1) hy_eq
-    have hy_snd : upperHemisphereGraph m r y = (WithLp.ofLp x).2 := congr_arg (fun z => (WithLp.ofLp z).2) hy_eq
+    have hy_fst : y = (WithLp.ofLp x).1 := congr_arg (fun z ↦ (WithLp.ofLp z).1) hy_eq
+    have hy_snd : upperHemisphereGraph m r y = (WithLp.ofLp x).2 := congr_arg (fun z ↦ (WithLp.ofLp z).2) hy_eq
 
     have h_dist : dist y 0 < r := hy_mem
     rw [dist_zero_right] at h_dist
@@ -910,8 +910,8 @@ lemma lowerHemisphereGraph_eq_inter (m : ℕ) (r : ℝ) (hr : 0 < r) :
     rw [WithLp.prod_norm_sq_eq_of_L2 x, eq1, eq2]
   constructor
   · rintro ⟨y, hy_mem, hy_eq⟩
-    have hy_fst : y = (WithLp.ofLp x).1 := congr_arg (fun z => (WithLp.ofLp z).1) hy_eq
-    have hy_snd : lowerHemisphereGraph m r y = (WithLp.ofLp x).2 := congr_arg (fun z => (WithLp.ofLp z).2) hy_eq
+    have hy_fst : y = (WithLp.ofLp x).1 := congr_arg (fun z ↦ (WithLp.ofLp z).1) hy_eq
+    have hy_snd : lowerHemisphereGraph m r y = (WithLp.ofLp x).2 := congr_arg (fun z ↦ (WithLp.ofLp z).2) hy_eq
 
     have h_dist : dist y 0 < r := hy_mem
     rw [dist_zero_right] at h_dist
@@ -976,10 +976,10 @@ lemma sphere_eq_union_graphs (m : ℕ) (r : ℝ) (hr : 0 < r) :
 
 lemma measurable_surface_integral_upperHemisphere (m : ℕ) (hm : 0 < m)
     {f : GeneralizedGraphFull.EN m → ENNReal} (hf : Measurable f) :
-    Measurable (fun r => ∫⁻ x in GeneralizedGraphFull.graph (upperHemisphereGraph m r) (baseBall m r), f x ∂μHE[m]) := by
-  let G : GeneralizedGraphFull.EM m × ℝ → ENNReal := fun p =>
+    Measurable (fun r ↦ ∫⁻ x in GeneralizedGraphFull.graph (upperHemisphereGraph m r) (baseBall m r), f x ∂μHE[m]) := by
+  let G : GeneralizedGraphFull.EM m × ℝ → ENNReal := fun p ↦
     {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m p.2 ∧ 0 < p.2}.indicator
-      (fun p => f (WithLp.toLp 2 (p.1, Real.sqrt (p.2^2 - ‖p.1‖^2))) * ENNReal.ofReal (p.2 / Real.sqrt (p.2^2 - ‖p.1‖^2))) p
+      (fun p ↦ f (WithLp.toLp 2 (p.1, Real.sqrt (p.2^2 - ‖p.1‖^2))) * ENNReal.ofReal (p.2 / Real.sqrt (p.2^2 - ‖p.1‖^2))) p
 
   have h_meas_G : Measurable G := by
     have h_set : MeasurableSet {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m p.2 ∧ 0 < p.2} := by
@@ -993,37 +993,37 @@ lemma measurable_surface_integral_upperHemisphere (m : ℕ) (hm : 0 < m)
       exact h1.inter h2
     apply Measurable.indicator _ h_set
     apply Measurable.mul
-    · have h_sub : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ => p.2^2 - ‖p.1‖^2) :=
+    · have h_sub : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ ↦ p.2^2 - ‖p.1‖^2) :=
         (continuous_snd.pow 2).sub ((continuous_norm.comp continuous_fst).pow 2)
-      have h_prod : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ => (p.1, Real.sqrt (p.2^2 - ‖p.1‖^2))) :=
+      have h_prod : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ ↦ (p.1, Real.sqrt (p.2^2 - ‖p.1‖^2))) :=
         Continuous.prodMk continuous_fst (Real.continuous_sqrt.comp h_sub)
       have h_toLp : Continuous (WithLp.toLp 2 : GeneralizedGraphFull.EM m × ℝ → WithLp 2 (GeneralizedGraphFull.EM m × ℝ)) :=
         WithLp.prod_continuous_toLp 2 (GeneralizedGraphFull.EM m) ℝ
-      have h_inner : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ => WithLp.toLp 2 (p.1, Real.sqrt (p.2^2 - ‖p.1‖^2))) :=
+      have h_inner : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ ↦ WithLp.toLp 2 (p.1, Real.sqrt (p.2^2 - ‖p.1‖^2))) :=
         h_toLp.comp h_prod
       exact hf.comp h_inner.measurable
     · apply ENNReal.continuous_ofReal.measurable.comp
-      have h_sub : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ => p.2^2 - ‖p.1‖^2) :=
+      have h_sub : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ ↦ p.2^2 - ‖p.1‖^2) :=
         (continuous_snd.pow 2).sub ((continuous_norm.comp continuous_fst).pow 2)
-      have h_sqrt : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ => Real.sqrt (p.2^2 - ‖p.1‖^2)) :=
+      have h_sqrt : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ ↦ Real.sqrt (p.2^2 - ‖p.1‖^2)) :=
         Real.continuous_sqrt.comp h_sub
       exact Measurable.div measurable_snd h_sqrt.measurable
 
-  have h_meas_int : Measurable (fun r => ∫⁻ z, G (z, r) ∂volume) :=
+  have h_meas_int : Measurable (fun r ↦ ∫⁻ z, G (z, r) ∂volume) :=
     Measurable.lintegral_prod_left' h_meas_G
 
-  have h_eq : (fun r => ∫⁻ z, G (z, r) ∂volume) =
-              (fun r => ∫⁻ x in GeneralizedGraphFull.graph (upperHemisphereGraph m r) (baseBall m r), f x ∂μHE[m]) := by
+  have h_eq : (fun r ↦ ∫⁻ z, G (z, r) ∂volume) =
+              (fun r ↦ ∫⁻ x in GeneralizedGraphFull.graph (upperHemisphereGraph m r) (baseBall m r), f x ∂μHE[m]) := by
     ext r
     by_cases hr : 0 < r
-    · have h_ind : (fun z => G (z, r)) = (baseBall m r).indicator (fun z => f (GeneralizedGraphFull.graphMap (upperHemisphereGraph m r) z) * ENNReal.ofReal (r / Real.sqrt (r^2 - ‖z‖^2))) := by
+    · have h_ind : (fun z ↦ G (z, r)) = (baseBall m r).indicator (fun z ↦ f (GeneralizedGraphFull.graphMap (upperHemisphereGraph m r) z) * ENNReal.ofReal (r / Real.sqrt (r^2 - ‖z‖^2))) := by
         ext z
         unfold G
         change {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m p.2 ∧ 0 < p.2}.indicator _ (z, r) = (baseBall m r).indicator _ z
         by_cases hz : z ∈ baseBall m r
         · rw [Set.indicator_of_mem (by exact ⟨hz, hr⟩), Set.indicator_of_mem hz]
           rfl
-        · rw [Set.indicator_of_notMem (fun h => hz h.1), Set.indicator_of_notMem hz]
+        · rw [Set.indicator_of_notMem (fun h ↦ hz h.1), Set.indicator_of_notMem hz]
       have h_meas_base : MeasurableSet (baseBall m r) := Metric.isOpen_ball.measurableSet
       have hG_eq : ∫⁻ z, G (z, r) ∂volume = ∫⁻ z in baseBall m r, f (GeneralizedGraphFull.graphMap (upperHemisphereGraph m r) z) * ENNReal.ofReal (r / Real.sqrt (r^2 - ‖z‖^2)) ∂volume := by
         rw [h_ind]
@@ -1036,7 +1036,7 @@ lemma measurable_surface_integral_upperHemisphere (m : ℕ) (hm : 0 < m)
         have hz_nonneg : 0 ≤ ‖z‖ := norm_nonneg z
         linarith
       have hG_zero : ∫⁻ z, G (z, r) ∂volume = 0 := by
-        have h_ind : (fun z => G (z, r)) = 0 := by
+        have h_ind : (fun z ↦ G (z, r)) = 0 := by
           ext z
           unfold G
           change {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m p.2 ∧ 0 < p.2}.indicator _ (z, r) = 0
@@ -1060,10 +1060,10 @@ lemma measurable_surface_integral_upperHemisphere (m : ℕ) (hm : 0 < m)
 
 lemma measurable_surface_integral_lowerHemisphere (m : ℕ) (hm : 0 < m)
     {f : GeneralizedGraphFull.EN m → ENNReal} (hf : Measurable f) :
-    Measurable (fun r => ∫⁻ x in GeneralizedGraphFull.graph (lowerHemisphereGraph m r) (baseBall m r), f x ∂μHE[m]) := by
-  let G : GeneralizedGraphFull.EM m × ℝ → ENNReal := fun p =>
+    Measurable (fun r ↦ ∫⁻ x in GeneralizedGraphFull.graph (lowerHemisphereGraph m r) (baseBall m r), f x ∂μHE[m]) := by
+  let G : GeneralizedGraphFull.EM m × ℝ → ENNReal := fun p ↦
     {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m p.2 ∧ 0 < p.2}.indicator
-      (fun p => f (WithLp.toLp 2 (p.1, - Real.sqrt (p.2^2 - ‖p.1‖^2))) * ENNReal.ofReal (p.2 / Real.sqrt (p.2^2 - ‖p.1‖^2))) p
+      (fun p ↦ f (WithLp.toLp 2 (p.1, - Real.sqrt (p.2^2 - ‖p.1‖^2))) * ENNReal.ofReal (p.2 / Real.sqrt (p.2^2 - ‖p.1‖^2))) p
 
   have h_meas_G : Measurable G := by
     have h_set : MeasurableSet {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m p.2 ∧ 0 < p.2} := by
@@ -1077,37 +1077,37 @@ lemma measurable_surface_integral_lowerHemisphere (m : ℕ) (hm : 0 < m)
       exact h1.inter h2
     apply Measurable.indicator _ h_set
     apply Measurable.mul
-    · have h_sub : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ => p.2^2 - ‖p.1‖^2) :=
+    · have h_sub : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ ↦ p.2^2 - ‖p.1‖^2) :=
         (continuous_snd.pow 2).sub ((continuous_norm.comp continuous_fst).pow 2)
-      have h_prod : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ => (p.1, - Real.sqrt (p.2^2 - ‖p.1‖^2))) :=
+      have h_prod : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ ↦ (p.1, - Real.sqrt (p.2^2 - ‖p.1‖^2))) :=
         Continuous.prodMk continuous_fst ((Real.continuous_sqrt.comp h_sub).neg)
       have h_toLp : Continuous (WithLp.toLp 2 : GeneralizedGraphFull.EM m × ℝ → WithLp 2 (GeneralizedGraphFull.EM m × ℝ)) :=
         WithLp.prod_continuous_toLp 2 (GeneralizedGraphFull.EM m) ℝ
-      have h_inner : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ => WithLp.toLp 2 (p.1, - Real.sqrt (p.2^2 - ‖p.1‖^2))) :=
+      have h_inner : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ ↦ WithLp.toLp 2 (p.1, - Real.sqrt (p.2^2 - ‖p.1‖^2))) :=
         h_toLp.comp h_prod
       exact hf.comp h_inner.measurable
     · apply ENNReal.continuous_ofReal.measurable.comp
-      have h_sub : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ => p.2^2 - ‖p.1‖^2) :=
+      have h_sub : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ ↦ p.2^2 - ‖p.1‖^2) :=
         (continuous_snd.pow 2).sub ((continuous_norm.comp continuous_fst).pow 2)
-      have h_sqrt : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ => Real.sqrt (p.2^2 - ‖p.1‖^2)) :=
+      have h_sqrt : Continuous (fun p : GeneralizedGraphFull.EM m × ℝ ↦ Real.sqrt (p.2^2 - ‖p.1‖^2)) :=
         Real.continuous_sqrt.comp h_sub
       exact Measurable.div measurable_snd h_sqrt.measurable
 
-  have h_meas_int : Measurable (fun r => ∫⁻ z, G (z, r) ∂volume) :=
+  have h_meas_int : Measurable (fun r ↦ ∫⁻ z, G (z, r) ∂volume) :=
     Measurable.lintegral_prod_left' h_meas_G
 
-  have h_eq : (fun r => ∫⁻ z, G (z, r) ∂volume) =
-              (fun r => ∫⁻ x in GeneralizedGraphFull.graph (lowerHemisphereGraph m r) (baseBall m r), f x ∂μHE[m]) := by
+  have h_eq : (fun r ↦ ∫⁻ z, G (z, r) ∂volume) =
+              (fun r ↦ ∫⁻ x in GeneralizedGraphFull.graph (lowerHemisphereGraph m r) (baseBall m r), f x ∂μHE[m]) := by
     ext r
     by_cases hr : 0 < r
-    · have h_ind : (fun z => G (z, r)) = (baseBall m r).indicator (fun z => f (GeneralizedGraphFull.graphMap (lowerHemisphereGraph m r) z) * ENNReal.ofReal (r / Real.sqrt (r^2 - ‖z‖^2))) := by
+    · have h_ind : (fun z ↦ G (z, r)) = (baseBall m r).indicator (fun z ↦ f (GeneralizedGraphFull.graphMap (lowerHemisphereGraph m r) z) * ENNReal.ofReal (r / Real.sqrt (r^2 - ‖z‖^2))) := by
         ext z
         unfold G
         change {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m p.2 ∧ 0 < p.2}.indicator _ (z, r) = (baseBall m r).indicator _ z
         by_cases hz : z ∈ baseBall m r
         · rw [Set.indicator_of_mem (by exact ⟨hz, hr⟩), Set.indicator_of_mem hz]
           rfl
-        · rw [Set.indicator_of_notMem (fun h => hz h.1), Set.indicator_of_notMem hz]
+        · rw [Set.indicator_of_notMem (fun h ↦ hz h.1), Set.indicator_of_notMem hz]
       have h_meas_base : MeasurableSet (baseBall m r) := Metric.isOpen_ball.measurableSet
       have hG_eq : ∫⁻ z, G (z, r) ∂volume = ∫⁻ z in baseBall m r, f (GeneralizedGraphFull.graphMap (lowerHemisphereGraph m r) z) * ENNReal.ofReal (r / Real.sqrt (r^2 - ‖z‖^2)) ∂volume := by
         rw [h_ind]
@@ -1120,7 +1120,7 @@ lemma measurable_surface_integral_lowerHemisphere (m : ℕ) (hm : 0 < m)
         have hz_nonneg : 0 ≤ ‖z‖ := norm_nonneg z
         linarith
       have hG_zero : ∫⁻ z, G (z, r) ∂volume = 0 := by
-        have h_ind : (fun z => G (z, r)) = 0 := by
+        have h_ind : (fun z ↦ G (z, r)) = 0 := by
           ext z
           unfold G
           change {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m p.2 ∧ 0 < p.2}.indicator _ (z, r) = 0
@@ -1159,9 +1159,9 @@ lemma lintegral_ball_polar_EN (m : ℕ) (R : ℝ) (hR : 0 < R) (hm : 0 < m)
       · exact Or.inl (Or.inl ⟨hx, h⟩)
     · rintro ((⟨hx, _⟩ | ⟨hx, _⟩) | ⟨hx, _⟩) <;> exact hx
 
-  have h_meas_coord : Measurable (fun x : GeneralizedGraphFull.EN m => (WithLp.ofLp x).2) := by
+  have h_meas_coord : Measurable (fun x : GeneralizedGraphFull.EN m ↦ (WithLp.ofLp x).2) := by
     let f_equiv := WithLp.prodContinuousLinearEquiv 2 ℝ (GeneralizedGraphFull.EM m) ℝ
-    have h_eq : (fun x : GeneralizedGraphFull.EN m => (WithLp.ofLp x).2) = fun x => (f_equiv x).2 := rfl
+    have h_eq : (fun x : GeneralizedGraphFull.EN m ↦ (WithLp.ofLp x).2) = fun x ↦ (f_equiv x).2 := rfl
     rw [h_eq]
     exact (continuous_snd.comp f_equiv.continuous).measurable
 
@@ -1314,9 +1314,9 @@ lemma lintegral_ball_polar_EN (m : ℕ) (R : ℝ) (hR : 0 < R) (hm : 0 < m)
     rw [← h_upper_eq r hr_pos, ← h_lower_eq r hr_pos] at h_int_S
     exact h_int_S
 
-  have h_meas_U_int : Measurable (fun r => ∫⁻ x in GeneralizedGraphFull.graph (upperHemisphereGraph m r) (baseBall m r), f x ∂μHE[m]) :=
+  have h_meas_U_int : Measurable (fun r ↦ ∫⁻ x in GeneralizedGraphFull.graph (upperHemisphereGraph m r) (baseBall m r), f x ∂μHE[m]) :=
     measurable_surface_integral_upperHemisphere m hm hf
-  have h_meas_L_int : Measurable (fun r => ∫⁻ x in GeneralizedGraphFull.graph (lowerHemisphereGraph m r) (baseBall m r), f x ∂μHE[m]) :=
+  have h_meas_L_int : Measurable (fun r ↦ ∫⁻ x in GeneralizedGraphFull.graph (lowerHemisphereGraph m r) (baseBall m r), f x ∂μHE[m]) :=
     measurable_surface_integral_lowerHemisphere m hm hf
 
   rw [← lintegral_add_left h_meas_U_int]
@@ -1477,8 +1477,8 @@ lemma measurable_lintegral_sphere (m : ℕ) (hm : 0 < m) {φ : GeneralizedGraphF
   have h_up_meas := measurable_lintegral_upperHemisphere_indicator m hφ
   have h_low_meas := measurable_lintegral_lowerHemisphere_indicator m hφ
   have h_eq : (fun r ↦ ∫⁻ x in Metric.sphere (0 : GeneralizedGraphFull.EN m) r, φ x ∂μHE[m]) =
-      (fun r ↦ ({0} : Set ℝ).indicator (fun _ => ∫⁻ x in Metric.sphere (0 : GeneralizedGraphFull.EN m) 0, φ x ∂μHE[m]) r +
-        ({0}ᶜ : Set ℝ).indicator (fun r => (∫⁻ z, {p : ℝ × GeneralizedGraphFull.EM m | ‖p.2‖ < p.1}.indicator
+      (fun r ↦ ({0} : Set ℝ).indicator (fun _ ↦ ∫⁻ x in Metric.sphere (0 : GeneralizedGraphFull.EN m) 0, φ x ∂μHE[m]) r +
+        ({0}ᶜ : Set ℝ).indicator (fun r ↦ (∫⁻ z, {p : ℝ × GeneralizedGraphFull.EM m | ‖p.2‖ < p.1}.indicator
           (fun p ↦ φ (GeneralizedGraphFull.graphMap (upperHemisphereGraph m p.1) p.2) *
             ENNReal.ofReal (p.1 / Real.sqrt (p.1^2 - ‖p.2‖^2))) (r, z) ∂volume) +
         (∫⁻ z, {p : ℝ × GeneralizedGraphFull.EM m | ‖p.2‖ < p.1}.indicator
@@ -1508,7 +1508,7 @@ lemma measurable_lintegral_sphere (m : ℕ) (hm : 0 < m) {φ : GeneralizedGraphF
         have h_lhs : ∫⁻ x in Metric.sphere (0 : GeneralizedGraphFull.EN m) r, φ x ∂μHE[m] = 0 := by
           rw [h_empty, setLIntegral_empty]
         have h_rhs_up : ∫⁻ z, {p : ℝ × GeneralizedGraphFull.EM m | ‖p.2‖ < p.1}.indicator (fun p ↦ φ (GeneralizedGraphFull.graphMap (upperHemisphereGraph m p.1) p.2) * ENNReal.ofReal (p.1 / Real.sqrt (p.1 ^ 2 - ‖p.2‖ ^ 2))) (r, z) ∂volume = 0 := by
-          have h_fun_zero : (fun z => {p : ℝ × GeneralizedGraphFull.EM m | ‖p.2‖ < p.1}.indicator (fun p ↦ φ (GeneralizedGraphFull.graphMap (upperHemisphereGraph m p.1) p.2) * ENNReal.ofReal (p.1 / Real.sqrt (p.1 ^ 2 - ‖p.2‖ ^ 2))) (r, z)) = 0 := by
+          have h_fun_zero : (fun z ↦ {p : ℝ × GeneralizedGraphFull.EM m | ‖p.2‖ < p.1}.indicator (fun p ↦ φ (GeneralizedGraphFull.graphMap (upperHemisphereGraph m p.1) p.2) * ENNReal.ofReal (p.1 / Real.sqrt (p.1 ^ 2 - ‖p.2‖ ^ 2))) (r, z)) = 0 := by
             ext z
             have hz : (r, z) ∉ {p : ℝ × GeneralizedGraphFull.EM m | ‖p.2‖ < p.1} := by
               intro h_contra
@@ -1519,7 +1519,7 @@ lemma measurable_lintegral_sphere (m : ℕ) (hm : 0 < m) {φ : GeneralizedGraphF
             rw [Set.indicator_of_notMem hz]
           erw [h_fun_zero, lintegral_zero]
         have h_rhs_low : ∫⁻ z, {p : ℝ × GeneralizedGraphFull.EM m | ‖p.2‖ < p.1}.indicator (fun p ↦ φ (GeneralizedGraphFull.graphMap (lowerHemisphereGraph m p.1) p.2) * ENNReal.ofReal (p.1 / Real.sqrt (p.1 ^ 2 - ‖p.2‖ ^ 2))) (r, z) ∂volume = 0 := by
-          have h_fun_zero : (fun z => {p : ℝ × GeneralizedGraphFull.EM m | ‖p.2‖ < p.1}.indicator (fun p ↦ φ (GeneralizedGraphFull.graphMap (lowerHemisphereGraph m p.1) p.2) * ENNReal.ofReal (p.1 / Real.sqrt (p.1 ^ 2 - ‖p.2‖ ^ 2))) (r, z)) = 0 := by
+          have h_fun_zero : (fun z ↦ {p : ℝ × GeneralizedGraphFull.EM m | ‖p.2‖ < p.1}.indicator (fun p ↦ φ (GeneralizedGraphFull.graphMap (lowerHemisphereGraph m p.1) p.2) * ENNReal.ofReal (p.1 / Real.sqrt (p.1 ^ 2 - ‖p.2‖ ^ 2))) (r, z)) = 0 := by
             ext z
             have hz : (r, z) ∉ {p : ℝ × GeneralizedGraphFull.EM m | ‖p.2‖ < p.1} := by
               intro h_contra
@@ -1636,7 +1636,7 @@ lemma integral_ball_polar_EN (m : ℕ) (R : ℝ) (hR : 0 < R) (hm : 0 < m)
 lemma integral_ball_polar_transfer (R : ℝ) (hR : 0 < R) (f : E → ℝ) (hf_int : IntegrableOn f (Metric.ball 0 R)) :
     ∫ y in Metric.ball (0 : E) R, f y =
     ∫ r in Set.Ioo 0 R, ∫ y in sphere (0 : E) r, f y ∂surfaceArea := by
-  let fEN : GeneralizedGraphFull.EN 2 → ℝ := fun y => f (E_to_EN2.symm y)
+  let fEN : GeneralizedGraphFull.EN 2 → ℝ := fun y ↦ f (E_to_EN2.symm y)
   have h_ball : E_to_EN2 ⁻¹' Metric.ball (0 : GeneralizedGraphFull.EN 2) R =
       Metric.ball (0 : E) R := by
     ext x
@@ -1681,7 +1681,7 @@ lemma integral_ball_polar_transfer (R : ℝ) (hR : 0 < R) (f : E → ℝ) (hf_in
         ∫ y in sphere (0 : GeneralizedGraphFull.EN 2) r, fEN y ∂μHE[2] :=
       integral_ball_polar_EN 2 R hR (by decide) fEN hfEN_int
     _ = ∫ r in Set.Ioo 0 R, ∫ y in sphere (0 : E) r, f y ∂surfaceArea := by
-      exact setIntegral_congr_fun measurableSet_Ioo fun r _ => (h_sphere_integral r).symm
+      exact setIntegral_congr_fun measurableSet_Ioo fun r _ ↦ (h_sphere_integral r).symm
 
 lemma integral_ball_polar (R : ℝ) (f : E → ℝ) (hf_int : IntegrableOn f (Metric.ball 0 R)) :
     ∫ y in Metric.ball (0 : E) R, f y =
@@ -1739,16 +1739,16 @@ lemma lintegral_sphere_horizontal_collapse (r : ℝ) (hr : 0 < r)
       h ((WithLp.ofLp x).1) ∂μHE[2] =
     2 * ∫⁻ z in baseBall 2 r,
       h z * ENNReal.ofReal (r / Real.sqrt (r ^ 2 - ‖z‖ ^ 2)) ∂volume := by
-  have hg : Measurable (fun x : GeneralizedGraphFull.EN 2 => h ((WithLp.ofLp x).1)) := by
+  have hg : Measurable (fun x : GeneralizedGraphFull.EN 2 ↦ h ((WithLp.ofLp x).1)) := by
     exact hh.comp ((continuous_fst.comp
       (WithLp.prodContinuousLinearEquiv 2 ℝ (GeneralizedGraphFull.EM 2) ℝ).continuous).measurable)
   rw [lintegral_sphere_eq_upper_add_lower r hr hg]
   have h_up : ∀ z : GeneralizedGraphFull.EM 2,
       h ((WithLp.ofLp (GeneralizedGraphFull.graphMap (upperHemisphereGraph 2 r) z)).1) = h z :=
-    fun z => by rw [graphMap_upper_fst]
+    fun z ↦ by rw [graphMap_upper_fst]
   have h_lo : ∀ z : GeneralizedGraphFull.EM 2,
       h ((WithLp.ofLp (GeneralizedGraphFull.graphMap (lowerHemisphereGraph 2 r) z)).1) = h z :=
-    fun z => by rw [graphMap_lower_fst]
+    fun z ↦ by rw [graphMap_lower_fst]
   simp_rw [h_up, h_lo, two_mul]
 
 /-- The measure of `sphere 0 r` in `EN 2` under `μHE[2]` is finite for `r > 0`. -/
@@ -1794,9 +1794,9 @@ lemma integral_sphere_horizontal_collapse_EN2 (r : ℝ) (hr : 0 < r)
     2 * ∫ z in baseBall 2 r,
       G z * (r / Real.sqrt (r ^ 2 - ‖z‖ ^ 2)) := by
   -- Abbreviations (use `let` to keep them transparent)
-  let g : GeneralizedGraphFull.EN 2 → ℝ := fun x => G ((WithLp.ofLp x).1)
-  let w : GeneralizedGraphFull.EM 2 → ℝ := fun z => r / Real.sqrt (r ^ 2 - ‖z‖ ^ 2)
-  let F : GeneralizedGraphFull.EM 2 → ℝ := fun z => G z * w z
+  let g : GeneralizedGraphFull.EN 2 → ℝ := fun x ↦ G ((WithLp.ofLp x).1)
+  let w : GeneralizedGraphFull.EM 2 → ℝ := fun z ↦ r / Real.sqrt (r ^ 2 - ‖z‖ ^ 2)
+  let F : GeneralizedGraphFull.EM 2 → ℝ := fun z ↦ G z * w z
   -- Continuity / measurability
   have hg_cont : Continuous g := hG.comp (continuous_fst.comp
     (WithLp.prodContinuousLinearEquiv 2 ℝ (GeneralizedGraphFull.EM 2) ℝ).continuous)
@@ -1806,7 +1806,7 @@ lemma integral_sphere_horizontal_collapse_EN2 (r : ℝ) (hr : 0 < r)
       (measurable_const.sub (measurable_norm.pow_const 2)))
   have hF_meas : Measurable F := hG_meas.mul hw_meas
   have hw_nonneg : ∀ z : GeneralizedGraphFull.EM 2, 0 ≤ w z :=
-    fun _ => div_nonneg hr.le (Real.sqrt_nonneg _)
+    fun _ ↦ div_nonneg hr.le (Real.sqrt_nonneg _)
   -- Integrability on sphere (continuous on compact with finite measure)
   have h_meas_sphere : MeasurableSet (Metric.sphere (0 : GeneralizedGraphFull.EN 2) r) :=
     isClosed_sphere.measurableSet
@@ -1817,9 +1817,9 @@ lemma integral_sphere_horizontal_collapse_EN2 (r : ℝ) (hr : 0 < r)
       (hg_cont.continuousOn.aestronglyMeasurable h_meas_sphere) C
       (by filter_upwards [ae_restrict_mem h_meas_sphere] with x hx using hC x hx)
   -- lintegral identities via horizontal collapse
-  have hG_pos_meas : Measurable (fun z : GeneralizedGraphFull.EM 2 =>
+  have hG_pos_meas : Measurable (fun z : GeneralizedGraphFull.EM 2 ↦
       ENNReal.ofReal (G z)) := ENNReal.measurable_ofReal.comp hG_meas
-  have hG_neg_meas : Measurable (fun z : GeneralizedGraphFull.EM 2 =>
+  have hG_neg_meas : Measurable (fun z : GeneralizedGraphFull.EM 2 ↦
       ENNReal.ofReal (-G z)) := ENNReal.measurable_ofReal.comp hG_meas.neg
   -- Show: sphere pos lintegral = 2 * ball pos lintegral (for F)
   have h_pos_lint : ∫⁻ x in Metric.sphere (0 : GeneralizedGraphFull.EN 2) r,
@@ -1829,31 +1829,31 @@ lemma integral_sphere_horizontal_collapse_EN2 (r : ℝ) (hr : 0 < r)
     -- h1 : ∫⁻ in sphere, (ofReal ∘ G)(fst x) = 2 * ∫⁻ in ball, (ofReal ∘ G)(z) * ofReal(w z)
     -- LHS of h1 = our LHS since ofReal(G(fst x)) = ofReal(g x) by def
     -- RHS: rewrite ofReal(G z) * ofReal(w z) = ofReal(G z * w z) = ofReal(F z)
-    rw [show (fun x : GeneralizedGraphFull.EN 2 => ENNReal.ofReal (g x)) =
-      (fun x => (fun z : GeneralizedGraphFull.EM 2 => ENNReal.ofReal (G z)) ((WithLp.ofLp x).1))
+    rw [show (fun x : GeneralizedGraphFull.EN 2 ↦ ENNReal.ofReal (g x)) =
+      (fun x ↦ (fun z : GeneralizedGraphFull.EM 2 ↦ ENNReal.ofReal (G z)) ((WithLp.ofLp x).1))
       from rfl] at h1 ⊢
     rw [h1]; congr 1
-    exact lintegral_congr_ae (Eventually.of_forall fun z =>
+    exact lintegral_congr_ae (Eventually.of_forall fun z ↦
       ofReal_mul_ofReal_of_nonneg_right (G z) (w z) (hw_nonneg z))
   -- Same for neg part
   have h_neg_lint : ∫⁻ x in Metric.sphere (0 : GeneralizedGraphFull.EN 2) r,
       ENNReal.ofReal (-g x) ∂μHE[2] =
     2 * ∫⁻ z in baseBall 2 r, ENNReal.ofReal (-F z) ∂volume := by
     have h1 := lintegral_sphere_horizontal_collapse r hr hG_neg_meas
-    rw [show (fun x : GeneralizedGraphFull.EN 2 => ENNReal.ofReal (-g x)) =
-      (fun x => (fun z : GeneralizedGraphFull.EM 2 => ENNReal.ofReal (-G z)) ((WithLp.ofLp x).1))
+    rw [show (fun x : GeneralizedGraphFull.EN 2 ↦ ENNReal.ofReal (-g x)) =
+      (fun x ↦ (fun z : GeneralizedGraphFull.EM 2 ↦ ENNReal.ofReal (-G z)) ((WithLp.ofLp x).1))
       from rfl] at h1 ⊢
     rw [h1]; congr 1
-    exact lintegral_congr_ae (Eventually.of_forall fun z =>
+    exact lintegral_congr_ae (Eventually.of_forall fun z ↦
       ofReal_neg_mul_ofReal_of_nonneg_right (G z) (w z) (hw_nonneg z))
   -- Finiteness: sphere enorm < ⊤ → pos/neg < ⊤ → ball pos/neg < ⊤
   have h_enorm_fin := hg_int.2
   have h_pos_fin : ∫⁻ x in Metric.sphere (0 : GeneralizedGraphFull.EN 2) r,
       ENNReal.ofReal (g x) ∂μHE[2] < ⊤ :=
-    (lintegral_mono fun x => Real.ofReal_le_enorm (g x)).trans_lt h_enorm_fin
+    (lintegral_mono fun x ↦ Real.ofReal_le_enorm (g x)).trans_lt h_enorm_fin
   have h_neg_fin : ∫⁻ x in Metric.sphere (0 : GeneralizedGraphFull.EN 2) r,
       ENNReal.ofReal (-g x) ∂μHE[2] < ⊤ :=
-    (lintegral_mono fun x => (Real.ofReal_le_enorm (-g x)).trans
+    (lintegral_mono fun x ↦ (Real.ofReal_le_enorm (-g x)).trans
       (by simp [enorm_neg])).trans_lt h_enorm_fin
   have h_ball_pos_fin : ∫⁻ z in baseBall 2 r, ENNReal.ofReal (F z) ∂volume < ⊤ := by
     have h2 : 2 * ∫⁻ z in baseBall 2 r, ENNReal.ofReal (F z) ∂volume < ⊤ :=
@@ -1882,16 +1882,16 @@ lemma integral_sphere_horizontal_collapse_EN2 (r : ℝ) (hr : 0 < r)
       · push_neg at ha; rw [abs_of_neg ha]; exact le_add_left le_rfl
     calc ∫⁻ z in baseBall 2 r, ‖F z‖ₑ ∂volume
         ≤ ∫⁻ z in baseBall 2 r, (ENNReal.ofReal (F z) + ENNReal.ofReal (-F z)) ∂volume :=
-          lintegral_mono fun z => h_enorm_bound (F z)
+          lintegral_mono fun z ↦ h_enorm_bound (F z)
       _ = ∫⁻ z in baseBall 2 r, ENNReal.ofReal (F z) ∂volume +
           ∫⁻ z in baseBall 2 r, ENNReal.ofReal (-F z) ∂volume :=
           lintegral_add_left (ENNReal.measurable_ofReal.comp hF_meas) _
       _ < ⊤ := ENNReal.add_lt_top.mpr ⟨h_ball_pos_fin, h_ball_neg_fin⟩
   -- Assemble via pos/neg decomposition
-  -- Step 1: Decompose sphere integral (g = fun x => G((ofLp x).1))
+  -- Step 1: Decompose sphere integral (g = fun x ↦ G((ofLp x).1))
   have h_sphere_decomp := integral_eq_lintegral_pos_part_sub_lintegral_neg_part hg_int
   -- h_sphere_decomp : ∫ a, g a ∂μ.restrict S = toReal(∫⁻ a, ofReal(g a) ∂μ.restrict S) - ...
-  -- Step 2: Decompose ball integral (F = fun z => G z * w z)
+  -- Step 2: Decompose ball integral (F = fun z ↦ G z * w z)
   have h_ball_decomp := integral_eq_lintegral_pos_part_sub_lintegral_neg_part hF_int
   -- Step 3: Substitute lintegral identities and simplify
   -- LHS = sphere integral of g = toReal(sphere_pos) - toReal(sphere_neg)

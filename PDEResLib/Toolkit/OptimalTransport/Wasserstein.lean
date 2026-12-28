@@ -59,13 +59,13 @@ theorem glue_map_fst [Nonempty X] [IsFiniteMeasure π₂₃] [SFinite π₁₂] 
 
 theorem glue_map_snd₂₃ [Nonempty X] [IsFiniteMeasure π₂₃] [SFinite π₁₂]
     (h₁₂ : π₁₂.map Prod.snd = μ₂) (h₂₃ : π₂₃.map Prod.fst = μ₂) :
-    (glue π₁₂ π₂₃).map (fun z => (z.1.2, z.2)) = π₂₃ := by
-  have hg : Measurable fun z : (X × X) × X => (z.1.2, z.2) :=
+    (glue π₁₂ π₂₃).map (fun z ↦ (z.1.2, z.2)) = π₂₃ := by
+  have hg : Measurable fun z : (X × X) × X ↦ (z.1.2, z.2) :=
     (measurable_snd.comp measurable_fst).prodMk measurable_snd
   set κ := π₂₃.condKernel with hκ
   ext s hs
   rw [Measure.map_apply hg hs, glue, Measure.compProd_apply (hg hs)]
-  change ∫⁻ a, (fun b : X => κ b (Prod.mk b ⁻¹' s)) (Prod.snd a) ∂π₁₂ = π₂₃ s
+  change ∫⁻ a, (fun b : X ↦ κ b (Prod.mk b ⁻¹' s)) (Prod.snd a) ∂π₁₂ = π₂₃ s
   rw [← lintegral_map (κ.measurable_kernel_prodMk_left hs) measurable_snd, h₁₂, ← h₂₃,
     ← Measure.compProd_apply hs]
   change (π₂₃.fst ⊗ₘ κ) s = π₂₃ s
@@ -75,7 +75,7 @@ theorem glue_map_snd₂₃ [Nonempty X] [IsFiniteMeasure π₂₃] [SFinite π�
 theorem exists_gluing [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂]
     (h₁₂ : IsCoupling μ₁ μ₂ π₁₂) (h₂₃ : IsCoupling μ₂ μ₃ π₂₃) :
     ∃ γ : Measure ((X × X) × X), IsProbabilityMeasure γ ∧ γ.map Prod.fst = π₁₂ ∧
-      γ.map (fun z => (z.1.2, z.2)) = π₂₃ := by
+      γ.map (fun z ↦ (z.1.2, z.2)) = π₂₃ := by
   haveI := h₁₂.isProbabilityMeasure
   haveI := h₂₃.isProbabilityMeasure
   haveI : Nonempty X := nonempty_of_isProbabilityMeasure μ₁
@@ -87,11 +87,11 @@ omit [StandardBorelSpace X] in
 /-- The `(1,3)`-marginal of a gluing is a coupling of `μ₁` and `μ₃`. -/
 theorem isCoupling_glue {γ : Measure ((X × X) × X)} (h₁₂ : IsCoupling μ₁ μ₂ π₁₂)
     (h₂₃ : IsCoupling μ₂ μ₃ π₂₃) (hγ₁₂ : γ.map Prod.fst = π₁₂)
-    (hγ₂₃ : γ.map (fun z => (z.1.2, z.2)) = π₂₃) :
-    IsCoupling μ₁ μ₃ (γ.map fun z => (z.1.1, z.2)) := by
-  have h13 : Measurable fun z : (X × X) × X => (z.1.1, z.2) :=
+    (hγ₂₃ : γ.map (fun z ↦ (z.1.2, z.2)) = π₂₃) :
+    IsCoupling μ₁ μ₃ (γ.map fun z ↦ (z.1.1, z.2)) := by
+  have h13 : Measurable fun z : (X × X) × X ↦ (z.1.1, z.2) :=
     (measurable_fst.comp measurable_fst).prodMk measurable_snd
-  have h23 : Measurable fun z : (X × X) × X => (z.1.2, z.2) :=
+  have h23 : Measurable fun z : (X × X) × X ↦ (z.1.2, z.2) :=
     (measurable_snd.comp measurable_fst).prodMk measurable_snd
   constructor
   · rw [Measure.map_map measurable_fst h13, ← h₁₂.map_fst, ← hγ₁₂,
@@ -126,9 +126,9 @@ variable [OpensMeasurableSpace X] [SecondCountableTopology X]
 theorem wasserstein_mono {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q) (μ ν : Measure X)
     [IsProbabilityMeasure μ] : wasserstein p μ ν ≤ wasserstein q μ ν := by
   rw [wasserstein_eq_iInf hp, wasserstein_eq_iInf (hp.trans_le hpq)]
-  refine iInf₂_mono fun π hπ => ?_
+  refine iInf₂_mono fun π hπ ↦ ?_
   haveI := hπ.isProbabilityMeasure
-  have h := eLpNorm'_le_eLpNorm'_of_exponent_le (f := fun z : X × X => edist z.1 z.2) hp hpq π
+  have h := eLpNorm'_le_eLpNorm'_of_exponent_le (f := fun z : X × X ↦ edist z.1 z.2) hp hpq π
     measurable_edist.aestronglyMeasurable
   simpa [eLpNorm', transportCost, distCost] using h
 
@@ -139,14 +139,14 @@ theorem wasserstein_triangle [StandardBorelSpace X] {p : ℝ} (hp : 1 ≤ p) (μ
   have hp0 : 0 < p := zero_lt_one.trans_le hp
   rw [wasserstein_eq_iInf hp0 μ₁ μ₂, wasserstein_eq_iInf hp0 μ₂ μ₃]
   simp only [ENNReal.iInf_add, ENNReal.add_iInf]
-  refine le_iInf₂ fun π₂₃ h₂₃ => le_iInf₂ fun π₁₂ h₁₂ => ?_
+  refine le_iInf₂ fun π₂₃ h₂₃ ↦ le_iInf₂ fun π₁₂ h₁₂ ↦ ?_
   obtain ⟨γ, -, hγ₁₂, hγ₂₃⟩ := exists_gluing h₁₂ h₂₃
-  have h13 : Measurable fun z : (X × X) × X => (z.1.1, z.2) :=
+  have h13 : Measurable fun z : (X × X) × X ↦ (z.1.1, z.2) :=
     (measurable_fst.comp measurable_fst).prodMk measurable_snd
-  have h23 : Measurable fun z : (X × X) × X => (z.1.2, z.2) :=
+  have h23 : Measurable fun z : (X × X) × X ↦ (z.1.2, z.2) :=
     (measurable_snd.comp measurable_fst).prodMk measurable_snd
-  set f : (X × X) × X → ℝ≥0∞ := fun z => edist z.1.1 z.1.2 with hf
-  set g : (X × X) × X → ℝ≥0∞ := fun z => edist z.1.2 z.2 with hg
+  set f : (X × X) × X → ℝ≥0∞ := fun z ↦ edist z.1.1 z.1.2 with hf
+  set g : (X × X) × X → ℝ≥0∞ := fun z ↦ edist z.1.2 z.2 with hg
   have hfm : Measurable f := measurable_edist.comp measurable_fst
   have hgm : Measurable g := measurable_edist.comp h23
   have hcost₁₂ : transportCost (distCost p) π₁₂ = ∫⁻ z, f z ^ p ∂γ := by
@@ -156,7 +156,7 @@ theorem wasserstein_triangle [StandardBorelSpace X] {p : ℝ} (hp : 1 ≤ p) (μ
     rw [transportCost, ← hγ₂₃, lintegral_map (measurable_distCost p) h23]
     rfl
   calc wasserstein p μ₁ μ₃
-      ≤ transportCost (distCost p) (γ.map fun z => (z.1.1, z.2)) ^ (1 / p) :=
+      ≤ transportCost (distCost p) (γ.map fun z ↦ (z.1.1, z.2)) ^ (1 / p) :=
         wasserstein_le hp0 (isCoupling_glue h₁₂ h₂₃ hγ₁₂ hγ₂₃)
     _ = (∫⁻ z, edist z.1.1 z.2 ^ p ∂γ) ^ (1 / p) := by
         rw [transportCost, lintegral_map (measurable_distCost p) h13]
@@ -189,15 +189,15 @@ theorem coe_le_add_edist (a b : ℝ≥0) : (a : ℝ≥0∞) ≤ b + edist a b :=
 theorem lintegral_le_add_of_lipschitzWith {μ ν : Measure X} {π : Measure (X × X)}
     (hπ : IsCoupling μ ν π) {K : ℝ≥0} {f : X → ℝ≥0} (hf : LipschitzWith K f) :
     ∫⁻ x, f x ∂μ ≤ ∫⁻ x, f x ∂ν + K * transportCost (distCost 1) π := by
-  have hfm : Measurable fun x => (f x : ℝ≥0∞) := hf.continuous.measurable.coe_nnreal_ennreal
-  have key : ∀ z : X × X, (f z.1 : ℝ≥0∞) ≤ f z.2 + K * distCost 1 z := fun z => by
+  have hfm : Measurable fun x ↦ (f x : ℝ≥0∞) := hf.continuous.measurable.coe_nnreal_ennreal
+  have key : ∀ z : X × X, (f z.1 : ℝ≥0∞) ≤ f z.2 + K * distCost 1 z := fun z ↦ by
     simp only [distCost, ENNReal.rpow_one]
     exact (coe_le_add_edist (f z.1) (f z.2)).trans (add_le_add le_rfl (hf z.1 z.2))
   calc ∫⁻ x, f x ∂μ = ∫⁻ z, (f z.1 : ℝ≥0∞) ∂π := by
         rw [← hπ.map_fst, lintegral_map hfm measurable_fst]
     _ ≤ ∫⁻ z, ((f z.2 : ℝ≥0∞) + K * distCost 1 z) ∂π := lintegral_mono key
     _ = ∫⁻ z, (f z.2 : ℝ≥0∞) ∂π + K * ∫⁻ z, distCost 1 z ∂π := by
-        rw [lintegral_add_left (f := fun z : X × X => (f z.2 : ℝ≥0∞)) (hfm.comp measurable_snd),
+        rw [lintegral_add_left (f := fun z : X × X ↦ (f z.2 : ℝ≥0∞)) (hfm.comp measurable_snd),
           lintegral_const_mul _ (measurable_distCost 1)]
     _ = ∫⁻ x, f x ∂ν + K * transportCost (distCost 1) π := by
         rw [← hπ.map_snd, lintegral_map hfm measurable_snd]
@@ -209,7 +209,7 @@ theorem lintegral_le_of_wasserstein_one_eq_zero {μ ν : Measure X} (h : wassers
     ∫⁻ x, f x ∂μ ≤ ∫⁻ x, f x ∂ν := by
   have h0 : optimalCost (distCost 1) μ ν = 0 := by
     simpa [wasserstein] using h
-  refine ENNReal.le_of_forall_pos_le_add fun ε hε _ => ?_
+  refine ENNReal.le_of_forall_pos_le_add fun ε hε _ ↦ ?_
   have hK1 : (K : ℝ≥0∞) + 1 ≠ 0 := by positivity
   have hK1' : (K : ℝ≥0∞) + 1 ≠ ⊤ := by finiteness
   have hpos : (0 : ℝ≥0∞) < ε / ((K : ℝ≥0∞) + 1) :=
@@ -232,7 +232,7 @@ theorem eq_of_wasserstein_eq_zero {p : ℝ} (hp : 1 ≤ p) {μ ν : Measure X}
     le_antisymm ((wasserstein_mono one_pos hp μ ν).trans h.le) bot_le
   have h1' : wasserstein 1 ν μ = 0 := by rw [wasserstein_comm]; exact h1
   have hlip : ∀ {K : ℝ≥0} {f : X → ℝ≥0}, LipschitzWith K f →
-      ∫⁻ x, f x ∂μ = ∫⁻ x, f x ∂ν := fun hf =>
+      ∫⁻ x, f x ∂μ = ∫⁻ x, f x ∂ν := fun hf ↦
     le_antisymm (lintegral_le_of_wasserstein_one_eq_zero h1 hf)
       (lintegral_le_of_wasserstein_one_eq_zero h1' hf)
   have huniv : μ Set.univ = ν Set.univ := by
@@ -241,17 +241,17 @@ theorem eq_of_wasserstein_eq_zero {p : ℝ} (hp : 1 ≤ p) {μ ν : Measure X}
   haveI : IsFiniteMeasure ν := ⟨by rw [← huniv]; exact measure_lt_top μ _⟩
   have hclosed : ∀ F : Set X, IsClosed F → μ F = ν F := by
     intro F hF
-    have δpos : ∀ n : ℕ, (0 : ℝ) < 1 / ((n : ℝ) + 1) := fun n => by positivity
+    have δpos : ∀ n : ℕ, (0 : ℝ) < 1 / ((n : ℝ) + 1) := fun n ↦ by positivity
     have hlim := tendsto_lintegral_thickenedIndicator_of_isClosed μ hF δpos
       tendsto_one_div_add_atTop_nhds_zero_nat
     have hlim' := tendsto_lintegral_thickenedIndicator_of_isClosed ν hF δpos
       tendsto_one_div_add_atTop_nhds_zero_nat
     have heq : ∀ n, ∫⁻ ω, (thickenedIndicator (δpos n) F ω : ℝ≥0∞) ∂μ =
-        ∫⁻ ω, (thickenedIndicator (δpos n) F ω : ℝ≥0∞) ∂ν := fun n =>
+        ∫⁻ ω, (thickenedIndicator (δpos n) F ω : ℝ≥0∞) ∂ν := fun n ↦
       hlip (lipschitzWith_thickenedIndicator (δpos n) F)
     simp_rw [heq] at hlim
     exact tendsto_nhds_unique hlim hlim'
-  refine ext_of_generate_finite _ ?_ isPiSystem_isClosed (fun F hF => hclosed F hF) huniv
+  refine ext_of_generate_finite _ ?_ isPiSystem_isClosed (fun F hF ↦ hclosed F hF) huniv
   rw [BorelSpace.measurable_eq (α := X), borel_eq_generateFrom_isClosed]
 
 end Definite

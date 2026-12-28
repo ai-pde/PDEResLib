@@ -36,7 +36,7 @@ theorem volume_lt_inter_le {u : E → ℝ} (hu : Measurable u) {ℓ ℓ' : ℝ} 
       ENNReal.ofReal (((ℓ' - ℓ) ^ 2)⁻¹) * ∫⁻ x in S, ENNReal.ofReal (max (u x - ℓ) 0 ^ 2) := by
   have he : 0 < ℓ' - ℓ := sub_pos.mpr hℓ
   rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← setLIntegral_one]
-  refine (setLIntegral_mono' ((measurableSet_lt measurable_const hu).inter hS) fun x hx => ?_).trans
+  refine (setLIntegral_mono' ((measurableSet_lt measurable_const hu).inter hS) fun x hx ↦ ?_).trans
     (lintegral_mono_set Set.inter_subset_right)
   rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_mul (by positivity)]
   refine ENNReal.ofReal_le_ofReal ?_
@@ -50,7 +50,7 @@ theorem setLIntegral_pos_part_le {u : E → ℝ} {ℓ ℓ' : ℝ} (hℓ : ℓ < 
       ENNReal.ofReal ((ℓ' - ℓ)⁻¹) * ∫⁻ x in S, ENNReal.ofReal (max (u x - ℓ) 0 ^ 2) := by
   have he : 0 < ℓ' - ℓ := sub_pos.mpr hℓ
   rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  refine lintegral_mono fun x => ?_
+  refine lintegral_mono fun x ↦ ?_
   rw [← ENNReal.ofReal_mul (by positivity)]
   refine ENNReal.ofReal_le_ofReal ?_
   rcases le_or_gt (u x) ℓ' with h | h
@@ -63,7 +63,7 @@ theorem setLIntegral_pos_part_le {u : E → ℝ} {ℓ ℓ' : ℝ} (hℓ : ℓ < 
 theorem setLIntegral_sq_pos_part_anti {u : E → ℝ} {ℓ ℓ' : ℝ} (hℓ : ℓ ≤ ℓ') (S : Set E) :
     ∫⁻ x in S, ENNReal.ofReal (max (u x - ℓ') 0 ^ 2) ≤
       ∫⁻ x in S, ENNReal.ofReal (max (u x - ℓ) 0 ^ 2) :=
-  lintegral_mono fun x => ENNReal.ofReal_le_ofReal
+  lintegral_mono fun x ↦ ENNReal.ofReal_le_ofReal
     (pow_le_pow_left₀ (le_max_right _ _) (max_le_max (by linarith) le_rfl) 2)
 
 /-- **One De Giorgi step** for the fractional Caccioppoli inequality with tail. -/
@@ -77,23 +77,23 @@ theorem exists_lintegral_max_sub_sq_le_of_fractionalTail_le (hd : 0 < d) {s H : 
               (∫⁻ x in ball x₀ r, ENNReal.ofReal (max (u x - ℓ') 0 ^ 2)) +
             ENNReal.ofReal ((r / (r - ρ)) ^ ((d : ℝ) + 2 * s) * r ^ (-(2 * s))) *
               (∫⁻ x in ball x₀ r, ENNReal.ofReal (max (u x - ℓ') 0)) *
-                fractionalTail d s (fun x => max (u x - ℓ') 0) x₀ r) →
+                fractionalTail d s (fun x ↦ max (u x - ℓ') 0) x₀ r) →
       ∫⁻ x in ball x₀ r, ENNReal.ofReal (max (u x - ℓ) 0 ^ 2) ≤ ENNReal.ofReal y →
-      fractionalTail d s (fun x => max (u x - ℓ') 0) x₀ r ≤ ENNReal.ofReal t →
+      fractionalTail d s (fun x ↦ max (u x - ℓ') 0) x₀ r ≤ ENNReal.ofReal t →
       ∫⁻ x in ball x₀ ρ', ENNReal.ofReal (max (u x - ℓ') 0 ^ 2) ≤
         ENNReal.ofReal (C * (((ℓ' - ℓ) ^ 2)⁻¹ * y) ^ (2 * s / d) *
           (H * (r ^ (2 * (1 - s)) / (r - ρ) ^ 2 * y +
               (r / (r - ρ)) ^ ((d : ℝ) + 2 * s) * r ^ (-(2 * s)) * ((ℓ' - ℓ)⁻¹ * y) * t) +
             (ρ - ρ') ^ (-(2 * s)) * y)) := by
   obtain ⟨C, hC, hFK⟩ := exists_faberKrahn hd hs
-  refine ⟨C, hC, fun u hu x₀ ρ' ρ r ℓ ℓ' y t hρ' hρρ hρr hℓ hy ht hcacc hY hT => ?_⟩
+  refine ⟨C, hC, fun u hu x₀ ρ' ρ r ℓ ℓ' y t hρ' hρρ hρr hℓ hy ht hcacc hY hT ↦ ?_⟩
   have he : 0 < ℓ' - ℓ := sub_pos.mpr hℓ
   have hr : 0 < r := by linarith
   set γ := 2 * s / d
   set A := {x | ℓ' < u x} ∩ ball x₀ ρ
   have hA : MeasurableSet A := (measurableSet_lt measurable_const hu).inter measurableSet_ball
-  have hFK' := hFK x₀ hρ' hρρ (fun x => max (u x - ℓ') 0) A hA Set.inter_subset_right
-    fun x _ hx => by
+  have hFK' := hFK x₀ hρ' hρρ (fun x ↦ max (u x - ℓ') 0) A hA Set.inter_subset_right
+    fun x _ hx ↦ by
       simp only [A, Set.mem_inter_iff, Set.mem_setOf_eq, not_and_or, not_lt] at hx
       rcases hx with hx | hx
       · exact max_eq_right (by linarith)

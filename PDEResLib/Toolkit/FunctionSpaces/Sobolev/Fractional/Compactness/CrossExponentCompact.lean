@@ -45,23 +45,23 @@ theorem _root_.IsCompactOperator.of_forall_exists_subseq_tendsto {X Y : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     {T : X →L[ℝ] Y}
     (h : ∀ u : ℕ → X, (∀ n, ‖u n‖ ≤ 1) →
-      ∃ (φ : ℕ → ℕ) (y : Y), StrictMono φ ∧ Tendsto (fun n => T (u (φ n))) atTop (𝓝 y)) :
+      ∃ (φ : ℕ → ℕ) (y : Y), StrictMono φ ∧ Tendsto (fun n ↦ T (u (φ n))) atTop (𝓝 y)) :
     IsCompactOperator T := by
   refine (isCompactOperator_iff_isCompact_closure_image_closedBall T.toLinearMap one_pos).2 ?_
   rw [isCompact_iff_isSeqCompact]
   intro x hx
-  have hb : ∀ n, ∃ b ∈ closedBall (0 : X) 1, dist (x n) (T b) < 1 / ((n : ℝ) + 1) := fun n => by
+  have hb : ∀ n, ∃ b ∈ closedBall (0 : X) 1, dist (x n) (T b) < 1 / ((n : ℝ) + 1) := fun n ↦ by
     obtain ⟨_, ⟨b, hb, rfl⟩, hd⟩ := Metric.mem_closure_iff.1 (hx n) _ Nat.one_div_pos_of_nat
     exact ⟨b, hb, hd⟩
   choose b hbB hbd using hb
-  obtain ⟨φ, y, hφ, hy⟩ := h b fun n => mem_closedBall_zero_iff.1 (hbB n)
-  have hA : ∀ k, T (b (φ k)) ∈ closure (⇑T.toLinearMap '' closedBall (0 : X) 1) := fun k =>
+  obtain ⟨φ, y, hφ, hy⟩ := h b fun n ↦ mem_closedBall_zero_iff.1 (hbB n)
+  have hA : ∀ k, T (b (φ k)) ∈ closure (⇑T.toLinearMap '' closedBall (0 : X) 1) := fun k ↦
     subset_closure (mem_image_of_mem _ (hbB (φ k)))
   refine ⟨y, isClosed_closure.mem_of_tendsto hy (Eventually.of_forall hA), φ, hφ, ?_⟩
   rw [tendsto_iff_dist_tendsto_zero] at hy ⊢
-  have h0 : Tendsto (fun n => 1 / ((φ n : ℝ) + 1)) atTop (𝓝 0) :=
+  have h0 : Tendsto (fun n ↦ 1 / ((φ n : ℝ) + 1)) atTop (𝓝 0) :=
     tendsto_one_div_add_atTop_nhds_zero_nat.comp hφ.tendsto_atTop
-  refine squeeze_zero (fun _ => dist_nonneg) (fun n => (dist_triangle _ (T (b (φ n))) _).trans
+  refine squeeze_zero (fun _ ↦ dist_nonneg) (fun n ↦ (dist_triangle _ (T (b (φ n))) _).trans
     (add_le_add (hbd (φ n)).le le_rfl)) ?_
   simpa using h0.add hy
 
@@ -85,8 +85,8 @@ linear map, given the inclusion `h` of the function spaces (for instance
 limits in measure). -/
 def inclusionOfMemWsp (h : ∀ ⦃f : E → F⦄, MemWsp μ Ω p t f → MemWsp μ Ω q s f) :
     WspSpace μ Ω p t F →L[ℝ] WspSpace μ Ω q s F :=
-  continuousLinearMapOfAEEq (toLpCLM ℝ μ Ω p t F) (toLpCLM ℝ μ Ω q s F) (fun _ _ e => ext e)
-    (fun u => ofMemWsp (h u.memWsp)) fun u => coeFn_ofMemWsp (h u.memWsp)
+  continuousLinearMapOfAEEq (toLpCLM ℝ μ Ω p t F) (toLpCLM ℝ μ Ω q s F) (fun _ _ e ↦ ext e)
+    (fun u ↦ ofMemWsp (h u.memWsp)) fun u ↦ coeFn_ofMemWsp (h u.memWsp)
 
 /-- The inclusion is the identity on the underlying functions. -/
 theorem coeFn_inclusionOfMemWsp (h : ∀ ⦃f : E → F⦄, MemWsp μ Ω p t f → MemWsp μ Ω q s f)
@@ -97,12 +97,12 @@ theorem coeFn_inclusionOfMemWsp (h : ∀ ⦃f : E → F⦄, MemWsp μ Ω p t f �
 /-- A limit in `W^{s,q}(Ω)` of the images of a sequence converging in `Lᵖ(Ω)` is the `Lᵖ` limit. -/
 private theorem ae_eq_of_tendsto_inclusion
     (h : ∀ ⦃f : E → F⦄, MemWsp μ Ω p t f → MemWsp μ Ω q s f) {u : ℕ → WspSpace μ Ω p t F}
-    {v : Lp F p (μ.restrict Ω)} (hv : Tendsto (fun k => (u k).toLp) atTop (𝓝 v))
+    {v : Lp F p (μ.restrict Ω)} (hv : Tendsto (fun k ↦ (u k).toLp) atTop (𝓝 v))
     {w : WspSpace μ Ω q s F}
-    (hw : Tendsto (fun k => inclusionOfMemWsp μ Ω F h (u k)) atTop (𝓝 w)) :
+    (hw : Tendsto (fun k ↦ inclusionOfMemWsp μ Ω F h (u k)) atTop (𝓝 w)) :
     (v : E → F) =ᵐ[μ.restrict Ω] w :=
   ae_eq_of_tendsto_of_ae_eq hv (((toLpCLM ℝ μ Ω q s F).continuous.tendsto w).comp hw)
-    fun k => (coeFn_inclusionOfMemWsp h (u k)).symm
+    fun k ↦ (coeFn_inclusionOfMemWsp h (u k)).symm
 
 end WspSpace
 
@@ -157,7 +157,7 @@ theorem exists_subseq_tendsto_inclusionOfMemWsp_of_floor_eq [FiniteDimensional �
     (hfr : Int.fract t₁ ≠ 0) (h : ∀ ⦃f : E → F⦄, MemWsp μ Ω p t₁ f → MemWsp μ Ω p t' f)
     (u : ℕ → WspSpace μ Ω p t₁ F) {C : ℝ} (hC : ∀ k, ‖u k‖ ≤ C) :
     ∃ (φ : ℕ → ℕ) (w : WspSpace μ Ω p t' F), StrictMono φ ∧
-      Tendsto (fun k => inclusionOfMemWsp μ Ω F h (u (φ k))) atTop (𝓝 w) := by
+      Tendsto (fun k ↦ inclusionOfMemWsp μ Ω F h (u (φ k))) atTop (𝓝 w) := by
   have hΩ : μ Ω ≠ ⊤ := hb.measure_lt_top.ne
   obtain ⟨φ, a, hφ, ha⟩ := exists_subseq_tendsto_inclusion_toWkpSpace_of_hasLipschitzBoundary
     hp hfr hL hb hfl.le u hC
@@ -170,15 +170,15 @@ theorem exists_subseq_tendsto_inclusionOfMemWsp_of_floor_eq [FiniteDimensional �
     rw [e1, e2, hfl]
     linarith
   set v : ℕ → WkpSpace μ Ω p ⌊t'⌋₊ F :=
-    fun k => WkpSpace.inclusion ℝ μ Ω p F hfl.le (u (φ k)).toWkpSpace
+    fun k ↦ WkpSpace.inclusion ℝ μ Ω p F hfl.le (u (φ k)).toWkpSpace
   have hbd : ∀ k, fracDiffENorm μ Ω p (Int.fract t₁) ((v k).derivLp ⌊t'⌋₊ le_rfl) ≤
-      ENNReal.ofReal C := fun k => by
+      ENNReal.ofReal C := fun k ↦ by
     have e : ((v k).derivLp ⌊t'⌋₊ le_rfl : E → FrobeniusMultilinear E F ⌊t'⌋₊) =ᵐ[μ.restrict Ω]
-        fun x => FrobeniusMultilinear.toFrobenius
+        fun x ↦ FrobeniusMultilinear.toFrobenius
           (weakIteratedFDeriv μ Ω ⌊t'⌋₊ (u (φ k) : E → F) x) :=
       WkpSpace.coeFn_derivLp _ _ _
     rw [fracDiffENorm_congr_ae e]
-    have e' : fracDiffENorm μ Ω p (Int.fract t₁) (fun x => FrobeniusMultilinear.toFrobenius
+    have e' : fracDiffENorm μ Ω p (Int.fract t₁) (fun x ↦ FrobeniusMultilinear.toFrobenius
         (weakIteratedFDeriv μ Ω ⌊t'⌋₊ (u (φ k) : E → F) x)) =
         homogeneousWspENorm μ Ω p t₁ (u (φ k)) := by
       rw [homogeneousWspENorm_of_fract_ne_zero hfr
@@ -189,7 +189,7 @@ theorem exists_subseq_tendsto_inclusionOfMemWsp_of_floor_eq [FiniteDimensional �
     exact ENNReal.ofReal_le_ofReal (hC _)
   obtain ⟨hu', hv, hconv⟩ := WkpSpace.exists_tendsto_ofWkpSpace (s := t') hp hΩ hσ' ha
     ENNReal.ofReal_ne_top hbd
-  refine ⟨φ, _, hφ, hconv.congr fun k => ext (Lp.ext ?_)⟩
+  refine ⟨φ, _, hφ, hconv.congr fun k ↦ ext (Lp.ext ?_)⟩
   rw [toLp_ofWkpSpace]
   exact (coeFn_inclusionOfMemWsp h (u (φ k))).symm
 
@@ -209,21 +209,21 @@ theorem isCompactOperator_inclusionOfMemWsp_of_hasLipschitzBoundary (hp : p ≠ 
   have hq1 : 1 ≤ q := Fact.out
   obtain ⟨t₁, t', hst', ht't₁, ht₁t, hD, hfl, hfr⟩ := exists_intermediate_orders hs hst
     (D := (t - n * p.toReal⁻¹) - (s - n * q.toReal⁻¹)) (by linarith)
-  have h₁ : ∀ ⦃f : E → F⦄, MemWsp μ Ω p t f → MemWsp μ Ω p t₁ f := fun f hf => by
+  have h₁ : ∀ ⦃f : E → F⦄, MemWsp μ Ω p t f → MemWsp μ Ω p t₁ f := fun f hf ↦ by
     rcases ht₁t.eq_or_lt with rfl | hlt
     · exact hf
     · exact hf.of_hasLipschitzBoundary hL hb hp1 hp hp1 (by linarith) hlt (by linarith)
-  have h₂ : ∀ ⦃f : E → F⦄, MemWsp μ Ω p t₁ f → MemWsp μ Ω p t' f := fun f hf =>
+  have h₂ : ∀ ⦃f : E → F⦄, MemWsp μ Ω p t₁ f → MemWsp μ Ω p t' f := fun f hf ↦
     hf.mono_order hp1 hp hb.measure_lt_top.ne (by linarith) hfl ht't₁.le
-  have h₃ : ∀ ⦃f : E → F⦄, MemWsp μ Ω p t' f → MemWsp μ Ω q s f := fun f hf =>
+  have h₃ : ∀ ⦃f : E → F⦄, MemWsp μ Ω p t' f → MemWsp μ Ω q s f := fun f hf ↦
     hf.of_hasLipschitzBoundary hL hb hp1 hp hq1 hs hst' (by linarith)
   set A := inclusionOfMemWsp μ Ω F h₁
   set B := inclusionOfMemWsp μ Ω F h₃
-  refine IsCompactOperator.of_forall_exists_subseq_tendsto fun u hu => ?_
+  refine IsCompactOperator.of_forall_exists_subseq_tendsto fun u hu ↦ ?_
   obtain ⟨φ, w, hφ, hw⟩ := exists_subseq_tendsto_inclusionOfMemWsp_of_floor_eq hp hL hb
-    (by linarith) hfl ht't₁ hfr h₂ (fun k => A (u k)) (C := ‖A‖ * 1) fun k =>
+    (by linarith) hfl ht't₁ hfr h₂ (fun k ↦ A (u k)) (C := ‖A‖ * 1) fun k ↦
       A.le_opNorm_of_le (hu k)
-  refine ⟨φ, B w, hφ, ((B.continuous.tendsto w).comp hw).congr fun k => ext (Lp.ext ?_)⟩
+  refine ⟨φ, B w, hφ, ((B.continuous.tendsto w).comp hw).congr fun k ↦ ext (Lp.ext ?_)⟩
   simp only [Function.comp_apply]
   filter_upwards [coeFn_inclusionOfMemWsp h₃ (inclusionOfMemWsp μ Ω F h₂ (A (u (φ k)))),
     coeFn_inclusionOfMemWsp h₂ (A (u (φ k))), coeFn_inclusionOfMemWsp h₁ (u (φ k)),
@@ -238,7 +238,7 @@ theorem exists_isCompactOperator_of_hasLipschitzBoundary (hp : p ≠ ⊤)
     (hst : s < t) (hsob : s - n * q.toReal⁻¹ < t - n * p.toReal⁻¹) :
     ∃ T : WspSpace μ Ω p t F →L[ℝ] WspSpace μ Ω q s F,
       (∀ u, (T u : E → F) =ᵐ[μ.restrict Ω] u) ∧ IsCompactOperator T := by
-  have h : ∀ ⦃f : E → F⦄, MemWsp μ Ω p t f → MemWsp μ Ω q s f := fun f hf =>
+  have h : ∀ ⦃f : E → F⦄, MemWsp μ Ω p t f → MemWsp μ Ω q s f := fun f hf ↦
     hf.of_hasLipschitzBoundary hL hb Fact.out hp Fact.out hs hst hsob
   exact ⟨_, coeFn_inclusionOfMemWsp h,
     isCompactOperator_inclusionOfMemWsp_of_hasLipschitzBoundary hp hL hb hs hst hsob h⟩
@@ -252,11 +252,11 @@ theorem exists_subseq_tendsto_inclusionOfMemWsp_of_hasLipschitzBoundary (hp : p 
     (h : ∀ ⦃f : E → F⦄, MemWsp μ Ω p t f → MemWsp μ Ω q s f) (u : ℕ → WspSpace μ Ω p t F)
     {C : ℝ} (hC : ∀ k, ‖u k‖ ≤ C) :
     ∃ (φ : ℕ → ℕ) (w : WspSpace μ Ω q s F), StrictMono φ ∧
-      Tendsto (fun k => inclusionOfMemWsp μ Ω F h (u (φ k))) atTop (𝓝 w) := by
+      Tendsto (fun k ↦ inclusionOfMemWsp μ Ω F h (u (φ k))) atTop (𝓝 w) := by
   have hT := isCompactOperator_inclusionOfMemWsp_of_hasLipschitzBoundary hp hL hb hs hst hsob h
   obtain ⟨K, hK, hsub⟩ := (isCompactOperator_iff_image_closedBall_subset_compact
     (inclusionOfMemWsp μ Ω F h).toLinearMap (r := max C 1) (by positivity)).1 hT
-  obtain ⟨w, -, φ, hφ, hw⟩ := hK.tendsto_subseq fun k =>
+  obtain ⟨w, -, φ, hφ, hw⟩ := hK.tendsto_subseq fun k ↦
     hsub ⟨u k, mem_closedBall_zero_iff.2 ((hC k).trans (le_max_left _ _)), rfl⟩
   exact ⟨φ, w, hφ, hw⟩
 
@@ -270,18 +270,18 @@ theorem tendsto_inclusionOfMemWsp_of_tendsto_toLp (hp : p ≠ ⊤)
     (hst : s < t) (hsob : s - n * q.toReal⁻¹ < t - n * p.toReal⁻¹)
     (h : ∀ ⦃f : E → F⦄, MemWsp μ Ω p t f → MemWsp μ Ω q s f) {u : ℕ → WspSpace μ Ω p t F}
     {C : ℝ} (hC : ∀ k, ‖u k‖ ≤ C) {v : Lp F p (μ.restrict Ω)}
-    (hv : Tendsto (fun k => (u k).toLp) atTop (𝓝 v)) :
+    (hv : Tendsto (fun k ↦ (u k).toLp) atTop (𝓝 v)) :
     ∃ w : WspSpace μ Ω q s F, (w : E → F) =ᵐ[μ.restrict Ω] v ∧
-      Tendsto (fun k => inclusionOfMemWsp μ Ω F h (u k)) atTop (𝓝 w) := by
+      Tendsto (fun k ↦ inclusionOfMemWsp μ Ω F h (u k)) atTop (𝓝 w) := by
   have key : ∀ ψ : ℕ → ℕ, Tendsto ψ atTop atTop → ∃ (φ : ℕ → ℕ) (w : WspSpace μ Ω q s F),
       (w : E → F) =ᵐ[μ.restrict Ω] v ∧
-        Tendsto (fun k => inclusionOfMemWsp μ Ω F h (u (ψ (φ k)))) atTop (𝓝 w) := fun ψ hψ => by
+        Tendsto (fun k ↦ inclusionOfMemWsp μ Ω F h (u (ψ (φ k)))) atTop (𝓝 w) := fun ψ hψ ↦ by
     obtain ⟨φ, w, hφ, hw⟩ := exists_subseq_tendsto_inclusionOfMemWsp_of_hasLipschitzBoundary hp
-      hL hb hs hst hsob h (fun k => u (ψ k)) fun k => hC _
+      hL hb hs hst hsob h (fun k ↦ u (ψ k)) fun k ↦ hC _
     exact ⟨φ, w, (ae_eq_of_tendsto_inclusion h (hv.comp (hψ.comp hφ.tendsto_atTop)) hw).symm,
       hw⟩
   obtain ⟨φ₀, w, hw, -⟩ := key id tendsto_id
-  refine ⟨w, hw, tendsto_of_subseq_tendsto fun ψ hψ => ?_⟩
+  refine ⟨w, hw, tendsto_of_subseq_tendsto fun ψ hψ ↦ ?_⟩
   obtain ⟨φ, w', hw', hlim⟩ := key ψ hψ
   refine ⟨φ, ?_⟩
   have : w' = w := ext (Lp.ext (hw'.trans hw.symm))

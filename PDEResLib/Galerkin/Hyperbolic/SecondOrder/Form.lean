@@ -44,7 +44,7 @@ structure SecondOrderForm (G : GelfandTriple V H) (a₀ a₁ : ℝ → V →L[�
   /-- The coefficient of the energy norm in the Gårding inequality is positive. -/
   θ_pos : 0 < θ
   /-- Evaluating the lower-order form at fixed vectors gives a measurable function of time. -/
-  meas₁ : ∀ u v, Measurable fun t => a₁ t u v
+  meas₁ : ∀ u v, Measurable fun t ↦ a₁ t u v
   /-- The lower-order form is bounded by the energy norm of its first argument and the pivot norm
   of its second argument, with constant `M`. -/
   bound₁ : ∀ t u v, |a₁ t u v| ≤ M * ‖u‖ * ‖G.ι v‖

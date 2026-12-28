@@ -26,16 +26,16 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_high_bloc
     (hχ : ∀ (A : Vel 3 ≃ₗᵢ[ℝ] Vel 3) v, χ (A v) = χ v)
     {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ)
     (P : 𝓢(Vel 3, ℂ)) (hPc : HasCompactSupport (P : Vel 3 → ℂ))
-    (hP₀ : (P : Vel 3 → ℂ) =ᶠ[𝓝 0] fun _ => 0) (hPi : ∀ v, (P v).im = 0)
+    (hP₀ : (P : Vel 3 → ℂ) =ᶠ[𝓝 0] fun _ ↦ 0) (hPi : ∀ v, (P v).im = 0)
     (hPr : ∀ (A : Vel 3 ≃ₗᵢ[ℝ] Vel 3) v, P (A v) = P v) :
     ∃ C₁ C₂ : ℝ≥0∞, C₁ ≠ ⊤ ∧ C₂ ≠ ⊤ ∧
       ∀ R : ℝ, 1 ≤ R → ∀ j : ℕ, ∃ φ : ℝ → ℝ,
         IsSeparatedKineticProfile ρ j
-          (fun v : Vel 3 => ((‖v‖ ^ γ : ℝ) : ℂ) * P (R⁻¹ • v)) φ ∧
+          (fun v : Vel 3 ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * P (R⁻¹ • v)) φ ∧
         ∀ l : ℕ, l + 5 ≤ j → ∀ g h f : 𝓢(Vel 3, ℂ),
         (∀ v, (g v).im = 0) → (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-        ‖signedWeakCollision K φ (fun v => (χ.schwartzBlockOp j g v).re)
-            (fun v => (χ.schwartzBlockOp l h v).re) (separatedOutputOp χ j f)‖ₑ ≤
+        ‖signedWeakCollision K φ (fun v ↦ (χ.schwartzBlockOp j g v).re)
+            (fun v ↦ (χ.schwartzBlockOp l h v).re) (separatedOutputOp χ j f)‖ₑ ≤
           (C₁ * ENNReal.ofReal (R ^ (γ - n) *
               (((2 : ℝ) ^ l) ^ (2 * s) * ((2 : ℝ) ^ j) ^ (-(n : ℝ)))) +
             C₂ * ENNReal.ofReal (R ^ (γ + 1 - n) *
@@ -49,7 +49,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_high_bloc
   obtain ⟨A, B, hA, hB, hBlocks⟩ :=
     h.exists_enorm_signedWeakCollision_separated_blocks_le_of_bounds hforward hs₀.le hs χ hχ
   refine ⟨A * ENNReal.ofReal M, B * Q, ENNReal.mul_ne_top hA ENNReal.ofReal_ne_top,
-    ENNReal.mul_ne_top hB hQ, fun R hR j => ?_⟩
+    ENNReal.mul_ne_top hB hQ, fun R hR j ↦ ?_⟩
   have hR₀ : 0 < R := zero_lt_one.trans_le hR
   -- The real radial profile `φ` of the localized kinetic factor `|v|^γ P(v / R)`.
   obtain ⟨P', hP'⟩ := exists_schwartz_norm_rpow_mul_dilate P hPc hP₀ γ hR₀
@@ -60,18 +60,18 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_high_bloc
     rw [hP', hP', A.norm_map, ← map_smul A, hPr]
   obtain ⟨φ, hφ, W, hWφ, hRep, hF⟩ :=
     exists_real_profile_fourierInv_cutoff_schwartz hρ j P' hPi' hPr'
-  have hΦi : Integrable (fun v : Vel 3 => (φ ‖v‖ : ℂ)) :=
-    W.integrable.congr (ae_of_all _ fun v => (hWφ v).symm)
-  have hPfun : (P' : Vel 3 → ℂ) = fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * P (R⁻¹ • v) := funext hP'
+  have hΦi : Integrable (fun v : Vel 3 ↦ (φ ‖v‖ : ℂ)) :=
+    W.integrable.congr (ae_of_all _ fun v ↦ (hWφ v).symm)
+  have hPfun : (P' : Vel 3 → ℂ) = fun v ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * P (R⁻¹ • v) := funext hP'
   have hRep' (v : Vel 3) :
       (φ ‖v‖ : ℂ) = 𝓕⁻ (separatedKineticSymbol ρ j (𝓕 (P' : Vel 3 → ℂ))) v := hRep v
-  refine ⟨φ, ⟨hφ, hΦi, fun v => by rw [← hPfun]; exact hRep' v⟩, ?_⟩
+  refine ⟨φ, ⟨hφ, hΦi, fun v ↦ by rw [← hPfun]; exact hRep' v⟩, ?_⟩
   intro l hgap g h f hg hh hf
   have hN : 1 ≤ (2 : ℝ) ^ j := one_le_pow₀ (by norm_num)
   have hN₀ : 0 < (2 : ℝ) ^ j := zero_lt_one.trans_le hN
   -- Pointwise kinetic bound `|φ(u)| ≤ M R^{γ-n} N^{-n} u^{-2s}`.
   have hw := abs_le_mul_rpow_neg_of_norm_rpow_mul_abs_le (φ := φ)
-    (a := M * R ^ (γ - n) * ((2 : ℝ) ^ j) ^ (-(n : ℝ))) fun v => by
+    (a := M * R ^ (γ - n) * ((2 : ℝ) ^ j) ^ (-(n : ℝ))) fun v ↦ by
       have hb := hKin R hR (j : ℤ) (by positivity) (2 * s) (by linarith) (by linarith) v
       simp only [zpow_natCast, ← hPfun] at hb
       change ‖v‖ ^ (2 * s) *
@@ -82,8 +82,8 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_high_bloc
   have hCut (ε : ℝ) (hε : 0 < ε) (hεπ : ε < Real.pi / 2) {G : Vel 3 → ℂ}
       (hG : Integrable G) (hGs : Function.support (𝓕 G) ⊆ separatedInputShell j)
       (F : 𝓢(Vel 3, ℂ)) :
-      let S : Vel 3 → ℂ := fun z =>
-        (cancellationKernel 3 (fun u t => φ u * K.ang t) ε ‖z‖ : ℂ)
+      let S : Vel 3 → ℂ := fun z ↦
+        (cancellationKernel 3 (fun u t ↦ φ u * K.ang t) ε ‖z‖ : ℂ)
       ‖∫ v, (S ⋆[ContinuousLinearMap.mul ℂ ℂ] G) v * F v‖ₑ ≤
         (Q * ENNReal.ofReal (b * ((2 : ℝ) ^ j) ^ (-((n + 2 : ℕ) : ℝ)))) *
           (eLpNorm G 2 volume * eLpNorm F 2 volume) := by
@@ -126,11 +126,11 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_high_dyad
     ∃ C₁ C₂ : ℝ≥0∞, C₁ ≠ ⊤ ∧ C₂ ≠ ⊤ ∧
       ∀ k j : ℕ, ∃ φ : ℝ → ℝ,
         IsSeparatedKineticProfile ρ j
-          (fun v : Vel 3 => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.blockSchwartz (k + 1) v) φ ∧
+          (fun v : Vel 3 ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.blockSchwartz (k + 1) v) φ ∧
         ∀ l : ℕ, l + 5 ≤ j → ∀ g h f : 𝓢(Vel 3, ℂ),
         (∀ v, (g v).im = 0) → (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-        ‖signedWeakCollision K φ (fun v => (χ.schwartzBlockOp j g v).re)
-            (fun v => (χ.schwartzBlockOp l h v).re) (separatedOutputOp χ j f)‖ₑ ≤
+        ‖signedWeakCollision K φ (fun v ↦ (χ.schwartzBlockOp j g v).re)
+            (fun v ↦ (χ.schwartzBlockOp l h v).re) (separatedOutputOp χ j f)‖ₑ ≤
           (C₁ * ENNReal.ofReal (((2 : ℝ) ^ k) ^ (γ - n) *
               (((2 : ℝ) ^ l) ^ (2 * s) * ((2 : ℝ) ^ j) ^ (-(n : ℝ)))) +
             C₂ * ENNReal.ofReal (((2 : ℝ) ^ k) ^ (γ + 1 - n) *
@@ -140,7 +140,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_high_dyad
   -- The first physical block, a smooth radial profile vanishing near zero.
   let P := χ.blockSchwartz 1
   have hPc : HasCompactSupport (P : Vel 3 → ℂ) := χ.hasCompactSupport_block 1
-  have hP₀ : (P : Vel 3 → ℂ) =ᶠ[𝓝 0] fun _ => 0 := by
+  have hP₀ : (P : Vel 3 → ℂ) =ᶠ[𝓝 0] fun _ ↦ 0 := by
     filter_upwards [ball_mem_nhds (0 : Vel 3) (show 0 < (1 : ℝ) by norm_num)] with v hv
     have hn : ‖v‖ ≤ 1 := (mem_ball_zero_iff.mp hv).le
     change P v = 0
@@ -156,7 +156,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_high_dyad
   obtain ⟨C₁, C₂, hC₁, hC₂, hb⟩ :=
     h.exists_enorm_signedWeakCollision_separated_high_blocks_le
       hforward hs₀ hs n χ hχ hρ P hPc hP₀ hPi hPr
-  refine ⟨C₁, C₂, hC₁, hC₂, fun k j => ?_⟩
+  refine ⟨C₁, C₂, hC₁, hC₂, fun k j ↦ ?_⟩
   obtain ⟨φ, hφ, hB⟩ := hb ((2 : ℝ) ^ k) (one_le_pow₀ (by norm_num)) j
   -- The `(k + 1)`-th block is the first block dilated by `2^k`.
   have he (v : Vel 3) : P (((2 : ℝ) ^ k)⁻¹ • v) = χ.blockSchwartz (k + 1) v := by

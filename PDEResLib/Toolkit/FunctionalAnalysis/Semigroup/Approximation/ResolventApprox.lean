@@ -22,8 +22,8 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
 theorem tendsto_resolvent_of_tendsto {A : X →ₗ.[ℂ] X} {lam : ℂ} (R : X → X)
     (hR : ∀ y, ∃ hx : R y ∈ A.domain, lam • R y - A ⟨R y, hx⟩ = y)
     (B Rn : ℕ → X →L[ℂ] X) (hRn : ∀ n x, Rn n (lam • x - B n x) = x) {K : ℝ}
-    (hK : ∀ n, ‖Rn n‖ ≤ K) (hconv : ∀ x : A.domain, Tendsto (fun n => B n x) atTop (𝓝 (A x)))
-    (y : X) : Tendsto (fun n => Rn n y) atTop (𝓝 (R y)) := by
+    (hK : ∀ n, ‖Rn n‖ ≤ K) (hconv : ∀ x : A.domain, Tendsto (fun n ↦ B n x) atTop (𝓝 (A x)))
+    (y : X) : Tendsto (fun n ↦ Rn n y) atTop (𝓝 (R y)) := by
   obtain ⟨hx, hy⟩ := hR y
   set x : A.domain := ⟨R y, hx⟩
   have key : ∀ n, Rn n y - R y = Rn n (B n (x : X) - A x) := by
@@ -36,10 +36,10 @@ theorem tendsto_resolvent_of_tendsto {A : X →ₗ.[ℂ] X} {lam : ℂ} (R : X �
         calc y - (lam • R y - B n (R y)) = (lam • R y - A x) - (lam • R y - B n (R y)) := by
               rw [hy]
           _ = B n (x : X) - A x := by abel
-  have hlim : Tendsto (fun n => B n (x : X) - A x) atTop (𝓝 0) := by
+  have hlim : Tendsto (fun n ↦ B n (x : X) - A x) atTop (𝓝 0) := by
     simpa using (hconv x).sub_const (A x)
   rw [tendsto_iff_norm_sub_tendsto_zero]
-  refine squeeze_zero (fun n => norm_nonneg _) (fun n => ?_)
+  refine squeeze_zero (fun n ↦ norm_nonneg _) (fun n ↦ ?_)
     (by simpa using (tendsto_norm_zero.comp hlim).const_mul K)
   rw [key n]
   exact ((Rn n).le_opNorm _).trans (mul_le_mul_of_nonneg_right (hK n) (norm_nonneg _))

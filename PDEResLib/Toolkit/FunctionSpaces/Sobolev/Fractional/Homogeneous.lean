@@ -57,7 +57,7 @@ theorem MemWsp.memLp (h : MemWsp μ Ω p s f) : MemLp f p (μ.restrict Ω) :=
 /-- For integer `s`, `W^{s,p}(Ω) = W^{⌊s⌋₊,p}(Ω)`. -/
 theorem memWsp_iff_of_fract_eq_zero (hs : Int.fract s = 0) :
     MemWsp μ Ω p s f ↔ MemWkp μ Ω p ⌊s⌋₊ f :=
-  ⟨fun h => h.1, fun h => ⟨h, fun h' => absurd hs h'⟩⟩
+  ⟨fun h ↦ h.1, fun h ↦ ⟨h, fun h' ↦ absurd hs h'⟩⟩
 
 /-- **Integer order**: `W^{k,p}(Ω)` in the sense of `MemWsp` is `MemWkp`. -/
 @[simp]
@@ -69,23 +69,23 @@ variable [BorelSpace E] [FiniteDimensional ℝ E]
 /-- `MemWsp` only depends on the a.e. class of `f` on `Ω`. -/
 theorem MemWsp.congr_ae (h : MemWsp μ Ω p s f) (hfg : f =ᵐ[μ.restrict Ω] g) :
     MemWsp μ Ω p s g :=
-  ⟨h.1.congr_ae hfg, fun hs => by
+  ⟨h.1.congr_ae hfg, fun hs ↦ by
     rw [← fracDiffENorm_congr_ae (weakIteratedFDeriv_congr_ae hfg)]
     exact h.2 hs⟩
 
 /-- `MemWsp` only depends on the a.e. class of `f` on `Ω`. -/
 theorem memWsp_congr_ae (hfg : f =ᵐ[μ.restrict Ω] g) : MemWsp μ Ω p s f ↔ MemWsp μ Ω p s g :=
-  ⟨fun h => h.congr_ae hfg, fun h => h.congr_ae hfg.symm⟩
+  ⟨fun h ↦ h.congr_ae hfg, fun h ↦ h.congr_ae hfg.symm⟩
 
 /-- `0 ∈ W^{s,p}(Ω)`. -/
 theorem memWsp_zero : MemWsp μ Ω p s (0 : E → F) :=
-  ⟨memWkp_zero, fun _ => by
+  ⟨memWkp_zero, fun _ ↦ by
     rw [fracDiffENorm_congr_ae (HasWeakFTaylorSeriesUpTo.zero.weakIteratedFDeriv_ae_eq le_rfl)]
     simp⟩
 
 /-- `W^{s,p}(Ω)` is closed under negation. -/
 theorem MemWsp.neg (h : MemWsp μ Ω p s f) : MemWsp μ Ω p s (-f) :=
-  ⟨h.1.neg, fun hs => by
+  ⟨h.1.neg, fun hs ↦ by
     rw [fracDiffENorm_congr_ae (h.1.weakIteratedFDeriv_neg le_rfl), fracDiffENorm_neg]
     exact h.2 hs⟩
 
@@ -93,14 +93,14 @@ theorem MemWsp.neg (h : MemWsp μ Ω p s f) : MemWsp μ Ω p s (-f) :=
 (commuting with the real scalars), e.g. `𝕜 = ℂ` for complex-valued `f`. -/
 theorem MemWsp.const_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SMulCommClass ℝ 𝕜 F]
     (c : 𝕜) (h : MemWsp μ Ω p s f) : MemWsp μ Ω p s (c • f) :=
-  ⟨h.1.const_smul c, fun hs => by
+  ⟨h.1.const_smul c, fun hs ↦ by
     rw [fracDiffENorm_congr_ae (h.1.weakIteratedFDeriv_const_smul c le_rfl),
       fracDiffENorm_const_smul]
     exact ENNReal.mul_lt_top enorm_lt_top (h.2 hs)⟩
 
 /-- `W^{s,p}(Ω)` is closed under addition (every `p`). -/
 theorem MemWsp.add (hf : MemWsp μ Ω p s f) (hg : MemWsp μ Ω p s g) : MemWsp μ Ω p s (f + g) :=
-  ⟨hf.1.add hg.1, fun hs => by
+  ⟨hf.1.add hg.1, fun hs ↦ by
     rw [fracDiffENorm_congr_ae (hf.1.weakIteratedFDeriv_add hg.1 le_rfl), fracDiffENorm,
       fracDiffQuot_add]
     have hfm := (hf.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
@@ -155,7 +155,7 @@ has weak differentials up to order `k = ⌊s⌋₊`. -/
 theorem homogeneousWspENorm_of_fract_ne_zero (hs : Int.fract s ≠ 0)
     (h : ∃ D, HasWeakFTaylorSeriesUpTo μ Ω ⌊s⌋₊ f D) :
     homogeneousWspENorm μ Ω p s f = fracDiffENorm μ Ω p (Int.fract s)
-      (fun x => toFrobenius (weakIteratedFDeriv μ Ω ⌊s⌋₊ f x)) := by
+      (fun x ↦ toFrobenius (weakIteratedFDeriv μ Ω ⌊s⌋₊ f x)) := by
   rw [homogeneousWspENorm, if_neg hs, if_pos h]
 
 omit [BorelSpace E] in
@@ -178,9 +178,9 @@ theorem exists_hasWeakFTaylorSeriesUpTo_of_homogeneousWspENorm_ne_top
 theorem HasWeakFTaylorSeriesUpTo.homogeneousWspENorm_eq (hs : Int.fract s ≠ 0)
     (h : HasWeakFTaylorSeriesUpTo μ Ω ⌊s⌋₊ f D) :
     homogeneousWspENorm μ Ω p s f =
-      fracDiffENorm μ Ω p (Int.fract s) (fun x => toFrobenius (D ⌊s⌋₊ x)) := by
+      fracDiffENorm μ Ω p (Int.fract s) (fun x ↦ toFrobenius (D ⌊s⌋₊ x)) := by
   rw [homogeneousWspENorm_of_fract_ne_zero hs ⟨D, h⟩]
-  exact fracDiffENorm_congr_ae ((h.weakIteratedFDeriv_ae_eq le_rfl).mono fun x hx => by
+  exact fracDiffENorm_congr_ae ((h.weakIteratedFDeriv_ae_eq le_rfl).mono fun x hx ↦ by
     simp only [hx])
 
 omit [BorelSpace E] in
@@ -194,10 +194,10 @@ theorem homogeneousWspENorm_of_mem_Ioo (hs : s ∈ Ioo (0 : ℝ) 1) :
     if_pos ⟨_, hasWeakFTaylorSeriesUpTo_zero_order f⟩, h₁]
   rw [weakIteratedFDeriv_zero]
   let L : F →ₗᵢ[ℝ] FrobeniusMultilinear E F 0 :=
-    { toFun := fun y => toFrobenius ((continuousMultilinearCurryFin0 ℝ E F).symm y)
-      map_add' := fun x y => by rw [map_add, toFrobenius_add]
-      map_smul' := fun c x => by rw [map_smul, toFrobenius_smul]; rfl
-      norm_map' := fun y => norm_toFrobenius_continuousMultilinearCurryFin0_symm y }
+    { toFun := fun y ↦ toFrobenius ((continuousMultilinearCurryFin0 ℝ E F).symm y)
+      map_add' := fun x y ↦ by rw [map_add, toFrobenius_add]
+      map_smul' := fun c x ↦ by rw [map_smul, toFrobenius_smul]; rfl
+      norm_map' := fun y ↦ norm_toFrobenius_continuousMultilinearCurryFin0_symm y }
   exact fracDiffENorm_linearIsometry_comp L f
 
 /-! #### Seminorm properties -/
@@ -244,9 +244,9 @@ theorem homogeneousWspENorm_congr_ae (hfg : f =ᵐ[μ.restrict Ω] g) :
     rw [homogeneousWspENorm_of_fract_ne_zero hs ⟨D, hD⟩,
       homogeneousWspENorm_of_fract_ne_zero hs ⟨_, hD.congr_ae hfg⟩]
     exact fracDiffENorm_congr_ae ((weakIteratedFDeriv_congr_ae (j := ⌊s⌋₊) hfg).mono
-      fun x hx => by simp only [hx])
+      fun x hx ↦ by simp only [hx])
   · rw [homogeneousWspENorm_of_not h,
-      homogeneousWspENorm_of_not fun ⟨_, hD⟩ => h ⟨_, hD.congr_ae hfg.symm⟩]
+      homogeneousWspENorm_of_not fun ⟨_, hD⟩ ↦ h ⟨_, hD.congr_ae hfg.symm⟩]
 
 /-- **Restriction**: `homogeneousWspENorm μ Ω' p s f ≤ homogeneousWspENorm μ Ω p s f` for
 `Ω' ⊆ Ω`. -/
@@ -282,8 +282,8 @@ private theorem homogeneousWspENorm_add_le_aux (hp : 1 ≤ p) (hs : Int.fract s 
       homogeneousWspENorm μ Ω p s f + homogeneousWspENorm μ Ω p s g := by
   rw [(h₁.add h₂).homogeneousWspENorm_eq hs, h₁.homogeneousWspENorm_eq hs,
     h₂.homogeneousWspENorm_eq hs]
-  have e : (fun x => toFrobenius ((D₁ + D₂) ⌊s⌋₊ x)) =
-      (fun x => toFrobenius (D₁ ⌊s⌋₊ x)) + fun x => toFrobenius (D₂ ⌊s⌋₊ x) := by
+  have e : (fun x ↦ toFrobenius ((D₁ + D₂) ⌊s⌋₊ x)) =
+      (fun x ↦ toFrobenius (D₁ ⌊s⌋₊ x)) + fun x ↦ toFrobenius (D₂ ⌊s⌋₊ x) := by
     funext x
     simp
   rw [e]
@@ -345,20 +345,20 @@ theorem memWsp_iff_memWkp_and_homogeneousWspENorm_lt_top :
     MemWsp μ Ω p s f ↔ MemWkp μ Ω p ⌊s⌋₊ f ∧ homogeneousWspENorm μ Ω p s f < ⊤ := by
   by_cases hσ : Int.fract s = 0
   · rw [memWsp_iff_of_fract_eq_zero hσ, homogeneousWspENorm_of_fract_eq_zero hσ]
-    exact ⟨fun h => ⟨h, h.homogeneousWkpENorm_lt_top le_rfl⟩, fun h => h.1⟩
-  refine ⟨fun h => ⟨h.1, ?_⟩, fun h => ⟨h.1, fun _ => ?_⟩⟩
+    exact ⟨fun h ↦ ⟨h, h.homogeneousWkpENorm_lt_top le_rfl⟩, fun h ↦ h.1⟩
+  refine ⟨fun h ↦ ⟨h.1, ?_⟩, fun h ↦ ⟨h.1, fun _ ↦ ?_⟩⟩
   · rw [homogeneousWspENorm_of_fract_ne_zero hσ ⟨_, h.1.hasWeakFTaylorSeriesUpTo⟩]
     let C : ℝ≥0 := ⟨√((Module.finrank ℝ E : ℝ) ^ ⌊s⌋₊), Real.sqrt_nonneg _⟩
     refine (fracDiffENorm_le_mul_of_norm_sub_le (C := C)
       ((continuous_toFrobenius.comp_aestronglyMeasurable
-        (h.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable).fracDiffQuot _ _) fun x y => ?_).trans_lt
+        (h.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable).fracDiffQuot _ _) fun x y ↦ ?_).trans_lt
       (ENNReal.mul_lt_top ENNReal.coe_lt_top (h.2 hσ))
     rw [← toFrobenius_sub]
     exact norm_toFrobenius_le _
   · have h₂ := h.2
     rw [homogeneousWspENorm_of_fract_ne_zero hσ ⟨_, h.1.hasWeakFTaylorSeriesUpTo⟩] at h₂
     refine (fracDiffENorm_le_mul_of_norm_sub_le (C := 1)
-      ((h.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.fracDiffQuot _ _) fun x y => ?_).trans_lt
+      ((h.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.fracDiffQuot _ _) fun x y ↦ ?_).trans_lt
       (by simpa using h₂)
     rw [← toFrobenius_sub, NNReal.coe_one, one_mul]
     exact norm_le_norm_toFrobenius _

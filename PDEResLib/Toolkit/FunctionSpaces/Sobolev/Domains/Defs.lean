@@ -46,7 +46,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The projection `x ↦ x - ℓ x • v` onto `ker ℓ` along `v` (where `ℓ v = 1`). -/
 noncomputable def kerProjAlong (ℓ : E →L[ℝ] ℝ) {v : E} (hv : ℓ v = 1) :
     E →L[ℝ] LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) :=
-  (ContinuousLinearMap.id ℝ E - ℓ.smulRight v).codRestrict _ (fun x => by simp [hv])
+  (ContinuousLinearMap.id ℝ E - ℓ.smulRight v).codRestrict _ (fun x ↦ by simp [hv])
 
 /-- Near `x₀`, `Ω` is the region above the graph of a function `g` of class `R` over the
 hyperplane `ker ℓ`, along the transversal direction `v` (`ℓ v = 1`): on an open neighbourhood `U`
@@ -64,12 +64,12 @@ def HasGraphBoundary (R : ∀ H : Submodule ℝ E, (H → ℝ) → Prop) (Ω : S
 
 /-- `Ω` has Lipschitz boundary: locally the region above the graph of a Lipschitz function. -/
 def HasLipschitzBoundary (Ω : Set E) : Prop :=
-  HasGraphBoundary (fun _ g => ∃ L, LipschitzWith L g) Ω
+  HasGraphBoundary (fun _ g ↦ ∃ L, LipschitzWith L g) Ω
 
 /-- `Ω` has `C^k` boundary: locally the region above the graph of a `C^k` function. Here `k : ℕ∞`
 (finite or `⊤ = C^∞`). The analytic case is excluded on purpose: a graph function analytic on the
 whole hyperplane cannot describe even a ball. -/
 def HasCkBoundary (k : ℕ∞) (Ω : Set E) : Prop :=
-  HasGraphBoundary (fun _ g => ContDiff ℝ k g) Ω
+  HasGraphBoundary (fun _ g ↦ ContDiff ℝ k g) Ω
 
 end PDEResLib

@@ -28,7 +28,7 @@ theorem totallyBounded_of_approx {F : Set E}
   intro ε hε
   obtain ⟨K, hK, hFK⟩ := h (ε / 2) (by positivity)
   obtain ⟨t, htfin, hKt⟩ := Metric.totallyBounded_iff.mp hK (ε / 2) (by positivity)
-  refine ⟨t, htfin, fun u hu => ?_⟩
+  refine ⟨t, htfin, fun u hu ↦ ?_⟩
   obtain ⟨v, hvK, huv⟩ := hFK u hu
   have hv := hKt hvK
   rw [Set.mem_iUnion₂] at hv ⊢
@@ -46,9 +46,9 @@ theorem isCompact_closure_of_approx [CompleteSpace E] {F : Set E} (Φ : ℝ → 
     (h1 : ∀ δ > 0, ∃ ε > 0, ∀ u ∈ F, dist (Φ ε u) u ≤ δ)
     (h2 : ∀ ε > 0, IsCompact (closure (Φ ε '' F))) : IsCompact (closure F) := by
   have htb : TotallyBounded F := by
-    refine totallyBounded_of_approx fun δ hδ => ?_
+    refine totallyBounded_of_approx fun δ hδ ↦ ?_
     obtain ⟨ε, hε, hΦ⟩ := h1 δ hδ
-    refine ⟨Φ ε '' F, (h2 ε hε).totallyBounded.subset subset_closure, fun u hu => ?_⟩
+    refine ⟨Φ ε '' F, (h2 ε hε).totallyBounded.subset subset_closure, fun u hu ↦ ?_⟩
     exact ⟨Φ ε u, Set.mem_image_of_mem _ hu, by rw [dist_comm]; exact hΦ u hu⟩
   exact isCompact_iff_totallyBounded_isComplete.mpr ⟨htb.closure, isClosed_closure.isComplete⟩
 

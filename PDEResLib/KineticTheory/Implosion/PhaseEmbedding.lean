@@ -25,12 +25,12 @@ along coordinate directions, commuted by the symmetry of iterated derivatives
 This file does not import `Spaces.lean`. The coordinate partials are represented abstractly: a
 family `P α β` with `P α β X V = ∇^{|α|+|β|} g(X, V)(dirList α β)` (`hP`), where `dirList α β`
 is the list of directions of `∂^α_X ∂^β_V` — definitionally the list `PhaseCalc.lst α β` of
-`Spaces.lean`. There, `P = fun α β => pdXV α β g`, `hP` follows from `pdXV_eq`, `ddL_eq` and
+`Spaces.lean`. There, `P = fun α β ↦ pdXV α β g`, `hP` follows from `pdXV_eq`, `ddL_eq` and
 `rfl`, and `hL2` is the second conjunct of `IsPhaseRegular η g`:
 
     theorem IsPhaseRegular.slice_decay ... :=
-      PhaseEmbedding.slice_decay (P := fun α β => pdXV α β g) hg.1
-        (fun α β X V => by rw [PhaseCalc.pdXV_eq hg.1, PhaseCalc.ddL_eq hg.1]; rfl) hg.2 X k n
+      PhaseEmbedding.slice_decay (P := fun α β ↦ pdXV α β g) hg.1
+        (fun α β X V ↦ by rw [PhaseCalc.pdXV_eq hg.1, PhaseCalc.ddL_eq hg.1]; rfl) hg.2 X k n
 -/
 
 open MeasureTheory Set Finset Function
@@ -71,14 +71,14 @@ def idxList (α β : Fin 3 → ℕ) : List Idx :=
 
 /-- Every list of indices is a permutation of a sorted one. -/
 theorem perm_idxList (l : List Idx) :
-    l.Perm (idxList (fun i => l.count (.inl i)) (fun i => l.count (.inr i))) := by
+    l.Perm (idxList (fun i ↦ l.count (.inl i)) (fun i ↦ l.count (.inr i))) := by
   rw [List.perm_iff_count]
   intro a
   rcases a with i | i <;> fin_cases i <;> simp [idxList, List.count_replicate]
 
 /-- The coordinate map `ℝ^{Fin 3 ⊕ Fin 3} → ℝ³ × ℝ³` (linear part). -/
 def phiLin : (Idx → ℝ) →ₗ[ℝ] Vel 3 × Vel 3 where
-  toFun z := (WithLp.toLp 2 fun i => z (.inl i), WithLp.toLp 2 fun i => z (.inr i))
+  toFun z := (WithLp.toLp 2 fun i ↦ z (.inl i), WithLp.toLp 2 fun i ↦ z (.inr i))
   map_add' a b := by ext <;> simp
   map_smul' c a := by ext <;> simp
 
@@ -86,11 +86,11 @@ def phiLin : (Idx → ℝ) →ₗ[ℝ] Vel 3 × Vel 3 where
 def phi : (Idx → ℝ) →L[ℝ] Vel 3 × Vel 3 := LinearMap.toContinuousLinearMap phiLin
 
 theorem phi_apply (z : Idx → ℝ) :
-    phi z = (WithLp.toLp 2 fun i => z (.inl i), WithLp.toLp 2 fun i => z (.inr i)) := rfl
+    phi z = (WithLp.toLp 2 fun i ↦ z (.inl i), WithLp.toLp 2 fun i ↦ z (.inr i)) := rfl
 
 theorem measurePreserving_phi : MeasurePreserving phi volume volume := by
   have e : (phi : (Idx → ℝ) → Vel 3 × Vel 3) =
-      Prod.map (WithLp.toLp 2) (WithLp.toLp 2) ∘ MeasurableEquiv.sumPiEquivProdPi fun _ => ℝ :=
+      Prod.map (WithLp.toLp 2) (WithLp.toLp 2) ∘ MeasurableEquiv.sumPiEquivProdPi fun _ ↦ ℝ :=
     rfl
   rw [e]
   exact ((PiLp.volume_preserving_toLp (Fin 3)).prod (PiLp.volume_preserving_toLp (Fin 3))).comp
@@ -113,7 +113,7 @@ theorem dirList_eq (α β : Fin 3 → ℕ) : dirList α β = (idxList α β).map
 /-! ### Unit cubes in phase space -/
 
 theorem norm_sub_le_two {a b : Vel 3} (h : ∀ i, |a i - b i| ≤ 1) : ‖a - b‖ ≤ 2 := by
-  have hs : ∀ i, ‖(a - b) i‖ ^ 2 ≤ 1 := fun i => by
+  have hs : ∀ i, ‖(a - b) i‖ ^ 2 ≤ 1 := fun i ↦ by
     rw [PiLp.sub_apply, Real.norm_eq_abs]; exact pow_le_one₀ (abs_nonneg _) (h i)
   rw [EuclideanSpace.norm_eq]
   refine Real.sqrt_le_iff.2 ⟨by norm_num, ?_⟩
@@ -127,14 +127,14 @@ theorem abs_sub_le_one_of_mem {z y : Idx → ℝ} (hy : y ∈ Icc z (z + 1)) (k 
 
 theorem norm_fst_sub_le {z y : Idx → ℝ} (hy : y ∈ Icc z (z + 1)) :
     ‖(phi y).1 - (phi z).1‖ ≤ 2 :=
-  norm_sub_le_two fun i => by simpa [phi_apply] using abs_sub_le_one_of_mem hy (.inl i)
+  norm_sub_le_two fun i ↦ by simpa [phi_apply] using abs_sub_le_one_of_mem hy (.inl i)
 
 theorem norm_snd_sub_le {z y : Idx → ℝ} (hy : y ∈ Icc z (z + 1)) :
     ‖(phi y).2 - (phi z).2‖ ≤ 2 :=
-  norm_sub_le_two fun i => by simpa [phi_apply] using abs_sub_le_one_of_mem hy (.inr i)
+  norm_sub_le_two fun i ↦ by simpa [phi_apply] using abs_sub_le_one_of_mem hy (.inr i)
 
 /-- The coordinates of `(X, V)`. -/
-def coords (X V : Vel 3) : Idx → ℝ := Sum.elim (fun i => X i) (fun i => V i)
+def coords (X V : Vel 3) : Idx → ℝ := Sum.elim (fun i ↦ X i) (fun i ↦ V i)
 
 theorem phi_coords (X V : Vel 3) : phi (coords X V) = (X, V) := by
   refine Prod.ext ?_ ?_ <;> ext i <;> simp [phi_apply, coords]
@@ -149,10 +149,10 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 directions `dirList α β`. -/
 theorem iteratedFDeriv_idxList_get (G : Vel 3 × Vel 3 → F) (α β : Fin 3 → ℕ)
     (x : Vel 3 × Vel 3) :
-    iteratedFDeriv ℝ (idxList α β).length G x (fun j => ed ((idxList α β).get j)) =
-      iteratedFDeriv ℝ (dirList α β).length G x (fun k => (dirList α β).get k) := by
+    iteratedFDeriv ℝ (idxList α β).length G x (fun j ↦ ed ((idxList α β).get j)) =
+      iteratedFDeriv ℝ (dirList α β).length G x (fun k ↦ (dirList α β).get k) := by
   set l := idxList α β
-  have hl : List.ofFn (fun j => ed (l.get j)) = l.map ed := by
+  have hl : List.ofFn (fun j ↦ ed (l.get j)) = l.map ed := by
     conv_rhs => rw [← List.ofFn_get l]
     rw [List.map_ofFn]; rfl
   rw [dirList_eq, ← hl, PDEResLib.iteratedFDeriv_ofFn_get]
@@ -162,19 +162,19 @@ theorem iteratedFDeriv_idxList_get (G : Vel 3 × Vel 3 → F) (α β : Fin 3 →
 `T.equivFin`) followed by those of `s`. -/
 theorem iteratedFDeriv_comp_phi_single {G : Vel 3 × Vel 3 → F} (hG : ContDiff ℝ ∞ G) {k : ℕ}
     (s : Fin k → Idx) (T : Finset Idx) (y : Idx → ℝ) :
-    iteratedFDeriv ℝ T.card (fun y => iteratedFDeriv ℝ k G (phi y) (fun j => ed (s j))) y
-        (fun j => Pi.single (T.equivFin.symm j : Idx) (1 : ℝ)) =
+    iteratedFDeriv ℝ T.card (fun y ↦ iteratedFDeriv ℝ k G (phi y) (fun j ↦ ed (s j))) y
+        (fun j ↦ Pi.single (T.equivFin.symm j : Idx) (1 : ℝ)) =
       iteratedFDeriv ℝ (T.card + k) G (phi y)
-        (fun j => ed (Fin.append (fun j => (T.equivFin.symm j : Idx)) s j)) := by
-  have hu := PDEResLib.contDiff_iteratedFDeriv_apply hG k fun j => ed (s j)
-  have e : (fun y => iteratedFDeriv ℝ k G (phi y) (fun j => ed (s j))) =
-      (fun q => iteratedFDeriv ℝ k G q (fun j => ed (s j))) ∘ phi := rfl
+        (fun j ↦ ed (Fin.append (fun j ↦ (T.equivFin.symm j : Idx)) s j)) := by
+  have hu := PDEResLib.contDiff_iteratedFDeriv_apply hG k fun j ↦ ed (s j)
+  have e : (fun y ↦ iteratedFDeriv ℝ k G (phi y) (fun j ↦ ed (s j))) =
+      (fun q ↦ iteratedFDeriv ℝ k G q (fun j ↦ ed (s j))) ∘ phi := rfl
   rw [e, phi.iteratedFDeriv_comp_right hu y (by exact_mod_cast le_top),
     ContinuousMultilinearMap.compContinuousLinearMap_apply,
     PDEResLib.iteratedFDeriv_iteratedFDeriv_apply (hG.contDiffAt.of_le (mod_cast le_top))]
   congr 1
   funext j
-  refine Fin.addCases (fun j => ?_) (fun j => ?_) j <;> simp [ed]
+  refine Fin.addCases (fun j ↦ ?_) (fun j ↦ ?_) j <;> simp [ed]
 
 end CoordDeriv
 
@@ -190,48 +190,48 @@ derivatives (with any `X`-weight exponent `p`). -/
 theorem iteratedFDeriv_bound (hG : ContDiff ℝ ∞ G)
     (hall : ∀ (k : ℕ) (s : Fin k → Idx) (m : ℕ), ∃ p : ℝ,
       ∫⁻ X, ∫⁻ V, ENNReal.ofReal (bracket X ^ p * bracket V ^ m *
-        iteratedFDeriv ℝ k G (X, V) (fun j => ed (s j)) ^ 2) < ⊤)
+        iteratedFDeriv ℝ k G (X, V) (fun j ↦ ed (s j)) ^ 2) < ⊤)
     {k : ℕ} (s : Fin k → Idx) (X₀ : Vel 3) (r : ℝ) (m : ℕ) :
     ∃ C, ∀ X ∈ Metric.ball X₀ r, ∀ V,
-      bracket V ^ m * |iteratedFDeriv ℝ k G (X, V) (fun j => ed (s j))| ≤ C := by
-  set u := fun q => iteratedFDeriv ℝ k G q (fun j => ed (s j)) with hu_def
+      bracket V ^ m * |iteratedFDeriv ℝ k G (X, V) (fun j ↦ ed (s j))| ≤ C := by
+  set u := fun q ↦ iteratedFDeriv ℝ k G q (fun j ↦ ed (s j)) with hu_def
   have hu : ContDiff ℝ ∞ u := PDEResLib.contDiff_iteratedFDeriv_apply hG k _
-  set v : (Idx → ℝ) → ℝ := fun y => u (phi y) with hv_def
+  set v : (Idx → ℝ) → ℝ := fun y ↦ u (phi y) with hv_def
   have hv : ContDiff ℝ ∞ v := hu.comp phi.contDiff
   -- the mixed derivative `∂_T v` as an iterated derivative of `G`
-  set sT : ∀ T : Finset Idx, Fin (T.card + k) → Idx := fun T =>
-    Fin.append (fun j => (T.equivFin.symm j : Idx)) s
+  set sT : ∀ T : Finset Idx, Fin (T.card + k) → Idx := fun T ↦
+    Fin.append (fun j ↦ (T.equivFin.symm j : Idx)) s
   have hpdS : ∀ (T : Finset Idx) y,
-      iteratedFDeriv ℝ T.card v y (fun j => Pi.single (T.equivFin.symm j : Idx) (1 : ℝ)) =
-        iteratedFDeriv ℝ (T.card + k) G (phi y) (fun j => ed (sT T j)) :=
-    fun T y => iteratedFDeriv_comp_phi_single hG s T y
-  set W : (Idx → ℝ) → ℝ≥0∞ := fun y => ENNReal.ofReal (bracket (phi y).2 ^ m) with hW_def
+      iteratedFDeriv ℝ T.card v y (fun j ↦ Pi.single (T.equivFin.symm j : Idx) (1 : ℝ)) =
+        iteratedFDeriv ℝ (T.card + k) G (phi y) (fun j ↦ ed (sT T j)) :=
+    fun T y ↦ iteratedFDeriv_comp_phi_single hG s T y
+  set W : (Idx → ℝ) → ℝ≥0∞ := fun y ↦ ENNReal.ofReal (bracket (phi y).2 ^ m) with hW_def
   have hWm : Measurable W :=
     ((continuous_bracket.comp (continuous_snd.comp phi.continuous)).pow
       m).measurable.ennreal_ofReal
   -- the integral bound on each cube
   have hT : ∀ T : Finset Idx, ∃ B : ℝ≥0∞, B < ⊤ ∧ ∀ z : Idx → ℝ, (phi z).1 ∈ Metric.ball X₀ r →
       ∫⁻ y in Icc z (z + 1), (W y * ‖iteratedFDeriv ℝ T.card v y
-        (fun j => Pi.single (T.equivFin.symm j : Idx) (1 : ℝ))‖ₑ) ^ 2 ≤ B := by
+        (fun j ↦ Pi.single (T.equivFin.symm j : Idx) (1 : ℝ))‖ₑ) ^ 2 ≤ B := by
     intro T
     obtain ⟨p, hp⟩ := hall (T.card + k) (sT T) (2 * m)
     obtain ⟨c, hc, hcY⟩ := exists_le_bracket_rpow (E := Vel 3) p (‖X₀‖ + r + 2)
-    set D := fun q => iteratedFDeriv ℝ (T.card + k) G q (fun j => ed (sT T j))
-    set F : Vel 3 × Vel 3 → ℝ≥0∞ := fun q =>
+    set D := fun q ↦ iteratedFDeriv ℝ (T.card + k) G q (fun j ↦ ed (sT T j))
+    set F : Vel 3 × Vel 3 → ℝ≥0∞ := fun q ↦
       ENNReal.ofReal (bracket q.1 ^ p * bracket q.2 ^ (2 * m) * D q ^ 2) with hF_def
     have hFm : Measurable F := by
       refine Measurable.ennreal_ofReal (Continuous.measurable ?_)
       have hD : Continuous D := (PDEResLib.contDiff_iteratedFDeriv_apply hG _ _).continuous
-      have h1 : Continuous fun q : Vel 3 × Vel 3 => bracket q.1 ^ p :=
-        (continuous_bracket.comp continuous_fst).rpow_const fun q =>
+      have h1 : Continuous fun q : Vel 3 × Vel 3 ↦ bracket q.1 ^ p :=
+        (continuous_bracket.comp continuous_fst).rpow_const fun q ↦
           Or.inl (bracket_pos _).ne'
       exact (h1.mul ((continuous_bracket.comp continuous_snd).pow _)).mul (hD.pow 2)
     refine ⟨ENNReal.ofReal c⁻¹ * ∫⁻ X, ∫⁻ V, F (X, V),
-      ENNReal.mul_lt_top ENNReal.ofReal_lt_top hp, fun z hz => ?_⟩
+      ENNReal.mul_lt_top ENNReal.ofReal_lt_top hp, fun z hz ↦ ?_⟩
     calc ∫⁻ y in Icc z (z + 1), (W y * ‖iteratedFDeriv ℝ T.card v y
-          (fun j => Pi.single (T.equivFin.symm j : Idx) (1 : ℝ))‖ₑ) ^ 2
+          (fun j ↦ Pi.single (T.equivFin.symm j : Idx) (1 : ℝ))‖ₑ) ^ 2
         ≤ ∫⁻ y in Icc z (z + 1), ENNReal.ofReal c⁻¹ * F (phi y) := by
-          refine setLIntegral_mono' measurableSet_Icc fun y hy => ?_
+          refine setLIntegral_mono' measurableSet_Icc fun y hy ↦ ?_
           have hY : ‖(phi y).1‖ ≤ ‖X₀‖ + r + 2 := by
             have h1 := norm_fst_sub_le hy
             have h2 : ‖(phi z).1 - X₀‖ < r := by rw [← dist_eq_norm]; exact hz
@@ -262,7 +262,7 @@ theorem iteratedFDeriv_bound (hG : ContDiff ℝ ∞ G)
   refine ⟨(ENNReal.ofReal (4 ^ m) * ∑ T : Finset Idx, B T ^ (1 / 2 : ℝ)).toReal, ?_⟩
   intro X hX V
   have hfin : ENNReal.ofReal (4 ^ m) * ∑ T : Finset Idx, B T ^ (1 / 2 : ℝ) ≠ ⊤ :=
-    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.sum_lt_top.2 fun T _ =>
+    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.sum_lt_top.2 fun T _ ↦
       ENNReal.rpow_lt_top_of_nonneg (by norm_num) (hB T).1.ne)).ne
   set z := coords X V
   have hz : phi z = (X, V) := phi_coords X V
@@ -295,14 +295,14 @@ variable {g : Vel 3 → Vel 3 → ℝ} {P : (Fin 3 → ℕ) → (Fin 3 → ℕ) 
 
 /-- The derivative of `g` along a tuple `s` of coordinate directions is the coordinate derivative
 `∂^α_X ∂^β_V g`, with `α`, `β` the multiplicities of the directions in `s` (they commute). -/
-theorem iteratedFDeriv_ed_eq (hg : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => g p.1 p.2))
+theorem iteratedFDeriv_ed_eq (hg : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ g p.1 p.2))
     (hP : ∀ α β X V, P α β X V = iteratedFDeriv ℝ (dirList α β).length
-      (fun p : Vel 3 × Vel 3 => g p.1 p.2) (X, V) (fun k => (dirList α β).get k))
+      (fun p : Vel 3 × Vel 3 ↦ g p.1 p.2) (X, V) (fun k ↦ (dirList α β).get k))
     {k : ℕ} (s : Fin k → Idx) (X V : Vel 3) :
-    iteratedFDeriv ℝ k (fun p : Vel 3 × Vel 3 => g p.1 p.2) (X, V) (fun j => ed (s j)) =
-      P (fun i => (List.ofFn s).count (.inl i)) (fun i => (List.ofFn s).count (.inr i)) X V := by
+    iteratedFDeriv ℝ k (fun p : Vel 3 × Vel 3 ↦ g p.1 p.2) (X, V) (fun j ↦ ed (s j)) =
+      P (fun i ↦ (List.ofFn s).count (.inl i)) (fun i ↦ (List.ofFn s).count (.inr i)) X V := by
   rw [hP, ← PDEResLib.iteratedFDeriv_ofFn_get, dirList_eq]
-  have e : List.ofFn (fun j => ed (s j)) = (List.ofFn s).map ed := by
+  have e : List.ofFn (fun j ↦ ed (s j)) = (List.ofFn s).map ed := by
     rw [List.map_ofFn]; rfl
   rw [e]
   exact PDEResLib.iteratedFDeriv_get_eq_of_perm (hg.contDiffAt.of_le (mod_cast le_top))
@@ -310,70 +310,70 @@ theorem iteratedFDeriv_ed_eq (hg : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => g
 
 /-- The weighted `L²` hypothesis for the sorted derivatives `∂^α_X ∂^β_V` gives it for the
 derivatives along any tuple of coordinate directions (they commute). -/
-theorem weightedL2_all (hg : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => g p.1 p.2))
+theorem weightedL2_all (hg : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ g p.1 p.2))
     (hP : ∀ α β X V, P α β X V = iteratedFDeriv ℝ (dirList α β).length
-      (fun p : Vel 3 × Vel 3 => g p.1 p.2) (X, V) (fun k => (dirList α β).get k))
+      (fun p : Vel 3 × Vel 3 ↦ g p.1 p.2) (X, V) (fun k ↦ (dirList α β).get k))
     (hL2 : ∀ α β (m : ℕ),
       ∫⁻ X, ∫⁻ V, ENNReal.ofReal (bracket X ^ w α * bracket V ^ m * P α β X V ^ 2) < ⊤)
     (k : ℕ) (s : Fin k → Idx) (m : ℕ) :
     ∃ p : ℝ, ∫⁻ X, ∫⁻ V, ENNReal.ofReal (bracket X ^ p * bracket V ^ m *
-      iteratedFDeriv ℝ k (fun p : Vel 3 × Vel 3 => g p.1 p.2) (X, V) (fun j => ed (s j)) ^ 2) <
+      iteratedFDeriv ℝ k (fun p : Vel 3 × Vel 3 ↦ g p.1 p.2) (X, V) (fun j ↦ ed (s j)) ^ 2) <
         ⊤ := by
-  refine ⟨w (fun i => (List.ofFn s).count (.inl i)), ?_⟩
+  refine ⟨w (fun i ↦ (List.ofFn s).count (.inl i)), ?_⟩
   simp_rw [iteratedFDeriv_ed_eq hg hP s]
   exact hL2 _ _ m
 
 /-- **Locally uniform weighted decay** of `∂^α_X ∂^β_V g`: for every `X₀, r, m, α, β`,
 `sup_{|X − X₀| < r, V ∈ ℝ³} ⟨V⟩ᵐ |∂^α_X ∂^β_V g(X, V)| < ∞`. -/
-theorem locUnif_bound (hg : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => g p.1 p.2))
+theorem locUnif_bound (hg : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ g p.1 p.2))
     (hP : ∀ α β X V, P α β X V = iteratedFDeriv ℝ (dirList α β).length
-      (fun p : Vel 3 × Vel 3 => g p.1 p.2) (X, V) (fun k => (dirList α β).get k))
+      (fun p : Vel 3 × Vel 3 ↦ g p.1 p.2) (X, V) (fun k ↦ (dirList α β).get k))
     (hL2 : ∀ α β (m : ℕ),
       ∫⁻ X, ∫⁻ V, ENNReal.ofReal (bracket X ^ w α * bracket V ^ m * P α β X V ^ 2) < ⊤)
     (X₀ : Vel 3) (r : ℝ) (m : ℕ) (α β : Fin 3 → ℕ) :
     ∃ C, ∀ X ∈ Metric.ball X₀ r, ∀ V, bracket V ^ m * |P α β X V| ≤ C := by
   set l := idxList α β
-  obtain ⟨C, hC⟩ := iteratedFDeriv_bound hg (weightedL2_all hg hP hL2) (fun j => l.get j) X₀ r m
-  refine ⟨C, fun X hX V => ?_⟩
+  obtain ⟨C, hC⟩ := iteratedFDeriv_bound hg (weightedL2_all hg hP hL2) (fun j ↦ l.get j) X₀ r m
+  refine ⟨C, fun X hX V ↦ ?_⟩
   have h := hC X hX V
-  have e : iteratedFDeriv ℝ l.length (fun p : Vel 3 × Vel 3 => g p.1 p.2) (X, V)
-      (fun j => ed (l.get j)) = P α β X V := by
+  have e : iteratedFDeriv ℝ l.length (fun p : Vel 3 × Vel 3 ↦ g p.1 p.2) (X, V)
+      (fun j ↦ ed (l.get j)) = P α β X V := by
     rw [hP, iteratedFDeriv_idxList_get]
   rwa [e] at h
 
 /-- **Slice decay**: for every `X`, `sup_V |V|ᵏ |∇ⁿ_V g(X, V)| < ∞`. -/
-theorem slice_decay (hg : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => g p.1 p.2))
+theorem slice_decay (hg : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ g p.1 p.2))
     (hP : ∀ α β X V, P α β X V = iteratedFDeriv ℝ (dirList α β).length
-      (fun p : Vel 3 × Vel 3 => g p.1 p.2) (X, V) (fun k => (dirList α β).get k))
+      (fun p : Vel 3 × Vel 3 ↦ g p.1 p.2) (X, V) (fun k ↦ (dirList α β).get k))
     (hL2 : ∀ α β (m : ℕ),
       ∫⁻ X, ∫⁻ V, ENNReal.ofReal (bracket X ^ w α * bracket V ^ m * P α β X V ^ 2) < ⊤)
     (X : Vel 3) (k n : ℕ) :
     ∃ C, ∀ V, ‖V‖ ^ k * ‖iteratedFDeriv ℝ n (g X) V‖ ≤ C := by
   have hall := weightedL2_all hg hP hL2
-  set G : Vel 3 × Vel 3 → ℝ := fun p => g p.1 p.2 with hG_def
+  set G : Vel 3 × Vel 3 → ℝ := fun p ↦ g p.1 p.2 with hG_def
   have hcoord : ∀ (i : Fin n → Fin 3) (V : Vel 3),
-      iteratedFDeriv ℝ n (g X) V (fun k => EuclideanSpace.single (i k) 1) =
-        iteratedFDeriv ℝ n G (X, V) (fun k => ed (Sum.inr (i k))) := by
+      iteratedFDeriv ℝ n (g X) V (fun k ↦ EuclideanSpace.single (i k) 1) =
+        iteratedFDeriv ℝ n G (X, V) (fun k ↦ ed (Sum.inr (i k))) := by
     intro i V
-    have e : g X = (fun x => G ((X, 0) + x)) ∘ ContinuousLinearMap.inr ℝ (Vel 3) (Vel 3) := by
+    have e : g X = (fun x ↦ G ((X, 0) + x)) ∘ ContinuousLinearMap.inr ℝ (Vel 3) (Vel 3) := by
       funext V; simp [hG_def]
-    have hG' : ContDiff ℝ ∞ (fun x => G ((X, 0) + x)) := hg.comp (contDiff_const.add contDiff_id)
+    have hG' : ContDiff ℝ ∞ (fun x ↦ G ((X, 0) + x)) := hg.comp (contDiff_const.add contDiff_id)
     rw [e, ContinuousLinearMap.iteratedFDeriv_comp_right _ hG' V (by exact_mod_cast le_top),
       iteratedFDeriv_comp_add_left]
     simp [ed_inr, eV]
-  choose C hC using fun i : Fin n → Fin 3 =>
-    iteratedFDeriv_bound hg (hall) (fun k => (Sum.inr (i k) : Idx)) X 1 k
-  refine ⟨∑ i, C i, fun V => ?_⟩
+  choose C hC using fun i : Fin n → Fin 3 ↦
+    iteratedFDeriv_bound hg (hall) (fun k ↦ (Sum.inr (i k) : Idx)) X 1 k
+  refine ⟨∑ i, C i, fun V ↦ ?_⟩
   calc ‖V‖ ^ k * ‖iteratedFDeriv ℝ n (g X) V‖
       ≤ bracket V ^ k * ∑ i : Fin n → Fin 3,
-          ‖iteratedFDeriv ℝ n (g X) V fun k => EuclideanSpace.single (i k) 1‖ :=
+          ‖iteratedFDeriv ℝ n (g X) V fun k ↦ EuclideanSpace.single (i k) 1‖ :=
         mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) (norm_le_bracket V) k)
           (ContinuousMultilinearMap.norm_le_sum_norm_apply_single _) (norm_nonneg _)
           (pow_nonneg (bracket_pos V).le _)
     _ = ∑ i : Fin n → Fin 3,
-          bracket V ^ k * |iteratedFDeriv ℝ n G (X, V) (fun k => ed (Sum.inr (i k)))| := by
+          bracket V ^ k * |iteratedFDeriv ℝ n G (X, V) (fun k ↦ ed (Sum.inr (i k)))| := by
         rw [Finset.mul_sum]; simp_rw [hcoord, Real.norm_eq_abs]
-    _ ≤ ∑ i, C i := Finset.sum_le_sum fun i _ => hC i X (Metric.mem_ball_self one_pos) V
+    _ ≤ ∑ i, C i := Finset.sum_le_sum fun i _ ↦ hC i X (Metric.mem_ball_self one_pos) V
 
 end Main
 

@@ -33,10 +33,10 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [Measurabl
 /-- A bounded measurable real-valued symbol, as a `BoundedSymbol`. -/
 def BoundedSymbol.ofReal (m : V → ℝ) (hm : Measurable m) (B : ℝ) (hB : ∀ x, |m x| ≤ B) :
     BoundedSymbol V where
-  m := fun x => (m x : ℂ)
+  m := fun x ↦ (m x : ℂ)
   measurable := Complex.measurable_ofReal.comp hm
   bound := B
-  norm_le := fun x => by rw [Complex.norm_real, Real.norm_eq_abs]; exact hB x
+  norm_le := fun x ↦ by rw [Complex.norm_real, Real.norm_eq_abs]; exact hB x
 
 omit [NormedAddCommGroup V] [InnerProductSpace ℝ V] [BorelSpace V] in
 @[simp] lemma BoundedSymbol.ofReal_m (m : V → ℝ) (hm : Measurable m) (B : ℝ) (hB : ∀ x, |m x| ≤ B)
@@ -44,9 +44,9 @@ omit [NormedAddCommGroup V] [InnerProductSpace ℝ V] [BorelSpace V] in
 
 /-- The heat symbol `e^{-4π² t |ξ|²}` (`t ≥ 0`), bounded by `1`. -/
 def heatSymbol (t : ℝ) (ht : 0 ≤ t) : BoundedSymbol V :=
-  BoundedSymbol.ofReal (fun ξ => Real.exp (-(4 * π ^ 2 * t) * ‖ξ‖ ^ 2))
+  BoundedSymbol.ofReal (fun ξ ↦ Real.exp (-(4 * π ^ 2 * t) * ‖ξ‖ ^ 2))
     (Real.measurable_exp.comp (measurable_const.mul (measurable_norm.pow_const 2))) 1
-    (fun ξ => by
+    (fun ξ ↦ by
       rw [abs_of_pos (Real.exp_pos _)]
       refine Real.exp_le_one_iff.mpr ?_
       have h1 : 0 ≤ 4 * π ^ 2 * t := by positivity
@@ -65,10 +65,10 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 /-- `|m|² |𝓕g|²` is integrable for a bounded symbol `m` and `g ∈ L²`. -/
 theorem integrable_norm_sq_mul_norm_sq_fourier (s : BoundedSymbol V)
     (g : Lp ℂ 2 (volume : Measure V)) :
-    Integrable fun ξ => ‖s.m ξ‖ ^ 2 * ‖(𝓕 g : Lp ℂ 2 (volume : Measure V)) ξ‖ ^ 2 := by
+    Integrable fun ξ ↦ ‖s.m ξ‖ ^ 2 * ‖(𝓕 g : Lp ℂ 2 (volume : Measure V)) ξ‖ ^ 2 := by
   refine (integrable_norm_sq_fourier g).bdd_mul (c := s.bound ^ 2)
     (s.measurable.norm.pow_const 2).aestronglyMeasurable ?_
-  refine Filter.Eventually.of_forall fun ξ => ?_
+  refine Filter.Eventually.of_forall fun ξ ↦ ?_
   rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
   exact pow_le_pow_left₀ (norm_nonneg _) (s.norm_le ξ) 2
 
@@ -96,7 +96,7 @@ theorem norm_multiplier_le_of_ae_le (s₁ s₂ : BoundedSymbol V) (g : Lp ℂ 2 
 theorem norm_multiplier_le_of_le (s₁ s₂ : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V))
     {K : ℝ} (hK : 0 ≤ K) (h : ∀ ξ, ‖s₁.m ξ‖ ≤ K * ‖s₂.m ξ‖) :
     ‖multiplier s₁ g‖ ≤ K * ‖multiplier s₂ g‖ := by
-  refine norm_multiplier_le_of_ae_le s₁ s₂ g hK (Filter.Eventually.of_forall fun ξ => ?_)
+  refine norm_multiplier_le_of_ae_le s₁ s₂ g hK (Filter.Eventually.of_forall fun ξ ↦ ?_)
   rw [← mul_assoc]
   exact mul_le_mul_of_nonneg_right (h ξ) (norm_nonneg _)
 
@@ -104,14 +104,14 @@ theorem norm_multiplier_le_of_le (s₁ s₂ : BoundedSymbol V) (g : Lp ℂ 2 (vo
 theorem norm_multiplier_le_symbolBound (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :
     ‖multiplier s g‖ ≤ s.bound * ‖g‖ := by
   have hb : 0 ≤ s.bound := (norm_nonneg _).trans (s.norm_le 0)
-  have h := norm_multiplier_le_of_le s BoundedSymbol.one g hb fun ξ => by
+  have h := norm_multiplier_le_of_le s BoundedSymbol.one g hb fun ξ ↦ by
     rw [BoundedSymbol.one_m, norm_one, mul_one]; exact s.norm_le ξ
   rwa [multiplier_one] at h
 
 /-- `𝓕(T_m g) = m · 𝓕g` a.e. -/
 theorem fourier_multiplier_ae_eq (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :
     ((𝓕 (multiplier s g) : Lp ℂ 2 (volume : Measure V)) : V → ℂ) =ᵐ[volume]
-      fun ξ => s.m ξ * (𝓕 g : Lp ℂ 2 (volume : Measure V)) ξ := by
+      fun ξ ↦ s.m ξ * (𝓕 g : Lp ℂ 2 (volume : Measure V)) ξ := by
   rw [multiplier, FourierTransform.fourier_fourierInv_eq]
   exact coeFn_mulL2 s (𝓕 g)
 

@@ -42,8 +42,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 `x ↦ D^k u(x)[w₀, …, w_{k-1}]` is `C^∞` on `O` and harmonic on `O`. -/
 theorem iteratedFDeriv_apply_harmonic {O : Set E} (hO : IsOpen O) {u : E → ℝ}
     (hu : ContDiffOn ℝ 2 u O) (hharm : ∀ x ∈ O, Δ u x = 0) (k : ℕ) (w : Fin k → E) :
-    ContDiffOn ℝ ∞ (fun x => iteratedFDeriv ℝ k u x w) O ∧
-      ∀ x ∈ O, Δ (fun x => iteratedFDeriv ℝ k u x w) x = 0 := by
+    ContDiffOn ℝ ∞ (fun x ↦ iteratedFDeriv ℝ k u x w) O ∧
+      ∀ x ∈ O, Δ (fun x ↦ iteratedFDeriv ℝ k u x w) x = 0 := by
   have hsm := contDiffOn_of_harmonic hO hu hharm
   induction k with
   | zero =>
@@ -52,18 +52,18 @@ theorem iteratedFDeriv_apply_harmonic {O : Set E} (hO : IsOpen O) {u : E → ℝ
   | succ k ih =>
     obtain ⟨hsm', hh⟩ := ih (Fin.tail w)
     have heq : ∀ x ∈ O, iteratedFDeriv ℝ (k + 1) u x w
-        = fderiv ℝ (fun y => iteratedFDeriv ℝ k u y (Fin.tail w)) x (w 0) := by
+        = fderiv ℝ (fun y ↦ iteratedFDeriv ℝ k u y (Fin.tail w)) x (w 0) := by
       intro x hx
       have hdiff : DifferentiableAt ℝ (iteratedFDeriv ℝ k u) x :=
         ((hsm.contDiffAt (hO.mem_nhds hx)).iteratedFDeriv_right (m := 1)
           (by exact_mod_cast le_top)).differentiableAt one_ne_zero
       rw [iteratedFDeriv_succ_apply_left, fderiv_continuousMultilinear_apply_const_apply hdiff]
     have hd : ContDiffOn ℝ ∞
-        (fun x => fderiv ℝ (fun y => iteratedFDeriv ℝ k u y (Fin.tail w)) x (w 0)) O :=
+        (fun x ↦ fderiv ℝ (fun y ↦ iteratedFDeriv ℝ k u y (Fin.tail w)) x (w 0)) O :=
       (hsm'.fderiv_of_isOpen hO (by exact_mod_cast le_top)).clm_apply contDiffOn_const
-    refine ⟨hd.congr heq, fun x hx => ?_⟩
-    have hev : (fun x => iteratedFDeriv ℝ (k + 1) u x w)
-        =ᶠ[𝓝 x] fun x => fderiv ℝ (fun y => iteratedFDeriv ℝ k u y (Fin.tail w)) x (w 0) := by
+    refine ⟨hd.congr heq, fun x hx ↦ ?_⟩
+    have hev : (fun x ↦ iteratedFDeriv ℝ (k + 1) u x w)
+        =ᶠ[𝓝 x] fun x ↦ fderiv ℝ (fun y ↦ iteratedFDeriv ℝ k u y (Fin.tail w)) x (w 0) := by
       filter_upwards [hO.mem_nhds hx] with y hy using heq y hy
     rw [(laplacian_congr_nhds hev).eq_of_nhds]
     exact laplacian_fderiv_eq_zero hO (hsm'.of_le (WithTop.coe_le_coe.mpr le_top)) hh (w 0) x hx
@@ -78,13 +78,13 @@ theorem norm_iteratedFDeriv_succ_le {O : Set E} (hO : IsOpen O) {u : E → ℝ}
     ‖iteratedFDeriv ℝ (k + 1) u a‖ ≤ (finrank ℝ E / δ) * N := by
   have hN0 : 0 ≤ N := (norm_nonneg _).trans (hN a (mem_closedBall_self hδ.le))
   have haO : a ∈ O := hball (mem_closedBall_self hδ.le)
-  refine ContinuousMultilinearMap.opNorm_le_bound (by positivity) fun w => ?_
+  refine ContinuousMultilinearMap.opNorm_le_bound (by positivity) fun w ↦ ?_
   obtain ⟨hsm, hh⟩ := iteratedFDeriv_apply_harmonic hO hu hharm k (Fin.tail w)
   have hdiff : DifferentiableAt ℝ (iteratedFDeriv ℝ k u) a :=
     (((contDiffOn_of_harmonic hO hu hharm).contDiffAt (hO.mem_nhds haO)).iteratedFDeriv_right
       (m := 1) (by exact_mod_cast le_top)).differentiableAt one_ne_zero
   have hrepr : iteratedFDeriv ℝ (k + 1) u a w
-      = fderiv ℝ (fun y => iteratedFDeriv ℝ k u y (Fin.tail w)) a (w 0) := by
+      = fderiv ℝ (fun y ↦ iteratedFDeriv ℝ k u y (Fin.tail w)) a (w 0) := by
     rw [iteratedFDeriv_succ_apply_left, fderiv_continuousMultilinear_apply_const_apply hdiff]
   have hM : ∀ y ∈ closedBall a δ,
       |iteratedFDeriv ℝ k u y (Fin.tail w)| ≤ N * ∏ i : Fin k, ‖Fin.tail w i‖ := by
@@ -117,10 +117,10 @@ theorem norm_iteratedFDeriv_le_pow {O : Set E} (hO : IsOpen O) {u : E → ℝ}
     have hsub : closedBall a δ ⊆ closedBall a ((k + 1 : ℕ) * δ) :=
       closedBall_subset_closedBall (by push_cast; nlinarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)])
     refine (norm_iteratedFDeriv_succ_le hO hu hharm hδ (hsub.trans hball) (k := k)
-      (N := (finrank ℝ E / δ) ^ k * M) fun y hy => ?_).trans (le_of_eq (by ring))
+      (N := (finrank ℝ E / δ) ^ k * M) fun y hy ↦ ?_).trans (le_of_eq (by ring))
     have hsub' : closedBall y (k * δ) ⊆ closedBall a ((k + 1 : ℕ) * δ) :=
       closedBall_subset_closedBall' (by push_cast; linarith [mem_closedBall.mp hy])
-    exact ih y hδ (hsub'.trans hball) fun z hz => hM z (hsub' hz)
+    exact ih y hδ (hsub'.trans hball) fun z hz ↦ hM z (hsub' hz)
 
 /-- **Cauchy estimates with factorials**: for `u ∈ C²(O)` harmonic on the open set `O ⊇ B̄(a, L)`
 with `|u| ≤ M` on `B̄(a, L)`, `‖D^k u(a)‖ ≤ (2en/L)^k k! M` for every `k`. -/
@@ -140,7 +140,7 @@ theorem norm_iteratedFDeriv_le_factorial {O : Set E} (hO : IsOpen O) {u : E → 
   have hsub : closedBall a (k * (L / (2 * k))) ⊆ closedBall a L :=
     closedBall_subset_closedBall (by rw [hkδ]; linarith)
   have h1 := norm_iteratedFDeriv_le_pow hO hu hharm k a hδpos (hsub.trans hball)
-    fun y hy => hM y (hsub hy)
+    fun y hy ↦ hM y (hsub hy)
   have hkk : (k : ℝ) ^ k ≤ Real.exp 1 ^ k * k ! := by
     have := Real.pow_div_factorial_le_exp (k : ℝ) hkpos.le k
     rw [div_le_iff₀ (by positivity : (0 : ℝ) < k !)] at this
@@ -169,14 +169,14 @@ theorem analyticAt_of_harmonic {O : Set E} (hO : IsOpen O) {u : E → ℝ} (hu :
     ball_subset_closedBall.trans ((closedBall_subset_closedBall (by linarith)).trans hball)
   refine RealAnalytic.analyticAt_of_iteratedFDeriv_le hR2
     ((contDiffOn_of_harmonic hO hu hharm).mono hB) (C := M)
-    (K := 2 * Real.exp 1 * (finrank ℝ E + 1) / (R / 2)) (by positivity) fun k x hx => ?_
+    (K := 2 * Real.exp 1 * (finrank ℝ E + 1) / (R / 2)) (by positivity) fun k x hx ↦ ?_
   have hsub : closedBall x (R / 2) ⊆ closedBall x₀ R :=
     closedBall_subset_closedBall' (by linarith [mem_ball.mp hx])
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM x₀ (mem_closedBall_self hR.le))
   calc ‖iteratedFDeriv ℝ k u x‖
       ≤ (2 * Real.exp 1 * finrank ℝ E / (R / 2)) ^ k * k ! * M :=
         norm_iteratedFDeriv_le_factorial hO hu hharm hR2 (hsub.trans hball)
-          (fun y hy => by rw [← Real.norm_eq_abs]; exact hM y (hsub hy)) k
+          (fun y hy ↦ by rw [← Real.norm_eq_abs]; exact hM y (hsub hy)) k
     _ ≤ (2 * Real.exp 1 * (finrank ℝ E + 1) / (R / 2)) ^ k * k ! * M := by
         gcongr; linarith
     _ = M * (2 * Real.exp 1 * (finrank ℝ E + 1) / (R / 2)) ^ k * k ! := by ring
@@ -184,6 +184,6 @@ theorem analyticAt_of_harmonic {O : Set E} (hO : IsOpen O) {u : E → ℝ} (hu :
 /-- **Harmonic functions are real analytic** on open subsets of `E`. -/
 theorem analyticOnNhd_of_harmonic {O : Set E} (hO : IsOpen O) {u : E → ℝ}
     (hu : ContDiffOn ℝ 2 u O) (hharm : ∀ x ∈ O, Δ u x = 0) : AnalyticOnNhd ℝ u O :=
-  fun _ hx => analyticAt_of_harmonic hO hu hharm hx
+  fun _ hx ↦ analyticAt_of_harmonic hO hu hharm hx
 
 end PDEResLib.Laplace

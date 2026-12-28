@@ -72,20 +72,20 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
   have hq0 : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
   have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
   rcases (Ω : Set E).eq_empty_or_nonempty with hΩe | ⟨c, hc⟩
-  · refine (Set.Subsingleton.finite fun u _ v _ => Lp.ext
-      (ae_restrict_of_forall_mem hΩm fun x hx => ?_)).totallyBounded
+  · refine (Set.Subsingleton.finite fun u _ v _ ↦ Lp.ext
+      (ae_restrict_of_forall_mem hΩm fun x hx ↦ ?_)).totallyBounded
     rw [hΩe] at hx
     exact hx.elim
   obtain ⟨R, hR⟩ : ∃ R, ∀ x ∈ (Ω : Set E), ‖x - c‖ ≤ R := by
     obtain ⟨R, hR⟩ := hΩb.subset_closedBall c
-    exact ⟨R, fun x hx => by simpa [dist_eq_norm] using hR hx⟩
+    exact ⟨R, fun x hx ↦ by simpa [dist_eq_norm] using hR hx⟩
   have hR0 : 0 ≤ R := by simpa using hR c hc
   set n := finrank ℝ E
   set B : ℝ := ((2 : ℝ) ^ n) ^ (1 / p.toReal)
   have hB0 : 0 ≤ B := by positivity
   have hcint : c ∈ interior (Ω : Set E) := by rwa [Ω.isOpen.interior_eq]
   have hcl : IsCompact (closure (Ω : Set E)) := hΩb.isCompact_closure
-  refine totallyBounded_of_forall_exists_dist_lt fun ε hε => ?_
+  refine totallyBounded_of_forall_exists_dist_lt fun ε hε ↦ ?_
   -- the dilation ratio `a = 1 - η`
   set η : ℝ := min (1 / 2) (ε / (4 * (R * B * |M| + 1)))
   have hη0 : 0 < η := lt_min (by norm_num) (by positivity)
@@ -94,7 +94,7 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
   have ha0 : 0 < a := by simp only [a]; linarith
   have ha1 : a < 1 := by simp only [a]; linarith
   have ha2 : 1 / 2 ≤ a := by simp only [a]; linarith
-  set T : E → E := fun x => c + a • (x - c)
+  set T : E → E := fun x ↦ c + a • (x - c)
   have hTc : Continuous T :=
     continuous_const.add (continuous_const.smul (continuous_id.sub continuous_const))
   -- the constant of the change of variables under `T`
@@ -129,7 +129,7 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
                 mul_le_mul_of_nonneg_left (by linarith) (by positivity)
             _ = ε / 4 := by field_simp
   -- `T` maps a neighbourhood `K` of `closure Ω` into `Ω`
-  have hTcl : ∀ y ∈ closure (Ω : Set E), T y ∈ (Ω : Set E) := fun y hy => by
+  have hTcl : ∀ y ∈ closure (Ω : Set E), T y ∈ (Ω : Set E) := fun y hy ↦ by
     have h := hΩc.add_smul_sub_mem_interior' hy hcint (t := 1 - a) ⟨by linarith, by linarith⟩
     rw [Ω.isOpen.interior_eq] at h
     convert h using 1
@@ -150,18 +150,18 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
   obtain ⟨δ₀, hδ₀, hTKδ⟩ := hTK.exists_subset_shrinkOpens hTKΩ
   set U := T ⁻¹' (shrinkOpens Ω δ₀ : Set E)
   have hU : IsOpen U := (shrinkOpens Ω δ₀).isOpen.preimage hTc
-  have hKU : K ⊆ U := fun x hx => hTKδ ⟨x, hx, rfl⟩
+  have hKU : K ⊆ U := fun x hx ↦ hTKδ ⟨x, hx, rfl⟩
   have hT := totallyBounded_setOf_contDiffOn (μ := μ) (F := F) hp hΩb hΩm hU hr₀ hKU
     (B * (|M| + 1))
   refine ⟨_, hT, ?_⟩
   rintro u ⟨f, hf, hfM, hDfM, hu⟩
   -- mollify `f` and pick a scale `j`
-  set φ : ℕ → ContDiffBump (0 : E) := fun n => bumpOfRadius E (1 / ((n : ℝ) + 1))
-  have hφ : Tendsto (fun n => (φ n).rOut) atTop (𝓝 0) :=
+  set φ : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / ((n : ℝ) + 1))
+  have hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0) :=
     (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
       ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ => Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
-  set ψ : ℕ → E → F := fun j => (φ j).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f
+        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+  set ψ : ℕ → E → F := fun j ↦ (φ j).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f
   have hloc : LocallyIntegrableOn f Ω μ := locallyIntegrableOn_of_memLp_restrict hf.memLp hp1
   have hα := tendsto_eLpNorm_restrict_normed_convolution_sub (μ := μ) hTK hTKΩ hφ hp1 hp
     hf.memLp
@@ -177,14 +177,14 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
     ((contDiffOn_normed_convolution (φ j) hloc).of_le
       (by exact_mod_cast le_top)).mono (shrinkOpens_anti hjδ')
   -- the approximant `χ = ψ j ∘ T`, smooth on `U ⊇ K`
-  set χ : E → F := fun x => ψ j (T x)
+  set χ : E → F := fun x ↦ ψ j (T x)
   have hTsmooth : ContDiff ℝ 1 T :=
     contDiff_const.add (contDiff_const.smul (contDiff_id.sub contDiff_const))
-  have hχ : ContDiffOn ℝ 1 χ U := hψs.comp hTsmooth.contDiffOn fun x hx => hx
+  have hχ : ContDiffOn ℝ 1 χ U := hψs.comp hTsmooth.contDiffOn fun x hx ↦ hx
   have hψTK : ContinuousOn (ψ j) TK := hψs.continuousOn.mono hTKδ
   have hfTK : AEStronglyMeasurable f (μ.restrict TK) :=
     hf.aestronglyMeasurable.mono_measure (Measure.restrict_mono hTKΩ le_rfl)
-  have hMaps : ∀ x ∈ K, c + a • (x - c) ∈ TK := fun x hx => ⟨x, hx, rfl⟩
+  have hMaps : ∀ x ∈ K, c + a • (x - c) ∈ TK := fun x hx ↦ ⟨x, hx, rfl⟩
   have hM1 : ENNReal.ofReal B * (ENNReal.ofReal 1 + ENNReal.ofReal M) ≤
       ENNReal.ofReal (B * (|M| + 1)) :=
     calc ENNReal.ofReal B * (ENNReal.ofReal 1 + ENNReal.ofReal M)
@@ -195,7 +195,7 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
             add_comm (1 : ℝ)]
   have hχKm : AEStronglyMeasurable χ (μ.restrict K) :=
     (hχ.continuousOn.mono hKU).aestronglyMeasurable hKm
-  have hχpull : AEStronglyMeasurable (fun x => ψ j (c + a • (x - c))) (μ.restrict K) := hχKm
+  have hχpull : AEStronglyMeasurable (fun x ↦ ψ j (c + a • (x - c))) (μ.restrict K) := hχKm
   have hψTKm := hψTK.aestronglyMeasurable (μ := μ) hTKm
   have hχK : eLpNorm χ p (μ.restrict K) ≤ ENNReal.ofReal (B * (|M| + 1)) := by
     calc eLpNorm χ p (μ.restrict K) ≤ cT * eLpNorm (ψ j) p (μ.restrict TK) :=
@@ -222,14 +222,14 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
   have hDψ : ContinuousOn (fderiv ℝ (ψ j)) (shrinkOpens Ω δ₀) :=
     hψs.continuousOn_fderiv_of_isOpen (shrinkOpens Ω δ₀).isOpen le_rfl
   have hDψTKm := (hDψ.mono hTKδ).aestronglyMeasurable (μ := μ) hTKm
-  have hDψTm : AEStronglyMeasurable (fun x => fderiv ℝ (ψ j) (T x)) (μ.restrict K) :=
-    ((hDψ.comp hTc.continuousOn (fun _ hx => hx)).mono hKU).aestronglyMeasurable hKm
-  have hDψpull : AEStronglyMeasurable (fun x => fderiv ℝ (ψ j) (c + a • (x - c)))
+  have hDψTm : AEStronglyMeasurable (fun x ↦ fderiv ℝ (ψ j) (T x)) (μ.restrict K) :=
+    ((hDψ.comp hTc.continuousOn (fun _ hx ↦ hx)).mono hKU).aestronglyMeasurable hKm
+  have hDψpull : AEStronglyMeasurable (fun x ↦ fderiv ℝ (ψ j) (c + a • (x - c)))
       (μ.restrict K) := hDψTm
   have hDχm := ((hχ.continuousOn_fderiv_of_isOpen hU le_rfl).mono hKU).aestronglyMeasurable
     (μ := μ) hKm
   have hD1 : ContinuousOn (iteratedFDeriv ℝ 1 (ψ j)) TK := by
-    have h1 : iteratedFDeriv ℝ 1 (ψ j) = fun x =>
+    have h1 : iteratedFDeriv ℝ 1 (ψ j) = fun x ↦
         (continuousMultilinearCurryFin1 ℝ E F).symm (fderiv ℝ (ψ j) x) := by
       ext x m
       simp
@@ -238,8 +238,8 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
       hDψ).mono hTKδ
   have hDχK : eLpNorm (fderiv ℝ χ) p (μ.restrict K) ≤ ENNReal.ofReal (B * (|M| + 1)) := by
     calc eLpNorm (fderiv ℝ χ) p (μ.restrict K)
-        ≤ eLpNorm (fun x => fderiv ℝ (ψ j) (T x)) p (μ.restrict K) := by
-          refine eLpNorm_mono_ae hDχm (ae_restrict_of_forall_mem hKm fun x hx => ?_)
+        ≤ eLpNorm (fun x ↦ fderiv ℝ (ψ j) (T x)) p (μ.restrict K) := by
+          refine eLpNorm_mono_ae hDχm (ae_restrict_of_forall_mem hKm fun x hx ↦ ?_)
           rw [hderiv x (hKU hx), norm_smul, Real.norm_of_nonneg ha0.le]
           exact mul_le_of_le_one_left (norm_nonneg _) ha1.le
       _ ≤ cT * eLpNorm (fderiv ℝ (ψ j)) p (μ.restrict TK) :=
@@ -250,7 +250,7 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
       _ = cT * eLpNorm (iteratedFDeriv ℝ 1 (ψ j)) p (μ.restrict TK) := by
           congr 1
           exact eLpNorm_congr_norm_ae hDψTKm (hD1.aestronglyMeasurable hTKm)
-            (Eventually.of_forall fun x =>
+            (Eventually.of_forall fun x ↦
             (norm_iteratedFDeriv_one _).symm)
       _ ≤ ENNReal.ofReal B * (ENNReal.ofReal 1 + ENNReal.ofReal M) := by
           gcongr
@@ -266,31 +266,31 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
     (memLp_iff_eLpNorm_of_ne_zero hp0).2 <| ((eLpNorm_mono_measure _ (Measure.restrict_mono hΩK le_rfl)).trans hχK).trans_lt
       ENNReal.ofReal_lt_top
   refine ⟨hχmem.toLp χ, ⟨χ, hχ, hχK, hDχK, hχmem.coeFn_toLp⟩, ?_⟩
-  have hfT : AEStronglyMeasurable (fun x => f (T x)) (μ.restrict Ω) :=
+  have hfT : AEStronglyMeasurable (fun x ↦ f (T x)) (μ.restrict Ω) :=
     AEStronglyMeasurable.comp_homothety Ω.isOpen.measurableSet hf.aestronglyMeasurable c ha0.ne'
-      fun x hx => hTKΩ ⟨x, hΩK hx, rfl⟩
+      fun x hx ↦ hTKΩ ⟨x, hΩK hx, rfl⟩
   have hae : ⇑u - ⇑(hχmem.toLp χ) =ᵐ[μ.restrict Ω]
-      (fun x => f x - f (T x)) + fun x => f (T x) - χ x := by
+      (fun x ↦ f x - f (T x)) + fun x ↦ f (T x) - χ x := by
     filter_upwards [hu, hχmem.coeFn_toLp] with x h1 h2
     simp only [Pi.sub_apply, Pi.add_apply, h1, h2]
     abel
   have hdil := hf.eLpNorm_sub_comp_homothety_le hp1 hp hΩc hc hR ha0 ha1.le
   rw [hcT'] at hdil
-  have h2 : eLpNorm (fun x => f (T x) - χ x) p (μ.restrict Ω) ≤
+  have h2 : eLpNorm (fun x ↦ f (T x) - χ x) p (μ.restrict Ω) ≤
       ENNReal.ofReal B * ENNReal.ofReal ε' := by
-    calc eLpNorm (fun x => f (T x) - χ x) p (μ.restrict Ω)
+    calc eLpNorm (fun x ↦ f (T x) - χ x) p (μ.restrict Ω)
         ≤ cT * eLpNorm (f - ψ j) p (μ.restrict TK) := by
-          have hm : AEStronglyMeasurable (fun x => (f - ψ j) (c + a • (x - c)))
+          have hm : AEStronglyMeasurable (fun x ↦ (f - ψ j) (c + a • (x - c)))
               (μ.restrict Ω) := hfT.sub hχΩm
           have hcomp := eLpNorm_comp_homothety_le (μ := μ) c ha0.ne' hp0 hp hΩm hTKm
-            (fun x hx => ⟨x, hΩK hx, rfl⟩) (g := f - ψ j)
+            (fun x hx ↦ ⟨x, hΩK hx, rfl⟩) (g := f - ψ j)
             ((hf.aestronglyMeasurable.mono_measure (Measure.restrict_mono hTKΩ le_rfl)).sub hψTKm)
           exact hcomp
       _ ≤ ENNReal.ofReal B * ENNReal.ofReal ε' := by
           gcongr
           rw [eLpNorm_sub_comm]
           exact hjα
-  have htot : eLpNorm ((fun x => f x - f (T x)) + fun x => f (T x) - χ x) p (μ.restrict Ω) ≤
+  have htot : eLpNorm ((fun x ↦ f x - f (T x)) + fun x ↦ f (T x) - χ x) p (μ.restrict Ω) ≤
       ENNReal.ofReal (ε / 4) + ENNReal.ofReal B * ENNReal.ofReal ε' :=
     (eLpNorm_add_le hp1).trans
       (add_le_add (hdil.trans (hsmall _ hDfM)) h2)
@@ -299,7 +299,7 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
     calc B * ε' ≤ B * (ε / (4 * (B + 1))) := mul_le_mul_of_nonneg_left (min_le_right _ _) hB0
       _ ≤ (B + 1) * (ε / (4 * (B + 1))) := by gcongr; linarith
       _ = ε / 4 := by field_simp
-  calc (eLpNorm ((fun x => f x - f (T x)) + fun x => f (T x) - χ x) p (μ.restrict Ω)).toReal
+  calc (eLpNorm ((fun x ↦ f x - f (T x)) + fun x ↦ f (T x) - χ x) p (μ.restrict Ω)).toReal
       ≤ (ENNReal.ofReal (ε / 4) + ENNReal.ofReal B * ENNReal.ofReal ε').toReal :=
         ENNReal.toReal_mono (by finiteness) htot
     _ = ε / 4 + B * ε' := by
@@ -317,10 +317,10 @@ theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_convex (hp : p ≠ ∞)
     (hfM : ∀ n, eLpNorm (f n) p (μ.restrict Ω) ≤ ENNReal.ofReal M)
     (hDfM : ∀ n, eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω) ≤ ENNReal.ofReal M) :
     ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p (μ.restrict Ω) ∧
-      Tendsto (fun n => eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) :=
+      Tendsto (fun n ↦ eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) :=
   exists_subseq_tendsto_eLpNorm_of_totallyBounded
     (totallyBounded_setOf_memWkp_of_convex (μ := μ) (F := F) hp hΩc hΩb M)
-    (fun n => (hf n).memLp) fun n => ⟨f n, hf n, hfM n, hDfM n, (hf n).memLp.coeFn_toLp⟩
+    (fun n ↦ (hf n).memLp) fun n ↦ ⟨f n, hf n, hfM n, hDfM n, (hf n).memLp.coeFn_toLp⟩
 
 end Unbundled
 
@@ -347,7 +347,7 @@ theorem WkpSpace.toLp_mem_setOf_memWkp {R : ℝ} {u : WkpSpace μ Ω p 1 F} (hu 
         ≤ ‖WkpSpace.derivLp 1 le_rfl u‖ₑ := by
           rw [WkpSpace.enorm_derivLp]
           exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
-            fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+            fun x ↦ FrobeniusMultilinear.norm_le_norm_toFrobenius _
       _ ≤ ENNReal.ofReal R := by
           rw [← ofReal_norm]
           exact ENNReal.ofReal_le_ofReal ((WkpSpace.norm_derivLp_le 1 le_rfl u).trans hu)
@@ -376,9 +376,9 @@ theorem WkpSpace.exists_subseq_tendsto_toLp_of_totallyBounded
       v =ᵐ[μ.restrict Ω] f})
     (u : ℕ → WkpSpace μ Ω p 1 F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) :
     ∃ (φ : ℕ → ℕ) (a : Lp F p (μ.restrict Ω)), StrictMono φ ∧
-      Tendsto (fun n => (u (φ n)).toLp) atTop (𝓝 a) := by
+      Tendsto (fun n ↦ (u (φ n)).toLp) atTop (𝓝 a) := by
   obtain ⟨a, -, φ, hφ, hlim⟩ := ((hT C).closure.isCompact_of_isClosed isClosed_closure
-    ).tendsto_subseq fun n => subset_closure (WkpSpace.toLp_mem_setOf_memWkp (hC n))
+    ).tendsto_subseq fun n ↦ subset_closure (WkpSpace.toLp_mem_setOf_memWkp (hC n))
   exact ⟨φ, a, hφ, hlim⟩
 
 /-- **Weak convergence in `Lᵖ` of a bounded sequence of `W^{1,p}` is strong** under the total
@@ -390,10 +390,10 @@ theorem WkpSpace.tendsto_toLp_of_forall_dual_of_totallyBounded
       v =ᵐ[μ.restrict Ω] f})
     (u : ℕ → WkpSpace μ Ω p 1 F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) (a : Lp F p (μ.restrict Ω))
     (hweak : ∀ ℓ : StrongDual ℝ (Lp F p (μ.restrict Ω)),
-      Tendsto (fun n => ℓ (u n).toLp) atTop (𝓝 (ℓ a))) :
-    Tendsto (fun n => (u n).toLp) atTop (𝓝 a) :=
+      Tendsto (fun n ↦ ℓ (u n).toLp) atTop (𝓝 (ℓ a))) :
+    Tendsto (fun n ↦ (u n).toLp) atTop (𝓝 a) :=
   tendsto_of_totallyBounded_of_forall_dual (hT C)
-    (fun n => WkpSpace.toLp_mem_setOf_memWkp (hC n)) hweak
+    (fun n ↦ WkpSpace.toLp_mem_setOf_memWkp (hC n)) hweak
 
 end BundledReduction
 
@@ -420,7 +420,7 @@ theorem WkpSpace.exists_subseq_tendsto_toLp_of_convex (hp : p ≠ ∞)
     (hΩc : Convex ℝ (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E))
     (u : ℕ → WkpSpace μ Ω p 1 F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) :
     ∃ (φ : ℕ → ℕ) (a : Lp F p (μ.restrict Ω)), StrictMono φ ∧
-      Tendsto (fun n => (u (φ n)).toLp) atTop (𝓝 a) :=
+      Tendsto (fun n ↦ (u (φ n)).toLp) atTop (𝓝 a) :=
   WkpSpace.exists_subseq_tendsto_toLp_of_totallyBounded
     (totallyBounded_setOf_memWkp_of_convex hp hΩc hΩb) u hC
 
@@ -437,8 +437,8 @@ theorem WkpSpace.tendsto_toLp_of_convex_of_forall_dual (hp : p ≠ ∞)
     (hΩc : Convex ℝ (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E))
     (u : ℕ → WkpSpace μ Ω p 1 F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) (a : Lp F p (μ.restrict Ω))
     (hweak : ∀ ℓ : StrongDual ℝ (Lp F p (μ.restrict Ω)),
-      Tendsto (fun n => ℓ (u n).toLp) atTop (𝓝 (ℓ a))) :
-    Tendsto (fun n => (u n).toLp) atTop (𝓝 a) :=
+      Tendsto (fun n ↦ ℓ (u n).toLp) atTop (𝓝 (ℓ a))) :
+    Tendsto (fun n ↦ (u n).toLp) atTop (𝓝 a) :=
   WkpSpace.tendsto_toLp_of_forall_dual_of_totallyBounded
     (totallyBounded_setOf_memWkp_of_convex hp hΩc hΩb) u hC a hweak
 
@@ -462,11 +462,11 @@ theorem WkpSpace.tendsto_toLp_of_inner_of_totallyBounded
       v =ᵐ[μ.restrict Ω] f})
     (u : ℕ → WkpSpace μ Ω 2 1 F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) (a : Lp F 2 (μ.restrict Ω))
     (hweak : ∀ g : Lp F 2 (μ.restrict Ω),
-      Tendsto (fun n => inner ℝ (u n).toLp g) atTop (𝓝 (inner ℝ a g))) :
-    Tendsto (fun n => (u n).toLp) atTop (𝓝 a) := by
-  refine WkpSpace.tendsto_toLp_of_forall_dual_of_totallyBounded hT u hC a fun ℓ => ?_
+      Tendsto (fun n ↦ inner ℝ (u n).toLp g) atTop (𝓝 (inner ℝ a g))) :
+    Tendsto (fun n ↦ (u n).toLp) atTop (𝓝 a) := by
+  refine WkpSpace.tendsto_toLp_of_forall_dual_of_totallyBounded hT u hC a fun ℓ ↦ ?_
   set g := (InnerProductSpace.toDual ℝ (Lp F 2 (μ.restrict Ω))).symm ℓ
-  have h : ∀ v, ℓ v = inner ℝ v g := fun v => by
+  have h : ∀ v, ℓ v = inner ℝ v g := fun v ↦ by
     rw [real_inner_comm, InnerProductSpace.toDual_symm_apply]
   simp_rw [h]
   exact hweak g
@@ -487,8 +487,8 @@ theorem WkpSpace.tendsto_toLp_of_convex_of_inner (hΩc : Convex ℝ (Ω : Set E)
     (hΩb : Bornology.IsBounded (Ω : Set E)) (u : ℕ → WkpSpace μ Ω 2 1 F) {C : ℝ}
     (hC : ∀ n, ‖u n‖ ≤ C) (a : Lp F 2 (μ.restrict Ω))
     (hweak : ∀ g : Lp F 2 (μ.restrict Ω),
-      Tendsto (fun n => inner ℝ (u n).toLp g) atTop (𝓝 (inner ℝ a g))) :
-    Tendsto (fun n => (u n).toLp) atTop (𝓝 a) :=
+      Tendsto (fun n ↦ inner ℝ (u n).toLp g) atTop (𝓝 (inner ℝ a g))) :
+    Tendsto (fun n ↦ (u n).toLp) atTop (𝓝 a) :=
   WkpSpace.tendsto_toLp_of_inner_of_totallyBounded
     (totallyBounded_setOf_memWkp_of_convex ENNReal.ofNat_ne_top hΩc hΩb) u hC a hweak
 

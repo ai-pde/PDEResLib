@@ -53,7 +53,7 @@ against each spatial Fourier mode and Schwartz velocity tests. With `g = 0` it i
 `IsWeakPeriodicStationaryTransport f g₀`. -/
 def IsWeakPeriodicStationaryDivSourceTransport (f g₀ : L²ₓᵥ) (g : Fin d → L²ₓᵥ) : Prop :=
   ∀ k, IsStationaryDivSourceTransportMode (torusWaveVector k)
-    (torusVelocityMode f k) (torusVelocityMode g₀ k) fun j => torusVelocityMode (g j) k
+    (torusVelocityMode f k) (torusVelocityMode g₀ k) fun j ↦ torusVelocityMode (g j) k
 
 /-- An `L²` source is the case `g = 0` of a divergence source. -/
 theorem IsWeakPeriodicStationaryTransport.isWeakPeriodicStationaryDivSourceTransport
@@ -64,9 +64,9 @@ theorem IsWeakPeriodicStationaryTransport.isWeakPeriodicStationaryDivSourceTrans
     have h := tsum_enorm_sq_torusVelocityMode (0 : L²ₓᵥ)
     rw [enorm_zero, zero_pow two_ne_zero, ENNReal.tsum_eq_zero] at h
     simpa using h k
-  have hz : (fun j => torusVelocityMode ((0 : Fin d → L²ₓᵥ) j) k) = 0 := funext fun _ => h0
+  have hz : (fun j ↦ torusVelocityMode ((0 : Fin d → L²ₓᵥ) j) k) = 0 := funext fun _ ↦ h0
   change IsStationaryDivSourceTransportMode _ _ _
-    (fun j => torusVelocityMode ((0 : Fin d → L²ₓᵥ) j) k)
+    (fun j ↦ torusVelocityMode ((0 : Fin d → L²ₓᵥ) j) k)
   rw [hz]
   exact (h k).isWeakDivSourceTransportMode
 
@@ -114,8 +114,8 @@ theorem periodicSpatialEnergy_le_of_weakStationaryDivSourceTransport_scale
         (b : ℝ≥0∞) ^ 2 * ‖g₀‖ₑ ^ 2 + (b : ℝ≥0∞) ^ 4 * ∑ j, ‖g j‖ₑ ^ 2) := by
   have hmode := ENNReal.tsum_le_tsum (modeEnergy_le_of_weakStationaryDivSourceTransport hs hfg hb)
   have hsum : ∑' k, ∑ j, ‖torusVelocityMode (g j) k‖ₑ ^ 2 = ∑ j, ‖g j‖ₑ ^ 2 := by
-    rw [Summable.tsum_finsetSum fun _ _ => ENNReal.summable]
-    exact Finset.sum_congr rfl fun j _ => tsum_enorm_sq_torusVelocityMode (g j)
+    rw [Summable.tsum_finsetSum fun _ _ ↦ ENNReal.summable]
+    exact Finset.sum_congr rfl fun j _ ↦ tsum_enorm_sq_torusVelocityMode (g j)
   rw [ENNReal.tsum_mul_left, ENNReal.tsum_add, ENNReal.tsum_add, ENNReal.tsum_mul_left,
     ENNReal.tsum_mul_left, ENNReal.tsum_mul_left, hsum, tsum_enorm_sq_torusVelocityMode] at hmode
   unfold periodicSpatialEnergy periodicVelocityEnergy
@@ -149,8 +149,8 @@ theorem periodicSpatialEnergy_le_of_weakStationaryDivSourceTransport
           (∑ j, ‖g j‖ₑ ^ 2 : ℝ≥0∞) ^ (s / (2 + s))) := by
   have h := le_frequencyEnergy_interpolate_two_sources hs (by norm_num : (9216 : ℝ≥0∞) ≠ ⊤) hf
     (ENNReal.pow_ne_top (by simp))
-    (ENNReal.sum_ne_top.mpr fun j _ => ENNReal.pow_ne_top (by simp))
-    fun b hb => periodicSpatialEnergy_le_of_weakStationaryDivSourceTransport_scale hs hfg hb
+    (ENNReal.sum_ne_top.mpr fun j _ ↦ ENNReal.pow_ne_top (by simp))
+    fun b hb ↦ periodicSpatialEnergy_le_of_weakStationaryDivSourceTransport_scale hs hfg hb
   norm_num at h ⊢
   exact h
 

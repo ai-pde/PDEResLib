@@ -45,10 +45,10 @@ section Borel
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] {ψ : ℝ → ℝ}
 
 /-- Assume `ψ` is smooth, `∀ t, 1 ≤ |t| → ψ t = 0`, `∀ j, 0 < ε j ∧ ε j ≤ 1`, and `∀ j, j₀ ≤ j → ε
-j * ‖v j‖ ≤ 1`. Then the map `fun j => borelTerm ψ (ε j) j t • v j` is summable. -/
+j * ‖v j‖ ≤ 1`. Then the map `fun j ↦ borelTerm ψ (ε j) j t • v j` is summable. -/
 theorem summable_borel (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0) {ε : ℕ → ℝ}
     (hε : ∀ j, 0 < ε j ∧ ε j ≤ 1) {v : ℕ → E} {j₀ : ℕ} (hv : ∀ j, j₀ ≤ j → ε j * ‖v j‖ ≤ 1)
-    (t : ℝ) : Summable fun j => borelTerm ψ (ε j) j t • v j := by
+    (t : ℝ) : Summable fun j ↦ borelTerm ψ (ε j) j t • v j := by
   obtain ⟨M, hM⟩ := exists_iteratedDeriv_le hψ hψ0
   have hM0 : 0 ≤ M 0 := (norm_nonneg _).trans (hM 0 0)
   refine Summable.of_norm_bounded_eventually_nat
@@ -126,10 +126,10 @@ theorem repr_borel (hk : 2 ≤ k) {ψ : ℝ → ℝ} (hψ : ContDiff ℝ ∞ ψ)
     (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0) {ε : ℕ → ℝ} (hε : ∀ j, 0 < ε j ∧ ε j ≤ 1) {h : radialTest}
     {j₀ : ℕ} (hv : ∀ j, j₀ ≤ j →
       ε j * ‖(ofRad ((LERad P ^ j) h) : XC (w.par η ϖ hϖ) (2 * k))‖ ≤ 1) (t : ℝ) (X : R3) :
-    repr (borel ψ ε (fun j => (ofRad ((LERad P ^ j) h) : XC (w.par η ϖ hϖ) (2 * k))) t) X =
+    repr (borel ψ ε (fun j ↦ (ofRad ((LERad P ^ j) h) : XC (w.par η ϖ hϖ) (2 * k))) t) X =
       ∑' j, borelTerm ψ (ε j) j t • ((LERad P ^ j) h : R3 → St5) X := by
   rw [Toolkit.Calculus.borel, repr_apply_tsum (summable_borel hψ hψ0 hε hv t)]
-  refine tsum_congr fun j => ?_
+  refine tsum_congr fun j ↦ ?_
   have e : repr (w := w) (η := η) (hϖ := hϖ) (k := k)
       (borelTerm ψ (ε j) j t • (ofRad ((LERad P ^ j) h) : XC (w.par η ϖ hϖ) (2 * k))) X =
       borelTerm ψ (ε j) j t • repr (w := w) (η := η) (hϖ := hϖ) (k := k)
@@ -145,7 +145,7 @@ series of the jets `L_Eʲh` for `s < 0`. -/
 def orbitFn (T : C0Semigroup ℂ (XC (w.par η ϖ hϖ) (2 * k))) (ψ : ℝ → ℝ) (ε : ℕ → ℝ)
     (h : radialTest) (s : ℝ) : R3 → St5 :=
   if 0 ≤ s then repr (T s (ofRad h))
-  else fun X => ∑' j, borelTerm ψ (ε j) j s • ((LERad P ^ j) h : R3 → St5) X
+  else fun X ↦ ∑' j, borelTerm ψ (ε j) j s • ((LERad P ^ j) h : R3 → St5) X
 
 variable (w η hϖ) in
 /-- Borel scales adapted to all levels `X^{2n}_{ℂ,η}` (fixed `ϖ`). -/
@@ -156,15 +156,15 @@ def EpsOK (h : radialTest) (ε : ℕ → ℝ) : Prop :=
 variable (w η hϖ) in
 /-- There exists `ε` such that `EpsOK w η hϖ h ε`. -/
 theorem exists_epsOK (h : radialTest) : ∃ ε, EpsOK w η hϖ h ε := by
-  set S : ℕ → ℝ := fun j => ∑ n ∈ Finset.range (j + 1),
+  set S : ℕ → ℝ := fun j ↦ ∑ n ∈ Finset.range (j + 1),
     ‖(ofRad ((LERad P ^ j) h) : XC (w.par η ϖ hϖ) (2 * n))‖
-  have hS : ∀ j, 0 ≤ S j := fun j => Finset.sum_nonneg fun _ _ => norm_nonneg _
-  refine ⟨fun j => 1 / (1 + S j), fun j => ⟨by have := hS j; positivity, ?_⟩, fun n => ⟨n,
-    fun j hj => ?_⟩⟩
+  have hS : ∀ j, 0 ≤ S j := fun j ↦ Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
+  refine ⟨fun j ↦ 1 / (1 + S j), fun j ↦ ⟨by have := hS j; positivity, ?_⟩, fun n ↦ ⟨n,
+    fun j hj ↦ ?_⟩⟩
   · rw [div_le_one (by linarith [hS j])]; linarith [hS j]
   · have h1 : ‖(ofRad ((LERad P ^ j) h) : XC (w.par η ϖ hϖ) (2 * n))‖ ≤ S j :=
-      Finset.single_le_sum (f := fun n => ‖(ofRad ((LERad P ^ j) h) :
-        XC (w.par η ϖ hϖ) (2 * n))‖) (fun _ _ => norm_nonneg _)
+      Finset.single_le_sum (f := fun n ↦ ‖(ofRad ((LERad P ^ j) h) :
+        XC (w.par η ϖ hϖ) (2 * n))‖) (fun _ _ ↦ norm_nonneg _)
         (Finset.mem_range.2 (by omega))
     dsimp only
     rw [one_div, inv_mul_le_iff₀ (by linarith [hS j])]
@@ -178,7 +178,7 @@ theorem orbitFn_eq_repr_ext (hk : 2 ≤ k) {T : C0Semigroup ℂ (XC (w.par η ϖ
     (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0) {h : radialTest} {ε : ℕ → ℝ}
     (hε : EpsOK w η hϖ h ε) (s : ℝ) :
     orbitFn w η hϖ k T ψ ε h s = repr (if 0 ≤ s then Tn s (ofRad h) else
-      borel ψ ε (fun j => (ofRad ((LERad P ^ j) h) : XC (w.par η ϖ hϖ) (2 * n))) s) := by
+      borel ψ ε (fun j ↦ (ofRad ((LERad P ^ j) h) : XC (w.par η ϖ hϖ) (2 * n))) s) := by
   unfold orbitFn
   split_ifs with hs
   · rcases le_total k n with hkn | hnk
@@ -195,21 +195,21 @@ theorem contDiff_orbitFn (hk : 2 ≤ k) {T : C0Semigroup ℂ (XC (w.par η ϖ h�
       Tn.generator = (preOpX (w.par η ϖ hϖ) (2 * n) (LERad P)).closure)
     {ψ : ℝ → ℝ} (hψ : ContDiff ℝ ∞ ψ) (hψ1 : ∀ t, |t| ≤ 1 / 2 → ψ t = 1)
     (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0) {h : radialTest} {ε : ℕ → ℝ} (hε : EpsOK w η hϖ h ε) :
-    ContDiff ℝ ∞ fun q : ℝ × R3 => orbitFn w η hϖ k T ψ ε h q.1 q.2 := by
-  refine contDiff_infty.2 fun m => ?_
+    ContDiff ℝ ∞ fun q : ℝ × R3 ↦ orbitFn w η hϖ k T ψ ε h q.1 q.2 := by
+  refine contDiff_infty.2 fun m ↦ ?_
   set n := max (max n₀ 2) (m + 3)
   obtain ⟨Tn, hTn⟩ := hgen n (le_trans (le_max_left _ _) (le_max_left _ _))
   have hn : 2 ≤ n := le_trans (le_max_right _ _) (le_max_left _ _)
   obtain ⟨j₀, hj₀⟩ := hε.2 n
-  have hext := contDiff_orbit_extension Tn (x := fun j => ofRad ((LERad P ^ j) h))
+  have hext := contDiff_orbit_extension Tn (x := fun j ↦ ofRad ((LERad P ^ j) h))
     (chain_ofRad P hTn h) hψ hψ1 hψ0 hε.1 hj₀
   simp only [pow_zero, Module.End.one_apply] at hext
   have hc := contDiff_repr_curve (w := w) (η := η) (hϖ := hϖ) (k := n) (m := m)
     (by omega) (hext.of_le (by exact_mod_cast le_top))
-  have e : (fun q : ℝ × R3 => orbitFn w η hϖ k T ψ ε h q.1 q.2) = fun q => repr
-      (if 0 ≤ q.1 then Tn q.1 (ofRad h) else borel ψ ε (fun j =>
+  have e : (fun q : ℝ × R3 ↦ orbitFn w η hϖ k T ψ ε h q.1 q.2) = fun q ↦ repr
+      (if 0 ≤ q.1 then Tn q.1 (ofRad h) else borel ψ ε (fun j ↦
         (ofRad ((LERad P ^ j) h) : XC (w.par η ϖ hϖ) (2 * n))) q.1) q.2 :=
-    funext fun q => by rw [orbitFn_eq_repr_ext hk hT hn hTn hψ hψ0 hε]
+    funext fun q ↦ by rw [orbitFn_eq_repr_ext hk hT hn hTn hψ hψ0 hε]
   rw [e]
   exact hc
 
@@ -217,7 +217,7 @@ theorem contDiff_orbitFn (hk : 2 ≤ k) {T : C0Semigroup ℂ (XC (w.par η ϖ h�
 theorem hasDerivWithinAt_orbitFn (hk : 4 ≤ k) {T : C0Semigroup ℂ (XC (w.par η ϖ hϖ) (2 * k))}
     (hT : T.generator = (preOpX (w.par η ϖ hϖ) (2 * k) (LERad P)).closure) (ψ : ℝ → ℝ)
     (ε : ℕ → ℝ) (h : radialTest) {s : ℝ} (hs : 0 ≤ s) (X : R3) :
-    HasDerivWithinAt (fun τ => orbitFn w η hϖ k T ψ ε h τ X)
+    HasDerivWithinAt (fun τ ↦ orbitFn w η hϖ k T ψ ε h τ X)
       (LE P (orbitFn w η hϖ k T ψ ε h s) X) (Ici 0) s := by
   set x : T.generator.domain := ⟨ofRad h, ofRad_mem_domain P hT h⟩
   have hd := T.hasDerivWithinAt_apply x hs
@@ -227,8 +227,8 @@ theorem hasDerivWithinAt_orbitFn (hk : 4 ≤ k) {T : C0Semigroup ℂ (XC (w.par 
     rw [← T.generator_apply_apply x hs]
     exact repr_generator hk hT _ X
   rw [hval] at hL
-  have e : ∀ τ ∈ Ici (0 : ℝ), orbitFn w η hϖ k T ψ ε h τ X = (L ∘ fun τ => T τ x) τ :=
-    fun τ hτ => by simp only [orbitFn, if_pos (show (0 : ℝ) ≤ τ from hτ)]; rfl
+  have e : ∀ τ ∈ Ici (0 : ℝ), orbitFn w η hϖ k T ψ ε h τ X = (L ∘ fun τ ↦ T τ x) τ :=
+    fun τ hτ ↦ by simp only [orbitFn, if_pos (show (0 : ℝ) ≤ τ from hτ)]; rfl
   have e2 : orbitFn w η hϖ k T ψ ε h s = repr (T s (ofRad h)) := by
     simp only [orbitFn, if_pos hs]
   rw [e2]
@@ -239,10 +239,10 @@ theorem hasDerivWithinAt_orbitFn (hk : 4 ≤ k) {T : C0Semigroup ℂ (XC (w.par 
 /-- **Representations are radial.** -/
 theorem isRadialMacro_repr (hk : 2 ≤ k) (x : XC (w.par η ϖ hϖ) (2 * k)) :
     IsRadialMacro (st5ToMacro (repr x)) := by
-  refine isClosed_property (p := fun x => IsRadialMacro (st5ToMacro (repr x)))
-    (denseRange_ofRad (w.par η ϖ hϖ) (2 * k)) ?_ (fun W => ?_) x
+  refine isClosed_property (p := fun x ↦ IsRadialMacro (st5ToMacro (repr x)))
+    (denseRange_ofRad (w.par η ϖ hϖ) (2 * k)) ?_ (fun W ↦ ?_) x
   · simp only [IsRadialMacro, setOf_forall]
-    refine isClosed_iInter fun R => isClosed_iInter fun X => isClosed_eq ?_ ?_
+    refine isClosed_iInter fun R ↦ isClosed_iInter fun X ↦ isClosed_eq ?_ ?_
     · exact reSt5.continuous.comp (evalC w η hϖ k (Fin.elim0 : Fin 0 → Fin 3) (R X)).continuous
     · have hc := reSt5.continuous.comp (evalC w η hϖ k (Fin.elim0 : Fin 0 → Fin 3) X).continuous
       exact (R.continuous.comp (continuous_fst.comp hc)).prodMk
@@ -269,17 +269,17 @@ theorem orbitFn_eq_zero_far (hk : 4 ≤ k) {T : C0Semigroup ℂ (XC (w.par η ϖ
     (T₀ : ℝ) : ∃ R : ℝ, ∀ s ∈ Icc (-T₀) T₀, ∀ X : R3, R < ‖X‖ →
       orbitFn w η hϖ k T ψ ε h s X = 0 := by
   obtain ⟨ρ, -, hρ⟩ := h.2.2.1.exists_pos_le_norm
-  have hρ' : ∀ X : R3, ρ < ‖X‖ → (h : R3 → St5) X = 0 := fun X hX => hρ X hX.le
+  have hρ' : ∀ X : R3, ρ < ‖X‖ → (h : R3 → St5) X = 0 := fun X hX ↦ hρ X hX.le
   have hu := (contDiff_orbitFn (by omega) hT hgen hψ hψ1 hψ0 hε).of_le
     (show (1 : WithTop ℕ∞) ≤ ∞ by exact_mod_cast le_top)
   obtain ⟨R₁, hR₁⟩ := A2.LE_eq_zero_far hu
-    (fun s hs X => hasDerivWithinAt_orbitFn hk hT ψ ε h hs X)
-    (fun x hx => by rw [orbitFn_zero (by omega)]; exact hρ' x hx) T₀
-  refine ⟨max R₁ ρ, fun s hs X hX => ?_⟩
+    (fun s hs X ↦ hasDerivWithinAt_orbitFn hk hT ψ ε h hs X)
+    (fun x hx ↦ by rw [orbitFn_zero (by omega)]; exact hρ' x hx) T₀
+  refine ⟨max R₁ ρ, fun s hs X hX ↦ ?_⟩
   rcases le_or_gt 0 s with h0 | h0
   · exact hR₁ s ⟨h0, hs.2⟩ X ((le_max_left _ _).trans_lt hX)
   · simp only [orbitFn, if_neg (not_le.2 h0)]
-    have hz : ∀ j, borelTerm ψ (ε j) j s • ((LERad P ^ j) h : R3 → St5) X = 0 := fun j => by
+    have hz : ∀ j, borelTerm ψ (ε j) j s • ((LERad P ^ j) h : R3 → St5) X = 0 := fun j ↦ by
       rw [LERad_pow_eq_zero_far P hρ' j X ((le_max_right _ _).trans_lt hX), smul_zero]
     simp [hz]
 

@@ -33,19 +33,19 @@ variable {V : Type*} [MeasurableSpace V]
 
 /-- The complex conjugate symbol. -/
 def conjSymbol (s : BoundedSymbol V) : BoundedSymbol V where
-  m := fun x => conj (s.m x)
+  m := fun x ↦ conj (s.m x)
   measurable := Complex.continuous_conj.measurable.comp s.measurable
   bound := s.bound
-  norm_le := fun x => by rw [Complex.norm_conj]; exact s.norm_le x
+  norm_le := fun x ↦ by rw [Complex.norm_conj]; exact s.norm_le x
 
 @[simp] lemma conjSymbol_m (s : BoundedSymbol V) (x : V) : s.conjSymbol.m x = starRingEnd ℂ (s.m x) := rfl
 
 /-- The product of two symbols. -/
 def mul (s₁ s₂ : BoundedSymbol V) : BoundedSymbol V where
-  m := fun x => s₁.m x * s₂.m x
+  m := fun x ↦ s₁.m x * s₂.m x
   measurable := s₁.measurable.mul s₂.measurable
   bound := s₁.bound * s₂.bound
-  norm_le := fun x => by
+  norm_le := fun x ↦ by
     rw [norm_mul]
     exact mul_le_mul (s₁.norm_le x) (s₂.norm_le x) (norm_nonneg _)
       ((norm_nonneg _).trans (s₁.norm_le x))
@@ -87,9 +87,9 @@ theorem norm_mulL2_le (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) 
   have hb : 0 ≤ s.bound := s.bound_nonneg
   have hsq : ‖mulL2 s g‖ ^ 2 ≤ (s.bound * ‖g‖) ^ 2 := by
     rw [norm_mulL2_sq, mul_pow, norm_sq_eq_integral, ← integral_const_mul]
-    refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun x => by positivity)
+    refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun x ↦ by positivity)
       ((Lp.memLp g).integrable_norm_pow two_ne_zero |>.const_mul _)
-      (Filter.Eventually.of_forall fun x => ?_)
+      (Filter.Eventually.of_forall fun x ↦ ?_)
     have := s.norm_le x
     have h0 := norm_nonneg (s.m x)
     exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ h0 this 2) (by positivity)
@@ -157,7 +157,7 @@ theorem norm_multiplier_of_norm_eq_one (s : BoundedSymbol V) (hs : ∀ x, ‖s.m
     (g : Lp ℂ 2 (volume : Measure V)) : ‖multiplier s g‖ = ‖g‖ := by
   have h : ‖multiplier s g‖ ^ 2 = ‖g‖ ^ 2 := by
     rw [norm_multiplier_sq, ← Lp.norm_fourier_eq g, norm_sq_eq_integral]
-    refine congrArg (fun F : V → ℝ => ∫ ξ, F ξ) (funext fun ξ => ?_)
+    refine congrArg (fun F : V → ℝ ↦ ∫ ξ, F ξ) (funext fun ξ ↦ ?_)
     rw [hs ξ, one_pow, one_mul]
   exact (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp h
 
@@ -194,7 +194,7 @@ theorem adjoint_multiplierCLM (s : BoundedSymbol V) :
   intro f g
   rw [multiplierCLM_apply, multiplierCLM_apply, inner_multiplier_left]
   congr 1
-  exact multiplier_congr (funext fun x => Complex.conj_conj _) g
+  exact multiplier_congr (funext fun x ↦ Complex.conj_conj _) g
 
 end FourierMultiplierL2
 

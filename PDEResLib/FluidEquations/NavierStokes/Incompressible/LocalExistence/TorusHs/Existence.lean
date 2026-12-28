@@ -43,7 +43,7 @@ private theorem isLinNSSolution_congr_drift (hs : (Fintype.card d : ℝ) / 2 + 1
     IsLinNSSolution hs ν v' u₀ T u := by
   obtain ⟨h1, h2, h3⟩ := h
   have hr : linNSRhs hs ν v u =ᵐ[volume.restrict (Ioc 0 T)] linNSRhs hs ν v' u :=
-    hv.mono fun t ht => by simp only [linNSRhs, ht]
+    hv.mono fun t ht ↦ by simp only [linNSRhs, ht]
   have hr' := (ae_restrict_iff' measurableSet_Ioc).1 hr
   refine ⟨h1, h2.congr hr, ?_⟩
   filter_upwards [h3, ae_restrict_mem measurableSet_Ioc] with t h3t ht
@@ -71,10 +71,10 @@ private theorem dist_le_ns (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} 
           (projIcc 0 T hT.le t)) :
     dist Φ₁ Φ₂ ≤ 2 * l2DriftConst d hs * R * T * dist g₁ g₂ := by
   have hb : ∀ {g}, g ∈ eulerSpace hs T R → ∀ t, ‖Kato.lift (l2emb hs) hT.le g t‖ ≤ R :=
-    fun hg t => mem_closedBall_zero_iff.1 (Kato.lift_mem _ (l2emb_injective hs) hT.le hg t)
+    fun hg t ↦ mem_closedBall_zero_iff.1 (Kato.lift_mem _ (l2emb_injective hs) hT.le hg t)
   have hl : ∀ {g}, g ∈ eulerSpace hs T R → ∀ t,
       l2emb hs (Kato.lift (l2emb hs) hT.le g t) = g (projIcc 0 T hT.le t) :=
-    fun hg => Kato.lift_spec _ hT.le fun t => image_subset_range _ _ (hg t)
+    fun hg ↦ Kato.lift_spec _ hT.le fun t ↦ image_subset_range _ _ (hg t)
   have hR : 0 ≤ R := (norm_nonneg _).trans (hb hg₁ 0)
   have hCL := l2DriftConst_nonneg (d := d) hs
   refine dist_le_of_ae_sq_le hT (by positivity) he₁ he₂ ?_
@@ -97,7 +97,7 @@ theorem ns_existence (hd : 2 ≤ Fintype.card d) (hs : (Fintype.card d : ℝ) / 
   set CL := l2DriftConst d hs with hCLdef
   have hCE : 0 ≤ CE := transportEnergyConst_nonneg hs
   have hCL : 0 ≤ CL := l2DriftConst_nonneg hs
-  refine ⟨1 / (4 * CE + 8 * CL + 2), by positivity, fun ν hν u₀ => ?_⟩
+  refine ⟨1 / (4 * CE + 8 * CL + 2), by positivity, fun ν hν u₀ ↦ ?_⟩
   set c := 1 / (4 * CE + 8 * CL + 2) with hcdef
   have hc0 : 0 < c := by positivity
   have hc : c * (4 * CE + 8 * CL + 2) = 1 := by rw [hcdef]; field_simp
@@ -112,7 +112,7 @@ theorem ns_existence (hd : 2 ≤ Fintype.card d) (hs : (Fintype.card d : ℝ) / 
   have hC : 0 ≤ C := by positivity
   -- smallness: the solution map is a self-map for `T' ≤ τ`
   have hexp : ∀ T', 0 < T' → T' ≤ τ →
-      Real.exp (2 * (CE * R) * T') * ‖u₀‖ ^ 2 ≤ R ^ 2 := fun T' hT' hT'τ => by
+      Real.exp (2 * (CE * R) * T') * ‖u₀‖ ^ 2 ≤ R ^ 2 := fun T' hT' hT'τ ↦ by
     have hx : 2 * (CE * R) * T' ≤ 1 := by
       rw [hτdef, le_div_iff₀ (by positivity)] at hT'τ; linarith
     have he : Real.exp (2 * (CE * R) * T') ≤ 4 :=
@@ -130,22 +130,22 @@ theorem ns_existence (hd : 2 ≤ Fintype.card d) (hs : (Fintype.card d : ℝ) / 
         mul_nonneg hc0.le ha, mul_nonneg hCE hc0.le]
   -- the solution maps
   have hmap := fun (T' : ℝ) (hT' : 0 < T') (hT'τ : T' ≤ τ) (g : C(Icc (0 : ℝ) T', VectorField d 0))
-    (hg : g ∈ eulerSpace hs T' R) => exists_solutionMap_ns hd hs hν hT' u₀ (hexp T' hT' hT'τ) hg
+    (hg : g ∈ eulerSpace hs T' R) ↦ exists_solutionMap_ns hd hs hν hT' u₀ (hexp T' hT' hT'τ) hg
   choose! Φ U UC hΦmem hUsol hUcont hUeq hU0 hUbd hUb hUe using hmap
   -- `B_R ∋ u₀` is nonempty, `Φ` is a contraction in the sup-`L²` metric: a unique fixed point
   have hu₀R : l2emb hs u₀ ∈ ballL2 hs R :=
     ⟨u₀, by rw [Metric.mem_closedBall, dist_zero_right, hRdef]; linarith, rfl⟩
   obtain ⟨g, hg, hfix, -⟩ := Kato.exists_fixedPoint_small_time (isClosed_ballL2 hs R) ⟨_, hu₀R⟩ hC Φ
-    (fun T' hT' hT'τ g hg => hΦmem T' hT' hT'τ g hg)
-    (fun T' hT' hT'τ g₁ hg₁ g₂ hg₂ => dist_le_ns hs hν.le hT' hg₁ hg₂
+    (fun T' hT' hT'τ g hg ↦ hΦmem T' hT' hT'τ g hg)
+    (fun T' hT' hT'τ g₁ hg₁ g₂ hg₂ ↦ dist_le_ns hs hν.le hT' hg₁ hg₂
       (hUsol T' hT' hT'τ g₁ hg₁) (hUsol T' hT' hT'τ g₂ hg₂) (hUb T' hT' hT'τ g₂ hg₂)
       (hUe T' hT' hT'τ g₁ hg₁) (hUe T' hT' hT'τ g₂ hg₂))
     hT hTl
   have hTτ : T ≤ τ := hTl.trans (min_le_left _ _)
   -- the fixed point: the drift `Kato.lift g` coincides a.e. with `ι u`
-  have hug : (fun t => TorusSobolev.Solenoidal.inclusion (t := s) (by linarith) (U T g t))
+  have hug : (fun t ↦ TorusSobolev.Solenoidal.inclusion (t := s) (by linarith) (U T g t))
       =ᵐ[volume.restrict (Ioc 0 T)] Kato.lift (l2emb hs) hT.le g :=
-    Kato.ae_eq_lift _ (l2emb_injective hs) hT.le (fun t => image_subset_range _ _ (hg t)) (by
+    Kato.ae_eq_lift _ (l2emb_injective hs) hT.le (fun t ↦ image_subset_range _ _ (hg t)) (by
       filter_upwards [hUe T hT hTτ g hg] with t ht
       rw [ht, hfix])
   exact ⟨U T g, ⟨isLinNSSolution_congr_drift hs (hUsol T hT hTτ g hg) hug.symm, R,

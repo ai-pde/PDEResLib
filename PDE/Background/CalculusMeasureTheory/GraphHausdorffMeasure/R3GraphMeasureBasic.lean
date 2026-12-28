@@ -123,7 +123,7 @@ theorem dyadic_decomposition {U : Set E2} (hU : IsOpen U) (hne : U.Nonempty)
     {σ : ℝ} (hσ : 0 < σ) :
     ∃ (z : ℕ → E2) (s : ℕ → ℝ),
       (∀ n, 0 < s n ∧ s n ≤ σ ∧ closedSquare (z n) (s n) ⊆ U) ∧
-      (Pairwise fun m n =>
+      (Pairwise fun m n ↦
         interior (closedSquare (z m) (s m)) ∩
           interior (closedSquare (z n) (s n)) = ∅) ∧
       (⋃ n, closedSquare (z n) (s n)) = U :=

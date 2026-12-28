@@ -11,13 +11,13 @@ namespace KineticTheory.Boltzmann.NonCutoff
 
 /-- The extended norm of `(WeightedBesselPotentialSpace.ofSchwartz (g.postcompCLM
 Complex.ofRealCLM) : WeightedBesselPotentialSpace (Vel 3) ℂ s ℓ 2)` equals the extended norm of
-`(PDEResLib.BesselPotentialSpace.ofSchwartz ((SchwartzMap.smulLeftCLM ℝ (fun v : Vel 3 => bracket v ^ ℓ)
+`(PDEResLib.BesselPotentialSpace.ofSchwartz ((SchwartzMap.smulLeftCLM ℝ (fun v : Vel 3 ↦ bracket v ^ ℓ)
 g).postcompCLM Complex.ofRealCLM) : PDEResLib.BesselPotentialSpace (Vel 3) ℂ s 2)`. -/
 private theorem norm_weighted_ofSchwartz_eq (s ℓ : ℝ) (g : 𝓢(Vel 3, ℝ)) :
     ‖(WeightedBesselPotentialSpace.ofSchwartz (g.postcompCLM Complex.ofRealCLM) :
       WeightedBesselPotentialSpace (Vel 3) ℂ s ℓ 2)‖ₑ =
       ‖(PDEResLib.BesselPotentialSpace.ofSchwartz
-        ((SchwartzMap.smulLeftCLM ℝ (fun v : Vel 3 => bracket v ^ ℓ) g).postcompCLM
+        ((SchwartzMap.smulLeftCLM ℝ (fun v : Vel 3 ↦ bracket v ^ ℓ) g).postcompCLM
           Complex.ofRealCLM) : PDEResLib.BesselPotentialSpace (Vel 3) ℂ s 2)‖ₑ := by
   let u : WeightedBesselPotentialSpace (Vel 3) ℂ s ℓ 2 :=
     WeightedBesselPotentialSpace.ofSchwartz (g.postcompCLM Complex.ofRealCLM)
@@ -25,13 +25,13 @@ private theorem norm_weighted_ofSchwartz_eq (s ℓ : ℝ) (g : 𝓢(Vel 3, ℝ))
     ((WeightedBesselPotentialSpace.toBesselₗᵢ (Vel 3) ℂ s ℓ 2).enorm_map u).symm,
     WeightedBesselPotentialSpace.toBessel_ofSchwartz]
   congr 2
-  have hw : (fun v : Vel 3 => bracket v ^ ℓ).HasTemperateGrowth := by
+  have hw : (fun v : Vel 3 ↦ bracket v ^ ℓ).HasTemperateGrowth := by
     simp_rw [bracket_rpow_eq]
     fun_prop
   ext v
   rw [SchwartzMap.smulLeftCLM_apply_apply
     (hasTemperateGrowth_bracketWeight _)]
-  change _ = (SchwartzMap.smulLeftCLM ℝ (fun v : Vel 3 => bracket v ^ ℓ) g v : ℂ)
+  change _ = (SchwartzMap.smulLeftCLM ℝ (fun v : Vel 3 ↦ bracket v ^ ℓ) g v : ℂ)
   rw [SchwartzMap.smulLeftCLM_apply_apply hw]
   simp [bracketWeight_eq, smul_eq_mul]
 
@@ -44,7 +44,7 @@ theorem exists_weightedSobolev_add_velocityEnergy_le_nonIsotropicEnergy
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hk : ∀ r > 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ g : 𝓢(Vel 3, ℝ),
       ‖(WeightedBesselPotentialSpace.ofSchwartz (g.postcompCLM Complex.ofRealCLM) :
@@ -66,23 +66,23 @@ theorem exists_weightedSobolev_add_velocityEnergy_le_nonIsotropicEnergy
     (by decide) hs hs' hRf hkR ht htr hc hlowR
   obtain ⟨P, hP, hbr⟩ := exists_nonIsotropicEnergy_bracket_rpow_le (β := 0)
     K R hs hs' hγ (by norm_num) hb₀ hfwd hb rfl hmass hk
-    (fun r _ => (hkR r).trans (Real.rpow_zero r).symm) hasymp
-  let J : CollisionKernel 3 := ⟨fun r => |r| ^ γ, K.ang,
-    fun r => Real.rpow_nonneg (abs_nonneg r) _, K.ang_nonneg⟩
+    (fun r _ ↦ (hkR r).trans (Real.rpow_zero r).symm) hasymp
+  let J : CollisionKernel 3 := ⟨fun r ↦ |r| ^ γ, K.ang,
+    fun r ↦ Real.rpow_nonneg (abs_nonneg r) _, K.ang_nonneg⟩
   have hkinJ (r : ℝ) (hr : 0 ≤ r) : J.kin r = r ^ γ := by
     simp [J, abs_of_nonneg hr]
   have he := collisionMeasure_congr_kin_of_pos (J := J)
-    (fun r hr => (hk r hr).trans (hkinJ r hr.le).symm) rfl
+    (fun r hr ↦ (hk r hr).trans (hkinJ r hr.le).symm) rfl
   have henergy (g : Vel 3 → ℝ) : nonIsotropicEnergy J g = nonIsotropicEnergy K g := by
     simp only [nonIsotropicEnergy, ← he]
   obtain ⟨L, hL, hweight⟩ := exists_lintegral_weighted_sq_le_nonIsotropicEnergy
     (K := J) hb (by decide) hs.le ha haπ hc hlow hkinJ
-  refine ⟨B * P + L, by finiteness, fun g => ?_⟩
-  let u := SchwartzMap.smulLeftCLM ℝ (fun v : Vel 3 => bracket v ^ (γ / 2)) g
-  have hw : (fun v : Vel 3 => bracket v ^ (γ / 2)).HasTemperateGrowth := by
+  refine ⟨B * P + L, by finiteness, fun g ↦ ?_⟩
+  let u := SchwartzMap.smulLeftCLM ℝ (fun v : Vel 3 ↦ bracket v ^ (γ / 2)) g
+  have hw : (fun v : Vel 3 ↦ bracket v ^ (γ / 2)).HasTemperateGrowth := by
     simp_rw [bracket_rpow_eq]
     fun_prop
-  have hu : (u : Vel 3 → ℝ) = fun v => bracket v ^ ((γ - 0) / 2) * g v := by
+  have hu : (u : Vel 3 → ℝ) = fun v ↦ bracket v ^ ((γ - 0) / 2) * g v := by
     funext v
     simp only [sub_zero, u, SchwartzMap.smulLeftCLM_apply_apply hw, smul_eq_mul]
   rw [norm_weighted_ofSchwartz_eq, add_mul, mul_assoc]

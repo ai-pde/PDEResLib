@@ -82,7 +82,7 @@ theorem HasGraphBoundary.hasSegmentCondition {R : ∀ H : Submodule ℝ E, (H �
     rw [hs_def, div_mul_eq_mul_div, div_lt_div_iff₀ (by positivity) two_pos]
     nlinarith [norm_nonneg v]
   refine ⟨ball x₀ (δ / 2), ball_mem_nhds x₀ (half_pos hδ), s • v,
-    smul_ne_zero hs.ne' (ne_zero_of_apply_eq_one hv), fun z ⟨hzc, hzb⟩ t ⟨ht0, ht1⟩ => ?_⟩
+    smul_ne_zero hs.ne' (ne_zero_of_apply_eq_one hv), fun z ⟨hzc, hzb⟩ t ⟨ht0, ht1⟩ ↦ ?_⟩
   have hzU : z ∈ U := hδU (ball_subset_ball (half_le_self hδ.le) hzb)
   -- `z` lies in the closed supergraph, so `z + (t * s) • v` lies in the strict one
   have hz : g (kerProjAlong ℓ hv z) ≤ ℓ z :=

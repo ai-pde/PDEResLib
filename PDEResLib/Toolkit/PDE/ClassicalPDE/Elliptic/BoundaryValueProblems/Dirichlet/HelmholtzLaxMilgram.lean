@@ -92,14 +92,14 @@ theorem abs_helmholtzForm_le (K : ℝ) (u v : WkpSpace volume Ω 2 1 ℝ) :
 noncomputable def helmholtzBilin (K : ℝ) :
     WkpSpace volume Ω 2 1 ℝ →L[ℝ] WkpSpace volume Ω 2 1 ℝ →L[ℝ] ℝ :=
   LinearMap.mkContinuous₂
-    { toFun := fun u =>
-        { toFun := fun v => helmholtzForm K u v
+    { toFun := fun u ↦
+        { toFun := fun v ↦ helmholtzForm K u v
           map_add' := helmholtzForm_add_right K u
-          map_smul' := fun c v => by simp [helmholtzForm_smul_right] }
-      map_add' := fun u u' => LinearMap.ext fun v => helmholtzForm_add_left K u u' v
-      map_smul' := fun c u => LinearMap.ext fun v => by simp [helmholtzForm_smul_left] }
+          map_smul' := fun c v ↦ by simp [helmholtzForm_smul_right] }
+      map_add' := fun u u' ↦ LinearMap.ext fun v ↦ helmholtzForm_add_left K u u' v
+      map_smul' := fun c u ↦ LinearMap.ext fun v ↦ by simp [helmholtzForm_smul_left] }
     ((Fintype.card (Fin d) : ℝ) + |K|)
-    (fun u v => by
+    (fun u v ↦ by
       show ‖helmholtzForm K u v‖ ≤ _
       rw [Real.norm_eq_abs]
       exact abs_helmholtzForm_le K u v)
@@ -112,7 +112,7 @@ noncomputable def helmholtzBilin (K : ℝ) :
 /-- For `K > 0`, `a_K(v,v) ≥ min 1 K ‖v‖²_{H¹}` on all of `H¹(Ω)`. -/
 theorem helmholtzBilin_isCoercive {K : ℝ} (hK : 0 < K) :
     IsCoercive (helmholtzBilin (Ω := Ω) K) := by
-  refine ⟨min 1 K, lt_min one_pos hK, fun v => ?_⟩
+  refine ⟨min 1 K, lt_min one_pos hK, fun v ↦ ?_⟩
   refine le_of_le_of_eq ?_ (helmholtzBilin_apply K v v).symm
   rw [helmholtzForm_self]
   have hDE := dirichletEnergy_nonneg v
@@ -176,7 +176,7 @@ theorem existsUnique_helmholtzDirichlet [NeZero d]
   have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
   exact existsUnique_of_isCoercive_on (helmholtzBilin (Ω := Ω) K) (WkpZero volume Ω 2 1 ℝ)
     isClosed_WkpZero (by positivity)
-    (fun v hv => helmholtzForm_coercive_on_H1Zero hK hCp.le hPoincare v hv) uD ℓ
+    (fun v hv ↦ helmholtzForm_coercive_on_H1Zero hK hCp.le hPoincare v hv) uD ℓ
 
 end Euclidean
 

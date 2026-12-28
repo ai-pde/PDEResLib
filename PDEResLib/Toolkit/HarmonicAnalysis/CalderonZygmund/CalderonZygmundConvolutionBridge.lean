@@ -39,15 +39,15 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 /-- The convolution integrand `y ↦ K(x − y) h(y)` is integrable for bounded measurable `K`, integrable `h`. -/
 theorem integrable_conv_integrand {K h : V → ℂ} {M : ℝ} (hKm : AEStronglyMeasurable K volume)
     (hK : ∀ x, ‖K x‖ ≤ M) (hh : Integrable h) (x : V) :
-    Integrable (fun y => K (x - y) * h y) :=
+    Integrable (fun y ↦ K (x - y) * h y) :=
   hh.bdd_mul (hKm.comp_measurePreserving (Measure.measurePreserving_sub_left volume x))
-    (Filter.Eventually.of_forall fun y => hK (x - y))
+    (Filter.Eventually.of_forall fun y ↦ hK (x - y))
 
 theorem norm_conv_le {K h : V → ℂ} {M : ℝ} (hK : ∀ x, ‖K x‖ ≤ M) (hh : Integrable h) (x : V) :
     ‖conv K h x‖ ≤ M * ∫ y, ‖h y‖ := by
   unfold conv
   rw [← integral_const_mul]
-  refine norm_integral_le_of_norm_le (hh.norm.const_mul M) (Filter.Eventually.of_forall fun y => ?_)
+  refine norm_integral_le_of_norm_le (hh.norm.const_mul M) (Filter.Eventually.of_forall fun y ↦ ?_)
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_right (hK _) (norm_nonneg _)
 
@@ -71,29 +71,29 @@ theorem conv_indicator_eq_setIntegral (K h : V → ℂ) {s : Set V} (hs : Measur
   rw [← integral_indicator hs]
   congr 1
   funext y
-  exact (Set.indicator_mul_right s (fun y => K (x - y)) h).symm
+  exact (Set.indicator_mul_right s (fun y ↦ K (x - y)) h).symm
 
 /-! ### The convolution theorem for an integrable multiplier -/
 
 /-- `m · 𝓕h` is integrable for `m` integrable and `h` integrable (`𝓕 h` is bounded). -/
 theorem integrable_mul_fourier {m h : V → ℂ} (hm : Integrable m) (hh : Integrable h) :
-    Integrable (fun w => m w * 𝓕 h w) := by
+    Integrable (fun w ↦ m w * 𝓕 h w) := by
   have := hm.bdd_mul (c := ∫ ξ, ‖h ξ‖)
     (FourierL2.continuous_fourier_of_integrable hh).aestronglyMeasurable
-    (Filter.Eventually.of_forall fun w => FourierL2.norm_fourier_le h w)
+    (Filter.Eventually.of_forall fun w ↦ FourierL2.norm_fourier_le h w)
   simpa only [mul_comm] using this
 
 /-- The modulated multiplier `w ↦ 𝐞⟪w, x⟫ m(w)` is integrable. -/
 theorem integrable_modulate {m : V → ℂ} (hm : Integrable m) (x : V) :
-    Integrable (fun w => (𝐞 ⟪w, x⟫ : ℂ) * m w) := by
-  refine hm.bdd_mul (c := 1) ?_ (Filter.Eventually.of_forall fun w => ?_)
+    Integrable (fun w ↦ (𝐞 ⟪w, x⟫ : ℂ) * m w) := by
+  refine hm.bdd_mul (c := 1) ?_ (Filter.Eventually.of_forall fun w ↦ ?_)
   · exact (Continuous.aestronglyMeasurable (by fun_prop))
   · exact (Circle.norm_coe _).le
 
 /-- The Fourier transform of the modulated multiplier is the translated inverse transform:
 `𝓕 (𝐞⟪·, x⟫ m) (y) = 𝓕⁻ m (x − y)`. -/
 theorem fourier_modulate (m : V → ℂ) (x y : V) :
-    𝓕 (fun w => (𝐞 ⟪w, x⟫ : ℂ) * m w) y = 𝓕⁻ m (x - y) := by
+    𝓕 (fun w ↦ (𝐞 ⟪w, x⟫ : ℂ) * m w) y = 𝓕⁻ m (x - y) := by
   rw [Real.fourier_eq, Real.fourierInv_eq]
   congr 1
   funext w
@@ -103,7 +103,7 @@ theorem fourier_modulate (m : V → ℂ) (x y : V) :
 
 /-- **The convolution theorem**: `(𝓕⁻m) ∗ h = 𝓕⁻(m · 𝓕h)` pointwise for integrable `m`, `h`. -/
 theorem conv_fourierInv_eq {m h : V → ℂ} (hm : Integrable m) (hh : Integrable h) (x : V) :
-    conv (𝓕⁻ m) h x = 𝓕⁻ (fun w => m w * 𝓕 h w) x := by
+    conv (𝓕⁻ m) h x = 𝓕⁻ (fun w ↦ m w * 𝓕 h w) x := by
   unfold conv
   simp_rw [← fourier_modulate m x]
   rw [FourierL2.integral_fourier_mul_eq (integrable_modulate hm x) hh, Real.fourierInv_eq]
@@ -114,7 +114,7 @@ theorem conv_fourierInv_eq {m h : V → ℂ} (hm : Integrable m) (hh : Integrabl
 
 theorem continuous_conv_fourierInv {m h : V → ℂ} (hm : Integrable m) (hh : Integrable h) :
     Continuous (conv (𝓕⁻ m) h) := by
-  have : conv (𝓕⁻ m) h = 𝓕⁻ (fun w => m w * 𝓕 h w) := funext (conv_fourierInv_eq hm hh)
+  have : conv (𝓕⁻ m) h = 𝓕⁻ (fun w ↦ m w * 𝓕 h w) := funext (conv_fourierInv_eq hm hh)
   rw [this]
   exact FourierL2.continuous_fourierInv_of_integrable (integrable_mul_fourier hm hh)
 
@@ -126,20 +126,20 @@ theorem lintegral_enorm_fourierInv_sq {G : V → ℂ} (hG : Integrable G) :
   rw [Real.fourierInv_eq_fourier_comp_neg,
     ← LittlewoodPaleySquare.lintegral_enorm_sq_eq_lintegral_enorm_fourier_sq
       (hG.comp_neg)]
-  exact lintegral_neg_eq_self (fun w => ‖G w‖ₑ ^ 2)
+  exact lintegral_neg_eq_self (fun w ↦ ‖G w‖ₑ ^ 2)
 
 /-- Plancherel bound: `∫ |𝓕⁻m ∗ h|² ≤ C₀² ∫ |h|²` when `|m| ≤ C₀` (both sides may be `∞`). -/
 theorem lintegral_enorm_conv_fourierInv_sq_le {m : V → ℂ} (hm : Integrable m) {C₀ : ℝ}
     (hC₀ : ∀ w, ‖m w‖ ≤ C₀) {h : V → ℂ} (hh : Integrable h) :
     ∫⁻ x, ‖conv (𝓕⁻ m) h x‖ₑ ^ 2 ≤ ENNReal.ofReal (C₀ ^ 2) * ∫⁻ x, ‖h x‖ₑ ^ 2 := by
   have hC₀0 : 0 ≤ C₀ := (norm_nonneg _).trans (hC₀ 0)
-  have hconv : (fun x => conv (𝓕⁻ m) h x) = 𝓕⁻ (fun w => m w * 𝓕 h w) :=
+  have hconv : (fun x ↦ conv (𝓕⁻ m) h x) = 𝓕⁻ (fun w ↦ m w * 𝓕 h w) :=
     funext (conv_fourierInv_eq hm hh)
   simp_rw [hconv]
   rw [lintegral_enorm_fourierInv_sq (integrable_mul_fourier hm hh),
     LittlewoodPaleySquare.lintegral_enorm_sq_eq_lintegral_enorm_fourier_sq hh,
     ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  refine lintegral_mono fun w => ?_
+  refine lintegral_mono fun w ↦ ?_
   rw [enorm_mul, mul_pow, ENNReal.ofReal_pow hC₀0]
   gcongr
   rw [← ofReal_norm]

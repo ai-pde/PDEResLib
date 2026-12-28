@@ -56,7 +56,7 @@ theorem laplacian_eq_sum_fderiv2 (u : EN m → ℝ) (x : EN m) :
       (stdOrthonormalBasis ℝ (EN m) i) := by
   rw [Basics.GeneralizedDivergenceStandalone.laplacian_eq_mathlib,
     InnerProductSpace.laplacian_eq_iteratedFDeriv_stdOrthonormalBasis]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [iteratedFDeriv_two_apply]
   rfl
 
@@ -69,15 +69,15 @@ theorem sum_fderiv3_eq_fderiv_laplacian {u : EN m → ℝ} {x : EN m}
   have h2 : DifferentiableAt ℝ (fderiv ℝ (fderiv ℝ u)) x :=
     ((hu.fderiv_right (m := 2) (by norm_num)).fderiv_right (m := 1) (by norm_num)).differentiableAt
       (by norm_num)
-  have hlap : laplacian u = fun y => ∑ i, fderiv ℝ (fderiv ℝ u) y (stdOrthonormalBasis ℝ (EN m) i)
-      (stdOrthonormalBasis ℝ (EN m) i) := funext fun y => laplacian_eq_sum_fderiv2 u y
+  have hlap : laplacian u = fun y ↦ ∑ i, fderiv ℝ (fderiv ℝ u) y (stdOrthonormalBasis ℝ (EN m) i)
+      (stdOrthonormalBasis ℝ (EN m) i) := funext fun y ↦ laplacian_eq_sum_fderiv2 u y
   have hA : ∀ i : Fin (Module.finrank ℝ (EN m)), DifferentiableAt ℝ
-      (fun y => fderiv ℝ (fderiv ℝ u) y (stdOrthonormalBasis ℝ (EN m) i)
+      (fun y ↦ fderiv ℝ (fderiv ℝ u) y (stdOrthonormalBasis ℝ (EN m) i)
         (stdOrthonormalBasis ℝ (EN m) i)) x :=
-    fun i => (h2.clm_apply (differentiableAt_const _)).clm_apply (differentiableAt_const _)
-  have hsum := HasFDerivAt.fun_sum (u := Finset.univ) (fun i _ => (hA i).hasFDerivAt)
+    fun i ↦ (h2.clm_apply (differentiableAt_const _)).clm_apply (differentiableAt_const _)
+  have hsum := HasFDerivAt.fun_sum (u := Finset.univ) (fun i _ ↦ (hA i).hasFDerivAt)
   rw [hlap, hsum.fderiv, _root_.sum_apply]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [Laplace.fderiv_apply_const (h2.clm_apply (differentiableAt_const _)),
     Laplace.fderiv_apply_const h2]
   exact Laplace.fderiv3_cycle hu _ _ _
@@ -85,19 +85,19 @@ theorem sum_fderiv3_eq_fderiv_laplacian {u : EN m → ℝ} {x : EN m}
 /-- **The Laplacian commutes with directional derivatives**: for `C³` `u` and any direction `w`,
 `Δ(∂_w u)(x) = ∂_w(Δu)(x)`, where `∂_w u x = fderiv ℝ u x w`. -/
 theorem laplacian_fderiv_apply {u : EN m → ℝ} {x : EN m} (hu : ContDiffAt ℝ 3 u x) (w : EN m) :
-    laplacian (fun y => fderiv ℝ u y w) x = fderiv ℝ (laplacian u) x w := by
+    laplacian (fun y ↦ fderiv ℝ u y w) x = fderiv ℝ (laplacian u) x w := by
   rw [laplacian_eq_sum_fderiv2, ← sum_fderiv3_eq_fderiv_laplacian hu w]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   exact Laplace.fderiv2_fderiv_apply hu _ _ w
 
 /-- **Derivatives of harmonic functions are harmonic**: if `u ∈ C³(O)` is harmonic on the open
 set `O`, so is every directional derivative `∂_w u`. -/
 theorem laplacian_fderiv_eq_zero {O : Set (EN m)} (hO : IsOpen O) {u : EN m → ℝ}
     (hu : ContDiffOn ℝ 3 u O) (hharm : ∀ x ∈ O, laplacian u x = 0) (w : EN m) :
-    ∀ x ∈ O, laplacian (fun y => fderiv ℝ u y w) x = 0 := by
+    ∀ x ∈ O, laplacian (fun y ↦ fderiv ℝ u y w) x = 0 := by
   intro x hx
   rw [laplacian_fderiv_apply (hu.contDiffAt (hO.mem_nhds hx)) w]
-  have hev : laplacian u =ᶠ[𝓝 x] fun _ => (0 : ℝ) := by
+  have hev : laplacian u =ᶠ[𝓝 x] fun _ ↦ (0 : ℝ) := by
     filter_upwards [hO.mem_nhds hx] with y hy
     exact hharm y hy
   rw [hev.fderiv_eq, fderiv_const_apply]
@@ -106,7 +106,7 @@ theorem laplacian_fderiv_eq_zero {O : Set (EN m)} (hO : IsOpen O) {u : EN m → 
 /-- A directional derivative of a `C^{k+1}` function on an open set is `C^k` there. -/
 theorem contDiffOn_fderiv_apply {O : Set (EN m)} (hO : IsOpen O) {u : EN m → ℝ} {k : ℕ}
     (hu : ContDiffOn ℝ (k + 1) u O) (w : EN m) :
-    ContDiffOn ℝ k (fun y => fderiv ℝ u y w) O :=
+    ContDiffOn ℝ k (fun y ↦ fderiv ℝ u y w) O :=
   (hu.fderiv_of_isOpen hO le_rfl).clm_apply contDiffOn_const
 
 /-! ### Volumes of balls -/
@@ -132,7 +132,7 @@ theorem volume_ball_pos (x : EN m) {r : ℝ} (hr : 0 < r) :
 /-- Translation of a ball integral to the ball centred at the origin. -/
 theorem setIntegral_ball_translate (g : EN m → ℝ) (x : EN m) (r : ℝ) :
     ∫ y in Metric.ball x r, g y = ∫ z in Metric.ball (0 : EN m) r, g (x + z) := by
-  have himg : (fun y : EN m => x + y) '' Metric.ball (0 : EN m) r = Metric.ball x r := by
+  have himg : (fun y : EN m ↦ x + y) '' Metric.ball (0 : EN m) r = Metric.ball x r := by
     ext y
     constructor
     · rintro ⟨z, hz, rfl⟩
@@ -195,7 +195,7 @@ theorem fderiv_apply_mean_value_ball (hm : 0 < m) {O : Set (EN m)} (hO : IsOpen 
       _ ≤ δ + r := by linarith
       _ = R' := by rw [hδ_def]; ring
   have hmemO : ∀ t ∈ Ioo (-ε) ε, ∀ z ∈ Metric.closedBall (0 : EN m) r, x₀ + t • w + z ∈ O :=
-    fun t ht z hz => hO'' (hmem t ht z hz)
+    fun t ht z hz ↦ hO'' (hmem t ht z hz)
   -- the closed balls `closedBall (x₀ + t • w) r` lie in `O`
   have hball : ∀ t ∈ Ioo (-ε) ε, Metric.closedBall (x₀ + t • w) r ⊆ O := by
     intro t ht y hy
@@ -215,30 +215,30 @@ theorem fderiv_apply_mean_value_ball (hm : 0 < m) {O : Set (EN m)} (hO : IsOpen 
   haveI : IsFiniteMeasure ((volume : Measure (EN m)).restrict (Metric.ball (0 : EN m) r)) :=
     isFiniteMeasure_restrict.mpr measure_ball_lt_top.ne
   have hs : Ioo (-ε) ε ∈ 𝓝 (0 : ℝ) := Ioo_mem_nhds (by linarith) hε
-  have hφ : ∀ t : ℝ, Continuous (fun z : EN m => x₀ + t • w + z) := fun t =>
+  have hφ : ∀ t : ℝ, Continuous (fun z : EN m ↦ x₀ + t • w + z) := fun t ↦
     continuous_const.add continuous_id
-  have hF_meas : ∀ᶠ t in 𝓝 (0 : ℝ), AEStronglyMeasurable (fun z : EN m => u (x₀ + t • w + z))
+  have hF_meas : ∀ᶠ t in 𝓝 (0 : ℝ), AEStronglyMeasurable (fun z : EN m ↦ u (x₀ + t • w + z))
       ((volume : Measure (EN m)).restrict (Metric.ball (0 : EN m) r)) := by
     filter_upwards [hs] with t ht
     exact (hcont_u.comp (hφ t).continuousOn
-      (fun z hz => hmemO t ht z (Metric.ball_subset_closedBall hz))).aestronglyMeasurable
+      (fun z hz ↦ hmemO t ht z (Metric.ball_subset_closedBall hz))).aestronglyMeasurable
       Metric.isOpen_ball.measurableSet
   have h0 : (0 : ℝ) ∈ Ioo (-ε) ε := ⟨by linarith, hε⟩
-  have hF_int : Integrable (fun z : EN m => u (x₀ + (0 : ℝ) • w + z))
+  have hF_int : Integrable (fun z : EN m ↦ u (x₀ + (0 : ℝ) • w + z))
       ((volume : Measure (EN m)).restrict (Metric.ball (0 : EN m) r)) :=
     integrableOn_ball_of_continuousOn
-      (hcont_u.comp (hφ 0).continuousOn (fun z hz => hmemO 0 h0 z hz))
-  have hF'_meas : AEStronglyMeasurable (fun z : EN m => fderiv ℝ u (x₀ + (0 : ℝ) • w + z) w)
+      (hcont_u.comp (hφ 0).continuousOn (fun z hz ↦ hmemO 0 h0 z hz))
+  have hF'_meas : AEStronglyMeasurable (fun z : EN m ↦ fderiv ℝ u (x₀ + (0 : ℝ) • w + z) w)
       ((volume : Measure (EN m)).restrict (Metric.ball (0 : EN m) r)) := by
-    have : ContinuousOn (fun z : EN m => fderiv ℝ u (x₀ + (0 : ℝ) • w + z) w)
+    have : ContinuousOn (fun z : EN m ↦ fderiv ℝ u (x₀ + (0 : ℝ) • w + z) w)
         (Metric.ball (0 : EN m) r) :=
       (hfd.comp (hφ 0).continuousOn
-        (fun z hz => hmemO 0 h0 z (Metric.ball_subset_closedBall hz))).clm_apply continuousOn_const
+        (fun z hz ↦ hmemO 0 h0 z (Metric.ball_subset_closedBall hz))).clm_apply continuousOn_const
     exact this.aestronglyMeasurable Metric.isOpen_ball.measurableSet
   obtain ⟨C, hC⟩ := (isCompact_closedBall x₀ R').exists_bound_of_continuousOn (hfd.mono hO'')
   have h_bound : ∀ᵐ z ∂((volume : Measure (EN m)).restrict (Metric.ball (0 : EN m) r)),
       ∀ t ∈ Ioo (-ε) ε, ‖fderiv ℝ u (x₀ + t • w + z) w‖ ≤ C * ‖w‖ := by
-    refine ae_restrict_of_forall_mem Metric.isOpen_ball.measurableSet fun z hz t ht => ?_
+    refine ae_restrict_of_forall_mem Metric.isOpen_ball.measurableSet fun z hz t ht ↦ ?_
     calc ‖fderiv ℝ u (x₀ + t • w + z) w‖
         ≤ ‖fderiv ℝ u (x₀ + t • w + z)‖ * ‖w‖ := ContinuousLinearMap.le_opNorm _ _
       _ ≤ C * ‖w‖ := by
@@ -246,36 +246,36 @@ theorem fderiv_apply_mean_value_ball (hm : 0 < m) {O : Set (EN m)} (hO : IsOpen 
             (hC _ (hmem t ht z (Metric.ball_subset_closedBall hz))) (norm_nonneg w)
   have h_diff : ∀ᵐ z ∂((volume : Measure (EN m)).restrict (Metric.ball (0 : EN m) r)),
       ∀ t ∈ Ioo (-ε) ε,
-        HasDerivAt (fun t' : ℝ => u (x₀ + t' • w + z)) (fderiv ℝ u (x₀ + t • w + z) w) t := by
-    refine ae_restrict_of_forall_mem Metric.isOpen_ball.measurableSet fun z hz t ht => ?_
+        HasDerivAt (fun t' : ℝ ↦ u (x₀ + t' • w + z)) (fderiv ℝ u (x₀ + t • w + z) w) t := by
+    refine ae_restrict_of_forall_mem Metric.isOpen_ball.measurableSet fun z hz t ht ↦ ?_
     have hdiff : DifferentiableAt ℝ u (x₀ + t • w + z) :=
       differentiableAt_of_contDiffOn hO hu1 (hmemO t ht z (Metric.ball_subset_closedBall hz))
-    have hlin : HasDerivAt (fun t' : ℝ => x₀ + t' • w + z) ((1 : ℝ) • w) t :=
+    have hlin : HasDerivAt (fun t' : ℝ ↦ x₀ + t' • w + z) ((1 : ℝ) • w) t :=
       (((hasDerivAt_id t).smul_const w).const_add x₀).add_const z
     rw [one_smul] at hlin
     exact hdiff.hasFDerivAt.comp_hasDerivAt t hlin
   have key := hasDerivAt_integral_of_dominated_loc_of_deriv_le hs hF_meas hF_int hF'_meas h_bound
     (integrable_const (C * ‖w‖)) h_diff
-  have hG' : HasDerivAt (fun t : ℝ => ∫ z in Metric.ball (0 : EN m) r, u (x₀ + t • w + z))
+  have hG' : HasDerivAt (fun t : ℝ ↦ ∫ z in Metric.ball (0 : EN m) r, u (x₀ + t • w + z))
       (∫ z in Metric.ball (0 : EN m) r, fderiv ℝ u (x₀ + (0 : ℝ) • w + z) w) 0 := key.2
   -- the derivative of `t ↦ |B_r| u (x₀ + t • w)` at `0`
   have hdiff₀ : DifferentiableAt ℝ u x₀ :=
     differentiableAt_of_contDiffOn hO hu1 (hO' (Metric.mem_closedBall_self hr.le))
-  have hlin₀ : HasDerivAt (fun t : ℝ => x₀ + t • w) ((1 : ℝ) • w) 0 :=
+  have hlin₀ : HasDerivAt (fun t : ℝ ↦ x₀ + t • w) ((1 : ℝ) • w) 0 :=
     ((hasDerivAt_id (0 : ℝ)).smul_const w).const_add x₀
   rw [one_smul] at hlin₀
-  have hcomp : HasDerivAt (fun t : ℝ => u (x₀ + t • w)) (fderiv ℝ u (x₀ + (0 : ℝ) • w) w) 0 :=
+  have hcomp : HasDerivAt (fun t : ℝ ↦ u (x₀ + t • w)) (fderiv ℝ u (x₀ + (0 : ℝ) • w) w) 0 :=
     (by rw [zero_smul, add_zero]; exact hdiff₀.hasFDerivAt : HasFDerivAt u (fderiv ℝ u (x₀ + (0 : ℝ) • w)) (x₀ + (0 : ℝ) • w)).comp_hasDerivAt 0 hlin₀
-  have hH : HasDerivAt (fun t : ℝ => (volume (Metric.ball x₀ r)).toReal * u (x₀ + t • w))
+  have hH : HasDerivAt (fun t : ℝ ↦ (volume (Metric.ball x₀ r)).toReal * u (x₀ + t • w))
       ((volume (Metric.ball x₀ r)).toReal * fderiv ℝ u (x₀ + (0 : ℝ) • w) w) 0 :=
     hcomp.const_mul _
-  have hev : (fun t : ℝ => ∫ z in Metric.ball (0 : EN m) r, u (x₀ + t • w + z))
-      =ᶠ[𝓝 (0 : ℝ)] fun t => (volume (Metric.ball x₀ r)).toReal * u (x₀ + t • w) := by
+  have hev : (fun t : ℝ ↦ ∫ z in Metric.ball (0 : EN m) r, u (x₀ + t • w + z))
+      =ᶠ[𝓝 (0 : ℝ)] fun t ↦ (volume (Metric.ball x₀ r)).toReal * u (x₀ + t • w) := by
     filter_upwards [hs] with t ht
     exact hG t ht
   have huniq := (hG'.congr_of_eventuallyEq hev.symm).unique hH
   simp only [zero_smul, add_zero] at huniq
-  rw [setIntegral_ball_translate (fun x => fderiv ℝ u x w) x₀ r, huniq]
+  rw [setIntegral_ball_translate (fun x ↦ fderiv ℝ u x w) x₀ r, huniq]
   have hvol : (volume (Metric.ball x₀ r)).toReal ≠ 0 := (volume_ball_pos x₀ hr).ne'
   field_simp
 
@@ -304,7 +304,7 @@ theorem fderiv_apply_bound_sup (hm : 0 < m) {O : Set (EN m)} (hO : IsOpen O) {x�
   rw [fderiv_apply_mean_value_ball hm hO hr hO' hu hharm w,
     BallND.divergence_theorem_ball hm x₀ hr hO hO' hu1 w]
   have hbound := norm_setIntegral_le_of_norm_le_const (μ := μHE[m]) (s := Metric.sphere x₀ r)
-    (f := fun x => u x * ⟪(1 / r) • (x - x₀), w⟫) (C := M * ‖w‖)
+    (f := fun x ↦ u x * ⟪(1 / r) • (x - x₀), w⟫) (C := M * ‖w‖)
     (MeanValueND.muHE_sphere_lt_top hm x₀ hr) (by
       intro x hx
       rw [Real.norm_eq_abs, abs_mul]
@@ -341,7 +341,7 @@ theorem norm_gradient_le_sup (hm : 0 < m) {O : Set (EN m)} (hO : IsOpen O) {x₀
     ‖gradient u x₀‖ ≤ (((m : ℝ) + 1) / r) * M := by
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM x₀ (Metric.mem_closedBall_self hr.le))
   rw [norm_gradient_eq_norm_fderiv]
-  refine ContinuousLinearMap.opNorm_le_bound _ (mul_nonneg (by positivity) hM0) fun w => ?_
+  refine ContinuousLinearMap.opNorm_le_bound _ (mul_nonneg (by positivity) hM0) fun w ↦ ?_
   rw [Real.norm_eq_abs]
   exact fderiv_apply_bound_sup hm hO hr hO' hu hharm hM w
 
@@ -361,10 +361,10 @@ theorem norm_gradient_le_integral (hm : 0 < m) {O : Set (EN m)} (hO : IsOpen O) 
   have hO2 : Metric.closedBall x₀ (r / 2) ⊆ O :=
     (Metric.closedBall_subset_closedBall (by linarith)).trans hO'
   have hcont : ContinuousOn u (Metric.closedBall x₀ r) := hu.continuousOn.mono hO'
-  have hint : IntegrableOn (fun x => |u x|) (Metric.ball x₀ r) volume :=
+  have hint : IntegrableOn (fun x ↦ |u x|) (Metric.ball x₀ r) volume :=
     integrableOn_ball_of_continuousOn hcont.abs
   set I := ∫ x in Metric.ball x₀ r, |u x| with hI_def
-  have hI : 0 ≤ I := setIntegral_nonneg Metric.isOpen_ball.measurableSet fun x _ => abs_nonneg _
+  have hI : 0 ≤ I := setIntegral_nonneg Metric.isOpen_ball.measurableSet fun x _ ↦ abs_nonneg _
   have hM : ∀ x ∈ Metric.closedBall x₀ (r / 2), |u x| ≤ (1 / ((r / 2) ^ (m + 1) * α)) * I := by
     intro x hx
     have hxd : dist x x₀ ≤ r / 2 := Metric.mem_closedBall.mp hx
@@ -377,7 +377,7 @@ theorem norm_gradient_le_integral (hm : 0 < m) {O : Set (EN m)} (hO : IsOpen O) 
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
     calc |∫ y in Metric.ball x (r / 2), u y| ≤ ∫ y in Metric.ball x (r / 2), |u y| :=
           abs_integral_le_integral_abs
-      _ ≤ I := setIntegral_mono_set hint (ae_of_all _ fun y => abs_nonneg _) hsub.eventuallyLE
+      _ ≤ I := setIntegral_mono_set hint (ae_of_all _ fun y ↦ abs_nonneg _) hsub.eventuallyLE
   have hgrad := norm_gradient_le_sup hm hO hr2 hO2 hu hharm hM
   refine hgrad.trans (le_of_eq ?_)
   have hr0 : r ≠ 0 := hr.ne'
@@ -407,9 +407,9 @@ theorem fderiv_eq_zero_of_bounded (hm : 0 < m) {u : EN m → ℝ} (hu : ContDiff
   ext w
   rw [_root_.zero_apply]
   refine abs_eq_zero.mp (eq_zero_of_le_div (abs_nonneg _) (K := ((m : ℝ) + 1) * M * ‖w‖)
-    fun r hr => ?_)
+    fun r hr ↦ ?_)
   have h := fderiv_apply_bound_sup hm isOpen_univ (x₀ := x) (r := r) (by linarith)
-    (subset_univ _) hu.contDiffOn (fun y _ => hharm y) (fun y _ => hM y) w
+    (subset_univ _) hu.contDiffOn (fun y _ ↦ hharm y) (fun y _ ↦ hM y) w
   refine h.trans (le_of_eq ?_)
   ring
 
@@ -437,12 +437,12 @@ theorem eq_zero_of_integrable (hm : 0 < m) {u : EN m → ℝ} (hu : ContDiff ℝ
   set α := (volume (Metric.ball (0 : EN m) 1)).toReal with hα_def
   have hα : 0 < α := volume_unitBall_pos
   set N := ∫ y, |u y| with hN_def
-  refine abs_eq_zero.mp (eq_zero_of_le_div (abs_nonneg _) (K := N / α) fun r hr => ?_)
+  refine abs_eq_zero.mp (eq_zero_of_le_div (abs_nonneg _) (K := N / α) fun r hr ↦ ?_)
   have hr0 : 0 < r := by linarith
   have h1 := abs_mul_volume_le_integral_abs hm isOpen_univ (x := x) hr0 (subset_univ _)
-    hu.contDiffOn (fun y _ => hharm y)
+    hu.contDiffOn (fun y _ ↦ hharm y)
   have h2 : ∫ y in Metric.ball x r, |u y| ≤ N :=
-    setIntegral_le_integral hint.abs (ae_of_all _ fun y => abs_nonneg _)
+    setIntegral_le_integral hint.abs (ae_of_all _ fun y ↦ abs_nonneg _)
   rw [volume_ball_toReal x hr0] at h1
   have hpow : r ≤ r ^ (m + 1) := le_self_pow₀ hr (Nat.succ_ne_zero m)
   rw [div_div, le_div_iff₀ (by positivity)]
@@ -460,7 +460,7 @@ theorem eq_zero_of_memLp_two (hm : 0 < m) {u : EN m → ℝ} (hu : ContDiff ℝ 
   set α := (volume (Metric.ball (0 : EN m) 1)).toReal with hα_def
   have hα : 0 < α := volume_unitBall_pos
   set S := ∫ y, u y ^ 2 with hS_def
-  have hsq : Integrable (fun y => u y ^ 2) volume := hL2.integrable_sq
+  have hsq : Integrable (fun y ↦ u y ^ 2) volume := hL2.integrable_sq
   -- key estimate: `|u(x)|² |B(x,r)| ≤ ‖u‖₂²`
   have hkey : ∀ r : ℝ, 0 < r → |u x| ^ 2 * (volume (Metric.ball x r)).toReal ≤ S := by
     intro r hr
@@ -469,25 +469,25 @@ theorem eq_zero_of_memLp_two (hm : 0 < m) {u : EN m → ℝ} (hu : ContDiff ℝ 
     have hV : 0 < V := volume_ball_pos x hr
     have h1 : a * V ≤ ∫ y in Metric.ball x r, |u y| :=
       abs_mul_volume_le_integral_abs hm isOpen_univ hr (subset_univ _) hu.contDiffOn
-        (fun y _ => hharm y)
-    have hint_abs : IntegrableOn (fun y => |u y|) (Metric.ball x r) volume :=
+        (fun y _ ↦ hharm y)
+    have hint_abs : IntegrableOn (fun y ↦ |u y|) (Metric.ball x r) volume :=
       integrableOn_ball_of_continuousOn hu.continuous.continuousOn.abs
-    have hint_sq : IntegrableOn (fun y => u y ^ 2) (Metric.ball x r) volume := hsq.integrableOn
+    have hint_sq : IntegrableOn (fun y ↦ u y ^ 2) (Metric.ball x r) volume := hsq.integrableOn
     have h2 : ∫ y in Metric.ball x r, 2 * a * |u y|
         ≤ ∫ y in Metric.ball x r, (u y ^ 2 + a ^ 2) := by
       refine setIntegral_mono_on (hint_abs.const_mul _)
         (hint_sq.add (integrableOn_const measure_ball_lt_top.ne))
-        Metric.isOpen_ball.measurableSet fun y _ => ?_
+        Metric.isOpen_ball.measurableSet fun y _ ↦ ?_
       nlinarith [sq_nonneg (|u y| - a), sq_abs (u y)]
     rw [integral_const_mul, integral_add hint_sq (integrableOn_const measure_ball_lt_top.ne),
       setIntegral_const, measureReal_def, smul_eq_mul] at h2
     have h3 : ∫ y in Metric.ball x r, u y ^ 2 ≤ S :=
-      setIntegral_le_integral hsq (ae_of_all _ fun y => sq_nonneg _)
+      setIntegral_le_integral hsq (ae_of_all _ fun y ↦ sq_nonneg _)
     have h4 : 2 * a * (a * V) ≤ 2 * a * ∫ y in Metric.ball x r, |u y| :=
       mul_le_mul_of_nonneg_left h1 (by positivity)
     nlinarith
   have hsq0 : |u x| ^ 2 = 0 := by
-    refine eq_zero_of_le_div (sq_nonneg _) (K := S / α) fun r hr => ?_
+    refine eq_zero_of_le_div (sq_nonneg _) (K := S / α) fun r hr ↦ ?_
     have hr0 : 0 < r := by linarith
     have h := hkey r hr0
     rw [volume_ball_toReal x hr0] at h
@@ -555,7 +555,7 @@ theorem harnack_half_ball_of_harmonic (hm : 0 < m) {O : Set (EN m)} (hO : IsOpen
   have hint : IntegrableOn u (Metric.ball x₀ R) volume :=
     integrableOn_ball_of_continuousOn (hu.continuousOn.mono hO')
   have h := le_of_mean_value_of_ball_subset hR2 hR hsub
-    (fun y hy => hu0 y (hO' (Metric.ball_subset_closedBall hy))) hint
+    (fun y hy ↦ hu0 y (hO' (Metric.ball_subset_closedBall hy))) hint
     (MeanValueND.mean_value_ball hm hO hOx hu hharm hR2 le_rfl)
     (MeanValueND.mean_value_ball hm hO hO' hu hharm hR le_rfl)
   have h2 : R / (R / 2) = 2 := by field_simp
@@ -564,12 +564,12 @@ theorem harnack_half_ball_of_harmonic (hm : 0 < m) {O : Set (EN m)} (hO : IsOpen
 /-! ### Liouville for sublinear growth -/
 
 /-- If `φ(R)/R → 0` as `R → ∞`, then `φ(c + R)/R → 0` for every shift `c`. -/
-theorem tendsto_shift_div {φ : ℝ → ℝ} (hlim : Tendsto (fun R => φ R / R) atTop (𝓝 0)) (c : ℝ) :
-    Tendsto (fun R => φ (c + R) / R) atTop (𝓝 0) := by
-  have h1 : Tendsto (fun R => φ (c + R) / (c + R)) atTop (𝓝 0) :=
+theorem tendsto_shift_div {φ : ℝ → ℝ} (hlim : Tendsto (fun R ↦ φ R / R) atTop (𝓝 0)) (c : ℝ) :
+    Tendsto (fun R ↦ φ (c + R) / R) atTop (𝓝 0) := by
+  have h1 : Tendsto (fun R ↦ φ (c + R) / (c + R)) atTop (𝓝 0) :=
     hlim.comp (tendsto_atTop_add_const_left atTop c tendsto_id)
-  have h2 : Tendsto (fun R : ℝ => (c + R) / R) atTop (𝓝 1) := by
-    have : Tendsto (fun R : ℝ => c / R + 1) atTop (𝓝 (0 + 1)) :=
+  have h2 : Tendsto (fun R : ℝ ↦ (c + R) / R) atTop (𝓝 1) := by
+    have : Tendsto (fun R : ℝ ↦ c / R + 1) atTop (𝓝 (0 + 1)) :=
       (tendsto_const_nhds.div_atTop tendsto_id).add tendsto_const_nhds
     rw [zero_add] at this
     refine this.congr' ?_
@@ -586,11 +586,11 @@ theorem tendsto_shift_div {φ : ℝ → ℝ} (hlim : Tendsto (fun R => φ R / R)
 `|u(x)| ≤ φ(‖x‖)` with `φ` nondecreasing and `φ(R)/R → 0`, then `Du ≡ 0`. -/
 theorem fderiv_eq_zero_of_sublinear (hm : 0 < m) {u : EN m → ℝ} (hu : ContDiff ℝ 2 u)
     (hharm : ∀ x, laplacian u x = 0) {φ : ℝ → ℝ} (hφ : Monotone φ)
-    (hgrowth : ∀ x, |u x| ≤ φ ‖x‖) (hlim : Tendsto (fun R => φ R / R) atTop (𝓝 0))
+    (hgrowth : ∀ x, |u x| ≤ φ ‖x‖) (hlim : Tendsto (fun R ↦ φ R / R) atTop (𝓝 0))
     (x : EN m) : fderiv ℝ u x = 0 := by
   ext w
   rw [_root_.zero_apply]
-  set f : ℝ → ℝ := fun R => (((m : ℝ) + 1) * ‖w‖) * (φ (‖x‖ + R) / R) with hf_def
+  set f : ℝ → ℝ := fun R ↦ (((m : ℝ) + 1) * ‖w‖) * (φ (‖x‖ + R) / R) with hf_def
   have hf : Tendsto f atTop (𝓝 0) := by
     have := (tendsto_shift_div hlim ‖x‖).const_mul (((m : ℝ) + 1) * ‖w‖)
     rwa [mul_zero] at this
@@ -604,7 +604,7 @@ theorem fderiv_eq_zero_of_sublinear (hm : 0 < m) {u : EN m → ℝ} (hu : ContDi
         _ ≤ ‖x‖ + ‖y - x‖ := norm_add_le _ _
         _ ≤ ‖x‖ + R := by rw [← dist_eq_norm]; linarith
     have h := fderiv_apply_bound_sup hm isOpen_univ (x₀ := x) hR (subset_univ _) hu.contDiffOn
-      (fun y _ => hharm y) hM w
+      (fun y _ ↦ hharm y) hM w
     refine h.trans (le_of_eq ?_)
     rw [hf_def]
     ring
@@ -614,7 +614,7 @@ theorem fderiv_eq_zero_of_sublinear (hm : 0 < m) {u : EN m → ℝ} (hu : ContDi
 `|u(x)| ≤ φ(‖x‖)`, `φ` nondecreasing and `φ(R)/R → 0`, is constant. -/
 theorem liouville_of_sublinear (hm : 0 < m) {u : EN m → ℝ} (hu : ContDiff ℝ 2 u)
     (hharm : ∀ x, laplacian u x = 0) {φ : ℝ → ℝ} (hφ : Monotone φ)
-    (hgrowth : ∀ x, |u x| ≤ φ ‖x‖) (hlim : Tendsto (fun R => φ R / R) atTop (𝓝 0)) :
+    (hgrowth : ∀ x, |u x| ≤ φ ‖x‖) (hlim : Tendsto (fun R ↦ φ R / R) atTop (𝓝 0)) :
     ∀ x y, u x = u y :=
   is_const_of_fderiv_eq_zero (hu.differentiable (by norm_num))
     (fderiv_eq_zero_of_sublinear hm hu hharm hφ hgrowth hlim)
@@ -627,21 +627,21 @@ open scoped ContDiff
 
 /-- Directional derivatives of a smooth function are smooth. -/
 theorem contDiff_fderiv_apply {u : EN m → ℝ} (hu : ContDiff ℝ ∞ u) (w : EN m) :
-    ContDiff ℝ ∞ (fun y => fderiv ℝ u y w) :=
+    ContDiff ℝ ∞ (fun y ↦ fderiv ℝ u y w) :=
   (contDiff_infty_iff_fderiv.mp hu).2.clm_apply contDiff_const
 
 /-- `D^{k+1} u(x)[v] = D^k(∂_{v_k} u)(x)[v_0, …, v_{k-1}]` for smooth `u`. -/
 theorem iteratedFDeriv_succ_eq_iteratedFDeriv_fderiv_apply {u : EN m → ℝ} (hu : ContDiff ℝ ∞ u)
     (k : ℕ) (x : EN m) (v : Fin (k + 1) → EN m) :
     iteratedFDeriv ℝ (k + 1) u x v
-      = iteratedFDeriv ℝ k (fun y => fderiv ℝ u y (v (Fin.last k))) x (Fin.init v) := by
+      = iteratedFDeriv ℝ k (fun y ↦ fderiv ℝ u y (v (Fin.last k))) x (Fin.init v) := by
   rw [iteratedFDeriv_succ_apply_right]
   have hfd : ContDiffAt ℝ k (fderiv ℝ u) x :=
     ((contDiff_infty_iff_fderiv.mp hu).2.of_le (WithTop.coe_le_coe.mpr le_top)).contDiffAt
   have h := ContinuousLinearMap.iteratedFDeriv_comp_left
     (ContinuousLinearMap.apply ℝ ℝ (v (Fin.last k))) hfd (i := k) le_rfl
   have hcomp : (ContinuousLinearMap.apply ℝ ℝ (v (Fin.last k))) ∘ (fderiv ℝ u)
-      = fun y => fderiv ℝ u y (v (Fin.last k)) := by
+      = fun y ↦ fderiv ℝ u y (v (Fin.last k)) := by
     ext y
     rfl
   rw [hcomp] at h
@@ -658,7 +658,7 @@ theorem iteratedFDeriv_eq_zero_of_polynomial_growth (hm : 0 < m) {k : ℕ} :
   | zero =>
     intro u hu hharm C hgrowth x
     ext v
-    have hM : ∀ y, |u y| ≤ C := fun y => by simpa using hgrowth y
+    have hM : ∀ y, |u y| ≤ C := fun y ↦ by simpa using hgrowth y
     rw [iteratedFDeriv_one_apply,
       fderiv_eq_zero_of_bounded hm (hu.of_le (WithTop.coe_le_coe.mpr le_top)) hharm hM,
       _root_.zero_apply]
@@ -674,9 +674,9 @@ theorem iteratedFDeriv_eq_zero_of_polynomial_growth (hm : 0 < m) {k : ℕ} :
     set w := v (Fin.last (k + 1)) with hw_def
     have hu2 : ContDiff ℝ 2 u := hu.of_le (WithTop.coe_le_coe.mpr le_top)
     have hu3 : ContDiff ℝ 3 u := hu.of_le (WithTop.coe_le_coe.mpr le_top)
-    have hw_smooth : ContDiff ℝ ∞ (fun y => fderiv ℝ u y w) := contDiff_fderiv_apply hu w
-    have hw_harm : ∀ y, laplacian (fun y => fderiv ℝ u y w) y = 0 := fun y =>
-      laplacian_fderiv_eq_zero isOpen_univ hu3.contDiffOn (fun z _ => hharm z) w y (mem_univ y)
+    have hw_smooth : ContDiff ℝ ∞ (fun y ↦ fderiv ℝ u y w) := contDiff_fderiv_apply hu w
+    have hw_harm : ∀ y, laplacian (fun y ↦ fderiv ℝ u y w) y = 0 := fun y ↦
+      laplacian_fderiv_eq_zero isOpen_univ hu3.contDiffOn (fun z _ ↦ hharm z) w y (mem_univ y)
     have hw_growth : ∀ y, |fderiv ℝ u y w|
         ≤ (((m : ℝ) + 1) * C * 2 ^ (k + 1) * ‖w‖) * (1 + ‖y‖) ^ k := by
       intro y
@@ -690,7 +690,7 @@ theorem iteratedFDeriv_eq_zero_of_polynomial_growth (hm : 0 < m) {k : ℕ} :
           _ ≤ 1 + (‖y‖ + ‖z - y‖) := by linarith [norm_add_le y (z - y)]
           _ ≤ 2 * (1 + ‖y‖) := by rw [← dist_eq_norm]; linarith
       have h := fderiv_apply_bound_sup hm isOpen_univ (x₀ := y) hr (subset_univ _)
-        hu2.contDiffOn (fun z _ => hharm z) hM w
+        hu2.contDiffOn (fun z _ ↦ hharm z) hM w
       refine h.trans (le_of_eq ?_)
       rw [mul_pow, pow_succ (1 + ‖y‖) k]
       field_simp
@@ -706,7 +706,7 @@ theorem exists_mvPolynomial_of_polynomial_growth (hm : 0 < m) {u : EN m → ℝ}
     (hgrowth : ∀ x, |u x| ≤ C * (1 + ‖x‖) ^ k) {ι : Type*} [Fintype ι]
     (b : OrthonormalBasis ι ℝ (EN m)) :
     ∃ p : MvPolynomial ι ℝ, p.totalDegree ≤ k ∧
-      ∀ x, u x = MvPolynomial.eval (fun i => ⟪b i, x⟫) p :=
+      ∀ x, u x = MvPolynomial.eval (fun i ↦ ⟪b i, x⟫) p :=
   TaylorPolynomial.exists_mvPolynomial_of_iteratedFDeriv_eq_zero_orthonormal b hu
     (iteratedFDeriv_eq_zero_of_polynomial_growth hm hu hharm hgrowth)
 
@@ -719,19 +719,19 @@ end PolynomialGrowth
 theorem eqOn_ball_of_le (hm : 0 < m) {O : Set (EN m)} (hO : IsOpen O) {x₀ : EN m} {r : ℝ}
     (hr : 0 < r) (hO' : Metric.closedBall x₀ r ⊆ O) {u : EN m → ℝ} (hu : ContDiffOn ℝ 2 u O)
     (hharm : ∀ x ∈ O, laplacian u x = 0) (hle : ∀ x ∈ Metric.ball x₀ r, u x ≤ u x₀) :
-    EqOn u (fun _ => u x₀) (Metric.ball x₀ r) := by
+    EqOn u (fun _ ↦ u x₀) (Metric.ball x₀ r) := by
   have hcont : ContinuousOn u (Metric.closedBall x₀ r) := hu.continuousOn.mono hO'
   have hint : IntegrableOn u (Metric.ball x₀ r) volume := integrableOn_ball_of_continuousOn hcont
   have h := integral_ball_eq_of_harmonic hm hO hr hO' hu hharm
-  have hconst : IntegrableOn (fun _ : EN m => u x₀) (Metric.ball x₀ r) volume :=
+  have hconst : IntegrableOn (fun _ : EN m ↦ u x₀) (Metric.ball x₀ r) volume :=
     integrableOn_const measure_ball_lt_top.ne
   have h0 : ∫ x in Metric.ball x₀ r, (u x₀ - u x) = 0 := by
     rw [integral_sub hconst hint, setIntegral_const, measureReal_def, smul_eq_mul, h]
     ring
-  have hnn : 0 ≤ᵐ[volume.restrict (Metric.ball x₀ r)] fun x => u x₀ - u x :=
-    ae_restrict_of_forall_mem Metric.isOpen_ball.measurableSet fun x hx =>
+  have hnn : 0 ≤ᵐ[volume.restrict (Metric.ball x₀ r)] fun x ↦ u x₀ - u x :=
+    ae_restrict_of_forall_mem Metric.isOpen_ball.measurableSet fun x hx ↦
       sub_nonneg.mpr (hle x hx)
-  have hae : (fun x => u x₀ - u x) =ᵐ[volume.restrict (Metric.ball x₀ r)] 0 :=
+  have hae : (fun x ↦ u x₀ - u x) =ᵐ[volume.restrict (Metric.ball x₀ r)] 0 :=
     (integral_eq_zero_iff_of_nonneg_ae hnn (hconst.sub hint)).mp h0
   have heq := Measure.eqOn_open_of_ae_eq hae Metric.isOpen_ball
     ((continuousOn_const.sub hcont).mono Metric.ball_subset_closedBall) continuousOn_const
@@ -754,10 +754,10 @@ theorem strong_maximum_principle (hm : 0 < m) {O : Set (EN m)} (hO : IsOpen O)
     rintro x ⟨hxO, hxu⟩
     obtain ⟨ε, hε, hεO⟩ := Metric.isOpen_iff.mp hO x hxO
     have hε2 : 0 < ε / 2 := by positivity
-    refine ⟨ε / 2, hε2, fun y hy => ?_⟩
+    refine ⟨ε / 2, hε2, fun y hy ↦ ?_⟩
     have hO' : Metric.closedBall x (ε / 2) ⊆ O :=
       (Metric.closedBall_subset_ball (by linarith)).trans hεO
-    have hle : ∀ z ∈ Metric.ball x (ε / 2), u z ≤ u x := fun z hz => by
+    have hle : ∀ z ∈ Metric.ball x (ε / 2), u z ≤ u x := fun z hz ↦ by
       rw [hxu]
       exact hmax z (hO' (Metric.ball_subset_closedBall hz))
     have heq := eqOn_ball_of_le hm hO hε2 hO' hu hharm hle hy
@@ -773,7 +773,7 @@ theorem strong_maximum_principle (hm : 0 < m) {O : Set (EN m)} (hO : IsOpen O)
     obtain ⟨z, hzV, hzU⟩ := mem_closure_iff_nhds.mp hy _ (hcont.eventually_ne hne)
     exact hzV hzU.2
   have hsub := hconn.subset_of_closure_inter_subset hUopen ⟨x₀, hx₀, hx₀, rfl⟩ hclos
-  exact fun x hx => (hsub hx).2
+  exact fun x hx ↦ (hsub hx).2
 
 /-- `Δ(-u) = -Δu` for the layer's Laplacian. -/
 theorem laplacian_neg (u : EN m → ℝ) (x : EN m) : laplacian (-u) x = -laplacian u x := by
@@ -789,8 +789,8 @@ theorem strong_minimum_principle (hm : 0 < m) {O : Set (EN m)} (hO : IsOpen O)
     (hharm : ∀ x ∈ O, laplacian u x = 0) {x₀ : EN m} (hx₀ : x₀ ∈ O)
     (hmin : ∀ x ∈ O, u x₀ ≤ u x) : ∀ x ∈ O, u x = u x₀ := by
   have h := strong_maximum_principle hm hO hconn (u := -u) hu.neg
-    (fun x hx => by rw [laplacian_neg, hharm x hx, neg_zero]) hx₀
-    (fun x hx => by simp only [Pi.neg_apply]; linarith [hmin x hx])
+    (fun x hx ↦ by rw [laplacian_neg, hharm x hx, neg_zero]) hx₀
+    (fun x hx ↦ by simp only [Pi.neg_apply]; linarith [hmin x hx])
   intro x hx
   have hx' := h x hx
   simp only [Pi.neg_apply, neg_inj] at hx'
@@ -810,27 +810,27 @@ theorem norm_gradient_le_sup_mathlib (hm : 0 < m) {O : Set (EN m)} (hO : IsOpen 
     (hM : ∀ x ∈ Metric.closedBall x₀ r, |u x| ≤ M) :
     ‖gradient u x₀‖ ≤ (((m : ℝ) + 1) / r) * M :=
   norm_gradient_le_sup hm hO hr hO' hu
-    (fun x hx => (Basics.GeneralizedDivergenceStandalone.laplacian_eq_mathlib u x).trans
+    (fun x hx ↦ (Basics.GeneralizedDivergenceStandalone.laplacian_eq_mathlib u x).trans
       (hharm x hx)) hM
 
 /-- Liouville's theorem, with Mathlib's `Δ`. -/
 theorem liouville_bounded_mathlib (hm : 0 < m) {u : EN m → ℝ} (hu : ContDiff ℝ 2 u)
     (hharm : ∀ x, Δ u x = 0) {M : ℝ} (hM : ∀ x, |u x| ≤ M) : ∀ x y, u x = u y :=
   liouville_bounded hm hu
-    (fun x => (Basics.GeneralizedDivergenceStandalone.laplacian_eq_mathlib u x).trans (hharm x)) hM
+    (fun x ↦ (Basics.GeneralizedDivergenceStandalone.laplacian_eq_mathlib u x).trans (hharm x)) hM
 
 /-- An integrable harmonic function vanishes, with Mathlib's `Δ`. -/
 theorem eq_zero_of_integrable_mathlib (hm : 0 < m) {u : EN m → ℝ} (hu : ContDiff ℝ 2 u)
     (hharm : ∀ x, Δ u x = 0) (hint : Integrable u volume) : ∀ x, u x = 0 :=
   eq_zero_of_integrable hm hu
-    (fun x => (Basics.GeneralizedDivergenceStandalone.laplacian_eq_mathlib u x).trans (hharm x))
+    (fun x ↦ (Basics.GeneralizedDivergenceStandalone.laplacian_eq_mathlib u x).trans (hharm x))
     hint
 
 /-- A square-integrable harmonic function vanishes, with Mathlib's `Δ`. -/
 theorem eq_zero_of_memLp_two_mathlib (hm : 0 < m) {u : EN m → ℝ} (hu : ContDiff ℝ 2 u)
     (hharm : ∀ x, Δ u x = 0) (hL2 : MemLp u 2 volume) : ∀ x, u x = 0 :=
   eq_zero_of_memLp_two hm hu
-    (fun x => (Basics.GeneralizedDivergenceStandalone.laplacian_eq_mathlib u x).trans (hharm x))
+    (fun x ↦ (Basics.GeneralizedDivergenceStandalone.laplacian_eq_mathlib u x).trans (hharm x))
     hL2
 
 /-- Strong maximum principle, with Mathlib's `Δ`. -/
@@ -839,7 +839,7 @@ theorem strong_maximum_principle_mathlib (hm : 0 < m) {O : Set (EN m)} (hO : IsO
     (hharm : ∀ x ∈ O, Δ u x = 0) {x₀ : EN m} (hx₀ : x₀ ∈ O)
     (hmax : ∀ x ∈ O, u x ≤ u x₀) : ∀ x ∈ O, u x = u x₀ :=
   strong_maximum_principle hm hO hconn hu
-    (fun x hx => (Basics.GeneralizedDivergenceStandalone.laplacian_eq_mathlib u x).trans
+    (fun x hx ↦ (Basics.GeneralizedDivergenceStandalone.laplacian_eq_mathlib u x).trans
       (hharm x hx)) hx₀ hmax
 
 end MathlibLaplacian
@@ -852,27 +852,27 @@ is continuous with `tsupport f ⊆ B(0,R)`, then `∫_{B(0,R)} u f = (∫_{B(0,R
 theorem integral_mul_radial_eq_center (hm : 0 < m) {R : ℝ} (hR : 0 < R) {u : EN m → ℝ}
     (hu : ContDiffOn ℝ 2 u (Metric.ball 0 R))
     (hharm : ∀ x ∈ Metric.ball (0 : EN m) R, laplacian u x = 0) {f₀ : ℝ → ℝ}
-    (hf : Continuous (fun y : EN m => f₀ ‖y‖))
-    (hsupp : tsupport (fun y : EN m => f₀ ‖y‖) ⊆ Metric.ball 0 R) :
+    (hf : Continuous (fun y : EN m ↦ f₀ ‖y‖))
+    (hsupp : tsupport (fun y : EN m ↦ f₀ ‖y‖) ⊆ Metric.ball 0 R) :
     ∫ y in Metric.ball (0 : EN m) R, u y * f₀ ‖y‖
       = (∫ y in Metric.ball (0 : EN m) R, f₀ ‖y‖) * u 0 := by
   -- `u f` is continuous on the closed ball: it vanishes near the sphere
-  have hg : ContinuousOn (fun y => u y * f₀ ‖y‖) (Metric.closedBall (0 : EN m) R) := by
+  have hg : ContinuousOn (fun y ↦ u y * f₀ ‖y‖) (Metric.closedBall (0 : EN m) R) := by
     intro x hx
-    by_cases hxs : x ∈ tsupport (fun y : EN m => f₀ ‖y‖)
+    by_cases hxs : x ∈ tsupport (fun y : EN m ↦ f₀ ‖y‖)
     · exact ((hu.continuousOn.mul hf.continuousOn).continuousAt
         (Metric.isOpen_ball.mem_nhds (hsupp hxs))).continuousWithinAt
     · have hnhds : ∀ᶠ y in 𝓝 x, (0 : ℝ) = u y * f₀ ‖y‖ := by
         filter_upwards [(isClosed_tsupport _).isOpen_compl.mem_nhds hxs] with y hy
-        have h0 := image_eq_zero_of_notMem_tsupport (f := fun y : EN m => f₀ ‖y‖) hy
+        have h0 := image_eq_zero_of_notMem_tsupport (f := fun y : EN m ↦ f₀ ‖y‖) hy
         beta_reduce at h0
         rw [h0, mul_zero]
-      exact ((continuousAt_const : ContinuousAt (fun _ : EN m => (0 : ℝ)) x).congr
+      exact ((continuousAt_const : ContinuousAt (fun _ : EN m ↦ (0 : ℝ)) x).congr
         hnhds).continuousWithinAt
   rw [MeanValueND.integral_ball_eq_polar hm 0 hR hg,
     MeanValueND.integral_ball_eq_polar hm 0 hR hf.continuousOn, ← integral_mul_const]
-  refine setIntegral_congr_fun measurableSet_Ioo fun ρ hρ => ?_
-  have hsph : ∀ y ∈ Metric.sphere (0 : EN m) ρ, ‖y‖ = ρ := fun y hy =>
+  refine setIntegral_congr_fun measurableSet_Ioo fun ρ hρ ↦ ?_
+  have hsph : ∀ y ∈ Metric.sphere (0 : EN m) ρ, ‖y‖ = ρ := fun y hy ↦
     mem_sphere_zero_iff_norm.mp hy
   have hB : Metric.closedBall (0 : EN m) ρ ⊆ Metric.ball 0 R := Metric.closedBall_subset_ball hρ.2
   have hS : 0 < MeanValueND.sphereMeasure (0 : EN m) ρ := MeanValueND.sphereMeasure_pos hm 0 hρ.1
@@ -883,12 +883,12 @@ theorem integral_mul_radial_eq_center (hm : 0 < m) {R : ℝ} (hR : 0 < R) {u : E
   have h1 : ∫ y in Metric.sphere (0 : EN m) ρ, u y * f₀ ‖y‖ ∂μHE[m]
       = (∫ y in Metric.sphere (0 : EN m) ρ, u y ∂μHE[m]) * f₀ ρ := by
     rw [← integral_mul_const]
-    exact setIntegral_congr_fun (MeanValueND.measurableSet_sphere' 0 ρ) fun y hy => by
+    exact setIntegral_congr_fun (MeanValueND.measurableSet_sphere' 0 ρ) fun y hy ↦ by
       rw [hsph y hy]
   have h2 : ∫ y in Metric.sphere (0 : EN m) ρ, f₀ ‖y‖ ∂μHE[m]
       = MeanValueND.sphereMeasure (0 : EN m) ρ * f₀ ρ := by
     rw [setIntegral_congr_fun (MeanValueND.measurableSet_sphere' 0 ρ)
-      (fun y hy => by rw [hsph y hy] : ∀ y ∈ Metric.sphere (0 : EN m) ρ, f₀ ‖y‖ = f₀ ρ),
+      (fun y hy ↦ by rw [hsph y hy] : ∀ y ∈ Metric.sphere (0 : EN m) ρ, f₀ ‖y‖ = f₀ ρ),
       setIntegral_const, measureReal_def, smul_eq_mul]
     rfl
   rw [h1, h2, hu0]

@@ -88,14 +88,14 @@ theorem abs_helmholtzForm_le (K : ℝ) (u v : HkU d 1 U hU) :
 /-- The Helmholtz form as a continuous bilinear map on `H¹(U)`. -/
 noncomputable def helmholtzBilin (K : ℝ) : HkU d 1 U hU →L[ℝ] HkU d 1 U hU →L[ℝ] ℝ :=
   LinearMap.mkContinuous₂
-    { toFun := fun u =>
-        { toFun := fun v => helmholtzForm K u v
+    { toFun := fun u ↦
+        { toFun := fun v ↦ helmholtzForm K u v
           map_add' := helmholtzForm_add_right K u
-          map_smul' := fun c v => by simp [helmholtzForm_smul_right] }
-      map_add' := fun u u' => LinearMap.ext fun v => helmholtzForm_add_left K u u' v
-      map_smul' := fun c u => LinearMap.ext fun v => by simp [helmholtzForm_smul_left] }
+          map_smul' := fun c v ↦ by simp [helmholtzForm_smul_right] }
+      map_add' := fun u u' ↦ LinearMap.ext fun v ↦ helmholtzForm_add_left K u u' v
+      map_smul' := fun c u ↦ LinearMap.ext fun v ↦ by simp [helmholtzForm_smul_left] }
     ((Fintype.card (Fin d) : ℝ) + |K|)
-    (fun u v => by
+    (fun u v ↦ by
       show ‖helmholtzForm K u v‖ ≤ _
       rw [Real.norm_eq_abs]
       exact abs_helmholtzForm_le K u v)
@@ -108,7 +108,7 @@ noncomputable def helmholtzBilin (K : ℝ) : HkU d 1 U hU →L[ℝ] HkU d 1 U hU
 /-- For `K > 0`, `a_K(v,v) ≥ min 1 K ‖v‖²_{H¹}` on all of `H¹(U)`. -/
 theorem helmholtzBilin_isCoercive {K : ℝ} (hK : 0 < K) :
     IsCoercive (helmholtzBilin (hU := hU) K) := by
-  refine ⟨min 1 K, lt_min one_pos hK, fun v => ?_⟩
+  refine ⟨min 1 K, lt_min one_pos hK, fun v ↦ ?_⟩
   rw [helmholtzBilin_apply, helmholtzForm_self]
   have hDE := dirichletEnergy_nonneg v
   have hL : (0 : ℝ) ≤ ‖WkpU.toLp v‖ ^ 2 := sq_nonneg _
@@ -146,7 +146,7 @@ theorem traceRHS_apply {Γ : Type*} [NormedAddCommGroup Γ] [InnerProductSpace �
 /-- `Σᵢ ‖∂ᵢv‖² = dirichletEnergy v`, reindexed from the `Fin 1 → Fin d` multi-indices. -/
 theorem dirichletEnergy_eq_sum_derivtoLp (v : HkU d 1 U hU) :
     dirichletEnergy v = ∑ s : Fin 1 → Fin d, ‖WkpU.derivtoLp v (1 : ℕ+) (le_refl 1) s‖ ^ 2 := by
-  rw [sum_funUnique_fin (fun s => ‖WkpU.derivtoLp v (1 : ℕ+) (le_refl 1) s‖ ^ 2)]
+  rw [sum_funUnique_fin (fun s ↦ ‖WkpU.derivtoLp v (1 : ℕ+) (le_refl 1) s‖ ^ 2)]
   rfl
 
 /-- **Coercivity on `H¹₀(U)` for `K ≥ 0`** (Poincaré): `a_K(v,v) ≥ ∫|Dv|² ≥ ‖v‖²/(1 + C_P)`. -/
@@ -185,7 +185,7 @@ theorem existsUnique_helmholtzDirichlet (hb : Bornology.IsBounded U) {K : ℝ} (
   have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
   exact existsUnique_of_isCoercive_on (helmholtzBilin (hU := hU) K) (H1U0 d U hU)
     isClosed_closure (by positivity)
-    (fun v hv => helmholtzForm_coercive_on_H1U0 hK hCp hPoincare v hv) uD ℓ
+    (fun v hv ↦ helmholtzForm_coercive_on_H1U0 hK hCp hPoincare v hv) uD ℓ
 
 /-- The right-hand side `ℓ(φ) = ⟪f, φ⟫_{L²}` for `f ∈ L²(U)`. -/
 noncomputable def l2RHS (f : Lp ℝ 2 (μU d U)) : HkU d 1 U hU →L[ℝ] ℝ :=

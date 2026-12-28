@@ -40,7 +40,7 @@ variable {n : ℕ}
 
 /-- `ξ ↦ −i ξ_j / |ξ|` is measurable. -/
 theorem measurable_rieszSymbol_fun (j : Fin n) :
-    Measurable fun ξ : EuclideanSpace ℝ (Fin n) => -Complex.I * (ξ j : ℂ) / (‖ξ‖ : ℂ) := by
+    Measurable fun ξ : EuclideanSpace ℝ (Fin n) ↦ -Complex.I * (ξ j : ℂ) / (‖ξ‖ : ℂ) := by
   fun_prop
 
 /-- `|−i ξ_j / |ξ|| ≤ 1`. -/
@@ -85,14 +85,14 @@ theorem contDiffAt_rieszReal (j : Fin n) {ξ : EuclideanSpace ℝ (Fin n)} (hξ 
 theorem contDiffAt_rieszSymbol (j : Fin n) {ξ : EuclideanSpace ℝ (Fin n)} (hξ : ξ ≠ 0) :
     ContDiffAt ℝ ∞ (rieszSymbol j).m ξ := by
   have hfun : (rieszSymbol j).m =
-      fun ξ => -Complex.I * ((rieszReal j ξ : ℝ) : ℂ) := funext (rieszSymbol_m j)
+      fun ξ ↦ -Complex.I * ((rieszReal j ξ : ℝ) : ℂ) := funext (rieszSymbol_m j)
   rw [hfun]
   exact contDiffAt_const.mul
     (Complex.ofRealCLM.contDiff.contDiffAt.comp ξ (contDiffAt_rieszReal j hξ))
 
 theorem exists_isSymbolZero_rieszSymbol (j : Fin n) (N : ℕ) :
     ∃ A : ℕ → ℝ, SymbolClassZero.IsSymbolZero N A (rieszSymbol j).m := by
-  refine SymbolClassZero.isSymbolZero_of_homogeneous N (fun ξ hξ => ?_) fun t ht ξ =>
+  refine SymbolClassZero.isSymbolZero_of_homogeneous N (fun ξ hξ ↦ ?_) fun t ht ξ ↦
     rieszSymbol_m_smul j ht ξ
   exact ((contDiffAt_rieszSymbol j hξ).of_le (by exact_mod_cast le_top)).contDiffWithinAt
 
@@ -121,10 +121,10 @@ theorem norm_riesz_le (j : Fin n) (g : Lp ℂ 2 (volume : Measure (EuclideanSpac
 /-- On Schwartz functions, `R_j F = 𝓕⁻(−i ξ_j/|ξ| · 𝓕 F)` almost everywhere. -/
 theorem coeFn_riesz_toLp (j : Fin n) (F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
     riesz j (F.toLp 2) =ᵐ[volume]
-      𝓕⁻ (fun w => (rieszSymbol j).m w * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w) := by
+      𝓕⁻ (fun w ↦ (rieszSymbol j).m w * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w) := by
   set G := mulL2 (rieszSymbol j) ((𝓕 F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)).toLp 2)
   have hG : (G : EuclideanSpace ℝ (Fin n) → ℂ) =ᵐ[volume]
-      fun w => (rieszSymbol j).m w * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w := by
+      fun w ↦ (rieszSymbol j).m w * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w := by
     filter_upwards [coeFn_mulL2 (rieszSymbol j) ((𝓕 F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)).toLp 2),
       (𝓕 F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)).coeFn_toLp two_ne_zero] with w h1 h2
     rw [h1, h2, SchwartzMap.fourier_coe]

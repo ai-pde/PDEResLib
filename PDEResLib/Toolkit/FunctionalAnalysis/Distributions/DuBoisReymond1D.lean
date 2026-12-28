@@ -40,11 +40,11 @@ a smooth compactly supported `χ` with `tsupport χ ⊆ (a,b)`, namely `χ(x) = 
 theorem exists_primitive_of_tsupport_subset {a b : ℝ} {φ : ℝ → ℝ} (hφ : ContDiff ℝ ∞ φ)
     (hc : HasCompactSupport φ) (hsupp : tsupport φ ⊆ Ioo a b) (h0 : ∫ x, φ x = 0) :
     ∃ χ : ℝ → ℝ, ContDiff ℝ ∞ χ ∧ HasCompactSupport χ ∧ tsupport χ ⊆ Ioo a b ∧ deriv χ = φ := by
-  set χ : ℝ → ℝ := fun x => ∫ t in a..x, φ t with hχ
-  have hderiv : deriv χ = φ := funext fun x => hφ.continuous.deriv_integral φ a x
+  set χ : ℝ → ℝ := fun x ↦ ∫ t in a..x, φ t with hχ
+  have hderiv : deriv χ = φ := funext fun x ↦ hφ.continuous.deriv_integral φ a x
   have hsmooth : ContDiff ℝ ∞ χ := by
     rw [contDiff_infty_iff_deriv]
-    refine ⟨fun x => (hφ.continuous.integral_hasStrictDerivAt a x).hasDerivAt.differentiableAt,
+    refine ⟨fun x ↦ (hφ.continuous.integral_hasStrictDerivAt a x).hasDerivAt.differentiableAt,
       ?_⟩
     rw [hderiv]; exact hφ
   by_cases hne : (tsupport φ).Nonempty
@@ -55,12 +55,12 @@ theorem exists_primitive_of_tsupport_subset {a b : ℝ} {φ : ℝ → ℝ} (hφ 
     have hMmem : M ∈ tsupport φ := hcpt.sSup_mem hne
     have hmab := hsupp hmmem
     have hMab := hsupp hMmem
-    have hle : ∀ t ∈ tsupport φ, m ≤ t ∧ t ≤ M := fun t ht =>
+    have hle : ∀ t ∈ tsupport φ, m ≤ t ∧ t ≤ M := fun t ht ↦
       ⟨csInf_le hcpt.bddBelow ht, le_csSup hcpt.bddAbove ht⟩
     have hzero_lt : ∀ x, x < m → χ x = 0 := by
       intro x hx
       have : ∫ t in a..x, φ t = ∫ t in a..x, (0 : ℝ) := by
-        refine intervalIntegral.integral_congr fun t ht => ?_
+        refine intervalIntegral.integral_congr fun t ht ↦ ?_
         apply image_eq_zero_of_notMem_tsupport
         intro hmem
         have h1 := (hle t hmem).1
@@ -87,12 +87,12 @@ theorem exists_primitive_of_tsupport_subset {a b : ℝ} {φ : ℝ → ℝ} (hφ 
     refine ⟨χ, hsmooth, isCompact_Icc.of_isClosed_subset (isClosed_tsupport _) hsub,
       hsub.trans (Icc_subset_Ioo hmab.1 hMab.2), hderiv⟩
   · rw [not_nonempty_iff_eq_empty] at hne
-    have hφ0 : ∀ x, φ x = 0 := fun x =>
+    have hφ0 : ∀ x, φ x = 0 := fun x ↦
       image_eq_zero_of_notMem_tsupport (by rw [hne]; exact notMem_empty x)
     have hχ0 : ∀ x, χ x = 0 := by
       intro x
       simp only [hχ]
-      have : (fun t => φ t) = fun _ => (0 : ℝ) := funext hφ0
+      have : (fun t ↦ φ t) = fun _ ↦ (0 : ℝ) := funext hφ0
       rw [this, intervalIntegral.integral_zero]
     have hts : tsupport χ = ∅ := by
       rw [tsupport_eq_empty_iff]
@@ -128,15 +128,15 @@ theorem eq_const_of_integral_mul_deriv_eq_zero {a b : ℝ} (hab : a < b) {q : �
     ∃ k : ℝ, ∀ x ∈ Ioo a b, q x = k := by
   obtain ⟨ψ₀, hψ₀s, hψ₀c, hψ₀supp, -, hψ₀1⟩ := exists_testFunction_integral_one hab
   set k : ℝ := ∫ y, q y * ψ₀ y with hk
-  refine ⟨k, fun x hx => ?_⟩
+  refine ⟨k, fun x hx ↦ ?_⟩
   have key : ∀ x ∈ Ioo a b, q x - k = 0 := by
-    apply eq_zero_of_integral_mul_eq_zero_of_continuousOn (μ := volume) (f := fun x => q x - k)
+    apply eq_zero_of_integral_mul_eq_zero_of_continuousOn (μ := volume) (f := fun x ↦ q x - k)
       isOpen_Ioo (hq.sub continuous_const).continuousOn
     intro ψ hψ hψc hψsupp
     set I : ℝ := ∫ y, ψ y with hI
-    set φ : ℝ → ℝ := fun x => ψ x - I * ψ₀ x with hφ
+    set φ : ℝ → ℝ := fun x ↦ ψ x - I * ψ₀ x with hφ
     have hφs : ContDiff ℝ ∞ φ := hψ.sub (contDiff_const.mul hψ₀s)
-    have hψ₀c' : HasCompactSupport fun x => I * ψ₀ x := hψ₀c.mul_left
+    have hψ₀c' : HasCompactSupport fun x ↦ I * ψ₀ x := hψ₀c.mul_left
     have hφc : HasCompactSupport φ := hψc.sub hψ₀c'
     have hφsupp : tsupport φ ⊆ Ioo a b := by
       have hsub : Function.support φ ⊆ tsupport ψ ∪ tsupport ψ₀ := by
@@ -159,14 +159,14 @@ theorem eq_const_of_integral_mul_deriv_eq_zero {a b : ℝ} (hab : a < b) {q : �
     obtain ⟨χ, hχs, hχc, hχsupp, hχd⟩ := exists_primitive_of_tsupport_subset hφs hφc hφsupp hφ0
     have hχ := h χ hχs hχc hχsupp
     rw [hχd] at hχ
-    have hqψ : Integrable fun x => q x * ψ x :=
+    have hqψ : Integrable fun x ↦ q x * ψ x :=
       (hq.mul hψ.continuous).integrable_of_hasCompactSupport hψc.mul_left
-    have hqψ₀ : Integrable fun x => q x * ψ₀ x :=
+    have hqψ₀ : Integrable fun x ↦ q x * ψ₀ x :=
       (hq.mul hψ₀s.continuous).integrable_of_hasCompactSupport hψ₀c.mul_left
-    have hexp : (fun x => q x * φ x) = fun x => q x * ψ x - I * (q x * ψ₀ x) := by
+    have hexp : (fun x ↦ q x * φ x) = fun x ↦ q x * ψ x - I * (q x * ψ₀ x) := by
       funext x; simp only [hφ]; ring
     rw [hexp, integral_sub hqψ (hqψ₀.const_mul I), integral_const_mul] at hχ
-    have hexp2 : (fun x => ψ x * (q x - k)) = fun x => q x * ψ x - k * ψ x := by
+    have hexp2 : (fun x ↦ ψ x * (q x - k)) = fun x ↦ q x * ψ x - k * ψ x := by
       funext x; ring
     rw [hexp2, integral_sub hqψ (hψint.const_mul k), integral_const_mul]
     rw [hk, ← hI]

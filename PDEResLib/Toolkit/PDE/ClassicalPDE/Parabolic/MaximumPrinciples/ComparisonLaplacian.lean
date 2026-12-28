@@ -37,7 +37,7 @@ iterated derivative of `f` at `g x`, composed with `g` in every slot (unconditio
 theorem ContinuousLinearEquiv.iteratedFDeriv_comp_right' (g : G ≃L[𝕜] E) (f : E → F) (x : G)
     (i : ℕ) :
     iteratedFDeriv 𝕜 i (f ∘ g) x =
-      (iteratedFDeriv 𝕜 i f (g x)).compContinuousLinearMap fun _ => (g : G →L[𝕜] E) := by
+      (iteratedFDeriv 𝕜 i f (g x)).compContinuousLinearMap fun _ ↦ (g : G →L[𝕜] E) := by
   have h := g.iteratedFDerivWithin_comp_right f uniqueDiffOn_univ (mem_univ (g x)) i
   simpa [iteratedFDerivWithin_univ] using h
 
@@ -74,7 +74,7 @@ variable {n : ℕ}
 /-- The parabolic layer's spatial Laplacian of a time slice is Mathlib's `Δ` of that slice. -/
 theorem spatialLaplacian_eq_laplacian (u : EuclideanSpace ℝ (Fin n) → ℝ → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (t : ℝ) :
-    spatialLaplacian u x t = Δ (fun y => u y t) x :=
+    spatialLaplacian u x t = Δ (fun y ↦ u y t) x :=
   Elliptic.sum_hessianEntry_eq_laplacian _ x
 
 /-! ### Transport of the maximum principle to a general inner product space -/
@@ -115,41 +115,41 @@ maximum over `Ū × [0, T]` on the parabolic boundary `(Ū × {0}) ∪ (∂U × 
 theorem weak_max_principle_laplacian {U : Set E}
     (hUopen : IsOpen U) (hUbdd : Bornology.IsBounded U) (hUne : U.Nonempty)
     {T : ℝ} (hT : 0 < T) {z : E → ℝ → ℝ}
-    (hz_cont : ContinuousOn (fun p : E × ℝ => z p.1 p.2) (closure U ×ˢ Icc 0 T))
-    (hz_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => z y t) x)
+    (hz_cont : ContinuousOn (fun p : E × ℝ ↦ z p.1 p.2) (closure U ×ˢ Icc 0 T))
+    (hz_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y ↦ z y t) x)
     (hz_time : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (z x) (deriv (z x) t) t)
-    (hsub : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, deriv (z x) t - Δ (fun y => z y t) x ≤ 0) :
+    (hsub : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, deriv (z x) t - Δ (fun y ↦ z y t) x ≤ 0) :
     ∃ p ∈ (closure U ×ˢ {0}) ∪ (frontier U ×ˢ Icc 0 T),
       ∀ q ∈ closure U ×ˢ Icc 0 T, z q.1 q.2 ≤ z p.1 p.2 := by
   set e := (stdOrthonormalBasis ℝ E).repr with he
   set V := e '' U with hV
-  set w : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) → ℝ → ℝ := fun y t => z (e.symm y) t with hw
-  have hmemcl : ∀ y, y ∈ closure V ↔ e.symm y ∈ closure U := fun y =>
+  set w : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) → ℝ → ℝ := fun y t ↦ z (e.symm y) t with hw
+  have hmemcl : ∀ y, y ∈ closure V ↔ e.symm y ∈ closure U := fun y ↦
     mem_closure_image_linearIsometryEquiv_iff e
-  have hmemfr : ∀ y, y ∈ frontier V ↔ e.symm y ∈ frontier U := fun y =>
+  have hmemfr : ∀ y, y ∈ frontier V ↔ e.symm y ∈ frontier U := fun y ↦
     mem_frontier_image_linearIsometryEquiv_iff e
-  have hmemV : ∀ y, y ∈ V ↔ e.symm y ∈ U := fun y => by
+  have hmemV : ∀ y, y ∈ V ↔ e.symm y ∈ U := fun y ↦ by
     constructor
     · rintro ⟨z, hz, rfl⟩; simpa using hz
     · intro h; exact ⟨e.symm y, h, by simp⟩
   have hVopen : IsOpen V := e.toHomeomorph.isOpen_image.mpr hUopen
   have hVbdd : Bornology.IsBounded V := e.lipschitz.isBounded_image hUbdd
   have hVne : V.Nonempty := hUne.image e
-  have hw_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) × ℝ =>
+  have hw_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) × ℝ ↦
       w p.1 p.2) (closure V ×ˢ Icc 0 T) := by
-    refine hz_cont.comp (f := fun p : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) × ℝ =>
+    refine hz_cont.comp (f := fun p : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) × ℝ ↦
       (e.symm p.1, p.2)) (by fun_prop) ?_
     rintro ⟨y, t⟩ ⟨hy, ht⟩
     exact ⟨(hmemcl y).mp hy, ht⟩
-  have hw_space : ∀ y ∈ V, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y' => w y' t) y := by
+  have hw_space : ∀ y ∈ V, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y' ↦ w y' t) y := by
     intro y hy t ht
     exact (hz_space _ ((hmemV y).mp hy) t ht).comp y e.symm.contDiff.contDiffAt
-  have hlap : ∀ y t, spatialLaplacian w y t = Δ (fun x => z x t) (e.symm y) := by
+  have hlap : ∀ y t, spatialLaplacian w y t = Δ (fun x ↦ z x t) (e.symm y) := by
     intro y t
     rw [spatialLaplacian_eq_laplacian]
-    exact PDEResLib.Laplace.laplacian_comp_linearIsometryEquiv (fun x => z x t) e.symm y
+    exact PDEResLib.Laplace.laplacian_comp_linearIsometryEquiv (fun x ↦ z x t) e.symm y
   have hw_time : ∀ y ∈ V, ∀ t ∈ Ioc 0 T, HasDerivAt (w y) (deriv (w y) t) t :=
-    fun y hy t ht => hz_time _ ((hmemV y).mp hy) t ht
+    fun y hy t ht ↦ hz_time _ ((hmemV y).mp hy) t ht
   have hw_sub : ∀ y ∈ V, ∀ t ∈ Ioc 0 T, deriv (w y) t - spatialLaplacian w y t ≤ 0 := by
     intro y hy t ht
     rw [hlap]
@@ -170,35 +170,35 @@ boundary stay ordered on `Ū × [0, T]`. -/
 theorem comparison_le_laplacian {U : Set E}
     (hUopen : IsOpen U) (hUbdd : Bornology.IsBounded U) (hUne : U.Nonempty)
     {T : ℝ} (hT : 0 < T) {u₁ u₂ : E → ℝ → ℝ}
-    (h₁_cont : ContinuousOn (fun p : E × ℝ => u₁ p.1 p.2) (closure U ×ˢ Icc 0 T))
-    (h₂_cont : ContinuousOn (fun p : E × ℝ => u₂ p.1 p.2) (closure U ×ˢ Icc 0 T))
-    (h₁_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => u₁ y t) x)
-    (h₂_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => u₂ y t) x)
-    (h₁_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (u₁ x) (Δ (fun y => u₁ y t) x) t)
-    (h₂_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (u₂ x) (Δ (fun y => u₂ y t) x) t)
+    (h₁_cont : ContinuousOn (fun p : E × ℝ ↦ u₁ p.1 p.2) (closure U ×ˢ Icc 0 T))
+    (h₂_cont : ContinuousOn (fun p : E × ℝ ↦ u₂ p.1 p.2) (closure U ×ˢ Icc 0 T))
+    (h₁_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y ↦ u₁ y t) x)
+    (h₂_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y ↦ u₂ y t) x)
+    (h₁_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (u₁ x) (Δ (fun y ↦ u₁ y t) x) t)
+    (h₂_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (u₂ x) (Δ (fun y ↦ u₂ y t) x) t)
     (hinit : ∀ x ∈ closure U, u₁ x 0 ≤ u₂ x 0)
     (hlat : ∀ x ∈ frontier U, ∀ t ∈ Icc 0 T, u₁ x t ≤ u₂ x t) :
     ∀ x ∈ closure U, ∀ t ∈ Icc 0 T, u₁ x t ≤ u₂ x t := by
   -- `w = u₁ − u₂` is a solution, hence a subsolution; apply the maximum principle
-  have hw_cont : ContinuousOn (fun p : E × ℝ => u₁ p.1 p.2 - u₂ p.1 p.2)
+  have hw_cont : ContinuousOn (fun p : E × ℝ ↦ u₁ p.1 p.2 - u₂ p.1 p.2)
       (closure U ×ˢ Icc 0 T) := h₁_cont.sub h₂_cont
-  have hw_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => u₁ y t - u₂ y t) x :=
-    fun x hx t ht => (h₁_space x hx t ht).sub (h₂_space x hx t ht)
-  have hw_deriv : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (fun s => u₁ x s - u₂ x s)
-      (Δ (fun y => u₁ y t) x - Δ (fun y => u₂ y t) x) t :=
-    fun x hx t ht => (h₁_heat x hx t ht).sub (h₂_heat x hx t ht)
-  have hlap : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, Δ (fun y => u₁ y t - u₂ y t) x
-      = Δ (fun y => u₁ y t) x - Δ (fun y => u₂ y t) x :=
-    fun x hx t ht => (h₁_space x hx t ht).laplacian_sub (h₂_space x hx t ht)
-  have hw_time : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (fun s => u₁ x s - u₂ x s)
-      (deriv (fun s => u₁ x s - u₂ x s) t) t := fun x hx t ht =>
+  have hw_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y ↦ u₁ y t - u₂ y t) x :=
+    fun x hx t ht ↦ (h₁_space x hx t ht).sub (h₂_space x hx t ht)
+  have hw_deriv : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (fun s ↦ u₁ x s - u₂ x s)
+      (Δ (fun y ↦ u₁ y t) x - Δ (fun y ↦ u₂ y t) x) t :=
+    fun x hx t ht ↦ (h₁_heat x hx t ht).sub (h₂_heat x hx t ht)
+  have hlap : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, Δ (fun y ↦ u₁ y t - u₂ y t) x
+      = Δ (fun y ↦ u₁ y t) x - Δ (fun y ↦ u₂ y t) x :=
+    fun x hx t ht ↦ (h₁_space x hx t ht).laplacian_sub (h₂_space x hx t ht)
+  have hw_time : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (fun s ↦ u₁ x s - u₂ x s)
+      (deriv (fun s ↦ u₁ x s - u₂ x s) t) t := fun x hx t ht ↦
     (hw_deriv x hx t ht).deriv ▸ hw_deriv x hx t ht
   have hw_sub : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
-      deriv (fun s => u₁ x s - u₂ x s) t - Δ (fun y => u₁ y t - u₂ y t) x ≤ 0 := by
+      deriv (fun s ↦ u₁ x s - u₂ x s) t - Δ (fun y ↦ u₁ y t - u₂ y t) x ≤ 0 := by
     intro x hx t ht
     rw [(hw_deriv x hx t ht).deriv, hlap x hx t ht, sub_self]
   obtain ⟨p, hp, hpmax⟩ := weak_max_principle_laplacian hUopen hUbdd hUne hT
-    (z := fun x t => u₁ x t - u₂ x t) hw_cont hw_space hw_time hw_sub
+    (z := fun x t ↦ u₁ x t - u₂ x t) hw_cont hw_space hw_time hw_sub
   have hpb : u₁ p.1 p.2 - u₂ p.1 p.2 ≤ 0 := by
     rcases hp with ⟨hx, ht⟩ | ⟨hx, ht⟩
     · rw [mem_singleton_iff.mp ht]; linarith [hinit p.1 hx]
@@ -212,17 +212,17 @@ theorem comparison_le_laplacian {U : Set E}
 theorem comparison_laplacian {U : Set E}
     (hUopen : IsOpen U) (hUbdd : Bornology.IsBounded U) (hUne : U.Nonempty)
     {T : ℝ} (hT : 0 < T) {u₁ u₂ : E → ℝ → ℝ}
-    (h₁_cont : ContinuousOn (fun p : E × ℝ => u₁ p.1 p.2) (closure U ×ˢ Icc 0 T))
-    (h₂_cont : ContinuousOn (fun p : E × ℝ => u₂ p.1 p.2) (closure U ×ˢ Icc 0 T))
-    (h₁_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => u₁ y t) x)
-    (h₂_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => u₂ y t) x)
-    (h₁_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (u₁ x) (Δ (fun y => u₁ y t) x) t)
-    (h₂_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (u₂ x) (Δ (fun y => u₂ y t) x) t)
+    (h₁_cont : ContinuousOn (fun p : E × ℝ ↦ u₁ p.1 p.2) (closure U ×ˢ Icc 0 T))
+    (h₂_cont : ContinuousOn (fun p : E × ℝ ↦ u₂ p.1 p.2) (closure U ×ˢ Icc 0 T))
+    (h₁_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y ↦ u₁ y t) x)
+    (h₂_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y ↦ u₂ y t) x)
+    (h₁_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (u₁ x) (Δ (fun y ↦ u₁ y t) x) t)
+    (h₂_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (u₂ x) (Δ (fun y ↦ u₂ y t) x) t)
     (hinit : ∀ x ∈ closure U, u₁ x 0 ≤ u₂ x 0)
     (hlat : ∀ x ∈ frontier U, ∀ t ∈ Icc 0 T, u₁ x t = u₂ x t) :
     ∀ x ∈ closure U, ∀ t ∈ Icc 0 T, u₁ x t ≤ u₂ x t :=
   comparison_le_laplacian hUopen hUbdd hUne hT h₁_cont h₂_cont h₁_space h₂_space h₁_heat h₂_heat
-    hinit (fun x hx t ht => le_of_eq (hlat x hx t ht))
+    hinit (fun x hx t ht ↦ le_of_eq (hlat x hx t ht))
 
 end General
 

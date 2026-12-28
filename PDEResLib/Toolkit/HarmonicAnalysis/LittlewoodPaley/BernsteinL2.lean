@@ -45,33 +45,33 @@ theorem integrable_of_ae_zero_off (h : Lp ℂ 2 (volume : Measure V)) {A : Set V
 theorem integral_norm_le_sqrt_measure_mul_norm (h : Lp ℂ 2 (volume : Measure V)) {A : Set V}
     (hA : MeasurableSet A) (hAfin : volume A < ∞) (hsupp : ∀ᵐ x, x ∉ A → h x = 0) :
     ∫ x, ‖h x‖ ≤ Real.sqrt (volume A).toReal * ‖h‖ := by
-  have hf : MemLp (A.indicator fun _ : V => (1 : ℝ)) (ENNReal.ofReal 2) volume := by
+  have hf : MemLp (A.indicator fun _ : V ↦ (1 : ℝ)) (ENNReal.ofReal 2) volume := by
     rw [ENNReal.ofReal_ofNat]
     exact memLp_indicator_const 2 hA.nullMeasurableSet (1 : ℝ) (Or.inr hAfin.ne)
-  have hg : MemLp (fun x => ‖h x‖) (ENNReal.ofReal 2) volume := by
+  have hg : MemLp (fun x ↦ ‖h x‖) (ENNReal.ofReal 2) volume := by
     rw [ENNReal.ofReal_ofNat]
     exact (Lp.memLp h).norm
   have hH := integral_mul_le_Lp_mul_Lq_of_nonneg (μ := volume) Real.HolderConjugate.two_two
-    (Filter.Eventually.of_forall fun x => Set.indicator_nonneg (fun _ _ => zero_le_one) x)
-    (Filter.Eventually.of_forall fun x => norm_nonneg (h x)) hf hg
+    (Filter.Eventually.of_forall fun x ↦ Set.indicator_nonneg (fun _ _ ↦ zero_le_one) x)
+    (Filter.Eventually.of_forall fun x ↦ norm_nonneg (h x)) hf hg
   -- the left-hand side is `∫ ‖h‖`
-  have hL : ∫ x, (A.indicator fun _ : V => (1 : ℝ)) x * ‖h x‖ = ∫ x, ‖h x‖ := by
+  have hL : ∫ x, (A.indicator fun _ : V ↦ (1 : ℝ)) x * ‖h x‖ = ∫ x, ‖h x‖ := by
     refine integral_congr_ae ?_
     filter_upwards [hsupp] with x hx
     by_cases hxA : x ∈ A
     · rw [Set.indicator_of_mem hxA, one_mul]
     · rw [Set.indicator_of_notMem hxA, zero_mul, hx hxA, norm_zero]
   -- the first factor is `|A|^{1/2}`
-  have hF : ∫ x, (A.indicator fun _ : V => (1 : ℝ)) x ^ (2 : ℝ) = (volume A).toReal := by
+  have hF : ∫ x, (A.indicator fun _ : V ↦ (1 : ℝ)) x ^ (2 : ℝ) = (volume A).toReal := by
     rw [← measureReal_def, ← integral_indicator_one hA]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+    refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
     by_cases hxA : x ∈ A
     · simp [Set.indicator_of_mem hxA]
     · simp [Set.indicator_of_notMem hxA]
   -- the second factor is `‖h‖`
   have hG : ∫ x, ‖h x‖ ^ (2 : ℝ) = ‖h‖ ^ 2 := by
     rw [FourierMultiplierL2.norm_sq_eq_integral]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+    refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
     simp only [Real.rpow_two]
   rw [hL, hF, hG] at hH
   rw [Real.sqrt_eq_rpow]
@@ -117,7 +117,7 @@ theorem ae_enorm_schwartz_le_of_fourier_support_ball
   have ha : ∀ᵐ ξ ∂volume, ξ ∉ A → (𝓕 (f.toLp 2 volume) : Lp ℂ 2 volume) ξ = 0 := by
     filter_upwards [hF] with ξ hξ hnot
     rw [hξ]
-    exact not_ne_iff.mp (fun h => hnot (mem_ball_zero_iff.mpr (hsupp ξ h)))
+    exact not_ne_iff.mp (fun h ↦ hnot (mem_ball_zero_iff.mpr (hsupp ξ h)))
   have hb := ae_norm_le_sqrt_measure_mul_norm (f.toLp 2 volume) (A := A)
     measurableSet_ball measure_ball_lt_top ha
   have hvol : volume A ≠ ⊤ := measure_ball_lt_top.ne
@@ -146,7 +146,7 @@ costs the square root of the volume of that ball in the product estimate. -/
 theorem eLpNorm_schwartz_mul_le_of_fourier_support_ball
     (f g : 𝓢(V, ℂ)) {R : ℝ} (hR : 0 < R)
     (hsupp : ∀ ξ, 𝓕 (f : V → ℂ) ξ ≠ 0 → ‖ξ‖ < R) :
-    eLpNorm (fun x => f x * g x) 2 volume ≤
+    eLpNorm (fun x ↦ f x * g x) 2 volume ≤
       (volume (ball (0 : V) 1)) ^ (1 / 2 : ℝ) *
         ENNReal.ofReal (R ^ ((Module.finrank ℝ V : ℝ) / 2)) *
         (eLpNorm f 2 volume * eLpNorm g 2 volume) := by
@@ -157,11 +157,11 @@ theorem eLpNorm_schwartz_mul_le_of_fourier_support_ball
     rw [enorm_mul]
     exact mul_le_mul' hx le_rfl
   calc
-    _ ≤ eLpNorm (C • fun x => ‖g x‖ₑ) 2 volume := by
+    _ ≤ eLpNorm (C • fun x ↦ ‖g x‖ₑ) 2 volume := by
       refine eLpNorm_mono_eNorm_ae (f.continuous.mul g.continuous).aestronglyMeasurable ?_
       simpa only [Pi.smul_apply, smul_eq_mul, enorm_eq_self] using he
     _ = _ := by
-      change eLpNorm (fun x => C * ‖g x‖ₑ) 2 volume = _
+      change eLpNorm (fun x ↦ C * ‖g x‖ₑ) 2 volume = _
       have hg := g.continuous.aestronglyMeasurable (μ := (volume : Measure V))
       rw [MeasureTheory.eLpNorm_const_mul_ennreal hg.eNorm.aestronglyMeasurable, eLpNorm_eNorm _ hg]
       exact mul_assoc _ _ _

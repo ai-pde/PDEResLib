@@ -20,13 +20,13 @@ local notation "Z" => (V × V) × sphere (0 : V) 1
 /-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
 /-- The square root of the standard Maxwellian. -/
-local notation "q" => fun v : V => Real.sqrt (M v)
+local notation "q" => fun v : V ↦ Real.sqrt (M v)
 /-- The fourth root of the standard Maxwellian. -/
-local notation "q₄" => fun v : V => Real.sqrt (Real.sqrt (M v))
+local notation "q₄" => fun v : V ↦ Real.sqrt (Real.sqrt (M v))
 
 /-- Replace the kinetic factor by a pure power while preserving the angular kernel. -/
 private def AMUXY.JFA.purePower (K : CollisionKernel 3) (p : ℝ) : CollisionKernel 3 :=
-  { K with kin := fun r => |r| ^ p, kin_nonneg := fun _ => Real.rpow_nonneg (abs_nonneg _) _ }
+  { K with kin := fun r ↦ |r| ^ p, kin_nonneg := fun _ ↦ Real.rpow_nonneg (abs_nonneg _) _ }
 
 /-- A pure power of a nonnegative relative speed needs no absolute value. -/
 private theorem AMUXY.JFA.purePower_kin {K : CollisionKernel 3} {p r : ℝ} (hr : 0 ≤ r) :
@@ -53,13 +53,13 @@ private theorem AMUXY.JFA.collisionMeasure_le_add_of_kin {K R : CollisionKernel 
     (measurableSet_eq_fun measurable_fst measurable_snd).compl
   have hpd : ∀ᵐ p : V × V ∂(volume.prod volume), p.1 ≠ p.2 := by
     rw [Measure.ae_prod_iff_ae_ae hd]
-    exact ae_of_all _ fun v => ((volume : Measure V).ae_ne v).mono fun _ h => h.symm
+    exact ae_of_all _ fun v ↦ ((volume : Measure V).ae_ne v).mono fun _ h ↦ h.symm
   change μ.withDensity (dens R) ≤ ENNReal.ofReal A •
     (μ.withDensity (dens P) + μ.withDensity (dens Q))
   rw [← withDensity_add_left hP, ← withDensity_smul _ (hP.add hQ)]
   apply withDensity_mono
   filter_upwards [Measure.ae_prod_iff_ae_ae (hd.preimage measurable_fst) |>.mpr
-    (hpd.mono fun p hp => ae_of_all (sphereMeasure 3) fun _ => hp)] with x hx
+    (hpd.mono fun p hp ↦ ae_of_all (sphereMeasure 3) fun _ ↦ hp)] with x hx
   let z := x.1.1 - x.1.2
   let r := ‖z‖
   have hr : 0 < r := norm_pos_iff.mpr (sub_ne_zero.mpr hx)
@@ -97,13 +97,13 @@ private theorem NonCutoff.IsPowerLawNonCutoff.exists_quarterDifferenceEnergy_le_
             ∂(purePower K p).collisionMeasure) ≤ L * nonIsotropicEnergy K g := by
     obtain ⟨L, hL, he⟩ := (hJ p).exists_lintegral_maxwellianPowerDifferenceEnergy_le
       hK.forward_supported (by decide) hK.s_pos.le hK.s_lt_one (by exact_mod_cast hp)
-      (fun _ hr => purePower_kin hr)
+      (fun _ hr ↦ purePower_kin hr)
       (a := 1 / 4) (by norm_num)
     have hpow (v : V) : q₄ v = M v ^ (1 / 4 : ℝ) := by
       simp only [Real.sqrt_eq_rpow, ← Real.rpow_mul (stdMaxwellian_pos v).le]
       congr 1
       norm_num
-    refine ⟨L * W, ENNReal.mul_ne_top hL hW, fun {g} hg => ?_⟩
+    refine ⟨L * W, ENNReal.mul_ne_top hL hW, fun {g} hg ↦ ?_⟩
     simp_rw [hpow]
     refine (he g hg).trans ?_
     rw [mul_assoc]
@@ -115,9 +115,9 @@ private theorem NonCutoff.IsPowerLawNonCutoff.exists_quarterDifferenceEnergy_le_
     exact mul_le_mul_of_nonneg_right (bracket_rpow_mono (by linarith)) (sq_nonneg _)
   obtain ⟨T, hT, ht⟩ := hbound a ha haγ
   obtain ⟨U, hU, hu⟩ := hbound b hb hbγ
-  refine ⟨ENNReal.ofReal A * (T + U), by finiteness, fun {g} hg => ?_⟩
+  refine ⟨ENNReal.ofReal A * (T + U), by finiteness, fun {g} hg ↦ ?_⟩
   refine (lintegral_mono' (collisionMeasure_le_add_of_kin hK.measurable_angular hAng hA hkin)
-    (fun _ => le_rfl)).trans ?_
+    (fun _ ↦ le_rfl)).trans ?_
   rw [lintegral_smul_measure, lintegral_add_measure, smul_eq_mul,
     mul_assoc (ENNReal.ofReal A), add_mul]
   exact mul_le_mul_right (add_le_add (ht hg) (hu hg)) _
@@ -132,7 +132,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_gaussianWeightedTestEnergy_regulari
   obtain ⟨b, hb, hasymp⟩ := hJ.grazing_asymptotic
   let R := K.regularizedPower γ
   have hRm : Measurable R.kin := by
-    change Measurable (fun r : ℝ => (1 + r ^ 2) ^ (γ / 2))
+    change Measurable (fun r : ℝ ↦ (1 + r ^ 2) ^ (γ / 2))
     fun_prop
   obtain ⟨A, hA, hfirst⟩ :=
     exists_collisionDifferenceEnergyWith_regularized_maxwellian_rpow_le_nonIsotropicEnergy
@@ -144,12 +144,12 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_gaussianWeightedTestEnergy_regulari
   obtain ⟨B, hB, hsecond⟩ := hK.exists_quarterDifferenceEnergy_le_of_kin
     (R := R) (a := γ) (b := min γ 0) (A := (2 : ℝ) ^ |γ|) rfl
     (by linarith [hK.neg_three_lt_gamma, hK.s_pos])
-    hδ le_rfl (min_le_left _ _) (by positivity) (fun r hr => by
+    hδ le_rfl (min_le_left _ _) (by positivity) (fun r hr ↦ by
       have hkR : R.kin r = bracket r ^ γ := by
         simp only [R, CollisionKernel.regularizedPower, bracket_rpow_eq, Real.norm_eq_abs, sq_abs]
       rw [hkR]
       exact bracket_real_rpow_le_two_mul_add hr γ)
-  refine ⟨2 * A + 3 * B, by finiteness, fun g => ?_⟩
+  refine ⟨2 * A + 3 * B, by finiteness, fun g ↦ ?_⟩
   refine (gaussianWeightedTestEnergy_one_le R hRm hK.measurable_angular
     g.continuous.measurable).trans ?_
   rw [add_mul, mul_assoc 2, mul_assoc 3]
@@ -205,7 +205,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_gaussianWeightedTestEnergy_redistri
   let R := K.redistributedTestPower γ
   obtain ⟨J, hJ, hkm, hkin, he, hAng⟩ := hK.exists_kinetic_representative_eq_ang
   have hRm : Measurable R.kin := by
-    change Measurable (fun r : ℝ => |r| ^ (2 * γ) * bracket r ^ (-γ))
+    change Measurable (fun r : ℝ ↦ |r| ^ (2 * γ) * bracket r ^ (-γ))
     exact (continuous_abs.measurable.pow_const _).mul (continuous_bracket_rpow _).measurable
   obtain ⟨ε, hε, c, C, hc, hC, hang⟩ := hJ.exists_angular_power_bounds
   obtain ⟨A, hA, hcmp⟩ :=
@@ -214,8 +214,8 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_gaussianWeightedTestEnergy_redistri
       (by simpa only [add_zero] using hJ.neg_three_lt_gamma)
       (by ring : γ + 0 = 2 * γ + -γ) hε hc hC hkm hRm hJ.measurable_angular
       hJ.forward_supported hAng.symm
-      (fun r hr => by simp only [Real.rpow_zero, mul_one, hkin r hr.le])
-      (fun r hr => by simp only [R, CollisionKernel.redistributedTestPower, abs_of_pos hr])
+      (fun r hr ↦ by simp only [Real.rpow_zero, mul_one, hkin r hr.le])
+      (fun r hr ↦ by simp only [R, CollisionKernel.redistributedTestPower, abs_of_pos hr])
       hang (hJ.angular_mass_finite _ hε.1)
   obtain ⟨B, hB, hBg⟩ := hJ.exists_collisionDifferenceEnergyWith_maxwellianPower_le
     (ρ := 1 / 2) (by norm_num)
@@ -227,12 +227,12 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_gaussianWeightedTestEnergy_redistri
     (R := R) (a := γ) (b := min (2 * γ) γ) (A := (2 : ℝ) ^ |γ|) rfl
     (by linarith [hK.neg_three_lt_gamma, hK.s_pos])
     hδ le_rfl (min_le_right _ _)
-    (by positivity) (fun r hr => redistributedTestPower_le γ hr)
+    (by positivity) (fun r hr ↦ redistributedTestPower_le γ hr)
   let c₀ : ℝ := (2 * Real.pi) ^ (-(3 : ℝ) / 2)
   let P : ℝ := c₀ ^ (1 / 2 : ℝ) / c₀
   have hc₀ : 0 < c₀ := by dsimp only [c₀]; positivity
   have hP : 0 ≤ P := by dsimp only [P]; positivity
-  have hQ : q = fun v => P * collisionGaussian 3 (1 / 4) v := by
+  have hQ : q = fun v ↦ P * collisionGaussian 3 (1 / 4) v := by
     funext v
     rw [Real.sqrt_eq_rpow, stdMaxwellian_def, Real.mul_rpow (by positivity) (Real.exp_nonneg _),
       ← Real.exp_mul, collisionGaussian, Nat.cast_ofNat]
@@ -241,7 +241,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_gaussianWeightedTestEnergy_redistri
     congr 2
     ring
   let D := A * (B + ENNReal.ofReal P * U)
-  refine ⟨2 * D + 3 * H, by dsimp only [D]; finiteness, fun {g} hg hgE => ?_⟩
+  refine ⟨2 * D + 3 * H, by dsimp only [D]; finiteness, fun {g} hg hgE ↦ ?_⟩
   have hgE' : nonIsotropicEnergy J g ≠ ⊤ := by simpa only [nonIsotropicEnergy, he] using hgE
   have h₁ : collisionDifferenceEnergyWith R q g ≤ D * nonIsotropicEnergy J g := by
     have h := mul_le_mul_right ((le_self_add : _ ≤ _ + weightedVelocityEnergy (γ + 2 * s) g).trans

@@ -64,7 +64,7 @@ structure IsSolutionWaveIVP3D (c : ℝ) (φ ψ : EuclideanSpace ℝ (Fin 3) → 
   contDiff : ContDiff ℝ 2 (Function.uncurry u)
   /-- The wave equation `u_tt = c² Δu` holds for positive times. -/
   waveEq : ∀ (x : EuclideanSpace ℝ (Fin 3)) (t : ℝ), 0 < t →
-    deriv (deriv (u x)) t = c ^ 2 * Δ (fun y => u y t) x
+    deriv (deriv (u x)) t = c ^ 2 * Δ (fun y ↦ u y t) x
   /-- Initial displacement: `u(𝐱, 0) = φ(𝐱)`. -/
   initPos : ∀ x : EuclideanSpace ℝ (Fin 3), u x 0 = φ x
   /-- Initial velocity: `u_t(𝐱, 0) = ψ(𝐱)`. -/
@@ -76,7 +76,7 @@ structure IsSolutionWaveIVP3D (c : ℝ) (φ ψ : EuclideanSpace ℝ (Fin 3) → 
 of the three-dimensional Laplacian. -/
 theorem laplacian_radial {V : ℝ → ℝ} {x : E3} (hx : x ≠ 0)
     (hV : ContDiffAt ℝ 2 V ‖x‖) :
-    Δ (fun y : E3 => V ‖y‖) x = deriv (deriv V) ‖x‖ + (2 / ‖x‖) * deriv V ‖x‖ := by
+    Δ (fun y : E3 ↦ V ‖y‖) x = deriv (deriv V) ‖x‖ + (2 / ‖x‖) * deriv V ‖x‖ := by
   have hr : (0 : ℝ) < ‖x‖ := norm_pos_iff.mpr hx
   -- an open neighborhood of `‖x‖` on which `V` is `C²`
   obtain ⟨u, hu_mem, hVu⟩ := hV.contDiffOn le_rfl (by simp)
@@ -86,9 +86,9 @@ theorem laplacian_radial {V : ℝ → ℝ} {x : E3} (hx : x ≠ 0)
   have hV1 : ContDiffOn ℝ 1 (deriv V) (interior u) :=
     hVs.deriv_of_isOpen hs_open (by norm_num)
   -- the radial coefficient of the gradient field
-  set g : ℝ → ℝ := fun r => deriv V r / r with hg_def
+  set g : ℝ → ℝ := fun r ↦ deriv V r / r with hg_def
   -- the gradient of `y ↦ V ‖y‖` is the radial field `y ↦ g ‖y‖ • y` near `x`
-  have hgrad_eq : gradient (fun y : E3 => V ‖y‖) =ᶠ[𝓝 x] fun y : E3 => g ‖y‖ • y := by
+  have hgrad_eq : gradient (fun y : E3 ↦ V ‖y‖) =ᶠ[𝓝 x] fun y : E3 ↦ g ‖y‖ • y := by
     have hopen : IsOpen {y : E3 | y ≠ 0 ∧ ‖y‖ ∈ interior u} :=
       isOpen_ne.inter (hs_open.preimage continuous_norm)
     filter_upwards [hopen.mem_nhds ⟨hx, hxs⟩] with y hy
@@ -120,10 +120,10 @@ classical identity behind the substitution `W = r ū` reducing the radial 3D
 Laplacian to a second derivative. -/
 theorem laplacian_radial_div_norm {V : ℝ → ℝ} {x : E3} (hx : x ≠ 0)
     (hV : ContDiffAt ℝ 2 V ‖x‖) :
-    Δ (fun y : E3 => V ‖y‖ / ‖y‖) x = deriv (deriv V) ‖x‖ / ‖x‖ := by
+    Δ (fun y : E3 ↦ V ‖y‖ / ‖y‖) x = deriv (deriv V) ‖x‖ / ‖x‖ := by
   have hr : (0 : ℝ) < ‖x‖ := norm_pos_iff.mpr hx
   -- the quotient profile
-  set W : ℝ → ℝ := fun r => V r / r with hW_def
+  set W : ℝ → ℝ := fun r ↦ V r / r with hW_def
   have hW : ContDiffAt ℝ 2 W ‖x‖ := hV.div contDiffAt_id hr.ne'
   -- an open set around `‖x‖`, avoiding `0`, on which `V` is `C²`
   obtain ⟨u, hu_mem, hVu⟩ := hV.contDiffOn le_rfl (by simp)
@@ -134,23 +134,23 @@ theorem laplacian_radial_div_norm {V : ℝ → ℝ} {x : E3} (hx : x ≠ 0)
     hVu.mono (Set.inter_subset_left.trans interior_subset)
   have hV1 : ContDiffOn ℝ 1 (deriv V) s :=
     hVs.deriv_of_isOpen hs_open (by norm_num)
-  have hV'at : ∀ r ∈ s, HasDerivAt V (deriv V r) r := fun r hrs =>
+  have hV'at : ∀ r ∈ s, HasDerivAt V (deriv V r) r := fun r hrs ↦
     ((hVs.differentiableOn (by norm_num)).differentiableAt
       (hs_open.mem_nhds hrs)).hasDerivAt
   -- first derivative of `W` on `s` (quotient rule)
   have hW'at : ∀ r ∈ s, HasDerivAt W ((deriv V r * r - V r * 1) / r ^ 2) r :=
-    fun r hrs => (hV'at r hrs).div (hasDerivAt_id r) hrs.2
-  have hW'eq : deriv W =ᶠ[𝓝 ‖x‖] fun r => (deriv V r * r - V r) / r ^ 2 := by
+    fun r hrs ↦ (hV'at r hrs).div (hasDerivAt_id r) hrs.2
+  have hW'eq : deriv W =ᶠ[𝓝 ‖x‖] fun r ↦ (deriv V r * r - V r) / r ^ 2 := by
     filter_upwards [hs_open.mem_nhds hxs] with r hrs
     simpa using (hW'at r hrs).deriv
   -- second derivative of `W` at `‖x‖` (quotient rule again)
   have hV''x : HasDerivAt (deriv V) (deriv (deriv V) ‖x‖) ‖x‖ :=
     ((hV1.differentiableOn (by norm_num)).differentiableAt
       (hs_open.mem_nhds hxs)).hasDerivAt
-  have hnum : HasDerivAt (fun r => deriv V r * r - V r)
+  have hnum : HasDerivAt (fun r ↦ deriv V r * r - V r)
       (deriv (deriv V) ‖x‖ * ‖x‖ + deriv V ‖x‖ * 1 - deriv V ‖x‖) ‖x‖ :=
     (hV''x.mul (hasDerivAt_id ‖x‖)).sub (hV'at ‖x‖ hxs)
-  have hden : HasDerivAt (fun r : ℝ => r ^ 2) (2 * ‖x‖) ‖x‖ := by
+  have hden : HasDerivAt (fun r : ℝ ↦ r ^ 2) (2 * ‖x‖) ‖x‖ := by
     simpa using hasDerivAt_pow 2 ‖x‖
   have hW''x : deriv (deriv W) ‖x‖ =
       ((deriv (deriv V) ‖x‖ * ‖x‖ + deriv V ‖x‖ * 1 - deriv V ‖x‖) * ‖x‖ ^ 2 -
@@ -158,7 +158,7 @@ theorem laplacian_radial_div_norm {V : ℝ → ℝ} {x : E3} (hx : x ≠ 0)
     rw [hW'eq.deriv_eq]
     exact (hnum.div hden (pow_ne_zero 2 hr.ne')).deriv
   -- assemble via the radial Laplacian formula
-  have hfun : (fun y : E3 => V ‖y‖ / ‖y‖) = fun y : E3 => W ‖y‖ := rfl
+  have hfun : (fun y : E3 ↦ V ‖y‖ / ‖y‖) = fun y : E3 ↦ W ‖y‖ := rfl
   rw [hfun, laplacian_radial hx hW, hW''x, (hW'at ‖x‖ hxs).deriv]
   field_simp
   ring
@@ -170,42 +170,42 @@ origin: the 1D solution `W(r, t) = F(t + r) - F(t - r)` of `W_tt = W_rr`
 transports to a 3D solution via the substitution `u = W / r`. -/
 theorem waveEq_radial_of_1d {F : ℝ → ℝ} (hF : ContDiff ℝ 2 F) {x : E3}
     (hx : x ≠ 0) (t : ℝ) :
-    deriv (deriv (fun τ : ℝ => (F (τ + ‖x‖) - F (τ - ‖x‖)) / ‖x‖)) t =
-      Δ (fun y : E3 => (F (t + ‖y‖) - F (t - ‖y‖)) / ‖y‖) x := by
+    deriv (deriv (fun τ : ℝ ↦ (F (τ + ‖x‖) - F (τ - ‖x‖)) / ‖x‖)) t =
+      Δ (fun y : E3 ↦ (F (t + ‖y‖) - F (t - ‖y‖)) / ‖y‖) x := by
   have hF1 : Differentiable ℝ F := hF.differentiable (by norm_num)
   have hFd : ContDiff ℝ 1 (deriv F) := (contDiff_succ_iff_deriv.mp hF).2.2
   have hFd1 : Differentiable ℝ (deriv F) := hFd.differentiable (by norm_num)
   -- time side: `u_tt = (F''(t + r) - F''(t - r)) / r` with `r = ‖x‖` frozen
-  have ht1 : deriv (fun τ : ℝ => (F (τ + ‖x‖) - F (τ - ‖x‖)) / ‖x‖) =
-      fun τ => (deriv F (τ + ‖x‖) - deriv F (τ - ‖x‖)) / ‖x‖ := by
+  have ht1 : deriv (fun τ : ℝ ↦ (F (τ + ‖x‖) - F (τ - ‖x‖)) / ‖x‖) =
+      fun τ ↦ (deriv F (τ + ‖x‖) - deriv F (τ - ‖x‖)) / ‖x‖ := by
     funext τ
     exact ((((hF1 (τ + ‖x‖)).hasDerivAt.comp_add_const τ ‖x‖).sub
       ((hF1 (τ - ‖x‖)).hasDerivAt.comp_sub_const τ ‖x‖)).div_const ‖x‖).deriv
-  have ht2 : deriv (deriv (fun τ : ℝ => (F (τ + ‖x‖) - F (τ - ‖x‖)) / ‖x‖)) t =
+  have ht2 : deriv (deriv (fun τ : ℝ ↦ (F (τ + ‖x‖) - F (τ - ‖x‖)) / ‖x‖)) t =
       (deriv (deriv F) (t + ‖x‖) - deriv (deriv F) (t - ‖x‖)) / ‖x‖ := by
     rw [ht1]
     exact ((((hFd1 (t + ‖x‖)).hasDerivAt.comp_add_const t ‖x‖).sub
       ((hFd1 (t - ‖x‖)).hasDerivAt.comp_sub_const t ‖x‖)).div_const ‖x‖).deriv
   -- space side: the radial profile `V ρ = F (t + ρ) - F (t - ρ)`
-  set V : ℝ → ℝ := fun ρ => F (t + ρ) - F (t - ρ) with hV_def
+  set V : ℝ → ℝ := fun ρ ↦ F (t + ρ) - F (t - ρ) with hV_def
   have hVc : ContDiffAt ℝ 2 V ‖x‖ := by
     have : ContDiff ℝ 2 V :=
       (hF.comp (contDiff_const.add contDiff_id)).sub
         (hF.comp (contDiff_const.sub contDiff_id))
     exact this.contDiffAt
-  have hV' : deriv V = fun ρ => deriv F (t + ρ) + deriv F (t - ρ) := by
+  have hV' : deriv V = fun ρ ↦ deriv F (t + ρ) + deriv F (t - ρ) := by
     funext ρ
-    have h1 : HasDerivAt (fun ρ => F (t + ρ)) (deriv F (t + ρ)) ρ :=
+    have h1 : HasDerivAt (fun ρ ↦ F (t + ρ)) (deriv F (t + ρ)) ρ :=
       (hF1 (t + ρ)).hasDerivAt.comp_const_add t ρ
-    have h2 : HasDerivAt (fun ρ => F (t - ρ)) (-deriv F (t - ρ)) ρ :=
+    have h2 : HasDerivAt (fun ρ ↦ F (t - ρ)) (-deriv F (t - ρ)) ρ :=
       (hF1 (t - ρ)).hasDerivAt.comp_const_sub t ρ
     simpa [hV_def, sub_neg_eq_add] using (h1.fun_sub h2).deriv
   have hV'' : deriv (deriv V) ‖x‖ =
       deriv (deriv F) (t + ‖x‖) - deriv (deriv F) (t - ‖x‖) := by
     rw [hV']
-    have h1 : HasDerivAt (fun ρ => deriv F (t + ρ)) (deriv (deriv F) (t + ‖x‖)) ‖x‖ :=
+    have h1 : HasDerivAt (fun ρ ↦ deriv F (t + ρ)) (deriv (deriv F) (t + ‖x‖)) ‖x‖ :=
       (hFd1 (t + ‖x‖)).hasDerivAt.comp_const_add t ‖x‖
-    have h2 : HasDerivAt (fun ρ => deriv F (t - ρ)) (-deriv (deriv F) (t - ‖x‖)) ‖x‖ :=
+    have h2 : HasDerivAt (fun ρ ↦ deriv F (t - ρ)) (-deriv (deriv F) (t - ‖x‖)) ‖x‖ :=
       (hFd1 (t - ‖x‖)).hasDerivAt.comp_const_sub t ‖x‖
     simpa [sub_eq_add_neg] using (h1.fun_add h2).deriv
   -- combine via the radial Laplacian of `V(r)/r`
@@ -217,25 +217,25 @@ satisfies the wave equation `u_tt = Δu` (wave speed `c = 1`) away from the
 origin. -/
 theorem waveEq_radial_single_of_1d {F : ℝ → ℝ} (hF : ContDiff ℝ 2 F) {x : E3}
     (hx : x ≠ 0) (t : ℝ) :
-    deriv (deriv (fun τ : ℝ => F (τ + ‖x‖) / ‖x‖)) t =
-      Δ (fun y : E3 => F (t + ‖y‖) / ‖y‖) x := by
+    deriv (deriv (fun τ : ℝ ↦ F (τ + ‖x‖) / ‖x‖)) t =
+      Δ (fun y : E3 ↦ F (t + ‖y‖) / ‖y‖) x := by
   have hF1 : Differentiable ℝ F := hF.differentiable (by norm_num)
   have hFd : ContDiff ℝ 1 (deriv F) := (contDiff_succ_iff_deriv.mp hF).2.2
   have hFd1 : Differentiable ℝ (deriv F) := hFd.differentiable (by norm_num)
   -- time side: `u_tt = F''(t + r) / r` with `r = ‖x‖` frozen
-  have ht1 : deriv (fun τ : ℝ => F (τ + ‖x‖) / ‖x‖) =
-      fun τ => deriv F (τ + ‖x‖) / ‖x‖ := by
+  have ht1 : deriv (fun τ : ℝ ↦ F (τ + ‖x‖) / ‖x‖) =
+      fun τ ↦ deriv F (τ + ‖x‖) / ‖x‖ := by
     funext τ
     exact (((hF1 (τ + ‖x‖)).hasDerivAt.comp_add_const τ ‖x‖).div_const ‖x‖).deriv
-  have ht2 : deriv (deriv (fun τ : ℝ => F (τ + ‖x‖) / ‖x‖)) t =
+  have ht2 : deriv (deriv (fun τ : ℝ ↦ F (τ + ‖x‖) / ‖x‖)) t =
       deriv (deriv F) (t + ‖x‖) / ‖x‖ := by
     rw [ht1]
     exact (((hFd1 (t + ‖x‖)).hasDerivAt.comp_add_const t ‖x‖).div_const ‖x‖).deriv
   -- space side: the radial profile `V ρ = F (t + ρ)`
-  set V : ℝ → ℝ := fun ρ => F (t + ρ) with hV_def
+  set V : ℝ → ℝ := fun ρ ↦ F (t + ρ) with hV_def
   have hVc : ContDiffAt ℝ 2 V ‖x‖ :=
     (hF.comp (contDiff_const.add contDiff_id)).contDiffAt
-  have hV' : deriv V = fun ρ => deriv F (t + ρ) := by
+  have hV' : deriv V = fun ρ ↦ deriv F (t + ρ) := by
     funext ρ
     exact ((hF1 (t + ρ)).hasDerivAt.comp_const_add t ρ).deriv
   have hV'' : deriv (deriv V) ‖x‖ = deriv (deriv F) (t + ‖x‖) := by
@@ -249,7 +249,7 @@ theorem waveEq_radial_single_of_1d {F : ℝ → ℝ} (hF : ContDiff ℝ 2 F) {x 
 the origin filled by its limiting value `2 F'(t)` (Choksi §4.2–4.3; this is the
 shape of the continuation `W = r ū` behind Kirchhoff's formula). -/
 noncomputable def sphericalWave (F : ℝ → ℝ) : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ :=
-  fun x t => if x = 0 then 2 * deriv F t else (F (t + ‖x‖) - F (t - ‖x‖)) / ‖x‖
+  fun x t ↦ if x = 0 then 2 * deriv F t else (F (t + ‖x‖) - F (t - ‖x‖)) / ‖x‖
 
 /-- Away from the origin the spherical wave is given by the two-profile
 radial formula `(F(t + ‖x‖) - F(t - ‖x‖)) / ‖x‖`. -/
@@ -274,13 +274,13 @@ theorem sphericalWave_eq_integral {F : ℝ → ℝ} (hF : ContDiff ℝ 1 F)
   · have hr : (0 : ℝ) < ‖x‖ := norm_pos_iff.mpr hx
     have hF1 : Differentiable ℝ F := hF.differentiable (by norm_num)
     have hderiv : ∀ θ ∈ Set.uIcc (-1 : ℝ) 1,
-        HasDerivAt (fun θ : ℝ => F (t + θ * ‖x‖) / ‖x‖) (deriv F (t + θ * ‖x‖)) θ := by
+        HasDerivAt (fun θ : ℝ ↦ F (t + θ * ‖x‖) / ‖x‖) (deriv F (t + θ * ‖x‖)) θ := by
       intro θ _
-      have h1 : HasDerivAt (fun θ : ℝ => t + θ * ‖x‖) ‖x‖ θ := by
+      have h1 : HasDerivAt (fun θ : ℝ ↦ t + θ * ‖x‖) ‖x‖ θ := by
         simpa using ((hasDerivAt_id θ).mul_const ‖x‖).const_add t
       have h2 := ((hF1 (t + θ * ‖x‖)).hasDerivAt.comp θ h1).div_const ‖x‖
       simpa [mul_div_assoc, div_self hr.ne'] using h2
-    have hcont : IntervalIntegrable (fun θ : ℝ => deriv F (t + θ * ‖x‖))
+    have hcont : IntervalIntegrable (fun θ : ℝ ↦ deriv F (t + θ * ‖x‖))
         MeasureTheory.volume (-1 : ℝ) 1 :=
       ((hF.continuous_deriv le_rfl).comp
         (continuous_const.add (continuous_id.mul continuous_const))).intervalIntegrable _ _
@@ -294,8 +294,8 @@ differentiable profile `F` and `x ≠ 0`,
 theorem deriv_sphericalWave_of_ne_zero {F : ℝ → ℝ} (hF : Differentiable ℝ F)
     {x : E3} (hx : x ≠ 0) (t : ℝ) :
     deriv (sphericalWave F x) t = (deriv F (t + ‖x‖) - deriv F (t - ‖x‖)) / ‖x‖ := by
-  have hfun : sphericalWave F x = fun τ => (F (τ + ‖x‖) - F (τ - ‖x‖)) / ‖x‖ :=
-    funext fun τ => sphericalWave_apply_of_ne_zero F hx τ
+  have hfun : sphericalWave F x = fun τ ↦ (F (τ + ‖x‖) - F (τ - ‖x‖)) / ‖x‖ :=
+    funext fun τ ↦ sphericalWave_apply_of_ne_zero F hx τ
   rw [hfun]
   exact ((((hF (t + ‖x‖)).hasDerivAt.comp_add_const t ‖x‖).sub
     ((hF (t - ‖x‖)).hasDerivAt.comp_sub_const t ‖x‖)).div_const ‖x‖).deriv
@@ -305,7 +305,7 @@ composition of the radial profile `r ↦ (F(t + r) - F(t - r)) / r` with the
 norm. -/
 theorem sphericalWave_eq_radialProfile_comp_norm (F : ℝ → ℝ) (t : ℝ) {y : E3}
     (hy : y ≠ 0) :
-    sphericalWave F y t = (fun r : ℝ => (F (t + r) - F (t - r)) / r) ‖y‖ :=
+    sphericalWave F y t = (fun r : ℝ ↦ (F (t + r) - F (t - r)) / r) ‖y‖ :=
   sphericalWave_apply_of_ne_zero F hy t
 
 /-- **Radial derivative of the spherical wave profile** (`HasDerivAt` form):
@@ -315,14 +315,14 @@ for a differentiable profile `F` and `r ≠ 0`, the radial profile
 the radial component of the spatial gradient of the spherical wave. -/
 theorem hasDerivAt_sphericalWave_radialProfile {F : ℝ → ℝ}
     (hF : Differentiable ℝ F) (t : ℝ) {r : ℝ} (hr : r ≠ 0) :
-    HasDerivAt (fun ρ : ℝ => (F (t + ρ) - F (t - ρ)) / ρ)
+    HasDerivAt (fun ρ : ℝ ↦ (F (t + ρ) - F (t - ρ)) / ρ)
       ((deriv F (t + r) + deriv F (t - r)) / r - (F (t + r) - F (t - r)) / r ^ 2)
       r := by
-  have h1 : HasDerivAt (fun ρ : ℝ => F (t + ρ)) (deriv F (t + r)) r :=
+  have h1 : HasDerivAt (fun ρ : ℝ ↦ F (t + ρ)) (deriv F (t + r)) r :=
     (hF (t + r)).hasDerivAt.comp_const_add t r
-  have h2 : HasDerivAt (fun ρ : ℝ => F (t - ρ)) (-deriv F (t - r)) r :=
+  have h2 : HasDerivAt (fun ρ : ℝ ↦ F (t - ρ)) (-deriv F (t - r)) r :=
     (hF (t - r)).hasDerivAt.comp_const_sub t r
-  have h : HasDerivAt (fun ρ : ℝ => (F (t + ρ) - F (t - ρ)) / ρ)
+  have h : HasDerivAt (fun ρ : ℝ ↦ (F (t + ρ) - F (t - ρ)) / ρ)
       (((deriv F (t + r) - -deriv F (t - r)) * r - (F (t + r) - F (t - r)) * 1) / r ^ 2)
       r := (h1.fun_sub h2).div (hasDerivAt_id r) hr
   have hval : ((deriv F (t + r) - -deriv F (t - r)) * r - (F (t + r) - F (t - r)) * 1) / r ^ 2 =
@@ -334,7 +334,7 @@ theorem hasDerivAt_sphericalWave_radialProfile {F : ℝ → ℝ}
 /-- **Radial derivative of the spherical wave profile** (`deriv` form). -/
 theorem deriv_sphericalWave_radialProfile {F : ℝ → ℝ}
     (hF : Differentiable ℝ F) (t : ℝ) {r : ℝ} (hr : r ≠ 0) :
-    deriv (fun ρ : ℝ => (F (t + ρ) - F (t - ρ)) / ρ) r =
+    deriv (fun ρ : ℝ ↦ (F (t + ρ) - F (t - ρ)) / ρ) r =
       (deriv F (t + r) + deriv F (t - r)) / r - (F (t + r) - F (t - r)) / r ^ 2 :=
   (hasDerivAt_sphericalWave_radialProfile hF t hr).deriv
 
@@ -343,13 +343,13 @@ a `C²` profile `F` and `x ≠ 0`, the spherical wave satisfies `u_tt = Δu`
 (wave speed `c = 1`) at `(x, t)` for every time `t`. -/
 theorem sphericalWave_waveEq {F : ℝ → ℝ} (hF : ContDiff ℝ 2 F) {x : E3}
     (hx : x ≠ 0) (t : ℝ) :
-    deriv (deriv (sphericalWave F x)) t = Δ (fun y => sphericalWave F y t) x := by
+    deriv (deriv (sphericalWave F x)) t = Δ (fun y ↦ sphericalWave F y t) x := by
   -- at fixed `x ≠ 0` the time slices are literally the raw radial formula
-  have htime : sphericalWave F x = fun τ => (F (τ + ‖x‖) - F (τ - ‖x‖)) / ‖x‖ :=
-    funext fun τ => sphericalWave_apply_of_ne_zero F hx τ
+  have htime : sphericalWave F x = fun τ ↦ (F (τ + ‖x‖) - F (τ - ‖x‖)) / ‖x‖ :=
+    funext fun τ ↦ sphericalWave_apply_of_ne_zero F hx τ
   -- near `x` the space slices agree with the raw radial formula
-  have hspace : (fun y : E3 => sphericalWave F y t) =ᶠ[𝓝 x]
-      fun y : E3 => (F (t + ‖y‖) - F (t - ‖y‖)) / ‖y‖ := by
+  have hspace : (fun y : E3 ↦ sphericalWave F y t) =ᶠ[𝓝 x]
+      fun y : E3 ↦ (F (t + ‖y‖) - F (t - ‖y‖)) / ‖y‖ := by
     filter_upwards [isOpen_ne.mem_nhds hx] with y hy
     exact sphericalWave_apply_of_ne_zero F hy t
   rw [htime, (InnerProductSpace.laplacian_congr_nhds hspace).self_of_nhds]
@@ -378,10 +378,10 @@ theorem sphericalWave_eq_sphere_integral {F : ℝ → ℝ} (hF : ContDiff ℝ 1 
       = (1 / (2 * π)) *
         ∫ ω in Metric.sphere (0 : E3) 1, deriv F (t + ⟪ω, x⟫)
           ∂surfaceArea := by
-  have hg : Continuous fun s : ℝ => deriv F (t + s) :=
+  have hg : Continuous fun s : ℝ ↦ deriv F (t + s) :=
     (hF.continuous_deriv le_rfl).comp (continuous_const.add continuous_id)
   have hproj := SphereIntegral.integral_sphere_inner_eq
-    (g := fun s : ℝ => deriv F (t + s)) hg x
+    (g := fun s : ℝ ↦ deriv F (t + s)) hg x
   rw [sphericalWave_eq_integral hF x t]
   have h2π : (2 * π) ≠ 0 := by positivity
   rw [hproj, one_div, inv_mul_cancel_left₀ h2π]
@@ -400,7 +400,7 @@ theorem contDiff_uncurry_sphericalWave {F : ℝ → ℝ} {m : ℕ}
     (contDiff_succ_iff_deriv.mp hF).2.2
   have hint := SphereIntegral.contDiff_integral_sphere_inner m hderiv
   have heq : Function.uncurry (sphericalWave F)
-      = fun p : E3 × ℝ =>
+      = fun p : E3 × ℝ ↦
         (1 / (2 * π)) *
           ∫ ω in Metric.sphere (0 : E3) 1, deriv F (p.2 + ⟪ω, p.1⟫)
             ∂surfaceArea := by
@@ -426,18 +426,18 @@ theorem deriv_slice_eq_fderiv_uncurry {u : V → ℝ → ℝ} (hu : ContDiff ℝ
 
 /-- For `u` jointly `C¹`, `(p, τ) ↦ ∂ₜ u(p, τ)` is continuous. -/
 theorem continuous_deriv_slice {u : V → ℝ → ℝ} (hu : ContDiff ℝ 1 (Function.uncurry u)) :
-    Continuous (fun q : V × ℝ => deriv (u q.1) q.2) := by
-  have heq : (fun q : V × ℝ => deriv (u q.1) q.2) =
-      fun q : V × ℝ => fderiv ℝ (Function.uncurry u) q ((0 : V), (1 : ℝ)) := by
+    Continuous (fun q : V × ℝ ↦ deriv (u q.1) q.2) := by
+  have heq : (fun q : V × ℝ ↦ deriv (u q.1) q.2) =
+      fun q : V × ℝ ↦ fderiv ℝ (Function.uncurry u) q ((0 : V), (1 : ℝ)) := by
     ext q; exact deriv_slice_eq_fderiv_uncurry hu q.1 q.2
   rw [heq]
   exact (hu.continuous_fderiv one_ne_zero).clm_apply continuous_const
 
 /-- For `u` jointly `C²`, `(p, τ) ↦ ∂ₜ u(p, τ)` is jointly `C¹`. -/
 theorem contDiff_uncurry_deriv_slice {u : V → ℝ → ℝ} (hu : ContDiff ℝ 2 (Function.uncurry u)) :
-    ContDiff ℝ 1 (Function.uncurry fun p => deriv (u p)) := by
-  have heq : Function.uncurry (fun p => deriv (u p)) =
-      fun q : V × ℝ => fderiv ℝ (Function.uncurry u) q ((0 : V), (1 : ℝ)) := by
+    ContDiff ℝ 1 (Function.uncurry fun p ↦ deriv (u p)) := by
+  have heq : Function.uncurry (fun p ↦ deriv (u p)) =
+      fun q : V × ℝ ↦ fderiv ℝ (Function.uncurry u) q ((0 : V), (1 : ℝ)) := by
     ext q
     exact deriv_slice_eq_fderiv_uncurry (hu.of_le (by norm_num)) q.1 q.2
   rw [heq]
@@ -445,7 +445,7 @@ theorem contDiff_uncurry_deriv_slice {u : V → ℝ → ℝ} (hu : ContDiff ℝ 
 
 /-- For `u` jointly `C²`, `(p, τ) ↦ ∂ₜₜ u(p, τ)` is continuous. -/
 theorem continuous_deriv_deriv_slice {u : V → ℝ → ℝ} (hu : ContDiff ℝ 2 (Function.uncurry u)) :
-    Continuous (fun q : V × ℝ => deriv (deriv (u q.1)) q.2) :=
+    Continuous (fun q : V × ℝ ↦ deriv (deriv (u q.1)) q.2) :=
   continuous_deriv_slice (contDiff_uncurry_deriv_slice hu)
 
 end SliceDerivatives
@@ -453,7 +453,7 @@ end SliceDerivatives
 /-- Time derivative of the spherical wave on the centre line: `∂ₜ (2F'(t)) = 2F''(t)`. -/
 theorem deriv_sphericalWave_zero (F : ℝ → ℝ) (t : ℝ) :
     deriv (sphericalWave F 0) t = 2 * deriv (deriv F) t := by
-  have heq : sphericalWave F 0 = fun t => 2 * deriv F t :=
+  have heq : sphericalWave F 0 = fun t ↦ 2 * deriv F t :=
     funext (sphericalWave_apply_zero F)
   rw [heq, deriv_const_mul_field]
 
@@ -462,27 +462,27 @@ For a `C³` profile the identity `∂ₜₜ u = Δ u` holds on the dense set `x 
 (`sphericalWave_waveEq`) and both sides are continuous in `x` (`continuous_deriv_deriv_slice`
 with `contDiff_uncurry_sphericalWave`, `Basics.continuous_laplacian_of_contDiff`), hence everywhere. -/
 theorem sphericalWave_waveEq_all {F : ℝ → ℝ} (hF : ContDiff ℝ 3 F) (x : E3) (t : ℝ) :
-    deriv (deriv (sphericalWave F x)) t = Δ (fun y => sphericalWave F y t) x := by
+    deriv (deriv (sphericalWave F x)) t = Δ (fun y ↦ sphericalWave F y t) x := by
   -- Both sides are continuous in x; they agree on {x | x ≠ 0} which is dense
   have hF2 : ContDiff ℝ 2 F := hF.of_le (by norm_num)
   have huc : ContDiff ℝ 2 (Function.uncurry (sphericalWave F)) :=
     contDiff_uncurry_sphericalWave (m := 2) hF
   -- LHS is continuous in x
-  have hLHS : Continuous (fun y : E3 => deriv (deriv (sphericalWave F y)) t) :=
+  have hLHS : Continuous (fun y : E3 ↦ deriv (deriv (sphericalWave F y)) t) :=
     (continuous_deriv_deriv_slice huc).comp (continuous_id.prodMk continuous_const)
   -- RHS is continuous in x: the fixed-time slice is C²
-  have hslice : ContDiff ℝ 2 (fun y : E3 => sphericalWave F y t) :=
+  have hslice : ContDiff ℝ 2 (fun y : E3 ↦ sphericalWave F y t) :=
     huc.comp (contDiff_id.prodMk contDiff_const)
-  have hRHS : Continuous (fun y : E3 => Δ (fun z => sphericalWave F z t) y) := by
+  have hRHS : Continuous (fun y : E3 ↦ Δ (fun z ↦ sphericalWave F z t) y) := by
     have := Basics.continuous_laplacian_of_contDiff hslice
-    rwa [show Heat.laplacian (fun y => sphericalWave F y t) =
-      Δ (fun y => sphericalWave F y t) from
+    rwa [show Heat.laplacian (fun y ↦ sphericalWave F y t) =
+      Δ (fun y ↦ sphericalWave F y t) from
       funext (Basics.laplacian_eq_mathlib _)] at this
   -- They agree on the dense set {x | x ≠ 0}
   have hdense : Dense ({(0 : E3)}ᶜ : Set E3) := dense_compl_singleton 0
-  have hagree : Set.EqOn (fun y => deriv (deriv (sphericalWave F y)) t)
-      (fun y => Δ (fun z => sphericalWave F z t) y) {(0 : E3)}ᶜ :=
-    fun y (hy : y ≠ 0) => sphericalWave_waveEq hF2 hy t
+  have hagree : Set.EqOn (fun y ↦ deriv (deriv (sphericalWave F y)) t)
+      (fun y ↦ Δ (fun z ↦ sphericalWave F z t) y) {(0 : E3)}ᶜ :=
+    fun y (hy : y ≠ 0) ↦ sphericalWave_waveEq hF2 hy t
   exact congrFun (Continuous.ext_on hdense hLHS hRHS hagree) x
 
 end Wave

@@ -34,7 +34,7 @@ theorem cmp_wL2_slice_le (B : Background) (Wt : SpatialWeight) {ν : ℝ} (hν :
           K * B'.Cs s X ^ 3 * B'.YkNorm Wt s ν kL (etaBar B.r) G := by
   obtain ⟨cb, Kb, hcb, -, hb⟩ := Background.SpAux.Cs_bounds B
   obtain ⟨Ce, hCe0, hCe⟩ := lwp_slice_L2_le Wt (etaBar B.r) hν hν1 (k := kL) kL_ge.1
-  refine ⟨√Ce * cb⁻¹ ^ 3, by positivity, fun B' hB s hs G hG X => ?_⟩
+  refine ⟨√Ce * cb⁻¹ ^ 3, by positivity, fun B' hB s hs G hG X ↦ ?_⟩
   set c := B'.Cs s X with hc_def
   have hc : 0 < c := B'.Cs_pos s X
   set J := bracket X with hJdef
@@ -77,7 +77,7 @@ theorem cmp_wL2_slice_le (B : Background) (Wt : SpatialWeight) {ν : ℝ} (hν :
 
 /-- `c³ M₁^{1/2}` is Schwartz. -/
 theorem cmp_isSchwartzFn_sqrtM1loc {c : ℝ} (hc : 0 < c) (u : Vel 3) :
-    IsSchwartzFn fun W => c ^ 3 * √(M1loc c u W) := by
+    IsSchwartzFn fun W ↦ c ^ 3 * √(M1loc c u W) := by
   have h := isSchwartzFn_comp_add (isSchwartzFn_comp_smul Implosion.CollWt.isSchwartzFn_sqrtMu
     (inv_ne_zero hc.ne')) (-u)
   have h3 := isSchwartzFn_const_mul h (c ^ 3 * √((c ^ 3)⁻¹))
@@ -91,14 +91,14 @@ theorem cmp_isSchwartzFn_sqrtM1loc {c : ℝ} (hc : 0 < c) (u : Vel 3) :
 
 /-- `‖c³ M₁^{1/2}‖_{L²} = c³`. -/
 theorem cmp_wL2_sqrtM1loc {c : ℝ} (hc : 0 < c) (u : Vel 3) :
-    wL2 0 c u (fun W => c ^ 3 * √(M1loc c u W)) = c ^ 3 := by
+    wL2 0 c u (fun W ↦ c ^ 3 * √(M1loc c u W)) = c ^ 3 := by
   have hθ : (0 : ℝ) < 3 / 5 * c ^ 2 := by positivity
-  have e : ∀ W, (c ^ 3 * √(M1loc c u W)) ^ 2 = (c ^ 3) ^ 2 * M1loc c u W := fun W => by
+  have e : ∀ W, (c ^ 3 * √(M1loc c u W)) ^ 2 = (c ^ 3) ^ 2 * M1loc c u W := fun W ↦ by
     rw [mul_pow, Real.sq_sqrt (by unfold M1loc; exact (maxwellian_pos one_pos hθ W).le)]
-  have hi : Integrable fun W => (c ^ 3) ^ 2 * M1loc c u W :=
+  have hi : Integrable fun W ↦ (c ^ 3) ^ 2 * M1loc c u W :=
     (integrable_maxwellian (ρ := 1) (u := u) hθ).const_mul _
   simp only [wL2, mul_zero, neg_zero, Real.rpow_zero, one_mul, e]
-  rw [← ofReal_integral_eq_lintegral_ofReal hi (Filter.Eventually.of_forall fun W => by
+  rw [← ofReal_integral_eq_lintegral_ofReal hi (Filter.Eventually.of_forall fun W ↦ by
     have := (maxwellian_pos (u := u) one_pos hθ W).le
     simp only [Pi.zero_apply]; unfold M1loc; positivity),
     integral_const_mul, M1loc, integral_maxwellian hθ, mul_one,
@@ -106,20 +106,20 @@ theorem cmp_wL2_sqrtM1loc {c : ℝ} (hc : 0 < c) (u : Vel 3) :
 
 /-- `x ↦ A[f](x) e` is `C²` for Schwartz `f`. -/
 theorem cmp_contDiff_diffMatrix {γ : ℝ} (hγ : 0 ≤ γ) {f : Vel 3 → ℝ} (hf : IsSchwartzFn f)
-    (e : Vel 3) : ContDiff ℝ 2 fun x => diffMatrix γ f x e := by
+    (e : Vel 3) : ContDiff ℝ 2 fun x ↦ diffMatrix γ f x e := by
   obtain ⟨φ, rfl⟩ := hf
-  have h : (fun x => diffMatrix γ φ x e) = fun x => diffCLM γ φ x e :=
-    funext fun x => diffMatrix_eq_diffCLM (by linarith) φ x e
+  have h : (fun x ↦ diffMatrix γ φ x e) = fun x ↦ diffCLM γ φ x e :=
+    funext fun x ↦ diffMatrix_eq_diffCLM (by linarith) φ x e
   rw [h]
   have hT := hasTemperateGrowth_diffCLM (γ := γ) (by linarith) φ
-  have h2 : ContDiff ℝ ∞ fun x => diffCLM γ φ x e := hT.1.clm_apply contDiff_const
+  have h2 : ContDiff ℝ ∞ fun x ↦ diffCLM γ φ x e := hT.1.clm_apply contDiff_const
   exact h2.of_le (WithTop.coe_le_coe.2 le_top)
 
 /-- `A[f + g] = A[f] + A[g]`. -/
 theorem cmp_diffMatrix_add {γ : ℝ} (hγ : 0 ≤ γ) (hγ2 : γ ≤ 2) {f g : Vel 3 → ℝ}
     (hf : IsSchwartzFn f) (hg : IsSchwartzFn g) (e : Vel 3) :
-    (fun x => diffMatrix γ (fun W => f W + g W) x e) =
-      (fun x => diffMatrix γ f x e) + fun x => diffMatrix γ g x e := by
+    (fun x ↦ diffMatrix γ (fun W ↦ f W + g W) x e) =
+      (fun x ↦ diffMatrix γ f x e) + fun x ↦ diffMatrix γ g x e := by
   funext x
   simp only [Pi.add_apply, diffMatrix, add_smul]
   exact integral_add (lwp_integrable_kernel hγ hγ2 hf x e) (lwp_integrable_kernel hγ hγ2 hg x e)
@@ -142,32 +142,32 @@ theorem cmp_divb_le {γ : ℝ} (hγ : 0 ≤ γ) (hγ2 : γ ≤ 2) (B : Backgroun
     {ν : ℝ} (hν : 0 < ν) (hν1 : ν ≤ 1) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibling B' → ∀ s, 0 ≤ s →
       ∀ G : PhaseFn, IsPhaseRegular (etaBar B.r) G →
       B'.YkNorm Wt s ν kL (etaBar B.r) G ≤ 1 → ∀ X V,
-        |divergence (drift γ (fun W => B'.M s X W + √(B'.M1 s X W) * G X W)) V| ≤
+        |divergence (drift γ (fun W ↦ B'.M s X W + √(B'.M1 s X W) * G X W)) V| ≤
           K * B'.Cs s X ^ (γ + 3) * bracket (B'.Vring s X V) ^ γ := by
   obtain ⟨C₅, hC₅⟩ := deriv_diffMatrix_sqrtM1_le hγ 0 le_rfl 2 le_rfl
   obtain ⟨Kw, hKw0, hKw⟩ := cmp_wL2_slice_le B Wt hν hν1
-  refine ⟨3 * (3 * (|C₅| * (1 + Kw))), by positivity, fun B' hB s hs G hG hGn X V => ?_⟩
+  refine ⟨3 * (3 * (|C₅| * (1 + Kw))), by positivity, fun B' hB s hs G hG hGn X V ↦ ?_⟩
   set c := B'.Cs s X with hcdef
   have hc : 0 < c := B'.Cs_pos s X
   set u := B'.Ubar X
-  set F₁ : Vel 3 → ℝ := fun W => √(M1loc c u W) * (c ^ 3 * √(M1loc c u W)) with hF₁
-  set F₂ : Vel 3 → ℝ := fun W => √(M1loc c u W) * G X W with hF₂
-  have hF : (fun W => B'.M s X W + √(B'.M1 s X W) * G X W) = fun W => F₁ W + F₂ W := by
+  set F₁ : Vel 3 → ℝ := fun W ↦ √(M1loc c u W) * (c ^ 3 * √(M1loc c u W)) with hF₁
+  set F₂ : Vel 3 → ℝ := fun W ↦ √(M1loc c u W) * G X W with hF₂
+  have hF : (fun W ↦ B'.M s X W + √(B'.M1 s X W) * G X W) = fun W ↦ F₁ W + F₂ W := by
     funext W; rw [cmp_M_eq_sqrt]; rfl
   have hS1 : IsSchwartzFn F₁ := by
-    have : F₁ = B'.M s X := funext fun W => (cmp_M_eq_sqrt B' s X W).symm
+    have : F₁ = B'.M s X := funext fun W ↦ (cmp_M_eq_sqrt B' s X W).symm
     rw [this]; exact B'.isSchwartzFn_M s X
   have hS2 : IsSchwartzFn F₂ := B'.isSchwartzFn_sqrtM1_mul s X (hG.schwartzFn X)
-  have hS : IsSchwartzFn fun W => F₁ W + F₂ W := by
+  have hS : IsSchwartzFn fun W ↦ F₁ W + F₂ W := by
     obtain ⟨φ₁, h₁⟩ := hS1; obtain ⟨φ₂, h₂⟩ := hS2
     exact ⟨φ₁ + φ₂, by funext W; simp [← h₁, ← h₂]⟩
   obtain ⟨φ, hφ⟩ := hS
   rw [hF]
-  have hwt : Integrable fun w => (1 + ‖w‖) ^ (γ + 2) * (fun W => F₁ W + F₂ W) w := by
+  have hwt : Integrable fun w ↦ (1 + ‖w‖) ^ (γ + 2) * (fun W ↦ F₁ W + F₂ W) w := by
     rw [← hφ]; exact integrable_weight_mul_schwartz φ (by linarith)
   have hdiv := abs_divergence_drift_le (d := 3) hγ
     (hφ ▸ φ.continuous.aestronglyMeasurable) hwt
-    (fun j => cmp_contDiff_diffMatrix hγ ⟨φ, hφ⟩ _) V
+    (fun j ↦ cmp_contDiff_diffMatrix hγ ⟨φ, hφ⟩ _) V
   refine hdiv.trans ?_
   have hY := hKw B' hB s hs G hG X
   have hw2 : wL2 0 c u (G X) ≤ Kw * c ^ 3 := by
@@ -175,7 +175,7 @@ theorem cmp_divb_le {γ : ℝ} (hγ : 0 ≤ γ) (hγ2 : γ ≤ 2) (B : Backgroun
     calc Kw * c ^ 3 * B'.YkNorm Wt s ν kL (etaBar B.r) G ≤ Kw * c ^ 3 * 1 := by gcongr
       _ = _ := mul_one _
   have hj : ∀ j : Fin 3,
-      ‖iteratedFDeriv ℝ 2 (fun x => diffMatrix γ (fun W => F₁ W + F₂ W) x
+      ‖iteratedFDeriv ℝ 2 (fun x ↦ diffMatrix γ (fun W ↦ F₁ W + F₂ W) x
         (EuclideanSpace.basisFun (Fin 3) ℝ j)) V‖ ≤
         |C₅| * (1 + Kw) * c ^ (γ + 3) * bracket (B'.Vring s X V) ^ γ := by
     intro j
@@ -198,8 +198,8 @@ theorem cmp_divb_le {γ : ℝ} (hγ : 0 ≤ γ) (hγ2 : γ ≤ 2) (B : Backgroun
     have hc3 : c ^ γ * c ^ 3 = c ^ (γ + 3) := by
       rw [Real.rpow_add hc, show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
     have hwn : 0 ≤ wL2 0 c u (G X) := wL2_nonneg _ _ _ _
-    calc _ ≤ ‖iteratedFDeriv ℝ 2 (fun x => diffMatrix γ F₁ x e) V‖ +
-          ‖iteratedFDeriv ℝ 2 (fun x => diffMatrix γ F₂ x e) V‖ := norm_add_le _ _
+    calc _ ≤ ‖iteratedFDeriv ℝ 2 (fun x ↦ diffMatrix γ F₁ x e) V‖ +
+          ‖iteratedFDeriv ℝ 2 (fun x ↦ diffMatrix γ F₂ x e) V‖ := norm_add_le _ _
       _ ≤ C₅ * c ^ 3 * c ^ γ * J + C₅ * wL2 0 c u (G X) * c ^ γ * J := add_le_add h1 h2
       _ ≤ |C₅| * c ^ 3 * c ^ γ * J + |C₅| * (Kw * c ^ 3) * c ^ γ * J := by
           have hA : C₅ * c ^ 3 ≤ |C₅| * c ^ 3 :=
@@ -211,7 +211,7 @@ theorem cmp_divb_le {γ : ℝ} (hγ : 0 ≤ γ) (hγ2 : γ ≤ 2) (B : Backgroun
             (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hB hcγ) hJ0)
       _ = |C₅| * (1 + Kw) * (c ^ γ * c ^ 3) * J := by ring
       _ = _ := by rw [hc3]
-  calc (3 : ℕ) * ∑ j : Fin 3, ‖iteratedFDeriv ℝ 2 (fun x => diffMatrix γ (fun W => F₁ W + F₂ W) x
+  calc (3 : ℕ) * ∑ j : Fin 3, ‖iteratedFDeriv ℝ 2 (fun x ↦ diffMatrix γ (fun W ↦ F₁ W + F₂ W) x
         (EuclideanSpace.basisFun (Fin 3) ℝ j)) V‖
       ≤ (3 : ℕ) * ∑ _j : Fin 3, |C₅| * (1 + Kw) * c ^ (γ + 3) * bracket (B'.Vring s X V) ^ γ := by
         gcongr with j; exact hj j
@@ -242,7 +242,7 @@ theorem cmp_sum_sigmaForm_ge {γ c : ℝ} (hc : 0 ≤ c) (u V : Vel 3) :
       ∑ i : Fin 3, sigmaForm γ c u V (EuclideanSpace.basisFun (Fin 3) ℝ i) := by
   set z := ringV c u V with hz
   set b := EuclideanSpace.basisFun (Fin 3) ℝ with hbdef
-  have hb : ∀ i, ‖b i‖ = 1 := fun i => b.orthonormal.1 i
+  have hb : ∀ i, ‖b i‖ = 1 := fun i ↦ b.orthonormal.1 i
   have hj : 0 ≤ bracket z ^ γ := Real.rpow_nonneg (bracket_pos z).le _
   have hj2 : 0 ≤ bracket z ^ (γ + 2) := Real.rpow_nonneg (bracket_pos z).le _
   have hc5 : 0 ≤ c ^ (γ + 5) := Real.rpow_nonneg hc _
@@ -250,7 +250,7 @@ theorem cmp_sum_sigmaForm_ge {γ c : ℝ} (hc : 0 ≤ c) (u V : Vel 3) :
     have := b.sum_inner_mul_inner z z
     rw [real_inner_self_eq_norm_sq] at this
     rw [← this]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [sq, real_inner_comm (b i) z]
   have hP : 2 ≤ ∑ i, ⟪perpProj z (b i), b i⟫ := by
     simp_rw [cmp_inner_perpProj_eq, hb, one_pow]
@@ -273,7 +273,7 @@ theorem cmp_sum_sigmaForm_ge {γ c : ℝ} (hc : 0 ≤ c) (u V : Vel 3) :
         rw [mul_comm 2]; exact mul_le_mul_of_nonneg_left hP (mul_nonneg hc5 hj2)
     _ = ∑ i, c ^ (γ + 5) * bracket z ^ (γ + 2) * ⟪perpProj z (b i), b i⟫ := by
         rw [Finset.mul_sum]
-    _ ≤ _ := Finset.sum_le_sum fun i _ => hterm i
+    _ ≤ _ := Finset.sum_le_sum fun i _ ↦ hterm i
 
 /-- **`VᵀΣV`**: `VᵀΣV ≤ c^{γ+5}(⟨V̊⟩^γ|V|² + ⟨V̊⟩^{γ+2}|Ū|²)` (the component of `V`
 orthogonal to `V̊ ∥ V − Ū` is that of `Ū`). -/
@@ -315,16 +315,16 @@ theorem cmp_sigmaForm_self_le {γ c : ℝ} (hc : 0 < c) (u V : Vel 3) :
 
 /-! ### The weight `⟨V⟩^{−p}` -/
 
-/-- `cmpWeight p X` is given pointwise by `fun W => bracket X * (1 + ‖W‖ ^ 2) ^ (-p / 2)`. -/
+/-- `cmpWeight p X` is given pointwise by `fun W ↦ bracket X * (1 + ‖W‖ ^ 2) ^ (-p / 2)`. -/
 theorem cmpWeight_eq (p : ℝ) (X : Vel 3) :
-    cmpWeight p X = fun W => bracket X * (1 + ‖W‖ ^ 2) ^ (-p / 2) := by
+    cmpWeight p X = fun W ↦ bracket X * (1 + ‖W‖ ^ 2) ^ (-p / 2) := by
   funext W; rw [cmpWeight, bracket_rpow_eq]
 
 /-- The derivative of `(1 + |y|²)^a`. -/
 theorem cmp_hasFDerivAt_pow (a : ℝ) (x : Vel 3) :
-    HasFDerivAt (fun y : Vel 3 => (1 + ‖y‖ ^ 2) ^ a)
+    HasFDerivAt (fun y : Vel 3 ↦ (1 + ‖y‖ ^ 2) ^ a)
       ((a * (1 + ‖x‖ ^ 2) ^ (a - 1) * 2) • innerSL ℝ x) x := by
-  have h1 : HasFDerivAt (fun y : Vel 3 => 1 + ‖y‖ ^ 2) (2 • innerSL ℝ x) x := by
+  have h1 : HasFDerivAt (fun y : Vel 3 ↦ 1 + ‖y‖ ^ 2) (2 • innerSL ℝ x) x := by
     have := ((hasFDerivAt_id x).norm_sq).const_add 1
     simpa using this
   have h2 := h1.rpow_const (p := a) (Or.inl (by positivity))
@@ -336,17 +336,17 @@ theorem cmp_hasFDerivAt_pow (a : ℝ) (x : Vel 3) :
 /-- **The Hessian of `J⟨V⟩^{−p}`**:
 `∂_k∂_e(J⟨·⟩^{−p})(V) = pJ⟨V⟩^{−p−4}((p+2)⟪V,k⟫⟪e,V⟫ − ⟨V⟩²⟪e,k⟫)`. -/
 theorem cmp_hess (p J : ℝ) (e V k : Vel 3) :
-    fderiv ℝ (fun x => fderiv ℝ (fun W : Vel 3 => J * (1 + ‖W‖ ^ 2) ^ (-p / 2)) x e) V k =
+    fderiv ℝ (fun x ↦ fderiv ℝ (fun W : Vel 3 ↦ J * (1 + ‖W‖ ^ 2) ^ (-p / 2)) x e) V k =
       p * J * (1 + ‖V‖ ^ 2) ^ (-p / 2 - 2) *
         ((p + 2) * ⟪V, k⟫ * ⟪e, V⟫ - (1 + ‖V‖ ^ 2) * ⟪e, k⟫) := by
-  have h1 : (fun x => fderiv ℝ (fun W : Vel 3 => J * (1 + ‖W‖ ^ 2) ^ (-p / 2)) x e) =
-      fun x => (-p * J) * (1 + ‖x‖ ^ 2) ^ (-p / 2 - 1) * ⟪e, x⟫ := by
+  have h1 : (fun x ↦ fderiv ℝ (fun W : Vel 3 ↦ J * (1 + ‖W‖ ^ 2) ^ (-p / 2)) x e) =
+      fun x ↦ (-p * J) * (1 + ‖x‖ ^ 2) ^ (-p / 2 - 1) * ⟪e, x⟫ := by
     funext x
     rw [((cmp_hasFDerivAt_pow (-p / 2) x).const_mul J).fderiv]
     simp only [smul_apply, innerSL_apply_apply, smul_eq_mul]
     rw [real_inner_comm]
     ring
-  have h2 : HasFDerivAt (fun x => (-p * J) * (1 + ‖x‖ ^ 2) ^ (-p / 2 - 1) * ⟪e, x⟫) _ V :=
+  have h2 : HasFDerivAt (fun x ↦ (-p * J) * (1 + ‖x‖ ^ 2) ^ (-p / 2 - 1) * ⟪e, x⟫) _ V :=
     ((cmp_hasFDerivAt_pow (-p / 2 - 1) V).const_mul (-p * J)).mul (innerSL ℝ e).hasFDerivAt
   rw [h1, h2.fderiv]
   have hN : 0 < 1 + ‖V‖ ^ 2 := by positivity
@@ -362,16 +362,16 @@ theorem cmp_hess (p J : ℝ) (e V k : Vel 3) :
 `∇_XΦ·(aX + V) + ∇_VΦ·(bV) ≥ −⟨V⟩^{−p}|V|`. -/
 theorem cmp_transport_ge {p : ℝ} (hp : 0 ≤ p) {a b : ℝ} (ha : 0 ≤ a) (hb : b ≤ 0)
     (X V : Vel 3) :
-    -(bracket V ^ (-p) * ‖V‖) ≤ fderiv ℝ (fun Y => cmpWeight p Y V) X (a • X + V) +
+    -(bracket V ^ (-p) * ‖V‖) ≤ fderiv ℝ (fun Y ↦ cmpWeight p Y V) X (a • X + V) +
       fderiv ℝ (cmpWeight p X) V (b • V) := by
   have hNX : 0 < 1 + ‖X‖ ^ 2 := by positivity
   have hNV : 0 < 1 + ‖V‖ ^ 2 := by positivity
   set ρ := bracket V ^ (-p) with hρ
   have hρ0 : 0 ≤ ρ := Real.rpow_nonneg (bracket_pos V).le _
   -- the `X`-derivative
-  have hjX : (fun Y => cmpWeight p Y V) = fun Y => ρ * (1 + ‖Y‖ ^ 2) ^ (1 / 2 : ℝ) := by
+  have hjX : (fun Y ↦ cmpWeight p Y V) = fun Y ↦ ρ * (1 + ‖Y‖ ^ 2) ^ (1 / 2 : ℝ) := by
     funext Y; rw [cmpWeight, bracket, Real.sqrt_eq_rpow, mul_comm]
-  have hTX : fderiv ℝ (fun Y => cmpWeight p Y V) X (a • X + V) =
+  have hTX : fderiv ℝ (fun Y ↦ cmpWeight p Y V) X (a • X + V) =
       ρ * ((1 + ‖X‖ ^ 2) ^ (1 / 2 - 1 : ℝ) * (a * ‖X‖ ^ 2 + ⟪X, V⟫)) := by
     rw [hjX, ((cmp_hasFDerivAt_pow (1 / 2) X).const_mul ρ).fderiv]
     simp only [smul_apply, innerSL_apply_apply, smul_eq_mul,
@@ -383,7 +383,7 @@ theorem cmp_transport_ge {p : ℝ} (hp : 0 ≤ p) {a b : ℝ} (ha : 0 ≤ a) (hb
   have hXJ : ‖X‖ ≤ bracket X := by
     unfold bracket; exact Real.le_sqrt_of_sq_le (by linarith)
   have hJ := bracket_pos X
-  have hTX' : -(ρ * ‖V‖) ≤ fderiv ℝ (fun Y => cmpWeight p Y V) X (a • X + V) := by
+  have hTX' : -(ρ * ‖V‖) ≤ fderiv ℝ (fun Y ↦ cmpWeight p Y V) X (a • X + V) := by
     rw [hTX, hJinv]
     have h1 : -(‖X‖ * ‖V‖) ≤ a * ‖X‖ ^ 2 + ⟪X, V⟫ := by
       have := neg_abs_le ⟪X, V⟫
@@ -443,7 +443,7 @@ theorem cmp_collision_weight_le {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt
     ∃ ζ C₀ Kd : ℝ, 0 < ζ ∧ ζ < 1 ∧ 0 < C₀ ∧ 0 ≤ Kd ∧ ∀ B', B.Sibling B' → ∀ s, 0 ≤ s →
       ∀ G : PhaseFn, IsPhaseRegular (etaBar B.r) G → B'.YkNorm Wt s ν kL (etaBar B.r) G ≤ ζ →
       ∀ p, 0 ≤ p → ∀ X V : Vel 3,
-        collision γ (fun W => B'.M s X W + √(B'.M1 s X W) * G X W) (cmpWeight p X) V ≤
+        collision γ (fun W ↦ B'.M s X W + √(B'.M1 s X W) * G X W) (cmpWeight p X) V ≤
           bracket X * (1 + ‖V‖ ^ 2) ^ (-p / 2 - 2) *
             (B'.Cs s X ^ (γ + 3) * bracket (B'.Vring s X V) ^ γ) *
             (3 / 2 * C₀ * (p * (p + 2)) * (B'.Cs s X ^ 2 * ‖V‖ ^ 2 +
@@ -454,7 +454,7 @@ theorem cmp_collision_weight_le {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt
   obtain ⟨C₀, hC₀1, hcomp⟩ := diffMatrix_M_comparable hγ
   obtain ⟨Kd, hKd0, hKd⟩ := cmp_divb_le hγ hadm.le_two B Wt hν hν1
   have hC₀ : 0 < C₀ := by linarith
-  refine ⟨ζ₀, C₀, Kd, hζ₀, hζ₀1, hC₀, hKd0, fun B' hB s hs G hG hGn p hp X V => ?_⟩
+  refine ⟨ζ₀, C₀, Kd, hζ₀, hζ₀1, hC₀, hKd0, fun B' hB s hs G hG hGn p hp X V ↦ ?_⟩
   set c := B'.Cs s X with hcdef
   have hc : 0 < c := B'.Cs_pos s X
   set u := B'.Ubar X with hudef
@@ -467,14 +467,14 @@ theorem cmp_collision_weight_le {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt
   have hN : 0 < N := by positivity
   set m := N ^ (-p / 2 - 2) with hmdef
   have hm : 0 < m := Real.rpow_pos_of_pos hN _
-  set F : Vel 3 → ℝ := fun W => B'.M s X W + √(B'.M1 s X W) * G X W with hFdef
+  set F : Vel 3 → ℝ := fun W ↦ B'.M s X W + √(B'.M1 s X W) * G X W with hFdef
   have hFS : IsSchwartzFn F := by
     obtain ⟨φ₁, h₁⟩ := B'.isSchwartzFn_M s X
     obtain ⟨φ₂, h₂⟩ := B'.isSchwartzFn_sqrtM1_mul s X (hG.schwartzFn X)
-    refine ⟨φ₁ + φ₂, funext fun W => ?_⟩
+    refine ⟨φ₁ + φ₂, funext fun W ↦ ?_⟩
     rw [show (φ₁ + φ₂) W = φ₁ W + φ₂ W from rfl, congrFun h₁ W, congrFun h₂ W]
   obtain ⟨φ, hφ⟩ := hFS
-  set g : Vel 3 → ℝ := fun W => J * (1 + ‖W‖ ^ 2) ^ (-p / 2) with hgdef
+  set g : Vel 3 → ℝ := fun W ↦ J * (1 + ‖W‖ ^ 2) ^ (-p / 2) with hgdef
   have hgw : cmpWeight p X = g := cmpWeight_eq p X
   have hC2 : ContDiff ℝ 2 g := by
     rw [← hgw]
@@ -482,17 +482,17 @@ theorem cmp_collision_weight_le {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt
       (WithTop.coe_le_coe.2 le_top)
   rw [hgw]
   have hFd : Differentiable ℝ F := hφ ▸ φ.differentiable
-  have hfi : Integrable fun w => (1 + ‖w‖) ^ (γ + 2) * F w := by
+  have hfi : Integrable fun w ↦ (1 + ‖w‖) ^ (γ + 2) * F w := by
     rw [← hφ]; exact integrable_weight_mul_schwartz φ (by linarith)
-  have hgi : Integrable fun w => (1 + ‖w‖) ^ (γ + 2) * ‖gradient F w‖ := by
+  have hgi : Integrable fun w ↦ (1 + ‖w‖) ^ (γ + 2) * ‖gradient F w‖ := by
     rw [← hφ]; exact integrable_weight_mul_norm_gradient_schwartz φ (by linarith)
   have hQ := collision_eq_nondiv (d := 3) hγ hFd hfi hgi hC2 V
   have hfm : AEStronglyMeasurable F := hFd.continuous.aestronglyMeasurable
-  have hfi' : Integrable fun w => (1 + ‖w - 0‖) ^ (γ + 2) * F w := by simpa using hfi
+  have hfi' : Integrable fun w ↦ (1 + ‖w - 0‖) ^ (γ + 2) * F w := by simpa using hfi
   set A : Vel 3 → Vel 3 := diffMatrix γ F V with hAdef
   have hAlin : A = diffCLM γ φ V := by
     funext ξ; rw [hAdef, ← hφ]; exact diffMatrix_eq_diffCLM (by linarith) φ V ξ
-  have hterm : ∀ e : Vel 3, ⟪A (gradient (fun x => fderiv ℝ g x e) V), e⟫ =
+  have hterm : ∀ e : Vel 3, ⟪A (gradient (fun x ↦ fderiv ℝ g x e) V), e⟫ =
       p * J * m * ((p + 2) * ⟪V, A e⟫ * ⟪e, V⟫ - N * ⟪e, A e⟫) := by
     intro e
     rw [hAdef, inner_diffMatrix_comm (by linarith) hfm hfi', inner_gradient_left, hgdef,
@@ -501,7 +501,7 @@ theorem cmp_collision_weight_le {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt
   have hsum : ∑ i : Fin 3, ⟪V, A (EuclideanSpace.basisFun (Fin 3) ℝ i)⟫ *
       ⟪EuclideanSpace.basisFun (Fin 3) ℝ i, V⟫ = ⟪V, A V⟫ := by
     rw [hAlin, Background.inner_clm_self]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     simp only [EuclideanSpace.basisFun_apply]
     rw [mul_comm]
     congr 1; exact real_inner_comm _ _
@@ -520,10 +520,10 @@ theorem cmp_collision_weight_le {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt
         p * J * m * ((p + 2) * ∑ i, a i * b i - N * ∑ i, t i) := by
       intro a b t
       simp only [mul_sub, Finset.mul_sum, ← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun i _ => by ring
-    rw [hs (fun i => ⟪V, A (EuclideanSpace.basisFun (Fin 3) ℝ i)⟫)
-      (fun i => ⟪EuclideanSpace.basisFun (Fin 3) ℝ i, V⟫)
-      (fun i => ⟪EuclideanSpace.basisFun (Fin 3) ℝ i, A (EuclideanSpace.basisFun (Fin 3) ℝ i)⟫)]
+      exact Finset.sum_congr rfl fun i _ ↦ by ring
+    rw [hs (fun i ↦ ⟪V, A (EuclideanSpace.basisFun (Fin 3) ℝ i)⟫)
+      (fun i ↦ ⟪EuclideanSpace.basisFun (Fin 3) ℝ i, V⟫)
+      (fun i ↦ ⟪EuclideanSpace.basisFun (Fin 3) ℝ i, A (EuclideanSpace.basisFun (Fin 3) ℝ i)⟫)]
     ring
   set L := c ^ (γ + 3) * bracket (B'.Vring s X V) ^ γ with hLdef
   set S := c ^ 2 + ‖V - u‖ ^ 2 with hSdef
@@ -567,7 +567,7 @@ theorem cmp_collision_weight_le {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt
           gcongr
       _ = ∑ i : Fin 3, sigmaForm γ c u V (EuclideanSpace.basisFun (Fin 3) ℝ i) / (2 * C₀) :=
           Finset.sum_div _ _ _
-      _ ≤ T := by rw [hTdef]; exact Finset.sum_le_sum fun i _ => hb i
+      _ ≤ T := by rw [hTdef]; exact Finset.sum_le_sum fun i _ ↦ hb i
   have hD : -D ≤ Kd * L := by
     have h := hKd B' hB s hs G hG (hGn.trans hζ₀1.le) X V
     have := neg_abs_le D
@@ -799,8 +799,8 @@ theorem cmp_barrier_super {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt : Spa
     ∃ ζ p : ℝ, 0 < ζ ∧ 0 < p ∧ ∀ E : ℝ, ∃ lam : ℝ, ∀ B', B.Sibling B' → ∀ s, 0 ≤ s →
       ∀ G : PhaseFn, IsPhaseRegular (etaBar B.r) G → B'.YkNorm Wt s ν kL (etaBar B.r) G ≤ ζ →
       ∀ e ∈ Icc (1 : ℝ) E, ∀ X V : Vel 3,
-        e * collision γ (fun W => B'.M s X W + √(B'.M1 s X W) * G X W) (cmpWeight p X) V <
-          lam * cmpWeight p X V + fderiv ℝ (fun Y => cmpWeight p Y V) X (B'.cx • X + V) +
+        e * collision γ (fun W ↦ B'.M s X W + √(B'.M1 s X W) * G X W) (cmpWeight p X) V <
+          lam * cmpWeight p X V + fderiv ℝ (fun Y ↦ cmpWeight p Y V) X (B'.cx • X + V) +
             fderiv ℝ (cmpWeight p X) V (B'.cv • V) := by
   obtain ⟨ζ, C₀, Kd, hζ, -, hC₀, hKd0, hQ⟩ := cmp_collision_weight_le hγ B Wt hadm hν hν1
   obtain ⟨c₀, K, hc₀, hK, hb⟩ := Background.SpAux.Cs_bounds B
@@ -818,13 +818,13 @@ theorem cmp_barrier_super {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt : Spa
   have hR2 : 3 / 2 * C₀ * (p * (p + 2)) * Cb + 1 ≤ R := (le_max_right _ _).trans (le_max_left _ _)
   have hR3 : 2 * max 1 ((2 / c₀ ^ 3) ^ 2) ≤ R := le_max_right _ _
   have hR0 : 0 < R := by linarith
-  refine ⟨ζ, p, hζ, hp, fun E => ?_⟩
+  refine ⟨ζ, p, hζ, hp, fun E ↦ ?_⟩
   set L₀ := K ^ 3 * (1 + (K ^ 2 + 2 * R ^ 2 + 2 * U₀ ^ 2)) with hL₀
   set I₀ := 3 / 2 * C₀ * (p * (p + 2)) * (K ^ 2 * R ^ 2 + (K ^ 2 + 2 * R ^ 2 + 2 * U₀ ^ 2) *
     U₀ ^ 2) + |Kd| * (1 + R ^ 2) ^ 2 with hI₀
   have hL₀0 : 0 ≤ L₀ := by positivity
   have hI₀0 : 0 ≤ I₀ := by positivity
-  refine ⟨|E| * L₀ * I₀ + R + 1, fun B' hB s hs G hG hGn e he X V => ?_⟩
+  refine ⟨|E| * L₀ * I₀ + R + 1, fun B' hB s hs G hG hGn e he X V ↦ ?_⟩
   have hQb := hQ B' hB s hs G hG hGn p hp.le X V
   have hr1 : 1 < B'.r := B'.P.one_lt_r
   have hcx : 0 ≤ B'.cx := by show 0 ≤ 1 / B'.r; positivity
@@ -874,7 +874,7 @@ theorem cmp_barrier_super {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt : Spa
     exact le_of_pow_le_pow_left₀ two_ne_zero hcj0 h
   have he1 : 1 ≤ e := he.1
   have hmN : 0 < m * N ^ 2 := by positivity
-  set Qc := collision γ (fun W => B'.M s X W + √(B'.M1 s X W) * G X W) (cmpWeight p X) V
+  set Qc := collision γ (fun W ↦ B'.M s X W + √(B'.M1 s X W) * G X W) (cmpWeight p X) V
     with hQc
   rcases le_or_gt R v with hvR | hvR
   · -- large velocities: the diffusion wins

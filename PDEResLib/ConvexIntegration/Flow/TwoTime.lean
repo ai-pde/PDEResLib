@@ -33,8 +33,8 @@ variable {d : ℕ}
 /-- `X` is the **two-time flow** of the field `u`. -/
 structure IsTwoTimeFlow (u : ℝ → (Fin d → ℝ) → Fin d → ℝ)
     (X : ℝ → ℝ → (Fin d → ℝ) → Fin d → ℝ) : Prop where
-  /-- `fun p : ℝ × ℝ × (Fin d → ℝ) => X p.1 p.2.1 p.2.2` is smooth. -/
-  contDiff : ContDiff ℝ ∞ fun p : ℝ × ℝ × (Fin d → ℝ) => X p.1 p.2.1 p.2.2
+  /-- `fun p : ℝ × ℝ × (Fin d → ℝ) ↦ X p.1 p.2.1 p.2.2` is smooth. -/
+  contDiff : ContDiff ℝ ∞ fun p : ℝ × ℝ × (Fin d → ℝ) ↦ X p.1 p.2.1 p.2.2
   /-- For every `t x`, `X t t x` equals `x`. -/
   self : ∀ t x, X t t x = x
   /-- For every `s r t x`, `X s r (X r t x)` equals `X s t x`. -/
@@ -42,8 +42,8 @@ structure IsTwoTimeFlow (u : ℝ → (Fin d → ℝ) → Fin d → ℝ)
   /-- For every `s t x (m : Fin d → ℤ)`, `X s t (x + latticePt m)` equals `X s t x + latticePt m`.
   -/
   add_latticePt : ∀ s t x (m : Fin d → ℤ), X s t (x + latticePt m) = X s t x + latticePt m
-  /-- For every `s t x`, the derivative of `fun s => X s t x` at `s` is `u s (X s t x)`. -/
-  hasDerivAt : ∀ s t x, HasDerivAt (fun s => X s t x) (u s (X s t x)) s
+  /-- For every `s t x`, the derivative of `fun s ↦ X s t x` at `s` is `u s (X s t x)`. -/
+  hasDerivAt : ∀ s t x, HasDerivAt (fun s ↦ X s t x) (u s (X s t x)) s
   /-- For every `s t x`, the absolute value of `(fderiv ℝ (X s t) x).det` equals one. -/
   abs_det_fderiv : ∀ s t x, |(fderiv ℝ (X s t) x).det| = 1
 
@@ -59,9 +59,9 @@ theorem trace_fderiv_eq_div {F : (Fin d → ℝ) → Fin d → ℝ} (hF : Differ
   simp only [Matrix.trace, Matrix.diag, LinearMap.toMatrix_apply, Pi.basisFun_apply,
     Pi.basisFun_repr, ContinuousLinearMap.coe_coe]
   unfold div pd
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have h : fderiv ℝ F x = ContinuousLinearMap.pi fun j => fderiv ℝ (fun y => F y j) x :=
-    fderiv_pi (φ := fun j y => F y j) fun j => differentiableAt_pi.1 (hF x) j
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  have h : fderiv ℝ F x = ContinuousLinearMap.pi fun j ↦ fderiv ℝ (fun y ↦ F y j) x :=
+    fderiv_pi (φ := fun j y ↦ F y j) fun j ↦ differentiableAt_pi.1 (hF x) j
   rw [h]
   rfl
 
@@ -72,7 +72,7 @@ theorem trace_fderiv_eq_div {F : (Fin d → ℝ) → Fin d → ℝ} (hF : Differ
 theorem exists_timeCutoff' (a b : ℝ) :
     ∃ χ : ℝ → ℝ, ContDiff ℝ ∞ χ ∧ HasCompactSupport χ ∧ ∀ t ∈ Icc a b, χ t = 1 := by
   let f : ContDiffBump ((a + b) / 2) := ⟨|b - a| + 1, |b - a| + 2, by positivity, by linarith⟩
-  refine ⟨fun t => f t, f.contDiff, f.hasCompactSupport, fun t ht => ?_⟩
+  refine ⟨fun t ↦ f t, f.contDiff, f.hasCompactSupport, fun t ht ↦ ?_⟩
   apply f.one_of_mem_closedBall
   rw [Metric.mem_closedBall, Real.dist_eq]
   show |t - (a + b) / 2| ≤ |b - a| + 1
@@ -102,10 +102,10 @@ theorem augField_add_latticePt (hũ : IsSmoothPeriodic ũ) (q : (Fin d → ℝ) 
 m, 0)` equals the Fréchet derivative of `augField ũ` at `q`. -/
 theorem fderiv_augField_add_latticePt (hũ : IsSmoothPeriodic ũ) (q : (Fin d → ℝ) × ℝ)
     (m : Fin d → ℤ) : fderiv ℝ (augField ũ) (q + (latticePt m, 0)) = fderiv ℝ (augField ũ) q := by
-  have h1 : fderiv ℝ (fun q => augField ũ (q + (latticePt m, 0))) q
+  have h1 : fderiv ℝ (fun q ↦ augField ũ (q + (latticePt m, 0))) q
       = fderiv ℝ (augField ũ) (q + (latticePt m, 0)) := fderiv_comp_add_right _
-  have h2 : (fun q => augField ũ (q + (latticePt m, 0))) = augField ũ :=
-    funext fun q => augField_add_latticePt hũ q m
+  have h2 : (fun q ↦ augField ũ (q + (latticePt m, 0))) = augField ũ :=
+    funext fun q ↦ augField_add_latticePt hũ q m
   rw [h2] at h1
   exact h1.symm
 
@@ -130,7 +130,7 @@ theorem exists_lipschitzWith_augField (hũ : IsSmoothPeriodic ũ) {T : Set ℝ} 
       rw [key]
       exact (hC (fract q.1, q.2) ⟨cube_subset_Icc (fract_mem_cube q.1), hq⟩).trans
         (le_max_left _ _)
-    · have hev : augField ũ =ᶠ[𝓝 q] fun _ => ((0 : Fin d → ℝ), (1 : ℝ)) := by
+    · have hev : augField ũ =ᶠ[𝓝 q] fun _ ↦ ((0 : Fin d → ℝ), (1 : ℝ)) := by
         have := (continuous_snd.tendsto q).eventually (h0 q.2 hq)
         filter_upwards [this] with q' hq'
         simp only [augField, hq', Pi.zero_apply]
@@ -138,7 +138,7 @@ theorem exists_lipschitzWith_augField (hũ : IsSmoothPeriodic ũ) {T : Set ℝ} 
       simp only [fderiv_const_apply, norm_zero]
       exact le_max_right _ _
   refine ⟨(max C 0).toNNReal, lipschitzWith_of_nnnorm_fderiv_le (hc.differentiable (by simp))
-    fun q => ?_⟩
+    fun q ↦ ?_⟩
   rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal _ (le_max_right _ _)]
   exact hbound q
 
@@ -151,13 +151,13 @@ variable {ψ : ℝ → (Fin d → ℝ) × ℝ → (Fin d → ℝ) × ℝ}
 /-- If `ODEFlow.IsGlobalFlow (augField ũ) ψ`, then `(ψ r q).2` equals `q.2 + r`. -/
 theorem snd_flow (hψ : ODEFlow.IsGlobalFlow (augField ũ) ψ) (r : ℝ) (q : (Fin d → ℝ) × ℝ) :
     (ψ r q).2 = q.2 + r := by
-  have hd : ∀ r, HasDerivAt (fun r => (ψ r q).2 - r) 0 r := fun r => by
+  have hd : ∀ r, HasDerivAt (fun r ↦ (ψ r q).2 - r) 0 r := fun r ↦ by
     have h1 := (ContinuousLinearMap.snd ℝ (Fin d → ℝ) ℝ).hasFDerivAt.comp_hasDerivAt r
       (hψ.hasDerivAt r q)
-    have h2 : HasDerivAt (fun r => (ψ r q).2 - r) ((augField ũ (ψ r q)).2 - 1) r :=
+    have h2 : HasDerivAt (fun r ↦ (ψ r q).2 - r) ((augField ũ (ψ r q)).2 - 1) r :=
       h1.sub (hasDerivAt_id r)
     simpa [augField] using h2
-  have := is_const_of_deriv_eq_zero (fun r => (hd r).differentiableAt) (fun r => (hd r).deriv) r 0
+  have := is_const_of_deriv_eq_zero (fun r ↦ (hd r).differentiableAt) (fun r ↦ (hd r).deriv) r 0
   simp only [sub_zero, hψ.init] at this
   linarith
 
@@ -168,11 +168,11 @@ theorem flow_add_latticePt (hũ : IsSmoothPeriodic ũ) (hψ : ODEFlow.IsGlobalFl
     ψ r (q + (latticePt m, 0)) = ψ r q + (latticePt m, 0) := by
   have hF1 : ContDiff ℝ 1 (augField ũ) :=
     (contDiff_augField hũ).of_le (by exact_mod_cast le_top)
-  have hy : ∀ r, HasDerivAt (fun r => ψ r q + (latticePt m, 0))
-      (augField ũ (ψ r q + (latticePt m, 0))) r := fun r => by
+  have hy : ∀ r, HasDerivAt (fun r ↦ ψ r q + (latticePt m, 0))
+      (augField ũ (ψ r q + (latticePt m, 0))) r := fun r ↦ by
     rw [augField_add_latticePt hũ]; exact (hψ.hasDerivAt r q).add_const _
   have h := LocallyLipschitzODE.eq_of_contDiff_global hF1
-    (x := fun r => ψ r (q + (latticePt m, 0))) (fun r => hψ.hasDerivAt r _) hy
+    (x := fun r ↦ ψ r (q + (latticePt m, 0))) (fun r ↦ hψ.hasDerivAt r _) hy
     (t₀ := 0) (by simp [hψ.init])
   exact congrFun h r
 
@@ -187,14 +187,14 @@ theorem exists_isTwoTimeFlow {u : ℝ → (Fin d → ℝ) → Fin d → ℝ} (hu
       IsSmoothPeriodic ũ ∧ (∀ t x, div (ũ t) x = 0) ∧ (∀ t ∈ Icc a b, ũ t = u t) ∧
         IsTwoTimeFlow ũ X := by
   obtain ⟨χ, hχ, hχc, hχ1⟩ := exists_timeCutoff' a b
-  set ũ : ℝ → (Fin d → ℝ) → Fin d → ℝ := fun τ x => χ τ • u τ x with hũdef
+  set ũ : ℝ → (Fin d → ℝ) → Fin d → ℝ := fun τ x ↦ χ τ • u τ x with hũdef
   have hũ : IsSmoothPeriodic ũ := (IsSmoothPeriodic.ofTime hχ).smul hu
   have hũdiv : ∀ t x, div (ũ t) x = 0 := by
     intro t x
     have e : ũ t = χ t • u t := rfl
     rw [e, div_const_smul ((hu.contDiff_slice t).differentiable (by simp)) (χ t)]
     simp [hdiv t x]
-  have hũeq : ∀ t ∈ Icc a b, ũ t = u t := fun t ht => by
+  have hũeq : ∀ t ∈ Icc a b, ũ t = u t := fun t ht ↦ by
     funext x; simp [hũdef, hχ1 t ht]
   have h0 : ∀ τ ∉ tsupport χ, ∀ᶠ τ' in 𝓝 τ, ũ τ' = 0 := by
     intro τ hτ
@@ -206,18 +206,18 @@ theorem exists_isTwoTimeFlow {u : ℝ → (Fin d → ℝ) → Fin d → ℝ} (hu
   have hFs := contDiff_augField hũ
   have hF1 : ContDiff ℝ 1 (augField ũ) := hFs.of_le (by exact_mod_cast le_top)
   have hψs := hψ.contDiff_uncurry_smooth hFs
-  set X : ℝ → ℝ → (Fin d → ℝ) → Fin d → ℝ := fun s t x => (ψ (s - t) (x, t)).1 with hXdef
-  have key : ∀ s t x, ψ (s - t) (x, t) = (X s t x, s) := fun s t x =>
+  set X : ℝ → ℝ → (Fin d → ℝ) → Fin d → ℝ := fun s t x ↦ (ψ (s - t) (x, t)).1 with hXdef
+  have key : ∀ s t x, ψ (s - t) (x, t) = (X s t x, s) := fun s t x ↦
     Prod.ext rfl (by rw [snd_flow hψ]; ring)
-  have hXc : ContDiff ℝ ∞ fun p : ℝ × ℝ × (Fin d → ℝ) => X p.1 p.2.1 p.2.2 := by
-    have hg : ContDiff ℝ ∞ fun p : ℝ × ℝ × (Fin d → ℝ) =>
+  have hXc : ContDiff ℝ ∞ fun p : ℝ × ℝ × (Fin d → ℝ) ↦ X p.1 p.2.1 p.2.2 := by
+    have hg : ContDiff ℝ ∞ fun p : ℝ × ℝ × (Fin d → ℝ) ↦
         ((((p.2.2, p.2.1) : (Fin d → ℝ) × ℝ)), p.1 - p.2.1) :=
       ((contDiff_snd.comp contDiff_snd).prodMk (contDiff_fst.comp contDiff_snd)).prodMk
         (contDiff_fst.sub (contDiff_fst.comp contDiff_snd))
     exact contDiff_fst.comp (hψs.comp hg)
-  have hself : ∀ t x, X t t x = x := fun t x => by
+  have hself : ∀ t x, X t t x = x := fun t x ↦ by
     simp only [hXdef, sub_self, hψ.init]
-  have hcocycle : ∀ s r t x, X s r (X r t x) = X s t x := fun s r t x => by
+  have hcocycle : ∀ s r t x, X s r (X r t x) = X s t x := fun s r t x ↦ by
     show (ψ (s - r) (X r t x, r)).1 = (ψ (s - t) (x, t)).1
     rw [← key r t x, hψ.group hF1]
     congr 2
@@ -228,7 +228,7 @@ theorem exists_isTwoTimeFlow {u : ℝ → (Fin d → ℝ) → Fin d → ℝ} (hu
     have e : ((x + latticePt m, t) : (Fin d → ℝ) × ℝ) = (x, t) + (latticePt m, 0) := by simp
     rw [e, flow_add_latticePt hũ hψ]
     rfl
-  have hder : ∀ s t x, HasDerivAt (fun s => X s t x) (ũ s (X s t x)) s := by
+  have hder : ∀ s t x, HasDerivAt (fun s ↦ X s t x) (ũ s (X s t x)) s := by
     intro s t x
     have h1 := (hψ.hasDerivAt (s - t) (x, t)).comp_sub_const s t
     have h2 := (ContinuousLinearMap.fst ℝ (Fin d → ℝ) ℝ).hasFDerivAt.comp_hasDerivAt s h1
@@ -237,52 +237,52 @@ theorem exists_isTwoTimeFlow {u : ℝ → (Fin d → ℝ) → Fin d → ℝ} (hu
     rw [key]
     rfl
   -- Liouville
-  have hXslice : ∀ s t, ContDiff ℝ ∞ (X s t) := fun s t =>
+  have hXslice : ∀ s t, ContDiff ℝ ∞ (X s t) := fun s t ↦
     hXc.comp (contDiff_const.prodMk (contDiff_const.prodMk contDiff_id))
-  have hXd : ∀ s t, Differentiable ℝ (X s t) := fun s t => (hXslice s t).differentiable (by simp)
-  have hinv : ∀ s t y, X s t (X t s y) = y := fun s t y => by rw [hcocycle s t s y, hself]
+  have hXd : ∀ s t, Differentiable ℝ (X s t) := fun s t ↦ (hXslice s t).differentiable (by simp)
+  have hinv : ∀ s t y, X s t (X t s y) = y := fun s t y ↦ by rw [hcocycle s t s y, hself]
   have habs : ∀ s t x, |(fderiv ℝ (X s t) x).det| = 1 := by
     intro s t x
     set fstL := ContinuousLinearMap.fst ℝ (Fin d → ℝ) ℝ with hfstL
     set sndL := ContinuousLinearMap.snd ℝ (Fin d → ℝ) ℝ with hsndL
     set inlL := ContinuousLinearMap.inl ℝ (Fin d → ℝ) ℝ with hinlL
-    set M : ℝ → ((Fin d → ℝ) × ℝ) →L[ℝ] ((Fin d → ℝ) × ℝ) := fun r => fderiv ℝ (ψ r) (x, t)
+    set M : ℝ → ((Fin d → ℝ) × ℝ) →L[ℝ] ((Fin d → ℝ) × ℝ) := fun r ↦ fderiv ℝ (ψ r) (x, t)
       with hM
-    have hψd : ∀ r, DifferentiableAt ℝ (ψ r) (x, t) := fun r =>
+    have hψd : ∀ r, DifferentiableAt ℝ (ψ r) (x, t) := fun r ↦
       (hψ.contDiff hF1 r).differentiable one_ne_zero _
-    have hAeq : ∀ s, fderiv ℝ (X s t) x = fstL.comp ((M (s - t)).comp inlL) := fun s =>
+    have hAeq : ∀ s, fderiv ℝ (X s t) x = fstL.comp ((M (s - t)).comp inlL) := fun s ↦
       ((hψd (s - t)).hasFDerivAt.comp x (hasFDerivAt_prodMk_left x t)).fst.fderiv
-    have hsnd : ∀ r, sndL.comp ((M r).comp inlL) = 0 := fun r => by
-      have hc : HasFDerivAt (fun y => ψ r (y, t)) ((M r).comp inlL) x :=
+    have hsnd : ∀ r, sndL.comp ((M r).comp inlL) = 0 := fun r ↦ by
+      have hc : HasFDerivAt (fun y ↦ ψ r (y, t)) ((M r).comp inlL) x :=
         (hψd r).hasFDerivAt.comp x (hasFDerivAt_prodMk_left x t)
       have h := hc.snd
-      have e : (fun y => (ψ r (y, t)).2) = fun _ => t + r :=
-        funext fun y => by rw [snd_flow hψ]
-      have h' : HasFDerivAt (fun _ : Fin d → ℝ => t + r) (sndL.comp ((M r).comp inlL)) x := by
+      have e : (fun y ↦ (ψ r (y, t)).2) = fun _ ↦ t + r :=
+        funext fun y ↦ by rw [snd_flow hψ]
+      have h' : HasFDerivAt (fun _ : Fin d → ℝ ↦ t + r) (sndL.comp ((M r).comp inlL)) x := by
         rw [← e]; exact h
       exact h'.unique (hasFDerivAt_const _ _)
-    have hMinl : ∀ r, (M r).comp inlL = inlL.comp (fstL.comp ((M r).comp inlL)) := fun r => by
-      refine ContinuousLinearMap.ext fun v => Prod.ext rfl ?_
-      have := congrArg (fun L : (Fin d → ℝ) →L[ℝ] ℝ => L v) (hsnd r)
+    have hMinl : ∀ r, (M r).comp inlL = inlL.comp (fstL.comp ((M r).comp inlL)) := fun r ↦ by
+      refine ContinuousLinearMap.ext fun v ↦ Prod.ext rfl ?_
+      have := congrArg (fun L : (Fin d → ℝ) →L[ℝ] ℝ ↦ L v) (hsnd r)
       simpa [hsndL, hinlL] using this
     have hP : ∀ q : (Fin d → ℝ) × ℝ,
         fstL.comp ((fderiv ℝ (augField ũ) q).comp inlL) = fderiv ℝ (ũ q.2) q.1 := by
       rintro ⟨y, τ⟩
       have h1 : HasFDerivAt (augField ũ) (fderiv ℝ (augField ũ) (y, τ)) (y, τ) :=
         (hF1.differentiable one_ne_zero (y, τ)).hasFDerivAt
-      have h2 : HasFDerivAt (fun e : Fin d → ℝ => ((e, τ) : (Fin d → ℝ) × ℝ)) inlL y :=
+      have h2 : HasFDerivAt (fun e : Fin d → ℝ ↦ ((e, τ) : (Fin d → ℝ) × ℝ)) inlL y :=
         hasFDerivAt_prodMk_left (𝕜 := ℝ) y τ
-      have hc : HasFDerivAt (fun y => augField ũ (y, τ))
+      have hc : HasFDerivAt (fun y ↦ augField ũ (y, τ))
           ((fderiv ℝ (augField ũ) (y, τ)).comp inlL) y := by
-        have h3 := HasFDerivAt.comp y (g := augField ũ) (f := fun e : Fin d → ℝ => ((e, τ) : (Fin d → ℝ) × ℝ)) h1 h2
+        have h3 := HasFDerivAt.comp y (g := augField ũ) (f := fun e : Fin d → ℝ ↦ ((e, τ) : (Fin d → ℝ) × ℝ)) h1 h2
         exact h3
       exact hc.fst.fderiv.symm
-    have hA' : ∀ s, HasDerivAt (fun s => fderiv ℝ (X s t) x)
+    have hA' : ∀ s, HasDerivAt (fun s ↦ fderiv ℝ (X s t) x)
         ((fderiv ℝ (ũ s) (X s t x)).comp (fderiv ℝ (X s t) x)) s := by
       intro s
       have hMd := (hψ.hasDerivAt_fderiv hF1 (s - t) (x, t)).comp_sub_const s t
       have h := (hasDerivAt_const s fstL).clm_comp (hMd.clm_comp (hasDerivAt_const s inlL))
-      have e : (fun s => fderiv ℝ (X s t) x) = fun s => fstL.comp ((M (s - t)).comp inlL) :=
+      have e : (fun s ↦ fderiv ℝ (X s t) x) = fun s ↦ fstL.comp ((M (s - t)).comp inlL) :=
         funext hAeq
       rw [e]
       refine h.congr_deriv ?_
@@ -310,7 +310,7 @@ theorem exists_isTwoTimeFlow {u : ℝ → (Fin d → ℝ) → Fin d → ℝ} (hu
         exact h.symm
       exact ⟨⟨_, C, h1, h2⟩, rfl⟩
     have hD : ∀ s, HasDerivAt
-        (fun s => LinearMap.det (fderiv ℝ (X s t) x : (Fin d → ℝ) →ₗ[ℝ] Fin d → ℝ)) 0 s := by
+        (fun s ↦ LinearMap.det (fderiv ℝ (X s t) x : (Fin d → ℝ) →ₗ[ℝ] Fin d → ℝ)) 0 s := by
       intro s
       have h := DeterminantCalculus.hasDerivAt_det_comp (hA' s) (hu s)
       refine h.congr_deriv ?_
@@ -324,8 +324,8 @@ theorem exists_isTwoTimeFlow {u : ℝ → (Fin d → ℝ) → Fin d → ℝ} (hu
           Ring.mul_inverse_cancel _ (hu s), one_mul,
           trace_fderiv_eq_div ((hũ.contDiff_slice s).differentiable (by simp)), hũdiv]
       rw [htr, mul_zero]
-    have hconst := is_const_of_deriv_eq_zero (fun s => (hD s).differentiableAt)
-      (fun s => (hD s).deriv) s t
+    have hconst := is_const_of_deriv_eq_zero (fun s ↦ (hD s).differentiableAt)
+      (fun s ↦ (hD s).deriv) s t
     have hid : fderiv ℝ (X t t) x = ContinuousLinearMap.id ℝ _ := by
       have e : X t t = id := funext (hself t)
       rw [e, fderiv_id]

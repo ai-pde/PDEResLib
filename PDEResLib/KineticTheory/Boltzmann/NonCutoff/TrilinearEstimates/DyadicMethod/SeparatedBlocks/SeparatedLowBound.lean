@@ -31,12 +31,12 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_low_le_of
     ∃ C₁ C₂ : ℝ≥0∞, C₁ ≠ ⊤ ∧ C₂ ≠ ⊤ ∧
       ∀ j : ℕ, ∃ φ : ℝ → ℝ,
         IsSeparatedKineticProfile ρ j
-          (fun v : Vel 3 => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) φ ∧
+          (fun v : Vel 3 ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) φ ∧
         ∀ l : ℕ, ∀ {g : Vel 3 → ℝ}, Measurable g → Integrable g →
-        Function.support (𝓕 (fun v => (g v : ℂ))) ⊆ separatedInputShell j →
+        Function.support (𝓕 (fun v ↦ (g v : ℂ))) ⊆ separatedInputShell j →
         ∀ H T : 𝓢(Vel 3, ℂ), (∀ v, (H v).im = 0) → (∀ v, (T v).im = 0) →
         (∀ ξ, 𝓕 (H : Vel 3 → ℂ) ξ ≠ 0 → ‖ξ‖ < 2 * (2 : ℝ) ^ l) →
-        ‖signedWeakCollision K φ g (fun v => (H v).re) T‖ₑ ≤
+        ‖signedWeakCollision K φ g (fun v ↦ (H v).re) T‖ₑ ≤
           (C₁ * ENNReal.ofReal (((2 : ℝ) ^ l) ^ (2 * s) * ((2 : ℝ) ^ j) ^ (-r)) +
             C₂ * ENNReal.ofReal (((2 : ℝ) ^ l) ^ (3 / 2 : ℝ) * ((2 : ℝ) ^ j) ^ (-(3 + γ)))) *
           (eLpNorm g 2 volume * eLpNorm H 2 volume * eLpNorm T 2 volume) := by
@@ -53,7 +53,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_low_le_of
     have := relativePairingConst_ne_top 3 s C
     dsimp [C₁, B]
     finiteness
-  refine ⟨C₁, C₂, hC₁, hC₂, fun j => ?_⟩
+  refine ⟨C₁, C₂, hC₁, hC₂, fun j ↦ ?_⟩
   obtain ⟨φ, hφ, hprod⟩ := hProd j
   refine ⟨φ, hφ, ?_⟩
   intro l g hg hgi hgs H T hHr hTr hHs
@@ -63,7 +63,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_low_le_of
   have hnH : eLpNorm Hᵣ 2 volume = eLpNorm H 2 volume := by
     refine eLpNorm_congr_norm_ae Hᵣ.continuous.aestronglyMeasurable
       H.continuous.aestronglyMeasurable ?_
-    exact ae_of_all _ fun v => by
+    exact ae_of_all _ fun v ↦ by
       have hv : ((H v).re : ℂ) = H v := Complex.ext (by simp) (by simp [hHr v])
       rw [← hv, Complex.norm_real]
       rfl
@@ -72,17 +72,17 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_low_le_of
   have hA : eLpNorm A 2 volume ≤ M * ENNReal.ofReal (N ^ (-r)) := by
     let G (v : Vel 3) : ℂ := ((‖v‖ ^ (2 * s) : ℝ) : ℂ) *
       𝓕⁻ (separatedKineticSymbol ρ j
-        (𝓕 (fun y : Vel 3 => ((‖y‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 y))) v
+        (𝓕 (fun y : Vel 3 ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 y))) v
     have hm : AEStronglyMeasurable G (volume : Measure (Vel 3)) := by
-      have hcont : Continuous (fun v : Vel 3 => (φ ‖v‖ : ℂ)) :=
+      have hcont : Continuous (fun v : Vel 3 ↦ (φ ‖v‖ : ℂ)) :=
         Complex.continuous_ofReal.comp (hφ.continuous.comp continuous_norm)
-      change AEStronglyMeasurable (fun v : Vel 3 => ((‖v‖ ^ (2 * s) : ℝ) : ℂ) *
+      change AEStronglyMeasurable (fun v : Vel 3 ↦ ((‖v‖ ^ (2 * s) : ℝ) : ℂ) *
         𝓕⁻ (separatedKineticSymbol ρ j
-          (𝓕 (fun y : Vel 3 => ((‖y‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 y))) v) _
+          (𝓕 (fun y : Vel 3 ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 y))) v) _
       simp_rw [← hφ.fourierInv_eq]
       exact (((continuous_norm.measurable.pow_const _).complex_ofReal).mul
         hcont.measurable).aestronglyMeasurable
-    have he : A = fun v => ‖G v‖ₑ := by
+    have he : A = fun v ↦ ‖G v‖ₑ := by
       funext v
       dsimp only [G]
       rw [← hφ.fourierInv_eq, enorm_mul]
@@ -105,7 +105,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_low_le_of
   have hHess : eLpNorm (fderiv ℝ (fderiv ℝ Hᵣ)) 2 volume ≤
       B * ENNReal.ofReal (L ^ 2) * eLpNorm H 2 volume := by
     have hb := FourierL2.eLpNorm_fderiv_fderiv_re_le_of_fourier_support_ball H
-      (R := 2 * L) (by positivity) (fun ξ hξ => (hHs ξ hξ).le)
+      (R := 2 * L) (by positivity) (fun ξ hξ ↦ (hHs ξ hξ).le)
     have he : (Module.finrank ℝ (Vel 3) : ℝ≥0∞) ^ 2 *
         ENNReal.ofReal ((2 * Real.pi * (2 * L)) ^ 2) = B * ENNReal.ofReal (L ^ 2) := by
       rw [finrank_euclideanSpace_fin]
@@ -164,12 +164,12 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_low_le
     ∃ η : ℝ, 0 < η ∧ ∃ C₁ C₂ : ℝ≥0∞, C₁ ≠ ⊤ ∧ C₂ ≠ ⊤ ∧
       ∀ j : ℕ, ∃ φ : ℝ → ℝ,
         IsSeparatedKineticProfile ρ j
-          (fun v : Vel 3 => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) φ ∧
+          (fun v : Vel 3 ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) φ ∧
         ∀ l : ℕ, ∀ {g : Vel 3 → ℝ}, Measurable g → Integrable g →
-        Function.support (𝓕 (fun v => (g v : ℂ))) ⊆ separatedInputShell j →
+        Function.support (𝓕 (fun v ↦ (g v : ℂ))) ⊆ separatedInputShell j →
         ∀ H T : 𝓢(Vel 3, ℂ), (∀ v, (H v).im = 0) → (∀ v, (T v).im = 0) →
         (∀ ξ, 𝓕 (H : Vel 3 → ℂ) ξ ≠ 0 → ‖ξ‖ < 2 * (2 : ℝ) ^ l) →
-        ‖signedWeakCollision K φ g (fun v => (H v).re) T‖ₑ ≤
+        ‖signedWeakCollision K φ g (fun v ↦ (H v).re) T‖ₑ ≤
           (C₁ * ENNReal.ofReal (((2 : ℝ) ^ l) ^ (2 * s) * ((2 : ℝ) ^ j) ^ (-(1 / 2 + η))) +
             C₂ * ENNReal.ofReal (((2 : ℝ) ^ l) ^ (3 / 2 : ℝ) * ((2 : ℝ) ^ j) ^ (-(3 + γ)))) *
           (eLpNorm g 2 volume * eLpNorm H 2 volume * eLpNorm T 2 volume) := by

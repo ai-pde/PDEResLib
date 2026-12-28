@@ -31,8 +31,8 @@ theorem lintegral_displacementWindow_outgoing_sq_le (q θ₀ R hi : ℝ)
     if ‖p.2.2‖ ≤ 1 then ENNReal.ofReal (perturbationTest g p.1 ^ 2) else 0
   let G (p : P × P) : ℝ≥0∞ :=
     if R - 1 ≤ ‖p.1.2‖ then ENNReal.ofReal (perturbationTest g p.1 ^ 2) else 0
-  have htest : Measurable (fun p : P => ENNReal.ofReal (perturbationTest g p ^ 2)) := by
-    have ha : Measurable (fun v : Vel d => Real.sqrt (stdMaxwellian d v)) :=
+  have htest : Measurable (fun p : P ↦ ENNReal.ofReal (perturbationTest g p ^ 2)) := by
+    have ha : Measurable (fun v : Vel d ↦ Real.sqrt (stdMaxwellian d v)) :=
       continuous_maxwellian.sqrt.measurable
     exact (((ha.comp measurable_snd).mul (hg.comp measurable_fst)).pow_const 2).ennreal_ofReal
   have hF : Measurable F := Measurable.ite (measurableSet_le
@@ -67,7 +67,7 @@ theorem lintegral_displacementWindow_outgoing_sq_le (q θ₀ R hi : ℝ)
     · simp [F, collisionPair, hvs]
   · have hz : W ((v, vs), σ) = 0 := by
       unfold W displacementWindowDensity
-      exact if_neg fun h => hR h.2.2.1
+      exact if_neg fun h ↦ hR h.2.2.1
     rw [hz, zero_mul, zero_mul]
 
 /-- The displacement-window frequency restricted to partners in the Maxwellian tail
@@ -90,7 +90,7 @@ theorem exists_displacementWindow_tail_frequency_le (hd : 2 ≤ d) {p : ℝ}
     exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_le (E := Vel d) p 0 0
       (by simpa using hp) (by norm_num : 0 < (1 / 4 : ℝ))
   refine ⟨ENNReal.ofReal (S * m) * K, ENNReal.mul_ne_top ENNReal.ofReal_ne_top hK,
-    fun θ₀ lo hi a hhi ha v => ?_⟩
+    fun θ₀ lo hi a hhi ha v ↦ ?_⟩
   let E := Real.exp (-(1 / 4 * a ^ 2))
   let F (z : Vel d) := ENNReal.ofReal (‖z‖ ^ p * Real.exp (-(1 / 4 * ‖z + v‖ ^ 2)))
   have hF : Measurable F := by unfold F; fun_prop
@@ -102,7 +102,7 @@ theorem exists_displacementWindow_tail_frequency_le (hd : 2 ≤ d) {p : ℝ}
           displacementWindowDensity (p + (d - 1 : ℕ)) θ₀ lo hi ((v, vs), σ)
             ∂sphereMeasure d) * ENNReal.ofReal (stdMaxwellian d vs) else 0) ≤
         A * (∫⁻ z, F z) := by
-    have hshift : Measurable (fun vs : Vel d => F (vs - v)) :=
+    have hshift : Measurable (fun vs : Vel d ↦ F (vs - v)) :=
       hF.comp (measurable_id.sub measurable_const)
     rw [← lintegral_sub_right_eq_self F v, ← lintegral_const_mul _ hshift]
     apply lintegral_mono
@@ -192,7 +192,7 @@ theorem lintegral_displacementWindow_incoming_sq_partner (q θ₀ R hi : ℝ)
   intro v
   let H (vs : Vel d) := if vs ∈ S then
     (∫⁻ σ : sphere (0 : Vel d) 1, W ((v, vs), σ) ∂sphereMeasure d) * M vs else 0
-  have hWv : Measurable (fun p : Vel d × sphere (0 : Vel d) 1 => W ((v, p.1), p.2)) :=
+  have hWv : Measurable (fun p : Vel d × sphere (0 : Vel d) 1 ↦ W ((v, p.1), p.2)) :=
     hW.comp (by fun_prop)
   have hH : Measurable H :=
     Measurable.ite hS ((hWv.lintegral_prod_right' (ν := sphereMeasure d)).mul hm) measurable_const
@@ -203,10 +203,10 @@ theorem lintegral_displacementWindow_incoming_sq_partner (q θ₀ R hi : ℝ)
   apply lintegral_congr
   intro vs
   let J (σ : sphere (0 : Vel d) 1) := W ((v, vs), σ)
-  have hp : Measurable (fun σ : sphere (0 : Vel d) 1 => ((v, vs), σ)) :=
+  have hp : Measurable (fun σ : sphere (0 : Vel d) 1 ↦ ((v, vs), σ)) :=
     measurable_const.prodMk measurable_id
   have hJ : Measurable J := Measurable.comp (g := W)
-    (f := fun σ : sphere (0 : Vel d) 1 => ((v, vs), σ)) hW hp
+    (f := fun σ : sphere (0 : Vel d) 1 ↦ ((v, vs), σ)) hW hp
   change (∫⁻ σ, J σ * F ((v, vs), σ) ∂sphereMeasure d) = H vs * G v
   by_cases hvs : vs ∈ S
   · simp only [F, H, hvs, if_true]
@@ -227,7 +227,7 @@ theorem exists_displacementWindow_outgoing_sq_gaussian_le (hd : 2 ≤ d)
       C * ENNReal.ofReal (hi ^ (d - 1) * Real.exp (-(1 / 4 * (R - 1) ^ 2))) *
         (∫⁻ v, ENNReal.ofReal (u v ^ 2)) := by
   obtain ⟨C, hC, hfreq⟩ := exists_displacementWindow_tail_frequency_le hd hp
-  refine ⟨C, hC, fun θ₀ R hi hR hhi u hu => ?_⟩
+  refine ⟨C, hC, fun θ₀ R hi hR hhi u hu ↦ ?_⟩
   let g := removeVelocityWeight p u
   let q := p + ((d - 1 : ℕ) : ℝ)
   let S : Set (Vel d) := {vs | R - 1 ≤ ‖vs‖}

@@ -17,13 +17,13 @@ variable {n : ℕ}
 set_option maxHeartbeats 800000 in
 /-- `Δ ‖x‖^p = p (p + n − 2) ‖x‖^{p−2}` for `x ≠ 0`. -/
 theorem laplacian_norm_rpow (p : ℝ) {x : E n} (hx : x ≠ 0) :
-    laplacian (fun y : E n => ‖y‖ ^ p) x = p * (p + n - 2) * ‖x‖ ^ (p - 2) := by
+    laplacian (fun y : E n ↦ ‖y‖ ^ p) x = p * (p + n - 2) * ‖x‖ ^ (p - 2) := by
   have hr : (0 : ℝ) < ‖x‖ := norm_pos_iff.mpr hx
   -- The radial coefficient g(r) = p * r^(p - 2)
-  set g : ℝ → ℝ := fun r => p * r ^ (p - 2)
+  set g : ℝ → ℝ := fun r ↦ p * r ^ (p - 2)
   -- Gradient of ‖·‖^p agrees with g(‖·‖) • (·) near x
-  have hgrad_eq : gradient (fun y : E n => ‖y‖ ^ p) =ᶠ[𝓝 x]
-      fun y : E n => g ‖y‖ • y := by
+  have hgrad_eq : gradient (fun y : E n ↦ ‖y‖ ^ p) =ᶠ[𝓝 x]
+      fun y : E n ↦ g ‖y‖ • y := by
     filter_upwards [IsOpen.mem_nhds isOpen_ne hx] with y hy
     have hy' : (0 : ℝ) < ‖y‖ := norm_pos_iff.mpr hy
     rw [(hasGradientAt_comp_norm hy
@@ -50,12 +50,12 @@ theorem laplacian_norm_rpow (p : ℝ) {x : E n} (hx : x ≠ 0) :
   ring
 
 theorem contDiffAt_norm_rpow (p : ℝ) {x : E n} (hx : x ≠ 0) :
-    ContDiffAt ℝ 2 (fun y : E n => ‖y‖ ^ p) x :=
+    ContDiffAt ℝ 2 (fun y : E n ↦ ‖y‖ ^ p) x :=
   ((contDiffAt_norm ℝ hx).rpow_const_of_ne (norm_ne_zero_iff.mpr hx)).of_le le_top
 
 /-- `‖x‖^p` is subharmonic on `ℝⁿ \ {0}` iff `p (p + n − 2) ≥ 0`. -/
 theorem subharmonic_norm_rpow_iff (hn : 0 < n) (p : ℝ) :
-    (∀ x : E n, x ≠ 0 → 0 ≤ laplacian (fun y : E n => ‖y‖ ^ p) x) ↔ 0 ≤ p * (p + n - 2) := by
+    (∀ x : E n, x ≠ 0 → 0 ≤ laplacian (fun y : E n ↦ ‖y‖ ^ p) x) ↔ 0 ≤ p * (p + n - 2) := by
   constructor
   · intro h
     have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
@@ -69,7 +69,7 @@ theorem subharmonic_norm_rpow_iff (hn : 0 < n) (p : ℝ) :
 
 /-- `‖x‖^p` is superharmonic on `ℝⁿ \ {0}` iff `p (p + n − 2) ≤ 0`. -/
 theorem superharmonic_norm_rpow_iff (hn : 0 < n) (p : ℝ) :
-    (∀ x : E n, x ≠ 0 → laplacian (fun y : E n => ‖y‖ ^ p) x ≤ 0) ↔ p * (p + n - 2) ≤ 0 := by
+    (∀ x : E n, x ≠ 0 → laplacian (fun y : E n ↦ ‖y‖ ^ p) x ≤ 0) ↔ p * (p + n - 2) ≤ 0 := by
   constructor
   · intro h
     have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩

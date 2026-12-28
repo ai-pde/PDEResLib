@@ -169,29 +169,29 @@ lemma perturb_dt
 
 lemma gradient_add_eventually {f g : E n → ℝ} {x : E n}
     (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) :
-    (fun y => gradient (fun z => f z + g z) y) =ᶠ[𝓝 x] (fun y => gradient f y + gradient g y) := by
+    (fun y ↦ gradient (fun z ↦ f z + g z) y) =ᶠ[𝓝 x] (fun y ↦ gradient f y + gradient g y) := by
   filter_upwards [hf.eventually (by norm_num), hg.eventually (by norm_num)] with y hyf hyg
   unfold gradient
   erw [fderiv_add (hyf.differentiableAt (by norm_num)) (hyg.differentiableAt (by norm_num)), map_add]
 
 lemma laplacian_add (f g : E n → ℝ) (x : E n)
     (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) :
-    laplacian (fun y => f y + g y) x = laplacian f x + laplacian g x := by
+    laplacian (fun y ↦ f y + g y) x = laplacian f x + laplacian g x := by
   unfold laplacian div_field
   erw [EventuallyEq.fderiv_eq (gradient_add_eventually n hf hg),
     fderiv_add (differentiableAt_gradient_of_contDiffAt n f x hf) (differentiableAt_gradient_of_contDiffAt n g x hg),
     map_add]
 
 lemma diff_shifted_f (f : E n → ℝ) (hf_smooth : ContDiff ℝ ⊤ f) (y x' : E n) :
-  DifferentiableAt ℝ (fun x'' => f (x'' - y)) x' := by
+  DifferentiableAt ℝ (fun x'' ↦ f (x'' - y)) x' := by
   exact Differentiable.differentiableAt ((hf_smooth.differentiable (by exact WithTop.top_ne_zero)).comp (differentiable_id.sub (differentiable_const y)))
 
 lemma gradient_const_mul (Φ f : E n → ℝ) (hf_smooth : ContDiff ℝ ⊤ f) (y : E n) (x' : E n) :
-    gradient (fun x'' => Φ y * f (x'' - y)) x' = Φ y • gradient (fun x'' => f (x'' - y)) x' := by
+    gradient (fun x'' ↦ Φ y * f (x'' - y)) x' = Φ y • gradient (fun x'' ↦ f (x'' - y)) x' := by
   simp_rw [← smul_eq_mul]
   unfold gradient
   rw [fderiv_fun_const_smul (diff_shifted_f n f hf_smooth y x') (Φ y)]
-  exact map_smul (InnerProductSpace.toDual ℝ (E n)).symm (Φ y) (fderiv ℝ (fun x'' => f (x'' - y)) x')
+  exact map_smul (InnerProductSpace.toDual ℝ (E n)).symm (Φ y) (fderiv ℝ (fun x'' ↦ f (x'' - y)) x')
 
 lemma gradient_const_mul_scalar {c : ℝ} {f : E n → ℝ} {x : E n} (hf : DifferentiableAt ℝ f x) :
     gradient (fun x' ↦ c * f x') x = c • gradient f x := by

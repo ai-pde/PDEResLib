@@ -54,7 +54,7 @@ def goodPart (f : EuclideanSpace ℝ (Fin n) → ℂ) (l : ℝ) (x : EuclideanSp
 /-- The **bad part** attached to a cube: `b_Q = 𝟙_Q (f − ⨍_Q f)`. -/
 def badPart (f : EuclideanSpace ℝ (Fin n) → ℂ) (_l : ℝ) (Q : DyadicCube n) :
     EuclideanSpace ℝ (Fin n) → ℂ :=
-  Q.set.indicator fun x => f x - ⨍ y in Q.set, f y
+  Q.set.indicator fun x ↦ f x - ⨍ y in Q.set, f y
 
 theorem goodPart_of_mem {Q : DyadicCube n} (hQ : Q ∈ czCubes f l) {x : EuclideanSpace ℝ (Fin n)}
     (hx : x ∈ Q.set) : goodPart f l x = ⨍ y in Q.set, f y := by
@@ -81,12 +81,12 @@ theorem sub_goodPart_eq_tsum_badPart (x : EuclideanSpace ℝ (Fin n)) :
   · have h0 : ∀ Q : czCubes f l, Q ≠ ⟨czCubeOf hx, czCubeOf_mem hx⟩ →
         badPart f l (Q : DyadicCube n) x = 0 := by
       intro Q hQ
-      refine badPart_of_notMem fun hxQ => hQ (Subtype.ext ?_)
+      refine badPart_of_notMem fun hxQ ↦ hQ (Subtype.ext ?_)
       exact (czCubeOf_eq hx Q.2 hxQ).symm
     rw [tsum_eq_single _ h0, goodPart, dif_pos hx]
     exact (badPart_of_mem (mem_czCubeOf hx)).symm
-  · have h0 : ∀ Q : czCubes f l, badPart f l (Q : DyadicCube n) x = 0 := fun Q =>
-      badPart_of_notMem fun hxQ => hx (set_subset_czSet Q.2 hxQ)
+  · have h0 : ∀ Q : czCubes f l, badPart f l (Q : DyadicCube n) x = 0 := fun Q ↦
+      badPart_of_notMem fun hxQ ↦ hx (set_subset_czSet Q.2 hxQ)
     rw [tsum_congr h0, tsum_zero, goodPart_of_notMem hx, sub_self]
 
 /-- `𝟙_Q (f − g) = b_Q` for a Calderón–Zygmund cube `Q`. -/
@@ -148,18 +148,18 @@ theorem ae_enorm_goodPart_le (hn : 0 < n) (hf : Integrable f) (hl : 0 < l) :
 /-- `∫ ‖g‖ ≤ ∫ ‖f‖`. -/
 theorem lintegral_enorm_goodPart_le : ∫⁻ x, ‖goodPart f l x‖ₑ ≤ ∫⁻ x, ‖f x‖ₑ := by
   rw [← lintegral_add_compl _ (measurableSet_czSet (f := f) (l := l)),
-    ← lintegral_add_compl (fun x => ‖f x‖ₑ) (measurableSet_czSet (f := f) (l := l))]
+    ← lintegral_add_compl (fun x ↦ ‖f x‖ₑ) (measurableSet_czSet (f := f) (l := l))]
   refine add_le_add ?_ ?_
   · rw [lintegral_czSet, lintegral_czSet]
-    refine ENNReal.tsum_le_tsum fun Q => ?_
+    refine ENNReal.tsum_le_tsum fun Q ↦ ?_
     calc ∫⁻ x in (Q : DyadicCube n).set, ‖goodPart f l x‖ₑ
         = ∫⁻ _ in (Q : DyadicCube n).set, ‖⨍ y in (Q : DyadicCube n).set, f y‖ₑ :=
-          setLIntegral_congr_fun Q.1.measurableSet_set fun x hx => by rw [goodPart_of_mem Q.2 hx]
+          setLIntegral_congr_fun Q.1.measurableSet_set fun x hx ↦ by rw [goodPart_of_mem Q.2 hx]
       _ = ‖⨍ y in (Q : DyadicCube n).set, f y‖ₑ * volume (Q : DyadicCube n).set :=
           setLIntegral_const _ _
       _ ≤ ∫⁻ y in (Q : DyadicCube n).set, ‖f y‖ₑ := by
           rw [mul_comm]; exact volume_mul_enorm_setAverage_le _
-  · refine le_of_eq (setLIntegral_congr_fun measurableSet_czSet.compl fun x hx => ?_)
+  · refine le_of_eq (setLIntegral_congr_fun measurableSet_czSet.compl fun x hx ↦ ?_)
     rw [goodPart_of_notMem hx]
 
 open Classical in
@@ -199,7 +199,7 @@ theorem measurable_goodPartOn : Measurable (goodPartOn f l) := by
         · exact absurd (set_subset_czSet hQ hxQ) hx
         · exact h
   rw [this]
-  refine (MeasurableSet.biUnion (Set.to_countable _) fun Q _ => Q.measurableSet_set).union
+  refine (MeasurableSet.biUnion (Set.to_countable _) fun Q _ ↦ Q.measurableSet_set).union
     (measurableSet_czSet.compl.inter ?_)
   by_cases h0 : (0 : ℂ) ∈ s
   · simp only [h0, Set.setOf_true]; exact MeasurableSet.univ
@@ -259,7 +259,7 @@ theorem lintegral_enorm_badPart_le (Q : DyadicCube n) :
   simp_rw [enorm_indicator_eq_indicator_enorm]
   rw [lintegral_indicator Q.measurableSet_set]
   calc ∫⁻ x in Q.set, ‖f x - ⨍ y in Q.set, f y‖ₑ
-      ≤ ∫⁻ x in Q.set, (‖f x‖ₑ + ‖⨍ y in Q.set, f y‖ₑ) := lintegral_mono fun x => enorm_sub_le
+      ≤ ∫⁻ x in Q.set, (‖f x‖ₑ + ‖⨍ y in Q.set, f y‖ₑ) := lintegral_mono fun x ↦ enorm_sub_le
     _ = (∫⁻ x in Q.set, ‖f x‖ₑ) + ‖⨍ y in Q.set, f y‖ₑ * volume Q.set := by
         rw [lintegral_add_right _ measurable_const, setLIntegral_const]
     _ ≤ (∫⁻ x in Q.set, ‖f x‖ₑ) + ∫⁻ x in Q.set, ‖f x‖ₑ := by
@@ -272,7 +272,7 @@ theorem tsum_lintegral_enorm_badPart_le :
     ∑' Q : czCubes f l, ∫⁻ x, ‖badPart f l (Q : DyadicCube n) x‖ₑ ≤ 2 * ∫⁻ x, ‖f x‖ₑ := by
   calc ∑' Q : czCubes f l, ∫⁻ x, ‖badPart f l (Q : DyadicCube n) x‖ₑ
       ≤ ∑' Q : czCubes f l, 2 * ∫⁻ x in (Q : DyadicCube n).set, ‖f x‖ₑ :=
-        ENNReal.tsum_le_tsum fun Q => lintegral_enorm_badPart_le _
+        ENNReal.tsum_le_tsum fun Q ↦ lintegral_enorm_badPart_le _
     _ = 2 * ∫⁻ x in czSet f l, ‖f x‖ₑ := by rw [ENNReal.tsum_mul_left, lintegral_czSet]
     _ ≤ 2 * ∫⁻ x, ‖f x‖ₑ := mul_le_mul_right (setLIntegral_le_lintegral _ _) _
 

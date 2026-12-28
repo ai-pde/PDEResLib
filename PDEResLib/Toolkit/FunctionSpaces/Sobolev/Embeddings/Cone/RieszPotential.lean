@@ -83,12 +83,12 @@ theorem rieszKernel_le_of_le (hn : 0 < finrank ℝ E) {R : ℝ} (hR : 0 < R) {y 
 /-- The Riesz kernel is integrable on the unit ball: `∫_{B(0,1)} |y|^{1-n} dy < ∞`. -/
 theorem lintegral_ball_rieszKernel_lt_top (μ : Measure E) [μ.IsAddHaarMeasure]
     (hn : 0 < finrank ℝ E) : ∫⁻ y in ball (0 : E) 1, rieszKernel y ∂μ < ∞ := by
-  have hint : IntegrableOn (fun y : E => ‖y‖ ^ (1 - (finrank ℝ E : ℝ))) (ball 0 1) μ := by
+  have hint : IntegrableOn (fun y : E ↦ ‖y‖ ^ (1 - (finrank ℝ E : ℝ))) (ball 0 1) μ := by
     refine integrableOn_ball_of_norm_le_rpow (C := 1) (α := (finrank ℝ E : ℝ) - 1) hn
-      (by linarith) (ae_of_all _ fun y => ?_)
+      (by linarith) (ae_of_all _ fun y ↦ ?_)
       ((continuous_norm.measurable.pow_const _).aestronglyMeasurable)
     rw [one_mul, neg_sub, Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
-  refine lt_of_le_of_lt (lintegral_mono fun y => ?_) hint.2
+  refine lt_of_le_of_lt (lintegral_mono fun y ↦ ?_) hint.2
   rw [rieszKernel, ← ofReal_norm]
   exact ENNReal.ofReal_le_ofReal (le_abs_self _)
 
@@ -133,10 +133,10 @@ theorem lintegral_rieszKernel_le (μ : Measure E) [μ.IsAddHaarMeasure]
   have hRn : R ^ (n : ℝ) = (μ A).toReal := by
     rw [← Real.rpow_mul hA.le, one_div_mul_cancel hnR.ne', Real.rpow_one]
   -- the integral over the ball `B(x, R)`: `R ∫_{B(0,1)} |y|^{1-n} dy`, by scaling
-  have hball : ∫⁻ z, (ball x R).indicator (fun z => rieszKernel (x - z)) z ∂μ =
+  have hball : ∫⁻ z, (ball x R).indicator (fun z ↦ rieszKernel (x - z)) z ∂μ =
       ENNReal.ofReal R * I := by
-    have h1 : ∀ z, (ball x R).indicator (fun z => rieszKernel (x - z)) z =
-        (ball (0 : E) R).indicator rieszKernel (x - z) := fun z => by
+    have h1 : ∀ z, (ball x R).indicator (fun z ↦ rieszKernel (x - z)) z =
+        (ball (0 : E) R).indicator rieszKernel (x - z) := fun z ↦ by
       simp only [indicator, mem_ball, dist_eq_norm, sub_zero, norm_sub_rev]
     simp_rw [h1]
     rw [lintegral_sub_left_eq_self]
@@ -179,19 +179,19 @@ theorem lintegral_rieszKernel_le (μ : Measure E) [μ.IsAddHaarMeasure]
     rw [← ENNReal.ofReal_rpow_of_nonneg ENNReal.toReal_nonneg (by positivity),
       ENNReal.ofReal_toReal hAt]
   calc ∫⁻ z in A, rieszKernel (x - z) ∂μ
-      ≤ ∫⁻ z in A, ((ball x R).indicator (fun z => rieszKernel (x - z)) z +
+      ≤ ∫⁻ z in A, ((ball x R).indicator (fun z ↦ rieszKernel (x - z)) z +
           ENNReal.ofReal (R ^ (1 - (n : ℝ)))) ∂μ := by
-        refine lintegral_mono fun z => ?_
+        refine lintegral_mono fun z ↦ ?_
         by_cases hz : z ∈ ball x R
         · rw [indicator_of_mem hz]; exact le_self_add
         · rw [indicator_of_notMem hz, zero_add]
           refine rieszKernel_le_of_le hn hR ?_
           rw [mem_ball, dist_eq_norm, not_lt] at hz
           rwa [norm_sub_rev]
-    _ = ∫⁻ z in A, (ball x R).indicator (fun z => rieszKernel (x - z)) z ∂μ +
+    _ = ∫⁻ z in A, (ball x R).indicator (fun z ↦ rieszKernel (x - z)) z ∂μ +
           ENNReal.ofReal (R ^ (1 - (n : ℝ))) * μ A := by
         rw [lintegral_add_right _ measurable_const, setLIntegral_const, mul_comm]
-    _ ≤ ∫⁻ z, (ball x R).indicator (fun z => rieszKernel (x - z)) z ∂μ +
+    _ ≤ ∫⁻ z, (ball x R).indicator (fun z ↦ rieszKernel (x - z)) z ∂μ +
           ENNReal.ofReal (R ^ (1 - (n : ℝ))) * μ A := by
         gcongr; exact Measure.restrict_le_self
     _ = ENNReal.ofReal R * (I + 1) := by rw [hball, hRA, mul_add, mul_one]
@@ -205,7 +205,7 @@ theorem exists_lintegral_rieszKernel_le (μ : Measure E) [μ.IsAddHaarMeasure]
     (hn : 0 < finrank ℝ E) :
     ∃ K : ℝ≥0, ∀ (x : E) (A : Set E),
       ∫⁻ z in A, rieszKernel (x - z) ∂μ ≤ K * μ A ^ (1 / (finrank ℝ E : ℝ)) :=
-  ⟨finrank ℝ E * (μ (ball (0 : E) 1)).toNNReal + 1, fun x A => by
+  ⟨finrank ℝ E * (μ (ball (0 : E) 1)).toNNReal + 1, fun x A ↦ by
     simpa [ENNReal.coe_toNNReal measure_ball_lt_top.ne] using lintegral_rieszKernel_le μ hn x A⟩
 
 /-- **The Schur test for the Riesz potential** (Gilbarg–Trudinger, Lemma 7.12): if
@@ -214,26 +214,26 @@ theorem exists_lintegral_rieszKernel_le (μ : Measure E) [μ.IsAddHaarMeasure]
 theorem eLpNorm_lintegral_rieszKernel_le {W : Set E} {M : ℝ≥0∞}
     (hM : ∀ x, ∫⁻ z in W, rieszKernel (x - z) ∂μ ≤ M) {g : E → ℝ≥0∞}
     (hg : AEMeasurable g (μ.restrict W)) {p : ℝ≥0∞} (hp : 1 ≤ p) :
-    eLpNorm (fun x => ∫⁻ z in W, rieszKernel (x - z) * g z ∂μ) p (μ.restrict W) ≤
+    eLpNorm (fun x ↦ ∫⁻ z in W, rieszKernel (x - z) * g z ∂μ) p (μ.restrict W) ≤
       M * eLpNorm g p (μ.restrict W) := by
-  have hkm : ∀ x, Measurable fun z : E => rieszKernel (x - z) := fun x =>
+  have hkm : ∀ x, Measurable fun z : E ↦ rieszKernel (x - z) := fun x ↦
     measurable_rieszKernel.comp (measurable_const.sub measurable_id)
-  have hprod₀ : AEMeasurable (Function.uncurry fun x z => rieszKernel (x - z) * g z)
+  have hprod₀ : AEMeasurable (Function.uncurry fun x z ↦ rieszKernel (x - z) * g z)
       ((μ.restrict W).prod (μ.restrict W)) :=
     (measurable_rieszKernel.comp measurable_sub).aemeasurable.mul
       (hg.comp_snd (μ := μ.restrict W))
-  have hmeas : AEStronglyMeasurable (fun x => ∫⁻ z in W, rieszKernel (x - z) * g z ∂μ)
+  have hmeas : AEStronglyMeasurable (fun x ↦ ∫⁻ z in W, rieszKernel (x - z) * g z ∂μ)
       (μ.restrict W) :=
     hprod₀.lintegral_prod_right'.aestronglyMeasurable
   rcases eq_or_ne p ∞ with rfl | hpt
   · rw [eLpNorm_exponent_top hmeas, eLpNorm_exponent_top hg.aestronglyMeasurable]
     have hae : ∀ᵐ z ∂μ.restrict W, g z ≤ eLpNormEssSup g (μ.restrict W) := by
       simpa using ae_le_eLpNormEssSup (f := g) (μ := μ.restrict W)
-    refine essSup_le_of_ae_le _ (ae_of_all _ fun x => ?_)
+    refine essSup_le_of_ae_le _ (ae_of_all _ fun x ↦ ?_)
     simp only [enorm_eq_self]
     calc ∫⁻ z in W, rieszKernel (x - z) * g z ∂μ
         ≤ ∫⁻ z in W, rieszKernel (x - z) * eLpNormEssSup g (μ.restrict W) ∂μ :=
-          lintegral_mono_ae (hae.mono fun z hz => mul_le_mul_right hz _)
+          lintegral_mono_ae (hae.mono fun z hz ↦ mul_le_mul_right hz _)
       _ = (∫⁻ z in W, rieszKernel (x - z) ∂μ) * eLpNormEssSup g (μ.restrict W) :=
           lintegral_mul_const _ (hkm x)
       _ ≤ M * eLpNormEssSup g (μ.restrict W) := mul_le_mul_left (hM x) _
@@ -244,11 +244,11 @@ theorem eLpNorm_lintegral_rieszKernel_le {W : Set E} {M : ℝ≥0∞}
   have hq0 : 0 < q := by linarith
   -- the pointwise Hölder bound
   have hpt' : ∀ x, (∫⁻ z in W, rieszKernel (x - z) * g z ∂μ) ^ q ≤
-      M ^ (q - 1) * ∫⁻ z in W, rieszKernel (x - z) * g z ^ q ∂μ := fun x =>
+      M ^ (q - 1) * ∫⁻ z in W, rieszKernel (x - z) * g z ^ q ∂μ := fun x ↦
     (lintegral_mul_rpow_le_lintegral_rpow_mul (hkm x).aemeasurable hg hq).trans
       (mul_le_mul_left (ENNReal.rpow_le_rpow (hM x) (by linarith)) _)
   -- Tonelli and the kernel bound in the other variable
-  have hprod : AEMeasurable (Function.uncurry fun x z => rieszKernel (x - z) * g z ^ q)
+  have hprod : AEMeasurable (Function.uncurry fun x z ↦ rieszKernel (x - z) * g z ^ q)
       ((μ.restrict W).prod (μ.restrict W)) :=
     (measurable_rieszKernel.comp measurable_sub).aemeasurable.mul
       ((hg.pow_const q).comp_snd (μ := μ.restrict W))
@@ -257,10 +257,10 @@ theorem eLpNorm_lintegral_rieszKernel_le {W : Set E} {M : ℝ≥0∞}
     rw [lintegral_lintegral_swap hprod]
     calc ∫⁻ z in W, ∫⁻ x in W, rieszKernel (x - z) * g z ^ q ∂μ ∂μ
         = ∫⁻ z in W, (∫⁻ x in W, rieszKernel (z - x) ∂μ) * g z ^ q ∂μ := by
-          refine lintegral_congr fun z => ?_
+          refine lintegral_congr fun z ↦ ?_
           simp_rw [rieszKernel_sub_comm _ z]
           exact lintegral_mul_const _ (hkm z)
-      _ ≤ ∫⁻ z in W, M * g z ^ q ∂μ := lintegral_mono fun z => mul_le_mul_left (hM z) _
+      _ ≤ ∫⁻ z in W, M * g z ^ q ∂μ := lintegral_mono fun z ↦ mul_le_mul_left (hM z) _
       _ = M * ∫⁻ z in W, g z ^ q ∂μ := lintegral_const_mul'' _ (hg.pow_const q)
   rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hmeas,
     eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hg.aestronglyMeasurable]
@@ -287,15 +287,15 @@ theorem setLIntegral_lintegral_rieszKernel_le {A W : Set E} {M : ℝ≥0∞}
     (hM : ∀ z, ∫⁻ x in A, rieszKernel (x - z) ∂μ ≤ M) {g : E → ℝ≥0∞}
     (hg : AEMeasurable g (μ.restrict W)) :
     ∫⁻ x in A, ∫⁻ z in W, rieszKernel (x - z) * g z ∂μ ∂μ ≤ M * ∫⁻ z in W, g z ∂μ := by
-  have hprod : AEMeasurable (Function.uncurry fun x z => rieszKernel (x - z) * g z)
+  have hprod : AEMeasurable (Function.uncurry fun x z ↦ rieszKernel (x - z) * g z)
       ((μ.restrict A).prod (μ.restrict W)) :=
     (measurable_rieszKernel.comp measurable_sub).aemeasurable.mul
       (hg.comp_snd (μ := μ.restrict A))
   rw [lintegral_lintegral_swap hprod]
   calc ∫⁻ z in W, ∫⁻ x in A, rieszKernel (x - z) * g z ∂μ ∂μ
-      = ∫⁻ z in W, (∫⁻ x in A, rieszKernel (x - z) ∂μ) * g z ∂μ := lintegral_congr fun z =>
+      = ∫⁻ z in W, (∫⁻ x in A, rieszKernel (x - z) ∂μ) * g z ∂μ := lintegral_congr fun z ↦
         lintegral_mul_const _ (measurable_rieszKernel.comp (measurable_id.sub_const z))
-    _ ≤ ∫⁻ z in W, M * g z ∂μ := lintegral_mono fun z => mul_le_mul_left (hM z) _
+    _ ≤ ∫⁻ z in W, M * g z ∂μ := lintegral_mono fun z ↦ mul_le_mul_left (hM z) _
     _ = M * ∫⁻ z in W, g z ∂μ := lintegral_const_mul'' _ hg
 
 /-- **The Riesz potential on a set of finite measure, explicit constant** (Gilbarg–Trudinger,
@@ -304,10 +304,10 @@ the constant of the kernel bound `PDEResLib.lintegral_rieszKernel_le`. -/
 theorem eLpNorm_lintegral_rieszKernel_le_measure_rpow (μ : Measure E) [μ.IsAddHaarMeasure]
     (hn : 0 < finrank ℝ E) (W : Set E) {g : E → ℝ≥0∞} (hg : AEMeasurable g (μ.restrict W))
     {p : ℝ≥0∞} (hp : 1 ≤ p) :
-    eLpNorm (fun x => ∫⁻ z in W, rieszKernel (x - z) * g z ∂μ) p (μ.restrict W) ≤
+    eLpNorm (fun x ↦ ∫⁻ z in W, rieszKernel (x - z) * g z ∂μ) p (μ.restrict W) ≤
       (finrank ℝ E * μ (ball (0 : E) 1) + 1) * μ W ^ (1 / (finrank ℝ E : ℝ)) *
         eLpNorm g p (μ.restrict W) :=
-  eLpNorm_lintegral_rieszKernel_le (fun x => lintegral_rieszKernel_le μ hn x W) hg hp
+  eLpNorm_lintegral_rieszKernel_le (fun x ↦ lintegral_rieszKernel_le μ hn x W) hg hp
 
 /-- **The Riesz potential on a set of finite measure** (Gilbarg–Trudinger, Lemma 7.12):
 `‖V_W g‖_{Lᵖ(W)} ≤ K μ(W)^{1/n} ‖g‖_{Lᵖ(W)}` for `1 ≤ p ≤ ∞`, `K` the constant of the kernel bound
@@ -316,9 +316,9 @@ theorem eLpNorm_lintegral_rieszKernel_le_measure_rpow (μ : Measure E) [μ.IsAdd
 theorem exists_eLpNorm_lintegral_rieszKernel_le_measure_rpow (μ : Measure E)
     [μ.IsAddHaarMeasure] (hn : 0 < finrank ℝ E) :
     ∃ K : ℝ≥0, ∀ (W : Set E) {g : E → ℝ≥0∞}, AEMeasurable g (μ.restrict W) → ∀ {p : ℝ≥0∞},
-      1 ≤ p → eLpNorm (fun x => ∫⁻ z in W, rieszKernel (x - z) * g z ∂μ) p (μ.restrict W) ≤
+      1 ≤ p → eLpNorm (fun x ↦ ∫⁻ z in W, rieszKernel (x - z) * g z ∂μ) p (μ.restrict W) ≤
         K * μ W ^ (1 / (finrank ℝ E : ℝ)) * eLpNorm g p (μ.restrict W) := by
   obtain ⟨K, hK⟩ := exists_lintegral_rieszKernel_le μ hn
-  exact ⟨K, fun W g hg p hp => eLpNorm_lintegral_rieszKernel_le (fun x => hK x W) hg hp⟩
+  exact ⟨K, fun W g hg p hp ↦ eLpNorm_lintegral_rieszKernel_le (fun x ↦ hK x W) hg hp⟩
 
 end PDEResLib

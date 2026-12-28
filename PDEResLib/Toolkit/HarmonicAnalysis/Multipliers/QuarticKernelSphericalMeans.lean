@@ -57,10 +57,10 @@ theorem symbol_coordReflection (I : Fin n → ℕ) (i : Fin n) (w : EuclideanSpa
       · subst h; rw [PDEResLib.Laplace.coordReflection_apply_same, if_pos rfl, neg_pow]
       · rw [PDEResLib.Laplace.coordReflection_apply_of_ne h, if_neg h, one_mul]
     simp_rw [this]
-    rw [Finset.prod_mul_distrib, Finset.prod_ite_eq' Finset.univ i (fun _ => ((-1 : ℝ)) ^ I i),
+    rw [Finset.prod_mul_distrib, Finset.prod_ite_eq' Finset.univ i (fun _ ↦ ((-1 : ℝ)) ^ I i),
       if_pos (Finset.mem_univ i)]
   have hden : ∑ j, (PDEResLib.Laplace.coordReflection i w) j ^ 4 = ∑ j, w j ^ 4 := by
-    refine Finset.sum_congr rfl fun j _ => ?_
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
     by_cases h : j = i
     · subst h; rw [PDEResLib.Laplace.coordReflection_apply_same, Even.neg_pow (by decide)]
     · rw [PDEResLib.Laplace.coordReflection_apply_of_ne h]
@@ -69,18 +69,18 @@ theorem symbol_coordReflection (I : Fin n → ℕ) (i : Fin n) (w : EuclideanSpa
 theorem symbol_nonneg_of_even {I : Fin n → ℕ} (hI : ∀ i, Even (I i)) (w : EuclideanSpace ℝ (Fin n)) :
     0 ≤ symbol I w := by
   unfold symbol
-  exact div_nonneg (Finset.prod_nonneg fun i _ => (hI i).pow_nonneg _) (sum_pow_four_nonneg w)
+  exact div_nonneg (Finset.prod_nonneg fun i _ ↦ (hI i).pow_nonneg _) (sum_pow_four_nonneg w)
 
 /-- `m_I` is continuous on the unit sphere. -/
 theorem continuous_symbol_sphere (I : Fin n → ℕ) :
-    Continuous fun θ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 => symbol I θ := by
+    Continuous fun θ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 ↦ symbol I θ := by
   rw [continuous_iff_continuousAt]
   intro θ
   exact (contDiffAt_symbol I (ne_zero_of_mem_sphere one_ne_zero θ)).continuousAt.comp
     continuous_subtype_val.continuousAt
 
 theorem integrable_symbol_sphere (I : Fin n → ℕ) :
-    Integrable (fun θ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 => symbol I θ)
+    Integrable (fun θ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 ↦ symbol I θ)
       (volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere :=
   integrableOn_univ.1 ((continuous_symbol_sphere I).continuousOn.integrableOn_compact isCompact_univ)
 
@@ -98,14 +98,14 @@ theorem integral_sphere_symbol_eq_zero_of_odd {I : Fin n → ℕ} {i : Fin n} (h
 theorem exists_symbol_pos {I : Fin n → ℕ} (hI : ∑ i, I i = 4) (heven : ∀ i, Even (I i)) :
     ∃ θ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1, 0 < symbol I θ := by
   have hn : n ≠ 0 := by rintro rfl; simp at hI
-  set w : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 fun _ => (1 : ℝ) with hw
+  set w : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 fun _ ↦ (1 : ℝ) with hw
   have hw0 : w ≠ 0 := by
     intro h
-    have := congrArg (fun v : EuclideanSpace ℝ (Fin n) => v ⟨0, Nat.pos_of_ne_zero hn⟩) h
+    have := congrArg (fun v : EuclideanSpace ℝ (Fin n) ↦ v ⟨0, Nat.pos_of_ne_zero hn⟩) h
     simp [hw] at this
   have hwpos : 0 < symbol I w := by
     unfold symbol
-    refine div_pos (Finset.prod_pos fun i _ => (heven i).pow_pos ?_) (sum_pow_four_pos hw0)
+    refine div_pos (Finset.prod_pos fun i _ ↦ (heven i).pow_pos ?_) (sum_pow_four_pos hw0)
     simp [hw]
   refine ⟨⟨‖w‖⁻¹ • w, ?_⟩, ?_⟩
   · rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, norm_norm,
@@ -118,7 +118,7 @@ theorem integral_sphere_symbol_pos_of_even {I : Fin n → ℕ} (hI : ∑ i, I i 
     (heven : ∀ i, Even (I i)) :
     0 < ∫ θ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1, symbol I θ
       ∂(volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere := by
-  rw [integral_pos_iff_support_of_nonneg (fun θ => symbol_nonneg_of_even heven _)
+  rw [integral_pos_iff_support_of_nonneg (fun θ ↦ symbol_nonneg_of_even heven _)
     (integrable_symbol_sphere I)]
   obtain ⟨θ₀, hθ₀⟩ := exists_symbol_pos hI heven
   have hU : IsOpen {θ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 | 0 < symbol I θ} :=
@@ -137,22 +137,22 @@ variable {n : ℕ} {η : ℝ → ℝ}
 def cutoffProfile (η : ℝ → ℝ) (ε t : ℝ) : ℂ := ((η (t / ε) * η (1 / (ε * t)) : ℝ) : ℂ)
 
 theorem ofReal_cutoff_eq (ε : ℝ) :
-    (fun w : EuclideanSpace ℝ (Fin n) => ((cutoff η ε w : ℝ) : ℂ)) =
-      fun w => cutoffProfile η ε ‖w‖ := rfl
+    (fun w : EuclideanSpace ℝ (Fin n) ↦ ((cutoff η ε w : ℝ) : ℂ)) =
+      fun w ↦ cutoffProfile η ε ‖w‖ := rfl
 
 theorem ofReal_cutoff_mul_eq (ε : ℝ) (g : EuclideanSpace ℝ (Fin n) → ℝ) :
-    (fun w : EuclideanSpace ℝ (Fin n) => ((cutoff η ε w * g w : ℝ) : ℂ)) =
-      fun w => cutoffProfile η ε ‖w‖ * ((g w : ℝ) : ℂ) := by
+    (fun w : EuclideanSpace ℝ (Fin n) ↦ ((cutoff η ε w * g w : ℝ) : ℂ)) =
+      fun w ↦ cutoffProfile η ε ‖w‖ * ((g w : ℝ) : ℂ) := by
   funext w; rw [Complex.ofReal_mul]; rfl
 
 theorem integrable_ofReal_cutoff_mul (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε)
     {g : EuclideanSpace ℝ (Fin n) → ℝ} (hg : ∀ w, w ≠ 0 → ContDiffAt ℝ ∞ g w) :
-    Integrable fun w : EuclideanSpace ℝ (Fin n) => ((cutoff η ε w * g w : ℝ) : ℂ) :=
+    Integrable fun w : EuclideanSpace ℝ (Fin n) ↦ ((cutoff η ε w * g w : ℝ) : ℂ) :=
   (((contDiff_cutoff_mul hη hε hg).continuous.integrable_of_hasCompactSupport
     (hasCompactSupport_cutoff_mul hη hε g))).ofReal
 
 theorem integrable_ofReal_cutoff (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) :
-    Integrable fun w : EuclideanSpace ℝ (Fin n) => ((cutoff η ε w : ℝ) : ℂ) :=
+    Integrable fun w : EuclideanSpace ℝ (Fin n) ↦ ((cutoff η ε w : ℝ) : ℂ) :=
   ((contDiff_cutoff hη hε).continuous.integrable_of_hasCompactSupport
     (hasCompactSupport_cutoff hη hε)).ofReal
 
@@ -166,13 +166,13 @@ theorem integral_sphere_fourierInv_cutoff_mul [Nontrivial (EuclideanSpace ℝ (F
       g (ρ • (u : EuclideanSpace ℝ (Fin n))) = g u) (r : ℝ) :
     ((((volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere univ).toReal : ℝ) : ℂ) *
         ∫ θ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
-          𝓕⁻ (fun w : EuclideanSpace ℝ (Fin n) => ((cutoff η ε w * g w : ℝ) : ℂ))
+          𝓕⁻ (fun w : EuclideanSpace ℝ (Fin n) ↦ ((cutoff η ε w * g w : ℝ) : ℂ))
             (r • (θ : EuclideanSpace ℝ (Fin n)))
             ∂(volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere =
       ((∫ θ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1, g θ
           ∂(volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere : ℝ) : ℂ) *
         ∫ θ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
-          𝓕⁻ (fun w : EuclideanSpace ℝ (Fin n) => ((cutoff η ε w : ℝ) : ℂ))
+          𝓕⁻ (fun w : EuclideanSpace ℝ (Fin n) ↦ ((cutoff η ε w : ℝ) : ℂ))
             (r • (θ : EuclideanSpace ℝ (Fin n)))
             ∂(volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere := by
   have h1 := integrable_ofReal_cutoff_mul hη hε hg
@@ -185,19 +185,19 @@ theorem integral_sphere_fourierInv_cutoff_mul [Nontrivial (EuclideanSpace ℝ (F
         ∂(volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere := (integral_ofReal).symm
   rw [hc]
   exact RadialFourier.integral_sphere_fourierInv_radial_mul (cutoffProfile η ε)
-    (fun w => ((g w : ℝ) : ℂ)) (fun u ρ hρ => by rw [hhom u ρ hρ]) h1 h2 r
+    (fun w ↦ ((g w : ℝ) : ℂ)) (fun u ρ hρ ↦ by rw [hhom u ρ hρ]) h1 h2 r
 
 /-- The spherical means of `Ψ_{1/2}^∨` do not all vanish. -/
 theorem not_forall_integral_sphere_fourierInv_cutoff_eq_zero
     [Nontrivial (EuclideanSpace ℝ (Fin n))] (hη : IsProfile η) :
     ¬ ∀ r : ℝ, 0 < r →
       ∫ θ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
-        𝓕⁻ (fun w : EuclideanSpace ℝ (Fin n) => ((cutoff η (1 / 2) w : ℝ) : ℂ))
+        𝓕⁻ (fun w : EuclideanSpace ℝ (Fin n) ↦ ((cutoff η (1 / 2) w : ℝ) : ℂ))
           (r • (θ : EuclideanSpace ℝ (Fin n)))
           ∂(volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere = 0 := by
   intro hall
   have hε : (0 : ℝ) < 1 / 2 := by norm_num
-  set Ψ : EuclideanSpace ℝ (Fin n) → ℂ := fun w => ((cutoff η (1 / 2) w : ℝ) : ℂ) with hΨ
+  set Ψ : EuclideanSpace ℝ (Fin n) → ℂ := fun w ↦ ((cutoff η (1 / 2) w : ℝ) : ℂ) with hΨ
   obtain ⟨u₀⟩ : Nonempty (sphere (0 : EuclideanSpace ℝ (Fin n)) 1) :=
     (NormedSpace.sphere_nonempty (x := (0 : EuclideanSpace ℝ (Fin n))).2 zero_le_one).to_subtype
   have hσ : (((volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere univ).toReal : ℂ) ≠ 0 := by
@@ -217,7 +217,7 @@ theorem not_forall_integral_sphere_fourierInv_cutoff_eq_zero
     exact hray _ (norm_pos_iff.2 hx)
   have hae : 𝓕⁻ Ψ =ᵐ[volume] (0 : EuclideanSpace ℝ (Fin n) → ℂ) := by
     rw [Filter.EventuallyEq, ae_iff]
-    refine measure_mono_null (fun x hx => ?_) (measure_singleton (0 : EuclideanSpace ℝ (Fin n)))
+    refine measure_mono_null (fun x hx ↦ ?_) (measure_singleton (0 : EuclideanSpace ℝ (Fin n)))
     by_contra h0
     exact hx (hoff x h0)
   -- Fourier inversion: `Ψ = 𝓕(𝓕⁻Ψ) = 𝓕 0 = 0`

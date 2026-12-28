@@ -53,7 +53,7 @@ theorem RN_eq (m : ℕ) : RN m = (Fin (m + 1) → ℝ) := rfl
 /-! ### The coordinate chart -/
 
 /-- The coordinate map `(x', xₙ) ↦ (x'₁, …, x'ₘ, xₙ)`, on the `Fin (m + 1)` spelling of `ℝⁿ`. -/
-def toPiFun (x : EN m) : Fin (m + 1) → ℝ := Fin.snoc (fun j => horiz x j) (vert x)
+def toPiFun (x : EN m) : Fin (m + 1) → ℝ := Fin.snoc (fun j ↦ horiz x j) (vert x)
 
 /-- The inverse coordinate map `y ↦ ((y₁, …, yₘ), yₙ)`. -/
 def ofPiFun (y : Fin (m + 1) → ℝ) : EN m :=
@@ -61,13 +61,13 @@ def ofPiFun (y : Fin (m + 1) → ℝ) : EN m :=
 
 theorem toPiFun_add (x y : EN m) : toPiFun (x + y) = toPiFun x + toPiFun y := by
   funext i
-  refine Fin.lastCases ?_ (fun j => ?_) i
+  refine Fin.lastCases ?_ (fun j ↦ ?_) i
   · simp [toPiFun, Fin.snoc_last, vert]
   · simp [toPiFun, Fin.snoc_castSucc, horiz]
 
 theorem toPiFun_smul (c : ℝ) (x : EN m) : toPiFun (c • x) = c • toPiFun x := by
   funext i
-  refine Fin.lastCases ?_ (fun j => ?_) i
+  refine Fin.lastCases ?_ (fun j ↦ ?_) i
   · simp [toPiFun, Fin.snoc_last, vert]
   · simp [toPiFun, Fin.snoc_castSucc, horiz]
 
@@ -78,7 +78,7 @@ theorem ofPiFun_toPiFun (x : EN m) : ofPiFun (toPiFun x) = x := by
 
 theorem toPiFun_ofPiFun (y : Fin (m + 1) → ℝ) : toPiFun (ofPiFun y) = y := by
   funext i
-  refine Fin.lastCases ?_ (fun j => ?_) i
+  refine Fin.lastCases ?_ (fun j ↦ ?_) i
   · simp [toPiFun, ofPiFun, Fin.snoc_last, vert]
   · simp [toPiFun, ofPiFun, Fin.snoc_castSucc, horiz, Fin.init]
 
@@ -129,7 +129,7 @@ theorem measurableEmbedding_toPi : MeasurableEmbedding (toPi m) :=
 of `Fin.insertNth (Fin.last m)` after swapping the factors). -/
 theorem toPi_eq_comp :
     ⇑(toPi m) =
-      ((MeasurableEquiv.piFinSuccAbove (fun _ : Fin (m + 1) => ℝ) (Fin.last m)).symm ∘ Prod.swap)
+      ((MeasurableEquiv.piFinSuccAbove (fun _ : Fin (m + 1) ↦ ℝ) (Fin.last m)).symm ∘ Prod.swap)
         ∘ (Prod.map (WithLp.ofLp : EM m → Fin m → ℝ) (id : ℝ → ℝ))
         ∘ (WithLp.ofLp : EN m → EM m × ℝ) := by
   funext x
@@ -147,10 +147,10 @@ theorem measurePreserving_toPi : MeasurePreserving (toPi m) volume volume := by
     rw [Measure.volume_eq_prod, Measure.volume_eq_prod]
     exact (PiLp.volume_preserving_ofLp (Fin m)).prod (MeasurePreserving.id _)
   have h3 : MeasurePreserving
-      ((MeasurableEquiv.piFinSuccAbove (fun _ : Fin (m + 1) => ℝ) (Fin.last m)).symm ∘ Prod.swap)
+      ((MeasurableEquiv.piFinSuccAbove (fun _ : Fin (m + 1) ↦ ℝ) (Fin.last m)).symm ∘ Prod.swap)
       volume volume := by
     refine MeasurePreserving.comp
-      ((volume_preserving_piFinSuccAbove (fun _ : Fin (m + 1) => ℝ) (Fin.last m)).symm) ?_
+      ((volume_preserving_piFinSuccAbove (fun _ : Fin (m + 1) ↦ ℝ) (Fin.last m)).symm) ?_
     rw [Measure.volume_eq_prod, Measure.volume_eq_prod]
     exact Measure.measurePreserving_swap
   exact h3.comp (h2.comp h1)
@@ -165,7 +165,7 @@ theorem measurePreserving_toPi_symm : MeasurePreserving (toPi m).symm volume vol
 theorem setIntegral_image_toPi (F : EN m → ℝ) (s : Set (EN m)) :
     ∫ y in toPi m '' s, F ((toPi m).symm y) = ∫ x in s, F x := by
   rw [measurePreserving_toPi.setIntegral_image_emb measurableEmbedding_toPi
-    (fun y => F ((toPi m).symm y)) s]
+    (fun y ↦ F ((toPi m).symm y)) s]
   simp only [ContinuousLinearEquiv.symm_apply_apply]
 
 /-- Transport of set integrals along the chart, in the form `∫_{toPi '' s} G = ∫_s G ∘ toPi`. -/
@@ -242,7 +242,7 @@ theorem inner_gradient_eq_sum (u v : EN m → ℝ) (x : EN m) :
     ⟪gradient u x, gradient v x⟫
       = ∑ i, fderiv ℝ u x (enBasis m i) * fderiv ℝ v x (enBasis m i) := by
   rw [inner_eq_sum_toPi]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [← inner_enBasis, ← inner_enBasis, inner_gradient_apply, inner_gradient_apply]
 
 /-- `‖∇u‖² = Σᵢ (∂ᵢu)²`. -/

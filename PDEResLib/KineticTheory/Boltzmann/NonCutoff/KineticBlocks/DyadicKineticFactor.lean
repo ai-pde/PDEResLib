@@ -25,10 +25,10 @@ theorem eLpNorm_window_convolution_near_kineticPower_le {d : ℕ} [NeZero d]
     let N := (2 : ℝ) ^ j
     let K : 𝓢(Vel d, ℂ) := 𝓕⁻ (∑ i ∈ Besov.Cutoff.window (j + 2), χ.blockSchwartz i)
     let K₀ : 𝓢(Vel d, ℂ) := 𝓕⁻ (χ.lowSchwartz 3 - χ.lowSchwartz 0)
-    eLpNorm ((fun v => ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
-      (ball (0 : Vel d) N⁻¹).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) 2 volume ≤
+    eLpNorm ((fun v ↦ ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
+      (ball (0 : Vel d) N⁻¹).indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) 2 volume ≤
       ENNReal.ofReal (N ^ (-a - γ - d / 2)) *
-        (eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 2 volume * (ENNReal.ofReal M *
+        (eLpNorm (fun v ↦ ‖v‖ ^ a * ‖K₀ v‖) 2 volume * (ENNReal.ofReal M *
           (ENNReal.ofReal (d / (d + γ)) * volume (ball (0 : Vel d) 1)))) := by
   dsimp only
   rw [χ.fourierInv_sum_window_blockSchwartz j]
@@ -46,9 +46,9 @@ theorem eLpNorm_window_convolution_annulus_kineticPower_le {d : ℕ} [NeZero d]
     let K : 𝓢(Vel d, ℂ) := 𝓕⁻ (∑ i ∈ Besov.Cutoff.window (j + 2), χ.blockSchwartz i)
     let K₀ : 𝓢(Vel d, ℂ) := 𝓕⁻ (χ.lowSchwartz 3 - χ.lowSchwartz 0)
     let q : ℝ := d + γ * 2
-    eLpNorm ((fun v => ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
-      (norm ⁻¹' Ioc N⁻¹ R).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) 2 volume ≤
-      ENNReal.ofReal (N ^ (-a)) * eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 1 volume *
+    eLpNorm ((fun v ↦ ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
+      (norm ⁻¹' Ioc N⁻¹ R).indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) 2 volume ≤
+      ENNReal.ofReal (N ^ (-a)) * eLpNorm (fun v ↦ ‖v‖ ^ a * ‖K₀ v‖) 1 volume *
         ((ENNReal.ofReal M ^ (2 : ℝ) * (d * volume (ball (0 : Vel d) 1) *
           ENNReal.ofReal (if q = 0 then Real.log (R / N⁻¹)
             else (R ^ q - (N⁻¹) ^ q) / q))) ^ (1 / 2 : ℝ)) := by
@@ -68,15 +68,15 @@ theorem eLpNorm_window_localizedPower_sub_le {d : ℕ} [NeZero d]
     let N := (2 : ℝ) ^ j
     let K : 𝓢(Vel d, ℂ) := 𝓕⁻ (∑ i ∈ Besov.Cutoff.window (j + 2), χ.blockSchwartz i)
     let K₀ : 𝓢(Vel d, ℂ) := 𝓕⁻ (χ.lowSchwartz 3 - χ.lowSchwartz 0)
-    let B := fun (a q : ℝ) =>
+    let B := fun (a q : ℝ) ↦
       ENNReal.ofReal (N ^ (-a - q - d / 2)) *
-        (eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 2 volume * (ENNReal.ofReal M *
+        (eLpNorm (fun v ↦ ‖v‖ ^ a * ‖K₀ v‖) 2 volume * (ENNReal.ofReal M *
           (ENNReal.ofReal (d / (d + q)) * volume (ball (0 : Vel d) 1)))) +
-      ENNReal.ofReal (N ^ (-a)) * eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 1 volume *
+      ENNReal.ofReal (N ^ (-a)) * eLpNorm (fun v ↦ ‖v‖ ^ a * ‖K₀ v‖) 1 volume *
         ((ENNReal.ofReal M ^ (2 : ℝ) * (d * volume (ball (0 : Vel d) 1) *
           ENNReal.ofReal (if d + q * 2 = 0 then Real.log (R / N⁻¹)
             else (R ^ (d + q * 2) - (N⁻¹) ^ (d + q * 2)) / (d + q * 2)))) ^ (1 / 2 : ℝ))
-    eLpNorm (fun v => ∫ y, K (v - y) * (((‖y‖ ^ γ : ℝ) : ℂ) * φ y) *
+    eLpNorm (fun v ↦ ∫ y, K (v - y) * (((‖y‖ ^ γ : ℝ) : ℂ) * φ y) *
       ((‖v‖ ^ p - ‖y‖ ^ p : ℝ) : ℂ)) 2 volume ≤
         if p ≤ 1 then B 1 (γ + p - 1)
         else ENNReal.ofReal p * (B 1 (γ + p - 1) + B p γ) := by
@@ -109,9 +109,9 @@ theorem eLpNorm_window_convolution_annulus_kineticPower_le_top {d : ℕ}
     let N := (2 : ℝ) ^ j
     let K : 𝓢(Vel d, ℂ) := 𝓕⁻ (∑ i ∈ Besov.Cutoff.window (j + 2), χ.blockSchwartz i)
     let K₀ : 𝓢(Vel d, ℂ) := 𝓕⁻ (χ.lowSchwartz 3 - χ.lowSchwartz 0)
-    eLpNorm ((fun v => ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
-      (norm ⁻¹' Ioc N⁻¹ R).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) ∞ volume ≤
-      ENNReal.ofReal (N ^ (-a)) * eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 1 volume *
+    eLpNorm ((fun v ↦ ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
+      (norm ⁻¹' Ioc N⁻¹ R).indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) ∞ volume ≤
+      ENNReal.ofReal (N ^ (-a)) * eLpNorm (fun v ↦ ‖v‖ ^ a * ‖K₀ v‖) 1 volume *
         ENNReal.ofReal (M * max (N ^ (-γ)) (R ^ γ)) := by
   dsimp only
   rw [χ.fourierInv_sum_window_blockSchwartz j]
@@ -128,13 +128,13 @@ theorem exists_eLpNorm_window_convolution_annulus_kineticPower_le {d : ℕ} [NeZ
       let N := (2 : ℝ) ^ j
       let K : 𝓢(Vel d, ℂ) := 𝓕⁻ (∑ i ∈ Besov.Cutoff.window (j + 2), χ.blockSchwartz i)
       let b : ℝ := a + γ + d / 2
-      eLpNorm ((fun v => ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
-        (norm ⁻¹' Ioc N⁻¹ R).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) 2 volume ≤
+      eLpNorm ((fun v ↦ ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
+        (norm ⁻¹' Ioc N⁻¹ R).indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) 2 volume ≤
           C * ENNReal.ofReal (if b < 1 then N ^ (-b)
             else if b = 1 then N⁻¹ * Real.sqrt (1 + Real.log N) else N⁻¹) := by
   obtain ⟨C, hC, H⟩ := PDEResLib.exists_eLpNorm_scaledKernel_convolution_annulus_norm_rpow_le
     (χ.lowSchwartz 3 - χ.lowSchwartz 0) (γ := γ) ha hR hφ hM
-  refine ⟨C, hC, fun j => ?_⟩
+  refine ⟨C, hC, fun j ↦ ?_⟩
   dsimp only
   rw [χ.fourierInv_sum_window_blockSchwartz j]
   simpa only [finrank_euclideanSpace_fin] using H ((2 : ℝ) ^ j) (one_le_pow₀ (by norm_num))
@@ -153,7 +153,7 @@ theorem norm_iteratedFDeriv_fourier_low_kineticPower_le {d : ℕ} [NeZero d]
     (χ : Besov.Cutoff (Vel d)) {γ : ℝ} (hγ : -(d : ℝ) < γ) (k : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ ξ : Vel d,
       ‖iteratedFDeriv ℝ k
-        (𝓕 (fun v : Vel d => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v)) ξ‖ ≤
+        (𝓕 (fun v : Vel d ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v)) ξ‖ ≤
           C * (Real.sqrt (1 + ‖ξ‖ ^ 2)) ^ (-((d : ℝ) + γ + k)) := by
   let φ : 𝓢(Vel d, ℂ) := χ.lowSchwartz 0
   obtain ⟨m, hm⟩ := exists_nat_gt ((d : ℝ) + γ + k)
@@ -164,7 +164,7 @@ theorem norm_iteratedFDeriv_fourier_low_kineticPower_le {d : ℕ} [NeZero d]
     apply hv
     have hzero : χ.low 0 v = 0 := χ.low_eq_zero (by simpa using h)
     simp [φ, hzero]
-  have hflat : (φ : Vel d → ℂ) =ᶠ[𝓝 0] fun _ => 1 := by
+  have hflat : (φ : Vel d → ℂ) =ᶠ[𝓝 0] fun _ ↦ 1 := by
     filter_upwards [ball_mem_nhds (0 : Vel d) zero_lt_one] with v hv
     have hv' : ‖v‖ ≤ 1 := (mem_ball_zero_iff.mp hv).le
     have h : χ.low 0 v = 1 := χ.low_eq_one (by simpa using hv')
@@ -183,8 +183,8 @@ theorem window_low_kineticPower_sub_eq_integral {d : ℕ} [NeZero d]
     (v : Vel d) :
     let m : 𝓢(Vel d, ℂ) := ∑ i ∈ Besov.Cutoff.window j, χ.blockSchwartz i
     let K : 𝓢(Vel d, ℂ) := 𝓕⁻ m
-    let Φ := fun (q : ℝ) (y : Vel d) => ((‖y‖ ^ q : ℝ) : ℂ) * χ.lowSchwartz 0 y
-    let W : ℝ → Vel d → ℂ := fun q => 𝓕⁻ (fun ξ : Vel d => m ξ * 𝓕 (Φ q) ξ)
+    let Φ := fun (q : ℝ) (y : Vel d) ↦ ((‖y‖ ^ q : ℝ) : ℂ) * χ.lowSchwartz 0 y
+    let W : ℝ → Vel d → ℂ := fun q ↦ 𝓕⁻ (fun ξ : Vel d ↦ m ξ * 𝓕 (Φ q) ξ)
     W γ v * ((‖v‖ ^ p : ℝ) : ℂ) - W (γ + p) v =
       ∫ y, K (v - y) * Φ γ y * ((‖v‖ ^ p - ‖y‖ ^ p : ℝ) : ℂ) := by
   dsimp only
@@ -205,17 +205,17 @@ theorem window_low_kineticPower_sub_eq_integral {d : ℕ} [NeZero d]
       (SchwartzMap.norm_le_seminorm ℝ φ) hs
   have hΦ₁ := hΦ γ hγ
   have hΦ₂ := hΦ (γ + p) (by linarith)
-  have hmul : (fun y => K (v - y) * Φ γ y * ((‖y‖ ^ p : ℝ) : ℂ)) =ᵐ[volume]
-      fun y => K (v - y) * Φ (γ + p) y := by
+  have hmul : (fun y ↦ K (v - y) * Φ γ y * ((‖y‖ ^ p : ℝ) : ℂ)) =ᵐ[volume]
+      fun y ↦ K (v - y) * Φ (γ + p) y := by
     filter_upwards [Measure.ae_ne volume (0 : Vel d)] with y hy
     dsimp only [Φ]
     rw [Real.rpow_add (norm_pos_iff.mpr hy), Complex.ofReal_mul]
     ring
-  have hK (q : ℝ) (hq : Integrable (Φ q)) : Integrable (fun y => K (v - y) * Φ q y) :=
+  have hK (q : ℝ) (hq : Integrable (Φ q)) : Integrable (fun y ↦ K (v - y) * Φ q y) :=
     CZKernel.integrable_conv_integrand K.continuous.aestronglyMeasurable
       (SchwartzMap.norm_le_seminorm ℝ K) hq v
-  change 𝓕⁻ (fun ξ => m ξ * 𝓕 (Φ γ) ξ) v * _ -
-    𝓕⁻ (fun ξ => m ξ * 𝓕 (Φ (γ + p)) ξ) v = _
+  change 𝓕⁻ (fun ξ ↦ m ξ * 𝓕 (Φ γ) ξ) v * _ -
+    𝓕⁻ (fun ξ ↦ m ξ * 𝓕 (Φ (γ + p)) ξ) v = _
   rw [← CZKernel.conv_fourierInv_eq m.integrable hΦ₁,
     ← CZKernel.conv_fourierInv_eq m.integrable hΦ₂]
   simp only [← SchwartzMap.fourierInv_coe, ConvolutionL2.conv]
@@ -240,7 +240,7 @@ theorem exists_eLpNorm_window_localizedPower_sub_le {d : ℕ} [NeZero d]
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ j : ℕ,
       let N := (2 : ℝ) ^ j
       let K : 𝓢(Vel d, ℂ) := 𝓕⁻ (∑ i ∈ Besov.Cutoff.window (j + 2), χ.blockSchwartz i)
-      eLpNorm (fun v => ∫ y, K (v - y) * (((‖y‖ ^ γ : ℝ) : ℂ) * φ y) *
+      eLpNorm (fun v ↦ ∫ y, K (v - y) * (((‖y‖ ^ γ : ℝ) : ℂ) * φ y) *
         ((‖v‖ ^ p - ‖y‖ ^ p : ℝ) : ℂ)) 2 volume ≤
           C * ENNReal.ofReal (commutatorL2Rate (γ + p + d / 2) N) := by
   have hg : -(Module.finrank ℝ (Vel d) : ℝ) < γ := by
@@ -249,7 +249,7 @@ theorem exists_eLpNorm_window_localizedPower_sub_le {d : ℕ} [NeZero d]
     simpa only [finrank_euclideanSpace_fin] using hγp
   obtain ⟨C, hC, H⟩ := PDEResLib.exists_eLpNorm_scaledKernel_localizedPower_sub_le
     (χ.lowSchwartz 3 - χ.lowSchwartz 0) hR hφ hM hs hp hp2 hg hgp
-  refine ⟨C, hC, fun j => ?_⟩
+  refine ⟨C, hC, fun j ↦ ?_⟩
   dsimp only
   rw [χ.fourierInv_sum_window_blockSchwartz j]
   simpa only [finrank_euclideanSpace_fin, commutatorL2Rate]
@@ -274,7 +274,7 @@ theorem exists_norm_window_localizedPower_sub_le_near_add_far {d : ℕ} [NeZero 
   obtain ⟨C, D, hC, hD, H⟩ := PDEResLib.exists_norm_scaledKernel_localizedPower_sub_le_near_add_far
     (χ.lowSchwartz 3 - χ.lowSchwartz 0) hR hφ hM hs hp hp2
     (by simpa only [finrank_euclideanSpace_fin] using hγ) hβ
-  refine ⟨C, D, hC, hD, fun j => ?_⟩
+  refine ⟨C, D, hC, hD, fun j ↦ ?_⟩
   dsimp only
   rw [χ.fourierInv_sum_window_blockSchwartz j]
   simpa only [finrank_euclideanSpace_fin] using H ((2 : ℝ) ^ j) (one_le_pow₀ (by norm_num))
@@ -284,8 +284,8 @@ the low kinetic block by the power `‖v‖ ^ p`. -/
 def windowLowKineticCommutator {d : ℕ} (χ : Besov.Cutoff (Vel d)) (j : ℕ)
     (γ p : ℝ) (v : Vel d) : ℂ :=
   let m : 𝓢(Vel d, ℂ) := ∑ i ∈ Besov.Cutoff.window j, χ.blockSchwartz i
-  let Φ := fun (q : ℝ) (y : Vel d) => ((‖y‖ ^ q : ℝ) : ℂ) * χ.lowSchwartz 0 y
-  let W : ℝ → Vel d → ℂ := fun q => 𝓕⁻ (fun ξ : Vel d => m ξ * 𝓕 (Φ q) ξ)
+  let Φ := fun (q : ℝ) (y : Vel d) ↦ ((‖y‖ ^ q : ℝ) : ℂ) * χ.lowSchwartz 0 y
+  let W : ℝ → Vel d → ℂ := fun q ↦ 𝓕⁻ (fun ξ : Vel d ↦ m ξ * 𝓕 (Φ q) ξ)
   W γ v * ((‖v‖ ^ p : ℝ) : ℂ) - W (γ + p) v
 
 /-- The support of `(χ.lowSchwartz 0 : Vel d → ℂ)` is contained in `closedBall 0 2`. -/
@@ -380,7 +380,7 @@ theorem exists_norm_windowLowKineticCommutator_le_add {d : ℕ} [NeZero d]
   have hboundary (j : ℕ) (hj : j < 2) :
       ∃ B₁ B₂ : Vel d → ℝ, eLpNorm B₁ 2 volume ≤ C' ∧ eLpNorm B₂ ∞ volume ≤ D ∧
         ∀ v, ‖windowLowKineticCommutator χ j γ p v‖ ≤ ‖B₁ v‖ + ‖B₂ v‖ := by
-    refine ⟨fun v => ‖windowLowKineticCommutator χ j γ p v‖, 0, ?_, by simp, by simp⟩
+    refine ⟨fun v ↦ ‖windowLowKineticCommutator χ j γ p v‖, 0, ?_, by simp, by simp⟩
     rw [eLpNorm_norm _ (aestronglyMeasurable_of_eLpNorm_ne_top (hA j))]
     have hj' : j = 0 ∨ j = 1 := by omega
     rcases hj' with rfl | rfl
@@ -398,12 +398,12 @@ theorem exists_norm_windowLowKineticCommutator_le_add {d : ℕ} [NeZero d]
     let T := windowLowKineticCommutator χ (i + 2) γ p
     have hB' : ∀ᵐ v ∂volume, ‖T v‖ ≤ ‖B₁ v‖ + ‖B₂ v‖ := by
       filter_upwards [hB] with v hv
-      exact (le_of_eq (congrArg (fun f : Vel d → ℂ => ‖f v‖) he)).trans hv
+      exact (le_of_eq (congrArg (fun f : Vel d → ℂ ↦ ‖f v‖) he)).trans hv
     let B₁' (v : Vel d) := if ‖T v‖ ≤ ‖B₁ v‖ + ‖B₂ v‖ then B₁ v else ‖T v‖
     have hB₁ : B₁' =ᵐ[volume] B₁ := by
       filter_upwards [hB'] with v hv
       exact if_pos hv
-    refine ⟨B₁', B₂, ?_, h₂, fun v => ?_⟩
+    refine ⟨B₁', B₂, ?_, h₂, fun v ↦ ?_⟩
     · rw [eLpNorm_congr_ae hB₁]
       exact h₁.trans (mul_le_mul' (le_max_left _ _) le_rfl)
     · change ‖T v‖ ≤ ‖B₁' v‖ + ‖B₂ v‖

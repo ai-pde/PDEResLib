@@ -26,7 +26,7 @@ local notation "Hnorm(" s ", " h ")" =>
 
 private theorem cutoff_weakCollision_eq_integral {K : CollisionKernel 3}
     (hk : Measurable K.kin) (hb : Measurable K.ang) (f h : S)
-    (hi : Integrable (fun x : Z => f x.1.2 * h x.1.1 *
+    (hi : Integrable (fun x : Z ↦ f x.1.2 * h x.1.1 *
       (h (postVel x.1.1 x.1.2 x.2) - h x.1.1)) K.collisionMeasure) :
     Cutoff.weakCollision K f h (cS h) =
       (↑(∫ x : Z, f x.1.2 * h x.1.1 * (h (postVel x.1.1 x.1.2 x.2) - h x.1.1)
@@ -36,8 +36,8 @@ private theorem cutoff_weakCollision_eq_integral {K : CollisionKernel 3}
   rw [integral_collisionMeasure K hk hb, integral_prod _ hi',
     integral_prod _ hi'.integral_prod_left]
   simp only [← integral_complex_ofReal, SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply]
-  refine integral_congr_ae (ae_of_all _ fun v =>
-    integral_congr_ae (ae_of_all _ fun u => integral_congr_ae (ae_of_all _ fun σ => ?_)))
+  refine integral_congr_ae (ae_of_all _ fun v ↦
+    integral_congr_ae (ae_of_all _ fun u ↦ integral_congr_ae (ae_of_all _ fun σ ↦ ?_)))
   simp only [Complex.real_smul, smul_eq_mul, ← Complex.ofReal_sub, ← Complex.ofReal_mul]
   congr 1
   ring
@@ -50,14 +50,14 @@ private theorem cutoff_energy_le_weak_and_cancellation
     collisionDifferenceEnergyWith (J.angularTruncation ε) f h ≤
       2 * ‖Cutoff.weakCollision (J.angularTruncation ε) f h (cS h)‖ₑ +
         ‖∫ x : V₃ × V₃, f x.2 *
-          (h x.1 ^ 2 * cancellationKernel 3 (fun r t => r ^ γ * J.ang t) ε ‖x.1 - x.2‖)
+          (h x.1 ^ 2 * cancellationKernel 3 (fun r t ↦ r ^ γ * J.ang t) ε ‖x.1 - x.2‖)
           ∂(volume.prod volume)‖ₑ := by
   let K := J.angularTruncation ε
   let p := SchwartzMap.smulLeftCLM ℝ (h : V₃ → ℝ) h
   have hp (v : V₃) : p v = h v ^ 2 := by
     simp [p, SchwartzMap.smulLeftCLM_apply h.hasTemperateGrowth, smul_eq_mul, pow_two]
   obtain ⟨hg, hl, hc⟩ := cutoff_gain_loss_power ht hfwd hs hγ hγ' hkin hk hε f p hf
-    (fun v => by rw [hp]; exact sq_nonneg (h v))
+    (fun v ↦ by rw [hp]; exact sq_nonneg (h v))
   simp only [hp] at hg hl hc
   let P (x : Z) := h (postVel x.1.1 x.1.2 x.2)
   let Q (x : Z) := h x.1.1
@@ -66,23 +66,23 @@ private theorem cutoff_energy_le_weak_and_cancellation
   let E (x : Z) := F x * (P x - Q x) ^ 2
   let B (x : Z) := F x * P x ^ 2 - F x * Q x ^ 2
   have hiB : Integrable B K.collisionMeasure := hg.sub hl
-  have hi₀ : Integrable (fun x : Z => F x * Q x) K.collisionMeasure :=
+  have hi₀ : Integrable (fun x : Z ↦ F x * Q x) K.collisionMeasure :=
     ht.integrable_incoming_schwartz_angularTruncation (by decide) (by simpa using hγ)
-      hk zero_le_one (fun r hr => by rw [hkin r hr, one_mul]) hε f h
+      hk zero_le_one (fun r hr ↦ by rw [hkin r hr, one_mul]) hε f h
   have hiT : Integrable T K.collisionMeasure := by
-    refine hi₀.mul_bdd (g := fun x => P x - Q x)
+    refine hi₀.mul_bdd (g := fun x ↦ P x - Q x)
       (c := SchwartzMap.seminorm ℝ 0 0 h + SchwartzMap.seminorm ℝ 0 0 h)
-      ?_ (ae_of_all _ fun x => ?_)
+      ?_ (ae_of_all _ fun x ↦ ?_)
     · have hPm := h.continuous.measurable.comp (by
         unfold postVel
-        fun_prop : Measurable fun x : Z => postVel x.1.1 x.1.2 x.2)
+        fun_prop : Measurable fun x : Z ↦ postVel x.1.1 x.1.2 x.2)
       exact (hPm.sub (h.continuous.measurable.comp
         (measurable_fst.comp measurable_fst))).aestronglyMeasurable
     · exact (norm_sub_le _ _).trans (add_le_add
         (SchwartzMap.norm_le_seminorm ℝ h _) (SchwartzMap.norm_le_seminorm ℝ h _))
   have he (x : Z) : E x = B x - 2 * T x := by dsimp [E, B, T]; ring
   have hiE : Integrable E K.collisionMeasure :=
-    (hiB.sub (hiT.const_mul 2)).congr (ae_of_all _ fun x => (he x).symm)
+    (hiB.sub (hiT.const_mul 2)).congr (ae_of_all _ fun x ↦ (he x).symm)
   have hQ := cutoff_weakCollision_eq_integral (K := K) hk
     (J.measurable_angularTruncation_ang ht.measurable_ang ε) f h hiT
   change (∫⁻ x, ENNReal.ofReal (E x) ∂K.collisionMeasure) ≤ _
@@ -92,7 +92,7 @@ private theorem cutoff_energy_le_weak_and_cancellation
     rw [← ofReal_integral_eq_lintegral_ofReal hiE (ae_of_all _ hE₀),
       ← ofReal_norm (∫ x, E x ∂K.collisionMeasure), Real.norm_of_nonneg (integral_nonneg hE₀)]
   rw [hE_eq]
-  rw [show E = (B - fun x => 2 * T x) from funext he]
+  rw [show E = (B - fun x ↦ 2 * T x) from funext he]
   change ‖∫ x, B x - 2 * T x ∂K.collisionMeasure‖ₑ ≤ _
   rw [integral_sub hiB (hiT.const_mul 2)]
   change ‖(∫ x, B x ∂K.collisionMeasure) - (∫ x, 2 * T x ∂K.collisionMeasure)‖ₑ ≤ _
@@ -105,10 +105,10 @@ private theorem cutoff_energy_le_weak_and_cancellation
 
 private theorem enorm_cancellation_diagonal_le
     {J : CollisionKernel 3} {ε γ : ℝ} {D : ℝ≥0∞}
-    (hD : ∀ r ≥ 0, ‖cancellationKernel 3 (fun u t => u ^ γ * J.ang t) ε r‖ₑ ≤
+    (hD : ∀ r ≥ 0, ‖cancellationKernel 3 (fun u t ↦ u ^ γ * J.ang t) ε r‖ₑ ≤
       D * ENNReal.ofReal (r ^ γ)) (f h : S) :
     ‖∫ x : V₃ × V₃, f x.2 *
-          (h x.1 ^ 2 * cancellationKernel 3 (fun r t => r ^ γ * J.ang t) ε ‖x.1 - x.2‖)
+          (h x.1 ^ 2 * cancellationKernel 3 (fun r t ↦ r ^ γ * J.ang t) ε ‖x.1 - x.2‖)
           ∂(volume.prod volume)‖ₑ ≤
       D * (∫⁻ v : V₃, ‖h v‖ₑ ^ 2 * ∫⁻ u : V₃, ‖v - u‖ₑ ^ γ * ‖f u‖ₑ) := by
   let G (x : V₃ × V₃) := ‖h x.1‖ₑ ^ 2 * ‖x.1 - x.2‖ₑ ^ γ * ‖f x.2‖ₑ
@@ -116,8 +116,8 @@ private theorem enorm_cancellation_diagonal_le
     (((h.continuous.measurable.comp measurable_fst).enorm.pow_const 2).mul
       ((measurable_fst.sub measurable_snd).enorm.pow_const γ)).mul
       (f.continuous.measurable.comp measurable_snd).enorm
-  refine (enorm_integral_le_lintegral_enorm _).trans ((lintegral_mono (g := fun x => D * G x)
-    fun x => ?_).trans_eq ?_)
+  refine (enorm_integral_le_lintegral_enorm _).trans ((lintegral_mono (g := fun x ↦ D * G x)
+    fun x ↦ ?_).trans_eq ?_)
   · have hr : ENNReal.ofReal (‖x.1 - x.2‖ ^ γ) ≤ ‖x.1 - x.2‖ₑ ^ γ := by
       rcases (norm_nonneg (x.1 - x.2)).eq_or_lt with hz | hz
       · simp only [← ofReal_norm, ← hz]
@@ -132,7 +132,7 @@ private theorem enorm_cancellation_diagonal_le
       dsimp only [G]; ac_rfl)
   · rw [lintegral_const_mul _ hG, lintegral_prod _ hG.aemeasurable]
     congr 1
-    refine lintegral_congr fun v => ?_
+    refine lintegral_congr fun v ↦ ?_
     simp only [G, mul_assoc]
     rw [lintegral_const_mul _ (by fun_prop)]
 
@@ -140,14 +140,14 @@ private theorem tendsto_power_cutoff_diagonal
     {J : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0} (ht : HasAngularTailBound J s C)
     (hs₀ : 0 < s) (hs : s < 1) (hγ : -3 < γ)
     (hkin : ∀ r ≥ 0, J.kin r = r ^ γ) (hk : Measurable J.kin) (f h : S) :
-    Tendsto (fun ε => Cutoff.weakCollision (J.angularTruncation ε) f h (cS h))
+    Tendsto (fun ε ↦ Cutoff.weakCollision (J.angularTruncation ε) f h (cS h))
       (𝓝[>] 0) (𝓝 (weakCollision J f h (cS h))) := by
   let H := cS h
   let D := SchwartzMap.fderivCLM ℝ V₃ ℂ H
   let D₂ := SchwartzMap.fderivCLM ℝ V₃ (V₃ →L[ℝ] ℂ) D
   let L : ℝ≥0 := ⟨SchwartzMap.seminorm ℝ 0 0 D₂, apply_nonneg _ _⟩
   have hL : LipschitzWith L (fderiv ℝ H) := by
-    refine lipschitzWith_of_nnnorm_fderiv_le (𝕜 := ℝ) D.differentiable fun v => ?_
+    refine lipschitzWith_of_nnnorm_fderiv_le (𝕜 := ℝ) D.differentiable fun v ↦ ?_
     change ‖D₂ v‖₊ ≤ L
     exact_mod_cast SchwartzMap.norm_le_seminorm ℝ D₂ v
   apply Boltzmann.tendsto_weakCollision_angularTruncation
@@ -155,7 +155,7 @@ private theorem tendsto_power_cutoff_diagonal
     h.continuous.measurable.aemeasurable H.differentiable
     (SchwartzMap.norm_le_seminorm ℝ H) (SchwartzMap.norm_le_seminorm ℝ D) hL
   refine (ht.integrable_schwartz_remainderWeight_rpow (by decide) hs₀.le hs
-    (by simpa using hγ) hk hkin f h).congr (ae_of_all _ fun p => ?_)
+    (by simpa using hγ) hk hkin f h).congr (ae_of_all _ fun p ↦ ?_)
   dsimp only
   rw [remainderWeight_eq_kin_mul J]
   ring
@@ -165,7 +165,7 @@ private theorem cutoff_energy_mono {J : CollisionKernel 3} {a b : ℝ} (hab : a 
     collisionDifferenceEnergyWith (J.angularTruncation b) f h ≤
       collisionDifferenceEnergyWith (J.angularTruncation a) f h := by
   unfold collisionDifferenceEnergyWith CollisionKernel.collisionMeasure
-  refine lintegral_mono' (withDensity_mono (ae_of_all _ fun x => ?_)) fun _ => le_rfl
+  refine lintegral_mono' (withDensity_mono (ae_of_all _ fun x ↦ ?_)) fun _ ↦ le_rfl
   unfold CollisionKernel.B CollisionKernel.angularTruncation angularTruncation
   dsimp only
   split_ifs with hb ha ha
@@ -181,7 +181,7 @@ private theorem remove_cutoff_of_diagonal_bound
     (hkin : ∀ r ≥ 0, J.kin r = r ^ γ) (hk : Measurable J.kin)
     (f h : S) (hf : ∀ v, 0 ≤ f v) {A : ℝ≥0∞}
     (hA : ∀ ε > 0, ‖∫ x : V₃ × V₃, f x.2 *
-        (h x.1 ^ 2 * cancellationKernel 3 (fun r t => r ^ γ * J.ang t) ε ‖x.1 - x.2‖)
+        (h x.1 ^ 2 * cancellationKernel 3 (fun r t ↦ r ^ γ * J.ang t) ε ‖x.1 - x.2‖)
         ∂(volume.prod volume)‖ₑ ≤ A) :
     collisionDifferenceEnergyWith J f h ≤ 2 * ‖weakCollision J f h (cS h)‖ₑ + A := by
   let Φ (p : (V₃ × V₃) × (V₃ × V₃)) :=
@@ -192,7 +192,7 @@ private theorem remove_cutoff_of_diagonal_bound
         (h.continuous.measurable.comp (measurable_fst.comp measurable_fst))).pow_const
         2)).ennreal_ofReal
   apply lintegral_collisionPair_le_of_angularTruncation_le J hk ht.measurable_ang hm
-    (fun p => by simp [Φ])
+    (fun p ↦ by simp [Φ])
   intro η hη
   have hlim := ((ENNReal.continuous_const_mul (a := 2) (by finiteness)).continuousAt.tendsto.comp
     (tendsto_power_cutoff_diagonal ht hs₀ hs hγ hkin hk f h).enorm).add_const A
@@ -222,11 +222,11 @@ theorem exists_collisionDifferenceEnergyWith_le_sobolev_of_nonneg
   obtain ⟨D, hD, hcancel⟩ := exists_enorm_cancellationKernel_power_le ht hs hγ.le
     (show γ ≤ -1 by linarith)
   obtain ⟨A, hA, htest⟩ := exists_lintegral_relative_power_test_sq_le hγ hγ'
-  refine ⟨2 * B + D * A, by finiteness, fun f h hf => ?_⟩
+  refine ⟨2 * B + D * A, by finiteness, fun f h hf ↦ ?_⟩
   have hcomplex (g : S) (v : V₃) : (cS g v).im = 0 := by simp [SchwartzMap.postcompCLM_apply]
   have hlp (p : ℝ≥0∞) : eLpNorm (cS f) p volume = eLpNorm f p volume :=
     eLpNorm_congr_norm_ae (cS f).continuous.aestronglyMeasurable f.continuous.aestronglyMeasurable
-      (ae_of_all _ fun v => by simp [SchwartzMap.postcompCLM_apply])
+      (ae_of_all _ fun v ↦ by simp [SchwartzMap.postcompCLM_apply])
   have hw := hbound (cS f) (cS h) (cS h) (hcomplex f) (hcomplex h) (hcomplex h)
   simp only [SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply, Complex.ofReal_re,
     hlp, ← pow_two] at hw
@@ -238,7 +238,7 @@ theorem exists_collisionDifferenceEnergyWith_le_sobolev_of_nonneg
   let P := eLpNorm f 1 volume + eLpNorm f 2 volume
   let T := Hnorm(s, h) ^ 2
   have hcancel₁ (ε : ℝ) (hε : 0 < ε) : ‖∫ x : V₃ × V₃, f x.2 *
-        (h x.1 ^ 2 * cancellationKernel 3 (fun r t => r ^ γ * J.ang t) ε ‖x.1 - x.2‖)
+        (h x.1 ^ 2 * cancellationKernel 3 (fun r t ↦ r ^ γ * J.ang t) ε ‖x.1 - x.2‖)
         ∂(volume.prod volume)‖ₑ ≤ D * A * P * T := by
     refine (enorm_cancellation_diagonal_le (hcancel ε hε.le) f h).trans ?_
     refine (mul_le_mul_right (htest f.continuous.measurable h) _).trans ?_

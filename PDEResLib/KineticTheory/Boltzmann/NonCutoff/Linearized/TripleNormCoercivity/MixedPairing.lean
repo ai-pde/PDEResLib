@@ -16,7 +16,7 @@ local notation "P" => Vel d × Vel d
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
 /-- The square root of the standard Maxwellian. -/
-local notation "q" => fun v : Vel d => Real.sqrt (stdMaxwellian d v)
+local notation "q" => fun v : Vel d ↦ Real.sqrt (stdMaxwellian d v)
 
 /-- The mixed incoming loss factor of the linearized quadratic pairing. -/
 def mixedLinearizedLoss (g : Vel d → ℝ) (p : P × P) : ℝ :=
@@ -47,8 +47,8 @@ private theorem measurable_mixedLinearizedGain {g : Vel d → ℝ} (hg : Measura
 collision integral. -/
 private theorem integrable_and_integral_eq_prepost (K : CollisionKernel d)
     (hk : Measurable K.kin) (hb : Measurable K.ang) {F : P × P → ℝ}
-    (hF : Measurable F) (hI : Integrable (fun x : Z => F (collisionPair x)) K.collisionMeasure) :
-    Integrable (fun x : Z => F (collisionPair x).swap) K.collisionMeasure ∧
+    (hF : Measurable F) (hI : Integrable (fun x : Z ↦ F (collisionPair x)) K.collisionMeasure) :
+    Integrable (fun x : Z ↦ F (collisionPair x).swap) K.collisionMeasure ∧
       (∫ x : Z, F (collisionPair x).swap ∂K.collisionMeasure) =
         ∫ x : Z, F (collisionPair x) ∂K.collisionMeasure := by
   have hP := (continuous_collisionPair (d := d)).measurable
@@ -67,8 +67,8 @@ gain minus an incoming loss. This identity is applied to angular truncations
 before taking the grazing limit. -/
 theorem symmetricPerturbationPairing_mixed_eq_gain_sub_loss (K : CollisionKernel d)
     (hk : Measurable K.kin) (hb : Measurable K.ang) {g : Vel d → ℝ} (hg : Measurable g)
-    (hL : Integrable (fun x : Z => mixedLinearizedLoss g (collisionPair x)) K.collisionMeasure)
-    (hG : Integrable (fun x : Z => mixedLinearizedGain g (collisionPair x)) K.collisionMeasure) :
+    (hL : Integrable (fun x : Z ↦ mixedLinearizedLoss g (collisionPair x)) K.collisionMeasure)
+    (hG : Integrable (fun x : Z ↦ mixedLinearizedGain g (collisionPair x)) K.collisionMeasure) :
     symmetricPerturbationPairing K g q g =
       (∫ x : Z, mixedLinearizedGain g (collisionPair x) ∂K.collisionMeasure) -
         ∫ x : Z, mixedLinearizedLoss g (collisionPair x) ∂K.collisionMeasure := by
@@ -83,10 +83,10 @@ theorem symmetricPerturbationPairing_mixed_eq_gain_sub_loss (K : CollisionKernel
     simp only [mixedLinearizedGain, mixedLinearizedLoss, perturbationInputDifference,
       perturbationTest, Prod.fst_swap, Prod.snd_swap]
     ring
-  let L := fun x : Z => mixedLinearizedLoss g (collisionPair x)
-  let L' := fun x : Z => mixedLinearizedLoss g (collisionPair x).swap
-  let G := fun x : Z => mixedLinearizedGain g (collisionPair x)
-  let G' := fun x : Z => mixedLinearizedGain g (collisionPair x).swap
+  let L := fun x : Z ↦ mixedLinearizedLoss g (collisionPair x)
+  let L' := fun x : Z ↦ mixedLinearizedLoss g (collisionPair x).swap
+  let G := fun x : Z ↦ mixedLinearizedGain g (collisionPair x)
+  let G' := fun x : Z ↦ mixedLinearizedGain g (collisionPair x).swap
   unfold symmetricPerturbationPairing
   simp_rw [he]
   change (1 / 2 : ℝ) * (∫ x, (G + G') x - (L + L') x ∂K.collisionMeasure) = _
@@ -121,7 +121,7 @@ theorem particleDirichletForm_toReal_eq_neg_symmetricPerturbationPairing
   unfold symmetricPerturbationPairing particleDirichletForm
   simp_rw [he, integral_neg]
   rw [ENNReal.toReal_mul, ENNReal.toReal_div, ENNReal.toReal_one, ENNReal.toReal_ofNat,
-    ← integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall fun _ => sq_nonneg _)
+    ← integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall fun _ ↦ sq_nonneg _)
       (hA.aestronglyMeasurable.pow 2)]
   ring
 

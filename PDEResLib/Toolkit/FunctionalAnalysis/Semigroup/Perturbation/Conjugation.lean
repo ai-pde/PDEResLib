@@ -37,7 +37,7 @@ variable {R E F : Type*} [Ring R] [AddCommGroup E] [AddCommGroup F] [Module R E]
 def conj (Φ : E ≃ₗ[R] F) (g : F →ₗ.[R] F) : E →ₗ.[R] E where
   domain := g.domain.comap (Φ : E →ₗ[R] F)
   toFun := (Φ.symm : F →ₗ[R] E).comp (g.toFun.comp
-    (((Φ : E →ₗ[R] F).domRestrict _).codRestrict g.domain fun x => x.2))
+    (((Φ : E →ₗ[R] F).domRestrict _).codRestrict g.domain fun x ↦ x.2))
 
 theorem conj_apply (Φ : E ≃ₗ[R] F) (g : F →ₗ.[R] F) (x : (g.conj Φ).domain) :
     g.conj Φ x = Φ.symm (g ⟨Φ x, x.2⟩) := rfl
@@ -123,7 +123,7 @@ theorem IsBound.conj_isometry (Φ : E ≃ₗᵢ[𝕜] F) {T : C0Semigroup 𝕜 F
   intro t ht
   have hM : 0 ≤ M * Real.exp (ω * t) :=
     le_trans (norm_nonneg _) (hT t ht)
-  refine ContinuousLinearMap.opNorm_le_bound _ hM fun x => ?_
+  refine ContinuousLinearMap.opNorm_le_bound _ hM fun x ↦ ?_
   change ‖Φ.symm (T t (Φ x))‖ ≤ _
   rw [LinearIsometryEquiv.norm_map]
   calc ‖T t (Φ x)‖ ≤ ‖T t‖ * ‖Φ x‖ := (T t).le_opNorm _
@@ -134,8 +134,8 @@ variable [NormedSpace ℝ E] [IsScalarTower ℝ 𝕜 E] [NormedSpace ℝ F] [IsS
 
 theorem hasGenAt_conj (Φ : E ≃L[𝕜] F) (T : C0Semigroup 𝕜 F) {x y : E} :
     (T.conj Φ).HasGenAt x y ↔ T.HasGenAt (Φ x) (Φ y) := by
-  have hf : (fun h : ℝ => h⁻¹ • (T.conj Φ h x - x)) =
-      Φ.symm ∘ fun h : ℝ => h⁻¹ • (T h (Φ x) - Φ x) := by
+  have hf : (fun h : ℝ ↦ h⁻¹ • (T.conj Φ h x - x)) =
+      Φ.symm ∘ fun h : ℝ ↦ h⁻¹ • (T h (Φ x) - Φ x) := by
     funext h
     have := (Φ.symm : F →L[𝕜] E).map_smul_of_tower h⁻¹ (T h (Φ x) - Φ x)
     rw [ContinuousLinearEquiv.coe_coe] at this
@@ -154,7 +154,7 @@ theorem generator_conj (Φ : E ≃L[𝕜] F) (T : C0Semigroup 𝕜 F) :
     · rintro ⟨y, hy⟩; exact ⟨Φ y, (hasGenAt_conj Φ T).1 hy⟩
     · rintro ⟨y, hy⟩
       exact ⟨Φ.symm y, (hasGenAt_conj Φ T).2 (by simpa using hy)⟩
-  refine LinearPMap.ext hdom fun x z hxz => ?_
+  refine LinearPMap.ext hdom fun x z hxz ↦ ?_
   refine generator_eq_of_hasGenAt _ z ((hasGenAt_conj Φ T).2 ?_)
   rw [LinearPMap.conj_apply]
   simpa using T.hasGenAt_generator ⟨Φ x, hxz⟩

@@ -61,7 +61,7 @@ theorem cauchySeq_of_norm_sub_sq_le_mul_dist {X Y : Type*} [NormedAddCommGroup X
   have hyc := hy.cauchySeq
   rw [Metric.cauchySeq_iff] at hyc
   obtain ⟨N, hN⟩ := hyc (ε ^ 2 / (K + 1)) (by positivity)
-  refine ⟨N, fun p hp q hq => ?_⟩
+  refine ⟨N, fun p hp q hq ↦ ?_⟩
   rw [dist_eq_norm]
   have hsq : ‖x p - x q‖ ^ 2 < ε ^ 2 := by
     refine lt_of_le_of_lt (hxy p q) ?_
@@ -79,7 +79,7 @@ to a pseudo-metric space. If every bounded sequence `(xₙ)` in `E` admits a str
 theorem isCompactOperator_of_exists_subseq_tendsto {E F : Type*} [NormedAddCommGroup E]
     [PseudoMetricSpace F] (T : E → F)
     (h : ∀ (x : ℕ → E) (M : ℝ), (∀ n, ‖x n‖ ≤ M) →
-      ∃ (m : ℕ → ℕ) (y : F), StrictMono m ∧ Tendsto (fun j => T (x (m j))) atTop (𝓝 y)) :
+      ∃ (m : ℕ → ℕ) (y : F), StrictMono m ∧ Tendsto (fun j ↦ T (x (m j))) atTop (𝓝 y)) :
     IsCompactOperator T := by
   refine ⟨closure (T '' Metric.closedBall 0 1), ?_, ?_⟩
   · refine IsSeqCompact.isCompact ?_
@@ -94,17 +94,17 @@ theorem isCompactOperator_of_exists_subseq_tendsto {E F : Type*} [NormedAddCommG
     choose x hx_norm hx_dist using happrox
     obtain ⟨m, y, hm, hconv⟩ := h x 1 hx_norm
     refine ⟨y, ?_, m, hm, ?_⟩
-    · refine mem_closure_of_tendsto hconv (Filter.Eventually.of_forall fun j => ?_)
+    · refine mem_closure_of_tendsto hconv (Filter.Eventually.of_forall fun j ↦ ?_)
       exact ⟨x (m j), mem_closedBall_zero_iff.mpr (hx_norm (m j)), rfl⟩
     · rw [tendsto_iff_dist_tendsto_zero]
-      have hg : Tendsto (fun j : ℕ => 1 / (j + 1 : ℝ) + dist (T (x (m j))) y) atTop (𝓝 0) := by
-        have h1 : Tendsto (fun j : ℕ => 1 / (j + 1 : ℝ)) atTop (𝓝 0) :=
+      have hg : Tendsto (fun j : ℕ ↦ 1 / (j + 1 : ℝ) + dist (T (x (m j))) y) atTop (𝓝 0) := by
+        have h1 : Tendsto (fun j : ℕ ↦ 1 / (j + 1 : ℝ)) atTop (𝓝 0) :=
           tendsto_one_div_add_atTop_nhds_zero_nat
-        have h2 : Tendsto (fun j => dist (T (x (m j))) y) atTop (𝓝 0) :=
+        have h2 : Tendsto (fun j ↦ dist (T (x (m j))) y) atTop (𝓝 0) :=
           tendsto_iff_dist_tendsto_zero.mp hconv
         have h3 := h1.add h2
         rwa [add_zero] at h3
-      refine squeeze_zero (fun j => dist_nonneg) (fun j => ?_) hg
+      refine squeeze_zero (fun j ↦ dist_nonneg) (fun j ↦ ?_) hg
       have htri : dist ((z ∘ m) j) y ≤ dist (z (m j)) (T (x (m j))) + dist (T (x (m j))) y :=
         dist_triangle _ _ _
       refine htri.trans (add_le_add ?_ le_rfl)
@@ -129,11 +129,11 @@ topological space is *sequentially compact* if every bounded sequence `(xₙ)` i
 with `T (x (m j)) → y`: the image sequence `(T xₙ)` has a convergent subsequence. -/
 def IsSeqCompactOperator [NormedAddCommGroup E] [TopologicalSpace F] (T : E → F) : Prop :=
   ∀ (x : ℕ → E) (M : ℝ), (∀ n, ‖x n‖ ≤ M) →
-    ∃ (m : ℕ → ℕ) (y : F), StrictMono m ∧ Tendsto (fun j => T (x (m j))) atTop (𝓝 y)
+    ∃ (m : ℕ → ℕ) (y : F), StrictMono m ∧ Tendsto (fun j ↦ T (x (m j))) atTop (𝓝 y)
 
 theorem isSeqCompactOperator_iff [NormedAddCommGroup E] [TopologicalSpace F] (T : E → F) :
     IsSeqCompactOperator T ↔ ∀ (x : ℕ → E) (M : ℝ), (∀ n, ‖x n‖ ≤ M) →
-      ∃ (m : ℕ → ℕ) (y : F), StrictMono m ∧ Tendsto (fun j => T (x (m j))) atTop (𝓝 y) :=
+      ∃ (m : ℕ → ℕ) (y : F), StrictMono m ∧ Tendsto (fun j ↦ T (x (m j))) atTop (𝓝 y) :=
   Iff.rfl
 
 /-- The sequential definition implies Mathlib's `IsCompactOperator` (no linearity needed). -/
@@ -148,7 +148,7 @@ theorem _root_.IsCompactOperator.isSeqCompactOperator {𝕜 : Type*} [Nontrivial
     {T : E →L[𝕜] F} (hT : IsCompactOperator T) : IsSeqCompactOperator T := by
   intro x M hx
   obtain ⟨K, hK, hKT⟩ := hT.image_closedBall_subset_compact (f := (T : E →ₗ[𝕜] F)) M
-  have hmem : ∀ n, T (x n) ∈ K := fun n =>
+  have hmem : ∀ n, T (x n) ∈ K := fun n ↦
     hKT ⟨x n, mem_closedBall_zero_iff.mpr (hx n), rfl⟩
   obtain ⟨y, -, m, hm, hconv⟩ := hK.isSeqCompact hmem
   exact ⟨m, y, hm, hconv⟩
@@ -176,7 +176,7 @@ theorem _root_.ContinuousLinearMap.exists_norm_le_of_norm_le {𝕜 : Type*}
     [NontriviallyNormedField 𝕜] [SeminormedAddCommGroup E] [NormedSpace 𝕜 E]
     [SeminormedAddCommGroup F] [NormedSpace 𝕜 F] (f : E →L[𝕜] F) {x : ℕ → E} {M : ℝ}
     (hx : ∀ n, ‖x n‖ ≤ M) : ∃ M' : ℝ, ∀ n, ‖f (x n)‖ ≤ M' :=
-  ⟨‖f‖ * M, fun n => f.le_opNorm_of_le (hx n)⟩
+  ⟨‖f‖ * M, fun n ↦ f.le_opNorm_of_le (hx n)⟩
 
 /-- **Bounded first, then compact.** If `f : E → F` maps bounded sequences to bounded sequences
 and `g : F → G` is sequentially compact, then `g ∘ f` is sequentially compact. -/
@@ -186,7 +186,7 @@ theorem IsSeqCompactOperator.comp_of_bddSeq [NormedAddCommGroup E] [NormedAddCom
     IsSeqCompactOperator (g ∘ f) := by
   intro x M hx
   obtain ⟨M', hM'⟩ := hf x M hx
-  obtain ⟨m, z, hm, hconv⟩ := hg (fun n => f (x n)) M' hM'
+  obtain ⟨m, z, hm, hconv⟩ := hg (fun n ↦ f (x n)) M' hM'
   exact ⟨m, z, hm, hconv⟩
 
 /-- **Bounded linear first, then compact.** If `f : E →L[𝕜] F` is a bounded linear operator and
@@ -195,7 +195,7 @@ theorem IsSeqCompactOperator.comp_clm {𝕜 : Type*} [NontriviallyNormedField �
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
     [TopologicalSpace G] {g : F → G} (hg : IsSeqCompactOperator g) (f : E →L[𝕜] F) :
     IsSeqCompactOperator (g ∘ f) :=
-  hg.comp_of_bddSeq fun _ _ hx => f.exists_norm_le_of_norm_le hx
+  hg.comp_of_bddSeq fun _ _ hx ↦ f.exists_norm_le_of_norm_le hx
 
 /-- **Either compact factor makes the composition compact** (sequential definition): for bounded
 linear operators `f : E →L[𝕜] F`, `g : F →L[𝕜] G` between normed spaces, if `f` or `g` is
@@ -204,7 +204,7 @@ theorem IsSeqCompactOperator.comp_or {𝕜 : Type*} [NontriviallyNormedField �
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
     [NormedAddCommGroup G] [NormedSpace 𝕜 G] (f : E →L[𝕜] F) (g : F →L[𝕜] G)
     (h : IsSeqCompactOperator f ∨ IsSeqCompactOperator g) : IsSeqCompactOperator (g ∘ f) :=
-  h.elim (fun hf => hf.continuous_comp g.continuous) (fun hg => hg.comp_clm f)
+  h.elim (fun hf ↦ hf.continuous_comp g.continuous) (fun hg ↦ hg.comp_clm f)
 
 end SeqDef
 

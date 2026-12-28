@@ -152,27 +152,27 @@ section Diagonal
 variable {ι 𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [NormedSpace 𝕜 H]
 
 /-- `‖x‖² = Σᵢ ‖xᵢ‖²` in `ℓ²(ι; H)`. -/
-private theorem hasSum_sq_norm_lp (x : lp (fun _ : ι => H) 2) :
-    HasSum (fun i => ‖x i‖ ^ 2) (‖x‖ ^ 2) := by
+private theorem hasSum_sq_norm_lp (x : lp (fun _ : ι ↦ H) 2) :
+    HasSum (fun i ↦ ‖x i‖ ^ 2) (‖x‖ ^ 2) := by
   have h := lp.hasSum_norm (p := 2) (by norm_num) x
   simpa [Real.rpow_two] using h
 
 /-- Mode-wise bounds give bounds in `ℓ²(ι; H)`. -/
-private theorem norm_le_of_forall_norm_le {x y : lp (fun _ : ι => H) 2} {c : ℝ} (hc : 0 ≤ c)
+private theorem norm_le_of_forall_norm_le {x y : lp (fun _ : ι ↦ H) 2} {c : ℝ} (hc : 0 ≤ c)
     (h : ∀ i, ‖y i‖ ≤ c * ‖x i‖) : ‖y‖ ≤ c * ‖x‖ := by
   have hle : ‖y‖ ^ 2 ≤ (c * ‖x‖) ^ 2 := by
     rw [mul_pow]
-    refine hasSum_le (fun i => ?_) (hasSum_sq_norm_lp y) ((hasSum_sq_norm_lp x).mul_left (c ^ 2))
+    refine hasSum_le (fun i ↦ ?_) (hasSum_sq_norm_lp y) ((hasSum_sq_norm_lp x).mul_left (c ^ 2))
     rw [← mul_pow]
     exact pow_le_pow_left₀ (norm_nonneg _) (h i) 2
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 hle
 
 /-- A uniformly bounded diagonal family maps `ℓ²` to `ℓ²`. -/
 private theorem memℓp_diag (A : ι → H →L[𝕜] H) {C : ℝ} (hA : ∀ i, ‖A i‖ ≤ C)
-    (x : lp (fun _ : ι => H) 2) : Memℓp (fun i => A i (x i)) 2 := by
+    (x : lp (fun _ : ι ↦ H) 2) : Memℓp (fun i ↦ A i (x i)) 2 := by
   refine memℓp_gen ?_
-  have hs : Summable fun i => C ^ 2 * ‖x i‖ ^ 2 := ((hasSum_sq_norm_lp x).summable).mul_left _
-  refine hs.of_nonneg_of_le (fun i => by positivity) fun i => ?_
+  have hs : Summable fun i ↦ C ^ 2 * ‖x i‖ ^ 2 := ((hasSum_sq_norm_lp x).summable).mul_left _
+  refine hs.of_nonneg_of_le (fun i ↦ by positivity) fun i ↦ ?_
   have h1 : ‖A i (x i)‖ ≤ C * ‖x i‖ :=
     ((A i).le_opNorm _).trans (mul_le_mul_of_nonneg_right (hA i) (norm_nonneg _))
   simp only [ENNReal.toReal_ofNat, Real.rpow_two]
@@ -181,22 +181,22 @@ private theorem memℓp_diag (A : ι → H →L[𝕜] H) {C : ℝ} (hA : ∀ i, 
 
 /-- The diagonal operator `(xᵢ) ↦ (Aᵢ xᵢ)` on `ℓ²(ι; H)`, for `‖Aᵢ‖ ≤ C`. -/
 noncomputable def lp.diagonal (A : ι → H →L[𝕜] H) {C : ℝ} (hC : 0 ≤ C) (hA : ∀ i, ‖A i‖ ≤ C) :
-    lp (fun _ : ι => H) 2 →L[𝕜] lp (fun _ : ι => H) 2 :=
+    lp (fun _ : ι ↦ H) 2 →L[𝕜] lp (fun _ : ι ↦ H) 2 :=
   LinearMap.mkContinuous
-    { toFun := fun x => ⟨fun i => A i (x i), memℓp_diag A hA x⟩
-      map_add' := fun x y => by
+    { toFun := fun x ↦ ⟨fun i ↦ A i (x i), memℓp_diag A hA x⟩
+      map_add' := fun x y ↦ by
         ext i
-        change A i ((x + y : lp (fun _ : ι => H) 2) i) = A i (x i) + A i (y i)
+        change A i ((x + y : lp (fun _ : ι ↦ H) 2) i) = A i (x i) + A i (y i)
         rw [lp.coeFn_add, Pi.add_apply, map_add]
-      map_smul' := fun c x => by
+      map_smul' := fun c x ↦ by
         ext i
-        change A i ((c • x : lp (fun _ : ι => H) 2) i) = c • A i (x i)
+        change A i ((c • x : lp (fun _ : ι ↦ H) 2) i) = c • A i (x i)
         rw [lp.coeFn_smul, Pi.smul_apply, map_smul] }
-    C fun x => norm_le_of_forall_norm_le hC fun i =>
+    C fun x ↦ norm_le_of_forall_norm_le hC fun i ↦
       ((A i).le_opNorm _).trans (mul_le_mul_of_nonneg_right (hA i) (norm_nonneg _))
 
 @[simp] theorem lp.diagonal_apply (A : ι → H →L[𝕜] H) {C : ℝ} (hC : 0 ≤ C) (hA : ∀ i, ‖A i‖ ≤ C)
-    (x : lp (fun _ : ι => H) 2) (i : ι) : lp.diagonal A hC hA x i = A i (x i) :=
+    (x : lp (fun _ : ι ↦ H) 2) (i : ι) : lp.diagonal A hC hA x i = A i (x i) :=
   rfl
 
 /-- `‖lp.diagonal A‖ ≤ C`. -/
@@ -222,25 +222,25 @@ private theorem norm_mode_le (t : ℝ) (i : ι) :
   (hS i _ (le_max_right _ _)).trans (le_max_right _ _)
 
 /-- The diagonal operators `x ↦ (S i (max t 0) (x i))ᵢ`. -/
-private noncomputable def diagonalOp (t : ℝ) : lp (fun _ : ι => H) 2 →L[𝕜] lp (fun _ : ι => H) 2 :=
-  lp.diagonal (fun i => S i (max t 0)) (le_max_left _ _) (norm_mode_le S hS t)
+private noncomputable def diagonalOp (t : ℝ) : lp (fun _ : ι ↦ H) 2 →L[𝕜] lp (fun _ : ι ↦ H) 2 :=
+  lp.diagonal (fun i ↦ S i (max t 0)) (le_max_left _ _) (norm_mode_le S hS t)
 
-private theorem diagonalOp_apply {t : ℝ} (ht : 0 ≤ t) (x : lp (fun _ : ι => H) 2) (i : ι) :
+private theorem diagonalOp_apply {t : ℝ} (ht : 0 ≤ t) (x : lp (fun _ : ι ↦ H) 2) (i : ι) :
     diagonalOp S hS t x i = S i t (x i) := by
   rw [diagonalOp, lp.diagonal_apply, max_eq_left ht]
 
-private theorem continuousOn_diagonalOp (x : lp (fun _ : ι => H) 2) :
-    ContinuousOn (fun t => diagonalOp S hS t x) (Ici 0) := by
+private theorem continuousOn_diagonalOp (x : lp (fun _ : ι ↦ H) 2) :
+    ContinuousOn (fun t ↦ diagonalOp S hS t x) (Ici 0) := by
   intro t₀ ht₀
   rw [ContinuousWithinAt, tendsto_iff_norm_sub_tendsto_zero]
   set b := max 0 (M * Real.exp (|ω| * (t₀ + 1)))
   have hb : 0 ≤ b := le_max_left _ _
-  have hx : Summable fun i => ‖x i‖ ^ 2 := (hasSum_sq_norm_lp x).summable
+  have hx : Summable fun i ↦ ‖x i‖ ^ 2 := (hasSum_sq_norm_lp x).summable
   -- `‖S t x - S t₀ x‖² = Σᵢ ‖S i t xᵢ - S i t₀ xᵢ‖²` tends to `0` by dominated convergence
-  have hT : Tendsto (fun t => ∑' i, ‖S i t (x i) - S i t₀ (x i)‖ ^ 2) (𝓝[Ici 0] t₀)
+  have hT : Tendsto (fun t ↦ ∑' i, ‖S i t (x i) - S i t₀ (x i)‖ ^ 2) (𝓝[Ici 0] t₀)
       (𝓝 (∑' _ : ι, (0 : ℝ))) := by
-    refine tendsto_tsum_of_dominated_convergence (bound := fun i => (2 * b * ‖x i‖) ^ 2)
-      (hx.mul_left (4 * b ^ 2) |>.congr fun i => by ring) (fun i => ?_) ?_
+    refine tendsto_tsum_of_dominated_convergence (bound := fun i ↦ (2 * b * ‖x i‖) ^ 2)
+      (hx.mul_left (4 * b ^ 2) |>.congr fun i ↦ by ring) (fun i ↦ ?_) ?_
     · have hc := ((S i).continuousOn_apply (x i)) t₀ ht₀
       simpa using (tendsto_iff_norm_sub_tendsto_zero.1 hc).pow 2
     · have hev : ∀ᶠ t in 𝓝[Ici 0] t₀, t < t₀ + 1 :=
@@ -248,7 +248,7 @@ private theorem continuousOn_diagonalOp (x : lp (fun _ : ι => H) 2) :
       filter_upwards [hev, self_mem_nhdsWithin] with t ht1 (ht : 0 ≤ t) i
       rw [norm_pow, norm_norm]
       refine pow_le_pow_left₀ (norm_nonneg _) ((norm_sub_le _ _).trans ?_) 2
-      have hle : ∀ s, 0 ≤ s → s ≤ t₀ + 1 → ‖S i s (x i)‖ ≤ b * ‖x i‖ := fun s hs hs1 => by
+      have hle : ∀ s, 0 ≤ s → s ≤ t₀ + 1 → ‖S i s (x i)‖ ≤ b * ‖x i‖ := fun s hs hs1 ↦ by
         refine ((S i s).le_opNorm _).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
         refine (hS i s hs).trans (le_max_of_le_right (mul_le_mul_of_nonneg_left
           (Real.exp_le_exp.2 ?_) (hS i).nonneg))
@@ -258,9 +258,9 @@ private theorem continuousOn_diagonalOp (x : lp (fun _ : ι => H) 2) :
       have e2 := hle t₀ ht₀ (by linarith)
       linarith
   rw [tsum_zero] at hT
-  have hsq : Tendsto (fun t => ‖diagonalOp S hS t x - diagonalOp S hS t₀ x‖ ^ 2) (𝓝[Ici 0] t₀)
+  have hsq : Tendsto (fun t ↦ ‖diagonalOp S hS t x - diagonalOp S hS t₀ x‖ ^ 2) (𝓝[Ici 0] t₀)
       (𝓝 0) := by
-    refine hT.congr' (eventually_nhdsWithin_of_forall fun t (ht : 0 ≤ t) => ?_)
+    refine hT.congr' (eventually_nhdsWithin_of_forall fun t (ht : 0 ≤ t) ↦ ?_)
     refine ((hasSum_sq_norm_lp (diagonalOp S hS t x - diagonalOp S hS t₀ x)).tsum_eq.symm.trans
       ?_).symm
     congr 1
@@ -270,7 +270,7 @@ private theorem continuousOn_diagonalOp (x : lp (fun _ : ι => H) 2) :
 
 /-- **The diagonal semigroup** `(S t x)(i) = S i t (x i)` on `ℓ²(ι; H)` of a uniformly bounded
 family of semigroups on `H`. -/
-noncomputable def diagonal : C0Semigroup 𝕜 (lp (fun _ : ι => H) 2) where
+noncomputable def diagonal : C0Semigroup 𝕜 (lp (fun _ : ι ↦ H) 2) where
   toFun := diagonalOp S hS
   map_zero' := by
     ext x i
@@ -284,22 +284,22 @@ noncomputable def diagonal : C0Semigroup 𝕜 (lp (fun _ : ι => H) 2) where
   continuousOn_apply' := continuousOn_diagonalOp S hS
 
 /-- The modes of the diagonal semigroup. -/
-theorem diagonal_apply {t : ℝ} (ht : 0 ≤ t) (x : lp (fun _ : ι => H) 2) (i : ι) :
+theorem diagonal_apply {t : ℝ} (ht : 0 ≤ t) (x : lp (fun _ : ι ↦ H) 2) (i : ι) :
     diagonal S hS t x i = S i t (x i) :=
   diagonalOp_apply S hS ht x i
 
 /-- **Mode-wise decay gives decay in `ℓ²(ι; H)`.** If `‖S i t (x i)‖ ≤ c ‖x i‖` for every mode
 `i` (for instance `c = √3 e^{-r t}` on the modes where the hypocoercive estimate holds, and `x`
 vanishing on the others), then `‖S t x‖ ≤ c ‖x‖`. -/
-theorem norm_diagonal_apply_le {t c : ℝ} (ht : 0 ≤ t) (hc : 0 ≤ c) (x : lp (fun _ : ι => H) 2)
+theorem norm_diagonal_apply_le {t c : ℝ} (ht : 0 ≤ t) (hc : 0 ≤ c) (x : lp (fun _ : ι ↦ H) 2)
     (h : ∀ i, ‖S i t (x i)‖ ≤ c * ‖x i‖) : ‖diagonal S hS t x‖ ≤ c * ‖x‖ :=
-  norm_le_of_forall_norm_le hc fun i => by rw [diagonal_apply S hS ht]; exact h i
+  norm_le_of_forall_norm_le hc fun i ↦ by rw [diagonal_apply S hS ht]; exact h i
 
 /-- The diagonal semigroup inherits the uniform bound of its modes; with uniformly decaying modes
 (`ω = -r < 0`, e.g. the torus after removing the conserved quantities) it decays. -/
-theorem diagonal_isBound : (diagonal S hS).IsBound (max 0 M) ω := fun t ht =>
-  ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun x =>
-    norm_diagonal_apply_le S hS ht (by positivity) x fun i =>
+theorem diagonal_isBound : (diagonal S hS).IsBound (max 0 M) ω := fun t ht ↦
+  ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun x ↦
+    norm_diagonal_apply_le S hS ht (by positivity) x fun i ↦
       ((hS i).norm_apply_le ht (x i)).trans (mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.exp_pos _).le) (norm_nonneg _))
 
@@ -375,12 +375,12 @@ theorem lintegral_enorm_sq_le_of_le_exp {f : V → E} {g : V → F} {C c M t : �
       ← ENNReal.ofReal_add (by positivity) (by positivity)]
     exact ENNReal.ofReal_le_ofReal hreal
   -- integrate
-  have hmeas : Measurable fun ξ : V =>
+  have hmeas : Measurable fun ξ : V ↦
       ENNReal.ofReal (C ^ 2 * M ^ 2 * Real.exp (-(c * t) * ‖ξ‖ ^ 2)) := by fun_prop
   have hgauss : ∫ ξ : V, C ^ 2 * M ^ 2 * Real.exp (-(c * t) * ‖ξ‖ ^ 2) =
       C ^ 2 * M ^ 2 * (Real.pi / (c * t)) ^ (Module.finrank ℝ V / 2 : ℝ) := by
     rw [integral_const_mul, GaussianFourier.integral_rexp_neg_mul_sq_norm hct]
-  have hint : Integrable fun ξ : V => Real.exp (-(c * t) * ‖ξ‖ ^ 2) := by
+  have hint : Integrable fun ξ : V ↦ Real.exp (-(c * t) * ‖ξ‖ ^ 2) := by
     refine Integrable.of_integral_ne_zero ?_
     rw [GaussianFourier.integral_rexp_neg_mul_sq_norm hct]
     exact (Real.rpow_pos_of_pos (div_pos Real.pi_pos hct) _).ne'
@@ -388,7 +388,7 @@ theorem lintegral_enorm_sq_le_of_le_exp {f : V → E} {g : V → F} {C c M t : �
       ENNReal.ofReal (C ^ 2 * M ^ 2 * (Real.pi / (c * t)) ^ (Module.finrank ℝ V / 2 : ℝ)) := by
     rw [← hgauss]
     exact (ofReal_integral_eq_lintegral_ofReal (hint.const_mul _)
-      (Filter.Eventually.of_forall fun ξ => by positivity)).symm
+      (Filter.Eventually.of_forall fun ξ ↦ by positivity)).symm
   calc ∫⁻ ξ, ‖g ξ‖ₑ ^ 2 ≤ ∫⁻ ξ, (ENNReal.ofReal (C ^ 2 * M ^ 2 *
         Real.exp (-(c * t) * ‖ξ‖ ^ 2)) + ENNReal.ofReal (C ^ 2 * Real.exp (-(c * t))) *
           ‖f ξ‖ₑ ^ 2) := lintegral_mono hpt

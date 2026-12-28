@@ -61,9 +61,9 @@ theorem boundaryMeasure_ball (c : E) {r : ℝ} (hr : r ≠ 0) :
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- `div (φ x • x) = n φ x + Dφ(x) x`. -/
 private theorem trace_fderiv_smul_self {φ : E → ℝ} {x : E} (hφ : DifferentiableAt ℝ φ x) :
-    LinearMap.trace ℝ E (fderiv ℝ (fun y => φ y • y) x : E →ₗ[ℝ] E) =
+    LinearMap.trace ℝ E (fderiv ℝ (fun y ↦ φ y • y) x : E →ₗ[ℝ] E) =
       finrank ℝ E * φ x + fderiv ℝ φ x x := by
-  have hd : HasFDerivAt (fun y => φ y • y)
+  have hd : HasFDerivAt (fun y ↦ φ y • y)
       (φ x • ContinuousLinearMap.id ℝ E + (fderiv ℝ φ x).smulRight (id x)) x :=
     hφ.hasFDerivAt.smul (hasFDerivAt_id x)
   rw [hd.fderiv]
@@ -80,10 +80,10 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 private theorem integral_radial_div {G : E → ℝ} (hG : ContDiff ℝ 1 G) {n : ℕ} (hn : n ≠ 0)
     (y : E) :
     ∫ r in Ioo (0 : ℝ) 1, r ^ (n - 1) * (n * G (r • y) + fderiv ℝ G (r • y) (r • y)) = G y := by
-  have hderiv : ∀ r : ℝ, HasDerivAt (fun r : ℝ => r ^ n * G (r • y))
+  have hderiv : ∀ r : ℝ, HasDerivAt (fun r : ℝ ↦ r ^ n * G (r • y))
       (r ^ (n - 1) * (n * G (r • y) + fderiv ℝ G (r • y) (r • y))) r := by
     intro r
-    have h1 : HasDerivAt (fun r : ℝ => G (r • y)) (fderiv ℝ G (r • y) y) r := by
+    have h1 : HasDerivAt (fun r : ℝ ↦ G (r • y)) (fderiv ℝ G (r • y) y) r := by
       have := ((hG.differentiable one_ne_zero) (r • y)).hasFDerivAt.comp_hasDerivAt r
         ((hasDerivAt_id r).smul_const y)
       simpa only [Function.comp_def, id, one_smul] using this
@@ -92,12 +92,12 @@ private theorem integral_radial_div {G : E → ℝ} (hG : ContDiff ℝ 1 G) {n :
     rw [map_smul, smul_eq_mul, Nat.succ_sub_one, pow_succ]
     push_cast
     ring
-  have hcont : Continuous fun r : ℝ =>
+  have hcont : Continuous fun r : ℝ ↦
       r ^ (n - 1) * (n * G (r • y) + fderiv ℝ G (r • y) (r • y)) := by
     have := hG.continuous_fderiv one_ne_zero
     fun_prop
   rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le zero_le_one,
-    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun r _ => hderiv r)
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun r _ ↦ hderiv r)
       (hcont.intervalIntegrable 0 1)]
   simp [hn]
 
@@ -110,15 +110,15 @@ private theorem setIntegral_sphere_eq_integral_toSphere_of_contDiff [Nontrivial 
       ∫ y : sphere (0 : E) 1, G y ∂(volume : Measure E).toSphere := by
   set n := finrank ℝ E with hn_def
   have hn : n ≠ 0 := finrank_pos.ne'
-  set h : E → ℝ := fun x => n * G x + fderiv ℝ G x x with hh
+  set h : E → ℝ := fun x ↦ n * G x + fderiv ℝ G x x with hh
   have hdiv := setIntegral_divergence_ball_eq (c := (0 : E)) one_pos isOpen_univ (subset_univ _)
-    (V := fun x => G x • x) (hG.smul contDiff_id).contDiffOn
+    (V := fun x ↦ G x • x) (hG.smul contDiff_id).contDiffOn
   rw [boundaryMeasure_ball _ one_ne_zero] at hdiv
   have hL : ∫ x in sphere (0 : E) 1, G x ∂μHE[n - 1] = ∫ x in ball (0 : E) 1, h x := by
-    rw [setIntegral_congr_fun measurableSet_ball fun x _ =>
+    rw [setIntegral_congr_fun measurableSet_ball fun x _ ↦
       trace_fderiv_smul_self ((hG.differentiable one_ne_zero) x)] at hdiv
     rw [hdiv]
-    refine setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx => ?_
+    refine setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx ↦ ?_
     rw [mem_sphere_zero_iff_norm] at hx
     simp [inner_smul_left, hx]
   have hhc : Continuous h := by
@@ -131,11 +131,11 @@ private theorem setIntegral_sphere_eq_integral_toSphere_of_contDiff [Nontrivial 
         ball_subset_closedBall)
   rw [hL, ← integral_indicator measurableSet_ball,
     integral_eq_integral_toSphere_integral_Ioi volume hint]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
+  refine integral_congr_ae (Filter.Eventually.of_forall fun y ↦ ?_)
   have hy : ‖(y : E)‖ = 1 := by simp
   dsimp only
-  rw [setIntegral_congr_fun (s := Ioi (0 : ℝ)) measurableSet_Ioi (g := (Iio (1 : ℝ)).indicator fun r =>
-      r ^ (n - 1) * h (r • (y : E))) fun r (hr : r ∈ Ioi (0 : ℝ)) => ?_]
+  rw [setIntegral_congr_fun (s := Ioi (0 : ℝ)) measurableSet_Ioi (g := (Iio (1 : ℝ)).indicator fun r ↦
+      r ^ (n - 1) * h (r • (y : E))) fun r (hr : r ∈ Ioi (0 : ℝ)) ↦ ?_]
   · rw [integral_indicator measurableSet_Iio, Measure.restrict_restrict measurableSet_Iio,
       Iio_inter_Ioi]
     exact integral_radial_div hG hn y
@@ -152,10 +152,10 @@ private theorem norm_integral_sub_le_of_sphere {ν : Measure E} [IsFiniteMeasure
     (hν : ∀ᵐ x ∂ν, x ∈ sphere (0 : E) 1) (f : E →ᵇ ℝ) {G : E → ℝ} (hG : Continuous G) {ε : ℝ}
     (hGf : ∀ x ∈ sphere (0 : E) 1, ‖G x - f x‖ < ε) :
     ‖∫ x, f x ∂ν - ∫ x, G x ∂ν‖ ≤ ε * ν.real univ := by
-  have hb : ∀ᵐ x ∂ν, ‖G x - f x‖ ≤ ε := hν.mono fun x hx => (hGf x hx).le
-  have hi : Integrable (fun x => G x - f x) ν :=
+  have hb : ∀ᵐ x ∂ν, ‖G x - f x‖ ≤ ε := hν.mono fun x hx ↦ (hGf x hx).le
+  have hi : Integrable (fun x ↦ G x - f x) ν :=
     Integrable.of_bound (hG.sub f.continuous).aestronglyMeasurable ε hb
-  have hG' : (fun x => G x) = fun x => f x + (G x - f x) := by ext x; ring
+  have hG' : (fun x ↦ G x) = fun x ↦ f x + (G x - f x) := by ext x; ring
   rw [hG', integral_add (f.integrable ν) hi, sub_add_cancel_left, norm_neg]
   exact norm_integral_le_of_norm_le_const hb
 
@@ -175,10 +175,10 @@ theorem map_toSphere_volume :
       ).isFiniteMeasure_boundaryMeasure isBounded_ball
     rwa [boundaryMeasure_ball _ one_ne_zero] at this
   have hσ : ∀ᵐ x ∂σ, x ∈ sphere (0 : E) 1 :=
-    (ae_map_iff (by fun_prop) isClosed_sphere.measurableSet).2 (ae_of_all _ fun y => y.2)
+    (ae_map_iff (by fun_prop) isClosed_sphere.measurableSet).2 (ae_of_all _ fun y ↦ y.2)
   have hτ : ∀ᵐ x ∂τ, x ∈ sphere (0 : E) 1 := ae_restrict_mem isClosed_sphere.measurableSet
-  refine ext_of_forall_integral_eq_of_IsFiniteMeasure fun f =>
-    eq_of_forall_dist_le fun ε hε => ?_
+  refine ext_of_forall_integral_eq_of_IsFiniteMeasure fun f ↦
+    eq_of_forall_dist_le fun ε hε ↦ ?_
   set C := σ.real univ + τ.real univ + 1
   have hC : 0 < C := by positivity
   obtain ⟨G, hG, hGf⟩ := exists_contDiff_near_real (isCompact_sphere (0 : E) 1)
@@ -279,9 +279,9 @@ theorem integral_eq_integral_Ioi_integral_sphere [Nontrivial E] (c : E) {f : E �
     ∫ x, f x = ∫ r in Ioi (0 : ℝ), ∫ x in sphere c r, f x ∂μHE[finrank ℝ E - 1] := by
   rw [← integral_add_left_eq_self (μ := volume) f c,
     integral_eq_integral_Ioi_integral_toSphere volume (hf.comp_add_left c)]
-  refine setIntegral_congr_fun measurableSet_Ioi fun r (hr : 0 < r) => ?_
+  refine setIntegral_congr_fun measurableSet_Ioi fun r (hr : 0 < r) ↦ ?_
   rw [setIntegral_sphere_eq_smul _ c hr,
-    integral_toSphere_eq_setIntegral_sphere fun x => f (c + r • x)]
+    integral_toSphere_eq_setIntegral_sphere fun x ↦ f (c + r • x)]
 
 /-- **Polar coordinates for lower integrals**: for measurable `f` and any centre `c`,
 `∫⁻ f = ∫⁻_{(0,∞)} ∫⁻_{sphere c r} f dμHE[n - 1] dr`. -/
@@ -290,10 +290,10 @@ theorem lintegral_eq_lintegral_Ioi_lintegral_sphere [Nontrivial E] (c : E) {f : 
     ∫⁻ x, f x = ∫⁻ r in Ioi (0 : ℝ), ∫⁻ x in sphere c r, f x ∂μHE[finrank ℝ E - 1] := by
   rw [← lintegral_add_left_eq_self (μ := volume) f c,
     lintegral_eq_lintegral_Ioi_lintegral_toSphere volume
-      (by fun_prop : Measurable fun x => f (c + x))]
-  refine setLIntegral_congr_fun measurableSet_Ioi fun r (hr : 0 < r) => ?_
+      (by fun_prop : Measurable fun x ↦ f (c + x))]
+  refine setLIntegral_congr_fun measurableSet_Ioi fun r (hr : 0 < r) ↦ ?_
   rw [setLIntegral_sphere_eq_mul _ c hr,
-    lintegral_toSphere_eq_setLIntegral_sphere fun x => f (c + r • x)]
+    lintegral_toSphere_eq_setLIntegral_sphere fun x ↦ f (c + r • x)]
 
 /-- **Polar coordinates on a ball**: for `f` integrable on `ball c R`,
 `∫_{ball c R} f = ∫_{(0,R)} ∫_{sphere c r} f dμHE[n - 1] dr`. -/
@@ -305,15 +305,15 @@ theorem setIntegral_ball_eq_integral_Ioo_integral_sphere [Nontrivial E] (c : E) 
     integral_eq_integral_Ioi_integral_sphere c (hf.integrable_indicator measurableSet_ball),
     ← Iio_inter_Ioi, ← Measure.restrict_restrict measurableSet_Iio,
     ← integral_indicator measurableSet_Iio]
-  refine setIntegral_congr_fun measurableSet_Ioi fun r (hr : 0 < r) => ?_
+  refine setIntegral_congr_fun measurableSet_Ioi fun r (hr : 0 < r) ↦ ?_
   by_cases hrR : r < R
   · rw [indicator_of_mem (show r ∈ Iio R from hrR)]
-    refine setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx => ?_
+    refine setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx ↦ ?_
     exact indicator_of_mem (mem_ball.2 (by rw [mem_sphere.1 hx]; exact hrR)) f
   · rw [indicator_of_notMem (show r ∉ Iio R from hrR)]
-    refine (setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx => ?_).trans
+    refine (setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx ↦ ?_).trans
       (integral_zero _ _)
-    exact indicator_of_notMem (fun h => hrR (by rw [← mem_sphere.1 hx]; exact mem_ball.1 h)) f
+    exact indicator_of_notMem (fun h ↦ hrR (by rw [← mem_sphere.1 hx]; exact mem_ball.1 h)) f
 
 omit [NormedAddCommGroup F] [NormedSpace ℝ F] in
 /-- **Polar coordinates on a ball for lower integrals**: for measurable `f`,
@@ -326,14 +326,14 @@ theorem setLIntegral_ball_eq_lintegral_Ioo_lintegral_sphere [Nontrivial E] (c : 
     lintegral_eq_lintegral_Ioi_lintegral_sphere c (hf.indicator measurableSet_ball),
     ← Iio_inter_Ioi, ← Measure.restrict_restrict measurableSet_Iio,
     ← lintegral_indicator measurableSet_Iio]
-  refine setLIntegral_congr_fun measurableSet_Ioi fun r (hr : 0 < r) => ?_
+  refine setLIntegral_congr_fun measurableSet_Ioi fun r (hr : 0 < r) ↦ ?_
   by_cases hrR : r < R
   · rw [indicator_of_mem (show r ∈ Iio R from hrR)]
-    refine setLIntegral_congr_fun isClosed_sphere.measurableSet fun x hx => ?_
+    refine setLIntegral_congr_fun isClosed_sphere.measurableSet fun x hx ↦ ?_
     exact indicator_of_mem (mem_ball.2 (by rw [mem_sphere.1 hx]; exact hrR)) f
   · rw [indicator_of_notMem (show r ∉ Iio R from hrR)]
-    refine (setLIntegral_congr_fun isClosed_sphere.measurableSet fun x hx => ?_).trans
+    refine (setLIntegral_congr_fun isClosed_sphere.measurableSet fun x hx ↦ ?_).trans
       (lintegral_zero)
-    exact indicator_of_notMem (fun h => hrR (by rw [← mem_sphere.1 hx]; exact mem_ball.1 h)) f
+    exact indicator_of_notMem (fun h ↦ hrR (by rw [← mem_sphere.1 hx]; exact mem_ball.1 h)) f
 
 end PDEResLib

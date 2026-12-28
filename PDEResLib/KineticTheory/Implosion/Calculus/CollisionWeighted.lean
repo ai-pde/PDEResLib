@@ -49,29 +49,29 @@ open PhaseCalc
 
 /-- A Schwartz function, constant in `X`, is in `SupReg 0`. -/
 theorem supReg_const {φ : Vel 3 → ℝ} (hφ : IsSchwartzFn φ) :
-    SupReg 0 (fun (_ : Vel 3) w => φ w) := by
+    SupReg 0 (fun (_ : Vel 3) w ↦ φ w) := by
   obtain ⟨ψ, rfl⟩ := hφ
   have hψ : ContDiff ℝ ∞ ψ := ψ.smooth ⊤
-  have hS : Sm (fun (_ : Vel 3) w => ψ w) := by
-    show ContDiff ℝ ∞ (fun q : Vel 3 × Vel 3 => ψ q.2)
+  have hS : Sm (fun (_ : Vel 3) w ↦ ψ w) := by
+    show ContDiff ℝ ∞ (fun q : Vel 3 × Vel 3 ↦ ψ q.2)
     exact hψ.comp contDiff_snd
-  refine ⟨hS, fun α β m => ?_⟩
+  refine ⟨hS, fun α β m ↦ ?_⟩
   set n := α.abs + β.abs
   obtain ⟨C₀, hC₀0, hC₀⟩ := ψ.decay 0 n
   obtain ⟨C₁, hC₁0, hC₁⟩ := ψ.decay m n
-  refine ⟨(2 ^ m * (C₀ + C₁)) * C₀, fun X w => ?_⟩
+  refine ⟨(2 ^ m * (C₀ + C₁)) * C₀, fun X w ↦ ?_⟩
   have hJX := bracket_pos X
   -- the rescaled function does not depend on `q₁`
-  have hD : |bracket X ^ α.abs * pdXV α β (fun (_ : Vel 3) w => ψ w) X w| ≤
+  have hD : |bracket X ^ α.abs * pdXV α β (fun (_ : Vel 3) w ↦ ψ w) X w| ≤
       ‖iteratedFDeriv ℝ n ψ w‖ := by
     have h1 := abs_le_sDs hS α β (bracket X) 1 X w
     rw [one_pow, mul_one] at h1
     refine h1.trans ?_
     unfold sDs
-    have e : jt (resc X w (bracket X) 1 fun (_ : Vel 3) w => ψ w) =
-        (fun v => ψ (w + v)) ∘ ContinuousLinearMap.snd ℝ (Vel 3) (Vel 3) := by
+    have e : jt (resc X w (bracket X) 1 fun (_ : Vel 3) w ↦ ψ w) =
+        (fun v ↦ ψ (w + v)) ∘ ContinuousLinearMap.snd ℝ (Vel 3) (Vel 3) := by
       funext q; simp [jt, resc]
-    have hcd : ContDiff ℝ ∞ (fun v => ψ (w + v)) := hψ.comp (contDiff_const.add contDiff_id)
+    have hcd : ContDiff ℝ ∞ (fun v ↦ ψ (w + v)) := hψ.comp (contDiff_const.add contDiff_id)
     rw [e, (ContinuousLinearMap.snd ℝ (Vel 3) (Vel 3)).iteratedFDeriv_comp_right hcd 0
       (i := n) (by exact_mod_cast le_top)]
     refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
@@ -93,14 +93,14 @@ theorem supReg_const {φ : Vel 3 → ℝ} (hφ : IsSchwartzFn φ) :
           ‖iteratedFDeriv ℝ n ψ w‖ := mul_le_mul_of_nonneg_right hJ hN0
       _ = 2 ^ m * (‖iteratedFDeriv ℝ n ψ w‖ + ‖w‖ ^ m * ‖iteratedFDeriv ℝ n ψ w‖) := by ring
       _ ≤ 2 ^ m * (C₀ + C₁) := by gcongr
-  have hsq : (bracket X ^ α.abs * pdXV α β (fun (_ : Vel 3) w => ψ w) X w) ^ 2 ≤
+  have hsq : (bracket X ^ α.abs * pdXV α β (fun (_ : Vel 3) w ↦ ψ w) X w) ^ 2 ≤
       ‖iteratedFDeriv ℝ n ψ w‖ ^ 2 := by
     rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hD 2
   have hw : bracket X ^ ((0 : ℝ) + 2 * (α.abs : ℝ)) = (bracket X ^ α.abs) ^ 2 := by
     rw [zero_add, ← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul hJX.le]; ring_nf
   rw [hw]
-  calc (bracket X ^ α.abs) ^ 2 * bracket w ^ m * pdXV α β (fun (_ : Vel 3) w => ψ w) X w ^ 2
-      = bracket w ^ m * (bracket X ^ α.abs * pdXV α β (fun (_ : Vel 3) w => ψ w) X w) ^ 2 := by ring
+  calc (bracket X ^ α.abs) ^ 2 * bracket w ^ m * pdXV α β (fun (_ : Vel 3) w ↦ ψ w) X w ^ 2
+      = bracket w ^ m * (bracket X ^ α.abs * pdXV α β (fun (_ : Vel 3) w ↦ ψ w) X w) ^ 2 := by ring
     _ ≤ bracket w ^ m * ‖iteratedFDeriv ℝ n ψ w‖ ^ 2 :=
         mul_le_mul_of_nonneg_left hsq (bracket_pow_nonneg _ _)
     _ = (bracket w ^ m * ‖iteratedFDeriv ℝ n ψ w‖) * ‖iteratedFDeriv ℝ n ψ w‖ := by ring
@@ -110,10 +110,10 @@ theorem supReg_const {φ : Vel 3 → ℝ} (hφ : IsSchwartzFn φ) :
 
 theorem refGamma_const_mul_left (Q : CollisionOperator) {a b : Vel 3 → ℝ} (ha : IsSchwartzFn a)
     (hb : IsSchwartzFn b) (c : ℝ) (v : Vel 3) :
-    Q.refGamma (fun w => c * a w) b v = c * Q.refGamma a b v := by
+    Q.refGamma (fun w ↦ c * a w) b v = c * Q.refGamma a b v := by
   have hA := isSchwartzFn_sqrt_mu_mul ha
   have hB := isSchwartzFn_sqrt_mu_mul hb
-  have e : (fun w => √(mu w) * (c * a w)) = c • fun w => √(mu w) * a w := by
+  have e : (fun w ↦ √(mu w) * (c * a w)) = c • fun w ↦ √(mu w) * a w := by
     funext w; simp only [Pi.smul_apply, smul_eq_mul]; ring
   simp only [CollisionOperator.refGamma]
   rw [e, Q.smul_left c hA hB]
@@ -121,18 +121,18 @@ theorem refGamma_const_mul_left (Q : CollisionOperator) {a b : Vel 3 → ℝ} (h
 
 theorem refGamma_const_mul_right (Q : CollisionOperator) {a b : Vel 3 → ℝ} (ha : IsSchwartzFn a)
     (hb : IsSchwartzFn b) (c : ℝ) (v : Vel 3) :
-    Q.refGamma a (fun w => c * b w) v = c * Q.refGamma a b v := by
+    Q.refGamma a (fun w ↦ c * b w) v = c * Q.refGamma a b v := by
   have hA := isSchwartzFn_sqrt_mu_mul ha
   have hB := isSchwartzFn_sqrt_mu_mul hb
-  have e : (fun w => √(mu w) * (c * b w)) = c • fun w => √(mu w) * b w := by
+  have e : (fun w ↦ √(mu w) * (c * b w)) = c • fun w ↦ √(mu w) * b w := by
     funext w; simp only [Pi.smul_apply, smul_eq_mul]; ring
   simp only [CollisionOperator.refGamma]
   rw [e, Q.smul_right c hA hB]
   simp only [Pi.smul_apply, smul_eq_mul]; ring
 
 theorem refLin_eq (Q : CollisionOperator) (h : Vel 3 → ℝ) (v : Vel 3) :
-    Q.refLin h v = Q.refGamma (fun w => √(mu w)) h v + Q.refGamma h (fun w => √(mu w)) v := by
-  have e : (fun w => √(mu w) * √(mu w)) = mu := by
+    Q.refLin h v = Q.refGamma (fun w ↦ √(mu w)) h v + Q.refGamma h (fun w ↦ √(mu w)) v := by
+  have e : (fun w ↦ √(mu w) * √(mu w)) = mu := by
     funext w; exact Real.mul_self_sqrt (maxwellian_pos one_pos (by norm_num) w).le
   simp only [CollisionOperator.refLin, CollisionOperator.refGamma, e]
   ring
@@ -149,16 +149,16 @@ variable (B : Background) (Wt : SpatialWeight) (Q : CollisionOperator)
 theorem nonlinColl_eq_gHat (s : ℝ) {f g : PhaseFn} (hf : ∀ X, IsSchwartzFn (f X))
     (hg : ∀ X, IsSchwartzFn (g X)) (X V : Vel 3) :
     B.nonlinColl Q s f g X V = gHat Q
-      (fun X w => B.Cs s X ^ (Q.γ + 3 - 3 / 2) * f X (B.Ubar X + B.Cs s X • w))
-      (fun X w => B.Cs s X ^ (0 : ℝ) * g X (B.Ubar X + B.Cs s X • w)) X (B.Vring s X V) := by
+      (fun X w ↦ B.Cs s X ^ (Q.γ + 3 - 3 / 2) * f X (B.Ubar X + B.Cs s X • w))
+      (fun X w ↦ B.Cs s X ^ (0 : ℝ) * g X (B.Ubar X + B.Cs s X • w)) X (B.Vring s X V) := by
   have hC := B.Cs_pos s X
   have h := congrFun (B.rescV_nonlinColl Q s X (hf X) (hg X)) (B.Vring s X V)
   have hV : B.Ubar X + B.Cs s X • B.Vring s X V = V :=
     VelScaling.add_smul_toRef hC.ne' V
   simp only [rescV_apply, hV] at h
   rw [h]
-  have ha : IsSchwartzFn (fun w => f X (B.Ubar X + B.Cs s X • w)) := B.isSchwartzFn_rescV s X (hf X)
-  have hb : IsSchwartzFn (fun w => g X (B.Ubar X + B.Cs s X • w)) := B.isSchwartzFn_rescV s X (hg X)
+  have ha : IsSchwartzFn (fun w ↦ f X (B.Ubar X + B.Cs s X • w)) := B.isSchwartzFn_rescV s X (hf X)
+  have hb : IsSchwartzFn (fun w ↦ g X (B.Ubar X + B.Cs s X • w)) := B.isSchwartzFn_rescV s X (hg X)
   have e3 := refGamma_const_mul_left Q ha hb (B.Cs s X ^ (Q.γ + 3 - 3 / 2)) (B.Vring s X V)
   simp only [gHat, Real.rpow_zero, one_mul]
   rw [e3, ← rpow_mul_sqrt_inv_pow_three hC]
@@ -168,12 +168,12 @@ theorem nonlinColl_eq_gHat (s : ℝ) {f g : PhaseFn} (hf : ∀ X, IsSchwartzFn (
 Γ̂(C̄_s^{γ+3} g̊, µ^{1/2})(X, V̊)`. -/
 theorem linColl_eq_gHat (s : ℝ) {g : PhaseFn} (hg : ∀ X, IsSchwartzFn (g X)) (X V : Vel 3) :
     B.linColl Q s g X V =
-      gHat Q (fun _ w => √(mu w)) (fun X w => B.Cs s X ^ (Q.γ + 3) * g X (B.Ubar X + B.Cs s X • w))
+      gHat Q (fun _ w ↦ √(mu w)) (fun X w ↦ B.Cs s X ^ (Q.γ + 3) * g X (B.Ubar X + B.Cs s X • w))
         X (B.Vring s X V) +
-      gHat Q (fun X w => B.Cs s X ^ (Q.γ + 3) * g X (B.Ubar X + B.Cs s X • w))
-        (fun _ w => √(mu w)) X (B.Vring s X V) := by
+      gHat Q (fun X w ↦ B.Cs s X ^ (Q.γ + 3) * g X (B.Ubar X + B.Cs s X • w))
+        (fun _ w ↦ √(mu w)) X (B.Vring s X V) := by
   rw [B.scaledLin_eq Q s hg X V, refLin_eq]
-  have hgX : IsSchwartzFn (fun W => g X (B.Ubar X + B.Cs s X • W)) :=
+  have hgX : IsSchwartzFn (fun W ↦ g X (B.Ubar X + B.Cs s X • W)) :=
     B.isSchwartzFn_rescV s X (hg X)
   simp only [gHat]
   rw [refGamma_const_mul_right Q isSchwartzFn_sqrtMu hgX, refGamma_const_mul_left Q hgX
@@ -185,19 +185,19 @@ include Wt in
 theorem isPhaseRegular_linColl {s : ℝ} (hs : 0 ≤ s) {η : ℝ} {g : PhaseFn}
     (hg : IsPhaseRegular η g) : IsPhaseRegular η (B.linColl Q s g) := by
   have hG := isPhaseRegular_toFrame B Wt hs (Q.γ + 3) hg
-  have h1 : IsPhaseRegular η (gHat Q (fun _ w => √(mu w))
-      (fun X w => B.Cs s X ^ (Q.γ + 3) * g X (B.Ubar X + B.Cs s X • w))) :=
+  have h1 : IsPhaseRegular η (gHat Q (fun _ w ↦ √(mu w))
+      (fun X w ↦ B.Cs s X ^ (Q.γ + 3) * g X (B.Ubar X + B.Cs s X • w))) :=
     isPhaseRegular_gHat Q (supReg_const isSchwartzFn_sqrtMu) hG (by linarith)
   have h2 : IsPhaseRegular η (gHat Q
-      (fun X w => B.Cs s X ^ (Q.γ + 3) * g X (B.Ubar X + B.Cs s X • w))
-      (fun _ w => √(mu w))) :=
+      (fun X w ↦ B.Cs s X ^ (Q.γ + 3) * g X (B.Ubar X + B.Cs s X • w))
+      (fun _ w ↦ √(mu w))) :=
     isPhaseRegular_gHat' Q hG (supReg_const isSchwartzFn_sqrtMu) (by linarith)
   have h := isPhaseRegular_add (isPhaseRegular_ofFrame B Wt hs h1)
     (isPhaseRegular_ofFrame B Wt hs h2)
-  have e : B.linColl Q s g = fun X V => gHat Q (fun _ w => √(mu w))
-      (fun X w => B.Cs s X ^ (Q.γ + 3) * g X (B.Ubar X + B.Cs s X • w)) X (B.Vring s X V) +
-      gHat Q (fun X w => B.Cs s X ^ (Q.γ + 3) * g X (B.Ubar X + B.Cs s X • w))
-        (fun _ w => √(mu w)) X (B.Vring s X V) := by
+  have e : B.linColl Q s g = fun X V ↦ gHat Q (fun _ w ↦ √(mu w))
+      (fun X w ↦ B.Cs s X ^ (Q.γ + 3) * g X (B.Ubar X + B.Cs s X • w)) X (B.Vring s X V) +
+      gHat Q (fun X w ↦ B.Cs s X ^ (Q.γ + 3) * g X (B.Ubar X + B.Cs s X • w))
+        (fun _ w ↦ √(mu w)) X (B.Vring s X V) := by
     funext X V; exact B.linColl_eq_gHat Q s hg.schwartzFn X V
   rw [e]; exact h
 
@@ -211,9 +211,9 @@ theorem isPhaseRegular_nonlinColl {s : ℝ} (hs : 0 ≤ s) {η₁ η₂ η : ℝ
   have hG := supReg_of_regular (isPhaseRegular_toFrame B Wt hs 0 hg)
   have h1 := isPhaseRegular_gHat' Q hF hG (η := η) (by linarith)
   have h := isPhaseRegular_ofFrame B Wt hs h1
-  have e : B.nonlinColl Q s f g = fun X V => gHat Q
-      (fun X w => B.Cs s X ^ (Q.γ + 3 - 3 / 2) * f X (B.Ubar X + B.Cs s X • w))
-      (fun X w => B.Cs s X ^ (0 : ℝ) * g X (B.Ubar X + B.Cs s X • w)) X (B.Vring s X V) := by
+  have e : B.nonlinColl Q s f g = fun X V ↦ gHat Q
+      (fun X w ↦ B.Cs s X ^ (Q.γ + 3 - 3 / 2) * f X (B.Ubar X + B.Cs s X • w))
+      (fun X w ↦ B.Cs s X ^ (0 : ℝ) * g X (B.Ubar X + B.Cs s X • w)) X (B.Vring s X V) := by
     funext X V; exact B.nonlinColl_eq_gHat Q s hf.schwartzFn hg.schwartzFn X V
   rw [e]; exact h
 
@@ -265,14 +265,14 @@ theorem YNormSq_Dab_lt_top_of_regular {s : ℝ} (hs : 0 ≤ s) {η : ℝ} {H : P
   calc ∫⁻ X, ENNReal.ofReal (bracket X ^ η) * ∫⁻ V, ENNReal.ofReal (B.Dab Wt s α β H X V ^ 2)
       = ∫⁻ X, ∫⁻ V, ENNReal.ofReal (bracket X ^ η) *
           ENNReal.ofReal (B.Dab Wt s α β H X V ^ 2) :=
-        lintegral_congr fun X => (lintegral_const_mul' _ _ ENNReal.ofReal_ne_top).symm
+        lintegral_congr fun X ↦ (lintegral_const_mul' _ _ ENNReal.ofReal_ne_top).symm
     _ ≤ ∫⁻ X, ∫⁻ V, ENNReal.ofReal K * ENNReal.ofReal (bracket X ^ (η + 2 * (α.abs : ℝ)) *
           bracket V ^ 0 * pdXV α β H X V ^ 2) :=
-        lintegral_mono fun X => lintegral_mono fun V => hpt X V
+        lintegral_mono fun X ↦ lintegral_mono fun V ↦ hpt X V
     _ = ENNReal.ofReal K * ∫⁻ X, ∫⁻ V, ENNReal.ofReal (bracket X ^ (η + 2 * (α.abs : ℝ)) *
           bracket V ^ 0 * pdXV α β H X V ^ 2) := by
         rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-        exact lintegral_congr fun X => lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+        exact lintegral_congr fun X ↦ lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
     _ < ⊤ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top (hH.2 α β 0)
 
 /-- **Finite `Y_η` norms of `D_{α,β} L_M g`** (`s ≥ 0`, `g ∈ IsPhaseRegular η`). -/

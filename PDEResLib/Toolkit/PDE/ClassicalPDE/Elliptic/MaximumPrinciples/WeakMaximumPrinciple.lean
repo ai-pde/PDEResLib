@@ -55,12 +55,12 @@ theorem sum_mul_nonpos_of_posSemidef {A H : Matrix (Fin n) (Fin n) ℝ}
     simp only [Matrix.sum_apply, Matrix.vecMulVec_apply, dotProduct, Matrix.mulVec,
       star_trivial, Finset.sum_mul, Finset.mul_sum]
     simp_rw [← Finset.sum_comm (γ := Fin m)]
-    refine Finset.sum_congr rfl fun k _ => ?_
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
     rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by
+    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by
       rw [hHsymm.apply]; ring
   rw [key]
-  exact Finset.sum_nonpos fun k _ => hH (v k)
+  exact Finset.sum_nonpos fun k _ ↦ hH (v k)
 
 /-- At a local maximum of a real function on `ℝ` (continuous at the point), the second
 derivative `deriv (deriv g)` is nonpositive. -/
@@ -69,10 +69,10 @@ lemma deriv_deriv_nonpos_of_isLocalMax {g : ℝ → ℝ} (hg : IsLocalMax g 0)
   by_contra h
   push Not at h
   have hmin : IsLocalMin g 0 := isLocalMin_of_deriv_deriv_pos h hg.deriv_eq_zero hc
-  have heq : g =ᶠ[nhds (0 : ℝ)] fun _ => g 0 :=
-    hg.mp (hmin.mono fun s h1 h2 => le_antisymm h2 h1)
+  have heq : g =ᶠ[nhds (0 : ℝ)] fun _ ↦ g 0 :=
+    hg.mp (hmin.mono fun s h1 h2 ↦ le_antisymm h2 h1)
   have hz : deriv (deriv g) 0 = 0 := by
-    have h1 : deriv g =ᶠ[nhds (0 : ℝ)] fun _ => (0 : ℝ) := by
+    have h1 : deriv g =ᶠ[nhds (0 : ℝ)] fun _ ↦ (0 : ℝ) := by
       simpa using heq.deriv
     simpa using h1.deriv_eq
   linarith
@@ -91,31 +91,31 @@ lemma hessian_nsd_at_interior_max {u : EuclideanSpace ℝ (Fin n) → ℝ}
     {x₀ : EuclideanSpace ℝ (Fin n)} (hu : ContDiffAt ℝ 2 u x₀)
     (hmax : IsLocalMax u x₀) (ξ : EuclideanSpace ℝ (Fin n)) :
     iteratedFDeriv ℝ 2 u x₀ ![ξ, ξ] ≤ 0 := by
-  set ℓ : ℝ → EuclideanSpace ℝ (Fin n) := fun s => x₀ + s • ξ with hℓdef
+  set ℓ : ℝ → EuclideanSpace ℝ (Fin n) := fun s ↦ x₀ + s • ξ with hℓdef
   have hℓ0 : ℓ 0 = x₀ := by simp [hℓdef]
-  have hℓd : ∀ s : ℝ, HasDerivAt ℓ ξ s := fun s => by
+  have hℓd : ∀ s : ℝ, HasDerivAt ℓ ξ s := fun s ↦ by
     simpa [hℓdef] using ((hasDerivAt_id s).smul_const ξ).const_add x₀
   have hℓc : Continuous ℓ := continuous_const.add (continuous_id.smul continuous_const)
   have htends : Filter.Tendsto ℓ (nhds 0) (nhds x₀) := by
     rw [← hℓ0]; exact hℓc.continuousAt
-  set g : ℝ → ℝ := fun s => u (ℓ s) with hgdef
+  set g : ℝ → ℝ := fun s ↦ u (ℓ s) with hgdef
   have hg_max : IsLocalMax g 0 := by
     have h1 := htends.eventually hmax
-    exact h1.mono fun s hs => by simpa [hgdef, hℓ0] using hs
+    exact h1.mono fun s hs ↦ by simpa [hgdef, hℓ0] using hs
   have hgc : ContinuousAt g 0 := by
     have := (hℓ0 ▸ hu.continuousAt : ContinuousAt u (ℓ 0)).comp hℓc.continuousAt
     exact this
   have hev : ∀ᶠ y in nhds x₀, ContDiffAt ℝ 2 u y := hu.eventually (by simp)
-  have hderiv_g : deriv g =ᶠ[nhds (0 : ℝ)] fun s => fderiv ℝ u (ℓ s) ξ := by
+  have hderiv_g : deriv g =ᶠ[nhds (0 : ℝ)] fun s ↦ fderiv ℝ u (ℓ s) ξ := by
     filter_upwards [htends.eventually hev] with s hs
     exact ((hs.differentiableAt two_ne_zero).hasFDerivAt.comp_hasDerivAt s (hℓd s)).deriv
   have hcd1 : ContDiffAt ℝ 1 (fderiv ℝ u) x₀ := hu.fderiv_right (by norm_num)
-  have hF : HasDerivAt (fun s => fderiv ℝ u (ℓ s)) (fderiv ℝ (fderiv ℝ u) x₀ ξ) 0 := by
+  have hF : HasDerivAt (fun s ↦ fderiv ℝ u (ℓ s)) (fderiv ℝ (fderiv ℝ u) x₀ ξ) 0 := by
     have h2 := (hcd1.differentiableAt one_ne_zero).hasFDerivAt
     rw [← hℓ0] at h2
     have h3 := h2.comp_hasDerivAt 0 (hℓd 0)
     exact hℓ0 ▸ h3
-  have hFξ : HasDerivAt (fun s => fderiv ℝ u (ℓ s) ξ)
+  have hFξ : HasDerivAt (fun s ↦ fderiv ℝ u (ℓ s) ξ)
       (fderiv ℝ (fderiv ℝ u) x₀ ξ ξ) 0 := by
     simpa using hF.clm_apply (hasDerivAt_const (0 : ℝ) ξ)
   have hkey : deriv (deriv g) 0 = fderiv ℝ (fderiv ℝ u) x₀ ξ ξ := by
@@ -147,10 +147,10 @@ lemma IsUniformlyElliptic.posSemidef {A : EuclideanSpace ℝ (Fin n) → Matrix 
     {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ U) (hsymm : (A x).IsSymm) :
     (A x).PosSemidef := by
   rw [Matrix.posSemidef_iff_dotProduct_mulVec]
-  refine ⟨Matrix.isHermitian_iff_isSymm.mpr hsymm, fun ξ => ?_⟩
+  refine ⟨Matrix.isHermitian_iff_isSymm.mpr hsymm, fun ξ ↦ ?_⟩
   have h1 := hA.2 x hx ξ
   have h2 : (0 : ℝ) ≤ θ * ∑ i, ξ i ^ 2 :=
-    mul_nonneg hA.1.le (Finset.sum_nonneg fun i _ => sq_nonneg _)
+    mul_nonneg hA.1.le (Finset.sum_nonneg fun i _ ↦ sq_nonneg _)
   simpa using h2.trans h1
 
 /-- Uniform ellipticity forces the diagonal entries to be at least `θ`. -/
@@ -165,7 +165,7 @@ lemma IsUniformlyElliptic.le_diag {A : EuclideanSpace ℝ (Fin n) → Matrix (Fi
 derivative evaluated along the corresponding direction. -/
 lemma dotProduct_hessianEntry_mulVec (u : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (ξ : Fin n → ℝ) :
-    ξ ⬝ᵥ (Matrix.of fun i j => hessianEntry u x i j).mulVec ξ
+    ξ ⬝ᵥ (Matrix.of fun i j ↦ hessianEntry u x i j).mulVec ξ
       = fderiv ℝ (fderiv ℝ u) x (∑ i, ξ i • EuclideanSpace.single i 1)
           (∑ j, ξ j • EuclideanSpace.single j 1) := by
   simp only [hessianEntry, iteratedFDeriv_two_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
@@ -173,7 +173,7 @@ lemma dotProduct_hessianEntry_mulVec (u : EuclideanSpace ℝ (Fin n) → ℝ)
     FunLike.coe_sum, FunLike.coe_smul, Finset.sum_apply,
     Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
 
 /-- **Interior maximum forces `Lu ≥ 0`** (for `c ≡ 0`): at an interior local
 maximum of a `C²` function, the first-order term vanishes and the second-order
@@ -185,10 +185,10 @@ lemma ellipticOp_nonneg_at_interior_max
     (hA : IsUniformlyElliptic A U θ) (hAsymm : ∀ x ∈ U, (A x).IsSymm)
     {u : EuclideanSpace ℝ (Fin n) → ℝ} {x₀ : EuclideanSpace ℝ (Fin n)}
     (hx₀ : x₀ ∈ U) (hu : ContDiffAt ℝ 2 u x₀) (hmax : IsLocalMax u x₀) :
-    0 ≤ ellipticOp A b (fun _ => 0) u x₀ := by
-  set H : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun i j => hessianEntry u x₀ i j with hHdef
+    0 ≤ ellipticOp A b (fun _ ↦ 0) u x₀ := by
+  set H : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun i j ↦ hessianEntry u x₀ i j with hHdef
   have hsnd : IsSymmSndFDerivAt ℝ u x₀ := hu.isSymmSndFDerivAt (by simp)
-  have hHsymm : H.IsSymm := Matrix.ext fun i j => by
+  have hHsymm : H.IsSymm := Matrix.ext fun i j ↦ by
     simp only [hHdef, Matrix.transpose_apply, Matrix.of_apply, hessianEntry,
       iteratedFDeriv_two_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
     exact hsnd.eq _ _
@@ -222,7 +222,7 @@ lemma contDiff_expWeight (lam : ℝ) (i0 : Fin n) {m : WithTop ℕ∞} :
 lemma expWeight_hasFDerivAt (lam : ℝ) (i0 : Fin n) (x : EuclideanSpace ℝ (Fin n)) :
     HasFDerivAt (expWeight lam i0)
       ((lam * expWeight lam i0 x) • (EuclideanSpace.proj (𝕜 := ℝ) i0)) x := by
-  have h1 : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin n) => lam * y i0)
+  have h1 : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin n) ↦ lam * y i0)
       (lam • (EuclideanSpace.proj (𝕜 := ℝ) i0)) x := by
     simpa using ((EuclideanSpace.proj (𝕜 := ℝ) i0).hasFDerivAt (x := x)).const_mul lam
   have h2 := (Real.hasDerivAt_exp (lam * x i0)).comp_hasFDerivAt x h1
@@ -244,9 +244,9 @@ lemma hessianEntry_expWeight (lam : ℝ) (i0 : Fin n) (x : EuclideanSpace ℝ (F
       = lam ^ 2 * expWeight lam i0 x
           * (if i0 = i then 1 else 0) * (if i0 = j then 1 else 0) := by
   have hf : fderiv ℝ (expWeight lam i0)
-      = fun y => (lam * expWeight lam i0 y) • (EuclideanSpace.proj (𝕜 := ℝ) i0) :=
-    funext fun y => fderiv_expWeight lam i0 y
-  have hs : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin n) => lam * expWeight lam i0 y)
+      = fun y ↦ (lam * expWeight lam i0 y) • (EuclideanSpace.proj (𝕜 := ℝ) i0) :=
+    funext fun y ↦ fderiv_expWeight lam i0 y
+  have hs : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin n) ↦ lam * expWeight lam i0 y)
       ((lam * (lam * expWeight lam i0 x)) • (EuclideanSpace.proj (𝕜 := ℝ) i0)) x := by
     simpa [smul_smul] using (expWeight_hasFDerivAt lam i0 x).const_mul lam
   have h2 := hs.smul_const (EuclideanSpace.proj (𝕜 := ℝ) i0)
@@ -263,18 +263,18 @@ lemma ellipticOp_add_mul {A : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin
     {u w : EuclideanSpace ℝ (Fin n) → ℝ}
     {x : EuclideanSpace ℝ (Fin n)} (hu : ContDiffAt ℝ 2 u x) (hw : ContDiffAt ℝ 2 w x)
     (ε : ℝ) :
-    ellipticOp A b c (fun y => u y + ε * w y) x
+    ellipticOp A b c (fun y ↦ u y + ε * w y) x
       = ellipticOp A b c u x + ε * ellipticOp A b c w x := by
-  have hfun : (fun y => u y + ε * w y) = u + ε • w := by
+  have hfun : (fun y ↦ u y + ε * w y) = u + ε • w := by
     funext y; simp [smul_eq_mul]
-  have hess : ∀ i j : Fin n, hessianEntry (fun y => u y + ε * w y) x i j
+  have hess : ∀ i j : Fin n, hessianEntry (fun y ↦ u y + ε * w y) x i j
       = hessianEntry u x i j + ε * hessianEntry w x i j := by
     intro i j
     rw [hessianEntry, hfun,
       iteratedFDeriv_add_apply (g := ε • w) hu (hw.const_smul ε),
       iteratedFDeriv_const_smul_apply hw]
     simp [hessianEntry]
-  have hd : ∀ i : Fin n, fderiv ℝ (fun y => u y + ε * w y) x (EuclideanSpace.single i 1)
+  have hd : ∀ i : Fin n, fderiv ℝ (fun y ↦ u y + ε * w y) x (EuclideanSpace.single i 1)
       = fderiv ℝ u x (EuclideanSpace.single i 1)
         + ε * fderiv ℝ w x (EuclideanSpace.single i 1) := by
     intro i
@@ -287,14 +287,14 @@ lemma ellipticOp_add_mul {A : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin
         + ε * ∑ i, ∑ j, A x i j * hessianEntry w x i j := by
     simp only [mul_add, Finset.sum_add_distrib, Finset.mul_sum]
     congr 1
-    exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
   have hbt : ∑ i, b x i * (fderiv ℝ u x (EuclideanSpace.single i 1)
         + ε * fderiv ℝ w x (EuclideanSpace.single i 1))
       = (∑ i, b x i * fderiv ℝ u x (EuclideanSpace.single i 1))
         + ε * ∑ i, b x i * fderiv ℝ w x (EuclideanSpace.single i 1) := by
     simp only [mul_add, Finset.sum_add_distrib, Finset.mul_sum]
     congr 1
-    exact Finset.sum_congr rfl fun i _ => by ring
+    exact Finset.sum_congr rfl fun i _ ↦ by ring
   simp only [ellipticOp]
   simp only [hess, hd, htr, hbt]
   ring
@@ -307,7 +307,7 @@ lemma ellipticOp_expWeight_neg {A : EuclideanSpace ℝ (Fin n) → Matrix (Fin n
     (hA : IsUniformlyElliptic A U θ) {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ U)
     (hb : ∀ i, |b x i| ≤ M) (i0 : Fin n) {lam : ℝ} (hlam : 0 < lam)
     (hθlam : M < θ * lam) :
-    ellipticOp A b (fun _ => 0) (expWeight lam i0) x < 0 := by
+    ellipticOp A b (fun _ ↦ 0) (expWeight lam i0) x < 0 := by
   classical
   have htrace : ∑ i, ∑ j, A x i j * hessianEntry (expWeight lam i0) x i j
       = A x i0 i0 * (lam ^ 2 * expWeight lam i0 x) := by
@@ -342,7 +342,7 @@ lemma exists_frontier_isMaxOn_of_ellipticOp_neg
     (hA : IsUniformlyElliptic A U θ) (hAsymm : ∀ x ∈ U, (A x).IsSymm)
     {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv_cont : ContinuousOn v (closure U))
     (hv_smooth : ∀ x ∈ U, ContDiffAt ℝ 2 v x)
-    (hstrict : ∀ x ∈ U, ellipticOp A b (fun _ => 0) v x < 0) :
+    (hstrict : ∀ x ∈ U, ellipticOp A b (fun _ ↦ 0) v x < 0) :
     ∃ x ∈ frontier U, IsMaxOn v (closure U) x := by
   have hcomp : IsCompact (closure U) := hUbdd.isCompact_closure
   obtain ⟨x₀, hx₀mem, hx₀max⟩ := hcomp.exists_isMaxOn hUne.closure hv_cont
@@ -367,7 +367,7 @@ theorem weak_max_principle_c_zero (hn : 0 < n)
     (hb : ∀ x ∈ U, ∀ i, |b x i| ≤ M)
     {u : EuclideanSpace ℝ (Fin n) → ℝ} (hu_cont : ContinuousOn u (closure U))
     (hu_smooth : ∀ x ∈ U, ContDiffAt ℝ 2 u x)
-    (hsub : ∀ x ∈ U, ellipticOp A b (fun _ => 0) u x ≤ 0) :
+    (hsub : ∀ x ∈ U, ellipticOp A b (fun _ ↦ 0) u x ≤ 0) :
     ∃ x ∈ frontier U, ∀ y ∈ closure U, u y ≤ u x := by
   classical
   have hθ : 0 < θ := hA.1
@@ -379,18 +379,18 @@ theorem weak_max_principle_c_zero (hn : 0 < n)
     have := le_abs_self M
     linarith
   set w : EuclideanSpace ℝ (Fin n) → ℝ := expWeight lam i0 with hwdef
-  have hw_smooth : ∀ x, ContDiffAt ℝ 2 w x := fun x => (contDiff_expWeight lam i0).contDiffAt
+  have hw_smooth : ∀ x, ContDiffAt ℝ 2 w x := fun x ↦ (contDiff_expWeight lam i0).contDiffAt
   have hw_cont : Continuous w := (contDiff_expWeight (m := 2) lam i0).continuous
   have hw_pos : ∀ x, 0 < w x := expWeight_pos lam i0
-  have hLw : ∀ x ∈ U, ellipticOp A b (fun _ => 0) w x < 0 := fun x hx =>
+  have hLw : ∀ x ∈ U, ellipticOp A b (fun _ ↦ 0) w x < 0 := fun x hx ↦
     ellipticOp_expWeight_neg hA hx (hb x hx) i0 hlam hθlam
   -- the strict subsolutions `u + ε w`
   have hstrict : ∀ ε : ℝ, 0 < ε → ∃ x ∈ frontier U,
-      IsMaxOn (fun y => u y + ε * w y) (closure U) x := by
+      IsMaxOn (fun y ↦ u y + ε * w y) (closure U) x := by
     intro ε hε
     refine exists_frontier_isMaxOn_of_ellipticOp_neg (b := b) hUopen hUbdd hUne hA hAsymm
-      (hu_cont.add ((hw_cont.continuousOn).const_smul ε)) (fun x hx =>
-        (hu_smooth x hx).add ((hw_smooth x).const_smul ε)) (fun x hx => ?_)
+      (hu_cont.add ((hw_cont.continuousOn).const_smul ε)) (fun x hx ↦
+        (hu_smooth x hx).add ((hw_smooth x).const_smul ε)) (fun x hx ↦ ?_)
     rw [ellipticOp_add_mul (hu_smooth x hx) (hw_smooth x) ε]
     have h1 := hsub x hx
     have h2 := hLw x hx
@@ -408,7 +408,7 @@ theorem weak_max_principle_c_zero (hn : 0 < n)
   obtain ⟨z, -, hz_max⟩ := hcomp.exists_isMaxOn hUne.closure hw_cont.continuousOn
   set C : ℝ := w z with hCdef
   have hC_pos : 0 < C := hw_pos z
-  have hC_bound : ∀ y ∈ closure U, w y ≤ C := fun y hy => hz_max hy
+  have hC_bound : ∀ y ∈ closure U, w y ≤ C := fun y hy ↦ hz_max hy
   -- the ε-uniform estimate
   have hkey : ∀ y ∈ closure U, ∀ ε : ℝ, 0 < ε → u y ≤ u xs + ε * C := by
     intro y hy ε hε
@@ -418,7 +418,7 @@ theorem weak_max_principle_c_zero (hn : 0 < n)
     have h3 : u xε ≤ u xs := hxs_max hxε_mem
     have h4 : w xε ≤ C := hC_bound xε (frontier_subset_closure (s := U) hxε_mem)
     nlinarith
-  refine ⟨xs, hxs_mem, fun y hy => ?_⟩
+  refine ⟨xs, hxs_mem, fun y hy ↦ ?_⟩
   by_contra hcon
   push Not at hcon
   set ε : ℝ := (u y - u xs) / (2 * C) with hεdef
@@ -463,7 +463,7 @@ theorem weak_max_principle_c_nonneg (hn : 0 < n)
   refine ⟨xs, hxs_mem, ?_⟩
   -- the positivity set `V`
   set V : Set (EuclideanSpace ℝ (Fin n)) := {x ∈ U | 0 < u x} with hVdef
-  have hVsub : V ⊆ U := fun x hx => hx.1
+  have hVsub : V ⊆ U := fun x hx ↦ hx.1
   have hVopen : IsOpen V := by
     rw [isOpen_iff_mem_nhds]
     intro x hx
@@ -472,8 +472,8 @@ theorem weak_max_principle_c_nonneg (hn : 0 < n)
     filter_upwards [hUopen.mem_nhds hx.1, h1] with y hy1 hy2
     exact ⟨hy1, hy2⟩
   -- points of `U` outside `V` satisfy `u ≤ 0`; boundary points are dominated by `xs`
-  have hUV : ∀ y ∈ U, y ∉ V → u y ≤ 0 := fun y hyU hyV =>
-    le_of_not_gt fun h => hyV ⟨hyU, h⟩
+  have hUV : ∀ y ∈ U, y ∉ V → u y ≤ 0 := fun y hyU hyV ↦
+    le_of_not_gt fun h ↦ hyV ⟨hyU, h⟩
   have hclosureU : ∀ y ∈ closure U, y ∈ U ∨ y ∈ frontier U := by
     intro y hy
     rcases (closure_eq_self_union_frontier U ▸ hy : y ∈ U ∪ frontier U) with h | h
@@ -481,17 +481,17 @@ theorem weak_max_principle_c_nonneg (hn : 0 < n)
     · exact Or.inr h
   by_cases hVne : V.Nonempty
   · -- apply the `c ≡ 0` principle on `V`
-    have hAV : IsUniformlyElliptic A V θ := ⟨hA.1, fun x hx => hA.2 x (hVsub hx)⟩
-    have hAsymmV : ∀ x ∈ V, (A x).IsSymm := fun x hx => hAsymm x (hVsub hx)
-    have hbV : ∀ x ∈ V, ∀ i, |b x i| ≤ M := fun x hx => hb x (hVsub hx)
+    have hAV : IsUniformlyElliptic A V θ := ⟨hA.1, fun x hx ↦ hA.2 x (hVsub hx)⟩
+    have hAsymmV : ∀ x ∈ V, (A x).IsSymm := fun x hx ↦ hAsymm x (hVsub hx)
+    have hbV : ∀ x ∈ V, ∀ i, |b x i| ≤ M := fun x hx ↦ hb x (hVsub hx)
     have hu_contV : ContinuousOn u (closure V) := hu_cont.mono (closure_mono hVsub)
-    have hu_smoothV : ∀ x ∈ V, ContDiffAt ℝ 2 u x := fun x hx => hu_smooth x (hVsub hx)
-    have hsubV : ∀ x ∈ V, ellipticOp A b (fun _ => 0) u x ≤ 0 := by
+    have hu_smoothV : ∀ x ∈ V, ContDiffAt ℝ 2 u x := fun x hx ↦ hu_smooth x (hVsub hx)
+    have hsubV : ∀ x ∈ V, ellipticOp A b (fun _ ↦ 0) u x ≤ 0 := by
       intro x hx
       have h1 := hsub x (hVsub hx)
       have h2 : 0 ≤ c x * u x := mul_nonneg (hc x (hVsub hx)) hx.2.le
       have h3 : ellipticOp A b c u x
-          = ellipticOp A b (fun _ => 0) u x + c x * u x := by
+          = ellipticOp A b (fun _ ↦ 0) u x + c x * u x := by
         simp [ellipticOp]
       linarith [h3 ▸ h1]
     obtain ⟨xv, hxv_mem, hxv_max⟩ := weak_max_principle_c_zero hn hVopen
@@ -500,7 +500,7 @@ theorem weak_max_principle_c_nonneg (hn : 0 < n)
     have hxv_bound : u xv ≤ max (u xs) 0 := by
       by_cases hxvU : xv ∈ U
       · -- interior boundary point of `V`: `u xv = 0`
-        have hxvV : xv ∉ V := fun h =>
+        have hxvV : xv ∉ V := fun h ↦
           (hVopen.frontier_eq ▸ hxv_mem : xv ∈ closure V \ V).2 h
         exact le_max_of_le_right (hUV xv hxvU hxvV)
       · -- genuine boundary point of `U`
@@ -513,7 +513,7 @@ theorem weak_max_principle_c_nonneg (hn : 0 < n)
     by_cases hyV : y ∈ closure V
     · exact (hxv_max y hyV).trans hxv_bound
     · rcases hclosureU y hy with hyU | hyF
-      · exact le_max_of_le_right (hUV y hyU fun h => hyV (subset_closure h))
+      · exact le_max_of_le_right (hUV y hyU fun h ↦ hyV (subset_closure h))
       · exact le_max_of_le_left (hxs_max hyF)
   · -- `V` empty: `u ≤ 0` throughout `U`
     rw [Set.not_nonempty_iff_eq_empty] at hVne
@@ -548,9 +548,9 @@ theorem dirichlet_uniqueness (hn : 0 < n)
       (∀ x ∈ frontier U, v₁ x = v₂ x) →
       ∀ y ∈ closure U, v₁ y ≤ v₂ y := by
     intro v₁ v₂ hv1c hv1s hv1sol hv2c hv2s hv2sol hvb y hy
-    set d : EuclideanSpace ℝ (Fin n) → ℝ := fun z => v₁ z + (-1) * v₂ z with hddef
+    set d : EuclideanSpace ℝ (Fin n) → ℝ := fun z ↦ v₁ z + (-1) * v₂ z with hddef
     have hd_cont : ContinuousOn d (closure U) := hv1c.add ((continuousOn_const).mul hv2c)
-    have hd_smooth : ∀ x ∈ U, ContDiffAt ℝ 2 d x := fun x hx =>
+    have hd_smooth : ∀ x ∈ U, ContDiffAt ℝ 2 d x := fun x hx ↦
       (hv1s x hx).add (contDiffAt_const.mul (hv2s x hx))
     have hd_sub : ∀ x ∈ U, ellipticOp A b c d x ≤ 0 := by
       intro x hx
@@ -567,6 +567,6 @@ theorem dirichlet_uniqueness (hn : 0 < n)
   exact le_antisymm
     (key u₁ u₂ h1_cont h1_smooth h1_sol h2_cont h2_smooth h2_sol hbdry y hy)
     (key u₂ u₁ h2_cont h2_smooth h2_sol h1_cont h1_smooth h1_sol
-      (fun x hx => (hbdry x hx).symm) y hy)
+      (fun x hx ↦ (hbdry x hx).symm) y hy)
 
 end Elliptic

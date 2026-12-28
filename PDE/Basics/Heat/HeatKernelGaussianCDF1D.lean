@@ -33,12 +33,12 @@ namespace Heat
 noncomputable def gaussCDF (s : ℝ) : ℝ :=
   (1 / Real.sqrt Real.pi) * ∫ r in Iic s, Real.exp (-r ^ 2)
 
-lemma integrable_exp_neg_sq_real : Integrable (fun r : ℝ => Real.exp (-r ^ 2)) := by
+lemma integrable_exp_neg_sq_real : Integrable (fun r : ℝ ↦ Real.exp (-r ^ 2)) := by
   have h := integrable_exp_neg_mul_sq (b := (1 : ℝ)) one_pos
   simpa using h
 
 lemma integrableOn_exp_neg_sq_real (s : Set ℝ) :
-    IntegrableOn (fun r : ℝ => Real.exp (-r ^ 2)) s :=
+    IntegrableOn (fun r : ℝ ↦ Real.exp (-r ^ 2)) s :=
   integrable_exp_neg_sq_real.integrableOn
 
 lemma integral_exp_neg_sq_real : ∫ r : ℝ, Real.exp (-r ^ 2) = Real.sqrt Real.pi := by
@@ -49,7 +49,7 @@ lemma integral_exp_neg_sq_real : ∫ r : ℝ, Real.exp (-r ^ 2) = Real.sqrt Real
 lemma gaussCDF_eq_Ioi (s : ℝ) :
     gaussCDF s = (1 / Real.sqrt Real.pi) * ∫ r in Ioi (-s), Real.exp (-r ^ 2) := by
   unfold gaussCDF
-  have h := integral_comp_neg_Iic s (fun r : ℝ => Real.exp (-r ^ 2))
+  have h := integral_comp_neg_Iic s (fun r : ℝ ↦ Real.exp (-r ^ 2))
   simp only [neg_sq] at h
   rw [h]
 
@@ -72,7 +72,7 @@ lemma gaussCDF_zero : gaussCDF 0 = 1 / 2 := by
 
 lemma gaussCDF_nonneg (s : ℝ) : 0 ≤ gaussCDF s :=
   mul_nonneg (by positivity)
-    (setIntegral_nonneg measurableSet_Iic fun r _ => (Real.exp_pos _).le)
+    (setIntegral_nonneg measurableSet_Iic fun r _ ↦ (Real.exp_pos _).le)
 
 lemma gaussCDF_le_one (s : ℝ) : gaussCDF s ≤ 1 := by
   have h := gaussCDF_add_gaussCDF_neg s
@@ -84,8 +84,8 @@ lemma monotone_gaussCDF : Monotone gaussCDF := by
   unfold gaussCDF
   apply mul_le_mul_of_nonneg_left _ (by positivity)
   exact setIntegral_mono_set (integrableOn_exp_neg_sq_real _)
-    (Eventually.of_forall fun r => (Real.exp_pos _).le)
-    (Eventually.of_forall fun r hr => Iic_subset_Iic.mpr hab hr)
+    (Eventually.of_forall fun r ↦ (Real.exp_pos _).le)
+    (Eventually.of_forall fun r hr ↦ Iic_subset_Iic.mpr hab hr)
 
 lemma gaussCDF_eq_add_intervalIntegral (s : ℝ) :
     gaussCDF s = gaussCDF 0 + (1 / Real.sqrt Real.pi) * ∫ r in (0 : ℝ)..s, Real.exp (-r ^ 2) := by
@@ -96,13 +96,13 @@ lemma gaussCDF_eq_add_intervalIntegral (s : ℝ) :
 /-- `Φ₀'(s) = π^{-1/2} e^{-s²}`. -/
 lemma hasDerivAt_gaussCDF (s : ℝ) :
     HasDerivAt gaussCDF ((1 / Real.sqrt Real.pi) * Real.exp (-s ^ 2)) s := by
-  have hfun : gaussCDF = fun s => gaussCDF 0 +
+  have hfun : gaussCDF = fun s ↦ gaussCDF 0 +
       (1 / Real.sqrt Real.pi) * ∫ r in (0 : ℝ)..s, Real.exp (-r ^ 2) :=
     funext gaussCDF_eq_add_intervalIntegral
-  have hcont : Continuous (fun r : ℝ => Real.exp (-r ^ 2)) := by fun_prop
-  have h1 : HasDerivAt (fun u : ℝ => ∫ r in (0 : ℝ)..u, Real.exp (-r ^ 2)) (Real.exp (-s ^ 2)) s :=
+  have hcont : Continuous (fun r : ℝ ↦ Real.exp (-r ^ 2)) := by fun_prop
+  have h1 : HasDerivAt (fun u : ℝ ↦ ∫ r in (0 : ℝ)..u, Real.exp (-r ^ 2)) (Real.exp (-s ^ 2)) s :=
     (hcont.integral_hasStrictDerivAt 0 s).hasDerivAt
-  have h2 : HasDerivAt (fun u : ℝ => gaussCDF 0 +
+  have h2 : HasDerivAt (fun u : ℝ ↦ gaussCDF 0 +
       (1 / Real.sqrt Real.pi) * ∫ r in (0 : ℝ)..u, Real.exp (-r ^ 2))
       ((1 / Real.sqrt Real.pi) * Real.exp (-s ^ 2)) s :=
     (h1.const_mul (1 / Real.sqrt Real.pi)).const_add (gaussCDF 0)
@@ -110,20 +110,20 @@ lemma hasDerivAt_gaussCDF (s : ℝ) :
   exact h2
 
 lemma continuous_gaussCDF : Continuous gaussCDF :=
-  continuous_iff_continuousAt.mpr fun s => (hasDerivAt_gaussCDF s).continuousAt
+  continuous_iff_continuousAt.mpr fun s ↦ (hasDerivAt_gaussCDF s).continuousAt
 
 lemma differentiable_gaussCDF : Differentiable ℝ gaussCDF :=
-  fun s => (hasDerivAt_gaussCDF s).differentiableAt
+  fun s ↦ (hasDerivAt_gaussCDF s).differentiableAt
 
 lemma deriv_gaussCDF (s : ℝ) : deriv gaussCDF s = (1 / Real.sqrt Real.pi) * Real.exp (-s ^ 2) :=
   (hasDerivAt_gaussCDF s).deriv
 
 /-- `Φ₀(s) → 1` as `s → +∞`. -/
 lemma tendsto_gaussCDF_atTop : Tendsto gaussCDF atTop (𝓝 1) := by
-  have hfun : gaussCDF = fun s => gaussCDF 0 +
+  have hfun : gaussCDF = fun s ↦ gaussCDF 0 +
       (1 / Real.sqrt Real.pi) * ∫ r in (0 : ℝ)..s, Real.exp (-r ^ 2) :=
     funext gaussCDF_eq_add_intervalIntegral
-  have h1 : Tendsto (fun s : ℝ => ∫ r in (0 : ℝ)..s, Real.exp (-r ^ 2)) atTop
+  have h1 : Tendsto (fun s : ℝ ↦ ∫ r in (0 : ℝ)..s, Real.exp (-r ^ 2)) atTop
       (𝓝 (∫ r in Ioi (0 : ℝ), Real.exp (-r ^ 2))) :=
     intervalIntegral_tendsto_integral_Ioi 0 (integrableOn_exp_neg_sq_real _) tendsto_id
   have h2 : gaussCDF 0 + (1 / Real.sqrt Real.pi) * ∫ r in Ioi (0 : ℝ), Real.exp (-r ^ 2) = 1 := by
@@ -132,7 +132,7 @@ lemma tendsto_gaussCDF_atTop : Tendsto gaussCDF atTop (𝓝 1) := by
     have h' : gaussCDF 0 = (1 / Real.sqrt Real.pi) * ∫ r in Ioi (0 : ℝ), Real.exp (-r ^ 2) := by
       rw [gaussCDF_eq_Ioi 0, neg_zero]
     linarith
-  have h3 : Tendsto (fun s : ℝ => gaussCDF 0 +
+  have h3 : Tendsto (fun s : ℝ ↦ gaussCDF 0 +
       (1 / Real.sqrt Real.pi) * ∫ r in (0 : ℝ)..s, Real.exp (-r ^ 2)) atTop
       (𝓝 (gaussCDF 0 + (1 / Real.sqrt Real.pi) * ∫ r in Ioi (0 : ℝ), Real.exp (-r ^ 2))) :=
     (h1.const_mul (1 / Real.sqrt Real.pi)).const_add (gaussCDF 0)
@@ -142,10 +142,10 @@ lemma tendsto_gaussCDF_atTop : Tendsto gaussCDF atTop (𝓝 1) := by
 
 /-- `Φ₀(s) → 0` as `s → -∞`. -/
 lemma tendsto_gaussCDF_atBot : Tendsto gaussCDF atBot (𝓝 0) := by
-  have h : Tendsto (fun s : ℝ => 1 - gaussCDF (-s)) atBot (𝓝 (1 - 1)) :=
+  have h : Tendsto (fun s : ℝ ↦ 1 - gaussCDF (-s)) atBot (𝓝 (1 - 1)) :=
     (tendsto_gaussCDF_atTop.comp tendsto_neg_atBot_atTop).const_sub 1
   rw [sub_self] at h
-  refine h.congr fun s => ?_
+  refine h.congr fun s ↦ ?_
   rw [gaussCDF_neg]; ring
 
 /-! ### Half-line masses of the heat kernel -/
@@ -185,7 +185,7 @@ theorem setIntegral_heatKernel_Ioi (hα : 0 < α) (ht : 0 < t) (x a : ℝ) :
   have step1 : ∫ y in Ioi a, heatKernel α (x - y) t = ∫ z in Iio (x - a), heatKernel α z t := by
     rw [← integral_indicator measurableSet_Ioi, ← integral_indicator measurableSet_Iio]
     have h := MeasureTheory.integral_sub_left_eq_self
-      (fun z => Set.indicator (Iio (x - a)) (fun z => heatKernel α z t) z) volume x
+      (fun z ↦ Set.indicator (Iio (x - a)) (fun z ↦ heatKernel α z t) z) volume x
     rw [← h]
     congr 1; ext y
     by_cases hy : a < y
@@ -199,7 +199,7 @@ theorem setIntegral_heatKernel_Ioi (hα : 0 < α) (ht : 0 < t) (x a : ℝ) :
   have step2 : ∫ z in Iio (x - a), heatKernel α z t =
       ∫ z in Ioi (-(x - a)), heatKernel α z t := by
     rw [← integral_Iic_eq_integral_Iio]
-    have h := integral_comp_neg_Iic (x - a) (fun z => heatKernel α z t)
+    have h := integral_comp_neg_Iic (x - a) (fun z ↦ heatKernel α z t)
     rw [← h]
     congr 1; ext z
     exact (heatKernel_even z).symm
@@ -208,10 +208,10 @@ theorem setIntegral_heatKernel_Ioi (hα : 0 < α) (ht : 0 < t) (x a : ℝ) :
       (1 / Real.sqrt Real.pi) * ∫ r in Ioi (-((x - a) / c)), Real.exp (-r ^ 2) := by
     have hK : ∀ z, heatKernel α z t =
         (1 / Real.sqrt Real.pi) * c⁻¹ * Real.exp (-(c⁻¹ * z) ^ 2) :=
-      fun z => heatKernel_eq_scaled_gaussian hα ht z
+      fun z ↦ heatKernel_eq_scaled_gaussian hα ht z
     simp_rw [hK]
     rw [integral_const_mul]
-    have h := integral_comp_mul_left_Ioi (fun r : ℝ => Real.exp (-r ^ 2)) (-(x - a))
+    have h := integral_comp_mul_left_Ioi (fun r : ℝ ↦ Real.exp (-r ^ 2)) (-(x - a))
       (inv_pos.mpr hc_pos)
     rw [h, smul_eq_mul, inv_inv]
     rw [show c⁻¹ * -(x - a) = -((x - a) / c) by field_simp]
@@ -226,7 +226,7 @@ theorem setIntegral_heatKernel_Ici (hα : 0 < α) (ht : 0 < t) (x a : ℝ) :
 /-- `∫_{y < a} K_α(x - y, t) dy = Φ₀((a - x)/(2√(αt)))`. -/
 theorem setIntegral_heatKernel_Iio (hα : 0 < α) (ht : 0 < t) (x a : ℝ) :
     ∫ y in Iio a, heatKernel α (x - y) t = gaussCDF ((a - x) / (2 * Real.sqrt (α * t))) := by
-  have hint : Integrable (fun y => heatKernel α (x - y) t) := integrable_heatKernel_slice hα ht x
+  have hint : Integrable (fun y ↦ heatKernel α (x - y) t) := integrable_heatKernel_slice hα ht x
   have hsplit := intervalIntegral.integral_Iio_add_Ici (μ := volume) (b := a) hint.integrableOn hint.integrableOn
   rw [heatKernel_mass_one_x_sub_y_even x hα ht, setIntegral_heatKernel_Ici hα ht x a] at hsplit
   rw [show (a - x) / (2 * Real.sqrt (α * t)) = -((x - a) / (2 * Real.sqrt (α * t))) by ring,
@@ -240,11 +240,11 @@ theorem setIntegral_heatKernel_Iic (hα : 0 < α) (ht : 0 < t) (x a : ℝ) :
 
 /-- The heat-kernel solution with step data `𝟙_{y < 0}` is `Φ₀(-x/(2√(αt)))`. -/
 theorem heatConvolutionHK_indicator_Iio (hα : 0 < α) (ht : 0 < t) (x : ℝ) :
-    heatConvolutionHK α (Set.indicator (Iio 0) fun _ => (1 : ℝ)) x t =
+    heatConvolutionHK α (Set.indicator (Iio 0) fun _ ↦ (1 : ℝ)) x t =
       gaussCDF (-x / (2 * Real.sqrt (α * t))) := by
   unfold heatConvolutionHK
-  have h : (fun y => heatKernel α (x - y) t * Set.indicator (Iio 0) (fun _ => (1 : ℝ)) y) =
-      Set.indicator (Iio 0) (fun y => heatKernel α (x - y) t) := by
+  have h : (fun y ↦ heatKernel α (x - y) t * Set.indicator (Iio 0) (fun _ ↦ (1 : ℝ)) y) =
+      Set.indicator (Iio 0) (fun y ↦ heatKernel α (x - y) t) := by
     ext y
     by_cases hy : y ∈ Iio (0 : ℝ)
     · rw [Set.indicator_of_mem hy, Set.indicator_of_mem hy, mul_one]
@@ -254,13 +254,13 @@ theorem heatConvolutionHK_indicator_Iio (hα : 0 < α) (ht : 0 < t) (x : ℝ) :
 /-- For fixed `x`, the heat-kernel solution with step data `𝟙_{y<0}` tends to `1/2` as
 `t → ∞`. -/
 theorem tendsto_heatConvolutionHK_indicator_Iio_atTop (hα : 0 < α) (x : ℝ) :
-    Tendsto (fun t => heatConvolutionHK α (Set.indicator (Iio 0) fun _ => (1 : ℝ)) x t)
+    Tendsto (fun t ↦ heatConvolutionHK α (Set.indicator (Iio 0) fun _ ↦ (1 : ℝ)) x t)
       atTop (𝓝 (1 / 2)) := by
-  have h1 : Tendsto (fun t : ℝ => -x / (2 * Real.sqrt (α * t))) atTop (𝓝 0) := by
-    have h2 : Tendsto (fun t : ℝ => 2 * Real.sqrt (α * t)) atTop atTop :=
+  have h1 : Tendsto (fun t : ℝ ↦ -x / (2 * Real.sqrt (α * t))) atTop (𝓝 0) := by
+    have h2 : Tendsto (fun t : ℝ ↦ 2 * Real.sqrt (α * t)) atTop atTop :=
       (Real.tendsto_sqrt_atTop.comp (tendsto_id.const_mul_atTop hα)).const_mul_atTop two_pos
     exact tendsto_const_nhds.div_atTop h2
-  have h3 : Tendsto (fun t : ℝ => gaussCDF (-x / (2 * Real.sqrt (α * t)))) atTop
+  have h3 : Tendsto (fun t : ℝ ↦ gaussCDF (-x / (2 * Real.sqrt (α * t)))) atTop
       (𝓝 (gaussCDF 0)) :=
     (continuous_gaussCDF.tendsto 0).comp h1
   rw [gaussCDF_zero] at h3
@@ -276,7 +276,7 @@ open scoped ContDiff in
 lemma contDiff_infty_gaussCDF : ContDiff ℝ ∞ gaussCDF := by
   rw [contDiff_infty_iff_deriv]
   refine ⟨differentiable_gaussCDF, ?_⟩
-  have h : deriv gaussCDF = fun s => (1 / Real.sqrt Real.pi) * Real.exp (-s ^ 2) :=
+  have h : deriv gaussCDF = fun s ↦ (1 / Real.sqrt Real.pi) * Real.exp (-s ^ 2) :=
     funext deriv_gaussCDF
   rw [h]; fun_prop
 
@@ -287,10 +287,10 @@ lemma contDiff_gaussCDF (n : ℕ) : ContDiff ℝ n gaussCDF :=
 lemma abs_gaussCDF_sub_le (a b : ℝ) :
     |gaussCDF a - gaussCDF b| ≤ (1 / Real.sqrt Real.pi) * |a - b| := by
   have h := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (f := gaussCDF)
-    (f' := fun s => (1 / Real.sqrt Real.pi) * Real.exp (-s ^ 2)) (s := univ)
+    (f' := fun s ↦ (1 / Real.sqrt Real.pi) * Real.exp (-s ^ 2)) (s := univ)
     (C := 1 / Real.sqrt Real.pi)
-    (fun x _ => (hasDerivAt_gaussCDF x).hasDerivWithinAt)
-    (fun x _ => by
+    (fun x _ ↦ (hasDerivAt_gaussCDF x).hasDerivWithinAt)
+    (fun x _ ↦ by
       rw [Real.norm_eq_abs, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 1 / Real.sqrt Real.pi),
         abs_of_pos (Real.exp_pos _)]
       exact mul_le_of_le_one_right (by positivity)
@@ -306,31 +306,31 @@ variable {α t : ℝ}
 
 /-- `y ↦ K_α(x - y, t)` is integrable. -/
 lemma integrable_heatKernel_sub_left (hα : 0 < α) (ht : 0 < t) (x : ℝ) :
-    Integrable (fun y => heatKernel α (x - y) t) := by
+    Integrable (fun y ↦ heatKernel α (x - y) t) := by
   have h := (integrable_heatKernel hα ht).comp_sub_right x
-  refine h.congr (Filter.Eventually.of_forall fun y => ?_)
+  refine h.congr (Filter.Eventually.of_forall fun y ↦ ?_)
   have := heatKernel_even (α := α) (t := t) (x - y)
   rw [neg_sub] at this
   exact this
 
 /-- `y ↦ K_α(x - y, t)(y - x)` is integrable (Gaussian times a linear factor). -/
 lemma integrable_heatKernel_sub_left_mul_sub (hα : 0 < α) (ht : 0 < t) (x : ℝ) :
-    Integrable (fun y => heatKernel α (x - y) t * (y - x)) := by
+    Integrable (fun y ↦ heatKernel α (x - y) t * (y - x)) := by
   have hb : 0 < 1 / (4 * α * t) := by positivity
   have h := ((integrable_mul_exp_neg_mul_sq hb).comp_sub_right x).const_mul
     (1 / Real.sqrt (4 * Real.pi * α * t))
-  refine h.congr (Filter.Eventually.of_forall fun y => ?_)
+  refine h.congr (Filter.Eventually.of_forall fun y ↦ ?_)
   simp only [heatKernel]
   have : -(1 / (4 * α * t)) * (y - x) ^ 2 = -(x - y) ^ 2 / (4 * α * t) := by ring
   rw [this]; ring
 
 /-- `d/dy [-2αt K_α(x - y, t)] = K_α(x - y, t)(y - x)`. -/
 lemma hasDerivAt_neg_heatKernel_sub_left (hα : 0 < α) (ht : 0 < t) (x y : ℝ) :
-    HasDerivAt (fun y => -(2 * α * t) * heatKernel α (x - y) t)
+    HasDerivAt (fun y ↦ -(2 * α * t) * heatKernel α (x - y) t)
       (heatKernel α (x - y) t * (y - x)) y := by
   simp only [heatKernel]
   have hαt : 0 < α * t := mul_pos hα ht
-  have h1 : HasDerivAt (fun y => -(x - y) ^ 2 / (4 * α * t)) ((x - y) / (2 * α * t)) y := by
+  have h1 : HasDerivAt (fun y ↦ -(x - y) ^ 2 / (4 * α * t)) ((x - y) / (2 * α * t)) y := by
     have := (((hasDerivAt_id y).const_sub x).pow 2).neg.div_const (4 * α * t)
     refine this.congr_deriv ?_
     simp only [id, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
@@ -343,25 +343,25 @@ lemma hasDerivAt_neg_heatKernel_sub_left (hα : 0 < α) (ht : 0 < t) (x y : ℝ)
 /-- `∫_{y > a} K_α(x - y, t)(y - x) dy = 2αt K_α(x - a, t)`. -/
 theorem setIntegral_heatKernel_mul_sub_Ioi (hα : 0 < α) (ht : 0 < t) (x a : ℝ) :
     ∫ y in Ioi a, heatKernel α (x - y) t * (y - x) = 2 * α * t * heatKernel α (x - a) t := by
-  have hcont : ContinuousWithinAt (fun y => -(2 * α * t) * heatKernel α (x - y) t) (Ici a) a :=
+  have hcont : ContinuousWithinAt (fun y ↦ -(2 * α * t) * heatKernel α (x - y) t) (Ici a) a :=
     (hasDerivAt_neg_heatKernel_sub_left hα ht x a).continuousAt.continuousWithinAt
-  have hlim : Tendsto (fun y => -(2 * α * t) * heatKernel α (x - y) t) atTop (𝓝 0) := by
-    have h0 : Tendsto (fun y : ℝ => (y - x) ^ 2) atTop atTop := by
+  have hlim : Tendsto (fun y ↦ -(2 * α * t) * heatKernel α (x - y) t) atTop (𝓝 0) := by
+    have h0 : Tendsto (fun y : ℝ ↦ (y - x) ^ 2) atTop atTop := by
       have := (tendsto_pow_atTop (two_ne_zero)).comp
         (tendsto_atTop_add_const_right atTop (-x) (tendsto_id (α := ℝ)))
-      refine this.congr fun y => ?_
+      refine this.congr fun y ↦ ?_
       simp [sub_eq_add_neg]
-    have h1 : Tendsto (fun y : ℝ => (y - x) ^ 2 / (4 * α * t)) atTop atTop :=
+    have h1 : Tendsto (fun y : ℝ ↦ (y - x) ^ 2 / (4 * α * t)) atTop atTop :=
       h0.atTop_div_const (by positivity)
-    have h2 : Tendsto (fun y : ℝ => Real.exp (-((y - x) ^ 2 / (4 * α * t)))) atTop (𝓝 0) :=
+    have h2 : Tendsto (fun y : ℝ ↦ Real.exp (-((y - x) ^ 2 / (4 * α * t)))) atTop (𝓝 0) :=
       Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp h1)
     have h3 := h2.const_mul (-(2 * α * t) * (1 / Real.sqrt (4 * Real.pi * α * t)))
     rw [mul_zero] at h3
-    refine h3.congr fun y => ?_
+    refine h3.congr fun y ↦ ?_
     simp only [heatKernel]
     rw [show -(x - y) ^ 2 / (4 * α * t) = -((y - x) ^ 2 / (4 * α * t)) by ring]; ring
   have := integral_Ioi_of_hasDerivAt_of_tendsto hcont
-    (fun y _ => hasDerivAt_neg_heatKernel_sub_left hα ht x y)
+    (fun y _ ↦ hasDerivAt_neg_heatKernel_sub_left hα ht x y)
     (integrable_heatKernel_sub_left_mul_sub hα ht x).integrableOn hlim
   rw [this]; ring
 
@@ -370,8 +370,8 @@ theorem setIntegral_heatKernel_mul_sub_Ioi (hα : 0 < α) (ht : 0 < t) (x a : �
 theorem setIntegral_heatKernel_mul_id_Ioi (hα : 0 < α) (ht : 0 < t) (x a : ℝ) :
     ∫ y in Ioi a, heatKernel α (x - y) t * y =
       x * gaussCDF ((x - a) / (2 * Real.sqrt (α * t))) + 2 * α * t * heatKernel α (x - a) t := by
-  have h1 : (fun y => heatKernel α (x - y) t * y) =
-      fun y => heatKernel α (x - y) t * x + heatKernel α (x - y) t * (y - x) := by
+  have h1 : (fun y ↦ heatKernel α (x - y) t * y) =
+      fun y ↦ heatKernel α (x - y) t * x + heatKernel α (x - y) t * (y - x) := by
     funext y; ring
   rw [h1, integral_add ((integrable_heatKernel_sub_left hα ht x).integrableOn.mul_const x)
     (integrable_heatKernel_sub_left_mul_sub hα ht x).integrableOn,

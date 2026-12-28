@@ -50,7 +50,7 @@ theorem holderSeminorm_le {γ : ℝ} {u : X → ℝ} {A : Set X} {M : ℝ≥0∞
     (h : ∀ x ∈ A, ∀ y ∈ A, x ≠ y → edist (u x) (u y) / edist x y ^ γ ≤ M) :
     holderSeminorm γ u A ≤ M := by
   unfold holderSeminorm
-  exact iSup₂_le fun x hx => iSup₂_le fun y hy => iSup_le fun hxy => h x hx y hy hxy
+  exact iSup₂_le fun x hx ↦ iSup₂_le fun y hy ↦ iSup_le fun hxy ↦ h x hx y hy hxy
 
 /-- Pointwise interpolation of difference quotients:
 `D / e^{θα₁+(1−θ)α₂} = (D / e^{α₁})^θ (D / e^{α₂})^{1−θ}` for `0 < e < ∞`. -/
@@ -75,7 +75,7 @@ theorem holderSeminorm_interpolate (u : X → ℝ) (A : Set X) {θ α₁ α₂ :
     (hθ1 : θ ≤ 1) :
     holderSeminorm (θ * α₁ + (1 - θ) * α₂) u A ≤
       holderSeminorm α₁ u A ^ θ * holderSeminorm α₂ u A ^ (1 - θ) := by
-  refine holderSeminorm_le fun x hx y hy hxy => ?_
+  refine holderSeminorm_le fun x hx y hy hxy ↦ ?_
   rw [div_rpow_interpolate (edist_pos.mpr hxy).ne' (edist_ne_top x y) hθ0 hθ1]
   exact mul_le_mul' (ENNReal.rpow_le_rpow (le_holderSeminorm hx hy hxy) hθ0)
     (ENNReal.rpow_le_rpow (le_holderSeminorm hx hy hxy) (by linarith))

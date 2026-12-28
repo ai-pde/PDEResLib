@@ -51,7 +51,7 @@ theorem separated_schwartz_blocks_im_eq_zero_and_support
       (hn : 𝓕 (χ.schwartzBlockOp k u : Vel 3 → ℂ) ξ ≠ 0) : χ.block k ξ ≠ 0 := by
     rw [Besov.Cutoff.fourier_schwartzBlockOp_apply] at hn
     exact_mod_cast left_ne_zero_of_mul hn
-  refine ⟨hGr, hHr, hTr, fun ξ hn => ?_, fun ξ hn => ?_⟩
+  refine ⟨hGr, hHr, hTr, fun ξ hn ↦ ?_, fun ξ hn ↦ ?_⟩
   · have hb := hblock_ne j g ξ hn
     have hl := χ.lt_norm_of_block_ne_zero hj hb
     have hu := χ.norm_lt_of_block_ne_zero hb
@@ -76,18 +76,18 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_low_block
     ∃ C₁ C₂ : ℝ≥0∞, C₁ ≠ ⊤ ∧ C₂ ≠ ⊤ ∧
       ∀ j : ℕ, ∃ φ : ℝ → ℝ,
         IsSeparatedKineticProfile ρ j
-          (fun v : Vel 3 => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) φ ∧
+          (fun v : Vel 3 ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) φ ∧
         ∀ l : ℕ, l + 5 ≤ j → ∀ g h f : 𝓢(Vel 3, ℂ),
         (∀ v, (g v).im = 0) → (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-        ‖signedWeakCollision K φ (fun v => (χ.schwartzBlockOp j g v).re)
-            (fun v => (χ.schwartzBlockOp l h v).re) (separatedOutputOp χ j f)‖ₑ ≤
+        ‖signedWeakCollision K φ (fun v ↦ (χ.schwartzBlockOp j g v).re)
+            (fun v ↦ (χ.schwartzBlockOp l h v).re) (separatedOutputOp χ j f)‖ₑ ≤
           (C₁ * ENNReal.ofReal (((2 : ℝ) ^ l) ^ (2 * s) * ((2 : ℝ) ^ j) ^ (-r)) +
             C₂ * ENNReal.ofReal (((2 : ℝ) ^ l) ^ (3 / 2 : ℝ) * ((2 : ℝ) ^ j) ^ (-(3 + γ)))) *
           (eLpNorm (χ.schwartzBlockOp j g) 2 volume * eLpNorm (χ.schwartzBlockOp l h) 2 volume *
             eLpNorm (separatedOutputOp χ j f) 2 volume) := by
   obtain ⟨C₁, C₂, hC₁, hC₂, hB⟩ :=
     h.exists_enorm_signedWeakCollision_separated_low_le_of_rate hforward hs₀ hs hγ hγs hr χ hχ hρ
-  refine ⟨C₁, C₂, hC₁, hC₂, fun j => ?_⟩
+  refine ⟨C₁, C₂, hC₁, hC₂, fun j ↦ ?_⟩
   obtain ⟨φ, hφ, hBound⟩ := hB j
   refine ⟨φ, hφ, ?_⟩
   intro l hgap g h f hg hh hf
@@ -95,9 +95,9 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_low_block
     separated_schwartz_blocks_im_eq_zero_and_support χ hχ (show 1 ≤ j by omega) g h f hg hh hf
   let G := χ.schwartzBlockOp j g
   let gᵣ := G.postcompCLM Complex.reCLM
-  have hGe : (fun v => ((gᵣ v : ℝ) : ℂ)) = (G : Vel 3 → ℂ) :=
+  have hGe : (fun v ↦ ((gᵣ v : ℝ) : ℂ)) = (G : Vel 3 → ℂ) :=
     funext (PDEResLib.ofReal_postcompCLM_re_apply hGr)
-  have hgs : Function.support (𝓕 (fun v => ((gᵣ v : ℝ) : ℂ))) ⊆ separatedInputShell j := by
+  have hgs : Function.support (𝓕 (fun v ↦ ((gᵣ v : ℝ) : ℂ))) ⊆ separatedInputShell j := by
     rw [hGe]
     exact hGs
   have hb := hBound l gᵣ.continuous.measurable gᵣ.integrable hgs _ _ hHr hTr hHs
@@ -115,11 +115,11 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_low_block
     ∃ η : ℝ, 0 < η ∧ ∃ C₁ C₂ : ℝ≥0∞, C₁ ≠ ⊤ ∧ C₂ ≠ ⊤ ∧
       ∀ j : ℕ, ∃ φ : ℝ → ℝ,
         IsSeparatedKineticProfile ρ j
-          (fun v : Vel 3 => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) φ ∧
+          (fun v : Vel 3 ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) φ ∧
         ∀ l : ℕ, l + 5 ≤ j → ∀ g h f : 𝓢(Vel 3, ℂ),
         (∀ v, (g v).im = 0) → (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-        ‖signedWeakCollision K φ (fun v => (χ.schwartzBlockOp j g v).re)
-            (fun v => (χ.schwartzBlockOp l h v).re) (separatedOutputOp χ j f)‖ₑ ≤
+        ‖signedWeakCollision K φ (fun v ↦ (χ.schwartzBlockOp j g v).re)
+            (fun v ↦ (χ.schwartzBlockOp l h v).re) (separatedOutputOp χ j f)‖ₑ ≤
           (C₁ * ENNReal.ofReal (((2 : ℝ) ^ l) ^ (2 * s) * ((2 : ℝ) ^ j) ^ (-(1 / 2 + η))) +
             C₂ * ENNReal.ofReal (((2 : ℝ) ^ l) ^ (3 / 2 : ℝ) * ((2 : ℝ) ^ j) ^ (-(3 + γ)))) *
           (eLpNorm (χ.schwartzBlockOp j g) 2 volume * eLpNorm (χ.schwartzBlockOp l h) 2 volume *
@@ -147,11 +147,11 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_low_block
     ∃ η : ℝ, 0 < η ∧ ∃ B : ℝ≥0∞, B ≠ ⊤ ∧
       ∀ j : ℕ, ∃ φ : ℝ → ℝ,
         IsSeparatedKineticProfile ρ j
-          (fun v : Vel 3 => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) φ ∧
+          (fun v : Vel 3 ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) φ ∧
         ∀ l : ℕ, l + 5 ≤ j → ∀ g h f : 𝓢(Vel 3, ℂ),
         (∀ v, (g v).im = 0) → (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-        ‖signedWeakCollision K φ (fun v => (χ.schwartzBlockOp j g v).re)
-            (fun v => (χ.schwartzBlockOp l h v).re) (separatedOutputOp χ j f)‖ₑ ≤
+        ‖signedWeakCollision K φ (fun v ↦ (χ.schwartzBlockOp j g v).re)
+            (fun v ↦ (χ.schwartzBlockOp l h v).re) (separatedOutputOp χ j f)‖ₑ ≤
           B * ENNReal.ofReal (((2 : ℝ) ^ l) ^ (2 * s) * ((2 : ℝ) ^ j) ^ (-η)) *
             (eLpNorm (χ.schwartzBlockOp j g) (3 / 2) volume *
               eLpNorm (χ.schwartzBlockOp l h) 2 volume *
@@ -169,7 +169,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_low_block
     (1 + (2 : ℝ≥0∞)⁻¹ - ((3 / 2 : ℝ≥0∞))⁻¹)⁻¹
   have hD : D ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top (χ.lowConst_ne_top _)
   refine ⟨δ, hδ, (C₁ + C₂) * D, ENNReal.mul_ne_top (ENNReal.add_ne_top.mpr ⟨hC₁, hC₂⟩)
-    hD, fun j => ?_⟩
+    hD, fun j ↦ ?_⟩
   obtain ⟨φ, hφ, hBound⟩ := hB j
   refine ⟨φ, hφ, ?_⟩
   intro l hgap g h f hg hh hf

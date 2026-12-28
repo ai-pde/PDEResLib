@@ -29,7 +29,7 @@ theorem cmp_bracket_rpow_gauss_le (p : ℝ) :
   obtain ⟨φ, hφ⟩ := isSchwartzFn_gauss (c := 5 / 12) (by norm_num)
   obtain ⟨C0, -, hC0⟩ := φ.decay 0 0
   obtain ⟨CN, -, hCN⟩ := φ.decay N 0
-  refine ⟨2 ^ N * (max C0 0 + max CN 0), by positivity, fun w => ?_⟩
+  refine ⟨2 ^ N * (max C0 0 + max CN 0), by positivity, fun w ↦ ?_⟩
   have hg0 : 0 ≤ gauss (5 / 12) w := (Real.exp_pos _).le
   have hφw : ‖iteratedFDeriv ℝ 0 φ w‖ = gauss (5 / 12) w := by
     rw [norm_iteratedFDeriv_zero, hφ, Real.norm_eq_abs, abs_of_nonneg hg0]
@@ -71,7 +71,7 @@ theorem cmp_sq_le_norm (B : Background) (Wt : SpatialWeight) {ν : ℝ} (hν : 0
         G X V ^ 2 ≤ C * B'.Cs s X ^ 3 * (B'.YkNormSq Wt s ν k (etaBar B.r) G).toReal := by
   obtain ⟨Ce, hCe0, hCe⟩ := phase_pointwise_le B Wt (etaBar B.r) hν hν1 hk
   obtain ⟨cb, Kb, hcb, -, hb⟩ := Background.SpAux.Cs_bounds B
-  refine ⟨Ce * cb⁻¹ ^ 6, by positivity, fun B' hB s hs G hG hYt X V => ?_⟩
+  refine ⟨Ce * cb⁻¹ ^ 6, by positivity, fun B' hB s hs G hG hYt X V ↦ ?_⟩
   set c := B'.Cs s X with hcdef
   have hc : 0 < c := B'.Cs_pos s X
   have hJ : 0 < bracket X := bracket_pos X
@@ -111,7 +111,7 @@ theorem cmp_sq_le (B : Background) (Wt : SpatialWeight) {ν : ℝ} (hν : 0 < ν
       IsPhaseRegular (etaBar B.r) G → B'.YkNorm Wt s ν kL (etaBar B.r) G ≤ 1 → ∀ X V,
         G X V ^ 2 ≤ C * B'.Cs s X ^ 3 := by
   obtain ⟨C, hC0, hC⟩ := cmp_sq_le_norm B Wt hν hν1 (k := kL) (by rw [kL_eq]; norm_num)
-  refine ⟨C, hC0, fun B' hB s hs G hG hGn X V => ?_⟩
+  refine ⟨C, hC0, fun B' hB s hs G hG hGn X V ↦ ?_⟩
   have hYt := (lwp_YkNormSq_lt_top B Wt ν kL _ B' hB s hs G hG).ne
   have h1 := cmp_toReal_le_one hGn
   have hc3 : 0 ≤ C * B'.Cs s X ^ 3 := by have := B'.Cs_pos s X; positivity
@@ -135,7 +135,7 @@ theorem cmp_decay (B : Background) (Wt : SpatialWeight) {ν : ℝ} (hν : 0 < ν
   obtain ⟨Cg, hCg0, hCg⟩ := cmp_bracket_rpow_gauss_le q
   set a := √((2 * π * (3 / 5)) ^ (-(3 : ℝ) / 2)) with ha
   set Kj := 2 * (1 + Kb * (1 + Ku)) with hKj
-  refine ⟨(1 + √Cq) * a * (Kj ^ q * Cg), by positivity, fun B' hB s hs G hG hGn X V => ?_⟩
+  refine ⟨(1 + √Cq) * a * (Kj ^ q * Cg), by positivity, fun B' hB s hs G hG hGn X V ↦ ?_⟩
   set c := B'.Cs s X with hcdef
   have hc : 0 < c := B'.Cs_pos s X
   set w := B'.Vring s X V with hw
@@ -221,7 +221,7 @@ theorem cmp_Dab_sq_le (B : Background) (Wt : SpatialWeight) {ν : ℝ} (hν : 0 
         B'.Dab Wt s α β G X V ^ 2 ≤ C * B'.Cs s X ^ 3 := by
   obtain ⟨C6, hC60, hC6⟩ := cmp_sq_le_norm B Wt one_pos le_rfl (k := 6) le_rfl
   obtain ⟨K, hK0, hK⟩ := SliceEmb.YkNormSq_Dab_le B Wt (etaBar B.r) α β 6
-  refine ⟨C6 * K, by positivity, fun B' hB s hs G hG hGn X V => ?_⟩
+  refine ⟨C6 * K, by positivity, fun B' hB s hs G hG hGn X V ↦ ?_⟩
   have hD : PhaseCalc.Sm (B'.Dab Wt s α β G) := Background.SpAux.contDiff_Dab B' Wt s α β hG.1
   have hYt := (lwp_YkNormSq_lt_top B Wt ν kL _ B' hB s hs G hG).ne
   have hY1 := cmp_toReal_le_one hGn
@@ -249,26 +249,26 @@ theorem cmp_pd_le (B : Background) (Wt : SpatialWeight) {ν : ℝ} (hν : 0 < ν
     ∃ L : ℝ, 0 ≤ L ∧ ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ G : PhaseFn,
       IsPhaseRegular (etaBar B.r) G → B'.YkNorm Wt s ν kL (etaBar B.r) G ≤ 1 → ∀ i X V,
         |pdX i G X V| ≤ L ∧ |pdV i G X V| ≤ L := by
-  have hk1 : ∀ i : Fin 3, MI.abs (Pi.single i 1) + MI.abs 0 + 6 ≤ kL := fun i => by
+  have hk1 : ∀ i : Fin 3, MI.abs (Pi.single i 1) + MI.abs 0 + 6 ≤ kL := fun i ↦ by
     rw [Implosion.Background.tt_abs_single, Implosion.Background.FMAux.miabs_zero, kL_eq]; norm_num
-  have hk2 : ∀ i : Fin 3, MI.abs 0 + MI.abs (Pi.single i 1) + 6 ≤ kL := fun i => by
+  have hk2 : ∀ i : Fin 3, MI.abs 0 + MI.abs (Pi.single i 1) + 6 ≤ kL := fun i ↦ by
     rw [Implosion.Background.tt_abs_single, Implosion.Background.FMAux.miabs_zero, kL_eq]; norm_num
-  choose Cx hCx0 hCx using fun i => cmp_Dab_sq_le B Wt hν hν1 _ _ (hk1 i)
-  choose Cv hCv0 hCv using fun i => cmp_Dab_sq_le B Wt hν hν1 _ _ (hk2 i)
+  choose Cx hCx0 hCx using fun i ↦ cmp_Dab_sq_le B Wt hν hν1 _ _ (hk1 i)
+  choose Cv hCv0 hCv using fun i ↦ cmp_Dab_sq_le B Wt hν hν1 _ _ (hk2 i)
   obtain ⟨cb, Kb, hcb, hKb, hb⟩ := Background.SpAux.Cs_bounds B
   obtain ⟨cφ, Cφ, hcφ, hφ⟩ := Wt.comparable
   set A : ℝ := ∑ i, (Cx i + Cv i) with hA
-  have hA0 : 0 ≤ A := Finset.sum_nonneg fun i _ => add_nonneg (hCx0 i) (hCv0 i)
-  have hCxA : ∀ i, Cx i ≤ A := fun i =>
+  have hA0 : 0 ≤ A := Finset.sum_nonneg fun i _ ↦ add_nonneg (hCx0 i) (hCv0 i)
+  have hCxA : ∀ i, Cx i ≤ A := fun i ↦
     (le_add_of_nonneg_right (hCv0 i)).trans
-      (Finset.single_le_sum (f := fun i => Cx i + Cv i)
-        (fun j _ => add_nonneg (hCx0 j) (hCv0 j)) (Finset.mem_univ i))
-  have hCvA : ∀ i, Cv i ≤ A := fun i =>
+      (Finset.single_le_sum (f := fun i ↦ Cx i + Cv i)
+        (fun j _ ↦ add_nonneg (hCx0 j) (hCv0 j)) (Finset.mem_univ i))
+  have hCvA : ∀ i, Cv i ≤ A := fun i ↦
     (le_add_of_nonneg_left (hCx0 i)).trans
-      (Finset.single_le_sum (f := fun i => Cx i + Cv i)
-        (fun j _ => add_nonneg (hCx0 j) (hCv0 j)) (Finset.mem_univ i))
+      (Finset.single_le_sum (f := fun i ↦ Cx i + Cv i)
+        (fun j _ ↦ add_nonneg (hCx0 j) (hCv0 j)) (Finset.mem_univ i))
   set L2 : ℝ := A * Kb ^ 3 / cφ ^ 2 + A * Kb with hL2
-  refine ⟨√L2, Real.sqrt_nonneg _, fun B' hB s hs G hG hGn i X V => ?_⟩
+  refine ⟨√L2, Real.sqrt_nonneg _, fun B' hB s hs G hG hGn i X V ↦ ?_⟩
   set c := B'.Cs s X with hcdef
   have hc : 0 < c := B'.Cs_pos s X
   have hcK : c ≤ Kb := (hb B' hB s X).2 hs
@@ -310,11 +310,11 @@ theorem cmp_pd_le (B : Background) (Wt : SpatialWeight) {ν : ℝ} (hν : 0 < ν
 
 /-- The derivative of `(X, V) ↦ G(X, V)` in terms of the coordinate partials. -/
 theorem cmp_fderiv_eq {G : PhaseFn}
-    (hG : Differentiable ℝ (fun p : Vel 3 × Vel 3 => G p.1 p.2)) (X V : Vel 3)
+    (hG : Differentiable ℝ (fun p : Vel 3 × Vel 3 ↦ G p.1 p.2)) (X V : Vel 3)
     (h : Vel 3 × Vel 3) :
-    fderiv ℝ (fun p : Vel 3 × Vel 3 => G p.1 p.2) (X, V) h =
+    fderiv ℝ (fun p : Vel 3 × Vel 3 ↦ G p.1 p.2) (X, V) h =
       ∑ i, h.1 i * pdX i G X V + ∑ i, h.2 i * pdV i G X V := by
-  set D := fderiv ℝ (fun p : Vel 3 × Vel 3 => G p.1 p.2) (X, V)
+  set D := fderiv ℝ (fun p : Vel 3 × Vel 3 ↦ G p.1 p.2) (X, V)
   have e1 : h.1 = ∑ i, h.1 i • EuclideanSpace.single i (1 : ℝ) := by
     conv_lhs => rw [← (EuclideanSpace.basisFun (Fin 3) ℝ).sum_repr h.1]
     simp [EuclideanSpace.basisFun_apply]
@@ -341,20 +341,20 @@ theorem cmp_lipschitz (B : Background) (Wt : SpatialWeight) {ν : ℝ} (hν : 0 
       IsPhaseRegular (etaBar B.r) G → B'.YkNorm Wt s ν kL (etaBar B.r) G ≤ 1 →
       ∀ z z' : Vel 3 × Vel 3, |G z.1 z.2 - G z'.1 z'.2| ≤ L * ‖z - z'‖ := by
   obtain ⟨L, hL0, hL⟩ := cmp_pd_le B Wt hν hν1
-  refine ⟨6 * L, by positivity, fun B' hB s hs G hG hGn z z' => ?_⟩
-  set g : Vel 3 × Vel 3 → ℝ := fun p => G p.1 p.2 with hg
+  refine ⟨6 * L, by positivity, fun B' hB s hs G hG hGn z z' ↦ ?_⟩
+  set g : Vel 3 × Vel 3 → ℝ := fun p ↦ G p.1 p.2 with hg
   have hd : Differentiable ℝ g := hG.1.differentiable (by simp)
   have hbound : ∀ p ∈ (univ : Set (Vel 3 × Vel 3)), ‖fderiv ℝ g p‖ ≤ 6 * L := by
     rintro ⟨X, V⟩ -
-    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun h => ?_
+    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun h ↦ ?_
     rw [cmp_fderiv_eq hd X V h, Real.norm_eq_abs]
     have h1 : ‖h.1‖ ≤ ‖h‖ := norm_fst_le h
     have h2 : ‖h.2‖ ≤ ‖h‖ := norm_snd_le h
-    have hx : ∀ i, |h.1 i * pdX i G X V| ≤ ‖h‖ * L := fun i => by
+    have hx : ∀ i, |h.1 i * pdX i G X V| ≤ ‖h‖ * L := fun i ↦ by
       rw [abs_mul]
       exact mul_le_mul (((Real.norm_eq_abs _).symm.le.trans (PiLp.norm_apply_le h.1 i)).trans
         h1) (hL B' hB s hs G hG hGn i X V).1 (abs_nonneg _) (norm_nonneg _)
-    have hv : ∀ i, |h.2 i * pdV i G X V| ≤ ‖h‖ * L := fun i => by
+    have hv : ∀ i, |h.2 i * pdV i G X V| ≤ ‖h‖ * L := fun i ↦ by
       rw [abs_mul]
       exact mul_le_mul (((Real.norm_eq_abs _).symm.le.trans (PiLp.norm_apply_le h.2 i)).trans
         h2) (hL B' hB s hs G hG hGn i X V).2 (abs_nonneg _) (norm_nonneg _)
@@ -363,9 +363,9 @@ theorem cmp_lipschitz (B : Background) (Wt : SpatialWeight) {ν : ℝ} (hν : 0 
       _ ≤ ∑ i, |h.1 i * pdX i G X V| + ∑ i, |h.2 i * pdV i G X V| :=
           add_le_add (Finset.abs_sum_le_sum_abs _ _) (Finset.abs_sum_le_sum_abs _ _)
       _ ≤ ∑ _i : Fin 3, ‖h‖ * L + ∑ _i : Fin 3, ‖h‖ * L :=
-          add_le_add (Finset.sum_le_sum fun i _ => hx i) (Finset.sum_le_sum fun i _ => hv i)
+          add_le_add (Finset.sum_le_sum fun i _ ↦ hx i) (Finset.sum_le_sum fun i _ ↦ hv i)
       _ = 6 * L * ‖h‖ := by simp; ring
-  have := convex_univ.norm_image_sub_le_of_norm_fderiv_le (fun p _ => hd p) hbound
+  have := convex_univ.norm_image_sub_le_of_norm_fderiv_le (fun p _ ↦ hd p) hbound
     (mem_univ z') (mem_univ z)
   rwa [Real.norm_eq_abs] at this
 
@@ -383,16 +383,16 @@ theorem cmp_continuousOn {B' : Background} (hB : B.Sibling B') {ε₀ gflag : �
     {W1 : ℝ → MacroField} {T : ℝ} {Ft : ℝ → PhaseFn}
     (hsol : IsAugmentedSolutionOn H B' ε₀ gflag W1 T Ft)
     (hsmall : ∀ s ∈ Ico 0 T, ykL Wt B' P s (Ft s) ≤ 1) {s₁ : ℝ} (hs₁ : s₁ ∈ Ico 0 T) :
-    ContinuousOn (fun p : ℝ × (Vel 3 × Vel 3) => Ft p.1 p.2.1 p.2.2) (Icc 0 s₁ ×ˢ univ) := by
+    ContinuousOn (fun p : ℝ × (Vel 3 × Vel 3) ↦ Ft p.1 p.2.1 p.2.2) (Icc 0 s₁ ×ˢ univ) := by
   obtain ⟨L, hL0, hL⟩ := cmp_lipschitz B Wt P.ν_pos P.ν_le_one
   have hsub : Icc 0 s₁ ⊆ Ico 0 T := Icc_subset_Ico_right hs₁.2
   refine Toolkit.Calculus.continuousOn_prod_of_continuousWithinAt_of_lipschitz
-    (f := fun τ (z : Vel 3 × Vel 3) => Ft τ z.1 z.2) (fun z s hs => ?_) (fun z₀ => ?_)
+    (f := fun τ (z : Vel 3 × Vel 3) ↦ Ft τ z.1 z.2) (fun z s hs ↦ ?_) (fun z₀ ↦ ?_)
   · rcases hs.1.eq_or_lt with h0 | hpos
     · subst h0
       exact (hsol.2.1 z.1 z.2).mono hsub
     · exact ((hsol.2.2 s ⟨hpos, (hsub hs).2⟩ z.1 z.2).continuousAt).continuousWithinAt
-  · refine ⟨1, one_pos, L, fun s hs z _ => ?_⟩
+  · refine ⟨1, one_pos, L, fun s hs z _ ↦ ?_⟩
     have h := hL B' hB s hs.1 (Ft s) (hsol.1 s (hsub hs)) (hsmall s (hsub hs)) z z₀
     rwa [Real.dist_eq, dist_eq_norm]
 

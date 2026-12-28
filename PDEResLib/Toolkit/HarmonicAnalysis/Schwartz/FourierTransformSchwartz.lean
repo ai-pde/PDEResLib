@@ -75,7 +75,7 @@ def listDeriv : List V → 𝓢(V, E) → 𝓢(V, E)
 `listDeriv [v₁, …, vₙ] f` is `g ↦ (x ↦ fderiv ℝ g x v)` folded over the list, i.e.
 `x ↦ fderiv ℝ (fderiv ℝ (⋯) · v₂) x v₁`. -/
 theorem listDeriv_coe (L : List V) (f : 𝓢(V, E)) :
-    ⇑(listDeriv L f) = L.foldr (fun v (h : V → E) x => fderiv ℝ h x v) ⇑f := by
+    ⇑(listDeriv L f) = L.foldr (fun v (h : V → E) x ↦ fderiv ℝ h x v) ⇑f := by
   induction L with
   | nil => rfl
   | cons v L ih =>
@@ -94,7 +94,7 @@ def listMul : List V → 𝓢(V, E) → 𝓢(V, E)
     listMul (v :: L) f = -(2 * π * Complex.I) • smulLeftCLM E (inner ℝ · v) (listMul L f) := rfl
 
 theorem listMul_apply (L : List V) (f : 𝓢(V, E)) (x : V) :
-    listMul L f x = (L.map fun v => -(2 * π * Complex.I) * (⟪x, v⟫ : ℝ)).prod • f x := by
+    listMul L f x = (L.map fun v ↦ -(2 * π * Complex.I) * (⟪x, v⟫ : ℝ)).prod • f x := by
   induction L with
   | nil => simp
   | cons v L ih =>
@@ -127,7 +127,7 @@ theorem unnormalizedFT_eq (f : V → E) (ξ : V) :
     unnormalizedFT f ξ = 𝓕 f ((2 * π)⁻¹ • ξ) := by
   rw [Real.fourier_eq']
   unfold unnormalizedFT
-  refine congrArg (fun g : V → E => ∫ x, g x) ?_
+  refine congrArg (fun g : V → E ↦ ∫ x, g x) ?_
   funext x
   congr 2
   rw [real_inner_smul_right]
@@ -152,7 +152,7 @@ theorem unitaryFTInv_eq (g : V → E) (x : V) :
   rw [Real.fourierInv_eq']
   unfold unitaryFTInv
   refine congrArg (unitaryConst V • ·) ?_
-  refine congrArg (fun h : V → E => ∫ ξ, h ξ) ?_
+  refine congrArg (fun h : V → E ↦ ∫ ξ, h ξ) ?_
   funext ξ
   congr 2
   rw [real_inner_smul_right]
@@ -167,24 +167,24 @@ theorem unitaryFTInv_eq (g : V → E) (x : V) :
 /-- `𝓕(∂_m f)(ξ) = 2πi ⟪ξ, m⟫ 𝓕f(ξ)`. -/
 theorem fourier_lineDerivOp_apply (f : 𝓢(V, E)) (m ξ : V) :
     𝓕 (∂_{m} f) ξ = (2 * π * Complex.I * (⟪ξ, m⟫ : ℝ)) • 𝓕 f ξ := by
-  have h := congrFun (congrArg (fun g : 𝓢(V, E) => (g : V → E)) (fourier_lineDerivOp_eq f m)) ξ
+  have h := congrFun (congrArg (fun g : 𝓢(V, E) ↦ (g : V → E)) (fourier_lineDerivOp_eq f m)) ξ
   simp only [smul_apply] at h
   rw [h, smulLeftCLM_apply_apply (Function.hasTemperateGrowth_inner_left m), ← Complex.coe_smul,
     smul_smul]
 
 /-- `∂_m(𝓕 f)(ξ) = 𝓕(x ↦ -2πi ⟪x, m⟫ f(x))(ξ)`. -/
 theorem lineDerivOp_fourier_apply (f : 𝓢(V, E)) (m ξ : V) :
-    ∂_{m} (𝓕 f) ξ = 𝓕 (fun x => (-(2 * π * Complex.I) * (⟪x, m⟫ : ℝ)) • f x) ξ := by
-  have h := congrFun (congrArg (fun g : 𝓢(V, E) => (g : V → E)) (lineDerivOp_fourier_eq f m)) ξ
+    ∂_{m} (𝓕 f) ξ = 𝓕 (fun x ↦ (-(2 * π * Complex.I) * (⟪x, m⟫ : ℝ)) • f x) ξ := by
+  have h := congrFun (congrArg (fun g : 𝓢(V, E) ↦ (g : V → E)) (lineDerivOp_fourier_eq f m)) ξ
   rw [h, fourier_coe]
-  refine congrArg (fun g : V → E => 𝓕 g ξ) ?_
+  refine congrArg (fun g : V → E ↦ 𝓕 g ξ) ?_
   funext x
   rw [smul_apply, smulLeftCLM_apply_apply (Function.hasTemperateGrowth_inner_left m),
     ← Complex.coe_smul, smul_smul]
 
 /-- `𝓕(∂_{v₁}⋯∂_{vₙ} f)(ξ) = ∏ⱼ (2πi⟪ξ, vⱼ⟫) · 𝓕f(ξ)`. -/
 theorem fourier_listDeriv_apply (L : List V) (f : 𝓢(V, E)) (ξ : V) :
-    𝓕 (listDeriv L f) ξ = (L.map fun v => 2 * π * Complex.I * (⟪ξ, v⟫ : ℝ)).prod • 𝓕 f ξ := by
+    𝓕 (listDeriv L f) ξ = (L.map fun v ↦ 2 * π * Complex.I * (⟪ξ, v⟫ : ℝ)).prod • 𝓕 f ξ := by
   induction L with
   | nil => simp
   | cons v L ih =>
@@ -200,9 +200,9 @@ theorem listDeriv_fourier (L : List V) (f : 𝓢(V, E)) :
 /-- Pointwise form of `listDeriv_fourier`. -/
 theorem listDeriv_fourier_apply (L : List V) (f : 𝓢(V, E)) (ξ : V) :
     listDeriv L (𝓕 f) ξ =
-      𝓕 (fun x => (L.map fun v => -(2 * π * Complex.I) * (⟪x, v⟫ : ℝ)).prod • f x) ξ := by
+      𝓕 (fun x ↦ (L.map fun v ↦ -(2 * π * Complex.I) * (⟪x, v⟫ : ℝ)).prod • f x) ξ := by
   rw [listDeriv_fourier, fourier_coe]
-  refine congrArg (fun g : V → E => 𝓕 g ξ) ?_
+  refine congrArg (fun g : V → E ↦ 𝓕 g ξ) ?_
   funext x
   exact listMul_apply L f x
 
@@ -221,7 +221,7 @@ lemma inner_stdBasis (ξ : EuclideanSpace ℝ (Fin d)) (j : Fin d) : ⟪ξ, stdB
 /-- The list of coordinate directions encoding the multi-index `α`: `e₀` repeated `α 0` times,
 then `e₁` repeated `α 1` times, and so on. -/
 def multiIndexList (α : Fin d → ℕ) : List (EuclideanSpace ℝ (Fin d)) :=
-  (List.ofFn fun j => List.replicate (α j) (stdBasis j)).flatten
+  (List.ofFn fun j ↦ List.replicate (α j) (stdBasis j)).flatten
 
 /-- The derivative `D^α f = ∂₀^{α₀} ⋯ ∂_{d-1}^{α_{d-1}} f` of a Schwartz function on `ℝᵈ`
 along the multi-index `α`. -/
@@ -234,8 +234,8 @@ coordinate partial derivatives `g ↦ (x ↦ fderiv ℝ g x eⱼ)` over the list
 of standard basis vectors (`eⱼ = EuclideanSpace.single j 1`). -/
 theorem monomialDeriv_coe (α : Fin d → ℕ) (f : 𝓢(EuclideanSpace ℝ (Fin d), E)) :
     ⇑(monomialDeriv α f) =
-      ((List.ofFn fun j => List.replicate (α j) (EuclideanSpace.single j (1 : ℝ))).flatten).foldr
-        (fun v (h : EuclideanSpace ℝ (Fin d) → E) x => fderiv ℝ h x v) ⇑f :=
+      ((List.ofFn fun j ↦ List.replicate (α j) (EuclideanSpace.single j (1 : ℝ))).flatten).foldr
+        (fun v (h : EuclideanSpace ℝ (Fin d) → E) x ↦ fderiv ℝ h x v) ⇑f :=
   listDeriv_coe _ f
 
 theorem prod_map_multiIndexList {M : Type*} [CommMonoid M] (α : Fin d → ℕ)
@@ -258,10 +258,10 @@ theorem fourier_monomialDeriv_apply (α : Fin d → ℕ) (f : 𝓢(EuclideanSpac
 theorem monomialDeriv_fourier_apply (α : Fin d → ℕ) (f : 𝓢(EuclideanSpace ℝ (Fin d), E))
     (ξ : EuclideanSpace ℝ (Fin d)) :
     monomialDeriv α (𝓕 f) ξ =
-      𝓕 (fun x : EuclideanSpace ℝ (Fin d) =>
+      𝓕 (fun x : EuclideanSpace ℝ (Fin d) ↦
         (∏ j, (-(2 * π * Complex.I) * (x j : ℝ)) ^ α j) • f x) ξ := by
   rw [monomialDeriv, listDeriv_fourier_apply]
-  refine congrArg (fun g : EuclideanSpace ℝ (Fin d) → E => 𝓕 g ξ) ?_
+  refine congrArg (fun g : EuclideanSpace ℝ (Fin d) → E ↦ 𝓕 g ξ) ?_
   funext x
   rw [prod_map_multiIndexList]
   simp only [inner_stdBasis]
@@ -299,7 +299,7 @@ theorem unitaryS_coe (f : 𝓢(V, E)) : ⇑(unitaryS f) = unitaryFT ⇑f :=
 theorem listDeriv_unitaryS (L : List V) (f : 𝓢(V, E)) :
     listDeriv L (unitaryS f) = (unitaryConst V : ℂ) •
       compCLMOfContinuousLinearEquiv ℂ (scaleEquiv (2 * π)⁻¹ two_pi_inv_ne_zero)
-        (listDeriv (L.map fun v => (2 * π)⁻¹ • v) (𝓕 f)) := by
+        (listDeriv (L.map fun v ↦ (2 * π)⁻¹ • v) (𝓕 f)) := by
   induction L with
   | nil => rfl
   | cons v L ih =>
@@ -309,13 +309,13 @@ theorem listDeriv_unitaryS (L : List V) (f : 𝓢(V, E)) :
 /-- `∂_{v₁}⋯∂_{vₙ} f̂ = (∏ⱼ (-i⟪x, vⱼ⟫) f)^` in the unitary convention. -/
 theorem listDeriv_unitaryS_apply (L : List V) (f : 𝓢(V, E)) (ξ : V) :
     listDeriv L (unitaryS f) ξ =
-      unitaryFT (fun x => (L.map fun v => -Complex.I * (⟪x, v⟫ : ℝ)).prod • f x) ξ := by
+      unitaryFT (fun x ↦ (L.map fun v ↦ -Complex.I * (⟪x, v⟫ : ℝ)).prod • f x) ξ := by
   rw [listDeriv_unitaryS, smul_apply, compCLMOfContinuousLinearEquiv_apply, Function.comp_apply,
     scaleEquiv_apply, listDeriv_fourier_apply, unitaryFT_eq, Complex.coe_smul]
-  refine congrArg (fun g : V → E => unitaryConst V • 𝓕 g ((2 * π)⁻¹ • ξ)) ?_
+  refine congrArg (fun g : V → E ↦ unitaryConst V • 𝓕 g ((2 * π)⁻¹ • ξ)) ?_
   funext x
   rw [List.map_map]
-  refine congrArg (fun h : V → ℂ => (List.map h L).prod • f x) (funext fun v => ?_)
+  refine congrArg (fun h : V → ℂ ↦ (List.map h L).prod • f x) (funext fun v ↦ ?_)
   simp only [Function.comp_apply, real_inner_smul_right]
   push_cast
   have h2π : (2 * (π : ℂ)) ≠ 0 := by
@@ -326,10 +326,10 @@ theorem listDeriv_unitaryS_apply (L : List V) (f : 𝓢(V, E)) (ξ : V) :
 /-- `(∂_{v₁}⋯∂_{vₙ} f)^(ξ) = ∏ⱼ (i⟪ξ, vⱼ⟫) f̂(ξ)` in the unitary convention. -/
 theorem unitaryFT_listDeriv (L : List V) (f : 𝓢(V, E)) (ξ : V) :
     unitaryFT (listDeriv L f) ξ =
-      (L.map fun v => Complex.I * (⟪ξ, v⟫ : ℝ)).prod • unitaryFT f ξ := by
+      (L.map fun v ↦ Complex.I * (⟪ξ, v⟫ : ℝ)).prod • unitaryFT f ξ := by
   rw [unitaryFT_eq, unitaryFT_eq, ← fourier_coe, fourier_listDeriv_apply, fourier_coe, smul_comm]
-  refine congrArg (fun h : V → ℂ => (List.map h L).prod • unitaryConst V • 𝓕 (f : V → E)
-    ((2 * π)⁻¹ • ξ)) (funext fun v => ?_)
+  refine congrArg (fun h : V → ℂ ↦ (List.map h L).prod • unitaryConst V • 𝓕 (f : V → E)
+    ((2 * π)⁻¹ • ξ)) (funext fun v ↦ ?_)
   rw [real_inner_smul_left]
   push_cast
   have h2π : (2 * (π : ℂ)) ≠ 0 := by
@@ -380,10 +380,10 @@ theorem unitaryFT_monomialDeriv (α : Fin d → ℕ) (f : 𝓢(EuclideanSpace �
 theorem monomialDeriv_unitaryS_apply (α : Fin d → ℕ) (f : 𝓢(EuclideanSpace ℝ (Fin d), E))
     (ξ : EuclideanSpace ℝ (Fin d)) :
     monomialDeriv α (unitaryS f) ξ =
-      unitaryFT (fun x : EuclideanSpace ℝ (Fin d) =>
+      unitaryFT (fun x : EuclideanSpace ℝ (Fin d) ↦
         (∏ j, (-Complex.I * (x j : ℝ)) ^ α j) • f x) ξ := by
   rw [monomialDeriv, listDeriv_unitaryS_apply]
-  refine congrArg (fun g : EuclideanSpace ℝ (Fin d) → E => unitaryFT g ξ) ?_
+  refine congrArg (fun g : EuclideanSpace ℝ (Fin d) → E ↦ unitaryFT g ξ) ?_
   funext x
   rw [prod_map_multiIndexList]
   simp only [inner_stdBasis]
@@ -400,14 +400,14 @@ variable {d : ℕ}
 `A = diag(a₁,…,a_d)` with all `aⱼ > 0`:
 `𝓕 (e^{-⟪Ax,x⟫}) (ξ) = ∏ⱼ √(π/aⱼ) exp(-π² ξⱼ²/aⱼ)`. -/
 theorem fourier_gaussian_diag {a : Fin d → ℝ} (ha : ∀ j, 0 < a j) (ξ : EuclideanSpace ℝ (Fin d)) :
-    𝓕 (fun x : EuclideanSpace ℝ (Fin d) => Complex.exp (-∑ j, (a j : ℂ) * (x j : ℂ) ^ 2)) ξ =
+    𝓕 (fun x : EuclideanSpace ℝ (Fin d) ↦ Complex.exp (-∑ j, (a j : ℂ) * (x j : ℂ) ^ 2)) ξ =
       ∏ j, ((Real.sqrt (π / a j) * Real.exp (-(π ^ 2) * ξ j ^ 2 / a j) : ℝ) : ℂ) := by
   rw [Real.fourier_eq']
   rw [← (PiLp.volume_preserving_toLp (Fin d)).integral_comp
     (MeasurableEquiv.toLp 2 _).measurableEmbedding]
-  have hb : ∀ j, 0 < ((a j : ℂ)).re := fun j => by simpa using ha j
+  have hb : ∀ j, 0 < ((a j : ℂ)).re := fun j ↦ by simpa using ha j
   have h := GaussianFourier.integral_cexp_neg_sum_mul_add hb
-    (fun j => -(2 * π * Complex.I) * (ξ j : ℂ))
+    (fun j ↦ -(2 * π * Complex.I) * (ξ j : ℂ))
   have hint : ∀ v : Fin d → ℝ,
       Complex.exp (((-2 * π * ⟪(WithLp.toLp 2 v : EuclideanSpace ℝ (Fin d)), ξ⟫ : ℝ) : ℂ) *
           Complex.I) •
@@ -421,10 +421,10 @@ theorem fourier_gaussian_diag {a : Fin d → ℝ} (ha : ∀ j, 0 < a j) (ξ : Eu
     push_cast
     congr 1
     rw [Finset.mul_sum, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun j _ => ?_
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
     ring
   rw [integral_congr_ae (Filter.Eventually.of_forall hint), h]
-  refine Finset.prod_congr rfl fun j _ => ?_
+  refine Finset.prod_congr rfl fun j _ ↦ ?_
   have haj : (a j : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ha j).ne'
   rw [Complex.ofReal_mul, Complex.ofReal_exp, Real.sqrt_eq_rpow, Complex.ofReal_cpow
     (div_pos pi_pos (ha j)).le]
@@ -437,13 +437,13 @@ theorem fourier_gaussian_diag {a : Fin d → ℝ} (ha : ∀ j, 0 < a j) (ξ : Eu
 
 /-- Integrability of the anisotropic Gaussian `exp(-Σⱼ aⱼ xⱼ²)` on `ℝᵈ` for positive `aⱼ`. -/
 theorem integrable_gaussian_diag {a : Fin d → ℝ} (ha : ∀ j, 0 < a j) :
-    Integrable (fun x : EuclideanSpace ℝ (Fin d) =>
+    Integrable (fun x : EuclideanSpace ℝ (Fin d) ↦
       Complex.exp (-∑ j, (a j : ℂ) * (x j : ℂ) ^ 2)) := by
-  have hb : ∀ j, 0 < ((a j : ℂ)).re := fun j => by simpa using ha j
-  have h := GaussianFourier.integrable_cexp_neg_sum_mul_add hb (fun _ => (0 : ℂ))
+  have hb : ∀ j, 0 < ((a j : ℂ)).re := fun j ↦ by simpa using ha j
+  have h := GaussianFourier.integrable_cexp_neg_sum_mul_add hb (fun _ ↦ (0 : ℂ))
   rw [← (PiLp.volume_preserving_toLp (Fin d)).integrable_comp_emb
     (MeasurableEquiv.toLp 2 _).measurableEmbedding]
-  refine h.congr (Filter.Eventually.of_forall fun v => ?_)
+  refine h.congr (Filter.Eventually.of_forall fun v ↦ ?_)
   simp only [Function.comp_apply, zero_mul, Finset.sum_const_zero, add_zero]
 
 /-- The one-dimensional Gaussian Fourier integral `∫ e^{-tξ² + ixξ} dξ = √(π/t) e^{-x²/(4t)}`,
@@ -496,7 +496,7 @@ theorem integral_norm_sq_unitaryFT {H : Type*} [NormedAddCommGroup H] [InnerProd
   simp_rw [unitaryFT_eq, norm_smul, mul_pow, Real.norm_eq_abs,
     abs_of_pos (unitaryConst_pos (V := V))]
   rw [integral_const_mul, Measure.integral_comp_inv_smul_of_nonneg volume
-    (fun ξ => ‖𝓕 (f : V → H) ξ‖ ^ 2) (by positivity : (0 : ℝ) ≤ 2 * π), smul_eq_mul, ← mul_assoc,
+    (fun ξ ↦ ‖𝓕 (f : V → H) ξ‖ ^ 2) (by positivity : (0 : ℝ) ≤ 2 * π), smul_eq_mul, ← mul_assoc,
     unitaryConst_sq_mul_two_pi_pow, one_mul, ← fourier_coe, integral_norm_sq_fourier]
 
 /-- Weighted Plancherel identity in the unitary convention:
@@ -507,14 +507,14 @@ theorem integral_norm_sub_sq_mul_norm_sq_unitaryFT {H : Type*} [NormedAddCommGro
       4 * π ^ 2 * ∫ η, ‖η - (2 * π)⁻¹ • ξ₀‖ ^ 2 * ‖𝓕 f η‖ ^ 2 := by
   have h2π : (0 : ℝ) < 2 * π := by positivity
   have hpt : ∀ ξ : V, ‖ξ - ξ₀‖ ^ 2 * ‖unitaryFT f ξ‖ ^ 2 =
-      unitaryConst V ^ 2 * ((fun η => ‖(2 * π) • η - ξ₀‖ ^ 2 * ‖𝓕 f η‖ ^ 2) ((2 * π)⁻¹ • ξ)) := by
+      unitaryConst V ^ 2 * ((fun η ↦ ‖(2 * π) • η - ξ₀‖ ^ 2 * ‖𝓕 f η‖ ^ 2) ((2 * π)⁻¹ • ξ)) := by
     intro ξ
     simp only [unitaryFT_eq, norm_smul, mul_pow, Real.norm_eq_abs,
       abs_of_pos (unitaryConst_pos (V := V)), smul_inv_smul₀ h2π.ne']
     ring
   simp_rw [hpt]
   have hcomp := Measure.integral_comp_inv_smul_of_nonneg volume
-    (fun η => ‖(2 * π) • η - ξ₀‖ ^ 2 * ‖𝓕 f η‖ ^ 2) h2π.le
+    (fun η ↦ ‖(2 * π) • η - ξ₀‖ ^ 2 * ‖𝓕 f η‖ ^ 2) h2π.le
   rw [integral_const_mul, hcomp, smul_eq_mul, ← mul_assoc, unitaryConst_sq_mul_two_pi_pow, one_mul,
     ← integral_const_mul]
   congr 1
@@ -532,14 +532,14 @@ section Symmetries
 
 /-- Translation: `𝓕 (f(· + a)) (ξ) = e^{2πi⟪a,ξ⟫} 𝓕f(ξ)`. -/
 theorem fourier_comp_add_apply (f : V → E) (a ξ : V) :
-    𝓕 (fun x => f (x + a)) ξ = 𝐞 ⟪a, ξ⟫ • 𝓕 f ξ :=
+    𝓕 (fun x ↦ f (x + a)) ξ = 𝐞 ⟪a, ξ⟫ • 𝓕 f ξ :=
   congrFun (VectorFourier.fourierIntegral_comp_add_right 𝐞 (volume : Measure V) (innerₗ V) f a) ξ
 
 /-- Modulation: `𝓕 (e^{2πi⟪x,b⟫} f) (ξ) = 𝓕f(ξ - b)`. -/
 theorem fourier_modulation_apply (f : V → E) (b ξ : V) :
-    𝓕 (fun x => 𝐞 ⟪x, b⟫ • f x) ξ = 𝓕 f (ξ - b) := by
+    𝓕 (fun x ↦ 𝐞 ⟪x, b⟫ • f x) ξ = 𝓕 f (ξ - b) := by
   simp only [Real.fourier_eq]
-  refine congrArg (fun g : V → E => ∫ x, g x) ?_
+  refine congrArg (fun g : V → E ↦ ∫ x, g x) ?_
   funext x
   rw [smul_smul, ← AddChar.map_add_eq_mul, inner_sub_right]
   congr 2
@@ -547,25 +547,25 @@ theorem fourier_modulation_apply (f : V → E) (b ξ : V) :
 
 /-- Scaling: `𝓕 (f(c ·)) (ξ) = |c|^{-d} 𝓕f(ξ/c)` for `c ≠ 0`. -/
 theorem fourier_comp_smul_apply (f : V → E) {c : ℝ} (hc : c ≠ 0) (ξ : V) :
-    𝓕 (fun x => f (c • x)) ξ = |(c ^ Module.finrank ℝ V)⁻¹| • 𝓕 f (c⁻¹ • ξ) := by
+    𝓕 (fun x ↦ f (c • x)) ξ = |(c ^ Module.finrank ℝ V)⁻¹| • 𝓕 f (c⁻¹ • ξ) := by
   simp only [Real.fourier_eq]
-  rw [← Measure.integral_comp_smul volume (fun y => 𝐞 (-⟪y, c⁻¹ • ξ⟫) • f y) c]
-  refine congrArg (fun g : V → E => ∫ x, g x) ?_
+  rw [← Measure.integral_comp_smul volume (fun y ↦ 𝐞 (-⟪y, c⁻¹ • ξ⟫) • f y) c]
+  refine congrArg (fun g : V → E ↦ ∫ x, g x) ?_
   funext x
   rw [real_inner_smul_left, real_inner_smul_right, ← mul_assoc, mul_inv_cancel₀ hc, one_mul]
 
 /-- Linearity: `𝓕 (c • f) (ξ) = c • 𝓕 f ξ` for a complex constant `c`. -/
 theorem fourier_const_smul_apply (c : ℂ) (f : V → E) (ξ : V) :
-    𝓕 (fun x => c • f x) ξ = c • 𝓕 f ξ := by
+    𝓕 (fun x ↦ c • f x) ξ = c • 𝓕 f ξ := by
   simp only [Real.fourier_eq]
   rw [← integral_smul]
-  refine congrArg (fun g : V → E => ∫ x, g x) ?_
+  refine congrArg (fun g : V → E ↦ ∫ x, g x) ?_
   funext x
   rw [smul_comm]
 
 /-- Scaling for the inverse transform: `𝓕⁻ (g(c ·)) (x) = |c|^{-d} 𝓕⁻ g (x/c)` for `c ≠ 0`. -/
 theorem fourierInv_comp_smul_apply (g : V → E) {c : ℝ} (hc : c ≠ 0) (x : V) :
-    𝓕⁻ (fun ξ => g (c • ξ)) x = |(c ^ Module.finrank ℝ V)⁻¹| • 𝓕⁻ g (c⁻¹ • x) := by
+    𝓕⁻ (fun ξ ↦ g (c • ξ)) x = |(c ^ Module.finrank ℝ V)⁻¹| • 𝓕⁻ g (c⁻¹ • x) := by
   rw [Real.fourierInv_eq_fourier_neg, Real.fourierInv_eq_fourier_neg, fourier_comp_smul_apply g hc,
     smul_neg]
 
@@ -573,21 +573,21 @@ theorem fourierInv_comp_smul_apply (g : V → E) {c : ℝ} (hc : c ≠ 0) (x : V
 theorem unitaryFTInv_unitaryFT (f : 𝓢(V, E)) [CompleteSpace E] (x : V) :
     unitaryFTInv (unitaryFT f) x = f x := by
   have h2π : (0 : ℝ) < 2 * π := by positivity
-  have hfun : unitaryFT (f : V → E) = fun ξ => unitaryConst V • (𝓕 (f : V → E)) ((2 * π)⁻¹ • ξ) :=
+  have hfun : unitaryFT (f : V → E) = fun ξ ↦ unitaryConst V • (𝓕 (f : V → E)) ((2 * π)⁻¹ • ξ) :=
     funext (unitaryFT_eq f)
   rw [unitaryFTInv_eq, hfun]
-  have hsm : (fun ξ => unitaryConst V • (𝓕 (f : V → E)) ((2 * π)⁻¹ • ξ)) =
-      fun ξ => (unitaryConst V : ℂ) • (𝓕 (f : V → E)) ((2 * π)⁻¹ • ξ) := by
+  have hsm : (fun ξ ↦ unitaryConst V • (𝓕 (f : V → E)) ((2 * π)⁻¹ • ξ)) =
+      fun ξ ↦ (unitaryConst V : ℂ) • (𝓕 (f : V → E)) ((2 * π)⁻¹ • ξ) := by
     funext ξ
     rw [Complex.coe_smul]
   rw [hsm]
-  have hlin : 𝓕⁻ (fun ξ : V => ((unitaryConst V : ℂ) • (𝓕 (f : V → E)) ((2 * π)⁻¹ • ξ) : E))
+  have hlin : 𝓕⁻ (fun ξ : V ↦ ((unitaryConst V : ℂ) • (𝓕 (f : V → E)) ((2 * π)⁻¹ • ξ) : E))
         ((2 * π)⁻¹ • x)
       = (unitaryConst V : ℂ) •
-        𝓕⁻ (fun ξ : V => ((𝓕 (f : V → E)) ((2 * π)⁻¹ • ξ) : E)) ((2 * π)⁻¹ • x) := by
+        𝓕⁻ (fun ξ : V ↦ ((𝓕 (f : V → E)) ((2 * π)⁻¹ • ξ) : E)) ((2 * π)⁻¹ • x) := by
     simp only [Real.fourierInv_eq]
     rw [← integral_smul]
-    refine congrArg (fun g : V → E => ∫ ξ, g ξ) ?_
+    refine congrArg (fun g : V → E ↦ ∫ ξ, g ξ) ?_
     funext ξ
     rw [smul_comm]
   rw [hlin, fourierInv_comp_smul_apply _ (inv_ne_zero h2π.ne'), inv_inv, smul_inv_smul₀ h2π.ne',
@@ -624,14 +624,14 @@ def conjMulCLM : ℂ →L[ℝ] ℂ →L[ℝ] ℂ :=
 
 @[simp] lemma conjMulCLM_apply (z w : ℂ) : conjMulCLM z w = conj z * w := rfl
 
-lemma integrable_conj_mul (g h : 𝓢(V, ℂ)) : Integrable (fun x => conj (g x) * h x) := by
+lemma integrable_conj_mul (g h : 𝓢(V, ℂ)) : Integrable (fun x ↦ conj (g x) * h x) := by
   have := (bilinLeftCLM conjMulCLM h.hasTemperateGrowth g).integrable (μ := volume)
-  refine this.congr (Filter.Eventually.of_forall fun x => ?_)
+  refine this.congr (Filter.Eventually.of_forall fun x ↦ ?_)
   rw [bilinLeftCLM_apply]
   show conjMulCLM (g x) (h x) = conj (g x) * h x
   rfl
 
-lemma integrable_norm_sq (g : 𝓢(V, ℂ)) : Integrable (fun x => ‖g x‖ ^ 2) :=
+lemma integrable_norm_sq (g : 𝓢(V, ℂ)) : Integrable (fun x ↦ ‖g x‖ ^ 2) :=
   (g.memLp 2 two_ne_zero).integrable_norm_pow (p := 2) two_ne_zero
 
 lemma integral_conj_mul_self (f : 𝓢(V, ℂ)) :
@@ -647,13 +647,13 @@ variable {d : ℕ}
 
 /-- The multiplier `x ↦ xⱼ - aⱼ` has temperate growth. -/
 lemma hasTemperateGrowth_coord_sub (j : Fin d) (a : EuclideanSpace ℝ (Fin d)) :
-    Function.HasTemperateGrowth (fun x : EuclideanSpace ℝ (Fin d) => x j - a j) :=
+    Function.HasTemperateGrowth (fun x : EuclideanSpace ℝ (Fin d) ↦ x j - a j) :=
   (EuclideanSpace.proj (𝕜 := ℝ) j).hasTemperateGrowth.sub (Function.HasTemperateGrowth.const (a j))
 
 /-- Multiplication of a Schwartz function on `ℝᵈ` by the coordinate `xⱼ - aⱼ`. -/
 def coordMul (j : Fin d) (a : EuclideanSpace ℝ (Fin d)) (f : 𝓢(EuclideanSpace ℝ (Fin d), ℂ)) :
     𝓢(EuclideanSpace ℝ (Fin d), ℂ) :=
-  smulLeftCLM ℂ (fun x : EuclideanSpace ℝ (Fin d) => x j - a j) f
+  smulLeftCLM ℂ (fun x : EuclideanSpace ℝ (Fin d) ↦ x j - a j) f
 
 lemma coordMul_apply (j : Fin d) (a : EuclideanSpace ℝ (Fin d))
     (f : 𝓢(EuclideanSpace ℝ (Fin d), ℂ)) (x : EuclideanSpace ℝ (Fin d)) :
@@ -669,11 +669,11 @@ lemma norm_coordMul_sq (j : Fin d) (a : EuclideanSpace ℝ (Fin d))
 lemma integral_norm_sub_sq_mul_norm_sq (a : EuclideanSpace ℝ (Fin d))
     (f : 𝓢(EuclideanSpace ℝ (Fin d), ℂ)) :
     ∫ x, ‖x - a‖ ^ 2 * ‖f x‖ ^ 2 = ∑ j, ∫ x, ‖coordMul j a f x‖ ^ 2 := by
-  rw [← integral_finsetSum _ (fun j _ => integrable_norm_sq (coordMul j a f))]
+  rw [← integral_finsetSum _ (fun j _ ↦ integrable_norm_sq (coordMul j a f))]
   congr 1
   funext x
   rw [EuclideanSpace.real_norm_sq_eq, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [norm_coordMul_sq, PiLp.sub_apply]
 
 /-- Leibniz rule: `∂ⱼ ((xⱼ - aⱼ) f) = f + (xⱼ - aⱼ) ∂ⱼ f`. -/
@@ -682,11 +682,11 @@ lemma lineDerivOp_coordMul_apply (j : Fin d) (a : EuclideanSpace ℝ (Fin d))
     ∂_{stdBasis j} (coordMul j a f) x = f x + ((x j - a j : ℝ) : ℂ) * ∂_{stdBasis j} f x := by
   rw [lineDerivOp_apply_eq_fderiv, lineDerivOp_apply_eq_fderiv, coordMul,
     smulLeftCLM_apply (hasTemperateGrowth_coord_sub j a)]
-  have hc : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin d) => x j - a j)
+  have hc : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin d) ↦ x j - a j)
       (EuclideanSpace.proj (𝕜 := ℝ) j) x :=
     (EuclideanSpace.proj (𝕜 := ℝ) j).hasFDerivAt.sub_const (a j)
   have hf := f.hasFDerivAt x
-  have h2 : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin d) => (x j - a j) • f x)
+  have h2 : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin d) ↦ (x j - a j) • f x)
       ((x j - a j) • fderiv ℝ f x + (EuclideanSpace.proj (𝕜 := ℝ) j).smulRight (f x)) x :=
     hc.smul hf
   rw [h2.fderiv]
@@ -819,9 +819,9 @@ theorem heisenberg_uncertainty (f : 𝓢(EuclideanSpace ℝ (Fin d), ℂ))
         rw [norm_mul, Complex.norm_conj]
       have h3 : ∫ x, 2 * l * (‖coordMul j x₀ f x‖ * ‖shiftDeriv j η₀ f x‖) ≤
           ∫ x, l ^ 2 * ‖coordMul j x₀ f x‖ ^ 2 + ‖shiftDeriv j η₀ f x‖ ^ 2 := by
-        refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun x => by positivity)
+        refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun x ↦ by positivity)
           (((integrable_norm_sq _).const_mul _).add (integrable_norm_sq _))
-          (Filter.Eventually.of_forall fun x => ?_)
+          (Filter.Eventually.of_forall fun x ↦ ?_)
         simp only
         nlinarith [sq_nonneg (l * ‖coordMul j x₀ f x‖ - ‖shiftDeriv j η₀ f x‖)]
       rw [integral_const_mul, integral_add ((integrable_norm_sq _).const_mul _)
@@ -835,14 +835,14 @@ theorem heisenberg_uncertainty (f : 𝓢(EuclideanSpace ℝ (Fin d), ℂ))
       calc 2 * l * (-J.re) ≤ 2 * l * ‖J‖ := by gcongr
         _ ≤ 2 * l * ∫ x, ‖coordMul j x₀ f x‖ * ‖shiftDeriv j η₀ f x‖ := by gcongr
         _ ≤ _ := h3
-    have hsum := Finset.sum_le_sum (fun j (_ : j ∈ Finset.univ) => h1 j)
+    have hsum := Finset.sum_le_sum (fun j (_ : j ∈ Finset.univ) ↦ h1 j)
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Finset.sum_add_distrib,
       ← Finset.mul_sum] at hsum
     rw [hA, hB]
     linarith [hsum]
-  have hR0 : 0 ≤ R := integral_nonneg fun x => by positivity
-  have hA0 : 0 ≤ A := Finset.sum_nonneg fun j _ => integral_nonneg fun x => by positivity
-  have hB0 : 0 ≤ B := Finset.sum_nonneg fun j _ => integral_nonneg fun x => by positivity
+  have hR0 : 0 ≤ R := integral_nonneg fun x ↦ by positivity
+  have hA0 : 0 ≤ A := Finset.sum_nonneg fun j _ ↦ integral_nonneg fun x ↦ by positivity
+  have hB0 : 0 ≤ B := Finset.sum_nonneg fun j _ ↦ integral_nonneg fun x ↦ by positivity
   have hdisc : discrim A (-(d * R)) B ≤ 0 := by
     apply discrim_le_zero
     intro l
@@ -882,7 +882,7 @@ variable [CompleteSpace E]
 theorem fourier_laplacian_apply (f : 𝓢(V, E)) (ξ : V) :
     𝓕 (Δ f) ξ = ((-(4 * π ^ 2 * ‖ξ‖ ^ 2) : ℝ) : ℂ) • 𝓕 f ξ := by
   have h : (𝓕 (Δ f) : 𝓢(V, E)) =
-      (-(2 * π) ^ 2 : ℝ) • smulLeftCLM E (fun w : V => (‖w‖ ^ 2 : ℝ)) (𝓕 f) := by
+      (-(2 * π) ^ 2 : ℝ) • smulLeftCLM E (fun w : V ↦ (‖w‖ ^ 2 : ℝ)) (𝓕 f) := by
     rw [laplacian_eq_fourierMultiplierCLM, FourierTransform.fourier_smul,
       fourierMultiplierCLM_apply, FourierTransform.fourier_fourierInv_eq]
   have h1 := DFunLike.congr_fun h ξ
@@ -910,13 +910,13 @@ section IntervalIndicator
 /-- **Fourier transform of the indicator of `[-a, a]`** (`a ≥ 0`):
 `𝓕 𝟙_{[-a,a]}(ξ) = ∫_{-a}^{a} e^{-2πixξ} dx = sin(2πaξ)/(πξ)` for `ξ ≠ 0`, and `2a` at `ξ = 0`. -/
 theorem fourier_indicator_Icc {a : ℝ} (ha : 0 ≤ a) (ξ : ℝ) :
-    𝓕 (fun x : ℝ => (Set.Icc (-a) a).indicator (fun _ => (1 : ℂ)) x) ξ =
+    𝓕 (fun x : ℝ ↦ (Set.Icc (-a) a).indicator (fun _ ↦ (1 : ℂ)) x) ξ =
       if ξ = 0 then (2 * a : ℂ) else ((Real.sin (2 * π * a * ξ) / (π * ξ) : ℝ) : ℂ) := by
   rw [Real.fourier_eq']
-  have h1 : (fun x : ℝ => Complex.exp (((-2 * π * ⟪x, ξ⟫ : ℝ) : ℂ) * Complex.I) •
-      (Set.Icc (-a) a).indicator (fun _ => (1 : ℂ)) x) =
+  have h1 : (fun x : ℝ ↦ Complex.exp (((-2 * π * ⟪x, ξ⟫ : ℝ) : ℂ) * Complex.I) •
+      (Set.Icc (-a) a).indicator (fun _ ↦ (1 : ℂ)) x) =
       (Set.Icc (-a) a).indicator
-        (fun x : ℝ => Complex.exp (((-2 * π * ξ : ℝ) : ℂ) * Complex.I * (x : ℂ))) := by
+        (fun x : ℝ ↦ Complex.exp (((-2 * π * ξ : ℝ) : ℂ) * Complex.I * (x : ℂ))) := by
     funext x
     by_cases hx : x ∈ Set.Icc (-a) a
     · rw [Set.indicator_of_mem hx, Set.indicator_of_mem hx, smul_eq_mul, mul_one]

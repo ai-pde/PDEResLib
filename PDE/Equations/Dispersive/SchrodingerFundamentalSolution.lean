@@ -64,12 +64,12 @@ theorem norm_schrodingerSolution_le {g : EuclideanSpace ℝ (Fin n) → ℂ} (hg
 pointwise bound `norm_schrodingerSolution_le` by taking the (essential) supremum over `x`. -/
 theorem eLpNorm_top_schrodingerSolution_le {g : EuclideanSpace ℝ (Fin n) → ℂ} (hg : Integrable g)
     {t : ℝ} (ht : t ≠ 0) :
-    eLpNorm (fun x => schrodingerSolution g x t) ∞ volume ≤
+    eLpNorm (fun x ↦ schrodingerSolution g x t) ∞ volume ≤
       ENNReal.ofReal ((4 * Real.pi * |t|) ^ (-(n : ℝ) / 2)) * eLpNorm g 1 volume := by
   rw [eLpNorm_exponent_top]
   have hbound : ∀ x, ‖schrodingerSolution g x t‖ ≤
       (4 * Real.pi * |t|) ^ (-(n : ℝ) / 2) * ∫ y, ‖g y‖ :=
-    fun x => norm_schrodingerSolution_le hg x ht
+    fun x ↦ norm_schrodingerSolution_le hg x ht
   refine (eLpNormEssSup_le_of_ae_bound (Filter.Eventually.of_forall hbound)).trans_eq ?_
   rw [ENNReal.ofReal_mul (by positivity), ofReal_integral_norm_eq_lintegral_enorm hg,
     eLpNorm_one_eq_lintegral_enorm]

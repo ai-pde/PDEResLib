@@ -32,8 +32,8 @@ variable {lam Lam : ℝ} (A : EllipticCoeffs d lam Lam)
 private lemma sum_single_mul (p : Fin d) (f : Fin d → ℝ) :
     ∑ k : Fin d, (Pi.single p (1 : ℝ) : Fin d → ℝ) k * f k = f p := by
   rw [Finset.sum_eq_single p
-    (fun b _ hb => by rw [Pi.single_apply]; simp [hb])
-    (fun h => absurd (Finset.mem_univ p) h),
+    (fun b _ hb ↦ by rw [Pi.single_apply]; simp [hb])
+    (fun h ↦ absurd (Finset.mem_univ p) h),
     Pi.single_eq_same, one_mul]
 
 private lemma mul_sum_single (p : Fin d) (f : Fin d → ℝ) :
@@ -46,9 +46,9 @@ private lemma eval_quad (a : Fin d → Fin d → ℝ) (p : Fin d) :
   simp_rw [show ∀ (k l : Fin d),
     a k l * (Pi.single p (1 : ℝ) : Fin d → ℝ) k * (Pi.single p (1 : ℝ) : Fin d → ℝ) l =
     (Pi.single p (1 : ℝ) : Fin d → ℝ) k * (a k l * (Pi.single p (1 : ℝ) : Fin d → ℝ) l) from
-    fun k l => by ring]
+    fun k l ↦ by ring]
   simp_rw [← Finset.mul_sum, mul_sum_single p]
-  exact sum_single_mul p (fun k => a k p)
+  exact sum_single_mul p (fun k ↦ a k p)
 
 private lemma eval_sq (p : Fin d) :
     ∑ k : Fin d, ((Pi.single p (1 : ℝ) : Fin d → ℝ) k) ^ 2 = (1 : ℝ) := by
@@ -60,9 +60,9 @@ private lemma eval_bilin (a : Fin d → Fin d → ℝ) (p q : Fin d) :
   simp_rw [show ∀ (k l : Fin d),
     a k l * (Pi.single p (1 : ℝ) : Fin d → ℝ) k * (Pi.single q (1 : ℝ) : Fin d → ℝ) l =
     (Pi.single p (1 : ℝ) : Fin d → ℝ) k * (a k l * (Pi.single q (1 : ℝ) : Fin d → ℝ) l) from
-    fun k l => by ring]
+    fun k l ↦ by ring]
   simp_rw [← Finset.mul_sum, mul_sum_single q]
-  exact sum_single_mul p (fun k => a k q)
+  exact sum_single_mul p (fun k ↦ a k q)
 
 private lemma expand_plus (a : Fin d → Fin d → ℝ) (i j : Fin d) :
     ∑ k : Fin d, ∑ l : Fin d, a k l *
@@ -76,7 +76,7 @@ private lemma expand_plus (a : Fin d → Fin d → ℝ) (i j : Fin d) :
     (a k l * (Pi.single i (1:ℝ) : Fin d → ℝ) k * (Pi.single j (1:ℝ) : Fin d → ℝ) l) +
     (a k l * (Pi.single j (1:ℝ) : Fin d → ℝ) k * (Pi.single i (1:ℝ) : Fin d → ℝ) l) +
     (a k l * (Pi.single j (1:ℝ) : Fin d → ℝ) k * (Pi.single j (1:ℝ) : Fin d → ℝ) l) from
-    fun k l => by ring]
+    fun k l ↦ by ring]
   simp_rw [Finset.sum_add_distrib, eval_quad a i, eval_bilin a i j, eval_bilin a j i, eval_quad a j]
 
 private lemma expand_minus (a : Fin d → Fin d → ℝ) (i j : Fin d) :
@@ -91,7 +91,7 @@ private lemma expand_minus (a : Fin d → Fin d → ℝ) (i j : Fin d) :
     (a k l * (Pi.single i (1:ℝ) : Fin d → ℝ) k * (Pi.single j (1:ℝ) : Fin d → ℝ) l) -
     (a k l * (Pi.single j (1:ℝ) : Fin d → ℝ) k * (Pi.single i (1:ℝ) : Fin d → ℝ) l) +
     (a k l * (Pi.single j (1:ℝ) : Fin d → ℝ) k * (Pi.single j (1:ℝ) : Fin d → ℝ) l) from
-    fun k l => by ring]
+    fun k l ↦ by ring]
   simp_rw [Finset.sum_add_distrib, Finset.sum_sub_distrib,
     eval_quad a i, eval_bilin a i j, eval_bilin a j i, eval_quad a j]
 
@@ -102,14 +102,14 @@ private lemma sq_plus (i j : Fin d) (hij : i ≠ j) :
     ((Pi.single i (1:ℝ) : Fin d → ℝ) k + (Pi.single j (1:ℝ) : Fin d → ℝ) k) ^ 2 =
     ((Pi.single i (1:ℝ) : Fin d → ℝ) k) ^ 2 +
     2 * ((Pi.single i (1:ℝ) : Fin d → ℝ) k * (Pi.single j (1:ℝ) : Fin d → ℝ) k) +
-    ((Pi.single j (1:ℝ) : Fin d → ℝ) k) ^ 2 from fun k => by ring]
+    ((Pi.single j (1:ℝ) : Fin d → ℝ) k) ^ 2 from fun k ↦ by ring]
   rw [Finset.sum_add_distrib, Finset.sum_add_distrib, eval_sq i, eval_sq j]
   suffices h : ∑ k : Fin d, 2 * ((Pi.single i (1:ℝ) : Fin d → ℝ) k *
       (Pi.single j (1:ℝ) : Fin d → ℝ) k) = 0 by linarith
   simp_rw [show ∀ k : Fin d, 2 * ((Pi.single i (1:ℝ) : Fin d → ℝ) k *
     (Pi.single j (1:ℝ) : Fin d → ℝ) k) =
     (Pi.single i (1:ℝ) : Fin d → ℝ) k * (2 * (Pi.single j (1:ℝ) : Fin d → ℝ) k) from
-    fun k => by ring]
+    fun k ↦ by ring]
   rw [sum_single_mul, Pi.single_apply, if_neg hij, mul_zero]
 
 private lemma sq_minus (i j : Fin d) (hij : i ≠ j) :
@@ -119,14 +119,14 @@ private lemma sq_minus (i j : Fin d) (hij : i ≠ j) :
     ((Pi.single i (1:ℝ) : Fin d → ℝ) k - (Pi.single j (1:ℝ) : Fin d → ℝ) k) ^ 2 =
     ((Pi.single i (1:ℝ) : Fin d → ℝ) k) ^ 2 -
     2 * ((Pi.single i (1:ℝ) : Fin d → ℝ) k * (Pi.single j (1:ℝ) : Fin d → ℝ) k) +
-    ((Pi.single j (1:ℝ) : Fin d → ℝ) k) ^ 2 from fun k => by ring]
+    ((Pi.single j (1:ℝ) : Fin d → ℝ) k) ^ 2 from fun k ↦ by ring]
   rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, eval_sq i, eval_sq j]
   suffices h : ∑ k : Fin d, 2 * ((Pi.single i (1:ℝ) : Fin d → ℝ) k *
       (Pi.single j (1:ℝ) : Fin d → ℝ) k) = 0 by linarith
   simp_rw [show ∀ k : Fin d, 2 * ((Pi.single i (1:ℝ) : Fin d → ℝ) k *
     (Pi.single j (1:ℝ) : Fin d → ℝ) k) =
     (Pi.single i (1:ℝ) : Fin d → ℝ) k * (2 * (Pi.single j (1:ℝ) : Fin d → ℝ) k) from
-    fun k => by ring]
+    fun k ↦ by ring]
   rw [sum_single_mul, Pi.single_apply, if_neg hij, mul_zero]
 
 /-- Entries are bounded by `Λ` (from the two-sided quadratic bounds). -/
@@ -142,10 +142,10 @@ theorem EllipticCoeffs.abs_le (hlam : 0 ≤ lam) (i j : Fin d) (x : EuclideanSpa
     set ei : Fin d → ℝ := Pi.single i 1
     set ej : Fin d → ℝ := Pi.single j 1
     -- Upper/lower for ξ = ei + ej and ξ = ei - ej
-    have hp_up := A.upper x (fun k => ei k + ej k)
-    have hp_lo := A.lower x (fun k => ei k + ej k)
-    have hm_up := A.upper x (fun k => ei k - ej k)
-    have hm_lo := A.lower x (fun k => ei k - ej k)
+    have hp_up := A.upper x (fun k ↦ ei k + ej k)
+    have hp_lo := A.lower x (fun k ↦ ei k + ej k)
+    have hm_up := A.upper x (fun k ↦ ei k - ej k)
+    have hm_lo := A.lower x (fun k ↦ ei k - ej k)
     rw [expand_plus (A.a · · x) i j, sq_plus i j hij] at hp_up hp_lo
     rw [expand_minus (A.a · · x) i j, sq_minus i j hij] at hm_up hm_lo
     rw [A.symm j i x] at hp_up hp_lo hm_up hm_lo
@@ -169,8 +169,8 @@ private lemma abs_le_gen (i j : Fin d) (x : EuclideanSpace ℝ (Fin d)) :
                               by linarith [le_abs_self Lam, abs_nonneg lam]⟩
   · set ei : Fin d → ℝ := Pi.single i 1
     set ej : Fin d → ℝ := Pi.single j 1
-    have hp_up := A.upper x (fun k => ei k + ej k)
-    have hm_up := A.upper x (fun k => ei k - ej k)
+    have hp_up := A.upper x (fun k ↦ ei k + ej k)
+    have hm_up := A.upper x (fun k ↦ ei k - ej k)
     rw [expand_plus (A.a · · x) i j, sq_plus i j hij] at hp_up
     rw [expand_minus (A.a · · x) i j, sq_minus i j hij] at hm_up
     rw [A.symm j i x] at hp_up hm_up
@@ -193,8 +193,8 @@ theorem EllipticCoeffs.abs_bilin_le [NeZero d] (hlam : 0 ≤ lam) (x : Euclidean
   set Sη := ∑ i, η i ^ 2 with hSη_def
   have hQξ_lo := A.lower x ξ; have hQξ_up := A.upper x ξ
   have hQη_lo := A.lower x η; have hQη_up := A.upper x η
-  have hSξ_nn : 0 ≤ Sξ := Finset.sum_nonneg fun _ _ => sq_nonneg _
-  have hSη_nn : 0 ≤ Sη := Finset.sum_nonneg fun _ _ => sq_nonneg _
+  have hSξ_nn : 0 ≤ Sξ := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  have hSη_nn : 0 ≤ Sη := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   have hQξ_nn : 0 ≤ Qξ := le_trans (by positivity) hQξ_lo
   have hQη_nn : 0 ≤ Qη := le_trans (by positivity) hQη_lo
   have hLam_nn : 0 ≤ Lam := by
@@ -208,7 +208,7 @@ theorem EllipticCoeffs.abs_bilin_le [NeZero d] (hlam : 0 ≤ lam) (x : Euclidean
     intro t
     simp_rw [show ∀ i j, A.a i j x * (ξ i + t * η i) * (ξ j + t * η j) =
       A.a i j x * ξ i * ξ j + t * (A.a i j x * ξ i * η j) +
-      t * (A.a i j x * ξ j * η i) + t ^ 2 * (A.a i j x * η i * η j) from fun i j => by ring,
+      t * (A.a i j x * ξ j * η i) + t ^ 2 * (A.a i j x * η i * η j) from fun i j ↦ by ring,
       Finset.sum_add_distrib]
     have h_B1 : ∑ i, ∑ j, t * (A.a i j x * ξ j * η i) = t * B := by
       simp_rw [← Finset.mul_sum]; rfl
@@ -224,10 +224,10 @@ theorem EllipticCoeffs.abs_bilin_le [NeZero d] (hlam : 0 ≤ lam) (x : Euclidean
   -- ∀ t, 0 ≤ Qξ + 2tB + t²Qη
   have hquad : ∀ t : ℝ, 0 ≤ Qξ + 2 * t * B + t ^ 2 * Qη := by
     intro t
-    have h1 := A.lower x (fun i => ξ i + t * η i)
+    have h1 := A.lower x (fun i ↦ ξ i + t * η i)
     rw [bilin_expand] at h1
     have hS_nn : 0 ≤ ∑ i : Fin d, (ξ i + t * η i) ^ 2 :=
-      Finset.sum_nonneg fun _ _ => sq_nonneg _
+      Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
     linarith [mul_nonneg hlam hS_nn]
   -- Discriminant: B² ≤ Qξ * Qη
   have discrim : B ^ 2 ≤ Qξ * Qη := by
@@ -270,23 +270,23 @@ noncomputable def coeffForm (u v : WkpSpace volume Ω 2 1 ℝ) : ℝ :=
 
 /-- Each integrand `a_{ij} ∂ⱼu ∂ᵢv` is integrable (no `hlam` needed). -/
 theorem coeffForm_integrable (u v : WkpSpace volume Ω 2 1 ℝ) (i j : Fin d) :
-    Integrable (fun x => A.a i j x * u.partialDerivLp j le_rfl x *
+    Integrable (fun x ↦ A.a i j x * u.partialDerivLp j le_rfl x *
       v.partialDerivLp i le_rfl x) (volume.restrict (Ω : Set _)) := by
-  have hprod : Integrable (fun x => u.partialDerivLp j le_rfl x *
+  have hprod : Integrable (fun x ↦ u.partialDerivLp j le_rfl x *
       v.partialDerivLp i le_rfl x) (volume.restrict (Ω : Set _)) :=
     MemLp.integrable_mul (Lp.memLp (u.partialDerivLp j le_rfl))
       (Lp.memLp (v.partialDerivLp i le_rfl))
   have hmeas : AEStronglyMeasurable (A.a i j) (volume.restrict (Ω : Set _)) :=
     (A.measurable i j).aestronglyMeasurable
   have hbnd : ∀ᵐ x ∂(volume.restrict (Ω : Set _)), ‖A.a i j x‖ ≤ |lam| + |Lam| :=
-    ae_of_all _ fun x => by rw [Real.norm_eq_abs]; exact abs_le_gen A i j x
-  exact (hprod.bdd_mul hmeas hbnd).congr (ae_of_all _ fun x => by ring)
+    ae_of_all _ fun x ↦ by rw [Real.norm_eq_abs]; exact abs_le_gen A i j x
+  exact (hprod.bdd_mul hmeas hbnd).congr (ae_of_all _ fun x ↦ by ring)
 
 theorem coeffForm_comm (u v : WkpSpace volume Ω 2 1 ℝ) : coeffForm A u v = coeffForm A v u := by
   simp only [coeffForm]
   rw [Finset.sum_comm]
   congr 1; ext i; congr 1; ext j
-  refine integral_congr_ae (ae_of_all _ fun y => ?_)
+  refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
   have h : A.a j i y = A.a i j y := A.symm j i y
   dsimp only; rw [h]; ring
 
@@ -327,38 +327,38 @@ theorem le_coeffForm_self (hlam : 0 ≤ lam) (u : WkpSpace volume Ω 2 1 ℝ) :
   have hinner : ∀ i : Fin d, ∑ j, ∫ x in Ω, A.a i j x * u.partialDerivLp j le_rfl x *
       u.partialDerivLp i le_rfl x =
     ∫ x in Ω, ∑ j, A.a i j x * u.partialDerivLp j le_rfl x * u.partialDerivLp i le_rfl x :=
-    fun i => (integral_finsetSum _ fun j _ => coeffForm_integrable A u u i j).symm
+    fun i ↦ (integral_finsetSum _ fun j _ ↦ coeffForm_integrable A u u i j).symm
   simp_rw [hinner]
-  rw [← integral_finsetSum _ fun i _ =>
-    integrable_finsetSum _ fun j _ => coeffForm_integrable A u u i j]
+  rw [← integral_finsetSum _ fun i _ ↦
+    integrable_finsetSum _ fun j _ ↦ coeffForm_integrable A u u i j]
   -- Convert ∑ ‖∂u‖² to ∫ ∑ (∂u)²
   have hnorm_eq : ∀ i : Fin d, ‖u.partialDerivLp i le_rfl‖ ^ 2 =
       ∫ x in Ω, (u.partialDerivLp i le_rfl x) ^ 2 := by
     intro i
     rw [← real_inner_self_eq_norm_sq, L2.inner_def]
-    exact integral_congr_ae (ae_of_all _ fun x => inner_eq_sq _)
+    exact integral_congr_ae (ae_of_all _ fun x ↦ inner_eq_sq _)
   simp_rw [hnorm_eq]
   have hsq_int : ∀ i : Fin d,
-      Integrable (fun x => (u.partialDerivLp i le_rfl x) ^ 2) (volume.restrict (Ω : Set _)) := by
+      Integrable (fun x ↦ (u.partialDerivLp i le_rfl x) ^ 2) (volume.restrict (Ω : Set _)) := by
     intro i
-    have heq : (fun x => (u.partialDerivLp i le_rfl x) ^ 2) =
-        (fun x => u.partialDerivLp i le_rfl x *
-          u.partialDerivLp i le_rfl x) := funext fun x => sq _
+    have heq : (fun x ↦ (u.partialDerivLp i le_rfl x) ^ 2) =
+        (fun x ↦ u.partialDerivLp i le_rfl x *
+          u.partialDerivLp i le_rfl x) := funext fun x ↦ sq _
     rw [heq]
     exact MemLp.integrable_mul (Lp.memLp (u.partialDerivLp i le_rfl))
       (Lp.memLp (u.partialDerivLp i le_rfl))
   let sqTerm (i : Fin d) (x : EuclideanSpace ℝ (Fin d)) : ℝ := (u.partialDerivLp i le_rfl x) ^ 2
   have hsqi (i : Fin d) : Integrable (sqTerm i) (volume.restrict (Ω : Set _)) := hsq_int i
-  have hsum : Integrable (fun x => ∑ i, sqTerm i x) (volume.restrict (Ω : Set _)) :=
-    integrable_finsetSum Finset.univ (f := sqTerm) (fun i _ => hsqi i)
-  rw [← integral_finsetSum _ fun i _ => hsq_int i, ← integral_const_mul]
+  have hsum : Integrable (fun x ↦ ∑ i, sqTerm i x) (volume.restrict (Ω : Set _)) :=
+    integrable_finsetSum Finset.univ (f := sqTerm) (fun i _ ↦ hsqi i)
+  rw [← integral_finsetSum _ fun i _ ↦ hsq_int i, ← integral_const_mul]
   apply integral_mono_ae
   · exact hsum.const_mul _
-  · exact integrable_finsetSum _ fun i _ =>
-      integrable_finsetSum _ fun j _ => coeffForm_integrable A u u i j
-  · exact ae_of_all _ fun x => by
+  · exact integrable_finsetSum _ fun i _ ↦
+      integrable_finsetSum _ fun j _ ↦ coeffForm_integrable A u u i j
+  · exact ae_of_all _ fun x ↦ by
       dsimp only
-      have h := A.lower x (fun i => u.partialDerivLp i le_rfl x)
+      have h := A.lower x (fun i ↦ u.partialDerivLp i le_rfl x)
       refine le_trans h (le_of_eq ?_)
       congr 1; ext i; congr 1; ext j; ring
 
@@ -369,37 +369,37 @@ theorem coeffForm_self_le (hlam : 0 ≤ lam) (u : WkpSpace volume Ω 2 1 ℝ) :
   have hinner : ∀ i : Fin d, ∑ j, ∫ x in Ω, A.a i j x * u.partialDerivLp j le_rfl x *
       u.partialDerivLp i le_rfl x =
     ∫ x in Ω, ∑ j, A.a i j x * u.partialDerivLp j le_rfl x * u.partialDerivLp i le_rfl x :=
-    fun i => (integral_finsetSum _ fun j _ => coeffForm_integrable A u u i j).symm
+    fun i ↦ (integral_finsetSum _ fun j _ ↦ coeffForm_integrable A u u i j).symm
   simp_rw [hinner]
-  rw [← integral_finsetSum _ fun i _ =>
-    integrable_finsetSum _ fun j _ => coeffForm_integrable A u u i j]
+  rw [← integral_finsetSum _ fun i _ ↦
+    integrable_finsetSum _ fun j _ ↦ coeffForm_integrable A u u i j]
   have hnorm_eq : ∀ i : Fin d, ‖u.partialDerivLp i le_rfl‖ ^ 2 =
       ∫ x in Ω, (u.partialDerivLp i le_rfl x) ^ 2 := by
     intro i
     rw [← real_inner_self_eq_norm_sq, L2.inner_def]
-    exact integral_congr_ae (ae_of_all _ fun x => inner_eq_sq _)
+    exact integral_congr_ae (ae_of_all _ fun x ↦ inner_eq_sq _)
   simp_rw [hnorm_eq]
   have hsq_int : ∀ i : Fin d,
-      Integrable (fun x => (u.partialDerivLp i le_rfl x) ^ 2) (volume.restrict (Ω : Set _)) := by
+      Integrable (fun x ↦ (u.partialDerivLp i le_rfl x) ^ 2) (volume.restrict (Ω : Set _)) := by
     intro i
-    have heq : (fun x => (u.partialDerivLp i le_rfl x) ^ 2) =
-        (fun x => u.partialDerivLp i le_rfl x *
-          u.partialDerivLp i le_rfl x) := funext fun x => sq _
+    have heq : (fun x ↦ (u.partialDerivLp i le_rfl x) ^ 2) =
+        (fun x ↦ u.partialDerivLp i le_rfl x *
+          u.partialDerivLp i le_rfl x) := funext fun x ↦ sq _
     rw [heq]
     exact MemLp.integrable_mul (Lp.memLp (u.partialDerivLp i le_rfl))
       (Lp.memLp (u.partialDerivLp i le_rfl))
   let sqTerm (i : Fin d) (x : EuclideanSpace ℝ (Fin d)) : ℝ := (u.partialDerivLp i le_rfl x) ^ 2
   have hsqi (i : Fin d) : Integrable (sqTerm i) (volume.restrict (Ω : Set _)) := hsq_int i
-  have hsum : Integrable (fun x => ∑ i, sqTerm i x) (volume.restrict (Ω : Set _)) :=
-    integrable_finsetSum Finset.univ (f := sqTerm) (fun i _ => hsqi i)
-  rw [← integral_finsetSum _ fun i _ => hsq_int i, ← integral_const_mul]
+  have hsum : Integrable (fun x ↦ ∑ i, sqTerm i x) (volume.restrict (Ω : Set _)) :=
+    integrable_finsetSum Finset.univ (f := sqTerm) (fun i _ ↦ hsqi i)
+  rw [← integral_finsetSum _ fun i _ ↦ hsq_int i, ← integral_const_mul]
   apply integral_mono_ae
-  · exact integrable_finsetSum _ fun i _ =>
-      integrable_finsetSum _ fun j _ => coeffForm_integrable A u u i j
+  · exact integrable_finsetSum _ fun i _ ↦
+      integrable_finsetSum _ fun j _ ↦ coeffForm_integrable A u u i j
   · exact hsum.const_mul _
-  · exact ae_of_all _ fun x => by
+  · exact ae_of_all _ fun x ↦ by
       dsimp only
-      have h := A.upper x (fun i => u.partialDerivLp i le_rfl x)
+      have h := A.upper x (fun i ↦ u.partialDerivLp i le_rfl x)
       refine le_trans (le_of_eq ?_) h
       congr 1; ext i; congr 1; ext j; ring
 
@@ -559,13 +559,13 @@ private lemma linear_coeff_eq_zero' {K M : ℝ} (h : ∀ t : ℝ, 0 ≤ 2 * t * 
 /-- **Dirichlet's principle**: a minimiser of `I` is a weak solution. -/
 theorem IsCoeffMinimizer.isCoeffWeakSolution {g v : WkpSpace volume Ω 2 1 ℝ}
     (hv : IsCoeffMinimizer A g v) : IsCoeffWeakSolution A g v := by
-  refine ⟨hv.1, fun φ hφ => ?_⟩
+  refine ⟨hv.1, fun φ hφ ↦ ?_⟩
   have hmem : ∀ t : ℝ, (v + t • φ) - g ∈ WkpZero volume Ω 2 1 ℝ := by
     intro t
     have : (v + t • φ) - g = (v - g) + t • φ := by abel
     rw [this]; exact Submodule.add_mem _ hv.1 (Submodule.smul_mem _ t hφ)
   have hineq : ∀ t : ℝ, coeffEnergy A v ≤ coeffEnergy A (v + t • φ) :=
-    fun t => hv.2 _ (hmem t)
+    fun t ↦ hv.2 _ (hmem t)
   have hexp : ∀ t : ℝ, coeffEnergy A (v + t • φ) =
       coeffEnergy A v + 2 * t * coeffForm A v φ + t ^ 2 * coeffEnergy A φ := by
     intro t; simp only [coeffEnergy]

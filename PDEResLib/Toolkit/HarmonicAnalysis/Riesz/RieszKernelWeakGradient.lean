@@ -66,7 +66,7 @@ omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 theorem hasFDerivAt_regKernel {a ε : ℝ} (hε : ε ≠ 0) (z : V) :
     HasFDerivAt (regKernel a ε)
       ((-a / 2 * (‖z‖ ^ 2 + ε ^ 2) ^ (-a / 2 - 1)) • (2 • innerSL ℝ z)) z := by
-  have h1 : HasFDerivAt (fun x : V => ‖x‖ ^ 2 + ε ^ 2) (2 • innerSL ℝ z) z :=
+  have h1 : HasFDerivAt (fun x : V ↦ ‖x‖ ^ 2 + ε ^ 2) (2 • innerSL ℝ z) z :=
     (hasStrictFDerivAt_norm_sq z).hasFDerivAt.add_const _
   exact h1.rpow_const (Or.inl (norm_sq_add_sq_pos hε z).ne')
 
@@ -80,13 +80,13 @@ theorem fderiv_regKernel_apply {a ε : ℝ} (hε : ε ≠ 0) (z v : V) :
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 theorem contDiff_regKernel {a ε : ℝ} (hε : ε ≠ 0) : ContDiff ℝ 1 (regKernel (V := V) a ε) := by
-  have h1 : ContDiff ℝ 1 fun z : V => ‖z‖ ^ 2 + ε ^ 2 :=
+  have h1 : ContDiff ℝ 1 fun z : V ↦ ‖z‖ ^ 2 + ε ^ 2 :=
     (contDiff_norm_sq ℝ (E := V)).add contDiff_const
-  exact h1.rpow_const_of_ne fun z => (norm_sq_add_sq_pos hε z).ne'
+  exact h1.rpow_const_of_ne fun z ↦ (norm_sq_add_sq_pos hε z).ne'
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 theorem continuous_fderiv_regKernel_apply {a ε : ℝ} (hε : ε ≠ 0) (v : V) :
-    Continuous fun z => fderiv ℝ (regKernel a ε) z v :=
+    Continuous fun z ↦ fderiv ℝ (regKernel a ε) z v :=
   ((contDiff_regKernel hε).continuous_fderiv one_ne_zero).clm_apply continuous_const
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
@@ -125,9 +125,9 @@ theorem abs_fderiv_regKernel_le {a : ℝ} (ha : 0 ≤ a) {ε : ℝ} (hε : ε �
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- `K_ε(z) → ‖z‖^{-a}` as `ε → 0` (`z ≠ 0`). -/
 theorem tendsto_regKernel {a : ℝ} {z : V} (hz : z ≠ 0) :
-    Tendsto (fun ε : ℝ => regKernel a ε z) (𝓝 0) (𝓝 (‖z‖ ^ (-a))) := by
+    Tendsto (fun ε : ℝ ↦ regKernel a ε z) (𝓝 0) (𝓝 (‖z‖ ^ (-a))) := by
   have hz0 : ‖z‖ ≠ 0 := norm_ne_zero_iff.mpr hz
-  have hc : ContinuousAt (fun ε : ℝ => (‖z‖ ^ 2 + ε ^ 2) ^ (-a / 2)) 0 := by
+  have hc : ContinuousAt (fun ε : ℝ ↦ (‖z‖ ^ 2 + ε ^ 2) ^ (-a / 2)) 0 := by
     refine ContinuousAt.rpow_const ?_ (Or.inl ?_)
     · exact (continuous_const.add (continuous_pow 2)).continuousAt
     · simp only [ne_eq, zero_pow two_ne_zero, add_zero]
@@ -140,10 +140,10 @@ theorem tendsto_regKernel {a : ℝ} {z : V} (hz : z ≠ 0) :
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- `∂_v K_ε(z) → ∂_v K(z)` as `ε → 0` (`z ≠ 0`). -/
 theorem tendsto_fderiv_regKernel {a : ℝ} {z : V} (hz : z ≠ 0) (v : V) :
-    Tendsto (fun ε : ℝ => -a * (‖z‖ ^ 2 + ε ^ 2) ^ (-a / 2 - 1) * ⟪z, v⟫) (𝓝 0)
+    Tendsto (fun ε : ℝ ↦ -a * (‖z‖ ^ 2 + ε ^ 2) ^ (-a / 2 - 1) * ⟪z, v⟫) (𝓝 0)
       (𝓝 (kernelDirDeriv a v z)) := by
   have hz0 : ‖z‖ ≠ 0 := norm_ne_zero_iff.mpr hz
-  have hc : ContinuousAt (fun ε : ℝ => -a * (‖z‖ ^ 2 + ε ^ 2) ^ (-a / 2 - 1) * ⟪z, v⟫) 0 := by
+  have hc : ContinuousAt (fun ε : ℝ ↦ -a * (‖z‖ ^ 2 + ε ^ 2) ^ (-a / 2 - 1) * ⟪z, v⟫) 0 := by
     refine (continuousAt_const.mul (ContinuousAt.rpow_const ?_ (Or.inl ?_))).mul continuousAt_const
     · exact (continuous_const.add (continuous_pow 2)).continuousAt
     · simp only [ne_eq, zero_pow two_ne_zero, add_zero]
@@ -157,8 +157,8 @@ theorem tendsto_fderiv_regKernel {a : ℝ} {z : V} (hz : z ≠ 0) (v : V) :
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 theorem hasFDerivAt_regKernel_sub {a ε : ℝ} (hε : ε ≠ 0) (y x : V) :
-    HasFDerivAt (fun x => regKernel a ε (x - y)) (fderiv ℝ (regKernel a ε) (x - y)) x := by
-  have h' : HasFDerivAt (fun x : V => x - y) (ContinuousLinearMap.id ℝ V) x :=
+    HasFDerivAt (fun x ↦ regKernel a ε (x - y)) (fderiv ℝ (regKernel a ε) (x - y)) x := by
+  have h' : HasFDerivAt (fun x : V ↦ x - y) (ContinuousLinearMap.id ℝ V) x :=
     (hasFDerivAt_id x).sub_const y
   have h := (hasFDerivAt_regKernel (a := a) hε (x - y)).comp x h'
   rw [ContinuousLinearMap.comp_id] at h
@@ -170,19 +170,19 @@ theorem integral_regKernel_sub_mul_fderiv {a ε : ℝ} (hε : ε ≠ 0) {η : V 
     (hη : ContDiff ℝ 1 η) (hηc : HasCompactSupport η) (y v : V) :
     ∫ x, regKernel a ε (x - y) * fderiv ℝ η x v
       = -∫ x, fderiv ℝ (regKernel a ε) (x - y) v * η x := by
-  have hK : Continuous fun x => regKernel a ε (x - y) :=
+  have hK : Continuous fun x ↦ regKernel a ε (x - y) :=
     (contDiff_regKernel hε).continuous.comp (continuous_id.sub continuous_const)
-  have hK' : Continuous fun x => fderiv ℝ (regKernel a ε) (x - y) v :=
+  have hK' : Continuous fun x ↦ fderiv ℝ (regKernel a ε) (x - y) v :=
     (continuous_fderiv_regKernel_apply hε v).comp (continuous_id.sub continuous_const)
-  have hη' : Continuous fun x => fderiv ℝ η x v :=
+  have hη' : Continuous fun x ↦ fderiv ℝ η x v :=
     (hη.continuous_fderiv one_ne_zero).clm_apply continuous_const
-  have hη'c : HasCompactSupport fun x => fderiv ℝ η x v :=
-    (hηc.fderiv ℝ).comp_left (g := fun L : V →L[ℝ] ℝ => L v) (by simp)
-  have hfd : ∀ x, fderiv ℝ (fun x => regKernel a ε (x - y)) x v
+  have hη'c : HasCompactSupport fun x ↦ fderiv ℝ η x v :=
+    (hηc.fderiv ℝ).comp_left (g := fun L : V →L[ℝ] ℝ ↦ L v) (by simp)
+  have hfd : ∀ x, fderiv ℝ (fun x ↦ regKernel a ε (x - y)) x v
       = fderiv ℝ (regKernel a ε) (x - y) v :=
-    fun x => by rw [(hasFDerivAt_regKernel_sub hε y x).fderiv]
+    fun x ↦ by rw [(hasFDerivAt_regKernel_sub hε y x).fderiv]
   have h := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable (μ := volume)
-    (f := fun x => regKernel a ε (x - y)) (g := η) (v := v) ?_ ?_ ?_ ?_ ?_
+    (f := fun x ↦ regKernel a ε (x - y)) (g := η) (v := v) ?_ ?_ ?_ ?_ ?_
   · simp_rw [hfd] at h
     exact h
   · simp_rw [hfd]
@@ -197,10 +197,10 @@ theorem integral_regKernel_sub_mul_fderiv {a ε : ℝ} (hε : ε ≠ 0) {η : V 
 /-- `‖· − y‖^{-a}` is integrable on `B(y, R)` for `a < n`. -/
 theorem integrableOn_norm_sub_rpow_neg_ball [Nontrivial V] {a : ℝ} (ha : a < Module.finrank ℝ V)
     (y : V) {R : ℝ} (hR : 0 < R) :
-    IntegrableOn (fun x : V => ‖x - y‖ ^ (-a)) (ball y R) := by
+    IntegrableOn (fun x : V ↦ ‖x - y‖ ^ (-a)) (ball y R) := by
   have h := (measurePreserving_sub_right (volume : Measure V) y).integrableOn_comp_preimage
-    (measurableEmbedding_subRight y) (f := fun z : V => ‖z‖ ^ (-a)) (s := ball (0 : V) R)
-  have hpre : (fun x : V => x - y) ⁻¹' ball (0 : V) R = ball y R := by
+    (measurableEmbedding_subRight y) (f := fun z : V ↦ ‖z‖ ^ (-a)) (s := ball (0 : V) R)
+  have hpre : (fun x : V ↦ x - y) ⁻¹' ball (0 : V) R = ball y R := by
     ext x
     simp [dist_eq_norm]
   rw [hpre] at h
@@ -209,20 +209,20 @@ theorem integrableOn_norm_sub_rpow_neg_ball [Nontrivial V] {a : ℝ} (ha : a < M
 /-- `‖x − y‖^{-a} g(x)` is integrable for `g` continuous with compact support and `a < n`. -/
 theorem integrable_norm_sub_rpow_neg_mul [Nontrivial V] {a : ℝ} (ha : a < Module.finrank ℝ V)
     (y : V) {g : V → ℝ} (hg : Continuous g) (hgc : HasCompactSupport g) :
-    Integrable fun x : V => ‖x - y‖ ^ (-a) * g x := by
+    Integrable fun x : V ↦ ‖x - y‖ ^ (-a) * g x := by
   obtain ⟨R, hR, hRsupp⟩ := hgc.isCompact.isBounded.subset_ball_lt 0 y
-  have hsupp : Function.support (fun x : V => ‖x - y‖ ^ (-a) * g x) ⊆ ball y R := by
+  have hsupp : Function.support (fun x : V ↦ ‖x - y‖ ^ (-a) * g x) ⊆ ball y R := by
     intro x hx
     by_contra hxR
     refine hx ?_
     show ‖x - y‖ ^ (-a) * g x = 0
-    rw [image_eq_zero_of_notMem_tsupport (fun h => hxR (hRsupp h)), mul_zero]
+    rw [image_eq_zero_of_notMem_tsupport (fun h ↦ hxR (hRsupp h)), mul_zero]
   rw [← integrableOn_iff_integrable_of_support_subset hsupp]
   obtain ⟨M, hM⟩ := hgc.exists_bound_of_continuous hg
   refine Integrable.mono' ((integrableOn_norm_sub_rpow_neg_ball ha y hR).norm.mul_const M) ?_ ?_
   · exact (((measurable_norm.comp (measurable_id.sub_const y)).pow_const _).aestronglyMeasurable.mul
       hg.aestronglyMeasurable).restrict
-  · refine ae_restrict_of_forall_mem measurableSet_ball fun x _ => ?_
+  · refine ae_restrict_of_forall_mem measurableSet_ball fun x _ ↦ ?_
     rw [norm_mul]
     exact mul_le_mul_of_nonneg_left (hM x) (norm_nonneg _)
 
@@ -241,18 +241,18 @@ theorem integral_norm_sub_rpow_neg_mul_fderiv [Nontrivial V] {a : ℝ} (ha : 0 �
     (hηc : HasCompactSupport η) (y v : V) :
     ∫ x, ‖x - y‖ ^ (-a) * fderiv ℝ η x v = -∫ x, kernelDirDeriv a v (x - y) * η x := by
   have han : a < Module.finrank ℝ V := by linarith
-  set ε : ℕ → ℝ := fun k => 1 / ((k : ℝ) + 1) with hε_def
-  have hεpos : ∀ k, ε k ≠ 0 := fun k => by positivity
+  set ε : ℕ → ℝ := fun k ↦ 1 / ((k : ℝ) + 1) with hε_def
+  have hεpos : ∀ k, ε k ≠ 0 := fun k ↦ by positivity
   have hε0 : Tendsto ε atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
-  have hη' : Continuous fun x => fderiv ℝ η x v :=
+  have hη' : Continuous fun x ↦ fderiv ℝ η x v :=
     (hη.continuous_fderiv one_ne_zero).clm_apply continuous_const
-  have hη'c : HasCompactSupport fun x => fderiv ℝ η x v :=
-    (hηc.fderiv ℝ).comp_left (g := fun L : V →L[ℝ] ℝ => L v) (by simp)
+  have hη'c : HasCompactSupport fun x ↦ fderiv ℝ η x v :=
+    (hηc.fderiv ℝ).comp_left (g := fun L : V →L[ℝ] ℝ ↦ L v) (by simp)
   -- the left-hand sides converge
-  have hL : Tendsto (fun k => ∫ x, regKernel a (ε k) (x - y) * fderiv ℝ η x v) atTop
+  have hL : Tendsto (fun k ↦ ∫ x, regKernel a (ε k) (x - y) * fderiv ℝ η x v) atTop
       (𝓝 (∫ x, ‖x - y‖ ^ (-a) * fderiv ℝ η x v)) := by
     refine tendsto_integral_of_dominated_convergence
-      (fun x => ‖x - y‖ ^ (-a) * ‖fderiv ℝ η x v‖) ?_ ?_ ?_ ?_
+      (fun x ↦ ‖x - y‖ ^ (-a) * ‖fderiv ℝ η x v‖) ?_ ?_ ?_ ?_
     · intro k
       exact (((contDiff_regKernel (hεpos k)).continuous.comp
         (continuous_id.sub continuous_const)).mul hη').aestronglyMeasurable
@@ -264,10 +264,10 @@ theorem integral_norm_sub_rpow_neg_mul_fderiv [Nontrivial V] {a : ℝ} (ha : 0 �
     · filter_upwards [ae_ne y] with x hx
       exact ((tendsto_regKernel (sub_ne_zero.mpr hx)).comp hε0).mul_const _
   -- the right-hand sides converge
-  have hR : Tendsto (fun k => ∫ x, fderiv ℝ (regKernel a (ε k)) (x - y) v * η x) atTop
+  have hR : Tendsto (fun k ↦ ∫ x, fderiv ℝ (regKernel a (ε k)) (x - y) v * η x) atTop
       (𝓝 (∫ x, kernelDirDeriv a v (x - y) * η x)) := by
     refine tendsto_integral_of_dominated_convergence
-      (fun x => ‖x - y‖ ^ (-(a + 1)) * (a * ‖v‖ * ‖η x‖)) ?_ ?_ ?_ ?_
+      (fun x ↦ ‖x - y‖ ^ (-(a + 1)) * (a * ‖v‖ * ‖η x‖)) ?_ ?_ ?_ ?_
     · intro k
       exact (((continuous_fderiv_regKernel_apply (hεpos k) v).comp
         (continuous_id.sub continuous_const)).mul hη.continuous).aestronglyMeasurable
@@ -285,12 +285,12 @@ theorem integral_norm_sub_rpow_neg_mul_fderiv [Nontrivial V] {a : ℝ} (ha : 0 �
             ring
     · filter_upwards [ae_ne y] with x hx
       have h1 := (tendsto_fderiv_regKernel (a := a) (sub_ne_zero.mpr hx) v).comp hε0
-      refine (h1.mul_const (η x)).congr fun k => ?_
+      refine (h1.mul_const (η x)).congr fun k ↦ ?_
       simp only [Function.comp_apply]
       rw [fderiv_regKernel_apply (hεpos k)]
   have heq : ∀ k, ∫ x, regKernel a (ε k) (x - y) * fderiv ℝ η x v
       = -∫ x, fderiv ℝ (regKernel a (ε k)) (x - y) v * η x :=
-    fun k => integral_regKernel_sub_mul_fderiv (hεpos k) hη hηc y v
+    fun k ↦ integral_regKernel_sub_mul_fderiv (hεpos k) hη hηc y v
   simp_rw [heq] at hL
   exact tendsto_nhds_unique hL hR.neg
 

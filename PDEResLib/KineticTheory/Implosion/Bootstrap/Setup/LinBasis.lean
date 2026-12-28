@@ -49,11 +49,11 @@ theorem IsSchwartzFn.bounded_lb {f : Vel 3 → ℝ} (hf : IsSchwartzFn f) :
     ∃ C, ∀ v, ‖f v‖ ≤ C := by
   obtain ⟨φ, rfl⟩ := hf
   obtain ⟨C, hC⟩ := φ.decay 0 0
-  exact ⟨C, fun v => by simpa using hC.2 v⟩
+  exact ⟨C, fun v ↦ by simpa using hC.2 v⟩
 
 /-- Products of Schwartz functions are integrable. -/
 theorem IsSchwartzFn.integrable_mul_lb {f g : Vel 3 → ℝ} (hf : IsSchwartzFn f)
-    (hg : IsSchwartzFn g) : Integrable (fun v => f v * g v) := by
+    (hg : IsSchwartzFn g) : Integrable (fun v ↦ f v * g v) := by
   obtain ⟨C, hC⟩ := hf.bounded_lb
   exact hg.integrable_lb.bdd_mul hf.continuous_lb.aestronglyMeasurable
     (Filter.Eventually.of_forall hC)
@@ -61,28 +61,28 @@ theorem IsSchwartzFn.integrable_mul_lb {f g : Vel 3 → ℝ} (hf : IsSchwartzFn 
 /-- The polynomials `pᵢ` are collision invariants. -/
 theorem isCollisionInvariant_refPoly_lb (i : Fin 5) : IsCollisionInvariant (refPoly i) := by
   fin_cases i
-  · exact ⟨1, 0, 0, fun v => by simp [refPoly]⟩
-  · exact ⟨0, √kappa • EuclideanSpace.single 0 (1 : ℝ), 0, fun v => by
+  · exact ⟨1, 0, 0, fun v ↦ by simp [refPoly]⟩
+  · exact ⟨0, √kappa • EuclideanSpace.single 0 (1 : ℝ), 0, fun v ↦ by
       simp [refPoly, inner_smul_left, EuclideanSpace.inner_single_left]⟩
-  · exact ⟨0, √kappa • EuclideanSpace.single 1 (1 : ℝ), 0, fun v => by
+  · exact ⟨0, √kappa • EuclideanSpace.single 1 (1 : ℝ), 0, fun v ↦ by
       simp [refPoly, inner_smul_left, EuclideanSpace.inner_single_left]⟩
-  · exact ⟨0, √kappa • EuclideanSpace.single 2 (1 : ℝ), 0, fun v => by
+  · exact ⟨0, √kappa • EuclideanSpace.single 2 (1 : ℝ), 0, fun v ↦ by
       simp [refPoly, inner_smul_left, EuclideanSpace.inner_single_left]⟩
-  · exact ⟨-3 / √6, 0, kappa / √6, fun v => by simp [refPoly]; ring⟩
+  · exact ⟨-3 / √6, 0, kappa / √6, fun v ↦ by simp [refPoly]; ring⟩
 
 /-- A Schwartz function times a collision invariant is integrable. -/
 theorem integrable_schwartz_mul_inv_lb {q ψ : Vel 3 → ℝ} (hq : IsSchwartzFn q)
-    (hψ : IsCollisionInvariant ψ) : Integrable (fun V => q V * ψ V) := by
+    (hψ : IsCollisionInvariant ψ) : Integrable (fun V ↦ q V * ψ V) := by
   obtain ⟨φ, rfl⟩ := hq
   obtain ⟨a, b, c, hψ⟩ := hψ
   simp_rw [hψ, mul_add]
-  have i0 : Integrable (fun V => φ V) := φ.integrable
+  have i0 : Integrable (fun V ↦ φ V) := φ.integrable
   have i1 := SchwartzMap.integrable_pow_mul (volume : Measure (Vel 3)) φ 1
   have i2 := SchwartzMap.integrable_pow_mul (volume : Measure (Vel 3)) φ 2
   refine ((i0.mul_const a).add ?_).add ?_
   · refine (i1.const_mul ‖b‖).mono' (φ.continuous.mul
       (continuous_const.inner continuous_id)).aestronglyMeasurable
-      (Filter.Eventually.of_forall fun V => ?_)
+      (Filter.Eventually.of_forall fun V ↦ ?_)
     rw [norm_mul, pow_one]
     calc ‖φ V‖ * ‖⟪b, V⟫‖ ≤ ‖φ V‖ * (‖b‖ * ‖V‖) :=
           mul_le_mul_of_nonneg_left (by rw [Real.norm_eq_abs]; exact abs_real_inner_le_norm _ _)
@@ -90,20 +90,20 @@ theorem integrable_schwartz_mul_inv_lb {q ψ : Vel 3 → ℝ} (hq : IsSchwartzFn
       _ = ‖b‖ * (‖V‖ * ‖φ V‖) := by ring
   · refine (i2.const_mul |c|).mono' (φ.continuous.mul
       (continuous_const.mul (continuous_norm.pow 2))).aestronglyMeasurable
-      (Filter.Eventually.of_forall fun V => ?_)
+      (Filter.Eventually.of_forall fun V ↦ ?_)
     rw [norm_mul, norm_mul, Real.norm_eq_abs c, norm_pow, norm_norm]
     exact le_of_eq (by ring)
 
 /-- The polynomials `pᵢ` have temperate growth. -/
 theorem hasTemperateGrowth_refPoly_lb (i : Fin 5) : (refPoly i).HasTemperateGrowth := by
-  have hc : ∀ j : Fin 3, (fun v : Vel 3 => v j).HasTemperateGrowth := fun j =>
+  have hc : ∀ j : Fin 3, (fun v : Vel 3 ↦ v j).HasTemperateGrowth := fun j ↦
     (EuclideanSpace.proj (𝕜 := ℝ) j).hasTemperateGrowth
   fin_cases i
   · exact Function.HasTemperateGrowth.const 1
   · exact (Function.HasTemperateGrowth.const _).mul (hc 0)
   · exact (Function.HasTemperateGrowth.const _).mul (hc 1)
   · exact (Function.HasTemperateGrowth.const _).mul (hc 2)
-  · show (fun v : Vel 3 => (kappa * ‖v‖ ^ 2 - 3) / √6).HasTemperateGrowth
+  · show (fun v : Vel 3 ↦ (kappa * ‖v‖ ^ 2 - 3) / √6).HasTemperateGrowth
     simp_rw [div_eq_mul_inv]
     exact (((Function.HasTemperateGrowth.const kappa).mul
       (Function.hasTemperateGrowth_norm_sq (Vel 3))).sub
@@ -116,7 +116,7 @@ theorem isSchwartzFn_refBasis_lb (i : Fin 5) : IsSchwartzFn (refBasis i) := by
   refine ⟨SchwartzMap.smulLeftCLM ℝ (refPoly i) φ, ?_⟩
   funext w
   rw [SchwartzMap.smulLeftCLM_apply_apply (hasTemperateGrowth_refPoly_lb i), hφ, smul_eq_mul,
-    refBasis, show √(mu w) = (fun w => √(mu w)) w from rfl, sqrt_mu_eq_gauss]
+    refBasis, show √(mu w) = (fun w ↦ √(mu w)) w from rfl, sqrt_mu_eq_gauss]
 
 theorem mu_pos_lb (v : Vel 3) : 0 < mu v := maxwellian_pos one_pos (by norm_num) v
 
@@ -137,24 +137,24 @@ theorem refLin_refBasis_lb (i : Fin 5) (v : Vel 3) : Q.refLin (refBasis i) v = 0
   set φ := refBasis i with hφdef
   have hφ : IsSchwartzFn φ := isSchwartzFn_refBasis_lb i
   have hμ : IsSchwartzFn mu := isSchwartzFn_mu
-  set u₀ : Vel 3 → ℝ := fun w => √(mu w) * φ w with hu₀
+  set u₀ : Vel 3 → ℝ := fun w ↦ √(mu w) * φ w with hu₀
   have hu₀S : IsSchwartzFn u₀ := isSchwartzFn_sqrt_mu_mul hφ
-  set q : Vel 3 → ℝ := fun w => Q.Q mu u₀ w + Q.Q u₀ mu w with hqdef
+  set q : Vel 3 → ℝ := fun w ↦ Q.Q mu u₀ w + Q.Q u₀ mu w with hqdef
   have hqS : IsSchwartzFn q := (Q.schwartz hμ hu₀S).add_lb (Q.schwartz hu₀S hμ)
-  set f : Vel 3 → ℝ := fun w => √(mu w) * q w with hfdef
+  set f : Vel 3 → ℝ := fun w ↦ √(mu w) * q w with hfdef
   have hfS : IsSchwartzFn f := isSchwartzFn_sqrt_mu_mul hqS
-  set u₁ : Vel 3 → ℝ := fun w => √(mu w) * f w with hu₁
+  set u₁ : Vel 3 → ℝ := fun w ↦ √(mu w) * f w with hu₁
   have hu₁S : IsSchwartzFn u₁ := isSchwartzFn_sqrt_mu_mul hfS
-  set r : Vel 3 → ℝ := fun w => Q.Q mu u₁ w + Q.Q u₁ mu w with hrdef
+  set r : Vel 3 → ℝ := fun w ↦ Q.Q mu u₁ w + Q.Q u₁ mu w with hrdef
   have hrS : IsSchwartzFn r := (Q.schwartz hμ hu₁S).add_lb (Q.schwartz hu₁S hμ)
   have hp := isCollisionInvariant_refPoly_lb i
-  have hsq : ∀ w, √(mu w) ≠ 0 := fun w => (Real.sqrt_pos.2 (mu_pos_lb w)).ne'
+  have hsq : ∀ w, √(mu w) ≠ 0 := fun w ↦ (Real.sqrt_pos.2 (mu_pos_lb w)).ne'
   -- the quadratic form along `φ + t f`
   have hquad : ∀ t : ℝ, t * (∫ w, q w * q w) + t ^ 2 * ∫ w, r w * q w ≤ 0 := by
     intro t
-    set g : Vel 3 → ℝ := fun w => φ w + t * f w with hgdef
+    set g : Vel 3 → ℝ := fun w ↦ φ w + t * f w with hgdef
     have hgS : IsSchwartzFn g := hφ.add_lb (hfS.smul_lb t)
-    have hug : (fun w => √(mu w) * g w) = u₀ + t • u₁ := by
+    have hug : (fun w ↦ √(mu w) * g w) = u₀ + t • u₁ := by
       funext w; simp only [hgdef, hu₀, hu₁, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
     have htu : IsSchwartzFn (t • u₁) := hu₁S.smul_lb t
     have hL : ∀ w, Q.refLin g w * g w =
@@ -186,7 +186,7 @@ theorem refLin_refBasis_lb (i : Fin 5) (v : Vel 3) : Q.refLin (refBasis i) v = 0
   -- hence `∫ q² = 0`
   set A := ∫ w, q w * q w with hA
   set K := ∫ w, r w * q w
-  have hA0 : 0 ≤ A := integral_nonneg fun w => mul_self_nonneg _
+  have hA0 : 0 ≤ A := integral_nonneg fun w ↦ mul_self_nonneg _
   have hAle : A ≤ 0 := by
     by_contra hpos
     rw [not_le] at hpos
@@ -200,13 +200,13 @@ theorem refLin_refBasis_lb (i : Fin 5) (v : Vel 3) : Q.refLin (refBasis i) v = 0
     linarith [mul_pos ht ht]
   have hA00 : A = 0 := le_antisymm hAle hA0
   have hcq : Continuous q := hqS.continuous_lb
-  have hae := (integral_eq_zero_iff_of_nonneg (fun w => mul_self_nonneg (q w))
+  have hae := (integral_eq_zero_iff_of_nonneg (fun w ↦ mul_self_nonneg (q w))
     (hqS.integrable_mul_lb hqS)).1 hA00
-  have hzero : (fun w => q w * q w) = fun _ => 0 :=
+  have hzero : (fun w ↦ q w * q w) = fun _ ↦ 0 :=
     (Continuous.ae_eq_iff_eq volume (hcq.mul hcq) continuous_const).1 hae
   have hqv : q v = 0 := mul_self_eq_zero.1 (congrFun hzero v)
   simp only [refLin]
-  rw [show Q.Q mu (fun w => √(mu w) * φ w) v + Q.Q (fun w => √(mu w) * φ w) mu v = q v from rfl,
+  rw [show Q.Q mu (fun w ↦ √(mu w) * φ w) v + Q.Q (fun w ↦ √(mu w) * φ w) mu v = q v from rfl,
     hqv, mul_zero]
 
 end CollisionOperator
@@ -243,12 +243,12 @@ theorem basis_resc_lb (i : Fin 5) (s : ℝ) (X W : Vel 3) :
 /-- **`L_M Φᵢ = 0`.** -/
 theorem linColl_basis_lb (Q : CollisionOperator) (i : Fin 5) (s : ℝ) (X V : Vel 3) :
     B.linColl Q s (B.basis i s) X V = 0 := by
-  rw [B.scaledLin_eq Q s (fun Y => B.isSchwartzFn_basis_lb i s Y) X V]
+  rw [B.scaledLin_eq Q s (fun Y ↦ B.isSchwartzFn_basis_lb i s Y) X V]
   simp_rw [B.basis_resc_lb i s X]
   set c := √((B.Cs s X)⁻¹ ^ 3)
   have hφ := isSchwartzFn_refBasis_lb i
-  have hu : IsSchwartzFn (fun w => √(mu w) * refBasis i w) := isSchwartzFn_sqrt_mu_mul hφ
-  have e : (fun w => √(mu w) * (c * refBasis i w)) = c • fun w => √(mu w) * refBasis i w := by
+  have hu : IsSchwartzFn (fun w ↦ √(mu w) * refBasis i w) := isSchwartzFn_sqrt_mu_mul hφ
+  have e : (fun w ↦ √(mu w) * (c * refBasis i w)) = c • fun w ↦ √(mu w) * refBasis i w := by
     funext w; simp only [Pi.smul_apply, smul_eq_mul]; ring
   have h0 := Q.refLin_refBasis_lb i (B.Vring s X V)
   simp only [CollisionOperator.refLin] at h0 ⊢
@@ -294,8 +294,8 @@ theorem linColl_sub_macro_lb (Q : CollisionOperator) (s : ℝ) {f g : PhaseFn} {
     (hf : IsSchwartzFn (f X)) (a : Fin 5 → ℝ)
     (hg : ∀ W, g X W = f X W - ∑ i, a i * B.basis i s X W) (V : Vel 3) :
     B.linColl Q s g X V = B.linColl Q s f X V := by
-  set v : Fin 5 → Vel 3 → ℝ := fun i W => √(B.M1 s X W) * B.basis i s X W with hvdef
-  have hv : ∀ i, IsSchwartzFn (v i) := fun i =>
+  set v : Fin 5 → Vel 3 → ℝ := fun i W ↦ √(B.M1 s X W) * B.basis i s X W with hvdef
+  have hv : ∀ i, IsSchwartzFn (v i) := fun i ↦
     B.isSchwartzFn_sqrtM1_mul s X (B.isSchwartzFn_basis_lb i s X)
   have hu := B.isSchwartzFn_sqrtM1_mul s X hf
   have hM := B.isSchwartzFn_M s X
@@ -305,13 +305,13 @@ theorem linColl_sub_macro_lb (Q : CollisionOperator) (s : ℝ) {f g : PhaseFn} {
     have hq : (√(B.M1 s X W))⁻¹ ≠ 0 := inv_ne_zero (Real.sqrt_pos.2 (B.M1_pos s X W)).ne'
     simp only [linColl] at h
     simpa using (mul_eq_zero.1 h).resolve_left hq
-  have e : (fun W => √(B.M1 s X W) * g X W) =
-      (fun W => √(B.M1 s X W) * f X W) + ∑ i, (-a i) • v i := by
+  have e : (fun W ↦ √(B.M1 s X W) * g X W) =
+      (fun W ↦ √(B.M1 s X W) * f X W) + ∑ i, (-a i) • v i := by
     funext W
     simp only [hg, Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, hvdef, mul_sub,
       Finset.mul_sum, neg_mul, Finset.sum_neg_distrib]
     congr 1; congr 1; funext i; ring
-  have h := congrFun (symQ_add_sum_lb Q hM hu hv hker (fun i => -a i) Finset.univ) V
+  have h := congrFun (symQ_add_sum_lb Q hM hu hv hker (fun i ↦ -a i) Finset.univ) V
   simp only [linColl]
   rw [e]
   simp only [Pi.add_apply] at h ⊢

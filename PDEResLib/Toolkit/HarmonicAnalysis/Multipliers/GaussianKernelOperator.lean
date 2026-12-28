@@ -36,11 +36,11 @@ theorem norm_integral_mul_le {α : Type*} [MeasurableSpace α] {μ : Measure α}
     [hpq : p.HolderConjugate q] {F G : α → ℝ} (hF : MemLp F p μ) (hG : MemLp G q μ) :
     ‖∫ x, F x * G x ∂μ‖ ≤ (eLpNorm F p μ).toReal * (eLpNorm G q μ).toReal := by
   have h1 : ‖∫ x, F x * G x ∂μ‖ ≤ (∫⁻ x, ‖F x * G x‖ₑ ∂μ).toReal := by
-    have := norm_integral_le_lintegral_norm (fun x => F x * G x) (μ := μ)
+    have := norm_integral_le_lintegral_norm (fun x ↦ F x * G x) (μ := μ)
     simpa only [ofReal_norm] using this
-  have h2 : eLpNorm (fun x => F x * G x) 1 μ ≤ 1 * eLpNorm F p μ * eLpNorm G q μ :=
-    eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm (fun a b : ℝ => a * b) 1 continuous_mul
-      hF.aestronglyMeasurable hG.aestronglyMeasurable (Filter.Eventually.of_forall fun x => by simp [nnnorm_mul])
+  have h2 : eLpNorm (fun x ↦ F x * G x) 1 μ ≤ 1 * eLpNorm F p μ * eLpNorm G q μ :=
+    eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm (fun a b : ℝ ↦ a * b) 1 continuous_mul
+      hF.aestronglyMeasurable hG.aestronglyMeasurable (Filter.Eventually.of_forall fun x ↦ by simp [nnnorm_mul])
   rw [one_mul] at h2
   rw [← eLpNorm_one_eq_lintegral_enorm
     (hF.aestronglyMeasurable.fun_mul hG.aestronglyMeasurable)] at h1
@@ -54,7 +54,7 @@ theorem norm_integral_mul_le {α : Type*} [MeasurableSpace α] {μ : Measure α}
 noncomputable def m (x : ℝ) : ℝ := Real.cos x / (1 + |x|)
 
 theorem continuous_m : Continuous m :=
-  Real.continuous_cos.div (continuous_const.add continuous_abs) fun x => by positivity
+  Real.continuous_cos.div (continuous_const.add continuous_abs) fun x ↦ by positivity
 
 theorem abs_m_le (x : ℝ) : |m x| ≤ 1 / (1 + |x|) := by
   unfold m
@@ -67,7 +67,7 @@ theorem abs_m_le_one (x : ℝ) : |m x| ≤ 1 :=
 theorem memLp_m : MemLp m 2 volume := by
   rw [memLp_two_iff_integrable_sq continuous_m.aestronglyMeasurable]
   refine integrable_inv_one_add_sq.mono' (continuous_m.pow 2).aestronglyMeasurable
-    (Filter.Eventually.of_forall fun x => ?_)
+    (Filter.Eventually.of_forall fun x ↦ ?_)
   rw [Real.norm_eq_abs, abs_pow]
   calc |m x| ^ 2 ≤ (1 / (1 + |x|)) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) (abs_m_le x) 2
     _ = 1 / (1 + |x|) ^ 2 := by rw [div_pow, one_pow]
@@ -88,7 +88,7 @@ theorem G_sub_comm (x y : ℝ) : G (x - y) = G (y - x) := by
 
 theorem integrable_G : Integrable G := by
   have := integrable_exp_neg_mul_sq (b := 1) one_pos
-  refine this.congr (Filter.Eventually.of_forall fun t => ?_)
+  refine this.congr (Filter.Eventually.of_forall fun t ↦ ?_)
   simp [G]
 
 theorem integral_G : ∫ t, G t = Real.sqrt π := by
@@ -99,14 +99,14 @@ theorem integral_G : ∫ t, G t = Real.sqrt π := by
 theorem memLp_G : MemLp G 2 volume := by
   rw [memLp_two_iff_integrable_sq continuous_G.aestronglyMeasurable]
   have := integrable_exp_neg_mul_sq (b := 2) two_pos
-  refine this.congr (Filter.Eventually.of_forall fun t => ?_)
+  refine this.congr (Filter.Eventually.of_forall fun t ↦ ?_)
   simp only [G, sq, ← Real.exp_add]
   congr 1; ring
 
-theorem memLp_G_sub (x : ℝ) : MemLp (fun y => G (x - y)) 2 volume :=
+theorem memLp_G_sub (x : ℝ) : MemLp (fun y ↦ G (x - y)) 2 volume :=
   memLp_G.comp_measurePreserving (Measure.measurePreserving_sub_left volume x)
 
-theorem eLpNorm_G_sub (x : ℝ) : eLpNorm (fun y => G (x - y)) 2 volume = eLpNorm G 2 volume :=
+theorem eLpNorm_G_sub (x : ℝ) : eLpNorm (fun y ↦ G (x - y)) 2 volume = eLpNorm G 2 volume :=
   eLpNorm_comp_measurePreserving continuous_G.aestronglyMeasurable
     (Measure.measurePreserving_sub_left volume x)
 
@@ -121,7 +121,7 @@ theorem gaussNorm_nonneg : 0 ≤ gaussNorm := ENNReal.toReal_nonneg
 noncomputable def convG (u : ℝ → ℝ) (x : ℝ) : ℝ := ∫ y, G (x - y) * u y
 
 theorem integrable_G_mul {u : ℝ → ℝ} (hu : MemLp u 2 volume) (x : ℝ) :
-    Integrable (fun y => G (x - y) * u y) :=
+    Integrable (fun y ↦ G (x - y) * u y) :=
   (memLp_G_sub x).integrable_mul hu
 
 theorem abs_convG_le {u : ℝ → ℝ} (hu : MemLp u 2 volume) (x : ℝ) :
@@ -131,7 +131,7 @@ theorem abs_convG_le {u : ℝ → ℝ} (hu : MemLp u 2 volume) (x : ℝ) :
   exact h
 
 theorem convG_congr {u v : ℝ → ℝ} (huv : u =ᵐ[volume] v) (x : ℝ) : convG u x = convG v x :=
-  integral_congr_ae (huv.mono fun y hy => by simp only [hy])
+  integral_congr_ae (huv.mono fun y hy ↦ by simp only [hy])
 
 theorem convG_add {u v : ℝ → ℝ} (hu : MemLp u 2 volume) (hv : MemLp v 2 volume) (x : ℝ) :
     convG (u + v) x = convG u x + convG v x := by
@@ -146,7 +146,7 @@ theorem convG_smul (c : ℝ) (u : ℝ → ℝ) (x : ℝ) : convG (c • u) x = c
 
 theorem aestronglyMeasurable_convG {u : ℝ → ℝ} (hu : AEStronglyMeasurable u volume) :
     AEStronglyMeasurable (convG u) volume := by
-  have h : AEStronglyMeasurable (fun p : ℝ × ℝ => G (p.1 - p.2) * u p.2)
+  have h : AEStronglyMeasurable (fun p : ℝ × ℝ ↦ G (p.1 - p.2) * u p.2)
       ((volume : Measure ℝ).prod volume) :=
     (continuous_G.comp (continuous_fst.sub continuous_snd)).aestronglyMeasurable.mul hu.comp_snd
   exact h.integral_prod_right'
@@ -176,8 +176,8 @@ theorem eLpNorm_Tfun_le {u : ℝ → ℝ} (hu : MemLp u 2 volume) :
       ≤ ENNReal.ofReal (gaussNorm * (eLpNorm u 2 volume).toReal) * eLpNorm m 2 volume := by
   set C : ℝ := gaussNorm * (eLpNorm u 2 volume).toReal with hC
   have hC0 : 0 ≤ C := mul_nonneg gaussNorm_nonneg ENNReal.toReal_nonneg
-  have h1 : eLpNorm (Tfun u) 2 volume ≤ eLpNorm (C • fun x => ‖m x‖) 2 volume := by
-    refine eLpNorm_mono_real (aestronglyMeasurable_Tfun hu.aestronglyMeasurable) fun x => ?_
+  have h1 : eLpNorm (Tfun u) 2 volume ≤ eLpNorm (C • fun x ↦ ‖m x‖) 2 volume := by
+    refine eLpNorm_mono_real (aestronglyMeasurable_Tfun hu.aestronglyMeasurable) fun x ↦ ?_
     rw [Pi.smul_apply, smul_eq_mul, Real.norm_eq_abs, Real.norm_eq_abs]
     exact abs_Tfun_le hu x
   rw [eLpNorm_const_smul, eLpNorm_norm _ continuous_m.aestronglyMeasurable, Real.enorm_eq_ofReal hC0] at h1
@@ -202,14 +202,14 @@ noncomputable def TL : Lp ℝ 2 (volume : Measure ℝ) →ₗ[ℝ] Lp ℝ 2 (vol
   map_add' u v := by
     rw [← MemLp.toLp_add]
     apply MemLp.toLp_congr
-    refine Filter.Eventually.of_forall fun x => ?_
+    refine Filter.Eventually.of_forall fun x ↦ ?_
     simp only [Tfun, Pi.add_apply]
     rw [convG_congr (Lp.coeFn_add u v) x, convG_add (Lp.memLp u) (Lp.memLp v)]
     ring
   map_smul' c u := by
     rw [RingHom.id_apply, ← MemLp.toLp_const_smul]
     apply MemLp.toLp_congr
-    refine Filter.Eventually.of_forall fun x => ?_
+    refine Filter.Eventually.of_forall fun x ↦ ?_
     simp only [Tfun, Pi.smul_apply, smul_eq_mul]
     rw [convG_congr (Lp.coeFn_smul c u) x, convG_smul]
     ring
@@ -219,7 +219,7 @@ theorem TL_apply (u : Lp ℝ 2 (volume : Measure ℝ)) :
 
 /-- **`T` is a bounded operator on `L²(ℝ)`.** -/
 noncomputable def T : Lp ℝ 2 (volume : Measure ℝ) →L[ℝ] Lp ℝ 2 (volume : Measure ℝ) :=
-  TL.mkContinuous (gaussNorm * (eLpNorm m 2 volume).toReal) fun u => by
+  TL.mkContinuous (gaussNorm * (eLpNorm m 2 volume).toReal) fun u ↦ by
     rw [TL_apply, Lp.norm_toLp, Lp.norm_def]
     exact norm_Tfun_le (Lp.memLp u)
 
@@ -235,21 +235,21 @@ theorem norm_T_le : ‖T‖ ≤ gaussNorm * (eLpNorm m 2 volume).toReal :=
 /-! ### The adjoint -/
 
 /-- The candidate adjoint `(T'g)(x) = ∫ G(x − y) m(y) g(y) dy`. -/
-noncomputable def T'fun (g : ℝ → ℝ) (x : ℝ) : ℝ := convG (fun y => m y * g y) x
+noncomputable def T'fun (g : ℝ → ℝ) (x : ℝ) : ℝ := convG (fun y ↦ m y * g y) x
 
 theorem T'fun_eq (g : ℝ → ℝ) (x : ℝ) :
     T'fun g x = ∫ y, Real.exp (-|x - y| ^ 2) * (Real.cos y / (1 + |y|) * g y) := by
   unfold T'fun convG m G
   congr 1; funext y; rw [sq_abs]
 
-theorem memLp_m_mul {g : ℝ → ℝ} (hg : MemLp g 2 volume) : MemLp (fun y => m y * g y) 2 volume := by
+theorem memLp_m_mul {g : ℝ → ℝ} (hg : MemLp g 2 volume) : MemLp (fun y ↦ m y * g y) 2 volume := by
   refine hg.of_le (continuous_m.aestronglyMeasurable.mul hg.aestronglyMeasurable)
-    (Filter.Eventually.of_forall fun y => ?_)
+    (Filter.Eventually.of_forall fun y ↦ ?_)
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
   exact mul_le_of_le_one_left (abs_nonneg _) (abs_m_le_one y)
 
 theorem abs_T'fun_le {g : ℝ → ℝ} (hg : MemLp g 2 volume) (x : ℝ) :
-    |T'fun g x| ≤ gaussNorm * (eLpNorm (fun y => m y * g y) 2 volume).toReal :=
+    |T'fun g x| ≤ gaussNorm * (eLpNorm (fun y ↦ m y * g y) 2 volume).toReal :=
   abs_convG_le (memLp_m_mul hg) x
 
 theorem aestronglyMeasurable_T'fun {g : ℝ → ℝ} (hg : AEStronglyMeasurable g volume) :
@@ -266,22 +266,22 @@ theorem locallyIntegrable_of_bounded {f : ℝ → ℝ} (hf : AEStronglyMeasurabl
 theorem locallyIntegrable_T'fun {g : ℝ → ℝ} (hg : MemLp g 2 volume) :
     LocallyIntegrable (T'fun g) volume :=
   locallyIntegrable_of_bounded (aestronglyMeasurable_T'fun hg.aestronglyMeasurable)
-    (fun x => by rw [Real.norm_eq_abs]; exact abs_T'fun_le hg x)
+    (fun x ↦ by rw [Real.norm_eq_abs]; exact abs_T'fun_le hg x)
 
 /-- The kernel `G(x − y) g(x)²` is integrable on the product. -/
 theorem integrable_G_mul_sq_fst {g : ℝ → ℝ} (hg : MemLp g 2 volume) :
-    Integrable (fun p : ℝ × ℝ => G (p.1 - p.2) * g p.1 ^ 2) ((volume : Measure ℝ).prod volume) := by
-  have hmeas : AEStronglyMeasurable (fun p : ℝ × ℝ => G (p.1 - p.2) * g p.1 ^ 2)
+    Integrable (fun p : ℝ × ℝ ↦ G (p.1 - p.2) * g p.1 ^ 2) ((volume : Measure ℝ).prod volume) := by
+  have hmeas : AEStronglyMeasurable (fun p : ℝ × ℝ ↦ G (p.1 - p.2) * g p.1 ^ 2)
       ((volume : Measure ℝ).prod volume) :=
     (continuous_G.comp (continuous_fst.sub continuous_snd)).aestronglyMeasurable.mul
       (hg.aestronglyMeasurable.comp_fst.pow 2)
   rw [integrable_prod_iff hmeas]
   constructor
-  · refine Filter.Eventually.of_forall fun x => ?_
+  · refine Filter.Eventually.of_forall fun x ↦ ?_
     exact (integrable_G.comp_sub_left x).mul_const (g x ^ 2)
-  · have : (fun x => ∫ y, ‖G (x - y) * g x ^ 2‖) = fun x => Real.sqrt π * g x ^ 2 := by
+  · have : (fun x ↦ ∫ y, ‖G (x - y) * g x ^ 2‖) = fun x ↦ Real.sqrt π * g x ^ 2 := by
       funext x
-      have h1 : ∀ y, ‖G (x - y) * g x ^ 2‖ = G (x - y) * g x ^ 2 := fun y =>
+      have h1 : ∀ y, ‖G (x - y) * g x ^ 2‖ = G (x - y) * g x ^ 2 := fun y ↦
         by rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (G_pos _).le (sq_nonneg _))]
       simp only [h1]
       rw [integral_mul_const, integral_sub_left_eq_self, integral_G]
@@ -290,18 +290,18 @@ theorem integrable_G_mul_sq_fst {g : ℝ → ℝ} (hg : MemLp g 2 volume) :
 
 /-- The kernel `G(x − y) u(y)²` is integrable on the product. -/
 theorem integrable_G_mul_sq_snd {u : ℝ → ℝ} (hu : MemLp u 2 volume) :
-    Integrable (fun p : ℝ × ℝ => G (p.1 - p.2) * u p.2 ^ 2) ((volume : Measure ℝ).prod volume) := by
-  have hmeas : AEStronglyMeasurable (fun p : ℝ × ℝ => G (p.1 - p.2) * u p.2 ^ 2)
+    Integrable (fun p : ℝ × ℝ ↦ G (p.1 - p.2) * u p.2 ^ 2) ((volume : Measure ℝ).prod volume) := by
+  have hmeas : AEStronglyMeasurable (fun p : ℝ × ℝ ↦ G (p.1 - p.2) * u p.2 ^ 2)
       ((volume : Measure ℝ).prod volume) :=
     (continuous_G.comp (continuous_fst.sub continuous_snd)).aestronglyMeasurable.mul
       (hu.aestronglyMeasurable.comp_snd.pow 2)
   rw [integrable_prod_iff' hmeas]
   constructor
-  · refine Filter.Eventually.of_forall fun y => ?_
+  · refine Filter.Eventually.of_forall fun y ↦ ?_
     exact (integrable_G.comp_sub_right y).mul_const (u y ^ 2)
-  · have : (fun y => ∫ x, ‖G (x - y) * u y ^ 2‖) = fun y => Real.sqrt π * u y ^ 2 := by
+  · have : (fun y ↦ ∫ x, ‖G (x - y) * u y ^ 2‖) = fun y ↦ Real.sqrt π * u y ^ 2 := by
       funext y
-      have h1 : ∀ x, ‖G (x - y) * u y ^ 2‖ = G (x - y) * u y ^ 2 := fun x =>
+      have h1 : ∀ x, ‖G (x - y) * u y ^ 2‖ = G (x - y) * u y ^ 2 := fun x ↦
         by rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (G_pos _).le (sq_nonneg _))]
       simp only [h1]
       rw [integral_mul_const, integral_sub_right_eq_self, integral_G]
@@ -310,15 +310,15 @@ theorem integrable_G_mul_sq_snd {u : ℝ → ℝ} (hu : MemLp u 2 volume) :
 
 /-- The full integrand `m(x) g(x) G(x − y) u(y)` is integrable on the product. -/
 theorem integrable_kernel {u g : ℝ → ℝ} (hu : MemLp u 2 volume) (hg : MemLp g 2 volume) :
-    Integrable (fun p : ℝ × ℝ => m p.1 * g p.1 * (G (p.1 - p.2) * u p.2))
+    Integrable (fun p : ℝ × ℝ ↦ m p.1 * g p.1 * (G (p.1 - p.2) * u p.2))
       ((volume : Measure ℝ).prod volume) := by
-  have hmeas : AEStronglyMeasurable (fun p : ℝ × ℝ => m p.1 * g p.1 * (G (p.1 - p.2) * u p.2))
+  have hmeas : AEStronglyMeasurable (fun p : ℝ × ℝ ↦ m p.1 * g p.1 * (G (p.1 - p.2) * u p.2))
       ((volume : Measure ℝ).prod volume) :=
     ((continuous_m.comp continuous_fst).aestronglyMeasurable.mul hg.aestronglyMeasurable.comp_fst).mul
       ((continuous_G.comp (continuous_fst.sub continuous_snd)).aestronglyMeasurable.mul
         hu.aestronglyMeasurable.comp_snd)
   refine Integrable.mono' (((integrable_G_mul_sq_fst hg).add (integrable_G_mul_sq_snd hu)).const_mul
-    (1 / 2)) hmeas (Filter.Eventually.of_forall fun p => ?_)
+    (1 / 2)) hmeas (Filter.Eventually.of_forall fun p ↦ ?_)
   rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul]
   have hG := (G_pos (p.1 - p.2)).le
   have hm := abs_m_le_one p.1
@@ -335,7 +335,7 @@ theorem integrable_kernel {u g : ℝ → ℝ} (hu : MemLp u 2 volume) (hg : MemL
 theorem integral_Tfun_mul {u g : ℝ → ℝ} (hu : MemLp u 2 volume) (hg : MemLp g 2 volume) :
     ∫ x, Tfun u x * g x = ∫ y, u y * T'fun g y := by
   have hswap := integral_integral_swap (μ := (volume : Measure ℝ)) (ν := volume)
-    (f := fun x y => m x * g x * (G (x - y) * u y)) (integrable_kernel hu hg)
+    (f := fun x y ↦ m x * g x * (G (x - y) * u y)) (integrable_kernel hu hg)
   have hL : ∫ x, Tfun u x * g x = ∫ x, ∫ y, m x * g x * (G (x - y) * u y) := by
     congr 1; funext x
     unfold Tfun convG
@@ -355,7 +355,7 @@ theorem adjoint_apply_ae (g : Lp ℝ 2 (volume : Measure ℝ)) :
     ((ContinuousLinearMap.adjoint T) g : ℝ → ℝ) =ᵐ[volume] T'fun g := by
   have hTg : MemLp ((ContinuousLinearMap.adjoint T) g : ℝ → ℝ) 2 volume := Lp.memLp _
   refine (ae_eq_of_integral_contDiff_smul_eq (hTg.locallyIntegrable one_le_two)
-    (locallyIntegrable_T'fun (Lp.memLp g)) fun φ hφ hφc => ?_)
+    (locallyIntegrable_T'fun (Lp.memLp g)) fun φ hφ hφc ↦ ?_)
   -- the test function as an `L²` element
   have hφmem : MemLp φ 2 volume :=
     Continuous.memLp_of_hasCompactSupport hφ.continuous hφc

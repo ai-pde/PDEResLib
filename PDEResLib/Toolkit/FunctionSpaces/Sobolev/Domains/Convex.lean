@@ -54,14 +54,14 @@ every frontier point. The transversal direction `v` points from the point toward
 point. -/
 theorem _root_.Convex.isLocalSupergraph_of_notMem_interior (hΩ : Convex ℝ Ω)
     (hne : (interior Ω).Nonempty) {z : E} (hz : z ∉ interior Ω) :
-    IsLocalSupergraph (fun _ g => ∃ L, LipschitzWith L g) Ω z := by
+    IsLocalSupergraph (fun _ g ↦ ∃ L, LipschitzWith L g) Ω z := by
   obtain ⟨a, ha⟩ := hne
   obtain ⟨ρ, hρ, hball⟩ := Metric.isOpen_iff.1 isOpen_interior a ha
   -- a functional separating `z` from `interior Ω`, hence `≤ f z` on `Ω`
   obtain ⟨f, hf⟩ := geometric_hahn_banach_open_point hΩ.interior isOpen_interior hz
   have hfΩ : ∀ x ∈ Ω, f x ≤ f z := by
     have hcl : closure (interior Ω) ⊆ {x | f x ≤ f z} :=
-      closure_minimal (fun x hx => (hf x hx).le) (isClosed_le f.continuous continuous_const)
+      closure_minimal (fun x hx ↦ (hf x hx).le) (isClosed_le f.continuous continuous_const)
     intro x hx
     rw [hΩ.closure_interior_eq_closure_of_nonempty_interior ⟨a, ha⟩] at hcl
     exact hcl (subset_closure hx)
@@ -78,7 +78,7 @@ theorem _root_.Convex.isLocalSupergraph_of_notMem_interior (hΩ : Convex ℝ Ω)
     rw [hv_def, smul_smul, mul_inv_cancel₀ hc.ne', one_smul, add_sub_cancel]
   set π := kerProjAlong ℓ hv with hπ_def
   have hπ : π z = π a := by rw [hza, kerProjAlong_add_smul]
-  have hℓΩ : ∀ x ∈ Ω, ℓ z ≤ ℓ x := fun x hx => by
+  have hℓΩ : ∀ x ∈ Ω, ℓ z ≤ ℓ x := fun x hx ↦ by
     simp only [hℓ_def, neg_apply, neg_le_neg_iff]
     exact hfΩ x hx
   have hℓa : ℓ z < ℓ a := by
@@ -89,9 +89,9 @@ theorem _root_.Convex.isLocalSupergraph_of_notMem_interior (hΩ : Convex ℝ Ω)
     have hy : ℓ (y : E) = 0 := y.2
     rw [map_add, map_smul, hy, hv, smul_eq_mul, mul_one, zero_add]
   -- the slices over `ker ℓ` and their infimum `g`
-  set S : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → Set ℝ := fun y => {t | (y : E) + t • v ∈ Ω}
-  set g : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → ℝ := fun y => sInf (S y)
-  have hbdd : ∀ y, BddBelow (S y) := fun y => ⟨ℓ z, fun t ht => hℓy y t ▸ hℓΩ _ ht⟩
+  set S : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → Set ℝ := fun y ↦ {t | (y : E) + t • v ∈ Ω}
+  set g : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → ℝ := fun y ↦ sInf (S y)
+  have hbdd : ∀ y, BddBelow (S y) := fun y ↦ ⟨ℓ z, fun t ht ↦ hℓy y t ▸ hℓΩ _ ht⟩
   have hmemA : ∀ y, dist y (π a) < ρ → ℓ a ∈ S y := by
     intro y hy
     show (y : E) + ℓ a • v ∈ Ω
@@ -103,12 +103,12 @@ theorem _root_.Convex.isLocalSupergraph_of_notMem_interior (hΩ : Convex ℝ Ω)
     rw [← hπ_def] at h
     rw [eq_sub_of_add_eq h]
     abel
-  have hgA : ∀ y, dist y (π a) < ρ → ℓ z ≤ g y ∧ g y ≤ ℓ a := fun y hy =>
-    ⟨le_csInf ⟨_, hmemA y hy⟩ fun t ht => hℓy y t ▸ hℓΩ _ ht, csInf_le (hbdd y) (hmemA y hy)⟩
+  have hgA : ∀ y, dist y (π a) < ρ → ℓ z ≤ g y ∧ g y ≤ ℓ a := fun y hy ↦
+    ⟨le_csInf ⟨_, hmemA y hy⟩ fun t ht ↦ hℓy y t ▸ hℓΩ _ ht, csInf_le (hbdd y) (hmemA y hy)⟩
   -- `g` is convex on `B(π a, ρ)`
   have hconv : ConvexOn ℝ (ball (π a) ρ) g := by
-    refine ⟨convex_ball _ _, fun y₁ hy₁ y₂ hy₂ s t hs ht hst =>
-      le_of_forall_pos_le_add fun ε hε => ?_⟩
+    refine ⟨convex_ball _ _, fun y₁ hy₁ y₂ hy₂ s t hs ht hst ↦
+      le_of_forall_pos_le_add fun ε hε ↦ ?_⟩
     obtain ⟨t₁, ht₁, ht₁g⟩ :=
       exists_lt_of_csInf_lt ⟨_, hmemA y₁ hy₁⟩ (lt_add_of_pos_right (g y₁) hε)
     obtain ⟨t₂, ht₂, ht₂g⟩ :=
@@ -123,7 +123,7 @@ theorem _root_.Convex.isLocalSupergraph_of_notMem_interior (hΩ : Convex ℝ Ω)
     simp only [smul_eq_mul]
     nlinarith [mul_le_mul_of_nonneg_left ht₁g.le hs, mul_le_mul_of_nonneg_left ht₂g.le ht]
   -- hence Lipschitz on the half ball; extend it by McShane
-  have hLip := hconv.lipschitzOnWith_of_abs_le (M := |ℓ z| + |ℓ a|) (half_pos hρ) fun y hy => by
+  have hLip := hconv.lipschitzOnWith_of_abs_le (M := |ℓ z| + |ℓ a|) (half_pos hρ) fun y hy ↦ by
     obtain ⟨h1, h2⟩ := hgA y hy
     have := abs_nonneg (ℓ z)
     have := abs_nonneg (ℓ a)
@@ -153,7 +153,7 @@ theorem _root_.Convex.isLocalSupergraph_of_notMem_interior (hΩ : Convex ℝ Ω)
 normed space has Lipschitz boundary; no boundedness, openness or finite dimension is needed. -/
 theorem _root_.Convex.hasLipschitzBoundary (hΩ : Convex ℝ Ω) (hne : (interior Ω).Nonempty) :
     HasLipschitzBoundary Ω :=
-  fun _ hz => Convex.isLocalSupergraph_of_notMem_interior hΩ hne hz.2
+  fun _ hz ↦ Convex.isLocalSupergraph_of_notMem_interior hΩ hne hz.2
 
 /-- **Open convex sets have Lipschitz boundary.** -/
 theorem _root_.Convex.hasLipschitzBoundary_of_isOpen (hΩ : Convex ℝ Ω) (ho : IsOpen Ω) :

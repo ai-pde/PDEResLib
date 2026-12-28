@@ -51,18 +51,18 @@ section Diag
 variable {ι : Type*}
 
 private theorem memℓp_diag (w : ι → ℂ) (C : ℝ) (hw : ∀ i, ‖w i‖ ≤ C)
-    (a : lp (fun _ : ι => ℂ) 2) : Memℓp (fun i => w i * a i) 2 := by
-  refine Memℓp.mono (g := fun i => C * ‖a i‖) ((lp.memℓp a).norm.const_smul C) fun i => ?_
+    (a : lp (fun _ : ι ↦ ℂ) 2) : Memℓp (fun i ↦ w i * a i) 2 := by
+  refine Memℓp.mono (g := fun i ↦ C * ‖a i‖) ((lp.memℓp a).norm.const_smul C) fun i ↦ ?_
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_right (hw i) (norm_nonneg _)
 
 private theorem norm_diag_le (w : ι → ℂ) (C : ℝ) (hC : 0 ≤ C) (hw : ∀ i, ‖w i‖ ≤ C)
-    (a : lp (fun _ : ι => ℂ) 2) :
-    ‖(⟨fun i => w i * a i, memℓp_diag w C hw a⟩ : lp (fun _ : ι => ℂ) 2)‖ ≤ C * ‖a‖ := by
+    (a : lp (fun _ : ι ↦ ℂ) 2) :
+    ‖(⟨fun i ↦ w i * a i, memℓp_diag w C hw a⟩ : lp (fun _ : ι ↦ ℂ) 2)‖ ≤ C * ‖a‖ := by
   have h : ‖(C : ℂ) • a‖ = C * ‖a‖ := by
     rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg hC]
   rw [← h]
-  refine lp.norm_mono two_ne_zero fun i => ?_
+  refine lp.norm_mono two_ne_zero fun i ↦ ?_
   change ‖w i * a i‖ ≤ _
   rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, norm_mul, norm_mul, Complex.norm_real,
     Real.norm_of_nonneg hC]
@@ -70,9 +70,9 @@ private theorem norm_diag_le (w : ι → ℂ) (C : ℝ) (hC : 0 ≤ C) (hw : ∀
 
 /-- The diagonal operator `a ↦ (wᵢ aᵢ)` on `ℓ²(ι)`, for a weight bounded by `C`. -/
 private def diagLp (w : ι → ℂ) (C : ℝ) (hC : 0 ≤ C) (hw : ∀ i, ‖w i‖ ≤ C) :
-    lp (fun _ : ι => ℂ) 2 →L[ℂ] lp (fun _ : ι => ℂ) 2 :=
+    lp (fun _ : ι ↦ ℂ) 2 →L[ℂ] lp (fun _ : ι ↦ ℂ) 2 :=
   LinearMap.mkContinuous
-    { toFun := fun a => ⟨fun i => w i * a i, memℓp_diag w C hw a⟩
+    { toFun := fun a ↦ ⟨fun i ↦ w i * a i, memℓp_diag w C hw a⟩
       map_add' := by
         intro a b
         ext i
@@ -83,13 +83,13 @@ private def diagLp (w : ι → ℂ) (C : ℝ) (hC : 0 ≤ C) (hw : ∀ i, ‖w i
         ext i
         simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
         exact mul_left_comm _ _ _ }
-    C fun a => norm_diag_le w C hC hw a
+    C fun a ↦ norm_diag_le w C hC hw a
 
 @[simp] private theorem diagLp_apply (w : ι → ℂ) (C : ℝ) (hC : 0 ≤ C) (hw : ∀ i, ‖w i‖ ≤ C)
-    (a : lp (fun _ : ι => ℂ) 2) (i : ι) : diagLp w C hC hw a i = w i * a i := rfl
+    (a : lp (fun _ : ι ↦ ℂ) 2) (i : ι) : diagLp w C hC hw a i = w i * a i := rfl
 
 private theorem norm_diagLp_apply_le (w : ι → ℂ) (C : ℝ) (hC : 0 ≤ C) (hw : ∀ i, ‖w i‖ ≤ C)
-    (a : lp (fun _ : ι => ℂ) 2) : ‖diagLp w C hC hw a‖ ≤ C * ‖a‖ :=
+    (a : lp (fun _ : ι ↦ ℂ) 2) : ‖diagLp w C hC hw a‖ ≤ C * ‖a‖ :=
   (diagLp w C hC hw).le_of_opNorm_le (LinearMap.mkContinuous_norm_le _ hC _) a
 
 end Diag
@@ -108,13 +108,13 @@ namespace IsMultiplier
 /-- A multiplier bound can be weakened to a larger constant. -/
 theorem mono_const {m : (d → ℤ) → ℂ} {s t C C' : ℝ} (h : IsMultiplier m s t C) (hC : C ≤ C') :
     IsMultiplier m s t C' :=
-  ⟨h.nonneg.trans hC, fun k =>
+  ⟨h.nonneg.trans hC, fun k ↦
     (h.bound k).trans (mul_le_mul_of_nonneg_right hC (rpow_bracket_pos k s).le)⟩
 
 /-- Composition: `Hˢ → Hᵗ → Hʳ`. -/
 theorem mul {m₁ m₂ : (d → ℤ) → ℂ} {s t r C₁ C₂ : ℝ} (h₁ : IsMultiplier m₁ t r C₁)
-    (h₂ : IsMultiplier m₂ s t C₂) : IsMultiplier (fun k => m₁ k * m₂ k) s r (C₁ * C₂) := by
-  refine ⟨mul_nonneg h₁.nonneg h₂.nonneg, fun k => ?_⟩
+    (h₂ : IsMultiplier m₂ s t C₂) : IsMultiplier (fun k ↦ m₁ k * m₂ k) s r (C₁ * C₂) := by
+  refine ⟨mul_nonneg h₁.nonneg h₂.nonneg, fun k ↦ ?_⟩
   calc ‖m₁ k * m₂ k‖ * bracket k ^ r = ‖m₂ k‖ * (‖m₁ k‖ * bracket k ^ r) := by
         rw [norm_mul]; ring
     _ ≤ ‖m₂ k‖ * (C₁ * bracket k ^ t) := mul_le_mul_of_nonneg_left (h₁.bound k) (norm_nonneg _)
@@ -124,13 +124,13 @@ theorem mul {m₁ m₂ : (d → ℤ) → ℂ} {s t r C₁ C₂ : ℝ} (h₁ : Is
 
 /-- The adjoint symbol `conj m` (same bound, on `Hˢ → Hˢ`). -/
 theorem star {m : (d → ℤ) → ℂ} {s C : ℝ} (h : IsMultiplier m s s C) :
-    IsMultiplier (fun k => conj (m k)) s s C :=
-  ⟨h.nonneg, fun k => by simpa only [RCLike.norm_conj] using h.bound k⟩
+    IsMultiplier (fun k ↦ conj (m k)) s s C :=
+  ⟨h.nonneg, fun k ↦ by simpa only [RCLike.norm_conj] using h.bound k⟩
 
 /-- A symbol bounded by `C` is a multiplier `Hˢ → Hˢ`. -/
 theorem of_bounded {m : (d → ℤ) → ℂ} {C : ℝ} (hC : 0 ≤ C) (hm : ∀ k, ‖m k‖ ≤ C) (s : ℝ) :
     IsMultiplier m s s C :=
-  ⟨hC, fun k => mul_le_mul_of_nonneg_right (hm k) (rpow_bracket_pos k s).le⟩
+  ⟨hC, fun k ↦ mul_le_mul_of_nonneg_right (hm k) (rpow_bracket_pos k s).le⟩
 
 end IsMultiplier
 
@@ -149,7 +149,7 @@ private theorem norm_weight_le {s t C : ℝ} (m : (d → ℤ) → ℂ) (hm : IsM
 /-- The Fourier multiplier `Hˢ → Hᵗ` with symbol `m`: `(mult m u)^(k) = m(k) û(k)`. -/
 def mult (m : (d → ℤ) → ℂ) (hm : IsMultiplier m s t C) : TorusSobolev d s →L[ℂ] TorusSobolev d t :=
   (weightedSeqₗᵢ d t).symm.toContinuousLinearEquiv.toContinuousLinearMap.comp <|
-    (diagLp (fun k => ((bracket k ^ t * bracket k ^ (-s) : ℝ) : ℂ) * m k) C hm.nonneg
+    (diagLp (fun k ↦ ((bracket k ^ t * bracket k ^ (-s) : ℝ) : ℂ) * m k) C hm.nonneg
       (norm_weight_le m hm)).comp
     (weightedSeqₗᵢ d s).toContinuousLinearEquiv.toContinuousLinearMap
 
@@ -173,21 +173,21 @@ theorem norm_mult_le (m : (d → ℤ) → ℂ) (hm : IsMultiplier m s t C) (u : 
 theorem mult_mult {m₁ m₂ m : (d → ℤ) → ℂ} {C₁ C₂ C₃ : ℝ} (h₁ : IsMultiplier m₁ t r C₁)
     (h₂ : IsMultiplier m₂ s t C₂) (h : IsMultiplier m s r C₃) (hm : ∀ k, m k = m₁ k * m₂ k)
     (u : TorusSobolev d s) : mult m₁ h₁ (mult m₂ h₂ u) = mult m h u :=
-  ext fun k => by simp [hm, mul_assoc]
+  ext fun k ↦ by simp [hm, mul_assoc]
 
 /-- The adjoint of a multiplier `Hˢ → Hˢ` is the multiplier with the conjugate symbol. -/
 theorem inner_mult_left (m : (d → ℤ) → ℂ) (hm : IsMultiplier m s s C) (u v : TorusSobolev d s) :
-    ⟪mult m hm u, v⟫_ℂ = ⟪u, mult (fun k => conj (m k)) hm.star v⟫_ℂ := by
+    ⟪mult m hm u, v⟫_ℂ = ⟪u, mult (fun k ↦ conj (m k)) hm.star v⟫_ℂ := by
   rw [inner_eq, inner_eq]
-  refine tsum_congr fun k => ?_
+  refine tsum_congr fun k ↦ ?_
   simp only [coeff_mult, map_mul]
   ring
 
 /-! ### Inclusions `Hˢ ⊂ Hᵗ` -/
 
 /-- The symbol `1` maps `Hˢ` to `Hᵗ` for `t ≤ s`, with bound `1`. -/
-theorem isMultiplier_one (h : t ≤ s) : IsMultiplier (d := d) (fun _ => 1) s t 1 :=
-  ⟨zero_le_one, fun k => by simpa only [norm_one, one_mul] using rpow_bracket_le_rpow k h⟩
+theorem isMultiplier_one (h : t ≤ s) : IsMultiplier (d := d) (fun _ ↦ 1) s t 1 :=
+  ⟨zero_le_one, fun k ↦ by simpa only [norm_one, one_mul] using rpow_bracket_le_rpow k h⟩
 
 /-- The inclusion `Hˢ ⊂ Hᵗ`, `t ≤ s`. -/
 def inclusion (h : t ≤ s) : TorusSobolev d s →L[ℂ] TorusSobolev d t := mult _ (isMultiplier_one h)
@@ -205,19 +205,19 @@ theorem norm_inclusion_le (h : t ≤ s) (u : TorusSobolev d s) : ‖inclusion h 
 theorem inclusion_injective (h : t ≤ s) : Function.Injective (inclusion (d := d) h) := by
   intro u v huv
   ext k
-  simpa using congrArg (fun w => coeff w k) huv
+  simpa using congrArg (fun w ↦ coeff w k) huv
 
 /-- Inclusions compose. -/
 @[simp] theorem inclusion_inclusion (h₁ : t ≤ s) (h₂ : r ≤ t) (u : TorusSobolev d s) :
     inclusion h₂ (inclusion h₁ u) = inclusion (h₂.trans h₁) u :=
-  ext fun k => by simp
+  ext fun k ↦ by simp
 
 /-! ### Bessel potentials `Λʳ` -/
 
 /-- The symbol `⟨k⟩ʳ` maps `Hˢ` to `H^{s−r}`, with bound `1`. -/
 theorem isMultiplier_bessel (r : ℝ) :
-    IsMultiplier (d := d) (fun k => ((bracket k ^ r : ℝ) : ℂ)) s (s - r) 1 := by
-  refine ⟨zero_le_one, fun k => le_of_eq ?_⟩
+    IsMultiplier (d := d) (fun k ↦ ((bracket k ^ r : ℝ) : ℂ)) s (s - r) 1 := by
+  refine ⟨zero_le_one, fun k ↦ le_of_eq ?_⟩
   rw [Complex.norm_real, Real.norm_of_nonneg (rpow_bracket_pos k r).le, one_mul,
     ← Real.rpow_add (bracket_pos k)]
   ring_nf
@@ -234,7 +234,7 @@ def bessel (r : ℝ) : TorusSobolev d s →L[ℂ] TorusSobolev d (s - r) := mult
 theorem norm_bessel (r : ℝ) (u : TorusSobolev d s) : ‖bessel r u‖ = ‖u‖ := by
   have h : ‖bessel r u‖ ^ 2 = ‖u‖ ^ 2 := by
     rw [norm_sq_eq, norm_sq_eq]
-    refine tsum_congr fun k => ?_
+    refine tsum_congr fun k ↦ ?_
     rw [coeff_bessel, norm_mul, Complex.norm_real, Real.norm_of_nonneg (rpow_bracket_pos k r).le,
       mul_pow, ← mul_assoc, ← Real.rpow_natCast, ← Real.rpow_mul (bracket_pos k).le,
       ← Real.rpow_add (bracket_pos k)]
@@ -245,7 +245,7 @@ theorem norm_bessel (r : ℝ) (u : TorusSobolev d s) : ‖bessel r u‖ = ‖u�
 
 /-- The symbol `⟨k⟩^{-r}` maps `H^{s−r}` to `Hˢ` (the inverse of `Λʳ`). -/
 theorem isMultiplier_bessel_neg (r : ℝ) :
-    IsMultiplier (d := d) (fun k => ((bracket k ^ (-r) : ℝ) : ℂ)) (s - r) s 1 := by
+    IsMultiplier (d := d) (fun k ↦ ((bracket k ^ (-r) : ℝ) : ℂ)) (s - r) s 1 := by
   simpa using isMultiplier_bessel (d := d) (s := s - r) (-r)
 
 private theorem bessel_neg_mul (r : ℝ) (k : d → ℤ) (c : ℂ) :
@@ -259,8 +259,8 @@ def besselₗᵢ (r : ℝ) : TorusSobolev d s ≃ₗᵢ[ℂ] TorusSobolev d (s -
   map_add' := map_add _
   map_smul' := map_smul _
   invFun := mult _ (isMultiplier_bessel_neg r)
-  left_inv u := ext fun k => by simp only [coeff_mult, coeff_bessel, bessel_neg_mul]
-  right_inv v := ext fun k => by
+  left_inv u := ext fun k ↦ by simp only [coeff_mult, coeff_bessel, bessel_neg_mul]
+  right_inv v := ext fun k ↦ by
     simp only [coeff_mult, coeff_bessel]
     rw [← mul_assoc, ← Complex.ofReal_mul, rpow_bracket_mul_rpow_neg, Complex.ofReal_one, one_mul]
   norm_map' := norm_bessel r
@@ -277,9 +277,9 @@ def besselₗᵢ (r : ℝ) : TorusSobolev d s ≃ₗᵢ[ℂ] TorusSobolev d (s -
 
 /-- The symbol `2πi kⱼ` maps `Hˢ` to `H^{s−1}`, with bound `2π`. -/
 theorem isMultiplier_partialDeriv (j : d) :
-    IsMultiplier (d := d) (fun k => 2 * Real.pi * Complex.I * (k j : ℂ)) s (s - 1)
+    IsMultiplier (d := d) (fun k ↦ 2 * Real.pi * Complex.I * (k j : ℂ)) s (s - 1)
       (2 * Real.pi) := by
-  refine ⟨by positivity, fun k => ?_⟩
+  refine ⟨by positivity, fun k ↦ ?_⟩
   have hn : ‖2 * (Real.pi : ℂ) * Complex.I * (k j : ℂ)‖ = 2 * Real.pi * |(k j : ℝ)| := by
     rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real,
       Real.norm_of_nonneg Real.pi_pos.le, mul_one, ← Complex.ofReal_intCast, Complex.norm_real,
@@ -309,9 +309,9 @@ theorem norm_partialDeriv_le (j : d) (u : TorusSobolev d s) :
 
 /-- The symbol `−4π²|k|²` maps `Hˢ` to `H^{s−2}`, with bound `4π²`. -/
 theorem isMultiplier_laplacian :
-    IsMultiplier (d := d) (fun k => -(4 * Real.pi ^ 2 * normSq k : ℝ)) s (s - 2)
+    IsMultiplier (d := d) (fun k ↦ -(4 * Real.pi ^ 2 * normSq k : ℝ)) s (s - 2)
       (4 * Real.pi ^ 2) := by
-  refine ⟨by positivity, fun k => ?_⟩
+  refine ⟨by positivity, fun k ↦ ?_⟩
   have hn : ‖-((4 * Real.pi ^ 2 * normSq k : ℝ) : ℂ)‖ = 4 * Real.pi ^ 2 * normSq k := by
     rw [norm_neg, Complex.norm_real, Real.norm_of_nonneg (by have := normSq_nonneg k; positivity)]
   rw [hn]
@@ -337,7 +337,7 @@ theorem coeff_laplacian_eq_sum (u : TorusSobolev d s) (k : d → ℤ) :
   simp only [coeff_laplacian, coeff_partialDeriv, normSq]
   push_cast
   rw [Finset.mul_sum, ← Finset.sum_neg_distrib, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   linear_combination (-(4 * (Real.pi : ℂ) ^ 2 * (k j : ℂ) ^ 2 * coeff u k)) * Complex.I_sq
 
 /-! ### Fourier truncation `P_N` -/
@@ -347,7 +347,7 @@ def projSymbol (N : ℕ) (k : d → ℤ) : ℂ := if normSq k ≤ (N : ℝ) ^ 2 
 
 /-- The symbol of `P_N` maps `Hˢ` to itself, with bound `1`. -/
 theorem isMultiplier_proj (N : ℕ) : IsMultiplier (d := d) (projSymbol N) s s 1 :=
-  IsMultiplier.of_bounded zero_le_one (fun k => by unfold projSymbol; split_ifs <;> simp) s
+  IsMultiplier.of_bounded zero_le_one (fun k ↦ by unfold projSymbol; split_ifs <;> simp) s
 
 /-- The Fourier truncation `P_N : Hˢ → Hˢ` to the modes `|k| ≤ N`. -/
 def proj (N : ℕ) : TorusSobolev d s →L[ℂ] TorusSobolev d s := mult _ (isMultiplier_proj N)
@@ -367,7 +367,7 @@ theorem proj_proj (N : ℕ) (u : TorusSobolev d s) : proj N (proj N u) = proj N 
 /-- `P_N` is self-adjoint. -/
 theorem inner_proj_left (N : ℕ) (u v : TorusSobolev d s) : ⟪proj N u, v⟫_ℂ = ⟪u, proj N v⟫_ℂ := by
   rw [inner_eq, inner_eq]
-  refine tsum_congr fun k => ?_
+  refine tsum_congr fun k ↦ ?_
   simp only [coeff_proj]
   unfold projSymbol
   split_ifs <;> simp
@@ -377,18 +377,18 @@ theorem norm_proj_le (N : ℕ) (u : TorusSobolev d s) : ‖proj N u‖ ≤ ‖u�
   (norm_mult_le _ _ u).trans_eq (one_mul _)
 
 /-- `P_N u → u` in `Hˢ`. -/
-theorem tendsto_proj (u : TorusSobolev d s) : Tendsto (fun N => proj N u) atTop (𝓝 u) := by
+theorem tendsto_proj (u : TorusSobolev d s) : Tendsto (fun N ↦ proj N u) atTop (𝓝 u) := by
   rw [tendsto_iff_norm_sub_tendsto_zero]
   have key : ∀ N : ℕ, ‖proj N u - u‖ ^ 2 =
-      ∑' k, bracket k ^ (2 * s) * ‖(projSymbol N k - 1) * coeff u k‖ ^ 2 := fun N => by
+      ∑' k, bracket k ^ (2 * s) * ‖(projSymbol N k - 1) * coeff u k‖ ^ 2 := fun N ↦ by
     rw [norm_sq_eq]
-    refine tsum_congr fun k => ?_
+    refine tsum_congr fun k ↦ ?_
     rw [coeff_sub, coeff_proj, sub_mul, one_mul]
-  have hsq : Tendsto (fun N : ℕ => ‖proj N u - u‖ ^ 2) atTop (𝓝 0) := by
+  have hsq : Tendsto (fun N : ℕ ↦ ‖proj N u - u‖ ^ 2) atTop (𝓝 0) := by
     simp_rw [key]
     have h := tendsto_tsum_of_dominated_convergence
-      (f := fun (N : ℕ) k => bracket k ^ (2 * s) * ‖(projSymbol N k - 1) * coeff u k‖ ^ 2)
-      (g := fun _ => (0 : ℝ)) (𝓕 := atTop) (summable_norm_sq u) ?_ ?_
+      (f := fun (N : ℕ) k ↦ bracket k ^ (2 * s) * ‖(projSymbol N k - 1) * coeff u k‖ ^ 2)
+      (g := fun _ ↦ (0 : ℝ)) (𝓕 := atTop) (summable_norm_sq u) ?_ ?_
     · simpa using h
     · intro k
       refine tendsto_const_nhds.congr' ?_
@@ -398,7 +398,7 @@ theorem tendsto_proj (u : TorusSobolev d s) : Tendsto (fun N => proj N u) atTop 
           _ ≤ (N : ℝ) := by exact_mod_cast hN
           _ ≤ (N : ℝ) ^ 2 := by exact_mod_cast Nat.le_self_pow two_ne_zero N
       simp [projSymbol, hk]
-    · refine Eventually.of_forall fun N k => ?_
+    · refine Eventually.of_forall fun N k ↦ ?_
       have hb := (rpow_bracket_pos k (2 * s)).le
       rw [Real.norm_of_nonneg (by positivity)]
       refine mul_le_mul_of_nonneg_left ?_ hb
@@ -409,18 +409,18 @@ theorem tendsto_proj (u : TorusSobolev d s) : Tendsto (fun N => proj N u) atTop 
       split_ifs <;> simp
   have h := (Real.continuous_sqrt.tendsto 0).comp hsq
   rw [Real.sqrt_zero] at h
-  exact h.congr fun N => Real.sqrt_sq (norm_nonneg _)
+  exact h.congr fun N ↦ Real.sqrt_sq (norm_nonneg _)
 
 /-- `P_N` commutes with every multiplier `Hˢ → Hᵗ`. -/
 theorem proj_mult_comm (m : (d → ℤ) → ℂ) (hm : IsMultiplier m s t C) (N : ℕ)
     (u : TorusSobolev d s) :
     proj N (mult m hm u) = mult m hm (proj N u) :=
-  ext fun k => by simp only [coeff_proj, coeff_mult]; ring
+  ext fun k ↦ by simp only [coeff_proj, coeff_mult]; ring
 
 /-- The symbol of `P_N` maps `Hˢ` to `Hᵗ` (`s ≤ t`), with bound `(1 + N²)^{(t−s)/2}`. -/
 theorem isMultiplier_projSmooth (N : ℕ) (h : s ≤ t) :
     IsMultiplier (d := d) (projSymbol N) s t ((1 + (N : ℝ) ^ 2) ^ ((t - s) / 2)) := by
-  refine ⟨by positivity, fun k => ?_⟩
+  refine ⟨by positivity, fun k ↦ ?_⟩
   unfold projSymbol
   split_ifs with hk
   · have e1 : bracket k ^ t = bracket k ^ (t - s) * bracket k ^ s := by

@@ -35,7 +35,7 @@ lemma galerkinProjCLM_apply (G : GalerkinBasis d U hU) (m : ℕ) (v : H1U0 d U h
     galerkinProjCLM G m v = galerkinProj G m v := by
   unfold galerkinProjCLM galerkinProj
   rw [FunLike.coe_sum, Finset.sum_apply]
-  refine Finset.sum_congr rfl fun k _ => ?_
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
   simp only [ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.comp_apply,
     H1U0.toL2CLM_apply]
   show inner ℝ (WkpU.toLp (G.w (k : ℕ)).val) (WkpU.toLp v.val) • G.w (k : ℕ) = _
@@ -48,22 +48,22 @@ lemma galerkinProj_eq_self_of_mem_span (G : GalerkinBasis d U hU) {s : H1U0 d U 
   induction hs using Submodule.span_induction with
   | mem y hy =>
     obtain ⟨k, rfl⟩ := hy
-    exact ⟨k + 1, fun m hm => galerkinProj_basis G (⟨k, by omega⟩ : Fin m)⟩
-  | zero => exact ⟨0, fun m _ => by rw [← galerkinProjCLM_apply, map_zero]⟩
+    exact ⟨k + 1, fun m hm ↦ galerkinProj_basis G (⟨k, by omega⟩ : Fin m)⟩
+  | zero => exact ⟨0, fun m _ ↦ by rw [← galerkinProjCLM_apply, map_zero]⟩
   | add y z _ _ ihy ihz =>
     obtain ⟨N₁, h₁⟩ := ihy
     obtain ⟨N₂, h₂⟩ := ihz
-    refine ⟨max N₁ N₂, fun m hm => ?_⟩
+    refine ⟨max N₁ N₂, fun m hm ↦ ?_⟩
     rw [← galerkinProjCLM_apply, map_add, galerkinProjCLM_apply, galerkinProjCLM_apply,
       h₁ m (le_of_max_le_left hm), h₂ m (le_of_max_le_right hm)]
   | smul a y _ ihy =>
     obtain ⟨N, h⟩ := ihy
-    refine ⟨N, fun m hm => ?_⟩
+    refine ⟨N, fun m hm ↦ ?_⟩
     rw [← galerkinProjCLM_apply, map_smul, galerkinProjCLM_apply, h m hm]
 
 /-- **Convergence of the Galerkin projections in `H¹₀(U)`**: `Pₘ v → v` for every `v`. -/
 theorem tendsto_galerkinProj (G : GalerkinBasis d U hU) (v : H1U0 d U hU) :
-    Tendsto (fun m => galerkinProj G m v) atTop (𝓝 v) := by
+    Tendsto (fun m ↦ galerkinProj G m v) atTop (𝓝 v) := by
   rw [Metric.tendsto_atTop]
   intro ε hε
   have hdense : Dense ((Submodule.span ℝ (Set.range G.w) : Submodule ℝ (H1U0 d U hU)) :
@@ -71,7 +71,7 @@ theorem tendsto_galerkinProj (G : GalerkinBasis d U hU) (v : H1U0 d U hU) :
     Submodule.dense_iff_topologicalClosure_eq_top.2 G.dense_H1
   obtain ⟨s, hs, hvs⟩ := hdense.exists_dist_lt v (half_pos hε)
   obtain ⟨N, hN⟩ := galerkinProj_eq_self_of_mem_span G hs
-  refine ⟨N, fun m hm => ?_⟩
+  refine ⟨N, fun m hm ↦ ?_⟩
   rw [dist_eq_norm]
   have hdecomp : galerkinProj G m v - v = galerkinProj G m (v - s) + (s - v) := by
     have h := (galerkinProjCLM G m).map_sub v s
@@ -97,12 +97,12 @@ noncomputable def GalerkinBasis.hilbertBasisL2 (G : GalerkinBasis d U hU) :
 
 /-- **Parseval** for the `L²` shadows of a Galerkin basis: `∑ₖ (x, ι wₖ)² = ‖x‖²`. -/
 theorem GalerkinBasis.hasSum_inner_sq (G : GalerkinBasis d U hU) (x : Lp ℝ 2 (μU d U)) :
-    HasSum (fun k => (inner ℝ x (WkpU.toLp (G.w k).val) : ℝ) ^ 2) (‖x‖ ^ 2) := by
+    HasSum (fun k ↦ (inner ℝ x (WkpU.toLp (G.w k).val) : ℝ) ^ 2) (‖x‖ ^ 2) := by
   have h := G.hilbertBasisL2.hasSum_inner_mul_inner x x
   rw [real_inner_self_eq_norm_sq] at h
   simp only [GalerkinBasis.hilbertBasisL2_apply] at h
-  have hfun : (fun k => (inner ℝ x (WkpU.toLp (G.w k).val) : ℝ) ^ 2)
-      = fun k => (inner ℝ x (WkpU.toLp (G.w k).val) : ℝ) *
+  have hfun : (fun k ↦ (inner ℝ x (WkpU.toLp (G.w k).val) : ℝ) ^ 2)
+      = fun k ↦ (inner ℝ x (WkpU.toLp (G.w k).val) : ℝ) *
           inner ℝ (WkpU.toLp (G.w k).val) x := by
     funext k
     rw [sq, real_inner_comm x]
@@ -111,8 +111,8 @@ theorem GalerkinBasis.hasSum_inner_sq (G : GalerkinBasis d U hU) (x : Lp ℝ 2 (
 
 /-- Parseval in partial-sum form: `∑_{k<m} (x, ι wₖ)² → ‖x‖²`. -/
 theorem GalerkinBasis.tendsto_sum_inner_sq (G : GalerkinBasis d U hU) (x : Lp ℝ 2 (μU d U)) :
-    Tendsto (fun m => ∑ k : Fin m, (inner ℝ x (WkpU.toLp (G.w (k : ℕ)).val) : ℝ) ^ 2) atTop
+    Tendsto (fun m ↦ ∑ k : Fin m, (inner ℝ x (WkpU.toLp (G.w (k : ℕ)).val) : ℝ) ^ 2) atTop
       (𝓝 (‖x‖ ^ 2)) := by
   have h := (G.hasSum_inner_sq x).tendsto_sum_nat
-  refine h.congr fun m => ?_
-  exact (Fin.sum_univ_eq_sum_range (fun k => (inner ℝ x (WkpU.toLp (G.w k).val) : ℝ) ^ 2) m).symm
+  refine h.congr fun m ↦ ?_
+  exact (Fin.sum_univ_eq_sum_range (fun k ↦ (inner ℝ x (WkpU.toLp (G.w k).val) : ℝ) ^ 2) m).symm

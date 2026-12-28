@@ -41,7 +41,7 @@ namespace RieszPotentialFT
 /-- `∫_0^∞ t^{β−1} e^{−tu} dt = Γ(β) u^{−β}` for `β, u > 0`. -/
 theorem integral_rpow_mul_exp_neg_mul {β u : ℝ} (hβ : 0 < β) (hu : 0 < u) :
     ∫ t in Ioi (0 : ℝ), t ^ (β - 1) * Real.exp (-(t * u)) = Real.Gamma β * u ^ (-β) := by
-  have h := integral_comp_mul_left_Ioi (fun x => Real.exp (-x) * x ^ (β - 1)) 0 hu
+  have h := integral_comp_mul_left_Ioi (fun x ↦ Real.exp (-x) * x ^ (β - 1)) 0 hu
   rw [mul_zero, ← Real.Gamma_eq_integral hβ, smul_eq_mul] at h
   have e : ∀ x ∈ Ioi (0 : ℝ), Real.exp (-(u * x)) * (u * x) ^ (β - 1) =
       u ^ (β - 1) * (x ^ (β - 1) * Real.exp (-(x * u))) := by
@@ -59,15 +59,15 @@ theorem integral_rpow_mul_exp_neg_mul {β u : ℝ} (hβ : 0 < β) (hu : 0 < u) :
 
 /-- Integrability of `t^{β−1} e^{−tu}` on `(0, ∞)`. -/
 theorem integrableOn_rpow_mul_exp_neg_mul {β u : ℝ} (hβ : 0 < β) (hu : 0 < u) :
-    IntegrableOn (fun t : ℝ => t ^ (β - 1) * Real.exp (-(t * u))) (Ioi 0) := by
-  have h := (integrableOn_Ioi_comp_mul_left_iff (fun x => Real.exp (-x) * x ^ (β - 1)) 0 hu).mpr
+    IntegrableOn (fun t : ℝ ↦ t ^ (β - 1) * Real.exp (-(t * u))) (Ioi 0) := by
+  have h := (integrableOn_Ioi_comp_mul_left_iff (fun x ↦ Real.exp (-x) * x ^ (β - 1)) 0 hu).mpr
     (by rw [mul_zero]; exact Real.GammaIntegral_convergent hβ)
   have e : ∀ x ∈ Ioi (0 : ℝ), Real.exp (-(u * x)) * (u * x) ^ (β - 1) =
       u ^ (β - 1) * (x ^ (β - 1) * Real.exp (-(x * u))) := by
     intro x hx
     rw [Real.mul_rpow hu.le (le_of_lt hx), mul_comm x u]
     ring
-  have h2 : IntegrableOn (fun x : ℝ => u ^ (β - 1) * (x ^ (β - 1) * Real.exp (-(x * u))))
+  have h2 : IntegrableOn (fun x : ℝ ↦ u ^ (β - 1) * (x ^ (β - 1) * Real.exp (-(x * u))))
       (Ioi 0) := (integrableOn_congr_fun e measurableSet_Ioi).mp h
   have hpow : u ^ (β - 1) ≠ 0 := (Real.rpow_pos_of_pos hu _).ne'
   exact (integrable_const_mul_iff (isUnit_iff_ne_zero.mpr hpow) _).mp h2
@@ -84,20 +84,20 @@ theorem rpow_mul_exp_neg_div_comp_inv {γ c : ℝ} {x : ℝ} (hx : 0 < x) :
 /-- `∫_0^∞ t^{γ−1} e^{−c/t} dt = Γ(−γ) c^{γ}` for `γ < 0`, `c > 0`. -/
 theorem integral_rpow_mul_exp_neg_div {γ c : ℝ} (hγ : γ < 0) (hc : 0 < c) :
     ∫ t in Ioi (0 : ℝ), t ^ (γ - 1) * Real.exp (-(c / t)) = Real.Gamma (-γ) * c ^ γ := by
-  have h := integral_comp_rpow_Ioi (fun t : ℝ => t ^ (γ - 1) * Real.exp (-(c / t)))
+  have h := integral_comp_rpow_Ioi (fun t : ℝ ↦ t ^ (γ - 1) * Real.exp (-(c / t)))
     (p := -1) (by norm_num)
-  rw [← h, setIntegral_congr_fun measurableSet_Ioi (fun x hx => rpow_mul_exp_neg_div_comp_inv hx)]
+  rw [← h, setIntegral_congr_fun measurableSet_Ioi (fun x hx ↦ rpow_mul_exp_neg_div_comp_inv hx)]
   have h2 := integral_rpow_mul_exp_neg_mul (β := -γ) (u := c) (by linarith) hc
   rw [neg_neg] at h2
   have e : ∀ x : ℝ, x ^ (-γ - 1) * Real.exp (-(x * c)) = x ^ (-γ - 1) * Real.exp (-(x * c)) :=
-    fun _ => rfl
+    fun _ ↦ rfl
   exact h2
 
 /-- Integrability of `t^{γ−1} e^{−c/t}` on `(0, ∞)` for `γ < 0`, `c > 0`. -/
 theorem integrableOn_rpow_mul_exp_neg_div {γ c : ℝ} (hγ : γ < 0) (hc : 0 < c) :
-    IntegrableOn (fun t : ℝ => t ^ (γ - 1) * Real.exp (-(c / t))) (Ioi 0) := by
+    IntegrableOn (fun t : ℝ ↦ t ^ (γ - 1) * Real.exp (-(c / t))) (Ioi 0) := by
   rw [← integrableOn_Ioi_comp_rpow_iff _ (p := -1) (by norm_num)]
-  refine (integrableOn_congr_fun (fun x hx => (rpow_mul_exp_neg_div_comp_inv hx).symm)
+  refine (integrableOn_congr_fun (fun x hx ↦ (rpow_mul_exp_neg_div_comp_inv hx).symm)
     measurableSet_Ioi).mp ?_
   have h := integrableOn_rpow_mul_exp_neg_mul (β := -γ) (u := c) (by linarith) hc
   exact h
@@ -110,12 +110,12 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 /-- `|x|^{−a}` is integrable on every ball `B(0,R)` when `a < d`. -/
 theorem integrableOn_norm_rpow_neg_ball [Nontrivial V] {a : ℝ} (ha : a < Module.finrank ℝ V)
     {R : ℝ} (hR : 0 < R) :
-    IntegrableOn (fun x : V => ‖x‖ ^ (-a)) (ball (0 : V) R) := by
-  rw [integrableOn_fun_norm_addHaar (μ := volume) (f := fun y : ℝ => y ^ (-a))]
+    IntegrableOn (fun x : V ↦ ‖x‖ ^ (-a)) (ball (0 : V) R) := by
+  rw [integrableOn_fun_norm_addHaar (μ := volume) (f := fun y : ℝ ↦ y ^ (-a))]
   have hd : 1 ≤ Module.finrank ℝ V := Module.finrank_pos
-  have hcongr : IntegrableOn (fun y : ℝ => y ^ (Module.finrank ℝ V - 1) • y ^ (-a)) (Ioo 0 R) ↔
-      IntegrableOn (fun y : ℝ => y ^ ((Module.finrank ℝ V : ℝ) - 1 + -a)) (Ioo 0 R) := by
-    refine integrableOn_congr_fun (fun y hy => ?_) measurableSet_Ioo
+  have hcongr : IntegrableOn (fun y : ℝ ↦ y ^ (Module.finrank ℝ V - 1) • y ^ (-a)) (Ioo 0 R) ↔
+      IntegrableOn (fun y : ℝ ↦ y ^ ((Module.finrank ℝ V : ℝ) - 1 + -a)) (Ioo 0 R) := by
+    refine integrableOn_congr_fun (fun y hy ↦ ?_) measurableSet_Ioo
     simp only [smul_eq_mul]
     rw [← Real.rpow_natCast y (Module.finrank ℝ V - 1), ← Real.rpow_add hy.1, Nat.cast_sub hd,
       Nat.cast_one]
@@ -125,7 +125,7 @@ theorem integrableOn_norm_rpow_neg_ball [Nontrivial V] {a : ℝ} (ha : a < Modul
 /-- `|x|^{−a}` is locally integrable for `a < d` (so it defines a tempered distribution when
 moreover `a ≥ 0`). -/
 theorem locallyIntegrable_norm_rpow_neg [Nontrivial V] {a : ℝ} (had : a < Module.finrank ℝ V) :
-    LocallyIntegrable (fun x : V => ‖x‖ ^ (-a)) volume := by
+    LocallyIntegrable (fun x : V ↦ ‖x‖ ^ (-a)) volume := by
   rw [locallyIntegrable_iff]
   intro K hK
   obtain ⟨R, hR⟩ := hK.isBounded.subset_ball (0 : V)
@@ -138,17 +138,17 @@ theorem locallyIntegrable_norm_rpow_neg [Nontrivial V] {a : ℝ} (had : a < Modu
 /-- `|x|^{−a} |ψ(x)|` is integrable for `0 ≤ a < d` and Schwartz `ψ`. -/
 theorem integrable_norm_rpow_neg_mul_schwartz [Nontrivial V] {a : ℝ} (ha0 : 0 ≤ a)
     (had : a < Module.finrank ℝ V) (ψ : 𝓢(V, ℂ)) :
-    Integrable (fun x : V => ‖x‖ ^ (-a) * ‖ψ x‖) := by
+    Integrable (fun x : V ↦ ‖x‖ ^ (-a) * ‖ψ x‖) := by
   set S := SchwartzMap.seminorm ℂ 0 0 ψ with hS_def
-  have hS : ∀ x, ‖ψ x‖ ≤ S := fun x => ψ.norm_le_seminorm ℂ x
-  have h0 : IntegrableOn (fun x : V => ‖x‖ ^ (-a) * S) (ball (0 : V) 1) :=
+  have hS : ∀ x, ‖ψ x‖ ≤ S := fun x ↦ ψ.norm_le_seminorm ℂ x
+  have h0 : IntegrableOn (fun x : V ↦ ‖x‖ ^ (-a) * S) (ball (0 : V) 1) :=
     (integrableOn_norm_rpow_neg_ball had one_pos).mul_const S
-  have hint1 : Integrable ((ball (0 : V) 1).indicator fun x => ‖x‖ ^ (-a) * S) :=
+  have hint1 : Integrable ((ball (0 : V) 1).indicator fun x ↦ ‖x‖ ^ (-a) * S) :=
     h0.integrable_indicator measurableSet_ball
-  have hint2 : Integrable (fun x => ‖ψ x‖) := ψ.integrable.norm
+  have hint2 : Integrable (fun x ↦ ‖ψ x‖) := ψ.integrable.norm
   refine (hint1.add hint2).mono' ?_ ?_
   · exact ((measurable_norm.pow_const _).mul ψ.continuous.measurable.norm).aestronglyMeasurable
-  · refine Filter.Eventually.of_forall fun x => ?_
+  · refine Filter.Eventually.of_forall fun x ↦ ?_
     rw [Real.norm_eq_abs, abs_of_nonneg (by positivity), Pi.add_apply]
     by_cases hx : x ∈ ball (0 : V) 1
     · rw [Set.indicator_of_mem hx]
@@ -164,9 +164,9 @@ theorem integrable_norm_rpow_neg_mul_schwartz [Nontrivial V] {a : ℝ} (ha0 : 0 
 /-- Complex form: `|x|^{−a} ψ(x)` is integrable for `0 ≤ a < d` and Schwartz `ψ`. -/
 theorem integrable_norm_rpow_neg_smul_schwartz [Nontrivial V] {a : ℝ} (ha0 : 0 ≤ a)
     (had : a < Module.finrank ℝ V) (ψ : 𝓢(V, ℂ)) :
-    Integrable (fun x : V => ((‖x‖ ^ (-a) : ℝ) : ℂ) * ψ x) := by
+    Integrable (fun x : V ↦ ((‖x‖ ^ (-a) : ℝ) : ℂ) * ψ x) := by
   refine (integrable_norm_rpow_neg_mul_schwartz ha0 had ψ).mono' ?_
-    (Filter.Eventually.of_forall fun x => ?_)
+    (Filter.Eventually.of_forall fun x ↦ ?_)
   · exact ((Complex.measurable_ofReal.comp (measurable_norm.pow_const _)).mul
       ψ.continuous.measurable).aestronglyMeasurable
   · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
@@ -177,8 +177,8 @@ theorem integrable_norm_rpow_neg_smul_schwartz [Nontrivial V] {a : ℝ} (ha0 : 0
 measurable, integrable in `t` for a.e. `x`, and the iterated norm integral is integrable in `x`. -/
 theorem integral_integral_swap_Ioi {f : ℝ → V → ℂ}
     (hf : AEStronglyMeasurable (Function.uncurry f) ((volume.restrict (Ioi (0 : ℝ))).prod volume))
-    (h1 : ∀ᵐ x : V, IntegrableOn (fun t => f t x) (Ioi 0))
-    (h2 : Integrable (fun x : V => ∫ t in Ioi (0 : ℝ), ‖f t x‖)) :
+    (h1 : ∀ᵐ x : V, IntegrableOn (fun t ↦ f t x) (Ioi 0))
+    (h2 : Integrable (fun x : V ↦ ∫ t in Ioi (0 : ℝ), ‖f t x‖)) :
     ∫ t in Ioi (0 : ℝ), ∫ x, f t x = ∫ x, ∫ t in Ioi (0 : ℝ), f t x := by
   have hint : Integrable (Function.uncurry f) ((volume.restrict (Ioi (0 : ℝ))).prod volume) := by
     rw [integrable_prod_iff' hf]
@@ -193,14 +193,14 @@ theorem integral_gaussian_mul_fourier {t : ℝ} (ht : 0 < t) (φ : 𝓢(V, ℂ))
       ∫ ξ, φ ξ * ((((π / t) ^ ((Module.finrank ℝ V : ℝ) / 2) : ℝ) : ℂ) *
         Complex.exp (-π ^ 2 * ‖ξ‖ ^ 2 / t)) := by
   have htc : 0 < (t : ℂ).re := by simpa using ht
-  have hG : Integrable (fun x : V => Complex.exp (-(t : ℂ) * ‖x‖ ^ 2)) :=
+  have hG : Integrable (fun x : V ↦ Complex.exp (-(t : ℂ) * ‖x‖ ^ 2)) :=
     (ComplexGaussianSchwartz.gaussianS (t : ℂ) htc).integrable
   have h := FourierL2.integral_fourier_mul_eq φ.integrable hG
-  have e : (fun x : V => Complex.exp (-(t : ℂ) * ‖x‖ ^ 2) * 𝓕 (φ : V → ℂ) x) =
-      fun x => 𝓕 (φ : V → ℂ) x * Complex.exp (-(t : ℂ) * ‖x‖ ^ 2) := by
+  have e : (fun x : V ↦ Complex.exp (-(t : ℂ) * ‖x‖ ^ 2) * 𝓕 (φ : V → ℂ) x) =
+      fun x ↦ 𝓕 (φ : V → ℂ) x * Complex.exp (-(t : ℂ) * ‖x‖ ^ 2) := by
     funext x; ring
   rw [e, h]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun ξ => ?_)
+  refine integral_congr_ae (Filter.Eventually.of_forall fun ξ ↦ ?_)
   beta_reduce
   rw [fourier_gaussian_innerProductSpace htc ξ, Complex.ofReal_cpow (div_pos Real.pi_pos ht).le]
   push_cast
@@ -277,7 +277,7 @@ theorem integral_profile₂ (hαd : α < Module.finrank ℝ V) {ξ : V} (hξ : �
     have : 0 < ‖ξ‖ := norm_pos_iff.mpr hξ
     positivity
   have hγ : (α - Module.finrank ℝ V) / 2 < 0 := by linarith
-  rw [setIntegral_congr_fun measurableSet_Ioi (fun t ht => profile₂_eq ht ξ),
+  rw [setIntegral_congr_fun measurableSet_Ioi (fun t ht ↦ profile₂_eq ht ξ),
     integral_const_mul, integral_rpow_mul_exp_neg_div hγ hc]
   congr 2
   · congr 1; ring
@@ -287,13 +287,13 @@ theorem integral_profile₂ (hαd : α < Module.finrank ℝ V) {ξ : V} (hξ : �
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [Nontrivial V] in
 theorem integrableOn_profile₂ (hαd : α < Module.finrank ℝ V) {ξ : V} (hξ : ξ ≠ 0) :
-    IntegrableOn (fun t : ℝ => t ^ (α / 2 - 1) * ((π / t) ^ ((Module.finrank ℝ V : ℝ) / 2) *
+    IntegrableOn (fun t : ℝ ↦ t ^ (α / 2 - 1) * ((π / t) ^ ((Module.finrank ℝ V : ℝ) / 2) *
       Real.exp (-(π ^ 2 * ‖ξ‖ ^ 2 / t)))) (Ioi 0) := by
   have hc : 0 < π ^ 2 * ‖ξ‖ ^ 2 := by
     have : 0 < ‖ξ‖ := norm_pos_iff.mpr hξ
     positivity
   have hγ : (α - Module.finrank ℝ V) / 2 < 0 := by linarith
-  refine (integrableOn_congr_fun (fun t ht => (profile₂_eq ht ξ).symm) measurableSet_Ioi).mp ?_
+  refine (integrableOn_congr_fun (fun t ht ↦ (profile₂_eq ht ξ).symm) measurableSet_Ioi).mp ?_
   exact (integrableOn_rpow_mul_exp_neg_div hγ hc).const_mul _
 
 /-- The first integrand `f₁(t, x) = t^{α/2−1} e^{−t|x|²} 𝓕φ(x)`. -/
@@ -317,7 +317,7 @@ theorem aestronglyMeasurable_f₁ (α : ℝ) (φ : 𝓢(V, ℂ)) :
   unfold f₁ Function.uncurry
   refine Measurable.mul ?_ ((continuous_fourier_schwartz φ).measurable.comp measurable_snd)
   refine Complex.measurable_ofReal.comp ?_
-  refine Measurable.mul (f := fun a : ℝ × V => a.1 ^ (α / 2 - 1)) (measurable_fst.pow_const _) ?_
+  refine Measurable.mul (f := fun a : ℝ × V ↦ a.1 ^ (α / 2 - 1)) (measurable_fst.pow_const _) ?_
   exact Real.measurable_exp.comp (measurable_fst.mul (measurable_snd.norm.pow_const 2)).neg
 
 omit [Nontrivial V] in
@@ -328,8 +328,8 @@ theorem aestronglyMeasurable_f₂ (α : ℝ) (φ : 𝓢(V, ℂ)) :
   unfold f₂ Function.uncurry
   refine Measurable.mul ?_ (φ.continuous.measurable.comp measurable_snd)
   refine Complex.measurable_ofReal.comp ?_
-  refine Measurable.mul (f := fun a : ℝ × V => a.1 ^ (α / 2 - 1)) (measurable_fst.pow_const _) ?_
-  refine Measurable.mul (f := fun a : ℝ × V => (π / a.1) ^ ((Module.finrank ℝ V : ℝ) / 2))
+  refine Measurable.mul (f := fun a : ℝ × V ↦ a.1 ^ (α / 2 - 1)) (measurable_fst.pow_const _) ?_
+  refine Measurable.mul (f := fun a : ℝ × V ↦ (π / a.1) ^ ((Module.finrank ℝ V : ℝ) / 2))
     ((measurable_const.div measurable_fst).pow_const _) ?_
   exact Real.measurable_exp.comp
     ((measurable_const.mul (measurable_snd.norm.pow_const 2)).div measurable_fst).neg
@@ -360,7 +360,7 @@ theorem integral_norm_f₁_eq (hα : 0 < α) (φ : 𝓢(V, ℂ)) {x : V} (hx : x
 
 omit [Nontrivial V] in
 theorem integrableOn_f₁ (hα : 0 < α) (φ : 𝓢(V, ℂ)) {x : V} (hx : x ≠ 0) :
-    IntegrableOn (fun t => f₁ α φ t x) (Ioi 0) := by
+    IntegrableOn (fun t ↦ f₁ α φ t x) (Ioi 0) := by
   have hu : 0 < ‖x‖ ^ 2 := by positivity
   exact ((integrableOn_rpow_mul_exp_neg_mul (by linarith) hu).ofReal).mul_const _
 
@@ -370,7 +370,7 @@ theorem swap_f₁ (hα : 0 < α) (hαd : α < Module.finrank ℝ V) (φ : 𝓢(V
   refine (integral_integral_swap_Ioi (aestronglyMeasurable_f₁ α φ) ?_ ?_).symm
   · filter_upwards [ae_ne_zero (V := V)] with x hx
     exact integrableOn_f₁ hα φ hx
-  · have hint : Integrable (fun x : V => Real.Gamma (α / 2) * (‖x‖ ^ (-α) * ‖𝓕 (φ : V → ℂ) x‖)) :=
+  · have hint : Integrable (fun x : V ↦ Real.Gamma (α / 2) * (‖x‖ ^ (-α) * ‖𝓕 (φ : V → ℂ) x‖)) :=
       (integrable_norm_rpow_neg_mul_schwartz hα.le hαd (𝓕 φ)).const_mul _
     refine hint.congr ?_
     filter_upwards [ae_ne_zero (V := V)] with x hx
@@ -380,14 +380,14 @@ omit [Nontrivial V] in
 /-- The inner `x`-integral of `f₁`, by the Gaussian Fourier duality. -/
 theorem integral_f₁_x (φ : 𝓢(V, ℂ)) {t : ℝ} (ht : 0 < t) :
     ∫ x, f₁ α φ t x = ∫ ξ, f₂ α φ t ξ := by
-  have e1 : (fun x => f₁ α φ t x) = fun x => ((t ^ (α / 2 - 1) : ℝ) : ℂ) *
+  have e1 : (fun x ↦ f₁ α φ t x) = fun x ↦ ((t ^ (α / 2 - 1) : ℝ) : ℂ) *
       (Complex.exp (-(t : ℂ) * ‖x‖ ^ 2) * 𝓕 (φ : V → ℂ) x) := by
     funext x
     unfold f₁
     push_cast
     ring
   rw [e1, integral_const_mul, integral_gaussian_mul_fourier ht φ, ← integral_const_mul]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun ξ => ?_)
+  refine integral_congr_ae (Filter.Eventually.of_forall fun ξ ↦ ?_)
   unfold f₂
   push_cast
   ring
@@ -411,7 +411,7 @@ theorem integral_norm_f₂_eq (hαd : α < Module.finrank ℝ V) (φ : 𝓢(V, �
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [Nontrivial V] in
 theorem integrableOn_f₂ (hαd : α < Module.finrank ℝ V) (φ : 𝓢(V, ℂ)) {ξ : V} (hξ : ξ ≠ 0) :
-    IntegrableOn (fun t => f₂ α φ t ξ) (Ioi 0) :=
+    IntegrableOn (fun t ↦ f₂ α φ t ξ) (Ioi 0) :=
   ((integrableOn_profile₂ hαd hξ).ofReal).mul_const _
 
 /-- Second Fubini. -/
@@ -420,7 +420,7 @@ theorem swap_f₂ (hα : 0 < α) (hαd : α < Module.finrank ℝ V) (φ : 𝓢(V
   refine integral_integral_swap_Ioi (aestronglyMeasurable_f₂ α φ) ?_ ?_
   · filter_upwards [ae_ne_zero (V := V)] with ξ hξ
     exact integrableOn_f₂ hαd φ hξ
-  · have hint : Integrable (fun ξ : V =>
+  · have hint : Integrable (fun ξ : V ↦
         (π ^ ((Module.finrank ℝ V : ℝ) / 2) * (Real.Gamma (((Module.finrank ℝ V : ℝ) - α) / 2) *
           π ^ (α - Module.finrank ℝ V))) * (‖ξ‖ ^ (-((Module.finrank ℝ V : ℝ) - α)) * ‖φ ξ‖)) :=
       (integrable_norm_rpow_neg_mul_schwartz (by linarith) (by linarith) φ).const_mul _
@@ -460,7 +460,7 @@ theorem integral_norm_rpow_neg_mul_fourier (hα : 0 < α) (hαd : α < Module.fi
   -- Steps B–E
   have hB : ∫ x, ∫ t in Ioi (0 : ℝ), f₁ α φ t x = ∫ t in Ioi (0 : ℝ), ∫ ξ, f₂ α φ t ξ := by
     rw [swap_f₁ hα hαd φ]
-    exact setIntegral_congr_fun measurableSet_Ioi fun t ht => integral_f₁_x φ ht
+    exact setIntegral_congr_fun measurableSet_Ioi fun t ht ↦ integral_f₁_x φ ht
   have hC : ∫ t in Ioi (0 : ℝ), ∫ ξ, f₂ α φ t ξ =
       ((π ^ ((Module.finrank ℝ V : ℝ) / 2) * (Real.Gamma (((Module.finrank ℝ V : ℝ) - α) / 2) *
         π ^ (α - Module.finrank ℝ V)) : ℝ) : ℂ) *
@@ -520,13 +520,13 @@ theorem norm_smul_rpow_neg_mul_eq {R : ℝ} (hR : 0 < R) (α : ℝ) (g : V → �
 `𝓕(|x|^{−α})` is a genuine (Bochner) integral. -/
 theorem integrable_norm_rpow_neg_mul_fourier (hα : 0 < α) (hαd : α < Module.finrank ℝ V)
     (φ : 𝓢(V, ℂ)) :
-    Integrable (fun x : V => ((‖x‖ ^ (-α) : ℝ) : ℂ) * 𝓕 (φ : V → ℂ) x) :=
+    Integrable (fun x : V ↦ ((‖x‖ ^ (-α) : ℝ) : ℂ) * 𝓕 (φ : V → ℂ) x) :=
   integrable_norm_rpow_neg_smul_schwartz hα.le hαd (𝓕 φ : 𝓢(V, ℂ))
 
 /-- `|ξ|^{α−d} φ(ξ)` is integrable for `0 < α < d` and Schwartz `φ`. -/
 theorem integrable_norm_rpow_sub_finrank_mul_schwartz (hα : 0 < α) (hαd : α < Module.finrank ℝ V)
     (φ : 𝓢(V, ℂ)) :
-    Integrable (fun ξ : V => ((‖ξ‖ ^ (α - Module.finrank ℝ V) : ℝ) : ℂ) * φ ξ) := by
+    Integrable (fun ξ : V ↦ ((‖ξ‖ ^ (α - Module.finrank ℝ V) : ℝ) : ℂ) * φ ξ) := by
   have h := integrable_norm_rpow_neg_smul_schwartz (V := V) (a := Module.finrank ℝ V - α)
     (by linarith) (by linarith) φ
   simpa only [neg_sub] using h
@@ -536,10 +536,10 @@ theorem integrable_norm_rpow_sub_finrank_mul_schwartz (hα : 0 < α) (hαd : α 
 theorem integrable_norm_rpow_neg_mul_unnormalizedFT (hα : 0 < α) (hαd : α < Module.finrank ℝ V)
     (φ : 𝓢(V, ℂ)) :
     Integrable
-      (fun x : V => ((‖x‖ ^ (-α) : ℝ) : ℂ) * FourierSchwartz.unnormalizedFT (φ : V → ℂ) x) := by
+      (fun x : V ↦ ((‖x‖ ^ (-α) : ℝ) : ℂ) * FourierSchwartz.unnormalizedFT (φ : V → ℂ) x) := by
   have hRpos : (0 : ℝ) < 2 * π := by positivity
-  have h1 : (fun x : V => ((‖x‖ ^ (-α) : ℝ) : ℂ) * FourierSchwartz.unnormalizedFT (φ : V → ℂ) x) =
-      fun x => (fun y => (((2 * π) ^ (-α) : ℝ) : ℂ) *
+  have h1 : (fun x : V ↦ ((‖x‖ ^ (-α) : ℝ) : ℂ) * FourierSchwartz.unnormalizedFT (φ : V → ℂ) x) =
+      fun x ↦ (fun y ↦ (((2 * π) ^ (-α) : ℝ) : ℂ) *
         (((‖y‖ ^ (-α) : ℝ) : ℂ) * 𝓕 (φ : V → ℂ) y)) ((2 * π)⁻¹ • x) := by
     funext x
     rw [norm_rpow_neg_mul_unnormalizedFT_eq α φ x, norm_smul_rpow_neg_mul_eq hRpos]
@@ -556,12 +556,12 @@ theorem integral_norm_rpow_neg_mul_unnormalizedFT (hα : 0 < α) (hαd : α < Mo
         ∫ ξ, ((‖ξ‖ ^ (α - Module.finrank ℝ V) : ℝ) : ℂ) * φ ξ := by
   set R : ℝ := 2 * π with hR
   have hRpos : 0 < R := by positivity
-  set f : V → ℂ := fun y => ((‖R • y‖ ^ (-α) : ℝ) : ℂ) * 𝓕 (φ : V → ℂ) y with hf
-  have h1 : (fun x : V => ((‖x‖ ^ (-α) : ℝ) : ℂ) * FourierSchwartz.unnormalizedFT (φ : V → ℂ) x) =
-      fun x => f (R⁻¹ • x) := by
+  set f : V → ℂ := fun y ↦ ((‖R • y‖ ^ (-α) : ℝ) : ℂ) * 𝓕 (φ : V → ℂ) y with hf
+  have h1 : (fun x : V ↦ ((‖x‖ ^ (-α) : ℝ) : ℂ) * FourierSchwartz.unnormalizedFT (φ : V → ℂ) x) =
+      fun x ↦ f (R⁻¹ • x) := by
     funext x
     exact norm_rpow_neg_mul_unnormalizedFT_eq α φ x
-  have h2 : f = fun y => ((R ^ (-α) : ℝ) : ℂ) * (((‖y‖ ^ (-α) : ℝ) : ℂ) * 𝓕 (φ : V → ℂ) y) := by
+  have h2 : f = fun y ↦ ((R ^ (-α) : ℝ) : ℂ) * (((‖y‖ ^ (-α) : ℝ) : ℂ) * 𝓕 (φ : V → ℂ) y) := by
     funext y
     exact norm_smul_rpow_neg_mul_eq hRpos α _ y
   rw [h1, Measure.integral_comp_inv_smul volume f R, h2, integral_const_mul,

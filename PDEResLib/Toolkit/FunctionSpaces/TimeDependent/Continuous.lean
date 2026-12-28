@@ -67,15 +67,15 @@ theorem HasWeakLineDeriv.exists_continuousOn_Icc (hab : a < b) {u w : ℝ → X}
   obtain ⟨C, hC⟩ := h.exists_ae_eq_add_intervalIntegral_of_integrableOn hab hw
   have hwI : IntegrableOn w (Icc a b) := by
     rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Icc]; exact hw
-  have hii : ∀ t ∈ Icc a b, IntervalIntegrable w volume a t := fun t ht =>
+  have hii : ∀ t ∈ Icc a b, IntervalIntegrable w volume a t := fun t ht ↦
     (hwI.mono_set (by rw [uIcc_of_le ht.1]; exact Icc_subset_Icc_right ht.2)).intervalIntegrable
-  have hcont : ContinuousOn (fun t => ∫ τ in a..t, w τ) (Icc a b) := by
+  have hcont : ContinuousOn (fun t ↦ ∫ τ in a..t, w τ) (Icc a b) := by
     have := intervalIntegral.continuousOn_primitive_interval (a := a) (b := b)
       (by rwa [uIcc_of_le hab.le])
     rwa [uIcc_of_le hab.le] at this
-  refine ⟨fun t => C + ∫ τ in a..t, w τ, continuousOn_const.add hcont,
+  refine ⟨fun t ↦ C + ∫ τ in a..t, w τ, continuousOn_const.add hcont,
     EventuallyEq.symm hC,
-    fun s hs t ht => ?_⟩
+    fun s hs t ht ↦ ?_⟩
   rw [add_sub_add_left_eq_sub, intervalIntegral.integral_interval_sub_left (hii t ht) (hii s hs)]
 
 namespace TimeDependent
@@ -101,7 +101,7 @@ theorem norm_le_of_ae_eq_of_integral (hab : a < b) {u w ũ : ℝ → X}
   obtain ⟨K, hK⟩ : ∃ K, K = ∫ s in Ioo a b, ‖w s‖ := ⟨_, rfl⟩
   rw [← hK]
   have hpos : 0 < b - a := sub_pos.2 hab
-  have hwI : IntegrableOn (fun s => ‖w s‖) (Ioc a b) := by
+  have hwI : IntegrableOn (fun s ↦ ‖w s‖) (Ioc a b) := by
     rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Ioc]; exact hw.norm
   -- `‖ũ t‖ ≤ ‖u s‖ + K` for a.e. `s ∈ (a, b)`
   have hpt : ∀ᵐ s ∂volume.restrict (Ioo a b), ‖ũ t‖ ≤ ‖u s‖ + K := by
@@ -110,8 +110,8 @@ theorem norm_le_of_ae_eq_of_integral (hab : a < b) {u w ũ : ℝ → X}
     have hint : ‖∫ τ in s..t, w τ‖ ≤ K := by
       refine intervalIntegral.norm_integral_le_integral_norm_uIoc.trans ?_
       rw [hK, ← integral_Ioc_eq_integral_Ioo]
-      refine setIntegral_mono_set hwI (Eventually.of_forall fun _ => norm_nonneg _)
-        (Eventually.of_forall fun x hx => ?_)
+      refine setIntegral_mono_set hwI (Eventually.of_forall fun _ ↦ norm_nonneg _)
+        (Eventually.of_forall fun x hx ↦ ?_)
       exact ⟨lt_of_le_of_lt (le_inf hsI'.1 ht.1) hx.1, hx.2.trans (sup_le hsI'.2 ht.2)⟩
     calc ‖ũ t‖ = ‖ũ s + (ũ t - ũ s)‖ := by rw [add_sub_cancel]
       _ ≤ ‖ũ s‖ + ‖ũ t - ũ s‖ := norm_add_le _ _
@@ -158,7 +158,7 @@ variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
 /-- The weak derivative of `u ∈ W^{1,p}(a, b; X)` is in `L¹(a, b)`. -/
 private theorem integrableOn_weakFDeriv_one (u : W^{1,p}(a, b; X)) :
-    IntegrableOn (fun t => weakFDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ u t 1) (Ioo a b) :=
+    IntegrableOn (fun t ↦ weakFDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ u t 1) (Ioo a b) :=
   (memLp_weakFDeriv_one u.memWkp le_rfl).integrable Fact.out
 
 /-- **Every `u ∈ W^{1,p}(a, b; X)` has a representative continuous on `[a, b]`**, with
@@ -234,7 +234,7 @@ def continuousRep (hab : a < b) : W^{1,p}(a, b; X) →L[ℝ] C(Icc a b, X) :=
     { toFun := repAux hab
       map_add' := repAux_add hab
       map_smul' := repAux_smul hab }
-    ((b - a) ^ (-p.toReal⁻¹) + (b - a) ^ (1 - p.toReal⁻¹)) fun u =>
+    ((b - a) ^ (-p.toReal⁻¹) + (b - a) ^ (1 - p.toReal⁻¹)) fun u ↦
       (ContinuousMap.norm_le _ (by have := sub_pos.2 hab; positivity)).2
         (norm_repAux_apply_le hab u)
 
@@ -294,7 +294,7 @@ variable {V H : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace
 representative in `C([a, b]; V')`, with `ũ t - ũ s = ∫_s^t w`. -/
 theorem MemW.exists_continuousOn_Icc (hab : a < b) (h : G.MemW a b p q u w) (hq : 1 ≤ q) :
     ∃ ũ : ℝ → StrongDual ℝ V, ContinuousOn ũ (Icc a b) ∧
-      ũ =ᵐ[volume.restrict (Ioo a b)] (fun t => G.jι (u t)) ∧
+      ũ =ᵐ[volume.restrict (Ioo a b)] (fun t ↦ G.jι (u t)) ∧
       ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, ũ t - ũ s = ∫ τ in s..t, w τ :=
   h.hasWeakLineDeriv.exists_continuousOn_Icc hab (h.memLp_deriv.integrable hq)
 

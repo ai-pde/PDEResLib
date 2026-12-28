@@ -45,11 +45,11 @@ def kineticAverage (f : Phase d → ℝ) (z : Phase d) (r : ℝ) : ℝ≥0∞ :=
 theorem kineticAverage_le (f : Phase d → ℝ) {h : Phase d → ℝ} (hh : Continuous h) (z : Phase d)
     {r : ℝ} (hr : 0 < r) :
     kineticAverage f z r ≤
-      maximalFunction (fun y => f y - h y) z + kineticAverage h z r + ‖f z - h z‖ₑ := by
+      maximalFunction (fun y ↦ f y - h y) z + kineticAverage h z r + ‖f z - h z‖ₑ := by
   set V := volume (cyl z r)
   have hV0 : V ≠ 0 := (volume_cyl_pos z hr).ne'
   have hVt : V ≠ ⊤ := (volume_cyl_lt_top z hr).ne
-  have hpt : ∀ y, ‖f y - f z‖ₑ ≤ ‖f y - h y‖ₑ + (‖h y - h z‖ₑ + ‖f z - h z‖ₑ) := fun y => by
+  have hpt : ∀ y, ‖f y - f z‖ₑ ≤ ‖f y - h y‖ₑ + (‖h y - h z‖ₑ + ‖f z - h z‖ₑ) := fun y ↦ by
     calc ‖f y - f z‖ₑ = ‖(f y - h y) + ((h y - h z) - (f z - h z))‖ₑ := by congr 1; ring
       _ ≤ ‖f y - h y‖ₑ + ‖(h y - h z) - (f z - h z)‖ₑ := enorm_add_le _ _
       _ ≤ _ := add_le_add le_rfl enorm_sub_le
@@ -57,10 +57,10 @@ theorem kineticAverage_le (f : Phase d → ℝ) {h : Phase d → ℝ} (hh : Cont
       ((∫⁻ y in cyl z r, ‖h y - h z‖ₑ) + ‖f z - h z‖ₑ * V) := by
     calc _ ≤ ∫⁻ y in cyl z r, (‖f y - h y‖ₑ + (‖h y - h z‖ₑ + ‖f z - h z‖ₑ)) := lintegral_mono hpt
       _ = _ := by
-        have hm : Measurable fun y => ‖h y - h z‖ₑ + ‖f z - h z‖ₑ :=
+        have hm : Measurable fun y ↦ ‖h y - h z‖ₑ + ‖f z - h z‖ₑ :=
           ((hh.sub continuous_const).enorm.measurable).add_const _
         rw [lintegral_add_right _ hm, lintegral_add_right _ measurable_const, setLIntegral_const]
-  have hM : (∫⁻ y in cyl z r, ‖f y - h y‖ₑ) / V ≤ maximalFunction (fun y => f y - h y) z := by
+  have hM : (∫⁻ y in cyl z r, ‖f y - h y‖ₑ) / V ≤ maximalFunction (fun y ↦ f y - h y) z := by
     unfold maximalFunction
     exact le_iSup₂_of_le z r (le_iSup₂_of_le hr (self_mem_cyl z hr) le_rfl)
   calc kineticAverage f z r ≤ ((∫⁻ y in cyl z r, ‖f y - h y‖ₑ) +
@@ -122,7 +122,7 @@ def badSet (f : Phase d → ℝ) (κ : ℝ≥0∞) : Set (Phase d) :=
 /-- For continuous `h`, the bad set at level `κ` lies in `{M(f − h) > κ/3} ∪ {|f − h| ≥ κ/3}`. -/
 theorem badSet_subset (f : Phase d → ℝ) {h : Phase d → ℝ} (hh : Continuous h) {κ : ℝ≥0∞}
     (hκ0 : κ ≠ 0) :
-    badSet f κ ⊆ {z | κ / 3 < maximalFunction (fun y => f y - h y) z} ∪
+    badSet f κ ⊆ {z | κ / 3 < maximalFunction (fun y ↦ f y - h y) z} ∪
       {z | κ / 3 ≤ ‖f z - h z‖ₑ} := by
   intro z hz
   by_contra hcon
@@ -133,7 +133,7 @@ theorem badSet_subset (f : Phase d → ℝ) {h : Phase d → ℝ} (hh : Continuo
     self_mem_nhdsWithin).exists
   have : κ < κ := by
     calc κ < kineticAverage f z r := hlt
-      _ ≤ maximalFunction (fun y => f y - h y) z + kineticAverage h z r + ‖f z - h z‖ₑ :=
+      _ ≤ maximalFunction (fun y ↦ f y - h y) z + kineticAverage h z r + ‖f z - h z‖ₑ :=
           kineticAverage_le f hh z hr
       _ ≤ κ / 3 + κ / 3 + κ / 3 := add_le_add (add_le_add hM hle) hc.le
       _ = κ := ENNReal.add_thirds κ
@@ -155,10 +155,10 @@ theorem volume_badSet_eq_zero {f : Phase d → ℝ} (hf : Integrable f) {κ : �
   have key : ∀ η : ℝ≥0∞, η ≠ 0 → volume (badSet f κ) ≤ C * η := by
     intro η hη
     obtain ⟨h, -, hfh, hcont, -⟩ := hf.exists_hasCompactSupport_lintegral_sub_le hη
-    have hmeas : AEMeasurable (fun z => ‖f z - h z‖ₑ) volume :=
+    have hmeas : AEMeasurable (fun z ↦ ‖f z - h z‖ₑ) volume :=
       (hf.aemeasurable.sub hcont.aemeasurable).enorm
     calc volume (badSet f κ)
-        ≤ volume {z | κ3 < maximalFunction (fun y => f y - h y) z} +
+        ≤ volume {z | κ3 < maximalFunction (fun y ↦ f y - h y) z} +
             volume {z | κ3 ≤ ‖f z - h z‖ₑ} :=
           (measure_mono (badSet_subset f hcont hκ0)).trans (measure_union_le _ _)
       _ ≤ 5 ^ (4 * d + 2) / κ3 * (∫⁻ z, ‖f z - h z‖ₑ) + (∫⁻ z, ‖f z - h z‖ₑ) / κ3 :=
@@ -167,7 +167,7 @@ theorem volume_badSet_eq_zero {f : Phase d → ℝ} (hf : Integrable f) {κ : �
           rw [ENNReal.div_eq_inv_mul (a := ∫⁻ z, ‖f z - h z‖ₑ)]
           gcongr
       _ = C * η := (add_mul _ _ _).symm
-  refine le_antisymm (ENNReal.le_of_forall_pos_le_add fun ε hε _ => ?_) bot_le
+  refine le_antisymm (ENNReal.le_of_forall_pos_le_add fun ε hε _ ↦ ?_) bot_le
   have hη : (ε : ℝ≥0∞) / C ≠ 0 := ENNReal.div_ne_zero.2 ⟨by exact_mod_cast hε.ne', hCt⟩
   calc volume (badSet f κ) ≤ C * ((ε : ℝ≥0∞) / C) := key _ hη
     _ = ε := ENNReal.mul_div_cancel hC0 hCt
@@ -176,33 +176,33 @@ theorem volume_badSet_eq_zero {f : Phase d → ℝ} (hf : Integrable f) {κ : �
 /-- **Lebesgue's differentiation theorem with kinetic cylinders** (Imbert, Theorem 4.10.3): for
 `f ∈ L¹(ℝ^{1+2d})`, almost every `z` satisfies `⨍_{Q_r(z)} |f − f(z)| → 0` as `r → 0⁺`. -/
 theorem ae_tendsto_average {f : Phase d → ℝ} (hf : Integrable f) :
-    ∀ᵐ z, Tendsto (fun r => kineticAverage f z r) (𝓝[>] 0) (𝓝 0) := by
-  have hnull : ∀ n : ℕ, volume (badSet f ((n : ℝ≥0∞) + 1)⁻¹) = 0 := fun n =>
+    ∀ᵐ z, Tendsto (fun r ↦ kineticAverage f z r) (𝓝[>] 0) (𝓝 0) := by
+  have hnull : ∀ n : ℕ, volume (badSet f ((n : ℝ≥0∞) + 1)⁻¹) = 0 := fun n ↦
     volume_badSet_eq_zero hf (ENNReal.inv_ne_zero.2 (by simp)) (ENNReal.inv_ne_top.2 (by simp))
   have hae : ∀ᵐ z, ∀ n : ℕ, z ∉ badSet f ((n : ℝ≥0∞) + 1)⁻¹ :=
-    ae_all_iff.2 fun n => measure_eq_zero_iff_ae_notMem.1 (hnull n)
+    ae_all_iff.2 fun n ↦ measure_eq_zero_iff_ae_notMem.1 (hnull n)
   filter_upwards [hae] with z hz
-  refine ENNReal.tendsto_nhds_zero.2 fun ε hε => ?_
+  refine ENNReal.tendsto_nhds_zero.2 fun ε hε ↦ ?_
   obtain ⟨n, hn⟩ := ENNReal.exists_inv_nat_lt hε.ne'
   have := hz n
   simp only [badSet, mem_setOf_eq, not_frequently, not_lt] at this
-  refine this.mono fun r hr => hr.trans (le_trans ?_ hn.le)
+  refine this.mono fun r hr ↦ hr.trans (le_trans ?_ hn.le)
   exact ENNReal.inv_le_inv.2 le_self_add
 
 /-- The real-valued form of `ae_tendsto_average`: `⨍ y in Q_r(z), |f y − f z| → 0` for a.e. `z`. -/
 theorem ae_tendsto_setAverage {f : Phase d → ℝ} (hf : Integrable f) :
-    ∀ᵐ z, Tendsto (fun r => ⨍ y in cyl z r, |f y - f z|) (𝓝[>] 0) (𝓝 0) := by
+    ∀ᵐ z, Tendsto (fun r ↦ ⨍ y in cyl z r, |f y - f z|) (𝓝[>] 0) (𝓝 0) := by
   filter_upwards [ae_tendsto_average hf] with z hz
-  have hreal : Tendsto (fun r => (kineticAverage f z r).toReal) (𝓝[>] 0) (𝓝 0) := by
+  have hreal : Tendsto (fun r ↦ (kineticAverage f z r).toReal) (𝓝[>] 0) (𝓝 0) := by
     have := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hz
     rwa [ENNReal.toReal_zero] at this
   refine hreal.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with r hr
   have hr : 0 < r := hr
-  have hint : IntegrableOn (fun y => |f y - f z|) (cyl z r) :=
+  have hint : IntegrableOn (fun y ↦ |f y - f z|) (cyl z r) :=
     (hf.integrableOn.sub (integrableOn_const (volume_cyl_lt_top z hr).ne)).abs
   rw [setAverage_eq, smul_eq_mul, integral_eq_lintegral_of_nonneg_ae
-    (ae_of_all _ fun y => abs_nonneg _) hint.aestronglyMeasurable, kineticAverage,
+    (ae_of_all _ fun y ↦ abs_nonneg _) hint.aestronglyMeasurable, kineticAverage,
     ENNReal.toReal_div, measureReal_def, div_eq_inv_mul]
   simp only [Real.enorm_eq_ofReal_abs]
 

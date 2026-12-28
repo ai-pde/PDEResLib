@@ -30,25 +30,25 @@ incoming-outgoing test difference. -/
 private theorem cutoff_gaussian_pairing_eq (J : CollisionKernel 3)
     (hj : Measurable J.kin) (hb : Measurable J.ang) {τ : ℝ}
     (f g u : 𝓢(V, ℝ))
-    (hI : Integrable (fun x : Z => (M x.1.2 ^ τ * f x.1.2) * (M x.1.1 ^ τ * g x.1.1))
+    (hI : Integrable (fun x : Z ↦ (M x.1.2 ^ τ * f x.1.2) * (M x.1.1 ^ τ * g x.1.1))
       J.collisionMeasure) :
-    Cutoff.weakCollision J (fun v => M v ^ τ * f v) (fun v => M v ^ τ * g v) u =
+    Cutoff.weakCollision J (fun v ↦ M v ^ τ * f v) (fun v ↦ M v ^ τ * g v) u =
       (1 / 2 : ℝ) * ∫ x : Z, (M x.1.1 ^ τ * M x.1.2 ^ τ) *
         (perturbationInputDifference f g (collisionPair x) *
           (u x.1.1 - u (postVel x.1.1 x.1.2 x.2))) ∂J.collisionMeasure := by
   let H (p : P) := M p.2 ^ τ * f p.2 * (M p.1 ^ τ * g p.1)
   have hM : Continuous (M : V → ℝ) := continuous_maxwellian
-  have hMτ : Continuous (fun v : V => M v ^ τ) :=
-    hM.rpow_const fun v => Or.inl (stdMaxwellian_pos v).ne'
+  have hMτ : Continuous (fun v : V ↦ M v ^ τ) :=
+    hM.rpow_const fun v ↦ Or.inl (stdMaxwellian_pos v).ne'
   have hH : Measurable H := by unfold H; fun_prop
   let F (p : P × P) := H p.1
   have hF : Measurable F := hH.comp measurable_fst
-  have hpost : Integrable (fun x : Z => F (collisionPair x).swap) J.collisionMeasure :=
+  have hpost : Integrable (fun x : Z ↦ F (collisionPair x).swap) J.collisionMeasure :=
     (integrable_comp_collisionPair_iff J hj hb hF.stronglyMeasurable).mp hI
-  have hU : Measurable (fun x : Z => u x.1.1) :=
+  have hU : Measurable (fun x : Z ↦ u x.1.1) :=
     u.continuous.measurable.comp (measurable_fst.comp measurable_fst)
   have hbound : ∀ x : Z, ‖u x.1.1‖ ≤ SchwartzMap.seminorm ℝ 0 0 u :=
-    fun x => SchwartzMap.norm_le_seminorm ℝ u x.1.1
+    fun x ↦ SchwartzMap.norm_le_seminorm ℝ u x.1.1
   have hLoss := hI.mul_bdd hU.aestronglyMeasurable (ae_of_all _ hbound)
   have hGain := hpost.mul_bdd hU.aestronglyMeasurable (ae_of_all _ hbound)
   let Q (p : P) := f p.2 * g p.1
@@ -65,9 +65,9 @@ private theorem cutoff_gaussian_pairing_eq (J : CollisionKernel 3)
           (M x.1.1 ^ τ * M x.1.2 ^ τ) * u x.1.1 -
             M x.1.2 ^ τ * f x.1.2 * (M x.1.1 ^ τ * g x.1.1) * u x.1.1 := by ring
       _ = _ := by rw [← h]; ring
-  have hQT : Integrable (fun x : Z =>
+  have hQT : Integrable (fun x : Z ↦
       (Q (collisionPair x).2 - Q (collisionPair x).1) * T (collisionPair x).1)
-      J.collisionMeasure := (hGain.sub hLoss).congr (ae_of_all _ fun x => (he x).symm)
+      J.collisionMeasure := (hGain.sub hLoss).congr (ae_of_all _ fun x ↦ (he x).symm)
   rw [← integral_perturbationInputDifference_mul_maxwellian_eq_cutoff_weakCollision
       J hj hb τ f.continuous.measurable g.continuous.measurable u.continuous.measurable
       hLoss hGain]
@@ -79,20 +79,20 @@ private theorem cutoff_gaussian_pairing_eq (J : CollisionKernel 3)
   simp_rw [he₁]
   rw [integral_collisionPair_sub_mul_eq_half J hj hb hQ hT hQT]
   congr 1
-  refine integral_congr_ae (ae_of_all _ fun x => ?_)
+  refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
   have h := stdMaxwellian_rpow_mul_post x.1.1 x.1.2 x.2 (norm_eq_of_mem_sphere x.2) τ
   simp only [Q, T, perturbationInputDifference, collisionPair]
   rw [h]
   ring
 
 /-- Assume `0 < s`, `-3 < γ`, `φ` is measurable, `∀ r, 0 ≤ φ r`, `0 ≤ A`, and `∀ r ≥ 0, φ r ≤ A *
-r ^ γ`. Then `(fun p : P => F p.2 * G p.1 * (φ ‖p.1 - p.2‖ * (‖p.1 - p.2‖ + ‖p.1 - p.2‖ ^ (2 *
+r ^ γ`. Then `(fun p : P ↦ F p.2 * G p.1 * (φ ‖p.1 - p.2‖ * (‖p.1 - p.2‖ + ‖p.1 - p.2‖ ^ (2 *
 s))))` is integrable. -/
 private theorem integrable_schwartz_kinetic_moment_of_le
     {γ s : ℝ} (hs : 0 < s) (hγ : -3 < γ)
     {φ : ℝ → ℝ} (hφ : Measurable φ) (hφ₀ : ∀ r, 0 ≤ φ r)
     {A : ℝ} (hA : 0 ≤ A) (hφA : ∀ r ≥ 0, φ r ≤ A * r ^ γ) (F G : 𝓢(V, ℝ)) :
-    Integrable (fun p : P => F p.2 * G p.1 *
+    Integrable (fun p : P ↦ F p.2 * G p.1 *
       (φ ‖p.1 - p.2‖ * (‖p.1 - p.2‖ + ‖p.1 - p.2‖ ^ (2 * s)))) := by
   have hI₁ := integrable_schwartz_mul_schwartz_relative_rpow F G
     (γ := γ + 1) (by
@@ -101,7 +101,7 @@ private theorem integrable_schwartz_kinetic_moment_of_le
     (γ := γ + 2 * s) (by
       simpa [Vel, finrank_euclideanSpace] using (show -(3 : ℝ) < γ + 2 * s by linarith))
   change Integrable _ (volume.prod volume)
-  refine ((hI₁.norm.add hI₂.norm).const_mul A).mono' (by fun_prop) (ae_of_all _ fun p => ?_)
+  refine ((hI₁.norm.add hI₂.norm).const_mul A).mono' (by fun_prop) (ae_of_all _ fun p ↦ ?_)
   let r := ‖p.1 - p.2‖
   have hr : 0 ≤ r := norm_nonneg _
   have hφp := mul_le_mul_of_nonneg_right (hφA r hr)
@@ -134,10 +134,10 @@ private theorem enorm_cutoff_gaussian_pairing_regularized_le
     (f g u : 𝓢(V, ℝ))
     (hI : let J : CollisionKernel 3 := ⟨φ, K.ang, hφ₀, K.ang_nonneg⟩
       let J := J.angularTruncation ε
-      Integrable (fun x : Z => (M x.1.2 ^ τ * f x.1.2) * (M x.1.1 ^ τ * g x.1.1))
+      Integrable (fun x : Z ↦ (M x.1.2 ^ τ * f x.1.2) * (M x.1.1 ^ τ * g x.1.1))
       J.collisionMeasure) :
     ‖Cutoff.signedWeakCollision (K.angularTruncation ε) φ
-      (fun v => M v ^ τ * f v) (fun v => M v ^ τ * g v)
+      (fun v ↦ M v ^ τ * f v) (fun v ↦ M v ^ τ * g v)
       (u.postcompCLM Complex.ofRealCLM)‖ₑ ≤
         ENNReal.ofReal B * (∫⁻ x : Z, ENNReal.ofReal (M x.1.1 ^ τ * M x.1.2 ^ τ) *
           ‖perturbationInputDifference f g (collisionPair x) *
@@ -150,12 +150,12 @@ private theorem enorm_cutoff_gaussian_pairing_regularized_le
   let R' := R.angularTruncation ε
   have hbang : Measurable J'.ang := J.measurable_angularTruncation_ang hb ε
   have hR : Measurable R'.kin := by
-    change Measurable (fun r : ℝ => (1 + r ^ 2) ^ (γ / 2))
+    change Measurable (fun r : ℝ ↦ (1 + r ^ 2) ^ (γ / 2))
     fun_prop
   have he := cutoff_gaussian_pairing_eq J' hφ hbang f g u hI
   have he' : Cutoff.signedWeakCollision (K.angularTruncation ε) φ
-        (fun v => M v ^ τ * f v) (fun v => M v ^ τ * g v) U =
-      ((Cutoff.weakCollision J' (fun v => M v ^ τ * f v) (fun v => M v ^ τ * g v)
+        (fun v ↦ M v ^ τ * f v) (fun v ↦ M v ^ τ * g v) U =
+      ((Cutoff.weakCollision J' (fun v ↦ M v ^ τ * f v) (fun v ↦ M v ^ τ * g v)
         (u : V → ℝ) : ℝ) : ℂ) := by
     rw [Cutoff.weakCollision_eq_signedWeakCollision]
     unfold Cutoff.signedWeakCollision
@@ -200,7 +200,7 @@ private theorem enorm_cutoff_gaussian_pairing_regularized_le
       fun_prop
     change Measurable (V' ∘ collisionPair)
     exact hV.comp (continuous_collisionPair (d := 3)).measurable
-  refine (lintegral_mono (g := fun x => ENNReal.ofReal B * T x) fun x => ?_).trans ?_
+  refine (lintegral_mono (g := fun x ↦ ENNReal.ofReal B * T x) fun x ↦ ?_).trans ?_
   · dsimp only
     rw [enorm_smul, ← ofReal_norm, Real.norm_of_nonneg (hk₀ _)]
     unfold T
@@ -223,14 +223,14 @@ theorem exists_enorm_signedWeakCollision_regular_maxwellianPower_le
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hkm : Measurable K.kin) (hk : ∀ r ≥ 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) {τ : ℝ} (hτ : 0 < τ) {φ : ℝ → ℝ}
     (hφ : Measurable φ) (hφ₀ : ∀ r, 0 ≤ φ r) {A B : ℝ} (hA : 0 ≤ A)
     (hφA : ∀ r ≥ 0, φ r ≤ A * r ^ γ) (hφB : ∀ r ≥ 0, φ r ≤ B * bracket r ^ γ) :
     let L (b : ℝ) (f : V → ℝ) := ∫⁻ v, ENNReal.ofReal (bracket v ^ b * f v ^ 2)
     let β := γ + 2 * s
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ f g u : 𝓢(V, ℝ),
-      ‖signedWeakCollision K φ (fun v => M v ^ τ * f v) (fun v => M v ^ τ * g v)
+      ‖signedWeakCollision K φ (fun v ↦ M v ^ τ * f v) (fun v ↦ M v ^ τ * g v)
         (u.postcompCLM Complex.ofRealCLM)‖ₑ ≤
         D * (L β f * nonIsotropicEnergy K g + L β g * nonIsotropicEnergy K f +
           min (L 0 f * L β g) (L β f * L 0 g)) ^ (1 / 2 : ℝ) *
@@ -241,7 +241,7 @@ theorem exists_enorm_signedWeakCollision_regular_maxwellianPower_le
   obtain ⟨D, hD, hpair⟩ :=
     exists_lintegral_regularizedPower_maxwellian_mul_perturbationInputDifference_le
       K hs hs' hγ hb₀ hfwd hb hmass hkm hk hasymp hτ
-  refine ⟨ENNReal.ofReal B * D, by finiteness, fun f g u => ?_⟩
+  refine ⟨ENNReal.ofReal B * D, by finiteness, fun f g u ↦ ?_⟩
   let J : CollisionKernel 3 := ⟨φ, K.ang, hφ₀, K.ang_nonneg⟩
   let H : HasAngularTailBound J s C := ⟨hb, hC.lintegral_Ioc_le⟩
   let m := (stdMaxwellianPowerSchwartz 3 τ hτ).postcompCLM Complex.reCLM
@@ -287,16 +287,16 @@ private theorem signedWeakCollision_split_kinetic
       (integrable_schwartz_kinetic_moment_of_le hs hγ hP' hn zero_le_one hd F G)
   let P' (i : Fin 2) : ℝ → ℝ := if i = 0 then φ₀ else φ₁
   have hsum := signedWeakCollision_finsetSum_schwartz (hC.hasFiniteMomentumTransfer (by decide) hs')
-    Finset.univ P' (fun i _ => by fin_cases i <;> simp [P', hm₀, hm₁])
+    Finset.univ P' (fun i _ ↦ by fin_cases i <;> simp [P', hm₀, hm₁])
     F.continuous.measurable.aemeasurable G.continuous.measurable.aemeasurable T
-    (fun i _ => by fin_cases i
-                   · exact hfg φ₀ hm₀ hnon₀ hd₀
-                   · exact hfg φ₁ hm₁ hnon₁ hd₁)
+    (fun i _ ↦ by fin_cases i
+                  · exact hfg φ₀ hm₀ hnon₀ hd₀
+                  · exact hfg φ₁ hm₁ hnon₁ hd₁)
   have hone : (1 : Fin 2) ≠ 0 := by decide
   simp only [Fin.sum_univ_two, P', if_true, if_neg hone] at hsum
   have hfirst : signedWeakCollision K K.kin F G T = signedWeakCollision K (φ₀ + φ₁) F G T := by
     unfold signedWeakCollision
-    refine integral_congr_ae (ae_of_all _ fun v => integral_congr_ae (ae_of_all _ fun vs => ?_))
+    refine integral_congr_ae (ae_of_all _ fun v ↦ integral_congr_ae (ae_of_all _ fun vs ↦ ?_))
     dsimp only
     rw [Pi.add_apply, hsplit _ (norm_nonneg _)]
   rw [hfirst, hsum]
@@ -312,8 +312,8 @@ private theorem exists_radial_annular_kinetic_cutoff (γ : ℝ) :
         (∀ r ≥ 0, φ₁ r ≤ 2 ^ (|γ| / 2) * bracket r ^ γ) := by
   let ρ (r : ℝ) := Real.smoothTransition (2 * r - 1)
   have hρ : AnnularCutoff.IsProfile ρ := by
-    refine ⟨?_, fun r hr => Real.smoothTransition.one_of_one_le (by linarith),
-      fun r hr => Real.smoothTransition.zero_of_nonpos (by linarith)⟩
+    refine ⟨?_, fun r hr ↦ Real.smoothTransition.one_of_one_le (by linarith),
+      fun r hr ↦ Real.smoothTransition.zero_of_nonpos (by linarith)⟩
     exact Real.smoothTransition.contDiff.comp ((contDiff_const.mul contDiff_id).sub contDiff_const)
   obtain ⟨χ, hχ⟩ : ∃ χ : Besov.Cutoff V, ∀ v, χ v = ρ (2 - ‖v‖) :=
     Besov.Cutoff.exists_eq_radial_profile hρ
@@ -369,12 +369,12 @@ theorem exists_enorm_signedWeakCollision_maxwellianPower_le
     (hmass : ∀ ε > 0, (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤)
     (hkm : Measurable K.kin) (hk : ∀ r ≥ 0, K.kin r = r ^ γ)
-    (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
+    (hasymp : Tendsto (fun θ : ℝ ↦ θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) {τ c : ℝ} (hτ : 0 < τ) (hc : 0 < c) :
     let L (b : ℝ) (f : V → ℝ) := ∫⁻ v, ENNReal.ofReal (bracket v ^ b * f v ^ 2)
     let β := γ + 2 * s
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ f g u : 𝓢(V, ℝ),
-      ‖signedWeakCollision K K.kin (fun v => M v ^ τ * f v) (fun v => M v ^ τ * g v)
+      ‖signedWeakCollision K K.kin (fun v ↦ M v ^ τ * f v) (fun v ↦ M v ^ τ * g v)
         (SchwartzMap.smulLeftCLM ℂ (stdMaxwellianPowerSchwartz 3 c hc : V → ℂ)
           (u.postcompCLM Complex.ofRealCLM))‖ₑ ≤
         D * (L β f * nonIsotropicEnergy K g + L β g * nonIsotropicEnergy K f +
@@ -388,7 +388,7 @@ theorem exists_enorm_signedWeakCollision_maxwellianPower_le
   let φ₁ (r : ℝ) := |r| ^ γ * (1 - ρ (2 - r))
   obtain ⟨D₀, hD₀, φ, hφ, hφrep, hlow⟩ :=
     exists_enorm_signedWeakCollision_localized_maxwellianPower_le
-      K hs hs' hγ hβ hb₀ hfwd hb hmass (fun r hr => hk r hr.le) hasymp hτ hτ hc χ hinv hρ
+      K hs hs' hγ hβ hb₀ hfwd hb hmass (fun r hr ↦ hk r hr.le) hasymp hτ hτ hc χ hinv hρ
   obtain ⟨D₁, hD₁, hhigh⟩ := exists_enorm_signedWeakCollision_regular_maxwellianPower_le
     K hs hs' hγ hb₀ hfwd hb hmass hkm hk hasymp hτ hm₁ hnon₁ zero_le_one hd₁ hdB
   obtain ⟨C, hC, a, ha, haπ, c₀, hc₀, hlo⟩ :=
@@ -403,7 +403,7 @@ theorem exists_enorm_signedWeakCollision_maxwellianPower_le
       (by linarith : -(3 : ℝ) < γ + 2 * s) hkm hk ha haπ hc₀ hlo (m c hc)
   have hEr : E ^ (1 / 2 : ℝ) ≠ ⊤ :=
     (ENNReal.rpow_lt_top_of_nonneg (by norm_num) hE).ne
-  refine ⟨D₀ + D₁ * E ^ (1 / 2 : ℝ), by finiteness, fun f g u => ?_⟩
+  refine ⟨D₀ + D₁ * E ^ (1 / 2 : ℝ), by finiteness, fun f g u ↦ ?_⟩
   let F := SchwartzMap.smulLeftCLM ℝ (m τ hτ : V → ℝ) f
   let G := SchwartzMap.smulLeftCLM ℝ (m τ hτ : V → ℝ) g
   let U := SchwartzMap.smulLeftCLM ℝ (m c hc : V → ℝ) u
@@ -420,16 +420,16 @@ theorem exists_enorm_signedWeakCollision_maxwellianPower_le
       signedWeakCollision K φ F G T + signedWeakCollision K φ₁ F G T := by
     have hsecond : signedWeakCollision K φ₀ F G T = signedWeakCollision K φ F G T := by
       unfold signedWeakCollision
-      refine integral_congr_ae (ae_of_all _ fun v => integral_congr_ae (ae_of_all _ fun vs => ?_))
+      refine integral_congr_ae (ae_of_all _ fun v ↦ integral_congr_ae (ae_of_all _ fun vs ↦ ?_))
       dsimp only
       rw [hφrep, Besov.Cutoff.block_zero]
       simp [Besov.Cutoff.low, hχ, φ₀, abs_of_nonneg (norm_nonneg _)]
     rwa [hsecond] at hsum
   let S := L β f * nonIsotropicEnergy K g + L β g * nonIsotropicEnergy K f +
     min (L 0 f * L β g) (L β f * L 0 g)
-  have hL : eLpNorm (fun v => bracket v ^ (s + γ / 2) * f v) 2 volume =
+  have hL : eLpNorm (fun v ↦ bracket v ^ (s + γ / 2) * f v) 2 volume =
       (L β f) ^ (1 / 2 : ℝ) := by
-    have hm : AEStronglyMeasurable (fun v => bracket v ^ (s + γ / 2) * f v) volume :=
+    have hm : AEStronglyMeasurable (fun v ↦ bracket v ^ (s + γ / 2) * f v) volume :=
       ((PDEResLib.contDiff_bracket_rpow (s + γ / 2)).continuous.mul
         f.continuous).aestronglyMeasurable
     rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) hm]
@@ -454,8 +454,8 @@ theorem exists_enorm_signedWeakCollision_maxwellianPower_le
     rw [funext (hm τ hτ f), funext (hm τ hτ g)]
     refine (hhigh f g U).trans ?_
     have h := hEbound u u.continuous.measurable
-    change nonIsotropicEnergy K (fun v => m c hc v * u v) ≤ _ at h
-    have he : (U : V → ℝ) = fun v => m c hc v * u v := by
+    change nonIsotropicEnergy K (fun v ↦ m c hc v * u v) ≤ _ at h
+    have he : (U : V → ℝ) = fun v ↦ m c hc v * u v := by
       funext v
       exact SchwartzMap.smulLeftCLM_apply_apply (m c hc).hasTemperateGrowth u v
     have hr := ENNReal.rpow_le_rpow (he.symm ▸ h) (show (0 : ℝ) ≤ 1 / 2 by norm_num)
@@ -476,13 +476,13 @@ theorem HasAngularTailBound.tendsto_integral_gaussian_collision_angularTruncatio
     (hkm : Measurable K.kin) (hk : ∀ r ≥ 0, K.kin r = r ^ γ)
     {τ : ℝ} (hτ : 0 < τ) (f g u : 𝓢(V, ℝ)) :
     let T (p : P) := M p.1 ^ τ * M p.2 ^ τ * u p.1
-    Tendsto (fun ε => (((1 / 2 : ℝ) *
+    Tendsto (fun ε ↦ (((1 / 2 : ℝ) *
       ∫ x : Z, perturbationInputDifference f g (collisionPair x) *
         (T (collisionPair x).1 - T (collisionPair x).2)
           ∂(K.angularTruncation ε).collisionMeasure : ℝ) : ℂ))
       (𝓝[>] (0 : ℝ))
-      (𝓝 (signedWeakCollision K K.kin (fun v => M v ^ τ * f v)
-        (fun v => M v ^ τ * g v) (u.postcompCLM Complex.ofRealCLM))) := by
+      (𝓝 (signedWeakCollision K K.kin (fun v ↦ M v ^ τ * f v)
+        (fun v ↦ M v ^ τ * g v) (u.postcompCLM Complex.ofRealCLM))) := by
   intro T
   let m := (stdMaxwellianPowerSchwartz 3 τ hτ).postcompCLM Complex.reCLM
   let F := SchwartzMap.smulLeftCLM ℝ (m : V → ℝ) f
@@ -491,8 +491,8 @@ theorem HasAngularTailBound.tendsto_integral_gaussian_collision_angularTruncatio
       SchwartzMap.smulLeftCLM ℝ (m : V → ℝ) q v = M v ^ τ * q v := by
     rw [SchwartzMap.smulLeftCLM_apply_apply m.hasTemperateGrowth]
     simp [m, smul_eq_mul]
-  have hF : (F : V → ℝ) = fun v => M v ^ τ * f v := funext fun v => hm v f
-  have hG : (G : V → ℝ) = fun v => M v ^ τ * g v := funext fun v => hm v g
+  have hF : (F : V → ℝ) = fun v ↦ M v ^ τ * f v := funext fun v ↦ hm v f
+  have hG : (G : V → ℝ) = fun v ↦ M v ^ τ * g v := funext fun v ↦ hm v g
   let U := u.postcompCLM Complex.ofRealCLM
   have hkd (r : ℝ) (hr : 0 ≤ r) : K.kin r ≤ 1 * r ^ γ := by rw [one_mul, hk _ hr]
   have hmoment := integrable_schwartz_kinetic_moment_of_le hs hγ hkm K.kin_nonneg
@@ -508,9 +508,9 @@ theorem HasAngularTailBound.tendsto_integral_gaussian_collision_angularTruncatio
   simp_rw [hF, hG] at hI
   have he := cutoff_gaussian_pairing_eq J hkm
     (K.measurable_angularTruncation_ang h.measurable_ang ε) f g u hI
-  have hreal : Cutoff.signedWeakCollision J K.kin (fun v => M v ^ τ * f v)
-        (fun v => M v ^ τ * g v) U =
-      ((Cutoff.weakCollision J (fun v => M v ^ τ * f v) (fun v => M v ^ τ * g v)
+  have hreal : Cutoff.signedWeakCollision J K.kin (fun v ↦ M v ^ τ * f v)
+        (fun v ↦ M v ^ τ * g v) U =
+      ((Cutoff.weakCollision J (fun v ↦ M v ^ τ * f v) (fun v ↦ M v ^ τ * g v)
         (u : V → ℝ) : ℝ) : ℂ) := by
     rw [Cutoff.weakCollision_eq_signedWeakCollision]
     unfold Cutoff.signedWeakCollision
@@ -522,7 +522,7 @@ theorem HasAngularTailBound.tendsto_integral_gaussian_collision_angularTruncatio
   congr 1
   congr 1
   apply integral_congr_ae
-  refine ae_of_all _ fun x => ?_
+  refine ae_of_all _ fun x ↦ ?_
   dsimp only [T, collisionPair]
   have hcon := stdMaxwellian_rpow_mul_post x.1.1 x.1.2 x.2 (norm_eq_of_mem_sphere x.2) τ
   rw [hcon]

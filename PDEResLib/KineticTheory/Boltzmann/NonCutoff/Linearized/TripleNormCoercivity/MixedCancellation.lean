@@ -17,7 +17,7 @@ local notation "S" => sphere (0 : Vel d) 1
 /-- Local notation for `(Vel d × Vel d) × S`. -/
 local notation "Z" => (Vel d × Vel d) × S
 /-- The square root of the standard Maxwellian. -/
-local notation "q" => fun v : Vel d => Real.sqrt (stdMaxwellian d v)
+local notation "q" => fun v : Vel d ↦ Real.sqrt (stdMaxwellian d v)
 
 /-- A measurable rearrangement of the collision variables that places the partner velocity first.
 -/
@@ -35,12 +35,12 @@ private theorem measurePreserving_partnerSliceEquiv :
     ((Measure.measurePreserving_swap (μ := volume) (ν := volume)).prod (MeasurePreserving.id _))
 
 /-- If `F` is integrable with respect to `(volume.prod volume).prod (sphereMeasure d)`, then for
-almost every `w : Vel d` with respect to `volume`, `(fun p : Vel d × S => F ((p.1, w), p.2))` is
+almost every `w : Vel d` with respect to `volume`, `(fun p : Vel d × S ↦ F ((p.1, w), p.2))` is
 integrable with respect to `volume.prod (sphereMeasure d)`. -/
 private theorem integrable_partner_slices {F : Z → ℝ}
     (hF : Integrable F ((volume.prod volume).prod (sphereMeasure d))) :
     ∀ᵐ w : Vel d ∂volume, Integrable
-      (fun p : Vel d × S => F ((p.1, w), p.2)) (volume.prod (sphereMeasure d)) := by
+      (fun p : Vel d × S ↦ F ((p.1, w), p.2)) (volume.prod (sphereMeasure d)) := by
   have hr : Integrable (F ∘ (partnerSliceEquiv (d := d)).symm)
       (volume.prod (volume.prod (sphereMeasure d))) :=
     ((measurePreserving_partnerSliceEquiv (d := d)).symm
@@ -76,17 +76,17 @@ theorem symmetricPerturbationPairing_mixed_eq_even_add_cancellation
     (hkin : ∀ r ≥ 0, K.kin r = φ r) {g : Vel d → ℝ}
     (hg : Measurable g) :
     let J := K.angularTruncation ε
-    let p : Vel d → ℝ := fun v => q v * g v
+    let p : Vel d → ℝ := fun v ↦ q v * g v
     let R (x : Z) := evenMixedGaussianRemainder (collisionPair x) *
       (g (postVel x.1.1 x.1.2 x.2) * g x.1.2)
-    Integrable (fun x : Z => mixedLinearizedLoss g (collisionPair x)) J.collisionMeasure →
-    Integrable (fun x : Z => mixedLinearizedGain g (collisionPair x)) J.collisionMeasure →
-    Integrable (fun x : Z => p (postVel x.1.1 x.1.2 x.2) * p x.1.2) J.collisionMeasure →
+    Integrable (fun x : Z ↦ mixedLinearizedLoss g (collisionPair x)) J.collisionMeasure →
+    Integrable (fun x : Z ↦ mixedLinearizedGain g (collisionPair x)) J.collisionMeasure →
+    Integrable (fun x : Z ↦ p (postVel x.1.1 x.1.2 x.2) * p x.1.2) J.collisionMeasure →
     Integrable R J.collisionMeasure →
     symmetricPerturbationPairing J g q g =
       (∫ x, R x ∂J.collisionMeasure) +
         ∫ w, p w * ∫ v, p v *
-          cancellationKernel d (fun u t => φ u * K.ang t) ε ‖v - w‖ := by
+          cancellationKernel d (fun u t ↦ φ u * K.ang t) ε ‖v - w‖ := by
   intro J p R hL hG hP hR
   have hJk : Measurable J.kin := hk
   have hkJ (r : ℝ) (hr : 0 ≤ r) : J.kin r = φ r := hkin r hr
@@ -99,7 +99,7 @@ theorem symmetricPerturbationPairing_mixed_eq_even_add_cancellation
   have hO : Integrable O J.collisionMeasure := (hG.sub hP).sub hR
   let D (x : Z) := J.B (x.1.1 - x.1.2) x.2
   have hden {f : Z → ℝ} (hf : Integrable f J.collisionMeasure) :
-      Integrable (fun x : Z => D x * f x) ((volume.prod volume).prod (sphereMeasure d)) :=
+      Integrable (fun x : Z ↦ D x * f x) ((volume.prod volume).prod (sphereMeasure d)) :=
     (integrable_collisionMeasure_iff J hJk hJb).mp hf
   have hO0 : ∫ x, O x ∂J.collisionMeasure = 0 := by
     rw [integral_collisionMeasure J hJk hJb]
@@ -123,8 +123,8 @@ theorem symmetricPerturbationPairing_mixed_eq_even_add_cancellation
       ring
     simp_rw [he] at hw ⊢
     exact integral_prod_eq_zero_of_odd w hodd hw
-  have hBL : Integrable (fun x => B x - L x) J.collisionMeasure := hP.sub hL
-  have hBLR : Integrable (fun x => B x - L x + R x) J.collisionMeasure := hBL.add hR
+  have hBL : Integrable (fun x ↦ B x - L x) J.collisionMeasure := hP.sub hL
+  have hBLR : Integrable (fun x ↦ B x - L x + R x) J.collisionMeasure := hBL.add hR
   have hGL (x : Z) : G x - L x = ((B x - L x) + R x) + O x := by dsimp [O]; ring
   calc
     _ = (∫ x, G x - L x ∂J.collisionMeasure) := by
@@ -155,24 +155,24 @@ theorem symmetricPerturbationPairing_mixed_eq_even_add_cancellation
         ∂volume.prod (sphereMeasure d)) = _
       by_cases hzero : p w = 0
       · simp [hzero]
-      have hgain : Integrable (fun x : Vel d × S => W x * p (postVel x.1 w x.2))
+      have hgain : Integrable (fun x : Vel d × S ↦ W x * p (postVel x.1 w x.2))
           (volume.prod (sphereMeasure d)) := by
-        refine (hBw.const_mul (p w)⁻¹).congr (Filter.Eventually.of_forall fun x => ?_)
+        refine (hBw.const_mul (p w)⁻¹).congr (Filter.Eventually.of_forall fun x ↦ ?_)
         change (p w)⁻¹ * (D ((x.1, w), x.2) * (p (postVel x.1 w x.2) * p w)) = _
         rw [hD]
         field_simp
-      have hloss : Integrable (fun x : Vel d × S => W x * p x.1)
+      have hloss : Integrable (fun x : Vel d × S ↦ W x * p x.1)
           (volume.prod (sphereMeasure d)) := by
-        refine (hLw.const_mul (p w)⁻¹).congr (Filter.Eventually.of_forall fun x => ?_)
+        refine (hLw.const_mul (p w)⁻¹).congr (Filter.Eventually.of_forall fun x ↦ ?_)
         change (p w)⁻¹ * (W x * L ((x.1, w), x.2)) = _
         rw [hL']
         field_simp
       simp_rw [← sub_mul, ← mul_assoc, integral_mul_const]
-      have hi : Integrable (fun z : Vel d × S => W z * (p (postVel z.1 w z.2) - p z.1))
+      have hi : Integrable (fun z : Vel d × S ↦ W z * (p (postVel z.1 w z.2) - p z.1))
           (volume.prod (sphereMeasure d)) :=
-        (hgain.sub hloss).congr (Filter.Eventually.of_forall fun x => (mul_sub _ _ _).symm)
+        (hgain.sub hloss).congr (Filter.Eventually.of_forall fun x ↦ (mul_sub _ _ _).symm)
       rw [mul_comm (p w), integral_prod _ hi]
-      exact congrArg (fun r : ℝ => r * p w)
+      exact congrArg (fun r : ℝ ↦ r * p w)
         (NonCutoff.integral_cutoff_productDifference_eq_cancellationKernel
           hd hforward hb hε φ hφ w hp hgain hloss)
 

@@ -58,11 +58,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {a b : ℝ
 def smulAddNormSmul (a b : ℝ) (σ u : E) : E := a • u + (b * ‖u‖) • σ
 
 /-- Assume `a` is continuous, `b` is continuous, `σ` is continuous, and `u` is continuous. Then
-the map `fun x => smulAddNormSmul (a x) (b x) (σ x) (u x)` is continuous. -/
+the map `fun x ↦ smulAddNormSmul (a x) (b x) (σ x) (u x)` is continuous. -/
 @[fun_prop]
 theorem _root_.Continuous.smulAddNormSmul {α : Type*} [TopologicalSpace α] {a b : α → ℝ}
     {σ u : α → E} (ha : Continuous a) (hb : Continuous b) (hσ : Continuous σ)
-    (hu : Continuous u) : Continuous fun x => smulAddNormSmul (a x) (b x) (σ x) (u x) := by
+    (hu : Continuous u) : Continuous fun x ↦ smulAddNormSmul (a x) (b x) (σ x) (u x) := by
   unfold PDEResLib.smulAddNormSmul
   fun_prop
 
@@ -222,7 +222,7 @@ theorem inner_smulAddNormSmul_div_norm_le_sqrt (hba : b ≤ a) (hσ : ‖σ‖ =
   · exact (div_nonpos_of_nonpos_of_nonneg hc (norm_nonneg _)).trans (Real.sqrt_nonneg _)
   have hc' : 0 < a * t + b := pos_of_mul_pos_right hc hr.le
   have hWpos : 0 < W := by
-    refine norm_pos_iff.2 fun h0 => ?_
+    refine norm_pos_iff.2 fun h0 ↦ ?_
     have := hq
     rw [h0, inner_zero_left] at this
     linarith
@@ -371,7 +371,7 @@ the ray `−ℝ₊σ`: `|u| = |w|²/(2a⟪w, σ⟫)` for `w = a(u + |u|σ)`. -/
 theorem injOn_smulAddNormSmul_self (ha : a ≠ 0) (hσ : ‖σ‖ = 1) :
     InjOn (smulAddNormSmul a a σ) {u : E | ‖u‖ + ⟪u, σ⟫ ≠ 0} := by
   have key : ∀ u : E, ‖smulAddNormSmul a a σ u‖ ^ 2 =
-      ‖u‖ * (2 * a * ⟪smulAddNormSmul a a σ u, σ⟫) := fun u => by
+      ‖u‖ * (2 * a * ⟪smulAddNormSmul a a σ u, σ⟫) := fun u ↦ by
     rw [norm_smulAddNormSmul_sq hσ, inner_smulAddNormSmul_left hσ]
     ring
   intro u hu u' hu' h
@@ -449,15 +449,15 @@ theorem smulAddNormSmulInv_smulAddNormSmul (hb : 0 ≤ b) (hba : b < a) (hσ : �
 /-- Assume `0 ≤ b`, `b < a`, and `‖σ‖ = 1`. Then `smulAddNormSmul a b σ` is surjective. -/
 theorem surjective_smulAddNormSmul (hb : 0 ≤ b) (hba : b < a) (hσ : ‖σ‖ = 1) :
     Function.Surjective (smulAddNormSmul a b σ) :=
-  fun w => ⟨_, smulAddNormSmul_smulAddNormSmulInv hb hba hσ w⟩
+  fun w ↦ ⟨_, smulAddNormSmul_smulAddNormSmulInv hb hba hσ w⟩
 
-/-- Assume `a` is measurable, `b` is measurable, and `w` is measurable. Then the map `fun x =>
+/-- Assume `a` is measurable, `b` is measurable, and `w` is measurable. Then the map `fun x ↦
 smulAddNormSmulInv (a x) (b x) σ (w x)` is measurable. -/
 theorem _root_.Measurable.smulAddNormSmulInv [MeasurableSpace E] [BorelSpace E]
     [SecondCountableTopology E] {α : Type*} [MeasurableSpace α] {a b : α → ℝ} {w : α → E}
     (ha : Measurable a) (hb : Measurable b) (hw : Measurable w) (σ : E) :
-    Measurable fun x => smulAddNormSmulInv (a x) (b x) σ (w x) := by
-  have hc : Measurable fun x => ⟪w x, σ⟫ :=
+    Measurable fun x ↦ smulAddNormSmulInv (a x) (b x) σ (w x) := by
+  have hc : Measurable fun x ↦ ⟪w x, σ⟫ :=
     (continuous_id.inner continuous_const).measurable.comp hw
   unfold PDEResLib.smulAddNormSmulInv
   fun_prop
@@ -495,11 +495,11 @@ theorem lintegral_image_smulAddNormSmul [Nontrivial E] (ha : a ≠ 0) {s : Set E
     ∫⁻ w in smulAddNormSmul a b σ '' s, g w ∂μ =
       ∫⁻ u in s, ENNReal.ofReal |a ^ (finrank ℝ E - 1) * (a + b * (⟪u, σ⟫ / ‖u‖))| *
         g (smulAddNormSmul a b σ u) ∂μ := by
-  have hne : ∀ u ∈ s, u ≠ 0 := fun u hu h => hs0 (h ▸ hu)
+  have hne : ∀ u ∈ s, u ≠ 0 := fun u hu h ↦ hs0 (h ▸ hu)
   rw [lintegral_image_eq_lintegral_abs_det_fderiv_mul μ hs
-    (fun u hu => (hasStrictFDerivAt_smulAddNormSmul a b σ (hne u hu)).hasFDerivAt
+    (fun u hu ↦ (hasStrictFDerivAt_smulAddNormSmul a b σ (hne u hu)).hasFDerivAt
       |>.hasFDerivWithinAt) hinj]
-  refine setLIntegral_congr_fun hs fun u hu => ?_
+  refine setLIntegral_congr_fun hs fun u hu ↦ ?_
   rw [det_smul_id_add_smulRight_innerSL ha]
 
 /-- **Change of variables** `w = a u + b|u|σ` on the whole space, `0 ≤ b < a`, `|σ| = 1`:
@@ -510,7 +510,7 @@ theorem lintegral_jacobian_mul_comp_smulAddNormSmul (hb : 0 ≤ b) (hba : b < a)
       g (smulAddNormSmul a b σ u) ∂μ = ∫⁻ w, g w ∂μ := by
   have := nontrivial_of_norm_eq_one hσ
   have h := lintegral_image_smulAddNormSmul μ (hb.trans_lt hba).ne'
-    (measurableSet_singleton (0 : E)).compl (fun h => h rfl)
+    (measurableSet_singleton (0 : E)).compl (fun h ↦ h rfl)
     (injective_smulAddNormSmul hb hba hσ.le).injOn g
   rw [image_compl_zero hb hba hσ, restrict_compl_singleton] at h
   rw [h]
@@ -523,7 +523,7 @@ theorem lintegral_jacobian_mul_smulAddNormSmul_eq (hb : 0 ≤ b) (hba : b < a) (
     ∫⁻ u, ENNReal.ofReal (a ^ (finrank ℝ E - 1) * (a + b * (⟪u, σ⟫ / ‖u‖))) *
       G u (smulAddNormSmul a b σ u) ∂μ = ∫⁻ w, G (smulAddNormSmulInv a b σ w) w ∂μ := by
   rw [← lintegral_jacobian_mul_comp_smulAddNormSmul μ hb hba hσ
-    fun w => G (smulAddNormSmulInv a b σ w) w]
+    fun w ↦ G (smulAddNormSmulInv a b σ w) w]
   simp only [smulAddNormSmulInv_smulAddNormSmul hb hba hσ]
 
 /-- A lower bound for the cosine above −1 gives a uniform inverse-Jacobian bound
@@ -543,9 +543,9 @@ theorem lintegral_comp_smulAddNormSmul_le_of_inner_ratio_ge (ha : 0 < a)
     · simpa [h] using ha
     · linarith [mul_lt_mul_of_pos_left hη (lt_of_le_of_ne hb (Ne.symm h))]
   have hu (u : E) (hus : u ∈ s) : 0 < ‖u‖ :=
-    norm_pos_iff.mpr (fun he => hs0 (he ▸ hus))
+    norm_pos_iff.mpr (fun he ↦ hs0 (he ▸ hus))
   have hinj : InjOn (smulAddNormSmul a b σ) s :=
-    (injOn_smulAddNormSmul ha hb hba hσ).mono fun u hus => by
+    (injOn_smulAddNormSmul ha hb hba hσ).mono fun u hus ↦ by
       have hp := (le_div_iff₀ (hu u hus)).1 (hdir u hus)
       have hlt := mul_lt_mul_of_pos_right hη (hu u hus)
       intro hzero
@@ -574,11 +574,11 @@ theorem lintegral_comp_smulAddNormSmul_le (ha : 0 < a) (hb : 0 ≤ b) (hba : b �
   have := nontrivial_of_norm_eq_one hσ
   have hs : MeasurableSet {u : E | 0 < ⟪u, σ⟫} :=
     (isOpen_lt continuous_const (continuous_id.inner continuous_const)).measurableSet
-  have hc : ∀ u : E, 0 < ⟪u, σ⟫ → ‖u‖ + ⟪u, σ⟫ ≠ 0 := fun u hu => by
+  have hc : ∀ u : E, 0 < ⟪u, σ⟫ → ‖u‖ + ⟪u, σ⟫ ≠ 0 := fun u hu ↦ by
     have := norm_nonneg u
     linarith
   have h := lintegral_image_smulAddNormSmul μ ha.ne' hs (by simp)
-    ((injOn_smulAddNormSmul ha hb hba hσ).mono fun u hu => hc u hu) g
+    ((injOn_smulAddNormSmul ha hb hba hσ).mono fun u hu ↦ hc u hu) g
   have hpos : 0 < a ^ finrank ℝ E := pow_pos ha _
   calc ∫⁻ u in {u : E | 0 < ⟪u, σ⟫}, g (smulAddNormSmul a b σ u) ∂μ
       = ∫⁻ u in {u : E | 0 < ⟪u, σ⟫}, ENNReal.ofReal (a ^ finrank ℝ E)⁻¹ *
@@ -590,7 +590,7 @@ theorem lintegral_comp_smulAddNormSmul_le (ha : 0 < a) (hb : 0 ≤ b) (hba : b �
     _ ≤ ∫⁻ u in {u : E | 0 < ⟪u, σ⟫}, ENNReal.ofReal (a ^ finrank ℝ E)⁻¹ *
           (ENNReal.ofReal |a ^ (finrank ℝ E - 1) * (a + b * (⟪u, σ⟫ / ‖u‖))| *
             g (smulAddNormSmul a b σ u)) ∂μ := by
-        refine setLIntegral_mono' hs fun u (hu : 0 < ⟪u, σ⟫) => ?_
+        refine setLIntegral_mono' hs fun u (hu : 0 < ⟪u, σ⟫) ↦ ?_
         have hu0 : u ≠ 0 := by rintro rfl; simp at hu
         gcongr
         rw [← det_fderiv_smulAddNormSmul ha.ne' b σ hu0]
@@ -616,7 +616,7 @@ theorem lintegral_smulAddNormSmul_le (hb : 0 ≤ b) (hba : b < a) (hσ : ‖σ�
   have hpos : 0 < a ^ finrank ℝ E := pow_pos ha _
   rw [← lintegral_jacobian_mul_smulAddNormSmul_eq μ hb hba hσ, ← lintegral_const_mul' _ _
     ENNReal.ofReal_ne_top]
-  refine (setLIntegral_le_lintegral _ _).trans' (setLIntegral_mono' hs fun u hu => ?_)
+  refine (setLIntegral_le_lintegral _ _).trans' (setLIntegral_mono' hs fun u hu ↦ ?_)
   rcases eq_or_ne u 0 with rfl | hu0
   · simp only [smulAddNormSmul_zero, inner_zero_left, norm_zero, div_zero, mul_zero, add_zero]
     rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), ← pow_succ,
@@ -640,10 +640,10 @@ theorem integral_jacobian_smul_comp_smulAddNormSmul (hb : 0 ≤ b) (hba : b < a)
     ∫ u, (a ^ (finrank ℝ E - 1) * (a + b * (⟪u, σ⟫ / ‖u‖))) • g (smulAddNormSmul a b σ u) ∂μ =
       ∫ w, g w ∂μ := by
   have := nontrivial_of_norm_eq_one hσ
-  have hne : ∀ u ∈ ({0}ᶜ : Set E), u ≠ 0 := fun u hu => hu
+  have hne : ∀ u ∈ ({0}ᶜ : Set E), u ≠ 0 := fun u hu ↦ hu
   have h := integral_image_eq_integral_abs_det_fderiv_smul μ
     (measurableSet_singleton (0 : E)).compl
-    (fun u hu => (hasStrictFDerivAt_smulAddNormSmul a b σ (hne u hu)).hasFDerivAt
+    (fun u hu ↦ (hasStrictFDerivAt_smulAddNormSmul a b σ (hne u hu)).hasFDerivAt
       |>.hasFDerivWithinAt) (injective_smulAddNormSmul hb hba hσ.le).injOn g
   rw [image_compl_zero hb hba hσ, restrict_compl_singleton] at h
   rw [h]
@@ -657,7 +657,7 @@ theorem integral_jacobian_smul_smulAddNormSmul_eq (hb : 0 ≤ b) (hba : b < a) (
     ∫ u, (a ^ (finrank ℝ E - 1) * (a + b * (⟪u, σ⟫ / ‖u‖))) • G u (smulAddNormSmul a b σ u) ∂μ =
       ∫ w, G (smulAddNormSmulInv a b σ w) w ∂μ := by
   rw [← integral_jacobian_smul_comp_smulAddNormSmul μ hb hba hσ
-    fun w => G (smulAddNormSmulInv a b σ w) w]
+    fun w ↦ G (smulAddNormSmulInv a b σ w) w]
   simp only [smulAddNormSmulInv_smulAddNormSmul hb hba hσ]
 
 
@@ -704,8 +704,8 @@ private theorem hasDerivAt_angleMap (hb : 0 ≤ b) (hba : b < a) {θ : ℝ} (hθ
   have h1 := one_sub_sq_angle hb hba θ
   have hpos : 0 < a * sin θ / √(a ^ 2 + 2 * a * b * cos θ + b ^ 2) := by positivity
   have hne : ∀ c : ℝ, c ^ 2 = 1 → (a * cos θ + b) / √(a ^ 2 + 2 * a * b * cos θ + b ^ 2) ≠ c :=
-    fun c hc h => by rw [h, hc, sub_self] at h1; nlinarith
-  have hq : HasDerivAt (fun x => a ^ 2 + 2 * a * b * cos x + b ^ 2)
+    fun c hc h ↦ by rw [h, hc, sub_self] at h1; nlinarith
+  have hq : HasDerivAt (fun x ↦ a ^ 2 + 2 * a * b * cos x + b ^ 2)
       (2 * a * b * -sin θ) θ :=
     (((hasDerivAt_cos θ).const_mul (2 * a * b)).const_add (a ^ 2)).add_const (b ^ 2)
   have hφ := (((hasDerivAt_cos θ).const_mul a).add_const b).div (hq.sqrt hQ.ne') hS.ne'
@@ -728,18 +728,18 @@ private theorem angleDeriv_pos (hb : 0 ≤ b) (hba : b < a) (θ : ℝ) :
 
 /-- If `0 ≤ b` and `b < a`, then `angleMap a b` is continuous. -/
 private theorem continuous_angleMap (hb : 0 ≤ b) (hba : b < a) : Continuous (angleMap a b) := by
-  have hnum : Continuous (fun θ : ℝ => a * Real.cos θ + b) :=
+  have hnum : Continuous (fun θ : ℝ ↦ a * Real.cos θ + b) :=
     (continuous_const.mul Real.continuous_cos).add continuous_const
-  have hden : Continuous (fun θ : ℝ => Real.sqrt (a ^ 2 + 2 * a * b * Real.cos θ + b ^ 2)) :=
+  have hden : Continuous (fun θ : ℝ ↦ Real.sqrt (a ^ 2 + 2 * a * b * Real.cos θ + b ^ 2)) :=
     ((continuous_const.add (continuous_const.mul Real.continuous_cos)).add continuous_const).sqrt
   exact continuous_arccos.comp (hnum.div hden
-    fun θ => (Real.sqrt_pos.2 (quad_pos hb hba (neg_one_le_cos θ))).ne')
+    fun θ ↦ (Real.sqrt_pos.2 (quad_pos hb hba (neg_one_le_cos θ))).ne')
 
 /-- If `0 ≤ b` and `b < a`, then `angleMap a b` is strictly increasing on `Icc 0 π`. -/
 private theorem strictMonoOn_angleMap (hb : 0 ≤ b) (hba : b < a) :
     StrictMonoOn (angleMap a b) (Icc 0 π) :=
   strictMonoOn_of_deriv_pos (convex_Icc 0 π) (continuous_angleMap hb hba).continuousOn
-    fun θ hθ => by
+    fun θ hθ ↦ by
       rw [interior_Icc] at hθ
       rw [(hasDerivAt_angleMap hb hba hθ).deriv]
       exact angleDeriv_pos hb hba θ
@@ -758,7 +758,7 @@ private theorem angleMap_pi (hba : b < a) : angleMap a b π = π := by
 /-- If `0 ≤ b` and `b < a`, then `angleMap a b '' Ioo 0 π` equals `Ioo 0 π`. -/
 private theorem image_angleMap (hb : 0 ≤ b) (hba : b < a) : angleMap a b '' Ioo 0 π = Ioo 0 π := by
   have hm := strictMonoOn_angleMap hb hba
-  refine Subset.antisymm ?_ fun y hy => ?_
+  refine Subset.antisymm ?_ fun y hy ↦ ?_
   · rintro _ ⟨θ, hθ, rfl⟩
     have h0 := hm ⟨le_rfl, pi_pos.le⟩ (Ioo_subset_Icc_self hθ) hθ.1
     have hπ := hm (Ioo_subset_Icc_self hθ) ⟨pi_pos.le, le_rfl⟩ hθ.2
@@ -782,9 +782,9 @@ private theorem lintegral_Ioo_eq_angleMap (hb : 0 ≤ b) (hba : b < a) (G : ℝ 
       (a * (a + b * cos θ) / (a ^ 2 + 2 * a * b * cos θ + b ^ 2)) * G (angleMap a b θ) := by
   conv_lhs => rw [← image_angleMap hb hba]
   rw [lintegral_image_eq_lintegral_abs_deriv_mul measurableSet_Ioo
-    (fun θ hθ => (hasDerivAt_angleMap hb hba hθ).hasDerivWithinAt)
+    (fun θ hθ ↦ (hasDerivAt_angleMap hb hba hθ).hasDerivWithinAt)
     ((strictMonoOn_angleMap hb hba).injOn.mono Ioo_subset_Icc_self)]
-  refine setLIntegral_congr_fun measurableSet_Ioo fun θ _ => ?_
+  refine setLIntegral_congr_fun measurableSet_Ioo fun θ _ ↦ ?_
   rw [abs_of_pos (angleDeriv_pos hb hba θ)]
 
 /-- If `0 ≤ b` and `b < a`, then `cos (angleMap a b θ)` equals `(a * cos θ + b) / √(a ^ 2 + 2 * a
@@ -828,11 +828,11 @@ theorem lintegral_toSphere_smulAddNormSmulInv (hn : 2 ≤ finrank ℝ E) (hb : 0
   set D := a ^ 2 - b ^ 2
   have hD : 0 < D := by nlinarith
   -- `|ũ|` as a function of `c = ⟪w, σ⟫`
-  set R : ℝ → ℝ := fun c => (√((b * c) ^ 2 + D * N ^ 2) - b * c) / D
-  set G : ℝ → ℝ≥0∞ := fun y => f ((N * y - b * R (N * y)) / a / R (N * y)) (R (N * y))
+  set R : ℝ → ℝ := fun c ↦ (√((b * c) ^ 2 + D * N ^ 2) - b * c) / D
+  set G : ℝ → ℝ≥0∞ := fun y ↦ f ((N * y - b * R (N * y)) / a / R (N * y)) (R (N * y))
   have hR : Measurable R := by simp only [R]; fun_prop
   have hG : Measurable G := by
-    change Measurable fun y => Function.uncurry f
+    change Measurable fun y ↦ Function.uncurry f
       ((N * y - b * R (N * y)) / a / R (N * y), R (N * y))
     exact hf.comp (by fun_prop)
   have he : ‖N⁻¹ • w‖ = 1 := norm_smul_inv_norm hw
@@ -848,7 +848,7 @@ theorem lintegral_toSphere_smulAddNormSmulInv (hn : 2 ≤ finrank ℝ E) (hb : 0
   simp_rw [hpt]
   rw [lintegral_toSphere_comp_inner hn he hG, lintegral_Ioo_eq_angleMap hb hba]
   congr 1
-  refine setLIntegral_congr_fun measurableSet_Ioo fun θ hθ => ?_
+  refine setLIntegral_congr_fun measurableSet_Ioo fun θ hθ ↦ ?_
   have hQ := quad_pos hb hba (neg_one_le_cos θ)
   have hac : 0 < a + b * cos θ := by
     nlinarith [mul_le_mul_of_nonneg_left (neg_one_le_cos θ) hb]
@@ -889,9 +889,9 @@ theorem lintegral_toSphere_smulAddNormSmulInv_le (hn : 2 ≤ finrank ℝ E) (hb 
         (‖w‖ / √(a ^ 2 + 2 * a * b * ⟪e, (σ : E)⟫ + b ^ 2)) ∂(volume : Measure E).toSphere := by
   have ha : 0 < a := hb.trans_lt hba
   rw [lintegral_toSphere_smulAddNormSmulInv hn hb hba hw hf, lintegral_toSphere_comp_inner hn he
-    (F := fun t => f t (‖w‖ / √(a ^ 2 + 2 * a * b * t + b ^ 2)))
+    (F := fun t ↦ f t (‖w‖ / √(a ^ 2 + 2 * a * b * t + b ^ 2)))
     (hf.comp (measurable_id.prodMk (by fun_prop)))]
-  refine mul_le_mul_right (setLIntegral_mono' measurableSet_Ioo fun θ hθ => ?_) _
+  refine mul_le_mul_right (setLIntegral_mono' measurableSet_Ioo fun θ hθ ↦ ?_) _
   rcases lt_or_ge (cos θ) 0 with hc | hc
   · have h1 : -1 < cos θ := by
       simpa only [cos_pi] using cos_lt_cos_of_nonneg_of_le_pi hθ.1.le le_rfl hθ.2

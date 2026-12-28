@@ -60,7 +60,7 @@ theorem weight_mul_interpolate (s₁ s₂ θ : ℝ) (hθ0 : 0 ≤ θ) (hθ1 : θ
   ring
 
 theorem measurable_integrand (s : ℝ) (u : 𝓢(V, ℂ)) :
-    Measurable fun ξ => weight s ξ * ‖fourierTransformCLM ℂ u ξ‖ₑ ^ (2 : ℝ) := by
+    Measurable fun ξ ↦ weight s ξ * ‖fourierTransformCLM ℂ u ξ‖ₑ ^ (2 : ℝ) := by
   unfold weight
   refine Measurable.mul ?_ ?_
   · exact (ENNReal.measurable_ofReal.comp (by fun_prop)).pow_const s

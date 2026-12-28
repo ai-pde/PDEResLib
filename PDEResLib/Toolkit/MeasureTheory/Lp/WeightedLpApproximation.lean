@@ -22,10 +22,10 @@ private theorem eLpNorm_indicator_mul_sub_le {p : ℝ≥0∞} (hp₂ : p ≤ 2)
     (hw : ∀ x ∈ S, ‖w x‖ ≤ M) (hc : ∀ x, ‖χ x‖ ≤ 1)
     (hwm : AEStronglyMeasurable w μ) (hχ : AEStronglyMeasurable χ μ)
     (hf : AEStronglyMeasurable f μ) (hg : AEStronglyMeasurable g μ) :
-    eLpNorm (S.indicator (fun x => w x * (χ x * (f x - g x)))) p μ ≤
+    eLpNorm (S.indicator (fun x ↦ w x * (χ x * (f x - g x)))) p μ ≤
       (ENNReal.ofReal M * (μ S ^ (1 / p.toReal - 1 / (2 : ℝ≥0∞).toReal))) *
         eLpNorm (f - g) 2 μ := by
-  let u := S.indicator (fun x => w x * (χ x * (f x - g x)))
+  let u := S.indicator (fun x ↦ w x * (χ x * (f x - g x)))
   have hum : AEStronglyMeasurable u μ :=
     (hwm.fun_mul (hχ.fun_mul (hf.fun_sub hg))).indicator hS
   have hs : u.support ⊆ S := by
@@ -36,7 +36,7 @@ private theorem eLpNorm_indicator_mul_sub_le {p : ℝ≥0∞} (hp₂ : p ≤ 2)
       ENNReal.ofReal M * eLpNorm (f - g) p (μ.restrict S) := by
     rw [← eLpNorm_restrict_eq_of_support_subset hum hs]
     refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hum.restrict ((ae_restrict_mem (μ := μ) hS).mono
-      fun x hx => ?_) _
+      fun x hx ↦ ?_) _
     rw [show u x = w x * (χ x * (f x - g x)) from indicator_of_mem hx _, Pi.sub_apply, norm_mul,
       norm_mul, ← mul_assoc]
     exact mul_le_mul_of_nonneg_right
@@ -55,11 +55,11 @@ and the L² weight is everywhere positive. -/
 theorem exists_schwartz_weighted_one_two_sub_lt
     (w₁ w₂ : E → ℝ) (hw₁ : Continuous w₁) (hw₂ : Continuous w₂) (hw₂pos : ∀ x, 0 < w₂ x)
     (f : E → ℝ) (hf : AEStronglyMeasurable f μ)
-    (h₁ : MemLp (fun x => w₁ x * f x) 1 μ) (h₂ : MemLp (fun x => w₂ x * f x) 2 μ)
+    (h₁ : MemLp (fun x ↦ w₁ x * f x) 1 μ) (h₂ : MemLp (fun x ↦ w₂ x * f x) 2 μ)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ g : 𝓢(E, ℝ), HasCompactSupport g ∧
-      eLpNorm (fun x => w₁ x * (f x - g x)) 1 μ < ENNReal.ofReal ε ∧
-      eLpNorm (fun x => w₂ x * (f x - g x)) 2 μ < ENNReal.ofReal ε := by
+      eLpNorm (fun x ↦ w₁ x * (f x - g x)) 1 μ < ENNReal.ofReal ε ∧
+      eLpNorm (fun x ↦ w₂ x * (f x - g x)) 2 μ < ENNReal.ofReal ε := by
   let η := ENNReal.ofReal (ε / 2)
   have hη : 0 < η := ENNReal.ofReal_pos.mpr (by positivity)
   have ht₁ := (tendsto_eLpNorm_indicator_le_norm h₁ (by norm_num)).eventually_lt_const hη
@@ -79,16 +79,16 @@ theorem exists_schwartz_weighted_one_two_sub_lt
     rw [Real.norm_of_nonneg (hcn x).1]
     exact (hcn x).2
   have hχzero (x : E) (hx : x ∉ S) : χ x = 0 :=
-    image_eq_zero_of_notMem_tsupport <| fun ht => hx (ball_subset_closedBall (hcs ht))
+    image_eq_zero_of_notMem_tsupport <| fun ht ↦ hx (ball_subset_closedBall (hcs ht))
   have hχF (x : E) : χ x * F x = F x := by
     by_cases hx : x ∈ B
     · rw [hc1 hx]; simp
     · simp [F, indicator_of_notMem hx]
   have hFm : AEStronglyMeasurable F μ := hf.indicator hBs
   obtain ⟨M₀, hM₀⟩ := hBc.exists_bound_of_continuousOn
-    (hw₂.inv₀ fun x => (hw₂pos x).ne').continuousOn
+    (hw₂.inv₀ fun x ↦ (hw₂pos x).ne').continuousOn
   have hF : MemLp F 2 μ := by
-    refine (h₂.const_mul (max M₀ 0)).mono hFm (ae_of_all _ fun x => ?_)
+    refine (h₂.const_mul (max M₀ 0)).mono hFm (ae_of_all _ fun x ↦ ?_)
     by_cases hx : x ∈ B
     · have hm : ‖(w₂ x)⁻¹‖ ≤ max M₀ 0 := (hM₀ x hx).trans (le_max_left _ _)
       change ‖B.indicator f x‖ ≤ ‖max M₀ 0 * (w₂ x * f x)‖
@@ -120,9 +120,9 @@ theorem exists_schwartz_weighted_one_two_sub_lt
   have hloc (w : E → ℝ) {p : ℝ≥0∞} {M : ℝ} (hp₂ : p ≤ 2) (hM₀ : 0 ≤ M)
       (hwc : Continuous w) (hw : ∀ x ∈ S, ‖w x‖ ≤ M)
       (hM : ENNReal.ofReal M * μ S ^ (1 / p.toReal - 1 / (2 : ℝ≥0∞).toReal) ≤ A) :
-      eLpNorm (fun x => w x * (F x - G x)) p μ ≤ η := by
-    have he : (fun x => w x * (F x - G x)) =
-        S.indicator (fun x => w x * (χ x * (F x - g x))) := by
+      eLpNorm (fun x ↦ w x * (F x - G x)) p μ ≤ η := by
+    have he : (fun x ↦ w x * (F x - G x)) =
+        S.indicator (fun x ↦ w x * (χ x * (F x - g x))) := by
       funext x
       rw [hG]
       by_cases hx : x ∈ S
@@ -132,7 +132,7 @@ theorem exists_schwartz_weighted_one_two_sub_lt
         rw [hχzero x hx, zero_mul] at hz
         rw [← hz, mul_zero]
     rw [he]
-    have hm : AEStronglyMeasurable (S.indicator (fun x => w x * (χ x * (F x - g x)))) μ :=
+    have hm : AEStronglyMeasurable (S.indicator (fun x ↦ w x * (χ x * (F x - g x)))) μ :=
       (hwc.aestronglyMeasurable.mul (hc.continuous.aestronglyMeasurable.mul
         (hFm.sub hg.continuous.aestronglyMeasurable))).indicator hSc.measurableSet
     have hb := eLpNorm_indicator_mul_sub_le hp₂ hSc.measurableSet w χ F g hM₀ hw hχ
@@ -142,20 +142,20 @@ theorem exists_schwartz_weighted_one_two_sub_lt
     rw [ENNReal.ofReal_toReal hne] at hdist
     exact (mul_le_mul' hM hdist).trans_eq (ENNReal.mul_div_cancel hAp hA)
   have htail (w : E → ℝ) {p : ℝ≥0∞} (hw : Continuous w)
-      (ht : eLpNorm ({x : E | R ≤ ‖x‖}.indicator (fun x => w x * f x)) p μ < η) :
-      eLpNorm (fun x => w x * (f x - F x)) p μ < η := by
-    refine (eLpNorm_mono (hw.aestronglyMeasurable.mul (hf.sub hFm)) fun x => ?_).trans_lt ht
+      (ht : eLpNorm ({x : E | R ≤ ‖x‖}.indicator (fun x ↦ w x * f x)) p μ < η) :
+      eLpNorm (fun x ↦ w x * (f x - F x)) p μ < η := by
+    refine (eLpNorm_mono (hw.aestronglyMeasurable.mul (hf.sub hFm)) fun x ↦ ?_).trans_lt ht
     by_cases hx : x ∈ B
     · simp [F, indicator_of_mem hx]
-    · have hle : R ≤ ‖x‖ := le_of_lt (lt_of_not_ge (fun h => hx (mem_closedBall_zero_iff.mpr h)))
+    · have hle : R ≤ ‖x‖ := le_of_lt (lt_of_not_ge (fun h ↦ hx (mem_closedBall_zero_iff.mpr h)))
       rw [indicator_of_mem (show x ∈ {y : E | R ≤ ‖y‖} from hle)]
       simp [F, indicator_of_notMem hx]
   have hfinish (w : E → ℝ) {p : ℝ≥0∞} (hw : Continuous w) (hp : 1 ≤ p)
-      (ht : eLpNorm (fun x => w x * (f x - F x)) p μ < η)
-      (hl : eLpNorm (fun x => w x * (F x - G x)) p μ ≤ η) :
-      eLpNorm (fun x => w x * (f x - G x)) p μ < ENNReal.ofReal ε := by
-    have he : (fun x => w x * (f x - G x)) =
-        (fun x => w x * (f x - F x)) + (fun x => w x * (F x - G x)) := by
+      (ht : eLpNorm (fun x ↦ w x * (f x - F x)) p μ < η)
+      (hl : eLpNorm (fun x ↦ w x * (F x - G x)) p μ ≤ η) :
+      eLpNorm (fun x ↦ w x * (f x - G x)) p μ < ENNReal.ofReal ε := by
+    have he : (fun x ↦ w x * (f x - G x)) =
+        (fun x ↦ w x * (f x - F x)) + (fun x ↦ w x * (F x - G x)) := by
       funext x
       simp only [Pi.add_apply]
       ring
@@ -169,14 +169,14 @@ theorem exists_schwartz_weighted_one_two_sub_lt
     exact ENNReal.add_lt_add_of_lt_of_le (hl.trans_lt ENNReal.ofReal_lt_top).ne ht hl
   refine ⟨G, hGc, ?_, ?_⟩
   · refine hfinish w₁ hw₁ le_rfl (htail w₁ hw₁ hn₁)
-      (hloc w₁ (by norm_num) (le_max_right _ _) hw₁ (fun x hx => (hn₁' x hx).trans
+      (hloc w₁ (by norm_num) (le_max_right _ _) hw₁ (fun x hx ↦ (hn₁' x hx).trans
         (le_max_left _ _)) ?_)
     have he : (1 / (1 : ℝ≥0∞).toReal - 1 / (2 : ℝ≥0∞).toReal) = 1 / 2 := by norm_num
     rw [he]
     dsimp only [A]
     exact le_self_add.trans le_self_add
   · refine hfinish w₂ hw₂ (by norm_num) (htail w₂ hw₂ hn₂)
-      (hloc w₂ le_rfl (le_max_right _ _) hw₂ (fun x hx => (hn₂' x hx).trans
+      (hloc w₂ le_rfl (le_max_right _ _) hw₂ (fun x hx ↦ (hn₂' x hx).trans
         (le_max_left _ _)) ?_)
     simp only [sub_self, ENNReal.rpow_zero, mul_one]
     exact le_add_self.trans le_self_add

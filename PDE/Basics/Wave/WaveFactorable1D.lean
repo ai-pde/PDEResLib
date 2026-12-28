@@ -67,7 +67,7 @@ structure IsFactorableWaveSolution1D (a b : ℝ) (u : ℝ → ℝ → ℝ) : Pro
 /-- The linear change of variables `(x, t) ↦ x + k t` is `C²`
 (helper for `isFactorableWaveSolution1D_profileWave`). -/
 private lemma contDiff_shiftMap' (k : ℝ) :
-    ContDiff ℝ 2 (fun p : ℝ × ℝ => p.1 + k * p.2) :=
+    ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ p.1 + k * p.2) :=
   contDiff_fst.add (contDiff_const.mul contDiff_snd)
 
 /-- Any profile wave `(x, t) ↦ G (x + k t)` with `C²` profile and `k` a root of
@@ -75,23 +75,23 @@ the characteristic polynomial `k² + (a + b) k + a b = (k + a)(k + b)` solves th
 factorable equation (covers the profiles `k = -a` and `k = -b` simultaneously). -/
 lemma isFactorableWaveSolution1D_profileWave {a b : ℝ} {G : ℝ → ℝ}
     (hG : ContDiff ℝ 2 G) {k : ℝ} (hk : k ^ 2 + (a + b) * k + a * b = 0) :
-    IsFactorableWaveSolution1D a b (fun x t => G (x + k * t)) := by
-  refine ⟨hG.comp (contDiff_shiftMap' k), fun x t => ?_⟩
-  have hx : xderiv (fun x t => G (x + k * t)) = fun x t => deriv G (x + k * t) := by
+    IsFactorableWaveSolution1D a b (fun x t ↦ G (x + k * t)) := by
+  refine ⟨hG.comp (contDiff_shiftMap' k), fun x t ↦ ?_⟩
+  have hx : xderiv (fun x t ↦ G (x + k * t)) = fun x t ↦ deriv G (x + k * t) := by
     funext x t; exact xderiv_profileWave G k x t
-  have ht : tderiv (fun x t => G (x + k * t)) = fun x t => k * deriv G (x + k * t) := by
+  have ht : tderiv (fun x t ↦ G (x + k * t)) = fun x t ↦ k * deriv G (x + k * t) := by
     funext x t; exact tderiv_profileWave G k x t
-  have htt : tderiv (tderiv (fun x t => G (x + k * t))) x t
+  have htt : tderiv (tderiv (fun x t ↦ G (x + k * t))) x t
       = k * (k * deriv (deriv G) (x + k * t)) := by
     rw [ht]
-    calc tderiv (fun x t => k * deriv G (x + k * t)) x t
-        = k * tderiv (fun x t => deriv G (x + k * t)) x t := by
+    calc tderiv (fun x t ↦ k * deriv G (x + k * t)) x t
+        = k * tderiv (fun x t ↦ deriv G (x + k * t)) x t := by
           simp only [tderiv]; exact deriv_const_mul_field k
       _ = k * (k * deriv (deriv G) (x + k * t)) := by rw [tderiv_profileWave]
-  have htx : tderiv (xderiv (fun x t => G (x + k * t))) x t
+  have htx : tderiv (xderiv (fun x t ↦ G (x + k * t))) x t
       = k * deriv (deriv G) (x + k * t) := by
     rw [hx, tderiv_profileWave]
-  have hxx : xderiv (xderiv (fun x t => G (x + k * t))) x t
+  have hxx : xderiv (xderiv (fun x t ↦ G (x + k * t))) x t
       = deriv (deriv G) (x + k * t) := by
     rw [hx, xderiv_profileWave]
   rw [factorableWaveOp, htt, htx, hxx]
@@ -105,26 +105,26 @@ lemma isFactorableWaveSolution1D_profileWave {a b : ℝ} {G : ℝ → ℝ}
 equation is again a classical solution. -/
 theorem IsFactorableWaveSolution1D.add {a b : ℝ} {u v : ℝ → ℝ → ℝ}
     (hu : IsFactorableWaveSolution1D a b u) (hv : IsFactorableWaveSolution1D a b v) :
-    IsFactorableWaveSolution1D a b (fun x t => u x t + v x t) := by
-  have hud : ∀ p : ℝ × ℝ, DifferentiableAt ℝ (fun q : ℝ × ℝ => u q.1 q.2) p :=
-    fun p => (hu.contDiff.differentiable (by norm_num)) p
-  have hvd : ∀ p : ℝ × ℝ, DifferentiableAt ℝ (fun q : ℝ × ℝ => v q.1 q.2) p :=
-    fun p => (hv.contDiff.differentiable (by norm_num)) p
-  have htd : tderiv (fun x t => u x t + v x t) =
-      fun x t => tderiv u x t + tderiv v x t := by
+    IsFactorableWaveSolution1D a b (fun x t ↦ u x t + v x t) := by
+  have hud : ∀ p : ℝ × ℝ, DifferentiableAt ℝ (fun q : ℝ × ℝ ↦ u q.1 q.2) p :=
+    fun p ↦ (hu.contDiff.differentiable (by norm_num)) p
+  have hvd : ∀ p : ℝ × ℝ, DifferentiableAt ℝ (fun q : ℝ × ℝ ↦ v q.1 q.2) p :=
+    fun p ↦ (hv.contDiff.differentiable (by norm_num)) p
+  have htd : tderiv (fun x t ↦ u x t + v x t) =
+      fun x t ↦ tderiv u x t + tderiv v x t := by
     funext x t; exact tderiv_add (hud (x, t)) (hvd (x, t))
-  have hxd : xderiv (fun x t => u x t + v x t) =
-      fun x t => xderiv u x t + xderiv v x t := by
+  have hxd : xderiv (fun x t ↦ u x t + v x t) =
+      fun x t ↦ xderiv u x t + xderiv v x t := by
     funext x t; exact xderiv_add (hud (x, t)) (hvd (x, t))
-  have hutd : ∀ p : ℝ × ℝ, DifferentiableAt ℝ (fun q : ℝ × ℝ => tderiv u q.1 q.2) p :=
-    fun p => ((contDiff_one_tderiv hu.contDiff).differentiable (by norm_num)) p
-  have hvtd : ∀ p : ℝ × ℝ, DifferentiableAt ℝ (fun q : ℝ × ℝ => tderiv v q.1 q.2) p :=
-    fun p => ((contDiff_one_tderiv hv.contDiff).differentiable (by norm_num)) p
-  have huxd : ∀ p : ℝ × ℝ, DifferentiableAt ℝ (fun q : ℝ × ℝ => xderiv u q.1 q.2) p :=
-    fun p => ((contDiff_one_xderiv hu.contDiff).differentiable (by norm_num)) p
-  have hvxd : ∀ p : ℝ × ℝ, DifferentiableAt ℝ (fun q : ℝ × ℝ => xderiv v q.1 q.2) p :=
-    fun p => ((contDiff_one_xderiv hv.contDiff).differentiable (by norm_num)) p
-  refine ⟨(hu.contDiff.add hv.contDiff : _), fun x t => ?_⟩
+  have hutd : ∀ p : ℝ × ℝ, DifferentiableAt ℝ (fun q : ℝ × ℝ ↦ tderiv u q.1 q.2) p :=
+    fun p ↦ ((contDiff_one_tderiv hu.contDiff).differentiable (by norm_num)) p
+  have hvtd : ∀ p : ℝ × ℝ, DifferentiableAt ℝ (fun q : ℝ × ℝ ↦ tderiv v q.1 q.2) p :=
+    fun p ↦ ((contDiff_one_tderiv hv.contDiff).differentiable (by norm_num)) p
+  have huxd : ∀ p : ℝ × ℝ, DifferentiableAt ℝ (fun q : ℝ × ℝ ↦ xderiv u q.1 q.2) p :=
+    fun p ↦ ((contDiff_one_xderiv hu.contDiff).differentiable (by norm_num)) p
+  have hvxd : ∀ p : ℝ × ℝ, DifferentiableAt ℝ (fun q : ℝ × ℝ ↦ xderiv v q.1 q.2) p :=
+    fun p ↦ ((contDiff_one_xderiv hv.contDiff).differentiable (by norm_num)) p
+  refine ⟨(hu.contDiff.add hv.contDiff : _), fun x t ↦ ?_⟩
   have hu0 := hu.eq x t
   have hv0 := hv.eq x t
   rw [factorableWaveOp] at hu0 hv0 ⊢
@@ -138,14 +138,14 @@ equation `u_tt + (a + b) u_xt + a b u_xx = 0` (easy direction of the general
 solution theorem). -/
 theorem isFactorableWaveSolution1D_travelingWaves {a b : ℝ} {F G : ℝ → ℝ}
     (hF : ContDiff ℝ 2 F) (hG : ContDiff ℝ 2 G) :
-    IsFactorableWaveSolution1D a b (fun x t => F (x - a * t) + G (x - b * t)) := by
-  have h1 : IsFactorableWaveSolution1D a b (fun x t => F (x + (-a) * t)) :=
+    IsFactorableWaveSolution1D a b (fun x t ↦ F (x - a * t) + G (x - b * t)) := by
+  have h1 : IsFactorableWaveSolution1D a b (fun x t ↦ F (x + (-a) * t)) :=
     isFactorableWaveSolution1D_profileWave hF (by ring)
-  have h2 : IsFactorableWaveSolution1D a b (fun x t => G (x + (-b) * t)) :=
+  have h2 : IsFactorableWaveSolution1D a b (fun x t ↦ G (x + (-b) * t)) :=
     isFactorableWaveSolution1D_profileWave hG (by ring)
   have h := h1.add h2
-  have hfun : (fun x t => F (x + (-a) * t) + G (x + (-b) * t)) =
-      fun x t => F (x - a * t) + G (x - b * t) := by
+  have hfun : (fun x t ↦ F (x + (-a) * t) + G (x + (-b) * t)) =
+      fun x t ↦ F (x - a * t) + G (x - b * t) := by
     funext x t
     rw [show x + (-a) * t = x - a * t by ring, show x + (-b) * t = x - b * t by ring]
   rwa [hfun] at h
@@ -161,14 +161,14 @@ factorable operator into a multiple of the mixed second derivative `∂_ζ ∂_�
 /-- `u` expressed in the characteristic coordinates `ζ = x - at`, `η = x - bt`:
 `charCoordsFactorable a b u ζ η = u ((bζ - aη)/(b - a)) ((ζ - η)/(b - a))`. -/
 noncomputable def charCoordsFactorable (a b : ℝ) (u : ℝ → ℝ → ℝ) : ℝ → ℝ → ℝ :=
-  fun ζ η => u ((b * ζ - a * η) / (b - a)) ((ζ - η) / (b - a))
+  fun ζ η ↦ u ((b * ζ - a * η) / (b - a)) ((ζ - η) / (b - a))
 
 /-- The characteristic-coordinate expression of a `C²` function is `C²`
 (the change of variables is linear). -/
 theorem contDiff_charCoordsFactorable {a b : ℝ} {u : ℝ → ℝ → ℝ}
-    (hu : ContDiff ℝ 2 (fun p : ℝ × ℝ => u p.1 p.2)) :
-    ContDiff ℝ 2 (fun p : ℝ × ℝ => charCoordsFactorable a b u p.1 p.2) := by
-  have hlin : ContDiff ℝ 2 (fun p : ℝ × ℝ =>
+    (hu : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ u p.1 p.2)) :
+    ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ charCoordsFactorable a b u p.1 p.2) := by
+  have hlin : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦
       ((b * p.1 - a * p.2) / (b - a), (p.1 - p.2) / (b - a))) :=
     (((contDiff_const.mul contDiff_fst).sub
         (contDiff_const.mul contDiff_snd)).div_const (b - a)).prodMk
@@ -179,9 +179,9 @@ theorem contDiff_charCoordsFactorable {a b : ℝ} {u : ℝ → ℝ → ℝ}
 coordinates: `∂_ζ [w((bζ-aη)/(b-a), (ζ-η)/(b-a))] = (b/(b-a)) w_x + (1/(b-a)) w_t`
 (helper). -/
 lemma hasDerivAt_charSliceFactorable_fst {a b : ℝ} {w : ℝ → ℝ → ℝ} {ζ η : ℝ}
-    (hw : DifferentiableAt ℝ (fun p : ℝ × ℝ => w p.1 p.2)
+    (hw : DifferentiableAt ℝ (fun p : ℝ × ℝ ↦ w p.1 p.2)
       ((b * ζ - a * η) / (b - a), (ζ - η) / (b - a))) :
-    HasDerivAt (fun ξ => w ((b * ξ - a * η) / (b - a)) ((ξ - η) / (b - a)))
+    HasDerivAt (fun ξ ↦ w ((b * ξ - a * η) / (b - a)) ((ξ - η) / (b - a)))
       (b / (b - a) * xderiv w ((b * ζ - a * η) / (b - a)) ((ζ - η) / (b - a)) +
         1 / (b - a) * tderiv w ((b * ζ - a * η) / (b - a)) ((ζ - η) / (b - a))) ζ := by
   have hp1 : b / (b - a) * ζ + -(a * η / (b - a)) = (b * ζ - a * η) / (b - a) := by
@@ -191,9 +191,9 @@ lemma hasDerivAt_charSliceFactorable_fst {a b : ℝ} {w : ℝ → ℝ → ℝ} {
     (β := -(a * η / (b - a))) (γ := 1 / (b - a)) (δ := -(η / (b - a))) (s := ζ)
     (by rw [hp1, hp2]; exact hw)
   rw [hp1, hp2] at h
-  have hfun : (fun s' => w (b / (b - a) * s' + -(a * η / (b - a)))
+  have hfun : (fun s' ↦ w (b / (b - a) * s' + -(a * η / (b - a)))
       (1 / (b - a) * s' + -(η / (b - a)))) =
-      fun ξ => w ((b * ξ - a * η) / (b - a)) ((ξ - η) / (b - a)) := by
+      fun ξ ↦ w ((b * ξ - a * η) / (b - a)) ((ξ - η) / (b - a)) := by
     funext ξ
     rw [show b / (b - a) * ξ + -(a * η / (b - a)) = (b * ξ - a * η) / (b - a) by ring,
       show 1 / (b - a) * ξ + -(η / (b - a)) = (ξ - η) / (b - a) by ring]
@@ -203,9 +203,9 @@ lemma hasDerivAt_charSliceFactorable_fst {a b : ℝ} {w : ℝ → ℝ → ℝ} {
 coordinates: `∂_η [w((bζ-aη)/(b-a), (ζ-η)/(b-a))] = (-a/(b-a)) w_x - (1/(b-a)) w_t`
 (helper). -/
 lemma hasDerivAt_charSliceFactorable_snd {a b : ℝ} {w : ℝ → ℝ → ℝ} {ζ η : ℝ}
-    (hw : DifferentiableAt ℝ (fun p : ℝ × ℝ => w p.1 p.2)
+    (hw : DifferentiableAt ℝ (fun p : ℝ × ℝ ↦ w p.1 p.2)
       ((b * ζ - a * η) / (b - a), (ζ - η) / (b - a))) :
-    HasDerivAt (fun τ => w ((b * ζ - a * τ) / (b - a)) ((ζ - τ) / (b - a)))
+    HasDerivAt (fun τ ↦ w ((b * ζ - a * τ) / (b - a)) ((ζ - τ) / (b - a)))
       (-a / (b - a) * xderiv w ((b * ζ - a * η) / (b - a)) ((ζ - η) / (b - a)) -
         1 / (b - a) * tderiv w ((b * ζ - a * η) / (b - a)) ((ζ - η) / (b - a))) η := by
   have hp1 : -a / (b - a) * η + b * ζ / (b - a) = (b * ζ - a * η) / (b - a) := by
@@ -215,9 +215,9 @@ lemma hasDerivAt_charSliceFactorable_snd {a b : ℝ} {w : ℝ → ℝ → ℝ} {
     (β := b * ζ / (b - a)) (γ := -(1 / (b - a))) (δ := ζ / (b - a)) (s := η)
     (by rw [hp1, hp2]; exact hw)
   rw [hp1, hp2] at h
-  have hfun : (fun s' => w (-a / (b - a) * s' + b * ζ / (b - a))
+  have hfun : (fun s' ↦ w (-a / (b - a) * s' + b * ζ / (b - a))
       (-(1 / (b - a)) * s' + ζ / (b - a))) =
-      fun τ => w ((b * ζ - a * τ) / (b - a)) ((ζ - τ) / (b - a)) := by
+      fun τ ↦ w ((b * ζ - a * τ) / (b - a)) ((ζ - τ) / (b - a)) := by
     funext τ
     rw [show -a / (b - a) * τ + b * ζ / (b - a) = (b * ζ - a * τ) / (b - a) by ring,
       show -(1 / (b - a)) * τ + ζ / (b - a) = (ζ - τ) / (b - a) by ring]
@@ -233,11 +233,11 @@ lemma hasDerivAt_charSliceFactorable_snd {a b : ℝ} {w : ℝ → ℝ → ℝ} {
 `∂_η (charCoordsFactorable a b u) = (-a/(b-a)) u_x - (1/(b-a)) u_t`
 at the transported point (helper). -/
 lemma tderiv_charCoordsFactorable_eq {a b : ℝ} {u : ℝ → ℝ → ℝ}
-    (hu : ContDiff ℝ 2 (fun p : ℝ × ℝ => u p.1 p.2)) (ζ η : ℝ) :
+    (hu : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ u p.1 p.2)) (ζ η : ℝ) :
     tderiv (charCoordsFactorable a b u) ζ η =
       -a / (b - a) * xderiv u ((b * ζ - a * η) / (b - a)) ((ζ - η) / (b - a)) -
         1 / (b - a) * tderiv u ((b * ζ - a * η) / (b - a)) ((ζ - η) / (b - a)) := by
-  have hw : DifferentiableAt ℝ (fun p : ℝ × ℝ => u p.1 p.2)
+  have hw : DifferentiableAt ℝ (fun p : ℝ × ℝ ↦ u p.1 p.2)
       ((b * ζ - a * η) / (b - a), (ζ - η) / (b - a)) :=
     (hu.differentiable (by norm_num)) _
   exact (hasDerivAt_charSliceFactorable_snd hw).deriv
@@ -249,29 +249,29 @@ evaluated at `x = (bζ - aη)/(b - a)`, `t = (ζ - η)/(b - a)`. The chain rule
 gives `∂_ζ = (b w_x + w_t)/(b-a)`, `∂_η = -(a w_x + w_t)/(b-a)`, so
 `∂_ζ ∂_η u = -(u_tt + (a+b) u_xt + ab u_xx)/(b-a)²`. -/
 theorem tderiv_xderiv_charCoordsFactorable {a b : ℝ} (hab : a ≠ b)
-    {u : ℝ → ℝ → ℝ} (hu : ContDiff ℝ 2 (fun p : ℝ × ℝ => u p.1 p.2)) (ζ η : ℝ) :
+    {u : ℝ → ℝ → ℝ} (hu : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ u p.1 p.2)) (ζ η : ℝ) :
     xderiv (tderiv (charCoordsFactorable a b u)) ζ η =
       -(1 / (b - a) ^ 2) *
         factorableWaveOp a b u ((b * ζ - a * η) / (b - a)) ((ζ - η) / (b - a)) := by
   have hba : b - a ≠ 0 := sub_ne_zero.mpr (Ne.symm hab)
   -- Rewrite the inner slice function via `tderiv_charCoordsFactorable_eq`.
-  have hfun : (fun ξ => tderiv (charCoordsFactorable a b u) ξ η) =
-      fun ξ => -a / (b - a) * xderiv u ((b * ξ - a * η) / (b - a)) ((ξ - η) / (b - a)) -
+  have hfun : (fun ξ ↦ tderiv (charCoordsFactorable a b u) ξ η) =
+      fun ξ ↦ -a / (b - a) * xderiv u ((b * ξ - a * η) / (b - a)) ((ξ - η) / (b - a)) -
         1 / (b - a) * tderiv u ((b * ξ - a * η) / (b - a)) ((ξ - η) / (b - a)) := by
     funext ξ
     exact tderiv_charCoordsFactorable_eq hu ξ η
   -- Differentiate each summand along the `ζ`-characteristic slice.
-  have hxd : DifferentiableAt ℝ (fun p : ℝ × ℝ => xderiv u p.1 p.2)
+  have hxd : DifferentiableAt ℝ (fun p : ℝ × ℝ ↦ xderiv u p.1 p.2)
       ((b * ζ - a * η) / (b - a), (ζ - η) / (b - a)) :=
     ((contDiff_one_xderiv hu).differentiable (by norm_num)) _
-  have htd : DifferentiableAt ℝ (fun p : ℝ × ℝ => tderiv u p.1 p.2)
+  have htd : DifferentiableAt ℝ (fun p : ℝ × ℝ ↦ tderiv u p.1 p.2)
       ((b * ζ - a * η) / (b - a), (ζ - η) / (b - a)) :=
     ((contDiff_one_tderiv hu).differentiable (by norm_num)) _
   have h1 := (hasDerivAt_charSliceFactorable_fst (w := xderiv u) hxd).const_mul
     (-a / (b - a) : ℝ)
   have h2 := (hasDerivAt_charSliceFactorable_fst (w := tderiv u) htd).const_mul
     (1 / (b - a) : ℝ)
-  have hderiv : deriv (fun ξ =>
+  have hderiv : deriv (fun ξ ↦
       -a / (b - a) * xderiv u ((b * ξ - a * η) / (b - a)) ((ξ - η) / (b - a)) -
         1 / (b - a) * tderiv u ((b * ξ - a * η) / (b - a)) ((ξ - η) / (b - a))) ζ =
       -a / (b - a) *
@@ -303,7 +303,7 @@ theorem IsFactorableWaveSolution1D.exists_travelingWave_decomposition {a b : ℝ
       ∀ x t, u x t = F (x - a * t) + G (x - b * t) := by
   have hba : b - a ≠ 0 := sub_ne_zero.mpr (Ne.symm hab)
   -- The characteristic-coordinate expression has vanishing mixed partial.
-  have hv : ContDiff ℝ 2 (fun p : ℝ × ℝ => charCoordsFactorable a b u p.1 p.2) :=
+  have hv : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ charCoordsFactorable a b u p.1 p.2) :=
     contDiff_charCoordsFactorable hu.contDiff
   have hmixed : ∀ ζ η, xderiv (tderiv (charCoordsFactorable a b u)) ζ η = 0 := by
     intro ζ η
@@ -312,7 +312,7 @@ theorem IsFactorableWaveSolution1D.exists_travelingWave_decomposition {a b : ℝ
   -- Split `v(ζ,η) = F(ζ) + G(η)` and substitute back.
   obtain ⟨F, G, hF, hG, hFG⟩ :=
     exists_add_decomposition_of_mixed_deriv_eq_zero hv hmixed
-  refine ⟨F, G, hF, hG, fun x t => ?_⟩
+  refine ⟨F, G, hF, hG, fun x t ↦ ?_⟩
   have hback : charCoordsFactorable a b u (x - a * t) (x - b * t) = u x t := by
     rw [charCoordsFactorable]
     congr 1
@@ -329,14 +329,14 @@ profiles `F` and `G`. (The regularity hypothesis `hu` is kept for alignment
 with the informal statement; the reverse implication re-derives it from the
 profiles.) -/
 theorem isFactorableWaveSolution1D_iff_exists_travelingWaves {a b : ℝ} (hab : a ≠ b)
-    {u : ℝ → ℝ → ℝ} (_hu : ContDiff ℝ 2 (fun p : ℝ × ℝ => u p.1 p.2)) :
+    {u : ℝ → ℝ → ℝ} (_hu : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ u p.1 p.2)) :
     IsFactorableWaveSolution1D a b u ↔
       ∃ F G : ℝ → ℝ, ContDiff ℝ 2 F ∧ ContDiff ℝ 2 G ∧
         ∀ x t, u x t = F (x - a * t) + G (x - b * t) := by
   constructor
-  · exact fun h => h.exists_travelingWave_decomposition hab
+  · exact fun h ↦ h.exists_travelingWave_decomposition hab
   · rintro ⟨F, G, hF, hG, hFG⟩
-    have huF : u = fun x t => F (x - a * t) + G (x - b * t) := by
+    have huF : u = fun x t ↦ F (x - a * t) + G (x - b * t) := by
       funext x t; exact hFG x t
     rw [huF]
     exact isFactorableWaveSolution1D_travelingWaves hF hG
@@ -361,19 +361,19 @@ noncomputable def factorableIVPSolution (a b : ℝ) (φ ψ : ℝ → ℝ) (x t :
 `τ ↦ F (x - aτ) + G (x - bτ)` (chain-rule helper). -/
 lemma tderiv_travelingWavesFactorable {a b : ℝ} {F G : ℝ → ℝ}
     (hF : Differentiable ℝ F) (hG : Differentiable ℝ G) (x t : ℝ) :
-    tderiv (fun x t => F (x - a * t) + G (x - b * t)) x t
+    tderiv (fun x t ↦ F (x - a * t) + G (x - b * t)) x t
       = -a * deriv F (x - a * t) - b * deriv G (x - b * t) := by
-  have hin₁ : HasDerivAt (fun τ : ℝ => x - a * τ) (-a) t := by
+  have hin₁ : HasDerivAt (fun τ : ℝ ↦ x - a * τ) (-a) t := by
     simpa using ((hasDerivAt_id t).const_mul a).const_sub x
-  have hin₂ : HasDerivAt (fun τ : ℝ => x - b * τ) (-b) t := by
+  have hin₂ : HasDerivAt (fun τ : ℝ ↦ x - b * τ) (-b) t := by
     simpa using ((hasDerivAt_id t).const_mul b).const_sub x
-  have h1 : HasDerivAt (fun τ => F (x - a * τ)) (deriv F (x - a * t) * (-a)) t :=
+  have h1 : HasDerivAt (fun τ ↦ F (x - a * τ)) (deriv F (x - a * t) * (-a)) t :=
     ((hF _).hasDerivAt).comp t hin₁
-  have h2 : HasDerivAt (fun τ => G (x - b * τ)) (deriv G (x - b * t) * (-b)) t :=
+  have h2 : HasDerivAt (fun τ ↦ G (x - b * τ)) (deriv G (x - b * t) * (-b)) t :=
     ((hG _).hasDerivAt).comp t hin₂
-  have hsum : HasDerivAt (fun τ => F (x - a * τ) + G (x - b * τ))
+  have hsum : HasDerivAt (fun τ ↦ F (x - a * τ) + G (x - b * τ))
       (deriv F (x - a * t) * (-a) + deriv G (x - b * t) * (-b)) t := h1.add h2
-  show deriv (fun τ => F (x - a * τ) + G (x - b * τ)) t = _
+  show deriv (fun τ ↦ F (x - a * τ) + G (x - b * τ)) t = _
   rw [hsum.deriv]; ring
 
 /-- Fundamental theorem of calculus for a `C²` function (helper):
@@ -382,7 +382,7 @@ private lemma integral_deriv_eq_sub_of_contDiff' {h : ℝ → ℝ} (hh : ContDif
     (p q : ℝ) : ∫ s in p..q, deriv h s = h q - h p := by
   have hd : ContDiff ℝ 1 (deriv h) := (contDiff_succ_iff_deriv.mp hh).2.2
   exact intervalIntegral.integral_deriv_eq_sub
-    (fun s _ => (hh.differentiable (by norm_num)) s)
+    (fun s _ ↦ (hh.differentiable (by norm_num)) s)
     (hd.continuous.intervalIntegrable p q)
 
 /-- **Existence via the generalized d'Alembert formula.** For `a ≠ b`, `φ ∈ C²`,
@@ -396,30 +396,30 @@ theorem isFactorableWaveSolution1D_factorableIVPSolution {a b : ℝ} (hab : a �
       ∀ x, tderiv (factorableIVPSolution a b φ ψ) x 0 = ψ x := by
   have hab' : a - b ≠ 0 := sub_ne_zero.mpr hab
   -- the antiderivative of `ψ` vanishing at `0`
-  set Ψ : ℝ → ℝ := fun α => ∫ s in (0:ℝ)..α, ψ s with hΨdef
-  have hΨderiv : ∀ α : ℝ, HasDerivAt Ψ (ψ α) α := fun α =>
+  set Ψ : ℝ → ℝ := fun α ↦ ∫ s in (0:ℝ)..α, ψ s with hΨdef
+  have hΨderiv : ∀ α : ℝ, HasDerivAt Ψ (ψ α) α := fun α ↦
     (hψ.continuous.integral_hasStrictDerivAt 0 α).hasDerivAt
   have hΨ2 : ContDiff ℝ 2 Ψ := by
-    have hderiv : deriv Ψ = ψ := funext fun α => (hΨderiv α).deriv
+    have hderiv : deriv Ψ = ψ := funext fun α ↦ (hΨderiv α).deriv
     have h : ContDiff ℝ (1 + 1) Ψ :=
       (contDiff_succ_iff_deriv (n := 1)).mpr
-        ⟨fun α => (hΨderiv α).differentiableAt, by simp, by rw [hderiv]; exact hψ⟩
+        ⟨fun α ↦ (hΨderiv α).differentiableAt, by simp, by rw [hderiv]; exact hψ⟩
     norm_num at h
     exact h
   -- the traveling-wave profiles: `F + G = φ`, `-a F' - b G' = ψ`
-  set F : ℝ → ℝ := fun α => (-b * φ α - Ψ α) / (a - b) with hFdef
-  set G : ℝ → ℝ := fun α => (a * φ α + Ψ α) / (a - b) with hGdef
+  set F : ℝ → ℝ := fun α ↦ (-b * φ α - Ψ α) / (a - b) with hFdef
+  set G : ℝ → ℝ := fun α ↦ (a * φ α + Ψ α) / (a - b) with hGdef
   have hF : ContDiff ℝ 2 F := ((contDiff_const.mul hφ).sub hΨ2).div_const (a - b)
   have hG : ContDiff ℝ 2 G := ((contDiff_const.mul hφ).add hΨ2).div_const (a - b)
-  have hF' : ∀ α : ℝ, HasDerivAt F ((-b * deriv φ α - ψ α) / (a - b)) α := fun α =>
+  have hF' : ∀ α : ℝ, HasDerivAt F ((-b * deriv φ α - ψ α) / (a - b)) α := fun α ↦
     ((((hφ.differentiable (by norm_num)) α).hasDerivAt.const_mul (-b)).sub
       (hΨderiv α)).div_const (a - b)
-  have hG' : ∀ α : ℝ, HasDerivAt G ((a * deriv φ α + ψ α) / (a - b)) α := fun α =>
+  have hG' : ∀ α : ℝ, HasDerivAt G ((a * deriv φ α + ψ α) / (a - b)) α := fun α ↦
     ((((hφ.differentiable (by norm_num)) α).hasDerivAt.const_mul a).add
       (hΨderiv α)).div_const (a - b)
   -- identify the formula with the superposition `F(x - at) + G(x - bt)`
   have hueq : factorableIVPSolution a b φ ψ =
-      fun x t => F (x - a * t) + G (x - b * t) := by
+      fun x t ↦ F (x - a * t) + G (x - b * t) := by
     funext x t
     have hsplit : ∫ y in (x - a * t)..(x - b * t), ψ y
         = Ψ (x - b * t) - Ψ (x - a * t) := by
@@ -463,12 +463,12 @@ theorem IsFactorableWaveSolution1D.eq_factorableIVPSolution {a b : ℝ} (hab : a
   have hF1 : Differentiable ℝ F := hF.differentiable (by norm_num)
   have hG1 : Differentiable ℝ G := hG.differentiable (by norm_num)
   -- initial displacement: `F + G = φ`
-  have hsum : ∀ α : ℝ, F α + G α = φ α := fun α => by
+  have hsum : ∀ α : ℝ, F α + G α = φ α := fun α ↦ by
     have h := (huFG α 0).symm.trans (hφ0 α)
     simpa using h
   -- initial velocity: `-a F' - b G' = ψ`
-  have hvel : ∀ α : ℝ, -a * deriv F α - b * deriv G α = ψ α := fun α => by
-    have hslice : u = fun x t => F (x - a * t) + G (x - b * t) := by
+  have hvel : ∀ α : ℝ, -a * deriv F α - b * deriv G α = ψ α := fun α ↦ by
+    have hslice : u = fun x t ↦ F (x - a * t) + G (x - b * t) := by
       funext x t; exact huFG x t
     have hd := tderiv_travelingWavesFactorable (a := a) (b := b) hF1 hG1 α 0
     rw [← hψ0 α, hslice, hd]
@@ -480,10 +480,10 @@ theorem IsFactorableWaveSolution1D.eq_factorableIVPSolution {a b : ℝ} (hab : a
   have hGdc : Continuous (deriv G) := hGd1.continuous
   have hψint : ∫ y in (x - a * t)..(x - b * t), ψ y
       = -a * (F (x - b * t) - F (x - a * t)) - b * (G (x - b * t) - G (x - a * t)) := by
-    have hψeq : ψ = fun s => -a * deriv F s - b * deriv G s :=
-      funext fun s => (hvel s).symm
+    have hψeq : ψ = fun s ↦ -a * deriv F s - b * deriv G s :=
+      funext fun s ↦ (hvel s).symm
     have hsub : ∫ y in (x - a * t)..(x - b * t),
-          ((fun s => -a * deriv F s) y - (fun s => b * deriv G s) y)
+          ((fun s ↦ -a * deriv F s) y - (fun s ↦ b * deriv G s) y)
         = (∫ y in (x - a * t)..(x - b * t), -a * deriv F y)
           - ∫ y in (x - a * t)..(x - b * t), b * deriv G y :=
       intervalIntegral.integral_sub
@@ -492,7 +492,7 @@ theorem IsFactorableWaveSolution1D.eq_factorableIVPSolution {a b : ℝ} (hab : a
     rw [hψeq]
     rw [show (∫ y in (x - a * t)..(x - b * t), -a * deriv F y - b * deriv G y)
         = ∫ y in (x - a * t)..(x - b * t),
-            ((fun s => -a * deriv F s) y - (fun s => b * deriv G s) y) from rfl,
+            ((fun s ↦ -a * deriv F s) y - (fun s ↦ b * deriv G s) y) from rfl,
       hsub, intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
       integral_deriv_eq_sub_of_contDiff' hF, integral_deriv_eq_sub_of_contDiff' hG]
   -- assemble

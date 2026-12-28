@@ -34,15 +34,15 @@ Euler for the fluid variables of `w` is the classical system for the perturbatio
 theorem isEulerAt_iff_hasDerivAt_path (hκ : 0 < κ) (hγ : 1 < γ) (σc : ℝ) (uc : Fin n → ℝ)
     (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} {w : ℝ → 𝐇ᵣ[n, n + 1] s}
     (hp : ∀ t ∈ Icc 0 T, ∀ x, 0 < σc + pathState hs w t x 0) {t : ℝ} (ht : t ∈ Ioo 0 T)
-    (x : Sp n) (hdt : DifferentiableAt ℝ (fun τ => pathState hs w τ x) t) :
+    (x : Sp n) (hdt : DifferentiableAt ℝ (fun τ ↦ pathState hs w τ x) t) :
     IsEulerAt κ γ (density κ γ σc (pathState hs w)) (velocity uc (pathState hs w)) t x ↔
-      HasDerivAt (fun τ => pathState hs w τ x)
+      HasDerivAt (fun τ ↦ pathState hs w τ x)
         (-classicalOp (eulerCoeff γ σc uc) (pathState hs w t) x) t := by
   refine isEulerAt_iff_hasDerivAt hκ hγ σc uc ?_ ?_ hdt
     ((contDiff_pointwise hs _).differentiable one_ne_zero x)
   · filter_upwards [Ioo_mem_nhds ht.1 ht.2] with τ hτ
     exact hp τ (Ioo_subset_Icc_self hτ) x
-  · exact Eventually.of_forall fun y => hp t (Ioo_subset_Icc_self ht) y
+  · exact Eventually.of_forall fun y ↦ hp t (Ioo_subset_Icc_self ht) y
 
 /-- **Maximal solution and blowup alternative for isentropic Euler.** -/
 theorem isentropicEuler_maximal (hκ : 0 < κ) (hγ : 1 < γ) (σc : ℝ) (uc : Fin n → ℝ)
@@ -54,21 +54,21 @@ theorem isentropicEuler_maximal (hκ : 0 < κ) (hγ : 1 < γ) (σc : ℝ) (uc : 
           IsSolutionOn (eulerCoeff γ σc uc) hs T w ∧ ContinuousOn w (Icc 0 T)) ∧
         (Tmax ≠ ⊤ → ∀ t : ℝ, 0 ≤ t → ENNReal.ofReal t < Tmax →
           c / (Tmax.toReal - t) - 1 ≤ ‖w t‖) ∧
-        (Tmax ≠ ⊤ → Tendsto (fun t => ‖w t‖) (𝓝[<] Tmax.toReal) atTop) ∧
+        (Tmax ≠ ⊤ → Tendsto (fun t ↦ ‖w t‖) (𝓝[<] Tmax.toReal) atTop) ∧
         (∀ T : ℝ, ENNReal.ofReal T < Tmax → (∀ t ∈ Icc 0 T, ∀ x, 0 < σc + pathState hs w t x 0) →
-          ∀ t ∈ Ioo 0 T, ∀ x, DifferentiableAt ℝ (fun τ => pathState hs w τ x) t ∧
+          ∀ t ∈ Ioo 0 T, ∀ x, DifferentiableAt ℝ (fun τ ↦ pathState hs w τ x) t ∧
             IsEulerAt κ γ (density κ γ σc (pathState hs w)) (velocity uc (pathState hs w)) t x) ∧
         ∀ (T : ℝ) (w' : ℝ → 𝐇ᵣ[n, n + 1] s), 0 ≤ T → w' 0 = U₀ →
           AEStronglyMeasurable w' (volume.restrict (Ioc 0 T)) →
           (∃ R, ∀ t ∈ Icc 0 T, ‖w' t‖ ≤ R) →
           (∀ t ∈ Icc 0 T, ∀ x, 0 < σc + pathState hs w' t x 0) →
-          (∀ x, ContinuousOn (fun t => pathState hs w' t x) (Icc 0 T)) →
-          (∀ t ∈ Ioo 0 T, ∀ x, DifferentiableAt ℝ (fun τ => pathState hs w' τ x) t) →
+          (∀ x, ContinuousOn (fun t ↦ pathState hs w' t x) (Icc 0 T)) →
+          (∀ t ∈ Ioo 0 T, ∀ x, DifferentiableAt ℝ (fun τ ↦ pathState hs w' τ x) t) →
           (∀ t ∈ Ioo 0 T, ∀ x,
             IsEulerAt κ γ (density κ γ σc (pathState hs w')) (velocity uc (pathState hs w')) t x) →
           ENNReal.ofReal T < Tmax ∧ ∀ t ∈ Icc 0 T, w' t = w t := by
   obtain ⟨c, hc, hmax⟩ := quasilinear_maximal (eulerCoeff γ σc uc) hn n.succ_pos hs
-  refine ⟨c, hc, fun U₀ => ?_⟩
+  refine ⟨c, hc, fun U₀ ↦ ?_⟩
   obtain ⟨Tmax, w, hw0, hlife, hsol, huniq, hblow, htend⟩ := hmax U₀
   refine ⟨Tmax, w, hw0, hlife, hsol, hblow, htend, ?_, ?_⟩
   · intro T hT hp t ht x
@@ -79,7 +79,7 @@ theorem isentropicEuler_maximal (hκ : 0 < κ) (hγ : 1 < γ) (σc : ℝ) (uc : 
       (isEulerAt_iff_hasDerivAt_path hκ hγ σc uc hs hp ht x hd.differentiableAt).2 hd⟩
   · intro T w' hT hw'0 hmeas hR hp hcont hdt heul
     have hcl : IsClassicalSolution (eulerCoeff γ σc uc) T (pathState hs w') :=
-      ⟨hcont, fun t ht x => ⟨(contDiff_pointwise hs _).differentiable one_ne_zero x,
+      ⟨hcont, fun t ht x ↦ ⟨(contDiff_pointwise hs _).differentiable one_ne_zero x,
         (isEulerAt_iff_hasDerivAt_path hκ hγ σc uc hs hp ht x (hdt t ht x)).1 (heul t ht x)⟩⟩
     exact huniq T w' hT (isSolutionOn_of_classical hs hmeas hR hcl) hw'0
 

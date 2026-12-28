@@ -86,13 +86,13 @@ theorem HasAprioriEstimate.of_energy_inequality {E' M₀ : X → ℝ} {e' d n M 
     (hM₀ : ∀ x, c₁ * E' x ≤ M₀ x ∧ M₀ x ≤ c₂ * E' x)
     (hω : Monotone ω) (hωδ : ω (c₂ * δ) ≤ θ) (hn : ∀ v, n v ≤ ω (M v) * d v)
     (hineq : ∀ ⦃b : ℝ⦄ ⦃x : X⦄ ⦃u : ℝ → Y⦄ ⦃y : X⦄, 0 < b → x ∈ I → P 0 b x u y →
-      IntegrableOn (fun t => d (u t)) (Ioo 0 b) ∧ IntegrableOn (fun t => n (u t)) (Ioo 0 b) ∧
+      IntegrableOn (fun t ↦ d (u t)) (Ioo 0 b) ∧ IntegrableOn (fun t ↦ n (u t)) (Ioo 0 b) ∧
       (∀ᵐ t ∂volume.restrict (Ioo 0 b),
         M (u t) + ∫ τ in (0 : ℝ)..t, d (u τ) ≤ M₀ x + ∫ τ in (0 : ℝ)..t, n (u τ)) ∧
       M₀ y + ∫ τ in (0 : ℝ)..b, d (u τ) ≤ M₀ x + ∫ τ in (0 : ℝ)..b, n (u τ)) :
-    HasAprioriEstimate (fun x => ENNReal.ofReal (E' x)) (fun v => ENNReal.ofReal (e' v))
-      (fun v => ENNReal.ofReal (d v)) P I ⊤ (ENNReal.ofReal δ) ⊤ (c₂ / c₁).toNNReal
-      (c₂ / (1 - θ)).toNNReal fun _ => 1 := by
+    HasAprioriEstimate (fun x ↦ ENNReal.ofReal (E' x)) (fun v ↦ ENNReal.ofReal (e' v))
+      (fun v ↦ ENNReal.ofReal (d v)) P I ⊤ (ENNReal.ofReal δ) ⊤ (c₂ / c₁).toNNReal
+      (c₂ / (1 - θ)).toNNReal fun _ ↦ 1 := by
   intro b x u y hb hx _ hP hB
   obtain ⟨hdi, hni, hae, hend⟩ := hineq hb hx hP
   have hθ' : 0 < 1 - θ := sub_pos.2 hθ
@@ -111,7 +111,7 @@ theorem HasAprioriEstimate.of_energy_inequality {E' M₀ : X → ℝ} {e' d n M 
     add_mul_integral_le_of_le_add_integral ht.1 (hII ht _ hdi) (hII ht _ hni)
       (ae_restrict_of_ae_restrict_of_subset (Ioo_subset_Ioo_right ht.2) hsmall) h
   have hpos {t : ℝ} (ht : 0 ≤ t) : 0 ≤ ∫ τ in (0 : ℝ)..t, d (u τ) :=
-    intervalIntegral.integral_nonneg ht fun τ _ => hd _
+    intervalIntegral.integral_nonneg ht fun τ _ ↦ hd _
   have hC₁ : (((c₂ / c₁).toNNReal : ℝ≥0) : ℝ≥0∞) * ENNReal.ofReal (E' x) =
       ENNReal.ofReal (c₂ / c₁ * E' x) :=
     (ENNReal.ofReal_mul (div_nonneg hc₂ hc₁.le)).symm
@@ -136,7 +136,7 @@ theorem HasAprioriEstimate.of_energy_inequality {E' M₀ : X → ℝ} {e' d n M 
     have hy : 0 ≤ M₀ y := (mul_nonneg hc₁.le (hE' y)).trans (hM₀ y).1
     have hlin : ENNReal.ofReal (∫ t in Ioo 0 b, d (u t)) =
         ∫⁻ t in Ioo 0 b, ENNReal.ofReal (d (u t)) :=
-      ofReal_integral_eq_lintegral_ofReal hdi (ae_of_all _ fun t => hd _)
+      ofReal_integral_eq_lintegral_ofReal hdi (ae_of_all _ fun t ↦ hd _)
     have hint : ∫ t in Ioo 0 b, d (u t) = ∫ τ in (0 : ℝ)..b, d (u τ) := by
       rw [intervalIntegral.integral_of_le hb.le, integral_Ioc_eq_integral_Ioo]
     rw [← hlin, hint]

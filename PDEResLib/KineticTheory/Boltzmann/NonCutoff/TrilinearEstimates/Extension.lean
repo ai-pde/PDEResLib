@@ -40,19 +40,19 @@ private theorem exists_weakCollision_schwartz_trilinear
   have hΦ : Measurable Φ := continuous_abs.measurable.pow_const _
   have hp (r : ℝ) (hr : 0 ≤ r) : Φ r = r ^ γ := by simp only [Φ, abs_of_nonneg hr]
   obtain ⟨L, hL⟩ := exists_signedWeakCollision_schwartz_trilinear
-    (h.hasFiniteMomentumTransfer (by decide) hs) hΦ (fun g H =>
+    (h.hasFiniteMomentumTransfer (by decide) hs) hΦ (fun g H ↦
       h.integrable_schwartz_remainderWeight_rpow (by decide) hs₀ hs hγ hΦ hp g H)
   let A : S →ₗ[ℝ] S →ₗ[ℝ] S →ₗ[ℝ] ℂ :=
-    LinearMap.mk₂ ℝ (fun g H => (L g H).comp (cS).toLinearMap)
-      (fun g₁ g₂ H => by ext f; simp)
-      (fun r g H => by ext f; simp)
-      (fun g H₁ H₂ => by ext f; simp)
-      (fun r g H => by ext f; simp)
-  refine ⟨A, fun g H T => ?_⟩
+    LinearMap.mk₂ ℝ (fun g H ↦ (L g H).comp (cS).toLinearMap)
+      (fun g₁ g₂ H ↦ by ext f; simp)
+      (fun r g H ↦ by ext f; simp)
+      (fun g H₁ H₂ ↦ by ext f; simp)
+      (fun r g H ↦ by ext f; simp)
+  refine ⟨A, fun g H T ↦ ?_⟩
   change L g H (cS T) = weakCollision K g H (cS T)
   rw [hL, weakCollision_eq_signedWeakCollision]
   unfold signedWeakCollision
-  refine integral_congr_ae (ae_of_all _ fun v => integral_congr_ae (ae_of_all _ fun vs => ?_))
+  refine integral_congr_ae (ae_of_all _ fun v ↦ integral_congr_ae (ae_of_all _ fun vs ↦ ?_))
   dsimp only
   rw [hp _ (norm_nonneg _), hkin _ (norm_nonneg _)]
 
@@ -60,9 +60,9 @@ private theorem exists_weakCollision_schwartz_trilinear
 private theorem imag_cS (g : S) (v : Vel 3) : (cS g v).im = 0 := by
   simp [SchwartzMap.postcompCLM_apply]
 
-/-- The $L^{p}$ seminorm of `fun v => bracket v ^ w * g v` for `volume` is finite. -/
+/-- The $L^{p}$ seminorm of `fun v ↦ bracket v ^ w * g v` for `volume` is finite. -/
 private theorem eLpNorm_weighted_schwartz_ne_top (w : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] (g : S) :
-    eLpNorm (fun v => bracket v ^ w * g v) p volume ≠ ⊤ :=
+    eLpNorm (fun v ↦ bracket v ^ w * g v) p volume ≠ ⊤ :=
   (MemLp.ae_eq (coeFn_weightedSchwartzToLp w p g)
     (Lp.memLp (weightedSchwartzToLp w p g))).eLpNorm_ne_top
 
@@ -116,7 +116,7 @@ theorem HasAngularTailBound.exists_weakCollision_weighted_extension
     (WeightedBesselPotentialSpace.denseRange_ofRealSchwartzₗ b w₂)
     ENNReal.toReal_nonneg hnorm
   obtain ⟨Q, hQ, he⟩ := hobt
-  exact ⟨B.toReal, ENNReal.toReal_nonneg, Q, hQ, fun g h f => (he g h f).trans (hA g h f)⟩
+  exact ⟨B.toReal, ENNReal.toReal_nonneg, Q, hQ, fun g h f ↦ (he g h f).trans (hA g h f)⟩
 
 /-- He (1.27) for Maxwell molecules on the full weighted spaces. The first input is
 represented by its weighted L¹ class and the Sobolev orders can be arbitrary real numbers. -/
@@ -156,7 +156,7 @@ theorem HasAngularTailBound.exists_weakCollision_maxwell_extension
     (WeightedBesselPotentialSpace.denseRange_ofRealSchwartzₗ b w₂)
     ENNReal.toReal_nonneg hnorm
   obtain ⟨Q, hQ, he⟩ := hobt
-  exact ⟨B.toReal, ENNReal.toReal_nonneg, Q, hQ, fun g h f => (he g h f).trans (hA g h f)⟩
+  exact ⟨B.toReal, ENNReal.toReal_nonneg, Q, hQ, fun g h f ↦ (he g h f).trans (hA g h f)⟩
 
 /-- The zero-weight case of AMUXY (2011), Proposition 2.9, on the full Sobolev
 spaces. The second input has order `s + m` all the way down to `m = s - 1`. -/
@@ -191,11 +191,11 @@ theorem HasAngularTailBound.exists_weakCollision_soft_unweighted_extension
     have hh := hbound (cS g) (cS H) (cS T) (imag_cS g) (imag_cS H) (imag_cS T)
     simp only [SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply, Complex.ofReal_re] at hh
     have he (p : ℝ≥0∞) :
-        eLpNorm (cS g) p volume = eLpNorm (fun v => bracket v ^ (0 : ℝ) * g v) p volume := by
-      have hcont : Continuous (fun v => bracket v ^ (0 : ℝ) * g v) :=
+        eLpNorm (cS g) p volume = eLpNorm (fun v ↦ bracket v ^ (0 : ℝ) * g v) p volume := by
+      have hcont : Continuous (fun v ↦ bracket v ^ (0 : ℝ) * g v) :=
         (continuous_bracket_rpow 0).mul g.continuous
       refine eLpNorm_congr_norm_ae (cS g).continuous.aestronglyMeasurable
-        hcont.aestronglyMeasurable (ae_of_all volume fun v => ?_)
+        hcont.aestronglyMeasurable (ae_of_all volume fun v ↦ ?_)
       change ‖cS g v‖ = ‖bracket v ^ (0 : ℝ) * g v‖
       rw [SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply, Complex.norm_real,
         Real.rpow_zero, one_mul]
@@ -215,7 +215,7 @@ theorem HasAngularTailBound.exists_weakCollision_soft_unweighted_extension
     (WeightedBesselPotentialSpace.denseRange_ofRealSchwartzₗ (s - m) 0)
     ENNReal.toReal_nonneg hnorm
   obtain ⟨Q, hQ, he⟩ := hobt
-  exact ⟨B.toReal, ENNReal.toReal_nonneg, Q, hQ, fun g H T => (he g H T).trans (hA g H T)⟩
+  exact ⟨B.toReal, ENNReal.toReal_nonneg, Q, hQ, fun g H T ↦ (he g H T).trans (hA g H T)⟩
 
 /-- Weighted soft-potential collision operator on the full real Sobolev spaces.
 The bound uses the exact orders `s + m` and `s - m` at both endpoints. -/
@@ -263,6 +263,6 @@ theorem HasAngularTailBound.exists_weakCollision_soft_weighted_extension
     (WeightedBesselPotentialSpace.denseRange_ofRealSchwartzₗ (s - m) (-ℓ))
     ENNReal.toReal_nonneg hnorm
   obtain ⟨Q, hQ, he⟩ := hobt
-  exact ⟨B.toReal, ENNReal.toReal_nonneg, Q, hQ, fun g H T => (he g H T).trans (hA g H T)⟩
+  exact ⟨B.toReal, ENNReal.toReal_nonneg, Q, hQ, fun g H T ↦ (he g H T).trans (hA g H T)⟩
 
 end KineticTheory.Boltzmann.NonCutoff

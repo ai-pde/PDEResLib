@@ -43,12 +43,12 @@ def Sn (B' : Background) (Wt : SpatialWeight) (s : ℝ) (n : ℕ) (f : PhaseFn) 
 theorem le_Sn (B' : Background) (Wt : SpatialWeight) (s : ℝ) {n : ℕ} (f : PhaseFn) (X : Vel 3)
     {p : MI × MI} (hp : p ∈ miPairs n) :
     ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 f X V ^ 2) ≤ Sn B' Wt s n f X :=
-  Finset.single_le_sum (f := fun p : MI × MI =>
-    ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 f X V ^ 2)) (fun _ _ => zero_le) hp
+  Finset.single_le_sum (f := fun p : MI × MI ↦
+    ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 f X V ^ 2)) (fun _ _ ↦ zero_le) hp
 
 theorem Sn_mono (B' : Background) (Wt : SpatialWeight) (s : ℝ) {m n : ℕ} (h : m ≤ n)
     (f : PhaseFn) (X : Vel 3) : Sn B' Wt s m f X ≤ Sn B' Wt s n f X :=
-  Finset.sum_le_sum_of_subset_of_nonneg (miPairs_mono h) fun _ _ _ => zero_le
+  Finset.sum_le_sum_of_subset_of_nonneg (miPairs_mono h) fun _ _ _ ↦ zero_le
 
 /-- **The expansion of `D_{α,β} P_M f`**: pointwise in `X`, `D_{α,β} P_M f(X, ·) =
 Σₜ cₜ D_{bₜ}Φ_{iₜ}(X, ·)` with `bₜ ∈ miPairs (|α| + |β|)` and `cₜ² ≲ S_{|α|+|β|} f(X)`,
@@ -63,8 +63,8 @@ theorem Dab_projMacro_repr (B : Background) (Wt : SpatialWeight) (α β : MI) :
   set n := α.abs + β.abs with hn_def
   obtain ⟨K, hK0, hK⟩ := basis_Dab_L2 B Wt n
   set N := (partsNR (lX α)).length
-  refine ⟨2 * K + 2 * (4 ^ n * K), N, Sum.elim (fun _ => ((0 : MI), β))
-    (fun q => (cnt (partsNR (lX α))[q.2.1].2, β)), by positivity, ?_, ?_⟩
+  refine ⟨2 * K + 2 * (4 ^ n * K), N, Sum.elim (fun _ ↦ ((0 : MI), β))
+    (fun q ↦ (cnt (partsNR (lX α))[q.2.1].2, β)), by positivity, ?_, ?_⟩
   · rintro (i | q)
     · exact mem_miPairs.2 (by simp [miabs_zero, n])
     · have hc := cnt_le_of_parts (List.getElem_mem q.2.2)
@@ -76,29 +76,29 @@ theorem Dab_projMacro_repr (B : Background) (Wt : SpatialWeight) (α β : MI) :
   have hfS : Sm f := hf.1
   set S := Sn B' Wt s n f X
   have hS1 : ∀ a : MI, a.abs ≤ n → ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s a 0 f X V ^ 2) ≤ S :=
-    fun a ha => le_Sn B' Wt s f X (p := (a, 0)) (mem_miPairs.2 (by simp [miabs_zero]; exact ha))
+    fun a ha ↦ le_Sn B' Wt s f X (p := (a, 0)) (mem_miPairs.2 (by simp [miabs_zero]; exact ha))
   have hS2 : ∀ m ≤ n, ∑ p ∈ miPairs m,
-      ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 f X V ^ 2) ≤ S := fun m hm =>
+      ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 f X V ^ 2) ≤ S := fun m hm ↦
     Sn_mono B' Wt s hm f X
   have hKi : ∀ i : Fin 5, ∀ p ∈ miPairs n,
       ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 (B'.basis i s) X V ^ 2) ≤ ENNReal.ofReal K :=
-    fun i p hp => hK B' hB' s hs X i p hp
+    fun i p hp ↦ hK B' hB' s hs X i p hp
   have hΦL2 : ∀ i : Fin 5, ∫⁻ V, ENNReal.ofReal (B'.basis i s X V ^ 2) ≤ ENNReal.ofReal K := by
     intro i
     have h := hKi i (0, 0) (mem_miPairs.2 (by simp [miabs_zero]))
     simp only [Dab_zero] at h
     exact h
   have hlα : (lX α).length ≤ n := by rw [length_lX]; omega
-  set r : Fin 5 → ℝ := fun i => ∫ W, ∑ j : Fin N,
+  set r : Fin 5 → ℝ := fun i ↦ ∫ W, ∑ j : Fin N,
       B'.Dab Wt s (cnt (partsNR (lX α))[j.1].1) 0 f X W *
         B'.Dab Wt s (cnt (partsNR (lX α))[j.1].2) 0 (B'.basis i s) X W with hr
-  set c2 : Fin 5 × Fin N → ℝ := fun q =>
+  set c2 : Fin 5 × Fin N → ℝ := fun q ↦
       (∫ W, B'.Dab Wt s (cnt (partsNR (lX α))[q.2.1].1) 0 f X W * B'.basis q.1 s X W) +
         ∫ W, ∑ j : Fin (partsNR (partsNR (lX α))[q.2.1].1).length,
           B'.Dab Wt s (cnt (partsNR (partsNR (lX α))[q.2.1].1)[j.1].1) 0 f X W *
             B'.Dab Wt s (cnt (partsNR (partsNR (lX α))[q.2.1].1)[j.1].2) 0
               (B'.basis q.1 s) X W with hc2
-  set a1 : Fin 5 → ℝ := fun i => ∫ W, B'.Dab Wt s α 0 f X W * B'.basis i s X W with ha1
+  set a1 : Fin 5 → ℝ := fun i ↦ ∫ W, B'.Dab Wt s α 0 f X W * B'.basis i s X W with ha1
   -- a generic coefficient bound: first part plus lower-order part
   have hsplit : ∀ (x y : ℝ) (l : ℕ), l ≤ n →
       ENNReal.ofReal (x ^ 2) ≤ ENNReal.ofReal K * S →
@@ -117,7 +117,7 @@ theorem Dab_projMacro_repr (B : Background) (Wt : SpatialWeight) (α β : MI) :
             ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 2),
             ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 2), ENNReal.ofReal_ofNat]
           ring
-  refine ⟨Sum.elim (fun i => a1 i + r i) c2, ?_, ?_⟩
+  refine ⟨Sum.elim (fun i ↦ a1 i + r i) c2, ?_, ?_⟩
   · rintro (i | q)
     · refine hsplit _ _ (lX α).length hlα ?_ ?_
       · exact (coef_first_le B' Wt s α X hfS (sm_basis B' i s) (hΦL2 i)).trans
@@ -152,14 +152,14 @@ theorem sigma_Dab_projMacro_le (B : Background) (Q : CollisionOperator) (Wt : Sp
   obtain ⟨C, N, b, hC0, hb, hrep⟩ := Dab_projMacro_repr B Wt α β
   obtain ⟨Cψ, hCψ0, hCψ⟩ := sigma_Dab_basis_le B Q Wt (α.abs + β.abs)
   refine ⟨Fintype.card (Ix N) * (Fintype.card (Ix N) * (Cψ * C)), by positivity,
-    fun B' hB' s hs η f hf X => ?_⟩
+    fun B' hB' s hs η f hf X ↦ ?_⟩
   obtain ⟨c, hc, heq⟩ := hrep B' hB' s hs η f hf X
   set S := Sn B' Wt s (α.abs + β.abs) f X
   set Λ := ENNReal.ofReal (B'.Cs s X ^ (Q.γ + 3))
-  have e : B'.Dab Wt s α β (B'.projMacro s f) X = fun V =>
+  have e : B'.Dab Wt s α β (B'.projMacro s f) X = fun V ↦
       ∑ t, c t * B'.Dab Wt s (b t).1 (b t).2 (B'.basis (ix N t) s) X V := funext heq
   rw [e]
-  refine (sigma_sum_le B' Q s X c _ fun t =>
+  refine (sigma_sum_le B' Q s X c _ fun t ↦
     isSchwartzFn_Dab_basis B' Wt hs (ix N t) (b t).1 (b t).2 X).trans ?_
   calc (Fintype.card (Ix N) : ℝ≥0∞) * ∑ t, ENNReal.ofReal (c t ^ 2) *
         B'.sigmaNormSq Q s X (B'.Dab Wt s (b t).1 (b t).2 (B'.basis (ix N t) s) X)

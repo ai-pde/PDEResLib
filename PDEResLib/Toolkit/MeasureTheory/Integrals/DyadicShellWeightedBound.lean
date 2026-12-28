@@ -124,7 +124,7 @@ lemma tsum_coef_mul_pow {s : ℝ} (hs : 1 / 2 < s) {a : ℝ} (ha : 0 < a) :
   have h2s : 0 ≤ (2 : ℝ) ^ (2 * s) * a := mul_nonneg (Real.rpow_pos_of_pos two_pos _).le ha.le
   calc ∑' k : ℕ, ENNReal.ofReal (coef s k * (2 ^ k * a))
       = ∑' k : ℕ, ENNReal.ofReal (2 ^ (2 * s) * a) * (ENNReal.ofReal ((2 : ℝ) ^ (1 - 2 * s))) ^ k := by
-        refine tsum_congr fun k => ?_
+        refine tsum_congr fun k ↦ ?_
         rw [coef_mul_pow, ENNReal.ofReal_mul h2s, ENNReal.ofReal_pow hr0]
     _ = ENNReal.ofReal (2 ^ (2 * s) * a) * (1 - ENNReal.ofReal ((2 : ℝ) ^ (1 - 2 * s)))⁻¹ := by
         rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric]
@@ -146,17 +146,17 @@ theorem lintegral_weight_mul_le {F : E → ℝ≥0∞} (hF : AEMeasurable F μ) 
   have hs0 : 0 ≤ s := by linarith
   calc ∫⁻ y, ENNReal.ofReal ((1 + ‖y‖ / a) ^ (-(2 * s))) * F y ∂μ
       ≤ ∫⁻ y, ∑' k : ℕ, ENNReal.ofReal (coef s k) * (ball (0 : E) (2 ^ k * a)).indicator F y ∂μ :=
-        lintegral_mono fun y => weight_mul_le_tsum hs0 ha F y
+        lintegral_mono fun y ↦ weight_mul_le_tsum hs0 ha F y
     _ = ∑' k : ℕ, ∫⁻ y, ENNReal.ofReal (coef s k) * (ball (0 : E) (2 ^ k * a)).indicator F y ∂μ :=
-        lintegral_tsum fun k => aemeasurable_const.mul (hF.indicator measurableSet_ball)
+        lintegral_tsum fun k ↦ aemeasurable_const.mul (hF.indicator measurableSet_ball)
     _ = ∑' k : ℕ, ENNReal.ofReal (coef s k) * ∫⁻ y in ball (0 : E) (2 ^ k * a), F y ∂μ := by
-        refine tsum_congr fun k => ?_
+        refine tsum_congr fun k ↦ ?_
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_indicator measurableSet_ball]
     _ ≤ ∑' k : ℕ, ENNReal.ofReal (coef s k) * (A * ENNReal.ofReal (2 ^ k * a)) := by
-        refine ENNReal.tsum_le_tsum fun k => ?_
+        refine ENNReal.tsum_le_tsum fun k ↦ ?_
         exact mul_le_mul' le_rfl (hball _ (by positivity))
     _ = ∑' k : ℕ, A * ENNReal.ofReal (coef s k * (2 ^ k * a)) := by
-        refine tsum_congr fun k => ?_
+        refine tsum_congr fun k ↦ ?_
         rw [ENNReal.ofReal_mul (coef_nonneg s k)]; ring
     _ = ENNReal.ofReal (dyadicConst s * a) * A := by
         rw [ENNReal.tsum_mul_left, tsum_coef_mul_pow hs ha, mul_comm]
@@ -173,8 +173,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 theorem lintegral_comp_smul {H : E → ℝ≥0∞} (hH : AEMeasurable H μ) {a : ℝ} (ha : 0 < a) :
     ∫⁻ x, H (a • x) ∂μ = ENNReal.ofReal ((a ^ Module.finrank ℝ E)⁻¹) * ∫⁻ y, H y ∂μ := by
   have hmap := Measure.map_addHaar_smul μ ha.ne'
-  have hmeas : Measurable (fun x : E => a • x) := measurable_const_smul a
-  have hH' : AEMeasurable H (Measure.map (fun x : E => a • x) μ) := by
+  have hmeas : Measurable (fun x : E ↦ a • x) := measurable_const_smul a
+  have hH' : AEMeasurable H (Measure.map (fun x : E ↦ a • x) μ) := by
     rw [hmap]; exact hH.smul_measure _
   rw [← lintegral_map' hH' hmeas.aemeasurable, hmap, lintegral_smul_measure,
     abs_of_pos (by positivity), smul_eq_mul]
@@ -188,17 +188,17 @@ theorem lintegral_weight_mul_comp_smul_le {F : E → ℝ≥0∞} (hF : AEMeasura
     ∫⁻ x, ENNReal.ofReal ((1 + ‖x‖) ^ (-(2 * s))) * F (a • x) ∂μ ≤
       ENNReal.ofReal (dyadicConst s * (a / a ^ Module.finrank ℝ E)) * A := by
   have hW : ∀ x : E, ENNReal.ofReal ((1 + ‖x‖) ^ (-(2 * s))) * F (a • x) =
-      (fun y => ENNReal.ofReal ((1 + ‖y‖ / a) ^ (-(2 * s))) * F y) (a • x) := by
+      (fun y ↦ ENNReal.ofReal ((1 + ‖y‖ / a) ^ (-(2 * s))) * F y) (a • x) := by
     intro x
     simp only [norm_smul, Real.norm_eq_abs, abs_of_pos ha, mul_div_cancel_left₀ _ ha.ne']
-  have hmeasW : AEMeasurable (fun y => ENNReal.ofReal ((1 + ‖y‖ / a) ^ (-(2 * s))) * F y) μ := by
+  have hmeasW : AEMeasurable (fun y ↦ ENNReal.ofReal ((1 + ‖y‖ / a) ^ (-(2 * s))) * F y) μ := by
     refine AEMeasurable.mul ?_ hF
-    have hc : Continuous fun y : E => (1 + ‖y‖ / a) ^ (-(2 * s)) :=
-      (continuous_const.add (continuous_norm.div_const a)).rpow_const fun y =>
+    have hc : Continuous fun y : E ↦ (1 + ‖y‖ / a) ^ (-(2 * s)) :=
+      (continuous_const.add (continuous_norm.div_const a)).rpow_const fun y ↦
         Or.inl (show (1 : ℝ) + ‖y‖ / a ≠ 0 by positivity)
     exact (ENNReal.measurable_ofReal.comp hc.measurable).aemeasurable
   calc ∫⁻ x, ENNReal.ofReal ((1 + ‖x‖) ^ (-(2 * s))) * F (a • x) ∂μ
-      = ∫⁻ x, (fun y => ENNReal.ofReal ((1 + ‖y‖ / a) ^ (-(2 * s))) * F y) (a • x) ∂μ :=
+      = ∫⁻ x, (fun y ↦ ENNReal.ofReal ((1 + ‖y‖ / a) ^ (-(2 * s))) * F y) (a • x) ∂μ :=
         lintegral_congr hW
     _ = ENNReal.ofReal ((a ^ Module.finrank ℝ E)⁻¹) *
           ∫⁻ y, ENNReal.ofReal ((1 + ‖y‖ / a) ^ (-(2 * s))) * F y ∂μ :=

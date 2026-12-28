@@ -67,21 +67,21 @@ theorem stronglyMeasurable_lift (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T R :
     StronglyMeasurable (Kato.lift (l2emb hs) hT g) := by
   have h0 : (0 : ℝ) ≤ s := by linarith [one_le_of_half_card_add_one_lt hs]
   -- `P_N x ∈ Hˢ_σ` for `x ∈ Hˢ_σ`
-  have hmem : ∀ N (x : Solenoidal d s), projSmooth N h0 (l2emb hs x) ∈ solenoidal d s := fun N x =>
+  have hmem : ∀ N (x : Solenoidal d s), projSmooth N h0 (l2emb hs x) ∈ solenoidal d s := fun N x ↦
       by
     obtain ⟨hr, hd⟩ := x.2
-    refine ⟨fun i k => ?_, fun k => ?_⟩
+    refine ⟨fun i k ↦ ?_, fun k ↦ ?_⟩
     · have := (IsReal.proj N hr) i k
       simpa only [l2emb_apply, coeff_projSmooth, coeff_inclusion, coeff_proj] using this
     · have := (IsDivFree.proj N hd) k
       simpa only [l2emb_apply, coeff_projSmooth, coeff_inclusion, coeff_proj] using this
-  refine Kato.stronglyMeasurable_lift _ hT (fun t => image_subset_range _ _ (hg t))
-    (fun N y => (solenoidal d s).orthogonalProjectionOnto (projSmooth N h0 y))
-    (fun N => (solenoidal d s).orthogonalProjectionOnto.continuous.comp
+  refine Kato.stronglyMeasurable_lift _ hT (fun t ↦ image_subset_range _ _ (hg t))
+    (fun N y ↦ (solenoidal d s).orthogonalProjectionOnto (projSmooth N h0 y))
+    (fun N ↦ (solenoidal d s).orthogonalProjectionOnto.continuous.comp
         (projSmooth N h0).continuous)
-    fun x => ?_
+    fun x ↦ ?_
   have hP : ∀ N, (solenoidal d s).orthogonalProjectionOnto (projSmooth N h0 (l2emb hs x))
-      = ⟨_, hmem N x⟩ := fun N =>
+      = ⟨_, hmem N x⟩ := fun N ↦
     Submodule.orthogonalProjectionOnto_mem_subspace_eq_self (K := solenoidal d s) ⟨_, hmem N x⟩
   simp only [hP]
   refine tendsto_subtype_rng.2 ?_
@@ -113,7 +113,7 @@ theorem dist_le_of_ae_sq_le {E : Type*} [NormedAddCommGroup E] {T K : ℝ} (hT :
     rw [dist_eq_norm, ← h1, ← h2]
     refine Real.le_sqrt_of_sq_le (ht.trans (mul_le_mul_of_nonneg_left ?_ hK))
     have hb := intervalIntegral.norm_integral_le_of_norm_le_const_ae (a := 0) (b := t)
-      (C := D * W) (f := fun τ =>
+      (C := D * W) (f := fun τ ↦
         ‖g₁ (projIcc 0 T hT.le τ) - g₂ (projIcc 0 T hT.le τ)‖ * ‖w₁ τ - w₂ τ‖) (by
         filter_upwards [hint] with τ hτ hτt
         rw [uIoc_of_le htm.1.le] at hτt

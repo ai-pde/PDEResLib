@@ -80,7 +80,7 @@ theorem scaledPowerCommutatorRate_le_rpow_of_lt_one {b r : ℝ} (hrb : r ≤ b) 
     rw [← Real.sqrt_one]
     apply Real.sqrt_le_sqrt
     linarith [inv_nonneg.mpr hδ.le]
-  refine ⟨C, (zero_le_one : (0 : ℝ) ≤ 1).trans hC, fun {N} hN => ?_⟩
+  refine ⟨C, (zero_le_one : (0 : ℝ) ≤ 1).trans hC, fun {N} hN ↦ ?_⟩
   have hN₀ : 0 < N := zero_lt_one.trans_le hN
   rcases lt_trichotomy b 1 with hb | rfl | hb
   · rw [if_pos hb]
@@ -107,13 +107,13 @@ theorem eLpNorm_scaledKernel_convolution_ball_norm_rpow_le
     {φ : V → ℂ} (hφ : Measurable φ) (hM : ∀ v, ‖φ v‖ ≤ M) :
     let K : 𝓢(V, ℂ) := FourierSchwartz.scaledKernel m hN
     let K₀ : 𝓢(V, ℂ) := 𝓕⁻ m
-    eLpNorm ((fun v => ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
-      (ball (0 : V) N⁻¹).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) 2 volume ≤
+    eLpNorm ((fun v ↦ ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
+      (ball (0 : V) N⁻¹).indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) 2 volume ≤
       ENNReal.ofReal (N ^ (-a - γ - d / 2)) *
-        (eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 2 volume * (ENNReal.ofReal M *
+        (eLpNorm (fun v ↦ ‖v‖ ^ a * ‖K₀ v‖) 2 volume * (ENNReal.ofReal M *
           (ENNReal.ofReal (d / (d + γ)) * volume (ball (0 : V) 1)))) := by
   dsimp only
-  have hk : Measurable (fun v => ‖v‖ ^ a *
+  have hk : Measurable (fun v ↦ ‖v‖ ^ a *
       ‖(FourierSchwartz.scaledKernel m hN : 𝓢(V, ℂ)) v‖) :=
     (measurable_norm.pow_const a).mul (SchwartzMap.continuous _).norm.measurable
   refine (PDEResLib.eLpNorm_convolution_indicator_ball_norm_rpow_mul_le
@@ -140,15 +140,15 @@ theorem eLpNorm_scaledKernel_convolution_ball_norm_rpow_le_top
     {φ : V → ℂ} (hφ : Measurable φ) (hM : ∀ v, ‖φ v‖ ≤ M) :
     let K : 𝓢(V, ℂ) := FourierSchwartz.scaledKernel m hN
     let K₀ : 𝓢(V, ℂ) := 𝓕⁻ m
-    eLpNorm ((fun v => ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
-      (ball (0 : V) N⁻¹).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) ∞ volume ≤
+    eLpNorm ((fun v ↦ ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
+      (ball (0 : V) N⁻¹).indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) ∞ volume ≤
       ENNReal.ofReal (N ^ (-a - γ)) *
-        (eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) ∞ volume * (ENNReal.ofReal M *
+        (eLpNorm (fun v ↦ ‖v‖ ^ a * ‖K₀ v‖) ∞ volume * (ENNReal.ofReal M *
           (ENNReal.ofReal (d / (d + γ)) * volume (ball (0 : V) 1)))) := by
   dsimp only
   let K := FourierSchwartz.scaledKernel m hN
-  let k : V → ℝ := fun v => ‖v‖ ^ a * ‖K v‖
-  let f := (ball (0 : V) N⁻¹).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)
+  let k : V → ℝ := fun v ↦ ‖v‖ ^ a * ‖K v‖
+  let f := (ball (0 : V) N⁻¹).indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)
   have hk : AEStronglyMeasurable k volume :=
     ((measurable_norm.pow_const a).mul K.continuous.norm.measurable).aestronglyMeasurable
   have hf : AEStronglyMeasurable f volume :=
@@ -157,7 +157,7 @@ theorem eLpNorm_scaledKernel_convolution_ball_norm_rpow_le_top
   have h := PDEResLib.eLpNorm_convolution_indicator_ball_norm_rpow_mul_le_top
     hγ (inv_pos.mpr hN) hk hφ hM
   refine h.trans ?_
-  rw [show k = (fun v => ‖v‖ ^ a * ‖FourierSchwartz.scaledKernel m hN v‖) from rfl,
+  rw [show k = (fun v ↦ ‖v‖ ^ a * ‖FourierSchwartz.scaledKernel m hN v‖) from rfl,
     FourierSchwartz.eLpNorm_norm_rpow_mul_norm_scaledKernel]
   have hexp : (d : ℝ) * (1 - (1 / (∞ : ℝ≥0∞)).toReal) - a = d - a := by simp
   have hrad : (d : ℝ) * (N⁻¹) ^ (d + γ) / (d + γ) =
@@ -179,14 +179,14 @@ theorem eLpNorm_scaledKernel_convolution_annulus_norm_rpow_le
     let K : 𝓢(V, ℂ) := FourierSchwartz.scaledKernel m hN
     let K₀ : 𝓢(V, ℂ) := 𝓕⁻ m
     let q : ℝ := d + γ * 2
-    eLpNorm ((fun v => ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
-      (norm ⁻¹' Ioc N⁻¹ R).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) 2 volume ≤
-      ENNReal.ofReal (N ^ (-a)) * eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 1 volume *
+    eLpNorm ((fun v ↦ ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
+      (norm ⁻¹' Ioc N⁻¹ R).indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) 2 volume ≤
+      ENNReal.ofReal (N ^ (-a)) * eLpNorm (fun v ↦ ‖v‖ ^ a * ‖K₀ v‖) 1 volume *
         ((ENNReal.ofReal M ^ (2 : ℝ) * (d * volume (ball (0 : V) 1) *
           ENNReal.ofReal (if q = 0 then Real.log (R / N⁻¹)
             else (R ^ q - (N⁻¹) ^ q) / q))) ^ (1 / 2 : ℝ)) := by
   dsimp only
-  have hk : Measurable (fun v => ‖v‖ ^ a *
+  have hk : Measurable (fun v ↦ ‖v‖ ^ a *
       ‖(FourierSchwartz.scaledKernel m hN : 𝓢(V, ℂ)) v‖) :=
     (measurable_norm.pow_const a).mul (SchwartzMap.continuous _).norm.measurable
   have h := PDEResLib.eLpNorm_convolution_indicator_annulus_norm_rpow_mul_le (γ := γ)
@@ -201,13 +201,13 @@ theorem exists_eLpNorm_scaledKernel_convolution_annulus_norm_rpow_le
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ (N : ℝ) (hN : 1 ≤ N),
       let K : 𝓢(V, ℂ) := FourierSchwartz.scaledKernel m (zero_lt_one.trans_le hN)
       let b : ℝ := a + γ + d / 2
-      eLpNorm ((fun v => ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
-        (norm ⁻¹' Ioc N⁻¹ R).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) 2 volume ≤
+      eLpNorm ((fun v ↦ ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
+        (norm ⁻¹' Ioc N⁻¹ R).indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) 2 volume ≤
           C * ENNReal.ofReal (if (b : ℝ) < 1 then (N : ℝ) ^ (-(b : ℝ))
             else if (b : ℝ) = 1 then (N : ℝ)⁻¹ * Real.sqrt (1 + Real.log N) else (N : ℝ)⁻¹) := by
   let q : ℝ := d + γ * 2
   let K₀ : 𝓢(V, ℂ) := 𝓕⁻ m
-  let S := eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 1 volume
+  let S := eLpNorm (fun v ↦ ‖v‖ ^ a * ‖K₀ v‖) 1 volume
   let T := (ENNReal.ofReal M ^ (2 : ℝ) * (d * volume (ball (0 : V) 1))) ^ (1 / 2 : ℝ)
   obtain ⟨C, hC₀, hC⟩ := PDEResLib.rpow_mul_sqrt_annulus_rpow_factor_le_of_one_le (q := q) ha hR
   have hS : S ≠ ⊤ :=
@@ -218,7 +218,7 @@ theorem exists_eLpNorm_scaledKernel_convolution_annulus_norm_rpow_le
       (ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (by norm_num) ENNReal.ofReal_ne_top)
         (ENNReal.mul_ne_top (ENNReal.natCast_ne_top _) measure_ball_lt_top.ne))
   refine ⟨S * T * ENNReal.ofReal C,
-    ENNReal.mul_ne_top (ENNReal.mul_ne_top hS hT) ENNReal.ofReal_ne_top, fun N hN => ?_⟩
+    ENNReal.mul_ne_top (ENNReal.mul_ne_top hS hT) ENNReal.ofReal_ne_top, fun N hN ↦ ?_⟩
   let F := if q = 0 then Real.log (R / N⁻¹) else (R ^ q - (N⁻¹) ^ q) / q
   have hN₀ : 0 < N := zero_lt_one.trans_le hN
   have hr : 0 < N⁻¹ := inv_pos.mpr hN₀
@@ -261,7 +261,7 @@ theorem exists_eLpNorm_scaledKernel_localizedPower_sub_le
     (hp : 0 < p) (hp2 : p ≤ 2) (hγ : -(d : ℝ) < γ) (hγp : -(d : ℝ) < γ + p - 1) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ (N : ℝ) (hN : 1 ≤ N),
       let K : 𝓢(V, ℂ) := FourierSchwartz.scaledKernel m (zero_lt_one.trans_le hN)
-      eLpNorm (fun v => ∫ y, K (v - y) * (((‖y‖ ^ γ : ℝ) : ℂ) * φ y) *
+      eLpNorm (fun v ↦ ∫ y, K (v - y) * (((‖y‖ ^ γ : ℝ) : ℂ) * φ y) *
         ((‖v‖ ^ p - ‖y‖ ^ p : ℝ) : ℂ)) 2 volume ≤
           C * ENNReal.ofReal (powerRate (γ + p + d / 2) N) := by
   let K (N : ℝ) (hN : 1 ≤ N) : 𝓢(V, ℂ) := FourierSchwartz.scaledKernel m (zero_lt_one.trans_le hN)
@@ -269,15 +269,15 @@ theorem exists_eLpNorm_scaledKernel_localizedPower_sub_le
   let b : ℝ := γ + p + d / 2
   let F (N : ℝ) := ENNReal.ofReal (powerRate b N)
   let B (a q : ℝ) (N : ℝ) (hN : 1 ≤ N) :=
-    let k := fun v : V => ‖v‖ ^ a * ‖K N hN v‖
-    let f := fun v : V => ‖((‖v‖ ^ q : ℝ) : ℂ) * φ v‖
+    let k := fun v : V ↦ ‖v‖ ^ a * ‖K N hN v‖
+    let f := fun v : V ↦ ‖((‖v‖ ^ q : ℝ) : ℂ) * φ v‖
     eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] (ball 0 N⁻¹).indicator f)
       2 volume +
     eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
       (norm ⁻¹' Ioc N⁻¹ R).indicator f) 2 volume
   have hB (a q : ℝ) (ha : 1 ≤ a) (hq : -(d : ℝ) < q) (hb : a + q + d / 2 = b) :
       ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ (N : ℝ) (hN : 1 ≤ N), B a q N hN ≤ C * F N := by
-    let U := eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 2 volume * (ENNReal.ofReal M *
+    let U := eLpNorm (fun v ↦ ‖v‖ ^ a * ‖K₀ v‖) 2 volume * (ENNReal.ofReal M *
       (ENNReal.ofReal (d / (d + q)) * volume (ball (0 : V) 1)))
     have hU : U ≠ ⊤ := by
       refine ENNReal.mul_ne_top
@@ -286,7 +286,7 @@ theorem exists_eLpNorm_scaledKernel_localizedPower_sub_le
         (ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_ball_lt_top.ne)
     obtain ⟨C, hC, hc⟩ :=
       exists_eLpNorm_scaledKernel_convolution_annulus_norm_rpow_le m (γ := q) ha hR hφ hM
-    refine ⟨U + C, ENNReal.add_ne_top.mpr ⟨hU, hC⟩, fun N hN => ?_⟩
+    refine ⟨U + C, ENNReal.add_ne_top.mpr ⟨hU, hC⟩, fun N hN ↦ ?_⟩
     have hnear := eLpNorm_scaledKernel_convolution_ball_norm_rpow_le m
       (zero_lt_one.trans_le hN) (a := a) hq hφ hM
     have he : -a - q - d / 2 = -b := by linarith
@@ -304,13 +304,13 @@ theorem exists_eLpNorm_scaledKernel_localizedPower_sub_le
     hφ hM hs hp hp2 hγ
     hγp
   by_cases hp₁ : p ≤ 1
-  · refine ⟨C₁, hC₁, fun N hN => ?_⟩
+  · refine ⟨C₁, hC₁, fun N hN ↦ ?_⟩
     have h := hcomm N hN
     simp only [if_pos hp₁] at h
     exact h.trans (h₁ N hN)
   · obtain ⟨C₂, hC₂, h₂⟩ := hB p γ (le_of_lt (lt_of_not_ge hp₁)) hγ (by dsimp [b]; ring)
     refine ⟨ENNReal.ofReal p * (C₁ + C₂), ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-      (ENNReal.add_ne_top.mpr ⟨hC₁, hC₂⟩), fun N hN => ?_⟩
+      (ENNReal.add_ne_top.mpr ⟨hC₁, hC₂⟩), fun N hN ↦ ?_⟩
     refine (hcomm N hN).trans ?_
     simp only [if_neg hp₁]
     change ENNReal.ofReal p * (B 1 (γ + p - 1) N hN + B p γ N hN) ≤
@@ -325,17 +325,17 @@ theorem eLpNorm_scaledKernel_convolution_annulus_norm_rpow_le_top
     {φ : V → ℂ} (hφ : Measurable φ) (hM : ∀ v, ‖φ v‖ ≤ M) :
     let K : 𝓢(V, ℂ) := FourierSchwartz.scaledKernel m hN
     let K₀ : 𝓢(V, ℂ) := 𝓕⁻ m
-    eLpNorm ((fun v => ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
-      (norm ⁻¹' Ioc N⁻¹ R).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) ∞ volume ≤
-      ENNReal.ofReal (N ^ (-a)) * eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 1 volume *
+    eLpNorm ((fun v ↦ ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
+      (norm ⁻¹' Ioc N⁻¹ R).indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) ∞ volume ≤
+      ENNReal.ofReal (N ^ (-a)) * eLpNorm (fun v ↦ ‖v‖ ^ a * ‖K₀ v‖) 1 volume *
         ENNReal.ofReal (M * max (N ^ (-γ)) (R ^ γ)) := by
   dsimp only
   let K := FourierSchwartz.scaledKernel m hN
-  have hk : Measurable (fun v => ‖v‖ ^ a * ‖K v‖) :=
+  have hk : Measurable (fun v ↦ ‖v‖ ^ a * ‖K v‖) :=
     (measurable_norm.pow_const a).mul K.continuous.norm.measurable
   have h := eLpNorm_convolution_indicator_annulus_norm_rpow_mul_le_top
     (γ := γ) (R := R) (inv_pos.mpr hN) hk.aestronglyMeasurable hφ hM
-  have hk₀ : AEStronglyMeasurable (fun v => ‖v‖ ^ a * ‖(𝓕⁻ m) v‖) volume :=
+  have hk₀ : AEStronglyMeasurable (fun v ↦ ‖v‖ ^ a * ‖(𝓕⁻ m) v‖) volume :=
     ((measurable_norm.pow_const a).mul (𝓕⁻ m).continuous.norm.measurable).aestronglyMeasurable
   rw [FourierSchwartz.eLpNorm_norm_rpow_mul_norm_scaledKernel,
     Real.inv_rpow hN.le, ← Real.rpow_neg hN.le] at h
@@ -359,15 +359,15 @@ theorem exists_norm_scaledKernel_localizedPower_sub_le_near_add_far
   let K (N : ℝ) (hN : 1 ≤ N) : 𝓢(V, ℂ) := FourierSchwartz.scaledKernel m (zero_lt_one.trans_le hN)
   let K₀ : 𝓢(V, ℂ) := 𝓕⁻ m
   let b := min (γ + p) 1
-  let C (a q : ℝ) := eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 2 volume *
+  let C (a q : ℝ) := eLpNorm (fun v ↦ ‖v‖ ^ a * ‖K₀ v‖) 2 volume *
     (ENNReal.ofReal M * (ENNReal.ofReal (d / (d + q)) * volume (ball (0 : V) 1)))
-  let D (a q : ℝ) := eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 1 volume *
+  let D (a q : ℝ) := eLpNorm (fun v ↦ ‖v‖ ^ a * ‖K₀ v‖) 1 volume *
     ENNReal.ofReal (M * max 1 (R ^ q))
   let P (N : ℝ) := ENNReal.ofReal (N ^ (-b - d / 2))
   let Q (N : ℝ) := ENNReal.ofReal (N ^ (-b))
   let G (N : ℝ) (hN : 1 ≤ N) (s : Set (V)) (a q : ℝ) :=
-    (fun v => ‖v‖ ^ a * ‖K N hN v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
-      s.indicator (fun v => ‖((‖v‖ ^ q : ℝ) : ℂ) * φ v‖)
+    (fun v ↦ ‖v‖ ^ a * ‖K N hN v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
+      s.indicator (fun v ↦ ‖((‖v‖ ^ q : ℝ) : ℂ) * φ v‖)
   have hC (a q : ℝ) (ha : 0 ≤ a) : C a q ≠ ⊤ :=
     ENNReal.mul_ne_top (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz K₀ two_ne_zero ha).eLpNorm_ne_top
       (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
@@ -387,13 +387,13 @@ theorem exists_norm_scaledKernel_localizedPower_sub_le_near_add_far
       (Real.rpow_le_rpow_of_exponent_le hN he))
   have hfar (N : ℝ) (hN : 1 ≤ N) (a q : ℝ) (ha : 1 ≤ a) (hab : a + q = γ + p) :
       eLpNorm (G N hN (norm ⁻¹' Ioc N⁻¹ R) a q) ∞ volume ≤ D a q * Q N := by
-    have hk₀ : AEStronglyMeasurable (fun v => ‖v‖ ^ a * ‖K₀ v‖) volume :=
+    have hk₀ : AEStronglyMeasurable (fun v ↦ ‖v‖ ^ a * ‖K₀ v‖) volume :=
       ((measurable_norm.pow_const a).mul K₀.continuous.norm.measurable).aestronglyMeasurable
     have hm : AEStronglyMeasurable (G N hN (norm ⁻¹' Ioc N⁻¹ R) a q) volume := by
-      have hk : Measurable (fun v => ‖v‖ ^ a * ‖K N hN v‖) :=
+      have hk : Measurable (fun v ↦ ‖v‖ ^ a * ‖K N hN v‖) :=
         (measurable_norm.pow_const a).mul (K N hN).continuous.norm.measurable
       have hf : Measurable ((norm ⁻¹' Ioc N⁻¹ R).indicator
-          (fun v : V => ‖((‖v‖ ^ q : ℝ) : ℂ) * φ v‖)) :=
+          (fun v : V ↦ ‖((‖v‖ ^ q : ℝ) : ℂ) * φ v‖)) :=
         (((measurable_norm.pow_const q).complex_ofReal.mul hφ).norm).indicator
           (measurable_norm measurableSet_Ioc)
       exact hk.aestronglyMeasurable.convolution (ContinuousLinearMap.lsmul ℝ ℝ) hf.aestronglyMeasurable
@@ -401,7 +401,7 @@ theorem exists_norm_scaledKernel_localizedPower_sub_le_near_add_far
       m (zero_lt_one.trans_le hN) q a (R := R) hφ hM
     dsimp only at h
     refine h.trans ?_
-    let S := eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 1 volume
+    let S := eLpNorm (fun v ↦ ‖v‖ ^ a * ‖K₀ v‖) 1 volume
     have hM₀ : 0 ≤ M := (norm_nonneg (φ 0)).trans (hM 0)
     change ENNReal.ofReal (N ^ (-a)) * S *
       ENNReal.ofReal (M * max (N ^ (-q)) (R ^ q)) ≤ D a q * Q N
@@ -428,13 +428,13 @@ theorem exists_norm_scaledKernel_localizedPower_sub_le_near_add_far
       (inv_pos.mpr (zero_lt_one.trans_le hN)) ((inv_le_one_of_one_le₀ hN).trans hR)
       hφ hM hs hp hp2 hγ hγp
   by_cases hp₁ : p ≤ 1
-  · refine ⟨C 1 q, D 1 q, hC 1 q zero_le_one, hD 1 q zero_le_one, fun N hN => ?_⟩
+  · refine ⟨C 1 q, D 1 q, hC 1 q zero_le_one, hD 1 q zero_le_one, fun N hN ↦ ?_⟩
     obtain ⟨B₁, B₂, h₁, h₂, hB⟩ := hsplit N hN
     simp only [if_pos hp₁] at h₁ h₂
     exact ⟨B₁, B₂, h₁.trans (hnear₁ N hN), h₂.trans (hfar₁ N hN), hB⟩
   · have ha : 1 ≤ p := (lt_of_not_ge hp₁).le
     let c := ENNReal.ofReal p
-    refine ⟨c * (C 1 q + C p γ), c * (D 1 q + D p γ), ?_, ?_, fun N hN => ?_⟩
+    refine ⟨c * (C 1 q + C p γ), c * (D 1 q + D p γ), ?_, ?_, fun N hN ↦ ?_⟩
     · exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
         (ENNReal.add_ne_top.mpr ⟨hC 1 q zero_le_one, hC p γ hp.le⟩)
     · exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
@@ -467,15 +467,15 @@ theorem exists_norm_scaledKernel_localizedPower_sub_le_near_add_far_top
   let K (N : ℝ) (hN : 1 ≤ N) : 𝓢(V, ℂ) := FourierSchwartz.scaledKernel m (zero_lt_one.trans_le hN)
   let K₀ : 𝓢(V, ℂ) := 𝓕⁻ m
   let b := min (γ + p) 1
-  let C (a q : ℝ) := eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) ∞ volume *
+  let C (a q : ℝ) := eLpNorm (fun v ↦ ‖v‖ ^ a * ‖K₀ v‖) ∞ volume *
     (ENNReal.ofReal M * (ENNReal.ofReal (d / (d + q)) * volume (ball (0 : V) 1)))
-  let D (a q : ℝ) := eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 1 volume *
+  let D (a q : ℝ) := eLpNorm (fun v ↦ ‖v‖ ^ a * ‖K₀ v‖) 1 volume *
     ENNReal.ofReal (M * max 1 (R ^ q))
   let P (N : ℝ) := ENNReal.ofReal (N ^ (-b))
   let Q (N : ℝ) := ENNReal.ofReal (N ^ (-b))
   let G (N : ℝ) (hN : 1 ≤ N) (s : Set (V)) (a q : ℝ) :=
-    (fun v => ‖v‖ ^ a * ‖K N hN v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
-      s.indicator (fun v => ‖((‖v‖ ^ q : ℝ) : ℂ) * φ v‖)
+    (fun v ↦ ‖v‖ ^ a * ‖K N hN v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
+      s.indicator (fun v ↦ ‖((‖v‖ ^ q : ℝ) : ℂ) * φ v‖)
   have hC (a q : ℝ) (ha : 0 ≤ a) : C a q ≠ ⊤ :=
     ENNReal.mul_ne_top (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz K₀ ENNReal.top_ne_zero ha).eLpNorm_ne_top
       (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
@@ -495,13 +495,13 @@ theorem exists_norm_scaledKernel_localizedPower_sub_le_near_add_far_top
       (Real.rpow_le_rpow_of_exponent_le hN he))
   have hfar (N : ℝ) (hN : 1 ≤ N) (a q : ℝ) (ha : 1 ≤ a) (hab : a + q = γ + p) :
       eLpNorm (G N hN (norm ⁻¹' Ioc N⁻¹ R) a q) ∞ volume ≤ D a q * Q N := by
-    have hk₀ : AEStronglyMeasurable (fun v => ‖v‖ ^ a * ‖K₀ v‖) volume :=
+    have hk₀ : AEStronglyMeasurable (fun v ↦ ‖v‖ ^ a * ‖K₀ v‖) volume :=
       ((measurable_norm.pow_const a).mul K₀.continuous.norm.measurable).aestronglyMeasurable
     have hm : AEStronglyMeasurable (G N hN (norm ⁻¹' Ioc N⁻¹ R) a q) volume := by
-      have hk : Measurable (fun v => ‖v‖ ^ a * ‖K N hN v‖) :=
+      have hk : Measurable (fun v ↦ ‖v‖ ^ a * ‖K N hN v‖) :=
         (measurable_norm.pow_const a).mul (K N hN).continuous.norm.measurable
       have hf : Measurable ((norm ⁻¹' Ioc N⁻¹ R).indicator
-          (fun v : V => ‖((‖v‖ ^ q : ℝ) : ℂ) * φ v‖)) :=
+          (fun v : V ↦ ‖((‖v‖ ^ q : ℝ) : ℂ) * φ v‖)) :=
         (((measurable_norm.pow_const q).complex_ofReal.mul hφ).norm).indicator
           (measurable_norm measurableSet_Ioc)
       exact hk.aestronglyMeasurable.convolution (ContinuousLinearMap.lsmul ℝ ℝ) hf.aestronglyMeasurable
@@ -509,7 +509,7 @@ theorem exists_norm_scaledKernel_localizedPower_sub_le_near_add_far_top
       m (zero_lt_one.trans_le hN) q a (R := R) hφ hM
     dsimp only at h
     refine h.trans ?_
-    let S := eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 1 volume
+    let S := eLpNorm (fun v ↦ ‖v‖ ^ a * ‖K₀ v‖) 1 volume
     have hM₀ : 0 ≤ M := (norm_nonneg (φ 0)).trans (hM 0)
     change ENNReal.ofReal (N ^ (-a)) * S *
       ENNReal.ofReal (M * max (N ^ (-q)) (R ^ q)) ≤ D a q * Q N
@@ -536,13 +536,13 @@ theorem exists_norm_scaledKernel_localizedPower_sub_le_near_add_far_top
       (inv_pos.mpr (zero_lt_one.trans_le hN)) ((inv_le_one_of_one_le₀ hN).trans hR)
       hφ hM hs hp hp2 hγ hγp (show (1 : ℝ≥0∞) ≤ ∞ from le_top)
   by_cases hp₁ : p ≤ 1
-  · refine ⟨C 1 q, D 1 q, hC 1 q zero_le_one, hD 1 q zero_le_one, fun N hN => ?_⟩
+  · refine ⟨C 1 q, D 1 q, hC 1 q zero_le_one, hD 1 q zero_le_one, fun N hN ↦ ?_⟩
     obtain ⟨B₁, B₂, h₁, h₂, hB⟩ := hsplit N hN
     simp only [if_pos hp₁] at h₁ h₂
     exact ⟨B₁, B₂, h₁.trans (hnear₁ N hN), h₂.trans (hfar₁ N hN), hB⟩
   · have ha : 1 ≤ p := (lt_of_not_ge hp₁).le
     let c := ENNReal.ofReal p
-    refine ⟨c * (C 1 q + C p γ), c * (D 1 q + D p γ), ?_, ?_, fun N hN => ?_⟩
+    refine ⟨c * (C 1 q + C p γ), c * (D 1 q + D p γ), ?_, ?_, fun N hN ↦ ?_⟩
     · exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
         (ENNReal.add_ne_top.mpr ⟨hC 1 q zero_le_one, hC p γ hp.le⟩)
     · exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top

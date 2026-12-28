@@ -50,7 +50,7 @@ theorem pinch_of_ring {Γ : E → ℝ} (hΓ : ConvexOn ℝ (ball 0 3) Γ)
   intro z hz
   by_contra hbad
   rw [not_le] at hbad
-  set G : E → ℝ := fun y => Γ y - ⟪ξ, y⟫
+  set G : E → ℝ := fun y ↦ Γ y - ⟪ξ, y⟫
   have hGc : ConvexOn ℝ (ball 0 3) G :=
     hΓ.sub (((innerSL ℝ ξ : E →L[ℝ] ℝ) : E →ₗ[ℝ] ℝ).concaveOn (convex_ball 0 3))
   have hGcont : ContinuousOn G (ball 0 3) := hΓc.sub (by fun_prop)
@@ -59,7 +59,7 @@ theorem pinch_of_ring {Γ : E → ℝ} (hΓ : ConvexOn ℝ (ball 0 3) Γ)
   have hSopen : IsOpen S := by
     have := hGcont.isOpen_inter_preimage isOpen_ball (isOpen_Iio (a := G z))
     simpa [S, Set.preimage, Set.inter_def] using this
-  have hzS : z ∉ S := fun h => lt_irrefl _ h.2
+  have hzS : z ∉ S := fun h ↦ lt_irrefl _ h.2
   have hx3 : x ∈ ball (0 : E) 3 := hxr (mem_ball_self hr)
   have hxS : x ∈ S := by
     refine ⟨hx3, ?_⟩
@@ -68,7 +68,7 @@ theorem pinch_of_ring {Γ : E → ℝ} (hΓ : ConvexOn ℝ (ball 0 3) Γ)
     linarith
   obtain ⟨f, hf⟩ := geometric_hahn_banach_point_open hSconv hSopen hzS
   set ν : E := (InnerProductSpace.toDual ℝ E).symm f
-  have hfν : ∀ y, f y = ⟪ν, y⟫ := fun y => (InnerProductSpace.toDual_symm_apply).symm
+  have hfν : ∀ y, f y = ⟪ν, y⟫ := fun y ↦ (InnerProductSpace.toDual_symm_apply).symm
   have hν : ν ≠ 0 := by
     intro h0
     have := hf x hxS
@@ -111,7 +111,7 @@ theorem pinch_of_ring {Γ : E → ℝ} (hΓ : ConvexOn ℝ (ball 0 3) Γ)
         rw [inner_sub_right] at this
         nlinarith
       linarith
-    have hyS : y ∉ S := fun hyS => lt_asymm (hf y hyS) hfyz
+    have hyS : y ∉ S := fun hyS ↦ lt_asymm (hf y hyS) hfyz
     have hGy : G z ≤ G y := by
       by_contra hlt; exact hyS ⟨hy3, not_le.1 hlt⟩
     refine ⟨by rw [mem_ball, dist_eq_norm]; exact hyx1, hyx2, ?_⟩
@@ -150,7 +150,7 @@ theorem exists_good_rings {ε r₀ : ℝ} (hε : 0 < ε) (hr₀ : 0 < r₀) (hr�
   have hbad : ∀ k : ℕ, ∃ j ∈ ({k, k + 5} : Set ℕ),
       ENNReal.ofReal (ε * ω * (r₀ / 2 ^ j) ^ d) ≤
         volume {y | y ∈ dyRing d r₀ j ∧ Cr * F * (r₀ / 2 ^ j) ^ 2 < h y} := hcon
-  set I : ℕ → ℝ≥0∞ := fun j => ∫⁻ y in dyRing d r₀ j, ENNReal.ofReal (h y * nlKernel d σ y)
+  set I : ℕ → ℝ≥0∞ := fun j ↦ ∫⁻ y in dyRing d r₀ j, ENNReal.ofReal (h y * nlKernel d σ y)
   -- a bad ring carries a definite amount of the integral
   have hring : ∀ j : ℕ, ENNReal.ofReal (ε * ω * (r₀ / 2 ^ j) ^ d) ≤
       volume {y | y ∈ dyRing d r₀ j ∧ Cr * F * (r₀ / 2 ^ j) ^ 2 < h y} →
@@ -159,9 +159,9 @@ theorem exists_good_rings {ε r₀ : ℝ} (hε : 0 < ε) (hr₀ : 0 < r₀) (hr�
     set rj := r₀ / 2 ^ j
     have hrj : 0 < rj := by positivity
     set S := {y | y ∈ dyRing d r₀ j ∧ Cr * F * rj ^ 2 < h y}
-    have hSring : S ⊆ dyRing d r₀ j := fun y hy => hy.1
+    have hSring : S ⊆ dyRing d r₀ j := fun y hy ↦ hy.1
     have hSmeas : MeasurableSet S := by
-      have hsub : dyRing d r₀ j ⊆ ball (0 : E) r₀ := fun y hy => by
+      have hsub : dyRing d r₀ j ⊆ ball (0 : E) r₀ := fun y hy ↦ by
         rw [mem_ball_zero_iff]
         exact hy.2.trans_le (div_le_self hr₀.le (one_le_pow₀ (by norm_num)))
       have hopen : IsOpen (ball (0 : E) r₀ ∩ h ⁻¹' Ioi (Cr * F * rj ^ 2)) :=
@@ -169,7 +169,7 @@ theorem exists_good_rings {ε r₀ : ℝ} (hε : 0 < ε) (hr₀ : 0 < r₀) (hr�
       convert (measurableSet_dyRing r₀ j).inter hopen.measurableSet using 1
       ext y
       simp only [S, mem_setOf_eq, mem_inter_iff, mem_preimage, mem_Ioi]
-      exact ⟨fun ⟨h1, h2⟩ => ⟨h1, hsub h1, h2⟩, fun ⟨h1, _, h2⟩ => ⟨h1, h2⟩⟩
+      exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h1, hsub h1, h2⟩, fun ⟨h1, _, h2⟩ ↦ ⟨h1, h2⟩⟩
     have hlow : ∀ y ∈ S, Cr * F * rj ^ 2 * rj ^ (-((d : ℝ) + σ)) ≤ h y * nlKernel d σ y := by
       intro y hy
       have hy0 : 0 < ‖y‖ := lt_of_lt_of_le (by positivity) hy.1.1
@@ -178,7 +178,7 @@ theorem exists_good_rings {ε r₀ : ℝ} (hε : 0 < ε) (hr₀ : 0 < r₀) (hr�
       exact mul_le_mul hy.2.le hk (by positivity) (h0 y)
     have h1 : ∫⁻ y in S, ENNReal.ofReal (Cr * F * rj ^ 2 * rj ^ (-((d : ℝ) + σ))) ≤ I j := by
       refine le_trans ?_ (lintegral_mono_set hSring)
-      exact lintegral_mono_ae ((ae_restrict_iff' hSmeas).2 (.of_forall fun y hy =>
+      exact lintegral_mono_ae ((ae_restrict_iff' hSmeas).2 (.of_forall fun y hy ↦
         ENNReal.ofReal_le_ofReal (hlow y hy)))
     rw [setLIntegral_const] at h1
     refine le_trans ?_ h1
@@ -238,7 +238,7 @@ theorem exists_good_rings {ε r₀ : ℝ} (hε : 0 < ε) (hr₀ : 0 < r₀) (hr�
     rw [lintegral_dyAnnulus hr₀]
     calc (K : ℝ≥0∞) * ENNReal.ofReal c = ∑ k ∈ Finset.range K, ENNReal.ofReal c := by simp
       _ ≤ ∑ k ∈ Finset.range K, (I k + I (k + 5)) :=
-          Finset.sum_le_sum fun k hk => hpair k (Finset.mem_range.1 hk)
+          Finset.sum_le_sum fun k hk ↦ hpair k (Finset.mem_range.1 hk)
       _ = ∑ k ∈ Finset.range K, I k + ∑ k ∈ Finset.range K, I (5 + k) := by
           rw [Finset.sum_add_distrib]; simp only [add_comm _ 5]
       _ ≤ ∑ j ∈ Finset.range (K + 5), I j + ∑ j ∈ Finset.range (K + 5), I j := by
@@ -264,7 +264,7 @@ theorem exists_good_rings {ε r₀ : ℝ} (hε : 0 < ε) (hr₀ : 0 < r₀) (hr�
 /-- A bounded measurable function is weighted-integrable (`σ > 0`). -/
 theorem integrableWeighted_of_bounded {σ : ℝ} (hσ : 0 < σ) {v : E → ℝ}
     (hv : AEStronglyMeasurable v volume) {B : ℝ} (hB : ∀ x, |v x| ≤ B) : IntegrableWeighted σ v :=
-  (integrableWeighted_const hσ B).mono hv fun x => (hB x).trans (le_abs_self B)
+  (integrableWeighted_const hσ B).mono hv fun x ↦ (hB x).trans (le_abs_self B)
 
 /-- **The integral inequality at a contact point** (CS, proof of Lemma 7.1). Let `u ≥ 0` satisfy
 `𝓜⁻ u ≤ ε₀` in `B_2`, `Φ` be the barrier (`Φ = Ψ` in `B_1` with `Ψ ∈ C²`, `Φ = 0` outside `B_1`),
@@ -273,28 +273,28 @@ by `ℓ(y) = Γ x + ⟪ξ, y − x⟫`. Then for `r₀ ≤ 1` and all `K`,
 `λ (2 − σ) ∫_{r₀ 2^{−K} ≤ |y| < r₀} (g − ℓ)⁺(x + y) |y|^{−d−σ} dy ≤ ε₀ − 𝓜⁻ Φ(x)`. -/
 theorem contact_integral_le (hd : 0 < d) {σ lam Lam ε₀ B : ℝ} (hσ0 : 0 < σ) (hσ2 : σ < 2)
     (hl : 0 < lam) (hlL : lam ≤ Lam) {u Φ Ψ : E → ℝ}
-    (hu : IsNonlocalPucciSuper σ lam Lam (fun _ => ε₀) (ball 0 2) u) (hu0 : ∀ x, 0 ≤ u x)
+    (hu : IsNonlocalPucciSuper σ lam Lam (fun _ ↦ ε₀) (ball 0 2) u) (hu0 : ∀ x, 0 ≤ u x)
     (hΦc : Continuous Φ) (hΨ : ContDiff ℝ 2 Ψ) (hΦB : ∀ x, 0 ≤ Φ x ∧ Φ x ≤ B)
     (hΦ0 : ∀ x : E, 1 ≤ ‖x‖ → Φ x = 0) (hΦΨ : ∀ x ∈ ball (0 : E) 1, Φ x = Ψ x)
-    {x ξ : E} (hx : x ∈ abpContact (fun y => u y - Φ y))
-    (hsupp : ∀ y ∈ ball (0 : E) 3, convexEnvelope (ball 0 3) (fun y => u y - Φ y) x + ⟪ξ, y - x⟫ ≤
-      convexEnvelope (ball 0 3) (fun y => u y - Φ y) y)
+    {x ξ : E} (hx : x ∈ abpContact (fun y ↦ u y - Φ y))
+    (hsupp : ∀ y ∈ ball (0 : E) 3, convexEnvelope (ball 0 3) (fun y ↦ u y - Φ y) x + ⟪ξ, y - x⟫ ≤
+      convexEnvelope (ball 0 3) (fun y ↦ u y - Φ y) y)
     {r₀ : ℝ} (hr₀ : 0 < r₀) (hr₀1 : r₀ ≤ 1) (K : ℕ) :
     ENNReal.ofReal (2 - σ) * ∫⁻ y in dyAnnulus d r₀ K, ENNReal.ofReal
-      (max (u (x + y) - Φ (x + y) - (convexEnvelope (ball 0 3) (fun y => u y - Φ y) x + ⟪ξ, y⟫)) 0 *
+      (max (u (x + y) - Φ (x + y) - (convexEnvelope (ball 0 3) (fun y ↦ u y - Φ y) x + ⟪ξ, y⟫)) 0 *
         nlKernel d σ y) ≤
       ENNReal.ofReal ((ε₀ - nonlocalPucciMinus σ lam Lam Φ x) / lam) := by
   classical
-  set g : E → ℝ := fun y => u y - Φ y with hg_def
+  set g : E → ℝ := fun y ↦ u y - Φ y with hg_def
   set Γ := convexEnvelope (ball (0 : E) 3) g with hΓ_def
   obtain ⟨hx1, hΓx, hgx⟩ := hx
   have hL : 0 < Lam := hl.trans_le hlL
   have h2σ : 0 < 2 - σ := by linarith
   have hgB : BddBelow (g '' ball 0 3) := ⟨-B, by
     rintro _ ⟨y, -, rfl⟩; simp only [g]; linarith [hu0 y, (hΦB y).2]⟩
-  have hΓg : ∀ y ∈ ball (0 : E) 3, Γ y ≤ g y := fun y hy => convexEnvelope_le hgB hy
-  set L : E → ℝ := fun z => Γ x + ⟪ξ, z - x⟫ with hL_def
-  have hLg : ∀ z ∈ ball (0 : E) 3, L z ≤ g z := fun z hz => (hsupp z hz).trans (hΓg z hz)
+  have hΓg : ∀ y ∈ ball (0 : E) 3, Γ y ≤ g y := fun y hy ↦ convexEnvelope_le hgB hy
+  set L : E → ℝ := fun z ↦ Γ x + ⟪ξ, z - x⟫ with hL_def
+  have hLg : ∀ z ∈ ball (0 : E) 3, L z ≤ g z := fun z hz ↦ (hsupp z hz).trans (hΓg z hz)
   have hLx : L x = g x := by
     simp only [L, sub_self, inner_zero_right, add_zero]; exact hΓx
   have hx1' : ‖x‖ < 1 := mem_ball_zero_iff.1 hx1
@@ -305,10 +305,10 @@ theorem contact_integral_le (hd : 0 < d) {σ lam Lam ε₀ B : ℝ} (hσ0 : 0 < 
   have hN1 : N ⊆ ball 0 1 := ball_subset_ball' (by
     rw [dist_zero_right]; linarith [min_le_right (r₀ / 2 ^ K) ((1 - ‖x‖) / 2)])
   have hN2 : N ⊆ ball 0 2 := hN1.trans (ball_subset_ball (by norm_num))
-  set ψ : E → ℝ := fun z => L z + Ψ z
+  set ψ : E → ℝ := fun z ↦ L z + Ψ z
   have hψ : ContDiff ℝ 2 ψ := (contDiff_const.add ((innerSL ℝ ξ).contDiff.comp
     (contDiff_id.sub contDiff_const))).add hΨ
-  have hψu : ∀ z ∈ N, ψ z ≤ u z := fun z hz => by
+  have hψu : ∀ z ∈ N, ψ z ≤ u z := fun z hz ↦ by
     have h1 := hLg z (ball_subset_ball (by norm_num) (hN1 hz))
     have h2 := hΦΨ z (hN1 hz)
     simp only [ψ, g] at h1 ⊢; linarith
@@ -318,22 +318,22 @@ theorem contact_integral_le (hd : 0 < d) {σ lam Lam ε₀ B : ℝ} (hσ0 : 0 < 
     ψ hψ.contDiffOn hψx hψu
   set V := N.piecewise ψ u
   set w := N.piecewise L g
-  have hVw : V = fun z => Φ z + w z := by
+  have hVw : V = fun z ↦ Φ z + w z := by
     funext z
     by_cases hz : z ∈ N
     · simp only [V, w, piecewise_eq_of_mem _ _ _ hz, ψ]; rw [hΦΨ z (hN1 hz)]; ring
     · simp only [V, w, piecewise_eq_of_notMem _ _ _ hz, g]; ring
-  have hδ : ∀ y, secondDiff V x y = secondDiff Φ x y + secondDiff w x y := fun y => by
+  have hδ : ∀ y, secondDiff V x y = secondDiff Φ x y + secondDiff w x y := fun y ↦ by
     rw [hVw, secondDiff_add]
   have hwx : w x = L x := piecewise_eq_of_mem _ _ _ (mem_ball_self hη)
-  have hwL : ∀ z ∈ ball (0 : E) 3, L z ≤ w z := fun z hz => by
+  have hwL : ∀ z ∈ ball (0 : E) 3, L z ≤ w z := fun z hz ↦ by
     by_cases hzN : z ∈ N
     · simp only [w, piecewise_eq_of_mem _ _ _ hzN]; rfl
     · simp only [w, piecewise_eq_of_notMem _ _ _ hzN]; exact hLg z hz
-  have hLsum : ∀ y, L (x + y) + L (x - y) = 2 * L x := fun y => by
+  have hLsum : ∀ y, L (x + y) + L (x - y) = 2 * L x := fun y ↦ by
     simp only [L, add_sub_cancel_left, sub_self, inner_zero_right, add_zero, sub_sub_cancel_left,
       inner_neg_right]; ring
-  have hw_nonneg : ∀ y, 0 ≤ secondDiff w x y := fun y => by
+  have hw_nonneg : ∀ y, 0 ≤ secondDiff w x y := fun y ↦ by
     by_cases h3 : x + y ∈ ball (0 : E) 3 ∧ x - y ∈ ball (0 : E) 3
     · have := hwL _ h3.1; have := hwL _ h3.2; have := hLsum y
       simp only [secondDiff, hwx]; linarith
@@ -342,8 +342,8 @@ theorem contact_integral_le (hd : 0 < d) {σ lam Lam ε₀ B : ℝ} (hσ0 : 0 < 
         rcases h3 with h | h
         · linarith [norm_add_le x y]
         · linarith [norm_sub_le x y]
-      have hout : ∀ z : E, 1 < ‖z‖ → w z = u z := fun z hz => by
-        have hzN : z ∉ N := fun h => by have := mem_ball_zero_iff.1 (hN1 h); linarith
+      have hout : ∀ z : E, 1 < ‖z‖ → w z = u z := fun z hz ↦ by
+        have hzN : z ∉ N := fun h ↦ by have := mem_ball_zero_iff.1 (hN1 h); linarith
         simp only [w, piecewise_eq_of_notMem _ _ _ hzN, g, hΦ0 z hz.le, sub_zero]
       have h1' : 1 < ‖x + y‖ := by
         have := norm_sub_norm_le y (-x); rw [sub_neg_eq_add, add_comm, norm_neg] at this; linarith
@@ -352,9 +352,9 @@ theorem contact_integral_le (hd : 0 < d) {σ lam Lam ε₀ B : ℝ} (hσ0 : 0 < 
       simp only [secondDiff, hout _ h1', hout _ h2, hwx, hLx]
       linarith [hu0 (x + y), hu0 (x - y)]
   have hw_low : ∀ y ∈ dyAnnulus d r₀ K,
-      max (u (x + y) - Φ (x + y) - (Γ x + ⟪ξ, y⟫)) 0 ≤ secondDiff w x y := fun y hy => by
+      max (u (x + y) - Φ (x + y) - (Γ x + ⟪ξ, y⟫)) 0 ≤ secondDiff w x y := fun y hy ↦ by
     obtain ⟨hy1, hy2⟩ := hy
-    have hb : ∀ z, ‖z‖ < 2 → z ∈ ball (0 : E) 3 := fun z hz => by
+    have hb : ∀ z, ‖z‖ < 2 → z ∈ ball (0 : E) 3 := fun z hz ↦ by
       rw [mem_ball_zero_iff]; linarith
     have hp : x + y ∈ ball (0 : E) 3 := hb _ (by linarith [norm_add_le x y])
     have hm : x - y ∈ ball (0 : E) 3 := hb _ (by linarith [norm_sub_le x y])
@@ -370,18 +370,18 @@ theorem contact_integral_le (hd : 0 < d) {σ lam Lam ε₀ B : ℝ} (hσ0 : 0 < 
   -- integrability
   have hBnn : 0 ≤ B := (hΦB 0).1.trans (hΦB 0).2
   have hΦw : IntegrableWeighted σ Φ := integrableWeighted_of_bounded hσ0 hΦc.aestronglyMeasurable
-    fun z => by rw [abs_of_nonneg (hΦB z).1]; exact (hΦB z).2
+    fun z ↦ by rw [abs_of_nonneg (hΦB z).1]; exact (hΦB z).2
   obtain ⟨Mψ, hMψ⟩ := (isCompact_closedBall x η).exists_bound_of_continuousOn
     hψ.continuous.continuousOn
-  have hFV : Integrable (fun y => pucciMinusFn lam Lam (secondDiff V x y) * nlKernel d σ y) :=
+  have hFV : Integrable (fun y ↦ pucciMinusFn lam Lam (secondDiff V x y) * nlKernel d σ y) :=
     integrable_testFn hd hσ0 hσ2 hL.le (abs_pucciMinusFn_le hl.le hlL) pucciMinusFn_continuous hu.1
-      hη hψ.contDiffOn (M := Mψ) fun z hz => by
+      hη hψ.contDiffOn (M := Mψ) fun z hz ↦ by
         rw [← Real.norm_eq_abs]; exact hMψ z (ball_subset_closedBall hz)
   obtain ⟨MΨ, hMΨ⟩ := (isCompact_closedBall x η).exists_bound_of_continuousOn
     hΨ.continuous.continuousOn
-  have hFΦ : Integrable (fun y => pucciMinusFn lam Lam (secondDiff Φ x y) * nlKernel d σ y) := by
+  have hFΦ : Integrable (fun y ↦ pucciMinusFn lam Lam (secondDiff Φ x y) * nlKernel d σ y) := by
     have h1 := integrable_testFn hd hσ0 hσ2 hL.le (abs_pucciMinusFn_le hl.le hlL)
-      pucciMinusFn_continuous hΦw hη hΨ.contDiffOn (M := MΨ) (fun z hz => by
+      pucciMinusFn_continuous hΦw hη hΨ.contDiffOn (M := MΨ) (fun z hz ↦ by
         rw [← Real.norm_eq_abs]; exact hMΨ z (ball_subset_closedBall hz))
     have h2 : (ball x η).piecewise Ψ Φ = Φ := by
       funext z
@@ -394,15 +394,15 @@ theorem contact_integral_le (hd : 0 < d) {σ lam Lam ε₀ B : ℝ} (hσ0 : 0 < 
       (hu.1.aestronglyMeasurable.sub hΦc.aestronglyMeasurable)
   have hineq : ∀ y, pucciMinusFn lam Lam (secondDiff Φ x y) * nlKernel d σ y +
       lam * (secondDiff w x y * nlKernel d σ y) ≤
-      pucciMinusFn lam Lam (secondDiff V x y) * nlKernel d σ y := fun y => by
+      pucciMinusFn lam Lam (secondDiff V x y) * nlKernel d σ y := fun y ↦ by
     rw [hδ y]
     have := pucciMinusFn_add_nonneg hlL (secondDiff Φ x y) (hw_nonneg y)
     have hk := nlKernel_nonneg σ y
     nlinarith
-  have hwint : Integrable (fun y => secondDiff w x y * nlKernel d σ y) := by
+  have hwint : Integrable (fun y ↦ secondDiff w x y * nlKernel d σ y) := by
     refine ((hFV.sub hFΦ).const_mul lam⁻¹).mono'
       ((aestronglyMeasurable_secondDiff hwm x).mul (measurable_nlKernel σ).aestronglyMeasurable)
-      (.of_forall fun y => ?_)
+      (.of_forall fun y ↦ ?_)
     rw [Real.norm_of_nonneg (mul_nonneg (hw_nonneg y) (nlKernel_nonneg σ y))]
     have := hineq y
     simp only [Pi.sub_apply]
@@ -424,12 +424,12 @@ theorem contact_integral_le (hd : 0 < d) {σ lam Lam ε₀ B : ℝ} (hσ0 : 0 < 
       (max (u (x + y) - Φ (x + y) - (Γ x + ⟪ξ, y⟫)) 0 * nlKernel d σ y) ≤
       ENNReal.ofReal (∫ y, secondDiff w x y * nlKernel d σ y) := by
     rw [ofReal_integral_eq_lintegral_ofReal hwint
-      (.of_forall fun y => mul_nonneg (hw_nonneg y) (nlKernel_nonneg σ y))]
+      (.of_forall fun y ↦ mul_nonneg (hw_nonneg y) (nlKernel_nonneg σ y))]
     refine le_trans ?_ (setLIntegral_le_lintegral (dyAnnulus d r₀ K) _)
     have hmeas : MeasurableSet (dyAnnulus d r₀ K) :=
       (measurableSet_le measurable_const measurable_norm).inter
         (measurableSet_lt measurable_norm measurable_const)
-    exact lintegral_mono_ae ((ae_restrict_iff' hmeas).2 (.of_forall fun y hy =>
+    exact lintegral_mono_ae ((ae_restrict_iff' hmeas).2 (.of_forall fun y hy ↦
       ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right (hw_low y hy) (nlKernel_nonneg σ y))))
   calc ENNReal.ofReal (2 - σ) * ∫⁻ y in dyAnnulus d r₀ K, ENNReal.ofReal
         (max (u (x + y) - Φ (x + y) - (Γ x + ⟪ξ, y⟫)) 0 * nlKernel d σ y)
@@ -448,7 +448,7 @@ such that `Γ` is pinched within `A (6ρ)²` of `ℓ` on `B_{12ρ}(x)`, `A = C_r
 theorem pinched_radius (hd : 0 < d) {σ lam Lam ε₀ B Cr r₀ F : ℝ} (hσ0 : 0 < σ) (hσ2 : σ < 2)
     (hCr0 : 0 ≤ Cr)
     (hl : 0 < lam) (hlL : lam ≤ Lam) {u Φ Ψ : E → ℝ}
-    (hu : IsNonlocalPucciSuper σ lam Lam (fun _ => ε₀) (ball 0 2) u) (hu0 : ∀ x, 0 ≤ u x)
+    (hu : IsNonlocalPucciSuper σ lam Lam (fun _ ↦ ε₀) (ball 0 2) u) (hu0 : ∀ x, 0 ≤ u x)
     (hΦc : Continuous Φ) (hΨ : ContDiff ℝ 2 Ψ) (hΦB : ∀ x, 0 ≤ Φ x ∧ Φ x ≤ B)
     (hΦ0 : ∀ x : E, 1 ≤ ‖x‖ → Φ x = 0) (hΦΨ : ∀ x ∈ ball (0 : E) 1, Φ x = Ψ x)
     (hr₀ : 0 < r₀) (hr₀1 : r₀ ≤ 1)
@@ -458,39 +458,39 @@ theorem pinched_radius (hd : 0 < d) {σ lam Lam ε₀ B Cr r₀ F : ℝ} (hσ0 :
       ∃ k : ℕ, ∀ j ∈ ({k, k + 5} : Set ℕ),
         volume {y | y ∈ dyRing d r₀ j ∧ Cr * F * (r₀ / 2 ^ j) ^ 2 < h y} <
           ENNReal.ofReal ((1 / 4) ^ d / 2 * volume.real (ball (0 : E) 1) * (r₀ / 2 ^ j) ^ d))
-    {x ξ : E} (hx : x ∈ abpContact (fun y => u y - Φ y))
-    (hsupp : ∀ y ∈ ball (0 : E) 3, convexEnvelope (ball 0 3) (fun y => u y - Φ y) x + ⟪ξ, y - x⟫ ≤
-      convexEnvelope (ball 0 3) (fun y => u y - Φ y) y)
+    {x ξ : E} (hx : x ∈ abpContact (fun y ↦ u y - Φ y))
+    (hsupp : ∀ y ∈ ball (0 : E) 3, convexEnvelope (ball 0 3) (fun y ↦ u y - Φ y) x + ⟪ξ, y - x⟫ ≤
+      convexEnvelope (ball 0 3) (fun y ↦ u y - Φ y) y)
     (hF : 0 < F) (hFx : (ε₀ - nonlocalPucciMinus σ lam Lam Φ x) / lam ≤ F) :
     ∃ ρ : ℝ, 0 < ρ ∧ ρ ≤ r₀ / 32 ∧
-      (∀ y ∈ ball x (2 * (6 * ρ)), convexEnvelope (ball 0 3) (fun y => u y - Φ y) y ≤
-        convexEnvelope (ball 0 3) (fun y => u y - Φ y) x + ⟪ξ, y - x⟫ +
+      (∀ y ∈ ball x (2 * (6 * ρ)), convexEnvelope (ball 0 3) (fun y ↦ u y - Φ y) y ≤
+        convexEnvelope (ball 0 3) (fun y ↦ u y - Φ y) x + ⟪ξ, y - x⟫ +
           Cr * F * (32 / 6) ^ 2 * (6 * ρ) ^ 2) ∧
       ENNReal.ofReal (3 / 8 * volume.real (ball (0 : E) 1) * ρ ^ d) ≤
         volume {z | z ∈ ball x ρ ∧ u z - Φ z ≤
-          convexEnvelope (ball 0 3) (fun y => u y - Φ y) x + ⟪ξ, z - x⟫ + Cr * F * ρ ^ 2} := by
+          convexEnvelope (ball 0 3) (fun y ↦ u y - Φ y) x + ⟪ξ, z - x⟫ + Cr * F * ρ ^ 2} := by
   classical
-  set g : E → ℝ := fun y => u y - Φ y with hg_def
+  set g : E → ℝ := fun y ↦ u y - Φ y with hg_def
   set Γ := convexEnvelope (ball (0 : E) 3) g with hΓ_def
   have hx' := hx
   obtain ⟨hx1, hΓx, hgx⟩ := hx'
   have hx1' : ‖x‖ < 1 := mem_ball_zero_iff.1 hx1
   set ω := volume.real (ball (0 : E) 1)
   have hω : 0 < ω := volume_real_ball_pos d
-  set hf : E → ℝ := fun y => max (u (x + y) - Φ (x + y) - (Γ x + ⟪ξ, y⟫)) 0
-  have hf0 : ∀ y, 0 ≤ hf y := fun y => le_max_right _ _
+  set hf : E → ℝ := fun y ↦ max (u (x + y) - Φ (x + y) - (Γ x + ⟪ξ, y⟫)) 0
+  have hf0 : ∀ y, 0 ≤ hf y := fun y ↦ le_max_right _ _
   have hfc : ContinuousOn hf (ball 0 r₀) := by
-    have hmaps : MapsTo (fun y : E => x + y) (ball 0 r₀) (ball 0 2) := fun y hy => by
+    have hmaps : MapsTo (fun y : E ↦ x + y) (ball 0 r₀) (ball 0 2) := fun y hy ↦ by
       rw [mem_ball_zero_iff] at hy ⊢; linarith [norm_add_le x y]
-    have h1 : ContinuousOn (fun y => u (x + y)) (ball 0 r₀) :=
+    have h1 : ContinuousOn (fun y ↦ u (x + y)) (ball 0 r₀) :=
       hu.2.1.comp (by fun_prop) hmaps
-    have h2 : ContinuousOn (fun y => u (x + y) - Φ (x + y) - (Γ x + ⟪ξ, y⟫)) (ball 0 r₀) :=
+    have h2 : ContinuousOn (fun y ↦ u (x + y) - Φ (x + y) - (Γ x + ⟪ξ, y⟫)) (ball 0 r₀) :=
       (h1.sub (hΦc.comp (continuous_const.add continuous_id)).continuousOn).sub
         (continuous_const.add (continuous_const.inner continuous_id)).continuousOn
     exact (continuous_id.max continuous_const).comp_continuousOn h2
   have hint : ∀ K : ℕ, ENNReal.ofReal (2 - σ) *
       ∫⁻ y in dyAnnulus d r₀ K, ENNReal.ofReal (hf y * nlKernel d σ y) ≤ ENNReal.ofReal F :=
-    fun K => (contact_integral_le hd hσ0 hσ2 hl hlL hu hu0 hΦc hΨ hΦB hΦ0 hΦΨ hx hsupp hr₀
+    fun K ↦ (contact_integral_le hd hσ0 hσ2 hl hlL hu hu0 hΦc hΨ hΦB hΦ0 hΦΨ hx hsupp hr₀
       hr₀1 K).trans (ENNReal.ofReal_le_ofReal hFx)
   obtain ⟨k, hk⟩ := hCr hf F hF hf0 hfc hint
   set r := r₀ / 2 ^ k with hr_def
@@ -501,7 +501,7 @@ theorem pinched_radius (hd : 0 < d) {σ lam Lam ε₀ B Cr r₀ F : ℝ} (hσ0 :
   have hr1 : r ≤ r₀ := div_le_self hr₀.le (one_le_pow₀ (by norm_num))
   have hgB : BddBelow (g '' ball 0 3) := ⟨-B, by
     rintro _ ⟨y, -, rfl⟩; simp only [g]; linarith [hu0 y, (hΦB y).2]⟩
-  have hΓg : ∀ y ∈ ball (0 : E) 3, Γ y ≤ g y := fun y hy => convexEnvelope_le hgB hy
+  have hΓg : ∀ y ∈ ball (0 : E) 3, Γ y ≤ g y := fun y hy ↦ convexEnvelope_le hgB hy
   have hballr : ball x r ⊆ ball (0 : E) 3 := ball_subset_ball' (by
     rw [dist_zero_right]; linarith)
   -- pinching from the good ring `k`
@@ -512,8 +512,8 @@ theorem pinched_radius (hd : 0 < d) {σ lam Lam ε₀ B Cr r₀ F : ℝ} (hσ0 :
       (by positivity) hballr ?_
     have hbad := hk k (by simp)
     refine lt_of_le_of_lt ?_ (hbad.trans_le ?_)
-    · refine le_trans (measure_mono (t := (fun z => z + -x) ⁻¹'
-        {y | y ∈ dyRing d r₀ k ∧ Cr * F * (r₀ / 2 ^ k) ^ 2 < hf y}) fun z hz => ?_)
+    · refine le_trans (measure_mono (t := (fun z ↦ z + -x) ⁻¹'
+        {y | y ∈ dyRing d r₀ k ∧ Cr * F * (r₀ / 2 ^ k) ^ 2 < hf y}) fun z hz ↦ ?_)
         (measure_preimage_add_right volume (-x) _).le
       obtain ⟨hz1, hz2, hz3⟩ := hz
       simp only [mem_preimage, mem_setOf_eq]
@@ -548,7 +548,7 @@ theorem pinched_radius (hd : 0 < d) {σ lam Lam ε₀ B Cr r₀ F : ℝ} (hσ0 :
     rw [← hρ_def] at hbad
     set bad := {y | y ∈ dyRing d r₀ (k + 5) ∧ Cr * F * ρ ^ 2 < hf y}
     set good := {y | y ∈ dyRing d r₀ (k + 5) ∧ hf y ≤ Cr * F * ρ ^ 2}
-    have hcov : dyRing d r₀ (k + 5) ⊆ good ∪ bad := fun y hy => by
+    have hcov : dyRing d r₀ (k + 5) ⊆ good ∪ bad := fun y hy ↦ by
       by_cases h : hf y ≤ Cr * F * ρ ^ 2
       · exact Or.inl ⟨hy, h⟩
       · exact Or.inr ⟨hy, not_le.1 h⟩
@@ -572,8 +572,8 @@ theorem pinched_radius (hd : 0 < d) {σ lam Lam ε₀ B Cr r₀ F : ℝ} (hσ0 :
       rw [← ENNReal.ofReal_sub _ (by positivity)] at h4
       refine le_trans (ENNReal.ofReal_le_ofReal (le_of_eq ?_)) h4
       ring
-    refine hgood.trans (le_trans (measure_mono (t := (fun y => x + y) ⁻¹'
-      {z | z ∈ ball x ρ ∧ u z - Φ z ≤ Γ x + ⟪ξ, z - x⟫ + Cr * F * ρ ^ 2}) fun y hy => ?_)
+    refine hgood.trans (le_trans (measure_mono (t := (fun y ↦ x + y) ⁻¹'
+      {z | z ∈ ball x ρ ∧ u z - Φ z ≤ Γ x + ⟪ξ, z - x⟫ + Cr * F * ρ ^ 2}) fun y hy ↦ ?_)
       (measure_preimage_add volume x _).le)
     obtain ⟨⟨hy1, hy2⟩, hy3⟩ := hy
     simp only [mem_preimage, mem_setOf_eq]
@@ -589,7 +589,7 @@ of measure `≥ c` in `B_{2ρ₁}`. -/
 theorem abp_measure_estimate (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL : lam ≤ Lam)
     (hσ₀ : 0 < σ₀) {ρ₁ : ℝ} (hρ₁ : 0 < ρ₁) (hρ₁' : ρ₁ ≤ 1 / 8) :
     ∃ ε₀ c M : ℝ, 0 < ε₀ ∧ 0 < c ∧ ∀ σ, σ₀ ≤ σ → σ < 2 → ∀ u : E → ℝ, (∀ x, 0 ≤ u x) →
-      IsNonlocalPucciSuper σ lam Lam (fun _ => ε₀) (ball 0 2) u →
+      IsNonlocalPucciSuper σ lam Lam (fun _ ↦ ε₀) (ball 0 2) u →
       (∃ x ∈ ball (0 : E) (1 / 2), u x ≤ 1) →
       ENNReal.ofReal c ≤ volume {y | y ∈ ball (0 : E) (2 * ρ₁) ∧ u y ≤ M} := by
   classical
@@ -613,11 +613,11 @@ theorem abp_measure_estimate (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (
   refine ⟨ε₀, (1 / 7) ^ d / 2 / b', M, hε₀, by positivity, ?_⟩
   intro σ hσ hσ2 u hu0 hu ⟨xb, hxb, huxb⟩
   have hσ0 : 0 < σ := hσ₀.trans_le hσ
-  set g : E → ℝ := fun y => u y - Φ y with hg_def
+  set g : E → ℝ := fun y ↦ u y - Φ y with hg_def
   set Γ := convexEnvelope (ball (0 : E) 3) g with hΓ_def
   have hgc : ContinuousOn g (closedBall 0 1) :=
     (hu.2.1.mono (closedBall_subset_ball (by norm_num))).sub hΦc.continuousOn
-  have hg0 : ∀ y ∈ ball (0 : E) 3, y ∉ ball (0 : E) 1 → 0 ≤ g y := fun y _ hy => by
+  have hg0 : ∀ y ∈ ball (0 : E) 3, y ∉ ball (0 : E) 1 → 0 ≤ g y := fun y _ hy ↦ by
     rw [mem_ball_zero_iff, not_lt] at hy
     simp only [g, hΦ0 y hy, sub_zero]; exact hu0 y
   have hxb1 : xb ∈ ball (0 : E) 1 := ball_subset_ball (by norm_num) hxb
@@ -633,13 +633,13 @@ theorem abp_measure_estimate (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (
     obtain ⟨x, hxF, hsupp⟩ := closedBall_subset_subdiff_abpContact hgc hg0 hxb1
       (by linarith) hη
     exact ⟨x, ⟨hxF.1, η, mem_closedBall_zero_iff.1 hη, hsupp⟩, hsupp⟩
-  choose! ξ hξ using fun x (hx : x ∈ S') => hx.2
-  set Fx : E → ℝ := fun x => (ε₀ + if ‖x‖ < ρ₁ then CΦ else 0) / lam with hFx_def
-  have hFpos : ∀ x, 0 < Fx x := fun x => by
+  choose! ξ hξ using fun x (hx : x ∈ S') ↦ hx.2
+  set Fx : E → ℝ := fun x ↦ (ε₀ + if ‖x‖ < ρ₁ then CΦ else 0) / lam with hFx_def
+  have hFpos : ∀ x, 0 < Fx x := fun x ↦ by
     simp only [Fx]; split_ifs <;> positivity
-  have hFle : ∀ x, Fx x ≤ (1 + CΦ) / lam := fun x => by
+  have hFle : ∀ x, Fx x ≤ (1 + CΦ) / lam := fun x ↦ by
     simp only [Fx]; gcongr; split_ifs <;> linarith
-  have hFM : ∀ x ∈ S', (ε₀ - nonlocalPucciMinus σ lam Lam Φ x) / lam ≤ Fx x := fun x hx => by
+  have hFM : ∀ x ∈ S', (ε₀ - nonlocalPucciMinus σ lam Lam Φ x) / lam ≤ Fx x := fun x hx ↦ by
     obtain ⟨h1, h2⟩ := hΦM σ hσ hσ2 x hx.1.1
     simp only [Fx]
     gcongr
@@ -651,27 +651,27 @@ theorem abp_measure_estimate (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (
           Cr * Fx x * (32 / 6) ^ 2 * (6 * ρ) ^ 2) ∧
       ENNReal.ofReal (3 / 8 * ω * ρ ^ d) ≤
         volume {z | z ∈ ball x ρ ∧ u z - Φ z ≤ Γ x + ⟪ξ x, z - x⟫ + Cr * Fx x * ρ ^ 2} :=
-    fun x hx => pinched_radius hd hσ0 hσ2 hCr0.le hl hlL hu hu0 hΦc hΨ hΦB hΦ0 hΦΨ hρ₁ hρ₁1
-      (fun h F hF h0 hc hi => hCr σ F h hσ0 hσ2 hF h0 hc hi) hx.1 (hξ x hx).2 (hFpos x)
+    fun x hx ↦ pinched_radius hd hσ0 hσ2 hCr0.le hl hlL hu hu0 hΦc hΨ hΦB hΦ0 hΦΨ hρ₁ hρ₁1
+      (fun h F hF h0 hc hi ↦ hCr σ F h hσ0 hσ2 hF h0 hc hi) hx.1 (hξ x hx).2 (hFpos x)
       (hFM x hx)
   choose! ρ hρ using hrad
   obtain ⟨U, hUS, hdisj, hcov⟩ := Vitali.exists_disjoint_subfamily_covering_enlargement_closedBall
-    S' id ρ ρ₁ (fun x hx => (hρ x hx).2.1.trans (by linarith)) 5 (by norm_num)
-  have hmem : ∀ i : U, (i : E) ∈ S' := fun i => hUS i.2
-  have hcount : U.Countable := (hdisj.mono fun _ => ball_subset_closedBall).countable_of_isOpen
-    (fun _ _ => isOpen_ball) fun b hb => nonempty_ball.2 (hρ b (hUS hb)).1
+    S' id ρ ρ₁ (fun x hx ↦ (hρ x hx).2.1.trans (by linarith)) 5 (by norm_num)
+  have hmem : ∀ i : U, (i : E) ∈ S' := fun i ↦ hUS i.2
+  have hcount : U.Countable := (hdisj.mono fun _ ↦ ball_subset_closedBall).countable_of_isOpen
+    (fun _ _ ↦ isOpen_ball) fun b hb ↦ nonempty_ball.2 (hρ b (hUS hb)).1
   have : Countable U := hcount.to_subtype
   -- the covering bound
   have hsum := ofReal_pow_le_tsum_of_cover (by linarith : 0 ≤ ρs) hslopes
-    (fun i : U => (i : E)) (fun i => ξ i) (fun i => 6 * ρ i)
-    (fun i => Cr * Fx i * (32 / 6) ^ 2)
-    (fun i => by have := (hρ i (hmem i)).1; positivity)
-    (fun i => ball_subset_ball' (by
+    (fun i : U ↦ (i : E)) (fun i ↦ ξ i) (fun i ↦ 6 * ρ i)
+    (fun i ↦ Cr * Fx i * (32 / 6) ^ 2)
+    (fun i ↦ by have := (hρ i (hmem i)).1; positivity)
+    (fun i ↦ ball_subset_ball' (by
       have h1 := (hρ i (hmem i)).2.1
       have h2 := mem_ball_zero_iff.1 (hmem i).1.1
       rw [dist_zero_right]; linarith))
-    (fun i => (hξ i (hmem i)).2) (fun i => (hρ i (hmem i)).2.2.1)
-    (fun x hx => by
+    (fun i ↦ (hξ i (hmem i)).2) (fun i ↦ (hρ i (hmem i)).2.2.1)
+    (fun x hx ↦ by
       obtain ⟨b, hb, hsub⟩ := hcov x hx
       refine Set.mem_iUnion.2 ⟨⟨b, hb⟩, ?_⟩
       exact closedBall_subset_ball (by linarith [(hρ b (hUS hb)).1])
@@ -749,19 +749,19 @@ theorem abp_measure_estimate (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (
       congr 2
       simp only [Fx, if_neg hx, add_zero, ha'_def]; ring_nf
   -- summing over the disjoint cores
-  have hdisj' : Pairwise (Function.onFun Disjoint fun i : U => ball (i : E) (ρ i)) :=
-    fun i j hij => (hdisj i.2 j.2 (Subtype.coe_injective.ne hij)).mono ball_subset_closedBall
+  have hdisj' : Pairwise (Function.onFun Disjoint fun i : U ↦ ball (i : E) (ρ i)) :=
+    fun i j hij ↦ (hdisj i.2 j.2 (Subtype.coe_injective.ne hij)).mono ball_subset_closedBall
       ball_subset_closedBall
   have hcore : ∑' i : U, volume (ball (i : E) (ρ i)) ≤ volume (ball (0 : E) 2) := by
-    rw [← measure_iUnion hdisj' fun _ => measurableSet_ball]
-    refine measure_mono (Set.iUnion_subset fun i => ball_subset_ball' ?_)
+    rw [← measure_iUnion hdisj' fun _ ↦ measurableSet_ball]
+    refine measure_mono (Set.iUnion_subset fun i ↦ ball_subset_ball' ?_)
     have h1 := (hρ i (hmem i)).2.1
     have h2 := mem_ball_zero_iff.1 (hmem i).1.1
     rw [dist_zero_right]; linarith
   have hcoreG : ∑' i : U, volume (ball (i : E) (ρ i) ∩ G) ≤ volume G := by
-    rw [← measure_iUnion (fun i j hij => (hdisj' hij).mono inter_subset_left inter_subset_left)
-      fun _ => measurableSet_ball.inter hGmeas]
-    exact measure_mono (Set.iUnion_subset fun i => inter_subset_right)
+    rw [← measure_iUnion (fun i j hij ↦ (hdisj' hij).mono inter_subset_left inter_subset_left)
+      fun _ ↦ measurableSet_ball.inter hGmeas]
+    exact measure_mono (Set.iUnion_subset fun i ↦ inter_subset_right)
   have hmain : ENNReal.ofReal ρs ^ d ≤
       ENNReal.ofReal a' * volume (ball (0 : E) 2) + ENNReal.ofReal b' * volume G := by
     calc ENNReal.ofReal ρs ^ d ≤ _ := hsum

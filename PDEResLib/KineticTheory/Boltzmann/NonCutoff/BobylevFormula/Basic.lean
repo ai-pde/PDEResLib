@@ -46,7 +46,7 @@ variable {d : ℕ}
 it is the constant `b(0)`). -/
 theorem Cutoff.IsGradCutoff.integrable_ang {K : CollisionKernel d} (hK : Cutoff.IsGradCutoff K)
     (z : Vel d) :
-    Integrable (fun σ : sphere (0 : Vel d) 1 => K.ang (⟪z, σ⟫ / ‖z‖)) (sphereMeasure d) := by
+    Integrable (fun σ : sphere (0 : Vel d) 1 ↦ K.ang (⟪z, σ⟫ / ‖z‖)) (sphereMeasure d) := by
   rcases eq_or_ne z 0 with rfl | hz
   · simp only [inner_zero_left, zero_div]
     exact integrable_const _
@@ -70,7 +70,7 @@ theorem integral_B_smul_fourierChar_postVel_sub (K : CollisionKernel d) (v vs ξ
         ((𝐞 (-(⟪v, postVel ξ 0 σ⟫ + ⟪vs, postVelStar ξ 0 σ⟫)) : ℂ) - 𝐞 (-⟪v, ξ⟫))
         ∂(sphereMeasure d) := by
   rcases eq_or_ne v vs with rfl | huv
-  · have h : ∀ σ : Vel d, postVel v v σ = v := fun σ => by
+  · have h : ∀ σ : Vel d, postVel v v σ = v := fun σ ↦ by
       rw [postVel, sub_self, norm_zero, zero_div, zero_smul, add_zero, ← two_smul ℝ v, smul_smul]
       norm_num
     simp [h, inner_postVel_zero_add_inner_postVelStar_zero_self]
@@ -80,16 +80,16 @@ theorem integral_B_smul_fourierChar_postVel_sub (K : CollisionKernel d) (v vs ξ
   have hu0 : u ≠ 0 := sub_ne_zero.2 huv
   have hun : ‖u‖ ≠ 0 := norm_ne_zero_iff.2 hu0
   have hξn : ‖ξ‖ ≠ 0 := norm_ne_zero_iff.2 hξ
-  set F : ℝ → ℝ → ℂ := fun s t => (K.kin ‖u‖ * K.ang s) •
+  set F : ℝ → ℝ → ℂ := fun s t ↦ (K.kin ‖u‖ * K.ang s) •
     ((𝐞 (-((⟪v + vs, ξ⟫ + ‖u‖ * ‖ξ‖ * t) / 2)) : ℂ) - 𝐞 (-⟪v, ξ⟫)) with hF
-  have hl : ∀ σ : Vel d, ‖ξ‖ * ⟪‖ξ‖⁻¹ • ξ, σ⟫ = ⟪σ, ξ⟫ := fun σ => by
+  have hl : ∀ σ : Vel d, ‖ξ‖ * ⟪‖ξ‖⁻¹ • ξ, σ⟫ = ⟪σ, ξ⟫ := fun σ ↦ by
     rw [real_inner_smul_left, ← mul_assoc, mul_inv_cancel₀ hξn, one_mul, real_inner_comm]
-  have hk : ∀ σ : Vel d, ‖u‖ * ⟪‖u‖⁻¹ • u, σ⟫ = ⟪σ, v - vs⟫ := fun σ => by
+  have hk : ∀ σ : Vel d, ‖u‖ * ⟪‖u‖⁻¹ • u, σ⟫ = ⟪σ, v - vs⟫ := fun σ ↦ by
     rw [real_inner_smul_left, ← mul_assoc, mul_inv_cancel₀ hun, one_mul, real_inner_comm]
   calc ∫ σ : sphere (0 : Vel d) 1, K.B u σ •
         ((𝐞 (-⟪postVel v vs σ, ξ⟫) : ℂ) - 𝐞 (-⟪v, ξ⟫)) ∂(sphereMeasure d)
       = ∫ σ : sphere (0 : Vel d) 1, F ⟪‖u‖⁻¹ • u, σ⟫ ⟪‖ξ‖⁻¹ • ξ, σ⟫ ∂(sphereMeasure d) := by
-        refine integral_congr_ae (ae_of_all _ fun σ => ?_)
+        refine integral_congr_ae (ae_of_all _ fun σ ↦ ?_)
         simp only [hF, CollisionKernel.B, inner_div_norm_eq_inner_inv_smul, inner_postVel,
           mul_assoc, hl]
         rw [← hu]
@@ -99,7 +99,7 @@ theorem integral_B_smul_fourierChar_postVel_sub (K : CollisionKernel d) (v vs ξ
             norm_norm, inv_mul_cancel₀ hξn]) F
     _ = _ := by
         rw [← integral_smul]
-        refine integral_congr_ae (ae_of_all _ fun σ => ?_)
+        refine integral_congr_ae (ae_of_all _ fun σ ↦ ?_)
         simp only [hF, inner_div_norm_eq_inner_inv_smul, smul_smul,
           inner_postVel_zero_add_inner_postVelStar_zero, mul_comm ‖u‖ ‖ξ‖, mul_assoc, hk]
 
@@ -109,43 +109,43 @@ convergence of `∫∫ |f(v⋆)| |g(v)| Φ(|v − v⋆|)`,
   (e^{−2πi(⟪v, ξ⁺⟫ + ⟪v⋆, ξ⁻⟫)} − e^{−2πi⟪v, ξ⟫}) dv⋆ dv dσ`, for every `ξ`. -/
 theorem Cutoff.weakCollision_fourierChar_eq_integral_sphere {K : CollisionKernel d}
     (hK : Cutoff.IsGradCutoff K) {f g : Vel d → ℝ}
-    (hfg : Integrable (fun p : Vel d × Vel d => f p.2 * g p.1 * K.kin ‖p.1 - p.2‖)
+    (hfg : Integrable (fun p : Vel d × Vel d ↦ f p.2 * g p.1 * K.kin ‖p.1 - p.2‖)
       ((volume : Measure (Vel d)).prod volume)) (ξ : Vel d) :
-    Cutoff.weakCollision K f g (fun v => (𝐞 (-⟪v, ξ⟫) : ℂ)) =
+    Cutoff.weakCollision K f g (fun v ↦ (𝐞 (-⟪v, ξ⟫) : ℂ)) =
       ∫ σ : sphere (0 : Vel d) 1, K.ang (⟪ξ, σ⟫ / ‖ξ‖) •
         ∫ p : Vel d × Vel d, ((f p.2 * g p.1 * K.kin ‖p.1 - p.2‖ : ℝ) : ℂ) *
           ((𝐞 (-(⟪p.1, postVel ξ 0 σ⟫ + ⟪p.2, postVelStar ξ 0 σ⟫)) : ℂ) - 𝐞 (-⟪p.1, ξ⟫))
           ∂((volume : Measure (Vel d)).prod volume) ∂(sphereMeasure d) := by
   set μ : Measure (Vel d × Vel d) := (volume : Measure (Vel d)).prod volume with hμ
-  set w : Vel d × Vel d → ℂ := fun p => ((f p.2 * g p.1 * K.kin ‖p.1 - p.2‖ : ℝ) : ℂ) with hw
-  set a : sphere (0 : Vel d) 1 → ℝ := fun σ => K.ang (⟪ξ, σ⟫ / ‖ξ‖) with ha
-  set P : (Vel d × Vel d) × sphere (0 : Vel d) 1 → ℂ := fun q =>
+  set w : Vel d × Vel d → ℂ := fun p ↦ ((f p.2 * g p.1 * K.kin ‖p.1 - p.2‖ : ℝ) : ℂ) with hw
+  set a : sphere (0 : Vel d) 1 → ℝ := fun σ ↦ K.ang (⟪ξ, σ⟫ / ‖ξ‖) with ha
+  set P : (Vel d × Vel d) × sphere (0 : Vel d) 1 → ℂ := fun q ↦
     (𝐞 (-(⟪q.1.1, postVel ξ 0 q.2⟫ + ⟪q.1.2, postVelStar ξ 0 q.2⟫)) : ℂ) - 𝐞 (-⟪q.1.1, ξ⟫)
     with hP
-  set G : (Vel d × Vel d) × sphere (0 : Vel d) 1 → ℂ := fun q => a q.2 • (w q.1 * P q) with hG
+  set G : (Vel d × Vel d) × sphere (0 : Vel d) 1 → ℂ := fun q ↦ a q.2 • (w q.1 * P q) with hG
   have hPc : Continuous P := by
     simp only [hP]
     fun_prop
-  have hPb : ∀ q, ‖P q‖ ≤ 2 := fun q => (norm_sub_le _ _).trans
+  have hPb : ∀ q, ‖P q‖ ≤ 2 := fun q ↦ (norm_sub_le _ _).trans
     (by rw [Circle.norm_coe, Circle.norm_coe]; norm_num)
   have hGint : Integrable G (μ.prod (sphereMeasure d)) := by
     have h1 := (hfg.ofReal (𝕜 := ℂ)).mul_prod ((hK.integrable_ang ξ).ofReal (𝕜 := ℂ))
-    refine (h1.mul_bdd hPc.aestronglyMeasurable (ae_of_all _ fun q => hPb q)).congr
-      (ae_of_all _ fun q => ?_)
+    refine (h1.mul_bdd hPc.aestronglyMeasurable (ae_of_all _ fun q ↦ hPb q)).congr
+      (ae_of_all _ fun q ↦ ?_)
     simp only [hG, hw, ha, Complex.real_smul]
     ac_rfl
   have hin : ∀ v vs, ∫ σ, (K.B (v - vs) σ * f vs * g v) •
       ((𝐞 (-⟪postVel v vs σ, ξ⟫) : ℂ) - 𝐞 (-⟪v, ξ⟫)) ∂(sphereMeasure d) =
-      ∫ σ, G ((v, vs), σ) ∂(sphereMeasure d) := fun v vs => by
+      ∫ σ, G ((v, vs), σ) ∂(sphereMeasure d) := fun v vs ↦ by
     have h : ∀ σ : sphere (0 : Vel d) 1, (K.B (v - vs) σ * f vs * g v) •
         ((𝐞 (-⟪postVel v vs σ, ξ⟫) : ℂ) - 𝐞 (-⟪v, ξ⟫)) = (f vs * g v) •
           (K.B (v - vs) σ • ((𝐞 (-⟪postVel v vs σ, ξ⟫) : ℂ) - 𝐞 (-⟪v, ξ⟫))) :=
-      fun σ => by rw [smul_smul]; ring_nf
+      fun σ ↦ by rw [smul_smul]; ring_nf
     rw [integral_congr_ae (ae_of_all _ h), integral_smul, integral_B_smul_fourierChar_postVel_sub,
       smul_smul, Complex.real_smul]
     simp only [hG, ← mul_smul_comm]
     rw [integral_const_mul]
-  have hsplit : ∀ σ, ∫ p, G (p, σ) ∂μ = a σ • ∫ p, w p * P (p, σ) ∂μ := fun σ => by
+  have hsplit : ∀ σ, ∫ p, G (p, σ) ∂μ = a σ • ∫ p, w p * P (p, σ) ∂μ := fun σ ↦ by
     simp only [hG]
     rw [integral_smul]
   unfold Cutoff.weakCollision

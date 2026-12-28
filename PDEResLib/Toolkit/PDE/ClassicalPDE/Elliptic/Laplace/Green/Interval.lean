@@ -33,7 +33,7 @@ open scoped RealInnerProductSpace Laplacian
 `(inf s, sup s)`. -/
 theorem IsOpen.eq_Ioo_sInf_sSup {s : Set ℝ} (ho : IsOpen s) (hc : IsPreconnected s)
     (hb : IsBounded s) (hne : s.Nonempty) : s = Ioo (sInf s) (sSup s) := by
-  refine Subset.antisymm (fun y hy => ?_) (IsConnected.Ioo_csInf_csSup_subset ⟨hne, hc⟩
+  refine Subset.antisymm (fun y hy ↦ ?_) (IsConnected.Ioo_csInf_csSup_subset ⟨hne, hc⟩
     hb.bddBelow hb.bddAbove)
   obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 ho y hy
   have h1 : y - ε / 2 ∈ s := hball (by
@@ -89,19 +89,19 @@ theorem integral_mul_laplacian_of_dirichlet_of_finrank_eq_one (hE : finrank ℝ 
     isBounded_ball hO hΩO (hw.of_le (by norm_num)) hw
   have hR : ∫ x, w x * ⟪gradient w x, outwardNormal (ball c r) x⟫
       ∂boundaryMeasure (ball c r) = 0 :=
-    integral_eq_zero_of_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx => by
+    integral_eq_zero_of_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx ↦ by
       simp only [Pi.zero_apply, hbc x hx, zero_mul])
   have hgrad : ContinuousOn (gradient w) O :=
     (toDual ℝ E).symm.continuous.comp_continuousOn
       (hw.continuousOn_fderiv_of_isOpen hO (by norm_num))
-  have hint : ∀ {f : E → ℝ}, ContinuousOn f O → IntegrableOn f (ball c r) := fun hf =>
+  have hint : ∀ {f : E → ℝ}, ContinuousOn f O → IntegrableOn f (ball c r) := fun hf ↦
     ((hf.mono hΩO).integrableOn_compact hb.isCompact_closure).mono_set subset_closure
-  have h1 : IntegrableOn (fun x => w x * Δ w x) (ball c r) :=
+  have h1 : IntegrableOn (fun x ↦ w x * Δ w x) (ball c r) :=
     hint (hw.continuousOn.mul (hw.continuousOn_laplacian hO))
   rw [hR, integral_add h1 (hint (hgrad.inner hgrad))] at hG
   have hnorm : ∫ x in ball c r, ⟪gradient w x, gradient w x⟫ =
       ∫ x in ball c r, ‖gradient w x‖ ^ 2 :=
-    setIntegral_congr_fun measurableSet_ball fun x _ => real_inner_self_eq_norm_sq _
+    setIntegral_congr_fun measurableSet_ball fun x _ ↦ real_inner_self_eq_norm_sq _
   rw [hnorm] at hG
   linarith
 

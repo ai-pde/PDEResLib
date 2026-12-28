@@ -47,7 +47,7 @@ theorem exists_forall_hasDerivWithinAt_Icc_mem_closedBall
       ∀ t, α t ∈ closedBall x₀ a := by
   obtain ⟨α, hα⟩ := FunSpace.exists_isFixedPt_next hf hx
   refine ⟨α.compProj, by rw [FunSpace.compProj_val, ← hα, FunSpace.next_apply₀], fun t ht ↦ ?_,
-    fun t => α.compProj_mem_closedBall hf.mul_max_le⟩
+    fun t ↦ α.compProj_mem_closedBall hf.mul_max_le⟩
   apply hasDerivWithinAt_picard_Icc t₀.2 hf.continuousOn_uncurry
     α.continuous_compProj.continuousOn (fun _ ht' ↦ α.compProj_mem_closedBall hf.mul_max_le)
     x ht |>.congr_of_mem _ ht
@@ -91,8 +91,8 @@ theorem glue_Icc {f : E → E} {α β : ℝ → E} {a b c : ℝ} (hab : a ≤ b)
     (hβ : ∀ t ∈ Icc b c, HasDerivWithinAt β (f (β t)) (Icc b c) t) (hαβ : α b = β b) :
     ∃ γ : ℝ → E, EqOn γ α (Icc a b) ∧ EqOn γ β (Icc b c) ∧
       ∀ t ∈ Icc a c, HasDerivWithinAt γ (f (γ t)) (Icc a c) t := by
-  set γ : ℝ → E := fun t => if t ≤ b then α t else β t with hγ
-  have hγα : EqOn γ α (Icc a b) := fun t ht => by simp [hγ, ht.2]
+  set γ : ℝ → E := fun t ↦ if t ≤ b then α t else β t with hγ
+  have hγα : EqOn γ α (Icc a b) := fun t ht ↦ by simp [hγ, ht.2]
   have hγβ : EqOn γ β (Icc b c) := by
     intro t ht
     by_cases h : t ≤ b
@@ -100,7 +100,7 @@ theorem glue_Icc {f : E → E} {α β : ℝ → E} {a b c : ℝ} (hab : a ≤ b)
       subst this
       simp [hγ, hαβ]
     · simp [hγ, h]
-  refine ⟨γ, hγα, hγβ, fun t ht => ?_⟩
+  refine ⟨γ, hγα, hγβ, fun t ht ↦ ?_⟩
   rcases lt_trichotomy t b with htb | htb | htb
   · -- `t < b`: `γ` agrees with `α` near `t`
     have hmem : Icc a b ∈ 𝓝[Icc a c] t := by
@@ -172,7 +172,7 @@ theorem exists_step_of_lipschitzWith (hf : LipschitzWith K f) (x₀ : E) (t₀ :
     rw [hL', ha', add_sub_cancel_left, sub_self, NNReal.coe_zero, sub_zero, max_eq_left hpos.le,
       hh, mul_one_div, div_le_iff₀ (by positivity)]
     nlinarith [norm_nonneg (f x₀), K.coe_nonneg]
-  have hPL : IsPicardLindelof (fun _ : ℝ => f) (tmin := t₀) (tmax := t₀ + h)
+  have hPL : IsPicardLindelof (fun _ : ℝ ↦ f) (tmin := t₀) (tmax := t₀ + h)
       ⟨t₀, ⟨le_rfl, by linarith⟩⟩ x₀ a 0 L K :=
     IsPicardLindelof.of_time_independent hb hf.lipschitzOnWith hm
   obtain ⟨α, hα0, hα⟩ := hPL.exists_eq_forall_mem_Icc_hasDerivWithinAt₀
@@ -217,7 +217,7 @@ theorem exists_forall_hasDerivWithinAt_Icc_of_lipschitzWith (hf : LipschitzWith 
     have h2 : T - t₀ ≤ n * h := by rwa [div_le_iff₀ hpos] at h1
     nlinarith
   obtain ⟨α, hα0, hα⟩ := exists_forall_hasDerivWithinAt_Icc_succ_of_lipschitzWith hf x₀ t₀ n
-  exact ⟨α, hα0, fun t ht => (hα t (Icc_subset_Icc_right hT ht)).mono (Icc_subset_Icc_right hT)⟩
+  exact ⟨α, hα0, fun t ht ↦ (hα t (Icc_subset_Icc_right hT ht)).mono (Icc_subset_Icc_right hT)⟩
 
 end Lipschitz
 
@@ -228,20 +228,20 @@ theorem eqOn_Icc_of_lipschitzWith {f : E → E} {K : ℝ≥0} (hf : LipschitzWit
     {a b : ℝ} (hα : ∀ t ∈ Icc a b, HasDerivWithinAt α (f (α t)) (Icc a b) t)
     (hβ : ∀ t ∈ Icc a b, HasDerivWithinAt β (f (β t)) (Icc a b) t) (h0 : α a = β a) :
     EqOn α β (Icc a b) :=
-  ODE_solution_unique (v := fun _ => f) (fun _ => hf)
-    (fun t ht => (hα t ht).continuousWithinAt)
-    (fun t ht => hasDerivWithinAt_Ici_of_Icc ht.1 ht.2 (hα t (Ico_subset_Icc_self ht)))
-    (fun t ht => (hβ t ht).continuousWithinAt)
-    (fun t ht => hasDerivWithinAt_Ici_of_Icc ht.1 ht.2 (hβ t (Ico_subset_Icc_self ht))) h0
+  ODE_solution_unique (v := fun _ ↦ f) (fun _ ↦ hf)
+    (fun t ht ↦ (hα t ht).continuousWithinAt)
+    (fun t ht ↦ hasDerivWithinAt_Ici_of_Icc ht.1 ht.2 (hα t (Ico_subset_Icc_self ht)))
+    (fun t ht ↦ (hβ t ht).continuousWithinAt)
+    (fun t ht ↦ hasDerivWithinAt_Ici_of_Icc ht.1 ht.2 (hβ t (Ico_subset_Icc_self ht))) h0
 
 /-- **Uniqueness on `[a, ∞)` for a globally Lipschitz autonomous field.** -/
 theorem eqOn_Ici_of_lipschitzWith {f : E → E} {K : ℝ≥0} (hf : LipschitzWith K f) {α β : ℝ → E}
     {a : ℝ} (hα : ∀ t ∈ Ici a, HasDerivWithinAt α (f (α t)) (Ici a) t)
     (hβ : ∀ t ∈ Ici a, HasDerivWithinAt β (f (β t)) (Ici a) t) (h0 : α a = β a) :
-    EqOn α β (Ici a) := fun t ht =>
+    EqOn α β (Ici a) := fun t ht ↦
   eqOn_Icc_of_lipschitzWith hf (b := t)
-    (fun s hs => (hα s hs.1).mono Icc_subset_Ici_self)
-    (fun s hs => (hβ s hs.1).mono Icc_subset_Ici_self) h0 ⟨ht, le_rfl⟩
+    (fun s hs ↦ (hα s hs.1).mono Icc_subset_Ici_self)
+    (fun s hs ↦ (hβ s hs.1).mono Icc_subset_Ici_self) h0 ⟨ht, le_rfl⟩
 
 /-- **Global existence on `[t₀, ∞)`.**  For a globally Lipschitz field `f`, the equation
 `x' = f x`, `x t₀ = x₀` has a solution on the whole half-line `[t₀, ∞)` (the solutions on the
@@ -249,22 +249,22 @@ compact intervals `[t₀, T]` are compatible by uniqueness and patch together). 
 theorem exists_forall_hasDerivWithinAt_Ici_of_lipschitzWith [CompleteSpace E] {f : E → E}
     {K : ℝ≥0} (hf : LipschitzWith K f) (x₀ : E) (t₀ : ℝ) :
     ∃ α : ℝ → E, α t₀ = x₀ ∧ ∀ t ∈ Ici t₀, HasDerivWithinAt α (f (α t)) (Ici t₀) t := by
-  choose α hα0 hα using fun T => exists_forall_hasDerivWithinAt_Icc_of_lipschitzWith hf x₀ t₀ T
-  have hcompat : ∀ T₁ T₂, T₁ ≤ T₂ → EqOn (α T₁) (α T₂) (Icc t₀ T₁) := fun T₁ T₂ h =>
+  choose α hα0 hα using fun T ↦ exists_forall_hasDerivWithinAt_Icc_of_lipschitzWith hf x₀ t₀ T
+  have hcompat : ∀ T₁ T₂, T₁ ≤ T₂ → EqOn (α T₁) (α T₂) (Icc t₀ T₁) := fun T₁ T₂ h ↦
     eqOn_Icc_of_lipschitzWith hf (hα T₁)
-      (fun t ht => (hα T₂ t (Icc_subset_Icc_right h ht)).mono (Icc_subset_Icc_right h))
+      (fun t ht ↦ (hα T₂ t (Icc_subset_Icc_right h ht)).mono (Icc_subset_Icc_right h))
       ((hα0 T₁).trans (hα0 T₂).symm)
-  refine ⟨fun t => α (t + 1) t, hα0 (t₀ + 1), fun t ht => ?_⟩
+  refine ⟨fun t ↦ α (t + 1) t, hα0 (t₀ + 1), fun t ht ↦ ?_⟩
   have ht' : t₀ ≤ t := ht
   have h1 : HasDerivWithinAt (α (t + 2)) (f (α (t + 2) t)) (Ici t₀) t :=
     (hα (t + 2) t ⟨ht', by linarith⟩).mono_of_mem_nhdsWithin
       (Icc_mem_nhdsWithin_Ici_left_of_lt ht' (by linarith))
-  have hev : (fun s => α (s + 1) s) =ᶠ[𝓝[Ici t₀] t] α (t + 2) := by
+  have hev : (fun s ↦ α (s + 1) s) =ᶠ[𝓝[Ici t₀] t] α (t + 2) := by
     filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (by linarith : t < t + 1)),
       self_mem_nhdsWithin] with s hs1 hs2
     exact hcompat (s + 1) (t + 2) (by linarith [mem_Iio.1 hs1]) ⟨hs2, by linarith⟩
   have hteq : α (t + 1) t = α (t + 2) t := hcompat (t + 1) (t + 2) (by linarith) ⟨ht', by linarith⟩
-  show HasDerivWithinAt (fun s => α (s + 1) s) (f (α (t + 1) t)) (Ici t₀) t
+  show HasDerivWithinAt (fun s ↦ α (s + 1) s) (f (α (t + 1) t)) (Ici t₀) t
   rw [hteq]
   exact h1.congr_of_eventuallyEq hev hteq
 
@@ -290,15 +290,15 @@ theorem eqOn_Icc_of_continuousOn_hasDerivAt_Ioo {v : ℝ → E → E} {a b : ℝ
       dist (α t) (β t) ≤ dist (α ε) (β ε) * Real.exp (K * (b - a)) := by
     intro ε hε
     have hsub : Icc ε t ⊆ Icc a b := Icc_subset_Icc hε.1.le ht.2
-    have hsub' : Ico ε t ⊆ Ioo a b := fun s hs => ⟨hε.1.trans_le hs.1, hs.2.trans_le ht.2⟩
-    have h1 := dist_le_of_trajectories_ODE_of_mem (v := v) (s := fun _ => closedBall (0 : E)
+    have hsub' : Ico ε t ⊆ Ioo a b := fun s hs ↦ ⟨hε.1.trans_le hs.1, hs.2.trans_le ht.2⟩
+    have h1 := dist_le_of_trajectories_ODE_of_mem (v := v) (s := fun _ ↦ closedBall (0 : E)
         (max C₁ C₂)) (K := K) (a := ε) (b := t) (f := α) (g := β)
-      (fun s hs => hK s (hsub' hs)) (hαc.mono hsub)
-      (fun s hs => (hα s (hsub' hs)).hasDerivWithinAt)
-      (fun s hs => mem_closedBall_zero_iff.2 ((hC₁ s (hsub (Ico_subset_Icc_self hs))).trans
+      (fun s hs ↦ hK s (hsub' hs)) (hαc.mono hsub)
+      (fun s hs ↦ (hα s (hsub' hs)).hasDerivWithinAt)
+      (fun s hs ↦ mem_closedBall_zero_iff.2 ((hC₁ s (hsub (Ico_subset_Icc_self hs))).trans
         (le_max_left _ _)))
-      (hβc.mono hsub) (fun s hs => (hβ s (hsub' hs)).hasDerivWithinAt)
-      (fun s hs => mem_closedBall_zero_iff.2 ((hC₂ s (hsub (Ico_subset_Icc_self hs))).trans
+      (hβc.mono hsub) (fun s hs ↦ (hβ s (hsub' hs)).hasDerivWithinAt)
+      (fun s hs ↦ mem_closedBall_zero_iff.2 ((hC₂ s (hsub (Ico_subset_Icc_self hs))).trans
         (le_max_right _ _)))
       le_rfl t ⟨hε.2.le, le_rfl⟩
     refine h1.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) dist_nonneg)
@@ -306,7 +306,7 @@ theorem eqOn_Icc_of_continuousOn_hasDerivAt_Ioo {v : ℝ → E → E} {a b : ℝ
     have := ht.2
     nlinarith [K.coe_nonneg]
   -- let `ε → a⁺`
-  have hlim : Tendsto (fun ε => dist (α ε) (β ε) * Real.exp (K * (b - a))) (𝓝[>] a)
+  have hlim : Tendsto (fun ε ↦ dist (α ε) (β ε) * Real.exp (K * (b - a))) (𝓝[>] a)
       (𝓝 (dist (α a) (β a) * Real.exp (K * (b - a)))) := by
     have hα' : Tendsto α (𝓝[>] a) (𝓝 (α a)) := by
       rw [← nhdsWithin_Ioo_eq_nhdsGT hat]
@@ -330,9 +330,9 @@ theorem contDiffOn_one_Ici_of_hasDerivWithinAt {f : E → E} (hf : Continuous f)
     {a : ℝ} (hα : ∀ t ∈ Ici a, HasDerivWithinAt α (f (α t)) (Ici a) t) :
     ContDiffOn ℝ 1 α (Ici a) := by
   rw [contDiffOn_one_iff_derivWithin (uniqueDiffOn_Ici a)]
-  refine ⟨fun t ht => (hα t ht).differentiableWithinAt, ?_⟩
-  have hcont : ContinuousOn α (Ici a) := fun t ht => (hα t ht).continuousWithinAt
-  refine (hf.comp_continuousOn hcont).congr fun t ht => ?_
+  refine ⟨fun t ht ↦ (hα t ht).differentiableWithinAt, ?_⟩
+  have hcont : ContinuousOn α (Ici a) := fun t ht ↦ (hα t ht).continuousWithinAt
+  refine (hf.comp_continuousOn hcont).congr fun t ht ↦ ?_
   exact (hα t ht).derivWithin (uniqueDiffOn_Ici a t ht)
 
 end ODE

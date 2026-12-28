@@ -107,15 +107,15 @@ omit [DecidableEq ι] in
 /-- If `ρb` is smooth and periodic, then `initialDensity ε ρb` is smooth and periodic. -/
 theorem isSmoothPeriodic_initialDensity (hρb : IsSmoothPeriodic ρb) :
     IsSmoothPeriodic (initialDensity ε ρb) := by
-  have h0 : IsSmoothPeriodic fun (_ : ℝ) x => ρb 0 x :=
+  have h0 : IsSmoothPeriodic fun (_ : ℝ) x ↦ ρb 0 x :=
     IsSmoothPeriodic.ofSpace (hρb.contDiff_slice 0) (hρb.periodic 0)
-  have h1 : IsSmoothPeriodic fun (_ : ℝ) x => ρb 1 x :=
+  have h1 : IsSmoothPeriodic fun (_ : ℝ) x ↦ ρb 1 x :=
     IsSmoothPeriodic.ofSpace (hρb.contDiff_slice 1) (hρb.periodic 1)
-  have hl : IsSmoothPeriodic fun t (_ : ι → ℝ) => leftCutoff ε t :=
+  have hl : IsSmoothPeriodic fun t (_ : ι → ℝ) ↦ leftCutoff ε t :=
     IsSmoothPeriodic.ofTime contDiff_leftCutoff
-  have hr : IsSmoothPeriodic fun t (_ : ι → ℝ) => rightCutoff ε t :=
+  have hr : IsSmoothPeriodic fun t (_ : ι → ℝ) ↦ rightCutoff ε t :=
     IsSmoothPeriodic.ofTime contDiff_rightCutoff
-  have hm : IsSmoothPeriodic fun t (_ : ι → ℝ) => 1 - leftCutoff ε t - rightCutoff ε t :=
+  have hm : IsSmoothPeriodic fun t (_ : ι → ℝ) ↦ 1 - leftCutoff ε t - rightCutoff ε t :=
     IsSmoothPeriodic.ofTime ((contDiff_const.sub contDiff_leftCutoff).sub contDiff_rightCutoff)
   exact ((hl.mul h0).add (hm.mul hρb)).add (hr.mul h1)
 
@@ -150,7 +150,7 @@ omit [DecidableEq ι] in
 theorem integral_initialDensity (hρb : IsSmoothPeriodic ρb)
     (hmean : ∀ t, ∫ x, ρb t x ∂(vol ι) = ∫ x, ρb 0 x ∂(vol ι)) (t : ℝ) :
     ∫ x, initialDensity ε ρb t x ∂(vol ι) = ∫ x, ρb 0 x ∂(vol ι) := by
-  have hi : ∀ s, Integrable (ρb s) (vol ι) := fun s =>
+  have hi : ∀ s, Integrable (ρb s) (vol ι) := fun s ↦
     integrable_vol_of_continuous (hρb.continuous_slice s)
   unfold initialDensity
   rw [integral_add, integral_add, integral_const_mul, integral_const_mul, integral_const_mul,
@@ -166,7 +166,7 @@ omit [Fintype ι] [DecidableEq ι] in
 theorem dt_initialDensity_eq_zero_left (hε : 0 < ε) (hε3 : ε ≤ 1 / 3) {t : ℝ} (ht : t < ε) :
     dt (initialDensity ε ρb) t = 0 := by
   funext x
-  have hev : (fun s => initialDensity ε ρb s x) =ᶠ[𝓝 t] fun _ => ρb 0 x := by
+  have hev : (fun s ↦ initialDensity ε ρb s x) =ᶠ[𝓝 t] fun _ ↦ ρb 0 x := by
     filter_upwards [Iio_mem_nhds ht] with s hs
     rw [initialDensity_eq_left hε hε3 hs.le]
   simp only [dt, Pi.zero_apply]
@@ -177,7 +177,7 @@ omit [Fintype ι] [DecidableEq ι] in
 theorem dt_initialDensity_eq_zero_right (hε : 0 < ε) (hε3 : ε ≤ 1 / 3) {t : ℝ}
     (ht : 1 - ε < t) : dt (initialDensity ε ρb) t = 0 := by
   funext x
-  have hev : (fun s => initialDensity ε ρb s x) =ᶠ[𝓝 t] fun _ => ρb 1 x := by
+  have hev : (fun s ↦ initialDensity ε ρb s x) =ᶠ[𝓝 t] fun _ ↦ ρb 1 x := by
     filter_upwards [Ioi_mem_nhds ht] with s hs
     rw [initialDensity_eq_right hε hε3 hs.le]
   simp only [dt, Pi.zero_apply]
@@ -187,14 +187,14 @@ omit [DecidableEq ι] in
 /-- Estimate (31): `‖ρ₀(t) − ρb(t)‖_{L^p} ≤ r` on `[0, 1]`, once `ε̃` is small enough that
 `‖ρb(t) − ρb(0)‖_{L^p} ≤ r` for `|t| < 2ε̃` and `‖ρb(t) − ρb(1)‖_{L^p} ≤ r` for `|t − 1| < 2ε̃`. -/
 theorem eLpNorm_initialDensity_sub_le (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) (p : ℝ≥0∞) {r : ℝ}
-    (h0 : ∀ t, |t - 0| ≤ 2 * ε → eLpNorm (fun x => ρb t x - ρb 0 x) p (vol ι) ≤ ENNReal.ofReal r)
-    (h1 : ∀ t, |t - 1| ≤ 2 * ε → eLpNorm (fun x => ρb t x - ρb 1 x) p (vol ι) ≤ ENNReal.ofReal r)
+    (h0 : ∀ t, |t - 0| ≤ 2 * ε → eLpNorm (fun x ↦ ρb t x - ρb 0 x) p (vol ι) ≤ ENNReal.ofReal r)
+    (h1 : ∀ t, |t - 1| ≤ 2 * ε → eLpNorm (fun x ↦ ρb t x - ρb 1 x) p (vol ι) ≤ ENNReal.ofReal r)
     {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
-    eLpNorm (fun x => initialDensity ε ρb t x - ρb t x) p (vol ι) ≤ ENNReal.ofReal r := by
+    eLpNorm (fun x ↦ initialDensity ε ρb t x - ρb t x) p (vol ι) ≤ ENNReal.ofReal r := by
   simp_rw [initialDensity_sub]
   have hc : ∀ (c : ℝ) (g : (ι → ℝ) → ℝ), |c| ≤ 1 →
-      eLpNorm (fun x => c * g x) p (vol ι) ≤ eLpNorm g p (vol ι) := fun c g hc => by
-    rw [show (fun x => c * g x) = c • g from rfl, eLpNorm_const_smul, Real.enorm_eq_ofReal_abs]
+      eLpNorm (fun x ↦ c * g x) p (vol ι) ≤ eLpNorm g p (vol ι) := fun c g hc ↦ by
+    rw [show (fun x ↦ c * g x) = c • g from rfl, eLpNorm_const_smul, Real.enorm_eq_ofReal_abs]
     calc ENNReal.ofReal |c| * eLpNorm g p (vol ι)
         ≤ 1 * eLpNorm g p (vol ι) := by
           gcongr; exact ENNReal.ofReal_le_one.2 hc
@@ -204,14 +204,14 @@ theorem eLpNorm_initialDensity_sub_le (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) (p : 
     have hr0 : rightCutoff ε t = 0 := rightCutoff_eq_zero hε (by linarith)
     simp only [hr0, zero_mul, add_zero]
     refine (hc _ _ (abs_leftCutoff_le_one t)).trans ?_
-    have e := eLpNorm_sub_comm (μ := vol ι) (p := p) (fun x => ρb t x) (fun x => ρb 0 x)
+    have e := eLpNorm_sub_comm (μ := vol ι) (p := p) (fun x ↦ ρb t x) (fun x ↦ ρb 0 x)
     exact e.symm.trans_le (h0 t (by rw [sub_zero, abs_of_nonneg ht.1]; exact h2))
   rcases le_or_gt (1 - 2 * ε) t with h3 | h3
   · -- near `t = 1`: `φ₀ = 0`
     have hl0 : leftCutoff ε t = 0 := leftCutoff_eq_zero hε (by linarith)
     simp only [hl0, zero_mul, zero_add]
     refine (hc _ _ (abs_rightCutoff_le_one t)).trans ?_
-    have e := eLpNorm_sub_comm (μ := vol ι) (p := p) (fun x => ρb t x) (fun x => ρb 1 x)
+    have e := eLpNorm_sub_comm (μ := vol ι) (p := p) (fun x ↦ ρb t x) (fun x ↦ ρb 1 x)
     exact e.symm.trans_le
       (h1 t (by rw [abs_sub_comm, abs_of_nonneg (by linarith [ht.2])]; linarith))
   · -- in the middle: `ρ₀ = ρb`
@@ -236,7 +236,7 @@ variable {d : ℕ}
 /-- The residual `∂ₜρ₀ + div (ρ₀ u₀)` of the continuity equation. -/
 noncomputable def residual (ρ₀ : ℝ → (Fin d → ℝ) → ℝ) (u₀ : ℝ → (Fin d → ℝ) → Fin d → ℝ)
     (t : ℝ) (x : Fin d → ℝ) : ℝ :=
-  dt ρ₀ t x + div (fun y => ρ₀ t y • u₀ t y) x
+  dt ρ₀ t x + div (fun y ↦ ρ₀ t y • u₀ t y) x
 
 /-- `R₀(t) = −antidiv (∂ₜρ₀(t) + div (ρ₀(t) u₀(t)))`. -/
 noncomputable def residualDefect (ρ₀ : ℝ → (Fin d → ℝ) → ℝ)
@@ -247,9 +247,9 @@ variable {ρ₀ : ℝ → (Fin d → ℝ) → ℝ} {u₀ : ℝ → (Fin d → �
 
 /-- For `u₀ = 0` the residual is `∂ₜρ₀`. -/
 theorem residual_zero_field (ρ₀ : ℝ → (Fin d → ℝ) → ℝ) :
-    residual ρ₀ (fun _ _ => 0) = dt ρ₀ := by
+    residual ρ₀ (fun _ _ ↦ 0) = dt ρ₀ := by
   funext t x
-  have hz : (fun y => ρ₀ t y • (0 : Fin d → ℝ)) = fun _ => 0 := by funext y; simp
+  have hz : (fun y ↦ ρ₀ t y • (0 : Fin d → ℝ)) = fun _ ↦ 0 := by funext y; simp
   simp only [residual, hz, div_zero_fun, add_zero]
 
 /-- If `ρ₀` is smooth and periodic and `u₀` is smooth and periodic, then `residual ρ₀ u₀` is
@@ -278,8 +278,8 @@ theorem integral_dt_eq_zero (hρ : IsSmoothPeriodic ρ₀)
     (hmean : ∀ t, ∫ x, ρ₀ t x ∂(vol (Fin d)) = ∫ x, ρ₀ 0 x ∂(vol (Fin d))) (t : ℝ) :
     ∫ x, dt ρ₀ t x ∂(vol (Fin d)) = 0 := by
   have h := (hρ.hasDerivAt_integral t).deriv
-  have hc : (fun τ => ∫ y, ρ₀ τ y ∂(vol (Fin d))) = fun _ => ∫ y, ρ₀ 0 y ∂(vol (Fin d)) :=
-    funext fun τ => hmean τ
+  have hc : (fun τ ↦ ∫ y, ρ₀ τ y ∂(vol (Fin d))) = fun _ ↦ ∫ y, ρ₀ 0 y ∂(vol (Fin d)) :=
+    funext fun τ ↦ hmean τ
   rw [hc, deriv_const] at h
   exact h.symm
 
@@ -306,7 +306,7 @@ theorem residual_eq_zero_iff (hρ : IsSmoothPeriodic ρ₀) (hu : IsSmoothPeriod
     (h0 : ∀ t, ∫ x, residual ρ₀ u₀ t x ∂(vol (Fin d)) = 0)
     (hdiv : ∀ t x, div (u₀ t) x = 0) (t : ℝ) :
     residual ρ₀ u₀ t = 0 ↔ residualDefect ρ₀ u₀ t = 0 := by
-  refine ⟨residualDefect_eq_zero, fun h => ?_⟩
+  refine ⟨residualDefect_eq_zero, fun h ↦ ?_⟩
   funext x
   have e := (isClassicalDefectSolution_residualDefect hρ hu h0 hdiv).eq t x
   have h00 : div (0 : (Fin d → ℝ) → Fin d → ℝ) x = 0 := div_zero_fun x
@@ -323,9 +323,9 @@ variable {n : ℕ} {ρ₀ : ℝ → (Fin (n + 1) → ℝ) → ℝ} {u₀ : ℝ �
 theorem integral_residual (hρ : IsSmoothPeriodic ρ₀) (hu : IsSmoothPeriodic u₀)
     (hmean : ∀ t, ∫ x, ρ₀ t x ∂(vol (Fin (n + 1))) = ∫ x, ρ₀ 0 x ∂(vol (Fin (n + 1)))) (t : ℝ) :
     ∫ x, residual ρ₀ u₀ t x ∂(vol (Fin (n + 1))) = 0 := by
-  have hF1 : ContDiff ℝ 1 fun y => ρ₀ t y • u₀ t y :=
+  have hF1 : ContDiff ℝ 1 fun y ↦ ρ₀ t y • u₀ t y :=
     ((hρ.contDiff_slice t).smul (hu.contDiff_slice t)).of_le (by simp)
-  have hFp : IsPeriodic fun y => ρ₀ t y • u₀ t y := fun m x => by
+  have hFp : IsPeriodic fun y ↦ ρ₀ t y • u₀ t y := fun m x ↦ by
     simp only [hρ.periodic t m x, hu.periodic t m x]
   unfold residual
   rw [integral_add (integrable_vol_of_continuous (hρ.dt.continuous_slice t))
@@ -352,7 +352,7 @@ variable {d : ℕ} {ε : ℝ} {ρb : ℝ → (Fin d → ℝ) → ℝ}
 /-- `R₀(t) = − antidiv (∂ₜ ρ₀(t))`. -/
 noncomputable def initialDefect (ε : ℝ) (ρb : ℝ → (Fin d → ℝ) → ℝ) :
     ℝ → (Fin d → ℝ) → Fin d → ℝ :=
-  residualDefect (initialDensity ε ρb) fun _ _ => 0
+  residualDefect (initialDensity ε ρb) fun _ _ ↦ 0
 
 /-- If `ρb` is smooth and periodic, then `initialDefect ε ρb` is smooth and periodic. -/
 theorem isSmoothPeriodic_initialDefect (hρb : IsSmoothPeriodic ρb) :
@@ -373,12 +373,12 @@ theorem initialDefect_eq_zero_right (hε : 0 < ε) (hε3 : ε ≤ 1 / 3) {t : �
 /-- `(ρ₀, 0, R₀)` solves the continuity-defect equation. -/
 theorem initial_isClassicalDefectSolution (hρb : IsSmoothPeriodic ρb)
     (hmean : ∀ t, ∫ x, ρb t x ∂(vol (Fin d)) = ∫ x, ρb 0 x ∂(vol (Fin d))) :
-    IsClassicalDefectSolution (initialDensity ε ρb) (fun _ _ => 0) (initialDefect ε ρb) := by
+    IsClassicalDefectSolution (initialDensity ε ρb) (fun _ _ ↦ 0) (initialDefect ε ρb) := by
   have hρ₀ := isSmoothPeriodic_initialDensity (ε := ε) hρb
-  refine isClassicalDefectSolution_residualDefect hρ₀ (IsSmoothPeriodic.const 0) (fun t => ?_)
-    fun _ x => div_zero_fun x
+  refine isClassicalDefectSolution_residualDefect hρ₀ (IsSmoothPeriodic.const 0) (fun t ↦ ?_)
+    fun _ x ↦ div_zero_fun x
   rw [residual_zero_field]
-  exact integral_dt_eq_zero hρ₀ (fun τ => (integral_initialDensity hρb hmean τ).trans
+  exact integral_dt_eq_zero hρ₀ (fun τ ↦ (integral_initialDensity hρb hmean τ).trans
     (integral_initialDensity hρb hmean 0).symm) t
 
 end defect
@@ -394,13 +394,13 @@ omit [DecidableEq ι] in
 theorem exists_initial_eLpNorm_sub_le (hρb : IsSmoothPeriodic ρb) (p : ℝ≥0∞) {r : ℝ}
     (hr : 0 < r) :
     ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1 / 4 ∧ ∀ t ∈ Icc (0 : ℝ) 1,
-      eLpNorm (fun x => initialDensity ε ρb t x - ρb t x) p (vol ι) ≤ ENNReal.ofReal r := by
+      eLpNorm (fun x ↦ initialDensity ε ρb t x - ρb t x) p (vol ι) ≤ ENNReal.ofReal r := by
   obtain ⟨δ₀, hδ₀, h0⟩ := hρb.exists_forall_eLpNorm_sub_le 0 hr p
   obtain ⟨δ₁, hδ₁, h1⟩ := hρb.exists_forall_eLpNorm_sub_le 1 hr p
-  refine ⟨min (1 / 4) (min δ₀ δ₁ / 4), by positivity, min_le_left _ _, fun t ht => ?_⟩
+  refine ⟨min (1 / 4) (min δ₀ δ₁ / 4), by positivity, min_le_left _ _, fun t ht ↦ ?_⟩
   have hε : 0 < min (1 / 4) (min δ₀ δ₁ / 4) := by positivity
-  refine eLpNorm_initialDensity_sub_le hε (min_le_left _ _) p (fun s hs => h0 s ?_)
-    (fun s hs => h1 s ?_) ht
+  refine eLpNorm_initialDensity_sub_le hε (min_le_left _ _) p (fun s hs ↦ h0 s ?_)
+    (fun s hs ↦ h1 s ?_) ht
   · calc |s - 0| ≤ 2 * min (1 / 4) (min δ₀ δ₁ / 4) := hs
       _ ≤ 2 * (min δ₀ δ₁ / 4) := by gcongr; exact min_le_right _ _
       _ < δ₀ := by linarith [min_le_left δ₀ δ₁]

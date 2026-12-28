@@ -34,7 +34,7 @@ variable {n : ℕ}
 the elliptic layer's `hessianEntry`. -/
 noncomputable def spatialLaplacian (z : EuclideanSpace ℝ (Fin n) → ℝ → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (t : ℝ) : ℝ :=
-  ∑ i, Elliptic.hessianEntry (fun y => z y t) x i i
+  ∑ i, Elliptic.hessianEntry (fun y ↦ z y t) x i i
 
 /-- The parabolic boundary of the cylinder `U × (0, T]`:
 initial slice `Ū × {0}` together with the lateral boundary `∂U × [0, T]`. -/
@@ -49,9 +49,9 @@ is on the parabolic boundary. -/
 private theorem strict_case {U : Set (EuclideanSpace ℝ (Fin n))}
     (hUopen : IsOpen U) (hUbdd : Bornology.IsBounded U) (hUne : U.Nonempty)
     {T : ℝ} (hT : 0 < T) {w : EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
-    (hw_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ => w p.1 p.2)
+    (hw_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ ↦ w p.1 p.2)
       (closure U ×ˢ Icc 0 T))
-    (hw_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => w y t) x)
+    (hw_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y ↦ w y t) x)
     (hw_time : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (w x) (deriv (w x) t) t)
     (hw_strict : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
       deriv (w x) t - spatialLaplacian w x t < 0) :
@@ -64,16 +64,16 @@ private theorem strict_case {U : Set (EuclideanSpace ℝ (Fin n))}
   obtain ⟨p₀, hp₀_mem, hp₀_max⟩ := hK_compact.exists_isMaxOn hK_ne hw_cont
   -- If p₀ is on the parabolic boundary, done
   suffices hp₀_pb : p₀ ∈ parabolicBoundary U T from
-    ⟨p₀, hp₀_pb, fun q hq => hp₀_max hq⟩
+    ⟨p₀, hp₀_pb, fun q hq ↦ hp₀_max hq⟩
   -- Otherwise derive contradiction
   by_contra hp₀_not_pb
   set x₀ := p₀.1; set t₀ := p₀.2
   have hx₀_cl : x₀ ∈ closure U := (mem_prod.mp hp₀_mem).1
   have ht₀_Icc : t₀ ∈ Icc 0 T := (mem_prod.mp hp₀_mem).2
   -- p₀ ∉ parabolicBoundary: not on initial slice and not on lateral boundary
-  have hp₀_not_init : t₀ ≠ 0 := fun h =>
+  have hp₀_not_init : t₀ ≠ 0 := fun h ↦
     hp₀_not_pb (Or.inl ⟨hx₀_cl, h⟩)
-  have hp₀_not_lat : x₀ ∉ frontier U := fun h =>
+  have hp₀_not_lat : x₀ ∉ frontier U := fun h ↦
     hp₀_not_pb (Or.inr ⟨h, ht₀_Icc⟩)
   -- x₀ ∈ closure U \ frontier U ⊆ U (for open U: interior U = U)
   have hx₀_U : x₀ ∈ U := by
@@ -84,14 +84,14 @@ private theorem strict_case {U : Set (EuclideanSpace ℝ (Fin n))}
   have ht₀_Ioc : t₀ ∈ Ioc 0 T :=
     ⟨lt_of_le_of_ne ht₀_Icc.1 (Ne.symm hp₀_not_init), ht₀_Icc.2⟩
   -- (i) Spatial: the slice y ↦ w y t₀ has a local max at x₀
-  have hslice_max : IsLocalMax (fun y => w y t₀) x₀ := by
+  have hslice_max : IsLocalMax (fun y ↦ w y t₀) x₀ := by
     have : ∀ᶠ y in 𝓝 x₀, w y t₀ ≤ w x₀ t₀ := by
       filter_upwards [hUopen.mem_nhds hx₀_U] with y hy
       exact hp₀_max (mk_mem_prod (subset_closure hy) ht₀_Icc)
     exact this
   -- Hessian NSD: spatialLaplacian ≤ 0
   have hslap_nonpos : spatialLaplacian w x₀ t₀ ≤ 0 :=
-    Finset.sum_nonpos fun i _ =>
+    Finset.sum_nonpos fun i _ ↦
       Elliptic.hessian_nsd_at_interior_max (hw_space x₀ hx₀_U t₀ ht₀_Ioc) hslice_max
         (EuclideanSpace.single i 1)
   -- (ii) Time: deriv ≥ 0 via left difference quotients
@@ -120,9 +120,9 @@ parabolic boundary. -/
 theorem weak_max_principle {U : Set (EuclideanSpace ℝ (Fin n))}
     (hUopen : IsOpen U) (hUbdd : Bornology.IsBounded U) (hUne : U.Nonempty)
     {T : ℝ} (hT : 0 < T) {z : EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
-    (hz_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ => z p.1 p.2)
+    (hz_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ ↦ z p.1 p.2)
       (closure U ×ˢ Icc 0 T))
-    (hz_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => z y t) x)
+    (hz_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y ↦ z y t) x)
     (hz_time : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (z x)
       (deriv (z x) t) t)
     (hsub : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
@@ -150,7 +150,7 @@ theorem weak_max_principle {U : Set (EuclideanSpace ℝ (Fin n))}
       ∀ q ∈ closure U ×ˢ Icc 0 T, (z q.1 q.2 - ε * q.2) ≤ (z p.1 p.2 - ε * p.2) := by
     intro ε hε
     refine strict_case hUopen hUbdd hUne hT
-      (w := fun x t => z x t - ε * t) ?_ ?_ ?_ ?_
+      (w := fun x t ↦ z x t - ε * t) ?_ ?_ ?_ ?_
     · -- continuity
       exact hz_cont.sub ((continuous_const.mul continuous_snd).continuousOn)
     · -- C² in space
@@ -158,24 +158,24 @@ theorem weak_max_principle {U : Set (EuclideanSpace ℝ (Fin n))}
       exact (hz_space x hx t ht).sub contDiffAt_const
     · -- time derivative
       intro x hx t ht
-      have hd_eps : HasDerivAt (fun s => ε * s) ε t := by
+      have hd_eps : HasDerivAt (fun s ↦ ε * s) ε t := by
         simpa using (hasDerivAt_id t).const_mul ε
       have hzd := hz_time x hx t ht
-      have hwd : HasDerivAt (fun s => z x s - ε * s) (deriv (z x) t - ε) t :=
+      have hwd : HasDerivAt (fun s ↦ z x s - ε * s) (deriv (z x) t - ε) t :=
         hzd.sub hd_eps
       rw [hwd.deriv]; exact hwd
     · -- strict subsolution
       intro x hx t ht
-      have hd_eps : HasDerivAt (fun s => ε * s) ε t := by
+      have hd_eps : HasDerivAt (fun s ↦ ε * s) ε t := by
         simpa using (hasDerivAt_id t).const_mul ε
       have hzd := hz_time x hx t ht
-      have hwd : HasDerivAt (fun s => z x s - ε * s) (deriv (z x) t - ε) t :=
+      have hwd : HasDerivAt (fun s ↦ z x s - ε * s) (deriv (z x) t - ε) t :=
         hzd.sub hd_eps
       -- spatialLaplacian of z_ε = spatialLaplacian of z
-      have hslap_eq : spatialLaplacian (fun x t => z x t - ε * t) x t = spatialLaplacian z x t := by
+      have hslap_eq : spatialLaplacian (fun x t ↦ z x t - ε * t) x t = spatialLaplacian z x t := by
         simp only [spatialLaplacian, Elliptic.hessianEntry]
         congr 1; ext i
-        have hfn : (fun y => z y t - ε * t) = (fun y => z y t) - fun _ => ε * t := by ext; simp
+        have hfn : (fun y ↦ z y t - ε * t) = (fun y ↦ z y t) - fun _ ↦ ε * t := by ext; simp
         rw [hfn, iteratedFDeriv_sub_apply (hz_space x hx t ht) contDiffAt_const]
         simp [iteratedFDeriv_const_of_ne (by norm_num : (2 : ℕ) ≠ 0)]
       rw [hwd.deriv, hslap_eq]
@@ -183,7 +183,7 @@ theorem weak_max_principle {U : Set (EuclideanSpace ℝ (Fin n))}
   -- Max of z on ∂ₚ
   obtain ⟨pb, hpb_mem, hpb_max⟩ :=
     hpb_compact.exists_isMaxOn hpb_ne (hz_cont.mono hpb_sub)
-  refine ⟨pb, hpb_mem, fun q hq => ?_⟩
+  refine ⟨pb, hpb_mem, fun q hq ↦ ?_⟩
   -- For all ε > 0: z q ≤ z pb + ε * T
   suffices h : ∀ ε : ℝ, 0 < ε → z q.1 q.2 ≤ z pb.1 pb.2 + ε * T by
     by_contra hcon; push Not at hcon
@@ -210,12 +210,12 @@ ordered at time `0` and equal on the lateral boundary stay ordered. -/
 theorem comparison_le {U : Set (EuclideanSpace ℝ (Fin n))}
     (hUopen : IsOpen U) (hUbdd : Bornology.IsBounded U) (hUne : U.Nonempty)
     {T : ℝ} (hT : 0 < T) {u₁ u₂ : EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
-    (h₁_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ => u₁ p.1 p.2)
+    (h₁_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ ↦ u₁ p.1 p.2)
       (closure U ×ˢ Icc 0 T))
-    (h₂_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ => u₂ p.1 p.2)
+    (h₂_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ ↦ u₂ p.1 p.2)
       (closure U ×ˢ Icc 0 T))
-    (h₁_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => u₁ y t) x)
-    (h₂_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => u₂ y t) x)
+    (h₁_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y ↦ u₁ y t) x)
+    (h₂_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y ↦ u₂ y t) x)
     (h₁_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
       HasDerivAt (u₁ x) (spatialLaplacian u₁ x t) t)
     (h₂_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
@@ -224,37 +224,37 @@ theorem comparison_le {U : Set (EuclideanSpace ℝ (Fin n))}
     (hlat : ∀ x ∈ frontier U, ∀ t ∈ Icc 0 T, u₁ x t ≤ u₂ x t) :
     ∀ x ∈ closure U, ∀ t ∈ Icc 0 T, u₁ x t ≤ u₂ x t := by
   -- w = u₁ - u₂
-  have hw_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ => u₁ p.1 p.2 - u₂ p.1 p.2)
+  have hw_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ ↦ u₁ p.1 p.2 - u₂ p.1 p.2)
       (closure U ×ˢ Icc 0 T) := h₁_cont.sub h₂_cont
   have hw_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
-      ContDiffAt ℝ 2 (fun y => u₁ y t - u₂ y t) x := fun x hx t ht =>
+      ContDiffAt ℝ 2 (fun y ↦ u₁ y t - u₂ y t) x := fun x hx t ht ↦
     (h₁_space x hx t ht).sub (h₂_space x hx t ht)
   -- The time derivative of w
   have hw_deriv : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
-      HasDerivAt (fun s => u₁ x s - u₂ x s)
-        (spatialLaplacian u₁ x t - spatialLaplacian u₂ x t) t := fun x hx t ht =>
+      HasDerivAt (fun s ↦ u₁ x s - u₂ x s)
+        (spatialLaplacian u₁ x t - spatialLaplacian u₂ x t) t := fun x hx t ht ↦
     (h₁_heat x hx t ht).sub (h₂_heat x hx t ht)
   -- spatialLaplacian of w = difference of spatialLaplacians
   have hslap_eq : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
-      spatialLaplacian (fun x t => u₁ x t - u₂ x t) x t =
+      spatialLaplacian (fun x t ↦ u₁ x t - u₂ x t) x t =
         spatialLaplacian u₁ x t - spatialLaplacian u₂ x t := by
     intro x hx t ht
     simp only [spatialLaplacian, Elliptic.hessianEntry]
     rw [← Finset.sum_sub_distrib]
     congr 1; ext i
-    have : (fun y => u₁ y t - u₂ y t) = (fun y => u₁ y t) - fun y => u₂ y t := by ext; simp
+    have : (fun y ↦ u₁ y t - u₂ y t) = (fun y ↦ u₁ y t) - fun y ↦ u₂ y t := by ext; simp
     rw [this, iteratedFDeriv_sub_apply (h₁_space x hx t ht) (h₂_space x hx t ht)]
     simp
   -- w is a subsolution: deriv(w) - Δw = 0 ≤ 0
   have hw_sub : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
-      deriv (fun s => u₁ x s - u₂ x s) t -
-        spatialLaplacian (fun x t => u₁ x t - u₂ x t) x t ≤ 0 := by
+      deriv (fun s ↦ u₁ x s - u₂ x s) t -
+        spatialLaplacian (fun x t ↦ u₁ x t - u₂ x t) x t ≤ 0 := by
     intro x hx t ht
     rw [(hw_deriv x hx t ht).deriv, hslap_eq x hx t ht, sub_self]
   -- w has the right HasDerivAt form for weak_max_principle
   have hw_time : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
-      HasDerivAt (fun s => u₁ x s - u₂ x s)
-        (deriv (fun s => u₁ x s - u₂ x s) t) t := by
+      HasDerivAt (fun s ↦ u₁ x s - u₂ x s)
+        (deriv (fun s ↦ u₁ x s - u₂ x s) t) t := by
     intro x hx t ht
     rw [(hw_deriv x hx t ht).deriv]
     exact hw_deriv x hx t ht
@@ -276,12 +276,12 @@ case of `comparison_le` in which `u₁ = u₂` on `∂U × [0, T]`. -/
 theorem comparison {U : Set (EuclideanSpace ℝ (Fin n))}
     (hUopen : IsOpen U) (hUbdd : Bornology.IsBounded U) (hUne : U.Nonempty)
     {T : ℝ} (hT : 0 < T) {u₁ u₂ : EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
-    (h₁_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ => u₁ p.1 p.2)
+    (h₁_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ ↦ u₁ p.1 p.2)
       (closure U ×ˢ Icc 0 T))
-    (h₂_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ => u₂ p.1 p.2)
+    (h₂_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ ↦ u₂ p.1 p.2)
       (closure U ×ˢ Icc 0 T))
-    (h₁_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => u₁ y t) x)
-    (h₂_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => u₂ y t) x)
+    (h₁_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y ↦ u₁ y t) x)
+    (h₂_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y ↦ u₂ y t) x)
     (h₁_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
       HasDerivAt (u₁ x) (spatialLaplacian u₁ x t) t)
     (h₂_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
@@ -290,6 +290,6 @@ theorem comparison {U : Set (EuclideanSpace ℝ (Fin n))}
     (hlat : ∀ x ∈ frontier U, ∀ t ∈ Icc 0 T, u₁ x t = u₂ x t) :
     ∀ x ∈ closure U, ∀ t ∈ Icc 0 T, u₁ x t ≤ u₂ x t :=
   comparison_le hUopen hUbdd hUne hT h₁_cont h₂_cont h₁_space h₂_space h₁_heat h₂_heat hinit
-    (fun x hx t ht => le_of_eq (hlat x hx t ht))
+    (fun x hx t ht ↦ le_of_eq (hlat x hx t ht))
 
 end Parabolic

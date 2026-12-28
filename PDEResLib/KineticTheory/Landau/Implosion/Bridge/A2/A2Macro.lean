@@ -52,10 +52,10 @@ theorem reSt5_I_smul_embL (t : R3 × ℝ × ℝ) : reSt5 (Complex.I • embL t) 
 theorem st5ToMacro_LE (P : ImplodingProfile) {U : R3 → St5} (hU : ContDiff ℝ ∞ U) :
     st5ToMacro (LE P U) = eulerOp (limBg P) 0 (st5ToMacro U) := by
   set g₁ := st5ToMacro U
-  set g₂ := st5ToMacro (fun X => -Complex.I • U X)
+  set g₂ := st5ToMacro (fun X ↦ -Complex.I • U X)
   have hg₁ : ContDiff ℝ ∞ g₁ := reSt5.contDiff.comp hU
   have hg₂ : ContDiff ℝ ∞ g₂ := reSt5.contDiff.comp (hU.const_smul (-Complex.I))
-  have hd : ∀ {g : MacroField}, ContDiff ℝ ∞ g → Differentiable ℝ (macroToSt5 g) := fun hg =>
+  have hd : ∀ {g : MacroField}, ContDiff ℝ ∞ g → Differentiable ℝ (macroToSt5 g) := fun hg ↦
     (embL.contDiff.comp hg).differentiable (by simp)
   have eU : U = macroToSt5 g₁ + Complex.I • macroToSt5 g₂ := by
     funext X
@@ -78,33 +78,33 @@ section Slice
 variable {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup V]
   [NormedSpace ℝ V]
 
-/-- If `fun q : ℝ × E => F q.1 q.2` is smooth, then `fun q : ℝ × E => iteratedFDeriv ℝ n (F q.1)
+/-- If `fun q : ℝ × E ↦ F q.1 q.2` is smooth, then `fun q : ℝ × E ↦ iteratedFDeriv ℝ n (F q.1)
 q.2` is smooth. -/
 theorem contDiff_iteratedFDeriv_slice {F : ℝ → E → V}
-    (hF : ContDiff ℝ ∞ fun q : ℝ × E => F q.1 q.2) (n : ℕ) :
-    ContDiff ℝ ∞ fun q : ℝ × E => iteratedFDeriv ℝ n (F q.1) q.2 := by
+    (hF : ContDiff ℝ ∞ fun q : ℝ × E ↦ F q.1 q.2) (n : ℕ) :
+    ContDiff ℝ ∞ fun q : ℝ × E ↦ iteratedFDeriv ℝ n (F q.1) q.2 := by
   induction n with
   | zero =>
-    have e : (fun q : ℝ × E => iteratedFDeriv ℝ 0 (F q.1) q.2) =
-        fun q => (continuousMultilinearCurryFin0 ℝ E V).symm (F q.1 q.2) := by
+    have e : (fun q : ℝ × E ↦ iteratedFDeriv ℝ 0 (F q.1) q.2) =
+        fun q ↦ (continuousMultilinearCurryFin0 ℝ E V).symm (F q.1 q.2) := by
       funext q
       ext v
       simp
     rw [e]
     exact (continuousMultilinearCurryFin0 ℝ E V).symm.contDiff.comp hF
   | succ n ih =>
-    have e : (fun q : ℝ × E => iteratedFDeriv ℝ (n + 1) (F q.1) q.2) =
-        fun q => (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (n + 1) => E) V).symm
-          (fderiv ℝ (fun X => iteratedFDeriv ℝ n (F q.1) X) q.2) := by
+    have e : (fun q : ℝ × E ↦ iteratedFDeriv ℝ (n + 1) (F q.1) q.2) =
+        fun q ↦ (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (n + 1) ↦ E) V).symm
+          (fderiv ℝ (fun X ↦ iteratedFDeriv ℝ n (F q.1) X) q.2) := by
       funext q
       rw [iteratedFDeriv_succ_eq_comp_left]
       rfl
     rw [e]
-    have hf : ContDiff ℝ ∞ (Function.uncurry fun (q : ℝ × E) (X : E) =>
+    have hf : ContDiff ℝ ∞ (Function.uncurry fun (q : ℝ × E) (X : E) ↦
         iteratedFDeriv ℝ n (F q.1) X) :=
       ih.comp (contDiff_fst.fst.prodMk contDiff_snd)
-    exact (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (n + 1) => E) V).symm.contDiff.comp
-      (hf.fderiv (n := ∞) (g := fun q : ℝ × E => q.2) contDiff_snd
+    exact (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (n + 1) ↦ E) V).symm.contDiff.comp
+      (hf.fderiv (n := ∞) (g := fun q : ℝ × E ↦ q.2) contDiff_snd
         (by exact_mod_cast le_top))
 
 end Slice
@@ -118,7 +118,7 @@ theorem iteratedFDeriv_eq_zero_far {f : Vel 3 → Vel 3 × ℝ × ℝ} {R : ℝ}
     (hf : ∀ X : Vel 3, R < ‖X‖ → f X = 0) (n : ℕ) {X : Vel 3} (hX : R < ‖X‖) :
     iteratedFDeriv ℝ n f X = 0 := by
   have ho : IsOpen {Y : Vel 3 | R < ‖Y‖} := isOpen_lt continuous_const continuous_norm
-  have hev : f =ᶠ[𝓝 X] fun _ => 0 := by
+  have hev : f =ᶠ[𝓝 X] fun _ ↦ 0 := by
     filter_upwards [ho.mem_nhds hX] with Y hY using hf Y hY
   rw [hev.iteratedFDeriv ℝ n |>.eq_of_nhds, iteratedFDeriv_fun_zero]
 
@@ -126,14 +126,14 @@ theorem iteratedFDeriv_eq_zero_far {f : Vel 3 → Vel 3 × ℝ × ℝ} {R : ℝ}
 Then `iterDtW j W s X` vanishes. -/
 theorem iterDtW_eq_zero_far {T R : ℝ} (hsupp : ∀ s ∈ Icc (-T) T, ∀ X : Vel 3, R < ‖X‖ → W s X = 0)
     (j : ℕ) {s : ℝ} (hs : s ∈ Ioo (-T) T) (X : Vel 3) (hX : R < ‖X‖) : iterDtW j W s X = 0 := by
-  have hev : (fun τ => W τ X) =ᶠ[𝓝 s] fun _ => 0 := by
+  have hev : (fun τ ↦ W τ X) =ᶠ[𝓝 s] fun _ ↦ 0 := by
     filter_upwards [Ioo_mem_nhds hs.1 hs.2] with τ hτ using hsupp τ ⟨hτ.1.le, hτ.2.le⟩ X hX
   simp only [iterDtW]
   rw [hev.iteratedDeriv_eq, iteratedDeriv_const]
   split_ifs <;> rfl
 
 /-- **Time derivatives of compactly supported smooth families are regular.** -/
-theorem isMacroRegular_iterDtW_of_supp (hW : ContDiff ℝ ∞ fun q : ℝ × Vel 3 => W q.1 q.2)
+theorem isMacroRegular_iterDtW_of_supp (hW : ContDiff ℝ ∞ fun q : ℝ × Vel 3 ↦ W q.1 q.2)
     (hsupp : ∀ T : ℝ, ∃ R : ℝ, ∀ s ∈ Icc (-T) T, ∀ X : Vel 3, R < ‖X‖ → W s X = 0) (η : ℝ)
     (j : ℕ) (s : ℝ) : IsMacroRegular η (iterDtW j W s) := by
   obtain ⟨R, hR⟩ := hsupp (|s| + 1)
@@ -141,23 +141,23 @@ theorem isMacroRegular_iterDtW_of_supp (hW : ContDiff ℝ ∞ fun q : ℝ × Vel
   have hc : ContDiff ℝ ∞ (iterDtW j W s) :=
     hD.comp (contDiff_const.prodMk contDiff_id)
   refine isMacroRegular_of_compact hc ?_ η
-  refine HasCompactSupport.intro (isCompact_closedBall (0 : Vel 3) R) fun X hX => ?_
+  refine HasCompactSupport.intro (isCompact_closedBall (0 : Vel 3) R) fun X hX ↦ ?_
   rw [Metric.mem_closedBall, dist_zero_right, not_le] at hX
   exact iterDtW_eq_zero_far hR j ⟨by linarith [neg_abs_le s], by linarith [le_abs_self s]⟩ X hX
 
 /-- **Compactly supported smooth families are `IsMacroFamilyLoc`.** -/
-theorem isMacroFamilyLoc_of_supp (hW : ContDiff ℝ ∞ fun q : ℝ × Vel 3 => W q.1 q.2)
+theorem isMacroFamilyLoc_of_supp (hW : ContDiff ℝ ∞ fun q : ℝ × Vel 3 ↦ W q.1 q.2)
     (hsupp : ∀ T : ℝ, ∃ R : ℝ, ∀ s ∈ Icc (-T) T, ∀ X : Vel 3, R < ‖X‖ → W s X = 0) (η : ℝ) :
     IsMacroFamilyLoc η W := by
-  refine ⟨hW, fun T n => ?_⟩
+  refine ⟨hW, fun T n ↦ ?_⟩
   obtain ⟨R, hR⟩ := hsupp (|T| + 1)
-  have hD1 : ContDiff ℝ ∞ fun q : ℝ × Vel 3 => dtW W q.1 q.2 := by
+  have hD1 : ContDiff ℝ ∞ fun q : ℝ × Vel 3 ↦ dtW W q.1 q.2 := by
     have := contDiff_iteratedDeriv_fst hW 1
-    have e : (fun q : ℝ × Vel 3 => iteratedDeriv 1 (fun τ => W τ q.2) q.1) =
-        fun q => dtW W q.1 q.2 := funext fun q => by rw [iteratedDeriv_one]; rfl
+    have e : (fun q : ℝ × Vel 3 ↦ iteratedDeriv 1 (fun τ ↦ W τ q.2) q.1) =
+        fun q ↦ dtW W q.1 q.2 := funext fun q ↦ by rw [iteratedDeriv_one]; rfl
     rw [e] at this
     exact this
-  set g : ℝ × Vel 3 → ℝ := fun q => bracket q.2 ^ (η + 2 * (n : ℝ)) *
+  set g : ℝ × Vel 3 → ℝ := fun q ↦ bracket q.2 ^ (η + 2 * (n : ℝ)) *
     (‖iteratedFDeriv ℝ n (W q.1) q.2‖ ^ 2 + ‖iteratedFDeriv ℝ n (dtW W q.1) q.2‖ ^ 2)
   have hg : Continuous g :=
     ((continuous_bracket_rpow _).comp continuous_snd).mul
@@ -165,12 +165,12 @@ theorem isMacroFamilyLoc_of_supp (hW : ContDiff ℝ ∞ fun q : ℝ × Vel 3 => 
         ((contDiff_iteratedFDeriv_slice hD1 n).continuous.norm.pow 2))
   obtain ⟨C, hC⟩ := ((isCompact_Icc (a := -T) (b := T)).prod
     (isCompact_closedBall (0 : Vel 3) R)).exists_bound_of_continuousOn hg.continuousOn
-  have hTT : ∀ s ∈ Icc (-T) T, s ∈ Ioo (-(|T| + 1)) (|T| + 1) := fun s hs =>
+  have hTT : ∀ s ∈ Icc (-T) T, s ∈ Ioo (-(|T| + 1)) (|T| + 1) := fun s hs ↦
     ⟨by linarith [hs.1, le_abs_self T], by linarith [hs.2, le_abs_self T]⟩
   have hbound : ∀ X : Vel 3, ⨆ s ∈ Icc (-T) T, ENNReal.ofReal (g (s, X)) ≤
-      (Metric.closedBall (0 : Vel 3) R).indicator (fun _ => ENNReal.ofReal C) X := by
+      (Metric.closedBall (0 : Vel 3) R).indicator (fun _ ↦ ENNReal.ofReal C) X := by
     intro X
-    refine iSup₂_le fun s hs => ?_
+    refine iSup₂_le fun s hs ↦ ?_
     by_cases hX : X ∈ Metric.closedBall (0 : Vel 3) R
     · rw [indicator_of_mem hX]
       refine ENNReal.ofReal_le_ofReal ((le_abs_self _).trans ?_)
@@ -179,17 +179,17 @@ theorem isMacroFamilyLoc_of_supp (hW : ContDiff ℝ ∞ fun q : ℝ × Vel 3 => 
     · rw [indicator_of_notMem hX]
       rw [Metric.mem_closedBall, dist_zero_right, not_le] at hX
       have h1 : iteratedFDeriv ℝ n (W s) X = 0 :=
-        iteratedFDeriv_eq_zero_far (fun Y hY => by
+        iteratedFDeriv_eq_zero_far (fun Y hY ↦ by
           have := iterDtW_eq_zero_far hR 0 (hTT s hs) Y hY
           simpa [iterDtW] using this) n hX
       have h2 : iteratedFDeriv ℝ n (dtW W s) X = 0 :=
-        iteratedFDeriv_eq_zero_far (fun Y hY => by
+        iteratedFDeriv_eq_zero_far (fun Y hY ↦ by
           have := iterDtW_eq_zero_far hR 1 (hTT s hs) Y hY
           simpa [iterDtW, dtW, iteratedDeriv_one] using this) n hX
       simp [g, h1, h2]
   calc ∫⁻ X, ⨆ s ∈ Icc (-T) T, ENNReal.ofReal (bracket X ^ (η + 2 * (n : ℝ)) *
         (‖iteratedFDeriv ℝ n (W s) X‖ ^ 2 + ‖iteratedFDeriv ℝ n (dtW W s) X‖ ^ 2))
-      ≤ ∫⁻ X, (Metric.closedBall (0 : Vel 3) R).indicator (fun _ => ENNReal.ofReal C) X :=
+      ≤ ∫⁻ X, (Metric.closedBall (0 : Vel 3) R).indicator (fun _ ↦ ENNReal.ofReal C) X :=
         lintegral_mono hbound
     _ < ⊤ := by
         rw [lintegral_indicator_const measurableSet_closedBall]

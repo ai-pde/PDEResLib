@@ -42,7 +42,7 @@ noncomputable section
 namespace HyperbolicEquations
 
 /-- The tuple `(e_{i 0}, …, e_{i (r-1)})` of coordinate vectors. -/
-local notation "𝐞[" i "]" => fun l => EuclideanSpace.single (i l) (1 : ℝ)
+local notation "𝐞[" i "]" => fun l ↦ EuclideanSpace.single (i l) (1 : ℝ)
 
 variable {n m : ℕ}
 
@@ -51,46 +51,46 @@ variable {n m : ℕ}
 /-- `x ↦ a x (F x)` is `C^r` for `C^r` maps `a` (with `ℂ`-linear values) and `F`. -/
 theorem contDiff_clm_apply_complex_of {r : WithTop ℕ∞} {a : Sp n → (St m →L[ℂ] St m)}
     {F : Sp n → St m} (ha : ContDiff ℝ r a) (hF : ContDiff ℝ r F) :
-    ContDiff ℝ r (fun x => a x (F x)) :=
+    ContDiff ℝ r (fun x ↦ a x (F x)) :=
   ((ContinuousLinearMap.restrictScalarsL ℂ (St m) (St m) ℝ ℝ).contDiff.comp ha).clm_apply hF
 
 theorem continuous_iteratedFDeriv_apply {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     {r : ℕ} {F : Sp n → G} (hF : ContDiff ℝ r F) (v : Fin r → Sp n) :
-    Continuous fun x => iteratedFDeriv ℝ r F x v :=
+    Continuous fun x ↦ iteratedFDeriv ℝ r F x v :=
   (continuous_eval_const v).comp (hF.continuous_iteratedFDeriv le_rfl)
 
 theorem hasCompactSupport_iteratedFDeriv_apply {G : Type*} [NormedAddCommGroup G]
     [NormedSpace ℝ G] {F : Sp n → G} (hF : HasCompactSupport F) (r : ℕ) (v : Fin r → Sp n) :
-    HasCompactSupport fun x => iteratedFDeriv ℝ r F x v :=
+    HasCompactSupport fun x ↦ iteratedFDeriv ℝ r F x v :=
   (hF.iteratedFDeriv (𝕜 := ℝ) r).comp_left
-    (g := fun T : ContinuousMultilinearMap ℝ (fun _ : Fin r => Sp n) G => T v) rfl
+    (g := fun T : ContinuousMultilinearMap ℝ (fun _ : Fin r ↦ Sp n) G ↦ T v) rfl
 
 /-- The coordinate tuple of `Fin.cons a i` is `Fin.cons e_a (e_i)`. -/
 theorem single_comp_cons {r : ℕ} (a : Fin n) (i : Fin r → Fin n) :
     (𝐞[(Fin.cons a i : Fin (r + 1) → Fin n)] : Fin (r + 1) → Sp n) =
       Fin.cons (EuclideanSpace.single a (1 : ℝ)) 𝐞[i] := by
   funext l
-  refine Fin.cases ?_ (fun l => ?_) l <;> simp
+  refine Fin.cases ?_ (fun l ↦ ?_) l <;> simp
 
 /-- `∂_{(a, i)} F = ∂_a ∂_i F` where `D^r F` is differentiable. -/
 theorem iteratedFDeriv_cons_apply {F : Sp n → St m} {r : ℕ} {x : Sp n}
     (hF : DifferentiableAt ℝ (iteratedFDeriv ℝ r F) x) (a : Fin n) (i : Fin r → Fin n) :
     iteratedFDeriv ℝ (r + 1) F x 𝐞[(Fin.cons a i : Fin (r + 1) → Fin n)] =
-      pd a (fun y => iteratedFDeriv ℝ r F y 𝐞[i]) x := by
+      pd a (fun y ↦ iteratedFDeriv ℝ r F y 𝐞[i]) x := by
   rw [single_comp_cons, iteratedFDeriv_succ_apply_cons hF]
   rfl
 
 /-- Multiplication of test functions by a smooth real function. -/
 def smulTest (f : Sp n → ℝ) (hf : ContDiff ℝ ∞ f) :
     𝓓((⊤ : Opens (Sp n)), St m) →ₗ[ℂ] 𝓓((⊤ : Opens (Sp n)), St m) where
-  toFun U := ⟨fun x => f x • U x, hf.smul U.contDiff, U.hasCompactSupport.smul_left (f := f),
+  toFun U := ⟨fun x ↦ f x • U x, hf.smul U.contDiff, U.hasCompactSupport.smul_left (f := f),
     by simp⟩
-  map_add' U V := TestFunction.ext fun x => by simp [smul_add]
-  map_smul' c U := TestFunction.ext fun x => by simp [smul_comm (f x) c]
+  map_add' U V := TestFunction.ext fun x ↦ by simp [smul_add]
+  map_smul' c U := TestFunction.ext fun x ↦ by simp [smul_comm (f x) c]
 
 @[simp]
 theorem coe_smulTest (f : Sp n → ℝ) (hf : ContDiff ℝ ∞ f) (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
-    (smulTest f hf U : Sp n → St m) = fun x => f x • U x :=
+    (smulTest f hf U : Sp n → St m) = fun x ↦ f x • U x :=
   rfl
 
 
@@ -100,23 +100,23 @@ theorem coe_smulTest (f : Sp n → ℝ) (hf : ContDiff ℝ ∞ f) (U : 𝓓((⊤
 functions, `∂ᵢ U x = D^j U x (e_{i 0}, …, e_{i (j-1)})`. -/
 def hkInner (k : ℕ) (w : Sp n → ℝ) (U V : Sp n → St m) : ℂ :=
   ∑ j ∈ Finset.range (k + 1), ∑ i : Fin j → Fin n, ∫ x, (w x : ℂ) *
-    ⟪iteratedFDeriv ℝ j U x (fun l => EuclideanSpace.single (i l) (1 : ℝ)),
-      iteratedFDeriv ℝ j V x (fun l => EuclideanSpace.single (i l) (1 : ℝ))⟫_ℂ
+    ⟪iteratedFDeriv ℝ j U x (fun l ↦ EuclideanSpace.single (i l) (1 : ℝ)),
+      iteratedFDeriv ℝ j V x (fun l ↦ EuclideanSpace.single (i l) (1 : ℝ))⟫_ℂ
 
 /-- The weighted squared `Hᵏ` norm `Σ_{j ≤ k} Σ_{i : Fin j → Fin n} ∫ w ‖∂ᵢU‖²` of a function. -/
 def hkNormSq (k : ℕ) (w : Sp n → ℝ) (U : Sp n → St m) : ℝ :=
   ∑ j ∈ Finset.range (k + 1), ∑ i : Fin j → Fin n, ∫ x, w x *
-    ‖iteratedFDeriv ℝ j U x (fun l => EuclideanSpace.single (i l) (1 : ℝ))‖ ^ 2
+    ‖iteratedFDeriv ℝ j U x (fun l ↦ EuclideanSpace.single (i l) (1 : ℝ))‖ ^ 2
 
 theorem re_hkInner_self (k : ℕ) (w : Sp n → ℝ) (U : Sp n → St m) :
     RCLike.re (hkInner k w U U) = hkNormSq k w U := by
   simp only [hkInner, hkNormSq, map_sum]
-  refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_
   have h : ∀ x, (w x : ℂ) *
-      ⟪iteratedFDeriv ℝ j U x (fun l => EuclideanSpace.single (i l) (1 : ℝ)),
-        iteratedFDeriv ℝ j U x (fun l => EuclideanSpace.single (i l) (1 : ℝ))⟫_ℂ =
-      ((w x * ‖iteratedFDeriv ℝ j U x (fun l => EuclideanSpace.single (i l) (1 : ℝ))‖ ^ 2 :
-        ℝ) : ℂ) := fun x => by
+      ⟪iteratedFDeriv ℝ j U x (fun l ↦ EuclideanSpace.single (i l) (1 : ℝ)),
+        iteratedFDeriv ℝ j U x (fun l ↦ EuclideanSpace.single (i l) (1 : ℝ))⟫_ℂ =
+      ((w x * ‖iteratedFDeriv ℝ j U x (fun l ↦ EuclideanSpace.single (i l) (1 : ℝ))‖ ^ 2 :
+        ℝ) : ℂ) := fun x ↦ by
     rw [inner_self_eq_norm_sq_to_K]; push_cast; rfl
   rw [integral_congr_ae (ae_of_all _ h), integral_complex_ofReal]
   exact Complex.ofReal_re _
@@ -203,21 +203,21 @@ theorem eLpNorm_one_eq (f : Sp n → St m) :
 theorem memLp_volume {k : ℕ} (u : Hk n m k) : MemLp (u : Sp n → St m) 2 volume := by
   have key : ∀ f : Sp n → St m,
       MemLp f 2 ((ContinuousWeight.one (⊤ : Opens (Sp n))).measure volume) → MemLp f 2 volume :=
-    fun f hf => by rwa [measure_one_volume] at hf
+    fun f hf ↦ by rwa [measure_one_volume] at hf
   exact key _ (Lp.memLp u.toLp)
 
 /-- The inclusion `Hᵏ → L²` (the `L²` of K5 batch 1). -/
 def toL2one (k : ℕ) : Hk n m k →L[ℂ] L2 n m :=
   LinearMap.mkContinuous
-    { toFun := fun u => (memLp_volume u).toLp _
-      map_add' := fun u v => by
+    { toFun := fun u ↦ (memLp_volume u).toLp _
+      map_add' := fun u v ↦ by
         rw [← MemLp.toLp_add]
         refine MemLp.toLp_congr _ _ (ae_one_iff.1 ?_)
         exact Lp.coeFn_add u.toLp v.toLp
-      map_smul' := fun c u => by
+      map_smul' := fun c u ↦ by
         rw [← MemLp.toLp_const_smul]
         refine MemLp.toLp_congr _ _ (ae_one_iff.1 ?_)
-        exact Lp.coeFn_smul c u.toLp } 1 fun u => by
+        exact Lp.coeFn_smul c u.toLp } 1 fun u ↦ by
     rw [one_mul]
     refine le_trans (le_of_eq ?_) (norm_toLp_le u)
     simp only [LinearMap.coe_mk, AddHom.coe_mk]
@@ -234,7 +234,7 @@ theorem toL2one_ofTestFunction (k : ℕ) (U : 𝓓((⊤ : Opens (Sp n)), St m)) 
 theorem toL2one_injective (k : ℕ) : Function.Injective (toL2one (n := n) (m := m) k) := by
   intro u v h
   refine ext (Lp.ext ?_)
-  have h1 := (coeFn_toL2one k u).symm.trans ((congrArg (fun f : L2 n m => (f : Sp n → St m)) h
+  have h1 := (coeFn_toL2one k u).symm.trans ((congrArg (fun f : L2 n m ↦ (f : Sp n → St m)) h
     ▸ coeFn_toL2one k v))
   exact ae_one_iff.2 h1
 
@@ -245,9 +245,9 @@ variable (S : SymmetricSystem n m)
 /-- `L` on test functions. -/
 def opTest : 𝓓((⊤ : Opens (Sp n)), St m) →ₗ[ℂ] 𝓓((⊤ : Opens (Sp n)), St m) where
   toFun U := (IsTest.op S (isTest_testFunction U)).toTestFunction
-  map_add' U V := TestFunction.ext fun x => congrFun
+  map_add' U V := TestFunction.ext fun x ↦ congrFun
     (S.op_add (isTest_testFunction U) (isTest_testFunction V)) x
-  map_smul' c U := TestFunction.ext fun x => congrFun
+  map_smul' c U := TestFunction.ext fun x ↦ congrFun
     (S.op_const_smul (isTest_testFunction U) c) x
 
 @[simp]

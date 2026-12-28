@@ -47,15 +47,15 @@ variable {n : ℕ} {μ : Measure (EuclideanSpace ℝ (Fin n))} {Ω : Opens (Eucl
 `eᵢ = EuclideanSpace.single i 1`. It is `weakPartialDerivSingle μ Ω i u` a.e.
 (`WkpSpace.coeFn_partialDerivLp`). -/
 def partialDerivLp (i : Fin n) (hk : 1 ≤ k) (u : WkpSpace μ Ω p k F) : Lp F p (μ.restrict Ω) :=
-  (FrobeniusMultilinear.applyCLM fun _ : Fin 1 => EuclideanSpace.single i (1 : ℝ)).compLp
+  (FrobeniusMultilinear.applyCLM fun _ : Fin 1 ↦ EuclideanSpace.single i (1 : ℝ)).compLp
     (u.derivLp 1 hk)
 
 /-- `∂ᵢu = Du eᵢ` a.e. on `Ω`. -/
 theorem coeFn_partialDerivLp_eq_weakFDeriv (i : Fin n) (hk : 1 ≤ k) (u : WkpSpace μ Ω p k F) :
     (u.partialDerivLp i hk : EuclideanSpace ℝ (Fin n) → F) =ᵐ[μ.restrict Ω]
-      fun x => weakFDeriv μ Ω u x (EuclideanSpace.single i 1) := by
+      fun x ↦ weakFDeriv μ Ω u x (EuclideanSpace.single i 1) := by
   filter_upwards [ContinuousLinearMap.coeFn_compLp (FrobeniusMultilinear.applyCLM (F := F)
-    fun _ : Fin 1 => EuclideanSpace.single i (1 : ℝ)) (u.derivLp 1 hk), coeFn_derivLp 1 hk u]
+    fun _ : Fin 1 ↦ EuclideanSpace.single i (1 : ℝ)) (u.derivLp 1 hk), coeFn_derivLp 1 hk u]
     with x h1 h2
   rw [partialDerivLp, h1, h2, FrobeniusMultilinear.applyCLM_apply,
     FrobeniusMultilinear.ofFrobenius_toFrobenius, weakFDeriv_apply]
@@ -98,7 +98,7 @@ theorem norm_partialDerivLp_le [Fact (1 ≤ p)] (i : Fin n) (hk : 1 ≤ k)
     (u : WkpSpace μ Ω p k F) : ‖u.partialDerivLp i hk‖ ≤ ‖u‖ := by
   refine (ContinuousLinearMap.norm_compLp_le _ _).trans ?_
   have h := FrobeniusMultilinear.norm_applyCLM_le (F := F)
-    fun _ : Fin 1 => EuclideanSpace.single i (1 : ℝ)
+    fun _ : Fin 1 ↦ EuclideanSpace.single i (1 : ℝ)
   simp only [PiLp.norm_single, norm_one, Finset.prod_const_one] at h
   exact (mul_le_of_le_one_left (norm_nonneg _) h).trans (u.norm_derivLp_le 1 hk)
 

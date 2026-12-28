@@ -26,7 +26,7 @@ variable {d : ℕ} {γ : ℝ}
 
 /-- For Schwartz `f` and `γ > −1`, the integrand of `A[f](v) w` is integrable. -/
 theorem integrable_diffMatrix_integrand (hγ : -1 < γ) (f : 𝓢(Vel d, ℝ)) (v w : Vel d) :
-    Integrable fun vs => f vs • kernel γ (v - vs) w := by
+    Integrable fun vs ↦ f vs • kernel γ (v - vs) w := by
   have h := (integrable_convK_integrand (continuous_kernelCLM hγ) (norm_kernelCLM_le hγ)
     (ContinuousLinearMap.lsmul ℝ ℝ) f v).comp_sub_left v
   have h2 := (ContinuousLinearMap.apply ℝ (Vel d) w).integrable_comp h
@@ -34,7 +34,7 @@ theorem integrable_diffMatrix_integrand (hγ : -1 < γ) (f : 𝓢(Vel d, ℝ)) (
 
 /-- For Schwartz `f` and `γ ≥ 0`, the integrand of `b[f](v)` is integrable. -/
 theorem integrable_drift_integrand (hγ : 0 ≤ γ) (f : 𝓢(Vel d, ℝ)) (v : Vel d) :
-    Integrable fun vs => f vs • kernelDiv γ (v - vs) := by
+    Integrable fun vs ↦ f vs • kernelDiv γ (v - vs) := by
   have h := (integrable_convK_integrand (continuous_kernelDiv hγ) (norm_kernelDiv_le_pow hγ)
     (ContinuousLinearMap.lsmul ℝ ℝ) f v).comp_sub_left v
   simpa using h
@@ -43,8 +43,8 @@ theorem integrable_drift_integrand (hγ : 0 ≤ γ) (f : 𝓢(Vel d, ℝ)) (v : 
 and `x`, the integrands defining `A[f(t, x, ·)](v) w` and `b[f(t, x, ·)](v)` are integrable. -/
 theorem IsLandauSolution.collision_integrable {ε₀ T : ℝ} {f : ℝ → Vel 3 → Vel 3 → ℝ}
     (hf : IsLandauSolution γ ε₀ T f) (hγ : 0 ≤ γ) {t : ℝ} (ht : t ∈ Ico 0 T) (x : Vel 3) :
-    (∀ v w : Vel 3, Integrable fun vs => f t x vs • kernel γ (v - vs) w) ∧
-      ∀ v : Vel 3, Integrable fun vs => f t x vs • kernelDiv γ (v - vs) := by
+    (∀ v w : Vel 3, Integrable fun vs ↦ f t x vs • kernel γ (v - vs) w) ∧
+      ∀ v : Vel 3, Integrable fun vs ↦ f t x vs • kernelDiv γ (v - vs) := by
   obtain ⟨φ, hφ⟩ := hf.2.1 t ht x
   rw [← hφ]
   exact ⟨integrable_diffMatrix_integrand (by linarith) φ, integrable_drift_integrand hγ φ⟩

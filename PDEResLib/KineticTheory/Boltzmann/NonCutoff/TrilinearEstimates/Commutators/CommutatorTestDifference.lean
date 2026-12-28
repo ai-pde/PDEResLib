@@ -30,17 +30,17 @@ private theorem AMUXY.JFA.lintegral_testDifference_outgoing_eq (R : CollisionKer
     (hRm : Measurable R.kin) (hb : Measurable R.ang) (ρ : ℝ) (h : S) :
     let Y (p : P) := M p.2.2 ^ (ρ / 2) * (h p.2.1 - h p.1.1)
     (∫⁻ x : Z, ‖Y (collisionPair x)‖ₑ ^ (2 : ℝ) ∂ R.collisionMeasure) =
-      collisionDifferenceEnergyWith R (fun v => M v ^ ρ) h := by
+      collisionDifferenceEnergyWith R (fun v ↦ M v ^ ρ) h := by
   intro Y
-  have hq : Continuous (fun v : V => M v ^ (ρ / 2)) :=
-    continuous_maxwellian.rpow_const (fun v => Or.inl (stdMaxwellian_pos v).ne')
+  have hq : Continuous (fun v : V ↦ M v ^ (ρ / 2)) :=
+    continuous_maxwellian.rpow_const (fun v ↦ Or.inl (stdMaxwellian_pos v).ne')
   have hY : Continuous Y := (hq.comp continuous_snd.snd).mul
     ((h.continuous.comp continuous_snd.fst).sub (h.continuous.comp continuous_fst.fst))
   rw [← lintegral_map (hY.measurable.enorm.pow_const _)
     (continuous_collisionPair (d := 3)).measurable, map_collisionPair_eq R hRm hb,
     lintegral_map (hY.measurable.enorm.pow_const _)
       (continuous_swap.comp continuous_collisionPair).measurable]
-  refine lintegral_congr fun x => ?_
+  refine lintegral_congr fun x ↦ ?_
   rw [← ofReal_norm, show (2 : ℝ) = ((2 : ℕ) : ℝ) from rfl, ENNReal.rpow_natCast,
     ← ENNReal.ofReal_pow (norm_nonneg _), Real.norm_eq_abs, sq_abs]
   simp only [Y, Function.comp_apply, collisionPair, Prod.fst_swap, Prod.snd_swap, mul_pow]
@@ -69,7 +69,7 @@ theorem
   intro β a L
   let R := K.regularizedPower γ
   have hRm : Measurable R.kin := by
-    change Measurable (fun r : ℝ => (1 + r ^ 2) ^ (γ / 2))
+    change Measurable (fun r : ℝ ↦ (1 + r ^ 2) ^ (γ / 2))
     fun_prop
   obtain ⟨C, hC⟩ := hK.exists_angular_tail_bound
   obtain ⟨A, hA, hinput⟩ := exists_lintegral_regularized_gaussian_weightIncrement_sq_mul_le
@@ -83,14 +83,14 @@ theorem
   let p : ℝ := 1 / 2
   have hp : 0 ≤ p := by norm_num [p]
   refine ⟨A ^ p * B ^ p, ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hp hA)
-    (ENNReal.rpow_ne_top_of_nonneg hp hB), fun f g h => ?_⟩
+    (ENNReal.rpow_ne_top_of_nonneg hp hB), fun f g h ↦ ?_⟩
   let q (v : V) := M v ^ (ρ / 2)
   let W (v : V) := bracket v ^ ℓ
   let X (x : P) := q x.2.2 * (W x.2.1 - W x.1.1) * f x.1.2 * g x.1.1
   let Y (x : P) := q x.2.2 * (h x.2.1 - h x.1.1)
   let m := R.collisionMeasure
   have hq : Continuous q := continuous_maxwellian.rpow_const
-    (fun v => Or.inl (stdMaxwellian_pos v).ne')
+    (fun v ↦ Or.inl (stdMaxwellian_pos v).ne')
   have hW : Continuous W := continuous_bracket_rpow _
   have hf := f.continuous
   have hg := g.continuous
@@ -109,7 +109,7 @@ theorem
     ring
   simp_rw [← hEq, enorm_mul]
   have hc := ENNReal.lintegral_mul_le_Lp_mul_Lq m Real.HolderConjugate.two_two
-    (f := fun x : Z => ‖X (collisionPair x)‖ₑ) (g := fun x => ‖Y (collisionPair x)‖ₑ)
+    (f := fun x : Z ↦ ‖X (collisionPair x)‖ₑ) (g := fun x ↦ ‖Y (collisionPair x)‖ₑ)
     (hX.comp continuous_collisionPair).measurable.enorm.aemeasurable
     (hY.comp continuous_collisionPair).measurable.enorm.aemeasurable
   refine hc.trans ?_
@@ -117,7 +117,7 @@ theorem
     else min (weightedVelocityEnergy 0 f * weightedVelocityEnergy (a + β) g)
       (weightedVelocityEnergy β f * weightedVelocityEnergy a g)
   have hx : (∫⁻ x : Z, ‖X (collisionPair x)‖ₑ ^ (2 : ℝ) ∂m) ≤ A * I := by
-    refine le_trans (le_of_eq (lintegral_congr fun x => ?_))
+    refine le_trans (le_of_eq (lintegral_congr fun x ↦ ?_))
       (hinput true f.continuous.measurable g.continuous.measurable)
     rw [← ofReal_norm, show (2 : ℝ) = ((2 : ℕ) : ℝ) from rfl, ENNReal.rpow_natCast,
       ← ENNReal.ofReal_pow (norm_nonneg _), Real.norm_eq_abs, sq_abs]
@@ -136,7 +136,7 @@ theorem
   have heI : I ^ p = if 0 ≤ β then L β f * L (a + β) g
       else min (L 0 f * L (a + β) g) (L β f * L a g) := by
     have hm {u v : ℝ≥0∞} : (min u v) ^ p = min (u ^ p) (v ^ p) :=
-      Monotone.map_min (fun _ _ h => ENNReal.rpow_le_rpow h hp)
+      Monotone.map_min (fun _ _ h ↦ ENNReal.rpow_le_rpow h hp)
     unfold I L
     split_ifs <;> simp only [hm, ENNReal.mul_rpow_of_nonneg _ _ hp, p]
   rw [heI]

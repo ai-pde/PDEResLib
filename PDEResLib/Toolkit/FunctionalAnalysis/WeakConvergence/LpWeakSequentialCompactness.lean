@@ -33,8 +33,8 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
 /-- A subsequence of a weakly convergent sequence converges weakly to the same limit. -/
 theorem WeakTendsto.comp_strictMono {x : ℕ → X} {a : X} (h : WeakTendsto x a) {φ : ℕ → ℕ}
-    (hφ : StrictMono φ) : WeakTendsto (fun j => x (φ j)) a :=
-  fun ℓ => (h ℓ).comp hφ.tendsto_atTop
+    (hφ : StrictMono φ) : WeakTendsto (fun j ↦ x (φ j)) a :=
+  fun ℓ ↦ (h ℓ).comp hφ.tendsto_atTop
 
 end WeakConv
 
@@ -51,7 +51,7 @@ theorem abs_integral_mul_le_norm_mul_norm (f : Lp ℝ p μ) (g : Lp ℝ q μ) :
   simp_rw [ofReal_norm] at h1
   rw [Real.norm_eq_abs] at h1
   refine h1.trans ?_
-  have hm : AEStronglyMeasurable (fun x => f x * g x) μ :=
+  have hm : AEStronglyMeasurable (fun x ↦ f x * g x) μ :=
     (Lp.aestronglyMeasurable f).mul (Lp.aestronglyMeasurable g)
   rw [Lp.norm_def, Lp.norm_def, ← eLpNorm_one_eq_lintegral_eNorm hm, ← ENNReal.toReal_mul]
   refine ENNReal.toReal_mono (ENNReal.mul_ne_top (Lp.eLpNorm_ne_top f) (Lp.eLpNorm_ne_top g)) ?_
@@ -59,7 +59,7 @@ theorem abs_integral_mul_le_norm_mul_norm (f : Lp ℝ p μ) (g : Lp ℝ q μ) :
 
 /-- The pairing functional `f ↦ ∫ f g` has norm at most `‖g‖_{L^q}`. -/
 theorem norm_pairingCLM_le (g : Lp ℝ q μ) : ‖(pairingCLM g : Lp ℝ p μ →L[ℝ] ℝ)‖ ≤ ‖g‖ :=
-  ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg g) fun f => by
+  ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg g) fun f ↦ by
     rw [pairingCLM_apply, Real.norm_eq_abs, mul_comm]
     exact abs_integral_mul_le_norm_mul_norm f g
 
@@ -68,7 +68,7 @@ theorem norm_pairingCLM_le (g : Lp ℝ q μ) : ‖(pairingCLM g : Lp ℝ p μ �
 theorem weakTendsto_iff_forall_integral (hp1 : 1 < p) (hpt : p ≠ ⊤) (u : ℕ → Lp ℝ p μ)
     (ulim : Lp ℝ p μ) :
     WeakConv.WeakTendsto u ulim ↔
-      ∀ h : Lp ℝ q μ, Tendsto (fun k => ∫ x, u k x * h x ∂μ) atTop (𝓝 (∫ x, ulim x * h x ∂μ)) := by
+      ∀ h : Lp ℝ q μ, Tendsto (fun k ↦ ∫ x, u k x * h x ∂μ) atTop (𝓝 (∫ x, ulim x * h x ∂μ)) := by
   constructor
   · intro H h
     have := H (pairingCLM h)
@@ -83,10 +83,10 @@ countably generated σ-algebra): every bounded sequence has a weakly convergent 
 theorem exists_subseq_weakTendsto [MeasurableSpace.CountablyGenerated α] (hp1 : 1 < p) (hpt : p ≠ ⊤)
     (hq1 : 1 < q) (hqt : q ≠ ⊤) (u : ℕ → Lp ℝ p μ) {M : ℝ} (hM : ∀ k, ‖u k‖ ≤ M) :
     ∃ (φ : ℕ → ℕ) (ulim : Lp ℝ p μ), StrictMono φ ∧
-      WeakConv.WeakTendsto (fun j => u (φ j)) ulim := by
+      WeakConv.WeakTendsto (fun j ↦ u (φ j)) ulim := by
   haveI : Fact (q ≠ ⊤) := ⟨hqt⟩
   -- the pairings `h ↦ ∫ h u_k` in the weak dual of `L^q`
-  let T : Lp ℝ p μ → WeakDual ℝ (Lp ℝ q μ) := fun v =>
+  let T : Lp ℝ p μ → WeakDual ℝ (Lp ℝ q μ) := fun v ↦
     StrongDual.toWeakDual (pairingCLM (p := q) (q := p) v)
   have hmem : ∀ k, T (u k) ∈
       WeakDual.toStrongDual ⁻¹' Metric.closedBall (0 : StrongDual ℝ (Lp ℝ q μ)) M := by
@@ -101,14 +101,14 @@ theorem exists_subseq_weakTendsto [MeasurableSpace.CountablyGenerated α] (hp1 :
   refine ⟨φ, ulim, hφ, ?_⟩
   rw [weakTendsto_iff_forall_integral (q := q) hp1 hpt]
   intro h
-  have h1 : Tendsto (fun j => (T (u (φ j))) h) atTop (𝓝 (Λw h)) :=
+  have h1 : Tendsto (fun j ↦ (T (u (φ j))) h) atTop (𝓝 (Λw h)) :=
     ((WeakDual.eval_continuous h).tendsto Λw).comp hlim
-  have h2 : ∀ j, (T (u (φ j))) h = ∫ x, u (φ j) x * h x ∂μ := fun j => by
+  have h2 : ∀ j, (T (u (φ j))) h = ∫ x, u (φ j) x * h x ∂μ := fun j ↦ by
     simp only [T, StrongDual.toWeakDual_apply, pairingCLM_apply]
-    exact integral_congr_ae (Eventually.of_forall fun x => mul_comm _ _)
+    exact integral_congr_ae (Eventually.of_forall fun x ↦ mul_comm _ _)
   have h3 : Λw h = ∫ x, ulim x * h x ∂μ := by
     rw [← WeakDual.toStrongDual_apply, hulim h]
-    exact integral_congr_ae (Eventually.of_forall fun x => mul_comm _ _)
+    exact integral_congr_ae (Eventually.of_forall fun x ↦ mul_comm _ _)
   simpa only [h2, h3] using h1
 
 /-- Weak sequential compactness for finitely many bounded sequences simultaneously: one common
@@ -117,19 +117,19 @@ theorem exists_subseq_weakTendsto_fin [MeasurableSpace.CountablyGenerated α] (h
     (hpt : p ≠ ⊤) (hq1 : 1 < q) (hqt : q ≠ ⊤) :
     ∀ (n : ℕ) (v : Fin n → ℕ → Lp ℝ p μ) (M : ℝ), (∀ i k, ‖v i k‖ ≤ M) →
       ∃ (φ : ℕ → ℕ) (w : Fin n → Lp ℝ p μ), StrictMono φ ∧
-        ∀ i, WeakConv.WeakTendsto (fun j => v i (φ j)) (w i) := by
+        ∀ i, WeakConv.WeakTendsto (fun j ↦ v i (φ j)) (w i) := by
   intro n
   induction n with
   | zero =>
     intro v M _
-    exact ⟨id, fun i => i.elim0, strictMono_id, fun i => i.elim0⟩
+    exact ⟨id, fun i ↦ i.elim0, strictMono_id, fun i ↦ i.elim0⟩
   | succ n ih =>
     intro v M hM
-    obtain ⟨φ₁, w₁, hφ₁, hw₁⟩ := ih (fun i => v (Fin.castSucc i)) M fun i k => hM _ k
+    obtain ⟨φ₁, w₁, hφ₁, hw₁⟩ := ih (fun i ↦ v (Fin.castSucc i)) M fun i k ↦ hM _ k
     obtain ⟨φ₂, wl, hφ₂, hwl⟩ := exists_subseq_weakTendsto (q := q) hp1 hpt hq1 hqt
-      (fun j => v (Fin.last n) (φ₁ j)) (M := M) fun j => hM _ _
-    refine ⟨φ₁ ∘ φ₂, Fin.snoc w₁ wl, hφ₁.comp hφ₂, fun i => ?_⟩
-    refine Fin.lastCases ?_ (fun i => ?_) i
+      (fun j ↦ v (Fin.last n) (φ₁ j)) (M := M) fun j ↦ hM _ _
+    refine ⟨φ₁ ∘ φ₂, Fin.snoc w₁ wl, hφ₁.comp hφ₂, fun i ↦ ?_⟩
+    refine Fin.lastCases ?_ (fun i ↦ ?_) i
     · simpa [Fin.snoc_last] using hwl
     · simp only [Fin.snoc_castSucc]
       exact (hw₁ i).comp_strictMono hφ₂

@@ -122,19 +122,19 @@ theorem energy_estimate_poincare (P : ParabolicCoeffs d) {M θ Cp : ℝ}
     ∑ i : Fin d, ∫ x, partialU i u x * partialU i u x ∂(μU d U)
       ≤ Cp / θ ^ 2 * ‖f‖ ^ 2 := by
   have hθ : 0 < θ := hell.1
-  have hpu : ∀ i, MemLp (partialU i u) 2 (μU d U) := fun i =>
-    WkpU.weakDeriv_memLp u.val 1 (le_refl 1) (fun _ => i)
+  have hpu : ∀ i, MemLp (partialU i u) 2 (μU d U) := fun i ↦
+    WkpU.weakDeriv_memLp u.val 1 (le_refl 1) (fun _ ↦ i)
   set T := ∑ i : Fin d, ∫ x, partialU i u x * partialU i u x ∂(μU d U) with hT
   have hT0 : 0 ≤ T :=
-    Finset.sum_nonneg fun i _ => integral_nonneg fun x => mul_self_nonneg _
+    Finset.sum_nonneg fun i _ ↦ integral_nonneg fun x ↦ mul_self_nonneg _
   set L := ‖WkpU.toLp u.val‖ with hL
   have hL0 : 0 ≤ L := norm_nonneg _
   -- Poincaré: `L² ≤ Cp T`
   have hPoin : L ^ 2 ≤ Cp * T := by
     have h := hPoincare u
-    rw [sum_funUnique_fin (fun s => ‖WkpU.derivtoLp u.val 1 (le_refl 1) s‖ ^ 2)] at h
+    rw [sum_funUnique_fin (fun s ↦ ‖WkpU.derivtoLp u.val 1 (le_refl 1) s‖ ^ 2)] at h
     refine h.trans (le_of_eq (congrArg (Cp * ·) ?_))
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     exact norm_toLp_sq (partialU i u) (hpu i)
   -- `θ T ≤ B(u,u) = (f,u) ≤ ‖f‖ L`
   have hlow := parabilinform_principal_lower P hell hM.1 u
@@ -177,28 +177,28 @@ theorem bilinCLM_isCoercive_of_small_drift (P : ParabolicCoeffs d) {M θ Mb Cp :
   have hθ : 0 < θ := hell.1
   have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
   have hnum : 0 < θ ^ 2 - Mb ^ 2 * Cp := by linarith
-  refine ⟨(θ ^ 2 - Mb ^ 2 * Cp) / (2 * θ * (1 + Cp)), div_pos hnum (by positivity), fun u => ?_⟩
-  have hpu : ∀ i, MemLp (partialU i u) 2 (μU d U) := fun i =>
-    WkpU.weakDeriv_memLp u.val 1 (le_refl 1) (fun _ => i)
-  have huf : MemLp (fun x => (u : (Fin d → ℝ) → ℝ) x) 2 (μU d U) := WkpU.memLp u.val
+  refine ⟨(θ ^ 2 - Mb ^ 2 * Cp) / (2 * θ * (1 + Cp)), div_pos hnum (by positivity), fun u ↦ ?_⟩
+  have hpu : ∀ i, MemLp (partialU i u) 2 (μU d U) := fun i ↦
+    WkpU.weakDeriv_memLp u.val 1 (le_refl 1) (fun _ ↦ i)
+  have huf : MemLp (fun x ↦ (u : (Fin d → ℝ) → ℝ) x) 2 (μU d U) := WkpU.memLp u.val
   -- integrability of the three groups
   have hIa : ∀ i j, Integrable
-      (fun x => P.a i j x * partialU i u x * partialU j u x) (μU d U) :=
-    fun i j => coeff_integrable (P.a i j) (P.aMeasurable i j) (hMa i j) _ _ (hpu i) (hpu j)
+      (fun x ↦ P.a i j x * partialU i u x * partialU j u x) (μU d U) :=
+    fun i j ↦ coeff_integrable (P.a i j) (P.aMeasurable i j) (hMa i j) _ _ (hpu i) (hpu j)
   have hIA : Integrable
-      (fun x => ∑ i, ∑ j, P.a i j x * partialU i u x * partialU j u x) (μU d U) :=
-    integrable_finsetSum _ (fun i _ => integrable_finsetSum _ (fun j _ => hIa i j))
+      (fun x ↦ ∑ i, ∑ j, P.a i j x * partialU i u x * partialU j u x) (μU d U) :=
+    integrable_finsetSum _ (fun i _ ↦ integrable_finsetSum _ (fun j _ ↦ hIa i j))
   have hIb_term : ∀ i, Integrable
-      (fun x => P.b i x * partialU i u x * (u : (Fin d → ℝ) → ℝ) x) (μU d U) :=
-    fun i => coeff_integrable (P.b i) (P.bMeasurable i) (hMb i) _ _ (hpu i) huf
+      (fun x ↦ P.b i x * partialU i u x * (u : (Fin d → ℝ) → ℝ) x) (μU d U) :=
+    fun i ↦ coeff_integrable (P.b i) (P.bMeasurable i) (hMb i) _ _ (hpu i) huf
   have hIB : Integrable
-      (fun x => ∑ i, P.b i x * partialU i u x * (u : (Fin d → ℝ) → ℝ) x) (μU d U) :=
-    integrable_finsetSum _ (fun i _ => hIb_term i)
+      (fun x ↦ ∑ i, P.b i x * partialU i u x * (u : (Fin d → ℝ) → ℝ) x) (μU d U) :=
+    integrable_finsetSum _ (fun i _ ↦ hIb_term i)
   have hIC : Integrable
-      (fun x => P.c x * (u : (Fin d → ℝ) → ℝ) x * (u : (Fin d → ℝ) → ℝ) x) (μU d U) :=
+      (fun x ↦ P.c x * (u : (Fin d → ℝ) → ℝ) x * (u : (Fin d → ℝ) → ℝ) x) (μU d U) :=
     coeff_integrable P.c P.cMeasurable hMc _ _ huf huf
   have hIAB : Integrable
-      (fun x => (∑ i, ∑ j, P.a i j x * partialU i u x * partialU j u x)
+      (fun x ↦ (∑ i, ∑ j, P.a i j x * partialU i u x * partialU j u x)
         + (∑ i, P.b i x * partialU i u x * (u : (Fin d → ℝ) → ℝ) x)) (μU d U) := hIA.add hIB
   have hsplit : parabilinform P u u
       = (∫ x, (∑ i, ∑ j, P.a i j x * partialU i u x * partialU j u x) ∂(μU d U))
@@ -211,23 +211,23 @@ theorem bilinCLM_isCoercive_of_small_drift (P : ParabolicCoeffs d) {M θ Mb Cp :
   set L := ‖WkpU.toLp u.val‖ ^ 2 with hL
   have hsplitN : ‖u‖ ^ 2 = L + T := by
     rw [H1_norm_sq_split u,
-        sum_funUnique_fin (fun s => ‖WkpU.derivtoLp u.val 1 (le_refl 1) s‖ ^ 2)]
-    exact congrArg (‖WkpU.toLp u.val‖ ^ 2 + ·) (Finset.sum_congr rfl (fun i _ => rfl))
+        sum_funUnique_fin (fun s ↦ ‖WkpU.derivtoLp u.val 1 (le_refl 1) s‖ ^ 2)]
+    exact congrArg (‖WkpU.toLp u.val‖ ^ 2 + ·) (Finset.sum_congr rfl (fun i _ ↦ rfl))
   have hPoin : L ≤ Cp * T := by
     have h := hPoincare u
-    rw [sum_funUnique_fin (fun s => ‖WkpU.derivtoLp u.val 1 (le_refl 1) s‖ ^ 2)] at h
-    exact h.trans (le_of_eq (congrArg (Cp * ·) (Finset.sum_congr rfl (fun i _ => rfl))))
+    rw [sum_funUnique_fin (fun s ↦ ‖WkpU.derivtoLp u.val 1 (le_refl 1) s‖ ^ 2)] at h
+    exact h.trans (le_of_eq (congrArg (Cp * ·) (Finset.sum_congr rfl (fun i _ ↦ rfl))))
   have hgrad : θ * T ≤ ∫ x, (∑ i, ∑ j, P.a i j x * partialU i u x * partialU j u x) ∂(μU d U) := by
     have h := parabilinform_principal_lower P hell hMa u
-    rwa [Finset.sum_congr rfl (fun i (_ : i ∈ (Finset.univ : Finset (Fin d))) =>
+    rwa [Finset.sum_congr rfl (fun i (_ : i ∈ (Finset.univ : Finset (Fin d))) ↦
       (norm_toLp_sq (partialU i u) (hpu i)).symm)] at h
-  have hIsq : ∀ i, Integrable (fun x => partialU i u x ^ 2) (μU d U) := fun i =>
+  have hIsq : ∀ i, Integrable (fun x ↦ partialU i u x ^ 2) (μU d U) := fun i ↦
     (hpu i).integrable_sq
   have hT_int : T = ∫ x, (∑ i, partialU i u x ^ 2) ∂(μU d U) := by
-    rw [integral_finsetSum Finset.univ (fun i _ => hIsq i)]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [integral_finsetSum Finset.univ (fun i _ ↦ hIsq i)]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [norm_toLp_sq (partialU i u) (hpu i)]
-    exact integral_congr_ae (Eventually.of_forall fun x => (sq _).symm)
+    exact integral_congr_ae (Eventually.of_forall fun x ↦ (sq _).symm)
   have hL_int : L = ∫ x, (u : (Fin d → ℝ) → ℝ) x * (u : (Fin d → ℝ) → ℝ) x ∂(μU d U) :=
     norm_toLp_sq _ huf
   -- drift part: `−((θ/2) T + (Mb²/(2θ)) L) ≤ ∫ Σ bᵢ ∂ᵢu u` (Young)
@@ -240,16 +240,16 @@ theorem bilinCLM_isCoercive_of_small_drift (P : ParabolicCoeffs d) {M θ Mb Cp :
     exact this.symm.le
   have hdrift : -(A * T + C * L)
       ≤ ∫ x, (∑ i, P.b i x * partialU i u x * (u : (Fin d → ℝ) → ℝ) x) ∂(μU d U) := by
-    have hI1 : Integrable (fun x => A * ∑ i, partialU i u x ^ 2) (μU d U) :=
-      (integrable_finsetSum _ fun i _ => hIsq i).const_mul _
-    have hI2 : Integrable (fun x => C * ((u : (Fin d → ℝ) → ℝ) x *
+    have hI1 : Integrable (fun x ↦ A * ∑ i, partialU i u x ^ 2) (μU d U) :=
+      (integrable_finsetSum _ fun i _ ↦ hIsq i).const_mul _
+    have hI2 : Integrable (fun x ↦ C * ((u : (Fin d → ℝ) → ℝ) x *
         (u : (Fin d → ℝ) → ℝ) x)) (μU d U) :=
       (huf.integrable_mul huf).const_mul _
     rw [hT_int, hL_int, ← integral_const_mul, ← integral_const_mul, ← integral_add hI1 hI2,
       ← integral_neg]
     refine integral_mono_ae (hI1.add hI2).neg hIB ?_
     filter_upwards [hb] with x hx
-    have h := neg_le_drift_term (b := fun i => P.b i x) (p := fun i => partialU i u x)
+    have h := neg_le_drift_term (b := fun i ↦ P.b i x) (p := fun i ↦ partialU i u x)
       (w := (u : (Fin d → ℝ) → ℝ) x) hA0 hC0 hx hAC
     rw [Finset.sum_mul] at h
     exact h
@@ -262,7 +262,7 @@ theorem bilinCLM_isCoercive_of_small_drift (P : ParabolicCoeffs d) {M θ Mb Cp :
           mul_nonneg hx hsq
       _ = P.c x * (u : (Fin d → ℝ) → ℝ) x * (u : (Fin d → ℝ) → ℝ) x := by ring
   -- combine: `B(u,u) ≥ (θ − A) T − C L ≥ (θ/2 − C Cp) T = ((θ² − Mb² Cp)/(2θ)) T`
-  have hT0 : 0 ≤ T := Finset.sum_nonneg fun i _ => sq_nonneg _
+  have hT0 : 0 ≤ T := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
   have hkey' : ‖u‖ ^ 2 ≤ (1 + Cp) * T := by rw [hsplitN]; linarith
   have hCL : C * L ≤ C * (Cp * T) := mul_le_mul_of_nonneg_left hPoin hC0
   have hlow : (θ ^ 2 - Mb ^ 2 * Cp) / (2 * θ) * T ≤ bilinCLM (hU := hU) P hM u u := by
@@ -303,8 +303,8 @@ noncomputable def poissonEnergyLM (f : Lp ℝ 2 (μU d U)) (v : H1U0 d U hU) : �
 theorem isWeakSolutionPoisson_iff_isMinimizer (f : Lp ℝ 2 (μU d U)) (u : H1U0 d U hU) :
     IsWeakSolutionPoisson f u ↔ ∀ v : H1U0 d U hU, poissonEnergyLM f u ≤ poissonEnergyLM f v := by
   have h := isMinimizer_iff_forall_eq (dirichletFormCLM (hU := hU))
-    (fun v w => by rw [dirichletFormCLM_apply, dirichletFormCLM_apply, dirichletForm_comm])
-    (fun v => by rw [dirichletFormCLM_apply, dirichletForm_self]; exact dirichletEnergy_nonneg _)
+    (fun v w ↦ by rw [dirichletFormCLM_apply, dirichletFormCLM_apply, dirichletForm_comm])
+    (fun v ↦ by rw [dirichletFormCLM_apply, dirichletForm_self]; exact dirichletEnergy_nonneg _)
     (L2ToHinvCLM f) u
   simp only [dirichletFormCLM_apply, dirichletForm_self, L2ToHinvCLM_apply] at h
   exact h.symm
@@ -315,10 +315,10 @@ theorem isWeakSolutionPoisson_iff_isMinimizer (f : Lp ℝ 2 (μU d U)) (u : H1U0
 `H¹₀(U) →L L²(U)` (of norm at most `1`). -/
 noncomputable def gradCompCLM (i : Fin d) : H1U0 d U hU →L[ℝ] Lp ℝ 2 (μU d U) :=
   LinearMap.mkContinuous
-    { toFun := fun v : H1U0 d U hU => gradComp v.val i
-      map_add' := fun v w => gradComp_add v.val w.val i
-      map_smul' := fun c v => gradComp_smul c v.val i }
-    1 (fun v => by rw [one_mul]; exact WkpU.norm_derivtoLp_le v.val 1 le_rfl _)
+    { toFun := fun v : H1U0 d U hU ↦ gradComp v.val i
+      map_add' := fun v w ↦ gradComp_add v.val w.val i
+      map_smul' := fun c v ↦ gradComp_smul c v.val i }
+    1 (fun v ↦ by rw [one_mul]; exact WkpU.norm_derivtoLp_le v.val 1 le_rfl _)
 
 @[simp] theorem gradCompCLM_apply (i : Fin d) (v : H1U0 d U hU) :
     gradCompCLM (hU := hU) i v = gradComp v.val i := rfl
@@ -339,18 +339,18 @@ theorem divDataCLM_apply (f : Lp ℝ 2 (μU d U)) (G : Fin d → Lp ℝ 2 (μU d
 /-- `‖divDataCLM f G‖ ≤ ‖f‖_{L²} + Σᵢ ‖gᵢ‖_{L²}`. -/
 theorem norm_divDataCLM_le (f : Lp ℝ 2 (μU d U)) (G : Fin d → Lp ℝ 2 (μU d U)) :
     ‖divDataCLM (hU := hU) f G‖ ≤ ‖f‖ + ∑ i, ‖G i‖ := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v => ?_
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
   rw [divDataCLM_apply, Real.norm_eq_abs]
   have h1 : |⟪f, WkpU.toLp v.val⟫_ℝ| ≤ ‖f‖ * ‖v‖ :=
     (abs_real_inner_le_norm _ _).trans
       (mul_le_mul_of_nonneg_left (H1U0.l2_norm_le_norm v) (norm_nonneg _))
-  have h2 : ∀ i, |⟪G i, gradComp v.val i⟫_ℝ| ≤ ‖G i‖ * ‖v‖ := fun i =>
+  have h2 : ∀ i, |⟪G i, gradComp v.val i⟫_ℝ| ≤ ‖G i‖ * ‖v‖ := fun i ↦
     (abs_real_inner_le_norm _ _).trans
       (mul_le_mul_of_nonneg_left (WkpU.norm_derivtoLp_le v.val 1 le_rfl _) (norm_nonneg _))
   calc |⟪f, WkpU.toLp v.val⟫_ℝ + ∑ i, ⟪G i, gradComp v.val i⟫_ℝ|
       ≤ |⟪f, WkpU.toLp v.val⟫_ℝ| + |∑ i, ⟪G i, gradComp v.val i⟫_ℝ| := abs_add_le _ _
     _ ≤ ‖f‖ * ‖v‖ + ∑ i, ‖G i‖ * ‖v‖ :=
-        add_le_add h1 ((Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => h2 i))
+        add_le_add h1 ((Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ ↦ h2 i))
     _ = (‖f‖ + ∑ i, ‖G i‖) * ‖v‖ := by rw [← Finset.sum_mul]; ring
 
 /-- **Weak solution of `−Δu = f − ∇·G`, `u = 0` on `∂U`**: `u ∈ H¹₀(U)` with
@@ -401,7 +401,7 @@ theorem IsWeakSolutionDiv.norm_le {Cp : ℝ} (hCp : 0 ≤ Cp)
 theorem dirichletEnergy_eq_sum_integral (u : H1U0 d U hU) :
     dirichletEnergy u.val = ∑ i, ∫ x, partialU i u x * partialU i u x ∂(μU d U) := by
   unfold dirichletEnergy
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [← real_inner_self_eq_norm_sq]
   exact inner_gradComp_eq_integral u u i
 
@@ -413,7 +413,7 @@ noncomputable def EllipticCoeffs.withDrift (A : EllipticCoeffs d lam Lam)
     (b : Fin d → (Fin d → ℝ) → ℝ) (hb : ∀ j, Measurable (b j)) : ParabolicCoeffs d where
   a := A.a
   b := b
-  c := fun _ => 0
+  c := fun _ ↦ 0
   aMeasurable := A.measurable
   bMeasurable := hb
   cMeasurable := measurable_const
@@ -421,13 +421,13 @@ noncomputable def EllipticCoeffs.withDrift (A : EllipticCoeffs d lam Lam)
 theorem EllipticCoeffs.withDrift_isUniformlyParabolic (A : EllipticCoeffs d lam Lam)
     (b : Fin d → (Fin d → ℝ) → ℝ) (hb : ∀ j, Measurable (b j)) (hlam : 0 < lam) :
     (A.withDrift b hb).IsUniformlyParabolic U lam :=
-  ⟨hlam, Eventually.of_forall fun x ξ => A.lower x ξ⟩
+  ⟨hlam, Eventually.of_forall fun x ξ ↦ A.lower x ξ⟩
 
 theorem EllipticCoeffs.withDrift_isBounded (A : EllipticCoeffs d lam Lam)
     (b : Fin d → (Fin d → ℝ) → ℝ) (hb : ∀ j, Measurable (b j)) (hlam : 0 ≤ lam) {Mb : ℝ}
     (hMb : ∀ j x, |b j x| ≤ Mb) : (A.withDrift b hb).IsBounded (max Lam Mb) := by
-  refine ⟨fun i j x => (A.abs_le hlam i j x).trans (le_max_left _ _),
-    fun j x => (hMb j x).trans (le_max_right _ _), fun x => ?_⟩
+  refine ⟨fun i j x ↦ (A.abs_le hlam i j x).trans (le_max_left _ _),
+    fun j x ↦ (hMb j x).trans (le_max_right _ _), fun x ↦ ?_⟩
   show |(0 : ℝ)| ≤ max Lam Mb
   rw [abs_zero]
   exact (abs_nonneg _).trans ((A.abs_le hlam 0 0 x).trans (le_max_left _ _))
@@ -439,7 +439,7 @@ theorem EllipticCoeffs.parabilinform_withDrift (A : EllipticCoeffs d lam Lam)
       = ∫ x, ((∑ i, ∑ j, A.a i j x * partialU i u x * partialU j v x)
           + ∑ j, b j x * partialU j u x * (v : (Fin d → ℝ) → ℝ) x) ∂(μU d U) := by
   unfold parabilinform
-  refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+  refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
   show (∑ i, ∑ j, A.a i j x * partialU i u x * partialU j v x)
       + (∑ j, b j x * partialU j u x * (v : (Fin d → ℝ) → ℝ) x)
       + (0 : ℝ) * (u : (Fin d → ℝ) → ℝ) x * (v : (Fin d → ℝ) → ℝ) x = _
@@ -448,11 +448,11 @@ theorem EllipticCoeffs.parabilinform_withDrift (A : EllipticCoeffs d lam Lam)
 /-- The drift-free operator `Lu = −Σᵢⱼ ∂ⱼ(aᵢⱼ ∂ᵢu)` of an `EllipticCoeffs` matrix. -/
 noncomputable def EllipticCoeffs.toParabolicCoeffs (A : EllipticCoeffs d lam Lam) :
     ParabolicCoeffs d :=
-  A.withDrift (fun _ _ => 0) (fun _ => measurable_const)
+  A.withDrift (fun _ _ ↦ 0) (fun _ ↦ measurable_const)
 
 theorem EllipticCoeffs.toParabolicCoeffs_isSecondOrderOnly (A : EllipticCoeffs d lam Lam) :
     IsSecondOrderOnly A.toParabolicCoeffs :=
-  ⟨fun _ _ => rfl, fun _ => rfl⟩
+  ⟨fun _ _ ↦ rfl, fun _ ↦ rfl⟩
 
 theorem EllipticCoeffs.toParabolicCoeffs_isUniformlyParabolic (A : EllipticCoeffs d lam Lam)
     (hlam : 0 < lam) : A.toParabolicCoeffs.IsUniformlyParabolic U lam :=
@@ -460,8 +460,8 @@ theorem EllipticCoeffs.toParabolicCoeffs_isUniformlyParabolic (A : EllipticCoeff
 
 theorem EllipticCoeffs.toParabolicCoeffs_isBounded (A : EllipticCoeffs d lam Lam)
     (hlam : 0 ≤ lam) : A.toParabolicCoeffs.IsBounded Lam := by
-  have h := A.withDrift_isBounded (fun _ _ => (0 : ℝ)) (fun _ => measurable_const) hlam
-    (Mb := 0) (fun _ _ => by simp)
+  have h := A.withDrift_isBounded (fun _ _ ↦ (0 : ℝ)) (fun _ ↦ measurable_const) hlam
+    (Mb := 0) (fun _ _ ↦ by simp)
   have hLam : 0 ≤ Lam := (abs_nonneg _).trans (A.abs_le hlam 0 0 0)
   rwa [max_eq_left hLam] at h
 

@@ -78,7 +78,7 @@ structure TorusSobolev (d : Type*) (s : ℝ) where
   `ℓ²` sequence. -/
   ofWeightedSeq ::
   /-- The weighted coefficient sequence `k ↦ ⟨k⟩ˢ û(k) ∈ ℓ²(ℤᵈ)` of an element of `Hˢ(𝕋ᵈ)`. -/
-  weightedSeq : lp (fun _ : d → ℤ => ℂ) 2
+  weightedSeq : lp (fun _ : d → ℤ ↦ ℂ) 2
 
 namespace TorusSobolev
 
@@ -98,7 +98,7 @@ scoped instance isProbabilityMeasureUnitAddCircle :
 /-- The torus `𝕋ᵈ` has total mass `1`. -/
 scoped instance isProbabilityMeasureUnitAddTorus {d : Type*} [Fintype d] :
     IsProbabilityMeasure (volume : Measure (UnitAddTorus d)) :=
-  inferInstanceAs (IsProbabilityMeasure (Measure.pi fun _ : d => (volume : Measure UnitAddCircle)))
+  inferInstanceAs (IsProbabilityMeasure (Measure.pi fun _ : d ↦ (volume : Measure UnitAddCircle)))
 
 /-! ### The space and its Hilbert structure -/
 
@@ -109,7 +109,7 @@ variable {d : Type*} {s : ℝ}
 variable (d s) in
 /-- `weightedSeq` and `ofWeightedSeq` as an equivalence `Hˢ(𝕋ᵈ) ≃ ℓ²(ℤᵈ)`. -/
 @[simps]
-protected def equiv : TorusSobolev d s ≃ lp (fun _ : d → ℤ => ℂ) 2 where
+protected def equiv : TorusSobolev d s ≃ lp (fun _ : d → ℤ ↦ ℂ) 2 where
   toFun := weightedSeq
   invFun := ofWeightedSeq
   left_inv _ := rfl
@@ -121,15 +121,15 @@ instance instAddCommGroup : AddCommGroup (TorusSobolev d s) :=
 
 /-- The complex vector space structure, transported from `ℓ²` along `TorusSobolev.equiv`. -/
 instance instModule : Module ℂ (TorusSobolev d s) :=
-  fast_instance% ({ TorusSobolev.equiv d s with map_add' := fun _ _ => rfl } : _ ≃+ _).module ℂ
+  fast_instance% ({ TorusSobolev.equiv d s with map_add' := fun _ _ ↦ rfl } : _ ≃+ _).module ℂ
 
 /-- An element of `Hˢ(𝕋ᵈ)` is determined by its weighted coefficient sequence. -/
 theorem weightedSeq_injective :
-    Function.Injective (weightedSeq : TorusSobolev d s → lp (fun _ : d → ℤ => ℂ) 2) :=
+    Function.Injective (weightedSeq : TorusSobolev d s → lp (fun _ : d → ℤ ↦ ℂ) 2) :=
   (TorusSobolev.equiv d s).injective
 
 /-- `weightedSeq` is a left inverse of `ofWeightedSeq`. -/
-@[simp] theorem weightedSeq_ofWeightedSeq (a : lp (fun _ : d → ℤ => ℂ) 2) :
+@[simp] theorem weightedSeq_ofWeightedSeq (a : lp (fun _ : d → ℤ ↦ ℂ) 2) :
     (ofWeightedSeq a : TorusSobolev d s).weightedSeq = a := rfl
 
 /-- `ofWeightedSeq` is a left inverse of `weightedSeq`. -/
@@ -157,7 +157,7 @@ theorem weightedSeq_injective :
 variable (d s) in
 /-- `weightedSeq` as a linear map. -/
 @[simps]
-def weightedSeqₗ : TorusSobolev d s →ₗ[ℂ] lp (fun _ : d → ℤ => ℂ) 2 where
+def weightedSeqₗ : TorusSobolev d s →ₗ[ℂ] lp (fun _ : d → ℤ ↦ ℂ) 2 where
   toFun := weightedSeq
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -187,7 +187,7 @@ theorem inner_def (u v : TorusSobolev d s) :
 
 variable (d s) in
 /-- **`Hˢ(𝕋ᵈ) ≃ ℓ²(ℤᵈ)`**: `u ↦ (⟨k⟩ˢ û(k))ₖ` is a linear isometric equivalence. -/
-def weightedSeqₗᵢ : TorusSobolev d s ≃ₗᵢ[ℂ] lp (fun _ : d → ℤ => ℂ) 2 where
+def weightedSeqₗᵢ : TorusSobolev d s ≃ₗᵢ[ℂ] lp (fun _ : d → ℤ ↦ ℂ) 2 where
   toLinearEquiv :=
     { weightedSeqₗ d s with
       invFun := ofWeightedSeq
@@ -200,7 +200,7 @@ def weightedSeqₗᵢ : TorusSobolev d s ≃ₗᵢ[ℂ] lp (fun _ : d → ℤ =>
     weightedSeqₗᵢ d s u = u.weightedSeq := rfl
 
 /-- The inverse of `weightedSeqₗᵢ` is `ofWeightedSeq`. -/
-@[simp] theorem weightedSeqₗᵢ_symm_apply (a : lp (fun _ : d → ℤ => ℂ) 2) :
+@[simp] theorem weightedSeqₗᵢ_symm_apply (a : lp (fun _ : d → ℤ ↦ ℂ) 2) :
     (weightedSeqₗᵢ d s).symm a = ofWeightedSeq a := rfl
 
 /-- **Completeness**: `Hˢ(𝕋ᵈ)` is a Hilbert space. -/
@@ -224,7 +224,7 @@ def bracket (k : d → ℤ) : ℝ := Real.sqrt (1 + normSq k)
 
 /-- `|k|² ≥ 0`. -/
 theorem normSq_nonneg (k : d → ℤ) : 0 ≤ normSq k :=
-  Finset.sum_nonneg fun _ _ => sq_nonneg _
+  Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 
 /-- `|0|² = 0`. -/
 @[simp] theorem normSq_zero : normSq (0 : d → ℤ) = 0 := by simp [normSq]
@@ -234,7 +234,7 @@ theorem normSq_nonneg (k : d → ℤ) : 0 ≤ normSq k :=
 
 /-- `kᵢ² ≤ |k|²`. -/
 theorem sq_le_normSq (k : d → ℤ) (i : d) : (k i : ℝ) ^ 2 ≤ normSq k :=
-  Finset.single_le_sum (f := fun j => (k j : ℝ) ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ i)
+  Finset.single_le_sum (f := fun j ↦ (k j : ℝ) ^ 2) (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ i)
 
 /-- `⟨k⟩² = 1 + |k|²`. -/
 theorem bracket_sq (k : d → ℤ) : bracket k ^ 2 = 1 + normSq k :=
@@ -321,14 +321,14 @@ private theorem norm_weight_rpow_two (k : d → ℤ) (c : ℂ) :
 /-- The coefficient `û(k)` as a continuous linear functional on `Hˢ(𝕋ᵈ)`, of norm `≤ ⟨k⟩^{-s}`. -/
 def coeffCLM (k : d → ℤ) : TorusSobolev d s →L[ℂ] ℂ :=
   LinearMap.mkContinuous
-    { toFun := fun u => coeff u k
-      map_add' := fun u v => by
+    { toFun := fun u ↦ coeff u k
+      map_add' := fun u v ↦ by
         simp only [coeff, weightedSeq_add, lp.coeFn_add, Pi.add_apply, mul_add]
-      map_smul' := fun c u => by
+      map_smul' := fun c u ↦ by
         simp only [coeff, weightedSeq_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
           RingHom.id_apply]
         ring }
-    (bracket k ^ (-s)) fun u => norm_coeff_le u k
+    (bracket k ^ (-s)) fun u ↦ norm_coeff_le u k
 
 /-- `coeffCLM k u = û(k)`. -/
 @[simp] theorem coeffCLM_apply (k : d → ℤ) (u : TorusSobolev d s) : coeffCLM k u = coeff u k :=
@@ -359,16 +359,16 @@ def coeffCLM (k : d → ℤ) : TorusSobolev d s →L[ℂ] ℂ :=
 
 /-- An element of `Hˢ(𝕋ᵈ)` is determined by its Fourier coefficients. -/
 @[ext] theorem ext {u v : TorusSobolev d s} (h : ∀ k, coeff u k = coeff v k) : u = v := by
-  refine weightedSeq_injective (lp.ext (funext fun k => ?_))
+  refine weightedSeq_injective (lp.ext (funext fun k ↦ ?_))
   rw [weightedSeq_apply, weightedSeq_apply, h k]
 
 /-- `u ↦ û` is injective. -/
 theorem coeff_injective : Function.Injective (coeff : TorusSobolev d s → (d → ℤ) → ℂ) :=
-  fun _ _ h => ext fun k => congrFun h k
+  fun _ _ h ↦ ext fun k ↦ congrFun h k
 
 /-- `‖u‖²_{Hˢ} = Σₖ ⟨k⟩^{2s} |û(k)|²`, as a `HasSum`. -/
 theorem hasSum_norm_sq (u : TorusSobolev d s) :
-    HasSum (fun k => bracket k ^ (2 * s) * ‖coeff u k‖ ^ 2) (‖u‖ ^ 2) := by
+    HasSum (fun k ↦ bracket k ^ (2 * s) * ‖coeff u k‖ ^ 2) (‖u‖ ^ 2) := by
   have h := lp.hasSum_norm (p := 2) (by norm_num) u.weightedSeq
   simp only [ENNReal.toReal_ofNat, weightedSeq_apply, norm_weight_rpow_two] at h
   rw [← Real.rpow_two]
@@ -381,16 +381,16 @@ theorem norm_sq_eq (u : TorusSobolev d s) :
 
 /-- `Σₖ ⟨k⟩^{2s} |û(k)|² < ∞` for `u ∈ Hˢ`. -/
 theorem summable_norm_sq (u : TorusSobolev d s) :
-    Summable fun k => bracket k ^ (2 * s) * ‖coeff u k‖ ^ 2 :=
+    Summable fun k ↦ bracket k ^ (2 * s) * ‖coeff u k‖ ^ 2 :=
   (hasSum_norm_sq u).summable
 
 /-- `⟪u, v⟫_{Hˢ} = Σₖ ⟨k⟩^{2s} conj(û(k)) v̂(k)`, as a `HasSum`. -/
 theorem hasSum_inner (u v : TorusSobolev d s) :
-    HasSum (fun k => ((bracket k ^ (2 * s) : ℝ) : ℂ) * (conj (coeff u k) * coeff v k))
+    HasSum (fun k ↦ ((bracket k ^ (2 * s) : ℝ) : ℂ) * (conj (coeff u k) * coeff v k))
       ⟪u, v⟫_ℂ := by
   have h := lp.hasSum_inner (𝕜 := ℂ) u.weightedSeq v.weightedSeq
-  have hf : (fun k => ⟪u.weightedSeq k, v.weightedSeq k⟫_ℂ) =
-      fun k => ((bracket k ^ (2 * s) : ℝ) : ℂ) * (conj (coeff u k) * coeff v k) := by
+  have hf : (fun k ↦ ⟪u.weightedSeq k, v.weightedSeq k⟫_ℂ) =
+      fun k ↦ ((bracket k ^ (2 * s) : ℝ) : ℂ) * (conj (coeff u k) * coeff v k) := by
     funext k
     rw [weightedSeq_apply, weightedSeq_apply, RCLike.inner_apply (𝕜 := ℂ), map_mul,
       Complex.conj_ofReal, ← rpow_bracket_sq]
@@ -407,26 +407,26 @@ theorem inner_eq (u v : TorusSobolev d s) :
 /-! ### Elements from coefficients; Fourier modes -/
 
 /-- The element of `Hˢ(𝕋ᵈ)` with Fourier coefficients `c`, given `Σ ⟨k⟩^{2s} |c k|² < ∞`. -/
-def ofCoeff (c : (d → ℤ) → ℂ) (hc : Summable fun k => bracket k ^ (2 * s) * ‖c k‖ ^ 2) :
+def ofCoeff (c : (d → ℤ) → ℂ) (hc : Summable fun k ↦ bracket k ^ (2 * s) * ‖c k‖ ^ 2) :
     TorusSobolev d s :=
-  ofWeightedSeq ⟨fun k => ((bracket k ^ s : ℝ) : ℂ) * c k, by
+  ofWeightedSeq ⟨fun k ↦ ((bracket k ^ s : ℝ) : ℂ) * c k, by
     refine (memℓp_gen_iff (p := 2) (by norm_num)).2 ?_
     simpa only [ENNReal.toReal_ofNat, norm_weight_rpow_two] using hc⟩
 
 /-- The coefficients of `ofCoeff c hc` are `c`. -/
 @[simp] theorem coeff_ofCoeff (c : (d → ℤ) → ℂ)
-    (hc : Summable fun k => bracket k ^ (2 * s) * ‖c k‖ ^ 2) (k : d → ℤ) :
+    (hc : Summable fun k ↦ bracket k ^ (2 * s) * ‖c k‖ ^ 2) (k : d → ℤ) :
     coeff (ofCoeff c hc) k = c k := by
   change ((bracket k ^ (-s) : ℝ) : ℂ) * (((bracket k ^ s : ℝ) : ℂ) * c k) = c k
   rw [← mul_assoc, ← Complex.ofReal_mul, rpow_bracket_neg_mul_rpow, Complex.ofReal_one, one_mul]
 
 /-- Every `u ∈ Hˢ` is `ofCoeff` of its own coefficients. -/
 @[simp] theorem ofCoeff_coeff (u : TorusSobolev d s) : ofCoeff (coeff u) (summable_norm_sq u) = u :=
-  ext fun k => coeff_ofCoeff _ _ k
+  ext fun k ↦ coeff_ofCoeff _ _ k
 
 /-- `‖ofCoeff c hc‖² = Σₖ ⟨k⟩^{2s} |c k|²`. -/
 theorem norm_ofCoeff_sq (c : (d → ℤ) → ℂ)
-    (hc : Summable fun k => bracket k ^ (2 * s) * ‖c k‖ ^ 2) :
+    (hc : Summable fun k ↦ bracket k ^ (2 * s) * ‖c k‖ ^ 2) :
     ‖ofCoeff c hc‖ ^ 2 = ∑' k, bracket k ^ (2 * s) * ‖c k‖ ^ 2 := by
   simp only [norm_sq_eq, coeff_ofCoeff]
 
@@ -434,7 +434,7 @@ theorem norm_ofCoeff_sq (c : (d → ℤ) → ℂ)
 `TorusSobolev.toL2_fourierMode`). -/
 def fourierMode (k : d → ℤ) : TorusSobolev d s :=
   ofCoeff (Pi.single k 1 : (d → ℤ) → ℂ) (by
-    refine summable_of_ne_finset_zero (s := {k}) fun j hj => ?_
+    refine summable_of_ne_finset_zero (s := {k}) fun j hj ↦ ?_
     rw [Finset.mem_singleton] at hj
     simp [hj])
 
@@ -446,7 +446,7 @@ def fourierMode (k : d → ℤ) : TorusSobolev d s :=
 /-- `‖e_k‖_{Hˢ} = ⟨k⟩ˢ`. -/
 theorem norm_fourierMode (k : d → ℤ) : ‖(fourierMode k : TorusSobolev d s)‖ = bracket k ^ s := by
   have h := hasSum_norm_sq (fourierMode (s := s) k)
-  have h' : HasSum (fun j => bracket j ^ (2 * s) * ‖coeff (fourierMode (s := s) k) j‖ ^ 2)
+  have h' : HasSum (fun j ↦ bracket j ^ (2 * s) * ‖coeff (fourierMode (s := s) k) j‖ ^ 2)
       (bracket k ^ (2 * s)) := by
     convert hasSum_ite_eq k (bracket k ^ (2 * s)) using 1
     funext j
@@ -487,16 +487,16 @@ variable {d : Type*} [Fintype d]
 /-! ### Separability of `Hˢ(𝕋ᵈ)` -/
 
 private theorem separableSpace_lp :
-    TopologicalSpace.SeparableSpace (lp (fun _ : d → ℤ => ℂ) 2) := by
+    TopologicalSpace.SeparableSpace (lp (fun _ : d → ℤ ↦ ℂ) 2) := by
   have hS : TopologicalSpace.IsSeparable
-      (⋃ k : d → ℤ, Set.range (lp.single (E := fun _ : d → ℤ => ℂ) 2 k)) :=
-    TopologicalSpace.IsSeparable.iUnion fun k => TopologicalSpace.isSeparable_range
-      (lp.isometry_single (E := fun _ : d → ℤ => ℂ) (p := 2) k).continuous
+      (⋃ k : d → ℤ, Set.range (lp.single (E := fun _ : d → ℤ ↦ ℂ) 2 k)) :=
+    TopologicalSpace.IsSeparable.iUnion fun k ↦ TopologicalSpace.isSeparable_range
+      (lp.isometry_single (E := fun _ : d → ℤ ↦ ℂ) (p := 2) k).continuous
   rw [← TopologicalSpace.isSeparable_univ_iff]
-  refine (hS.span (R := ℂ)).closure.mono fun u _ => ?_
+  refine (hS.span (R := ℂ)).closure.mono fun u _ ↦ ?_
   refine mem_closure_of_tendsto (lp.hasSum_single (p := 2) (by norm_num) u)
-    (Filter.Eventually.of_forall fun F => ?_)
-  exact Submodule.sum_mem _ fun k _ => Submodule.subset_span (Set.mem_iUnion.2 ⟨k, ⟨u k, rfl⟩⟩)
+    (Filter.Eventually.of_forall fun F ↦ ?_)
+  exact Submodule.sum_mem _ fun k _ ↦ Submodule.subset_span (Set.mem_iUnion.2 ⟨k, ⟨u k, rfl⟩⟩)
 
 /-- `Hˢ(𝕋ᵈ)` is separable (it is isometric to `ℓ²(ℤᵈ)`). -/
 instance instSeparableSpace {s : ℝ} : TopologicalSpace.SeparableSpace (TorusSobolev d s) := by

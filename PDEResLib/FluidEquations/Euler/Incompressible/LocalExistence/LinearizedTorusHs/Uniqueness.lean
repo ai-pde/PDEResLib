@@ -41,9 +41,9 @@ theorem linEuler_uniqueness (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T : ℝ}
   · rw [Ioc_eq_empty_of_le hT, Measure.restrict_empty]
     simp
   have hs1 : 1 ≤ s := one_le_of_half_card_add_one_lt hs
-  set w : ℝ → VectorField d s := fun t => (u₁ t : VectorField d s) - (u₂ t : VectorField d s) with
+  set w : ℝ → VectorField d s := fun t ↦ (u₁ t : VectorField d s) - (u₂ t : VectorField d s) with
       hw_def
-  set g : ℝ → VectorField d (s - 1) := fun τ => linEulerRhs hs v f u₁ τ - linEulerRhs hs v f u₂ τ
+  set g : ℝ → VectorField d (s - 1) := fun τ ↦ linEulerRhs hs v f u₁ τ - linEulerRhs hs v f u₂ τ
       with
       hg_def
   have hg : IntegrableOn g (Ioc 0 T) := h₁.2.1.sub h₂.2.1
@@ -102,6 +102,6 @@ theorem linEuler_wellPosed (hd : 2 ≤ Fintype.card d) (hs : (Fintype.card d : �
           * (‖u₀‖ ^ 2 + ∫ τ in (0 : ℝ)..T, ‖f τ‖ ^ 2)) ∧
       ∀ u', IsLinEulerSolution hs v f u₀ T u' → ∀ᵐ t ∂(volume.restrict (Ioc 0 T)), u' t = u t := by
   obtain ⟨u, hu, hbd⟩ := linEuler_existence hd hs hT hv hK hf u₀
-  exact ⟨u, hu, hbd, fun u' hu' => linEuler_uniqueness hs hu' hu⟩
+  exact ⟨u, hu, hbd, fun u' hu' ↦ linEuler_uniqueness hs hu' hu⟩
 
 end FluidEquations.IncompressibleTorus

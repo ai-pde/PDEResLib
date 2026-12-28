@@ -46,9 +46,9 @@ theorem lintegral_En_le (η : ℝ) (m : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ B', 
         ENNReal.ofReal C * ∑ p ∈ miPairs m, YNormSq η (B'.Dab Wt s p.1 p.2 (B'.FM s W)) := by
   obtain ⟨KT, hKT0, hKT⟩ := FMAux.TL B Wt m
   set Nc : ℝ := ∑ j ∈ Finset.range (m + 1), (3 : ℝ) ^ j
-  have hNc : 0 ≤ Nc := Finset.sum_nonneg fun _ _ => by positivity
-  refine ⟨Nc * KT, by positivity, fun B' hB' s hs W hW => ?_⟩
-  set S : Vel 3 → ℝ≥0∞ := fun X => ∑ p ∈ miPairs m,
+  have hNc : 0 ≤ Nc := Finset.sum_nonneg fun _ _ ↦ by positivity
+  refine ⟨Nc * KT, by positivity, fun B' hB' s hs W hW ↦ ?_⟩
+  set S : Vel 3 → ℝ≥0∞ := fun X ↦ ∑ p ∈ miPairs m,
     ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 (B'.FM s W) X V ^ 2) with hS
   have hE : ∀ X, ENNReal.ofReal (∑ i, FMAux.En Wt m (FMAux.wc W i) X) ≤
       ENNReal.ofReal (Nc * KT) * S X := by
@@ -58,20 +58,20 @@ theorem lintegral_En_le (η : ℝ) (m : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ B', 
           PhaseCalc.dXL (List.ofFn r) (FMAux.wc W i) X) ^ 2 := by
       unfold FMAux.En
       rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun j _ => ?_
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
       rw [Finset.sum_comm]
       simp only [List.length_ofFn]
-    rw [e, ENNReal.ofReal_sum_of_nonneg fun j _ => Finset.sum_nonneg fun _ _ =>
-      Finset.sum_nonneg fun _ _ => sq_nonneg _]
+    rw [e, ENNReal.ofReal_sum_of_nonneg fun j _ ↦ Finset.sum_nonneg fun _ _ ↦
+      Finset.sum_nonneg fun _ _ ↦ sq_nonneg _]
     have h1 : ∀ j ∈ Finset.range (m + 1), ENNReal.ofReal (∑ r : Fin j → Fin 3, ∑ i,
         (Wt.φ X ^ (List.ofFn r).length * PhaseCalc.dXL (List.ofFn r) (FMAux.wc W i) X) ^ 2) ≤
         ENNReal.ofReal ((3 : ℝ) ^ j) * (ENNReal.ofReal KT * S X) := by
       intro j hj
-      rw [ENNReal.ofReal_sum_of_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _]
+      rw [ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _]
       calc ∑ r : Fin j → Fin 3, ENNReal.ofReal (∑ i, (Wt.φ X ^ (List.ofFn r).length *
             PhaseCalc.dXL (List.ofFn r) (FMAux.wc W i) X) ^ 2)
           ≤ ∑ _r : Fin j → Fin 3, ENNReal.ofReal KT * S X := by
-            refine Finset.sum_le_sum fun r _ => ?_
+            refine Finset.sum_le_sum fun r _ ↦ ?_
             refine hKT B' hB' s hs W hW X (List.ofFn r) ?_
             rw [List.length_ofFn]; exact Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
         _ = _ := by
@@ -80,15 +80,15 @@ theorem lintegral_En_le (η : ℝ) (m : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ B', 
             congr 1
             rw [← ENNReal.ofReal_natCast]; push_cast; rfl
     refine (Finset.sum_le_sum h1).trans (le_of_eq ?_)
-    rw [← Finset.sum_mul, ← ENNReal.ofReal_sum_of_nonneg fun _ _ => by positivity,
+    rw [← Finset.sum_mul, ← ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ by positivity,
       ← mul_assoc, ← ENNReal.ofReal_mul hNc]
-  have hmeas : ∀ p : MI × MI, Measurable fun X => ENNReal.ofReal (bracket X ^ η) *
-      ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 (B'.FM s W) X V ^ 2) := fun p =>
+  have hmeas : ∀ p : MI × MI, Measurable fun X ↦ ENNReal.ofReal (bracket X ^ η) *
+      ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 (B'.FM s W) X V ^ 2) := fun p ↦
     (measurable_ofReal_bracket η).mul (measurable_ofReal_sq
       (SpAux.continuous_Dab B' Wt s p.1 p.2 (FMAux.sm_FM B' s hW))).lintegral_prod_right'
   calc ∫⁻ X, ENNReal.ofReal (bracket X ^ η) * ENNReal.ofReal (∑ i, FMAux.En Wt m (FMAux.wc W i) X)
       ≤ ∫⁻ X, ENNReal.ofReal (Nc * KT) * (ENNReal.ofReal (bracket X ^ η) * S X) := by
-        refine lintegral_mono fun X => ?_
+        refine lintegral_mono fun X ↦ ?_
         rw [mul_left_comm]
         gcongr
         exact hE X
@@ -96,7 +96,7 @@ theorem lintegral_En_le (η : ℝ) (m : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ B', 
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
         congr 1
         simp only [hS, Finset.mul_sum]
-        rw [lintegral_finsetSum' _ fun p _ => (hmeas p).aemeasurable]
+        rw [lintegral_finsetSum' _ fun p _ ↦ (hmeas p).aemeasurable]
         rfl
 
 /-- `∫⟨X⟩^η Σ_{|q|≤n} ∫Λ|D_q g|² ≲ Σ_{|q|≤n} ‖D_q g‖²_{Y_{Λ,η}}`. -/
@@ -106,12 +106,12 @@ theorem lintegral_lam_one_le : ∃ C : ℝ, 0 < C ∧ ∀ (B' : Background) (s �
         (B'.Lam Q s X V ^ (1 : ℝ) * B'.Dab Wt s q.1 q.2 g X V ^ 2) ≤
         ENNReal.ofReal C * ∑ q ∈ miPairs n, B'.YLamNormSq Q s η (B'.Dab Wt s q.1 q.2 g) := by
   obtain ⟨C, hC, hlam⟩ := lintegral_lam_le_sigma Q
-  refine ⟨C, hC, fun B' s η hs g hg n => ?_⟩
+  refine ⟨C, hC, fun B' s η hs g hg n ↦ ?_⟩
   rw [B'.tt_lintegral_sum Q Wt s 1 η hg.1 n, Finset.mul_sum]
-  refine Finset.sum_le_sum fun q _ => ?_
+  refine Finset.sum_le_sum fun q _ ↦ ?_
   unfold YLamNormSq
   rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  refine lintegral_mono fun X => ?_
+  refine lintegral_mono fun X ↦ ?_
   rw [mul_left_comm]
   gcongr
   simp_rw [Real.rpow_one]
@@ -121,30 +121,30 @@ include Wt in
 /-- **Integrability of a pairing** dominated in `Y_{Λ,η}`: if `|f| ≤ G` and
 `∫⟨X⟩^η ∫G²/Λ < ∞`, then `X ↦ ⟨X⟩^η ∫ f h dV` is integrable. -/
 theorem integrable_pair (B' : Background) {s η : ℝ} (hs : 0 ≤ s) {f G h : PhaseFn}
-    (hh : IsPhaseRegular η h) (hf : Continuous fun p : Vel 3 × Vel 3 => f p.1 p.2)
-    (hG : Continuous fun p : Vel 3 × Vel 3 => G p.1 p.2) (hfG : ∀ X V, |f X V| ≤ G X V)
+    (hh : IsPhaseRegular η h) (hf : Continuous fun p : Vel 3 × Vel 3 ↦ f p.1 p.2)
+    (hG : Continuous fun p : Vel 3 × Vel 3 ↦ G p.1 p.2) (hfG : ∀ X V, |f X V| ≤ G X V)
     (hfin : ∫⁻ X, ENNReal.ofReal (bracket X ^ η) *
       ∫⁻ V, ENNReal.ofReal (G X V ^ 2 / B'.Lam Q s X V) < ⊤) :
-    Integrable (fun X => bracket X ^ η * ∫ V, f X V * h X V) := by
+    Integrable (fun X ↦ bracket X ^ η * ∫ V, f X V * h X V) := by
   obtain ⟨C, hC, hlam⟩ := lintegral_lam_one_le Q Wt
-  have hhc : Continuous fun p : Vel 3 × Vel 3 => h p.1 p.2 := hh.1.continuous
+  have hhc : Continuous fun p : Vel 3 × Vel 3 ↦ h p.1 p.2 := hh.1.continuous
   have hLc := B'.continuous_Lam_ml Q s
-  have hmeasF : AEStronglyMeasurable fun X => ∫ V, f X V * h X V :=
+  have hmeasF : AEStronglyMeasurable fun X ↦ ∫ V, f X V * h X V :=
     ((hf.mul hhc).aestronglyMeasurable (μ := volume.prod volume)).integral_prod_right'
-  have hSm : Measurable fun X => ∫⁻ V, ENNReal.ofReal (G X V ^ 2 / B'.Lam Q s X V) :=
+  have hSm : Measurable fun X ↦ ∫⁻ V, ENNReal.ofReal (G X V ^ 2 / B'.Lam Q s X V) :=
     (ENNReal.measurable_ofReal.comp ((hG.pow 2).div hLc
-      fun p => (B'.Lam_pos_pt Q s p.1 p.2).ne').measurable).lintegral_prod_right'
+      fun p ↦ (B'.Lam_pos_pt Q s p.1 p.2).ne').measurable).lintegral_prod_right'
   refine integrable_of_sq_bound η hmeasF hSm (K := 1)
-    (A := fun X => ∫⁻ V, ENNReal.ofReal (B'.Lam Q s X V ^ (1 : ℝ) * h X V ^ 2))
-    (fun X => ?_) hfin ?_
+    (A := fun X ↦ ∫⁻ V, ENNReal.ofReal (B'.Lam Q s X V ^ (1 : ℝ) * h X V ^ 2))
+    (fun X ↦ ?_) hfin ?_
   · have h1 := B'.sq_integral_le_lam Q 1 s X (u := h X) (ψ := f X)
       (hhc.comp (continuous_const.prodMk continuous_id))
       (hf.comp (continuous_const.prodMk continuous_id))
     have e : ∫ V, f X V * h X V = ∫ V, h X V * f X V :=
-      integral_congr_ae (Filter.Eventually.of_forall fun V => mul_comm _ _)
+      integral_congr_ae (Filter.Eventually.of_forall fun V ↦ mul_comm _ _)
     have h3 : ∫⁻ V, ENNReal.ofReal (f X V ^ 2 / B'.Lam Q s X V ^ (1 : ℝ)) ≤
         ∫⁻ V, ENNReal.ofReal (G X V ^ 2 / B'.Lam Q s X V) := by
-      refine lintegral_mono fun V => ENNReal.ofReal_le_ofReal ?_
+      refine lintegral_mono fun V ↦ ENNReal.ofReal_le_ofReal ?_
       rw [Real.rpow_one]
       have hL := B'.Lam_pos_pt Q s X V
       refine div_le_div_of_nonneg_right ?_ hL.le
@@ -178,32 +178,32 @@ theorem abs_single_mt (m : ℕ) : MI.abs (Pi.single (0 : Fin 3) m) = m := by
 `|⟨f, h⟩_{Y_η}| ≲ K (Σ_{|p|≤m}‖D_p F_M‖²_{Y_η})^{1/2} ‖h‖_{Y_{Λ,η}}`. -/
 theorem pair_bound {η : ℝ} (Hdd : DDBound B Q Wt η) (m N : ℕ) : ∃ C : ℝ, 0 ≤ C ∧
     ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ W, IsMacroRegular η W → ∀ h, IsPhaseRegular η h →
-    ∀ (f : PhaseFn) (K : ℝ), 0 ≤ K → Continuous (fun p : Vel 3 × Vel 3 => f p.1 p.2) →
+    ∀ (f : PhaseFn) (K : ℝ), 0 ≤ K → Continuous (fun p : Vel 3 × Vel 3 ↦ f p.1 p.2) →
     (∀ X V, |f X V| ≤ K * (B'.Cs s X * (bracket X)⁻¹) * bracket (B'.Vring s X V) ^ N *
       √(B'.M1 s X V) * √(∑ i, FMAux.En Wt m (FMAux.wc W i) X)) →
-    Integrable (fun X => bracket X ^ η * ∫ V, f X V * h X V) ∧
+    Integrable (fun X ↦ bracket X ^ η * ∫ V, f X V * h X V) ∧
       |∫ X, bracket X ^ η * ∫ V, f X V * h X V| ≤
         C * K * √(∑ p ∈ miPairs m, (YNormSq η (B'.Dab Wt s p.1 p.2 (B'.FM s W))).toReal) *
           √(B'.YLamNormSq Q s η h).toReal := by
   obtain ⟨A, hA0, hA⟩ := Hdd (Pi.single 0 m) (Pi.single 0 N)
   obtain ⟨Cp, hCp, hpair⟩ := abs_pairing_le_lam Q
-  refine ⟨√A * √Cp, by positivity, fun B' hB' s hs W hW h hh f K hK hfc hf => ?_⟩
+  refine ⟨√A * √Cp, by positivity, fun B' hB' s hs W hW h hh f K hK hfc hf ↦ ?_⟩
   rw [abs_single_mt, abs_single_mt] at hA
-  set G : PhaseFn := fun X V => K * (B'.Cs s X * (bracket X)⁻¹) *
+  set G : PhaseFn := fun X V ↦ K * (B'.Cs s X * (bracket X)⁻¹) *
     bracket (B'.Vring s X V) ^ (N + 2 * m + 5) * √(B'.M1 s X V) *
     √(∑ i, FMAux.En Wt m (FMAux.wc W i) X) with hGdef
-  have hGc : Continuous fun p : Vel 3 × Vel 3 => G p.1 p.2 := by
-    have hC : Continuous fun p : Vel 3 × Vel 3 => B'.Cs s p.1 :=
+  have hGc : Continuous fun p : Vel 3 × Vel 3 ↦ G p.1 p.2 := by
+    have hC : Continuous fun p : Vel 3 × Vel 3 ↦ B'.Cs s p.1 :=
       (B'.continuous_Cs_ml s).comp continuous_fst
-    have hJ : Continuous fun p : Vel 3 × Vel 3 => bracket p.1 :=
+    have hJ : Continuous fun p : Vel 3 × Vel 3 ↦ bracket p.1 :=
         continuous_bracket.comp continuous_fst
-    have hV : Continuous fun p : Vel 3 × Vel 3 => B'.Vring s p.1 p.2 :=
+    have hV : Continuous fun p : Vel 3 × Vel 3 ↦ B'.Vring s p.1 p.2 :=
       (SpAux.contDiff_Vring B' s).continuous
-    have hM : Continuous fun p : Vel 3 × Vel 3 => B'.M1 s p.1 p.2 := B'.continuous_M1_ml s
-    have hE : Continuous fun p : Vel 3 × Vel 3 => ∑ i, FMAux.En Wt m (FMAux.wc W i) p.1 :=
-      continuous_finsetSum _ fun i _ =>
+    have hM : Continuous fun p : Vel 3 × Vel 3 ↦ B'.M1 s p.1 p.2 := B'.continuous_M1_ml s
+    have hE : Continuous fun p : Vel 3 × Vel 3 ↦ ∑ i, FMAux.En Wt m (FMAux.wc W i) p.1 :=
+      continuous_finsetSum _ fun i _ ↦
         (FMAux.continuous_En Wt m (FMAux.contDiff_wc hW.1 i)).comp continuous_fst
-    have hJ0 : ∀ p : Vel 3 × Vel 3, bracket p.1 ≠ 0 := fun p => (bracket_pos p.1).ne'
+    have hJ0 : ∀ p : Vel 3 × Vel 3, bracket p.1 ≠ 0 := fun p ↦ (bracket_pos p.1).ne'
     simp only [hGdef]
     exact ((((continuous_const.mul (hC.mul (hJ.inv₀ hJ0))).mul
       ((continuous_bracket.comp hV).pow _)).mul hM.sqrt).mul hE.sqrt)
@@ -216,20 +216,20 @@ theorem pair_bound {η : ℝ} (Hdd : DDBound B Q Wt η) (m N : ℕ) : ∃ C : �
     gcongr
     omega
   have h1 := hA B' hB' s hs W hW.1 K
-  set Yq : MI × MI → ℝ≥0∞ := fun q => YNormSq η (B'.Dab Wt s q.1 q.2 (B'.FM s W))
-  have hYq : ∀ q, Yq q < ⊤ := fun q => B'.YNormSq_Dab_FM_lt_top Wt hW hs q.1 q.2
+  set Yq : MI × MI → ℝ≥0∞ := fun q ↦ YNormSq η (B'.Dab Wt s q.1 q.2 (B'.FM s W))
+  have hYq : ∀ q, Yq q < ⊤ := fun q ↦ B'.YNormSq_Dab_FM_lt_top Wt hW hs q.1 q.2
   have hfin : ∫⁻ X, ENNReal.ofReal (bracket X ^ η) *
       ∫⁻ V, ENNReal.ofReal (G X V ^ 2 / B'.Lam Q s X V) < ⊤ :=
-    h1.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.sum_lt_top.2 fun q _ => hYq q))
+    h1.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.sum_lt_top.2 fun q _ ↦ hYq q))
   refine ⟨integrable_pair Q Wt B' hs hh hfc hGc hfG hfin, ?_⟩
   have key := hpair B' s η f G h hh hGc hfG
   set YL := B'.YLamNormSq Q s η h
   have hYL : YL < ⊤ := B'.YLamNormSq_lt_top_ml Q hh hs
   set Sr := ∑ q ∈ miPairs m, (Yq q).toReal
   have hSr : ∑ q ∈ miPairs m, Yq q = ENNReal.ofReal Sr := by
-    rw [ENNReal.ofReal_sum_of_nonneg fun _ _ => ENNReal.toReal_nonneg]
-    exact Finset.sum_congr rfl fun q _ => (ENNReal.ofReal_toReal (hYq q).ne).symm
-  have hS0 : 0 ≤ Sr := Finset.sum_nonneg fun _ _ => ENNReal.toReal_nonneg
+    rw [ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ ENNReal.toReal_nonneg]
+    exact Finset.sum_congr rfl fun q _ ↦ (ENNReal.ofReal_toReal (hYq q).ne).symm
+  have hS0 : 0 ≤ Sr := Finset.sum_nonneg fun _ _ ↦ ENNReal.toReal_nonneg
   have key2 : ENNReal.ofReal |∫ X, bracket X ^ η * ∫ V, f X V * h X V| ≤
       ENNReal.ofReal (√(A * K ^ 2 * Sr) * √(Cp * YL.toReal)) := by
     refine key.trans ?_
@@ -250,27 +250,27 @@ theorem pair_bound {η : ℝ} (Hdd : DDBound B Q Wt η) (m N : ℕ) : ∃ C : �
 
 /-- The coefficient `Aₖᵢₗ = ⟨VₖΦᵢ, Φₗ⟩_V` (`P_M[VₖΦᵢ] = Σₗ Aₖᵢₗ Φₗ`). -/
 def cA (B' : Background) (s : ℝ) (j : Fin 3) (i l : Fin 5) : Vel 3 → ℝ :=
-  FMAux.Iv fun Y W => Gf (some j, i) (B', s) Y W * B'.basis l s Y W
+  FMAux.Iv fun Y W ↦ Gf (some j, i) (B', s) Y W * B'.basis l s Y W
 
 /-- `G = ⟨X⟩^η φ₁^{2|α|}⟨∂^α g, Φₗ⟩_V` (as in `TopTerms.lean`). -/
 def Gm (B' : Background) (s η : ℝ) (α : MI) (g : PhaseFn) (l : Fin 5) : Vel 3 → ℝ :=
-  fun Y => bracket Y ^ η * (Wt.φ Y ^ (2 * α.abs) *
-    FMAux.Iv (fun Y W => pdXV α 0 g Y W * B'.basis l s Y W) Y)
+  fun Y ↦ bracket Y ^ η * (Wt.φ Y ^ (2 * α.abs) *
+    FMAux.Iv (fun Y W ↦ pdXV α 0 g Y W * B'.basis l s Y W) Y)
 
 /-- `|φ₁^{|u|}∂^u Aₜₗ| ≲ wₜ` (`iv_coef_le`). -/
 theorem coef_le (t : Option (Fin 3) × Fin 5) (l : Fin 5) (u : List (Fin 3)) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ X,
-      |Wt.φ X ^ u.length * dXL u (FMAux.Iv fun Y W => Gf t (B', s) Y W * B'.basis l s Y W) X| ≤
+      |Wt.φ X ^ u.length * dXL u (FMAux.Iv fun Y W ↦ Gf t (B', s) Y W * B'.basis l s Y W) X| ≤
         K * scG Wt t (B', s) X := by
   obtain ⟨m, hG, hm⟩ := gsym_Gf B Wt t
   obtain ⟨C, hC, h⟩ := GaussSym.Dab_le (hG.mul (gsym_basis B Wt l)) (cnt u) 0
   set N := (cnt u).abs + 4
   refine ⟨C * (∫⁻ w : Vel 3, ENNReal.ofReal (bracket w ^ (2 * N) * mu w)).toReal,
-    mul_nonneg hC ENNReal.toReal_nonneg, fun B' hB' s hs X => ?_⟩
+    mul_nonneg hC ENNReal.toReal_nonneg, fun B' hB' s hs X ↦ ?_⟩
   have hadm : SpAux.Adm B (B', s) := ⟨hB', hs⟩
   have hsc := scG_nonneg Wt t (B', s) X
   refine (iv_coef_le Wt B' s (ldx_Gf_basis B Wt t hB' hs l) u (K := C * scG Wt t (B', s) X)
-    (mul_nonneg hC hsc) X (N := N) fun V => (h B' hB' s hs X V).trans ?_).trans (le_of_eq (by ring))
+    (mul_nonneg hC hsc) X (N := N) fun V ↦ (h B' hB' s hs X V).trans ?_).trans (le_of_eq (by ring))
   have hmX := hm (B', s) hadm X V
   simp only [jv, vr] at hmX ⊢
   have hM := B'.M1_pos s X V
@@ -393,7 +393,7 @@ theorem top_main_sq (hQ : TransportAdmissible Q B.r) (α : MI) (j : Fin 3) (i l 
   obtain ⟨Kf, hKf⟩ : ∃ x : ℝ, x = 3 * KA ^ 2 * ((1 + C₀) ^ 2 + 4 ^ (α.abs + 1) + 1) *
     (CW ^ 2 * (KP ^ 2 * gM)) := ⟨_, rfl⟩
   have hKf0 : 0 ≤ Kf := hKf ▸ by positivity
-  refine ⟨Kf + 1, by linarith, fun B' hB' s hs W hW g hg hm X => ?_⟩
+  refine ⟨Kf + 1, by linarith, fun B' hB' s hs W hW g hg hm X ↦ ?_⟩
   obtain ⟨hGb, hΦb, hW'⟩ := hB B' hB' s hs X
   have hφ := SymCalc.phi_pos Wt X
   have hC := B'.Cs_pos s X
@@ -405,7 +405,7 @@ theorem top_main_sq (hQ : TransportAdmissible Q B.r) (α : MI) (j : Fin 3) (i l 
     rw [hCθd, ← Real.rpow_natCast, ← Real.rpow_mul hC.le]; congr 1; push_cast; ring
   -- the `g`-moments
   have hΦ0 : ∀ W, |B'.basis l s X W| ≤ KP * (bracket (B'.Vring s X W) ^ (2 * (α.abs + 3)) *
-      √(B'.M1 s X W)) := fun W => by
+      √(B'.M1 s X W)) := fun W ↦ by
     have := hΦb 0 (by rw [miabs_zero]; omega) W; rwa [Dab_zero] at this
   have hn0 := tt_moment_sq_le Q Wt hθ B' s hg.1 (n := α.abs) (b := α) le_rfl X
     (2 * (α.abs + 3)) (contDiff_slice (sm_basis B' l s) X).continuous hΦ0
@@ -416,7 +416,7 @@ theorem top_main_sq (hQ : TransportAdmissible Q B.r) (α : MI) (j : Fin 3) (i l 
   have hmic := micro_moment_eq Wt hs hg hm l (j :: lX α) X
   rw [cnt_cons, cnt_lX] at hmic
   have hr := rest_sq_le Q Wt hθ B' s hg.1 (sm_basis B' l s) (j :: lX α) X (2 * (α.abs + 3))
-    (c := KP) (fun a ha W => hΦb a (by simp only [List.length_cons, length_lX] at ha; omega) W)
+    (c := KP) (fun a ha W ↦ hΦb a (by simp only [List.length_cons, length_lX] at ha; omega) W)
   simp only [List.length_cons, length_lX, Nat.add_sub_cancel] at hr
   rw [← neg_eq_iff_eq_neg.mpr hmic, hCθ2, neg_sq,
     ← ENNReal.ofReal_natCast, ← mul_assoc, ← mul_assoc,
@@ -426,8 +426,8 @@ theorem top_main_sq (hQ : TransportAdmissible Q B.r) (α : MI) (j : Fin 3) (i l 
       ∑ i, FMAux.En Wt α.abs (FMAux.wc W i) X := by
     have h := FMAux.le_En Wt (FMAux.wc W i) X (t := lX α) (m := α.abs) (by rw [length_lX])
     rw [length_lX] at h
-    exact h.trans (Finset.single_le_sum (f := fun i => FMAux.En Wt α.abs (FMAux.wc W i) X)
-      (fun i _ => FMAux.En_nonneg _ _ _ _) (Finset.mem_univ i))
+    exact h.trans (Finset.single_le_sum (f := fun i ↦ FMAux.En Wt α.abs (FMAux.wc W i) X)
+      (fun i _ ↦ FMAux.En_nonneg _ _ _ _) (Finset.mem_univ i))
   have hA : |cA B' s j i l X| ≤ KA * B'.Cs s X := by
     have h := hc0 B' hB' s hs X
     simp only [List.length_nil, pow_zero, one_mul, scG, Option.elim] at h
@@ -436,7 +436,7 @@ theorem top_main_sq (hQ : TransportAdmissible Q B.r) (α : MI) (j : Fin 3) (i l 
       KA * (B'.Cs s X * (Wt.φ X)⁻¹) := by
     have h := hc1 B' hB' s hs X
     simp only [List.length_singleton, pow_one, scG, Option.elim] at h
-    have e : dXL [j] (FMAux.Iv fun Y W => Gf (some j, i) (B', s) Y W * B'.basis l s Y W) X =
+    have e : dXL [j] (FMAux.Iv fun Y W ↦ Gf (some j, i) (B', s) Y W * B'.basis l s Y W) X =
         fderiv ℝ (cA B' s j i l) X (EuclideanSpace.single j 1) := rfl
     rw [e, abs_mul, abs_of_pos hφ, ← le_div_iff₀' hφ] at h
     refine h.trans ?_
@@ -474,8 +474,8 @@ theorem top_main_sq (hQ : TransportAdmissible Q B.r) (α : MI) (j : Fin 3) (i l 
           abs_add_le _ _
       _ ≤ _ := by linarith
   have hE0 : 0 ≤ ∑ i, FMAux.En Wt α.abs (FMAux.wc W i) X :=
-    Finset.sum_nonneg fun _ _ => FMAux.En_nonneg _ _ _ _
-  refine ofReal_le_of_toReal (by linarith) hE0 (fun h0 => ?_) (fun hS => ?_)
+    Finset.sum_nonneg fun _ _ ↦ FMAux.En_nonneg _ _ _ _
+  refine ofReal_le_of_toReal (by linarith) hE0 (fun h0 ↦ ?_) (fun hS ↦ ?_)
   · rw [h0] at ha
     have : Wt.φ X ^ α.abs * dXL (lX α) (FMAux.wc W i) X = 0 :=
       pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm ha (sq_nonneg _))
@@ -527,7 +527,7 @@ theorem top_zero_sq (α : MI) (j : Fin 3) (i l : Fin 5) (t : List (Fin 3)) (e : 
   have hgM0 : 0 ≤ gM := hgM ▸ ENNReal.toReal_nonneg
   obtain ⟨Bb, hBb⟩ : ∃ x : ℝ, x = (1 + cφ⁻¹) * (K0 * Kc) := ⟨_, rfl⟩
   have hBb0 : 0 ≤ Bb := hBb ▸ by positivity
-  refine ⟨Bb ^ 2 * (KP ^ 2 * gM) + 1, by positivity, fun B' hB' s hs W hW η g hg X => ?_⟩
+  refine ⟨Bb ^ 2 * (KP ^ 2 * gM) + 1, by positivity, fun B' hB' s hs W hW η g hg X ↦ ?_⟩
   have hφ := SymCalc.phi_pos Wt X
   have hC := B'.Cs_pos s X
   have hΦ0 : ∀ W, |B'.basis l s X W| ≤ KP * (bracket (B'.Vring s X W) ^ 4 * √(B'.M1 s X W)) := by
@@ -541,8 +541,8 @@ theorem top_zero_sq (α : MI) (j : Fin 3) (i l : Fin 5) (t : List (Fin 3)) (e : 
   have ha : (Wt.φ X ^ t.length * dXL t (FMAux.wc W i) X) ^ 2 ≤
       ∑ i, FMAux.En Wt t.length (FMAux.wc W i) X :=
     (FMAux.le_En Wt (FMAux.wc W i) X le_rfl).trans
-      (Finset.single_le_sum (f := fun i => FMAux.En Wt t.length (FMAux.wc W i) X)
-        (fun i _ => FMAux.En_nonneg _ _ _ _) (Finset.mem_univ i))
+      (Finset.single_le_sum (f := fun i ↦ FMAux.En Wt t.length (FMAux.wc W i) X)
+        (fun i _ ↦ FMAux.En_nonneg _ _ _ _) (Finset.mem_univ i))
   have hb : |(Wt.φ X)⁻¹ ^ e * cA B' s j i l X| ≤ Bb := by
     have h := hc0 B' hB' s hs X
     simp only [List.length_nil, pow_zero, one_mul, scG, Option.elim] at h
@@ -559,8 +559,8 @@ theorem top_zero_sq (α : MI) (j : Fin 3) (i l : Fin 5) (t : List (Fin 3)) (e : 
     rw [abs_mul, abs_of_nonneg (by positivity), hBb]
     exact mul_le_mul h2 h1 (abs_nonneg _) (by positivity)
   have hE0 : 0 ≤ ∑ i, FMAux.En Wt t.length (FMAux.wc W i) X :=
-    Finset.sum_nonneg fun _ _ => FMAux.En_nonneg _ _ _ _
-  refine ofReal_le_of_toReal (by positivity) hE0 (fun h0 => ?_) (fun hS => ?_)
+    Finset.sum_nonneg fun _ _ ↦ FMAux.En_nonneg _ _ _ _
+  refine ofReal_le_of_toReal (by positivity) hE0 (fun h0 ↦ ?_) (fun hS ↦ ?_)
   · rw [h0] at ha
     have : Wt.φ X ^ t.length * dXL t (FMAux.wc W i) X = 0 :=
       pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm ha (sq_nonneg _))
@@ -592,11 +592,11 @@ theorem En_fin {η : ℝ} (m : ℕ) {B' : Background} (hB' : B.Sibling B') {s : 
       ENNReal.ofReal (∑ i, FMAux.En Wt m (FMAux.wc W i) X) < ⊤ := by
   obtain ⟨C, -, hC⟩ := lintegral_En_le B Wt η m
   exact (hC B' hB' s hs W hW.1).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-    (ENNReal.sum_lt_top.2 fun q _ => B'.YNormSq_Dab_FM_lt_top Wt hW hs q.1 q.2))
+    (ENNReal.sum_lt_top.2 fun q _ ↦ B'.YNormSq_Dab_FM_lt_top Wt hW hs q.1 q.2))
 
 theorem measurable_En (m : ℕ) {W : MacroField} (hW : ContDiff ℝ ∞ W) :
-    Measurable fun X => ENNReal.ofReal (∑ i, FMAux.En Wt m (FMAux.wc W i) X) :=
-  ENNReal.measurable_ofReal.comp (continuous_finsetSum _ fun i _ =>
+    Measurable fun X ↦ ENNReal.ofReal (∑ i, FMAux.En Wt m (FMAux.wc W i) X) :=
+  ENNReal.measurable_ofReal.comp (continuous_finsetSum _ fun i _ ↦
     FMAux.continuous_En Wt m (FMAux.contDiff_wc hW i)).measurable
 
 open FMAux in
@@ -607,7 +607,7 @@ one integration by parts in `Xₖ`, then `top_main_sq`. -/
 theorem top_ibp_le (hQ : TransportAdmissible Q B.r) (α : MI) (j : Fin 3) (i l : Fin 5)
     (η : ℝ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ W, IsMacroRegular η W →
       ∀ g, IsPhaseRegular η g → B'.projMicro s g = g →
-      Integrable (fun X => bracket X ^ η * ((Wt.φ X ^ α.abs * dXL (lX α) (wT W (some j, i)) X) *
+      Integrable (fun X ↦ bracket X ^ η * ((Wt.φ X ^ α.abs * dXL (lX α) (wT W (some j, i)) X) *
         pairV (Gf (some j, i) (B', s) X) (B'.basis l s X) *
           ∫ V, B'.Dab Wt s α 0 g X V * B'.basis l s X V)) ∧
       |∫ X, bracket X ^ η * ((Wt.φ X ^ α.abs * dXL (lX α) (wT W (some j, i)) X) *
@@ -620,22 +620,22 @@ theorem top_ibp_le (hQ : TransportAdmissible Q B.r) (α : MI) (j : Fin 3) (i l :
   obtain ⟨K3, hK3, h3⟩ := top_zero_sq B Q Wt α j i l (lX α) 0 zero_le_one
   obtain ⟨CE, hCE0, hCE⟩ := lintegral_En_le B Wt η α.abs
   obtain ⟨CL, hCL, hlam⟩ := lintegral_lam_one_le Q Wt
-  refine ⟨√K2 * √CE * √CL, by positivity, fun B' hB' s hs W hW g hg hm => ?_⟩
+  refine ⟨√K2 * √CE * √CL, by positivity, fun B' hB' s hs W hW g hg hm ↦ ?_⟩
   set c := FMAux.wc W i
   have hc : ContDiff ℝ ∞ c := FMAux.contDiff_wc hW.1 i
   set f := dXL (lX α) c
   have hf : ContDiff ℝ ∞ f := contDiff_dXL hc _
   have hAc : ContDiff ℝ ∞ (cA B' s j i l) := (ldx_Gf_basis B Wt (some j, i) hB' hs l).contDiff
-  have hp : ContDiff ℝ ∞ (Iv fun Y W => pdXV α 0 g Y W * B'.basis l s Y W) :=
+  have hp : ContDiff ℝ ∞ (Iv fun Y W ↦ pdXV α 0 g Y W * B'.basis l s Y W) :=
     (LDX_mul (regular_pdXV hg α 0) (sm_basis B' l s)
       (Background.locPoly_basis Wt B' hs l)).contDiff
   have hGm : ContDiff ℝ ∞ (Gm Wt B' s η α g l) :=
     (contDiff_bracket_rpow η).mul ((Wt.contDiff.pow _).mul hp)
-  have hAG : ContDiff ℝ ∞ (fun Y => cA B' s j i l Y * Gm Wt B' s η α g l Y) := hAc.mul hGm
-  have hJ : ∀ X : Vel 3, 0 < bracket X ^ η := fun X => Real.rpow_pos_of_pos (bracket_pos X) η
+  have hAG : ContDiff ℝ ∞ (fun Y ↦ cA B' s j i l Y * Gm Wt B' s η α g l Y) := hAc.mul hGm
+  have hJ : ∀ X : Vel 3, 0 < bracket X ^ η := fun X ↦ Real.rpow_pos_of_pos (bracket_pos X) η
   -- the moments
   have hn0 : ∀ X, ∫ W, B'.Dab Wt s α 0 g X W * B'.basis l s X W =
-      Wt.φ X ^ α.abs * Iv (fun Y W => pdXV α 0 g Y W * B'.basis l s Y W) X :=
+      Wt.φ X ^ α.abs * Iv (fun Y W ↦ pdXV α 0 g Y W * B'.basis l s Y W) X :=
     tt_n0_eq Wt B' s g α l
   -- the identities
   have eT : ∀ X : Vel 3, bracket X ^ η * ((Wt.φ X ^ α.abs * dXL (lX α) (wT W (some j, i)) X) *
@@ -670,7 +670,7 @@ theorem top_ibp_le (hQ : TransportAdmissible Q B.r) (α : MI) (j : Fin 3) (i l :
     simp only [Gm, length_lX, pow_zero, one_mul, f]
     rw [two_mul, pow_add]
     ring
-  have e2 : ∀ X, f X * fderiv ℝ (fun Y => cA B' s j i l Y * Gm Wt B' s η α g l Y) X
+  have e2 : ∀ X, f X * fderiv ℝ (fun Y ↦ cA B' s j i l Y * Gm Wt B' s η α g l Y) X
       (EuclideanSpace.single j 1) = bracket X ^ η * ((Wt.φ X ^ α.abs * dXL (lX α) c X) *
         (fderiv ℝ (cA B' s j i l) X (EuclideanSpace.single j 1) *
             (∫ W, B'.Dab Wt s α 0 g X W * B'.basis l s X W) +
@@ -700,10 +700,10 @@ theorem top_ibp_le (hQ : TransportAdmissible Q B.r) (α : MI) (j : Fin 3) (i l :
   have hS1 : ∫⁻ X, ENNReal.ofReal (bracket X ^ η) * ∑ q ∈ miPairs α.abs, ∫⁻ V, ENNReal.ofReal
       (B'.Lam Q s X V ^ (1 : ℝ) * B'.Dab Wt s q.1 q.2 g X V ^ 2) < ⊤ :=
     (hlam B' s η hs g hg α.abs).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-      (ENNReal.sum_lt_top.2 fun q _ =>
+      (ENNReal.sum_lt_top.2 fun q _ ↦
         B'.YLamNormSq_lt_top_ml Q (B'.isPhaseRegular_Dab Wt hg hs q.1 q.2) hs))
   have hnm : ∀ b : MI, ∀ ψ : PhaseFn, Sm ψ →
-      AEStronglyMeasurable fun X => ∫ W, B'.Dab Wt s b 0 g X W * ψ X W := by
+      AEStronglyMeasurable fun X ↦ ∫ W, B'.Dab Wt s b 0 g X W * ψ X W := by
     intro b ψ hψ
     exact ((SpAux.continuous_Dab B' Wt s b 0 hg.1).mul hψ.continuous
       |>.aestronglyMeasurable (μ := volume.prod volume)).integral_prod_right'
@@ -712,16 +712,16 @@ theorem top_ibp_le (hQ : TransportAdmissible Q B.r) (α : MI) (j : Fin 3) (i l :
   have hm2 := hnm α _ (FMAux.sm_Dab B' Wt s (Pi.single j 1) 0 (sm_basis B' l s))
   have mφ : Measurable Wt.φ := Wt.contDiff.continuous.measurable
   have mA : Measurable (cA B' s j i l) := hAc.continuous.measurable
-  have mdA : Measurable fun X => fderiv ℝ (cA B' s j i l) X (EuclideanSpace.single j 1) :=
+  have mdA : Measurable fun X ↦ fderiv ℝ (cA B' s j i l) X (EuclideanSpace.single j 1) :=
     ((hAc.continuous_fderiv (by simp)).clm_apply continuous_const).measurable
-  have mdφ : Measurable fun X => fderiv ℝ Wt.φ X (EuclideanSpace.single j 1) :=
+  have mdφ : Measurable fun X ↦ fderiv ℝ Wt.φ X (EuclideanSpace.single j 1) :=
     ((Wt.contDiff.continuous_fderiv (by simp)).clm_apply continuous_const).measurable
   have mJ : Measurable (bracket : Vel 3 → ℝ) := continuous_bracket.measurable
-  have mXj : Measurable fun X : Vel 3 => X j := by fun_prop
-  have mt : ∀ t : List (Fin 3), Measurable fun X => Wt.φ X ^ t.length * dXL t c X := fun t =>
+  have mXj : Measurable fun X : Vel 3 ↦ X j := by fun_prop
+  have mt : ∀ t : List (Fin 3), Measurable fun X ↦ Wt.φ X ^ t.length * dXL t c X := fun t ↦
     (mφ.pow_const _).mul (contDiff_dXL hc t).continuous.measurable
-  have hEn := fun m => En_fin B Wt m hB' hs hW
-  have I1 : Integrable fun X => fderiv ℝ f X (EuclideanSpace.single j 1) *
+  have hEn := fun m ↦ En_fin B Wt m hB' hs hW
+  have I1 : Integrable fun X ↦ fderiv ℝ f X (EuclideanSpace.single j 1) *
       (cA B' s j i l X * Gm Wt B' s η α g l X) := by
     have hm := (mt (j :: lX α)).aestronglyMeasurable.mul
       (((mφ.inv.pow_const (1 : ℕ)).mul mA).aestronglyMeasurable.mul hm0)
@@ -729,16 +729,16 @@ theorem top_ibp_le (hQ : TransportAdmissible Q B.r) (α : MI) (j : Fin 3) (i l :
     have hSm := measurable_En Wt (j :: lX α).length hW.1
     have hSint := hEn (j :: lX α).length
     have h := integrable_of_sq_bound η hm hSm hbound hSint hS0
-    exact h.congr (Filter.Eventually.of_forall fun X => (e1 X).symm)
-  have I3 : Integrable fun X => f X * (cA B' s j i l X * Gm Wt B' s η α g l X) := by
+    exact h.congr (Filter.Eventually.of_forall fun X ↦ (e1 X).symm)
+  have I3 : Integrable fun X ↦ f X * (cA B' s j i l X * Gm Wt B' s η α g l X) := by
     have hm := (mt (lX α)).aestronglyMeasurable.mul
       (((mφ.inv.pow_const (0 : ℕ)).mul mA).aestronglyMeasurable.mul hm0)
     have hbound := h3 B' hB' s hs W hW.1 η g hg
     have hSm := measurable_En Wt (lX α).length hW.1
     have hSint := hEn (lX α).length
     have h := integrable_of_sq_bound η hm hSm hbound hSint hS0
-    exact h.congr (Filter.Eventually.of_forall fun X => (e3 X).symm)
-  have mF2 : AEStronglyMeasurable fun X => (Wt.φ X ^ α.abs * dXL (lX α) c X) *
+    exact h.congr (Filter.Eventually.of_forall fun X ↦ (e3 X).symm)
+  have mF2 : AEStronglyMeasurable fun X ↦ (Wt.φ X ^ α.abs * dXL (lX α) c X) *
       (fderiv ℝ (cA B' s j i l) X (EuclideanSpace.single j 1) *
           (∫ W, B'.Dab Wt s α 0 g X W * B'.basis l s X W) +
         cA B' s j i l X * ((η * X j / bracket X ^ 2 +
@@ -746,7 +746,7 @@ theorem top_ibp_le (hQ : TransportAdmissible Q B.r) (α : MI) (j : Fin 3) (i l :
           (∫ W, B'.Dab Wt s α 0 g X W * B'.basis l s X W) +
         (Wt.φ X)⁻¹ * ((∫ W, B'.Dab Wt s (α + Pi.single j 1) 0 g X W * B'.basis l s X W) +
           ∫ W, B'.Dab Wt s α 0 g X W * B'.Dab Wt s (Pi.single j 1) 0 (B'.basis l s) X W))) := by
-    have mcc : Measurable fun X : Vel 3 => η * X j / bracket X ^ 2 +
+    have mcc : Measurable fun X : Vel 3 ↦ η * X j / bracket X ^ 2 +
         2 * α.abs * (fderiv ℝ Wt.φ X (EuclideanSpace.single j 1) / Wt.φ X) :=
       ((measurable_const.mul mXj).div (mJ.pow_const 2)).add (measurable_const.mul (mdφ.div mφ))
     have h := mt (lX α)
@@ -754,37 +754,37 @@ theorem top_ibp_le (hQ : TransportAdmissible Q B.r) (α : MI) (j : Fin 3) (i l :
     exact h.aestronglyMeasurable.mul ((mdA.aestronglyMeasurable.mul hm0).add
       (mA.aestronglyMeasurable.mul ((mcc.aestronglyMeasurable.mul hm0).add
         (mφ.inv.aestronglyMeasurable.mul (hm1.add hm2)))))
-  have I2 : Integrable fun X => f X * fderiv ℝ (fun Y => cA B' s j i l Y * Gm Wt B' s η α g l Y)
+  have I2 : Integrable fun X ↦ f X * fderiv ℝ (fun Y ↦ cA B' s j i l Y * Gm Wt B' s η α g l Y)
       X (EuclideanSpace.single j 1) := by
     have h := integrable_of_sq_bound η mF2 (measurable_En Wt _ hW.1)
       (h2 B' hB' s hs W hW.1 g hg hm) (hEn _) hS1
-    exact h.congr (Filter.Eventually.of_forall fun X => (e2 X).symm)
+    exact h.congr (Filter.Eventually.of_forall fun X ↦ (e2 X).symm)
   have hIBP := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable I1 I2 I3
-    (fun x _ => hf.differentiable (by simp) x) (fun x _ => hAG.differentiable (by simp) x)
-  refine ⟨I1.congr (Filter.Eventually.of_forall fun X => (eT X).symm), ?_⟩
+    (fun x _ ↦ hf.differentiable (by simp) x) (fun x _ ↦ hAG.differentiable (by simp) x)
+  refine ⟨I1.congr (Filter.Eventually.of_forall fun X ↦ (eT X).symm), ?_⟩
   rw [integral_congr_ae (Filter.Eventually.of_forall eT), ← neg_neg (∫ X, _ * _), ← hIBP,
     abs_neg, integral_congr_ae (Filter.Eventually.of_forall e2)]
   -- the bound
   have key := ofReal_abs_integral_le_of_sq η (measurable_En Wt α.abs hW.1)
-    (Finset.measurable_sum _ fun q _ => B'.tt_meas1 Q Wt s 1 hg.1 q)
+    (Finset.measurable_sum _ fun q _ ↦ B'.tt_meas1 Q Wt s 1 hg.1 q)
     (h2 B' hB' s hs W hW.1 g hg hm)
   have hE := hCE B' hB' s hs W hW.1
   have hL := hlam B' s η hs g hg α.abs
-  set Yq : MI × MI → ℝ≥0∞ := fun q => YNormSq η (B'.Dab Wt s q.1 q.2 (B'.FM s W))
-  have hYq : ∀ q, Yq q < ⊤ := fun q => B'.YNormSq_Dab_FM_lt_top Wt hW hs q.1 q.2
-  set Lq : MI × MI → ℝ≥0∞ := fun q => B'.YLamNormSq Q s η (B'.Dab Wt s q.1 q.2 g)
-  have hLq : ∀ q, Lq q < ⊤ := fun q =>
+  set Yq : MI × MI → ℝ≥0∞ := fun q ↦ YNormSq η (B'.Dab Wt s q.1 q.2 (B'.FM s W))
+  have hYq : ∀ q, Yq q < ⊤ := fun q ↦ B'.YNormSq_Dab_FM_lt_top Wt hW hs q.1 q.2
+  set Lq : MI × MI → ℝ≥0∞ := fun q ↦ B'.YLamNormSq Q s η (B'.Dab Wt s q.1 q.2 g)
+  have hLq : ∀ q, Lq q < ⊤ := fun q ↦
     B'.YLamNormSq_lt_top_ml Q (B'.isPhaseRegular_Dab Wt hg hs q.1 q.2) hs
   set Sr := ∑ q ∈ miPairs α.abs, (Yq q).toReal
   set Lr := ∑ q ∈ miPairs α.abs, (Lq q).toReal
   have hSr : ∑ q ∈ miPairs α.abs, Yq q = ENNReal.ofReal Sr := by
-    rw [ENNReal.ofReal_sum_of_nonneg fun _ _ => ENNReal.toReal_nonneg]
-    exact Finset.sum_congr rfl fun q _ => (ENNReal.ofReal_toReal (hYq q).ne).symm
+    rw [ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ ENNReal.toReal_nonneg]
+    exact Finset.sum_congr rfl fun q _ ↦ (ENNReal.ofReal_toReal (hYq q).ne).symm
   have hLr : ∑ q ∈ miPairs α.abs, Lq q = ENNReal.ofReal Lr := by
-    rw [ENNReal.ofReal_sum_of_nonneg fun _ _ => ENNReal.toReal_nonneg]
-    exact Finset.sum_congr rfl fun q _ => (ENNReal.ofReal_toReal (hLq q).ne).symm
-  have hS0' : 0 ≤ Sr := Finset.sum_nonneg fun _ _ => ENNReal.toReal_nonneg
-  have hL0' : 0 ≤ Lr := Finset.sum_nonneg fun _ _ => ENNReal.toReal_nonneg
+    rw [ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ ENNReal.toReal_nonneg]
+    exact Finset.sum_congr rfl fun q _ ↦ (ENNReal.ofReal_toReal (hLq q).ne).symm
+  have hS0' : 0 ≤ Sr := Finset.sum_nonneg fun _ _ ↦ ENNReal.toReal_nonneg
+  have hL0' : 0 ≤ Lr := Finset.sum_nonneg fun _ _ ↦ ENNReal.toReal_nonneg
   rw [hSr, ← ENNReal.ofReal_mul hCE0] at hE
   rw [hLr, ← ENNReal.ofReal_mul hCL.le] at hL
   have key2 : ENNReal.ofReal |∫ X, bracket X ^ η * ((Wt.φ X ^ α.abs * dXL (lX α) c X) *

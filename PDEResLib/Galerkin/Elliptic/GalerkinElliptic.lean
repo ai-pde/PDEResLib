@@ -54,7 +54,7 @@ private theorem galerkin_step {a : V →L[ℝ] V →L[ℝ] ℝ} {M α : ℝ} (ha
   have hsurj : Function.Surjective Φ :=
     (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (f := Φ) hdim).1 hinj
   obtain ⟨u, hu⟩ := hsurj ((ℓ : V →ₗ[ℝ] ℝ) ∘ₗ K.subtype)
-  have hform : ∀ v : K, a u v = ℓ v := fun v =>
+  have hform : ∀ v : K, a u v = ℓ v := fun v ↦
     (hΦ u v).symm.trans (LinearMap.congr_fun hu v)
   refine ⟨(u : V), u.property, ?_⟩
   intro v hv
@@ -65,11 +65,11 @@ theorem exists_unique_elliptic {a : V →L[ℝ] V →L[ℝ] ℝ} {M α : ℝ} (h
     (w : ℕ → V) (hw : (Submodule.span ℝ (Set.range w)).topologicalClosure = ⊤)
     (ℓ : StrongDual ℝ V) : ∃! u : V, ∀ v, a u v = ℓ v := by
   have hα := ha.α_pos
-  refine existsUnique_of_exists_of_unique ?_ fun u₁ u₂ h₁ h₂ => ?_
-  · choose u huK hu using fun m =>
-      haveI := FiniteDimensional.span_of_finite ℝ (Set.finite_range fun k : Fin m => w k)
-      galerkin_step ha (Submodule.span ℝ (Set.range fun k : Fin m => w k)) ℓ
-    have hb : ∀ m, ‖u m‖ ≤ ‖ℓ‖ / α := fun m => by
+  refine existsUnique_of_exists_of_unique ?_ fun u₁ u₂ h₁ h₂ ↦ ?_
+  · choose u huK hu using fun m ↦
+      haveI := FiniteDimensional.span_of_finite ℝ (Set.finite_range fun k : Fin m ↦ w k)
+      galerkin_step ha (Submodule.span ℝ (Set.range fun k : Fin m ↦ w k)) ℓ
+    have hb : ∀ m, ‖u m‖ ≤ ‖ℓ‖ / α := fun m ↦ by
       have h := ha.coercive (u m)
       rw [hu m _ (huK m)] at h
       rw [le_div_iff₀ hα]
@@ -79,11 +79,11 @@ theorem exists_unique_elliptic {a : V →L[ℝ] V →L[ℝ] ℝ} {M α : ℝ} (h
         Submodule.topologicalClosure_coe]
       exact (Set.countable_range w).isSeparable.span.closure
     obtain ⟨s, u₀, hs, hlim⟩ := exists_weak_subseq_of_bounded hb
-    have hk : ∀ k, a u₀ (w k) = ℓ (w k) := fun k => tendsto_nhds_unique
+    have hk : ∀ k, a u₀ (w k) = ℓ (w k) := fun k ↦ tendsto_nhds_unique
       (tendsto_clm_of_weak hlim (a.flip (w k))) (tendsto_const_nhds.congr' <|
-        (eventually_ge_atTop (k + 1)).mono fun n hn => (hu (s n) _ (Submodule.subset_span
+        (eventually_ge_atTop (k + 1)).mono fun n hn ↦ (hu (s n) _ (Submodule.subset_span
           ⟨⟨k, by have := hs.le_apply (x := n); omega⟩, rfl⟩)).symm)
-    exact ⟨u₀, fun v => DFunLike.congr_fun (ContinuousLinearMap.ext_on
+    exact ⟨u₀, fun v ↦ DFunLike.congr_fun (ContinuousLinearMap.ext_on
       (Submodule.dense_iff_topologicalClosure_eq_top.2 hw) (f := a u₀) (g := ℓ)
       (by rintro _ ⟨k, rfl⟩; exact hk k)) v⟩
   · have h := ha.coercive (u₁ - u₂)

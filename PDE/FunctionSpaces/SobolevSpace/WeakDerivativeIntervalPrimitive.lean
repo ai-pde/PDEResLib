@@ -34,10 +34,10 @@ theorem ae_eq_const_add_integral_of_weak_deriv {T : ℝ} (hT : 0 < T) {c g : ℝ
   have hg₀int : Integrable g₀ := by
     rw [hg₀, integrable_indicator_iff measurableSet_Ioo]
     exact hg.mono_set Ioo_subset_Icc_self
-  have hg₀0 : ∀ t, t ∉ Ioo 0 T → g₀ t = 0 := fun t ht => indicator_of_notMem ht g
-  set C : ℝ → ℝ := fun x => ∫ s in (0:ℝ)..x, g₀ s with hC
+  have hg₀0 : ∀ t, t ∉ Ioo 0 T → g₀ t = 0 := fun t ht ↦ indicator_of_notMem ht g
+  set C : ℝ → ℝ := fun x ↦ ∫ s in (0:ℝ)..x, g₀ s with hC
   have hCcont : Continuous C :=
-    intervalIntegral.continuous_primitive (fun _ _ => hg₀int.intervalIntegrable) 0
+    intervalIntegral.continuous_primitive (fun _ _ ↦ hg₀int.intervalIntegrable) 0
   have hCint : IntegrableOn C (Ioo 0 T) :=
     hCcont.continuousOn.integrableOn_Icc.mono_set Ioo_subset_Icc_self
   -- `c − C` has zero weak derivative on `(0,T)`
@@ -50,26 +50,26 @@ theorem ae_eq_const_add_integral_of_weak_deriv {T : ℝ} (hT : 0 < T) {c g : ℝ
     have hφ1 : ContDiff ℝ 1 φ := hφ.of_le (by exact_mod_cast le_top)
     have h2 := integral_primitive_mul_deriv hg₀int hg₀0 hφ1 hφsupp
     have h3 : ∫ x in Ioo 0 T, g₀ x * φ x = ∫ x in Ioo 0 T, φ x * g x := by
-      refine setIntegral_congr_fun measurableSet_Ioo fun x hx => ?_
+      refine setIntegral_congr_fun measurableSet_Ioo fun x hx ↦ ?_
       simp only [hg₀, indicator_of_mem hx, mul_comm]
     have hφ'cont : Continuous (deriv φ) := hφ1.continuous_deriv le_rfl
     have hφ'c : HasCompactSupport (deriv φ) := hφc.deriv
     obtain ⟨M, hM⟩ := hφ'cont.bounded_above_of_compact_support hφ'c
-    have hcφ : IntegrableOn (fun x => c x * deriv φ x) (Ioo 0 T) := by
+    have hcφ : IntegrableOn (fun x ↦ c x * deriv φ x) (Ioo 0 T) := by
       have := Integrable.bdd_mul (hc.mono_set Ioo_subset_Icc_self) hφ'cont.aestronglyMeasurable
         (Eventually.of_forall hM)
-      exact this.congr (Eventually.of_forall fun x => mul_comm _ _)
-    have hCφ : IntegrableOn (fun x => C x * deriv φ x) (Ioo 0 T) := by
+      exact this.congr (Eventually.of_forall fun x ↦ mul_comm _ _)
+    have hCφ : IntegrableOn (fun x ↦ C x * deriv φ x) (Ioo 0 T) := by
       have := Integrable.bdd_mul hCint hφ'cont.aestronglyMeasurable (Eventually.of_forall hM)
-      exact this.congr (Eventually.of_forall fun x => mul_comm _ _)
+      exact this.congr (Eventually.of_forall fun x ↦ mul_comm _ _)
     have hsplit : ∫ x in Ioo 0 T, (c x - C x) * deriv φ x
         = (∫ x in Ioo 0 T, c x * deriv φ x) - ∫ x in Ioo 0 T, C x * deriv φ x := by
       rw [← integral_sub hcφ hCφ]
-      refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+      refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
       ring
     have h1' : ∫ x in Ioo 0 T, c x * deriv φ x = -∫ x in Ioo 0 T, φ x * g x := by
       rw [← h1]
-      refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+      refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
       ring
     rw [hsplit, h1', h2, h3]
     ring
@@ -80,7 +80,7 @@ theorem ae_eq_const_add_integral_of_weak_deriv {T : ℝ} (hT : 0 < T) {c g : ℝ
   have hCeq : ∀ x ∈ Ioo 0 T, C x = ∫ s in (0:ℝ)..x, g s := by
     intro x hx
     simp only [hC]
-    refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun s hs => ?_)
+    refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun s hs ↦ ?_)
     rw [uIoc_of_le hx.1.le] at hs
     show (Ioo 0 T).indicator g s = g s
     exact indicator_of_mem (show s ∈ Ioo 0 T from ⟨hs.1, hs.2.trans_lt hx.2⟩) g

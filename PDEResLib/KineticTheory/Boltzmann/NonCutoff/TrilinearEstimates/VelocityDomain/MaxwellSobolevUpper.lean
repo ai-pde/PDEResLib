@@ -33,20 +33,20 @@ private theorem cutoff_collisionDifference_eq_integral {J : CollisionKernel 3}
     let ν : Measure Z := (volume.prod volume).prod (sphereMeasure 3)
     let D (x : Z) := J.B (x.1.1 - x.1.2) x.2 * M x.1.2
     let F (x : Z) := (g (postVel x.1.1 x.1.2 x.2) - g x.1.1) ^ 2
-    Measurable F → Integrable (fun x => D x * F x) ν →
+    Measurable F → Integrable (fun x ↦ D x * F x) ν →
     collisionDifferenceEnergyWith J M g = ENNReal.ofReal (∫ x, D x * F x ∂ν) := by
   intro ν D F hF hi
   have hD₀ (x : Z) : 0 ≤ D x := mul_nonneg (J.B_nonneg _ _) (stdMaxwellian_pos _).le
   unfold collisionDifferenceEnergyWith CollisionKernel.collisionMeasure
-  have hB : Measurable (fun x : Z => ENNReal.ofReal (J.B (x.1.1 - x.1.2) x.2)) :=
+  have hB : Measurable (fun x : Z ↦ ENNReal.ofReal (J.B (x.1.1 - x.1.2) x.2)) :=
     (J.measurable_B_comp hk hj (by fun_prop) (by fun_prop)).ennreal_ofReal
-  have hm : Measurable (fun x : Z => ENNReal.ofReal (M x.1.2 * F x)) :=
+  have hm : Measurable (fun x : Z ↦ ENNReal.ofReal (M x.1.2 * F x)) :=
     ((show Measurable M from continuous_maxwellian.measurable).comp
       measurable_fst.snd |>.mul hF).ennreal_ofReal
   rw [lintegral_withDensity_eq_lintegral_mul _ hB hm,
-    ofReal_integral_eq_lintegral_ofReal hi (Eventually.of_forall fun x =>
+    ofReal_integral_eq_lintegral_ofReal hi (Eventually.of_forall fun x ↦
       mul_nonneg (hD₀ x) (sq_nonneg _))]
-  refine lintegral_congr fun x => ?_
+  refine lintegral_congr fun x ↦ ?_
   rw [Pi.mul_apply, ← ENNReal.ofReal_mul (J.B_nonneg _ _), ← mul_assoc]
 
 /-- At a positive angular cutoff the Maxwell collision-difference square
@@ -60,7 +60,7 @@ private theorem exists_cutoff_maxwell_difference_le
           C * weightedVelocityEnergy 0 g := by
   obtain ⟨A, hA⟩ := hK.exists_angular_tail_bound
   obtain ⟨C, hC, hcan⟩ := hA.exists_enorm_cancellationKernel_power_le hK.s_lt_one 0
-  refine ⟨C, hC, fun ε hε g => ?_⟩
+  refine ⟨C, hC, fun ε hε g ↦ ?_⟩
   let J := K.angularTruncation ε
   let ν : Measure Z := (volume.prod volume).prod (sphereMeasure 3)
   let D (x : Z) := J.B (x.1.1 - x.1.2) x.2 * M x.1.2
@@ -70,11 +70,11 @@ private theorem exists_cutoff_maxwell_difference_le
   have hd : 2 ≤ (3 : ℕ) := by decide
   have hkm : Measurable J.kin := by
     change Measurable K.kin
-    rw [show K.kin = (fun _ => 1) from funext hk]
+    rw [show K.kin = (fun _ ↦ 1) from funext hk]
     exact measurable_const
   have hj : Measurable J.ang := K.measurable_angularTruncation_ang hK.measurable_angular ε
   have hg := g.continuous.measurable
-  have hg₂ : Integrable (fun v => g v ^ 2) := by
+  have hg₂ : Integrable (fun v ↦ g v ^ 2) := by
     simpa only [Real.norm_eq_abs, sq_abs] using
       (g.memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero
   obtain ⟨hG, hL⟩ := hA.integrableOn_maxwellian_cancellationGain_loss hε
@@ -82,7 +82,7 @@ private theorem exists_cutoff_maxwell_difference_le
     integrable_maxwellian (ρ := 1) (u := (0 : V)) (θ := 1) (by norm_num)
   obtain ⟨hiU, hiW, hUeq, hWeq⟩ := integrable_and_integral_maxwellian_gain_loss hd
     hK.measurable_angular K.ang_nonneg hfwd hε.1.le hMi (hg.pow_const 2) hg₂ hG hL
-  have hDe (x : Z) : angularTruncation (fun _ t => K.ang t) ε ‖x.1.1 - x.1.2‖
+  have hDe (x : Z) : angularTruncation (fun _ t ↦ K.ang t) ε ‖x.1.1 - x.1.2‖
       (⟪x.1.1 - x.1.2, (x.2 : V)⟫ / ‖x.1.1 - x.1.2‖) * M x.1.2 = D x := by
     simp [D, J, CollisionKernel.B, CollisionKernel.angularTruncation, hk, angularTruncation]
   simp only [hDe] at hiU hiW hUeq hWeq
@@ -92,9 +92,9 @@ private theorem exists_cutoff_maxwell_difference_le
   have hD : Measurable D := (J.measurable_B_comp hkm hj (by fun_prop) (by fun_prop)).mul
     (continuous_maxwellian.measurable.comp measurable_fst.snd)
   have hF : Measurable F := by dsimp only [F]; fun_prop
-  have hi : Integrable (fun x => D x * F x) ν := by
+  have hi : Integrable (fun x ↦ D x * F x) ν := by
     refine ((hU.add hW).const_mul 2).mono' (hD.mul hF).aestronglyMeasurable
-      (Eventually.of_forall fun x => ?_)
+      (Eventually.of_forall fun x ↦ ?_)
     rw [Real.norm_of_nonneg (mul_nonneg (hD₀ x) (sq_nonneg _))]
     change D x * F x ≤ 2 * (U x + W x)
     dsimp only [F, U, W]
@@ -104,7 +104,7 @@ private theorem exists_cutoff_maxwell_difference_le
   have htr := cutoff_collisionDifference_eq_integral hkm hj g hF hi
   have hcancel :
       (∫ x : Z, D x * (g (postVel x.1.1 x.1.2 x.2) ^ 2 - g x.1.1 ^ 2) ∂ν) =
-        (∫ w : V, M w) * (cancellationKernel 3 (fun _ t => K.ang t) ε 0 * ∫ w : V, g w ^ 2) := by
+        (∫ w : V, M w) * (cancellationKernel 3 (fun _ t ↦ K.ang t) ε 0 * ∫ w : V, g w ^ 2) := by
     simp_rw [mul_sub]
     change (∫ x, U x - W x ∂ν) = _
     rw [integral_sub hU hW, hUeq, hWeq, ← mul_sub, ← sub_mul, ← mul_sub,
@@ -116,20 +116,20 @@ private theorem exists_cutoff_maxwell_difference_le
   change (∫ x, D x * F x ∂ν) = _ at hweak
   rw [hcancel] at hweak
   have hm : (∫ w : V, M w) = 1 := integral_stdMaxwellian
-  have hsg : 0 ≤ ∫ w : V, g w ^ 2 := integral_nonneg fun _ => sq_nonneg _
-  have hCanc : ‖cancellationKernel 3 (fun _ t => K.ang t) ε 0‖ₑ ≤ C := by
+  have hsg : 0 ≤ ∫ w : V, g w ^ 2 := integral_nonneg fun _ ↦ sq_nonneg _
+  have hCanc : ‖cancellationKernel 3 (fun _ t ↦ K.ang t) ε 0‖ₑ ≤ C := by
     simpa only [Real.rpow_zero, one_mul, ENNReal.ofReal_one, mul_one] using
       hcan ε hε.1.le 0 le_rfl
   have hInt : ENNReal.ofReal (∫ w : V, g w ^ 2) = weightedVelocityEnergy 0 g := by
-    rw [ofReal_integral_eq_lintegral_ofReal hg₂ (Eventually.of_forall fun _ => sq_nonneg _)]
+    rw [ofReal_integral_eq_lintegral_ofReal hg₂ (Eventually.of_forall fun _ ↦ sq_nonneg _)]
     simp only [weightedVelocityEnergy, Real.rpow_zero, one_mul]
   rw [htr, hweak, hm, one_mul]
-  have hreal : cancellationKernel 3 (fun _ t => K.ang t) ε 0 * (∫ w : V, g w ^ 2) -
+  have hreal : cancellationKernel 3 (fun _ t ↦ K.ang t) ε 0 * (∫ w : V, g w ^ 2) -
       2 * Cutoff.weakCollision J M g g ≤
       2 * |Cutoff.weakCollision J M g g| +
-        |cancellationKernel 3 (fun _ t => K.ang t) ε 0| * (∫ w : V, g w ^ 2) := by
+        |cancellationKernel 3 (fun _ t ↦ K.ang t) ε 0| * (∫ w : V, g w ^ 2) := by
     linarith only [mul_le_mul_of_nonneg_right
-      (le_abs_self (cancellationKernel 3 (fun _ t => K.ang t) ε 0)) hsg,
+      (le_abs_self (cancellationKernel 3 (fun _ t ↦ K.ang t) ε 0)) hsg,
       neg_le_abs (Cutoff.weakCollision J M g g)]
   refine (ENNReal.ofReal_le_ofReal hreal).trans ?_
   rw [ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul (by norm_num),
@@ -156,7 +156,7 @@ private theorem weightedSchwartz_toL2_le {s : ℝ} (hs : 0 ≤ s) (ℓ : ℝ) (g
     BesselPotentialSpace.toL2_ofSchwartz, Lp.enorm_def,
     weightedVelocityEnergy_eq_eLpNorm_sq _ g.continuous.aestronglyMeasurable]
   apply pow_le_pow_left'
-  rw [← eLpNorm_norm (fun v => bracket v ^ (2 * ℓ / 2) * g v)
+  rw [← eLpNorm_norm (fun v ↦ bracket v ^ (2 * ℓ / 2) * g v)
       ((continuous_bracket_rpow _).mul g.continuous).aestronglyMeasurable,
     ← eLpNorm_norm (⇑(f.toLp 2 (volume : Measure V))) (Lp.aestronglyMeasurable _)]
   apply le_of_eq
@@ -168,10 +168,10 @@ private theorem weightedSchwartz_toL2_le {s : ℝ} (hs : 0 ≤ s) (ℓ : ℝ) (g
   simp only [SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply, bracketWeight_eq,
     smul_eq_mul, ← Complex.ofReal_mul, Complex.norm_real, Real.norm_eq_abs]
 
-/-- `Cutoff.weakCollision K f g (fun v => (h v : ℂ))` equals `((Cutoff.weakCollision K f g h : ℝ)
+/-- `Cutoff.weakCollision K f g (fun v ↦ (h v : ℂ))` equals `((Cutoff.weakCollision K f g h : ℝ)
 : ℂ)`. -/
 private theorem cutoff_weakCollision_real (K : CollisionKernel 3) (f g h : V → ℝ) :
-    Cutoff.weakCollision K f g (fun v => (h v : ℂ)) =
+    Cutoff.weakCollision K f g (fun v ↦ (h v : ℂ)) =
       ((Cutoff.weakCollision K f g h : ℝ) : ℂ) := by
   simp only [Cutoff.weakCollision, ← integral_complex_ofReal, Complex.ofReal_sub,
     Complex.ofReal_mul, Complex.real_smul, smul_eq_mul]
@@ -181,7 +181,7 @@ private theorem collisionDifferenceEnergyWith_le_of_cutoffLimit
     {K : CollisionKernel 3} (hkm : Measurable K.kin) (hb : Measurable K.ang)
     (g : 𝓢(V, ℝ)) (hg : Measurable (g : V → ℝ)) {B L C N Q : ℝ≥0∞}
     (hQb : Q ≤ B * L * N) (hW0 : weightedVelocityEnergy 0 g ≤ N)
-    (hlimQ : Tendsto (fun ε => ‖Cutoff.weakCollision (K.angularTruncation ε) M g g‖ₑ)
+    (hlimQ : Tendsto (fun ε ↦ ‖Cutoff.weakCollision (K.angularTruncation ε) M g g‖ₑ)
       (𝓝[>] 0) (𝓝 Q))
     (hcut : ∀ ε ∈ Ioc 0 Real.pi, ∀ g : 𝓢(V, ℝ),
       collisionDifferenceEnergyWith (K.angularTruncation ε) M g ≤
@@ -209,7 +209,7 @@ private theorem collisionDifferenceEnergyWith_le_of_cutoffLimit
   have hmono : (K.angularTruncation ε).collisionMeasure ≤
       (K.angularTruncation δ).collisionMeasure := by
     unfold CollisionKernel.collisionMeasure
-    refine withDensity_mono (Eventually.of_forall fun x => ?_)
+    refine withDensity_mono (Eventually.of_forall fun x ↦ ?_)
     dsimp only [CollisionKernel.B, CollisionKernel.angularTruncation, angularTruncation]
     split_ifs with h₁ h₂
     · exact le_rfl
@@ -231,59 +231,59 @@ private theorem exists_maxwellSchwartz_energy_le_forward
   obtain ⟨A, hA⟩ := hK.exists_angular_tail_bound
   obtain ⟨C, hC, hcut⟩ := exists_cutoff_maxwell_difference_le hK hk hfwd
   obtain ⟨B, hB, hQ⟩ := hA.exists_enorm_weakCollision_maxwell_le
-    (a := s) (b := s) hK.forward_supported hK.s_pos hK.s_lt_one (by ring) (fun r _ => hk r)
+    (a := s) (b := s) hK.forward_supported hK.s_pos hK.s_lt_one (by ring) (fun r _ ↦ hk r)
     (w₁ := s) (w₂ := s) (by ring)
   obtain ⟨D, hD, hsecond⟩ := hA.exists_lintegral_maxwellianDifferenceEnergy_le
     (γ := 0) hK.forward_supported (by decide) hK.s_pos.le hK.s_lt_one
-    (by norm_num; linarith [hK.s_pos]) (fun r _ => (hk r).trans (Real.rpow_zero _).symm)
+    (by norm_num; linarith [hK.s_pos]) (fun r _ ↦ (hk r).trans (Real.rpow_zero _).symm)
   let m := stdMaxwellianPowerRealSchwartz 3 1 (by norm_num)
   have hm (v : V) : m v = M v := by simp [m, stdMaxwellianPowerRealSchwartz_apply]
-  let mW := SchwartzMap.smulLeftCLM ℝ (fun v : V => bracket v ^ (2 * s)) m
+  let mW := SchwartzMap.smulLeftCLM ℝ (fun v : V ↦ bracket v ^ (2 * s)) m
   have hmW (v : V) : mW v = bracket v ^ (2 * s) * M v := by
-    have hw : (fun v : V => bracket v ^ (2 * s)).HasTemperateGrowth := by
+    have hw : (fun v : V ↦ bracket v ^ (2 * s)).HasTemperateGrowth := by
       simp_rw [bracket_rpow_eq]
       fun_prop
     exact (SchwartzMap.smulLeftCLM_apply_apply hw m v).trans (congrArg _ (hm v))
   let L := eLpNorm (mW : V → ℝ) 1 volume
   have hL : L ≠ ⊤ := (mW.memLp 1 one_ne_zero volume).eLpNorm_ne_top
   have hkm : Measurable K.kin := by
-    rw [show K.kin = (fun _ => 1) from funext hk]
+    rw [show K.kin = (fun _ ↦ 1) from funext hk]
     exact measurable_const
-  refine ⟨2 * B * L + C + D, by finiteness, fun g => ?_⟩
+  refine ⟨2 * B * L + C + D, by finiteness, fun g ↦ ?_⟩
   let G := g.postcompCLM Complex.ofRealCLM
   let N : ℝ≥0∞ := ‖(WeightedBesselPotentialSpace.ofSchwartz G : H[s, s])‖ₑ ^ 2
   let Q : ℂ := weakCollision K M g G
   have hs : max (-s) 0 = 0 := max_eq_right (by linarith [hK.s_pos])
   have hQb : ‖Q‖ₑ ≤ B * L * N := by
     have ht := hQ (m.postcompCLM Complex.ofRealCLM) G G
-      (fun v => by simp) (fun v => by simp [G]) (fun v => by simp [G])
+      (fun v ↦ by simp) (fun v ↦ by simp [G]) (fun v ↦ by simp [G])
     simpa only [SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply, Complex.ofReal_re,
       G, Q, hs, add_zero, ← hmW, hm, L, N, pow_two] using ht
-  have hmoment : Integrable (fun p : V × V => M p.2 * g p.1 *
+  have hmoment : Integrable (fun p : V × V ↦ M p.2 * g p.1 *
       ((1 : ℝ) * (‖p.1 - p.2‖ + ‖p.1 - p.2‖ ^ (2 * s)))) (volume.prod volume) := by
     have ha := integrable_schwartz_mul_schwartz_relative_rpow m g (γ := 1)
       (by rw [finrank_euclideanSpace_fin]; norm_num)
     have hb := integrable_schwartz_mul_schwartz_relative_rpow m g (γ := 2 * s)
       (by rw [finrank_euclideanSpace_fin]; push_cast; linarith [hK.s_pos])
-    exact (ha.add hb).congr (Eventually.of_forall fun p =>
+    exact (ha.add hb).congr (Eventually.of_forall fun p ↦
       by simp only [Pi.add_apply, mul_add, one_mul, hm, Real.rpow_one])
   have hlim := hA.tendsto_signedWeakCollision_angularTruncation_schwartz_test (by decide)
-    hK.s_lt_one (show Measurable (fun _ : ℝ => (1 : ℝ)) from measurable_const)
+    hK.s_lt_one (show Measurable (fun _ : ℝ ↦ (1 : ℝ)) from measurable_const)
     (show Measurable M from continuous_maxwellian.measurable).aemeasurable
     g.continuous.measurable.aemeasurable G hmoment
-  have hlimQ : Tendsto (fun ε => ‖Cutoff.weakCollision (K.angularTruncation ε) M g g‖ₑ)
+  have hlimQ : Tendsto (fun ε ↦ ‖Cutoff.weakCollision (K.angularTruncation ε) M g g‖ₑ)
       (𝓝[>] 0) (𝓝 ‖Q‖ₑ) := by
     have hc (ε : ℝ) : Cutoff.signedWeakCollision (K.angularTruncation ε)
-        (fun _ => 1) M g G = Cutoff.weakCollision (K.angularTruncation ε) M g G := by
+        (fun _ ↦ 1) M g G = Cutoff.weakCollision (K.angularTruncation ε) M g G := by
       rw [Cutoff.weakCollision_eq_signedWeakCollision]
-      exact congrArg (fun f => Cutoff.signedWeakCollision (K.angularTruncation ε) f M g G)
+      exact congrArg (fun f ↦ Cutoff.signedWeakCollision (K.angularTruncation ε) f M g G)
         (funext hk).symm
-    have hq : signedWeakCollision K (fun _ => 1) M g G = Q := by
+    have hq : signedWeakCollision K (fun _ ↦ 1) M g G = Q := by
       dsimp only [Q]
       rw [weakCollision_eq_signedWeakCollision, funext hk]
     have he (ε : ℝ) : ‖Cutoff.signedWeakCollision (K.angularTruncation ε)
-        (fun _ => 1) M g G‖ₑ = ‖Cutoff.weakCollision (K.angularTruncation ε) M g g‖ₑ := by
-      rw [hc, show (G : V → ℂ) = fun v => (g v : ℂ) by
+        (fun _ ↦ 1) M g G‖ₑ = ‖Cutoff.weakCollision (K.angularTruncation ε) M g g‖ₑ := by
+      rw [hc, show (G : V → ℂ) = fun v ↦ (g v : ℂ) by
         funext v
         simp only [G, SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply],
         cutoff_weakCollision_real, ← ofReal_norm, Complex.norm_real, ofReal_norm]
@@ -291,7 +291,7 @@ private theorem exists_maxwellSchwartz_energy_le_forward
   have hW2 : weightedVelocityEnergy (2 * s) g ≤ N :=
     weightedSchwartz_toL2_le hK.s_pos.le s g
   have hW0 : weightedVelocityEnergy 0 g ≤ N :=
-    (lintegral_mono fun v : V => ENNReal.ofReal_le_ofReal
+    (lintegral_mono fun v : V ↦ ENNReal.ofReal_le_ofReal
       (mul_le_mul_of_nonneg_right (bracket_rpow_mono (by linarith [hK.s_pos])) (sq_nonneg _)))
       |>.trans hW2
   have hfirst := collisionDifferenceEnergyWith_le_of_cutoffLimit hkm hK.measurable_angular g
@@ -329,14 +329,14 @@ theorem
   obtain ⟨b, hb, hb'⟩ := hK.grazing_asymptotic
   have hsmall : ∀ᶠ θ in 𝓝[>] (0 : ℝ), θ < Real.pi / 2 :=
     mem_nhdsWithin_of_mem_nhds (eventually_lt_nhds (by positivity))
-  have ha : Tendsto (fun θ => θ ^ (2 + 2 * s) * J.ang (Real.cos θ))
+  have ha : Tendsto (fun θ ↦ θ ^ (2 + 2 * s) * J.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b) := hb'.congr' (by
     filter_upwards [hsmall, self_mem_nhdsWithin] with θ hθ hθ₀
     have hθ' : 0 < θ := hθ₀
     rw [hpos _ (Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_pos], hθ.le⟩)])
   have hJ' : IsPowerLawNonCutoff J s 0 := ⟨hK.s_pos, hK.s_lt_one, hK.neg_three_lt_gamma,
-    hJf, hJ.measurable_ang, hJm, fun r hr => hj ▸ hK.kinetic_power r hr, ⟨b, hb, ha⟩⟩
+    hJf, hJ.measurable_ang, hJm, fun r hr ↦ hj ▸ hK.kinetic_power r hr, ⟨b, hb, ha⟩⟩
   simpa only [nonIsotropicEnergy, he] using
-    exists_maxwellSchwartz_energy_le_forward hJ' (fun r => hj ▸ hk r) hfwd
+    exists_maxwellSchwartz_energy_le_forward hJ' (fun r ↦ hj ▸ hk r) hfwd
 
 end KineticTheory.Boltzmann.AMUXY.JFA

@@ -39,8 +39,8 @@ theorem setLIntegral_Ioc_prod_inter_le_of_ae {f : ℝ × Y → ℝ≥0∞} {a T 
     ∫⁻ y in Ioc a T ×ˢ B ∩ S, f y ∂(volume.prod μY) ≤ c := by
   rcases le_or_gt T a with hTa | haT
   · simp [Ioc_eq_empty_of_le hTa]
-  set E : ℕ → Set (ℝ × Y) := fun n => Ioc a (T - 1 / (n + 1)) ×ˢ B ∩ S
-  have hE : Monotone E := fun m n hmn => inter_subset_inter_left _ (prod_mono
+  set E : ℕ → Set (ℝ × Y) := fun n ↦ Ioc a (T - 1 / (n + 1)) ×ˢ B ∩ S
+  have hE : Monotone E := fun m n hmn ↦ inter_subset_inter_left _ (prod_mono
     (Ioc_subset_Ioc_right (sub_le_sub_left (one_div_le_one_div_of_le (by positivity)
       (by exact_mod_cast Nat.add_le_add_right hmn 1)) _)) le_rfl)
   have hsub : Ioc a T ×ˢ B ∩ S ⊆ (⋃ n, E n) ∪ ({T} ×ˢ univ) := by
@@ -59,7 +59,7 @@ theorem setLIntegral_Ioc_prod_inter_le_of_ae {f : ℝ × Y → ℝ≥0∞} {a T 
         rw [setLIntegral_measure_zero _ _ hnull, add_zero,
           setLIntegral_iUnion_of_directed _ hE.directed_le]
     _ ≤ c := by
-        refine iSup_le fun n => ?_
+        refine iSup_le fun n ↦ ?_
         set a' := max a (T - 1 / (n + 1))
         have ha' : a' < T := max_lt haT (by linarith [show (0 : ℝ) < 1 / (n + 1) by positivity])
         have hne : (ae (volume.restrict (Ioc a' T))).NeBot :=
@@ -79,7 +79,7 @@ theorem ofReal_sq_mul_measure_le {α : Type*} [MeasurableSpace α] {μ : Measure
   calc ENNReal.ofReal ((h - k) ^ 2) * μ (S ∩ {y | h < u y})
       = ∫⁻ _ in S ∩ {y | h < u y}, ENNReal.ofReal ((h - k) ^ 2) ∂μ := (setLIntegral_const _ _).symm
     _ ≤ ∫⁻ y in S ∩ {y | h < u y}, ENNReal.ofReal (max (u y - k) 0 ^ 2) ∂μ := by
-        refine setLIntegral_mono (by fun_prop) fun y hy => ENNReal.ofReal_le_ofReal ?_
+        refine setLIntegral_mono (by fun_prop) fun y hy ↦ ENNReal.ofReal_le_ofReal ?_
         have : h - k ≤ max (u y - k) 0 := le_max_of_le_left (by linarith [hy.2.out])
         gcongr
     _ ≤ _ := lintegral_mono_set inter_subset_left
@@ -91,7 +91,7 @@ theorem setLIntegral_max_sub_sq_lt_top {α : Type*} [MeasurableSpace α] {μ : M
     ∫⁻ y in S, ENNReal.ofReal (max (u y - k) 0 ^ 2) ∂μ < ⊤ := by
   calc ∫⁻ y in S, ENNReal.ofReal (max (u y - k) 0 ^ 2) ∂μ
       ≤ ∫⁻ y in S, (2 * ENNReal.ofReal (u y ^ 2) + ENNReal.ofReal (2 * k ^ 2)) ∂μ := by
-        refine lintegral_mono fun y => ?_
+        refine lintegral_mono fun y ↦ ?_
         rw [← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul (by norm_num),
           ← ENNReal.ofReal_add (by positivity) (by positivity)]
         refine ENNReal.ofReal_le_ofReal ?_
@@ -164,7 +164,7 @@ variable {P} in
 theorem MemPDGPlus.energyPlusOn {γ θ : ℝ} {z z' : ℝ × Y} {R R' : ℝ} {u g : ℝ × Y → ℝ}
     (h : MemPDGPlus P γ z R u g) (hB : P.spatial.ball z'.2 R' ⊆ P.spatial.ball z.2 R)
     (ht : z.1 - R ^ 2 ≤ z'.1 - θ * R' ^ 2) (hz : z'.1 ≤ z.1) : EnergyPlusOn P γ θ z' R' u g :=
-  fun r hr ρ hρ hρr k =>
+  fun r hr ρ hρ hρr k ↦
     ae_ae_Ioc_mono ht hz (h z'.2 r ((P.spatial.ball_mono _ hr).trans hB) ρ hρ hρr k)
 
 /-- **The cylinder energy estimate** on `Q^θ`: for `0 < ρ < r ≤ R`, averaging the two-time energy
@@ -173,7 +173,7 @@ inequality over `t₁ ∈ (t − θr², t − θρ²]` bounds both `ess sup_{(t�
 theorem energy_thetaCyl {γ θ : ℝ} (hθ : 0 < θ) {z : ℝ × Y} {R : ℝ} {u g : ℝ × Y → ℝ}
     (hu : Measurable u) (h : EnergyPlusOn P γ θ z R u g) {ρ r : ℝ} (hρ : 0 < ρ) (hρr : ρ < r)
     (hrR : r ≤ R) (k : ℝ) :
-    essSup (fun s => ∫⁻ x in P.spatial.ball z.2 ρ, ENNReal.ofReal (max (u (s, x) - k) 0 ^ 2) ∂μY)
+    essSup (fun s ↦ ∫⁻ x in P.spatial.ball z.2 ρ, ENNReal.ofReal (max (u (s, x) - k) 0 ^ 2) ∂μY)
         (volume.restrict (Ioc (z.1 - θ * ρ ^ 2) z.1)) ≤
       (ENNReal.ofReal ((θ * (r ^ 2 - ρ ^ 2))⁻¹) + ENNReal.ofReal (γ * (r - ρ) ^ (-2 : ℝ))) *
         ∫⁻ y in thetaCyl P.spatial z θ r, ENNReal.ofReal (max (u y - k) 0 ^ 2) ∂(volume.prod μY) ∧
@@ -185,10 +185,10 @@ theorem energy_thetaCyl {γ θ : ℝ} (hθ : 0 < θ) {z : ℝ × Y} {R : ℝ} {u
     ∂(volume.prod μY) with hYr
   set A := ENNReal.ofReal ((θ * (r ^ 2 - ρ ^ 2))⁻¹)
   set Γ := ENNReal.ofReal (γ * (r - ρ) ^ (-2 : ℝ))
-  set F : ℝ → ℝ≥0∞ := fun s =>
+  set F : ℝ → ℝ≥0∞ := fun s ↦
     ∫⁻ x in P.spatial.ball z.2 r, ENNReal.ofReal (max (u (s, x) - k) 0 ^ 2) ∂μY
   set I := Ioc (z.1 - θ * r ^ 2) (z.1 - θ * ρ ^ 2)
-  have hf : Measurable fun y : ℝ × Y => ENNReal.ofReal (max (u y - k) 0 ^ 2) := by fun_prop
+  have hf : Measurable fun y : ℝ × Y ↦ ENNReal.ofReal (max (u y - k) 0 ^ 2) := by fun_prop
   have hF : Measurable F := hf.lintegral_prod_right'
   have hpos : 0 < θ * (r ^ 2 - ρ ^ 2) := mul_pos hθ (by nlinarith)
   have hθρ : 0 ≤ θ * ρ ^ 2 := by positivity
@@ -227,11 +227,11 @@ theorem energy_thetaCyl {γ θ : ℝ} (hθ : 0 < θ) {z : ℝ × Y} {R : ℝ} {u
     exact lintegral_mono_set (prod_mono (Ioc_subset_Ioc ht₁I'.1.le ht₂.2) le_rfl)
   refine ⟨essSup_le_of_ae_le _ ?_, ?_⟩
   · exact (ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_left (by linarith [ht₁I'.2]))
-      key).mono fun _ h => le_self_add.trans h
+      key).mono fun _ h ↦ le_self_add.trans h
   · rw [thetaCyl]
     refine (lintegral_mono_set (inter_subset_inter_left _ (prod_mono
       (Ioc_subset_Ioc_left (by linarith [ht₁I'.2])) le_rfl))).trans ?_
-    exact setLIntegral_Ioc_prod_inter_le_of_ae (key.mono fun _ h => le_add_self.trans h)
+    exact setLIntegral_Ioc_prod_inter_le_of_ae (key.mono fun _ h ↦ le_add_self.trans h)
 
 /-- The radius bookkeeping of the recurrence: with `r̄ = (ρ + r)/2` and `0 < θ ≤ 1`,
 `2 r̄² ((θ(r² − r̄²))⁻¹ + γ (r − r̄)^{−2}) + r̄²/(r̄ − ρ)² ≤ (12 + 8γ)/θ · (R/(r − ρ))²`. -/
@@ -290,7 +290,7 @@ theorem recurrence_thetaCyl {γ θ : ℝ} (hγ : 0 ≤ γ) (hθ : 0 < θ) (hθ1 
   have hrb0 : 0 < rb := by linarith
   have hu := P.measurable_fst z R (u, g) hadm
   have hmono : ∀ a b, 0 ≤ a → a ≤ b → thetaCyl P.spatial z θ a ⊆ thetaCyl P.spatial z θ b :=
-    fun a b ha hab => thetaCyl_mono P.spatial z hθ.le ha hab
+    fun a b ha hab ↦ thetaCyl_mono P.spatial z hθ.le ha hab
   set Yk := ∫⁻ y in thetaCyl P.spatial z θ r, ENNReal.ofReal (max (u y - k) 0 ^ 2)
     ∂(volume.prod μY) with hYk
   set m := (volume.prod μY) (thetaCyl P.spatial z θ (R / 2))
@@ -301,8 +301,8 @@ theorem recurrence_thetaCyl {γ θ : ℝ} (hγ : 0 ≤ γ) (hθ : 0 < θ) (hθ1 
   have hS := P.sobolev z rb hrb0 θ hθ hθ1 (u, g) hadm' ρ hρ0 hρrb k'
   obtain ⟨hE1, hE2⟩ := energy_thetaCyl P hθ hu h hrb0 hrbr hrR k'
   have hlev : ∀ S : Set (ℝ × Y), ∫⁻ y in S, ENNReal.ofReal (max (u y - k') 0 ^ 2) ∂(volume.prod μY) ≤
-      ∫⁻ y in S, ENNReal.ofReal (max (u y - k) 0 ^ 2) ∂(volume.prod μY) := fun S =>
-    lintegral_mono fun y => ENNReal.ofReal_le_ofReal (by gcongr)
+      ∫⁻ y in S, ENNReal.ofReal (max (u y - k) 0 ^ 2) ∂(volume.prod μY) := fun S ↦
+    lintegral_mono fun y ↦ ENNReal.ofReal_le_ofReal (by gcongr)
   have hYrb := (lintegral_mono_set (μ := volume.prod μY) (hmono _ _ hrb0.le hrbr.le)).trans
     (hlev _)
   have hd : ENNReal.ofReal ((k' - k) ^ 2) ≠ 0 := by
@@ -339,7 +339,7 @@ theorem recurrence_thetaCyl {γ θ : ℝ} (hγ : 0 ≤ γ) (hθ : 0 < θ) (hθ1 
           ENNReal.ofReal (g y ^ 2) ∂(volume.prod μY) +
       (volume.prod μY) (Ioc (z.1 - θ * rb ^ 2) z.1 ×ˢ P.spatial.ball z.2 rb) /
           μY (P.spatial.ball z.2 rb) *
-        essSup (fun s => ∫⁻ x in P.spatial.ball z.2 rb,
+        essSup (fun s ↦ ∫⁻ x in P.spatial.ball z.2 rb,
           ENNReal.ofReal (max (u (s, x) - k') 0 ^ 2) ∂μY)
           (volume.restrict (Ioc (z.1 - θ * rb ^ 2) z.1)) +
       ENNReal.ofReal (rb ^ 2 / (rb - ρ) ^ 2) *
@@ -397,33 +397,33 @@ theorem ae_le_add_of_energyPlusOn {γ θ : ℝ} (hγ : 0 ≤ γ) (hθ : 0 < θ) 
   refine ⟨C' * (4 * CD) ^ (1 / 2 : ℝ), by positivity, ?_⟩
   intro z R hR u g hadm h k
   have hu := P.measurable_fst z R (u, g) hadm
-  set Yf : ℝ → ℝ → ℝ≥0∞ := fun k' ρ => ∫⁻ y in thetaCyl P.spatial z θ ρ,
+  set Yf : ℝ → ℝ → ℝ≥0∞ := fun k' ρ ↦ ∫⁻ y in thetaCyl P.spatial z θ ρ,
     ENNReal.ofReal (max (u y - k') 0 ^ 2) ∂(volume.prod μY) with hYf
   have hmono : ∀ a b, 0 ≤ a → a ≤ b → thetaCyl P.spatial z θ a ⊆ thetaCyl P.spatial z θ b :=
-    fun a b ha hab => thetaCyl_mono P.spatial z hθ.le ha hab
-  have hfinR : ∀ k', Yf k' R ≠ ⊤ := fun k' =>
+    fun a b ha hab ↦ thetaCyl_mono P.spatial z hθ.le ha hab
+  have hfinR : ∀ k', Yf k' R ≠ ⊤ := fun k' ↦
     ((lintegral_mono_set (thetaCyl_subset_parabolicCyl P.spatial z hθ1 hR)).trans_lt
       (setLIntegral_max_sub_sq_lt_top hu
       ((parabolicBallFamily P.spatial).measure_ball_lt_top z R)
       (P.lintegral_lt_top z R _ hadm) k')).ne
-  have hfin : ∀ k' ρ, 0 ≤ ρ → ρ ≤ R → Yf k' ρ ≠ ⊤ := fun k' ρ h0 hρ =>
+  have hfin : ∀ k' ρ, 0 ≤ ρ → ρ ≤ R → Yf k' ρ ≠ ⊤ := fun k' ρ h0 hρ ↦
     ne_top_of_le_ne_top (hfinR k') (lintegral_mono_set (hmono _ _ h0 hρ))
   set m := (volume.prod μY) (thetaCyl P.spatial z θ (R / 2)) with hm
   have hm0 : 0 < m := measure_thetaCyl_pos P.spatial z hθ (by linarith)
   have hmtop : m ≠ ⊤ := (measure_thetaCyl_lt_top P.spatial z θ _).ne
   set M := m.toReal
   have hM : 0 < M := ENNReal.toReal_pos hm0.ne' hmtop
-  set rad : ℝ → ℝ := fun ρ' => R * min (max ρ' 0) 1 with hrad
-  have hrad0 : ∀ ρ', 0 ≤ rad ρ' := fun ρ' => by
+  set rad : ℝ → ℝ := fun ρ' ↦ R * min (max ρ' 0) 1 with hrad
+  have hrad0 : ∀ ρ', 0 ≤ rad ρ' := fun ρ' ↦ by
     simp only [hrad]; exact mul_nonneg hR.le (le_min (le_max_right _ _) zero_le_one)
-  have hradR : ∀ ρ', rad ρ' ≤ R := fun ρ' => by
+  have hradR : ∀ ρ', rad ρ' ≤ R := fun ρ' ↦ by
     simp only [hrad]; nlinarith [min_le_right (max ρ' 0) 1]
-  set U : ℝ → ℝ → ℝ := fun k' ρ' => (Yf k' (rad ρ')).toReal / M with hU
-  have key := hlr U k 1 one_pos (fun _ _ => by positivity)
-    (fun ρ' k₁ k₂ hk => div_le_div_of_nonneg_right (ENNReal.toReal_mono
+  set U : ℝ → ℝ → ℝ := fun k' ρ' ↦ (Yf k' (rad ρ')).toReal / M with hU
+  have key := hlr U k 1 one_pos (fun _ _ ↦ by positivity)
+    (fun ρ' k₁ k₂ hk ↦ div_le_div_of_nonneg_right (ENNReal.toReal_mono
       (hfin _ _ (hrad0 _) (hradR _))
-      (lintegral_mono fun y => ENNReal.ofReal_le_ofReal (by gcongr))) hM.le)
-    (fun k' ρ₁ ρ₂ hρ => div_le_div_of_nonneg_right (ENNReal.toReal_mono
+      (lintegral_mono fun y ↦ ENNReal.ofReal_le_ofReal (by gcongr))) hM.le)
+    (fun k' ρ₁ ρ₂ hρ ↦ div_le_div_of_nonneg_right (ENNReal.toReal_mono
       (hfin _ _ (hrad0 _) (hradR _))
       (lintegral_mono_set (hmono _ _ (hrad0 _) (by simp only [hrad]; gcongr)))) hM.le) ?_
   · rw [Real.one_rpow, mul_one, show κ / (2 * κ) = 1 / 2 by field_simp] at key
@@ -531,7 +531,7 @@ theorem ae_le_add_of_memPDGPlus {γ : ℝ} (hγ : 0 ≤ γ) :
         u y ≤ k + C * ((⨍⁻ y' in parabolicCyl P.spatial z R,
           ENNReal.ofReal (max (u y' - k) 0 ^ 2) ∂(volume.prod μY)) ^ (1 / 2 : ℝ)).toReal := by
   obtain ⟨C, hC, hb⟩ := ae_le_add_of_energyPlusOn P hγ one_pos le_rfl
-  refine ⟨C, hC, fun z R hR u g hadm h k => ?_⟩
+  refine ⟨C, hC, fun z R hR u g hadm h k ↦ ?_⟩
   have := hb z R hR u g hadm (h.energyPlusOn le_rfl (by rw [one_mul]) le_rfl) k
   rw [← thetaCyl_one _ _ (by linarith : 0 < R / 2), ← thetaCyl_one _ _ hR]
   exact this

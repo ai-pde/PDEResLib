@@ -273,7 +273,7 @@ lemma image_upper_disjoint_closure (c : CylinderChart Ω) :
     exact c.mem_outside y hyc hyg hw
   have hcl : closure Ω ⊆ (c.T '' W)ᶜ :=
     closure_minimal hsub hTW.isClosed_compl
-  exact Set.disjoint_left.mpr fun x hx hx' => hcl hx' hx
+  exact Set.disjoint_left.mpr fun x hx hx' ↦ hcl hx' hx
 
 /-- Inside the chart, the boundary is exactly the (moved) graph over the
 disk: `∂Ω ∩ c.U = T '' (Φ_g '' B(0, r))`.  The paper states only the
@@ -412,7 +412,7 @@ private lemma eventually_ray_side (hz : z ∈ Metric.ball (0 : (EM m)) c.r)
   have hdiff : DifferentiableAt ℝ c.g z := (c.hg.differentiable one_ne_zero) z
   have hJ : 0 < jac c.g z := jac_pos z
   set ν := unitNormal c.g z with hν
-  set q : ℝ → (EN m) := fun t => graphMap c.g z + t • (ε • ν) with hq
+  set q : ℝ → (EN m) := fun t ↦ graphMap c.g z + t • (ε • ν) with hq
   have hq0 : q 0 = graphMap c.g z := by simp [hq]
   have hqcont : Continuous q :=
     continuous_const.add (continuous_id.smul continuous_const)
@@ -426,7 +426,7 @@ private lemma eventually_ray_side (hz : z ∈ Metric.ball (0 : (EM m)) c.r)
     exact ht.eventually_mem
       ((isOpen_cylinder c.hg.continuous _ _).mem_nhds h0)
   -- (2) the signed height overshoot φ has derivative J > 0 at 0
-  set φ : ℝ → ℝ := fun t => ε * (vert (q t) - c.g (horiz (q t))) with hφ
+  set φ : ℝ → ℝ := fun t ↦ ε * (vert (q t) - c.g (horiz (q t))) with hφ
   have hφ0 : φ 0 = 0 := by simp [hφ, hq0]
   have hvert : ∀ t, vert (q t) = c.g z + t * (ε * (jac c.g z)⁻¹) := by
     intro t
@@ -437,17 +437,17 @@ private lemma eventually_ray_side (hz : z ∈ Metric.ball (0 : (EM m)) c.r)
     simp [hq, horiz_unitNormal, hν]
   have hφd : HasDerivAt φ (jac c.g z) 0 := by
     set b : (EM m) := ε • -((jac c.g z)⁻¹ • gradient c.g z) with hb
-    have hc : HasDerivAt (fun t : ℝ => z + t • b) b 0 := by
+    have hc : HasDerivAt (fun t : ℝ ↦ z + t • b) b 0 := by
       simpa using ((hasDerivAt_id (0 : ℝ)).smul_const b).const_add z
     have hf' : HasFDerivAt c.g (fderiv ℝ c.g z) (z + (0 : ℝ) • b) := by
       simpa using hdiff.hasFDerivAt
-    have hcomp : HasDerivAt (fun t : ℝ => c.g (horiz (q t)))
+    have hcomp : HasDerivAt (fun t : ℝ ↦ c.g (horiz (q t)))
         (fderiv ℝ c.g z b) 0 := by
       have h := hf'.comp_hasDerivAt (0 : ℝ) hc
-      refine HasDerivAt.congr_of_eventuallyEq h (Eventually.of_forall fun t => ?_)
+      refine HasDerivAt.congr_of_eventuallyEq h (Eventually.of_forall fun t ↦ ?_)
       show c.g (horiz (q t)) = c.g (z + t • b)
       rw [hhoriz t]
-    have hv : HasDerivAt (fun t : ℝ => vert (q t)) (ε * (jac c.g z)⁻¹) 0 := by
+    have hv : HasDerivAt (fun t : ℝ ↦ vert (q t)) (ε * (jac c.g z)⁻¹) 0 := by
       refine HasDerivAt.congr_of_eventuallyEq ?_ (Eventually.of_forall hvert)
       simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (ε * (jac c.g z)⁻¹)).const_add (c.g z)
     have hd := (hv.sub hcomp).const_mul ε
@@ -466,10 +466,10 @@ private lemma eventually_ray_side (hz : z ∈ Metric.ball (0 : (EM m)) c.r)
     rw [hDg] at hd
     rwa [harith] at hd
   -- positive slope at 0 with φ 0 = 0 forces positivity on the right
-  have hslope : Tendsto (fun t => φ t / t) (𝓝[>] (0 : ℝ)) (𝓝 (jac c.g z)) := by
+  have hslope : Tendsto (fun t ↦ φ t / t) (𝓝[>] (0 : ℝ)) (𝓝 (jac c.g z)) := by
     have h := hasDerivAt_iff_tendsto_slope.mp hφd
     have hsub : 𝓝[>] (0 : ℝ) ≤ 𝓝[≠] (0 : ℝ) :=
-      nhdsWithin_mono _ fun t ht => ne_of_gt ht
+      nhdsWithin_mono _ fun t ht ↦ ne_of_gt ht
     refine (h.mono_left hsub).congr' ?_
     filter_upwards [self_mem_nhdsWithin] with t _
     simp [slope_def_field, hφ0]
@@ -512,25 +512,25 @@ private lemma graphDir_mem_tangentCone (hz : z ∈ Metric.ball (0 : (EM m)) c.r)
     c.T.linearIsometryEquiv (WithLp.toLp 2 (w, fderiv ℝ c.g z w))
       ∈ tangentConeAt ℝ (frontier Ω) (c.T (graphMap c.g z)) := by
   have hdiff : DifferentiableAt ℝ c.g z := (c.hg.differentiable one_ne_zero) z
-  set t : ℕ → ℝ := fun n => ((n : ℝ) + 1)⁻¹ with ht
-  have htpos : ∀ n, 0 < t n := fun n => by positivity
+  set t : ℕ → ℝ := fun n ↦ ((n : ℝ) + 1)⁻¹ with ht
+  have htpos : ∀ n, 0 < t n := fun n ↦ by positivity
   have ht0 : Tendsto t atTop (𝓝 0) := by
     rw [ht]
     exact tendsto_inv_atTop_zero.comp
       (tendsto_atTop_add_const_right atTop 1 tendsto_natCast_atTop_atTop)
-  set zn : ℕ → (EM m) := fun n => z + t n • w with hzn
+  set zn : ℕ → (EM m) := fun n ↦ z + t n • w with hzn
   have hzn0 : Tendsto zn atTop (𝓝 z) := by
-    have hc : Continuous fun s : ℝ => s • w := by fun_prop
-    have h : Tendsto (fun n => t n • w) atTop (𝓝 (0 : EM m)) := by
+    have hc : Continuous fun s : ℝ ↦ s • w := by fun_prop
+    have h : Tendsto (fun n ↦ t n • w) atTop (𝓝 (0 : EM m)) := by
       have h2 := (hc.tendsto 0).comp ht0
       rw [zero_smul] at h2
       exact h2
     simpa using tendsto_const_nhds.add h
-  refine mem_tangentConeAt_of_seq atTop (fun n => (t n)⁻¹)
-    (fun n => c.T.linearIsometryEquiv (graphMap c.g (zn n) - graphMap c.g z))
+  refine mem_tangentConeAt_of_seq atTop (fun n ↦ (t n)⁻¹)
+    (fun n ↦ c.T.linearIsometryEquiv (graphMap c.g (zn n) - graphMap c.g z))
     ?_ ?_ ?_
   · -- d n → 0
-    have hg : Tendsto (fun n => graphMap c.g (zn n)) atTop (𝓝 (graphMap c.g z)) :=
+    have hg : Tendsto (fun n ↦ graphMap c.g (zn n)) atTop (𝓝 (graphMap c.g z)) :=
       ((continuous_graphMap c.hg.continuous).tendsto z).comp hzn0
     have h := hg.sub (tendsto_const_nhds (x := graphMap c.g z))
     rw [sub_self] at h
@@ -557,10 +557,10 @@ private lemma graphDir_mem_tangentCone (hz : z ∈ Metric.ball (0 : (EM m)) c.r)
       intro n
       rw [hzn]
       simp only [add_sub_cancel_left, smul_smul, inv_mul_cancel₀ (htpos n).ne', one_smul]
-    have hslope : Tendsto (fun n => (c.g (zn n) - c.g z) / t n) atTop
+    have hslope : Tendsto (fun n ↦ (c.g (zn n) - c.g z) / t n) atTop
         (𝓝 (fderiv ℝ c.g z w)) := by
-      have hd : HasDerivAt (fun s : ℝ => c.g (z + s • w)) (fderiv ℝ c.g z w) 0 := by
-        have hc : HasDerivAt (fun s : ℝ => z + s • w) w 0 := by
+      have hd : HasDerivAt (fun s : ℝ ↦ c.g (z + s • w)) (fderiv ℝ c.g z w) 0 := by
+        have hc : HasDerivAt (fun s : ℝ ↦ z + s • w) w 0 := by
           simpa using ((hasDerivAt_id (0 : ℝ)).smul_const w).const_add z
         have hf' : HasFDerivAt c.g (fderiv ℝ c.g z) (z + (0 : ℝ) • w) := by
           simpa using hdiff.hasFDerivAt
@@ -568,15 +568,15 @@ private lemma graphDir_mem_tangentCone (hz : z ∈ Metric.ball (0 : (EM m)) c.r)
       have hs := hasDerivAt_iff_tendsto_slope.mp hd
       have htne : Tendsto t atTop (𝓝[≠] (0 : ℝ)) := by
         rw [tendsto_nhdsWithin_iff]
-        exact ⟨ht0, Eventually.of_forall fun n => (htpos n).ne'⟩
+        exact ⟨ht0, Eventually.of_forall fun n ↦ (htpos n).ne'⟩
       have h := hs.comp htne
-      refine h.congr fun n => ?_
+      refine h.congr fun n ↦ ?_
       simp [slope_def_field, hzn]
-    have hcont : Continuous fun p : ℝ => (WithLp.toLp 2 (w, p) : (EN m)) :=
+    have hcont : Continuous fun p : ℝ ↦ (WithLp.toLp 2 (w, p) : (EN m)) :=
       (WithLp.prod_continuous_toLp 2 (EM m) ℝ).comp (continuous_const.prodMk continuous_id)
     have h := (c.T.linearIsometryEquiv.continuous.tendsto _).comp
       ((hcont.tendsto _).comp hslope)
-    refine h.congr fun n => ?_
+    refine h.congr fun n ↦ ?_
     simp only [Function.comp_apply]
     rw [← map_smul, key n, hzsub n]
 
@@ -590,7 +590,7 @@ private lemma tangent_flat (hΩ : IsOpen Ω) (hz : z ∈ Metric.ball (0 : (EM m)
   have hdiff : DifferentiableAt ℝ c.g z := (c.hg.differentiable one_ne_zero) z
   obtain ⟨α, l, hl, cs, d, hd0, hds, hcd⟩ := exists_fun_of_mem_tangentConeAt hy
   set T₀ := c.T.linearIsometryEquiv with hT₀
-  set d' : α → (EN m) := fun n => T₀.symm (d n) with hd'
+  set d' : α → (EN m) := fun n ↦ T₀.symm (d n) with hd'
   have hd'0 : Tendsto d' l (𝓝 0) := by
     have h := (T₀.symm.continuous.tendsto 0).comp hd0
     simp only [map_zero] at h
@@ -598,16 +598,16 @@ private lemma tangent_flat (hΩ : IsOpen Ω) (hz : z ∈ Metric.ball (0 : (EM m)
     ext n
     rw [hd']
     rfl
-  have hcd' : Tendsto (fun n => cs n • d' n) l (𝓝 (T₀.symm y)) := by
+  have hcd' : Tendsto (fun n ↦ cs n • d' n) l (𝓝 (T₀.symm y)) := by
     have h := (T₀.symm.continuous.tendsto y).comp hcd
-    refine h.congr fun n => ?_
+    refine h.congr fun n ↦ ?_
     simp only [Function.comp_apply, hd', map_smul]
   -- eventually the perturbed point sits on the graph piece of the chart
   have hgraph : ∀ᶠ n in l, vert (d' n) = c.g (z + horiz (d' n)) - c.g z := by
     have hcyl : ∀ᶠ n in l, graphMap c.g z + d' n ∈ cylinder c.g c.r c.ht := by
       have h0 : graphMap c.g z ∈ cylinder c.g c.r c.ht :=
         graphMap_mem_cylinder c.hht hz
-      have htend : Tendsto (fun n => graphMap c.g z + d' n) l (𝓝 (graphMap c.g z)) := by
+      have htend : Tendsto (fun n ↦ graphMap c.g z + d' n) l (𝓝 (graphMap c.g z)) := by
         simpa using (tendsto_const_nhds (x := graphMap c.g z)).add hd'0
       exact htend.eventually_mem
         ((isOpen_cylinder c.hg.continuous _ _).mem_nhds h0)
@@ -631,37 +631,37 @@ private lemma tangent_flat (hΩ : IsOpen Ω) (hz : z ∈ Metric.ball (0 : (EM m)
     rw [← hh] at hv
     linarith
   -- pass to the limit using differentiability of g at z
-  have hw : Tendsto (fun n => cs n • horiz (d' n)) l (𝓝 (horiz (T₀.symm y))) := by
+  have hw : Tendsto (fun n ↦ cs n • horiz (d' n)) l (𝓝 (horiz (T₀.symm y))) := by
     have h := (continuous_horiz.tendsto _).comp hcd'
-    refine h.congr fun n => ?_
+    refine h.congr fun n ↦ ?_
     simp
-  have hlittle : (fun w : (EM m) => c.g (z + w) - c.g z - fderiv ℝ c.g z w)
-      =o[𝓝 0] fun w => w := by
+  have hlittle : (fun w : (EM m) ↦ c.g (z + w) - c.g z - fderiv ℝ c.g z w)
+      =o[𝓝 0] fun w ↦ w := by
     simpa using hasFDerivAt_iff_isLittleO_nhds_zero.mp hdiff.hasFDerivAt
-  have hw0 : Tendsto (fun n => horiz (d' n)) l (𝓝 0) := by
+  have hw0 : Tendsto (fun n ↦ horiz (d' n)) l (𝓝 0) := by
     have h := (continuous_horiz.tendsto _).comp hd'0
     exact h
-  have hro : Tendsto (fun n => cs n •
+  have hro : Tendsto (fun n ↦ cs n •
       (c.g (z + horiz (d' n)) - c.g z - fderiv ℝ c.g z (horiz (d' n)))) l (𝓝 0) := by
-    have h1 : (fun n => c.g (z + horiz (d' n)) - c.g z - fderiv ℝ c.g z (horiz (d' n)))
-        =o[l] fun n => horiz (d' n) := hlittle.comp_tendsto hw0
+    have h1 : (fun n ↦ c.g (z + horiz (d' n)) - c.g z - fderiv ℝ c.g z (horiz (d' n)))
+        =o[l] fun n ↦ horiz (d' n) := hlittle.comp_tendsto hw0
     have h2 := (Asymptotics.isBigO_refl cs l).smul_isLittleO h1
-    have h3 : (fun n => cs n • horiz (d' n)) =O[l] fun _ => (1 : ℝ) :=
+    have h3 : (fun n ↦ cs n • horiz (d' n)) =O[l] fun _ ↦ (1 : ℝ) :=
       hw.isBigO_one ℝ
     have h4 := h2.trans_isBigO h3
     rw [Asymptotics.isLittleO_one_iff] at h4
     exact h4
-  have hDgw : Tendsto (fun n => fderiv ℝ c.g z (cs n • horiz (d' n))) l
+  have hDgw : Tendsto (fun n ↦ fderiv ℝ c.g z (cs n • horiz (d' n))) l
       (𝓝 (fderiv ℝ c.g z (horiz (T₀.symm y)))) :=
     ((fderiv ℝ c.g z).continuous.tendsto _).comp hw
-  have hv : Tendsto (fun n => cs n • vert (d' n)) l (𝓝 (vert (T₀.symm y))) := by
+  have hv : Tendsto (fun n ↦ cs n • vert (d' n)) l (𝓝 (vert (T₀.symm y))) := by
     have h := (continuous_vert.tendsto _).comp hcd'
-    refine h.congr fun n => ?_
+    refine h.congr fun n ↦ ?_
     simp
-  have hv' : Tendsto (fun n => cs n • vert (d' n)) l
+  have hv' : Tendsto (fun n ↦ cs n • vert (d' n)) l
       (𝓝 (fderiv ℝ c.g z (horiz (T₀.symm y)))) := by
-    have hsplit : (fun n => cs n • vert (d' n))
-        =ᶠ[l] fun n => fderiv ℝ c.g z (cs n • horiz (d' n))
+    have hsplit : (fun n ↦ cs n • vert (d' n))
+        =ᶠ[l] fun n ↦ fderiv ℝ c.g z (cs n • horiz (d' n))
           + cs n • (c.g (z + horiz (d' n)) - c.g z - fderiv ℝ c.g z (horiz (d' n))) := by
       filter_upwards [hgraph] with n hn
       rw [hn]
@@ -771,7 +771,7 @@ theorem IsOutwardNormalAt.eq_chart_normal (c : CylinderChart Ω)
     have hback : ∀ᶠ t in 𝓝[>] (0 : ℝ),
         c.T (graphMap c.g z + t • unitNormal c.g z) ∈ Ω := by
       have h := hv4
-      refine h.mono fun t ht => ?_
+      refine h.mono fun t ht ↦ ?_
       have heq : c.T (graphMap c.g z) - t • v
           = c.T (graphMap c.g z + t • unitNormal c.g z) := by
         rw [hvw, hw₀eq, map_neg, smul_neg, sub_neg_eq_add, ← map_smul, ← c.map_add]

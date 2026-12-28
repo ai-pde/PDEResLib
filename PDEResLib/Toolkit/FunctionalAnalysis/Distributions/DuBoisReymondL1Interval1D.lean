@@ -36,19 +36,19 @@ theorem ae_eq_const_of_integral_mul_deriv_eq_zero_of_integrableOn {a b : ℝ} (h
   set k : ℝ := ∫ y in Ioo a b, q y * ψ₀ y with hk
   -- `q · ψ` is integrable on `(a,b)` for bounded continuous `ψ`
   have hqmul : ∀ ψ : ℝ → ℝ, Continuous ψ → HasCompactSupport ψ →
-      IntegrableOn (fun x => q x * ψ x) (Ioo a b) := by
+      IntegrableOn (fun x ↦ q x * ψ x) (Ioo a b) := by
     intro ψ hψ hψc
     obtain ⟨C, hC⟩ := hψ.bounded_above_of_compact_support hψc
     have := Integrable.bdd_mul hq hψ.aestronglyMeasurable (Eventually.of_forall hC)
-    exact this.congr (Eventually.of_forall fun x => mul_comm _ _)
+    exact this.congr (Eventually.of_forall fun x ↦ mul_comm _ _)
   -- `∫ ψ (q − k) = 0` for every test function `ψ`
   have key : ∀ ψ : ℝ → ℝ, ContDiff ℝ ∞ ψ → HasCompactSupport ψ → tsupport ψ ⊆ Ioo a b →
       ∫ x, ψ x • (q x - k) = 0 := by
     intro ψ hψ hψc hψsupp
     set I : ℝ := ∫ y, ψ y with hI
-    set φ : ℝ → ℝ := fun x => ψ x - I * ψ₀ x with hφ
+    set φ : ℝ → ℝ := fun x ↦ ψ x - I * ψ₀ x with hφ
     have hφs : ContDiff ℝ ∞ φ := hψ.sub (contDiff_const.mul hψ₀s)
-    have hψ₀c' : HasCompactSupport fun x => I * ψ₀ x := hψ₀c.mul_left
+    have hψ₀c' : HasCompactSupport fun x ↦ I * ψ₀ x := hψ₀c.mul_left
     have hφc : HasCompactSupport φ := hψc.sub hψ₀c'
     have hφsupp : tsupport φ ⊆ Ioo a b := by
       have hsub : Function.support φ ⊆ tsupport ψ ∪ tsupport ψ₀ := by
@@ -73,23 +73,23 @@ theorem ae_eq_const_of_integral_mul_deriv_eq_zero_of_integrableOn {a b : ℝ} (h
     rw [hχd] at hχ
     have hqψ := hqmul ψ hψ.continuous hψc
     have hqψ₀ := hqmul ψ₀ hψ₀s.continuous hψ₀c
-    have hexp : (fun x => q x * φ x) = fun x => q x * ψ x - I * (q x * ψ₀ x) := by
+    have hexp : (fun x ↦ q x * φ x) = fun x ↦ q x * ψ x - I * (q x * ψ₀ x) := by
       funext x; simp only [hφ]; ring
     rw [hexp, integral_sub hqψ (hqψ₀.const_mul I), integral_const_mul] at hχ
     -- `ψ` vanishes off `(a,b)`
-    have hψ0 : ∀ x, x ∉ Ioo a b → ψ x = 0 := fun x hx =>
-      image_eq_zero_of_notMem_tsupport fun h' => hx (hψsupp h')
+    have hψ0 : ∀ x, x ∉ Ioo a b → ψ x = 0 := fun x hx ↦
+      image_eq_zero_of_notMem_tsupport fun h' ↦ hx (hψsupp h')
     have hI' : ∫ y in Ioo a b, ψ y = I := by
       rw [hI]; exact setIntegral_eq_integral_of_forall_compl_eq_zero hψ0
     have hwhole : ∫ x, ψ x • (q x - k) = ∫ x in Ioo a b, ψ x • (q x - k) :=
-      (setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by
+      (setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
         rw [hψ0 x hx, zero_smul]).symm
     rw [hwhole]
-    have hexp2 : (fun x => ψ x • (q x - k)) = fun x => q x * ψ x - k * ψ x := by
+    have hexp2 : (fun x ↦ ψ x • (q x - k)) = fun x ↦ q x * ψ x - k * ψ x := by
       funext x; simp only [smul_eq_mul]; ring
     rw [hexp2, integral_sub hqψ (hψint.integrableOn.const_mul k), integral_const_mul, hI']
     linarith
-  have hloc : LocallyIntegrableOn (fun x => q x - k) (Ioo a b) volume := by
+  have hloc : LocallyIntegrableOn (fun x ↦ q x - k) (Ioo a b) volume := by
     refine (hq.sub ?_).locallyIntegrableOn
     exact integrableOn_const (by rw [Real.volume_Ioo]; exact ENNReal.ofReal_ne_top)
   have hae := isOpen_Ioo.ae_eq_zero_of_integral_contDiff_smul_eq_zero hloc key

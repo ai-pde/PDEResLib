@@ -77,7 +77,7 @@ theorem totallyBounded_inclusion_image_of_hasLipschitzBoundary
     (hL : HasLipschitzBoundary (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E)) (h : k < k')
     (R : ℝ) :
     TotallyBounded (inclusion ℝ μ Ω p F h.le '' closedBall (0 : WkpSpace μ Ω p k' F) R) :=
-  totallyBounded_inclusion_image_of_totallyBounded h.le fun _ hj =>
+  totallyBounded_inclusion_image_of_totallyBounded h.le fun _ hj ↦
     totallyBounded_setOf_weakIteratedFDeriv_of_hasLipschitzBoundary_of_lt hL hΩb R (hj.trans_lt h)
 
 /-- **`W^{k',p}(Ω) ⋐ W^{k,p}(Ω)` on bounded Lipschitz domains**: for `Ω` bounded and open with
@@ -98,7 +98,7 @@ theorem exists_subseq_tendsto_inclusion_of_hasLipschitzBoundary
     (hL : HasLipschitzBoundary (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E)) (h : k < k')
     (u : ℕ → WkpSpace μ Ω p k' F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) :
     ∃ (φ : ℕ → ℕ) (a : WkpSpace μ Ω p k F), StrictMono φ ∧
-      Tendsto (fun n => inclusion ℝ μ Ω p F h.le (u (φ n))) atTop (𝓝 a) :=
+      Tendsto (fun n ↦ inclusion ℝ μ Ω p F h.le (u (φ n))) atTop (𝓝 a) :=
   exists_subseq_tendsto_inclusion_of_totallyBounded h.le
     (totallyBounded_inclusion_image_of_hasLipschitzBoundary hL hΩb h) u hC
 
@@ -125,7 +125,7 @@ theorem exists_norm_inclusion_le_toLp_of_hasLipschitzBoundary
     ∃ C : ℝ, 0 ≤ C ∧ ∀ u : WkpSpace μ Ω p k' F,
       ‖inclusion ℝ μ Ω p F h.le u‖ ≤ ε * ‖u‖ + C * ‖u.toLp‖ :=
   exists_norm_inclusion_le_of_hasLipschitzBoundary hL hΩb h (toLpCLM ℝ μ Ω p k F)
-    (fun _ _ huv => toLp_injective huv) hε
+    (fun _ _ huv ↦ toLp_injective huv) hε
 
 end WkpSpace
 

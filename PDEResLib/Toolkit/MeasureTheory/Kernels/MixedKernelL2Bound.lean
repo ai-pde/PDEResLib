@@ -19,10 +19,10 @@ private theorem lintegral_translated_weight_mul
     {w : E → ℝ≥0∞} {f : E × E → ℝ≥0∞} (hw : Measurable w) (hf : Measurable f) :
     (∫⁻ z : E × E, ∫⁻ s, w (s - z.2) * f (z.1, s) ∂μ ∂μ.prod μ) =
       (∫⁻ r, w r ∂μ) * ∫⁻ z, f z ∂μ.prod μ := by
-  have h (x : E) : Measurable (fun z : E × E => w (z.2 - z.1) * f (x, z.2)) :=
+  have h (x : E) : Measurable (fun z : E × E ↦ w (z.2 - z.1) * f (x, z.2)) :=
     (hw.comp (measurable_snd.sub measurable_fst)).mul
       (hf.comp (measurable_const.prodMk measurable_snd))
-  have hout : Measurable (fun z : E × E => ∫⁻ s, w (s - z.2) * f (z.1, s) ∂μ) :=
+  have hout : Measurable (fun z : E × E ↦ ∫⁻ s, w (s - z.2) * f (z.1, s) ∂μ) :=
     (((hw.comp (measurable_snd.sub (measurable_snd.comp measurable_fst))).mul
       (hf.comp ((measurable_fst.comp measurable_fst).prodMk measurable_snd))).lintegral_prod_right')
   rw [lintegral_prod _ hout.aemeasurable, lintegral_prod _ hf.aemeasurable,
@@ -30,11 +30,11 @@ private theorem lintegral_translated_weight_mul
   apply lintegral_congr
   intro x
   rw [lintegral_lintegral_swap (h x).aemeasurable]
-  have hfx : Measurable (fun s => f (x, s)) := hf.comp (measurable_const.prodMk measurable_id)
+  have hfx : Measurable (fun s ↦ f (x, s)) := hf.comp (measurable_const.prodMk measurable_id)
   rw [← lintegral_const_mul _ hfx]
   apply lintegral_congr
   intro s
-  have hws : Measurable (fun q => w (s - q)) := hw.comp (measurable_const.sub measurable_id)
+  have hws : Measurable (fun q ↦ w (s - q)) := hw.comp (measurable_const.sub measurable_id)
   change (∫⁻ q, w (s - q) * f (x, s) ∂μ) = (∫⁻ r, w r ∂μ) * f (x, s)
   rw [lintegral_mul_const _ hws, lintegral_sub_left_eq_self]
 
@@ -73,10 +73,10 @@ theorem lintegral_mixed_kernel_le
       (∫⁻ k : E × E, H (z, k) * ((w (k.1 - z.2) ^ (1 / 2 : ℝ) * f (z.1, k.1)) *
         (w (k.2 - z.1) ^ (1 / 2 : ℝ) * g (z.2, k.2))) ∂μ.prod μ) ≤
       C * (f' z ^ (1 / 2 : ℝ) * g' z ^ (1 / 2 : ℝ)) := by
-    have h1 : Measurable (fun s => w (s - z.2) ^ (1 / 2 : ℝ) * f (z.1, s)) :=
+    have h1 : Measurable (fun s ↦ w (s - z.2) ^ (1 / 2 : ℝ) * f (z.1, s)) :=
       ((hw.comp (measurable_id.sub measurable_const)).pow_const _).mul
         (hf.comp (measurable_const.prodMk measurable_id))
-    have h2 : Measurable (fun t => w (t - z.1) ^ (1 / 2 : ℝ) * g (z.2, t)) :=
+    have h2 : Measurable (fun t ↦ w (t - z.1) ^ (1 / 2 : ℝ) * g (z.2, t)) :=
       ((hw.comp (measurable_id.sub measurable_const)).pow_const _).mul
         (hg.comp (measurable_const.prodMk measurable_id))
     refine (lintegral_mul_le_half_rpow
@@ -90,10 +90,10 @@ theorem lintegral_mixed_kernel_le
           (w (k.2 - z.1) ^ (1 / 2 : ℝ) * g (z.2, k.2))) ^ 2 ∂μ.prod μ) ^ (1 / 2 : ℝ)
       ≤ _
     simp only [mul_pow, rpow_half_pow_two]
-    have e1 : Measurable (fun s => w (s - z.2) * f (z.1, s) ^ 2) :=
+    have e1 : Measurable (fun s ↦ w (s - z.2) * f (z.1, s) ^ 2) :=
       ((hw.comp (measurable_id.sub measurable_const))).mul
         ((hf.comp (measurable_const.prodMk measurable_id)).pow_const 2)
-    have e2 : Measurable (fun t => w (t - z.1) * g (z.2, t) ^ 2) :=
+    have e2 : Measurable (fun t ↦ w (t - z.1) * g (z.2, t) ^ 2) :=
       ((hw.comp (measurable_id.sub measurable_const))).mul
         ((hg.comp (measurable_const.prodMk measurable_id)).pow_const 2)
     rw [lintegral_prod_mul e1.aemeasurable e2.aemeasurable,
@@ -106,7 +106,7 @@ theorem lintegral_mixed_kernel_le
       lintegral_mono hpoint
     _ ≤ C * ((∫⁻ z, f' z ∂μ.prod μ) ^ (1 / 2 : ℝ) *
         (∫⁻ z, g' z ∂μ.prod μ) ^ (1 / 2 : ℝ)) := by
-      have hm : Measurable (fun z => f' z ^ (1 / 2 : ℝ) * g' z ^ (1 / 2 : ℝ)) :=
+      have hm : Measurable (fun z ↦ f' z ^ (1 / 2 : ℝ) * g' z ^ (1 / 2 : ℝ)) :=
         (hf'.pow_const _).mul (hg'.pow_const _)
       rw [lintegral_const_mul _ hm]
       gcongr
@@ -116,11 +116,11 @@ theorem lintegral_mixed_kernel_le
     _ = _ := by
       have hF : (∫⁻ z, f' z ∂μ.prod μ) =
           (∫⁻ r, w r ∂μ) * ∫⁻ z, f z ^ 2 ∂μ.prod μ :=
-        lintegral_translated_weight_mul (f := fun z => f z ^ 2) hw (hf.pow_const 2)
+        lintegral_translated_weight_mul (f := fun z ↦ f z ^ 2) hw (hf.pow_const 2)
       have hG : (∫⁻ z, g' z ∂μ.prod μ) =
           (∫⁻ r, w r ∂μ) * ∫⁻ z, g z ^ 2 ∂μ.prod μ := by
         rw [← lintegral_prod_swap (μ := μ) (ν := μ) g']
-        exact lintegral_translated_weight_mul (f := fun z => g z ^ 2) hw (hg.pow_const 2)
+        exact lintegral_translated_weight_mul (f := fun z ↦ g z ^ 2) hw (hg.pow_const 2)
       rw [hF, hG]
       simp only [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : 0 ≤ (1 / 2 : ℝ))]
       rw [mul_mul_mul_comm, ← sq, rpow_half_pow_two, mul_assoc]

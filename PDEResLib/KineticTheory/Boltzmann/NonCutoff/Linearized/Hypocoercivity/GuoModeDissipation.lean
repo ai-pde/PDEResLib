@@ -40,7 +40,7 @@ theorem exists_guoModeCoupling_le {K : CollisionKernel 3} {s γ : ℝ}
         C₁ * Real.sqrt (modeCollisionDissipation K f) + CM * modeMicroscopicSeminorm p hp f := by
   obtain ⟨C₁, hC₁, hC⟩ := exists_norm_guoModeInteraction_collision_le hK ξ δ
   obtain ⟨CM, hCM, hM⟩ := exists_guoModeTransportCoupling_le ξ δ p hp
-  refine ⟨C₁, CM, hC₁, hCM, fun f l hl => ?_⟩
+  refine ⟨C₁, CM, hC₁, hCM, fun f l hl ↦ ?_⟩
   dsimp only
   let g := modeTransport ξ f -
     modeTransport ξ ⟨modeMacroSpace.starProjection f, modeMacroSpace_le_transportDomain ξ

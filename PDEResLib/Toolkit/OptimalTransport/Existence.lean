@@ -98,7 +98,7 @@ theorem measurable_stepTerm (N k : ℕ) : Measurable (stepTerm N k) :=
 
 theorem measurable_stepApprox (N : ℕ) : Measurable (stepApprox N) := by
   unfold stepApprox stepSum
-  exact Finset.measurable_sum _ fun k _ => measurable_stepTerm N k
+  exact Finset.measurable_sum _ fun k _ ↦ measurable_stepTerm N k
 
 /-- Eventually in `N`, `r ≤ g_N(a)` whenever `r < a`. -/
 theorem eventually_le_stepApprox {r a : ℝ≥0∞} (hra : r < a) :
@@ -110,7 +110,7 @@ theorem eventually_le_stepApprox {r a : ℝ≥0∞} (hra : r < a) :
   set R' := r'.toReal with hR'
   have hRR' : R < R' := (ENNReal.toReal_lt_toReal hrtop hr'top).mpr hrr'
   have hR0 : 0 ≤ R := ENNReal.toReal_nonneg
-  refine eventually_atTop.2 ⟨max ⌈R⌉₊ ⌈(R' - R)⁻¹⌉₊, fun N hN => ?_⟩
+  refine eventually_atTop.2 ⟨max ⌈R⌉₊ ⌈(R' - R)⁻¹⌉₊, fun N hN ↦ ?_⟩
   have hN1 : R ≤ N := (Nat.le_ceil R).trans (by exact_mod_cast (le_max_left _ _).trans hN)
   have hN2 : (R' - R)⁻¹ ≤ N :=
     (Nat.le_ceil _).trans (by exact_mod_cast (le_max_right _ _).trans hN)
@@ -153,7 +153,7 @@ theorem eventually_le_stepApprox {r a : ℝ≥0∞} (hra : r < a) :
     _ = stepSum N j a := (stepSum_eq N a j hlt).symm
     _ ≤ stepApprox N a := stepSum_mono N a hjM
 
-theorem le_liminf_stepApprox (a : ℝ≥0∞) : a ≤ liminf (fun N => stepApprox N a) atTop := by
+theorem le_liminf_stepApprox (a : ℝ≥0∞) : a ≤ liminf (fun N ↦ stepApprox N a) atTop := by
   by_contra h
   push Not at h
   obtain ⟨r, h1, h2⟩ := exists_between h
@@ -171,11 +171,11 @@ variable {Ω : Type*} [MeasurableSpace Ω] [TopologicalSpace Ω] [OpensMeasurabl
 omit [TopologicalSpace Ω] [OpensMeasurableSpace Ω] in
 theorem lintegral_eq_iSup_stepApprox {c : Ω → ℝ≥0∞} (hc : Measurable c) (π : Measure Ω) :
     ∫⁻ x, c x ∂π = ⨆ N, ∫⁻ x, stepApprox N (c x) ∂π := by
-  refine le_antisymm ?_ (iSup_le fun N => lintegral_mono fun x => stepApprox_le N (c x))
-  calc ∫⁻ x, c x ∂π ≤ ∫⁻ x, liminf (fun N => stepApprox N (c x)) atTop ∂π :=
-        lintegral_mono fun x => le_liminf_stepApprox (c x)
-    _ ≤ liminf (fun N => ∫⁻ x, stepApprox N (c x) ∂π) atTop :=
-        lintegral_liminf_le fun N => (measurable_stepApprox N).comp hc
+  refine le_antisymm ?_ (iSup_le fun N ↦ lintegral_mono fun x ↦ stepApprox_le N (c x))
+  calc ∫⁻ x, c x ∂π ≤ ∫⁻ x, liminf (fun N ↦ stepApprox N (c x)) atTop ∂π :=
+        lintegral_mono fun x ↦ le_liminf_stepApprox (c x)
+    _ ≤ liminf (fun N ↦ ∫⁻ x, stepApprox N (c x) ∂π) atTop :=
+        lintegral_liminf_le fun N ↦ (measurable_stepApprox N).comp hc
     _ ≤ ⨆ N, ∫⁻ x, stepApprox N (c x) ∂π := le_trans liminf_le_limsup limsup_le_iSup
 
 omit [TopologicalSpace Ω] [OpensMeasurableSpace Ω] in
@@ -184,14 +184,14 @@ theorem lintegral_stepApprox_eq {c : Ω → ℝ≥0∞} (hc : Measurable c) (π 
       ∑ k ∈ Finset.range ((N + 1) ^ 2), ((N + 1 : ℕ) : ℝ≥0∞)⁻¹ *
         π {x | ((k + 1 : ℕ) : ℝ≥0∞) * ((N + 1 : ℕ) : ℝ≥0∞)⁻¹ < c x} := by
   unfold stepApprox stepSum
-  rw [lintegral_finsetSum (f := fun k x => stepTerm N k (c x)) _
-    fun k _ => (measurable_stepTerm N k).comp hc]
-  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [lintegral_finsetSum (f := fun k x ↦ stepTerm N k (c x)) _
+    fun k _ ↦ (measurable_stepTerm N k).comp hc]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
   have hset : MeasurableSet {x | ((k + 1 : ℕ) : ℝ≥0∞) * ((N + 1 : ℕ) : ℝ≥0∞)⁻¹ < c x} :=
     hc measurableSet_Ioi
-  have hfun : (fun x => stepTerm N k (c x)) =
+  have hfun : (fun x ↦ stepTerm N k (c x)) =
       {x | ((k + 1 : ℕ) : ℝ≥0∞) * ((N + 1 : ℕ) : ℝ≥0∞)⁻¹ < c x}.indicator
-        fun _ => ((N + 1 : ℕ) : ℝ≥0∞)⁻¹ := by
+        fun _ ↦ ((N + 1 : ℕ) : ℝ≥0∞)⁻¹ := by
     funext x
     simp only [stepTerm, Set.indicator_apply, Set.mem_setOf_eq]
   rw [hfun, lintegral_indicator_const hset]
@@ -200,29 +200,29 @@ variable [HasOuterApproxClosed Ω]
 
 /-- `π ↦ π(G)` is lower semicontinuous on `ProbabilityMeasure Ω` for open `G` (portmanteau). -/
 theorem lowerSemicontinuous_measure_open {G : Set Ω} (hG : IsOpen G) :
-    LowerSemicontinuous fun π : ProbabilityMeasure Ω => (π : Measure Ω) G :=
-  lowerSemicontinuous_iff_le_liminf.2 fun _ =>
+    LowerSemicontinuous fun π : ProbabilityMeasure Ω ↦ (π : Measure Ω) G :=
+  lowerSemicontinuous_iff_le_liminf.2 fun _ ↦
     ProbabilityMeasure.le_liminf_measure_open_of_tendsto (μs := id) tendsto_id hG
 
 /-- **Lower semicontinuity of the cost**: for a lower semicontinuous `c : Ω → ℝ≥0∞`, the map
 `π ↦ ∫ c dπ` is lower semicontinuous on `ProbabilityMeasure Ω`. -/
 theorem lowerSemicontinuous_lintegral {c : Ω → ℝ≥0∞} (hc : LowerSemicontinuous c) :
-    LowerSemicontinuous fun π : ProbabilityMeasure Ω => ∫⁻ x, c x ∂(π : Measure Ω) := by
+    LowerSemicontinuous fun π : ProbabilityMeasure Ω ↦ ∫⁻ x, c x ∂(π : Measure Ω) := by
   have hcm : Measurable c := hc.measurable
-  have hfun : (fun π : ProbabilityMeasure Ω => ∫⁻ x, c x ∂(π : Measure Ω)) =
-      fun π : ProbabilityMeasure Ω =>
+  have hfun : (fun π : ProbabilityMeasure Ω ↦ ∫⁻ x, c x ∂(π : Measure Ω)) =
+      fun π : ProbabilityMeasure Ω ↦
       ⨆ N, ∑ k ∈ Finset.range ((N + 1) ^ 2), ((N + 1 : ℕ) : ℝ≥0∞)⁻¹ *
         (π : Measure Ω) {x | ((k + 1 : ℕ) : ℝ≥0∞) * ((N + 1 : ℕ) : ℝ≥0∞)⁻¹ < c x} := by
     funext π
     rw [lintegral_eq_iSup_stepApprox hcm]
     simp_rw [lintegral_stepApprox_eq hcm]
   rw [hfun]
-  refine lowerSemicontinuous_iSup fun N => lowerSemicontinuous_sum fun k _ => ?_
+  refine lowerSemicontinuous_iSup fun N ↦ lowerSemicontinuous_sum fun k _ ↦ ?_
   have hopen : IsOpen {x | ((k + 1 : ℕ) : ℝ≥0∞) * ((N + 1 : ℕ) : ℝ≥0∞)⁻¹ < c x} :=
     lowerSemicontinuous_iff_isOpen_preimage.1 hc _
   have hδ : ((N + 1 : ℕ) : ℝ≥0∞)⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.2 (by positivity)
   exact (ENNReal.continuous_const_mul hδ).comp_lowerSemicontinuous
-    (lowerSemicontinuous_measure_open hopen) fun a b hab => mul_le_mul_right hab _
+    (lowerSemicontinuous_measure_open hopen) fun a b hab ↦ mul_le_mul_right hab _
 
 end Lsc
 
@@ -242,9 +242,9 @@ theorem isClosed_couplingSet (μ : Measure X) (ν : Measure Y) [IsProbabilityMea
   set μ' : ProbabilityMeasure X := ⟨μ, inferInstance⟩
   set ν' : ProbabilityMeasure Y := ⟨ν, inferInstance⟩
   have hset : couplingSet μ ν =
-      (fun π : ProbabilityMeasure (X × Y) =>
+      (fun π : ProbabilityMeasure (X × Y) ↦
           π.map Prod.fst) ⁻¹' {μ'} ∩
-        (fun π : ProbabilityMeasure (X × Y) =>
+        (fun π : ProbabilityMeasure (X × Y) ↦
           π.map Prod.snd) ⁻¹' {ν'} := by
     ext π
     simp only [couplingSet, mem_setOf_eq, mem_inter_iff, mem_preimage, mem_singleton_iff]
@@ -255,9 +255,9 @@ theorem isClosed_couplingSet (μ : Measure X) (ν : Measure Y) [IsProbabilityMea
       · simpa [ν'] using h2
     · rintro ⟨h1, h2⟩
       refine ⟨?_, ?_⟩
-      · have := congrArg (fun ρ : ProbabilityMeasure X => (ρ : Measure X)) h1
+      · have := congrArg (fun ρ : ProbabilityMeasure X ↦ (ρ : Measure X)) h1
         simpa [μ'] using this
-      · have := congrArg (fun ρ : ProbabilityMeasure Y => (ρ : Measure Y)) h2
+      · have := congrArg (fun ρ : ProbabilityMeasure Y ↦ (ρ : Measure Y)) h2
         simpa [ν'] using this
   rw [hset]
   exact (isClosed_singleton.preimage (ProbabilityMeasure.continuous_map continuous_fst)).inter
@@ -296,7 +296,7 @@ theorem exists_isOptimal {c : X × Y → ℝ≥0∞} (hc : LowerSemicontinuous c
   obtain ⟨π₀, hπ₀, hmin⟩ := ((lowerSemicontinuous_lintegral hc).lowerSemicontinuousOn
     (couplingSet μ ν)).exists_isMinOn (couplingSet_nonempty μ ν) (isCompact_couplingSet μ ν)
   refine ⟨π₀, hπ₀, le_antisymm ?_ (optimalCost_le hπ₀)⟩
-  refine le_optimalCost fun π hπ => ?_
+  refine le_optimalCost fun π hπ ↦ ?_
   haveI := hπ.isProbabilityMeasure
   exact hmin (a := ⟨π, inferInstance⟩) hπ
 

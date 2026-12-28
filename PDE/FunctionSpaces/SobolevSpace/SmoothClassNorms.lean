@@ -36,7 +36,7 @@ theorem WkpU_H1_norm_sq_split (u : WkpU d 1 2 U hU) :
   simp only [HkU.innerFormula, Fin.sum_univ_one]
   congr 1
   · exact (norm_toLp_sq_eq_integral _ (WkpU.memLp u)).symm
-  · refine Finset.sum_congr rfl (fun s _ => ?_)
+  · refine Finset.sum_congr rfl (fun s _ ↦ ?_)
     exact (norm_toLp_sq_eq_integral _ (WkpU.weakDeriv_memLp u (1 : ℕ+) le_rfl s)).symm
 
 /-- The `L²` norm of `smoothClass φ` is `∫ φ²`. -/
@@ -54,10 +54,10 @@ theorem norm_toLp_smoothClass_sq (hU : IsOpen U) (hb : Bornology.IsBounded U)
 /-- The `L²` norm of the `i`-th weak derivative of `smoothClass φ` is `∫ (∂ᵢφ)²`. -/
 theorem norm_derivtoLp_smoothClass_sq (hU : IsOpen U) (hb : Bornology.IsBounded U)
     {φ : (Fin d → ℝ) → ℝ} (hφ : ContDiff ℝ 1 φ) (i : Fin d) :
-    ‖WkpU.derivtoLp (smoothClass hU hb hφ) (1 : ℕ+) le_rfl (fun _ => i)‖ ^ 2
+    ‖WkpU.derivtoLp (smoothClass hU hb hφ) (1 : ℕ+) le_rfl (fun _ ↦ i)‖ ^ 2
       = ∫ x, partialDeriv i φ x * partialDeriv i φ x ∂(μU d U) := by
-  rw [show WkpU.derivtoLp (smoothClass hU hb hφ) (1 : ℕ+) le_rfl (fun _ => i)
-      = (WkpU.weakDeriv_memLp (smoothClass hU hb hφ) 1 le_rfl (fun _ => i)).toLp _ from rfl,
+  rw [show WkpU.derivtoLp (smoothClass hU hb hφ) (1 : ℕ+) le_rfl (fun _ ↦ i)
+      = (WkpU.weakDeriv_memLp (smoothClass hU hb hφ) 1 le_rfl (fun _ ↦ i)).toLp _ from rfl,
     norm_toLp_sq_eq_integral]
   refine integral_congr_ae ?_
   filter_upwards [smoothClass_weakDeriv hU hb hφ i] with x hx

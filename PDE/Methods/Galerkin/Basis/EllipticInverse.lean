@@ -98,7 +98,7 @@ theorem isCompactOperator_solOpL2 {U : Set (Fin d → ℝ)} {hU : IsOpen U}
 /-- The `Lp_locU` class of a continuous compactly supported function. -/
 noncomputable def ccClass {U : Set (Fin d → ℝ)} {g : (Fin d → ℝ) → ℝ}
     (hgc : Continuous g) (hgs : HasCompactSupport g) : Lp_locU d 1 U :=
-  ⟨AEEqFun.mk g hgc.aestronglyMeasurable, fun C _hC hCU =>
+  ⟨AEEqFun.mk g hgc.aestronglyMeasurable, fun C _hC hCU ↦
     (memLp_congr_ae (ae_mono (Measure.restrict_mono hCU le_rfl)
       (AEEqFun.coeFn_mk _ _))).mpr
       ((hgc.memLp_of_hasCompactSupport hgs).mono_measure Measure.restrict_le_self)⟩
@@ -148,7 +148,7 @@ exactly that `ι(H¹₀)` is dense in `L²(U)`. -/
 theorem eq_zero_of_inner_toL2_eq_zero {U : Set (Fin d → ℝ)} {hU : IsOpen U}
     (f : Lp ℝ 2 (μU d U))
     (h : ∀ v : H1U0 d U hU, inner ℝ f (H1U0.toL2CLM v) = (0:ℝ)) : f = 0 := by
-  have hfloc : ((f : (Fin d → ℝ) →ₘ[μU d U] ℝ)) ∈ Lp_locU d 2 U := fun C _hC hCU =>
+  have hfloc : ((f : (Fin d → ℝ) →ₘ[μU d U] ℝ)) ∈ Lp_locU d 2 U := fun C _hC hCU ↦
     (Lp.memLp f).mono_measure (Measure.restrict_mono hCU le_rfl)
   have hfli : LocallyIntegrableOn
       (⇑(f : (Fin d → ℝ) →ₘ[μU d U] ℝ)) U volume :=
@@ -167,14 +167,14 @@ theorem eq_zero_of_inner_toL2_eq_zero {U : Set (Fin d → ℝ)} {hU : IsOpen U}
       have hz0 : ∀ᵐ x ∂volume, x ∈ U →
           ((0 : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ) x = 0 :=
         (ae_restrict_iff' hU.measurableSet).mp AEEqFun.coeFn_zero
-      have hai : (fun x => ψ x •
+      have hai : (fun x ↦ ψ x •
           ((0 : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ) x)
           =ᵐ[volume] 0 := by
         filter_upwards [hz0] with x hx
         by_cases hxU : x ∈ U
         · simp [hx hxU]
         · have hψ0 : ψ x = 0 :=
-            image_eq_zero_of_notMem_tsupport fun hmem => hxU (hψ.2.1 hmem)
+            image_eq_zero_of_notMem_tsupport fun hmem ↦ hxU (hψ.2.1 hmem)
           simp [hψ0]
       rw [integral_congr_ae hai]
       simp
@@ -205,7 +205,7 @@ theorem solOpL2_injective {U : Set (Fin d → ℝ)} {hU : IsOpen U}
   have h1 : (inner ℝ (solOp (hU := hU) f) (solOp (hU := hU) f) : ℝ) = 0 := by
     rw [← solOpL2_inner, hf, inner_zero_left]
   have h2 : solOp (hU := hU) f = 0 := inner_self_eq_zero.mp h1
-  refine eq_zero_of_inner_toL2_eq_zero (hU := hU) f fun v => ?_
+  refine eq_zero_of_inner_toL2_eq_zero (hU := hU) f fun v ↦ ?_
   rw [← solOp_inner f v, h2, inner_zero_left]
 
 

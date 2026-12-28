@@ -34,7 +34,7 @@ theorem topRem_le (hχ : IsRadialCutoff χ) (k : ℕ) :
     ∃ C : ℝ, ∀ R0 s : ℝ, 1 ≤ R0 → 0 ≤ s → ∀ W ∈ radialTest, ∀ X : R3,
       ‖topRem P χ R0 s k W X‖ ≤ C * remSum P k W X := by
   rcases k with _ | k
-  · refine ⟨0, fun R0 s _ _ W _ X => ?_⟩
+  · refine ⟨0, fun R0 s _ _ W _ X ↦ ?_⟩
     simp [topRem, principalOp, lapIter]
   obtain ⟨KA, hKA⟩ := Acoef_iteratedFDeriv_le P hχ
   obtain ⟨KZ, hKZ⟩ := Zcoef_iteratedFDeriv_le P hχ
@@ -44,21 +44,21 @@ theorem topRem_le (hχ : IsRadialCutoff χ) (k : ℕ) :
   set SA := ∑ i ∈ Finset.range (N + 1), (N.choose i : ℝ) * |KA i|
   set SZ := ∑ i ∈ Finset.range (N + 1), (N.choose i : ℝ) * |KZ i|
   refine ⟨(3 * (3 ^ (k + 1) * SA) + 3 ^ (k + 1) * SZ +
-    (N : ℝ) * (5 * (12 * |K1| + 6 * |K2|) * 3 ^ k)) * 3 ^ N, fun R0 s hR0 hs W hW X => ?_⟩
+    (N : ℝ) * (5 * (12 * |K1| + 6 * |K2|) * 3 ^ k)) * 3 ^ N, fun R0 s hR0 hs W hW X ↦ ?_⟩
   obtain ⟨hW1, -, hW3⟩ := hW
   have hR0' : (0 : ℝ) < R0 := by linarith
   have hsm := modBg_smooth P hχ hR0' s
   have hSr := radStr_of_isRadialField hW1 hW3
-  have hcont : Continuous (fun X => ‖topRem P χ R0 s (k + 1) W X‖) := by
+  have hcont : Continuous (fun X ↦ ‖topRem P χ R0 s (k + 1) W X‖) := by
     refine continuous_norm.comp ?_
     have h1 := (contDiff_lapIter (k + 1) (hsm.contDiff_opE hW1)).continuous
     have hV := contDiff_lapIter (k + 1) hW1
     have h2 := (hsm.contDiff_opE hV).continuous
-    have h3 : Continuous fun X => commMat P χ R0 s X (lapIter (k + 1) W X) :=
+    have h3 : Continuous fun X ↦ commMat P χ R0 s X (lapIter (k + 1) W X) :=
       (continuous_commMat P hχ R0 s).clm_apply hV.continuous
-    have h4 : Continuous fun X => ((2 * (k + 1) : ℕ) : ℂ) •
+    have h4 : Continuous fun X ↦ ((2 * (k + 1) : ℕ) : ℂ) •
         commMat P χ R0 s X (lapIter (k + 1) W X) :=
-      Continuous.smul (f := fun _ => ((2 * (k + 1) : ℕ) : ℂ)) continuous_const h3
+      Continuous.smul (f := fun _ ↦ ((2 * (k + 1) : ℕ) : ℂ)) continuous_const h3
     exact h1.sub (h2.sub h4)
   have hS0 := remSum_nonneg P (k + 1) W
   -- the bound away from `0`
@@ -69,7 +69,7 @@ theorem topRem_le (hχ : IsRadialCutoff χ) (k : ℕ) :
     set T := 3 ^ N * remSum P (k + 1) W X
     have hT : 0 ≤ T := by have := hS0 X; positivity
     have hmain := norm_lapIter_opE_sub_le (bg := P.modBg χ R0) (s := s)
-      (fun j => hsm.contDiff_Acoef j) hsm.contDiff_Zcoef hW1 k (commMat P χ R0 s X) X
+      (fun j ↦ hsm.contDiff_Acoef j) hsm.contDiff_Zcoef hW1 k (commMat P χ R0 s X) X
     have eT : topRem P χ R0 s (k + 1) W X = lapIter (k + 1) (opE (P.modBg χ R0) s W) X -
         (opE (P.modBg χ R0) s (lapIter (k + 1) W) X -
           ((2 * (k + 1) : ℕ) : ℂ) • commMat P χ R0 s X (lapIter (k + 1) W X)) := rfl
@@ -80,7 +80,7 @@ theorem topRem_le (hχ : IsRadialCutoff χ) (k : ℕ) :
         (if 2 ≤ i then ‖iteratedFDeriv ℝ i (Acoef (P.modBg χ R0) s j) X‖ else 0) *
           ‖iteratedFDeriv ℝ (N - i) (pd j W) X‖ ≤ SA * T := by
       intro j
-      refine leib_sum_le fun i hi => ?_
+      refine leib_sum_le fun i hi ↦ ?_
       have hiN : i ≤ N := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
       split_ifs with h2
       · have hp := norm_iteratedFDeriv_pd_le hW1 j (N - i) X
@@ -105,7 +105,7 @@ theorem topRem_le (hχ : IsRadialCutoff χ) (k : ℕ) :
     have hZs : ∑ i ∈ Finset.range (N + 1), (N.choose i : ℝ) *
         (if 1 ≤ i then ‖iteratedFDeriv ℝ i (Zcoef (P.modBg χ R0) s) X‖ else 0) *
           ‖iteratedFDeriv ℝ (N - i) W X‖ ≤ SZ * T := by
-      refine leib_sum_le fun i hi => ?_
+      refine leib_sum_le fun i hi ↦ ?_
       have hiN : i ≤ N := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
       split_ifs with h1
       · have ha := hKZ R0 s hR0 hs X i h1
@@ -163,9 +163,9 @@ theorem topRem_le (hχ : IsRadialCutoff χ) (k : ℕ) :
       have : ∀ j : Fin 3, 3 ^ (k + 1) * ∑ i ∈ Finset.range (N + 1),
           (N.choose i : ℝ) * (if 2 ≤ i then ‖iteratedFDeriv ℝ i (Acoef (P.modBg χ R0) s j) X‖
             else 0) * ‖iteratedFDeriv ℝ (N - i) (pd j W) X‖ ≤
-            3 ^ (k + 1) * (SA * T) := fun j =>
+            3 ^ (k + 1) * (SA * T) := fun j ↦
         mul_le_mul_of_nonneg_left (hAj j) h3pow
-      refine (Finset.sum_le_sum fun j _ => this j).trans (le_of_eq ?_)
+      refine (Finset.sum_le_sum fun j _ ↦ this j).trans (le_of_eq ?_)
       simp
     have hZ' : 3 ^ (k + 1) * ∑ i ∈ Finset.range (N + 1), (N.choose i : ℝ) *
         (if 1 ≤ i then ‖iteratedFDeriv ℝ i (Zcoef (P.modBg χ R0) s) X‖ else 0) *
@@ -185,7 +185,7 @@ theorem topRem_le (hχ : IsRadialCutoff χ) (k : ℕ) :
   have hsub : ({0}ᶜ : Set R3) ⊆ {X : R3 | ‖topRem P χ R0 s (k + 1) W X‖ ≤
       (3 * (3 ^ (k + 1) * SA) + 3 ^ (k + 1) * SZ +
         (N : ℝ) * (5 * (12 * |K1| + 6 * |K2|) * 3 ^ k)) * 3 ^ N * remSum P (k + 1) W X} :=
-    fun X hX => key X hX
+    fun X hX ↦ key X hX
   have := hcl.closure_subset_iff.2 hsub
   rw [(dense_compl_singleton (0 : R3)).closure_eq] at this
   exact this (mem_univ X)
@@ -278,48 +278,48 @@ theorem remainder_absorb (w : Phi1Weight P χ) (η : ℝ) {k : ℕ} (hk : 1 ≤ 
     rw [h1, div_le_iff₀ (by positivity)]
     nlinarith [mul_nonneg (mul_nonneg hA hNν.le) hD.le]
   have hB2 : ∀ i : ℕ, ∃ Ci : ℝ, i < N → ∀ f : R3 → St5, IsTestField f →
-      Iw 1 (η - P.r) i f ≤ ν * Iw 1 (η - P.r) N f + Ci * Iw 1 (η - P.r) 0 f := fun i => by
+      Iw 1 (η - P.r) i f ≤ ν * Iw 1 (η - P.r) N f + Ci * Iw 1 (η - P.r) 0 f := fun i ↦ by
     by_cases hi : i < N
     · obtain ⟨Ci, h⟩ := interp_B2 one_pos le_rfl (η - P.r) hi hν
-      exact ⟨Ci, fun _ => h⟩
-    · exact ⟨0, fun h => absurd h hi⟩
+      exact ⟨Ci, fun _ ↦ h⟩
+    · exact ⟨0, fun h ↦ absurd h hi⟩
   choose Ci hCi using hB2
   obtain ⟨C3, hC3⟩ := interp_B3 one_pos le_rfl (η - P.r) k one_pos
-  refine ⟨A * (N * ν * |C3| + ∑ i ∈ Finset.range N, |Ci i|), fun W hW => ?_⟩
+  refine ⟨A * (N * ν * |C3| + ∑ i ∈ Finset.range N, |Ci i|), fun W hW ↦ ?_⟩
   have hc1 := hW.1
   have hcW := hc1.continuous
   set V := lapIter k W
   have hcV : Continuous V := (contDiff_lapIter k hc1).continuous
   set KS := tsupport W ∪ tsupport V
   have hKS : IsCompact KS := hW.2.isCompact.union (hasCompactSupport_lapIter k hW.2)
-  have hW0 : ∀ X, X ∉ KS → W X = 0 := fun X hX =>
-    image_eq_zero_of_notMem_tsupport fun h => hX (Or.inl h)
-  have hV0 : ∀ X, X ∉ KS → V X = 0 := fun X hX =>
-    image_eq_zero_of_notMem_tsupport fun h => hX (Or.inr h)
-  have hg0 : ∀ X, X ∉ KS → ∀ j, gradSq j W X = 0 := fun X hX j =>
-    gradSq_eq_zero (fun h => hX (Or.inl h)) j
+  have hW0 : ∀ X, X ∉ KS → W X = 0 := fun X hX ↦
+    image_eq_zero_of_notMem_tsupport fun h ↦ hX (Or.inl h)
+  have hV0 : ∀ X, X ∉ KS → V X = 0 := fun X hX ↦
+    image_eq_zero_of_notMem_tsupport fun h ↦ hX (Or.inr h)
+  have hg0 : ∀ X, X ∉ KS → ∀ j, gradSq j W X = 0 := fun X hX j ↦
+    gradSq_eq_zero (fun h ↦ hX (Or.inl h)) j
   have hφc : Continuous w.field := w.contDiff_field'.continuous
   set I0 := ∫ X, bracket X ^ (η - P.r) * ‖W X‖ ^ 2
   have hI0 : Iw 1 (η - P.r) 0 W = I0 := by
     simp only [Iw, gradSq_zero, I0, CharP.cast_eq_zero, mul_zero, zero_mul, zero_add]
   set S := ∫ X, w.field X ^ (2 * N) * bracket X ^ (η - P.r) * ‖V X‖ ^ 2
-  have hS0 : 0 ≤ S := integral_nonneg fun X => mul_nonneg (mul_nonneg
+  have hS0 : 0 ≤ S := integral_nonneg fun X ↦ mul_nonneg (mul_nonneg
     (pow_nonneg (w.field_pos X).le _) (Real.rpow_pos_of_pos (bracket_pos X) _).le) (sq_nonneg _)
   have hI00 : 0 ≤ I0 :=
-    integral_nonneg fun X => mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le (sq_nonneg _)
+    integral_nonneg fun X ↦ mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le (sq_nonneg _)
   -- integrability
-  have iL : Integrable fun X => w.field X ^ (2 * N) * bracket X ^ η *
+  have iL : Integrable fun X ↦ w.field X ^ (2 * N) * bracket X ^ η *
       (C * remSum P k W X * ‖V X‖) :=
     integrable_of_vanish (((hφc.pow _).mul (continuous_bracket_rpow _)).mul
       ((continuous_const.mul (continuous_remSum P k hc1)).mul hcV.norm)) hKS
-      fun X hX => by simp [hV0 X hX]
-  have iS : Integrable fun X => w.field X ^ (2 * N) * bracket X ^ (η - P.r) * ‖V X‖ ^ 2 :=
+      fun X hX ↦ by simp [hV0 X hX]
+  have iS : Integrable fun X ↦ w.field X ^ (2 * N) * bracket X ^ (η - P.r) * ‖V X‖ ^ 2 :=
     integrable_of_vanish (((hφc.pow _).mul (continuous_bracket_rpow _)).mul (hcV.norm.pow 2)) hKS
-      fun X hX => by simp [hV0 X hX]
+      fun X hX ↦ by simp [hV0 X hX]
   have iG : ∀ i ∈ Finset.range N,
-      Integrable fun X => bracket X ^ (2 * (i : ℝ) * 1 + (η - P.r)) * gradSq i W X :=
-    fun i _ => integrable_of_vanish ((continuous_bracket_rpow _).mul
-      (continuous_gradSq i (hc1.of_le (by exact_mod_cast le_top)))) hKS fun X hX => by
+      Integrable fun X ↦ bracket X ^ (2 * (i : ℝ) * 1 + (η - P.r)) * gradSq i W X :=
+    fun i _ ↦ integrable_of_vanish ((continuous_bracket_rpow _).mul
+      (continuous_gradSq i (hc1.of_le (by exact_mod_cast le_top)))) hKS fun X hX ↦ by
         simp [hg0 X hX]
   -- pointwise
   have hpt : ∀ X, w.field X ^ (2 * N) * bracket X ^ η * (C * remSum P k W X * ‖V X‖) ≤
@@ -331,13 +331,13 @@ theorem remainder_absorb (w : Phi1Weight P χ) (η : ℝ) {k : ℕ} (hk : 1 ≤ 
           (C * (bracket X ^ (-(2 * k : ℝ) + i - P.r) * √(gradSq i W X)) * ‖V X‖) := by
       simp only [remSum, Finset.mul_sum, Finset.sum_mul]; rfl
     rw [h1]
-    have h2 := Finset.sum_le_sum fun i (_ : i ∈ Finset.range N) =>
+    have h2 := Finset.sum_le_sum fun i (_ : i ∈ Finset.range N) ↦
       remainder_pt P (one_le_bracket X) (w.field_pos X).le (hφ X).2 hε (gradSq_nonneg i W X) i k
         (C := C) (V := ‖V X‖) (η := η)
     refine h2.trans (le_of_eq ?_)
     have hNε : (N : ℝ) * ε = 1 / 4 := by
       simp only [N, ε]; push_cast; field_simp; norm_num
-    have hNε' : ∀ x : ℝ, (N : ℝ) * (ε * x) = 1 / 4 * x := fun x => by rw [← mul_assoc, hNε]
+    have hNε' : ∀ x : ℝ, (N : ℝ) * (ε * x) = 1 / 4 * x := fun x ↦ by rw [← mul_assoc, hNε]
     rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
       Finset.mul_sum, hNε']
   -- integrate
@@ -354,7 +354,7 @@ theorem remainder_absorb (w : Phi1Weight P χ) (η : ℝ) {k : ℕ} (hk : 1 ≤ 
   -- Lemma B.2 and B.3
   have hsum : ∑ i ∈ Finset.range N, ∫ X, bracket X ^ (2 * (i : ℝ) * 1 + (η - P.r)) * gradSq i W X ≤
       N * ν * Iw 1 (η - P.r) N W + (∑ i ∈ Finset.range N, |Ci i|) * I0 := by
-    have h := Finset.sum_le_sum fun i (hi : i ∈ Finset.range N) =>
+    have h := Finset.sum_le_sum fun i (hi : i ∈ Finset.range N) ↦
       ((hCi i (Finset.mem_range.1 hi) W hW).trans (add_le_add le_rfl
         (mul_le_mul_of_nonneg_right (le_abs_self (Ci i)) (Iw_nonneg _ _ _ _))))
     rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
@@ -367,7 +367,7 @@ theorem remainder_absorb (w : Phi1Weight P χ) (η : ℝ) {k : ℕ} (hk : 1 ≤ 
   have hJ : ∫ X, bracket X ^ (2 * ((2 * k : ℕ) : ℝ) * 1 + (η - P.r)) * ‖V X‖ ^ 2 ≤ D * S := by
     rw [← integral_const_mul]
     refine integral_mono (integrable_of_vanish ((continuous_bracket_rpow _).mul (hcV.norm.pow 2))
-      hKS fun X hX => by simp [hV0 X hX]) (iS.const_mul _) fun X => ?_
+      hKS fun X hX ↦ by simp [hV0 X hX]) (iS.const_mul _) fun X ↦ ?_
     have hj := bracket_pos X
     have hcj : c ^ (2 * N) * bracket X ^ (2 * N) ≤ w.field X ^ (2 * N) := by
       rw [← mul_pow]; exact pow_le_pow_left₀ (by positivity) (hφ X).1 _
@@ -393,7 +393,7 @@ theorem remainder_absorb (w : Phi1Weight P χ) (η : ℝ) {k : ℕ} (hk : 1 ≤ 
   -- combine
   change ∫ X, w.field X ^ (2 * N) * bracket X ^ η * (C * remSum P k W X * ‖V X‖) ≤ 1 / 2 * S +
     A * (N * ν * |C3| + ∑ i ∈ Finset.range N, |Ci i|) * I0
-  have hsumC : 0 ≤ ∑ i ∈ Finset.range N, |Ci i| := Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hsumC : 0 ≤ ∑ i ∈ Finset.range N, |Ci i| := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
   have e1 : A * (N * ν * Iw 1 (η - P.r) N W) ≤ A * (N * ν * (2 * (D * S) + |C3| * I0)) :=
     mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hIN (by positivity)) hA
   have e2 : A * (N * ν * (2 * (D * S))) ≤ 1 / 4 * S := by
@@ -406,7 +406,7 @@ theorem norm_wInner_le (a b : St5) : ‖wInner a b‖ ≤ 3 / 2 * (‖a‖ * ‖
   unfold wInner
   refine (norm_sum_le _ _).trans ?_
   have h1 : ∀ c ∈ Finset.univ, ‖(wt c : ℂ) * (conj (a c) * b c)‖ ≤ 3 / 2 * (‖a c‖ * ‖b c‖) :=
-    fun c _ => by
+    fun c _ ↦ by
       rw [norm_mul, norm_mul, RCLike.norm_conj, Complex.norm_real, Real.norm_eq_abs,
         abs_of_pos (wt_pos c)]
       exact mul_le_mul_of_nonneg_right (by unfold wt; split_ifs <;> norm_num)
@@ -430,7 +430,7 @@ theorem coercivity_top {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Phi1Weig
             C * ∫ X, bracket X ^ (η - P.r) * ‖W X‖ ^ 2 := by
   obtain ⟨a1, ha1, hP1⟩ := top_principal_le P hχ w hr
   have hμ := w.μ1_pos
-  refine ⟨max 6 ⌈(2 * a1 + 1) / (2 * w.μ1)⌉₊, le_max_left _ _, fun η hη k hk => ?_⟩
+  refine ⟨max 6 ⌈(2 * a1 + 1) / (2 * w.μ1)⌉₊, le_max_left _ _, fun η hη k hk ↦ ?_⟩
   have hk1 : 1 ≤ k := by have := le_max_left 6 ⌈(2 * a1 + 1) / (2 * w.μ1)⌉₊; omega
   have hkμ : 2 * a1 + 1 ≤ 2 * k * w.μ1 := by
     have h1 : (2 * a1 + 1) / (2 * w.μ1) ≤ k :=
@@ -439,14 +439,14 @@ theorem coercivity_top {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Phi1Weig
     linarith
   obtain ⟨C2, hC2⟩ := topRem_le P hχ k
   obtain ⟨C', hC'⟩ := remainder_absorb P w η hk1 (3 / 2 * |C2|)
-  refine ⟨C', fun R0 s hR01 hR0 hs W hW => ?_⟩
+  refine ⟨C', fun R0 s hR01 hR0 hs W hW ↦ ?_⟩
   have hR0' : (0 : ℝ) < R0 := by linarith
   have hcs := coeffSmooth_modBg P hχ hR0' s
   set V := lapIter k W
   have hV : IsTestField V := ⟨contDiff_lapIter k hW.1, hasCompactSupport_lapIter k hW.2.1⟩
-  set om : R3 → ℝ := fun X => w.field X ^ (2 * (2 * k)) * bracket X ^ η
+  set om : R3 → ℝ := fun X ↦ w.field X ^ (2 * (2 * k)) * bracket X ^ η
   have homc : Continuous om := (w.contDiff_field'.continuous.pow _).mul (continuous_bracket_rpow _)
-  have hom0 : ∀ X, 0 ≤ om X := fun X => mul_nonneg (pow_nonneg (w.field_pos X).le _)
+  have hom0 : ∀ X, 0 ≤ om X := fun X ↦ mul_nonneg (pow_nonneg (w.field_pos X).le _)
     (Real.rpow_pos_of_pos (bracket_pos X) _).le
   have htop : ∀ U : R3 → St5, topInner w.field η (2 * k) U W =
       ∫ X, ((om X : ℝ) : ℂ) * wInner (lapIter k U X) (V X) := by
@@ -463,7 +463,7 @@ theorem coercivity_top {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Phi1Weig
   have hcR : Continuous (topRem P χ R0 s k W) :=
     (contDiff_lapIter k hcL).continuous.sub hcP
   have hsplit : ∀ X, lapIter k (LEs P χ R0 s W) X =
-      principalOp P χ R0 s k V X + topRem P χ R0 s k W X := fun X => by
+      principalOp P χ R0 s k V X + topRem P χ R0 s k W X := fun X ↦ by
     simp [topRem, V]
   simp only [hsplit, wInner_add_left, mul_add]
   rw [integral_add (integrable_wInner homc hcP hV.1.continuous hV.2)
@@ -474,11 +474,11 @@ theorem coercivity_top {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Phi1Weig
         (3 / 2 * |C2| * remSum P k W X * ‖lapIter k W X‖) := by
     refine (RCLike.re_le_norm _).trans ((norm_integral_le_integral_norm _).trans ?_)
     have hKS : IsCompact (tsupport W ∪ tsupport V) := hW.2.1.isCompact.union hV.2
-    refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun X => norm_nonneg _)
+    refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun X ↦ norm_nonneg _)
       (integrable_of_vanish (homc.mul ((continuous_const.mul
-        (continuous_remSum P k hW.1)).mul hV.1.continuous.norm)) hKS fun X hX => ?_)
-      (Filter.Eventually.of_forall fun X => ?_)
-    · have : lapIter k W X = 0 := image_eq_zero_of_notMem_tsupport fun h => hX (Or.inr h)
+        (continuous_remSum P k hW.1)).mul hV.1.continuous.norm)) hKS fun X hX ↦ ?_)
+      (Filter.Eventually.of_forall fun X ↦ ?_)
+    · have : lapIter k W X = 0 := image_eq_zero_of_notMem_tsupport fun h ↦ hX (Or.inr h)
       simp [this]
     · dsimp only
       rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hom0 X)]
@@ -495,28 +495,28 @@ theorem coercivity_top {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Phi1Weig
     (by linarith [P.one_lt_r])
   have hρ0 : 0 ≤ ρ := (Real.rpow_pos_of_pos (Rs_pos hR0' _ _) _).le
   have hKS : IsCompact (tsupport V) := hV.2
-  have hV0 : ∀ X, X ∉ tsupport V → V X = 0 := fun X hX => image_eq_zero_of_notMem_tsupport hX
-  have iP : Integrable fun X => (-2 * lamEta P η - 2 * k * w.μ1 / bracket X +
+  have hV0 : ∀ X, X ∉ tsupport V → V X = 0 := fun X hX ↦ image_eq_zero_of_notMem_tsupport hX
+  have iP : Integrable fun X ↦ (-2 * lamEta P η - 2 * k * w.μ1 / bracket X +
       a1 * (bracket X ^ (-P.r) + ρ * bracket X ^ (-1 : ℝ))) * om X * wNormSq (V X) :=
     integrable_of_vanish ((((continuous_const.sub (continuous_const.div (continuous_bracket_rpow 1
-      |>.congr fun X => Real.rpow_one _) fun X => (bracket_pos X).ne')).add (continuous_const.mul
+      |>.congr fun X ↦ Real.rpow_one _) fun X ↦ (bracket_pos X).ne')).add (continuous_const.mul
       ((continuous_bracket_rpow _).add (continuous_const.mul (continuous_bracket_rpow _))))).mul
-      homc).mul (LinearStability.continuous_wNormSq' hV.1.continuous)) hKS fun X hX => by
+      homc).mul (LinearStability.continuous_wNormSq' hV.1.continuous)) hKS fun X hX ↦ by
         simp [hV0 X hX, wNormSq]
-  have iS : Integrable fun X => w.field X ^ (2 * (2 * k)) * bracket X ^ (η - P.r) * ‖V X‖ ^ 2 :=
+  have iS : Integrable fun X ↦ w.field X ^ (2 * (2 * k)) * bracket X ^ (η - P.r) * ‖V X‖ ^ 2 :=
     integrable_of_vanish (((w.contDiff_field'.continuous.pow _).mul
-      (continuous_bracket_rpow _)).mul (hV.1.continuous.norm.pow 2)) hKS fun X hX => by
+      (continuous_bracket_rpow _)).mul (hV.1.continuous.norm.pow 2)) hKS fun X hX ↦ by
         simp [hV0 X hX]
-  have iT : Integrable fun X => om X * wNormSq (V X) :=
+  have iT : Integrable fun X ↦ om X * wNormSq (V X) :=
     integrable_of_vanish (homc.mul (LinearStability.continuous_wNormSq' hV.1.continuous)) hKS fun X
-        hX => by
+        hX ↦ by
       simp [hV0 X hX, wNormSq]
   have hcomb : (∫ X, (-2 * lamEta P η - 2 * k * w.μ1 / bracket X +
       a1 * (bracket X ^ (-P.r) + ρ * bracket X ^ (-1 : ℝ))) * om X * wNormSq (V X)) +
       1 / 2 * ∫ X, w.field X ^ (2 * (2 * k)) * bracket X ^ (η - P.r) * ‖V X‖ ^ 2 ≤
       -(2 * lamEta P η) * ∫ X, om X * wNormSq (V X) := by
     rw [← integral_const_mul, ← integral_add iP (iS.const_mul _), ← integral_const_mul]
-    refine integral_mono (iP.add (iS.const_mul _)) (iT.const_mul _) fun X => ?_
+    refine integral_mono (iP.add (iS.const_mul _)) (iT.const_mul _) fun X ↦ ?_
     have hj := bracket_pos X
     have hj1 := one_le_bracket X
     have hwN := wNormSq_nonneg (V X)
@@ -576,12 +576,12 @@ theorem coercivity_strong {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Phi1W
             -(5 / 4) * lamEta P η * xNormSq w.field η ϖ (2 * k) W +
               ϖ * Cη * ∫ X in Metric.closedBall 0 Rη, ‖W X‖ ^ 2 := by
   obtain ⟨k0, hk0, htop⟩ := coercivity_top P hχ w hr
-  refine ⟨k0, hk0, fun η hη => ?_⟩
+  refine ⟨k0, hk0, fun η hη ↦ ?_⟩
   obtain ⟨Rη, Cη', hRη, hloc⟩ := coercivity_l2_local P hχ hr η hη
   have hlam := lamEta_pos P hη.2
-  refine ⟨Rη, |Cη'| + 1, hRη, by positivity, fun k hk => ?_⟩
+  refine ⟨Rη, |Cη'| + 1, hRη, by positivity, fun k hk ↦ ?_⟩
   obtain ⟨C, hC⟩ := htop η ⟨hη.1, hη.2.le⟩ k hk
-  refine ⟨4 * (|C| + 1) / lamEta P η, by positivity, fun ϖ hϖ R0 s hR01 hR0 hs W hW => ?_⟩
+  refine ⟨4 * (|C| + 1) / lamEta P η, by positivity, fun ϖ hϖ R0 s hR01 hR0 hs W hW ↦ ?_⟩
   have hk1 : 1 ≤ k := by omega
   have hϖ0 : 0 < ϖ := lt_of_lt_of_le (by positivity) hϖ
   have hT := hC R0 s hR01 hR0 hs W hW
@@ -589,7 +589,7 @@ theorem coercivity_strong {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Phi1W
   rw [re_xInner_two_mul _ _ _ hk1, xNormSq, re_xInner_two_mul _ _ _ hk1]
   have hT0 := re_topInner_self_nonneg w.field η (2 * k) W
   have hB0 : 0 ≤ ∫ X in Metric.closedBall 0 Rη, ‖W X‖ ^ 2 :=
-    integral_nonneg fun X => sq_nonneg _
+    integral_nonneg fun X ↦ sq_nonneg _
   have hI := integral_bracket_sub_le P η (W := W) ⟨hW.1, hW.2.1⟩
   have hI0 := integral_bracket_sub_nonneg (η - P.r) W
   have hL0 : 0 ≤ RCLike.re (l2Inner η W W) := hI0.trans hI
@@ -617,11 +617,11 @@ theorem coercivity {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Phi1Weight P
             -lamEta P η * xNormSq w.field η ϖ (2 * k) W +
               Cb * ∫ X in Metric.closedBall 0 Rη, ‖W X‖ ^ 2 := by
   obtain ⟨k0, hk0, h⟩ := coercivity_strong P hχ w hr
-  refine ⟨k0, hk0, fun η hη => ?_⟩
+  refine ⟨k0, hk0, fun η hη ↦ ?_⟩
   obtain ⟨Rη, Cη, hRη, hCη, h2⟩ := h η hη
-  refine ⟨Rη, hRη, fun k hk => ?_⟩
+  refine ⟨Rη, hRη, fun k hk ↦ ?_⟩
   obtain ⟨ϖ1, hϖ1, h3⟩ := h2 k hk
-  refine ⟨ϖ1, ϖ1 * Cη, hϖ1, by positivity, fun R0 s hR01 hR0 hs W hW => ?_⟩
+  refine ⟨ϖ1, ϖ1 * Cη, hϖ1, by positivity, fun R0 s hR01 hR0 hs W hW ↦ ?_⟩
   have := h3 ϖ1 le_rfl R0 s hR01 hR0 hs W hW
   have hN : 0 ≤ xNormSq w.field η ϖ1 (2 * k) W := (xInner_self_eq (w.par η ϖ1 hϖ1) (2 * k) W).2
   have hlam := lamEta_pos P hη.2
@@ -641,10 +641,10 @@ theorem coercivity_critical {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Phi
             Rs R0 P.cx s ^ (-P.r + 1) * bracket X ^ (etaBar P - 1)) * ‖W X‖ ^ 2 := by
   obtain ⟨k0, hk0, htop⟩ := coercivity_top P hχ w hr
   obtain ⟨C', hC'⟩ := coercivity_l2 P hχ hr
-  refine ⟨k0, hk0, fun k hk => ?_⟩
+  refine ⟨k0, hk0, fun k hk ↦ ?_⟩
   obtain ⟨C, hC⟩ := htop (etaBar P) ⟨neg_six_le_etaBar P, le_rfl⟩ k hk
   refine ⟨1, |C| + 3 / 2 * |C'| + 1, one_pos, by positivity,
-    fun R0 s hR01 hR0 hs W hW => ?_⟩
+    fun R0 s hR01 hR0 hs W hW ↦ ?_⟩
   have hk1 : 1 ≤ k := by omega
   have hR0' : (0 : ℝ) < R0 := by linarith
   set η := etaBar P
@@ -657,18 +657,18 @@ theorem coercivity_critical {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Phi
   have hm : 3 * P.cv + P.cx / 2 * (η + 3) = 0 := by
     have := lamEta_etaBar P; simp only [lamEta] at this; linarith
   rw [hm] at hL
-  set F : R3 → ℝ := fun X => (bracket X ^ (η - P.r) + ρ * bracket X ^ (η - 1)) * ‖W X‖ ^ 2
-  have hF0 : ∀ X, 0 ≤ F X := fun X => mul_nonneg (add_nonneg
+  set F : R3 → ℝ := fun X ↦ (bracket X ^ (η - P.r) + ρ * bracket X ^ (η - 1)) * ‖W X‖ ^ 2
+  have hF0 : ∀ X, 0 ≤ F X := fun X ↦ mul_nonneg (add_nonneg
     (Real.rpow_pos_of_pos (bracket_pos X) _).le
     (mul_nonneg hρ (Real.rpow_pos_of_pos (bracket_pos X) _).le)) (sq_nonneg _)
   have hFi : Integrable F := integrable_of_test (((continuous_bracket_rpow _).add
     (continuous_const.mul (continuous_bracket_rpow _))).mul (hc.norm.pow 2)) hW.2.1
-      fun X h0 => by simp [F, h0]
+      fun X h0 ↦ by simp [F, h0]
   have hI0 : 0 ≤ ∫ X, F X := integral_nonneg hF0
   -- the top-order term
   have h1 : ∫ X, bracket X ^ (η - P.r) * ‖W X‖ ^ 2 ≤ ∫ X, F X := by
     refine integral_mono (integrable_of_test ((continuous_bracket_rpow _).mul (hc.norm.pow 2))
-      hW.2.1 fun X h0 => by simp [h0]) hFi fun X => ?_
+      hW.2.1 fun X h0 ↦ by simp [h0]) hFi fun X ↦ ?_
     have := mul_nonneg (mul_nonneg hρ (Real.rpow_pos_of_pos (bracket_pos X) (η - 1)).le)
       (sq_nonneg ‖W X‖)
     simp only [F]; nlinarith
@@ -678,7 +678,7 @@ theorem coercivity_critical {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Phi
     refine integral_mono (integrable_of_test (((continuous_const.add (continuous_const.mul
       ((continuous_bracket_rpow _).add (continuous_const.mul (continuous_bracket_rpow _))))).mul
       (continuous_bracket_rpow _)).mul (LinearStability.continuous_wNormSq' hc)) hW.2.1
-      fun X h0 => by simp [h0, wNormSq]) (hFi.const_mul _) fun X => ?_
+      fun X h0 ↦ by simp [h0, wNormSq]) (hFi.const_mul _) fun X ↦ ?_
     have hj := bracket_pos X
     have e1 : bracket X ^ (-P.r) * bracket X ^ η = bracket X ^ (η - P.r) := by
       rw [← Real.rpow_add hj]; ring_nf
@@ -712,10 +712,10 @@ theorem LEs_eq_LE {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {R0 s : ℝ} (hR0 
   funext X
   by_cases hX : X ∈ tsupport W
   · have hXb : ‖X‖ < Rs R0 P.cx s := by simpa using hW hX
-    have hx := P.modSound_eventuallyEq (fun Y hY => hχ.eq_one Y hY.le) hR0 hXb
+    have hx := P.modSound_eventuallyEq (fun Y hY ↦ hχ.eq_one Y hY.le) hR0 hXb
     have hEC := EC_eq_zero_of_lt P hχ hR0 s hXb
     have hEU := EU_eq_zero_of_lt P hχ hR0 s hXb
-    have hA : ∀ k, Acoef (P.modBg χ R0) s k X = Acoef (limBg P) 0 k X := fun k => by
+    have hA : ∀ k, Acoef (P.modBg χ R0) s k X = Acoef (limBg P) 0 k X := fun k ↦ by
       simp only [Acoef]
       congr 2
       exact hx.self_of_nhds
@@ -739,11 +739,11 @@ theorem coercivity_LE {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Phi1Weigh
           -lamEta P η * xNormSq w.field η ϖ (2 * k) W +
             Cb * ∫ X in Metric.closedBall 0 Rη, ‖W X‖ ^ 2 := by
   obtain ⟨k0, hk0, h⟩ := coercivity P hχ w hr
-  refine ⟨k0, hk0, fun η hη => ?_⟩
+  refine ⟨k0, hk0, fun η hη ↦ ?_⟩
   obtain ⟨Rη, hRη, h2⟩ := h η hη
-  refine ⟨Rη, hRη, fun k hk => ?_⟩
+  refine ⟨Rη, hRη, fun k hk ↦ ?_⟩
   obtain ⟨ϖ, Cb, hϖ, hCb, h3⟩ := h2 k hk
-  refine ⟨ϖ, Cb, hϖ, hCb, fun W hW => ?_⟩
+  refine ⟨ϖ, Cb, hϖ, hCb, fun W hW ↦ ?_⟩
   obtain ⟨ρ, hρ⟩ := hW.2.1.isCompact.isBounded.subset_ball (0 : R3)
   set R0 := max w.R01 1
   have hR0 : 1 ≤ R0 := le_max_right _ _

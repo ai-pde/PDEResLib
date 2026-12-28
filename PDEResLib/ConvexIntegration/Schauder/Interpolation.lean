@@ -25,9 +25,9 @@ variable {d : ℕ}
 /-- Derivative of `φ` along the coordinate line `s ↦ x + s eᵢ`. -/
 theorem hasDerivAt_comp_line {φ : (Fin d → ℝ) → ℝ} (hφ : Differentiable ℝ φ) (x : Fin d → ℝ)
     (i : Fin d) (t : ℝ) :
-    HasDerivAt (fun s : ℝ => φ (x + s • (Pi.single i (1 : ℝ) : Fin d → ℝ)))
+    HasDerivAt (fun s : ℝ ↦ φ (x + s • (Pi.single i (1 : ℝ) : Fin d → ℝ)))
       (pd i φ (x + t • (Pi.single i (1 : ℝ) : Fin d → ℝ))) t := by
-  have h1 : HasDerivAt (fun s : ℝ => x + s • (Pi.single i (1 : ℝ) : Fin d → ℝ))
+  have h1 : HasDerivAt (fun s : ℝ ↦ x + s • (Pi.single i (1 : ℝ) : Fin d → ℝ))
       (Pi.single i (1 : ℝ) : Fin d → ℝ) t := by
     simpa using ((hasDerivAt_id t).smul_const (Pi.single i (1 : ℝ) : Fin d → ℝ)).const_add x
   exact (hφ _).hasFDerivAt.comp_hasDerivAt t h1
@@ -44,17 +44,17 @@ theorem abs_pd_le_of_line {u : (Fin d → ℝ) → ℝ} (hu : ContDiff ℝ 2 u) 
   have hψ : ∀ t, |pd i u (x + t • e) - pd i u x| ≤ B * |t| := by
     intro t
     have := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
-      (f := fun s => pd i u (x + s • e)) (f' := fun s => pd i (pd i u) (x + s • e))
+      (f := fun s ↦ pd i u (x + s • e)) (f' := fun s ↦ pd i (pd i u) (x + s • e))
       (s := univ) (C := B)
-      (fun s _ => (hasDerivAt_comp_line hpd x i s).hasDerivWithinAt)
-      (fun s _ => by rw [Real.norm_eq_abs]; exact hB _) convex_univ (mem_univ 0) (mem_univ t)
+      (fun s _ ↦ (hasDerivAt_comp_line hpd x i s).hasDerivWithinAt)
+      (fun s _ ↦ by rw [Real.norm_eq_abs]; exact hB _) convex_univ (mem_univ 0) (mem_univ t)
     simpa [Real.norm_eq_abs] using this
   have hh := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
-      (f := fun s => u (x + s • e) - s * pd i u x)
-      (f' := fun s => pd i u (x + s • e) - pd i u x) (s := Icc 0 r) (C := B * r)
-      (fun s _ => ((hasDerivAt_comp_line hud x i s).sub
+      (f := fun s ↦ u (x + s • e) - s * pd i u x)
+      (f' := fun s ↦ pd i u (x + s • e) - pd i u x) (s := Icc 0 r) (C := B * r)
+      (fun s _ ↦ ((hasDerivAt_comp_line hud x i s).sub
         (by simpa using (hasDerivAt_id s).mul_const (pd i u x))).hasDerivWithinAt)
-      (fun s hs => by
+      (fun s hs ↦ by
         rw [Real.norm_eq_abs]
         refine (hψ s).trans ?_
         rw [abs_of_nonneg hs.1]
@@ -80,12 +80,12 @@ theorem abs_pd_le_of_line {u : (Fin d → ℝ) → ℝ} (hu : ContDiff ℝ 2 u) 
 theorem norm_fderiv_le_sum_abs_pd (φ : (Fin d → ℝ) → ℝ) (x : Fin d → ℝ) :
     ‖fderiv ℝ φ x‖ ≤ ∑ i, |pd i φ x| := by
   refine ContinuousLinearMap.opNorm_le_bound _
-    (Finset.sum_nonneg fun i _ => abs_nonneg _) fun v => ?_
+    (Finset.sum_nonneg fun i _ ↦ abs_nonneg _) fun v ↦ ?_
   have hv : v = ∑ i, v i • (Pi.single i (1 : ℝ) : Fin d → ℝ) := by
     ext j; simp [Pi.single_apply]
   conv_lhs => rw [hv]
   rw [map_sum, Finset.sum_mul]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
   rw [map_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, ← pd_apply, mul_comm]
   gcongr
   rw [← Real.norm_eq_abs]
@@ -95,8 +95,8 @@ theorem norm_fderiv_le_sum_abs_pd (φ : (Fin d → ℝ) → ℝ) (x : Fin d → 
 φ` is bounded above by `∑ i, supNorm (pd i φ)`. -/
 theorem supNorm_fderiv_le_sum {φ : (Fin d → ℝ) → ℝ} (hφ : ContDiff ℝ 1 φ) (hp : IsPeriodic φ) :
     supNorm (fderiv ℝ φ) ≤ ∑ i, supNorm (pd i φ) := by
-  refine supNorm_le (Finset.sum_nonneg fun i _ => supNorm_nonneg _) fun x => ?_
-  refine (norm_fderiv_le_sum_abs_pd φ x).trans (Finset.sum_le_sum fun i _ => ?_)
+  refine supNorm_le (Finset.sum_nonneg fun i _ ↦ supNorm_nonneg _) fun x ↦ ?_
+  refine (norm_fderiv_le_sum_abs_pd φ x).trans (Finset.sum_le_sum fun i _ ↦ ?_)
   rw [← Real.norm_eq_abs]
   exact (hp.pd i).norm_le_supNorm (continuous_pd hφ le_rfl i) x
 
@@ -148,10 +148,10 @@ theorem sum_supNorm_pd_pd_le {α : ℝ≥0} {u : (Fin (n + 1) → ℝ) → ℝ} 
     (hp : IsPeriodic u) (hA : ∑ k, ∑ l, eHolderNorm α (pd k (pd l u)) ≠ ⊤) (i : Fin (n + 1)) :
     ∑ k, supNorm (pd k (pd i u)) ≤ (∑ k, ∑ l, eHolderNorm α (pd k (pd l u))).toReal := by
   rw [← ENNReal.ofReal_le_iff_le_toReal hA,
-    ENNReal.ofReal_sum_of_nonneg fun k _ => supNorm_nonneg _]
-  refine Finset.sum_le_sum fun k _ => ?_
-  refine le_trans ?_ (Finset.single_le_sum (f := fun l => eHolderNorm α (pd k (pd l u)))
-    (fun _ _ => bot_le) (Finset.mem_univ i))
+    ENNReal.ofReal_sum_of_nonneg fun k _ ↦ supNorm_nonneg _]
+  refine Finset.sum_le_sum fun k _ ↦ ?_
+  refine le_trans ?_ (Finset.single_le_sum (f := fun l ↦ eHolderNorm α (pd k (pd l u)))
+    (fun _ _ ↦ bot_le) (Finset.mem_univ i))
   have hc : ContDiff ℝ 1 (pd i u) := (contDiff_pd_smooth hu i).of_le (by norm_cast)
   exact ofReal_supNorm_le_eHolderNorm_of_integral_eq_zero ((hp.pd i).pd k)
     (continuous_pd hc le_rfl k) (integral_pd_eq_zero hc (hp.pd i) k)
@@ -162,23 +162,23 @@ u))).toReal`. -/
 theorem supNorm_pd_pd_self_le {α : ℝ≥0} {u : (Fin (n + 1) → ℝ) → ℝ} (hu : ContDiff ℝ ∞ u)
     (hp : IsPeriodic u) (hA : ∑ k, ∑ l, eHolderNorm α (pd k (pd l u)) ≠ ⊤) (i : Fin (n + 1)) :
     supNorm (pd i (pd i u)) ≤ (∑ k, ∑ l, eHolderNorm α (pd k (pd l u))).toReal :=
-  (Finset.single_le_sum (f := fun k => supNorm (pd k (pd i u))) (fun _ _ => supNorm_nonneg _)
+  (Finset.single_le_sum (f := fun k ↦ supNorm (pd k (pd i u))) (fun _ _ ↦ supNorm_nonneg _)
     (Finset.mem_univ i)).trans (sum_supNorm_pd_pd_le hu hp hA i)
 
 /-- `‖∂ᵢu‖₀ ≤ 2‖u‖₀/r + r ‖∂ᵢ∂ᵢu‖₀` for every `r > 0`. -/
 theorem supNorm_pd_le {d : ℕ} {u : (Fin d → ℝ) → ℝ} (hu : ContDiff ℝ ∞ u) (hp : IsPeriodic u)
     (i : Fin d) {r : ℝ} (hr : 0 < r) :
     supNorm (pd i u) ≤ 2 * supNorm u / r + supNorm (pd i (pd i u)) * r := by
-  have hM : ∀ x, |u x| ≤ supNorm u := fun x => by
+  have hM : ∀ x, |u x| ≤ supNorm u := fun x ↦ by
     simpa [Real.norm_eq_abs] using hp.norm_le_supNorm hu.continuous x
-  have hB : ∀ x, |pd i (pd i u) x| ≤ supNorm (pd i (pd i u)) := fun x => by
+  have hB : ∀ x, |pd i (pd i u) x| ≤ supNorm (pd i (pd i u)) := fun x ↦ by
     simpa [Real.norm_eq_abs] using
       ((hp.pd i).pd i).norm_le_supNorm (contDiff_pd_pd hu i i).continuous x
   have h0 : 0 ≤ 2 * supNorm u / r + supNorm (pd i (pd i u)) * r := by
     have := supNorm_nonneg u
     have := supNorm_nonneg (pd i (pd i u))
     positivity
-  refine supNorm_le h0 fun x => ?_
+  refine supNorm_le h0 fun x ↦ ?_
   rw [Real.norm_eq_abs]
   exact abs_pd_le_of_line (hu.of_le (by norm_cast)) i hM hB hr x
 
@@ -189,7 +189,7 @@ theorem exists_interp_sup_pd {α : ℝ≥0} (hα0 : 0 < α) (hα1 : α < 1) {ε 
       ENNReal.ofReal (supNorm (pd i u))
         ≤ ε * ∑ k, ∑ l, eHolderNorm α (pd k (pd l u)) + C * ENNReal.ofReal (supNorm u) := by
   have _ : (0 : ℝ≥0) < 1 := hα0.trans hα1
-  refine ⟨2 / ε, fun u hu hp i => ?_⟩
+  refine ⟨2 / ε, fun u hu hp i ↦ ?_⟩
   by_cases hA : ∑ k, ∑ l, eHolderNorm α (pd k (pd l u)) = ⊤
   · rw [hA, mul_add_top hε]; exact le_top
   have hε' : (0 : ℝ) < ε := by exact_mod_cast hε
@@ -209,14 +209,14 @@ theorem exists_interp_holder {α : ℝ≥0} (hα0 : 0 < α) (hα1 : α < 1) {ε 
       eHolderNorm α u
         ≤ ε * ∑ k, ∑ l, eHolderNorm α (pd k (pd l u)) + C * ENNReal.ofReal (supNorm u) := by
   obtain ⟨C₁, hC₁⟩ := exists_interp_sup_pd (n := n) hα0 hα1 (ε := ε / (n + 1)) (by positivity)
-  refine ⟨2 + (n + 1) * C₁, fun u hu hp => ?_⟩
+  refine ⟨2 + (n + 1) * C₁, fun u hu hp ↦ ?_⟩
   by_cases hA : ∑ k, ∑ l, eHolderNorm α (pd k (pd l u)) = ⊤
   · rw [hA, mul_add_top hε]; exact le_top
   set T := (∑ k, ∑ l, eHolderNorm α (pd k (pd l u))).toReal
   set M := supNorm u
   have hM : 0 ≤ M := supNorm_nonneg u
   have hT : 0 ≤ T := ENNReal.toReal_nonneg
-  have hS : ∀ i, supNorm (pd i u) ≤ (ε / (n + 1) : ℝ≥0) * T + C₁ * M := fun i => by
+  have hS : ∀ i, supNorm (pd i u) ≤ (ε / (n + 1) : ℝ≥0) * T + C₁ * M := fun i ↦ by
     have := hC₁ u hu hp i
     rw [coe_mul_add_coe_mul_ofReal hA _ _ hM] at this
     exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 this
@@ -228,7 +228,7 @@ theorem exists_interp_holder {α : ℝ≥0} (hα0 : 0 < α) (hα1 : α < 1) {ε 
   refine ENNReal.ofReal_le_ofReal ((rpow_mul_rpow_le_add (by positivity) (supNorm_nonneg _)
     α.2 hα').trans ?_)
   have hsum : ∑ i : Fin (n + 1), supNorm (pd i u)
-      ≤ ∑ _i : Fin (n + 1), ((ε / (n + 1) : ℝ≥0) * T + C₁ * M) := Finset.sum_le_sum fun i _ => hS i
+      ≤ ∑ _i : Fin (n + 1), ((ε / (n + 1) : ℝ≥0) * T + C₁ * M) := Finset.sum_le_sum fun i _ ↦ hS i
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
   have hn : (0 : ℝ) < n + 1 := by positivity
   have e : ((n + 1 : ℕ) : ℝ) * (((ε / (n + 1) : ℝ≥0) : ℝ) * T + C₁ * M)
@@ -255,7 +255,7 @@ theorem exists_interp_holder_pd {α : ℝ≥0} (hα0 : 0 < α) (hα1 : α < 1) {
     change (0 : ℝ) < ε / (4 * K)
     positivity
   obtain ⟨C₁, hC₁⟩ := exists_interp_sup_pd (n := n) hα0 hα1 hε₁
-  refine ⟨(2 * K * C₁).toNNReal, fun u hu hp i => ?_⟩
+  refine ⟨(2 * K * C₁).toNNReal, fun u hu hp i ↦ ?_⟩
   by_cases hA : ∑ k, ∑ l, eHolderNorm α (pd k (pd l u)) = ⊤
   · rw [hA, mul_add_top hε]; exact le_top
   set T := (∑ k, ∑ l, eHolderNorm α (pd k (pd l u))).toReal

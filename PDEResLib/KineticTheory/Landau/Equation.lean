@@ -39,10 +39,10 @@ def IsLandauSolution (γ ε₀ T : ℝ) (f : ℝ → Vel 3 → Vel 3 → ℝ) : 
   (∀ t ∈ Ico 0 T, ∀ x v, 0 < f t x v) ∧
   (∀ t ∈ Ico 0 T, ∀ x, ∃ φ : 𝓢(Vel 3, ℝ), ⇑φ = f t x) ∧
   (∀ t ∈ Ico 0 T, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞)
-    (fun p : Vel 3 × Vel 3 => f t p.1 p.2)) ∧
-  (∀ x v, ContinuousOn (fun t => f t x v) (Ico 0 T)) ∧
-  ∀ t ∈ Ioo 0 T, ∀ x v, ∃ ft : ℝ, HasDerivAt (fun τ => f τ x v) ft t ∧
-    ft + fderiv ℝ (fun y => f t y v) x v = ε₀⁻¹ * collision γ (f t x) (f t x) v
+    (fun p : Vel 3 × Vel 3 ↦ f t p.1 p.2)) ∧
+  (∀ x v, ContinuousOn (fun t ↦ f t x v) (Ico 0 T)) ∧
+  ∀ t ∈ Ioo 0 T, ∀ x v, ∃ ft : ℝ, HasDerivAt (fun τ ↦ f τ x v) ft t ∧
+    ft + fderiv ℝ (fun y ↦ f t y v) x v = ε₀⁻¹ * collision γ (f t x) (f t x) v
 
 end KineticTheory.Landau
 

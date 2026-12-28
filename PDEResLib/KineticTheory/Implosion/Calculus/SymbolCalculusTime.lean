@@ -49,19 +49,19 @@ def vrT (τ : ℝ) (X V : Vel 3) : Vel 3 := B.Vring τ X V
 def jvT (τ : ℝ) (X V : Vel 3) : ℝ := bracket (vrT B τ X V)
 
 /-- The basic `X`-scale `⟨X⟩`. -/
-def tX : ℝ → PhaseFn := fun _ X _ => bracket X
+def tX : ℝ → PhaseFn := fun _ X _ ↦ bracket X
 
 /-- The basic `V`-scale `C̄_τ`. -/
-def tV : ℝ → PhaseFn := fun τ X _ => B.Cs τ X
+def tV : ℝ → PhaseFn := fun τ X _ ↦ B.Cs τ X
 
 /-- The wide `V`-scale `C̄_τ⟨V̊⟩`. -/
-def tVw : ℝ → PhaseFn := fun τ X V => B.Cs τ X * jvT B τ X V
+def tVw : ℝ → PhaseFn := fun τ X V ↦ B.Cs τ X * jvT B τ X V
 
 /-- The Gaussian `X`-scale `⟨X⟩⟨V̊⟩⁻²`. -/
-def gXt : ℝ → PhaseFn := fun τ X V => bracket X * (jvT B τ X V)⁻¹ ^ 2
+def gXt : ℝ → PhaseFn := fun τ X V ↦ bracket X * (jvT B τ X V)⁻¹ ^ 2
 
 /-- The Gaussian `V`-scale `C̄_τ⟨V̊⟩⁻¹`. -/
-def gVt : ℝ → PhaseFn := fun τ X V => B.Cs τ X * (jvT B τ X V)⁻¹
+def gVt : ℝ → PhaseFn := fun τ X V ↦ B.Cs τ X * (jvT B τ X V)⁻¹
 
 /-- Symbols at the basic scales, uniformly on `[−T, T]`. -/
 abbrev TSym (m f : ℝ → PhaseFn) : Prop := IsSymbol (AdmT T) tX (tV B) m f
@@ -90,9 +90,9 @@ theorem gVt_nonneg (τ : ℝ) (X V : Vel 3) : 0 ≤ gVt B τ X V := by
 
 /-- Basic-scale symbols are Gaussian-scale symbols. -/
 theorem scale_basic_to_gauss {m f : ℝ → PhaseFn} (h : TSym B T m f) : TGSym B T m f := by
-  refine h.scale_mono le_rfl (fun _ _ X _ => bracket_pos X) (fun τ _ X _ => B.Cs_pos τ X)
-    (fun τ _ X V => ⟨gXt_nonneg B τ X V, by rw [one_mul]; exact gXt_le B τ X V⟩)
-    (fun τ _ X V => ⟨gVt_nonneg B τ X V, ?_⟩)
+  refine h.scale_mono le_rfl (fun _ _ X _ ↦ bracket_pos X) (fun τ _ X _ ↦ B.Cs_pos τ X)
+    (fun τ _ X V ↦ ⟨gXt_nonneg B τ X V, by rw [one_mul]; exact gXt_le B τ X V⟩)
+    (fun τ _ X V ↦ ⟨gVt_nonneg B τ X V, ?_⟩)
   rw [one_mul]
   exact mul_le_of_le_one_right (B.Cs_pos τ X).le (inv_le_one_of_one_le₀ (one_le_jvT B τ X V))
 
@@ -108,10 +108,10 @@ theorem Rs_mono {τ τ' : ℝ} (h : τ ≤ τ') : B.Rs τ ≤ B.Rs τ' := by
 /-- **Derivatives of a rescaled cutoff `ψ(R⁻¹X)` for `R ≥ ρ > 0`** (`SpAux.cutoff_deriv` for
 `R ≥ 1`): `‖Dᵏ ψ(R⁻¹·)‖ ≤ M ⟨X⟩^{−k}`, supported in `⟨X⟩ ≤ (2 + ρ⁻¹) R`. -/
 theorem cutoff_deriv_T (ψ : Vel 3 → ℝ) (hψ : ContDiff ℝ ∞ ψ)
-    (hloc : ∀ y : Vel 3, (‖y‖ < 1 ∨ 2 < ‖y‖) → ∃ c, ψ =ᶠ[nhds y] fun _ => c) {k : ℕ}
+    (hloc : ∀ y : Vel 3, (‖y‖ < 1 ∨ 2 < ‖y‖) → ∃ c, ψ =ᶠ[nhds y] fun _ ↦ c) {k : ℕ}
     (hk : k ≠ 0) {ρ : ℝ} (hρ : 0 < ρ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ R : ℝ, ρ ≤ R → ∀ X : Vel 3,
-      ‖iteratedFDeriv ℝ k (fun Z => ψ (R⁻¹ • Z)) X‖ ≤ M * (bracket X)⁻¹ ^ k ∧
-      (iteratedFDeriv ℝ k (fun Z => ψ (R⁻¹ • Z)) X ≠ 0 → bracket X ≤ (2 + ρ⁻¹) * R) := by
+      ‖iteratedFDeriv ℝ k (fun Z ↦ ψ (R⁻¹ • Z)) X‖ ≤ M * (bracket X)⁻¹ ^ k ∧
+      (iteratedFDeriv ℝ k (fun Z ↦ ψ (R⁻¹ • Z)) X ≠ 0 → bracket X ≤ (2 + ρ⁻¹) * R) := by
   have hc : Continuous (iteratedFDeriv ℝ k ψ) :=
     hψ.continuous_iteratedFDeriv (by exact_mod_cast le_top)
   obtain ⟨M, hM⟩ := (isCompact_closedBall (0 : Vel 3) 2).exists_bound_of_continuousOn
@@ -123,19 +123,19 @@ theorem cutoff_deriv_T (ψ : Vel 3 → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     rfl
   set κ : ℝ := 2 + ρ⁻¹ with hκ
   have hκ0 : 0 < κ := by positivity
-  refine ⟨max M 0 * κ ^ k, by positivity, fun R hR X => ?_⟩
+  refine ⟨max M 0 * κ ^ k, by positivity, fun R hR X ↦ ?_⟩
   have hR0 : 0 < R := lt_of_lt_of_le hρ hR
   set L : Vel 3 →L[ℝ] Vel 3 := R⁻¹ • ContinuousLinearMap.id ℝ (Vel 3)
-  have hL : (fun Z => ψ (R⁻¹ • Z)) = ψ ∘ L := rfl
+  have hL : (fun Z ↦ ψ (R⁻¹ • Z)) = ψ ∘ L := rfl
   have hLn : ‖L‖ ≤ R⁻¹ := by
     rw [norm_smul, norm_inv, Real.norm_of_nonneg hR0.le]
     exact mul_le_of_le_one_right (by positivity) ContinuousLinearMap.norm_id_le
   rw [hL, L.iteratedFDeriv_comp_right hψ X (by exact_mod_cast le_top)]
   by_cases hz : iteratedFDeriv ℝ k ψ (L X) = 0
-  · have h0 : (iteratedFDeriv ℝ k ψ (L X)).compContinuousLinearMap (fun _ => L) = 0 := by
+  · have h0 : (iteratedFDeriv ℝ k ψ (L X)).compContinuousLinearMap (fun _ ↦ L) = 0 := by
       rw [hz]; ext m; simp
     rw [h0, norm_zero]
-    exact ⟨by have := bracket_pos X; positivity, fun h => absurd rfl h⟩
+    exact ⟨by have := bracket_pos X; positivity, fun h ↦ absurd rfl h⟩
   have hy : 1 ≤ ‖L X‖ ∧ ‖L X‖ ≤ 2 := by
     by_contra h
     rw [not_and_or, not_le, not_le] at h
@@ -154,8 +154,8 @@ theorem cutoff_deriv_T (ψ : Vel 3 → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     calc (1 : ℝ) = κ * (bracket X)⁻¹ * (bracket X / κ) := by field_simp
       _ ≤ κ * (bracket X)⁻¹ * R := by
         gcongr; rw [div_le_iff₀ hκ0]; linarith
-  refine ⟨?_, fun _ => hJR⟩
-  calc ‖(iteratedFDeriv ℝ k ψ (L X)).compContinuousLinearMap fun _ => L‖
+  refine ⟨?_, fun _ ↦ hJR⟩
+  calc ‖(iteratedFDeriv ℝ k ψ (L X)).compContinuousLinearMap fun _ ↦ L‖
       ≤ ‖iteratedFDeriv ℝ k ψ (L X)‖ * ∏ _i : Fin k, ‖L‖ :=
         ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _
     _ ≤ max M 0 * ∏ _i : Fin k, (κ * (bracket X)⁻¹) := by
@@ -189,10 +189,10 @@ theorem rhoT_le {τ : ℝ} (hτ : AdmT T τ) : rhoT B T ≤ B.Rs τ :=
 open Background.SpAux (SymbFam) in
 /-- **`C̄_τ` is in the class on the window**: `|Dᵏ C̄_τ| ≲ₖ C̄_τ ⟨X⟩^{−k}` for `τ ∈ [−T, T]`
 (the proof of `SpAux.symb_Cs` with `R_τ ≥ ρ_T` in place of `R_s ≥ 1`). -/
-theorem symb_Cs_T : SymbFam (AdmT T) (fun τ => B.Cs τ) (fun τ => B.Cs τ) := by
-  refine ⟨fun τ _ => Background.SpAux.contDiff_Cs B τ, fun k => ?_⟩
+theorem symb_Cs_T : SymbFam (AdmT T) (fun τ ↦ B.Cs τ) (fun τ ↦ B.Cs τ) := by
+  refine ⟨fun τ _ ↦ Background.SpAux.contDiff_Cs B τ, fun k ↦ ?_⟩
   rcases Nat.eq_zero_or_pos k with rfl | hk
-  · refine ⟨1, fun τ _ X => ?_⟩
+  · refine ⟨1, fun τ _ X ↦ ?_⟩
     rw [norm_iteratedFDeriv_zero, Real.norm_of_nonneg (B.Cs_pos τ X).le]; simp
   obtain ⟨c, Kc, hc, hKc, hb⟩ := Background.SpAux.Cs_bounds B
   choose Ksd hKsd using B.P.sound_decay
@@ -200,52 +200,52 @@ theorem symb_Cs_T : SymbFam (AdmT T) (fun τ => B.Cs τ) (fun τ => B.Cs τ) := 
   set κ : ℝ := 2 + (rhoT B T)⁻¹ with hκ
   have hκ0 : 0 < κ := by positivity
   have hlocψ : ∀ y : Vel 3, (‖y‖ < 1 ∨ 2 < ‖y‖) →
-      ∃ c, (fun y => 1 - B.χ y) =ᶠ[nhds y] fun _ => c := by
+      ∃ c, (fun y ↦ 1 - B.χ y) =ᶠ[nhds y] fun _ ↦ c := by
     intro y hy
     obtain ⟨c, hc⟩ := Background.SpAux.locConst_χ B y hy
-    exact ⟨1 - c, hc.mono fun z hz => by simp [hz]⟩
-  choose Mχ hMχ0 hMχ using fun i (hi : i ≠ 0) =>
+    exact ⟨1 - c, hc.mono fun z hz ↦ by simp [hz]⟩
+  choose Mχ hMχ0 hMχ using fun i (hi : i ≠ 0) ↦
     cutoff_deriv_T B.χ B.contDiff_χ (Background.SpAux.locConst_χ B) hi hρ
-  obtain ⟨Mψ, hMψ0, hMψ⟩ := cutoff_deriv_T (fun y => 1 - B.χ y)
+  obtain ⟨Mψ, hMψ0, hMψ⟩ := cutoff_deriv_T (fun y ↦ 1 - B.χ y)
     (contDiff_const.sub B.contDiff_χ) hlocψ hk.ne' hρ
-  set Mχ' : ℕ → ℝ := fun i => if h : i = 0 then 1 else Mχ i h with hMχ'
-  have hMχ'0 : ∀ i, 0 ≤ Mχ' i := fun i => by
+  set Mχ' : ℕ → ℝ := fun i ↦ if h : i = 0 then 1 else Mχ i h with hMχ'
+  have hMχ'0 : ∀ i, 0 ≤ Mχ' i := fun i ↦ by
     simp only [hMχ']; split_ifs with h
     · exact zero_le_one
     · exact hMχ0 i h
   set A : ℝ := (∑ i ∈ Finset.range (k + 1), (k.choose i : ℝ) * (|Ksd i| * Mχ' (k - i))) +
     κ ^ (B.r - 1) * Mψ with hA
-  refine ⟨A / c, fun τ hτ X => ?_⟩
+  refine ⟨A / c, fun τ hτ X ↦ ?_⟩
   set R := B.Rs τ with hRdef
   have hR1 : rhoT B T ≤ R := rhoT_le B T hτ
   have hR0 : 0 < R := B.Rs_pos τ
   set sf := soundField B.P.C with hsf
   set cR := R ^ (-B.r + 1) with hcR
   have hcR0 : 0 < cR := rpow_pos_of_pos hR0 _
-  set χR : Vel 3 → ℝ := fun Z => B.χ (R⁻¹ • Z) with hχR
-  set ψR : Vel 3 → ℝ := fun Z => (fun y => 1 - B.χ y) (R⁻¹ • Z) with hψR
+  set χR : Vel 3 → ℝ := fun Z ↦ B.χ (R⁻¹ • Z) with hχR
+  set ψR : Vel 3 → ℝ := fun Z ↦ (fun y ↦ 1 - B.χ y) (R⁻¹ • Z) with hψR
   have hJ := bracket_pos X
   have hJi : 0 ≤ (bracket X)⁻¹ := inv_nonneg.2 hJ.le
   set J := bracket X ^ (-B.r + 1) with hJdef
   have hJ0 : 0 < J := rpow_pos_of_pos hJ _
-  have hCs : B.Cs τ = (fun Z => sf Z * χR Z) + cR • ψR := by
+  have hCs : B.Cs τ = (fun Z ↦ sf Z * χR Z) + cR • ψR := by
     funext Z; simp only [Background.Cs, hsf, hχR, hψR, hcR, hRdef, Pi.add_apply,
       Pi.smul_apply, smul_eq_mul]
   have hsfc : ContDiff ℝ ∞ sf := B.P.contDiff_sound
   have hχc : ContDiff ℝ ∞ χR := B.contDiff_χ.comp (contDiff_id.const_smul _)
   have hψc : ContDiff ℝ ∞ ψR := (contDiff_const.sub B.contDiff_χ).comp (contDiff_id.const_smul _)
   have hkle : ((k : ℕ∞) : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := by exact_mod_cast le_top
-  have hA1 : ContDiffAt ℝ k (fun Z => sf Z * χR Z) X := (hsfc.mul hχc).contDiffAt.of_le hkle
+  have hA1 : ContDiffAt ℝ k (fun Z ↦ sf Z * χR Z) X := (hsfc.mul hχc).contDiffAt.of_le hkle
   have hA2 : ContDiffAt ℝ k (cR • ψR) X := (hψc.const_smul cR).contDiffAt.of_le hkle
   show ‖iteratedFDeriv ℝ k (B.Cs τ) X‖ ≤ _
   conv_lhs => rw [hCs, _root_.iteratedFDeriv_add_apply hA1 hA2,
     iteratedFDeriv_const_smul_apply (hψc.contDiffAt.of_le hkle)]
-  have h1 : ‖iteratedFDeriv ℝ k (fun Z => sf Z * χR Z) X‖ ≤
+  have h1 : ‖iteratedFDeriv ℝ k (fun Z ↦ sf Z * χR Z) X‖ ≤
       (∑ i ∈ Finset.range (k + 1), (k.choose i : ℝ) * (|Ksd i| * Mχ' (k - i))) * J *
         (bracket X)⁻¹ ^ k := by
     refine (norm_iteratedFDeriv_mul_le hsfc hχc X hkle).trans ?_
     rw [Finset.sum_mul, Finset.sum_mul]
-    refine Finset.sum_le_sum fun i hi => ?_
+    refine Finset.sum_le_sum fun i hi ↦ ?_
     have hik : i ≤ k := by simp at hi; omega
     have e : (bracket X)⁻¹ ^ k = (bracket X)⁻¹ ^ i * (bracket X)⁻¹ ^ (k - i) := by
       rw [← pow_add]; congr 1; omega
@@ -281,14 +281,14 @@ theorem symb_Cs_T : SymbFam (AdmT T) (fun τ => B.Cs τ) (fun τ => B.Cs τ) := 
           mul_le_mul hcRle hb1 (norm_nonneg _) (by positivity)
       _ = _ := by ring
   have hcs := (hb B ⟨rfl, rfl⟩ τ X).1
-  calc ‖iteratedFDeriv ℝ k (fun Z => sf Z * χR Z) X + cR • iteratedFDeriv ℝ k ψR X‖
+  calc ‖iteratedFDeriv ℝ k (fun Z ↦ sf Z * χR Z) X + cR • iteratedFDeriv ℝ k ψR X‖
       ≤ A * J * (bracket X)⁻¹ ^ k := by
         refine (norm_add_le _ _).trans ?_
         rw [hA]; nlinarith [h1, h2]
     _ ≤ A * (B.Cs τ X / c) * (bracket X)⁻¹ ^ k := by
         have hA0 : 0 ≤ A := by
           rw [hA]
-          refine add_nonneg (Finset.sum_nonneg fun i _ => ?_) (by positivity)
+          refine add_nonneg (Finset.sum_nonneg fun i _ ↦ ?_) (by positivity)
           exact mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (abs_nonneg _) (hMχ'0 _))
         gcongr; rw [le_div_iff₀ hc]; linarith
     _ = A / c * B.Cs τ X * (bracket X)⁻¹ ^ k := by ring
@@ -300,7 +300,7 @@ theorem Cs_upper_T : ∃ K : ℝ, 0 < K ∧ ∀ τ, AdmT T τ → ∀ X, B.Cs τ
   obtain ⟨c, Ks, hc, h⟩ := B.P.sound_comparable
   set K := max (max Ks 0) (rhoT B T ^ (-B.r + 1) + 1)
   have hρ := rhoT_pos B T
-  refine ⟨K, lt_of_lt_of_le (by positivity) (le_max_right _ _), fun τ hτ X => ?_⟩
+  refine ⟨K, lt_of_lt_of_le (by positivity) (le_max_right _ _), fun τ hτ X ↦ ?_⟩
   have hR := rhoT_le B T hτ
   have hR0 := B.Rs_pos τ
   have ht0 := B.χ_nonneg ((B.Rs τ)⁻¹ • X)
@@ -326,11 +326,11 @@ theorem Cs_lower_T : ∃ c : ℝ, 0 < c ∧ ∀ τ, AdmT T τ → ∀ X, c ≤ B
   set RT := B.Rs T
   have hRT := B.Rs_pos T
   set c := min (min c0 1 * (1 + 2 * RT) ^ (-B.r + 1)) (RT ^ (-B.r + 1))
-  refine ⟨c, lt_min (by positivity) (rpow_pos_of_pos hRT _), fun τ hτ X => ?_⟩
+  refine ⟨c, lt_min (by positivity) (rpow_pos_of_pos hRT _), fun τ hτ X ↦ ?_⟩
   have hR0 := B.Rs_pos τ
   have hRle : B.Rs τ ≤ RT := Rs_mono B hτ.2
   by_cases hX : ‖X‖ ≤ 2 * RT
-  · have h1 := Background.SpAux.Cs_lower_of B (fun X => (h X).1) τ X
+  · have h1 := Background.SpAux.Cs_lower_of B (fun X ↦ (h X).1) τ X
     have hJ : bracket X ≤ 1 + 2 * RT := (bracket_le_one_add X).trans (by linarith)
     have h2 : (1 + 2 * RT) ^ (-B.r + 1) ≤ bracket X ^ (-B.r + 1) :=
       Real.rpow_le_rpow_of_nonpos (bracket_pos X) hJ (by linarith [B.P.one_lt_r])
@@ -356,11 +356,11 @@ theorem symXt {a b : ℝ → PhaseFn} (ha : ∀ τ X V, 0 ≤ a τ X V ∧ a τ 
     (hF : ∀ τ, AdmT T τ → ∀ X, 0 ≤ F τ X)
     (hb : ∀ k : ℕ, ∃ A, ∀ τ, AdmT T τ → ∀ X,
       ‖iteratedFDeriv ℝ k (w τ) X‖ ≤ A * F τ X * (bracket X)⁻¹ ^ k) :
-    IsSymbol (AdmT T) a b (fun τ X _ => F τ X) (fun τ X _ => w τ X) := by
-  refine isSymbol_of_X hw (fun τ _ X V => (ha τ X V).1) (fun τ hτ X _ => hF τ hτ X)
-    fun k => ?_
+    IsSymbol (AdmT T) a b (fun τ X _ ↦ F τ X) (fun τ X _ ↦ w τ X) := by
+  refine isSymbol_of_X hw (fun τ _ X V ↦ (ha τ X V).1) (fun τ hτ X _ ↦ hF τ hτ X)
+    fun k ↦ ?_
   obtain ⟨A, hA⟩ := hb k
-  refine ⟨|A|, fun τ hτ X V => ?_⟩
+  refine ⟨|A|, fun τ hτ X V ↦ ?_⟩
   have hJ := bracket_pos X
   have hF0 := hF τ hτ X
   calc ‖iteratedFDeriv ℝ k (w τ) X‖ * a τ X V ^ k
@@ -371,30 +371,30 @@ theorem symXt {a b : ℝ → PhaseFn} (ha : ∀ τ X V, 0 ≤ a τ X V ∧ a τ 
     _ = |A| * F τ X := by rw [inv_pow]; field_simp
 
 theorem symT_Cs {a b : ℝ → PhaseFn} (ha : ∀ τ X V, 0 ≤ a τ X V ∧ a τ X V ≤ bracket X) :
-    IsSymbol (AdmT T) a b (fun τ X _ => B.Cs τ X) (fun τ X _ => B.Cs τ X) :=
-  symXt T ha (symb_Cs_T B T).1 (fun τ _ X => (B.Cs_pos τ X).le) (symb_Cs_T B T).2
+    IsSymbol (AdmT T) a b (fun τ X _ ↦ B.Cs τ X) (fun τ X _ ↦ B.Cs τ X) :=
+  symXt T ha (symb_Cs_T B T).1 (fun τ _ X ↦ (B.Cs_pos τ X).le) (symb_Cs_T B T).2
 
 theorem symT_Cs_rpow {a b : ℝ → PhaseFn} (ha : ∀ τ X V, 0 ≤ a τ X V ∧ a τ X V ≤ bracket X)
-    (p : ℝ) : IsSymbol (AdmT T) a b (fun τ X _ => B.Cs τ X ^ p) (fun τ X _ => B.Cs τ X ^ p) :=
-  (symT_Cs B T ha).rpow (fun τ _ X _ => B.Cs_pos τ X) p
+    (p : ℝ) : IsSymbol (AdmT T) a b (fun τ X _ ↦ B.Cs τ X ^ p) (fun τ X _ ↦ B.Cs τ X ^ p) :=
+  (symT_Cs B T ha).rpow (fun τ _ X _ ↦ B.Cs_pos τ X) p
 
 /-- `Ūᵢ` is a symbol of order `C̄_τ`. -/
 theorem symT_Ubar {a b : ℝ → PhaseFn} (ha : ∀ τ X V, 0 ≤ a τ X V ∧ a τ X V ≤ bracket X)
-    (i : Fin 3) : IsSymbol (AdmT T) a b (fun τ X _ => B.Cs τ X) (fun _ X _ => B.Ubar X i) := by
+    (i : Fin 3) : IsSymbol (AdmT T) a b (fun τ X _ ↦ B.Cs τ X) (fun _ X _ ↦ B.Ubar X i) := by
   obtain ⟨c, Kc, hc, -, hCb⟩ := Background.SpAux.Cs_bounds B
   have hL : ‖(EuclideanSpace.proj i : Vel 3 →L[ℝ] ℝ)‖ ≤ 1 :=
-    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v => by
+    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ by
       rw [one_mul]; exact PiLp.norm_apply_le v i
-  refine symXt T ha (w := fun _ X => B.Ubar X i)
-    (fun _ _ => (contDiff_apply ℝ (fun _ => ℝ) i).comp (PiLp.contDiff_ofLp.comp B.contDiff_Ubar))
-    (fun τ _ X => (B.Cs_pos τ X).le) fun k => ?_
+  refine symXt T ha (w := fun _ X ↦ B.Ubar X i)
+    (fun _ _ ↦ (contDiff_apply ℝ (fun _ ↦ ℝ) i).comp (PiLp.contDiff_ofLp.comp B.contDiff_Ubar))
+    (fun τ _ X ↦ (B.Cs_pos τ X).le) fun k ↦ ?_
   obtain ⟨K, hK⟩ := B.P.vel_decay k
-  refine ⟨|K| / c, fun τ _ X => ?_⟩
+  refine ⟨|K| / c, fun τ _ X ↦ ?_⟩
   have hU : B.Ubar = FluidEquations.CompressibleEuler.Implosion.velField B.P.U := by
     funext Y
     simp [Background.Ubar, FluidEquations.CompressibleEuler.Implosion.ImplodingProfile.vel]
   have hJ := bracket_pos X
-  have h1 : ‖iteratedFDeriv ℝ k (fun Y => B.Ubar Y i) X‖ ≤ ‖iteratedFDeriv ℝ k B.Ubar X‖ := by
+  have h1 : ‖iteratedFDeriv ℝ k (fun Y ↦ B.Ubar Y i) X‖ ≤ ‖iteratedFDeriv ℝ k B.Ubar X‖ := by
     have := (EuclideanSpace.proj i : Vel 3 →L[ℝ] ℝ).norm_iteratedFDeriv_comp_left
       (f := B.Ubar) (x := X) (n := k) B.contDiff_Ubar.contDiffAt
       (by exact_mod_cast le_top)
@@ -402,7 +402,7 @@ theorem symT_Ubar {a b : ℝ → PhaseFn} (ha : ∀ τ X V, 0 ≤ a τ X V ∧ a
   have h2 := (hCb B ⟨rfl, rfl⟩ τ X).1
   have e : bracket X ^ (-B.P.r + 1 - k) = bracket X ^ (-B.r + 1) * (bracket X)⁻¹ ^ k := by
     rw [Real.rpow_sub hJ, Real.rpow_natCast, div_eq_mul_inv, inv_pow]
-  calc ‖iteratedFDeriv ℝ k (fun Y => B.Ubar Y i) X‖ ≤ K * bracket X ^ (-B.P.r + 1 - k) := by
+  calc ‖iteratedFDeriv ℝ k (fun Y ↦ B.Ubar Y i) X‖ ≤ K * bracket X ^ (-B.P.r + 1 - k) := by
         rw [hU] at h1 ⊢; exact h1.trans (hK X)
     _ ≤ |K| * (bracket X ^ (-B.r + 1) * (bracket X)⁻¹ ^ k) := by
         rw [e]; exact mul_le_mul_of_nonneg_right (le_abs_self K) (by positivity)
@@ -412,10 +412,10 @@ theorem symT_Ubar {a b : ℝ → PhaseFn} (ha : ∀ τ X V, 0 ≤ a τ X V ∧ a
 
 /-- `Vᵢ` is a symbol of order `C̄_τ⟨V̊⟩` at the wide scales. -/
 theorem symT_coordV (i : Fin 3) : IsSymbol (AdmT T) tX (tVw B)
-    (fun τ X V => B.Cs τ X * jvT B τ X V) (fun _ _ V => V i) := by
+    (fun τ X V ↦ B.Cs τ X * jvT B τ X V) (fun _ _ V ↦ V i) := by
   obtain ⟨K, hK, hV⟩ := Background.SpAux.norm_V_le B
-  refine isSymbol_coordV i (fun τ _ X V => (mul_pos (B.Cs_pos τ X) (jvT_pos B τ X V)).le)
-    (C := K + 1) (by positivity) (fun τ _ X V => ?_) (fun τ _ X V => ?_)
+  refine isSymbol_coordV i (fun τ _ X V ↦ (mul_pos (B.Cs_pos τ X) (jvT_pos B τ X V)).le)
+    (C := K + 1) (by positivity) (fun τ _ X V ↦ ?_) (fun τ _ X V ↦ ?_)
   · have h := (PiLp.norm_apply_le V i).trans (hV B ⟨rfl, rfl⟩ τ X V)
     rw [Real.norm_eq_abs] at h
     have : 0 ≤ B.Cs τ X * jvT B τ X V := (mul_pos (B.Cs_pos τ X) (jvT_pos B τ X V)).le
@@ -430,51 +430,51 @@ theorem vrT_apply (τ : ℝ) (X V : Vel 3) (i : Fin 3) :
 
 /-- `V̊ᵢ` is a symbol of order `⟨V̊⟩` at the wide scales. -/
 theorem symT_Vring_wide (i : Fin 3) : IsSymbol (AdmT T) tX (tVw B) (jvT B)
-    (fun τ X V => vrT B τ X V i) := by
+    (fun τ X V ↦ vrT B τ X V i) := by
   have ha : ∀ τ X V, 0 ≤ tX τ X V ∧ tX τ X V ≤ bracket X :=
-    fun _ X _ => ⟨(bracket_pos X).le, le_rfl⟩
-  have hi := (symT_Cs B T (b := tVw B) ha).inv fun τ _ X _ => B.Cs_pos τ X
-  have h1 := (hi.mul (symT_coordV B T i)).mono (m' := jvT B) zero_le_one fun τ _ X V => by
+    fun _ X _ ↦ ⟨(bracket_pos X).le, le_rfl⟩
+  have hi := (symT_Cs B T (b := tVw B) ha).inv fun τ _ X _ ↦ B.Cs_pos τ X
+  have h1 := (hi.mul (symT_coordV B T i)).mono (m' := jvT B) zero_le_one fun τ _ X V ↦ by
     have := B.Cs_pos τ X; rw [one_mul, ← mul_assoc, inv_mul_cancel₀ this.ne', one_mul]
-  have h2 := (hi.mul (symT_Ubar B T ha i)).mono (m' := jvT B) zero_le_one fun τ _ X V => by
+  have h2 := (hi.mul (symT_Ubar B T ha i)).mono (m' := jvT B) zero_le_one fun τ _ X V ↦ by
     have := B.Cs_pos τ X; rw [one_mul, inv_mul_cancel₀ this.ne']; exact one_le_jvT B τ X V
-  exact (h1.sub h2).congr fun τ _ X V => (vrT_apply B τ X V i).symm
+  exact (h1.sub h2).congr fun τ _ X V ↦ (vrT_apply B τ X V i).symm
 
 /-- `V̊ᵢ` is a symbol of order `⟨V̊⟩` at the basic scales. -/
-theorem symT_Vring (i : Fin 3) : TSym B T (jvT B) (fun τ X V => vrT B τ X V i) :=
-  (symT_Vring_wide B T i).scale_mono le_rfl (fun _ _ X _ => bracket_pos X)
-    (fun τ _ X V => mul_pos (B.Cs_pos τ X) (jvT_pos B τ X V))
-    (fun _ _ X _ => ⟨(bracket_pos X).le, by simp [tX]⟩)
-    (fun τ _ X V => ⟨(B.Cs_pos τ X).le, by
+theorem symT_Vring (i : Fin 3) : TSym B T (jvT B) (fun τ X V ↦ vrT B τ X V i) :=
+  (symT_Vring_wide B T i).scale_mono le_rfl (fun _ _ X _ ↦ bracket_pos X)
+    (fun τ _ X V ↦ mul_pos (B.Cs_pos τ X) (jvT_pos B τ X V))
+    (fun _ _ X _ ↦ ⟨(bracket_pos X).le, by simp [tX]⟩)
+    (fun τ _ X V ↦ ⟨(B.Cs_pos τ X).le, by
       simp only [tV, tVw, one_mul]
       exact le_mul_of_one_le_right (B.Cs_pos τ X).le (one_le_jvT B τ X V)⟩)
 
-theorem gsymT_Vring (i : Fin 3) : TGSym B T (jvT B) (fun τ X V => vrT B τ X V i) :=
+theorem gsymT_Vring (i : Fin 3) : TGSym B T (jvT B) (fun τ X V ↦ vrT B τ X V i) :=
   scale_basic_to_gauss B T (symT_Vring B T i)
 
 theorem gVt_eq (τ : ℝ) (X V : Vel 3) : gVt B τ X V = (jvT B τ X V)⁻¹ ^ 2 * tVw B τ X V := by
   have := jvT_pos B τ X V; simp only [gVt, tVw]; field_simp
 
 /-- `|V̊|²` is a log-symbol of order `1` at the Gaussian scales. -/
-theorem dsymT_normSq : IsDSymbol (AdmT T) (gXt B) (gVt B) (fun _ _ _ => 1)
-    (fun τ X V => ∑ i : Fin 3, vrT B τ X V i ^ 2) := by
+theorem dsymT_normSq : IsDSymbol (AdmT T) (gXt B) (gVt B) (fun _ _ _ ↦ 1)
+    (fun τ X V ↦ ∑ i : Fin 3, vrT B τ X V i ^ 2) := by
   have hg : ∀ i, IsDSymbol (AdmT T) (gXt B) (gVt B)
-      (fun τ X V => (jvT B τ X V)⁻¹ ^ 2 * jvT B τ X V) (fun τ X V => vrT B τ X V i) := fun i =>
-    (symT_Vring_wide B T i).toD.scale_gain (fun _ _ X _ => bracket_pos X)
-      (fun τ _ X V => mul_pos (B.Cs_pos τ X) (jvT_pos B τ X V))
-      (fun τ _ X V => ⟨by have := jvT_pos B τ X V; positivity,
+      (fun τ X V ↦ (jvT B τ X V)⁻¹ ^ 2 * jvT B τ X V) (fun τ X V ↦ vrT B τ X V i) := fun i ↦
+    (symT_Vring_wide B T i).toD.scale_gain (fun _ _ X _ ↦ bracket_pos X)
+      (fun τ _ X V ↦ mul_pos (B.Cs_pos τ X) (jvT_pos B τ X V))
+      (fun τ _ X V ↦ ⟨by have := jvT_pos B τ X V; positivity,
         pow_le_one₀ (by have := jvT_pos B τ X V; positivity)
           (inv_le_one_of_one_le₀ (one_le_jvT B τ X V))⟩)
-      (fun τ _ X V => ⟨gXt_nonneg B τ X V, by simp only [gXt, tX]; rw [mul_comm]⟩)
-      (fun τ _ X V => ⟨gVt_nonneg B τ X V, le_of_eq (gVt_eq B τ X V)⟩)
-  refine IsDSymbol.sum Finset.univ fun i _ => ?_
+      (fun τ _ X V ↦ ⟨gXt_nonneg B τ X V, by simp only [gXt, tX]; rw [mul_comm]⟩)
+      (fun τ _ X V ↦ ⟨gVt_nonneg B τ X V, le_of_eq (gVt_eq B τ X V)⟩)
+  refine IsDSymbol.sum Finset.univ fun i _ ↦ ?_
   have hm := (hg i).mul (hg i) zero_le_one
-    (fun τ _ X V => by rw [one_mul]; exact abs_vrT_le B τ X V i)
-    (fun τ _ X V => by rw [one_mul]; exact abs_vrT_le B τ X V i)
-    (fun τ _ X V => by have := jvT_pos B τ X V; positivity)
-    (fun τ _ X V => by have := jvT_pos B τ X V; positivity)
-    (fun τ _ X V => (jvT_pos B τ X V).le) (fun τ _ X V => (jvT_pos B τ X V).le)
-  refine (hm.mono (C := 3) (by norm_num) fun τ _ X V => ?_).congr fun τ _ X V => (sq _).symm
+    (fun τ _ X V ↦ by rw [one_mul]; exact abs_vrT_le B τ X V i)
+    (fun τ _ X V ↦ by rw [one_mul]; exact abs_vrT_le B τ X V i)
+    (fun τ _ X V ↦ by have := jvT_pos B τ X V; positivity)
+    (fun τ _ X V ↦ by have := jvT_pos B τ X V; positivity)
+    (fun τ _ X V ↦ (jvT_pos B τ X V).le) (fun τ _ X V ↦ (jvT_pos B τ X V).le)
+  refine (hm.mono (C := 3) (by norm_num) fun τ _ X V ↦ ?_).congr fun τ _ X V ↦ (sq _).symm
   have h1 := one_le_jvT B τ X V
   have h0 := jvT_pos B τ X V
   have e : (jvT B τ X V)⁻¹ ^ 2 * jvT B τ X V = (jvT B τ X V)⁻¹ := by field_simp
@@ -484,58 +484,58 @@ theorem dsymT_normSq : IsDSymbol (AdmT T) (gXt B) (gVt B) (fun _ _ _ => 1)
   have : jvT B τ X V * (jvT B τ X V)⁻¹ = 1 := mul_inv_cancel₀ h0.ne'
   linarith
 
-theorem gsymT_expV : TGSym B T (fun τ X V => Real.exp (-(5 / 6) * ‖vrT B τ X V‖ ^ 2))
-    (fun τ X V => Real.exp (-(5 / 6) * ‖vrT B τ X V‖ ^ 2)) := by
+theorem gsymT_expV : TGSym B T (fun τ X V ↦ Real.exp (-(5 / 6) * ‖vrT B τ X V‖ ^ 2))
+    (fun τ X V ↦ Real.exp (-(5 / 6) * ‖vrT B τ X V‖ ^ 2)) := by
   have h := (dsymT_normSq B T).const_mul (-(5 / 6))
-  refine (h.exp.congr fun τ _ X V => ?_).congr_order fun τ _ X V => ?_ <;>
+  refine (h.exp.congr fun τ _ X V ↦ ?_).congr_order fun τ _ X V ↦ ?_ <;>
   · rw [EuclideanSpace.real_norm_sq_eq]
 
 theorem M1_eq_expT (τ : ℝ) (X V : Vel 3) : B.M1 τ X V = Background.muConst *
     (B.Cs τ X ^ (-3 : ℝ) * Real.exp (-(5 / 6) * ‖vrT B τ X V‖ ^ 2)) :=
   SymCalc.M1_eq_exp (B, τ) X V
 
-theorem gsymT_M1 : TGSym B T (fun τ X V => B.M1 τ X V) (fun τ X V => B.M1 τ X V) := by
-  have ha : ∀ τ X V, 0 ≤ gXt B τ X V ∧ gXt B τ X V ≤ bracket X := fun τ X V =>
+theorem gsymT_M1 : TGSym B T (fun τ X V ↦ B.M1 τ X V) (fun τ X V ↦ B.M1 τ X V) := by
+  have ha : ∀ τ X V, 0 ≤ gXt B τ X V ∧ gXt B τ X V ≤ bracket X := fun τ X V ↦
     ⟨gXt_nonneg B τ X V, gXt_le B τ X V⟩
   have h := (((symT_Cs_rpow B T (b := gVt B) ha (-3)).mul (gsymT_expV B T)).const_mul
-    Background.muConst).congr fun τ _ X V => (M1_eq_expT B τ X V).symm
+    Background.muConst).congr fun τ _ X V ↦ (M1_eq_expT B τ X V).symm
   refine h.mono (C := Background.muConst⁻¹) (inv_nonneg.2 SymCalc.muConst_pos.le)
-    fun τ _ X V => ?_
+    fun τ _ X V ↦ ?_
   rw [M1_eq_expT, ← mul_assoc, inv_mul_cancel₀ SymCalc.muConst_pos.ne', one_mul]
 
-theorem gsymT_sqrtM1 : TGSym B T (fun τ X V => √(B.M1 τ X V)) (fun τ X V => √(B.M1 τ X V)) :=
-  (gsymT_M1 B T).sqrt fun τ _ X V => B.M1_pos τ X V
+theorem gsymT_sqrtM1 : TGSym B T (fun τ X V ↦ √(B.M1 τ X V)) (fun τ X V ↦ √(B.M1 τ X V)) :=
+  (gsymT_M1 B T).sqrt fun τ _ X V ↦ B.M1_pos τ X V
 
-theorem gsymT_one_le (p : ℕ) : TGSym B T (fun τ X V => jvT B τ X V ^ p) (fun _ _ _ => 1) :=
-  (isSymbol_const 1).mono zero_le_one fun τ _ X V => by
+theorem gsymT_one_le (p : ℕ) : TGSym B T (fun τ X V ↦ jvT B τ X V ^ p) (fun _ _ _ ↦ 1) :=
+  (isSymbol_const 1).mono zero_le_one fun τ _ X V ↦ by
     rw [one_mul]; exact one_le_pow₀ (one_le_jvT B τ X V)
 
-theorem gsymT_Vring_sq (i : Fin 3) : TGSym B T (fun τ X V => jvT B τ X V ^ 2)
-    (fun τ X V => vrT B τ X V i) :=
-  (gsymT_Vring B T i).mono zero_le_one fun τ _ X V => by
+theorem gsymT_Vring_sq (i : Fin 3) : TGSym B T (fun τ X V ↦ jvT B τ X V ^ 2)
+    (fun τ X V ↦ vrT B τ X V i) :=
+  (gsymT_Vring B T i).mono zero_le_one fun τ _ X V ↦ by
     rw [one_mul]; nlinarith [one_le_jvT B τ X V]
 
-theorem gsymT_normSq : TGSym B T (fun τ X V => jvT B τ X V ^ 2)
-    (fun τ X V => ‖vrT B τ X V‖ ^ 2) :=
-  (IsSymbol.sum Finset.univ fun i (_ : i ∈ Finset.univ) => ((gsymT_Vring B T i).mul
-    (gsymT_Vring B T i)).congr_order (m' := fun τ X V => jvT B τ X V ^ 2)
-      fun _ _ _ _ => (sq _).symm).congr fun τ _ X V => by
+theorem gsymT_normSq : TGSym B T (fun τ X V ↦ jvT B τ X V ^ 2)
+    (fun τ X V ↦ ‖vrT B τ X V‖ ^ 2) :=
+  (IsSymbol.sum Finset.univ fun i (_ : i ∈ Finset.univ) ↦ ((gsymT_Vring B T i).mul
+    (gsymT_Vring B T i)).congr_order (m' := fun τ X V ↦ jvT B τ X V ^ 2)
+      fun _ _ _ _ ↦ (sq _).symm).congr fun τ _ X V ↦ by
     rw [EuclideanSpace.real_norm_sq_eq]; simp only [sq]
 
-theorem gsymT_refPoly (i : Fin 5) : TGSym B T (fun τ X V => jvT B τ X V ^ 2)
-    (fun τ X V => refPoly i (vrT B τ X V)) := by
+theorem gsymT_refPoly (i : Fin 5) : TGSym B T (fun τ X V ↦ jvT B τ X V ^ 2)
+    (fun τ X V ↦ refPoly i (vrT B τ X V)) := by
   fin_cases i
   · exact gsymT_one_le B T 2
   · exact (gsymT_Vring_sq B T 0).const_mul _
   · exact (gsymT_Vring_sq B T 1).const_mul _
   · exact (gsymT_Vring_sq B T 2).const_mul _
   · refine ((((gsymT_normSq B T).const_mul kappa).sub
-      ((gsymT_one_le B T 2).const_mul 3)).const_mul (√6)⁻¹).congr fun τ _ X V => ?_
+      ((gsymT_one_le B T 2).const_mul 3)).const_mul (√6)⁻¹).congr fun τ _ X V ↦ ?_
     simp only [refPoly]; ring
 
 /-- `Φᵢ` is a symbol of order `⟨V̊⟩² M₁^{1/2}` at the Gaussian scales, on the window. -/
 theorem gsymT_basis (i : Fin 5) :
-    TGSym B T (fun τ X V => jvT B τ X V ^ 2 * √(B.M1 τ X V)) (fun τ => B.basis i τ) :=
+    TGSym B T (fun τ X V ↦ jvT B τ X V ^ 2 * √(B.M1 τ X V)) (fun τ ↦ B.basis i τ) :=
   (gsymT_refPoly B T i).mul (gsymT_sqrtM1 B T)
 
 /-! ### The time derivative of `C̄_τ` -/
@@ -552,19 +552,19 @@ def dCsT (τ : ℝ) (X : Vel 3) : ℝ :=
   -(1 / B.r) * (fderiv ℝ (B.Cs τ) X X - fderiv ℝ (soundField B.P.C) X X * chiR B τ X) +
     (1 - B.r) / B.r * (B.Cs τ X - soundField B.P.C X * chiR B τ X)
 
-theorem hasDerivAt_Rs (τ : ℝ) : HasDerivAt (fun σ => B.Rs σ) (B.Rs τ / B.r) τ := by
+theorem hasDerivAt_Rs (τ : ℝ) : HasDerivAt (fun σ ↦ B.Rs σ) (B.Rs τ / B.r) τ := by
   have h := (((hasDerivAt_id τ).div_const B.r).exp).const_mul B.R0
   refine h.congr_deriv ?_
   simp only [Background.Rs, id]; ring
 
 theorem hasDerivAt_Rs_inv (τ : ℝ) :
-    HasDerivAt (fun σ => (B.Rs σ)⁻¹) (-((B.Rs τ)⁻¹ / B.r)) τ := by
+    HasDerivAt (fun σ ↦ (B.Rs σ)⁻¹) (-((B.Rs τ)⁻¹ / B.r)) τ := by
   have h := (hasDerivAt_Rs B τ).inv (B.Rs_pos τ).ne'
   refine h.congr_deriv ?_
   have := (B.Rs_pos τ).ne'
   field_simp
 
-theorem hasDerivAt_Rs_rpow (τ : ℝ) : HasDerivAt (fun σ => B.Rs σ ^ (-B.r + 1))
+theorem hasDerivAt_Rs_rpow (τ : ℝ) : HasDerivAt (fun σ ↦ B.Rs σ ^ (-B.r + 1))
     ((-B.r + 1) / B.r * B.Rs τ ^ (-B.r + 1)) τ := by
   have hR := B.Rs_pos τ
   have h := (hasDerivAt_Rs B τ).rpow_const (p := -B.r + 1) (Or.inl hR.ne')
@@ -579,14 +579,14 @@ theorem fderiv_Cs_self (τ : ℝ) (X : Vel 3) : fderiv ℝ (B.Cs τ) X X =
   set R := B.Rs τ
   have hS : HasFDerivAt (soundField B.P.C) (fderiv ℝ (soundField B.P.C) X) X :=
     (B.P.contDiff_sound.differentiable (by simp) X).hasFDerivAt
-  have hL : HasFDerivAt (fun Y : Vel 3 => R⁻¹ • Y) (R⁻¹ • ContinuousLinearMap.id ℝ (Vel 3)) X :=
+  have hL : HasFDerivAt (fun Y : Vel 3 ↦ R⁻¹ • Y) (R⁻¹ • ContinuousLinearMap.id ℝ (Vel 3)) X :=
     (hasFDerivAt_id X).const_smul R⁻¹
-  have hχ : HasFDerivAt (fun Y : Vel 3 => B.χ (R⁻¹ • Y))
+  have hχ : HasFDerivAt (fun Y : Vel 3 ↦ B.χ (R⁻¹ • Y))
       ((fderiv ℝ B.χ (R⁻¹ • X)).comp (R⁻¹ • ContinuousLinearMap.id ℝ (Vel 3))) X :=
     (B.contDiff_χ.differentiable (by simp) _).hasFDerivAt.comp X hL
   have hC : HasFDerivAt (B.Cs τ) _ X :=
     (hS.mul hχ).add ((hχ.const_sub 1).const_mul (R ^ (-B.r + 1)))
-  have e : B.Cs τ = fun Y => soundField B.P.C Y * B.χ (R⁻¹ • Y) +
+  have e : B.Cs τ = fun Y ↦ soundField B.P.C Y * B.χ (R⁻¹ • Y) +
       R ^ (-B.r + 1) * (1 - B.χ (R⁻¹ • Y)) := rfl
   rw [e] at hC ⊢
   rw [hC.fderiv]
@@ -596,11 +596,11 @@ theorem fderiv_Cs_self (τ : ℝ) (X : Vel 3) : fderiv ℝ (B.Cs τ) X X =
 
 /-- **`∂_τ C̄_τ = dCsT`**. -/
 theorem hasDerivAt_Cs_T (τ : ℝ) (X : Vel 3) :
-    HasDerivAt (fun σ => B.Cs σ X) (dCsT B τ X) τ := by
+    HasDerivAt (fun σ ↦ B.Cs σ X) (dCsT B τ X) τ := by
   set R := B.Rs τ
-  have hu : HasDerivAt (fun σ => (B.Rs σ)⁻¹ • X) ((-((B.Rs τ)⁻¹ / B.r)) • X) τ :=
+  have hu : HasDerivAt (fun σ ↦ (B.Rs σ)⁻¹ • X) ((-((B.Rs τ)⁻¹ / B.r)) • X) τ :=
     (hasDerivAt_Rs_inv B τ).smul_const X
-  have hχ : HasDerivAt (fun σ => B.χ ((B.Rs σ)⁻¹ • X))
+  have hχ : HasDerivAt (fun σ ↦ B.χ ((B.Rs σ)⁻¹ • X))
       (fderiv ℝ B.χ ((B.Rs τ)⁻¹ • X) ((-((B.Rs τ)⁻¹ / B.r)) • X)) τ :=
     (B.contDiff_χ.differentiable (by simp) _).hasFDerivAt.comp_hasDerivAt τ hu
   have hχ' : fderiv ℝ B.χ ((B.Rs τ)⁻¹ • X) ((-((B.Rs τ)⁻¹ / B.r)) • X) =
@@ -619,24 +619,24 @@ theorem hasDerivAt_Cs_T (τ : ℝ) (X : Vel 3) :
 
 open Background.SpAux (SymbFam) in
 /-- `χ(R_τ⁻¹ ·)` is in the class of order `1` on the window. -/
-theorem symb_chi_T : SymbFam (AdmT T) (fun τ => chiR B τ) (fun _ _ => 1) := by
-  refine ⟨fun τ _ => B.contDiff_χ.comp (contDiff_id.const_smul _), fun k => ?_⟩
+theorem symb_chi_T : SymbFam (AdmT T) (fun τ ↦ chiR B τ) (fun _ _ ↦ 1) := by
+  refine ⟨fun τ _ ↦ B.contDiff_χ.comp (contDiff_id.const_smul _), fun k ↦ ?_⟩
   rcases Nat.eq_zero_or_pos k with rfl | hk
-  · refine ⟨1, fun τ _ X => ?_⟩
+  · refine ⟨1, fun τ _ X ↦ ?_⟩
     show ‖iteratedFDeriv ℝ 0 (chiR B τ) X‖ ≤ 1 * 1 * (bracket X)⁻¹ ^ 0
     rw [norm_iteratedFDeriv_zero, chiR, Real.norm_of_nonneg (B.χ_nonneg _)]
     simpa using B.χ_le_one _
   obtain ⟨M, -, hM⟩ := cutoff_deriv_T B.χ B.contDiff_χ (Background.SpAux.locConst_χ B) hk.ne'
     (rhoT_pos B T)
-  exact ⟨M, fun τ hτ X => by rw [mul_one]; exact (hM _ (rhoT_le B T hτ) X).1⟩
+  exact ⟨M, fun τ hτ X ↦ by rw [mul_one]; exact (hM _ (rhoT_le B T hτ) X).1⟩
 
 open Background.SpAux (SymbFam) in
 /-- The profile sound speed `C̄` is in the class of order `⟨X⟩^{1−r}` (3.1a). -/
-theorem symb_sound_T : SymbFam (AdmT T) (fun _ => soundField B.P.C)
-    (fun _ X => bracket X ^ (-B.r + 1)) := by
-  refine ⟨fun _ _ => B.P.contDiff_sound, fun k => ?_⟩
+theorem symb_sound_T : SymbFam (AdmT T) (fun _ ↦ soundField B.P.C)
+    (fun _ X ↦ bracket X ^ (-B.r + 1)) := by
+  refine ⟨fun _ _ ↦ B.P.contDiff_sound, fun k ↦ ?_⟩
   obtain ⟨K, hK⟩ := B.P.sound_decay k
-  refine ⟨|K|, fun τ _ X => ?_⟩
+  refine ⟨|K|, fun τ _ X ↦ ?_⟩
   have hJ := bracket_pos X
   have e : bracket X ^ (-B.P.r + 1 - k) = bracket X ^ (-B.r + 1) * (bracket X)⁻¹ ^ k := by
     rw [Real.rpow_sub hJ, Real.rpow_natCast, div_eq_mul_inv, inv_pow]
@@ -648,62 +648,62 @@ theorem symb_sound_T : SymbFam (AdmT T) (fun _ => soundField B.P.C)
 theorem tX_bounds (τ : ℝ) (X V : Vel 3) : 0 ≤ tX τ X V ∧ tX τ X V ≤ bracket X :=
   ⟨(bracket_pos X).le, le_rfl⟩
 
-theorem symT_chi : TSym B T (fun _ _ _ => 1) (fun τ X _ => chiR B τ X) :=
-  symXt T (tX_bounds) (symb_chi_T B T).1 (fun _ _ _ => zero_le_one) (symb_chi_T B T).2
+theorem symT_chi : TSym B T (fun _ _ _ ↦ 1) (fun τ X _ ↦ chiR B τ X) :=
+  symXt T (tX_bounds) (symb_chi_T B T).1 (fun _ _ _ ↦ zero_le_one) (symb_chi_T B T).2
 
 /-- `⟨X⟩^{1−r} ≤ c⁻¹ C̄_τ` (`SpAux.Cs_bounds`). -/
 theorem bracket_rpow_le_Cs : ∃ c : ℝ, 0 < c ∧ ∀ τ X, bracket X ^ (-B.r + 1) ≤ c⁻¹ * B.Cs τ X := by
   obtain ⟨c, Kc, hc, -, hb⟩ := Background.SpAux.Cs_bounds B
-  exact ⟨c, hc, fun τ X => by rw [le_inv_mul_iff₀ hc]; exact (hb B ⟨rfl, rfl⟩ τ X).1⟩
+  exact ⟨c, hc, fun τ X ↦ by rw [le_inv_mul_iff₀ hc]; exact (hb B ⟨rfl, rfl⟩ τ X).1⟩
 
-theorem symT_sound : TSym B T (fun τ X _ => B.Cs τ X) (fun _ X _ => soundField B.P.C X) := by
+theorem symT_sound : TSym B T (fun τ X _ ↦ B.Cs τ X) (fun _ X _ ↦ soundField B.P.C X) := by
   obtain ⟨c, hc, hcs⟩ := bracket_rpow_le_Cs B
-  exact (symXt T (tX_bounds) (symb_sound_T B T).1 (fun _ _ X => (Real.rpow_pos_of_pos
+  exact (symXt T (tX_bounds) (symb_sound_T B T).1 (fun _ _ X ↦ (Real.rpow_pos_of_pos
     (bracket_pos X) _).le) (symb_sound_T B T).2).mono (inv_nonneg.2 hc.le)
-      fun τ _ X _ => hcs τ X
+      fun τ _ X _ ↦ hcs τ X
 
 /-- **Euler operator**: `X·∇_X` preserves basic-scale symbols. -/
 theorem TSym.euler {m f : ℝ → PhaseFn} (h : TSym B T m f) :
-    TSym B T m (fun τ X V => ∑ k : Fin 3, X k * pdX k (f τ) X V) := by
-  refine IsSymbol.sum Finset.univ fun k _ => ?_
-  have hX : TSym B T tX (fun _ X _ => X k) :=
-    isSymbol_coordX k (fun _ _ X _ => (bracket_pos X).le) (C := 1) zero_le_one
-      (fun _ _ X _ => by
+    TSym B T m (fun τ X V ↦ ∑ k : Fin 3, X k * pdX k (f τ) X V) := by
+  refine IsSymbol.sum Finset.univ fun k _ ↦ ?_
+  have hX : TSym B T tX (fun _ X _ ↦ X k) :=
+    isSymbol_coordX k (fun _ _ X _ ↦ (bracket_pos X).le) (C := 1) zero_le_one
+      (fun _ _ X _ ↦ by
         rw [one_mul]; exact (PiLp.norm_apply_le X k).trans (norm_le_bracket X))
-      (fun _ _ _ _ => by rw [one_mul])
-  have hd := h.pdX k (fun _ _ X _ => bracket_pos X)
-  refine (hX.mul hd).congr_order fun τ _ X V => ?_
+      (fun _ _ _ _ ↦ by rw [one_mul])
+  have hd := h.pdX k (fun _ _ X _ ↦ bracket_pos X)
+  refine (hX.mul hd).congr_order fun τ _ X V ↦ ?_
   simp only [tX]
   field_simp [(bracket_pos X).ne']
 
 /-- `Σₖ Xₖ ∂ₖ w = Dw(X) X`. -/
 theorem sum_pdX_eq_fderiv (w : Vel 3 → ℝ) (X V : Vel 3) :
-    ∑ k : Fin 3, X k * pdX k (fun Y (_ : Vel 3) => w Y) X V = fderiv ℝ w X X := by
+    ∑ k : Fin 3, X k * pdX k (fun Y (_ : Vel 3) ↦ w Y) X V = fderiv ℝ w X X := by
   have e : fderiv ℝ w X X = fderiv ℝ w X (∑ k : Fin 3, X k • EuclideanSpace.single k (1 : ℝ)) :=
     congrArg _ (Background.vec_eq_sum X)
   rw [e, map_sum]
   simp only [map_smul, smul_eq_mul, pdX]
 
 /-- **`∂_τ C̄_τ` is a symbol of order `C̄_τ`** on the window. -/
-theorem symT_dCs : TSym B T (fun τ X _ => B.Cs τ X) (fun τ X _ => dCsT B τ X) := by
+theorem symT_dCs : TSym B T (fun τ X _ ↦ B.Cs τ X) (fun τ X _ ↦ dCsT B τ X) := by
   obtain ⟨c, hc, hcs⟩ := bracket_rpow_le_Cs B
   have hC := symT_Cs B T (b := tV B) (tX_bounds)
   have hS := symT_sound B T
   have hχ := symT_chi B T
-  have e1 := (TSym.euler B T hC).congr fun τ _ X V => sum_pdX_eq_fderiv (B.Cs τ) X V
-  have e2 := ((TSym.euler B T hS).congr fun τ _ X V =>
+  have e1 := (TSym.euler B T hC).congr fun τ _ X V ↦ sum_pdX_eq_fderiv (B.Cs τ) X V
+  have e2 := ((TSym.euler B T hS).congr fun τ _ X V ↦
     sum_pdX_eq_fderiv (soundField B.P.C) X V).mul hχ
   have e3 := hS.mul hχ
-  have e2' := e2.congr_order (m' := fun τ X _ => B.Cs τ X) fun _ _ _ _ => mul_one _
-  have e3' := e3.congr_order (m' := fun τ X _ => B.Cs τ X) fun _ _ _ _ => mul_one _
+  have e2' := e2.congr_order (m' := fun τ X _ ↦ B.Cs τ X) fun _ _ _ _ ↦ mul_one _
+  have e3' := e3.congr_order (m' := fun τ X _ ↦ B.Cs τ X) fun _ _ _ _ ↦ mul_one _
   refine ((((e1.sub e2').const_mul (-(1 / B.r))).add
-    ((hC.sub e3').const_mul ((1 - B.r) / B.r)))).congr fun τ _ X _ => ?_
+    ((hC.sub e3').const_mul ((1 - B.r) / B.r)))).congr fun τ _ X _ ↦ ?_
   rfl
 
 /-- `∂_τ C̄_τ / C̄_τ` is a symbol of order `1`. -/
-theorem symT_dCs_div : TSym B T (fun _ _ _ => 1) (fun τ X _ => dCsT B τ X / B.Cs τ X) := by
-  have hi := (symT_Cs B T (b := tV B) (tX_bounds)).inv fun τ _ X _ => B.Cs_pos τ X
-  refine ((symT_dCs B T).mul hi).congr_order (fun τ _ X _ => ?_) |>.congr fun τ _ X _ => ?_
+theorem symT_dCs_div : TSym B T (fun _ _ _ ↦ 1) (fun τ X _ ↦ dCsT B τ X / B.Cs τ X) := by
+  have hi := (symT_Cs B T (b := tV B) (tX_bounds)).inv fun τ _ X _ ↦ B.Cs_pos τ X
+  refine ((symT_dCs B T).mul hi).congr_order (fun τ _ X _ ↦ ?_) |>.congr fun τ _ X _ ↦ ?_
   · exact mul_inv_cancel₀ (B.Cs_pos τ X).ne'
   · rw [div_eq_mul_inv]
 
@@ -711,19 +711,19 @@ theorem symT_dCs_div : TSym B T (fun _ _ _ => 1) (fun τ X _ => dCsT B τ X / B.
 
 /-- The polynomials `pᵢ` are smooth. -/
 theorem contDiff_refPoly_T (i : Fin 5) : ContDiff ℝ ∞ (refPoly i) := by
-  have hc : ∀ j : Fin 3, ContDiff ℝ ∞ (fun v : Vel 3 => v j) := fun j =>
+  have hc : ∀ j : Fin 3, ContDiff ℝ ∞ (fun v : Vel 3 ↦ v j) := fun j ↦
     (EuclideanSpace.proj (𝕜 := ℝ) j).contDiff
   fin_cases i
   · exact contDiff_const
   · exact contDiff_const.mul (hc 0)
   · exact contDiff_const.mul (hc 1)
   · exact contDiff_const.mul (hc 2)
-  · show ContDiff ℝ ∞ (fun v : Vel 3 => (kappa * ‖v‖ ^ 2 - 3) / √6)
+  · show ContDiff ℝ ∞ (fun v : Vel 3 ↦ (kappa * ‖v‖ ^ 2 - 3) / √6)
     exact ((contDiff_const.mul (contDiff_norm_sq ℝ)).sub contDiff_const).div_const _
 
 /-- `pᵢ µ^{1/2}` is smooth. -/
 theorem contDiff_refBasis_T (i : Fin 5) : ContDiff ℝ ∞ (refBasis i) := by
-  have e : refBasis i = fun v => refPoly i v *
+  have e : refBasis i = fun v ↦ refPoly i v *
       (√Background.muConst * Real.exp (-(5 / 12) * ‖v‖ ^ 2)) := by
     funext v
     rw [refBasis, SymCalc.mu_eq_exp, Real.sqrt_mul SymCalc.muConst_pos.le,
@@ -750,14 +750,14 @@ theorem pdV_basis_eq (i : Fin 5) (τ : ℝ) (X V : Vel 3) (k : Fin 3) :
     pdV k (B.basis i τ) X V = B.Cs τ X ^ (-(3 / 2) : ℝ) *
       fderiv ℝ (refBasis i) (B.Vring τ X V) ((B.Cs τ X)⁻¹ • EuclideanSpace.single k 1) := by
   set C := B.Cs τ X
-  have hf : B.basis i τ X = fun W => C ^ (-(3 / 2) : ℝ) * refBasis i (C⁻¹ • (W - B.Ubar X)) :=
-    funext fun W => basis_eq_rpow B i τ X W
-  have hin : HasFDerivAt (fun W : Vel 3 => C⁻¹ • (W - B.Ubar X))
+  have hf : B.basis i τ X = fun W ↦ C ^ (-(3 / 2) : ℝ) * refBasis i (C⁻¹ • (W - B.Ubar X)) :=
+    funext fun W ↦ basis_eq_rpow B i τ X W
+  have hin : HasFDerivAt (fun W : Vel 3 ↦ C⁻¹ • (W - B.Ubar X))
       (C⁻¹ • ContinuousLinearMap.id ℝ (Vel 3)) V :=
     ((hasFDerivAt_id V).sub_const _).const_smul C⁻¹
   have hψ := ((contDiff_refBasis_T i).differentiable (by simp) (C⁻¹ • (V - B.Ubar X)))
     |>.hasFDerivAt
-  have h : HasFDerivAt (fun W => C ^ (-(3 / 2) : ℝ) * refBasis i (C⁻¹ • (W - B.Ubar X))) _ V :=
+  have h : HasFDerivAt (fun W ↦ C ^ (-(3 / 2) : ℝ) * refBasis i (C⁻¹ • (W - B.Ubar X))) _ V :=
     (hψ.comp V hin).const_mul (C ^ (-(3 / 2) : ℝ))
   simp only [pdV]
   rw [hf, h.fderiv]
@@ -772,19 +772,19 @@ def dtBasis (i : Fin 5) (τ : ℝ) (X V : Vel 3) : ℝ :=
 
 /-- **`∂_τ Φᵢ = dtBasis`**. -/
 theorem hasDerivAt_basis_T (i : Fin 5) (τ : ℝ) (X V : Vel 3) :
-    HasDerivAt (fun σ => B.basis i σ X V) (dtBasis B i τ X V) τ := by
+    HasDerivAt (fun σ ↦ B.basis i σ X V) (dtBasis B i τ X V) τ := by
   have hC0 : 0 < B.Cs τ X := B.Cs_pos τ X
   have hCd := hasDerivAt_Cs_T B τ X
   have h1 := hCd.rpow_const (p := (-(3 / 2) : ℝ)) (Or.inl hC0.ne')
-  have h2 : HasDerivAt (fun σ => B.Vring σ X V)
+  have h2 : HasDerivAt (fun σ ↦ B.Vring σ X V)
       ((-dCsT B τ X / B.Cs τ X ^ 2) • (V - B.Ubar X)) τ :=
     (hCd.inv hC0.ne').smul_const (V - B.Ubar X)
   have hψ := ((contDiff_refBasis_T i).differentiable (by simp) (B.Vring τ X V)).hasFDerivAt
   have h3 := hψ.comp_hasDerivAt τ h2
   have h := h1.mul h3
-  have e : (fun σ => B.basis i σ X V) =
-      fun σ => B.Cs σ X ^ (-(3 / 2) : ℝ) * refBasis i (B.Vring σ X V) :=
-    funext fun σ => basis_eq_rpow B i σ X V
+  have e : (fun σ ↦ B.basis i σ X V) =
+      fun σ ↦ B.Cs σ X ^ (-(3 / 2) : ℝ) * refBasis i (B.Vring σ X V) :=
+    funext fun σ ↦ basis_eq_rpow B i σ X V
   rw [e]
   refine h.congr_deriv ?_
   have hV : V - B.Ubar X = B.Cs τ X • B.Vring τ X V := by
@@ -800,7 +800,7 @@ theorem hasDerivAt_basis_T (i : Fin 5) (τ : ℝ) (X V : Vel 3) :
           EuclideanSpace.single k (1 : ℝ)) from congrArg _ (Background.vec_eq_sum _), map_sum]
       simp only [map_smul, smul_eq_mul]
     rw [e2, Finset.mul_sum, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun k _ => ?_
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
     simp only [vrT]; ring
   rw [dtBasis, hsum, basis_eq_rpow B i τ X V, hV, Real.rpow_sub_one hC0.ne']
   simp only [Function.comp_apply, map_smul, smul_eq_mul]
@@ -808,47 +808,47 @@ theorem hasDerivAt_basis_T (i : Fin 5) (τ : ℝ) (X V : Vel 3) :
   ring
 
 /-- **`∂_τ Φᵢ` is a symbol of order `⟨V̊⟩⁴ M₁^{1/2}`** at the Gaussian scales, on the window. -/
-theorem gsymT_dtBasis (i : Fin 5) : TGSym B T (fun τ X V => jvT B τ X V ^ 4 * √(B.M1 τ X V))
-    (fun τ => dtBasis B i τ) := by
+theorem gsymT_dtBasis (i : Fin 5) : TGSym B T (fun τ X V ↦ jvT B τ X V ^ 4 * √(B.M1 τ X V))
+    (fun τ ↦ dtBasis B i τ) := by
   have hb := gsymT_basis B T i
-  have hga : ∀ τ X V, 0 ≤ gXt B τ X V ∧ gXt B τ X V ≤ bracket X := fun τ X V =>
+  have hga : ∀ τ X V, 0 ≤ gXt B τ X V ∧ gXt B τ X V ≤ bracket X := fun τ X V ↦
     ⟨gXt_nonneg B τ X V, gXt_le B τ X V⟩
   have hCs := symT_Cs B T (b := gVt B) hga
-  have hterm : ∀ k : Fin 3, TGSym B T (fun τ X V => jvT B τ X V ^ 4 * √(B.M1 τ X V))
-      (fun τ X V => B.Cs τ X * (vrT B τ X V k * pdV k (B.basis i τ) X V)) := fun k => by
-    have hpd := hb.pdV k fun τ _ X V => by
+  have hterm : ∀ k : Fin 3, TGSym B T (fun τ X V ↦ jvT B τ X V ^ 4 * √(B.M1 τ X V))
+      (fun τ X V ↦ B.Cs τ X * (vrT B τ X V k * pdV k (B.basis i τ) X V)) := fun k ↦ by
+    have hpd := hb.pdV k fun τ _ X V ↦ by
       have := jvT_pos B τ X V; have := B.Cs_pos τ X; simp only [gVt]; positivity
-    refine (hCs.mul ((gsymT_Vring B T k).mul hpd)).congr_order fun τ _ X V => ?_
+    refine (hCs.mul ((gsymT_Vring B T k).mul hpd)).congr_order fun τ _ X V ↦ ?_
     have := jvT_pos B τ X V; have := B.Cs_pos τ X
     simp only [gVt]
     field_simp
-  have hmain := (((hb.mono (C := 1) zero_le_one fun τ _ X V => by
+  have hmain := (((hb.mono (C := 1) zero_le_one fun τ _ X V ↦ by
     have h1 := one_le_jvT B τ X V
     have h0 := Real.sqrt_nonneg (B.M1 τ X V)
     rw [one_mul]
     exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ h1 (by norm_num)) h0).const_mul
-      (-(3 / 2))).sub (IsSymbol.sum Finset.univ fun k _ => hterm k))
+      (-(3 / 2))).sub (IsSymbol.sum Finset.univ fun k _ ↦ hterm k))
   refine ((scale_basic_to_gauss B T (symT_dCs_div B T)).mul hmain).congr_order
-    (fun τ _ X V => one_mul _) |>.congr fun τ _ X V => ?_
+    (fun τ _ X V ↦ one_mul _) |>.congr fun τ _ X V ↦ ?_
   simp only [dtBasis, Finset.mul_sum]
 
 /-! ### The pointwise bound on the window -/
 
 /-- `Φᵢ` is jointly smooth in `(τ, X, V)`. -/
-theorem smT_basis (i : Fin 5) : PhaseCalc.SmT (fun σ => B.basis i σ) := by
-  have hV : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 => B.Vring p.1 p.2.1 p.2.2) := by
+theorem smT_basis (i : Fin 5) : PhaseCalc.SmT (fun σ ↦ B.basis i σ) := by
+  have hV : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 ↦ B.Vring p.1 p.2.1 p.2.2) := by
     unfold Background.Vring
-    exact (B.contDiff_Cs3.inv fun p => (B.Cs_pos _ _).ne').smul
+    exact (B.contDiff_Cs3.inv fun p ↦ (B.Cs_pos _ _).ne').smul
       (contDiff_snd.snd.sub (B.contDiff_Ubar.comp contDiff_snd.fst))
   exact ((contDiff_refPoly_T i).comp hV).mul B.contDiff_sqrtM1
 
-theorem dt_basis (i : Fin 5) (τ : ℝ) : PhaseCalc.dt (fun σ => B.basis i σ) τ = dtBasis B i τ := by
+theorem dt_basis (i : Fin 5) (τ : ℝ) : PhaseCalc.dt (fun σ ↦ B.basis i σ) τ = dtBasis B i τ := by
   funext X V
   exact (hasDerivAt_basis_T B i τ X V).deriv
 
 /-- `∂_τ^j ∂^α_X ∂^β_V Φᵢ = ∂^α_X ∂^β_V (∂_τ^j Φᵢ)` for `j ≤ 1`. -/
 theorem iteratedDeriv_pdXV_basis (i : Fin 5) (α β : MI) (τ : ℝ) (X V : Vel 3) :
-    iteratedDeriv 1 (fun σ => pdXV α β (B.basis i σ) X V) τ =
+    iteratedDeriv 1 (fun σ ↦ pdXV α β (B.basis i σ) X V) τ =
       pdXV α β (dtBasis B i τ) X V := by
   rw [iteratedDeriv_one, ← dt_basis B i τ, PhaseCalc.pdXV_dt (smT_basis B i)]
   rfl
@@ -860,7 +860,7 @@ theorem jvT_pow_sqrtM1_le (N : ℕ) : ∃ K a : ℝ, 0 ≤ K ∧ 0 < a ∧ ∀ �
   obtain ⟨KT, hKT, hKs⟩ := Cs_upper_T B T
   obtain ⟨K, hK0, hK⟩ := bracket_pow_mul_exp_le (E := Vel 3) N (b := 5 / 12) (by norm_num)
   refine ⟨√Background.muConst * c ^ (-(3 / 2) : ℝ) * K, 5 / 24 / KT ^ 2, by positivity,
-    by positivity, fun τ hτ X V => ?_⟩
+    by positivity, fun τ hτ X V ↦ ?_⟩
   have hC := B.Cs_pos τ X
   have hcC := hcs τ hτ X
   have hCK := hKs τ hτ X
@@ -905,7 +905,7 @@ theorem jvT_pow_sqrtM1_le (N : ℕ) : ∃ K a : ℝ, 0 ≤ K ∧ 0 < a ∧ ∀ �
 /-- **Bridge**: a Gaussian-scale symbol of order `⟨V̊⟩⁴ M₁^{1/2}` on the window satisfies
 `|∂^α_X ∂^β_V f| ≤ K ⟨X⟩^{−|α|} e^{−a|V − Ū|²}`. -/
 theorem TGSym.pdXV_gauss_le {f : ℝ → PhaseFn}
-    (hf : TGSym B T (fun τ X V => jvT B τ X V ^ 4 * √(B.M1 τ X V)) f) (α β : MI) :
+    (hf : TGSym B T (fun τ X V ↦ jvT B τ X V ^ 4 * √(B.M1 τ X V)) f) (α β : MI) :
     ∃ K a : ℝ, 0 ≤ K ∧ 0 < a ∧ ∀ τ, AdmT T τ → ∀ X V,
       |pdXV α β (f τ) X V| ≤ K * (bracket X)⁻¹ ^ α.abs * Real.exp (-(a * ‖V - B.Ubar X‖ ^ 2)) := by
   obtain ⟨C, hC0, h⟩ := hf.pdXV_le α β
@@ -913,7 +913,7 @@ theorem TGSym.pdXV_gauss_le {f : ℝ → PhaseFn}
   set na := α.abs
   set nb := β.abs
   obtain ⟨K, a, hK0, ha, hK⟩ := jvT_pow_sqrtM1_le B T (4 + 2 * na + nb)
-  refine ⟨C * (c ^ nb)⁻¹ * K, a, by positivity, ha, fun τ hτ X V => ?_⟩
+  refine ⟨C * (c ^ nb)⁻¹ * K, a, by positivity, ha, fun τ hτ X V ↦ ?_⟩
   have h1 := h τ hτ X V
   rw [← PhaseCalc.pdXV_gen, ← PhaseCalc.abs_gen, ← PhaseCalc.abs_gen] at h1
   have hJ := bracket_pos X
@@ -949,19 +949,19 @@ theorem TGSym.pdXV_gauss_le {f : ℝ → PhaseFn}
 `|∂_τ^j ∂^α_X ∂^β_V Φᵢ(τ, X, V)| ≤ K ⟨X⟩^{−|α|} e^{−a|V − Ū(X)|²}` (`K`, `a` depend on `T`). -/
 theorem basis_time_bound (i : Fin 5) (α β : MI) (j : ℕ) (hj : j ≤ 1) :
     ∃ K a : ℝ, 0 ≤ K ∧ 0 < a ∧ ∀ τ ∈ Icc (-T) T, ∀ X V,
-      |iteratedDeriv j (fun σ => pdXV α β (B.basis i σ) X V) τ| ≤
+      |iteratedDeriv j (fun σ ↦ pdXV α β (B.basis i σ) X V) τ| ≤
         K * (bracket X)⁻¹ ^ α.abs * Real.exp (-(a * ‖V - B.Ubar X‖ ^ 2)) := by
   interval_cases j
   · have hb := (gsymT_basis B T i).mono (C := 1)
-      (m' := fun τ X V => jvT B τ X V ^ 4 * √(B.M1 τ X V)) zero_le_one fun τ _ X V => by
+      (m' := fun τ X V ↦ jvT B τ X V ^ 4 * √(B.M1 τ X V)) zero_le_one fun τ _ X V ↦ by
       have h1 := one_le_jvT B τ X V
       have h0 := Real.sqrt_nonneg (B.M1 τ X V)
       rw [one_mul]
       exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ h1 (by norm_num)) h0
     obtain ⟨K, a, hK, ha, h⟩ := TGSym.pdXV_gauss_le B T hb α β
-    exact ⟨K, a, hK, ha, fun τ hτ X V => by rw [iteratedDeriv_zero]; exact h τ hτ X V⟩
+    exact ⟨K, a, hK, ha, fun τ hτ X V ↦ by rw [iteratedDeriv_zero]; exact h τ hτ X V⟩
   · obtain ⟨K, a, hK, ha, h⟩ := TGSym.pdXV_gauss_le B T (gsymT_dtBasis B T i) α β
-    exact ⟨K, a, hK, ha, fun τ hτ X V => by
+    exact ⟨K, a, hK, ha, fun τ hτ X V ↦ by
       rw [iteratedDeriv_pdXV_basis]; exact h τ hτ X V⟩
 
 end SymCalcT

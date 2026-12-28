@@ -69,10 +69,10 @@ theorem mem_prodSet {Ω : Set E} {I : Set ℝ} {p : WithLp 2 (E × ℝ)} :
     p ∈ prodSet Ω I ↔ (WithLp.ofLp p).1 ∈ Ω ∧ (WithLp.ofLp p).2 ∈ I := Iff.rfl
 
 theorem prodSet_mono {Ω Ω' : Set E} {I I' : Set ℝ} (hΩ : Ω ⊆ Ω') (hI : I ⊆ I') :
-    prodSet Ω I ⊆ prodSet Ω' I' := fun _ hp => ⟨hΩ hp.1, hI hp.2⟩
+    prodSet Ω I ⊆ prodSet Ω' I' := fun _ hp ↦ ⟨hΩ hp.1, hI hp.2⟩
 
 theorem prodSet_subset_cylinder (Ω : Set E) (I : Set ℝ) : prodSet Ω I ⊆ cylinder Ω :=
-  fun _ hp => hp.1
+  fun _ hp ↦ hp.1
 
 variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
@@ -98,7 +98,7 @@ theorem contDiffAt_lift {g : E → ℝ} {φ : ℝ → ℝ} {k : WithTop ℕ∞} 
 
 theorem contDiffOn_lift {g : E → ℝ} {φ : ℝ → ℝ} {k : WithTop ℕ∞} {Ω : Set E}
     (hΩ : IsOpen Ω) (hg : ContDiffOn ℝ k g Ω) (hφ : ContDiff ℝ k φ) :
-    ContDiffOn ℝ k (lift g φ) (cylinder Ω) := fun _p hp =>
+    ContDiffOn ℝ k (lift g φ) (cylinder Ω) := fun _p hp ↦
   (contDiffAt_lift (hg.contDiffAt (hΩ.mem_nhds hp)) hφ).contDiffWithinAt
 
 /-! ### The Laplacian of the lift -/
@@ -147,9 +147,9 @@ theorem laplacian_lift_toLp {g : E → ℝ} {φ : ℝ → ℝ} {x : E} {t : ℝ}
     exact iteratedFDeriv_two_lift g φ (x, t) (0, 1)
   simp only [h1, h2, Fintype.sum_unique]
   rw [← ProductSlice.laplacian_spaceSlice hG e, ← ProductSlice.deriv_deriv_timeSlice hG]
-  have hsp : (fun y => prodFun g φ (y, t)) = φ t • g := by
+  have hsp : (fun y ↦ prodFun g φ (y, t)) = φ t • g := by
     funext y; simp [prodFun, mul_comm]
-  have htm : (fun s => prodFun g φ (x, s)) = fun s => g x * φ s := rfl
+  have htm : (fun s ↦ prodFun g φ (x, s)) = fun s ↦ g x * φ s := rfl
   rw [hsp, laplacian_smul (φ t) hg, htm, deriv_const_mul_field', deriv_const_mul_field']
   simp [mul_comm]
 
@@ -184,16 +184,16 @@ theorem measurableEmbedding_ofLp :
   (MeasurableEquiv.toLp 2 (E × ℝ)).symm.measurableEmbedding
 
 theorem integrableOn_lift_sq {g : E → ℝ} {φ : ℝ → ℝ} {Ω : Set E} {I : Set ℝ}
-    (hg : IntegrableOn (fun x => g x ^ 2) Ω) (hφ : IntegrableOn (fun t => φ t ^ 2) I) :
-    IntegrableOn (fun p => lift g φ p ^ 2) (prodSet Ω I) := by
-  have h : IntegrableOn (fun q : E × ℝ => g q.1 ^ 2 * φ q.2 ^ 2) (Ω ×ˢ I) := by
+    (hg : IntegrableOn (fun x ↦ g x ^ 2) Ω) (hφ : IntegrableOn (fun t ↦ φ t ^ 2) I) :
+    IntegrableOn (fun p ↦ lift g φ p ^ 2) (prodSet Ω I) := by
+  have h : IntegrableOn (fun q : E × ℝ ↦ g q.1 ^ 2 * φ q.2 ^ 2) (Ω ×ˢ I) := by
     have := hg.mul_prod hφ
     rwa [Measure.prod_restrict, ← Measure.volume_eq_prod] at this
   have h' := ((WithLp.volume_preserving_ofLp E ℝ).integrableOn_comp_preimage
-    measurableEmbedding_ofLp (f := fun q : E × ℝ => g q.1 ^ 2 * φ q.2 ^ 2)
+    measurableEmbedding_ofLp (f := fun q : E × ℝ ↦ g q.1 ^ 2 * φ q.2 ^ 2)
     (s := Ω ×ˢ I)).mpr h
-  have heq : (fun p : WithLp 2 (E × ℝ) => lift g φ p ^ 2) =
-      (fun q : E × ℝ => g q.1 ^ 2 * φ q.2 ^ 2) ∘ WithLp.ofLp := by
+  have heq : (fun p : WithLp 2 (E × ℝ) ↦ lift g φ p ^ 2) =
+      (fun q : E × ℝ ↦ g q.1 ^ 2 * φ q.2 ^ 2) ∘ WithLp.ofLp := by
     funext p; simp [lift, mul_pow]
   rw [heq]
   exact h'
@@ -201,14 +201,14 @@ theorem integrableOn_lift_sq {g : E → ℝ} {φ : ℝ → ℝ} {Ω : Set E} {I 
 theorem setIntegral_lift_sq (g : E → ℝ) (φ : ℝ → ℝ) (Ω : Set E) (I : Set ℝ) :
     ∫ p in prodSet Ω I, lift g φ p ^ 2 = (∫ x in Ω, g x ^ 2) * ∫ t in I, φ t ^ 2 := by
   have h := (WithLp.volume_preserving_ofLp E ℝ).setIntegral_preimage_emb
-    measurableEmbedding_ofLp (fun q : E × ℝ => g q.1 ^ 2 * φ q.2 ^ 2) (Ω ×ˢ I)
+    measurableEmbedding_ofLp (fun q : E × ℝ ↦ g q.1 ^ 2 * φ q.2 ^ 2) (Ω ×ˢ I)
   calc ∫ p in prodSet Ω I, lift g φ p ^ 2
       = ∫ p in (WithLp.ofLp : WithLp 2 (E × ℝ) → E × ℝ) ⁻¹' (Ω ×ˢ I),
           g (WithLp.ofLp p).1 ^ 2 * φ (WithLp.ofLp p).2 ^ 2 := by
         simp only [lift, mul_pow, prodSet]
     _ = ∫ y in Ω ×ˢ I, g y.1 ^ 2 * φ y.2 ^ 2 ∂((volume : Measure E).prod volume) := by
         rw [← Measure.volume_eq_prod]; exact h
-    _ = _ := setIntegral_prod_mul (fun a => g a ^ 2) (fun b => φ b ^ 2) Ω I
+    _ = _ := setIntegral_prod_mul (fun a ↦ g a ^ 2) (fun b ↦ φ b ^ 2) Ω I
 
 end Fubini
 
@@ -265,7 +265,7 @@ in `E ×₂ ℝ`. -/
 theorem sq_le_integral_mul {g : E → ℝ} {φ : ℝ → ℝ} {σ : ℝ}
     (hg : ContDiffOn ℝ 2 g (Metric.ball 0 1))
     (hpde : ∀ x ∈ Metric.ball (0 : E) 1, Δ g x = σ * g x)
-    (hint : IntegrableOn (fun x => g x ^ 2) (Metric.ball 0 1))
+    (hint : IntegrableOn (fun x ↦ g x ^ 2) (Metric.ball 0 1))
     (hφ : ContDiff ℝ 2 φ) (hφ'' : ∀ t, deriv (deriv φ) t = -σ * φ t) (hφ0 : φ 0 = 1)
     {x : E} {r : ℝ} (hr : 0 < r) (hx : Metric.closedBall x r ⊆ Metric.ball 0 1) :
     g x ^ 2 ≤ (1 / (volume (Metric.ball (0 : WithLp 2 (E × ℝ)) r)).toReal) *
@@ -281,11 +281,11 @@ theorem sq_le_integral_mul {g : E → ℝ} {φ : ℝ → ℝ} {σ : ℝ}
   have hcont : ContinuousOn (lift g φ)
       (Metric.closedBall (WithLp.toLp 2 (x, 0) : WithLp 2 (E × ℝ)) r) :=
     hu.continuousOn.mono (closedBall_toLp_subset_cylinder hx)
-  have hφint : IntegrableOn (fun t => φ t ^ 2) (Ioo (-r) r) :=
+  have hφint : IntegrableOn (fun t ↦ φ t ^ 2) (Ioo (-r) r) :=
     ((hφ.continuous.pow 2).integrableOn_Icc).mono_set Ioo_subset_Icc_self
   have hintB := integrableOn_lift_sq (φ := φ) (I := Ioo (-r) r) hint hφint
   have key := sq_le_of_mul_laplacian_nonneg_of_ball_subset hO hr hball
-    (prodSet_subset_cylinder _ _) hu (fun p hp => by rw [hharm p hp, mul_zero]) hcont hintB
+    (prodSet_subset_cylinder _ _) hu (fun p hp ↦ by rw [hharm p hp, mul_zero]) hcont hintB
   rw [setIntegral_lift_sq, lift_toLp, hφ0, mul_one, measureReal_def, Measure.addHaar_ball_center,
     ← one_div] at key
   exact key
@@ -295,7 +295,7 @@ theorem sq_le_integral_mul {g : E → ℝ} {φ : ℝ → ℝ} {σ : ℝ}
 omit [MeasurableSpace E] [BorelSpace E] in
 theorem deriv_deriv_cos (t : ℝ) : deriv (deriv Real.cos) t = -1 * Real.cos t := by
   rw [Real.deriv_cos']
-  have : (fun x => -Real.sin x) = -Real.sin := rfl
+  have : (fun x ↦ -Real.sin x) = -Real.sin := rfl
   rw [this, deriv.neg, Real.deriv_sin]
   ring
 
@@ -326,7 +326,7 @@ def quarterConst (φ : ℝ → ℝ) : ℝ :=
 theorem sq_le_quarterConst_mul {g : E → ℝ} {φ : ℝ → ℝ} {σ : ℝ}
     (hg : ContDiffOn ℝ 2 g (Metric.ball 0 1))
     (hpde : ∀ x ∈ Metric.ball (0 : E) 1, Δ g x = σ * g x)
-    (hint : IntegrableOn (fun x => g x ^ 2) (Metric.ball 0 1))
+    (hint : IntegrableOn (fun x ↦ g x ^ 2) (Metric.ball 0 1))
     (hφ : ContDiff ℝ 2 φ) (hφ'' : ∀ t, deriv (deriv φ) t = -σ * φ t) (hφ0 : φ 0 = 1)
     {x : E} (hx : x ∈ Metric.closedBall (0 : E) (5 / 8)) :
     g x ^ 2 ≤ quarterConst E φ * ∫ y in Metric.ball (0 : E) 1, g y ^ 2 := by
@@ -339,21 +339,21 @@ theorem sq_le_quarterConst_mul {g : E → ℝ} {φ : ℝ → ℝ} {σ : ℝ}
 theorem abs_le_of_laplacian_eq_self {g : E → ℝ}
     (hg : ContDiffOn ℝ 2 g (Metric.ball 0 1))
     (hpde : ∀ x ∈ Metric.ball (0 : E) 1, Δ g x = g x)
-    (hint : IntegrableOn (fun x => g x ^ 2) (Metric.ball 0 1))
+    (hint : IntegrableOn (fun x ↦ g x ^ 2) (Metric.ball 0 1))
     {x : E} (hx : x ∈ Metric.closedBall (0 : E) (5 / 8)) :
     |g x| ≤ Real.sqrt (quarterConst E Real.cos * ∫ y in Metric.ball (0 : E) 1, g y ^ 2) :=
-  Real.abs_le_sqrt (sq_le_quarterConst_mul hg (σ := 1) (fun x hx => by rw [hpde x hx, one_mul])
+  Real.abs_le_sqrt (sq_le_quarterConst_mul hg (σ := 1) (fun x hx ↦ by rw [hpde x hx, one_mul])
     hint Real.contDiff_cos deriv_deriv_cos Real.cos_zero hx)
 
 /-- **`Δg = −g`: `|g(x)| ≤ √(K_cosh ∫_{B₁} g²)` on `B_{1/2}`** (indeed on `B̄_{5/8}`). -/
 theorem abs_le_of_laplacian_eq_neg_self {g : E → ℝ}
     (hg : ContDiffOn ℝ 2 g (Metric.ball 0 1))
     (hpde : ∀ x ∈ Metric.ball (0 : E) 1, Δ g x = -g x)
-    (hint : IntegrableOn (fun x => g x ^ 2) (Metric.ball 0 1))
+    (hint : IntegrableOn (fun x ↦ g x ^ 2) (Metric.ball 0 1))
     {x : E} (hx : x ∈ Metric.closedBall (0 : E) (5 / 8)) :
     |g x| ≤ Real.sqrt (quarterConst E Real.cosh * ∫ y in Metric.ball (0 : E) 1, g y ^ 2) :=
   Real.abs_le_sqrt (sq_le_quarterConst_mul hg (σ := -1)
-    (fun x hx => by rw [hpde x hx, neg_one_mul]) hint Real.contDiff_cosh
+    (fun x hx ↦ by rw [hpde x hx, neg_one_mul]) hint Real.contDiff_cosh
     deriv_deriv_cosh Real.cosh_zero hx)
 
 end Bounds
@@ -376,7 +376,7 @@ theorem norm_sliceEmb_apply (y : E) : ‖sliceEmb E y‖ = ‖y‖ := by
 
 omit [FiniteDimensional ℝ E] in
 theorem norm_sliceEmb_le : ‖sliceEmb E‖ ≤ 1 :=
-  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun y => by
+  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun y ↦ by
     rw [norm_sliceEmb_apply, one_mul]
 
 omit [FiniteDimensional ℝ E] in
@@ -397,7 +397,7 @@ theorem iteratedFDeriv_eq_comp_sliceEmb {g : E → ℝ} {φ : ℝ → ℝ} {Ω :
     {x : E} (hx : x ∈ Ω) :
     iteratedFDeriv ℝ k g x =
       (iteratedFDeriv ℝ k (lift g φ) (sliceEmb E x)).compContinuousLinearMap
-        fun _ => sliceEmb E := by
+        fun _ ↦ sliceEmb E := by
   have hu : ContDiffOn ℝ ∞ (lift g φ) (cylinder Ω) := contDiffOn_lift hΩ hg hφ
   have hO : IsOpen (cylinder Ω) := isOpen_cylinder hΩ
   have hxO : sliceEmb E x ∈ cylinder Ω := by rw [mem_cylinder, sliceEmb_apply]; exact hx
@@ -417,8 +417,8 @@ theorem norm_iteratedFDeriv_le_lift {g : E → ℝ} {φ : ℝ → ℝ} {Ω : Set
   rw [iteratedFDeriv_eq_comp_sliceEmb hΩ hg hφ hφ0 k hx]
   refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
   have hprod : ∏ _i : Fin k, ‖sliceEmb E‖ ≤ 1 :=
-    Finset.prod_le_one₀ (fun _ _ => ContinuousLinearMap.opNorm_nonneg _)
-      (fun _ _ => norm_sliceEmb_le)
+    Finset.prod_le_one₀ (fun _ _ ↦ ContinuousLinearMap.opNorm_nonneg _)
+      (fun _ _ ↦ norm_sliceEmb_le)
   calc ‖iteratedFDeriv ℝ k (lift g φ) (sliceEmb E x)‖ * ∏ _i : Fin k, ‖sliceEmb E‖
       ≤ ‖iteratedFDeriv ℝ k (lift g φ) (sliceEmb E x)‖ * 1 :=
         mul_le_mul_of_nonneg_left hprod (norm_nonneg _)
@@ -431,7 +431,7 @@ variable [MeasurableSpace E] [BorelSpace E]
 theorem abs_lift_le {g : E → ℝ} {φ : ℝ → ℝ} {σ : ℝ}
     (hg : ContDiffOn ℝ 2 g (Metric.ball 0 1))
     (hpde : ∀ x ∈ Metric.ball (0 : E) 1, Δ g x = σ * g x)
-    (hint : IntegrableOn (fun x => g x ^ 2) (Metric.ball 0 1))
+    (hint : IntegrableOn (fun x ↦ g x ^ 2) (Metric.ball 0 1))
     (hφ : ContDiff ℝ 2 φ) (hφ'' : ∀ t, deriv (deriv φ) t = -σ * φ t) (hφ0 : φ 0 = 1)
     {Mφ : ℝ} (hMφ : ∀ t ∈ Icc (-(1 / 8)) (1 / 8), |φ t| ≤ Mφ)
     {x : E} (hx : x ∈ Metric.closedBall (0 : E) (1 / 2))
@@ -464,7 +464,7 @@ theorem abs_lift_le {g : E → ℝ} {φ : ℝ → ℝ} {σ : ℝ}
 theorem norm_iteratedFDeriv_le {g : E → ℝ} {φ : ℝ → ℝ} {σ : ℝ}
     (hg : ContDiffOn ℝ ∞ g (Metric.ball 0 1))
     (hpde : ∀ x ∈ Metric.ball (0 : E) 1, Δ g x = σ * g x)
-    (hint : IntegrableOn (fun x => g x ^ 2) (Metric.ball 0 1))
+    (hint : IntegrableOn (fun x ↦ g x ^ 2) (Metric.ball 0 1))
     (hφ : ContDiff ℝ ∞ φ) (hφ'' : ∀ t, deriv (deriv φ) t = -σ * φ t) (hφ0 : φ 0 = 1)
     {Mφ : ℝ} (hMφ : ∀ t ∈ Icc (-(1 / 8)) (1 / 8), |φ t| ≤ Mφ) (ℓ : ℕ) :
     ∀ k ≤ ℓ, ∀ x ∈ Metric.closedBall (0 : E) (1 / 2),
@@ -501,7 +501,7 @@ theorem norm_iteratedFDeriv_le {g : E → ℝ} {φ : ℝ → ℝ} {σ : ℝ}
   set M : ℝ := Mφ * Real.sqrt (quarterConst E φ * ∫ y in Metric.ball (0 : E) 1, g y ^ 2)
     with hM
   have hMbound : ∀ p ∈ Metric.closedBall (WithLp.toLp 2 (x, 0) : WithLp 2 (E × ℝ))
-      ((k : ℝ) * δ), |lift g φ p| ≤ M := fun p hp =>
+      ((k : ℝ) * δ), |lift g φ p| ≤ M := fun p hp ↦
     abs_lift_le hg2 hpde hint hφ2 hφ'' hφ0 hMφ hx (hsub hp)
   have hcauchy := norm_iteratedFDeriv_le_pow hO (hu.of_le (WithTop.coe_le_coe.mpr le_top))
     hharm k (WithLp.toLp 2 (x, 0)) hδpos hball hMbound

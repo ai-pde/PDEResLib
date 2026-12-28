@@ -30,7 +30,7 @@ variable {P : ImplodingProfile} {χ : R3 → ℝ} (w : Phi1Weight P χ)
 
 /-- In the far field `|X| > R₂ + 1`, `φ₁ = (1/2)^{c₂}(1 + c₃⟨X⟩)` near `X`. -/
 theorem field_eventuallyEq_far {X : R3} (hX : w.R2 + 1 < ‖X‖) :
-    w.field =ᶠ[𝓝 X] fun Y => (1 / 2 : ℝ) ^ w.c2 * (1 + w.c3 * bracket Y) := by
+    w.field =ᶠ[𝓝 X] fun Y ↦ (1 / 2 : ℝ) ^ w.c2 * (1 + w.c3 * bracket Y) := by
   filter_upwards [(isOpen_lt continuous_const continuous_norm).mem_nhds hX] with Y hY
   simp only [field, phi1Rad, bracket]
   rw [w.φb_eq_half ‖Y‖ (by rw [abs_of_nonneg (norm_nonneg Y)]; exact hY.le)]
@@ -41,16 +41,16 @@ theorem log_deriv_bound : ∃ C : ℝ, ∀ X : R3, |fderiv ℝ w.field X X - w.f
   set A : ℝ := (1 / 2 : ℝ) ^ w.c2
   have hA : 0 < A := by positivity
   have hc3 := w.c3_pos
-  have hcont : Continuous fun X : R3 => fderiv ℝ w.field X X - w.field X :=
+  have hcont : Continuous fun X : R3 ↦ fderiv ℝ w.field X X - w.field X :=
     ((w.contDiff_field'.continuous_fderiv (by simp)).clm_apply continuous_id).sub
       w.contDiff_field'.continuous
   obtain ⟨M, hM⟩ := (isCompact_closedBall (0 : R3) (w.R2 + 1)).exists_bound_of_continuousOn
     hcont.continuousOn
-  refine ⟨max M (A + A * w.c3), fun X => ?_⟩
+  refine ⟨max M (A + A * w.c3), fun X ↦ ?_⟩
   by_cases hX : w.R2 + 1 < ‖X‖
   · refine le_trans ?_ (le_max_right _ _)
     have hev := w.field_eventuallyEq_far hX
-    have hd : HasFDerivAt (fun Y => A * (1 + w.c3 * bracket Y))
+    have hd : HasFDerivAt (fun Y ↦ A * (1 + w.c3 * bracket Y))
         (A • (w.c3 • ((1 / (2 * bracket X)) • (2 • (innerSL ℝ X))))) X :=
       (((hasFDerivAt_bracket X).const_mul w.c3).const_add 1).const_mul A
     rw [hev.fderiv_eq, hd.fderiv, hev.eq_of_nhds]
@@ -77,7 +77,7 @@ theorem log_deriv_bound : ∃ C : ℝ, ∀ X : R3, |fderiv ℝ w.field X X - w.f
 theorem iteratedFDeriv_le_rpow (k : ℕ) :
     ∃ C : ℝ, ∀ X, ‖iteratedFDeriv ℝ k w.field X‖ ≤ C * w.field X ^ (1 - (k : ℝ)) := by
   obtain ⟨K, hK⟩ := w.iteratedFDeriv_le k
-  refine ⟨K, fun X => ?_⟩
+  refine ⟨K, fun X ↦ ?_⟩
   have hφ := w.field_pos X
   rw [Real.rpow_sub hφ, Real.rpow_one, Real.rpow_natCast, mul_div_assoc', le_div_iff₀
     (by positivity)]
@@ -138,14 +138,14 @@ theorem _root_.KineticTheory.Implosion.Background.Cs_eq_modSound
   rw [show s / B'.P.r = 1 / B'.P.r * s by ring]
 
 /-- A real macro field `(U, P, B)` as a `ℂ⁵`-valued field `(U₁, U₂, U₃, P, B)` (part B). -/
-def macroToSt5 (W : MacroField) : R3 → St5 := fun X => embL (W X)
+def macroToSt5 (W : MacroField) : R3 → St5 := fun X ↦ embL (W X)
 
 /-- The real parts `ℂ⁵ → ℝ³ × ℝ × ℝ`. -/
 def reSt5 : St5 →L[ℝ] Vel 3 × ℝ × ℝ :=
   (partUL Complex.reCLM).prod ((compL Complex.reCLM 3).prod (compL Complex.reCLM 4))
 
 /-- A `ℂ⁵`-valued field as a real macro field (real parts). -/
-def st5ToMacro (W : R3 → St5) : MacroField := fun X => reSt5 (W X)
+def st5ToMacro (W : R3 → St5) : MacroField := fun X ↦ reSt5 (W X)
 
 /-- `reSt5 (embL t)` equals `t`. -/
 theorem reSt5_embL (t : Vel 3 × ℝ × ℝ) : reSt5 (embL t) = t := by
@@ -162,20 +162,20 @@ theorem reSt5_embL (t : Vel 3 × ℝ × ℝ) : reSt5 (embL t) = t := by
 
 /-- `st5ToMacro (macroToSt5 W)` equals `W`. -/
 @[simp] theorem st5ToMacro_macroToSt5 (W : MacroField) : st5ToMacro (macroToSt5 W) = W :=
-  funext fun X => reSt5_embL (W X)
+  funext fun X ↦ reSt5_embL (W X)
 
 /-- `macroToSt5` is part B's `embed` of the components. -/
 theorem macroToSt5_eq_embed (W : MacroField) :
-    macroToSt5 W = embed (fun X => (W X).1) (fun X => (W X).2.1) (fun X => (W X).2.2) :=
+    macroToSt5 W = embed (fun X ↦ (W X).1) (fun X ↦ (W X).2.1) (fun X ↦ (W X).2.2) :=
   rfl
 
 /-- **The linearized Euler operator on real macro fields**: part B's `(L_{U,s}, L_{P,s},
 L_{B,s})` (3.9c) for the background `bg`. -/
 def eulerOp (bg : FluidEquations.CompressibleEuler.Implosion.Background) (s : ℝ)
-    (W : MacroField) : MacroField := fun X =>
-  (bg.LU (fun _ Y => (W Y).1) (fun _ Y => (W Y).2.1) (fun _ Y => (W Y).2.2) s X,
-    bg.LP (fun _ Y => (W Y).1) (fun _ Y => (W Y).2.1) s X,
-    bg.LB (fun _ Y => (W Y).1) (fun _ Y => (W Y).2.1) (fun _ Y => (W Y).2.2) s X)
+    (W : MacroField) : MacroField := fun X ↦
+  (bg.LU (fun _ Y ↦ (W Y).1) (fun _ Y ↦ (W Y).2.1) (fun _ Y ↦ (W Y).2.2) s X,
+    bg.LP (fun _ Y ↦ (W Y).1) (fun _ Y ↦ (W Y).2.1) s X,
+    bg.LB (fun _ Y ↦ (W Y).1) (fun _ Y ↦ (W Y).2.1) (fun _ Y ↦ (W Y).2.2) s X)
 
 /-- **Identification of the operators**: on differentiable real fields, `eulerOp` is part B's
 complex operator `opE` (so `eulerOp B'.euler s` is part B's `L_{E,s}` = `LEs P χ R₀ s` and
@@ -184,8 +184,8 @@ theorem macroToSt5_eulerOp (bg : FluidEquations.CompressibleEuler.Implosion.Back
     {W : MacroField} (hW : Differentiable ℝ W) :
     macroToSt5 (eulerOp bg s W) = opE bg s (macroToSt5 W) := by
   funext X
-  have h := opE_embed bg s (fun _ Y => (W Y).1) (fun _ Y => (W Y).2.1)
-    (fun _ Y => (W Y).2.2) hW.fst hW.snd.fst hW.snd.snd X
+  have h := opE_embed bg s (fun _ Y ↦ (W Y).1) (fun _ Y ↦ (W Y).2.1)
+    (fun _ Y ↦ (W Y).2.2) hW.fst hW.snd.fst hW.snd.snd X
   rw [macroToSt5_eq_embed]
   exact h.symm
 
@@ -221,24 +221,24 @@ theorem lsLapIter_macroToSt5 {W : MacroField} (hW : ContDiff ℝ ∞ W) (k : ℕ
   rw [lsLapIter_eq (W := macroToSt5 W) (embL.contDiff.comp hW)]
   exact Background.FMAux.lapIter_clm embL hW k
 
-/-- If `g` is differentiable at `Y`, then `fderiv ℝ (fun Z => L (g Z)) Y v` equals `L (fderiv ℝ g
+/-- If `g` is differentiable at `Y`, then `fderiv ℝ (fun Z ↦ L (g Z)) Y v` equals `L (fderiv ℝ g
 Y v)`. -/
 theorem fderiv_clm_apply' {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     (L : (Vel 3 × ℝ × ℝ) →L[ℝ] G) {g : Vel 3 → Vel 3 × ℝ × ℝ} {Y : Vel 3}
     (hg : DifferentiableAt ℝ g Y) (v : Vel 3) :
-    fderiv ℝ (fun Z => L (g Z)) Y v = L (fderiv ℝ g Y v) := by
-  rw [show (fun Z => L (g Z)) = L ∘ g from rfl, fderiv_comp Y L.differentiableAt hg,
+    fderiv ℝ (fun Z ↦ L (g Z)) Y v = L (fderiv ℝ g Y v) := by
+  rw [show (fun Z ↦ L (g Z)) = L ∘ g from rfl, fderiv_comp Y L.differentiableAt hg,
     ContinuousLinearMap.fderiv]
   rfl
 
 /-- `Δᵏ` acts componentwise on macro fields. -/
 theorem lapIter_components {W : MacroField} (hW : ContDiff ℝ ∞ W) (k : ℕ) :
-    KineticTheory.Implosion.lapIter k (fun Y => (W Y).1) =
-        (fun Y => (KineticTheory.Implosion.lapIter k W Y).1) ∧
-      KineticTheory.Implosion.lapIter k (fun Y => (W Y).2.1) =
-        (fun Y => (KineticTheory.Implosion.lapIter k W Y).2.1) ∧
-      KineticTheory.Implosion.lapIter k (fun Y => (W Y).2.2) =
-        (fun Y => (KineticTheory.Implosion.lapIter k W Y).2.2) :=
+    KineticTheory.Implosion.lapIter k (fun Y ↦ (W Y).1) =
+        (fun Y ↦ (KineticTheory.Implosion.lapIter k W Y).1) ∧
+      KineticTheory.Implosion.lapIter k (fun Y ↦ (W Y).2.1) =
+        (fun Y ↦ (KineticTheory.Implosion.lapIter k W Y).2.1) ∧
+      KineticTheory.Implosion.lapIter k (fun Y ↦ (W Y).2.2) =
+        (fun Y ↦ (KineticTheory.Implosion.lapIter k W Y).2.2) :=
   ⟨Background.FMAux.lapIter_clm (ContinuousLinearMap.fst ℝ (Vel 3) (ℝ × ℝ)) hW k,
     Background.FMAux.lapIter_clm ((ContinuousLinearMap.fst ℝ ℝ ℝ).comp
       (ContinuousLinearMap.snd ℝ (Vel 3) (ℝ × ℝ))) hW k,
@@ -270,23 +270,23 @@ theorem topPair_eq {A B : MacroField} (hA : ContDiff ℝ ∞ A) (hB : ContDiff �
   split_ifs with hn
   · simp only [macroPair, a1, a2, a3, b1, b2, b3, macroToSt5, wInner_embL]
   · have hdU : ∀ (W : MacroField), ContDiff ℝ ∞ W → ∀ (i : Fin 3),
-        fderiv ℝ (fun Y => (W Y).1) X (EuclideanSpace.single i 1) =
-          (fderiv ℝ W X (EuclideanSpace.single i 1)).1 := fun W hW i =>
+        fderiv ℝ (fun Y ↦ (W Y).1) X (EuclideanSpace.single i 1) =
+          (fderiv ℝ W X (EuclideanSpace.single i 1)).1 := fun W hW i ↦
       fderiv_clm_apply' (ContinuousLinearMap.fst ℝ (Vel 3) (ℝ × ℝ))
         (hW.differentiable (by simp) X) _
     have hdP : ∀ (W : MacroField), ContDiff ℝ ∞ W → ∀ (i : Fin 3),
-        fderiv ℝ (fun Y => (W Y).2.1) X (EuclideanSpace.single i 1) =
-          (fderiv ℝ W X (EuclideanSpace.single i 1)).2.1 := fun W hW i =>
+        fderiv ℝ (fun Y ↦ (W Y).2.1) X (EuclideanSpace.single i 1) =
+          (fderiv ℝ W X (EuclideanSpace.single i 1)).2.1 := fun W hW i ↦
       fderiv_clm_apply' ((ContinuousLinearMap.fst ℝ ℝ ℝ).comp
         (ContinuousLinearMap.snd ℝ (Vel 3) (ℝ × ℝ))) (hW.differentiable (by simp) X) _
     have hdB : ∀ (W : MacroField), ContDiff ℝ ∞ W → ∀ (i : Fin 3),
-        fderiv ℝ (fun Y => (W Y).2.2) X (EuclideanSpace.single i 1) =
-          (fderiv ℝ W X (EuclideanSpace.single i 1)).2.2 := fun W hW i =>
+        fderiv ℝ (fun Y ↦ (W Y).2.2) X (EuclideanSpace.single i 1) =
+          (fderiv ℝ W X (EuclideanSpace.single i 1)).2.2 := fun W hW i ↦
       fderiv_clm_apply' ((ContinuousLinearMap.snd ℝ ℝ ℝ).comp
         (ContinuousLinearMap.snd ℝ (Vel 3) (ℝ × ℝ))) (hW.differentiable (by simp) X) _
     have hpd : ∀ (W : MacroField), ContDiff ℝ ∞ W → ∀ (i : Fin 3),
         HyperbolicEquations.pd i (macroToSt5 W) X =
-          embL (fderiv ℝ W X (EuclideanSpace.single i 1)) := fun W hW i =>
+          embL (fderiv ℝ W X (EuclideanSpace.single i 1)) := fun W hW i ↦
       fderiv_clm_apply' embL (hW.differentiable (by simp) X) _
     simp only [macroPair, a1, a2, a3, b1, b2, b3, hpd _ hLA, hpd _ hLB, wInner_embL,
       hdU _ hLA, hdU _ hLB, hdP _ hLA, hdP _ hLB, hdB _ hLA, hdB _ hLB]
@@ -320,8 +320,8 @@ theorem l2Inner_macroToSt5 (η : ℝ) (A B : MacroField) :
 X => φ X ^ (2 * n) * bracket X ^ η * topPair n A B X` is integrable. -/
 theorem integrable_topPair {φ : R3 → ℝ} (hφ : Continuous φ) (η : ℝ) {A B : MacroField}
     (hA : ContDiff ℝ ∞ A) (hB : ContDiff ℝ ∞ B) (hBc : HasCompactSupport B) (n : ℕ) :
-    Integrable fun X => φ X ^ (2 * n) * bracket X ^ η * topPair n A B X := by
-  have hc : Continuous fun X => φ X ^ (2 * n) * bracket X ^ η :=
+    Integrable fun X ↦ φ X ^ (2 * n) * bracket X ^ η * topPair n A B X := by
+  have hc : Continuous fun X ↦ φ X ^ (2 * n) * bracket X ^ η :=
     (hφ.pow _).mul (continuous_bracket_rpow η)
   have hA' : ContDiff ℝ ∞ (macroToSt5 A) := embL.contDiff.comp hA
   have hB' : ContDiff ℝ ∞ (macroToSt5 B) := embL.contDiff.comp hB
@@ -332,30 +332,30 @@ theorem integrable_topPair {φ : R3 → ℝ} (hφ : Continuous φ) (η : ℝ) {A
     FluidEquations.CompressibleEuler.Implosion.LinearStability.contDiff_lapIter (n / 2) hB'
   have hLBc := hasCompactSupport_lapIter
     (n / 2) hBc'
-  have hC : Integrable fun X =>
+  have hC : Integrable fun X ↦
       ((φ X ^ (2 * n) * bracket X ^ η : ℝ) : ℂ) * ((topPair n A B X : ℝ) : ℂ) := by
     simp_rw [topPair_eq hA hB n]
     split_ifs
     · exact integrable_wInner hc
         hLA.continuous hLB.continuous hLBc
     · simp_rw [Finset.mul_sum]
-      exact integrable_finsetSum _ fun i _ =>
+      exact integrable_finsetSum _ fun i _ ↦
         integrable_wInner hc
           (contDiff_pd hLA i).continuous
           (contDiff_pd hLB i).continuous
           (hasCompactSupport_pd hLBc i)
   simpa [← Complex.ofReal_mul] using hC.re
 
-/-- Assume `A` is continuous, `B` is continuous, and `B` has compact support. Then `fun X =>
+/-- Assume `A` is continuous, `B` is continuous, and `B` has compact support. Then `fun X ↦
 bracket X ^ η * macroPair id id A B X` is integrable. -/
 theorem integrable_macroPair (η : ℝ) {A B : MacroField} (hA : Continuous A) (hB : Continuous B)
     (hBc : HasCompactSupport B) :
-    Integrable fun X => bracket X ^ η * macroPair id id A B X := by
+    Integrable fun X ↦ bracket X ^ η * macroPair id id A B X := by
   have hC := integrable_wInner
     (continuous_bracket_rpow η)
     (embL.continuous.comp hA) (embL.continuous.comp hB) (hBc.comp_left (map_zero embL))
   have e : ∀ X : Vel 3, ((bracket X ^ η : ℝ) : ℂ) * wInner (embL (A X)) (embL (B X)) =
-      ((bracket X ^ η * macroPair id id A B X : ℝ) : ℂ) := fun X => by
+      ((bracket X ^ η * macroPair id id A B X : ℝ) : ℂ) := fun X ↦ by
     rw [wInner_embL, ← Complex.ofReal_mul]; rfl
   simp_rw [Function.comp_apply, e] at hC
   simpa using hC.re
@@ -413,9 +413,9 @@ theorem XnNorm_st5ToMacro {P : ImplodingProfile} {χ : R3 → ℝ} (w : Phi1Weig
   rw [← h]
   exact Real.sqrt_sq (norm_nonneg _)
 
-/-- `(st5ToMacro W X).1` equals `WithLp.toLp 2 fun i => (W X (uIdx i)).re`. -/
+/-- `(st5ToMacro W X).1` equals `WithLp.toLp 2 fun i ↦ (W X (uIdx i)).re`. -/
 theorem st5ToMacro_fst (W : R3 → St5) (X : R3) :
-    (st5ToMacro W X).1 = WithLp.toLp 2 fun i => (W X (uIdx i)).re := rfl
+    (st5ToMacro W X).1 = WithLp.toLp 2 fun i ↦ (W X (uIdx i)).re := rfl
 
 /-- `(st5ToMacro W X).2.1` equals `(W X 3).re`. -/
 theorem st5ToMacro_snd_fst (W : R3 → St5) (X : R3) : (st5ToMacro W X).2.1 = (W X 3).re := rfl

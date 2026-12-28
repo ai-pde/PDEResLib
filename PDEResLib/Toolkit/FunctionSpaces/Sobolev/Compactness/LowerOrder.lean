@@ -116,7 +116,7 @@ theorem totallyBounded_inclusion_image_of_totallyBounded (h : k ≤ k') {R : ℝ
         (∀ i ≤ k', eLpNorm (weakIteratedFDeriv μ Ω i f) p (μ.restrict Ω) ≤ ENNReal.ofReal R) ∧
         u =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω j f}) :
     TotallyBounded (inclusion ℝ μ Ω p F h '' closedBall (0 : WkpSpace μ Ω p k' F) R) := by
-  refine totallyBounded_of_forall_derivLp fun j hj => ?_
+  refine totallyBounded_of_forall_derivLp fun j hj ↦ ?_
   set L : (E [×j]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F j :=
     ((FrobeniusMultilinear.continuousLinearEquiv E F j).symm :
       (E [×j]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F j) with hL
@@ -124,12 +124,12 @@ theorem totallyBounded_inclusion_image_of_totallyBounded (h : k ≤ k') {R : ℝ
   rintro _ ⟨_, ⟨u, hu, rfl⟩, rfl⟩
   rw [mem_closedBall_zero_iff] at hu
   have hD : ∀ i (hi : i ≤ k'), eLpNorm (weakIteratedFDeriv μ Ω i u) p (μ.restrict Ω) ≤
-      ENNReal.ofReal R := fun i hi => by
+      ENNReal.ofReal R := fun i hi ↦ by
     calc eLpNorm (weakIteratedFDeriv μ Ω i u) p (μ.restrict Ω)
         ≤ ‖derivLp i hi u‖ₑ := by
           rw [enorm_derivLp]
           exact eLpNorm_mono
-            (u.memWkp.memLp_weakIteratedFDeriv hi).aestronglyMeasurable fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+            (u.memWkp.memLp_weakIteratedFDeriv hi).aestronglyMeasurable fun x ↦ FrobeniusMultilinear.norm_le_norm_toFrobenius _
       _ ≤ ENNReal.ofReal R := by
           rw [← ofReal_norm]
           exact ENNReal.ofReal_le_ofReal ((norm_derivLp_le i hi u).trans hu)
@@ -159,9 +159,9 @@ theorem exists_subseq_tendsto_inclusion_of_totallyBounded (h : k ≤ k')
     (hT : ∀ R : ℝ, TotallyBounded (inclusion ℝ μ Ω p F h '' closedBall (0 : WkpSpace μ Ω p k' F) R))
     (u : ℕ → WkpSpace μ Ω p k' F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) :
     ∃ (φ : ℕ → ℕ) (a : WkpSpace μ Ω p k F), StrictMono φ ∧
-      Tendsto (fun n => inclusion ℝ μ Ω p F h (u (φ n))) atTop (𝓝 a) := by
+      Tendsto (fun n ↦ inclusion ℝ μ Ω p F h (u (φ n))) atTop (𝓝 a) := by
   obtain ⟨a, -, φ, hφ, hlim⟩ := ((hT C).closure.isCompact_of_isClosed isClosed_closure
-    ).tendsto_subseq fun n => subset_closure ⟨u n, mem_closedBall_zero_iff.2 (hC n), rfl⟩
+    ).tendsto_subseq fun n ↦ subset_closure ⟨u n, mem_closedBall_zero_iff.2 (hC n), rfl⟩
   exact ⟨φ, a, hφ, hlim⟩
 
 end WkpSpace
@@ -180,7 +180,7 @@ namespace WkpSpace
 omit [μ.IsAddHaarMeasure] in
 /-- The inclusion `W^{k',p}(Ω; F) → W^{k,p}(Ω; F)`, `k ≤ k'`, is injective. -/
 theorem inclusion_injective (h : k ≤ k') :
-    Function.Injective (inclusion ℝ μ Ω p F h) := fun u v huv =>
+    Function.Injective (inclusion ℝ μ Ω p F h) := fun u v huv ↦
   toLp_injective (by rw [← toLp_inclusion (𝕜 := ℝ) h u, ← toLp_inclusion (𝕜 := ℝ) h v, huv])
 
 /-- **`W^{k',p}(Ω) ⋐ W^{k,p}(Ω)` on bounded convex sets, total boundedness**: for `Ω` bounded,
@@ -189,7 +189,7 @@ of the ball of radius `R` of `W^{k',p}(Ω; F)` is totally bounded. -/
 theorem totallyBounded_inclusion_image_of_convex (hp : p ≠ ∞) (hΩc : Convex ℝ (Ω : Set E))
     (hΩb : Bornology.IsBounded (Ω : Set E)) (h : k < k') (R : ℝ) :
     TotallyBounded (inclusion ℝ μ Ω p F h.le '' closedBall (0 : WkpSpace μ Ω p k' F) R) :=
-  totallyBounded_inclusion_image_of_totallyBounded h.le fun _ hj =>
+  totallyBounded_inclusion_image_of_totallyBounded h.le fun _ hj ↦
     totallyBounded_setOf_weakIteratedFDeriv_of_convex_of_lt hp hΩc hΩb R (hj.trans_lt h)
 
 /-- **`W^{k',p}(Ω) ⋐ W^{k,p}(Ω)` on bounded convex sets**: for `Ω` bounded, convex and open,
@@ -208,7 +208,7 @@ theorem exists_subseq_tendsto_inclusion_of_convex (hp : p ≠ ∞) (hΩc : Conve
     (hΩb : Bornology.IsBounded (Ω : Set E)) (h : k < k') (u : ℕ → WkpSpace μ Ω p k' F) {C : ℝ}
     (hC : ∀ n, ‖u n‖ ≤ C) :
     ∃ (φ : ℕ → ℕ) (a : WkpSpace μ Ω p k F), StrictMono φ ∧
-      Tendsto (fun n => inclusion ℝ μ Ω p F h.le (u (φ n))) atTop (𝓝 a) :=
+      Tendsto (fun n ↦ inclusion ℝ μ Ω p F h.le (u (φ n))) atTop (𝓝 a) :=
   exists_subseq_tendsto_inclusion_of_totallyBounded h.le
     (totallyBounded_inclusion_image_of_convex hp hΩc hΩb h) u hC
 
@@ -233,7 +233,7 @@ theorem exists_norm_inclusion_le_toLp_of_convex (hp : p ≠ ∞) (hΩc : Convex 
     ∃ C : ℝ, 0 ≤ C ∧ ∀ u : WkpSpace μ Ω p k' F,
       ‖inclusion ℝ μ Ω p F h.le u‖ ≤ ε * ‖u‖ + C * ‖u.toLp‖ :=
   exists_norm_inclusion_le_of_convex hp hΩc hΩb h (toLpCLM ℝ μ Ω p k F)
-    (fun _ _ huv => toLp_injective huv) hε
+    (fun _ _ huv ↦ toLp_injective huv) hε
 
 end WkpSpace
 

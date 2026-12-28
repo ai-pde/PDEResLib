@@ -35,7 +35,7 @@ noncomputable def cutoff (x₀ : E) (R : ℝ) (x : E) : ℝ := H (arg x₀ R x)
 
 theorem contDiff_arg (x₀ : E) (R : ℝ) : ContDiff ℝ ∞ (arg x₀ R) := by
   unfold arg
-  have h1 : ContDiff ℝ ∞ (fun x : E => ‖x - x₀‖ ^ 2) :=
+  have h1 : ContDiff ℝ ∞ (fun x : E ↦ ‖x - x₀‖ ^ 2) :=
     ContDiff.norm_sq ℝ (contDiff_id.sub contDiff_const)
   exact (contDiff_const.sub ((contDiff_const.mul h1).div_const _)).div_const _
 
@@ -103,7 +103,7 @@ theorem hasFDerivAt_arg (x₀ : E) {R : ℝ} (hR : 0 < R) (x : E) :
       ((-(4 / R ^ 2) / 5) • ((2 : ℝ) • (innerSL ℝ (x - x₀)))) x := by
   have h1 := ((hasFDerivAt_id x).sub_const x₀).norm_sq
   have h2 := (h1.const_mul (4 / (5 * R ^ 2) : ℝ)).const_sub (9 / 5 : ℝ)
-  have heq : arg x₀ R = fun y => 9 / 5 - 4 / (5 * R ^ 2) * ‖y - x₀‖ ^ 2 := by
+  have heq : arg x₀ R = fun y ↦ 9 / 5 - 4 / (5 * R ^ 2) * ‖y - x₀‖ ^ 2 := by
     funext y; unfold arg; field_simp
   rw [heq]
   refine HasFDerivAt.congr_fderiv h2 ?_
@@ -164,6 +164,6 @@ theorem exists_deriv_bound :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (x₀ : E) (R : ℝ), 0 < R → ∀ (x : E) (i : Fin n),
       |fderiv ℝ (cutoff x₀ R) x (EuclideanSpace.single i (1 : ℝ))| ≤ C / R := by
   obtain ⟨M, hM0, hM⟩ := SmoothStep.exists_bound_deriv
-  exact ⟨12 * M / 5, by positivity, fun x₀ R hR x i => abs_fderiv_cutoff_le hM x₀ hR x i⟩
+  exact ⟨12 * M / 5, by positivity, fun x₀ R hR x i ↦ abs_fderiv_cutoff_le hM x₀ hR x i⟩
 
 end EuclideanBallCutoff

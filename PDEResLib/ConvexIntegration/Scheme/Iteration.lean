@@ -26,7 +26,7 @@ Main results, for `hs : sch.HasStep`, `η > 0` and an initial state `s₀`:
   `δ = 2^{-(q+2)}`, `σ = 2^{-(q+1)}`);
 * `Scheme.defectEstimates_seq` is (28d) and `Scheme.dyadicIncrements_ρ`/`dyadicIncrements_u`
   are (28a)/(28b), `Scheme.locallySummableIncrements_w` is (28c);
-* the limits `limit (fun q => sch.ρ (seq q))` etc. exist on `(0,1)`, the convergence is locally
+* the limits `limit (fun q ↦ sch.ρ (seq q))` etc. exist on `(0,1)`, the convergence is locally
   uniform there (`Scheme.tendstoLocallyUniformlyOn_ρ`, …), the limit is continuous on `(0,1)`
   whenever the approximations are (`Scheme.continuousOn_limit_ρ`, …), and
   `Scheme.defect_seq_le` says the defect tends to zero uniformly on compacts;
@@ -59,14 +59,14 @@ lemma isOpen_Iσ (σ : ℝ) : IsOpen (Iσ σ) := isOpen_Ioo
 
 /-- If `σ ≤ σ'`, then `Iσ σ'` is contained in `Iσ σ`. -/
 lemma Iσ_subset_Iσ {σ σ' : ℝ} (h : σ ≤ σ') : Iσ σ' ⊆ Iσ σ :=
-  fun _ ht => ⟨h.trans_lt ht.1, ht.2.trans_le (by linarith)⟩
+  fun _ ht ↦ ⟨h.trans_lt ht.1, ht.2.trans_le (by linarith)⟩
 
 /-- If `1 / 2 ≤ σ`, then `Iσ σ` is empty. -/
 lemma Iσ_eq_empty {σ : ℝ} (h : 1 / 2 ≤ σ) : Iσ σ = ∅ := Ioo_eq_empty (by linarith)
 
 /-- If `0 ≤ σ`, then `Iσ σ` is contained in `Ioo 0 1`. -/
 lemma Iσ_subset_Ioo {σ : ℝ} (h : 0 ≤ σ) : Iσ σ ⊆ Ioo 0 1 :=
-  fun _ ht => ⟨h.trans_lt ht.1, ht.2.trans_le (by linarith)⟩
+  fun _ ht ↦ ⟨h.trans_lt ht.1, ht.2.trans_le (by linarith)⟩
 
 /-- `t` belongs to `Iσ σ` if and only if `σ` is strictly less than `min t (1 - t)`. -/
 lemma mem_Iσ_iff_lt_min {σ t : ℝ} : t ∈ Iσ σ ↔ σ < min t (1 - t) := by
@@ -123,7 +123,7 @@ lemma mem_J {q : ℕ} {t : ℝ} : t ∈ J q ↔ dyad q < t ∧ t < 1 - dyad q :=
 lemma mem_J_iff_lt_min {q : ℕ} {t : ℝ} : t ∈ J q ↔ dyad q < min t (1 - t) := mem_Iσ_iff_lt_min
 
 /-- `J` is monotone. -/
-lemma J_mono : Monotone J := fun _ _ h => Iσ_subset_Iσ (dyad_antitone h)
+lemma J_mono : Monotone J := fun _ _ h ↦ Iσ_subset_Iσ (dyad_antitone h)
 
 /-- `J q` is open. -/
 lemma isOpen_J (q : ℕ) : IsOpen (J q) := isOpen_Ioo
@@ -146,7 +146,7 @@ lemma exists_mem_J {t : ℝ} (ht : t ∈ Ioo 0 1) : ∃ q, t ∈ J q := by
 lemma iUnion_J : ⋃ q, J q = Ioo 0 1 := by
   ext t
   simp only [mem_iUnion]
-  exact ⟨fun ⟨q, hq⟩ => J_subset_Ioo q hq, exists_mem_J⟩
+  exact ⟨fun ⟨q, hq⟩ ↦ J_subset_Ioo q hq, exists_mem_J⟩
 
 /-- `Iσ (dyad (q+1) / 2) = J (q + 2)`: the `σ/2` of the step is the next dyadic scale. -/
 lemma Iσ_dyad_half (q : ℕ) : Iσ (dyad (q + 1) / 2) = J (q + 1 + 1) := by
@@ -165,9 +165,9 @@ lemma ratio_lt_one {c : ℝ} (hc : 0 < c) : ratio c < 1 :=
 /-- `dyad q ^ c` equals `ratio c ^ q`. -/
 lemma dyad_rpow_eq (q : ℕ) (c : ℝ) : dyad q ^ c = ratio c ^ q := dyad_rpow q c
 
-/-- If `0 < c`, then the map `fun q => dyad (q + 1) ^ c` is summable. -/
-lemma summable_dyad_rpow {c : ℝ} (hc : 0 < c) : Summable fun q => dyad (q + 1) ^ c := by
-  have : (fun q => dyad (q + 1) ^ c) = fun q => ratio c * ratio c ^ q := by
+/-- If `0 < c`, then the map `fun q ↦ dyad (q + 1) ^ c` is summable. -/
+lemma summable_dyad_rpow {c : ℝ} (hc : 0 < c) : Summable fun q ↦ dyad (q + 1) ^ c := by
+  have : (fun q ↦ dyad (q + 1) ^ c) = fun q ↦ ratio c * ratio c ^ q := by
     funext q; rw [dyad_rpow_eq, pow_succ, mul_comm]
   rw [this]
   exact (summable_geometric_of_lt_one (ratio_pos c).le (ratio_lt_one hc)).mul_left _
@@ -176,7 +176,7 @@ lemma summable_dyad_rpow {c : ℝ} (hc : 0 < c) : Summable fun q => dyad (q + 1)
 lemma tsum_dyad_rpow_le {c : ℝ} (hc : 0 < c) : ∑' q, dyad (q + 1) ^ c ≤ (1 - ratio c)⁻¹ := by
   have h0 := (ratio_pos c).le
   have h1 := ratio_lt_one hc
-  have : (fun q => dyad (q + 1) ^ c) = fun q => ratio c * ratio c ^ q := by
+  have : (fun q ↦ dyad (q + 1) ^ c) = fun q ↦ ratio c * ratio c ^ q := by
     funext q; rw [dyad_rpow_eq, pow_succ, mul_comm]
   rw [this, tsum_mul_left, tsum_geometric_of_lt_one h0 h1]
   have : 0 ≤ (1 - ratio c)⁻¹ := inv_nonneg.2 (by linarith)
@@ -189,10 +189,10 @@ lemma sum_ite_le_of_subsingleton {P : ℕ → Prop} [DecidablePred P]
     ∑ n ∈ s, (if P n then x else 0) ≤ x := by
   by_cases hex : ∃ n ∈ s, P n
   · obtain ⟨n₀, hn₀s, hn₀⟩ := hex
-    rw [Finset.sum_eq_single_of_mem n₀ hn₀s fun n _ hne => if_neg fun hn => hne (hP n n₀ hn hn₀),
+    rw [Finset.sum_eq_single_of_mem n₀ hn₀s fun n _ hne ↦ if_neg fun hn ↦ hne (hP n n₀ hn hn₀),
       if_pos hn₀]
   · simp only [not_exists, not_and] at hex
-    rw [Finset.sum_eq_zero fun n hn => if_neg (hex n hn)]
+    rw [Finset.sum_eq_zero fun n hn ↦ if_neg (hex n hn)]
     exact hx
 
 /-- At most one `q` satisfies `t ∈ J (q+1) \ J q`. -/
@@ -215,7 +215,7 @@ lemma sum_ite_dyad_rpow_le {c : ℝ} (hc : 0 < c) (q₀ N : ℕ) :
   have hr0 := (ratio_pos c).le
   have hr1 := ratio_lt_one hc
   calc ∑ q ∈ Finset.range N, (if q₀ ≤ q then dyad (q + 1) ^ c else 0)
-      = ∑ q ∈ (Finset.range N).filter (fun q => q₀ ≤ q), dyad (q + 1) ^ c :=
+      = ∑ q ∈ (Finset.range N).filter (fun q ↦ q₀ ≤ q), dyad (q + 1) ^ c :=
         (Finset.sum_filter _ _).symm
     _ = ∑ q ∈ Finset.Ico q₀ N, dyad (q + 1) ^ c := by
         congr 1
@@ -224,14 +224,14 @@ lemma sum_ite_dyad_rpow_le {c : ℝ} (hc : 0 < c) (q₀ N : ℕ) :
         exact and_comm
     _ = ∑ k ∈ Finset.range (N - q₀), dyad (q₀ + k + 1) ^ c := Finset.sum_Ico_eq_sum_range _ _ _
     _ = ∑ k ∈ Finset.range (N - q₀), dyad (q₀ + 1) ^ c * ratio c ^ k := by
-        refine Finset.sum_congr rfl fun k _ => ?_
+        refine Finset.sum_congr rfl fun k _ ↦ ?_
         rw [dyad_rpow_eq, dyad_rpow_eq, ← pow_add]
         congr 1
         ring
     _ = dyad (q₀ + 1) ^ c * ∑ k ∈ Finset.range (N - q₀), ratio c ^ k := by rw [Finset.mul_sum]
     _ ≤ dyad (q₀ + 1) ^ c * ∑' k, ratio c ^ k :=
         mul_le_mul_of_nonneg_left
-          ((summable_geometric_of_lt_one hr0 hr1).sum_le_tsum _ fun _ _ => pow_nonneg hr0 _)
+          ((summable_geometric_of_lt_one hr0 hr1).sum_le_tsum _ fun _ _ ↦ pow_nonneg hr0 _)
           (Real.rpow_nonneg (dyad_pos _).le _)
     _ = dyad (q₀ + 1) ^ c * (1 - ratio c)⁻¹ := by rw [tsum_geometric_of_lt_one hr0 hr1]
 
@@ -269,7 +269,7 @@ variable {G : ℕ → ℝ → X} {D : ℝ → ℝ} {K c : ℝ}
 /-- Geometrically decaying dyadic increment bounds give locally summable increments on the
 intervals `J`. -/
 lemma locallySummableIncrements (h : DyadicIncrements G D K c) :
-    LocallySummableIncrements G J fun q => K * dyad (q + 1) ^ c where
+    LocallySummableIncrements G J fun q ↦ K * dyad (q + 1) ^ c where
   mono := J_mono
   summable := (summable_dyad_rpow h.c_pos).mul_left K
   dist_le q t ht := by rw [dist_eq_norm]; exact h.on q t ht
@@ -299,10 +299,10 @@ lemma norm_sub_le_bound (h : DyadicIncrements G D K c) (q : ℕ) (t : ℝ) :
     refine (h.mid q t hq1 hq).trans ?_
     split_ifs <;> linarith
   rcases em (t ∈ J (q + 2)) with hq2 | hq2
-  · rw [if_neg hq, if_neg fun h' => hq1 h'.1, if_pos ⟨hq2, hq1⟩]
+  · rw [if_neg hq, if_neg fun h' ↦ hq1 h'.1, if_pos ⟨hq2, hq1⟩]
     linarith [h.out q t hq2 hq1]
-  · rw [h.eq q t hq2, sub_self, norm_zero, if_neg hq, if_neg fun h' => hq1 h'.1,
-      if_neg fun h' => hq2 h'.1]
+  · rw [h.eq q t hq2, sub_self, norm_zero, if_neg hq, if_neg fun h' ↦ hq1 h'.1,
+      if_neg fun h' ↦ hq2 h'.1]
     simp
 
 /-- If `DyadicIncrements G D K c`, then `bound D K c t q` is nonnegative. -/
@@ -320,14 +320,14 @@ lemma sum_bound_le (h : DyadicIncrements G D K c) (t : ℝ) (N : ℕ) :
       ≤ K * (1 - ratio c)⁻¹ := by
     calc ∑ q ∈ Finset.range N, (if t ∈ J q then K * dyad (q + 1) ^ c else 0)
         ≤ ∑ q ∈ Finset.range N, K * dyad (q + 1) ^ c := by
-          refine Finset.sum_le_sum fun q _ => ?_
+          refine Finset.sum_le_sum fun q _ ↦ ?_
           split_ifs
           · exact le_rfl
           · exact mul_nonneg hK (Real.rpow_nonneg (dyad_pos _).le _)
       _ = K * ∑ q ∈ Finset.range N, dyad (q + 1) ^ c := by rw [Finset.mul_sum]
       _ ≤ K * ∑' q, dyad (q + 1) ^ c := by
           gcongr
-          exact (summable_dyad_rpow h.c_pos).sum_le_tsum _ fun _ _ =>
+          exact (summable_dyad_rpow h.c_pos).sum_le_tsum _ fun _ _ ↦
             Real.rpow_nonneg (dyad_pos _).le _
       _ ≤ K * (1 - ratio c)⁻¹ := by gcongr; exact tsum_dyad_rpow_le h.c_pos
   have e2 : ∑ q ∈ Finset.range N,
@@ -336,7 +336,7 @@ lemma sum_bound_le (h : DyadicIncrements G D K c) (t : ℝ) (N : ℕ) :
     calc ∑ q ∈ Finset.range N,
           (if t ∈ J (q + 1) ∧ t ∉ J q then K * (D t + dyad (q + 1)) ^ c else 0)
         ≤ ∑ q ∈ Finset.range N, (if t ∈ J (q + 1) ∧ t ∉ J q then K * (D t + 1) ^ c else 0) := by
-          refine Finset.sum_le_sum fun q _ => ?_
+          refine Finset.sum_le_sum fun q _ ↦ ?_
           split_ifs
           · exact mul_le_mul_of_nonneg_left
               (Real.rpow_le_rpow (by linarith [dyad_pos (q + 1)])
@@ -348,7 +348,7 @@ lemma sum_bound_le (h : DyadicIncrements G D K c) (t : ℝ) (N : ℕ) :
     calc ∑ q ∈ Finset.range N, (if t ∈ J (q + 2) ∧ t ∉ J (q + 1) then K * D t ^ c else 0)
         ≤ ∑ q ∈ Finset.range N,
             (if t ∈ J (q + 2) ∧ t ∉ J (q + 1) then K * (D t + 1) ^ c else 0) := by
-          refine Finset.sum_le_sum fun q _ => ?_
+          refine Finset.sum_le_sum fun q _ ↦ ?_
           split_ifs
           · exact mul_le_mul_of_nonneg_left
               (Real.rpow_le_rpow hD (by linarith) h.c_pos.le) hK
@@ -370,13 +370,13 @@ lemma sum_bound_le_of_D_eq_zero (h : DyadicIncrements G D K c) {t : ℝ} (ht : t
   have hex : ∃ q, dyad q < m := exists_dyad_lt hm
   set q₀ := Nat.find hex with hq₀_def
   have hq₀ : dyad q₀ < m := Nat.find_spec hex
-  have key : ∀ q, t ∈ J q → q₀ ≤ q := fun q hq => Nat.find_min' hex (mem_J_iff_lt_min.1 hq)
+  have key : ∀ q, t ∈ J q → q₀ ≤ q := fun q hq ↦ Nat.find_min' hex (mem_J_iff_lt_min.1 hq)
   have hmc : 0 ≤ K * m ^ c := mul_nonneg hK (Real.rpow_nonneg hm.le _)
   have e1 : ∑ q ∈ Finset.range N, (if t ∈ J q then K * dyad (q + 1) ^ c else 0)
       ≤ K * m ^ c * (1 - ratio c)⁻¹ := by
     calc ∑ q ∈ Finset.range N, (if t ∈ J q then K * dyad (q + 1) ^ c else 0)
         ≤ ∑ q ∈ Finset.range N, K * (if q₀ ≤ q then dyad (q + 1) ^ c else 0) := by
-          refine Finset.sum_le_sum fun q _ => ?_
+          refine Finset.sum_le_sum fun q _ ↦ ?_
           by_cases hq : t ∈ J q
           · rw [if_pos hq, if_pos (key q hq)]
           · rw [if_neg hq]
@@ -399,7 +399,7 @@ lemma sum_bound_le_of_D_eq_zero (h : DyadicIncrements G D K c) {t : ℝ} (ht : t
     calc ∑ q ∈ Finset.range N,
           (if t ∈ J (q + 1) ∧ t ∉ J q then K * (D t + dyad (q + 1)) ^ c else 0)
         ≤ ∑ q ∈ Finset.range N, (if t ∈ J (q + 1) ∧ t ∉ J q then K * m ^ c else 0) := by
-          refine Finset.sum_le_sum fun q _ => ?_
+          refine Finset.sum_le_sum fun q _ ↦ ?_
           split_ifs with hq
           · rw [hD, zero_add]
             exact mul_le_mul_of_nonneg_left
@@ -408,7 +408,7 @@ lemma sum_bound_le_of_D_eq_zero (h : DyadicIncrements G D K c) {t : ℝ} (ht : t
       _ ≤ K * m ^ c := sum_ite_le_of_subsingleton (mid_subsingleton t) hmc _
   have e3 : ∑ q ∈ Finset.range N,
       (if t ∈ J (q + 2) ∧ t ∉ J (q + 1) then K * D t ^ c else 0) = 0 := by
-    refine Finset.sum_eq_zero fun q _ => ?_
+    refine Finset.sum_eq_zero fun q _ ↦ ?_
     rw [hD, Real.zero_rpow h.c_pos.ne', mul_zero]
     simp
   unfold bound
@@ -419,7 +419,7 @@ variable [CompleteSpace X]
 
 /-- `G q t → limit G t` for `t ∈ (0,1)`. -/
 lemma tendsto_limit (h : DyadicIncrements G D K c) {t : ℝ} (ht : t ∈ Ioo 0 1) :
-    Tendsto (fun q => G q t) atTop (𝓝 (limit G t)) := by
+    Tendsto (fun q ↦ G q t) atTop (𝓝 (limit G t)) := by
   obtain ⟨q, hq⟩ := exists_mem_J ht
   exact h.locallySummableIncrements.tendsto_limit hq
 
@@ -437,7 +437,7 @@ lemma norm_limit_sub_le (h : DyadicIncrements G D K c) {q : ℕ} {t : ℝ} (ht :
   have hr1 := ratio_lt_one h.c_pos
   calc ∑' j, K * dyad (j + q + 1) ^ c = K * ∑' j, dyad (q + 1) ^ c * ratio c ^ j := by
         rw [← tsum_mul_left]
-        refine tsum_congr fun j => ?_
+        refine tsum_congr fun j ↦ ?_
         rw [dyad_rpow_eq, dyad_rpow_eq, ← pow_add]
         congr 2
         ring
@@ -462,10 +462,10 @@ theorem norm_limit_sub_zero_le (h : DyadicIncrements G D K c) {t : ℝ} (ht : t 
     ‖limit G t - G 0 t‖ ≤ K * ((1 - ratio c)⁻¹ + 2 * (D t + 1) ^ c) := by
   obtain ⟨q, hq⟩ := exists_mem_J ht
   rw [← dist_eq_norm, dist_comm]
-  refine h.locallySummableIncrements.dist_limit_le_of_forall_sum_le hq fun N => ?_
+  refine h.locallySummableIncrements.dist_limit_le_of_forall_sum_le hq fun N ↦ ?_
   calc ∑ n ∈ Finset.range N, dist (G n t) (G (n + 1) t)
       ≤ ∑ n ∈ Finset.range N, bound D K c t n :=
-        Finset.sum_le_sum fun n _ => by rw [dist_comm, dist_eq_norm]; exact h.norm_sub_le_bound n t
+        Finset.sum_le_sum fun n _ ↦ by rw [dist_comm, dist_eq_norm]; exact h.norm_sub_le_bound n t
     _ ≤ _ := h.sum_bound_le t N
 
 /-- Where the initial defect vanishes, `‖limit G t - G 0 t‖ ≤ C min(t, 1-t)^c`; this is the
@@ -475,10 +475,10 @@ theorem norm_limit_sub_zero_le_of_D_eq_zero (h : DyadicIncrements G D K c) {t : 
     ‖limit G t - G 0 t‖ ≤ K * (1 + (1 - ratio c)⁻¹) * min t (1 - t) ^ c := by
   obtain ⟨q, hq⟩ := exists_mem_J ht
   rw [← dist_eq_norm, dist_comm]
-  refine h.locallySummableIncrements.dist_limit_le_of_forall_sum_le hq fun N => ?_
+  refine h.locallySummableIncrements.dist_limit_le_of_forall_sum_le hq fun N ↦ ?_
   calc ∑ n ∈ Finset.range N, dist (G n t) (G (n + 1) t)
       ≤ ∑ n ∈ Finset.range N, bound D K c t n :=
-        Finset.sum_le_sum fun n _ => by rw [dist_comm, dist_eq_norm]; exact h.norm_sub_le_bound n t
+        Finset.sum_le_sum fun n _ ↦ by rw [dist_comm, dist_eq_norm]; exact h.norm_sub_le_bound n t
     _ ≤ _ := h.sum_bound_le_of_D_eq_zero ht hD N
 
 end DyadicIncrements
@@ -594,18 +594,18 @@ structure DefectEstimates (s₀ : S) (q : ℕ) (s : S) : Prop where
 theorem defectEstimates_seq (s₀ : S) (q : ℕ) : sch.DefectEstimates s₀ q (seq hs hη s₀ q) := by
   induction q with
   | zero =>
-    refine ⟨fun t ht => ?_, fun t ht => ?_, fun t _ => le_rfl⟩
+    refine ⟨fun t ht ↦ ?_, fun t ht ↦ ?_, fun t _ ↦ le_rfl⟩
     · rw [J_zero] at ht; exact absurd ht (Set.notMem_empty t)
     · rw [J_one] at ht; exact absurd ht (Set.notMem_empty t)
   | succ q ih =>
     have sp := seq_succ_spec hs hη s₀ q
     have h2 := Iσ_dyad_half q
-    refine ⟨fun t ht => sp.defect_le t ht, fun t ht ht' => ?_, fun t ht => ?_⟩
+    refine ⟨fun t ht ↦ sp.defect_le t ht, fun t ht ht' ↦ ?_, fun t ht ↦ ?_⟩
     · have ht2 : t ∈ Iσ (dyad (q + 1) / 2) := by rw [h2]; exact ht
       exact (sp.defect_le_add t ht2).trans (add_le_add (ih.off t ht') le_rfl)
     · have ht2 : t ∉ Iσ (dyad (q + 1) / 2) := by rw [h2]; exact ht
       exact (sp.defect_le_self t ht2).trans
-        (ih.off t fun h' => ht (J_mono (Nat.le_succ _) h'))
+        (ih.off t fun h' ↦ ht (J_mono (Nat.le_succ _) h'))
 
 /-- The defect tends to zero uniformly on each `J q` (hence on compacts of `(0,1)`). -/
 theorem defect_seq_le (s₀ : S) (q : ℕ) {t : ℝ} (ht : t ∈ J q) :
@@ -614,7 +614,7 @@ theorem defect_seq_le (s₀ : S) (q : ℕ) {t : ℝ} (ht : t ∈ J q) :
 
 /-- Lemma 3.2, estimate (28a): the density increments satisfy the four-case estimate. -/
 theorem dyadicIncrements_ρ (s₀ : S) :
-    DyadicIncrements (fun q => sch.ρ (seq hs hη s₀ q)) (sch.defect s₀) (sch.M * η) sch.a where
+    DyadicIncrements (fun q ↦ sch.ρ (seq hs hη s₀ q)) (sch.defect s₀) (sch.M * η) sch.a where
   K_nonneg := (mul_pos sch.M_pos hη).le
   c_pos := sch.a_pos
   D_nonneg := sch.defect_nonneg s₀
@@ -648,7 +648,7 @@ theorem dyadicIncrements_ρ (s₀ : S) :
 
 /-- Lemma 3.2, estimate (28b): the field increments satisfy the four-case estimate. -/
 theorem dyadicIncrements_u (s₀ : S) :
-    DyadicIncrements (fun q => sch.u (seq hs hη s₀ q)) (sch.defect s₀) (sch.M * η⁻¹) sch.b where
+    DyadicIncrements (fun q ↦ sch.u (seq hs hη s₀ q)) (sch.defect s₀) (sch.M * η⁻¹) sch.b where
   K_nonneg := (mul_pos sch.M_pos (inv_pos.2 hη)).le
   c_pos := sch.b_pos
   D_nonneg := sch.defect_nonneg s₀
@@ -682,11 +682,11 @@ theorem dyadicIncrements_u (s₀ : S) :
 
 /-- Lemma 3.2, estimate (28c): the increments of `w` are bounded by `2^{-(q+2)}` everywhere. -/
 theorem locallySummableIncrements_w (s₀ : S) :
-    LocallySummableIncrements (fun q => sch.w (seq hs hη s₀ q)) (fun _ => univ)
-      (fun q => dyad (q + 2)) where
+    LocallySummableIncrements (fun q ↦ sch.w (seq hs hη s₀ q)) (fun _ ↦ univ)
+      (fun q ↦ dyad (q + 2)) where
   mono := monotone_const
   summable := by
-    have : (fun q => dyad (q + 2)) = fun q => (1 / 4 : ℝ) * (1 / 2 : ℝ) ^ q := by
+    have : (fun q ↦ dyad (q + 2)) = fun q ↦ (1 / 4 : ℝ) * (1 / 2 : ℝ) ^ q := by
       funext q; simp only [dyad, pow_add]; ring
     rw [this]
     exact (summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left _
@@ -705,18 +705,18 @@ section ρ
 variable [CompleteSpace X]
 
 /-- The limiting density `ρ_∞ = lim_q ρ(s_q)`. -/
-noncomputable def limitρ : ℝ → X := limit fun q => sch.ρ (seq hs hη s₀ q)
+noncomputable def limitρ : ℝ → X := limit fun q ↦ sch.ρ (seq hs hη s₀ q)
 
-/-- If `t ∈ Ioo 0 1`, then the map `fun q => sch.ρ (seq hs hη s₀ q) t` converges to `limitρ hs hη
+/-- If `t ∈ Ioo 0 1`, then the map `fun q ↦ sch.ρ (seq hs hη s₀ q) t` converges to `limitρ hs hη
 s₀ t` at infinity. -/
 theorem tendsto_limitρ {t : ℝ} (ht : t ∈ Ioo 0 1) :
-    Tendsto (fun q => sch.ρ (seq hs hη s₀ q) t) atTop (𝓝 (limitρ hs hη s₀ t)) :=
+    Tendsto (fun q ↦ sch.ρ (seq hs hη s₀ q) t) atTop (𝓝 (limitρ hs hη s₀ t)) :=
   (dyadicIncrements_ρ hs hη s₀).tendsto_limit ht
 
-/-- The map `fun q => sch.ρ (seq hs hη s₀ q)` converges locally uniformly to `limitρ hs hη s₀` on
+/-- The map `fun q ↦ sch.ρ (seq hs hη s₀ q)` converges locally uniformly to `limitρ hs hη s₀` on
 `Ioo 0 1` along `atTop`. -/
 theorem tendstoLocallyUniformlyOn_ρ :
-    TendstoLocallyUniformlyOn (fun q => sch.ρ (seq hs hη s₀ q)) (limitρ hs hη s₀) atTop
+    TendstoLocallyUniformlyOn (fun q ↦ sch.ρ (seq hs hη s₀ q)) (limitρ hs hη s₀) atTop
       (Ioo 0 1) :=
   (dyadicIncrements_ρ hs hη s₀).tendstoLocallyUniformlyOn
 
@@ -747,18 +747,18 @@ section u
 variable [CompleteSpace Y]
 
 /-- The limiting field `u_∞ = lim_q u(s_q)` (in the first norm). -/
-noncomputable def limitu : ℝ → Y := limit fun q => sch.u (seq hs hη s₀ q)
+noncomputable def limitu : ℝ → Y := limit fun q ↦ sch.u (seq hs hη s₀ q)
 
-/-- If `t ∈ Ioo 0 1`, then the map `fun q => sch.u (seq hs hη s₀ q) t` converges to `limitu hs hη
+/-- If `t ∈ Ioo 0 1`, then the map `fun q ↦ sch.u (seq hs hη s₀ q) t` converges to `limitu hs hη
 s₀ t` at infinity. -/
 theorem tendsto_limitu {t : ℝ} (ht : t ∈ Ioo 0 1) :
-    Tendsto (fun q => sch.u (seq hs hη s₀ q) t) atTop (𝓝 (limitu hs hη s₀ t)) :=
+    Tendsto (fun q ↦ sch.u (seq hs hη s₀ q) t) atTop (𝓝 (limitu hs hη s₀ t)) :=
   (dyadicIncrements_u hs hη s₀).tendsto_limit ht
 
-/-- The map `fun q => sch.u (seq hs hη s₀ q)` converges locally uniformly to `limitu hs hη s₀` on
+/-- The map `fun q ↦ sch.u (seq hs hη s₀ q)` converges locally uniformly to `limitu hs hη s₀` on
 `Ioo 0 1` along `atTop`. -/
 theorem tendstoLocallyUniformlyOn_u :
-    TendstoLocallyUniformlyOn (fun q => sch.u (seq hs hη s₀ q)) (limitu hs hη s₀) atTop
+    TendstoLocallyUniformlyOn (fun q ↦ sch.u (seq hs hη s₀ q)) (limitu hs hη s₀) atTop
       (Ioo 0 1) :=
   (dyadicIncrements_u hs hη s₀).tendstoLocallyUniformlyOn
 
@@ -790,17 +790,17 @@ section w
 variable [CompleteSpace Z]
 
 /-- The limiting field `w_∞ = lim_q w(s_q)` (in the second norm). -/
-noncomputable def limitw : ℝ → Z := limit fun q => sch.w (seq hs hη s₀ q)
+noncomputable def limitw : ℝ → Z := limit fun q ↦ sch.w (seq hs hη s₀ q)
 
-/-- The map `fun q => sch.w (seq hs hη s₀ q) t` converges to `limitw hs hη s₀ t` at infinity. -/
+/-- The map `fun q ↦ sch.w (seq hs hη s₀ q) t` converges to `limitw hs hη s₀ t` at infinity. -/
 theorem tendsto_limitw (t : ℝ) :
-    Tendsto (fun q => sch.w (seq hs hη s₀ q) t) atTop (𝓝 (limitw hs hη s₀ t)) :=
+    Tendsto (fun q ↦ sch.w (seq hs hη s₀ q) t) atTop (𝓝 (limitw hs hη s₀ t)) :=
   (locallySummableIncrements_w hs hη s₀).tendsto_limit (q := 0) (mem_univ t)
 
-/-- The map `fun q => sch.w (seq hs hη s₀ q)` converges uniformly to `limitw hs hη s₀` along
+/-- The map `fun q ↦ sch.w (seq hs hη s₀ q)` converges uniformly to `limitw hs hη s₀` along
 `atTop`. -/
 theorem tendstoUniformly_w :
-    TendstoUniformly (fun q => sch.w (seq hs hη s₀ q)) (limitw hs hη s₀) atTop := by
+    TendstoUniformly (fun q ↦ sch.w (seq hs hη s₀ q)) (limitw hs hη s₀) atTop := by
   rw [← tendstoUniformlyOn_univ]
   exact (locallySummableIncrements_w hs hη s₀).tendstoUniformlyOn 0
 
@@ -813,7 +813,7 @@ theorem continuous_limitw (hw : ∀ q, Continuous (sch.w (seq hs hη s₀ q))) :
 theorem norm_limitw_sub_le (t : ℝ) : ‖limitw hs hη s₀ t - sch.w s₀ t‖ ≤ 1 / 2 := by
   rw [← dist_eq_norm]
   refine ((locallySummableIncrements_w hs hη s₀).dist_limit_le (q := 0) (mem_univ t)).trans ?_
-  have : (fun j : ℕ => dyad (j + 0 + 2)) = fun j => (1 / 4 : ℝ) * (1 / 2 : ℝ) ^ j := by
+  have : (fun j : ℕ ↦ dyad (j + 0 + 2)) = fun j ↦ (1 / 4 : ℝ) * (1 / 2 : ℝ) ^ j := by
     funext j; simp only [dyad, add_zero, pow_add]; ring
   rw [this, tsum_mul_left, tsum_geometric_of_lt_one (by norm_num) (by norm_num)]
   norm_num

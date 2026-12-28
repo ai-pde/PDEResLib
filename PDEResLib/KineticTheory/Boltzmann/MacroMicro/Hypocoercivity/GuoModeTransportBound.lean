@@ -28,7 +28,7 @@ def modeVelocityWeight (p : ℝ) (hp : p ≤ 0) : ModeVelocity →L[ℝ] ModeVel
     (modeWeight_abs_le_one hp)
 
 theorem coeFn_modeVelocityWeight (p : ℝ) (hp : p ≤ 0) (f : ModeVelocity) :
-    (modeVelocityWeight p hp f : Vel 3 → ℝ) =ᵐ[volume] fun v => bracket v ^ p * f v :=
+    (modeVelocityWeight p hp f : Vel 3 → ℝ) =ᵐ[volume] fun v ↦ bracket v ^ p * f v :=
   ConvolutionMultiplierCompact.coeFn_MulOp (continuous_bracket_rpow p).measurable
     (modeWeight_abs_le_one hp) f
 

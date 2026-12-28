@@ -124,30 +124,30 @@ theorem fracDiffENorm_rpow_le_near_far (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hσε :
     eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hm.aestronglyMeasurable,
     ← ENNReal.rpow_mul, one_div_mul_cancel hq0.ne', ENNReal.rpow_one]
   set ν := μ.restrict Ω
-  set K : E × E → ℝ≥0∞ := fun z =>
+  set K : E × E → ℝ≥0∞ := fun z ↦
     if δ ≤ ‖z.1 - z.2‖ then ‖z.1 - z.2‖ₑ ^ (-(n + σ * q)) else 0
-  have hn : Measurable fun z : E × E => ‖z.1 - z.2‖ :=
+  have hn : Measurable fun z : E × E ↦ ‖z.1 - z.2‖ :=
     (continuous_fst.sub continuous_snd).norm.measurable
-  have he : Measurable fun z : E × E => ‖z.1 - z.2‖ₑ :=
+  have he : Measurable fun z : E × E ↦ ‖z.1 - z.2‖ₑ :=
     (continuous_fst.sub continuous_snd).enorm.measurable
   have hK : Measurable K :=
     Measurable.ite (measurableSet_le measurable_const hn) (he.pow_const _) measurable_const
-  have hKs : ∀ z : E × E, K z.swap = K z := fun z => by
+  have hKs : ∀ z : E × E, K z.swap = K z := fun z ↦ by
     simp only [K, Prod.fst_swap, Prod.snd_swap, norm_sub_rev z.2, enorm_sub_rev z.2]
-  have hA : Measurable fun z : E × E => ‖g₀ z.1 - g₀ z.2‖ₑ ^ q / ‖z.1 - z.2‖ₑ ^ (n + ε * q) :=
+  have hA : Measurable fun z : E × E ↦ ‖g₀ z.1 - g₀ z.2‖ₑ ^ q / ‖z.1 - z.2‖ₑ ^ (n + ε * q) :=
     (((hm.comp_measurable measurable_fst).sub (hm.comp_measurable measurable_snd)).enorm.pow_const
       _).div (he.pow_const _)
-  have hG₁ : Measurable fun z : E × E => ‖g₀ z.1‖ₑ ^ q :=
+  have hG₁ : Measurable fun z : E × E ↦ ‖g₀ z.1‖ₑ ^ q :=
     (hm.comp_measurable measurable_fst).enorm.pow_const _
-  have hG₂ : Measurable fun z : E × E => ‖g₀ z.2‖ₑ ^ q :=
+  have hG₂ : Measurable fun z : E × E ↦ ‖g₀ z.2‖ₑ ^ q :=
     (hm.comp_measurable measurable_snd).enorm.pow_const _
   -- the far integral
   have hfar : ∫⁻ z, ‖g₀ z.1‖ₑ ^ q * K z ∂(ν.prod ν) ≤ W * ∫⁻ x, ‖g₀ x‖ₑ ^ q ∂ν := by
-    rw [lintegral_prod (fun z => ‖g₀ z.1‖ₑ ^ q * K z) (hG₁.mul hK).aemeasurable,
+    rw [lintegral_prod (fun z ↦ ‖g₀ z.1‖ₑ ^ q * K z) (hG₁.mul hK).aemeasurable,
       ← lintegral_const_mul _ (hm.enorm.pow_const _)]
-    refine lintegral_mono fun x => ?_
+    refine lintegral_mono fun x ↦ ?_
     change ∫⁻ y, ‖g₀ x‖ₑ ^ q * K (x, y) ∂ν ≤ _
-    rw [lintegral_const_mul _ (f := fun y => K (x, y)) (hK.comp measurable_prodMk_left),
+    rw [lintegral_const_mul _ (f := fun y ↦ K (x, y)) (hK.comp measurable_prodMk_left),
       mul_comm]
     exact mul_le_mul_left (hW x) _
   have hfar' : ∫⁻ z, ‖g₀ z.2‖ₑ ^ q * K z ∂(ν.prod ν) =
@@ -158,16 +158,16 @@ theorem fracDiffENorm_rpow_le_near_far (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hσε :
       ≤ ∫⁻ z, (ENNReal.ofReal (δ ^ ((ε - σ) * q)) *
           (‖g₀ z.1 - g₀ z.2‖ₑ ^ q / ‖z.1 - z.2‖ₑ ^ (n + ε * q)) +
           2 ^ (q - 1) * (‖g₀ z.1‖ₑ ^ q * K z + ‖g₀ z.2‖ₑ ^ q * K z)) ∂(ν.prod ν) :=
-        lintegral_mono fun z => (near_far_pointwise hq1 hσε δ z.1 z.2).trans_eq (by
+        lintegral_mono fun z ↦ (near_far_pointwise hq1 hσε δ z.1 z.2).trans_eq (by
           rw [mul_assoc, add_mul])
     _ = ENNReal.ofReal (δ ^ ((ε - σ) * q)) *
           ∫⁻ z, ‖g₀ z.1 - g₀ z.2‖ₑ ^ q / ‖z.1 - z.2‖ₑ ^ (n + ε * q) ∂(ν.prod ν) +
           2 ^ (q - 1) * (∫⁻ z, ‖g₀ z.1‖ₑ ^ q * K z ∂(ν.prod ν) +
             ∫⁻ z, ‖g₀ z.2‖ₑ ^ q * K z ∂(ν.prod ν)) := by
         rw [lintegral_add_left (hA.const_mul _), lintegral_const_mul _ hA,
-          lintegral_const_mul (2 ^ (q - 1)) (f := fun z => ‖g₀ z.1‖ₑ ^ q * K z +
+          lintegral_const_mul (2 ^ (q - 1)) (f := fun z ↦ ‖g₀ z.1‖ₑ ^ q * K z +
             ‖g₀ z.2‖ₑ ^ q * K z) ((hG₁.mul hK).add (hG₂.mul hK)),
-          lintegral_add_left (f := fun z => ‖g₀ z.1‖ₑ ^ q * K z) (hG₁.mul hK)]
+          lintegral_add_left (f := fun z ↦ ‖g₀ z.1‖ₑ ^ q * K z) (hG₁.mul hK)]
     _ ≤ _ := by
         have h2 : (2 : ℝ≥0∞) ^ q = 2 ^ (q - 1) * 2 := by
           conv_lhs => rw [← sub_add_cancel q 1]
@@ -185,9 +185,9 @@ theorem fracDiffENorm_rpow_le_interp (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hσ : 0 �
       ENNReal.ofReal (δ ^ ((ε - σ) * p.toReal)) * fracDiffENorm μ Ω p ε g ^ p.toReal +
         2 ^ p.toReal * (μ Ω * ENNReal.ofReal (δ ^ (-(n + σ * p.toReal)))) *
           eLpNorm g p (μ.restrict Ω) ^ p.toReal := by
-  refine fracDiffENorm_rpow_le_near_far hp1 hp hσε (fun x => ?_) hg
+  refine fracDiffENorm_rpow_le_near_far hp1 hp hσε (fun x ↦ ?_) hg
   have ha : 0 ≤ n + σ * p.toReal := by positivity
-  calc _ ≤ ∫⁻ _ in Ω, ENNReal.ofReal (δ ^ (-(n + σ * p.toReal))) ∂μ := lintegral_mono fun y => by
+  calc _ ≤ ∫⁻ _ in Ω, ENNReal.ofReal (δ ^ (-(n + σ * p.toReal))) ∂μ := lintegral_mono fun y ↦ by
         split_ifs with h
         · rw [← ofReal_norm, ENNReal.ofReal_rpow_of_pos (hδ.trans_le h)]
           exact ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow_of_nonpos hδ h (neg_nonpos.2 ha))
@@ -217,18 +217,18 @@ theorem tendsto_fracDiffENorm_of_tendsto_eLpNorm' {ι : Type*} {l : Filter ι} (
     (hp : p ≠ ⊤) (hΩ : μ Ω ≠ ⊤) (hσ : 0 ≤ σ) (hσε : σ < ε) {f : ι → E → G}
     (hf : ∀ i, AEStronglyMeasurable (f i) (μ.restrict Ω)) {S : ℝ≥0∞} (hS : S ≠ ⊤)
     (hbd : ∀ᶠ i in l, fracDiffENorm μ Ω p ε (f i) ≤ S)
-    (hL : Tendsto (fun i => eLpNorm (f i) p (μ.restrict Ω)) l (𝓝 0)) :
-    Tendsto (fun i => fracDiffENorm μ Ω p σ (f i)) l (𝓝 0) := by
+    (hL : Tendsto (fun i ↦ eLpNorm (f i) p (μ.restrict Ω)) l (𝓝 0)) :
+    Tendsto (fun i ↦ fracDiffENorm μ Ω p σ (f i)) l (𝓝 0) := by
   set q := p.toReal
   have hq0 : 0 < q := ENNReal.toReal_pos (zero_lt_one.trans_le hp1).ne' hp
-  have hpow : Tendsto (fun i => fracDiffENorm μ Ω p σ (f i) ^ q) l (𝓝 0) := by
+  have hpow : Tendsto (fun i ↦ fracDiffENorm μ Ω p σ (f i) ^ q) l (𝓝 0) := by
     rw [ENNReal.tendsto_nhds_zero]
     intro η hη
     have hη2 : 0 < η / 2 := ENNReal.half_pos hη.ne'
     have ha : 0 < (ε - σ) * q := mul_pos (sub_pos.2 hσε) hq0
-    have hlim : Tendsto (fun δ : ℝ => ENNReal.ofReal (δ ^ ((ε - σ) * q)) * S ^ q)
+    have hlim : Tendsto (fun δ : ℝ ↦ ENNReal.ofReal (δ ^ ((ε - σ) * q)) * S ^ q)
         (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-      have h1 : Tendsto (fun δ : ℝ => δ ^ ((ε - σ) * q)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+      have h1 : Tendsto (fun δ : ℝ ↦ δ ^ ((ε - σ) * q)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
         have := (Real.continuousAt_rpow_const 0 ((ε - σ) * q) (Or.inr ha.le)).tendsto
         rw [Real.zero_rpow ha.ne'] at this
         exact this.mono_left nhdsWithin_le_nhds
@@ -240,8 +240,8 @@ theorem tendsto_fracDiffENorm_of_tendsto_eLpNorm' {ι : Type*} {l : Filter ι} (
     set c : ℝ≥0∞ := 2 ^ q * (μ Ω * ENNReal.ofReal (δ ^ (-(n + σ * q))))
     have hc : c ≠ ⊤ := ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hq0.le
       ENNReal.ofNat_ne_top) (ENNReal.mul_ne_top hΩ ENNReal.ofReal_ne_top)
-    have hfar : Tendsto (fun i => c * eLpNorm (f i) p (μ.restrict Ω) ^ q) l (𝓝 0) := by
-      have h1 : Tendsto (fun i => eLpNorm (f i) p (μ.restrict Ω) ^ q) l (𝓝 0) := by
+    have hfar : Tendsto (fun i ↦ c * eLpNorm (f i) p (μ.restrict Ω) ^ q) l (𝓝 0) := by
+      have h1 : Tendsto (fun i ↦ eLpNorm (f i) p (μ.restrict Ω) ^ q) l (𝓝 0) := by
         have := ((ENNReal.continuous_rpow_const (y := q)).tendsto 0).comp hL
         rwa [ENNReal.zero_rpow_of_pos hq0] at this
       simpa using ENNReal.Tendsto.const_mul h1 (Or.inr hc)
@@ -264,8 +264,8 @@ theorem tendsto_fracDiffENorm_of_tendsto_eLpNorm (hp1 : 1 ≤ p) (hp : p ≠ ⊤
     (hσ : 0 ≤ σ) (hσε : σ < ε) {f : ℕ → E → G}
     (hf : ∀ j, AEStronglyMeasurable (f j) (μ.restrict Ω)) {S : ℝ≥0∞} (hS : S ≠ ⊤)
     (hbd : ∀ j, fracDiffENorm μ Ω p ε (f j) ≤ S)
-    (hL : Tendsto (fun j => eLpNorm (f j) p (μ.restrict Ω)) atTop (𝓝 0)) :
-    Tendsto (fun j => fracDiffENorm μ Ω p σ (f j)) atTop (𝓝 0) :=
+    (hL : Tendsto (fun j ↦ eLpNorm (f j) p (μ.restrict Ω)) atTop (𝓝 0)) :
+    Tendsto (fun j ↦ fracDiffENorm μ Ω p σ (f j)) atTop (𝓝 0) :=
   tendsto_fracDiffENorm_of_tendsto_eLpNorm' hp1 hp hΩ hσ hσε hf hS (Eventually.of_forall hbd) hL
 
 end NearFar
@@ -292,7 +292,7 @@ theorem fracDiffENorm_le_of_le_of_norm_sub_le [SFinite μ] [OpensMeasurableSpace
       (ae_restrict_mem isClosed_closure.measurableSet)
   have hc : closure Ω ×ˢ closure Ω ⊆ {z : E × E | ‖z.1 - z.2‖ ≤ R} := by
     rw [← closure_prod_eq]
-    exact closure_minimal (fun z hz => hR _ hz.1 _ hz.2)
+    exact closure_minimal (fun z hz ↦ hR _ hz.1 _ hz.2)
       (isClosed_le (continuous_fst.sub continuous_snd).norm continuous_const)
   have hae : ∀ᵐ z ∂(μ.restrict Ω).prod (μ.restrict Ω), ‖z.1 - z.2‖ ≤ R := by
     filter_upwards [Measure.quasiMeasurePreserving_fst.ae h1,
@@ -301,7 +301,7 @@ theorem fracDiffENorm_le_of_le_of_norm_sub_le [SFinite μ] [OpensMeasurableSpace
   -- if `R ≤ 0`, both difference quotients vanish a.e.
   rcases le_or_gt R 0 with hR0 | hR0
   · have h0 : fracDiffQuot p σ g =ᵐ[(μ.restrict Ω).prod (μ.restrict Ω)] 0 :=
-      hae.mono fun z hz => by
+      hae.mono fun z hz ↦ by
         have : z.1 = z.2 := sub_eq_zero.1 (norm_le_zero_iff.1 (hz.trans hR0))
         rw [show z = (z.1, z.1) from Prod.ext rfl this.symm, fracDiffQuot_diag, Pi.zero_apply]
     rw [fracDiffENorm, eLpNorm_congr_ae h0, eLpNorm_zero]
@@ -314,7 +314,7 @@ theorem fracDiffENorm_le_of_le_of_norm_sub_le [SFinite μ] [OpensMeasurableSpace
     exact le_top
   have hgσ : AEStronglyMeasurable (fracDiffQuot p σ g) ((μ.restrict Ω).prod (μ.restrict Ω)) := by
     have e : fracDiffQuot p σ g =
-        fun z => (‖z.1 - z.2‖ ^ (ε - σ) : ℝ) • fracDiffQuot p ε g z := by
+        fun z ↦ (‖z.1 - z.2‖ ^ (ε - σ) : ℝ) • fracDiffQuot p ε g z := by
       funext z
       rcases eq_or_ne z.1 z.2 with h | h
       · rw [fracDiffQuot_apply, fracDiffQuot_apply, h, sub_self (g z.2), smul_zero, smul_zero,
@@ -326,7 +326,7 @@ theorem fracDiffENorm_le_of_le_of_norm_sub_le [SFinite μ] [OpensMeasurableSpace
     rw [e]
     exact ((continuous_fst.sub continuous_snd).norm.measurable.pow_const _).aestronglyMeasurable.fun_smul hgε
   refine (eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul hgσ (c := (R ^ (ε - σ)).toNNReal)
-    (hae.mono fun z hz => ?_) p).trans_eq (by rw [ENNReal.smul_def, smul_eq_mul]; rfl)
+    (hae.mono fun z hz ↦ ?_) p).trans_eq (by rw [ENNReal.smul_def, smul_eq_mul]; rfl)
   rw [← NNReal.coe_le_coe, NNReal.coe_mul, coe_nnnorm, coe_nnnorm, Real.coe_toNNReal',
     norm_fracDiffQuot, norm_fracDiffQuot]
   set c := n * p⁻¹.toReal
@@ -391,7 +391,7 @@ omit [MeasurableSpace E] in
 /-- The order-`(σ, q)` difference quotient is the order-`(ε, p)` one times the weight
 `‖x - y‖^{-γ}`, `γ = n (1/q - 1/p) - (ε - σ)` (with `1/∞ = 0`), for all exponents. -/
 theorem fracDiffQuot_eq_smul (q : ℝ≥0∞) (g : E → G) :
-    fracDiffQuot q σ g = (fun z : E × E =>
+    fracDiffQuot q σ g = (fun z : E × E ↦
       ‖z.1 - z.2‖ ^ (-(n * (q⁻¹.toReal - p⁻¹.toReal) - (ε - σ)))) • fracDiffQuot p ε g := by
   funext z
   change _ = ‖z.1 - z.2‖ ^ (-(n * (q⁻¹.toReal - p⁻¹.toReal) - (ε - σ))) • fracDiffQuot p ε g z
@@ -410,7 +410,7 @@ and `γ = n (1/q - 1/p) - (ε - σ)`. The weight is finite on bounded sets when 
 theorem fracDiffENorm_le_eLpNorm_mul [OpensMeasurableSpace E] [SecondCountableTopology E]
     {q : ℝ≥0∞} (hqp : q ≤ p) (hg : AEStronglyMeasurable g (μ.restrict Ω)) :
     fracDiffENorm μ Ω q σ g ≤
-      eLpNorm (fun z : E × E => ‖z.1 - z.2‖ ^ (-(n * (q⁻¹.toReal - p⁻¹.toReal) - (ε - σ))))
+      eLpNorm (fun z : E × E ↦ ‖z.1 - z.2‖ ^ (-(n * (q⁻¹.toReal - p⁻¹.toReal) - (ε - σ))))
         (q⁻¹ - p⁻¹)⁻¹ ((μ.restrict Ω).prod (μ.restrict Ω)) * fracDiffENorm μ Ω p ε g := by
   haveI : ENNReal.HolderTriple (q⁻¹ - p⁻¹)⁻¹ p q :=
     ⟨by rw [inv_inv]; exact tsub_add_cancel_of_le (ENNReal.inv_le_inv.2 hqp)⟩
@@ -446,8 +446,8 @@ theorem fracDiffENorm_rpow_le_interp_addHaar (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (h
   rcases subsingleton_or_nontrivial E with hE | hE
   · rw [fracDiffENorm_of_subsingleton, ENNReal.zero_rpow_of_pos hq0]
     exact zero_le
-  refine fracDiffENorm_rpow_le_near_far hp1 hp hσε (fun x => ?_) hg
-  set F : E → ℝ≥0∞ := fun h => if δ ≤ ‖h‖ then ‖h‖ₑ ^ (-(n + σ * p.toReal)) else 0
+  refine fracDiffENorm_rpow_le_near_far hp1 hp hσε (fun x ↦ ?_) hg
+  set F : E → ℝ≥0∞ := fun h ↦ if δ ≤ ‖h‖ then ‖h‖ₑ ^ (-(n + σ * p.toReal)) else 0
   rw [← lintegral_compl_ball_norm_rpow_far μ hσ hq0 hδ]
   calc _ ≤ ∫⁻ y, F (y - x) ∂μ := (setLIntegral_le_lintegral _ _).trans_eq (by
           simp only [F, norm_sub_rev x, enorm_sub_rev x])
@@ -484,7 +484,7 @@ theorem fracDiffENorm_le_add_of_le (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hσ : 0 < �
 `γ = n (1/q - 1/p) - (ε - σ)` (indeed `γ r = n - (ε - σ) r < n`). -/
 theorem eLpNorm_norm_sub_rpow_lt_top (hΩ : Bornology.IsBounded Ω) {q : ℝ≥0∞} (hq0 : q ≠ 0)
     (hqp : q < p) (hσε : σ < ε) :
-    eLpNorm (fun z : E × E => ‖z.1 - z.2‖ ^ (-(n * (q⁻¹.toReal - p⁻¹.toReal) - (ε - σ))))
+    eLpNorm (fun z : E × E ↦ ‖z.1 - z.2‖ ^ (-(n * (q⁻¹.toReal - p⁻¹.toReal) - (ε - σ))))
       (q⁻¹ - p⁻¹)⁻¹ ((μ.restrict Ω).prod (μ.restrict Ω)) < ⊤ := by
   have hqi : q⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.2 hq0
   have hlt : p⁻¹ < q⁻¹ := ENNReal.inv_lt_inv.2 hqp
@@ -496,7 +496,7 @@ theorem eLpNorm_norm_sub_rpow_lt_top (hΩ : Bornology.IsBounded Ω) {q : ℝ≥0
   have hr0 : (q⁻¹ - p⁻¹)⁻¹ ≠ 0 := ENNReal.inv_ne_zero.2 htt
   have hrt : (q⁻¹ - p⁻¹)⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.2 ht0
   have hr : ((q⁻¹ - p⁻¹)⁻¹).toReal = t⁻¹ := by rw [ENNReal.toReal_inv, ht]
-  have hm : AEStronglyMeasurable (fun z : E × E => ‖z.1 - z.2‖ ^ (-(n * t - (ε - σ))))
+  have hm : AEStronglyMeasurable (fun z : E × E ↦ ‖z.1 - z.2‖ ^ (-(n * t - (ε - σ))))
       ((μ.restrict Ω).prod (μ.restrict Ω)) :=
     ((continuous_fst.sub continuous_snd).norm.measurable.pow_const _).aestronglyMeasurable
   rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 hrt hm, hr]
@@ -505,7 +505,7 @@ theorem eLpNorm_norm_sub_rpow_lt_top (hΩ : Bornology.IsBounded Ω) {q : ℝ≥0
     rw [sub_mul, mul_assoc, mul_inv_cancel₀ htpos.ne', mul_one]
     have : 0 < (ε - σ) * t⁻¹ := mul_pos (sub_pos.2 hσε) (inv_pos.2 htpos)
     linarith
-  refine lt_of_eq_of_lt (lintegral_congr fun z => ?_)
+  refine lt_of_eq_of_lt (lintegral_congr fun z ↦ ?_)
     (lintegral_prod_ofReal_norm_sub_rpow_lt_top μ hΩ hΩ ha)
   rw [Real.enorm_eq_ofReal (Real.rpow_nonneg (norm_nonneg _) _),
     ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _) (by positivity),
@@ -518,7 +518,7 @@ theorem exists_fracDiffENorm_le_mul (hΩ : Bornology.IsBounded Ω) {q : ℝ≥0�
     (hqp : q < p) (hσε : σ < ε) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : E → G, AEStronglyMeasurable f (μ.restrict Ω) →
       fracDiffENorm μ Ω q σ f ≤ C * fracDiffENorm μ Ω p ε f :=
-  ⟨_, (eLpNorm_norm_sub_rpow_lt_top hΩ hq0 hqp hσε).ne, fun _ hf =>
+  ⟨_, (eLpNorm_norm_sub_rpow_lt_top hΩ hq0 hqp hσε).ne, fun _ hf ↦
     fracDiffENorm_le_eLpNorm_mul hqp.le hf⟩
 
 end Haar

@@ -43,7 +43,7 @@ def dilate (A : ℝ) (hA : A ≠ 0) (θ : 𝓢(V, ℂ)) : 𝓢(V, ℂ) :=
   simp [dilate]
 
 theorem coe_dilate (A : ℝ) (hA : A ≠ 0) (θ : 𝓢(V, ℂ)) :
-    ((dilate A hA θ : 𝓢(V, ℂ)) : V → ℂ) = fun x => θ (A • x) :=
+    ((dilate A hA θ : 𝓢(V, ℂ)) : V → ℂ) = fun x ↦ θ (A • x) :=
   funext (dilate_apply A hA θ)
 
 /-- `𝓕(θ(A·))(ξ) = |A|^{−d} 𝓕θ(ξ/A)`. -/
@@ -56,7 +56,7 @@ theorem fourier_dilate_apply (A : ℝ) (hA : A ≠ 0) (θ : 𝓢(V, ℂ)) (ξ : 
 theorem integral_norm_dilate (A : ℝ) (hA : A ≠ 0) (θ : 𝓢(V, ℂ)) :
     ∫ x, ‖dilate A hA θ x‖ = |(A ^ Module.finrank ℝ V)⁻¹| * ∫ x, ‖θ x‖ := by
   simp_rw [dilate_apply]
-  rw [Measure.integral_comp_smul volume (fun x => ‖θ x‖) A, smul_eq_mul]
+  rw [Measure.integral_comp_smul volume (fun x ↦ ‖θ x‖) A, smul_eq_mul]
 
 /-! ### Elementary convolution bounds -/
 
@@ -65,7 +65,7 @@ theorem norm_convolution_le_integral_mul {f g : V → ℂ} (hf : Integrable f) {
     (hg : ∀ y, ‖g y‖ ≤ M) (x : V) :
     ‖(f ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x‖ ≤ (∫ t, ‖f t‖) * M := by
   rw [convolution_def, ← integral_mul_const]
-  refine norm_integral_le_of_norm_le (hf.norm.mul_const M) (Filter.Eventually.of_forall fun t => ?_)
+  refine norm_integral_le_of_norm_le (hf.norm.mul_const M) (Filter.Eventually.of_forall fun t ↦ ?_)
   rw [ContinuousLinearMap.mul_apply', norm_mul]
   exact mul_le_mul_of_nonneg_left (hg _) (norm_nonneg _)
 
@@ -73,10 +73,10 @@ theorem norm_convolution_le_integral_mul {f g : V → ℂ} (hf : Integrable f) {
 theorem norm_convolution_le_mul_integral {f g : V → ℂ} {M : ℝ} (hf : ∀ y, ‖f y‖ ≤ M)
     (hg : Integrable g) (x : V) :
     ‖(f ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x‖ ≤ M * ∫ t, ‖g t‖ := by
-  rw [convolution_def, ← integral_sub_left_eq_self (fun t => ‖g t‖) volume x,
+  rw [convolution_def, ← integral_sub_left_eq_self (fun t ↦ ‖g t‖) volume x,
     ← integral_const_mul]
   refine norm_integral_le_of_norm_le ((hg.norm.comp_sub_left x).const_mul M)
-    (Filter.Eventually.of_forall fun t => ?_)
+    (Filter.Eventually.of_forall fun t ↦ ?_)
   rw [ContinuousLinearMap.mul_apply', norm_mul]
   exact mul_le_mul_of_nonneg_right (hf _) (norm_nonneg _)
 

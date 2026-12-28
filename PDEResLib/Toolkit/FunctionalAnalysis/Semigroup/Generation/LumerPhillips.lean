@@ -65,7 +65,7 @@ private theorem lp_step (hdiss : ∀ x : A.domain, re ⟪A x, (x : X)⟫_𝕜 �
     ∀ y : X, ∃ x : A.domain, lam • (x : X) - A x = y := by
   choose R hR using hr₁
   have hd : 0 < lam₁ - ω := sub_pos.2 h₁
-  have hRlip : ∀ z z' : X, ‖(R z : X) - R z'‖ ≤ ‖z - z'‖ / (lam₁ - ω) := fun z z' => by
+  have hRlip : ∀ z z' : X, ‖(R z : X) - R z'‖ ≤ ‖z - z'‖ / (lam₁ - ω) := fun z z' ↦ by
     have h := lp_lower hdiss lam₁ (R z - R z')
     have heq : lam₁ • ((R z - R z' : A.domain) : X) - A (R z - R z') = z - z' := by
       calc lam₁ • ((R z - R z' : A.domain) : X) - A (R z - R z')
@@ -79,9 +79,9 @@ private theorem lp_step (hdiss : ∀ x : A.domain, re ⟪A x, (x : X)⟫_𝕜 �
   set K : ℝ := |c| / (lam₁ - ω)
   have hK0 : 0 ≤ K := div_nonneg (abs_nonneg _) hd.le
   have hK1 : K < 1 := (div_lt_one hd).2 hlam
-  let f : X → X := fun z => y - c • (R z : X)
+  let f : X → X := fun z ↦ y - c • (R z : X)
   have hf : ContractingWith ⟨K, hK0⟩ f := by
-    refine ⟨by exact_mod_cast hK1, LipschitzWith.of_dist_le_mul fun z z' => ?_⟩
+    refine ⟨by exact_mod_cast hK1, LipschitzWith.of_dist_le_mul fun z z' ↦ ?_⟩
     simp only [dist_eq_norm, f]
     calc ‖y - c • (R z : X) - (y - c • (R z' : X))‖ = |c| * ‖(R z : X) - R z'‖ := by
           rw [sub_sub_sub_cancel_left, ← smul_sub, norm_smul, Real.norm_eq_abs, norm_sub_rev]
@@ -155,26 +155,26 @@ theorem exists_generator_eq_of_re_inner_le (A : X →ₗ.[𝕜] X) (ω : ℝ)
     (hdiss : ∀ x : A.domain, re ⟪A x, (x : X)⟫_𝕜 ≤ ω * ‖(x : X)‖ ^ 2) {lam₀ : ℝ}
     (hlam₀ : ω < lam₀) (hrange : ∀ y : X, ∃ x : A.domain, lam₀ • (x : X) - A x = y) :
     ∃ T : C0Semigroup 𝕜 X, T.generator = A ∧ T.IsBound 1 ω :=
-  exists_of_resolvent ⟨lp_dense hdiss hlam₀ hrange, fun lam _ x => lp_lower hdiss lam x,
-    fun lam hlam => lp_surj hdiss hlam₀ hrange lam hlam⟩
+  exists_of_resolvent ⟨lp_dense hdiss hlam₀ hrange, fun lam _ x ↦ lp_lower hdiss lam x,
+    fun lam hlam ↦ lp_surj hdiss hlam₀ hrange lam hlam⟩
 
 omit [CompleteSpace X] in
 /-- The generator of a semigroup with `‖T t‖ ≤ e^{ωt}` is `ω`-dissipative. -/
 theorem re_inner_generator_le (T : C0Semigroup 𝕜 X) {ω : ℝ} (hT : T.IsBound 1 ω)
     (x : T.generator.domain) : re ⟪T.generator x, (x : X)⟫_𝕜 ≤ ω * ‖(x : X)‖ ^ 2 := by
-  have h1 : Tendsto (fun h : ℝ => re ⟪h⁻¹ • (T h x - x), (x : X)⟫_𝕜) (𝓝[>] 0)
+  have h1 : Tendsto (fun h : ℝ ↦ re ⟪h⁻¹ • (T h x - x), (x : X)⟫_𝕜) (𝓝[>] 0)
       (𝓝 (re ⟪T.generator x, (x : X)⟫_𝕜)) :=
     (RCLike.continuous_re.tendsto _).comp ((T.hasGenAt_generator x).inner tendsto_const_nhds)
-  have hd : HasDerivAt (fun h : ℝ => Real.exp (ω * h)) ω 0 := by
+  have hd : HasDerivAt (fun h : ℝ ↦ Real.exp (ω * h)) ω 0 := by
     simpa using ((hasDerivAt_id (0 : ℝ)).const_mul ω).exp
   rw [hasDerivAt_iff_tendsto_slope] at hd
-  have h2 : Tendsto (fun h : ℝ => h⁻¹ * (Real.exp (ω * h) - 1) * ‖(x : X)‖ ^ 2) (𝓝[>] 0)
+  have h2 : Tendsto (fun h : ℝ ↦ h⁻¹ * (Real.exp (ω * h) - 1) * ‖(x : X)‖ ^ 2) (𝓝[>] 0)
       (𝓝 (ω * ‖(x : X)‖ ^ 2)) := by
     refine ((hd.mono_left (nhdsWithin_mono _
-      (show Set.Ioi (0 : ℝ) ⊆ {0}ᶜ from fun _ hh => hh.ne'))).mul_const _).congr
-      fun h => ?_
+      (show Set.Ioi (0 : ℝ) ⊆ {0}ᶜ from fun _ hh ↦ hh.ne'))).mul_const _).congr
+      fun h ↦ ?_
     simp [slope, smul_eq_mul]
-  refine le_of_tendsto_of_tendsto h1 h2 (eventually_nhdsWithin_of_forall fun h (hh : 0 < h) => ?_)
+  refine le_of_tendsto_of_tendsto h1 h2 (eventually_nhdsWithin_of_forall fun h (hh : 0 < h) ↦ ?_)
   show re ⟪h⁻¹ • (T h x - x), (x : X)⟫_𝕜 ≤ h⁻¹ * (Real.exp (ω * h) - 1) * ‖(x : X)‖ ^ 2
   rw [lp_re_inner_real_smul, inner_sub_left, map_sub, inner_self_eq_norm_sq]
   have hle : re ⟪T h x, (x : X)⟫_𝕜 ≤ Real.exp (ω * h) * ‖(x : X)‖ ^ 2 := by

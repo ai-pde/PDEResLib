@@ -69,7 +69,7 @@ theorem shiftPath_subset_of_finiteCone_subset {U : Set E} {x y d : E} {H θ s : 
     segment ℝ x (x + s • d) ⊆ U ∧ segment ℝ (x + s • d) (y + s • d) ⊆ U ∧
       segment ℝ y (y + s • d) ⊆ U := by
   have hθ : 0 < θ := pos_of_mul_pos_right ((norm_nonneg _).trans_lt hxy) hs.1.le
-  have hd : ∀ z : E, z + s • d ∈ finiteCone z d H θ := fun z =>
+  have hd : ∀ z : E, z + s • d ∈ finiteCone z d H θ := fun z ↦
     add_smul_mem_finiteCone hs (mem_ball_self hθ)
   have hyx : y + s • d ∈ finiteCone x d H θ := by
     refine ⟨s, hs, d + s⁻¹ • (y - x), ?_, ?_⟩
@@ -214,7 +214,7 @@ theorem shiftPath_subset {η s : ℝ} (hη : η + 2 * s ≤ c.h) {x y : E} (hx :
   set π := kerProjAlong c.ℓ c.hv with hπ
   set K := ‖c.ℓ‖ + c.L * ‖π‖ with hK_def
   set δ := ‖x - y‖ with hδ
-  have hℓ : c.ℓ ≠ 0 := fun h => by simpa [h] using c.hv
+  have hℓ : c.ℓ ≠ 0 := fun h ↦ by simpa [h] using c.hv
   have hK : 0 < K := by
     have := c.L.2
     have := norm_pos_iff.2 hℓ
@@ -285,7 +285,7 @@ theorem exists_local_shiftPath {x₀ : E} (hx₀ : x₀ ∈ c.cylinder c.r c.h) 
       segment ℝ x (x + s • c.v) ⊆ Ω ∧ segment ℝ (x + s • c.v) (y + s • c.v) ⊆ Ω ∧
         segment ℝ y (y + s • c.v) ⊆ Ω := by
   set K := ‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖ with hK_def
-  have hℓ : c.ℓ ≠ 0 := fun h => by simpa [h] using c.hv
+  have hℓ : c.ℓ ≠ 0 := fun h ↦ by simpa [h] using c.hv
   have hK : 0 < K := by
     have := c.L.2
     have := norm_pos_iff.2 hℓ
@@ -300,7 +300,7 @@ theorem exists_local_shiftPath {x₀ : E} (hx₀ : x₀ ∈ c.cylinder c.r c.h) 
   have hτ2 : τ ≤ K * ε / 2 := (min_le_right _ _).trans (min_le_left _ _)
   have hτ3 : τ ≤ (c.h - η) / 2 := (min_le_right _ _).trans (min_le_right _ _)
   refine ⟨τ, lt_min (by positivity) (lt_min (by positivity) (by linarith)),
-    fun s hs x hx y hy hxy => ?_⟩
+    fun s hs x hx y hy hxy ↦ ?_⟩
   have hxy' : ‖x - y‖ < ε / 2 := by
     refine lt_of_mul_lt_mul_left ?_ hK.le
     linarith
@@ -324,7 +324,7 @@ theorem exists_local_path {x₀ : E} (hx₀ : x₀ ∈ c.cylinder c.r c.h) :
   set K := ‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖ with hK_def
   have hK : 0 ≤ K := by have := c.L.2; positivity
   obtain ⟨τ, hτ, h⟩ := c.exists_local_shiftPath hx₀
-  refine ⟨τ / (K + 1), by positivity, fun x hx y hy hxy => ?_⟩
+  refine ⟨τ / (K + 1), by positivity, fun x hx y hy hxy ↦ ?_⟩
   have hτ' : τ / (K + 1) ≤ τ := div_le_self hτ.le (by linarith)
   set s := K * ‖x - y‖ with hs_def
   have hs0 : 0 ≤ s := by positivity
@@ -359,18 +359,18 @@ theorem exists_shift_cover (hL : HasLipschitzBoundary Ω) (hb : IsBounded Ω) :
         segment ℝ y (y + (Λ * ρ) • d i) ⊆ Ω := by
   rcases subsingleton_or_nontrivial E with hE | hE
   · -- the trivial space: every segment between points of `Ω` is a point of `Ω`
-    have hpt : ∀ x ∈ Ω, ∀ a b : E, segment ℝ a b ⊆ Ω := fun x hx a b z _ =>
+    have hpt : ∀ x ∈ Ω, ∀ a b : E, segment ℝ a b ⊆ Ω := fun x hx a b z _ ↦
       Subsingleton.elim x z ▸ hx
-    exact ⟨Unit, inferInstance, fun _ => univ, fun _ => 0, 0, 1, one_pos, le_rfl,
-      fun _ => isOpen_univ, fun _ => by simp, fun _ _ => mem_iUnion.2 ⟨(), trivial⟩,
-      fun _ _ _ x hx _ _ _ => ⟨hpt x hx.1 _ _, hpt x hx.1 _ _, hpt x hx.1 _ _⟩⟩
+    exact ⟨Unit, inferInstance, fun _ ↦ univ, fun _ ↦ 0, 0, 1, one_pos, le_rfl,
+      fun _ ↦ isOpen_univ, fun _ ↦ by simp, fun _ _ ↦ mem_iUnion.2 ⟨(), trivial⟩,
+      fun _ _ _ x hx _ _ _ ↦ ⟨hpt x hx.1 _ _, hpt x hx.1 _ _, hpt x hx.1 _ _⟩⟩
   obtain ⟨ι, hι, R, d, H, θ, δ, hH, hθ, hδ, -, hd, -, hleb, hcone⟩ :=
     hL.exists_finiteCone_cover hb
   -- shrink the pieces so that `ρ`-neighbours of a point of a piece stay in the old piece
-  refine ⟨ι, hι, fun i => ⋃ z ∈ {z | ball z δ ⊆ R i}, ball z (δ / 2), d, 2 / θ,
+  refine ⟨ι, hι, fun i ↦ ⋃ z ∈ {z | ball z δ ⊆ R i}, ball z (δ / 2), d, 2 / θ,
     min (δ / 2) (H * θ / 2), lt_min (by positivity) (by positivity), by positivity,
-    fun i => isOpen_biUnion fun _ _ => isOpen_ball, fun i => (hd i).le, fun x hx => ?_,
-    fun i ρ hρ x hx y hy hxy => ?_⟩
+    fun i ↦ isOpen_biUnion fun _ _ ↦ isOpen_ball, fun i ↦ (hd i).le, fun x hx ↦ ?_,
+    fun i ρ hρ x hx y hy hxy ↦ ?_⟩
   · obtain ⟨i, hi⟩ := hleb x hx
     exact mem_iUnion.2 ⟨i, mem_biUnion (x := x) hi (mem_ball_self (half_pos hδ))⟩
   obtain ⟨z, hz, hxz⟩ := mem_iUnion₂.1 hx.2
@@ -401,7 +401,7 @@ theorem exists_path_cover (hL : HasLipschitzBoundary Ω) (hb : IsBounded Ω) :
       ∃ x' y' : E, segment ℝ x x' ⊆ Ω ∧ segment ℝ x' y' ⊆ Ω ∧ segment ℝ y' y ⊆ Ω ∧
         ‖x - x'‖ + ‖x' - y'‖ + ‖y' - y‖ ≤ Λ * ‖x - y‖ := by
   obtain ⟨ι, hι, R, d, Λ, r₀, hr₀, hΛ, -, hd, hcov, hpath⟩ := hL.exists_shift_cover hb
-  refine ⟨1 + 2 * Λ, r₀, by linarith, hr₀, fun x hx y hy hxy => ?_⟩
+  refine ⟨1 + 2 * Λ, r₀, by linarith, hr₀, fun x hx y hy hxy ↦ ?_⟩
   rcases eq_or_ne x y with rfl | hne
   · refine ⟨x, x, ?_, ?_, ?_, by simp⟩ <;>
       simpa only [segment_same, singleton_subset_iff] using hx

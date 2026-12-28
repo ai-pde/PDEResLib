@@ -46,8 +46,8 @@ variable {d : ℕ}
 
 /-- The coordinates `(t, x)` of time-space as a linear equivalence. -/
 private def timeSpaceLinearEquiv : WithLp 2 (ℝ × Vel d) ≃ₗ[ℝ] TimeSpace d where
-  toFun q := WithLp.toLp 2 fun i => Option.elim i (WithLp.ofLp q).1 fun j => (WithLp.ofLp q).2 j
-  invFun z := WithLp.toLp 2 (z none, WithLp.toLp 2 fun j => z (some j))
+  toFun q := WithLp.toLp 2 fun i ↦ Option.elim i (WithLp.ofLp q).1 fun j ↦ (WithLp.ofLp q).2 j
+  invFun z := WithLp.toLp 2 (z none, WithLp.toLp 2 fun j ↦ z (some j))
   map_add' q q' := by
     ext i
     cases i <;> rfl
@@ -62,7 +62,7 @@ private def timeSpaceLinearEquiv : WithLp 2 (ℝ × Vel d) ≃ₗ[ℝ] TimeSpace
 /-- Time-space is `ℝ × Vel d` with the `L²` product norm: the coordinates `(t, x)` as a linear
 isometry equivalence. -/
 def timeSpaceIsometry : WithLp 2 (ℝ × Vel d) ≃ₗᵢ[ℝ] TimeSpace d :=
-  timeSpaceLinearEquiv.isometryOfInner fun q q' => by
+  timeSpaceLinearEquiv.isometryOfInner fun q q' ↦ by
     simp [timeSpaceLinearEquiv, EuclideanSpace.inner_eq_star_dotProduct, WithLp.prod_inner_apply,
       dotProduct, Fintype.sum_option, mul_comm]
 
@@ -81,7 +81,7 @@ theorem timeSpaceEquiv_apply_some (q : ℝ × Vel d) (i : Fin d) :
   rfl
 
 theorem timeSpaceEquiv_symm_apply (z : TimeSpace d) :
-    timeSpaceEquiv.symm z = (z none, WithLp.toLp 2 fun i => z (some i)) :=
+    timeSpaceEquiv.symm z = (z none, WithLp.toLp 2 fun i ↦ z (some i)) :=
   rfl
 
 theorem timeSpaceEquiv_eq_timeSpaceIsometry (q : ℝ × Vel d) :

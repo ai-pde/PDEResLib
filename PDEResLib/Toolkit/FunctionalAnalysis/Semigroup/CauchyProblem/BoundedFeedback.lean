@@ -36,13 +36,13 @@ theorem exists_feedbackVolterra (S : C0Semigroup ℂ X) (hS : S.IsBound 1 0)
     {F : ℝ → X} (hF : IntegrableOn F (Icc 0 T)) :
     ∃ u : ℝ → X, ContinuousOn u (Icc 0 T) ∧
       ∀ t ∈ Icc 0 T,
-        IntervalIntegrable (fun r => S (t - r) (F r - B (u r))) volume 0 t ∧
+        IntervalIntegrable (fun r ↦ S (t - r) (F r - B (u r))) volume 0 t ∧
         u t = ∫ r in (0 : ℝ)..t, S (t - r) (F r - B (u r)) := by
   let S₀ (t : ℝ) := (S (max t 0)).restrictScalars ℝ
-  have hSc : Continuous fun p : ℝ × X => S₀ p.1 p.2 := by
+  have hSc : Continuous fun p : ℝ × X ↦ S₀ p.1 p.2 := by
     refine S.continuousOn_uncurry.comp_continuous
       ((continuous_fst.max continuous_const).prodMk continuous_snd) ?_
-    exact fun p => ⟨le_max_right p.1 0, mem_univ p.2⟩
+    exact fun p ↦ ⟨le_max_right p.1 0, mem_univ p.2⟩
   have hS₀ (t) : ‖S₀ t‖ ≤ 1 := by
     simpa only [S₀, ContinuousLinearMap.norm_restrictScalars, zero_mul, Real.exp_zero, mul_one]
       using hS (max t 0) (le_max_right t 0)
@@ -53,9 +53,9 @@ theorem exists_feedbackVolterra (S : C0Semigroup ℂ X) (hS : S.IsBound 1 0)
     rw [neg_sub_neg, ← _root_.map_sub, norm_sub_rev a b]
     exact B.le_opNorm _
   obtain ⟨u, hu, hInt, hEq⟩ := Duhamel.TimeDependent.exists_mildSolution_td hT S₀ hSc
-    (fun _ z => -B z) ((B.continuous.comp continuous_snd).neg)
-    (fun _ => hLip) w hw hS₀ (norm_nonneg B)
-  refine ⟨u, hu.continuousOn, fun t ht => ?_⟩
+    (fun _ z ↦ -B z) ((B.continuous.comp continuous_snd).neg)
+    (fun _ ↦ hLip) w hw hS₀ (norm_nonneg B)
+  refine ⟨u, hu.continuousOn, fun t ht ↦ ?_⟩
   have hForcing := Duhamel.TimeDependent.intervalIntegrable_forcing_integrand S₀ hSc hS₀ hF ht
   have hcongr (r : ℝ) (hr : r ∈ Icc 0 t) :
       S₀ (t - r) (F r) + S₀ (t - r) (-B (u r)) = S (t - r) (F r - B (u r)) := by
@@ -68,7 +68,7 @@ theorem exists_feedbackVolterra (S : C0Semigroup ℂ X) (hS : S.IsBound 1 0)
   · intro r hr
     exact hcongr r (by simpa only [uIcc_of_le ht.1] using uIoc_subset_uIcc hr)
   · rw [hEq t ht, ← intervalIntegral.integral_add hForcing (hInt t ht)]
-    exact intervalIntegral.integral_congr fun r hr => hcongr r (by simpa [uIcc_of_le ht.1] using hr)
+    exact intervalIntegral.integral_congr fun r hr ↦ hcongr r (by simpa [uIcc_of_le ht.1] using hr)
 
 omit [CompleteSpace X] in
 /-- Uniqueness of the continuous solution of the Volterra equation with bounded feedback
@@ -77,10 +77,10 @@ theorem eqOn_feedbackVolterra (S : C0Semigroup ℂ X) (hS : S.IsBound 1 0)
     (B : X →L[ℂ] X) {T : ℝ} {F u v : ℝ → X}
     (hu : ContinuousOn u (Icc 0 T)) (hv : ContinuousOn v (Icc 0 T))
     (hU : ∀ t ∈ Icc 0 T,
-      IntervalIntegrable (fun r => S (t - r) (F r - B (u r))) volume 0 t ∧
+      IntervalIntegrable (fun r ↦ S (t - r) (F r - B (u r))) volume 0 t ∧
         u t = ∫ r in (0 : ℝ)..t, S (t - r) (F r - B (u r)))
     (hV : ∀ t ∈ Icc 0 T,
-      IntervalIntegrable (fun r => S (t - r) (F r - B (v r))) volume 0 t ∧
+      IntervalIntegrable (fun r ↦ S (t - r) (F r - B (v r))) volume 0 t ∧
         v t = ∫ r in (0 : ℝ)..t, S (t - r) (F r - B (v r))) :
     EqOn u v (Icc 0 T) := by
   let S₀ (t : ℝ) := (S (max t 0)).restrictScalars ℝ
@@ -99,17 +99,17 @@ theorem eqOn_feedbackVolterra (S : C0Semigroup ℂ X) (hS : S.IsBound 1 0)
     rw [max_eq_left (sub_nonneg.mpr hr.2)]
   have hLift {z : ℝ → X}
       (hz : ∀ t ∈ Icc 0 T,
-        IntervalIntegrable (fun r => S (t - r) (F r - B (z r))) volume 0 t ∧
+        IntervalIntegrable (fun r ↦ S (t - r) (F r - B (z r))) volume 0 t ∧
           z t = ∫ r in (0 : ℝ)..t, S (t - r) (F r - B (z r))) :
-      ∀ t ∈ Icc 0 T, IntervalIntegrable (fun r => S₀ (t - r) (N r (z r))) volume 0 t ∧
+      ∀ t ∈ Icc 0 T, IntervalIntegrable (fun r ↦ S₀ (t - r) (N r (z r))) volume 0 t ∧
         z t = 0 + ∫ r in (0 : ℝ)..t, S₀ (t - r) (N r (z r)) := by
     intro t ht
-    exact ⟨(hz t ht).1.congr fun _ hr => he ht.1 (uIoc_subset_uIcc hr),
-      (hz t ht).2.trans ((intervalIntegral.integral_congr fun _ => he ht.1).trans
+    exact ⟨(hz t ht).1.congr fun _ hr ↦ he ht.1 (uIoc_subset_uIcc hr),
+      (hz t ht).2.trans ((intervalIntegral.integral_congr fun _ ↦ he ht.1).trans
         (zero_add _).symm)⟩
   exact Duhamel.TimeDependent.eqOn_of_eq_add_integral (norm_nonneg B) S₀ hS₀ N hN
-    (fun _ => 0) hu hv (fun t ht => (hLift hU t ht).1) (fun t ht => (hLift hV t ht).1)
-    (fun t ht => (hLift hU t ht).2) (fun t ht => (hLift hV t ht).2)
+    (fun _ ↦ 0) hu hv (fun t ht ↦ (hLift hU t ht).1) (fun t ht ↦ (hLift hV t ht).1)
+    (fun t ht ↦ (hLift hU t ht).2) (fun t ht ↦ (hLift hV t ht).2)
 
 /-- A continuous real-linear symmetry `J` that commutes with the semigroup and the bounded
 feedback fixes the solution of the Volterra equation when it fixes the source. -/
@@ -120,25 +120,25 @@ theorem feedbackVolterra_fixed_of_commutes (S : C0Semigroup ℂ X) (hS : S.IsBou
     (hu : ContinuousOn u (Icc 0 T))
     (hF : ∀ᵐ t ∂volume.restrict (Ioo 0 T), J (F t) = F t)
     (h : ∀ t ∈ Icc 0 T,
-      IntervalIntegrable (fun r => S (t - r) (F r - C (u r))) volume 0 t ∧
+      IntervalIntegrable (fun r ↦ S (t - r) (F r - C (u r))) volume 0 t ∧
         u t = ∫ r in (0 : ℝ)..t, S (t - r) (F r - C (u r))) :
     ∀ t ∈ Icc 0 T, J (u t) = u t := by
   let v (t : ℝ) := J (u t)
   have hv : ContinuousOn v (Icc 0 T) := J.continuous.comp_continuousOn hu
   have hV (t : ℝ) (ht : t ∈ Icc 0 T) :
-      IntervalIntegrable (fun r => S (t - r) (F r - C (v r))) volume 0 t ∧
+      IntervalIntegrable (fun r ↦ S (t - r) (F r - C (v r))) volume 0 t ∧
         v t = ∫ r in (0 : ℝ)..t, S (t - r) (F r - C (v r)) := by
     let p (r : ℝ) := S (t - r) (F r - C (u r))
     let q (r : ℝ) := S (t - r) (F r - C (v r))
-    have he : (fun r => J (p r)) =ᵐ[volume.restrict (Ioo 0 t)] q := by
+    have he : (fun r ↦ J (p r)) =ᵐ[volume.restrict (Ioo 0 t)] q := by
       have hr := ae_mono (Measure.restrict_mono (Ioo_subset_Ioo_right ht.2) le_rfl) hF
       filter_upwards [hr, ae_restrict_mem (μ := volume) measurableSet_Ioo] with r hr' hi
       change J (S (t - r) (F r - C (u r))) = S (t - r) (F r - C (J (u r)))
       rw [hS' _ (sub_nonneg.mpr hi.2.le), _root_.map_sub, hC, hr']
     have hI : IntervalIntegrable p volume 0 t := (h t ht).1
-    have hJ : IntervalIntegrable (fun r => J (p r)) volume 0 t :=
+    have hJ : IntervalIntegrable (fun r ↦ J (p r)) volume 0 t :=
       ⟨J.integrable_comp hI.1, J.integrable_comp hI.2⟩
-    have he' : (fun r => J (p r)) =ᵐ[volume.restrict (uIoc 0 t)] q := by
+    have he' : (fun r ↦ J (p r)) =ᵐ[volume.restrict (uIoc 0 t)] q := by
       simpa only [uIoc_of_le ht.1, restrict_Ioo_eq_restrict_Ioc] using he
     refine ⟨hJ.congr_ae he', ?_⟩
     calc
@@ -151,13 +151,13 @@ theorem feedbackVolterra_fixed_of_commutes (S : C0Semigroup ℂ X) (hS : S.IsBou
 
 private theorem integral_decaying_exponential_le {a t : ℝ} (ha : 0 < a) (ht : 0 ≤ t) :
     (∫ r in (0 : ℝ)..t, Real.exp (-a * (t - r))) ≤ a⁻¹ := by
-  have h (r : ℝ) : HasDerivAt (fun z => Real.exp (-a * (t - z)) / a)
+  have h (r : ℝ) : HasDerivAt (fun z ↦ Real.exp (-a * (t - z)) / a)
       (Real.exp (-a * (t - r))) r := by
     have h₁ := (((hasDerivAt_const r t).sub (hasDerivAt_id r)).const_mul (-a)).exp.div_const a
     refine h₁.congr_deriv ?_
     change Real.exp (-a * (t - r)) * (-a * (0 - 1)) / a = _
     rw [show -a * (0 - 1) = a by ring, mul_div_cancel_right₀ _ ha.ne']
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun r _ => h r)
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun r _ ↦ h r)
     ((Real.continuous_exp.comp (continuous_const.mul
       (continuous_const.sub continuous_id))).intervalIntegrable 0 t)]
   simp only [sub_self, mul_zero, Real.exp_zero, one_div]
@@ -172,7 +172,7 @@ theorem exp_mul_norm_projected_duhamel_le
     (hS : ∀ r ≥ 0, ‖P.comp (S r)‖ ≤ 2 * Real.exp (-rate * r))
     (f : ℝ → Y)
     (hB : ∀ᵐ r ∂volume.restrict (Ioc 0 t), Real.exp (lam * r) * ‖f r‖ ≤ B)
-    (hi : IntervalIntegrable (fun r => S (t - r) (A (f r))) volume 0 t) :
+    (hi : IntervalIntegrable (fun r ↦ S (t - r) (A (f r))) volume 0 t) :
     Real.exp (lam * t) * ‖P (∫ r in (0 : ℝ)..t, S (t - r) (A (f r)))‖ ≤
       2 * ‖A‖ * max 0 B / (rate - lam) := by
   let H (r : ℝ) := P (S (t - r) (A (f r)))
@@ -182,7 +182,7 @@ theorem exp_mul_norm_projected_duhamel_le
   have hC : 0 ≤ C := by dsimp [C]; positivity
   rw [← P.intervalIntegral_comp_comm hi, ← Real.norm_of_nonneg (Real.exp_pos _).le,
     ← norm_smul, ← intervalIntegral.integral_smul]
-  have hmajor : IntervalIntegrable (fun r => C * Real.exp (-d * (t - r))) volume 0 t :=
+  have hmajor : IntervalIntegrable (fun r ↦ C * Real.exp (-d * (t - r))) volume 0 t :=
     (continuous_const.mul (Real.continuous_exp.comp
       (continuous_const.mul (continuous_const.sub continuous_id)))).intervalIntegrable 0 t
   refine (intervalIntegral.norm_integral_le_of_norm_le ht ?_ hmajor).trans ?_
@@ -220,8 +220,8 @@ theorem norm_mild_le_of_decay
     (S : C0Semigroup ℂ X) (A : Y →L[ℂ] X) {rate t B : ℝ} (ht : 0 ≤ t) (hRate : 0 < rate)
     (hS : S.IsBound 1 (-rate)) (f : ℝ → Y)
     (hB : ∀ᵐ r ∂volume.restrict (Ioc 0 t), ‖f r‖ ≤ B)
-    (hi : IntervalIntegrable (fun r => S (t - r) (A (f r))) volume 0 t) :
-    ‖S.mild 0 (fun r => A (f r)) t‖ ≤ 2 * ‖A‖ * max 0 B / rate := by
+    (hi : IntervalIntegrable (fun r ↦ S (t - r) (A (f r))) volume 0 t) :
+    ‖S.mild 0 (fun r ↦ A (f r)) t‖ ≤ 2 * ‖A‖ * max 0 B / rate := by
   have hP : ∀ r ≥ 0, ‖(1 : X →L[ℂ] X).comp (S r)‖ ≤ 2 * Real.exp (-rate * r) := by
     intro r hr
     have hh := hS r hr

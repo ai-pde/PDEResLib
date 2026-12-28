@@ -49,7 +49,7 @@ theorem l2emb_apply (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (x : Solenoidal d 
   rfl
 
 theorem l2emb_injective (hs : (Fintype.card d : ℝ) / 2 + 1 < s) :
-    Function.Injective (l2emb (d := d) hs) := fun _ _ h =>
+    Function.Injective (l2emb (d := d) hs) := fun _ _ h ↦
   Subtype.ext (VectorField.inclusion_injective _ h)
 
 theorem norm_l2emb_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (x : Solenoidal d s) :
@@ -66,15 +66,15 @@ private theorem comp_incl_drift (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (a b :
           (TorusSobolev.summable_norm_coeff (by linarith) _)
           (component j (l2emb hs a)) := by
   have hs' : (Fintype.card d : ℝ) / 2 < s := by linarith
-  refine TorusSobolev.ext fun k => ?_
+  refine TorusSobolev.ext fun k ↦ ?_
   conv_rhs => rw [← TorusSobolev.coeffCLM_apply, map_sum]
   rw [show TorusSobolev.coeff (component i _) k = coeff _ i k from rfl, coeff_inclusion]
   change coeff (transport _ _ (a : VectorField d s) (VectorField.inclusion _ (b : VectorField d s)))
       i k = _
   rw [coeff_transport]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   have e : TorusSobolev.coeff (component j (l2emb hs a)) = coeff (a : VectorField d s) j := funext
-      fun m => by
+      fun m ↦ by
     rw [l2emb_apply]; exact coeff_inclusion _ _ _ _
   rw [TorusSobolev.coeffCLM_apply, TorusSobolev.coeff_mulL2, e, conv_comm]
   congr 1
@@ -92,12 +92,12 @@ theorem exists_norm_drift_L2_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) :
   set S := sobolevConst d (s - 1) * (2 * Real.pi) with hS
   have hS0 : 0 ≤ S := mul_nonneg (sobolevConst_nonneg _) (by positivity)
   have hn : (0 : ℝ) ≤ Fintype.card d := Nat.cast_nonneg _
-  refine ⟨Fintype.card d * Fintype.card d * S, by positivity, fun a b => ?_⟩
+  refine ⟨Fintype.card d * Fintype.card d * S, by positivity, fun a b ↦ ?_⟩
   set X := (VectorField.inclusion (t := 0) (by linarith [one_le_of_half_card_add_one_lt hs])
     (drift hs a b) : VectorField d 0)
   set M := Fintype.card d * S * ‖l2emb hs a‖ * ‖b‖ with hM
   have hM0 : 0 ≤ M := by positivity
-  have hcomp : ∀ i, ‖component i X‖ ≤ M := fun i => by
+  have hcomp : ∀ i, ‖component i X‖ ≤ M := fun i ↦ by
     rw [comp_incl_drift]
     calc ‖∑ j, TorusSobolev.mulL2 (TorusSobolev.partialDeriv j (component i (b : VectorField d s)))
             (TorusSobolev.summable_norm_coeff hs1 _)
@@ -105,7 +105,7 @@ theorem exists_norm_drift_L2_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) :
         ≤ ∑ j, ‖TorusSobolev.mulL2 (TorusSobolev.partialDeriv j (component i (b : VectorField d s)))
             (TorusSobolev.summable_norm_coeff hs1 _)
             (component j (l2emb hs a))‖ := norm_sum_le _ _
-      _ ≤ ∑ _j : d, S * ‖b‖ * ‖l2emb hs a‖ := Finset.sum_le_sum fun j _ => by
+      _ ≤ ∑ _j : d, S * ‖b‖ * ‖l2emb hs a‖ := Finset.sum_le_sum fun j _ ↦ by
           refine (TorusSobolev.norm_mulL2_apply_le _ _ _).trans
               (mul_le_mul ?_ (norm_component_le _ _)
             (norm_nonneg _) (by positivity))
@@ -118,7 +118,7 @@ theorem exists_norm_drift_L2_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) :
   have hsq : ‖X‖ ^ 2 ≤ (Fintype.card d * M) ^ 2 := by
     rw [norm_sq_eq]
     calc ∑ i, ‖component i X‖ ^ 2 ≤ ∑ _i : d, M ^ 2 :=
-          Finset.sum_le_sum fun i _ => pow_le_pow_left₀ (norm_nonneg _) (hcomp i) 2
+          Finset.sum_le_sum fun i _ ↦ pow_le_pow_left₀ (norm_nonneg _) (hcomp i) 2
       _ = Fintype.card d * M ^ 2 := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       _ ≤ (Fintype.card d * M) ^ 2 := by
           rcases Nat.eq_zero_or_pos (Fintype.card d) with h0 | h0
@@ -169,9 +169,9 @@ theorem ae_norm_sq_sub_le_euler (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T : �
   have hC := l2DriftConst_nonneg (d := d) hs
   set C := l2DriftConst d hs with hC_def
   -- `w = u₁ − u₂` is the primitive of `−g`, `g = rhs₁ − rhs₂` (as in `linEuler_uniqueness`)
-  set w : ℝ → VectorField d s := fun t => (u₁ t : VectorField d s) - (u₂ t : VectorField d s) with
+  set w : ℝ → VectorField d s := fun t ↦ (u₁ t : VectorField d s) - (u₂ t : VectorField d s) with
       hw_def
-  set g : ℝ → VectorField d (s - 1) := fun τ => linEulerRhs hs v₁ 0 u₁ τ - linEulerRhs hs v₂ 0 u₂ τ
+  set g : ℝ → VectorField d (s - 1) := fun τ ↦ linEulerRhs hs v₁ 0 u₁ τ - linEulerRhs hs v₂ 0 u₂ τ
       with
       hg_def
   have hg : IntegrableOn g (Ioc 0 T) := h₁.2.1.sub h₂.2.1
@@ -195,7 +195,7 @@ theorem ae_norm_sq_sub_le_euler (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T : �
     rw [ht₁, ht₂]
     abel
   have hw_emb : ∀ τ, l2emb hs (u₁ τ - u₂ τ) = VectorField.inclusion (t := 0) (by linarith) (w τ) :=
-    fun _ => rfl
+    fun _ ↦ rfl
   -- pointwise bound: `g = ℙ((v₁·∇)w) + ℙ(((v₁ − v₂)·∇)u₂)`, the first term is orthogonal to `w`
   have hbound : ∀ τ, |(⟪(VectorField.inclusion (t := 0) (by linarith) (g τ) : VectorField d 0),
       VectorField.inclusion (t := 0) (by linarith) (w τ)⟫_ℂ).re|
@@ -210,7 +210,7 @@ theorem ae_norm_sq_sub_le_euler (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T : �
       have hd : ∀ x y : Solenoidal d s, drift hs x y = transport (r := s - 1) (by linarith)
           (by linarith) (x : VectorField d s) (VectorField.inclusion (t := s - 1 + 1) (by linarith)
               (y : VectorField d s)) :=
-        fun _ _ => rfl
+        fun _ _ ↦ rfl
       rw [hd, hd, hd, Submodule.coe_sub, hw_def]
       simp only [map_sub, FunLike.coe_sub, Pi.sub_apply]
       abel
@@ -223,9 +223,9 @@ theorem ae_norm_sq_sub_le_euler (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T : �
     rw [← hw_emb]
     exact mul_le_mul_of_nonneg_right (norm_drift_L2_le hs _ _) (norm_nonneg _)
   -- integrability of the right-hand side: `‖δv‖_{L²} ≤ 2K`, `‖w‖_{L²} ∈ L¹`
-  have hWi : IntegrableOn (fun τ => ‖l2emb hs (u₁ τ - u₂ τ)‖) (Ioc 0 T) :=
+  have hWi : IntegrableOn (fun τ ↦ ‖l2emb hs (u₁ τ - u₂ τ)‖) (Ioc 0 T) :=
     ((l2emb hs).integrable_comp ((h₁.1.sub h₂.1).integrable one_le_two)).norm
-  have hVm : AEStronglyMeasurable (fun τ => ‖l2emb hs (v₁ τ - v₂ τ)‖)
+  have hVm : AEStronglyMeasurable (fun τ ↦ ‖l2emb hs (v₁ τ - v₂ τ)‖)
       (volume.restrict (Ioc 0 T)) :=
     (l2emb hs).continuous.norm.comp_aestronglyMeasurable (hv₁.sub hv₂)
   have hVb : ∀ᵐ τ ∂(volume.restrict (Ioc 0 T)), ‖‖l2emb hs (v₁ τ - v₂ τ)‖‖ ≤ 2 * K := by
@@ -233,16 +233,16 @@ theorem ae_norm_sq_sub_le_euler (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T : �
     rw [norm_norm]
     exact (norm_l2emb_le hs _).trans ((norm_sub_le _ _).trans (by linarith))
   have hPi : IntegrableOn
-      (fun τ => ‖l2emb hs (v₁ τ - v₂ τ)‖ * ‖l2emb hs (u₁ τ - u₂ τ)‖) (Ioc 0 T) :=
+      (fun τ ↦ ‖l2emb hs (v₁ τ - v₂ τ)‖ * ‖l2emb hs (u₁ τ - u₂ τ)‖) (Ioc 0 T) :=
     hWi.bdd_mul hVm hVb
   have hR' := (ae_restrict_iff' measurableSet_Ioc).1 hR
   have hE := ae_norm_sq_eq_of_primitive hs1 hT hwm 0 hg hprim
   filter_upwards [hE, ae_restrict_mem measurableSet_Ioc] with t ht htI
   rw [hw_emb, ht, map_zero, norm_zero]
   have hint := intervalIntegral.norm_integral_le_of_norm_le (μ := volume)
-    (f := fun τ => (⟪(VectorField.inclusion (t := 0) (by linarith) (g τ) : VectorField d 0),
+    (f := fun τ ↦ (⟪(VectorField.inclusion (t := 0) (by linarith) (g τ) : VectorField d 0),
       VectorField.inclusion (t := 0) (by linarith) (w τ)⟫_ℂ).re)
-    (g := fun τ => C * R * (‖l2emb hs (v₁ τ - v₂ τ)‖ * ‖l2emb hs (u₁ τ - u₂ τ)‖))
+    (g := fun τ ↦ C * R * (‖l2emb hs (v₁ τ - v₂ τ)‖ * ‖l2emb hs (u₁ τ - u₂ τ)‖))
     htI.1.le ?_ ?_
   · rw [intervalIntegral.integral_const_mul, Real.norm_eq_abs] at hint
     have := neg_abs_le (∫ τ in (0 : ℝ)..t, (⟪(VectorField.inclusion (t := 0) (by linarith) (g τ) :

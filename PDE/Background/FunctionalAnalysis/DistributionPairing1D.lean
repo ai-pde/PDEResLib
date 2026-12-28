@@ -66,8 +66,8 @@ theorem intervalIntegral_mul_deriv_ibp (a b : ℝ) (_hab : a ≤ b) (g φ : ℝ 
       = g b * φ b - g a * φ a - ∫ x in a..b, deriv g x * φ x := by
   have hφ1 : ContDiff ℝ 1 φ := hφ.of_le (by norm_num)
   exact intervalIntegral.integral_mul_deriv_eq_deriv_mul
-    (fun x _ => (hg.differentiable one_ne_zero x).hasDerivAt)
-    (fun x _ => (hφ1.differentiable one_ne_zero x).hasDerivAt)
+    (fun x _ ↦ (hg.differentiable one_ne_zero x).hasDerivAt)
+    (fun x _ ↦ (hφ1.differentiable one_ne_zero x).hasDerivAt)
     ((hg.continuous_deriv le_rfl).intervalIntegrable a b)
     ((hφ1.continuous_deriv le_rfl).intervalIntegrable a b)
 

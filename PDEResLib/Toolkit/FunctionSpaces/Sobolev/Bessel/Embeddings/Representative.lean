@@ -44,11 +44,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- The inverse Fourier transform of a Hermitian symmetric function (`G(−ξ) = conj G(ξ)` a.e.) is
 real. -/
 theorem im_fourierInv_eq_zero_of_ae_conj {G : E → ℂ}
-    (hG : (fun ξ => G (-ξ)) =ᵐ[volume] fun ξ => conj (G ξ)) (x : E) : (𝓕⁻ G x).im = 0 := by
+    (hG : (fun ξ ↦ G (-ξ)) =ᵐ[volume] fun ξ ↦ conj (G ξ)) (x : E) : (𝓕⁻ G x).im = 0 := by
   refine Complex.conj_eq_iff_im.1 ?_
   rw [Real.fourierInv_eq', ← integral_conj]
-  set g : E → ℂ := fun v => Complex.exp (↑(2 * Real.pi * ⟪v, x⟫) * Complex.I) • G v with hg
-  calc ∫ v, conj (g v) = ∫ v, g (-v) := integral_congr_ae (hG.mono fun v hv => ?_)
+  set g : E → ℂ := fun v ↦ Complex.exp (↑(2 * Real.pi * ⟪v, x⟫) * Complex.I) • G v with hg
+  calc ∫ v, conj (g v) = ∫ v, g (-v) := integral_congr_ae (hG.mono fun v hv ↦ ?_)
     _ = ∫ v, g v := integral_neg_eq_self g volume
   simp only [hg, smul_eq_mul, map_mul, ← Complex.exp_conj, inner_neg_left, hv]
   congr 2
@@ -90,7 +90,7 @@ theorem toZeroAtInfty_injective (hs : (Module.finrank ℝ E : ℝ) < 2 * s) :
 continuous representative is real-valued. -/
 theorem im_toZeroAtInfty_eq_zero_of_ae_conj (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
     {u : BesselPotentialSpace E ℂ s 2}
-    (hu : (fun ξ => (fourierRep u : E → ℂ) (-ξ)) =ᵐ[volume] fun ξ => conj (fourierRep u ξ))
+    (hu : (fun ξ ↦ (fourierRep u : E → ℂ) (-ξ)) =ᵐ[volume] fun ξ ↦ conj (fourierRep u ξ))
     (x : E) : (toZeroAtInfty ℂ hs u x).im = 0 := by
   rw [toZeroAtInfty_apply]
   exact im_fourierInv_eq_zero_of_ae_conj hu x
@@ -110,16 +110,16 @@ theorem finrank_lt_of_sub_one (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - 1)) 
 theorem integral_norm_mul_norm_fourierRep_le (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - 1))
     (u : BesselPotentialSpace E F s 2) :
     ∫ ξ, ‖ξ‖ * ‖fourierRep u ξ‖ ≤ (sobolevEmbeddingConst E (s - 1)).toReal * ‖u‖ := by
-  have hint : Integrable fun ξ => ‖ξ‖ * ‖fourierRep u ξ‖ := by
+  have hint : Integrable fun ξ ↦ ‖ξ‖ * ‖fourierRep u ξ‖ := by
     simpa only [pow_one] using integrable_pow_mul_fourierRep u (k := 1) (by simpa using hs)
   have h := lintegral_pow_mul_enorm_le s 1 (aestronglyMeasurable_fourierRep u)
   simp only [pow_one, Nat.cast_one] at h
   rw [← enorm_sq_eq_lintegral, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul,
     show (1 : ℝ) - s = -(s - 1) by ring, ← sobolevEmbeddingConst] at h
   norm_num at h
-  rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun ξ => by positivity)
+  rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun ξ ↦ by positivity)
     hint.aestronglyMeasurable]
-  have he : ∀ ξ, ENNReal.ofReal (‖ξ‖ * ‖fourierRep u ξ‖) = ‖ξ‖ₑ * ‖fourierRep u ξ‖ₑ := fun ξ => by
+  have he : ∀ ξ, ENNReal.ofReal (‖ξ‖ * ‖fourierRep u ξ‖) = ‖ξ‖ₑ * ‖fourierRep u ξ‖ₑ := fun ξ ↦ by
     rw [ENNReal.ofReal_mul (norm_nonneg _), ofReal_norm, ofReal_norm]
   simp_rw [he]
   rw [← toReal_enorm u, ← ENNReal.toReal_mul]
@@ -133,20 +133,20 @@ theorem fderiv_toZeroAtInfty (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - 1))
     (u : BesselPotentialSpace E F s 2) (x v : E) :
     fderiv ℝ (toZeroAtInfty F (finrank_lt_of_sub_one hs) u) x v =
       toZeroAtInfty F hs (lineDerivCLM F v u) x := by
-  set G : E → F := fun ξ => fourierRep u (-ξ) with hGdef
+  set G : E → F := fun ξ ↦ fourierRep u (-ξ) with hGdef
   have hG : Integrable G := (integrable_fourierRep (finrank_lt_of_sub_one hs) u).comp_neg
-  have hG1 : Integrable (fun ξ => ‖ξ‖ * ‖G ξ‖) := by
+  have hG1 : Integrable (fun ξ ↦ ‖ξ‖ * ‖G ξ‖) := by
     have h := (integrable_pow_mul_fourierRep u (k := 1) (by simpa using hs)).comp_neg
     simpa only [pow_one, norm_neg] using h
   have hGS : Integrable (VectorFourier.fourierSMulRight (innerSL ℝ) G) := by
-    refine (hG1.const_mul (2 * π)).mono' hG.1.fourierSMulRight (ae_of_all _ fun ξ => ?_)
+    refine (hG1.const_mul (2 * π)).mono' hG.1.fourierSMulRight (ae_of_all _ fun ξ ↦ ?_)
     rw [VectorFourier.norm_fourierSMulRight, innerSL_apply_norm, mul_assoc]
-  have e : (toZeroAtInfty F (finrank_lt_of_sub_one hs) u : E → F) = 𝓕 G := funext fun y => by
+  have e : (toZeroAtInfty F (finrank_lt_of_sub_one hs) u : E → F) = 𝓕 G := funext fun y ↦ by
     rw [toZeroAtInfty_apply, Real.fourierInv_eq_fourier_comp_neg]
   rw [e, (Real.hasFDerivAt_fourier hG hG1 x).fderiv, Real.fourier_continuousLinearMap_apply hGS,
     toZeroAtInfty_apply, fourierInv_congr_ae (fourierRep_lineDerivCLM v u),
     Real.fourierInv_eq_fourier_comp_neg]
-  refine congrArg (fun f : E → F => 𝓕 f x) (funext fun ξ => ?_)
+  refine congrArg (fun f : E → F ↦ 𝓕 f x) (funext fun ξ ↦ ?_)
   simp only [VectorFourier.fourierSMulRight_apply, inner_neg_left, hGdef]
   rw [← Complex.coe_smul, smul_smul]
   congr 1
@@ -192,14 +192,14 @@ theorem norm_inclusion_sq_le_interp (hrt : r ≤ t) (hts : t ≤ s) {R : ℝ} (h
   have hpt : ∀ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ t) * ‖G ξ‖ₑ ^ 2 ≤
       ENNReal.ofReal (R ^ (2 * (t - r))) * (ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ r) * ‖G ξ‖ₑ ^ 2) +
         ENNReal.ofReal (R ^ (2 * (s - t)))⁻¹ *
-          (ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2) := fun ξ => by
+          (ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2) := fun ξ ↦ by
     rw [← mul_assoc, ← mul_assoc, ← add_mul]
     gcongr
     rw [← ENNReal.ofReal_mul ha, ← ENNReal.ofReal_mul hb,
       ← ENNReal.ofReal_add (by positivity) (by positivity)]
     exact ENNReal.ofReal_le_ofReal (rpow_le_interp hrt hts hR (by positivity))
-  have hm : Measurable fun ξ => ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ r) * ‖G ξ‖ₑ ^ 2 :=
-    (by fun_prop : Measurable fun ξ : E => ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ r)).mul
+  have hm : Measurable fun ξ ↦ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ r) * ‖G ξ‖ₑ ^ 2 :=
+    (by fun_prop : Measurable fun ξ : E ↦ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ r)).mul
       ((Lp.stronglyMeasurable (fourierRep u)).enorm.pow_const 2)
   have key : ‖inclusion F hts u‖ₑ ^ 2 ≤ ENNReal.ofReal (R ^ (2 * (t - r))) *
       ‖inclusion F (hrt.trans hts) u‖ₑ ^ 2 + ENNReal.ofReal (R ^ (2 * (s - t)))⁻¹ * ‖u‖ₑ ^ 2 := by
@@ -209,7 +209,7 @@ theorem norm_inclusion_sq_le_interp (hrt : r ≤ t) (hts : t ≤ s) {R : ℝ} (h
     refine (lintegral_mono hpt).trans_eq ?_
     rw [lintegral_add_left (hm.const_mul _), lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
       lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  have hfin : ∀ (c : ℝ) {e : ℝ≥0∞}, e ≠ ⊤ → ENNReal.ofReal c * e ^ 2 ≠ ⊤ := fun c e he =>
+  have hfin : ∀ (c : ℝ) {e : ℝ≥0∞}, e ≠ ⊤ → ENNReal.ofReal c * e ^ 2 ≠ ⊤ := fun c e he ↦
     ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.pow_ne_top he)
   have h1 := hfin (R ^ (2 * (t - r))) (enorm_ne_top (x := inclusion F (hrt.trans hts) u))
   have h2 := hfin (R ^ (2 * (s - t)))⁻¹ (enorm_ne_top (x := u))
@@ -221,8 +221,8 @@ theorem norm_inclusion_sq_le_interp (hrt : r ≤ t) (hts : t ≤ s) {R : ℝ} (h
 /-- A path bounded in `H^s` and continuous into `H^r` is continuous into `H^t`, `r ≤ t < s`. -/
 theorem continuousOn_inclusion_of_bounded (hrt : r ≤ t) (hts : t < s) {S : Set ℝ}
     {w : ℝ → BesselPotentialSpace E F s 2} {M : ℝ} (hM : ∀ τ ∈ S, ‖w τ‖ ≤ M)
-    (hc : ContinuousOn (fun τ => inclusion F (hrt.trans hts.le) (w τ)) S) :
-    ContinuousOn (fun τ => inclusion F hts.le (w τ)) S := by
+    (hc : ContinuousOn (fun τ ↦ inclusion F (hrt.trans hts.le) (w τ)) S) :
+    ContinuousOn (fun τ ↦ inclusion F hts.le (w τ)) S := by
   intro τ₀ hτ₀
   rw [Metric.continuousWithinAt_iff']
   intro ε hε
@@ -231,7 +231,7 @@ theorem continuousOn_inclusion_of_bounded (hrt : r ≤ t) (hts : t < s) {S : Set
   obtain ⟨R, hRε, hR⟩ := (((tendsto_rpow_atTop hp).inv_tendsto_atTop.mul_const
     ((2 * M) ^ 2)).eventually_lt_const (by simpa only [zero_mul] using hε2) |>.and
     (eventually_gt_atTop 0)).exists
-  have hT : Tendsto (fun τ => R ^ (2 * (t - r)) *
+  have hT : Tendsto (fun τ ↦ R ^ (2 * (t - r)) *
       ‖inclusion F (hrt.trans hts.le) (w τ) - inclusion F (hrt.trans hts.le) (w τ₀)‖ ^ 2)
       (𝓝[S] τ₀) (𝓝 0) := by
     simpa using ((tendsto_iff_norm_sub_tendsto_zero.1 (hc τ₀ hτ₀)).pow 2).const_mul

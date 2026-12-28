@@ -56,16 +56,16 @@ theorem not_finiteDimensional_Lp_restrict {Ω : Set E} (hΩ : IsOpen Ω) (hne : 
   obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.1 hΩ x hx
   obtain ⟨e, he⟩ := exists_ne (0 : F)
   obtain ⟨u, hu⟩ := exists_norm_eq E zero_le_one
-  set A : ℕ → Set E := fun n => ball x (r / 2 ^ (n + 1)) \ closedBall x (r / 2 ^ (n + 2))
-  have hAm : ∀ n, MeasurableSet (A n) := fun n =>
+  set A : ℕ → Set E := fun n ↦ ball x (r / 2 ^ (n + 1)) \ closedBall x (r / 2 ^ (n + 2))
+  have hAm : ∀ n, MeasurableSet (A n) := fun n ↦
     measurableSet_ball.diff measurableSet_closedBall
-  have hAΩ : ∀ n, A n ⊆ Ω := fun n => Set.sdiff_subset.trans ((ball_subset_ball (by
+  have hAΩ : ∀ n, A n ⊆ Ω := fun n ↦ Set.sdiff_subset.trans ((ball_subset_ball (by
     rw [div_le_iff₀ (by positivity)]
     exact le_mul_of_one_le_right hr.le (one_le_pow₀ (by norm_num)))).trans hball)
-  have hAfin : ∀ n, μ.restrict Ω (A n) ≠ ⊤ := fun n =>
+  have hAfin : ∀ n, μ.restrict Ω (A n) ≠ ⊤ := fun n ↦
     ((measure_mono (μ := μ.restrict Ω) (Set.sdiff_subset.trans ball_subset_closedBall)).trans_lt
       (isCompact_closedBall _ _).measure_lt_top).ne
-  have hApos : ∀ n, μ.restrict Ω (A n) ≠ 0 := fun n => by
+  have hApos : ∀ n, μ.restrict Ω (A n) ≠ 0 := fun n ↦ by
     rw [Measure.restrict_apply (hAm n), Set.inter_eq_left.2 (hAΩ n)]
     refine (isOpen_ball.sdiff isClosed_closedBall).measure_ne_zero μ
       ⟨x + (3 * r / 2 ^ (n + 3)) • u, ?_, ?_⟩
@@ -80,8 +80,8 @@ theorem not_finiteDimensional_Lp_restrict {Ω : Set E} (hΩ : IsOpen Ω) (hne : 
       rw [div_lt_div_iff₀ this (by positivity)]
       nlinarith
   have hdisj : ∀ m n, m ≠ n → Disjoint (A m) (A n) := by
-    have key : ∀ m n, m < n → Disjoint (A m) (A n) := fun m n hmn => by
-      refine Set.disjoint_left.2 fun y hym hyn => hym.2 ?_
+    have key : ∀ m n, m < n → Disjoint (A m) (A n) := fun m n hmn ↦ by
+      refine Set.disjoint_left.2 fun y hym hyn ↦ hym.2 ?_
       have h1 : r / 2 ^ (n + 1) ≤ r / 2 ^ (m + 2) :=
         div_le_div_of_nonneg_left hr.le (by positivity)
           (pow_le_pow_right₀ (by norm_num) (by omega))
@@ -90,8 +90,8 @@ theorem not_finiteDimensional_Lp_restrict {Ω : Set E} (hΩ : IsOpen Ω) (hne : 
     rcases lt_or_gt_of_ne hmn with h | h
     · exact key m n h
     · exact (key n m h).symm
-  set v : ℕ → Lp F 2 (μ.restrict Ω) := fun n => indicatorConstLp 2 (hAm n) (hAfin n) e
-  have hv0 : ∀ n, v n ≠ 0 := fun n h => by
+  set v : ℕ → Lp F 2 (μ.restrict Ω) := fun n ↦ indicatorConstLp 2 (hAm n) (hAfin n) e
+  have hv0 : ∀ n, v n ≠ 0 := fun n h ↦ by
     have := congrArg norm h
     rw [norm_indicatorConstLp (by norm_num) (by norm_num), norm_zero] at this
     rcases mul_eq_zero.1 this with h1 | h1
@@ -99,7 +99,7 @@ theorem not_finiteDimensional_Lp_restrict {Ω : Set E} (hΩ : IsOpen Ω) (hne : 
     · have h2 := (Real.rpow_eq_zero measureReal_nonneg (by norm_num)).1 h1
       rw [measureReal_eq_zero_iff (hAfin n)] at h2
       exact hApos n h2
-  have horth : ∀ m n, m ≠ n → ⟪v m, v n⟫ = 0 := fun m n hmn => by
+  have horth : ∀ m n, m ≠ n → ⟪v m, v n⟫ = 0 := fun m n hmn ↦ by
     rw [L2.inner_indicatorConstLp_eq_setIntegral_inner]
     refine setIntegral_eq_zero_of_ae_eq_zero ?_
     filter_upwards [indicatorConstLp_coeFn (p := 2) (hs := hAm n) (hμs := hAfin n) (c := e)]
@@ -128,11 +128,11 @@ variable (μ Ω k F) in
 `v ∈ H^k₀(Ω; F)`. It has norm at most `1`. -/
 def solutionOperator : Lp F 2 (μ.restrict Ω) →L[ℝ] HkZero μ Ω k F :=
   LinearMap.mkContinuous
-    { toFun := fun f => (HkZero.riesz μ Ω k F).symm (HkNeg.ofLp μ Ω k F f)
-      map_add' := fun f g => by simp only [map_add]
-      map_smul' := fun c f => by
+    { toFun := fun f ↦ (HkZero.riesz μ Ω k F).symm (HkNeg.ofLp μ Ω k F f)
+      map_add' := fun f g ↦ by simp only [map_add]
+      map_smul' := fun c f ↦ by
         simp only [map_smul, RingHom.id_apply] }
-    1 fun f => by
+    1 fun f ↦ by
       simp only [LinearMap.coe_mk, AddHom.coe_mk, LinearIsometryEquiv.norm_map, one_mul]
       exact (HkNeg.ofLp μ Ω k F).le_of_opNorm_le HkNeg.norm_ofLp_le_one f |>.trans
         (by rw [one_mul])
@@ -162,7 +162,7 @@ theorem inner_solutionOperatorL2 (f g : Lp F 2 (μ.restrict Ω)) :
 /-- **`S` is symmetric.** -/
 theorem isSymmetric_solutionOperatorL2 :
     (solutionOperatorL2 μ Ω k F : Lp F 2 (μ.restrict Ω) →ₗ[ℝ] Lp F 2 (μ.restrict Ω)).IsSymmetric :=
-  fun f g => by
+  fun f g ↦ by
     change ⟪solutionOperatorL2 μ Ω k F f, g⟫ = ⟪f, solutionOperatorL2 μ Ω k F g⟫
     rw [inner_solutionOperatorL2, real_inner_comm, ← inner_solutionOperatorL2, real_inner_comm]
 
@@ -186,7 +186,7 @@ theorem eq_zero_of_forall_inner_toLpCLM_eq_zero (f : Lp F 2 (μ.restrict Ω))
   -- pairing with `ψ • e`
   have key : ∀ (ψ : 𝓓(Ω, ℝ)) (e : F), ⟪∫ x in Ω, ψ x • f x ∂μ, e⟫ = 0 := by
     intro ψ e
-    let φ : 𝓓(Ω, F) := ⟨fun x => ψ x • e, ψ.contDiff.smul contDiff_const,
+    let φ : 𝓓(Ω, F) := ⟨fun x ↦ ψ x • e, ψ.contDiff.smul contDiff_const,
       ψ.hasCompactSupport.smul_right, (tsupport_smul_subset_left _ _).trans ψ.tsupport_subset⟩
     let v : HkZero μ Ω k F :=
       ⟨testFunctionToWkpSpace μ Ω 2 k F φ, testFunctionToWkpSpace_mem_WkpZero φ⟩
@@ -200,7 +200,7 @@ theorem eq_zero_of_forall_inner_toLpCLM_eq_zero (f : Lp F 2 (μ.restrict Ω))
     change ⟪e, ψ x • f x⟫ = ⟪f x, ψ x • e⟫
     rw [real_inner_smul_right, real_inner_smul_right, real_inner_comm]
   have hae : (f : E → F) =ᵐ[μ.restrict Ω] (0 : E → F) := by
-    refine ae_eq_of_integral_testFunction_smul_eq hf h0 fun ψ => ?_
+    refine ae_eq_of_integral_testFunction_smul_eq hf h0 fun ψ ↦ ?_
     simp only [Pi.zero_apply, smul_zero, integral_zero]
     exact inner_self_eq_zero.1 (key ψ _)
   exact Lp.ext (hae.trans (Lp.coeFn_zero F 2 _).symm)
@@ -209,10 +209,10 @@ theorem eq_zero_of_forall_inner_toLpCLM_eq_zero (f : Lp F 2 (μ.restrict Ω))
 `ι(H^k₀)`, which is dense. -/
 theorem solutionOperatorL2_injective :
     Function.Injective (solutionOperatorL2 μ Ω k F) := by
-  refine (injective_iff_map_eq_zero _).2 fun f hf => ?_
+  refine (injective_iff_map_eq_zero _).2 fun f hf ↦ ?_
   have h1 : solutionOperator μ Ω k F f = 0 := by
     rw [← inner_self_eq_zero (𝕜 := ℝ), ← inner_solutionOperatorL2, hf, inner_zero_left]
-  refine eq_zero_of_forall_inner_toLpCLM_eq_zero (k := k) f fun v => ?_
+  refine eq_zero_of_forall_inner_toLpCLM_eq_zero (k := k) f fun v ↦ ?_
   rw [← inner_solutionOperator, h1, inner_zero_left]
 
 /-! #### Compactness -/
@@ -221,7 +221,7 @@ variable (μ Ω F) in
 /-- The inclusion `H^{k'}₀(Ω; F) → H^k₀(Ω; F)` for `k ≤ k'`, of norm at most `1`. -/
 def inclusion {k' : ℕ} (h : k ≤ k') : HkZero μ Ω k' F →L[ℝ] HkZero μ Ω k F :=
   ((WkpSpace.inclusion ℝ μ Ω 2 F h).comp (WkpZero μ Ω 2 k' F).subtypeL).codRestrict _
-    fun v => (mem_WkpZero_iff.1 v.2).of_le h
+    fun v ↦ (mem_WkpZero_iff.1 v.2).of_le h
 
 omit [μ.IsAddHaarMeasure] in
 /-- The inclusion `H^{k'}₀ → H^k₀` does not change the `L²` class. -/

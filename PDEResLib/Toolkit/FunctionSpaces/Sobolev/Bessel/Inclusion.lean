@@ -144,13 +144,13 @@ differ by the bounded factor `⟨ξ⟩^{s' - s}`: `⟨ξ⟩^{s'} 𝓕u = ⟨ξ�
 theorem coeFn_weightedFourier_of_le (h : s' ≤ s) (u : BesselPotentialSpace E F s 2)
     (v : BesselPotentialSpace E F s' 2) (huv : u.toDistribution = v.toDistribution) :
     (weightedFourier v : E → F) =ᵐ[volume]
-      fun ξ => (((1 + ‖ξ‖ ^ 2) ^ ((s' - s) / 2) : ℝ) : ℂ) • weightedFourier u ξ := by
-  set m : E → ℂ := fun ξ => (((1 + ‖ξ‖ ^ 2) ^ ((s' - s) / 2) : ℝ) : ℂ) with hm_def
+      fun ξ ↦ (((1 + ‖ξ‖ ^ 2) ^ ((s' - s) / 2) : ℝ) : ℂ) • weightedFourier u ξ := by
+  set m : E → ℂ := fun ξ ↦ (((1 + ‖ξ‖ ^ 2) ^ ((s' - s) / 2) : ℝ) : ℂ) with hm_def
   have hm : m.HasTemperateGrowth := by fun_prop
-  have hmem : MemLp (fun ξ => m ξ • weightedFourier u ξ) 2 (volume : Measure E) := by
+  have hmem : MemLp (fun ξ ↦ m ξ • weightedFourier u ξ) 2 (volume : Measure E) := by
     refine (Lp.memLp (weightedFourier u)).of_le
       ((hm.1.continuous.aestronglyMeasurable).smul (Lp.aestronglyMeasurable _))
-      (Filter.Eventually.of_forall fun ξ => ?_)
+      (Filter.Eventually.of_forall fun ξ ↦ ?_)
     rw [norm_smul]
     exact mul_le_of_le_one_left (norm_nonneg _)
       (norm_one_add_norm_sq_rpow_le_one ξ (by linarith))
@@ -159,7 +159,7 @@ theorem coeFn_weightedFourier_of_le (h : s' ≤ s) (u : BesselPotentialSpace E F
     ← smulLeftCLM_toTemperedDistribution_eq_of_ae_eq hm hmem.coeFn_toLp,
     ← smulLeftCLM_fourier_toDistribution,
     smulLeftCLM_smulLeftCLM_apply (by fun_prop) hm]
-  refine congrArg (fun g => smulLeftCLM F g _) (funext fun ξ => ?_)
+  refine congrArg (fun g ↦ smulLeftCLM F g _) (funext fun ξ ↦ ?_)
   simp only [Pi.mul_apply, hm_def]
   rw [← Complex.ofReal_mul, one_add_norm_sq_rpow_mul_rpow]
   congr 2
@@ -171,7 +171,7 @@ theorem enorm_le_enorm_of_le (h : s' ≤ s) (u : BesselPotentialSpace E F s 2)
     ‖v‖ₑ ≤ ‖u‖ₑ := by
   have h2 : ‖v‖ₑ ^ 2 ≤ ‖u‖ₑ ^ 2 := by
     rw [enorm_sq_eq_lintegral_of_ae_eq v (fourierRep_ae_eq v u huv.symm), enorm_sq_eq_lintegral]
-    exact lintegral_mono fun ξ => by
+    exact lintegral_mono fun ξ ↦ by
       gcongr ?_ * _
       exact ENNReal.ofReal_le_ofReal (one_add_norm_sq_rpow_le_rpow ξ h)
   exact (ENNReal.pow_le_pow_left_iff two_ne_zero).1 h2
@@ -203,7 +203,7 @@ variable (F) in
 continuous linear map of norm at most one (`norm_inclusion_le`). It is the identity on the
 underlying tempered distributions (`toDistribution_inclusion`). -/
 def inclusion (h : s' ≤ s) : BesselPotentialSpace E F s 2 →L[ℂ] BesselPotentialSpace E F s' 2 :=
-  (inclusionₗ F h).mkContinuous 1 fun u => by
+  (inclusionₗ F h).mkContinuous 1 fun u ↦ by
     rw [one_mul]
     exact norm_le_norm_of_le h u _ (toDistribution_ofMemSobolev _).symm
 
@@ -224,7 +224,7 @@ theorem norm_inclusion_le (h : s' ≤ s) : ‖inclusion F (E := E) h‖ ≤ 1 :=
 
 theorem inclusion_injective (h : s' ≤ s) :
     Function.Injective (inclusion F (E := E) h) :=
-  fun u v huv => ext <| by
+  fun u v huv ↦ ext <| by
     rw [← toDistribution_inclusion h u, huv, toDistribution_inclusion]
 
 @[simp]
@@ -272,15 +272,15 @@ theorem coe_toL2 (hs : 0 ≤ s) (u : BesselPotentialSpace E F s 2) :
 /-- `toL2 hs u` is the unique `L²` function representing `u`. -/
 theorem toL2_eq_iff (hs : 0 ≤ s) {u : BesselPotentialSpace E F s 2}
     {f : Lp F 2 (volume : Measure E)} : toL2 F hs u = f ↔ u.toDistribution = (f : 𝓢'(E, F)) :=
-  ⟨fun h => h ▸ (coe_toL2 hs u).symm,
-    fun h => injective_lp_toTemperedDistribution ((coe_toL2 hs u).trans h)⟩
+  ⟨fun h ↦ h ▸ (coe_toL2 hs u).symm,
+    fun h ↦ injective_lp_toTemperedDistribution ((coe_toL2 hs u).trans h)⟩
 
 /-- `‖u‖_{L²} ≤ ‖u‖_{H^s}` for `s ≥ 0`. -/
 theorem norm_toL2_le (hs : 0 ≤ s) (u : BesselPotentialSpace E F s 2) : ‖toL2 F hs u‖ ≤ ‖u‖ :=
   norm_inclusion_apply_le hs u
 
 theorem toL2_injective (hs : 0 ≤ s) : Function.Injective (toL2 F (E := E) hs) :=
-  fun u v huv => ext <| by rw [← coe_toL2 hs u, ← coe_toL2 hs v, huv]
+  fun u v huv ↦ ext <| by rw [← coe_toL2 hs u, ← coe_toL2 hs v, huv]
 
 @[simp]
 theorem toL2_ofMemSobolev (hs : 0 ≤ s) {f : Lp F 2 (volume : Measure E)}
@@ -323,7 +323,7 @@ theorem exists_eq_of_fourier_eq {u : 𝓢'(E, F)} {G : E → F} (hG : MemLp G 2 
   have hvG : (fourierRep ((fourierRepₗᵢ E F s).symm (hG.toLp G)) : E → F) =ᵐ[volume] G := by
     rw [← fourierRepₗᵢ_apply, LinearIsometryEquiv.apply_symm_apply]
     exact (absolutelyContinuous_hsMeasure s).ae_le hG.coeFn_toLp
-  refine ⟨_, toDistribution_fourierRepₗᵢ_symm fun φ => ?_, hvG⟩
+  refine ⟨_, toDistribution_fourierRepₗᵢ_symm fun φ ↦ ?_, hvG⟩
   rw [h]
   refine integral_congr_ae ?_
   filter_upwards [(absolutelyContinuous_hsMeasure s).ae_le hG.coeFn_toLp] with ξ hξ
@@ -343,9 +343,9 @@ theorem coeFn_fourierRep_ofMemSobolev_of_fourier_eq {u : 𝓢'(E, F)} {G : E →
 theorem memSobolev_two_iff_exists_fourier {u : 𝓢'(E, F)} :
     MemSobolev s 2 u ↔
       ∃ G : E → F, MemLp G 2 (hsMeasure E s) ∧ ∀ φ : 𝓢(E, ℂ), 𝓕 u φ = ∫ ξ, φ ξ • G ξ :=
-  ⟨fun h => ⟨_, Lp.memLp (fourierRep (ofMemSobolev h)),
+  ⟨fun h ↦ ⟨_, Lp.memLp (fourierRep (ofMemSobolev h)),
       fourier_apply_eq_integral (ofMemSobolev h)⟩,
-    fun ⟨_, hG, h⟩ => memSobolev_of_fourier_apply_eq_integral hG h⟩
+    fun ⟨_, hG, h⟩ ↦ memSobolev_of_fourier_apply_eq_integral hG h⟩
 
 /-- `‖f‖²_{H^s} = ∫ (1 + ‖ξ‖²)^s ‖𝓕f(ξ)‖² dξ` for an `L²` function `f ∈ H^s`. -/
 theorem enorm_sq_ofMemSobolev_lp {f : Lp F 2 (volume : Measure E)}
@@ -397,11 +397,11 @@ theorem memSobolev_two_iff_lintegral_lt_top {F : Type*} [NormedAddCommGroup F]
     MemSobolev s 2 (u : 𝓢'(E, F)) ↔
       ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) *
         ‖(𝓕 u : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 < ⊤ := by
-  refine ⟨fun h => ?_, fun h => ?_⟩
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · rw [← BesselPotentialSpace.enorm_sq_ofMemSobolev_lp h]
     exact ENNReal.pow_lt_top enorm_lt_top
   · refine memSobolev_of_fourier_apply_eq_integral
-      ((memLp_hsMeasure_iff (Lp.aestronglyMeasurable _)).2 h) fun φ => ?_
+      ((memLp_hsMeasure_iff (Lp.aestronglyMeasurable _)).2 h) fun φ ↦ ?_
     rw [Lp.fourier_toTemperedDistribution_eq, Lp.toTemperedDistribution_apply]
 
 end PDEResLib

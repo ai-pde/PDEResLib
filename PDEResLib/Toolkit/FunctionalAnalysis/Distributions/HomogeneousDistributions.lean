@@ -35,7 +35,7 @@ def TestFn (V : Type*) [NormedAddCommGroup V] [NormedSpace ℝ V] : Submodule �
   add_mem' hf hg := ⟨hf.1.add hg.1, hf.2.add hg.2⟩
   smul_mem' a f hf := ⟨hf.1.smul_left, contDiff_const.smul hf.2⟩
 
-instance : CoeFun (TestFn V) (fun _ => V → ℝ) := ⟨fun φ => φ.1⟩
+instance : CoeFun (TestFn V) (fun _ ↦ V → ℝ) := ⟨fun φ ↦ φ.1⟩
 
 /-- Distributions: linear functionals on test functions (continuity is not needed for the
 algebraic theory of homogeneity). -/
@@ -43,9 +43,9 @@ abbrev Dist (V : Type*) [NormedAddCommGroup V] [NormedSpace ℝ V] := TestFn V �
 
 /-- Dilation of a test function: `φ ↦ φ(·/r)`. -/
 theorem dilate_mem {r : ℝ} (hr : r ≠ 0) {φ : V → ℝ} (hφ : φ ∈ TestFn V) :
-    (fun x => φ (r⁻¹ • x)) ∈ TestFn V := by
+    (fun x ↦ φ (r⁻¹ • x)) ∈ TestFn V := by
   refine ⟨?_, ?_⟩
-  · have : (fun x => φ (r⁻¹ • x)) = φ ∘ (Homeomorph.smulOfNeZero r⁻¹ (inv_ne_zero hr)) := by
+  · have : (fun x ↦ φ (r⁻¹ • x)) = φ ∘ (Homeomorph.smulOfNeZero r⁻¹ (inv_ne_zero hr)) := by
       ext x; simp [Homeomorph.smulOfNeZero]
     rw [this]
     exact hφ.1.comp_homeomorph _
@@ -53,7 +53,7 @@ theorem dilate_mem {r : ℝ} (hr : r ≠ 0) {φ : V → ℝ} (hφ : φ ∈ TestF
 
 /-- The dilation operator on test functions, `(dilateTest r φ)(x) = φ(x/r)`. -/
 noncomputable def dilateTest (r : ℝ) (hr : r ≠ 0) : TestFn V →ₗ[ℝ] TestFn V where
-  toFun φ := ⟨fun x => φ.1 (r⁻¹ • x), dilate_mem hr φ.2⟩
+  toFun φ := ⟨fun x ↦ φ.1 (r⁻¹ • x), dilate_mem hr φ.2⟩
   map_add' φ ψ := by ext x; simp
   map_smul' a φ := by ext x; simp
 
@@ -88,12 +88,12 @@ theorem dirac_isHomogeneous : IsHomogeneous (-(Module.finrank ℝ V : ℝ)) (dir
 
 /-- The directional derivative `x ↦ Dφ(x) v` of a test function is a test function. -/
 theorem dirDeriv_mem (v : V) {φ : V → ℝ} (hφ : φ ∈ TestFn V) :
-    (fun x => fderiv ℝ φ x v) ∈ TestFn V :=
+    (fun x ↦ fderiv ℝ φ x v) ∈ TestFn V :=
   ⟨hφ.1.fderiv_apply ℝ v, (hφ.2.fderiv_right le_rfl).clm_apply contDiff_const⟩
 
 /-- Directional derivative of test functions as a linear map. -/
 noncomputable def dirDerivTest (v : V) : TestFn V →ₗ[ℝ] TestFn V where
-  toFun φ := ⟨fun x => fderiv ℝ φ.1 x v, dirDeriv_mem v φ.2⟩
+  toFun φ := ⟨fun x ↦ fderiv ℝ φ.1 x v, dirDeriv_mem v φ.2⟩
   map_add' φ ψ := by
     apply Subtype.ext; funext x
     have hφd := φ.2.2.differentiable (by decide)
@@ -116,12 +116,12 @@ theorem dirDeriv_apply (v : V) (F : Dist V) (φ : TestFn V) :
 theorem dirDerivTest_dilateTest (v : V) (r : ℝ) (hr : r ≠ 0) (φ : TestFn V) :
     dirDerivTest v (dilateTest r hr φ) = r⁻¹ • dilateTest r hr (dirDerivTest v φ) := by
   apply Subtype.ext; funext x
-  show fderiv ℝ (fun x => (φ : V → ℝ) (r⁻¹ • x)) x v =
+  show fderiv ℝ (fun x ↦ (φ : V → ℝ) (r⁻¹ • x)) x v =
     r⁻¹ * fderiv ℝ (φ : V → ℝ) (r⁻¹ • x) v
   have hφd := φ.2.2.differentiable (by decide)
-  have hlin : (fun x : V => r⁻¹ • x) = ⇑(r⁻¹ • ContinuousLinearMap.id ℝ V) := by ext; simp
-  conv_lhs => rw [show (fun x => (φ : V → ℝ) (r⁻¹ • x)) =
-    (φ : V → ℝ) ∘ (fun x => r⁻¹ • x) from rfl]
+  have hlin : (fun x : V ↦ r⁻¹ • x) = ⇑(r⁻¹ • ContinuousLinearMap.id ℝ V) := by ext; simp
+  conv_lhs => rw [show (fun x ↦ (φ : V → ℝ) (r⁻¹ • x)) =
+    (φ : V → ℝ) ∘ (fun x ↦ r⁻¹ • x) from rfl]
   rw [hlin, fderiv_comp x hφd.differentiableAt
     (r⁻¹ • ContinuousLinearMap.id ℝ V).differentiableAt,
     ContinuousLinearMap.fderiv, ContinuousLinearMap.comp_apply]
@@ -177,7 +177,7 @@ variable [MeasureSpace V] [BorelSpace V]
 noncomputable def ofLocallyIntegrable (g : V → ℝ) (hg : LocallyIntegrable g volume) : Dist V where
   toFun φ := ∫ x, g x * φ x
   map_add' φ ψ := by
-    have hint : ∀ (f : TestFn V), Integrable (fun x => g x * f x) volume := fun f => by
+    have hint : ∀ (f : TestFn V), Integrable (fun x ↦ g x * f x) volume := fun f ↦ by
       have h := hg.integrable_smul_right_of_hasCompactSupport f.2.2.continuous f.2.1
       simpa [smul_eq_mul] using h
     show ∫ x, g x * (φ.1 x + ψ.1 x) = (∫ x, g x * φ.1 x) + ∫ x, g x * ψ.1 x
@@ -193,8 +193,8 @@ theorem ofLocallyIntegrable_apply (g : V → ℝ) (hg : LocallyIntegrable g volu
 
 /-- `g(x) = 1_{(0,∞)}(x) log x` is locally integrable on `ℝ`. -/
 theorem locallyIntegrable_indicator_log :
-    LocallyIntegrable (fun x : ℝ => if 0 < x then Real.log x else 0) volume := by
-  have heq : (fun x : ℝ => if 0 < x then Real.log x else 0) = Set.indicator (Ioi 0) Real.log := by
+    LocallyIntegrable (fun x : ℝ ↦ if 0 < x then Real.log x else 0) volume := by
+  have heq : (fun x : ℝ ↦ if 0 < x then Real.log x else 0) = Set.indicator (Ioi 0) Real.log := by
     ext x; simp [Set.indicator_apply, mem_Ioi]
   rw [heq]
   exact ((by
@@ -209,8 +209,8 @@ theorem locallyIntegrable_indicator_log :
 
 /-- The Heaviside function is locally integrable. -/
 theorem locallyIntegrable_heaviside :
-    LocallyIntegrable (fun x : ℝ => if 0 < x then (1 : ℝ) else 0) volume := by
-  have : (fun x : ℝ => if 0 < x then (1 : ℝ) else 0) = Set.indicator (Ioi 0) 1 := by
+    LocallyIntegrable (fun x : ℝ ↦ if 0 < x then (1 : ℝ) else 0) volume := by
+  have : (fun x : ℝ ↦ if 0 < x then (1 : ℝ) else 0) = Set.indicator (Ioi 0) 1 := by
     ext x; simp [Set.indicator_apply, mem_Ioi]
   rw [this]
   exact (locallyIntegrable_const 1).indicator measurableSet_Ioi
@@ -224,7 +224,7 @@ private lemma tendsto_atTop_zero_of_hasCompactSupport {f : ℝ → ℝ} (hf : Ha
     Tendsto f atTop (nhds 0) := by
   obtain ⟨R, hR⟩ := (hf : IsCompact _).isBounded.subset_closedBall 0
   apply tendsto_atTop_of_eventually_const (i₀ := R + 1)
-  intro n hn; exact image_eq_zero_of_notMem_tsupport (fun h => by
+  intro n hn; exact image_eq_zero_of_notMem_tsupport (fun h ↦ by
     have := hR h; rw [Metric.mem_closedBall, Real.dist_eq, sub_zero] at this
     linarith [abs_le.mp this])
 
@@ -241,21 +241,21 @@ theorem dirDeriv_heaviside :
     congr 1; ext x
     simp only [Set.indicator_apply, mem_Ioi]
     split_ifs with h <;> simp [show ∀ y, (↑((dirDerivTest 1) φ) : ℝ → ℝ) y = deriv (φ : ℝ → ℝ) y
-      from fun y => fderiv_apply_one_eq_deriv (𝕜 := ℝ)]
+      from fun y ↦ fderiv_apply_one_eq_deriv (𝕜 := ℝ)]
   -- Goal: -(∫ x in Ioi 0, deriv φ x) = φ 0
   have hφd := φ.2.2.differentiable (by decide)
   have hds : HasCompactSupport (deriv (φ : ℝ → ℝ)) := by
-    rw [show deriv (φ : ℝ → ℝ) = fun x => fderiv ℝ (φ : ℝ → ℝ) x 1 from
-      funext fun x => (fderiv_apply_one_eq_deriv (𝕜 := ℝ)).symm]
+    rw [show deriv (φ : ℝ → ℝ) = fun x ↦ fderiv ℝ (φ : ℝ → ℝ) x 1 from
+      funext fun x ↦ (fderiv_apply_one_eq_deriv (𝕜 := ℝ)).symm]
     exact φ.2.1.fderiv_apply ℝ 1
   have hdc : Continuous (deriv (φ : ℝ → ℝ)) := by
     have hfr : ContDiff ℝ ∞ (fderiv ℝ (φ : ℝ → ℝ)) := φ.2.2.fderiv_right le_rfl
-    rw [show deriv (φ : ℝ → ℝ) = fun x => fderiv ℝ (φ : ℝ → ℝ) x 1 from
-      funext fun x => (fderiv_apply_one_eq_deriv (𝕜 := ℝ)).symm]
+    rw [show deriv (φ : ℝ → ℝ) = fun x ↦ fderiv ℝ (φ : ℝ → ℝ) x 1 from
+      funext fun x ↦ (fderiv_apply_one_eq_deriv (𝕜 := ℝ)).symm]
     exact (hfr.clm_apply contDiff_const).continuous
   have hftc : ∫ x in Ioi (0 : ℝ), deriv (φ : ℝ → ℝ) x = 0 - φ 0 :=
     integral_Ioi_of_hasDerivAt_of_tendsto φ.2.2.continuous.continuousWithinAt
-      (fun x _ => (hφd x).hasDerivAt)
+      (fun x _ ↦ (hφd x).hasDerivAt)
       (hdc.integrable_of_hasCompactSupport hds).integrableOn
       (tendsto_atTop_zero_of_hasCompactSupport φ.2.1)
   linarith
@@ -275,10 +275,10 @@ theorem pullbackScale_indicator_log (r : ℝ) (hr : 0 < r) :
     pullbackScale r hr (ofLocallyIntegrable _ locallyIntegrable_indicator_log) =
       ofLocallyIntegrable _ locallyIntegrable_indicator_log +
         (Real.log r) • ofLocallyIntegrable _ locallyIntegrable_heaviside := by
-  have hint : ∀ (f : TestFn ℝ), Integrable (fun x => (if 0 < x then Real.log x else 0) * f x) := by
+  have hint : ∀ (f : TestFn ℝ), Integrable (fun x ↦ (if 0 < x then Real.log x else 0) * f x) := by
     intro f; have h := locallyIntegrable_indicator_log.integrable_smul_right_of_hasCompactSupport
       f.2.2.continuous f.2.1; simpa [smul_eq_mul] using h
-  have hintH : ∀ (f : TestFn ℝ), Integrable (fun x => (if 0 < x then (1:ℝ) else 0) * f x) := by
+  have hintH : ∀ (f : TestFn ℝ), Integrable (fun x ↦ (if 0 < x then (1:ℝ) else 0) * f x) := by
     intro f; have h := locallyIntegrable_heaviside.integrable_smul_right_of_hasCompactSupport
       f.2.2.continuous f.2.1; simpa [smul_eq_mul] using h
   ext φ
@@ -288,9 +288,9 @@ theorem pullbackScale_indicator_log (r : ℝ) (hr : 0 < r) :
   -- Key: ∫ g(x) * φ(r⁻¹ x) dx = r * ∫ g(ry) * φ(y) dy
   have key : ∫ x, (if 0 < x then Real.log x else 0) * (φ : ℝ → ℝ) (r⁻¹ * x) =
     r * ∫ y, (if 0 < r * y then Real.log (r * y) else 0) * (φ : ℝ → ℝ) y := by
-    let g : ℝ → ℝ := fun y => (if 0 < r * y then Real.log (r * y) else 0) * (φ : ℝ → ℝ) y
-    have hfun : (fun x => (if 0 < x then Real.log x else 0) * (φ : ℝ → ℝ) (r⁻¹ * x)) =
-      fun x => g (r⁻¹ * x) := by
+    let g : ℝ → ℝ := fun y ↦ (if 0 < r * y then Real.log (r * y) else 0) * (φ : ℝ → ℝ) y
+    have hfun : (fun x ↦ (if 0 < x then Real.log x else 0) * (φ : ℝ → ℝ) (r⁻¹ * x)) =
+      fun x ↦ g (r⁻¹ * x) := by
       ext x; simp only [g]; congr 1
       · congr 1 <;> rw [← mul_assoc, mul_inv_cancel₀ hr.ne', one_mul]
     rw [hfun, Measure.integral_comp_inv_mul_left, abs_of_pos hr, smul_eq_mul]
@@ -333,11 +333,11 @@ theorem logDeriv_apply_of_tsupport {φ : TestFn ℝ} (hφ : (0 : ℝ) ∉ tsuppo
     logDeriv φ = ∫ x, (if 0 < x then x⁻¹ else 0) * φ x := by
   -- Extract ε from the support gap
   obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp (isClosed_tsupport _).isOpen_compl 0 hφ
-  have hvanish : ∀ x, |x| < ε → (φ : ℝ → ℝ) x = 0 := fun x hx =>
+  have hvanish : ∀ x, |x| < ε → (φ : ℝ → ℝ) x = 0 := fun x hx ↦
     image_eq_zero_of_notMem_tsupport (hball (Metric.mem_ball.mpr (by rwa [dist_zero_right])))
   have hφε : (φ : ℝ → ℝ) ε = 0 :=
     (isClosed_eq φ.2.2.continuous continuous_const).closure_subset
-      (closure_mono (fun x (hx : x ∈ Ioo 0 ε) =>
+      (closure_mono (fun x (hx : x ∈ Ioo 0 ε) ↦
         hvanish x (abs_lt.mpr ⟨by linarith [hx.1], hx.2⟩))
         (by rw [closure_Ioo hε.ne]; exact right_mem_Icc.mpr hε.le))
   have hvanish' : ∀ x, |x| < ε → deriv (φ : ℝ → ℝ) x = 0 := by
@@ -349,40 +349,40 @@ theorem logDeriv_apply_of_tsupport {φ : TestFn ℝ} (hφ : (0 : ℝ) ∉ tsuppo
     · exact hφε
     · exact hvanish x (abs_lt.mpr ⟨by linarith, hlt⟩)
   -- FTC on Ioi ε for g(x) = log(x) * φ(x)
-  set gfun : ℝ → ℝ := fun x => Real.log x * (φ : ℝ → ℝ) x
+  set gfun : ℝ → ℝ := fun x ↦ Real.log x * (φ : ℝ → ℝ) x
   have hφd := φ.2.2.differentiable (by decide : (∞ : ℕ∞ω) ≠ 0)
   have hgd : ∀ x ∈ Ioi ε, HasDerivAt gfun
       (x⁻¹ * (φ : ℝ → ℝ) x + Real.log x * deriv (φ : ℝ → ℝ) x) x :=
-    fun x hx => (Real.hasDerivAt_log (ne_of_gt (lt_trans hε hx))).mul (hφd x).hasDerivAt
+    fun x hx ↦ (Real.hasDerivAt_log (ne_of_gt (lt_trans hε hx))).mul (hφd x).hasDerivAt
   have hcwi : ContinuousWithinAt gfun (Ici ε) ε :=
     ((Real.continuousAt_log hε.ne').mul φ.2.2.continuous.continuousAt).continuousWithinAt
   -- Integrability of each summand on Ioi ε
-  have hgint1 : IntegrableOn (fun x => x⁻¹ * (φ : ℝ → ℝ) x) (Ioi ε) := by
+  have hgint1 : IntegrableOn (fun x ↦ x⁻¹ * (φ : ℝ → ℝ) x) (Ioi ε) := by
     refine Integrable.mono
       ((φ.2.2.continuous.integrable_of_hasCompactSupport φ.2.1).const_mul ε⁻¹).integrableOn
       ((measurable_inv.mul φ.2.2.continuous.measurable).aestronglyMeasurable.restrict)
-      (Eventually.mono (ae_restrict_mem measurableSet_Ioi) fun x (hx : x ∈ Ioi ε) => ?_)
+      (Eventually.mono (ae_restrict_mem measurableSet_Ioi) fun x (hx : x ∈ Ioi ε) ↦ ?_)
     simp only [norm_mul, Real.norm_eq_abs]
     exact mul_le_mul_of_nonneg_right
       (by rw [abs_of_pos (inv_pos.mpr (lt_trans hε hx)), abs_of_pos (inv_pos.mpr hε)]
           exact inv_anti₀ hε hx.le)
       (abs_nonneg _)
-  have hgint2 : IntegrableOn (fun x => Real.log x * deriv (φ : ℝ → ℝ) x) (Ioi ε) := by
+  have hgint2 : IntegrableOn (fun x ↦ Real.log x * deriv (φ : ℝ → ℝ) x) (Ioi ε) := by
     have hψ := dirDeriv_mem (V := ℝ) 1 φ.2
-    rw [show (fun x => fderiv ℝ (φ : ℝ → ℝ) x 1) =
-      fun x => deriv (φ : ℝ → ℝ) x from funext fun x => fderiv_apply_one_eq_deriv (𝕜 := ℝ)] at hψ
-    have hint : Integrable (fun x => (if (0 : ℝ) < x then Real.log x else 0) *
+    rw [show (fun x ↦ fderiv ℝ (φ : ℝ → ℝ) x 1) =
+      fun x ↦ deriv (φ : ℝ → ℝ) x from funext fun x ↦ fderiv_apply_one_eq_deriv (𝕜 := ℝ)] at hψ
+    have hint : Integrable (fun x ↦ (if (0 : ℝ) < x then Real.log x else 0) *
         deriv (φ : ℝ → ℝ) x) volume := by
       simpa [smul_eq_mul] using locallyIntegrable_indicator_log.integrable_smul_right_of_hasCompactSupport
         hψ.2.continuous hψ.1
     exact hint.integrableOn.congr (Eventually.mono (ae_restrict_mem measurableSet_Ioi)
-      fun x (hx : x ∈ Ioi ε) => by simp [if_pos (lt_trans hε (mem_Ioi.mp hx))])
+      fun x (hx : x ∈ Ioi ε) ↦ by simp [if_pos (lt_trans hε (mem_Ioi.mp hx))])
   have hgint := hgint1.add hgint2
   have htend : Tendsto gfun atTop (nhds 0) := by
     obtain ⟨R, hR⟩ := (φ.2.1 : IsCompact _).isBounded.subset_closedBall 0
     apply tendsto_atTop_of_eventually_const (i₀ := R + 1)
     intro n hn; show Real.log n * (φ : ℝ → ℝ) n = 0
-    simp [image_eq_zero_of_notMem_tsupport (fun h => by
+    simp [image_eq_zero_of_notMem_tsupport (fun h ↦ by
       have := hR h; rw [Metric.mem_closedBall, Real.dist_eq, sub_zero] at this
       linarith [abs_le.mp this])]
   have hftc := integral_Ioi_of_hasDerivAt_of_tendsto hcwi hgd hgint htend
@@ -391,8 +391,8 @@ theorem logDeriv_apply_of_tsupport {φ : TestFn ℝ} (hφ : (0 : ℝ) ∉ tsuppo
   -- (1) ∫ indicator_inv * φ = ∫_{Ioi ε} x⁻¹ * φ (pointwise equal)
   have hconv2 : ∫ x, (if (0:ℝ) < x then x⁻¹ else 0) * (φ : ℝ → ℝ) x =
       ∫ x in Ioi ε, x⁻¹ * (φ : ℝ → ℝ) x := by
-    rw [show (fun x => (if (0:ℝ) < x then x⁻¹ else 0) * (φ : ℝ → ℝ) x) =
-        (Ioi ε).indicator (fun x => x⁻¹ * (φ : ℝ → ℝ) x) from funext fun x => by
+    rw [show (fun x ↦ (if (0:ℝ) < x then x⁻¹ else 0) * (φ : ℝ → ℝ) x) =
+        (Ioi ε).indicator (fun x ↦ x⁻¹ * (φ : ℝ → ℝ) x) from funext fun x ↦ by
       simp only [indicator_apply, mem_Ioi]
       by_cases hxε : ε < x
       · simp [hxε, lt_trans hε hxε]
@@ -406,9 +406,9 @@ theorem logDeriv_apply_of_tsupport {φ : TestFn ℝ} (hφ : (0 : ℝ) ∉ tsuppo
   have hconv1 : logDeriv φ = -(∫ x in Ioi ε, Real.log x * deriv (φ : ℝ → ℝ) x) := by
     simp only [logDeriv, dirDeriv_apply, ofLocallyIntegrable_apply]; congr 1
     simp_rw [show ∀ y, (↑((dirDerivTest 1) φ) : ℝ → ℝ) y = deriv (φ : ℝ → ℝ) y
-      from fun y => fderiv_apply_one_eq_deriv (𝕜 := ℝ)]
+      from fun y ↦ fderiv_apply_one_eq_deriv (𝕜 := ℝ)]
     rw [← integral_indicator measurableSet_Ioi]
-    refine integral_congr_ae (ae_iff.mpr (measure_mono_null (fun x hx => ?_)
+    refine integral_congr_ae (ae_iff.mpr (measure_mono_null (fun x hx ↦ ?_)
       (measure_singleton ε)))
     simp only [Set.mem_setOf_eq, Set.mem_singleton_iff] at hx ⊢
     by_contra hne; exact hx (by
@@ -443,12 +443,12 @@ theorem exists_testFn_logDeriv_ne_zero :
     change logDeriv ⟨(f : ℝ → ℝ), f.hasCompactSupport, f.contDiff⟩ ≠ 0
     rw [logDeriv_apply_of_tsupport hts]
     -- Nonneg: if 0<x then x⁻¹ ≥ 0 and f ≥ 0; otherwise 0
-    have hnn : ∀ x, 0 ≤ (if (0:ℝ) < x then x⁻¹ else 0) * (f : ℝ → ℝ) x := fun x => by
+    have hnn : ∀ x, 0 ≤ (if (0:ℝ) < x then x⁻¹ else 0) * (f : ℝ → ℝ) x := fun x ↦ by
       split_ifs with hx
       · exact mul_nonneg (inv_nonneg.mpr hx.le) f.nonneg
       · simp
     -- Integrable: dominated by f (since x⁻¹ ≤ 1 on support (1,2))
-    have hig : Integrable (fun x => (if (0:ℝ) < x then x⁻¹ else 0) * (f : ℝ → ℝ) x) := by
+    have hig : Integrable (fun x ↦ (if (0:ℝ) < x then x⁻¹ else 0) * (f : ℝ → ℝ) x) := by
       refine (f.continuous.integrable_of_hasCompactSupport f.hasCompactSupport).mono
         ((measurable_inv.ite measurableSet_Ioi measurable_const).mul
           f.continuous.measurable).aestronglyMeasurable ?_
@@ -465,7 +465,7 @@ theorem exists_testFn_logDeriv_ne_zero :
       · simp [abs_nonneg]
     -- Support of integrand ⊇ support of f, so has positive measure
     have hsup : Function.support (f : ℝ → ℝ) ⊆
-        Function.support (fun x => (if (0:ℝ) < x then x⁻¹ else 0) * (f : ℝ → ℝ) x) := by
+        Function.support (fun x ↦ (if (0:ℝ) < x then x⁻¹ else 0) * (f : ℝ → ℝ) x) := by
       intro x hx
       rw [f.support_eq, Metric.mem_ball, Real.dist_eq] at hx
       rw [Function.mem_support]

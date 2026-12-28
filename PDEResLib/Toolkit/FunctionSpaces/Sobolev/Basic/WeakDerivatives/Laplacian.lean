@@ -54,7 +54,7 @@ variable (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 standard orthonormal basis `b` of `E`; it does not depend on the orthonormal basis
 (`traceTwo_eq_sum`). -/
 def traceTwo : (E [×2]→L[ℝ] F) →L[ℝ] F :=
-  ∑ i, ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 => E) F
+  ∑ i, ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 ↦ E) F
     ![stdOrthonormalBasis ℝ E i, stdOrthonormalBasis ℝ E i]
 
 variable {E F}
@@ -76,11 +76,11 @@ private theorem update_vecCons_one {α : Type*} (x y z : α) :
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- A continuous bilinear map `E [×2]→L[ℝ] F` as a bilinear map `E →ₗ E →ₗ F`. -/
 private def toBilin (A : E [×2]→L[ℝ] F) : E →ₗ[ℝ] E →ₗ[ℝ] F :=
-  LinearMap.mk₂ ℝ (fun x y => A ![x, y])
-    (fun x x' y => by simpa only [update_vecCons_zero] using A.map_update_add ![x, y] 0 x x')
-    (fun c x y => by simpa only [update_vecCons_zero] using A.map_update_smul ![x, y] 0 c x)
-    (fun x y y' => by simpa only [update_vecCons_one] using A.map_update_add ![x, y] 1 y y')
-    (fun c x y => by simpa only [update_vecCons_one] using A.map_update_smul ![x, y] 1 c y)
+  LinearMap.mk₂ ℝ (fun x y ↦ A ![x, y])
+    (fun x x' y ↦ by simpa only [update_vecCons_zero] using A.map_update_add ![x, y] 0 x x')
+    (fun c x y ↦ by simpa only [update_vecCons_zero] using A.map_update_smul ![x, y] 0 c x)
+    (fun x y y' ↦ by simpa only [update_vecCons_one] using A.map_update_add ![x, y] 1 y y')
+    (fun c x y ↦ by simpa only [update_vecCons_one] using A.map_update_smul ![x, y] 1 c y)
 
 private theorem sum_apply_eq_lift {ι : Type*} [Fintype ι] (v : OrthonormalBasis ι ℝ E)
     (A : E [×2]→L[ℝ] F) :
@@ -98,7 +98,7 @@ omit [FiniteDimensional ℝ E] in
 theorem norm_sum_apply_le {ι : Type*} [Fintype ι] (v : OrthonormalBasis ι ℝ E)
     (A : E [×2]→L[ℝ] F) : ‖∑ i, A ![v i, v i]‖ ≤ Fintype.card ι * ‖A‖ := by
   refine (norm_sum_le _ _).trans ?_
-  calc ∑ i, ‖A ![v i, v i]‖ ≤ ∑ _i : ι, ‖A‖ := Finset.sum_le_sum fun i _ => by
+  calc ∑ i, ‖A ![v i, v i]‖ ≤ ∑ _i : ι, ‖A‖ := Finset.sum_le_sum fun i _ ↦ by
         refine (A.le_opNorm _).trans (le_of_eq ?_)
         simp [Fin.prod_univ_two, v.orthonormal.1 i]
     _ = Fintype.card ι * ‖A‖ := by simp [Finset.card_univ]
@@ -106,7 +106,7 @@ theorem norm_sum_apply_le {ι : Type*} [Fintype ι] (v : OrthonormalBasis ι ℝ
 variable (E F) in
 /-- `‖traceTwo‖ ≤ n = dim E`. -/
 theorem norm_traceTwo_le : ‖traceTwo E F‖ ≤ Module.finrank ℝ E := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (Nat.cast_nonneg _) fun A => ?_
+  refine ContinuousLinearMap.opNorm_le_bound _ (Nat.cast_nonneg _) fun A ↦ ?_
   rw [traceTwo_apply]
   refine (norm_sum_apply_le _ A).trans (le_of_eq ?_)
   rw [Fintype.card_fin]
@@ -129,7 +129,7 @@ variable (μ Ω) in
 second weak differential `weakIteratedFDeriv μ Ω 2 f` (meaningful when `f` has weak differentials
 up to order `2` on `Ω`). -/
 def weakLaplacian (f : E → F) : E → F :=
-  fun x => traceTwo E F (weakIteratedFDeriv μ Ω 2 f x)
+  fun x ↦ traceTwo E F (weakIteratedFDeriv μ Ω 2 f x)
 
 omit [BorelSpace E] in
 theorem weakLaplacian_apply (f : E → F) (x : E) :
@@ -138,7 +138,7 @@ theorem weakLaplacian_apply (f : E → F) (x : E) :
 omit [BorelSpace E] in
 /-- The weak Laplacian in any orthonormal basis: `Δf(x) = Σᵢ D²f(x)(vᵢ, vᵢ)`. -/
 theorem weakLaplacian_eq_sum {ι : Type*} [Fintype ι] (v : OrthonormalBasis ι ℝ E) (f : E → F) :
-    weakLaplacian μ Ω f = fun x => ∑ i, weakIteratedFDeriv μ Ω 2 f x ![v i, v i] := by
+    weakLaplacian μ Ω f = fun x ↦ ∑ i, weakIteratedFDeriv μ Ω 2 f x ![v i, v i] := by
   funext x
   exact traceTwo_eq_sum v _
 
@@ -207,7 +207,7 @@ private theorem norm_le_mul_of_homogeneousWkpENorm_le (v : WkpSpace μ Ω p k F)
     (h : ∀ i ≤ k, homogeneousWkpENorm μ Ω p i v ≤ c * homogeneousWkpENorm μ Ω p (i + 2) u) :
     ‖v‖ ≤ c * ‖u‖ := by
   have hd : ∀ i (hi : i ≤ k), ‖derivLp i hi v‖ ≤ c * ‖derivLp (i + 2) (by omega) u‖ :=
-    fun i hi => by
+    fun i hi ↦ by
       have := h i hi
       rw [homogeneousWkpENorm_eq_enorm_derivLp v hi,
         homogeneousWkpENorm_eq_enorm_derivLp u (by omega : i + 2 ≤ k + 2)] at this
@@ -216,17 +216,17 @@ private theorem norm_le_mul_of_homogeneousWkpENorm_le (v : WkpSpace μ Ω p k F)
       exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 this
   rcases eq_or_ne p ∞ with rfl | hp
   · rw [norm_eq_iSup]
-    exact ciSup_le fun i => (hd i _).trans
+    exact ciSup_le fun i ↦ (hd i _).trans
       (mul_le_mul_of_nonneg_left (norm_derivLp_le _ _ u) c.coe_nonneg)
   · have hq0 : 0 < p.toReal :=
       ENNReal.toReal_pos (zero_lt_one.trans_le Fact.out).ne' hp
     rw [norm_eq_sum hp, norm_eq_sum hp]
-    set a : Fin (k + 3) → ℝ := fun m => ‖derivLp m (Nat.lt_succ_iff.1 m.2) u‖ ^ p.toReal
-    have ha : ∀ m, 0 ≤ a m := fun m => by positivity
+    set a : Fin (k + 3) → ℝ := fun m ↦ ‖derivLp m (Nat.lt_succ_iff.1 m.2) u‖ ^ p.toReal
+    have ha : ∀ m, 0 ≤ a m := fun m ↦ by positivity
     calc (∑ i : Fin (k + 1), ‖derivLp i (Nat.lt_succ_iff.1 i.2) v‖ ^ p.toReal) ^
           (1 / p.toReal)
         ≤ (∑ i : Fin (k + 1), (c : ℝ) ^ p.toReal * a i.succ.succ) ^ (1 / p.toReal) := by
-          refine Real.rpow_le_rpow (by positivity) (Finset.sum_le_sum fun i _ => ?_)
+          refine Real.rpow_le_rpow (by positivity) (Finset.sum_le_sum fun i _ ↦ ?_)
             (by positivity)
           exact (Real.rpow_le_rpow (norm_nonneg _) (hd i _) hq0.le).trans_eq
             (Real.mul_rpow c.coe_nonneg (norm_nonneg _))
@@ -243,7 +243,7 @@ private theorem norm_le_mul_of_homogeneousWkpENorm_le (v : WkpSpace μ Ω p k F)
 theorem norm_ofMemWkp_weakLaplacian_le (u : WkpSpace μ Ω p (k + 2) F) :
     ‖ofMemWkp u.memWkp.weakLaplacian_memWkp‖ ≤ Module.finrank ℝ E * ‖u‖ :=
   norm_le_mul_of_homogeneousWkpENorm_le _ u ⟨Module.finrank ℝ E, Nat.cast_nonneg _⟩
-    fun i hi => by
+    fun i hi ↦ by
       rw [homogeneousWkpENorm_congr_ae (coeFn_ofMemWkp _)]
       exact_mod_cast u.memWkp.homogeneousWkpENorm_weakLaplacian_le hi
 
@@ -251,8 +251,8 @@ variable (μ Ω p k F) in
 /-- The **Laplacian** `Δ : W^{k+2,p}(Ω; F) →L[ℝ] W^{k,p}(Ω; F)`, `u ↦ Σᵢ ∂ᵢᵢu`. -/
 def laplacian : WkpSpace μ Ω p (k + 2) F →L[ℝ] WkpSpace μ Ω p k F :=
   LinearMap.mkContinuous
-    { toFun := fun u => ofMemWkp u.memWkp.weakLaplacian_memWkp
-      map_add' := fun u v => by
+    { toFun := fun u ↦ ofMemWkp u.memWkp.weakLaplacian_memWkp
+      map_add' := fun u v ↦ by
         refine ext (Lp.ext ?_)
         change (ofMemWkp _ : E → F) =ᵐ[μ.restrict Ω] ⇑(ofMemWkp _ + ofMemWkp _ :
           WkpSpace μ Ω p k F)
@@ -271,7 +271,7 @@ def laplacian : WkpSpace μ Ω p (k + 2) F →L[ℝ] WkpSpace μ Ω p k F :=
         change weakLaplacian μ Ω (⇑(u.toLp + v.toLp)) x = _
         rw [h5, h6]
         rfl
-      map_smul' := fun c u => by
+      map_smul' := fun c u ↦ by
         refine ext (Lp.ext ?_)
         change (ofMemWkp _ : E → F) =ᵐ[μ.restrict Ω] ⇑(c • ofMemWkp _ : WkpSpace μ Ω p k F)
         filter_upwards [coeFn_ofMemWkp (c • u).memWkp.weakLaplacian_memWkp,

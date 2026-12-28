@@ -17,7 +17,7 @@ problem files work on `EuclideanSpace ℝ (Fin n)`; this module is the bridge.
   (any orthonormal basis of `EN m` reindexed by `Fin (m+1)`).
 * `laplacian_comp_linearIsometryEquiv` — Mathlib's Laplacian is transported by linear isometry
   equivalences between finite-dimensional real inner product spaces:
-  `Δ (fun y => f (A y)) x = Δ f (A x)`; consequently `waveEq_comp`, `contDiff_uncurry_comp`
+  `Δ (fun y ↦ f (A y)) x = Δ f (A x)`; consequently `waveEq_comp`, `contDiff_uncurry_comp`
   transport solutions of `u_tt = Δu` and `isLocalWaveSolution_comp_symm` produces an
   `IsLocalWaveSolution` on `EN m` from a `C²` solution on `EuclideanSpace ℝ (Fin (m+1))`.
 * For `u : EuclideanSpace ℝ (Fin n) → ℝ → ℝ`, `2 ≤ n`, jointly `C²` with `u_tt = Δu` for `t > 0`
@@ -73,22 +73,22 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
 isometry equivalence `A : E ≃ₗᵢ[ℝ] F` (no regularity assumption; `Δ` is the trace of the second
 derivative in an orthonormal basis). -/
 theorem laplacian_comp_linearIsometryEquiv (f : F → ℝ) (A : E ≃ₗᵢ[ℝ] F) (x : E) :
-    Δ (fun y => f (A y)) x = Δ f (A x) :=
+    Δ (fun y ↦ f (A y)) x = Δ f (A x) :=
   Laplace.laplacian_comp_linearIsometryEquiv' f A x
 
 /-- The wave equation `u_tt = Δu` (for `t > 0`) is preserved by `x ↦ A x`. -/
 theorem waveEq_comp {u : F → ℝ → ℝ}
-    (hw : ∀ x t, 0 < t → deriv (deriv (u x)) t = Δ (fun y => u y t) x) (A : E ≃ₗᵢ[ℝ] F) :
-    ∀ x t, 0 < t → deriv (deriv (fun s => u (A x) s)) t = Δ (fun y => u (A y) t) x := by
+    (hw : ∀ x t, 0 < t → deriv (deriv (u x)) t = Δ (fun y ↦ u y t) x) (A : E ≃ₗᵢ[ℝ] F) :
+    ∀ x t, 0 < t → deriv (deriv (fun s ↦ u (A x) s)) t = Δ (fun y ↦ u (A y) t) x := by
   intro x t ht
-  rw [laplacian_comp_linearIsometryEquiv (fun y => u y t) A x]
+  rw [laplacian_comp_linearIsometryEquiv (fun y ↦ u y t) A x]
   exact hw (A x) t ht
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] in
 /-- Joint regularity is preserved by `x ↦ A x`. -/
 theorem contDiff_uncurry_comp {u : F → ℝ → ℝ} {k : WithTop ℕ∞}
     (hu : ContDiff ℝ k (Function.uncurry u)) (A : E ≃ₗᵢ[ℝ] F) :
-    ContDiff ℝ k (Function.uncurry fun x t => u (A x) t) :=
+    ContDiff ℝ k (Function.uncurry fun x t ↦ u (A x) t) :=
   hu.comp (A.contDiff.prodMap contDiff_id)
 
 end Transport
@@ -97,8 +97,8 @@ end Transport
 to the model space `EN m`, is an `IsLocalWaveSolution` on all of space-time. -/
 theorem isLocalWaveSolution_comp_symm {m : ℕ} {u : EuclideanSpace ℝ (Fin (m + 1)) → ℝ → ℝ}
     (hu : ContDiff ℝ 2 (Function.uncurry u))
-    (hw : ∀ x t, 0 < t → deriv (deriv (u x)) t = Δ (fun y => u y t) x) :
-    IsLocalWaveSolution (fun y t => u ((euclidToEN m).symm y) t) univ :=
+    (hw : ∀ x t, 0 < t → deriv (deriv (u x)) t = Δ (fun y ↦ u y t) x) :
+    IsLocalWaveSolution (fun y t ↦ u ((euclidToEN m).symm y) t) univ :=
   IsLocalWaveSolution.of_contDiff (contDiff_uncurry_comp hu _) (waveEq_comp hw _)
 
 /-! ### The theorems on `EuclideanSpace ℝ (Fin n)`, `2 ≤ n` -/
@@ -109,15 +109,15 @@ variable {n : ℕ} {u v : EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
 for `t > 0`, and its data `u(·,0)`, `u_t(·,0)` vanish for `‖x‖ ≥ R`, then `u(x,t) = 0` whenever
 `t ≥ 0` and `‖x‖ ≥ R + t`. -/
 theorem eq_zero_of_norm_ge (hn : 2 ≤ n) (hu : ContDiff ℝ 2 (Function.uncurry u))
-    (hw : ∀ x t, 0 < t → deriv (deriv (u x)) t = Δ (fun y => u y t) x)
+    (hw : ∀ x t, 0 < t → deriv (deriv (u x)) t = Δ (fun y ↦ u y t) x)
     {R : ℝ} (h0 : ∀ x, R ≤ ‖x‖ → u x 0 = 0) (h1 : ∀ x, R ≤ ‖x‖ → deriv (u x) 0 = 0)
     {x : EuclideanSpace ℝ (Fin n)} {t : ℝ} (ht : 0 ≤ t) (hx : R + t ≤ ‖x‖) : u x t = 0 := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hm : 0 < m := by omega
   have hU := isLocalWaveSolution_comp_symm hu hw
-  have := hU.eq_zero_of_norm_ge (fun p _ => mem_univ p) hm (R := R)
-    (fun y hy => h0 _ (by rwa [(euclidToEN m).symm.norm_map]))
-    (fun y hy => h1 _ (by rwa [(euclidToEN m).symm.norm_map]))
+  have := hU.eq_zero_of_norm_ge (fun p _ ↦ mem_univ p) hm (R := R)
+    (fun y hy ↦ h0 _ (by rwa [(euclidToEN m).symm.norm_map]))
+    (fun y hy ↦ h1 _ (by rwa [(euclidToEN m).symm.norm_map]))
     (x := euclidToEN m x) ht (by rwa [(euclidToEN m).norm_map])
   simpa only [(euclidToEN m).symm_apply_apply] using this
 
@@ -126,9 +126,9 @@ theorem eq_zero_of_norm_ge (hn : 2 ≤ n) (hu : ContDiff ℝ 2 (Function.uncurry
 cone `{(x,t) : 0 ≤ t ≤ t₀, ‖x − x₀‖ ≤ t₀ − t}`. -/
 theorem eq_on_cone_of_same_data (hn : 2 ≤ n)
     (hu : ContDiff ℝ 2 (Function.uncurry u))
-    (hwu : ∀ x t, 0 < t → deriv (deriv (u x)) t = Δ (fun y => u y t) x)
+    (hwu : ∀ x t, 0 < t → deriv (deriv (u x)) t = Δ (fun y ↦ u y t) x)
     (hv : ContDiff ℝ 2 (Function.uncurry v))
-    (hwv : ∀ x t, 0 < t → deriv (deriv (v x)) t = Δ (fun y => v y t) x)
+    (hwv : ∀ x t, 0 < t → deriv (deriv (v x)) t = Δ (fun y ↦ v y t) x)
     {x₀ : EuclideanSpace ℝ (Fin n)} {t₀ : ℝ} (ht₀ : 0 < t₀)
     (h0 : ∀ x ∈ Metric.ball x₀ t₀, u x 0 = v x 0)
     (h1 : ∀ x ∈ Metric.ball x₀ t₀, deriv (u x) 0 = deriv (v x) 0)
@@ -145,7 +145,7 @@ theorem eq_on_cone_of_same_data (hn : 2 ≤ n)
       ← (euclidToEN m).symm.map_sub, (euclidToEN m).symm.norm_map]
     exact hy
   have := hU.eq_on_cone_of_same_data hV (x₀ := euclidToEN m x₀) (t₀ := t₀)
-    (fun p _ => mem_univ p) hm ht₀ (fun y hy => h0 _ (hball y hy)) (fun y hy => h1 _ (hball y hy))
+    (fun p _ ↦ mem_univ p) hm ht₀ (fun y hy ↦ h0 _ (hball y hy)) (fun y hy ↦ h1 _ (hball y hy))
     (x := euclidToEN m x) (t := t)
     ⟨ht0, ht1, by rw [← (euclidToEN m).map_sub, (euclidToEN m).norm_map]; exact hx⟩
   simpa only [(euclidToEN m).symm_apply_apply] using this
@@ -153,9 +153,9 @@ theorem eq_on_cone_of_same_data (hn : 2 ≤ n)
 /-- **Domain of dependence at the apex**: `u(x₀,t₀)` is determined by the data on `B(x₀,t₀)`. -/
 theorem eq_at_apex_of_same_data (hn : 2 ≤ n)
     (hu : ContDiff ℝ 2 (Function.uncurry u))
-    (hwu : ∀ x t, 0 < t → deriv (deriv (u x)) t = Δ (fun y => u y t) x)
+    (hwu : ∀ x t, 0 < t → deriv (deriv (u x)) t = Δ (fun y ↦ u y t) x)
     (hv : ContDiff ℝ 2 (Function.uncurry v))
-    (hwv : ∀ x t, 0 < t → deriv (deriv (v x)) t = Δ (fun y => v y t) x)
+    (hwv : ∀ x t, 0 < t → deriv (deriv (v x)) t = Δ (fun y ↦ v y t) x)
     {x₀ : EuclideanSpace ℝ (Fin n)} {t₀ : ℝ} (ht₀ : 0 < t₀)
     (h0 : ∀ x ∈ Metric.ball x₀ t₀, u x 0 = v x 0)
     (h1 : ∀ x ∈ Metric.ball x₀ t₀, deriv (u x) 0 = deriv (v x) 0) : u x₀ t₀ = v x₀ t₀ :=
@@ -166,16 +166,16 @@ theorem eq_at_apex_of_same_data (hn : 2 ≤ n)
 `C²` solutions of `u_tt = Δu` with the same initial displacement and velocity agree for `t ≥ 0`. -/
 theorem eq_of_same_data (hn : 2 ≤ n)
     (hu : ContDiff ℝ 2 (Function.uncurry u))
-    (hwu : ∀ x t, 0 < t → deriv (deriv (u x)) t = Δ (fun y => u y t) x)
+    (hwu : ∀ x t, 0 < t → deriv (deriv (u x)) t = Δ (fun y ↦ u y t) x)
     (hv : ContDiff ℝ 2 (Function.uncurry v))
-    (hwv : ∀ x t, 0 < t → deriv (deriv (v x)) t = Δ (fun y => v y t) x)
+    (hwv : ∀ x t, 0 < t → deriv (deriv (v x)) t = Δ (fun y ↦ v y t) x)
     (h0 : ∀ x, u x 0 = v x 0) (h1 : ∀ x, deriv (u x) 0 = deriv (v x) 0)
     {x : EuclideanSpace ℝ (Fin n)} {t : ℝ} (ht : 0 ≤ t) : u x t = v x t := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hm : 0 < m := by omega
   have hU := isLocalWaveSolution_comp_symm hu hwu
   have hV := isLocalWaveSolution_comp_symm hv hwv
-  have := hU.eq_of_same_data hV (fun p _ => mem_univ p) hm (fun y => h0 _) (fun y => h1 _)
+  have := hU.eq_of_same_data hV (fun p _ ↦ mem_univ p) hm (fun y ↦ h0 _) (fun y ↦ h1 _)
     (x := euclidToEN m x) ht
   simpa only [(euclidToEN m).symm_apply_apply] using this
 
@@ -183,7 +183,7 @@ theorem eq_of_same_data (hn : 2 ≤ n)
 `R ≤ ‖x‖` force `u(x,t) = 0` for `R + t ≤ ‖x‖`. -/
 theorem finiteSpeedND_of_eq_zero_of_norm_ge
     (H : ∀ (u : EuclideanSpace ℝ (Fin n) → ℝ → ℝ), ContDiff ℝ 2 (Function.uncurry u) →
-      (∀ x t, 0 < t → deriv (deriv (u x)) t = Δ (fun y => u y t) x) →
+      (∀ x t, 0 < t → deriv (deriv (u x)) t = Δ (fun y ↦ u y t) x) →
       ∀ R : ℝ, (∀ x, R ≤ ‖x‖ → u x 0 = 0) → (∀ x, R ≤ ‖x‖ → deriv (u x) 0 = 0) →
         ∀ x t, 0 ≤ t → R + t ≤ ‖x‖ → u x t = 0) : FiniteSpeedND n := by
   intro φ ψ v hv hφ hψ t ht
@@ -194,18 +194,18 @@ theorem finiteSpeedND_of_eq_zero_of_norm_ge
   intro x hx
   rw [Function.mem_support] at hx
   rw [Metric.mem_closedBall, dist_zero_right]
-  refine not_lt.mp fun hlt => hx (H v hv.contDiff hv.waveEq (max R₁ R₂)
-    (fun y hy => by rw [hv.initPos]; exact hR₁ y (le_trans (le_max_left _ _) hy))
-    (fun y hy => by rw [hv.initVel]; exact hR₂ y (le_trans (le_max_right _ _) hy)) x t ht hlt.le)
+  refine not_lt.mp fun hlt ↦ hx (H v hv.contDiff hv.waveEq (max R₁ R₂)
+    (fun y hy ↦ by rw [hv.initPos]; exact hR₁ y (le_trans (le_max_left _ _) hy))
+    (fun y hy ↦ by rw [hv.initVel]; exact hR₂ y (le_trans (le_max_right _ _) hy)) x t ht hlt.le)
 
 /-- **`FiniteSpeedND n` for `n ≥ 2`**: compactly supported data give compactly supported time
 slices (the statement assumed as "given material" in `AnisotropicWaveReduction`). -/
 theorem finiteSpeedND (hn : 2 ≤ n) : FiniteSpeedND n :=
-  finiteSpeedND_of_eq_zero_of_norm_ge fun _ hu hw _ h0 h1 _ _ ht hx =>
+  finiteSpeedND_of_eq_zero_of_norm_ge fun _ hu hw _ h0 h1 _ _ ht hx ↦
     eq_zero_of_norm_ge hn hu hw h0 h1 ht hx
 
 /-- **`FiniteSpeedND 0`** (trivial: `ℝ⁰` is a point). -/
-theorem finiteSpeedND_zero : FiniteSpeedND 0 := fun _ _ _ _ _ _ _ _ =>
+theorem finiteSpeedND_zero : FiniteSpeedND 0 := fun _ _ _ _ _ _ _ _ ↦
   HasCompactSupport.of_support_subset_isCompact isCompact_univ (subset_univ _)
 
 /-! ### One space dimension -/
@@ -215,7 +215,7 @@ section OneDimensional
 local notation "E1" => EuclideanSpace ℝ (Fin 1)
 
 /-- The coordinate embedding `ℝ → EuclideanSpace ℝ (Fin 1)`. -/
-noncomputable def coord1 (ξ : ℝ) : E1 := (WithLp.equiv 2 (Fin 1 → ℝ)).symm (fun _ => ξ)
+noncomputable def coord1 (ξ : ℝ) : E1 := (WithLp.equiv 2 (Fin 1 → ℝ)).symm (fun _ ↦ ξ)
 
 @[simp] lemma coord1_apply (ξ : ℝ) (i : Fin 1) : coord1 ξ i = ξ := rfl
 
@@ -236,8 +236,8 @@ lemma contDiff_coord1 {k : WithTop ℕ∞} : ContDiff ℝ k coord1 := by
 /-- Mathlib's Laplacian on `EuclideanSpace ℝ (Fin 1)` is the second derivative in the
 coordinate: `Δ f x = (f ∘ coord1)'' (x 0)` for `f` of class `C²`. -/
 lemma laplacian_E1 {f : E1 → ℝ} (hf : ContDiff ℝ 2 f) (x : E1) :
-    Δ f x = deriv (deriv (fun ξ => f (coord1 ξ))) (x 0) := by
-  have hfun : f = fun x' : Heat.E 1 => (fun ξ => f (coord1 ξ)) (x' 0) := by
+    Δ f x = deriv (deriv (fun ξ ↦ f (coord1 ξ))) (x 0) := by
+  have hfun : f = fun x' : Heat.E 1 ↦ (fun ξ ↦ f (coord1 ξ)) (x' 0) := by
     funext y; simp only [coord1_coord]
   conv_lhs => rw [hfun]
   rw [← Basics.laplacian_eq_mathlib]
@@ -246,17 +246,17 @@ lemma laplacian_E1 {f : E1 → ℝ} (hf : ContDiff ℝ 2 f) (x : E1) :
 /-- **Finite propagation speed in one space dimension** (via d'Alembert's formula): the analogue
 of `eq_zero_of_norm_ge` for `u : EuclideanSpace ℝ (Fin 1) → ℝ → ℝ`. -/
 theorem eq_zero_of_norm_ge_1D {u : E1 → ℝ → ℝ} (hu : ContDiff ℝ 2 (Function.uncurry u))
-    (hw : ∀ x t, 0 < t → deriv (deriv (u x)) t = Δ (fun y => u y t) x)
+    (hw : ∀ x t, 0 < t → deriv (deriv (u x)) t = Δ (fun y ↦ u y t) x)
     {R : ℝ} (h0 : ∀ x, R ≤ ‖x‖ → u x 0 = 0) (h1 : ∀ x, R ≤ ‖x‖ → deriv (u x) 0 = 0)
     {x : E1} {t : ℝ} (ht : 0 ≤ t) (hx : R + t ≤ ‖x‖) : u x t = 0 := by
   rcases eq_or_lt_of_le ht with rfl | htpos
   · exact h0 x (by linarith)
-  have hu' : ContDiff ℝ 2 (Function.uncurry fun ξ s => u (coord1 ξ) s) :=
+  have hu' : ContDiff ℝ 2 (Function.uncurry fun ξ s ↦ u (coord1 ξ) s) :=
     hu.comp ((contDiff_coord1.comp contDiff_fst).prodMk contDiff_snd)
-  have hw' : ∀ ξ s, 0 < s → deriv (deriv (fun s' => u (coord1 ξ) s')) s =
-      deriv (deriv (fun ξ' => u (coord1 ξ') s)) ξ := by
+  have hw' : ∀ ξ s, 0 < s → deriv (deriv (fun s' ↦ u (coord1 ξ) s')) s =
+      deriv (deriv (fun ξ' ↦ u (coord1 ξ') s)) ξ := by
     intro ξ s hs
-    have hslice : ContDiff ℝ 2 (fun y => u y s) :=
+    have hslice : ContDiff ℝ 2 (fun y ↦ u y s) :=
       hu.comp (contDiff_id.prodMk contDiff_const)
     rw [hw (coord1 ξ) s hs, laplacian_E1 hslice, coord1_apply]
   have hdata : ∀ ξ, |ξ - x 0| < t → R ≤ ‖coord1 ξ‖ := by
@@ -267,13 +267,13 @@ theorem eq_zero_of_norm_ge_1D {u : E1 → ℝ → ℝ} (hu : ContDiff ℝ 2 (Fun
     rw [abs_sub_comm] at hξ
     linarith
   have := eq_zero_on_cone_1D hu' hw' (x₀ := x 0) (t₀ := t) htpos
-    (fun ξ hξ => h0 _ (hdata ξ hξ)) (fun ξ hξ => h1 _ (hdata ξ hξ)) (x := x 0) (t := t) ht
+    (fun ξ hξ ↦ h0 _ (hdata ξ hξ)) (fun ξ hξ ↦ h1 _ (hdata ξ hξ)) (x := x 0) (t := t) ht
     (by rw [sub_self, abs_zero, sub_self])
   rwa [coord1_coord] at this
 
 /-- **`FiniteSpeedND 1`.** -/
 theorem finiteSpeedND_one : FiniteSpeedND 1 :=
-  finiteSpeedND_of_eq_zero_of_norm_ge fun _ hu hw _ h0 h1 _ _ ht hx =>
+  finiteSpeedND_of_eq_zero_of_norm_ge fun _ hu hw _ h0 h1 _ _ ht hx ↦
     eq_zero_of_norm_ge_1D hu hw h0 h1 ht hx
 
 end OneDimensional
@@ -293,7 +293,7 @@ theorem finiteSpeedND_all (n : ℕ) : FiniteSpeedND n := by
 finite-speed field is *derived* from `eq_zero_of_norm_ge`. -/
 theorem isSmoothWaveSolutionND_of_data_vanish (hn : 2 ≤ n)
     (hu : ContDiff ℝ ⊤ (Function.uncurry u))
-    (hw : ∀ x t, 0 < t → deriv (deriv (u x)) t = Δ (fun y => u y t) x)
+    (hw : ∀ x t, 0 < t → deriv (deriv (u x)) t = Δ (fun y ↦ u y t) x)
     {R : ℝ} (h0 : ∀ x, R ≤ ‖x‖ → u x 0 = 0) (h1 : ∀ x, R ≤ ‖x‖ → deriv (u x) 0 = 0) :
     IsSmoothWaveSolutionND 1 u where
   smooth := hu.of_le le_top
@@ -307,7 +307,7 @@ theorem isSmoothWaveSolutionND_of_data_vanish (hn : 2 ≤ n)
     rw [hw x t ht] at hder
     rw [one_pow, one_mul]
     exact hder
-  finiteSpeed := fun T => ⟨R + T, fun t ht x hx =>
+  finiteSpeed := fun T ↦ ⟨R + T, fun t ht x hx ↦
     eq_zero_of_norm_ge hn (hu.of_le le_top) hw h0 h1 ht.1 (by linarith [ht.2])⟩
 
 /-- `IsSmoothWaveSolutionND 1 u` from a smooth solution of the Cauchy problem
@@ -319,8 +319,8 @@ theorem isSmoothWaveSolutionND_of_hasCompactSupport (hn : 2 ≤ n)
   obtain ⟨R₁, -, hR₁⟩ := hφ.exists_pos_le_norm
   obtain ⟨R₂, -, hR₂⟩ := hψ.exists_pos_le_norm
   exact isSmoothWaveSolutionND_of_data_vanish hn hs hu.waveEq (R := max R₁ R₂)
-    (fun y hy => by rw [hu.initPos]; exact hR₁ y (le_trans (le_max_left _ _) hy))
-    (fun y hy => by rw [hu.initVel]; exact hR₂ y (le_trans (le_max_right _ _) hy))
+    (fun y hy ↦ by rw [hu.initPos]; exact hR₁ y (le_trans (le_max_left _ _) hy))
+    (fun y hy ↦ by rw [hu.initVel]; exact hR₂ y (le_trans (le_max_right _ _) hy))
 
 end FiniteSpeedND
 

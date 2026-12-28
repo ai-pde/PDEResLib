@@ -114,7 +114,7 @@ theorem apply_le_of_mem {x : E} (hx : x ∈ Ω) (hxc : x ∈ c.cylinder c.r c.h)
 /-- In the chart cylinder, points off `Ω` lie on or below the graph. -/
 theorem le_apply_of_notMem {x : E} (hx : x ∉ Ω) (hxc : x ∈ c.cylinder c.r c.h) :
     c.ℓ x ≤ c.g (kerProjAlong c.ℓ c.hv x) :=
-  not_lt.1 fun h => hx (c.supergraph_subset ⟨hxc, h⟩)
+  not_lt.1 fun h ↦ hx (c.supergraph_subset ⟨hxc, h⟩)
 
 /-- **The fold is Lipschitz on the chart cylinder** for an `L`-Lipschitz graph, with constant
 `max 1 (‖π‖ + ‖v‖ (‖ℓ‖ + 2 L ‖π‖))`: the reflection is Lipschitz with the second constant, and
@@ -129,7 +129,7 @@ theorem lipschitzOnWith_fold {L : ℝ≥0} (hg : LipschitzWith L c.g) :
   have hR := lipschitzWith_reflectAlong c.ℓ c.hv hg
   have h1 : (1 : ℝ) ≤ (max 1 K : ℝ≥0) := by exact_mod_cast le_max_left 1 K
   have hK' : (K : ℝ) ≤ (max 1 K : ℝ≥0) := by exact_mod_cast le_max_right 1 K
-  refine LipschitzOnWith.of_dist_le_mul fun x hx y hy => ?_
+  refine LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_
   rw [dist_eq_norm, dist_eq_norm]
   by_cases hxΩ : x ∈ Ω <;> by_cases hyΩ : y ∈ Ω
   · rw [fold_of_mem hxΩ, fold_of_mem hyΩ]
@@ -164,14 +164,14 @@ theorem map_fold_le [FiniteDimensional ℝ E] (μ : Measure E) [μ.IsAddHaarMeas
   classical
   have hR := measurePreserving_reflectAlong c.ℓ c.hv μ c.continuous_g.measurable
   have hnull : μ {x | x ∈ c.cylinder c.r c.h ∧ x ∉ Ω ∧ reflectAlong c.ℓ c.hv c.g x ∉ Ω} = 0 := by
-    refine measure_mono_null (fun x hx => ?_) (addHaar_graph_eq_zero c.hv μ
+    refine measure_mono_null (fun x hx ↦ ?_) (addHaar_graph_eq_zero c.hv μ
       c.continuous_g.measurable)
     obtain ⟨hxc, hxΩ, hRx⟩ := hx
-    refine le_antisymm (le_apply_of_notMem hxΩ hxc) (not_lt.1 fun h => hRx ?_)
+    refine le_antisymm (le_apply_of_notMem hxΩ hxc) (not_lt.1 fun h ↦ hRx ?_)
     exact c.supergraph_subset ⟨reflectAlong_mem_cylinder hxc,
       (lt_apply_reflectAlong_iff c.ℓ c.hv).2 h⟩
   have h := map_ite_le_two_smul hΩ hR hnull
-  have e : c.fold = fun x => if x ∈ Ω then x else reflectAlong c.ℓ c.hv c.g x := by
+  have e : c.fold = fun x ↦ if x ∈ Ω then x else reflectAlong c.ℓ c.hv c.g x := by
     funext x
     by_cases hx : x ∈ Ω
     · rw [fold_of_mem hx, if_pos hx]
@@ -229,11 +229,11 @@ theorem tsupport_partition_none : tsupport (A.partition none) ⊆ interior Ω :=
 /-- The piece of the chart `i` is supported in its half-size cylinder. -/
 theorem tsupport_partition_some (i : A.ι) :
     tsupport (A.partition (some i)) ⊆ (A.chart i).cylinder (A.r / 2) (A.h / 2) :=
-  fun _ hx => ((partition_spec A).2.2.2.2.2 i hx).1
+  fun _ hx ↦ ((partition_spec A).2.2.2.2.2 i hx).1
 
 /-- The union of the supports of the partition is compact. -/
 theorem isCompact_iUnion_tsupport_partition : IsCompact (⋃ o, tsupport (A.partition o)) :=
-  isCompact_iUnion fun o => A.hasCompactSupport_partition o
+  isCompact_iUnion fun o ↦ A.hasCompactSupport_partition o
 
 /-- The **fold maps** of the atlas: the identity for the interior piece and the fold of the chart
 `i` for the piece `some i`. -/
@@ -273,7 +273,7 @@ theorem tsupport_partition_subset_foldDomain (o : Option A.ι) :
 /-- Each function of the partition vanishes outside its fold domain. -/
 theorem partition_eq_zero_of_notMem (o : Option A.ι) {x : E} (hx : x ∉ A.foldDomain o) :
     A.partition o x = 0 :=
-  image_eq_zero_of_notMem_tsupport fun h => hx (A.tsupport_partition_subset_foldDomain o h)
+  image_eq_zero_of_notMem_tsupport fun h ↦ hx (A.tsupport_partition_subset_foldDomain o h)
 
 /-! ### Atlas operators -/
 
@@ -293,7 +293,7 @@ def atlasOperator (T : Option A.ι → (E → G) →ₗ[ℝ] (E → G)) : (E →
   map_smul' a f := by
     funext x
     simp only [map_smul, Pi.smul_apply, RingHom.id_apply, Finset.smul_sum]
-    exact Finset.sum_congr rfl fun o _ => smul_comm _ _ _
+    exact Finset.sum_congr rfl fun o _ ↦ smul_comm _ _ _
 
 theorem atlasOperator_apply (T : Option A.ι → (E → G) →ₗ[ℝ] (E → G)) (f : E → G) (x : E) :
     A.atlasOperator T f x = ∑ o, A.partition o x • T o f x :=
@@ -305,7 +305,7 @@ theorem atlasOperator_apply_of_mem {T : Option A.ι → (E → G) →ₗ[ℝ] (E
     (hx : x ∈ Ω) (hT : ∀ o, x ∈ tsupport (A.partition o) → T o f x = f x) :
     A.atlasOperator T f x = f x := by
   rw [atlasOperator_apply]
-  have h : ∀ o, A.partition o x • T o f x = A.partition o x • f x := fun o => by
+  have h : ∀ o, A.partition o x • T o f x = A.partition o x • f x := fun o ↦ by
     by_cases hxo : x ∈ tsupport (A.partition o)
     · rw [hT o hxo]
     · rw [image_eq_zero_of_notMem_tsupport hxo, zero_smul, zero_smul]
@@ -320,13 +320,13 @@ theorem support_atlasOperator_subset (T : Option A.ι → (E → G) →ₗ[ℝ] 
   by_contra h
   refine hx ?_
   rw [atlasOperator_apply]
-  refine Finset.sum_eq_zero fun o _ => ?_
-  rw [image_eq_zero_of_notMem_tsupport fun ho => h (mem_iUnion.2 ⟨o, ho⟩), zero_smul]
+  refine Finset.sum_eq_zero fun o _ ↦ ?_
+  rw [image_eq_zero_of_notMem_tsupport fun ho ↦ h (mem_iUnion.2 ⟨o, ho⟩), zero_smul]
 
 /-- A function times a function of the partition is the indicator of its fold domain. -/
 theorem partition_smul_eq_indicator (o : Option A.ι) (g : E → G) :
-    (fun x => A.partition o x • g x) =
-      (A.foldDomain o).indicator fun x => A.partition o x • g x := by
+    (fun x ↦ A.partition o x • g x) =
+      (A.foldDomain o).indicator fun x ↦ A.partition o x • g x := by
   funext x
   by_cases hx : x ∈ A.foldDomain o
   · rw [indicator_of_mem hx]
@@ -343,14 +343,14 @@ variable [MeasurableSpace E] [BorelSpace E] {μ : Measure E} {G : Type*} [Normed
 partition, is a.e. strongly measurable on `E`. -/
 theorem aestronglyMeasurable_partition_smul (o : Option A.ι) {g : E → G}
     (hg : AEStronglyMeasurable g (μ.restrict (A.foldDomain o))) :
-    AEStronglyMeasurable (fun x => A.partition o x • g x) μ := by
+    AEStronglyMeasurable (fun x ↦ A.partition o x • g x) μ := by
   rw [A.partition_smul_eq_indicator o g, aestronglyMeasurable_indicator_iff
     (A.isOpen_foldDomain o).measurableSet]
   exact (A.contDiff_partition o).continuous.aestronglyMeasurable.smul hg
 
 /-- `‖ψ o • g‖_{Lᵖ(E)} ≤ ‖g‖_{Lᵖ(fold domain of o)}`. -/
 theorem eLpNorm_partition_smul_le (o : Option A.ι) (g : E → G) (p : ℝ≥0∞) :
-    eLpNorm (fun x => A.partition o x • g x) p μ ≤ eLpNorm g p (μ.restrict (A.foldDomain o)) := by
+    eLpNorm (fun x ↦ A.partition o x • g x) p μ ≤ eLpNorm g p (μ.restrict (A.foldDomain o)) := by
   by_cases hg : AEStronglyMeasurable g (μ.restrict (A.foldDomain o))
   swap
   · rw [eLpNorm_of_not_aestronglyMeasurable hg]
@@ -358,7 +358,7 @@ theorem eLpNorm_partition_smul_le (o : Option A.ι) (g : E → G) (p : ℝ≥0�
   rw [A.partition_smul_eq_indicator o g, eLpNorm_indicator_eq_eLpNorm_restrict
     (A.isOpen_foldDomain o).measurableSet.nullMeasurableSet]
   refine eLpNorm_mono
-    ((A.contDiff_partition o).continuous.aestronglyMeasurable.smul hg) fun x => ?_
+    ((A.contDiff_partition o).continuous.aestronglyMeasurable.smul hg) fun x ↦ ?_
   rw [norm_smul]
   exact mul_le_of_le_one_left (norm_nonneg _) (A.norm_partition_le_one o x)
 
@@ -368,7 +368,7 @@ theorem aestronglyMeasurable_atlasOperator {T : Option A.ι → (E → G) →ₗ
     (hT : ∀ o, AEStronglyMeasurable (T o f) (μ.restrict (A.foldDomain o))) :
     AEStronglyMeasurable (A.atlasOperator T f) μ := by
   have h := Finset.aestronglyMeasurable_sum (μ := μ) Finset.univ
-    fun o _ => A.aestronglyMeasurable_partition_smul o (hT o)
+    fun o _ ↦ A.aestronglyMeasurable_partition_smul o (hT o)
   convert h using 1
   funext x
   rw [atlasOperator_apply, Finset.sum_apply]
@@ -381,12 +381,12 @@ theorem eLpNorm_atlasOperator_le {T : Option A.ι → (E → G) →ₗ[ℝ] (E �
     (hT : ∀ o, AEStronglyMeasurable (T o f) (μ.restrict (A.foldDomain o)))
     (hB : ∀ o, eLpNorm (T o f) p (μ.restrict (A.foldDomain o)) ≤ B) :
     eLpNorm (A.atlasOperator T f) p μ ≤ Fintype.card (Option A.ι) * B := by
-  have e : A.atlasOperator T f = ∑ o, fun x => A.partition o x • T o f x := by
+  have e : A.atlasOperator T f = ∑ o, fun x ↦ A.partition o x • T o f x := by
     funext x
     rw [atlasOperator_apply, Finset.sum_apply]
   rw [e]
   refine (eLpNorm_sum_le hp).trans ?_
-  refine (Finset.sum_le_sum fun o _ => (A.eLpNorm_partition_smul_le o _ p).trans (hB o)).trans_eq ?_
+  refine (Finset.sum_le_sum fun o _ ↦ (A.eLpNorm_partition_smul_le o _ p).trans (hB o)).trans_eq ?_
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
 end AtlasOperatorMeasure
@@ -399,7 +399,7 @@ variable (G : Type*) [AddCommGroup G] [Module ℝ G]
 `A.extension G f x = Σ_o ψ o x • f (σ o x)`, with `ψ = A.partition` and `σ = A.foldMap` (the
 atlas operator of the piece maps `f ↦ f ∘ σ o`). -/
 def extension : (E → G) →ₗ[ℝ] (E → G) :=
-  A.atlasOperator fun o => LinearMap.funLeft ℝ G (A.foldMap o)
+  A.atlasOperator fun o ↦ LinearMap.funLeft ℝ G (A.foldMap o)
 
 variable {G}
 
@@ -409,7 +409,7 @@ theorem extension_apply (f : E → G) (x : E) :
 
 /-- **The extension agrees with `f` on `Ω`** (everywhere, not only almost everywhere). -/
 theorem extension_apply_of_mem (f : E → G) {x : E} (hx : x ∈ Ω) : A.extension G f x = f x :=
-  A.atlasOperator_apply_of_mem f hx fun o _ => congrArg f (A.foldMap_of_mem o hx)
+  A.atlasOperator_apply_of_mem f hx fun o _ ↦ congrArg f (A.foldMap_of_mem o hx)
 
 /-- The extension vanishes outside the union of the supports of the partition, a compact set
 independent of `f` (`isCompact_iUnion_tsupport_partition`). -/
@@ -435,7 +435,7 @@ theorem map_foldMap_le (hΩ : MeasurableSet Ω) (o : Option A.ι) :
   cases o with
   | none =>
     refine (Measure.map_id.trans_le (Measure.restrict_mono interior_subset le_rfl)).trans ?_
-    exact Measure.le_iff.2 fun t _ => by
+    exact Measure.le_iff.2 fun t _ ↦ by
       rw [Measure.smul_apply, smul_eq_mul]
       exact le_mul_of_one_le_left zero_le one_le_two
   | some i =>
@@ -455,11 +455,11 @@ variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
 theorem extension_ae_eq (hΩ : MeasurableSet Ω) {f g : E → G} (h : f =ᵐ[μ.restrict Ω] g) :
     A.extension G f =ᵐ[μ] A.extension G g := by
   have hpiece : ∀ o, ∀ᵐ x ∂μ, x ∈ A.foldDomain o → f (A.foldMap o x) = g (A.foldMap o x) :=
-    fun o => (ae_restrict_iff' (A.isOpen_foldDomain o).measurableSet).1
+    fun o ↦ (ae_restrict_iff' (A.isOpen_foldDomain o).measurableSet).1
       ((A.quasiMeasurePreserving_foldMap μ hΩ o).ae h)
   filter_upwards [ae_all_iff.2 hpiece] with x hx
   rw [extension_apply, extension_apply]
-  refine Finset.sum_congr rfl fun o _ => ?_
+  refine Finset.sum_congr rfl fun o _ ↦ ?_
   by_cases hxo : x ∈ A.foldDomain o
   · rw [hx o hxo]
   · rw [A.partition_eq_zero_of_notMem o hxo, zero_smul, zero_smul]
@@ -467,20 +467,20 @@ theorem extension_ae_eq (hΩ : MeasurableSet Ω) {f g : E → G} (h : f =ᵐ[μ.
 /-- Each piece of the extension is a.e. strongly measurable. -/
 theorem aestronglyMeasurable_piece (hΩ : MeasurableSet Ω) (o : Option A.ι) {f : E → G}
     (hf : AEStronglyMeasurable f (μ.restrict Ω)) :
-    AEStronglyMeasurable (fun x => A.partition o x • f (A.foldMap o x)) μ :=
+    AEStronglyMeasurable (fun x ↦ A.partition o x • f (A.foldMap o x)) μ :=
   A.aestronglyMeasurable_partition_smul o
     (hf.comp_of_map_le (A.measurable_foldMap hΩ o).aemeasurable (A.map_foldMap_le μ hΩ o))
 
 /-- The extension of an a.e. strongly measurable function on `Ω` is a.e. strongly measurable. -/
 theorem aestronglyMeasurable_extension (hΩ : MeasurableSet Ω) {f : E → G}
     (hf : AEStronglyMeasurable f (μ.restrict Ω)) : AEStronglyMeasurable (A.extension G f) μ :=
-  A.aestronglyMeasurable_atlasOperator (T := fun o => LinearMap.funLeft ℝ G (A.foldMap o)) fun o =>
+  A.aestronglyMeasurable_atlasOperator (T := fun o ↦ LinearMap.funLeft ℝ G (A.foldMap o)) fun o ↦
     hf.comp_of_map_le (A.measurable_foldMap hΩ o).aemeasurable (A.map_foldMap_le μ hΩ o)
 
 /-- The `Lᵖ` norm of a piece: `‖ψ o • (f ∘ σ o)‖_{Lᵖ(E)} ≤ 2^{1/p} ‖f‖_{Lᵖ(Ω)}`. -/
 theorem eLpNorm_piece_le (hΩ : MeasurableSet Ω) (o : Option A.ι) {f : E → G}
     (hf : AEStronglyMeasurable f (μ.restrict Ω)) (p : ℝ≥0∞) :
-    eLpNorm (fun x => A.partition o x • f (A.foldMap o x)) p μ ≤
+    eLpNorm (fun x ↦ A.partition o x • f (A.foldMap o x)) p μ ≤
       2 ^ (1 / p).toReal * eLpNorm f p (μ.restrict Ω) :=
   (A.eLpNorm_partition_smul_le o _ p).trans (eLpNorm_comp_le_of_map_le hf
     (A.measurable_foldMap hΩ o).aemeasurable (A.map_foldMap_le μ hΩ o) p)
@@ -491,9 +491,9 @@ theorem eLpNorm_extension_le (hΩ : MeasurableSet Ω) {p : ℝ≥0∞} (hp : 1 �
     (hf : AEStronglyMeasurable f (μ.restrict Ω)) :
     eLpNorm (A.extension G f) p μ ≤
       Fintype.card (Option A.ι) * 2 ^ (1 / p).toReal * eLpNorm f p (μ.restrict Ω) :=
-  (A.eLpNorm_atlasOperator_le (T := fun o => LinearMap.funLeft ℝ G (A.foldMap o)) hp (fun o =>
+  (A.eLpNorm_atlasOperator_le (T := fun o ↦ LinearMap.funLeft ℝ G (A.foldMap o)) hp (fun o ↦
     hf.comp_of_map_le (A.measurable_foldMap hΩ o).aemeasurable (A.map_foldMap_le μ hΩ o))
-    fun o => eLpNorm_comp_le_of_map_le hf (A.measurable_foldMap hΩ o).aemeasurable
+    fun o ↦ eLpNorm_comp_le_of_map_le hf (A.measurable_foldMap hΩ o).aemeasurable
       (A.map_foldMap_le μ hΩ o) p).trans_eq (mul_assoc _ _ _).symm
 
 end Measure

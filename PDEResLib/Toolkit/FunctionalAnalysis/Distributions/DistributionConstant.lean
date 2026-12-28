@@ -66,7 +66,7 @@ noncomputable def lineInt (w : ℝ → ℝ) (v : Ed) (χ : Ed → ℝ) (x : Ed) 
 /-- `lineInt w v χ x` is the convolution of `w` with `t ↦ χ(x + t v)`, evaluated at `0`. -/
 theorem lineInt_eq_convolution (w : ℝ → ℝ) (v : Ed) (χ : Ed → ℝ) (x : Ed) :
     lineInt w v χ x =
-      (w ⋆[ContinuousLinearMap.mul ℝ ℝ, volume] (fun t : ℝ => χ (x + t • v))) 0 := by
+      (w ⋆[ContinuousLinearMap.mul ℝ ℝ, volume] (fun t : ℝ ↦ χ (x + t • v))) 0 := by
   rw [convolution_mul]
   simp only [zero_sub, neg_smul, ← sub_eq_add_neg]
   rfl
@@ -76,7 +76,7 @@ theorem exists_radius_eq_zero_of_norm_gt {X : Type*} [NormedAddCommGroup X] {χ 
     (hc : HasCompactSupport χ) :
     ∃ R : ℝ, 0 ≤ R ∧ ∀ y, R < ‖y‖ → χ y = 0 := by
   obtain ⟨R₁, hR₁⟩ := hc.isCompact.isBounded.subset_closedBall (0 : X)
-  refine ⟨max R₁ 0, le_max_right _ _, fun y hy => ?_⟩
+  refine ⟨max R₁ 0, le_max_right _ _, fun y hy ↦ ?_⟩
   apply image_eq_zero_of_notMem_tsupport
   intro hmem
   have := hR₁ hmem
@@ -92,9 +92,9 @@ theorem contDiff_lineInt {w : ℝ → ℝ} (hw : LocallyIntegrable w) {v : Ed} (
   obtain ⟨R, _, hsupp⟩ := exists_radius_eq_zero_of_norm_gt hc
   rw [contDiff_iff_contDiffAt]
   intro p₀
-  set g : Ed → ℝ → ℝ := fun p t => χ (p + t • v) with hg
+  set g : Ed → ℝ → ℝ := fun p t ↦ χ (p + t • v) with hg
   have hcont : ContDiffOn ℝ ∞
-      (fun q : Ed × ℝ => (w ⋆[ContinuousLinearMap.mul ℝ ℝ, volume] g q.1) q.2)
+      (fun q : Ed × ℝ ↦ (w ⋆[ContinuousLinearMap.mul ℝ ℝ, volume] g q.1) q.2)
       (Metric.ball p₀ 1 ×ˢ univ) := by
     refine contDiffOn_convolution_right_with_param (ContinuousLinearMap.mul ℝ ℝ)
       Metric.isOpen_ball (isCompact_closedBall (0 : ℝ) (R + ‖p₀‖ + 1)) ?_ hw ?_
@@ -113,12 +113,12 @@ theorem contDiff_lineInt {w : ℝ → ℝ} (hw : LocallyIntegrable w) {v : Ed} (
       have h4 := norm_sub_norm_le (t • v) (-p)
       rw [norm_neg, sub_neg_eq_add, add_comm] at h4
       linarith
-    · have : ContDiff ℝ ∞ (fun q : Ed × ℝ => χ (q.1 + q.2 • v)) :=
+    · have : ContDiff ℝ ∞ (fun q : Ed × ℝ ↦ χ (q.1 + q.2 • v)) :=
         hχ.comp (contDiff_fst.add (contDiff_snd.smul contDiff_const))
       exact this.contDiffOn
   have h2 : ContDiffOn ℝ ∞ (lineInt w v χ) (Metric.ball p₀ 1) := by
-    have hemb : ContDiff ℝ ∞ (fun p : Ed => (p, (0 : ℝ))) := contDiff_id.prodMk contDiff_const
-    have := hcont.comp hemb.contDiffOn (fun p hp => ⟨hp, mem_univ _⟩)
+    have hemb : ContDiff ℝ ∞ (fun p : Ed ↦ (p, (0 : ℝ))) := contDiff_id.prodMk contDiff_const
+    have := hcont.comp hemb.contDiffOn (fun p hp ↦ ⟨hp, mem_univ _⟩)
     refine this.congr ?_
     intro p _
     exact lineInt_eq_convolution w v χ p
@@ -134,17 +134,17 @@ noncomputable def linePrim (v : Ed) (χ : Ed → ℝ) (x : Ed) : ℝ :=
   ∫ s in Iic (0 : ℝ), χ (x + s • v)
 
 theorem lineAvg_eq_lineInt (v : Ed) (χ : Ed → ℝ) (x : Ed) :
-    lineAvg v χ x = lineInt (fun _ => (1 : ℝ)) v χ x := by
+    lineAvg v χ x = lineInt (fun _ ↦ (1 : ℝ)) v χ x := by
   unfold lineAvg lineInt
   simp only [one_mul]
-  rw [← integral_neg_eq_self (fun s : ℝ => χ (x + s • v)) volume]
+  rw [← integral_neg_eq_self (fun s : ℝ ↦ χ (x + s • v)) volume]
   simp only [neg_smul, ← sub_eq_add_neg]
 
 theorem linePrim_eq_lineInt (v : Ed) (χ : Ed → ℝ) (x : Ed) :
-    linePrim v χ x = lineInt ((Ici (0 : ℝ)).indicator (fun _ => (1 : ℝ))) v χ x := by
+    linePrim v χ x = lineInt ((Ici (0 : ℝ)).indicator (fun _ ↦ (1 : ℝ))) v χ x := by
   unfold linePrim lineInt
-  have h1 : ∀ t, (Ici (0 : ℝ)).indicator (fun _ => (1 : ℝ)) t * χ (x - t • v) =
-      (Ici (0 : ℝ)).indicator (fun t => χ (x - t • v)) t := by
+  have h1 : ∀ t, (Ici (0 : ℝ)).indicator (fun _ ↦ (1 : ℝ)) t * χ (x - t • v) =
+      (Ici (0 : ℝ)).indicator (fun t ↦ χ (x - t • v)) t := by
     intro t
     by_cases ht : t ∈ Ici (0 : ℝ)
     · simp [indicator_of_mem ht]
@@ -152,9 +152,9 @@ theorem linePrim_eq_lineInt (v : Ed) (χ : Ed → ℝ) (x : Ed) :
   simp_rw [h1]
   rw [integral_indicator measurableSet_Ici, integral_Ici_eq_integral_Ioi]
   have h2 : ∫ s in Iic (0 : ℝ), χ (x + s • v) =
-      ∫ s in Iic (0 : ℝ), (fun t => χ (x - t • v)) (-s) := by
+      ∫ s in Iic (0 : ℝ), (fun t ↦ χ (x - t • v)) (-s) := by
     congr 1; funext s; simp [sub_eq_add_neg, neg_smul]
-  have h3 := integral_comp_neg_Iic (0 : ℝ) (fun t => χ (x - t • v))
+  have h3 := integral_comp_neg_Iic (0 : ℝ) (fun t ↦ χ (x - t • v))
   rw [neg_zero] at h3
   rw [h2]
   exact h3
@@ -162,14 +162,14 @@ theorem linePrim_eq_lineInt (v : Ed) (χ : Ed → ℝ) (x : Ed) :
 theorem contDiff_lineAvg {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ} (hχ : ContDiff ℝ ∞ χ)
     (hc : HasCompactSupport χ) : ContDiff ℝ ∞ (lineAvg v χ) := by
   have h := contDiff_lineInt (locallyIntegrable_const (1 : ℝ)) hv hχ hc
-  have : lineAvg v χ = lineInt (fun _ => (1 : ℝ)) v χ := funext (lineAvg_eq_lineInt v χ)
+  have : lineAvg v χ = lineInt (fun _ ↦ (1 : ℝ)) v χ := funext (lineAvg_eq_lineInt v χ)
   rw [this]; exact h
 
 theorem contDiff_linePrim {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ} (hχ : ContDiff ℝ ∞ χ)
     (hc : HasCompactSupport χ) : ContDiff ℝ ∞ (linePrim v χ) := by
-  have h := contDiff_lineInt (w := (Ici (0 : ℝ)).indicator (fun _ => (1 : ℝ)))
+  have h := contDiff_lineInt (w := (Ici (0 : ℝ)).indicator (fun _ ↦ (1 : ℝ)))
     ((locallyIntegrable_const (1 : ℝ)).indicator (measurableSet_Ici (a := (0 : ℝ)))) hv hχ hc
-  have : linePrim v χ = lineInt ((Ici (0 : ℝ)).indicator (fun _ => (1 : ℝ))) v χ :=
+  have : linePrim v χ = lineInt ((Ici (0 : ℝ)).indicator (fun _ ↦ (1 : ℝ))) v χ :=
     funext (linePrim_eq_lineInt v χ)
   rw [this]; exact h
 
@@ -180,7 +180,7 @@ theorem lineAvg_add_smul (v : Ed) (χ : Ed → ℝ) (x : Ed) (s : ℝ) :
   have : ∀ t : ℝ, χ (x + s • v + t • v) = χ (x + (s + t) • v) := by
     intro t; rw [add_smul, add_assoc]
   simp_rw [this]
-  exact integral_add_left_eq_self (fun u => χ (x + u • v)) s
+  exact integral_add_left_eq_self (fun u ↦ χ (x + u • v)) s
 
 /-! ## Geometry of a unit direction -/
 
@@ -247,9 +247,9 @@ theorem eq_zero_of_inner_lt {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ} {R : �
 
 /-- The restriction of a continuous compactly supported function to a line is integrable. -/
 theorem integrable_line {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ} (hχc : Continuous χ)
-    (hc : HasCompactSupport χ) (x : Ed) : Integrable (fun s : ℝ => χ (x + s • v)) := by
+    (hc : HasCompactSupport χ) (x : Ed) : Integrable (fun s : ℝ ↦ χ (x + s • v)) := by
   obtain ⟨R, _, hsupp⟩ := exists_radius_eq_zero_of_norm_gt hc
-  have hcont : Continuous (fun s : ℝ => χ (x + s • v)) :=
+  have hcont : Continuous (fun s : ℝ ↦ χ (x + s • v)) :=
     hχc.comp (continuous_const.add (continuous_id.smul continuous_const))
   refine hcont.integrable_of_hasCompactSupport ?_
   refine HasCompactSupport.intro (isCompact_closedBall (0 : ℝ) (R + ‖x‖)) ?_
@@ -353,7 +353,7 @@ theorem hasCompactSupport_avgOp {v : Ed} (hv : ‖v‖ = 1) {η₁ : ℝ → ℝ
   refine HasCompactSupport.intro (isCompact_closedBall (0 : Ed) (R + Rη)) ?_
   intro x hx
   simp only [Metric.mem_closedBall, dist_zero_right, not_le] at hx
-  exact avgOp_eq_zero hv (fun t ht => hsuppη t (by rw [Real.norm_eq_abs]; exact ht)) hR hsupp hx
+  exact avgOp_eq_zero hv (fun t ht ↦ hsuppη t (by rw [Real.norm_eq_abs]; exact ht)) hR hsupp hx
 
 /-! ## The zero-average property and the derivative of the primitive -/
 
@@ -382,7 +382,7 @@ theorem hasLineDerivAt_linePrim {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ} (h
     (hc : HasCompactSupport χ) (x : Ed) : HasLineDerivAt ℝ (linePrim v χ) (χ x) x v := by
   obtain ⟨R, _, hsupp⟩ := exists_radius_eq_zero_of_norm_gt hc
   unfold HasLineDerivAt
-  set h : ℝ → ℝ := fun u => χ (x + u • v) with hh
+  set h : ℝ → ℝ := fun u ↦ χ (x + u • v) with hh
   have hcont : Continuous h :=
     hχc.comp (continuous_const.add (continuous_id.smul continuous_const))
   have h1 : ∀ t : ℝ, linePrim v χ (x + t • v) = ∫ u in Iic t, h u := by
@@ -392,7 +392,7 @@ theorem hasLineDerivAt_linePrim {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ} (h
       intro s; simp only [hh, add_smul, add_assoc]
     simp_rw [hts]
     rw [← integral_indicator measurableSet_Iic, ← integral_indicator measurableSet_Iic,
-      ← integral_add_left_eq_self (fun u => (Iic t).indicator h u) t]
+      ← integral_add_left_eq_self (fun u ↦ (Iic t).indicator h u) t]
     congr 1
     funext s
     simp only [indicator_apply, mem_Iic, add_le_iff_nonpos_right]
@@ -414,7 +414,7 @@ theorem hasLineDerivAt_linePrim {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ} (h
     by_contra hlt
     push Not at hlt
     exact absurd (hu.2 hlt) (not_lt.mpr hu.1)
-  have h3 : HasDerivAt (fun u => ∫ s in a..u, h s) (h 0) 0 :=
+  have h3 : HasDerivAt (fun u ↦ ∫ s in a..u, h s) (h 0) 0 :=
     (hcont.integral_hasStrictDerivAt a 0).hasDerivAt
   have h4 : h 0 = χ x := by simp [hh]
   rw [h4] at h3
@@ -434,7 +434,7 @@ def mkTest (χ : Ed → ℝ) (hχ : ContDiff ℝ ∞ χ) (hc : HasCompactSupport
 
 theorem mkTest_coe (φ : 𝓓((⊤ : Opens Ed), ℝ)) :
     mkTest (φ : Ed → ℝ) φ.contDiff φ.hasCompactSupport = φ :=
-  TestFunction.ext fun _ => rfl
+  TestFunction.ext fun _ ↦ rfl
 
 /-- If the linear functional `F` kills all `∂_v`-derivatives, then `F χ = F (avgOp η₁ v χ)`. -/
 theorem apply_mkTest_eq_apply_mkTest_avgOp (F : 𝓓((⊤ : Opens Ed), ℝ) →ₗ[ℝ] ℝ) {v : Ed}
@@ -506,20 +506,20 @@ theorem add_smul_single_apply (x : Ed) (j i : Fin d) (s : ℝ) (hij : i ≠ j) :
 translations along every `e_i`, `i ∈ l`. -/
 theorem avgIter_structure {η₁ : ℝ → ℝ} (χ : Ed → ℝ) : ∀ (l : List (Fin d)), l.Nodup →
     ∃ Ψ : Ed → ℝ, (∀ i ∈ l, ∀ (x : Ed) (s : ℝ), Ψ (x + s • e[i]) = Ψ x) ∧
-      ∀ x, avgIter η₁ l χ x = (l.map fun i => η₁ (x i)).prod * Ψ x
-  | [], _ => ⟨χ, fun _ hi => absurd hi List.not_mem_nil,
-      fun x => by rw [List.map_nil, List.prod_nil, one_mul]; rfl⟩
+      ∀ x, avgIter η₁ l χ x = (l.map fun i ↦ η₁ (x i)).prod * Ψ x
+  | [], _ => ⟨χ, fun _ hi ↦ absurd hi List.not_mem_nil,
+      fun x ↦ by rw [List.map_nil, List.prod_nil, one_mul]; rfl⟩
   | j :: l, hnd => by
       obtain ⟨Ψ, hΨinv, hΨ⟩ := avgIter_structure (η₁ := η₁) χ l (List.nodup_cons.mp hnd).2
       have hj : j ∉ l := (List.nodup_cons.mp hnd).1
-      refine ⟨fun x => ∫ s : ℝ, Ψ (x + s • e[j]), ?_, ?_⟩
+      refine ⟨fun x ↦ ∫ s : ℝ, Ψ (x + s • e[j]), ?_, ?_⟩
       · intro i hi x t
         rcases List.mem_cons.mp hi with rfl | hil
         · show ∫ s : ℝ, Ψ (x + t • e[i] + s • e[i]) = ∫ s : ℝ, Ψ (x + s • e[i])
           have : ∀ s : ℝ, Ψ (x + t • e[i] + s • e[i]) = Ψ (x + (t + s) • e[i]) := by
             intro s; rw [add_smul, add_assoc]
           simp_rw [this]
-          exact integral_add_left_eq_self (fun u => Ψ (x + u • e[i])) t
+          exact integral_add_left_eq_self (fun u ↦ Ψ (x + u • e[i])) t
         · show ∫ s : ℝ, Ψ (x + t • e[i] + s • e[j]) = ∫ s : ℝ, Ψ (x + s • e[j])
           congr 1; funext s
           rw [add_right_comm, hΨinv i hil]
@@ -529,13 +529,13 @@ theorem avgIter_structure {η₁ : ℝ → ℝ} (χ : Ed → ℝ) : ∀ (l : Lis
         rw [inner_single_one]
         simp_rw [hΨ]
         rw [List.map_cons, List.prod_cons]
-        have hprod : ∀ s : ℝ, ((l.map fun i => η₁ ((x + s • e[j]) i)).prod) =
-            (l.map fun i => η₁ (x i)).prod := by
+        have hprod : ∀ s : ℝ, ((l.map fun i ↦ η₁ ((x + s • e[j]) i)).prod) =
+            (l.map fun i ↦ η₁ (x i)).prod := by
           intro s
           congr 1
           apply List.map_congr_left
           intro i hi
-          rw [add_smul_single_apply x j i s (fun h => hj (h ▸ hi))]
+          rw [add_smul_single_apply x j i s (fun h ↦ hj (h ▸ hi))]
         simp_rw [hprod]
         rw [integral_const_mul]
         ring
@@ -561,14 +561,14 @@ noncomputable def prodBump (d : ℕ) (η₁ : ℝ → ℝ) (x : EuclideanSpace �
   ∏ i, η₁ (x i)
 
 theorem prodBump_eq_list (η₁ : ℝ → ℝ) (x : Ed) :
-    ((List.finRange d).map fun i => η₁ (x i)).prod = prodBump d η₁ x := by
+    ((List.finRange d).map fun i ↦ η₁ (x i)).prod = prodBump d η₁ x := by
   unfold prodBump; rw [Fin.prod_univ_def]
 
 theorem contDiff_prodBump {η₁ : ℝ → ℝ} (hη : ContDiff ℝ ∞ η₁) :
     ContDiff ℝ ∞ (prodBump d η₁) := by
   unfold prodBump
-  exact contDiff_prod (t := Finset.univ) (f := fun i (x : Ed) => η₁ (x i))
-    (fun i _ => hη.comp (contDiff_euclidean.mp contDiff_id i))
+  exact contDiff_prod (t := Finset.univ) (f := fun i (x : Ed) ↦ η₁ (x i))
+    (fun i _ ↦ hη.comp (contDiff_euclidean.mp contDiff_id i))
 
 theorem hasCompactSupport_prodBump {η₁ : ℝ → ℝ} (hηs : HasCompactSupport η₁) :
     HasCompactSupport (prodBump d η₁) := by
@@ -585,9 +585,9 @@ theorem hasCompactSupport_prodBump {η₁ : ℝ → ℝ} (hηs : HasCompactSuppo
     unfold prodBump
     exact Finset.prod_eq_zero (Finset.mem_univ i) (hsuppη (x i) (by rwa [Real.norm_eq_abs]))
   have h1 : ‖x‖ ^ 2 = ∑ i, (x i) ^ 2 := by
-    rw [EuclideanSpace.norm_eq, Real.sq_sqrt (Finset.sum_nonneg fun i _ => sq_nonneg _)]
+    rw [EuclideanSpace.norm_eq, Real.sq_sqrt (Finset.sum_nonneg fun i _ ↦ sq_nonneg _)]
     simp [Real.norm_eq_abs, sq_abs]
-  have h2 : ∑ i, (x i) ^ 2 ≤ ∑ _i : Fin d, Rη ^ 2 := Finset.sum_le_sum fun i _ => by
+  have h2 : ∑ i, (x i) ^ 2 ≤ ∑ _i : Fin d, Rη ^ 2 := Finset.sum_le_sum fun i _ ↦ by
     rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hall i) 2
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h2
   have h3 : (Real.sqrt d * Rη) ^ 2 = d * Rη ^ 2 := by
@@ -596,12 +596,12 @@ theorem hasCompactSupport_prodBump {η₁ : ℝ → ℝ} (hηs : HasCompactSuppo
   linarith
 
 theorem prodBump_nonneg {η₁ : ℝ → ℝ} (h : ∀ t, 0 ≤ η₁ t) (x : Ed) : 0 ≤ prodBump d η₁ x :=
-  Finset.prod_nonneg fun _ _ => h _
+  Finset.prod_nonneg fun _ _ ↦ h _
 
 theorem prodBump_zero_pos {η₁ : ℝ → ℝ} (h : 0 < η₁ 0) : 0 < prodBump d η₁ 0 := by
   unfold prodBump
   simp only [PiLp.zero_apply]
-  exact Finset.prod_pos fun _ _ => h
+  exact Finset.prod_pos fun _ _ ↦ h
 
 /-! ## A normalised bump on `ℝ` -/
 
@@ -625,7 +625,7 @@ theorem η₁_zero_pos : 0 < η₁ 0 := by
 
 /-! ## Main theorems -/
 
-theorem testFunction_integrable (φ : 𝓓((⊤ : Opens Ed), ℝ)) : Integrable (fun x => φ x) :=
+theorem testFunction_integrable (φ : 𝓓((⊤ : Opens Ed), ℝ)) : Integrable (fun x ↦ φ x) :=
   φ.continuous.integrable_of_hasCompactSupport φ.hasCompactSupport
 
 /-- The integral, as a linear functional on test functions. -/
@@ -647,7 +647,7 @@ theorem integralLM_lineDerivCLM (v : Ed) (ψ : 𝓓((⊤ : Opens Ed), ℝ)) :
     integralLM (TestFunction.lineDerivCLM ℝ v ψ) = 0 := by
   rw [integralLM_apply]
   simp_rw [TestFunction.lineDerivCLM_apply_of_le le_top]
-  have h := integral_mul_dirDeriv_eq_neg (μ := volume) isOpen_univ (g := fun _ => (1 : ℝ))
+  have h := integral_mul_dirDeriv_eq_neg (μ := volume) isOpen_univ (g := fun _ ↦ (1 : ℝ))
     contDiffOn_const (ψ.contDiff.of_le (WithTop.coe_le_coe.mpr le_top)) ψ.hasCompactSupport
     (subset_univ _) v
   simp only [one_mul, fderiv_const_apply, zero_apply, zero_mul, integral_zero, neg_zero] at h
@@ -676,7 +676,7 @@ theorem _root_.LinearMap.eq_const_mul_integral_of_lineDerivCLM_eq_zero_euclidean
     intro φ
     obtain ⟨Ψ, hΨinv, hΨ⟩ := avgIter_structure (η₁ := η₁) (φ : Ed → ℝ) (List.finRange d)
       (List.nodup_finRange d)
-    refine ⟨Ψ 0, fun F' hF' => ?_⟩
+    refine ⟨Ψ 0, fun F' hF' ↦ ?_⟩
     have h1 := apply_mkTest_avgIter F' hF' contDiff_η₁ hasCompactSupport_η₁ integral_η₁
       (List.finRange d) φ.contDiff φ.hasCompactSupport
     have h2 : mkTest (avgIter η₁ (List.finRange d) φ)
@@ -687,15 +687,15 @@ theorem _root_.LinearMap.eq_const_mul_integral_of_lineDerivCLM_eq_zero_euclidean
       apply TestFunction.ext
       intro x
       rw [mkTest_apply, hΨ x, prodBump_eq_list,
-        eq_apply_zero_of_forall_invariant (fun i => hΨinv i (List.mem_finRange i)) x]
+        eq_apply_zero_of_forall_invariant (fun i ↦ hΨinv i (List.mem_finRange i)) x]
       simp only [hη, FunLike.coe_smul, Pi.smul_apply, mkTest_apply, smul_eq_mul]
       ring
     rw [h2, map_smul, smul_eq_mul, mkTest_coe] at h1
     exact h1.symm
-  refine ⟨F η / ∫ x, η x, fun φ => ?_⟩
+  refine ⟨F η / ∫ x, η x, fun φ ↦ ?_⟩
   obtain ⟨lam, hlam⟩ := key φ
   have h1 := hlam F hF
-  have h2 := hlam integralLM (fun j ψ => integralLM_lineDerivCLM e[j] ψ)
+  have h2 := hlam integralLM (fun j ψ ↦ integralLM_lineDerivCLM e[j] ψ)
   rw [integralLM_apply, integralLM_apply] at h2
   rw [h1, h2]
   field_simp
@@ -708,18 +708,18 @@ theorem eq_const_mul_integral_of_lineDerivCLM_eq_zero (F : 𝓓'((⊤ : Opens Ed
   apply LinearMap.eq_const_mul_integral_of_lineDerivCLM_eq_zero_euclidean
     (F : 𝓓((⊤ : Opens Ed), ℝ) →ₗ[ℝ] ℝ)
   intro j ψ
-  have h := congrArg (fun T : 𝓓'((⊤ : Opens Ed), ℝ) => T ψ) (hF j)
+  have h := congrArg (fun T : 𝓓'((⊤ : Opens Ed), ℝ) ↦ T ψ) (hF j)
   simp only [Distribution.lineDerivCLM_apply, zero_apply] at h
   show F (TestFunction.lineDerivCLM ℝ e[j] ψ) = 0
   linarith
 
 /-- The regular distribution of the constant function `1` on `ℝᵈ`. -/
 noncomputable abbrev constOneDistribution : 𝓓'((⊤ : Opens Ed), ℝ) :=
-  TestFunction.integralAgainstBilinCLM (ContinuousLinearMap.mul ℝ ℝ) volume (fun _ : Ed => (1 : ℝ))
+  TestFunction.integralAgainstBilinCLM (ContinuousLinearMap.mul ℝ ℝ) volume (fun _ : Ed ↦ (1 : ℝ))
 
 theorem constOneDistribution_apply (φ : 𝓓((⊤ : Opens Ed), ℝ)) :
     constOneDistribution φ = ∫ x, φ x := by
-  have hloc : LocallyIntegrableOn (fun _ : Ed => (1 : ℝ)) (⊤ : Opens Ed) volume :=
+  have hloc : LocallyIntegrableOn (fun _ : Ed ↦ (1 : ℝ)) (⊤ : Opens Ed) volume :=
     (locallyIntegrable_const (1 : ℝ)).locallyIntegrableOn _
   exact (TestFunction.integralAgainstBilinCLM_eq_integral hloc).trans (by simp)
 
@@ -736,11 +736,11 @@ theorem eq_const_smul_constOneDistribution_of_lineDerivCLM_eq_zero (F : 𝓓'((�
 `⟨T_c, φ⟩ = ∫ φ(x) c dx` (Mathlib's `TestFunction.integralAgainstBilinCLM` for real
 multiplication and Lebesgue measure). -/
 noncomputable abbrev constDistribution (c : ℝ) : 𝓓'((⊤ : Opens Ed), ℝ) :=
-  TestFunction.integralAgainstBilinCLM (ContinuousLinearMap.mul ℝ ℝ) volume (fun _ : Ed => c)
+  TestFunction.integralAgainstBilinCLM (ContinuousLinearMap.mul ℝ ℝ) volume (fun _ : Ed ↦ c)
 
 theorem constDistribution_apply (c : ℝ) (φ : 𝓓((⊤ : Opens Ed), ℝ)) :
     constDistribution c φ = c * ∫ x, φ x := by
-  have hloc : LocallyIntegrableOn (fun _ : Ed => c) (⊤ : Opens Ed) volume :=
+  have hloc : LocallyIntegrableOn (fun _ : Ed ↦ c) (⊤ : Opens Ed) volume :=
     (locallyIntegrable_const c).locallyIntegrableOn _
   refine (TestFunction.integralAgainstBilinCLM_eq_integral hloc).trans ?_
   simp only [ContinuousLinearMap.mul_apply']

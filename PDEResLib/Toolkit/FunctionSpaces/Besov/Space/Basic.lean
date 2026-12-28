@@ -46,10 +46,10 @@ theorem eLpNorm_count_top (a : ℕ → ℝ≥0∞) : eLpNorm a ∞ Measure.count
   rw [eLpNorm_exponent_top Measurable.of_discrete.aestronglyMeasurable, eLpNormEssSup_count]
   rfl
 
-/-- The $L^{q}$ seminorm of `fun k => c * a k` for `Measure.count` equals `c * eLpNorm a q
+/-- The $L^{q}$ seminorm of `fun k ↦ c * a k` for `Measure.count` equals `c * eLpNorm a q
 Measure.count`. -/
 theorem eLpNorm_count_const_mul (c : ℝ≥0∞) (a : ℕ → ℝ≥0∞) :
-    eLpNorm (fun k => c * a k) q Measure.count = c * eLpNorm a q Measure.count := by
+    eLpNorm (fun k ↦ c * a k) q Measure.count = c * eLpNorm a q Measure.count := by
   rcases eq_or_ne q 0 with rfl | hq0
   · simp [eLpNorm_exponent_zero, Measurable.of_discrete.aestronglyMeasurable]
   rcases eq_or_ne q ∞ with rfl | hqt
@@ -62,16 +62,16 @@ theorem eLpNorm_count_const_mul (c : ℝ≥0∞) (a : ℕ → ℝ≥0∞) :
 
 /-- Shifting a sequence to the left does not increase its `ℓ^q` norm. -/
 theorem eLpNorm_count_succ_le (a : ℕ → ℝ≥0∞) :
-    eLpNorm (fun k => a (k + 1)) q Measure.count ≤ eLpNorm a q Measure.count := by
+    eLpNorm (fun k ↦ a (k + 1)) q Measure.count ≤ eLpNorm a q Measure.count := by
   rcases eq_or_ne q 0 with rfl | hq0
   · simp [eLpNorm_exponent_zero, Measurable.of_discrete.aestronglyMeasurable]
   rcases eq_or_ne q ∞ with rfl | hqt
   · rw [eLpNorm_count_top, eLpNorm_count_top]
-    exact iSup_le fun k => le_iSup a (k + 1)
+    exact iSup_le fun k ↦ le_iSup a (k + 1)
   have hr : 0 < q.toReal := ENNReal.toReal_pos hq0 hqt
   rw [eLpNorm_count_eq _ hq0 hqt, eLpNorm_count_eq _ hq0 hqt]
   exact ENNReal.rpow_le_rpow
-    (ENNReal.tsum_comp_le_tsum_of_injective Nat.succ_injective fun k => a k ^ q.toReal)
+    (ENNReal.tsum_comp_le_tsum_of_injective Nat.succ_injective fun k ↦ a k ^ q.toReal)
     (by positivity)
 
 /-- Shifting a sequence to the right (inserting a `0`) does not change its `ℓ^q` norm. -/
@@ -81,7 +81,7 @@ theorem eLpNorm_count_shift_le (a b : ℕ → ℝ≥0∞) (h0 : b 0 = 0) (hs : �
   · simp [eLpNorm_exponent_zero, Measurable.of_discrete.aestronglyMeasurable]
   rcases eq_or_ne q ∞ with rfl | hqt
   · rw [eLpNorm_count_top, eLpNorm_count_top]
-    refine iSup_le fun k => ?_
+    refine iSup_le fun k ↦ ?_
     rcases k with _ | k
     · rw [h0]; exact bot_le
     · rw [hs]; exact le_iSup a k
@@ -91,9 +91,9 @@ theorem eLpNorm_count_shift_le (a b : ℕ → ℝ≥0∞) (h0 : b 0 = 0) (hs : �
   simp_rw [hs]
   exact le_rfl
 
-/-- `∑ j` belongs to `Cutoff.window k, a j ≤ a k + a (k + 1) + Nat.casesOn k 0 (fun m => a m)`. -/
+/-- `∑ j` belongs to `Cutoff.window k, a j ≤ a k + a (k + 1) + Nat.casesOn k 0 (fun m ↦ a m)`. -/
 theorem sum_window_le (a : ℕ → ℝ≥0∞) (k : ℕ) :
-    ∑ j ∈ Cutoff.window k, a j ≤ a k + a (k + 1) + Nat.casesOn k 0 (fun m => a m) := by
+    ∑ j ∈ Cutoff.window k, a j ≤ a k + a (k + 1) + Nat.casesOn k 0 (fun m ↦ a m) := by
   rcases k with _ | m
   · have : Cutoff.window 0 = {0, 1} := by
       ext j; simp [Cutoff.window]; omega
@@ -107,13 +107,13 @@ theorem sum_window_le (a : ℕ → ℝ≥0∞) (k : ℕ) :
 
 /-- `‖(∑_{j ∈ window k} a_j)_k‖_{ℓ^q} ≤ 3 ‖a‖_{ℓ^q}`. -/
 theorem eLpNorm_count_window_le (a : ℕ → ℝ≥0∞) (hq : 1 ≤ q) :
-    eLpNorm (fun k => ∑ j ∈ Cutoff.window k, a j) q Measure.count ≤
+    eLpNorm (fun k ↦ ∑ j ∈ Cutoff.window k, a j) q Measure.count ≤
       3 * eLpNorm a q Measure.count := by
-  set b : ℕ → ℝ≥0∞ := fun k => Nat.casesOn k 0 (fun m => a m) with hb
-  calc eLpNorm (fun k => ∑ j ∈ Cutoff.window k, a j) q Measure.count
-      ≤ eLpNorm (a + (fun k => a (k + 1)) + b) q Measure.count :=
-        eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable fun k => by simpa using sum_window_le a k
-    _ ≤ eLpNorm a q Measure.count + eLpNorm (fun k => a (k + 1)) q Measure.count +
+  set b : ℕ → ℝ≥0∞ := fun k ↦ Nat.casesOn k 0 (fun m ↦ a m) with hb
+  calc eLpNorm (fun k ↦ ∑ j ∈ Cutoff.window k, a j) q Measure.count
+      ≤ eLpNorm (a + (fun k ↦ a (k + 1)) + b) q Measure.count :=
+        eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable fun k ↦ by simpa using sum_window_le a k
+    _ ≤ eLpNorm a q Measure.count + eLpNorm (fun k ↦ a (k + 1)) q Measure.count +
           eLpNorm b q Measure.count := by
         refine (eLpNorm_add_le hq).trans ?_
         gcongr
@@ -121,7 +121,7 @@ theorem eLpNorm_count_window_le (a : ℕ → ℝ≥0∞) (hq : 1 ≤ q) :
     _ ≤ eLpNorm a q Measure.count + eLpNorm a q Measure.count + eLpNorm a q Measure.count := by
         gcongr
         · exact eLpNorm_count_succ_le a
-        · exact eLpNorm_count_shift_le a b rfl fun k => rfl
+        · exact eLpNorm_count_shift_le a b rfl fun k ↦ rfl
     _ = 3 * eLpNorm a q Measure.count := by ring
 
 /-- `∑_k (∑_{j ∈ window k} a_j)² ≤ 9 ∑_j a_j²`. -/
@@ -182,7 +182,7 @@ theorem besovNorm_zero : χ.besovNorm s p q 0 = 0 := by
 χ.besovNorm s p q v`. -/
 theorem besovNorm_add_le (hq : 1 ≤ q) (u v : 𝓢'(V, ℂ)) :
     χ.besovNorm s p q (u + v) ≤ χ.besovNorm s p q u + χ.besovNorm s p q v := by
-  refine (eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable fun j => ?_).trans
+  refine (eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable fun j ↦ ?_).trans
     (eLpNorm_add_le hq)
   simp only [enorm_eq_self, besovSeq, map_add, Pi.add_apply]
   rw [← mul_add]
@@ -191,7 +191,7 @@ theorem besovNorm_add_le (hq : 1 ≤ q) (u v : 𝓢'(V, ℂ)) :
 /-- `χ.besovNorm s p q (c • u)` equals `‖c‖ₑ * χ.besovNorm s p q u`. -/
 theorem besovNorm_smul (c : ℂ) (u : 𝓢'(V, ℂ)) :
     χ.besovNorm s p q (c • u) = ‖c‖ₑ * χ.besovNorm s p q u := by
-  have : χ.besovSeq s p (c • u) = fun j => ‖c‖ₑ * χ.besovSeq s p u j := by
+  have : χ.besovSeq s p (c • u) = fun j ↦ ‖c‖ₑ * χ.besovSeq s p u j := by
     funext j
     simp only [besovSeq, map_smul, distLpNorm_smul]
     ring
@@ -212,7 +212,7 @@ theorem besovNorm_sub_le (hq : 1 ≤ q) (u v : 𝓢'(V, ℂ)) :
 /-- **Definiteness**: `‖u‖_{B^s_{p,q}} = 0` forces `u = 0`. -/
 theorem eq_zero_of_besovNorm_eq_zero (hq : q ≠ 0) {u : 𝓢'(V, ℂ)}
     (h : χ.besovNorm s p q u = 0) : u = 0 := by
-  refine χ.eq_zero_of_blockOp_eq_zero fun j => eq_zero_of_distLpNorm_eq_zero (p := p) ?_
+  refine χ.eq_zero_of_blockOp_eq_zero fun j ↦ eq_zero_of_distLpNorm_eq_zero (p := p) ?_
   have hj := χ.distLpNorm_blockOp_le_besovNorm (s := s) (p := p) hq u j
   rw [h, mul_zero] at hj
   exact le_antisymm hj bot_le
@@ -233,21 +233,21 @@ theorem besovNorm_le_of_cutoff (χ' : Cutoff V) (hq : 1 ≤ q) (u : 𝓢'(V, ℂ
             (mul_le_mul_right (distLpNorm_sum_le _ _) _)
       _ = χ'.blockConst * ∑ j ∈ window k, weight s k * distLpNorm p (χ.blockOp j u) := by
           rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun j _ => by ring
+          refine Finset.sum_congr rfl fun j _ ↦ by ring
       _ ≤ χ'.blockConst * ∑ j ∈ window k,
             ENNReal.ofReal ((2 : ℝ) ^ |s|) * weight s j * distLpNorm p (χ.blockOp j u) := by
           gcongr with j hj
           exact weight_le_of_mem_window hj
       _ = C * ∑ j ∈ window k, χ.besovSeq s p u j := by
           rw [hC, Finset.mul_sum, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun j _ => ?_
+          refine Finset.sum_congr rfl fun j _ ↦ ?_
           simp only [besovSeq]
           ring
   calc χ'.besovNorm s p q u
-      ≤ eLpNorm (fun k => C * ∑ j ∈ window k, χ.besovSeq s p u j) q Measure.count :=
-        eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable fun k => by
+      ≤ eLpNorm (fun k ↦ C * ∑ j ∈ window k, χ.besovSeq s p u j) q Measure.count :=
+        eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable fun k ↦ by
           simpa using hpt k
-    _ = C * eLpNorm (fun k => ∑ j ∈ window k, χ.besovSeq s p u j) q Measure.count :=
+    _ = C * eLpNorm (fun k ↦ ∑ j ∈ window k, χ.besovSeq s p u j) q Measure.count :=
         eLpNorm_count_const_mul _ _
     _ ≤ C * (3 * χ.besovNorm s p q u) := mul_le_mul_right (eLpNorm_count_window_le _ hq) _
     _ = 3 * C * χ.besovNorm s p q u := by ring

@@ -37,28 +37,28 @@ variable {d : ℕ}
 section Averaging
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  (τ : Vel d → E →ₗᵢ[ℝ] E) (hτ : ∀ u, Continuous (fun y => τ y u))
+  (τ : Vel d → E →ₗᵢ[ℝ] E) (hτ : ∀ u, Continuous (fun y ↦ τ y u))
 
 include hτ in
 /-- `h ↦ η(h) τ_h u` is Bochner integrable for an integrable kernel and an isometric family. -/
 theorem integrable_translationAverage {η : Vel d → ℝ} (hη : Integrable η volume) (u : E) :
-    Integrable (fun y => η y • τ y u) volume := by
+    Integrable (fun y ↦ η y • τ y u) volume := by
   refine (hη.norm.mul_const ‖u‖).mono (hη.1.smul (hτ u).aestronglyMeasurable) ?_
-  exact ae_of_all _ fun y => by
+  exact ae_of_all _ fun y ↦ by
     rw [norm_smul, LinearIsometry.norm_map,
       Real.norm_of_nonneg (mul_nonneg (norm_nonneg (η y)) (norm_nonneg u))]
 
 /-- The average `u ↦ ∫ η(h) τ_h u dh` of an isometric translation family, a bounded operator. -/
 def translationAverage (η : Vel d → ℝ) (hη : Integrable η volume) : E →L[ℝ] E := by
   let F : E →ₗ[ℝ] E :=
-    { toFun := fun u => ∫ y, η y • τ y u
-      map_add' := fun u v => by
+    { toFun := fun u ↦ ∫ y, η y • τ y u
+      map_add' := fun u v ↦ by
         simp only [map_add, smul_add]
         exact integral_add (integrable_translationAverage τ hτ hη u)
           (integrable_translationAverage τ hτ hη v)
-      map_smul' := fun c u => by
+      map_smul' := fun c u ↦ by
         simp only [RingHom.id_apply, map_smul, smul_comm (η _) c, integral_smul] }
-  refine F.mkContinuous (∫ y, ‖η y‖) fun u => ?_
+  refine F.mkContinuous (∫ y, ‖η y‖) fun u ↦ ?_
   change ‖∫ y, η y • τ y u‖ ≤ _
   refine (norm_integral_le_integral_norm _).trans ?_
   simp only [norm_smul, LinearIsometry.norm_map, integral_mul_const, le_refl]
@@ -91,16 +91,16 @@ private theorem translationAverage_normed_sub [CompleteSpace E] (φ : ContDiffBu
 
 /-- Averages over shrinking normalized bumps converge to `u` when `τ_0 u = u`. -/
 theorem tendsto_translationAverage_normed [CompleteSpace E] (u : E) (hzero : τ 0 u = u)
-    {φ : ℕ → ContDiffBump (0 : Vel d)} (hφ : Tendsto (fun n => (φ n).rOut) atTop (𝓝 0)) :
-    Tendsto (fun n => translationAverage τ hτ ((φ n).normed volume)
+    {φ : ℕ → ContDiffBump (0 : Vel d)} (hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ translationAverage τ hτ ((φ n).normed volume)
       (φ n).integrable_normed u) atTop (𝓝 u) := by
   apply tendsto_iff_norm_sub_tendsto_zero.2
   rw [Metric.tendsto_nhds]
   intro ε hε
   have hε' : 0 < ε / 2 := by positivity
-  have hτ₀ : Tendsto (fun y => τ y u) (𝓝 0) (𝓝 u) := by
+  have hτ₀ : Tendsto (fun y ↦ τ y u) (𝓝 0) (𝓝 u) := by
     have ht := (hτ u).continuousAt (x := (0 : Vel d))
-    change Tendsto (fun y => τ y u) (𝓝 0) (𝓝 (τ 0 u)) at ht
+    change Tendsto (fun y ↦ τ y u) (𝓝 0) (𝓝 (τ 0 u)) at ht
     rwa [hzero] at ht
   have hn := Metric.tendsto_nhds.1 (tendsto_iff_norm_sub_tendsto_zero.1 hτ₀) (ε / 2) hε'
   obtain ⟨δ, hδ, hloc⟩ := Metric.eventually_nhds_iff.1 hn
@@ -110,8 +110,8 @@ theorem tendsto_translationAverage_normed [CompleteSpace E] (u : E) (hzero : τ 
   refine ((norm_integral_le_integral_norm _).trans ?_).trans_lt (half_lt_self hε)
   calc
     _ ≤ ∫ y, (φ n).normed volume y * (ε / 2) := by
-      refine integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _)
-        ((φ n).integrable_normed.mul_const _) (ae_of_all _ fun y => ?_)
+      refine integral_mono_of_nonneg (ae_of_all _ fun _ ↦ norm_nonneg _)
+        ((φ n).integrable_normed.mul_const _) (ae_of_all _ fun y ↦ ?_)
       change ‖(φ n).normed volume y • (τ y u - u)‖ ≤ _
       rw [norm_smul, Real.norm_of_nonneg ((φ n).nonneg_normed y)]
       by_cases hy : y ∈ Function.support ((φ n).normed (volume : Measure (Vel d)))
@@ -131,7 +131,7 @@ local notation "L²" => Lp ℝ 2 (volume : Measure (Vel d × Vel d))
 local notation "τ" => translatePositionLp (E := ℝ) (volume : Measure (Vel d))
 
 /-- Translations are strongly continuous on the phase pivot. -/
-theorem continuous_translatePositionL2 (u : L²) : Continuous (fun y => τ y u) :=
+theorem continuous_translatePositionL2 (u : L²) : Continuous (fun y ↦ τ y u) :=
   continuous_translatePositionLp (volume : Measure (Vel d)) u
 
 /-- Convolution in position on the phase pivot, `u ↦ ∫ η(y) τ_y u dy`. -/
@@ -142,7 +142,7 @@ theorem convolvePositionL2_apply {η : Vel d → ℝ} (hη : Integrable η volum
     convolvePositionL2 η hη u = ∫ y, η y • τ y u := rfl
 
 theorem integrable_convolvePositionL2 {η : Vel d → ℝ} (hη : Integrable η volume) (u : L²) :
-    Integrable (fun y => η y • τ y u) volume :=
+    Integrable (fun y ↦ η y • τ y u) volume :=
   integrable_translationAverage τ continuous_translatePositionL2 hη u
 
 /-- Mollification on the pivot is a contraction. -/
@@ -152,8 +152,8 @@ theorem norm_convolvePositionL2_normed_le (φ : ContDiffBump (0 : Vel d)) (u : L
 
 /-- Mollification on the pivot converges strongly to the identity as the bump shrinks. -/
 theorem tendsto_convolvePositionL2_normed (u : L²)
-    {φ : ℕ → ContDiffBump (0 : Vel d)} (hφ : Tendsto (fun n => (φ n).rOut) atTop (𝓝 0)) :
-    Tendsto (fun n => convolvePositionL2 ((φ n).normed volume) (φ n).integrable_normed u)
+    {φ : ℕ → ContDiffBump (0 : Vel d)} (hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ convolvePositionL2 ((φ n).normed volume) (φ n).integrable_normed u)
       atTop (𝓝 u) :=
   tendsto_translationAverage_normed τ continuous_translatePositionL2 u
     (translatePositionLp_zero volume u) hφ
@@ -185,7 +185,7 @@ theorem convolvePositionL2_comm {η κ : Vel d → ℝ}
 
 /-- The adjoint of a convolution is the convolution with the reflected kernel. -/
 theorem inner_convolvePositionL2 {η : Vel d → ℝ}
-    (hη : Integrable η volume) (hη' : Integrable (fun y => η (-y)) volume) (u v : L²) :
+    (hη : Integrable η volume) (hη' : Integrable (fun y ↦ η (-y)) volume) (u v : L²) :
     ⟪convolvePositionL2 η hη u, v⟫ = ⟪u, convolvePositionL2 _ hη' v⟫ := by
   let L := (innerSL ℝ).flip v
   let R := innerSL ℝ u
@@ -194,11 +194,11 @@ theorem inner_convolvePositionL2 {η : Vel d → ℝ}
     ← L.integral_comp_comm (integrable_convolvePositionL2 hη u),
     ← R.integral_comp_comm (integrable_convolvePositionL2 hη' v)]
   have hp := (measurePreserving_neg (volume : Measure (Vel d))).integral_comp'
-    (f := MeasurableEquiv.neg (Vel d)) (g := fun y => η (-y) * ⟪u, τ y v⟫)
+    (f := MeasurableEquiv.neg (Vel d)) (g := fun y ↦ η (-y) * ⟪u, τ y v⟫)
   simp only [map_smul, smul_eq_mul, L, R, ContinuousLinearMap.flip_apply, innerSL_apply_apply]
   calc
     _ = ∫ y : Vel d, η y * ⟪u, τ (-y) v⟫ :=
-      integral_congr_ae (ae_of_all _ fun y =>
+      integral_congr_ae (ae_of_all _ fun y ↦
         congrArg (η y * ·) (inner_translatePositionLp y u v))
     _ = _ := by simpa only [MeasurableEquiv.neg_apply, neg_neg] using hp
 
@@ -206,7 +206,7 @@ theorem inner_convolvePositionL2 {η : Vel d → ℝ}
 theorem inner_convolvePositionL2_even {η : Vel d → ℝ} (hη : Integrable η volume)
     (he : ∀ y, η (-y) = η y) (u v : L²) :
     ⟪convolvePositionL2 η hη u, v⟫ = ⟪u, convolvePositionL2 η hη v⟫ := by
-  have hη' : Integrable (fun y => η (-y)) volume :=
+  have hη' : Integrable (fun y ↦ η (-y)) volume :=
     (measurePreserving_neg (volume : Measure (Vel d))).integrable_comp_of_integrable hη
   rw [inner_convolvePositionL2 hη hη', convolvePositionL2_apply hη' v,
     convolvePositionL2_apply hη v]
@@ -216,7 +216,7 @@ theorem inner_convolvePositionL2_even {η : Vel d → ℝ} (hη : Integrable η 
 theorem inner_convolvePositionL2_odd {η : Vel d → ℝ} (hη : Integrable η volume)
     (he : ∀ y, η (-y) = -η y) (u v : L²) :
     ⟪convolvePositionL2 η hη u, v⟫ = -⟪u, convolvePositionL2 η hη v⟫ := by
-  have hη' : Integrable (fun y => η (-y)) volume :=
+  have hη' : Integrable (fun y ↦ η (-y)) volume :=
     (measurePreserving_neg (volume : Measure (Vel d))).integrable_comp_of_integrable hη
   rw [inner_convolvePositionL2 hη hη', convolvePositionL2_apply hη' v,
     convolvePositionL2_apply hη v]
@@ -229,7 +229,7 @@ theorem fderiv_neg_of_even {η : Vel d → ℝ} (hη : Differentiable ℝ η)
   have hd := ((hη (-y)).hasFDerivAt.comp y (ContinuousLinearMap.id ℝ (Vel d)).hasFDerivAt.neg)
   have hfun : η ∘ (Neg.neg : Vel d → Vel d) = η := funext he
   rw [hfun] at hd
-  have h := congrArg (fun L : Vel d →L[ℝ] ℝ => L e) hd.fderiv
+  have h := congrArg (fun L : Vel d →L[ℝ] ℝ ↦ L e) hd.fderiv
   simp only [ContinuousLinearMap.comp_apply, _root_.neg_apply,
     ContinuousLinearMap.id_apply, map_neg] at h
   rw [h, neg_neg]
@@ -237,9 +237,9 @@ theorem fderiv_neg_of_even {η : Vel d → ℝ} (hη : Differentiable ℝ η)
 /-- Each directional derivative of a compactly supported `C¹` kernel is integrable. -/
 theorem integrable_fderiv_apply {η : Vel d → ℝ} (hη₁ : ContDiff ℝ 1 η)
     (hηc : HasCompactSupport η) (e : Vel d) :
-    Integrable (fun y => fderiv ℝ η y e) volume := by
+    Integrable (fun y ↦ fderiv ℝ η y e) volume := by
   have h := (hη₁.continuous_fderiv (by simp)).clm_apply (continuous_const (y := e))
   exact h.integrable_of_hasCompactSupport
-    ((hηc.fderiv (𝕜 := ℝ)).comp_left (g := fun A : Vel d →L[ℝ] ℝ => A e) rfl)
+    ((hηc.fderiv (𝕜 := ℝ)).comp_left (g := fun A : Vel d →L[ℝ] ℝ ↦ A e) rfl)
 
 end KineticTheory

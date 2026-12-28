@@ -97,14 +97,14 @@ theorem translationDiffSymbol_zero_right (h : E) : translationDiffSymbol h 0 = 0
 
 /-- The symbol is jointly continuous. -/
 theorem continuous_translationDiffSymbol :
-    Continuous fun p : E × E => translationDiffSymbol p.1 p.2 := by
+    Continuous fun p : E × E ↦ translationDiffSymbol p.1 p.2 := by
   unfold translationDiffSymbol
   fun_prop
 
 /-- The symbol is jointly measurable. -/
 theorem measurable_translationDiffSymbol [MeasurableSpace E] [OpensMeasurableSpace E]
     [SecondCountableTopology E] :
-    Measurable fun p : E × E => translationDiffSymbol p.1 p.2 :=
+    Measurable fun p : E × E ↦ translationDiffSymbol p.1 p.2 :=
   continuous_translationDiffSymbol.measurable
 
 /-- `|e^{2πi⟪h, ξ⟫} - 1| ≤ 2`. -/
@@ -148,9 +148,9 @@ theorem enorm_translationDiffSymbol_sq_le (h ξ : E) :
 
 /-- The character `t ↦ e^{2πit}` on `ℝ` has temperate growth: all its derivatives are bounded. -/
 theorem hasTemperateGrowth_fourierChar :
-    (fun t : ℝ => (Real.fourierChar t : ℂ)).HasTemperateGrowth := by
-  have hd : ∀ n : ℕ, iteratedDeriv n (fun t : ℝ => (Real.fourierChar t : ℂ)) =
-      fun t => (2 * π * Complex.I) ^ n * Real.fourierChar t := by
+    (fun t : ℝ ↦ (Real.fourierChar t : ℂ)).HasTemperateGrowth := by
+  have hd : ∀ n : ℕ, iteratedDeriv n (fun t : ℝ ↦ (Real.fourierChar t : ℂ)) =
+      fun t ↦ (2 * π * Complex.I) ^ n * Real.fourierChar t := by
     intro n
     induction n with
     | zero => simp
@@ -159,11 +159,11 @@ theorem hasTemperateGrowth_fourierChar :
       ext t
       rw [deriv_const_mul _ (Real.differentiable_fourierChar t), Real.deriv_fourierChar]
       ring
-  have hc : ContDiff ℝ ⊤ (fun t : ℝ => (Real.fourierChar t : ℂ)) := by
+  have hc : ContDiff ℝ ⊤ (fun t : ℝ ↦ (Real.fourierChar t : ℂ)) := by
     simp_rw [Real.fourierChar_apply]
     exact Complex.contDiff_exp.comp ((Complex.ofRealCLM.contDiff.comp
       (contDiff_const.mul contDiff_id)).mul contDiff_const)
-  refine ⟨hc.of_le le_top, fun n => ⟨0, (2 * π) ^ n, fun t => ?_⟩⟩
+  refine ⟨hc.of_le le_top, fun n ↦ ⟨0, (2 * π) ^ n, fun t ↦ ?_⟩⟩
   rw [norm_iteratedFDeriv_eq_norm_iteratedDeriv, hd, norm_mul, Circle.norm_coe, mul_one,
     norm_pow, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real, Complex.norm_ofNat,
     Real.norm_of_nonneg Real.pi_pos.le]
@@ -171,7 +171,7 @@ theorem hasTemperateGrowth_fourierChar :
 
 /-- The character `ξ ↦ e^{2πi⟪h, ξ⟫}` has temperate growth. -/
 theorem hasTemperateGrowth_fourierChar_inner (h : E) :
-    (fun ξ : E => (Real.fourierChar (inner ℝ h ξ) : ℂ)).HasTemperateGrowth :=
+    (fun ξ : E ↦ (Real.fourierChar (inner ℝ h ξ) : ℂ)).HasTemperateGrowth :=
   hasTemperateGrowth_fourierChar.comp (Function.hasTemperateGrowth_inner_right h)
 
 /-- The symbol `ξ ↦ e^{2πi⟪h, ξ⟫} - 1` has temperate growth. -/
@@ -189,20 +189,20 @@ variable [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E]
 
 /-- Translates of `Lᵖ` functions are in `Lᵖ`. -/
 theorem memLp_comp_add_right {G : Type*} [NormedAddCommGroup G] {p : ℝ≥0∞} {f : E → G}
-    (hf : MemLp f p volume) (h : E) : MemLp (fun x => f (x + h)) p volume :=
+    (hf : MemLp f p volume) (h : E) : MemLp (fun x ↦ f (x + h)) p volume :=
   hf.comp_measurePreserving (measurePreserving_add_right volume h)
 
 /-- Translation differences of `Lᵖ` functions are in `Lᵖ`. -/
 theorem memLp_sub_comp_add_right {G : Type*} [NormedAddCommGroup G] {p : ℝ≥0∞} {f : E → G}
-    (hf : MemLp f p volume) (h : E) : MemLp (fun x => f (x + h) - f x) p volume :=
+    (hf : MemLp f p volume) (h : E) : MemLp (fun x ↦ f (x + h) - f x) p volume :=
   (memLp_comp_add_right hf h).sub hf
 
 /-- **Modulation**: `𝓕(e^{2πi⟪h, ·⟫} φ)(x) = 𝓕φ(x - h)` for a Schwartz function `φ`. -/
 theorem fourier_smulLeftCLM_fourierChar_inner_apply (h : E) (φ : 𝓢(E, ℂ)) (x : E) :
-    𝓕 (SchwartzMap.smulLeftCLM ℂ (fun ξ : E => (Real.fourierChar (inner ℝ h ξ) : ℂ)) φ) x =
+    𝓕 (SchwartzMap.smulLeftCLM ℂ (fun ξ : E ↦ (Real.fourierChar (inner ℝ h ξ) : ℂ)) φ) x =
       𝓕 φ (x - h) := by
   rw [SchwartzMap.fourier_coe, SchwartzMap.fourier_coe, Real.fourier_eq, Real.fourier_eq]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun v => ?_)
+  refine integral_congr_ae (Filter.Eventually.of_forall fun v ↦ ?_)
   simp only [SchwartzMap.smulLeftCLM_apply_apply (hasTemperateGrowth_fourierChar_inner h),
     Circle.smul_def, smul_eq_mul]
   rw [inner_sub_right, sub_eq_add_neg (inner ℝ v x), neg_add, neg_neg, real_inner_comm v h,
@@ -216,7 +216,7 @@ variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteS
 `𝓕(f(· + h))(ξ) = e^{2πi⟪h, ξ⟫} 𝓕f(ξ)` for almost every `ξ` (Plancherel transforms). -/
 theorem fourier_comp_add_right_ae_eq (hf : MemLp f 2 volume) (h : E) :
     (𝓕 ((memLp_comp_add_right hf h).toLp _) : Lp F 2 (volume : Measure E)) =ᵐ[volume]
-      fun ξ => (Real.fourierChar (inner ℝ h ξ) : ℂ) • (𝓕 (hf.toLp f) : Lp F 2 volume) ξ := by
+      fun ξ ↦ (Real.fourierChar (inner ℝ h ξ) : ℂ) • (𝓕 (hf.toLp f) : Lp F 2 volume) ξ := by
   refine ae_eq_smul_of_smulLeftCLM_toTemperedDistribution_eq
     (hasTemperateGrowth_fourierChar_inner h) ?_
   rw [← Lp.fourier_toTemperedDistribution_eq, ← Lp.fourier_toTemperedDistribution_eq]
@@ -225,15 +225,15 @@ theorem fourier_comp_add_right_ae_eq (hf : MemLp f 2 volume) (h : E) :
     TemperedDistribution.fourier_apply, toTemperedDistribution_toLp_apply,
     toTemperedDistribution_toLp_apply]
   simp_rw [fourier_smulLeftCLM_fourierChar_inner_apply]
-  rw [← integral_add_right_eq_self (fun x => 𝓕 φ (x - h) • f x) h]
+  rw [← integral_add_right_eq_self (fun x ↦ 𝓕 φ (x - h) • f x) h]
   simp only [add_sub_cancel_right]
 
 /-- **The translation difference as a Fourier multiplier**: for `f ∈ L²(E; F)`,
 `𝓕(f(· + h) - f)(ξ) = (e^{2πi⟪h, ξ⟫} - 1) 𝓕f(ξ)` for almost every `ξ`. -/
 theorem fourier_sub_comp_add_right_ae_eq (hf : MemLp f 2 volume) (h : E) :
     (𝓕 ((memLp_sub_comp_add_right hf h).toLp _) : Lp F 2 (volume : Measure E)) =ᵐ[volume]
-      fun ξ => translationDiffSymbol h ξ • (𝓕 (hf.toLp f) : Lp F 2 volume) ξ := by
-  have e : (memLp_sub_comp_add_right hf h).toLp (fun x => f (x + h) - f x) =
+      fun ξ ↦ translationDiffSymbol h ξ • (𝓕 (hf.toLp f) : Lp F 2 volume) ξ := by
+  have e : (memLp_sub_comp_add_right hf h).toLp (fun x ↦ f (x + h) - f x) =
       (memLp_comp_add_right hf h).toLp _ - hf.toLp f :=
     MemLp.toLp_sub (memLp_comp_add_right hf h) hf
   rw [e, show (𝓕 ((memLp_comp_add_right hf h).toLp _ - hf.toLp f) : Lp F 2 volume) =
@@ -252,13 +252,13 @@ theorem lintegral_enorm_sub_comp_add_right_sq (hf : MemLp f 2 volume) (h : E) :
   have hg := memLp_sub_comp_add_right hf h
   calc ∫⁻ x, ‖f (x + h) - f x‖ₑ ^ 2 = ‖hg.toLp _‖ₑ ^ 2 := by
         rw [← lintegral_enorm_sq_eq_enorm_sq]
-        exact lintegral_congr_ae (hg.coeFn_toLp.mono fun x hx => by simp only [hx])
+        exact lintegral_congr_ae (hg.coeFn_toLp.mono fun x hx ↦ by simp only [hx])
     _ = ‖(𝓕 (hg.toLp _) : Lp F 2 (volume : Measure E))‖ₑ ^ 2 := by
         rw [show ‖(𝓕 (hg.toLp _) : Lp F 2 (volume : Measure E))‖ₑ = ‖hg.toLp _‖ₑ from
           (Lp.fourierTransformₗᵢ E F).enorm_map _]
     _ = _ := by
         rw [← lintegral_enorm_sq_eq_enorm_sq]
-        exact lintegral_congr_ae ((fourier_sub_comp_add_right_ae_eq hf h).mono fun ξ hξ => by
+        exact lintegral_congr_ae ((fourier_sub_comp_add_right_ae_eq hf h).mono fun ξ hξ ↦ by
           simp only [hξ, enorm_smul, mul_pow])
 
 end Translation
@@ -288,8 +288,8 @@ theorem fracFourierConst_zero (σ : ℝ) : fracFourierConst 0 σ = 0 :=
 /-- The integrand `z ↦ |e^{2πi⟪z, e⟫} - 1|² ‖z‖^{-p}` is measurable. -/
 theorem measurable_enorm_translationDiffSymbol_sq_mul [MeasurableSpace E] [BorelSpace E]
     (e : E) (p : ℝ) :
-    Measurable fun z : E => ‖translationDiffSymbol z e‖ₑ ^ 2 * (‖z‖ₑ ^ p)⁻¹ := by
-  have hc : Continuous fun z : E => translationDiffSymbol z e := by
+    Measurable fun z : E ↦ ‖translationDiffSymbol z e‖ₑ ^ 2 * (‖z‖ₑ ^ p)⁻¹ := by
+  have hc : Continuous fun z : E ↦ translationDiffSymbol z e := by
     unfold translationDiffSymbol
     fun_prop
   exact (hc.measurable.enorm.pow_const 2).mul (measurable_enorm.pow_const p).inv
@@ -304,7 +304,7 @@ theorem lintegral_translationDiffSymbol_linearIsometryEquiv {E' : Type*} [Normed
     ∫⁻ w : E', ‖translationDiffSymbol w (L e)‖ₑ ^ 2 * (‖w‖ₑ ^ p)⁻¹ =
       ∫⁻ z : E, ‖translationDiffSymbol z e‖ₑ ^ 2 * (‖z‖ₑ ^ p)⁻¹ := by
   rw [← L.measurePreserving.lintegral_comp_emb L.toHomeomorph.measurableEmbedding]
-  refine lintegral_congr fun z => ?_
+  refine lintegral_congr fun z ↦ ?_
   simp only [translationDiffSymbol, LinearIsometryEquiv.inner_map_map,
     LinearIsometryEquiv.enorm_map]
 
@@ -321,7 +321,7 @@ theorem lintegral_translationDiffSymbol_unit {e : E} (he : ‖e‖ = 1) (σ : �
     ∫⁻ z : E, ‖translationDiffSymbol z e‖ₑ ^ 2 *
         (‖z‖ₑ ^ ((Module.finrank ℝ E : ℝ) + 2 * σ))⁻¹ =
       fracFourierConst (Module.finrank ℝ E) σ := by
-  have hnt : Nontrivial E := ⟨⟨e, 0, fun h => by simp [h] at he⟩⟩
+  have hnt : Nontrivial E := ⟨⟨e, 0, fun h ↦ by simp [h] at he⟩⟩
   obtain ⟨m, hm⟩ : ∃ m, Module.finrank ℝ E = m + 1 :=
     Nat.exists_eq_add_one.mpr Module.finrank_pos
   set L : E ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (m + 1)) :=
@@ -343,7 +343,7 @@ theorem lintegral_translationDiffSymbol_eq {ξ : E} (hξ : ξ ≠ 0) (σ : ℝ) 
   set e : E := r⁻¹ • ξ
   have he : ‖e‖ = 1 := by
     rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hr0.ne']
-  set G : E → ℝ≥0∞ := fun w => ‖translationDiffSymbol w e‖ₑ ^ 2 * (‖w‖ₑ ^ p)⁻¹
+  set G : E → ℝ≥0∞ := fun w ↦ ‖translationDiffSymbol w e‖ₑ ^ 2 * (‖w‖ₑ ^ p)⁻¹
   have hG : Measurable G := measurable_enorm_translationDiffSymbol_sq_mul e p
   have hre0 : ‖ξ‖ₑ ≠ 0 := enorm_ne_zero.mpr hξ
   have hpow0 : ‖ξ‖ₑ ^ p ≠ 0 := (ENNReal.rpow_pos (pos_iff_ne_zero.mpr hre0) enorm_ne_top).ne'
@@ -365,7 +365,7 @@ theorem lintegral_translationDiffSymbol_eq {ξ : E} (hξ : ξ ≠ 0) (σ : ℝ) 
     rw [← lintegral_map hG (measurable_const_smul r), Measure.map_addHaar_smul volume hr0.ne',
       lintegral_smul_measure, smul_eq_mul]
   simp_rw [hpt]
-  rw [lintegral_const_mul _ (f := fun z => G (r • z)) (hG.comp (measurable_const_smul r)), hmap,
+  rw [lintegral_const_mul _ (f := fun z ↦ G (r • z)) (hG.comp (measurable_const_smul r)), hmap,
     lintegral_translationDiffSymbol_unit he, ← mul_assoc]
   congr 1
   rw [abs_of_pos (by positivity), ENNReal.ofReal_inv_of_pos (by positivity),
@@ -379,9 +379,9 @@ positive on the nonempty open set where `e^{2πi⟪z, e⟫} ≠ 1`. -/
 theorem fracFourierConst_pos {n : ℕ} (hn : n ≠ 0) (σ : ℝ) : 0 < fracFourierConst n σ := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := Nat.exists_eq_add_one.mpr (Nat.pos_of_ne_zero hn)
   set e : EuclideanSpace ℝ (Fin (m + 1)) := EuclideanSpace.single 0 1
-  have hs : Continuous (fun z : EuclideanSpace ℝ (Fin (m + 1)) => (z, e)) :=
+  have hs : Continuous (fun z : EuclideanSpace ℝ (Fin (m + 1)) ↦ (z, e)) :=
     continuous_id.prodMk continuous_const
-  have hsym : Continuous (fun z : EuclideanSpace ℝ (Fin (m + 1)) => translationDiffSymbol z e) := by
+  have hsym : Continuous (fun z : EuclideanSpace ℝ (Fin (m + 1)) ↦ translationDiffSymbol z e) := by
     have h := continuous_translationDiffSymbol.comp hs
     simpa only [Function.comp_def] using h
   have hU : IsOpen {z : EuclideanSpace ℝ (Fin (m + 1)) | translationDiffSymbol z e ≠ 0} :=
@@ -396,7 +396,7 @@ theorem fracFourierConst_pos {n : ℕ} (hn : n ≠ 0) (σ : ℝ) : 0 < fracFouri
     norm_num
   rw [fracFourierConst,
     lintegral_pos_iff_support (measurable_enorm_translationDiffSymbol_sq_mul _ _)]
-  refine lt_of_lt_of_le (hU.measure_pos volume ⟨_, hz⟩) (measure_mono fun z hz => ?_)
+  refine lt_of_lt_of_le (hU.measure_pos volume ⟨_, hz⟩) (measure_mono fun z hz ↦ ?_)
   have hz0 : z ≠ 0 := by
     rintro rfl
     exact hz (translationDiffSymbol_zero_left e)
@@ -418,7 +418,7 @@ theorem fracFourierConst_le_lintegral_min (σ : ℝ) :
   have he : ‖‖v‖⁻¹ • v‖ = 1 := by
     rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hv)]
   rw [← lintegral_translationDiffSymbol_unit he]
-  refine lintegral_mono fun z => ?_
+  refine lintegral_mono fun z ↦ ?_
   have hz := enorm_translationDiffSymbol_sq_le z (‖v‖⁻¹ • v)
   rw [← ofReal_norm (‖v‖⁻¹ • v), he, ENNReal.ofReal_one, one_pow, mul_one] at hz
   gcongr
@@ -427,7 +427,7 @@ theorem fracFourierConst_le_lintegral_min (σ : ℝ) :
 private theorem lintegral_min_mul_rpow_lt_top [Nontrivial E] {σ : ℝ} (hσ0 : 0 < σ)
     (hσ1 : σ < 1) {C : ℝ≥0∞} (hC : C ≠ ⊤) :
     ∫⁻ z : E, min 4 (C * ‖z‖ₑ ^ 2) * (‖z‖ₑ ^ ((Module.finrank ℝ E : ℝ) + 2 * σ))⁻¹ < ⊤ := by
-  have hme : Measurable fun z : E => ‖z‖ₑ := measurable_enorm
+  have hme : Measurable fun z : E ↦ ‖z‖ₑ := measurable_enorm
   set d : ℝ := (Module.finrank ℝ E : ℝ) with hd
   have hd1 : (1 : ℝ) ≤ d := by
     rw [hd]
@@ -437,8 +437,8 @@ private theorem lintegral_min_mul_rpow_lt_top [Nontrivial E] {σ : ℝ} (hσ0 : 
     simp only [ne_eq, not_not, Set.setOf_eq_eq_singleton, measure_singleton]
   -- pointwise bound by the two radial pieces
   have hbound : ∀ᵐ z ∂(volume : Measure E), min 4 (C * ‖z‖ₑ ^ 2) * (‖z‖ₑ ^ (d + 2 * σ))⁻¹ ≤
-      (ball (0 : E) 1).indicator (fun z => C * ‖z‖ₑ ^ (2 - (d + 2 * σ))) z +
-      (ball (0 : E) 1)ᶜ.indicator (fun z => 4 * ‖z‖ₑ ^ (-(d + 2 * σ))) z := by
+      (ball (0 : E) 1).indicator (fun z ↦ C * ‖z‖ₑ ^ (2 - (d + 2 * σ))) z +
+      (ball (0 : E) 1)ᶜ.indicator (fun z ↦ 4 * ‖z‖ₑ ^ (-(d + 2 * σ))) z := by
     filter_upwards [hne] with z hz0
     have hz0' : ‖z‖ₑ ≠ 0 := enorm_ne_zero.mpr hz0
     by_cases hz : z ∈ ball (0 : E) 1
@@ -458,18 +458,18 @@ private theorem lintegral_min_mul_rpow_lt_top [Nontrivial E] {σ : ℝ} (hσ0 : 
             gcongr
             exact min_le_left _ _
         _ = 4 * ‖z‖ₑ ^ (-(d + 2 * σ)) := by rw [ENNReal.rpow_neg]
-  have hmeas1 : Measurable fun z : E => C * ‖z‖ₑ ^ (2 - (d + 2 * σ)) :=
+  have hmeas1 : Measurable fun z : E ↦ C * ‖z‖ₑ ^ (2 - (d + 2 * σ)) :=
     measurable_const.mul (hme.pow_const _)
   -- the piece near the origin
   have h1 : ∫⁻ z in ball (0 : E) 1, C * ‖z‖ₑ ^ (2 - (d + 2 * σ)) < ⊤ := by
     rw [lintegral_const_mul _ (hme.pow_const _)]
     refine ENNReal.mul_lt_top hC.lt_top ?_
-    have hint : IntegrableOn (fun x : E => ‖x‖ ^ (-(d + 2 * σ - 2))) (ball (0 : E) 1) := by
-      rw [integrableOn_fun_norm_addHaar (μ := volume) (f := fun y : ℝ => y ^ (-(d + 2 * σ - 2)))]
-      have hcongr : IntegrableOn (fun y : ℝ => y ^ (Module.finrank ℝ E - 1) •
+    have hint : IntegrableOn (fun x : E ↦ ‖x‖ ^ (-(d + 2 * σ - 2))) (ball (0 : E) 1) := by
+      rw [integrableOn_fun_norm_addHaar (μ := volume) (f := fun y : ℝ ↦ y ^ (-(d + 2 * σ - 2)))]
+      have hcongr : IntegrableOn (fun y : ℝ ↦ y ^ (Module.finrank ℝ E - 1) •
           y ^ (-(d + 2 * σ - 2))) (Set.Ioo 0 1) ↔
-          IntegrableOn (fun y : ℝ => y ^ (d - 1 + -(d + 2 * σ - 2))) (Set.Ioo 0 1) := by
-        refine integrableOn_congr_fun (fun y hy => ?_) measurableSet_Ioo
+          IntegrableOn (fun y : ℝ ↦ y ^ (d - 1 + -(d + 2 * σ - 2))) (Set.Ioo 0 1) := by
+        refine integrableOn_congr_fun (fun y hy ↦ ?_) measurableSet_Ioo
         simp only [smul_eq_mul]
         rw [← Real.rpow_natCast y (Module.finrank ℝ E - 1), ← Real.rpow_add hy.1,
           Nat.cast_sub Module.finrank_pos, Nat.cast_one]
@@ -485,7 +485,7 @@ private theorem lintegral_min_mul_rpow_lt_top [Nontrivial E] {σ : ℝ} (hσ0 : 
   have h2 : ∫⁻ z in (ball (0 : E) 1)ᶜ, (4 : ℝ≥0∞) * ‖z‖ₑ ^ (-(d + 2 * σ)) < ⊤ := by
     rw [lintegral_const_mul _ (hme.pow_const _)]
     refine ENNReal.mul_lt_top (by simp) ?_
-    have hint : Integrable (fun z : E => 2 ^ (d + 2 * σ) * (1 + ‖z‖) ^ (-(d + 2 * σ))) :=
+    have hint : Integrable (fun z : E ↦ 2 ^ (d + 2 * σ) * (1 + ‖z‖) ^ (-(d + 2 * σ))) :=
       (integrable_one_add_norm (E := E) (r := d + 2 * σ) (by rw [hd]; linarith)).const_mul _
     refine lt_of_le_of_lt ?_ hint.lintegral_lt_top
     calc ∫⁻ z in (ball (0 : E) 1)ᶜ, ‖z‖ₑ ^ (-(d + 2 * σ))
@@ -509,8 +509,8 @@ private theorem lintegral_min_mul_rpow_lt_top [Nontrivial E] {σ : ℝ} (hσ0 : 
       _ ≤ ∫⁻ z, ENNReal.ofReal (2 ^ (d + 2 * σ) * (1 + ‖z‖) ^ (-(d + 2 * σ))) :=
           setLIntegral_le_lintegral _ _
   calc ∫⁻ z, min 4 (C * ‖z‖ₑ ^ 2) * (‖z‖ₑ ^ (d + 2 * σ))⁻¹
-      ≤ ∫⁻ z, (ball (0 : E) 1).indicator (fun z => C * ‖z‖ₑ ^ (2 - (d + 2 * σ))) z +
-          (ball (0 : E) 1)ᶜ.indicator (fun z => 4 * ‖z‖ₑ ^ (-(d + 2 * σ))) z :=
+      ≤ ∫⁻ z, (ball (0 : E) 1).indicator (fun z ↦ C * ‖z‖ₑ ^ (2 - (d + 2 * σ))) z +
+          (ball (0 : E) 1)ᶜ.indicator (fun z ↦ 4 * ‖z‖ₑ ^ (-(d + 2 * σ))) z :=
         lintegral_mono_ae hbound
     _ = (∫⁻ z in ball (0 : E) 1, C * ‖z‖ₑ ^ (2 - (d + 2 * σ))) +
           ∫⁻ z in (ball (0 : E) 1)ᶜ, (4 : ℝ≥0∞) * ‖z‖ₑ ^ (-(d + 2 * σ)) := by
@@ -528,7 +528,7 @@ theorem fracFourierConst_lt_top (n : ℕ) {σ : ℝ} (hσ0 : 0 < σ) (hσ1 : σ 
   have h := lintegral_min_mul_rpow_lt_top (E := EuclideanSpace ℝ (Fin (m + 1))) hσ0 hσ1
     (C := ENNReal.ofReal (2 * π) ^ 2) (ENNReal.pow_ne_top ENNReal.ofReal_ne_top)
   rw [finrank_euclideanSpace_fin] at h
-  refine lt_of_le_of_lt (lintegral_mono fun z => ?_) h
+  refine lt_of_le_of_lt (lintegral_mono fun z ↦ ?_) h
   have hz := enorm_translationDiffSymbol_sq_le z (EuclideanSpace.single 0 1)
   rw [← ofReal_norm (EuclideanSpace.single _ _), PiLp.norm_single, norm_one, ENNReal.ofReal_one,
     one_pow, mul_one] at hz
@@ -559,19 +559,19 @@ theorem lintegral_lintegral_enorm_sub_comp_add_right_sq (hf : MemLp f 2 volume) 
         homogeneousSobolevENorm σ (hf.toLp f : 𝓢'(E, F)) ^ 2 := by
   rcases subsingleton_or_nontrivial E with hE | hE
   · rw [Module.finrank_zero_of_subsingleton, fracFourierConst_zero, zero_mul]
-    have h0 : ∀ x h : E, f (x + h) - f x = 0 := fun x h => by
+    have h0 : ∀ x h : E, f (x + h) - f x = 0 := fun x h ↦ by
       rw [Subsingleton.elim (x + h) x, sub_self]
     simp [h0]
   set p : ℝ := (Module.finrank ℝ E : ℝ) + 2 * σ
   set Ff : E → F := ((𝓕 (hf.toLp f) : Lp F 2 (volume : Measure E)) : E → F)
-  set K : E → E → ℝ≥0∞ := fun h ξ =>
+  set K : E → E → ℝ≥0∞ := fun h ξ ↦
     ‖translationDiffSymbol h ξ‖ₑ ^ 2 * (‖h‖ₑ ^ p)⁻¹ * ‖Ff ξ‖ₑ ^ 2 with hK
   have hFf : AEStronglyMeasurable Ff volume := Lp.aestronglyMeasurable _
   -- Plancherel in `x`
   have h1 : ∀ h : E, (∫⁻ x, ‖f (x + h) - f x‖ₑ ^ 2) * (‖h‖ₑ ^ p)⁻¹ = ∫⁻ ξ, K h ξ := by
     intro h
     rw [lintegral_enorm_sub_comp_add_right_sq hf h, ← lintegral_mul_const'' _ ?_]
-    · exact lintegral_congr fun ξ => by simp only [hK]; ring
+    · exact lintegral_congr fun ξ ↦ by simp only [hK]; ring
     · exact ((continuous_translationDiffSymbol.comp
         (continuous_const.prodMk continuous_id)).measurable.enorm.pow_const 2).aemeasurable.mul
         (hFf.enorm.pow_const 2)
@@ -592,7 +592,7 @@ theorem lintegral_lintegral_enorm_sub_comp_add_right_sq (hf : MemLp f 2 volume) 
     simp only [ne_eq, not_not, Set.setOf_eq_eq_singleton, measure_singleton]
   simp_rw [h1]
   rw [lintegral_lintegral_swap hKm, homogeneousSobolevENorm_lp_sq, ← lintegral_const_mul'' _ ?_]
-  · exact lintegral_congr_ae (hne.mono fun ξ hξ => h3 ξ hξ)
+  · exact lintegral_congr_ae (hne.mono fun ξ hξ ↦ h3 ξ hξ)
   · exact (measurable_enorm.pow_const _).aemeasurable.mul (hFf.enorm.pow_const 2)
 
 /-- **Finiteness of the double integral** for `f ∈ L² ∩ Ḣ^σ`, `0 < σ < 1`. -/
@@ -611,11 +611,11 @@ theorem lintegral_lintegral_enorm_sub_comp_add_right_sq_lt_top_iff [Nontrivial E
     ∫⁻ h : E, (∫⁻ x, ‖f (x + h) - f x‖ₑ ^ 2) *
         (‖h‖ₑ ^ ((Module.finrank ℝ E : ℝ) + 2 * σ))⁻¹ < ⊤ ↔
       homogeneousSobolevENorm σ (hf.toLp f : 𝓢'(E, F)) < ⊤ := by
-  refine ⟨fun h => ?_, lintegral_lintegral_enorm_sub_comp_add_right_sq_lt_top hf hσ0 hσ1⟩
+  refine ⟨fun h ↦ ?_, lintegral_lintegral_enorm_sub_comp_add_right_sq_lt_top hf hσ0 hσ1⟩
   rw [lintegral_lintegral_enorm_sub_comp_add_right_sq hf σ] at h
   have hc := (fracFourierConst_pos (Module.finrank_pos (R := ℝ) (M := E)).ne' σ).ne'
   have h' := ENNReal.lt_top_of_mul_ne_top_right h.ne hc
-  exact lt_top_iff_ne_top.2 fun htop => by simp [htop] at h'
+  exact lt_top_iff_ne_top.2 fun htop ↦ by simp [htop] at h'
 
 end DoubleIntegral
 

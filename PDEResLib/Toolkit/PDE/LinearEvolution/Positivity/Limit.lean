@@ -73,10 +73,10 @@ theorem exists_nonneg_weak_solution {u₀ : Lp ℝ 2 ν} {F : ℝ → StrongDual
       P.gardingConst * (∫ t in Ioo 0 P.T, ‖u t‖ ^ 2) ≤ P.energyBound u₀ F ∧
       ∀ᵐ t ∂P.μ, 0 ≤ P.incWH (u t) := by
   refine P.exists_weak_solution_ae_mem u₀ hF isClosed_Ici L2.convex_Ici_zero
-    fun k v hv hsol => ?_
+    fun k v hv hsol ↦ ?_
   have hκ : (0 : ℝ) ≤ 1 / (k + 1) := by positivity
   have hrc : ∀ v : V, ‖v‖ ^ 2 - 0 * ‖(P.truncate k).ι v‖ ^ 2 ≤
-      (innerSL ℝ : V →L[ℝ] V →L[ℝ] ℝ) v v := fun v => by
+      (innerSL ℝ : V →L[ℝ] V →L[ℝ] ℝ) v v := fun v ↦ by
     rw [zero_mul, sub_zero]; exact (real_inner_self_eq_norm_sq v).ge
   have hM : ∀ᵐ t ∂(P.truncate k).μ, ‖(P.truncate k).gardingForm t‖ ≤ k + ‖P.coerciveForm‖ :=
     Eventually.of_forall (P.norm_truncatedForm_le k)
@@ -89,7 +89,7 @@ theorem exists_nonneg_weak_solution {u₀ : Lp ℝ 2 ν} {F : ℝ → StrongDual
     · rw [coerciveForm_apply]
       exact mul_nonneg P.gardingConst_pos.le (hW v)
   exact n.ae_nonneg_of_isViscousWeakSolution (P := P.truncate k) hκ le_rfl hrc hF hv hM hsol
-    hskew hbk (fun v => by rw [innerSL_apply_apply]; exact hV v) hF0 hu₀
+    hskew hbk (fun v ↦ by rw [innerSL_apply_apply]; exact hV v) hF0 hu₀
 
 end NegPart
 

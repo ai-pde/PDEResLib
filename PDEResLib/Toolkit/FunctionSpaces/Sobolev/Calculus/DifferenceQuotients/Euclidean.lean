@@ -39,7 +39,7 @@ theorem MemWkp.eLpNorm_slope_single_le {F : Type*} [NormedAddCommGroup F] [Norme
     [CompleteSpace F] {k : ℕ} {u : EuclideanSpace ℝ (Fin n) → F} (hu : MemWkp μ Ω p k u)
     (hk : 1 ≤ k) (hp1 : 1 ≤ p) (i : Fin n) {A : Set (EuclideanSpace ℝ (Fin n))} {t : ℝ}
     (hA : ∀ x ∈ A, ∀ s ∈ Icc (0 : ℝ) 1, x + s • (t • EuclideanSpace.single i 1) ∈ Ω) :
-    eLpNorm (fun x => t⁻¹ • (u (x + t • EuclideanSpace.single i 1) - u x)) p (μ.restrict A) ≤
+    eLpNorm (fun x ↦ t⁻¹ • (u (x + t • EuclideanSpace.single i 1) - u x)) p (μ.restrict A) ≤
       eLpNorm (weakPartialDerivSingle μ Ω i u) p (μ.restrict Ω) :=
   (hu.eLpNorm_slope_le hk hp1 hA).trans_eq
     (eLpNorm_congr_ae (hu.weakPartialDerivSingle_ae_eq hk i).symm)
@@ -52,11 +52,11 @@ theorem MemWkp.tendsto_eLpNorm_slope_single_sub {F : Type*} [NormedAddCommGroup 
     (hu : MemWkp μ Ω p k u) (hk : 1 ≤ k) (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (i : Fin n)
     {A : Set (EuclideanSpace ℝ (Fin n))} {δ : ℝ} (hδ : 0 < δ)
     (hA : ∀ x ∈ A, ∀ s ∈ Icc (-δ) δ, x + s • EuclideanSpace.single i 1 ∈ Ω) :
-    Tendsto (fun t : ℝ => eLpNorm (fun x => t⁻¹ • (u (x + t • EuclideanSpace.single i 1) - u x) -
+    Tendsto (fun t : ℝ ↦ eLpNorm (fun x ↦ t⁻¹ • (u (x + t • EuclideanSpace.single i 1) - u x) -
       weakPartialDerivSingle μ Ω i u x) p (μ.restrict A)) (𝓝[≠] 0) (𝓝 0) := by
-  have hAΩ : A ⊆ Ω := fun x hx => by simpa using hA x hx 0 ⟨by linarith, hδ.le⟩
+  have hAΩ : A ⊆ Ω := fun x hx ↦ by simpa using hA x hx 0 ⟨by linarith, hδ.le⟩
   have hae := ae_restrict_of_ae_restrict_of_subset hAΩ (hu.weakPartialDerivSingle_ae_eq hk i)
-  refine (hu.tendsto_eLpNorm_slope_sub hk hp1 hp _ hδ hA).congr fun t => eLpNorm_congr_ae ?_
+  refine (hu.tendsto_eLpNorm_slope_sub hk hp1 hp _ hδ hA).congr fun t ↦ eLpNorm_congr_ae ?_
   filter_upwards [hae] with x hx
   rw [hx]
 
@@ -66,14 +66,14 @@ small `t > 0`, `‖u (· + t eᵢ) - u‖_{Lᵖ(Ω ∩ (Ω - t eᵢ))} ≤ Cᵢ 
 `‖∂ᵢu‖_{Lᵖ(Ω)} ≤ Cᵢ`. -/
 theorem memWkp_one_of_frequently_eLpNorm_sub_le_single (hp1 : 1 < p)
     {u : EuclideanSpace ℝ (Fin n) → ℝ} (hu : MemLp u p (μ.restrict Ω)) {C : Fin n → ℝ≥0}
-    (hC : ∀ i, ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x => u (x + t • EuclideanSpace.single i 1) -
+    (hC : ∀ i, ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x ↦ u (x + t • EuclideanSpace.single i 1) -
       u x) p (μ.restrict {x | x ∈ Ω ∧ x + t • EuclideanSpace.single i 1 ∈ Ω}) ≤ C i * ‖t‖ₑ) :
     MemWkp μ Ω p 1 u ∧ ∀ i, eLpNorm (weakPartialDerivSingle μ Ω i u) p (μ.restrict Ω) ≤ C i := by
   set b := (EuclideanSpace.basisFun (Fin n) ℝ).toBasis
-  have hb : ∀ i, b i = EuclideanSpace.single i 1 := fun i => by simp [b]
+  have hb : ∀ i, b i = EuclideanSpace.single i 1 := fun i ↦ by simp [b]
   obtain ⟨hW, hbd⟩ := memWkp_one_of_frequently_eLpNorm_sub_le_basis b hp1 hu (C := C)
-    fun i => by simpa only [hb] using hC i
-  refine ⟨hW, fun i => ?_⟩
+    fun i ↦ by simpa only [hb] using hC i
+  refine ⟨hW, fun i ↦ ?_⟩
   rw [eLpNorm_congr_ae (hW.weakPartialDerivSingle_ae_eq le_rfl i), ← hb]
   exact hbd i
 

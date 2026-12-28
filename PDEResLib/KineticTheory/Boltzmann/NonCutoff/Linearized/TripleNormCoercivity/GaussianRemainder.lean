@@ -30,7 +30,7 @@ theorem exists_lintegral_norm_sub_rpow_mul_stdMaxwellian_le (γ : ℝ) (hγ : -(
     (ρ := 1 / 2) (by norm_num)
   let c : ℝ := (2 * Real.pi) ^ (-(d : ℝ) / 2)
   have hc : 0 ≤ c := by dsimp [c]; positivity
-  refine ⟨ENNReal.ofReal c * A, by finiteness, fun w => ?_⟩
+  refine ⟨ENNReal.ofReal c * A, by finiteness, fun w ↦ ?_⟩
   let F (v : Vel d) := ENNReal.ofReal (‖v - w‖ ^ γ * stdMaxwellian d v)
   change (∫⁻ v, F v) ≤ _
   rw [← lintegral_add_right_eq_self F w]
@@ -154,7 +154,7 @@ theorem exists_abs_even_maxwellian_cross_sub_le (n : ℕ) :
     (d := n) (a := 1 / 4) (by norm_num)
   let c : ℝ := (2 * Real.pi) ^ (-(n : ℝ) / 2)
   let L := c ^ (1 / 4 : ℝ) * c ^ (1 / 2 : ℝ)
-  refine ⟨16 * A * L + c, by dsimp [L, c]; positivity, fun x y h horth hsize => ?_⟩
+  refine ⟨16 * A * L + c, by dsimp [L, c]; positivity, fun x y h horth hsize ↦ ?_⟩
   let a := stdMaxwellian n (x + h) ^ (1 / 4 : ℝ)
   let b := stdMaxwellian n (y + h) ^ (1 / 4 : ℝ)
   let u := stdMaxwellian n (x - h) ^ (1 / 4 : ℝ)

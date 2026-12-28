@@ -43,45 +43,45 @@ theorem exists_approx_fixedPoint {K : Set X} (hconv : Convex ℝ K) (hne : K.Non
   classical
   obtain ⟨t, htK, htfin, hcover⟩ := finite_approx_of_totallyBounded htb ε hε
   set T : Finset X := htfin.toFinset with hTdef
-  have hTK : ∀ i : T, (i : X) ∈ K := fun i => by
+  have hTK : ∀ i : T, (i : X) ∈ K := fun i ↦ by
     have : (i : X) ∈ t := (Set.Finite.mem_toFinset htfin).mp i.2
     obtain ⟨y, hy, hyi⟩ := htK this
     exact hyi ▸ hmaps hy
   -- the weights `μ_i` and their sum
-  set μ : X → T → ℝ := fun v i => max (ε - ‖v - i‖) 0 with hμdef
-  set S : X → ℝ := fun v => ∑ i, μ v i with hSdef
-  have hμ0 : ∀ v i, 0 ≤ μ v i := fun v i => le_max_right _ _
-  have hμc : ∀ i, Continuous fun v => μ v i := fun i => by
+  set μ : X → T → ℝ := fun v i ↦ max (ε - ‖v - i‖) 0 with hμdef
+  set S : X → ℝ := fun v ↦ ∑ i, μ v i with hSdef
+  have hμ0 : ∀ v i, 0 ≤ μ v i := fun v i ↦ le_max_right _ _
+  have hμc : ∀ i, Continuous fun v ↦ μ v i := fun i ↦ by
     simp only [hμdef]
     fun_prop
-  have hSc : Continuous S := continuous_finsetSum _ fun i _ => hμc i
+  have hSc : Continuous S := continuous_finsetSum _ fun i _ ↦ hμc i
   have hSpos : ∀ v ∈ A '' K, 0 < S v := by
     intro v hv
     obtain ⟨y, hy, hvy⟩ := mem_iUnion₂.mp (hcover hv)
     have hyT : y ∈ T := (Set.Finite.mem_toFinset htfin).mpr hy
-    refine Finset.sum_pos' (fun i _ => hμ0 v i) ⟨⟨y, hyT⟩, Finset.mem_univ _, ?_⟩
+    refine Finset.sum_pos' (fun i _ ↦ hμ0 v i) ⟨⟨y, hyT⟩, Finset.mem_univ _, ?_⟩
     simp only [hμdef]
     rw [mem_ball, dist_eq_norm] at hvy
     exact lt_max_of_lt_left (by linarith)
   -- the map on the simplex of weights
-  set L : (T → ℝ) → X := fun w => ∑ i, w i • (i : X) with hLdef
-  have hLc : Continuous L := continuous_finsetSum _ fun i _ =>
+  set L : (T → ℝ) → X := fun w ↦ ∑ i, w i • (i : X) with hLdef
+  have hLc : Continuous L := continuous_finsetSum _ fun i _ ↦
     (continuous_apply i).smul continuous_const
-  have hLK : ∀ w ∈ stdSimplex ℝ T, L w ∈ K := fun w hw =>
-    hconv.sum_mem (fun i _ => hw.1 i) hw.2 fun i _ => hTK i
-  set h : (T → ℝ) → (T → ℝ) := fun w i => μ (A (L w)) i / S (A (L w)) with hhdef
+  have hLK : ∀ w ∈ stdSimplex ℝ T, L w ∈ K := fun w hw ↦
+    hconv.sum_mem (fun i _ ↦ hw.1 i) hw.2 fun i _ ↦ hTK i
+  set h : (T → ℝ) → (T → ℝ) := fun w i ↦ μ (A (L w)) i / S (A (L w)) with hhdef
   have hhmaps : MapsTo h (stdSimplex ℝ T) (stdSimplex ℝ T) := by
     intro w hw
     have hpos := hSpos _ (mem_image_of_mem A (hLK w hw))
-    refine ⟨fun i => div_nonneg (hμ0 _ i) hpos.le, ?_⟩
+    refine ⟨fun i ↦ div_nonneg (hμ0 _ i) hpos.le, ?_⟩
     simp only [hhdef, ← Finset.sum_div]
     exact div_self hpos.ne'
   have hhc : ContinuousOn h (stdSimplex ℝ T) := by
     intro w hw
     have hpos := hSpos _ (mem_image_of_mem A (hLK w hw))
-    have hAL : ContinuousWithinAt (fun w => A (L w)) (stdSimplex ℝ T) w :=
-      (hA (L w) (hLK w hw)).comp hLc.continuousWithinAt (fun w hw => hLK w hw)
-    refine continuousWithinAt_pi.mpr fun i => ?_
+    have hAL : ContinuousWithinAt (fun w ↦ A (L w)) (stdSimplex ℝ T) w :=
+      (hA (L w) (hLK w hw)).comp hLc.continuousWithinAt (fun w hw ↦ hLK w hw)
+    refine continuousWithinAt_pi.mpr fun i ↦ ?_
     exact ((hμc i).continuousAt.comp_continuousWithinAt hAL).div
       (hSc.continuousAt.comp_continuousWithinAt hAL) hpos.ne'
   -- the index set is nonempty, since it covers `A '' K ≠ ∅`
@@ -96,13 +96,13 @@ theorem exists_approx_fixedPoint {K : Set X} (hconv : Convex ℝ K) (hne : K.Non
   · refine ⟨L w, hLK w hw, ?_⟩
     set v := A (L w) with hvdef
     have hpos := hSpos v (mem_image_of_mem A (hLK w hw))
-    have hwi : ∀ i, w i = μ v i / S v := fun i => (congrFun hfix i).symm
+    have hwi : ∀ i, w i = μ v i / S v := fun i ↦ (congrFun hfix i).symm
     have hsum1 : ∑ i, w i = 1 := hw.2
     have hdiff : v - L w = ∑ i, w i • (v - (i : X)) := by
       simp only [hLdef, smul_sub, Finset.sum_sub_distrib, ← Finset.sum_smul, hsum1, one_smul]
     rw [hdiff]
     calc ‖∑ i, w i • (v - (i : X))‖ ≤ ∑ i, ‖w i • (v - (i : X))‖ := norm_sum_le _ _
-      _ ≤ ∑ i, w i * ε := Finset.sum_le_sum fun i _ => by
+      _ ≤ ∑ i, w i * ε := Finset.sum_le_sum fun i _ ↦ by
           rw [norm_smul, Real.norm_of_nonneg (hw.1 i)]
           rcases (hw.1 i).lt_or_eq with hpos' | hzero
           · refine mul_le_mul_of_nonneg_left ?_ (hw.1 i)
@@ -128,23 +128,23 @@ theorem exists_fixedPoint_of_isClosed_of_image_subset_isCompact {K : Set X} (hco
     (hC : IsCompact C) (hAC : A '' K ⊆ C) : ∃ x ∈ K, A x = x := by
   have htb : TotallyBounded (A '' K) := hC.totallyBounded.subset hAC
   -- approximate fixed points along `ε = 1 / (k + 1)`
-  have happrox : ∀ k : ℕ, ∃ x ∈ K, ‖A x - x‖ ≤ 1 / ((k : ℝ) + 1) := fun k =>
+  have happrox : ∀ k : ℕ, ∃ x ∈ K, ‖A x - x‖ ≤ 1 / ((k : ℝ) + 1) := fun k ↦
     exists_approx_fixedPoint hconv hne hA hmaps htb (by positivity)
   choose x hxK hxA using happrox
-  obtain ⟨y, -, φ, hφ, hlim⟩ := hC.tendsto_subseq fun k => hAC (mem_image_of_mem A (hxK k))
+  obtain ⟨y, -, φ, hφ, hlim⟩ := hC.tendsto_subseq fun k ↦ hAC (mem_image_of_mem A (hxK k))
   -- `x (φ k)` converges to `y` as well
-  have hsmall : Tendsto (fun k => A (x (φ k)) - x (φ k)) atTop (𝓝 0) := by
+  have hsmall : Tendsto (fun k ↦ A (x (φ k)) - x (φ k)) atTop (𝓝 0) := by
     rw [tendsto_zero_iff_norm_tendsto_zero]
-    refine squeeze_zero (fun k => norm_nonneg _) (fun k => hxA (φ k)) ?_
+    refine squeeze_zero (fun k ↦ norm_nonneg _) (fun k ↦ hxA (φ k)) ?_
     exact (tendsto_one_div_add_atTop_nhds_zero_nat).comp hφ.tendsto_atTop
-  have hxlim : Tendsto (fun k => x (φ k)) atTop (𝓝 y) := by
+  have hxlim : Tendsto (fun k ↦ x (φ k)) atTop (𝓝 y) := by
     have := hlim.sub hsmall
     simpa using this
-  have hyK : y ∈ K := hclosed.mem_of_tendsto hxlim (Eventually.of_forall fun k => hxK (φ k))
+  have hyK : y ∈ K := hclosed.mem_of_tendsto hxlim (Eventually.of_forall fun k ↦ hxK (φ k))
   refine ⟨y, hyK, ?_⟩
-  have hAlim : Tendsto (fun k => A (x (φ k))) atTop (𝓝 (A y)) :=
+  have hAlim : Tendsto (fun k ↦ A (x (φ k))) atTop (𝓝 (A y)) :=
     (hA y hyK).tendsto.comp (tendsto_nhdsWithin_iff.mpr
-      ⟨hxlim, Eventually.of_forall fun k => hxK (φ k)⟩)
+      ⟨hxlim, Eventually.of_forall fun k ↦ hxK (φ k)⟩)
   exact tendsto_nhds_unique hAlim hlim
 
 /-- **Schauder's fixed point theorem** (Evans §9.2.2). A continuous self-map of a nonempty

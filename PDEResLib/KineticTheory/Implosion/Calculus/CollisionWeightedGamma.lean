@@ -39,24 +39,24 @@ open PhaseCalc
 theorem sqrtMu_pos (w : Vel 3) : 0 < √(mu w) :=
   Real.sqrt_pos.2 (maxwellian_pos one_pos (by norm_num) w)
 
-theorem contDiff_sqrtMu : ContDiff ℝ ∞ (fun w : Vel 3 => √(mu w)) := by
+theorem contDiff_sqrtMu : ContDiff ℝ ∞ (fun w : Vel 3 ↦ √(mu w)) := by
   rw [sqrt_mu_eq_gauss]; exact contDiff_const.mul (contDiff_gauss _)
 
-theorem isSchwartzFn_sqrtMu : IsSchwartzFn (fun w : Vel 3 => √(mu w)) := by
+theorem isSchwartzFn_sqrtMu : IsSchwartzFn (fun w : Vel 3 ↦ √(mu w)) := by
   rw [sqrt_mu_eq_gauss]; exact isSchwartzFn_const_mul (isSchwartzFn_gauss (by norm_num)) _
 
 /-- A Schwartz function, constant in the parameter, is a Schwartz family. -/
 theorem isSchwartzFamily_const {φ : Vel 3 → ℝ} (hφ : IsSchwartzFn φ) :
-    IsSchwartzFamily (fun (_ : Vel 3) w => φ w) := by
+    IsSchwartzFamily (fun (_ : Vel 3) w ↦ φ w) := by
   obtain ⟨ψ, rfl⟩ := hφ
   have hψ : ContDiff ℝ ∞ ψ := ψ.smooth ⊤
-  have e : jointFn (fun (_ : Vel 3) w => ψ w) =
+  have e : jointFn (fun (_ : Vel 3) w ↦ ψ w) =
       ψ ∘ ContinuousLinearMap.snd ℝ (Vel 3) (Vel 3) := rfl
   refine ⟨by
-    show ContDiff ℝ ∞ (fun q : Vel 3 × Vel 3 => ψ q.2)
-    exact hψ.comp contDiff_snd, fun k n p₀ => ?_⟩
+    show ContDiff ℝ ∞ (fun q : Vel 3 × Vel 3 ↦ ψ q.2)
+    exact hψ.comp contDiff_snd, fun k n p₀ ↦ ?_⟩
   obtain ⟨C, -, hC⟩ := ψ.decay k n
-  refine ⟨C, Eventually.of_forall fun p v => ?_⟩
+  refine ⟨C, Eventually.of_forall fun p v ↦ ?_⟩
   rw [e, (ContinuousLinearMap.snd ℝ (Vel 3) (Vel 3)).iteratedFDeriv_comp_right hψ _
     (by exact_mod_cast le_top)]
   refine le_trans ?_ (hC v)
@@ -67,7 +67,7 @@ theorem isSchwartzFamily_const {φ : Vel 3 → ℝ} (hφ : IsSchwartzFn φ) :
   exact ContinuousLinearMap.norm_snd_le ℝ _ _
 
 /-- `µ^{1/2} A` is a Schwartz family. -/
-def SF (A : PhaseFn) : Prop := IsSchwartzFamily (fun X w => √(mu w) * A X w)
+def SF (A : PhaseFn) : Prop := IsSchwartzFamily (fun X w ↦ √(mu w) * A X w)
 
 theorem sf_of_family {A : PhaseFn} (hA : IsSchwartzFamily A) : SF A :=
   IsSchwartzFamily.mul_bounded
@@ -77,51 +77,51 @@ theorem sf_of_family {A : PhaseFn} (hA : IsSchwartzFamily A) : SF A :=
 
 /-- `Γ̂(A, B)(X, w) = Γ(A(X, ·), B(X, ·))(w)`. -/
 def gHat (Q : CollisionOperator) (A B : PhaseFn) : PhaseFn :=
-  fun X w => Q.refGamma (A X) (B X) w
+  fun X w ↦ Q.refGamma (A X) (B X) w
 
 variable (Q : CollisionOperator)
 
 theorem sm_gHat {A B : PhaseFn} (hA : SF A) (hB : SF B) : Sm (gHat Q A B) := by
-  have h1 : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => (√(mu p.2))⁻¹) :=
-    (contDiff_sqrtMu.comp contDiff_snd).inv fun p => (sqrtMu_pos p.2).ne'
+  have h1 : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ (√(mu p.2))⁻¹) :=
+    (contDiff_sqrtMu.comp contDiff_snd).inv fun p ↦ (sqrtMu_pos p.2).ne'
   exact h1.mul (Q.contDiff_collision hA hB)
 
 theorem fderiv_slice_eq {G : Vel 3 × Vel 3 → ℝ} (hG : Differentiable ℝ G) (X w e : Vel 3) :
-    fderiv ℝ (fun Y => G (Y, w)) X e = fderiv ℝ G (X, w) (e, 0) := by
-  have hin : HasFDerivAt (fun Y : Vel 3 => (Y, w))
+    fderiv ℝ (fun Y ↦ G (Y, w)) X e = fderiv ℝ G (X, w) (e, 0) := by
+  have hin : HasFDerivAt (fun Y : Vel 3 ↦ (Y, w))
       ((ContinuousLinearMap.id ℝ (Vel 3)).prod (0 : Vel 3 →L[ℝ] Vel 3)) X :=
     (hasFDerivAt_id X).prodMk (hasFDerivAt_const w X)
-  show fderiv ℝ (G ∘ fun Y => (Y, w)) X e = _
+  show fderiv ℝ (G ∘ fun Y ↦ (Y, w)) X e = _
   rw [((hG (X, w)).hasFDerivAt.comp X hin).fderiv]
   rfl
 
 /-- **Leibniz rule in `X`** for `Γ̂`. -/
 theorem pdX_gHat {A B : PhaseFn} (hAs : Sm A) (hBs : Sm B) (hA : SF A) (hB : SF B)
     (j : Fin 3) : pdX j (gHat Q A B) = gHat Q (pdX j A) B + gHat Q A (pdX j B) := by
-  set fA : Vel 3 → Vel 3 → ℝ := fun X w => √(mu w) * A X w
-  set fB : Vel 3 → Vel 3 → ℝ := fun X w => √(mu w) * B X w
-  set H : Vel 3 × Vel 3 → ℝ := fun x => Q.Q (fA x.1) (fB x.1) x.2 with hH
+  set fA : Vel 3 → Vel 3 → ℝ := fun X w ↦ √(mu w) * A X w
+  set fB : Vel 3 → Vel 3 → ℝ := fun X w ↦ √(mu w) * B X w
+  set H : Vel 3 × Vel 3 → ℝ := fun x ↦ Q.Q (fA x.1) (fB x.1) x.2 with hH
   have hHd : Differentiable ℝ H :=
     (Q.contDiff_collision hA hB).differentiable (by simp)
   have hdf : ∀ (C : PhaseFn), Sm C → SF C → ∀ X,
-      dfam (fun X w => √(mu w) * C X w) (EuclideanSpace.single j 1, 0) X =
-        fun u => √(mu u) * pdX j C X u := by
+      dfam (fun X w ↦ √(mu w) * C X w) (EuclideanSpace.single j 1, 0) X =
+        fun u ↦ √(mu u) * pdX j C X u := by
     intro C hCs hC X
     funext u
-    have hd : Differentiable ℝ (jointFn fun X w => √(mu w) * C X w) :=
+    have hd : Differentiable ℝ (jointFn fun X w ↦ √(mu w) * C X w) :=
       hC.1.differentiable (by simp)
     simp only [dfam]
     rw [← fderiv_slice_eq hd X u]
-    have hCd : DifferentiableAt ℝ (fun Y => C Y u) X :=
+    have hCd : DifferentiableAt ℝ (fun Y ↦ C Y u) X :=
       ((hCs.differentiable (by simp)).comp
         (differentiable_id.prodMk (differentiable_const u))) X
-    show fderiv ℝ (fun Y => √(mu u) * C Y u) X _ = _
+    show fderiv ℝ (fun Y ↦ √(mu u) * C Y u) X _ = _
     rw [fderiv_const_mul hCd, smul_apply, smul_eq_mul]
     rfl
   funext X w
   simp only [Pi.add_apply]
-  show fderiv ℝ (fun Y => (√(mu w))⁻¹ * H (Y, w)) X (EuclideanSpace.single j 1) = _
-  have hd' : DifferentiableAt ℝ (fun Y => H (Y, w)) X :=
+  show fderiv ℝ (fun Y ↦ (√(mu w))⁻¹ * H (Y, w)) X (EuclideanSpace.single j 1) = _
+  have hd' : DifferentiableAt ℝ (fun Y ↦ H (Y, w)) X :=
     (hHd.comp (differentiable_id.prodMk (differentiable_const w))) X
   rw [fderiv_const_mul hd', smul_apply, smul_eq_mul, fderiv_slice_eq hHd X w,
     Q.fderiv_collision_param hA hB (X, w), hdf A hAs hA X, hdf B hBs hB X]
@@ -131,11 +131,11 @@ theorem pdX_gHat {A B : PhaseFn} (hAs : Sm A) (hBs : Sm B) (hA : SF A) (hB : SF 
 /-! ### Derivatives in `X` as sums of `Γ̂` terms -/
 
 /-- `Σ_{p ∈ L} Γ̂(p.1, p.2)`. -/
-def pairSum (L : List (PhaseFn × PhaseFn)) : PhaseFn := (L.map fun p => gHat Q p.1 p.2).sum
+def pairSum (L : List (PhaseFn × PhaseFn)) : PhaseFn := (L.map fun p ↦ gHat Q p.1 p.2).sum
 
 /-- The pairs of `∂_{Xⱼ} Σ Γ̂`. -/
 def stepL (j : Fin 3) (L : List (PhaseFn × PhaseFn)) : List (PhaseFn × PhaseFn) :=
-  L.flatMap fun p => [(pdX j p.1, p.2), (p.1, pdX j p.2)]
+  L.flatMap fun p ↦ [(pdX j p.1, p.2), (p.1, pdX j p.2)]
 
 theorem dd_pairSum (j : Fin 3) (L : List (PhaseFn × PhaseFn))
     (hL : ∀ p ∈ L, Sm p.1 ∧ Sm p.2 ∧ SF p.1 ∧ SF p.2) :
@@ -143,15 +143,15 @@ theorem dd_pairSum (j : Fin 3) (L : List (PhaseFn × PhaseFn))
   induction L with
   | nil =>
     funext X V
-    show fderiv ℝ (fun _ : Vel 3 × Vel 3 => (0 : ℝ)) (X, V) (eX j) = 0
+    show fderiv ℝ (fun _ : Vel 3 × Vel 3 ↦ (0 : ℝ)) (X, V) (eX j) = 0
     simp
   | cons p L ih =>
     obtain ⟨h1, h2, h3, h4⟩ := hL p (List.mem_cons_self ..)
-    have hL' : ∀ q ∈ L, Sm q.1 ∧ Sm q.2 ∧ SF q.1 ∧ SF q.2 := fun q hq =>
+    have hL' : ∀ q ∈ L, Sm q.1 ∧ Sm q.2 ∧ SF q.1 ∧ SF q.2 := fun q hq ↦
       hL q (List.mem_cons_of_mem _ hq)
     have hsm : Sm (pairSum Q L) := by
       unfold pairSum
-      refine Sm.list_sum fun g hg => ?_
+      refine Sm.list_sum fun g hg ↦ ?_
       obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hg
       obtain ⟨-, -, h3', h4'⟩ := hL' q hq
       exact sm_gHat Q h3' h4'
@@ -176,12 +176,12 @@ theorem ddL_gHat {C₁ C₂ : ℝ → PhaseFn → Prop} (h₁ : IsCls C₁) (h�
       a' + b' = a + b + 2 * l.length) ∧ ddL (l.map eX) (gHat Q A B) = pairSum Q L := by
   induction l with
   | nil =>
-    refine ⟨[(A, B)], fun p hp => ?_, by simp [pairSum, ddL]⟩
+    refine ⟨[(A, B)], fun p hp ↦ ?_, by simp [pairSum, ddL]⟩
     rw [List.mem_singleton] at hp
     exact ⟨a, b, hp ▸ hA, hp ▸ hB, by simp⟩
   | cons j l ih =>
     obtain ⟨L, hL, he⟩ := ih
-    refine ⟨stepL j L, fun p hp => ?_, ?_⟩
+    refine ⟨stepL j L, fun p hp ↦ ?_, ?_⟩
     · obtain ⟨q, hq, hpq⟩ := List.mem_flatMap.1 hp
       obtain ⟨a', b', ha', hb', hab⟩ := hL q hq
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hpq
@@ -205,11 +205,11 @@ theorem gamma_term (k n : ℕ) : ∃ (s : Finset (ℕ × ℕ)) (C : ℝ), 0 ≤ 
       C * sp s f * sp s g := by
   obtain ⟨s₀, C₀, hC₀, h₀⟩ := Q.gamma_continuous 0 n
   obtain ⟨s₁, C₁, hC₁, h₁⟩ := Q.gamma_continuous k n
-  refine ⟨s₀ ∪ s₁, 2 ^ k * (C₀ + C₁), by positivity, fun f g w => ?_⟩
+  refine ⟨s₀ ∪ s₁, 2 ^ k * (C₀ + C₁), by positivity, fun f g w ↦ ?_⟩
   have m₀ : ∀ φ, (s₀.sup (schwartzSeminormFamily ℝ (Vel 3) ℝ)) φ ≤ sp (s₀ ∪ s₁) φ :=
-    fun φ => Seminorm.le_def.1 (Finset.sup_mono Finset.subset_union_left) φ
+    fun φ ↦ Seminorm.le_def.1 (Finset.sup_mono Finset.subset_union_left) φ
   have m₁ : ∀ φ, (s₁.sup (schwartzSeminormFamily ℝ (Vel 3) ℝ)) φ ≤ sp (s₀ ∪ s₁) φ :=
-    fun φ => Seminorm.le_def.1 (Finset.sup_mono Finset.subset_union_right) φ
+    fun φ ↦ Seminorm.le_def.1 (Finset.sup_mono Finset.subset_union_right) φ
   have a₀ := h₀ f g w
   have a₁ := h₁ f g w
   rw [pow_zero, one_mul] at a₀
@@ -219,7 +219,7 @@ theorem gamma_term (k n : ℕ) : ∃ (s : Finset (ℕ × ℕ)) (C : ℝ), 0 ≤ 
     calc bracket w ^ k ≤ (1 + ‖w‖) ^ k := pow_le_pow_left₀ (bracket_pos w).le h1 k
       _ ≤ 2 ^ k * (1 ^ k + ‖w‖ ^ k) := add_pow_le_two_pow zero_le_one (norm_nonneg w) k
       _ = _ := by rw [one_pow]
-  have hp : ∀ φ, 0 ≤ sp (s₀ ∪ s₁) φ := fun φ => apply_nonneg _ _
+  have hp : ∀ φ, 0 ≤ sp (s₀ ∪ s₁) φ := fun φ ↦ apply_nonneg _ _
   have hf0 : 0 ≤ (s₀.sup (schwartzSeminormFamily ℝ (Vel 3) ℝ)) f := apply_nonneg _ _
   have hg0 : 0 ≤ (s₀.sup (schwartzSeminormFamily ℝ (Vel 3) ℝ)) g := apply_nonneg _ _
   have hf1 : 0 ≤ (s₁.sup (schwartzSeminormFamily ℝ (Vel 3) ℝ)) f := apply_nonneg _ _
@@ -248,23 +248,23 @@ local instance (priority := high) idxBEqG : BEq PhaseEmbedding.Idx := instBEqOfD
 /-- Velocity coordinate derivatives of a slice are `∂^β_V` of the phase function. -/
 theorem iteratedFDeriv_slice_basis {A : PhaseFn} (hA : Sm A) (X : Vel 3) {n : ℕ}
     (r : Fin n → Fin 3) (w : Vel 3) :
-    iteratedFDeriv ℝ n (A X) w (fun k => EuclideanSpace.single (r k) 1) =
+    iteratedFDeriv ℝ n (A X) w (fun k ↦ EuclideanSpace.single (r k) 1) =
       pdXV 0 (cnt (List.ofFn r)) A X w := by
-  show iteratedFDeriv ℝ n (fun u => jointFn A (X, u)) w _ = _
+  show iteratedFDeriv ℝ n (fun u ↦ jointFn A (X, u)) w _ = _
   rw [iteratedFDeriv_slice_apply (G := jointFn A) hA]
   have he : ∀ i : Fin 3, ContinuousLinearMap.inr ℝ (Vel 3) (Vel 3)
-      (EuclideanSpace.single i (1 : ℝ)) = PhaseEmbedding.ed (.inr i) := fun i => by
+      (EuclideanSpace.single i (1 : ℝ)) = PhaseEmbedding.ed (.inr i) := fun i ↦ by
     rw [PhaseEmbedding.ed_inr]; rfl
   simp_rw [he]
   rw [iteratedFDeriv_jointFn_ed_eq_pdXV hA]
-  have hl : (List.ofFn fun k => (Sum.inr (r k) : PhaseEmbedding.Idx)) =
+  have hl : (List.ofFn fun k ↦ (Sum.inr (r k) : PhaseEmbedding.Idx)) =
       (List.ofFn r).map Sum.inr := by
     rw [List.map_ofFn]; rfl
   rw [hl]
-  have h0 : (fun i => ((List.ofFn r).map Sum.inr).count (Sum.inl i : PhaseEmbedding.Idx)) = 0 := by
+  have h0 : (fun i ↦ ((List.ofFn r).map Sum.inr).count (Sum.inl i : PhaseEmbedding.Idx)) = 0 := by
     funext i
     exact List.count_eq_zero.2 (by simp)
-  have h1 : (fun i => ((List.ofFn r).map Sum.inr).count (Sum.inr i : PhaseEmbedding.Idx)) =
+  have h1 : (fun i ↦ ((List.ofFn r).map Sum.inr).count (Sum.inr i : PhaseEmbedding.Idx)) =
       cnt (List.ofFn r) := by
     funext i
     exact List.count_map_of_injective _ _ Sum.inr_injective _
@@ -276,32 +276,32 @@ theorem seminorm_slice_le {A : PhaseFn} (hA : Sm A) (X : Vel 3) (φ : 𝓢(Vel 3
     (hφ : ⇑φ = A X) (k n : ℕ) (M : (Fin n → Fin 3) → ℝ) (hM0 : ∀ r, 0 ≤ M r)
     (hM : ∀ r w, bracket w ^ k * |pdXV 0 (cnt (List.ofFn r)) A X w| ≤ M r) :
     SchwartzMap.seminorm ℝ k n φ ≤ ∑ r, M r := by
-  refine SchwartzMap.seminorm_le_bound ℝ k n φ (Finset.sum_nonneg fun r _ => hM0 r) fun w => ?_
+  refine SchwartzMap.seminorm_le_bound ℝ k n φ (Finset.sum_nonneg fun r _ ↦ hM0 r) fun w ↦ ?_
   rw [hφ]
   calc ‖w‖ ^ k * ‖iteratedFDeriv ℝ n (A X) w‖
       ≤ bracket w ^ k * ∑ r : Fin n → Fin 3,
-          ‖iteratedFDeriv ℝ n (A X) w fun k => EuclideanSpace.single (r k) 1‖ := by
+          ‖iteratedFDeriv ℝ n (A X) w fun k ↦ EuclideanSpace.single (r k) 1‖ := by
         exact mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) (norm_le_bracket w) k)
           (ContinuousMultilinearMap.norm_le_sum_norm_apply_single _) (norm_nonneg _)
           (bracket_pow_nonneg _ _)
     _ = ∑ r, bracket w ^ k * |pdXV 0 (cnt (List.ofFn r)) A X w| := by
         rw [Finset.mul_sum]; simp_rw [Real.norm_eq_abs, iteratedFDeriv_slice_basis hA X]
-    _ ≤ ∑ r, M r := Finset.sum_le_sum fun r _ => hM r w
+    _ ≤ ∑ r, M r := Finset.sum_le_sum fun r _ ↦ hM r w
 
 theorem sp_le_sum (s : Finset (ℕ × ℕ)) (φ : 𝓢(Vel 3, ℝ)) :
     sp s φ ≤ ∑ i ∈ s, SchwartzMap.seminorm ℝ i.1 i.2 φ :=
-  Seminorm.finset_sup_apply_le (Finset.sum_nonneg fun _ _ => apply_nonneg _ _) fun _ hi =>
-    Finset.single_le_sum (f := fun i : ℕ × ℕ => SchwartzMap.seminorm ℝ i.1 i.2 φ)
-      (fun _ _ => apply_nonneg _ _) hi
+  Seminorm.finset_sup_apply_le (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _) fun _ hi ↦
+    Finset.single_le_sum (f := fun i : ℕ × ℕ ↦ SchwartzMap.seminorm ℝ i.1 i.2 φ)
+      (fun _ _ ↦ apply_nonneg _ _) hi
 
 /-! ### The classes `SupReg`, `IsPhaseRegular` -/
 
 theorem SupReg.isSchwartzFamily {a : ℝ} {A : PhaseFn} (hA : SupReg a A) :
     IsSchwartzFamily A := by
-  refine isSchwartzFamily_of_pdXV hA.1 fun α β m X₀ => ?_
+  refine isSchwartzFamily_of_pdXV hA.1 fun α β m X₀ ↦ ?_
   obtain ⟨C, hC⟩ := hA.2 α β (2 * m)
   obtain ⟨c, hc, hcY⟩ := exists_le_bracket_rpow (E := Vel 3) (a + 2 * α.abs) (‖X₀‖ + 1)
-  refine ⟨√(C / c), eventually_of_mem (Metric.ball_mem_nhds X₀ one_pos) fun X hX V => ?_⟩
+  refine ⟨√(C / c), eventually_of_mem (Metric.ball_mem_nhds X₀ one_pos) fun X hX V ↦ ?_⟩
   have hXb : ‖X‖ ≤ ‖X₀‖ + 1 := by
     have := norm_sub_norm_le X X₀; rw [← dist_eq_norm] at this
     have := Metric.mem_ball.1 hX; linarith
@@ -334,9 +334,9 @@ theorem supReg_pdX {a : ℝ} {A : PhaseFn} (hA : SupReg a A) (j : Fin 3) :
     SupReg (a + 2) (pdX j A) := by
   have hS := hA.1
   rw [← pdXV_single]
-  refine ⟨by rw [pdXV_eq hS]; exact hS.ddLs _, fun α β m => ?_⟩
+  refine ⟨by rw [pdXV_eq hS]; exact hS.ddLs _, fun α β m ↦ ?_⟩
   obtain ⟨C, hC⟩ := hA.2 (Pi.single j 1 + α) (0 + β) m
-  refine ⟨C, fun X V => ?_⟩
+  refine ⟨C, fun X V ↦ ?_⟩
   have := hC X V
   rw [miabs_add, abs_single, zero_add] at this
   rw [Background.FMAux.pdXV_pdXV hS, zero_add]
@@ -365,10 +365,10 @@ theorem isCls_regular : IsCls IsPhaseRegular where
 /-- **Sup factor**: `p_s(A(X, ·)) ≤ K ⟨X⟩^{−a/2}` for `A ∈ SupReg a`. -/
 theorem sp_supReg {a : ℝ} {A : PhaseFn} (hA : SupReg a A) (s : Finset (ℕ × ℕ)) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ X (φ : 𝓢(Vel 3, ℝ)), ⇑φ = A X → sp s φ ≤ K * bracket X ^ (-a / 2) := by
-  choose C hC using fun (β : MI) (k : ℕ) => hA.2 0 β (2 * k)
+  choose C hC using fun (β : MI) (k : ℕ) ↦ hA.2 0 β (2 * k)
   set K : ℝ := ∑ i ∈ s, ∑ r : Fin i.2 → Fin 3, √(C (cnt (List.ofFn r)) i.1)
-  refine ⟨K, Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => Real.sqrt_nonneg _,
-    fun X φ hφ => ?_⟩
+  refine ⟨K, Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ Real.sqrt_nonneg _,
+    fun X φ hφ ↦ ?_⟩
   have hJ := bracket_pos X
   have ht : 0 < bracket X ^ (a / 2) := Real.rpow_pos_of_pos hJ _
   have hinv : bracket X ^ (-a / 2) = (bracket X ^ (a / 2))⁻¹ := by
@@ -390,10 +390,10 @@ theorem sp_supReg {a : ℝ} {A : PhaseFn} (hA : SupReg a A) (s : Finset (ℕ × 
   rw [show K * bracket X ^ (-a / 2) = ∑ i ∈ s, ∑ r : Fin i.2 → Fin 3,
       √(C (cnt (List.ofFn r)) i.1) * bracket X ^ (-a / 2) by
     simp only [K, Finset.sum_mul]]
-  refine Finset.sum_le_sum fun i _ => ?_
+  refine Finset.sum_le_sum fun i _ ↦ ?_
   exact seminorm_slice_le hA.1 X φ hφ i.1 i.2 _
-    (fun r => mul_nonneg (Real.sqrt_nonneg _) (Real.rpow_nonneg hJ.le _))
-    fun r w => hpt i.1 _ w
+    (fun r ↦ mul_nonneg (Real.sqrt_nonneg _) (Real.rpow_nonneg hJ.le _))
+    fun r w ↦ hpt i.1 _ w
 
 /-- `G_{k,β}(X) = Σ_T ∫ ⟨w⟩^{2k} (∂^{β+1_T}_V B)²(X, w) dw`. -/
 def sobG (B : PhaseFn) (k : ℕ) (β : MI) (X : Vel 3) : ℝ≥0∞ :=
@@ -401,8 +401,8 @@ def sobG (B : PhaseFn) (k : ℕ) (β : MI) (X : Vel 3) : ℝ≥0∞ :=
     pdXV 0 (β + cnt T.toList) B X w ^ 2)
 
 theorem measurable_sobG {B : PhaseFn} (hB : Sm B) (k : ℕ) (β : MI) : Measurable (sobG B k β) := by
-  refine Finset.measurable_sum _ fun T _ => ?_
-  have hc : Continuous fun q : Vel 3 × Vel 3 => bracket q.2 ^ (2 * k) *
+  refine Finset.measurable_sum _ fun T _ ↦ ?_
+  have hc : Continuous fun q : Vel 3 × Vel 3 ↦ bracket q.2 ^ (2 * k) *
       pdXV 0 (β + cnt T.toList) B q.1 q.2 ^ 2 := by
     have h2 : Sm (pdXV 0 (β + cnt T.toList) B) := by rw [pdXV_eq hB]; exact hB.ddLs _
     exact ((continuous_bracket.comp continuous_snd).pow _).mul (h2.continuous.pow 2)
@@ -411,26 +411,26 @@ theorem measurable_sobG {B : PhaseFn} (hB : Sm B) (k : ℕ) (β : MI) : Measurab
 theorem lintegral_sobG_lt_top {b : ℝ} {B : PhaseFn} (hB : IsPhaseRegular b B) (k : ℕ) (β : MI) :
     ∫⁻ X, ENNReal.ofReal (bracket X ^ b) * sobG B k β X < ⊤ := by
   have hBS : Sm B := hB.1
-  have hmT : ∀ T : Finset (Fin 3), Measurable fun X => ENNReal.ofReal (bracket X ^ b) *
+  have hmT : ∀ T : Finset (Fin 3), Measurable fun X ↦ ENNReal.ofReal (bracket X ^ b) *
       ∫⁻ w, ENNReal.ofReal (bracket w ^ (2 * k) * pdXV 0 (β + cnt T.toList) B X w ^ 2) := by
     intro T
-    have hc : Continuous fun q : Vel 3 × Vel 3 => bracket q.2 ^ (2 * k) *
+    have hc : Continuous fun q : Vel 3 × Vel 3 ↦ bracket q.2 ^ (2 * k) *
         pdXV 0 (β + cnt T.toList) B q.1 q.2 ^ 2 := by
       have h2 : Sm (pdXV 0 (β + cnt T.toList) B) := by rw [pdXV_eq hBS]; exact hBS.ddLs _
       exact ((continuous_bracket.comp continuous_snd).pow _).mul (h2.continuous.pow 2)
-    exact ((continuous_bracket.rpow_const fun _ => Or.inl
+    exact ((continuous_bracket.rpow_const fun _ ↦ Or.inl
       (bracket_pos _).ne').measurable.ennreal_ofReal).mul
       (hc.measurable.ennreal_ofReal).lintegral_prod_right'
   simp only [sobG, Finset.mul_sum]
-  rw [lintegral_finsetSum _ fun T _ => hmT T]
-  refine ENNReal.sum_lt_top.2 fun T _ => ?_
+  rw [lintegral_finsetSum _ fun T _ ↦ hmT T]
+  refine ENNReal.sum_lt_top.2 fun T _ ↦ ?_
   have h := hB.2 0 (β + cnt T.toList) (2 * k)
   rw [Background.FMAux.miabs_zero] at h
   simp only [CharP.cast_eq_zero, mul_zero, add_zero] at h
   refine lt_of_le_of_lt (le_of_eq ?_) h
-  refine lintegral_congr fun X => ?_
+  refine lintegral_congr fun X ↦ ?_
   rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  refine lintegral_congr fun w => ?_
+  refine lintegral_congr fun w ↦ ?_
   rw [← ENNReal.ofReal_mul (Real.rpow_nonneg (bracket_pos X).le _)]
   congr 1; ring
 
@@ -442,26 +442,26 @@ theorem sp_regular {b : ℝ} {B : PhaseFn} (hB : IsPhaseRegular b B) (s : Finset
     ∃ F : Vel 3 → ℝ≥0∞, Measurable F ∧ ∫⁻ X, ENNReal.ofReal (bracket X ^ b) * F X < ⊤ ∧
       ∀ X (φ : 𝓢(Vel 3, ℝ)), ⇑φ = B X → ENNReal.ofReal (sp s φ ^ 2) ≤ F X := by
   have hBS : Sm B := hB.1
-  set S : Finset ((i : ℕ × ℕ) × (Fin i.2 → Fin 3)) := s.sigma fun _ => Finset.univ
-  set c : ((i : ℕ × ℕ) × (Fin i.2 → Fin 3)) → ℝ := fun j => 8 * 16 ^ j.1.1
-  set F : Vel 3 → ℝ≥0∞ := fun X => ENNReal.ofReal S.card *
+  set S : Finset ((i : ℕ × ℕ) × (Fin i.2 → Fin 3)) := s.sigma fun _ ↦ Finset.univ
+  set c : ((i : ℕ × ℕ) × (Fin i.2 → Fin 3)) → ℝ := fun j ↦ 8 * 16 ^ j.1.1
+  set F : Vel 3 → ℝ≥0∞ := fun X ↦ ENNReal.ofReal S.card *
     ∑ j ∈ S, ENNReal.ofReal (c j) * sobG B j.1.1 (cnt (List.ofFn j.2)) X with hF
-  have hFm : Measurable F := measurable_const.mul (Finset.measurable_sum _ fun j _ =>
+  have hFm : Measurable F := measurable_const.mul (Finset.measurable_sum _ fun j _ ↦
     measurable_const.mul (measurable_sobG hBS _ _))
-  refine ⟨F, hFm, ?_, fun X φ hφ => ?_⟩
+  refine ⟨F, hFm, ?_, fun X φ hφ ↦ ?_⟩
   · -- integrability
-    have hm : ∀ j ∈ S, Measurable fun X => ENNReal.ofReal S.card * ENNReal.ofReal (c j) *
-        (ENNReal.ofReal (bracket X ^ b) * sobG B j.1.1 (cnt (List.ofFn j.2)) X) := fun j _ =>
-      measurable_const.mul (((continuous_bracket.rpow_const fun _ => Or.inl
+    have hm : ∀ j ∈ S, Measurable fun X ↦ ENNReal.ofReal S.card * ENNReal.ofReal (c j) *
+        (ENNReal.ofReal (bracket X ^ b) * sobG B j.1.1 (cnt (List.ofFn j.2)) X) := fun j _ ↦
+      measurable_const.mul (((continuous_bracket.rpow_const fun _ ↦ Or.inl
         (bracket_pos _).ne').measurable.ennreal_ofReal).mul (measurable_sobG hBS _ _))
     have e : ∀ X : Vel 3, ENNReal.ofReal (bracket X ^ b) * F X = ∑ j ∈ S, ENNReal.ofReal S.card *
         ENNReal.ofReal (c j) * (ENNReal.ofReal (bracket X ^ b) *
-          sobG B j.1.1 (cnt (List.ofFn j.2)) X) := fun X => by
+          sobG B j.1.1 (cnt (List.ofFn j.2)) X) := fun X ↦ by
       simp only [hF, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun j _ => by ring
+      refine Finset.sum_congr rfl fun j _ ↦ by ring
     simp_rw [e]
     rw [lintegral_finsetSum _ hm]
-    refine ENNReal.sum_lt_top.2 fun j _ => ?_
+    refine ENNReal.sum_lt_top.2 fun j _ ↦ ?_
     rw [lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top)]
     exact ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top)
       (lintegral_sobG_lt_top hB _ _)
@@ -477,7 +477,7 @@ theorem sp_regular {b : ℝ} {B : PhaseFn} (hB : IsPhaseRegular b B) (s : Finset
         exact ENNReal.mul_top (ENNReal.ofReal_pos.2 (by positivity)).ne'
       rw [hF]; exact le_top
     push Not at hinf
-    set M : ((i : ℕ × ℕ) × (Fin i.2 → Fin 3)) → ℝ := fun j =>
+    set M : ((i : ℕ × ℕ) × (Fin i.2 → Fin 3)) → ℝ := fun j ↦
       √(c j * (sobG B j.1.1 (cnt (List.ofFn j.2)) X).toReal)
     have hM : ∀ j ∈ S, ∀ w, bracket w ^ j.1.1 * |pdXV 0 (cnt (List.ofFn j.2)) B X w| ≤ M j := by
       intro j hj w
@@ -487,10 +487,10 @@ theorem sp_regular {b : ℝ} {B : PhaseFn} (hB : IsPhaseRegular b B) (s : Finset
       have h1 := velSob_sq hsl j.1.1 w
       have e : ∑ T : Finset (Fin 3), ∫⁻ W, ENNReal.ofReal (bracket W ^ (2 * j.1.1) *
           iteratedFDeriv ℝ T.card (pdXV 0 (cnt (List.ofFn j.2)) B X) W
-            (fun i => EuclideanSpace.single (T.equivFin.symm i : Fin 3) (1 : ℝ)) ^ 2) =
+            (fun i ↦ EuclideanSpace.single (T.equivFin.symm i : Fin 3) (1 : ℝ)) ^ 2) =
             sobG B j.1.1 (cnt (List.ofFn j.2)) X := by
         simp only [sobG]
-        refine Finset.sum_congr rfl fun T _ => ?_
+        refine Finset.sum_congr rfl fun T _ ↦ ?_
         simp_rw [iteratedFDeriv_pdXV_single hBS T 0 (cnt (List.ofFn j.2)) X]
       rw [e, ← ENNReal.ofReal_toReal (hinf j hj), ← ENNReal.ofReal_mul (by positivity)] at h1
       have h2 := (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h1
@@ -500,21 +500,21 @@ theorem sp_regular {b : ℝ} {B : PhaseFn} (hB : IsPhaseRegular b B) (s : Finset
     have hsp : sp s φ ≤ ∑ j ∈ S, M j := by
       refine (sp_le_sum s φ).trans ?_
       rw [Finset.sum_sigma]
-      refine Finset.sum_le_sum fun i hi => ?_
-      exact seminorm_slice_le hBS X φ hφ i.1 i.2 (fun r => M ⟨i, r⟩)
-        (fun r => Real.sqrt_nonneg _)
-        fun r w => hM ⟨i, r⟩ (Finset.mem_sigma.2 ⟨hi, Finset.mem_univ _⟩) w
+      refine Finset.sum_le_sum fun i hi ↦ ?_
+      exact seminorm_slice_le hBS X φ hφ i.1 i.2 (fun r ↦ M ⟨i, r⟩)
+        (fun r ↦ Real.sqrt_nonneg _)
+        fun r w ↦ hM ⟨i, r⟩ (Finset.mem_sigma.2 ⟨hi, Finset.mem_univ _⟩) w
     have hsp0 : 0 ≤ sp s φ := apply_nonneg _ _
     have h2 : sp s φ ^ 2 ≤ S.card * ∑ j ∈ S, M j ^ 2 :=
       (pow_le_pow_left₀ hsp0 hsp 2).trans (sq_sum_le_card S M)
     have h3 : ∀ j ∈ S, M j ^ 2 = c j * (sobG B j.1.1 (cnt (List.ofFn j.2)) X).toReal :=
-      fun j _ => Real.sq_sqrt (by positivity)
+      fun j _ ↦ Real.sq_sqrt (by positivity)
     rw [Finset.sum_congr rfl h3] at h2
     refine (ENNReal.ofReal_le_ofReal h2).trans (le_of_eq ?_)
     rw [hF, ENNReal.ofReal_mul (Nat.cast_nonneg _), ENNReal.ofReal_sum_of_nonneg
-      fun j _ => by positivity]
+      fun j _ ↦ by positivity]
     congr 1
-    refine Finset.sum_congr rfl fun j hj => ?_
+    refine Finset.sum_congr rfl fun j hj ↦ ?_
     rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_toReal (hinf j hj)]
 
 /-! ### The weighted bound for one `Γ̂` term -/
@@ -610,13 +610,13 @@ theorem gHat_term_fin {a b : ℝ} {A B : PhaseFn} (hA : SupReg a A) (hB : IsPhas
   calc ∫⁻ X, ∫⁻ w, ENNReal.ofReal (bracket X ^ (a + b) * bracket w ^ m * ‖iteratedFDeriv ℝ n
         (if rev then Q.refGamma (B X) (A X) else Q.refGamma (A X) (B X)) w‖ ^ 2)
       ≤ ∫⁻ X, ENNReal.ofReal (C ^ 2 * K ^ 2) * (ENNReal.ofReal (bracket X ^ b) * F X) * c4 := by
-        refine lintegral_mono fun X => ?_
-        refine (lintegral_mono fun w => hpt X w).trans (le_of_eq ?_)
+        refine lintegral_mono fun X ↦ ?_
+        refine (lintegral_mono fun w ↦ hpt X w).trans (le_of_eq ?_)
         rw [lintegral_const_mul _ (by fun_prop)]
     _ = ENNReal.ofReal (C ^ 2 * K ^ 2) * c4 * ∫⁻ X, ENNReal.ofReal (bracket X ^ b) * F X := by
         rw [← lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
           lintegral_bracket_inv_four.ne)]
-        refine lintegral_congr fun X => by ring
+        refine lintegral_congr fun X ↦ by ring
     _ < ⊤ := ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
         lintegral_bracket_inv_four) hFfin
 
@@ -624,7 +624,7 @@ theorem gHat_term_fin {a b : ℝ} {A B : PhaseFn} (hA : SupReg a A) (hB : IsPhas
 
 theorem iteratedFDeriv_slice_eq_ddL (X : Vel 3) {n : ℕ} (r : Fin n → Fin 3) {f : PhaseFn}
     (hf : Sm f) (w : Vel 3) :
-    iteratedFDeriv ℝ n (f X) w (fun k => EuclideanSpace.single (r k) (1 : ℝ)) =
+    iteratedFDeriv ℝ n (f X) w (fun k ↦ EuclideanSpace.single (r k) (1 : ℝ)) =
       ddL ((List.ofFn r).map eV) f X w := by
   have h0 : pdXV (0 : MI) 0 f = f := by simp [pdXV]
   rw [iteratedFDeriv_slice_basis hf X r w]
@@ -636,16 +636,16 @@ theorem abs_ddL_eV_le {f : PhaseFn} (hf : Sm f) (t : List (Fin 3)) (X w : Vel 3)
   conv_lhs => rw [← List.ofFn_get t]
   rw [← iteratedFDeriv_slice_eq_ddL X _ hf, ← Real.norm_eq_abs]
   refine ((iteratedFDeriv ℝ _ (f X) w).le_opNorm _).trans ?_
-  refine mul_le_of_le_one_right (norm_nonneg _) (Finset.prod_le_one₀ (fun _ _ => norm_nonneg _)
-    fun k _ => ?_)
+  refine mul_le_of_le_one_right (norm_nonneg _) (Finset.prod_le_one₀ (fun _ _ ↦ norm_nonneg _)
+    fun k _ ↦ ?_)
   rw [PiLp.norm_single, norm_one]
 
 theorem ddL_list_sum {L : List PhaseFn} (hL : ∀ g ∈ L, Sm g) (l : List (Vel 3 × Vel 3)) :
     ddL l L.sum = (L.map (ddL l)).sum := by
   induction l with
-  | nil => show L.sum = (L.map fun g => g).sum; simp
+  | nil => show L.sum = (L.map fun g ↦ g).sum; simp
   | cons u l ih =>
-    rw [ddL_cons, ih, dd_list_sum (fun g hg => by
+    rw [ddL_cons, ih, dd_list_sum (fun g hg ↦ by
       obtain ⟨g', hg', rfl⟩ := List.mem_map.1 hg; exact (hL g' hg').ddLs l), List.map_map]
     rfl
 
@@ -663,38 +663,38 @@ theorem isPhaseRegular_gHat_of {C₁ C₂ : ℝ → PhaseFn → Prop} (h₁ : Is
     IsPhaseRegular η (gHat Q A B) := by
   classical
   have hG : Sm (gHat Q A B) := sm_gHat Q (h₁.sf hA) (h₂.sf hB)
-  refine ⟨hG, fun α β m => ?_⟩
+  refine ⟨hG, fun α β m ↦ ?_⟩
   obtain ⟨L, hL, he⟩ := ddL_gHat Q h₁ h₂ hA hB (lX α)
   set N := L.length
   set P : Fin N → PhaseFn × PhaseFn := L.get
   have hP : ∀ i, ∃ a' b', C₁ a' (P i).1 ∧ C₂ b' (P i).2 ∧
-      a' + b' = a + b + 2 * (lX α).length := fun i => hL _ (List.get_mem _ _)
+      a' + b' = a + b + 2 * (lX α).length := fun i ↦ hL _ (List.get_mem _ _)
   choose ap bp hap hbp habp using hP
-  have hLs : ∀ g ∈ L.map (fun p => gHat Q p.1 p.2), Sm g := by
+  have hLs : ∀ g ∈ L.map (fun p ↦ gHat Q p.1 p.2), Sm g := by
     intro g hg
     obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hg
     obtain ⟨a', b', ha', hb', -⟩ := hL p hp
     exact sm_gHat Q (h₁.sf ha') (h₂.sf hb')
-  have hPs : ∀ i, Sm (gHat Q (P i).1 (P i).2) := fun i =>
+  have hPs : ∀ i, Sm (gHat Q (P i).1 (P i).2) := fun i ↦
     sm_gHat Q (h₁.sf (hap i)) (h₂.sf (hbp i))
   set Vs := (lX β).map (eV : Fin 3 → Vel 3 × Vel 3)
-  set x : Fin N → Vel 3 → Vel 3 → ℝ := fun i => ddL Vs (gHat Q (P i).1 (P i).2)
+  set x : Fin N → Vel 3 → Vel 3 → ℝ := fun i ↦ ddL Vs (gHat Q (P i).1 (P i).2)
   have hpd : ∀ X w, pdXV α β (gHat Q A B) X w = ∑ i, x i X w := by
     intro X w
     rw [pdXV_eq hG, lst_eq, ddL_perm hG List.perm_append_comm, ddL_append, he, pairSum,
       ddL_list_sum hLs, List.map_map, list_sum_eq_fin, Finset.sum_apply, Finset.sum_apply]
     rfl
   have hlen : (lX α).length = α.abs := length_lX α
-  obtain ⟨f, hf⟩ : ∃ f : Fin N → Vel 3 → Vel 3 → ℝ≥0∞, f = fun i X w =>
+  obtain ⟨f, hf⟩ : ∃ f : Fin N → Vel 3 → Vel 3 → ℝ≥0∞, f = fun i X w ↦
       ENNReal.ofReal (N * (bracket X ^ (ap i + bp i) * bracket w ^ m * x i X w ^ 2)) := ⟨_, rfl⟩
-  have hxS : ∀ i, Sm (x i) := fun i => (hPs i).ddLs _
-  have hfc : ∀ i, Continuous fun q : Vel 3 × Vel 3 => N * (bracket q.1 ^ (ap i + bp i) *
-      bracket q.2 ^ m * x i q.1 q.2 ^ 2) := fun i =>
+  have hxS : ∀ i, Sm (x i) := fun i ↦ (hPs i).ddLs _
+  have hfc : ∀ i, Continuous fun q : Vel 3 × Vel 3 ↦ N * (bracket q.1 ^ (ap i + bp i) *
+      bracket q.2 ^ m * x i q.1 q.2 ^ 2) := fun i ↦
     continuous_const.mul ((((continuous_bracket.comp continuous_fst).rpow_const
-      fun _ => Or.inl (bracket_pos _).ne').mul
+      fun _ ↦ Or.inl (bracket_pos _).ne').mul
       ((continuous_bracket.comp continuous_snd).pow _)).mul
       ((hxS i).continuous.pow 2))
-  have hfm : ∀ i, Measurable fun q : Vel 3 × Vel 3 => f i q.1 q.2 := fun i => by
+  have hfm : ∀ i, Measurable fun q : Vel 3 × Vel 3 ↦ f i q.1 q.2 := fun i ↦ by
     rw [hf]; exact (hfc i).measurable.ennreal_ofReal
   have hpt : ∀ (X : Vel 3) (w : Vel 3), ENNReal.ofReal (bracket X ^ (η + 2 * α.abs) *
       bracket w ^ m *
@@ -702,10 +702,10 @@ theorem isPhaseRegular_gHat_of {C₁ C₂ : ℝ → PhaseFn → Prop} (h₁ : Is
     intro X w
     simp only [hf]
     have hJX := bracket_pos X
-    rw [hpd, ← ENNReal.ofReal_sum_of_nonneg fun i _ => mul_nonneg (Nat.cast_nonneg _)
+    rw [hpd, ← ENNReal.ofReal_sum_of_nonneg fun i _ ↦ mul_nonneg (Nat.cast_nonneg _)
       (mul_nonneg (mul_nonneg (Real.rpow_nonneg hJX.le _) (bracket_pow_nonneg _ _)) (sq_nonneg _))]
     refine ENNReal.ofReal_le_ofReal ?_
-    have h1 := sq_sum_le_card (Finset.univ : Finset (Fin N)) fun i => x i X w
+    have h1 := sq_sum_le_card (Finset.univ : Finset (Fin N)) fun i ↦ x i X w
     rw [Finset.card_univ, Fintype.card_fin] at h1
     have hw0 : 0 ≤ bracket X ^ (η + 2 * α.abs) * bracket w ^ m :=
       mul_nonneg (Real.rpow_nonneg hJX.le _) (bracket_pow_nonneg _ _)
@@ -714,9 +714,9 @@ theorem isPhaseRegular_gHat_of {C₁ C₂ : ℝ → PhaseFn → Prop} (h₁ : Is
           mul_le_mul_of_nonneg_left h1 hw0
       _ = ∑ i, N * (bracket X ^ (η + 2 * α.abs) * bracket w ^ m * x i X w ^ 2) := by
           rw [Finset.mul_sum, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun i _ => by ring
+          refine Finset.sum_congr rfl fun i _ ↦ by ring
       _ ≤ ∑ i, N * (bracket X ^ (ap i + bp i) * bracket w ^ m * x i X w ^ 2) := by
-          refine Finset.sum_le_sum fun i _ => ?_
+          refine Finset.sum_le_sum fun i _ ↦ ?_
           have hle : bracket X ^ (η + 2 * α.abs) ≤ bracket X ^ (ap i + bp i) := by
             refine Real.rpow_le_rpow_of_exponent_le (one_le_bracket X) ?_
             rw [habp i, hlen]; linarith
@@ -744,34 +744,34 @@ theorem isPhaseRegular_gHat_of {C₁ C₂ : ℝ → PhaseFn → Prop} (h₁ : Is
     calc ∫⁻ X, ∫⁻ w, f i X w ≤ ∫⁻ X, ∫⁻ w, ENNReal.ofReal N * ENNReal.ofReal
           (bracket X ^ (ap i + bp i) * bracket w ^ m *
             ‖iteratedFDeriv ℝ β.abs (Q.refGamma ((P i).1 X) ((P i).2 X)) w‖ ^ 2) :=
-          lintegral_mono fun X => lintegral_mono fun w => hle X w
+          lintegral_mono fun X ↦ lintegral_mono fun w ↦ hle X w
       _ = ENNReal.ofReal N * ∫⁻ X, ∫⁻ w, ENNReal.ofReal (bracket X ^ (ap i + bp i) * bracket w ^ m *
             ‖iteratedFDeriv ℝ β.abs (Q.refGamma ((P i).1 X) ((P i).2 X)) w‖ ^ 2) := by
           rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-          exact lintegral_congr fun X => lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+          exact lintegral_congr fun X ↦ lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
       _ < ⊤ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top hb
   calc ∫⁻ X, ∫⁻ w, ENNReal.ofReal (bracket X ^ (η + 2 * α.abs) * bracket w ^ m *
         pdXV α β (gHat Q A B) X w ^ 2)
-      ≤ ∫⁻ X, ∫⁻ w, ∑ i, f i X w := lintegral_mono fun X => lintegral_mono fun w => hpt X w
-    _ = ∫⁻ X, ∑ i, ∫⁻ w, f i X w := lintegral_congr fun X =>
-        lintegral_finsetSum _ fun i _ => (hfm i).comp measurable_prodMk_left
+      ≤ ∫⁻ X, ∫⁻ w, ∑ i, f i X w := lintegral_mono fun X ↦ lintegral_mono fun w ↦ hpt X w
+    _ = ∫⁻ X, ∑ i, ∫⁻ w, f i X w := lintegral_congr fun X ↦
+        lintegral_finsetSum _ fun i _ ↦ (hfm i).comp measurable_prodMk_left
     _ = ∑ i, ∫⁻ X, ∫⁻ w, f i X w :=
-        lintegral_finsetSum _ fun i _ => (hfm i).lintegral_prod_right'
-    _ < ⊤ := ENNReal.sum_lt_top.2 fun i _ => hterm i
+        lintegral_finsetSum _ fun i _ ↦ (hfm i).lintegral_prod_right'
+    _ < ⊤ := ENNReal.sum_lt_top.2 fun i _ ↦ hterm i
 
 /-- **`Γ̂(A, B)` is phase-regular**: sup factor `A ∈ SupReg a`, `L²` factor
 `B ∈ IsPhaseRegular b`, `η ≤ a + b`. -/
 theorem isPhaseRegular_gHat {a b η : ℝ} {A B : PhaseFn} (hA : SupReg a A)
     (hB : IsPhaseRegular b B) (hη : η ≤ a + b) : IsPhaseRegular η (gHat Q A B) :=
   isPhaseRegular_gHat_of Q isCls_supReg isCls_regular
-    (fun hA' hB' n m => by simpa using gHat_term_fin Q hA' hB' n m false) hA hB hη
+    (fun hA' hB' n m ↦ by simpa using gHat_term_fin Q hA' hB' n m false) hA hB hη
 
 /-- **`Γ̂(A, B)` is phase-regular**: `L²` factor `A ∈ IsPhaseRegular a`, sup factor
 `B ∈ SupReg b`, `η ≤ a + b`. -/
 theorem isPhaseRegular_gHat' {a b η : ℝ} {A B : PhaseFn} (hA : IsPhaseRegular a A)
     (hB : SupReg b B) (hη : η ≤ a + b) : IsPhaseRegular η (gHat Q A B) :=
   isPhaseRegular_gHat_of Q isCls_regular isCls_supReg
-    (fun {a' b' A' B'} hA' hB' n m => by
+    (fun {a' b' A' B'} hA' hB' n m ↦ by
       have := gHat_term_fin Q hB' hA' n m true
       simp only [if_true] at this
       rw [add_comm] at this

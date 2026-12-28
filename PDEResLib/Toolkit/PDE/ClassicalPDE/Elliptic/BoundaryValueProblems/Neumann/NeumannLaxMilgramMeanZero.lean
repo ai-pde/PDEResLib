@@ -50,8 +50,8 @@ noncomputable def oneL2 (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ 
   indicatorConstLp 2 MeasurableSet.univ (measure_ne_top _ _) (1 : ℝ)
 
 theorem oneL2_coeFn (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))) :
-    ⇑(oneL2 hb) =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))] fun _ => (1 : ℝ) := by
-  refine indicatorConstLp_coeFn.trans (Eventually.of_forall fun x => ?_)
+    ⇑(oneL2 hb) =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))] fun _ ↦ (1 : ℝ) := by
+  refine indicatorConstLp_coeFn.trans (Eventually.of_forall fun x ↦ ?_)
   simp
 
 /-- `⟪1, f⟫_{L²} = ∫_Ω f`. -/
@@ -91,7 +91,7 @@ theorem isClosed_meanZero (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace �
 
 /-- Constants belong to `H¹(Ω)` for bounded `Ω`. -/
 theorem memWkp_const (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))) (c : ℝ) :
-    MemWkp volume Ω 2 1 (fun _ : EuclideanSpace ℝ (Fin d) => c) :=
+    MemWkp volume Ω 2 1 (fun _ : EuclideanSpace ℝ (Fin d) ↦ c) :=
   haveI := isFiniteMeasure_restrict_of_isBounded hb
   memWkp_one_iff.2 ⟨memLp_const c, 0, hasWeakFDeriv_const c,
     MemLp.zero (ε := EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ)⟩
@@ -102,7 +102,7 @@ noncomputable def oneH1 (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ 
   WkpSpace.ofMemWkp (memWkp_const hb 1)
 
 theorem oneH1_coeFn (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))) :
-    ⇑(oneH1 hb) =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))] fun _ => (1 : ℝ) :=
+    ⇑(oneH1 hb) =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))] fun _ ↦ (1 : ℝ) :=
   WkpSpace.coeFn_ofMemWkp _
 
 theorem partialDerivLp_oneH1 (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -185,7 +185,7 @@ theorem existsUnique_neumannWeakSolution_meanZero
   have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
   obtain ⟨u, ⟨hu_mem, hu_V⟩, huniq⟩ := existsUnique_of_isCoercive_on (helmholtzBilin (Ω := Ω) 0)
     (meanZero hb) (isClosed_meanZero hb) (by positivity : (0 : ℝ) < 1 / (1 + Cp))
-    (fun v hv => dirichletForm_coercive_on_meanZero hb hCp hP v hv) 0 (neumannRHS f T g)
+    (fun v hv ↦ dirichletForm_coercive_on_meanZero hb hCp hP v hv) 0 (neumannRHS f T g)
   rw [sub_zero] at hu_mem
   have hℓ1 : neumannRHS f T g (oneH1 hb) = 0 := by rw [neumannRHS_apply]; exact hcompat
   have hvol : (volume (Ω : Set (EuclideanSpace ℝ (Fin d)))).toReal ≠ 0 :=
@@ -205,8 +205,8 @@ theorem existsUnique_neumannWeakSolution_meanZero
     rw [← neumannRHS_apply, hv_dec, dirichletForm_add_right, dirichletForm_smul_right,
       dirichletForm_oneH1_right, mul_zero, add_zero, map_add, map_smul, hℓ1, smul_zero, add_zero]
     exact h₀
-  refine ⟨u, ⟨hu_mem, hu_all⟩, fun u' ⟨hu'_mem, hu'⟩ => ?_⟩
-  refine huniq u' ⟨by rw [sub_zero]; exact hu'_mem, fun φ _ => ?_⟩
+  refine ⟨u, ⟨hu_mem, hu_all⟩, fun u' ⟨hu'_mem, hu'⟩ ↦ ?_⟩
+  refine huniq u' ⟨by rw [sub_zero]; exact hu'_mem, fun φ _ ↦ ?_⟩
   rw [helmholtzBilin_apply, helmholtzForm, zero_mul, add_zero, neumannRHS_apply]
   exact hu' φ
 

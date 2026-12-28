@@ -25,7 +25,7 @@ theorem tsum_velocity_weight_mul_sq_le
   let H (j : ℕ) := weight w₁ j * h j
   let F (j : ℕ) := weight w₂ j * f j
   have hterm (j : ℕ) : c j * g j * h j * f j ≤ (C * G) * (H j * F j) := by
-    have hg : weight w j * g j ≤ G := ENNReal.le_tsum (f := fun k => weight w k * g k) j
+    have hg : weight w j * g j ≤ G := ENNReal.le_tsum (f := fun k ↦ weight w k * g k) j
     calc
       _ ≤ (C * weight (w₁ + w₂ + w) j) * g j * h j * f j :=
         mul_le_mul_left (mul_le_mul_left (mul_le_mul_left (hc j) _) _) _
@@ -46,7 +46,7 @@ theorem exists_sum_range_kineticWeight_le (β δ : ℝ) (hδ : 0 < δ) :
       ∑ k ∈ Finset.range (j + 1), weight β k ≤
         C * weight (β + (if 0 < β then 0 else if β = 0 then δ else -β)) j := by
   obtain ⟨C, hC, hb⟩ := exists_sum_range_weight_le β δ hδ
-  refine ⟨C, hC, fun j => (hb j).trans_eq ?_⟩
+  refine ⟨C, hC, fun j ↦ (hb j).trans_eq ?_⟩
   by_cases hp : 0 < β
   · simp [hp]
   by_cases hz : β = 0
@@ -94,7 +94,7 @@ theorem sum_velocity_kinetic_dominant_le_of_le (N : ℕ) {β w₁ w₂ : ℝ} (h
       weight β k * x j * H k * F k) ≤
     (∑' j, x j) * (∑' k, (weight w₁ k * H k) * (weight w₂ k * F k)) := by
   rw [← ENNReal.tsum_mul_left]
-  refine (Finset.sum_le_sum fun k _ => ?_).trans (ENNReal.sum_le_tsum _)
+  refine (Finset.sum_le_sum fun k _ ↦ ?_).trans (ENNReal.sum_le_tsum _)
   calc
     _ ≤ (∑ j ∈ (Finset.range (N + 1)).filter (· + 5 ≤ k), x j) *
         ((weight w₁ k * H k) * (weight w₂ k * F k)) := by
@@ -130,7 +130,7 @@ theorem exists_sum_velocity_input_dominant_le_of_weight (β w₁ w₂ δ : ℝ) 
         (∑' j, (weight w₁ j * H j) * (weight w₂ j * F j)) := by
   let v := if 0 < β then 0 else if β = 0 then δ else -β
   obtain ⟨A, hA, hsum⟩ := exists_sum_range_kineticWeight_le β δ hδ
-  refine ⟨A, hA, fun N x y H F => ?_⟩
+  refine ⟨A, hA, fun N x y H F ↦ ?_⟩
   let T := Finset.range (N + 1)
   let X := ∑' j, weight u j * x j
   let Y := (∑' j, (weight (max (-(w₁ + w₂)) 0) j * y j) ^ 2) ^ (1 / 2 : ℝ)
@@ -149,14 +149,14 @@ theorem exists_sum_velocity_input_dominant_le_of_weight (β w₁ w₂ δ : ℝ) 
           mul_le_mul_left (mul_le_mul_right (weight_mono hu j) _) _
         _ = (A * (weight u j * x j)) * weight (w₁ + w₂) j := by rw [weight_add]; ac_rfl
         _ ≤ _ := by
-          have hxu : weight u j * x j ≤ X := ENNReal.le_tsum (f := fun k => weight u k * x k) j
+          have hxu : weight u j * x j ≤ X := ENNReal.le_tsum (f := fun k ↦ weight u k * x k) j
           exact mul_le_mul_left (mul_le_mul_right hxu _) _
     have hy : y j ≤ Y * weight (w₁ + w₂) j := by
       have hroot : weight (max (-(w₁ + w₂)) 0) j * y j ≤ Y := by
         have hle : (weight (max (-(w₁ + w₂)) 0) j * y j) ^ 2 ≤
             (∑' k, (weight (max (-(w₁ + w₂)) 0) k * y k) ^ 2) * 1 ^ 2 := by
           rw [one_pow, mul_one]
-          exact ENNReal.le_tsum (f := fun k => (weight (max (-(w₁ + w₂)) 0) k * y k) ^ 2) j
+          exact ENNReal.le_tsum (f := fun k ↦ (weight (max (-(w₁ + w₂)) 0) k * y k) ^ 2) j
         simpa only [Y, mul_one] using ENNReal.le_rpow_half_mul_of_sq_le hle
       calc
         _ = weight (-(w₁ + w₂)) j * weight (w₁ + w₂) j * y j := by
@@ -172,7 +172,7 @@ theorem exists_sum_velocity_input_dominant_le_of_weight (β w₁ w₂ δ : ℝ) 
     refine (mul_le_mul_left (mul_le_mul_left (add_le_add hx (he.trans hy)) _) _).trans_eq ?_
     rw [← add_mul, weight_add]
     ac_rfl
-  refine (Finset.sum_le_sum fun j _ => hrow j).trans ?_
+  refine (Finset.sum_le_sum fun j _ ↦ hrow j).trans ?_
   rw [← Finset.mul_sum]
   exact mul_le_mul_right (ENNReal.sum_le_tsum _) _
 
@@ -196,7 +196,7 @@ theorem exists_sum_velocity_comparable_le_of_nonneg (β w₁ w₂ u v : ℝ) (hv
     (hu : β + max (-w₁) 0 + max (-w₂) 0 ≤ u) :
     ∃ A : ℝ≥0∞, A ≠ ⊤ ∧ ∀ (N : ℕ) (x y : ℕ → ℝ≥0∞),
       (∑ j ∈ Finset.range (N + 1), ∑ k ∈ (Finset.range (N + 1)).filter
-          (fun k => j < k + 5 ∧ k < j + 5),
+          (fun k ↦ j < k + 5 ∧ k < j + 5),
         (weight β k * x j + if k = 0 then y j else 0) *
           weight (max (-w₁) 0) (k + 6) * weight (max (-w₂) 0) (k + 6)) ≤
       A * ((∑' j, weight u j * x j) +
@@ -212,7 +212,7 @@ theorem exists_sum_velocity_comparable_le_of_nonneg (β w₁ w₂ u v : ℝ) (hv
     ⟨ENNReal.mul_ne_top (by norm_num) hA, ENNReal.mul_ne_top (by norm_num) hB⟩, ?_⟩
   intro N x y
   let T := Finset.range (N + 1)
-  let S (j : ℕ) := T.filter (fun k => j < k + 5 ∧ k < j + 5)
+  let S (j : ℕ) := T.filter (fun k ↦ j < k + 5 ∧ k < j + 5)
   let X := ∑' j, weight u j * x j
   let Y := (∑' j, (weight (v) j * y j) ^ 2) ^ (1 / 2 : ℝ)
   have hn (j : ℕ) : (S j).card ≤ 9 := by
@@ -229,7 +229,7 @@ theorem exists_sum_velocity_comparable_le_of_nonneg (β w₁ w₂ u v : ℝ) (hv
     have hle : (weight (v) j * y j) ^ 2 ≤
         (∑' k, (weight (v) k * y k) ^ 2) * 1 ^ 2 := by
       rw [one_pow, mul_one]
-      exact ENNReal.le_tsum (f := fun k => (weight v k * y k) ^ 2) j
+      exact ENNReal.le_tsum (f := fun k ↦ (weight v k * y k) ^ 2) j
     exact (le_mul_of_one_le_left zero_le hw).trans (by
       simpa only [Y, mul_one] using ENNReal.le_rpow_half_mul_of_sq_le hle)
   have hrow (j : ℕ) : (∑ k ∈ S j, (weight β k * x j + if k = 0 then y j else 0) *
@@ -239,7 +239,7 @@ theorem exists_sum_velocity_comparable_le_of_nonneg (β w₁ w₂ u v : ℝ) (hv
     apply add_le_add
     · calc
         _ ≤ ∑ k ∈ S j, A * (weight u j * x j) := by
-          refine Finset.sum_le_sum fun k hk => ?_
+          refine Finset.sum_le_sum fun k hk ↦ ?_
           have hm := (Finset.mem_filter.mp hk).2
           have hi : k ∈ Finset.Icc (j - 4) (j + 4) := Finset.mem_Icc.mpr ⟨by omega, by omega⟩
           calc
@@ -265,11 +265,11 @@ theorem exists_sum_velocity_comparable_le_of_nonneg (β w₁ w₂ u v : ℝ) (hv
         omega
       · exact zero_le
       · exact le_rfl
-  refine (Finset.sum_le_sum fun j _ => hrow j).trans ?_
+  refine (Finset.sum_le_sum fun j _ ↦ hrow j).trans ?_
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_filter]
   have hcard : (T.filter (· < 5)).card ≤ 5 := by
     simpa using Finset.card_le_card (t := Finset.range 5)
-      (fun j hj => Finset.mem_range.mpr (Finset.mem_filter.mp hj).2)
+      (fun j hj ↦ Finset.mem_range.mpr (Finset.mem_filter.mp hj).2)
   calc
     _ ≤ (9 * A) * X + (5 * B) * Y := by
       refine add_le_add (mul_le_mul_right (ENNReal.sum_le_tsum _) _) ?_
@@ -288,7 +288,7 @@ theorem exists_sum_velocity_comparable_le (β w₁ w₂ u : ℝ)
     (hu : β + max (-w₁) 0 + max (-w₂) 0 ≤ u) :
     ∃ A : ℝ≥0∞, A ≠ ⊤ ∧ ∀ (N : ℕ) (x y : ℕ → ℝ≥0∞),
       (∑ j ∈ Finset.range (N + 1), ∑ k ∈ (Finset.range (N + 1)).filter
-          (fun k => j < k + 5 ∧ k < j + 5),
+          (fun k ↦ j < k + 5 ∧ k < j + 5),
         (weight β k * x j + if k = 0 then y j else 0) *
           weight (max (-w₁) 0) (k + 6) * weight (max (-w₂) 0) (k + 6)) ≤
       A * ((∑' j, weight u j * x j) +
@@ -323,7 +323,7 @@ theorem exists_sum_velocity_matrix_le_of_weights (β w₁ w₂ δ u : ℝ) (hδ 
   let D (k j : ℕ) := weight β k * x j + if k = 0 then y j else 0
   let E (k : ℕ) := weight (max (-w₁) 0) (k + 6) * weight (max (-w₂) 0) (k + 6)
   have hX : (∑' j, x j) ≤ X := by
-    refine ENNReal.tsum_le_tsum fun j => le_mul_of_one_le_left zero_le ?_
+    refine ENNReal.tsum_le_tsum fun j ↦ le_mul_of_one_le_left zero_le ?_
     rw [← weight_zero j]
     exact weight_mono hu₀ j
   have h₁ :
@@ -331,7 +331,7 @@ theorem exists_sum_velocity_matrix_le_of_weights (β w₁ w₂ δ u : ℝ) (hδ 
     have he (k : ℕ) (hk : k ∈ T) :
         (∑ j ∈ T.filter (· + 5 ≤ k), D k j * (H k * F k)) =
           ∑ j ∈ T.filter (· + 5 ≤ k), weight β k * x j * H k * F k := by
-      refine Finset.sum_congr rfl fun j hj => ?_
+      refine Finset.sum_congr rfl fun j hj ↦ ?_
       have hjk := (Finset.mem_filter.mp hj).2
       simp only [D, if_neg (by omega : k ≠ 0), add_zero, mul_assoc]
     refine (Finset.sum_congr rfl he).trans_le
@@ -346,12 +346,12 @@ theorem exists_sum_velocity_matrix_le_of_weights (β w₁ w₂ δ u : ℝ) (hδ 
     rw [add_mul, mul_add, one_mul]
     exact add_le_add le_self_add le_add_self
   have h₃ :
-      (∑ j ∈ T, ∑ k ∈ T.filter (fun k => j < k + 5 ∧ k < j + 5), D k j * (L * E k)) ≤
+      (∑ j ∈ T, ∑ k ∈ T.filter (fun k ↦ j < k + 5 ∧ k < j + 5), D k j * (L * E k)) ≤
         B * (X + Y) * (P + L) := by
-    have hj (j : ℕ) : (∑ k ∈ T.filter (fun k => j < k + 5 ∧ k < j + 5), D k j * (L * E k)) =
-        L * ∑ k ∈ T.filter (fun k => j < k + 5 ∧ k < j + 5), D k j * E k := by
+    have hj (j : ℕ) : (∑ k ∈ T.filter (fun k ↦ j < k + 5 ∧ k < j + 5), D k j * (L * E k)) =
+        L * ∑ k ∈ T.filter (fun k ↦ j < k + 5 ∧ k < j + 5), D k j * E k := by
       rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun k _ => by ac_rfl
+      exact Finset.sum_congr rfl fun k _ ↦ by ac_rfl
     simp_rw [hj, ← Finset.mul_sum]
     rw [mul_comm L]
     apply mul_le_mul' _ le_add_self
@@ -365,8 +365,8 @@ theorem exists_sum_velocity_matrix_le_of_weights (β w₁ w₂ δ u : ℝ) (hδ 
   change (∑ k ∈ T, ∑ j ∈ T,
     D k j * (if j + 5 ≤ k then H k * F k else if k + 5 ≤ j then H j * F j else L * E k)) ≤ _
   simp_rw [he, Finset.sum_add_distrib]
-  rw [Finset.sum_comm (f := fun k j => if k + 5 ≤ j then D k j * (H j * F j) else 0),
-    Finset.sum_comm (f := fun k j => if j < k + 5 ∧ k < j + 5 then D k j * (L * E k) else 0)]
+  rw [Finset.sum_comm (f := fun k j ↦ if k + 5 ≤ j then D k j * (H j * F j) else 0),
+    Finset.sum_comm (f := fun k j ↦ if j < k + 5 ∧ k < j + 5 then D k j * (L * E k) else 0)]
   simp_rw [← Finset.sum_filter]
   refine (add_le_add (add_le_add h₁ h₂) h₃).trans_eq ?_
   change _ = (1 + (A + 1) + B) * (X + Y) * (P + L)

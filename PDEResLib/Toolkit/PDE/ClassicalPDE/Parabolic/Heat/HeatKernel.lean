@@ -45,7 +45,7 @@ lemma heatKernelND_eq_const_mul_exp {n : ℕ} {α t : ℝ} (x : E n) :
         Real.exp (-‖x‖^2 / (4 * α * t)) := by
   exact rfl
 
-lemma integrable_exp_neg_sq : Integrable (fun x : ℝ => Real.exp (-x^2)) := by
+lemma integrable_exp_neg_sq : Integrable (fun x : ℝ ↦ Real.exp (-x^2)) := by
   simpa using integrable_exp_neg_mul_sq (b := 1) zero_lt_one
 
 lemma exp_neg_norm_sq_eq_smul {n : ℕ} {α t : ℝ} (x : E n) (hα : 0 < α) (ht : 0 < t) :
@@ -58,11 +58,11 @@ lemma exp_neg_norm_sq_eq_smul {n : ℕ} {α t : ℝ} (x : E n) (hα : 0 < α) (h
 lemma integral_exp_neg_norm_sq_smul {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
     ∫ x : E n, Real.exp (-‖x‖^2 / (4 * α * t)) =
       (Real.sqrt (4 * α * t))^n * ∫ u : E n, Real.exp (-‖u‖^2) := by
-  have h_eq : (fun x : E n => Real.exp (-‖x‖^2 / (4 * α * t))) = fun x =>
-      Real.exp (-‖(Real.sqrt (4 * α * t))⁻¹ • x‖^2) := funext fun x =>
+  have h_eq : (fun x : E n ↦ Real.exp (-‖x‖^2 / (4 * α * t))) = fun x ↦
+      Real.exp (-‖(Real.sqrt (4 * α * t))⁻¹ • x‖^2) := funext fun x ↦
       exp_neg_norm_sq_eq_smul x hα ht
   rw [h_eq]
-  have h_meas := MeasureTheory.Measure.integral_comp_smul (volume : Measure (E n)) (fun u : E n =>
+  have h_meas := MeasureTheory.Measure.integral_comp_smul (volume : Measure (E n)) (fun u : E n ↦
       Real.exp (-‖u‖^2)) (Real.sqrt (4 * α * t))⁻¹
   change ∫ x : E n, Real.exp (-‖(Real.sqrt (4 * α * t))⁻¹ • x‖^2) = _ at h_meas
   rw [h_meas, finrank_euclideanSpace_fin]
@@ -71,13 +71,13 @@ lemma integral_exp_neg_norm_sq_smul {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 
 
 
 lemma integrable_pi_gaussian (m : ℕ) :
-    Integrable (fun u : Fin m → ℝ => ∏ i : Fin m, Real.exp (-(u i)^2)) := by
+    Integrable (fun u : Fin m → ℝ ↦ ∏ i : Fin m, Real.exp (-(u i)^2)) := by
   rw [MeasureTheory.volume_pi]
   exact MeasureTheory.Integrable.fintype_prod_dep
-    (f := fun (_ : Fin m) (x : ℝ) => Real.exp (-x ^ 2)) (fun _ => integrable_exp_neg_sq)
+    (f := fun (_ : Fin m) (x : ℝ) ↦ Real.exp (-x ^ 2)) (fun _ ↦ integrable_exp_neg_sq)
 
 lemma integrable_prod_gaussian (m : ℕ) :
-    Integrable (fun p : ℝ × (Fin m → ℝ) => Real.exp (-(p.1)^2) * ∏ i : Fin m, Real.exp (-(p.2 i)^2))
+    Integrable (fun p : ℝ × (Fin m → ℝ) ↦ Real.exp (-(p.1)^2) * ∏ i : Fin m, Real.exp (-(p.2 i)^2))
         ((volume : Measure ℝ).prod (volume : Measure (Fin m → ℝ))) := by
   exact integrable_exp_neg_sq.mul_prod (integrable_pi_gaussian m)
 
@@ -85,22 +85,22 @@ lemma integral_fin_succ_pi_gaussian (m : ℕ) :
     ∫ u : Fin (m + 1) → ℝ, Real.exp (-(u 0)^2) * ∏ i : Fin m, Real.exp (-(u (Fin.succ i))^2) =
     (∫ x : ℝ, Real.exp (-x^2)) * ∫ v : Fin m → ℝ, (∏ i : Fin m, Real.exp (-(v i)^2)) := by
   let h_equiv : (Fin (m + 1) → ℝ) ≃ᵐ ℝ × (Fin m → ℝ) := MeasurableEquiv.piFinSuccAbove
-      (fun _ : Fin (m + 1) => ℝ) 0
+      (fun _ : Fin (m + 1) ↦ ℝ) 0
   have h_vol_pres : MeasurePreserving h_equiv volume
       ((volume : Measure ℝ).prod (volume : Measure (Fin m → ℝ))) := by
     rw [← MeasureTheory.Measure.volume_eq_prod]
-    exact MeasureTheory.volume_preserving_piFinSuccAbove (fun _ : Fin (m + 1) => ℝ) 0
+    exact MeasureTheory.volume_preserving_piFinSuccAbove (fun _ : Fin (m + 1) ↦ ℝ) 0
   have h_integral_map : ∫ u : Fin (m + 1) → ℝ, Real.exp (-(u 0)^2) * ∏ i : Fin m,
       Real.exp (-(u (Fin.succ i))^2) = ∫ p : ℝ × (Fin m → ℝ), Real.exp (-(p.1)^2) * ∏ i : Fin m,
       Real.exp (-(p.2 i)^2) ∂((volume : Measure ℝ).prod (volume : Measure (Fin m → ℝ))) :=
-    MeasurePreserving.integral_comp h_vol_pres h_equiv.measurableEmbedding (fun p =>
+    MeasurePreserving.integral_comp h_vol_pres h_equiv.measurableEmbedding (fun p ↦
         Real.exp (-(p.1)^2) * ∏ i : Fin m, Real.exp (-(p.2 i)^2))
   have h_fubini : ∫ p : ℝ × (Fin m → ℝ), Real.exp (-(p.1)^2) * ∏ i : Fin m,
       Real.exp (-(p.2 i)^2) ∂((volume : Measure ℝ).prod (volume : Measure (Fin m → ℝ))) = ∫ x : ℝ,
       ∫ v : Fin m → ℝ, Real.exp (-x^2) * ∏ i : Fin m, Real.exp (-(v i)^2) := by
     exact Eq.symm (integral_integral (integrable_prod_gaussian m))
-  have h_inner : (fun x : ℝ => ∫ v : Fin m → ℝ, Real.exp (-x^2) * ∏ i : Fin m, Real.exp (-(v i)^2))
-      = fun x : ℝ => Real.exp (-x^2) * ∫ v : Fin m → ℝ, ∏ i : Fin m, Real.exp (-(v i)^2) := by
+  have h_inner : (fun x : ℝ ↦ ∫ v : Fin m → ℝ, Real.exp (-x^2) * ∏ i : Fin m, Real.exp (-(v i)^2))
+      = fun x : ℝ ↦ Real.exp (-x^2) * ∫ v : Fin m → ℝ, ∏ i : Fin m, Real.exp (-(v i)^2) := by
     ext x
     rw [integral_const_mul]
   rw [h_integral_map, h_fubini, h_inner, integral_mul_const]
@@ -112,41 +112,41 @@ lemma integral_fin_pi_gaussian (n : ℕ) :
   | zero =>
     simp only [Finset.univ_eq_empty, Finset.prod_empty]
     rw [integral_const, smul_eq_mul, mul_one]
-    change ((Measure.pi (fun _ => volume)) Set.univ).toReal = 1
+    change ((Measure.pi (fun _ ↦ volume)) Set.univ).toReal = 1
     rw [Measure.pi_univ, Finset.univ_eq_empty, Finset.prod_empty, ENNReal.toReal_one]
   | succ m ih =>
-    have h_eq : (fun u : Fin (m + 1) → ℝ => ∏ i : Fin (m + 1), Real.exp (-(u i)^2)) = fun u =>
-        Real.exp (-(u 0)^2) * ∏ i : Fin m, Real.exp (-(u (Fin.succ i))^2) := funext fun u =>
-        Fin.prod_univ_succ (fun i => Real.exp (-(u i)^2))
+    have h_eq : (fun u : Fin (m + 1) → ℝ ↦ ∏ i : Fin (m + 1), Real.exp (-(u i)^2)) = fun u ↦
+        Real.exp (-(u 0)^2) * ∏ i : Fin m, Real.exp (-(u (Fin.succ i))^2) := funext fun u ↦
+        Fin.prod_univ_succ (fun i ↦ Real.exp (-(u i)^2))
     have h_prod_succ : (∏ i : Fin (m + 1), ∫ x : ℝ, Real.exp (-x^2)) = (∫ x : ℝ, Real.exp (-x^2)) *
         (∏ i : Fin m, ∫ x : ℝ, Real.exp (-x^2)) :=
-        Fin.prod_univ_succ (fun _ => ∫ x : ℝ, Real.exp (-x^2))
+        Fin.prod_univ_succ (fun _ ↦ ∫ x : ℝ, Real.exp (-x^2))
     rw [h_eq, integral_fin_succ_pi_gaussian m, ih, h_prod_succ]
 
 lemma integral_gaussian_norm_euclidean {n : ℕ} :
     ∫ u : E n, Real.exp (-‖u‖^2) = (Real.sqrt Real.pi)^n := by
-  have h_eq : (fun u : E n => Real.exp (-‖u‖^2)) = fun u => ∏ i : Fin n, Real.exp (-(u i)^2) := by
+  have h_eq : (fun u : E n ↦ Real.exp (-‖u‖^2)) = fun u ↦ ∏ i : Fin n, Real.exp (-(u i)^2) := by
     ext u
     rw [← real_inner_self_eq_norm_sq]
     change Real.exp (-(∑ i : Fin n, (u i) * (u i))) = _
     simp_rw [← sq, ← Finset.sum_neg_distrib, Real.exp_sum]
   rw [h_eq]
-  have h_meas_emb : MeasurableEmbedding (fun u : E n => u.ofLp) :=
+  have h_meas_emb : MeasurableEmbedding (fun u : E n ↦ u.ofLp) :=
     MeasurableEquiv.measurableEmbedding
       { WithLp.equiv 2 (Fin n → ℝ) with
         measurable_toFun := Continuous.measurable (by continuity)
         measurable_invFun := Continuous.measurable (by continuity) }
-  change ∫ (u : E n), (fun v : Fin n → ℝ => ∏ i, Real.exp (-v i ^ 2)) u.ofLp = _
-  have h_eq2 : ∫ (u : E n), (fun v : Fin n → ℝ => ∏ i, Real.exp (-v i ^ 2)) u.ofLp =
+  change ∫ (u : E n), (fun v : Fin n → ℝ ↦ ∏ i, Real.exp (-v i ^ 2)) u.ofLp = _
+  have h_eq2 : ∫ (u : E n), (fun v : Fin n → ℝ ↦ ∏ i, Real.exp (-v i ^ 2)) u.ofLp =
                ∫ (v : Fin n → ℝ), ∏ i, Real.exp (-v i ^ 2)
-                   ∂(Measure.map (fun u : E n => u.ofLp) volume) :=
-    (MeasurableEmbedding.integral_map h_meas_emb (fun v : Fin n → ℝ => ∏ i,
+                   ∂(Measure.map (fun u : E n ↦ u.ofLp) volume) :=
+    (MeasurableEmbedding.integral_map h_meas_emb (fun v : Fin n → ℝ ↦ ∏ i,
         Real.exp (-v i ^ 2))).symm
   rw [h_eq2]
   erw [(PiLp.volume_preserving_ofLp (Fin n)).map_eq, integral_fin_pi_gaussian n]
   have h_int : ∫ x : ℝ, Real.exp (-x^2) = Real.sqrt Real.pi := by
-    have h_one : (fun x : ℝ => Real.exp (-x^2)) = fun x => Real.exp (-1 * x^2) :=
-        funext fun x => by congr 1; ring
+    have h_one : (fun x : ℝ ↦ Real.exp (-x^2)) = fun x ↦ Real.exp (-1 * x^2) :=
+        funext fun x ↦ by congr 1; ring
     rw [h_one, integral_gaussian 1]
     simp
   simp_rw [h_int]
@@ -166,7 +166,7 @@ lemma integral_heatKernelND_one_gaussian {n : ℕ} (hα : 0 < α) (ht : 0 < t) :
 section Derivatives
 
 lemma deriv_sqrt_inv_pow_n {x : ℝ} {n : ℕ} (hx : x > 0) :
-    HasDerivAt (fun τ => 1 / (Real.sqrt τ)^n)
+    HasDerivAt (fun τ ↦ 1 / (Real.sqrt τ)^n)
                 (-((n : ℝ) / (2 * x)) * (1 / (Real.sqrt x)^n)) x := by
   apply HasDerivAt.congr_deriv ((hasDerivAt_const _ (1 : ℝ)).div
       ((Real.hasDerivAt_sqrt (ne_of_gt hx)).pow n) (ne_of_gt (pow_pos (Real.sqrt_pos.mpr hx) n)))
@@ -183,8 +183,8 @@ lemma deriv_sqrt_inv_pow_n {x : ℝ} {n : ℕ} (hx : x > 0) :
 
 
 lemma hasFDerivAt_norm_sq {n : ℕ} (x : E n) :
-    HasFDerivAt (fun x' : E n => ‖x'‖^2) ((2 : ℝ) • innerSL ℝ x) x := by
-  rw [show (fun x' : E n => ‖x'‖^2) = fun x' => ⟪x', x'⟫_ℝ from funext fun x' =>
+    HasFDerivAt (fun x' : E n ↦ ‖x'‖^2) ((2 : ℝ) • innerSL ℝ x) x := by
+  rw [show (fun x' : E n ↦ ‖x'‖^2) = fun x' ↦ ⟪x', x'⟫_ℝ from funext fun x' ↦
       (real_inner_self_eq_norm_sq x').symm]
   apply HasFDerivAt.congr_fderiv (HasFDerivAt.inner ℝ (hasFDerivAt_id (𝕜 := ℝ) x)
       (hasFDerivAt_id (𝕜 := ℝ) x))
@@ -193,7 +193,7 @@ lemma hasFDerivAt_norm_sq {n : ℕ} (x : E n) :
   ring
 
 lemma hasFDerivAt_exp_neg_norm_sq {n : ℕ} {α t : ℝ} (x : E n) (ht : 0 < t) (hα : 0 < α) :
-    HasFDerivAt (fun x' => Real.exp (-‖x'‖^2 / (4 * α * t)))
+    HasFDerivAt (fun x' ↦ Real.exp (-‖x'‖^2 / (4 * α * t)))
       ((-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t))) • innerSL ℝ x) x := by
   have h := ((hasFDerivAt_norm_sq x).neg.mul_const (4 * α * t)⁻¹).exp
   simp only [Pi.neg_apply, ← div_eq_mul_inv] at h
@@ -205,18 +205,18 @@ lemma hasFDerivAt_exp_neg_norm_sq {n : ℕ} {α t : ℝ} (x : E n) (ht : 0 < t) 
 
 
 lemma hasDerivAt_heatKernelND_t {n : ℕ} (hα : 0 < α) {t : ℝ} {x : E n} (ht : 0 < t) :
-    HasDerivAt (fun τ => heatKernelND α x τ)
+    HasDerivAt (fun τ ↦ heatKernelND α x τ)
       ((-((n : ℝ) / (2 * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
          Real.exp (-‖x‖^2 / (4 * α * t))
        + (1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
          ((1 / (4 * α)) * (1 / t^2) * ‖x‖^2) * Real.exp (-‖x‖^2 / (4 * α * t))) t := by
   unfold heatKernelND
-  have h4 : HasDerivAt (fun τ : ℝ => 4 * Real.pi * α * τ) (4 * Real.pi * α) t := by
+  have h4 : HasDerivAt (fun τ : ℝ ↦ 4 * Real.pi * α * τ) (4 * Real.pi * α) t := by
     simpa using (hasDerivAt_id t).const_mul (4 * Real.pi * α)
   have h1 := (@deriv_sqrt_inv_pow_n (4 * Real.pi * α * t) n (by positivity)).comp t h4
-  have h5 : HasDerivAt (fun τ : ℝ => 4 * α * τ) (4 * α) t := by
+  have h5 : HasDerivAt (fun τ : ℝ ↦ 4 * α * τ) (4 * α) t := by
     simpa using (hasDerivAt_id t).const_mul (4 * α)
-  have h2 : HasDerivAt (fun τ : ℝ => Real.exp (-‖x‖^2 / (4 * α * τ)))
+  have h2 : HasDerivAt (fun τ : ℝ ↦ Real.exp (-‖x‖^2 / (4 * α * τ)))
       (Real.exp (-‖x‖^2 / (4 * α * t)) * (-‖x‖^2 * (-(4 * α) / (4 * α * t) ^ 2))) t := by
     simpa only [div_eq_mul_inv] using ((h5.fun_inv (by positivity)).const_mul (-‖x‖^2)).exp
   apply HasDerivAt.congr_deriv (h1.mul h2)
@@ -224,7 +224,7 @@ lemma hasDerivAt_heatKernelND_t {n : ℕ} (hα : 0 < α) {t : ℝ} {x : E n} (ht
   field_simp
 
 lemma hasFDerivAt_heatKernelND_x {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
-    HasFDerivAt (fun x' => heatKernelND α x' t)
+    HasFDerivAt (fun x' ↦ heatKernelND α x' t)
       ((-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t)) *
         (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • (innerSL ℝ x)) x := by
   unfold heatKernelND
@@ -237,7 +237,7 @@ lemma hasFDerivAt_heatKernelND_x {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (
 end Derivatives
 
 lemma deriv_heatKernelND_t {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0 < t) :
-    deriv (fun τ => heatKernelND α x τ) t =
+    deriv (fun τ ↦ heatKernelND α x τ) t =
     ((-((n : ℝ) / (2 * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
        Real.exp (-‖x‖^2 / (4 * α * t))
      + (1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
@@ -245,8 +245,8 @@ lemma deriv_heatKernelND_t {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht :
   exact (hasDerivAt_heatKernelND_t α hα ht).deriv
 
 lemma gradient_heatKernelND_x {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
-    gradient (fun (x' : E n) => heatKernelND α x' t) =
-    fun (x' : E n) => (-(1 / (2 * α * t)) * Real.exp (-‖x'‖^2 / (4 * α * t)) *
+    gradient (fun (x' : E n) ↦ heatKernelND α x' t) =
+    fun (x' : E n) ↦ (-(1 / (2 * α * t)) * Real.exp (-‖x'‖^2 / (4 * α * t)) *
       (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • x' := by
   funext x'
   unfold gradient
@@ -259,20 +259,20 @@ lemma gradient_heatKernelND_x {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t)
 /-- The spatial Laplacian of the heat kernel, computed as the trace of the derivative of its
 gradient. -/
 lemma laplacian_heatKernelND_x {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0 < t) :
-    Δ (fun x' => heatKernelND α x' t) x =
+    Δ (fun x' ↦ heatKernelND α x' t) x =
     ((-((n : ℝ) / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
        Real.exp (-‖x‖^2 / (4 * α * t))
      + (1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
        ((1 / (4 * α^2)) * (1 / t^2) * ‖x‖^2) * Real.exp (-‖x‖^2 / (4 * α * t))) := by
   rw [PDEResLib.Laplace.laplacian_eq_trace_fderiv_gradient, gradient_heatKernelND_x hα ht]
-  have h_scalar : HasFDerivAt (fun x' => -(1 / (2 * α * t)) * Real.exp (-‖x'‖^2 / (4 * α * t)) *
+  have h_scalar : HasFDerivAt (fun x' ↦ -(1 / (2 * α * t)) * Real.exp (-‖x'‖^2 / (4 * α * t)) *
       (1 / (Real.sqrt (4 * Real.pi * α * t))^n))
     (((1 / (4 * α^2 * t^2)) * Real.exp (-‖x‖^2 / (4 * α * t)) *
         (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • innerSL ℝ x) x := by
-    rw [show (fun x' => -(1 / (2 * α * t)) * Real.exp (-‖x'‖^2 / (4 * α * t)) *
+    rw [show (fun x' ↦ -(1 / (2 * α * t)) * Real.exp (-‖x'‖^2 / (4 * α * t)) *
         (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) =
-      fun x' => (-(1 / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
-          Real.exp (-‖x'‖^2 / (4 * α * t)) from funext fun x' => by ring]
+      fun x' ↦ (-(1 / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
+          Real.exp (-‖x'‖^2 / (4 * α * t)) from funext fun x' ↦ by ring]
     apply HasFDerivAt.congr_fderiv ((hasFDerivAt_exp_neg_norm_sq x ht hα).const_mul
         (-(1 / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)))
     ext v
@@ -296,7 +296,7 @@ lemma laplacian_heatKernelND_x {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (
   ring_nf
 
 theorem heatKernelND_solves_heat_eq {n : ℕ} (hα : 0 < α) {t : ℝ} {x : E n} (ht : 0 < t) :
-    deriv (fun τ => heatKernelND α x τ) t = α * Δ (fun x' => heatKernelND α x' t) x := by
+    deriv (fun τ ↦ heatKernelND α x τ) t = α * Δ (fun x' ↦ heatKernelND α x' t) x := by
   rw [deriv_heatKernelND_t hα ht, laplacian_heatKernelND_x hα ht]
   ring_nf
   field_simp

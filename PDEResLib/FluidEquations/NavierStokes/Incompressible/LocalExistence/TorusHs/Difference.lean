@@ -48,7 +48,7 @@ private theorem linNSRhs_sub (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν : ℝ
   have hd : ∀ x y : Solenoidal d s, drift hs x y = transport (r := s - 1) (by linarith)
       (by linarith) (x : VectorField d s) (VectorField.inclusion (t := s - 1 + 1) (by linarith)
           (y : VectorField d s)) :=
-    fun _ _ => rfl
+    fun _ _ ↦ rfl
   have hL : leray (drift hs (v₁ τ) (TorusSobolev.Solenoidal.inclusion (t := s) (by linarith)
       (u₁ τ)))
         - leray (drift hs (v₂ τ) (TorusSobolev.Solenoidal.inclusion (t := s) (by linarith) (u₂ τ)))
@@ -107,7 +107,7 @@ private theorem neg_re_inner_linNSRhs_sub_le (hs : (Fintype.card d : ℝ) / 2 + 
         ContinuousLinearMap.map_smul_of_tower,
     RCLike.real_smul_eq_coe_smul (K := ℂ), inner_smul_real_left, Complex.smul_re,
     ← leray_incl, inner_leray_left, leray_of_isDivFree hwσ.2.inclusion]
-  have key : ∀ a b c : ℝ, b ≤ 0 → |a| ≤ c → -(a - ν • b) ≤ c := fun a b c hb hac => by
+  have key : ∀ a b c : ℝ, b ≤ 0 → |a| ≤ c → -(a - ν • b) ≤ c := fun a b c hb hac ↦ by
     rw [smul_eq_mul]; nlinarith [neg_abs_le a, mul_nonneg hν (neg_nonneg.2 hb)]
   exact key _ _ _ hB ((Complex.abs_re_le_norm _).trans (norm_inner_le_norm _ _))
 
@@ -133,10 +133,10 @@ theorem ae_norm_sq_sub_le_ns (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ
   set C := l2DriftConst d hs with hC_def
   -- `w = ι(u₁ − u₂) ∈ Hˢ` is the primitive of `−g`,
   -- `g = rhs₁ − rhs₂` (as in `ae_norm_sq_sub_le_euler`)
-  set w : ℝ → VectorField d s := fun t =>
+  set w : ℝ → VectorField d s := fun t ↦
     ((TorusSobolev.Solenoidal.inclusion (t := s) (by linarith) (u₁ t - u₂ t) : Solenoidal d s) :
         VectorField d s) with hw_def
-  set g : ℝ → VectorField d (s - 1) := fun τ => linNSRhs hs ν v₁ u₁ τ - linNSRhs hs ν v₂ u₂ τ with
+  set g : ℝ → VectorField d (s - 1) := fun τ ↦ linNSRhs hs ν v₁ u₁ τ - linNSRhs hs ν v₂ u₂ τ with
       hg_def
   have hg : IntegrableOn g (Ioc 0 T) := h₁.2.1.sub h₂.2.1
   have hwm : AEStronglyMeasurable w (volume.restrict (Ioc 0 T)) :=
@@ -166,23 +166,23 @@ theorem ae_norm_sq_sub_le_ns (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ
     abel
   have hw_emb : ∀ τ, l2emb hs (TorusSobolev.Solenoidal.inclusion (t := s) (by linarith)
       (u₁ τ - u₂ τ))
-      = VectorField.inclusion (t := 0) (by linarith) (w τ) := fun _ => rfl
+      = VectorField.inclusion (t := 0) (by linarith) (w τ) := fun _ ↦ rfl
   -- pointwise bound: transport term orthogonal to `w`, viscous term dissipative
   have hbound : ∀ τ, -(⟪(VectorField.inclusion (t := 0) (by linarith) (g τ) : VectorField d 0),
       VectorField.inclusion (t := 0) (by linarith) (w τ)⟫_ℂ).re
         ≤ C * ‖l2emb hs (v₁ τ - v₂ τ)‖ * ‖TorusSobolev.Solenoidal.inclusion (t := s) (by linarith)
             (u₂ τ)‖
           * ‖l2emb hs (TorusSobolev.Solenoidal.inclusion (t := s) (by linarith) (u₁ τ - u₂ τ))‖ :=
-              fun τ =>
+              fun τ ↦
     (neg_re_inner_linNSRhs_sub_le hs hν v₁ v₂ u₁ u₂ τ).trans
       (mul_le_mul_of_nonneg_right (norm_drift_L2_le hs _ _) (norm_nonneg _))
   -- integrability of the right-hand side: `‖δv‖_{L²} ≤ 2K`, `‖w‖_{L²} ∈ L¹`
   have hWi : IntegrableOn
-      (fun τ => ‖l2emb hs (TorusSobolev.Solenoidal.inclusion (t := s) (by linarith) (u₁ τ - u₂ τ))‖)
+      (fun τ ↦ ‖l2emb hs (TorusSobolev.Solenoidal.inclusion (t := s) (by linarith) (u₁ τ - u₂ τ))‖)
           (Ioc 0 T) :=
     (((l2emb hs).comp (TorusSobolev.Solenoidal.inclusion (t := s) (by linarith))).integrable_comp
       ((h₁.1.sub h₂.1).integrable one_le_two)).norm
-  have hVm : AEStronglyMeasurable (fun τ => ‖l2emb hs (v₁ τ - v₂ τ)‖)
+  have hVm : AEStronglyMeasurable (fun τ ↦ ‖l2emb hs (v₁ τ - v₂ τ)‖)
       (volume.restrict (Ioc 0 T)) :=
     (l2emb hs).continuous.norm.comp_aestronglyMeasurable (hv₁.sub hv₂)
   have hVb : ∀ᵐ τ ∂(volume.restrict (Ioc 0 T)), ‖‖l2emb hs (v₁ τ - v₂ τ)‖‖ ≤ 2 * K := by
@@ -190,7 +190,7 @@ theorem ae_norm_sq_sub_le_ns (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ
     rw [norm_norm]
     exact (norm_l2emb_le hs _).trans ((norm_sub_le _ _).trans (by linarith))
   have hPi : IntegrableOn
-      (fun τ => ‖l2emb hs (v₁ τ - v₂ τ)‖
+      (fun τ ↦ ‖l2emb hs (v₁ τ - v₂ τ)‖
         * ‖l2emb hs (TorusSobolev.Solenoidal.inclusion (t := s) (by linarith) (u₁ τ - u₂ τ))‖)
             (Ioc 0 T) :=
     hWi.bdd_mul hVm hVb
@@ -210,7 +210,7 @@ theorem ae_norm_sq_sub_le_ns (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ
       ≤ ∫ τ in (0 : ℝ)..t, C * R * (‖l2emb hs (v₁ τ - v₂ τ)‖
         * ‖l2emb hs (TorusSobolev.Solenoidal.inclusion (t := s) (by linarith) (u₁ τ - u₂ τ))‖) := by
     rw [intervalIntegral.integral_of_le htI.1.le, intervalIntegral.integral_of_le htI.1.le]
-    by_cases hi : IntegrableOn (fun τ => -(⟪(VectorField.inclusion (t := 0) (by linarith) (g τ) :
+    by_cases hi : IntegrableOn (fun τ ↦ -(⟪(VectorField.inclusion (t := 0) (by linarith) (g τ) :
         VectorField d 0),
         VectorField.inclusion (t := 0) (by linarith) (w τ)⟫_ℂ).re) (Ioc 0 t)
     · refine setIntegral_mono_ae_restrict hi
@@ -223,7 +223,7 @@ theorem ae_norm_sq_sub_le_ns (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ
               by positivity
       nlinarith
     · rw [integral_undef hi]
-      exact integral_nonneg fun τ => mul_nonneg (mul_nonneg hC hR0) (by positivity)
+      exact integral_nonneg fun τ ↦ mul_nonneg (mul_nonneg hC hR0) (by positivity)
   rw [intervalIntegral.integral_neg, intervalIntegral.integral_const_mul] at hmain
   nlinarith
 
@@ -237,10 +237,10 @@ theorem linNS_uniqueness (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (h
     simp
   have hs1 : 1 ≤ s := one_le_of_half_card_add_one_lt hs
   -- `w = ι(u₁ − u₂) ∈ Hˢ` is the primitive of `−g`, `g = rhs₁ − rhs₂` (as in `linEuler_uniqueness`)
-  set w : ℝ → VectorField d s := fun t =>
+  set w : ℝ → VectorField d s := fun t ↦
     ((TorusSobolev.Solenoidal.inclusion (t := s) (by linarith) (u₁ t - u₂ t) : Solenoidal d s) :
         VectorField d s) with hw_def
-  set g : ℝ → VectorField d (s - 1) := fun τ => linNSRhs hs ν v u₁ τ - linNSRhs hs ν v u₂ τ with
+  set g : ℝ → VectorField d (s - 1) := fun τ ↦ linNSRhs hs ν v u₁ τ - linNSRhs hs ν v u₂ τ with
       hg_def
   have hg : IntegrableOn g (Ioc 0 T) := h₁.2.1.sub h₂.2.1
   have hwm : AEStronglyMeasurable w (volume.restrict (Ioc 0 T)) :=
@@ -269,16 +269,16 @@ theorem linNS_uniqueness (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (h
     rw [hw, ht₁, ht₂, hint, map_zero]
     abel
   -- the integrand is nonnegative: no drift difference, transport orthogonal, viscosity dissipative
-  have hdz : ∀ x, drift hs 0 x = 0 := fun x => by simp [drift]
+  have hdz : ∀ x, drift hs 0 x = 0 := fun x ↦ by simp [drift]
   have hnn : ∀ τ, 0 ≤ (⟪(VectorField.inclusion (t := 0) (by linarith) (g τ) : VectorField d 0),
-      VectorField.inclusion (t := 0) (by linarith) (w τ)⟫_ℂ).re := fun τ => by
+      VectorField.inclusion (t := 0) (by linarith) (w τ)⟫_ℂ).re := fun τ ↦ by
     have h := neg_re_inner_linNSRhs_sub_le hs hν v v u₁ u₂ τ
     rw [sub_self, hdz, map_zero, norm_zero, zero_mul] at h
     exact neg_nonpos.mp h
   have hE := ae_norm_sq_eq_of_primitive hs1 hT hwm 0 hg hprim
   filter_upwards [hE, ae_restrict_mem measurableSet_Ioc] with t ht htI
   rw [map_zero, norm_zero] at ht
-  have hI := intervalIntegral.integral_nonneg (μ := volume) htI.1.le (fun τ _ => hnn τ)
+  have hI := intervalIntegral.integral_nonneg (μ := volume) htI.1.le (fun τ _ ↦ hnn τ)
   have hsq : ‖(VectorField.inclusion (t := 0) (by linarith) (w t) : VectorField d 0)‖ ^ 2 ≤ 0 := by
     rw [ht]; nlinarith
   have h0 : VectorField.inclusion (t := 0) (by linarith) (w t)
@@ -296,7 +296,7 @@ theorem linNS_uniqueness (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (h
 `u₀`: it solves the linearized problem with drift `u` itself, and is bounded in `Hˢ`. -/
 def IsNSSolution (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν : ℝ) (u₀ : Solenoidal d s) (T : ℝ)
     (u : ℝ → Solenoidal d (s + 1)) : Prop :=
-  IsLinNSSolution hs ν (fun t => TorusSobolev.Solenoidal.inclusion (t := s) (by linarith) (u t)) u₀
+  IsLinNSSolution hs ν (fun t ↦ TorusSobolev.Solenoidal.inclusion (t := s) (by linarith) (u t)) u₀
       T u ∧
     ∃ R : ℝ, ∀ᵐ t ∂(volume.restrict (Ioc 0 T)), ‖TorusSobolev.Solenoidal.inclusion (t := s)
         (by linarith) (u t)‖ ≤ R

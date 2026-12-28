@@ -32,7 +32,7 @@ variable {d : ℕ}
 
 /-- **Grad's angular cutoff**: the angular part is integrable on the sphere. -/
 def IsGradCutoff (K : CollisionKernel d) : Prop :=
-  ∀ e : Vel d, ‖e‖ = 1 → Integrable (fun σ : sphere (0 : Vel d) 1 => K.ang ⟪e, σ⟫) (sphereMeasure d)
+  ∀ e : Vel d, ‖e‖ = 1 → Integrable (fun σ : sphere (0 : Vel d) 1 ↦ K.ang ⟪e, σ⟫) (sphereMeasure d)
 
 /-- The gain term `Q⁺(f, g)(v) = ∫∫ B(v − v⋆, σ) f(v⋆') g(v')`. -/
 def gain (K : CollisionKernel d) (f g : Vel d → ℝ) (v : Vel d) : ℝ :=

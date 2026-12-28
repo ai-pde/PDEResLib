@@ -37,11 +37,11 @@ local notation "L²" => Lp ℝ 2 (volume : Measure (Vel d × Vel d))
 and `N` is continuous with linear growth, then `∫₀ᵗ F(A_n N A_n u) → ∫₀ᵗ F(N u)`. -/
 theorem tendsto_intervalIntegral_apply_comp {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (A : ℕ → V →L[ℝ] V) {C : ℝ} (hA : ∀ n x, ‖A n x‖ ≤ C * ‖x‖)
-    (hlim : ∀ x, Tendsto (fun n => A n x) atTop (𝓝 x)) {N : V → V} (hN : Continuous N) {K : ℝ}
+    (hlim : ∀ x, Tendsto (fun n ↦ A n x) atTop (𝓝 x)) {N : V → V} (hN : Continuous N) {K : ℝ}
     (hNK : ∀ x, ‖N x‖ ≤ K * ‖x‖) {T t : ℝ} {u : ℝ → V} {F : ℝ → StrongDual ℝ V}
     (hu : MemLp u 2 (volume.restrict (Ioo 0 T))) (hF : MemLp F 2 (volume.restrict (Ioo 0 T)))
     (ht : t ∈ Ioo 0 T) :
-    Tendsto (fun n => ∫ τ in 0..t, F τ (A n (N (A n (u τ))))) atTop
+    Tendsto (fun n ↦ ∫ τ in 0..t, F τ (A n (N (A n (u τ))))) atTop
       (𝓝 (∫ τ in 0..t, F τ (N (u τ)))) := by
   have hμ : volume.restrict (Ioc 0 t) ≤ volume.restrict (Ioo 0 T) :=
     Measure.restrict_mono (Ioc_subset_Ioo_right ht.2) le_rfl
@@ -51,20 +51,20 @@ theorem tendsto_intervalIntegral_apply_comp {V : Type*} [NormedAddCommGroup V] [
     (hA n x).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _))
   have hN' (x : V) : ‖N x‖ ≤ max K 0 * ‖x‖ :=
     (hNK x).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _))
-  have hP (x : V) : Tendsto (fun n => A n (N (A n x))) atTop (𝓝 (N x)) := by
-    have h₁ : Tendsto (fun n => ‖N (A n x) - N x‖) atTop (𝓝 0) := by
+  have hP (x : V) : Tendsto (fun n ↦ A n (N (A n x))) atTop (𝓝 (N x)) := by
+    have h₁ : Tendsto (fun n ↦ ‖N (A n x) - N x‖) atTop (𝓝 0) := by
       simpa using (((hN.tendsto x).comp (hlim x)).sub_const (N x)).norm
-    have h₂ : Tendsto (fun n => A n (N (A n x) - N x)) atTop (𝓝 0) := by
+    have h₂ : Tendsto (fun n ↦ A n (N (A n x) - N x)) atTop (𝓝 0) := by
       have h := h₁.const_mul (max C 0)
       rw [mul_zero] at h
-      exact squeeze_zero_norm (fun n => hA' n _) h
+      exact squeeze_zero_norm (fun n ↦ hA' n _) h
     simpa using h₂.add (hlim (N x))
   simp only [intervalIntegral.integral_of_le ht.1.le]
   refine tendsto_integral_of_dominated_convergence
-    (fun τ => max C 0 ^ 2 * max K 0 * (‖F τ‖ * ‖u τ‖)) (fun n => ?_)
-    ((hFs.norm.integrable_mul hU.norm).const_mul _) (fun n => ae_of_all _ fun τ => ?_)
-    (ae_of_all _ fun τ => (F τ).continuous.continuousAt.tendsto.comp (hP (u τ)))
-  · have hc : Continuous (fun x : V => A n (N (A n x))) :=
+    (fun τ ↦ max C 0 ^ 2 * max K 0 * (‖F τ‖ * ‖u τ‖)) (fun n ↦ ?_)
+    ((hFs.norm.integrable_mul hU.norm).const_mul _) (fun n ↦ ae_of_all _ fun τ ↦ ?_)
+    (ae_of_all _ fun τ ↦ (F τ).continuous.continuousAt.tendsto.comp (hP (u τ)))
+  · have hc : Continuous (fun x : V ↦ A n (N (A n x))) :=
       (A n).continuous.comp (hN.comp (A n).continuous)
     exact (ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂
       hFs.aestronglyMeasurable (hc.comp_aestronglyMeasurable hU.aestronglyMeasurable)
@@ -103,7 +103,7 @@ theorem IsWeakSolution.ae_integralL2_le (N : E.RenormalizedDerivative R) {T : �
   let G := E.toGelfandTriple
   let A := E.regularize
   let B := E.regularizeL2
-  let S := fun n => (E.commutatorL2 n).comp E.toL2
+  let S := fun n ↦ (E.commutatorL2 n).comp E.toL2
   let D (n : ℕ) (t : ℝ) := (F t).comp (A n) - G.j (S n (u t))
   have hD (n : ℕ) : MemLp (D n) 2 μ :=
     (((ContinuousLinearMap.compL ℝ W W ℝ).flip (A n)).comp_memLp' hF).sub
@@ -130,20 +130,20 @@ theorem IsWeakSolution.ae_integralL2_le (N : E.RenormalizedDerivative R) {T : �
       simp [D, S, G, E.toL2_ofTest, sub_eq_add_neg]
     simp only [A] at hU h₀ hS
     simpa only [hU, h₀, hS] using h
-  have hW (n : ℕ) : G.MemW 0 T 2 2 (fun t => A n (u t)) (D n) := by
+  have hW (n : ℕ) : G.MemW 0 T 2 2 (fun t ↦ A n (u t)) (D n) := by
     refine G.memW_of_forall_hasWeakLineDeriv_apply (E.denseRange_ofTest.mono Submodule.subset_span)
       one_le_two one_le_two ((A n).comp_memLp' hu) (hD n) ?_
     rintro _ ⟨φ, rfl⟩
     have hq := ((ContinuousLinearMap.apply ℝ ℝ (E.ofTest φ)).comp
       (G.jι.comp (A n))).comp_memLp' hu
     have hl := (ContinuousLinearMap.apply ℝ ℝ (E.ofTest φ)).comp_memLp' (hD n)
-    have hq' : IntegrableOn (fun t => G.jι (A n (u t)) (E.ofTest φ)) (Ioo 0 T) :=
+    have hq' : IntegrableOn (fun t ↦ G.jι (A n (u t)) (E.ofTest φ)) (Ioo 0 T) :=
       hq.integrable one_le_two
-    have hl' : IntegrableOn (fun t => D n t (E.ofTest φ)) (Ioo 0 T) := hl.integrable one_le_two
+    have hl' : IntegrableOn (fun t ↦ D n t (E.ofTest φ)) (Ioo 0 T) := hl.integrable one_le_two
     exact GelfandTriple.hasWeakLineDeriv_of_forall_compact hq'.locallyIntegrableOn
       hl'.locallyIntegrableOn (hTest n φ)
   obtain ⟨ũ, hũc, hũ, hũ₀, _⟩ := hEq.exists_continuousOn_energy_eq E hT hu hF
-  have hTrace (n : ℕ) : EqOn (B n ∘ ũ) (G.continuousRep 0 T (fun t => A n (u t))) (Icc 0 T) := by
+  have hTrace (n : ℕ) : EqOn (B n ∘ ũ) (G.continuousRep 0 T (fun t ↦ A n (u t))) (Icc 0 T) := by
     refine (G.eqOn_continuousRep hT ((B n).continuous.comp_continuousOn hũc) ?_).symm
     filter_upwards [hũ] with t ht
     change B n (ũ t) = E.toL2 (A n (u t))
@@ -152,9 +152,9 @@ theorem IsWeakSolution.ae_integralL2_le (N : E.RenormalizedDerivative R) {T : �
       R.integralL2 (B n (ũ t)) ≤ R.integralL2 (B n u₀) +
         ∫ τ in 0..t, F τ (A n (N.op (A n (u τ)))) := by
     have h := (hW n).le_add_two_mul_integral_of_subgradient hT
-      (Φ := fun y : L² => 2 * R.integralL2 y) (continuous_const.mul R.continuous_integralL2)
+      (Φ := fun y : L² ↦ 2 * R.integralL2 y) (continuous_const.mul R.continuous_integralL2)
       N.continuous_op N.norm_op_le
-      (fun v y => by
+      (fun v y ↦ by
         rw [E.toGelfandTriple_ι, N.toL2_op]
         linarith [R.integralL2_add_inner_le (E.toL2 v) y])
       ht
@@ -167,12 +167,12 @@ theorem IsWeakSolution.ae_integralL2_le (N : E.RenormalizedDerivative R) {T : �
     linarith
   obtain ⟨C, hC⟩ := E.norm_regularize_le
   filter_upwards [hũ, ae_restrict_mem measurableSet_Ioo] with t ht hti
-  have hLim (f : L²) : Tendsto (fun n => R.integralL2 (B n f)) atTop (𝓝 (R.integralL2 f)) :=
+  have hLim (f : L²) : Tendsto (fun n ↦ R.integralL2 (B n f)) atTop (𝓝 (R.integralL2 f)) :=
     (R.continuous_integralL2.tendsto f).comp (E.tendsto_regularizeL2 f)
   rw [← ht]
   exact le_of_tendsto_of_tendsto' (hLim (ũ t)) ((hLim u₀).add
     (tendsto_intervalIntegral_apply_comp A hC E.tendsto_regularize N.continuous_op N.norm_op_le
-      hu hF hti)) (fun n => hReg n t (Ioo_subset_Icc_self hti))
+      hu hF hti)) (fun n ↦ hReg n t (Ioo_subset_Icc_self hti))
 
 end TransportEnergySpace
 

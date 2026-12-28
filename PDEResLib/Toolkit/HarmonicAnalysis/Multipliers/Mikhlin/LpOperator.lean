@@ -40,8 +40,8 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-- `m` is an `L^p` Fourier multiplier on Schwartz functions with constant `C`. -/
 structure IsLpMultiplier (p : ℝ≥0∞) (m : V → ℂ) (C : ℝ) : Prop where
-  integrable : ∀ F : 𝓢(V, ℂ), Integrable (fun w => m w * 𝓕 (F : V → ℂ) w)
-  bound : ∀ F : 𝓢(V, ℂ), eLpNorm (𝓕⁻ (fun w => m w * 𝓕 (F : V → ℂ) w)) p volume ≤
+  integrable : ∀ F : 𝓢(V, ℂ), Integrable (fun w ↦ m w * 𝓕 (F : V → ℂ) w)
+  bound : ∀ F : 𝓢(V, ℂ), eLpNorm (𝓕⁻ (fun w ↦ m w * 𝓕 (F : V → ℂ) w)) p volume ≤
     ENNReal.ofReal C * eLpNorm (F : V → ℂ) p volume
 
 variable {m : V → ℂ} {C : ℝ}
@@ -66,15 +66,15 @@ theorem fourierInv_const_smul (c : ℂ) (g : V → ℂ) : 𝓕⁻ (c • g) = c 
 namespace IsLpMultiplier
 
 theorem memLp (h : IsLpMultiplier p m C) (F : 𝓢(V, ℂ)) :
-    MemLp (𝓕⁻ (fun w => m w * 𝓕 (F : V → ℂ) w)) p volume :=
+    MemLp (𝓕⁻ (fun w ↦ m w * 𝓕 (F : V → ℂ) w)) p volume :=
   ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne').2 ((h.bound F).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (F.eLpNorm_lt_top p volume))))
 
 /-- The multiplier on Schwartz functions, with values in `L^p`. -/
 def schwartzOp (h : IsLpMultiplier p m C) : 𝓢(V, ℂ) →ₗ[ℂ] Lp ℂ p (volume : Measure V) where
   toFun F := (h.memLp F).toLp _
   map_add' F G := by
-    have hfun : 𝓕⁻ (fun w => m w * 𝓕 ((F + G : 𝓢(V, ℂ)) : V → ℂ) w) =
-        𝓕⁻ (fun w => m w * 𝓕 (F : V → ℂ) w) + 𝓕⁻ (fun w => m w * 𝓕 (G : V → ℂ) w) := by
+    have hfun : 𝓕⁻ (fun w ↦ m w * 𝓕 ((F + G : 𝓢(V, ℂ)) : V → ℂ) w) =
+        𝓕⁻ (fun w ↦ m w * 𝓕 (F : V → ℂ) w) + 𝓕⁻ (fun w ↦ m w * 𝓕 (G : V → ℂ) w) := by
       rw [← SymbolZeroKernel.fourierInv_add (h.integrable F) (h.integrable G)]
       congr 1
       funext w
@@ -82,8 +82,8 @@ def schwartzOp (h : IsLpMultiplier p m C) : 𝓢(V, ℂ) →ₗ[ℂ] Lp ℂ p (v
     simp_rw [hfun]
     exact MemLp.toLp_add _ _
   map_smul' c F := by
-    have hfun : 𝓕⁻ (fun w => m w * 𝓕 ((c • F : 𝓢(V, ℂ)) : V → ℂ) w) =
-        c • 𝓕⁻ (fun w => m w * 𝓕 (F : V → ℂ) w) := by
+    have hfun : 𝓕⁻ (fun w ↦ m w * 𝓕 ((c • F : 𝓢(V, ℂ)) : V → ℂ) w) =
+        c • 𝓕⁻ (fun w ↦ m w * 𝓕 (F : V → ℂ) w) := by
       rw [← fourierInv_const_smul]
       congr 1
       funext w
@@ -120,7 +120,7 @@ theorem lpCLM_toLp (h : IsLpMultiplier p m C) (hp : p ≠ ⊤) (F : 𝓢(V, ℂ)
 
 /-- On Schwartz functions, `T_m F = 𝓕⁻(m · 𝓕 F)` almost everywhere. -/
 theorem coeFn_lpCLM_toLp (h : IsLpMultiplier p m C) (hp : p ≠ ⊤) (F : 𝓢(V, ℂ)) :
-    h.lpCLM (F.toLp p) =ᵐ[volume] 𝓕⁻ (fun w => m w * 𝓕 (F : V → ℂ) w) := by
+    h.lpCLM (F.toLp p) =ᵐ[volume] 𝓕⁻ (fun w ↦ m w * 𝓕 (F : V → ℂ) w) := by
   rw [h.lpCLM_toLp hp]
   exact (h.memLp F).coeFn_toLp
 
@@ -136,7 +136,7 @@ theorem coe_lpCLM (h : IsLpMultiplier p m C) (hp : p ≠ ⊤) (hm : m.HasTempera
     ((h.lpCLM f : Lp ℂ p (volume : Measure V)) : 𝓢'(V, ℂ)) =
       TemperedDistribution.fourierMultiplierCLM ℂ m (f : 𝓢'(V, ℂ)) := by
   set ι := MeasureTheory.Lp.toTemperedDistributionCLM ℂ (volume : Measure V) p
-  refine (denseRange_toLp hp).induction_on (p := fun f =>
+  refine (denseRange_toLp hp).induction_on (p := fun f ↦
       ((h.lpCLM f : Lp ℂ p (volume : Measure V)) : 𝓢'(V, ℂ)) =
         TemperedDistribution.fourierMultiplierCLM ℂ m (f : 𝓢'(V, ℂ))) f
     (isClosed_eq (ι.continuous.comp h.lpCLM.continuous)
@@ -181,13 +181,13 @@ variable {n : ℕ}
 theorem integrable_mul_fourier_of_isSymbolZero {m : EuclideanSpace ℝ (Fin n) → ℂ} {A : ℕ → ℝ}
     {N : ℕ} (hsm : ∀ w, w ≠ 0 → ContDiffAt ℝ ∞ m w) (hsym : IsSymbolZero N A m)
     (F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
-    Integrable (fun w => m w * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w) := by
+    Integrable (fun w ↦ m w * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w) := by
   have hFi : Integrable (𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ)) := by
     rw [← SchwartzMap.fourier_coe]; exact (𝓕 F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)).integrable
   have hmeas : Measurable m := measurable_of_continuousOn_compl_singleton 0
-    fun w hw => (hsm w hw).continuousAt.continuousWithinAt
+    fun w hw ↦ (hsm w hw).continuousAt.continuousWithinAt
   refine hFi.bdd_mul (c := max (A 0) ‖m 0‖) hmeas.aestronglyMeasurable
-    (Eventually.of_forall fun w => ?_)
+    (Eventually.of_forall fun w ↦ ?_)
   by_cases hw : w = 0
   · rw [hw]; exact le_max_right _ _
   · exact (IsSymbolZero.norm_le hsym hw).trans (le_max_left _ _)
@@ -200,8 +200,8 @@ theorem exists_isLpMultiplier (hn : 0 < n) {p : ℝ≥0∞} (hp1 : 1 < p) (hp2 :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ m : EuclideanSpace ℝ (Fin n) → ℂ,
       (∀ w, w ≠ 0 → ContDiffAt ℝ ∞ m w) → IsSymbolZero (n + 2) A m → IsLpMultiplier p m C := by
   obtain ⟨C, hC⟩ := exists_eLpNorm_fourierInv_mul_fourier_le hn hp1 hp2 A
-  refine ⟨max C 0, le_max_right _ _, fun m hsm hsym =>
-    ⟨integrable_mul_fourier_of_isSymbolZero hsm hsym, fun F => ?_⟩⟩
+  refine ⟨max C 0, le_max_right _ _, fun m hsm hsym ↦
+    ⟨integrable_mul_fourier_of_isSymbolZero hsm hsym, fun F ↦ ?_⟩⟩
   exact (hC m hsm hsym F).trans
     (mul_le_mul_left (ENNReal.ofReal_le_ofReal (le_max_left _ _)) _)
 
@@ -214,7 +214,7 @@ theorem exists_distLpNorm_fourierMultiplierCLM_le (hn : 0 < n) {p : ℝ≥0∞} 
         Besov.distLpNorm p (TemperedDistribution.fourierMultiplierCLM ℂ m u) ≤
           C * Besov.distLpNorm p u := by
   obtain ⟨C, hC0, hC⟩ := exists_isLpMultiplier hn hp1 hp2 A
-  refine ⟨ENNReal.ofReal (max C 1), ENNReal.ofReal_ne_top, fun m hm hsym u => ?_⟩
-  exact (hC m (fun w _ => hm.1.contDiffAt) hsym).distLpNorm_fourierMultiplierCLM_le hp2 hm u
+  refine ⟨ENNReal.ofReal (max C 1), ENNReal.ofReal_ne_top, fun m hm hsym u ↦ ?_⟩
+  exact (hC m (fun w _ ↦ hm.1.contDiffAt) hsym).distLpNorm_fourierMultiplierCLM_le hp2 hm u
 
 end Mikhlin

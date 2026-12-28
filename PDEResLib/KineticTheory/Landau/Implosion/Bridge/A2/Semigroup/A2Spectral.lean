@@ -38,12 +38,12 @@ theorem exists_gen_eigen_of_T1 (W : Submodule ℂ H) [FiniteDimensional ℂ W]
       T.generator x = z • (x : H) ∧ ν = Complex.exp z := by
   set W' : Submodule ℂ H := W ⊓ LinearMap.ker ((T 1 : H →ₗ[ℂ] H) - ν • LinearMap.id)
   have hW'W : W' ≤ W := inf_le_left
-  have hmemW : ∀ x, x ∈ W' ↔ x ∈ W ∧ T 1 x = ν • x := fun x => by
+  have hmemW : ∀ x, x ∈ W' ↔ x ∈ W ∧ T 1 x = ν • x := fun x ↦ by
     simp only [W', Submodule.mem_inf, LinearMap.mem_ker, LinearMap.sub_apply,
       LinearMap.smul_apply, LinearMap.id_apply, ContinuousLinearMap.coe_coe, sub_eq_zero]
   haveI : FiniteDimensional ℂ W' := Submodule.finiteDimensional_of_le hW'W
   haveI : Nontrivial W' := nontrivial_of_ne (⟨v, (hmemW v).2 ⟨hv, hvν⟩⟩ : W') 0
-    (fun h => hv0 (congrArg Subtype.val h))
+    (fun h ↦ hv0 (congrArg Subtype.val h))
   have hAW' : ∀ x : W', T.generator ⟨(x : H), hD x (hW'W x.2)⟩ ∈ W' := by
     intro x
     have hx := (hmemW x).1 x.2
@@ -53,18 +53,18 @@ theorem exists_gen_eigen_of_T1 (W : Submodule ℂ H) [FiniteDimensional ℂ W]
         T.generator.domain) = ν • ⟨(x : H), hD x (hW'W x.2)⟩ := Subtype.ext hx.2
     rw [this, LinearPMap.map_smul]
   let B : W' →ₗ[ℂ] W' :=
-    { toFun := fun x => ⟨T.generator ⟨(x : H), hD x (hW'W x.2)⟩, hAW' x⟩
-      map_add' := fun x y => Subtype.ext (by
+    { toFun := fun x ↦ ⟨T.generator ⟨(x : H), hD x (hW'W x.2)⟩, hAW' x⟩
+      map_add' := fun x y ↦ Subtype.ext (by
         change T.generator ⟨(x : H) + y, _⟩ = T.generator ⟨(x : H), _⟩ +
           T.generator ⟨(y : H), _⟩
         rw [← LinearPMap.map_add]; rfl)
-      map_smul' := fun c x => Subtype.ext (by
+      map_smul' := fun c x ↦ Subtype.ext (by
         change T.generator ⟨c • (x : H), _⟩ = c • T.generator ⟨(x : H), _⟩
         rw [← LinearPMap.map_smul]; rfl) }
   obtain ⟨z, hz⟩ := Module.End.exists_eigenvalue B
   obtain ⟨u, hu⟩ := hz.exists_hasEigenvector
   have hBu : B u = z • u := Module.End.mem_eigenspace_iff.1 hu.1
-  have hu0 : (u : H) ≠ 0 := fun h => hu.2 (Subtype.ext h)
+  have hu0 : (u : H) ≠ 0 := fun h ↦ hu.2 (Subtype.ext h)
   have hAu : T.generator ⟨(u : H), hD u (hW'W u.2)⟩ = z • (u : H) := congrArg Subtype.val hBu
   have hexp := T.apply_eq_exp_smul_of_eigen ⟨(u : H), hD u (hW'W u.2)⟩ hAu zero_le_one
   have hνu := ((hmemW u).1 u.2).2
@@ -84,17 +84,17 @@ theorem forward_decay_of_spec (W : Submodule ℂ H) [FiniteDimensional ℂ W]
     ∃ C : ℝ, ∀ t : ℝ, 0 ≤ t → ∀ f ∈ W, ‖T t f‖ ≤ C * Real.exp (-lamS * t) * ‖f‖ := by
   by_cases hWt : Nontrivial W
   swap
-  · refine ⟨0, fun t ht f hf => ?_⟩
+  · refine ⟨0, fun t ht f hf ↦ ?_⟩
     rw [not_nontrivial_iff_subsingleton] at hWt
     have : (⟨f, hf⟩ : W) = 0 := Subsingleton.elim _ _
     have hf0 : f = 0 := congrArg Subtype.val this
     simp [hf0]
   set a : W →L[ℂ] W := LinearMap.toContinuousLinearMap
-    ((T 1 : H →ₗ[ℂ] H).restrict fun x hx => hTW 1 zero_le_one x hx)
-  have ha_apply : ∀ x : W, ((a x : W) : H) = T 1 x := fun x => rfl
+    ((T 1 : H →ₗ[ℂ] H).restrict fun x hx ↦ hTW 1 zero_le_one x hx)
+  have ha_apply : ∀ x : W, ((a x : W) : H) = T 1 x := fun x ↦ rfl
   have hev : ∀ μ : ℂ, ∀ w : W, w ≠ 0 → a w = μ • w → ‖μ‖ < Real.exp (-lamS) := by
     intro μ w hw haw
-    have hw' : (w : H) ≠ 0 := fun h => hw (Subtype.ext h)
+    have hw' : (w : H) ≠ 0 := fun h ↦ hw (Subtype.ext h)
     obtain ⟨z, x, hx0, hxW, hxz, hμ⟩ := exists_gen_eigen_of_T1 T W hD hAW w.2 hw'
       (by rw [← ha_apply, haw]; rfl)
     have hre := hspec z x hx0 hxW hxz
@@ -105,7 +105,7 @@ theorem forward_decay_of_spec (W : Submodule ℂ H) [FiniteDimensional ℂ W]
   have hC00 : 0 ≤ C0 := by
     have h := (norm_nonneg _).trans (hC0 0)
     simpa using h
-  refine ⟨C0 * M * Real.exp |om| * Real.exp |lamS|, fun t ht f hf => ?_⟩
+  refine ⟨C0 * M * Real.exp |om| * Real.exp |lamS|, fun t ht f hf ↦ ?_⟩
   set n : ℕ := ⌊t⌋₊
   have hnt : (n : ℝ) ≤ t := Nat.floor_le ht
   have hnt' : t < n + 1 := Nat.lt_floor_add_one t
@@ -158,10 +158,10 @@ theorem map_biSup_maxGen_le {V : Type*} [AddCommGroup V] [Module ℂ V] {A g : M
     (h : Commute A g) (s : Set ℂ) :
     (⨆ z ∈ s, A.maxGenEigenspace z).map g ≤ ⨆ z ∈ s, A.maxGenEigenspace z := by
   rw [Submodule.map_iSup]
-  refine iSup_mono fun z => ?_
+  refine iSup_mono fun z ↦ ?_
   rw [Submodule.map_iSup]
-  refine iSup_mono fun _ => ?_
-  exact Submodule.map_le_iff_le_comap.2 fun x hx =>
+  refine iSup_mono fun _ ↦ ?_
+  exact Submodule.map_le_iff_le_comap.2 fun x hx ↦
     Module.End.mapsTo_maxGenEigenspace_of_comm h z hx
 
 /-- A map preserving both summands of a direct sum commutes with the projection. -/
@@ -201,11 +201,11 @@ theorem exists_refined_splitting (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
     rintro _ ⟨y, rfl⟩
     change (Q * Q) y = Q y
     rw [hQ]
-  have hD : ∀ f ∈ V, f ∈ T.generator.domain := fun f hf => by
+  have hD : ∀ f ∈ V, f ∈ T.generator.domain := fun f hf ↦ by
     rw [← hQV f hf]; exact hdom f
-  have hTV : ∀ t : ℝ, 0 ≤ t → ∀ f ∈ V, T t f ∈ V := fun t ht f hf => by
+  have hTV : ∀ t : ℝ, 0 ≤ t → ∀ f ∈ V, T t f ∈ V := fun t ht f hf ↦ by
     refine ⟨T t f, ?_⟩
-    have := congrArg (fun S : H →L[ℂ] H => S f) (hcomm t ht).eq
+    have := congrArg (fun S : H →L[ℂ] H ↦ S f) (hcomm t ht).eq
     change T t (Q f) = Q (T t f) at this
     change Q (T t f) = T t f
     rw [← this, hQV f hf]
@@ -217,21 +217,21 @@ theorem exists_refined_splitting (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
     exact V.smul_mem _ (V.sub_mem (hTV h' (le_of_lt hh') _ hx) hx)
   -- `A` and `T t` on `V`
   let A : Module.End ℂ V :=
-    { toFun := fun v => ⟨T.generator ⟨v, hD v v.2⟩, hAV _ v.2⟩
-      map_add' := fun x y => Subtype.ext (by
+    { toFun := fun v ↦ ⟨T.generator ⟨v, hD v v.2⟩, hAV _ v.2⟩
+      map_add' := fun x y ↦ Subtype.ext (by
         change T.generator ⟨(x : H) + y, _⟩ = T.generator ⟨(x : H), _⟩ +
           T.generator ⟨(y : H), _⟩
         rw [← LinearPMap.map_add]; rfl)
-      map_smul' := fun c x => Subtype.ext (by
+      map_smul' := fun c x ↦ Subtype.ext (by
         change T.generator ⟨c • (x : H), _⟩ = c • T.generator ⟨(x : H), _⟩
         rw [← LinearPMap.map_smul]; rfl) }
-  have hA : ∀ v : V, (A v : H) = T.generator ⟨v, hD v v.2⟩ := fun v => rfl
-  let Tt : ℝ → Module.End ℂ V := fun t =>
+  have hA : ∀ v : V, (A v : H) = T.generator ⟨v, hD v v.2⟩ := fun v ↦ rfl
+  let Tt : ℝ → Module.End ℂ V := fun t ↦
     if ht : 0 ≤ t then (T t : H →ₗ[ℂ] H).restrict (hTV t ht) else 0
-  have hTt : ∀ t (ht : 0 ≤ t) (v : V), (Tt t v : H) = T t v := fun t ht v => by
+  have hTt : ∀ t (ht : 0 ≤ t) (v : V), (Tt t v : H) = T t v := fun t ht v ↦ by
     simp only [Tt, dif_pos ht]; rfl
-  have hcommA : ∀ t, 0 ≤ t → Commute A (Tt t) := fun t ht => by
-    refine LinearMap.ext fun v => Subtype.ext ?_
+  have hcommA : ∀ t, 0 ≤ t → Commute A (Tt t) := fun t ht ↦ by
+    refine LinearMap.ext fun v ↦ Subtype.ext ?_
     change (A (Tt t v) : H) = (Tt t (A v) : H)
     have e1 : (A (Tt t v) : H) = T.generator ⟨T t v, T.apply_mem_domain (hD v v.2) ht⟩ := by
       rw [hA]
@@ -246,53 +246,53 @@ theorem exists_refined_splitting (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
   have hc : IsCompl Vp Vm := by
     refine ⟨(Module.End.independent_maxGenEigenspace A).disjoint_biSup_biSup
       disjoint_compl_right, codisjoint_iff.2 ?_⟩
-    have h := iSup_split (fun z => A.maxGenEigenspace z) (· ∈ s)
+    have h := iSup_split (fun z ↦ A.maxGenEigenspace z) (· ∈ s)
     rw [Module.End.iSup_maxGenEigenspace_eq_top] at h
     exact h.symm
-  have hpm : ∀ g : Module.End ℂ V, Commute A g → Vp.map g ≤ Vp ∧ Vm.map g ≤ Vm := fun g h =>
+  have hpm : ∀ g : Module.End ℂ V, Commute A g → Vp.map g ≤ Vp ∧ Vm.map g ≤ Vm := fun g h ↦
     ⟨map_biSup_maxGen_le h s, map_biSup_maxGen_le h sᶜ⟩
   set prj : V →ₗ[ℂ] V := Vp.projection Vm hc
-  have hprjT : ∀ t, 0 ≤ t → ∀ v, prj (Tt t v) = Tt t (prj v) := fun t ht v =>
+  have hprjT : ∀ t, 0 ≤ t → ∀ v, prj (Tt t v) = Tt t (prj v) := fun t ht v ↦
     projection_comm hc (hpm _ (hcommA t ht)).1 (hpm _ (hcommA t ht)).2 v
   -- the eigenvector argument
-  have heig : ∀ (z : ℂ) (v : V), A v = z • v → v ∈ A.maxGenEigenspace z := fun z v h =>
+  have heig : ∀ (z : ℂ) (v : V), A v = z • v → v ∈ A.maxGenEigenspace z := fun z v h ↦
     Module.End.eigenspace_le_maxGenEigenspace (Module.End.mem_eigenspace_iff.2 h)
-  have hdisj : ∀ v : V, v ∈ Vp → v ∈ Vm → v = 0 := fun v h1 h2 =>
+  have hdisj : ∀ v : V, v ∈ Vp → v ∈ Vm → v = 0 := fun v h1 h2 ↦
     (Submodule.disjoint_def.1 hc.disjoint) v h1 h2
   -- the projection `Q'`
-  let QV : H →L[ℂ] V := Q.codRestrict V fun x => LinearMap.mem_range_self _ x
+  let QV : H →L[ℂ] V := Q.codRestrict V fun x ↦ LinearMap.mem_range_self _ x
   set Q' : H →L[ℂ] H := V.subtypeL.comp ((LinearMap.toContinuousLinearMap prj).comp QV)
-  have hQ' : ∀ x, Q' x = (prj (QV x) : H) := fun x => rfl
-  have hQVv : ∀ v : V, QV v = v := fun v => Subtype.ext (hQV v v.2)
-  have hprjp : ∀ v, prj (prj v) = prj v := fun v =>
+  have hQ' : ∀ x, Q' x = (prj (QV x) : H) := fun x ↦ rfl
+  have hQVv : ∀ v : V, QV v = v := fun v ↦ Subtype.ext (hQV v v.2)
+  have hprjp : ∀ v, prj (prj v) = prj v := fun v ↦
     Submodule.projection_apply_of_mem_left hc (Submodule.projection_apply_mem hc v)
-  have hQ'V : ∀ x, Q' x ∈ V := fun x => (prj (QV x)).2
-  have hQ'Q' : ∀ x, Q' (Q' x) = Q' x := fun x => by
+  have hQ'V : ∀ x, Q' x ∈ V := fun x ↦ (prj (QV x)).2
+  have hQ'Q' : ∀ x, Q' (Q' x) = Q' x := fun x ↦ by
     rw [hQ' (Q' x), show QV (Q' x) = prj (QV x) from
       (hQVv ⟨_, hQ'V x⟩).trans rfl, hprjp]
     rfl
-  refine ⟨Q', ContinuousLinearMap.ext hQ'Q', ?_, ?_, fun x => hD _ (hQ'V x), ?_,
+  refine ⟨Q', ContinuousLinearMap.ext hQ'Q', ?_, ?_, fun x ↦ hD _ (hQ'V x), ?_,
     hQ'V, ?_⟩
   · exact Submodule.finiteDimensional_of_le
       (show LinearMap.range (Q' : H →ₗ[ℂ] H) ≤ V from by rintro _ ⟨x, rfl⟩; exact hQ'V x)
   · -- commutation
     intro t ht
-    refine ContinuousLinearMap.ext fun x => ?_
+    refine ContinuousLinearMap.ext fun x ↦ ?_
     change T t (Q' x) = Q' (T t x)
     have hQT : QV (T t x) = Tt t (QV x) := Subtype.ext (by
       rw [hTt t ht]
       change Q (T t x) = T t (Q x)
-      exact (congrArg (fun S : H →L[ℂ] H => S x) (hcomm t ht).eq).symm)
+      exact (congrArg (fun S : H →L[ℂ] H ↦ S x) (hcomm t ht).eq).symm)
     rw [hQ', hQ', hQT, hprjT t ht, hTt t ht]
   · -- decay
     obtain ⟨C, hC⟩ := hdec
     set Wm : Submodule ℂ H := Vm.map V.subtype
     haveI : FiniteDimensional ℂ Wm := inferInstance
-    have hWmV : ∀ y ∈ Wm, ∃ v : V, v ∈ Vm ∧ (v : H) = y := fun y hy => by
+    have hWmV : ∀ y ∈ Wm, ∃ v : V, v ∈ Vm ∧ (v : H) = y := fun y hy ↦ by
       obtain ⟨v, hv, rfl⟩ := hy; exact ⟨v, hv, rfl⟩
-    have hDm : ∀ f ∈ Wm, f ∈ T.generator.domain := fun f hf => by
+    have hDm : ∀ f ∈ Wm, f ∈ T.generator.domain := fun f hf ↦ by
       obtain ⟨v, -, rfl⟩ := hWmV f hf; exact hD v v.2
-    have hTm : ∀ t : ℝ, 0 ≤ t → ∀ f ∈ Wm, T t f ∈ Wm := fun t ht f hf => by
+    have hTm : ∀ t : ℝ, 0 ≤ t → ∀ f ∈ Wm, T t f ∈ Wm := fun t ht f hf ↦ by
       obtain ⟨v, hv, rfl⟩ := hWmV f hf
       exact ⟨Tt t v, (hpm _ (hcommA t ht)).2 ⟨v, hv, rfl⟩, hTt t ht v⟩
     have hAm : ∀ x : T.generator.domain, (x : H) ∈ Wm → T.generator x ∈ Wm := by
@@ -312,12 +312,12 @@ theorem exists_refined_splitting (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
         rw [hA, Submodule.coe_smul]
         have e : (⟨(v : H), hD v v.2⟩ : T.generator.domain) = x := Subtype.ext hvx
         rw [e, hxz, hvx])
-      have hvp : v ∈ Vp := (le_biSup (fun z => A.maxGenEigenspace z) (show z ∈ s from hre))
+      have hvp : v ∈ Vp := (le_biSup (fun z ↦ A.maxGenEigenspace z) (show z ∈ s from hre))
         (heig z v hAv)
       have := hdisj v hvp hv
       exact hx0 (by rw [← hvx, this]; rfl)
     obtain ⟨Cm, hCm⟩ := forward_decay_of_spec T Wm hDm hTm hAm hlt hspec
-    refine ⟨|C| * (1 + ‖Q‖) + |Cm| * ‖Q‖, fun t ht x hx => ?_⟩
+    refine ⟨|C| * (1 + ‖Q‖) + |Cm| * ‖Q‖, fun t ht x hx ↦ ?_⟩
     have hQx : QV x ∈ Vm := by
       have : prj (QV x) = 0 := Subtype.ext (by rw [← hQ']; exact hx)
       exact (Submodule.projection_apply_eq_zero_iff hc).1 this
@@ -355,8 +355,8 @@ theorem exists_refined_splitting (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
     have hAv : A v = z • v := Subtype.ext (by rw [hA, Submodule.coe_smul]; exact hxz)
     by_contra hre
     push Not at hre
-    have hvm : v ∈ Vm := (le_biSup (fun z => A.maxGenEigenspace z)
-      (show z ∈ sᶜ from fun h => absurd h (not_lt.2 hre))) (heig z v hAv)
+    have hvm : v ∈ Vm := (le_biSup (fun z ↦ A.maxGenEigenspace z)
+      (show z ∈ sᶜ from fun h ↦ absurd h (not_lt.2 hre))) (heig z v hAv)
     exact hx0 (congrArg Subtype.val (hdisj v hvp hvm))
 
 end KineticTheory.Landau.Implosion.A2

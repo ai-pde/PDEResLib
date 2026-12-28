@@ -63,7 +63,7 @@ theorem norm_sub_le_of_fderiv_bound {K : EuclideanSpace ℝ (Fin n) → ℂ} (hK
           exact pow_le_pow_left₀ (by positivity) hz'.le _
       _ = 2 ^ (n + 1) * A / ‖x‖ ^ (n + 1) := by
           rw [div_pow]; field_simp
-  have h := Convex.norm_image_sub_le_of_norm_fderiv_le (fun z _ => hK z) hbound
+  have h := Convex.norm_image_sub_le_of_norm_fderiv_le (fun z _ ↦ hK z) hbound
     (convex_segment _ _) (right_mem_segment ℝ (x - y) x) (left_mem_segment ℝ (x - y) x)
   rwa [sub_sub_cancel_left, norm_neg, div_mul_eq_mul_div] at h
 
@@ -96,17 +96,17 @@ theorem lintegral_enorm_sub_le (hn : 0 < n) {K : EuclideanSpace ℝ (Fin n) → 
     measurableSet_lt measurable_const (by fun_prop)
   set C : ℝ := 2 ^ (n + 1) * A * ‖y - c‖ with hC
   have hC0 : 0 ≤ C := by positivity
-  set F : EuclideanSpace ℝ (Fin n) → ℝ≥0∞ := fun z =>
+  set F : EuclideanSpace ℝ (Fin n) → ℝ≥0∞ := fun z ↦
     {z : EuclideanSpace ℝ (Fin n) | 2 * r < ‖z‖}.indicator
-      (fun z => ‖K (z - (y - c)) - K z‖ₑ) z with hF
+      (fun z ↦ ‖K (z - (y - c)) - K z‖ₑ) z with hF
   have heq : ∀ x : EuclideanSpace ℝ (Fin n),
       {x : EuclideanSpace ℝ (Fin n) | 2 * r < ‖x - c‖}.indicator
-        (fun x => ‖K (x - y) - K (x - c)‖ₑ) x = F (x - c) := by
+        (fun x ↦ ‖K (x - y) - K (x - c)‖ₑ) x = F (x - c) := by
     intro x
     simp only [hF, Set.indicator, Set.mem_setOf_eq]
     have : x - c - (y - c) = x - y := by abel
     rw [this]
-  have hint : IntegrableOn (fun z : EuclideanSpace ℝ (Fin n) => C * ‖z‖ ^ ((0 : ℝ) - n - 1))
+  have hint : IntegrableOn (fun z : EuclideanSpace ℝ (Fin n) ↦ C * ‖z‖ ^ ((0 : ℝ) - n - 1))
       {z : EuclideanSpace ℝ (Fin n) | 2 * r < ‖z‖} :=
     (HomogeneousKernelAnnulus.integrableOn_rpow_norm_gtNorm_E hn (by norm_num) h2r).const_mul C
   calc ∫⁻ x in {x : EuclideanSpace ℝ (Fin n) | 2 * r < ‖x - c‖}, ‖K (x - y) - K (x - c)‖ₑ
@@ -118,13 +118,13 @@ theorem lintegral_enorm_sub_le (hn : 0 < n) {K : EuclideanSpace ℝ (Fin n) → 
         lintegral_indicator hmeas' _
     _ ≤ ∫⁻ z in {z : EuclideanSpace ℝ (Fin n) | 2 * r < ‖z‖},
           ENNReal.ofReal (C * ‖z‖ ^ ((0 : ℝ) - n - 1)) := by
-        refine setLIntegral_mono' hmeas' fun z hz => ?_
+        refine setLIntegral_mono' hmeas' fun z hz ↦ ?_
         have hz : 2 * r < ‖z‖ := hz
         exact enorm_sub_le_ofReal_mul_rpow hK hA0 hA (by linarith)
     _ = ENNReal.ofReal (∫ z in {z : EuclideanSpace ℝ (Fin n) | 2 * r < ‖z‖},
           C * ‖z‖ ^ ((0 : ℝ) - n - 1)) := by
         rw [ofReal_integral_eq_lintegral_ofReal hint
-          (Filter.Eventually.of_forall fun z => by positivity)]
+          (Filter.Eventually.of_forall fun z ↦ by positivity)]
     _ = ENNReal.ofReal (C * (UnitSphereArea.unitSphereArea n *
           ((2 * r) ^ ((0 : ℝ) - 1) / (1 - 0)))) := by
         rw [integral_const_mul,

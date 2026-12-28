@@ -34,7 +34,7 @@ open scoped ENNReal
 namespace PDEResLib
 
 /-- `FrobeniusMultilinear E F j` is second-countable when `F` is: it embeds isometrically into
-the finite product `PiLp 2 (fun _ => F)` (`PDEResLib.FrobeniusMultilinear.toPiLpStdₗᵢ`). -/
+the finite product `PiLp 2 (fun _ ↦ F)` (`PDEResLib.FrobeniusMultilinear.toPiLpStdₗᵢ`). -/
 instance FrobeniusMultilinear.instSecondCountableTopology {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] [SecondCountableTopology F] {j : ℕ} :

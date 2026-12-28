@@ -25,7 +25,7 @@ variable {G : Type} [NormedAddCommGroup G] [NormedSpace ℝ G]
 theorem duhamel_eq_scaled (c : ℝ → ℝ) (O : ℝ → G) (s : ℝ) :
     ∫ s' in (0 : ℝ)..s, c s' • O (s - s') = s • ∫ u in (0 : ℝ)..1, c (s * u) • O (s - s * u) := by
   have h := smul_integral_comp_mul_left (a := 0) (b := 1)
-    (fun s' => c s' • O (s - s')) s
+    (fun s' ↦ c s' • O (s - s')) s
   simp only [mul_zero, mul_one] at h
   exact h.symm
 

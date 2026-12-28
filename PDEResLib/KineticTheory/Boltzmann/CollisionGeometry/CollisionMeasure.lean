@@ -68,7 +68,7 @@ theorem measurePreserving_exchangeParticleLabels_withDensity {w : Z → ℝ≥0�
 /-- The incoming pair marginal of a collision density is its angular integral. -/
 theorem map_fst_collision_withDensity {W : Z → ℝ≥0∞} (hW : Measurable W) :
     (((volume.prod volume).prod (sphereMeasure d)).withDensity W).map Prod.fst =
-      (volume.prod volume).withDensity (fun y =>
+      (volume.prod volume).withDensity (fun y ↦
         ∫⁻ σ : sphere (0 : Vel d) 1, W (y, σ) ∂sphereMeasure d) := by
   apply Measure.ext
   intro A hA
@@ -85,10 +85,10 @@ theorem map_fst_collision_withDensity {W : Z → ℝ≥0∞} (hW : Measurable W)
   change (∫⁻ σ, (Prod.fst ⁻¹' A).indicator W (y, σ) ∂ρ) = A.indicator T y
   by_cases hy : y ∈ A
   · rw [indicator_of_mem hy]
-    exact lintegral_congr fun σ => indicator_of_mem (show (y, σ) ∈ Prod.fst ⁻¹' A from hy) _
+    exact lintegral_congr fun σ ↦ indicator_of_mem (show (y, σ) ∈ Prod.fst ⁻¹' A from hy) _
   · rw [indicator_of_notMem hy]
     apply lintegral_eq_zero_of_ae_eq_zero
-    exact Filter.Eventually.of_forall fun σ =>
+    exact Filter.Eventually.of_forall fun σ ↦
       indicator_of_notMem (show (y, σ) ∉ Prod.fst ⁻¹' A from hy) _
 
 end KineticTheory.Boltzmann

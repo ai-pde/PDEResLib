@@ -82,14 +82,14 @@ theorem collisionDifferenceEnergy_eq_add (K : CollisionKernel d) (g : Vel d → 
 compare the corresponding localized energies. Coincident velocities contribute zero. -/
 theorem collisionDifferenceEnergyOn_le_mul_of_kin_le
     {K L : CollisionKernel d} {g : Vel d → ℝ} {S : Set Z} (hS : MeasurableSet S)
-    (hK : Measurable fun x : Z => K.kin (rel(x)))
-    (hL : Measurable fun x : Z => L.kin (rel(x))) (hb : Measurable L.ang)
+    (hK : Measurable fun x : Z ↦ K.kin (rel(x)))
+    (hL : Measurable fun x : Z ↦ L.kin (rel(x))) (hb : Measurable L.ang)
     (hang : K.ang = L.ang) (hg : Measurable g) {C : ℝ} (hC : 0 ≤ C)
     (hkin : ∀ x ∈ S, 0 < rel(x) → K.kin (rel(x)) ≤ C * L.kin (rel(x))) :
     collisionDifferenceEnergyOn K g S ≤
       ENNReal.ofReal C * collisionDifferenceEnergyOn L g S := by
   let P : Measure Z := ((volume : Measure (Vel d)).prod volume).prod (sphereMeasure d)
-  let F : Z → ℝ≥0∞ := fun x => ENNReal.ofReal
+  let F : Z → ℝ≥0∞ := fun x ↦ ENNReal.ofReal
     (stdMaxwellian d x.1.2 * (g (postVel x.1.1 x.1.2 x.2) - g x.1.1) ^ 2)
   have hF : Measurable F := by
     dsimp [F]
@@ -97,7 +97,7 @@ theorem collisionDifferenceEnergyOn_le_mul_of_kin_le
     fun_prop
   let W (J : CollisionKernel d) (x : Z) :=
     ENNReal.ofReal (J.B (x.1.1 - x.1.2) x.2)
-  have hW (J : CollisionKernel d) (hj : Measurable fun x : Z => J.kin (rel(x)))
+  have hW (J : CollisionKernel d) (hj : Measurable fun x : Z ↦ J.kin (rel(x)))
       (ha : Measurable J.ang) : Measurable (W J) :=
     (hj.mul (ha.comp (by fun_prop))).ennreal_ofReal
   have hKW := hW K hK (hang ▸ hb)
@@ -136,16 +136,16 @@ private theorem sq_rpow_half (γ : ℝ) {r : ℝ} (hr : 0 ≤ r) :
   congr 1
   ring
 
-/-- If `∀ r ≥ 0, K.kin r = r ^ γ`, then `fun x : Z => K.kin (rel(x))` is measurable. -/
+/-- If `∀ r ≥ 0, K.kin r = r ^ γ`, then `fun x : Z ↦ K.kin (rel(x))` is measurable. -/
 private theorem measurable_kineticPower_on_collisions {K : CollisionKernel d} {γ : ℝ}
-    (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) : Measurable fun x : Z => K.kin (rel(x)) := by
+    (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) : Measurable fun x : Z ↦ K.kin (rel(x)) := by
   simp_rw [hkin _ (norm_nonneg _)]
   fun_prop
 
-/-- `fun x : Z => (K.regularizedPower γ).kin (rel(x))` is measurable. -/
+/-- `fun x : Z ↦ (K.regularizedPower γ).kin (rel(x))` is measurable. -/
 private theorem measurable_regularizedPower_on_collisions (K : CollisionKernel d) (γ : ℝ) :
-    Measurable fun x : Z => (K.regularizedPower γ).kin (rel(x)) := by
-  change Measurable fun x : Z => (1 + rel(x) ^ 2) ^ (γ / 2)
+    Measurable fun x : Z ↦ (K.regularizedPower γ).kin (rel(x)) := by
+  change Measurable fun x : Z ↦ (1 + rel(x) ^ 2) ^ (γ / 2)
   fun_prop
 
 /-- The radial kinetic power and its regularization are comparable at
@@ -214,7 +214,7 @@ theorem collisionDifferenceEnergy_regularizedPower_le_of_nonpos
     (K := K.regularizedPower γ) (L := K) (S := univ)
     MeasurableSet.univ hreg hk hb rfl hg (C := 1) zero_le_one
   rw [ENNReal.ofReal_one, one_mul] at h
-  refine h (fun x _ hr => ?_)
+  refine h (fun x _ hr ↦ ?_)
   rw [hkin _ hr.le, one_mul, ← sq_rpow_half γ hr.le]
   exact Real.rpow_le_rpow_of_nonpos (sq_pos_of_pos hr) (by linarith) (by linarith)
 
@@ -231,7 +231,7 @@ theorem collisionDifferenceEnergy_le_regularizedPower_of_nonneg
     (K := K) (L := K.regularizedPower γ) (S := univ)
     MeasurableSet.univ hk hreg hb rfl hg (C := 1) zero_le_one
   rw [ENNReal.ofReal_one, one_mul] at h
-  refine h (fun x _ hr => ?_)
+  refine h (fun x _ hr ↦ ?_)
   rw [hkin _ hr.le, one_mul, ← sq_rpow_half γ hr.le]
   exact Real.rpow_le_rpow (sq_nonneg _) (by linarith) (by positivity)
 
@@ -246,13 +246,13 @@ private theorem collisionDifferenceEnergy_eq_lintegral_nested {K : CollisionKern
   let F (v : Vel d) (p : Vel d × Vel d × Vel d) := ENNReal.ofReal
     (stdMaxwellian d p.1 * (g p.2.1 - g v) ^ 2)
   let G (x : Z) := F x.1.1 (x.1.2, postVel x.1.1 x.1.2 x.2, postVelStar x.1.1 x.1.2 x.2)
-  have hrel : Measurable (fun x : Z => x.1.1 - x.1.2) :=
+  have hrel : Measurable (fun x : Z ↦ x.1.1 - x.1.2) :=
     measurable_fst.fst.sub measurable_fst.snd
   have hW : Measurable W :=
     (K.measurable_B_comp hk hb hrel (measurable_subtype_coe.comp measurable_snd)).ennreal_ofReal
   have hm : Measurable (stdMaxwellian d) :=
     (continuous_maxwellian (d := d) (ρ := 1) (u := 0) (θ := 1)).measurable
-  have hpost : Measurable (fun x : Z => postVel x.1.1 x.1.2 x.2) := by
+  have hpost : Measurable (fun x : Z ↦ postVel x.1.1 x.1.2 x.2) := by
     unfold postVel
     fun_prop
   have hG : Measurable G :=
@@ -266,7 +266,7 @@ private theorem collisionDifferenceEnergy_eq_lintegral_nested {K : CollisionKern
   change (∫⁻ x : Z, G x ∂((μ.prod μ).prod ν).withDensity W) = _
   rw [lintegral_withDensity_eq_lintegral_mul _ hW hG,
     lintegral_prod (W * G) (μ := μ.prod μ) (ν := ν) hmul.aemeasurable,
-    lintegral_prod (fun q : Vel d × Vel d => ∫⁻ σ, (W * G) (q, σ) ∂ν)
+    lintegral_prod (fun q : Vel d × Vel d ↦ ∫⁻ σ, (W * G) (q, σ) ∂ν)
       (μ := μ) (ν := μ) hmul.lintegral_prod_right'.aemeasurable]
   rfl
 
@@ -295,8 +295,8 @@ theorem collisionDifferenceEnergy_eq_lintegral_orthogonal (hd : 2 ≤ d)
   apply lintegral_congr
   intro v
   refine Eq.trans ?_ ((lintegral_kernel_mul_eq_lintegral_orthogonal hd K hk hb v (hF v)).trans ?_)
-  · exact lintegral_congr fun vs => lintegral_congr fun σ => by rfl
-  · exact lintegral_congr fun e => lintegral_congr fun t => lintegral_congr fun y => by rfl
+  · exact lintegral_congr fun vs ↦ lintegral_congr fun σ ↦ by rfl
+  · exact lintegral_congr fun e ↦ lintegral_congr fun t ↦ lintegral_congr fun y ↦ by rfl
 
 /-- Pre/post exchange places the background in the Carleman formula at
 `v+y`. This is the form used in AMUXY JFA (2012), Proposition 2.10. -/
@@ -314,7 +314,7 @@ theorem collisionDifferenceEnergyWith_eq_lintegral_orthogonal_post (hd : 2 ≤ d
                 (g (v + t • (e : Vel d)) - g v) ^ 2))) ∂sphereMeasure d := by
   let W (x : Z) := ENNReal.ofReal (K.B (x.1.1 - x.1.2) x.2)
   let H (v vs vp _ : Vel d) := ENNReal.ofReal (m vs * (g vp - g v) ^ 2)
-  have hH : Measurable (fun x : (Vel d × Vel d) × (Vel d × Vel d) =>
+  have hH : Measurable (fun x : (Vel d × Vel d) × (Vel d × Vel d) ↦
       H x.1.1 x.1.2 x.2.1 x.2.2) := by
     simp only [H]
     fun_prop

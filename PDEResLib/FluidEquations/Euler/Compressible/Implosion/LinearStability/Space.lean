@@ -58,14 +58,14 @@ def wNormSq (v : St5) : ℝ := ∑ c, wt c * ‖v c‖ ^ 2
 
 theorem wInner_self (v : St5) : wInner v v = (wNormSq v : ℂ) := by
   simp only [wInner, wNormSq, Complex.ofReal_sum, Complex.ofReal_mul, Complex.ofReal_pow]
-  refine Finset.sum_congr rfl fun c _ => ?_
+  refine Finset.sum_congr rfl fun c _ ↦ ?_
   rw [mul_comm (conj _), Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.ofReal_pow]
 
 theorem wNormSq_nonneg (v : St5) : 0 ≤ wNormSq v :=
-  Finset.sum_nonneg fun c _ => mul_nonneg (wt_pos c).le (sq_nonneg _)
+  Finset.sum_nonneg fun c _ ↦ mul_nonneg (wt_pos c).le (sq_nonneg _)
 
 theorem wNormSq_eq_zero {v : St5} (h : wNormSq v = 0) : v = 0 := by
-  rw [wNormSq, Finset.sum_eq_zero_iff_of_nonneg fun c _ =>
+  rw [wNormSq, Finset.sum_eq_zero_iff_of_nonneg fun c _ ↦
     mul_nonneg (wt_pos c).le (sq_nonneg _)] at h
   ext c
   have := h c (Finset.mem_univ _)
@@ -73,25 +73,25 @@ theorem wNormSq_eq_zero {v : St5} (h : wNormSq v = 0) : v = 0 := by
 
 theorem conj_wInner (v u : St5) : conj (wInner v u) = wInner u v := by
   simp only [wInner, map_sum, map_mul, Complex.conj_ofReal, Complex.conj_conj]
-  refine Finset.sum_congr rfl fun c _ => by ring
+  refine Finset.sum_congr rfl fun c _ ↦ by ring
 
 theorem wInner_add_left (v v' u : St5) : wInner (v + v') u = wInner v u + wInner v' u := by
   simp only [wInner, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun c _ => ?_
+  refine Finset.sum_congr rfl fun c _ ↦ ?_
   simp only [PiLp.add_apply, map_add]
   ring
 
 theorem wInner_smul_left (c : ℂ) (v u : St5) : wInner (c • v) u = conj c * wInner v u := by
   simp only [wInner, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   simp only [PiLp.smul_apply, smul_eq_mul, map_mul]
   ring
 
 theorem continuous_wInner {f g : R3 → St5} (hf : Continuous f) (hg : Continuous g) :
-    Continuous fun X => wInner (f X) (g X) := by
+    Continuous fun X ↦ wInner (f X) (g X) := by
   unfold wInner
-  refine continuous_finsetSum _ fun c _ => continuous_const.mul ?_
-  have hc : ∀ {h : R3 → St5}, Continuous h → Continuous fun X => h X c := fun hh =>
+  refine continuous_finsetSum _ fun c _ ↦ continuous_const.mul ?_
+  have hc : ∀ {h : R3 → St5}, Continuous h → Continuous fun X ↦ h X c := fun hh ↦
     (PiLp.continuous_apply 2 _ c).comp hh
   exact (Complex.continuous_conj.comp (hc hf)).mul (hc hg)
 
@@ -125,17 +125,17 @@ theorem pd_smul (hW : ContDiff ℝ ∞ W) (c : ℂ) (i : Fin 3) : pd i (c • W)
   rw [fderiv_const_smul (hW.differentiable (by simp) X)]
   rfl
 
-theorem lap_eq (W : R3 → St5) : lap W = fun X => ∑ i : Fin 3, pd i (pd i W) X := by
+theorem lap_eq (W : R3 → St5) : lap W = fun X ↦ ∑ i : Fin 3, pd i (pd i W) X := by
   funext X
   simp only [lap, Finset.sum_apply]
 
 theorem contDiff_lap (hW : ContDiff ℝ ∞ W) : ContDiff ℝ ∞ (lap W) := by
   rw [lap_eq]
-  exact ContDiff.sum fun i _ => contDiff_pd (contDiff_pd hW i) i
+  exact ContDiff.sum fun i _ ↦ contDiff_pd (contDiff_pd hW i) i
 
 theorem hasCompactSupport_lap (hW : HasCompactSupport W) : HasCompactSupport (lap W) := by
   unfold lap
-  exact HasCompactSupport.finset_sum fun i _ =>
+  exact HasCompactSupport.finset_sum fun i _ ↦
     hasCompactSupport_pd (hasCompactSupport_pd hW i) i
 
 theorem lap_add (hV : ContDiff ℝ ∞ V) (hW : ContDiff ℝ ∞ W) : lap (V + W) = lap V + lap W := by
@@ -225,7 +225,7 @@ theorem l2Inner_self (η : ℝ) (W : R3 → St5) :
 
 theorem l2_density_nonneg (η : ℝ) (W : R3 → St5) :
     0 ≤ ∫ X, bracket X ^ η * wNormSq (W X) :=
-  integral_nonneg fun X => mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) η).le
+  integral_nonneg fun X ↦ mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) η).le
     (wNormSq_nonneg _)
 
 /-- The real density of `topInner`. -/
@@ -234,15 +234,15 @@ theorem topInner_self (φ1 : R3 → ℝ) (η : ℝ) (n : ℕ) (W : R3 → St5) :
   unfold topInner
   split_ifs
   · refine ⟨∫ X, φ1 X ^ (2 * n) * bracket X ^ η * wNormSq (lapIter (n / 2) W X),
-      integral_nonneg fun X => mul_nonneg (mul_nonneg (phi_pow_nonneg _ _)
+      integral_nonneg fun X ↦ mul_nonneg (mul_nonneg (phi_pow_nonneg _ _)
         (Real.rpow_pos_of_pos (bracket_pos X) η).le) (wNormSq_nonneg _), ?_⟩
     simp only [wInner_self, ← Complex.ofReal_mul]
     exact integral_complex_ofReal
   · refine ⟨∫ X, φ1 X ^ (2 * n) * bracket X ^ η *
       ∑ i : Fin 3, wNormSq (pd i (lapIter (n / 2) W) X),
-      integral_nonneg fun X => mul_nonneg (mul_nonneg (phi_pow_nonneg _ _)
+      integral_nonneg fun X ↦ mul_nonneg (mul_nonneg (phi_pow_nonneg _ _)
         (Real.rpow_pos_of_pos (bracket_pos X) η).le)
-          (Finset.sum_nonneg fun _ _ => wNormSq_nonneg _), ?_⟩
+          (Finset.sum_nonneg fun _ _ ↦ wNormSq_nonneg _), ?_⟩
     simp only [wInner_self, ← Complex.ofReal_sum, ← Complex.ofReal_mul]
     exact integral_complex_ofReal
 
@@ -266,9 +266,9 @@ theorem xInner_self_eq (W : R3 → St5) :
 
 theorem integrable_wInner {c : R3 → ℝ} (hc : Continuous c) {F G : R3 → St5}
     (hF : Continuous F) (hG : Continuous G) (hGc : HasCompactSupport G) :
-    Integrable fun X => (c X : ℂ) * wInner (F X) (G X) := by
+    Integrable fun X ↦ (c X : ℂ) * wInner (F X) (G X) := by
   refine ((Complex.continuous_ofReal.comp hc).mul
-    (continuous_wInner hF hG)).integrable_of_hasCompactSupport (hGc.mono fun X hX h0 => hX ?_)
+    (continuous_wInner hF hG)).integrable_of_hasCompactSupport (hGc.mono fun X hX h0 ↦ hX ?_)
   simp [h0, wInner]
 
 theorem conj_integral_mul_wInner (c : R3 → ℝ) (F G : R3 → St5) :
@@ -288,7 +288,7 @@ theorem xInner_conj (V W : radialTest) :
       split_ifs
       · exact conj_integral_mul_wInner _ _ _
       · rw [← integral_conj]
-        exact integral_congr_ae (ae_of_all _ fun X => by
+        exact integral_congr_ae (ae_of_all _ fun X ↦ by
           simp only [map_mul, map_sum, Complex.conj_ofReal, conj_wInner])
     simp only [xInner, map_add, map_mul, Complex.conj_ofReal, l2Inner,
       conj_integral_mul_wInner, htop]
@@ -313,7 +313,7 @@ theorem integral_mul_wInner_add {c : R3 → ℝ} (hc : Continuous c) {F1 F2 G : 
   exact integral_add (integrable_wInner hc h1 hG hGc) (integrable_wInner hc h2 hG hGc)
 
 theorem cont_phi (φ1 : R3 → ℝ) (hφ : Continuous φ1) (η : ℝ) (n : ℕ) :
-    Continuous fun X => φ1 X ^ (2 * n) * bracket X ^ η :=
+    Continuous fun X ↦ φ1 X ^ (2 * n) * bracket X ^ η :=
   (hφ.pow _).mul (continuous_bracket_rpow η)
 
 theorem xInner_add_left' :
@@ -343,12 +343,12 @@ theorem xInner_add_left' :
       · simp only [Pi.add_apply]
         exact integral_mul_wInner_add (cont_phi _ p.continuous_φ1 _ _) cU.continuous
           cV.continuous cW.continuous sW
-      · have hint : ∀ F : R3 → St5, ContDiff ℝ ∞ F → Integrable fun X =>
+      · have hint : ∀ F : R3 → St5, ContDiff ℝ ∞ F → Integrable fun X ↦
             ((p.φ1 X ^ (2 * (n + 1)) * bracket X ^ p.η : ℝ) : ℂ) *
               ∑ i : Fin 3, wInner (pd i F X) (pd i (lapIter ((n + 1) / 2) (W : R3 → St5)) X) :=
-          fun F hF => by
+          fun F hF ↦ by
             simp only [Finset.mul_sum]
-            exact integrable_finsetSum _ fun i _ => integrable_wInner
+            exact integrable_finsetSum _ fun i _ ↦ integrable_wInner
               (cont_phi _ p.continuous_φ1 _ _) (contDiff_pd hF i).continuous
               (contDiff_pd cW i).continuous (hasCompactSupport_pd sW i)
         simp only [pd_add cU cV, Pi.add_apply, wInner_add_left, Finset.sum_add_distrib, mul_add]
@@ -381,7 +381,7 @@ theorem xInner_smul_left' (c : ℂ) :
       · rw [← integral_const_mul]
         congr 1; funext X
         simp only [pd_smul cV, Pi.smul_apply, wInner_smul_left, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun i _ => by ring
+        refine Finset.sum_congr rfl fun i _ ↦ by ring
     rw [ht]; ring
 
 end Lin
@@ -409,11 +409,11 @@ theorem eq_zero_of_xInner_self (W : radialTest)
       have h0 := l2_density_nonneg p.η (W : R3 → St5)
       have := p.ϖ_pos
       nlinarith [mul_nonneg this.le h0]
-  have hc : Continuous fun X => bracket X ^ p.η * wNormSq ((W : R3 → St5) X) :=
+  have hc : Continuous fun X ↦ bracket X ^ p.η * wNormSq ((W : R3 → St5) X) :=
     (continuous_bracket_rpow _).mul (by have := W.2.1.continuous; unfold wNormSq; fun_prop)
-  have hi : Integrable fun X => bracket X ^ p.η * wNormSq ((W : R3 → St5) X) :=
-    hc.integrable_of_hasCompactSupport (W.2.2.1.mono fun X hX h0 => hX (by simp [h0, wNormSq]))
-  have hnn : 0 ≤ fun X => bracket X ^ p.η * wNormSq ((W : R3 → St5) X) := fun X =>
+  have hi : Integrable fun X ↦ bracket X ^ p.η * wNormSq ((W : R3 → St5) X) :=
+    hc.integrable_of_hasCompactSupport (W.2.2.1.mono fun X hX h0 ↦ hX (by simp [h0, wNormSq]))
+  have hnn : 0 ≤ fun X ↦ bracket X ^ p.η * wNormSq ((W : R3 → St5) X) := fun X ↦
     mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le (wNormSq_nonneg _)
   have hz := (integral_eq_zero_iff_of_nonneg hnn hi).1 hL
   have hz' := (Continuous.ae_eq_iff_eq volume hc continuous_const).1 hz
@@ -503,36 +503,36 @@ def XReal (p : XPar) (n : ℕ) : Submodule ℝ (XC p n) :=
 
 theorem fderiv_wInner_apply {Φ Ψ : R3 → St5} {X : R3} (hΦ : DifferentiableAt ℝ Φ X)
     (hΨ : DifferentiableAt ℝ Ψ X) (v : R3) :
-    DifferentiableAt ℝ (fun Y => wInner (Φ Y) (Ψ Y)) X ∧
-    fderiv ℝ (fun Y => wInner (Φ Y) (Ψ Y)) X v =
+    DifferentiableAt ℝ (fun Y ↦ wInner (Φ Y) (Ψ Y)) X ∧
+    fderiv ℝ (fun Y ↦ wInner (Φ Y) (Ψ Y)) X v =
       wInner (fderiv ℝ Φ X v) (Ψ X) + wInner (Φ X) (fderiv ℝ Ψ X v) := by
-  set P : Fin 5 → St5 →L[ℝ] ℂ := fun c => (EuclideanSpace.proj c : St5 →L[ℂ] ℂ).restrictScalars ℝ
-  have hc : ∀ c : Fin 5, HasFDerivAt (fun Y => (wt c : ℂ) * (conj (Φ Y c) * Ψ Y c))
+  set P : Fin 5 → St5 →L[ℝ] ℂ := fun c ↦ (EuclideanSpace.proj c : St5 →L[ℂ] ℂ).restrictScalars ℝ
+  have hc : ∀ c : Fin 5, HasFDerivAt (fun Y ↦ (wt c : ℂ) * (conj (Φ Y c) * Ψ Y c))
       ((wt c : ℂ) • (conj (Φ X c) • (P c ∘L fderiv ℝ Ψ X) + Ψ X c •
         (Complex.conjCLE.toContinuousLinearMap ∘L (P c ∘L fderiv ℝ Φ X)))) X := by
     intro c
-    have h1 : HasFDerivAt (fun Y => Φ Y c) (P c ∘L fderiv ℝ Φ X) X :=
+    have h1 : HasFDerivAt (fun Y ↦ Φ Y c) (P c ∘L fderiv ℝ Φ X) X :=
       (P c).hasFDerivAt.comp X hΦ.hasFDerivAt
-    have h2 : HasFDerivAt (fun Y => Ψ Y c) (P c ∘L fderiv ℝ Ψ X) X :=
+    have h2 : HasFDerivAt (fun Y ↦ Ψ Y c) (P c ∘L fderiv ℝ Ψ X) X :=
       (P c).hasFDerivAt.comp X hΨ.hasFDerivAt
     have h3 := (Complex.conjCLE.toContinuousLinearMap.hasFDerivAt.comp X h1)
     exact ((h3.mul h2).const_mul (wt c : ℂ))
-  have hs := HasFDerivAt.fun_sum (u := Finset.univ) fun c _ => hc c
-  have he : (fun Y => wInner (Φ Y) (Ψ Y)) =
-      fun Y => ∑ c ∈ Finset.univ, (wt c : ℂ) * (conj (Φ Y c) * Ψ Y c) := rfl
+  have hs := HasFDerivAt.fun_sum (u := Finset.univ) fun c _ ↦ hc c
+  have he : (fun Y ↦ wInner (Φ Y) (Ψ Y)) =
+      fun Y ↦ ∑ c ∈ Finset.univ, (wt c : ℂ) * (conj (Φ Y c) * Ψ Y c) := rfl
   rw [he]
   refine ⟨hs.differentiableAt, ?_⟩
   rw [hs.fderiv, wInner, wInner, ← Finset.sum_add_distrib, sum_apply]
-  refine Finset.sum_congr rfl fun c _ => ?_
+  refine Finset.sum_congr rfl fun c _ ↦ ?_
   simp only [smul_apply, add_apply, ContinuousLinearMap.coe_comp, Function.comp_apply,
     ContinuousLinearMap.coe_restrictScalars', smul_eq_mul, P]
   simp
   ring
 
 theorem contDiff_wInner {F G : R3 → St5} (hF : ContDiff ℝ ∞ F) (hG : ContDiff ℝ ∞ G) :
-    ContDiff ℝ ∞ fun X => wInner (F X) (G X) := by
+    ContDiff ℝ ∞ fun X ↦ wInner (F X) (G X) := by
   unfold wInner
-  refine ContDiff.sum fun c _ => contDiff_const.mul ?_
+  refine ContDiff.sum fun c _ ↦ contDiff_const.mul ?_
   exact (Complex.conjCLE.contDiff.comp ((contDiff_piLp (p := 2)).1 hF c)).mul
     ((contDiff_piLp (p := 2)).1 hG c)
 
@@ -552,67 +552,67 @@ theorem integral_wInner_lap {w : R3 → ℝ} (hw : ContDiff ℝ ∞ w) {F H : R3
     ∫ X, (w X : ℂ) * wInner (F X) (lap H X) =
       -(∫ X, (w X : ℂ) * ∑ i : Fin 3, wInner (pd i F X) (pd i H X)) -
         ∫ X, ∑ i : Fin 3, (fderiv ℝ w X (e3 i) : ℂ) * wInner (F X) (pd i H X) := by
-  have hpdH : ∀ i, ContDiff ℝ ∞ (pd i H) := fun i => contDiff_pd hH i
-  have hpdF : ∀ i, ContDiff ℝ ∞ (pd i F) := fun i => contDiff_pd hF i
-  have hcw : ContDiff ℝ ∞ fun X => (w X : ℂ) := Complex.ofRealCLM.contDiff.comp hw
+  have hpdH : ∀ i, ContDiff ℝ ∞ (pd i H) := fun i ↦ contDiff_pd hH i
+  have hpdF : ∀ i, ContDiff ℝ ∞ (pd i F) := fun i ↦ contDiff_pd hF i
+  have hcw : ContDiff ℝ ∞ fun X ↦ (w X : ℂ) := Complex.ofRealCLM.contDiff.comp hw
   -- `φᵢ = w ⟨F, ∂ᵢH⟩`
-  have hφ : ∀ i : Fin 3, ContDiff ℝ ∞ fun X => (w X : ℂ) * wInner (F X) (pd i H X) := by
+  have hφ : ∀ i : Fin 3, ContDiff ℝ ∞ fun X ↦ (w X : ℂ) * wInner (F X) (pd i H X) := by
     intro i
     exact hcw.mul (contDiff_wInner hF (hpdH i))
-  have hφc : ∀ i : Fin 3, HasCompactSupport fun X => (w X : ℂ) * wInner (F X) (pd i H X) :=
-    fun i => hFc.mono fun X hX h0 => hX (by simp [h0, wInner])
+  have hφc : ∀ i : Fin 3, HasCompactSupport fun X ↦ (w X : ℂ) * wInner (F X) (pd i H X) :=
+    fun i ↦ hFc.mono fun X hX h0 ↦ hX (by simp [h0, wInner])
   have hzero : ∀ i : Fin 3,
-      ∫ X, fderiv ℝ (fun X => (w X : ℂ) * wInner (F X) (pd i H X)) X (e3 i) = 0 := fun i =>
+      ∫ X, fderiv ℝ (fun X ↦ (w X : ℂ) * wInner (F X) (pd i H X)) X (e3 i) = 0 := fun i ↦
     HyperbolicEquations.SymmetricSystem.integral_fderiv_apply_eq_zero_of_isTestScalar
       (hφ i) (hφc i) _
   have hwd : Differentiable ℝ w := hw.differentiable (by simp)
-  have hder : ∀ i X, fderiv ℝ (fun X => (w X : ℂ) * wInner (F X) (pd i H X)) X (e3 i) =
+  have hder : ∀ i X, fderiv ℝ (fun X ↦ (w X : ℂ) * wInner (F X) (pd i H X)) X (e3 i) =
       (fderiv ℝ w X (e3 i) : ℂ) * wInner (F X) (pd i H X) +
         (w X : ℂ) * wInner (pd i F X) (pd i H X) + (w X : ℂ) * wInner (F X) (pd i (pd i H) X) := by
     intro i X
     have hFd : DifferentiableAt ℝ F X := hF.differentiable (by simp) X
     have hHd : DifferentiableAt ℝ (pd i H) X := (hpdH i).differentiable (by simp) X
     obtain ⟨hgd, hg⟩ := fderiv_wInner_apply hFd hHd (e3 i)
-    have hcd : DifferentiableAt ℝ (fun X => (w X : ℂ)) X := hcw.differentiable (by simp) X
+    have hcd : DifferentiableAt ℝ (fun X ↦ (w X : ℂ)) X := hcw.differentiable (by simp) X
     rw [fderiv_fun_mul hcd hgd]
     simp only [add_apply, smul_apply, smul_eq_mul, hg]
-    have hwc : fderiv ℝ (fun X => (w X : ℂ)) X (e3 i) = (fderiv ℝ w X (e3 i) : ℂ) := by
+    have hwc : fderiv ℝ (fun X ↦ (w X : ℂ)) X (e3 i) = (fderiv ℝ w X (e3 i) : ℂ) := by
       have := (Complex.ofRealCLM.hasFDerivAt.comp X (hwd X).hasFDerivAt).fderiv
-      rw [show (fun X => (w X : ℂ)) = Complex.ofRealCLM ∘ w from rfl, this]
+      rw [show (fun X ↦ (w X : ℂ)) = Complex.ofRealCLM ∘ w from rfl, this]
       rfl
     rw [hwc]
     simp only [pd]
     ring
   -- integrability
   have hint : ∀ {f : R3 → ℂ}, Continuous f → (∀ X, X ∉ tsupport F → f X = 0) →
-      Integrable f := fun hc h0 => hc.integrable_of_hasCompactSupport
-        (hFc.mono' fun X hX => by by_contra h; exact hX (h0 X h))
-  have hz : ∀ X, X ∉ tsupport F → F X = 0 := fun X hX => image_eq_zero_of_notMem_tsupport hX
-  have i1 : Integrable fun X => (w X : ℂ) * wInner (F X) (lap H X) :=
-    hint (hcw.mul (contDiff_wInner hF (contDiff_lap hH))).continuous fun X hX => by
+      Integrable f := fun hc h0 ↦ hc.integrable_of_hasCompactSupport
+        (hFc.mono' fun X hX ↦ by by_contra h; exact hX (h0 X h))
+  have hz : ∀ X, X ∉ tsupport F → F X = 0 := fun X hX ↦ image_eq_zero_of_notMem_tsupport hX
+  have i1 : Integrable fun X ↦ (w X : ℂ) * wInner (F X) (lap H X) :=
+    hint (hcw.mul (contDiff_wInner hF (contDiff_lap hH))).continuous fun X hX ↦ by
       simp [hz X hX, wInner]
-  have i2 : Integrable fun X => (w X : ℂ) * ∑ i : Fin 3, wInner (pd i F X) (pd i H X) :=
-    hint (hcw.mul (ContDiff.sum fun i _ => contDiff_wInner (hpdF i) (hpdH i))).continuous
-      fun X hX => by simp [pd_eq_zero_of_notMem hX, wInner]
-  have i3 : Integrable fun X => ∑ i : Fin 3, (fderiv ℝ w X (e3 i) : ℂ) * wInner (F X) (pd i H X) :=
-    hint (ContDiff.sum fun i _ => (Complex.ofRealCLM.contDiff.comp
+  have i2 : Integrable fun X ↦ (w X : ℂ) * ∑ i : Fin 3, wInner (pd i F X) (pd i H X) :=
+    hint (hcw.mul (ContDiff.sum fun i _ ↦ contDiff_wInner (hpdF i) (hpdH i))).continuous
+      fun X hX ↦ by simp [pd_eq_zero_of_notMem hX, wInner]
+  have i3 : Integrable fun X ↦ ∑ i : Fin 3, (fderiv ℝ w X (e3 i) : ℂ) * wInner (F X) (pd i H X) :=
+    hint (ContDiff.sum fun i _ ↦ (Complex.ofRealCLM.contDiff.comp
       ((hw.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const)).mul
-        (contDiff_wInner hF (hpdH i))).continuous fun X hX => by simp [hz X hX, wInner]
-  have hsum : ∀ X, ∑ i : Fin 3, fderiv ℝ (fun X => (w X : ℂ) * wInner (F X) (pd i H X)) X (e3 i)
+        (contDiff_wInner hF (hpdH i))).continuous fun X hX ↦ by simp [hz X hX, wInner]
+  have hsum : ∀ X, ∑ i : Fin 3, fderiv ℝ (fun X ↦ (w X : ℂ) * wInner (F X) (pd i H X)) X (e3 i)
       = (w X : ℂ) * wInner (F X) (lap H X) +
         (w X : ℂ) * ∑ i : Fin 3, wInner (pd i F X) (pd i H X) +
         ∑ i : Fin 3, (fderiv ℝ w X (e3 i) : ℂ) * wInner (F X) (pd i H X) := by
     intro X
     simp only [hder, Finset.sum_add_distrib, lap_eq, wInner_sum_right, Finset.mul_sum]
     ring
-  have h0 : ∫ X, ∑ i : Fin 3, fderiv ℝ (fun X => (w X : ℂ) * wInner (F X) (pd i H X)) X (e3 i)
+  have h0 : ∫ X, ∑ i : Fin 3, fderiv ℝ (fun X ↦ (w X : ℂ) * wInner (F X) (pd i H X)) X (e3 i)
       = 0 := by
-    rw [integral_finsetSum _ fun i _ => ?_]
+    rw [integral_finsetSum _ fun i _ ↦ ?_]
     · simp [hzero]
     · exact ((hφ i).continuous_fderiv (by simp)).clm_apply continuous_const
         |>.integrable_of_hasCompactSupport ((hφc i).fderiv_apply (𝕜 := ℝ) _)
   simp only [hsum] at h0
-  rw [integral_add (f := fun X => (w X : ℂ) * wInner (F X) (lap H X) +
+  rw [integral_add (f := fun X ↦ (w X : ℂ) * wInner (F X) (lap H X) +
     (w X : ℂ) * ∑ i : Fin 3, wInner (pd i F X) (pd i H X)) (i1.add i2) i3,
     integral_add i1 i2] at h0
   linear_combination h0
@@ -630,7 +630,7 @@ theorem norm_wInner_le_amgm (a b : St5) {s : ℝ} (hs : 0 < s) :
   unfold wInner wNormSq
   refine (norm_sum_le _ _).trans ?_
   rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, Finset.sum_div]
-  refine Finset.sum_le_sum fun c _ => ?_
+  refine Finset.sum_le_sum fun c _ ↦ ?_
   have hw := wt_pos c
   rw [norm_mul, norm_mul, Complex.norm_conj, Complex.norm_real, Real.norm_eq_abs,
     abs_of_pos hw]
@@ -638,15 +638,15 @@ theorem norm_wInner_le_amgm (a b : St5) {s : ℝ} (hs : 0 < s) :
   have := mul_le_mul_of_nonneg_left this hw.le
   linarith
 
-theorem bracket_rpow_eq_gsq (e : ℝ) : (fun X => bracket X ^ e) = fun X => gsq X ^ (e / 2) := by
+theorem bracket_rpow_eq_gsq (e : ℝ) : (fun X ↦ bracket X ^ e) = fun X ↦ gsq X ^ (e / 2) := by
   funext X
   rw [bracket, Real.sqrt_eq_rpow, ← Real.rpow_mul (by positivity)]
   congr 1; ring
 
 theorem exists_deriv_bracket_rpow (e : ℝ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ X (i : Fin 3),
-    |fderiv ℝ (fun X => bracket X ^ e) X (e3 i)| ≤ M * bracket X ^ (e - 1) := by
+    |fderiv ℝ (fun X ↦ bracket X ^ e) X (e3 i)| ≤ M * bracket X ^ (e - 1) := by
   obtain ⟨C, hC⟩ := norm_iteratedFDeriv_gpow_le 1 (e / 2)
-  refine ⟨|C|, abs_nonneg _, fun X i => ?_⟩
+  refine ⟨|C|, abs_nonneg _, fun X i ↦ ?_⟩
   have h := hC X
   rw [norm_iteratedFDeriv_one, ← bracket_rpow_eq_gsq] at h
   have hg : gsq X ^ (e / 2 - ((1 : ℕ) : ℝ) / 2) = bracket X ^ (e - 1) := by
@@ -673,23 +673,23 @@ def ladN (η : ℝ) (W : R3 → St5) (j : ℕ) : ℝ := ∫ X, bracket X ^ (2 * 
 theorem hd_nonneg (W : R3 → St5) (j : ℕ) (X : R3) : 0 ≤ ladD W j X := by
   unfold ladD; split_ifs
   · exact wNormSq_nonneg _
-  · exact Finset.sum_nonneg fun _ _ => wNormSq_nonneg _
+  · exact Finset.sum_nonneg fun _ _ ↦ wNormSq_nonneg _
 
 theorem continuous_wNormSq' {F : R3 → St5} (hF : Continuous F) :
-    Continuous fun X => wNormSq (F X) := by
+    Continuous fun X ↦ wNormSq (F X) := by
   unfold wNormSq
-  exact continuous_finsetSum _ fun c _ => continuous_const.mul
+  exact continuous_finsetSum _ fun c _ ↦ continuous_const.mul
     ((continuous_norm.comp ((PiLp.continuous_apply 2 _ c).comp hF)).pow 2)
 
 theorem integrable_dens {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (hWc : HasCompactSupport W)
-    (j : ℕ) (e : ℝ) : Integrable fun X => bracket X ^ e * ladD W j X := by
+    (j : ℕ) (e : ℝ) : Integrable fun X ↦ bracket X ^ e * ladD W j X := by
   have hG := contDiff_lapIter (j / 2) hW
   have hGc := hasCompactSupport_lapIter (j / 2) hWc
-  refine Continuous.integrable_of_hasCompactSupport ?_ (hGc.mono' fun X hX => ?_)
+  refine Continuous.integrable_of_hasCompactSupport ?_ (hGc.mono' fun X hX ↦ ?_)
   · refine (contDiff_bracket_rpow e).continuous.mul ?_
     unfold ladD; split_ifs
     · exact continuous_wNormSq' hG.continuous
-    · exact continuous_finsetSum _ fun i _ => continuous_wNormSq' (contDiff_pd hG i).continuous
+    · exact continuous_finsetSum _ fun i _ ↦ continuous_wNormSq' (contDiff_pd hG i).continuous
   · by_contra h
     apply hX
     have h0 := image_eq_zero_of_notMem_tsupport h
@@ -699,14 +699,14 @@ theorem integrable_dens {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (hWc : HasCom
     · simp [pd_eq_zero_of_notMem h, wNormSq]
 
 theorem ladN_nonneg (η : ℝ) (W : R3 → St5) (j : ℕ) : 0 ≤ ladN η W j :=
-  integral_nonneg fun X => mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le (hd_nonneg W j X)
+  integral_nonneg fun X ↦ mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le (hd_nonneg W j X)
 
 theorem lapIter_succ' (k : ℕ) (W : R3 → St5) : lapIter (k + 1) W = lap (lapIter k W) :=
   Function.iterate_succ_apply' lap k W
 
 theorem integrable_of_vanish' {G : R3 → St5} (hGc : HasCompactSupport G) {f : R3 → ℂ}
     (hf : Continuous f) (h0 : ∀ X, X ∉ tsupport G → f X = 0) : Integrable f :=
-  hf.integrable_of_hasCompactSupport (hGc.mono' fun X hX => by
+  hf.integrable_of_hasCompactSupport (hGc.mono' fun X hX ↦ by
     by_contra h; exact hX (h0 X h))
 
 /-- The weighted bound, assembled: `∫ (a₁ d₁ + a₂ d₂ + a₃ d₃) = Σ aᵢ ∫ dᵢ`. -/
@@ -714,9 +714,9 @@ theorem integral_three {d1 d2 d3 : R3 → ℝ} (h1 : Integrable d1) (h2 : Integr
     (h3 : Integrable d3) (a1 a2 a3 : ℝ) :
     ∫ X, (a1 * d1 X + a2 * d2 X + a3 * d3 X) = a1 * (∫ X, d1 X) + a2 * (∫ X, d2 X) +
       a3 * ∫ X, d3 X := by
-  rw [integral_add (f := fun X => a1 * d1 X + a2 * d2 X) (g := fun X => a3 * d3 X)
+  rw [integral_add (f := fun X ↦ a1 * d1 X + a2 * d2 X) (g := fun X ↦ a3 * d3 X)
     ((h1.const_mul a1).add (h2.const_mul a2)) (h3.const_mul a3),
-    integral_add (f := fun X => a1 * d1 X) (g := fun X => a2 * d2 X) (h1.const_mul a1)
+    integral_add (f := fun X ↦ a1 * d1 X) (g := fun X ↦ a2 * d2 X) (h1.const_mul a1)
       (h2.const_mul a2), integral_const_mul, integral_const_mul, integral_const_mul]
 
 /-- `N = Re ∫ (−T₁ − T₂)` and a pointwise bound give `N ≤ ∫ bound`. -/
@@ -727,8 +727,8 @@ theorem le_of_ibp {N : ℝ} {T1 T2 : R3 → ℂ} {b : R3 → ℝ} (h1 : Integrab
   have r1 : ∫ X, (T1 X).re = (∫ X, T1 X).re := integral_re h1
   have r2 : ∫ X, (T2 X).re = (∫ X, T2 X).re := integral_re h2
   rw [hN, Complex.sub_re, Complex.neg_re, ← r1, ← r2, ← integral_neg,
-    ← integral_sub (f := fun X => -(T1 X).re) (g := fun X => (T2 X).re) h1.re.neg h2.re]
-  refine integral_mono (h1.re.neg.sub h2.re) hb fun X => ?_
+    ← integral_sub (f := fun X ↦ -(T1 X).re) (g := fun X ↦ (T2 X).re) h1.re.neg h2.re]
+  refine integral_mono (h1.re.neg.sub h2.re) hb fun X ↦ ?_
   have := hpt X
   have a1 := Complex.abs_re_le_norm (T1 X)
   have a2 := Complex.abs_re_le_norm (T2 X)
@@ -741,16 +741,16 @@ theorem ladder_odd (η : ℝ) (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ t t' : �
           3 * M * t' / 2 * ladN η W (2 * k + 1) := by
   set e : ℝ := 2 * ((2 * k + 1 : ℕ) : ℝ) + η with he
   obtain ⟨M, hM0, hM⟩ := exists_deriv_bracket_rpow e
-  refine ⟨M, hM0, fun t t' ht ht' W hW hWc => ?_⟩
+  refine ⟨M, hM0, fun t t' ht ht' W hW hWc ↦ ?_⟩
   set G := lapIter k W
   have hG : ContDiff ℝ ∞ G := contDiff_lapIter k hW
   have hGc : HasCompactSupport G := hasCompactSupport_lapIter k hWc
-  have hd1 : ∀ X, ladD W (2 * k + 1) X = ∑ i : Fin 3, wNormSq (pd i G X) := fun X => by
+  have hd1 : ∀ X, ladD W (2 * k + 1) X = ∑ i : Fin 3, wNormSq (pd i G X) := fun X ↦ by
     rw [ladD, if_neg (Nat.not_even_two_mul_add_one k), show (2 * k + 1) / 2 = k by omega]
-  have hd2 : ∀ X, ladD W (2 * k + 2) X = wNormSq (lap G X) := fun X => by
+  have hd2 : ∀ X, ladD W (2 * k + 2) X = wNormSq (lap G X) := fun X ↦ by
     rw [ladD, if_pos (by exact ⟨k + 1, by ring⟩), show (2 * k + 2) / 2 = k + 1 by omega,
       lapIter_succ']
-  have hd0 : ∀ X, ladD W (2 * k) X = wNormSq (G X) := fun X => by
+  have hd0 : ∀ X, ladD W (2 * k) X = wNormSq (G X) := fun X ↦ by
     rw [ladD, if_pos (even_two_mul k), show 2 * k / 2 = k by omega]
   have e1 : (2 * ((2 * k + 2 : ℕ) : ℝ) + η) = e + 2 := by rw [he]; push_cast; ring
   have e0 : (2 * ((2 * k : ℕ) : ℝ) + η) = e - 2 := by rw [he]; push_cast; ring
@@ -759,23 +759,23 @@ theorem ladder_odd (η : ℝ) (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ t t' : �
   have hRe : ladN η W (2 * k + 1) =
       (∫ X, ((bracket X ^ e : ℝ) : ℂ) * ∑ i : Fin 3, wInner (pd i G X) (pd i G X)).re := by
     have hpt : ∀ X, ((bracket X ^ e : ℝ) : ℂ) * ∑ i : Fin 3, wInner (pd i G X) (pd i G X) =
-        ((bracket X ^ e * ladD W (2 * k + 1) X : ℝ) : ℂ) := fun X => by
+        ((bracket X ^ e * ladD W (2 * k + 1) X : ℝ) : ℂ) := fun X ↦ by
       rw [hd1]; simp only [wInner_self]; push_cast; rfl
     simp only [hpt, integral_complex_ofReal, Complex.ofReal_re]
     rfl
   have hI := integral_wInner_lap hw hG hGc hG
-  set T1 : R3 → ℂ := fun X => ((bracket X ^ e : ℝ) : ℂ) * wInner (G X) (lap G X)
-  set T2 : R3 → ℂ := fun X =>
-    ∑ i : Fin 3, (fderiv ℝ (fun X => bracket X ^ e) X (e3 i) : ℂ) * wInner (G X) (pd i G X)
-  have hz : ∀ X, X ∉ tsupport G → G X = 0 := fun X hX => image_eq_zero_of_notMem_tsupport hX
-  have hcw : ContDiff ℝ ∞ fun X => ((bracket X ^ e : ℝ) : ℂ) := Complex.ofRealCLM.contDiff.comp hw
+  set T1 : R3 → ℂ := fun X ↦ ((bracket X ^ e : ℝ) : ℂ) * wInner (G X) (lap G X)
+  set T2 : R3 → ℂ := fun X ↦
+    ∑ i : Fin 3, (fderiv ℝ (fun X ↦ bracket X ^ e) X (e3 i) : ℂ) * wInner (G X) (pd i G X)
+  have hz : ∀ X, X ∉ tsupport G → G X = 0 := fun X hX ↦ image_eq_zero_of_notMem_tsupport hX
+  have hcw : ContDiff ℝ ∞ fun X ↦ ((bracket X ^ e : ℝ) : ℂ) := Complex.ofRealCLM.contDiff.comp hw
   have iT1 : Integrable T1 := integrable_of_vanish' hGc
-    (hcw.mul (contDiff_wInner hG (contDiff_lap hG))).continuous fun X hX => by
+    (hcw.mul (contDiff_wInner hG (contDiff_lap hG))).continuous fun X hX ↦ by
       simp [T1, hz X hX, wInner]
   have iT2 : Integrable T2 := integrable_of_vanish' hGc
-    (ContDiff.sum fun i _ => (Complex.ofRealCLM.contDiff.comp
+    (ContDiff.sum fun i _ ↦ (Complex.ofRealCLM.contDiff.comp
       ((hw.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const)).mul
-        (contDiff_wInner hG (contDiff_pd hG i))).continuous fun X hX => by
+        (contDiff_wInner hG (contDiff_pd hG i))).continuous fun X hX ↦ by
       simp [T2, hz X hX, wInner]
   have hN : ladN η W (2 * k + 1) = (-(∫ X, T1 X) - ∫ X, T2 X).re := by
     rw [hRe]
@@ -784,12 +784,12 @@ theorem ladder_odd (η : ℝ) (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ t t' : �
   have ib := integral_three (integrable_dens hW hWc (2 * k + 2) (e + 2))
     (integrable_dens hW hWc (2 * k) (e - 2)) (integrable_dens hW hWc (2 * k + 1) e)
     (t / 2) (1 / (2 * t) + 3 * M / (2 * t')) (3 * M * t' / 2)
-  refine (le_of_ibp (b := fun X => t / 2 * (bracket X ^ (e + 2) * ladD W (2 * k + 2) X) +
+  refine (le_of_ibp (b := fun X ↦ t / 2 * (bracket X ^ (e + 2) * ladD W (2 * k + 2) X) +
       (1 / (2 * t) + 3 * M / (2 * t')) * (bracket X ^ (e - 2) * ladD W (2 * k) X) +
       3 * M * t' / 2 * (bracket X ^ e * ladD W (2 * k + 1) X)) iT1 iT2
     ((((integrable_dens hW hWc (2 * k + 2) (e + 2)).const_mul (t / 2)).add
     ((integrable_dens hW hWc (2 * k) (e - 2)).const_mul _)).add
-      ((integrable_dens hW hWc (2 * k + 1) e).const_mul _)) hN fun X => ?_).trans
+      ((integrable_dens hW hWc (2 * k + 1) e).const_mul _)) hN fun X ↦ ?_).trans
     (le_of_eq ?_)
   · -- the pointwise estimate
     have hJ := bracket_pos X
@@ -798,7 +798,7 @@ theorem ladder_odd (η : ℝ) (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ t t' : �
     have hE : 0 < E := Real.rpow_pos_of_pos hJ _
     have hA := wNormSq_nonneg (G X)
     have hB := wNormSq_nonneg (lap G X)
-    have hC := fun i : Fin 3 => wNormSq_nonneg (pd i G X)
+    have hC := fun i : Fin 3 ↦ wNormSq_nonneg (pd i G X)
     rw [hd2, hd0, hd1, bracket_rpow_add_two, bracket_rpow_sub_two]
     -- `T₁`
     have b1 : ‖T1 X‖ ≤ E * ((t * J ^ 2)⁻¹ * wNormSq (G X) + (t * J ^ 2) * wNormSq (lap G X))
@@ -812,7 +812,7 @@ theorem ladder_odd (η : ℝ) (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ t t' : �
     -- `T₂`
     have b2 : ‖T2 X‖ ≤ ∑ i : Fin 3, M * (E / J) *
         ((t' * J)⁻¹ * wNormSq (G X) + (t' * J) * wNormSq (pd i G X)) / 2 := by
-      refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+      refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
       rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
       have h1 := hM X i
       rw [bracket_rpow_sub_one] at h1
@@ -829,7 +829,7 @@ theorem ladder_odd (η : ℝ) (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ t t' : �
         t / 2 * (E * J ^ 2 * wNormSq (lap G X)) + 1 / (2 * t) * (E / J ^ 2 * wNormSq (G X)) := by
       field_simp; ring
     have hS : 0 ≤ E * ∑ i : Fin 3, wNormSq (pd i G X) :=
-      mul_nonneg hE.le (Finset.sum_nonneg fun i _ => hC i)
+      mul_nonneg hE.le (Finset.sum_nonneg fun i _ ↦ hC i)
     have hMS : M * t' / 2 * (E * ∑ i : Fin 3, wNormSq (pd i G X)) ≤
         3 * M * t' / 2 * (E * ∑ i : Fin 3, wNormSq (pd i G X)) :=
       mul_le_mul_of_nonneg_right (by nlinarith) hS
@@ -846,20 +846,20 @@ theorem ladder_even (η : ℝ) (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ t t' : �
           3 * M * t' / 2 * ladN η W (2 * k + 2) := by
   set e : ℝ := 2 * ((2 * k + 2 : ℕ) : ℝ) + η with he
   obtain ⟨M, hM0, hM⟩ := exists_deriv_bracket_rpow e
-  refine ⟨M, hM0, fun t t' ht ht' W hW hWc => ?_⟩
+  refine ⟨M, hM0, fun t t' ht ht' W hW hWc ↦ ?_⟩
   set H := lapIter k W
   set F := lapIter (k + 1) W
   have hFH : F = lap H := lapIter_succ' k W
   have hH : ContDiff ℝ ∞ H := contDiff_lapIter k hW
   have hF : ContDiff ℝ ∞ F := contDiff_lapIter (k + 1) hW
   have hFc : HasCompactSupport F := hasCompactSupport_lapIter (k + 1) hWc
-  have hd2 : ∀ X, ladD W (2 * k + 2) X = wNormSq (F X) := fun X => by
+  have hd2 : ∀ X, ladD W (2 * k + 2) X = wNormSq (F X) := fun X ↦ by
     rw [ladD, if_pos (by exact ⟨k + 1, by ring⟩), show (2 * k + 2) / 2 = k + 1 by omega]
-  have hd3 : ∀ X, ladD W (2 * k + 3) X = ∑ i : Fin 3, wNormSq (pd i F X) := fun X => by
+  have hd3 : ∀ X, ladD W (2 * k + 3) X = ∑ i : Fin 3, wNormSq (pd i F X) := fun X ↦ by
     have hne : ¬ Even (2 * k + 3) := by
       rw [show 2 * k + 3 = 2 * (k + 1) + 1 by ring]; exact Nat.not_even_two_mul_add_one _
     rw [ladD, if_neg hne, show (2 * k + 3) / 2 = k + 1 by omega]
-  have hd1 : ∀ X, ladD W (2 * k + 1) X = ∑ i : Fin 3, wNormSq (pd i H X) := fun X => by
+  have hd1 : ∀ X, ladD W (2 * k + 1) X = ∑ i : Fin 3, wNormSq (pd i H X) := fun X ↦ by
     rw [ladD, if_neg (Nat.not_even_two_mul_add_one k), show (2 * k + 1) / 2 = k by omega]
   have e3' : (2 * ((2 * k + 3 : ℕ) : ℝ) + η) = e + 2 := by rw [he]; push_cast; ring
   have e1 : (2 * ((2 * k + 1 : ℕ) : ℝ) + η) = e - 2 := by rw [he]; push_cast; ring
@@ -867,24 +867,24 @@ theorem ladder_even (η : ℝ) (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ t t' : �
   have hRe : ladN η W (2 * k + 2) =
       (∫ X, ((bracket X ^ e : ℝ) : ℂ) * wInner (F X) (lap H X)).re := by
     have hpt : ∀ X, ((bracket X ^ e : ℝ) : ℂ) * wInner (F X) (lap H X) =
-        ((bracket X ^ e * ladD W (2 * k + 2) X : ℝ) : ℂ) := fun X => by
+        ((bracket X ^ e * ladD W (2 * k + 2) X : ℝ) : ℂ) := fun X ↦ by
       rw [hd2, ← hFH]; simp only [wInner_self]; push_cast; rfl
     simp only [hpt, integral_complex_ofReal, Complex.ofReal_re]
     rfl
   have hI := integral_wInner_lap hw hF hFc hH
-  set T1 : R3 → ℂ := fun X => ((bracket X ^ e : ℝ) : ℂ) * ∑ i : Fin 3, wInner (pd i F X) (pd i H X)
-  set T2 : R3 → ℂ := fun X =>
-    ∑ i : Fin 3, (fderiv ℝ (fun X => bracket X ^ e) X (e3 i) : ℂ) * wInner (F X) (pd i H X)
-  have hz : ∀ X, X ∉ tsupport F → F X = 0 := fun X hX => image_eq_zero_of_notMem_tsupport hX
-  have hcw : ContDiff ℝ ∞ fun X => ((bracket X ^ e : ℝ) : ℂ) := Complex.ofRealCLM.contDiff.comp hw
+  set T1 : R3 → ℂ := fun X ↦ ((bracket X ^ e : ℝ) : ℂ) * ∑ i : Fin 3, wInner (pd i F X) (pd i H X)
+  set T2 : R3 → ℂ := fun X ↦
+    ∑ i : Fin 3, (fderiv ℝ (fun X ↦ bracket X ^ e) X (e3 i) : ℂ) * wInner (F X) (pd i H X)
+  have hz : ∀ X, X ∉ tsupport F → F X = 0 := fun X hX ↦ image_eq_zero_of_notMem_tsupport hX
+  have hcw : ContDiff ℝ ∞ fun X ↦ ((bracket X ^ e : ℝ) : ℂ) := Complex.ofRealCLM.contDiff.comp hw
   have iT1 : Integrable T1 := integrable_of_vanish' hFc
-    (hcw.mul (ContDiff.sum fun i _ => contDiff_wInner (contDiff_pd hF i)
-      (contDiff_pd hH i))).continuous fun X hX => by
+    (hcw.mul (ContDiff.sum fun i _ ↦ contDiff_wInner (contDiff_pd hF i)
+      (contDiff_pd hH i))).continuous fun X hX ↦ by
       simp [T1, pd_eq_zero_of_notMem hX, wInner]
   have iT2 : Integrable T2 := integrable_of_vanish' hFc
-    (ContDiff.sum fun i _ => (Complex.ofRealCLM.contDiff.comp
+    (ContDiff.sum fun i _ ↦ (Complex.ofRealCLM.contDiff.comp
       ((hw.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const)).mul
-        (contDiff_wInner hF (contDiff_pd hH i))).continuous fun X hX => by
+        (contDiff_wInner hF (contDiff_pd hH i))).continuous fun X hX ↦ by
       simp [T2, hz X hX, wInner]
   have hN : ladN η W (2 * k + 2) = (-(∫ X, T1 X) - ∫ X, T2 X).re := by
     rw [hRe]
@@ -893,20 +893,20 @@ theorem ladder_even (η : ℝ) (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ t t' : �
   have ib := integral_three (integrable_dens hW hWc (2 * k + 3) (e + 2))
     (integrable_dens hW hWc (2 * k + 1) (e - 2)) (integrable_dens hW hWc (2 * k + 2) e)
     (t / 2) (1 / (2 * t) + 3 * M / (2 * t')) (3 * M * t' / 2)
-  refine (le_of_ibp (b := fun X => t / 2 * (bracket X ^ (e + 2) * ladD W (2 * k + 3) X) +
+  refine (le_of_ibp (b := fun X ↦ t / 2 * (bracket X ^ (e + 2) * ladD W (2 * k + 3) X) +
       (1 / (2 * t) + 3 * M / (2 * t')) * (bracket X ^ (e - 2) * ladD W (2 * k + 1) X) +
       3 * M * t' / 2 * (bracket X ^ e * ladD W (2 * k + 2) X)) iT1 iT2
     ((((integrable_dens hW hWc (2 * k + 3) (e + 2)).const_mul (t / 2)).add
     ((integrable_dens hW hWc (2 * k + 1) (e - 2)).const_mul _)).add
-      ((integrable_dens hW hWc (2 * k + 2) e).const_mul _)) hN fun X => ?_).trans
+      ((integrable_dens hW hWc (2 * k + 2) e).const_mul _)) hN fun X ↦ ?_).trans
     (le_of_eq ?_)
   · have hJ := bracket_pos X
     set J := bracket X
     set E := J ^ e
     have hE : 0 < E := Real.rpow_pos_of_pos hJ _
     have hA := wNormSq_nonneg (F X)
-    have hB := fun i : Fin 3 => wNormSq_nonneg (pd i F X)
-    have hC := fun i : Fin 3 => wNormSq_nonneg (pd i H X)
+    have hB := fun i : Fin 3 ↦ wNormSq_nonneg (pd i F X)
+    have hC := fun i : Fin 3 ↦ wNormSq_nonneg (pd i H X)
     rw [hd2, hd3, hd1, bracket_rpow_add_two, bracket_rpow_sub_two]
     have b1 : ‖T1 X‖ ≤ ∑ i : Fin 3, E *
         ((t * J ^ 2) * wNormSq (pd i F X) + (t * J ^ 2)⁻¹ * wNormSq (pd i H X)) / 2 := by
@@ -914,13 +914,13 @@ theorem ladder_even (η : ℝ) (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ t t' : �
       rw [abs_of_pos (Real.rpow_pos_of_pos (bracket_pos X) e)]
       refine (mul_le_mul_of_nonneg_left (norm_sum_le _ _) hE.le).trans ?_
       rw [Finset.mul_sum]
-      refine Finset.sum_le_sum fun i _ => ?_
+      refine Finset.sum_le_sum fun i _ ↦ ?_
       have := norm_wInner_le_amgm (pd i F X) (pd i H X) (s := t * J ^ 2) (by positivity)
       rw [mul_div_assoc]
       exact mul_le_mul_of_nonneg_left this hE.le
     have b2 : ‖T2 X‖ ≤ ∑ i : Fin 3, M * (E / J) *
         ((t' * J) * wNormSq (F X) + (t' * J)⁻¹ * wNormSq (pd i H X)) / 2 := by
-      refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+      refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
       rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
       have h1 := hM X i
       rw [bracket_rpow_sub_one] at h1
@@ -938,7 +938,7 @@ theorem ladder_even (η : ℝ) (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ t t' : �
             M / (2 * t') * (E / J ^ 2 * ∑ i : Fin 3, wNormSq (pd i H X)) := by
       simp only [Fin.sum_univ_three]; field_simp; ring
     have hS : 0 ≤ E / J ^ 2 * ∑ i : Fin 3, wNormSq (pd i H X) :=
-      mul_nonneg (by positivity) (Finset.sum_nonneg fun i _ => hC i)
+      mul_nonneg (by positivity) (Finset.sum_nonneg fun i _ ↦ hC i)
     have hMS : M / (2 * t') * (E / J ^ 2 * ∑ i : Fin 3, wNormSq (pd i H X)) ≤
         3 * M / (2 * t') * (E / J ^ 2 * ∑ i : Fin 3, wNormSq (pd i H X)) :=
       mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right (by linarith) (by positivity)) hS
@@ -971,7 +971,7 @@ theorem ladder_step (η : ℝ) (j : ℕ) (hj : 1 ≤ j) (t : ℝ) (ht : 0 < t) :
   rcases Nat.even_or_odd j with ⟨k, hk⟩ | ⟨k, hk⟩
   · obtain ⟨k, rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
     obtain ⟨M, hM0, hM⟩ := ladder_even η k
-    refine ⟨2 * (1 / (2 * t) + 3 * M / (2 * (3 * M + 1)⁻¹)), by positivity, fun W hW hWc => ?_⟩
+    refine ⟨2 * (1 / (2 * t) + 3 * M / (2 * (3 * M + 1)⁻¹)), by positivity, fun W hW hWc ↦ ?_⟩
     have h := hM t (3 * M + 1)⁻¹ ht (by positivity) W hW hWc
     have e1 : j = 2 * k + 2 := by omega
     subst e1
@@ -979,7 +979,7 @@ theorem ladder_step (η : ℝ) (j : ℕ) (hj : 1 ≤ j) (t : ℝ) (ht : 0 < t) :
     exact key M hM0 (ladN_nonneg _ _ _) (ladN_nonneg _ _ _) (ladN_nonneg _ _ _)
       (by simpa [mul_assoc] using h)
   · obtain ⟨M, hM0, hM⟩ := ladder_odd η k
-    refine ⟨2 * (1 / (2 * t) + 3 * M / (2 * (3 * M + 1)⁻¹)), by positivity, fun W hW hWc => ?_⟩
+    refine ⟨2 * (1 / (2 * t) + 3 * M / (2 * (3 * M + 1)⁻¹)), by positivity, fun W hW hWc ↦ ?_⟩
     have h := hM t (3 * M + 1)⁻¹ ht (by positivity) W hW hWc
     subst hk
     rw [show 2 * k + 1 + 1 = 2 * k + 2 by ring, show 2 * k + 1 - 1 = 2 * k by omega]
@@ -1001,7 +1001,7 @@ theorem ladder_interp {ι : Type*} (N : ι → ℕ → ℝ) (hN0 : ∀ a j, 0 �
       intro hn t ht
       obtain ⟨K, hK0, hK⟩ := hstep (j + 1) (by omega) hn (t / 2) (by positivity)
       obtain ⟨D, hD0, hD⟩ := ih (by omega) (1 / (2 * (K + 1))) (by positivity)
-      refine ⟨2 * K * D, by positivity, fun a => ?_⟩
+      refine ⟨2 * K * D, by positivity, fun a ↦ ?_⟩
       have h1 := hK a
       have h2 := hD a
       simp only [Nat.add_sub_cancel] at h1
@@ -1017,14 +1017,14 @@ theorem ladder_interp {ι : Type*} (N : ι → ℕ → ℝ) (hN0 : ∀ a j, 0 �
     | zero =>
       intro m hm
       rw [add_zero] at hm; subst hm
-      exact ⟨1, zero_le_one, fun a => by linarith [hN0 a 0]⟩
+      exact ⟨1, zero_le_one, fun a ↦ by linarith [hN0 a 0]⟩
     | succ d ih =>
       intro m hm
       rcases Nat.eq_zero_or_pos m with rfl | hm0
-      · exact ⟨1, zero_le_one, fun a => by linarith [hN0 a 0, hN0 a n]⟩
+      · exact ⟨1, zero_le_one, fun a ↦ by linarith [hN0 a 0, hN0 a n]⟩
       obtain ⟨C, hC0, hC⟩ := ih (m + 1) (by omega)
       obtain ⟨D, hD0, hD⟩ := fwd m hm0 (by omega) 1 one_pos
-      refine ⟨C + D, by positivity, fun a => ?_⟩
+      refine ⟨C + D, by positivity, fun a ↦ ?_⟩
       have h1 := hD a; have h2 := hC a
       have := hN0 a 0; have := hN0 a n
       nlinarith
@@ -1034,14 +1034,14 @@ theorem ladder_interp {ι : Type*} (N : ι → ℕ → ℝ) (hN0 : ∀ a j, 0 �
 /-! ### Assembly: Lemma 4.5 -/
 
 theorem integrable_mul_hd {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (hWc : HasCompactSupport W)
-    (j : ℕ) {g : R3 → ℝ} (hg : Continuous g) : Integrable fun X => g X * ladD W j X := by
+    (j : ℕ) {g : R3 → ℝ} (hg : Continuous g) : Integrable fun X ↦ g X * ladD W j X := by
   have hG := contDiff_lapIter (j / 2) hW
   have hGc := hasCompactSupport_lapIter (j / 2) hWc
-  refine Continuous.integrable_of_hasCompactSupport ?_ (hGc.mono' fun X hX => ?_)
+  refine Continuous.integrable_of_hasCompactSupport ?_ (hGc.mono' fun X hX ↦ ?_)
   · refine hg.mul ?_
     unfold ladD; split_ifs
     · exact continuous_wNormSq' hG.continuous
-    · exact continuous_finsetSum _ fun i _ => continuous_wNormSq' (contDiff_pd hG i).continuous
+    · exact continuous_finsetSum _ fun i _ ↦ continuous_wNormSq' (contDiff_pd hG i).continuous
   · by_contra h
     apply hX
     have h0 := image_eq_zero_of_notMem_tsupport h
@@ -1076,7 +1076,7 @@ theorem xNormSq_succ_eq (φ : R3 → ℝ) (η ϖ : ℝ) (r : ℕ) (W : R3 → St
 
 theorem ladN_mono {η1 η2 : ℝ} (h : η1 ≤ η2) {W : R3 → St5} (hW : ContDiff ℝ ∞ W)
     (hWc : HasCompactSupport W) (j : ℕ) : ladN η1 W j ≤ ladN η2 W j :=
-  integral_mono (integrable_dens hW hWc j _) (integrable_dens hW hWc j _) fun X =>
+  integral_mono (integrable_dens hW hWc j _) (integrable_dens hW hWc j _) fun X ↦
     mul_le_mul_of_nonneg_right
       (Real.rpow_le_rpow_of_exponent_le (one_le_bracket X) (by linarith)) (hd_nonneg W j X)
 
@@ -1086,7 +1086,7 @@ theorem top_le_ladN {φ : R3 → ℝ} (hφ : Continuous φ) {K : ℝ}
     ∫ X, φ X ^ (2 * r) * bracket X ^ η * ladD W r X ≤ K ^ (2 * r) * ladN η W r := by
   rw [ladN, ← integral_const_mul]
   refine integral_mono (integrable_mul_hd hW hWc r ((hφ.pow _).mul (continuous_bracket_rpow η)))
-    ((integrable_dens hW hWc r _).const_mul _) fun X => ?_
+    ((integrable_dens hW hWc r _).const_mul _) fun X ↦ ?_
   have hj := bracket_pos X
   have e : bracket X ^ (2 * (r : ℝ) + η) = bracket X ^ (2 * r) * bracket X ^ η := by
     rw [Real.rpow_add hj, ← Real.rpow_natCast]; push_cast; rfl
@@ -1104,7 +1104,7 @@ theorem ladN_le_top {φ : R3 → ℝ} (hφ : Continuous φ) {c : ℝ} (hc : 0 < 
     c ^ (2 * r) * ladN η W r ≤ ∫ X, φ X ^ (2 * r) * bracket X ^ η * ladD W r X := by
   rw [ladN, ← integral_const_mul]
   refine integral_mono ((integrable_dens hW hWc r _).const_mul _)
-    (integrable_mul_hd hW hWc r ((hφ.pow _).mul (continuous_bracket_rpow η))) fun X => ?_
+    (integrable_mul_hd hW hWc r ((hφ.pow _).mul (continuous_bracket_rpow η))) fun X ↦ ?_
   have hj := bracket_pos X
   have e : bracket X ^ (2 * (r : ℝ) + η) = bracket X ^ (2 * r) * bracket X ^ η := by
     rw [Real.rpow_add hj, ← Real.rpow_natCast]; push_cast; rfl
@@ -1126,12 +1126,12 @@ theorem xNestedness (p q : XPar) (hφ : p.φ1 = q.φ1)
     ∃ C : ℝ, 0 ≤ C ∧ ∀ W : radialTest,
       xNormSq q.φ1 q.η q.ϖ m W ≤ C * xNormSq p.φ1 p.η p.ϖ n W := by
   obtain ⟨c, K, hc, hcK⟩ := hcomp
-  have hφp : ∀ X, 0 ≤ p.φ1 X := fun X => by
+  have hφp : ∀ X, 0 ≤ p.φ1 X := fun X ↦ by
     have := (hcK X).1; have := bracket_pos X; nlinarith
   have hp0 := p.ϖ_pos
   have hq0 := q.ϖ_pos
-  have hW : ∀ W : radialTest, ContDiff ℝ ∞ (W : R3 → St5) := fun W => W.2.1
-  have hWc : ∀ W : radialTest, HasCompactSupport (W : R3 → St5) := fun W => W.2.2.1
+  have hW : ∀ W : radialTest, ContDiff ℝ ∞ (W : R3 → St5) := fun W ↦ W.2.1
+  have hWc : ∀ W : radialTest, HasCompactSupport (W : R3 → St5) := fun W ↦ W.2.2.1
   -- `ladN p.η 0 ≤ ‖W‖²_{X^n_p}/ϖ_p` and (for `n ≥ 1`) `c^{2n} ladN p.η n ≤ ‖W‖²_{X^n_p}`
   have hL0 : ∀ W : radialTest, ladN p.η W 0 ≤ (1 + 1 / p.ϖ) * xNormSq p.φ1 p.η p.ϖ n W := by
     intro W
@@ -1141,36 +1141,36 @@ theorem xNestedness (p q : XPar) (hφ : p.φ1 = q.φ1)
       nlinarith [div_pos one_pos hp0]
     · rw [xNormSq_succ_eq]
       have hT : 0 ≤ ∫ X, p.φ1 X ^ (2 * (n + 1)) * bracket X ^ p.η * ladD W (n + 1) X :=
-        integral_nonneg fun X => mul_nonneg (mul_nonneg (pow_nonneg (hφp X) _)
+        integral_nonneg fun X ↦ mul_nonneg (mul_nonneg (pow_nonneg (hφp X) _)
           (Real.rpow_pos_of_pos (bracket_pos X) _).le) (hd_nonneg _ _ _)
       have := ladN_nonneg p.η W 0
       have h1 : ladN p.η W 0 = 1 / p.ϖ * (p.ϖ * ladN p.η W 0) := by field_simp
       nlinarith [div_pos one_pos hp0]
   rcases m with _ | m
-  · refine ⟨1 + 1 / p.ϖ, by positivity, fun W => ?_⟩
+  · refine ⟨1 + 1 / p.ϖ, by positivity, fun W ↦ ?_⟩
     rw [xNormSq_zero_eq]
     exact (ladN_mono hab (hW W) (hWc W) 0).trans (hL0 W)
   obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
   have hLn : ∀ W : radialTest, c ^ (2 * (n + 1)) * ladN p.η W (n + 1) ≤
-      xNormSq p.φ1 p.η p.ϖ (n + 1) W := fun W => by
+      xNormSq p.φ1 p.η p.ϖ (n + 1) W := fun W ↦ by
     rw [xNormSq_succ_eq]
-    have := ladN_le_top p.continuous_φ1 hc (fun X => (hcK X).1) p.η (n + 1) (hW W) (hWc W)
+    have := ladN_le_top p.continuous_φ1 hc (fun X ↦ (hcK X).1) p.η (n + 1) (hW W) (hWc W)
     have := ladN_nonneg p.η W 0
     nlinarith
-  obtain ⟨Cm, hCm0, hCm⟩ := ladder_interp (ι := radialTest) (fun W j => ladN q.η W j)
-    (fun W j => ladN_nonneg _ _ _) (n + 1)
-    (fun j hj _ t ht => by
+  obtain ⟨Cm, hCm0, hCm⟩ := ladder_interp (ι := radialTest) (fun W j ↦ ladN q.η W j)
+    (fun W j ↦ ladN_nonneg _ _ _) (n + 1)
+    (fun j hj _ t ht ↦ by
       obtain ⟨Kt, hKt, h⟩ := ladder_step q.η j hj t ht
-      exact ⟨Kt, hKt, fun W => h W (hW W) (hWc W)⟩) (m + 1) hnm
+      exact ⟨Kt, hKt, fun W ↦ h W (hW W) (hWc W)⟩) (m + 1) hnm
   have hcn : 0 < c ^ (2 * (n + 1)) := by positivity
   have hKm : 0 ≤ K ^ (2 * (m + 1)) := by
     rw [pow_mul]; positivity
   set A := K ^ (2 * (m + 1)) * Cm + q.ϖ
   have hA : 0 ≤ A := add_nonneg (mul_nonneg hKm hCm0) hq0.le
   refine ⟨A * ((1 + 1 / p.ϖ) + 1 / c ^ (2 * (n + 1))), mul_nonneg hA (by positivity),
-    fun W => ?_⟩
+    fun W ↦ ?_⟩
   rw [xNormSq_succ_eq, ← hφ]
-  have t1 := top_le_ladN p.continuous_φ1 (fun X => ⟨hφp X, (hcK X).2⟩) q.η (m + 1) (hW W) (hWc W)
+  have t1 := top_le_ladN p.continuous_φ1 (fun X ↦ ⟨hφp X, (hcK X).2⟩) q.η (m + 1) (hW W) (hWc W)
   have t2 := hCm W
   have m0 := ladN_mono hab (hW W) (hWc W) 0
   have mn := ladN_mono hab (hW W) (hWc W) (n + 1)
@@ -1203,10 +1203,10 @@ theorem xNestedness (p q : XPar) (hφ : p.φ1 = q.φ1)
 def incl (p q : XPar) (n m : ℕ) (h : ∃ C : ℝ, 0 ≤ C ∧ ∀ W : radialTest,
     xNormSq q.φ1 q.η q.ϖ m W ≤ C * xNormSq p.φ1 p.η p.ϖ n W) : XC p n →L[ℂ] XC q m :=
   let f : PreX p n →ₗ[ℂ] XC q m :=
-    { toFun := fun W => ofRad (show radialTest from W)
-      map_add' := fun V W => (ofRadL q m).map_add (show radialTest from V) W
-      map_smul' := fun c W => (ofRadL q m).map_smul c (show radialTest from W) }
-  (f.mkContinuous (√h.choose) fun W => by
+    { toFun := fun W ↦ ofRad (show radialTest from W)
+      map_add' := fun V W ↦ (ofRadL q m).map_add (show radialTest from V) W
+      map_smul' := fun c W ↦ (ofRadL q m).map_smul c (show radialTest from W) }
+  (f.mkContinuous (√h.choose) fun W ↦ by
     have h1 := h.choose_spec.2 (show radialTest from W)
     have h2 : ‖W‖ ^ 2 = xNormSq p.φ1 p.η p.ϖ n (show radialTest from W) := by
       rw [← inner_self_eq_norm_sq (𝕜 := ℂ)]
@@ -1282,11 +1282,11 @@ variable (P : ImplodingProfile)
 /-- `L_{E,s}` on radial test fields (for `R₀ ≥ 0`, the range of `LEs_mem_radialTest`). -/
 def LEsRad {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {R0 : ℝ} (hR0 : 0 ≤ R0) (s : ℝ) :
     radialTest →ₗ[ℂ] radialTest :=
-  opRad (P.modBg χ R0) s fun _ hW => LEs_mem_radialTest P hχ hR0 s hW
+  opRad (P.modBg χ R0) s fun _ hW ↦ LEs_mem_radialTest P hχ hR0 s hW
 
 /-- `L_E` on radial test fields. -/
 def LERad : radialTest →ₗ[ℂ] radialTest :=
-  opRad (limBg P) 0 fun _ hW => LE_mem_radialTest P hW
+  opRad (limBg P) 0 fun _ hW ↦ LE_mem_radialTest P hW
 
 end LinearStability
 

@@ -120,7 +120,7 @@ lemma isHarmonic_sub {u₁ u₂ : E → ℝ} {Ω : Set E}
 lemma isHarmonic_neg {u : E → ℝ} {Ω : Set E}
     (h_open : IsOpen Ω)
     (h_harmonic : IsHarmonic u Ω) :
-    IsHarmonic (fun x => -u x) Ω := by
+    IsHarmonic (fun x ↦ -u x) Ω := by
   intro x hx
   have h_nhds : Ω ∈ nhds x := h_open.mem_nhds hx
   have h_eq : gradient (fun y ↦ -u y) =ᶠ[nhds x] fun y ↦ -gradient u y := by

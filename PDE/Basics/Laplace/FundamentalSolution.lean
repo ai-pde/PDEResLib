@@ -21,8 +21,8 @@ lemma step_ii_domain_exists (φ : E → ℝ) (h_supp : HasCompactSupport φ) :
 
 lemma integral_frontier_vanishes (φ : E → ℝ) (Ω : Set E) [HasPDEDomain Ω] (n_Omega : E → E) (ε : ℝ)
     (hΩ_supp : tsupport φ ⊆ Ω) :
-    ∫ x in frontier Ω, ((1 / ‖x‖) * ⟪gradientWithin φ (closure (Ω \ Metric.closedBall (0 : E) ε)) x, n_Omega x⟫_ℝ - φ x * ⟪gradientWithin (fun y : E => 1 / ‖y‖) (closure (Ω \ Metric.closedBall (0 : E) ε)) x, n_Omega x⟫_ℝ) ∂surfaceArea = 0 :=
-  setIntegral_eq_zero_of_forall_eq_zero fun x hx => by
+    ∫ x in frontier Ω, ((1 / ‖x‖) * ⟪gradientWithin φ (closure (Ω \ Metric.closedBall (0 : E) ε)) x, n_Omega x⟫_ℝ - φ x * ⟪gradientWithin (fun y : E ↦ 1 / ‖y‖) (closure (Ω \ Metric.closedBall (0 : E) ε)) x, n_Omega x⟫_ℝ) ∂surfaceArea = 0 :=
+  setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ by
     simp [phi_eq_zero_on_frontier φ Ω (HasPDEDomain.is_open (s := Ω)) hΩ_supp x hx,
           gradientWithin_phi_eq_zero_on_frontier φ Ω (HasPDEDomain.is_open (s := Ω)) hΩ_supp ε x hx]
 
@@ -35,14 +35,14 @@ lemma step_ii_greens_annulus (φ : E → ℝ) (h_smooth : ContDiff ℝ ⊤ φ)
   (hΩ_supp : tsupport φ ⊆ Ω) :
     ∫ x in Ω \ Metric.ball (0 : E) ε, (1 / ‖x‖) * laplacian φ x =
     ∫ x in Metric.sphere (0 : E) ε, ((1 / ‖x‖) * ⟪gradient φ x, -(1 / ε) • x⟫_ℝ -
-      φ x * ⟪gradient (fun y => 1 / ‖y‖) x, -(1 / ε) • x⟫_ℝ) ∂surfaceArea := by
+      φ x * ⟪gradient (fun y ↦ 1 / ‖y‖) x, -(1 / ε) • x⟫_ℝ) ∂surfaceArea := by
   calc ∫ x in Ω \ Metric.ball (0 : E) ε, (1 / ‖x‖) * laplacian φ x
-    _ = ∫ x in Ω \ Metric.ball (0 : E) ε, ((1 / ‖x‖) * laplacian φ x - φ x * laplacian (fun y : E => 1 / ‖y‖) x) := by
+    _ = ∫ x in Ω \ Metric.ball (0 : E) ε, ((1 / ‖x‖) * laplacian φ x - φ x * laplacian (fun y : E ↦ 1 / ‖y‖) x) := by
         refine setIntegral_congr_fun (HasPDEDomain.is_open.measurableSet.diff Metric.isOpen_ball.measurableSet) (fun x hx ↦ ?_)
         have hz : x ≠ 0 := fun h ↦ by simp_all [Set.mem_sdiff, Metric.mem_ball]
         simp_rw [laplacian_inv_norm_eq_zero hz, mul_zero, sub_zero]
 
-    _ = ∫ x in Ω \ Metric.closedBall (0 : E) ε, ((1 / ‖x‖) * laplacian φ x - φ x * laplacian (fun y : E => 1 / ‖y‖) x) := by
+    _ = ∫ x in Ω \ Metric.closedBall (0 : E) ε, ((1 / ‖x‖) * laplacian φ x - φ x * laplacian (fun y : E ↦ 1 / ‖y‖) x) := by
         apply MeasureTheory.setIntegral_congr_set
         apply MeasureTheory.measure_symmDiff_eq_zero_iff.mp
         refine measure_mono_null (fun x hx ↦ ?_) (volume_sphere 0 ε)
@@ -50,15 +50,15 @@ lemma step_ii_greens_annulus (φ : E → ℝ) (h_smooth : ContDiff ℝ ⊤ φ)
         rcases hx with ⟨⟨hxΩ, h1⟩, h2⟩ | ⟨⟨hxΩ, h1⟩, h2⟩ <;>
         push Not at h2 <;> linarith [h2 hxΩ]
 
-    _ = ∫ x in Ω \ Metric.closedBall (0 : E) ε, ((1 / ‖x‖) * laplacianWithin φ (closure (Ω \ Metric.closedBall (0 : E) ε)) x - φ x * laplacianWithin (fun y : E => 1 / ‖y‖) (closure (Ω \ Metric.closedBall (0 : E) ε)) x) := by
+    _ = ∫ x in Ω \ Metric.closedBall (0 : E) ε, ((1 / ‖x‖) * laplacianWithin φ (closure (Ω \ Metric.closedBall (0 : E) ε)) x - φ x * laplacianWithin (fun y : E ↦ 1 / ‖y‖) (closure (Ω \ Metric.closedBall (0 : E) ε)) x) := by
         have h_open' : IsOpen (Ω \ Metric.closedBall (0 : E) ε) := HasPDEDomain.is_open.sdiff Metric.isClosed_closedBall
         refine setIntegral_congr_fun h_open'.measurableSet (fun x hx ↦ ?_)
         rw [laplacianWithin_closure_eq_laplacian φ _ h_open' x hx, laplacianWithin_closure_eq_laplacian (fun y ↦ 1 / ‖y‖) _ h_open' x hx]
 
-    _ = (∫ x in frontier Ω, ((1 / ‖x‖) * ⟪gradientWithin φ (closure (Ω \ Metric.closedBall (0 : E) ε)) x, n_Omega x⟫_ℝ - φ x * ⟪gradientWithin (fun y : E => 1 / ‖y‖) (closure (Ω \ Metric.closedBall (0 : E) ε)) x, n_Omega x⟫_ℝ) ∂surfaceArea) +
-        ∫ x in Metric.sphere (0 : E) ε, ((1 / ‖x‖) * ⟪gradientWithin φ (closure (Ω \ Metric.closedBall (0 : E) ε)) x, -(1 / ε) • x⟫_ℝ - φ x * ⟪gradientWithin (fun y : E => 1 / ‖y‖) (closure (Ω \ Metric.closedBall (0 : E) ε)) x, -(1 / ε) • x⟫_ℝ) ∂surfaceArea := by
+    _ = (∫ x in frontier Ω, ((1 / ‖x‖) * ⟪gradientWithin φ (closure (Ω \ Metric.closedBall (0 : E) ε)) x, n_Omega x⟫_ℝ - φ x * ⟪gradientWithin (fun y : E ↦ 1 / ‖y‖) (closure (Ω \ Metric.closedBall (0 : E) ε)) x, n_Omega x⟫_ℝ) ∂surfaceArea) +
+        ∫ x in Metric.sphere (0 : E) ε, ((1 / ‖x‖) * ⟪gradientWithin φ (closure (Ω \ Metric.closedBall (0 : E) ε)) x, -(1 / ε) • x⟫_ℝ - φ x * ⟪gradientWithin (fun y : E ↦ 1 / ‖y‖) (closure (Ω \ Metric.closedBall (0 : E) ε)) x, -(1 / ε) • x⟫_ℝ) ∂surfaceArea := by
         have h_away : closure (Ω \ Metric.closedBall (0 : E) ε) ⊆ ({0} : Set E)ᶜ :=
-          fun x hx => by
+          fun x hx ↦ by
             have hx' := closure_diff_ball_subset_closure_punctured Ω 0 ε hε hx
             simpa using hx'.2
         simpa [sub_zero] using greens_second_identity_annulus_gen Ω n_Omega
@@ -67,7 +67,7 @@ lemma step_ii_greens_annulus (φ : E → ℝ) (h_smooth : ContDiff ℝ ⊤ φ)
           (ContDiff.contDiffOn (ContDiff.of_le h_smooth le_top))
           inv_norm_contDiffOn_compl_zero
 
-    _ = ∫ x in Metric.sphere (0 : E) ε, ((1 / ‖x‖) * ⟪gradient φ x, -(1 / ε) • x⟫_ℝ - φ x * ⟪gradient (fun y : E => 1 / ‖y‖) x, -(1 / ε) • x⟫_ℝ) ∂surfaceArea := by
+    _ = ∫ x in Metric.sphere (0 : E) ε, ((1 / ‖x‖) * ⟪gradient φ x, -(1 / ε) • x⟫_ℝ - φ x * ⟪gradient (fun y : E ↦ 1 / ‖y‖) x, -(1 / ε) • x⟫_ℝ) ∂surfaceArea := by
         rw [integral_frontier_vanishes φ Ω n_Omega ε hΩ_supp, zero_add]
         refine setIntegral_congr_fun Metric.isClosed_sphere.measurableSet (fun x hx ↦ ?_)
         rw [gradientWithin_eq_gradient_sphere_phi φ h_smooth Ω ε hε h_subset x hx, gradientWithin_eq_gradient_sphere_inv_norm Ω ε hε h_subset x hx]
@@ -75,7 +75,7 @@ lemma step_ii_greens_annulus (φ : E → ℝ) (h_smooth : ContDiff ℝ ⊤ φ)
 lemma split_integral_laplacian (φ : E → ℝ) (h_smooth : ContDiff ℝ ⊤ φ) (h_supp : HasCompactSupport φ) :
     ∀ ε > 0, ∫ x : E, (1 / ‖x‖) * laplacian φ x =
     (∫ x in ((univ : Set E) \ Metric.ball (0 : E) ε), (1 / ‖x‖) * laplacian φ x) +
-    (∫ x in Metric.ball (0 : E) ε, (1 / ‖x‖) * laplacian φ x) := fun ε _ => by
+    (∫ x in Metric.ball (0 : E) ε, (1 / ‖x‖) * laplacian φ x) := fun ε _ ↦ by
   rw [show (univ : Set E) \ Metric.ball (0 : E) ε = (Metric.ball (0 : E) ε)ᶜ by ext; simp]
   exact (integral_add_compl measurableSet_ball (inv_norm_mul_laplacian_integrable φ h_smooth h_supp)).symm.trans (add_comm _ _)
 
@@ -89,10 +89,10 @@ lemma integrand_bound_sphere (φ : E → ℝ) (ε : ℝ) (hε : 0 < ε) (M : ℝ
     _ = M / ε := by ring
 
 lemma step_iii_sphere_tendsto_zero (φ : E → ℝ) (h_smooth : ContDiff ℝ ⊤ φ) (h_supp : HasCompactSupport φ) :
-    Tendsto (fun ε => ∫ x in Metric.sphere (0 : E) ε, (1 / ‖x‖) * ⟪gradient φ x, -(1 / ε) • x⟫_ℝ ∂surfaceArea) (𝓝[>] 0) (𝓝 0) := by
+    Tendsto (fun ε ↦ ∫ x in Metric.sphere (0 : E) ε, (1 / ‖x‖) * ⟪gradient φ x, -(1 / ε) • x⟫_ℝ ∂surfaceArea) (𝓝[>] 0) (𝓝 0) := by
   obtain ⟨M, h_grad⟩ := bound_gradient_of_compact_support φ h_smooth h_supp
   apply tendsto_zero_iff_norm_tendsto_zero.mpr
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (tendsto_const_mul_eps_zero M) (Eventually.of_forall fun ε => norm_nonneg _) ?_
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (tendsto_const_mul_eps_zero M) (Eventually.of_forall fun ε ↦ norm_nonneg _) ?_
   filter_upwards [self_mem_nhdsWithin] with ε hε
   calc
     ‖∫ x in Metric.sphere (0 : E) ε, (1 / ‖x‖) * ⟪gradient φ x, -(1 / ε) • x⟫_ℝ ∂surfaceArea‖
@@ -122,21 +122,21 @@ lemma step_iii_sphere_tendsto_zero (φ : E → ℝ) (h_smooth : ContDiff ℝ ⊤
         field_simp [hε.ne']
 
 lemma step_iv_sphere_integral_eq (φ : E → ℝ) (ε : ℝ) (hε : 0 < ε) :
-  ∫ x in Metric.sphere (0 : E) ε, -(φ x * ⟪gradient (fun y => 1 / ‖y‖) x, -(1 / ε) • x⟫_ℝ) ∂surfaceArea =
+  ∫ x in Metric.sphere (0 : E) ε, -(φ x * ⟪gradient (fun y ↦ 1 / ‖y‖) x, -(1 / ε) • x⟫_ℝ) ∂surfaceArea =
   -4 * π * ((1 / (4 * π * ε^2)) * ∫ x in Metric.sphere (0 : E) ε, φ x ∂surfaceArea) := by
-  have h_eq : ∀ x ∈ Metric.sphere (0 : E) ε, -(φ x * ⟪gradient (fun y => 1 / ‖y‖) x, -(1 / ε) • x⟫_ℝ) = -(1 / ε^2) * φ x := fun x hx => by
+  have h_eq : ∀ x ∈ Metric.sphere (0 : E) ε, -(φ x * ⟪gradient (fun y ↦ 1 / ‖y‖) x, -(1 / ε) • x⟫_ℝ) = -(1 / ε^2) * φ x := fun x hx ↦ by
     rw [inner_gradient_inv_norm_sphere_normal hε (by rwa [Metric.mem_sphere, dist_zero_right] at hx)]
     ring
   rw [setIntegral_congr_fun isClosed_sphere.measurableSet h_eq, integral_const_mul]
   field_simp [hε.ne.symm, Real.pi_ne_zero]
 
 lemma step_iv_sphere_integral_eq' (φ : E → ℝ) (x₀ : E) (ε : ℝ) (hε : 0 < ε) :
-  ∫ x in Metric.sphere x₀ ε, -(φ x * ⟪gradient (fun y => 1 / ‖y - x₀‖) x, -(1 / ε) • (x - x₀)⟫_ℝ) ∂surfaceArea =
+  ∫ x in Metric.sphere x₀ ε, -(φ x * ⟪gradient (fun y ↦ 1 / ‖y - x₀‖) x, -(1 / ε) • (x - x₀)⟫_ℝ) ∂surfaceArea =
   -4 * π * ((1 / (4 * π * ε^2)) * ∫ x in Metric.sphere x₀ ε, φ x ∂surfaceArea) := by
-  have h_inner : ∀ x ∈ Metric.sphere x₀ ε, ⟪gradient (fun y => 1 / ‖y - x₀‖) x, -(1 / ε) • (x - x₀)⟫_ℝ = 1 / ε^2 := by
+  have h_inner : ∀ x ∈ Metric.sphere x₀ ε, ⟪gradient (fun y ↦ 1 / ‖y - x₀‖) x, -(1 / ε) • (x - x₀)⟫_ℝ = 1 / ε^2 := by
     intro x hx
     exact inner_gradient_inv_norm_sphere_normal_shifted x₀ ε hε x hx
-  have h_eq : ∀ x ∈ Metric.sphere x₀ ε, -(φ x * ⟪gradient (fun y => 1 / ‖y - x₀‖) x, -(1 / ε) • (x - x₀)⟫_ℝ) = -(1 / ε^2) * φ x := fun x hx => by
+  have h_eq : ∀ x ∈ Metric.sphere x₀ ε, -(φ x * ⟪gradient (fun y ↦ 1 / ‖y - x₀‖) x, -(1 / ε) • (x - x₀)⟫_ℝ) = -(1 / ε^2) * φ x := fun x hx ↦ by
     rw [h_inner x hx]
     ring
   rw [setIntegral_congr_fun isClosed_sphere.measurableSet h_eq, integral_const_mul]

@@ -34,22 +34,22 @@ compact set `K'` on which `f` and `f'` are jointly continuous. -/
 theorem hasDerivAt_setIntegral_of_continuousOn (hK' : IsCompact K') (hKK' : K ⊆ K')
     (hKm : MeasurableSet K) (hμK : μ K < ∞)
     {f f' : X → ℝ → ℝ} {t δ : ℝ} (hδ : 0 < δ)
-    (hcont : ContinuousOn (fun p : X × ℝ => f p.1 p.2) (K' ×ˢ Icc (t - δ) (t + δ)))
-    (hcont' : ContinuousOn (fun p : X × ℝ => f' p.1 p.2) (K' ×ˢ Icc (t - δ) (t + δ)))
+    (hcont : ContinuousOn (fun p : X × ℝ ↦ f p.1 p.2) (K' ×ˢ Icc (t - δ) (t + δ)))
+    (hcont' : ContinuousOn (fun p : X × ℝ ↦ f' p.1 p.2) (K' ×ˢ Icc (t - δ) (t + δ)))
     (hderiv : ∀ x ∈ K, ∀ τ ∈ Ioo (t - δ) (t + δ), HasDerivAt (f x) (f' x τ) τ) :
-    HasDerivAt (fun τ => ∫ x in K, f x τ ∂μ) (∫ x in K, f' x t ∂μ) t := by
+    HasDerivAt (fun τ ↦ ∫ x in K, f x τ ∂μ) (∫ x in K, f' x t ∂μ) t := by
   have hs_mem : Ioo (t - δ) (t + δ) ∈ 𝓝 t := isOpen_Ioo.mem_nhds ⟨by linarith, by linarith⟩
   have hKI : IsCompact (K' ×ˢ Icc (t - δ) (t + δ)) := hK'.prod isCompact_Icc
   obtain ⟨M, hM⟩ := hKI.exists_bound_of_continuousOn hcont'
   obtain ⟨M₀, hM₀⟩ := hKI.exists_bound_of_continuousOn hcont
-  have hslice : ∀ τ ∈ Icc (t - δ) (t + δ), ContinuousOn (fun x => f x τ) K := fun τ hτ =>
-    hcont.comp (continuousOn_id.prodMk continuousOn_const) fun x hx => ⟨hKK' hx, hτ⟩
-  have hslice' : ∀ τ ∈ Icc (t - δ) (t + δ), ContinuousOn (fun x => f' x τ) K := fun τ hτ =>
-    hcont'.comp (continuousOn_id.prodMk continuousOn_const) fun x hx => ⟨hKK' hx, hτ⟩
+  have hslice : ∀ τ ∈ Icc (t - δ) (t + δ), ContinuousOn (fun x ↦ f x τ) K := fun τ hτ ↦
+    hcont.comp (continuousOn_id.prodMk continuousOn_const) fun x hx ↦ ⟨hKK' hx, hτ⟩
+  have hslice' : ∀ τ ∈ Icc (t - δ) (t + δ), ContinuousOn (fun x ↦ f' x τ) K := fun τ hτ ↦
+    hcont'.comp (continuousOn_id.prodMk continuousOn_const) fun x hx ↦ ⟨hKK' hx, hτ⟩
   haveI : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.mpr hμK.ne
   have htI : t ∈ Icc (t - δ) (t + δ) := ⟨by linarith, by linarith⟩
   have key := hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    (F := fun τ x => f x τ) (F' := fun τ x => f' x τ) (bound := fun _ => M)
+    (F := fun τ x ↦ f x τ) (F' := fun τ x ↦ f' x τ) (bound := fun _ ↦ M)
     (μ := μ.restrict K) hs_mem
     (by
       filter_upwards [hs_mem] with τ hτ
@@ -73,18 +73,18 @@ which the integrand is jointly continuous. -/
 theorem continuousOn_setIntegral_of_continuousOn (hK' : IsCompact K') (hKK' : K ⊆ K')
     (hKm : MeasurableSet K) (hμK : μ K < ∞)
     {f : X → ℝ → ℝ} {I : Set ℝ} (hI : IsCompact I)
-    (hcont : ContinuousOn (fun p : X × ℝ => f p.1 p.2) (K' ×ˢ I)) :
-    ContinuousOn (fun τ => ∫ x in K, f x τ ∂μ) I := by
+    (hcont : ContinuousOn (fun p : X × ℝ ↦ f p.1 p.2) (K' ×ˢ I)) :
+    ContinuousOn (fun τ ↦ ∫ x in K, f x τ ∂μ) I := by
   obtain ⟨M, hM⟩ := (hK'.prod hI).exists_bound_of_continuousOn hcont
   haveI : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.mpr hμK.ne
-  refine continuousOn_of_dominated (bound := fun _ => M) ?_ ?_ (integrable_const M) ?_
+  refine continuousOn_of_dominated (bound := fun _ ↦ M) ?_ ?_ (integrable_const M) ?_
   · intro τ hτ
     exact (hcont.comp (continuousOn_id.prodMk continuousOn_const)
-      fun x hx => ⟨hKK' hx, hτ⟩).aestronglyMeasurable hKm
+      fun x hx ↦ ⟨hKK' hx, hτ⟩).aestronglyMeasurable hKm
   · intro τ hτ
     filter_upwards [ae_restrict_mem hKm] with x hx
     exact hM (x, τ) ⟨hKK' hx, hτ⟩
   · filter_upwards [ae_restrict_mem hKm] with x hx
-    exact hcont.comp (continuousOn_const.prodMk continuousOn_id) fun τ hτ => ⟨hKK' hx, hτ⟩
+    exact hcont.comp (continuousOn_const.prodMk continuousOn_id) fun τ hτ ↦ ⟨hKK' hx, hτ⟩
 
 end ParametricIntegral

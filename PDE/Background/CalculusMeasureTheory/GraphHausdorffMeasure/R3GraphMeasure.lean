@@ -92,10 +92,10 @@ def toE3' : E3 ≃ₗᵢ[ℝ] E3' :=
   -- Inner products against the concatenated basis compute coordinates.
   have hsplit : ∀ (a : E2) (s : ℝ) (b : E2) (u : ℝ),
       (inner ℝ (WithLp.toLp 2 (a, s) : E3) (WithLp.toLp 2 (b, u)) : ℝ)
-        = inner ℝ a b + u * s := fun a s b u => rfl
+        = inner ℝ a b + u * s := fun a s b u ↦ rfl
   have hip : ∀ (m : Fin 2) (x : E2),
       (inner ℝ ((EuclideanSpace.basisFun (Fin 2) ℝ) m) x : ℝ) = x m :=
-    fun m x => ((EuclideanSpace.basisFun (Fin 2) ℝ).repr_apply_apply x m).symm
+    fun m x ↦ ((EuclideanSpace.basisFun (Fin 2) ℝ).repr_apply_apply x m).symm
   apply PiLp.ext
   intro i
   show (((EuclideanSpace.basisFun (Fin 2) ℝ).prod onbR).reindex
@@ -149,9 +149,9 @@ lemma hasFDerivAt_capFun {z : E2} (hz : z ∈ unitDisk) :
   have hz1 : ‖z‖ < 1 := by simpa [unitDisk] using hz
   have hpos : (0 : ℝ) < 1 - ‖z‖ ^ 2 := by nlinarith [norm_nonneg z]
   have hspos : 0 < Real.sqrt (1 - ‖z‖ ^ 2) := Real.sqrt_pos.mpr hpos
-  have h1 : HasFDerivAt (fun w : E2 => ‖w‖ ^ 2) ((2 : ℕ) • innerSL ℝ z) z := by
+  have h1 : HasFDerivAt (fun w : E2 ↦ ‖w‖ ^ 2) ((2 : ℕ) • innerSL ℝ z) z := by
     simpa using (hasFDerivAt_id z).norm_sq
-  have hg : HasFDerivAt (fun w : E2 => 1 - ‖w‖ ^ 2) (-((2 : ℕ) • innerSL ℝ z)) z :=
+  have hg : HasFDerivAt (fun w : E2 ↦ 1 - ‖w‖ ^ 2) (-((2 : ℕ) • innerSL ℝ z)) z :=
     h1.const_sub 1
   have h2 := (Real.hasDerivAt_sqrt hpos.ne').comp_hasFDerivAt z hg
   have heq : (1 / (2 * Real.sqrt (1 - ‖z‖ ^ 2))) • (-((2 : ℕ) • innerSL ℝ z))
@@ -194,12 +194,12 @@ lemma lintegral_jac_capFun :
   -- Step 0: the elementary 1-D improper integral `∫₀¹ r/√(1-r²) dr = 1`,
   -- by the fundamental theorem of calculus with antiderivative `-√(1-r²)`.
   have hderiv : ∀ r ∈ Set.Ioo (0:ℝ) 1,
-      HasDerivAt (fun t : ℝ => -Real.sqrt (1 - t ^ 2))
+      HasDerivAt (fun t : ℝ ↦ -Real.sqrt (1 - t ^ 2))
         (r / Real.sqrt (1 - r ^ 2)) r := by
     intro r hr
     have hpos : (0:ℝ) < 1 - r ^ 2 := by nlinarith [hr.1, hr.2]
     have hspos := Real.sqrt_pos.mpr hpos
-    have h1 : HasDerivAt (fun t : ℝ => 1 - t ^ 2) (-(2 * r)) r := by
+    have h1 : HasDerivAt (fun t : ℝ ↦ 1 - t ^ 2) (-(2 * r)) r := by
       simpa using ((hasDerivAt_pow 2 r).const_sub 1)
     have h2 := (Real.hasDerivAt_sqrt hpos.ne').comp r h1
     have h3 := h2.neg
@@ -207,18 +207,18 @@ lemma lintegral_jac_capFun :
         = r / Real.sqrt (1 - r ^ 2) := by
       field_simp
     simpa only [Function.comp_def, Pi.neg_def, heq] using h3
-  have hcont : ContinuousOn (fun t : ℝ => -Real.sqrt (1 - t ^ 2)) (Set.Icc 0 1) := by
+  have hcont : ContinuousOn (fun t : ℝ ↦ -Real.sqrt (1 - t ^ 2)) (Set.Icc 0 1) := by
     fun_prop
   have hnonneg : ∀ r ∈ Set.Ioo (0:ℝ) 1, 0 ≤ r / Real.sqrt (1 - r ^ 2) := by
     intro r hr
     exact div_nonneg hr.1.le (Real.sqrt_nonneg _)
-  have hIoo : IntegrableOn (fun r : ℝ => r / Real.sqrt (1 - r ^ 2))
+  have hIoo : IntegrableOn (fun r : ℝ ↦ r / Real.sqrt (1 - r ^ 2))
       (Set.Ioo 0 1) volume :=
     (intervalIntegral.integrableOn_deriv_of_nonneg hcont hderiv hnonneg).mono_set
       Set.Ioo_subset_Ioc_self
   have hval : ∫ r in (0:ℝ)..1, r / Real.sqrt (1 - r ^ 2) = 1 := by
     rw [intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le zero_le_one hcont
-      (fun x hx => (hderiv x hx).hasDerivWithinAt)
+      (fun x hx ↦ (hderiv x hx).hasDerivWithinAt)
       ((intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one).mpr hIoo)]
     norm_num
   have hr_int : ∫⁻ r in Set.Ioo (0:ℝ) 1,
@@ -268,17 +268,17 @@ lemma lintegral_jac_capFun :
         ENNReal.ofReal (1 / Real.sqrt (1 - (p.1 ^ 2 + p.2 ^ 2))) := by
     refine setLIntegral_congr_fun hDmeas ?_
     intro p _
-    exact congrArg (fun t : ℝ => ENNReal.ofReal (1 / Real.sqrt (1 - t))) (hnormsq p)
+    exact congrArg (fun t : ℝ ↦ ENNReal.ofReal (1 / Real.sqrt (1 - t))) (hnormsq p)
   rw [hcong2]
   -- Step 3: polar coordinates.
   rw [← lintegral_indicator hDmeas, ← lintegral_comp_polarCoord_symm]
   have htarget_eq : ∫⁻ p in polarCoord.target,
       ENNReal.ofReal p.1 • ({p : ℝ × ℝ | p.1 ^ 2 + p.2 ^ 2 < 1}.indicator
-        (fun q => ENNReal.ofReal (1 / Real.sqrt (1 - (q.1 ^ 2 + q.2 ^ 2))))
+        (fun q ↦ ENNReal.ofReal (1 / Real.sqrt (1 - (q.1 ^ 2 + q.2 ^ 2))))
         (polarCoord.symm p))
       = ∫⁻ p in polarCoord.target,
         (Set.Ioo (0:ℝ) 1 ×ˢ Set.Ioo (-Real.pi) Real.pi).indicator
-          (fun q => ENNReal.ofReal (q.1 / Real.sqrt (1 - q.1 ^ 2))) p := by
+          (fun q ↦ ENNReal.ofReal (q.1 / Real.sqrt (1 - q.1 ^ 2))) p := by
     refine setLIntegral_congr_fun polarCoord.open_target.measurableSet ?_
     intro p hp
     have hp1 : (0:ℝ) < p.1 := hp.1
@@ -317,7 +317,7 @@ lemma lintegral_jac_capFun :
     exact ⟨hp.1.1, hp.2⟩
   rw [hint]
   -- Step 4: Fubini for the product set; the angular integral contributes 2π.
-  have hmeas1 : Measurable fun r : ℝ => ENNReal.ofReal (r / Real.sqrt (1 - r ^ 2)) := by
+  have hmeas1 : Measurable fun r : ℝ ↦ ENNReal.ofReal (r / Real.sqrt (1 - r ^ 2)) := by
     measurability
   rw [volume_eq_prod, ← Measure.prod_restrict,
     lintegral_prod _ (by measurability)]
@@ -325,7 +325,7 @@ lemma lintegral_jac_capFun :
         ENNReal.ofReal (r / Real.sqrt (1 - r ^ 2))
       = ∫⁻ r in Set.Ioo (0:ℝ) 1,
           ENNReal.ofReal (r / Real.sqrt (1 - r ^ 2)) * ENNReal.ofReal (2 * Real.pi) := by
-        refine lintegral_congr fun r => ?_
+        refine lintegral_congr fun r ↦ ?_
         rw [setLIntegral_const, Real.volume_Ioo]
         congr 2
         ring
@@ -370,9 +370,9 @@ lemma measurableSet_lowerCap : MeasurableSet lowerCap := by
   have hset : lowerCap = Metric.sphere (0 : E3') 1 ∩ {ω : E3' | ω 2 < 0} := by
     ext ω
     simp [lowerCap]
-  have hm : Measurable fun ω : E3' => ω 2 :=
+  have hm : Measurable fun ω : E3' ↦ ω 2 :=
     ((EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)).continuous.measurable :
-      Measurable fun ω : E3' => ω 2)
+      Measurable fun ω : E3' ↦ ω 2)
   rw [hset]
   exact Metric.isClosed_sphere.measurableSet.inter (measurableSet_lt hm measurable_const)
 
@@ -431,7 +431,7 @@ lemma image_graph_capFun : toE3' '' graph capFun unitDisk = upperCap := by
 compact interval `[-π, π]` under the Lipschitz circle curve
 `θ ↦ (cos θ, sin θ, 0)`. -/
 lemma equator_null : μHE[2] equator = 0 := by
-  set γ : ℝ → E3' := fun θ => WithLp.toLp 2 ![Real.cos θ, Real.sin θ, 0] with hγdef
+  set γ : ℝ → E3' := fun θ ↦ WithLp.toLp 2 ![Real.cos θ, Real.sin θ, 0] with hγdef
   -- The circle curve is √2-Lipschitz (coordinatewise 1-Lipschitz).
   have hlip : LipschitzWith (⟨Real.sqrt 2, Real.sqrt_nonneg 2⟩ : ℝ≥0) γ := by
     apply LipschitzWith.of_dist_le_mul
@@ -506,7 +506,7 @@ them. -/
 lemma measure_lowerCap_eq_upperCap : μHE[2] lowerCap = μHE[2] upperCap := by
   -- The reflection in the third coordinate.
   set ρ : E3' ≃ₗᵢ[ℝ] E3' := LinearIsometryEquiv.piLpCongrRight 2
-    (fun i : Fin 3 => if i = 2 then LinearIsometryEquiv.neg ℝ
+    (fun i : Fin 3 ↦ if i = 2 then LinearIsometryEquiv.neg ℝ
       else LinearIsometryEquiv.refl ℝ ℝ) with hρdef
   have hρ2 : ∀ ω : E3', ρ ω 2 = -(ω 2) := by
     intro ω
@@ -585,7 +585,7 @@ theorem sphere_area (x : E3') {r : ℝ} (hr : 0 < r) :
       rw [dist_eq_norm, add_sub_cancel_right, norm_smul, Real.norm_eq_abs,
         abs_of_pos hr, ← dist_eq_norm, hy, mul_one]
   -- `sphere x 1` is a translate of the unit sphere.
-  have htrans : Metric.sphere x 1 = (fun w : E3' => x + w) '' Metric.sphere 0 1 := by
+  have htrans : Metric.sphere x 1 = (fun w : E3' ↦ x + w) '' Metric.sphere 0 1 := by
     ext ω
     simp only [Metric.mem_sphere, Set.mem_image]
     constructor
@@ -596,8 +596,8 @@ theorem sphere_area (x : E3') {r : ℝ} (hr : 0 < r) :
     · rintro ⟨w, hw, rfl⟩
       rw [dist_eq_norm]
       simpa using hw
-  have hiso : Isometry (fun w : E3' => x + w) :=
-    Isometry.of_dist_eq fun a b => dist_add_left x a b
+  have hiso : Isometry (fun w : E3' ↦ x + w) :=
+    Isometry.of_dist_eq fun a b ↦ dist_add_left x a b
   rw [himg, MeasureTheory.euclideanHausdorffMeasure_homothety_image 2 x hr.ne',
     htrans, hiso.euclideanHausdorffMeasure_image, sphere_area_unit]
   -- `‖r‖₊² • 4π = 4πr²` in `ℝ≥0∞`.

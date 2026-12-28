@@ -16,12 +16,12 @@ private lemma hK_nn {z : E n} {α t : ℝ} : 0 ≤ heatKernelND α z t := by
 
 private lemma tail_integral_shift (x : E n) {α δ t : ℝ} (_hα : 0 < α) (_ht : 0 < t) :
     ∫ y : E n, Set.indicator {y : E n | δ ≤ ‖y - x‖}
-        (fun y => heatKernelND α (x - y) t) y =
+        (fun y ↦ heatKernelND α (x - y) t) y =
     ∫ z : E n, Set.indicator {z : E n | δ ≤ ‖z‖}
-        (fun z => heatKernelND α z t) z := by
-  have h_eq : (fun y : E n => Set.indicator {y | δ ≤ ‖y - x‖}
-      (fun y => heatKernelND α (x - y) t) y) =
-    fun y => Set.indicator {z | δ ≤ ‖z‖} (fun z => heatKernelND α z t) (y - x) := by
+        (fun z ↦ heatKernelND α z t) z := by
+  have h_eq : (fun y : E n ↦ Set.indicator {y | δ ≤ ‖y - x‖}
+      (fun y ↦ heatKernelND α (x - y) t) y) =
+    fun y ↦ Set.indicator {z | δ ≤ ‖z‖} (fun z ↦ heatKernelND α z t) (y - x) := by
     ext y
     by_cases h : δ ≤ ‖y - x‖
     · have h1 : y ∈ ({y' : E n | δ ≤ ‖y' - x‖}) := h
@@ -34,24 +34,24 @@ private lemma tail_integral_shift (x : E n) {α δ t : ℝ} (_hα : 0 < α) (_ht
 
 private lemma integrable_hK_mul_g (x : E n)
     {α t : ℝ} (hα : 0 < α) (ht : 0 < t) (hg : Continuous g) (hB : ∀ y, |g y| ≤ B) :
-    Integrable (fun y => heatKernelND α (x - y) t * g y) :=
+    Integrable (fun y ↦ heatKernelND α (x - y) t * g y) :=
   ((integrable_heatKernelND_slice hα ht x).mul_const B).mono'
-    (show AEStronglyMeasurable (fun y => heatKernelND α (x - y) t * g y) volume from
+    (show AEStronglyMeasurable (fun y ↦ heatKernelND α (x - y) t * g y) volume from
       ((@cont_heatKernelND n α t x).mul hg).aestronglyMeasurable)
-    (Eventually.of_forall fun y => by
+    (Eventually.of_forall fun y ↦ by
       rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hK_nn (z := x - y))]
       exact mul_le_mul_of_nonneg_left (hB y) hK_nn)
 
 private lemma integrable_hK_sub_c (x : E n) (c : ℝ)
     {α t : ℝ} (hα : 0 < α) (ht : 0 < t) (hg : Continuous g) (hB : ∀ y, |g y| ≤ B) :
-    Integrable (fun y => heatKernelND α (x - y) t * (g y - c)) :=
+    Integrable (fun y ↦ heatKernelND α (x - y) t * (g y - c)) :=
   ((integrable_hK_mul_g x hα ht hg hB).sub
     ((integrable_heatKernelND_slice hα ht x).mul_const c)).congr
-    (Eventually.of_forall fun y => by simp only [Pi.sub_apply]; ring)
+    (Eventually.of_forall fun y ↦ by simp only [Pi.sub_apply]; ring)
 
 theorem tendsto_heatConvolutionHKND_of_bounded_continuous (hn : 0 < n) (hα : 0 < α)
     (hg : Continuous g) (hB : ∀ y, |g y| ≤ B) (x₀ : E n) :
-    Tendsto (fun p : E n × ℝ => heatConvolutionHKND α g p.1 p.2) (𝓝[univ ×ˢ Ioi 0] (x₀, 0))
+    Tendsto (fun p : E n × ℝ ↦ heatConvolutionHKND α g p.1 p.2) (𝓝[univ ×ˢ Ioi 0] (x₀, 0))
       (𝓝 (g x₀)) := by
   rw [Metric.tendsto_nhdsWithin_nhds]
   intro ε hε
@@ -62,7 +62,7 @@ theorem tendsto_heatConvolutionHKND_of_bounded_continuous (hn : 0 < n) (hα : 0 
   obtain ⟨t₁, ht₁_pos, ht₁⟩ :=
     (Metric.tendsto_nhdsWithin_nhds.mp h_tail
       (ε / (4 * (B + |g x₀| + 1))) (by positivity))
-  refine ⟨min (δ / 2) t₁, by positivity, fun ⟨x, t⟩ hp hdist => ?_⟩
+  refine ⟨min (δ / 2) t₁, by positivity, fun ⟨x, t⟩ hp hdist ↦ ?_⟩
   simp only [mem_prod, mem_univ, mem_Ioi, true_and] at hp
   rw [Prod.dist_eq] at hdist
   have hx_near : ‖x - x₀‖ < δ / 2 := by
@@ -79,9 +79,9 @@ theorem tendsto_heatConvolutionHKND_of_bounded_continuous (hn : 0 < n) (hα : 0 
   have h_decomp : heatConvolutionHKND α g x t - g x₀ =
       ∫ y : E n, heatKernelND α (x - y) t * (g y - g x₀) := by
     unfold heatConvolutionHKND
-    rw [show (fun y => heatKernelND α (x - y) t * (g y - g x₀)) =
-      fun y => heatKernelND α (x - y) t * g y - heatKernelND α (x - y) t * g x₀ from
-      funext fun y => by ring,
+    rw [show (fun y ↦ heatKernelND α (x - y) t * (g y - g x₀)) =
+      fun y ↦ heatKernelND α (x - y) t * g y - heatKernelND α (x - y) t * g x₀ from
+      funext fun y ↦ by ring,
       integral_sub (integrable_hK_mul_g x hα ht_pos hg hB)
         ((integrable_heatKernelND_slice hα ht_pos x).mul_const _),
       integral_mul_const, heatKernelND_mass_one_x_sub_y_even x hα ht_pos, one_mul]
@@ -90,7 +90,7 @@ theorem tendsto_heatConvolutionHKND_of_bounded_continuous (hn : 0 < n) (hα : 0 
   set S := {z : E n | δ / 2 ≤ ‖z - x‖}
   have hS : MeasurableSet S :=
     (isClosed_le continuous_const (continuous_norm.comp (continuous_id.sub continuous_const))).measurableSet
-  set f := fun y => heatKernelND α (x - y) t * (g y - g x₀)
+  set f := fun y ↦ heatKernelND α (x - y) t * (g y - g x₀)
   -- near + far bound
   have h_near_le : |∫ y in Sᶜ, f y| ≤ ε / 2 := by
     rw [← Real.norm_eq_abs]
@@ -113,7 +113,7 @@ theorem tendsto_heatConvolutionHKND_of_bounded_continuous (hn : 0 < n) (hα : 0 
       _ ≤ ∫ y, heatKernelND α (x - y) t * (ε / 2) := by
           apply setIntegral_le_integral
             ((integrable_heatKernelND_slice hα ht_pos x).mul_const _)
-          exact Eventually.of_forall fun y => mul_nonneg hK_nn (by positivity)
+          exact Eventually.of_forall fun y ↦ mul_nonneg hK_nn (by positivity)
       _ = ε / 2 := by
           rw [integral_mul_const, heatKernelND_mass_one_x_sub_y_even x hα ht_pos, one_mul]
   have h_far_lt : |∫ y in S, f y| < ε / 2 := by
@@ -133,10 +133,10 @@ theorem tendsto_heatConvolutionHKND_of_bounded_continuous (hn : 0 < n) (hα : 0 
             _ ≤ ‖g y‖ + ‖g x₀‖ := norm_sub_le _ _
             _ = |g y| + |g x₀| := by rw [Real.norm_eq_abs, Real.norm_eq_abs]
             _ ≤ B + |g x₀| := add_le_add (hB y) (le_refl _)
-      _ = (B + |g x₀|) * ∫ y, S.indicator (fun y => heatKernelND α (x - y) t) y := by
+      _ = (B + |g x₀|) * ∫ y, S.indicator (fun y ↦ heatKernelND α (x - y) t) y := by
           rw [integral_indicator hS]
       _ = (B + |g x₀|) * ∫ y, {z | δ / 2 ≤ ‖z - x₀‖}.indicator
-            (fun y => heatKernelND α (x₀ - y) t) y := by
+            (fun y ↦ heatKernelND α (x₀ - y) t) y := by
           congr 1; rw [tail_integral_shift x hα ht_pos, tail_integral_shift x₀ hα ht_pos]
       _ ≤ (B + |g x₀|) * (ε / (4 * (B + |g x₀| + 1))) := by
           apply mul_le_mul_of_nonneg_left _ h_B_gx₀
@@ -170,24 +170,24 @@ theorem heatExtND_zero (x : E n) : heatExtND α g x 0 = g x := if_neg (lt_irrefl
 
 private lemma continuousAt_heatConvolutionHKND (hα : 0 < α)
     (hg : Continuous g) (hB : ∀ y, |g y| ≤ B) (x₀ : E n) {t₀ : ℝ} (ht₀ : 0 < t₀) :
-    ContinuousAt (fun p : E n × ℝ => heatConvolutionHKND α g p.1 p.2) (x₀, t₀) := by
+    ContinuousAt (fun p : E n × ℝ ↦ heatConvolutionHKND α g p.1 p.2) (x₀, t₀) := by
   have hB_nn : 0 ≤ B := (abs_nonneg (g x₀)).trans (hB x₀)
   -- Rewrite as integral with z = x - y substituted
   have h_conv_eq : ∀ x t, 0 < t → heatConvolutionHKND α g x t =
       ∫ z : E n, heatKernelND α z t * g (x - z) := by
     intro x t ht; unfold heatConvolutionHKND
     conv_lhs => arg 2; ext y; rw [show heatKernelND α (x - y) t * g y =
-      (fun z => heatKernelND α z t * g (x - z)) (x - y) from by
+      (fun z ↦ heatKernelND α z t * g (x - z)) (x - y) from by
         simp only [show x - (x - y) = y from by abel]]
     exact MeasureTheory.integral_sub_left_eq_self
-      (fun z : E n => heatKernelND α z t * g (x - z)) volume x
-  suffices h : ContinuousAt (fun p : E n × ℝ => ∫ z : E n, heatKernelND α z p.2 * g (p.1 - z))
+      (fun z : E n ↦ heatKernelND α z t * g (x - z)) volume x
+  suffices h : ContinuousAt (fun p : E n × ℝ ↦ ∫ z : E n, heatKernelND α z p.2 * g (p.1 - z))
       (x₀, t₀) by
     exact h.congr (by
       filter_upwards [(isOpen_univ.prod isOpen_Ioi).mem_nhds ⟨trivial, ht₀⟩]
         with ⟨x, t⟩ ⟨_, ht⟩; exact (h_conv_eq x t ht).symm)
   -- Dominated convergence
-  let bound : E n → ℝ := fun z =>
+  let bound : E n → ℝ := fun z ↦
     B * (1 / Real.sqrt (4 * Real.pi * α * (t₀ / 2)) ^ n) *
       Real.exp (-‖z‖ ^ 2 / (4 * α * (3 * t₀ / 2)))
   refine MeasureTheory.continuousAt_of_dominated (bound := bound) ?_ ?_ ?_ ?_
@@ -195,7 +195,7 @@ private lemma continuousAt_heatConvolutionHKND (hα : 0 < α)
     filter_upwards [(isOpen_univ.prod isOpen_Ioi).mem_nhds
         (⟨trivial, ht₀⟩ : (x₀, t₀) ∈ univ ×ˢ Ioi 0)]
       with ⟨x, t⟩ ⟨_, ht⟩
-    exact (show Continuous (fun z : E n => heatKernelND α z t * g (x - z)) by
+    exact (show Continuous (fun z : E n ↦ heatKernelND α z t * g (x - z)) by
       unfold heatKernelND; continuity).aestronglyMeasurable
   · -- Norm bound near (x₀, t₀)
     filter_upwards [Metric.ball_mem_nhds (x₀, t₀) (show 0 < t₀ / 2 by positivity)]
@@ -230,7 +230,7 @@ private lemma continuousAt_heatConvolutionHKND (hα : 0 < α)
     show Integrable bound
     have h3pos : (0 : ℝ) < 3 * t₀ / 2 := by positivity
     have h_eq : bound =
-      fun z => (B * Real.sqrt (4 * Real.pi * α * (3 * t₀ / 2)) ^ n /
+      fun z ↦ (B * Real.sqrt (4 * Real.pi * α * (3 * t₀ / 2)) ^ n /
         Real.sqrt (4 * Real.pi * α * (t₀ / 2)) ^ n) * heatKernelND α z (3 * t₀ / 2) := by
       ext z; show B * (1 / _ ^ n) * _ = _
       unfold heatKernelND
@@ -241,18 +241,18 @@ private lemma continuousAt_heatConvolutionHKND (hα : 0 < α)
   · -- Pointwise continuity at (x₀, t₀) for each z
     filter_upwards with z
     apply ContinuousAt.mul
-    · show ContinuousAt ((fun t : ℝ => heatKernelND α z t) ∘ (Prod.snd : E n × ℝ → ℝ)) (x₀, t₀)
+    · show ContinuousAt ((fun t : ℝ ↦ heatKernelND α z t) ∘ (Prod.snd : E n × ℝ → ℝ)) (x₀, t₀)
       apply ContinuousAt.comp _ continuousAt_snd
-      show ContinuousAt (fun t : ℝ => heatKernelND α z t) t₀
+      show ContinuousAt (fun t : ℝ ↦ heatKernelND α z t) t₀
       unfold heatKernelND
       have h_pos : (0 : ℝ) < 4 * Real.pi * α * t₀ := by positivity
       have h_at : (0 : ℝ) < 4 * α * t₀ := by positivity
-      have h1 : ContinuousAt (fun t : ℝ => 1 / Real.sqrt (4 * Real.pi * α * t) ^ n) t₀ := by
+      have h1 : ContinuousAt (fun t : ℝ ↦ 1 / Real.sqrt (4 * Real.pi * α * t) ^ n) t₀ := by
         apply continuousAt_const.div
         · exact (Real.continuous_sqrt.continuousAt.comp
             (continuous_const.mul continuous_id).continuousAt).pow n
         · exact ne_of_gt (pow_pos (Real.sqrt_pos.mpr h_pos) _)
-      have h2 : ContinuousAt (fun t : ℝ => Real.exp (-‖z‖ ^ 2 / (4 * α * t))) t₀ :=
+      have h2 : ContinuousAt (fun t : ℝ ↦ Real.exp (-‖z‖ ^ 2 / (4 * α * t))) t₀ :=
         Real.continuous_exp.continuousAt.comp
           (continuousAt_const.div (continuous_const.mul continuous_id).continuousAt (ne_of_gt h_at))
       exact h1.mul h2
@@ -261,7 +261,7 @@ private lemma continuousAt_heatConvolutionHKND (hα : 0 < α)
 /-! ### Continuity on ℝⁿ × [0,∞) -/
 
 theorem continuousOn_heatExtND (hn : 0 < n) (hα : 0 < α) (hg : Continuous g) (hB : ∀ y, |g y| ≤ B) :
-    ContinuousOn (fun p : E n × ℝ => heatExtND α g p.1 p.2) (univ ×ˢ Ici 0) := by
+    ContinuousOn (fun p : E n × ℝ ↦ heatExtND α g p.1 p.2) (univ ×ˢ Ici 0) := by
   intro ⟨x₀, t₀⟩ hmem
   simp only [mem_prod, mem_univ, mem_Ici, true_and] at hmem
   rcases lt_or_eq_of_le hmem with ht₀_pos | ht₀_zero
@@ -273,8 +273,8 @@ theorem continuousOn_heatExtND (hn : 0 < n) (hα : 0 < α) (hg : Continuous g) (
     subst ht₀_zero; rw [ContinuousWithinAt]
     have h_Ici : (Ici (0 : ℝ)) = Ioi 0 ∪ {0} := by
       ext t; simp only [mem_Ici, mem_union, mem_Ioi, mem_singleton_iff]
-      exact ⟨fun h => (lt_or_eq_of_le h).imp_right Eq.symm,
-        fun h => h.elim le_of_lt fun h => h ▸ le_refl _⟩
+      exact ⟨fun h ↦ (lt_or_eq_of_le h).imp_right Eq.symm,
+        fun h ↦ h.elim le_of_lt fun h ↦ h ▸ le_refl _⟩
     rw [show univ ×ˢ Ici (0 : ℝ) = (univ ×ˢ Ioi 0) ∪ (univ ×ˢ {(0 : ℝ)}) from by
       rw [← prod_union, h_Ici], nhdsWithin_union,
       show heatExtND α g x₀ 0 = g x₀ from heatExtND_zero x₀]
@@ -283,14 +283,14 @@ theorem continuousOn_heatExtND (hn : 0 < n) (hα : 0 < α) (hg : Continuous g) (
       exact (tendsto_heatConvolutionHKND_of_bounded_continuous hn hα hg hB x₀).congr' (by
         rw [Filter.eventuallyEq_iff_exists_mem]
         exact ⟨univ ×ˢ Ioi 0, self_mem_nhdsWithin,
-          fun ⟨x, t⟩ ⟨_, ht⟩ => (heatExtND_of_pos ht x).symm⟩)
+          fun ⟨x, t⟩ ⟨_, ht⟩ ↦ (heatExtND_of_pos ht x).symm⟩)
     · -- t = 0 part: g is continuous
       rw [show 𝓝[univ ×ˢ {(0 : ℝ)}] (x₀, (0 : ℝ)) =
-        Filter.map (fun x : E n => (x, (0 : ℝ))) (𝓝 x₀) from by
+        Filter.map (fun x : E n ↦ (x, (0 : ℝ))) (𝓝 x₀) from by
           rw [nhdsWithin_prod_eq, nhdsWithin_univ, nhdsWithin_singleton]
           simp,
         Filter.tendsto_map'_iff]
-      show Tendsto (fun x => heatExtND α g x 0) (𝓝 x₀) (𝓝 (g x₀))
+      show Tendsto (fun x ↦ heatExtND α g x 0) (𝓝 x₀) (𝓝 (g x₀))
       simp_rw [heatExtND_zero]; exact hg.continuousAt
 
 end Heat

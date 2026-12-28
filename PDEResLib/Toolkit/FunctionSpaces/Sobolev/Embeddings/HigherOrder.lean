@@ -58,7 +58,7 @@ theorem MemWkp.memWkp_sobolevConjugate {p : ℝ≥0} {k : ℕ} (hf : MemWkp μ �
     have : (1 : ℝ≥0) < finrank ℝ E := hp.trans_lt hpn
     exact_mod_cast (zero_lt_one.trans this)
   refine memWkp_iff_weakIteratedFDeriv.2
-    ⟨(memWkp_iff_weakIteratedFDeriv.1 (hf.of_le k.le_succ)).1, fun j hj => ?_⟩
+    ⟨(memWkp_iff_weakIteratedFDeriv.1 (hf.of_le k.le_succ)).1, fun j hj ↦ ?_⟩
   have hD : MemWkp μ ⊤ p 1 (weakIteratedFDeriv μ ⊤ j f) :=
     hf.weakIteratedFDeriv_memWkp (by omega)
   have hgns := hD.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq hp hn
@@ -122,7 +122,7 @@ theorem exists_eLpNorm_weakIteratedFDeriv_le (j : ℕ) : ∀ (m : ℕ) {p q : �
     have : q = p := by
       rw [Nat.cast_zero, zero_div, sub_zero, inv_inj] at hq
       exact_mod_cast hq
-    exact ⟨1, fun f _ => by simp [this]⟩
+    exact ⟨1, fun f _ ↦ by simp [this]⟩
   | m + 1, p, q, hp, hmp, hq => by
     obtain ⟨hpn, hm', hq'⟩ := sobolevConjugate_step hp hmp hq
     have hn : 0 < finrank ℝ E := by
@@ -130,7 +130,7 @@ theorem exists_eLpNorm_weakIteratedFDeriv_le (j : ℕ) : ∀ (m : ℕ) {p q : �
       exact_mod_cast (zero_lt_one.trans this)
     obtain ⟨C, hC⟩ := exists_eLpNorm_weakIteratedFDeriv_le j m
       (hp.trans (lt_sobolevConjugate (zero_lt_one.trans_le hp) hpn).le) hm' hq'
-    refine ⟨C * SNormLESNormFDerivOfEqConst (E [×(j + m)]→L[ℝ] F) μ p, fun f hf => ?_⟩
+    refine ⟨C * SNormLESNormFDerivOfEqConst (E [×(j + m)]→L[ℝ] F) μ p, fun f hf ↦ ?_⟩
     have hf' : MemWkp μ ⊤ p (j + m + 1) f := by simpa [add_assoc] using hf
     have hD : MemWkp μ ⊤ p 1 (weakIteratedFDeriv μ ⊤ (j + m) f) :=
       hf'.weakIteratedFDeriv_memWkp le_rfl
@@ -155,7 +155,7 @@ theorem exists_eLpNorm_le_eLpNorm_weakIteratedFDeriv {m : ℕ} {p q : ℝ≥0} (
     ∃ C : ℝ≥0, ∀ f : E → F, MemWkp μ ⊤ p m f →
       eLpNorm f q μ ≤ C * eLpNorm (weakIteratedFDeriv μ ⊤ m f) p μ := by
   obtain ⟨C, hC⟩ := exists_eLpNorm_weakIteratedFDeriv_le (μ := μ) (F := F) 0 m hp hmp hq
-  refine ⟨C, fun f hf => ?_⟩
+  refine ⟨C, fun f hf ↦ ?_⟩
   have := hC f (by simpa using hf)
   rw [zero_add] at this
   refine le_of_eq_of_le ?_ this
@@ -217,6 +217,6 @@ theorem MemWkp.exists_holderWith_weakIteratedFDeriv {i m : ℕ} {p : ℝ≥0}
       (ENNReal.add_ne_top.2 ⟨?_, ENNReal.mul_ne_top ENNReal.ofReal_ne_top ?_⟩)
     · simpa only [restrict_top_eq] using hD.memLp.eLpNorm_ne_top
     · simpa only [restrict_top_eq] using (hD.memLp_weakIteratedFDeriv le_rfl).eLpNorm_ne_top
-  exact ⟨K.toNNReal, fun x => ENNReal.le_toNNReal_of_coe_le (hsup x) hK⟩
+  exact ⟨K.toNNReal, fun x ↦ ENNReal.le_toNNReal_of_coe_le (hsup x) hK⟩
 
 end PDEResLib

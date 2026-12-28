@@ -41,7 +41,7 @@ theorem exists_tsum_weight_mul_eLpNorm_fourierBlock_sq_le (a : ℝ) :
         (C * ‖(PDEResLib.BesselPotentialSpace.ofSchwartz f :
           PDEResLib.BesselPotentialSpace V ℂ a 2)‖ₑ) ^ 2 := by
   obtain ⟨C, hC, hbound⟩ := χ.exists_besovNorm_le_sobolev a
-  refine ⟨C, hC, fun f => ?_⟩
+  refine ⟨C, hC, fun f ↦ ?_⟩
   let u := f.toTemperedDistributionCLM V ℂ volume
   have hsq : χ.besovNorm a 2 2 u ^ 2 =
       ∑' j, (weight a j * distLpNorm 2 (χ.blockOp j u)) ^ 2 := by
@@ -103,11 +103,11 @@ theorem enorm_besselPotential_ofSchwartz_fourierLow_le (a : ℝ) (j : ℕ) (f : 
 
 /-- Low frequency projections converge in the Schwartz topology. -/
 theorem tendsto_schwartz_fourierLow (f : 𝓢(V, ℂ)) :
-    Tendsto (fun j => χ.schwartzLowOp j f) atTop (𝓝 f) := by
-  have hF : Tendsto (fun u : 𝓢(V, ℂ) => 𝓕⁻ u) (𝓝 (𝓕 f)) (𝓝 (𝓕⁻ (𝓕 f))) :=
+    Tendsto (fun j ↦ χ.schwartzLowOp j f) atTop (𝓝 f) := by
+  have hF : Tendsto (fun u : 𝓢(V, ℂ) ↦ 𝓕⁻ u) (𝓝 (𝓕 f)) (𝓝 (𝓕⁻ (𝓕 f))) :=
     (FourierTransform.fourierInvCLM ℂ 𝓢(V, ℂ)).continuous.tendsto (𝓕 f)
   have h := hF.comp (χ.tendsto_smulLeft_lowSchwartz (𝓕 f))
-  change Tendsto (fun j => 𝓕⁻ (smulLeftCLM ℂ (χ.lowSchwartz j : V → ℂ) (𝓕 f)))
+  change Tendsto (fun j ↦ 𝓕⁻ (smulLeftCLM ℂ (χ.lowSchwartz j : V → ℂ) (𝓕 f)))
     atTop (𝓝 (𝓕⁻ (𝓕 f))) at h
   simpa only [schwartzLowOp, fourierMultiplierCLM_apply,
     FourierTransform.fourierInv_fourier_eq] using h
@@ -118,12 +118,12 @@ theorem fourierMultiplier_block_sum (S : Finset ℕ) (f : 𝓢(V, ℂ)) :
       (⇑(∑ k ∈ S, χ.blockSchwartz k) : V → ℂ) f =
       ∑ k ∈ S, χ.schwartzBlockOp k f := by
   have hm : (⇑(∑ k ∈ S, χ.blockSchwartz k) : V → ℂ) =
-      (fun x => ∑ k ∈ S, χ.blockSchwartz k x) := by
+      (fun x ↦ ∑ k ∈ S, χ.blockSchwartz k x) := by
     funext x
     simp only [sum_apply]
   simp only [schwartzBlockOp]
   rw [hm, SchwartzMap.fourierMultiplierCLM_sum ℂ
-    (fun k _ => (χ.blockSchwartz k).hasTemperateGrowth), sum_apply]
+    (fun k _ ↦ (χ.blockSchwartz k).hasTemperateGrowth), sum_apply]
 
 omit [MeasurableSpace V] [BorelSpace V] in
 /-- A difference of two low symbols is the intervening sum of dyadic symbols. -/
@@ -149,14 +149,14 @@ theorem exists_tsum_weight_mul_eLpNorm_sum_fourierBlock_sq_le (a : ℝ) (r : ℕ
   let A := ENNReal.ofReal ((2 : ℝ) ^ (|a| * r)) * ((2 * r + 1 : ℕ) : ℝ≥0∞)
   have hA : A ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.natCast_ne_top _)
   refine ⟨A ^ 2 * K ^ 2, ENNReal.mul_ne_top (ENNReal.pow_ne_top hA) (ENNReal.pow_ne_top hK),
-    fun S hS f => ?_⟩
+    fun S hS f ↦ ?_⟩
   let B (k : ℕ) := χ.schwartzBlockOp k f
   let n (k : ℕ) := eLpNorm (B k : V → ℂ) 2 volume
   have hn (j : ℕ) : eLpNorm (⇑(∑ k ∈ S j, B k)) 2 volume ≤ ∑ k ∈ S j, n k := by
     rw [show (⇑(∑ k ∈ S j, B k) : V → ℂ) =
-      (∑ k ∈ S j, (B k : V → ℂ)) from funext fun x => by simp only [sum_apply, Finset.sum_apply]]
+      (∑ k ∈ S j, (B k : V → ℂ)) from funext fun x ↦ by simp only [sum_apply, Finset.sum_apply]]
     exact eLpNorm_sum_le one_le_two
-  have h := (ENNReal.tsum_le_tsum fun j =>
+  have h := (ENNReal.tsum_le_tsum fun j ↦
     ENNReal.pow_le_pow_left (mul_le_mul_right (hn j) (weight a j))).trans
       (tsum_weight_mul_sum_window_sq_le r a S hS n)
   refine h.trans ?_
@@ -180,7 +180,7 @@ theorem exists_tsum_weight_mul_eLpNorm_fourierLow_sub_sq_le
     have hmem : j - r + 1 ≤ k ∧ k < j + t + 1 := Finset.mem_Ico.mp hk
     exact Finset.mem_Icc.mpr ⟨by have := le_max_left r t; omega,
       by have := le_max_right r t; omega⟩
-  refine ⟨C, hC, fun f => ?_⟩
+  refine ⟨C, hC, fun f ↦ ?_⟩
   have he (j : ℕ) : SchwartzMap.fourierMultiplierCLM ℂ
       (⇑(χ.lowSchwartz (j + t) - χ.lowSchwartz (j - r)) : V → ℂ) f =
         ∑ k ∈ S j, χ.schwartzBlockOp k f := by

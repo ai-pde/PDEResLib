@@ -62,7 +62,7 @@ def IsWeakEigenpair [Fact (1 ≤ p)] (lam : ℝ) (u : WkpZero volume Ω p 1 ℝ)
 
 theorem gradSq_nonneg (u : WkpSpace volume Ω p 1 ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     0 ≤ gradSq u x :=
-  Finset.sum_nonneg fun _ _ => sq_nonneg _
+  Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 
 theorem gradNorm_nonneg (u : WkpSpace volume Ω p 1 ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     0 ≤ gradNorm u x :=
@@ -103,7 +103,7 @@ theorem pFlux_self (hp0 : p.toReal ≠ 0) (u : WkpSpace volume Ω p 1 ℝ)
   have hS : ∑ i, weakPartialDerivSingle volume Ω i u x * weakPartialDerivSingle volume Ω i u x
       = gradSq u x := by
     unfold gradSq
-    exact Finset.sum_congr rfl fun i _ => (sq _).symm
+    exact Finset.sum_congr rfl fun i _ ↦ (sq _).symm
   rw [hS]
   have h := Real.rpow_add' (gradSq_nonneg u x) (y := (p.toReal - 2) / 2) (z := 1)
     (by intro h; apply hp0; linarith)
@@ -136,9 +136,9 @@ theorem integral_abs_rpow (hp0 : p.toReal ≠ 0) (hpt : p ≠ ⊤) (u : WkpSpace
     ∫ x in Ω, |u x| ^ p.toReal
       = (eLpNorm (u : EuclideanSpace ℝ (Fin d) → ℝ) p
           (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))).toReal ^ p.toReal := by
-  have hp0' : p ≠ 0 := fun h => hp0 (by simp [h])
+  have hp0' : p ≠ 0 := fun h ↦ hp0 (by simp [h])
   rw [MemLp.eLpNorm_eq_integral_rpow_norm hp0' hpt (Lp.memLp u.toLp)]
-  have hnn : 0 ≤ ∫ a in Ω, ‖u a‖ ^ p.toReal := integral_nonneg fun a => by positivity
+  have hnn : 0 ≤ ∫ a in Ω, ‖u a‖ ^ p.toReal := integral_nonneg fun a ↦ by positivity
   rw [ENNReal.toReal_ofReal (Real.rpow_nonneg hnn _), Real.rpow_inv_rpow hnn hp0]
   simp only [Real.norm_eq_abs]
 
@@ -147,23 +147,23 @@ theorem abs_pd_le_gradNorm (u : WkpSpace volume Ω p 1 ℝ) (i : Fin d)
     (x : EuclideanSpace ℝ (Fin d)) : |weakPartialDerivSingle volume Ω i u x| ≤ gradNorm u x := by
   unfold gradNorm
   refine Real.abs_le_sqrt ?_
-  exact Finset.single_le_sum (f := fun j => weakPartialDerivSingle volume Ω j u x ^ 2)
-    (fun j _ => sq_nonneg _) (Finset.mem_univ i)
+  exact Finset.single_le_sum (f := fun j ↦ weakPartialDerivSingle volume Ω j u x ^ 2)
+    (fun j _ ↦ sq_nonneg _) (Finset.mem_univ i)
 
 /-- `|∇u| ≤ ∑ᵢ |∂ᵢu|` pointwise. -/
 theorem gradNorm_le_sum_abs (u : WkpSpace volume Ω p 1 ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     gradNorm u x ≤ ∑ i, |weakPartialDerivSingle volume Ω i u x| := by
   unfold gradNorm
-  rw [Real.sqrt_le_left (Finset.sum_nonneg fun _ _ => abs_nonneg _)]
+  rw [Real.sqrt_le_left (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)]
   unfold gradSq
-  set q := fun i => weakPartialDerivSingle volume Ω i u x
+  set q := fun i ↦ weakPartialDerivSingle volume Ω i u x
   calc ∑ i, q i ^ 2 = ∑ i, |q i| * |q i| := by
-        refine Finset.sum_congr rfl fun i _ => ?_
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
         rw [← sq, sq_abs]
     _ ≤ ∑ i, |q i| * ∑ j, |q j| := by
-        refine Finset.sum_le_sum fun i _ => ?_
+        refine Finset.sum_le_sum fun i _ ↦ ?_
         refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-        exact Finset.single_le_sum (f := fun j => |q j|) (fun j _ => abs_nonneg _)
+        exact Finset.single_le_sum (f := fun j ↦ |q j|) (fun j _ ↦ abs_nonneg _)
           (Finset.mem_univ i)
     _ = (∑ i, |q i|) ^ 2 := by rw [sq, Finset.sum_mul]
 
@@ -183,18 +183,18 @@ theorem aestronglyMeasurable_gradNorm (u : WkpSpace volume Ω p 1 ℝ) :
   unfold gradNorm gradSq
   refine Real.continuous_sqrt.comp_aestronglyMeasurable ?_
   exact Finset.aestronglyMeasurable_fun_sum
-    (f := fun i x => weakPartialDerivSingle volume Ω i u x ^ 2) _
-    fun i _ => (aestronglyMeasurable_pd u i).pow 2
+    (f := fun i x ↦ weakPartialDerivSingle volume Ω i u x ^ 2) _
+    fun i _ ↦ (aestronglyMeasurable_pd u i).pow 2
 
 /-- `|∇u| ∈ L^p(Ω)`. -/
 theorem memLp_gradNorm (u : WkpSpace volume Ω p 1 ℝ) :
     MemLp (gradNorm u) p (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) := by
-  have hsum : MemLp (fun x => ∑ i, |weakPartialDerivSingle volume Ω i u x|) p
+  have hsum : MemLp (fun x ↦ ∑ i, |weakPartialDerivSingle volume Ω i u x|) p
       (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) :=
-    memLp_finsetSum _ fun i _ => (memLp_pd u i).abs
-  refine hsum.of_le (aestronglyMeasurable_gradNorm u) (Filter.Eventually.of_forall fun x => ?_)
+    memLp_finsetSum _ fun i _ ↦ (memLp_pd u i).abs
+  refine hsum.of_le (aestronglyMeasurable_gradNorm u) (Filter.Eventually.of_forall fun x ↦ ?_)
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (gradNorm_nonneg u x),
-    abs_of_nonneg (Finset.sum_nonneg fun _ _ => abs_nonneg _)]
+    abs_of_nonneg (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)]
   exact gradNorm_le_sum_abs u x
 
 /-- `‖∂ᵢu‖_{L^p(Ω)} ≤ ‖∇u‖_{L^p(Ω)}`. -/
@@ -202,7 +202,7 @@ theorem eLpNorm_pd_le (u : WkpSpace volume Ω p 1 ℝ) (i : Fin d) :
     eLpNorm (weakPartialDerivSingle volume Ω i u) p
         (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))
       ≤ eLpNorm (gradNorm u) p (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) := by
-  refine eLpNorm_mono (aestronglyMeasurable_pd u i) fun x => ?_
+  refine eLpNorm_mono (aestronglyMeasurable_pd u i) fun x ↦ ?_
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (gradNorm_nonneg u x)]
   exact abs_pd_le_gradNorm u i x
 
@@ -211,14 +211,14 @@ theorem integral_gradSq_rpow (hp0 : p.toReal ≠ 0) (hpt : p ≠ ⊤) (u : WkpSp
     ∫ x in Ω, gradSq u x ^ (p.toReal / 2)
       = (eLpNorm (gradNorm u) p
           (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))).toReal ^ p.toReal := by
-  have hp0' : p ≠ 0 := fun h => hp0 (by simp [h])
+  have hp0' : p ≠ 0 := fun h ↦ hp0 (by simp [h])
   have hpt' : ∀ x, ‖gradNorm u x‖ ^ p.toReal = gradSq u x ^ (p.toReal / 2) := by
     intro x
     rw [Real.norm_eq_abs, abs_of_nonneg (gradNorm_nonneg u x), gradNorm, Real.sqrt_eq_rpow,
       ← Real.rpow_mul (gradSq_nonneg u x)]
     congr 1; ring
   rw [MemLp.eLpNorm_eq_integral_rpow_norm hp0' hpt (memLp_gradNorm u)]
-  have hnn : 0 ≤ ∫ a in Ω, ‖gradNorm u a‖ ^ p.toReal := integral_nonneg fun a => by positivity
+  have hnn : 0 ≤ ∫ a in Ω, ‖gradNorm u a‖ ^ p.toReal := integral_nonneg fun a ↦ by positivity
   rw [ENNReal.toReal_ofReal (Real.rpow_nonneg hnn _), Real.rpow_inv_rpow hnn hp0]
   exact (integral_congr_ae (Filter.Eventually.of_forall hpt')).symm
 
@@ -243,21 +243,21 @@ theorem eLpNorm_weakIteratedFDeriv_one_le_sum [Fact (1 ≤ p)] (u : WkpSpace vol
         (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))
       ≤ ∑ i, eLpNorm (weakPartialDerivSingle volume Ω i u) p
           (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) := by
-  set g : Fin d → EuclideanSpace ℝ (Fin d) → ℝ := fun i x => |weakPartialDerivSingle volume Ω i u x|
+  set g : Fin d → EuclideanSpace ℝ (Fin d) → ℝ := fun i x ↦ |weakPartialDerivSingle volume Ω i u x|
   have h1 : eLpNorm (weakIteratedFDeriv volume Ω 1 u) p
         (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))
       ≤ eLpNorm (∑ i, g i) p (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) := by
     refine eLpNorm_mono_ae (u.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable ?_
-    filter_upwards [ae_all_iff.2 fun i => u.memWkp.weakPartialDeriv_single_ae_eq le_rfl i]
+    filter_upwards [ae_all_iff.2 fun i ↦ u.memWkp.weakPartialDeriv_single_ae_eq le_rfl i]
       with x hx
     refine (norm_le_sum_norm_apply_single_fin_one _).trans (le_of_eq ?_)
     rw [Finset.sum_apply, Real.norm_eq_abs,
-      abs_of_nonneg (Finset.sum_nonneg fun i _ => abs_nonneg _)]
-    exact Finset.sum_congr rfl fun i _ => by rw [← hx i, Real.norm_eq_abs]
+      abs_of_nonneg (Finset.sum_nonneg fun i _ ↦ abs_nonneg _)]
+    exact Finset.sum_congr rfl fun i _ ↦ by rw [← hx i, Real.norm_eq_abs]
   have hsum := eLpNorm_sum_le (f := g) (s := Finset.univ) (μ := volume.restrict Ω)
     (Fact.out : 1 ≤ p)
-  refine h1.trans (hsum.trans_eq (Finset.sum_congr rfl fun i _ => ?_))
-  have he : g i = fun x => ‖weakPartialDerivSingle volume Ω i u x‖ := by
+  refine h1.trans (hsum.trans_eq (Finset.sum_congr rfl fun i _ ↦ ?_))
+  have he : g i = fun x ↦ ‖weakPartialDerivSingle volume Ω i u x‖ := by
     funext x
     rw [Real.norm_eq_abs]
   rw [he, eLpNorm_norm _ (aestronglyMeasurable_pd u i)]
@@ -283,7 +283,7 @@ theorem exists_eigenvalue_lower_bound (d : ℕ) [NeZero d] (p : ℝ≥0∞) [Fac
   have hp0' : p ≠ 0 := (ENNReal.toReal_pos_iff.mp hp0).1.ne'
   set C : ℝ := (A * (d : ℝ)) ^ (-p.toReal) with hCdef
   have hAd : 0 < A * (d : ℝ) := by positivity
-  refine ⟨C, Real.rpow_pos_of_pos hAd _, fun Ω hΩb lam u hEig hne => ?_⟩
+  refine ⟨C, Real.rpow_pos_of_pos hAd _, fun Ω hΩb lam u hEig hne ↦ ?_⟩
   -- notation
   set N := eLpNorm (u.1 : EuclideanSpace ℝ (Fin d) → ℝ) p
     (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) with hN
@@ -299,7 +299,7 @@ theorem exists_eigenvalue_lower_bound (d : ℕ) [NeZero d] (p : ℝ≥0∞) [Fac
       (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) ≤ (d : ℝ≥0∞) * G := by
     calc ∑ i, eLpNorm (weakPartialDerivSingle volume Ω i u.1) p
           (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))
-        ≤ ∑ _i : Fin d, G := Finset.sum_le_sum fun i _ => eLpNorm_pd_le u.1 i
+        ≤ ∑ _i : Fin d, G := Finset.sum_le_sum fun i _ ↦ eLpNorm_pd_le u.1 i
       _ = (d : ℝ≥0∞) * G := by simp [Finset.sum_const, Finset.card_univ]
   have hA₀ : ((A₀ : ℝ≥0∞)) ≤ ENNReal.ofReal A := by
     rw [hAdef, ← ENNReal.ofReal_coe_nnreal]

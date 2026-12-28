@@ -138,7 +138,7 @@ theorem normConst_real :
 
 /-- On `ℝ`: `η(x) = C exp(1/(x² − 1))` for `|x| < 1`, `0` for `|x| ≥ 1`. -/
 theorem std_real :
-    std (volume : Measure ℝ) = fun x =>
+    std (volume : Measure ℝ) = fun x ↦
       (∫ t, if |t| < 1 then Real.exp (1 / (t ^ 2 - 1)) else 0)⁻¹ *
         if |x| < 1 then Real.exp (1 / (x ^ 2 - 1)) else 0 := by
   funext x

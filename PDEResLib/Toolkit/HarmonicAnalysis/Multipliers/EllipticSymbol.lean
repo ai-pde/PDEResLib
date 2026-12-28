@@ -38,39 +38,39 @@ def degree (α : Fin d → ℕ) : ℕ := ∑ i, α i
 
 /-- The finite set of multi-indices of degree `≤ m`. -/
 def indicesLE (d m : ℕ) : Finset (Fin d → ℕ) :=
-  (Fintype.piFinset fun _ : Fin d => range (m + 1)).filter fun α => degree α ≤ m
+  (Fintype.piFinset fun _ : Fin d ↦ range (m + 1)).filter fun α ↦ degree α ≤ m
 
 /-- The finite set of multi-indices of degree exactly `m`. -/
 def indicesEq (d m : ℕ) : Finset (Fin d → ℕ) :=
-  (indicesLE d m).filter fun α => degree α = m
+  (indicesLE d m).filter fun α ↦ degree α = m
 
 /-- The finite set of multi-indices of degree `< m`. -/
 def indicesLT (d m : ℕ) : Finset (Fin d → ℕ) :=
-  (indicesLE d m).filter fun α => ¬ degree α = m
+  (indicesLE d m).filter fun α ↦ ¬ degree α = m
 
 theorem mem_indicesLE {m : ℕ} {α : Fin d → ℕ} : α ∈ indicesLE d m ↔ degree α ≤ m := by
   unfold indicesLE
   rw [mem_filter, Fintype.mem_piFinset]
   constructor
-  · exact fun h => h.2
+  · exact fun h ↦ h.2
   · intro h
-    refine ⟨fun i => ?_, h⟩
+    refine ⟨fun i ↦ ?_, h⟩
     rw [mem_range, Nat.lt_succ_iff]
-    exact le_trans (Finset.single_le_sum (fun j _ => Nat.zero_le (α j)) (mem_univ i)) h
+    exact le_trans (Finset.single_le_sum (fun j _ ↦ Nat.zero_le (α j)) (mem_univ i)) h
 
 theorem mem_indicesEq {m : ℕ} {α : Fin d → ℕ} : α ∈ indicesEq d m ↔ degree α = m := by
   unfold indicesEq
   rw [mem_filter, mem_indicesLE]
   constructor
-  · exact fun h => h.2
-  · exact fun h => ⟨h.le, h⟩
+  · exact fun h ↦ h.2
+  · exact fun h ↦ ⟨h.le, h⟩
 
 theorem mem_indicesLT {m : ℕ} {α : Fin d → ℕ} : α ∈ indicesLT d m ↔ degree α < m := by
   unfold indicesLT
   rw [mem_filter, mem_indicesLE]
   constructor
-  · exact fun h => lt_of_le_of_ne h.1 h.2
-  · exact fun h => ⟨h.le, h.ne⟩
+  · exact fun h ↦ lt_of_le_of_ne h.1 h.2
+  · exact fun h ↦ ⟨h.le, h.ne⟩
 
 /-- The monomial `ξ^α = ∏ ξᵢ^{αᵢ}`. -/
 def monomial (α : Fin d → ℕ) (ξ : E) : ℝ := ∏ i, ξ i ^ α i
@@ -84,7 +84,7 @@ theorem monomial_smul (α : Fin d → ℕ) (r : ℝ) (ξ : E) :
 theorem abs_monomial_le (α : Fin d → ℕ) (ξ : E) : |monomial α ξ| ≤ ‖ξ‖ ^ degree α := by
   unfold monomial degree
   rw [abs_prod, ← prod_pow_eq_pow_sum]
-  refine prod_le_prod₀ (fun i _ => abs_nonneg _) fun i _ => ?_
+  refine prod_le_prod₀ (fun i _ ↦ abs_nonneg _) fun i _ ↦ ?_
   rw [abs_pow]
   refine pow_le_pow_left₀ (abs_nonneg _) ?_ _
   have := PiLp.norm_apply_le ξ i
@@ -92,7 +92,7 @@ theorem abs_monomial_le (α : Fin d → ℕ) (ξ : E) : |monomial α ξ| ≤ ‖
 
 theorem continuous_monomial (α : Fin d → ℕ) : Continuous (monomial α) := by
   unfold monomial
-  exact continuous_finsetProd _ fun i _ => (by fun_prop : Continuous fun ξ : E => ξ i).pow _
+  exact continuous_finsetProd _ fun i _ ↦ (by fun_prop : Continuous fun ξ : E ↦ ξ i).pow _
 
 section symbol
 
@@ -124,7 +124,7 @@ theorem principal_smul (c : (Fin d → ℕ) → 𝕜) (m : ℕ) (r : ℝ) (ξ : 
     principal c m (r • ξ) = (r : 𝕜) ^ m * principal c m ξ := by
   unfold principal
   rw [mul_sum]
-  refine sum_congr rfl fun α hα => ?_
+  refine sum_congr rfl fun α hα ↦ ?_
   rw [mem_indicesEq] at hα
   rw [monomial_smul, hα]
   push_cast
@@ -132,7 +132,7 @@ theorem principal_smul (c : (Fin d → ℕ) → 𝕜) (m : ℕ) (r : ℝ) (ξ : 
 
 theorem continuous_principal (c : (Fin d → ℕ) → 𝕜) (m : ℕ) : Continuous (principal c m) := by
   unfold principal
-  exact continuous_finsetSum _ fun α _ =>
+  exact continuous_finsetSum _ fun α _ ↦
     continuous_const.mul (RCLike.continuous_ofReal.comp (continuous_monomial α))
 
 /-- The lower-order part is bounded by `C₁ |ξ|^{m-1}` for `|ξ| ≥ 1`, `C₁ = Σ_{|α|<m} |c_α|`. -/
@@ -141,7 +141,7 @@ theorem norm_lower_le (c : (Fin d → ℕ) → 𝕜) (m : ℕ) {ξ : E} (hξ : 1
   unfold lower
   refine (norm_sum_le _ _).trans ?_
   rw [sum_mul]
-  refine sum_le_sum fun α hα => ?_
+  refine sum_le_sum fun α hα ↦ ?_
   rw [mem_indicesLT] at hα
   rw [norm_mul, RCLike.norm_ofReal]
   refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
@@ -166,8 +166,8 @@ theorem IsElliptic.exists_lower_bound {c : (Fin d → ℕ) → 𝕜} {m : ℕ} (
     set c₀ : ℝ := ‖principal c m ω₀‖ with hc₀
     have hc₀pos : 0 < c₀ := norm_pos_iff.mpr (hc ω₀ hω₀ne)
     set C₁ : ℝ := ∑ α ∈ indicesLT d m, ‖c α‖ with hC₁
-    have hC₁nn : 0 ≤ C₁ := sum_nonneg fun α _ => norm_nonneg _
-    refine ⟨c₀ / 2, max 1 (2 * C₁ / c₀), by positivity, le_max_left _ _, fun ξ hξ => ?_⟩
+    have hC₁nn : 0 ≤ C₁ := sum_nonneg fun α _ ↦ norm_nonneg _
+    refine ⟨c₀ / 2, max 1 (2 * C₁ / c₀), by positivity, le_max_left _ _, fun ξ hξ ↦ ?_⟩
     have hξ1 : 1 ≤ ‖ξ‖ := le_trans (le_max_left _ _) hξ
     have hξ2 : 2 * C₁ / c₀ ≤ ‖ξ‖ := le_trans (le_max_right _ _) hξ
     have hξpos : 0 < ‖ξ‖ := lt_of_lt_of_le zero_lt_one hξ1
@@ -207,7 +207,7 @@ theorem IsElliptic.exists_lower_bound {c : (Fin d → ℕ) → 𝕜} {m : ℕ} (
           linarith
       _ = ‖symbol c m ξ‖ := by rw [symbol_eq_principal_add_lower]
   · -- the sphere is empty: every vector is zero and the claim is vacuous
-    refine ⟨1, 1, one_pos, le_rfl, fun ξ hξ => ?_⟩
+    refine ⟨1, 1, one_pos, le_rfl, fun ξ hξ ↦ ?_⟩
     exfalso
     have hξpos : 0 < ‖ξ‖ := lt_of_lt_of_le zero_lt_one hξ
     apply hne
@@ -222,7 +222,7 @@ theorem IsElliptic.exists_lower_bound_smul {c : (Fin d → ℕ) → 𝕜} {m : �
     (hc : IsElliptic c m) {a : ℝ} (ha : 0 < a) :
     ∃ C R : ℝ, 0 < C ∧ 1 ≤ R ∧ ∀ ξ : E, R ≤ ‖ξ‖ → C * ‖ξ‖ ^ m ≤ ‖symbol c m (a • ξ)‖ := by
   obtain ⟨C, R, hC, hR, hQ⟩ := hc.exists_lower_bound hm
-  refine ⟨C * a ^ m, max 1 (R / a), by positivity, le_max_left _ _, fun ξ hξ => ?_⟩
+  refine ⟨C * a ^ m, max 1 (R / a), by positivity, le_max_left _ _, fun ξ hξ ↦ ?_⟩
   have hn : ‖a • ξ‖ = a * ‖ξ‖ := by rw [norm_smul, Real.norm_eq_abs, abs_of_pos ha]
   have hR' : R ≤ ‖a • ξ‖ := by
     rw [hn]
@@ -245,7 +245,7 @@ theorem isElliptic_of_lower_bound {c : (Fin d → ℕ) → 𝕜} {m : ℕ} {C R 
   have hξω : ξ = ‖ξ‖ • ω := by
     rw [hω, smul_smul, mul_inv_cancel₀ hξpos.ne', one_smul]
   set C₁ : ℝ := ∑ α ∈ indicesLT d m, ‖c α‖ with hC₁
-  have hC₁nn : 0 ≤ C₁ := sum_nonneg fun α _ => norm_nonneg _
+  have hC₁nn : 0 ≤ C₁ := sum_nonneg fun α _ ↦ norm_nonneg _
   -- a large radius `r`
   set r : ℝ := max (max R 1) (2 * C₁ / C + 1) with hr
   have hr1 : 1 ≤ r := le_trans (le_max_right _ _) (le_max_left _ _)
@@ -286,7 +286,7 @@ theorem isElliptic_of_lower_bound {c : (Fin d → ℕ) → 𝕜} {m : ℕ} {C R 
       subst hm0
       have hlow0 : lower c 0 (r • ω) = 0 := by
         unfold lower
-        refine sum_eq_zero fun α hα => ?_
+        refine sum_eq_zero fun α hα ↦ ?_
         rw [mem_indicesLT] at hα
         exact absurd hα (Nat.not_lt_zero _)
       rw [symbol_eq_principal_add_lower, hlow0, add_zero, hprin] at hbound
@@ -324,7 +324,7 @@ theorem principal_fourierCoeff (c : (Fin d → ℕ) → ℝ) (m : ℕ) (ξ : E) 
   unfold principal
   push_cast
   rw [mul_sum]
-  refine sum_congr rfl fun α hα => ?_
+  refine sum_congr rfl fun α hα ↦ ?_
   rw [mem_indicesEq] at hα
   unfold fourierCoeff
   rw [hα]

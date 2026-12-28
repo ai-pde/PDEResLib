@@ -35,9 +35,9 @@ theorem contDiff_FE {s : ℝ} (hs : 0 ≤ s) {η : ℝ} {g : PhaseFn} (hg : IsPh
 `W = F_E(g)`. -/
 theorem tMom_projMacro {s : ℝ} (hs : 0 ≤ s) {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g)
     (X : Vel 3) :
-    tMom B s (B.projMacro s g) (fun _ => 1) X = trOne B s (B.FE s g) X ∧
-    (∀ j : Fin 3, tMom B s (B.projMacro s g) (fun w => w j) X = trVec B s (B.FE s g) X j) ∧
-    tMom B s (B.projMacro s g) (fun w => ‖w‖ ^ 2 / 3) X = trP B s (B.FE s g) X :=
+    tMom B s (B.projMacro s g) (fun _ ↦ 1) X = trOne B s (B.FE s g) X ∧
+    (∀ j : Fin 3, tMom B s (B.projMacro s g) (fun w ↦ w j) X = trVec B s (B.FE s g) X j) ∧
+    tMom B s (B.projMacro s g) (fun w ↦ ‖w‖ ^ 2 / 3) X = trP B s (B.FE s g) X :=
   ⟨TrAux.tMom_one B hs hg X, TrAux.tMom_vec B hs hg X, TrAux.tMom_P B hs hg X⟩
 
 end KineticTheory.Landau.Implosion.MacroId

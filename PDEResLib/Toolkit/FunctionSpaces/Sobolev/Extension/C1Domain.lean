@@ -92,7 +92,7 @@ theorem GraphChart.comp_fold_ae_eq_babichPiece_one (c : GraphChart R (Ω : Set E
     f ∘ c.fold =ᵐ[μ.restrict c.openCylinder] c.babichPiece 1 f := by
   set π := kerProjAlong c.ℓ c.hv
   set S := shearAlong c.ℓ c.hv c.g 0
-  have hℓS : ∀ x, c.ℓ (S x) = c.ℓ x - c.g (π x) := fun x => by
+  have hℓS : ∀ x, c.ℓ (S x) = c.ℓ x - c.g (π x) := fun x ↦ by
     rw [apply_shearAlong, add_zero]
   have hnull := addHaar_graph_eq_zero c.hv μ c.continuous_g.measurable
   filter_upwards [ae_restrict_mem c.openCylinder.isOpen.measurableSet,
@@ -134,10 +134,10 @@ every `f ∈ W^{1,p}(Ω; F)`. It agrees a.e. with the higher-order extension of 
 theorem GraphAtlas.memWkp_extension (A : GraphAtlas R (Ω : Set E))
     (hA : ∀ i, ContDiff ℝ 1 (A.chart i).g) {p : ℝ≥0∞} (hp : 1 ≤ p) {f : E → F}
     (hf : MemWkp μ Ω p 1 f) : MemWkp μ ⊤ p 1 (A.extension F f) := by
-  refine (A.memWkp_babichExtension (k := 1) (fun i => by exact_mod_cast hA i) le_rfl hp
+  refine (A.memWkp_babichExtension (k := 1) (fun i ↦ by exact_mod_cast hA i) le_rfl hp
     hf).congr_ae ?_
   have h : ∀ i, ∀ᵐ x ∂μ, x ∈ A.foldDomain (some i) →
-      (A.chart i).babichPiece 1 f x = f ((A.chart i).fold x) := fun i => by
+      (A.chart i).babichPiece 1 f x = f ((A.chart i).fold x) := fun i ↦ by
     have h := (A.chart i).comp_fold_ae_eq_babichPiece_one (μ := μ) f
     rw [EventuallyEq, ae_restrict_iff' (A.chart i).openCylinder.isOpen.measurableSet] at h
     filter_upwards [h] with x hx hxc
@@ -147,7 +147,7 @@ theorem GraphAtlas.memWkp_extension (A : GraphAtlas R (Ω : Set E))
   rw [restrict_top_eq]
   filter_upwards [ae_all_iff.2 h] with x hx
   rw [A.babichExtension_apply, A.extension_apply]
-  refine Finset.sum_congr rfl fun o _ => ?_
+  refine Finset.sum_congr rfl fun o _ ↦ ?_
   cases o with
   | none => rfl
   | some i =>
@@ -183,7 +183,7 @@ theorem HasCkBoundary.exists_extension_memWkp_one (hC : HasCkBoundary 1 (Ω : Se
   have hC1 : HasCkBoundary ((1 : ℕ) : ℕ∞) (Ω : Set E) := by exact_mod_cast hC
   obtain ⟨T, K, hK, hKV, hTΩ, hTK, hTae, hTb, hTW⟩ :=
     hC1.exists_extension_memWkp μ F hb hV hΩV
-  exact ⟨T, K, hK, hKV, hTΩ, hTK, hTae, hTb, fun p hp f hf => hTW p hp 1 le_rfl f hf⟩
+  exact ⟨T, K, hK, hKV, hTΩ, hTK, hTae, hTb, fun p hp f hf ↦ hTW p hp 1 le_rfl f hf⟩
 
 end Extension
 

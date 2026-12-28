@@ -80,7 +80,7 @@ theorem isOpen_graphBand (hg : Continuous g) (z : E) (ρ a b : ℝ) :
 /-- Bands are monotone in the radius and the height interval. -/
 theorem graphBand_mono {z : E} {ρ ρ' a a' b b' : ℝ} (hρ : ρ ≤ ρ') (ha : a' ≤ a) (hb : b ≤ b') :
     graphBand ℓ hv g z ρ a b ⊆ graphBand ℓ hv g z ρ' a' b' :=
-  fun _ hx => ⟨ball_subset_ball hρ hx.1, ha.trans_lt hx.2.1, hx.2.2.trans_le hb⟩
+  fun _ hx ↦ ⟨ball_subset_ball hρ hx.1, ha.trans_lt hx.2.1, hx.2.2.trans_le hb⟩
 
 /-- A band between the heights `a ≥ -η` and `b ≤ η` lies in the cylinder of height `η`. -/
 theorem graphBand_subset_graphCylinder {z : E} {ρ a b η : ℝ} (ha : -η ≤ a) (hb : b ≤ η) :
@@ -97,7 +97,7 @@ theorem graphCylinder_eq_graphBand (z : E) (ρ η : ℝ) :
 
 /-- `ℓ` does not vanish when `ℓ v = 1`. -/
 theorem norm_pos_of_apply_eq_one (hv : ℓ v = 1) : 0 < ‖ℓ‖ :=
-  norm_pos_iff.2 fun h => by simp [h] at hv
+  norm_pos_iff.2 fun h ↦ by simp [h] at hv
 
 /-- The height `x ↦ ℓ x - g (π x)` above an `L`-Lipschitz graph is `(‖ℓ‖ + L ‖π‖)`-Lipschitz. -/
 theorem abs_graphHeight_sub_le {L : ℝ≥0} (hg : LipschitzWith L g) (x y : E) :
@@ -272,7 +272,7 @@ theorem exists_local_band (hΩ : IsOpen Ω) {x₀ : E} (hx₀ : x₀ ∈ frontie
   have hKτ : K * τ ≤ c.h / 2 := by
     calc K * τ ≤ K * (c.h / (2 * K)) := mul_le_mul_of_nonneg_left (min_le_right _ _) hK.le
       _ = c.h / 2 := by field_simp
-  refine ⟨τ, hτ, by linarith [c.h_pos], fun δ hδ q hq hqx₀ x hx hxq => ?_⟩
+  refine ⟨τ, hτ, by linarith [c.h_pos], fun δ hδ q hq hqx₀ x hx hxq ↦ ?_⟩
   have hδ0 : 0 ≤ δ := dist_nonneg.trans hxq.le
   -- `q` lies in the cylinder of radius `(a + r) / 2`
   obtain ⟨h1, h2⟩ := norm_kerProjAlong_lt_and_abs_lt_of_dist_lt c.lipschitzWith_g hgx₀
@@ -296,12 +296,12 @@ variable {Ω : Set E} (A : LipschitzAtlas Ω)
 /-- The largest depth factor `K_i = ‖ℓ_i‖ + L ‖π_i‖` of the charts of a Lipschitz atlas. -/
 noncomputable def depthFactor : ℝ≥0 :=
   haveI := A.fintype
-  Finset.univ.sup fun i => (A.lipschitzChart i).depthFactor
+  Finset.univ.sup fun i ↦ (A.lipschitzChart i).depthFactor
 
 /-- The largest operator norm `‖π_i‖` of the projections of the charts of a Lipschitz atlas. -/
 noncomputable def projNorm : ℝ≥0 :=
   haveI := A.fintype
-  Finset.univ.sup fun i => ‖kerProjAlong (A.chart i).ℓ (A.chart i).hv‖₊
+  Finset.univ.sup fun i ↦ ‖kerProjAlong (A.chart i).ℓ (A.chart i).hv‖₊
 
 /-- A width `δ₀ = min (r / (2 (P + 1))) (h / (K + 1)) > 0` of boundary layers covered by the bands
 of the atlas (`P = projNorm`, `K = depthFactor`). -/
@@ -309,11 +309,11 @@ noncomputable def layerWidth : ℝ :=
   min (A.r / (2 * (A.projNorm + 1))) (A.h / (A.depthFactor + 1))
 
 theorem depthFactor_le (i : A.ι) : (A.lipschitzChart i).depthFactor ≤ A.depthFactor :=
-  Finset.le_sup (f := fun i => (A.lipschitzChart i).depthFactor) (@Finset.mem_univ _ A.fintype i)
+  Finset.le_sup (f := fun i ↦ (A.lipschitzChart i).depthFactor) (@Finset.mem_univ _ A.fintype i)
 
 theorem norm_kerProjAlong_le_projNorm (i : A.ι) :
     ‖kerProjAlong (A.chart i).ℓ (A.chart i).hv‖ ≤ A.projNorm :=
-  NNReal.coe_le_coe.2 (Finset.le_sup (f := fun i => ‖kerProjAlong (A.chart i).ℓ (A.chart i).hv‖₊)
+  NNReal.coe_le_coe.2 (Finset.le_sup (f := fun i ↦ ‖kerProjAlong (A.chart i).ℓ (A.chart i).hv‖₊)
     (@Finset.mem_univ _ A.fintype i))
 
 theorem layerWidth_pos : 0 < A.layerWidth :=
@@ -376,7 +376,7 @@ theorem HasLipschitzBoundary.exists_band_cover [ProperSpace E] {Ω : Set E}
       Ω ∩ thickening δ (frontier Ω) ⊆ ⋃ i, (A.chart i).band A.r 0 (A.depthFactor * δ) := by
   obtain ⟨A⟩ := h.nonempty_atlas hb
   exact ⟨A, A.layerWidth, A.layerWidth_pos, A.depthFactor_mul_layerWidth_le,
-    fun δ hδ => A.inter_thickening_subset_of_le hΩ hδ⟩
+    fun δ hδ ↦ A.inter_thickening_subset_of_le hΩ hδ⟩
 
 /-- For a bounded set in a nontrivial normed space, the layer `{x ∈ Ω | infDist x ∂Ω < δ}` (the
 form of the old layer) lies in `Ω ∩ thickening δ (∂Ω)` (they are equal when `Ω` is nonempty). -/
@@ -384,7 +384,7 @@ theorem setOf_infDist_frontier_lt_subset [Nontrivial E] {Ω : Set E} (hb : IsBou
     {x ∈ Ω | infDist x (frontier Ω) < δ} ⊆ Ω ∩ thickening δ (frontier Ω) := by
   rintro x ⟨hx, hxδ⟩
   have hne : (frontier Ω).Nonempty := nonempty_frontier_iff.2
-    ⟨⟨x, hx⟩, fun h => NormedSpace.unbounded_univ ℝ E (h ▸ hb)⟩
+    ⟨⟨x, hx⟩, fun h ↦ NormedSpace.unbounded_univ ℝ E (h ▸ hb)⟩
   exact ⟨hx, (mem_thickening_iff_infDist_lt hne).2 hxδ⟩
 
 end PDEResLib

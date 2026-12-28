@@ -26,14 +26,14 @@ theorem exists_eq_radial_profile {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfi
       rw [mem_ball, dist_zero_right] at hw
       exact hρ.eq_one _ (by linarith)
     · exact hρ.smooth.contDiffAt.comp v (contDiffAt_const.sub (contDiffAt_norm ℝ hv))
-  refine ⟨⟨f, hf, fun v hv => hρ.eq_one _ (by linarith),
-    fun v hv => hρ.eq_zero _ (by linarith)⟩, fun _ => rfl⟩
+  refine ⟨⟨f, hf, fun v hv ↦ hρ.eq_one _ (by linarith),
+    fun v hv ↦ hρ.eq_zero _ (by linarith)⟩, fun _ ↦ rfl⟩
 
 /-- A radial Littlewood–Paley cutoff exists for any admissible smooth step profile. -/
 theorem exists_radial {ρ : ℝ → ℝ}
     (hρ : AnnularCutoff.IsProfile ρ) :
     ∃ χ : Cutoff V, ∀ (A : V ≃ₗᵢ[ℝ] V) v, χ (A v) = χ v := by
   obtain ⟨χ, hχ⟩ := exists_eq_radial_profile (V := V) hρ
-  exact ⟨χ, fun A v => by rw [hχ, hχ, A.norm_map]⟩
+  exact ⟨χ, fun A v ↦ by rw [hχ, hχ, A.norm_map]⟩
 
 end Besov.Cutoff

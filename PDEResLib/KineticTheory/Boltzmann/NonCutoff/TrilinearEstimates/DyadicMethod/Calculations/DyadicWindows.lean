@@ -31,7 +31,7 @@ theorem exists_tsum_weight_mul_enorm_ofSchwartz_sum_window_sq_le
     exists_tsum_weight_mul_enorm_ofSchwartz_smulLeftCLM_blockSchwartz_sq_le χ (F := F) m w
   let A := ENNReal.ofReal ((2 : ℝ) ^ (|w| * r)) * ((2 * r + 1 : ℕ) : ℝ≥0∞)
   have hA : A ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.natCast_ne_top _)
-  refine ⟨A ^ 2 * K, ENNReal.mul_ne_top (ENNReal.pow_ne_top hA) hK, fun S hS f => ?_⟩
+  refine ⟨A ^ 2 * K, ENNReal.mul_ne_top (ENNReal.pow_ne_top hA) hK, fun S hS f ↦ ?_⟩
   let B (k : ℕ) := SchwartzMap.smulLeftCLM F (χ.blockSchwartz k : E → ℂ) f
   let L := BesselPotentialSpace.ofSchwartzCLM E F m 2
   let n (k : ℕ) := ‖L (B k)‖ₑ
@@ -40,7 +40,7 @@ theorem exists_tsum_weight_mul_enorm_ofSchwartz_sum_window_sq_le
     exact enorm_sum_le _ _
   simp_rw [← BesselPotentialSpace.ofSchwartzCLM_apply]
   change ∑' j, (weight w j * ‖L (∑ k ∈ S j, B k)‖ₑ) ^ 2 ≤ _
-  have h := (ENNReal.tsum_le_tsum fun j =>
+  have h := (ENNReal.tsum_le_tsum fun j ↦
     ENNReal.pow_le_pow_left (mul_le_mul_right (hn j) (weight w j))).trans
       (tsum_weight_mul_sum_window_sq_le r w S hS n)
   refine h.trans ?_
@@ -68,7 +68,7 @@ theorem exists_enorm_ofSchwartz_smulLeftCLM_lowSchwartz_le
             WeightedBesselPotentialSpace E F m w 2)‖ₑ := by
   obtain ⟨C, hC, hb⟩ := WeightedBesselPotentialSpace.exists_norm_sum_dyadicBlock_le
     χ (F := F) m w
-  refine ⟨ENNReal.ofReal C, ENNReal.ofReal_ne_top, fun N f => ?_⟩
+  refine ⟨ENNReal.ofReal C, ENNReal.ofReal_ne_top, fun N f ↦ ?_⟩
   have he : (∑ j ∈ Finset.range (N + 1),
       SchwartzMap.smulLeftCLM F (χ.blockSchwartz j : E → ℂ) f) =
       SchwartzMap.smulLeftCLM F (χ.lowSchwartz N : E → ℂ) f := by
@@ -103,7 +103,7 @@ theorem exists_tsum_weight_mul_enorm_ofSchwartz_smulLeftCLM_annulus_sq_le
     intro k hk
     have h := Finset.mem_Icc.mp hk
     exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-  refine ⟨C, hC, fun f => ?_⟩
+  refine ⟨C, hC, fun f ↦ ?_⟩
   have he (j : ℕ) : (∑ k ∈ S j, SchwartzMap.smulLeftCLM F
       (χ.blockSchwartz k : E → ℂ) f) = SchwartzMap.smulLeftCLM F
       ((χ.lowSchwartz (j + 2) - χ.lowSchwartz (j - 4) : 𝓢(E, ℂ)) : E → ℂ) f := by

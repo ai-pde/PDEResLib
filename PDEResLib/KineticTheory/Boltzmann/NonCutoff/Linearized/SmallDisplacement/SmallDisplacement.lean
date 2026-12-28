@@ -52,11 +52,11 @@ def smallDisplacementDensity (q θ₀ : ℝ) (x : Z) : ℝ≥0∞ :=
 /-- `smallDisplacementDensity (d := d) q θ₀` is measurable. -/
 theorem measurable_smallDisplacementDensity (q θ₀ : ℝ) :
     Measurable (smallDisplacementDensity (d := d) q θ₀) := by
-  have hz : Continuous (fun x : Z => x.1.1 - x.1.2) := by fun_prop
-  have hσ : Continuous (fun x : Z => (x.2 : Vel d)) := continuous_subtype_val.comp continuous_snd
-  have ht : Measurable (fun x : Z => deviationAngle (x.1.1 - x.1.2) x.2) :=
+  have hz : Continuous (fun x : Z ↦ x.1.1 - x.1.2) := by fun_prop
+  have hσ : Continuous (fun x : Z ↦ (x.2 : Vel d)) := continuous_subtype_val.comp continuous_snd
+  have ht : Measurable (fun x : Z ↦ deviationAngle (x.1.1 - x.1.2) x.2) :=
     Real.continuous_arccos.measurable.comp ((hz.inner hσ).measurable.div hz.norm.measurable)
-  have hv : Continuous (fun x : Z => ‖postVel x.1.1 x.1.2 x.2 - x.1.1‖) := by fun_prop
+  have hv : Continuous (fun x : Z ↦ ‖postVel x.1.1 x.1.2 x.2 - x.1.1‖) := by fun_prop
   unfold smallDisplacementDensity
   apply Measurable.ite
   · have h₁ : MeasurableSet {x : Z | 0 < ‖x.1.1 - x.1.2‖} :=
@@ -135,7 +135,7 @@ theorem smallDisplacementDirichletForm_le {K : CollisionKernel d} {γ α θ₀ c
     by
       unfold CollisionKernel.collisionMeasure
       apply withDensity_mono
-      exact Filter.Eventually.of_forall fun x => smallDisplacementDensity_mul_le hα hd hK x
+      exact Filter.Eventually.of_forall fun x ↦ smallDisplacementDensity_mul_le hα hd hK x
   rw [withDensity_smul _ (measurable_smallDisplacementDensity _ _)] at hμ
   unfold smallDisplacementDirichletForm linearizedDirichletForm smallDisplacementMeasure
   rw [mul_left_comm]
@@ -175,7 +175,7 @@ private def displacementSet : Set Pairs := {p | ‖p.2.1 - p.1.1‖ ≤ 1}
 
 /-- `displacementSet (d := d)` is measurable. -/
 private theorem measurableSet_displacementSet : MeasurableSet (displacementSet (d := d)) :=
-  measurableSet_le (by fun_prop : Measurable (fun p : Pairs => ‖p.2.1 - p.1.1‖))
+  measurableSet_le (by fun_prop : Measurable (fun p : Pairs ↦ ‖p.2.1 - p.1.1‖))
     measurable_const
 
 /-- `Prod.swap ⁻¹' (displacementSet (d := d))` equals `displacementSet`. -/
@@ -228,7 +228,7 @@ theorem map_smallDisplacementCollisionPair_eq (q θ₀ : ℝ) :
 Integrability of the incoming pairing suffices by pre/post exchange. -/
 theorem smallDisplacementDirichletForm_toReal_eq (q θ₀ : ℝ)
     {g : Vel d → ℝ} (hg : Measurable g)
-    (hi : Integrable (fun x : Z =>
+    (hi : Integrable (fun x : Z ↦
       -linearizedDifference g x * linearizedPairTest g (collisionPair x).1)
       (smallDisplacementMeasure q θ₀)) :
     (smallDisplacementDirichletForm q θ₀ g).toReal =
@@ -259,9 +259,9 @@ theorem lintegral_smallDisplacementMeasure_eq_orthogonal (hd : 2 ≤ d) (q θ₀
     ← lintegral_indicator (measurableSet_displacementSet.preimage
       continuous_collisionPair.measurable)]
   change (∫⁻ x, G (collisionPair x) ∂K.collisionMeasure) = _
-  have hB : Measurable (fun x : Z => ENNReal.ofReal (K.B (x.1.1 - x.1.2) x.2)) :=
+  have hB : Measurable (fun x : Z ↦ ENNReal.ofReal (K.B (x.1.1 - x.1.2) x.2)) :=
     (K.measurable_B_comp hk hb (by fun_prop) (by fun_prop)).ennreal_ofReal
-  have hGC : Measurable (fun x : Z => G (collisionPair x)) :=
+  have hGC : Measurable (fun x : Z ↦ G (collisionPair x)) :=
     hG.comp continuous_collisionPair.measurable
   rw [CollisionKernel.collisionMeasure, lintegral_withDensity_eq_lintegral_mul _ hB hGC]
   have hm := hB.mul hGC
@@ -273,10 +273,10 @@ theorem lintegral_smallDisplacementMeasure_eq_orthogonal (hd : 2 ≤ d) (q θ₀
     G ((v, vs), (postVel v vs σ, postVelStar v vs σ)) ∂sphereMeasure d) = _
 
   rw [lintegral_kernel_mul_eq_lintegral_orthogonal hd K hk hb v
-    (F := fun p => G ((v, p.1), (p.2.1, p.2.2))) (hG.comp (by fun_prop))]
+    (F := fun p ↦ G ((v, p.1), (p.2.1, p.2.2))) (hG.comp (by fun_prop))]
   apply lintegral_congr
   intro e
-  rw [← Measure.restrict_restrict_of_subset (show Ioc (0 : ℝ) 1 ⊆ Ioi 0 from fun _ h => h.1)]
+  rw [← Measure.restrict_restrict_of_subset (show Ioc (0 : ℝ) 1 ⊆ Ioi 0 from fun _ h ↦ h.1)]
   rw [← lintegral_indicator (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) 1))]
   apply setLIntegral_congr_fun measurableSet_Ioi
   intro t ht
@@ -306,9 +306,9 @@ theorem lintegral_smallDisplacementMeasure_eq_orthogonal (hd : 2 ≤ d) (q θ₀
     split_ifs <;> simp only [mul_one, mul_zero, zero_mul, ENNReal.ofReal_zero]
     rw [ENNReal.ofReal_mul (by positivity : 0 ≤
       (2 : ℝ) ^ (d - 1) * (t / ‖t • (e : Vel d) + (y : Vel d)‖) ^ (d - 2)), mul_assoc]
-  · rw [indicator_of_notMem (show t ∉ Ioc (0 : ℝ) 1 from fun h => h1 h.2)]
+  · rw [indicator_of_notMem (show t ∉ Ioc (0 : ℝ) 1 from fun h ↦ h1 h.2)]
     apply lintegral_eq_zero_of_ae_eq_zero
-    exact Filter.Eventually.of_forall fun y => by
+    exact Filter.Eventually.of_forall fun y ↦ by
       have hy : ((v, v + t • (e : Vel d) + (y : Vel d)),
           (v + t • (e : Vel d), v + (y : Vel d))) ∉ displacementSet := by
         show ¬ ‖v + t • (e : Vel d) - v‖ ≤ 1
@@ -329,7 +329,7 @@ theorem lintegral_smallDisplacementDensity_sphere (hd : 2 ≤ d) (q θ₀ : ℝ)
   let F (θ : ℝ) : ℝ≥0∞ :=
     if θ ∈ Ioc 0 θ₀ ∧ r * Real.sin (θ / 2) ≤ 1 then ENNReal.ofReal (r ^ q) else 0
   have hF : Measurable F := by
-    have hs : Measurable (fun θ : ℝ => r * Real.sin (θ / 2)) := by fun_prop
+    have hs : Measurable (fun θ : ℝ ↦ r * Real.sin (θ / 2)) := by fun_prop
     exact Measurable.ite (measurableSet_Ioc.inter (measurableSet_le hs measurable_const))
       measurable_const measurable_const
   have he (σ : sphere (0 : Vel d) 1) :
@@ -367,7 +367,7 @@ theorem smallDisplacementAngularMass_lower (hd : 2 ≤ d) (q : ℝ) {θ₀ : ℝ
   apply mul_le_mul_right
   let C := ENNReal.ofReal ((δ / Real.pi) ^ (d - 2)) * ENNReal.ofReal (r ^ q)
   let A := Ioo (δ / 2) δ
-  have hA : A ⊆ Ioo 0 Real.pi := fun θ h => ⟨(half_pos hδ).trans h.1,
+  have hA : A ⊆ Ioo 0 Real.pi := fun θ h ↦ ⟨(half_pos hδ).trans h.1,
     h.2.trans_le (hδunit.trans (by linarith [Real.pi_gt_three]))⟩
   let F (θ : ℝ) := ENNReal.ofReal (Real.sin θ ^ (d - 2)) *
     (if θ ∈ Ioc 0 θ₀ ∧ r * Real.sin (θ / 2) ≤ 1 then ENNReal.ofReal (r ^ q) else 0)
@@ -408,7 +408,7 @@ private theorem smallDisplacementDensity_exchangeParticleLabels (q θ₀ : ℝ) 
     rw [show vs - v = -(v - vs) by abel, deviationAngle, deviationAngle,
       norm_neg, inner_neg_left, inner_neg_right, neg_neg]
   have hpost : postVel vs v (-(σ : Vel d)) = postVelStar v vs σ :=
-    congrArg (fun p : Pairs => p.2.1) (collisionPair_exchangeParticleLabels ((v, vs), σ))
+    congrArg (fun p : Pairs ↦ p.2.1) (collisionPair_exchangeParticleLabels ((v, vs), σ))
   rw [hθ, hpost, postVelStar_sub_self, norm_neg, norm_sub_rev vs v]
 
 /-- The model measure is invariant under simultaneous exchange of both particle labels. -/
@@ -431,11 +431,11 @@ theorem measurable_displacementWindowDensity (q θ₀ lo hi : ℝ) :
     Measurable (displacementWindowDensity (d := d) q θ₀ lo hi) := by
   let z (x : Z) := x.1.1 - x.1.2
   have hz : Continuous z := by unfold z; fun_prop
-  have hs : Continuous (fun x : Z => (x.2 : Vel d)) :=
+  have hs : Continuous (fun x : Z ↦ (x.2 : Vel d)) :=
     continuous_subtype_val.comp continuous_snd
-  have ha : Measurable (fun x : Z => deviationAngle (z x) x.2) :=
+  have ha : Measurable (fun x : Z ↦ deviationAngle (z x) x.2) :=
     Real.continuous_arccos.measurable.comp ((hz.inner hs).measurable.div hz.norm.measurable)
-  have hd : Measurable (fun x : Z => ‖postVel x.1.1 x.1.2 x.2 - x.1.1‖) := by
+  have hd : Measurable (fun x : Z ↦ ‖postVel x.1.1 x.1.2 x.2 - x.1.1‖) := by
     fun_prop
   have h₁ : MeasurableSet {x : Z | 0 < ‖z x‖} :=
     measurableSet_lt measurable_const hz.norm.measurable
@@ -465,7 +465,7 @@ theorem measurePreserving_exchangeParticleLabels_window (q θ₀ lo hi : ℝ) :
     rw [show vs - v = -(v - vs) by abel, deviationAngle, deviationAngle,
       norm_neg, inner_neg_left, inner_neg_right, neg_neg]
   have hpost : postVel vs v (-(σ : Vel d)) = postVelStar v vs σ :=
-    congrArg (fun p : Pairs => p.2.1) (collisionPair_exchangeParticleLabels ((v, vs), σ))
+    congrArg (fun p : Pairs ↦ p.2.1) (collisionPair_exchangeParticleLabels ((v, vs), σ))
   rw [hθ, hpost, postVelStar_sub_self, norm_neg, norm_sub_rev vs v]
 
 /-- The angular mass on a displacement window has a polar angle representation. -/
@@ -481,7 +481,7 @@ theorem lintegral_displacementWindowDensity_sphere (hd : 2 ≤ d) (q θ₀ lo hi
   let F (θ : ℝ) : ℝ≥0∞ :=
     if θ ∈ Ioc 0 θ₀ ∧ r * Real.sin (θ / 2) ∈ Icc lo hi then ENNReal.ofReal (r ^ q) else 0
   have hF : Measurable F := by
-    have hs : Measurable (fun θ : ℝ => r * Real.sin (θ / 2)) := by fun_prop
+    have hs : Measurable (fun θ : ℝ ↦ r * Real.sin (θ / 2)) := by fun_prop
     exact Measurable.ite (measurableSet_Ioc.inter (hs measurableSet_Icc))
       measurable_const measurable_const
   have he (σ : sphere (0 : Vel d) 1) :
@@ -559,7 +559,7 @@ theorem smul_displacementWindowMeasure_le {K : CollisionKernel d}
   change ENNReal.ofReal (c * hi ^ (-p)) • B.withDensity W ≤ B.withDensity _
   rw [← withDensity_smul _ hw]
   apply withDensity_mono
-  refine Filter.Eventually.of_forall fun x => ?_
+  refine Filter.Eventually.of_forall fun x ↦ ?_
   rcases x with ⟨⟨v, vs⟩, σ⟩
   let r := ‖v - vs‖
   let θ := deviationAngle (v - vs) σ

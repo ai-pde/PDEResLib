@@ -112,13 +112,13 @@ theorem IsOutwardNormal.mem_frontier (h : IsOutwardNormal Ω x n) : x ∈ fronti
   have h2 : 0 < ⟪n, n⟫ := by
     rw [real_inner_self_eq_norm_sq, hn]
     norm_num
-  have hlim : ∀ w : E, Tendsto (fun t : ℝ => x + t • w) (𝓝[>] 0) (𝓝 x) := by
+  have hlim : ∀ w : E, Tendsto (fun t : ℝ ↦ x + t • w) (𝓝[>] 0) (𝓝 x) := by
     intro w
-    have : Continuous fun t : ℝ => x + t • w := by fun_prop
+    have : Continuous fun t : ℝ ↦ x + t • w := by fun_prop
     simpa using (this.tendsto 0).mono_left nhdsWithin_le_nhds
-  refine ⟨?_, fun hx => ?_⟩
+  refine ⟨?_, fun hx ↦ ?_⟩
   · exact mem_closure_of_tendsto (hlim (-n))
-      ((h.eventually_mem_interior h1).mono fun _ ht => interior_subset ht)
+      ((h.eventually_mem_interior h1).mono fun _ ht ↦ interior_subset ht)
   · obtain ⟨t, ht1, ht2⟩ := (((hlim n).eventually (isOpen_interior.mem_nhds hx)).and
       (h.eventually_notMem_closure h2)).exists
     exact ht2 (interior_subset_closure ht1)
@@ -127,7 +127,7 @@ theorem IsOutwardNormal.mem_frontier (h : IsOutwardNormal Ω x n) : x ∈ fronti
 theorem isOutwardNormal_compl_iff : IsOutwardNormal Ωᶜ x (-n) ↔ IsOutwardNormal Ω x n := by
   simp only [IsOutwardNormal, norm_neg, inner_neg_right, neg_lt_zero, Left.neg_pos_iff,
     interior_compl, closure_compl, mem_compl_iff, not_not]
-  exact and_congr_right fun _ => forall_congr' fun _ => and_comm
+  exact and_congr_right fun _ ↦ forall_congr' fun _ ↦ and_comm
 
 end Def
 
@@ -153,13 +153,13 @@ theorem IsOutwardNormal.outwardNormal_eq (h : IsOutwardNormal Ω x n) : outwardN
 
 theorem isOutwardNormal_outwardNormal_iff :
     IsOutwardNormal Ω x (outwardNormal Ω x) ↔ ∃ n, IsOutwardNormal Ω x n :=
-  ⟨fun h => ⟨_, h⟩, fun ⟨_, h⟩ => h.outwardNormal_eq.symm ▸ h⟩
+  ⟨fun h ↦ ⟨_, h⟩, fun ⟨_, h⟩ ↦ h.outwardNormal_eq.symm ▸ h⟩
 
 /-- The outward normal field vanishes off the frontier. -/
 theorem outwardNormal_eq_zero_of_notMem_frontier (hx : x ∉ frontier Ω) :
     outwardNormal Ω x = 0 := by
   rw [outwardNormal, dif_neg]
-  exact fun ⟨_, h⟩ => hx h.mem_frontier
+  exact fun ⟨_, h⟩ ↦ hx h.mem_frontier
 
 end Field
 
@@ -193,8 +193,8 @@ private theorem eventually_neg_of_hasFDerivAt {F : E → ℝ} {ψ : E →L[ℝ] 
     simp only [ε]
     field_simp
   have ho := (hasFDerivAt_iff_isLittleO_nhds_zero.1 hF).def hε
-  have hT : Tendsto (fun p : ℝ × E => p.1 • p.2) (𝓝[>] (0 : ℝ) ×ˢ 𝓝 w) (𝓝 0) := by
-    have hc : Continuous fun p : ℝ × E => p.1 • p.2 := by fun_prop
+  have hT : Tendsto (fun p : ℝ × E ↦ p.1 • p.2) (𝓝[>] (0 : ℝ) ×ˢ 𝓝 w) (𝓝 0) := by
+    have hc : Continuous fun p : ℝ × E ↦ p.1 • p.2 := by fun_prop
     simpa using (hc.tendsto (0, w)).mono_left (nhdsGT_prod_le w)
   have hw1 : ∀ᶠ p in 𝓝[>] (0 : ℝ) ×ˢ 𝓝 w, ψ p.2 < ψ w / 2 := tendsto_snd.eventually
     ((ψ.continuous.tendsto w).eventually (gt_mem_nhds (by linarith)))
@@ -236,7 +236,7 @@ theorem GraphChart.isOutwardNormal (c : GraphChart R Ω) {x : E} (hx : x ∈ fro
   set ψ := L ∘L kerProjAlong c.ℓ c.hv - c.ℓ with hψ_def
   have hψ0 : ψ ≠ 0 := c.sub_ne_zero L
   have hψn : 0 < ‖ψ‖ := norm_pos_iff.2 hψ0
-  set F : E → ℝ := fun z => c.g (kerProjAlong c.ℓ c.hv z) - c.ℓ z
+  set F : E → ℝ := fun z ↦ c.g (kerProjAlong c.ℓ c.hv z) - c.ℓ z
   have hF : HasFDerivAt F ψ x :=
     (hg.comp x (kerProjAlong c.ℓ c.hv).hasFDerivAt).sub c.ℓ.hasFDerivAt
   have hFx : F x = 0 := sub_eq_zero.2 (c.apply_eq_of_mem_frontier hx hxc)
@@ -245,11 +245,11 @@ theorem GraphChart.isOutwardNormal (c : GraphChart R Ω) {x : E} (hx : x ∈ fro
     rw [inner_smul_right, real_inner_comm, InnerProductSpace.toDual_symm_apply]
   have hcyl : ∀ w : E, ∀ᶠ p in 𝓝[>] (0 : ℝ) ×ˢ 𝓝 w, x + p.1 • p.2 ∈ c.cylinder c.r c.h := by
     intro w
-    have hc : Continuous fun p : ℝ × E => x + p.1 • p.2 := by fun_prop
-    have ht : Tendsto (fun p : ℝ × E => x + p.1 • p.2) (𝓝[>] (0 : ℝ) ×ˢ 𝓝 w) (𝓝 x) := by
+    have hc : Continuous fun p : ℝ × E ↦ x + p.1 • p.2 := by fun_prop
+    have ht : Tendsto (fun p : ℝ × E ↦ x + p.1 • p.2) (𝓝[>] (0 : ℝ) ×ˢ 𝓝 w) (𝓝 x) := by
       simpa using (hc.tendsto (0, w)).mono_left (nhdsGT_prod_le w)
     exact ht.eventually ((c.isOpen_cylinder _ _).mem_nhds hxc)
-  refine ⟨?_, fun w => ⟨fun hw => ?_, fun hw => ?_⟩⟩
+  refine ⟨?_, fun w ↦ ⟨fun hw ↦ ?_, fun hw ↦ ?_⟩⟩
   · rw [norm_smul, norm_inv, norm_norm, LinearIsometryEquiv.norm_map, inv_mul_cancel₀ hψn.ne']
   · rw [hinner] at hw
     have hψw : ψ w < 0 := by
@@ -350,22 +350,22 @@ theorem HasCkBoundary.continuousOn_outwardNormal (hk : 1 ≤ k) (h : HasCkBounda
   have hgk : ContDiff ℝ k c.g := c.mem_class
   have hk0 := withTop_ne_zero_of_one_le hk
   have hd : Differentiable ℝ c.g := hgk.differentiable hk0
-  set ψ : E → E →L[ℝ] ℝ := fun x =>
+  set ψ : E → E →L[ℝ] ℝ := fun x ↦
     fderiv ℝ c.g (kerProjAlong c.ℓ c.hv x) ∘L kerProjAlong c.ℓ c.hv - c.ℓ
   have hψc : Continuous ψ :=
     (((hgk.continuous_fderiv hk0).comp (kerProjAlong c.ℓ c.hv).continuous).clm_comp
       continuous_const).sub continuous_const
-  have hψ0 : ∀ x, ‖ψ x‖ ≠ 0 := fun x =>
+  have hψ0 : ∀ x, ‖ψ x‖ ≠ 0 := fun x ↦
     (norm_pos_iff.2 (c.sub_ne_zero _)).ne'
-  have hN : Continuous fun x => ‖ψ x‖⁻¹ • (InnerProductSpace.toDual ℝ E).symm (ψ x) :=
+  have hN : Continuous fun x ↦ ‖ψ x‖⁻¹ • (InnerProductSpace.toDual ℝ E).symm (ψ x) :=
     (hψc.norm.inv₀ hψ0).smul ((InnerProductSpace.toDual ℝ E).symm.continuous.comp hψc)
   have hEq : ∀ x ∈ frontier Ω, x ∈ c.cylinder c.r c.h →
       outwardNormal Ω x = ‖ψ x‖⁻¹ • (InnerProductSpace.toDual ℝ E).symm (ψ x) :=
-    fun x hx hxc => c.outwardNormal_eq hx hxc (hd _).hasFDerivAt
+    fun x hx hxc ↦ c.outwardNormal_eq hx hxc (hd _).hasFDerivAt
   have hc := c.center_mem_cylinder c.r_pos c.h_pos
   refine hN.continuousWithinAt.congr_of_eventuallyEq ?_ (hEq _ hx₀ hc)
   exact eventually_nhdsWithin_iff.2 (eventually_of_mem ((c.isOpen_cylinder _ _).mem_nhds hc)
-    fun x hxc hx => hEq x hx hxc)
+    fun x hxc hx ↦ hEq x hx hxc)
 
 /-- **Measurability of the outward normal field** of a `C^k` domain, `k ≥ 1`: it is continuous
 on the closed frontier and vanishes off it. -/

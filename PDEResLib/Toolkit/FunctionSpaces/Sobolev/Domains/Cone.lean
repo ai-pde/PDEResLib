@@ -195,7 +195,7 @@ theorem isOpen_finiteCone (x d : E) (h θ : ℝ) : IsOpen (finiteCone x d h θ) 
   rw [Metric.isOpen_iff]
   rintro _ ⟨t, ht, w, hw, rfl⟩
   have hw' : ‖w - d‖ < θ := by rwa [mem_ball, dist_eq_norm] at hw
-  refine ⟨t * (θ - ‖w - d‖), mul_pos ht.1 (by linarith), fun y hy => ?_⟩
+  refine ⟨t * (θ - ‖w - d‖), mul_pos ht.1 (by linarith), fun y hy ↦ ?_⟩
   rw [mem_ball, dist_eq_norm] at hy
   refine ⟨t, ht, _, add_inv_smul_mem_ball ht.1 hy, ?_⟩
   rw [smul_add_inv_smul ht.1]
@@ -209,7 +209,7 @@ theorem isClosed_setOf_finiteCone_subset (U : Set E) (d : E) (h θ : ℝ) :
   simp only [mem_compl_iff, mem_setOf_eq, not_subset] at hx
   obtain ⟨_, ⟨t, ht, w, hw, rfl⟩, hy⟩ := hx
   have hw' : ‖w - d‖ < θ := by rwa [mem_ball, dist_eq_norm] at hw
-  refine ⟨t * (θ - ‖w - d‖), mul_pos ht.1 (by linarith), fun x' hx' => ?_⟩
+  refine ⟨t * (θ - ‖w - d‖), mul_pos ht.1 (by linarith), fun x' hx' ↦ ?_⟩
   rw [mem_ball, dist_eq_norm, ← norm_neg, neg_sub] at hx'
   simp only [mem_compl_iff, mem_setOf_eq, not_subset]
   refine ⟨_, ⟨t, ht, _, add_inv_smul_mem_ball ht.1 hx', rfl⟩, ?_⟩
@@ -233,11 +233,11 @@ theorem convex_insert_finiteCone (x d : E) (h θ : ℝ) :
     Convex ℝ (insert x (finiteCone x d h θ)) := by
   rcases le_or_gt h 0 with hh | hh
   · have : finiteCone x d h θ = ∅ :=
-      eq_empty_of_forall_notMem fun _ ⟨t, ht, _⟩ => by linarith [ht.1, ht.2]
+      eq_empty_of_forall_notMem fun _ ⟨t, ht, _⟩ ↦ by linarith [ht.1, ht.2]
     rw [this, insert_empty_eq]
     exact convex_singleton x
   rcases le_or_gt θ 0 with hθ | hθ
-  · have : finiteCone x d h θ = ∅ := eq_empty_of_forall_notMem fun _ ⟨_, _, w, hw, _⟩ => by
+  · have : finiteCone x d h θ = ∅ := eq_empty_of_forall_notMem fun _ ⟨_, _, w, hw, _⟩ ↦ by
       rw [ball_eq_empty.2 hθ] at hw; exact hw
     rw [this, insert_empty_eq]
     exact convex_singleton x
@@ -301,7 +301,7 @@ variable {U U' A A' : Set E} {h h' θ θ' : ℝ}
 
 /-- The cone condition is monotone: larger ambient set, fewer vertices, smaller cones. -/
 theorem mono (hc : ConeConditionOn U A h θ) (hU : U ⊆ U') (hA : A' ⊆ A) (hh : h' ≤ h)
-    (hθ : θ' ≤ θ) : ConeConditionOn U' A' h' θ' := fun x hx => by
+    (hθ : θ' ≤ θ) : ConeConditionOn U' A' h' θ' := fun x hx ↦ by
   obtain ⟨d, hd, hsub⟩ := hc x (hA hx)
   exact ⟨d, hd, (finiteCone_mono hh hθ).trans (hsub.trans hU)⟩
 
@@ -316,7 +316,7 @@ theorem mono_aperture (hc : ConeConditionOn U A h θ) (hθ : θ' ≤ θ) :
 
 /-- The cone condition (with common constants) passes to unions of the vertex sets. -/
 theorem iUnion {ι : Sort*} {A : ι → Set E} (hc : ∀ i, ConeConditionOn U (A i) h θ) :
-    ConeConditionOn U (⋃ i, A i) h θ := fun x hx => by
+    ConeConditionOn U (⋃ i, A i) h θ := fun x hx ↦ by
   obtain ⟨i, hi⟩ := mem_iUnion.1 hx
   exact hc i x hi
 
@@ -528,7 +528,7 @@ theorem exists_finset_forall_coneConditionOn [FiniteDimensional ℝ E] {θ : ℝ
       A ⊆ ⋃ d ∈ D, {x | finiteCone x d h (θ / 2) ⊆ U} := by
   obtain ⟨t, hts, htf, hcov⟩ :=
     finite_cover_balls_of_compact (isCompact_sphere (0 : E) 1) (half_pos hθ)
-  refine ⟨htf.toFinset, fun d hd => ?_, fun U A h hc x hx => ?_⟩
+  refine ⟨htf.toFinset, fun d hd ↦ ?_, fun U A h hc x hx ↦ ?_⟩
   · have := hts ((Set.Finite.mem_toFinset htf).1 hd)
     rwa [mem_sphere_zero_iff_norm] at this
   obtain ⟨d, hd, hsub⟩ := hc x hx
@@ -626,7 +626,7 @@ theorem coneConditionOn_of_forall_add_smul_mem [Nontrivial E] {U A : Set E} {w :
     (h : ∀ ρ : ℝ, 0 < ρ → ρ < r₀ → ∀ x ∈ A, ∀ k : E, ‖k + (Λ * ρ) • w‖ ≤ ρ →
       ∀ t ∈ Icc (0 : ℝ) 1, x + t • k ∈ U) :
     A ⊆ U ∧ ConeConditionOn U A (r₀ / 2) (1 / (Λ + 1)) := by
-  refine ⟨fun x hx => ?_, coneConditionOn_of_closedBall_subset hr₀ ?_
+  refine ⟨fun x hx ↦ ?_, coneConditionOn_of_closedBall_subset hr₀ ?_
     (closedBall_subset_of_forall_add_smul_mem h)⟩
   · simpa using h (r₀ / 2) (by positivity) (by linarith) x hx (-((Λ * (r₀ / 2)) • w))
       (by simp; positivity) 0 ⟨le_rfl, zero_le_one⟩

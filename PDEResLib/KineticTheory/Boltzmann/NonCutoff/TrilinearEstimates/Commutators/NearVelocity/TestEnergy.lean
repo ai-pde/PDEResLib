@@ -64,7 +64,7 @@ theorem exists_lintegral_relative_power_test_sq_le {γ : ℝ}
   have hC : C ≠ ⊤ := (rieszPotentialConst_lt_top (μ := V₀) hα
     (by norm_num) (by rw [hn]; norm_num; linarith)).ne
   have hA : A ≠ ⊤ := ENNReal.mul_ne_top (by finiteness) (fracFourierConst_ne_top 3 ht ht')
-  refine ⟨C * A, ENNReal.mul_ne_top hC hA, fun {f} hf h => ?_⟩
+  refine ⟨C * A, ENNReal.mul_ne_top hC hA, fun {f} hf h ↦ ?_⟩
   let H := h.postcompCLM Complex.ofRealCLM
   have hpr : (2 : ℝ)⁻¹ + r⁻¹ + (Module.finrank ℝ V - α) / Module.finrank ℝ V = 2 := by
     rw [hn]

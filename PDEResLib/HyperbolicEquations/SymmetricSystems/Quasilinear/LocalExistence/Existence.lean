@@ -53,7 +53,7 @@ theorem isLinSolution_congr (hs : (n : ℝ) / 2 + 1 < s) {v f u u' : ℝ → �
     IsLinSolution a hs v f u₀ T u' := by
   obtain ⟨h1, h2, h3⟩ := h
   have hr : linRhs a hs v f u =ᵐ[volume.restrict (Ioc 0 T)] linRhs a hs v f u' :=
-    hu.mono fun t ht => by simp only [linRhs, ht]
+    hu.mono fun t ht ↦ by simp only [linRhs, ht]
   have hr' := (ae_restrict_iff' measurableSet_Ioc).1 hr
   refine ⟨h1.ae_eq hu, h2.congr hr, ?_⟩
   filter_upwards [h3, hu, ae_restrict_mem measurableSet_Ioc] with t h3t hut ht
@@ -77,7 +77,7 @@ private theorem dist_le_quasi (hs : (n : ℝ) / 2 + 1 < s) {T R : ℝ} (hT : 0 <
     dist Φ₁ Φ₂ ≤ 2 * (2 * opVarL2Const a hs * R) * T * dist g₁ g₂ := by
   have hl : ∀ {g}, g ∈ Kato.paths T (ballL2 hs R) → ∀ t,
       l2emb n m hs (Kato.lift (l2emb n m hs) hT.le g t) = g (projIcc 0 T hT.le t) :=
-    fun hg => Kato.lift_spec _ hT.le fun t => image_subset_range _ _ (hg t)
+    fun hg ↦ Kato.lift_spec _ hT.le fun t ↦ image_subset_range _ _ (hg t)
   have hR : 0 ≤ R := (norm_nonneg _).trans (norm_le_of_mem_ballL2 hT.le hg₁ 0)
   have hC₁ := quasiL2Const_nonneg a hs
   have hC₂ := opVarL2Const_nonneg a hs
@@ -113,14 +113,14 @@ theorem quasi_existence (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ) / 2 + 1 < s) :
     ∃ c : ℝ, 0 < c ∧ ∀ u₀ : 𝐇ᵣ[n, m] s, ∃ u : ℝ → 𝐇ᵣ[n, m] s,
       IsQuasiSolution a hs u₀ (c / (1 + ‖u₀‖)) u ∧ StronglyMeasurable u ∧
       (∀ t, ‖u t‖ ≤ 2 * ‖u₀‖ + 1) ∧
-      ContinuousOn (fun t => l2emb n m hs (u t)) (Icc 0 (c / (1 + ‖u₀‖))) := by
+      ContinuousOn (fun t ↦ l2emb n m hs (u t)) (Icc 0 (c / (1 + ‖u₀‖))) := by
   set CE := quasiEnergyConst a hs with hCEdef
   set C₁ := quasiL2Const a hs with hC₁def
   set C₂ := opVarL2Const a hs with hC₂def
   have hCE : 0 ≤ CE := quasiEnergyConst_nonneg a hs
   have hC₁ : 0 ≤ C₁ := quasiL2Const_nonneg a hs
   have hC₂ : 0 ≤ C₂ := opVarL2Const_nonneg a hs
-  refine ⟨1 / (4 * CE + 8 * C₁ + 16 * C₂ + 2), by positivity, fun u₀ => ?_⟩
+  refine ⟨1 / (4 * CE + 8 * C₁ + 16 * C₂ + 2), by positivity, fun u₀ ↦ ?_⟩
   set c := 1 / (4 * CE + 8 * C₁ + 16 * C₂ + 2) with hcdef
   have hc0 : 0 < c := by positivity
   have hc : c * (4 * CE + 8 * C₁ + 16 * C₂ + 2) = 1 := by rw [hcdef]; field_simp
@@ -135,10 +135,10 @@ theorem quasi_existence (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ) / 2 + 1 < s) :
   set C := 2 * (2 * C₂ * R) with hCdef
   have hC : 0 ≤ C := by positivity
   have hτ : ∀ T', 0 < T' → T' ≤ τ → (2 * (CE * R) + 4 * C₁ * R + 1) * T' ≤ 1 :=
-    fun T' _ hT'τ => by rwa [hτdef, le_div_iff₀ (by positivity), mul_comm] at hT'τ
+    fun T' _ hT'τ ↦ by rwa [hτdef, le_div_iff₀ (by positivity), mul_comm] at hT'τ
   -- smallness: the solution map is a self-map for `T' ≤ τ`
   have hexp : ∀ T', 0 < T' → T' ≤ τ →
-      Real.exp ((2 * (CE * R) + 1) * T') * ‖u₀‖ ^ 2 ≤ R ^ 2 := fun T' hT' hT'τ => by
+      Real.exp ((2 * (CE * R) + 1) * T') * ‖u₀‖ ^ 2 ≤ R ^ 2 := fun T' hT' hT'τ ↦ by
     have hx : (2 * (CE * R) + 1) * T' ≤ 1 := by
       have := hτ T' hT' hT'τ
       linarith [mul_nonneg (mul_nonneg hC₁ hR) hT'.le]
@@ -147,7 +147,7 @@ theorem quasi_existence (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ) / 2 + 1 < s) :
     rw [← hαdef, hRdef]
     linarith [mul_le_mul_of_nonneg_right he (sq_nonneg α)]
   -- absorption: `2 C₁ R T' ≤ 1/2` for `T' ≤ τ`
-  have habs : ∀ T', 0 < T' → T' ≤ τ → 2 * C₁ * R * T' ≤ 1 / 2 := fun T' hT' hT'τ => by
+  have habs : ∀ T', 0 < T' → T' ≤ τ → 2 * C₁ * R * T' ≤ 1 / 2 := fun T' hT' hT'τ ↦ by
     have := hτ T' hT' hT'τ
     linarith [mul_nonneg (mul_nonneg hCE hR) hT'.le]
   -- `T ≤ lifespan τ C`
@@ -156,20 +156,20 @@ theorem quasi_existence (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ) / 2 + 1 < s) :
       (lifespan_le_aux₂ hCE hC₁ hC₂ hc0 hα hc)
   -- the solution maps
   have hmap := fun (T' : ℝ) (hT' : 0 < T') (hT'τ : T' ≤ τ)
-    (g : C(Icc (0 : ℝ) T', 𝐇[n, m] 0)) (hg : g ∈ Kato.paths T' (ballL2 hs R)) =>
+    (g : C(Icc (0 : ℝ) T', 𝐇[n, m] 0)) (hg : g ∈ Kato.paths T' (ballL2 hs R)) ↦
     exists_solutionMap_quasi a hn hm hs hT' u₀ (hexp T' hT' hT'τ) hg
   choose! Φ U hΦmem hUsol hUbd hUeq using hmap
   -- `B_R ∋ u₀` is nonempty, `Φ` is a contraction in the sup-`L²` metric: a unique fixed point
   have hu₀R : l2emb n m hs u₀ ∈ ballL2 hs R :=
     ⟨u₀, by rw [Metric.mem_closedBall, dist_zero_right, hRdef]; linarith, rfl⟩
   obtain ⟨g, hg, hfix, -⟩ := Kato.exists_fixedPoint_small_time (isClosed_ballL2 hs R)
-    ⟨_, hu₀R⟩ hC Φ (fun T' hT' hT'τ g hg => hΦmem T' hT' hT'τ g hg)
-    (fun T' hT' hT'τ g₁ hg₁ g₂ hg₂ => dist_le_quasi a hs hT' (habs T' hT' hT'τ) hg₁ hg₂
+    ⟨_, hu₀R⟩ hC Φ (fun T' hT' hT'τ g hg ↦ hΦmem T' hT' hT'τ g hg)
+    (fun T' hT' hT'τ g₁ hg₁ g₂ hg₂ ↦ dist_le_quasi a hs hT' (habs T' hT' hT'τ) hg₁ hg₂
       (hUsol T' hT' hT'τ g₁ hg₁) (hUsol T' hT' hT'τ g₂ hg₂) (hUbd T' hT' hT'τ g₂ hg₂)
       (hUeq T' hT' hT'τ g₁ hg₁) (hUeq T' hT' hT'τ g₂ hg₂))
     hT hTl
   have hTτ : T ≤ τ := hTl.trans (min_le_left _ _)
-  have hrange : ∀ t, g t ∈ range (l2emb n m hs) := fun t => image_subset_range _ _ (hg t)
+  have hrange : ∀ t, g t ∈ range (l2emb n m hs) := fun t ↦ image_subset_range _ _ (hg t)
   -- the fixed point solves the quasilinear system
   have hug : U T g =ᵐ[volume.restrict (Ioc 0 T)] Kato.lift (l2emb n m hs) hT.le g :=
     Kato.ae_eq_lift _ (l2emb_injective hs) hT.le hrange (by
@@ -179,8 +179,8 @@ theorem quasi_existence (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ) / 2 + 1 < s) :
   refine ⟨Kato.lift (l2emb n m hs) hT.le g,
     ⟨isLinSolution_congr a hs (hUsol T hT hTτ g hg) hug, R, ae_of_all _ hb⟩,
     stronglyMeasurable_lift hs hT.le hg, hb, ?_⟩
-  rw [show (fun t => l2emb n m hs (Kato.lift (l2emb n m hs) hT.le g t))
-    = fun t => g (projIcc 0 T hT.le t) from funext (Kato.lift_spec _ hT.le hrange)]
+  rw [show (fun t ↦ l2emb n m hs (Kato.lift (l2emb n m hs) hT.le g t))
+    = fun t ↦ g (projIcc 0 T hT.le t) from funext (Kato.lift_spec _ hT.le hrange)]
   exact (g.continuous.comp continuous_projIcc).continuousOn
 
 end HyperbolicEquations.Quasilinear

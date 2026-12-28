@@ -35,7 +35,7 @@ theorem exists_lintegral_axial_bracket_weights_le {p q : ℝ} (hp : -2 < p) (hq 
   have hB : Measurable B := (continuous_bracket_rpow _).measurable.ennreal_ofReal
   let M := ∫⁻ r : ℝ, B r
   have hM : M ≠ ⊤ := by
-    have hi : Integrable (fun r : ℝ => bracket r ^ (-q)) := by
+    have hi : Integrable (fun r : ℝ ↦ bracket r ^ (-q)) := by
       simp_rw [bracket_rpow_eq]
       exact integrable_rpow_neg_one_add_norm_sq (E := ℝ) (μ := volume) (by simpa using hq)
     simpa only [M, B, ofReal_norm,
@@ -44,7 +44,7 @@ theorem exists_lintegral_axial_bracket_weights_le {p q : ℝ} (hp : -2 < p) (hq 
   have ha : -1 < a := by dsimp [a]; rcases min_cases p 0 with h | h <;> rw [h.1] <;> linarith
   let N := ∫⁻ x in Ioo (0 : ℝ) 1, ENNReal.ofReal ((1 - x) ^ a)
   have hN : N ≠ ⊤ := by
-    have himage : (fun x : ℝ => 1 - x) '' Ioo 0 1 = Ioo 0 1 := by
+    have himage : (fun x : ℝ ↦ 1 - x) '' Ioo 0 1 = Ioo 0 1 := by
       ext x
       constructor
       · rintro ⟨y, hy, rfl⟩
@@ -52,9 +52,9 @@ theorem exists_lintegral_axial_bracket_weights_le {p q : ℝ} (hp : -2 < p) (hq 
       · intro hx
         exact ⟨1 - x, ⟨by linarith [hx.2], by linarith [hx.1]⟩, by ring⟩
     have hj := lintegral_image_eq_lintegral_abs_deriv_mul (s := Ioo (0 : ℝ) 1)
-      (f := fun x : ℝ => 1 - x) (f' := fun _ => -1) measurableSet_Ioo
-      (fun x _ => ((hasDerivAt_id x).const_sub 1).hasDerivWithinAt)
-      (fun x _ y _ h => by linarith) (fun x => ENNReal.ofReal (x ^ a))
+      (f := fun x : ℝ ↦ 1 - x) (f' := fun _ ↦ -1) measurableSet_Ioo
+      (fun x _ ↦ ((hasDerivAt_id x).const_sub 1).hasDerivWithinAt)
+      (fun x _ y _ h ↦ by linarith) (fun x ↦ ENNReal.ofReal (x ^ a))
     simp only [himage, abs_neg, abs_one, ENNReal.ofReal_one, one_mul] at hj
     simpa only [N, ← hj, lintegral_Ioo_rpow ha one_pos] using ENNReal.ofReal_ne_top
   let C₁ := ENNReal.ofReal ((2 : ℝ) ^ (|p| + 1))
@@ -64,7 +64,7 @@ theorem exists_lintegral_axial_bracket_weights_le {p q : ℝ} (hp : -2 < p) (hq 
     ENNReal.add_ne_top.mpr ⟨ENNReal.add_ne_top.mpr
       ⟨ENNReal.mul_ne_top ENNReal.ofReal_ne_top hM,
         ENNReal.mul_ne_top ENNReal.ofReal_ne_top hN⟩, ENNReal.ofReal_ne_top⟩,
-    fun R hR => ?_⟩
+    fun R hR ↦ ?_⟩
   let S := Ioo (0 : ℝ) 1
   let U := bracket R
   have hU : 0 < U := bracket_pos _
@@ -102,7 +102,7 @@ theorem exists_lintegral_axial_bracket_weights_le {p q : ℝ} (hp : -2 < p) (hq 
     let E (x : ℝ) := ENNReal.ofReal ((2 : ℝ) ^ q * U ^ (p - q)) *
       ENNReal.ofReal ((1 - x) ^ a)
     have hL : Measurable L :=
-      measurable_const.mul (hB.comp (by fun_prop : Measurable fun x : ℝ => R * x))
+      measurable_const.mul (hB.comp (by fun_prop : Measurable fun x : ℝ ↦ R * x))
     have hdom (x : ℝ) (hx : x ∈ S) : T x ≤ L x + E x := by
       let V := Real.sqrt (1 + R ^ 2 * (1 - x ^ 2))
       obtain ⟨hV₁, hVU, hUV⟩ := hW x hx
@@ -164,7 +164,7 @@ theorem exists_lintegral_axial_bracket_weights_le {p q : ℝ} (hp : -2 < p) (hq 
               (mul_nonneg (Real.rpow_nonneg hU.le _) (Real.rpow_nonneg (by linarith [hx.2]) _))
           _ = _ := by rw [show p - q = p + (-q) by ring, Real.rpow_add hU]; ring
     have hscale : (∫⁻ x : ℝ, B (R * x)) = ENNReal.ofReal (R⁻¹) * M := by
-      have hmeas : Measurable (fun x : ℝ => R * x) := by fun_prop
+      have hmeas : Measurable (fun x : ℝ ↦ R * x) := by fun_prop
       have hr : 0 < R := zero_lt_one.trans_le hR₁
       rw [← lintegral_map hB hmeas, Real.map_volume_mul_left hr.ne', lintegral_smul_measure]
       simp [M, abs_of_pos hr]
@@ -178,7 +178,7 @@ theorem exists_lintegral_axial_bracket_weights_le {p q : ℝ} (hp : -2 < p) (hq 
           1 = U⁻¹ * U := (inv_mul_cancel₀ hU.ne').symm
           _ ≤ _ := by nlinarith [mul_le_mul_of_nonneg_left hh (inv_nonneg.mpr hU.le)]
       dsimp only [L]
-      have hB' : Measurable fun x : ℝ => B (R * x) := hB.comp (by fun_prop)
+      have hB' : Measurable fun x : ℝ ↦ B (R * x) := hB.comp (by fun_prop)
       rw [lintegral_const_mul _ hB']
       calc
         _ ≤ ENNReal.ofReal (2 ^ |p| * U ^ p) * (∫⁻ x : ℝ, B (R * x)) :=
@@ -199,7 +199,7 @@ theorem exists_lintegral_axial_bracket_weights_le {p q : ℝ} (hp : -2 < p) (hq 
         _ = _ := by ac_rfl
     have hC₂ : (∫⁻ x in S, E x) ≤ C₂ * N * ENNReal.ofReal (U ^ (p - 1)) := by
       dsimp only [E, C₂]
-      have hm : Measurable fun x : ℝ => ENNReal.ofReal ((1 - x) ^ a) := by fun_prop
+      have hm : Measurable fun x : ℝ ↦ ENNReal.ofReal ((1 - x) ^ a) := by fun_prop
       rw [lintegral_const_mul _ hm, ENNReal.ofReal_mul (by positivity), mul_right_comm]
       exact mul_le_mul_right (ENNReal.ofReal_le_ofReal
         (Real.rpow_le_rpow_of_exponent_le hU₁ (by linarith))) _
@@ -274,12 +274,12 @@ theorem lintegral_toSphere_comp_inner_eq_lintegral_Ioo
       exact ⟨Real.arccos x, ⟨Real.arccos_pos.mpr h.2, Real.arccos_lt_pi.mpr h.1⟩,
         Real.cos_arccos h.1.le h.2.le⟩
   have hj := lintegral_image_eq_lintegral_abs_deriv_mul (s := Ioo 0 Real.pi)
-    (f := Real.cos) (f' := fun t => -Real.sin t) measurableSet_Ioo
-    (fun t _ => (Real.hasDerivAt_cos t).hasDerivWithinAt)
+    (f := Real.cos) (f' := fun t ↦ -Real.sin t) measurableSet_Ioo
+    (fun t _ ↦ (Real.hasDerivAt_cos t).hasDerivWithinAt)
     (Real.strictAntiOn_cos.injOn.mono Ioo_subset_Icc_self) F
   rw [hi] at hj
   simp only [abs_neg] at hj
-  refine (setLIntegral_congr_fun measurableSet_Ioo (fun t ht => ?_)).trans hj.symm
+  refine (setLIntegral_congr_fun measurableSet_Ioo (fun t ht ↦ ?_)).trans hj.symm
   rw [abs_of_pos (Real.sin_pos_of_pos_of_lt_pi ht.1 ht.2)]
 
 /-- In dimension three, angular averaging of a longitudinal bracket
@@ -297,7 +297,7 @@ theorem exists_lintegral_toSphere_axial_bracket_weights_le
   letI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   obtain ⟨e₀, he₀⟩ := exists_norm_eq E (show 0 ≤ (1 : ℝ) from zero_le_one)
   refine ⟨ENNReal.ofReal (2 * Real.pi) * (D + D),
-    ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.add_ne_top.mpr ⟨hD, hD⟩), fun v => ?_⟩
+    ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.add_ne_top.mpr ⟨hD, hD⟩), fun v ↦ ?_⟩
   let R := ‖v‖
   obtain ⟨e, he, hv⟩ : ∃ e : E, ‖e‖ = 1 ∧ R • e = v := by
     by_cases h : v = 0
@@ -307,11 +307,11 @@ theorem exists_lintegral_toSphere_axial_bracket_weights_le
   let F (x : ℝ) := ENNReal.ofReal
     ((1 + R ^ 2 * (1 - x ^ 2)) ^ (p / 2) * bracket (R * x) ^ (-q))
   have hm : Measurable F :=
-    ((by fun_prop : Measurable fun x : ℝ => (1 + R ^ 2 * (1 - x ^ 2)) ^ (p / 2)).mul
+    ((by fun_prop : Measurable fun x : ℝ ↦ (1 + R ^ 2 * (1 - x ^ 2)) ^ (p / 2)).mul
       ((continuous_bracket_rpow _).measurable.comp (by fun_prop))).ennreal_ofReal
   have hF (x : ℝ) : F (-x) = F x := by simp [F, mul_neg, bracket_neg]
   have hpos : (∫⁻ x in Ioo (-1 : ℝ) 0, F x) = ∫⁻ x in Ioo (0 : ℝ) 1, F x := by
-    have hi : (fun x : ℝ => -x) '' Ioo 0 1 = Ioo (-1 : ℝ) 0 := by
+    have hi : (fun x : ℝ ↦ -x) '' Ioo 0 1 = Ioo (-1 : ℝ) 0 := by
       ext x
       constructor
       · rintro ⟨y, hy, rfl⟩
@@ -319,9 +319,9 @@ theorem exists_lintegral_toSphere_axial_bracket_weights_le
       · intro hx
         exact ⟨-x, ⟨by linarith [hx.2], by linarith [hx.1]⟩, neg_neg _⟩
     have hj := lintegral_image_eq_lintegral_abs_deriv_mul (s := Ioo (0 : ℝ) 1)
-      (f := fun x : ℝ => -x) (f' := fun _ => -1) measurableSet_Ioo
-      (fun x _ => ((hasDerivAt_id x).neg).hasDerivWithinAt)
-      (fun x _ y _ h => by linarith) F
+      (f := fun x : ℝ ↦ -x) (f' := fun _ ↦ -1) measurableSet_Ioo
+      (fun x _ ↦ ((hasDerivAt_id x).neg).hasDerivWithinAt)
+      (fun x _ y _ h ↦ by linarith) F
     simpa only [hi, abs_neg, abs_one, ENNReal.ofReal_one, one_mul, hF] using hj
   have hsplit : (∫⁻ x in Ioo (-1 : ℝ) 1, F x) =
       (∫⁻ x in Ioo (0 : ℝ) 1, F x) + ∫⁻ x in Ioo (0 : ℝ) 1, F x := by

@@ -8,7 +8,7 @@ open MeasureTheory
 /-- Standard basis vector sequence in `ℝᵈ` indexed by `s : Fin n → Fin d`,
     used to evaluate iterated Fréchet derivatives along coordinate directions. -/
 def unitSeq {d : ℕ+} {n : ℕ} (s : Fin n → Fin d) : Fin n → (Fin d → ℝ) :=
-  fun j => Pi.single (s j) (1 : ℝ)
+  fun j ↦ Pi.single (s j) (1 : ℝ)
 
 
 /-! ## Auxiliary Lemmas-/
@@ -19,7 +19,7 @@ lemma IntMulLocalintComp {d : ℕ+} (U : Set (Fin d → ℝ))
     {f : (Fin d → ℝ) →ₘ[μU d U] ℝ} {ψ : (Fin d → ℝ) → ℝ}
     (hf : LocallyIntegrableOn f U volume) (ψ_comp : HasCompactSupport ψ)
     (ψ_supp : tsupport ψ ⊆ U) (ψ_cont : Continuous ψ)
-    : Integrable (fun x => ψ x * (f : (Fin d → ℝ) →ₘ[μU d U] ℝ) x) volume :=
+    : Integrable (fun x ↦ ψ x * (f : (Fin d → ℝ) →ₘ[μU d U] ℝ) x) volume :=
   (integrableOn_iff_integrable_of_support_subset
     ((Function.support_smul_subset_left ψ f).trans (subset_tsupport ψ))).mp
     (((hf.integrableOn_compact_subset ψ_supp ψ_comp.isCompact).continuousOn_smul
@@ -49,11 +49,11 @@ lemma integral_muU_eq_volume_of_Cc
     lies in `Cc^∞(U)`. This is used to compose the weak derivative definition with itself. -/
 lemma FderivCcinfty {d : ℕ+} {n : ℕ} {U : Set (Fin d → ℝ)} (s : Fin n → Fin d)
     {ψ : (Fin d → ℝ) → ℝ} (hψ : ψ ∈ Cc_inftyU d U)
-    : (fun x => (iteratedFDeriv ℝ n ψ x) (unitSeq s)) ∈ Cc_inftyU d U := by
+    : (fun x ↦ (iteratedFDeriv ℝ n ψ x) (unitSeq s)) ∈ Cc_inftyU d U := by
 
-       let ψdev := fun x => (iteratedFDeriv ℝ n ψ x) (unitSeq s)
+       let ψdev := fun x ↦ (iteratedFDeriv ℝ n ψ x) (unitSeq s)
        obtain ⟨ψ_comp, ψ_supp, ψ_diff⟩ := hψ
-       let eval_at_s := ContinuousMultilinearMap.apply (𝕜 := ℝ) (fun _ => Fin d → ℝ) ℝ (unitSeq s)
+       let eval_at_s := ContinuousMultilinearMap.apply (𝕜 := ℝ) (fun _ ↦ Fin d → ℝ) ℝ (unitSeq s)
 
        have ψdev_comp : HasCompactSupport ψdev := by
         have h_comp := HasCompactSupport.iteratedFDeriv (𝕜 := ℝ) ψ_comp n
@@ -187,8 +187,8 @@ lemma zeroWeakmultiDerivU {d : ℕ+} {n : ℕ} (U : Set (Fin d → ℝ)) (hU : I
               show (0 : (Fin d → ℝ) →ₘ[μU d U] ℝ) =
                   AEEqFun.mk 0 aestronglyMeasurable_zero from rfl]
           exact AEEqFun.coeFn_mk 0 aestronglyMeasurable_zero
-        rw [integral_eq_zero_of_ae (h0_ae.mono fun x hx => by rw [hx, zero_smul, Pi.zero_apply]),
-            integral_eq_zero_of_ae (h0_ae.mono fun x hx => by rw [hx, smul_zero, Pi.zero_apply]),
+        rw [integral_eq_zero_of_ae (h0_ae.mono fun x hx ↦ by rw [hx, zero_smul, Pi.zero_apply]),
+            integral_eq_zero_of_ae (h0_ae.mono fun x hx ↦ by rw [hx, smul_zero, Pi.zero_apply]),
           smul_zero]
     let h0 : HasWeakMultiDerivU U (0 : Lp_locU d 1 U) s := ⟨0, hzero⟩
     exact ⟨h0, WeakmultiderivU_unique hU s 0 h0 0 hzero⟩
@@ -222,18 +222,18 @@ lemma WeakmultiDerivU_add {d : ℕ+} {n : ℕ} (U : Set (Fin d → ℝ)) (hU : I
          simp only [IsWeakMultiDerivU] at f1 f2
          specialize f1 ψ hψ; specialize f2 ψ hψ
 
-         let ψdev := fun x => (iteratedFDeriv ℝ n ψ x) (unitSeq s)
+         let ψdev := fun x ↦ (iteratedFDeriv ℝ n ψ x) (unitSeq s)
          have ψdev_comp : HasCompactSupport ψdev := (FderivCcinfty s hψ).1
          have ψdev_supp : tsupport ψdev ⊆ U := (FderivCcinfty s hψ).2.1
          have ψdev_cont : Continuous ψdev := (FderivCcinfty s hψ).2.2.continuous
 
-         have hf_int : Integrable (fun x => (f : (Fin d → ℝ) →ₘ[μU d U] ℝ) x •
+         have hf_int : Integrable (fun x ↦ (f : (Fin d → ℝ) →ₘ[μU d U] ℝ) x •
               (iteratedFDeriv ℝ n ψ x) (unitSeq s)) (μU d U) := by
             apply (Integrable.mono_measure _ (by unfold μU; exact Measure.restrict_le_self))
             convert IntMulLocalintComp U fint ψdev_comp ψdev_supp ψdev_cont using 2
             all_goals first | rfl | simp [ψdev, smul_eq_mul, mul_comm]
 
-         have hg_int : Integrable (fun x => (g : (Fin d → ℝ) →ₘ[μU d U] ℝ) x •
+         have hg_int : Integrable (fun x ↦ (g : (Fin d → ℝ) →ₘ[μU d U] ℝ) x •
               (iteratedFDeriv ℝ n ψ x) (unitSeq s)) (μU d U) := by
             apply (Integrable.mono_measure _ (by unfold μU; exact Measure.restrict_le_self))
             convert IntMulLocalintComp U gint ψdev_comp ψdev_supp ψdev_cont using 2
@@ -241,13 +241,13 @@ lemma WeakmultiDerivU_add {d : ℕ+} {n : ℕ} (U : Set (Fin d → ℝ)) (hU : I
 
          rcases hψ with ⟨ψ_comp, ψ_supp, ψ_diff⟩
 
-         have hfdev_int : Integrable (fun x => ψ x •
+         have hfdev_int : Integrable (fun x ↦ ψ x •
             (fdev : (Fin d → ℝ) →ₘ[μU d U] ℝ) x) (μU d U) := by
           refine (Integrable.mono_measure ?_ (by unfold μU; exact Measure.restrict_le_self))
           convert IntMulLocalintComp U fdev_int ψ_comp ψ_supp ψ_diff.continuous using 2
           all_goals rfl
 
-         have hgdev_int : Integrable (fun x => ψ x •
+         have hgdev_int : Integrable (fun x ↦ ψ x •
             (gdev : (Fin d → ℝ) →ₘ[μU d U] ℝ) x) (μU d U) := by
           refine (Integrable.mono_measure ?_ (by unfold μU; exact Measure.restrict_le_self))
           convert IntMulLocalintComp U gdev_int ψ_comp ψ_supp ψ_diff.continuous using 2
@@ -295,14 +295,14 @@ lemma WeakmultiDerivU_smul {d : ℕ+} {n : ℕ} (U : Set (Fin d → ℝ)) (hU : 
          simp only [IsWeakMultiDerivU] at f1
          specialize f1 ψ hψ
 
-         let ψdev := fun x => (iteratedFDeriv ℝ n ψ x) (unitSeq s)
+         let ψdev := fun x ↦ (iteratedFDeriv ℝ n ψ x) (unitSeq s)
          have ψdev_comp : HasCompactSupport ψdev := (FderivCcinfty s hψ).1
          have ψdev_supp : tsupport ψdev ⊆ U := (FderivCcinfty s hψ).2.1
          have ψdev_cont : Continuous ψdev := (FderivCcinfty s hψ).2.2.continuous
 
          rcases hψ with ⟨ψ_comp, ψ_supp, ψ_diff⟩
 
-         have hfdev_int: Integrable (fun x => ψ x * (fdev : (Fin d → ℝ) →ₘ[μU d U] ℝ) x) volume := by
+         have hfdev_int: Integrable (fun x ↦ ψ x * (fdev : (Fin d → ℝ) →ₘ[μU d U] ℝ) x) volume := by
             exact IntMulLocalintComp U fdev_int ψ_comp ψ_supp ψ_diff.continuous
 
          calc
@@ -368,7 +368,7 @@ theorem weakmultideriv_unique {d : ℕ+} {n : ℕ} (s : Fin n → Fin d) (f : Lp
 `∫_U u ∂ᵢφ = −∫_U v φ` for every test function `φ ∈ C_c^∞(U)`, with `∂ᵢφ x = Dφ(x) eᵢ`. -/
 theorem isWeakMultiDerivU_fin_one_iff {d : ℕ+} {U : Set (Fin d → ℝ)} (i : Fin d)
     (u v : Lp_locU d 1 U) :
-    IsWeakMultiDerivU U (fun _ : Fin 1 => i) u v ↔
+    IsWeakMultiDerivU U (fun _ : Fin 1 ↦ i) u v ↔
       ∀ φ : (Fin d → ℝ) → ℝ, φ ∈ Cc_inftyU d U →
         ∫ x in U, (u : (Fin d → ℝ) → ℝ) x * fderiv ℝ φ x (Pi.single i 1) =
           -∫ x in U, (v : (Fin d → ℝ) → ℝ) x * φ x := by

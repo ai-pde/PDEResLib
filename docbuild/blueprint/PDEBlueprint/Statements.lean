@@ -9,9 +9,9 @@ open Verso.Genre Manual
 
 -- HTML pages use a shared base in blueprint/. The PDF is served one directory higher.
 block_extension Block.pdeMarkdown where
-  traverse := fun _ _ _ => pure none
-  toHtml := some <| fun _ go _ _ contents => go (.concat contents)
-  toTeX := some <| fun _ go _ _ contents => do
+  traverse := fun _ _ _ ↦ pure none
+  toHtml := some <| fun _ go _ _ contents ↦ go (.concat contents)
+  toTeX := some <| fun _ go _ _ contents ↦ do
     let rendered := Verso.Output.TeX.seq ((← contents.mapM go).toList.intersperse .paragraphBreak).toArray
     pure <| .raw (rendered.asString.replace "\\href{../api/" "\\href{api/")
 
@@ -19,7 +19,7 @@ block_extension Block.pdeMarkdown where
 private meta def markdownBlocks (source : String) : DocElabM (Array Term) := do
   let some doc := MD4Lean.parse source MD4Lean.MD_FLAG_LATEXMATHSPANS
     | throwError "Could not parse blueprint Markdown"
-  doc.blocks.mapM fun block =>
+  doc.blocks.mapM fun block ↦
     Markdown.blockFromMarkdown block Markdown.strongEmphHeaders
 
 structure PDEStatementConfig where
@@ -29,32 +29,32 @@ instance : FromArgs PDEStatementConfig DocElabM where
   fromArgs := PDEStatementConfig.mk <$> .positional `name .string
 
 @[block_command]
-meta def pdeStatement : BlockCommandOf PDEStatementConfig := fun cfg => do
+meta def pdeStatement : BlockCommandOf PDEStatementConfig := fun cfg ↦ do
   let some (_, markdown) := pdeStatements.find? (·.1 == cfg.name)
     | throwError "Declaration is missing from the public API catalog: {cfg.name}"
   ``(Verso.Doc.Block.other Block.pdeMarkdown #[$[$(← markdownBlocks markdown)],*])
 
 @[block_command]
-meta def pdeBibliography : BlockCommandOf Unit := fun _ => do
+meta def pdeBibliography : BlockCommandOf Unit := fun _ ↦ do
   ``(Verso.Doc.Block.concat #[$[$(← markdownBlocks pdeReferences)],*])
 
 block_extension Block.pdeTopic (label path : String) where
   extraJs := [include_str "TopicFolding.js"]
   data := toJson (label, path)
   traverse _ _ _ := pure none
-  toHtml := open Verso.Output.Html in some fun _ go _ data contents => do
+  toHtml := open Verso.Output.Html in some fun _ go _ data contents ↦ do
     let .ok (label, path) := fromJson? (α := String × String) data
       | reportError "Invalid PDE topic" *> pure .empty
     pure {{ <details class="pde-topic" id={{path.replace " " "-"}} data-topic={{path}}>
       <summary>{{label}}</summary><div style="margin-inline-start: 1.25em">{{← contents.mapM go}}</div>
     </details> }}
-  toTeX := some fun _ go _ data contents => do
+  toTeX := some fun _ go _ data contents ↦ do
     let .ok (_, path) := fromJson? (α := String × String) data | return .empty
     return .seq #[.raw "\\par\\medskip\\noindent\\textbf{", .text (path.replace "/" " / "),
       .raw "}\\par\n", .seq ((← contents.mapM go).toList.intersperse .paragraphBreak).toArray]
 
 @[block_command]
-meta def pdeTopicIntro : BlockCommandOf PDEStatementConfig := fun cfg => do
+meta def pdeTopicIntro : BlockCommandOf PDEStatementConfig := fun cfg ↦ do
   ``(Verso.Doc.Block.concat #[$[$(← markdownBlocks cfg.name)],*])
 
 private meta partial def topicLabels (topic : Json) : List String :=
@@ -81,9 +81,9 @@ private meta partial def topicBlock (labels : List String) (parent parentLabel :
   ``(Verso.Doc.Block.other (Block.pdeTopic $(quote label) $(quote path)) #[$[$body],*])
 
 @[block_command]
-meta def pdeTopicTree : BlockCommandOf PDEStatementConfig := fun cfg => do
+meta def pdeTopicTree : BlockCommandOf PDEStatementConfig := fun cfg ↦ do
   let topics ← ofExcept <| Json.parse pdeTopicsJson >>= Json.getArr?
   let labels := topics.toList.flatMap topicLabels
-  let some root := topics.find? (fun topic => (topic.getObjValAs? String "label").toOption == some cfg.name)
+  let some root := topics.find? (fun topic ↦ (topic.getObjValAs? String "label").toOption == some cfg.name)
     | throwError "Unknown topic chapter: {cfg.name}"
   topicBlock labels "" "" root

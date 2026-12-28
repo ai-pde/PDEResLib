@@ -38,8 +38,8 @@ def cplEnt (g : Fin 3 → ℝ) (i j : Fin 5) : ℝ :=
 
 /-- The leading commutator matrix of (4.7): `∂_ξ(c̄_xξ + Ū) Id + (∇C̄_s ⊗ e_P + e_P ⊗ ∇C̄_s)`. -/
 def commMat (χ : R3 → ℝ) (R0 s : ℝ) (X : R3) : St5 →L[ℂ] St5 :=
-  matOf fun i j => (if i = j then dTrans P X else 0) +
-    cplEnt (fun a => fderiv ℝ (modSound P χ R0 s) X (e3 a)) i j
+  matOf fun i j ↦ (if i = j then dTrans P X else 0) +
+    cplEnt (fun a ↦ fderiv ℝ (modSound P χ R0 s) X (e3 a)) i j
 
 /-- The principal part `L^{(k)}_{E,s}V = L_{E,s}V − 2k M V` of `Δᵏ L_{E,s}` (4.7). -/
 def principalOp (χ : R3 → ℝ) (R0 s : ℝ) (k : ℕ) (V : R3 → St5) (X : R3) : St5 :=
@@ -55,31 +55,31 @@ def remSum (k : ℕ) (W : R3 → St5) (X : R3) : ℝ :=
 
 /-! #### The principal part (4.9)–(4.13) -/
 
-/-- If `∀ i j, Continuous fun X => M X i j`, then the map `fun X => matOf (M X)` is continuous. -/
-theorem continuous_matOf {M : R3 → Fin 5 → Fin 5 → ℝ} (h : ∀ i j, Continuous fun X => M X i j) :
-    Continuous fun X => matOf (M X) := by
+/-- If `∀ i j, Continuous fun X ↦ M X i j`, then the map `fun X ↦ matOf (M X)` is continuous. -/
+theorem continuous_matOf {M : R3 → Fin 5 → Fin 5 → ℝ} (h : ∀ i j, Continuous fun X ↦ M X i j) :
+    Continuous fun X ↦ matOf (M X) := by
   unfold matOf
-  exact continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ =>
+  exact continuous_finsetSum _ fun i _ ↦ continuous_finsetSum _ fun j _ ↦
     (Complex.continuous_ofReal.comp (h i j)).smul continuous_const
 
 /-- If `V` is smooth and `CoeffSmooth bg s`, then `opE bg s V` is smooth. -/
 theorem contDiff_opE {bg : Background} {s : ℝ} (h : CoeffSmooth bg s) {V : R3 → St5}
     (hV : ContDiff ℝ ∞ V) : ContDiff ℝ ∞ (opE bg s V) := by
-  have hA : ∀ k, ContDiff ℝ ∞ (Acoef bg s k) := fun k => by
+  have hA : ∀ k, ContDiff ℝ ∞ (Acoef bg s k) := fun k ↦ by
     have ha := contDiff_aFun h k
-    refine LinearStability.contDiff_matOf' fun i j => ?_
+    refine LinearStability.contDiff_matOf' fun i j ↦ ?_
     unfold aMat
     split_ifs
     · exact ha.add h.Cs
     · simp only [add_zero]; exact ha
     · simp only [zero_add]; exact h.Cs
     · exact contDiff_const
-  have hZ : ContDiff ℝ ∞ (Zcoef bg s) := LinearStability.contDiff_matOf' fun i j => contDiff_zEnt h
+  have hZ : ContDiff ℝ ∞ (Zcoef bg s) := LinearStability.contDiff_matOf' fun i j ↦ contDiff_zEnt h
       i j
-  have h1 : ContDiff ℝ ∞ fun X => ∑ k, Acoef bg s k X (HyperbolicEquations.pd k V X) :=
-    ContDiff.sum fun k _ =>
+  have h1 : ContDiff ℝ ∞ fun X ↦ ∑ k, Acoef bg s k X (HyperbolicEquations.pd k V X) :=
+    ContDiff.sum fun k _ ↦
       HyperbolicEquations.contDiff_clm_apply_complex (hA k) (contDiff_pd hV k)
-  have h2 : ContDiff ℝ ∞ fun X => Zcoef bg s X (V X) :=
+  have h2 : ContDiff ℝ ∞ fun X ↦ Zcoef bg s X (V X) :=
     HyperbolicEquations.contDiff_clm_apply_complex hZ hV
   exact h1.neg.add h2
 
@@ -88,17 +88,17 @@ theorem continuous_commMat (hχ : IsRadialCutoff χ) (R0 s : ℝ) :
     Continuous (commMat P χ R0 s) := by
   have hd : Continuous (dTrans P) :=
     continuous_const.add ((P.contDiff_U.continuous_deriv (by simp)).comp continuous_norm)
-  have hg : ∀ a : Fin 3, Continuous fun X => fderiv ℝ (modSound P χ R0 s) X (e3 a) := fun a =>
+  have hg : ∀ a : Fin 3, Continuous fun X ↦ fderiv ℝ (modSound P χ R0 s) X (e3 a) := fun a ↦
     ((contDiff_modSound P hχ R0 s).continuous_fderiv (by simp)).clm_apply continuous_const
-  refine continuous_matOf fun i j => ?_
-  refine Continuous.add (continuous_if_const _ (fun _ => hd) fun _ => continuous_const) ?_
-  change Continuous (fun X => cplEnt
-    (fun a => fderiv ℝ (modSound P χ R0 s) X (e3 a)) i j)
+  refine continuous_matOf fun i j ↦ ?_
+  refine Continuous.add (continuous_if_const _ (fun _ ↦ hd) fun _ ↦ continuous_const) ?_
+  change Continuous (fun X ↦ cplEnt
+    (fun a ↦ fderiv ℝ (modSound P χ R0 s) X (e3 a)) i j)
   by_cases hi : (i : ℕ) < 3
   · simp only [cplEnt, dif_pos hi]
-    exact continuous_if_const _ (fun _ => hg _) fun _ => continuous_const
+    exact continuous_if_const _ (fun _ ↦ hg _) fun _ ↦ continuous_const
   · simp only [cplEnt, dif_neg hi]
-    refine continuous_if_const _ (fun _ => ?_) fun _ => continuous_const
+    refine continuous_if_const _ (fun _ ↦ ?_) fun _ ↦ continuous_const
     by_cases hj : (j : ℕ) < 3
     · simp only [hj, dite_true]; exact hg _
     · simp only [hj, dite_false]; exact continuous_const
@@ -115,18 +115,18 @@ theorem modSound_radial (hχ : IsRadialCutoff χ) (R0 s : ℝ) (Y : R3) :
 
 /-- If `IsRadialCutoff χ`, then `CsRad P χ R0 s` is differentiable. -/
 theorem differentiable_CsRad (hχ : IsRadialCutoff χ) (R0 s : ℝ) :
-    Differentiable ℝ (CsRad P χ R0 s) := fun ξ =>
+    Differentiable ℝ (CsRad P χ R0 s) := fun ξ ↦
   ((contDiff_modSound P hχ R0 s).differentiable (by simp) _).comp ξ
     ((differentiableAt_id.smul_const eR))
 
 /-- `phi1Rad w.φb w.c2 w.c3` is differentiable. -/
 theorem differentiable_phi1Rad (w : Phi1Weight P χ) :
-    Differentiable ℝ (phi1Rad w.φb w.c2 w.c3) := fun ξ => by
+    Differentiable ℝ (phi1Rad w.φb w.c2 w.c3) := fun ξ ↦ by
   unfold phi1Rad
   refine DifferentiableAt.mul ?_ ?_
   · exact ((w.contDiff_φb.differentiable (by simp)) ξ).rpow_const (Or.inl (w.φb_pos ξ).ne')
-  · have h : DifferentiableAt ℝ (fun t : ℝ => √(1 + t ^ 2)) ξ :=
-      (by fun_prop : DifferentiableAt ℝ (fun t : ℝ => 1 + t ^ 2) ξ).sqrt (by positivity)
+  · have h : DifferentiableAt ℝ (fun t : ℝ ↦ √(1 + t ^ 2)) ξ :=
+      (by fun_prop : DifferentiableAt ℝ (fun t : ℝ ↦ 1 + t ^ 2) ξ).sqrt (by positivity)
     exact (differentiableAt_const _).add ((differentiableAt_const _).mul h)
 
 /-- The spatial weight supplied by the profile is smooth and strictly positive. -/
@@ -140,13 +140,13 @@ theorem re_wInner_matOf_cplEnt (g : Fin 3 → ℝ) (v : St5) :
   ring
 
 /-- The real part of `wInner (commMat P χ R0 s X v) v` equals `dTrans P X * wNormSq v + crossRe
-(fun a => fderiv ℝ (modSound P χ R0 s) X (e3 a)) v`. -/
+(fun a ↦ fderiv ℝ (modSound P χ R0 s) X (e3 a)) v`. -/
 theorem re_wInner_commMat (R0 s : ℝ) (X : R3) (v : St5) :
     RCLike.re (wInner (commMat P χ R0 s X v) v) = dTrans P X * wNormSq v +
-      crossRe (fun a => fderiv ℝ (modSound P χ R0 s) X (e3 a)) v := by
-  have hd : matOf (fun i j => if i = j then dTrans P X else 0) v = ((dTrans P X : ℝ) : ℂ) • v := by
+      crossRe (fun a ↦ fderiv ℝ (modSound P χ R0 s) X (e3 a)) v := by
+  have hd : matOf (fun i j ↦ if i = j then dTrans P X else 0) v = ((dTrans P X : ℝ) : ℂ) • v := by
     ext i
-    simp [matOf_apply, apply_ite (fun x : ℝ => (x : ℂ)), ite_mul]
+    simp [matOf_apply, apply_ite (fun x : ℝ ↦ (x : ℂ)), ite_mul]
   rw [commMat, matOf_add, add_apply, wInner_add_left, map_add, hd, wInner_smul_left,
     wInner_self, Complex.conj_ofReal, re_wInner_matOf_cplEnt]
   simp
@@ -227,14 +227,14 @@ theorem principal_density_le (hχ : IsRadialCutoff χ) (w : Phi1Weight P χ) {R0
     nlinarith [sq_nonneg ‖v 4‖]
   have hp : 0 < p := w.field_pos X
   have hC : 0 < C := by
-    have := P.modSound_pos (fun Y => ⟨hχ.nonneg Y, hχ.le_one Y⟩) hR0 s X
+    have := P.modSound_pos (fun Y ↦ ⟨hχ.nonneg Y, hχ.le_one Y⟩) hR0 s X
     rwa [modSound_radial P hχ] at this
-  have hq : ∀ i, pdw (fun X => w.field X ^ (2 * (2 * k))) i X /
+  have hq : ∀ i, pdw (fun X ↦ w.field X ^ (2 * (2 * k))) i X /
       (2 * w.field X ^ (2 * (2 * k))) = 2 * k * (p' * (X i / ξ) / p) := by
     intro i
     rw [pdw_pow_div (good_field P w)]
     have : pdw w.field i X = p' * (X i / ξ) :=
-      fderiv_radial_e3 (fun Y => rfl) hX (differentiable_phi1Rad P w _) i
+      fderiv_radial_e3 (fun Y ↦ rfl) hX (differentiable_phi1Rad P w _) i
     rw [this]
     change _ * (_ / phi1Rad w.φb w.c2 w.c3 ‖X‖) = _
     push_cast; ring
@@ -250,30 +250,30 @@ theorem principal_density_le (hχ : IsRadialCutoff χ) (w : Phi1Weight P χ) {R0
     have h1 := sum_sq_div_norm hX
     field_simp at h1 ⊢
     linarith
-  have hsum : ∑ i, pdw (fun X => w.field X ^ (2 * (2 * k))) i X /
+  have hsum : ∑ i, pdw (fun X ↦ w.field X ^ (2 * (2 * k))) i X /
       (2 * w.field X ^ (2 * (2 * k))) * RCLike.re ⟪(SD h).A i X v, v⟫_ℂ =
-      2 * k * (p' / p) * ((P.cx * ξ + P.U ξ) * wN + C * crossRe (fun i => X i / ξ) v) := by
+      2 * k * (p' / p) * ((P.cx * ξ + P.U ξ) * wN + C * crossRe (fun i ↦ X i / ξ) v) := by
     rw [← sum_re_inner_Sm]
     simp only [hq, hA, Fin.sum_univ_three]
     have hcU : P.cx * ξ + P.U ξ = (P.cx + P.U ξ / ξ) * ξ := by field_simp
     rw [hcU]
     linear_combination (2 * k * (p' / p) * (P.cx + P.U ξ / ξ) * wN) * hnX
   have hM : RCLike.re (wInner (commMat P χ R0 s X v) v) =
-      (P.cx + deriv P.U ξ) * wN + crossRe (fun i => C' * (X i / ξ)) v := by
+      (P.cx + deriv P.U ξ) * wN + crossRe (fun i ↦ C' * (X i / ξ)) v := by
     rw [re_wInner_commMat]
     congr 2
     funext i
     exact fderiv_radial_e3 (modSound_radial P hχ R0 s) hX (differentiable_CsRad P hχ R0 s _) i
   have hn1 : (X 0 / ξ) ^ 2 + (X 1 / ξ) ^ 2 + (X 2 / ξ) ^ 2 = 1 := sum_sq_div_norm hX
-  have hcr1 : |crossRe (fun i => X i / ξ) v| ≤ upNormSq v := by
-    have := abs_crossRe_le (g := fun i => X i / ξ) (c := 1) zero_le_one
+  have hcr1 : |crossRe (fun i ↦ X i / ξ) v| ≤ upNormSq v := by
+    have := abs_crossRe_le (g := fun i ↦ X i / ξ) (c := 1) zero_le_one
       (by rw [one_pow]; exact hn1.le) v
     linarith
-  have hcr2 : |crossRe (fun i => C' * (X i / ξ)) v| ≤ |C'| * upNormSq v :=
+  have hcr2 : |crossRe (fun i ↦ C' * (X i / ξ)) v| ≤ |C'| * upNormSq v :=
     abs_crossRe_le (abs_nonneg _) (by
       simp only [mul_pow, sq_abs]
       nlinarith [hn1]) v
-  have hcoer := fun (i : ℝ) (hi : i ∈ ({0, 1} : Set ℝ)) => w.coercive R0 s hR01 hs ξ hξ i hi
+  have hcoer := fun (i : ℝ) (hi : i ∈ ({0, 1} : Set ℝ)) ↦ w.coercive R0 s hR01 hs ξ hξ i hi
   have key := principal_alg (kk := 2 * k) (by positivity) hp hC.le (upNormSq_nonneg v)
     hupw hcr1 hcr2
     (hcoer 1 (by simp)) (hcoer 0 (by simp))
@@ -306,20 +306,20 @@ theorem top_principal_le (hχ : IsRadialCutoff χ) (w : Phi1Weight P χ) (hr : P
             a1 * (bracket X ^ (-P.r) + Rs R0 P.cx s ^ (-P.r + 1) * bracket X ^ (-1 : ℝ))) *
           (w.field X ^ (2 * (2 * k)) * bracket X ^ η) * wNormSq (V X) := by
   obtain ⟨a1, ha1, hE⟩ := errFun_modBg_le P hχ hr
-  refine ⟨a1, ha1, fun η hη k R0 s hR01 hR0 hs V hV => ?_⟩
+  refine ⟨a1, ha1, fun η hη k R0 s hR01 hR0 hs V hV ↦ ?_⟩
   have hR0' : (0 : ℝ) < R0 := by linarith
   set h := coeffSmooth_modBg P hχ hR0' s
   have hw := good_mul (good_pow (good_field P w) (2 * (2 * k))) (good_bracket_rpow η)
-  set om : R3 → ℝ := fun X => w.field X ^ (2 * (2 * k)) * bracket X ^ η with hom
+  set om : R3 → ℝ := fun X ↦ w.field X ^ (2 * (2 * k)) * bracket X ^ η with hom
   have homc : Continuous om := hw.2.continuous
   have hcV := hV.1.continuous
   have hcLV : Continuous (LEs P χ R0 s V) := (contDiff_opE h hV.1).continuous
-  have hcM : Continuous fun X => commMat P χ R0 s X (V X) :=
+  have hcM : Continuous fun X ↦ commMat P χ R0 s X (V X) :=
     (continuous_commMat P hχ R0 s).clm_apply hcV
   have hI1 := integrable_wInner homc hcLV hcV hV.2
   have hI2 := integrable_wInner homc hcM hcV hV.2
-  have hpt : (fun X => ((w.field X ^ (2 * (2 * k)) * bracket X ^ η : ℝ) : ℂ) *
-      wInner (principalOp P χ R0 s k V X) (V X)) = fun X =>
+  have hpt : (fun X ↦ ((w.field X ^ (2 * (2 * k)) * bracket X ^ η : ℝ) : ℂ) *
+      wInner (principalOp P χ R0 s k V X) (V X)) = fun X ↦
         ((om X : ℝ) : ℂ) * wInner (LEs P χ R0 s V X) (V X) -
           (((2 * k : ℕ) : ℝ) : ℂ) *
             (((om X : ℝ) : ℂ) * wInner (commMat P χ R0 s X (V X)) (V X)) := by
@@ -333,33 +333,33 @@ theorem top_principal_le (hχ : IsRadialCutoff χ) (w : Phi1Weight P χ) (hr : P
   rw [hpt, integral_sub hI1 (hI2.const_mul _), integral_const_mul, map_sub, E,
     RCLike.re_to_complex, Complex.re_ofReal_mul, ← RCLike.re_to_complex, ← integral_re hI2]
   -- the density
-  set N : R3 → ℝ := fun X => RCLike.re ⟪((1 / 2 : ℂ) • (SD h).divA X - (wSys (SD h) hw).B X)
+  set N : R3 → ℝ := fun X ↦ RCLike.re ⟪((1 / 2 : ℂ) • (SD h).divA X - (wSys (SD h) hw).B X)
     (V X), V X⟫_ℂ with hN
   have hcN : Continuous N := by
-    have hcA : Continuous fun X => (SD h).divA X := by
+    have hcA : Continuous fun X ↦ (SD h).divA X := by
       unfold HyperbolicEquations.SymmetricSystem.divA
-      exact continuous_finsetSum _ fun k _ =>
+      exact continuous_finsetSum _ fun k _ ↦
         (((SD h).contDiff_A k).continuous_fderiv (by simp)).clm_apply continuous_const
-    have hcB : Continuous fun X => (wSys (SD h) hw).B X := (wSys (SD h) hw).contDiff_B.continuous
+    have hcB : Continuous fun X ↦ (wSys (SD h) hw).B X := (wSys (SD h) hw).contDiff_B.continuous
     exact RCLike.continuous_re.comp ((((hcA.const_smul (1 / 2 : ℂ)).sub hcB).clm_apply
       hcV).inner hcV)
-  have hJ1 : Integrable fun X => om X * N X :=
-    integrable_of_test (homc.mul hcN) hV.2 fun X h0 => by simp [hN, h0]
+  have hJ1 : Integrable fun X ↦ om X * N X :=
+    integrable_of_test (homc.mul hcN) hV.2 fun X h0 ↦ by simp [hN, h0]
   have hJ2 := hI2.re
   have hre : ∀ X, RCLike.re (((om X : ℝ) : ℂ) * wInner (commMat P χ R0 s X (V X)) (V X)) =
-      om X * RCLike.re (wInner (commMat P χ R0 s X (V X)) (V X)) := fun X => by
+      om X * RCLike.re (wInner (commMat P χ R0 s X (V X)) (V X)) := fun X ↦ by
     rw [RCLike.re_to_complex, Complex.re_ofReal_mul]; rfl
   simp only [hre] at hJ2 ⊢
   rw [← integral_const_mul, ← integral_sub hJ1 (hJ2.const_mul _)]
-  have hcR : Continuous fun X => (-2 * lamEta P η - 2 * k * w.μ1 / bracket X +
+  have hcR : Continuous fun X ↦ (-2 * lamEta P η - 2 * k * w.μ1 / bracket X +
       a1 * (bracket X ^ (-P.r) + Rs R0 P.cx s ^ (-P.r + 1) * bracket X ^ (-1 : ℝ))) *
         (w.field X ^ (2 * (2 * k)) * bracket X ^ η) * wNormSq (V X) := by
     refine ((continuous_const.sub (continuous_const.div ((continuous_bracket_rpow 1).congr
-      fun X => Real.rpow_one _) fun X => (bracket_pos X).ne')).add (continuous_const.mul
+      fun X ↦ Real.rpow_one _) fun X ↦ (bracket_pos X).ne')).add (continuous_const.mul
         ((continuous_bracket_rpow _).add (continuous_const.mul (continuous_bracket_rpow _))))).mul
           homc |>.mul (LinearStability.continuous_wNormSq' hcV)
   refine integral_mono_ae ((hJ1.sub (hJ2.const_mul _))) (integrable_of_test hcR hV.2
-    fun X h0 => by simp [h0, wNormSq]) ?_
+    fun X h0 ↦ by simp [h0, wNormSq]) ?_
   have hae : ∀ᵐ X : R3, X ≠ 0 := by
     rw [ae_iff]; simp
   filter_upwards [hae] with X hX
@@ -383,12 +383,12 @@ theorem top_principal_le (hχ : IsRadialCutoff χ) (w : Phi1Weight P χ) (hr : P
 /-- If `W` is smooth, then `remSum P k W` is continuous. -/
 theorem continuous_remSum (k : ℕ) {W : R3 → St5} (hW : ContDiff ℝ ∞ W) :
     Continuous (remSum P k W) :=
-  continuous_finsetSum _ fun i _ => (continuous_bracket_rpow _).mul
+  continuous_finsetSum _ fun i _ ↦ (continuous_bracket_rpow _).mul
     (continuous_gradSq i (hW.of_le (by exact_mod_cast le_top))).sqrt
 
 /-- `remSum P k W X` is nonnegative. -/
 theorem remSum_nonneg (k : ℕ) (W : R3 → St5) (X : R3) : 0 ≤ remSum P k W X :=
-  Finset.sum_nonneg fun _ _ => mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le
+  Finset.sum_nonneg fun _ _ ↦ mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le
     (Real.sqrt_nonneg _)
 
 /-! #### Proof of (4.8): coefficient bounds and the radial cancellation -/
@@ -410,13 +410,13 @@ theorem Acoef_eq (bg : Background) (s : ℝ) (j : Fin 3) (X : R3) :
 /-- `‖Dⁱ(φ T)‖ ≤ ‖Dⁱφ‖ ‖T‖` for a constant `T`. -/
 theorem norm_iteratedFDeriv_smul_const_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {φ : R3 → ℝ} (hφ : ContDiff ℝ ∞ φ) (T : E) (i : ℕ) (X : R3) :
-    ‖iteratedFDeriv ℝ i (fun Y => φ Y • T) X‖ ≤ ‖iteratedFDeriv ℝ i φ X‖ * ‖T‖ := by
+    ‖iteratedFDeriv ℝ i (fun Y ↦ φ Y • T) X‖ ≤ ‖iteratedFDeriv ℝ i φ X‖ * ‖T‖ := by
   set L : ℝ →L[ℝ] E := (ContinuousLinearMap.id ℝ ℝ).smulRight T
   have hL : ‖L‖ ≤ ‖T‖ := by
-    refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun t => ?_
+    refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun t ↦ ?_
     simp only [L, ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.id_apply, norm_smul]
     rw [mul_comm]
-  have e : (fun Y => φ Y • T) = L ∘ φ := by funext Y; simp [L]
+  have e : (fun Y ↦ φ Y • T) = L ∘ φ := by funext Y; simp [L]
   rw [e]
   refine (L.norm_iteratedFDeriv_comp_left hφ.contDiffAt (infty_ge i)).trans ?_
   have := norm_nonneg (iteratedFDeriv ℝ i φ X)
@@ -426,35 +426,35 @@ theorem norm_iteratedFDeriv_smul_const_le {E : Type*} [NormedAddCommGroup E] [No
 theorem iteratedFDeriv_clm_eq_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (L : R3 →L[ℝ] E) {i : ℕ} (hi : 2 ≤ i) (X : R3) : ‖iteratedFDeriv ℝ i (⇑L) X‖ = 0 := by
   obtain ⟨n, rfl⟩ : ∃ n, i = n + 1 := ⟨i - 1, by omega⟩
-  rw [← norm_iteratedFDeriv_fderiv, show fderiv ℝ (⇑L) = fun _ => L from funext fun Y => L.fderiv,
+  rw [← norm_iteratedFDeriv_fderiv, show fderiv ℝ (⇑L) = fun _ ↦ L from funext fun Y ↦ L.fderiv,
     iteratedFDeriv_const_of_ne (by omega)]
   simp
 
-/-- If `f` is smooth and `g` is smooth, then the norm of `iteratedFDeriv ℝ i (fun Y => f Y + g Y)
+/-- If `f` is smooth and `g` is smooth, then the norm of `iteratedFDeriv ℝ i (fun Y ↦ f Y + g Y)
 X` is bounded above by `‖iteratedFDeriv ℝ i f X‖ + ‖iteratedFDeriv ℝ i g X‖`. -/
 theorem norm_iteratedFDeriv_fun_add_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f g : R3 → E} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (i : ℕ) (X : R3) :
-    ‖iteratedFDeriv ℝ i (fun Y => f Y + g Y) X‖ ≤
+    ‖iteratedFDeriv ℝ i (fun Y ↦ f Y + g Y) X‖ ≤
       ‖iteratedFDeriv ℝ i f X‖ + ‖iteratedFDeriv ℝ i g X‖ := by
   rw [fun_iteratedFDeriv_add_apply (hf.contDiffAt.of_le (infty_ge i))
     (hg.contDiffAt.of_le (infty_ge i))]
   exact norm_add_le _ _
 
-/-- If `f` is smooth, then the norm of `iteratedFDeriv ℝ i (fun Y => L (f Y)) X` is bounded above
+/-- If `f` is smooth, then the norm of `iteratedFDeriv ℝ i (fun Y ↦ L (f Y)) X` is bounded above
 by `‖L‖ * ‖iteratedFDeriv ℝ i f X‖`. -/
 theorem norm_iteratedFDeriv_comp_clm_le {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] {f : R3 → E} (hf : ContDiff ℝ ∞ f) (L : E →L[ℝ] F)
     (i : ℕ) (X : R3) :
-    ‖iteratedFDeriv ℝ i (fun Y => L (f Y)) X‖ ≤ ‖L‖ * ‖iteratedFDeriv ℝ i f X‖ :=
+    ‖iteratedFDeriv ℝ i (fun Y ↦ L (f Y)) X‖ ≤ ‖L‖ * ‖iteratedFDeriv ℝ i f X‖ :=
   L.norm_iteratedFDeriv_comp_left hf.contDiffAt (infty_ge i)
 
-/-- If `f` is smooth, then the norm of `iteratedFDeriv ℝ i (fun Y => f Y j) X` is bounded above by
+/-- If `f` is smooth, then the norm of `iteratedFDeriv ℝ i (fun Y ↦ f Y j) X` is bounded above by
 the norm of `iteratedFDeriv ℝ i f X`. -/
 theorem norm_iteratedFDeriv_coord_le {f : R3 → R3} (hf : ContDiff ℝ ∞ f) (j : Fin 3) (i : ℕ)
-    (X : R3) : ‖iteratedFDeriv ℝ i (fun Y => f Y j) X‖ ≤ ‖iteratedFDeriv ℝ i f X‖ := by
+    (X : R3) : ‖iteratedFDeriv ℝ i (fun Y ↦ f Y j) X‖ ≤ ‖iteratedFDeriv ℝ i f X‖ := by
   refine (norm_iteratedFDeriv_comp_clm_le hf (EuclideanSpace.proj j : R3 →L[ℝ] ℝ) i X).trans ?_
   refine mul_le_of_le_one_left (norm_nonneg _) ?_
-  refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v => ?_
+  refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ ?_
   simpa using PiLp.norm_apply_le v j
 
 /-- **(3.1a), (3.3a)** for the principal coefficients: `‖Dⁱ A_j‖ ≲ ⟨X⟩^{−r+1−i}` for `i ≥ 2`. -/
@@ -464,18 +464,18 @@ theorem Acoef_iteratedFDeriv_le (hχ : IsRadialCutoff χ) :
   choose KU hKU using P.vel_decay
   obtain ⟨KC, hKC0, hKC⟩ := exists_modSound_symb P hχ
   set S : ℝ := ∑ j : Fin 3, ‖Sm j‖
-  refine ⟨fun i => |KU i| + KC i * S, fun R0 s hR0 hs X j i hi => ?_⟩
+  refine ⟨fun i ↦ |KU i| + KC i * S, fun R0 s hR0 hs X j i hi ↦ ?_⟩
   have hR0' : (0 : ℝ) < R0 := by linarith
   have hsm := modBg_smooth P hχ hR0' s
   have hUb : ContDiff ℝ ∞ (velField P.U) := P.contDiff_vel
   have hCs : ContDiff ℝ ∞ (modSound P χ R0 s) := contDiff_modSound P hχ R0 s
-  have hlin : ContDiff ℝ ∞ (fun Y : R3 => P.cx * Y j) :=
+  have hlin : ContDiff ℝ ∞ (fun Y : R3 ↦ P.cx * Y j) :=
     contDiff_const.mul (EuclideanSpace.proj j : R3 →L[ℝ] ℝ).contDiff
-  have hU : ContDiff ℝ ∞ (fun Y : R3 => velField P.U Y j) :=
+  have hU : ContDiff ℝ ∞ (fun Y : R3 ↦ velField P.U Y j) :=
     (EuclideanSpace.proj j : R3 →L[ℝ] ℝ).contDiff.comp hUb
   have ha : ContDiff ℝ ∞ (aFun (P.modBg χ R0) j) := hlin.add hU
-  have e : Acoef (P.modBg χ R0) s j = fun Y => aFun (P.modBg χ R0) j Y • (1 : St5 →L[ℂ] St5) +
-      modSound P χ R0 s Y • Sm j := funext fun Y => Acoef_eq _ s j Y
+  have e : Acoef (P.modBg χ R0) s j = fun Y ↦ aFun (P.modBg χ R0) j Y • (1 : St5 →L[ℂ] St5) +
+      modSound P χ R0 s Y • Sm j := funext fun Y ↦ Acoef_eq _ s j Y
   rw [e]
   refine (norm_iteratedFDeriv_fun_add_le (ha.smul contDiff_const) (hCs.smul contDiff_const) i
     X).trans ?_
@@ -483,7 +483,7 @@ theorem Acoef_iteratedFDeriv_le (hχ : IsRadialCutoff χ) :
   have h2 := norm_iteratedFDeriv_smul_const_le hCs (Sm j) i X
   have ha' : ‖iteratedFDeriv ℝ i (aFun (P.modBg χ R0) j) X‖ ≤ |KU i| * bracket X ^ (-P.r + 1 - i) :=
       by
-    have e2 : aFun (P.modBg χ R0) j = fun Y => (P.cx • (EuclideanSpace.proj j : R3 →L[ℝ] ℝ)) Y +
+    have e2 : aFun (P.modBg χ R0) j = fun Y ↦ (P.cx • (EuclideanSpace.proj j : R3 →L[ℝ] ℝ)) Y +
         velField P.U Y j := by
       funext Y; simp [aFun, ImplodingProfile.modBg]
     rw [e2]
@@ -494,8 +494,8 @@ theorem Acoef_iteratedFDeriv_le (hχ : IsRadialCutoff χ) :
   have hc : ‖iteratedFDeriv ℝ i (modSound P χ R0 s) X‖ ≤ KC i * bracket X ^ (-P.r + 1 - i) := by
     rw [bracket_rpow_sub_nat, ← mul_assoc]; exact hKC R0 s hR0 hs X i (by omega)
   have hone : ‖(1 : St5 →L[ℂ] St5)‖ ≤ 1 := ContinuousLinearMap.norm_id_le
-  have hS : ‖Sm j‖ ≤ S := Finset.single_le_sum (f := fun j => ‖Sm j‖)
-    (fun _ _ => norm_nonneg _) (Finset.mem_univ j)
+  have hS : ‖Sm j‖ ≤ S := Finset.single_le_sum (f := fun j ↦ ‖Sm j‖)
+    (fun _ _ ↦ norm_nonneg _) (Finset.mem_univ j)
   have hj := (Real.rpow_pos_of_pos (bracket_pos X) (-P.r + 1 - i)).le
   have hKCi := hKC0 i
   calc _ ≤ ‖iteratedFDeriv ℝ i (aFun (P.modBg χ R0) j) X‖ * ‖(1 : St5 →L[ℂ] St5)‖ +
@@ -510,33 +510,33 @@ theorem Acoef_iteratedFDeriv_le (hχ : IsRadialCutoff χ) :
 theorem norm_elem_le' (i j : Fin 5) : ‖elem i j‖ ≤ 1 := by
   unfold elem
   rw [ContinuousLinearMap.norm_smulRight_apply, PiLp.norm_single, norm_one, mul_one]
-  exact ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v => by
+  exact ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ by
     simpa using PiLp.norm_apply_le v j
 
-/-- If `∀ a b, ContDiff ℝ ∞ (fun Y => M Y a b)`, then the norm of `iteratedFDeriv ℝ n (fun Y =>
-matOf (M Y)) X` is bounded above by `∑ a, ∑ b, ‖iteratedFDeriv ℝ n (fun Y => M Y a b) X‖`. -/
+/-- If `∀ a b, ContDiff ℝ ∞ (fun Y ↦ M Y a b)`, then the norm of `iteratedFDeriv ℝ n (fun Y ↦
+matOf (M Y)) X` is bounded above by `∑ a, ∑ b, ‖iteratedFDeriv ℝ n (fun Y ↦ M Y a b) X‖`. -/
 theorem norm_iteratedFDeriv_matOf_sum_le {M : R3 → Fin 5 → Fin 5 → ℝ}
-    (h : ∀ a b, ContDiff ℝ ∞ (fun Y => M Y a b)) (n : ℕ) (X : R3) :
-    ‖iteratedFDeriv ℝ n (fun Y => matOf (M Y)) X‖ ≤
-      ∑ a, ∑ b, ‖iteratedFDeriv ℝ n (fun Y => M Y a b) X‖ := by
-  have e : (fun Y => matOf (M Y)) = fun Y => ∑ a, ∑ b, M Y a b • elem a b := by
+    (h : ∀ a b, ContDiff ℝ ∞ (fun Y ↦ M Y a b)) (n : ℕ) (X : R3) :
+    ‖iteratedFDeriv ℝ n (fun Y ↦ matOf (M Y)) X‖ ≤
+      ∑ a, ∑ b, ‖iteratedFDeriv ℝ n (fun Y ↦ M Y a b) X‖ := by
+  have e : (fun Y ↦ matOf (M Y)) = fun Y ↦ ∑ a, ∑ b, M Y a b • elem a b := by
     funext Y; simp only [matOf]
-    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+    refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
     ext v c; simp [Complex.real_smul]
-  have hab : ∀ a b, ContDiff ℝ ∞ (fun Y => M Y a b • elem a b) := fun a b =>
+  have hab : ∀ a b, ContDiff ℝ ∞ (fun Y ↦ M Y a b • elem a b) := fun a b ↦
     (h a b).smul contDiff_const
-  rw [e, iteratedFDeriv_sum fun a _ => (ContDiff.sum fun b _ => hab a b).of_le (infty_ge n)]
-  rw [Finset.sum_apply (M := fun _ : R3 => R3 [×n]→L[ℝ] St5 →L[ℂ] St5) X]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun a _ => ?_)
-  rw [iteratedFDeriv_sum fun b _ => (hab a b).of_le (infty_ge n),
-    Finset.sum_apply (M := fun _ : R3 => R3 [×n]→L[ℝ] St5 →L[ℂ] St5) X]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun b _ => ?_)
+  rw [e, iteratedFDeriv_sum fun a _ ↦ (ContDiff.sum fun b _ ↦ hab a b).of_le (infty_ge n)]
+  rw [Finset.sum_apply (M := fun _ : R3 ↦ R3 [×n]→L[ℝ] St5 →L[ℂ] St5) X]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun a _ ↦ ?_)
+  rw [iteratedFDeriv_sum fun b _ ↦ (hab a b).of_le (infty_ge n),
+    Finset.sum_apply (M := fun _ : R3 ↦ R3 [×n]→L[ℝ] St5 →L[ℂ] St5) X]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun b _ ↦ ?_)
   refine (norm_iteratedFDeriv_smul_const_le (h a b) _ n X).trans ?_
   exact mul_le_of_le_one_right (norm_nonneg _) (norm_elem_le' a b)
 
 /-- Smooth functions with symbol bounds `c K` at `X`, closed under linear combinations. -/
 def SGood (K : ℕ → ℝ) (A : ℝ) (X : R3) (f : R3 → ℝ) (c : ℝ) : Prop :=
-  ContDiff ℝ ∞ f ∧ SymbAt f (fun n => c * K n) A X
+  ContDiff ℝ ∞ f ∧ SymbAt f (fun n ↦ c * K n) A X
 
 section SGood
 
@@ -544,41 +544,41 @@ variable {K : ℕ → ℝ} {A : ℝ} {X : R3}
 
 /-- Assume `f` is smooth with pointwise symbol bounds at `X` of amplitude `A` and constants `c`
 times `K` and `g` is smooth with pointwise symbol bounds at `X` of amplitude `A` and constants `d`
-times `K`. Then the map `fun Y => f Y + g Y` is smooth with pointwise symbol bounds at `X` of
+times `K`. Then the map `fun Y ↦ f Y + g Y` is smooth with pointwise symbol bounds at `X` of
 amplitude `A` and constants `c + d` times `K`. -/
 theorem SGood.add {f g : R3 → ℝ} {c d : ℝ} (h1 : SGood K A X f c) (h2 : SGood K A X g d) :
-    SGood K A X (fun Y => f Y + g Y) (c + d) :=
-  ⟨h1.1.add h2.1, fun n => by
+    SGood K A X (fun Y ↦ f Y + g Y) (c + d) :=
+  ⟨h1.1.add h2.1, fun n ↦ by
     have := SymbAt.add h1.1 h2.1 h1.2 h2.2 n
     simpa only [add_mul] using this⟩
 
 /-- If `f` is smooth with pointwise symbol bounds at `X` of amplitude `A` and constants `c` times
-`K`, then the map `fun Y => -f Y` is smooth with pointwise symbol bounds at `X` of amplitude `A`
+`K`, then the map `fun Y ↦ -f Y` is smooth with pointwise symbol bounds at `X` of amplitude `A`
 and constants `c` times `K`. -/
-theorem SGood.neg {f : R3 → ℝ} {c : ℝ} (h : SGood K A X f c) : SGood K A X (fun Y => -f Y) c :=
+theorem SGood.neg {f : R3 → ℝ} {c : ℝ} (h : SGood K A X f c) : SGood K A X (fun Y ↦ -f Y) c :=
   ⟨h.1.neg, SymbAt.neg h.2⟩
 
 /-- Assume `f` is smooth with pointwise symbol bounds at `X` of amplitude `A` and constants `c`
 times `K` and `g` is smooth with pointwise symbol bounds at `X` of amplitude `A` and constants `d`
-times `K`. Then the map `fun Y => f Y - g Y` is smooth with pointwise symbol bounds at `X` of
+times `K`. Then the map `fun Y ↦ f Y - g Y` is smooth with pointwise symbol bounds at `X` of
 amplitude `A` and constants `c + d` times `K`. -/
 theorem SGood.sub {f g : R3 → ℝ} {c d : ℝ} (h1 : SGood K A X f c) (h2 : SGood K A X g d) :
-    SGood K A X (fun Y => f Y - g Y) (c + d) := by
+    SGood K A X (fun Y ↦ f Y - g Y) (c + d) := by
   simpa only [sub_eq_add_neg] using h1.add h2.neg
 
 /-- If `f` is smooth with pointwise symbol bounds at `X` of amplitude `A` and constants `c` times
-`K`, then the map `fun Y => r * f Y` is smooth with pointwise symbol bounds at `X` of amplitude
+`K`, then the map `fun Y ↦ r * f Y` is smooth with pointwise symbol bounds at `X` of amplitude
 `A` and constants `|r| * c` times `K`. -/
 theorem SGood.const_mul {f : R3 → ℝ} {c : ℝ} (h : SGood K A X f c) (r : ℝ) :
-    SGood K A X (fun Y => r * f Y) (|r| * c) :=
-  ⟨contDiff_const.mul h.1, fun n => by
+    SGood K A X (fun Y ↦ r * f Y) (|r| * c) :=
+  ⟨contDiff_const.mul h.1, fun n ↦ by
     have := SymbAt.scale (SymbAt.const_smul h.1 h.2 r) n
     simpa only [smul_eq_mul, mul_assoc] using this⟩
 
-/-- The map `fun _ => 0` is smooth with pointwise symbol bounds at `X` of amplitude `A` and
+/-- The map `fun _ ↦ 0` is smooth with pointwise symbol bounds at `X` of amplitude `A` and
 constants `0` times `K`. -/
-theorem SGood.zero : SGood K A X (fun _ => 0) 0 :=
-  ⟨contDiff_const, fun i => by
+theorem SGood.zero : SGood K A X (fun _ ↦ 0) 0 :=
+  ⟨contDiff_const, fun i ↦ by
     simp⟩
 
 /-- Assume `∀ i, 0 ≤ K i`, `0 ≤ A`, `f` is smooth with pointwise symbol bounds at `X` of amplitude
@@ -586,7 +586,7 @@ theorem SGood.zero : SGood K A X (fun _ => 0) 0 :=
 `X` of amplitude `A` and constants `d` times `K`. -/
 theorem SGood.mono {f : R3 → ℝ} {c d : ℝ} (hK : ∀ i, 0 ≤ K i) (hA : 0 ≤ A)
     (h : SGood K A X f c) (hcd : c ≤ d) : SGood K A X f d :=
-  ⟨h.1, SymbAt.mono_K h.2 hA fun n => mul_le_mul_of_nonneg_right hcd (hK n)⟩
+  ⟨h.1, SymbAt.mono_K h.2 hA fun n ↦ mul_le_mul_of_nonneg_right hcd (hK n)⟩
 
 /-- Assume `f` is smooth with pointwise symbol bounds at `X` of amplitude `A` and constants `c`
 times `K` and `f = g`. Then `g` is smooth with pointwise symbol bounds at `X` of amplitude `A` and
@@ -599,17 +599,17 @@ end SGood
 /-- The entries of `zMat` with `c̄_v = 0` are symbols, given symbol bounds on the sources. -/
 theorem sGood_zMat {gU : R3 → Fin 3 → Fin 3 → ℝ} {divU EC ratio : R3 → ℝ}
     {dCs dC EU : R3 → Fin 3 → ℝ} {K : ℕ → ℝ} {A : ℝ} {X : R3} (hK : ∀ i, 0 ≤ K i) (hA : 0 ≤ A)
-    (hgU : ∀ a b, SGood K A X (fun Y => gU Y a b) 1) (hdiv : SGood K A X divU 1)
-    (hEC : SGood K A X EC 1) (hdCs : ∀ a, SGood K A X (fun Y => dCs Y a) 1)
-    (hrd : ∀ a, SGood K A X (fun Y => ratio Y * dC Y a) 1)
-    (hEU : ∀ a, SGood K A X (fun Y => EU Y a) 1) (i j : Fin 5) :
-    SGood K A X (fun Y => zMat (gU Y) (divU Y) (EC Y) (dCs Y) (dC Y) (ratio Y) (EU Y) 0 i j) 6 := by
+    (hgU : ∀ a b, SGood K A X (fun Y ↦ gU Y a b) 1) (hdiv : SGood K A X divU 1)
+    (hEC : SGood K A X EC 1) (hdCs : ∀ a, SGood K A X (fun Y ↦ dCs Y a) 1)
+    (hrd : ∀ a, SGood K A X (fun Y ↦ ratio Y * dC Y a) 1)
+    (hEU : ∀ a, SGood K A X (fun Y ↦ EU Y a) 1) (i j : Fin 5) :
+    SGood K A X (fun Y ↦ zMat (gU Y) (divU Y) (EC Y) (dCs Y) (dC Y) (ratio Y) (EU Y) 0 i j) 6 := by
   have z := SGood.zero (K := K) (A := A) (X := X)
-  have h3 : ∀ a, SGood K A X (fun Y => 3 * ratio Y * dC Y a) (|3| * 1) := fun a =>
-    ((hrd a).const_mul 3).congr (funext fun Y => by ring)
-  have hd0 : SGood K A X (fun Y => 3 * (0 : ℝ) - 2 / 3 * divU Y) (0 + |2 / 3| * 1) :=
-    (z.congr (funext fun Y => by ring)).sub (hdiv.const_mul _)
-  have mono := fun {f : R3 → ℝ} {c : ℝ} (h : SGood K A X f c) (hc : c ≤ 6) =>
+  have h3 : ∀ a, SGood K A X (fun Y ↦ 3 * ratio Y * dC Y a) (|3| * 1) := fun a ↦
+    ((hrd a).const_mul 3).congr (funext fun Y ↦ by ring)
+  have hd0 : SGood K A X (fun Y ↦ 3 * (0 : ℝ) - 2 / 3 * divU Y) (0 + |2 / 3| * 1) :=
+    (z.congr (funext fun Y ↦ by ring)).sub (hdiv.const_mul _)
+  have mono := fun {f : R3 → ℝ} {c : ℝ} (h : SGood K A X f c) (hc : c ≤ 6) ↦
     SGood.mono hK hA h hc
   unfold zMat
   by_cases hi : (i : ℕ) < 3
@@ -632,7 +632,7 @@ theorem sGood_zMat {gU : R3 → Fin 3 → Fin 3 → ℝ} {divU EC ratio : R3 →
         exact mono ((hdCs _).neg.sub ((hEU _).const_mul _)) (by norm_num [abs_of_pos])
       · by_cases hj3 : j = 3
         · simp only [hi3, hj3, if_true]
-          exact mono (((z.congr (funext fun Y => by ring)).sub hdiv).sub (hEC.const_mul 2))
+          exact mono (((z.congr (funext fun Y ↦ by ring)).sub hdiv).sub (hEC.const_mul 2))
             (by norm_num)
         · simp only [hj, hi3, hj3, dite_false, if_true, if_false]
           exact mono z (by norm_num)
@@ -643,15 +643,15 @@ theorem sGood_zMat {gU : R3 → Fin 3 → Fin 3 → ℝ} {divU EC ratio : R3 →
         · simp only [hi, hi3, hj3, dite_false, if_true, if_false]
           exact mono (hEC.const_mul 2) (by norm_num)
         · simp only [hi, hj, hi3, hj3, dite_false, if_false]
-          exact mono ((z.congr (funext fun Y => by ring)).sub hdiv) (by norm_num)
+          exact mono ((z.congr (funext fun Y ↦ by ring)).sub hdiv) (by norm_num)
 
 /-- `‖Dⁿ(Y ↦ Df(Y)v)‖ ≤ ‖v‖ ‖Dⁿ⁺¹f‖`. -/
 theorem norm_iteratedFDeriv_fderiv_apply_le {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] {f : R3 → F} (hf : ContDiff ℝ ∞ f) (v : R3) (n : ℕ) (X : R3) :
-    ‖iteratedFDeriv ℝ n (fun Y => fderiv ℝ f Y v) X‖ ≤ ‖v‖ * ‖iteratedFDeriv ℝ (n + 1) f X‖ := by
+    ‖iteratedFDeriv ℝ n (fun Y ↦ fderiv ℝ f Y v) X‖ ≤ ‖v‖ * ‖iteratedFDeriv ℝ (n + 1) f X‖ := by
   set L : (R3 →L[ℝ] F) →L[ℝ] F := ContinuousLinearMap.apply ℝ F v
   have hL : ‖L‖ ≤ ‖v‖ := by
-    refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun T => ?_
+    refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun T ↦ ?_
     simp only [L, ContinuousLinearMap.apply_apply]
     rw [mul_comm]; exact T.le_opNorm v
   refine (norm_iteratedFDeriv_comp_clm_le (hf.fderiv_right (m := ∞) le_rfl) L n X).trans ?_
@@ -667,32 +667,32 @@ constants `1` times `K`. -/
 theorem sGood_of_le {f : R3 → ℝ} (hf : ContDiff ℝ ∞ f) {K Ks : ℕ → ℝ} {A : ℝ} {X : R3}
     (hA : 0 ≤ A) (h : ∀ n, ‖iteratedFDeriv ℝ n f X‖ ≤ Ks n * A * (bracket X)⁻¹ ^ n)
     (hK : ∀ n, Ks n ≤ K n) : SGood K A X f 1 :=
-  ⟨hf, fun n => (h n).trans (by
+  ⟨hf, fun n ↦ (h n).trans (by
     simp only [one_mul]
     exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (hK n) hA) (rho_nonneg X n))⟩
 
 /-- `C̄/C̄_s` is a symbol of order `0`, uniformly in `s ≥ 0`, `R₀ ≥ 1`. -/
 theorem exists_symb_ratio (hχ : IsRadialCutoff χ) :
     ∃ K : ℕ → ℝ, (∀ n, 0 ≤ K n) ∧ ∀ R0 s : ℝ, 1 ≤ R0 → 0 ≤ s → ∀ X : R3,
-      SymbAt (fun Y => soundField P.C Y / modSound P χ R0 s Y) K 1 X := by
+      SymbAt (fun Y ↦ soundField P.C Y / modSound P χ R0 s Y) K 1 X := by
   obtain ⟨Kh, hKh0, hKh⟩ := exists_symb_inv_h P hχ
   obtain ⟨Kc, hKc0, hKc⟩ := exists_symb_sound P
-  refine ⟨fun n => leib Kc Kh n + 1, fun n => by have := leib_nonneg hKc0 hKh0 n; linarith,
-    fun R0 s hR0 hs X => ?_⟩
+  refine ⟨fun n ↦ leib Kc Kh n + 1, fun n ↦ by have := leib_nonneg hKc0 hKh0 n; linarith,
+    fun R0 s hR0 hs X ↦ ?_⟩
   have hR := one_le_Rs P hR0 hs
   have hR0' : (0 : ℝ) < R0 := by linarith
   set R := Rs R0 P.cx s
   set b := R ^ (-P.r + 1)
   have hb : 0 < b := Real.rpow_pos_of_pos (by linarith) _
   have hCs : ContDiff ℝ ∞ (modSound P χ R0 s) := contDiff_modSound P hχ R0 s
-  have hpos := P.modSound_pos (fun Y => ⟨hχ.nonneg Y, hχ.le_one Y⟩) hR0' s
-  have hmono : ∀ {L : ℕ → ℝ}, SymbAt (fun Y => soundField P.C Y / modSound P χ R0 s Y) L 1 X →
+  have hpos := P.modSound_pos (fun Y ↦ ⟨hχ.nonneg Y, hχ.le_one Y⟩) hR0' s
+  have hmono : ∀ {L : ℕ → ℝ}, SymbAt (fun Y ↦ soundField P.C Y / modSound P χ R0 s Y) L 1 X →
       (∀ n, L n ≤ leib Kc Kh n + 1) →
-      SymbAt (fun Y => soundField P.C Y / modSound P χ R0 s Y) (fun n => leib Kc Kh n + 1) 1 X :=
-    fun h hL => h.mono_K zero_le_one hL
+      SymbAt (fun Y ↦ soundField P.C Y / modSound P χ R0 s Y) (fun n ↦ leib Kc Kh n + 1) 1 X :=
+    fun h hL ↦ h.mono_K zero_le_one hL
   rcases lt_or_ge ‖X‖ R with hX | hX
-  · have hev : (fun Y => soundField P.C Y / modSound P χ R0 s Y) =ᶠ[nhds X] fun _ => (1 : ℝ) := by
-      filter_upwards [P.modSound_eventuallyEq (fun Y hY => hχ.eq_one Y hY.le) hR0' hX] with Y hY
+  · have hev : (fun Y ↦ soundField P.C Y / modSound P χ R0 s Y) =ᶠ[nhds X] fun _ ↦ (1 : ℝ) := by
+      filter_upwards [P.modSound_eventuallyEq (fun Y hY ↦ hχ.eq_one Y hY.le) hR0' hX] with Y hY
       rw [hY, div_self (P.soundField_pos Y).ne']
     intro n
     rw [(hev.iteratedFDeriv ℝ n).eq_of_nhds]
@@ -703,20 +703,20 @@ theorem exists_symb_ratio (hχ : IsRadialCutoff χ) :
       simp only [Pi.zero_apply, norm_zero]
       have := leib_nonneg hKc0 hKh0 (n + 1)
       exact mul_nonneg (by linarith) (rho_nonneg X _)
-  · have e : (fun Y => soundField P.C Y / modSound P χ R0 s Y) =
-        fun Y => (b⁻¹ * soundField P.C Y) * (b⁻¹ * modSound P χ R0 s Y)⁻¹ := by
+  · have e : (fun Y ↦ soundField P.C Y / modSound P χ R0 s Y) =
+        fun Y ↦ (b⁻¹ * soundField P.C Y) * (b⁻¹ * modSound P χ R0 s Y)⁻¹ := by
       funext Y; field_simp
-    have h1 : SymbAt (fun Y => b⁻¹ * soundField P.C Y) Kc 1 X := by
+    have h1 : SymbAt (fun Y ↦ b⁻¹ * soundField P.C Y) Kc 1 X := by
       have := SymbAt.const_smul P.contDiff_sound (hKc X) b⁻¹
       rw [abs_of_pos (inv_pos.2 hb)] at this
       refine SymbAt.mono this hKc0 ?_
       exact Rinv_mul_le_one P hR hX
     have h2 := hKh R0 s hR0 hs X hX
     have hm := SymbAt.mul (contDiff_const.mul P.contDiff_sound)
-      ((contDiff_const.mul hCs).inv fun Y => (mul_pos (inv_pos.2 hb) (hpos Y)).ne') h1 h2
+      ((contDiff_const.mul hCs).inv fun Y ↦ (mul_pos (inv_pos.2 hb) (hpos Y)).ne') h1 h2
     rw [one_mul] at hm
     rw [e]
-    exact hm.mono_K zero_le_one fun n => by linarith
+    exact hm.mono_K zero_le_one fun n ↦ by linarith
 
 /-- `zMat gU divU EC dCs dC ratio EU cv i j` equals `zMat gU divU EC dCs dC ratio EU 0 i j + (if i
 = j then 3 * cv else 0)`. -/
@@ -728,11 +728,11 @@ theorem zMat_cv (gU : Fin 3 → Fin 3 → ℝ) (divU EC : ℝ) (dCs dC : Fin 3 �
   by_cases hi : (i : ℕ) < 3 <;> by_cases hj : (j : ℕ) < 3 <;>
     simp only [hi, hj, dite_true, dite_false]
   · by_cases hij : i = j <;> simp only [hij, if_true, if_false] <;> ring
-  · have : i ≠ j := fun h => hj (h ▸ hi)
-    have hi3 : i ≠ 3 := fun h => by subst h; simp at hi
+  · have : i ≠ j := fun h ↦ hj (h ▸ hi)
+    have hi3 : i ≠ 3 := fun h ↦ by subst h; simp at hi
     by_cases hj3 : j = 3 <;> simp [hj3, this, hi3]
-  · have : i ≠ j := fun h => hi (h ▸ hj)
-    have hj3 : (3 : Fin 5) ≠ j := fun h => by subst h; simp at hj
+  · have : i ≠ j := fun h ↦ hi (h ▸ hj)
+    have hj3 : (3 : Fin 5) ≠ j := fun h ↦ by subst h; simp at hj
     by_cases hi3 : i = 3 <;> simp [hi3, this, hj3]
   · by_cases hi3 : i = 3 <;> by_cases hj3 : j = 3
     · subst hi3 hj3; simp; ring
@@ -754,18 +754,18 @@ theorem Zcoef_iteratedFDeriv_le (hχ : IsRadialCutoff χ) :
   choose KU hKU using P.vel_decay
   choose KS hKS using P.sound_decay
   obtain ⟨KC, hKC0, hKC⟩ := exists_modSound_symb P hχ
-  choose KE hKE using fun k => EC_iteratedFDeriv_le P hχ k
-  choose KEU hKEU using fun k => EU_iteratedFDeriv_le P hχ k
+  choose KE hKE using fun k ↦ EC_iteratedFDeriv_le P hχ k
+  choose KEU hKEU using fun k ↦ EU_iteratedFDeriv_le P hχ k
   obtain ⟨Kr, hKr0, hKr⟩ := exists_symb_ratio P hχ
-  set Kd : ℕ → ℝ := fun n => |KS (n + 1)|
-  set Ks : ℕ → ℝ := fun n => (1 + ‖divL‖) * |KU (n + 1)| + |KE n| + KC (n + 1) +
+  set Kd : ℕ → ℝ := fun n ↦ |KS (n + 1)|
+  set Ks : ℕ → ℝ := fun n ↦ (1 + ‖divL‖) * |KU (n + 1)| + |KE n| + KC (n + 1) +
     leib Kr Kd n + |KEU n|
-  have hKs0 : ∀ n, 0 ≤ Ks n := fun n => by
-    have := leib_nonneg hKr0 (fun n => abs_nonneg (KS (n + 1))) n
+  have hKs0 : ∀ n, 0 ≤ Ks n := fun n ↦ by
+    have := leib_nonneg hKr0 (fun n ↦ abs_nonneg (KS (n + 1))) n
     have := hKC0 (n + 1)
     have : 0 ≤ (1 + ‖divL‖) * |KU (n + 1)| := by positivity
     simp only [Ks]; positivity
-  refine ⟨fun n => 150 * Ks n, fun R0 s hR0 hs X n hn => ?_⟩
+  refine ⟨fun n ↦ 150 * Ks n, fun R0 s hR0 hs X n hn ↦ ?_⟩
   have hR0' : (0 : ℝ) < R0 := by linarith
   have h := coeffSmooth_modBg P hχ hR0' s
   set bg := P.modBg χ R0
@@ -773,16 +773,16 @@ theorem Zcoef_iteratedFDeriv_le (hχ : IsRadialCutoff χ) :
   have hA : 0 ≤ A := (Real.rpow_pos_of_pos (bracket_pos X) _).le
   have hρ : ∀ n, 0 ≤ (bracket X)⁻¹ ^ n := rho_nonneg X
   have hj1 : ∀ e : ℝ, ∀ n : ℕ, bracket X ^ (e - ((n + 1 : ℕ) : ℝ)) =
-      bracket X ^ (e - 1) * (bracket X)⁻¹ ^ n := fun e n => by
+      bracket X ^ (e - 1) * (bracket X)⁻¹ ^ n := fun e n ↦ by
     rw [← bracket_rpow_sub_nat]; congr 1; push_cast; ring
   have hUb : ContDiff ℝ ∞ bg.Ub := h.Ub
-  have hdUb : ContDiff ℝ ∞ (fun Y => fderiv ℝ bg.Ub Y) := hUb.fderiv_right (m := ∞) le_rfl
+  have hdUb : ContDiff ℝ ∞ (fun Y ↦ fderiv ℝ bg.Ub Y) := hUb.fderiv_right (m := ∞) le_rfl
   -- the sources
-  have sgU : ∀ a b : Fin 3, SGood Ks A X (fun Y => fderiv ℝ bg.Ub Y (e3 b) a) 1 := by
+  have sgU : ∀ a b : Fin 3, SGood Ks A X (fun Y ↦ fderiv ℝ bg.Ub Y (e3 b) a) 1 := by
     intro a b
-    have hc : ContDiff ℝ ∞ (fun Y => fderiv ℝ bg.Ub Y (e3 b)) := hdUb.clm_apply contDiff_const
+    have hc : ContDiff ℝ ∞ (fun Y ↦ fderiv ℝ bg.Ub Y (e3 b)) := hdUb.clm_apply contDiff_const
     refine sGood_of_le ((EuclideanSpace.proj a : R3 →L[ℝ] ℝ).contDiff.comp hc) hA
-      (Ks := fun n => |KU (n + 1)|) (fun n => ?_) fun n => ?_
+      (Ks := fun n ↦ |KU (n + 1)|) (fun n ↦ ?_) fun n ↦ ?_
     · refine (norm_iteratedFDeriv_coord_le hc a n X).trans ?_
       refine (norm_iteratedFDeriv_fderiv_apply_le hUb (e3 b) n X).trans ?_
       rw [norm_e3, one_mul]
@@ -792,14 +792,14 @@ theorem Zcoef_iteratedFDeriv_le (hχ : IsRadialCutoff χ) :
       exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self _) hA) (hρ n)
     · simp only [Ks]
       have := hKC0 (n + 1)
-      have := leib_nonneg hKr0 (fun n => abs_nonneg (KS (n + 1))) n
+      have := leib_nonneg hKr0 (fun n ↦ abs_nonneg (KS (n + 1))) n
       have : |KU (n + 1)| ≤ (1 + ‖divL‖) * |KU (n + 1)| :=
         le_mul_of_one_le_left (abs_nonneg _) (by linarith [norm_nonneg divL])
       linarith [abs_nonneg (KE n), abs_nonneg (KEU n)]
   have sdiv : SGood Ks A X (div3 bg.Ub) 1 := by
     rw [div3_eq]
-    refine sGood_of_le (divL.contDiff.comp hdUb) hA (Ks := fun n => ‖divL‖ * |KU (n + 1)|)
-      (fun n => ?_) fun n => ?_
+    refine sGood_of_le (divL.contDiff.comp hdUb) hA (Ks := fun n ↦ ‖divL‖ * |KU (n + 1)|)
+      (fun n ↦ ?_) fun n ↦ ?_
     · refine (norm_iteratedFDeriv_comp_clm_le hdUb divL n X).trans ?_
       rw [norm_iteratedFDeriv_fderiv]
       have hb : ‖iteratedFDeriv ℝ (n + 1) bg.Ub X‖ ≤ |KU (n + 1)| * A * (bracket X)⁻¹ ^ n := by
@@ -812,22 +812,22 @@ theorem Zcoef_iteratedFDeriv_le (hχ : IsRadialCutoff χ) :
         _ = _ := by ring
     · simp only [Ks]
       have := hKC0 (n + 1)
-      have := leib_nonneg hKr0 (fun n => abs_nonneg (KS (n + 1))) n
+      have := leib_nonneg hKr0 (fun n ↦ abs_nonneg (KS (n + 1))) n
       nlinarith [abs_nonneg (KE n), abs_nonneg (KEU n), abs_nonneg (KU (n + 1))]
   have sEC : SGood Ks A X (bg.EC s) 1 := by
-    refine sGood_of_le h.EC hA (Ks := fun n => |KE n|) (fun n => ?_) fun n => ?_
+    refine sGood_of_le h.EC hA (Ks := fun n ↦ |KE n|) (fun n ↦ ?_) fun n ↦ ?_
     · refine (hKE n R0 s hR0 hs X).trans ?_
       rw [bracket_rpow_sub_nat, ← mul_assoc]
       exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self _) hA) (hρ n)
     · simp only [Ks]
       have := hKC0 (n + 1)
-      have := leib_nonneg hKr0 (fun n => abs_nonneg (KS (n + 1))) n
+      have := leib_nonneg hKr0 (fun n ↦ abs_nonneg (KS (n + 1))) n
       nlinarith [abs_nonneg (KE n), abs_nonneg (KEU n), abs_nonneg (KU (n + 1)),
         norm_nonneg divL]
-  have sdCs : ∀ a : Fin 3, SGood Ks A X (fun Y => fderiv ℝ (bg.Cs s) Y (e3 a)) 1 := by
+  have sdCs : ∀ a : Fin 3, SGood Ks A X (fun Y ↦ fderiv ℝ (bg.Cs s) Y (e3 a)) 1 := by
     intro a
     refine sGood_of_le ((h.Cs.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const) hA
-      (Ks := fun n => KC (n + 1)) (fun n => ?_) fun n => ?_
+      (Ks := fun n ↦ KC (n + 1)) (fun n ↦ ?_) fun n ↦ ?_
     · refine (norm_iteratedFDeriv_fderiv_apply_le h.Cs (e3 a) n X).trans ?_
       rw [norm_e3, one_mul]
       refine (hKC R0 s hR0 hs X (n + 1) (by omega)).trans (le_of_eq ?_)
@@ -835,17 +835,17 @@ theorem Zcoef_iteratedFDeriv_le (hχ : IsRadialCutoff χ) :
         rw [bracket_rpow_mul_inv]; congr 1; ring
       simp only [A, ← e, pow_succ]; ring
     · simp only [Ks]
-      have := leib_nonneg hKr0 (fun n => abs_nonneg (KS (n + 1))) n
+      have := leib_nonneg hKr0 (fun n ↦ abs_nonneg (KS (n + 1))) n
       nlinarith [abs_nonneg (KE n), abs_nonneg (KEU n), abs_nonneg (KU (n + 1)),
         norm_nonneg divL]
   have srd : ∀ a : Fin 3, SGood Ks A X
-      (fun Y => bg.C Y / bg.Cs s Y * fderiv ℝ bg.C Y (e3 a)) 1 := by
+      (fun Y ↦ bg.C Y / bg.Cs s Y * fderiv ℝ bg.C Y (e3 a)) 1 := by
     intro a
-    have hdC : ContDiff ℝ ∞ (fun Y => fderiv ℝ bg.C Y (e3 a)) :=
+    have hdC : ContDiff ℝ ∞ (fun Y ↦ fderiv ℝ bg.C Y (e3 a)) :=
       (h.C.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
-    have hrat : ContDiff ℝ ∞ fun Y => bg.C Y / bg.Cs s Y :=
-      h.C.div h.Cs fun Y => (h.Cs_pos Y).ne'
-    have s1 : SymbAt (fun Y => fderiv ℝ bg.C Y (e3 a)) Kd A X := fun n => by
+    have hrat : ContDiff ℝ ∞ fun Y ↦ bg.C Y / bg.Cs s Y :=
+      h.C.div h.Cs fun Y ↦ (h.Cs_pos Y).ne'
+    have s1 : SymbAt (fun Y ↦ fderiv ℝ bg.C Y (e3 a)) Kd A X := fun n ↦ by
       refine (norm_iteratedFDeriv_fderiv_apply_le h.C (e3 a) n X).trans ?_
       rw [norm_e3, one_mul]
       refine (hKS (n + 1) X).trans ?_
@@ -854,44 +854,44 @@ theorem Zcoef_iteratedFDeriv_le (hχ : IsRadialCutoff χ) :
       exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self _) hA) (hρ n)
     have hm := SymbAt.mul hrat hdC (hKr R0 s hR0 hs X) s1
     rw [one_mul] at hm
-    refine sGood_of_le (hrat.mul hdC) hA (Ks := leib Kr Kd) hm fun n => ?_
+    refine sGood_of_le (hrat.mul hdC) hA (Ks := leib Kr Kd) hm fun n ↦ ?_
     simp only [Ks]
     have := hKC0 (n + 1)
     nlinarith [abs_nonneg (KE n), abs_nonneg (KEU n), abs_nonneg (KU (n + 1)),
       norm_nonneg divL]
-  have sEU : ∀ a : Fin 3, SGood Ks A X (fun Y => bg.EU s Y a) 1 := by
+  have sEU : ∀ a : Fin 3, SGood Ks A X (fun Y ↦ bg.EU s Y a) 1 := by
     intro a
     refine sGood_of_le ((EuclideanSpace.proj a : R3 →L[ℝ] ℝ).contDiff.comp h.EU) hA
-      (Ks := fun n => |KEU n|) (fun n => ?_) fun n => ?_
+      (Ks := fun n ↦ |KEU n|) (fun n ↦ ?_) fun n ↦ ?_
     · refine (norm_iteratedFDeriv_coord_le h.EU a n X).trans ((hKEU n R0 s hR0 hs X).trans ?_)
       rw [bracket_rpow_sub_nat, ← mul_assoc]
       exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self _) hA) (hρ n)
     · simp only [Ks]
       have := hKC0 (n + 1)
-      have := leib_nonneg hKr0 (fun n => abs_nonneg (KS (n + 1))) n
+      have := leib_nonneg hKr0 (fun n ↦ abs_nonneg (KS (n + 1))) n
       nlinarith [abs_nonneg (KE n), abs_nonneg (KEU n), abs_nonneg (KU (n + 1)),
         norm_nonneg divL]
-  have hent := fun a b => sGood_zMat (X := X) (gU := fun Y i j => fderiv ℝ bg.Ub Y (e3 j) i)
-    (dCs := fun Y i => fderiv ℝ (bg.Cs s) Y (e3 i)) (dC := fun Y i => fderiv ℝ bg.C Y (e3 i))
-    (ratio := fun Y => bg.C Y / bg.Cs s Y) (EU := fun Y i => bg.EU s Y i) hKs0 hA
-    (fun a b => sgU a b) sdiv sEC sdCs srd sEU a b
+  have hent := fun a b ↦ sGood_zMat (X := X) (gU := fun Y i j ↦ fderiv ℝ bg.Ub Y (e3 j) i)
+    (dCs := fun Y i ↦ fderiv ℝ (bg.Cs s) Y (e3 i)) (dC := fun Y i ↦ fderiv ℝ bg.C Y (e3 i))
+    (ratio := fun Y ↦ bg.C Y / bg.Cs s Y) (EU := fun Y i ↦ bg.EU s Y i) hKs0 hA
+    (fun a b ↦ sgU a b) sdiv sEC sdCs srd sEU a b
   -- `DⁿZ = DⁿZ₀` for `n ≥ 1`
-  have hZ : Zcoef bg s = fun Y => matOf (zEnt bg s Y) := rfl
+  have hZ : Zcoef bg s = fun Y ↦ matOf (zEnt bg s Y) := rfl
   rw [hZ]
   refine (norm_iteratedFDeriv_matOf_sum_le (contDiff_zEnt h) n X).trans ?_
-  have hterm : ∀ a b, ‖iteratedFDeriv ℝ n (fun Y => zEnt bg s Y a b) X‖ ≤
+  have hterm : ∀ a b, ‖iteratedFDeriv ℝ n (fun Y ↦ zEnt bg s Y a b) X‖ ≤
       6 * Ks n * A * (bracket X)⁻¹ ^ n := by
     intro a b
-    have e : (fun Y => zEnt bg s Y a b) = fun Y => zMat (fun i j => fderiv ℝ bg.Ub Y (e3 j) i)
-        (div3 bg.Ub Y) (bg.EC s Y) (fun i => fderiv ℝ (bg.Cs s) Y (e3 i))
-        (fun i => fderiv ℝ bg.C Y (e3 i)) (bg.C Y / bg.Cs s Y) (fun i => bg.EU s Y i) 0 a b +
-          (if a = b then 3 * bg.cv else 0) := funext fun Y => zMat_cv _ _ _ _ _ _ _ _ a b
+    have e : (fun Y ↦ zEnt bg s Y a b) = fun Y ↦ zMat (fun i j ↦ fderiv ℝ bg.Ub Y (e3 j) i)
+        (div3 bg.Ub Y) (bg.EC s Y) (fun i ↦ fderiv ℝ (bg.Cs s) Y (e3 i))
+        (fun i ↦ fderiv ℝ bg.C Y (e3 i)) (bg.C Y / bg.Cs s Y) (fun i ↦ bg.EU s Y i) 0 a b +
+          (if a = b then 3 * bg.cv else 0) := funext fun Y ↦ zMat_cv _ _ _ _ _ _ _ _ a b
     rw [e, fun_iteratedFDeriv_add_apply ((hent a b).1.contDiffAt.of_le (infty_ge n))
       contDiff_const.contDiffAt, iteratedFDeriv_const_of_ne (by omega), Pi.zero_apply,
       add_zero]
     exact (hent a b).2 n
   calc _ ≤ ∑ _a : Fin 5, ∑ _b : Fin 5, 6 * Ks n * A * (bracket X)⁻¹ ^ n :=
-        Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun b _ => hterm a b
+        Finset.sum_le_sum fun a _ ↦ Finset.sum_le_sum fun b _ ↦ hterm a b
     _ = 150 * Ks n * bracket X ^ (-P.r - n) := by
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, A]
         rw [bracket_rpow_sub_nat]; push_cast; ring
@@ -904,10 +904,10 @@ theorem fderiv_velField_apply {X : R3} (hX : X ≠ 0) (m j : Fin 3) :
       (deriv P.U ‖X‖ - P.U ‖X‖ / ‖X‖) / ‖X‖ ^ 2 * (X m * X j) := by
   have hn : ‖X‖ ≠ 0 := norm_ne_zero_iff.2 hX
   have hN := (PDEResLib.hasStrictFDerivAt_norm hX).hasFDerivAt
-  have hφ : HasDerivAt (fun t => P.U t / t)
+  have hφ : HasDerivAt (fun t ↦ P.U t / t)
       ((deriv P.U ‖X‖ * ‖X‖ - P.U ‖X‖ * 1) / ‖X‖ ^ 2) ‖X‖ :=
     (hasDerivAt_U P ‖X‖).div (hasDerivAt_id _) hn
-  have hψ : HasFDerivAt (fun Y : R3 => P.U ‖Y‖ / ‖Y‖) _ X := hφ.comp_hasFDerivAt X hN
+  have hψ : HasFDerivAt (fun Y : R3 ↦ P.U ‖Y‖ / ‖Y‖) _ X := hφ.comp_hasFDerivAt X hN
   have hv : HasFDerivAt (velField P.U) _ X := HasFDerivAt.smul hψ (hasFDerivAt_id X)
   rw [hv.fderiv]
   simp only [add_apply, smul_apply, ContinuousLinearMap.smulRight_apply,
@@ -931,11 +931,11 @@ theorem abs_coord_le (X : R3) (j : Fin 3) : |X j| ≤ ‖X‖ := by
 theorem norm_radial_deriv_le (V : R3 → St5) (X : R3) (c : Fin 5) :
     ‖∑ j : Fin 3, (X j : ℂ) * pd j V X c‖ ≤ 3 * ‖X‖ * ‖fderiv ℝ V X‖ := by
   refine (norm_sum_le _ _).trans ?_
-  have h : ∀ j : Fin 3, ‖(X j : ℂ) * pd j V X c‖ ≤ ‖X‖ * ‖fderiv ℝ V X‖ := fun j => by
+  have h : ∀ j : Fin 3, ‖(X j : ℂ) * pd j V X c‖ ≤ ‖X‖ * ‖fderiv ℝ V X‖ := fun j ↦ by
     rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
     exact mul_le_mul (abs_coord_le X j) (norm_pd_apply_le V X j c) (norm_nonneg _)
       (norm_nonneg _)
-  refine (Finset.sum_le_sum fun j _ => h j).trans (le_of_eq ?_)
+  refine (Finset.sum_le_sum fun j _ ↦ h j).trans (le_of_eq ?_)
   simp; ring
 
 /-- The transport part of the first-order commutator mismatch, for radial `V`:
@@ -963,7 +963,7 @@ theorem norm_transport_err_le {V : R3 → St5} (hV : ContDiff ℝ ∞ V) (hS : R
     have e1 : ∀ j m : Fin 3, ((((if m = j then P.cx else 0) + (lam * (if m = j then 1 else 0) +
         mu * (X m * X j)) : ℝ) : ℂ) * pd m (pd j V) X c) =
           (if m = j then ((P.cx + lam : ℝ) : ℂ) * pd m (pd j V) X c else 0) +
-            (mu : ℂ) * ((X m : ℂ) * X j * pd m (pd j V) X c) := fun j m => by
+            (mu : ℂ) * ((X m : ℂ) * X j * pd m (pd j V) X c) := fun j m ↦ by
       by_cases h : m = j <;> simp [h] <;> ring
     simp only [e1, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, if_true,
       ← Finset.mul_sum]
@@ -984,9 +984,9 @@ theorem norm_transport_err_le {V : R3 → St5} (hV : ContDiff ℝ ∞ V) (hS : R
     · have e : S2 - ((‖X‖ ^ 2 : ℝ) : ℂ) * lap V X c =
           -2 * ∑ j : Fin 3, (X j : ℂ) * pd j V X c := by
         have h2 : ∀ j : Fin 3, ∑ m : Fin 3, (X m : ℂ) * X j * pd m (pd j V) X c =
-            (X j : ℂ) * ((X j : ℂ) * lap V X c - 2 * pd j V X c) := fun j => by
+            (X j : ℂ) * ((X j : ℂ) * lap V X c - 2 * pd j V X c) := fun j ↦ by
           rw [← hS.scal_second hV hc X j, Finset.mul_sum]
-          exact Finset.sum_congr rfl fun m _ => by ring
+          exact Finset.sum_congr rfl fun m _ ↦ by ring
         simp only [S2, h2, hNc, Fin.sum_univ_three]
         ring
       rw [e, norm_mul]
@@ -1009,7 +1009,7 @@ theorem norm_transport_err_le {V : R3 → St5} (hV : ContDiff ℝ ∞ V) (hS : R
         rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
         refine mul_le_mul (abs_coord_le X i) ((norm_sum_le _ _).trans ?_) (norm_nonneg _)
           (norm_nonneg _)
-        refine (Finset.sum_le_sum fun b _ => norm_pd_apply_le V X b _).trans (le_of_eq ?_)
+        refine (Finset.sum_le_sum fun b _ ↦ norm_pd_apply_le V X b _).trans (le_of_eq ?_)
         simp
       have h2 : ‖3 * ∑ b : Fin 3, (X b : ℂ) * pd b V X (uIdx i)‖ ≤
           3 * (3 * ‖X‖ * ‖fderiv ℝ V X‖) := by
@@ -1043,7 +1043,7 @@ theorem Sm_apply_u (j i : Fin 3) (v : St5) :
   rw [Sm_apply]
   by_cases h : i = j
   · subst h; simp
-  · have h1 : uIdx i ≠ uIdx j := fun e => h (by
+  · have h1 : uIdx i ≠ uIdx j := fun e ↦ h (by
       have := congrArg Fin.val e; simp [uIdx] at this; exact Fin.ext this)
     simp [h, h1, uIdx_ne_three i]
 
@@ -1053,9 +1053,9 @@ theorem norm_cs_err_le {Cf : R3 → ℝ} {G : ℝ → ℝ} (hC : ∀ Y, Cf Y = G
     (hd : DifferentiableAt ℝ Cf X) {V : R3 → St5} (hV : ContDiff ℝ ∞ V) (hS : RadStr V)
     (hX : X ≠ 0) (c : Fin 5) :
     ‖∑ j : Fin 3, ∑ m : Fin 3, ((fderiv ℝ Cf X (e3 m) : ℝ) : ℂ) * Sm j (pd m (pd j V) X) c -
-        matOf (cplEnt fun a => fderiv ℝ Cf X (e3 a)) (lap V X) c‖ ≤
+        matOf (cplEnt fun a ↦ fderiv ℝ Cf X (e3 a)) (lap V X) c‖ ≤
       6 * (‖fderiv ℝ Cf X‖ / ‖X‖) * ‖fderiv ℝ V X‖ := by
-  set g : Fin 3 → ℝ := fun a => fderiv ℝ Cf X (e3 a)
+  set g : Fin 3 → ℝ := fun a ↦ fderiv ℝ Cf X (e3 a)
   have hn0 : 0 < ‖X‖ := norm_pos_iff.2 hX
   have hDV := norm_nonneg (fderiv ℝ V X)
   have hR : 0 ≤ 6 * (‖fderiv ℝ Cf X‖ / ‖X‖) * ‖fderiv ℝ V X‖ := by positivity
@@ -1065,23 +1065,23 @@ theorem norm_cs_err_le {Cf : R3 → ℝ} {G : ℝ → ℝ} (hC : ∀ Y, Cf Y = G
     rw [Finset.sum_comm]
     simp only [Finset.sum_ite_eq, Finset.mem_univ, if_true]
     -- angular identity `X_m g_i = X_i g_m`
-    have hang : ∀ m i : Fin 3, X m * g i = X i * g m := fun m i => by
+    have hang : ∀ m i : Fin 3, X m * g i = X i * g m := fun m i ↦ by
       have := fderiv_radial_angular hC hd m i
       simpa [g, smul_eq_mul] using this
     set S := ∑ l : Fin 3, X l * g l
-    have hNg : ∀ m, ‖X‖ ^ 2 * g m = X m * S := fun m => by
+    have hNg : ∀ m, ‖X‖ ^ 2 * g m = X m * S := fun m ↦ by
       rw [norm_sq_eq_sum, Finset.sum_mul, Finset.mul_sum]
-      exact Finset.sum_congr rfl fun l _ => by rw [sq, mul_assoc, hang l m]; ring
+      exact Finset.sum_congr rfl fun l _ ↦ by rw [sq, mul_assoc, hang l m]; ring
     have hsc := hS.scal_second hV (c := 3) (by simp) X i
     have hE : ((‖X‖ ^ 2 : ℝ) : ℂ) * (∑ m : Fin 3, (g m : ℂ) * pd m (pd i V) X 3 -
         (g i : ℂ) * lap V X 3) = -2 * (S : ℂ) * pd i V X 3 := by
-      have hNg' : ∀ m, ((‖X‖ ^ 2 : ℝ) : ℂ) * (g m : ℂ) = (X m : ℂ) * (S : ℂ) := fun m => by
+      have hNg' : ∀ m, ((‖X‖ ^ 2 : ℝ) : ℂ) * (g m : ℂ) = (X m : ℂ) * (S : ℂ) := fun m ↦ by
         rw [← Complex.ofReal_mul, hNg, Complex.ofReal_mul]
       rw [mul_sub, Finset.mul_sum]
       simp only [← mul_assoc, hNg']
       rw [show ∑ m : Fin 3, (X m : ℂ) * S * pd m (pd i V) X 3 =
         S * ∑ m : Fin 3, (X m : ℂ) * pd m (pd i V) X 3 by
-          rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun m _ => by ring, hsc]
+          rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun m _ ↦ by ring, hsc]
       ring
     have hN0 : ((‖X‖ ^ 2 : ℝ) : ℂ) ≠ 0 := by exact_mod_cast (pow_pos hn0 2).ne'
     have hE' : ∑ m : Fin 3, (g m : ℂ) * pd m (pd i V) X 3 - (g i : ℂ) * lap V X 3 =
@@ -1091,11 +1091,11 @@ theorem norm_cs_err_le {Cf : R3 → ℝ} {G : ℝ → ℝ} (hC : ∀ Y, Cf Y = G
     simp only [Real.norm_eq_abs, abs_of_pos (pow_pos hn0 2)]
     have hS : |S| ≤ 3 * ‖X‖ * ‖fderiv ℝ Cf X‖ := by
       refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-      have : ∀ l : Fin 3, |X l * g l| ≤ ‖X‖ * ‖fderiv ℝ Cf X‖ := fun l => by
+      have : ∀ l : Fin 3, |X l * g l| ≤ ‖X‖ * ‖fderiv ℝ Cf X‖ := fun l ↦ by
         rw [abs_mul]
         refine mul_le_mul (abs_coord_le X l) ?_ (abs_nonneg _) (norm_nonneg _)
         simpa [g, norm_e3] using (fderiv ℝ Cf X).le_opNorm (e3 l)
-      refine (Finset.sum_le_sum fun l _ => this l).trans (le_of_eq ?_)
+      refine (Finset.sum_le_sum fun l _ ↦ this l).trans (le_of_eq ?_)
       simp; ring
     have hp := norm_pd_apply_le V X i 3
     have h2 : ‖(-2 : ℂ)‖ = 2 := by simp
@@ -1107,7 +1107,7 @@ theorem norm_cs_err_le {Cf : R3 → ℝ} {G : ℝ → ℝ} (hC : ∀ Y, Cf Y = G
           field_simp; ring
   · by_cases hc3 : c = 3
     · subst hc3
-      have h3 : ∀ x : Fin 3, ((3 : Fin 5) = uIdx x) = False := fun x =>
+      have h3 : ∀ x : Fin 3, ((3 : Fin 5) = uIdx x) = False := fun x ↦
         eq_false (uIdx_ne_three x).symm
       simp only [Sm_apply, h3, if_false, if_true, cpl_apply_3]
       have : ∑ j : Fin 3, ∑ m : Fin 3, (g m : ℂ) * pd m (pd j V) X (uIdx j) -
@@ -1119,7 +1119,7 @@ theorem norm_cs_err_le {Cf : R3 → ℝ} {G : ℝ → ℝ} (hC : ∀ Y, Cf Y = G
     · have hc4 : c = 4 := by
         rcases c with ⟨c, hc'⟩; simp only [Fin.ext_iff] at hc3 ⊢; simp at hc; omega
       subst hc4
-      have h4 : ∀ j : Fin 3, ∀ v : St5, Sm j v 4 = 0 := fun j v => by
+      have h4 : ∀ j : Fin 3, ∀ v : St5, Sm j v 4 = 0 := fun j v ↦ by
         rw [Sm_apply]; simp [uIdx_ne_four j |>.symm]
       simp only [h4, mul_zero, Finset.sum_const_zero, cpl_apply_4, sub_zero, norm_zero]
       exact hR
@@ -1134,15 +1134,15 @@ theorem fderiv_Acoef_modBg (hχ : IsRadialCutoff χ) (R0 s : ℝ) (j : Fin 3) (X
   have hUb : DifferentiableAt ℝ (velField P.U) X := P.contDiff_vel.differentiable (by simp) X
   have hCs : DifferentiableAt ℝ (modSound P χ R0 s) X :=
     (contDiff_modSound P hχ R0 s).differentiable (by simp) X
-  have ha : HasFDerivAt (fun Y : R3 => P.cx * Y j + velField P.U Y j)
+  have ha : HasFDerivAt (fun Y : R3 ↦ P.cx * Y j + velField P.U Y j)
       (P.cx • (EuclideanSpace.proj j : R3 →L[ℝ] ℝ) +
         (EuclideanSpace.proj j : R3 →L[ℝ] ℝ).comp (fderiv ℝ (velField P.U) X)) X :=
     ((EuclideanSpace.proj j : R3 →L[ℝ] ℝ).hasFDerivAt.const_mul P.cx).add
       ((EuclideanSpace.proj j : R3 →L[ℝ] ℝ).hasFDerivAt.comp X hUb.hasFDerivAt)
-  have e : Acoef (P.modBg χ R0) s j = fun Y => (P.cx * Y j + velField P.U Y j) •
-      (1 : St5 →L[ℂ] St5) + modSound P χ R0 s Y • Sm j := funext fun Y => by
+  have e : Acoef (P.modBg χ R0) s j = fun Y ↦ (P.cx * Y j + velField P.U Y j) •
+      (1 : St5 →L[ℂ] St5) + modSound P χ R0 s Y • Sm j := funext fun Y ↦ by
     rw [Acoef_eq]; rfl
-  have hF : HasFDerivAt (fun Y => (P.cx * Y j + velField P.U Y j) • (1 : St5 →L[ℂ] St5) +
+  have hF : HasFDerivAt (fun Y ↦ (P.cx * Y j + velField P.U Y j) • (1 : St5 →L[ℂ] St5) +
       modSound P χ R0 s Y • Sm j) _ X :=
     (ha.smul_const (1 : St5 →L[ℂ] St5)).add (hCs.hasFDerivAt.smul_const (Sm j))
   rw [e, hF.fderiv]
@@ -1153,14 +1153,14 @@ theorem fderiv_Acoef_modBg (hχ : IsRadialCutoff χ) (R0 s : ℝ) (j : Fin 3) (X
   · subst h; simp [e3]
   · simp [e3, h, Ne.symm h]
 
-/-- `commMat P χ R0 s X v c` equals `((dTrans P X : ℝ) : ℂ) * v c + matOf (cplEnt fun a => fderiv
+/-- `commMat P χ R0 s X v c` equals `((dTrans P X : ℝ) : ℂ) * v c + matOf (cplEnt fun a ↦ fderiv
 ℝ (modSound P χ R0 s) X (e3 a)) v c`. -/
 theorem commMat_apply (R0 s : ℝ) (X : R3) (v : St5) (c : Fin 5) :
     commMat P χ R0 s X v c = ((dTrans P X : ℝ) : ℂ) * v c +
-      matOf (cplEnt fun a => fderiv ℝ (modSound P χ R0 s) X (e3 a)) v c := by
+      matOf (cplEnt fun a ↦ fderiv ℝ (modSound P χ R0 s) X (e3 a)) v c := by
   rw [commMat, matOf_add, add_apply, PiLp.add_apply]
   congr 1
-  simp [matOf_apply, apply_ite (fun x : ℝ => (x : ℂ)), ite_mul]
+  simp [matOf_apply, apply_ite (fun x : ℝ ↦ (x : ℂ)), ite_mul]
 
 /-- The norm of `v` is bounded above by `‖v 0‖ + ‖v 1‖ + ‖v 2‖ + ‖v 3‖ + ‖v 4‖`. -/
 theorem norm_le_sum_coord (v : St5) :
@@ -1193,7 +1193,7 @@ theorem norm_commErr_le (hχ : IsRadialCutoff χ) (R0 s : ℝ) {V : R3 → St5}
             pd m (pd j V) X c - ((dTrans P X : ℝ) : ℂ) * lap V X c) +
         (∑ j : Fin 3, ∑ m : Fin 3, ((fderiv ℝ (modSound P χ R0 s) X (e3 m) : ℝ) : ℂ) *
             Sm j (pd m (pd j V) X) c -
-          matOf (cplEnt fun a => fderiv ℝ (modSound P χ R0 s) X (e3 a)) (lap V X) c) := by
+          matOf (cplEnt fun a ↦ fderiv ℝ (modSound P χ R0 s) X (e3 a)) (lap V X) c) := by
       simp only [fderiv_Acoef_modBg P hχ, PiLp.sub_apply, WithLp.ofLp_sum, Finset.sum_apply,
         add_apply, smul_apply, one_apply_eq_self, PiLp.add_apply, PiLp.smul_apply,
         Complex.real_smul, commMat_apply, Finset.sum_add_distrib]
@@ -1227,19 +1227,19 @@ theorem exists_U_aniso_le :
   obtain ⟨K0, hK0⟩ := P.vel_decay 0
   obtain ⟨K1, hK1⟩ := P.vel_decay 1
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0 ⟨le_rfl, zero_le_one⟩)
-  refine ⟨M * 2 ^ (P.r + 1) + 2 * |K1| + 4 * |K0|, fun X hX => ?_⟩
+  refine ⟨M * 2 ^ (P.r + 1) + 2 * |K1| + 4 * |K0|, fun X hX ↦ ?_⟩
   have hn0 : 0 < ‖X‖ := norm_pos_iff.2 hX
   set ξ := ‖X‖
   have hj := (Real.rpow_pos_of_pos (bracket_pos X) (-P.r - 1)).le
   have h2r : 0 ≤ M * 2 ^ (P.r + 1) * bracket X ^ (-P.r - 1) := by positivity
   rcases le_total ξ 1 with hξ | hξ
   · -- `g(t) = t U'(t) − U(t)` has `g(0) = 0`, `g' = t U''`
-    set g : ℝ → ℝ := fun t => t * deriv P.U t - P.U t
-    have hg : ∀ t, HasDerivAt g (t * deriv (deriv P.U) t) t := fun t => by
+    set g : ℝ → ℝ := fun t ↦ t * deriv P.U t - P.U t
+    have hg : ∀ t, HasDerivAt g (t * deriv (deriv P.U) t) t := fun t ↦ by
       have h := ((hasDerivAt_id t).mul ((hd2.1 t).hasDerivAt)).sub (hasDerivAt_U P t)
       refine h.congr_deriv ?_; simp only [id]; ring
     have hb := norm_image_sub_le_of_norm_deriv_le_segment' (f := g) (a := 0) (b := ξ)
-      (C := ξ * M) (fun t _ => (hg t).hasDerivWithinAt) (fun t ht => by
+      (C := ξ * M) (fun t _ ↦ (hg t).hasDerivWithinAt) (fun t ht ↦ by
         rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg ht.1]
         exact mul_le_mul ht.2.le (hM t ⟨ht.1, ht.2.le.trans hξ⟩) (norm_nonneg _) hn0.le)
       ξ ⟨hn0.le, le_rfl⟩
@@ -1300,7 +1300,7 @@ theorem exists_Cs_grad_le (hχ : IsRadialCutoff χ) :
     ∃ K : ℝ, ∀ R0 s : ℝ, 1 ≤ R0 → 0 ≤ s → ∀ X : R3, X ≠ 0 →
       ‖fderiv ℝ (modSound P χ R0 s) X‖ / ‖X‖ ≤ K * bracket X ^ (-P.r - 1) := by
   obtain ⟨KC, hKC0, hKC⟩ := exists_modSound_symb P hχ
-  refine ⟨KC 2 * 2 ^ (P.r + 1) + 2 * KC 1, fun R0 s hR0 hs X hX => ?_⟩
+  refine ⟨KC 2 * 2 ^ (P.r + 1) + 2 * KC 1, fun R0 s hR0 hs X hX ↦ ?_⟩
   have hn0 : 0 < ‖X‖ := norm_pos_iff.2 hX
   have hCs := contDiff_modSound P hχ R0 s
   have hj := (Real.rpow_pos_of_pos (bracket_pos X) (-P.r - 1)).le
@@ -1324,7 +1324,7 @@ theorem exists_Cs_grad_le (hχ : IsRadialCutoff χ) :
       calc KC 2 * bracket Y ^ (-P.r + 1) * (bracket Y)⁻¹ ^ 2 ≤ KC 2 * 1 * 1 := by gcongr
         _ = KC 2 := by ring
     have hm := Convex.norm_image_sub_le_of_norm_fderiv_le
-      (fun Y _ => hdd.differentiable (by simp) Y) hb convex_univ (mem_univ 0) (mem_univ X)
+      (fun Y _ ↦ hdd.differentiable (by simp) Y) hb convex_univ (mem_univ 0) (mem_univ X)
     rw [h0, sub_zero, sub_zero] at hm
     have h3 := one_le_bracket_rpow_of_le_one P hξ
     rw [div_le_iff₀ hn0]
@@ -1352,7 +1352,7 @@ theorem norm_iteratedFDeriv_le_gradSq (n : ℕ) (W : R3 → St5) (X : R3) :
   have h := HyperbolicEquations.SymmetricSystem.norm_sq_le_sum_norm_apply_single_sq
     (iteratedFDeriv ℝ n W X)
   have hg : ∑ i : Fin n → Fin 3, ‖iteratedFDeriv ℝ n W X
-      (fun l => EuclideanSpace.single (i l) (1 : ℝ))‖ ^ 2 = gradSq n W X := rfl
+      (fun l ↦ EuclideanSpace.single (i l) (1 : ℝ))‖ ^ 2 = gradSq n W X := rfl
   rw [hg] at h
   have h3 : (1 : ℝ) ≤ 3 ^ n := one_le_pow₀ (by norm_num)
   have hs : √((3 : ℝ) ^ n) ≤ 3 ^ n := by
@@ -1372,8 +1372,8 @@ theorem term_le_remSum (k : ℕ) (W : R3 → St5) (X : R3) {n : ℕ} (hn : n < 2
   have h1 := mul_le_mul_of_nonneg_left (norm_iteratedFDeriv_le_gradSq n W X) hj
   have h2 : bracket X ^ e * √(gradSq n W X) ≤ remSum P k W X := by
     rw [he]
-    exact Finset.single_le_sum (f := fun i : ℕ => bracket X ^ (-(2 * k : ℝ) + i - P.r) *
-      √(gradSq i W X)) (fun i _ => mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le
+    exact Finset.single_le_sum (f := fun i : ℕ ↦ bracket X ^ (-(2 * k : ℝ) + i - P.r) *
+      √(gradSq i W X)) (fun i _ ↦ mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le
         (Real.sqrt_nonneg _)) (Finset.mem_range.2 hn)
   have h3 : (3 : ℝ) ^ n ≤ 3 ^ (2 * k) := pow_le_pow_right₀ (by norm_num) hn.le
   have hr := remSum_nonneg P k W X
@@ -1390,7 +1390,7 @@ theorem leib_sum_le {N : ℕ} {a b K : ℕ → ℝ} {T : ℝ}
     ∑ i ∈ Finset.range (N + 1), (N.choose i : ℝ) * a i * b i ≤
       (∑ i ∈ Finset.range (N + 1), (N.choose i : ℝ) * |K i|) * T := by
   rw [Finset.sum_mul]
-  refine Finset.sum_le_sum fun i hi => ?_
+  refine Finset.sum_le_sum fun i hi ↦ ?_
   rw [mul_assoc, mul_assoc]
   exact mul_le_mul_of_nonneg_left (h i hi) (Nat.cast_nonneg _)
 

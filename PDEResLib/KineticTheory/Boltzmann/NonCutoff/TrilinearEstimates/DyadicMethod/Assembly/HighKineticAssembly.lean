@@ -23,9 +23,9 @@ theorem HasAngularTailBound.exists_enorm_groupedWeakCollisionSum_high_le_of_inte
     {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ) :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ t : ℕ, ∃ φ : ℝ → ℝ, ∃ φa : ℕ → ℝ → ℝ,
       Measurable φ ∧ (∀ z : Vel 3, φ ‖z‖ = ‖z‖ ^ γ * χ.block (t + 1) z) ∧
-      (∀ j, Continuous (φa j) ∧ Integrable (fun z : Vel 3 => (φa j ‖z‖ : ℂ)) ∧
+      (∀ j, Continuous (φa j) ∧ Integrable (fun z : Vel 3 ↦ (φa j ‖z‖ : ℂ)) ∧
         ∀ z : Vel 3, (φa j ‖z‖ : ℂ) = 𝓕⁻ (separatedKineticSymbol ρ j
-          (𝓕 (fun v : Vel 3 => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.blockSchwartz (t + 1) v))) z) ∧
+          (𝓕 (fun v : Vel 3 ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.blockSchwartz (t + 1) v))) z) ∧
       ∀ (N : ℕ) (g h f : 𝓢(Vel 3, ℂ)), (∀ v, (g v).im = 0) →
       (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
       ‖groupedWeakCollisionSum χ K φ φa g h f N‖ₑ ≤
@@ -50,7 +50,7 @@ theorem HasAngularTailBound.exists_enorm_groupedWeakCollisionSum_high_le_of_inte
   have hL : L ≠ ⊤ := χ.lowConst_ne_top 1
   have hroot {x : ℝ≥0∞} (hx : x ≠ ⊤) : x ^ (1 / 2 : ℝ) ≠ ⊤ :=
     ENNReal.rpow_ne_top_of_nonneg (by norm_num) hx
-  refine ⟨B₁ + B₂ + B₃ + B₄, ?_, fun t => ?_⟩
+  refine ⟨B₁ + B₂ + B₃ + B₄, ?_, fun t ↦ ?_⟩
   · exact ENNReal.add_ne_top.mpr ⟨ENNReal.add_ne_top.mpr ⟨ENNReal.add_ne_top.mpr
       ⟨ENNReal.mul_ne_top (hroot hC₁) hL, ENNReal.mul_ne_top
         (ENNReal.mul_ne_top (hroot hA₂) hC) hL⟩, ENNReal.mul_ne_top (hroot hA₃) hC⟩,
@@ -71,10 +71,10 @@ theorem HasAngularTailBound.exists_enorm_groupedWeakCollisionSum_high_le_of_inte
       hχ (LinearIsometryEquiv.neg ℝ : Vel 3 ≃ₗᵢ[ℝ] Vel 3) _
     simp only [Besov.Cutoff.lowSchwartz_apply, Besov.Cutoff.low, smul_neg,
       Complex.star_def, Complex.conj_ofReal]
-    exact congrArg (fun r : ℝ => (r : ℂ)) he
+    exact congrArg (fun r : ℝ ↦ (r : ℂ)) he
   let M := Finset.range (N + 1)
-  let S (p : ℕ) := M.filter (fun l => l < p + 5 ∧ p < l + 5)
-  let U (p : ℕ) := M.filter (fun m => p ≤ m + 10 ∧ m ≤ p + 10)
+  let S (p : ℕ) := M.filter (fun l ↦ l < p + 5 ∧ p < l + 5)
+  let U (p : ℕ) := M.filter (fun m ↦ p ≤ m + 10 ∧ m ≤ p + 10)
   have hS (p : ℕ) : S p ⊆ Finset.Icc (p - 4) (p + 4) := by
     intro l hl
     have hm := (Finset.mem_filter.mp hl).2
@@ -84,10 +84,10 @@ theorem HasAngularTailBound.exists_enorm_groupedWeakCollisionSum_high_le_of_inte
     have hm := (Finset.mem_filter.mp hl).2
     exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
   have hP (j : ℕ) (G H T : 𝓢(Vel 3, ℂ)) :
-      signedWeakCollision K (ψ₁ t j) (fun v => (G v).re) (fun v => (H v).re) T =
-        signedWeakCollision K (ψ₄ t j) (fun v => (G v).re) (fun v => (H v).re) T := by
+      signedWeakCollision K (ψ₁ t j) (fun v ↦ (G v).re) (fun v ↦ (H v).re) T =
+        signedWeakCollision K (ψ₄ t j) (fun v ↦ (G v).re) (fun v ↦ (H v).re) T := by
     unfold signedWeakCollision
-    refine integral_congr_ae (ae_of_all _ fun v => integral_congr_ae (ae_of_all _ fun vs => ?_))
+    refine integral_congr_ae (ae_of_all _ fun v ↦ integral_congr_ae (ae_of_all _ fun vs ↦ ?_))
     have hp : ψ₁ t j ‖v - vs‖ = ψ₄ t j ‖v - vs‖ := Complex.ofReal_injective
       (((hrep₁ t j).2.2 (v - vs)).trans ((hrep₄ t j).2.2 (v - vs)).symm)
     dsimp only
@@ -102,7 +102,7 @@ theorem HasAngularTailBound.exists_enorm_groupedWeakCollisionSum_high_le_of_inte
     simpa only [D, H, T, mul_pow, mul_assoc] using h₁ t g h (low f) hg hh (hlow f hreal))
   have hgap (l : ℕ) : l - 5 + 5 ≤ l ↔ 5 ≤ l := by omega
   have H₂ := ENNReal.le_rpow_half_mul_of_sq_le (A := A₂) (y := C * D * (H h * T (low f))) (by
-    simpa only [D, H, T, mul_pow, mul_assoc, hgap] using h₂ (q := 1) hab hB' (fun l => l - 5)
+    simpa only [D, H, T, mul_pow, mul_assoc, hgap] using h₂ (q := 1) hab hB' (fun l ↦ l - 5)
       g h (low f) (hlow f hreal))
   have H₃ := ENNReal.le_rpow_half_mul_of_sq_le (A := A₃) (y := C * D * (H h * T f)) (by
     simpa only [D, H, T, mul_pow, mul_assoc] using h₃ (q := 1) hab hB' S U hS hU g h f hreal)
@@ -148,9 +148,9 @@ theorem HasAngularTailBound.exists_enorm_groupedWeakCollisionSum_high_le
     {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ) :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ t : ℕ, ∃ φ : ℝ → ℝ, ∃ φa : ℕ → ℝ → ℝ,
       Measurable φ ∧ (∀ z : Vel 3, φ ‖z‖ = ‖z‖ ^ γ * χ.block (t + 1) z) ∧
-      (∀ j, Continuous (φa j) ∧ Integrable (fun z : Vel 3 => (φa j ‖z‖ : ℂ)) ∧
+      (∀ j, Continuous (φa j) ∧ Integrable (fun z : Vel 3 ↦ (φa j ‖z‖ : ℂ)) ∧
         ∀ z : Vel 3, (φa j ‖z‖ : ℂ) = 𝓕⁻ (separatedKineticSymbol ρ j
-          (𝓕 (fun v : Vel 3 => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.blockSchwartz (t + 1) v))) z) ∧
+          (𝓕 (fun v : Vel 3 ↦ ((‖v‖ ^ γ : ℝ) : ℂ) * χ.blockSchwartz (t + 1) v))) z) ∧
       ∀ (N : ℕ) (g h f : 𝓢(Vel 3, ℂ)), (∀ v, (g v).im = 0) →
       (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
       ‖groupedWeakCollisionSum χ K φ φa g h f N‖ₑ ≤
@@ -175,7 +175,7 @@ theorem
       (∀ z : Vel 3, φ ‖z‖ = ‖z‖ ^ γ * χ.block (t + 1) z) ∧
       ∀ g h f : 𝓢(Vel 3, ℂ), (∀ v, (g v).im = 0) →
       (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-      ‖signedWeakCollision K φ (fun v => (g v).re) (fun v => (h v).re) f‖ₑ ≤
+      ‖signedWeakCollision K φ (fun v ↦ (g v).re) (fun v ↦ (h v).re) f‖ₑ ≤
         B * (weight (γ + 2 * s) t * eLpNorm g 1 volume) *
           (‖(PDEResLib.BesselPotentialSpace.ofSchwartz h :
             PDEResLib.BesselPotentialSpace (Vel 3) ℂ a 2)‖ₑ *
@@ -183,11 +183,11 @@ theorem
               PDEResLib.BesselPotentialSpace (Vel 3) ℂ b 2)‖ₑ) := by
   obtain ⟨B, hB, hb⟩ := h.exists_enorm_groupedWeakCollisionSum_high_le_of_integrable_power
     hf hs₀ hs hγ hβ hab χ hχ hρ
-  refine ⟨B, hB, fun t => ?_⟩
+  refine ⟨B, hB, fun t ↦ ?_⟩
   obtain ⟨φ, φa, hφ, hφrep, hRep, hgrouped⟩ := hb t
   refine ⟨φ, hφ, hφrep, ?_⟩
   have hK := h.hasFiniteMomentumTransfer (by decide) hs
-  have hP₀ : (χ.blockSchwartz 1 : Vel 3 → ℂ) =ᶠ[𝓝 0] fun _ => 0 := by
+  have hP₀ : (χ.blockSchwartz 1 : Vel 3 → ℂ) =ᶠ[𝓝 0] fun _ ↦ 0 := by
     filter_upwards [ball_mem_nhds (0 : Vel 3) (by norm_num : (0 : ℝ) < 1)] with v hv
     rw [Besov.Cutoff.blockSchwartz_apply, χ.block_succ_eq_zero_of_le (j := 0)
       (by simpa using (mem_ball_zero_iff.mp hv).le), Complex.ofReal_zero]
@@ -198,25 +198,25 @@ theorem
   have hrad (A : Vel 3 ≃ₗᵢ[ℝ] Vel 3) (v : Vel 3) : P (A v) = P v := by
     rw [← hR, ← hR, A.norm_map]
   have hre (v : Vel 3) : (P v).im = 0 := by rw [← hR, Complex.ofReal_im]
-  have hpi : Integrable (fun v : Vel 3 => φ ‖v‖) := by
-    refine P.integrable.re.congr (ae_of_all _ fun v => ?_)
+  have hpi : Integrable (fun v : Vel 3 ↦ φ ‖v‖) := by
+    refine P.integrable.re.congr (ae_of_all _ fun v ↦ ?_)
     change (P v).re = φ ‖v‖
     rw [← hR, Complex.ofReal_re]
   have hpm := integrable_radial_schwartz_remainderWeight hK hφ P hR
-  have hφa (j : ℕ) : Integrable (fun v : Vel 3 => φa j ‖v‖) := by
+  have hφa (j : ℕ) : Integrable (fun v : Vel 3 ↦ φa j ‖v‖) := by
     simpa using ((hRep j).2.1).re
   have hex (j : ℕ) : ∃ W : 𝓢(Vel 3, ℂ), (∀ z, (φa j ‖z‖ : ℂ) = W z) ∧
-      𝓕 (fun z : Vel 3 => (φa j ‖z‖ : ℂ)) =
-        separatedKineticSymbol ρ j (𝓕 (fun z : Vel 3 => (φ ‖z‖ : ℂ))) := by
+      𝓕 (fun z : Vel 3 ↦ (φa j ‖z‖ : ℂ)) =
+        separatedKineticSymbol ρ j (𝓕 (fun z : Vel 3 ↦ (φ ‖z‖ : ℂ))) := by
     obtain ⟨ψ, -, W, hW, hInv, hFourier⟩ :=
       exists_real_profile_fourierInv_cutoff_schwartz hρ j P hre hrad
-    have hphys : (fun z : Vel 3 => ((‖z‖ ^ γ : ℝ) : ℂ) * χ.blockSchwartz (t + 1) z) = P := by
+    have hphys : (fun z : Vel 3 ↦ ((‖z‖ ^ γ : ℝ) : ℂ) * χ.blockSchwartz (t + 1) z) = P := by
       funext z
       rw [← hR, hφrep, Besov.Cutoff.blockSchwartz_apply, Complex.ofReal_mul]
     have he (z : Vel 3) : (φa j ‖z‖ : ℂ) = (ψ ‖z‖ : ℂ) := by
       rw [(hRep j).2.2 z, hphys, hInv]
       rfl
-    refine ⟨W, fun z => (he z).trans (hW z), ?_⟩
+    refine ⟨W, fun z ↦ (he z).trans (hW z), ?_⟩
     rw [funext he, funext hR]
     exact funext hFourier
   choose W hW hF using hex
@@ -226,8 +226,8 @@ theorem
   have hma (j : ℕ) := integrable_radial_schwartz_remainderWeight hK
     (hRep j).1.measurable (W j) (hW j)
   have hl := tendsto_groupedWeakCollisionSum χ hEven hK hf hρ φ φa hφ
-    (fun j => (hRep j).1.measurable) hpi hφa hpm hma hF g h f hg hh hreal
-  exact le_of_tendsto hl.enorm (Eventually.of_forall fun N => hgrouped N g h f hg hh hreal)
+    (fun j ↦ (hRep j).1.measurable) hpi hφa hpm hma hF g h f hg hh hreal
+  exact le_of_tendsto hl.enorm (Eventually.of_forall fun N ↦ hgrouped N g h f hg hh hreal)
 
 /-- The high kinetic-block bound (2.14) on the real Schwartz core,
 with the full signed weak form and the physical index shifted by one. -/
@@ -242,7 +242,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_high_kineticPower_l
       (∀ z : Vel 3, φ ‖z‖ = ‖z‖ ^ γ * χ.block (t + 1) z) ∧
       ∀ g h f : 𝓢(Vel 3, ℂ), (∀ v, (g v).im = 0) →
       (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-      ‖signedWeakCollision K φ (fun v => (g v).re) (fun v => (h v).re) f‖ₑ ≤
+      ‖signedWeakCollision K φ (fun v ↦ (g v).re) (fun v ↦ (h v).re) f‖ₑ ≤
         B * (weight (γ + 2 * s) t * eLpNorm g 1 volume) *
           (‖(PDEResLib.BesselPotentialSpace.ofSchwartz h :
             PDEResLib.BesselPotentialSpace (Vel 3) ℂ a 2)‖ₑ *

@@ -104,13 +104,13 @@ variable [MeasurableSpace α] {μ : Measure α}
 /-- Bounded measurable functions are integrable on a finite measure space. -/
 theorem integrable_of_bounded_measurable [IsFiniteMeasure μ] {f : α → ℝ} (hf : Measurable f)
     {B : ℝ} (hB : ∀ x, |f x| ≤ B) : Integrable f μ :=
-  (memLp_top_of_bound hf.aestronglyMeasurable B (Eventually.of_forall fun x => by
+  (memLp_top_of_bound hf.aestronglyMeasurable B (Eventually.of_forall fun x ↦ by
     simpa [Real.norm_eq_abs] using hB x)).integrable le_top
 
 /-- Bounded measurable functions are in every `L^p` on a finite measure space. -/
 theorem memLp_of_bounded_measurable [IsFiniteMeasure μ] {f : α → ℝ} (hf : Measurable f)
     {B : ℝ} (hB : ∀ x, |f x| ≤ B) (p : ℝ≥0∞) : MemLp f p μ :=
-  MemLp.of_bound hf.aestronglyMeasurable B (Eventually.of_forall fun x => by
+  MemLp.of_bound hf.aestronglyMeasurable B (Eventually.of_forall fun x ↦ by
     simpa [Real.norm_eq_abs] using hB x)
 
 /-- **Duality-norm lemma.** If `g` is integrable and `|∫ f g| ≤ C ‖f‖_{L^p}` for every bounded
@@ -134,30 +134,30 @@ theorem eLpNorm_le_of_forall_integral_mul_le [IsFiniteMeasure μ] {p q : ℝ≥0
   have hexp : (q.toReal - 1) * p.toReal = q.toReal := hpq.symm.sub_one_mul_conj
   have ht0 : 0 ≤ q.toReal - 1 := by linarith
   -- truncated integrands `min(|g|, N)^q`
-  have hmeas : ∀ N : ℕ, Measurable fun x => (min |g x| (N : ℝ)) ^ q.toReal := fun N =>
+  have hmeas : ∀ N : ℕ, Measurable fun x ↦ (min |g x| (N : ℝ)) ^ q.toReal := fun N ↦
     ((continuous_abs.measurable.comp hg).min measurable_const).pow_const _
-  have hnn : ∀ (N : ℕ) x, 0 ≤ (min |g x| (N : ℝ)) ^ q.toReal := fun N x =>
+  have hnn : ∀ (N : ℕ) x, 0 ≤ (min |g x| (N : ℝ)) ^ q.toReal := fun N x ↦
     Real.rpow_nonneg (trunc_nonneg g (Nat.cast_nonneg N) x) _
-  have hbdd : ∀ (N : ℕ) x, |(min |g x| (N : ℝ)) ^ q.toReal| ≤ (N : ℝ) ^ q.toReal := fun N x => by
+  have hbdd : ∀ (N : ℕ) x, |(min |g x| (N : ℝ)) ^ q.toReal| ≤ (N : ℝ) ^ q.toReal := fun N x ↦ by
     rw [abs_of_nonneg (hnn N x)]
     exact Real.rpow_le_rpow (trunc_nonneg g (Nat.cast_nonneg N) x) (min_le_right _ _) hqr0.le
-  have hint : ∀ N : ℕ, Integrable (fun x => (min |g x| (N : ℝ)) ^ q.toReal) μ := fun N =>
+  have hint : ∀ N : ℕ, Integrable (fun x ↦ (min |g x| (N : ℝ)) ^ q.toReal) μ := fun N ↦
     integrable_of_bounded_measurable (hmeas N) (hbdd N)
   -- the key estimate `I_N ≤ C^q`
   have hIN : ∀ N : ℕ, ∫ x, (min |g x| (N : ℝ)) ^ q.toReal ∂μ ≤ C ^ q.toReal := by
     intro N
     set I := ∫ x, (min |g x| (N : ℝ)) ^ q.toReal ∂μ with hI
-    have hI0 : 0 ≤ I := integral_nonneg fun x => hnn N x
+    have hI0 : 0 ≤ I := integral_nonneg fun x ↦ hnn N x
     set f := dualTest g (q.toReal - 1) N with hf
     have hfm : Measurable f := measurable_dualTest hg _ _
-    have hfB : ∀ x, |f x| ≤ (N : ℝ) ^ (q.toReal - 1) := fun x =>
+    have hfB : ∀ x, |f x| ≤ (N : ℝ) ^ (q.toReal - 1) := fun x ↦
       abs_dualTest_le g ht0 (Nat.cast_nonneg N) x
-    have hfg : Integrable (fun x => f x * g x) μ :=
-      hgi.bdd_mul hfm.aestronglyMeasurable (Eventually.of_forall fun x => by
+    have hfg : Integrable (fun x ↦ f x * g x) μ :=
+      hgi.bdd_mul hfm.aestronglyMeasurable (Eventually.of_forall fun x ↦ by
         simpa [Real.norm_eq_abs] using hfB x)
     -- `I ≤ ∫ f g`
     have h1 : I ≤ ∫ x, f x * g x ∂μ := by
-      refine integral_mono (hint N) hfg fun x => ?_
+      refine integral_mono (hint N) hfg fun x ↦ ?_
       simp only [hf, dualTest_mul]
       exact trunc_rpow_le g hq1.le (Nat.cast_nonneg N) x
     -- `∫ f g ≤ C ‖f‖_p`
@@ -168,11 +168,11 @@ theorem eLpNorm_le_of_forall_integral_mul_le [IsFiniteMeasure μ] {p q : ℝ≥0
       have hfp : MemLp f p μ := memLp_of_bounded_measurable hfm hfB p
       rw [hfp.eLpNorm_eq_integral_rpow_norm hp0 hpt, ENNReal.toReal_ofReal (by positivity),
         one_div]
-      refine Real.rpow_le_rpow (integral_nonneg fun x => by positivity) ?_
+      refine Real.rpow_le_rpow (integral_nonneg fun x ↦ by positivity) ?_
         (inv_nonneg.mpr hpr0.le)
-      refine integral_mono ?_ (hint N) fun x => ?_
+      refine integral_mono ?_ (hint N) fun x ↦ ?_
       · refine integrable_of_bounded_measurable (hfm.norm.pow_const _)
-          (B := ((N : ℝ) ^ (q.toReal - 1)) ^ p.toReal) fun x => ?_
+          (B := ((N : ℝ) ^ (q.toReal - 1)) ^ p.toReal) fun x ↦ ?_
         rw [abs_of_nonneg (by positivity), Real.norm_eq_abs]
         exact Real.rpow_le_rpow (abs_nonneg _) (hfB x) hpr0.le
       · simp only [Real.norm_eq_abs]
@@ -199,7 +199,7 @@ theorem eLpNorm_le_of_forall_integral_mul_le [IsFiniteMeasure μ] {p q : ℝ≥0
         _ ≤ C ^ q.toReal := Real.rpow_le_rpow (Real.rpow_nonneg hI0 _) h5 hqr0.le
   -- monotone convergence: `∫ |g|^q = sup_N I_N ≤ C^q`
   have hlim : ∫⁻ x, ‖g x‖ₑ ^ q.toReal ∂μ ≤ ENNReal.ofReal (C ^ q.toReal) := by
-    have hmono : Monotone fun N : ℕ => fun x => ENNReal.ofReal ((min |g x| (N : ℝ)) ^ q.toReal) := by
+    have hmono : Monotone fun N : ℕ ↦ fun x ↦ ENNReal.ofReal ((min |g x| (N : ℝ)) ^ q.toReal) := by
       intro N M hNM x
       exact ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (trunc_nonneg g (Nat.cast_nonneg N) x)
         (min_le_min le_rfl (Nat.cast_le.mpr hNM)) hqr0.le)
@@ -209,7 +209,7 @@ theorem eLpNorm_le_of_forall_integral_mul_le [IsFiniteMeasure μ] {p q : ℝ≥0
       obtain ⟨N₀, hN₀⟩ := exists_nat_ge |g x|
       rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hqr0.le]
       apply le_antisymm
-      · refine iSup_le fun N => ?_
+      · refine iSup_le fun N ↦ ?_
         exact ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (trunc_nonneg g (Nat.cast_nonneg N) x)
           (min_le_left _ _) hqr0.le)
       · refine le_trans (le_of_eq ?_) (le_iSup _ N₀)
@@ -218,11 +218,11 @@ theorem eLpNorm_le_of_forall_integral_mul_le [IsFiniteMeasure μ] {p q : ℝ≥0
         = ∫⁻ x, ⨆ N : ℕ, ENNReal.ofReal ((min |g x| (N : ℝ)) ^ q.toReal) ∂μ := by
           congr 1; ext x; rw [hsup x]
       _ = ⨆ N : ℕ, ∫⁻ x, ENNReal.ofReal ((min |g x| (N : ℝ)) ^ q.toReal) ∂μ :=
-          lintegral_iSup (fun N => ENNReal.measurable_ofReal.comp (hmeas N)) hmono
+          lintegral_iSup (fun N ↦ ENNReal.measurable_ofReal.comp (hmeas N)) hmono
       _ ≤ ENNReal.ofReal (C ^ q.toReal) := by
-          refine iSup_le fun N => ?_
+          refine iSup_le fun N ↦ ?_
           rw [← ofReal_integral_eq_lintegral_ofReal (hint N)
-            (Eventually.of_forall fun x => hnn N x)]
+            (Eventually.of_forall fun x ↦ hnn N x)]
           exact ENNReal.ofReal_le_ofReal (hIN N)
   rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hq0 hqt (by fun_prop)]
   calc (∫⁻ x, ‖g x‖ₑ ^ q.toReal ∂μ) ^ (1 / q.toReal)
@@ -246,7 +246,7 @@ def indLp (μ : Measure α) [IsFiniteMeasure μ] (p : ℝ≥0∞) [Fact (1 ≤ p
   indicatorConstLp p hs (measure_ne_top μ s) (1 : ℝ)
 
 theorem indLp_coeFn {s : Set α} (hs : MeasurableSet s) :
-    ⇑(indLp μ p hs) =ᵐ[μ] s.indicator fun _ => (1 : ℝ) :=
+    ⇑(indLp μ p hs) =ᵐ[μ] s.indicator fun _ ↦ (1 : ℝ) :=
   indicatorConstLp_coeFn
 
 theorem indLp_congr {s t : Set α} (h : s = t) (hs : MeasurableSet s) (ht : MeasurableSet t) :
@@ -269,7 +269,7 @@ theorem indLp_of_measure_eq_zero {s : Set α} (hs : MeasurableSet s) (h0 : μ s 
     indLp μ p hs = 0 := by
   apply Lp.ext
   refine (indLp_coeFn hs).trans ?_
-  have : (s.indicator fun _ => (1 : ℝ)) =ᵐ[μ] (0 : α → ℝ) := by
+  have : (s.indicator fun _ ↦ (1 : ℝ)) =ᵐ[μ] (0 : α → ℝ) := by
     have hs0 : ∀ᵐ x ∂μ, x ∉ s := by
       rw [ae_iff]; simpa using h0
     filter_upwards [hs0] with x hx
@@ -279,7 +279,7 @@ theorem indLp_of_measure_eq_zero {s : Set α} (hs : MeasurableSet s) (h0 : μ s 
 /-- The indicator of a finite disjoint union is the sum of the indicators (in `L^p`). -/
 theorem indLp_biUnion (f : ℕ → Set α) (hf : ∀ i, MeasurableSet (f i))
     (hd : Pairwise (Function.onFun Disjoint f)) (t : Finset ℕ) :
-    indLp μ p (Finset.measurableSet_biUnion t fun i _ => hf i) = ∑ i ∈ t, indLp μ p (hf i) := by
+    indLp μ p (Finset.measurableSet_biUnion t fun i _ ↦ hf i) = ∑ i ∈ t, indLp μ p (hf i) := by
   classical
   induction t using Finset.induction_on with
   | empty =>
@@ -288,9 +288,9 @@ theorem indLp_biUnion (f : ℕ → Set α) (hf : ∀ i, MeasurableSet (f i))
   | insert a t hat ih =>
     rw [Finset.sum_insert hat, ← ih]
     have hdisj : Disjoint (f a) (⋃ i ∈ t, f i) := by
-      refine Set.disjoint_iUnion₂_right.mpr fun i hi => hd ?_
+      refine Set.disjoint_iUnion₂_right.mpr fun i hi ↦ hd ?_
       rintro rfl; exact hat hi
-    rw [← indLp_union (hf a) (Finset.measurableSet_biUnion t fun i _ => hf i) hdisj]
+    rw [← indLp_union (hf a) (Finset.measurableSet_biUnion t fun i _ ↦ hf i) hdisj]
     apply indLp_congr
     simp
 
@@ -308,56 +308,56 @@ theorem functionalSetFun_apply {s : Set α} (hs : MeasurableSet s) :
 /-- The tails `⋃_{i ≥ n} f i` of a disjoint sequence have measure tending to `0`. -/
 theorem tendsto_measure_tail (f : ℕ → Set α) (hf : ∀ i, MeasurableSet (f i))
     (hd : Pairwise (Function.onFun Disjoint f)) :
-    Tendsto (fun n => μ (⋃ i, ⋃ (_ : n ≤ i), f i)) atTop (𝓝 0) := by
-  have hanti : Antitone fun n => ⋃ i, ⋃ (_ : n ≤ i), f i := by
+    Tendsto (fun n ↦ μ (⋃ i, ⋃ (_ : n ≤ i), f i)) atTop (𝓝 0) := by
+  have hanti : Antitone fun n ↦ ⋃ i, ⋃ (_ : n ≤ i), f i := by
     intro n m hnm
-    exact Set.iUnion₂_subset fun i hi => Set.subset_iUnion₂ (s := fun i _ => f i) i (hnm.trans hi)
-  have hmeas : ∀ n, MeasurableSet (⋃ i, ⋃ (_ : n ≤ i), f i) := fun n =>
-    MeasurableSet.iUnion fun i => MeasurableSet.iUnion fun _ => hf i
+    exact Set.iUnion₂_subset fun i hi ↦ Set.subset_iUnion₂ (s := fun i _ ↦ f i) i (hnm.trans hi)
+  have hmeas : ∀ n, MeasurableSet (⋃ i, ⋃ (_ : n ≤ i), f i) := fun n ↦
+    MeasurableSet.iUnion fun i ↦ MeasurableSet.iUnion fun _ ↦ hf i
   have hinter : (⋂ n, ⋃ i, ⋃ (_ : n ≤ i), f i) = ∅ := by
     rw [Set.iInter_eq_empty_iff]
     intro x
     by_cases hx : ∃ i, x ∈ f i
     · obtain ⟨i, hi⟩ := hx
-      refine ⟨i + 1, fun hmem => ?_⟩
+      refine ⟨i + 1, fun hmem ↦ ?_⟩
       obtain ⟨j, hj, hxj⟩ := Set.mem_iUnion₂.mp hmem
       have hij : i ≠ j := by omega
       exact Set.disjoint_left.mp (hd hij) hi hxj
     · push Not at hx
-      exact ⟨0, fun hmem => by
+      exact ⟨0, fun hmem ↦ by
         obtain ⟨j, _, hxj⟩ := Set.mem_iUnion₂.mp hmem; exact hx j hxj⟩
-  have := tendsto_measure_iInter_atTop (μ := μ) (fun n => (hmeas n).nullMeasurableSet) hanti
+  have := tendsto_measure_iInter_atTop (μ := μ) (fun n ↦ (hmeas n).nullMeasurableSet) hanti
     ⟨0, measure_ne_top μ _⟩
   rwa [hinter, measure_empty] at this
 
 /-- Countable additivity of `s ↦ Λ(1_s)`. -/
 theorem functionalSetFun_hasSum (hpt : p ≠ ⊤) (f : ℕ → Set α) (hf : ∀ i, MeasurableSet (f i))
     (hd : Pairwise (Function.onFun Disjoint f)) :
-    HasSum (fun i => functionalSetFun Λ (f i)) (functionalSetFun Λ (⋃ i, f i)) := by
+    HasSum (fun i ↦ functionalSetFun Λ (f i)) (functionalSetFun Λ (⋃ i, f i)) := by
   classical
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ p)).ne'
   have hA : MeasurableSet (⋃ i, f i) := MeasurableSet.iUnion hf
   -- partial sums are `Λ` of the indicator of the finite union
   have hsum : ∀ t : Finset ℕ, ∑ i ∈ t, functionalSetFun Λ (f i)
-      = Λ (indLp μ p (Finset.measurableSet_biUnion t fun i _ => hf i)) := by
+      = Λ (indLp μ p (Finset.measurableSet_biUnion t fun i _ ↦ hf i)) := by
     intro t
     rw [indLp_biUnion f hf hd t, map_sum]
-    exact Finset.sum_congr rfl fun i _ => functionalSetFun_apply Λ (hf i)
+    exact Finset.sum_congr rfl fun i _ ↦ functionalSetFun_apply Λ (hf i)
   rw [functionalSetFun_apply Λ hA]
-  show Tendsto (fun t : Finset ℕ => ∑ i ∈ t, functionalSetFun Λ (f i)) atTop _
+  show Tendsto (fun t : Finset ℕ ↦ ∑ i ∈ t, functionalSetFun Λ (f i)) atTop _
   simp_rw [hsum]
   rw [Metric.tendsto_atTop]
   intro ε hε
   -- choose `n` with `‖Λ‖ μ(⋃_{i ≥ n} f i)^{1/p} < ε`
   have htail := tendsto_measure_tail (μ := μ) f hf hd
-  have htail' : Tendsto (fun n => ‖Λ‖ * (μ.real (⋃ i, ⋃ (_ : n ≤ i), f i)) ^ (1 / p.toReal))
+  have htail' : Tendsto (fun n ↦ ‖Λ‖ * (μ.real (⋃ i, ⋃ (_ : n ≤ i), f i)) ^ (1 / p.toReal))
       atTop (𝓝 0) := by
-    have h1 : Tendsto (fun n => μ.real (⋃ i, ⋃ (_ : n ≤ i), f i)) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun n ↦ μ.real (⋃ i, ⋃ (_ : n ≤ i), f i)) atTop (𝓝 0) := by
       have := (ENNReal.tendsto_toReal (ENNReal.zero_ne_top)).comp htail
       exact this
-    have h2 : Tendsto (fun n => (μ.real (⋃ i, ⋃ (_ : n ≤ i), f i)) ^ (1 / p.toReal)) atTop
+    have h2 : Tendsto (fun n ↦ (μ.real (⋃ i, ⋃ (_ : n ≤ i), f i)) ^ (1 / p.toReal)) atTop
         (𝓝 0) := by
-      have hc : ContinuousAt (fun x : ℝ => x ^ (1 / p.toReal)) 0 :=
+      have hc : ContinuousAt (fun x : ℝ ↦ x ^ (1 / p.toReal)) 0 :=
         (Real.continuous_rpow_const (by positivity)).continuousAt
       have := hc.tendsto.comp h1
       rwa [Real.zero_rpow (by
@@ -365,7 +365,7 @@ theorem functionalSetFun_hasSum (hpt : p ≠ ⊤) (f : ℕ → Set α) (hf : ∀
         positivity)] at this
     simpa using h2.const_mul ‖Λ‖
   obtain ⟨n, hn⟩ := (Metric.tendsto_atTop.mp htail') ε hε
-  refine ⟨Finset.range n, fun t ht => ?_⟩
+  refine ⟨Finset.range n, fun t ht ↦ ?_⟩
   have hsub : (⋃ i, f i) \ (⋃ i ∈ t, f i) ⊆ ⋃ i, ⋃ (_ : n ≤ i), f i := by
     rintro x ⟨hx, hxt⟩
     obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hx
@@ -373,11 +373,11 @@ theorem functionalSetFun_hasSum (hpt : p ≠ ⊤) (f : ℕ → Set α) (hf : ∀
     by_contra hlt
     push Not at hlt
     exact hxt (Set.mem_iUnion₂.mpr ⟨i, ht (Finset.mem_range.mpr hlt), hi⟩)
-  have hAt : (⋃ i ∈ t, f i) ⊆ ⋃ i, f i := Set.iUnion₂_subset fun i _ => Set.subset_iUnion f i
+  have hAt : (⋃ i ∈ t, f i) ⊆ ⋃ i, f i := Set.iUnion₂_subset fun i _ ↦ Set.subset_iUnion f i
   have hmeas_diff : MeasurableSet ((⋃ i, f i) \ (⋃ i ∈ t, f i)) :=
-    hA.diff (Finset.measurableSet_biUnion t fun i _ => hf i)
+    hA.diff (Finset.measurableSet_biUnion t fun i _ ↦ hf i)
   -- `1_A = 1_{A_t} + 1_{A \ A_t}`
-  have hsplit : indLp μ p hA = indLp μ p (Finset.measurableSet_biUnion t fun i _ => hf i)
+  have hsplit : indLp μ p hA = indLp μ p (Finset.measurableSet_biUnion t fun i _ ↦ hf i)
       + indLp μ p hmeas_diff := by
     rw [← indLp_union _ _ Set.disjoint_sdiff_right]
     apply indLp_congr
@@ -421,8 +421,8 @@ include hpt Λ
 def functionalMeasure : SignedMeasure α where
   measureOf' := functionalSetFun Λ
   empty' := by rw [functionalSetFun_apply Λ MeasurableSet.empty, indLp_empty, map_zero]
-  not_measurable' := fun _ hi => by unfold functionalSetFun; rw [dif_neg hi]
-  m_iUnion' := fun _ hf hd => functionalSetFun_hasSum Λ hpt _ hf hd
+  not_measurable' := fun _ hi ↦ by unfold functionalSetFun; rw [dif_neg hi]
+  m_iUnion' := fun _ hf hd ↦ functionalSetFun_hasSum Λ hpt _ hf hd
 
 theorem functionalMeasure_apply {s : Set α} (hs : MeasurableSet s) :
     functionalMeasure hpt Λ s = Λ (indLp μ p hs) :=
@@ -460,7 +460,7 @@ theorem apply_eq_integral_simpleFunc (s : Lp.simpleFunc ℝ p μ) :
     Λ (s : Lp ℝ p μ) = ∫ x, (s : Lp ℝ p μ) x * repFun hpt Λ x ∂μ := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ p)).ne'
   refine Lp.simpleFunc.induction hpt
-    (P := fun s : Lp.simpleFunc ℝ p μ =>
+    (P := fun s : Lp.simpleFunc ℝ p μ ↦
       Λ (s : Lp ℝ p μ) = ∫ x, (s : Lp ℝ p μ) x * repFun hpt Λ x ∂μ) ?_ ?_ s
   · intro c t ht hμt
     rw [Lp.simpleFunc.coe_indicatorConst]
@@ -471,8 +471,8 @@ theorem apply_eq_integral_simpleFunc (s : Lp.simpleFunc ℝ p μ) :
       filter_upwards [indLp_coeFn (μ := μ) (p := p) ht] with x hx
       rw [Pi.smul_apply, hx, smul_eq_mul]
       by_cases hxt : x ∈ t <;> simp [hxt]
-    have hae : (fun x => (c • indLp μ p ht : Lp ℝ p μ) x * repFun hpt Λ x)
-        =ᵐ[μ] fun x => t.indicator (fun x => c * repFun hpt Λ x) x := by
+    have hae : (fun x ↦ (c • indLp μ p ht : Lp ℝ p μ) x * repFun hpt Λ x)
+        =ᵐ[μ] fun x ↦ t.indicator (fun x ↦ c * repFun hpt Λ x) x := by
       filter_upwards [Lp.coeFn_smul c (indLp μ p ht), indLp_coeFn (μ := μ) (p := p) ht]
         with x h1 h2
       rw [h1, Pi.smul_apply, h2, smul_eq_mul]
@@ -484,11 +484,11 @@ theorem apply_eq_integral_simpleFunc (s : Lp.simpleFunc ℝ p μ) :
     have hgb := SimpleFunc.exists_forall_norm_le g
     obtain ⟨Cf, hCf⟩ := hfb
     obtain ⟨Cg, hCg⟩ := hgb
-    have hfi : Integrable (fun x => (SimpleFunc.toLp f hf : Lp ℝ p μ) x * repFun hpt Λ x) μ := by
+    have hfi : Integrable (fun x ↦ (SimpleFunc.toLp f hf : Lp ℝ p μ) x * repFun hpt Λ x) μ := by
       refine (integrable_repFun hpt Λ).bdd_mul (Lp.aestronglyMeasurable _) (c := Cf) ?_
       filter_upwards [Lp.simpleFunc.toLp_eq_toLp f hf ▸ MemLp.coeFn_toLp hf] with x hx
       rw [hx]; exact hCf x
-    have hgi : Integrable (fun x => (SimpleFunc.toLp g hg : Lp ℝ p μ) x * repFun hpt Λ x) μ := by
+    have hgi : Integrable (fun x ↦ (SimpleFunc.toLp g hg : Lp ℝ p μ) x * repFun hpt Λ x) μ := by
       refine (integrable_repFun hpt Λ).bdd_mul (Lp.aestronglyMeasurable _) (c := Cg) ?_
       filter_upwards [Lp.simpleFunc.toLp_eq_toLp g hg ▸ MemLp.coeFn_toLp hg] with x hx
       rw [hx]; exact hCg x
@@ -506,34 +506,34 @@ theorem apply_eq_integral_of_bounded {f : α → ℝ} (hf : Measurable f) {B : �
   have hpr : 0 < p.toReal := ENNReal.toReal_pos hp0 hpt
   set hfp : MemLp f p μ := memLp_of_bounded_measurable hf hB p
   set sf : ℕ → SimpleFunc α ℝ := hf.stronglyMeasurable.approxBounded B with hsf
-  have hbound : ∀ n x, ‖sf n x‖ ≤ B := fun n x =>
+  have hbound : ∀ n x, ‖sf n x‖ ≤ B := fun n x ↦
     hf.stronglyMeasurable.norm_approxBounded_le hB0 n x
-  have htend : ∀ x, Tendsto (fun n => sf n x) atTop (𝓝 (f x)) := fun x =>
+  have htend : ∀ x, Tendsto (fun n ↦ sf n x) atTop (𝓝 (f x)) := fun x ↦
     hf.stronglyMeasurable.tendsto_approxBounded_of_norm_le (by simpa [Real.norm_eq_abs] using hB x)
-  have hmem : ∀ n, MemLp (sf n) p μ := fun n =>
+  have hmem : ∀ n, MemLp (sf n) p μ := fun n ↦
     memLp_of_bounded_measurable (sf n).measurable (B := B)
-      (fun x => by simpa [Real.norm_eq_abs] using hbound n x) p
+      (fun x ↦ by simpa [Real.norm_eq_abs] using hbound n x) p
   -- `Λ (sf n) → Λ f`
-  have h1 : Tendsto (fun n => Λ ((hmem n).toLp (sf n))) atTop (𝓝 (Λ (hfp.toLp f))) := by
+  have h1 : Tendsto (fun n ↦ Λ ((hmem n).toLp (sf n))) atTop (𝓝 (Λ (hfp.toLp f))) := by
     refine (Λ.continuous.tendsto _).comp ?_
-    rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm'' (fun n => ⇑(sf n)) hmem f hfp]
+    rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm'' (fun n ↦ ⇑(sf n)) hmem f hfp]
     -- dominated convergence for the `L^p` norms
-    have hlint : Tendsto (fun n => ∫⁻ x, ‖sf n x - f x‖ₑ ^ p.toReal ∂μ) atTop (𝓝 0) := by
+    have hlint : Tendsto (fun n ↦ ∫⁻ x, ‖sf n x - f x‖ₑ ^ p.toReal ∂μ) atTop (𝓝 0) := by
       have h0 : (∫⁻ x, (0 : ℝ≥0∞) ∂μ) = 0 := lintegral_zero
       rw [← h0]
-      refine tendsto_lintegral_of_dominated_convergence (fun _ => (ENNReal.ofReal (2 * B)) ^ p.toReal)
-        (fun n => ((sf n).measurable.sub hf).enorm.pow_const _) (fun n => Eventually.of_forall fun x => ?_)
+      refine tendsto_lintegral_of_dominated_convergence (fun _ ↦ (ENNReal.ofReal (2 * B)) ^ p.toReal)
+        (fun n ↦ ((sf n).measurable.sub hf).enorm.pow_const _) (fun n ↦ Eventually.of_forall fun x ↦ ?_)
         (by rw [lintegral_const]; exact ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hpr.le
-          ENNReal.ofReal_ne_top) (measure_ne_top μ _)) (Eventually.of_forall fun x => ?_)
+          ENNReal.ofReal_ne_top) (measure_ne_top μ _)) (Eventually.of_forall fun x ↦ ?_)
       · refine ENNReal.rpow_le_rpow ?_ hpr.le
         rw [Real.enorm_eq_ofReal_abs]
         apply ENNReal.ofReal_le_ofReal
         calc |sf n x - f x| ≤ |sf n x| + |f x| := abs_sub _ _
           _ ≤ B + B := add_le_add (by simpa [Real.norm_eq_abs] using hbound n x) (hB x)
           _ = 2 * B := by ring
-      · have : Tendsto (fun n => sf n x - f x) atTop (𝓝 0) := by
+      · have : Tendsto (fun n ↦ sf n x - f x) atTop (𝓝 0) := by
           simpa using (htend x).sub_const (f x)
-        have h2 : Tendsto (fun n => ‖sf n x - f x‖ₑ) atTop (𝓝 0) := by
+        have h2 : Tendsto (fun n ↦ ‖sf n x - f x‖ₑ) atTop (𝓝 0) := by
           have h := (continuous_enorm.tendsto (0 : ℝ)).comp this
           simp only [Function.comp_def, enorm_zero] at h
           exact h
@@ -542,20 +542,20 @@ theorem apply_eq_integral_of_bounded {f : α → ℝ} (hf : Measurable f) {B : �
         exact h3
     have h3 := ((ENNReal.continuous_rpow_const (y := 1 / p.toReal)).tendsto 0).comp hlint
     simp only [Function.comp_def, ENNReal.zero_rpow_of_pos (by positivity : 0 < 1 / p.toReal)] at h3
-    refine h3.congr fun n => ?_
+    refine h3.congr fun n ↦ ?_
     rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt
       ((sf n).measurable.sub hf).aestronglyMeasurable]
     rfl
   -- `∫ sf n · g → ∫ f · g`
-  have h2 : Tendsto (fun n => ∫ x, sf n x * repFun hpt Λ x ∂μ) atTop
+  have h2 : Tendsto (fun n ↦ ∫ x, sf n x * repFun hpt Λ x ∂μ) atTop
       (𝓝 (∫ x, f x * repFun hpt Λ x ∂μ)) := by
-    refine tendsto_integral_of_dominated_convergence (fun x => B * |repFun hpt Λ x|)
-      (fun n => ((sf n).measurable.mul (measurable_repFun hpt Λ)).aestronglyMeasurable)
-      ((integrable_repFun hpt Λ).norm.const_mul B) (fun n => Eventually.of_forall fun x => ?_)
-      (Eventually.of_forall fun x => (htend x).mul_const _)
+    refine tendsto_integral_of_dominated_convergence (fun x ↦ B * |repFun hpt Λ x|)
+      (fun n ↦ ((sf n).measurable.mul (measurable_repFun hpt Λ)).aestronglyMeasurable)
+      ((integrable_repFun hpt Λ).norm.const_mul B) (fun n ↦ Eventually.of_forall fun x ↦ ?_)
+      (Eventually.of_forall fun x ↦ (htend x).mul_const _)
     rw [Real.norm_eq_abs, abs_mul]
     exact mul_le_mul_of_nonneg_right (by simpa [Real.norm_eq_abs] using hbound n x) (abs_nonneg _)
-  have h3 : ∀ n, Λ ((hmem n).toLp (sf n)) = ∫ x, sf n x * repFun hpt Λ x ∂μ := fun n => by
+  have h3 : ∀ n, Λ ((hmem n).toLp (sf n)) = ∫ x, sf n x * repFun hpt Λ x ∂μ := fun n ↦ by
     have := apply_eq_integral_simpleFunc hpt Λ (SimpleFunc.toLp (sf n) (hmem n))
     rw [Lp.simpleFunc.toLp_eq_toLp] at this
     rw [this]
@@ -576,7 +576,7 @@ theorem memLp_repFun {q : ℝ≥0∞} [ENNReal.HolderConjugate p q] (hp1 : 1 < p
       (zero_lt_one.trans_le (ENNReal.HolderConjugate.one_le q p)).ne').2
         (lt_of_le_of_lt hbound ENNReal.ofReal_lt_top), hbound⟩
   rintro f hf ⟨B, hB⟩
-  have hB' : ∀ x, |f x| ≤ max B 0 := fun x => (hB x).trans (le_max_left _ _)
+  have hB' : ∀ x, |f x| ≤ max B 0 := fun x ↦ (hB x).trans (le_max_left _ _)
   rw [← apply_eq_integral_of_bounded hpt Λ hf (le_max_right _ _) hB']
   calc |Λ ((memLp_of_bounded_measurable hf hB' p).toLp f)|
       = ‖Λ ((memLp_of_bounded_measurable hf hB' p).toLp f)‖ := (Real.norm_eq_abs _).symm
@@ -603,7 +603,7 @@ theorem apply_eq_integral {q : ℝ≥0∞} [ENNReal.HolderConjugate p q] (hp1 : 
   rw [← pairingCLM_apply]
   have hΛ : (⇑Λ : Lp ℝ p μ → ℝ) = ⇑(pairingCLM (rep (q := q) hpt Λ hp1)) := by
     refine (Lp.simpleFunc.denseRange (E := ℝ) (μ := μ) hpt).equalizer Λ.continuous
-      (pairingCLM _).continuous (funext fun s => ?_)
+      (pairingCLM _).continuous (funext fun s ↦ ?_)
     simp only [Function.comp_apply]
     rw [pairingCLM_apply, apply_eq_integral_simpleFunc hpt Λ s]
     apply integral_congr_ae

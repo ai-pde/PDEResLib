@@ -60,25 +60,25 @@ containing the segment `[x, y]`, then `‖ψ y - ψ x‖ ≤ ∫₀¹ ‖Dψ (x 
 theorem enorm_sub_le_lintegral_fderiv_segment {ψ : E → F} {U : Set E} (hU : IsOpen U)
     (hψ : ContDiffOn ℝ 1 ψ U) {x y : E} (hseg : ∀ t ∈ Icc (0 : ℝ) 1, x + t • (y - x) ∈ U) :
     ‖ψ y - ψ x‖ₑ ≤ ∫⁻ t in Ioc (0 : ℝ) 1, ‖fderiv ℝ ψ (x + t • (y - x))‖ₑ * ‖y - x‖ₑ := by
-  have hd : ∀ t ∈ uIcc (0 : ℝ) 1, HasDerivAt (fun t : ℝ => ψ (x + t • (y - x)))
+  have hd : ∀ t ∈ uIcc (0 : ℝ) 1, HasDerivAt (fun t : ℝ ↦ ψ (x + t • (y - x)))
       (fderiv ℝ ψ (x + t • (y - x)) (y - x)) t := by
     intro t ht
     rw [uIcc_of_le zero_le_one] at ht
     have h1 : DifferentiableAt ℝ ψ (x + t • (y - x)) :=
       (hψ.differentiableOn one_ne_zero).differentiableAt (hU.mem_nhds (hseg t ht))
-    have h2 : HasDerivAt (fun u : ℝ => x + u • (y - x)) (y - x) t := by
+    have h2 : HasDerivAt (fun u : ℝ ↦ x + u • (y - x)) (y - x) t := by
       simpa using ((hasDerivAt_id t).smul_const (y - x)).const_add x
     exact h1.hasFDerivAt.comp_hasDerivAt t h2
-  have hc : ContinuousOn (fun t : ℝ => fderiv ℝ ψ (x + t • (y - x)) (y - x)) (uIcc 0 1) := by
+  have hc : ContinuousOn (fun t : ℝ ↦ fderiv ℝ ψ (x + t • (y - x)) (y - x)) (uIcc 0 1) := by
     rw [uIcc_of_le zero_le_one]
     exact ((hψ.continuousOn_fderiv_of_isOpen hU le_rfl).comp
       (continuous_const.add (continuous_id.smul continuous_const)).continuousOn
-      fun t ht => hseg t ht).clm_apply continuousOn_const
+      fun t ht ↦ hseg t ht).clm_apply continuousOn_const
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc.intervalIntegrable
   simp only [one_smul, zero_smul, add_zero, add_sub_cancel] at hftc
   rw [← hftc, intervalIntegral.integral_of_le zero_le_one]
   exact (enorm_integral_le_lintegral_enorm _).trans
-    (lintegral_mono fun t => ContinuousLinearMap.le_opENorm _ _)
+    (lintegral_mono fun t ↦ ContinuousLinearMap.le_opENorm _ _)
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
 
@@ -91,13 +91,13 @@ theorem setLIntegral_enorm_sub_le_lintegral_segment {ψ : E → F} {U : Set E} (
     (hstar : ∀ y ∈ S, ∀ t ∈ Icc (0 : ℝ) 1, x + t • (y - x) ∈ S) [SFinite μ] :
     ∫⁻ y in S, ‖ψ y - ψ x‖ₑ ∂μ ≤
       ∫⁻ t in Ioc (0 : ℝ) 1, ∫⁻ y in S, ‖fderiv ℝ ψ (x + t • (y - x))‖ₑ * ‖y - x‖ₑ ∂μ := by
-  have hmeas : Measurable (Function.uncurry fun (y : E) (t : ℝ) =>
+  have hmeas : Measurable (Function.uncurry fun (y : E) (t : ℝ) ↦
       ‖fderiv ℝ ψ (x + t • (y - x))‖ₑ * ‖y - x‖ₑ) :=
     ((measurable_fderiv ℝ ψ).comp (by fun_prop)).enorm.mul (by fun_prop)
   calc ∫⁻ y in S, ‖ψ y - ψ x‖ₑ ∂μ
       ≤ ∫⁻ y in S, (∫⁻ t in Ioc (0 : ℝ) 1, ‖fderiv ℝ ψ (x + t • (y - x))‖ₑ * ‖y - x‖ₑ) ∂μ :=
-        setLIntegral_mono' hS fun y hy =>
-          enorm_sub_le_lintegral_fderiv_segment hU hψ fun t ht => hSU (hstar y hy t ht)
+        setLIntegral_mono' hS fun y hy ↦
+          enorm_sub_le_lintegral_fderiv_segment hU hψ fun t ht ↦ hSU (hstar y hy t ht)
     _ = _ := lintegral_lintegral_swap hmeas.aemeasurable
 
 /-- The homothety `y ↦ x + t (y - x)` maps `S` onto `S_t = {z | x + t⁻¹ (z - x) ∈ S}`, and
@@ -105,16 +105,16 @@ theorem setLIntegral_enorm_sub_le_lintegral_segment {ψ : E → F} {U : Set E} (
 theorem setLIntegral_comp_homothety [μ.IsAddHaarMeasure] {S : Set E} (hS : MeasurableSet S)
     (x : E) {t : ℝ} (ht : 0 < t) (G : E → ℝ≥0∞) :
     ∫⁻ y in S, G (x + t • (y - x)) ∂μ = ENNReal.ofReal (t ^ finrank ℝ E)⁻¹ *
-      ∫⁻ z in (fun z => x + t⁻¹ • (z - x)) ⁻¹' S, G z ∂μ := by
-  have hA : MeasurableSet ((fun z : E => x + t⁻¹ • (z - x)) ⁻¹' S) :=
+      ∫⁻ z in (fun z ↦ x + t⁻¹ • (z - x)) ⁻¹' S, G z ∂μ := by
+  have hA : MeasurableSet ((fun z : E ↦ x + t⁻¹ • (z - x)) ⁻¹' S) :=
     hS.preimage (by fun_prop)
   rw [← lintegral_indicator hS, ← lintegral_indicator hA]
-  have key : ∀ y, S.indicator (fun y => G (x + t • (y - x))) y =
-      ((fun z : E => x + t⁻¹ • (z - x)) ⁻¹' S).indicator G (x + t • (y - x)) := by
+  have key : ∀ y, S.indicator (fun y ↦ G (x + t • (y - x))) y =
+      ((fun z : E ↦ x + t⁻¹ • (z - x)) ⁻¹' S).indicator G (x + t • (y - x)) := by
     intro y
     have : x + t⁻¹ • (x + t • (y - x) - x) = y := by
       rw [add_sub_cancel_left, smul_smul, inv_mul_cancel₀ ht.ne', one_smul, add_sub_cancel]
-    have hmem : (x + t • (y - x) ∈ (fun z : E => x + t⁻¹ • (z - x)) ⁻¹' S) ↔ y ∈ S := by
+    have hmem : (x + t • (y - x) ∈ (fun z : E ↦ x + t⁻¹ • (z - x)) ⁻¹' S) ↔ y ∈ S := by
       rw [mem_preimage, this]
     by_cases hy : y ∈ S
     · rw [indicator_of_mem hy, indicator_of_mem (hmem.2 hy)]
@@ -126,7 +126,7 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The image `S_t = x + t (S - x)` of a set `S` star-shaped with respect to `x` lies in `S`. -/
 theorem preimage_homothety_subset {S : Set E} {x : E}
     (hstar : ∀ y ∈ S, ∀ t ∈ Icc (0 : ℝ) 1, x + t • (y - x) ∈ S) {t : ℝ} (ht0 : 0 < t)
-    (ht1 : t ≤ 1) : (fun z => x + t⁻¹ • (z - x)) ⁻¹' S ⊆ S := by
+    (ht1 : t ≤ 1) : (fun z ↦ x + t⁻¹ • (z - x)) ⁻¹' S ⊆ S := by
   intro z hz
   have := hstar _ hz t ⟨ht0.le, ht1⟩
   rwa [add_sub_cancel_left, smul_smul, mul_inv_cancel₀ ht0.ne', one_smul, add_sub_cancel] at this
@@ -134,7 +134,7 @@ theorem preimage_homothety_subset {S : Set E} {x : E}
 /-- The measure of `S_t = x + t (S - x)` is `tⁿ μ(S)`. -/
 theorem measure_preimage_homothety_inv [μ.IsAddHaarMeasure] {S : Set E} (hS : MeasurableSet S)
     (x : E) {t : ℝ} (ht : 0 < t) :
-    μ ((fun z => x + t⁻¹ • (z - x)) ⁻¹' S) = ENNReal.ofReal (t ^ finrank ℝ E) * μ S := by
+    μ ((fun z ↦ x + t⁻¹ • (z - x)) ⁻¹' S) = ENNReal.ofReal (t ^ finrank ℝ E) * μ S := by
   rw [measure_preimage_homothety x (inv_ne_zero ht.ne') hS, inv_pow,
     abs_of_pos (inv_pos.2 (pow_pos ht _)), inv_inv]
 
@@ -143,11 +143,11 @@ theorem measure_preimage_homothety_inv [μ.IsAddHaarMeasure] {S : Set E} (hS : M
 /-- `∫₀¹ t^{-a} dt = (1 - a)⁻¹` for `0 ≤ a < 1`, as a lower integral. -/
 theorem lintegral_Ioc_rpow_neg {a : ℝ} (ha : a < 1) :
     ∫⁻ t in Ioc (0 : ℝ) 1, ENNReal.ofReal (t ^ (-a)) = ENNReal.ofReal (1 - a)⁻¹ := by
-  have hint : IntervalIntegrable (fun t : ℝ => t ^ (-a)) volume 0 1 :=
+  have hint : IntervalIntegrable (fun t : ℝ ↦ t ^ (-a)) volume 0 1 :=
     intervalIntegral.intervalIntegrable_rpow' (by linarith)
   rw [← ofReal_integral_eq_lintegral_ofReal
       ((intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).1 hint)
-      ((ae_restrict_iff' measurableSet_Ioc).2 (Eventually.of_forall fun t ht =>
+      ((ae_restrict_iff' measurableSet_Ioc).2 (Eventually.of_forall fun t ht ↦
         Real.rpow_nonneg ht.1.le _)),
     ← intervalIntegral.integral_of_le zero_le_one, integral_rpow (Or.inl (by linarith))]
   congr 1
@@ -183,10 +183,10 @@ theorem homothety_lintegral_fderiv_le {ψ : E → F} {S : Set E} (hS : Measurabl
     (hq : 1 / p.toReal ≤ 1) {t : ℝ} (ht0 : 0 < t) (ht1 : t ≤ 1)
     (hD : AEStronglyMeasurable (fderiv ℝ ψ) (μ.restrict S)) :
     ENNReal.ofReal (t ^ finrank ℝ E)⁻¹ *
-        ∫⁻ z in (fun z => x + t⁻¹ • (z - x)) ⁻¹' S, ‖fderiv ℝ ψ z‖ₑ ∂μ ≤
+        ∫⁻ z in (fun z ↦ x + t⁻¹ • (z - x)) ⁻¹' S, ‖fderiv ℝ ψ z‖ₑ ∂μ ≤
       ENNReal.ofReal (t ^ (-((finrank ℝ E : ℝ) / p.toReal))) *
         (μ S ^ (1 - 1 / p.toReal) * eLpNorm (fderiv ℝ ψ) p (μ.restrict S)) := by
-  set A := (fun z => x + t⁻¹ • (z - x)) ⁻¹' S
+  set A := (fun z ↦ x + t⁻¹ • (z - x)) ⁻¹' S
   set n := finrank ℝ E
   have hq0 : 0 ≤ 1 - 1 / p.toReal := by linarith
   have hAS : A ⊆ S := preimage_homothety_subset hstar ht0 ht1
@@ -196,7 +196,7 @@ theorem homothety_lintegral_fderiv_le {ψ : E → F} {S : Set E} (hS : Measurabl
     simp_rw [← enorm_norm (fderiv ℝ ψ _)]
     refine (setLIntegral_enorm_le_eLpNorm_mul
       (measurable_fderiv ℝ ψ).norm.aestronglyMeasurable hp1).trans ?_
-    have heq : eLpNorm (fun z => ‖fderiv ℝ ψ z‖) p (μ.restrict A) =
+    have heq : eLpNorm (fun z ↦ ‖fderiv ℝ ψ z‖) p (μ.restrict A) =
         eLpNorm (fderiv ℝ ψ) p (μ.restrict A) := by
       exact eLpNorm_norm _ (hD.mono_measure (Measure.restrict_mono_set _ hAS))
     rw [measure_preimage_homothety_inv hS x ht0, ENNReal.mul_rpow_of_nonneg _ _ hq0, heq]
@@ -233,17 +233,17 @@ theorem setLIntegral_enorm_sub_le_of_starShaped {ψ : E → F} {U : Set E} (hU :
   calc ∫⁻ t in Ioc (0 : ℝ) 1, ∫⁻ y in S, ‖fderiv ℝ ψ (x + t • (y - x))‖ₑ * ‖y - x‖ₑ ∂μ
       ≤ ∫⁻ t in Ioc (0 : ℝ) 1, ENNReal.ofReal R *
           (ENNReal.ofReal (t ^ (-((n : ℝ) / p.toReal))) * (μ S ^ (1 - 1 / p.toReal) * L)) := by
-        refine setLIntegral_mono' measurableSet_Ioc fun t ht => ?_
+        refine setLIntegral_mono' measurableSet_Ioc fun t ht ↦ ?_
         calc ∫⁻ y in S, ‖fderiv ℝ ψ (x + t • (y - x))‖ₑ * ‖y - x‖ₑ ∂μ
             ≤ ∫⁻ y in S, ‖fderiv ℝ ψ (x + t • (y - x))‖ₑ * ENNReal.ofReal R ∂μ := by
-              refine setLIntegral_mono' hS fun y hy => ?_
+              refine setLIntegral_mono' hS fun y hy ↦ ?_
               gcongr
               rw [← ofReal_norm]
               exact ENNReal.ofReal_le_ofReal (hR y hy)
           _ = ENNReal.ofReal R * (ENNReal.ofReal (t ^ n)⁻¹ *
-                ∫⁻ z in (fun z => x + t⁻¹ • (z - x)) ⁻¹' S, ‖fderiv ℝ ψ z‖ₑ ∂μ) := by
+                ∫⁻ z in (fun z ↦ x + t⁻¹ • (z - x)) ⁻¹' S, ‖fderiv ℝ ψ z‖ₑ ∂μ) := by
               rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top, mul_comm,
-                setLIntegral_comp_homothety (μ := μ) hS x ht.1 fun z => ‖fderiv ℝ ψ z‖ₑ]
+                setLIntegral_comp_homothety (μ := μ) hS x ht.1 fun z ↦ ‖fderiv ℝ ψ z‖ₑ]
           _ ≤ _ := by
               have hD := ((hψ.continuousOn_fderiv_of_isOpen hU le_rfl).mono hSU).aestronglyMeasurable
                 (μ := μ) hS
@@ -280,7 +280,7 @@ theorem enorm_sub_le_of_convex {ψ : E → F} {U : Set E} (hU : IsOpen U) (hψ :
     (hψ.continuousOn.mono hSU).aestronglyMeasurable hS
   refine rpow_mul_le_of_mul_le hS0 hSt ?_
   calc μ S * ‖ψ x - ψ y‖ₑ = ∫⁻ _ in S, ‖ψ x - ψ y‖ₑ ∂μ := by rw [setLIntegral_const, mul_comm]
-    _ ≤ ∫⁻ z in S, (‖ψ z - ψ x‖ₑ + ‖ψ z - ψ y‖ₑ) ∂μ := lintegral_mono fun z => by
+    _ ≤ ∫⁻ z in S, (‖ψ z - ψ x‖ₑ + ‖ψ z - ψ y‖ₑ) ∂μ := lintegral_mono fun z ↦ by
         calc ‖ψ x - ψ y‖ₑ = ‖(ψ z - ψ y) - (ψ z - ψ x)‖ₑ := by congr 1; abel
           _ ≤ ‖ψ z - ψ y‖ₑ + ‖ψ z - ψ x‖ₑ := enorm_sub_le
           _ = _ := add_comm _ _
@@ -288,9 +288,9 @@ theorem enorm_sub_le_of_convex {ψ : E → F} {U : Set E} (hU : IsOpen U) (hψ :
         lintegral_add_left' (hcont.sub aestronglyMeasurable_const).enorm _
     _ ≤ _ := add_le_add
         (setLIntegral_enorm_sub_le_of_starShaped hU hψ hS hSU
-          (fun z hz t ht => hconv.add_smul_sub_mem hx hz ht) hRx hp1 hnp)
+          (fun z hz t ht ↦ hconv.add_smul_sub_mem hx hz ht) hRx hp1 hnp)
         (setLIntegral_enorm_sub_le_of_starShaped hU hψ hS hSU
-          (fun z hz t ht => hconv.add_smul_sub_mem hy hz ht) hRy hp1 hnp)
+          (fun z hz t ht ↦ hconv.add_smul_sub_mem hy hz ht) hRy hp1 hnp)
     _ = _ := by ring
 
 /-- **Sup bound**: let `ψ` be `C¹` on an open set `U`, `S ⊆ U` measurable and star-shaped with
@@ -307,7 +307,7 @@ theorem enorm_le_of_starShaped {ψ : E → F} {U : Set E} (hU : IsOpen U)
     (hψ.continuousOn.mono hSU).aestronglyMeasurable hS
   refine rpow_mul_le_of_mul_le hS0 hSt ?_
   calc μ S * ‖ψ x‖ₑ = ∫⁻ _ in S, ‖ψ x‖ₑ ∂μ := by rw [setLIntegral_const, mul_comm]
-    _ ≤ ∫⁻ z in S, (‖ψ z - ψ x‖ₑ + ‖ψ z‖ₑ) ∂μ := lintegral_mono fun z => by
+    _ ≤ ∫⁻ z in S, (‖ψ z - ψ x‖ₑ + ‖ψ z‖ₑ) ∂μ := lintegral_mono fun z ↦ by
         calc ‖ψ x‖ₑ = ‖ψ z - (ψ z - ψ x)‖ₑ := by congr 1; abel
           _ ≤ ‖ψ z‖ₑ + ‖ψ z - ψ x‖ₑ := enorm_sub_le
           _ = _ := add_comm _ _
@@ -327,8 +327,8 @@ theorem enorm_le_of_ball {ψ : E → F} {U : Set E} (hU : IsOpen U) (hψ : ContD
       ENNReal.ofReal r * ENNReal.ofReal (1 - finrank ℝ E / p.toReal)⁻¹ *
         eLpNorm (fderiv ℝ ψ) p (μ.restrict (ball x r)) :=
   enorm_le_of_starShaped hU hψ measurableSet_ball hB (measure_ball_pos μ x hr).ne'
-    measure_ball_lt_top.ne (fun _ hy _ ht => (convex_ball x r).add_smul_sub_mem (mem_ball_self hr)
-      hy ht) (fun _ hz => (mem_ball_iff_norm.1 hz).le) hp1 hnp
+    measure_ball_lt_top.ne (fun _ hy _ ht ↦ (convex_ball x r).add_smul_sub_mem (mem_ball_self hr)
+      hy ht) (fun _ hz ↦ (mem_ball_iff_norm.1 hz).le) hp1 hnp
 
 /-- **Hölder estimate on balls**: for `ψ ∈ C¹(U; F)`, `x, y ∈ E` with `B = B(m, ‖x - y‖) ⊆ U`,
 `m` the midpoint of `x` and `y`, `1 ≤ p` and `n < p`,
@@ -400,7 +400,7 @@ theorem lintegral_Ici_rpow_neg_succ {n : ℕ} (hn : 0 < n) {a : ℝ} (ha : 0 < a
     linarith
   rw [setLIntegral_congr Ioi_ae_eq_Ici.symm, ← ofReal_integral_eq_lintegral_ofReal
       (integrableOn_Ioi_rpow_of_lt hlt ha)
-      ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t ht =>
+      ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t ht ↦
         Real.rpow_nonneg (ha.trans ht).le _)), integral_Ioi_rpow_of_lt hlt ha]
   congr 1
   rw [show -((n : ℝ) + 1) + 1 = -(n : ℝ) by ring, neg_div, div_neg, neg_neg]
@@ -417,8 +417,8 @@ theorem setLIntegral_enorm_sub_le_riesz_of_starShaped [Nontrivial E] {ψ : E →
       ∫⁻ z in S, ‖fderiv ℝ ψ z‖ₑ / ‖z - x‖ₑ ^ (finrank ℝ E - 1) ∂μ := by
   set n := finrank ℝ E
   have hn : 0 < n := finrank_pos
-  set g : E → ℝ≥0∞ := fun z => ‖fderiv ℝ ψ z‖ₑ * ‖z - x‖ₑ
-  set w : ℝ → E → ℝ≥0∞ := fun t z =>
+  set g : E → ℝ≥0∞ := fun z ↦ ‖fderiv ℝ ψ z‖ₑ * ‖z - x‖ₑ
+  set w : ℝ → E → ℝ≥0∞ := fun t z ↦
     if ‖z - x‖ ≤ t * R then ENNReal.ofReal (t ^ (-((n : ℝ) + 1))) else 0
   have hg : Measurable g := (measurable_fderiv ℝ ψ).enorm.mul (by fun_prop)
   have hw : Measurable (Function.uncurry w) := by
@@ -427,10 +427,10 @@ theorem setLIntegral_enorm_sub_le_riesz_of_starShaped [Nontrivial E] {ψ : E →
   refine (setLIntegral_enorm_sub_le_lintegral_segment hU hψ hS hSU hstar).trans ?_
   calc ∫⁻ t in Ioc (0 : ℝ) 1, ∫⁻ y in S, ‖fderiv ℝ ψ (x + t • (y - x))‖ₑ * ‖y - x‖ₑ ∂μ
       ≤ ∫⁻ t in Ioc (0 : ℝ) 1, ∫⁻ z in S, w t z * g z ∂μ := by
-        refine setLIntegral_mono' measurableSet_Ioc fun t ht => ?_
+        refine setLIntegral_mono' measurableSet_Ioc fun t ht ↦ ?_
         have ht0 := ht.1
         have hG : ∀ y, ‖fderiv ℝ ψ (x + t • (y - x))‖ₑ * ‖y - x‖ₑ =
-            (fun z => ENNReal.ofReal t⁻¹ * g z) (x + t • (y - x)) := by
+            (fun z ↦ ENNReal.ofReal t⁻¹ * g z) (x + t • (y - x)) := by
           intro y
           simp only [g, add_sub_cancel_left, enorm_smul, Real.enorm_eq_ofReal ht0.le]
           have h1 : ENNReal.ofReal t⁻¹ * ENNReal.ofReal t = 1 := by
@@ -439,13 +439,13 @@ theorem setLIntegral_enorm_sub_le_riesz_of_starShaped [Nontrivial E] {ψ : E →
                 (‖fderiv ℝ ψ (x + t • (y - x))‖ₑ * ‖y - x‖ₑ) := by rw [h1, one_mul]
             _ = _ := by ring
         have hcv := setLIntegral_comp_homothety (μ := μ) hS x ht0
-          (fun z => ENNReal.ofReal t⁻¹ * g z)
+          (fun z ↦ ENNReal.ofReal t⁻¹ * g z)
         simp_rw [hG]
         rw [hcv, ← lintegral_indicator
           (hS.preimage (by fun_prop)), ← lintegral_indicator hS, ← lintegral_const_mul' _ _
           ENNReal.ofReal_ne_top]
-        refine lintegral_mono fun z => ?_
-        by_cases hz : z ∈ (fun z => x + t⁻¹ • (z - x)) ⁻¹' S
+        refine lintegral_mono fun z ↦ ?_
+        by_cases hz : z ∈ (fun z ↦ x + t⁻¹ • (z - x)) ⁻¹' S
         · have hzS : z ∈ S := preimage_homothety_subset hstar ht0 ht.2 hz
           have hzR : ‖z - x‖ ≤ t * R := by
             have := hR _ hz
@@ -464,15 +464,15 @@ theorem setLIntegral_enorm_sub_le_riesz_of_starShaped [Nontrivial E] {ψ : E →
           exact bot_le
     _ = ∫⁻ z in S, (∫⁻ t in Ioc (0 : ℝ) 1, w t z) * g z ∂μ := by
         rw [lintegral_lintegral_swap ((hw.mul (hg.comp measurable_snd)).aemeasurable)]
-        refine lintegral_congr fun z => ?_
+        refine lintegral_congr fun z ↦ ?_
         rw [lintegral_mul_const _ hw.of_uncurry_right]
     _ ≤ ∫⁻ z in S, ENNReal.ofReal (R ^ n / n) * (‖fderiv ℝ ψ z‖ₑ / ‖z - x‖ₑ ^ (n - 1)) ∂μ := by
-        refine lintegral_mono fun z => ?_
+        refine lintegral_mono fun z ↦ ?_
         rcases eq_or_ne z x with rfl | hzx
         · simp [g]
         have hd : 0 < ‖z - x‖ := norm_pos_iff.2 (sub_ne_zero.2 hzx)
         by_cases hR0 : R ≤ 0
-        · have : ∀ t ∈ Ioc (0 : ℝ) 1, w t z = 0 := fun t ht => if_neg (by
+        · have : ∀ t ∈ Ioc (0 : ℝ) 1, w t z = 0 := fun t ht ↦ if_neg (by
             have : t * R ≤ 0 := mul_nonpos_of_nonneg_of_nonpos ht.1.le hR0
             linarith)
           rw [setLIntegral_congr_fun measurableSet_Ioc this, lintegral_zero, zero_mul]
@@ -483,7 +483,7 @@ theorem setLIntegral_enorm_sub_le_riesz_of_starShaped [Nontrivial E] {ψ : E →
         have hint : ∫⁻ t in Ioc (0 : ℝ) 1, w t z ≤ ENNReal.ofReal (a ^ (-(n : ℝ)) / n) := by
           rw [← lintegral_Ici_rpow_neg_succ hn ha, ← lintegral_indicator measurableSet_Ici,
             ← lintegral_indicator measurableSet_Ioc]
-          refine lintegral_mono fun t => ?_
+          refine lintegral_mono fun t ↦ ?_
           by_cases ht : t ∈ Ioc (0 : ℝ) 1
           · rw [indicator_of_mem ht]
             simp only [w]

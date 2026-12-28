@@ -128,7 +128,7 @@ theorem IsWeakSolution.sum_integral_mul_self_le_of_norm_toLp_sq_le (P : Paraboli
   set T := ∑ i : Fin d, ∫ x in Ω, u.1.partialDerivLp i le_rfl x * u.1.partialDerivLp i le_rfl x
     with hT
   have hT0 : 0 ≤ T :=
-    Finset.sum_nonneg fun i _ => integral_nonneg fun x => mul_self_nonneg _
+    Finset.sum_nonneg fun i _ ↦ integral_nonneg fun x ↦ mul_self_nonneg _
   set L := ‖u.1.toLp‖ with hL
   have hL0 : 0 ≤ L := norm_nonneg _
   -- Poincaré: `L² ≤ Cp T`
@@ -136,7 +136,7 @@ theorem IsWeakSolution.sum_integral_mul_self_le_of_norm_toLp_sq_le (P : Paraboli
     have h := hPoincare u
     rw [WkpSpace.norm_derivLp_one_sq_eq_sum] at h
     exact h.trans (le_of_eq (congrArg (Cp * ·)
-      (Finset.sum_congr rfl fun i _ => norm_sq_eq_integral_mul_self _)))
+      (Finset.sum_congr rfl fun i _ ↦ norm_sq_eq_integral_mul_self _)))
   -- `θ T ≤ B(u,u) = (f,u) ≤ ‖f‖ L`
   have hlow := parabilinform_principal_lower P hell hM.1 u
   have hchain : θ * T ≤ ‖f‖ * L := by
@@ -177,7 +177,7 @@ theorem bilinCLM_isCoercive_of_small_drift (P : ParabolicCoeffs d) {M θ Mb Cp :
   have hθ : 0 < θ := hell.1
   have h1Cp : (0 : ℝ) < 1 + Cp := by linarith
   have hnum : 0 < θ ^ 2 - Mb ^ 2 * Cp := by linarith
-  refine ⟨(θ ^ 2 - Mb ^ 2 * Cp) / (2 * θ * (1 + Cp)), div_pos hnum (by positivity), fun u => ?_⟩
+  refine ⟨(θ ^ 2 - Mb ^ 2 * Cp) / (2 * θ * (1 + Cp)), div_pos hnum (by positivity), fun u ↦ ?_⟩
   -- gradient part `T` and `L²` part `L` of the `H¹` norm
   set T := ∑ i : Fin d, ‖u.1.partialDerivLp i le_rfl‖ ^ 2 with hT
   set L := ‖u.1.toLp‖ ^ 2 with hL
@@ -203,7 +203,7 @@ theorem bilinCLM_isCoercive_of_small_drift (P : ParabolicCoeffs d) {M θ Mb Cp :
     calc (0 : ℝ) ≤ P.c x * (u.1 x * u.1 x) := mul_nonneg hx hsq
       _ = P.c x * u.1 x * u.1 x := by ring
   -- combine: `B(u,u) ≥ (θ − A) T − C L ≥ (θ/2 − C Cp) T = ((θ² − Mb² Cp)/(2θ)) T`
-  have hT0 : 0 ≤ T := Finset.sum_nonneg fun i _ => sq_nonneg _
+  have hT0 : 0 ≤ T := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
   have hkey' : ‖u‖ ^ 2 ≤ (1 + Cp) * T := by rw [hsplitN]; linarith
   have hCL : C * L ≤ C * (Cp * T) := mul_le_mul_of_nonneg_left hPoin hC0
   have hlow : (θ ^ 2 - Mb ^ 2 * Cp) / (2 * θ) * T ≤ bilinCLM (Ω := Ω) P hM u u := by
@@ -252,8 +252,8 @@ theorem isWeakSolutionPoisson_iff_isMinimizer
     IsWeakSolutionPoisson f u ↔
       ∀ v : H1Zero volume Ω ℝ, poissonEnergyLM f u ≤ poissonEnergyLM f v := by
   have h := isMinimizer_iff_forall_eq (dirichletFormCLM (Ω := Ω))
-    (fun v w => by rw [dirichletFormCLM_apply, dirichletFormCLM_apply, dirichletForm_comm])
-    (fun v => by rw [dirichletFormCLM_apply, dirichletForm_self]; exact dirichletEnergy_nonneg _)
+    (fun v w ↦ by rw [dirichletFormCLM_apply, dirichletFormCLM_apply, dirichletForm_comm])
+    (fun v ↦ by rw [dirichletFormCLM_apply, dirichletForm_self]; exact dirichletEnergy_nonneg _)
     (HkNeg.ofLp volume Ω 1 ℝ f) u
   simp only [dirichletFormCLM_apply, dirichletForm_self, HkNeg.ofLp_apply] at h
   exact h.symm
@@ -266,16 +266,16 @@ noncomputable def divDataCLM (f : Lp ℝ 2 (volume.restrict (Ω : Set (Euclidean
     (G : Fin d → Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))) :
     H1Neg volume Ω ℝ :=
   HkNeg.ofLp volume Ω 1 ℝ f + LinearMap.mkContinuous
-    { toFun := fun v : H1Zero volume Ω ℝ => ∑ i, ⟪G i, v.1.partialDerivLp i le_rfl⟫_ℝ
-      map_add' := fun v w => by
+    { toFun := fun v : H1Zero volume Ω ℝ ↦ ∑ i, ⟪G i, v.1.partialDerivLp i le_rfl⟫_ℝ
+      map_add' := fun v w ↦ by
         simp only [Submodule.coe_add, WkpSpace.partialDerivLp_add, inner_add_right,
           Finset.sum_add_distrib]
-      map_smul' := fun c v => by
+      map_smul' := fun c v ↦ by
         simp only [Submodule.coe_smul, WkpSpace.partialDerivLp_smul, real_inner_smul_right,
           RingHom.id_apply, smul_eq_mul, Finset.mul_sum] }
-    (∑ i, ‖G i‖) (fun v => by
+    (∑ i, ‖G i‖) (fun v ↦ by
       simp only [LinearMap.coe_mk, AddHom.coe_mk, Real.norm_eq_abs, Finset.sum_mul]
-      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
       exact (abs_real_inner_le_norm _ _).trans
         (mul_le_mul_of_nonneg_left (v.1.norm_partialDerivLp_le i le_rfl) (norm_nonneg _)))
 
@@ -290,18 +290,18 @@ theorem divDataCLM_apply (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpac
 theorem norm_divDataCLM_le (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))))
     (G : Fin d → Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))) :
     ‖divDataCLM f G‖ ≤ ‖f‖ + ∑ i, ‖G i‖ := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v => ?_
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
   rw [divDataCLM_apply, Real.norm_eq_abs]
   have h1 : |⟪f, v.1.toLp⟫_ℝ| ≤ ‖f‖ * ‖v‖ :=
     (abs_real_inner_le_norm _ _).trans
       (mul_le_mul_of_nonneg_left (HkZero.norm_toLpCLM_apply_le (𝕜 := ℝ) v) (norm_nonneg _))
-  have h2 : ∀ i, |⟪G i, v.1.partialDerivLp i le_rfl⟫_ℝ| ≤ ‖G i‖ * ‖v‖ := fun i =>
+  have h2 : ∀ i, |⟪G i, v.1.partialDerivLp i le_rfl⟫_ℝ| ≤ ‖G i‖ * ‖v‖ := fun i ↦
     (abs_real_inner_le_norm _ _).trans
       (mul_le_mul_of_nonneg_left (v.1.norm_partialDerivLp_le i le_rfl) (norm_nonneg _))
   calc |⟪f, v.1.toLp⟫_ℝ + ∑ i, ⟪G i, v.1.partialDerivLp i le_rfl⟫_ℝ|
       ≤ |⟪f, v.1.toLp⟫_ℝ| + |∑ i, ⟪G i, v.1.partialDerivLp i le_rfl⟫_ℝ| := abs_add_le _ _
     _ ≤ ‖f‖ * ‖v‖ + ∑ i, ‖G i‖ * ‖v‖ :=
-        add_le_add h1 ((Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => h2 i))
+        add_le_add h1 ((Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ ↦ h2 i))
     _ = (‖f‖ + ∑ i, ‖G i‖) * ‖v‖ := by rw [← Finset.sum_mul]; ring
 
 /-- **Weak solution of `−Δu = f − ∇·G`, `u = 0` on `∂Ω`**: `u ∈ H¹₀(Ω)` with
@@ -355,7 +355,7 @@ theorem dirichletEnergy_eq_sum_integral (u : H1Zero volume Ω ℝ) :
     dirichletEnergy u.1
       = ∑ i, ∫ x in Ω, u.1.partialDerivLp i le_rfl x * u.1.partialDerivLp i le_rfl x := by
   rw [dirichletEnergy_eq_sum]
-  exact Finset.sum_congr rfl fun i _ => norm_sq_eq_integral_mul_self _
+  exact Finset.sum_congr rfl fun i _ ↦ norm_sq_eq_integral_mul_self _
 
 variable {lam Lam : ℝ}
 
@@ -366,7 +366,7 @@ noncomputable def EllipticCoeffs.withDrift (A : EllipticCoeffs d lam Lam)
     ParabolicCoeffs d where
   a := A.a
   b := b
-  c := fun _ => 0
+  c := fun _ ↦ 0
   aMeasurable := A.measurable
   bMeasurable := hb
   cMeasurable := measurable_const
@@ -374,13 +374,13 @@ noncomputable def EllipticCoeffs.withDrift (A : EllipticCoeffs d lam Lam)
 theorem EllipticCoeffs.withDrift_isUniformlyParabolic (A : EllipticCoeffs d lam Lam)
     (b : Fin d → EuclideanSpace ℝ (Fin d) → ℝ) (hb : ∀ j, Measurable (b j)) (hlam : 0 < lam) :
     (A.withDrift b hb).IsUniformlyParabolic Ω lam :=
-  ⟨hlam, Eventually.of_forall fun x ξ => A.lower x ξ⟩
+  ⟨hlam, Eventually.of_forall fun x ξ ↦ A.lower x ξ⟩
 
 theorem EllipticCoeffs.withDrift_isBounded [NeZero d] (A : EllipticCoeffs d lam Lam)
     (b : Fin d → EuclideanSpace ℝ (Fin d) → ℝ) (hb : ∀ j, Measurable (b j)) (hlam : 0 ≤ lam)
     {Mb : ℝ} (hMb : ∀ j x, |b j x| ≤ Mb) : (A.withDrift b hb).IsBounded (max Lam Mb) := by
-  refine ⟨fun i j x => (A.abs_le hlam i j x).trans (le_max_left _ _),
-    fun j x => (hMb j x).trans (le_max_right _ _), fun x => ?_⟩
+  refine ⟨fun i j x ↦ (A.abs_le hlam i j x).trans (le_max_left _ _),
+    fun j x ↦ (hMb j x).trans (le_max_right _ _), fun x ↦ ?_⟩
   show |(0 : ℝ)| ≤ max Lam Mb
   rw [abs_zero]
   exact (abs_nonneg _).trans ((A.abs_le hlam 0 0 x).trans (le_max_left _ _))
@@ -394,7 +394,7 @@ theorem EllipticCoeffs.parabilinform_withDrift (A : EllipticCoeffs d lam Lam)
           A.a i j x * u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp j le_rfl x)
           + ∑ j, b j x * u.1.partialDerivLp j le_rfl x * v.1 x) := by
   unfold parabilinform
-  refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+  refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
   show (∑ i, ∑ j, A.a i j x * u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp j le_rfl x)
       + (∑ j, b j x * u.1.partialDerivLp j le_rfl x * v.1 x)
       + (0 : ℝ) * u.1 x * v.1 x = _
@@ -403,11 +403,11 @@ theorem EllipticCoeffs.parabilinform_withDrift (A : EllipticCoeffs d lam Lam)
 /-- The drift-free operator `Lu = −Σᵢⱼ ∂ⱼ(aᵢⱼ ∂ᵢu)` of an `EllipticCoeffs` matrix. -/
 noncomputable def EllipticCoeffs.toParabolicCoeffs (A : EllipticCoeffs d lam Lam) :
     ParabolicCoeffs d :=
-  A.withDrift (fun _ _ => 0) (fun _ => measurable_const)
+  A.withDrift (fun _ _ ↦ 0) (fun _ ↦ measurable_const)
 
 theorem EllipticCoeffs.toParabolicCoeffs_isSecondOrderOnly (A : EllipticCoeffs d lam Lam) :
     IsSecondOrderOnly A.toParabolicCoeffs :=
-  ⟨fun _ _ => rfl, fun _ => rfl⟩
+  ⟨fun _ _ ↦ rfl, fun _ ↦ rfl⟩
 
 theorem EllipticCoeffs.toParabolicCoeffs_isUniformlyParabolic (A : EllipticCoeffs d lam Lam)
     (hlam : 0 < lam) : A.toParabolicCoeffs.IsUniformlyParabolic Ω lam :=
@@ -415,8 +415,8 @@ theorem EllipticCoeffs.toParabolicCoeffs_isUniformlyParabolic (A : EllipticCoeff
 
 theorem EllipticCoeffs.toParabolicCoeffs_isBounded [NeZero d] (A : EllipticCoeffs d lam Lam)
     (hlam : 0 ≤ lam) : A.toParabolicCoeffs.IsBounded Lam := by
-  have h := A.withDrift_isBounded (fun _ _ => (0 : ℝ)) (fun _ => measurable_const) hlam
-    (Mb := 0) (fun _ _ => by simp)
+  have h := A.withDrift_isBounded (fun _ _ ↦ (0 : ℝ)) (fun _ ↦ measurable_const) hlam
+    (Mb := 0) (fun _ _ ↦ by simp)
   have hLam : 0 ≤ Lam := (abs_nonneg _).trans (A.abs_le hlam 0 0 0)
   rwa [max_eq_left hLam] at h
 

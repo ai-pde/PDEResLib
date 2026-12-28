@@ -19,8 +19,8 @@ abbrev PhaseMultiIndex (dx dv : ℕ) := (Fin dx ⊕ Fin dv) → ℕ
 
 /-- A coordinate direction on the product of position and velocity. -/
 def phaseDirection {dx dv : ℕ} : Fin dx ⊕ Fin dv → PhaseSpace dx dv :=
-  Sum.elim (fun i => (EuclideanSpace.single i 1, 0))
-    (fun i => (0, EuclideanSpace.single i 1))
+  Sum.elim (fun i ↦ (EuclideanSpace.single i 1, 0))
+    (fun i ↦ (0, EuclideanSpace.single i 1))
 
 /-- A finite set of derivatives containing zero and the predecessors of
 its elements. Predecessor closure makes each derivative determined by order zero. -/
@@ -75,7 +75,7 @@ theorem HasPhaseWeakDerivatives.ae_eq {dx dv : ℕ} {I : PhaseDerivativeSet dx d
   have hb_lt : (∑ j, b j) < ∑ j, a j := by
     rw [← hb]
     simp [Pi.add_apply, Finset.sum_add_distrib]
-  have he := hD.ae_eq hE h₀ b (I.downward_closed (fun j => Nat.sub_le _ _) ha)
+  have he := hD.ae_eq hE h₀ b (I.downward_closed (fun j ↦ Nat.sub_le _ _) ha)
   have hDb := hD b i (hb.symm ▸ ha)
   have hEb := hE b i (hb.symm ▸ ha)
   have he' : D b =ᵐ[volume.restrict (⊤ : Opens (PhaseSpace dx dv))] E b := by
@@ -90,7 +90,7 @@ def MemPhaseSobolev {dx dv : ℕ} (I : PhaseDerivativeSet dx dv) (weight : Phase
     (f : PhaseSpace dx dv → ℝ) : Prop :=
   ∃ D : PhaseMultiIndex dx dv → PhaseSpace dx dv → ℝ,
     D 0 = f ∧ HasPhaseWeakDerivatives I D ∧
-      ∀ a ∈ I.indices, MemLp (fun z => weight a z.2 * D a z) 2 volume
+      ∀ a ∈ I.indices, MemLp (fun z ↦ weight a z.2 * D a z) 2 volume
 
 /-- Membership only depends on the almost-everywhere class of the function. -/
 theorem MemPhaseSobolev.congr_ae {dx dv : ℕ} {I : PhaseDerivativeSet dx dv}
@@ -107,14 +107,14 @@ theorem MemPhaseSobolev.congr_ae {dx dv : ℕ} {I : PhaseDerivativeSet dx dv}
   have he' (a : PhaseMultiIndex dx dv) :
       D a =ᵐ[volume.restrict (⊤ : Opens (PhaseSpace dx dv))] E a := by
     simpa only [Opens.coe_top, Measure.restrict_univ] using he a
-  refine ⟨E, if_pos rfl, fun a i ha => (hWeak a i ha).congr_ae (he' a) (he' _), ?_⟩
+  refine ⟨E, if_pos rfl, fun a i ha ↦ (hWeak a i ha).congr_ae (he' a) (he' _), ?_⟩
   intro a ha
-  exact (hLp a ha).ae_eq ((he a).mono fun z hz => congrArg (weight a z.2 * ·) hz)
+  exact (hLp a ha).ae_eq ((he a).mono fun z hz ↦ congrArg (weight a z.2 * ·) hz)
 
 /-- Zero satisfies all the weighted derivative conditions. -/
 theorem memPhaseSobolev_zero {dx dv : ℕ} (I : PhaseDerivativeSet dx dv)
     (weight : PhaseWeight dx dv) : MemPhaseSobolev I weight 0 := by
-  refine ⟨fun _ _ => 0, rfl, fun _ _ _ => hasWeakLineDeriv_zero, ?_⟩
+  refine ⟨fun _ _ ↦ 0, rfl, fun _ _ _ ↦ hasWeakLineDeriv_zero, ?_⟩
   intro a _
   simp only [mul_zero]
   exact MemLp.zero
@@ -125,12 +125,12 @@ theorem MemPhaseSobolev.of_subset {dx dv : ℕ} {I J : PhaseDerivativeSet dx dv}
     (hf : MemPhaseSobolev I weight f) (hJ : J.indices ⊆ I.indices) :
     MemPhaseSobolev J weight f := by
   obtain ⟨D, hD, hWeak, hLp⟩ := hf
-  exact ⟨D, hD, fun a i ha => hWeak a i (hJ ha), fun a ha => hLp a (hJ ha)⟩
+  exact ⟨D, hD, fun a i ha ↦ hWeak a i (hJ ha), fun a ha ↦ hLp a (hJ ha)⟩
 
 /-- Membership includes the order-zero weighted square-integrability condition. -/
 theorem MemPhaseSobolev.memLp_weighted {dx dv : ℕ} {I : PhaseDerivativeSet dx dv}
     {weight : PhaseWeight dx dv} {f : PhaseSpace dx dv → ℝ}
-    (hf : MemPhaseSobolev I weight f) : MemLp (fun z => weight 0 z.2 * f z) 2 volume := by
+    (hf : MemPhaseSobolev I weight f) : MemLp (fun z ↦ weight 0 z.2 * f z) 2 volume := by
   obtain ⟨D, hD, _, hLp⟩ := hf
   rw [← hD]
   exact hLp _ I.zero_mem

@@ -49,11 +49,11 @@ theorem measurable_phaseCollisionVector {f : Phase → ℝ} (hf : Measurable f) 
 
 /-- The extended squared energy integrated over the spatial variable. -/
 def sliceDissipation (K : CollisionKernel 3) (f : Phase → ℝ) : ℝ≥0∞ :=
-  ∫⁻ x : Vel 3, nonIsotropicEnergy K (fun v => f (x, v))
+  ∫⁻ x : Vel 3, nonIsotropicEnergy K (fun v ↦ f (x, v))
 
 /-- The non-isotropic energy of a slice is a measurable function of position. -/
 theorem measurable_sliceEnergy (K : CollisionKernel 3) {f : Phase → ℝ} (hf : Measurable f) :
-    Measurable (fun x => nonIsotropicEnergy K (fun v => f (x, v))) := by
+    Measurable (fun x ↦ nonIsotropicEnergy K (fun v ↦ f (x, v))) := by
   letI : SigmaFinite K.collisionMeasure := by
     unfold CollisionKernel.collisionMeasure
     infer_instance
@@ -69,11 +69,11 @@ theorem measurable_sliceEnergy (K : CollisionKernel 3) {f : Phase → ℝ} (hf :
 /-- At each position the squared velocity norm is the integral of the collision vector. -/
 theorem sliceEnergy_eq_lintegral_collisionVector (K : CollisionKernel 3) {f : Phase → ℝ}
     (hf : Measurable f) (x : Vel 3) :
-    nonIsotropicEnergy K (fun v => f (x, v)) =
+    nonIsotropicEnergy K (fun v ↦ f (x, v)) =
       ∫⁻ y : (Vel 3 × Vel 3) × sphere (0 : Vel 3) 1,
         ‖phaseCollisionVector f (x, y)‖ₑ ^ 2 ∂K.collisionMeasure := by
   unfold nonIsotropicEnergy
-  have hM : Measurable (fun y : (Vel 3 × Vel 3) × sphere (0 : Vel 3) 1 =>
+  have hM : Measurable (fun y : (Vel 3 × Vel 3) × sphere (0 : Vel 3) 1 ↦
       ENNReal.ofReal (stdMaxwellian 3 y.1.2 *
         (f (x, postVel y.1.1 y.1.2 y.2) - f (x, y.1.1)) ^ 2)) := by
     simp only [stdMaxwellian_def]

@@ -33,7 +33,7 @@ of the nonlocal Hölder estimate (Caffarelli–Silvestre, Lemma 11.2). -/
 theorem exists_le_of_half_volume_le_of_isNonlocalPucciSuper (hd : 0 < d) {lam Lam σ₀ : ℝ}
     (hl : 0 < lam) (hlL : lam ≤ Lam) (hσ₀ : 0 < σ₀) :
     ∃ (N : ℕ) (θ ε₂ : ℝ), 2 ≤ N ∧ 0 < θ ∧ θ ≤ 1 / 2 ∧ 0 < ε₂ ∧ ∀ σ, σ₀ ≤ σ → σ < 2 →
-      ∀ v : E → ℝ, IsNonlocalPucciSuper σ lam Lam (fun _ => ε₂) (ball 0 1) v →
+      ∀ v : E → ℝ, IsNonlocalPucciSuper σ lam Lam (fun _ ↦ ε₂) (ball 0 1) v →
       (∀ y ∈ ball (0 : E) 1, 0 ≤ v y) →
       (∀ x ∈ ball (0 : E) (1 / 2), ENNReal.ofReal (2 * (2 - σ) * Lam) *
         ∫⁻ y, ENNReal.ofReal (max (-v (x + y)) 0 * nlKernel d σ y) ≤ ENNReal.ofReal ε₂) →
@@ -67,7 +67,7 @@ theorem exists_le_of_half_volume_le_of_isNonlocalPucciSuper (hd : 0 < d) {lam La
   rw [not_le] at hvx
   -- `w = v⁺` is a supersolution in `B_{1/2}`
   have hw := (hv.mono (ball_subset_ball (by norm_num) : ball (0 : E) (1 / 2) ⊆ ball 0 1)
-    fun _ _ => le_rfl).max_zero hd hσ0 hσ2 hl hlL (U := ball 0 1)
+    fun _ _ ↦ le_rfl).max_zero hd hσ0 hσ2 hl hlL (U := ball 0 1)
     (ball_subset_ball (by norm_num)) hv0 (by positivity) (by positivity : (0 : ℝ) ≤ θ / 4) htail
   set ρ : ℝ := 2 / N with hρ_def
   have hρ : 0 < ρ := by positivity
@@ -82,8 +82,8 @@ theorem exists_le_of_half_volume_le_of_isNonlocalPucciSuper (hd : 0 < d) {lam La
   have hρσ : (θ / 4 + θ / 4) * ρ ^ σ ≤ θ := by
     have : ρ ^ σ ≤ 1 := Real.rpow_le_one hρ.le hρ1 hσ0.le
     nlinarith [Real.rpow_nonneg hρ.le σ]
-  have hLEx := hLE σ hσ hσ2 x ρ (θ / 4 + θ / 4) θ (fun y => max (v y) 0) hρ (by positivity) hθ
-    (hw.mono hball fun _ _ => le_rfl) (fun _ => le_max_right _ _) hwx hρσ (1 / 2) (by norm_num)
+  have hLEx := hLE σ hσ hσ2 x ρ (θ / 4 + θ / 4) θ (fun y ↦ max (v y) 0) hρ (by positivity) hθ
+    (hw.mono hball fun _ _ ↦ le_rfl) (fun _ ↦ le_max_right _ _) hwx hρσ (1 / 2) (by norm_num)
   have hsub : {y | y ∈ ball (0 : E) (1 / N) ∧ 1 ≤ v y} ⊆
       {y | y ∈ ball x ρ ∧ 1 / 2 < max (v y) 0} := by
     rintro y ⟨hy, hvy⟩
@@ -110,16 +110,16 @@ theorem exists_le_of_half_volume_le_of_isNonlocalPucciSuper (hd : 0 < d) {lam La
 
 /-- `∫_{|y| ≥ 1/2} 2((2N|y|)^α − 1) |y|^{−d−σ} dy = 2 d |B_1| 2^σ (N^α/(σ − α) − 1/σ)`. -/
 theorem integral_growth (hd : 0 < d) {N α σ : ℝ} (hN : 0 < N) (hα : 0 < α) (hασ : α < σ) :
-    IntegrableOn (fun y : E => 2 * ((2 * N * ‖y‖) ^ α - 1) * nlKernel d σ y) (ball 0 (1 / 2))ᶜ ∧
+    IntegrableOn (fun y : E ↦ 2 * ((2 * N * ‖y‖) ^ α - 1) * nlKernel d σ y) (ball 0 (1 / 2))ᶜ ∧
     ∫ y in (ball (0 : E) (1 / 2))ᶜ, 2 * ((2 * N * ‖y‖) ^ α - 1) * nlKernel d σ y =
       2 * d * volume.real (ball (0 : E) 1) * 2 ^ σ * (N ^ α / (σ - α) - 1 / σ) := by
   have hσ : 0 < σ := hα.trans hασ
   have h1 := integrableOn_compl_ball_rpow hd (by linarith : 0 < σ - α)
     (by norm_num : (0 : ℝ) < 1 / 2) (d := d)
   have h2 := integrableOn_compl_ball_kernel hd hσ (by norm_num : (0 : ℝ) < 1 / 2) (d := d)
-  have heq : EqOn (fun y : E => 2 * ((2 * N * ‖y‖) ^ α - 1) * nlKernel d σ y)
-      (fun y => 2 * (2 * N) ^ α * ‖y‖ ^ (-((d : ℝ) + (σ - α))) - 2 * nlKernel d σ y)
-      (ball 0 (1 / 2))ᶜ := fun y hy => by
+  have heq : EqOn (fun y : E ↦ 2 * ((2 * N * ‖y‖) ^ α - 1) * nlKernel d σ y)
+      (fun y ↦ 2 * (2 * N) ^ α * ‖y‖ ^ (-((d : ℝ) + (σ - α))) - 2 * nlKernel d σ y)
+      (ball 0 (1 / 2))ᶜ := fun y hy ↦ by
     have hy0 : 0 < ‖y‖ := by
       have : (1 / 2 : ℝ) ≤ ‖y‖ := by simpa using hy
       linarith
@@ -128,7 +128,7 @@ theorem integral_growth (hd : 0 < d) {N α σ : ℝ} (hN : 0 < N) (hα : 0 < α)
       ring, Real.rpow_add hy0]
     ring
   have hint : IntegrableOn
-      (fun y : E => 2 * (2 * N) ^ α * ‖y‖ ^ (-((d : ℝ) + (σ - α))) - 2 * nlKernel d σ y)
+      (fun y : E ↦ 2 * (2 * N) ^ α * ‖y‖ ^ (-((d : ℝ) + (σ - α))) - 2 * nlKernel d σ y)
       (ball 0 (1 / 2))ᶜ := (h1.const_mul _).sub (h2.const_mul 2)
   refine ⟨hint.congr_fun heq.symm measurableSet_ball.compl, ?_⟩
   rw [setIntegral_congr_fun measurableSet_ball.compl heq, integral_sub (h1.const_mul _)
@@ -169,7 +169,7 @@ theorem tail_le_of_growth (hd : 0 < d) {σ₀ Lam N ε₂ : ℝ} (hσ₀ : 0 < �
   set α₀ : ℝ := min (σ₀ / 2) (min δ (Real.log (1 + δ) / Real.log N))
   have hα₀ : 0 < α₀ := lt_min (by positivity) (lt_min hδ (div_pos (Real.log_pos (by linarith))
     hlogN))
-  refine ⟨α₀, hα₀, min_le_left _ _, fun α hα hαα₀ σ hσ hσ2 v hv0 hvg x hx => ?_⟩
+  refine ⟨α₀, hα₀, min_le_left _ _, fun α hα hαα₀ σ hσ hσ2 v hv0 hvg x hx ↦ ?_⟩
   have hσ0 : 0 < σ := hσ₀.trans_le hσ
   have hασ : α ≤ σ₀ / 2 := hαα₀.trans (min_le_left _ _)
   have hαδ : α ≤ δ := hαα₀.trans ((min_le_right _ _).trans (min_le_left _ _))
@@ -186,7 +186,7 @@ theorem tail_le_of_growth (hd : 0 < d) {σ₀ Lam N ε₂ : ℝ} (hσ₀ : 0 < �
   -- pointwise domination
   have hdom : ∀ y : E, ENNReal.ofReal (max (-v (x + y)) 0 * nlKernel d σ y) ≤
       (ball (0 : E) (1 / 2))ᶜ.indicator
-        (fun y => ENNReal.ofReal (2 * ((2 * N * ‖y‖) ^ α - 1) * nlKernel d σ y)) y := by
+        (fun y ↦ ENNReal.ofReal (2 * ((2 * N * ‖y‖) ^ α - 1) * nlKernel d σ y)) y := by
     intro y
     have hk := nlKernel_nonneg σ y
     by_cases hxy : x + y ∈ ball (0 : E) 1
@@ -209,7 +209,7 @@ theorem tail_le_of_growth (hd : 0 < d) {σ₀ Lam N ε₂ : ℝ} (hσ₀ : 0 < �
     refine (lintegral_mono hdom).trans (le_of_eq ?_)
     rw [lintegral_indicator measurableSet_ball.compl, ← hBeq,
       ofReal_integral_eq_lintegral_ofReal hBint]
-    refine (ae_restrict_iff' measurableSet_ball.compl).2 (.of_forall fun y hy => ?_)
+    refine (ae_restrict_iff' measurableSet_ball.compl).2 (.of_forall fun y hy ↦ ?_)
     have hy : (1 / 2 : ℝ) ≤ ‖y‖ := by simpa using hy
     have : 1 ≤ (2 * N * ‖y‖) ^ α := Real.one_le_rpow (by nlinarith) hα.le
     exact mul_nonneg (by linarith) (nlKernel_nonneg σ y)
@@ -249,14 +249,14 @@ theorem tail_le_of_growth (hd : 0 < d) {σ₀ Lam N ε₂ : ℝ} (hσ₀ : 0 < �
 /-- **Rescaling a supersolution** to unit scale: from `𝓜⁻ u ≤ ε` in `B_1` to
 `𝓜⁻ (a (u(r ·) + c)) ≤ a r^σ ε` in `B_1`, for `0 < r ≤ 1`, `a > 0`. -/
 theorem IsNonlocalPucciSuper.rescale {σ lam Lam ε : ℝ} (hσ0 : 0 < σ) {u : E → ℝ}
-    (hu : IsNonlocalPucciSuper σ lam Lam (fun _ => ε) (ball 0 1) u) {r : ℝ} (hr : 0 < r)
+    (hu : IsNonlocalPucciSuper σ lam Lam (fun _ ↦ ε) (ball 0 1) u) {r : ℝ} (hr : 0 < r)
     (hr1 : r ≤ 1) (c : ℝ) {a : ℝ} (ha : 0 < a) :
-    IsNonlocalPucciSuper σ lam Lam (fun _ => a * (r ^ σ * ε)) (ball 0 1)
-      (fun z => a * (u (r • z) + c)) := by
+    IsNonlocalPucciSuper σ lam Lam (fun _ ↦ a * (r ^ σ * ε)) (ball 0 1)
+      (fun z ↦ a * (u (r • z) + c)) := by
   have h1 : ball (0 : E) (r * r⁻¹) = ball 0 1 := by rw [mul_inv_cancel₀ hr.ne']
   rw [← h1] at hu
   have h2 := ((hu.comp_affine hσ0.le hr).mono (ball_subset_ball (one_le_inv_iff₀.2 ⟨hr, hr1⟩))
-    (fun _ _ => le_rfl)).add_const hσ0 c |>.const_mul ha
+    (fun _ _ ↦ le_rfl)).add_const hσ0 c |>.const_mul ha
   simpa using h2
 
 variable (d) in
@@ -266,7 +266,7 @@ theorem exists_le_of_half_volume_le_of_isNonlocalPucciSuper_of_growth (hd : 0 < 
     {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL : lam ≤ Lam) (hσ₀ : 0 < σ₀) :
     ∃ (N : ℕ) (θ ε₂ α₀ : ℝ), 2 ≤ N ∧ 0 < θ ∧ θ ≤ 1 / 2 ∧ 0 < ε₂ ∧ 0 < α₀ ∧ α₀ ≤ σ₀ / 2 ∧
       ∀ α, 0 < α → α ≤ α₀ → ∀ σ, σ₀ ≤ σ → σ < 2 →
-      ∀ v : E → ℝ, IsNonlocalPucciSuper σ lam Lam (fun _ => ε₂) (ball 0 1) v →
+      ∀ v : E → ℝ, IsNonlocalPucciSuper σ lam Lam (fun _ ↦ ε₂) (ball 0 1) v →
       (∀ y ∈ ball (0 : E) 1, 0 ≤ v y) →
       (∀ y : E, 1 ≤ ‖y‖ → -(2 * (((N : ℝ) * ‖y‖) ^ α - 1)) ≤ v y) →
       ENNReal.ofReal (1 / 2) * volume (ball (0 : E) (1 / N)) ≤
@@ -278,7 +278,7 @@ theorem exists_le_of_half_volume_le_of_isNonlocalPucciSuper_of_growth (hd : 0 < 
     have : (2 : ℝ) ≤ N := by exact_mod_cast hN
     linarith
   obtain ⟨α₀, hα₀, hα₀σ, htail⟩ := tail_le_of_growth d hd hσ₀ (hl.le.trans hlL) hN1 hε₂
-  exact ⟨N, θ, ε₂, α₀, hN, hθ, hθ1, hε₂, hα₀, hα₀σ, fun α hα hαα₀ σ hσ hσ2 v hv hv0 hvg hdens =>
+  exact ⟨N, θ, ε₂, α₀, hN, hθ, hθ1, hε₂, hα₀, hα₀σ, fun α hα hαα₀ σ hσ hσ2 v hv hv0 hvg hdens ↦
     hdec σ hσ hσ2 v hv hv0 (htail α hα hαα₀ σ hσ hσ2 v hv0 hvg) hdens⟩
 
 /-- `(N^{−α})^n = (N^n)^{−α}`. -/
@@ -361,15 +361,15 @@ theorem growth_of_history {N : ℕ} (hN : 2 ≤ N) {α : ℝ} (hα : 0 < α) {u 
 /-- Extending monotone sequences after the index `k`. -/
 theorem extend_seq {m M : ℕ → ℝ} (hm : Monotone m) (hM : Antitone M) {k : ℕ} {a b : ℝ}
     (ha : m k ≤ a) (hb : b ≤ M k) :
-    Monotone (fun i => if i ≤ k then m i else a) ∧ Antitone
-        (fun i => if i ≤ k then M i else b) := by
+    Monotone (fun i ↦ if i ≤ k then m i else a) ∧ Antitone
+        (fun i ↦ if i ≤ k then M i else b) := by
   constructor
-  · refine monotone_nat_of_le_succ fun n => ?_
+  · refine monotone_nat_of_le_succ fun n ↦ ?_
     rcases lt_trichotomy n k with h | rfl | h
     · simp [h.le, Nat.succ_le_of_lt h, hm (Nat.le_succ n)]
     · simpa using ha
     · simp [h.not_ge, (h.trans (Nat.lt_succ_self n)).not_ge]
-  · refine antitone_nat_of_succ_le fun n => ?_
+  · refine antitone_nat_of_succ_le fun n ↦ ?_
     rcases lt_trichotomy n k with h | rfl | h
     · simp [h.le, Nat.succ_le_of_lt h, hM (Nat.le_succ n)]
     · simpa using hb
@@ -389,8 +389,8 @@ Hölder estimate. -/
 theorem exists_oscillation_decay_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam)
     (hlL : lam ≤ Lam) (hσ₀ : 0 < σ₀) :
     ∃ (N : ℕ) (α ε₄ : ℝ), 2 ≤ N ∧ 0 < α ∧ 0 < ε₄ ∧ ∀ σ, σ₀ ≤ σ → σ < 2 → ∀ u : E → ℝ,
-      IsNonlocalPucciSub σ lam Lam (fun _ => -ε₄) (ball 0 1) u →
-      IsNonlocalPucciSuper σ lam Lam (fun _ => ε₄) (ball 0 1) u → (∀ x, |u x| ≤ 1 / 2) →
+      IsNonlocalPucciSub σ lam Lam (fun _ ↦ -ε₄) (ball 0 1) u →
+      IsNonlocalPucciSuper σ lam Lam (fun _ ↦ ε₄) (ball 0 1) u → (∀ x, |u x| ≤ 1 / 2) →
       ∀ k : ℕ, ∃ m M : ℕ → ℝ, Monotone m ∧ Antitone M ∧ M 0 = 1 / 2 ∧
         ∀ i ≤ k, M i - m i = ((N : ℝ) ^ (-α)) ^ i ∧
           ∀ y ∈ ball (0 : E) ((1 / (N : ℝ)) ^ i), m i ≤ u y ∧ u y ≤ M i := by
@@ -424,10 +424,10 @@ theorem exists_oscillation_decay_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ 
   have hq1' : q ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hN1.le (by linarith)
   induction k with
   | zero =>
-    refine ⟨fun _ => -1 / 2, fun _ => 1 / 2, monotone_const, antitone_const, rfl,
-      fun i hi => ?_⟩
+    refine ⟨fun _ ↦ -1 / 2, fun _ ↦ 1 / 2, monotone_const, antitone_const, rfl,
+      fun i hi ↦ ?_⟩
     obtain rfl : i = 0 := by omega
-    refine ⟨by norm_num, fun y _ => ?_⟩
+    refine ⟨by norm_num, fun y _ ↦ ?_⟩
     have := abs_le.1 (hu y)
     constructor <;> linarith [this.1, this.2]
   | succ k ih =>
@@ -446,33 +446,33 @@ theorem exists_oscillation_decay_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ 
         _ = ε₂ := one_mul _
     -- the two normalized functions
     have hv := (hsup.rescale hσ0 hr hr1 (-m k) (by positivity : 0 < 2 / s)).mono subset_rfl
-      (g := fun _ => ε₂) fun _ _ => hrσ
-    have hv' := ((hsub.neg.mono subset_rfl (g := fun _ => ε₂ / 2)
-      fun _ _ => by simp).rescale hσ0 hr hr1 (M k) (by positivity : 0 < 2 / s)).mono subset_rfl
-      (g := fun _ => ε₂) fun _ _ => hrσ
-    have hmemr : ∀ y ∈ ball (0 : E) 1, r • y ∈ ball (0 : E) ((1 / (N : ℝ)) ^ k) := fun y hy => by
+      (g := fun _ ↦ ε₂) fun _ _ ↦ hrσ
+    have hv' := ((hsub.neg.mono subset_rfl (g := fun _ ↦ ε₂ / 2)
+      fun _ _ ↦ by simp).rescale hσ0 hr hr1 (M k) (by positivity : 0 < 2 / s)).mono subset_rfl
+      (g := fun _ ↦ ε₂) fun _ _ ↦ hrσ
+    have hmemr : ∀ y ∈ ball (0 : E) 1, r • y ∈ ball (0 : E) ((1 / (N : ℝ)) ^ k) := fun y hy ↦ by
       rw [mem_ball_zero_iff] at hy ⊢
       rw [norm_smul, Real.norm_of_nonneg hr.le]
       exact mul_lt_of_lt_one_right hr hy
-    have hv0 : ∀ y ∈ ball (0 : E) 1, 0 ≤ 2 / s * (u (r • y) + -m k) := fun y hy => by
+    have hv0 : ∀ y ∈ ball (0 : E) 1, 0 ≤ 2 / s * (u (r • y) + -m k) := fun y hy ↦ by
       have := (hbdk _ (hmemr y hy)).1; exact mul_nonneg (by positivity) (by linarith)
-    have hv'0 : ∀ y ∈ ball (0 : E) 1, 0 ≤ 2 / s * (-u (r • y) + M k) := fun y hy => by
+    have hv'0 : ∀ y ∈ ball (0 : E) 1, 0 ≤ 2 / s * (-u (r • y) + M k) := fun y hy ↦ by
       have := (hbdk _ (hmemr y hy)).2; exact mul_nonneg (by positivity) (by linarith)
-    have hgrowth := fun z hz => growth_of_history hN hα hu hm hM hM0
-      (fun i hi => (h i hi).1) (fun i hi => (h i hi).2) z hz
+    have hgrowth := fun z hz ↦ growth_of_history hN hα hu hm hM hM0
+      (fun i hi ↦ (h i hi).1) (fun i hi ↦ (h i hi).2) z hz
     have hvg : ∀ z : E, 1 ≤ ‖z‖ → -(2 * (((N : ℝ) * ‖z‖) ^ α - 1)) ≤
-        2 / s * (u (r • z) + -m k) := fun z hz => by
+        2 / s * (u (r • z) + -m k) := fun z hz ↦ by
       have := (hgrowth z hz).1
       rw [← hq_def, ← hs_def, ← hr_def] at this
       rwa [← sub_eq_add_neg]
     have hv'g : ∀ z : E, 1 ≤ ‖z‖ → -(2 * (((N : ℝ) * ‖z‖) ^ α - 1)) ≤
-        2 / s * (-u (r • z) + M k) := fun z hz => by
+        2 / s * (-u (r • z) + M k) := fun z hz ↦ by
       have := (hgrowth z hz).2
       rw [← hq_def, ← hs_def, ← hr_def] at this
       rwa [neg_add_eq_sub]
     -- a point of `B_{N^{−(k+1)}}` comes from `B_{1/N}`
     have hback : ∀ y ∈ ball (0 : E) ((1 / (N : ℝ)) ^ (k + 1)),
-        r⁻¹ • y ∈ ball (0 : E) (1 / N) ∧ r • (r⁻¹ • y) = y := fun y hy => by
+        r⁻¹ • y ∈ ball (0 : E) (1 / N) ∧ r • (r⁻¹ • y) = y := fun y hy ↦ by
       refine ⟨?_, smul_inv_smul₀ hr.ne' y⟩
       rw [mem_ball_zero_iff] at hy ⊢
       rw [norm_smul, Real.norm_of_nonneg (by positivity), inv_mul_lt_iff₀ hr]
@@ -484,7 +484,7 @@ theorem exists_oscillation_decay_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ 
     -- the dichotomy
     have hcov : ball (0 : E) (1 / N) ⊆ {y | y ∈ ball (0 : E) (1 / N) ∧ 1 ≤ 2 / s * (u
         (r • y) + -m k)} ∪
-        {y | y ∈ ball (0 : E) (1 / N) ∧ 1 ≤ 2 / s * (-u (r • y) + M k)} := fun y hy => by
+        {y | y ∈ ball (0 : E) (1 / N) ∧ 1 ≤ 2 / s * (-u (r • y) + M k)} := fun y hy ↦ by
       by_cases h1 : 1 ≤ 2 / s * (u (r • y) + -m k)
       · exact Or.inl ⟨hy, h1⟩
       · refine Or.inr ⟨hy, ?_⟩
@@ -508,13 +508,13 @@ theorem exists_oscillation_decay_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ 
     · have hθv := hdec α hα (min_le_left _ _) σ hσ hσ2 _ hv hv0 hvg hd1
       obtain ⟨hmono, hanti⟩ := extend_seq hm hM (k := k) (a := M k - q ^ (k + 1)) (b := M k)
         (by rw [hsq]; nlinarith) le_rfl
-      refine ⟨_, _, hmono, hanti, by simpa using hM0, fun i hi => ?_⟩
+      refine ⟨_, _, hmono, hanti, by simpa using hM0, fun i hi ↦ ?_⟩
       rcases Nat.lt_or_ge i (k + 1) with hik | hik
       · have hik' : i ≤ k := Nat.lt_succ_iff.1 hik
         simpa [hik'] using h i hik'
       · obtain rfl : i = k + 1 := le_antisymm hi hik
         simp only [show ¬ k + 1 ≤ k from Nat.not_succ_le_self k, if_false]
-        refine ⟨by ring, fun y hy => ⟨?_, (hbdk y (hsub' hy)).2⟩⟩
+        refine ⟨by ring, fun y hy ↦ ⟨?_, (hbdk y (hsub' hy)).2⟩⟩
         obtain ⟨hy', hry⟩ := hback y hy
         have := hθv _ hy'
         rw [hry] at this
@@ -528,13 +528,13 @@ theorem exists_oscillation_decay_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ 
     · have hθv := hdec α hα (min_le_left _ _) σ hσ hσ2 _ hv' hv'0 hv'g hd2
       obtain ⟨hmono, hanti⟩ := extend_seq hm hM (k := k) (a := m k) (b := m k + q ^ (k + 1))
         le_rfl (by rw [hsq]; nlinarith)
-      refine ⟨_, _, hmono, hanti, by simpa using hM0, fun i hi => ?_⟩
+      refine ⟨_, _, hmono, hanti, by simpa using hM0, fun i hi ↦ ?_⟩
       rcases Nat.lt_or_ge i (k + 1) with hik | hik
       · have hik' : i ≤ k := Nat.lt_succ_iff.1 hik
         simpa [hik'] using h i hik'
       · obtain rfl : i = k + 1 := le_antisymm hi hik
         simp only [show ¬ k + 1 ≤ k from Nat.not_succ_le_self k, if_false]
-        refine ⟨by ring, fun y hy => ⟨(hbdk y (hsub' hy)).1, ?_⟩⟩
+        refine ⟨by ring, fun y hy ↦ ⟨(hbdk y (hsub' hy)).1, ?_⟩⟩
         obtain ⟨hy', hry⟩ := hback y hy
         have := hθv _ hy'
         rw [hry] at this
@@ -551,8 +551,8 @@ variable (d) in
 theorem holder_at_zero (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL : lam ≤ Lam)
     (hσ₀ : 0 < σ₀) :
     ∃ α C ε₄ : ℝ, 0 < α ∧ 0 < C ∧ 0 < ε₄ ∧ ∀ σ, σ₀ ≤ σ → σ < 2 → ∀ u : E → ℝ,
-      IsNonlocalPucciSub σ lam Lam (fun _ => -ε₄) (ball 0 1) u →
-      IsNonlocalPucciSuper σ lam Lam (fun _ => ε₄) (ball 0 1) u → (∀ x, |u x| ≤ 1 / 2) →
+      IsNonlocalPucciSub σ lam Lam (fun _ ↦ -ε₄) (ball 0 1) u →
+      IsNonlocalPucciSuper σ lam Lam (fun _ ↦ ε₄) (ball 0 1) u → (∀ x, |u x| ≤ 1 / 2) →
       ∀ z ∈ ball (0 : E) 1, |u z - u 0| ≤ C * ‖z‖ ^ α := by
   obtain ⟨N, α, ε₄, hN, hα, hε₄, hit⟩ := exists_oscillation_decay_of_isNonlocalPucci d hd hl hlL hσ₀
   have hN1 : (1 : ℝ) < N := by

@@ -46,7 +46,7 @@ theorem exists_collisionDifferenceEnergyWith_gaussian_comparable_cone (K : Colli
   let a := ENNReal.ofReal (A * M)
   let b := ENNReal.ofReal (B * M)
   refine ⟨a, b, ENNReal.ofReal_pos.mpr (mul_pos hA hM), ENNReal.ofReal_ne_top,
-    ENNReal.ofReal_ne_top, fun g hg => ?_⟩
+    ENNReal.ofReal_ne_top, fun g hg ↦ ?_⟩
   let W (v : V) (e : S) (t : ℝ) :=
     ENNReal.ofReal (t ^ (-1 - 2 * s) * (g (v + t • (e : V)) - g v) ^ 2)
   let U (v : V) (e : S) (y : (ℝ ∙ (e : V))ᗮ) :=
@@ -58,8 +58,8 @@ theorem exists_collisionDifferenceEnergyWith_gaussian_comparable_cone (K : Colli
         ENNReal.ofReal (collisionGaussian 3 ρ (v + ↑y) * (g (v + t • (e : V)) - g v) ^ 2))
   have hpoint (v : V) (e : S) (t : ℝ) (ht : 0 < t) (y : (ℝ ∙ (e : V))ᗮ) :
       let I := {y : (ℝ ∙ (e : V))ᗮ | L * t ≤ ‖y‖}
-      a * (I.indicator (fun y => U v e y * W v e t) y) ≤ D v e t y ∧
-      D v e t y ≤ b * (I.indicator (fun y => U v e y * W v e t) y) := by
+      a * (I.indicator (fun y ↦ U v e y * W v e t) y) ≤ D v e t y ∧
+      D v e t y ≤ b * (I.indicator (fun y ↦ U v e y * W v e t) y) := by
     let I := {y : (ℝ ∙ (e : V))ᗮ | L * t ≤ ‖y‖}
     have he := norm_eq_of_mem_sphere e
     let r := ‖t • (e : V) + ↑y‖
@@ -153,13 +153,13 @@ theorem exists_collisionDifferenceEnergyWith_gaussian_comparable_cone (K : Colli
   have heq (v : V) (e : S) (t : ℝ) :
       (∫⁻ y : (ℝ ∙ (e : V))ᗮ in {y | L * t ≤ ‖y‖}, U v e y) * W v e t =
         ∫⁻ y : (ℝ ∙ (e : V))ᗮ, ({y | L * t ≤ ‖y‖} : Set ((ℝ ∙ (e : V))ᗮ)).indicator
-          (fun y => U v e y * W v e t) y := by
+          (fun y ↦ U v e y * W v e t) y := by
     rw [lintegral_indicator (measurableSet_le measurable_const measurable_norm)]
     exact (lintegral_mul_const' _ _ ENNReal.ofReal_ne_top).symm
   have hmodel : conePlaneEnergy p β s ρ L g =
       ∫⁻ v : V, ∫⁻ e : S, (∫⁻ t in Ioi (0 : ℝ), ∫⁻ y : (ℝ ∙ (e : V))ᗮ,
         ({y | L * t ≤ ‖y‖} : Set ((ℝ ∙ (e : V))ᗮ)).indicator
-          (fun y => U v e y * W v e t) y) ∂sphereMeasure 3 := by
+          (fun y ↦ U v e y * W v e t) y) ∂sphereMeasure 3 := by
     unfold conePlaneEnergy
     apply lintegral_congr
     intro v
@@ -171,11 +171,11 @@ theorem exists_collisionDifferenceEnergyWith_gaussian_comparable_cone (K : Colli
   rw [hmodel]
   constructor
   · simp_rw [← lintegral_const_mul' a _ (show a ≠ ⊤ from ENNReal.ofReal_ne_top)]
-    exact lintegral_mono fun v => lintegral_mono fun e => setLIntegral_mono' measurableSet_Ioi
-      fun t ht => lintegral_mono fun y => (hpoint v e t ht y).1
+    exact lintegral_mono fun v ↦ lintegral_mono fun e ↦ setLIntegral_mono' measurableSet_Ioi
+      fun t ht ↦ lintegral_mono fun y ↦ (hpoint v e t ht y).1
   · simp_rw [← lintegral_const_mul' b _ (show b ≠ ⊤ from ENNReal.ofReal_ne_top)]
-    exact lintegral_mono fun v => lintegral_mono fun e => setLIntegral_mono' measurableSet_Ioi
-      fun t ht => lintegral_mono fun y => (hpoint v e t ht y).2
+    exact lintegral_mono fun v ↦ lintegral_mono fun e ↦ setLIntegral_mono' measurableSet_Ioi
+      fun t ht ↦ lintegral_mono fun y ↦ (hpoint v e t ht y).2
 
 /-- For a kernel supported below the angular cutoff, the collision-difference
 energy and the model energy on the corresponding cone are comparable. -/
@@ -238,7 +238,7 @@ theorem exists_collisionDifferenceEnergyWith_gaussian_add_weighted_comparable_lo
   have hR' : R' ≠ ⊤ := ENNReal.mul_ne_top (ENNReal.mul_ne_top hbt' hF)
     (max_lt (ENNReal.inv_ne_top.mpr ha.ne').lt_top hE.lt_top).ne
   refine ⟨max (R + 1) (R' + 1), (max_lt (ENNReal.add_ne_top.mpr ⟨hR, by simp⟩).lt_top
-    (ENNReal.add_ne_top.mpr ⟨hR', by simp⟩).lt_top).ne, fun g hg => ?_⟩
+    (ENNReal.add_ne_top.mpr ⟨hR', by simp⟩).lt_top).ne, fun g hg ↦ ?_⟩
   let W := ∫⁻ v : V, ENNReal.ofReal (bracket v ^ (α + β + 2 * s) * g v ^ 2)
   have hW : p + β - 1 = α + β + 2 * s := by dsimp [p]; ring
   have hW' : p' + β' - 1 = α + β + 2 * s := by rw [← hps, hW]
@@ -313,7 +313,7 @@ theorem exists_collisionDifferenceEnergy_add_weighted_regularized_comparable_loc
       collisionDifferenceEnergy (K.regularizedPower γ) g + W ≤
         D * (collisionDifferenceEnergy K g + W) := by
   have hk' : Measurable (K.regularizedPower γ).kin := by
-    change Measurable fun r : ℝ => (1 + r ^ 2) ^ (γ / 2)
+    change Measurable fun r : ℝ ↦ (1 + r ^ 2) ^ (γ / 2)
     fun_prop
   have hkin₀ (r : ℝ) (hr : 0 < r) : K.kin r = r ^ γ * bracket r ^ (0 : ℝ) := by
     simpa only [Real.rpow_zero, mul_one] using hkin r hr

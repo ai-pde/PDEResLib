@@ -29,7 +29,7 @@ noncomputable def Cc_inftyU (d : ℕ+) (U : Set (Fin d → ℝ)) : Submodule ℝ
   smul_mem' a f hf:= by
     refine ⟨hf.1.smul, ?_, contDiff_const.smul hf.2.2⟩
     calc tsupport (a • f)
-      _ = tsupport ((fun _ => a) * f) := rfl
+      _ = tsupport ((fun _ ↦ a) * f) := rfl
       _ ⊆ tsupport f := tsupport_mul_subset_right
       _ ⊆ U := hf.2.1
 

@@ -68,15 +68,15 @@ theorem macro_linear_stability {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : 
                   Spectral.HasEigenvalue TL.generator z := by
   obtain ⟨k1, hk1, hcp⟩ := compact_perturbation P hχ w hr
   obtain ⟨k2, -, hgen⟩ := exists_c0Semigroup_LE P hχ w hr
-  refine ⟨max k1 k2, hk1.trans (le_max_left _ _), fun η hη => ?_⟩
+  refine ⟨max k1 k2, hk1.trans (le_max_left _ _), fun η hη ↦ ?_⟩
   obtain ⟨Rη, hRη, hcpη⟩ := hcp η hη
-  refine ⟨Rη, hRη, fun k hk => ?_⟩
+  refine ⟨Rη, hRη, fun k hk ↦ ?_⟩
   obtain ⟨ϖ, hϖ, Cb, hCb, hcoer, K0, ha, hb, -, hdS, hdE⟩ :=
     hcpη k ((le_max_left _ _).trans hk)
   obtain ⟨TL, hTL, -⟩ := hgen η hη k ((le_max_right _ _).trans hk) ϖ hϖ
   obtain ⟨TD, hTD, hbD, hbL, hres⟩ := semigroup_estimates P TL hTL (kOnX P w hϖ k K0) hdE
   refine ⟨ϖ, hϖ, Cb, hCb, hcoer, K0, ha, hb, hdS, TL, TD, hTL, hTD, hbD, hbL, hres,
-    fun lamS hlamS => ?_⟩
+    fun lamS hlamS ↦ ?_⟩
   exact hyperbolic_decomposition_abstract TL TD _ hb hTD hbD hlamS
 
 end LinearStability

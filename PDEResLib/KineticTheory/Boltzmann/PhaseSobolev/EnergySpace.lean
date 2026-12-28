@@ -25,7 +25,7 @@ def components (u : PhaseSobolevSpace I weight) : PhaseComponents I := u.ofGraph
 
 /-- The stored components determine a Sobolev element. -/
 theorem components_injective : Function.Injective (@components dx dv I weight) :=
-  fun ⟨_⟩ ⟨_⟩ h => congrArg PhaseSobolevSpace.mk (Subtype.ext h)
+  fun ⟨_⟩ ⟨_⟩ h ↦ congrArg PhaseSobolevSpace.mk (Subtype.ext h)
 
 /-- The equivalence used to give the space its additive operations. -/
 def equivGraph : PhaseSobolevSpace I weight ≃ phaseSobolevGraph I weight where
@@ -40,15 +40,15 @@ instance instAddCommGroup : AddCommGroup (PhaseSobolevSpace I weight) :=
 
 /-- Scalars act on every weighted component. -/
 instance instSMul : SMul ℝ (PhaseSobolevSpace I weight) :=
-  ⟨fun c u => ⟨c • u.ofGraph⟩⟩
+  ⟨fun c u ↦ ⟨c • u.ofGraph⟩⟩
 
 /-- Real linear structure on the weighted derivative space. -/
 instance instModule : Module ℝ (PhaseSobolevSpace I weight) :=
   Function.Injective.module ℝ
     { toFun := components
       map_zero' := rfl
-      map_add' := fun _ _ => rfl }
-    components_injective (fun _ _ => rfl)
+      map_add' := fun _ _ ↦ rfl }
+    components_injective (fun _ _ ↦ rfl)
 
 /-- The projection to the product, as a real linear map. -/
 def componentsLinear : PhaseSobolevSpace I weight →ₗ[ℝ] PhaseComponents I where
@@ -87,7 +87,7 @@ instance instCompleteSpace : CompleteSpace (PhaseSobolevSpace I weight) := by
   apply (completeSpace_iff_isComplete_range isometry_components.isUniformInducing).mpr
   have h : Set.range (@components dx dv I weight) = phaseSobolevGraph I weight := by
     ext u
-    exact ⟨fun ⟨f, hf⟩ => hf ▸ f.ofGraph.property, fun hu => ⟨⟨⟨u, hu⟩⟩, rfl⟩⟩
+    exact ⟨fun ⟨f, hf⟩ ↦ hf ▸ f.ofGraph.property, fun hu ↦ ⟨⟨⟨u, hu⟩⟩, rfl⟩⟩
   rw [h]
   exact (isClosed_phaseSobolevGraph I weight).isComplete
 
@@ -115,7 +115,7 @@ theorem PhaseSobolevSpace.memPhaseSobolev {I : PhaseDerivativeSet dx dv}
     (mem_phaseSobolevGraph_iff weight u.components).mp u.ofGraph.property, ?_⟩
   intro a ha
   let i : PhaseDerivativeIndex I := ⟨a, ha⟩
-  exact (Lp.memLp (u.components i)).ae_eq (ae_of_all _ fun z =>
+  exact (Lp.memLp (u.components i)).ae_eq (ae_of_all _ fun z ↦
     (phaseWeight_mul_componentRepresentative weight u.components i z).symm)
 
 /-- A physical field with the given weighted weak derivatives yields a
@@ -125,10 +125,10 @@ theorem MemPhaseSobolev.exists_representative {I : PhaseDerivativeSet dx dv}
     {f : PhaseSpace dx dv → ℝ} (hf : MemPhaseSobolev I weight f) :
     ∃ u : PhaseSobolevSpace I weight, u.representative =ᵐ[volume] f := by
   obtain ⟨D, h0, hD, hLp⟩ := hf
-  let U : PhaseComponents I := WithLp.toLp 2 fun a =>
+  let U : PhaseComponents I := WithLp.toLp 2 fun a ↦
     (hLp a.val a.property).toLp _
   have hU (a : PhaseDerivativeIndex I) :
-      ⇑(U a) =ᵐ[volume] fun z => weight a.val z.2 * D a.val z :=
+      ⇑(U a) =ᵐ[volume] fun z ↦ weight a.val z.2 * D a.val z :=
     MemLp.coeFn_toLp (hLp a.val a.property)
   have hRep (a : PhaseDerivativeIndex I) :
       phaseComponentRepresentative weight U a.val =ᵐ[volume] D a.val := by
@@ -154,7 +154,7 @@ theorem memPhaseSobolev_iff_exists_representative {I : PhaseDerivativeSet dx dv}
     {f : PhaseSpace dx dv → ℝ} :
     MemPhaseSobolev I weight f ↔
       ∃ u : PhaseSobolevSpace I weight, u.representative =ᵐ[volume] f :=
-  ⟨MemPhaseSobolev.exists_representative, fun ⟨u, hu⟩ => u.memPhaseSobolev.congr_ae hu⟩
+  ⟨MemPhaseSobolev.exists_representative, fun ⟨u, hu⟩ ↦ u.memPhaseSobolev.congr_ae hu⟩
 
 /-- A phase Sobolev field is determined by its physical representative
 up to equality almost everywhere. -/
@@ -186,10 +186,10 @@ theorem PhaseSobolevSpace.norm_sq_eq_integral {I : PhaseDerivativeSet dx dv}
       ∫ z, (weight a.val z.2 *
         phaseComponentRepresentative weight u.components a.val z) ^ 2 := by
   rw [u.norm_sq]
-  refine Finset.sum_congr rfl fun a _ => ?_
+  refine Finset.sum_congr rfl fun a _ ↦ ?_
   rw [← real_inner_self_eq_norm_sq, MeasureTheory.L2.inner_def]
   apply integral_congr_ae
-  refine ae_of_all _ fun z => ?_
+  refine ae_of_all _ fun z ↦ ?_
   change inner ℝ (u.components a z) (u.components a z) =
     (weight a.val z.2 * phaseComponentRepresentative weight u.components a.val z) ^ 2
   simp only [Real.inner_apply, phaseWeight_mul_componentRepresentative, pow_two]

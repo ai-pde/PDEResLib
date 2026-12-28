@@ -31,12 +31,12 @@ variable {f : (ι → ℝ) → E}
 omit [Fintype ι] [NormedSpace ℝ E] in
 /-- The supremum norm of `f` is nonnegative. -/
 theorem supNorm_nonneg (f : (ι → ℝ) → E) : 0 ≤ supNorm f :=
-  Real.iSup_nonneg fun x => norm_nonneg (f x)
+  Real.iSup_nonneg fun x ↦ norm_nonneg (f x)
 
 omit [Fintype ι] [NormedSpace ℝ E] in
-/-- If `range fun x => ‖f x‖` is bounded above, then the norm of `f x` is bounded above by the
+/-- If `range fun x ↦ ‖f x‖` is bounded above, then the norm of `f x` is bounded above by the
 supremum norm of `f`. -/
-theorem norm_le_supNorm (hb : BddAbove (range fun x => ‖f x‖)) (x : ι → ℝ) :
+theorem norm_le_supNorm (hb : BddAbove (range fun x ↦ ‖f x‖)) (x : ι → ℝ) :
     ‖f x‖ ≤ supNorm f :=
   le_ciSup hb x
 
@@ -48,7 +48,7 @@ theorem supNorm_le {C : ℝ} (hC : 0 ≤ C) (h : ∀ x, ‖f x‖ ≤ C) : supNo
 omit [NormedSpace ℝ E] in
 /-- A continuous periodic function has bounded norm. -/
 theorem IsPeriodic.bddAbove_norm (hf : IsPeriodic f) (hc : Continuous f) :
-    BddAbove (range fun x => ‖f x‖) := by
+    BddAbove (range fun x ↦ ‖f x‖) := by
   obtain ⟨C, hC⟩ := hf.exists_bound hc
   exact ⟨C, by rintro _ ⟨x, rfl⟩; exact hC x⟩
 
@@ -62,7 +62,7 @@ theorem IsPeriodic.norm_le_supNorm (hf : IsPeriodic f) (hc : Continuous f) (x : 
 omit [NormedSpace ℝ E] in
 /-- `‖f‖_{L^p(𝕋^ι)} ≤ sup |f|` for a bounded function. -/
 theorem eLpNorm_le_supNorm (hfm : AEStronglyMeasurable f (vol ι))
-    (hb : BddAbove (range fun x => ‖f x‖)) (p : ENNReal) :
+    (hb : BddAbove (range fun x ↦ ‖f x‖)) (p : ENNReal) :
     eLpNorm f p (vol ι) ≤ ENNReal.ofReal (supNorm f) :=
   eLpNorm_le_of_forall_le hfm (Torus.norm_le_supNorm hb)
 
@@ -97,19 +97,19 @@ variable {f : (ι → ℝ) → E}
 
 /-- `cNorm k f` is nonnegative. -/
 theorem cNorm_nonneg (k : ℕ) (f : (ι → ℝ) → E) : 0 ≤ cNorm k f :=
-  Finset.sum_nonneg fun _ _ => supNorm_nonneg _
+  Finset.sum_nonneg fun _ _ ↦ supNorm_nonneg _
 
 /-- If `j ≤ k`, then the supremum norm of `iteratedFDeriv ℝ j f` is bounded above by `cNorm k f`.
 -/
 theorem supNorm_iteratedFDeriv_le_cNorm {j k : ℕ} (hj : j ≤ k) (f : (ι → ℝ) → E) :
     supNorm (iteratedFDeriv ℝ j f) ≤ cNorm k f :=
-  Finset.single_le_sum (fun i _ => supNorm_nonneg (iteratedFDeriv ℝ i f))
+  Finset.single_le_sum (fun i _ ↦ supNorm_nonneg (iteratedFDeriv ℝ i f))
     (Finset.mem_range.2 (Nat.lt_succ_of_le hj))
 
 /-- If `k ≤ k'`, then `cNorm k f` is bounded above by `cNorm k' f`. -/
 theorem cNorm_mono {k k' : ℕ} (h : k ≤ k') (f : (ι → ℝ) → E) : cNorm k f ≤ cNorm k' f :=
   Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (by omega))
-    fun _ _ _ => supNorm_nonneg _
+    fun _ _ _ ↦ supNorm_nonneg _
 
 /-- `cNorm 0 f` equals the supremum norm of `iteratedFDeriv ℝ 0 f`. -/
 theorem cNorm_zero_eq (f : (ι → ℝ) → E) : cNorm 0 f = supNorm (iteratedFDeriv ℝ 0 f) := by

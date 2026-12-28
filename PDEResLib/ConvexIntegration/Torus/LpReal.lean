@@ -21,8 +21,8 @@ variable {ι : Type*} [Fintype ι]
 
 /-- The `p`-th power of the absolute value of a continuous function is integrable on the torus. -/
 theorem integrable_abs_rpow {h : (ι → ℝ) → ℝ} (hc : Continuous h) {p : ℝ} (hp : 0 ≤ p) :
-    Integrable (fun x => |h x| ^ p) (vol ι) :=
-  integrable_vol_of_continuous (hc.abs.rpow_const fun _ => Or.inr hp)
+    Integrable (fun x ↦ |h x| ^ p) (vol ι) :=
+  integrable_vol_of_continuous (hc.abs.rpow_const fun _ ↦ Or.inr hp)
 
 /-- `‖h‖_{L^p} = (∫ |h|^p)^{1/p}` for continuous `h` and real `p ≥ 1`. -/
 theorem eLpNorm_ofReal_eq {h : (ι → ℝ) → ℝ} (hc : Continuous h) {p : ℝ} (hp : 1 ≤ p) :
@@ -33,8 +33,8 @@ theorem eLpNorm_ofReal_eq {h : (ι → ℝ) → ℝ} (hc : Continuous h) {p : �
     ENNReal.toReal_ofReal hp0.le]
   congr 1
   rw [ofReal_integral_eq_lintegral_ofReal (integrable_abs_rpow hc hp0.le)
-    (Filter.Eventually.of_forall fun x => Real.rpow_nonneg (abs_nonneg _) _)]
-  refine lintegral_congr fun x => ?_
+    (Filter.Eventually.of_forall fun x ↦ Real.rpow_nonneg (abs_nonneg _) _)]
+  refine lintegral_congr fun x ↦ ?_
   rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp0.le]
 
 /-- `‖h‖_{L^p}^p = ∫ |h|^p` as extended reals. -/

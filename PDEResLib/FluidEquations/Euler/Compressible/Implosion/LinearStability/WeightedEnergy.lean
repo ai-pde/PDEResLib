@@ -39,15 +39,15 @@ theorem re_integral_wInner_opE_eq {bg : Background} {s : ℝ} (h : CoeffSmooth b
   have hV' := HyperbolicEquations.WeightedL2.isTest_sqrt_smul hw hW
   have E := (wSys (SD h) hw).re_integral_inner_op_self hV'
   rw [HyperbolicEquations.WeightedL2.wSys_op (SD h) hw hW] at E
-  have hs : ∀ X, √(w X) * √(w X) = w X := fun X => Real.mul_self_sqrt (hw.1 X).le
-  have hL : (fun X => ⟪√(w X) • (SD h).op W X, √(w X) • W X⟫_ℂ) =
-      fun X => ((w X : ℝ) : ℂ) * wInner (opE bg s W X) (W X) := by
+  have hs : ∀ X, √(w X) * √(w X) = w X := fun X ↦ Real.mul_self_sqrt (hw.1 X).le
+  have hL : (fun X ↦ ⟪√(w X) • (SD h).op W X, √(w X) • W X⟫_ℂ) =
+      fun X ↦ ((w X : ℝ) : ℂ) * wInner (opE bg s W X) (W X) := by
     funext X
     rw [SD_op, ← Complex.coe_smul, ← Complex.coe_smul, inner_smul_left, inner_smul_right,
       Complex.conj_ofReal, inner_Dm_left, ← mul_assoc, ← Complex.ofReal_mul, hs]
-  have hR : (fun X => RCLike.re ⟪((1 / 2 : ℂ) • (wSys (SD h) hw).divA X -
+  have hR : (fun X ↦ RCLike.re ⟪((1 / 2 : ℂ) • (wSys (SD h) hw).divA X -
       (wSys (SD h) hw).B X) (√(w X) • W X), √(w X) • W X⟫_ℂ) =
-      fun X => w X * RCLike.re ⟪((1 / 2 : ℂ) • (SD h).divA X - (wSys (SD h) hw).B X) (W X),
+      fun X ↦ w X * RCLike.re ⟪((1 / 2 : ℂ) • (SD h).divA X - (wSys (SD h) hw).B X) (W X),
         W X⟫_ℂ := by
     funext X
     rw [ContinuousLinearMap.map_smul_of_tower, ← Complex.coe_smul, ← Complex.coe_smul,
@@ -60,14 +60,14 @@ theorem re_integral_wInner_opE_eq {bg : Background} {s : ℝ} (h : CoeffSmooth b
 
 /-! ### Product and power weights -/
 
-theorem good_mul {g j : R3 → ℝ} (hg : Good g) (hj : Good j) : Good fun X => g X * j X :=
-  ⟨fun X => mul_pos (hg.1 X) (hj.1 X), hg.2.mul hj.2⟩
+theorem good_mul {g j : R3 → ℝ} (hg : Good g) (hj : Good j) : Good fun X ↦ g X * j X :=
+  ⟨fun X ↦ mul_pos (hg.1 X) (hj.1 X), hg.2.mul hj.2⟩
 
-theorem good_pow {φ : R3 → ℝ} (hφ : Good φ) (n : ℕ) : Good fun X => φ X ^ n :=
-  ⟨fun X => pow_pos (hφ.1 X) n, hφ.2.pow n⟩
+theorem good_pow {φ : R3 → ℝ} (hφ : Good φ) (n : ℕ) : Good fun X ↦ φ X ^ n :=
+  ⟨fun X ↦ pow_pos (hφ.1 X) n, hφ.2.pow n⟩
 
 theorem pdw_mul {g j : R3 → ℝ} (hg : Good g) (hj : Good j) (k : Fin 3) (X : R3) :
-    pdw (fun X => g X * j X) k X = g X * pdw j k X + j X * pdw g k X := by
+    pdw (fun X ↦ g X * j X) k X = g X * pdw j k X + j X * pdw g k X := by
   unfold pdw
   rw [fderiv_fun_mul ((hg.2.differentiable (by simp)) X) ((hj.2.differentiable (by simp)) X)]
   simp
@@ -77,14 +77,14 @@ theorem wSys_B_mul (S : HyperbolicEquations.SymmetricSystem 3 5) {g j : R3 → �
     (hj : Good j) (X : R3) :
     (wSys S (good_mul hg hj)).B X =
       (wSys S hj).B X - ∑ k, (pdw g k X / (2 * g X)) • S.A k X := by
-  change S.B X - ∑ k, (pdw (fun X => g X * j X) k X / (2 * (g X * j X))) • S.A k X =
+  change S.B X - ∑ k, (pdw (fun X ↦ g X * j X) k X / (2 * (g X * j X))) • S.A k X =
     S.B X - ∑ k, (pdw j k X / (2 * j X)) • S.A k X - ∑ k, (pdw g k X / (2 * g X)) • S.A k X
   rw [sub_sub, ← Finset.sum_add_distrib]
   congr 1
-  refine Finset.sum_congr rfl fun k _ => ?_
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
   have := hg.1 X
   have := hj.1 X
-  have e : pdw (fun X => g X * j X) k X / (2 * (g X * j X)) =
+  have e : pdw (fun X ↦ g X * j X) k X / (2 * (g X * j X)) =
       pdw j k X / (2 * j X) + pdw g k X / (2 * g X) := by
     rw [pdw_mul hg hj]; field_simp
   rw [e]
@@ -101,13 +101,13 @@ theorem re_density_mul (S : HyperbolicEquations.SymmetricSystem 3 5) {g j : R3 �
     inner_sub_left, sum_inner,
     map_add, map_sub, map_sum]
   have e : ∀ k, RCLike.re ⟪((pdw g k X / (2 * g X)) • S.A k X) v, v⟫_ℂ =
-      pdw g k X / (2 * g X) * RCLike.re ⟪S.A k X v, v⟫_ℂ := fun k => by
+      pdw g k X / (2 * g X) * RCLike.re ⟪S.A k X v, v⟫_ℂ := fun k ↦ by
     rw [smul_apply, ← Complex.coe_smul, re_inner_ofReal_smul]
   simp only [e]
 
 /-- `∂ₖ(φⁿ) / (2φⁿ) = (n/2) ∂ₖφ/φ`. -/
 theorem pdw_pow_div {φ : R3 → ℝ} (hφ : Good φ) (n : ℕ) (k : Fin 3) (X : R3) :
-    pdw (fun X => φ X ^ n) k X / (2 * φ X ^ n) = n / 2 * (pdw φ k X / φ X) := by
+    pdw (fun X ↦ φ X ^ n) k X / (2 * φ X ^ n) = n / 2 * (pdw φ k X / φ X) := by
   unfold pdw
   rw [fderiv_fun_pow n ((hφ.2.differentiable (by simp)) X)]
   have hp := hφ.1 X
@@ -126,14 +126,14 @@ theorem fderiv_radial_apply {f : R3 → ℝ} {g : ℝ → ℝ} (hfg : ∀ Y, f Y
     (hX : X ≠ 0) (hg : DifferentiableAt ℝ g ‖X‖) (v : R3) :
     fderiv ℝ f X v = deriv g ‖X‖ * (inner ℝ X v / ‖X‖) := by
   have hn : 0 < ‖X‖ := norm_pos_iff.2 hX
-  have h1 : HasFDerivAt (fun Y : R3 => ‖Y‖ ^ 2) (2 • innerSL ℝ X) X :=
+  have h1 : HasFDerivAt (fun Y : R3 ↦ ‖Y‖ ^ 2) (2 • innerSL ℝ X) X :=
     (hasStrictFDerivAt_norm_sq X).hasFDerivAt
   have h2 := h1.sqrt (by positivity)
-  have h3 : (fun Y : R3 => √(‖Y‖ ^ 2)) = fun Y => ‖Y‖ := funext fun Y =>
+  have h3 : (fun Y : R3 ↦ √(‖Y‖ ^ 2)) = fun Y ↦ ‖Y‖ := funext fun Y ↦
     Real.sqrt_sq (norm_nonneg Y)
   rw [h3] at h2
   have h4 := hg.hasDerivAt.comp_hasFDerivAt X h2
-  rw [show f = g ∘ fun Y => ‖Y‖ from funext hfg, h4.fderiv]
+  rw [show f = g ∘ fun Y ↦ ‖Y‖ from funext hfg, h4.fderiv]
   simp only [_root_.smul_apply, smul_eq_mul, innerSL_apply_apply, nsmul_eq_mul,
     Real.sqrt_sq (norm_nonneg X)]
   field_simp
@@ -235,7 +235,7 @@ theorem re_inner_Sm (k : Fin 3) (v : St5) :
 theorem sum_re_inner_Sm (n : Fin 3 → ℝ) (v : St5) :
     ∑ k, n k * RCLike.re ⟪Sm k v, v⟫_ℂ = crossRe n v := by
   simp only [re_inner_Sm, crossRe, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun k _ => by ring
+  refine Finset.sum_congr rfl fun k _ ↦ by ring
 
 theorem upNormSq_nonneg (v : St5) : 0 ≤ upNormSq v := by
   unfold upNormSq; positivity

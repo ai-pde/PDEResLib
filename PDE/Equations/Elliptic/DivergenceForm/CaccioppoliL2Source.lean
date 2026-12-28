@@ -43,7 +43,7 @@ local notation "E" => EuclideanSpace ℝ (Fin d)
 /-- `(Σᵢ |vᵢ|)² ≤ d Σᵢ vᵢ²`. -/
 theorem sq_sum_abs_le_card_mul_sum_sq (v : Fin d → ℝ) :
     (∑ i, |v i|) ^ 2 ≤ d * ∑ i, v i ^ 2 := by
-  have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun i => |v i|) (fun _ => (1 : ℝ))
+  have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun i ↦ |v i|) (fun _ ↦ (1 : ℝ))
   simp only [mul_one, sq_abs, one_pow, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     nsmul_eq_mul] at h
   linarith [h]
@@ -57,27 +57,27 @@ theorem sq_sum_coeff_bilin_le {a : Fin d → Fin d → ℝ} {Lam : ℝ}
   set c := ∑ i, ∑ j, a i j * ξ i * ζ j with hc
   set A := ∑ i, |ξ i| with hA
   set B := ∑ j, |ζ j| with hB
-  have hA0 : 0 ≤ A := Finset.sum_nonneg fun i _ => abs_nonneg _
-  have hB0 : 0 ≤ B := Finset.sum_nonneg fun j _ => abs_nonneg _
+  have hA0 : 0 ≤ A := Finset.sum_nonneg fun i _ ↦ abs_nonneg _
+  have hB0 : 0 ≤ B := Finset.sum_nonneg fun j _ ↦ abs_nonneg _
   have habs : |c| ≤ Lam * (A * B) := by
     calc |c| ≤ ∑ i, |∑ j, a i j * ξ i * ζ j| := Finset.abs_sum_le_sum_abs _ _
       _ ≤ ∑ i, ∑ j, |a i j * ξ i * ζ j| :=
-          Finset.sum_le_sum fun i _ => Finset.abs_sum_le_sum_abs _ _
+          Finset.sum_le_sum fun i _ ↦ Finset.abs_sum_le_sum_abs _ _
       _ ≤ ∑ i, ∑ j, Lam * |ξ i| * |ζ j| := by
-          refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
+          refine Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ ?_
           rw [abs_mul, abs_mul]
           exact mul_le_mul_of_nonneg_right
             (mul_le_mul_of_nonneg_right (hbound i j) (abs_nonneg _)) (abs_nonneg _)
       _ = Lam * (A * B) := by
           rw [hA, hB, Finset.sum_mul_sum, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun i _ => ?_
+          refine Finset.sum_congr rfl fun i _ ↦ ?_
           rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun j _ => ?_
+          refine Finset.sum_congr rfl fun j _ ↦ ?_
           ring
   have hA2 : A ^ 2 ≤ d * ∑ i, ξ i ^ 2 := sq_sum_abs_le_card_mul_sum_sq ξ
   have hB2 : B ^ 2 ≤ d * C₀ ^ 2 :=
     (sq_sum_abs_le_card_mul_sum_sq ζ).trans (mul_le_mul_of_nonneg_left hζ (Nat.cast_nonneg _))
-  have hξ0 : 0 ≤ ∑ i, ξ i ^ 2 := Finset.sum_nonneg fun i _ => sq_nonneg _
+  have hξ0 : 0 ≤ ∑ i, ξ i ^ 2 := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
   have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg _
   calc c ^ 2 = |c| ^ 2 := (sq_abs c).symm
     _ ≤ (Lam * (A * B)) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) habs 2
@@ -97,7 +97,7 @@ theorem caccioppoli_cross_pointwise {a : Fin d → Fin d → ℝ} {lam Lam : ℝ
     0 ≤ (∑ i, ∑ j, a i j * p i * (2 * η * Dη j * u)) +
       (lam / 2 * (η ^ 2 * ∑ i, p i ^ 2) + 2 * (d : ℝ) ^ 2 * Lam ^ 2 * C₀ ^ 2 / lam * u ^ 2) := by
   set sp2 := ∑ i, p i ^ 2 with hsp2
-  have hsp2_nn : 0 ≤ sp2 := Finset.sum_nonneg fun i _ => sq_nonneg _
+  have hsp2_nn : 0 ≤ sp2 := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
   have hcross_sq : (∑ i, ∑ j, a i j * p i * Dη j) ^ 2 ≤ (d : ℝ) ^ 2 * Lam ^ 2 * sp2 * C₀ ^ 2 :=
     sq_sum_coeff_bilin_le hbound p Dη hDη
   have hcross_rw : ∑ i, ∑ j, a i j * p i * (2 * η * Dη j * u) =
@@ -147,12 +147,12 @@ theorem caccioppoli_general {X : Type*} [MeasureSpace X] {U W : Set X}
     (hell_lower : ∀ x ∈ U, ∀ ξ : Fin d → ℝ, lam * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, a x i j * ξ i * ξ j)
     (hbound : ∀ x ∈ U, ∀ i j, |a x i j| ≤ Lam)
     (u f : X → ℝ) (p : X → Fin d → ℝ)
-    (hu2 : IntegrableOn (fun x => u x ^ 2) U)
+    (hu2 : IntegrableOn (fun x ↦ u x ^ 2) U)
     (η : X → ℝ) (Dη : X → Fin d → ℝ) (C₀ : ℝ) (hη1 : ∀ x ∈ W, η x = 1)
     (hDη_bd : ∀ x, ∑ i, Dη x i ^ 2 ≤ C₀ ^ 2)
-    (hint_quad : IntegrableOn (fun x => ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) U)
-    (hint_cross : IntegrableOn (fun x => ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * u x)) U)
-    (hint_eta2p2 : IntegrableOn (fun x => η x ^ 2 * ∑ i, p x i ^ 2) U)
+    (hint_quad : IntegrableOn (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) U)
+    (hint_cross : IntegrableOn (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * u x)) U)
+    (hint_eta2p2 : IntegrableOn (fun x ↦ η x ^ 2 * ∑ i, p x i ^ 2) U)
     -- the tested identity `∫ Σᵢⱼ aᵢⱼ pᵢ (2η ∂ⱼη u + η² pⱼ) = ∫ f η² u`
     (htested : ∫ x in U, ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * u x + η x ^ 2 * p x j)
       = ∫ x in U, f x * (η x ^ 2 * u x)) :
@@ -161,18 +161,18 @@ theorem caccioppoli_general {X : Type*} [MeasureSpace X] {U W : Set X}
         ∫ x in U, f x * (η x ^ 2 * u x)) := by
   set Ip := ∫ x in U, η x ^ 2 * ∑ i, p x i ^ 2 with hIp
   set Iu := ∫ x in U, u x ^ 2 with hIu
-  have hIu_nn : 0 ≤ Iu := setIntegral_nonneg hU fun x _ => sq_nonneg _
+  have hIu_nn : 0 ≤ Iu := setIntegral_nonneg hU fun x _ ↦ sq_nonneg _
   /- (1) split the tested identity -/
   have hsplit : (∫ x in U, ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * u x)) +
       (∫ x in U, ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) =
       ∫ x in U, f x * (η x ^ 2 * u x) := by
     rw [← htested, ← integral_add hint_cross hint_quad]
-    refine setIntegral_congr_fun hU fun x _ => ?_
+    refine setIntegral_congr_fun hU fun x _ ↦ ?_
     simp only [← Finset.sum_add_distrib, ← mul_add]
   /- (2) ellipticity: λ Ip ≤ ∫ η² a p p -/
   have hlower : lam * Ip ≤ ∫ x in U, ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j) := by
     rw [hIp, ← integral_const_mul]
-    refine setIntegral_mono_on (hint_eta2p2.const_mul _) hint_quad hU fun x hx => ?_
+    refine setIntegral_mono_on (hint_eta2p2.const_mul _) hint_quad hU fun x hx ↦ ?_
     have hfact : ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j) =
         η x ^ 2 * ∑ i, ∑ j, a x i j * p x i * p x j := by
       trans ∑ i, ∑ j, (η x ^ 2 * (a x i j * p x i * p x j))
@@ -189,12 +189,12 @@ theorem caccioppoli_general {X : Type*} [MeasureSpace X] {U W : Set X}
       lam / 2 * Ip + K * Iu := by
     have hpw : ∀ x ∈ U, 0 ≤ (∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * u x)) +
         (lam / 2 * (η x ^ 2 * ∑ i, p x i ^ 2) + K * u x ^ 2) :=
-      fun x hx => caccioppoli_cross_pointwise hlam (hbound x hx) (p x) (Dη x) (η x) (u x) C₀
+      fun x hx ↦ caccioppoli_cross_pointwise hlam (hbound x hx) (p x) (Dη x) (η x) (u x) C₀
         (hDη_bd x)
-    have hint_c1 : IntegrableOn (fun x => lam / 2 * (η x ^ 2 * ∑ i, p x i ^ 2)) U :=
+    have hint_c1 : IntegrableOn (fun x ↦ lam / 2 * (η x ^ 2 * ∑ i, p x i ^ 2)) U :=
       hint_eta2p2.const_mul _
-    have hint_c2 : IntegrableOn (fun x => K * u x ^ 2) U := hu2.const_mul _
-    have hint_c12 : IntegrableOn (fun x => lam / 2 * (η x ^ 2 * ∑ i, p x i ^ 2) + K * u x ^ 2) U :=
+    have hint_c2 : IntegrableOn (fun x ↦ K * u x ^ 2) U := hu2.const_mul _
+    have hint_c12 : IntegrableOn (fun x ↦ lam / 2 * (η x ^ 2 * ∑ i, p x i ^ 2) + K * u x ^ 2) U :=
       hint_c1.add hint_c2
     have hnn : (0 : ℝ) ≤ ∫ x in U, ((∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * u x)) +
         (lam / 2 * (η x ^ 2 * ∑ i, p x i ^ 2) + K * u x ^ 2)) :=
@@ -225,7 +225,7 @@ theorem caccioppoli_general {X : Type*} [MeasureSpace X] {U W : Set X}
       intro x hx; rw [hη1 x hx]; ring
     rw [setIntegral_congr_fun hW heq]
     exact setIntegral_mono_set hint_eta2p2
-      (ae_of_all _ fun x => mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun i _ => sq_nonneg _))
+      (ae_of_all _ fun x ↦ mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun i _ ↦ sq_nonneg _))
       hWU.eventuallyLE
   exact hW_le.trans hIp_bd
 
@@ -239,16 +239,16 @@ theorem caccioppoli_homogeneous {X : Type*} [MeasureSpace X] {U W : Set X}
     (hell_lower : ∀ x ∈ U, ∀ ξ : Fin d → ℝ, lam * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, a x i j * ξ i * ξ j)
     (hbound : ∀ x ∈ U, ∀ i j, |a x i j| ≤ Lam)
     (u : X → ℝ) (p : X → Fin d → ℝ)
-    (hu2 : IntegrableOn (fun x => u x ^ 2) U)
+    (hu2 : IntegrableOn (fun x ↦ u x ^ 2) U)
     (η : X → ℝ) (Dη : X → Fin d → ℝ) (C₀ : ℝ) (hη1 : ∀ x ∈ W, η x = 1)
     (hDη_bd : ∀ x, ∑ i, Dη x i ^ 2 ≤ C₀ ^ 2)
-    (hint_quad : IntegrableOn (fun x => ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) U)
-    (hint_cross : IntegrableOn (fun x => ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * u x)) U)
-    (hint_eta2p2 : IntegrableOn (fun x => η x ^ 2 * ∑ i, p x i ^ 2) U)
+    (hint_quad : IntegrableOn (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) U)
+    (hint_cross : IntegrableOn (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * u x)) U)
+    (hint_eta2p2 : IntegrableOn (fun x ↦ η x ^ 2 * ∑ i, p x i ^ 2) U)
     (htested : ∫ x in U, ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * u x + η x ^ 2 * p x j)
       = 0) :
     ∫ x in W, ∑ i, p x i ^ 2 ≤ 4 * (d : ℝ) ^ 2 * Lam ^ 2 * C₀ ^ 2 / lam ^ 2 * ∫ x in U, u x ^ 2 := by
-  have h := caccioppoli_general hU hW hWU a lam Lam hlam hell_lower hbound u (fun _ => 0) p
+  have h := caccioppoli_general hU hW hWU a lam Lam hlam hell_lower hbound u (fun _ ↦ 0) p
     hu2 η Dη C₀ hη1 hDη_bd hint_quad hint_cross hint_eta2p2 (by simpa using htested)
   simp only [zero_mul, integral_zero, add_zero] at h
   calc ∫ x in W, ∑ i, p x i ^ 2
@@ -267,14 +267,14 @@ theorem caccioppoli_ball_nonsymm (y : E) {r : ℝ} (hr : 0 < r)
       lam * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, a x i j * ξ i * ξ j)
     (hbound : ∀ x ∈ Metric.ball y (2 * r), ∀ i j, |a x i j| ≤ Lam)
     (u : E → ℝ) (p : E → Fin d → ℝ)
-    (hu2 : IntegrableOn (fun x => u x ^ 2) (Metric.ball y (2 * r)))
+    (hu2 : IntegrableOn (fun x ↦ u x ^ 2) (Metric.ball y (2 * r)))
     (η : E → ℝ) (Dη : E → Fin d → ℝ) (C₀ : ℝ) (hη1 : ∀ x ∈ Metric.ball y r, η x = 1)
     (hDη_bd : ∀ x, ∑ i, Dη x i ^ 2 ≤ (C₀ / r) ^ 2)
     (hint_quad : IntegrableOn
-      (fun x => ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) (Metric.ball y (2 * r)))
+      (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) (Metric.ball y (2 * r)))
     (hint_cross : IntegrableOn
-      (fun x => ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * u x)) (Metric.ball y (2 * r)))
-    (hint_eta2p2 : IntegrableOn (fun x => η x ^ 2 * ∑ i, p x i ^ 2) (Metric.ball y (2 * r)))
+      (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * u x)) (Metric.ball y (2 * r)))
+    (hint_eta2p2 : IntegrableOn (fun x ↦ η x ^ 2 * ∑ i, p x i ^ 2) (Metric.ball y (2 * r)))
     (htested : ∫ x in Metric.ball y (2 * r),
       ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * u x + η x ^ 2 * p x j) = 0) :
     ∫ x in Metric.ball y r, ∑ i, p x i ^ 2 ≤
@@ -300,14 +300,14 @@ theorem caccioppoli_L2_source {X : Type*} [MeasureSpace X] {U W : Set X}
     (hell_lower : ∀ x ∈ U, ∀ ξ : Fin d → ℝ, lam * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, a x i j * ξ i * ξ j)
     (hbound : ∀ x ∈ U, ∀ i j, |a x i j| ≤ Lam)
     (u f : X → ℝ) (p : X → Fin d → ℝ)
-    (hu2 : IntegrableOn (fun x => u x ^ 2) U) (hf2 : IntegrableOn (fun x => f x ^ 2) U)
+    (hu2 : IntegrableOn (fun x ↦ u x ^ 2) U) (hf2 : IntegrableOn (fun x ↦ f x ^ 2) U)
     (η : X → ℝ) (Dη : X → Fin d → ℝ) (C₀ : ℝ)
     (hη01 : ∀ x, η x ∈ Set.Icc (0 : ℝ) 1) (hη1 : ∀ x ∈ W, η x = 1)
     (hDη_bd : ∀ x, ∑ i, Dη x i ^ 2 ≤ C₀ ^ 2)
-    (hint_quad : IntegrableOn (fun x => ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) U)
-    (hint_cross : IntegrableOn (fun x => ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * u x)) U)
-    (hint_eta2p2 : IntegrableOn (fun x => η x ^ 2 * ∑ i, p x i ^ 2) U)
-    (hint_fu : IntegrableOn (fun x => f x * (η x ^ 2 * u x)) U)
+    (hint_quad : IntegrableOn (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) U)
+    (hint_cross : IntegrableOn (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * u x)) U)
+    (hint_eta2p2 : IntegrableOn (fun x ↦ η x ^ 2 * ∑ i, p x i ^ 2) U)
+    (hint_fu : IntegrableOn (fun x ↦ f x * (η x ^ 2 * u x)) U)
     (htested : ∫ x in U, ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * u x + η x ^ 2 * p x j)
       = ∫ x in U, f x * (η x ^ 2 * u x)) :
     ∫ x in W, ∑ i, p x i ^ 2 ≤
@@ -326,7 +326,7 @@ theorem caccioppoli_L2_source {X : Type*} [MeasureSpace X] {U W : Set X}
       have h0 : 0 ≤ η x ^ 2 := sq_nonneg _
       nlinarith [sq_nonneg (f x + u x), sq_nonneg (f x - u x),
         mul_nonneg h0 (sq_nonneg (f x - u x)), mul_nonneg h0 (sq_nonneg (f x + u x))]
-    have hI : IntegrableOn (fun x => 1 / 2 * f x ^ 2 + 1 / 2 * u x ^ 2) U :=
+    have hI : IntegrableOn (fun x ↦ 1 / 2 * f x ^ 2 + 1 / 2 * u x ^ 2) U :=
       (hf2.const_mul _).add (hu2.const_mul _)
     calc ∫ x in U, f x * (η x ^ 2 * u x) ≤ ∫ x in U, (1 / 2 * f x ^ 2 + 1 / 2 * u x ^ 2) :=
           setIntegral_mono_on hint_fu hI hU hpt
@@ -353,25 +353,25 @@ theorem caccioppoli_L2_source_self {X : Type*} [MeasureSpace X] {U W : Set X}
     (hell_lower : ∀ x ∈ U, ∀ ξ : Fin d → ℝ, lam * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, a x i j * ξ i * ξ j)
     (hbound : ∀ x ∈ U, ∀ i j, |a x i j| ≤ Lam)
     (u : X → ℝ) (p : X → Fin d → ℝ)
-    (hu2 : IntegrableOn (fun x => u x ^ 2) U)
+    (hu2 : IntegrableOn (fun x ↦ u x ^ 2) U)
     (η : X → ℝ) (Dη : X → Fin d → ℝ) (C₀ : ℝ)
     (hηm : AEStronglyMeasurable η (volume.restrict U))
     (hη01 : ∀ x, η x ∈ Set.Icc (0 : ℝ) 1) (hη1 : ∀ x ∈ W, η x = 1)
     (hDη_bd : ∀ x, ∑ i, Dη x i ^ 2 ≤ C₀ ^ 2)
-    (hint_quad : IntegrableOn (fun x => ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) U)
-    (hint_cross : IntegrableOn (fun x => ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * u x)) U)
-    (hint_eta2p2 : IntegrableOn (fun x => η x ^ 2 * ∑ i, p x i ^ 2) U)
+    (hint_quad : IntegrableOn (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) U)
+    (hint_cross : IntegrableOn (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * u x)) U)
+    (hint_eta2p2 : IntegrableOn (fun x ↦ η x ^ 2 * ∑ i, p x i ^ 2) U)
     (htested : (∫ x in U, ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * u x + η x ^ 2 * p x j))
       - (∫ x in U, u x * (η x ^ 2 * u x)) = 0) :
     ∫ x in W, ∑ i, p x i ^ 2 ≤
       2 / lam * (2 * (d : ℝ) ^ 2 * Lam ^ 2 * C₀ ^ 2 / lam + 1) * ∫ x in U, u x ^ 2 := by
-  have hint_uu : IntegrableOn (fun x => u x * (η x ^ 2 * u x)) U := by
-    have hbd : ∀ᵐ x ∂(volume.restrict U), ‖η x ^ 2‖ ≤ 1 := ae_of_all _ fun x => by
+  have hint_uu : IntegrableOn (fun x ↦ u x * (η x ^ 2 * u x)) U := by
+    have hbd : ∀ᵐ x ∂(volume.restrict U), ‖η x ^ 2‖ ≤ 1 := ae_of_all _ fun x ↦ by
       have hη := hη01 x
       rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
       nlinarith [hη.1, hη.2]
-    have hη2meas : AEStronglyMeasurable (fun x => η x ^ 2) (volume.restrict U) := hηm.pow 2
-    exact (Integrable.bdd_mul hu2 hη2meas hbd).congr (ae_of_all _ fun x => by dsimp only; ring)
+    have hη2meas : AEStronglyMeasurable (fun x ↦ η x ^ 2) (volume.restrict U) := hηm.pow 2
+    exact (Integrable.bdd_mul hu2 hη2meas hbd).congr (ae_of_all _ fun x ↦ by dsimp only; ring)
   have h := caccioppoli_L2_source hU hW hWU a lam Lam hlam hell_lower hbound u u p hu2 hu2 η
     Dη C₀ hη01 hη1 hDη_bd hint_quad hint_cross hint_eta2p2 hint_uu (by linarith)
   calc ∫ x in W, ∑ i, p x i ^ 2
@@ -387,45 +387,45 @@ Caccioppoli identity are integrable on `U`:
 `Σᵢⱼ aᵢⱼ pᵢ η² pⱼ`, `Σᵢⱼ aᵢⱼ pᵢ (2η ∂ⱼη u)` and `η² |p|²`. -/
 theorem caccioppoli_integrability {X : Type*} [MeasureSpace X] {U : Set X} (hU : MeasurableSet U)
     (a : X → Fin d → Fin d → ℝ) {Lam : ℝ}
-    (ha_meas : ∀ i j, AEStronglyMeasurable (fun x => a x i j) (volume.restrict U))
+    (ha_meas : ∀ i j, AEStronglyMeasurable (fun x ↦ a x i j) (volume.restrict U))
     (hbound : ∀ x ∈ U, ∀ i j, |a x i j| ≤ Lam)
     (u : X → ℝ) (p : X → Fin d → ℝ) (hu : MemLp u 2 (volume.restrict U))
-    (hp : ∀ i, MemLp (fun x => p x i) 2 (volume.restrict U))
+    (hp : ∀ i, MemLp (fun x ↦ p x i) 2 (volume.restrict U))
     (η : X → ℝ) (Dη : X → Fin d → ℝ) (C₀ : ℝ)
     (hηm : AEStronglyMeasurable η (volume.restrict U))
-    (hDηm : ∀ j, AEStronglyMeasurable (fun x => Dη x j) (volume.restrict U))
+    (hDηm : ∀ j, AEStronglyMeasurable (fun x ↦ Dη x j) (volume.restrict U))
     (hη01 : ∀ x, η x ∈ Set.Icc (0 : ℝ) 1) (hDη_bd : ∀ x, ∑ i, Dη x i ^ 2 ≤ C₀ ^ 2) :
-    IntegrableOn (fun x => ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) U ∧
-    IntegrableOn (fun x => ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * u x)) U ∧
-    IntegrableOn (fun x => η x ^ 2 * ∑ i, p x i ^ 2) U := by
-  have hη2 : ∀ x, ‖η x ^ 2‖ ≤ 1 := fun x => by
+    IntegrableOn (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (η x ^ 2 * p x j)) U ∧
+    IntegrableOn (fun x ↦ ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * u x)) U ∧
+    IntegrableOn (fun x ↦ η x ^ 2 * ∑ i, p x i ^ 2) U := by
+  have hη2 : ∀ x, ‖η x ^ 2‖ ≤ 1 := fun x ↦ by
     have hη := hη01 x
     rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
     nlinarith [hη.1, hη.2]
-  have hη2m : AEStronglyMeasurable (fun x => η x ^ 2) (volume.restrict U) := hηm.pow 2
-  have hDη_abs : ∀ x j, |Dη x j| ≤ |C₀| := fun x j => by
+  have hη2m : AEStronglyMeasurable (fun x ↦ η x ^ 2) (volume.restrict U) := hηm.pow 2
+  have hDη_abs : ∀ x j, |Dη x j| ≤ |C₀| := fun x j ↦ by
     have h1 : Dη x j ^ 2 ≤ ∑ i, Dη x i ^ 2 :=
-      Finset.single_le_sum (fun i _ => sq_nonneg (Dη x i)) (Finset.mem_univ j)
+      Finset.single_le_sum (fun i _ ↦ sq_nonneg (Dη x i)) (Finset.mem_univ j)
     exact sq_le_sq.mp (h1.trans (hDη_bd x))
-  have ha_ae : ∀ i j, ∀ᵐ x ∂(volume.restrict U), ‖a x i j‖ ≤ Lam := fun i j =>
-    ae_restrict_of_forall_mem hU fun x hx => by rw [Real.norm_eq_abs]; exact hbound x hx i j
+  have ha_ae : ∀ i j, ∀ᵐ x ∂(volume.restrict U), ‖a x i j‖ ≤ Lam := fun i j ↦
+    ae_restrict_of_forall_mem hU fun x hx ↦ by rw [Real.norm_eq_abs]; exact hbound x hx i j
   refine ⟨?_, ?_, ?_⟩
   · -- `Σᵢⱼ (aᵢⱼ η²) (pᵢ pⱼ)`
-    refine integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => ?_
-    have hpp : Integrable (fun x => p x i * p x j) (volume.restrict U) :=
+    refine integrable_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ ?_
+    have hpp : Integrable (fun x ↦ p x i * p x j) (volume.restrict U) :=
       MemLp.integrable_mul (hp i) (hp j)
     have hbd : ∀ᵐ x ∂(volume.restrict U), ‖a x i j * η x ^ 2‖ ≤ Lam * 1 := by
       filter_upwards [ha_ae i j] with x hx
       rw [norm_mul]
       exact mul_le_mul hx (hη2 x) (norm_nonneg _) ((norm_nonneg _).trans hx)
-    have hm : AEStronglyMeasurable (fun x => a x i j * η x ^ 2) (volume.restrict U) :=
+    have hm : AEStronglyMeasurable (fun x ↦ a x i j * η x ^ 2) (volume.restrict U) :=
       (ha_meas i j).mul hη2m
-    exact (Integrable.bdd_mul hpp hm hbd).congr (ae_of_all _ fun x => by dsimp only; ring)
+    exact (Integrable.bdd_mul hpp hm hbd).congr (ae_of_all _ fun x ↦ by dsimp only; ring)
   · -- `Σᵢⱼ (aᵢⱼ 2 η ∂ⱼη) (pᵢ u)`
-    refine integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => ?_
-    have hpu : Integrable (fun x => p x i * u x) (volume.restrict U) :=
+    refine integrable_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ ?_
+    have hpu : Integrable (fun x ↦ p x i * u x) (volume.restrict U) :=
       MemLp.integrable_mul (hp i) hu
-    have hm : AEStronglyMeasurable (fun x => a x i j * (2 * η x * Dη x j)) (volume.restrict U) :=
+    have hm : AEStronglyMeasurable (fun x ↦ a x i j * (2 * η x * Dη x j)) (volume.restrict U) :=
       (ha_meas i j).mul ((aestronglyMeasurable_const.mul hηm).mul (hDηm j))
     have hbd : ∀ᵐ x ∂(volume.restrict U), ‖a x i j * (2 * η x * Dη x j)‖ ≤ Lam * (2 * |C₀|) := by
       filter_upwards [ha_ae i j] with x hx
@@ -439,10 +439,10 @@ theorem caccioppoli_integrability {X : Type*} [MeasureSpace X] {U : Set X} (hU :
       calc 2 * η x * |Dη x j| ≤ 2 * |Dη x j| :=
             mul_le_mul_of_nonneg_right h1 (abs_nonneg _)
         _ ≤ 2 * |C₀| := by linarith
-    exact (Integrable.bdd_mul hpu hm hbd).congr (ae_of_all _ fun x => by dsimp only; ring)
+    exact (Integrable.bdd_mul hpu hm hbd).congr (ae_of_all _ fun x ↦ by dsimp only; ring)
   · -- `η² Σᵢ pᵢ²`
-    have hsum : Integrable (fun x => ∑ i, p x i ^ 2) (volume.restrict U) :=
-      integrable_finsetSum _ fun i _ => MemLp.integrable_sq (hp i)
+    have hsum : Integrable (fun x ↦ ∑ i, p x i ^ 2) (volume.restrict U) :=
+      integrable_finsetSum _ fun i _ ↦ MemLp.integrable_sq (hp i)
     exact Integrable.bdd_mul hsum hη2m (ae_of_all _ hη2)
 
 /-- **Integrability of the source pairing** `f η² u` for `f, u ∈ L²(U)` and a bounded measurable
@@ -451,14 +451,14 @@ theorem integrableOn_source_pairing {X : Type*} [MeasureSpace X] {U : Set X}
     (u f : X → ℝ) (hu : MemLp u 2 (volume.restrict U)) (hf : MemLp f 2 (volume.restrict U))
     (η : X → ℝ) (hηm : AEStronglyMeasurable η (volume.restrict U))
     (hη01 : ∀ x, η x ∈ Set.Icc (0 : ℝ) 1) :
-    IntegrableOn (fun x => f x * (η x ^ 2 * u x)) U := by
-  have hη2 : ∀ x, ‖η x ^ 2‖ ≤ 1 := fun x => by
+    IntegrableOn (fun x ↦ f x * (η x ^ 2 * u x)) U := by
+  have hη2 : ∀ x, ‖η x ^ 2‖ ≤ 1 := fun x ↦ by
     have hη := hη01 x
     rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
     nlinarith [hη.1, hη.2]
-  have hfu : Integrable (fun x => f x * u x) (volume.restrict U) := MemLp.integrable_mul hf hu
-  have hη2m : AEStronglyMeasurable (fun x => η x ^ 2) (volume.restrict U) := hηm.pow 2
+  have hfu : Integrable (fun x ↦ f x * u x) (volume.restrict U) := MemLp.integrable_mul hf hu
+  have hη2m : AEStronglyMeasurable (fun x ↦ η x ^ 2) (volume.restrict U) := hηm.pow 2
   exact (Integrable.bdd_mul hfu hη2m (ae_of_all _ hη2)).congr
-    (ae_of_all _ fun x => by dsimp only; ring)
+    (ae_of_all _ fun x ↦ by dsimp only; ring)
 
 end Elliptic

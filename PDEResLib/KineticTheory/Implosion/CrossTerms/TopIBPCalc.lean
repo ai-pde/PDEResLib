@@ -51,8 +51,8 @@ theorem add_single_eq_iff (x α : MI) (c : Fin 3) :
 theorem nTup_succ (k : ℕ) (α : MI) :
     nTup (k + 1) α = ∑ c : Fin 3, if 1 ≤ α c then nTup k (α - Pi.single c 1) else 0 := by
   unfold nTup
-  rw [WEAux.sum_tuple_succ k (fun l => if cnt l = α then (1 : ℝ) else 0)]
-  refine Finset.sum_congr rfl fun c _ => ?_
+  rw [WEAux.sum_tuple_succ k (fun l ↦ if cnt l = α then (1 : ℝ) else 0)]
+  refine Finset.sum_congr rfl fun c _ ↦ ?_
   simp only [cnt_cons, add_single_eq_iff]
   by_cases hc : 1 ≤ α c
   · simp [hc]
@@ -71,7 +71,7 @@ theorem fact_eq_sub_single {α : MI} {c : Fin 3} (h : 1 ≤ α c) :
       push_cast; ring
     · simp [hi]
   push_cast
-  rw [Finset.prod_congr rfl fun i _ => key i, Finset.prod_mul_distrib]
+  rw [Finset.prod_congr rfl fun i _ ↦ key i, Finset.prod_mul_distrib]
   congr 1
   rw [Finset.prod_ite_eq']; simp
 
@@ -93,7 +93,7 @@ theorem nTup_fact (k : ℕ) : ∀ α : MI, α.abs = k → nTup k α * α.fact = 
       · rw [if_neg hc, zero_mul]
         have : α c = 0 := by omega
         rw [this]; simp
-    rw [Finset.sum_congr rfl fun c _ => hterm c, ← Finset.mul_sum]
+    rw [Finset.sum_congr rfl fun c _ ↦ hterm c, ← Finset.mul_sum]
     have hs : (∑ c : Fin 3, (α c : ℝ)) = k + 1 := by
       have : (∑ c : Fin 3, α c) = k + 1 := hα
       exact_mod_cast this
@@ -102,7 +102,7 @@ theorem nTup_fact (k : ℕ) : ∀ α : MI, α.abs = k → nTup k α * α.fact = 
 
 theorem fact_pos (α : MI) : (0 : ℝ) < α.fact := by
   unfold MI.fact
-  exact_mod_cast Finset.prod_pos fun i _ => Nat.factorial_pos _
+  exact_mod_cast Finset.prod_pos fun i _ ↦ Nat.factorial_pos _
 
 /-- **BCGJVY (2.30)**: `Σ_{r ∈ [3]^k} F(cnt r) = Σ_{|α| = k} k!/α! F(α)`. -/
 theorem sum_tuples (k : ℕ) (F : MI → ℝ) :
@@ -122,13 +122,13 @@ theorem sum_tuples (k : ℕ) (F : MI → ℝ) :
       · rfl
       · rfl
     · intro h; exact absurd hmem h
-  rw [Finset.sum_congr rfl fun r _ => hr r, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun p _ => ?_
+  rw [Finset.sum_congr rfl fun r _ ↦ hr r, Finset.sum_comm]
+  refine Finset.sum_congr rfl fun p _ ↦ ?_
   split_ifs with hp
   · have e : ∑ r : Fin k → Fin 3, (if cnt (List.ofFn r) = p.1 then F p.1 else 0) =
         nTup k p.1 * F p.1 := by
       unfold nTup; rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun r _ => ?_
+      refine Finset.sum_congr rfl fun r _ ↦ ?_
       split_ifs <;> simp
     rw [e]
     have h := nTup_fact k p.1 hp.1
@@ -153,9 +153,9 @@ theorem sum_tuple_append {M : Type*} [AddCommMonoid M] (b : ℕ) :
     intro n hn F
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨a + b, by omega⟩
     rw [WEAux.sum_tuple_succ m F, WEAux.sum_tuple_succ a
-      (fun L => ∑ t : Fin b → Fin 3, F (L ++ List.ofFn t))]
-    refine Finset.sum_congr rfl fun c _ => ?_
-    rw [ih m (by omega) (fun L => F (c :: L))]
+      (fun L ↦ ∑ t : Fin b → Fin 3, F (L ++ List.ofFn t))]
+    refine Finset.sum_congr rfl fun c _ ↦ ?_
+    rw [ih m (by omega) (fun L ↦ F (c :: L))]
     rfl
 
 /-! ### `Δⁿ` as a sum of coordinate derivatives -/
@@ -171,11 +171,11 @@ theorem dXL_lapIter : ∀ (n : ℕ) {u : Vel 3 → ℝ}, ContDiff ℝ ∞ u → 
     have e : lapIter (n + 1) u = lapIter n (Δ u) := by
       simp only [lapIter, Function.iterate_succ_apply]
     rw [e, ih (LapAux.contDiff_laplacian hu)]
-    have h2 := WEAux.sum_tuple_succ n (fun L => dXL (L ++ L ++ l) u X)
+    have h2 := WEAux.sum_tuple_succ n (fun L ↦ dXL (L ++ L ++ l) u X)
     rw [h2, Finset.sum_comm]
-    refine Finset.sum_congr rfl fun s _ => ?_
+    refine Finset.sum_congr rfl fun s _ ↦ ?_
     rw [WEAux.dXL_lap hu]
-    refine Finset.sum_congr rfl fun c _ => ?_
+    refine Finset.sum_congr rfl fun c _ ↦ ?_
     show dXL (c :: c :: (List.ofFn s ++ List.ofFn s ++ l)) u X = _
     refine dXL_perm hu ?_ X
     simp only [List.cons_append, List.append_assoc]
@@ -192,7 +192,7 @@ theorem lapIter_eq_sum (n : ℕ) {u : Vel 3 → ℝ} (hu : ContDiff ℝ ∞ u) (
 variable (Wt : SpatialWeight)
 
 theorem deriv_zeta_eq_zero_of_lt {t : ℝ} (ht : t < 1) : deriv WEAux.zeta t = 0 := by
-  have h1 : WEAux.zeta =ᶠ[nhds t] fun _ => 1 := by
+  have h1 : WEAux.zeta =ᶠ[nhds t] fun _ ↦ 1 := by
     filter_upwards [Iio_mem_nhds ht] with x hx
     exact WEAux.zeta_of_le_one hx.le
   rw [h1.deriv_eq]; simp
@@ -206,19 +206,19 @@ theorem cut_eventually (X : Vel 3) : ∀ᶠ n : ℕ in Filter.atTop,
     rw [div_lt_one hR]
     have : (N : ℝ) ≤ n := by exact_mod_cast hn
     linarith
-  refine ⟨WEAux.zeta_of_le_one hlt.le, fun v => ?_⟩
+  refine ⟨WEAux.zeta_of_le_one hlt.le, fun v ↦ ?_⟩
   rw [WEAux.dX_cut, deriv_zeta_eq_zero_of_lt hlt, zero_mul]
 
 /-- **Integration by parts in `X`** when `F ∂_vG`, `∂_vF G` and `F G / φ₁` are integrable (the
 boundary terms are removed by the cutoff `ζ(φ₁/R)`, `|∇ζ(φ₁/R)| ≲ φ₁⁻¹`). -/
 theorem ibp_w {F G : Vel 3 → ℝ} (hF : ContDiff ℝ ∞ F) (hG : ContDiff ℝ ∞ G) {v : Vel 3}
-    (hv : ‖v‖ ≤ 1) (h1 : Integrable (fun X => F X * dX v G X))
-    (h2 : Integrable (fun X => dX v F X * G X))
-    (h3 : Integrable (fun X => F X * G X / Wt.φ X)) :
+    (hv : ‖v‖ ≤ 1) (h1 : Integrable (fun X ↦ F X * dX v G X))
+    (h2 : Integrable (fun X ↦ dX v F X * G X))
+    (h3 : Integrable (fun X ↦ F X * G X / Wt.φ X)) :
     ∫ X, F X * dX v G X = -∫ X, dX v F X * G X := by
   obtain ⟨Cc, hCc0, hCc⟩ := WEAux.abs_dX_cut_le Wt
-  have hR : ∀ n : ℕ, (0 : ℝ) < n + 1 := fun n => by positivity
-  have hχc : ∀ n : ℕ, ContDiff ℝ ∞ (WEAux.cut Wt ((n : ℝ) + 1)) := fun n =>
+  have hR : ∀ n : ℕ, (0 : ℝ) < n + 1 := fun n ↦ by positivity
+  have hχc : ∀ n : ℕ, ContDiff ℝ ∞ (WEAux.cut Wt ((n : ℝ) + 1)) := fun n ↦
     WEAux.contDiff_cut Wt _
   have hφ : ∀ X, 0 < Wt.φ X := WEAux.phi_pos Wt
   have hFc := hF.continuous
@@ -226,20 +226,20 @@ theorem ibp_w {F G : Vel 3 → ℝ} (hF : ContDiff ℝ ∞ F) (hG : ContDiff ℝ
   have hdF := (contDiff_dX hF v).continuous
   have hdG := (contDiff_dX hG v).continuous
   -- integrability at finite `R`
-  have i1 : ∀ n : ℕ, Integrable fun X => dX v (WEAux.cut Wt ((n : ℝ) + 1)) X * F X * G X := by
+  have i1 : ∀ n : ℕ, Integrable fun X ↦ dX v (WEAux.cut Wt ((n : ℝ) + 1)) X * F X * G X := by
     intro n
     refine (h3.norm.const_mul Cc).mono' (((contDiff_dX (hχc n) v).continuous.mul hFc).mul
-      hGc).aestronglyMeasurable (Filter.Eventually.of_forall fun X => ?_)
+      hGc).aestronglyMeasurable (Filter.Eventually.of_forall fun X ↦ ?_)
     have h := hCc _ (hR n) X v hv
     rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul, abs_div, abs_mul,
       abs_of_pos (hφ X)]
     calc |dX v (WEAux.cut Wt ((n : ℝ) + 1)) X| * |F X| * |G X| ≤ Cc / Wt.φ X * |F X| * |G X| := by
           gcongr
       _ = Cc * (|F X| * |G X| / Wt.φ X) := by ring
-  have i2 : ∀ n : ℕ, Integrable fun X => WEAux.cut Wt ((n : ℝ) + 1) X * (dX v F X * G X) := by
+  have i2 : ∀ n : ℕ, Integrable fun X ↦ WEAux.cut Wt ((n : ℝ) + 1) X * (dX v F X * G X) := by
     intro n
     refine h2.norm.mono' ((hχc n).continuous.mul (hdF.mul hGc)).aestronglyMeasurable
-      (Filter.Eventually.of_forall fun X => ?_)
+      (Filter.Eventually.of_forall fun X ↦ ?_)
     rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul,
       abs_of_nonneg (WEAux.cut_nonneg Wt _ X)]
     exact mul_le_of_le_one_left (abs_nonneg _) (WEAux.cut_le_one Wt _ X)
@@ -248,38 +248,38 @@ theorem ibp_w {F G : Vel 3 → ℝ} (hF : ContDiff ℝ ∞ F) (hG : ContDiff ℝ
       -(∫ X, dX v (WEAux.cut Wt ((n : ℝ) + 1)) X * F X * G X) -
         ∫ X, WEAux.cut Wt ((n : ℝ) + 1) X * (dX v F X * G X) := by
     intro n
-    have hc : HasCompactSupport (fun X => WEAux.cut Wt ((n : ℝ) + 1) X * F X) :=
+    have hc : HasCompactSupport (fun X ↦ WEAux.cut Wt ((n : ℝ) + 1) X * F X) :=
       (WEAux.hasCompactSupport_cut Wt (hR n)).mul_right
     have h := WEAux.ibp ((hχc n).mul hF) hG hc v
-    have hd : ∀ X, dX v (fun X => WEAux.cut Wt ((n : ℝ) + 1) X * F X) X * G X =
+    have hd : ∀ X, dX v (fun X ↦ WEAux.cut Wt ((n : ℝ) + 1) X * F X) X * G X =
         dX v (WEAux.cut Wt ((n : ℝ) + 1)) X * F X * G X +
-          WEAux.cut Wt ((n : ℝ) + 1) X * (dX v F X * G X) := fun X => by
+          WEAux.cut Wt ((n : ℝ) + 1) X * (dX v F X * G X) := fun X ↦ by
       rw [WEAux.dX_mul (hχc n) hF v X]; ring
     rw [integral_congr_ae (Filter.Eventually.of_forall hd), integral_add (i1 n) (i2 n)] at h
-    rw [show (fun X => WEAux.cut Wt ((n : ℝ) + 1) X * F X * dX v G X) =
-      fun X => (WEAux.cut Wt ((n : ℝ) + 1) X * F X) * dX v G X from rfl, h]
+    rw [show (fun X ↦ WEAux.cut Wt ((n : ℝ) + 1) X * F X * dX v G X) =
+      fun X ↦ (WEAux.cut Wt ((n : ℝ) + 1) X * F X) * dX v G X from rfl, h]
     ring
   -- the limits
-  have L1 : Filter.Tendsto (fun n : ℕ => ∫ X, WEAux.cut Wt ((n : ℝ) + 1) X * F X * dX v G X)
+  have L1 : Filter.Tendsto (fun n : ℕ ↦ ∫ X, WEAux.cut Wt ((n : ℝ) + 1) X * F X * dX v G X)
       Filter.atTop (nhds (∫ X, F X * dX v G X)) := by
-    refine tendsto_integral_of_dominated_convergence (fun X => ‖F X * dX v G X‖)
-      (fun n => (((hχc n).continuous.mul hFc).mul hdG).aestronglyMeasurable) h1.norm
-      (fun n => Filter.Eventually.of_forall fun X => ?_)
-      (Filter.Eventually.of_forall fun X => ?_)
+    refine tendsto_integral_of_dominated_convergence (fun X ↦ ‖F X * dX v G X‖)
+      (fun n ↦ (((hχc n).continuous.mul hFc).mul hdG).aestronglyMeasurable) h1.norm
+      (fun n ↦ Filter.Eventually.of_forall fun X ↦ ?_)
+      (Filter.Eventually.of_forall fun X ↦ ?_)
     · rw [Real.norm_eq_abs, Real.norm_eq_abs, mul_assoc, abs_mul,
         abs_of_nonneg (WEAux.cut_nonneg Wt _ X)]
       exact mul_le_of_le_one_left (abs_nonneg _) (WEAux.cut_le_one Wt _ X)
     · refine tendsto_const_nhds.congr' ?_
       filter_upwards [cut_eventually Wt X] with n hn
       rw [hn.1, one_mul]
-  have L2 : Filter.Tendsto (fun n : ℕ => ∫ X, dX v (WEAux.cut Wt ((n : ℝ) + 1)) X * F X * G X)
+  have L2 : Filter.Tendsto (fun n : ℕ ↦ ∫ X, dX v (WEAux.cut Wt ((n : ℝ) + 1)) X * F X * G X)
       Filter.atTop (nhds 0) := by
     have h0 : (0 : ℝ) = ∫ X : Vel 3, (0 : ℝ) := by simp
     rw [h0]
-    refine tendsto_integral_of_dominated_convergence (fun X => Cc * ‖F X * G X / Wt.φ X‖)
-      (fun n => (i1 n).aestronglyMeasurable) (h3.norm.const_mul Cc)
-      (fun n => Filter.Eventually.of_forall fun X => ?_)
-      (Filter.Eventually.of_forall fun X => ?_)
+    refine tendsto_integral_of_dominated_convergence (fun X ↦ Cc * ‖F X * G X / Wt.φ X‖)
+      (fun n ↦ (i1 n).aestronglyMeasurable) (h3.norm.const_mul Cc)
+      (fun n ↦ Filter.Eventually.of_forall fun X ↦ ?_)
+      (Filter.Eventually.of_forall fun X ↦ ?_)
     · have h := hCc _ (hR n) X v hv
       rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul, abs_div, abs_mul,
         abs_of_pos (hφ X)]
@@ -289,12 +289,12 @@ theorem ibp_w {F G : Vel 3 → ℝ} (hF : ContDiff ℝ ∞ F) (hG : ContDiff ℝ
     · refine tendsto_const_nhds.congr' ?_
       filter_upwards [cut_eventually Wt X] with n hn
       rw [hn.2 v, zero_mul, zero_mul]
-  have L3 : Filter.Tendsto (fun n : ℕ => ∫ X, WEAux.cut Wt ((n : ℝ) + 1) X * (dX v F X * G X))
+  have L3 : Filter.Tendsto (fun n : ℕ ↦ ∫ X, WEAux.cut Wt ((n : ℝ) + 1) X * (dX v F X * G X))
       Filter.atTop (nhds (∫ X, dX v F X * G X)) := by
-    refine tendsto_integral_of_dominated_convergence (fun X => ‖dX v F X * G X‖)
-      (fun n => (i2 n).aestronglyMeasurable) h2.norm
-      (fun n => Filter.Eventually.of_forall fun X => ?_)
-      (Filter.Eventually.of_forall fun X => ?_)
+    refine tendsto_integral_of_dominated_convergence (fun X ↦ ‖dX v F X * G X‖)
+      (fun n ↦ (i2 n).aestronglyMeasurable) h2.norm
+      (fun n ↦ Filter.Eventually.of_forall fun X ↦ ?_)
+      (Filter.Eventually.of_forall fun X ↦ ?_)
     · rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul,
         abs_of_nonneg (WEAux.cut_nonneg Wt _ X)]
       exact mul_le_of_le_one_left (abs_nonneg _) (WEAux.cut_le_one Wt _ X)
@@ -303,14 +303,14 @@ theorem ibp_w {F G : Vel 3 → ℝ} (hF : ContDiff ℝ ∞ F) (hG : ContDiff ℝ
       rw [hn.1, one_mul]
   have L4 := (L2.neg.sub L3)
   rw [neg_zero, zero_sub] at L4
-  exact tendsto_nhds_unique L1 (L4.congr fun n => (hid n).symm)
+  exact tendsto_nhds_unique L1 (L4.congr fun n ↦ (hid n).symm)
 
 /-! ### The weights `⟨X⟩^η φ₁^N` -/
 
 theorem dX_wN_le (η : ℝ) (M : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ X (v : Vel 3), ‖v‖ ≤ 1 →
-    |dX v (fun X => bracket X ^ η * Wt.φ X ^ (M + 1)) X| ≤ C * (bracket X ^ η * Wt.φ X ^ M) := by
+    |dX v (fun X ↦ bracket X ^ η * Wt.φ X ^ (M + 1)) X| ≤ C * (bracket X ^ η * Wt.φ X ^ M) := by
   obtain ⟨cφ, Cφ, C1, hcφ, hC1, hφ⟩ := SpAux.phi_bounds Wt
-  refine ⟨|η| * max Cφ 0 + (M + 1) * C1, by positivity, fun X v hv => ?_⟩
+  refine ⟨|η| * max Cφ 0 + (M + 1) * C1, by positivity, fun X v hv ↦ ?_⟩
   have hJc := contDiff_bracket_rpow (E := Vel 3) η
   rw [WEAux.dX_mul hJc (Wt.contDiff.pow _), WEAux.dX_pow Wt.contDiff]
   have h1 := WEAux.abs_dX_bracket_rpow_le η X hv
@@ -327,7 +327,7 @@ theorem dX_wN_le (η : ℝ) (M : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ X (v : Vel 
     rw [Real.rpow_sub_one hJ.ne']; field_simp
   simp only [Nat.add_sub_cancel]
   have hφM : 0 ≤ Wt.φ X ^ M := pow_nonneg hφX.le _
-  calc |dX v (fun X => bracket X ^ η) X * Wt.φ X ^ (M + 1) +
+  calc |dX v (fun X ↦ bracket X ^ η) X * Wt.φ X ^ (M + 1) +
         bracket X ^ η * ((↑(M + 1) : ℝ) * Wt.φ X ^ M * dX v Wt.φ X)|
       ≤ |η| * bracket X ^ (η - 1) * (max Cφ 0 * bracket X * Wt.φ X ^ M) +
           bracket X ^ η * ((M + 1) * Wt.φ X ^ M * C1) := by
@@ -358,21 +358,21 @@ theorem integrable_of_lint {f : Vel 3 → ℝ} (hf : Continuous f) (h0 : ∀ X, 
   exact h
 
 theorem WReg.integrable_sq {η : ℝ} {u : Vel 3 → ℝ} (hu : WReg Wt η u) (l : List (Fin 3)) :
-    Integrable (fun X => bracket X ^ η * (Wt.φ X ^ l.length * dXL l u X) ^ 2) :=
+    Integrable (fun X ↦ bracket X ^ η * (Wt.φ X ^ l.length * dXL l u X) ^ 2) :=
   integrable_of_lint ((contDiff_bracket_rpow η).continuous.mul
     (((Wt.contDiff.continuous.pow _).mul (contDiff_dXL hu.1 l).continuous).pow 2))
-    (fun X => mul_nonneg (Real.rpow_nonneg (bracket_pos X).le _) (sq_nonneg _)) (hu.2 l)
+    (fun X ↦ mul_nonneg (Real.rpow_nonneg (bracket_pos X).le _) (sq_nonneg _)) (hu.2 l)
 
 /-- Products of two weighted derivatives are integrable. -/
 theorem intP {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv : WReg Wt η v)
     (p q : List (Fin 3)) {h : Vel 3 → ℝ} (hc : Continuous h) {M : ℝ} (hM : ∀ X, |h X| ≤ M) :
-    Integrable (fun X => bracket X ^ η * Wt.φ X ^ (p.length + q.length) * h X * dXL p u X *
+    Integrable (fun X ↦ bracket X ^ η * Wt.φ X ^ (p.length + q.length) * h X * dXL p u X *
       dXL q v X) := by
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM 0)
   refine (((hu.integrable_sq Wt p).add (hv.integrable_sq Wt q)).const_mul M).mono'
     (((((contDiff_bracket_rpow η).continuous.mul (Wt.contDiff.continuous.pow _)).mul hc).mul
       (contDiff_dXL hu.1 p).continuous).mul (contDiff_dXL hv.1 q).continuous).aestronglyMeasurable
-    (Filter.Eventually.of_forall fun X => ?_)
+    (Filter.Eventually.of_forall fun X ↦ ?_)
   have hJ := Real.rpow_nonneg (bracket_pos X).le η
   set a := Wt.φ X ^ p.length * dXL p u X
   set b := Wt.φ X ^ q.length * dXL q v X
@@ -389,7 +389,7 @@ theorem intP {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv : WReg Wt 
 theorem intP' {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv : WReg Wt η v)
     (p q : List (Fin 3)) {N : ℕ} (hN : p.length + q.length = N) {h : Vel 3 → ℝ}
     (hc : Continuous h) {M : ℝ} (hM : ∀ X, |h X| ≤ M) :
-    Integrable (fun X => bracket X ^ η * Wt.φ X ^ N * h X * dXL p u X * dXL q v X) := by
+    Integrable (fun X ↦ bracket X ^ η * Wt.φ X ^ N * h X * dXL p u X * dXL q v X) := by
   subst hN; exact intP Wt hu hv p q hc hM
 
 theorem dXL_cons' (a : Fin 3) (l : List (Fin 3)) (u : Vel 3 → ℝ) :
@@ -403,19 +403,19 @@ theorem WReg.lint_En {η : ℝ} {u : Vel 3 → ℝ} (hu : WReg Wt η u) (m : ℕ
           (Wt.φ X ^ (List.ofFn r).length * dXL (List.ofFn r) u X) ^ 2) := by
     intro X
     have hη := Real.rpow_nonneg (bracket_pos X).le η
-    rw [FMAux.En, Finset.mul_sum, ENNReal.ofReal_sum_of_nonneg fun j _ => by positivity]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Finset.mul_sum, ENNReal.ofReal_sum_of_nonneg fun r _ => by positivity]
+    rw [FMAux.En, Finset.mul_sum, ENNReal.ofReal_sum_of_nonneg fun j _ ↦ by positivity]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [Finset.mul_sum, ENNReal.ofReal_sum_of_nonneg fun r _ ↦ by positivity]
     simp only [List.length_ofFn]
   simp_rw [hpt]
-  have hm : ∀ j (r : Fin j → Fin 3), Measurable fun X => ENNReal.ofReal (bracket X ^ η *
-      (Wt.φ X ^ (List.ofFn r).length * dXL (List.ofFn r) u X) ^ 2) := fun j r =>
+  have hm : ∀ j (r : Fin j → Fin 3), Measurable fun X ↦ ENNReal.ofReal (bracket X ^ η *
+      (Wt.φ X ^ (List.ofFn r).length * dXL (List.ofFn r) u X) ^ 2) := fun j r ↦
     ENNReal.measurable_ofReal.comp (((contDiff_bracket_rpow η).continuous.mul
       (((Wt.contDiff.continuous.pow _).mul (contDiff_dXL hu.1 _).continuous).pow 2))).measurable
-  rw [lintegral_finsetSum _ fun j _ => Finset.measurable_sum _ fun r _ => hm j r]
-  refine ENNReal.sum_lt_top.2 fun j _ => ?_
-  rw [lintegral_finsetSum _ fun r _ => hm j r]
-  exact ENNReal.sum_lt_top.2 fun r _ => hu.2 _
+  rw [lintegral_finsetSum _ fun j _ ↦ Finset.measurable_sum _ fun r _ ↦ hm j r]
+  refine ENNReal.sum_lt_top.2 fun j _ ↦ ?_
+  rw [lintegral_finsetSum _ fun r _ ↦ hm j r]
+  exact ENNReal.sum_lt_top.2 fun r _ ↦ hu.2 _
 
 /-- The error density `⟨X⟩^η E_{m₁}(u)^{1/2} E_{m₂}(v)^{1/2}`. -/
 def Jf (η : ℝ) (m₁ m₂ : ℕ) (u v : Vel 3 → ℝ) (X : Vel 3) : ℝ :=
@@ -426,15 +426,15 @@ theorem Jf_nonneg (η : ℝ) (m₁ m₂ : ℕ) (u v : Vel 3 → ℝ) (X : Vel 3)
 
 theorem integrable_Jf {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv : WReg Wt η v)
     (m₁ m₂ : ℕ) : Integrable (Jf Wt η m₁ m₂ u v) := by
-  have hE : ∀ {w : Vel 3 → ℝ}, WReg Wt η w → ∀ m, Integrable (fun X =>
-      bracket X ^ η * FMAux.En Wt m w X) := fun {w} hw m =>
+  have hE : ∀ {w : Vel 3 → ℝ}, WReg Wt η w → ∀ m, Integrable (fun X ↦
+      bracket X ^ η * FMAux.En Wt m w X) := fun {w} hw m ↦
     integrable_of_lint ((contDiff_bracket_rpow η).continuous.mul
-      (FMAux.continuous_En Wt m hw.1)) (fun X => mul_nonneg
+      (FMAux.continuous_En Wt m hw.1)) (fun X ↦ mul_nonneg
         (Real.rpow_nonneg (bracket_pos X).le _) (FMAux.En_nonneg _ _ _ _)) (hw.lint_En Wt m)
   refine ((hE hu m₁).add (hE hv m₂)).mono' ((contDiff_bracket_rpow η).continuous.mul
     (((FMAux.continuous_En Wt m₁ hu.1).sqrt).mul
       (FMAux.continuous_En Wt m₂ hv.1).sqrt)).aestronglyMeasurable
-    (Filter.Eventually.of_forall fun X => ?_)
+    (Filter.Eventually.of_forall fun X ↦ ?_)
   have hJ := Real.rpow_nonneg (bracket_pos X).le η
   have h1 := FMAux.En_nonneg Wt m₁ u X
   have h2 := FMAux.En_nonneg Wt m₂ v X
@@ -449,7 +449,7 @@ theorem integrable_Jf {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv :
 
 theorem abs_int_le {f g : Vel 3 → ℝ} (hg : Integrable g) (h : ∀ X, |f X| ≤ g X) :
     |∫ X, f X| ≤ ∫ X, g X :=
-  norm_integral_le_of_norm_le hg (Filter.Eventually.of_forall fun X => by
+  norm_integral_le_of_norm_le hg (Filter.Eventually.of_forall fun X ↦ by
     rw [Real.norm_eq_abs]; exact h X)
 
 theorem abs_phi_dXL_le_sqrt_En (u : Vel 3 → ℝ) (X : Vel 3) {l : List (Fin 3)} {m : ℕ}
@@ -465,7 +465,7 @@ def Qf (η : ℝ) (N : ℕ) (u v : Vel 3 → ℝ) (p q : List (Fin 3)) (X : Vel 
 theorem integral_Qf_perm {η : ℝ} (N : ℕ) {u v : Vel 3 → ℝ} (hu : ContDiff ℝ ∞ u)
     (hv : ContDiff ℝ ∞ v) {p p' q q' : List (Fin 3)} (hp : p.Perm p') (hq : q.Perm q') :
     ∫ X, Qf Wt η N u v p q X = ∫ X, Qf Wt η N u v p' q' X :=
-  integral_congr_ae (Filter.Eventually.of_forall fun X => by
+  integral_congr_ae (Filter.Eventually.of_forall fun X ↦ by
     simp only [Qf]; rw [dXL_perm hu hp X, dXL_perm hv hq X])
 
 local notation "ê" i => (EuclideanSpace.single i (1 : ℝ) : Vel 3)
@@ -477,36 +477,36 @@ theorem norm_single_le (i : Fin 3) : ‖(ê i)‖ ≤ 1 := by simp
 terms with a derivative on the weight. -/
 theorem swap {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv : WReg Wt η v) {M : ℕ} {Cw : ℝ}
     (hCw : ∀ X (e : Vel 3), ‖e‖ ≤ 1 →
-      |dX e (fun X => bracket X ^ η * Wt.φ X ^ (M + 1)) X| ≤ Cw * (bracket X ^ η * Wt.φ X ^ M))
+      |dX e (fun X ↦ bracket X ^ η * Wt.φ X ^ (M + 1)) X| ≤ Cw * (bracket X ^ η * Wt.φ X ^ M))
     (p q : List (Fin 3)) (hM : p.length + q.length + 1 = M) (i j : Fin 3) :
     |(∫ X : Vel 3, Qf Wt η (M + 1) u v (i :: p) (j :: q) X) -
         ∫ X : Vel 3, Qf Wt η (M + 1) u v (j :: p) (i :: q) X| ≤
       2 * Cw * ∫ X : Vel 3, Jf Wt η (p.length + 1) q.length u v X := by
-  set w : Vel 3 → ℝ := fun X => bracket X ^ η * Wt.φ X ^ (M + 1) with hw
+  set w : Vel 3 → ℝ := fun X ↦ bracket X ^ η * Wt.φ X ^ (M + 1) with hw
   have hwc : ContDiff ℝ ∞ w := (contDiff_bracket_rpow η).mul (Wt.contDiff.pow _)
   have hφ : ∀ X, 0 < Wt.φ X := WEAux.phi_pos Wt
-  have hJ : ∀ X : Vel 3, 0 < bracket X ^ η := fun X => Real.rpow_pos_of_pos (bracket_pos X) η
-  have hden : ∀ X : Vel 3, 0 < bracket X ^ η * Wt.φ X ^ M := fun X =>
+  have hJ : ∀ X : Vel 3, 0 < bracket X ^ η := fun X ↦ Real.rpow_pos_of_pos (bracket_pos X) η
+  have hden : ∀ X : Vel 3, 0 < bracket X ^ η * Wt.φ X ^ M := fun X ↦
       mul_pos (hJ X) (pow_pos (hφ X) _)
-  have hdenc : Continuous fun X => bracket X ^ η * Wt.φ X ^ M :=
+  have hdenc : Continuous fun X ↦ bracket X ^ η * Wt.φ X ^ M :=
     (contDiff_bracket_rpow η).continuous.mul (Wt.contDiff.continuous.pow _)
   -- the derivative of the weight
-  set hd : Fin 3 → Vel 3 → ℝ := fun c X => dX (ê c) w X / (bracket X ^ η * Wt.φ X ^ M) with hhd
-  have hdc : ∀ c, Continuous (hd c) := fun c =>
-    (contDiff_dX hwc _).continuous.div hdenc fun X => (hden X).ne'
-  have hdb : ∀ c X, |hd c X| ≤ Cw := fun c X => by
+  set hd : Fin 3 → Vel 3 → ℝ := fun c X ↦ dX (ê c) w X / (bracket X ^ η * Wt.φ X ^ M) with hhd
+  have hdc : ∀ c, Continuous (hd c) := fun c ↦
+    (contDiff_dX hwc _).continuous.div hdenc fun X ↦ (hden X).ne'
+  have hdb : ∀ c X, |hd c X| ≤ Cw := fun c X ↦ by
     simp only [hd]
     rw [abs_div, abs_of_pos (hden X), div_le_iff₀ (hden X)]
     exact hCw X _ (norm_single_le c)
-  have hdw : ∀ c (X : Vel 3), dX (ê c) w X = bracket X ^ η * Wt.φ X ^ M * hd c X := fun c X => by
+  have hdw : ∀ c (X : Vel 3), dX (ê c) w X = bracket X ^ η * Wt.φ X ^ M * hd c X := fun c X ↦ by
     simp only [hd]; rw [mul_div_assoc']; exact (mul_div_cancel_left₀ _ (hden X).ne').symm
   have hAi : ContDiff ℝ ∞ (dXL (i :: p) u) := contDiff_dXL hu.1 _
   have hAj : ContDiff ℝ ∞ (dXL (j :: p) u) := contDiff_dXL hu.1 _
   have hBc : ContDiff ℝ ∞ (dXL q v) := contDiff_dXL hv.1 q
-  have hpow : ∀ X, Wt.φ X ^ (M + 1) = Wt.φ X ^ M * Wt.φ X := fun X => pow_succ _ _
-  have one_c : Continuous fun _ : Vel 3 => (1 : ℝ) := continuous_const
-  have one_b : ∀ X : Vel 3, |(fun _ : Vel 3 => (1 : ℝ)) X| ≤ 1 := fun X => by simp
-  have hcomm : ∀ X, dX (ê j) (dXL (i :: p) u) X = dX (ê i) (dXL (j :: p) u) X := fun X =>
+  have hpow : ∀ X, Wt.φ X ^ (M + 1) = Wt.φ X ^ M * Wt.φ X := fun X ↦ pow_succ _ _
+  have one_c : Continuous fun _ : Vel 3 ↦ (1 : ℝ) := continuous_const
+  have one_b : ∀ X : Vel 3, |(fun _ : Vel 3 ↦ (1 : ℝ)) X| ≤ 1 := fun X ↦ by simp
+  have hcomm : ∀ X, dX (ê j) (dXL (i :: p) u) X = dX (ê i) (dXL (j :: p) u) X := fun X ↦
     dXL_perm hu.1 (List.Perm.swap i j p) X
   -- the integrable pieces
   have iA := intP' Wt hu hv (i :: p) (j :: q) (N := M + 1) (by simp; omega) one_c one_b
@@ -514,39 +514,39 @@ theorem swap {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv : WReg Wt 
   have iC := intP' Wt hu hv (j :: p) (i :: q) (N := M + 1) (by simp; omega) one_c one_b
   have iDi := intP' Wt hu hv (i :: p) q (N := M) (by simp; omega) one_c one_b
   have iDj := intP' Wt hu hv (j :: p) q (N := M) (by simp; omega) one_c one_b
-  have iE : ∀ (a c : Fin 3), Integrable fun X =>
-      bracket X ^ η * Wt.φ X ^ M * hd c X * dXL (a :: p) u X * dXL q v X := fun a c =>
+  have iE : ∀ (a c : Fin 3), Integrable fun X ↦
+      bracket X ^ η * Wt.φ X ^ M * hd c X * dXL (a :: p) u X * dXL q v X := fun a c ↦
     intP' Wt hu hv (a :: p) q (by simp; omega) (hdc c) (hdb c)
-  have hjb : ∀ X : Vel 3, bracket X ^ η * Wt.φ X ^ (M + 1) * 1 = w X := fun X => by simp [w]
-  have iW1 : Integrable fun X => w X * dXL (j :: i :: p) u X * dXL q v X :=
-    iB.congr (Filter.Eventually.of_forall fun X => by
+  have hjb : ∀ X : Vel 3, bracket X ^ η * Wt.φ X ^ (M + 1) * 1 = w X := fun X ↦ by simp [w]
+  have iW1 : Integrable fun X ↦ w X * dXL (j :: i :: p) u X * dXL q v X :=
+    iB.congr (Filter.Eventually.of_forall fun X ↦ by
       simp only [w]; rw [dXL_perm hu.1 (List.Perm.swap j i p) X]; ring)
-  have iW2 : Integrable fun X => w X * dXL (i :: q) v X * dXL (j :: p) u X :=
-    iC.congr (Filter.Eventually.of_forall fun X => by simp only [w]; ring)
+  have iW2 : Integrable fun X ↦ w X * dXL (i :: q) v X * dXL (j :: p) u X :=
+    iC.congr (Filter.Eventually.of_forall fun X ↦ by simp only [w]; ring)
   -- first integration by parts (direction `j`)
-  have I1 := ibp_w Wt (F := fun X => w X * dXL (i :: p) u X) (G := dXL q v) (hwc.mul hAi) hBc
+  have I1 := ibp_w Wt (F := fun X ↦ w X * dXL (i :: p) u X) (G := dXL q v) (hwc.mul hAi) hBc
     (norm_single_le j)
-    (iA.congr (Filter.Eventually.of_forall fun X => by
+    (iA.congr (Filter.Eventually.of_forall fun X ↦ by
       simp only [w, dXL_cons']; ring))
     (((iE i j).add iW1).congr
-      (Filter.Eventually.of_forall fun X => by
+      (Filter.Eventually.of_forall fun X ↦ by
         simp only [Pi.add_apply]
         rw [WEAux.dX_mul hwc hAi, hdw]
         simp only [w, dXL_cons']; ring))
-    (iDi.congr (Filter.Eventually.of_forall fun X => by
+    (iDi.congr (Filter.Eventually.of_forall fun X ↦ by
       simp only [w]; rw [hpow]; field_simp [(hφ X).ne']))
   -- second integration by parts (direction `i`)
-  have I2 := ibp_w Wt (F := fun X => w X * dXL q v X) (G := dXL (j :: p) u) (hwc.mul hBc) hAj
+  have I2 := ibp_w Wt (F := fun X ↦ w X * dXL q v X) (G := dXL (j :: p) u) (hwc.mul hBc) hAj
     (norm_single_le i)
-    (iB.congr (Filter.Eventually.of_forall fun X => by
+    (iB.congr (Filter.Eventually.of_forall fun X ↦ by
       simp only [w, dXL_cons']
       rw [dXL_perm hu.1 (List.Perm.swap j i p) X]; ring))
     (((iE j i).add iC).congr
-      (Filter.Eventually.of_forall fun X => by
+      (Filter.Eventually.of_forall fun X ↦ by
         simp only [Pi.add_apply]
         rw [WEAux.dX_mul hwc hBc, hdw]
         simp only [w, dXL_cons']; ring))
-    (iDj.congr (Filter.Eventually.of_forall fun X => by
+    (iDj.congr (Filter.Eventually.of_forall fun X ↦ by
       simp only [w]; rw [hpow]; field_simp [(hφ X).ne']))
   -- assembling
   have hL : ∫ X : Vel 3, Qf Wt η (M + 1) u v (i :: p) (j :: q) X =
@@ -554,13 +554,13 @@ theorem swap {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv : WReg Wt 
         ∫ X : Vel 3, w X * dXL (j :: i :: p) u X * dXL q v X := by
     have e1 : ∫ X : Vel 3, Qf Wt η (M + 1) u v (i :: p) (j :: q) X =
         ∫ X : Vel 3, (w X * dXL (i :: p) u X) * dX (ê j) (dXL q v) X :=
-      integral_congr_ae (Filter.Eventually.of_forall fun X => by
+      integral_congr_ae (Filter.Eventually.of_forall fun X ↦ by
         simp only [Qf, w, dXL_cons'])
-    have h' : ∫ X : Vel 3, dX (ê j) (fun X => w X * dXL (i :: p) u X) X * dXL q v X =
+    have h' : ∫ X : Vel 3, dX (ê j) (fun X ↦ w X * dXL (i :: p) u X) X * dXL q v X =
         (∫ X : Vel 3, bracket X ^ η * Wt.φ X ^ M * hd j X * dXL (i :: p) u X * dXL q v X) +
           ∫ X : Vel 3, w X * dXL (j :: i :: p) u X * dXL q v X := by
       rw [← integral_add (iE i j) iW1]
-      refine integral_congr_ae (Filter.Eventually.of_forall fun X => ?_)
+      refine integral_congr_ae (Filter.Eventually.of_forall fun X ↦ ?_)
       simp only
       rw [WEAux.dX_mul hwc hAi, hdw]
       simp only [dXL_cons']; ring
@@ -570,27 +570,27 @@ theorem swap {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv : WReg Wt 
         ∫ X : Vel 3, w X * dXL (i :: q) v X * dXL (j :: p) u X := by
     have e1 : ∫ X : Vel 3, w X * dXL (j :: i :: p) u X * dXL q v X =
         ∫ X : Vel 3, (w X * dXL q v X) * dX (ê i) (dXL (j :: p) u) X :=
-      integral_congr_ae (Filter.Eventually.of_forall fun X => by
+      integral_congr_ae (Filter.Eventually.of_forall fun X ↦ by
         simp only [dXL_cons']
         rw [dXL_perm hu.1 (List.Perm.swap j i p) X]; ring)
-    have h' : ∫ X : Vel 3, dX (ê i) (fun X => w X * dXL q v X) X * dXL (j :: p) u X =
+    have h' : ∫ X : Vel 3, dX (ê i) (fun X ↦ w X * dXL q v X) X * dXL (j :: p) u X =
         (∫ X : Vel 3, bracket X ^ η * Wt.φ X ^ M * hd i X * dXL (j :: p) u X * dXL q v X) +
           ∫ X : Vel 3, w X * dXL (i :: q) v X * dXL (j :: p) u X := by
       rw [← integral_add (iE j i) iW2]
-      refine integral_congr_ae (Filter.Eventually.of_forall fun X => ?_)
+      refine integral_congr_ae (Filter.Eventually.of_forall fun X ↦ ?_)
       simp only
       rw [WEAux.dX_mul hwc hBc, hdw]
       simp only [dXL_cons']; ring
     rw [e1, I2, h']; ring
   have hQ2 : ∫ X : Vel 3, Qf Wt η (M + 1) u v (j :: p) (i :: q) X =
       ∫ X : Vel 3, w X * dXL (i :: q) v X * dXL (j :: p) u X :=
-    integral_congr_ae (Filter.Eventually.of_forall fun X => by simp only [Qf, w]; ring)
+    integral_congr_ae (Filter.Eventually.of_forall fun X ↦ by simp only [Qf, w]; ring)
   have hJi := integrable_Jf Wt hu hv (p.length + 1) q.length
   have hb : ∀ (a c : Fin 3), |∫ X : Vel 3, bracket X ^ η * Wt.φ X ^ M * hd c X * dXL (a :: p) u X *
       dXL q v X| ≤ Cw * ∫ X : Vel 3, Jf Wt η (p.length + 1) q.length u v X := by
     intro a c
     rw [← integral_const_mul]
-    refine abs_int_le (hJi.const_mul Cw) fun X => ?_
+    refine abs_int_le (hJi.const_mul Cw) fun X ↦ ?_
     have h1 := abs_phi_dXL_le_sqrt_En Wt u X (l := a :: p) (m := p.length + 1) (by simp)
     have h2 := abs_phi_dXL_le_sqrt_En Wt v X (l := q) (m := q.length) le_rfl
     simp only [List.length_cons] at h1
@@ -625,7 +625,7 @@ theorem swap {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv : WReg Wt 
 theorem chain {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv : WReg Wt η v) {M L : ℕ}
     (hML : M + 1 = 2 * L) {Cw : ℝ}
     (hCw : ∀ X (e : Vel 3), ‖e‖ ≤ 1 →
-      |dX e (fun X => bracket X ^ η * Wt.φ X ^ (M + 1)) X| ≤ Cw * (bracket X ^ η * Wt.φ X ^ M)) :
+      |dX e (fun X ↦ bracket X ^ η * Wt.φ X ^ (M + 1)) X| ≤ Cw * (bracket X ^ η * Wt.φ X ^ M)) :
     ∀ (m : ℕ) (s t : List (Fin 3)), s.length = m → t.length = m → ∀ p q : List (Fin 3),
       p.length + m = L → q.length + m = L →
       |(∫ X : Vel 3, Qf Wt η (M + 1) u v (p ++ s) (q ++ t) X) -
@@ -659,7 +659,7 @@ theorem chain {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv : WReg Wt
     rw [e2] at h1
     rw [e3] at h2
     have hJ0 : 0 ≤ ∫ X : Vel 3, Jf Wt η L (L - 1) u v X :=
-      integral_nonneg fun X => Jf_nonneg Wt η _ _ u v X
+      integral_nonneg fun X ↦ Jf_nonneg Wt η _ _ u v X
     have hCw0 : 0 ≤ Cw := by
       have h := hCw 0 0 (by simp)
       have hP : 0 < bracket (0 : Vel 3) ^ η * Wt.φ 0 ^ M :=
@@ -667,7 +667,7 @@ theorem chain {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv : WReg Wt
       by_contra hc
       push Not at hc
       nlinarith [mul_neg_of_neg_of_pos hc hP,
-        abs_nonneg (dX (0 : Vel 3) (fun X => bracket X ^ η * Wt.φ X ^ (M + 1)) 0)]
+        abs_nonneg (dX (0 : Vel 3) (fun X ↦ bracket X ^ η * Wt.φ X ^ (M + 1)) 0)]
     calc _ ≤ |(∫ X : Vel 3, Qf Wt η (M + 1) u v (i :: (p ++ s')) (j :: (q ++ t')) X) -
             ∫ X : Vel 3, Qf Wt η (M + 1) u v (p ++ [j] ++ s') (q ++ [i] ++ t') X| +
           |(∫ X : Vel 3, Qf Wt η (M + 1) u v (p ++ [j] ++ s') (q ++ [i] ++ t') X) -
@@ -691,12 +691,12 @@ theorem lap_pair (η : ℝ) (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧ 
   obtain ⟨Cw, hCw0, hCw⟩ := dX_wN_le Wt η (4 * n - 1)
   have hM : 4 * n - 1 + 1 = 4 * n := by omega
   rw [hM] at hCw
-  refine ⟨(3 : ℝ) ^ n * 3 ^ n * (n * (2 * Cw)), by positivity, fun u v hu hv => ?_⟩
-  have one_c : Continuous fun _ : Vel 3 => (1 : ℝ) := continuous_const
-  have one_b : ∀ X : Vel 3, |(fun _ : Vel 3 => (1 : ℝ)) X| ≤ 1 := fun X => by simp
+  refine ⟨(3 : ℝ) ^ n * 3 ^ n * (n * (2 * Cw)), by positivity, fun u v hu hv ↦ ?_⟩
+  have one_c : Continuous fun _ : Vel 3 ↦ (1 : ℝ) := continuous_const
+  have one_b : ∀ X : Vel 3, |(fun _ : Vel 3 ↦ (1 : ℝ)) X| ≤ 1 := fun X ↦ by simp
   have iQ : ∀ a b : List (Fin 3), a.length + b.length = 4 * n →
-      Integrable (Qf Wt η (4 * n) u v a b) := fun a b hab =>
-    (intP' Wt hu hv a b hab one_c one_b).congr (Filter.Eventually.of_forall fun X => by
+      Integrable (Qf Wt η (4 * n) u v a b) := fun a b hab ↦
+    (intP' Wt hu hv a b hab one_c one_b).congr (Filter.Eventually.of_forall fun X ↦ by
       simp only [Qf, mul_one])
   -- the left side as a double sum
   have hA : (∫ X : Vel 3, bracket X ^ η * Wt.φ X ^ (4 * n) * lapIter n u X * lapIter n v X) =
@@ -708,33 +708,33 @@ theorem lap_pair (η : ℝ) (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧ 
       intro X
       rw [lapIter_eq_sum n hu.1, lapIter_eq_sum n hv.1, mul_assoc, Finset.sum_mul_sum,
         Finset.mul_sum]
-      refine Finset.sum_congr rfl fun S _ => ?_
+      refine Finset.sum_congr rfl fun S _ ↦ ?_
       rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun T _ => ?_
+      refine Finset.sum_congr rfl fun T _ ↦ ?_
       simp only [Qf]; ring
     rw [integral_congr_ae (Filter.Eventually.of_forall hpt),
-      integral_finsetSum _ fun S _ => integrable_finsetSum _ fun T _ => iQ _ _ (by simp; ring)]
-    refine Finset.sum_congr rfl fun S _ => ?_
-    exact integral_finsetSum _ fun T _ => iQ _ _ (by simp; ring)
+      integral_finsetSum _ fun S _ ↦ integrable_finsetSum _ fun T _ ↦ iQ _ _ (by simp; ring)]
+    refine Finset.sum_congr rfl fun S _ ↦ ?_
+    exact integral_finsetSum _ fun T _ ↦ iQ _ _ (by simp; ring)
   -- the right side as a double sum
   have hB : (∑ p ∈ miPairs (2 * n), (if p.1.abs = 2 * n ∧ p.2 = 0 then
         ((p.1.abs.factorial : ℝ) / p.1.fact) * ∫ X : Vel 3, bracket X ^ η * Wt.φ X ^ (4 * n) *
           dXL (lX p.1) u X * dXL (lX p.1) v X else 0)) =
       ∑ S : Fin n → Fin 3, ∑ T : Fin n → Fin 3, ∫ X : Vel 3, Qf Wt η (4 * n) u v
         (List.ofFn S ++ List.ofFn T) (List.ofFn S ++ List.ofFn T) X := by
-    rw [← sum_tuples (2 * n) (fun α => ∫ X : Vel 3, bracket X ^ η * Wt.φ X ^ (4 * n) *
+    rw [← sum_tuples (2 * n) (fun α ↦ ∫ X : Vel 3, bracket X ^ η * Wt.φ X ^ (4 * n) *
       dXL (lX α) u X * dXL (lX α) v X)]
     have e : ∀ r : Fin (2 * n) → Fin 3, (∫ X : Vel 3, bracket X ^ η * Wt.φ X ^ (4 * n) *
         dXL (lX (cnt (List.ofFn r))) u X * dXL (lX (cnt (List.ofFn r))) v X) =
-        ∫ X : Vel 3, Qf Wt η (4 * n) u v (List.ofFn r) (List.ofFn r) X := fun r =>
+        ∫ X : Vel 3, Qf Wt η (4 * n) u v (List.ofFn r) (List.ofFn r) X := fun r ↦
       integral_Qf_perm Wt _ hu.1 hv.1 (perm_lX_cnt _).symm (perm_lX_cnt _).symm
     simp_rw [e]
     exact sum_tuple_append n n (2 * n) (by ring)
-      (fun l => ∫ X : Vel 3, Qf Wt η (4 * n) u v l l X)
+      (fun l ↦ ∫ X : Vel 3, Qf Wt η (4 * n) u v l l X)
   rw [hA, hB, ← Finset.sum_sub_distrib]
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   have hJ0 : 0 ≤ ∫ X : Vel 3, Jf Wt η (2 * n) (2 * n - 1) u v X :=
-    integral_nonneg fun X => Jf_nonneg Wt η _ _ u v X
+    integral_nonneg fun X ↦ Jf_nonneg Wt η _ _ u v X
   have hterm : ∀ S T : Fin n → Fin 3,
       |(∑ T' : Fin n → Fin 3, ∫ X : Vel 3, Qf Wt η (4 * n) u v
         (List.ofFn S ++ List.ofFn S) (List.ofFn T' ++ List.ofFn T') X) -
@@ -743,7 +743,7 @@ theorem lap_pair (η : ℝ) (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧ 
         ∑ _T' : Fin n → Fin 3, n * (2 * Cw * ∫ X : Vel 3, Jf Wt η (2 * n) (2 * n - 1) u v X) := by
     intro S _
     rw [← Finset.sum_sub_distrib]
-    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun T _ => ?_)
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun T _ ↦ ?_)
     have h := chain Wt hu hv (M := 4 * n - 1) (L := 2 * n) (by omega) (by rw [hM]; exact hCw)
       n (List.ofFn S) (List.ofFn T) (by simp) (by simp) (List.ofFn S) (List.ofFn T)
       (by simp; ring) (by simp; ring)
@@ -756,7 +756,7 @@ theorem lap_pair (η : ℝ) (n : ℕ) (hn : 1 ≤ n) : ∃ C : ℝ, 0 ≤ C ∧ 
           (List.ofFn S ++ List.ofFn T) (List.ofFn S ++ List.ofFn T) X|
       ≤ ∑ _S : Fin n → Fin 3, ∑ _T : Fin n → Fin 3,
           n * (2 * Cw * ∫ X : Vel 3, Jf Wt η (2 * n) (2 * n - 1) u v X) :=
-        Finset.sum_le_sum fun S _ => hterm S S
+        Finset.sum_le_sum fun S _ ↦ hterm S S
     _ = _ := by simp; ring
 
 end TopIBP

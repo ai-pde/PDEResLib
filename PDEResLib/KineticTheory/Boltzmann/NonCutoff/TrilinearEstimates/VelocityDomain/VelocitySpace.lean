@@ -94,26 +94,26 @@ variable {K : CollisionKernel 3}
 the collision increments of its limiting velocity field. -/
 theorem isClosed_graph (K : CollisionKernel 3) :
     IsClosed (velocityDissipationGraph K : Set (VelocityDissipationProduct K)) := by
-  refine IsSeqClosed.isClosed fun u p hu hp => ?_
+  refine IsSeqClosed.isClosed fun u p hu hp ↦ ?_
   have hp₁ := ((WithLp.continuous_fst 2 _ _).tendsto p).comp hp
   obtain ⟨m, hm, hm'⟩ := (tendstoInMeasure_of_tendsto_Lp hp₁).exists_seq_tendsto_ae
   have hp₂ := (((WithLp.continuous_snd 2 _ _).tendsto p).comp hp).comp hm.tendsto_atTop
   obtain ⟨n, hn, hn'⟩ := (tendstoInMeasure_of_tendsto_Lp hp₂).exists_seq_tendsto_ae
   have he : ∀ᵐ z ∂K.collisionMeasure, ∀ k,
       (u (m (n k))).snd z = velocityCollisionVector (u (m (n k))).fst z :=
-    ae_all_iff.2 fun k => hu (m (n k))
+    ae_all_iff.2 fun k ↦ hu (m (n k))
   filter_upwards [he, hn', ae_collision_velocities K hm'] with z hz h₂ h₁
   let q (v : V) := Real.sqrt (stdMaxwellian 3 v)
   let vPost := postVel z.1.1 z.1.2 z.2
   have hV := h₁.1.comp hn.tendsto_atTop
   have hStar := h₁.2.1.comp hn.tendsto_atTop
   have hPost := h₁.2.2.comp hn.tendsto_atTop
-  have hlim : Tendsto (fun k => velocityCollisionVector (u (m (n k))).fst z) atTop
+  have hlim : Tendsto (fun k ↦ velocityCollisionVector (u (m (n k))).fst z) atTop
       (𝓝 (velocityCollisionVector p.fst z)) :=
     ((WithLp.prod_continuous_toLp 2 ℝ ℝ).tendsto _).comp
       (((hPost.sub hV).const_mul (q z.1.2)).prodMk_nhds
         (hStar.mul_const (q vPost - q z.1.1)))
-  exact tendsto_nhds_unique h₂ (hlim.congr fun k => (hz k).symm)
+  exact tendsto_nhds_unique h₂ (hlim.congr fun k ↦ (hz k).symm)
 
 instance instCompleteSpace (K : CollisionKernel 3) : CompleteSpace (VelocityDissipationSpace K) :=
   (isClosed_graph K).isComplete.completeSpace_coe

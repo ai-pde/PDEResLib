@@ -31,7 +31,7 @@ private abbrev weightedSobolevNorm (m w : ℝ) (u : 𝓢(Vel 3, ℂ)) : ℝ≥0�
 /-- The velocity $L^p$ seminorm of the real part of `g` after multiplication by the weight of
 order `w`. -/
 private abbrev weightedInputNorm (p : ℝ≥0∞) (w : ℝ) (g : 𝓢(Vel 3, ℂ)) : ℝ≥0∞ :=
-  eLpNorm (fun v => bracket v ^ w * (g v).re) p volume
+  eLpNorm (fun v ↦ bracket v ^ w * (g v).re) p volume
 
 /-- If `∀ v, (m v).im = 0` and `∀ v, (g v).im = 0`, then `(mulVelocitySchwartz m g v).im`
 vanishes. -/
@@ -41,11 +41,11 @@ private theorem im_mulVelocitySchwartz_eq_zero {m g : 𝓢(Vel 3, ℂ)}
   rw [mulVelocitySchwartz_apply, Complex.mul_im, hm, hg, mul_zero, zero_mul, add_zero]
 
 /-- If `∀ v, (g v).im = 0`, then the $L^{p}$ seminorm of `mulVelocitySchwartz (χ.blockSchwartz j)
-g` for `volume` equals the $L^{p}$ seminorm of `fun v => χ.block j v * (g v).re` for `volume`. -/
+g` for `volume` equals the $L^{p}$ seminorm of `fun v ↦ χ.block j v * (g v).re` for `volume`. -/
 private theorem eLpNorm_mulVelocitySchwartz_block_eq (χ : Besov.Cutoff (Vel 3))
     (g : 𝓢(Vel 3, ℂ)) (hg : ∀ v, (g v).im = 0) (p : ℝ≥0∞) (j : ℕ) :
     eLpNorm (mulVelocitySchwartz (χ.blockSchwartz j) g) p volume =
-      eLpNorm (fun v => χ.block j v * (g v).re) p volume := by
+      eLpNorm (fun v ↦ χ.block j v * (g v).re) p volume := by
   have hχ : Continuous (χ.block j) := (χ.contDiff_block j).continuous
   refine eLpNorm_congr_norm_ae (mulVelocitySchwartz (χ.blockSchwartz j) g).continuous.aestronglyMeasurable
     (hχ.mul (Complex.continuous_re.comp g.continuous)).aestronglyMeasurable ?_
@@ -71,12 +71,12 @@ private theorem exists_weighted_bound_of_localized_estimates_of_weights
     (q : ℝ≥0∞) (A : ℝ≥0∞) (hA : A ≠ ⊤)
     (hblock : ∀ (k : ℕ) (g h f : 𝓢(Vel 3, ℂ)),
       (∀ v, (g v).im = 0) → (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-      ‖signedWeakCollision K (φ k) (fun v => (g v).re) (fun v => (h v).re) f‖ₑ ≤
+      ‖signedWeakCollision K (φ k) (fun v ↦ (g v).re) (fun v ↦ (h v).re) f‖ₑ ≤
         A * (weight β k * eLpNorm g 1 volume + if k = 0 then q * eLpNorm g 2 volume else 0) *
           (sobolevNorm a h * sobolevNorm b f)) :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ g h f : 𝓢(Vel 3, ℂ), (∀ v, (g v).im = 0) →
       (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-      ‖weakCollision K (fun v => (g v).re) (fun v => (h v).re) f‖ₑ ≤
+      ‖weakCollision K (fun v ↦ (g v).re) (fun v ↦ (h v).re) f‖ₑ ≤
         B * (weightedInputNorm 1 u g + q * weightedInputNorm 2 (max (-(w₁ + w₂)) 0) g) *
           (weightedSobolevNorm a w₁ h * weightedSobolevNorm b w₂ f) := by
   let v := max (-(w₁ + w₂)) 0
@@ -98,9 +98,9 @@ private theorem exists_weighted_bound_of_localized_estimates_of_weights
   have hP : P ≠ ⊤ := ENNReal.add_ne_top.mpr
     ⟨hroot (ENNReal.mul_ne_top hH₁ hH₂), ENNReal.mul_ne_top hL₁ hL₂⟩
   refine ⟨A * B * D * P, ENNReal.mul_ne_top (ENNReal.mul_ne_top
-    (ENNReal.mul_ne_top hA hB) hD) hP, fun g h' f hg hh hf => ?_⟩
-  let x (j : ℕ) := eLpNorm (fun v => χ.block j v * (g v).re) 1 volume
-  let y (j : ℕ) := q * eLpNorm (fun v => χ.block j v * (g v).re) 2 volume
+    (ENNReal.mul_ne_top hA hB) hD) hP, fun g h' f hg hh hf ↦ ?_⟩
+  let x (j : ℕ) := eLpNorm (fun v ↦ χ.block j v * (g v).re) 1 volume
+  let y (j : ℕ) := q * eLpNorm (fun v ↦ χ.block j v * (g v).re) 2 volume
   let m (j : ℕ) := χ.lowSchwartz (j + 2) - χ.lowSchwartz (j - 4)
   let H (j : ℕ) := sobolevNorm a (mulVelocitySchwartz (m j) h')
   let F (j : ℕ) := sobolevNorm b (mulVelocitySchwartz (m j) f)
@@ -111,9 +111,9 @@ private theorem exists_weighted_bound_of_localized_estimates_of_weights
     hd₁ _ (Complex.continuous_re.measurable.comp g.continuous.measurable)
   have hy0 :
       (∑' j, (weight (v) j *
-        eLpNorm (fun v => χ.block j v * (g v).re) 2 volume) ^ 2) ^ (1 / 2 : ℝ) ≤
+        eLpNorm (fun v ↦ χ.block j v * (g v).re) 2 volume) ^ 2) ^ (1 / 2 : ℝ) ≤
         D₂ ^ (1 / 2 : ℝ) * weightedInputNorm 2 (v) g := by
-    have hy := hd₂ (fun v => (g v).re)
+    have hy := hd₂ (fun v ↦ (g v).re)
       ((Complex.continuous_re.comp g.continuous).stronglyMeasurable.aestronglyMeasurable)
     simp only [smul_eq_mul] at hy
     refine (ENNReal.rpow_le_rpow hy (by norm_num)).trans_eq ?_
@@ -158,11 +158,11 @@ private theorem exists_weighted_bound_of_localized_estimates_of_weights
   apply le_of_tendsto ht.enorm
   filter_upwards with N
   unfold signedVelocityPartialSum
-  refine (enorm_sum_le _ _).trans ((Finset.sum_le_sum fun k _ => enorm_sum_le _ _).trans ?_)
+  refine (enorm_sum_le _ _).trans ((Finset.sum_le_sum fun k _ ↦ enorm_sum_le _ _).trans ?_)
   have hlocal (k j : ℕ) :
       ‖signedWeakCollision K (φ k)
-        (fun v => (mulVelocitySchwartz (χ.blockSchwartz j) g v).re)
-        (fun v => (mulVelocitySchwartz (collisionVelocitySymbol χ k j) h' v).re)
+        (fun v ↦ (mulVelocitySchwartz (χ.blockSchwartz j) g v).re)
+        (fun v ↦ (mulVelocitySchwartz (collisionVelocitySymbol χ k j) h' v).re)
         (mulVelocitySchwartz (collisionVelocitySymbol χ k j) f)‖ₑ ≤
       A * ((weight β k * x j + if k = 0 then y j else 0) *
         (if j + 5 ≤ k then H k * F k else if k + 5 ≤ j then H j * F j
@@ -186,7 +186,7 @@ private theorem exists_weighted_bound_of_localized_estimates_of_weights
       · exact le_rfl
       · exact hl k
     exact hc k j
-  refine (Finset.sum_le_sum fun k _ => Finset.sum_le_sum fun j _ => hlocal k j).trans ?_
+  refine (Finset.sum_le_sum fun k _ ↦ Finset.sum_le_sum fun j _ ↦ hlocal k j).trans ?_
   simp_rw [← Finset.mul_sum]
   refine (mul_le_mul_right (hb N x y H F L) A).trans ?_
   rw [mul_assoc B]
@@ -211,12 +211,12 @@ private theorem exists_weighted_bound_of_localized_estimates
     (q : ℝ≥0∞) (A : ℝ≥0∞) (hA : A ≠ ⊤)
     (hblock : ∀ (k : ℕ) (g h f : 𝓢(Vel 3, ℂ)),
       (∀ v, (g v).im = 0) → (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-      ‖signedWeakCollision K (φ k) (fun v => (g v).re) (fun v => (h v).re) f‖ₑ ≤
+      ‖signedWeakCollision K (φ k) (fun v ↦ (g v).re) (fun v ↦ (h v).re) f‖ₑ ≤
         A * (weight β k * eLpNorm g 1 volume + if k = 0 then q * eLpNorm g 2 volume else 0) *
           (sobolevNorm a h * sobolevNorm b f)) :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ g h f : 𝓢(Vel 3, ℂ), (∀ v, (g v).im = 0) →
       (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-      ‖weakCollision K (fun v => (g v).re) (fun v => (h v).re) f‖ₑ ≤
+      ‖weakCollision K (fun v ↦ (g v).re) (fun v ↦ (h v).re) f‖ₑ ≤
         B * (weightedInputNorm 1 u g + q * weightedInputNorm 2 (max (-β) 0) g) *
           (weightedSobolevNorm a w₁ h * weightedSobolevNorm b w₂ f) := by
   simpa only [hw] using exists_weighted_bound_of_localized_estimates_of_weights h hfwd hs₀ hs hγ
@@ -243,15 +243,15 @@ theorem HasAngularTailBound.exists_weighted_bound_of_kinetic_estimates_of_weight
       φ₀ ‖z‖ = ‖z‖ ^ γ * χ.block 0 z)
     (hlow : ∀ g h f : 𝓢(Vel 3, ℂ), (∀ v, (g v).im = 0) →
       (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-      ‖signedWeakCollision K φ₀ (fun v => (g v).re) (fun v => (h v).re) f‖ₑ ≤
+      ‖signedWeakCollision K φ₀ (fun v ↦ (g v).re) (fun v ↦ (h v).re) f‖ₑ ≤
         D * (eLpNorm g 1 volume + q * eLpNorm g 2 volume) *
           (‖(BesselPotentialSpace.ofSchwartz h : PDEResLib.BesselPotentialSpace (Vel 3) ℂ a 2)‖ₑ *
             ‖(BesselPotentialSpace.ofSchwartz f : PDEResLib.BesselPotentialSpace (Vel 3) ℂ b 2)‖ₑ)) :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ g h f : 𝓢(Vel 3, ℂ), (∀ v, (g v).im = 0) →
       (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-      ‖weakCollision K (fun v => (g v).re) (fun v => (h v).re) f‖ₑ ≤
-        B * (eLpNorm (fun v => bracket v ^ u * (g v).re) 1 volume +
-          q * eLpNorm (fun v => bracket v ^ max (-(w₁ + w₂)) 0 * (g v).re) 2 volume) *
+      ‖weakCollision K (fun v ↦ (g v).re) (fun v ↦ (h v).re) f‖ₑ ≤
+        B * (eLpNorm (fun v ↦ bracket v ^ u * (g v).re) 1 volume +
+          q * eLpNorm (fun v ↦ bracket v ^ max (-(w₁ + w₂)) 0 * (g v).re) 2 volume) *
           (‖(WeightedBesselPotentialSpace.ofSchwartz h :
             WeightedBesselPotentialSpace (Vel 3) ℂ a w₁ 2)‖ₑ *
             ‖(WeightedBesselPotentialSpace.ofSchwartz f :
@@ -260,7 +260,7 @@ theorem HasAngularTailBound.exists_weighted_bound_of_kinetic_estimates_of_weight
     h.exists_enorm_signedWeakCollision_high_kineticPower_le_of_integrable_power
       hfwd hs₀ hs hγ hβ hab χ hχ hρ
   choose φ hφ hφspec hest using hhigh
-  let ψ : ℕ → ℝ → ℝ := fun k => k.rec φ₀ (fun j _ => φ j)
+  let ψ : ℕ → ℝ → ℝ := fun k ↦ k.rec φ₀ (fun j _ ↦ φ j)
   let L := ENNReal.ofReal ((2 : ℝ) ^ (|γ + 2 * s| * 1))
   have hL : L ≠ ⊤ := ENNReal.ofReal_ne_top
   have hm (k : ℕ) : Measurable (ψ k) := by
@@ -315,12 +315,12 @@ private theorem exists_weighted_bound_of_kinetic_estimates
       φ₀ ‖z‖ = ‖z‖ ^ γ * χ.block 0 z)
     (hlow : ∀ g h f : 𝓢(Vel 3, ℂ), (∀ v, (g v).im = 0) →
       (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-      ‖signedWeakCollision K φ₀ (fun v => (g v).re) (fun v => (h v).re) f‖ₑ ≤
+      ‖signedWeakCollision K φ₀ (fun v ↦ (g v).re) (fun v ↦ (h v).re) f‖ₑ ≤
         D * (eLpNorm g 1 volume + q * eLpNorm g 2 volume) *
           (sobolevNorm a h * sobolevNorm b f)) :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ g h f : 𝓢(Vel 3, ℂ), (∀ v, (g v).im = 0) →
       (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-      ‖weakCollision K (fun v => (g v).re) (fun v => (h v).re) f‖ₑ ≤
+      ‖weakCollision K (fun v ↦ (g v).re) (fun v ↦ (h v).re) f‖ₑ ≤
         B * (weightedInputNorm 1 u g + q * weightedInputNorm 2 (max (-(γ + 2 * s)) 0) g) *
           (weightedSobolevNorm a w₁ h * weightedSobolevNorm b w₂ f) := by
   simpa only [hw] using h.exists_weighted_bound_of_kinetic_estimates_of_weights hfwd hs₀ hs
@@ -345,9 +345,9 @@ theorem HasAngularTailBound.exists_enorm_weakCollision_weighted_le
       (if 0 < β then 0 else if β = 0 then δ else -β)
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ g h f : 𝓢(Vel 3, ℂ), (∀ v, (g v).im = 0) →
       (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-      ‖weakCollision K (fun v => (g v).re) (fun v => (h v).re) f‖ₑ ≤
-        B * (eLpNorm (fun v => bracket v ^ u * (g v).re) 1 volume +
-          eLpNorm (fun v => bracket v ^ max (-β) 0 * (g v).re) 2 volume) *
+      ‖weakCollision K (fun v ↦ (g v).re) (fun v ↦ (h v).re) f‖ₑ ≤
+        B * (eLpNorm (fun v ↦ bracket v ^ u * (g v).re) 1 volume +
+          eLpNorm (fun v ↦ bracket v ^ max (-β) 0 * (g v).re) 2 volume) *
           (weightedSobolevNorm a w₁ h * weightedSobolevNorm b w₂ f) := by
   dsimp only
   obtain ⟨D, hD, φ₀, hφ, hspec, hlow⟩ :=
@@ -375,8 +375,8 @@ theorem HasAngularTailBound.exists_enorm_weakCollision_maxwell_weighted_le
     let u := 2 * s + max (-w₁) 0 + max (-w₂) 0
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ g h f : 𝓢(Vel 3, ℂ), (∀ v, (g v).im = 0) →
       (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
-      ‖weakCollision K (fun v => (g v).re) (fun v => (h v).re) f‖ₑ ≤
-        B * eLpNorm (fun v => bracket v ^ u * (g v).re) 1 volume *
+      ‖weakCollision K (fun v ↦ (g v).re) (fun v ↦ (h v).re) f‖ₑ ≤
+        B * eLpNorm (fun v ↦ bracket v ^ u * (g v).re) 1 volume *
           (weightedSobolevNorm a w₁ h * weightedSobolevNorm b w₂ f) := by
   dsimp only
   obtain ⟨D, hD, φ₀, hφ, hspec, hlow⟩ :=

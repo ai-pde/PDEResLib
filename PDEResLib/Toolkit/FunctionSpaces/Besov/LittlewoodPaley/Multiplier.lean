@@ -42,10 +42,10 @@ theorem fourier_smulLeft_fourierInv_apply (σ g : 𝓢(V, ℂ)) (y : V) :
       ∫ x, g x * (𝓕⁻ σ : 𝓢(V, ℂ)) (x - y) := by
   set K : 𝓢(V, ℂ) := 𝓕⁻ σ with hK
   -- the integrand on `V × V` and its integrability
-  set G : V × V → ℂ := fun z => Complex.exp (↑(2 * π * ⟪z.1, z.2 - y⟫) * Complex.I) * σ z.1 * g z.2
+  set G : V × V → ℂ := fun z ↦ Complex.exp (↑(2 * π * ⟪z.1, z.2 - y⟫) * Complex.I) * σ z.1 * g z.2
     with hG
   have hGint : Integrable G (volume.prod volume) := by
-    refine (σ.integrable.mul_prod g.integrable).mono ?_ (Filter.Eventually.of_forall fun z => ?_)
+    refine (σ.integrable.mul_prod g.integrable).mono ?_ (Filter.Eventually.of_forall fun z ↦ ?_)
     · refine Continuous.aestronglyMeasurable ?_
       simp only [hG]
       fun_prop
@@ -63,7 +63,7 @@ theorem fourier_smulLeft_fourierInv_apply (σ g : 𝓢(V, ℂ)) (y : V) :
       (σ ξ * ∫ x, Complex.exp (↑(2 * π * ⟪x, ξ⟫) * Complex.I) * g x) = ∫ x, G (ξ, x) := by
     intro ξ
     rw [← integral_const_mul, ← integral_const_mul]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+    refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
     simp only [hG]
     have : Complex.exp (↑(-2 * π * ⟪ξ, y⟫) * Complex.I) *
         Complex.exp (↑(2 * π * ⟪x, ξ⟫) * Complex.I) =
@@ -75,11 +75,11 @@ theorem fourier_smulLeft_fourierInv_apply (σ g : 𝓢(V, ℂ)) (y : V) :
     rw [← this]
     ring
   simp_rw [hstep]
-  rw [integral_integral_swap (f := fun ξ x => G (ξ, x)) hGint]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+  rw [integral_integral_swap (f := fun ξ x ↦ G (ξ, x)) hGint]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
   simp only [hG]
   rw [hK, SchwartzMap.fourierInv_coe, Real.fourierInv_eq', ← integral_const_mul]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun ξ => ?_)
+  refine integral_congr_ae (Filter.Eventually.of_forall fun ξ ↦ ?_)
   simp only [smul_eq_mul]
   ring
 
@@ -97,10 +97,10 @@ theorem fourierMultiplierCLM_coe_Lp_apply (σ : 𝓢(V, ℂ)) (f : Lp ℂ p (vol
     ENNReal.HolderConjugate.inv_one_sub_inv' hp.out
   set p' : ℝ≥0∞ := (1 - p⁻¹)⁻¹ with hp'
   -- the integrand on `V × V`
-  set F : V × V → ℂ := fun z => g z.2 * K (z.2 - z.1) * f z.1 with hF
+  set F : V × V → ℂ := fun z ↦ g z.2 * K (z.2 - z.1) * f z.1 with hF
   have hfm : AEStronglyMeasurable (f : V → ℂ) volume := (Lp.memLp f).aestronglyMeasurable
   have hFm : AEStronglyMeasurable F (volume.prod volume) := by
-    have h1 : AEStronglyMeasurable (fun z : V × V => g z.2 * K (z.2 - z.1))
+    have h1 : AEStronglyMeasurable (fun z : V × V ↦ g z.2 * K (z.2 - z.1))
         (volume.prod volume) := by
       refine Continuous.aestronglyMeasurable ?_
       fun_prop
@@ -111,11 +111,11 @@ theorem fourierMultiplierCLM_coe_Lp_apply (σ : 𝓢(V, ℂ)) (f : Lp ℂ p (vol
     ENNReal.mul_lt_top (K.eLpNorm_lt_top p' volume) (Lp.memLp f).eLpNorm_lt_top
   have hinner : ∀ x, ∫⁻ y, ‖K (x - y)‖ₑ * ‖f y‖ₑ ≤ C := by
     intro x
-    have htrans : eLpNorm (fun y => K (x - y)) p' volume = eLpNorm (K : V → ℂ) p' volume :=
-      eLpNorm_comp_measurePreserving (g := (K : V → ℂ)) (f := fun y => x - y)
+    have htrans : eLpNorm (fun y ↦ K (x - y)) p' volume = eLpNorm (K : V → ℂ) p' volume :=
+      eLpNorm_comp_measurePreserving (g := (K : V → ℂ)) (f := fun y ↦ x - y)
         K.continuous.aestronglyMeasurable (volume.measurePreserving_sub_left x)
     haveI : ENNReal.HolderTriple p' p 1 := ENNReal.HolderTriple.symm
-    have hKm : AEStronglyMeasurable (fun y => K (x - y)) volume :=
+    have hKm : AEStronglyMeasurable (fun y ↦ K (x - y)) volume :=
       (K.continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable
     have hHolder := eLpNorm_smul_le_mul_eLpNorm (μ := volume) (p := p') (q := p) (r := 1) hKm hfm
     rw [eLpNorm_one_eq_lintegral_enorm (hKm.smul hfm), htrans] at hHolder
@@ -124,7 +124,7 @@ theorem fourierMultiplierCLM_coe_Lp_apply (σ : 𝓢(V, ℂ)) (f : Lp ℂ p (vol
     refine ⟨hFm, ?_⟩
     rw [HasFiniteIntegral, lintegral_prod_symm _ hFm.enorm]
     calc ∫⁻ x, ∫⁻ y, ‖F (y, x)‖ₑ ≤ ∫⁻ x, ‖g x‖ₑ * C := by
-          refine lintegral_mono fun x => ?_
+          refine lintegral_mono fun x ↦ ?_
           simp only [hF, enorm_mul]
           calc ∫⁻ y, ‖g x‖ₑ * ‖K (x - y)‖ₑ * ‖f y‖ₑ
               = ‖g x‖ₑ * ∫⁻ y, ‖K (x - y)‖ₑ * ‖f y‖ₑ := by
@@ -137,11 +137,11 @@ theorem fourierMultiplierCLM_coe_Lp_apply (σ : 𝓢(V, ℂ)) (f : Lp ℂ p (vol
   rw [TemperedDistribution.fourierMultiplierCLM_apply_apply,
     MeasureTheory.Lp.toTemperedDistribution_apply]
   simp_rw [fourier_smulLeft_fourierInv_apply σ g, smul_eq_mul, ← integral_mul_const]
-  rw [integral_integral_swap (f := fun y x => F (y, x)) hFint]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+  rw [integral_integral_swap (f := fun y x ↦ F (y, x)) hFint]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
   dsimp only
   rw [YoungConvolution.convolution_mulC_apply, ← integral_const_mul]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
+  refine integral_congr_ae (Filter.Eventually.of_forall fun y ↦ ?_)
   simp only [hF]
   ring
 

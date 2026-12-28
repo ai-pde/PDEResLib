@@ -28,9 +28,9 @@ open FluidEquations.CompressibleEuler.Implosion
 for an abstract `Q`; for Landau it is `Landau.IsLandauSolution` without positivity). -/
 def IsKineticSolution (Q : CollisionOperator) (ε₀ T : ℝ) (f : ℝ → Vel 3 → Vel 3 → ℝ) : Prop :=
   (∀ t ∈ Ico 0 T, ∀ x, IsSchwartzFn (f t x)) ∧
-  (∀ t ∈ Ico 0 T, ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => f t p.1 p.2)) ∧
-  ∀ t ∈ Ioo 0 T, ∀ x v, ∃ ft : ℝ, HasDerivAt (fun τ => f τ x v) ft t ∧
-    ft + fderiv ℝ (fun y => f t y v) x v = ε₀⁻¹ * Q.Q (f t x) (f t x) v
+  (∀ t ∈ Ico 0 T, ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ f t p.1 p.2)) ∧
+  ∀ t ∈ Ioo 0 T, ∀ x v, ∃ ft : ℝ, HasDerivAt (fun τ ↦ f τ x v) ft t ∧
+    ft + fderiv ℝ (fun y ↦ f t y v) x v = ε₀⁻¹ * Q.Q (f t x) (f t x) v
 
 /-- The self-similar Knudsen number `ε_s = ε₀ e^{s(c_f + (γ+3)c_v + 1)}` (2.2c). -/
 def ssKnudsen (γ cf cv ε₀ s : ℝ) : ℝ := ε₀ * Real.exp (s * (cf + (γ + 3) * cv + 1))
@@ -40,9 +40,9 @@ def ssKnudsen (γ cf cv ε₀ s : ℝ) : ℝ := ε₀ * Real.exp (s * (cf + (γ 
 def IsSelfSimilarSolution (Q : CollisionOperator) (cf cx cv ε₀ : ℝ)
     (F : ℝ → Vel 3 → Vel 3 → ℝ) : Prop :=
   (∀ s, 0 ≤ s → ∀ X, IsSchwartzFn (F s X)) ∧
-  ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 => F p.1 p.2.1 p.2.2) ∧
-  ∀ s, 0 < s → ∀ X V, deriv (fun τ => F τ X V) s +
-      fderiv ℝ (fun Y => F s Y V) X (cx • X + V) + fderiv ℝ (F s X) V (cv • V) =
+  ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 ↦ F p.1 p.2.1 p.2.2) ∧
+  ∀ s, 0 < s → ∀ X V, deriv (fun τ ↦ F τ X V) s +
+      fderiv ℝ (fun Y ↦ F s Y V) X (cx • X + V) + fderiv ℝ (F s X) V (cv • V) =
     cf * F s X V + (ssKnudsen Q.γ cf cv ε₀ s)⁻¹ * Q.Q (F s X) (F s X) V
 
 /-- The self-similar lift (2.1):
@@ -54,12 +54,12 @@ def ssLift (cf cx cv : ℝ) (F : ℝ → Vel 3 → Vel 3 → ℝ) (t : ℝ) (x v
 `Q(c G(l·), c G(l·))(v) = c² l^{−(γ+3)} Q(G, G)(l v)`. With `c = (1 − t)^{c_f}`,
 `l = (1 − t)^{−c_v}` this is `Q(f, f) = (1 − t)^{2c_f + (γ+3)c_v} Q(F, F)` (§2.1). -/
 theorem collision_rescale (Q : CollisionOperator) {G : Vel 3 → ℝ} (hG : IsSchwartzFn G)
-    {l : ℝ} (hl : 0 < l) (hGl : IsSchwartzFn fun w => G (l • w)) (c : ℝ) (v : Vel 3) :
-    Q.Q (fun w => c * G (l • w)) (fun w => c * G (l • w)) v =
+    {l : ℝ} (hl : 0 < l) (hGl : IsSchwartzFn fun w ↦ G (l • w)) (c : ℝ) (v : Vel 3) :
+    Q.Q (fun w ↦ c * G (l • w)) (fun w ↦ c * G (l • w)) v =
       c ^ 2 * l ^ (-(Q.γ + 3)) * Q.Q G G (l • v) := by
-  have he : (fun w => c * G (l • w)) = c • fun w => G (l • w) := by
+  have he : (fun w ↦ c * G (l • w)) = c • fun w ↦ G (l • w) := by
     funext w; simp [smul_eq_mul]
-  have hcs : IsSchwartzFn (c • fun w => G (l • w)) := by
+  have hcs : IsSchwartzFn (c • fun w ↦ G (l • w)) := by
     obtain ⟨φ, hφ⟩ := hGl
     exact ⟨c • φ, by funext w; rw [smul_apply, hφ]; rfl⟩
   rw [he, Q.smul_left c hGl hcs, Q.smul_right c hGl hGl]
@@ -69,7 +69,7 @@ theorem collision_rescale (Q : CollisionOperator) {G : Vel 3 → ℝ} (hG : IsSc
 
 /-- Schwartz functions are stable under dilations. -/
 theorem isSchwartzFn_comp_smul {f : Vel 3 → ℝ} (hf : IsSchwartzFn f) {l : ℝ} (hl : l ≠ 0) :
-    IsSchwartzFn (fun w => f (l • w)) := by
+    IsSchwartzFn (fun w ↦ f (l • w)) := by
   obtain ⟨φ, rfl⟩ := hf
   refine ⟨SchwartzMap.compCLMOfContinuousLinearEquiv ℝ
     (LinearEquiv.smulOfNeZero ℝ (Vel 3) l hl).toContinuousLinearEquiv φ, ?_⟩
@@ -77,19 +77,19 @@ theorem isSchwartzFn_comp_smul {f : Vel 3 → ℝ} (hf : IsSchwartzFn f) {l : �
 
 /-- Schwartz functions are stable under scalar multiples. -/
 theorem isSchwartzFn_const_mul {f : Vel 3 → ℝ} (hf : IsSchwartzFn f) (c : ℝ) :
-    IsSchwartzFn (fun w => c * f w) := by
+    IsSchwartzFn (fun w ↦ c * f w) := by
   obtain ⟨φ, rfl⟩ := hf
   exact ⟨c • φ, by funext w; simp⟩
 
 /-- The partial derivatives of a smooth `F(s, X, V)` in terms of its total derivative. -/
 theorem partials_of_contDiff {F : ℝ → Vel 3 → Vel 3 → ℝ}
-    (hC : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 => F p.1 p.2.1 p.2.2)) (s : ℝ) (X V : Vel 3) :
-    let L := fderiv ℝ (fun p : ℝ × Vel 3 × Vel 3 => F p.1 p.2.1 p.2.2) (s, X, V)
-    HasDerivAt (fun τ => F τ X V) (L (1, 0, 0)) s ∧
-    (∀ w, fderiv ℝ (fun Y => F s Y V) X w = L (0, w, 0)) ∧
+    (hC : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 ↦ F p.1 p.2.1 p.2.2)) (s : ℝ) (X V : Vel 3) :
+    let L := fderiv ℝ (fun p : ℝ × Vel 3 × Vel 3 ↦ F p.1 p.2.1 p.2.2) (s, X, V)
+    HasDerivAt (fun τ ↦ F τ X V) (L (1, 0, 0)) s ∧
+    (∀ w, fderiv ℝ (fun Y ↦ F s Y V) X w = L (0, w, 0)) ∧
     (∀ w, fderiv ℝ (F s X) V w = L (0, 0, w)) := by
   intro L
-  set Fu : ℝ × Vel 3 × Vel 3 → ℝ := fun p => F p.1 p.2.1 p.2.2
+  set Fu : ℝ × Vel 3 × Vel 3 → ℝ := fun p ↦ F p.1 p.2.1 p.2.2
   have hD : HasFDerivAt Fu L (s, X, V) :=
     ((hC.differentiable (by simp)) (s, X, V)).hasFDerivAt
   refine ⟨?_, ?_, ?_⟩
@@ -98,19 +98,19 @@ theorem partials_of_contDiff {F : ℝ → Vel 3 → Vel 3 → ℝ}
     rw [h0] at this
     exact this
   · intro w
-    have hin : HasFDerivAt (fun Y : Vel 3 => (s, Y, V))
+    have hin : HasFDerivAt (fun Y : Vel 3 ↦ (s, Y, V))
         ((0 : Vel 3 →L[ℝ] ℝ).prod ((ContinuousLinearMap.id ℝ (Vel 3)).prod 0)) X :=
       (hasFDerivAt_const s X).prodMk ((hasFDerivAt_id X).prodMk (hasFDerivAt_const V X))
     have h2 := (hD.comp X hin).fderiv
-    have : (fun Y => F s Y V) = Fu ∘ (fun Y => (s, Y, V)) := rfl
+    have : (fun Y ↦ F s Y V) = Fu ∘ (fun Y ↦ (s, Y, V)) := rfl
     rw [this, h2]
     simp
   · intro w
-    have hin : HasFDerivAt (fun W : Vel 3 => (s, X, W))
+    have hin : HasFDerivAt (fun W : Vel 3 ↦ (s, X, W))
         ((0 : Vel 3 →L[ℝ] ℝ).prod ((0 : Vel 3 →L[ℝ] Vel 3).prod (ContinuousLinearMap.id ℝ _))) V :=
       (hasFDerivAt_const s V).prodMk ((hasFDerivAt_const X V).prodMk (hasFDerivAt_id V))
     have h2 := (hD.comp V hin).fderiv
-    have : F s X = Fu ∘ (fun W => (s, X, W)) := rfl
+    have : F s X = Fu ∘ (fun W ↦ (s, X, W)) := rfl
     rw [this, h2]
     simp
 
@@ -121,7 +121,7 @@ theorem isKineticSolution_of_selfSimilar (Q : CollisionOperator) {cf cx cv ε₀
     (hF : IsSelfSimilarSolution Q cf cx cv ε₀ F) :
     IsKineticSolution Q ε₀ 1 (ssLift cf cx cv F) := by
   obtain ⟨hS, hC, hE⟩ := hF
-  have hlog : ∀ t ∈ Ico (0 : ℝ) 1, 0 ≤ -Real.log (1 - t) := fun t ht =>
+  have hlog : ∀ t ∈ Ico (0 : ℝ) 1, 0 ≤ -Real.log (1 - t) := fun t ht ↦
     neg_nonneg.mpr (Real.log_nonpos (by linarith [ht.2]) (by linarith [ht.1]))
   refine ⟨?_, ?_, ?_⟩
   · intro t ht x
@@ -130,7 +130,7 @@ theorem isKineticSolution_of_selfSimilar (Q : CollisionOperator) {cf cx cv ε₀
       (Real.rpow_pos_of_pos h1 _).ne') _
   · intro t _
     unfold ssLift
-    have hin : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 =>
+    have hin : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦
         (-Real.log (1 - t), (1 - t) ^ (-cx) • p.1, (1 - t) ^ (-cv) • p.2)) :=
       contDiff_const.prodMk ((contDiff_fst.const_smul _).prodMk (contDiff_snd.const_smul _))
     exact contDiff_const.mul (hC.comp hin)
@@ -143,37 +143,37 @@ theorem isKineticSolution_of_selfSimilar (Q : CollisionOperator) {cf cx cv ε₀
     set X := a ^ (-cx) • x with hX_def
     set V := a ^ (-cv) • v with hV_def
     obtain ⟨hds, hdX, hdV⟩ := partials_of_contDiff hC s X V
-    set L := fderiv ℝ (fun p : ℝ × Vel 3 × Vel 3 => F p.1 p.2.1 p.2.2) (s, X, V) with hL
-    set Fu : ℝ × Vel 3 × Vel 3 → ℝ := fun p => F p.1 p.2.1 p.2.2
+    set L := fderiv ℝ (fun p : ℝ × Vel 3 × Vel 3 ↦ F p.1 p.2.1 p.2.2) (s, X, V) with hL
+    set Fu : ℝ × Vel 3 × Vel 3 → ℝ := fun p ↦ F p.1 p.2.1 p.2.2
     have hD : HasFDerivAt Fu L (s, X, V) :=
       ((hC.differentiable (by simp)) (s, X, V)).hasFDerivAt
     -- the path and its derivative
-    have hlin : HasDerivAt (fun τ : ℝ => 1 - τ) (-1) t := by
+    have hlin : HasDerivAt (fun τ : ℝ ↦ 1 - τ) (-1) t := by
       simpa using (hasDerivAt_id t).const_sub 1
-    have hsd : HasDerivAt (fun τ => -Real.log (1 - τ)) (1 / a) t := by
+    have hsd : HasDerivAt (fun τ ↦ -Real.log (1 - τ)) (1 / a) t := by
       have h := (hlin.log ha.ne').neg
       rw [show (1 / a) = -(-1 / (1 - t)) by rw [ha_def]; ring]
       exact h
-    have hXd : HasDerivAt (fun τ => (1 - τ) ^ (-cx) • x) ((-1 * -cx * a ^ (-cx - 1)) • x) t :=
+    have hXd : HasDerivAt (fun τ ↦ (1 - τ) ^ (-cx) • x) ((-1 * -cx * a ^ (-cx - 1)) • x) t :=
       (hlin.rpow_const (Or.inl ha.ne')).smul_const x
-    have hVd : HasDerivAt (fun τ => (1 - τ) ^ (-cv) • v) ((-1 * -cv * a ^ (-cv - 1)) • v) t :=
+    have hVd : HasDerivAt (fun τ ↦ (1 - τ) ^ (-cv) • v) ((-1 * -cv * a ^ (-cv - 1)) • v) t :=
       (hlin.rpow_const (Or.inl ha.ne')).smul_const v
     have hγ := hsd.prodMk (hXd.prodMk hVd)
     have hFγ := hD.comp_hasDerivAt t hγ
-    have hpow : HasDerivAt (fun τ : ℝ => (1 - τ) ^ cf) (-1 * cf * a ^ (cf - 1)) t :=
+    have hpow : HasDerivAt (fun τ : ℝ ↦ (1 - τ) ^ cf) (-1 * cf * a ^ (cf - 1)) t :=
       hlin.rpow_const (Or.inl ha.ne')
     have hf := hpow.mul hFγ
     refine ⟨_, hf, ?_⟩
     -- the spatial derivative
-    have hsm : HasFDerivAt (fun y : Vel 3 => a ^ (-cx) • y)
+    have hsm : HasFDerivAt (fun y : Vel 3 ↦ a ^ (-cx) • y)
         (a ^ (-cx) • ContinuousLinearMap.id ℝ (Vel 3)) x :=
       (a ^ (-cx) • ContinuousLinearMap.id ℝ (Vel 3)).hasFDerivAt
-    have hin : HasFDerivAt (fun y : Vel 3 => (s, a ^ (-cx) • y, V))
+    have hin : HasFDerivAt (fun y : Vel 3 ↦ (s, a ^ (-cx) • y, V))
         ((0 : Vel 3 →L[ℝ] ℝ).prod ((a ^ (-cx) • ContinuousLinearMap.id ℝ (Vel 3)).prod 0)) x :=
       (hasFDerivAt_const _ _).prodMk (hsm.prodMk (hasFDerivAt_const _ _))
     have hcomp := (hD.comp x hin).const_mul (a ^ cf)
-    have hfx : (fun y => ssLift cf cx cv F t y v) =
-        fun y => a ^ cf * (Fu ∘ fun y => (s, a ^ (-cx) • y, V)) y := rfl
+    have hfx : (fun y ↦ ssLift cf cx cv F t y v) =
+        fun y ↦ a ^ cf * (Fu ∘ fun y ↦ (s, a ^ (-cx) • y, V)) y := rfl
     rw [hfx, hcomp.fderiv]
     simp only [smul_apply, ContinuousLinearMap.comp_apply,
       ContinuousLinearMap.prod_apply, zero_apply, ContinuousLinearMap.id_apply, smul_eq_mul]
@@ -181,7 +181,7 @@ theorem isKineticSolution_of_selfSimilar (Q : CollisionOperator) {cf cx cv ε₀
     have hG := hS s hs0.le X
     have hl : 0 < a ^ (-cv) := Real.rpow_pos_of_pos ha _
     have hQ := collision_rescale Q hG hl (isSchwartzFn_comp_smul hG hl.ne') (a ^ cf) v
-    have hfl : ssLift cf cx cv F t x = fun w => a ^ cf * F s X (a ^ (-cv) • w) := rfl
+    have hfl : ssLift cf cx cv F t x = fun w ↦ a ^ cf * F s X (a ^ (-cv) • w) := rfl
     rw [hfl, hQ]
     -- the self-similar equation at (s, X, V)
     have hEq := hE s hs0 X V
@@ -209,7 +209,7 @@ theorem isKineticSolution_of_selfSimilar (Q : CollisionOperator) {cf cx cv ε₀
       rw [ssKnudsen, mul_inv, hs_def, Real.rpow_def_of_pos ha, ← Real.exp_neg]
       congr 2
       ring
-    have hFu : (Fu ∘ fun x_1 => (-Real.log (1 - x_1), (1 - x_1) ^ (-cx) • x,
+    have hFu : (Fu ∘ fun x_1 ↦ (-Real.log (1 - x_1), (1 - x_1) ^ (-cx) • x,
         (1 - x_1) ^ (-cv) • v)) t = F s X V := rfl
     rw [hFu]
     have hpow1 : a ^ (cf - 1) = a ^ cf * a⁻¹ := by
@@ -263,15 +263,15 @@ theorem critical_scaling {r : ℝ} (hr : 0 < r) (ρ : Vel 3 → ℝ) {lam : ℝ}
       ∫ X : Vel 3, ρ X ^ 2 * ‖X‖ ^ etaBar r := by
   set R : ℝ := lam ^ (-(1 / r)) with hR
   have hRpos : 0 < R := Real.rpow_pos_of_pos hlam _
-  set g : Vel 3 → ℝ := fun Y =>
+  set g : Vel 3 → ℝ := fun Y ↦
     (lam ^ (3 * (1 / r - 1)) * ρ Y) ^ 2 * ‖R⁻¹ • Y‖ ^ etaBar r with hg
-  have hcomp : (fun X : Vel 3 =>
-      (lam ^ (3 * (1 / r - 1)) * ρ (R • X)) ^ 2 * ‖X‖ ^ etaBar r) = fun X => g (R • X) := by
+  have hcomp : (fun X : Vel 3 ↦
+      (lam ^ (3 * (1 / r - 1)) * ρ (R • X)) ^ 2 * ‖X‖ ^ etaBar r) = fun X ↦ g (R • X) := by
     funext X
     simp only [hg, smul_smul, inv_mul_cancel₀ hRpos.ne', one_smul]
   rw [hcomp, Measure.integral_comp_smul (μ := (volume : Measure (Vel 3))) g R,
     finrank_euclideanSpace_fin]
-  have hg' : g = fun Y => ((lam ^ (3 * (1 / r - 1))) ^ 2 * (R⁻¹ ^ etaBar r)) *
+  have hg' : g = fun Y ↦ ((lam ^ (3 * (1 / r - 1))) ^ 2 * (R⁻¹ ^ etaBar r)) *
       (ρ Y ^ 2 * ‖Y‖ ^ etaBar r) := by
     funext Y
     simp only [hg, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hRpos)]

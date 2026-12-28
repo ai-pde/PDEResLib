@@ -55,7 +55,7 @@ theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_hasLipschitzBoundary_of_lt (hp :
     (hfM : ∀ n, eLpNorm (f n) p (μ.restrict Ω) ≤ ENNReal.ofReal M)
     (hDfM : ∀ n, eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω) ≤ ENNReal.ofReal M) :
     ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g q (μ.restrict Ω) ∧
-      Tendsto (fun n => eLpNorm (f (φ n) - g) q (μ.restrict Ω)) atTop (𝓝 0) := by
+      Tendsto (fun n ↦ eLpNorm (f (φ n) - g) q (μ.restrict Ω)) atTop (𝓝 0) := by
   rcases subsingleton_or_nontrivial E with hE | hE
   · exact MemWkp.exists_subseq_tendsto_eLpNorm_of_convex_of_lt hp
       subsingleton_of_subsingleton.convex hΩb hq hpqn hf hfM hDfM

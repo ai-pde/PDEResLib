@@ -49,7 +49,7 @@ theorem edist_div_rpow_le_two_mul_supENorm_add_holderSeminorm {α β : ℝ} (hβ
 theorem holderSeminorm_le_two_mul_supENorm_add_holderSeminorm {α β : ℝ} (hβ0 : 0 ≤ β)
     (hβα : β ≤ α) :
     holderSeminorm β u A ≤ 2 * supENorm u A + holderSeminorm α u A :=
-  holderSeminorm_le fun _ hx _ hy hxy =>
+  holderSeminorm_le fun _ hx _ hy hxy ↦
     edist_div_rpow_le_two_mul_supENorm_add_holderSeminorm hβ0 hβα hx hy hxy
 
 /-- **Hölder embedding, norm form**: `‖u‖_{C^{0,β}(A)} ≤ 3 ‖u‖_{C^{0,α}(A)}` for `0 ≤ β ≤ α`. -/

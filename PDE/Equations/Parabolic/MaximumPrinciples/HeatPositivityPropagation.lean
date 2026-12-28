@@ -126,18 +126,18 @@ theorem bump_mem_ball_of_ne_zero (x₁ : E n) {r : ℝ} (hr : 0 < r) {y : E n}
 
 /-- Integrability of `K₁(x − ·, s) φ`. -/
 theorem integrable_heatKernelND_mul_bump (x₁ : E n) {r : ℝ} (hr : 0 < r) {s : ℝ} (hs : 0 < s)
-    (x : E n) : Integrable (fun y => heatKernelND 1 (x - y) s * bump x₁ hr y) :=
+    (x : E n) : Integrable (fun y ↦ heatKernelND 1 (x - y) s * bump x₁ hr y) :=
   (integrable_heatKernelND_slice one_pos hs x).mul_bdd (bump x₁ hr).continuous.aestronglyMeasurable
-    (Eventually.of_forall fun y => by rw [Real.norm_eq_abs]; exact abs_bump_le x₁ hr y)
+    (Eventually.of_forall fun y ↦ by rw [Real.norm_eq_abs]; exact abs_bump_le x₁ hr y)
 
 /-- `K₁ ∗ φ > 0` for `s > 0`. -/
 theorem heatConvolutionHKND_bump_pos (x₁ : E n) {r : ℝ} (hr : 0 < r) {s : ℝ} (hs : 0 < s)
     (x : E n) : 0 < heatConvolutionHKND 1 (bump x₁ hr) x s := by
   unfold heatConvolutionHKND
-  have hnn : 0 ≤ fun y => heatKernelND 1 (x - y) s * bump x₁ hr y := fun y =>
+  have hnn : 0 ≤ fun y ↦ heatKernelND 1 (x - y) s * bump x₁ hr y := fun y ↦
     mul_nonneg (heatKernelND_pos (α := 1) (t := s) one_pos hs).le (bump x₁ hr).nonneg
   rw [integral_pos_iff_support_of_nonneg hnn (integrable_heatKernelND_mul_bump x₁ hr hs x)]
-  refine lt_of_lt_of_le (measure_ball_pos volume x₁ hr) (measure_mono fun y hy => ?_)
+  refine lt_of_lt_of_le (measure_ball_pos volume x₁ hr) (measure_mono fun y hy ↦ ?_)
   exact (mul_pos (heatKernelND_pos (α := 1) (t := s) one_pos hs) ((bump x₁ hr).pos_of_mem_ball hy)).ne'
 
 theorem heatExtND_bump_nonneg (x₁ : E n) {r : ℝ} (hr : 0 < r) (x : E n) (s : ℝ) :
@@ -169,7 +169,7 @@ theorem heatConvolutionHKND_bump_lt (x₁ : E n) {r : ℝ} (hr : 0 < r) {R' s s'
     · have h1 := norm_sub_norm_le (x' - x₁) (y - x₁)
       rw [sub_sub_sub_cancel_right] at h1
       linarith
-  have hnn : 0 ≤ fun y => heatKernelND 1 (x - y) s * φ y - heatKernelND 1 (x' - y) s' * φ y := by
+  have hnn : 0 ≤ fun y ↦ heatKernelND 1 (x - y) s * φ y - heatKernelND 1 (x' - y) s' * φ y := by
     intro y
     simp only [Pi.zero_apply]
     rw [← sub_mul]
@@ -179,7 +179,7 @@ theorem heatConvolutionHKND_bump_lt (x₁ : E n) {r : ℝ} (hr : 0 < r) {R' s s'
   unfold heatConvolutionHKND
   rw [← sub_pos, ← integral_sub hI1 hI2,
     integral_pos_iff_support_of_nonneg hnn (hI1.sub hI2)]
-  refine lt_of_lt_of_le (measure_ball_pos volume x₁ hr) (measure_mono fun y hy => ?_)
+  refine lt_of_lt_of_le (measure_ball_pos volume x₁ hr) (measure_mono fun y hy ↦ ?_)
   show heatKernelND 1 (x - y) s * φ y - heatKernelND 1 (x' - y) s' * φ y ≠ 0
   rw [← sub_mul]
   exact (mul_pos (sub_pos.mpr (hker y hy)) (φ.pos_of_mem_ball hy)).ne'
@@ -209,10 +209,10 @@ cylinder `B̄(x₁,R) × [t₁, t₁ + T]`, `2r < R`, `T ≤ (R − r)²/(2n)`: 
 `B(x₁, r)`, then `v(x, t₁ + T) > 0` for every `x ∈ B̄(x₁, R − 2r)`. -/
 theorem positivity_propagation (hn : 0 < n) {x₁ : E n} {r R : ℝ} (hr : 0 < r) (hrR : 2 * r < R)
     {v d : E n → ℝ → ℝ} {t₁ T : ℝ} (hT : 0 < T) (hTR : 2 * n * T ≤ (R - r) ^ 2)
-    (hcont : ContinuousOn (fun p : E n × ℝ => v p.1 p.2) (closedBall x₁ R ×ˢ Icc t₁ (t₁ + T)))
-    (hspace : ∀ x ∈ ball x₁ R, ∀ t ∈ Ioc t₁ (t₁ + T), ContDiffAt ℝ 2 (fun y => v y t) x)
+    (hcont : ContinuousOn (fun p : E n × ℝ ↦ v p.1 p.2) (closedBall x₁ R ×ˢ Icc t₁ (t₁ + T)))
+    (hspace : ∀ x ∈ ball x₁ R, ∀ t ∈ Ioc t₁ (t₁ + T), ContDiffAt ℝ 2 (fun y ↦ v y t) x)
     (htime : ∀ x ∈ ball x₁ R, ∀ t ∈ Ioc t₁ (t₁ + T), HasDerivAt (v x) (d x t) t)
-    (hsuper : ∀ x ∈ ball x₁ R, ∀ t ∈ Ioc t₁ (t₁ + T), laplacian (fun y => v y t) x ≤ d x t)
+    (hsuper : ∀ x ∈ ball x₁ R, ∀ t ∈ Ioc t₁ (t₁ + T), laplacian (fun y ↦ v y t) x ≤ d x t)
     (hnonneg : ∀ x ∈ closedBall x₁ R, ∀ t ∈ Icc t₁ (t₁ + T), 0 ≤ v x t)
     {η : ℝ} (hη : 0 < η) (hinit : ∀ x ∈ ball x₁ r, η ≤ v x t₁) :
     ∀ x ∈ closedBall x₁ (R - 2 * r), 0 < v x (t₁ + T) := by
@@ -223,10 +223,10 @@ theorem positivity_propagation (hn : 0 < n) {x₁ : E n} {r R : ℝ} (hr : 0 < r
   have hφm : AEStronglyMeasurable φ volume := hφc.aestronglyMeasurable
   have hφB : ∀ y, |φ y| ≤ 1 := abs_bump_le x₁ hr
   set P : E n → ℝ → ℝ := heatExtND 1 φ with hP
-  have hPcont : ContinuousOn (fun p : E n × ℝ => P p.1 p.2) (univ ×ˢ Ici 0) :=
+  have hPcont : ContinuousOn (fun p : E n × ℝ ↦ P p.1 p.2) (univ ×ˢ Ici 0) :=
     continuousOn_heatExtND hn one_pos hφc hφB
-  have hPs : ∀ s, 0 < s → (fun z => P z s) = fun z => heatConvolutionHKND 1 φ z s :=
-    fun s hs => funext fun z => heatExtND_of_pos hs z
+  have hPs : ∀ s, 0 < s → (fun z ↦ P z s) = fun z ↦ heatConvolutionHKND 1 φ z s :=
+    fun s hs ↦ funext fun z ↦ heatExtND_of_pos hs z
   -- the lateral maximum of `P`
   set K : Set (E n × ℝ) := sphere x₁ R ×ˢ Icc 0 T with hK
   have hKc : IsCompact K := (isCompact_sphere x₁ R).prod isCompact_Icc
@@ -237,74 +237,74 @@ theorem positivity_propagation (hn : 0 < n) {x₁ : E n} {r R : ℝ} (hr : 0 < r
         mul_one, Real.norm_eq_abs, abs_of_pos hR]
     · exact ⟨le_rfl, hT.le⟩
   obtain ⟨⟨x', s'⟩, hK', hmax⟩ := hKc.exists_isMaxOn hKne
-    (hPcont.mono fun p hp => ⟨trivial, hp.2.1⟩)
+    (hPcont.mono fun p hp ↦ ⟨trivial, hp.2.1⟩)
   have hx'R : ‖x' - x₁‖ = R := by rw [← dist_eq_norm]; exact hK'.1
   have hs'I : s' ∈ Icc 0 T := hK'.2
   set c : ℝ := P x' s' with hc
   have hc0 : 0 ≤ c := heatExtND_bump_nonneg x₁ hr x' s'
   -- the comparison functions
-  set u₁ : E n → ℝ → ℝ := fun y s => η * (P y s - c) with hu₁
-  set u₂ : E n → ℝ → ℝ := fun y s => v y (t₁ + s) with hu₂
+  set u₁ : E n → ℝ → ℝ := fun y s ↦ η * (P y s - c) with hu₁
+  set u₂ : E n → ℝ → ℝ := fun y s ↦ v y (t₁ + s) with hu₂
   have hclos : closure (ball x₁ R) = closedBall x₁ R := closure_ball x₁ hR.ne'
   have hfr : frontier (ball x₁ R) = sphere x₁ R := frontier_ball x₁ hR.ne'
-  have h₁_cont : ContinuousOn (fun p : E n × ℝ => u₁ p.1 p.2) (closure (ball x₁ R) ×ˢ Icc 0 T) := by
-    have : ContinuousOn (fun p : E n × ℝ => η * (P p.1 p.2 - c)) (closure (ball x₁ R) ×ˢ Icc 0 T) :=
-      continuousOn_const.mul ((hPcont.mono fun p hp => ⟨trivial, hp.2.1⟩).sub continuousOn_const)
+  have h₁_cont : ContinuousOn (fun p : E n × ℝ ↦ u₁ p.1 p.2) (closure (ball x₁ R) ×ˢ Icc 0 T) := by
+    have : ContinuousOn (fun p : E n × ℝ ↦ η * (P p.1 p.2 - c)) (closure (ball x₁ R) ×ˢ Icc 0 T) :=
+      continuousOn_const.mul ((hPcont.mono fun p hp ↦ ⟨trivial, hp.2.1⟩).sub continuousOn_const)
     exact this
-  have h₂_cont : ContinuousOn (fun p : E n × ℝ => u₂ p.1 p.2) (closure (ball x₁ R) ×ˢ Icc 0 T) := by
+  have h₂_cont : ContinuousOn (fun p : E n × ℝ ↦ u₂ p.1 p.2) (closure (ball x₁ R) ×ˢ Icc 0 T) := by
     rw [hclos]
-    have hmap : MapsTo (fun p : E n × ℝ => (p.1, t₁ + p.2)) (closedBall x₁ R ×ˢ Icc 0 T)
-        (closedBall x₁ R ×ˢ Icc t₁ (t₁ + T)) := fun p hp =>
+    have hmap : MapsTo (fun p : E n × ℝ ↦ (p.1, t₁ + p.2)) (closedBall x₁ R ×ˢ Icc 0 T)
+        (closedBall x₁ R ×ˢ Icc t₁ (t₁ + T)) := fun p hp ↦
       ⟨hp.1, ⟨by linarith [hp.2.1], by linarith [hp.2.2]⟩⟩
     have := hcont.comp (Continuous.continuousOn (by fun_prop)) hmap
     exact this
-  have h₁_space : ∀ y ∈ ball x₁ R, ∀ s ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun z => u₁ z s) y := by
+  have h₁_space : ∀ y ∈ ball x₁ R, ∀ s ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun z ↦ u₁ z s) y := by
     intro y _ s hs
-    have : (fun z => u₁ z s) = fun z => η * (heatConvolutionHKND 1 φ z s - c) := by
+    have : (fun z ↦ u₁ z s) = fun z ↦ η * (heatConvolutionHKND 1 φ z s - c) := by
       funext z; simp only [hu₁, hP, heatExtND_of_pos hs.1]
     rw [this]
     exact contDiffAt_const.mul
       ((contDiffAt_x_heatConvolutionHKND_of_bounded one_pos hs.1 hφm hφB y).sub contDiffAt_const)
-  have h₂_space : ∀ y ∈ ball x₁ R, ∀ s ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun z => u₂ z s) y :=
-    fun y hy s hs => hspace y hy (t₁ + s) ⟨by linarith [hs.1], by linarith [hs.2]⟩
-  set d₁ : E n → ℝ → ℝ := fun y s => η * (1 * laplacian (fun z => heatConvolutionHKND 1 φ z s) y)
+  have h₂_space : ∀ y ∈ ball x₁ R, ∀ s ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun z ↦ u₂ z s) y :=
+    fun y hy s hs ↦ hspace y hy (t₁ + s) ⟨by linarith [hs.1], by linarith [hs.2]⟩
+  set d₁ : E n → ℝ → ℝ := fun y s ↦ η * (1 * laplacian (fun z ↦ heatConvolutionHKND 1 φ z s) y)
     with hd₁
   have h₁_time : ∀ y ∈ ball x₁ R, ∀ s ∈ Ioc 0 T, HasDerivAt (u₁ y) (d₁ y s) s := by
     intro y _ s hs
     have h0 := hasDerivAt_t_heatConvolutionHKND_eq_laplacian one_pos hs.1 hφm hφB y
-    have h1 : HasDerivAt (fun τ => P y τ) (1 * laplacian (fun z => heatConvolutionHKND 1 φ z s) y)
+    have h1 : HasDerivAt (fun τ ↦ P y τ) (1 * laplacian (fun z ↦ heatConvolutionHKND 1 φ z s) y)
         s :=
-      h0.congr_of_eventuallyEq (eventually_of_mem (Ioi_mem_nhds hs.1) fun τ hτ =>
+      h0.congr_of_eventuallyEq (eventually_of_mem (Ioi_mem_nhds hs.1) fun τ hτ ↦
         heatExtND_of_pos hτ y)
-    have h2 : HasDerivAt (fun τ => η * (P y τ - c))
-        (η * (1 * laplacian (fun z => heatConvolutionHKND 1 φ z s) y)) s :=
+    have h2 : HasDerivAt (fun τ ↦ η * (P y τ - c))
+        (η * (1 * laplacian (fun z ↦ heatConvolutionHKND 1 φ z s) y)) s :=
       (h1.sub_const c).const_mul η
     exact h2
   have h₁_sub : ∀ y ∈ ball x₁ R, ∀ s ∈ Ioc 0 T, d₁ y s ≤ spatialLaplacian u₁ y s := by
     intro y _ s hs
-    have hl1 : spatialLaplacian (fun z σ => (fun _ : ℝ => η) σ * (fun z σ => P z σ - c) z σ) y s
-        = η * spatialLaplacian (fun z σ => P z σ - c) y s :=
-      spatialLaplacian_const_mul_slice (fun _ => η) (fun z σ => P z σ - c) y s
-    have hl2 : spatialLaplacian (fun z σ => P z σ - c) y s
-        = laplacian (fun z => heatConvolutionHKND 1 φ z s) y := by
+    have hl1 : spatialLaplacian (fun z σ ↦ (fun _ : ℝ ↦ η) σ * (fun z σ ↦ P z σ - c) z σ) y s
+        = η * spatialLaplacian (fun z σ ↦ P z σ - c) y s :=
+      spatialLaplacian_const_mul_slice (fun _ ↦ η) (fun z σ ↦ P z σ - c) y s
+    have hl2 : spatialLaplacian (fun z σ ↦ P z σ - c) y s
+        = laplacian (fun z ↦ heatConvolutionHKND 1 φ z s) y := by
       rw [spatialLaplacian_eq_heat_laplacian]
-      have hP2 : ContDiffAt ℝ 2 (fun z => P z s) y := by
+      have hP2 : ContDiffAt ℝ 2 (fun z ↦ P z s) y := by
         rw [hPs s hs.1]
         exact contDiffAt_x_heatConvolutionHKND_of_bounded one_pos hs.1 hφm hφB y
       have := laplacian_sub_of_contDiffAt hP2 (contDiffAt_const (c := c))
       rw [this, laplacian_const, sub_zero, hPs s hs.1]
-    have hl : spatialLaplacian u₁ y s = η * laplacian (fun z => heatConvolutionHKND 1 φ z s) y := by
+    have hl : spatialLaplacian u₁ y s = η * laplacian (fun z ↦ heatConvolutionHKND 1 φ z s) y := by
       rw [← hl2, ← hl1]
     rw [hl, hd₁]
     simp only [one_mul, le_refl]
   have h₂_time : ∀ y ∈ ball x₁ R, ∀ s ∈ Ioc 0 T,
-      HasDerivAt (u₂ y) ((fun y s => d y (t₁ + s)) y s) s := by
+      HasDerivAt (u₂ y) ((fun y s ↦ d y (t₁ + s)) y s) s := by
     intro y hy s hs
     exact (htime y hy (t₁ + s) ⟨by linarith [hs.1], by linarith [hs.2]⟩).comp_const_add t₁ s
   have h₂_super : ∀ y ∈ ball x₁ R, ∀ s ∈ Ioc 0 T,
-      spatialLaplacian u₂ y s ≤ (fun y s => d y (t₁ + s)) y s := by
+      spatialLaplacian u₂ y s ≤ (fun y s ↦ d y (t₁ + s)) y s := by
     intro y hy s hs
-    have : spatialLaplacian u₂ y s = laplacian (fun z => v z (t₁ + s)) y :=
+    have : spatialLaplacian u₂ y s = laplacian (fun z ↦ v z (t₁ + s)) y :=
       spatialLaplacian_eq_heat_laplacian u₂ y s
     rw [this]
     exact hsuper y hy (t₁ + s) ⟨by linarith [hs.1], by linarith [hs.2]⟩
@@ -321,7 +321,7 @@ theorem positivity_propagation (hn : 0 < n) {x₁ : E n} {r R : ℝ} (hr : 0 < r
     · have h0 : φ y = 0 := by
         apply φ.zero_of_le_dist
         rw [bump_rOut]
-        exact not_lt.mp (fun h => hyr (mem_ball.mpr h))
+        exact not_lt.mp (fun h ↦ hyr (mem_ball.mpr h))
       rw [h0]
       nlinarith
   have hlat : ∀ y ∈ frontier (ball x₁ R), ∀ s ∈ Icc 0 T, u₁ y s ≤ u₂ y s := by

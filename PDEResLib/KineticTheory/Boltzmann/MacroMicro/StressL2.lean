@@ -32,7 +32,7 @@ omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] 
   [μ.IsAddHaarMeasure] in
 theorem macroMomentumStressCLM_apply {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (r : MacroMomentIdx → F →L[ℝ] L) (i j : Fin 3) (u : F) :
-    macroMomentumStressCLM r i j u = macroMomentumStressL2 (fun k => r k u) i j := by
+    macroMomentumStressCLM r i j u = macroMomentumStressL2 (fun k ↦ r k u) i j := by
   unfold macroMomentumStressCLM macroMomentumStressL2
   split_ifs
   · simp only [sub_apply, smul_apply, sum_apply]
@@ -56,7 +56,7 @@ theorem enorm_macroMomentumStressL2_le (r : MacroMomentIdx → L) (i j : Fin 3)
       refine (enorm_sum_le _ _).trans ?_
       simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
         Nat.cast_ofNat] using
-        (Finset.sum_le_sum (s := Finset.univ) fun k _ => hB (macroDiagonalIdx k))
+        (Finset.sum_le_sum (s := Finset.univ) fun k _ ↦ hB (macroDiagonalIdx k))
     have hs' : ‖-(∑ k, r (macroDiagonalIdx k))‖ₑ ≤ 3 * B := by rw [enorm_neg]; exact hs
     rw [sub_eq_add_neg]
     exact (enorm_add_le_of_le hd hs').trans_eq (by ring)
@@ -68,8 +68,8 @@ theorem enorm_macroMomentumStressL2_le (r : MacroMomentIdx → L) (i j : Fin 3)
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]
   [μ.IsAddHaarMeasure] in
 theorem macroMomentumStressL2_apply_ae (r : MacroMomentIdx → L) (i j : Fin 3) :
-    (macroMomentumStressL2 r i j : E → ℝ) =ᵐ[μ] fun x =>
-      macroMomentumStress (fun k => r k x) i j := by
+    (macroMomentumStressL2 r i j : E → ℝ) =ᵐ[μ] fun x ↦
+      macroMomentumStress (fun k ↦ r k x) i j := by
   unfold macroMomentumStressL2 macroMomentumStress
   split_ifs with h h'
   · let d := r (macroDiagonalIdx i)
@@ -83,7 +83,7 @@ theorem macroMomentumStressL2_apply_ae (r : MacroMomentIdx → L) (i j : Fin 3) 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]
   [μ.IsAddHaarMeasure] in
 theorem macroMomentumStressL2_sub (r s : MacroMomentIdx → L) (i j : Fin 3) :
-    macroMomentumStressL2 (fun k => r k - s k) i j =
+    macroMomentumStressL2 (fun k ↦ r k - s k) i j =
       macroMomentumStressL2 r i j - macroMomentumStressL2 s i j := by
   unfold macroMomentumStressL2
   split_ifs
@@ -95,12 +95,12 @@ omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] 
   [μ.IsAddHaarMeasure] in
 theorem memLp_macroMomentumStressL2 {ν : Measure ℝ} {r : MacroMomentIdx → ℝ → L}
     (hr : ∀ k, MemLp (r k) 2 ν) (i j : Fin 3) :
-    MemLp (fun t => macroMomentumStressL2 (fun k => r k t) i j) 2 ν := by
+    MemLp (fun t ↦ macroMomentumStressL2 (fun k ↦ r k t) i j) 2 ν := by
   unfold macroMomentumStressL2
   by_cases h : j = i
   · simp only [h, if_true]
     exact ((hr (macroDiagonalIdx i)).const_smul (3 : ℝ)).sub
-      (memLp_finsetSum _ fun k _ => hr (macroDiagonalIdx k))
+      (memLp_finsetSum _ fun k _ ↦ hr (macroDiagonalIdx k))
   · simp only [h, if_false]
     by_cases h' : j = i + 1
     · simp only [h', if_true]
@@ -117,8 +117,8 @@ theorem ae_macroMomentumStressL2_primitive {a b : ℝ} {r p : MacroMomentIdx →
     (hp : ∀ k, MemLp (p k) 2 (volume.restrict (Ioo a b)))
     (hPrim : ∀ k, ∀ᵐ t ∂volume.restrict (Ioo a b), r k t = r₀ k + ∫ τ in a..t, p k τ) :
     ∀ᵐ t ∂volume.restrict (Ioo a b),
-      macroMomentumStressL2 (fun k => r k t) i j = macroMomentumStressL2 r₀ i j +
-        ∫ τ in a..t, macroMomentumStressL2 (fun k => p k τ) i j := by
+      macroMomentumStressL2 (fun k ↦ r k t) i j = macroMomentumStressL2 r₀ i j +
+        ∫ τ in a..t, macroMomentumStressL2 (fun k ↦ p k τ) i j := by
   filter_upwards [ae_all_iff.mpr hPrim, ae_restrict_mem (μ := (volume : Measure ℝ))
     measurableSet_Ioo]
     with t ht htI
@@ -133,14 +133,14 @@ theorem ae_macroMomentumStressL2_primitive {a b : ℝ} {r p : MacroMomentIdx →
     have hSub : (∫ x in a..t, (3 : ℝ) • p (macroDiagonalIdx i) x - ∑ k, p (macroDiagonalIdx k) x) =
         (3 : ℝ) • (∫ x in a..t, p (macroDiagonalIdx i) x) -
           ∑ k, ∫ x in a..t, p (macroDiagonalIdx k) x := by
-      have hi₂ : IntervalIntegrable (fun x => ∑ k, p (macroDiagonalIdx k) x) volume a t :=
+      have hi₂ : IntervalIntegrable (fun x ↦ ∑ k, p (macroDiagonalIdx k) x) volume a t :=
         (intervalIntegrable_iff_integrableOn_Ioo_of_le htI.1.le).mpr
-          (integrable_finsetSum _ fun k _ => hI₀ k)
+          (integrable_finsetSum _ fun k _ ↦ hI₀ k)
       have h := intervalIntegral.integral_sub ((hI i).smul (3 : ℝ)) hi₂
       change (∫ x in a..t, (3 : ℝ) • p (macroDiagonalIdx i) x - ∑ k, p (macroDiagonalIdx k) x) =
         (∫ x in a..t, (3 : ℝ) • p (macroDiagonalIdx i) x) -
           ∫ x in a..t, ∑ k, p (macroDiagonalIdx k) x at h
-      rw [h, intervalIntegral.integral_smul, intervalIntegral.integral_finsetSum (fun k _ => hI k)]
+      rw [h, intervalIntegral.integral_smul, intervalIntegral.integral_finsetSum (fun k _ ↦ hI k)]
     rw [hSub]
     abel
   · simp only [h, if_false]
@@ -161,7 +161,7 @@ theorem hasWeakLineDeriv_macroMomentumStressL2 {r s : MacroMomentIdx → L} {d :
   by_cases hij : j = i
   · simp only [hij, if_true]
     exact ((h (macroDiagonalIdx i)).const_smul (3 : ℝ)).sub
-      (hasWeakLineDeriv_finset_sum _ (fun k (_ : k ∈ Finset.univ) => h (macroDiagonalIdx k)))
+      (hasWeakLineDeriv_finset_sum _ (fun k (_ : k ∈ Finset.univ) ↦ h (macroDiagonalIdx k)))
   · simp only [hij, if_false]
     by_cases h' : j = i + 1
     · simpa only [h', if_true] using h (macroCyclicIdx i)
@@ -172,7 +172,7 @@ momentum stress identity. -/
 theorem sum_inner_macroMomentumStressL2_ge {b : Fin 3 → L} (g S : Fin 3 → Fin 3 → L)
     (hB : ∀ i, MemWkp μ ⊤ 2 1 (b i : E → ℝ)) (d : Fin 3 → E)
     (hD : ∀ i j, HasWeakLineDeriv μ ⊤ (b i : E → ℝ) (d j) (g i j : E → ℝ))
-    (hS : ∀ i j, (S i j : E → ℝ) =ᵐ[μ] fun x =>
+    (hS : ∀ i j, (S i j : E → ℝ) =ᵐ[μ] fun x ↦
       g i j x + g j i x + if j = i then g i i x - ∑ k, g k k x else 0) :
     (∑ i, ∑ j, ‖g i j‖ ^ 2) ≤ ∑ i, ∑ j, ⟪S i j, g i j⟫ := by
   let D (i j : Fin 3) (x : E) := weakFDeriv μ ⊤ (b i : E → ℝ) x (d j)
@@ -185,14 +185,14 @@ theorem sum_inner_macroMomentumStressL2_ge {b : Fin 3 → L} (g S : Fin 3 → Fi
         ∫ x, (D i j x + D j i x + (if j = i then D i i x - ∑ k, D k k x else 0)) * D i j x ∂μ := by
     rw [MeasureTheory.L2.inner_def]
     apply integral_congr_ae
-    filter_upwards [hS i j, hG i j, hG j i, ae_all_iff.mpr (fun k => hG k k)] with x hx hij hji
+    filter_upwards [hS i j, hG i j, hG j i, ae_all_iff.mpr (fun k ↦ hG k k)] with x hx hij hji
       hdiag
     change ⟪S i j x, g i j x⟫ = _
     simp only [Real.inner_apply, hx, hij, hji, hdiag]
   have hn (i j : Fin 3) : (∫ x, D i j x ^ 2 ∂μ) = ‖g i j‖ ^ 2 := by
     calc
       _ = ∫ x, (g i j x) ^ 2 ∂μ :=
-        integral_congr_ae ((hG i j).mono fun x hx => congrArg (· ^ (2 : ℕ)) hx)
+        integral_congr_ae ((hG i j).mono fun x hx ↦ congrArg (· ^ (2 : ℕ)) hx)
       _ = _ := by
         rw [← real_inner_self_eq_norm_sq, MeasureTheory.L2.inner_def]
         simp only [Real.inner_apply, pow_two]

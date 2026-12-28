@@ -34,34 +34,34 @@ namespace Heat
 the closed quarter-plane `[0,∞) × [0,T]`. Partial derivatives are the slice derivatives; no
 differentiability is required at `x = 0`. -/
 structure IsHeatSolutionHalfLineOn (T : ℝ) (u : ℝ → ℝ → ℝ) : Prop where
-  cont : ContinuousOn (fun p : ℝ × ℝ => u p.1 p.2) (Ici 0 ×ˢ Icc 0 T)
-  space : ∀ x, 0 < x → ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => u y t) x
+  cont : ContinuousOn (fun p : ℝ × ℝ ↦ u p.1 p.2) (Ici 0 ×ˢ Icc 0 T)
+  space : ∀ x, 0 < x → ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y ↦ u y t) x
   time : ∀ x, 0 < x → ∀ t ∈ Ioc 0 T,
-    HasDerivAt (u x) (deriv (fun y => deriv (fun y' => u y' t) y) x) t
+    HasDerivAt (u x) (deriv (fun y ↦ deriv (fun y' ↦ u y' t) y) x) t
 
 theorem IsHeatSolutionHalfLineOn.neg {T : ℝ} {u : ℝ → ℝ → ℝ} (hu : IsHeatSolutionHalfLineOn T u) :
-    IsHeatSolutionHalfLineOn T (fun x t => -u x t) where
+    IsHeatSolutionHalfLineOn T (fun x t ↦ -u x t) where
   cont := hu.cont.neg
-  space := fun x hx t ht => (hu.space x hx t ht).neg
-  time := fun x hx t ht => by
+  space := fun x hx t ht ↦ (hu.space x hx t ht).neg
+  time := fun x hx t ht ↦ by
     have h := (hu.time x hx t ht).neg
-    have heq : deriv (fun y => deriv (fun y' => -u y' t) y) x =
-        -deriv (fun y => deriv (fun y' => u y' t) y) x := by
-      have h1 : (fun y => deriv (fun y' => -u y' t) y) = fun y => -deriv (fun y' => u y' t) y :=
-        funext fun y => deriv.fun_neg
+    have heq : deriv (fun y ↦ deriv (fun y' ↦ -u y' t) y) x =
+        -deriv (fun y ↦ deriv (fun y' ↦ u y' t) y) x := by
+      have h1 : (fun y ↦ deriv (fun y' ↦ -u y' t) y) = fun y ↦ -deriv (fun y' ↦ u y' t) y :=
+        funext fun y ↦ deriv.fun_neg
       rw [h1, deriv.fun_neg]
     rw [heq]
     exact h
 
 theorem IsHeatSolutionHalfLineOn.sub {T : ℝ} {u v : ℝ → ℝ → ℝ} (hu : IsHeatSolutionHalfLineOn T u)
-    (hv : IsHeatSolutionHalfLineOn T v) : IsHeatSolutionHalfLineOn T (fun x t => u x t - v x t) where
+    (hv : IsHeatSolutionHalfLineOn T v) : IsHeatSolutionHalfLineOn T (fun x t ↦ u x t - v x t) where
   cont := hu.cont.sub hv.cont
-  space := fun x hx t ht => (hu.space x hx t ht).sub (hv.space x hx t ht)
-  time := fun x hx t ht => by
+  space := fun x hx t ht ↦ (hu.space x hx t ht).sub (hv.space x hx t ht)
+  time := fun x hx t ht ↦ by
     have h := (hu.time x hx t ht).sub (hv.time x hx t ht)
-    have heq : deriv (fun y => deriv (fun y' => u y' t - v y' t) y) x =
-        deriv (fun y => deriv (fun y' => u y' t) y) x -
-          deriv (fun y => deriv (fun y' => v y' t) y) x :=
+    have heq : deriv (fun y ↦ deriv (fun y' ↦ u y' t - v y' t) y) x =
+        deriv (fun y ↦ deriv (fun y' ↦ u y' t) y) x -
+          deriv (fun y ↦ deriv (fun y' ↦ v y' t) y) x :=
       deriv_deriv_sub_of_contDiffAt (hu.space x hx t ht) (hv.space x hx t ht)
     rw [heq]
     exact h
@@ -93,35 +93,35 @@ theorem le_zero_of_exp_growth_halfLine {T : ℝ} (hT : 0 < T) {w : ℝ → ℝ �
       rwa [div_le_iff₀ hε, mul_comm] at h1
     -- the perturbed function `v = w − ε·expBarrier`
     have hmain := le_of_le_on_parabolicBoundary1D (a := 0) (b := R) (T := T) hR hT
-      (u := fun y s => w y s - ε * expBarrier a y s) (g := fun _ => 1)
+      (u := fun y s ↦ w y s - ε * expBarrier a y s) (g := fun _ ↦ 1)
       (hcont := by
         apply ContinuousOn.sub (hw.cont.mono (prod_mono Icc_subset_Ici_self Subset.rfl))
         apply Continuous.continuousOn
         unfold expBarrier; fun_prop)
-      (hg := fun _ _ => one_pos)
-      (hspace := fun y hy s hs =>
+      (hg := fun _ _ ↦ one_pos)
+      (hspace := fun y hy s hs ↦
         (hw.space y hy.1 s ⟨hs.1, hs.2.le⟩).sub
           ((contDiff_expBarrier_x a s).contDiffAt.const_smul ε))
-      (htime := fun y hy s hs => by
+      (htime := fun y hy s hs ↦ by
         have hs' : s ∈ Ioc 0 T := ⟨hs.1, hs.2.le⟩
-        refine ⟨deriv (fun z => deriv (fun z' => w z' s) z) y -
+        refine ⟨deriv (fun z ↦ deriv (fun z' ↦ w z' s) z) y -
           ε * (4 * a ^ 2 * expBarrier a y s), ?_, ?_⟩
-        · have h : HasDerivAt (fun τ => w y τ - ε * expBarrier a y τ)
-              (deriv (fun z => deriv (fun z' => w z' s) z) y -
+        · have h : HasDerivAt (fun τ ↦ w y τ - ε * expBarrier a y τ)
+              (deriv (fun z ↦ deriv (fun z' ↦ w z' s) z) y -
                 ε * (4 * a ^ 2 * expBarrier a y s)) s :=
             (hw.time y hy.1 s hs').sub ((hasDerivAt_expBarrier_t a y s).const_mul ε)
           exact h
-        · have hV : ContDiffAt ℝ 2 (fun z' => ε * expBarrier a z' s) y :=
+        · have hV : ContDiffAt ℝ 2 (fun z' ↦ ε * expBarrier a z' s) y :=
             (contDiff_expBarrier_x a s).contDiffAt.const_smul ε
-          have hsub : deriv (deriv (fun z' => w z' s - ε * expBarrier a z' s)) y =
-              deriv (deriv (fun z' => w z' s)) y -
-                deriv (deriv (fun z' => ε * expBarrier a z' s)) y :=
+          have hsub : deriv (deriv (fun z' ↦ w z' s - ε * expBarrier a z' s)) y =
+              deriv (deriv (fun z' ↦ w z' s)) y -
+                deriv (deriv (fun z' ↦ ε * expBarrier a z' s)) y :=
             deriv_deriv_sub_of_contDiffAt (hw.space y hy.1 s hs') hV
-          have h2 : deriv (deriv (fun z' => ε * expBarrier a z' s)) y =
+          have h2 : deriv (deriv (fun z' ↦ ε * expBarrier a z' s)) y =
               ε * (4 * a ^ 2 * expBarrier a y s) := by
-            have h1 : deriv (fun z' => ε * expBarrier a z' s) =
-                fun z => ε * deriv (fun z' => expBarrier a z' s) z :=
-              funext fun z => deriv_const_mul_field ε
+            have h1 : deriv (fun z' ↦ ε * expBarrier a z' s) =
+                fun z ↦ ε * deriv (fun z' ↦ expBarrier a z' s) z :=
+              funext fun z ↦ deriv_const_mul_field ε
             rw [h1, deriv_const_mul_field]
             have h3 := deriv_deriv_expBarrier_x a s y
             rw [h3]
@@ -169,9 +169,9 @@ theorem eq_zero_of_exp_growth_halfLine {T : ℝ} (hT : 0 < T) {w : ℝ → ℝ �
     ∀ x, 0 ≤ x → ∀ t ∈ Icc 0 T, w x t = 0 := by
   intro x hx t ht
   have h1 := le_zero_of_exp_growth_halfLine hT hw h0 hb ha hA x hx t ht
-  have h2 := le_zero_of_exp_growth_halfLine hT hw.neg (fun y hy => by simp [h0 y hy])
-    (fun s hs => by simp [hb s hs]) ha
-    (fun y hy s hs => by rw [abs_neg]; exact hA y hy s hs) x hx t ht
+  have h2 := le_zero_of_exp_growth_halfLine hT hw.neg (fun y hy ↦ by simp [h0 y hy])
+    (fun s hs ↦ by simp [hb s hs]) ha
+    (fun y hy s hs ↦ by rw [abs_neg]; exact hA y hy s hs) x hx t ht
   linarith
 
 /-- Two half-line heat solutions with the same initial and boundary data whose difference has
@@ -183,8 +183,8 @@ theorem eq_of_exp_growth_halfLine {T : ℝ} (hT : 0 < T) {u v : ℝ → ℝ → 
     (hA : ∀ x, 0 ≤ x → ∀ t ∈ Icc 0 T, |u x t - v x t| ≤ A * Real.exp (a * x)) :
     ∀ x, 0 ≤ x → ∀ t ∈ Icc 0 T, u x t = v x t := by
   intro x hx t ht
-  have := eq_zero_of_exp_growth_halfLine hT (hu.sub hv) (fun y hy => by simp [h0 y hy])
-    (fun s hs => by simp [hb s hs]) ha hA x hx t ht
+  have := eq_zero_of_exp_growth_halfLine hT (hu.sub hv) (fun y hy ↦ by simp [h0 y hy])
+    (fun s hs ↦ by simp [hb s hs]) ha hA x hx t ht
   linarith
 
 /-- `A + C x² ≤ (|A| + 2|C|) e^{x}` for `x ≥ 0`. -/

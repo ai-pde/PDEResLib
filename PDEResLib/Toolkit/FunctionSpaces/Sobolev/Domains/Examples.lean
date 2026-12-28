@@ -52,7 +52,7 @@ theorem IsLocalSupergraph.of_inter_eq (hW : IsOpen W) (hx₀ : x₀ ∈ W) (hΩ 
     (h : IsLocalSupergraph R Ω x₀) : IsLocalSupergraph R Ω' x₀ := by
   obtain ⟨ℓ, v, hv, g, U, hg, hgR, hU, hx₀U, hsub, hsup⟩ := h
   refine ⟨ℓ, v, hv, g, U ∩ W, hg, hgR, hU.inter hW, ⟨hx₀U, hx₀⟩,
-    fun x ⟨⟨hxU, hxW⟩, hx⟩ => ?_, fun x ⟨hxΩ, hxU, hxW⟩ => ?_⟩
+    fun x ⟨⟨hxU, hxW⟩, hx⟩ ↦ ?_, fun x ⟨hxΩ, hxU, hxW⟩ ↦ ?_⟩
   · exact (hΩ.subset ⟨hsub ⟨hxU, hx⟩, hxW⟩).1
   · exact hsup ⟨(hΩ.superset ⟨hxΩ, hxW⟩).1, hxU⟩
 
@@ -65,7 +65,7 @@ theorem HasGraphBoundary.inter {Ω₁ Ω₂ : Set E} (h₁ : HasGraphBoundary R 
   -- a point of `closure s` outside `frontier s` is interior
   have hint : ∀ {s : Set E} {x : E}, x ∈ _root_.closure s → x ∉ frontier s →
       x ∈ _root_.interior s :=
-    fun hc hf => by_contra fun hi => hf ⟨hc, hi⟩
+    fun hc hf ↦ by_contra fun hi ↦ hf ⟨hc, hi⟩
   intro x₀ hx₀
   rcases frontier_inter_subset Ω₁ Ω₂ hx₀ with ⟨hf₁, hc₂⟩ | ⟨hc₁, hf₂⟩
   · have hi := hint hc₂ (hd.notMem_of_mem_left hf₁)
@@ -91,8 +91,8 @@ private theorem hasCkBoundary_of_subset_of_subset {Ω : Set E} {ℓ : E →L[ℝ
     exact hℓ (ContinuousLinearMap.ext h)
   have hv : ℓ ((ℓ u)⁻¹ • u) = 1 := by rw [map_smul, smul_eq_mul, inv_mul_cancel₀ hu]
   intro x₀ _
-  exact ⟨ℓ, _, hv, fun _ => c, univ, continuous_const, contDiff_const, isOpen_univ, mem_univ _,
-    fun x hx => h₁ hx.2, fun x hx => h₂ hx.1⟩
+  exact ⟨ℓ, _, hv, fun _ ↦ c, univ, continuous_const, contDiff_const, isOpen_univ, mem_univ _,
+    fun x hx ↦ h₁ hx.2, fun x hx ↦ h₂ hx.1⟩
 
 /-- Sets squeezed between `{c < ℓ x}` and `{c ≤ ℓ x}`, also for `ℓ = 0`, when they are one of
 these two. -/
@@ -105,10 +105,10 @@ private theorem hasCkBoundary_setOf_apply (ℓ : E →L[ℝ] ℝ) (c : ℝ) (k :
     · by_cases hc : c < 0 <;> simp [hc, isClopen_univ, isClopen_empty]
     · by_cases hc : c ≤ 0 <;> simp [hc, isClopen_univ, isClopen_empty]
   · rcases hΩ with rfl | rfl
-    · exact hasCkBoundary_of_subset_of_subset hℓ (fun _ hx => hx)
-        (fun x hx => show c ≤ ℓ x from le_of_lt hx) k
-    · exact hasCkBoundary_of_subset_of_subset hℓ (fun x hx => show c ≤ ℓ x from le_of_lt hx)
-        (fun _ hx => hx) k
+    · exact hasCkBoundary_of_subset_of_subset hℓ (fun _ hx ↦ hx)
+        (fun x hx ↦ show c ≤ ℓ x from le_of_lt hx) k
+    · exact hasCkBoundary_of_subset_of_subset hℓ (fun x hx ↦ show c ≤ ℓ x from le_of_lt hx)
+        (fun _ hx ↦ hx) k
 
 /-- The open half-space `{c < ℓ x}` has `C^k` boundary for every `k`. -/
 theorem hasCkBoundary_setOf_lt_apply (ℓ : E →L[ℝ] ℝ) (c : ℝ) (k : ℕ∞) :
@@ -207,24 +207,24 @@ variable {ι : Type*} [Fintype ι]
 /-- **Open boxes have Lipschitz boundary**, in coordinates given by any continuous linear map
 `e : E →L[ℝ] (ι → ℝ)`. -/
 theorem hasLipschitzBoundary_preimage_pi_Ioo (e : E →L[ℝ] (ι → ℝ)) (a b : ι → ℝ) :
-    HasLipschitzBoundary (e ⁻¹' univ.pi fun i => Ioo (a i) (b i)) :=
+    HasLipschitzBoundary (e ⁻¹' univ.pi fun i ↦ Ioo (a i) (b i)) :=
   Convex.hasLipschitzBoundary_of_isOpen
-    ((convex_pi fun i _ => convex_Ioo (a i) (b i)).linear_preimage (e : E →ₗ[ℝ] ι → ℝ))
-    ((isOpen_set_pi finite_univ fun _ _ => isOpen_Ioo).preimage e.continuous)
+    ((convex_pi fun i _ ↦ convex_Ioo (a i) (b i)).linear_preimage (e : E →ₗ[ℝ] ι → ℝ))
+    ((isOpen_set_pi finite_univ fun _ _ ↦ isOpen_Ioo).preimage e.continuous)
 
 /-- **Open boxes have Lipschitz boundary.** -/
 theorem hasLipschitzBoundary_pi_Ioo (a b : ι → ℝ) :
-    HasLipschitzBoundary (univ.pi fun i => Ioo (a i) (b i)) :=
+    HasLipschitzBoundary (univ.pi fun i ↦ Ioo (a i) (b i)) :=
   hasLipschitzBoundary_preimage_pi_Ioo (ContinuousLinearMap.id ℝ (ι → ℝ)) a b
 
 /-- **Closed boxes have Lipschitz boundary** (nondegenerate: `a i < b i` for all `i`). -/
 theorem hasLipschitzBoundary_Icc {a b : ι → ℝ} (h : ∀ i, a i < b i) :
     HasLipschitzBoundary (Icc a b) := by
-  refine Convex.hasLipschitzBoundary (convex_Icc a b) ⟨fun i => (a i + b i) / 2, ?_⟩
-  refine interior_maximal (t := univ.pi fun i => Ioo (a i) (b i)) (fun x hx => mem_Icc.2
-    ⟨fun i => (hx i (mem_univ i)).1.le, fun i => (hx i (mem_univ i)).2.le⟩)
-    (isOpen_set_pi finite_univ fun _ _ => isOpen_Ioo)
-    fun i _ => ⟨by linarith [h i], by linarith [h i]⟩
+  refine Convex.hasLipschitzBoundary (convex_Icc a b) ⟨fun i ↦ (a i + b i) / 2, ?_⟩
+  refine interior_maximal (t := univ.pi fun i ↦ Ioo (a i) (b i)) (fun x hx ↦ mem_Icc.2
+    ⟨fun i ↦ (hx i (mem_univ i)).1.le, fun i ↦ (hx i (mem_univ i)).2.le⟩)
+    (isOpen_set_pi finite_univ fun _ _ ↦ isOpen_Ioo)
+    fun i _ ↦ ⟨by linarith [h i], by linarith [h i]⟩
 
 /-- **Closed boxes have Lipschitz boundary**, in coordinates given by any continuous linear
 equivalence `e : E ≃L[ℝ] (ι → ℝ)`. -/
@@ -245,8 +245,8 @@ private theorem exists_contDiff_eq_sqrt {a : ℝ} (ha : 0 < a) :
     ∃ φ : ℝ → ℝ, ContDiff ℝ ∞ φ ∧ ∀ s, a ≤ s → φ s = √s := by
   set s₀ := a / 2 with hs₀_def
   have hs₀ : 0 < s₀ := half_pos ha
-  set h : ℝ → ℝ := fun s => s₀ + (s - s₀) * Real.smoothTransition ((s - s₀) / s₀)
-  have hpos : ∀ s, 0 < h s := fun s => by
+  set h : ℝ → ℝ := fun s ↦ s₀ + (s - s₀) * Real.smoothTransition ((s - s₀) / s₀)
+  have hpos : ∀ s, 0 < h s := fun s ↦ by
     rcases le_or_gt s s₀ with hs | hs
     · rw [show h s = s₀ by simp [h, Real.smoothTransition.zero_of_nonpos
         (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.2 hs) hs₀.le)]]
@@ -256,7 +256,7 @@ private theorem exists_contDiff_eq_sqrt {a : ℝ} (ha : 0 < a) :
   have hh : ContDiff ℝ ∞ h :=
     contDiff_const.add ((contDiff_id.sub contDiff_const).mul
       (Real.smoothTransition.contDiff.comp ((contDiff_id.sub contDiff_const).div_const _)))
-  refine ⟨fun s => √(h s), hh.sqrt fun s => (hpos s).ne', fun s hs => ?_⟩
+  refine ⟨fun s ↦ √(h s), hh.sqrt fun s ↦ (hpos s).ne', fun s hs ↦ ?_⟩
   have h1 : 1 ≤ (s - s₀) / s₀ := by rw [le_div_iff₀ hs₀]; linarith
   simp only [h, Real.smoothTransition.one_of_one_le h1, mul_one, add_sub_cancel]
 
@@ -277,11 +277,11 @@ private theorem hasCkBoundary_ball_zero (r : ℝ) : HasCkBoundary ⊤ (ball (0 :
       real_inner_self_eq_norm_sq, hz]
     field_simp
   set ℓ : F →L[ℝ] ℝ := innerSL ℝ ν with hℓ_def
-  have hℓ : ∀ x, ℓ x = ⟪ν, x⟫ := fun x => innerSL_apply_apply ℝ ν x
+  have hℓ : ∀ x, ℓ x = ⟪ν, x⟫ := fun x ↦ innerSL_apply_apply ℝ ν x
   have hv : ℓ ν = 1 := by rw [hℓ, hνν]
   set π := kerProjAlong ℓ hv with hπ_def
   -- Pythagoras: `‖x‖² = ‖π x‖² + (ℓ x)²`
-  have hpyth : ∀ x, ‖x‖ ^ 2 = ‖π x‖ ^ 2 + ℓ x ^ 2 := fun x => by
+  have hpyth : ∀ x, ‖x‖ ^ 2 = ‖π x‖ ^ 2 + ℓ x ^ 2 := fun x ↦ by
     have hx := coe_kerProjAlong_add_smul ℓ hv x
     have h0 : ⟪(π x : F), ν⟫ = 0 := by
       rw [real_inner_comm, ← hℓ]
@@ -300,7 +300,7 @@ private theorem hasCkBoundary_ball_zero (r : ℝ) : HasCkBoundary ⊤ (ball (0 :
     rw [hπ_def, coe_kerProjAlong, hℓz, hν_def, smul_neg, neg_smul, neg_neg, smul_smul,
       mul_inv_cancel₀ hr.ne', one_smul, sub_self, ZeroMemClass.coe_zero]
   -- the graph function `y ↦ -√(r² - ‖y‖²)` near `0`, made global
-  refine ⟨ℓ, ν, hv, fun y => -φ (r ^ 2 - ‖y‖ ^ 2), {x | ℓ x < 0} ∩ π ⁻¹' ball 0 (r / 2),
+  refine ⟨ℓ, ν, hv, fun y ↦ -φ (r ^ 2 - ‖y‖ ^ 2), {x | ℓ x < 0} ∩ π ⁻¹' ball 0 (r / 2),
     (hφ.continuous.comp (continuous_const.sub (continuous_norm.pow 2))).neg,
     (hφ.comp (contDiff_const.sub (contDiff_norm_sq ℝ))).neg,
     (isOpen_lt ℓ.continuous continuous_const).inter (isOpen_ball.preimage π.continuous),
@@ -308,7 +308,7 @@ private theorem hasCkBoundary_ball_zero (r : ℝ) : HasCkBoundary ⊤ (ball (0 :
       rw [mem_preimage, hπz]; exact mem_ball_self (half_pos hr)⟩, ?_, ?_⟩
   all_goals
     have key : ∀ x ∈ {x | ℓ x < 0} ∩ π ⁻¹' ball 0 (r / 2),
-        φ (r ^ 2 - ‖π x‖ ^ 2) = √(r ^ 2 - ‖π x‖ ^ 2) := fun x ⟨_, hxB⟩ => by
+        φ (r ^ 2 - ‖π x‖ ^ 2) = √(r ^ 2 - ‖π x‖ ^ 2) := fun x ⟨_, hxB⟩ ↦ by
       refine hφeq _ ?_
       have h1 : ‖π x‖ < r / 2 := mem_ball_zero_iff.1 hxB
       nlinarith [norm_nonneg (π x)]

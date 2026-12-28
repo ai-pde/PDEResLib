@@ -84,7 +84,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 theorem MemWsp.mono_order [SFinite μ] (h : MemWsp μ Ω p t f) (hp1 : 1 ≤ p) (hp : p ≠ ⊤)
     (hΩ : μ Ω ≠ ⊤) (hs : 0 ≤ s) (hfl : ⌊s⌋₊ = ⌊t⌋₊) (hst : s ≤ t) : MemWsp μ Ω p s f := by
   have hσ := fract_le_fract hs hfl hst
-  refine ⟨hfl ▸ h.1, fun hσ0 => ?_⟩
+  refine ⟨hfl ▸ h.1, fun hσ0 ↦ ?_⟩
   have ht0 : Int.fract t ≠ 0 := ((Int.fract_nonneg s).lt_of_ne' hσ0 |>.trans_le hσ).ne'
   rw [hfl]
   exact fracDiffENorm_lt_top_of_le hp1 hp hΩ (Int.fract_nonneg s) hσ
@@ -98,7 +98,7 @@ theorem MemWsp.mono_order_exponent [μ.IsAddHaarMeasure] (h : MemWsp μ Ω p t f
     (hb : Bornology.IsBounded (Ω : Set E)) (hq0 : q ≠ 0) (hqp : q < p) (hs : 0 ≤ s)
     (hfl : ⌊s⌋₊ = ⌊t⌋₊) (hst : s < t) : MemWsp μ Ω q s f := by
   have hσ := fract_lt_fract hs hfl hst
-  refine ⟨hfl ▸ h.1.mono_exponent hqp.le hb.measure_lt_top.ne, fun hσ0 => ?_⟩
+  refine ⟨hfl ▸ h.1.mono_exponent hqp.le hb.measure_lt_top.ne, fun hσ0 ↦ ?_⟩
   have ht0 : Int.fract t ≠ 0 := ((Int.fract_nonneg s).trans_lt hσ).ne'
   obtain ⟨C, hC, hCle⟩ := exists_fracDiffENorm_le_mul (μ := μ)
     (G := E [×⌊t⌋₊]→L[ℝ] F) hb hq0 hqp hσ
@@ -123,11 +123,11 @@ variable [Fact (1 ≤ p)] {k : ℕ}
 in `Lᵖ(Ω)` (measured pointwise in the Frobenius norm). -/
 theorem tendsto_iff_forall_derivLp {u : ι → WkpSpace μ Ω p k F} {v : WkpSpace μ Ω p k F} :
     Tendsto u l (𝓝 v) ↔
-      ∀ j (hj : j ≤ k), Tendsto (fun i => (u i).derivLp j hj) l (𝓝 (v.derivLp j hj)) := by
-  refine ⟨fun h j hj => ((continuous_derivLp j hj).tendsto v).comp h, fun h => ?_⟩
+      ∀ j (hj : j ≤ k), Tendsto (fun i ↦ (u i).derivLp j hj) l (𝓝 (v.derivLp j hj)) := by
+  refine ⟨fun h j hj ↦ ((continuous_derivLp j hj).tendsto v).comp h, fun h ↦ ?_⟩
   rw [(toPiLpₗᵢ μ Ω p k F).isometry.isUniformInducing.isInducing.tendsto_nhds_iff]
   exact ((PiLp.continuous_toLp p _).tendsto _).comp
-    (tendsto_pi_nhds.2 fun j => h j (Nat.lt_succ_iff.1 j.2))
+    (tendsto_pi_nhds.2 fun j ↦ h j (Nat.lt_succ_iff.1 j.2))
 
 /-- **Lower semicontinuity of the top-order seminorm**: if `uᵢ → v` in `W^{k,p}(Ω)` and eventually
 `[D^k uᵢ]_{W^{σ',p}(Ω)} ≤ S`, then `[D^k v]_{W^{σ',p}(Ω)} ≤ S`. -/
@@ -145,22 +145,22 @@ theorem tendsto_fracDiffENorm_derivLp_sub [SFinite μ] (hp : p ≠ ⊤) (hΩ : �
     (hσσ' : σ < σ') {u : ι → WkpSpace μ Ω p k F} {v : WkpSpace μ Ω p k F}
     (hu : Tendsto u l (𝓝 v)) {S : ℝ≥0∞} (hS : S ≠ ⊤)
     (hbd : ∀ᶠ i in l, fracDiffENorm μ Ω p σ' ((u i).derivLp k le_rfl) ≤ S) :
-    Tendsto (fun i => fracDiffENorm μ Ω p σ ((u i - v).derivLp k le_rfl)) l (𝓝 0) := by
+    Tendsto (fun i ↦ fracDiffENorm μ Ω p σ ((u i - v).derivLp k le_rfl)) l (𝓝 0) := by
   rcases l.eq_or_neBot with rfl | hl
   · exact tendsto_bot
   have hp1 : 1 ≤ p := Fact.out
   have hv := fracDiffENorm_derivLp_le_of_tendsto hu hbd
-  have hD : Tendsto (fun i => (u i).derivLp k le_rfl) l (𝓝 (v.derivLp k le_rfl)) :=
+  have hD : Tendsto (fun i ↦ (u i).derivLp k le_rfl) l (𝓝 (v.derivLp k le_rfl)) :=
     ((continuous_derivLp k le_rfl).tendsto v).comp hu
   rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm'] at hD
   have e : ∀ i, fracDiffENorm μ Ω p σ ((u i - v).derivLp k le_rfl) =
-      fracDiffENorm μ Ω p σ (⇑((u i).derivLp k le_rfl) - ⇑(v.derivLp k le_rfl)) := fun i => by
+      fracDiffENorm μ Ω p σ (⇑((u i).derivLp k le_rfl) - ⇑(v.derivLp k le_rfl)) := fun i ↦ by
     rw [derivLp_sub]
     exact fracDiffENorm_congr_ae (Lp.coeFn_sub _ _)
   simp_rw [e]
   refine tendsto_fracDiffENorm_of_tendsto_eLpNorm' hp1 hp hΩ hσ hσσ'
-    (fun i => (Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _))
-    (ENNReal.add_ne_top.2 ⟨hS, hS⟩) (hbd.mono fun i hi => ?_) hD
+    (fun i ↦ (Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _))
+    (ENNReal.add_ne_top.2 ⟨hS, hS⟩) (hbd.mono fun i hi ↦ ?_) hD
   exact (fracDiffENorm_sub_le hp1 (Lp.aestronglyMeasurable _) (Lp.aestronglyMeasurable _)).trans
     (add_le_add hi hv)
 
@@ -191,7 +191,7 @@ seminorm of higher order**: on a set of finite measure, `1 ≤ p < ∞`, `k = �
 `uᵢ → w` in `W^{s,p}(Ω)`. No geometry of `Ω` is used. -/
 theorem tendsto_of_tendsto_toWkpSpace (hp : p ≠ ⊤) (hΩ : μ Ω ≠ ⊤) (hσ' : Int.fract s < σ')
     {u : ι → WspSpace μ Ω p s F} {w : WspSpace μ Ω p s F}
-    (hu : Tendsto (fun i => (u i).toWkpSpace) l (𝓝 w.toWkpSpace)) {S : ℝ≥0∞} (hS : S ≠ ⊤)
+    (hu : Tendsto (fun i ↦ (u i).toWkpSpace) l (𝓝 w.toWkpSpace)) {S : ℝ≥0∞} (hS : S ≠ ⊤)
     (hbd : ∀ᶠ i in l, fracDiffENorm μ Ω p σ' ((u i).toWkpSpace.derivLp ⌊s⌋₊ le_rfl) ≤ S) :
     Tendsto u l (𝓝 w) := by
   rw [tendsto_iff]
@@ -203,7 +203,7 @@ theorem tendsto_of_tendsto_toWkpSpace (hp : p ≠ ⊤) (hΩ : μ Ω ≠ ⊤) (h�
   have h := WkpSpace.tendsto_fracDiffENorm_derivLp_sub hp hΩ (Int.fract_nonneg s) hσ' hu hS hbd
   have h' := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h
   rw [ENNReal.toReal_zero] at h'
-  refine h'.congr fun i => ?_
+  refine h'.congr fun i ↦ ?_
   rw [Function.comp_apply, ← fracDiffQuotLp_sub, ← toReal_enorm, enorm_fracDiffQuotLp hσ,
     ← toWkpSpace_sub]
   exact congrArg ENNReal.toReal
@@ -221,13 +221,13 @@ theorem WkpSpace.exists_tendsto_ofWkpSpace [Fact (1 ≤ p)] [SFinite μ] [l.NeBo
     (hu : Tendsto u l (𝓝 v)) {S : ℝ≥0∞} (hS : S ≠ ⊤)
     (hbd : ∀ i, fracDiffENorm μ Ω p σ' ((u i).derivLp ⌊s⌋₊ le_rfl) ≤ S) :
     ∃ (hu' : ∀ i, MemWsp μ Ω p s (u i)) (hv : MemWsp μ Ω p s v),
-      Tendsto (fun i => WspSpace.ofWkpSpace (u i) (hu' i)) l (𝓝 (WspSpace.ofWkpSpace v hv)) := by
-  have hu' : ∀ i, MemWsp μ Ω p s (u i) := fun i =>
+      Tendsto (fun i ↦ WspSpace.ofWkpSpace (u i) (hu' i)) l (𝓝 (WspSpace.ofWkpSpace v hv)) := by
+  have hu' : ∀ i, MemWsp μ Ω p s (u i) := fun i ↦
     memWsp_of_fracDiffENorm_derivLp_ne_top hp hΩ hσ'.le (u i) (ne_top_of_le_ne_top hS (hbd i))
   have hv : MemWsp μ Ω p s v := memWsp_of_fracDiffENorm_derivLp_ne_top hp hΩ hσ'.le v
     (ne_top_of_le_ne_top hS (fracDiffENorm_derivLp_le_of_tendsto hu (Eventually.of_forall hbd)))
   refine ⟨hu', hv, WspSpace.tendsto_of_tendsto_toWkpSpace hp hΩ hσ' ?_ hS
-    (Eventually.of_forall fun i => ?_)⟩
+    (Eventually.of_forall fun i ↦ ?_)⟩
   · simpa only [WspSpace.toWkpSpace_ofWkpSpace] using hu
   · simpa only [WspSpace.toWkpSpace_ofWkpSpace] using hbd i
 
@@ -276,7 +276,7 @@ def inclusion (hΩ : μ Ω ≠ ⊤) (hqp : q ≤ p)
     WspSpace μ Ω p t F →L[ℝ] WspSpace μ Ω q s F where
   toLinearMap := inclusionₗ h
   cont := by
-    refine (inclusionₗ h).continuous_of_seq_closed_graph fun u x y hux huy => ?_
+    refine (inclusionₗ h).continuous_of_seq_closed_graph fun u x y hux huy ↦ ?_
     have hexp : 0 ≤ 1 / q.toReal - 1 / p.toReal := by
       rcases eq_or_ne p ⊤ with rfl | hp
       · simp only [ENNReal.toReal_top, div_zero, sub_zero]
@@ -289,15 +289,15 @@ def inclusion (hΩ : μ Ω ≠ ⊤) (hqp : q ≤ p)
       rw [Measure.restrict_apply_univ]
       exact ENNReal.rpow_ne_top_of_nonneg hexp hΩ
     refine ext (tendsto_nhds_unique (((toLpCLM ℝ μ Ω q s F).continuous.tendsto y).comp huy) ?_)
-    have hp0 : Tendsto (fun n => eLpNorm (⇑(u n).toLp - ⇑x.toLp) p (μ.restrict Ω)) atTop
+    have hp0 : Tendsto (fun n ↦ eLpNorm (⇑(u n).toLp - ⇑x.toLp) p (μ.restrict Ω)) atTop
         (𝓝 0) :=
       (Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).1 (((toLpCLM ℝ μ Ω p t F).continuous.tendsto x).comp
         hux)
     rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
     have hlim := ENNReal.Tendsto.mul_const hp0 (Or.inr hC)
     rw [zero_mul] at hlim
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => zero_le)
-      fun n => ?_
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ zero_le)
+      fun n ↦ ?_
     have he : ⇑(inclusionₗ h (u n)).toLp - ⇑(inclusionₗ h x).toLp =ᵐ[μ.restrict Ω]
         ⇑(u n).toLp - ⇑x.toLp :=
       (coeFn_ofMemWsp (h (u n).memWsp)).sub (coeFn_ofMemWsp (h x.memWsp))

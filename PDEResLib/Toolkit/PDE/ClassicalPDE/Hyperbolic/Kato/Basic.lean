@@ -52,14 +52,14 @@ theorem mem_paths {T : ℝ} {K : Set Y} {g : C(Icc (0 : ℝ) T, Y)} :
 
 /-- The constant path at a point of `K` lies in `paths T K`. -/
 theorem const_mem_paths {T : ℝ} {K : Set Y} {y : Y} (hy : y ∈ K) :
-    ContinuousMap.const (Icc (0 : ℝ) T) y ∈ paths T K := fun _ => hy
+    ContinuousMap.const (Icc (0 : ℝ) T) y ∈ paths T K := fun _ ↦ hy
 
 theorem isComplete_paths [CompleteSpace Y] (T : ℝ) {K : Set Y} (hK : IsClosed K) :
     IsComplete (paths T K) := by
-  have : paths T K = ⋂ t, (fun g : C(Icc (0 : ℝ) T, Y) => g t) ⁻¹' K := by
+  have : paths T K = ⋂ t, (fun g : C(Icc (0 : ℝ) T, Y) ↦ g t) ⁻¹' K := by
     ext g; simp [paths]
   rw [this]
-  exact (isClosed_iInter fun t => hK.preimage (continuous_eval_const t)).isComplete
+  exact (isClosed_iInter fun t ↦ hK.preimage (continuous_eval_const t)).isComplete
 
 /-- The lifespan `min τ (1 / (2 (C + 1)))` of Kato's scheme; it is positive for `τ > 0`, `C ≥ 0`. -/
 def lifespan (τ C : ℝ) : ℝ := min τ (1 / (2 * (C + 1)))
@@ -90,7 +90,7 @@ theorem exists_fixedPoint_small_time [CompleteSpace Y] {K : Set Y} (hK : IsClose
     linarith
   have hmapsT := hmaps T hT hTτ
   have hcontr : ContractingWith ⟨C * T, hq0⟩ (hmapsT.restrict (Φ T) _ _) := by
-    refine ⟨?_, LipschitzWith.of_dist_le_mul fun g₁ g₂ => ?_⟩
+    refine ⟨?_, LipschitzWith.of_dist_le_mul fun g₁ g₂ ↦ ?_⟩
     · show (C * T : ℝ) < 1
       exact hq1
     · simp only [MapsTo.restrict, Subtype.dist_eq]
@@ -98,7 +98,7 @@ theorem exists_fixedPoint_small_time [CompleteSpace Y] {K : Set Y} (hK : IsClose
   obtain ⟨y, hy⟩ := hne
   obtain ⟨g, hg, hfix, -⟩ := hcontr.exists_fixedPoint' (isComplete_paths T hK) hmapsT
     (const_mem_paths hy) (edist_ne_top _ _)
-  refine ⟨g, hg, hfix.eq, fun g' hg' hfix' => ?_⟩
+  refine ⟨g, hg, hfix.eq, fun g' hg' hfix' ↦ ?_⟩
   have hd := hlip T hT hTτ g' hg' g hg
   rw [hfix', hfix.eq] at hd
   have h0 : dist g' g ≤ 0 := by nlinarith [dist_nonneg (x := g') (y := g)]
@@ -114,9 +114,9 @@ theorem mem_of_ae_mem {T : ℝ} (hT : 0 < T) {φ : ℝ → Y} (hφ : ContinuousO
   have hpos : volume (Ioc (0 : ℝ) T) ≠ 0 := by simp [hT]
   have : (ae (volume.restrict (Ioc (0 : ℝ) T))).NeBot := ae_restrict_neBot.2 hpos
   have hne : K.Nonempty := let ⟨t, ht⟩ := h.exists; ⟨_, ht⟩
-  have hEq := Measure.eqOn_Icc_of_ae_eq volume hT.ne (f := fun t => Metric.infDist (φ t) K)
-    (g := fun _ => 0) ?_ ((Metric.continuous_infDist_pt _).comp_continuousOn hφ) continuousOn_const
-  · exact fun t ht => (hK.mem_iff_infDist_zero hne).2 (hEq ht)
+  have hEq := Measure.eqOn_Icc_of_ae_eq volume hT.ne (f := fun t ↦ Metric.infDist (φ t) K)
+    (g := fun _ ↦ 0) ?_ ((Metric.continuous_infDist_pt _).comp_continuousOn hφ) continuousOn_const
+  · exact fun t ht ↦ (hK.mem_iff_infDist_zero hne).2 (hEq ht)
   rw [← Measure.restrict_congr_set Ioc_ae_eq_Icc]
   filter_upwards [h] with t ht
   exact Metric.infDist_zero_of_mem ht
@@ -126,8 +126,8 @@ theorem dist_le_of_ae {T : ℝ} (hT : 0 < T) {g₁ g₂ : C(Icc (0 : ℝ) T, Y)}
     (h : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)),
       dist (g₁ (projIcc 0 T hT.le t)) (g₂ (projIcc 0 T hT.le t)) ≤ c) :
     dist g₁ g₂ ≤ c := by
-  refine (ContinuousMap.dist_le hc).2 fun x => ?_
-  have hφ : Continuous fun t => dist (g₁ (projIcc 0 T hT.le t)) (g₂ (projIcc 0 T hT.le t)) := by
+  refine (ContinuousMap.dist_le hc).2 fun x ↦ ?_
+  have hφ : Continuous fun t ↦ dist (g₁ (projIcc 0 T hT.le t)) (g₂ (projIcc 0 T hT.le t)) := by
     have := continuous_projIcc (a := (0 : ℝ)) (b := T) (h := hT.le)
     exact (g₁.continuous.comp this).dist (g₂.continuous.comp this)
   have := mem_of_ae_mem hT hφ.continuousOn isClosed_Iic h x.1 x.2
@@ -172,13 +172,13 @@ theorem ae_eq_lift (ι : X → Y) (hι : Function.Injective ι) {T : ℝ} (hT : 
 theorem stronglyMeasurable_lift [TopologicalSpace X] [TopologicalSpace.PseudoMetrizableSpace X]
     (ι : X → Y) {T : ℝ} (hT : 0 ≤ T) {g : C(Icc (0 : ℝ) T, Y)} (hg : ∀ t, g t ∈ range ι)
     (P : ℕ → Y → X) (hP : ∀ N, Continuous (P N))
-    (hPι : ∀ x, Tendsto (fun N => P N (ι x)) atTop (𝓝 x)) :
+    (hPι : ∀ x, Tendsto (fun N ↦ P N (ι x)) atTop (𝓝 x)) :
     StronglyMeasurable (lift ι hT g) := by
-  set G : ℝ → Y := fun t => g (projIcc 0 T hT t) with hG
+  set G : ℝ → Y := fun t ↦ g (projIcc 0 T hT t) with hG
   have hGc : Continuous G := g.continuous.comp continuous_projIcc
-  refine stronglyMeasurable_of_tendsto (f := fun (N : ℕ) t => P N (G t)) atTop
-    (fun N => ((hP N).comp hGc).stronglyMeasurable) ?_
-  refine tendsto_pi_nhds.2 fun t => ?_
+  refine stronglyMeasurable_of_tendsto (f := fun (N : ℕ) t ↦ P N (G t)) atTop
+    (fun N ↦ ((hP N).comp hGc).stronglyMeasurable) ?_
+  refine tendsto_pi_nhds.2 fun t ↦ ?_
   have hx : G t = ι (lift ι hT g t) := (lift_spec ι hT hg t).symm
   simpa only [hx] using hPι (lift ι hT g t)
 

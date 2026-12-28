@@ -46,8 +46,8 @@ theorem pd_eq_fderiv (i : Fin 3) (F : R3 → St5) (X : R3) : pd i F X = fderiv �
 /-- If `∀ j, ContDiff ℝ ∞ (G j)`, then `(∑ j ∈ s, G j)` is smooth. -/
 theorem contDiff_finset_sum {ι : Type*} (s : Finset ι) {G : ι → R3 → St5}
     (hG : ∀ j, ContDiff ℝ ∞ (G j)) : ContDiff ℝ ∞ (∑ j ∈ s, G j) := by
-  rw [show (∑ j ∈ s, G j) = fun X => ∑ j ∈ s, G j X from by ext; simp]
-  exact ContDiff.sum fun j _ => hG j
+  rw [show (∑ j ∈ s, G j) = fun X ↦ ∑ j ∈ s, G j X from by ext; simp]
+  exact ContDiff.sum fun j _ ↦ hG j
 
 /-- If `∀ j, ContDiff ℝ ∞ (G j)`, then the partial derivative of `(∑ j ∈ s, G j)` in direction `i`
 expands as the sum `∑ j ∈ s, pd i (G j)`. -/
@@ -62,18 +62,18 @@ theorem pd_sum {ι : Type*} (s : Finset ι) {G : ι → R3 → St5} (hG : ∀ j,
 
 /-- A constant matrix commutes with `∂ᵢ`. -/
 theorem pd_clm (c : St5 →L[ℂ] St5) (hV : Differentiable ℝ V) (i : Fin 3) :
-    pd i (fun X => c (V X)) = fun X => c (pd i V X) := by
+    pd i (fun X ↦ c (V X)) = fun X ↦ c (pd i V X) := by
   funext X
   have h := (c.restrictScalars ℝ).hasFDerivAt.comp X (hV X).hasFDerivAt
-  rw [pd_eq_fderiv, show (fun X => c (V X)) = (c.restrictScalars ℝ) ∘ V from rfl, h.fderiv]
+  rw [pd_eq_fderiv, show (fun X ↦ c (V X)) = (c.restrictScalars ℝ) ∘ V from rfl, h.fderiv]
   rfl
 
 /-- `∂_l(X_m F) = δ_{lm} F + X_m ∂_l F`. -/
 theorem pd_coord_smul (hF : Differentiable ℝ F) (m l : Fin 3) (X : R3) :
-    pd l (fun Y => Y m • F Y) X = (if l = m then F X else 0) + X m • pd l F X := by
-  have hc : HasFDerivAt (fun Y : R3 => Y m) (EuclideanSpace.proj m : R3 →L[ℝ] ℝ) X :=
+    pd l (fun Y ↦ Y m • F Y) X = (if l = m then F X else 0) + X m • pd l F X := by
+  have hc : HasFDerivAt (fun Y : R3 ↦ Y m) (EuclideanSpace.proj m : R3 →L[ℝ] ℝ) X :=
     (EuclideanSpace.proj m : R3 →L[ℝ] ℝ).hasFDerivAt
-  have h : HasFDerivAt (fun Y => Y m • F Y) _ X := hc.smul (hF X).hasFDerivAt
+  have h : HasFDerivAt (fun Y ↦ Y m • F Y) _ X := hc.smul (hF X).hasFDerivAt
   rw [pd_eq_fderiv, h.fderiv]
   simp only [FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
     ContinuousLinearMap.smulRight_apply, e3]
@@ -83,16 +83,16 @@ theorem pd_coord_smul (hF : Differentiable ℝ F) (m l : Fin 3) (X : R3) :
   · subst hlm; simp
   · simp [hlm, Ne.symm hlm]
 
-/-- If `F` is smooth, then `(fun Y : R3 => Y m • F Y)` is smooth. -/
+/-- If `F` is smooth, then `(fun Y : R3 ↦ Y m • F Y)` is smooth. -/
 theorem contDiff_coord_smul (hF : ContDiff ℝ ∞ F) (m : Fin 3) :
-    ContDiff ℝ ∞ (fun Y : R3 => Y m • F Y) :=
+    ContDiff ℝ ∞ (fun Y : R3 ↦ Y m • F Y) :=
   ((EuclideanSpace.proj m : R3 →L[ℝ] ℝ).contDiff).smul hF
 
 /-- `∂ᵢ Δ = Δ ∂ᵢ`. -/
 theorem pd_lap (hF : ContDiff ℝ ∞ F) (i : Fin 3) : pd i (lap F) = lap (pd i F) := by
   unfold lap
-  rw [pd_sum _ (fun j => LinearStability.contDiff_pd (LinearStability.contDiff_pd hF j) j)]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [pd_sum _ (fun j ↦ LinearStability.contDiff_pd (LinearStability.contDiff_pd hF j) j)]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [pd_pd_comm (contDiff_infty.1 (LinearStability.contDiff_pd hF j) 2),
     pd_pd_comm (contDiff_infty.1 hF 2) i j]
 
@@ -127,13 +127,13 @@ theorem lapIter_sum (k : ℕ) {ι : Type*} (s : Finset ι) {G : ι → R3 → St
 
 /-- A constant matrix commutes with `Δᵏ`. -/
 theorem lapIter_clm (k : ℕ) (c : St5 →L[ℂ] St5) (hV : ContDiff ℝ ∞ V) :
-    lapIter k (fun X => c (V X)) = fun X => c (lapIter k V X) := by
+    lapIter k (fun X ↦ c (V X)) = fun X ↦ c (lapIter k V X) := by
   induction k generalizing V with
   | zero => rfl
   | succ k ih =>
-    have hd : ∀ {G : R3 → St5}, ContDiff ℝ ∞ G → Differentiable ℝ G := fun h =>
+    have hd : ∀ {G : R3 → St5}, ContDiff ℝ ∞ G → Differentiable ℝ G := fun h ↦
       h.differentiable (by simp)
-    have hl : lap (fun X => c (V X)) = fun X => c (lap V X) := by
+    have hl : lap (fun X ↦ c (V X)) = fun X ↦ c (lap V X) := by
       rw [lap_eq, lap_eq]
       funext X
       simp only [pd_clm c (hd hV), pd_clm c (hd (LinearStability.contDiff_pd hV _)), map_sum]
@@ -141,17 +141,17 @@ theorem lapIter_clm (k : ℕ) (c : St5 →L[ℂ] St5) (hV : ContDiff ℝ ∞ V) 
 
 /-- `Δ(X_m F) = X_m ΔF + 2 ∂_m F`. -/
 theorem lap_coord_smul (hF : ContDiff ℝ ∞ F) (m : Fin 3) :
-    lap (fun Y => Y m • F Y) = fun Y => Y m • lap F Y + (2 : ℂ) • pd m F Y := by
-  have hd : ∀ {G : R3 → St5}, ContDiff ℝ ∞ G → Differentiable ℝ G := fun h =>
+    lap (fun Y ↦ Y m • F Y) = fun Y ↦ Y m • lap F Y + (2 : ℂ) • pd m F Y := by
+  have hd : ∀ {G : R3 → St5}, ContDiff ℝ ∞ G → Differentiable ℝ G := fun h ↦
     h.differentiable (by simp)
-  have h1 : ∀ l, pd l (fun Y => Y m • F Y) =
-      (fun Y => if l = m then F Y else 0) + fun Y => Y m • pd l F Y := fun l => by
+  have h1 : ∀ l, pd l (fun Y ↦ Y m • F Y) =
+      (fun Y ↦ if l = m then F Y else 0) + fun Y ↦ Y m • pd l F Y := fun l ↦ by
     funext Y; rw [pd_coord_smul (hd hF)]; rfl
-  have hif : ∀ l, ContDiff ℝ ∞ (fun Y => if l = m then F Y else 0) := fun l => by
+  have hif : ∀ l, ContDiff ℝ ∞ (fun Y ↦ if l = m then F Y else 0) := fun l ↦ by
     by_cases h : l = m <;> simp [h, hF, contDiff_const]
-  have h2 : ∀ l Y, pd l (pd l (fun Y => Y m • F Y)) Y =
+  have h2 : ∀ l Y, pd l (pd l (fun Y ↦ Y m • F Y)) Y =
       (if l = m then pd l F Y else 0) + ((if l = m then pd l F Y else 0) +
-        Y m • pd l (pd l F) Y) := fun l Y => by
+        Y m • pd l (pd l F) Y) := fun l Y ↦ by
     rw [h1, pd_add (hif l) (contDiff_coord_smul (LinearStability.contDiff_pd hF l) m)]
     simp only [Pi.add_apply]
     rw [pd_coord_smul (hd (LinearStability.contDiff_pd hF l))]
@@ -168,18 +168,18 @@ theorem lap_coord_smul (hF : ContDiff ℝ ∞ F) (m : Fin 3) :
 
 /-- `Δᵏ⁺¹(X_m F) = X_m Δᵏ⁺¹F + 2(k+1) ∂_m ΔᵏF`. -/
 theorem lapIter_coord_smul (k : ℕ) (hF : ContDiff ℝ ∞ F) (m : Fin 3) :
-    lapIter (k + 1) (fun Y => Y m • F Y) =
-      fun Y => Y m • lapIter (k + 1) F Y + ((2 * (k + 1) : ℕ) : ℂ) • pd m (lapIter k F) Y := by
+    lapIter (k + 1) (fun Y ↦ Y m • F Y) =
+      fun Y ↦ Y m • lapIter (k + 1) F Y + ((2 * (k + 1) : ℕ) : ℂ) • pd m (lapIter k F) Y := by
   induction k generalizing F with
   | zero =>
     rw [lapIter_succ, lap_coord_smul hF m]
     funext Y
     simp [lapIter]
   | succ k ih =>
-    have h1 : ContDiff ℝ ∞ (fun Y : R3 => Y m • lap F Y) := contDiff_coord_smul (contDiff_lap hF) m
+    have h1 : ContDiff ℝ ∞ (fun Y : R3 ↦ Y m • lap F Y) := contDiff_coord_smul (contDiff_lap hF) m
     have h2 : ContDiff ℝ ∞ ((2 : ℂ) • pd m F) := (LinearStability.contDiff_pd hF m).const_smul (2 :
         ℂ)
-    have e : lap (fun Y => Y m • F Y) = (fun Y => Y m • lap F Y) + (2 : ℂ) • pd m F := by
+    have e : lap (fun Y ↦ Y m • F Y) = (fun Y ↦ Y m • lap F Y) + (2 : ℂ) • pd m F := by
       rw [lap_coord_smul hF m]; rfl
     rw [lapIter_succ, e, lapIter_add _ h1 h2, ih (contDiff_lap hF),
       lapIter_smul _ (LinearStability.contDiff_pd hF m), ← pd_lapIter _ hF, ← lapIter_succ, ←
@@ -206,7 +206,7 @@ theorem norm_iteratedFDeriv_pd_le (hF : ContDiff ℝ ∞ F) (i : Fin 3) (n : ℕ
     ‖iteratedFDeriv ℝ n (pd i F) X‖ ≤ ‖iteratedFDeriv ℝ (n + 1) F X‖ := by
   set L : (R3 →L[ℝ] St5) →L[ℝ] St5 := ContinuousLinearMap.apply ℝ St5 (e3 i)
   have hL : ‖L‖ ≤ 1 := by
-    refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun T => ?_
+    refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun T ↦ ?_
     simp only [L, ContinuousLinearMap.apply_apply, one_mul]
     refine (T.le_opNorm _).trans ?_
     simp [e3]
@@ -220,15 +220,15 @@ theorem norm_iteratedFDeriv_pd_le (hF : ContDiff ℝ ∞ F) (i : Fin 3) (n : ℕ
 /-- `‖Dⁿ ΔF‖ ≤ 3 ‖Dⁿ⁺²F‖`. -/
 theorem norm_iteratedFDeriv_lap_le (hF : ContDiff ℝ ∞ F) (n : ℕ) (X : R3) :
     ‖iteratedFDeriv ℝ n (lap F) X‖ ≤ 3 * ‖iteratedFDeriv ℝ (n + 2) F X‖ := by
-  rw [lap_eq, iteratedFDeriv_sum fun i _ =>
+  rw [lap_eq, iteratedFDeriv_sum fun i _ ↦
     (LinearStability.contDiff_pd (LinearStability.contDiff_pd hF i) i).of_le (infty_ge n)]
   rw [Finset.sum_apply]
   refine (norm_sum_le _ _).trans ?_
   have h : ∀ i : Fin 3, ‖iteratedFDeriv ℝ n (pd i (pd i F)) X‖ ≤
-      ‖iteratedFDeriv ℝ (n + 2) F X‖ := fun i =>
+      ‖iteratedFDeriv ℝ (n + 2) F X‖ := fun i ↦
     (norm_iteratedFDeriv_pd_le (LinearStability.contDiff_pd hF i) i n X).trans
       (norm_iteratedFDeriv_pd_le hF i (n + 1) X)
-  refine (Finset.sum_le_sum fun i _ => h i).trans ?_
+  refine (Finset.sum_le_sum fun i _ ↦ h i).trans ?_
   simp
 
 /-- `‖Dⁿ ΔᵏF‖ ≤ 3ᵏ ‖Dⁿ⁺²ᵏF‖`. -/
@@ -257,32 +257,32 @@ section Leibniz
 
 variable {a : R3 → (St5 →L[ℂ] St5)} {V : R3 → St5}
 
-/-- If `a` is smooth and `V` is smooth, then the map `fun Y => a Y (V Y)` is smooth. -/
+/-- If `a` is smooth and `V` is smooth, then the map `fun Y ↦ a Y (V Y)` is smooth. -/
 theorem contDiff_apply (ha : ContDiff ℝ ∞ a) (hV : ContDiff ℝ ∞ V) :
-    ContDiff ℝ ∞ (fun Y => a Y (V Y)) :=
+    ContDiff ℝ ∞ (fun Y ↦ a Y (V Y)) :=
   HyperbolicEquations.contDiff_clm_apply_complex_of ha hV
 
 /-- `|Δᵏ(aV)| ≤ 3ᵏ Σᵢ C(2k, i) |∇ⁱa| |∇²ᵏ⁻ⁱV|`. -/
 theorem norm_lapIter_apply_le (ha : ContDiff ℝ ∞ a) (hV : ContDiff ℝ ∞ V) (k : ℕ) (X : R3) :
-    ‖lapIter k (fun Y => a Y (V Y)) X‖ ≤ 3 ^ k *
+    ‖lapIter k (fun Y ↦ a Y (V Y)) X‖ ≤ 3 ^ k *
       ∑ i ∈ Finset.range (2 * k + 1), ((2 * k).choose i : ℝ) * ‖iteratedFDeriv ℝ i a X‖ *
         ‖iteratedFDeriv ℝ (2 * k - i) V X‖ := by
   refine (norm_lapIter_le k (contDiff_apply ha hV) X).trans ?_
   -- the pairing `(A, v) ↦ A v` as a real bilinear map, of norm at most `1`
   set B := ContinuousLinearMap.restrictScalarsL ℂ St5 St5 ℝ ℝ
-  have hB : ‖B‖ ≤ 1 := ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun A => by
+  have hB : ‖B‖ ≤ 1 := ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun A ↦ by
     rw [one_mul]; exact (ContinuousLinearMap.norm_restrictScalars A).le
-  have e : (fun Y => a Y (V Y)) = fun Y => B (a Y) (V Y) := by funext Y; simp [B]
+  have e : (fun Y ↦ a Y (V Y)) = fun Y ↦ B (a Y) (V Y) := by funext Y; simp [B]
   rw [e]
   refine mul_le_mul_of_nonneg_left ((B.norm_iteratedFDeriv_le_of_bilinear ha hV X
-    (infty_ge _)).trans (mul_le_of_le_one_left (Finset.sum_nonneg fun i _ => ?_) hB))
+    (infty_ge _)).trans (mul_le_of_le_one_left (Finset.sum_nonneg fun i _ ↦ ?_) hB))
     (by positivity)
   positivity
 
-/-- If `a` is smooth, then the norm of `iteratedFDeriv ℝ i (fun Y => a Y - a X) X` equals `if 1 ≤
+/-- If `a` is smooth, then the norm of `iteratedFDeriv ℝ i (fun Y ↦ a Y - a X) X` equals `if 1 ≤
 i then ‖iteratedFDeriv ℝ i a X‖ else 0`. -/
 theorem norm_iteratedFDeriv_sub_const (ha : ContDiff ℝ ∞ a) (X : R3) (i : ℕ) :
-    ‖iteratedFDeriv ℝ i (fun Y => a Y - a X) X‖ =
+    ‖iteratedFDeriv ℝ i (fun Y ↦ a Y - a X) X‖ =
       if 1 ≤ i then ‖iteratedFDeriv ℝ i a X‖ else 0 := by
   rcases i with _ | i
   · simp
@@ -293,14 +293,14 @@ theorem norm_iteratedFDeriv_sub_const (ha : ContDiff ℝ ∞ a) (X : R3) (i : �
 /-- `|Δᵏ(aV) − aΔᵏV| ≤ 3ᵏ Σ_{i ≥ 1} C(2k, i) |∇ⁱa| |∇²ᵏ⁻ⁱV|`. -/
 theorem norm_lapIter_apply_sub_le (ha : ContDiff ℝ ∞ a) (hV : ContDiff ℝ ∞ V) (k : ℕ)
     (X : R3) :
-    ‖lapIter k (fun Y => a Y (V Y)) X - a X (lapIter k V X)‖ ≤ 3 ^ k *
+    ‖lapIter k (fun Y ↦ a Y (V Y)) X - a X (lapIter k V X)‖ ≤ 3 ^ k *
       ∑ i ∈ Finset.range (2 * k + 1), ((2 * k).choose i : ℝ) *
         (if 1 ≤ i then ‖iteratedFDeriv ℝ i a X‖ else 0) *
           ‖iteratedFDeriv ℝ (2 * k - i) V X‖ := by
-  have hb : ContDiff ℝ ∞ (fun Y => a Y - a X) := ha.sub contDiff_const
+  have hb : ContDiff ℝ ∞ (fun Y ↦ a Y - a X) := ha.sub contDiff_const
   have h1 := contDiff_apply hb hV
-  have h2 : ContDiff ℝ ∞ (fun Y => a X (V Y)) := contDiff_apply contDiff_const hV
-  have e : (fun Y => a Y (V Y)) = (fun Y => (a Y - a X) (V Y)) + fun Y => a X (V Y) := by
+  have h2 : ContDiff ℝ ∞ (fun Y ↦ a X (V Y)) := contDiff_apply contDiff_const hV
+  have e : (fun Y ↦ a Y (V Y)) = (fun Y ↦ (a Y - a X) (V Y)) + fun Y ↦ a X (V Y) := by
     funext Y; simp
   rw [e, lapIter_add k h1 h2, lapIter_clm k _ hV, Pi.add_apply, add_sub_cancel_right]
   refine (norm_lapIter_apply_le hb hV k X).trans (le_of_eq ?_)
@@ -314,7 +314,7 @@ def taylorRem (a : R3 → (St5 →L[ℂ] St5)) (X Y : R3) : St5 →L[ℂ] St5 :=
 fderiv ℝ a X`. -/
 theorem hasFDerivAt_taylorRem (ha : ContDiff ℝ ∞ a) (X Y : R3) :
     HasFDerivAt (taylorRem a X) (fderiv ℝ a Y - fderiv ℝ a X) Y := by
-  have hL : HasFDerivAt (fun Y : R3 => fderiv ℝ a X (Y - X)) (fderiv ℝ a X) Y := by
+  have hL : HasFDerivAt (fun Y : R3 ↦ fderiv ℝ a X (Y - X)) (fderiv ℝ a X) Y := by
     have := (fderiv ℝ a X).hasFDerivAt.comp Y ((hasFDerivAt_id Y).sub_const X)
     rwa [ContinuousLinearMap.comp_id] at this
   have hd := (ha.differentiable (by simp) Y).hasFDerivAt
@@ -329,8 +329,8 @@ then ‖iteratedFDeriv ℝ i a X‖ else 0`. -/
 theorem norm_iteratedFDeriv_taylorRem (ha : ContDiff ℝ ∞ a) (X : R3) (i : ℕ) :
     ‖iteratedFDeriv ℝ i (taylorRem a X) X‖ =
       if 2 ≤ i then ‖iteratedFDeriv ℝ i a X‖ else 0 := by
-  have hD : fderiv ℝ (taylorRem a X) = fun Y => fderiv ℝ a Y - fderiv ℝ a X :=
-    funext fun Y => (hasFDerivAt_taylorRem ha X Y).fderiv
+  have hD : fderiv ℝ (taylorRem a X) = fun Y ↦ fderiv ℝ a Y - fderiv ℝ a X :=
+    funext fun Y ↦ (hasFDerivAt_taylorRem ha X Y).fderiv
   rcases i with _ | _ | i
   · simp [taylorRem]
   · simp [norm_iteratedFDeriv_one, hD]
@@ -346,7 +346,7 @@ theorem norm_iteratedFDeriv_taylorRem (ha : ContDiff ℝ ∞ a) (X : R3) (i : �
 `Δᵏ⁺¹(aV) − aΔᵏ⁺¹V − 2(k+1) Σ_m ∂_m a ∂_mΔᵏV` only involves `∇ⁱa` with `i ≥ 2`. -/
 theorem norm_lapIter_apply_sub_first_le (ha : ContDiff ℝ ∞ a) (hV : ContDiff ℝ ∞ V) (k : ℕ)
     (X : R3) :
-    ‖lapIter (k + 1) (fun Y => a Y (V Y)) X - a X (lapIter (k + 1) V X) -
+    ‖lapIter (k + 1) (fun Y ↦ a Y (V Y)) X - a X (lapIter (k + 1) V X) -
         ((2 * (k + 1) : ℕ) : ℂ) • ∑ m : Fin 3, fderiv ℝ a X (e3 m) (pd m (lapIter k V) X)‖ ≤
       3 ^ (k + 1) * ∑ i ∈ Finset.range (2 * (k + 1) + 1),
         ((2 * (k + 1)).choose i : ℝ) * (if 2 ≤ i then ‖iteratedFDeriv ℝ i a X‖ else 0) *
@@ -355,12 +355,12 @@ theorem norm_lapIter_apply_sub_first_le (ha : ContDiff ℝ ∞ a) (hV : ContDiff
   set c' : St5 →L[ℂ] St5 := a X - ∑ m : Fin 3, X m • L (e3 m)
   have hb := contDiff_taylorRem ha X
   have h1 := contDiff_apply hb hV
-  have h2 : ContDiff ℝ ∞ (fun Y => c' (V Y)) := contDiff_apply contDiff_const hV
-  have hG : ∀ m : Fin 3, ContDiff ℝ ∞ (fun Y : R3 => Y m • L (e3 m) (V Y)) := fun m =>
+  have h2 : ContDiff ℝ ∞ (fun Y ↦ c' (V Y)) := contDiff_apply contDiff_const hV
+  have hG : ∀ m : Fin 3, ContDiff ℝ ∞ (fun Y : R3 ↦ Y m • L (e3 m) (V Y)) := fun m ↦
     contDiff_coord_smul (contDiff_apply contDiff_const hV) m
   have h3 := contDiff_finset_sum Finset.univ hG
-  have e : (fun Y => a Y (V Y)) = (fun Y => taylorRem a X Y (V Y)) + (fun Y => c' (V Y)) +
-      ∑ m : Fin 3, fun Y : R3 => Y m • L (e3 m) (V Y) := by
+  have e : (fun Y ↦ a Y (V Y)) = (fun Y ↦ taylorRem a X Y (V Y)) + (fun Y ↦ c' (V Y)) +
+      ∑ m : Fin 3, fun Y : R3 ↦ Y m • L (e3 m) (V Y) := by
     funext Y
     simp only [Pi.add_apply, Finset.sum_apply, taylorRem, c', L]
     rw [fderiv_apply_sum a X (Y - X)]
@@ -368,13 +368,13 @@ theorem norm_lapIter_apply_sub_first_le (ha : ContDiff ℝ ∞ a) (hV : ContDiff
       FunLike.coe_smul, Pi.smul_apply, PiLp.sub_apply, sub_smul,
       Finset.sum_sub_distrib]
     abel
-  have hc : ∀ m : Fin 3, lapIter (k + 1) (fun Y : R3 => Y m • L (e3 m) (V Y)) X =
+  have hc : ∀ m : Fin 3, lapIter (k + 1) (fun Y : R3 ↦ Y m • L (e3 m) (V Y)) X =
       X m • L (e3 m) (lapIter (k + 1) V X) +
-        ((2 * (k + 1) : ℕ) : ℂ) • L (e3 m) (pd m (lapIter k V) X) := fun m => by
+        ((2 * (k + 1) : ℕ) : ℂ) • L (e3 m) (pd m (lapIter k V) X) := fun m ↦ by
     rw [lapIter_coord_smul k (contDiff_apply contDiff_const hV) m]
     simp only [lapIter_clm _ _ hV]
     rw [pd_clm _ ((contDiff_lapIter k hV).differentiable (by simp))]
-  have h12 : ContDiff ℝ ∞ ((fun Y => taylorRem a X Y (V Y)) + fun Y => c' (V Y)) := h1.add h2
+  have h12 : ContDiff ℝ ∞ ((fun Y ↦ taylorRem a X Y (V Y)) + fun Y ↦ c' (V Y)) := h1.add h2
   rw [e, lapIter_add _ h12 h3, lapIter_add _ h1 h2, lapIter_sum _ _ hG, lapIter_clm _ _ hV]
   simp only [Pi.add_apply, Finset.sum_apply, hc, Finset.sum_add_distrib, ← Finset.smul_sum]
   have hc' : c' (lapIter (k + 1) V X) + ∑ m : Fin 3, X m • L (e3 m) (lapIter (k + 1) V X) =
@@ -410,13 +410,13 @@ structure RadStr (f : R3 → St5) : Prop where
   f X (uIdx m)`. -/
   par : ∀ X : R3, ∀ m i : Fin 3, (X m : ℂ) * f X (uIdx i) = (X i : ℂ) * f X (uIdx m)
 
-/-- If `G` is differentiable at `X`, then `pd l G X c` equals `fderiv ℝ (fun Y => G Y c) X (e3
+/-- If `G` is differentiable at `X`, then `pd l G X c` equals `fderiv ℝ (fun Y ↦ G Y c) X (e3
 l)`. -/
 theorem pd_apply_eq_fderiv {G : R3 → St5} {X : R3} (hG : DifferentiableAt ℝ G X) (l : Fin 3)
-    (c : Fin 5) : pd l G X c = fderiv ℝ (fun Y => G Y c) X (e3 l) := by
+    (c : Fin 5) : pd l G X c = fderiv ℝ (fun Y ↦ G Y c) X (e3 l) := by
   have h := ((EuclideanSpace.proj c : St5 →L[ℂ] ℂ).restrictScalars ℝ).hasFDerivAt.comp X
     hG.hasFDerivAt
-  rw [show (fun Y => G Y c) = ((EuclideanSpace.proj c : St5 →L[ℂ] ℂ).restrictScalars ℝ) ∘ G
+  rw [show (fun Y ↦ G Y c) = ((EuclideanSpace.proj c : St5 →L[ℂ] ℂ).restrictScalars ℝ) ∘ G
     from rfl, h.fderiv]
   rfl
 
@@ -424,35 +424,35 @@ theorem pd_apply_eq_fderiv {G : R3 → St5} {X : R3} (hG : DifferentiableAt ℝ 
 theorem pd_apply_eq_of_apply_eq {G1 G2 : R3 → St5} (h1 : Differentiable ℝ G1)
     (h2 : Differentiable ℝ G2) {c1 c2 : Fin 5} (h : ∀ Y, G1 Y c1 = G2 Y c2) (l : Fin 3)
     (X : R3) : pd l G1 X c1 = pd l G2 X c2 := by
-  rw [pd_apply_eq_fderiv (h1 X), pd_apply_eq_fderiv (h2 X), show (fun Y => G1 Y c1) =
-    fun Y => G2 Y c2 from funext h]
+  rw [pd_apply_eq_fderiv (h1 X), pd_apply_eq_fderiv (h2 X), show (fun Y ↦ G1 Y c1) =
+    fun Y ↦ G2 Y c2 from funext h]
 
 /-- Assume `G1` is smooth, `G2` is smooth, and `∀ Y, G1 Y c1 = G2 Y c2`. Then `lap G1 X c1` equals
 `lap G2 X c2`. -/
 theorem lap_apply_eq_of_apply_eq {G1 G2 : R3 → St5} (h1 : ContDiff ℝ ∞ G1)
     (h2 : ContDiff ℝ ∞ G2) {c1 c2 : Fin 5} (h : ∀ Y, G1 Y c1 = G2 Y c2) (X : R3) :
     lap G1 X c1 = lap G2 X c2 := by
-  have hd : ∀ {G : R3 → St5}, ContDiff ℝ ∞ G → Differentiable ℝ G := fun h =>
+  have hd : ∀ {G : R3 → St5}, ContDiff ℝ ∞ G → Differentiable ℝ G := fun h ↦
     h.differentiable (by simp)
   rw [lap_eq, lap_eq]
   simp only [WithLp.ofLp_sum, Finset.sum_apply]
-  refine Finset.sum_congr rfl fun l _ => ?_
+  refine Finset.sum_congr rfl fun l _ ↦ ?_
   exact pd_apply_eq_of_apply_eq (hd (LinearStability.contDiff_pd h1 l)) (hd
       (LinearStability.contDiff_pd h2 l))
     (pd_apply_eq_of_apply_eq (hd h1) (hd h2) h l) l X
 
-/-- If `f` is smooth, then `pd n (pd l (fun Y => Y m • f Y)) X` equals `(if l = m then pd n f X
+/-- If `f` is smooth, then `pd n (pd l (fun Y ↦ Y m • f Y)) X` equals `(if l = m then pd n f X
 else 0) + ((if n = m then pd l f X else 0) + X m • pd n (pd l f) X)`. -/
 theorem pd_pd_coord_smul (hF : ContDiff ℝ ∞ f) (m l n : Fin 3) (X : R3) :
-    pd n (pd l (fun Y => Y m • f Y)) X =
+    pd n (pd l (fun Y ↦ Y m • f Y)) X =
       (if l = m then pd n f X else 0) + ((if n = m then pd l f X else 0) +
         X m • pd n (pd l f) X) := by
-  have hd : ∀ {G : R3 → St5}, ContDiff ℝ ∞ G → Differentiable ℝ G := fun h =>
+  have hd : ∀ {G : R3 → St5}, ContDiff ℝ ∞ G → Differentiable ℝ G := fun h ↦
     h.differentiable (by simp)
-  have h1 : pd l (fun Y => Y m • f Y) =
-      (fun Y => if l = m then f Y else 0) + fun Y => Y m • pd l f Y := by
+  have h1 : pd l (fun Y ↦ Y m • f Y) =
+      (fun Y ↦ if l = m then f Y else 0) + fun Y ↦ Y m • pd l f Y := by
     funext Y; rw [pd_coord_smul (hd hF)]; rfl
-  have hif : ContDiff ℝ ∞ (fun Y => if l = m then f Y else 0) := by
+  have hif : ContDiff ℝ ∞ (fun Y ↦ if l = m then f Y else 0) := by
     by_cases h : l = m <;> simp [h, hF, contDiff_const]
   rw [h1, pd_add hif (contDiff_coord_smul (LinearStability.contDiff_pd hF l) m)]
   simp only [Pi.add_apply]
@@ -469,12 +469,12 @@ theorem coord_smul_apply (X : R3) (m : Fin 3) (v : St5) (c : Fin 5) :
 
 /-- `Δ` preserves the radial structure. -/
 theorem RadStr.applyLap (hf : ContDiff ℝ ∞ f) (h : RadStr f) : RadStr (lap f) := by
-  have hd : ∀ {G : R3 → St5}, ContDiff ℝ ∞ G → Differentiable ℝ G := fun h =>
+  have hd : ∀ {G : R3 → St5}, ContDiff ℝ ∞ G → Differentiable ℝ G := fun h ↦
     h.differentiable (by simp)
-  refine ⟨fun c hc X m i => ?_, fun X i j => ?_, fun X m i => ?_⟩
+  refine ⟨fun c hc X m i ↦ ?_, fun X i j ↦ ?_, fun X m i ↦ ?_⟩
   · have e := lap_apply_eq_of_apply_eq (contDiff_coord_smul (LinearStability.contDiff_pd hf i) m)
       (contDiff_coord_smul (LinearStability.contDiff_pd hf m) i) (c1 := c) (c2 := c)
-      (fun Y => by rw [coord_smul_apply, coord_smul_apply]; exact h.scal c hc Y m i) X
+      (fun Y ↦ by rw [coord_smul_apply, coord_smul_apply]; exact h.scal c hc Y m i) X
     rw [lap_coord_smul (LinearStability.contDiff_pd hf i), lap_coord_smul
         (LinearStability.contDiff_pd hf m)] at e
     simp only [PiLp.add_apply, PiLp.smul_apply, Complex.real_smul, smul_eq_mul] at e
@@ -482,12 +482,12 @@ theorem RadStr.applyLap (hf : ContDiff ℝ ∞ f) (h : RadStr f) : RadStr (lap f
     linear_combination e
   · have e := lap_apply_eq_of_apply_eq (LinearStability.contDiff_pd hf j)
       (LinearStability.contDiff_pd hf i)
-      (c1 := uIdx i) (c2 := uIdx j) (fun Y => h.curl Y i j) X
+      (c1 := uIdx i) (c2 := uIdx j) (fun Y ↦ h.curl Y i j) X
     rw [pd_lap hf, pd_lap hf]
     exact e
   · have e := lap_apply_eq_of_apply_eq (contDiff_coord_smul hf m) (contDiff_coord_smul hf i)
       (c1 := uIdx i) (c2 := uIdx m)
-      (fun Y => by rw [coord_smul_apply, coord_smul_apply]; exact h.par Y m i) X
+      (fun Y ↦ by rw [coord_smul_apply, coord_smul_apply]; exact h.par Y m i) X
     rw [lap_coord_smul hf, lap_coord_smul hf] at e
     simp only [PiLp.add_apply, PiLp.smul_apply, Complex.real_smul, smul_eq_mul] at e
     rw [h.curl X i m] at e
@@ -505,7 +505,7 @@ theorem RadStr.applyLapIter (k : ℕ) (hf : ContDiff ℝ ∞ f) (h : RadStr f) :
 /-- If `⟪X, v⟫_ℝ = 0`, then the norm of `X + (-t) • v` equals the norm of `X + t • v`. -/
 theorem norm_add_neg_smul_eq {X v : R3} (hv : ⟪X, v⟫_ℝ = 0) (t : ℝ) :
     ‖X + (-t) • v‖ = ‖X + t • v‖ := by
-  have h : ∀ s : ℝ, ‖X + s • v‖ ^ 2 = ‖X‖ ^ 2 + s ^ 2 * ‖v‖ ^ 2 := fun s => by
+  have h : ∀ s : ℝ, ‖X + s • v‖ ^ 2 = ‖X‖ ^ 2 + s ^ 2 * ‖v‖ ^ 2 := fun s ↦ by
     rw [norm_add_sq_real, inner_smul_right, hv, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs]
     ring
   exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 (by rw [h, h]; ring)
@@ -515,17 +515,17 @@ theorem norm_add_neg_smul_eq {X v : R3} (hv : ⟪X, v⟫_ℝ = 0) (t : ℝ) :
 theorem fderiv_radial_orth {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {g : R3 → F}
     {G : ℝ → F} (hg : ∀ Y, g Y = G ‖Y‖) {X v : R3} (hd : DifferentiableAt ℝ g X)
     (hv : ⟪X, v⟫_ℝ = 0) : fderiv ℝ g X v = 0 := by
-  set φ : ℝ → F := fun t => g (X + t • v)
-  have hl : HasDerivAt (fun t : ℝ => X + t • v) v 0 := by
+  set φ : ℝ → F := fun t ↦ g (X + t • v)
+  have hl : HasDerivAt (fun t : ℝ ↦ X + t • v) v 0 := by
     simpa using ((hasDerivAt_id (0 : ℝ)).smul_const v).const_add X
   have h1 : HasDerivAt φ (fderiv ℝ g X v) 0 := by
     have hd' : HasFDerivAt g (fderiv ℝ g X) (X + (0 : ℝ) • v) := by
       rw [zero_smul, add_zero]; exact hd.hasFDerivAt
     exact hd'.comp_hasDerivAt (0 : ℝ) hl
-  have hev : (fun t => φ (-t)) = φ := funext fun t => by
+  have hev : (fun t ↦ φ (-t)) = φ := funext fun t ↦ by
     simp only [φ, hg, norm_add_neg_smul_eq hv t]
-  have h2 : HasDerivAt (fun t => φ (-t)) ((-1 : ℝ) • fderiv ℝ g X v) 0 := by
-    have hn : HasDerivAt (fun t : ℝ => -t) (-1) 0 := hasDerivAt_neg 0
+  have h2 : HasDerivAt (fun t ↦ φ (-t)) ((-1 : ℝ) • fderiv ℝ g X v) 0 := by
+    have hn : HasDerivAt (fun t : ℝ ↦ -t) (-1) 0 := hasDerivAt_neg 0
     have h1' : HasDerivAt φ (fderiv ℝ g X v) (-0) := by simpa using h1
     exact h1'.scomp 0 hn
   rw [hev] at h2
@@ -558,20 +558,20 @@ theorem radStr_of_isRadialField {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (hr :
   have par : ∀ X : R3, ∀ m i : Fin 3, (X m : ℂ) * W X (uIdx i) = (X i : ℂ) * W X (uIdx m) := by
     intro X m i
     rw [(hr X).1 i, (hr X).1 m]; push_cast; ring
-  refine ⟨fun c hc X m i => ?_, fun X i j => ?_, par⟩
+  refine ⟨fun c hc X m i ↦ ?_, fun X i j ↦ ?_, par⟩
   · obtain ⟨G, hG⟩ : ∃ G : ℝ → ℂ, ∀ Y : R3, W Y c = G ‖Y‖ := by
       have : c = 3 ∨ c = 4 := by
         rcases c with ⟨c, hc'⟩; simp only [Fin.ext_iff]; simp at hc; omega
       rcases this with rfl | rfl
-      · exact ⟨p, fun Y => (hr Y).2.1⟩
-      · exact ⟨b, fun Y => (hr Y).2.2⟩
+      · exact ⟨p, fun Y ↦ (hr Y).2.1⟩
+      · exact ⟨b, fun Y ↦ (hr Y).2.2⟩
     have h := fderiv_radial_angular hG (X := X)
       ((((EuclideanSpace.proj c : St5 →L[ℂ] ℂ).restrictScalars ℝ).differentiable.comp hd) X) m i
     rw [pd_apply_eq_fderiv (hd X), pd_apply_eq_fderiv (hd X)]
     simpa only [Complex.real_smul] using h
   · -- the radial scalar `σ = X·U = u(ξ)ξ`
-    set σ : R3 → ℂ := fun Y => ∑ m : Fin 3, (Y m • W Y) (uIdx m)
-    have hσ : ∀ Y, σ Y = (fun ξ : ℝ => u ξ * (ξ : ℂ)) ‖Y‖ := by
+    set σ : R3 → ℂ := fun Y ↦ ∑ m : Fin 3, (Y m • W Y) (uIdx m)
+    have hσ : ∀ Y, σ Y = (fun ξ : ℝ ↦ u ξ * (ξ : ℂ)) ‖Y‖ := by
       intro Y
       simp only [σ, coord_smul_apply, (hr Y).1, Fin.sum_univ_three]
       have hn := norm_sq_eq_sum Y
@@ -588,18 +588,18 @@ theorem radStr_of_isRadialField {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (hr :
           field_simp
           linarith
         linear_combination u ‖Y‖ * this
-    have hφ : ∀ m : Fin 3, Differentiable ℝ (fun Y => (Y m • W Y) (uIdx m)) := fun m =>
+    have hφ : ∀ m : Fin 3, Differentiable ℝ (fun Y ↦ (Y m • W Y) (uIdx m)) := fun m ↦
       ((EuclideanSpace.proj (uIdx m) : St5 →L[ℂ] ℂ).restrictScalars ℝ).differentiable.comp
         ((contDiff_coord_smul hW m).differentiable (by simp))
     have key : ∀ X : R3, X ≠ 0 → ∀ i j : Fin 3, pd j W X (uIdx i) = pd i W X (uIdx j) := by
       intro X hX i j
       have hσd : DifferentiableAt ℝ σ X := by
-        simpa [σ] using (Differentiable.fun_sum (u := Finset.univ) fun m _ => hφ m) X
-      have hS := fderiv_radial_angular (G := fun ξ : ℝ => u ξ * (ξ : ℂ)) hσ hσd i j
-      have hDφ : ∀ m l : Fin 3, fderiv ℝ (fun Y => (Y m • W Y) (uIdx m)) X (e3 l) =
+        simpa [σ] using (Differentiable.fun_sum (u := Finset.univ) fun m _ ↦ hφ m) X
+      have hS := fderiv_radial_angular (G := fun ξ : ℝ ↦ u ξ * (ξ : ℂ)) hσ hσd i j
+      have hDφ : ∀ m l : Fin 3, fderiv ℝ (fun Y ↦ (Y m • W Y) (uIdx m)) X (e3 l) =
           (if l = m then W X (uIdx m) else 0) + (X m : ℂ) * pd l W X (uIdx m) := by
         intro m l
-        have := pd_apply_eq_fderiv (G := fun Y => Y m • W Y)
+        have := pd_apply_eq_fderiv (G := fun Y ↦ Y m • W Y)
           ((contDiff_coord_smul hW m).differentiable (by simp) X) l (uIdx m)
         rw [← this, pd_coord_smul hd]
         by_cases h : l = m <;> simp [h]
@@ -607,9 +607,9 @@ theorem radStr_of_isRadialField {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (hr :
       have hDσ : ∀ l, fderiv ℝ σ X (e3 l) =
           W X (uIdx l) + ∑ m : Fin 3, (X m : ℂ) * pd l W X (uIdx m) := by
         intro l
-        rw [fderiv_fun_sum fun m _ => hφ m X]
+        rw [fderiv_fun_sum fun m _ ↦ hφ m X]
         simp only [FunLike.coe_sum, Finset.sum_apply]
-        rw [Finset.sum_congr rfl fun m _ => hDφ m l, Finset.sum_add_distrib]
+        rw [Finset.sum_congr rfl fun m _ ↦ hDφ m l, Finset.sum_add_distrib]
         simp [Finset.sum_ite_eq]
       -- the derivative of `X_m Fᵢ = Xᵢ F_m`
       have hA : ∀ l m i : Fin 3, (if l = m then W X (uIdx i) else 0) +
@@ -618,14 +618,14 @@ theorem radStr_of_isRadialField {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (hr :
         intro l m i
         have e := pd_apply_eq_of_apply_eq ((contDiff_coord_smul hW m).differentiable (by simp))
           ((contDiff_coord_smul hW i).differentiable (by simp)) (c1 := uIdx i) (c2 := uIdx m)
-          (fun Y => by rw [coord_smul_apply, coord_smul_apply]; exact par Y m i) l X
+          (fun Y ↦ by rw [coord_smul_apply, coord_smul_apply]; exact par Y m i) l X
         rw [pd_coord_smul hd, pd_coord_smul hd] at e
         by_cases h1 : l = m <;> by_cases h2 : l = i <;> simp_all
       set N : ℂ := ∑ m : Fin 3, (X m : ℂ) ^ 2
       have hB : ∀ j i : Fin 3, j ≠ i → (X j : ℂ) * W X (uIdx i) + N * pd j W X (uIdx i) =
           (X i : ℂ) * ∑ m : Fin 3, (X m : ℂ) * pd j W X (uIdx m) := by
         intro j i hji
-        have e := Finset.sum_congr (s₁ := Finset.univ) rfl fun m (_ : m ∈ Finset.univ) =>
+        have e := Finset.sum_congr (s₁ := Finset.univ) rfl fun m (_ : m ∈ Finset.univ) ↦
           congrArg ((X m : ℂ) * ·) (hA j m i)
         simp only [mul_add, Finset.sum_add_distrib, mul_ite, mul_zero, Finset.sum_ite_eq,
           Finset.mem_univ, if_true, hji, if_false, Finset.sum_const_zero] at e
@@ -644,13 +644,13 @@ theorem radStr_of_isRadialField {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (hr :
       simp only [Complex.real_smul] at hS
       refine mul_left_cancel₀ hN ?_
       linear_combination e1 - e2 + hS
-    have hc : Continuous fun Y => pd j W Y (uIdx i) - pd i W Y (uIdx j) := by
-      have hc' : ∀ l (c : Fin 5), Continuous fun Y => pd l W Y c := fun l c =>
+    have hc : Continuous fun Y ↦ pd j W Y (uIdx i) - pd i W Y (uIdx j) := by
+      have hc' : ∀ l (c : Fin 5), Continuous fun Y ↦ pd l W Y c := fun l c ↦
         (EuclideanSpace.proj c : St5 →L[ℂ] ℂ).continuous.comp (LinearStability.contDiff_pd hW
             l).continuous
       exact (hc' j _).sub (hc' i _)
     have h := hc.ext_on (dense_compl_singleton (0 : R3)) continuous_const
-      fun Y hY => sub_eq_zero.2 (key Y hY i j)
+      fun Y hY ↦ sub_eq_zero.2 (key Y hY i j)
     exact sub_eq_zero.1 (congrFun h X)
 
 /-! #### Consequences of the radial structure at a point -/
@@ -664,7 +664,7 @@ theorem lap_apply_eq (F : R3 → St5) (X : R3) (c : Fin 5) :
 theorem RadStr.scal_second (hf : ContDiff ℝ ∞ f) (h : RadStr f) {c : Fin 5} (hc : 3 ≤ (c : ℕ))
     (X : R3) (i : Fin 3) :
     ∑ a : Fin 3, (X a : ℂ) * pd a (pd i f) X c = (X i : ℂ) * lap f X c - 2 * pd i f X c := by
-  have hd : ∀ {G : R3 → St5}, ContDiff ℝ ∞ G → Differentiable ℝ G := fun h =>
+  have hd : ∀ {G : R3 → St5}, ContDiff ℝ ∞ G → Differentiable ℝ G := fun h ↦
     h.differentiable (by simp)
   have e : ∀ a : Fin 3, pd i f X c + (X a : ℂ) * pd a (pd i f) X c =
       (if a = i then pd a f X c else 0) + (X i : ℂ) * pd a (pd a f) X c := by
@@ -672,13 +672,13 @@ theorem RadStr.scal_second (hf : ContDiff ℝ ∞ f) (h : RadStr f) {c : Fin 5} 
     have e := pd_apply_eq_of_apply_eq (hd (contDiff_coord_smul (LinearStability.contDiff_pd hf i)
         a))
       (hd (contDiff_coord_smul (LinearStability.contDiff_pd hf a) i)) (c1 := c) (c2 := c)
-      (fun Y => by rw [coord_smul_apply, coord_smul_apply]; exact h.scal c hc Y a i) a X
+      (fun Y ↦ by rw [coord_smul_apply, coord_smul_apply]; exact h.scal c hc Y a i) a X
     rw [pd_coord_smul (hd (LinearStability.contDiff_pd hf i)), pd_coord_smul (hd
         (LinearStability.contDiff_pd hf a))] at e
     simp only [PiLp.add_apply, PiLp.smul_apply, Complex.real_smul, if_true,
-      apply_ite (fun v : St5 => v c), PiLp.zero_apply] at e
+      apply_ite (fun v : St5 ↦ v c), PiLp.zero_apply] at e
     exact e
-  have e2 := Finset.sum_congr (s₁ := Finset.univ) rfl fun a (_ : a ∈ Finset.univ) => e a
+  have e2 := Finset.sum_congr (s₁ := Finset.univ) rfl fun a (_ : a ∈ Finset.univ) ↦ e a
   simp only [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, if_true,
     ← Finset.mul_sum, Finset.sum_const, Finset.card_univ, Fintype.card_fin] at e2
   rw [lap_apply_eq]
@@ -688,19 +688,19 @@ theorem RadStr.scal_second (hf : ContDiff ℝ ∞ f) (h : RadStr f) {c : Fin 5} 
 theorem RadStr.par_first (hf : ContDiff ℝ ∞ f) (h : RadStr f) (X : R3) (i : Fin 3) :
     2 * f X (uIdx i) = (X i : ℂ) * ∑ b : Fin 3, pd b f X (uIdx b) -
       ∑ b : Fin 3, (X b : ℂ) * pd b f X (uIdx i) := by
-  have hd : ∀ {G : R3 → St5}, ContDiff ℝ ∞ G → Differentiable ℝ G := fun h =>
+  have hd : ∀ {G : R3 → St5}, ContDiff ℝ ∞ G → Differentiable ℝ G := fun h ↦
     h.differentiable (by simp)
   have e : ∀ b : Fin 3, f X (uIdx i) + (X b : ℂ) * pd b f X (uIdx i) =
       (if b = i then f X (uIdx b) else 0) + (X i : ℂ) * pd b f X (uIdx b) := by
     intro b
     have e := pd_apply_eq_of_apply_eq (hd (contDiff_coord_smul hf b))
       (hd (contDiff_coord_smul hf i)) (c1 := uIdx i) (c2 := uIdx b)
-      (fun Y => by rw [coord_smul_apply, coord_smul_apply]; exact h.par Y b i) b X
+      (fun Y ↦ by rw [coord_smul_apply, coord_smul_apply]; exact h.par Y b i) b X
     rw [pd_coord_smul (hd hf), pd_coord_smul (hd hf)] at e
     simp only [PiLp.add_apply, PiLp.smul_apply, Complex.real_smul, if_true,
-      apply_ite (fun v : St5 => v (uIdx _)), PiLp.zero_apply] at e
+      apply_ite (fun v : St5 ↦ v (uIdx _)), PiLp.zero_apply] at e
     exact e
-  have e2 := Finset.sum_congr (s₁ := Finset.univ) rfl fun b (_ : b ∈ Finset.univ) => e b
+  have e2 := Finset.sum_congr (s₁ := Finset.univ) rfl fun b (_ : b ∈ Finset.univ) ↦ e b
   simp only [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, if_true,
     ← Finset.mul_sum, Finset.sum_const, Finset.card_univ, Fintype.card_fin] at e2
   simp only [nsmul_eq_mul] at e2
@@ -709,14 +709,14 @@ theorem RadStr.par_first (hf : ContDiff ℝ ∞ f) (h : RadStr f) (X : R3) (i : 
 /-- `Σ_j ∂_m∂_j F_j = ΔF_m` (curl free). -/
 theorem RadStr.div_grad (hf : ContDiff ℝ ∞ f) (h : RadStr f) (X : R3) (m : Fin 3) :
     ∑ j : Fin 3, pd m (pd j f) X (uIdx j) = lap f X (uIdx m) := by
-  have hd : ∀ {G : R3 → St5}, ContDiff ℝ ∞ G → Differentiable ℝ G := fun h =>
+  have hd : ∀ {G : R3 → St5}, ContDiff ℝ ∞ G → Differentiable ℝ G := fun h ↦
     h.differentiable (by simp)
   rw [lap_apply_eq]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [pd_pd_comm (contDiff_infty.1 hf 2) m j]
   exact (pd_apply_eq_of_apply_eq (hd (LinearStability.contDiff_pd hf j)) (hd
       (LinearStability.contDiff_pd hf m))
-    (c1 := uIdx m) (c2 := uIdx j) (fun Y => h.curl Y m j) j X).symm
+    (c1 := uIdx m) (c2 := uIdx j) (fun Y ↦ h.curl Y m j) j X).symm
 
 /-- Velocity components: `Σ_{a,b} X_aX_b ∂_a∂_bFᵢ = |X|²ΔFᵢ + 2Fᵢ − 2Σ_b X_b∂_bFᵢ`. -/
 theorem RadStr.vel_second (hf : ContDiff ℝ ∞ f) (h : RadStr f) (hl : RadStr (lap f)) (X : R3)
@@ -724,29 +724,29 @@ theorem RadStr.vel_second (hf : ContDiff ℝ ∞ f) (h : RadStr f) (hl : RadStr 
     ∑ a : Fin 3, ∑ b : Fin 3, (X a : ℂ) * X b * pd a (pd b f) X (uIdx i) =
       (∑ a : Fin 3, (X a : ℂ) ^ 2) * lap f X (uIdx i) + 2 * f X (uIdx i) -
         2 * ∑ b : Fin 3, (X b : ℂ) * pd b f X (uIdx i) := by
-  have hd : ∀ {G : R3 → St5}, ContDiff ℝ ∞ G → Differentiable ℝ G := fun h =>
+  have hd : ∀ {G : R3 → St5}, ContDiff ℝ ∞ G → Differentiable ℝ G := fun h ↦
     h.differentiable (by simp)
   -- the second derivative of `X_b Fᵢ = Xᵢ F_b`
   have hC : ∀ a b : Fin 3, pd a f X (uIdx i) + ((if a = b then pd b f X (uIdx i) else 0) +
       (X b : ℂ) * pd a (pd b f) X (uIdx i)) = (if b = i then pd a f X (uIdx b) else 0) +
         ((if a = i then pd b f X (uIdx b) else 0) + (X i : ℂ) * pd a (pd b f) X (uIdx b)) := by
     intro a b
-    have e1 : ∀ Y l, pd l (fun Y => Y b • f Y) Y (uIdx i) = pd l (fun Y => Y i • f Y) Y (uIdx b) :=
-      fun Y l => pd_apply_eq_of_apply_eq (hd (contDiff_coord_smul hf b))
+    have e1 : ∀ Y l, pd l (fun Y ↦ Y b • f Y) Y (uIdx i) = pd l (fun Y ↦ Y i • f Y) Y (uIdx b) :=
+      fun Y l ↦ pd_apply_eq_of_apply_eq (hd (contDiff_coord_smul hf b))
         (hd (contDiff_coord_smul hf i)) (c1 := uIdx i) (c2 := uIdx b)
-        (fun Y => by rw [coord_smul_apply, coord_smul_apply]; exact h.par Y b i) l Y
+        (fun Y ↦ by rw [coord_smul_apply, coord_smul_apply]; exact h.par Y b i) l Y
     have e := pd_apply_eq_of_apply_eq (hd (LinearStability.contDiff_pd (contDiff_coord_smul hf b)
         b))
-      (hd (LinearStability.contDiff_pd (contDiff_coord_smul hf i) b)) (fun Y => e1 Y b) a X
+      (hd (LinearStability.contDiff_pd (contDiff_coord_smul hf i) b)) (fun Y ↦ e1 Y b) a X
     rw [pd_pd_coord_smul hf, pd_pd_coord_smul hf] at e
     simp only [PiLp.add_apply, PiLp.smul_apply, Complex.real_smul, if_true,
-      apply_ite (fun v : St5 => v (uIdx _)), PiLp.zero_apply] at e
+      apply_ite (fun v : St5 ↦ v (uIdx _)), PiLp.zero_apply] at e
     exact e
   have hE : ∀ a : Fin 3, 4 * pd a f X (uIdx i) + ∑ b : Fin 3, (X b : ℂ) * pd a (pd b f) X (uIdx i)
       = pd a f X (uIdx i) + (if a = i then ∑ b : Fin 3, pd b f X (uIdx b) else 0) +
         (X i : ℂ) * lap f X (uIdx a) := by
     intro a
-    have e2 := Finset.sum_congr (s₁ := Finset.univ) rfl fun b (_ : b ∈ Finset.univ) => hC a b
+    have e2 := Finset.sum_congr (s₁ := Finset.univ) rfl fun b (_ : b ∈ Finset.univ) ↦ hC a b
     simp only [Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ,
       if_true, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul] at e2
@@ -754,13 +754,13 @@ theorem RadStr.vel_second (hf : ContDiff ℝ ∞ f) (h : RadStr f) (hl : RadStr 
     by_cases hai : a = i
     · subst hai; simp only [if_true] at e2 ⊢; linear_combination e2
     · simp only [hai, if_false, Finset.sum_const_zero] at e2 ⊢; linear_combination e2
-  have hE2 := Finset.sum_congr (s₁ := Finset.univ) rfl fun a (_ : a ∈ Finset.univ) =>
+  have hE2 := Finset.sum_congr (s₁ := Finset.univ) rfl fun a (_ : a ∈ Finset.univ) ↦
     congrArg ((X a : ℂ) * ·) (hE a)
   simp only [mul_add, Finset.sum_add_distrib, mul_ite, mul_zero, Finset.sum_ite_eq',
     Finset.mem_univ, if_true] at hE2
   have hP := h.par_first hf X i
   have hL : ∀ a : Fin 3, (X i : ℂ) * lap f X (uIdx a) = (X a : ℂ) * lap f X (uIdx i) :=
-    fun a => (hl.par X i a).trans rfl
+    fun a ↦ (hl.par X i a).trans rfl
   simp only [Fin.sum_univ_three] at hE2 hP hL ⊢
   linear_combination hE2 - hP + (X 0 : ℂ) * hL 0 + (X 1 : ℂ) * hL 1 + (X 2 : ℂ) * hL 2
 
@@ -792,31 +792,31 @@ theorem norm_lapIter_opE_sub_le (hA : ∀ j, ContDiff ℝ ∞ (Acoef bg s j))
       ((2 * (k + 1) : ℕ) : ℝ) * ‖∑ j : Fin 3, ∑ m : Fin 3,
         fderiv ℝ (Acoef bg s j) X (e3 m) (pd m (pd j (lapIter k W)) X) -
           M (lap (lapIter k W) X)‖ := by
-  have hpd : ∀ j, ContDiff ℝ ∞ (pd j W) := fun j => LinearStability.contDiff_pd hW j
-  have hAj : ∀ j : Fin 3, ContDiff ℝ ∞ (fun Y => Acoef bg s j Y (pd j W Y)) := fun j =>
+  have hpd : ∀ j, ContDiff ℝ ∞ (pd j W) := fun j ↦ LinearStability.contDiff_pd hW j
+  have hAj : ∀ j : Fin 3, ContDiff ℝ ∞ (fun Y ↦ Acoef bg s j Y (pd j W Y)) := fun j ↦
     contDiff_apply (hA j) (hpd j)
-  have hZW : ContDiff ℝ ∞ (fun Y => Zcoef bg s Y (W Y)) := contDiff_apply hZ hW
+  have hZW : ContDiff ℝ ∞ (fun Y ↦ Zcoef bg s Y (W Y)) := contDiff_apply hZ hW
   have hsum := contDiff_finset_sum Finset.univ hAj
-  have hneg : ContDiff ℝ ∞ (-∑ j : Fin 3, fun Y => Acoef bg s j Y (pd j W Y)) := hsum.neg
-  have e : opE bg s W = (-∑ j : Fin 3, fun Y => Acoef bg s j Y (pd j W Y)) +
-      fun Y => Zcoef bg s Y (W Y) := by
+  have hneg : ContDiff ℝ ∞ (-∑ j : Fin 3, fun Y ↦ Acoef bg s j Y (pd j W Y)) := hsum.neg
+  have e : opE bg s W = (-∑ j : Fin 3, fun Y ↦ Acoef bg s j Y (pd j W Y)) +
+      fun Y ↦ Zcoef bg s Y (W Y) := by
     funext Y; simp [opE]
   have hL : lapIter (k + 1) (opE bg s W) X =
-      -(∑ j : Fin 3, lapIter (k + 1) (fun Y => Acoef bg s j Y (pd j W Y)) X) +
-        lapIter (k + 1) (fun Y => Zcoef bg s Y (W Y)) X := by
+      -(∑ j : Fin 3, lapIter (k + 1) (fun Y ↦ Acoef bg s j Y (pd j W Y)) X) +
+        lapIter (k + 1) (fun Y ↦ Zcoef bg s Y (W Y)) X := by
     rw [e, lapIter_add _ hneg hZW, lapIter_neg _ hsum, lapIter_sum _ _ hAj]
     simp
   have hR : opE bg s (lapIter (k + 1) W) X =
       -(∑ j : Fin 3, Acoef bg s j X (lapIter (k + 1) (pd j W) X)) +
         Zcoef bg s X (lapIter (k + 1) W X) := by
     simp only [opE, pd_lapIter _ hW]
-  have hk : ∀ j : Fin 3, lapIter k (pd j W) = pd j (lapIter k W) := fun j =>
+  have hk : ∀ j : Fin 3, lapIter k (pd j W) = pd j (lapIter k W) := fun j ↦
     (pd_lapIter k hW j).symm
   set c : ℂ := ((2 * (k + 1) : ℕ) : ℂ)
-  set T : Fin 3 → St5 := fun j => lapIter (k + 1) (fun Y => Acoef bg s j Y (pd j W Y)) X -
+  set T : Fin 3 → St5 := fun j ↦ lapIter (k + 1) (fun Y ↦ Acoef bg s j Y (pd j W Y)) X -
     Acoef bg s j X (lapIter (k + 1) (pd j W) X) - c • ∑ m : Fin 3,
       fderiv ℝ (Acoef bg s j) X (e3 m) (pd m (lapIter k (pd j W)) X)
-  set TZ : St5 := lapIter (k + 1) (fun Y => Zcoef bg s Y (W Y)) X -
+  set TZ : St5 := lapIter (k + 1) (fun Y ↦ Zcoef bg s Y (W Y)) X -
     Zcoef bg s X (lapIter (k + 1) W X)
   set Q : St5 := ∑ j : Fin 3, ∑ m : Fin 3,
     fderiv ℝ (Acoef bg s j) X (e3 m) (pd m (pd j (lapIter k W)) X) - M (lap (lapIter k W) X)
@@ -830,7 +830,7 @@ theorem norm_lapIter_opE_sub_le (hA : ∀ j, ContDiff ℝ ∞ (Acoef bg s j))
   have hc : ‖c‖ = ((2 * (k + 1) : ℕ) : ℝ) := by
     simp only [c, Complex.norm_natCast]
   refine (norm_sub_le _ _).trans (add_le_add ((norm_add_le _ _).trans (add_le_add
-    ((norm_neg _).le.trans ((norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_))) ?_))
+    ((norm_neg _).le.trans ((norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_))) ?_))
     (by rw [norm_smul, hc]))
   · exact norm_lapIter_apply_sub_first_le (hA j) (hpd j) k X
   · exact norm_lapIter_apply_sub_le hZ hW (k + 1) X

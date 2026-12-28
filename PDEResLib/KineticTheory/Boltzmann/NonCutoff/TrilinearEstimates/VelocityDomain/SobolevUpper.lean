@@ -24,7 +24,7 @@ local notation "H" "[" s "," ℓ "]" => WeightedBesselPotentialSpace V ℂ s ℓ
 local notation "HR" "[" s "," ℓ "]" => WeightedBesselPotentialSpace.realSubmodule V s ℓ
 
 private theorem AMUXY.JFA.weighted_schwartz_norm_shift (s ℓ w : ℝ) (g : 𝓢(V, ℝ)) :
-    let G := SchwartzMap.smulLeftCLM ℝ (fun v : V => bracket v ^ w) g
+    let G := SchwartzMap.smulLeftCLM ℝ (fun v : V ↦ bracket v ^ w) g
     ‖(WeightedBesselPotentialSpace.ofSchwartz (G.postcompCLM Complex.ofRealCLM) : H[s, ℓ])‖ₑ =
       ‖(WeightedBesselPotentialSpace.ofSchwartz (g.postcompCLM Complex.ofRealCLM) : H[s, ℓ + w])‖ₑ
     := by
@@ -42,7 +42,7 @@ private theorem AMUXY.JFA.weighted_schwartz_norm_shift (s ℓ w : ℝ) (g : 𝓢
   rw [WeightedBesselPotentialSpace.toBessel_ofSchwartz,
     WeightedBesselPotentialSpace.toBessel_ofSchwartz]
   congr 2
-  have hw : (fun v : V => bracket v ^ w).HasTemperateGrowth := by
+  have hw : (fun v : V ↦ bracket v ^ w).HasTemperateGrowth := by
     simp_rw [bracket_rpow_eq]
     fun_prop
   ext v
@@ -65,12 +65,12 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_schwartz_energy_le_weightedSobolev
   have hk (r : ℝ) : J.kin r = 1 := by simp [J, CollisionKernel.regularizedPower]
   obtain ⟨B, hB, hMax⟩ := hK.regularized_zero.exists_maxwellSchwartz_energy_le hk
   obtain ⟨D, hD, hTransfer⟩ := hK.exists_bracket_weight_energy_comparison hK.regularized_zero rfl
-  refine ⟨D * B, ENNReal.mul_ne_top hD hB, fun g => ?_⟩
-  let G := SchwartzMap.smulLeftCLM ℝ (fun v : V => bracket v ^ (γ / 2)) g
-  have hw : (fun v : V => bracket v ^ (γ / 2)).HasTemperateGrowth := by
+  refine ⟨D * B, ENNReal.mul_ne_top hD hB, fun g ↦ ?_⟩
+  let G := SchwartzMap.smulLeftCLM ℝ (fun v : V ↦ bracket v ^ (γ / 2)) g
+  have hw : (fun v : V ↦ bracket v ^ (γ / 2)).HasTemperateGrowth := by
     simp_rw [bracket_rpow_eq]
     fun_prop
-  have hG : (G : V → ℝ) = fun v => bracket v ^ (γ / 2) * g v :=
+  have hG : (G : V → ℝ) = fun v ↦ bracket v ^ (γ / 2) * g v :=
     funext (SchwartzMap.smulLeftCLM_apply_apply hw g)
   have h₁ := (hTransfer g.continuous.measurable).2
   simp only [sub_zero, ← hG] at h₁

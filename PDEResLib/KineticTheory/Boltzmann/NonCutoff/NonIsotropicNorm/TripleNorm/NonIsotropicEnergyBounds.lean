@@ -44,7 +44,7 @@ theorem exists_stdMaxwellian_rpow_sub_sq_le_min {a : ℝ} (ha : 0 < a) :
       (Real.exp_le_one_iff.mpr (by linarith [sq_nonneg ‖v‖]))
   let D := max ((L : ℝ) ^ 2) ((2 * M) ^ 2)
   have hD : 0 ≤ D := (sq_nonneg (L : ℝ)).trans (le_max_left _ _)
-  refine ⟨2 * D, by positivity, fun v w => ?_⟩
+  refine ⟨2 * D, by positivity, fun v w ↦ ?_⟩
   have hl := hL.dist_le_mul w v
   change dist (q w) (q v) ≤ (L : ℝ) * dist w v at hl
   rw [dist_eq_norm, Real.norm_eq_abs, dist_eq_norm] at hl
@@ -97,7 +97,7 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_min_mul_gaussian_le
     (by simpa only [finrank_euclideanSpace_fin] using hγ) hρ
   let D : ℝ≥0∞ := C * ENNReal.ofReal (NonCutoff.angularMomentConst d s)
   have hD : D ≠ ⊤ := ENNReal.mul_ne_top ENNReal.coe_ne_top ENNReal.ofReal_ne_top
-  refine ⟨D * A, ENNReal.mul_ne_top hD hA, fun vs => ?_⟩
+  refine ⟨D * A, ENNReal.mul_ne_top hD hA, fun vs ↦ ?_⟩
   let p (z : Vel d) := Real.exp (-(ρ * ‖z + vs‖ ^ 2))
   have hpoint (z : Vel d) :
       (∫⁻ σ : sphere (0 : Vel d) 1,
@@ -133,7 +133,7 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_min_mul_gaussian_le
         unfold D
         rw [ENNReal.ofReal_mul (NonCutoff.angularMomentConst_nonneg (d := d) hs),
           mul_assoc, mul_assoc, he, ← mul_assoc]
-  have hp : Measurable fun z : Vel d => ENNReal.ofReal (‖z‖ ^ (γ + 2 * s) * p z) := by
+  have hp : Measurable fun z : Vel d ↦ ENNReal.ofReal (‖z‖ ^ (γ + 2 * s) * p z) := by
     unfold p
     fun_prop
   refine (lintegral_mono hpoint).trans ?_
@@ -165,17 +165,17 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_min_mul_postGaussian_le
   let L : ℝ≥0∞ := ENNReal.ofReal ((2 : ℝ) ^ |β|)
   have hD : D ≠ ⊤ := by dsimp only [D]; finiteness
   have hL : L ≠ ⊤ := ENNReal.ofReal_ne_top
-  refine ⟨L * D * A, ENNReal.mul_ne_top (ENNReal.mul_ne_top hL hD) hA, fun vs => ?_⟩
+  refine ⟨L * D * A, ENNReal.mul_ne_top (ENNReal.mul_ne_top hL hD) hA, fun vs ↦ ?_⟩
   let G (v : Vel d) := ENNReal.ofReal (Real.exp (-(ρ * ‖v‖ ^ 2)))
   let F (v : Vel d) := ‖v - vs‖ₑ ^ β * G v
   have hG : Continuous G := ENNReal.continuous_ofReal.comp (by fun_prop)
   have hF : Continuous F := by
-    have hpow : Continuous fun v : Vel d => ‖v - vs‖ₑ ^ β :=
+    have hpow : Continuous fun v : Vel d ↦ ‖v - vs‖ₑ ^ β :=
       ENNReal.continuous_rpow_const.comp
         (continuous_enorm.comp (continuous_id.sub continuous_const))
     exact hpow.ennreal_mul hG
-      (fun _ => Or.inr ENNReal.ofReal_ne_top)
-      (fun _ => Or.inl (ENNReal.ofReal_ne_zero_iff.mpr (Real.exp_pos _)))
+      (fun _ ↦ Or.inr ENNReal.ofReal_ne_top)
+      (fun _ ↦ Or.inl (ENNReal.ofReal_ne_zero_iff.mpr (Real.exp_pos _)))
   have hvel := h.lintegral_lintegral_relative_min_comp_postVel_le hfwd hd hs₀ hs vs
     (r := 1) one_pos hF (κ := 1) (by simp)
   simp only [AffineMap.lineMap_apply_one, one_pow, Real.one_rpow, mul_one] at hvel
@@ -279,10 +279,10 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_min_mul_postGaussian_le
       change K.ang (⟪v - vs, (σ : Vel d)⟫ / ‖v - vs‖) = 0 at hn
       simp [CollisionKernel.B, hn]
   have hσm (v : Vel d) : Measurable (U v) := hU.of_uncurry_left (x := v)
-  have hinner : Measurable (fun v : Vel d => ∫⁻ σ, U v σ ∂sphereMeasure d) :=
+  have hinner : Measurable (fun v : Vel d ↦ ∫⁻ σ, U v σ ∂sphereMeasure d) :=
     hU.lintegral_prod_right'
   refine le_trans (b := ∫⁻ v : Vel d, ∫⁻ σ : S, L * U v σ ∂sphereMeasure d) ?_ ?_
-  · exact lintegral_mono fun v => lintegral_mono (hpt v)
+  · exact lintegral_mono fun v ↦ lintegral_mono (hpt v)
   · have hf (v : Vel d) : (∫⁻ σ, L * U v σ ∂sphereMeasure d) =
         L * ∫⁻ σ, U v σ ∂sphereMeasure d := lintegral_const_mul _ (hσm v)
     have he : (∫⁻ v : Vel d, ∫⁻ σ : S, L * U v σ ∂sphereMeasure d) =
@@ -324,14 +324,14 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_maxwellianPowerDifference
     ring
   refine ⟨ENNReal.ofReal (L * c) * (A + B),
     ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.add_ne_top.mpr ⟨hA, hB⟩),
-    fun vs => ?_⟩
+    fun vs ↦ ?_⟩
   let S := sphere (0 : Vel d) 1
   let P (v : Vel d) (σ : S) := K.B (v - vs) σ * min (‖postVel v vs σ - v‖ ^ 2) 1
   let U (v : Vel d) (σ : S) := ENNReal.ofReal (P v σ * q v)
   let V (v : Vel d) (σ : S) := ENNReal.ofReal (P v σ * q (postVel v vs σ))
-  have hb' : Measurable fun p : Vel d × S => K.B (p.1 - vs) p.2 := by
+  have hb' : Measurable fun p : Vel d × S ↦ K.B (p.1 - vs) p.2 := by
     unfold CollisionKernel.B
-    have hn : Measurable fun p : Vel d × S => K.kin ‖p.1 - vs‖ := by
+    have hn : Measurable fun p : Vel d × S ↦ K.kin ‖p.1 - vs‖ := by
       simp_rw [hkin _ (norm_nonneg _)]
       fun_prop
     exact hn.mul (h.measurable_ang.comp (by fun_prop))
@@ -360,18 +360,18 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_maxwellianPowerDifference
     ring
   refine le_trans (b := ∫⁻ v : Vel d, ∫⁻ σ : S,
     ENNReal.ofReal (L * c) * (U v σ + V v σ) ∂sphereMeasure d) ?_ ?_
-  · exact lintegral_mono fun v => lintegral_mono (hpt v)
+  · exact lintegral_mono fun v ↦ lintegral_mono (hpt v)
   · have hinner (v : Vel d) : Measurable (U v) := hU.of_uncurry_left (x := v)
     have hinner' (v : Vel d) : Measurable (V v) := hV.of_uncurry_left (x := v)
-    have houter : Measurable fun v : Vel d => ∫⁻ σ, U v σ ∂sphereMeasure d :=
+    have houter : Measurable fun v : Vel d ↦ ∫⁻ σ, U v σ ∂sphereMeasure d :=
       hU.lintegral_prod_right'
-    have houter' : Measurable fun v : Vel d => ∫⁻ σ, V v σ ∂sphereMeasure d :=
+    have houter' : Measurable fun v : Vel d ↦ ∫⁻ σ, V v σ ∂sphereMeasure d :=
       hV.lintegral_prod_right'
     have hsplit (v : Vel d) :
         (∫⁻ σ, ENNReal.ofReal (L * c) * (U v σ + V v σ) ∂sphereMeasure d) =
           ENNReal.ofReal (L * c) *
             ((∫⁻ σ, U v σ ∂sphereMeasure d) + ∫⁻ σ, V v σ ∂sphereMeasure d) := by
-      have hm : Measurable fun σ => U v σ + V v σ := (hinner v).add (hinner' v)
+      have hm : Measurable fun σ ↦ U v σ + V v σ := (hinner v).add (hinner' v)
       rw [lintegral_const_mul _ hm, lintegral_add_left (hinner v)]
     have he : (∫⁻ v : Vel d, ∫⁻ σ : S,
         ENNReal.ofReal (L * c) * (U v σ + V v σ) ∂sphereMeasure d) =
@@ -379,7 +379,7 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_maxwellianPowerDifference
             ((∫⁻ σ : S, U v σ ∂sphereMeasure d) + ∫⁻ σ : S, V v σ ∂sphereMeasure d) :=
       lintegral_congr hsplit
     rw [he]
-    have hm : Measurable fun v =>
+    have hm : Measurable fun v ↦
         (∫⁻ σ, U v σ ∂sphereMeasure d) + ∫⁻ σ, V v σ ∂sphereMeasure d := houter.add houter'
     rw [lintegral_const_mul _ hm, lintegral_add_left houter, mul_assoc]
     apply mul_le_mul_right
@@ -408,7 +408,7 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_maxwellianDifference_le
 /-- Tonelli's identity for the velocity difference weighted by the test square, with the
 second velocity as the outer variable. -/
 theorem lintegral_weightedDifference_eq_of_measurable {K : CollisionKernel d}
-    (hb : Measurable K.ang) (hk : Measurable fun p : Vel d × Vel d => K.kin ‖p.1 - p.2‖)
+    (hb : Measurable K.ang) (hk : Measurable fun p : Vel d × Vel d ↦ K.kin ‖p.1 - p.2‖)
     {q g : Vel d → ℝ} (hq : Measurable q) (hg : Measurable g) :
     (∫⁻ x : (Vel d × Vel d) × sphere (0 : Vel d) 1,
       ENNReal.ofReal (g x.1.2 ^ 2 *
@@ -443,12 +443,12 @@ theorem lintegral_weightedDifference_eq_of_measurable {K : CollisionKernel d}
   apply lintegral_congr
   intro vs
   let W (v : Vel d) (σ : S) := (b * T) ((v, vs), σ)
-  have hcomp : Measurable (fun p : Vel d × S => ((p.1, vs), p.2)) :=
+  have hcomp : Measurable (fun p : Vel d × S ↦ ((p.1, vs), p.2)) :=
     (measurable_fst.prodMk measurable_const).prodMk measurable_snd
   have hm : Measurable (Function.uncurry W) := hprod.comp hcomp
   have hslice (v : Vel d) : Measurable (W v) :=
     hm.of_uncurry_left (x := v)
-  have hprod' : Measurable fun v : Vel d => ∫⁻ σ, W v σ ∂sphereMeasure d :=
+  have hprod' : Measurable fun v : Vel d ↦ ∫⁻ σ, W v σ ∂sphereMeasure d :=
     hm.lintegral_prod_right'
   have heq (v : Vel d) (σ : S) : (b * (T * G)) ((v, vs), σ) =
       W v σ * ENNReal.ofReal (g vs ^ 2) := by
@@ -473,7 +473,7 @@ theorem lintegral_weightedDifference_eq_of_measurable {K : CollisionKernel d}
 /-- Tonelli's identity for the Maxwellian-difference energy, with the
 second velocity as the outer variable. -/
 theorem lintegral_maxwellianDifferenceEnergy_eq_of_measurable {K : CollisionKernel d}
-    (hb : Measurable K.ang) (hk : Measurable fun p : Vel d × Vel d => K.kin ‖p.1 - p.2‖)
+    (hb : Measurable K.ang) (hk : Measurable fun p : Vel d × Vel d ↦ K.kin ‖p.1 - p.2‖)
     {g : Vel d → ℝ} (hg : Measurable g) :
     (∫⁻ x : (Vel d × Vel d) × sphere (0 : Vel d) 1,
       ENNReal.ofReal (g x.1.2 ^ 2 *
@@ -524,14 +524,14 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_maxwellianPowerDifference
             stdMaxwellian d x.1.1 ^ a) ^ 2) ∂K.collisionMeasure) ≤
         B * ∫⁻ v : Vel d, ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2) := by
   obtain ⟨B, hB, hb⟩ := h.exists_lintegral_maxwellianPowerDifference_le hfwd hd hs₀ hs hγ hkin ha
-  refine ⟨B, hB, fun g hg => ?_⟩
-  have hk : Measurable fun p : Vel d × Vel d => K.kin ‖p.1 - p.2‖ := by
+  refine ⟨B, hB, fun g hg ↦ ?_⟩
+  have hk : Measurable fun p : Vel d × Vel d ↦ K.kin ‖p.1 - p.2‖ := by
     simp_rw [hkin _ (norm_nonneg _)]
     fun_prop
-  have hq : Measurable fun v : Vel d => stdMaxwellian d v ^ a :=
+  have hq : Measurable fun v : Vel d ↦ stdMaxwellian d v ^ a :=
     continuous_maxwellian.measurable.pow_const a
   rw [lintegral_weightedDifference_eq_of_measurable h.measurable_ang hk hq hg]
-  have hm : Measurable fun v : Vel d => ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2) :=
+  have hm : Measurable fun v : Vel d ↦ ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2) :=
     ((continuous_bracket_rpow _).measurable.mul (hg.pow_const _)).ennreal_ofReal
   rw [← lintegral_const_mul _ hm]
   apply lintegral_mono
@@ -573,14 +573,14 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_min_postVel_mul_stdMaxwel
     (ρ := 1 / 2) (by norm_num)
   let c : ℝ := (2 * Real.pi) ^ (-(d : ℝ) / 2)
   have hc : 0 ≤ c := by dsimp only [c]; positivity
-  refine ⟨ENNReal.ofReal c * D, ENNReal.mul_ne_top ENNReal.ofReal_ne_top hD, fun g hg => ?_⟩
+  refine ⟨ENNReal.ofReal c * D, ENNReal.mul_ne_top ENNReal.ofReal_ne_top hD, fun g hg ↦ ?_⟩
   let S := sphere (0 : Vel d) 1
   let Z := (Vel d × Vel d) × S
   let W (x : Z) := ENNReal.ofReal (K.B (x.1.1 - x.1.2) x.2)
   let U (x : Z) := ENNReal.ofReal
     (min (‖postVel x.1.1 x.1.2 x.2 - x.1.1‖ ^ 2) 1 * Real.exp (-(1 / 2 * ‖x.1.1‖ ^ 2)))
   let G (x : Z) := ENNReal.ofReal (g x.1.2 ^ 2)
-  have hk : Measurable fun x : Z => K.kin ‖x.1.1 - x.1.2‖ := by
+  have hk : Measurable fun x : Z ↦ K.kin ‖x.1.1 - x.1.2‖ := by
     simp_rw [hkin _ (norm_nonneg _)]
     fun_prop
   have hW : Measurable W := (hk.mul (h.measurable_ang.comp (by fun_prop))).ennreal_ofReal
@@ -598,8 +598,8 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_min_postVel_mul_stdMaxwel
     rw [show -‖x.1.1‖ ^ 2 / 2 = -(1 / 2 * ‖x.1.1‖ ^ 2) by ring]
     ring
   simp_rw [he]
-  have hUG : Measurable fun x => U x * G x := hU.mul hG
-  have hWUG : Measurable fun x => W x * (U x * G x) := hW.mul hUG
+  have hUG : Measurable fun x ↦ U x * G x := hU.mul hG
+  have hWUG : Measurable fun x ↦ W x * (U x * G x) := hW.mul hUG
   rw [lintegral_const_mul _ hUG, mul_assoc]
   apply mul_le_mul_right
   change (∫⁻ x : Z, U x * G x ∂((volume.prod volume).prod (sphereMeasure d)).withDensity W) ≤ _
@@ -607,7 +607,7 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_min_postVel_mul_stdMaxwel
   simp only [Pi.mul_apply]
   rw [lintegral_prod _ hWUG.aemeasurable,
     lintegral_prod_symm' _ hWUG.lintegral_prod_right']
-  have hM : Measurable fun v : Vel d => ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2) :=
+  have hM : Measurable fun v : Vel d ↦ ENNReal.ofReal (bracket v ^ (γ + 2 * s) * g v ^ 2) :=
     ((continuous_bracket_rpow _).measurable.mul (hg.pow_const 2)).ennreal_ofReal
   rw [← lintegral_const_mul _ hM]
   apply lintegral_mono
@@ -624,12 +624,12 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_min_postVel_mul_stdMaxwel
         (∫⁻ σ : S, F v σ ∂sphereMeasure d) * ENNReal.ofReal (g vs ^ 2) :=
     lintegral_mul_const _ (hF.of_uncurry_left (x := v))
   simp_rw [hf]
-  have houter : Measurable fun v => ∫⁻ σ : S, F v σ ∂sphereMeasure d :=
+  have houter : Measurable fun v ↦ ∫⁻ σ : S, F v σ ∂sphereMeasure d :=
     hF.lintegral_prod_right'
   rw [lintegral_mul_const _ houter, ENNReal.ofReal_mul (bracket_rpow_nonneg _ _), ← mul_assoc]
   apply mul_le_mul_left
   rw [← (measurePreserving_add_right (volume : Measure (Vel d)) vs).lintegral_comp houter]
-  refine (le_of_eq (lintegral_congr fun v => lintegral_congr fun σ => ?_)).trans (hh vs)
+  refine (le_of_eq (lintegral_congr fun v ↦ lintegral_congr fun σ ↦ ?_)).trans (hh vs)
   simp only [F, W, U, add_sub_cancel_right, postVel_sub_self_eq_neg, norm_neg]
   rw [← ENNReal.ofReal_mul (K.B_nonneg _ _), mul_assoc]
 

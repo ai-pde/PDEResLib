@@ -46,7 +46,7 @@ noncomputable def orbitalDeriv (F : E → E) (V : E → ℝ) (x : E) : ℝ := fd
 differentiable. -/
 theorem hasDerivAt_comp_solution {F : E → E} {V : E → ℝ} {γ : ℝ → E} {t : ℝ}
     (hγ : HasDerivAt γ (F (γ t)) t) (hV : DifferentiableAt ℝ V (γ t)) :
-    HasDerivAt (fun s => V (γ s)) (orbitalDeriv F V (γ t)) t :=
+    HasDerivAt (fun s ↦ V (γ s)) (orbitalDeriv F V (γ t)) t :=
   hV.hasFDerivAt.comp_hasDerivAt t hγ
 
 end OrbitalDeriv
@@ -75,11 +75,11 @@ theorem isStable_of_lyapunov_ball {F : E → E} {V : E → ℝ} {r : ℝ} (hr : 
     have := min_le_right ε r; rw [hε']; linarith
   have hε'ε : ε' < ε := by
     have := min_le_left ε r; rw [hε']; linarith
-  have hsph_sub : sphere (0 : E) ε' ⊆ ball (0 : E) r := fun x hx => by
+  have hsph_sub : sphere (0 : E) ε' ⊆ ball (0 : E) r := fun x hx ↦ by
     rw [mem_sphere_zero_iff_norm] at hx
     rw [mem_ball_zero_iff, hx]; exact hε'r
   -- `V` is continuous on the ball
-  have hVcont : ContinuousOn V (ball (0 : E) r) := fun x hx => (hVd x hx).continuousAt.continuousWithinAt
+  have hVcont : ContinuousOn V (ball (0 : E) r) := fun x hx ↦ (hVd x hx).continuousAt.continuousWithinAt
   -- minimum of `V` on the sphere of radius `ε'`
   have hne : (sphere (0 : E) ε').Nonempty := by
     obtain ⟨v, hv⟩ := exists_ne (0 : E)
@@ -95,29 +95,29 @@ theorem isStable_of_lyapunov_ball {F : E → E} {V : E → ℝ} {r : ℝ} (hr : 
     have hc : ContinuousAt V 0 := (hVd 0 (mem_ball_self hr)).continuousAt
     rw [Metric.continuousAt_iff] at hc
     obtain ⟨δ, hδpos, hδ⟩ := hc (V x₀) hμpos
-    refine ⟨δ, hδpos, fun x hx => ?_⟩
+    refine ⟨δ, hδpos, fun x hx ↦ ?_⟩
     have := hδ (x := x) (by rwa [dist_zero_right])
     rw [hV0, Real.dist_eq, sub_zero] at this
     exact lt_of_le_of_lt (le_abs_self _) this
-  refine ⟨min δ ε', lt_min hδpos hε'pos, fun γ hγ hγ0 t ht => ?_⟩
+  refine ⟨min δ ε', lt_min hδpos hε'pos, fun γ hγ hγ0 t ht ↦ ?_⟩
   rw [sub_zero] at hγ0 ⊢
   have hγ0δ : ‖γ 0‖ < δ := lt_of_lt_of_le hγ0 (min_le_left _ _)
   have hγ0ε' : ‖γ 0‖ < ε' := lt_of_lt_of_le hγ0 (min_le_right _ _)
   -- continuity of the solution on `[0, ∞)`
-  have hγc : ∀ s : ℝ, 0 ≤ s → ContinuousAt γ s := fun s hs => (hγ s hs).continuousAt
-  have hnormc : ContinuousOn (fun s => ‖γ s‖) (Icc 0 t) :=
-    fun s hs => (hγc s hs.1).norm.continuousWithinAt
+  have hγc : ∀ s : ℝ, 0 ≤ s → ContinuousAt γ s := fun s hs ↦ (hγ s hs).continuousAt
+  have hnormc : ContinuousOn (fun s ↦ ‖γ s‖) (Icc 0 t) :=
+    fun s hs ↦ (hγc s hs.1).norm.continuousWithinAt
   -- main claim: the solution never reaches the sphere of radius `ε'`
   suffices hkey : ‖γ t‖ < ε' from lt_trans hkey hε'ε
   by_contra hcon
   push Not at hcon
   -- first hitting time of the sphere
   obtain ⟨s₁, hs₁, hs₁eq⟩ := intermediate_value_Icc ht hnormc ⟨hγ0ε'.le, hcon⟩
-  set S : Set ℝ := Icc 0 t ∩ (fun s => ‖γ s‖) ⁻¹' {ε'} with hS
+  set S : Set ℝ := Icc 0 t ∩ (fun s ↦ ‖γ s‖) ⁻¹' {ε'} with hS
   have hS_closed : IsClosed S :=
     hnormc.preimage_isClosed_of_isClosed isClosed_Icc isClosed_singleton
   have hS_ne : S.Nonempty := ⟨s₁, hs₁, hs₁eq⟩
-  have hS_bdd : BddBelow S := ⟨0, fun s hs => hs.1.1⟩
+  have hS_bdd : BddBelow S := ⟨0, fun s hs ↦ hs.1.1⟩
   set t₁ : ℝ := sInf S with ht₁
   have ht₁S : t₁ ∈ S := hS_closed.csInf_mem hS_ne hS_bdd
   have ht₁eq : ‖γ t₁‖ = ε' := ht₁S.2
@@ -127,7 +127,7 @@ theorem isStable_of_lyapunov_ball {F : E → E} {V : E → ℝ} {r : ℝ} (hr : 
     intro s hs
     by_contra hgt
     push Not at hgt
-    have hnormc' : ContinuousOn (fun s => ‖γ s‖) (Icc 0 s) :=
+    have hnormc' : ContinuousOn (fun s ↦ ‖γ s‖) (Icc 0 s) :=
       hnormc.mono (Icc_subset_Icc le_rfl (hs.2.trans ht₁S.1.2))
     obtain ⟨s', hs', hs'eq⟩ := intermediate_value_Icc hs.1 hnormc' ⟨hγ0ε'.le, hgt.le⟩
     have hs'S : s' ∈ S := ⟨⟨hs'.1, hs'.2.trans (hs.2.trans ht₁S.1.2)⟩, hs'eq⟩
@@ -137,10 +137,10 @@ theorem isStable_of_lyapunov_ball {F : E → E} {V : E → ℝ} {r : ℝ} (hr : 
       · exact lt_of_lt_of_le h hs.2
       · exfalso; rw [h] at hs'eq; linarith
     linarith
-  have hin : ∀ s ∈ Icc 0 t₁, γ s ∈ ball (0 : E) r := fun s hs =>
+  have hin : ∀ s ∈ Icc 0 t₁, γ s ∈ ball (0 : E) r := fun s hs ↦
     mem_ball_zero_iff.mpr (lt_of_le_of_lt (hbefore s hs) hε'r)
   -- `V ∘ γ` is nonincreasing on `[0, t₁]`
-  have hanti : AntitoneOn (fun s => V (γ s)) (Icc 0 t₁) := by
+  have hanti : AntitoneOn (fun s ↦ V (γ s)) (Icc 0 t₁) := by
     refine antitoneOn_of_deriv_nonpos (convex_Icc 0 t₁) ?_ ?_ ?_
     · intro s hs
       exact ((hVd _ (hin s hs)).continuousAt.comp (hγc s hs.1)).continuousWithinAt

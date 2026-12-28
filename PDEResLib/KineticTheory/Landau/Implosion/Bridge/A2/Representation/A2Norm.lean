@@ -38,7 +38,7 @@ variable {P : ImplodingProfile} {χ : R3 → ℝ} {w : Phi1Weight P χ} {η ϖ :
 /-- `wNormSq (embL (reSt5 v))` is bounded above by `wNormSq v`. -/
 theorem wNormSq_embL_reSt5_le (v : St5) : wNormSq (embL (reSt5 v)) ≤ wNormSq v := by
   unfold wNormSq
-  refine Finset.sum_le_sum fun c _ => mul_le_mul_of_nonneg_left ?_ (wt_pos c).le
+  refine Finset.sum_le_sum fun c _ ↦ mul_le_mul_of_nonneg_left ?_ (wt_pos c).le
   refine pow_le_pow_left₀ (norm_nonneg _) ?_ 2
   fin_cases c <;>
     simp [reSt5, embL, partUL, compL, uIdx, Complex.norm_real, Complex.abs_re_le_norm]
@@ -106,7 +106,7 @@ theorem xnDens_nonneg (Wt : SpatialWeight) (n : ℕ) {ϖ₀ : ℝ} (hϖ₀ : 0 <
       have : topPair n A A X =
           ∑ i : Fin 3, wNormSq (HyperbolicEquations.pd i (lapB (n / 2) (macroToSt5 A)) X) := by
         exact_mod_cast h
-      rw [this]; exact Finset.sum_nonneg fun i _ => wNormSq_nonneg _
+      rw [this]; exact Finset.sum_nonneg fun i _ ↦ wNormSq_nonneg _
   have hm : 0 ≤ macroPair id id A A X := by
     rw [macroPair_eq_re_wInner, wInner_self]
     exact wNormSq_nonneg _
@@ -123,17 +123,17 @@ theorem xnNorm_st5ToMacro_repr_le {k₀ : ℕ} (hk0 : 1 ≤ k₀) (hkk : 2 * k�
       ‖inclK w η hϖ₀ hϖ (by omega : 2 * k₀ ≤ 2 * k) x‖ := by
   obtain ⟨ι, hι, d, hd⟩ := exists_lapIter_eq_sum k₀
   have hF := lintegral_densK_le (ϖ := ϖ₀) (hϖ := hϖ₀) hk0 (by omega) d
-    (fun V hV => hd V (contDiff_infty.1 hV _)) x
-  have e : ∀ X, ∑ i, evalC w η hϖ k (d i) X x = lapB k₀ (repr x) X := fun X => by
+    (fun V hV ↦ hd V (contDiff_infty.1 hV _)) x
+  have e : ∀ X, ∑ i, evalC w η hϖ k (d i) X x = lapB k₀ (repr x) X := fun X ↦ by
     rw [hd _ (contDiff_infty.1 hs _)]
-    exact Finset.sum_congr rfl fun i _ => (iteratedFDeriv_repr_apply _ (by omega) x X).symm
+    exact Finset.sum_congr rfl fun i _ ↦ (iteratedFDeriv_repr_apply _ (by omega) x X).symm
   simp_rw [e] at hF
   have hA : ContDiff ℝ ∞ (st5ToMacro (repr x)) := reSt5.contDiff.comp hs
   have h0 := xnDens_nonneg (η := η) w.toSpatialWeight (2 * k₀) hϖ₀ _ hA
   have hle : ∫⁻ X, ENNReal.ofReal (xnDens w.toSpatialWeight (2 * k₀) η ϖ₀ (st5ToMacro (repr x))
       (st5ToMacro (repr x)) X) ≤ ENNReal.ofReal (‖inclK w η hϖ₀ hϖ
         (by omega : 2 * k₀ ≤ 2 * k) x‖ ^ 2) :=
-    (lintegral_mono fun X => ENNReal.ofReal_le_ofReal
+    (lintegral_mono fun X ↦ ENNReal.ofReal_le_ofReal
       (xnDens_st5ToMacro_le hs hϖ₀ k₀ X)).trans hF
   rw [XnNorm, XnInner_eq_integral, integral_eq_lintegral_of_nonneg_ae
     (Eventually.of_forall h0) (continuous_xnDens _ _ _ _ hA hA).aestronglyMeasurable]

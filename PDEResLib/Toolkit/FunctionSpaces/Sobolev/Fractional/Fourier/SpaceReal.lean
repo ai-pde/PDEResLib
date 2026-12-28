@@ -50,7 +50,7 @@ variable {E₂ : Type*} [NormedAddCommGroup E₂] [InnerProductSpace ℝ E₂] [
 
 /-- A linear isometry of the values preserves the Frobenius norm. -/
 theorem norm_toFrobenius_linearIsometry_comp (L : F₁ →ₗᵢ[ℝ] F₂)
-    (A : ContinuousMultilinearMap ℝ (fun _ : Fin j => E₂) F₁) :
+    (A : ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ E₂) F₁) :
     ‖toFrobenius (L.toContinuousLinearMap.compContinuousMultilinearMap A)‖ =
       ‖toFrobenius A‖ := by
   rw [norm_eq_sqrt_sum_std, norm_eq_sqrt_sum_std]
@@ -89,33 +89,33 @@ private theorem norm_compContinuousMultilinearMap_sub {j : ℕ} (L : F →ₗᵢ
 omit [FiniteDimensional ℝ E] in
 /-- `L ∘ f ∈ W^{k,p}` for `f ∈ W^{k,p}` and a linear isometry `L` of the values. -/
 theorem MemWkp.linearIsometry_comp {k : ℕ} (L : F →ₗᵢ[ℝ] G) (hf : MemWkp μ Ω p k f) :
-    MemWkp μ Ω p k (fun x => L (f x)) :=
+    MemWkp μ Ω p k (fun x ↦ L (f x)) :=
   hf.continuousLinearMap_comp L.toContinuousLinearMap
 
 /-- The weak differentials of `L ∘ f` are `L ∘ D^j f`, a.e. on `Ω`. -/
 theorem MemWkp.weakIteratedFDeriv_linearIsometry_comp {k j : ℕ} (L : F →ₗᵢ[ℝ] G)
     (hf : MemWkp μ Ω p k f) (hj : j ≤ k) :
-    weakIteratedFDeriv μ Ω j (fun x => L (f x)) =ᵐ[μ.restrict Ω]
-      fun x =>
+    weakIteratedFDeriv μ Ω j (fun x ↦ L (f x)) =ᵐ[μ.restrict Ω]
+      fun x ↦
         L.toContinuousLinearMap.compContinuousMultilinearMap (weakIteratedFDeriv μ Ω j f x) :=
   hf.weakIteratedFDeriv_continuousLinearMap_comp L.toContinuousLinearMap hj
 
 /-- The Gagliardo seminorm of `D^k (L ∘ f)` is that of `D^k f`, for `f ∈ W^{k,p}`. -/
 private theorem fracDiffENorm_weakIteratedFDeriv_linearIsometry_comp (L : F →ₗᵢ[ℝ] G)
     {k : ℕ} (hf : MemWkp μ Ω p k f) (σ : ℝ) :
-    fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k fun x => L (f x)) =
+    fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k fun x ↦ L (f x)) =
       fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k f) :=
   (fracDiffENorm_congr_ae (hf.weakIteratedFDeriv_linearIsometry_comp L le_rfl)).trans
     (fracDiffENorm_congr_norm
-      (((ContinuousLinearMap.compContinuousMultilinearMapL ℝ (fun _ : Fin k => E) F G
+      (((ContinuousLinearMap.compContinuousMultilinearMapL ℝ (fun _ : Fin k ↦ E) F G
         L.toContinuousLinearMap).continuous.comp_aestronglyMeasurable
         (hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable).fracDiffQuot _ _)
-      ((hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.fracDiffQuot _ _) fun _ _ => norm_compContinuousMultilinearMap_sub L _ _)
+      ((hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.fracDiffQuot _ _) fun _ _ ↦ norm_compContinuousMultilinearMap_sub L _ _)
 
 /-- `W^{s,p}` is stable under postcomposition with a linear isometry of the values. -/
 theorem MemWsp.linearIsometry_comp (L : F →ₗᵢ[ℝ] G) (h : MemWsp μ Ω p s f) :
-    MemWsp μ Ω p s (fun x => L (f x)) :=
-  ⟨h.1.linearIsometry_comp L, fun hσ =>
+    MemWsp μ Ω p s (fun x ↦ L (f x)) :=
+  ⟨h.1.linearIsometry_comp L, fun hσ ↦
     (fracDiffENorm_weakIteratedFDeriv_linearIsometry_comp L h.1 _).symm ▸ h.2 hσ⟩
 
 end Membership
@@ -135,7 +135,7 @@ and `j ≤ k`. -/
 theorem MemWkp.ae_norm_toFrobenius_weakIteratedFDeriv_linearIsometry_comp {k j : ℕ}
     (L : F →ₗᵢ[ℝ] G) (hf : MemWkp μ Ω p k f) (hj : j ≤ k) :
     ∀ᵐ x ∂μ.restrict Ω,
-      ‖FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω j (fun x => L (f x)) x)‖ =
+      ‖FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω j (fun x ↦ L (f x)) x)‖ =
         ‖FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω j f x)‖ := by
   filter_upwards [hf.weakIteratedFDeriv_linearIsometry_comp L hj] with x hx
   rw [hx, FrobeniusMultilinear.norm_toFrobenius_linearIsometry_comp]
@@ -143,7 +143,7 @@ theorem MemWkp.ae_norm_toFrobenius_weakIteratedFDeriv_linearIsometry_comp {k j :
 /-- The homogeneous seminorm of `L ∘ f` is that of `f`, for `f ∈ W^{s,p}` and a linear isometry
 `L` of the values. -/
 theorem homogeneousWspENorm_linearIsometry_comp (L : F →ₗᵢ[ℝ] G) (h : MemWsp μ Ω p s f) :
-    homogeneousWspENorm μ Ω p s (fun x => L (f x)) = homogeneousWspENorm μ Ω p s f := by
+    homogeneousWspENorm μ Ω p s (fun x ↦ L (f x)) = homogeneousWspENorm μ Ω p s f := by
   have hL := h.1.linearIsometry_comp L
   by_cases hσ : Int.fract s = 0
   · rw [homogeneousWspENorm_of_fract_eq_zero hσ, homogeneousWspENorm_of_fract_eq_zero hσ,
@@ -158,15 +158,15 @@ theorem homogeneousWspENorm_linearIsometry_comp (L : F →ₗᵢ[ℝ] G) (h : Me
   · rw [homogeneousWspENorm_of_fract_ne_zero hσ ⟨_, hL.hasWeakFTaylorSeriesUpTo⟩,
       homogeneousWspENorm_of_fract_ne_zero hσ ⟨_, h.1.hasWeakFTaylorSeriesUpTo⟩]
     refine (fracDiffENorm_congr_ae ((h.1.weakIteratedFDeriv_linearIsometry_comp
-      L le_rfl).mono fun x hx => by rw [hx]; rfl)).trans
+      L le_rfl).mono fun x hx ↦ by rw [hx]; rfl)).trans
       (fracDiffENorm_congr_norm
         ((FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
-          ((ContinuousLinearMap.compContinuousMultilinearMapL ℝ (fun _ : Fin ⌊s⌋₊ => E) F G
+          ((ContinuousLinearMap.compContinuousMultilinearMapL ℝ (fun _ : Fin ⌊s⌋₊ ↦ E) F G
             L.toContinuousLinearMap).continuous.comp_aestronglyMeasurable
             (h.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable)).fracDiffQuot _ _)
         ((FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
           (h.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable).fracDiffQuot _ _)
-        fun x y => ?_)
+        fun x y ↦ ?_)
     rw [← FrobeniusMultilinear.toFrobenius_sub, ← FrobeniusMultilinear.toFrobenius_sub,
       ← FrobeniusMultilinear.norm_toFrobenius_linearIsometry_comp L]
     congr 2
@@ -178,10 +178,10 @@ variable [Fact (1 ≤ p)]
 /-- `‖v‖_{W^{k,p}(Ω; G)} = ‖u‖_{W^{k,p}(Ω; F)}` if `v = L ∘ u` a.e. on `Ω`, for a linear isometry
 `L : F →ₗᵢ[ℝ] G`. -/
 theorem WkpSpace.norm_eq_of_ae_eq_comp {k : ℕ} (L : F →ₗᵢ[ℝ] G) (u : WkpSpace μ Ω p k F)
-    (v : WkpSpace μ Ω p k G) (huv : (v : E → G) =ᵐ[μ.restrict Ω] fun x => L (u x)) :
+    (v : WkpSpace μ Ω p k G) (huv : (v : E → G) =ᵐ[μ.restrict Ω] fun x ↦ L (u x)) :
     ‖v‖ = ‖u‖ := by
   have hj : ∀ j : Fin (k + 1), ‖WkpSpace.derivLp j (Nat.lt_succ_iff.1 j.2) v‖ =
-      ‖WkpSpace.derivLp j (Nat.lt_succ_iff.1 j.2) u‖ := fun j => by
+      ‖WkpSpace.derivLp j (Nat.lt_succ_iff.1 j.2) u‖ := fun j ↦ by
     have hjk := Nat.lt_succ_iff.1 j.2
     refine (ENNReal.ofReal_eq_ofReal_iff (norm_nonneg _) (norm_nonneg _)).1 ?_
     rw [ofReal_norm, ofReal_norm, WkpSpace.enorm_derivLp, WkpSpace.enorm_derivLp]
@@ -200,7 +200,7 @@ theorem WkpSpace.norm_eq_of_ae_eq_comp {k : ℕ} (L : F →ₗᵢ[ℝ] G) (u : W
 /-- `‖v‖_{W^{s,p}(Ω; G)} = ‖u‖_{W^{s,p}(Ω; F)}` if `v = L ∘ u` a.e. on `Ω`, for a linear isometry
 `L : F →ₗᵢ[ℝ] G`. -/
 theorem WspSpace.norm_eq_of_ae_eq_comp (L : F →ₗᵢ[ℝ] G) (u : WspSpace μ Ω p s F)
-    (v : WspSpace μ Ω p s G) (huv : (v : E → G) =ᵐ[μ.restrict Ω] fun x => L (u x)) :
+    (v : WspSpace μ Ω p s G) (huv : (v : E → G) =ᵐ[μ.restrict Ω] fun x ↦ L (u x)) :
     ‖v‖ = ‖u‖ := by
   have h1 : ‖v.toWkpSpace‖ = ‖u.toWkpSpace‖ :=
     WkpSpace.norm_eq_of_ae_eq_comp L u.toWkpSpace v.toWkpSpace huv
@@ -246,7 +246,7 @@ def compLinearIsometry (L : F →ₗᵢ[ℝ] G) : WspSpace μ Ω p s F →ₗᵢ
 
 /-- `compLinearIsometry μ Ω p s L u = L ∘ u`, a.e. on `Ω`. -/
 theorem coeFn_compLinearIsometry (L : F →ₗᵢ[ℝ] G) (u : WspSpace μ Ω p s F) :
-    (compLinearIsometry μ Ω p s L u : E → G) =ᵐ[μ.restrict Ω] fun x => L (u x) :=
+    (compLinearIsometry μ Ω p s L u : E → G) =ᵐ[μ.restrict Ω] fun x ↦ L (u x) :=
   coeFn_ofMemWsp (u.memWsp.linearIsometry_comp L)
 
 variable (μ Ω p s) in
@@ -256,7 +256,7 @@ def ofRealₗᵢ : WspSpace μ Ω p s ℝ →ₗᵢ[ℝ] WspSpace μ Ω p s ℂ 
 
 /-- `ofRealₗᵢ μ Ω p s u = ofReal ∘ u`, a.e. on `Ω`. -/
 theorem coeFn_ofRealₗᵢ (u : WspSpace μ Ω p s ℝ) :
-    (ofRealₗᵢ μ Ω p s u : E → ℂ) =ᵐ[μ.restrict Ω] fun x => (u x : ℂ) :=
+    (ofRealₗᵢ μ Ω p s u : E → ℂ) =ᵐ[μ.restrict Ω] fun x ↦ (u x : ℂ) :=
   coeFn_compLinearIsometry _ u
 
 /-- `‖ofReal ∘ u‖_{W^{s,p}(Ω; ℂ)} = ‖u‖_{W^{s,p}(Ω; ℝ)}`. -/
@@ -266,7 +266,7 @@ theorem norm_ofRealₗᵢ (u : WspSpace μ Ω p s ℝ) : ‖ofRealₗᵢ μ Ω p
 /-- **The complexification is isometric**: for `u ∈ W^{s,p}(Ω; ℝ)`, the element
 `ofReal ∘ u ∈ W^{s,p}(Ω; ℂ)` has the same norm, `‖ofReal ∘ u‖_{W^{s,p}(Ω; ℂ)} = ‖u‖`. -/
 theorem norm_ofMemWsp_ofReal (u : WspSpace μ Ω p s ℝ) :
-    ‖ofMemWsp (memWsp_ofReal_iff.2 u.memWsp : MemWsp μ Ω p s fun x => (u x : ℂ))‖ = ‖u‖ :=
+    ‖ofMemWsp (memWsp_ofReal_iff.2 u.memWsp : MemWsp μ Ω p s fun x ↦ (u x : ℂ))‖ = ‖u‖ :=
   norm_eq_of_ae_eq_comp Complex.ofRealLI u _ (coeFn_ofMemWsp _)
 
 end WspSpace
@@ -293,7 +293,7 @@ def toBesselPotentialSpaceOfReal (hs : 0 ≤ s) :
 theorem toDistribution_toBesselPotentialSpaceOfReal (hs : 0 ≤ s)
     (u : WspSpace (volume : Measure E) ⊤ 2 s ℝ) :
     (toBesselPotentialSpaceOfReal hs u).toDistribution =
-      (u.memWsp.memWkp.memLp_top.ofReal.toLp (fun x => (u x : ℂ)) : 𝓢'(E, ℂ)) := by
+      (u.memWsp.memWkp.memLp_top.ofReal.toLp (fun x ↦ (u x : ℂ)) : 𝓢'(E, ℂ)) := by
   refine (toDistribution_equivBesselPotentialSpace hs (ofRealₗᵢ volume ⊤ 2 s u)).trans ?_
   congr 1
   exact MemLp.toLp_congr _ _ (ae_of_ae_restrict_top (coeFn_ofRealₗᵢ u))

@@ -57,13 +57,13 @@ theorem lintegral_finiteAngularMass_comp_lineMap_le [NeZero d] (hd : 2 ≤ d)
     exact (lintegral_lintegral (hG n).aemeasurable).ge.trans hn
   rw [lintegral_lintegral ((hA.mul hB).aemeasurable)]
   calc
-    _ = ∫⁻ p, liminf (fun n => G n p) atTop ∂P := by
+    _ = ∫⁻ p, liminf (fun n ↦ G n p) atTop ∂P := by
       apply lintegral_congr_ae
       have hne : ∀ᵐ p : Vel d × S ∂P, p.1 ≠ vs :=
         Measure.quasiMeasurePreserving_fst.ae (Measure.ae_ne volume vs)
       filter_upwards [hne] with p hp
       have hv : 0 < ‖p.1 - vs‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hp)
-      have hE : (fun n => G n p) =ᶠ[atTop] fun _ => A p * B p := by
+      have hE : (fun n ↦ G n p) =ᶠ[atTop] fun _ ↦ A p * B p := by
         by_cases hpos : 0 < D p
         · filter_upwards [hlim.eventually (eventually_lt_nhds hpos)] with n hn
           simp [G, hn]
@@ -76,7 +76,7 @@ theorem lintegral_finiteAngularMass_comp_lineMap_le [NeZero d] (hd : 2 ≤ d)
           have hc : ⟪p.1 - vs, (p.2 : Vel d)⟫ / ‖p.1 - vs‖ = 1 := by
             rw [div_eq_iff hv.ne', one_mul]
             exact (sub_eq_zero.mp ((mul_eq_zero.mp hm).resolve_left hv.ne')).symm
-          exact Eventually.of_forall fun n => by simp [G, D, hz, (hr n).not_gt, A, hc, hzero]
+          exact Eventually.of_forall fun n ↦ by simp [G, D, hz, (hr n).not_gt, A, hc, hzero]
       exact ((tendsto_const_nhds.congr' hE.symm).liminf_eq).symm
     _ ≤ _ := (lintegral_liminf_le hG).trans
       (Filter.liminf_le_of_frequently_le' (Filter.Frequently.of_forall hb))
@@ -99,7 +99,7 @@ theorem exists_lintegral_finiteAngularMass_gaussian_le [NeZero d] (hd : 2 ≤ d)
   let L := ENNReal.ofReal ((2 : ℝ) ^ |α| * 2 ^ |β|)
   have hA : A ≠ ⊤ := by unfold A; finiteness
   refine ⟨L * (A * M), ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.mul_ne_top hA hM),
-    fun vs κ hκ => ?_⟩
+    fun vs κ hκ ↦ ?_⟩
   let G (w : Vel d) := ENNReal.ofReal
     (PDEResLib.bracket (w - vs) ^ β * Real.exp (-(ρ * ‖w‖ ^ 2)))
   let F (w : Vel d) := ‖w - vs‖ₑ ^ α * G w
@@ -111,7 +111,7 @@ theorem exists_lintegral_finiteAngularMass_gaussian_le [NeZero d] (hd : 2 ≤ d)
   have hF : Continuous F :=
     (ENNReal.continuous_rpow_const.comp (continuous_enorm.comp
       (continuous_id.sub continuous_const))).ennreal_mul hG
-        (fun _ => Or.inr ENNReal.ofReal_ne_top) (fun w => Or.inl (hG₀ w))
+        (fun _ ↦ Or.inr ENNReal.ofReal_ne_top) (fun w ↦ Or.inl (hG₀ w))
   have hrad : (∫⁻ v, F v) ≤ M * ENNReal.ofReal (PDEResLib.bracket vs ^ (α + β)) := by
     rw [← lintegral_add_right_eq_self F vs]
     have he : (∫⁻ z : Vel d, F (z + vs)) = ∫⁻ z : Vel d, ENNReal.ofReal
@@ -202,7 +202,7 @@ theorem exists_collisionDifferenceEnergyWith_gaussian_le_of_finiteAngularMass [N
   let A := ENNReal.ofReal c * M
   have hAt : A ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top hM
   refine ⟨2 * (A + A), ENNReal.mul_ne_top (by norm_num) (ENNReal.add_ne_top.mpr ⟨hAt, hAt⟩),
-    fun g hg => ?_⟩
+    fun g hg ↦ ?_⟩
   let S := sphere (0 : Vel d) 1
   let X := (Vel d × Vel d) × S
   let E := ∫⁻ v : Vel d, ENNReal.ofReal (bracket v ^ (α + β) * g v ^ 2)
@@ -232,8 +232,8 @@ theorem exists_collisionDifferenceEnergyWith_gaussian_le_of_finiteAngularMass [N
         (∫⁻ x : X, L (collisionPair x) ∂K.collisionMeasure)) := by
     unfold collisionDifferenceEnergyWith
     refine (lintegral_mono hpoint).trans_eq ?_
-    have hn : Measurable fun x : X => N (collisionPair x) := hN.comp hcp
-    have hs : Measurable fun x : X => N (collisionPair x) + L (collisionPair x) :=
+    have hn : Measurable fun x : X ↦ N (collisionPair x) := hN.comp hcp
+    have hs : Measurable fun x : X ↦ N (collisionPair x) + L (collisionPair x) :=
       hn.add (hL.comp hcp)
     rw [lintegral_const_mul _ hs, lintegral_add_left hn]
   let L' (p : (Vel d × Vel d) × (Vel d × Vel d)) := L p.swap
@@ -264,8 +264,8 @@ theorem exists_collisionDifferenceEnergyWith_gaussian_le_of_finiteAngularMass [N
       rw [collisionGaussian]
       rw [mul_assoc, ENNReal.ofReal_mul hc, ENNReal.ofReal_mul (Real.exp_nonneg _)]
     simp_rw [he]
-    have hUG : Measurable fun x : X => U x * G x := hU.mul hG
-    have hWUG : Measurable fun x : X => W x * (U x * G x) := hW.mul hUG
+    have hUG : Measurable fun x : X ↦ U x * G x := hU.mul hG
+    have hWUG : Measurable fun x : X ↦ W x * (U x * G x) := hW.mul hUG
     rw [lintegral_const_mul _ hUG]
     change ENNReal.ofReal c * (∫⁻ x : X, U x * G x
       ∂((volume.prod volume).prod (sphereMeasure d)).withDensity W) ≤ _
@@ -274,7 +274,7 @@ theorem exists_collisionDifferenceEnergyWith_gaussian_le_of_finiteAngularMass [N
     rw [lintegral_prod _ hWUG.aemeasurable,
       lintegral_prod_symm' _ hWUG.lintegral_prod_right', mul_assoc]
     apply mul_le_mul_right
-    have hmv : Measurable fun v : Vel d => ENNReal.ofReal (bracket v ^ (α + β) * g v ^ 2) :=
+    have hmv : Measurable fun v : Vel d ↦ ENNReal.ofReal (bracket v ^ (α + β) * g v ^ 2) :=
       ((continuous_bracket_rpow _).measurable.mul (hg.pow_const 2)).ennreal_ofReal
     unfold E
     rw [← lintegral_const_mul M hmv]
@@ -301,7 +301,7 @@ theorem exists_collisionDifferenceEnergyWith_gaussian_le_of_finiteAngularMass [N
     dsimp only
     rw [ENNReal.ofReal_mul (bracket_rpow_nonneg _ _), ← mul_assoc]
     apply mul_le_mul_left
-    refine (le_of_eq (lintegral_congr fun v => lintegral_congr fun σ => ?_)).trans (hbound vs κ hκ)
+    refine (le_of_eq (lintegral_congr fun v ↦ lintegral_congr fun σ ↦ ?_)).trans (hbound vs κ hκ)
     unfold B W U
     exact (ENNReal.ofReal_mul (K.B_nonneg _ _)).symm
   have hfirst : (∫⁻ x : X, N (collisionPair x) ∂K.collisionMeasure) ≤ A * E := by

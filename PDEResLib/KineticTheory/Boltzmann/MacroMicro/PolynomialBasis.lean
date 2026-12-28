@@ -34,15 +34,15 @@ end MacroMomentIdx
 
 /-- The velocity polynomials underlying the macroscopic tests. -/
 def macroMomentPolynomial : MacroMomentIdx → Vel 3 → ℝ
-  | .inl i => fun v => v i * ‖v‖ ^ 2
-  | .inr (.inl i) => fun v => v i ^ 2
-  | .inr (.inr (.inl i)) => fun v => v i * v (i + 1)
-  | .inr (.inr (.inr (.inl i))) => fun v => v i
-  | .inr (.inr (.inr (.inr ()))) => fun _ => 1
+  | .inl i => fun v ↦ v i * ‖v‖ ^ 2
+  | .inr (.inl i) => fun v ↦ v i ^ 2
+  | .inr (.inr (.inl i)) => fun v ↦ v i * v (i + 1)
+  | .inr (.inr (.inr (.inl i))) => fun v ↦ v i
+  | .inr (.inr (.inr (.inr ()))) => fun _ ↦ 1
 
 private theorem hasTemperateGrowth_macroMomentPolynomial (i : MacroMomentIdx) :
     (macroMomentPolynomial i).HasTemperateGrowth := by
-  have hc (j : Fin 3) : Function.HasTemperateGrowth (fun v : Vel 3 => v j) :=
+  have hc (j : Fin 3) : Function.HasTemperateGrowth (fun v : Vel 3 ↦ v j) :=
     (EuclideanSpace.proj (𝕜 := ℝ) j).hasTemperateGrowth
   rcases i with i | i | i | i | ⟨⟩
   · exact (hc i).mul (Function.hasTemperateGrowth_norm_sq _)
@@ -156,8 +156,8 @@ theorem macroMomentExpansion_eq_zero {a : MacroMomentIdx → ℝ}
     norm_num at h₁ h₂ h₃
     exact ⟨by linarith, by linarith, by linarith⟩
   have hQ (j : Fin 3) : a (MacroMomentIdx.cross j) = 0 := by
-    rw [← macroMoment_cross_eq a (fun i => (hCDL i).1) (fun i => (hCDL i).2.1)
-      (fun i => (hCDL i).2.2) h₀]
+    rw [← macroMoment_cross_eq a (fun i ↦ (hCDL i).1) (fun i ↦ (hCDL i).2.1)
+      (fun i ↦ (hCDL i).2.2) h₀]
     exact h _
   rintro (i | i | i | i | ⟨⟩)
   · exact (hCDL i).1
@@ -174,7 +174,7 @@ theorem linearIndependent_macroMomentSchwartz : LinearIndependent ℝ macroMomen
   intro a ha
   apply macroMomentExpansion_eq_zero
   intro v
-  have hv := congrArg (fun f : 𝓢(Vel 3, ℝ) => f v) ha
+  have hv := congrArg (fun f : 𝓢(Vel 3, ℝ) ↦ f v) ha
   simp only [sum_apply, smul_apply, smul_eq_mul, macroMomentSchwartz_apply, zero_apply,
     ← mul_assoc, ← Finset.sum_mul] at hv
   exact (mul_eq_zero.mp hv).resolve_right (Real.rpow_pos_of_pos (stdMaxwellian_pos _) _).ne'

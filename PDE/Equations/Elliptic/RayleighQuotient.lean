@@ -67,7 +67,7 @@ private lemma linear_coeff_eq_zero {K M : ℝ} (h : ∀ t : ℝ, 0 ≤ 2 * t * K
 /-- **A Rayleigh minimiser is a weak eigenfunction** with eigenvalue `λ = R[u]`. -/
 theorem IsRayleighMinimizer.isWeakEigenfunction {u : WkpU d 1 2 U hU}
     (hu : IsRayleighMinimizer u) : IsWeakEigenfunction (rayleigh u) u := by
-  refine ⟨hu.1, fun v hv => ?_⟩
+  refine ⟨hu.1, fun v hv ↦ ?_⟩
   have hune : u ≠ 0 := hu.2.1
   have hB_pos : 0 < l2Inner u u := l2Inner_self_pos hune
   set A := dirichletEnergy u with hA_def

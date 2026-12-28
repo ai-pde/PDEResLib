@@ -55,8 +55,8 @@ theorem one_add_norm_le_mul (v w : Vel d) : 1 + ‖w‖ ≤ (1 + ‖v‖) * (1 +
 /-- Schwartz decay in the form `(1 + |x|)^m |f x| ≤ S`. -/
 theorem SchwartzMap.exists_one_add_pow_mul_le (f : 𝓢(Vel d, F)) (m : ℕ) :
     ∃ S : ℝ, 0 ≤ S ∧ ∀ x, (1 + ‖x‖) ^ m * ‖f x‖ ≤ S := by
-  refine ⟨2 ^ m * (Finset.Iic (m, 0)).sup (fun p => SchwartzMap.seminorm ℝ p.1 p.2) f,
-    by positivity, fun x => ?_⟩
+  refine ⟨2 ^ m * (Finset.Iic (m, 0)).sup (fun p ↦ SchwartzMap.seminorm ℝ p.1 p.2) f,
+    by positivity, fun x ↦ ?_⟩
   have h := SchwartzMap.one_add_le_sup_seminorm_apply (𝕜 := ℝ) (m := (m, 0)) (k := m) (n := 0)
     le_rfl le_rfl f x
   rwa [norm_iteratedFDeriv_zero] at h
@@ -100,22 +100,22 @@ theorem norm_conv_integrand_le (hK : ∀ z, ‖K z‖ ≤ C * (1 + ‖z‖) ^ k)
           ((1 + ‖w‖) ^ k / (1 + ‖w‖) ^ (k + d + 1)) := by ring
     _ = _ := by rw [hpow]
 
-/-- `(fun w : Vel d => (1 + ‖w‖) ^ (-((d : ℝ) + 1)))` is integrable. -/
+/-- `(fun w : Vel d ↦ (1 + ‖w‖) ^ (-((d : ℝ) + 1)))` is integrable. -/
 theorem integrable_one_add_norm_neg :
-    Integrable (fun w : Vel d => (1 + ‖w‖) ^ (-((d : ℝ) + 1))) :=
+    Integrable (fun w : Vel d ↦ (1 + ‖w‖) ^ (-((d : ℝ) + 1))) :=
   integrable_one_add_norm (by rw [finrank_euclideanSpace_fin]; linarith)
 
-/-- If `K` is continuous and `∀ z, ‖K z‖ ≤ C * (1 + ‖z‖) ^ k`, then `fun w => B (f (v - w)) (K w)`
+/-- If `K` is continuous and `∀ z, ‖K z‖ ≤ C * (1 + ‖z‖) ^ k`, then `fun w ↦ B (f (v - w)) (K w)`
 is integrable. -/
 theorem integrable_convK_integrand (hKc : Continuous K) (hK : ∀ z, ‖K z‖ ≤ C * (1 + ‖z‖) ^ k)
     (B : F →L[ℝ] E →L[ℝ] G) (f : 𝓢(Vel d, F)) (v : Vel d) :
-    Integrable (fun w => B (f (v - w)) (K w)) := by
+    Integrable (fun w ↦ B (f (v - w)) (K w)) := by
   obtain ⟨S, -, hS⟩ := SchwartzMap.exists_one_add_pow_mul_le f (k + d + 1)
   refine (integrable_one_add_norm_neg.const_mul
     (‖B‖ * S * C * (1 + ‖v‖) ^ (k + d + 1))).mono' ?_ ?_
   · exact (B.continuous₂.comp ((f.continuous.comp (continuous_const.sub continuous_id)).prodMk
       hKc)).aestronglyMeasurable
-  · exact Eventually.of_forall fun w => by
+  · exact Eventually.of_forall fun w ↦ by
       simpa [mul_assoc] using norm_conv_integrand_le hK B (norm_nonneg B) B.le_opNorm₂ hS v w
 
 /-- If `∀ z, ‖K z‖ ≤ C * (1 + ‖z‖) ^ k`, then there exists `M : ℝ` such that for every `v`, the
@@ -124,10 +124,10 @@ theorem norm_convK_le (hK : ∀ z, ‖K z‖ ≤ C * (1 + ‖z‖) ^ k)
     (B : F →L[ℝ] E →L[ℝ] G) (f : 𝓢(Vel d, F)) :
     ∃ M : ℝ, ∀ v, ‖convK K B f v‖ ≤ M * (1 + ‖v‖) ^ (k + d + 1) := by
   obtain ⟨S, -, hS⟩ := SchwartzMap.exists_one_add_pow_mul_le f (k + d + 1)
-  refine ⟨‖B‖ * S * C * ∫ w : Vel d, (1 + ‖w‖) ^ (-((d : ℝ) + 1)), fun v => ?_⟩
+  refine ⟨‖B‖ * S * C * ∫ w : Vel d, (1 + ‖w‖) ^ (-((d : ℝ) + 1)), fun v ↦ ?_⟩
   refine (norm_integral_le_of_norm_le
     (integrable_one_add_norm_neg.const_mul (‖B‖ * S * C * (1 + ‖v‖) ^ (k + d + 1)))
-    (Eventually.of_forall fun w =>
+    (Eventually.of_forall fun w ↦
       norm_conv_integrand_le hK B (norm_nonneg B) B.le_opNorm₂ hS v w)).trans (le_of_eq ?_)
   rw [integral_const_mul]; ring
 
@@ -146,27 +146,27 @@ theorem hasFDerivAt_convK (hKc : Continuous K) (hK : ∀ z, ‖K z‖ ≤ C * (1
   have hS0 : 0 ≤ S := le_trans (by positivity) (hS 0)
   have hB' : ∀ (T : Vel d →L[ℝ] F) (e : E),
       ‖ContinuousLinearMap.precompL (𝕜 := ℝ) (Vel d) B T e‖ ≤ ‖B‖ * ‖T‖ * ‖e‖ :=
-    fun T e => ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun h => by
+    fun T e ↦ ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun h ↦ by
       rw [ContinuousLinearMap.precompL_apply]
       calc ‖B (T h) e‖ ≤ ‖B‖ * ‖T h‖ * ‖e‖ := B.le_opNorm₂ _ _
         _ ≤ ‖B‖ * (‖T‖ * ‖h‖) * ‖e‖ := by gcongr; exact T.le_opNorm h
         _ = _ := by ring
-  have hfd : ∀ x, (SchwartzMap.fderivCLM ℝ (Vel d) F f) x = fderiv ℝ f x := fun x => rfl
-  have key : HasFDerivAt (fun x => ∫ w, B (f (x - w)) (K w))
+  have hfd : ∀ x, (SchwartzMap.fderivCLM ℝ (Vel d) F f) x = fderiv ℝ f x := fun x ↦ rfl
+  have key : HasFDerivAt (fun x ↦ ∫ w, B (f (x - w)) (K w))
       (∫ w, ContinuousLinearMap.precompL (𝕜 := ℝ) (Vel d) B (fderiv ℝ f (v₀ - w)) (K w)) v₀ := by
     refine hasFDerivAt_integral_of_dominated_of_fderiv_le (𝕜 := ℝ)
-      (F := fun x w => B (f (x - w)) (K w))
-      (F' := fun x w => ContinuousLinearMap.precompL (𝕜 := ℝ) (Vel d) B (fderiv ℝ f (x - w)) (K w))
-      (bound := fun w => ‖B‖ * S * C * (2 + ‖v₀‖) ^ (k + d + 1) *
+      (F := fun x w ↦ B (f (x - w)) (K w))
+      (F' := fun x w ↦ ContinuousLinearMap.precompL (𝕜 := ℝ) (Vel d) B (fderiv ℝ f (x - w)) (K w))
+      (bound := fun w ↦ ‖B‖ * S * C * (2 + ‖v₀‖) ^ (k + d + 1) *
         (1 + ‖w‖) ^ (-((d : ℝ) + 1)))
       (Metric.ball_mem_nhds v₀ one_pos) ?_ (integrable_convK_integrand hKc hK B f v₀) ?_ ?_
       (integrable_one_add_norm_neg.const_mul _) ?_
-    · exact Eventually.of_forall fun x =>
+    · exact Eventually.of_forall fun x ↦
         (integrable_convK_integrand hKc hK B f x).aestronglyMeasurable
     · simpa only [hfd] using (integrable_convK_integrand hKc hK
         (ContinuousLinearMap.precompL (Vel d) B)
         (SchwartzMap.fderivCLM ℝ (Vel d) F f) v₀).aestronglyMeasurable
-    · refine Eventually.of_forall fun w x hx => ?_
+    · refine Eventually.of_forall fun w x hx ↦ ?_
       have h := norm_conv_integrand_le hK _ (norm_nonneg B) hB' hS x w
       simp only [hfd] at h
       refine h.trans ?_
@@ -174,8 +174,8 @@ theorem hasFDerivAt_convK (hKc : Continuous K) (hK : ∀ z, ‖K z‖ ≤ C * (1
         have := norm_le_norm_add_norm_sub' x v₀
         rw [Metric.mem_ball, dist_eq_norm] at hx; linarith
       gcongr
-    · refine Eventually.of_forall fun w x _ => ?_
-      have h1 : HasFDerivAt (fun x => f (x - w)) (fderiv ℝ f (x - w)) x :=
+    · refine Eventually.of_forall fun w x _ ↦ ?_
+      have h1 : HasFDerivAt (fun x ↦ f (x - w)) (fderiv ℝ f (x - w)) x :=
         (f.differentiableAt.hasFDerivAt).comp x ((hasFDerivAt_id x).sub_const w)
       have h2 := ((B.flip (K w)).hasFDerivAt).comp x h1
       convert h2 using 1
@@ -189,7 +189,7 @@ theorem hasFDerivAt_convK (hKc : Continuous K) (hK : ∀ z, ‖K z‖ ≤ C * (1
 differentiable. -/
 theorem differentiable_convK (hKc : Continuous K) (hK : ∀ z, ‖K z‖ ≤ C * (1 + ‖z‖) ^ k)
     (B : F →L[ℝ] E →L[ℝ] G) (f : 𝓢(Vel d, F)) : Differentiable ℝ (convK K B f) :=
-  fun v => (hasFDerivAt_convK hKc hK B f v).differentiableAt
+  fun v ↦ (hasFDerivAt_convK hKc hK B f v).differentiableAt
 
 /-- If `K` is continuous and `∀ z, ‖K z‖ ≤ C * (1 + ‖z‖) ^ k`, then the Fréchet derivative of
 `convK K B f` equals `convK K (B.precompL (Vel d)) (SchwartzMap.fderivCLM ℝ (Vel d) F f)`. -/
@@ -197,7 +197,7 @@ theorem fderiv_convK (hKc : Continuous K) (hK : ∀ z, ‖K z‖ ≤ C * (1 + �
     (B : F →L[ℝ] E →L[ℝ] G) (f : 𝓢(Vel d, F)) :
     fderiv ℝ (convK K B f) =
       convK K (B.precompL (Vel d)) (SchwartzMap.fderivCLM ℝ (Vel d) F f) :=
-  funext fun v => (hasFDerivAt_convK hKc hK B f v).fderiv
+  funext fun v ↦ (hasFDerivAt_convK hKc hK B f v).fderiv
 
 end Conv
 
@@ -217,12 +217,12 @@ theorem convK_contDiff_bound (hKc : Continuous K) (hK : ∀ z, ‖K z‖ ≤ C *
     intro F G _ _ _ _ B f
     refine ⟨contDiff_zero.2 (differentiable_convK hKc hK B f).continuous, ?_⟩
     obtain ⟨M, hM⟩ := norm_convK_le hK B f
-    exact ⟨M, fun v => by rw [norm_iteratedFDeriv_zero]; exact hM v⟩
+    exact ⟨M, fun v ↦ by rw [norm_iteratedFDeriv_zero]; exact hM v⟩
   | succ n ih =>
     intro F G _ _ _ _ B f
     obtain ⟨h1, M, hM⟩ := ih (B.precompL (Vel d)) (SchwartzMap.fderivCLM ℝ (Vel d) F f)
     have hfd := fderiv_convK hKc hK B f
-    refine ⟨?_, M, fun v => ?_⟩
+    refine ⟨?_, M, fun v ↦ ?_⟩
     · rw [Nat.cast_succ, contDiff_succ_iff_fderiv]
       exact ⟨differentiable_convK hKc hK B f, by simp, hfd ▸ h1⟩
     · rw [← norm_iteratedFDeriv_fderiv, hfd]; exact hM v
@@ -232,8 +232,8 @@ theorem hasTemperateGrowth_convK (hKc : Continuous K) (hK : ∀ z, ‖K z‖ ≤
     {F G : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G]
     [NormedSpace ℝ G] (B : F →L[ℝ] E →L[ℝ] G) (f : 𝓢(Vel d, F)) :
     (convK K B f).HasTemperateGrowth :=
-  ⟨contDiff_infty.2 fun n => (convK_contDiff_bound hKc hK n B f).1,
-    fun n => ⟨k + d + 1, (convK_contDiff_bound hKc hK n B f).2⟩⟩
+  ⟨contDiff_infty.2 fun n ↦ (convK_contDiff_bound hKc hK n B f).1,
+    fun n ↦ ⟨k + d + 1, (convK_contDiff_bound hKc hK n B f).2⟩⟩
 
 end ConvTemperate
 
@@ -260,19 +260,19 @@ def kernelCLM (γ : ℝ) (z : Vel d) : Vel d →L[ℝ] Vel d :=
 
 /-- If `-1 < γ`, then `kernelCLM (d := d) γ` is continuous. -/
 theorem continuous_kernelCLM (hγ : -1 < γ) : Continuous (kernelCLM (d := d) γ) :=
-  continuous_clm_apply.2 fun e => continuous_kernel hγ e
+  continuous_clm_apply.2 fun e ↦ continuous_kernel hγ e
 
 /-- If `-1 < γ`, then the norm of `kernelCLM γ z` is bounded above by `2 * (1 + ‖z‖) ^ ⌈γ + 2⌉₊`.
 -/
 theorem norm_kernelCLM_le (hγ : -1 < γ) (z : Vel d) :
     ‖kernelCLM γ z‖ ≤ 2 * (1 + ‖z‖) ^ ⌈γ + 2⌉₊ :=
-  ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun w =>
+  ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun w ↦
     (norm_kernel_le γ z w).trans (by
       gcongr; exact norm_rpow_le_one_add_pow (by linarith) z)
 
 /-- If `0 ≤ γ`, then `kernelDiv (d := d) γ` is continuous. -/
 theorem continuous_kernelDiv (hγ : 0 ≤ γ) : Continuous (kernelDiv (d := d) γ) :=
-  (continuous_const.mul (continuous_norm.rpow_const fun _ => Or.inr hγ)).smul continuous_id
+  (continuous_const.mul (continuous_norm.rpow_const fun _ ↦ Or.inr hγ)).smul continuous_id
 
 /-- If `0 ≤ γ`, then the norm of `kernelDiv γ z` is bounded above by `|(d : ℝ) - 1| * (1 + ‖z‖) ^
 ⌈γ + 1⌉₊`. -/
@@ -298,7 +298,7 @@ theorem diffMatrix_eq_diffCLM (hγ : -1 < γ) (f : 𝓢(Vel d, ℝ)) (v w : Vel 
   simp only [ContinuousLinearMap.lsmul_apply]
   change _ = ∫ x, f (v - x) • kernel γ x w
   unfold diffMatrix
-  rw [← integral_sub_left_eq_self (fun u => f (v - u) • kernel γ u w) volume v]
+  rw [← integral_sub_left_eq_self (fun u ↦ f (v - u) • kernel γ u w) volume v]
   simp only [sub_sub_cancel]
 
 /-- `drift γ f v` equals `convK (kernelDiv γ) (ContinuousLinearMap.lsmul ℝ ℝ) f v`. -/
@@ -306,7 +306,7 @@ theorem drift_eq_convK (f : Vel d → ℝ) (v : Vel d) :
     drift γ f v = convK (kernelDiv γ) (ContinuousLinearMap.lsmul ℝ ℝ) f v := by
   unfold drift convK
   simp only [ContinuousLinearMap.lsmul_apply]
-  rw [← integral_sub_left_eq_self (fun u => f (v - u) • kernelDiv γ u) volume v]
+  rw [← integral_sub_left_eq_self (fun u ↦ f (v - u) • kernelDiv γ u) volume v]
   simp only [sub_sub_cancel]
 
 /-- The linear diffusion coefficient of the collision operator has temperate growth. -/
@@ -324,9 +324,9 @@ theorem hasTemperateGrowth_drift (hγ : 0 ≤ γ) (f : 𝓢(Vel d, ℝ)) :
 /-- The Riesz map `ℒ(ℝᵈ, ℝ) → ℝᵈ`. -/
 def gradCLM : (Vel d →L[ℝ] ℝ) →L[ℝ] Vel d :=
   LinearMap.toContinuousLinearMap
-    { toFun := fun L => (InnerProductSpace.toDual ℝ (Vel d)).symm L
-      map_add' := fun _ _ => by simp
-      map_smul' := fun _ _ => by simp }
+    { toFun := fun L ↦ (InnerProductSpace.toDual ℝ (Vel d)).symm L
+      map_add' := fun _ _ ↦ by simp
+      map_smul' := fun _ _ ↦ by simp }
 
 /-- `∇g` as a Schwartz map. -/
 def gradS (g : 𝓢(Vel d, ℝ)) : 𝓢(Vel d, Vel d) :=
@@ -348,10 +348,10 @@ theorem fluxS_apply (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, ℝ)) (v : Vel d) :
   rw [diffMatrix_eq_diffCLM (by linarith)]
   rfl
 
-/-- If `0 ≤ γ`, then the underlying function of `fluxS hγ f g` is given pointwise by `fun v =>
+/-- If `0 ≤ γ`, then the underlying function of `fluxS hγ f g` is given pointwise by `fun v ↦
 diffMatrix γ f v (gradient g v) - g v • drift γ f v`. -/
 theorem coe_fluxS (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, ℝ)) :
-    ⇑(fluxS hγ f g) = fun v => diffMatrix γ f v (gradient g v) - g v • drift γ f v :=
+    ⇑(fluxS hγ f g) = fun v ↦ diffMatrix γ f v (gradient g v) - g v • drift γ f v :=
   funext (fluxS_apply hγ f g)
 
 /-- The trace on `ℒ(ℝᵈ)`. -/
@@ -388,7 +388,7 @@ theorem integrable_of_le_schwartz {u : Vel d → ℝ} (hu : AEStronglyMeasurable
     {C : ℝ} {k : ℕ} (h : ∀ x, |u x| ≤ C * (1 + ‖x‖) ^ k * ‖G x‖) : Integrable u := by
   obtain ⟨S, -, hS⟩ := SchwartzMap.exists_one_add_pow_mul_le G (k + d + 1)
   refine (integrable_one_add_norm_neg.const_mul (|C| * S)).mono' hu
-    (Eventually.of_forall fun x => ?_)
+    (Eventually.of_forall fun x ↦ ?_)
   have hx : 0 < 1 + ‖x‖ := by positivity
   have hpow : (1 + ‖x‖) ^ (-((d : ℝ) + 1)) = 1 / (1 + ‖x‖) ^ (d + 1) := by
     rw [rpow_neg hx.le, one_div]; norm_cast
@@ -405,22 +405,22 @@ theorem integrable_of_le_schwartz {u : Vel d → ℝ} (hu : AEStronglyMeasurable
 
 /-- `(1 + |w|)^p f ∈ L¹` for Schwartz `f` and `p ≥ 0`. -/
 theorem integrable_weight_mul_schwartz (f : 𝓢(Vel d, ℝ)) {p : ℝ} (hp : 0 ≤ p) :
-    Integrable fun w => (1 + ‖w‖) ^ p * f w := by
+    Integrable fun w ↦ (1 + ‖w‖) ^ p * f w := by
   refine integrable_of_le_schwartz (C := 1) (k := ⌈p⌉₊)
-    ((by fun_prop : Continuous fun w : Vel d => (1 + ‖w‖) ^ p).mul
-      f.continuous).aestronglyMeasurable f fun x => ?_
+    ((by fun_prop : Continuous fun w : Vel d ↦ (1 + ‖w‖) ^ p).mul
+      f.continuous).aestronglyMeasurable f fun x ↦ ?_
   have h1 : 1 ≤ 1 + ‖x‖ := by linarith [norm_nonneg x]
   rw [abs_mul, abs_of_nonneg (by positivity), one_mul, ← Real.norm_eq_abs]
   gcongr
   calc (1 + ‖x‖) ^ p ≤ (1 + ‖x‖) ^ (⌈p⌉₊ : ℝ) := rpow_le_rpow_of_exponent_le h1 (Nat.le_ceil p)
     _ = _ := rpow_natCast _ _
 
-/-- If `0 ≤ p`, then `fun w => (1 + ‖w‖) ^ p * ‖gradient f w‖` is integrable. -/
+/-- If `0 ≤ p`, then `fun w ↦ (1 + ‖w‖) ^ p * ‖gradient f w‖` is integrable. -/
 theorem integrable_weight_mul_norm_gradient_schwartz (f : 𝓢(Vel d, ℝ)) {p : ℝ} (hp : 0 ≤ p) :
-    Integrable fun w => (1 + ‖w‖) ^ p * ‖gradient f w‖ := by
+    Integrable fun w ↦ (1 + ‖w‖) ^ p * ‖gradient f w‖ := by
   refine integrable_of_le_schwartz (C := 1) (k := ⌈p⌉₊)
-    ((by fun_prop : Continuous fun w : Vel d => (1 + ‖w‖) ^ p).mul
-      (gradS f).continuous.norm).aestronglyMeasurable (gradS f) fun x => ?_
+    ((by fun_prop : Continuous fun w : Vel d ↦ (1 + ‖w‖) ^ p).mul
+      (gradS f).continuous.norm).aestronglyMeasurable (gradS f) fun x ↦ ?_
   have h1 : 1 ≤ 1 + ‖x‖ := by linarith [norm_nonneg x]
   rw [abs_mul, abs_of_nonneg (by positivity), one_mul, abs_norm, gradS_apply]
   gcongr
@@ -435,50 +435,50 @@ theorem integral_divergence_mul_schwartz (F : 𝓢(Vel d, Vel d)) {ψ : Vel d �
     ∫ v, divergence F v * ψ v = -∫ v, ⟪F v, gradient ψ v⟫ := by
   let 𝔟 := EuclideanSpace.basisFun (Fin d) ℝ
   have hψd : Differentiable ℝ ψ := hψ.differentiable one_ne_zero
-  set Fj : Fin d → 𝓢(Vel d, ℝ) := fun j =>
+  set Fj : Fin d → 𝓢(Vel d, ℝ) := fun j ↦
     SchwartzMap.postcompCLM (𝕜 := ℝ) (innerSL ℝ (𝔟 j)) F with hFj
-  have hFj' : ∀ j x, Fj j x = ⟪𝔟 j, F x⟫ := fun j x => rfl
-  have hdψ : ∀ j, Continuous fun x => fderiv ℝ ψ x (𝔟 j) := fun j =>
+  have hFj' : ∀ j x, Fj j x = ⟪𝔟 j, F x⟫ := fun j x ↦ rfl
+  have hdψ : ∀ j, Continuous fun x ↦ fderiv ℝ ψ x (𝔟 j) := fun j ↦
     (hψ.continuous_fderiv one_ne_zero).clm_apply continuous_const
   have hl : ∀ v, divergence F v * ψ v = ∑ j, ψ v * fderiv ℝ (Fj j) v (𝔟 j) := by
     intro v
     rw [divergence_eq_sum F.differentiableAt, Finset.sum_mul]
-    exact Finset.sum_congr rfl fun j _ => mul_comm _ _
+    exact Finset.sum_congr rfl fun j _ ↦ mul_comm _ _
   have hr : ∀ v, ⟪F v, gradient ψ v⟫ = ∑ j, fderiv ℝ ψ v (𝔟 j) * Fj j v := by
     intro v
     rw [← (𝔟).sum_inner_mul_inner (F v) (gradient ψ v)]
-    refine Finset.sum_congr rfl fun j _ => ?_
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
     rw [real_inner_comm (gradient ψ v) (𝔟 j), inner_gradient_left, hFj']
     simp only [real_inner_comm (𝔟 j) (F v)]
     ring
-  have i1 : ∀ j, Integrable fun x => fderiv ℝ ψ x (𝔟 j) * Fj j x := fun j =>
+  have i1 : ∀ j, Integrable fun x ↦ fderiv ℝ ψ x (𝔟 j) * Fj j x := fun j ↦
     integrable_of_le_schwartz ((hdψ j).mul (Fj j).continuous).aestronglyMeasurable (Fj j)
-      (C := C) (k := k) fun x => by
+      (C := C) (k := k) fun x ↦ by
         rw [abs_mul, ← Real.norm_eq_abs (Fj j x)]
         gcongr
         calc |fderiv ℝ ψ x (𝔟 j)| ≤ ‖fderiv ℝ ψ x‖ * ‖𝔟 j‖ := (fderiv ℝ ψ x).le_opNorm _
           _ = ‖fderiv ℝ ψ x‖ := by simp [𝔟]
           _ ≤ _ := hψ'b x
-  have i2 : ∀ j, Integrable fun x => ψ x * fderiv ℝ (Fj j) x (𝔟 j) := fun j =>
+  have i2 : ∀ j, Integrable fun x ↦ ψ x * fderiv ℝ (Fj j) x (𝔟 j) := fun j ↦
     integrable_of_le_schwartz (hψ.continuous.mul
       (((SchwartzMap.fderivCLM ℝ (Vel d) ℝ (Fj j)).continuous.clm_apply
         continuous_const))).aestronglyMeasurable
-      (SchwartzMap.fderivCLM ℝ (Vel d) ℝ (Fj j)) (C := C) (k := k) fun x => by
+      (SchwartzMap.fderivCLM ℝ (Vel d) ℝ (Fj j)) (C := C) (k := k) fun x ↦ by
         have h2 : |fderiv ℝ (Fj j) x (𝔟 j)| ≤ ‖SchwartzMap.fderivCLM ℝ (Vel d) ℝ (Fj j) x‖ :=
           calc |fderiv ℝ (Fj j) x (𝔟 j)| ≤ ‖fderiv ℝ (Fj j) x‖ * ‖𝔟 j‖ :=
                 (fderiv ℝ (Fj j) x).le_opNorm _
             _ = ‖SchwartzMap.fderivCLM ℝ (Vel d) ℝ (Fj j) x‖ := by simp [𝔟]
         rw [abs_mul]
         exact mul_le_mul (hψb x) h2 (abs_nonneg _) (le_trans (abs_nonneg _) (hψb x))
-  have i3 : ∀ j, Integrable fun x => ψ x * Fj j x := fun j =>
+  have i3 : ∀ j, Integrable fun x ↦ ψ x * Fj j x := fun j ↦
     integrable_of_le_schwartz (hψ.continuous.mul (Fj j).continuous).aestronglyMeasurable (Fj j)
-      (C := C) (k := k) fun x => by rw [abs_mul, ← Real.norm_eq_abs (Fj j x)]; gcongr; exact hψb x
+      (C := C) (k := k) fun x ↦ by rw [abs_mul, ← Real.norm_eq_abs (Fj j x)]; gcongr; exact hψb x
   simp_rw [hl, hr]
-  rw [integral_finsetSum _ fun j _ => i2 j, integral_finsetSum _ fun j _ => i1 j,
+  rw [integral_finsetSum _ fun j _ ↦ i2 j, integral_finsetSum _ fun j _ ↦ i1 j,
     ← Finset.sum_neg_distrib]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   exact integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable (i1 j) (i2 j) (i3 j)
-    (fun x _ => hψd x) (fun x _ => (Fj j).differentiableAt)
+    (fun x _ ↦ hψd x) (fun x _ ↦ (Fj j).differentiableAt)
 
 end SchwartzIBP
 
@@ -496,7 +496,7 @@ theorem landauFlux_schwartz (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, ℝ)) :
 theorem collision_add_left_schwartz (hγ : 0 ≤ γ) (f₁ f₂ g : 𝓢(Vel d, ℝ)) :
     collision γ (⇑f₁ + ⇑f₂) g = collision γ f₁ g + collision γ f₂ g := by
   funext v
-  have h : landauFlux γ (⇑f₁ + ⇑f₂) g = fun x => fluxS hγ f₁ g x + fluxS hγ f₂ g x := by
+  have h : landauFlux γ (⇑f₁ + ⇑f₂) g = fun x ↦ fluxS hγ f₁ g x + fluxS hγ f₂ g x := by
     funext x
     rw [← landauFlux_schwartz, ← landauFlux_schwartz]
     exact landauFlux_add_left (by linarith) f₁.continuous.aestronglyMeasurable
@@ -510,7 +510,7 @@ theorem collision_add_left_schwartz (hγ : 0 ≤ γ) (f₁ f₂ g : 𝓢(Vel d, 
 theorem collision_add_right_schwartz (hγ : 0 ≤ γ) (f g₁ g₂ : 𝓢(Vel d, ℝ)) :
     collision γ f (⇑g₁ + ⇑g₂) = collision γ f g₁ + collision γ f g₂ := by
   funext v
-  have h : landauFlux γ f (⇑g₁ + ⇑g₂) = fun x => fluxS hγ f g₁ x + fluxS hγ f g₂ x := by
+  have h : landauFlux γ f (⇑g₁ + ⇑g₂) = fun x ↦ fluxS hγ f g₁ x + fluxS hγ f g₂ x := by
     funext x
     rw [← landauFlux_schwartz, ← landauFlux_schwartz]
     exact landauFlux_add_right (by linarith) f.continuous.aestronglyMeasurable
@@ -522,9 +522,9 @@ theorem collision_add_right_schwartz (hγ : 0 ≤ γ) (f g₁ g₂ : 𝓢(Vel d,
 /-- **Conservation of mass**: `∫ Q(f, g) = 0` on Schwartz functions. -/
 theorem integral_collision_schwartz (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, ℝ)) :
     ∫ v, collision γ f g v = 0 := by
-  have h := integral_divergence_mul_schwartz (fluxS hγ f g) (ψ := fun _ => (1 : ℝ))
-    contDiff_const (C := 1) (k := 0) (fun v => by simp) (fun v => by simp)
-  have hg : ∀ v : Vel d, gradient (fun _ : Vel d => (1 : ℝ)) v = 0 := fun v => by
+  have h := integral_divergence_mul_schwartz (fluxS hγ f g) (ψ := fun _ ↦ (1 : ℝ))
+    contDiff_const (C := 1) (k := 0) (fun v ↦ by simp) (fun v ↦ by simp)
+  have hg : ∀ v : Vel d, gradient (fun _ : Vel d ↦ (1 : ℝ)) v = 0 := fun v ↦ by
     simp [gradient]
   simp only [mul_one, hg, inner_zero_right, integral_zero, neg_zero] at h
   rw [collision_eq_divergence, landauFlux_schwartz hγ]
@@ -567,26 +567,26 @@ theorem norm_fluxKernel_le (hγ : 0 ≤ γ) (f g : Vel d → ℝ) (v w : Vel d) 
         · exact k2.trans (by gcongr)
     _ = _ := by ring
 
-/-- Assume `-1 < γ`, `z` is continuous, and `e` is continuous. Then the map `fun x => kernel γ (z
+/-- Assume `-1 < γ`, `z` is continuous, and `e` is continuous. Then the map `fun x ↦ kernel γ (z
 x) (e x)` is continuous. -/
 theorem continuous_kernel_comp (hγ : -1 < γ) {X : Type*} [TopologicalSpace X] {z e : X → Vel d}
-    (hz : Continuous z) (he : Continuous e) : Continuous fun x => kernel γ (z x) (e x) := by
-  have h : Continuous fun x => kernelCLM γ (z x) (e x) :=
+    (hz : Continuous z) (he : Continuous e) : Continuous fun x ↦ kernel γ (z x) (e x) := by
+  have h : Continuous fun x ↦ kernelCLM γ (z x) (e x) :=
     ((continuous_kernelCLM hγ).comp hz).clm_apply he
   simpa only [kernelCLM_apply] using h
 
-/-- If `0 ≤ γ`, then `fun q : Vel d × Vel d => fluxKernel γ h₁ h₂ q.1 q.2` is continuous. -/
+/-- If `0 ≤ γ`, then `fun q : Vel d × Vel d ↦ fluxKernel γ h₁ h₂ q.1 q.2` is continuous. -/
 theorem continuous_fluxKernel (hγ : 0 ≤ γ) (h₁ h₂ : 𝓢(Vel d, ℝ)) :
-    Continuous fun q : Vel d × Vel d => fluxKernel γ h₁ h₂ q.1 q.2 := by
+    Continuous fun q : Vel d × Vel d ↦ fluxKernel γ h₁ h₂ q.1 q.2 := by
   have hg1 : Continuous (gradient (⇑h₁)) := (gradS h₁).continuous
   have hg2 : Continuous (gradient (⇑h₂)) := (gradS h₂).continuous
-  have hs : Continuous fun q : Vel d × Vel d => q.1 - q.2 := continuous_fst.sub continuous_snd
-  have k1 : Continuous fun q : Vel d × Vel d => kernel γ (q.1 - q.2) (gradient h₂ q.1) :=
+  have hs : Continuous fun q : Vel d × Vel d ↦ q.1 - q.2 := continuous_fst.sub continuous_snd
+  have k1 : Continuous fun q : Vel d × Vel d ↦ kernel γ (q.1 - q.2) (gradient h₂ q.1) :=
     continuous_kernel_comp (by linarith) hs (hg2.comp continuous_fst)
-  have k2 : Continuous fun q : Vel d × Vel d => kernel γ (q.1 - q.2) (gradient h₁ q.2) :=
+  have k2 : Continuous fun q : Vel d × Vel d ↦ kernel γ (q.1 - q.2) (gradient h₁ q.2) :=
     continuous_kernel_comp (by linarith) hs (hg1.comp continuous_snd)
-  have a1 : Continuous fun q : Vel d × Vel d => h₁ q.2 := h₁.continuous.comp continuous_snd
-  have a2 : Continuous fun q : Vel d × Vel d => h₂ q.1 := h₂.continuous.comp continuous_fst
+  have a1 : Continuous fun q : Vel d × Vel d ↦ h₁ q.2 := h₁.continuous.comp continuous_snd
+  have a2 : Continuous fun q : Vel d × Vel d ↦ h₂ q.1 := h₂.continuous.comp continuous_fst
   exact (a1.smul k1).sub (a2.smul k2)
 
 /-- If `0 ≤ γ`, then `landauFlux γ f g v` is the integral `∫ w, fluxKernel γ f g v w`. -/
@@ -595,9 +595,9 @@ theorem landauFlux_eq_integral_fluxKernel (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, �
   flux_eq_integral (by linarith) f.differentiable (integrable_weight_mul_schwartz f (by linarith))
     (integrable_weight_mul_norm_gradient_schwartz f (by linarith)) g v
 
-/-- If `0 ≤ γ`, then `fun w => fluxKernel γ f g v w` is integrable. -/
+/-- If `0 ≤ γ`, then `fun w ↦ fluxKernel γ f g v w` is integrable. -/
 theorem integrable_fluxKernel (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, ℝ)) (v : Vel d) :
-    Integrable (fun w => fluxKernel γ f g v w) :=
+    Integrable (fun w ↦ fluxKernel γ f g v w) :=
   (integrable_smul_kernel (by linarith) f.continuous.aestronglyMeasurable
     (integrable_weight_mul_schwartz f (by linarith)) v _).sub
     ((integrable_kernel_gradient (by linarith)
@@ -618,39 +618,39 @@ theorem norm_quad_grad_le (b : Vel d) (c : ℝ) (v : Vel d) :
 /-- The symmetrized double integral vanishes. -/
 theorem integrable_uncurry_fluxKernel (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, ℝ)) {b : Vel d} {c : ℝ}
     {p : Vel d → Vel d} {K : Vel d → Vel d → ℝ}
-    (hK : K = fun v w => ⟪fluxKernel γ f g v w + fluxKernel γ g f v w, p v⟫)
-    (hp : p = fun v => b + (2 * c) • v) :
+    (hK : K = fun v w ↦ ⟪fluxKernel γ f g v w + fluxKernel γ g f v w, p v⟫)
+    (hp : p = fun v ↦ b + (2 * c) • v) :
     Integrable (Function.uncurry K) (volume.prod volume) := by
-  obtain ⟨Wt, hWt⟩ : ∃ Wt : Vel d → ℝ, Wt = fun x => (1 + ‖x‖) ^ (γ + 4) := ⟨_, rfl⟩
-  have hW : ∀ x : Vel d, 0 ≤ Wt x := fun x => by rw [hWt]; positivity
-  have hA : ∀ (h : 𝓢(Vel d, ℝ)), Integrable fun x => Wt x * |h x| := fun h => by
+  obtain ⟨Wt, hWt⟩ : ∃ Wt : Vel d → ℝ, Wt = fun x ↦ (1 + ‖x‖) ^ (γ + 4) := ⟨_, rfl⟩
+  have hW : ∀ x : Vel d, 0 ≤ Wt x := fun x ↦ by rw [hWt]; positivity
+  have hA : ∀ (h : 𝓢(Vel d, ℝ)), Integrable fun x ↦ Wt x * |h x| := fun h ↦ by
     have := (integrable_weight_mul_schwartz h (p := γ + 4) (by linarith)).norm
-    refine this.congr (Eventually.of_forall fun x => ?_)
+    refine this.congr (Eventually.of_forall fun x ↦ ?_)
     simp only [norm_mul, Real.norm_eq_abs, hWt]
     rw [abs_of_nonneg (by positivity)]
-  have hB : ∀ (h : 𝓢(Vel d, ℝ)), Integrable fun x => Wt x * ‖gradient h x‖ := fun h => by
+  have hB : ∀ (h : 𝓢(Vel d, ℝ)), Integrable fun x ↦ Wt x * ‖gradient h x‖ := fun h ↦ by
     rw [hWt]; exact integrable_weight_mul_norm_gradient_schwartz h (p := γ + 4) (by linarith)
   obtain ⟨Cp, hCp⟩ : ∃ Cp : ℝ, Cp = ‖b‖ + 2 * |c| := ⟨_, rfl⟩
   have hCp0 : 0 ≤ Cp := by rw [hCp]; positivity
-  have i1 : Integrable (fun q : Vel d × Vel d => (Wt q.1 * ‖gradient g q.1‖) * (Wt q.2 * |f q.2|))
+  have i1 : Integrable (fun q : Vel d × Vel d ↦ (Wt q.1 * ‖gradient g q.1‖) * (Wt q.2 * |f q.2|))
       (volume.prod volume) := (hB g).mul_prod (hA f)
-  have i2 : Integrable (fun q : Vel d × Vel d => (Wt q.1 * |g q.1|) * (Wt q.2 * ‖gradient f q.2‖))
+  have i2 : Integrable (fun q : Vel d × Vel d ↦ (Wt q.1 * |g q.1|) * (Wt q.2 * ‖gradient f q.2‖))
       (volume.prod volume) := (hA g).mul_prod (hB f)
-  have i3 : Integrable (fun q : Vel d × Vel d => (Wt q.1 * ‖gradient f q.1‖) * (Wt q.2 * |g q.2|))
+  have i3 : Integrable (fun q : Vel d × Vel d ↦ (Wt q.1 * ‖gradient f q.1‖) * (Wt q.2 * |g q.2|))
       (volume.prod volume) := (hB f).mul_prod (hA g)
-  have i4 : Integrable (fun q : Vel d × Vel d => (Wt q.1 * |f q.1|) * (Wt q.2 * ‖gradient g q.2‖))
+  have i4 : Integrable (fun q : Vel d × Vel d ↦ (Wt q.1 * |f q.1|) * (Wt q.2 * ‖gradient g q.2‖))
       (volume.prod volume) := (hA f).mul_prod (hB g)
   have hdom := (((i1.add i2).add (i3.add i4)).const_mul (2 * Cp))
   have hmeas : AEStronglyMeasurable (Function.uncurry K) (volume.prod volume) := by
-    have hc : Continuous fun q : Vel d × Vel d =>
+    have hc : Continuous fun q : Vel d × Vel d ↦
         ⟪fluxKernel γ f g q.1 q.2 + fluxKernel γ g f q.1 q.2, b + (2 * c) • q.1⟫ :=
       ((continuous_fluxKernel hγ f g).add (continuous_fluxKernel hγ g f)).inner
         (continuous_const.add (continuous_fst.const_smul (2 * c)))
-    have e : Function.uncurry K = fun q : Vel d × Vel d =>
+    have e : Function.uncurry K = fun q : Vel d × Vel d ↦
         ⟪fluxKernel γ f g q.1 q.2 + fluxKernel γ g f q.1 q.2, b + (2 * c) • q.1⟫ := by
       funext q; simp only [Function.uncurry, hK, hp]
     rw [e]; exact hc.aestronglyMeasurable
-  refine hdom.mono' hmeas (Eventually.of_forall fun q => ?_)
+  refine hdom.mono' hmeas (Eventually.of_forall fun q ↦ ?_)
   obtain ⟨v, w⟩ := q
   simp only [Function.uncurry_apply_pair, hK, Real.norm_eq_abs, Pi.add_apply]
   have e1 := norm_fluxKernel_le hγ f g v w
@@ -684,16 +684,16 @@ theorem integrable_uncurry_fluxKernel (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, ℝ)) 
 -/
 theorem integral_inner_flux_add_flux (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, ℝ)) (b : Vel d) (c : ℝ) :
     ∫ v, ⟪landauFlux γ f g v + landauFlux γ g f v, b + (2 * c) • v⟫ = 0 := by
-  obtain ⟨p, hp⟩ : ∃ p : Vel d → Vel d, p = fun v => b + (2 * c) • v := ⟨_, rfl⟩
+  obtain ⟨p, hp⟩ : ∃ p : Vel d → Vel d, p = fun v ↦ b + (2 * c) • v := ⟨_, rfl⟩
   obtain ⟨K, hK⟩ : ∃ K : Vel d → Vel d → ℝ,
-      K = fun v w => ⟪fluxKernel γ f g v w + fluxKernel γ g f v w, p v⟫ := ⟨_, rfl⟩
+      K = fun v w ↦ ⟪fluxKernel γ f g v w + fluxKernel γ g f v w, p v⟫ := ⟨_, rfl⟩
   have hin : ∀ v, ⟪landauFlux γ f g v + landauFlux γ g f v, b + (2 * c) • v⟫ =
       ∫ w, K v w := by
     intro v
     rw [landauFlux_eq_integral_fluxKernel hγ, landauFlux_eq_integral_fluxKernel hγ,
       ← integral_add (integrable_fluxKernel hγ f g v) (integrable_fluxKernel hγ g f v),
       real_inner_comm, show b + (2 * c) • v = p v by rw [hp],
-      ← integral_inner (𝕜 := ℝ) (f := fun w => fluxKernel γ f g v w + fluxKernel γ g f v w)
+      ← integral_inner (𝕜 := ℝ) (f := fun w ↦ fluxKernel γ f g v w + fluxKernel γ g f v w)
         ((integrable_fluxKernel hγ f g v).add (integrable_fluxKernel hγ g f v)) (p v), hK]
     simp only [real_inner_comm]
   have hsym : ∀ v w, K v w + K w v = 0 := by
@@ -719,10 +719,10 @@ theorem integral_collision_add_mul_schwartz (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, 
     (hψ : IsCollisionInvariant ψ) :
     ∫ v, (collision γ f g v + collision γ g f v) * ψ v = 0 := by
   obtain ⟨a, b, c, hψ⟩ := hψ
-  have hψe : ψ = fun x => a + ⟪b, x⟫ + c * ‖x‖ ^ 2 := funext hψ
+  have hψe : ψ = fun x ↦ a + ⟪b, x⟫ + c * ‖x‖ ^ 2 := funext hψ
   subst hψe
-  have hgrad : ∀ v, gradient (fun x : Vel d => a + ⟪b, x⟫ + c * ‖x‖ ^ 2) v = b + (2 * c) • v :=
-    fun v => (hasGradientAt_quadratic a b c v).gradient
+  have hgrad : ∀ v, gradient (fun x : Vel d ↦ a + ⟪b, x⟫ + c * ‖x‖ ^ 2) v = b + (2 * c) • v :=
+    fun v ↦ (hasGradientAt_quadratic a b c v).gradient
   have hsum : ∀ v, collision γ f g v + collision γ g f v =
       divergence (fluxS hγ f g + fluxS hγ g f) v := by
     intro v
@@ -732,11 +732,11 @@ theorem integral_collision_add_mul_schwartz (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, 
     rfl
   set C := |a| + ‖b‖ + 2 * |c| + 1 with hC
   have hC0 : 0 ≤ ‖b‖ + 2 * |c| := by positivity
-  have hψc : ContDiff ℝ 1 fun x : Vel d => a + ⟪b, x⟫ + c * ‖x‖ ^ 2 := by
-    have : ContDiff ℝ 1 fun x : Vel d => ‖x‖ ^ 2 := contDiff_norm_sq ℝ
+  have hψc : ContDiff ℝ 1 fun x : Vel d ↦ a + ⟪b, x⟫ + c * ‖x‖ ^ 2 := by
+    have : ContDiff ℝ 1 fun x : Vel d ↦ ‖x‖ ^ 2 := contDiff_norm_sq ℝ
     exact (contDiff_const.add (contDiff_const.inner ℝ contDiff_id)).add (contDiff_const.mul this)
   have h := integral_divergence_mul_schwartz (fluxS hγ f g + fluxS hγ g f) hψc (C := C) (k := 2)
-    (fun v => by
+    (fun v ↦ by
       have h1 : 1 ≤ 1 + ‖v‖ := by linarith [norm_nonneg v]
       have hbv : |⟪b, v⟫| ≤ ‖b‖ * ‖v‖ := abs_real_inner_le_norm b v
       calc |a + ⟪b, v⟫ + c * ‖v‖ ^ 2| ≤ |a| + ‖b‖ * ‖v‖ + |c| * ‖v‖ ^ 2 := by
@@ -747,10 +747,10 @@ theorem integral_collision_add_mul_schwartz (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, 
             rw [hC]; nlinarith [norm_nonneg v, abs_nonneg a, norm_nonneg b, abs_nonneg c,
               mul_nonneg (norm_nonneg b) (norm_nonneg v), mul_nonneg (abs_nonneg c)
                 (sq_nonneg ‖v‖), mul_nonneg (abs_nonneg a) (norm_nonneg v)])
-    (fun v => by
+    (fun v ↦ by
       have h1 : 1 ≤ 1 + ‖v‖ := by linarith [norm_nonneg v]
-      rw [show ‖fderiv ℝ (fun x : Vel d => a + ⟪b, x⟫ + c * ‖x‖ ^ 2) v‖ =
-        ‖gradient (fun x : Vel d => a + ⟪b, x⟫ + c * ‖x‖ ^ 2) v‖ by
+      rw [show ‖fderiv ℝ (fun x : Vel d ↦ a + ⟪b, x⟫ + c * ‖x‖ ^ 2) v‖ =
+        ‖gradient (fun x : Vel d ↦ a + ⟪b, x⟫ + c * ‖x‖ ^ 2) v‖ by
           rw [gradient, LinearIsometryEquiv.norm_map], hgrad]
       refine (norm_quad_grad_le b c v).trans ?_
       rw [rpow_two]
@@ -787,52 +787,52 @@ theorem integral_comp_linearIsometryEquiv {E : Type*} [NormedAddCommGroup E] [No
     (φ : Vel d → E) : ∫ x, φ (R x) = ∫ x, φ x :=
   R.measurePreserving.integral_comp R.toHomeomorph.measurableEmbedding φ
 
-/-- `diffMatrix γ (fun w => f (R w)) v e` equals `R.symm (diffMatrix γ f (R v) (R e))`. -/
+/-- `diffMatrix γ (fun w ↦ f (R w)) v e` equals `R.symm (diffMatrix γ f (R v) (R e))`. -/
 theorem diffMatrix_comp_linearIsometryEquiv (f : Vel d → ℝ) (v e : Vel d) :
-    diffMatrix γ (fun w => f (R w)) v e = R.symm (diffMatrix γ f (R v) (R e)) := by
+    diffMatrix γ (fun w ↦ f (R w)) v e = R.symm (diffMatrix γ f (R v) (R e)) := by
   unfold diffMatrix
   rw [← integral_comp_linearIsometryEquiv R.symm]
   have h : ∀ u, f (R (R.symm u)) • kernel γ (v - R.symm u) e =
-      R.symm (f u • kernel γ (R v - u) (R e)) := fun u => by
+      R.symm (f u • kernel γ (R v - u) (R e)) := fun u ↦ by
     rw [LinearIsometryEquiv.apply_symm_apply, map_smul, ← kernel_map R.symm, map_sub,
       LinearIsometryEquiv.symm_apply_apply, LinearIsometryEquiv.symm_apply_apply]
   simp_rw [h]
   exact R.symm.toLinearIsometry.integral_comp_comm _
 
-/-- `drift γ (fun w => f (R w)) v` equals `R.symm (drift γ f (R v))`. -/
+/-- `drift γ (fun w ↦ f (R w)) v` equals `R.symm (drift γ f (R v))`. -/
 theorem drift_comp_linearIsometryEquiv (f : Vel d → ℝ) (v : Vel d) :
-    drift γ (fun w => f (R w)) v = R.symm (drift γ f (R v)) := by
+    drift γ (fun w ↦ f (R w)) v = R.symm (drift γ f (R v)) := by
   unfold drift
   rw [← integral_comp_linearIsometryEquiv R.symm]
   have h : ∀ u, f (R (R.symm u)) • kernelDiv γ (v - R.symm u) =
-      R.symm (f u • kernelDiv γ (R v - u)) := fun u => by
+      R.symm (f u • kernelDiv γ (R v - u)) := fun u ↦ by
     rw [LinearIsometryEquiv.apply_symm_apply, map_smul, ← kernelDiv_map R.symm, map_sub,
       LinearIsometryEquiv.symm_apply_apply]
   simp_rw [h]
   exact R.symm.toLinearIsometry.integral_comp_comm _
 
-/-- The Fréchet derivative of `fun w => g (R w)` at `v` equals `(fderiv ℝ g (R v)).comp (R : Vel d
+/-- The Fréchet derivative of `fun w ↦ g (R w)` at `v` equals `(fderiv ℝ g (R v)).comp (R : Vel d
 →L[ℝ] Vel d)`. -/
 theorem fderiv_comp_linearIsometryEquiv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (g : Vel d → E) (v : Vel d) :
-    fderiv ℝ (fun w => g (R w)) v = (fderiv ℝ g (R v)).comp (R : Vel d →L[ℝ] Vel d) :=
+    fderiv ℝ (fun w ↦ g (R w)) v = (fderiv ℝ g (R v)).comp (R : Vel d →L[ℝ] Vel d) :=
   R.toContinuousLinearEquiv.comp_right_fderiv (f := g) (x := v)
 
-/-- The gradient of `fun w => g (R w)` at `v` equals `R.symm (gradient g (R v))`. -/
+/-- The gradient of `fun w ↦ g (R w)` at `v` equals `R.symm (gradient g (R v))`. -/
 theorem gradient_comp_linearIsometryEquiv (g : Vel d → ℝ) (v : Vel d) :
-    gradient (fun w => g (R w)) v = R.symm (gradient g (R v)) := by
-  refine ext_inner_right ℝ fun h => ?_
-  rw [inner_gradient_left (f := fun w => g (R w)), fderiv_comp_linearIsometryEquiv,
+    gradient (fun w ↦ g (R w)) v = R.symm (gradient g (R v)) := by
+  refine ext_inner_right ℝ fun h ↦ ?_
+  rw [inner_gradient_left (f := fun w ↦ g (R w)), fderiv_comp_linearIsometryEquiv,
     ← LinearIsometryEquiv.inner_map_map R, LinearIsometryEquiv.apply_symm_apply,
     inner_gradient_left]
   rfl
 
-/-- `divergence (fun w => R.symm (F (R w))) v` equals `divergence F (R v)`. -/
+/-- `divergence (fun w ↦ R.symm (F (R w))) v` equals `divergence F (R v)`. -/
 theorem divergence_comp_linearIsometryEquiv (F : Vel d → Vel d) (v : Vel d) :
-    divergence (fun w => R.symm (F (R w))) v = divergence F (R v) := by
-  have h1 : fderiv ℝ (fun w => R.symm (F (R w))) v =
+    divergence (fun w ↦ R.symm (F (R w))) v = divergence F (R v) := by
+  have h1 : fderiv ℝ (fun w ↦ R.symm (F (R w))) v =
       (R.symm : Vel d →L[ℝ] Vel d).comp ((fderiv ℝ F (R v)).comp (R : Vel d →L[ℝ] Vel d)) := by
-    rw [show (fun w => R.symm (F (R w))) = R.symm ∘ (fun w => F (R w)) from rfl,
+    rw [show (fun w ↦ R.symm (F (R w))) = R.symm ∘ (fun w ↦ F (R w)) from rfl,
       LinearIsometryEquiv.comp_fderiv, fderiv_comp_linearIsometryEquiv]
   rw [divergence, divergence, h1]
   have h2 : (((R.symm : Vel d →L[ℝ] Vel d).comp ((fderiv ℝ F (R v)).comp
@@ -844,16 +844,16 @@ theorem divergence_comp_linearIsometryEquiv (F : Vel d → Vel d) (v : Vel d) :
 /-- **Rotation invariance** of the Landau operator, unconditionally:
 `Q(f ∘ R, g ∘ R) = Q(f, g) ∘ R` for every linear isometry `R`. -/
 theorem collision_comp_linearIsometryEquiv (f g : Vel d → ℝ) (v : Vel d) :
-    collision γ (fun w => f (R w)) (fun w => g (R w)) v = collision γ f g (R v) := by
-  have hF : (fun x => diffMatrix γ (fun w => f (R w)) x (gradient (fun w => g (R w)) x) -
-      g (R x) • drift γ (fun w => f (R w)) x) =
-      fun x => R.symm (diffMatrix γ f (R x) (gradient g (R x)) - g (R x) • drift γ f (R x)) := by
+    collision γ (fun w ↦ f (R w)) (fun w ↦ g (R w)) v = collision γ f g (R v) := by
+  have hF : (fun x ↦ diffMatrix γ (fun w ↦ f (R w)) x (gradient (fun w ↦ g (R w)) x) -
+      g (R x) • drift γ (fun w ↦ f (R w)) x) =
+      fun x ↦ R.symm (diffMatrix γ f (R x) (gradient g (R x)) - g (R x) • drift γ f (R x)) := by
     funext x
     rw [gradient_comp_linearIsometryEquiv, diffMatrix_comp_linearIsometryEquiv,
       drift_comp_linearIsometryEquiv, LinearIsometryEquiv.apply_symm_apply, map_sub, map_smul]
   rw [collision, hF]
   exact divergence_comp_linearIsometryEquiv R
-    (fun y => diffMatrix γ f y (gradient g y) - g y • drift γ f y) v
+    (fun y ↦ diffMatrix γ f y (gradient g y) - g y • drift γ f y) v
 
 end Rotation
 
@@ -869,14 +869,14 @@ theorem exists_inner_diffMatrix_maxwellian_le (hγ : 0 ≤ γ) (hθ : 0 < θ) :
     ∃ C : ℝ, 0 < C ∧ ∀ v ξ : Vel d,
       ⟪diffMatrix γ (maxwellian 1 0 θ) v ξ, ξ⟫ ≤ C * (1 + ‖v‖) ^ (γ + 2) * ‖ξ‖ ^ 2 ∧
       ⟪diffMatrix γ (maxwellian 1 0 θ) v v, v⟫ ≤ C * (1 + ‖v‖) ^ (γ + 2) := by
-  have hM0 : ∀ w, 0 ≤ maxwellian (d := d) 1 0 θ w := fun w => (maxwellian_pos one_pos hθ w).le
+  have hM0 : ∀ w, 0 ≤ maxwellian (d := d) 1 0 θ w := fun w ↦ (maxwellian_pos one_pos hθ w).le
   have hMm : Measurable (maxwellian (d := d) 1 0 θ) := continuous_maxwellian.measurable
-  have hi1 : Integrable fun w : Vel d => (1 + ‖w - 0‖) ^ (γ + 2) * maxwellian 1 0 θ w :=
+  have hi1 : Integrable fun w : Vel d ↦ (1 + ‖w - 0‖) ^ (γ + 2) * maxwellian 1 0 θ w :=
     integrable_weight_center_mul_maxwellian hθ (by linarith) 0
-  have hi2 : Integrable fun w : Vel d =>
+  have hi2 : Integrable fun w : Vel d ↦
       (1 + ‖w - 0‖) ^ (γ + 2) * (‖w - 0‖ ^ 2 * maxwellian 1 0 θ w) := by
     refine (integrable_weight_center_mul_maxwellian (ρ := 1) hθ (k := γ + 4) (by linarith)
-      (0 : Vel d)).mono' (by fun_prop) (Eventually.of_forall fun w => ?_)
+      (0 : Vel d)).mono' (by fun_prop) (Eventually.of_forall fun w ↦ ?_)
     have hW : 0 < 1 + ‖w - 0‖ := by positivity
     have e : (1 + ‖w - 0‖) ^ (γ + 4) = (1 + ‖w - 0‖) ^ (γ + 2) * (1 + ‖w - 0‖) ^ 2 := by
       rw [show γ + 4 = (γ + 2) + 2 by ring, rpow_add hW, rpow_two]
@@ -890,9 +890,9 @@ theorem exists_inner_diffMatrix_maxwellian_le (hγ : 0 ≤ γ) (hθ : 0 < θ) :
   set I0 := ∫ w : Vel d, (1 + ‖w - 0‖) ^ (γ + 2) * |maxwellian 1 0 θ w| with hI0
   set I2 := ∫ w : Vel d, (1 + ‖w - 0‖) ^ (γ + 2) * (‖w - 0‖ ^ 2 * |maxwellian 1 0 θ w|)
     with hI2
-  have hI00 : 0 ≤ I0 := integral_nonneg fun w => by positivity
-  have hI20 : 0 ≤ I2 := integral_nonneg fun w => by positivity
-  refine ⟨2 * (I0 + I2) + 1, by positivity, fun v ξ => ⟨?_, ?_⟩⟩
+  have hI00 : 0 ≤ I0 := integral_nonneg fun w ↦ by positivity
+  have hI20 : 0 ≤ I2 := integral_nonneg fun w ↦ by positivity
+  refine ⟨2 * (I0 + I2) + 1, by positivity, fun v ξ ↦ ⟨?_, ?_⟩⟩
   · have h := norm_diffMatrix_le (by linarith) hi1 v ξ
     simp only [sub_zero] at h
     have hv : 0 ≤ (1 + ‖v‖) ^ (γ + 2) := by positivity
@@ -915,15 +915,15 @@ theorem exists_inner_diffMatrix_maxwellian_le (hγ : 0 ≤ γ) (hθ : 0 < θ) :
 
 /-- `∫ (1 + |v|)^p (g² + |Dg|²) < ∞` for Schwartz `g`. -/
 theorem integrable_weight_mul_sq_and_sq_schwartz (g : 𝓢(Vel d, ℝ)) {p : ℝ} (hp : 0 ≤ p) :
-    (Integrable fun v => (1 + ‖v‖) ^ p * g v ^ 2) ∧
-      Integrable fun v => (1 + ‖v‖) ^ p * ‖fderiv ℝ g v‖ ^ 2 := by
+    (Integrable fun v ↦ (1 + ‖v‖) ^ p * g v ^ 2) ∧
+      Integrable fun v ↦ (1 + ‖v‖) ^ p * ‖fderiv ℝ g v‖ ^ 2 := by
   obtain ⟨S, hS0, hS⟩ := SchwartzMap.exists_one_add_pow_mul_le g 0
   obtain ⟨S', hS0', hS'⟩ := SchwartzMap.exists_one_add_pow_mul_le
     (SchwartzMap.fderivCLM ℝ (Vel d) ℝ g) 0
   simp only [pow_zero, one_mul] at hS hS'
-  have h1 : Integrable fun v => (1 + ‖v‖) ^ p * g v ^ 2 := by
+  have h1 : Integrable fun v ↦ (1 + ‖v‖) ^ p * g v ^ 2 := by
     refine (((integrable_weight_mul_schwartz g hp).norm).const_mul S).mono' (by fun_prop)
-      (Eventually.of_forall fun v => ?_)
+      (Eventually.of_forall fun v ↦ ?_)
     have hv : 0 ≤ (1 + ‖v‖) ^ p := by positivity
     rw [Real.norm_eq_abs, abs_of_nonneg (by positivity), norm_mul, Real.norm_eq_abs,
       abs_of_nonneg hv, Real.norm_eq_abs, sq]
@@ -933,10 +933,10 @@ theorem integrable_weight_mul_sq_and_sq_schwartz (g : 𝓢(Vel d, ℝ)) {p : ℝ
           mul_le_mul_of_nonneg_left (by rw [← abs_mul]; exact le_abs_self _) hv
       _ ≤ (1 + ‖v‖) ^ p * (S * |g v|) := by gcongr
       _ = _ := by ring
-  have h2 : Integrable fun v => (1 + ‖v‖) ^ p * ‖fderiv ℝ g v‖ ^ 2 := by
+  have h2 : Integrable fun v ↦ (1 + ‖v‖) ^ p * ‖fderiv ℝ g v‖ ^ 2 := by
     have hn := integrable_weight_mul_norm_gradient_schwartz g hp
-    refine (hn.const_mul S').mono' ?_ (Eventually.of_forall fun v => ?_)
-    · exact ((by fun_prop : Continuous fun v : Vel d => (1 + ‖v‖) ^ p).mul
+    refine (hn.const_mul S').mono' ?_ (Eventually.of_forall fun v ↦ ?_)
+    · exact ((by fun_prop : Continuous fun v : Vel d ↦ (1 + ‖v‖) ^ p).mul
         ((SchwartzMap.fderivCLM ℝ (Vel d) ℝ g).continuous.norm.pow 2)).aestronglyMeasurable
     · have hv : 0 ≤ (1 + ‖v‖) ^ p := by positivity
       have hg : ‖gradient g v‖ = ‖fderiv ℝ g v‖ := by
@@ -949,16 +949,16 @@ theorem integrable_weight_mul_sq_and_sq_schwartz (g : 𝓢(Vel d, ℝ)) {p : ℝ
         _ = _ := by ring
   exact ⟨h1, h2⟩
 
-/-- If `0 ≤ p`, then `fun v => (1 + ‖v‖) ^ p * (g v ^ 2 + ‖fderiv ℝ g v‖ ^ 2)` is integrable. -/
+/-- If `0 ≤ p`, then `fun v ↦ (1 + ‖v‖) ^ p * (g v ^ 2 + ‖fderiv ℝ g v‖ ^ 2)` is integrable. -/
 theorem integrable_weight_mul_sq_add_sq_schwartz (g : 𝓢(Vel d, ℝ)) {p : ℝ} (hp : 0 ≤ p) :
-    Integrable fun v => (1 + ‖v‖) ^ p * (g v ^ 2 + ‖fderiv ℝ g v‖ ^ 2) := by
+    Integrable fun v ↦ (1 + ‖v‖) ^ p * (g v ^ 2 + ‖fderiv ℝ g v‖ ^ 2) := by
   obtain ⟨h1, h2⟩ := integrable_weight_mul_sq_and_sq_schwartz g hp
-  exact (h1.add h2).congr (Eventually.of_forall fun v => by simp only [mul_add, Pi.add_apply])
+  exact (h1.add h2).congr (Eventually.of_forall fun v ↦ by simp only [mul_add, Pi.add_apply])
 
 /-- `div (g v • v) = d g + ⟪∇g, v⟫`. -/
 theorem divergence_smul_id {g : Vel d → ℝ} {v : Vel d} (hg : DifferentiableAt ℝ g v) :
-    divergence (fun x => g x • x) v = d * g v + fderiv ℝ g v v := by
-  have h : HasFDerivAt (fun x => g x • x)
+    divergence (fun x ↦ g x • x) v = d * g v + fderiv ℝ g v v := by
+  have h : HasFDerivAt (fun x ↦ g x • x)
       (g v • ContinuousLinearMap.id ℝ (Vel d) + (fderiv ℝ g v).smulRight v) v :=
     hg.hasFDerivAt.smul (hasFDerivAt_id v)
   have e : (((fderiv ℝ g v).smulRight v : Vel d →L[ℝ] Vel d) : Vel d →ₗ[ℝ] Vel d) =
@@ -977,29 +977,29 @@ theorem mul_integral_sq_le_integral_norm_sq_mul_sq_add_schwartz (g : 𝓢(Vel d,
     (SchwartzMap.fderivCLM ℝ (Vel d) ℝ g) 0
   simp only [pow_zero, one_mul] at hS hS'
   have hS'' : ∀ v, ‖fderiv ℝ g v‖ ≤ S' := hS'
-  have hgn : ∀ v, ‖gradient g v‖ = ‖fderiv ℝ g v‖ := fun v => by
+  have hgn : ∀ v, ‖gradient g v‖ = ‖fderiv ℝ g v‖ := fun v ↦ by
     rw [gradient, LinearIsometryEquiv.norm_map]
   let F : 𝓢(Vel d, Vel d) := SchwartzMap.bilinLeftCLM (ContinuousLinearMap.lsmul ℝ ℝ)
     (Function.HasTemperateGrowth.id' (E := Vel d)) g
-  have hF : ∀ v, F v = g v • v := fun v => rfl
-  have hFe : (⇑F) = fun x => g x • x := funext hF
+  have hF : ∀ v, F v = g v • v := fun v ↦ rfl
+  have hFe : (⇑F) = fun x ↦ g x • x := funext hF
   have hibp := integral_divergence_mul_schwartz F (ψ := g) (g.smooth 1) (C := max S S') (k := 0)
-    (fun v => by simpa using (hS v).trans (le_max_left _ _))
-    (fun v => by simpa using (hS'' v).trans (le_max_right _ _))
+    (fun v ↦ by simpa using (hS v).trans (le_max_left _ _))
+    (fun v ↦ by simpa using (hS'' v).trans (le_max_right _ _))
   rw [hFe] at hibp
   simp only [divergence_smul_id g.differentiableAt, real_inner_smul_left] at hibp
-  have i1 : Integrable fun v => g v ^ 2 :=
-    integrable_of_le_schwartz (C := S) (k := 0) (by fun_prop) g fun v => by
+  have i1 : Integrable fun v ↦ g v ^ 2 :=
+    integrable_of_le_schwartz (C := S) (k := 0) (by fun_prop) g fun v ↦ by
       rw [pow_zero, mul_one, abs_of_nonneg (sq_nonneg _), sq]
       have := hS v
       have h0 := norm_nonneg (g v)
       rw [Real.norm_eq_abs] at this ⊢
       calc g v * g v ≤ |g v| * |g v| := by rw [← abs_mul]; exact le_abs_self _
         _ ≤ S * |g v| := by gcongr
-  have i2 : Integrable fun v => g v * ⟪v, gradient g v⟫ := by
+  have i2 : Integrable fun v ↦ g v * ⟪v, gradient g v⟫ := by
     refine integrable_of_le_schwartz (C := S') (k := 1)
       (g.continuous.mul (continuous_id.inner (gradS g).continuous)).aestronglyMeasurable g
-      fun v => ?_
+      fun v ↦ ?_
     rw [abs_mul, pow_one, ← Real.norm_eq_abs (g v)]
     have h1 : |⟪v, gradient g v⟫| ≤ S' * (1 + ‖v‖) := by
       refine (abs_real_inner_le_norm _ _).trans ?_
@@ -1008,7 +1008,7 @@ theorem mul_integral_sq_le_integral_norm_sq_mul_sq_add_schwartz (g : 𝓢(Vel d,
     nlinarith [norm_nonneg (g v)]
   have e : ∀ v, (d * g v + fderiv ℝ g v v) * g v = d * g v ^ 2 + g v * ⟪v, gradient g v⟫ := by
     intro v; rw [← inner_gradient_left, real_inner_comm]; ring
-  have e2 : ∀ v, g v * ⟪v, gradient g v⟫ = g v * fderiv ℝ g v v := fun v => by
+  have e2 : ∀ v, g v * ⟪v, gradient g v⟫ = g v * fderiv ℝ g v v := fun v ↦ by
     rw [real_inner_comm, inner_gradient_left]
   simp only [e] at hibp
   rw [integral_add (i1.const_mul _) i2, integral_const_mul] at hibp
@@ -1016,12 +1016,12 @@ theorem mul_integral_sq_le_integral_norm_sq_mul_sq_add_schwartz (g : 𝓢(Vel d,
     have : ∫ v, g v * fderiv ℝ g v v = ∫ v, g v * ⟪v, gradient g v⟫ := by simp only [e2]
     have h3 : ∫ v, g v * ⟪v, gradient g v⟫ = ∫ v, g v * fderiv ℝ g v v := by simp only [e2]
     linarith [hibp]
-  have i3 : Integrable fun v => ‖v‖ ^ 2 * g v ^ 2 + ‖gradient g v‖ ^ 2 := by
+  have i3 : Integrable fun v ↦ ‖v‖ ^ 2 * g v ^ 2 + ‖gradient g v‖ ^ 2 := by
     obtain ⟨j1, j2⟩ := integrable_weight_mul_sq_and_sq_schwartz g (p := 2) (by norm_num)
     refine (j1.add (integrable_weight_mul_sq_and_sq_schwartz g (p := 0) le_rfl).2).mono'
-      ((by fun_prop : Continuous fun v : Vel d => ‖v‖ ^ 2 * g v ^ 2).add
+      ((by fun_prop : Continuous fun v : Vel d ↦ ‖v‖ ^ 2 * g v ^ 2).add
         ((gradS g).continuous.norm.pow 2)).aestronglyMeasurable
-      (Eventually.of_forall fun v => ?_)
+      (Eventually.of_forall fun v ↦ ?_)
     rw [Real.norm_eq_abs, abs_of_nonneg (by positivity), hgn]
     simp only [Pi.add_apply, rpow_zero, one_mul]
     gcongr
@@ -1029,7 +1029,7 @@ theorem mul_integral_sq_le_integral_norm_sq_mul_sq_add_schwartz (g : 𝓢(Vel d,
     gcongr
     linarith
   rw [hid, ← integral_const_mul, ← integral_neg]
-  refine integral_mono (i2.const_mul 2).neg i3 fun v => ?_
+  refine integral_mono (i2.const_mul 2).neg i3 fun v ↦ ?_
   have hX : |⟪v, gradient g v⟫| ≤ ‖v‖ * ‖gradient g v‖ := abs_real_inner_le_norm _ _
   have h1 : -(2 * (g v * ⟪v, gradient g v⟫)) ≤ 2 * (|g v| * |⟪v, gradient g v⟫|) := by
     rw [← abs_mul]; linarith [neg_abs_le (g v * ⟪v, gradient g v⟫)]

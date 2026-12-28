@@ -49,8 +49,8 @@ theorem exists_apply_add_smul_le_mul_apply_add_of_isNonlocalPucci (hd : 0 < d) {
     (hl : 0 < lam) (hlL : lam ≤ Lam) (hσ₀ : 0 < σ₀) :
     ∃ R₀ H : ℝ, 0 < R₀ ∧ R₀ ≤ 1 / 2 ∧ 0 ≤ H ∧ ∀ σ, σ₀ ≤ σ → σ < 2 →
       ∀ (C₀ : ℝ) (u : E → ℝ) (z : E) (ρ : ℝ), 0 ≤ C₀ → 0 < ρ → ρ ≤ 1 →
-      IsNonlocalPucciSub σ lam Lam (fun _ => -C₀) (ball z ρ) u →
-      IsNonlocalPucciSuper σ lam Lam (fun _ => C₀) (ball z ρ) u → (∀ x, 0 ≤ u x) →
+      IsNonlocalPucciSub σ lam Lam (fun _ ↦ -C₀) (ball z ρ) u →
+      IsNonlocalPucciSuper σ lam Lam (fun _ ↦ C₀) (ball z ρ) u → (∀ x, 0 ≤ u x) →
       ∀ y ∈ ball (0 : E) (R₀ / 2), u (z + ρ • y) ≤ H * (u z + C₀) := by
   obtain ⟨R₀, T₀, γ, hR₀, hR₀1, hT₀, hγ, hcore⟩ := exists_mul_rpow_le_of_isNonlocalPucci d hd hl hlL
       hσ₀
@@ -72,15 +72,15 @@ theorem exists_apply_add_smul_le_mul_apply_add_of_isNonlocalPucci (hd : 0 < d) {
       calc ρ ^ σ * C₀ ≤ 1 * C₀ := mul_le_mul_of_nonneg_right hρσ hC₀
         _ ≤ η := by linarith [hu0 z]
     have hv1 := (hsub'.const_mul (inv_pos.2 hη)).mono subset_rfl
-      (g := fun _ => -C') fun x _ => by simp only [C']; ring_nf; rfl
+      (g := fun _ ↦ -C') fun x _ ↦ by simp only [C']; ring_nf; rfl
     have hv2 := (hsup'.const_mul (inv_pos.2 hη)).mono subset_rfl
-      (g := fun _ => C') fun x _ => le_rfl
+      (g := fun _ ↦ C') fun x _ ↦ le_rfl
     have hv0 : η⁻¹ * u (z + ρ • (0 : E)) ≤ 1 := by
       rw [smul_zero, add_zero, inv_mul_le_one₀ hη]; linarith
     have hyR : y ∈ closedBall (0 : E) R₀ := by
       rw [mem_ball_zero_iff] at hy; rw [mem_closedBall_zero_iff]; linarith
-    have hc := hcore σ hσ hσ2 C' (fun y => η⁻¹ * u (z + ρ • y)) hC' hC'1 hv1 hv2
-      (fun x => mul_nonneg (inv_nonneg.2 hη.le) (hu0 _)) hv0 y hyR
+    have hc := hcore σ hσ hσ2 C' (fun y ↦ η⁻¹ * u (z + ρ • y)) hC' hC'1 hv1 hv2
+      (fun x ↦ mul_nonneg (inv_nonneg.2 hη.le) (hu0 _)) hv0 y hyR
     have hRy : R₀ / 2 ≤ R₀ - ‖y‖ := by rw [mem_ball_zero_iff] at hy; linarith
     have h1 : (R₀ / 2) ^ γ ≤ (R₀ - ‖y‖) ^ γ := Real.rpow_le_rpow (by positivity) hRy hγ.le
     have h2 : η⁻¹ * u (z + ρ • y) * (R₀ / 2) ^ γ ≤ T₀ :=
@@ -93,7 +93,7 @@ theorem exists_apply_add_smul_le_mul_apply_add_of_isNonlocalPucci (hd : 0 < d) {
       _ = _ := by ring
   set H := T₀ * (R₀ / 2) ^ (-γ)
   have hH : 0 ≤ H := by positivity
-  refine le_of_forall_pos_lt_add fun δ hδ => ?_
+  refine le_of_forall_pos_lt_add fun δ hδ ↦ ?_
   have hδ' : 0 < δ / (H + 1) := by positivity
   have := key (u z + C₀ + δ / (H + 1)) (by linarith [hu0 z]) (by linarith)
   have h1 : δ / (H + 1) * H < δ := by
@@ -105,8 +105,8 @@ variable (d) in
 theorem exists_apply_le_mul_apply_add_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ : ℝ}
     (hl : 0 < lam) (hlL : lam ≤ Lam) (hσ₀ : 0 < σ₀) :
     ∃ C : ℝ, 0 < C ∧ ∀ σ : ℝ, σ₀ ≤ σ → σ < 2 → ∀ (C₀ : ℝ) (u : E → ℝ), 0 ≤ C₀ →
-      IsNonlocalPucciSub σ lam Lam (fun _ => -C₀) (ball 0 1) u →
-      IsNonlocalPucciSuper σ lam Lam (fun _ => C₀) (ball 0 1) u → (∀ x, 0 ≤ u x) →
+      IsNonlocalPucciSub σ lam Lam (fun _ ↦ -C₀) (ball 0 1) u →
+      IsNonlocalPucciSuper σ lam Lam (fun _ ↦ C₀) (ball 0 1) u → (∀ x, 0 ≤ u x) →
       ∀ x ∈ ball (0 : E) (1 / 2), u x ≤ C * (u 0 + C₀) := by
   obtain ⟨R₀, H, hR₀, hR₀1, hH, hloc⟩ := exists_apply_add_smul_le_mul_apply_add_of_isNonlocalPucci d
       hd hl hlL hσ₀
@@ -144,7 +144,7 @@ theorem exists_apply_le_mul_apply_add_of_isNonlocalPucci (hd : 0 < d) {lam Lam �
       simp only [z, y, smul_smul, ← add_smul]
       congr 1; push_cast; ring
     have h := hloc σ hσ hσ2 C₀ u z (1 / 2) hC₀ (by norm_num) (by norm_num)
-      (hsub.mono hball fun _ _ => le_rfl) (hsup.mono hball fun _ _ => le_rfl) hu0 y hy
+      (hsub.mono hball fun _ _ ↦ le_rfl) (hsup.mono hball fun _ _ ↦ le_rfl) hu0 y hy
     rw [hzy] at h
     nlinarith [hu0 z]
   have hind : ∀ j : ℕ, j ≤ N → u (((j : ℝ) / N) • x) + C₀ ≤ (H + 1) ^ j * (u 0 + C₀) := by
@@ -167,8 +167,8 @@ variable (d) in
 theorem holder_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL : lam ≤ Lam)
     (hσ₀ : 0 < σ₀) :
     ∃ α C : ℝ, 0 < α ∧ 0 < C ∧ ∀ σ : ℝ, σ₀ ≤ σ → σ < 2 → ∀ (C₀ M : ℝ) (u : E → ℝ), 0 ≤ C₀ →
-      IsNonlocalPucciSub σ lam Lam (fun _ => -C₀) (ball 0 1) u →
-      IsNonlocalPucciSuper σ lam Lam (fun _ => C₀) (ball 0 1) u → (∀ x, |u x| ≤ M) →
+      IsNonlocalPucciSub σ lam Lam (fun _ ↦ -C₀) (ball 0 1) u →
+      IsNonlocalPucciSuper σ lam Lam (fun _ ↦ C₀) (ball 0 1) u → (∀ x, |u x| ≤ M) →
       ∀ x ∈ ball (0 : E) (1 / 2), ∀ y ∈ ball (0 : E) (1 / 2),
         |u x - u y| ≤ C * dist x y ^ α * (M + C₀) := by
   obtain ⟨α, C₁, ε₄, hα, hC₁, hε₄, h0⟩ := holder_at_zero d hd hl hlL hσ₀
@@ -219,14 +219,14 @@ theorem holder_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam)
       nlinarith
     calc κ * ((1 / 2) ^ σ * C₀) ≤ κ * (1 * C₀) := by gcongr
       _ ≤ ε₄ := by linarith
-  have hsup' := ((hsup.mono hball fun _ _ => le_rfl).comp_affine hσ0.le
+  have hsup' := ((hsup.mono hball fun _ _ ↦ le_rfl).comp_affine hσ0.le
     (by norm_num : (0 : ℝ) < 1 / 2)).const_mul hκ |>.mono subset_rfl
-      (g := fun _ => ε₄) fun _ _ => hκC
-  have hsub' := ((hsub.mono hball fun _ _ => le_rfl).comp_affine hσ0.le
+      (g := fun _ ↦ ε₄) fun _ _ ↦ hκC
+  have hsub' := ((hsub.mono hball fun _ _ ↦ le_rfl).comp_affine hσ0.le
     (by norm_num : (0 : ℝ) < 1 / 2)).const_mul hκ |>.mono subset_rfl
-      (g := fun _ => -ε₄) fun _ _ => by
+      (g := fun _ ↦ -ε₄) fun _ _ ↦ by
         linarith [hκC, show κ * ((1 / 2) ^ σ * -C₀) = -(κ * ((1 / 2) ^ σ * C₀)) by ring]
-  have hbd : ∀ z, |κ * u (x + (1 / 2 : ℝ) • z)| ≤ 1 / 2 := fun z => by
+  have hbd : ∀ z, |κ * u (x + (1 / 2 : ℝ) • z)| ≤ 1 / 2 := fun z ↦ by
     rw [abs_mul, abs_of_pos hκ]
     calc κ * |u (x + (1 / 2 : ℝ) • z)| ≤ κ * A := by
           gcongr; exact (hM _).trans (le_add_of_nonneg_right (by positivity))

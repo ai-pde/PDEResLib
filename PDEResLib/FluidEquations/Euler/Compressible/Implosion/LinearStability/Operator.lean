@@ -72,8 +72,8 @@ theorem aMat_symm (k : Fin 3) (a c : ℝ) (i j : Fin 5) : aMat k a c i j = aMat 
     · simp [h]
     · simp [h, Ne.symm h]
   · congr 1
-    exact propext ⟨fun h => h.symm.imp (fun h => ⟨h.2, h.1⟩) (fun h => ⟨h.2, h.1⟩),
-      fun h => h.symm.imp (fun h => ⟨h.2, h.1⟩) (fun h => ⟨h.2, h.1⟩)⟩
+    exact propext ⟨fun h ↦ h.symm.imp (fun h ↦ ⟨h.2, h.1⟩) (fun h ↦ ⟨h.2, h.1⟩),
+      fun h ↦ h.symm.imp (fun h ↦ ⟨h.2, h.1⟩) (fun h ↦ ⟨h.2, h.1⟩)⟩
 
 /-- The zero-order matrix of (3.9c), in terms of `∂ⱼŪᵢ` (`gU i j`), `∇·Ū`, `E_C`, `∂ᵢC̄_s`,
 `∂ᵢC̄`, `C̄/C̄_s`, `E_U`, `c̄_v`. Rows/columns `0,1,2 | 3 | 4` are `U | P | B`. -/
@@ -103,9 +103,9 @@ def Acoef (s : ℝ) (k : Fin 3) (X : R3) : St5 →L[ℂ] St5 :=
 
 /-- The zero-order coefficient `Z(X)` of (3.9c). -/
 def Zcoef (s : ℝ) (X : R3) : St5 →L[ℂ] St5 :=
-  matOf (zMat (fun i j => fderiv ℝ bg.Ub X (e3 j) i) (div3 bg.Ub X) (bg.EC s X)
-    (fun i => fderiv ℝ (bg.Cs s) X (e3 i)) (fun i => fderiv ℝ bg.C X (e3 i))
-    (bg.C X / bg.Cs s X) (fun i => bg.EU s X i) bg.cv)
+  matOf (zMat (fun i j ↦ fderiv ℝ bg.Ub X (e3 j) i) (div3 bg.Ub X) (bg.EC s X)
+    (fun i ↦ fderiv ℝ (bg.Cs s) X (e3 i)) (fun i ↦ fderiv ℝ bg.C X (e3 i))
+    (bg.C X / bg.Cs s X) (fun i ↦ bg.EU s X i) bg.cv)
 
 /-- **The linearized Euler operator** `L_{E,s}W = −Σₖ Aₖ ∂ₖW + Z W` (3.9c) on `ℂ⁵`-valued fields. -/
 def opE (s : ℝ) (W : R3 → St5) (X : R3) : St5 :=
@@ -115,23 +115,23 @@ end Op
 
 /-- The embedding of a real field `(U, P, B)` into `ℂ⁵`. -/
 def embed (U : R3 → R3) (Pf Bf : R3 → ℝ) (X : R3) : St5 :=
-  WithLp.toLp 2 fun c => if h : (c : ℕ) < 3 then ((U X ⟨c, h⟩ : ℝ) : ℂ)
+  WithLp.toLp 2 fun c ↦ if h : (c : ℕ) < 3 then ((U X ⟨c, h⟩ : ℝ) : ℂ)
     else if c = 3 then ((Pf X : ℝ) : ℂ) else ((Bf X : ℝ) : ℂ)
 
 /-- The real-linear embedding `ℝ³ × ℝ × ℝ → ℂ⁵`. -/
 def embL : (R3 × ℝ × ℝ) →L[ℝ] St5 :=
   LinearMap.toContinuousLinearMap
-    { toFun := fun t => WithLp.toLp 2 fun c => if h : (c : ℕ) < 3 then ((t.1 ⟨c, h⟩ : ℝ) : ℂ)
+    { toFun := fun t ↦ WithLp.toLp 2 fun c ↦ if h : (c : ℕ) < 3 then ((t.1 ⟨c, h⟩ : ℝ) : ℂ)
         else if c = 3 then ((t.2.1 : ℝ) : ℂ) else ((t.2.2 : ℝ) : ℂ)
-      map_add' := fun a b => by
+      map_add' := fun a b ↦ by
         ext c; simp only [Prod.fst_add, Prod.snd_add, PiLp.add_apply]
         split_ifs <;> simp
-      map_smul' := fun r a => by
+      map_smul' := fun r a ↦ by
         ext c; simp only [Prod.smul_fst, Prod.smul_snd, PiLp.smul_apply, RingHom.id_apply]
         split_ifs <;> simp [Complex.real_smul] }
 
 theorem embed_eq (U : R3 → R3) (Pf Bf : R3 → ℝ) :
-    embed U Pf Bf = fun X => embL (U X, Pf X, Bf X) := rfl
+    embed U Pf Bf = fun X ↦ embL (U X, Pf X, Bf X) := rfl
 
 theorem fderiv_apply_sum {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (U : R3 → F)
     (X v : R3) :
@@ -147,7 +147,7 @@ theorem pd_embed {U : R3 → R3} {Pf Bf : R3 → ℝ} (hU : Differentiable ℝ U
   have h := embL.hasFDerivAt.comp X
     ((hU X).hasFDerivAt.prodMk ((hP X).hasFDerivAt.prodMk (hB X).hasFDerivAt))
   rw [HyperbolicEquations.pd, embed_eq,
-    HasFDerivAt.fderiv (f := fun X => embL (U X, Pf X, Bf X)) h]
+    HasFDerivAt.fderiv (f := fun X ↦ embL (U X, Pf X, Bf X)) h]
   rfl
 
 theorem embL_u (t : R3 × ℝ × ℝ) (i : Fin 3) : embL t (uIdx i) = ((t.1 i : ℝ) : ℂ) := by
@@ -199,7 +199,7 @@ def limBg : Background where
   cv := P.cv
   Ub := velField P.U
   C := soundField P.C
-  Cs := fun _ => soundField P.C
+  Cs := fun _ ↦ soundField P.C
 
 /-- **`L_E = L_{E,∞}`** (3.10). -/
 def LE : (R3 → St5) → R3 → St5 := opE (limBg P) 0
@@ -239,21 +239,21 @@ def IsRealField (W : R3 → St5) : Prop := ∀ X c, (W X c).im = 0
 spaces `X^n_{ℂ,η}` (4.20). -/
 def radialTest : Submodule ℂ (R3 → St5) where
   carrier := {W | ContDiff ℝ ∞ W ∧ HasCompactSupport W ∧ IsRadialField W}
-  zero_mem' := ⟨contDiff_const, HasCompactSupport.zero, ⟨0, 0, 0, fun X => by simp⟩⟩
+  zero_mem' := ⟨contDiff_const, HasCompactSupport.zero, ⟨0, 0, 0, fun X ↦ by simp⟩⟩
   add_mem' := by
     rintro V W ⟨hV1, hV2, u, p, b, hV⟩ ⟨hW1, hW2, u', p', b', hW⟩
-    refine ⟨hV1.add hW1, hV2.add hW2, u + u', p + p', b + b', fun X => ?_⟩
+    refine ⟨hV1.add hW1, hV2.add hW2, u + u', p + p', b + b', fun X ↦ ?_⟩
     obtain ⟨h1, h2, h3⟩ := hV X
     obtain ⟨h1', h2', h3'⟩ := hW X
-    refine ⟨fun i => ?_, ?_, ?_⟩
+    refine ⟨fun i ↦ ?_, ?_, ?_⟩
     · simp [h1 i, h1' i, add_mul]
     · simp [h2, h2']
     · simp [h3, h3']
   smul_mem' := by
     rintro c W ⟨hW1, hW2, u, p, b, hW⟩
-    refine ⟨hW1.const_smul c, hW2.smul_left, c • u, c • p, c • b, fun X => ?_⟩
+    refine ⟨hW1.const_smul c, hW2.smul_left, c • u, c • p, c • b, fun X ↦ ?_⟩
     obtain ⟨h1, h2, h3⟩ := hW X
-    refine ⟨fun i => ?_, ?_, ?_⟩
+    refine ⟨fun i ↦ ?_, ?_, ?_⟩
     · simp [h1 i, mul_assoc]
     · simp [h2]
     · simp [h3]
@@ -272,9 +272,9 @@ theorem div3_eq_trace (F : R3 → R3) (X : R3) :
 
 theorem fderiv_comp_isom {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {f : R3 → F}
     (hf : Differentiable ℝ f) (X v : R3) :
-    fderiv ℝ (fun Y => f (Q Y)) X v = fderiv ℝ f (Q X) (Q v) := by
+    fderiv ℝ (fun Y ↦ f (Q Y)) X v = fderiv ℝ f (Q X) (Q v) := by
   have h := (hf (Q X)).hasFDerivAt.comp X (Q.toContinuousLinearEquiv.hasFDerivAt (x := X))
-  rw [show (fun Y => f (Q Y)) = f ∘ Q from rfl, h.fderiv]
+  rw [show (fun Y ↦ f (Q Y)) = f ∘ Q from rfl, h.fderiv]
   rfl
 
 /-- Equivariant vector fields: `Df(QX)(Qv) = Q Df(X) v`. -/
@@ -282,21 +282,21 @@ theorem fderiv_vec_eqv {U : R3 → R3} (hU : Differentiable ℝ U)
     (hQ : ∀ X, U (Q X) = Q (U X)) (X v : R3) :
     fderiv ℝ U (Q X) (Q v) = Q (fderiv ℝ U X v) := by
   rw [← fderiv_comp_isom Q hU]
-  have he : (fun Y => U (Q Y)) = fun Y => Q (U Y) := funext hQ
+  have he : (fun Y ↦ U (Q Y)) = fun Y ↦ Q (U Y) := funext hQ
   rw [he]
   have h := (Q.toContinuousLinearEquiv.hasFDerivAt (x := U X)).comp X (hU X).hasFDerivAt
-  exact congrArg (fun L => L v) h.fderiv
+  exact congrArg (fun L ↦ L v) h.fderiv
 
 /-- Invariant scalar fields: `Df(QX)(Qv) = Df(X) v`. -/
 theorem fderiv_scal_eqv {f : R3 → ℝ} (hf : Differentiable ℝ f) (hQ : ∀ X, f (Q X) = f X)
     (X v : R3) : fderiv ℝ f (Q X) (Q v) = fderiv ℝ f X v := by
   rw [← fderiv_comp_isom Q hf]
-  have he : (fun Y => f (Q Y)) = f := funext hQ
+  have he : (fun Y ↦ f (Q Y)) = f := funext hQ
   rw [he]
 
 theorem gradient_eqv {f : R3 → ℝ} (hf : Differentiable ℝ f) (hQ : ∀ X, f (Q X) = f X)
     (X : R3) : gradient f (Q X) = Q (gradient f X) := by
-  refine ext_inner_right ℝ fun w => ?_
+  refine ext_inner_right ℝ fun w ↦ ?_
   have h1 : ⟪gradient f (Q X), w⟫ = fderiv ℝ f (Q X) w := by
     rw [gradient, InnerProductSpace.toDual_symm_apply]
   have h2 : ⟪gradient f X, Q.symm w⟫ = fderiv ℝ f X (Q.symm w) := by
@@ -309,7 +309,7 @@ theorem div3_eqv {U : R3 → R3} (hU : Differentiable ℝ U) (hQ : ∀ X, U (Q X
   rw [div3_eq_trace, div3_eq_trace]
   have h : (fderiv ℝ U (Q X) : R3 →ₗ[ℝ] R3) =
       Q.toLinearEquiv.conj (fderiv ℝ U X : R3 →ₗ[ℝ] R3) := by
-    refine LinearMap.ext fun v => ?_
+    refine LinearMap.ext fun v ↦ ?_
     simp only [LinearEquiv.conj_apply, LinearMap.coe_comp, LinearEquiv.coe_coe,
       Function.comp_apply, ContinuousLinearMap.coe_coe]
     have := fderiv_vec_eqv Q hU hQ X (Q.symm v)
@@ -345,11 +345,11 @@ theorem BgEqv.EC_eqv (X : R3) : bg.EC s (Q X) = bg.EC s X := by
 
 theorem BgEqv.LU_eqv {U : R3 → R3} {Pf Bf : R3 → ℝ} (hU : Differentiable ℝ U)
     (hP : Differentiable ℝ Pf) (hW : IsEqv U Pf Bf) (X : R3) :
-    bg.LU (fun _ => U) (fun _ => Pf) (fun _ => Bf) s (Q X) =
-      Q (bg.LU (fun _ => U) (fun _ => Pf) (fun _ => Bf) s X) := by
-  have hUQ := fun X => (hW Q X).1
-  have hPQ := fun X => (hW Q X).2.1
-  have hBQ := fun X => (hW Q X).2.2
+    bg.LU (fun _ ↦ U) (fun _ ↦ Pf) (fun _ ↦ Bf) s (Q X) =
+      Q (bg.LU (fun _ ↦ U) (fun _ ↦ Pf) (fun _ ↦ Bf) s X) := by
+  have hUQ := fun X ↦ (hW Q X).1
+  have hPQ := fun X ↦ (hW Q X).2.1
+  have hBQ := fun X ↦ (hW Q X).2.2
   simp only [Background.LU, h.transport Q, fderiv_vec_eqv Q hU hUQ,
     gradient_eqv Q hP hPQ, gradient_eqv Q h.diff_Cs (h.Cs_eqv Q s),
     gradient_eqv Q h.diff_C (h.C_eqv Q), div3_eqv Q h.diff_Ub (h.Ub_eqv Q), h.EC_eqv Q,
@@ -358,9 +358,9 @@ theorem BgEqv.LU_eqv {U : R3 → R3} {Pf Bf : R3 → ℝ} (hU : Differentiable �
 
 theorem BgEqv.LP_eqv {U : R3 → R3} {Pf Bf : R3 → ℝ} (hU : Differentiable ℝ U)
     (hP : Differentiable ℝ Pf) (hW : IsEqv U Pf Bf) (X : R3) :
-    bg.LP (fun _ => U) (fun _ => Pf) s (Q X) = bg.LP (fun _ => U) (fun _ => Pf) s X := by
-  have hUQ := fun X => (hW Q X).1
-  have hPQ := fun X => (hW Q X).2.1
+    bg.LP (fun _ ↦ U) (fun _ ↦ Pf) s (Q X) = bg.LP (fun _ ↦ U) (fun _ ↦ Pf) s X := by
+  have hUQ := fun X ↦ (hW Q X).1
+  have hPQ := fun X ↦ (hW Q X).2.1
   simp only [Background.LP]
   rw [h.transport Q, fderiv_scal_eqv Q hP hPQ]
   simp only [gradient_eqv Q h.diff_Cs (h.Cs_eqv Q s), div3_eqv Q h.diff_Ub (h.Ub_eqv Q),
@@ -369,20 +369,20 @@ theorem BgEqv.LP_eqv {U : R3 → R3} {Pf Bf : R3 → ℝ} (hU : Differentiable �
 
 theorem BgEqv.LB_eqv {U : R3 → R3} {Pf Bf : R3 → ℝ} (hB : Differentiable ℝ Bf)
     (hW : IsEqv U Pf Bf) (X : R3) :
-    bg.LB (fun _ => U) (fun _ => Pf) (fun _ => Bf) s (Q X) =
-      bg.LB (fun _ => U) (fun _ => Pf) (fun _ => Bf) s X := by
-  have hUQ := fun X => (hW Q X).1
-  have hPQ := fun X => (hW Q X).2.1
-  have hBQ := fun X => (hW Q X).2.2
+    bg.LB (fun _ ↦ U) (fun _ ↦ Pf) (fun _ ↦ Bf) s (Q X) =
+      bg.LB (fun _ ↦ U) (fun _ ↦ Pf) (fun _ ↦ Bf) s X := by
+  have hUQ := fun X ↦ (hW Q X).1
+  have hPQ := fun X ↦ (hW Q X).2.1
+  have hBQ := fun X ↦ (hW Q X).2.2
   simp only [Background.LB, h.transport Q, fderiv_scal_eqv Q hB hBQ,
     div3_eqv Q h.diff_Ub (h.Ub_eqv Q), h.EC_eqv Q, h.EU_eqv Q, hUQ, hPQ, hBQ,
     LinearIsometryEquiv.inner_map_map]
 
 theorem BgEqv.L_isEqv {U : R3 → R3} {Pf Bf : R3 → ℝ} (hU : Differentiable ℝ U)
     (hP : Differentiable ℝ Pf) (hB : Differentiable ℝ Bf) (hW : IsEqv U Pf Bf) :
-    IsEqv (bg.LU (fun _ => U) (fun _ => Pf) (fun _ => Bf) s)
-      (bg.LP (fun _ => U) (fun _ => Pf) s) (bg.LB (fun _ => U) (fun _ => Pf) (fun _ => Bf) s) :=
-  fun Q X => ⟨h.LU_eqv Q hU hP hW X, h.LP_eqv Q hU hP hW X, h.LB_eqv Q hB hW X⟩
+    IsEqv (bg.LU (fun _ ↦ U) (fun _ ↦ Pf) (fun _ ↦ Bf) s)
+      (bg.LP (fun _ ↦ U) (fun _ ↦ Pf) s) (bg.LB (fun _ ↦ U) (fun _ ↦ Pf) (fun _ ↦ Bf) s) :=
+  fun Q X ↦ ⟨h.LU_eqv Q hU hP hW X, h.LP_eqv Q hU hP hW X, h.LB_eqv Q hB hW X⟩
 
 end
 
@@ -424,13 +424,13 @@ theorem eq_smul_eR_of_fixed {V : R3}
     _ = ⟪V, eR⟫ • eR := by rw [hw0, zero_add]
 
 theorem IsEqv.isRadT {U : R3 → R3} {Pf Bf : R3 → ℝ} (h : IsEqv U Pf Bf) : IsRadT U Pf Bf := by
-  refine ⟨fun ξ => ⟪U (ξ • eR), eR⟫, fun ξ => Pf (ξ • eR), fun ξ => Bf (ξ • eR), fun X => ?_⟩
+  refine ⟨fun ξ ↦ ⟪U (ξ • eR), eR⟫, fun ξ ↦ Pf (ξ • eR), fun ξ ↦ Bf (ξ • eR), fun X ↦ ?_⟩
   set ξ := ‖X‖
   have hn : ‖ξ • eR‖ = ‖X‖ := by simp [ξ, norm_smul]
   set H := (ℝ ∙ (ξ • eR - X))ᗮ.reflection
   have hH : H (ξ • eR) = X := Submodule.reflection_sub hn
   have hpar : U (ξ • eR) = ⟪U (ξ • eR), eR⟫ • eR := by
-    refine eq_smul_eR_of_fixed fun Q hQ => ?_
+    refine eq_smul_eR_of_fixed fun Q hQ ↦ ?_
     have := (h Q (ξ • eR)).1
     rw [map_smul, hQ] at this
     exact this.symm
@@ -466,10 +466,10 @@ structure BgSmooth (bg : Background) (s : ℝ) : Prop where
   EU : ContDiff ℝ ∞ (bg.EU s)
   Cs_ne : ∀ X, bg.Cs s X ≠ 0
 
-theorem contDiff_matOf' {M : R3 → Fin 5 → Fin 5 → ℝ} (h : ∀ i j, ContDiff ℝ ∞ fun X => M X i j) :
-    ContDiff ℝ ∞ fun X => matOf (M X) := by
+theorem contDiff_matOf' {M : R3 → Fin 5 → Fin 5 → ℝ} (h : ∀ i j, ContDiff ℝ ∞ fun X ↦ M X i j) :
+    ContDiff ℝ ∞ fun X ↦ matOf (M X) := by
   unfold matOf
-  exact ContDiff.sum fun i _ => ContDiff.sum fun j _ =>
+  exact ContDiff.sum fun i _ ↦ ContDiff.sum fun j _ ↦
     (Complex.ofRealCLM.contDiff.comp (h i j)).smul contDiff_const
 
 theorem aMat_eq (k : Fin 3) (a c : ℝ) (i j : Fin 5) :
@@ -479,62 +479,62 @@ theorem aMat_eq (k : Fin 3) (a c : ℝ) (i j : Fin 5) :
 
 theorem contDiff_zMat {gU : R3 → Fin 3 → Fin 3 → ℝ} {divU EC ratio : R3 → ℝ}
     {dCs dC EU : R3 → Fin 3 → ℝ} (cv : ℝ)
-    (hgU : ∀ i j, ContDiff ℝ ∞ fun X => gU X i j) (hdiv : ContDiff ℝ ∞ divU)
-    (hEC : ContDiff ℝ ∞ EC) (hr : ContDiff ℝ ∞ ratio) (hdCs : ∀ i, ContDiff ℝ ∞ fun X => dCs X i)
-    (hdC : ∀ i, ContDiff ℝ ∞ fun X => dC X i) (hEU : ∀ i, ContDiff ℝ ∞ fun X => EU X i)
+    (hgU : ∀ i j, ContDiff ℝ ∞ fun X ↦ gU X i j) (hdiv : ContDiff ℝ ∞ divU)
+    (hEC : ContDiff ℝ ∞ EC) (hr : ContDiff ℝ ∞ ratio) (hdCs : ∀ i, ContDiff ℝ ∞ fun X ↦ dCs X i)
+    (hdC : ∀ i, ContDiff ℝ ∞ fun X ↦ dC X i) (hEU : ∀ i, ContDiff ℝ ∞ fun X ↦ EU X i)
     (i j : Fin 5) :
-    ContDiff ℝ ∞ fun X => zMat (gU X) (divU X) (EC X) (dCs X) (dC X) (ratio X) (EU X) cv i j := by
+    ContDiff ℝ ∞ fun X ↦ zMat (gU X) (divU X) (EC X) (dCs X) (dC X) (ratio X) (EU X) cv i j := by
   fin_cases i <;> fin_cases j <;> simp [zMat] <;> fun_prop
 
 theorem BgSmooth.contDiff_Acoef {bg : Background} {s : ℝ} (h : BgSmooth bg s) (k : Fin 3) :
-    ContDiff ℝ ∞ fun X => Acoef bg s k X := by
-  have hc : ContDiff ℝ ∞ fun X : R3 => X k := ((contDiff_piLp (p := 2)).1 contDiff_id) k
-  have hU : ContDiff ℝ ∞ fun X => bg.Ub X k := ((contDiff_piLp (p := 2)).1 h.Ub) k
+    ContDiff ℝ ∞ fun X ↦ Acoef bg s k X := by
+  have hc : ContDiff ℝ ∞ fun X : R3 ↦ X k := ((contDiff_piLp (p := 2)).1 contDiff_id) k
+  have hU : ContDiff ℝ ∞ fun X ↦ bg.Ub X k := ((contDiff_piLp (p := 2)).1 h.Ub) k
   have hCs := h.Cs
   unfold Acoef
-  refine contDiff_matOf' fun i j => ?_
+  refine contDiff_matOf' fun i j ↦ ?_
   simp only [aMat_eq]
   fun_prop
 
 theorem BgSmooth.contDiff_Zcoef {bg : Background} {s : ℝ} (h : BgSmooth bg s) :
-    ContDiff ℝ ∞ fun X => Zcoef bg s X := by
+    ContDiff ℝ ∞ fun X ↦ Zcoef bg s X := by
   have hdUb : ContDiff ℝ ∞ (fderiv ℝ bg.Ub) := h.Ub.fderiv_right (m := ∞) le_rfl
-  have h1 : ∀ a b : Fin 3, ContDiff ℝ ∞ fun X => fderiv ℝ bg.Ub X (e3 b) a := fun a b =>
+  have h1 : ∀ a b : Fin 3, ContDiff ℝ ∞ fun X ↦ fderiv ℝ bg.Ub X (e3 b) a := fun a b ↦
     ((contDiff_piLp (p := 2)).1 (hdUb.clm_apply contDiff_const)) a
   have h2 : ContDiff ℝ ∞ (div3 bg.Ub) := by rw [div3_eq]; exact divL.contDiff.comp hdUb
-  have h3 : ∀ a : Fin 3, ContDiff ℝ ∞ fun X => fderiv ℝ (bg.Cs s) X (e3 a) := fun a =>
+  have h3 : ∀ a : Fin 3, ContDiff ℝ ∞ fun X ↦ fderiv ℝ (bg.Cs s) X (e3 a) := fun a ↦
     (h.Cs.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
-  have h4 : ∀ a : Fin 3, ContDiff ℝ ∞ fun X => fderiv ℝ bg.C X (e3 a) := fun a =>
+  have h4 : ∀ a : Fin 3, ContDiff ℝ ∞ fun X ↦ fderiv ℝ bg.C X (e3 a) := fun a ↦
     (h.C.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
-  have h5 : ContDiff ℝ ∞ fun X => bg.C X / bg.Cs s X := h.C.div h.Cs h.Cs_ne
-  have h6 : ∀ a : Fin 3, ContDiff ℝ ∞ fun X => bg.EU s X a := fun a =>
+  have h5 : ContDiff ℝ ∞ fun X ↦ bg.C X / bg.Cs s X := h.C.div h.Cs h.Cs_ne
+  have h6 : ∀ a : Fin 3, ContDiff ℝ ∞ fun X ↦ bg.EU s X a := fun a ↦
     ((contDiff_piLp (p := 2)).1 h.EU) a
-  exact contDiff_matOf' fun i j => contDiff_zMat (gU := fun X i j => fderiv ℝ bg.Ub X (e3 j) i)
-    (dCs := fun X i => fderiv ℝ (bg.Cs s) X (e3 i)) (dC := fun X i => fderiv ℝ bg.C X (e3 i))
-    (EU := fun X i => bg.EU s X i) bg.cv h1 h2 h.EC h5 h3 h4 h6 i j
+  exact contDiff_matOf' fun i j ↦ contDiff_zMat (gU := fun X i j ↦ fderiv ℝ bg.Ub X (e3 j) i)
+    (dCs := fun X i ↦ fderiv ℝ (bg.Cs s) X (e3 i)) (dC := fun X i ↦ fderiv ℝ bg.C X (e3 i))
+    (EU := fun X i ↦ bg.EU s X i) bg.cv h1 h2 h.EC h5 h3 h4 h6 i j
 
 theorem BgSmooth.contDiff_opE {bg : Background} {s : ℝ} (h : BgSmooth bg s) {W : R3 → St5}
     (hW : ContDiff ℝ ∞ W) : ContDiff ℝ ∞ (opE bg s W) := by
-  have hpd : ∀ k : Fin 3, ContDiff ℝ ∞ (pd k W) := fun k =>
+  have hpd : ∀ k : Fin 3, ContDiff ℝ ∞ (pd k W) := fun k ↦
     (hW.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
-  have hA : ∀ k, ContDiff ℝ ∞ fun X => (Acoef bg s k X).restrictScalars ℝ := fun k =>
+  have hA : ∀ k, ContDiff ℝ ∞ fun X ↦ (Acoef bg s k X).restrictScalars ℝ := fun k ↦
     (ContinuousLinearMap.restrictScalarsL ℂ St5 St5 ℝ ℝ).contDiff.comp (h.contDiff_Acoef k)
-  have hZ : ContDiff ℝ ∞ fun X => (Zcoef bg s X).restrictScalars ℝ :=
+  have hZ : ContDiff ℝ ∞ fun X ↦ (Zcoef bg s X).restrictScalars ℝ :=
     (ContinuousLinearMap.restrictScalarsL ℂ St5 St5 ℝ ℝ).contDiff.comp h.contDiff_Zcoef
-  change ContDiff ℝ ∞ fun X => -(∑ k, (Acoef bg s k X).restrictScalars ℝ (pd k W X)) +
+  change ContDiff ℝ ∞ fun X ↦ -(∑ k, (Acoef bg s k X).restrictScalars ℝ (pd k W X)) +
     (Zcoef bg s X).restrictScalars ℝ (W X)
-  exact (ContDiff.sum fun k _ => (hA k).clm_apply (hpd k)).neg.add (hZ.clm_apply hW)
+  exact (ContDiff.sum fun k _ ↦ (hA k).clm_apply (hpd k)).neg.add (hZ.clm_apply hW)
 
 theorem opE_eq_zero_of_notMem {bg : Background} {s : ℝ} {W : R3 → St5} {X : R3}
     (hX : X ∉ tsupport W) : opE bg s W X = 0 := by
   have h1 : W X = 0 := image_eq_zero_of_notMem_tsupport hX
-  have h2 : ∀ k : Fin 3, pd k W X = 0 := fun k => by
+  have h2 : ∀ k : Fin 3, pd k W X = 0 := fun k ↦ by
     simp [pd, fderiv_of_notMem_tsupport ℝ hX]
   simp [opE, h1, h2]
 
 theorem hasCompactSupport_opE {bg : Background} {s : ℝ} {W : R3 → St5}
     (hW : HasCompactSupport W) : HasCompactSupport (opE bg s W) :=
-  hW.mono' fun X hX => by
+  hW.mono' fun X hX ↦ by
     by_contra h
     exact hX (opE_eq_zero_of_notMem h)
 
@@ -543,7 +543,7 @@ theorem hasCompactSupport_opE {bg : Background} {s : ℝ} {W : R3 → St5}
 theorem opE_add' (bg : Background) (s : ℝ) {V W : R3 → St5} (hV : Differentiable ℝ V)
     (hW : Differentiable ℝ W) : opE bg s (V + W) = opE bg s V + opE bg s W := by
   funext X
-  have hpd : ∀ k : Fin 3, pd k (V + W) X = pd k V X + pd k W X := fun k => by
+  have hpd : ∀ k : Fin 3, pd k (V + W) X = pd k V X + pd k W X := fun k ↦ by
     simp only [pd]
     rw [fderiv_add (hV X) (hW X)]; rfl
   simp only [opE, hpd, Pi.add_apply, map_add, Finset.sum_add_distrib]
@@ -552,27 +552,27 @@ theorem opE_add' (bg : Background) (s : ℝ) {V W : R3 → St5} (hV : Differenti
 theorem opE_smul' (bg : Background) (s : ℝ) {W : R3 → St5} (hW : Differentiable ℝ W) (c : ℂ) :
     opE bg s (c • W) = c • opE bg s W := by
   funext X
-  have hpd : ∀ k : Fin 3, pd k (c • W) X = c • pd k W X := fun k => by
+  have hpd : ∀ k : Fin 3, pd k (c • W) X = c • pd k W X := fun k ↦ by
     simp only [pd]
     rw [fderiv_const_smul (hW X)]; rfl
   simp only [opE, hpd, Pi.smul_apply, map_smul, Finset.smul_sum, smul_add, smul_neg]
 
 /-- The real/imaginary velocity part of a `ℂ⁵`-field. -/
-def partU (f : ℂ → ℝ) (W : R3 → St5) (X : R3) : R3 := WithLp.toLp 2 fun i => f (W X (uIdx i))
+def partU (f : ℂ → ℝ) (W : R3 → St5) (X : R3) : R3 := WithLp.toLp 2 fun i ↦ f (W X (uIdx i))
 
 theorem contDiff_partU {f : ℂ →L[ℝ] ℝ} {W : R3 → St5} (hW : ContDiff ℝ ∞ W) :
     ContDiff ℝ ∞ (partU f W) :=
-  contDiff_piLp' (p := 2) fun i => by
+  contDiff_piLp' (p := 2) fun i ↦ by
     simp only [partU, PiLp.toLp_apply]
     exact f.contDiff.comp (((contDiff_piLp (p := 2)).1 hW) (uIdx i))
 
 theorem contDiff_part {f : ℂ →L[ℝ] ℝ} {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (c : Fin 5) :
-    ContDiff ℝ ∞ fun X => f (W X c) :=
+    ContDiff ℝ ∞ fun X ↦ f (W X c) :=
   f.contDiff.comp (((contDiff_piLp (p := 2)).1 hW) c)
 
 theorem eq_embed_add (W : R3 → St5) :
-    W = embed (partU Complex.re W) (fun X => (W X 3).re) (fun X => (W X 4).re) +
-      Complex.I • embed (partU Complex.im W) (fun X => (W X 3).im) (fun X => (W X 4).im) := by
+    W = embed (partU Complex.re W) (fun X ↦ (W X 3).re) (fun X ↦ (W X 4).re) +
+      Complex.I • embed (partU Complex.im W) (fun X ↦ (W X 3).im) (fun X ↦ (W X 4).im) := by
   funext X
   ext c
   simp only [Pi.add_apply, Pi.smul_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
@@ -580,9 +580,9 @@ theorem eq_embed_add (W : R3 → St5) :
   fin_cases c <;> simp [embL, partU, uIdx, Complex.re_add_im, mul_comm Complex.I]
 
 theorem isRadT_part {W : R3 → St5} (hW : IsRadialField W) (f : ℂ →L[ℝ] ℝ) :
-    IsRadT (partU f W) (fun X => f (W X 3)) (fun X => f (W X 4)) := by
+    IsRadT (partU f W) (fun X ↦ f (W X 3)) (fun X ↦ f (W X 4)) := by
   obtain ⟨u, p, b, h⟩ := hW
-  refine ⟨fun ξ => f (u ξ) , fun ξ => f (p ξ), fun ξ => f (b ξ), fun X => ⟨?_, ?_, ?_⟩⟩
+  refine ⟨fun ξ ↦ f (u ξ) , fun ξ ↦ f (p ξ), fun ξ ↦ f (b ξ), fun X ↦ ⟨?_, ?_, ?_⟩⟩
   · ext i
     simp only [partU, PiLp.toLp_apply, PiLp.smul_apply, smul_eq_mul, (h X).1 i]
     rw [show u ‖X‖ * ((X i / ‖X‖ : ℝ) : ℂ) = (X i / ‖X‖ : ℝ) • u ‖X‖ by
@@ -597,16 +597,16 @@ theorem opE_mem_radialTest {bg : Background} {s : ℝ} (hS : BgSmooth bg s) (hE 
     {W : R3 → St5} (hW : W ∈ radialTest) : opE bg s W ∈ radialTest := by
   obtain ⟨hW1, hW2, hW3⟩ := hW
   refine ⟨hS.contDiff_opE hW1, hasCompactSupport_opE hW2, ?_⟩
-  have hd : ∀ {g : R3 → R3}, ContDiff ℝ ∞ g → Differentiable ℝ g := fun h =>
+  have hd : ∀ {g : R3 → R3}, ContDiff ℝ ∞ g → Differentiable ℝ g := fun h ↦
     h.differentiable (by simp)
-  have hd' : ∀ {g : R3 → ℝ}, ContDiff ℝ ∞ g → Differentiable ℝ g := fun h =>
+  have hd' : ∀ {g : R3 → ℝ}, ContDiff ℝ ∞ g → Differentiable ℝ g := fun h ↦
     h.differentiable (by simp)
   set U1 := partU Complex.re W
-  set P1 : R3 → ℝ := fun X => (W X 3).re
-  set B1 : R3 → ℝ := fun X => (W X 4).re
+  set P1 : R3 → ℝ := fun X ↦ (W X 3).re
+  set B1 : R3 → ℝ := fun X ↦ (W X 4).re
   set U2 := partU Complex.im W
-  set P2 : R3 → ℝ := fun X => (W X 3).im
-  set B2 : R3 → ℝ := fun X => (W X 4).im
+  set P2 : R3 → ℝ := fun X ↦ (W X 3).im
+  set B2 : R3 → ℝ := fun X ↦ (W X 4).im
   have cU1 : ContDiff ℝ ∞ U1 := contDiff_partU (f := Complex.reCLM) hW1
   have cU2 : ContDiff ℝ ∞ U2 := contDiff_partU (f := Complex.imCLM) hW1
   have cP1 : ContDiff ℝ ∞ P1 := contDiff_part (f := Complex.reCLM) hW1 3
@@ -614,31 +614,31 @@ theorem opE_mem_radialTest {bg : Background} {s : ℝ} (hS : BgSmooth bg s) (hE 
   have cP2 : ContDiff ℝ ∞ P2 := contDiff_part (f := Complex.imCLM) hW1 3
   have cB2 : ContDiff ℝ ∞ B2 := contDiff_part (f := Complex.imCLM) hW1 4
   have hemb : ∀ {U : R3 → R3} {Pf Bf : R3 → ℝ}, ContDiff ℝ ∞ U → ContDiff ℝ ∞ Pf →
-      ContDiff ℝ ∞ Bf → Differentiable ℝ (embed U Pf Bf) := fun hU hP hB => by
+      ContDiff ℝ ∞ Bf → Differentiable ℝ (embed U Pf Bf) := fun hU hP hB ↦ by
     rw [embed_eq]
     exact (embL.contDiff.comp (hU.prodMk (hP.prodMk hB))).differentiable (by simp)
-  have hsplit : opE bg s W = fun X =>
-      embed (bg.LU (fun _ => U1) (fun _ => P1) (fun _ => B1) s)
-        (bg.LP (fun _ => U1) (fun _ => P1) s)
-        (bg.LB (fun _ => U1) (fun _ => P1) (fun _ => B1) s) X +
-      Complex.I • embed (bg.LU (fun _ => U2) (fun _ => P2) (fun _ => B2) s)
-        (bg.LP (fun _ => U2) (fun _ => P2) s) (bg.LB (fun _ => U2) (fun _ => P2) (fun _ => B2) s)
+  have hsplit : opE bg s W = fun X ↦
+      embed (bg.LU (fun _ ↦ U1) (fun _ ↦ P1) (fun _ ↦ B1) s)
+        (bg.LP (fun _ ↦ U1) (fun _ ↦ P1) s)
+        (bg.LB (fun _ ↦ U1) (fun _ ↦ P1) (fun _ ↦ B1) s) X +
+      Complex.I • embed (bg.LU (fun _ ↦ U2) (fun _ ↦ P2) (fun _ ↦ B2) s)
+        (bg.LP (fun _ ↦ U2) (fun _ ↦ P2) s) (bg.LB (fun _ ↦ U2) (fun _ ↦ P2) (fun _ ↦ B2) s)
           X := by
     conv_lhs => rw [eq_embed_add W]
     rw [opE_add' bg s (hemb cU1 cP1 cB1) ((hemb cU2 cP2 cB2).const_smul _),
       opE_smul' bg s (hemb cU2 cP2 cB2)]
     funext X
     simp only [Pi.add_apply, Pi.smul_apply]
-    rw [opE_embed bg s (fun _ => U1) (fun _ => P1) (fun _ => B1) (hd cU1) (hd' cP1) (hd' cB1),
-      opE_embed bg s (fun _ => U2) (fun _ => P2) (fun _ => B2) (hd cU2) (hd' cP2) (hd' cB2)]
+    rw [opE_embed bg s (fun _ ↦ U1) (fun _ ↦ P1) (fun _ ↦ B1) (hd cU1) (hd' cP1) (hd' cB1),
+      opE_embed bg s (fun _ ↦ U2) (fun _ ↦ P2) (fun _ ↦ B2) (hd cU2) (hd' cP2) (hd' cB2)]
   have r1 := (hE.L_isEqv (hd cU1) (hd' cP1) (hd' cB1)
     (isRadT_part hW3 Complex.reCLM).isEqv).isRadT
   have r2 := (hE.L_isEqv (hd cU2) (hd' cP2) (hd' cB2)
     (isRadT_part hW3 Complex.imCLM).isEqv).isRadT
   obtain ⟨u1, p1, b1, h1⟩ := r1
   obtain ⟨u2, p2, b2, h2⟩ := r2
-  refine ⟨fun ξ => (u1 ξ : ℂ) + Complex.I * u2 ξ, fun ξ => (p1 ξ : ℂ) + Complex.I * p2 ξ,
-    fun ξ => (b1 ξ : ℂ) + Complex.I * b2 ξ, fun X => ⟨fun i => ?_, ?_, ?_⟩⟩
+  refine ⟨fun ξ ↦ (u1 ξ : ℂ) + Complex.I * u2 ξ, fun ξ ↦ (p1 ξ : ℂ) + Complex.I * p2 ξ,
+    fun ξ ↦ (b1 ξ : ℂ) + Complex.I * b2 ξ, fun X ↦ ⟨fun i ↦ ?_, ?_, ?_⟩⟩
   all_goals
     rw [hsplit]
     simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, embed_eq, embL_u, embL_3, embL_4,
@@ -668,9 +668,9 @@ theorem limBg_smooth (s : ℝ) : BgSmooth (limBg P) s where
   Cs := P.contDiff_sound
   C := P.contDiff_sound
   EC := by
-    rw [show (limBg P).EC s = fun _ => 0 from funext (limBg_EC P s)]; exact contDiff_const
+    rw [show (limBg P).EC s = fun _ ↦ 0 from funext (limBg_EC P s)]; exact contDiff_const
   EU := by
-    rw [show (limBg P).EU s = fun _ => 0 from funext (limBg_EU P s)]; exact contDiff_const
+    rw [show (limBg P).EU s = fun _ ↦ 0 from funext (limBg_EU P s)]; exact contDiff_const
   Cs_ne X := (P.soundField_pos X).ne'
 
 theorem limBg_eqv (s : ℝ) : BgEqv (limBg P) s where
@@ -689,7 +689,7 @@ theorem modBg_smooth {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {R0 : ℝ} (hR0
   C := P.contDiff_sound
   EC := (contDiff_EC_EU P hχ hR0 s).1
   EU := (contDiff_EC_EU P hχ hR0 s).2
-  Cs_ne X := (P.modSound_pos (fun Y => ⟨hχ.nonneg Y, hχ.le_one Y⟩) hR0 s X).ne'
+  Cs_ne X := (P.modSound_pos (fun Y ↦ ⟨hχ.nonneg Y, hχ.le_one Y⟩) hR0 s X).ne'
 
 theorem modBg_eqv {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {R0 : ℝ} (hR0 : 0 < R0) (s : ℝ) :
     BgEqv (P.modBg χ R0) s where
@@ -701,7 +701,7 @@ theorem modBg_eqv {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {R0 : ℝ} (hR0 : 
   C_eqv Q X := soundField_eqv P.C Q X
   EU_eqv Q X := by
     have hCs := contDiff_modSound P hχ R0 s
-    have hpos := P.modSound_pos (fun Y => ⟨hχ.nonneg Y, hχ.le_one Y⟩) hR0 s
+    have hpos := P.modSound_pos (fun Y ↦ ⟨hχ.nonneg Y, hχ.le_one Y⟩) hR0 s
     have hd : Differentiable ℝ (modSound P χ R0 s) := hCs.differentiable (by simp)
     have hC : Differentiable ℝ (soundField P.C) := P.contDiff_sound.differentiable (by simp)
     rw [Background.EU_eq_of_vel _ (hd _) (hpos _).ne' (P.modBg_vel χ R0 _),
@@ -717,7 +717,7 @@ theorem modBg_eqv {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {R0 : ℝ} (hR0 : 
 
 /-- With `R₀ = 0` the modified profile is the limiting one. -/
 theorem modBg_zero {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) : P.modBg χ 0 = limBg P := by
-  have h : modSound P χ 0 = fun _ => soundField P.C := by
+  have h : modSound P χ 0 = fun _ ↦ soundField P.C := by
     funext τ X
     have h0 : Rs 0 P.cx τ = 0 := by simp [Rs]
     have h1 : χ ((0 : ℝ)⁻¹ • X) = 1 := by simpa using hχ.eq_one 0 (by simp)

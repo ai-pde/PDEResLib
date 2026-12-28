@@ -58,18 +58,18 @@ theorem norm_deriv_le_forward {f : ℝ → V} (hf : ContDiff ℝ ∞ f) {s h A B
   -- `‖f′(t) − f′(s)‖ ≤ B (t − s)`
   have h1 : ∀ t ∈ Icc s (s + h), ‖deriv f t - deriv f s‖ ≤ B * (t - s) :=
     norm_image_sub_le_of_norm_deriv_le_segment'
-      (fun t _ => (hd2 t).hasDerivAt.hasDerivWithinAt)
-      (fun t ht => hB t (Ico_subset_Icc_self ht))
+      (fun t _ ↦ (hd2 t).hasDerivAt.hasDerivWithinAt)
+      (fun t ht ↦ hB t (Ico_subset_Icc_self ht))
   -- `g(t) = f(t) − (t − s) f′(s)`, `‖g′‖ ≤ Bh`
-  set g : ℝ → V := fun t => f t - (t - s) • deriv f s with hg
+  set g : ℝ → V := fun t ↦ f t - (t - s) • deriv f s with hg
   have hgd : ∀ t, HasDerivAt g (deriv f t - deriv f s) t := by
     intro t
     have := (hd1 t).hasDerivAt.sub (((hasDerivAt_id t).sub_const s).smul_const (deriv f s))
     simp only [one_smul, id_eq] at this
     exact this
   have h2 := norm_image_sub_le_of_norm_deriv_le_segment' (C := B * h)
-    (fun t _ => (hgd t).hasDerivWithinAt)
-    (fun t ht => (h1 t (Ico_subset_Icc_self ht)).trans
+    (fun t _ ↦ (hgd t).hasDerivWithinAt)
+    (fun t ht ↦ (h1 t (Ico_subset_Icc_self ht)).trans
       (mul_le_mul_of_nonneg_left (by linarith [ht.2]) hB0)) (s + h) hsh
   have e : g (s + h) - g s = f (s + h) - f s - h • deriv f s := by
     simp only [hg, sub_self, zero_smul, sub_zero, add_sub_cancel_left]
@@ -106,7 +106,7 @@ theorem norm_deriv_le_sqrt_forward {f : ℝ → V} (hf : ContDiff ℝ ∞ f) {s 
   have hh0 : 0 < h := div_pos hq0 hM
   have hh1 : h ≤ 1 := (div_le_one hM).2 hqM
   have hsub : Icc s (s + h) ⊆ Icc s (s + 1) := Icc_subset_Icc le_rfl (by linarith)
-  have key := norm_deriv_le_forward hf hh0 (fun t ht => hA t (hsub ht)) (fun t ht => hB t (hsub ht))
+  have key := norm_deriv_le_forward hf hh0 (fun t ht ↦ hA t (hsub ht)) (fun t ht ↦ hB t (hsub ht))
   have e1 : 2 * c / h = 2 * q := by
     rw [hh, div_div_eq_mul_div, div_eq_iff hq0.ne']
     nlinarith
@@ -119,20 +119,20 @@ variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
 
 /-- The derivative along the line `t ↦ p + t d`. -/
 theorem hasDerivAt_line {g : G → V} (hg : Differentiable ℝ g) (p d : G) (t : ℝ) :
-    HasDerivAt (fun t : ℝ => g (p + t • d)) (fderiv ℝ g (p + t • d) d) t := by
-  have hl : HasDerivAt (fun t : ℝ => p + t • d) d t := by
+    HasDerivAt (fun t : ℝ ↦ g (p + t • d)) (fderiv ℝ g (p + t • d) d) t := by
+  have hl : HasDerivAt (fun t : ℝ ↦ p + t • d) d t := by
     simpa using ((hasDerivAt_id t).smul_const d).const_add p
   exact (hg (p + t • d)).hasFDerivAt.comp_hasDerivAt t hl
 
 theorem deriv_line {g : G → V} (hg : Differentiable ℝ g) (p d : G) :
-    deriv (fun t : ℝ => g (p + t • d)) = fun t => fderiv ℝ g (p + t • d) d :=
-  funext fun t => (hasDerivAt_line hg p d t).deriv
+    deriv (fun t : ℝ ↦ g (p + t • d)) = fun t ↦ fderiv ℝ g (p + t • d) d :=
+  funext fun t ↦ (hasDerivAt_line hg p d t).deriv
 
 /-- The derivative along the line `t ↦ p + t d` of `Dᵏ g(·)(w)` is `Dᵏ⁺¹ g(p + t d)(d, w)`. -/
 private theorem deriv_line_iteratedFDeriv {g : G → V} (hg : ContDiff ℝ ∞ g) (k : ℕ)
     (w : Fin k → G) (p d : G) :
-    deriv (fun t : ℝ => iteratedFDeriv ℝ k g (p + t • d) w) =
-      fun t => iteratedFDeriv ℝ (k + 1) g (p + t • d) (Fin.cons d w) := by
+    deriv (fun t : ℝ ↦ iteratedFDeriv ℝ k g (p + t • d) w) =
+      fun t ↦ iteratedFDeriv ℝ (k + 1) g (p + t • d) (Fin.cons d w) := by
   rw [deriv_line ((PDEResLib.contDiff_iteratedFDeriv_apply hg k w).differentiable (by simp)) p d]
   funext t
   rw [PDEResLib.iteratedFDeriv_succ_apply_cons
@@ -175,31 +175,31 @@ theorem decay_iteratedFDeriv_apply_of_forward {g : ℕ → ℝ × E → V}
   | zero =>
     intro v _ T R
     obtain ⟨c, hc⟩ := hbase T R
-    exact ⟨c, ρ₀, hρ₀, hρ₀1, fun n p hp => by simpa using hc n p hp⟩
+    exact ⟨c, ρ₀, hρ₀, hρ₀1, fun n p hp ↦ by simpa using hc n p hp⟩
   | succ k ih =>
     intro v hfw T R
     set d := v 0
     set l : Fin k → ℝ × E := Fin.tail v
     have hv : v = Fin.cons d l := (Fin.cons_self_tail v).symm
     have hd : 0 ≤ d.1 := hfw 0
-    have hl : ∀ i, 0 ≤ (l i).1 := fun i => hfw i.succ
+    have hl : ∀ i, 0 ≤ (l i).1 := fun i ↦ hfw i.succ
     have hddl : ∀ i, 0 ≤ ((Fin.cons d (Fin.cons d l) : Fin (k + 2) → ℝ × E) i).1 :=
-      fun i => Fin.cases hd (fun i => Fin.cases hd hl i) i
+      fun i ↦ Fin.cases hd (fun i ↦ Fin.cases hd hl i) i
     obtain ⟨c, ρ, hρ, hρ1, hc⟩ := ih l hl (T + d.1) (R + ‖d.2‖)
     obtain ⟨M, hM⟩ := hunif (k + 2) _ hddl (T + d.1) (R + ‖d.2‖)
     set c' := |c| + 1
     set M' := max M c'
     have hc' : 0 < c' := by positivity
-    refine ⟨3 * √(c' * M'), √ρ, Real.sqrt_pos.2 hρ, ?_, fun n p hp => ?_⟩
+    refine ⟨3 * √(c' * M'), √ρ, Real.sqrt_pos.2 hρ, ?_, fun n p hp ↦ ?_⟩
     · rw [Real.sqrt_lt' one_pos, one_pow]; exact hρ1
-    set f : ℝ → V := fun t => iteratedFDeriv ℝ k (g n) (p + t • d) l with hf
+    set f : ℝ → V := fun t ↦ iteratedFDeriv ℝ k (g n) (p + t • d) l with hf
     have hfc : ContDiff ℝ ∞ f :=
       (PDEResLib.contDiff_iteratedFDeriv_apply (hg n) k l).comp
         (contDiff_const.add (contDiff_id.smul contDiff_const))
-    have hD1 : deriv f = fun t => iteratedFDeriv ℝ (k + 1) (g n) (p + t • d) (Fin.cons d l) :=
+    have hD1 : deriv f = fun t ↦ iteratedFDeriv ℝ (k + 1) (g n) (p + t • d) (Fin.cons d l) :=
       deriv_line_iteratedFDeriv (hg n) k l p d
     have hD2 : deriv (deriv f) =
-        fun t => iteratedFDeriv ℝ (k + 2) (g n) (p + t • d) (Fin.cons d (Fin.cons d l)) := by
+        fun t ↦ iteratedFDeriv ℝ (k + 2) (g n) (p + t • d) (Fin.cons d (Fin.cons d l)) := by
       rw [hD1]
       exact deriv_line_iteratedFDeriv (hg n) (k + 1) _ p d
     have hρn : 0 < ρ ^ n := pow_pos hρ n
@@ -235,35 +235,35 @@ def basisConst {ι : Type*} [Fintype ι] [FiniteDimensional ℝ G] (b : Module.B
 
 theorem basisConst_nonneg {ι : Type*} [Fintype ι] [FiniteDimensional ℝ G]
     (b : Module.Basis ι ℝ G) : 0 ≤ basisConst b :=
-  Finset.sum_nonneg fun _ _ => norm_nonneg _
+  Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
 
 /-- **A multilinear map is controlled by its values on basis vectors**:
 `‖M‖ ≤ Kᵏ Σ_w ‖M(b_{w₁}, …, b_{wₖ})‖`, `K = basisConst b`. -/
 theorem norm_le_sum_basis_jg {ι : Type*} [Fintype ι] [FiniteDimensional ℝ G]
-    (b : Module.Basis ι ℝ G) {k : ℕ} (M : ContinuousMultilinearMap ℝ (fun _ : Fin k => G) V) :
-    ‖M‖ ≤ basisConst b ^ k * ∑ w : Fin k → ι, ‖M fun r => b (w r)‖ := by
+    (b : Module.Basis ι ℝ G) {k : ℕ} (M : ContinuousMultilinearMap ℝ (fun _ : Fin k ↦ G) V) :
+    ‖M‖ ≤ basisConst b ^ k * ∑ w : Fin k → ι, ‖M fun r ↦ b (w r)‖ := by
   set K := basisConst b
-  have hK : ∀ i x, ‖b.coord i x‖ ≤ K * ‖x‖ := fun i x => by
+  have hK : ∀ i x, ‖b.coord i x‖ ≤ K * ‖x‖ := fun i x ↦ by
     have h1 := (LinearMap.toContinuousLinearMap (b.coord i)).le_opNorm x
     rw [LinearMap.coe_toContinuousLinearMap'] at h1
     refine h1.trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
-    exact Finset.single_le_sum (f := fun i => ‖LinearMap.toContinuousLinearMap (b.coord i)‖)
-      (fun _ _ => norm_nonneg _) (Finset.mem_univ i)
+    exact Finset.single_le_sum (f := fun i ↦ ‖LinearMap.toContinuousLinearMap (b.coord i)‖)
+      (fun _ _ ↦ norm_nonneg _) (Finset.mem_univ i)
   have hK0 : 0 ≤ K := basisConst_nonneg b
-  refine M.opNorm_le_bound (by positivity) fun v => ?_
-  have hv : v = fun r => ∑ i, b.coord i (v r) • b i := funext fun r => by
+  refine M.opNorm_le_bound (by positivity) fun v ↦ ?_
+  have hv : v = fun r ↦ ∑ i, b.coord i (v r) • b i := funext fun r ↦ by
     simp [Module.Basis.coord_apply, Module.Basis.sum_repr]
-  calc ‖M v‖ = ‖M fun r => ∑ i, b.coord i (v r) • b i‖ := by rw [← hv]
-    _ = ‖∑ w : Fin k → ι, (∏ r, b.coord (w r) (v r)) • M fun r => b (w r)‖ := by
+  calc ‖M v‖ = ‖M fun r ↦ ∑ i, b.coord i (v r) • b i‖ := by rw [← hv]
+    _ = ‖∑ w : Fin k → ι, (∏ r, b.coord (w r) (v r)) • M fun r ↦ b (w r)‖ := by
         rw [M.map_sum]; simp_rw [M.map_smul_univ]
-    _ ≤ ∑ w : Fin k → ι, (∏ r, (K * ‖v r‖)) * ‖M fun r => b (w r)‖ := by
-        refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun w _ => ?_)
+    _ ≤ ∑ w : Fin k → ι, (∏ r, (K * ‖v r‖)) * ‖M fun r ↦ b (w r)‖ := by
+        refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun w _ ↦ ?_)
         rw [norm_smul, norm_prod]
         gcongr with r
         exact hK _ _
-    _ = K ^ k * ∑ w : Fin k → ι, ‖M fun r => b (w r)‖ * ∏ r, ‖v r‖ := by
+    _ = K ^ k * ∑ w : Fin k → ι, ‖M fun r ↦ b (w r)‖ * ∏ r, ‖v r‖ := by
         rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun w _ => ?_
+        refine Finset.sum_congr rfl fun w _ ↦ ?_
         rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
         ring
     _ = _ := by rw [← Finset.sum_mul, mul_assoc]
@@ -272,7 +272,7 @@ theorem norm_le_sum_basis_jg {ι : Type*} [Fintype ι] [FiniteDimensional ℝ G]
 theorem norm_iteratedFDeriv_le_sum_basis {ι : Type*} [Fintype ι] [FiniteDimensional ℝ G]
     (b : Module.Basis ι ℝ G) {g : G → V} (k : ℕ) (x : G) :
     ‖iteratedFDeriv ℝ k g x‖ ≤ basisConst b ^ k *
-      ∑ w : Fin k → ι, ‖iteratedFDeriv ℝ k g x fun r => b (w r)‖ :=
+      ∑ w : Fin k → ι, ‖iteratedFDeriv ℝ k g x fun r ↦ b (w r)‖ :=
   norm_le_sum_basis_jg b _
 
 /-- `ℝ × E` has a basis of forward vectors: `(1, 0)` and `(0, eᵢ)`. -/
@@ -296,26 +296,26 @@ theorem decay_iteratedFDeriv_of_forward {ι : Type*} [Fintype ι] [FiniteDimensi
       InBox T R p → ‖iteratedFDeriv ℝ k (g n) p v‖ ≤ M) (k : ℕ) (T R : ℝ) :
     ∃ c ρ : ℝ, 0 < ρ ∧ ρ < 1 ∧ ∀ n p, InBox T R p → ‖iteratedFDeriv ℝ k (g n) p‖ ≤ c * ρ ^ n := by
   have hw : ∀ w : Fin k → ι, ∃ c ρ : ℝ, 0 < ρ ∧ ρ < 1 ∧ ∀ n p, InBox T R p →
-      ‖iteratedFDeriv ℝ k (g n) p fun r => b (w r)‖ ≤ c * ρ ^ n := fun w =>
-    decay_iteratedFDeriv_apply_of_forward hg hρ₀ hρ₀1 hbase hunif k _ (fun r => hb _) T R
+      ‖iteratedFDeriv ℝ k (g n) p fun r ↦ b (w r)‖ ≤ c * ρ ^ n := fun w ↦
+    decay_iteratedFDeriv_apply_of_forward hg hρ₀ hρ₀1 hbase hunif k _ (fun r ↦ hb _) T R
   choose c ρ hρ hρ1 hc using hw
   set K := basisConst b
   have hK0 : 0 ≤ K := basisConst_nonneg b
   set P := ∏ w : Fin k → ι, (1 - ρ w)
-  have hP0 : 0 < P := Finset.prod_pos fun w _ => by linarith [hρ1 w]
+  have hP0 : 0 < P := Finset.prod_pos fun w _ ↦ by linarith [hρ1 w]
   have hPw : ∀ w, P ≤ 1 - ρ w := by
     intro w
     classical
     show ∏ w, (1 - ρ w) ≤ 1 - ρ w
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ w)]
     refine mul_le_of_le_one_right (by linarith [hρ1 w]) ?_
-    exact Finset.prod_le_one₀ (fun v _ => by linarith [hρ1 v]) fun v _ => by linarith [hρ v]
+    exact Finset.prod_le_one₀ (fun v _ ↦ by linarith [hρ1 v]) fun v _ ↦ by linarith [hρ v]
   have hP1 : P ≤ 1 :=
-    Finset.prod_le_one₀ (fun v _ => by linarith [hρ1 v]) fun v _ => by linarith [hρ v]
-  refine ⟨K ^ k * ∑ w, |c w|, 1 - P / 2, by linarith, by linarith, fun n p hp => ?_⟩
+    Finset.prod_le_one₀ (fun v _ ↦ by linarith [hρ1 v]) fun v _ ↦ by linarith [hρ v]
+  refine ⟨K ^ k * ∑ w, |c w|, 1 - P / 2, by linarith, by linarith, fun n p hp ↦ ?_⟩
   refine (norm_iteratedFDeriv_le_sum_basis b k p).trans ?_
   rw [mul_assoc, Finset.sum_mul]
-  refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun w _ => ?_) (pow_nonneg hK0 k)
+  refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun w _ ↦ ?_) (pow_nonneg hK0 k)
   refine (hc w n p hp).trans ?_
   have hρw : ρ w ≤ 1 - P / 2 := by linarith [hPw w]
   exact mul_le_mul (le_abs_self _) (pow_le_pow_left₀ (hρ w).le hρw n)

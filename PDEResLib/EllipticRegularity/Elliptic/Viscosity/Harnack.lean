@@ -40,7 +40,7 @@ theorem exists_apply_le_mul_apply_add_of_isPucci_step (hd : 0 < d) (hl : 0 < lam
   obtain ⟨ε, C₂, hε, hC₂, hwh⟩ := exists_setLAverage_rpow_le_mul_add_of_isPucciSuper_ball hd hl hlL
   obtain ⟨C₁, hC₁, hlm⟩ := localMax_isPucciSub_ball hd hl hlL hε
   refine ⟨max 1 (C₁ * (4 * C₂ + 1)), le_max_left _ _,
-    fun u f z ρ hρ hsub hsup hfc hu0 x hx y hy => ?_⟩
+    fun u f z ρ hρ hsub hsup hfc hu0 x hx y hy ↦ ?_⟩
   have hB : ball z ρ ⊆ ball z (4 * ρ) := ball_subset_ball (by linarith)
   have h4 : 4 * ρ / 4 = ρ := by ring
   have h1 := hlm u f z ρ hρ (hsub.mono hB) (hfc.mono hB) x hx
@@ -49,7 +49,7 @@ theorem exists_apply_le_mul_apply_add_of_isPucci_step (hd : 0 < d) (hl : 0 < lam
   have havg : ⨍⁻ y in ball z ρ, ENNReal.ofReal (max (u y) 0 ^ ε) ∂volume =
       ⨍⁻ y in ball z ρ, ENNReal.ofReal (u y ^ ε) ∂volume := by
     rw [setLAverage_eq, setLAverage_eq, setLIntegral_congr_fun measurableSet_ball
-      fun y hy => by rw [max_eq_left (hu0 y (hB hy))]]
+      fun y hy ↦ by rw [max_eq_left (hu0 y (hB hy))]]
   set F := eLpNorm f d (volume.restrict (ball z (4 * ρ)))
   have hfmono : eLpNorm f d (volume.restrict (ball z ρ)) ≤ F :=
     eLpNorm_mono_measure _ (Measure.restrict_mono_set _ hB)
@@ -104,13 +104,13 @@ theorem exists_apply_le_mul_apply_add_of_isPucci_unit (hd : 0 < d) (hl : 0 < lam
         ENNReal.ofReal (u x) ≤ ENNReal.ofReal C *
           (ENNReal.ofReal (u y) + eLpNorm f d (volume.restrict (ball (0 : E) 1))) := by
   obtain ⟨C, hC, hstep⟩ := exists_apply_le_mul_apply_add_of_isPucci_step hd hl hlL
-  refine ⟨16 * C ^ 16, by positivity, fun u f hsub hsup hfc hu0 x hx y hy => ?_⟩
+  refine ⟨16 * C ^ 16, by positivity, fun u f hsub hsup hfc hu0 x hx y hy ↦ ?_⟩
   set F := eLpNorm f d (volume.restrict (ball (0 : E) 1))
   rcases eq_top_or_lt_top F with hF | hF
   · rw [hF, add_top, ENNReal.mul_top (ENNReal.ofReal_pos.2 (by positivity)).ne']; exact le_top
   have hFr : F = ENNReal.ofReal F.toReal := (ENNReal.ofReal_toReal hF.ne).symm
   -- the chain `pᵢ = x + (i/16)(y − x)`
-  set p : ℕ → E := fun i => x + ((i : ℝ) / 16) • (y - x) with hp
+  set p : ℕ → E := fun i ↦ x + ((i : ℝ) / 16) • (y - x) with hp
   have hpB : ∀ i ≤ 16, p i ∈ ball (0 : E) (1 / 2) := by
     intro i hi
     have ht0 : (0 : ℝ) ≤ (i : ℝ) / 16 := by positivity
@@ -134,7 +134,7 @@ theorem exists_apply_le_mul_apply_add_of_isPucci_unit (hd : 0 < d) (hl : 0 < lam
       rw [mem_ball_zero_iff]
       linarith [norm_le_norm_sub_add z (p i), mem_ball_zero_iff.1 hpi]
     have key := hstep u f (p i) (1 / 8) (by norm_num) (hsub.mono hsub') (hsup.mono hsub')
-      (hfc.mono hsub') (fun z hz => hu0 z (hsub' hz)) (p i) (mem_ball_self (by norm_num))
+      (hfc.mono hsub') (fun z hz ↦ hu0 z (hsub' hz)) (p i) (mem_ball_self (by norm_num))
       (p (i + 1)) (by
         rw [mem_ball, dist_eq_norm, hp]
         simp only
@@ -178,22 +178,22 @@ theorem exists_apply_le_mul_apply_add_of_isPucci_ball (hd : 0 < d) (hl : 0 < lam
         ENNReal.ofReal (u x) ≤ ENNReal.ofReal C *
           (ENNReal.ofReal (u y) + ENNReal.ofReal R * eLpNorm f d (volume.restrict (ball z R))) := by
   obtain ⟨C, hC, hH⟩ := exists_apply_le_mul_apply_add_of_isPucci_unit hd hl hlL
-  refine ⟨C, hC, fun u f z R hR hsub hsup hfc hu0 x hx y hy => ?_⟩
-  have hpre : ∀ ρ, (fun y => z + R • y) ⁻¹' ball z (R * ρ) = ball 0 ρ := fun ρ => by
+  refine ⟨C, hC, fun u f z R hR hsub hsup hfc hu0 x hx y hy ↦ ?_⟩
+  have hpre : ∀ ρ, (fun y ↦ z + R • y) ⁻¹' ball z (R * ρ) = ball 0 ρ := fun ρ ↦ by
     simpa only [smul_zero, add_zero] using preimage_affine_ball z 0 hR ρ
-  have h1 : (fun y => z + R • y) ⁻¹' ball z R = ball 0 1 := by simpa using hpre 1
+  have h1 : (fun y ↦ z + R • y) ⁻¹' ball z R = ball 0 1 := by simpa using hpre 1
   have hsub' := hsub.comp_affine z hR
   have hsup' := hsup.comp_affine z hR
   rw [h1] at hsub' hsup'
-  have hback : ∀ w, z + R • (R⁻¹ • (w - z)) = w := fun w => by simp [smul_smul, hR.ne']
-  have hmem : ∀ w ∈ ball z (R / 2), R⁻¹ • (w - z) ∈ ball (0 : E) (1 / 2) := fun w hw => by
+  have hback : ∀ w, z + R • (R⁻¹ • (w - z)) = w := fun w ↦ by simp [smul_smul, hR.ne']
+  have hmem : ∀ w ∈ ball z (R / 2), R⁻¹ • (w - z) ∈ ball (0 : E) (1 / 2) := fun w hw ↦ by
     rw [← hpre, Set.mem_preimage, hback, mul_one_div]; exact hw
   have key := hH _ _ hsub' hsup'
-    (continuousOn_const.mul (hfc.comp (by fun_prop : Continuous fun y => z + R • y).continuousOn
-      fun y hy => by rw [← h1] at hy; exact hy))
-    (fun y hy => hu0 _ (by rw [← h1] at hy; exact hy)) _ (hmem x hx) _ (hmem y hy)
+    (continuousOn_const.mul (hfc.comp (by fun_prop : Continuous fun y ↦ z + R • y).continuousOn
+      fun y hy ↦ by rw [← h1] at hy; exact hy))
+    (fun y hy ↦ hu0 _ (by rw [← h1] at hy; exact hy)) _ (hmem x hx) _ (hmem y hy)
   rw [hback, hback, ← h1,
-    show (fun y => R ^ 2 * f (z + R • y)) = R ^ 2 • fun y => f (z + R • y) from rfl,
+    show (fun y ↦ R ^ 2 * f (z + R • y)) = R ^ 2 • fun y ↦ f (z + R • y) from rfl,
     eLpNorm_const_smul, eLpNorm_comp_affine hd z hR _
       (hfc.aestronglyMeasurable measurableSet_ball), Real.enorm_of_nonneg (by positivity),
     ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)] at key

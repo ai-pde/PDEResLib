@@ -70,8 +70,8 @@ theorem HasAngularTailBound.lintegral_large_inputDifference_le
       ∫⁻ v, ∫⁻ σ, W v σ * F (lineMap v (postVel v vs σ) k) ∂sphereMeasure d ≤
         A * ∫⁻ w, F w :=
     h.lintegral_lintegral_large_displacement_comp_postVel_le hforward hd hs₀ hs vs hr hF hk
-  have hg' : Continuous (fun v => ‖g v‖ₑ) := by fun_prop
-  have hf' : Continuous (fun v => ‖f v‖ₑ) := by fun_prop
+  have hg' : Continuous (fun v ↦ ‖g v‖ₑ) := by fun_prop
+  have hf' : Continuous (fun v ↦ ‖f v‖ₑ) := by fun_prop
   have hpair (k : ℝ) (hk : k ∈ Icc 0 1) :
       ∫⁻ v, ∫⁻ σ, W v σ *
           (‖g (lineMap v (postVel v vs σ) k)‖ₑ * ‖f (postVel v vs σ)‖ₑ) ∂sphereMeasure d ≤
@@ -158,7 +158,7 @@ theorem HasAngularTailBound.lintegral_small_inputDifference_le
       ENNReal.ofReal (K.ang (⟪v - vs, (σ : Vel d)⟫ / ‖v - vs‖) *
         (‖postVel v vs σ - v‖ ^ 2 * ‖v - vs‖ ^ (-2 * s))) else 0
   have hW : Measurable (Function.uncurry W) := by
-    have hvp : Continuous (fun p : Vel d × S => postVel p.1 vs p.2) := by
+    have hvp : Continuous (fun p : Vel d × S ↦ postVel p.1 vs p.2) := by
       unfold postVel
       fun_prop
     apply Measurable.ite
@@ -203,7 +203,7 @@ theorem HasAngularTailBound.lintegral_small_inputDifference_le
     ENNReal.ofReal M * (A * (eLpNorm G 2 volume * eLpNorm f 2 volume))
   calc
     _ ≤ ∫⁻ v, ∫⁻ σ, ENNReal.ofReal M * (W v σ * J v σ) ∂ν :=
-      lintegral_mono fun v => lintegral_mono fun σ => by
+      lintegral_mono fun v ↦ lintegral_mono fun σ ↦ by
         change P v σ * J v σ ≤ ENNReal.ofReal M * (W v σ * J v σ)
         exact (mul_le_mul_left (hPW v σ) (J v σ)).trans_eq (mul_assoc _ _ _)
     _ ≤ _ := by
@@ -230,14 +230,14 @@ theorem HasAngularTailBound.lintegral_small_inputDifference_segment_le
   · let S := sphere (0 : Vel d) 1
     let P (p : ℝ × Vel d × S) := postVel p.2.1 vs p.2.2
     have hP : Continuous P := by unfold P postVel; fun_prop
-    have hV : Continuous (fun p : ℝ × Vel d × S => p.2.1) := by fun_prop
+    have hV : Continuous (fun p : ℝ × Vel d × S ↦ p.2.1) := by fun_prop
     have hD := (hP.sub hV).norm.measurable
-    have hline : Continuous (fun p : ℝ × Vel d × S => lineMap (P p) p.2.1 p.1) := by
+    have hline : Continuous (fun p : ℝ × Vel d × S ↦ lineMap (P p) p.2.1 p.1) := by
       simp only [lineMap_apply_module']
       fun_prop
     apply Measurable.mul
     · apply Measurable.ite (measurableSet_le hD measurable_const)
-      · have hΦabs : Measurable (fun p : ℝ × Vel d × S => |Φ ‖p.2.1 - vs‖|) :=
+      · have hΦabs : Measurable (fun p : ℝ × Vel d × S ↦ |Φ ‖p.2.1 - vs‖|) :=
           continuous_abs.measurable.comp
             (hΦm.comp (hV.sub (continuous_const (y := vs))).norm.measurable)
         exact ((h.measurable_ang.comp (by fun_prop)).mul

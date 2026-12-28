@@ -59,8 +59,8 @@ private theorem lintegral_Ioc_ite_rpow_le {n : ℕ} (hn : 0 < n) {a : ℝ} (ha :
     ∫⁻ s in Ioc (0 : ℝ) 1, (if a ≤ s then ENNReal.ofReal (s ^ (-(n : ℝ) - 1)) else 0) ≤
       ENNReal.ofReal (a ^ (-(n : ℝ)) / n) := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  calc _ ≤ ∫⁻ s, (Ici a).indicator (fun s => ENNReal.ofReal (s ^ (-(n : ℝ) - 1))) s := by
-        refine (setLIntegral_le_lintegral _ _).trans (le_of_eq (lintegral_congr fun s => ?_))
+  calc _ ≤ ∫⁻ s, (Ici a).indicator (fun s ↦ ENNReal.ofReal (s ^ (-(n : ℝ) - 1))) s := by
+        refine (setLIntegral_le_lintegral _ _).trans (le_of_eq (lintegral_congr fun s ↦ ?_))
         by_cases h : a ≤ s <;> simp [h]
     _ = ∫⁻ s in Ici a, ENNReal.ofReal (s ^ (-(n : ℝ) - 1)) :=
         lintegral_indicator measurableSet_Ici _
@@ -80,40 +80,40 @@ theorem lintegral_enorm_sub_le_of_convex [Nontrivial E] {Ω : Set E} (hΩ : IsOp
   set n := finrank ℝ E with hn_def
   have hn : 0 < n := finrank_pos
   set b : ℝ := -(n : ℝ) - 1 with hb
-  set g : E → ℝ≥0∞ := Ω.indicator fun z => ‖fderiv ℝ ψ z‖ₑ with hg_def
+  set g : E → ℝ≥0∞ := Ω.indicator fun z ↦ ‖fderiv ℝ ψ z‖ₑ with hg_def
   have hg : Measurable g := (measurable_fderiv ℝ ψ).enorm.indicator hΩ.measurableSet
-  have hseg : ∀ y ∈ Ω, ∀ s ∈ Icc (0 : ℝ) 1, x + s • (y - x) ∈ Ω := fun y hy s hs =>
+  have hseg : ∀ y ∈ Ω, ∀ s ∈ Icc (0 : ℝ) 1, x + s • (y - x) ∈ Ω := fun y hy s hs ↦
     hΩc.add_smul_sub_mem hx hy hs
   -- the fundamental theorem of calculus along the segment `[x, y]`
   have h1 : ∀ y ∈ Ω, ‖ψ y - ψ x‖ₑ ≤ ‖y - x‖ₑ * ∫⁻ s in Icc (0 : ℝ) 1, g (x + s • (y - x)) := by
     intro y hy
-    have key := enorm_sub_le_lintegral_enorm_fderiv hΩ hψ (x := x) (t := x - y) fun s hs => by
+    have key := enorm_sub_le_lintegral_enorm_fderiv hΩ hψ (x := x) (t := x - y) fun s hs ↦ by
       convert hseg y hy s hs using 1
       module
     rw [sub_sub_cancel, enorm_sub_rev x y] at key
     refine key.trans (le_of_eq ?_)
     congr 1
-    refine setLIntegral_congr_fun measurableSet_Icc fun s hs => ?_
+    refine setLIntegral_congr_fun measurableSet_Icc fun s hs ↦ ?_
     have e : x - s • (x - y) = x + s • (y - x) := by module
     rw [e, hg_def, indicator_of_mem (hseg y hy s hs)]
-  set H : E → ℝ → ℝ≥0∞ := fun y s =>
-    (closedBall x D).indicator (fun y => ‖y - x‖ₑ) y * g (x + s • (y - x)) with hH
+  set H : E → ℝ → ℝ≥0∞ := fun y s ↦
+    (closedBall x D).indicator (fun y ↦ ‖y - x‖ₑ) y * g (x + s • (y - x)) with hH
   have hHm : Measurable (Function.uncurry H) :=
     (((measurable_id.sub_const x).enorm.indicator measurableSet_closedBall).comp
       measurable_fst).mul (hg.comp (by fun_prop))
   have h2 : ∫⁻ y in Ω, ‖ψ y - ψ x‖ₑ ∂μ ≤ ∫⁻ y, (∫⁻ s in Icc (0 : ℝ) 1, H y s) ∂μ := by
     calc ∫⁻ y in Ω, ‖ψ y - ψ x‖ₑ ∂μ
         ≤ ∫⁻ y in Ω, (∫⁻ s in Icc (0 : ℝ) 1, H y s) ∂μ := by
-          refine setLIntegral_mono' hΩ.measurableSet fun y hy => (h1 y hy).trans (le_of_eq ?_)
+          refine setLIntegral_mono' hΩ.measurableSet fun y hy ↦ (h1 y hy).trans (le_of_eq ?_)
           rw [← lintegral_const_mul' _ _ enorm_ne_top]
-          refine setLIntegral_congr_fun measurableSet_Icc fun s _ => ?_
+          refine setLIntegral_congr_fun measurableSet_Icc fun s _ ↦ ?_
           simp only [hH, indicator_of_mem (hΩD hy)]
       _ ≤ _ := setLIntegral_le_lintegral _ _
   -- Tonelli, and `[0, 1]` replaced by `(0, 1]`
   have h3 : ∫⁻ y, (∫⁻ s in Icc (0 : ℝ) 1, H y s) ∂μ = ∫⁻ s in Ioc (0 : ℝ) 1, ∫⁻ y, H y s ∂μ := by
     rw [lintegral_lintegral_swap hHm.aemeasurable, setLIntegral_congr Ioc_ae_eq_Icc]
   -- the change of variables `z = x + s (y - x)`
-  set J : ℝ → E → ℝ≥0∞ := fun s z =>
+  set J : ℝ → E → ℝ≥0∞ := fun s z ↦
     (if ‖z - x‖ / D ≤ s then ENNReal.ofReal (s ^ b) else 0) * (‖z - x‖ₑ * g z) with hJ
   have hJm : Measurable (Function.uncurry J) := by
     refine Measurable.mul ?_ ((measurable_snd.sub_const x).enorm.mul (hg.comp measurable_snd))
@@ -122,7 +122,7 @@ theorem lintegral_enorm_sub_le_of_convex [Nontrivial E] {Ω : Set E} (hΩ : IsOp
   have h4 : ∀ s ∈ Ioc (0 : ℝ) 1, ∫⁻ y, H y s ∂μ = ∫⁻ z, J s z ∂μ := by
     intro s hs
     have hs0 : 0 < s := hs.1
-    set G : E → ℝ≥0∞ := fun z => (if ‖z - x‖ ≤ s * D then ‖z - x‖ₑ else 0) * g z with hG
+    set G : E → ℝ≥0∞ := fun z ↦ (if ‖z - x‖ ≤ s * D then ‖z - x‖ₑ else 0) * g z with hG
     have hHG : ∀ y, H y s = ENNReal.ofReal s⁻¹ * G (x + s • (y - x)) := by
       intro y
       simp only [hH, hG, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hs0.le]
@@ -132,7 +132,7 @@ theorem lintegral_enorm_sub_le_of_convex [Nontrivial E] {Ω : Set E} (hΩ : IsOp
           Real.enorm_of_nonneg hs0.le, ← mul_assoc, ← mul_assoc, ← ENNReal.ofReal_mul
           (inv_nonneg.2 hs0.le), inv_mul_cancel₀ hs0.ne', ENNReal.ofReal_one, one_mul]
       · have hy' : y ∉ closedBall x D := by rwa [mem_closedBall, dist_eq_norm]
-        rw [indicator_of_notMem hy', if_neg fun h => hy (le_of_mul_le_mul_left (by linarith) hs0)]
+        rw [indicator_of_notMem hy', if_neg fun h ↦ hy (le_of_mul_le_mul_left (by linarith) hs0)]
         simp
     have hJG : ∀ z, J s z = ENNReal.ofReal s⁻¹ * (ENNReal.ofReal |s ^ n|⁻¹ * G z) := by
       intro z
@@ -144,7 +144,7 @@ theorem lintegral_enorm_sub_le_of_convex [Nontrivial E] {Ω : Set E} (hΩ : IsOp
       simp only [hJ, hG, ← mul_assoc, hc]
       by_cases h : ‖z - x‖ ≤ s * D
       · rw [if_pos (hiff.2 h), if_pos h]
-      · rw [if_neg (fun h' => h (hiff.1 h')), if_neg h]
+      · rw [if_neg (fun h' ↦ h (hiff.1 h')), if_neg h]
         simp
     simp_rw [hHG, hJG]
     rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_comp_homothety x hs0.ne' G,
@@ -189,14 +189,14 @@ variable (μ) in
 `(n - 1) r < n`. -/
 theorem eLpNorm_indicator_closedBall_enorm_rpow_lt_top (D : ℝ) {r : ℝ} (hr : 0 < r)
     (hrn : ((finrank ℝ E : ℝ) - 1) * r < finrank ℝ E) :
-    eLpNorm ((closedBall (0 : E) D).indicator fun w => ‖w‖ₑ ^ (1 - (finrank ℝ E : ℝ)))
+    eLpNorm ((closedBall (0 : E) D).indicator fun w ↦ ‖w‖ₑ ^ (1 - (finrank ℝ E : ℝ)))
       (ENNReal.ofReal r) μ < ⊤ := by
   rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr) ENNReal.ofReal_ne_top
       (((measurable_enorm.pow_const _).indicator measurableSet_closedBall).aestronglyMeasurable),
     ENNReal.toReal_ofReal hr.le]
   refine ENNReal.rpow_lt_top_of_nonneg (by positivity) (ne_of_lt ?_)
   calc ∫⁻ w, ‖(closedBall (0 : E) D).indicator
-        (fun w => ‖w‖ₑ ^ (1 - (finrank ℝ E : ℝ))) w‖ₑ ^ r ∂μ
+        (fun w ↦ ‖w‖ₑ ^ (1 - (finrank ℝ E : ℝ))) w‖ₑ ^ r ∂μ
       = ∫⁻ w in closedBall (0 : E) D, ‖w‖ₑ ^ ((1 - (finrank ℝ E : ℝ)) * r) ∂μ := by
         rw [← lintegral_indicator measurableSet_closedBall]
         congr 1
@@ -217,25 +217,25 @@ theorem enorm_le_of_contDiffOn_of_convex [Nontrivial E] {Ω : Set E} (hΩ : IsOp
     (hΩ0 : μ Ω ≠ 0) {ψ : E → F} (hψ : ContDiffOn ℝ 1 ψ Ω) {x : E} (hx : x ∈ Ω) :
     ‖ψ x‖ₑ ≤ (μ Ω)⁻¹ * ∫⁻ y in Ω, ‖ψ y‖ₑ ∂μ + (μ Ω)⁻¹ *
       ENNReal.ofReal (D ^ finrank ℝ E / finrank ℝ E) * ∫⁻ t,
-        (closedBall (0 : E) D).indicator (fun w => ‖w‖ₑ ^ (1 - (finrank ℝ E : ℝ))) t *
-          Ω.indicator (fun z => ‖fderiv ℝ ψ z‖ₑ) (x - t) ∂μ := by
+        (closedBall (0 : E) D).indicator (fun w ↦ ‖w‖ₑ ^ (1 - (finrank ℝ E : ℝ))) t *
+          Ω.indicator (fun z ↦ ‖fderiv ℝ ψ z‖ₑ) (x - t) ∂μ := by
   set n := finrank ℝ E
   set m := μ Ω with hm
   obtain ⟨x₀, hx₀⟩ : Ω.Nonempty := nonempty_of_measure_ne_zero hΩ0
   have hmt : m ≠ ⊤ := ((measure_mono (hΩD x₀ hx₀)).trans_lt measure_closedBall_lt_top).ne
-  set k : E → ℝ≥0∞ := (closedBall (0 : E) D).indicator fun w => ‖w‖ₑ ^ (1 - (n : ℝ)) with hk
-  set G : E → ℝ≥0∞ := Ω.indicator fun z => ‖fderiv ℝ ψ z‖ₑ with hG
+  set k : E → ℝ≥0∞ := (closedBall (0 : E) D).indicator fun w ↦ ‖w‖ₑ ^ (1 - (n : ℝ)) with hk
+  set G : E → ℝ≥0∞ := Ω.indicator fun z ↦ ‖fderiv ℝ ψ z‖ₑ with hG
   set A := ∫⁻ y in Ω, ‖ψ y‖ₑ ∂μ with hA
   set c := ENNReal.ofReal (D ^ n / n) with hc
-  set Y : E → ℝ≥0∞ := fun x => ∫⁻ t, k t * G (x - t) ∂μ with hY
+  set Y : E → ℝ≥0∞ := fun x ↦ ∫⁻ t, k t * G (x - t) ∂μ with hY
   have hψm : AEStronglyMeasurable ψ (μ.restrict Ω) :=
     hψ.continuousOn.aestronglyMeasurable hΩ.measurableSet
   show ‖ψ x‖ₑ ≤ m⁻¹ * A + m⁻¹ * c * Y x
   have hI : ∫⁻ z in Ω, ‖fderiv ℝ ψ z‖ₑ * ‖z - x‖ₑ ^ (1 - (n : ℝ)) ∂μ ≤ Y x := by
     show _ ≤ ∫⁻ t, k t * G (x - t) ∂μ
-    rw [← lintegral_sub_left_eq_self (fun t => k t * G (x - t)) x,
+    rw [← lintegral_sub_left_eq_self (fun t ↦ k t * G (x - t)) x,
       ← lintegral_indicator hΩ.measurableSet]
-    refine lintegral_mono fun z => ?_
+    refine lintegral_mono fun z ↦ ?_
     simp only [sub_sub_cancel]
     by_cases hz : z ∈ Ω
     · have hxz : x - z ∈ closedBall (0 : E) D := by
@@ -246,7 +246,7 @@ theorem enorm_le_of_contDiffOn_of_convex [Nontrivial E] {Ω : Set E} (hΩ : IsOp
   have h : ‖ψ x‖ₑ * m ≤ A + c * Y x := by
     calc ‖ψ x‖ₑ * m = ∫⁻ _ in Ω, ‖ψ x‖ₑ ∂μ := (setLIntegral_const _ _).symm
       _ ≤ ∫⁻ y in Ω, (‖ψ y‖ₑ + ‖ψ y - ψ x‖ₑ) ∂μ := by
-          refine lintegral_mono fun y => ?_
+          refine lintegral_mono fun y ↦ ?_
           calc ‖ψ x‖ₑ = ‖ψ y - (ψ y - ψ x)‖ₑ := by rw [sub_sub_cancel]
             _ ≤ _ := enorm_sub_le
       _ = A + ∫⁻ y in Ω, ‖ψ y - ψ x‖ₑ ∂μ := lintegral_add_left' hψm.enorm _
@@ -269,17 +269,17 @@ theorem eLpNorm_le_of_contDiffOn_of_convex [Nontrivial E] {Ω : Set E} (hΩ : Is
     eLpNorm ψ (ENNReal.ofReal q) (μ.restrict Ω) ≤
       μ Ω ^ (1 / q - 1 / p) * eLpNorm ψ (ENNReal.ofReal p) (μ.restrict Ω) +
       (μ Ω)⁻¹ * ENNReal.ofReal (D ^ finrank ℝ E / finrank ℝ E) *
-        eLpNorm ((closedBall (0 : E) D).indicator fun w => ‖w‖ₑ ^ (1 - (finrank ℝ E : ℝ)))
+        eLpNorm ((closedBall (0 : E) D).indicator fun w ↦ ‖w‖ₑ ^ (1 - (finrank ℝ E : ℝ)))
           (ENNReal.ofReal r) μ * eLpNorm (fderiv ℝ ψ) (ENNReal.ofReal p) (μ.restrict Ω) := by
   set n := finrank ℝ E
   set m := μ Ω with hm
   obtain ⟨x₀, hx₀⟩ : Ω.Nonempty := nonempty_of_measure_ne_zero hΩ0
   have hmt : m ≠ ⊤ := ((measure_mono (hΩD x₀ hx₀)).trans_lt measure_closedBall_lt_top).ne
-  set k : E → ℝ≥0∞ := (closedBall (0 : E) D).indicator fun w => ‖w‖ₑ ^ (1 - (n : ℝ)) with hk
-  set G : E → ℝ≥0∞ := Ω.indicator fun z => ‖fderiv ℝ ψ z‖ₑ with hG
+  set k : E → ℝ≥0∞ := (closedBall (0 : E) D).indicator fun w ↦ ‖w‖ₑ ^ (1 - (n : ℝ)) with hk
+  set G : E → ℝ≥0∞ := Ω.indicator fun z ↦ ‖fderiv ℝ ψ z‖ₑ with hG
   set A := ∫⁻ y in Ω, ‖ψ y‖ₑ ∂μ with hA
   set c := ENNReal.ofReal (D ^ n / n) with hc
-  set Y : E → ℝ≥0∞ := fun x => ∫⁻ t, k t * G (x - t) ∂μ with hY
+  set Y : E → ℝ≥0∞ := fun x ↦ ∫⁻ t, k t * G (x - t) ∂μ with hY
   have hkm : Measurable k := (measurable_id.enorm.pow_const _).indicator measurableSet_closedBall
   have hGm : Measurable G := (measurable_fderiv ℝ ψ).enorm.indicator hΩ.measurableSet
   have hq0 : 0 < q := by linarith
@@ -287,14 +287,14 @@ theorem eLpNorm_le_of_contDiffOn_of_convex [Nontrivial E] {Ω : Set E} (hΩ : Is
   have hψm : AEStronglyMeasurable ψ (μ.restrict Ω) :=
     hψ.continuousOn.aestronglyMeasurable hΩ.measurableSet
   -- the pointwise bound
-  have hpt : ∀ x ∈ Ω, ‖ψ x‖ₑ ≤ m⁻¹ * A + m⁻¹ * c * Y x := fun x hx =>
+  have hpt : ∀ x ∈ Ω, ‖ψ x‖ₑ ≤ m⁻¹ * A + m⁻¹ * c * Y x := fun x hx ↦
     enorm_le_of_contDiffOn_of_convex hΩ hΩc hD hΩD hΩ0 hψ hx
   have hYm : Measurable Y :=
     ((hkm.comp measurable_snd).mul
       (hGm.comp (measurable_fst.sub measurable_snd))).lintegral_prod_right'
   have hm1 : m⁻¹ * c ≠ ⊤ := ENNReal.mul_ne_top (ENNReal.inv_ne_top.2 hΩ0) ENNReal.ofReal_ne_top
   -- the constant term
-  have hconst : eLpNorm (fun _ : E => m⁻¹ * A) (ENNReal.ofReal q) (μ.restrict Ω) ≤
+  have hconst : eLpNorm (fun _ : E ↦ m⁻¹ * A) (ENNReal.ofReal q) (μ.restrict Ω) ≤
       m ^ (1 / q - 1 / p) * eLpNorm ψ (ENNReal.ofReal p) (μ.restrict Ω) := by
     have hA1 : A ≤ eLpNorm ψ (ENNReal.ofReal p) (μ.restrict Ω) * m ^ (1 - 1 / p) := by
       have := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := 1) (q := ENNReal.ofReal p)
@@ -317,7 +317,7 @@ theorem eLpNorm_le_of_contDiffOn_of_convex [Nontrivial E] {Ω : Set E} (hΩ : Is
           congr 2
           ring
   -- the potential term, by Young's inequality
-  have hpot : eLpNorm (fun x => m⁻¹ * c * Y x) (ENNReal.ofReal q) (μ.restrict Ω) ≤
+  have hpot : eLpNorm (fun x ↦ m⁻¹ * c * Y x) (ENNReal.ofReal q) (μ.restrict Ω) ≤
       m⁻¹ * c * eLpNorm k (ENNReal.ofReal r) μ *
         eLpNorm (fderiv ℝ ψ) (ENNReal.ofReal p) (μ.restrict Ω) := by
     rw [eLpNorm_const_mul_ennreal hm1 (f := Y) (by fun_prop) (ENNReal.ofReal_pos.2 hq0).ne' ENNReal.ofReal_ne_top,
@@ -332,13 +332,13 @@ theorem eLpNorm_le_of_contDiffOn_of_convex [Nontrivial E] {Ω : Set E} (hΩ : Is
     exact (eLpNorm_mono_measure _ Measure.restrict_le_self).trans
       (eLpNorm_lintegral_mul_sub_le hkm.aemeasurable hGm.aemeasurable hp hr hq0 hpqr)
   calc eLpNorm ψ (ENNReal.ofReal q) (μ.restrict Ω)
-      ≤ eLpNorm (fun x => m⁻¹ * A + m⁻¹ * c * Y x) (ENNReal.ofReal q) (μ.restrict Ω) := by
+      ≤ eLpNorm (fun x ↦ m⁻¹ * A + m⁻¹ * c * Y x) (ENNReal.ofReal q) (μ.restrict Ω) := by
         refine eLpNorm_mono_enorm_ae (by fun_prop) ((ae_restrict_iff' hΩ.measurableSet).2
-          (Eventually.of_forall fun x hx => ?_))
+          (Eventually.of_forall fun x hx ↦ ?_))
         rw [enorm_eq_self]
         exact hpt x hx
-    _ ≤ eLpNorm (fun _ : E => m⁻¹ * A) (ENNReal.ofReal q) (μ.restrict Ω) +
-          eLpNorm (fun x => m⁻¹ * c * Y x) (ENNReal.ofReal q) (μ.restrict Ω) :=
+    _ ≤ eLpNorm (fun _ : E ↦ m⁻¹ * A) (ENNReal.ofReal q) (μ.restrict Ω) +
+          eLpNorm (fun x ↦ m⁻¹ * c * Y x) (ENNReal.ofReal q) (μ.restrict Ω) :=
         eLpNorm_add_le (by simpa using (by linarith : (1 : ℝ) ≤ q))
     _ ≤ _ := add_le_add hconst hpot
 

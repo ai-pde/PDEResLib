@@ -15,7 +15,7 @@ variable {d : ℕ}
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
 /-- The square root of the standard Maxwellian. -/
-local notation "q" => fun v : Vel d => Real.sqrt (stdMaxwellian d v)
+local notation "q" => fun v : Vel d ↦ Real.sqrt (stdMaxwellian d v)
 
 /-- The truncated angular factor has finite mass on the sphere, uniformly in the
 relative velocity. -/
@@ -27,7 +27,7 @@ private theorem HasAngularTailBound.exists_lintegral_sphere_angularTruncation_le
         (⟪z, (σ : Vel d)⟫ / ‖z‖)) ∂sphereMeasure d) ≤ T := by
   let J := K.angularTruncation ε
   refine ⟨C * ENNReal.ofReal (UnitSphereArea.unitSphereArea (d - 1) * ε ^ (-2 * s)) +
-    ENNReal.ofReal (J.ang 0) * sphereMeasure d univ, by finiteness, fun z => ?_⟩
+    ENNReal.ofReal (J.ang 0) * sphereMeasure d univ, by finiteness, fun z ↦ ?_⟩
   by_cases hz : z = 0
   · simp only [hz, inner_zero_left, norm_zero, zero_div, lintegral_const]
     exact le_add_left le_rfl
@@ -45,14 +45,14 @@ private theorem integrable_test_sq_angularTruncation
     (hd : 2 ≤ d) (hγ : -(d : ℝ) < γ) (hk : Measurable K.kin)
     (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) {ε : ℝ} (hε : 0 < ε) {g : Vel d → ℝ}
     (hg : Measurable g) (hW : weightedVelocityEnergy γ g ≠ ⊤) :
-    Integrable (fun x : Z => perturbationTest g (collisionPair x).1 ^ 2)
+    Integrable (fun x : Z ↦ perturbationTest g (collisionPair x).1 ^ 2)
       (K.angularTruncation ε).collisionMeasure := by
   let J := K.angularTruncation ε
   have hJ : Measurable J.ang := K.measurable_angularTruncation_ang h.measurable_ang ε
   obtain ⟨T, hT, hAM⟩ := h.exists_lintegral_sphere_angularTruncation_le hd hε
   obtain ⟨B, hB, hconv⟩ := exists_lintegral_norm_sub_rpow_mul_stdMaxwellian_le (d := d) γ hγ
   have hP := (continuous_collisionPair (d := d)).measurable
-  have hF : Measurable (fun x : Z => perturbationTest g (collisionPair x).1 ^ 2) :=
+  have hF : Measurable (fun x : Z ↦ perturbationTest g (collisionPair x).1 ^ 2) :=
     ((measurable_perturbationTest hg).comp (measurable_fst.comp hP)).pow_const _
   refine ⟨hF.aestronglyMeasurable, hasFiniteIntegral_iff_enorm.mpr ?_⟩
   have hM (v : Vel d) : 0 ≤ stdMaxwellian d v := (stdMaxwellian_pos v).le
@@ -78,19 +78,19 @@ private theorem integrable_test_sq_angularTruncation
     ∂((volume.prod volume).prod (sphereMeasure d)).withDensity Bd) < ⊤
   rw [lintegral_withDensity_eq_lintegral_mul _ hBd hF.enorm]
   simp only [Pi.mul_apply, hpt]
-  rw [lintegral_prod (fun x : Z => U x.1 * D x) ((hU.comp measurable_fst).mul hD).aemeasurable]
+  rw [lintegral_prod (fun x : Z ↦ U x.1 * D x) ((hU.comp measurable_fst).mul hD).aemeasurable]
   have he (p : Vel d × Vel d) : (∫⁻ σ, U p * D (p, σ) ∂sphereMeasure d) =
       U p * ∫⁻ σ, D (p, σ) ∂sphereMeasure d :=
     lintegral_const_mul _ (hD.comp (measurable_const.prodMk measurable_id))
   simp_rw [he]
   have hAM' (p : Vel d × Vel d) : (∫⁻ σ, D (p, σ) ∂sphereMeasure d) ≤ T := hAM (p.1 - p.2)
-  refine (lintegral_mono fun p => mul_le_mul_right (hAM' p) (U p)).trans_lt ?_
+  refine (lintegral_mono fun p ↦ mul_le_mul_right (hAM' p) (U p)).trans_lt ?_
   rw [lintegral_mul_const _ hU, lintegral_prod _ hU.aemeasurable]
   refine ENNReal.mul_lt_top (lt_of_le_of_lt (b := B * weightedVelocityEnergy γ g) ?_
     (ENNReal.mul_lt_top hB.lt_top hW.lt_top)) hT.lt_top
   unfold weightedVelocityEnergy
   rw [← lintegral_const_mul' _ _ hB]
-  refine lintegral_mono fun v => ?_
+  refine lintegral_mono fun v ↦ ?_
   have hsplit (w : Vel d) : U (v, w) =
       ENNReal.ofReal (‖w - v‖ ^ γ * stdMaxwellian d w) * ENNReal.ofReal (g v ^ 2) := by
     dsimp only [U]
@@ -102,15 +102,15 @@ private theorem integrable_test_sq_angularTruncation
   refine (mul_le_mul_left (hconv v) _).trans_eq ?_
   rw [mul_assoc, ← ENNReal.ofReal_mul (bracket_rpow_nonneg _ _)]
 
-/-- Assume `f` is measurable, `g` is measurable, `fun x => f x ^ 2` is integrable with respect to
-`μ`, and `fun x => g x ^ 2` is integrable with respect to `μ`. Then `fun x => f x * g x` is
+/-- Assume `f` is measurable, `g` is measurable, `fun x ↦ f x ^ 2` is integrable with respect to
+`μ`, and `fun x ↦ g x ^ 2` is integrable with respect to `μ`. Then `fun x ↦ f x * g x` is
 integrable with respect to `μ`. -/
 private theorem integrable_mixed_of_integrable_sq {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {f g : α → ℝ} (hf : Measurable f) (hg : Measurable g)
-    (hF : Integrable (fun x => f x ^ 2) μ) (hG : Integrable (fun x => g x ^ 2) μ) :
-    Integrable (fun x => f x * g x) μ := by
+    (hF : Integrable (fun x ↦ f x ^ 2) μ) (hG : Integrable (fun x ↦ g x ^ 2) μ) :
+    Integrable (fun x ↦ f x * g x) μ := by
   refine (hF.add hG).mono' (hf.mul hg).aestronglyMeasurable
-    (Filter.Eventually.of_forall fun x => ?_)
+    (Filter.Eventually.of_forall fun x ↦ ?_)
   dsimp
   rw [abs_mul]
   nlinarith [sq_nonneg (|f x| - |g x|), sq_abs (f x), sq_abs (g x),
@@ -125,8 +125,8 @@ theorem HasAngularTailBound.integrable_mixed_gain_loss_angularTruncation
     (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) {ε : ℝ} (hε : 0 < ε) {g : Vel d → ℝ}
     (hg : Measurable g) (hW : weightedVelocityEnergy γ g ≠ ⊤) :
     let J := K.angularTruncation ε
-    Integrable (fun x : Z => mixedLinearizedLoss g (collisionPair x)) J.collisionMeasure ∧
-      Integrable (fun x : Z => mixedLinearizedGain g (collisionPair x)) J.collisionMeasure ∧
+    Integrable (fun x : Z ↦ mixedLinearizedLoss g (collisionPair x)) J.collisionMeasure ∧
+      Integrable (fun x : Z ↦ mixedLinearizedGain g (collisionPair x)) J.collisionMeasure ∧
         particleDirichletForm J g ≠ ⊤ := by
   intro J
   let F (p : (Vel d × Vel d) × (Vel d × Vel d)) := perturbationTest g p.1
@@ -137,13 +137,13 @@ theorem HasAngularTailBound.integrable_mixed_gain_loss_angularTruncation
   have hA := integrable_test_sq_angularTruncation h hd hγ hk hkin hε hg hW
   let G (p : (Vel d × Vel d) × (Vel d × Vel d)) := F p ^ 2
   have hG : Measurable G := hF.pow_const _
-  have hB : Integrable (fun x : Z => F (collisionPair x).swap ^ 2) J.collisionMeasure :=
+  have hB : Integrable (fun x : Z ↦ F (collisionPair x).swap ^ 2) J.collisionMeasure :=
     (integrable_comp_collisionPair_iff J hk hJ hG.stronglyMeasurable).mp hA
-  have hC : Integrable (fun x : Z => perturbationTest g (collisionPair x).1.swap ^ 2)
+  have hC : Integrable (fun x : Z ↦ perturbationTest g (collisionPair x).1.swap ^ 2)
       J.collisionMeasure := by
     let T (p : (Vel d × Vel d) × (Vel d × Vel d)) := G (p.1.swap, p.2.swap)
     have hT : Measurable T := hG.comp (by fun_prop)
-    change Integrable (fun x : Z => T (collisionPair x)) _
+    change Integrable (fun x : Z ↦ T (collisionPair x)) _
     refine ⟨(hT.comp hP).aestronglyMeasurable, hasFiniteIntegral_iff_enorm.mpr ?_⟩
     let E (p : (Vel d × Vel d) × (Vel d × Vel d)) := ‖G p‖ₑ
     have hE : Measurable E := hG.enorm
@@ -152,24 +152,24 @@ theorem HasAngularTailBound.integrable_mixed_gain_loss_angularTruncation
     have heq := lintegral_collisionPair_swap_labels J hk hJ hE
     exact heq ▸ (hasFiniteIntegral_iff_enorm.mp hA.hasFiniteIntegral :
       (∫⁻ x : Z, E (collisionPair x) ∂J.collisionMeasure) < ⊤)
-  have hFs : Measurable (fun x : Z => perturbationTest g (collisionPair x).1.swap) :=
+  have hFs : Measurable (fun x : Z ↦ perturbationTest g (collisionPair x).1.swap) :=
     (measurable_perturbationTest hg).comp
       (continuous_swap.measurable.comp (measurable_fst.comp hP))
-  have hFA : Measurable (fun x : Z => F (collisionPair x)) := hF.comp hP
-  have hFB : Measurable (fun x : Z => F (collisionPair x).swap) :=
+  have hFA : Measurable (fun x : Z ↦ F (collisionPair x)) := hF.comp hP
+  have hFB : Measurable (fun x : Z ↦ F (collisionPair x).swap) :=
     hF.comp (continuous_swap.measurable.comp hP)
-  have hL : Integrable (fun x : Z => F (collisionPair x) *
+  have hL : Integrable (fun x : Z ↦ F (collisionPair x) *
       perturbationTest g (collisionPair x).1.swap) J.collisionMeasure :=
     integrable_mixed_of_integrable_sq hFA hFs hA hC
-  have hGG : Integrable (fun x : Z => F (collisionPair x).swap *
+  have hGG : Integrable (fun x : Z ↦ F (collisionPair x).swap *
       perturbationTest g (collisionPair x).1.swap) J.collisionMeasure :=
     integrable_mixed_of_integrable_sq hFB hFs hB hC
   have hFin : particleDirichletForm J g ≠ ⊤ := by
-    have hI : Integrable (fun x : Z => particleTestDifference g (collisionPair x) ^ 2)
+    have hI : Integrable (fun x : Z ↦ particleTestDifference g (collisionPair x) ^ 2)
         J.collisionMeasure := by
       refine ((hA.add hB).const_mul (2 : ℝ)).mono'
         (((measurable_particleTestDifference hg).comp hP).pow_const _
-          |>.aestronglyMeasurable) (Filter.Eventually.of_forall fun x => ?_)
+          |>.aestronglyMeasurable) (Filter.Eventually.of_forall fun x ↦ ?_)
       change ‖(F (collisionPair x).swap - F (collisionPair x)) ^ 2‖ ≤
         2 * (F (collisionPair x) ^ 2 + F (collisionPair x).swap ^ 2)
       rw [Real.norm_of_nonneg (sq_nonneg _)]
@@ -190,7 +190,7 @@ theorem integrable_referenceMixedGain_angularTruncation
     (hmass : (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal
       (Real.sin θ ^ (d - 2) * K.ang (Real.cos θ))) ≠ ⊤) {g : Vel d → ℝ}
     (hg : Measurable g) (hW : weightedVelocityEnergy γ g ≠ ⊤) :
-    Integrable (fun x : Z => (q (postVel x.1.1 x.1.2 x.2) * g (postVel x.1.1 x.1.2 x.2)) *
+    Integrable (fun x : Z ↦ (q (postVel x.1.1 x.1.2 x.2) * g (postVel x.1.1 x.1.2 x.2)) *
       (q x.1.2 * g x.1.2)) (K.angularTruncation ε).collisionMeasure := by
   let J := K.angularTruncation ε
   have hJb : Measurable J.ang := K.measurable_angularTruncation_ang hb ε
@@ -224,13 +224,13 @@ theorem integrable_referenceMixedGain_angularTruncation
     change (∫⁻ x, F x ∂((volume.prod volume).prod (sphereMeasure d)).withDensity D) ≠ ⊤
     rw [lintegral_withDensity_eq_lintegral_mul _ hD hF]
     simp only [Pi.mul_apply]
-    have hDF : Measurable (fun x => D x * F x) := hD.mul hF
+    have hDF : Measurable (fun x ↦ D x * F x) := hD.mul hF
     rw [lintegral_prod _ hDF.aemeasurable, lintegral_prod_symm' _ hDF.lintegral_prod_right']
     refine ne_top_of_le_ne_top (b := ENNReal.ofReal c * C * weightedVelocityEnergy γ g)
       (by finiteness) ?_
     unfold weightedVelocityEnergy
     rw [← lintegral_const_mul' _ _ (by finiteness)]
-    refine lintegral_mono fun w => ?_
+    refine lintegral_mono fun w ↦ ?_
     let V (x : Vel d × sphere (0 : Vel d) 1) :=
       ENNReal.ofReal (J.B (x.1 - w) x.2 * U (postVel x.1 w x.2))
     have hV : Measurable V := ((J.measurable_B_comp hk hJb
@@ -244,9 +244,9 @@ theorem integrable_referenceMixedGain_angularTruncation
       rw [← ENNReal.ofReal_mul (mul_nonneg (J.B_nonneg _ _) (Real.exp_nonneg _))]
       congr 1
       ring
-    have hVu : Measurable (Function.uncurry fun v σ => V (v, σ)) := hV
+    have hVu : Measurable (Function.uncurry fun v σ ↦ V (v, σ)) := hV
     simp_rw [hsplit, lintegral_mul_const _ hVu.of_uncurry_left]
-    have hVo : Measurable (fun v : Vel d => ∫⁻ σ, V (v, σ) ∂sphereMeasure d) :=
+    have hVo : Measurable (fun v : Vel d ↦ ∫⁻ σ, V (v, σ) ∂sphereMeasure d) :=
       hVu.lintegral_prod_right'
     rw [lintegral_mul_const _ hVo, ENNReal.ofReal_mul (bracket_rpow_nonneg _ _)]
     have hb := hbound w 1 ⟨zero_le_one, le_rfl⟩
@@ -272,14 +272,14 @@ theorem integrable_referenceMixedGain_angularTruncation
     apply ENNReal.ofReal_le_ofReal
     rw [abs_mul]
     nlinarith [sq_nonneg (|a| - |b|), sq_abs a, sq_abs b]
-  have hm : Measurable (fun v : Vel d => q v * g v) :=
+  have hm : Measurable (fun v : Vel d ↦ q v * g v) :=
     (Real.continuous_sqrt.comp continuous_maxwellian).measurable.mul hg
-  have hv₁ : Measurable (fun x : Z => postVel x.1.1 x.1.2 x.2) := by
+  have hv₁ : Measurable (fun x : Z ↦ postVel x.1.1 x.1.2 x.2) := by
     unfold postVel
     fun_prop
   refine ⟨((hm.comp hv₁).mul (hm.comp (measurable_snd.comp measurable_fst))).aestronglyMeasurable,
     hasFiniteIntegral_iff_enorm.mpr ((lintegral_mono hpoint).trans_lt ?_)⟩
-  rw [lintegral_add_left (show Measurable (fun x : Z => H (collisionPair x)) from hH.comp hP),
+  rw [lintegral_add_left (show Measurable (fun x : Z ↦ H (collisionPair x)) from hH.comp hP),
     lintegral_collisionPair_reverse_eq J hk hJb hH]
   exact ENNReal.add_lt_top.mpr ⟨hI.lt_top, hI.lt_top⟩
 

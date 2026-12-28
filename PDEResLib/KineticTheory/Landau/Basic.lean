@@ -55,7 +55,7 @@ def drift (γ : ℝ) (f : Vel d → ℝ) (v : Vel d) : Vel d :=
 
 /-- The Landau collision operator `Q(f, g) = ∇ · (A[f] ∇g − b[f] g)`. -/
 def collision (γ : ℝ) (f g : Vel d → ℝ) (v : Vel d) : ℝ :=
-  divergence (fun v => diffMatrix γ f v (gradient g v) - g v • drift γ f v) v
+  divergence (fun v ↦ diffMatrix γ f v (gradient g v) - g v • drift γ f v) v
 
 variable {z w w' : Vel d}
 

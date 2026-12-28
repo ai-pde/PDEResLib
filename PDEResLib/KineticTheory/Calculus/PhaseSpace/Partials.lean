@@ -48,15 +48,15 @@ def mabs (α : Fin d → ℕ) : ℕ := ∑ i, α i
 
 /-- `∂_{Xᵢ} g`. -/
 def pdX (i : Fin dx) (g : PhaseFun dx dv) : PhaseFun dx dv :=
-  fun X V => fderiv ℝ (fun Y => g Y V) X (EuclideanSpace.single i 1)
+  fun X V ↦ fderiv ℝ (fun Y ↦ g Y V) X (EuclideanSpace.single i 1)
 
 /-- `∂_{Vᵢ} g`. -/
 def pdV (i : Fin dv) (g : PhaseFun dx dv) : PhaseFun dx dv :=
-  fun X V => fderiv ℝ (g X) V (EuclideanSpace.single i 1)
+  fun X V ↦ fderiv ℝ (g X) V (EuclideanSpace.single i 1)
 
 /-- The index list `[0, …, 0, 1, …, 1, …]` of a multi-index (`αᵢ` copies of `i`). -/
 def lX (α : Fin d → ℕ) : List (Fin d) :=
-  (List.finRange d).flatMap fun i => List.replicate (α i) i
+  (List.finRange d).flatMap fun i ↦ List.replicate (α i) i
 
 /-- `∂^α_X ∂^β_V g`. -/
 def pdXV (α : Fin dx → ℕ) (β : Fin dv → ℕ) (g : PhaseFun dx dv) : PhaseFun dx dv :=
@@ -65,14 +65,14 @@ def pdXV (α : Fin dx → ℕ) (β : Fin dv → ℕ) (g : PhaseFun dx dv) : Phas
 
 
 /-- The joint function `(X, V) ↦ g X V`. -/
-abbrev jt (g : PhaseFun dx dv) : Vel dx × Vel dv → ℝ := fun p => g p.1 p.2
+abbrev jt (g : PhaseFun dx dv) : Vel dx × Vel dv → ℝ := fun p ↦ g p.1 p.2
 
 /-- Joint smoothness. -/
 def Sm (g : PhaseFun dx dv) : Prop := ContDiff ℝ ∞ (jt g)
 
 /-- The directional derivative of `g` in phase space along `u`. -/
 def dd (u : Vel dx × Vel dv) (g : PhaseFun dx dv) : PhaseFun dx dv :=
-  fun X V => fderiv ℝ (jt g) (X, V) u
+  fun X V ↦ fderiv ℝ (jt g) (X, V) u
 
 /-- The direction `eᵢ` in `X`. -/
 def eX (i : Fin dx) : Vel dx × Vel dv := (EuclideanSpace.single i 1, 0)
@@ -81,7 +81,7 @@ def eX (i : Fin dx) : Vel dx × Vel dv := (EuclideanSpace.single i 1, 0)
 def eV (i : Fin dv) : Vel dx × Vel dv := (0, EuclideanSpace.single i 1)
 
 theorem Sm.deriv {g : PhaseFun dx dv} (hg : Sm g) (u : Vel dx × Vel dv) : Sm (dd u g) := by
-  have h : ContDiff ℝ ∞ (fun p => fderiv ℝ (jt g) p u) :=
+  have h : ContDiff ℝ ∞ (fun p ↦ fderiv ℝ (jt g) p u) :=
     (hg.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
   exact h
 
@@ -96,22 +96,22 @@ theorem Sm.diff {g : PhaseFun dx dv} (hg : Sm g) : Differentiable ℝ (jt g) :=
 
 theorem pdX_eq {g : PhaseFun dx dv} (hg : Sm g) (i : Fin dx) : pdX i g = dd (eX i) g := by
   funext X V
-  have hin : HasFDerivAt (fun Y : Vel dx => (Y, V))
+  have hin : HasFDerivAt (fun Y : Vel dx ↦ (Y, V))
       ((ContinuousLinearMap.id ℝ (Vel dx)).prod (0 : Vel dx →L[ℝ] Vel dv)) X :=
     (hasFDerivAt_id X).prodMk (hasFDerivAt_const V X)
   have h2 := ((hg.diff (X, V)).hasFDerivAt.comp X hin).fderiv
-  have : (fun Y => g Y V) = jt g ∘ (fun Y => (Y, V)) := rfl
+  have : (fun Y ↦ g Y V) = jt g ∘ (fun Y ↦ (Y, V)) := rfl
   simp only [pdX, dd, eX]
   rw [this, h2]
   simp
 
 theorem pdV_eq {g : PhaseFun dx dv} (hg : Sm g) (i : Fin dv) : pdV i g = dd (eV i) g := by
   funext X V
-  have hin : HasFDerivAt (fun W : Vel dv => (X, W))
+  have hin : HasFDerivAt (fun W : Vel dv ↦ (X, W))
       ((0 : Vel dv →L[ℝ] Vel dx).prod (ContinuousLinearMap.id ℝ (Vel dv))) V :=
     (hasFDerivAt_const X V).prodMk (hasFDerivAt_id V)
   have h2 := ((hg.diff (X, V)).hasFDerivAt.comp V hin).fderiv
-  have : g X = jt g ∘ (fun W => (X, W)) := rfl
+  have : g X = jt g ∘ (fun W ↦ (X, W)) := rfl
   simp only [pdV, dd, eV]
   rw [this, h2]
   simp
@@ -132,7 +132,7 @@ theorem dd_comm {g : PhaseFun dx dv} (hg : Sm g) (u w : Vel dx × Vel dv) :
     intro a b
     have hD : Differentiable ℝ (fderiv ℝ (jt g)) :=
       (hg.fderiv_right (m := ∞) le_rfl).differentiable (by simp)
-    have h1 : jt (dd b g) = fun p => fderiv ℝ (jt g) p b := rfl
+    have h1 : jt (dd b g) = fun p ↦ fderiv ℝ (jt g) p b := rfl
     simp only [dd]
     rw [h1, fderiv_clm_apply (hD _) (differentiableAt_const b)]
     simp
@@ -179,7 +179,7 @@ theorem ddL_perm {g : PhaseFun dx dv} (hg : Sm g) {l l' : List (Vel dx × Vel dv
 /-! ### Index lists of multi-indices -/
 
 /-- `cnt t j` is the number of `j` in `t`. -/
-def cnt (t : List (Fin d)) : Fin d → ℕ := fun j => t.count j
+def cnt (t : List (Fin d)) : Fin d → ℕ := fun j ↦ t.count j
 
 theorem cnt_nil : cnt ([] : List (Fin d)) = 0 := by funext j; simp [cnt]
 
@@ -197,19 +197,19 @@ theorem count_lX (α : Fin d → ℕ) (j : Fin d) : (lX α).count j = α j := by
   rw [← Fin.sum_univ_def]
   simp [List.count_replicate]
 
-theorem cnt_lX (α : Fin d → ℕ) : cnt (lX α) = α := funext fun j => count_lX α j
+theorem cnt_lX (α : Fin d → ℕ) : cnt (lX α) = α := funext fun j ↦ count_lX α j
 
 theorem lX_zero : lX (0 : Fin d → ℕ) = [] := by simp [lX]
 
 theorem perm_lX_cnt (t : List (Fin d)) : t.Perm (lX (cnt t)) := by
   classical
-  refine List.perm_iff_count.2 fun j => ?_
+  refine List.perm_iff_count.2 fun j ↦ ?_
   rw [count_lX]; rfl
 
 theorem lX_perm_add_single (α : Fin d → ℕ) (i : Fin d) :
     (lX (α + Pi.single i 1)).Perm (i :: lX α) := by
   classical
-  refine List.perm_iff_count.2 fun j => ?_
+  refine List.perm_iff_count.2 fun j ↦ ?_
   rw [count_lX, List.count_cons, count_lX]
   by_cases h : j = i
   · subst h; simp
@@ -218,7 +218,7 @@ theorem lX_perm_add_single (α : Fin d → ℕ) (i : Fin d) :
 theorem lX_perm_update (β : Fin d → ℕ) (i : Fin d) :
     (lX β).Perm (List.replicate (β i) i ++ lX (Function.update β i 0)) := by
   classical
-  refine List.perm_iff_count.2 fun j => ?_
+  refine List.perm_iff_count.2 fun j ↦ ?_
   rw [count_lX, List.count_append, count_lX, List.count_replicate]
   by_cases h : j = i
   · subst h; simp
@@ -343,9 +343,9 @@ theorem pdXV_smul {f : PhaseFun dx dv} (hf : Sm f) (c : ℝ) (α : Fin dx → �
   rw [pdXV_eq (hf.smul c), pdXV_eq hf, ddL_smul hf]
 
 /-- Multiplication by `Vᵢ`. -/
-def mulV (i : Fin dv) (h : PhaseFun dx dv) : PhaseFun dx dv := fun X V => V i * h X V
+def mulV (i : Fin dv) (h : PhaseFun dx dv) : PhaseFun dx dv := fun X V ↦ V i * h X V
 
-theorem contDiff_coordV (i : Fin dv) : ContDiff ℝ ∞ (fun p : Vel dx × Vel dv => p.2 i) :=
+theorem contDiff_coordV (i : Fin dv) : ContDiff ℝ ∞ (fun p : Vel dx × Vel dv ↦ p.2 i) :=
   ((EuclideanSpace.proj i : Vel dv →L[ℝ] ℝ).comp
     (ContinuousLinearMap.snd ℝ (Vel dx) (Vel dv))).contDiff
 
@@ -357,8 +357,8 @@ theorem dd_mulV {h : PhaseFun dx dv} (hh : Sm h) (i : Fin dv) (u : Vel dx × Vel
   funext X V
   set L : Vel dx × Vel dv →L[ℝ] ℝ := (EuclideanSpace.proj i : Vel dv →L[ℝ] ℝ).comp
     (ContinuousLinearMap.snd ℝ (Vel dx) (Vel dv))
-  have hL : ∀ p : Vel dx × Vel dv, L p = p.2 i := fun p => rfl
-  have hj : jt (mulV i h) = fun p => L p * jt h p := rfl
+  have hL : ∀ p : Vel dx × Vel dv, L p = p.2 i := fun p ↦ rfl
+  have hj : jt (mulV i h) = fun p ↦ L p * jt h p := rfl
   simp only [dd, hj]
   rw [fderiv_fun_mul L.differentiableAt (hh.diff _)]
   simp [hL, mulV, L.fderiv]
@@ -370,7 +370,7 @@ theorem ddL_mulV {h : PhaseFun dx dv} (hh : Sm h) (i : Fin dv) (l : List (Vel dx
   induction l with
   | nil => rfl
   | cons u l ih =>
-    rw [ddL_cons, ddL_cons, ih (fun w hw => hl w (List.mem_cons_of_mem u hw)),
+    rw [ddL_cons, ddL_cons, ih (fun w hw ↦ hl w (List.mem_cons_of_mem u hw)),
       dd_mulV (hh.ddLs l), hl u List.mem_cons_self, zero_smul, add_zero]
 
 theorem iter_mulV {h : PhaseFun dx dv} (hh : Sm h) (i : Fin dv) (u : Vel dx × Vel dv) (n : ℕ) :
@@ -395,7 +395,7 @@ theorem pdXV_mulV {h : PhaseFun dx dv} (hh : Sm h) (i : Fin dv)
     pdXV α β (mulV i h) = mulV i (pdXV α β h) + (β i : ℝ) • pdXV α (β - Pi.single i 1) h := by
   rw [pdXV_eq (hh.mulV i), pdXV_eq hh, pdXV_eq hh, ddL_perm (hh.mulV i) (lst_perm_V α β i),
     ddL_perm hh (lst_perm_V α β i), ddL_perm hh (lst_perm_V' α β i), ddL_append, ddL_append,
-    ddL_append, ddL_mulV hh i _ (fun u hu => mem_lst_update hu), ddL_replicate, ddL_replicate,
+    ddL_append, ddL_mulV hh i _ (fun u hu ↦ mem_lst_update hu), ddL_replicate, ddL_replicate,
     ddL_replicate, iter_mulV (hh.ddLs _)]
   simp [eV]
 
@@ -418,14 +418,14 @@ theorem pdXV_pdX {f : PhaseFun dx dv} (hf : Sm f) (α : Fin dx → ℕ) (β : Fi
   rw [pdX_eq hf, pdXV_dd hf, dd_eX_pdXV hf]
 
 /-- Multiplication by a function of `X`. -/
-def mulX (w : Vel dx → ℝ) (h : PhaseFun dx dv) : PhaseFun dx dv := fun X V => w X * h X V
+def mulX (w : Vel dx → ℝ) (h : PhaseFun dx dv) : PhaseFun dx dv := fun X V ↦ w X * h X V
 
 /-- The directional derivative `∂_v w` of a function of `X`. -/
-def dX (v : Vel dx) (w : Vel dx → ℝ) : Vel dx → ℝ := fun X => fderiv ℝ w X v
+def dX (v : Vel dx) (w : Vel dx → ℝ) : Vel dx → ℝ := fun X ↦ fderiv ℝ w X v
 
 /-- `∂_{X_{i₁}} ⋯ ∂_{X_{i_k}} w` for the index list `[i₁, …, i_k]`. -/
 def dXL (s : List (Fin dx)) (w : Vel dx → ℝ) : Vel dx → ℝ :=
-  s.foldr (fun i w => dX (EuclideanSpace.single i 1) w) w
+  s.foldr (fun i w ↦ dX (EuclideanSpace.single i 1) w) w
 
 theorem contDiff_dX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) (v : Vel dx) :
     ContDiff ℝ ∞ (dX v w) :=
@@ -444,7 +444,7 @@ theorem Sm.mulX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun dx 
 theorem dd_mulX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun dx dv} (hh : Sm h)
     (u : Vel dx × Vel dv) : dd u (mulX w h) = mulX (dX u.1 w) h + mulX w (dd u h) := by
   funext X V
-  have hj : jt (mulX w h) = fun p => (w ∘ Prod.fst) p * jt h p := rfl
+  have hj : jt (mulX w h) = fun p ↦ (w ∘ Prod.fst) p * jt h p := rfl
   have hwd : DifferentiableAt ℝ (w ∘ Prod.fst) (X, V) :=
     ((hw.differentiable (by simp)) X).comp (X, V) differentiableAt_fst
   simp only [dd, hj]
@@ -462,44 +462,44 @@ theorem Sm.list_sum {L : List (PhaseFun dx dv)} (hL : ∀ g ∈ L, Sm g) : Sm L.
   | nil => exact contDiff_const
   | cons g L ih =>
     rw [List.sum_cons]
-    exact (hL g List.mem_cons_self).add (ih fun g hg => hL g (List.mem_cons_of_mem _ hg))
+    exact (hL g List.mem_cons_self).add (ih fun g hg ↦ hL g (List.mem_cons_of_mem _ hg))
 
 theorem dd_list_sum {L : List (PhaseFun dx dv)} (hL : ∀ g ∈ L, Sm g) (u : Vel dx × Vel dv) :
     dd u L.sum = (L.map (dd u)).sum := by
   induction L with
   | nil =>
     funext X V
-    show fderiv ℝ (fun _ => (0 : ℝ)) (X, V) u = 0
+    show fderiv ℝ (fun _ ↦ (0 : ℝ)) (X, V) u = 0
     simp
   | cons g L ih =>
-    have hL' : ∀ g ∈ L, Sm g := fun g hg => hL g (List.mem_cons_of_mem _ hg)
+    have hL' : ∀ g ∈ L, Sm g := fun g hg ↦ hL g (List.mem_cons_of_mem _ hg)
     rw [List.sum_cons, dd_add (hL g List.mem_cons_self) (Sm.list_sum hL'), ih hL']
     simp
 
 /-- Nonempty-left splittings `(s, t)` of an index list (as two sublists). -/
 def partsNE {ι : Type*} : List ι → List (List ι × List ι)
   | [] => []
-  | i :: l => (partsNE l).map (fun p => (i :: p.1, p.2)) ++
-      (partsNE l).map (fun p => (p.1, i :: p.2)) ++ [([i], l)]
+  | i :: l => (partsNE l).map (fun p ↦ (i :: p.1, p.2)) ++
+      (partsNE l).map (fun p ↦ (p.1, i :: p.2)) ++ [([i], l)]
 
 /-- **Leibniz rule** for `∂^α_X (w h)`, `w = w(X)`. -/
 theorem ddL_mulX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun dx dv} (hh : Sm h)
     (l : List (Fin dx)) :
     ddL (l.map eX) (mulX w h) = mulX w (ddL (l.map eX) h) +
-      ((partsNE l).map fun p => mulX (dXL p.1 w) (ddL (p.2.map eX) h)).sum := by
+      ((partsNE l).map fun p ↦ mulX (dXL p.1 w) (ddL (p.2.map eX) h)).sum := by
   induction l with
   | nil => simp [ddL, partsNE]
   | cons i l ih =>
-    have hS : ∀ g ∈ ((partsNE l).map fun p => mulX (dXL p.1 w) (ddL (p.2.map eX) h)), Sm g := by
+    have hS : ∀ g ∈ ((partsNE l).map fun p ↦ mulX (dXL p.1 w) (ddL (p.2.map eX) h)), Sm g := by
       intro g hg
       obtain ⟨p, -, rfl⟩ := List.mem_map.1 hg
       exact (hh.ddLs _).mulX (contDiff_dXL hw _)
     have hS1 : Sm (mulX w (ddL (l.map eX) h)) := (hh.ddLs _).mulX hw
-    have hS2 : Sm ((partsNE l).map fun p => mulX (dXL p.1 w) (ddL (p.2.map eX) h)).sum :=
+    have hS2 : Sm ((partsNE l).map fun p ↦ mulX (dXL p.1 w) (ddL (p.2.map eX) h)).sum :=
       Sm.list_sum hS
     rw [List.map_cons, ddL_cons, ih, dd_add hS1 hS2, dd_mulX hw (hh.ddLs _), dd_list_sum hS,
       List.map_map]
-    have e : ∀ p : List (Fin dx) × List (Fin dx), (dd (eX i) ∘ fun p =>
+    have e : ∀ p : List (Fin dx) × List (Fin dx), (dd (eX i) ∘ fun p ↦
         mulX (dXL p.1 w) (ddL (p.2.map eX) h)) p =
         mulX (dXL (i :: p.1) w) (ddL (p.2.map eX) h) +
           mulX (dXL p.1 w) (ddL ((i :: p.2).map eX) h) := by
@@ -507,13 +507,13 @@ theorem ddL_mulX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun dx
       simp only [Function.comp_apply]
       rw [dd_mulX (contDiff_dXL hw _) (hh.ddLs _)]
       rfl
-    have e3 : ((partsNE l).map (dd (eX i) ∘ fun p =>
+    have e3 : ((partsNE l).map (dd (eX i) ∘ fun p ↦
         mulX (dXL p.1 w) (ddL (p.2.map eX) h))).sum =
-        ((partsNE l).map fun p => mulX (dXL (i :: p.1) w) (ddL (p.2.map eX) h)).sum +
-        ((partsNE l).map fun p => mulX (dXL p.1 w) (ddL ((i :: p.2).map eX) h)).sum := by
+        ((partsNE l).map fun p ↦ mulX (dXL (i :: p.1) w) (ddL (p.2.map eX) h)).sum +
+        ((partsNE l).map fun p ↦ mulX (dXL p.1 w) (ddL ((i :: p.2).map eX) h)).sum := by
       rw [← List.sum_map_add]
       congr 1
-      exact List.map_congr_left fun p _ => e p
+      exact List.map_congr_left fun p _ ↦ e p
     rw [e3]
     simp only [partsNE, List.map_append, List.sum_append, List.map_map, List.map_cons,
       List.map_nil, List.sum_cons, List.sum_nil, add_zero, Function.comp_def]
@@ -547,12 +547,12 @@ theorem cnt_eq_zero {t : List (Fin d)} (h : cnt t = 0) : t = [] := by
 /-- `dXL s w X = Dᵏ w(X)(e_{i₁}, …, e_{i_k})`. -/
 theorem dXL_eq {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) (s : List (Fin dx)) (X : Vel dx) :
     dXL s w X = iteratedFDeriv ℝ s.length w X
-      (fun k => EuclideanSpace.single (s.get k) (1 : ℝ)) := by
+      (fun k ↦ EuclideanSpace.single (s.get k) (1 : ℝ)) := by
   induction s generalizing X with
   | nil => simp [dXL]
   | cons i s ih =>
-    have hfun : dXL s w = fun Y => iteratedFDeriv ℝ s.length w Y
-        (fun k => EuclideanSpace.single (s.get k) (1 : ℝ)) := funext ih
+    have hfun : dXL s w = fun Y ↦ iteratedFDeriv ℝ s.length w Y
+        (fun k ↦ EuclideanSpace.single (s.get k) (1 : ℝ)) := funext ih
     have hD : DifferentiableAt ℝ (iteratedFDeriv ℝ s.length w) X :=
       (hw.differentiable_iteratedFDeriv (by exact_mod_cast WithTop.coe_lt_top _)) X
     show fderiv ℝ (dXL s w) X (EuclideanSpace.single i 1) = _
@@ -604,8 +604,8 @@ theorem length_lX (α : Fin d → ℕ) : (lX α).length = mabs α := by
 theorem abs_le_sum_ite {ι : Type*} {s : Finset ι} {P : ι → Prop} [DecidablePred P]
     {F : ι → ℝ} {p : ι} (hp : p ∈ s) (hP : P p) :
     |F p| ≤ ∑ q ∈ s, if P q then |F q| else 0 := by
-  have h := Finset.single_le_sum (f := fun q => if P q then |F q| else 0)
-    (fun q _ => by positivity) hp
+  have h := Finset.single_le_sum (f := fun q ↦ if P q then |F q| else 0)
+    (fun q _ ↦ by positivity) hp
   simpa [hP] using h
 
 theorem abs_mul_list_sum_le {L : List (PhaseFun dx dv)} {c M : ℝ} {X : Vel dx} {V : Vel dv}
@@ -614,7 +614,7 @@ theorem abs_mul_list_sum_le {L : List (PhaseFun dx dv)} {c M : ℝ} {X : Vel dx}
   | nil => simp
   | cons g L ih =>
     have h1 := h g List.mem_cons_self
-    have h2 := ih fun g hg => h g (List.mem_cons_of_mem _ hg)
+    have h2 := ih fun g hg ↦ h g (List.mem_cons_of_mem _ hg)
     rw [List.sum_cons, Pi.add_apply, Pi.add_apply, mul_add, List.length_cons]
     push_cast
     linarith [abs_add_le (c * g X V) (c * L.sum X V)]
@@ -622,12 +622,12 @@ theorem abs_mul_list_sum_le {L : List (PhaseFun dx dv)} {c M : ℝ} {X : Vel dx}
 /-- `∂_{u₁} ⋯ ∂_{u_k} g = Dᵏ g (u₁, …, u_k)`. -/
 theorem ddL_eq {g : PhaseFun dx dv} (hg : Sm g) (l : List (Vel dx × Vel dv)) (X : Vel dx)
     (V : Vel dv) :
-    ddL l g X V = iteratedFDeriv ℝ l.length (jt g) (X, V) (fun k => l.get k) := by
+    ddL l g X V = iteratedFDeriv ℝ l.length (jt g) (X, V) (fun k ↦ l.get k) := by
   induction l generalizing X V with
   | nil => simp [ddL]
   | cons u l ih =>
-    have hfun : jt (ddL l g) = fun p => iteratedFDeriv ℝ l.length (jt g) p
-        (fun k => l.get k) := funext fun p => ih p.1 p.2
+    have hfun : jt (ddL l g) = fun p ↦ iteratedFDeriv ℝ l.length (jt g) p
+        (fun k ↦ l.get k) := funext fun p ↦ ih p.1 p.2
     have hD : DifferentiableAt ℝ (iteratedFDeriv ℝ l.length (jt g)) (X, V) :=
       (ContDiff.differentiable_iteratedFDeriv (f := jt g) (n := ∞)
         (by exact_mod_cast WithTop.coe_lt_top _) hg) (X, V)
@@ -641,12 +641,12 @@ theorem abs_ddL_le {g : PhaseFun dx dv} (hg : Sm g) {l : List (Vel dx × Vel dv)
     |ddL l g X V| ≤ ‖iteratedFDeriv ℝ l.length (jt g) (X, V)‖ := by
   rw [ddL_eq hg, ← Real.norm_eq_abs]
   refine ((iteratedFDeriv ℝ l.length (jt g) (X, V)).le_opNorm _).trans ?_
-  refine mul_le_of_le_one_right (norm_nonneg _) (Finset.prod_le_one₀ (fun _ _ => norm_nonneg _)
-    fun k _ => hl _ (List.get_mem _ _))
+  refine mul_le_of_le_one_right (norm_nonneg _) (Finset.prod_le_one₀ (fun _ _ ↦ norm_nonneg _)
+    fun k _ ↦ hl _ (List.get_mem _ _))
 
 /-- The affine rescaling `g(X₀ + a Y, V₀ + b W)`. -/
 def resc (X₀ : Vel dx) (V₀ : Vel dv) (a b : ℝ) (g : PhaseFun dx dv) : PhaseFun dx dv :=
-  fun Y W => g (X₀ + a • Y) (V₀ + b • W)
+  fun Y W ↦ g (X₀ + a • Y) (V₀ + b • W)
 
 /-- Its linear part. -/
 def Lr (a b : ℝ) : (Vel dx × Vel dv) →L[ℝ] (Vel dx × Vel dv) :=
@@ -654,7 +654,7 @@ def Lr (a b : ℝ) : (Vel dx × Vel dv) →L[ℝ] (Vel dx × Vel dv) :=
     (b • ContinuousLinearMap.snd ℝ (Vel dx) (Vel dv))
 
 theorem jt_resc (X₀ : Vel dx) (V₀ : Vel dv) (a b : ℝ) (g : PhaseFun dx dv) :
-    jt (resc X₀ V₀ a b g) = fun p => jt g ((X₀, V₀) + Lr a b p) := rfl
+    jt (resc X₀ V₀ a b g) = fun p ↦ jt g ((X₀, V₀) + Lr a b p) := rfl
 
 theorem Sm.resc {g : PhaseFun dx dv} (hg : Sm g) (X₀ : Vel dx) (V₀ : Vel dv) (a b : ℝ) :
     Sm (resc X₀ V₀ a b g) := by
@@ -665,13 +665,13 @@ theorem dd_resc {g : PhaseFun dx dv} (hg : Sm g) (X₀ : Vel dx) (V₀ : Vel dv)
     (u : Vel dx × Vel dv) :
     dd u (resc X₀ V₀ a b g) = resc X₀ V₀ a b (dd (Lr a b u) g) := by
   funext Y W
-  have hin : HasFDerivAt (fun p : Vel dx × Vel dv => (X₀, V₀) + Lr a b p) (Lr a b) (Y, W) :=
+  have hin : HasFDerivAt (fun p : Vel dx × Vel dv ↦ (X₀, V₀) + Lr a b p) (Lr a b) (Y, W) :=
     (Lr a b).hasFDerivAt.const_add _
   have h := ((hg.diff ((X₀, V₀) + Lr a b (Y, W))).hasFDerivAt.comp (Y, W) hin).fderiv
   simp only [dd]
   rw [jt_resc]
-  rw [show (fun p => jt g ((X₀, V₀) + Lr a b p)) =
-    jt g ∘ (fun p : Vel dx × Vel dv => (X₀, V₀) + Lr a b p) from rfl, h]
+  rw [show (fun p ↦ jt g ((X₀, V₀) + Lr a b p)) =
+    jt g ∘ (fun p : Vel dx × Vel dv ↦ (X₀, V₀) + Lr a b p) from rfl, h]
   rfl
 
 theorem ddL_resc {g : PhaseFun dx dv} (hg : Sm g) (X₀ : Vel dx) (V₀ : Vel dv) (a b : ℝ)
@@ -687,7 +687,7 @@ theorem dd_smul_dir (g : PhaseFun dx dv) (c : ℝ) (u : Vel dx × Vel dv) :
 
 theorem ddL_map_smul {g : PhaseFun dx dv} (hg : Sm g) (κ : Vel dx × Vel dv → ℝ)
     (l : List (Vel dx × Vel dv)) :
-    ddL (l.map fun u => κ u • u) g = (l.map κ).prod • ddL l g := by
+    ddL (l.map fun u ↦ κ u • u) g = (l.map κ).prod • ddL l g := by
   induction l with
   | nil => simp [ddL]
   | cons u l ih =>
@@ -703,16 +703,16 @@ theorem norm_mem_lst {α : Fin dx → ℕ} {β : Fin dv → ℕ} {u : Vel dx × 
   simp only [lst, List.mem_append, List.mem_map] at hu
   rcases hu with ⟨j, -, rfl⟩ | ⟨j, -, rfl⟩ <;> simp [eX, eV, Prod.norm_def]
 
-theorem eV_snd_ne_zero (j : Fin dv) : (eV j : Vel dx × Vel dv).2 ≠ 0 := fun h => by
-  have := congrArg (fun v : Vel dv => v j) h
+theorem eV_snd_ne_zero (j : Fin dv) : (eV j : Vel dx × Vel dv).2 ≠ 0 := fun h ↦ by
+  have := congrArg (fun v : Vel dv ↦ v j) h
   simp [eV] at this
 
 /-- A function constant on the `X`- and on the `V`-directions, along `lst α β`. -/
 theorem map_lst_const (α : Fin dx → ℕ) (β : Fin dv → ℕ) {κ : Vel dx × Vel dv → ℝ} {a b : ℝ}
     (hX : ∀ j, κ (eX j) = a) (hV : ∀ j, κ (eV j) = b) :
     (lst α β).map κ = List.replicate (mabs α) a ++ List.replicate (mabs β) b := by
-  have e1 : κ ∘ eX = fun _ => a := funext hX
-  have e2 : κ ∘ (eV : Fin dv → Vel dx × Vel dv) = fun _ => b := funext hV
+  have e1 : κ ∘ eX = fun _ ↦ a := funext hX
+  have e2 : κ ∘ (eV : Fin dv → Vel dx × Vel dv) = fun _ ↦ b := funext hV
   simp only [lst, List.map_append, List.map_map, e1, e2, List.map_const', length_lX]
 
 /-- The scaling `Lr a b` acts on `lst α β` by `a` on `X`-directions and `b` on `V`-directions. -/
@@ -730,14 +730,14 @@ theorem abs_scaled_pdXV_le {g : PhaseFun dx dv} (hg : Sm g) (α : Fin dx → ℕ
     (X₀ : Vel dx) (V₀ : Vel dv) (a b : ℝ) :
     |a ^ mabs α * b ^ mabs β * pdXV α β g X₀ V₀| ≤
       ‖iteratedFDeriv ℝ (mabs α + mabs β) (jt (resc X₀ V₀ a b g)) 0‖ := by
-  set κ : Vel dx × Vel dv → ℝ := fun u => if u.2 = 0 then a else b with hκ
-  have hmap : (lst α β).map (Lr a b) = (lst α β).map fun u => κ u • u :=
-    List.map_congr_left fun u hu => Lr_mem_lst a b hu
+  set κ : Vel dx × Vel dv → ℝ := fun u ↦ if u.2 = 0 then a else b with hκ
+  have hmap : (lst α β).map (Lr a b) = (lst α β).map fun u ↦ κ u • u :=
+    List.map_congr_left fun u hu ↦ Lr_mem_lst a b hu
   have hprod : ((lst α β).map κ).prod = a ^ mabs α * b ^ mabs β := by
-    rw [map_lst_const α β (a := a) (b := b) (fun j => by simp [hκ, eX])
-      (fun j => if_neg (eV_snd_ne_zero j)), List.prod_append, List.prod_replicate,
+    rw [map_lst_const α β (a := a) (b := b) (fun j ↦ by simp [hκ, eX])
+      (fun j ↦ if_neg (eV_snd_ne_zero j)), List.prod_append, List.prod_replicate,
       List.prod_replicate]
-  have h1 := abs_ddL_le (hg.resc X₀ V₀ a b) (l := lst α β) (fun u hu => norm_mem_lst hu) 0 0
+  have h1 := abs_ddL_le (hg.resc X₀ V₀ a b) (l := lst α β) (fun u hu ↦ norm_mem_lst hu) 0 0
   rw [length_lst, ddL_resc hg, hmap, ddL_map_smul hg, hprod] at h1
   rw [pdXV_eq hg]
   convert h1 using 2
@@ -747,17 +747,17 @@ theorem abs_scaled_pdXV_le {g : PhaseFun dx dv} (hg : Sm g) (α : Fin dx → ℕ
 
 /-- The joint derivative split into its `X` and `V` parts. -/
 theorem fderiv_jt_apply {g : PhaseFun dx dv} (hg : Sm g) (X w : Vel dx) (V z : Vel dv) :
-    fderiv ℝ (jt g) (X, V) (w, z) = fderiv ℝ (fun Y => g Y V) X w + fderiv ℝ (g X) V z := by
-  have hX : HasFDerivAt (fun Y : Vel dx => (Y, V))
+    fderiv ℝ (jt g) (X, V) (w, z) = fderiv ℝ (fun Y ↦ g Y V) X w + fderiv ℝ (g X) V z := by
+  have hX : HasFDerivAt (fun Y : Vel dx ↦ (Y, V))
       ((ContinuousLinearMap.id ℝ (Vel dx)).prod (0 : Vel dx →L[ℝ] Vel dv)) X :=
     (hasFDerivAt_id X).prodMk (hasFDerivAt_const V X)
-  have hV : HasFDerivAt (fun W : Vel dv => (X, W))
+  have hV : HasFDerivAt (fun W : Vel dv ↦ (X, W))
       ((0 : Vel dv →L[ℝ] Vel dx).prod (ContinuousLinearMap.id ℝ (Vel dv))) V :=
     (hasFDerivAt_const X V).prodMk (hasFDerivAt_id V)
   have h1 := ((hg.diff (X, V)).hasFDerivAt.comp X hX).fderiv
   have h2 := ((hg.diff (X, V)).hasFDerivAt.comp V hV).fderiv
-  have e1 : (fun Y => g Y V) = jt g ∘ (fun Y => (Y, V)) := rfl
-  have e2 : g X = jt g ∘ (fun W => (X, W)) := rfl
+  have e1 : (fun Y ↦ g Y V) = jt g ∘ (fun Y ↦ (Y, V)) := rfl
+  have e2 : g X = jt g ∘ (fun W ↦ (X, W)) := rfl
   rw [e1, h1, e2, h2, show ((w, z) : Vel dx × Vel dv) = (w, 0) + (0, z) by simp, map_add]
   simp
 
@@ -767,20 +767,20 @@ theorem dd_dd_eq {g : PhaseFun dx dv} (hg : Sm g) (a b : Vel dx × Vel dv) (X : 
     dd a (dd b g) X V = fderiv ℝ (fderiv ℝ (jt g)) (X, V) a b := by
   have hD : Differentiable ℝ (fderiv ℝ (jt g)) :=
     (hg.fderiv_right (m := ∞) le_rfl).differentiable (by simp)
-  have h1 : jt (dd b g) = fun p => fderiv ℝ (jt g) p b := rfl
+  have h1 : jt (dd b g) = fun p ↦ fderiv ℝ (jt g) p b := rfl
   simp only [dd]
   rw [h1, fderiv_clm_apply (hD _) (differentiableAt_const b)]
   simp
 
 /-- The scaling field `(a X·∇_X + b V·∇_V) g`. -/
 def sc (a b : ℝ) (g : PhaseFun dx dv) : PhaseFun dx dv :=
-  fun X V => fderiv ℝ (jt g) (X, V) (Lr a b (X, V))
+  fun X V ↦ fderiv ℝ (jt g) (X, V) (Lr a b (X, V))
 
 theorem sc_eq_dd (a b : ℝ) (g : PhaseFun dx dv) (X : Vel dx) (V : Vel dv) :
     sc a b g X V = dd (Lr a b (X, V)) g X V := rfl
 
 theorem Sm.sc {g : PhaseFun dx dv} (hg : Sm g) (a b : ℝ) : Sm (sc a b g) := by
-  have h : ContDiff ℝ ∞ (fun p : Vel dx × Vel dv => fderiv ℝ (jt g) p (Lr a b p)) :=
+  have h : ContDiff ℝ ∞ (fun p : Vel dx × Vel dv ↦ fderiv ℝ (jt g) p (Lr a b p)) :=
     (hg.fderiv_right (m := ∞) le_rfl).clm_apply (Lr a b).contDiff
   exact h
 
@@ -792,7 +792,7 @@ theorem dd_sc {g : PhaseFun dx dv} (hg : Sm g) (a b : ℝ) (u : Vel dx × Vel dv
   have hc : ContDiffAt ℝ ∞ (jt g) (X, V) := ContDiff.contDiffAt (f := jt g) hg
   have hsym := ContDiffAt.isSymmSndFDerivAt hc (by simp)
     (Lr a b (X, V)) u
-  have h1 : jt (sc a b g) = fun p => fderiv ℝ (jt g) p (Lr a b p) := rfl
+  have h1 : jt (sc a b g) = fun p ↦ fderiv ℝ (jt g) p (Lr a b p) := rfl
   rw [Pi.add_apply, Pi.add_apply, sc_eq_dd, dd_dd_eq hg, hsym]
   show fderiv ℝ (jt (sc a b g)) (X, V) u = _
   rw [h1, fderiv_clm_apply (hD _) (Lr a b).differentiableAt]
@@ -806,7 +806,7 @@ theorem ddL_sc {g : PhaseFun dx dv} (hg : Sm g) (a b : ℝ) (κ : Vel dx × Vel 
   induction l with
   | nil => simp [ddL]
   | cons u l ih =>
-    rw [ddL_cons, ih (fun w hw => hl w (List.mem_cons_of_mem u hw)),
+    rw [ddL_cons, ih (fun w hw ↦ hl w (List.mem_cons_of_mem u hw)),
       dd_add ((hg.ddLs l).sc a b) ((hg.ddLs l).smul _), dd_sc (hg.ddLs l),
       dd_smul (hg.ddLs l), hl u List.mem_cons_self, dd_smul_dir, ddL_cons, List.map_cons,
       List.sum_cons]
@@ -817,11 +817,11 @@ theorem ddL_sc {g : PhaseFun dx dv} (hg : Sm g) (a b : ℝ) (κ : Vel dx × Vel 
 /-- `∂^α_X ∂^β_V (a X·∇_X + b V·∇_V) g = (a X·∇_X + b V·∇_V + a|α| + b|β|) ∂^α_X ∂^β_V g`. -/
 theorem pdXV_sc {g : PhaseFun dx dv} (hg : Sm g) (a b : ℝ) (α : Fin dx → ℕ) (β : Fin dv → ℕ) :
     pdXV α β (sc a b g) = sc a b (pdXV α β g) + (a * mabs α + b * mabs β) • pdXV α β g := by
-  set κ : Vel dx × Vel dv → ℝ := fun u => if u.2 = 0 then a else b with hκ
-  have hmap : ∀ u ∈ lst α β, Lr a b u = κ u • u := fun u hu => Lr_mem_lst a b hu
+  set κ : Vel dx × Vel dv → ℝ := fun u ↦ if u.2 = 0 then a else b with hκ
+  have hmap : ∀ u ∈ lst α β, Lr a b u = κ u • u := fun u hu ↦ Lr_mem_lst a b hu
   have hsum : ((lst α β).map κ).sum = a * mabs α + b * mabs β := by
-    rw [map_lst_const α β (a := a) (b := b) (fun j => by simp [hκ, eX])
-      (fun j => if_neg (eV_snd_ne_zero j)), List.sum_append, List.sum_replicate,
+    rw [map_lst_const α β (a := a) (b := b) (fun j ↦ by simp [hκ, eX])
+      (fun j ↦ if_neg (eV_snd_ne_zero j)), List.sum_append, List.sum_replicate,
       List.sum_replicate, nsmul_eq_mul, nsmul_eq_mul]
     ring
   rw [pdXV_eq (hg.sc a b), pdXV_eq hg, ddL_sc hg a b κ _ hmap, hsum]
@@ -834,35 +834,35 @@ theorem sc_mulX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun dx 
   simp [mulX, dX, Lr]
 
 /-- The joint function of a time-dependent phase-space function. -/
-abbrev jtT (f : ℝ → PhaseFun dx dv) : ℝ × (Vel dx × Vel dv) → ℝ := fun p => f p.1 p.2.1 p.2.2
+abbrev jtT (f : ℝ → PhaseFun dx dv) : ℝ × (Vel dx × Vel dv) → ℝ := fun p ↦ f p.1 p.2.1 p.2.2
 
 /-- Joint smoothness in `(s, X, V)`. -/
 def SmT (f : ℝ → PhaseFun dx dv) : Prop := ContDiff ℝ ∞ (jtT f)
 
 /-- The time derivative `∂_s f` at `s`. -/
-def dt (f : ℝ → PhaseFun dx dv) (s : ℝ) : PhaseFun dx dv := fun Y W => deriv (fun τ => f τ Y W) s
+def dt (f : ℝ → PhaseFun dx dv) (s : ℝ) : PhaseFun dx dv := fun Y W ↦ deriv (fun τ ↦ f τ Y W) s
 
 theorem SmT.diff {f : ℝ → PhaseFun dx dv} (hf : SmT f) : Differentiable ℝ (jtT f) :=
   ContDiff.differentiable (f := jtT f) hf (by simp)
 
 theorem SmT.slice {f : ℝ → PhaseFun dx dv} (hf : SmT f) (τ : ℝ) : Sm (f τ) := by
-  have h : ContDiff ℝ ∞ (fun q : Vel dx × Vel dv => jtT f (τ, q)) :=
+  have h : ContDiff ℝ ∞ (fun q : Vel dx × Vel dv ↦ jtT f (τ, q)) :=
     ContDiff.comp (g := jtT f) hf (contDiff_const.prodMk contDiff_id)
   exact h
 
 theorem dd_eq_T {f : ℝ → PhaseFun dx dv} (hf : SmT f) (u : Vel dx × Vel dv) (τ : ℝ) (X : Vel dx)
     (V : Vel dv) :
     dd u (f τ) X V = fderiv ℝ (jtT f) (τ, (X, V)) (0, u) := by
-  have hin : HasFDerivAt (fun q : Vel dx × Vel dv => (τ, q))
+  have hin : HasFDerivAt (fun q : Vel dx × Vel dv ↦ (τ, q))
       ((0 : (Vel dx × Vel dv) →L[ℝ] ℝ).prod (ContinuousLinearMap.id ℝ _)) (X, V) :=
     (hasFDerivAt_const τ _).prodMk (hasFDerivAt_id _)
   have h := ((hf.diff (τ, (X, V))).hasFDerivAt.comp (X, V) hin).fderiv
-  show fderiv ℝ (jtT f ∘ fun q => (τ, q)) (X, V) u = _
+  show fderiv ℝ (jtT f ∘ fun q ↦ (τ, q)) (X, V) u = _
   rw [h]; simp
 
 theorem hasDerivAt_T {f : ℝ → PhaseFun dx dv} (hf : SmT f) (s : ℝ) (Y : Vel dx) (W : Vel dv) :
-    HasDerivAt (fun τ => f τ Y W) (fderiv ℝ (jtT f) (s, (Y, W)) (1, 0)) s := by
-  have hin : HasDerivAt (fun τ : ℝ => (τ, (Y, W))) ((1 : ℝ), (0 : Vel dx × Vel dv)) s :=
+    HasDerivAt (fun τ ↦ f τ Y W) (fderiv ℝ (jtT f) (s, (Y, W)) (1, 0)) s := by
+  have hin : HasDerivAt (fun τ : ℝ ↦ (τ, (Y, W))) ((1 : ℝ), (0 : Vel dx × Vel dv)) s :=
     (hasDerivAt_id s).prodMk (hasDerivAt_const s _)
   exact (hf.diff (s, (Y, W))).hasFDerivAt.comp_hasDerivAt s hin
 
@@ -871,33 +871,33 @@ theorem dt_eq_T {f : ℝ → PhaseFun dx dv} (hf : SmT f) (s : ℝ) (Y : Vel dx)
   (hasDerivAt_T hf s Y W).deriv
 
 theorem SmT.dir {f : ℝ → PhaseFun dx dv} (hf : SmT f) (u : Vel dx × Vel dv) :
-    SmT (fun τ => dd u (f τ)) := by
-  have e : jtT (fun τ => dd u (f τ)) = fun p => fderiv ℝ (jtT f) p (0, u) :=
-    funext fun p => dd_eq_T hf u p.1 p.2.1 p.2.2
+    SmT (fun τ ↦ dd u (f τ)) := by
+  have e : jtT (fun τ ↦ dd u (f τ)) = fun p ↦ fderiv ℝ (jtT f) p (0, u) :=
+    funext fun p ↦ dd_eq_T hf u p.1 p.2.1 p.2.2
   unfold SmT; rw [e]
   exact (hf.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
 
 theorem SmT.ddLs {f : ℝ → PhaseFun dx dv} (hf : SmT f) (l : List (Vel dx × Vel dv)) :
-    SmT (fun τ => ddL l (f τ)) := by
+    SmT (fun τ ↦ ddL l (f τ)) := by
   induction l with
   | nil => exact hf
   | cons u l ih => exact ih.dir u
 
 theorem SmT.pdXVs {f : ℝ → PhaseFun dx dv} (hf : SmT f) (α : Fin dx → ℕ) (β : Fin dv → ℕ) :
-    SmT (fun τ => pdXV α β (f τ)) := by
-  have e : (fun τ => pdXV α β (f τ)) = fun τ => ddL (lst α β) (f τ) :=
-    funext fun τ => pdXV_eq (hf.slice τ) α β
+    SmT (fun τ ↦ pdXV α β (f τ)) := by
+  have e : (fun τ ↦ pdXV α β (f τ)) = fun τ ↦ ddL (lst α β) (f τ) :=
+    funext fun τ ↦ pdXV_eq (hf.slice τ) α β
   rw [e]; exact hf.ddLs _
 
-theorem SmT.dts {f : ℝ → PhaseFun dx dv} (hf : SmT f) (s : ℝ) : SmT (fun _ => dt f s) := by
-  have e : jtT (fun _ => dt f s) = fun p => fderiv ℝ (jtT f) (s, p.2) (1, 0) :=
-    funext fun p => dt_eq_T hf s p.2.1 p.2.2
+theorem SmT.dts {f : ℝ → PhaseFun dx dv} (hf : SmT f) (s : ℝ) : SmT (fun _ ↦ dt f s) := by
+  have e : jtT (fun _ ↦ dt f s) = fun p ↦ fderiv ℝ (jtT f) (s, p.2) (1, 0) :=
+    funext fun p ↦ dt_eq_T hf s p.2.1 p.2.2
   unfold SmT; rw [e]
   exact ((hf.fderiv_right (m := ∞) le_rfl).comp
     (contDiff_const.prodMk contDiff_snd)).clm_apply contDiff_const
 
 theorem dd_dt {f : ℝ → PhaseFun dx dv} (hf : SmT f) (s : ℝ) (u : Vel dx × Vel dv) :
-    dd u (dt f s) = dt (fun τ => dd u (f τ)) s := by
+    dd u (dt f s) = dt (fun τ ↦ dd u (f τ)) s := by
   funext X V
   have hD : Differentiable ℝ (fderiv ℝ (jtT f)) :=
     (hf.fderiv_right (m := ∞) le_rfl).differentiable (by simp)
@@ -906,20 +906,20 @@ theorem dd_dt {f : ℝ → PhaseFun dx dv} (hf : SmT f) (s : ℝ) (u : Vel dx ×
     ((1 : ℝ), (0 : Vel dx × Vel dv)) (0, u)
   have h1 := dd_eq_T (hf.dts s) u s X V
   have h2 := dt_eq_T (hf.dir u) s X V
-  have e1 : jtT (fun _ => dt f s) = fun p => fderiv ℝ (jtT f) (s, p.2) (1, 0) :=
-    funext fun p => dt_eq_T hf s p.2.1 p.2.2
-  have e2 : jtT (fun τ => dd u (f τ)) = fun p => fderiv ℝ (jtT f) p (0, u) :=
-    funext fun p => dd_eq_T hf u p.1 p.2.1 p.2.2
-  have hG : DifferentiableAt ℝ (fun q => fderiv ℝ (jtT f) q ((1 : ℝ), (0 : Vel dx × Vel dv)))
+  have e1 : jtT (fun _ ↦ dt f s) = fun p ↦ fderiv ℝ (jtT f) (s, p.2) (1, 0) :=
+    funext fun p ↦ dt_eq_T hf s p.2.1 p.2.2
+  have e2 : jtT (fun τ ↦ dd u (f τ)) = fun p ↦ fderiv ℝ (jtT f) p (0, u) :=
+    funext fun p ↦ dd_eq_T hf u p.1 p.2.1 p.2.2
+  have hG : DifferentiableAt ℝ (fun q ↦ fderiv ℝ (jtT f) q ((1 : ℝ), (0 : Vel dx × Vel dv)))
       (s, (X, V)) := (hD _).clm_apply (differentiableAt_const _)
-  have hin : HasFDerivAt (fun p : ℝ × (Vel dx × Vel dv) => (s, p.2))
+  have hin : HasFDerivAt (fun p : ℝ × (Vel dx × Vel dv) ↦ (s, p.2))
       ((0 : (ℝ × (Vel dx × Vel dv)) →L[ℝ] ℝ).prod
         (ContinuousLinearMap.snd ℝ ℝ (Vel dx × Vel dv))) (s, (X, V)) :=
     (hasFDerivAt_const s _).prodMk hasFDerivAt_snd
   have hL := (hG.hasFDerivAt.comp (s, (X, V)) hin).fderiv
   rw [h1, h2, e1, e2]
-  rw [show (fun p : ℝ × (Vel dx × Vel dv) => fderiv ℝ (jtT f) (s, p.2) (1, 0)) =
-    (fun q => fderiv ℝ (jtT f) q ((1 : ℝ), (0 : Vel dx × Vel dv))) ∘ (fun p => (s, p.2)) from rfl,
+  rw [show (fun p : ℝ × (Vel dx × Vel dv) ↦ fderiv ℝ (jtT f) (s, p.2) (1, 0)) =
+    (fun q ↦ fderiv ℝ (jtT f) q ((1 : ℝ), (0 : Vel dx × Vel dv))) ∘ (fun p ↦ (s, p.2)) from rfl,
     hL]
   simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
     ContinuousLinearMap.coe_snd']
@@ -928,14 +928,14 @@ theorem dd_dt {f : ℝ → PhaseFun dx dv} (hf : SmT f) (s : ℝ) (u : Vel dx ×
   simpa using hsym.symm
 
 theorem ddL_dt {f : ℝ → PhaseFun dx dv} (hf : SmT f) (s : ℝ) (l : List (Vel dx × Vel dv)) :
-    ddL l (dt f s) = dt (fun τ => ddL l (f τ)) s := by
+    ddL l (dt f s) = dt (fun τ ↦ ddL l (f τ)) s := by
   induction l with
   | nil => rfl
   | cons u l ih => rw [ddL_cons, ih, dd_dt (hf.ddLs l)]; rfl
 
 theorem pdXV_dt {f : ℝ → PhaseFun dx dv} (hf : SmT f) (s : ℝ)
     (α : Fin dx → ℕ) (β : Fin dv → ℕ) :
-    pdXV α β (dt f s) = dt (fun τ => pdXV α β (f τ)) s := by
+    pdXV α β (dt f s) = dt (fun τ ↦ pdXV α β (f τ)) s := by
   have hS : Sm (dt f s) := (hf.dts s).slice s
   rw [pdXV_eq hS, ddL_dt hf]
   congr 1; funext τ; exact (pdXV_eq (hf.slice τ) α β).symm
@@ -945,8 +945,8 @@ theorem pdXV_dt {f : ℝ → PhaseFun dx dv} (hf : SmT f) (s : ℝ)
 /-- Nonempty-right splittings `(s, t)` of an index list (as two sublists). -/
 def partsNR {ι : Type*} : List ι → List (List ι × List ι)
   | [] => []
-  | i :: l => (partsNR l).map (fun p => (i :: p.1, p.2)) ++
-      (partsNR l).map (fun p => (p.1, i :: p.2)) ++ [(l, [i])]
+  | i :: l => (partsNR l).map (fun p ↦ (i :: p.1, p.2)) ++
+      (partsNR l).map (fun p ↦ (p.1, i :: p.2)) ++ [(l, [i])]
 
 theorem partsNR_spec (l : List (Fin d)) : ∀ p ∈ partsNR l,
     p.2 ≠ [] ∧ cnt p.1 + cnt p.2 = cnt l ∧ p.1.length < l.length := by
@@ -975,20 +975,20 @@ theorem length_partsNR {ι : Type*} (l : List ι) : (partsNR l).length + 1 = 2 ^
 theorem ddL_mulX' {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun dx dv} (hh : Sm h)
     (l : List (Fin dx)) :
     ddL (l.map eX) (mulX w h) = mulX (dXL l w) h +
-      ((partsNR l).map fun p => mulX (dXL p.1 w) (ddL (p.2.map eX) h)).sum := by
+      ((partsNR l).map fun p ↦ mulX (dXL p.1 w) (ddL (p.2.map eX) h)).sum := by
   induction l with
   | nil => simp [ddL, partsNR, dXL]
   | cons i l ih =>
-    have hS : ∀ g ∈ ((partsNR l).map fun p => mulX (dXL p.1 w) (ddL (p.2.map eX) h)), Sm g := by
+    have hS : ∀ g ∈ ((partsNR l).map fun p ↦ mulX (dXL p.1 w) (ddL (p.2.map eX) h)), Sm g := by
       intro g hg
       obtain ⟨p, -, rfl⟩ := List.mem_map.1 hg
       exact (hh.ddLs _).mulX (contDiff_dXL hw _)
     have hS1 : Sm (mulX (dXL l w) h) := hh.mulX (contDiff_dXL hw _)
-    have hS2 : Sm ((partsNR l).map fun p => mulX (dXL p.1 w) (ddL (p.2.map eX) h)).sum :=
+    have hS2 : Sm ((partsNR l).map fun p ↦ mulX (dXL p.1 w) (ddL (p.2.map eX) h)).sum :=
       Sm.list_sum hS
     rw [List.map_cons, ddL_cons, ih, dd_add hS1 hS2, dd_mulX (contDiff_dXL hw _) hh,
       dd_list_sum hS, List.map_map]
-    have e : ∀ p : List (Fin dx) × List (Fin dx), (dd (eX i) ∘ fun p =>
+    have e : ∀ p : List (Fin dx) × List (Fin dx), (dd (eX i) ∘ fun p ↦
         mulX (dXL p.1 w) (ddL (p.2.map eX) h)) p =
         mulX (dXL (i :: p.1) w) (ddL (p.2.map eX) h) +
           mulX (dXL p.1 w) (ddL ((i :: p.2).map eX) h) := by
@@ -996,13 +996,13 @@ theorem ddL_mulX' {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun d
       simp only [Function.comp_apply]
       rw [dd_mulX (contDiff_dXL hw _) (hh.ddLs _)]
       rfl
-    have e3 : ((partsNR l).map (dd (eX i) ∘ fun p =>
+    have e3 : ((partsNR l).map (dd (eX i) ∘ fun p ↦
         mulX (dXL p.1 w) (ddL (p.2.map eX) h))).sum =
-        ((partsNR l).map fun p => mulX (dXL (i :: p.1) w) (ddL (p.2.map eX) h)).sum +
-        ((partsNR l).map fun p => mulX (dXL p.1 w) (ddL ((i :: p.2).map eX) h)).sum := by
+        ((partsNR l).map fun p ↦ mulX (dXL (i :: p.1) w) (ddL (p.2.map eX) h)).sum +
+        ((partsNR l).map fun p ↦ mulX (dXL p.1 w) (ddL ((i :: p.2).map eX) h)).sum := by
       rw [← List.sum_map_add]
       congr 1
-      exact List.map_congr_left fun p _ => e p
+      exact List.map_congr_left fun p _ ↦ e p
     rw [e3]
     simp only [partsNR, List.map_append, List.sum_append, List.map_map, List.map_cons,
       List.map_nil, List.sum_cons, List.sum_nil, add_zero, Function.comp_def]
@@ -1015,7 +1015,7 @@ theorem ddL_mulX' {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun d
 theorem pdXV_mulX' {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {g : PhaseFun dx dv} (hg : Sm g)
     (α : Fin dx → ℕ) (β : Fin dv → ℕ) :
     pdXV α β (mulX w g) = mulX (dXL (lX α) w) (pdXV 0 β g) +
-      ((partsNR (lX α)).map fun p => mulX (dXL p.1 w) (pdXV (cnt p.2) β g)).sum := by
+      ((partsNR (lX α)).map fun p ↦ mulX (dXL p.1 w) (pdXV (cnt p.2) β g)).sum := by
   have hG : Sm (pdXV 0 β g) := by rw [pdXV_eq hg]; exact hg.ddLs _
   have hG' : ddL ((lX β).map eV) g = pdXV 0 β g := by
     have h := ddL_eV_pdXV hg (lX β) 0 0
@@ -1023,11 +1023,11 @@ theorem pdXV_mulX' {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {g : PhaseFun 
     exact h
   rw [pdXV_eq (hg.mulX hw), lst_eq, ddL_append, ddL_eV_mulX hw hg, hG', ddL_mulX' hw hG]
   congr 2
-  refine List.map_congr_left fun p _ => ?_
+  refine List.map_congr_left fun p _ ↦ ?_
   rw [ddL_eX_pdXV hg, zero_add]
 
 /-- `X`-only phase functions. -/
-def liftX (w : Vel dx → ℝ) : PhaseFun dx dv := fun X _ => w X
+def liftX (w : Vel dx → ℝ) : PhaseFun dx dv := fun X _ ↦ w X
 
 theorem Sm.liftX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) : Sm (liftX (dv := dv) w) :=
   hw.comp contDiff_fst
@@ -1057,18 +1057,18 @@ theorem vel_eq_sum (x : Vel d) : x = ∑ k : Fin d, x k • EuclideanSpace.singl
   ext i; simp [Pi.single_apply]
 
 /-- The norm of a multilinear form on `ℝ^d` is bounded by its values on the basis. -/
-theorem norm_le_sum_basis {n : ℕ} (M : ContinuousMultilinearMap ℝ (fun _ : Fin n => Vel d) ℝ) :
-    ‖M‖ ≤ ∑ r : Fin n → Fin d, |M (fun j => EuclideanSpace.single (r j) (1 : ℝ))| := by
+theorem norm_le_sum_basis {n : ℕ} (M : ContinuousMultilinearMap ℝ (fun _ : Fin n ↦ Vel d) ℝ) :
+    ‖M‖ ≤ ∑ r : Fin n → Fin d, |M (fun j ↦ EuclideanSpace.single (r j) (1 : ℝ))| := by
   classical
   refine ContinuousMultilinearMap.opNorm_le_bound
-    (Finset.sum_nonneg fun _ _ => abs_nonneg _) fun v => ?_
-  have hv : v = fun j => ∑ i : Fin d, v j i • EuclideanSpace.single i (1 : ℝ) :=
-    funext fun j => vel_eq_sum (v j)
+    (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) fun v ↦ ?_
+  have hv : v = fun j ↦ ∑ i : Fin d, v j i • EuclideanSpace.single i (1 : ℝ) :=
+    funext fun j ↦ vel_eq_sum (v j)
   conv_lhs => rw [hv, M.map_sum]
   simp_rw [M.map_smul_univ]
   refine (norm_sum_le _ _).trans ?_
   rw [Finset.sum_mul]
-  refine Finset.sum_le_sum fun r _ => ?_
+  refine Finset.sum_le_sum fun r _ ↦ ?_
   rw [norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, Finset.abs_prod, mul_comm]
   gcongr
   exact (Real.norm_eq_abs _).symm.le.trans (PiLp.norm_apply_le _ _)

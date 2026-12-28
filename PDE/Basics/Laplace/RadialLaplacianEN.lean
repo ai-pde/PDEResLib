@@ -33,21 +33,21 @@ variable {m : ℕ}
 (`m = n − 1` where `n = m + 1` is the dimension). -/
 theorem laplacian_comp_norm_sub {x₀ x : EN m} (hx : x ≠ x₀) {f f₁ : ℝ → ℝ} {f₂ : ℝ}
     (hf₁ : ∀ᶠ ρ in 𝓝 ‖x - x₀‖, HasDerivAt f (f₁ ρ) ρ) (hf₂ : HasDerivAt f₁ f₂ ‖x - x₀‖) :
-    laplacian (fun y : EN m => f ‖y - x₀‖) x = f₂ + (m : ℝ) * f₁ ‖x - x₀‖ / ‖x - x₀‖ := by
+    laplacian (fun y : EN m ↦ f ‖y - x₀‖) x = f₂ + (m : ℝ) * f₁ ‖x - x₀‖ / ‖x - x₀‖ := by
   have hr : 0 < ‖x - x₀‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hx)
-  set a : EN m → ℝ := fun y => f₁ ‖y - x₀‖ / ‖y - x₀‖ with ha
-  have hnorm : Tendsto (fun y : EN m => ‖y - x₀‖) (𝓝 x) (𝓝 ‖x - x₀‖) :=
+  set a : EN m → ℝ := fun y ↦ f₁ ‖y - x₀‖ / ‖y - x₀‖ with ha
+  have hnorm : Tendsto (fun y : EN m ↦ ‖y - x₀‖) (𝓝 x) (𝓝 ‖x - x₀‖) :=
     ((continuous_id.sub continuous_const).norm.tendsto x)
-  have hge : (fun y => gradient (fun z : EN m => f ‖z - x₀‖) y) =ᶠ[𝓝 x]
-      (fun y => a y • (y - x₀)) := by
+  have hge : (fun y ↦ gradient (fun z : EN m ↦ f ‖z - x₀‖) y) =ᶠ[𝓝 x]
+      (fun y ↦ a y • (y - x₀)) := by
     filter_upwards [isOpen_ne.mem_nhds hx, hnorm.eventually hf₁] with y hy hy'
     rw [(hasGradientAt_comp_norm_sub hy hy').gradient]
-  have hg : HasDerivAt (fun ρ : ℝ => f₁ ρ / ρ)
+  have hg : HasDerivAt (fun ρ : ℝ ↦ f₁ ρ / ρ)
       ((f₂ * ‖x - x₀‖ - f₁ ‖x - x₀‖ * 1) / ‖x - x₀‖ ^ 2) ‖x - x₀‖ :=
     hf₂.div (hasDerivAt_id _) hr.ne'
   have hga := hasGradientAt_comp_norm_sub hx hg
   have hda : DifferentiableAt ℝ a x := hga.differentiableAt
-  have hdF : DifferentiableAt ℝ (fun y : EN m => y - x₀) x := differentiableAt_id.sub_const x₀
+  have hdF : DifferentiableAt ℝ (fun y : EN m ↦ y - x₀) x := differentiableAt_id.sub_const x₀
   unfold laplacian
   rw [SubharmonicND.div_congr_of_eventuallyEq hge, div_smul_eq hda hdF,
     MeanValueND.div_sub_const, hga.gradient, real_inner_smul_left, real_inner_self_eq_norm_sq]
@@ -57,28 +57,28 @@ theorem laplacian_comp_norm_sub {x₀ x : EN m} (hx : x ≠ x₀) {f f₁ : ℝ 
 
 /-- `∇ log‖x − x₀‖ = (x − x₀)/‖x − x₀‖²` for `x ≠ x₀`. -/
 theorem hasGradientAt_log_norm_sub {x₀ x : EN m} (hx : x ≠ x₀) :
-    HasGradientAt (fun y : EN m => Real.log ‖y - x₀‖) ((‖x - x₀‖ ^ 2)⁻¹ • (x - x₀)) x := by
+    HasGradientAt (fun y : EN m ↦ Real.log ‖y - x₀‖) ((‖x - x₀‖ ^ 2)⁻¹ • (x - x₀)) x := by
   have hr : 0 < ‖x - x₀‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hx)
   have h := hasGradientAt_comp_norm_sub hx (Real.hasDerivAt_log hr.ne')
   convert h using 2
   field_simp
 
 theorem gradient_log_norm_sub {x₀ x : EN m} (hx : x ≠ x₀) :
-    gradient (fun y : EN m => Real.log ‖y - x₀‖) x = (‖x - x₀‖ ^ 2)⁻¹ • (x - x₀) :=
+    gradient (fun y : EN m ↦ Real.log ‖y - x₀‖) x = (‖x - x₀‖ ^ 2)⁻¹ • (x - x₀) :=
   (hasGradientAt_log_norm_sub hx).gradient
 
 /-- `‖∇ log‖x − x₀‖‖ = 1/‖x − x₀‖`. -/
 theorem norm_gradient_log_norm_sub {x₀ x : EN m} (hx : x ≠ x₀) :
-    ‖gradient (fun y : EN m => Real.log ‖y - x₀‖) x‖ = ‖x - x₀‖⁻¹ := by
+    ‖gradient (fun y : EN m ↦ Real.log ‖y - x₀‖) x‖ = ‖x - x₀‖⁻¹ := by
   have hr : 0 < ‖x - x₀‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hx)
   rw [gradient_log_norm_sub hx, norm_smul, Real.norm_eq_abs, abs_of_pos (by positivity)]
   field_simp
 
 /-- **The planar logarithm is harmonic off its pole**: `Δ log‖x − x₀‖ = 0` on `EN 1 = ℝ²`. -/
 theorem laplacian_log_norm_sub {x₀ x : EN 1} (hx : x ≠ x₀) :
-    laplacian (fun y : EN 1 => Real.log ‖y - x₀‖) x = 0 := by
+    laplacian (fun y : EN 1 ↦ Real.log ‖y - x₀‖) x = 0 := by
   have hr : 0 < ‖x - x₀‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hx)
-  have h := laplacian_comp_norm_sub hx (f := Real.log) (f₁ := fun ρ => ρ⁻¹)
+  have h := laplacian_comp_norm_sub hx (f := Real.log) (f₁ := fun ρ ↦ ρ⁻¹)
     (f₂ := -(‖x - x₀‖ ^ 2)⁻¹) ?_ (hasDerivAt_inv hr.ne')
   · rw [h]
     field_simp
@@ -88,13 +88,13 @@ theorem laplacian_log_norm_sub {x₀ x : EN 1} (hx : x ≠ x₀) :
 
 /-- `log‖· − x₀‖` is `C^∞` away from `x₀`. -/
 theorem contDiffAt_log_norm_sub {n : WithTop ℕ∞} {x₀ x : EN m} (hx : x ≠ x₀) :
-    ContDiffAt ℝ n (fun y : EN m => Real.log ‖y - x₀‖) x := by
+    ContDiffAt ℝ n (fun y : EN m ↦ Real.log ‖y - x₀‖) x := by
   have hr : ‖x - x₀‖ ≠ 0 := norm_ne_zero_iff.mpr (sub_ne_zero.mpr hx)
   exact (Real.contDiffAt_log.mpr hr).comp x
     ((contDiffAt_norm ℝ (sub_ne_zero.mpr hx)).comp x (contDiffAt_id.sub contDiffAt_const))
 
 theorem contDiffOn_log_norm_sub {n : WithTop ℕ∞} (x₀ : EN m) :
-    ContDiffOn ℝ n (fun y : EN m => Real.log ‖y - x₀‖) {x | x ≠ x₀} := fun _ hx =>
+    ContDiffOn ℝ n (fun y : EN m ↦ Real.log ‖y - x₀‖) {x | x ≠ x₀} := fun _ hx ↦
   (contDiffAt_log_norm_sub hx).contDiffWithinAt
 
 end RadialEN

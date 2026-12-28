@@ -117,13 +117,13 @@ structure CollisionOperator where
   smul_right : ∀ (c : ℝ) {f g}, IsSchwartzFn f → IsSchwartzFn g → Q f (c • g) = c • Q f g
   /-- **Homogeneity** under velocity dilations (BCGJVY §2.1, first display). -/
   dilation : ∀ {f g}, IsSchwartzFn f → IsSchwartzFn g → ∀ l : ℝ, 0 < l → ∀ v : Vel 3,
-    Q (fun w => f (l • w)) (fun w => g (l • w)) v = l ^ (-(γ + 3)) * Q f g (l • v)
+    Q (fun w ↦ f (l • w)) (fun w ↦ g (l • w)) v = l ^ (-(γ + 3)) * Q f g (l • v)
   /-- **Galilean invariance**: `Q` commutes with velocity translations. -/
   translation : ∀ {f g}, IsSchwartzFn f → IsSchwartzFn g → ∀ u v : Vel 3,
-    Q (fun w => f (w + u)) (fun w => g (w + u)) v = Q f g (v + u)
+    Q (fun w ↦ f (w + u)) (fun w ↦ g (w + u)) v = Q f g (v + u)
   /-- **Rotation invariance** (preserves the radial symmetry of the construction, BCGJVY (4.6)). -/
   rotation : ∀ {f g}, IsSchwartzFn f → IsSchwartzFn g → ∀ (R : Vel 3 ≃ₗᵢ[ℝ] Vel 3) (v : Vel 3),
-    Q (fun w => f (R w)) (fun w => g (R w)) v = Q f g (R v)
+    Q (fun w ↦ f (R w)) (fun w ↦ g (R w)) v = Q f g (R v)
   /-- Maxwellians are equilibria: `Q(M, M) = 0` (used in (2.23a)). -/
   maxwellian_self : ∀ (ρ : ℝ) (u : Vel 3) (θ : ℝ), 0 < θ →
     Q (maxwellian ρ u θ) (maxwellian ρ u θ) = 0
@@ -157,12 +157,12 @@ structure CollisionOperator where
   /-- **Coercivity** of the linearized operator `L_µ g = µ^{−1/2}[Q(µ, µ^{1/2}g) + Q(µ^{1/2}g, µ)]`
   on the micro part (BCGJVY Lemma 6.4 at the reference Gaussian; Guo). -/
   coercive : ∃ C : ℝ, 0 < C ∧ ∀ g, IsSchwartzFn g →
-    ∫ v, (√(mu v))⁻¹ * (Q mu (fun w => √(mu w) * g w) v + Q (fun w => √(mu w) * g w) mu v) *
+    ∫ v, (√(mu v))⁻¹ * (Q mu (fun w ↦ √(mu w) * g w) v + Q (fun w ↦ √(mu w) * g w) mu v) *
       g v ≤ -C * (dissNormSq (refProjMicro g)).toReal
   /-- **Trilinear bound** for `Γ(f, g) = µ^{−1/2} Q(µ^{1/2} f, µ^{1/2} g)` (Guo; the velocity
   input of BCGJVY Theorem 8.1). Symmetric form, as needed for cutoff Boltzmann. -/
   trilinear : ∃ C : ℝ, 0 < C ∧ ∀ f g h, IsSchwartzFn f → IsSchwartzFn g → IsSchwartzFn h →
-    |∫ v, (√(mu v))⁻¹ * Q (fun w => √(mu w) * f w) (fun w => √(mu w) * g w) v * h v| ≤
+    |∫ v, (√(mu v))⁻¹ * Q (fun w ↦ √(mu w) * f w) (fun w ↦ √(mu w) * g w) v * h v| ≤
       C * (l2Norm f * √(dissNormSq g).toReal + √(dissNormSq f).toReal * l2Norm g) *
         √(dissNormSq h).toReal
   /-- **Continuity of `Γ` on `𝓢`** (added 2026-11-17 by user decision):
@@ -175,7 +175,7 @@ structure CollisionOperator where
   Landau: Guo's form of `Γ`, with polynomially growing coefficients. -/
   gamma_continuous : ∀ k n : ℕ, ∃ (s : Finset (ℕ × ℕ)) (C : ℝ), 0 ≤ C ∧
     ∀ (f g : 𝓢(Vel 3, ℝ)) (v : Vel 3), ‖v‖ ^ k * ‖iteratedFDeriv ℝ n
-      (fun w => (√(mu w))⁻¹ * Q (fun u => √(mu u) * f u) (fun u => √(mu u) * g u) w) v‖ ≤
+      (fun w ↦ (√(mu w))⁻¹ * Q (fun u ↦ √(mu u) * f u) (fun u ↦ √(mu u) * g u) w) v‖ ≤
       C * (s.sup (schwartzSeminormFamily ℝ (Vel 3) ℝ)) f *
         (s.sup (schwartzSeminormFamily ℝ (Vel 3) ℝ)) g
 
@@ -189,11 +189,11 @@ def dissNorm (g : Vel 3 → ℝ) : ℝ := √(Q.dissNormSq g).toReal
 /-- The linearized operator at the reference Gaussian,
 `L_µ g = µ^{−1/2}[Q(µ, µ^{1/2}g) + Q(µ^{1/2}g, µ)]`. -/
 def refLin (g : Vel 3 → ℝ) (v : Vel 3) : ℝ :=
-  (√(mu v))⁻¹ * (Q.Q mu (fun w => √(mu w) * g w) v + Q.Q (fun w => √(mu w) * g w) mu v)
+  (√(mu v))⁻¹ * (Q.Q mu (fun w ↦ √(mu w) * g w) v + Q.Q (fun w ↦ √(mu w) * g w) mu v)
 
 /-- The nonlinear operator at the reference Gaussian, `Γ(f, g) = µ^{−1/2} Q(µ^{1/2}f, µ^{1/2}g)`. -/
 def refGamma (f g : Vel 3 → ℝ) (v : Vel 3) : ℝ :=
-  (√(mu v))⁻¹ * Q.Q (fun w => √(mu w) * f w) (fun w => √(mu w) * g w) v
+  (√(mu v))⁻¹ * Q.Q (fun w ↦ √(mu w) * f w) (fun w ↦ √(mu w) * g w) v
 
 /-- Coercivity in terms of `refLin`. -/
 theorem refLin_coercive : ∃ C : ℝ, 0 < C ∧ ∀ g, IsSchwartzFn g →

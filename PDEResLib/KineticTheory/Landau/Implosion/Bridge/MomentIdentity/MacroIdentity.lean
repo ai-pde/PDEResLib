@@ -38,18 +38,18 @@ theorem vMom_qpsi {τ : ℝ} {f : PhaseFn} {Y : Vel 3} (hf : IsSchwartzFn (f Y))
     vMom B τ f (qpsi a b c) Y = a * ((B.FE τ f Y).2.1 + (B.FE τ f Y).2.2) +
       ⟪b, (B.FE τ f Y).1⟫ + 3 * c * (B.FE τ f Y).2.1 := by
   have i0 := integrable_sqrtM1_mul_poly B (τ := τ) hf (PolyGrowth.const (1 : ℝ))
-  have ik := fun k => integrable_sqrtM1_mul_coord B (τ := τ) hf k
+  have ik := fun k ↦ integrable_sqrtM1_mul_coord B (τ := τ) hf k
   have iP := integrable_sqrtM1_mul_poly B (τ := τ) hf polyGrowth_normSq_third
-  have e : (fun V => √(B.M1 τ Y V) * f Y V * qpsi a b c (B.Vring τ Y V)) = fun V =>
+  have e : (fun V ↦ √(B.M1 τ Y V) * f Y V * qpsi a b c (B.Vring τ Y V)) = fun V ↦
       (a * (√(B.M1 τ Y V) * f Y V * 1) + ∑ k : Fin 3, b k * (√(B.M1 τ Y V) * f Y V *
         B.Vring τ Y V k)) + 3 * c * (√(B.M1 τ Y V) * f Y V * (‖B.Vring τ Y V‖ ^ 2 / 3)) := by
     funext V; simp only [qpsi, TrAux.inner_coord, Fin.sum_univ_three]; ring
-  have iS : Integrable (fun V => ∑ k : Fin 3, b k * (√(B.M1 τ Y V) * f Y V *
-      B.Vring τ Y V k)) := integrable_finsetSum _ fun k _ => (ik k).const_mul (b k)
-  have i01 : Integrable (fun V => a * (√(B.M1 τ Y V) * f Y V * 1) + ∑ k : Fin 3, b k *
+  have iS : Integrable (fun V ↦ ∑ k : Fin 3, b k * (√(B.M1 τ Y V) * f Y V *
+      B.Vring τ Y V k)) := integrable_finsetSum _ fun k _ ↦ (ik k).const_mul (b k)
+  have i01 : Integrable (fun V ↦ a * (√(B.M1 τ Y V) * f Y V * 1) + ∑ k : Fin 3, b k *
       (√(B.M1 τ Y V) * f Y V * B.Vring τ Y V k)) := (i0.const_mul a).add iS
   rw [vMom, e, integral_add i01 (iP.const_mul _), integral_add (i0.const_mul a) iS,
-    integral_finsetSum _ fun k _ => (ik k).const_mul (b k), integral_const_mul,
+    integral_finsetSum _ fun k _ ↦ (ik k).const_mul (b k), integral_const_mul,
     integral_const_mul, FE_thd_eq B hf, FE_snd_eq, TrAux.inner_coord]
   simp_rw [integral_const_mul, FE_fst_eq B hf]
   simp only [vMom]
@@ -71,84 +71,84 @@ theorem FE_eq_qpsi {τ : ℝ} {f : PhaseFn} {Y : Vel 3} (hf : IsSchwartzFn (f Y)
 theorem fderiv_vMom_eq {s : ℝ} {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (hs : 0 ≤ s)
     (a : ℝ) (b : Vel 3) (c : ℝ) (X e : Vel 3) :
     fderiv ℝ (vMom B s g (qpsi a b c)) X e =
-      a * fderiv ℝ (fun Y => (B.FE s g Y).2.1 + (B.FE s g Y).2.2) X e +
-        ⟪b, fderiv ℝ (fun Y => (B.FE s g Y).1) X e⟫ +
-        3 * c * fderiv ℝ (fun Y => (B.FE s g Y).2.1) X e := by
+      a * fderiv ℝ (fun Y ↦ (B.FE s g Y).2.1 + (B.FE s g Y).2.2) X e +
+        ⟪b, fderiv ℝ (fun Y ↦ (B.FE s g Y).1) X e⟫ +
+        3 * c * fderiv ℝ (fun Y ↦ (B.FE s g Y).2.1) X e := by
   have hW := contDiff_FE B hs hg
   have dW : DifferentiableAt ℝ (B.FE s g) X := hW.differentiable (by simp) X
-  have e1 : vMom B s g (qpsi a b c) = fun Y => a * ((B.FE s g Y).2.1 + (B.FE s g Y).2.2) +
+  have e1 : vMom B s g (qpsi a b c) = fun Y ↦ a * ((B.FE s g Y).2.1 + (B.FE s g Y).2.2) +
       ⟪b, (B.FE s g Y).1⟫ + 3 * c * (B.FE s g Y).2.1 :=
-    funext fun Y => vMom_qpsi B (hg.schwartzFn Y) a b c
-  have dρ : DifferentiableAt ℝ (fun Y => (B.FE s g Y).2.1 + (B.FE s g Y).2.2) X :=
+    funext fun Y ↦ vMom_qpsi B (hg.schwartzFn Y) a b c
+  have dρ : DifferentiableAt ℝ (fun Y ↦ (B.FE s g Y).2.1 + (B.FE s g Y).2.2) X :=
     dW.snd.fst.add dW.snd.snd
   have h1 := dρ.hasFDerivAt.const_mul a
   have h2 := ((innerSL ℝ b).hasFDerivAt.comp X dW.fst.hasFDerivAt)
   have h3 := dW.snd.fst.hasFDerivAt.const_mul (3 * c)
   have h : HasFDerivAt (vMom B s g (qpsi a b c))
-      (a • fderiv ℝ (fun Y => (B.FE s g Y).2.1 + (B.FE s g Y).2.2) X +
-        (innerSL ℝ b).comp (fderiv ℝ (fun Y => (B.FE s g Y).1) X) +
-        (3 * c) • fderiv ℝ (fun Y => (B.FE s g Y).2.1) X) X := by
+      (a • fderiv ℝ (fun Y ↦ (B.FE s g Y).2.1 + (B.FE s g Y).2.2) X +
+        (innerSL ℝ b).comp (fderiv ℝ (fun Y ↦ (B.FE s g Y).1) X) +
+        (3 * c) • fderiv ℝ (fun Y ↦ (B.FE s g Y).2.1) X) X := by
     rw [e1]
     exact ((h1.fun_add h2).fun_add h3).congr_of_eventuallyEq
-      (Eventually.of_forall fun Y => rfl)
+      (Eventually.of_forall fun Y ↦ rfl)
   rw [h.fderiv]
   simp [innerSL_apply_apply]
 
 /-- **The moment identity (3.11)** (BCGJVY Appendix A.2), for every regular family. -/
 theorem macro_identity_main (Q : CollisionOperator) (ε₀ : ℝ) {η : ℝ} {Ft : ℝ → PhaseFn}
     (hF : IsRegularFamily η Ft) {s : ℝ} (hs : 0 < s) (X : Vel 3) :
-    deriv (fun τ => B.FE τ (Ft τ) X) s - eulerOp B.euler s (B.FE s (Ft s)) X -
+    deriv (fun τ ↦ B.FE τ (Ft τ) X) s - eulerOp B.euler s (B.FE s (Ft s)) X -
         B.microForcing s (B.projMicro s (Ft s)) X + B.errorMacro s X =
       B.FE s (B.residual Q ε₀ Ft s) X := by
   have hs0 : 0 ≤ s := hs.le
   have hg : IsPhaseRegular η (Ft s) := hF.isPhaseRegular s
-  have hgX : ∀ τ Y, IsSchwartzFn (Ft τ Y) := fun τ Y => (hF.isPhaseRegular τ).schwartzFn Y
+  have hgX : ∀ τ Y, IsSchwartzFn (Ft τ Y) := fun τ Y ↦ (hF.isPhaseRegular τ).schwartzFn Y
   have hW := contDiff_FE B hs0 hg
-  set ej : Fin 3 → Vel 3 := fun j => EuclideanSpace.single j (1 : ℝ) with hej
+  set ej : Fin 3 → Vel 3 := fun j ↦ EuclideanSpace.single j (1 : ℝ) with hej
   -- the time derivative of `F_E`
-  have hdj : ∀ j, DifferentiableAt ℝ (fun τ => vMom B τ (Ft τ) (qpsi 0 (ej j) 0) X) s :=
-    fun j => (time_moment B hF s X 0 (ej j) 0).1
+  have hdj : ∀ j, DifferentiableAt ℝ (fun τ ↦ vMom B τ (Ft τ) (qpsi 0 (ej j) 0) X) s :=
+    fun j ↦ (time_moment B hF s X 0 (ej j) 0).1
   have hdP := (time_moment B hF s X 0 0 (1 / 3)).1
   have hd1 := (time_moment B hF s X 1 0 0).1
-  have hFE : (fun τ => B.FE τ (Ft τ) X) = fun τ =>
+  have hFE : (fun τ ↦ B.FE τ (Ft τ) X) = fun τ ↦
       (∑ j : Fin 3, vMom B τ (Ft τ) (qpsi 0 (ej j) 0) X • ej j,
         vMom B τ (Ft τ) (qpsi 0 0 (1 / 3)) X,
         vMom B τ (Ft τ) (qpsi 1 0 0) X - vMom B τ (Ft τ) (qpsi 0 0 (1 / 3)) X) :=
-    funext fun τ => FE_eq_qpsi B (hgX τ X)
-  have hD : HasDerivAt (fun τ => B.FE τ (Ft τ) X)
-      (∑ j : Fin 3, deriv (fun τ => vMom B τ (Ft τ) (qpsi 0 (ej j) 0) X) s • ej j,
-        deriv (fun τ => vMom B τ (Ft τ) (qpsi 0 0 (1 / 3)) X) s,
-        deriv (fun τ => vMom B τ (Ft τ) (qpsi 1 0 0) X) s -
-          deriv (fun τ => vMom B τ (Ft τ) (qpsi 0 0 (1 / 3)) X) s) s := by
+    funext fun τ ↦ FE_eq_qpsi B (hgX τ X)
+  have hD : HasDerivAt (fun τ ↦ B.FE τ (Ft τ) X)
+      (∑ j : Fin 3, deriv (fun τ ↦ vMom B τ (Ft τ) (qpsi 0 (ej j) 0) X) s • ej j,
+        deriv (fun τ ↦ vMom B τ (Ft τ) (qpsi 0 0 (1 / 3)) X) s,
+        deriv (fun τ ↦ vMom B τ (Ft τ) (qpsi 1 0 0) X) s -
+          deriv (fun τ ↦ vMom B τ (Ft τ) (qpsi 0 0 (1 / 3)) X) s) s := by
     rw [hFE]
-    exact (HasDerivAt.fun_sum fun j _ => (hdj j).hasDerivAt.smul_const (ej j)).prodMk
+    exact (HasDerivAt.fun_sum fun j _ ↦ (hdj j).hasDerivAt.smul_const (ej j)).prodMk
       (hdP.hasDerivAt.prodMk (hd1.hasDerivAt.sub hdP.hasDerivAt))
   rw [hD.deriv]
   set res := B.residual Q ε₀ Ft s
-  have R := fun j : Fin 3 => residual_moment B Q ε₀ hF hs X 0 (ej j) 0
+  have R := fun j : Fin 3 ↦ residual_moment B Q ε₀ hF hs X 0 (ej j) 0
   have RP := residual_moment B Q ε₀ hF hs X 0 0 (1 / 3)
   have R1 := residual_moment B Q ε₀ hF hs X 1 0 0
-  have hTm := fun α β γ => tMom_micro B hs0 hg X α β γ
+  have hTm := fun α β γ ↦ tMom_micro B hs0 hg X α β γ
   obtain ⟨T1, Tj, TP⟩ := tMom_projMacro B hs0 hg X
-  have hv := fun a b c => vMom_qpsi B (τ := s) (hgX s X) a b c
-  have hfd := fun a b c => fderiv_vMom_eq B hg hs0 a b c X (B.cx • X)
+  have hv := fun a b c ↦ vMom_qpsi B (τ := s) (hgX s X) a b c
+  have hfd := fun a b c ↦ fderiv_vMom_eq B hg hs0 a b c X (B.cx • X)
   refine Prod.ext ?_ (Prod.ext ?_ ?_)
   · ext j
     -- the residual side
-    have hi : ∀ k : Fin 3, Integrable (fun V => √(B.M1 s X V) * res X V * B.Vring s X V k) :=
-      fun k => by simpa [hej, qpsi_coord] using (R k).1
+    have hi : ∀ k : Fin 3, Integrable (fun V ↦ √(B.M1 s X V) * res X V * B.Vring s X V k) :=
+      fun k ↦ by simpa [hej, qpsi_coord] using (R k).1
     have hres : (B.FE s res X).1 j = ∫ V, √(B.M1 s X V) * res X V * qpsi 0 (ej j) 0
         (B.Vring s X V) := by
       rw [show (B.FE s res X).1 = ∫ V, (√(B.M1 s X V) * res X V) • B.Vring s X V from rfl,
         integral_smul_Vring_coord B hi j, hej, qpsi_coord]
     -- the micro forcing
-    have hm : ∀ k : Fin 3, Integrable (fun V => fderiv ℝ (fun Z => √(B.M1 s Z V) *
+    have hm : ∀ k : Fin 3, Integrable (fun V ↦ fderiv ℝ (fun Z ↦ √(B.M1 s Z V) *
         B.projMicro s (Ft s) Z V) X V * B.Vring s X V k) :=
-      fun k => by simpa [hej, qpsi_coord] using integrable_tMom_micro B hs0 hg X 0 (ej k) 0
+      fun k ↦ by simpa [hej, qpsi_coord] using integrable_tMom_micro B hs0 hg X 0 (ej k) 0
     have hmf : (B.microForcing s (B.projMicro s (Ft s)) X).1 j =
         -tMom B s (B.projMicro s (Ft s)) (qpsi 0 (ej j) 0) X := by
       rw [hej, qpsi_coord]
-      show -(∫ V, fderiv ℝ (fun Z => √(B.M1 s Z V) * B.projMicro s (Ft s) Z V) X V •
+      show -(∫ V, fderiv ℝ (fun Z ↦ √(B.M1 s Z V) * B.projMicro s (Ft s) Z V) X V •
         B.Vring s X V) j = _
       rw [integral_smul_Vring_coord B hm j]; rfl
     have hTj : tMom B s (B.projMacro s (Ft s)) (qpsi 0 (ej j) 0) X =
@@ -157,8 +157,8 @@ theorem macro_identity_main (Q : CollisionOperator) (ε₀ : ℝ) {η : ℝ} {Ft
     have hE : ∫ V, B.errorM s X V * qpsi 0 (ej j) 0 (B.Vring s X V) =
         B.Cs s X ^ 3 * B.errorU s X j := by
       rw [hej, qpsi_coord]; exact errorM_moment_vec B s X j
-    have hsum : (∑ k : Fin 3, deriv (fun τ => vMom B τ (Ft τ) (qpsi 0 (ej k) 0) X) s • ej k) j =
-        deriv (fun τ => vMom B τ (Ft τ) (qpsi 0 (ej j) 0) X) s := by
+    have hsum : (∑ k : Fin 3, deriv (fun τ ↦ vMom B τ (Ft τ) (qpsi 0 (ej k) 0) X) s • ej k) j =
+        deriv (fun τ ↦ vMom B τ (Ft τ) (qpsi 0 (ej j) 0) X) s := by
       fin_cases j <;> simp [hej, Fin.sum_univ_three]
     rw [Prod.fst_add, Prod.fst_sub, Prod.fst_sub, PiLp.add_apply, PiLp.sub_apply,
       PiLp.sub_apply, hsum, hmf, hres, (R j).2, eulerOp_fst B s X hW, hTm, hTj, hE,
@@ -176,7 +176,7 @@ theorem macro_identity_main (Q : CollisionOperator) (ε₀ : ℝ) {η : ℝ} {Ft
         trP B s (B.FE s (Ft s)) X := by rw [qpsi_P]; exact TP
     have hE : ∫ V, B.errorM s X V * qpsi 0 0 (1 / 3) (B.Vring s X V) =
         B.Cs s X ^ 3 * B.errorP s X := by rw [qpsi_P]; exact errorM_moment_P B s X
-    have hsnd : (deriv (fun τ => B.FE τ (Ft τ) X) s).2.1 = _ := congrArg (·.2.1) hD.deriv
+    have hsnd : (deriv (fun τ ↦ B.FE τ (Ft τ) X) s).2.1 = _ := congrArg (·.2.1) hD.deriv
     rw [Prod.snd_add, Prod.snd_sub, Prod.snd_sub, Prod.fst_add, Prod.fst_sub, Prod.fst_sub,
       hmf, hres, RP.2, eulerOp_snd B s X hW, hTm, hTP, hE, hfd 0 0 (1 / 3)]
     simp only [hv, Background.errorMacro, smul_eq_mul, map_smul, inner_smul_right,
@@ -188,7 +188,7 @@ theorem macro_identity_main (Q : CollisionOperator) (ε₀ : ℝ) {η : ℝ} {Ft
         (∫ V, √(B.M1 s X V) * res X V * qpsi 1 0 0 (B.Vring s X V)) -
           ∫ V, √(B.M1 s X V) * res X V * qpsi 0 0 (1 / 3) (B.Vring s X V) := by
       rw [← integral_sub hi1 hiP]
-      refine integral_congr_ae (Eventually.of_forall fun V => ?_)
+      refine integral_congr_ae (Eventually.of_forall fun V ↦ ?_)
       simp only [qpsi]; simp; ring
     have hmf : (B.microForcing s (B.projMicro s (Ft s)) X).2.2 =
         tMom B s (B.projMicro s (Ft s)) (qpsi 0 0 (1 / 3)) X := by rw [qpsi_P]; rfl

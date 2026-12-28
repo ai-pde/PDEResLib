@@ -44,7 +44,7 @@ noncomputable section
 namespace HyperbolicEquations
 
 /-- The tuple `(e_{i 0}, …, e_{i (r-1)})` of coordinate vectors. -/
-local notation "𝐞[" i "]" => fun l => EuclideanSpace.single (i l) (1 : ℝ)
+local notation "𝐞[" i "]" => fun l ↦ EuclideanSpace.single (i l) (1 : ℝ)
 
 namespace SymmetricSystem
 
@@ -66,7 +66,7 @@ theorem abs_cutoffFn_le (R : ℝ) (x : Sp n) : |cutoffFn R x| ≤ 1 := by
 
 theorem tsupport_cutoffFn_subset {R : ℝ} (hR : 0 < R) :
     tsupport (cutoffFn (n := n) R) ⊆ Metric.closedBall 0 (3 * R) := by
-  refine closure_minimal (fun x hx => ?_) Metric.isClosed_closedBall
+  refine closure_minimal (fun x hx ↦ ?_) Metric.isClosed_closedBall
   rw [mem_closedBall_zero_iff]
   by_contra h
   exact hx (cutoffFn_eq_zero hR (le_of_lt (not_le.1 h)))
@@ -77,7 +77,7 @@ def cutSys (S : SymmetricSystem n m) (R : ℝ) : SymmetricSystem n m where
   B x := cutoffFn R x • S.B x
   contDiff_A k := (contDiff_cutoffFn R).smul (S.contDiff_A k)
   contDiff_B := (contDiff_cutoffFn R).smul S.contDiff_B
-  isSelfAdjoint_A k x := ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.2 fun u v => by
+  isSelfAdjoint_A k x := ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.2 fun u v ↦ by
     have h := ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1 (S.isSelfAdjoint_A k x) u v
     change ⟪cutoffFn R x • S.A k x u, v⟫_ℂ = ⟪u, cutoffFn R x • S.A k x v⟫_ℂ
     rw [RCLike.real_smul_eq_coe_smul (K := ℂ), RCLike.real_smul_eq_coe_smul (K := ℂ),
@@ -91,20 +91,20 @@ theorem norm_iteratedFDeriv_cut_le {a : Sp n → (St m →L[ℂ] St m)} (ha : Co
       ‖iteratedFDeriv ℝ j (cutoffFn (n := n) R) x‖ ≤ Cχ j / R ^ j)
     {j : ℕ} (hj : 1 ≤ j) (hder : ∀ i, 1 ≤ i → i ≤ j → ∀ x, ‖iteratedFDeriv ℝ i a x‖ ≤ C)
     {R : ℝ} (hR : 1 ≤ R) (x : Sp n) :
-    ‖iteratedFDeriv ℝ j (fun y => cutoffFn R y • a y) x‖ ≤
+    ‖iteratedFDeriv ℝ j (fun y ↦ cutoffFn R y • a y) x‖ ≤
       (a0 + 3 * C) * ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) * Cχ i := by
   have ha0 : 0 ≤ a0 := by
     have := hgrow 0
     simp only [norm_zero, mul_zero, add_zero] at this
     exact (norm_nonneg _).trans this
-  have hCχ0 : ∀ i, 0 ≤ Cχ i := fun i => by
+  have hCχ0 : ∀ i, 0 ≤ Cχ i := fun i ↦ by
     have := hCχ i 1 le_rfl 0
     rw [one_pow, div_one] at this
     exact (norm_nonneg _).trans this
   have hR0 : 0 < R := by linarith
   refine (norm_iteratedFDeriv_smul_le (contDiff_cutoffFn R) ha x (mod_cast le_top)).trans ?_
   rw [Finset.mul_sum]
-  refine Finset.sum_le_sum fun i hi => ?_
+  refine Finset.sum_le_sum fun i hi ↦ ?_
   have hi' := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
   have hχ : ‖iteratedFDeriv ℝ i (cutoffFn R) x‖ ≤ Cχ i :=
     (hCχ i R hR x).trans (div_le_self (hCχ0 i) (one_le_pow₀ hR))
@@ -148,44 +148,44 @@ theorem exists_cutSys_bound (S : SymmetricSystem n m) {C : ℝ} (hS : S.Regular 
       CoeffBound (S.cutSys R).B k C₁ := by
   obtain ⟨Cχ, hCχ⟩ := exists_norm_iteratedFDeriv_cutoffFn_le (n := n)
   have hC := hS.nonneg
-  have hCχ0 : ∀ i, 0 ≤ Cχ i := fun i => by
+  have hCχ0 : ∀ i, 0 ≤ Cχ i := fun i ↦ by
     have := hCχ i 1 le_rfl 0
     rw [one_pow, div_one] at this
     exact (norm_nonneg _).trans this
   set a0 := ∑ l, ‖S.A l 0‖ + C
-  have ha0 : 0 ≤ a0 := add_nonneg (Finset.sum_nonneg fun _ _ => norm_nonneg _) hC
+  have ha0 : 0 ≤ a0 := add_nonneg (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _) hC
   set K := k + 1
   set D := (a0 + 3 * C) * ∑ i ∈ Finset.range (K + 1), 2 ^ K * Cχ i
   have hD0 : 0 ≤ D := mul_nonneg (by linarith)
-    (Finset.sum_nonneg fun i _ => mul_nonneg (by positivity) (hCχ0 i))
+    (Finset.sum_nonneg fun i _ ↦ mul_nonneg (by positivity) (hCχ0 i))
   have hsum : ∀ j, j ≤ K → (a0 + 3 * C) * ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) * Cχ i
-      ≤ D := fun j hj => by
+      ≤ D := fun j hj ↦ by
     refine mul_le_mul_of_nonneg_left ?_ (by linarith)
-    refine (Finset.sum_le_sum fun i _ => ?_).trans (Finset.sum_le_sum_of_subset_of_nonneg
-      (Finset.range_subset_range.2 (by omega)) fun i _ _ => mul_nonneg (by positivity)
+    refine (Finset.sum_le_sum fun i _ ↦ ?_).trans (Finset.sum_le_sum_of_subset_of_nonneg
+      (Finset.range_subset_range.2 (by omega)) fun i _ _ ↦ mul_nonneg (by positivity)
         (hCχ0 i))
     refine mul_le_mul_of_nonneg_right ?_ (hCχ0 i)
     calc (j.choose i : ℝ) ≤ 2 ^ j := by exact_mod_cast Nat.choose_le_two_pow j i
       _ ≤ 2 ^ K := pow_le_pow_right₀ (by norm_num) hj
 
-  have hgA : ∀ l x, ‖S.A l x‖ ≤ a0 + C * ‖x‖ := fun l x => by
+  have hgA : ∀ l x, ‖S.A l x‖ ≤ a0 + C * ‖x‖ := fun l x ↦ by
     have h1 := norm_A_sub_le S hS l x 0
     rw [sub_zero] at h1
     have h2 : ‖S.A l x‖ ≤ ‖S.A l 0‖ + C * ‖x‖ := by
       have := norm_sub_norm_le (S.A l x) (S.A l 0); linarith
     have h3 : ‖S.A l 0‖ ≤ ∑ l, ‖S.A l 0‖ :=
-      Finset.single_le_sum (f := fun l => ‖S.A l 0‖) (fun _ _ => norm_nonneg _)
+      Finset.single_le_sum (f := fun l ↦ ‖S.A l 0‖) (fun _ _ ↦ norm_nonneg _)
         (Finset.mem_univ l)
     linarith
-  have hgB : ∀ x, ‖S.B x‖ ≤ a0 + C * ‖x‖ := fun x => by
+  have hgB : ∀ x, ‖S.B x‖ ≤ a0 + C * ‖x‖ := fun x ↦ by
     have := hS.B_le x
-    have h3 : 0 ≤ ∑ l, ‖S.A l 0‖ := Finset.sum_nonneg fun _ _ => norm_nonneg _
+    have h3 : 0 ≤ ∑ l, ‖S.A l 0‖ := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
     nlinarith [norm_nonneg x]
-  refine ⟨C + D, fun R hR => ⟨⟨by linarith, fun l x => ?_, fun x => ?_⟩, fun l => ⟨?_, ?_⟩,
+  refine ⟨C + D, fun R hR ↦ ⟨⟨by linarith, fun l x ↦ ?_, fun x ↦ ?_⟩, fun l ↦ ⟨?_, ?_⟩,
     ⟨?_, ?_⟩⟩⟩
   · rw [← norm_iteratedFDeriv_one]
     refine (norm_iteratedFDeriv_cut_le (S.contDiff_A l) hC (hgA l) hCχ le_rfl
-      (fun i h1 h2 x => ?_) hR x).trans ((hsum 1 (by omega)).trans (by linarith))
+      (fun i h1 h2 x ↦ ?_) hR x).trans ((hsum 1 (by omega)).trans (by linarith))
     obtain rfl : i = 1 := by omega
     rw [norm_iteratedFDeriv_one]; exact hS.fderiv_A_le l x
   · change ‖cutoffFn R x • S.B x‖ ≤ C + D
@@ -195,12 +195,12 @@ theorem exists_cutSys_bound (S : SymmetricSystem n m) {C : ℝ} (hS : S.Regular 
   · exact contDiff_infty.1 ((S.cutSys R).contDiff_A l) k
   · intro j h1 h2 x
     exact (norm_iteratedFDeriv_cut_le (S.contDiff_A l) hC (hgA l) hCχ h1
-      (fun i h1 h2' x => (hA l).deriv_le i h1 (h2'.trans h2) x) hR x).trans
+      (fun i h1 h2' x ↦ (hA l).deriv_le i h1 (h2'.trans h2) x) hR x).trans
       ((hsum j (by omega)).trans (by linarith))
   · exact contDiff_infty.1 (S.cutSys R).contDiff_B k
   · intro j h1 h2 x
     exact (norm_iteratedFDeriv_cut_le S.contDiff_B hC hgB hCχ h1
-      (fun i h1 h2' x => hB.deriv_le i h1 (h2'.trans h2) x) hR x).trans
+      (fun i h1 h2' x ↦ hB.deriv_le i h1 (h2'.trans h2) x) hR x).trans
       ((hsum j (by omega)).trans (by linarith))
 
 /-- For fixed `R`, the coefficients of the cutoff system are bounded. -/
@@ -236,16 +236,16 @@ theorem adjoint_op_cutSys_eq (S : SymmetricSystem n m) {R : ℝ} (hR : 0 < R)
   funext x
   by_cases hx : x ∈ Metric.ball (0 : Sp n) R
   · have hev : ∀ᶠ y in 𝓝 x, cutoffFn (n := n) R y = 1 :=
-      Filter.eventually_of_mem (Metric.isOpen_ball.mem_nhds hx) fun y hy =>
+      Filter.eventually_of_mem (Metric.isOpen_ball.mem_nhds hx) fun y hy ↦
 
         cutoffFn_eq_one hR (le_of_lt (mem_ball_zero_iff.1 hy))
     have h1 : cutoffFn (n := n) R x = 1 := hev.self_of_nhds
-    have hA : ∀ k, fderiv ℝ (fun y => cutoffFn R y • S.A k y) x = fderiv ℝ (S.A k) x := fun k =>
+    have hA : ∀ k, fderiv ℝ (fun y ↦ cutoffFn R y • S.A k y) x = fderiv ℝ (S.A k) x := fun k ↦
 
-      Filter.EventuallyEq.fderiv_eq (hev.mono fun y hy => by simp [hy])
+      Filter.EventuallyEq.fderiv_eq (hev.mono fun y hy ↦ by simp [hy])
 
     simp [op, adjoint, divA, hA, cutSys, h1]
-  · have hx' : x ∉ tsupport v := fun h => hx (hv h)
+  · have hx' : x ∉ tsupport v := fun h ↦ hx (hv h)
     have h0 : v x = 0 := image_eq_zero_of_notMem_tsupport hx'
     simp [op, pd_eq_zero_of_notMem_tsupport hx', h0]
 
@@ -272,18 +272,18 @@ theorem integral_iteratedFDeriv_op_sq_le (T : SymmetricSystem n m) {k : ℕ} {C 
   set N := hkNormSq (k + 1) w u
   set cst := commCst n j C
   have hM : 0 ≤ M := (norm_nonneg _).trans (hBM 0)
-  set α : Fin n → Sp n → ℝ := fun l x =>
+  set α : Fin n → Sp n → ℝ := fun l x ↦
     ‖iteratedFDeriv ℝ (j + 1) u x 𝐞[(Fin.cons l i : Fin (j + 1) → Fin n)]‖
-  set γ : Fin n → Sp n → ℝ := fun l x => ‖commut (T.A l) i (pd l u) x‖
-  set β : Sp n → ℝ := fun x => ‖iteratedFDeriv ℝ j u x 𝐞[i]‖
-  set γB : Sp n → ℝ := fun x => ‖commut T.B i u x‖
-  have hc : ∀ l x, pd l (fun y => iteratedFDeriv ℝ j u y 𝐞[i]) x =
-      iteratedFDeriv ℝ (j + 1) u x 𝐞[(Fin.cons l i : Fin (j + 1) → Fin n)] := fun l x =>
+  set γ : Fin n → Sp n → ℝ := fun l x ↦ ‖commut (T.A l) i (pd l u) x‖
+  set β : Sp n → ℝ := fun x ↦ ‖iteratedFDeriv ℝ j u x 𝐞[i]‖
+  set γB : Sp n → ℝ := fun x ↦ ‖commut T.B i u x‖
+  have hc : ∀ l x, pd l (fun y ↦ iteratedFDeriv ℝ j u y 𝐞[i]) x =
+      iteratedFDeriv ℝ (j + 1) u x 𝐞[(Fin.cons l i : Fin (j + 1) → Fin n)] := fun l x ↦
     (iteratedFDeriv_fderiv_apply_comm (contDiff_infty.1 hU (j + 1)).contDiffAt _ _).symm.trans
       (iteratedFDeriv_pd_apply (contDiff_infty.1 hU (j + 1)).contDiffAt l i)
   have hpt : ∀ x, ‖iteratedFDeriv ℝ j (T.op u) x 𝐞[i]‖ ^ 2 ≤
       4 * n * ∑ l, (M ^ 2 * α l x ^ 2 + γ l x ^ 2) + 4 * (M ^ 2 * β x ^ 2 + γB x ^ 2) :=
-    fun x => by
+    fun x ↦ by
     have e : iteratedFDeriv ℝ j (T.op u) x 𝐞[i] =
         -(∑ l, (T.A l x (iteratedFDeriv ℝ (j + 1) u x 𝐞[(Fin.cons l i : Fin (j + 1) → Fin n)]) +
           commut (T.A l) i (pd l u) x) +
@@ -293,7 +293,7 @@ theorem integral_iteratedFDeriv_op_sq_le (T : SymmetricSystem n m) {k : ℕ} {C 
       abel
     have hbA : ∀ l, ‖T.A l x (iteratedFDeriv ℝ (j + 1) u x
         𝐞[(Fin.cons l i : Fin (j + 1) → Fin n)])‖ ≤ M * α l x :=
-      fun l => ((T.A l x).le_opNorm _).trans (mul_le_mul_of_nonneg_right (hAM l x)
+      fun l ↦ ((T.A l x).le_opNorm _).trans (mul_le_mul_of_nonneg_right (hAM l x)
         (norm_nonneg _))
     have hbB : ‖T.B x (iteratedFDeriv ℝ j u x 𝐞[i])‖ ≤ M * β x :=
       ((T.B x).le_opNorm _).trans (mul_le_mul_of_nonneg_right (hBM x) (norm_nonneg _))
@@ -301,13 +301,13 @@ theorem integral_iteratedFDeriv_op_sq_le (T : SymmetricSystem n m) {k : ℕ} {C 
         (∑ l, (M * α l x + γ l x)) + (M * β x + γB x) := by
       rw [e, norm_neg]
       refine (norm_add_le _ _).trans (add_le_add ((norm_sum_le _ _).trans
-        (Finset.sum_le_sum fun l _ => (norm_add_le _ _).trans (add_le_add (hbA l) le_rfl)))
+        (Finset.sum_le_sum fun l _ ↦ (norm_add_le _ _).trans (add_le_add (hbA l) le_rfl)))
         ((norm_add_le _ _).trans (add_le_add hbB le_rfl)))
     have hP : (∑ l, (M * α l x + γ l x)) ^ 2 ≤ n * ∑ l, (M * α l x + γ l x) ^ 2 := by
       simpa using sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset (Fin n)))
-        (f := fun l => M * α l x + γ l x)
+        (f := fun l ↦ M * α l x + γ l x)
     have hP2 : ∑ l, (M * α l x + γ l x) ^ 2 ≤ ∑ l, 2 * (M ^ 2 * α l x ^ 2 + γ l x ^ 2) :=
-      Finset.sum_le_sum fun l _ => by nlinarith [sq_nonneg (M * α l x - γ l x)]
+      Finset.sum_le_sum fun l _ ↦ by nlinarith [sq_nonneg (M * α l x - γ l x)]
     have hQ : (M * β x + γB x) ^ 2 ≤ 2 * (M ^ 2 * β x ^ 2 + γB x ^ 2) := by
       nlinarith [sq_nonneg (M * β x - γB x)]
     have h0 : 0 ≤ (∑ l, (M * α l x + γ l x)) + (M * β x + γB x) :=
@@ -318,48 +318,48 @@ theorem integral_iteratedFDeriv_op_sq_le (T : SymmetricSystem n m) {k : ℕ} {C 
     nlinarith [sq_nonneg ((∑ l, (M * α l x + γ l x)) - (M * β x + γB x)),
       mul_le_mul_of_nonneg_left hP2 hn]
   -- integrability
-  have iα : ∀ l, Integrable fun x => w x * α l x ^ 2 := fun l =>
+  have iα : ∀ l, Integrable fun x ↦ w x * α l x ^ 2 := fun l ↦
     integrable_weight_mul_norm_iteratedFDeriv_sq w U _
-  have iγ : ∀ l, Integrable fun x => w x * γ l x ^ 2 := fun l =>
+  have iγ : ∀ l, Integrable fun x ↦ w x * γ l x ^ 2 := fun l ↦
     integrable_weight_mul_norm_sq w
       (continuous_commut (contDiff_infty.1 (T.contDiff_A l) j)
         (contDiff_infty.1 (contDiff_pd_of_contDiff hU l) j) i)
       (hasCompactSupport_commut _ (hUc.fderiv_apply (𝕜 := ℝ) _) i)
-  have iβ : Integrable fun x => w x * β x ^ 2 := integrable_weight_mul_norm_iteratedFDeriv_sq w U i
-  have iγB : Integrable fun x => w x * γB x ^ 2 :=
+  have iβ : Integrable fun x ↦ w x * β x ^ 2 := integrable_weight_mul_norm_iteratedFDeriv_sq w U i
+  have iγB : Integrable fun x ↦ w x * γB x ^ 2 :=
     integrable_weight_mul_norm_sq w
       (continuous_commut (contDiff_infty.1 T.contDiff_B j) (contDiff_infty.1 hU j) i)
       (hasCompactSupport_commut _ hUc i)
-  have iL : ∀ l, Integrable fun x => 4 * n * M ^ 2 * (w x * α l x ^ 2) +
-      4 * n * (w x * γ l x ^ 2) := fun l =>
+  have iL : ∀ l, Integrable fun x ↦ 4 * n * M ^ 2 * (w x * α l x ^ 2) +
+      4 * n * (w x * γ l x ^ 2) := fun l ↦
     ((iα l).const_mul _).add ((iγ l).const_mul _)
-  have iR : Integrable fun x => 4 * M ^ 2 * (w x * β x ^ 2) + 4 * (w x * γB x ^ 2) :=
+  have iR : Integrable fun x ↦ 4 * M ^ 2 * (w x * β x ^ 2) + 4 * (w x * γB x ^ 2) :=
     (iβ.const_mul _).add (iγB.const_mul _)
-  have ig : Integrable fun x => ∑ l, (4 * n * M ^ 2 * (w x * α l x ^ 2) +
+  have ig : Integrable fun x ↦ ∑ l, (4 * n * M ^ 2 * (w x * α l x ^ 2) +
       4 * n * (w x * γ l x ^ 2)) + (4 * M ^ 2 * (w x * β x ^ 2) +
-      4 * (w x * γB x ^ 2)) := (integrable_finsetSum _ fun l _ => iL l).add iR
+      4 * (w x * γB x ^ 2)) := (integrable_finsetSum _ fun l _ ↦ iL l).add iR
   have hpt' : ∀ x, w x * ‖iteratedFDeriv ℝ j (T.op u) x 𝐞[i]‖ ^ 2 ≤
       ∑ l, (4 * n * M ^ 2 * (w x * α l x ^ 2) + 4 * n * (w x * γ l x ^ 2)) +
-      (4 * M ^ 2 * (w x * β x ^ 2) + 4 * (w x * γB x ^ 2)) := fun x => by
+      (4 * M ^ 2 * (w x * β x ^ 2) + 4 * (w x * γB x ^ 2)) := fun x ↦ by
     refine (mul_le_mul_of_nonneg_left (hpt x) (w.pos_of_top x).le).trans_eq ?_
     rw [mul_add, Finset.mul_sum, Finset.mul_sum]
     congr 1
-    · exact Finset.sum_congr rfl fun l _ => by ring
+    · exact Finset.sum_congr rfl fun l _ ↦ by ring
     · ring
   refine (integral_mono_of_nonneg
-    (ae_of_all _ fun x => mul_nonneg (w.pos_of_top x).le (sq_nonneg _))
+    (ae_of_all _ fun x ↦ mul_nonneg (w.pos_of_top x).le (sq_nonneg _))
     ig (ae_of_all _ hpt')).trans ?_
-  rw [integral_add (integrable_finsetSum _ fun l _ => iL l) iR,
-    integral_finsetSum _ fun l _ => iL l, integral_add (iβ.const_mul _) (iγB.const_mul _),
+  rw [integral_add (integrable_finsetSum _ fun l _ ↦ iL l) iR,
+    integral_finsetSum _ fun l _ ↦ iL l, integral_add (iβ.const_mul _) (iγB.const_mul _),
     integral_const_mul, integral_const_mul]
-  rw [Finset.sum_congr rfl fun l _ => integral_add ((iα l).const_mul _) ((iγ l).const_mul _)]
+  rw [Finset.sum_congr rfl fun l _ ↦ integral_add ((iα l).const_mul _) ((iγ l).const_mul _)]
   simp only [integral_const_mul]
   -- the bounds
   have hcst := commCst_nonneg n j C
-  have hαN : ∀ l, ∫ x, w x * α l x ^ 2 ≤ N := fun l =>
+  have hαN : ∀ l, ∫ x, w x * α l x ^ 2 ≤ N := fun l ↦
     integral_le_hkNormSq (by omega) w _ u
   have hβN : ∫ x, w x * β x ^ 2 ≤ N := integral_le_hkNormSq (by omega) w i u
-  have hγN : ∀ l, ∫ x, w x * γ l x ^ 2 ≤ cst * N := fun l =>
+  have hγN : ∀ l, ∫ x, w x * γ l x ^ 2 ≤ cst * N := fun l ↦
     (integral_commut_le_cst (hA l) w hjk i (pdT l U)).trans
       (mul_le_mul_of_nonneg_left ((hkNormSq_mono (by omega) w _).trans
         (hkNormSq_pd_le k (by exact_mod_cast contDiff_infty.1 hU (k + 1)) w l)) hcst)
@@ -369,7 +369,7 @@ theorem integral_iteratedFDeriv_op_sq_le (T : SymmetricSystem n m) {k : ℕ} {C 
   have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hs : ∑ l, (4 * n * M ^ 2 * (∫ x, w x * α l x ^ 2) +
       4 * n * ∫ x, w x * γ l x ^ 2) ≤ ∑ _l : Fin n, (4 * n * M ^ 2 * N +
-      4 * n * (cst * N)) := Finset.sum_le_sum fun l _ => by
+      4 * n * (cst * N)) := Finset.sum_le_sum fun l _ ↦ by
     have := hαN l; have := hγN l
     have h4 : 0 ≤ 4 * n * M ^ 2 := by positivity
     have h5 : (0 : ℝ) ≤ 4 * n := by positivity
@@ -387,13 +387,13 @@ theorem exists_hkNormSq_op_le (T : SymmetricSystem n m) {k : ℕ} {C M : ℝ}
     ∃ K : ℝ, 0 ≤ K ∧ ∀ U : 𝓓((⊤ : Opens (Sp n)), St m),
       hkNormSq k w (T.op (U : Sp n → St m)) ≤ K * hkNormSq (k + 1) w (U : Sp n → St m) := by
   refine ⟨∑ j ∈ Finset.range (k + 1), ∑ _i : Fin j → Fin n,
-    (4 * n * n + 4) * (M ^ 2 + commCst n j C), Finset.sum_nonneg fun j _ =>
-      Finset.sum_nonneg fun _ _ => mul_nonneg (by positivity)
-        (add_nonneg (sq_nonneg _) (commCst_nonneg _ _ _)), fun U => ?_⟩
+    (4 * n * n + 4) * (M ^ 2 + commCst n j C), Finset.sum_nonneg fun j _ ↦
+      Finset.sum_nonneg fun _ _ ↦ mul_nonneg (by positivity)
+        (add_nonneg (sq_nonneg _) (commCst_nonneg _ _ _)), fun U ↦ ?_⟩
   rw [hkNormSq, Finset.sum_mul]
-  exact Finset.sum_le_sum fun j hj => by
+  exact Finset.sum_le_sum fun j hj ↦ by
     rw [Finset.sum_mul]
-    exact Finset.sum_le_sum fun i _ => integral_iteratedFDeriv_op_sq_le T hA hB hAM hBM w
+    exact Finset.sum_le_sum fun i _ ↦ integral_iteratedFDeriv_op_sq_le T hA hB hAM hBM w
       (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)) i U
 
 end OpBound
@@ -442,7 +442,7 @@ theorem isBdd_opTest (T : SymmetricSystem n m) {k : ℕ} {K : ℝ} (hK0 : 0 ≤ 
       hkNormSq k (ContinuousWeight.one (⊤ : Opens (Sp n))) (T.op (U : Sp n → St m)) ≤
         K * hkNormSq (k + 1) (ContinuousWeight.one (⊤ : Opens (Sp n))) (U : Sp n → St m)) :
     IsBdd (n := n) (m := m) (k + 1) k T.opTest := by
-  refine ⟨√K, fun U => ?_⟩
+  refine ⟨√K, fun U ↦ ?_⟩
   have h1 : ‖(ofTestFunction (T.opTest U) : Hk n m k)‖ ^ 2 ≤
       (√K * ‖(ofTestFunction U : Hk n m (k + 1))‖) ^ 2 := by
     rw [mul_pow, Real.sq_sqrt hK0, norm_sq_ofTestFunction_eq_hkNormSq,
@@ -465,21 +465,21 @@ theorem exists_smul_sub_eq_of_re_inner_le (B : E →L[ℂ] E) {om lam : ℝ}
     (hB : ∀ u, RCLike.re ⟪B u, u⟫_ℂ ≤ om * ‖u‖ ^ 2) (hlam : om < lam) (f : E) :
     ∃ u, (lam : ℂ) • u - B u = f ∧ (lam - om) * ‖u‖ ≤ ‖f‖ := by
   set G : E →L[ℂ] E := (lam : ℂ) • ContinuousLinearMap.id ℂ E - B
-  have hG : ∀ u, G u = (lam : ℂ) • u - B u := fun u => rfl
+  have hG : ∀ u, G u = (lam : ℂ) • u - B u := fun u ↦ rfl
   have hd : 0 < lam - om := sub_pos.2 hlam
-  have hkey : ∀ u, (lam - om) * ‖u‖ ^ 2 ≤ RCLike.re ⟪G u, u⟫_ℂ := fun u => by
+  have hkey : ∀ u, (lam - om) * ‖u‖ ^ 2 ≤ RCLike.re ⟪G u, u⟫_ℂ := fun u ↦ by
     have h1 : RCLike.re ⟪G u, u⟫_ℂ = lam * ‖u‖ ^ 2 - RCLike.re ⟪B u, u⟫_ℂ := by
       rw [hG, inner_sub_left, inner_smul_left, inner_self_eq_norm_sq_to_K, map_sub]
       simp only [Complex.conj_ofReal, RCLike.re_to_complex, Complex.re_ofReal_mul]
       norm_cast
     rw [h1]; linarith [hB u]
-  have hlow : ∀ u, (lam - om) * ‖u‖ ≤ ‖G u‖ := fun u => by
+  have hlow : ∀ u, (lam - om) * ‖u‖ ≤ ‖G u‖ := fun u ↦ by
     have h2 := re_inner_le_norm (𝕜 := ℂ) (G u) u
     have h3 := hkey u
     rcases (norm_nonneg u).eq_or_lt with h0 | hpos
     · rw [← h0, mul_zero]; exact norm_nonneg _
     · exact le_of_mul_le_mul_right (by nlinarith) hpos
-  have hb : ∀ u, ‖u‖ ≤ ((⟨(lam - om)⁻¹, by positivity⟩ : NNReal) : ℝ) * ‖G u‖ := fun u => by
+  have hb : ∀ u, ‖u‖ ≤ ((⟨(lam - om)⁻¹, by positivity⟩ : NNReal) : ℝ) * ‖G u‖ := fun u ↦ by
     change ‖u‖ ≤ (lam - om)⁻¹ * ‖G u‖
     rw [← div_eq_inv_mul, le_div_iff₀ hd, mul_comm]
     exact hlow u
@@ -505,19 +505,19 @@ theorem exists_smul_sub_eq_of_re_inner_le (B : E →L[ℂ] E) {om lam : ℝ}
 /-- **Weak compactness of balls** (Banach–Alaoglu, via the Riesz representation): a bounded
 sequence has a weak cluster point. -/
 theorem exists_weak_clusterPt (u : ℕ → E) {r : ℝ} (hu : ∀ N, ‖u N‖ ≤ r) :
-    ∃ v : E, ∀ (w : E) (c : ℂ), Tendsto (fun N => ⟪u N, w⟫_ℂ) atTop (𝓝 c) → ⟪v, w⟫_ℂ = c := by
-  let f : ℕ → WeakDual ℂ E := fun N => StrongDual.toWeakDual (InnerProductSpace.toDual ℂ E (u N))
+    ∃ v : E, ∀ (w : E) (c : ℂ), Tendsto (fun N ↦ ⟪u N, w⟫_ℂ) atTop (𝓝 c) → ⟪v, w⟫_ℂ = c := by
+  let f : ℕ → WeakDual ℂ E := fun N ↦ StrongDual.toWeakDual (InnerProductSpace.toDual ℂ E (u N))
   have hs := WeakDual.isCompact_closedBall (𝕜 := ℂ) (E := E) 0 r
   have hf : Filter.map f atTop ≤ 𝓟 (WeakDual.toStrongDual ⁻¹' Metric.closedBall 0 r) := by
     rw [Filter.map_le_iff_le_comap, Filter.comap_principal, Filter.le_principal_iff]
-    refine Filter.Eventually.of_forall fun N => ?_
+    refine Filter.Eventually.of_forall fun N ↦ ?_
     simp only [Set.mem_preimage, Metric.mem_closedBall, dist_zero_right, f,
       StrongDual.toStrongDual_toWeakDual, LinearIsometryEquiv.norm_map]
     exact hu N
   obtain ⟨g, -, hg⟩ := hs.exists_mapClusterPt hf
-  refine ⟨(InnerProductSpace.toDual ℂ E).symm (WeakDual.toStrongDual g), fun w c hc => ?_⟩
+  refine ⟨(InnerProductSpace.toDual ℂ E).symm (WeakDual.toStrongDual g), fun w c hc ↦ ?_⟩
   rw [InnerProductSpace.toDual_symm_apply, WeakDual.toStrongDual_apply]
-  have h1 : MapClusterPt (g w) atTop (fun N => f N w) :=
+  have h1 : MapClusterPt (g w) atTop (fun N ↦ f N w) :=
     hg.tendsto_comp ((WeakDual.eval_continuous w).tendsto g)
   have h2 : ClusterPt (g w) (𝓝 c) := h1.clusterPt.mono hc
   by_contra hne
@@ -528,12 +528,12 @@ omit [CompleteSpace E] in
 /-- If `‖Tₙ‖ ≤ 1` eventually, `xₙ → y` and `Tₙ y → y`, then `Tₙ xₙ → y`. -/
 theorem tendsto_apply_of_tendsto {T : ℕ → E →L[ℂ] E} (hT : ∀ᶠ N in atTop, ‖T N‖ ≤ 1)
     {x : ℕ → E} {y : E} (hx : Tendsto x atTop (𝓝 y))
-    (hy : Tendsto (fun N => T N y) atTop (𝓝 y)) :
-    Tendsto (fun N => T N (x N)) atTop (𝓝 y) := by
+    (hy : Tendsto (fun N ↦ T N y) atTop (𝓝 y)) :
+    Tendsto (fun N ↦ T N (x N)) atTop (𝓝 y) := by
   have h2 := (tendsto_iff_norm_sub_tendsto_zero.1 hx).add (tendsto_iff_norm_sub_tendsto_zero.1 hy)
   rw [add_zero] at h2
-  refine tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero' (Eventually.of_forall fun _ =>
-    norm_nonneg _) (hT.mono fun N hN => ?_) h2)
+  refine tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero' (Eventually.of_forall fun _ ↦
+    norm_nonneg _) (hT.mono fun N hN ↦ ?_) h2)
   have e : T N (x N) - y = T N (x N - y) + (T N y - y) := by
     rw [map_sub, sub_add_sub_cancel]
   rw [e]
@@ -545,25 +545,25 @@ adjoints of the `Bₙ` (through `A`) applied to `f` converge to `g`. -/
 theorem inner_eq_of_weak_clusterPt {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
     [CompleteSpace K] (A : E →L[ℂ] K) (B : ℕ → E →L[ℂ] E) {lam : ℝ} {F V : E} {U : ℕ → E}
     (hU : ∀ N, (lam : ℂ) • U N - B N (U N) = F) {c : ℝ} (hUb : ∀ N, ‖U N‖ ≤ c)
-    (hV : ∀ (w : E) (z : ℂ), Tendsto (fun N => ⟪U N, w⟫_ℂ) atTop (𝓝 z) → ⟪V, w⟫_ℂ = z)
+    (hV : ∀ (w : E) (z : ℂ), Tendsto (fun N ↦ ⟪U N, w⟫_ℂ) atTop (𝓝 z) → ⟪V, w⟫_ℂ = z)
     {f g : K} {ψ : ℕ → K} (hψ : Tendsto ψ atTop (𝓝 g))
     (hB : ∀ N, ⟪A (B N (U N)), f⟫_ℂ = ⟪A (U N), ψ N⟫_ℂ) :
     ⟪A V, g⟫_ℂ = ⟪A ((lam : ℂ) • V - F), f⟫_ℂ := by
   set w := ContinuousLinearMap.adjoint A ((lam : ℂ) • f - g)
-  have hN : ∀ N, ⟪U N, w⟫_ℂ = ⟪A F, f⟫_ℂ + ⟪A (U N), ψ N - g⟫_ℂ := fun N => by
-    have e1 := congrArg (fun z => ⟪A z, f⟫_ℂ) (hU N)
+  have hN : ∀ N, ⟪U N, w⟫_ℂ = ⟪A F, f⟫_ℂ + ⟪A (U N), ψ N - g⟫_ℂ := fun N ↦ by
+    have e1 := congrArg (fun z ↦ ⟪A z, f⟫_ℂ) (hU N)
     simp only [map_sub, map_smul, inner_sub_left, inner_smul_left, Complex.conj_ofReal] at e1
     rw [hB N] at e1
     rw [ContinuousLinearMap.adjoint_inner_right, inner_sub_right, inner_smul_right,
       inner_sub_right, ← e1]
     exact (sub_add_sub_cancel _ _ _).symm
-  have hd : Tendsto (fun N => ψ N - g) atTop (𝓝 0) := tendsto_sub_nhds_zero_iff.2 hψ
-  have herr : Tendsto (fun N => ⟪A (U N), ψ N - g⟫_ℂ) atTop (𝓝 0) := by
-    refine squeeze_zero_norm (fun N => (norm_inner_le_norm _ _).trans
+  have hd : Tendsto (fun N ↦ ψ N - g) atTop (𝓝 0) := tendsto_sub_nhds_zero_iff.2 hψ
+  have herr : Tendsto (fun N ↦ ⟪A (U N), ψ N - g⟫_ℂ) atTop (𝓝 0) := by
+    refine squeeze_zero_norm (fun N ↦ (norm_inner_le_norm _ _).trans
       (mul_le_mul_of_nonneg_right (((A.le_opNorm _).trans
         (mul_le_mul_of_nonneg_left (hUb N) (norm_nonneg _)))) (norm_nonneg _))) ?_
     simpa using (hd.norm).const_mul (‖A‖ * c)
-  have hlim : Tendsto (fun N => ⟪U N, w⟫_ℂ) atTop (𝓝 ⟪A F, f⟫_ℂ) := by
+  have hlim : Tendsto (fun N ↦ ⟪U N, w⟫_ℂ) atTop (𝓝 ⟪A F, f⟫_ℂ) := by
     simp_rw [hN]
     simpa using (tendsto_const_nhds (x := ⟪A F, f⟫_ℂ)).add herr
   have hVw := hV w _ hlim
@@ -603,7 +603,7 @@ theorem re_inner_regOp_le (T : SymmetricSystem n m) (k : ℕ)
         (U : Sp n → St m)) ≤
         ω * hkNormSq k (ContinuousWeight.one (⊤ : Opens (Sp n))) (U : Sp n → St m))
     (u : Hk n m k) : RCLike.re ⟪T.regOp k hε u, u⟫_ℂ ≤ ω * ‖u‖ ^ 2 := by
-  refine (denseRange_ofTestFunction_hk k).induction_on u (isClosed_le ?_ ?_) fun U => ?_
+  refine (denseRange_ofTestFunction_hk k).induction_on u (isClosed_le ?_ ?_) fun U ↦ ?_
   · exact RCLike.continuous_re.comp ((T.regOp k hε).continuous.inner continuous_id)
   · exact continuous_const.mul (continuous_norm.pow 2)
   rw [regOp_ofTest' T k h, inner_moll k hε, moll_ofTest_eq, inner_ofTestFunction_eq_hkInner]
@@ -619,7 +619,7 @@ theorem inner_toL2one_regOp (T : SymmetricSystem n m) (k : ℕ)
     (φ : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ⟪toL2one k (T.regOp k hε u), tL φ⟫_ℂ =
       ⟪toL2one k u, tL (mollT hε (T.adjoint.opTest (mollT hε φ)))⟫_ℂ := by
-  refine (denseRange_ofTestFunction_hk k).induction_on u (isClosed_eq ?_ ?_) fun U => ?_
+  refine (denseRange_ofTestFunction_hk k).induction_on u (isClosed_eq ?_ ?_) fun U ↦ ?_
   · exact ((toL2one k).continuous.comp (T.regOp k hε).continuous).inner continuous_const
   · exact (toL2one k).continuous.inner continuous_const
   rw [regOp_ofTest T k h, toL2one_ofTest_eq, toL2one_ofTest_eq]
@@ -652,7 +652,7 @@ theorem tendsto_epsN : Tendsto epsN atTop (𝓝[>] 0) :=
 theorem tsupport_mollT_subset {ε : ℝ} (hε : 0 < ε) (U : 𝓓((⊤ : Opens (Sp n)), St m)) {r : ℝ}
     (hr : tsupport (U : Sp n → St m) ⊆ Metric.closedBall 0 r) :
     tsupport (mollT hε U : Sp n → St m) ⊆ Metric.closedBall 0 (r + ε) := by
-  refine closure_minimal (fun x hx => ?_) Metric.isClosed_closedBall
+  refine closure_minimal (fun x hx ↦ ?_) Metric.isClosed_closedBall
   change x ∈ Function.support
     ((bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] (U : Sp n → St m)) at hx
   obtain ⟨b, hb, a, ha, rfl⟩ := Set.mem_add.1 (support_convolution_subset _ hx)
@@ -664,8 +664,8 @@ theorem tsupport_mollT_subset {ε : ℝ} (hε : 0 < ε) (U : 𝓓((⊤ : Opens (
 /-- If `xₙ → x` and `εₙ → 0⁺`, then `J_{εₙ} xₙ → x`. -/
 theorem tendsto_moll_of_tendsto (k : ℕ) {ε : ℕ → ℝ} (hε : Tendsto ε atTop (𝓝[>] 0))
     {x : ℕ → Hk n m k} {y : Hk n m k} (hx : Tendsto x atTop (𝓝 y)) :
-    Tendsto (fun N => moll k (ε N) (x N)) atTop (𝓝 y) :=
-  tendsto_apply_of_tendsto ((hε.eventually self_mem_nhdsWithin).mono fun _ hN =>
+    Tendsto (fun N ↦ moll k (ε N) (x N)) atTop (𝓝 y) :=
+  tendsto_apply_of_tendsto ((hε.eventually self_mem_nhdsWithin).mono fun _ hN ↦
     norm_moll_le k hN) hx ((tendsto_moll k y).comp hε)
 
 /-- `L : H^{k+1} → Hᵏ` is bounded for the cutoff systems. -/
@@ -676,12 +676,12 @@ theorem isBdd_opTest_cutSys (S : SymmetricSystem n m) {C : ℝ} (hS : S.Regular 
   obtain ⟨-, hA', hB'⟩ := hC₁ R hR
   have hC := hS.nonneg
   set M := ∑ l, ‖S.A l 0‖ + C * (3 * R) + C
-  have hs : ∀ l, ‖S.A l 0‖ ≤ ∑ l, ‖S.A l 0‖ := fun l =>
-    Finset.single_le_sum (f := fun l => ‖S.A l 0‖) (fun _ _ => norm_nonneg _) (Finset.mem_univ l)
+  have hs : ∀ l, ‖S.A l 0‖ ≤ ∑ l, ‖S.A l 0‖ := fun l ↦
+    Finset.single_le_sum (f := fun l ↦ ‖S.A l 0‖) (fun _ _ ↦ norm_nonneg _) (Finset.mem_univ l)
   obtain ⟨K, hK0, hK⟩ := exists_hkNormSq_op_le (S.cutSys R) hA' hB' (M := M)
-    (fun l x => (norm_cutSys_A_le S hS (by linarith) l x).trans (by linarith [hs l]))
-    (fun x => (norm_cutSys_B_le S hS R x).trans (by
-      have : 0 ≤ ∑ l, ‖S.A l 0‖ := Finset.sum_nonneg fun _ _ => norm_nonneg _
+    (fun l x ↦ (norm_cutSys_A_le S hS (by linarith) l x).trans (by linarith [hs l]))
+    (fun x ↦ (norm_cutSys_B_le S hS R x).trans (by
+      have : 0 ≤ ∑ l, ‖S.A l 0‖ := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
       nlinarith)) (ContinuousWeight.one (⊤ : Opens (Sp n)))
   exact isBdd_opTest _ hK0 hK
 
@@ -690,27 +690,27 @@ theorem isBdd_opTest_cutSys_adjoint (S : SymmetricSystem n m) {C : ℝ}
     (hS : S.Regular C) {R : ℝ} (hR : 1 ≤ R) :
     IsBdd (n := n) (m := m) (0 + 1) 0 (S.cutSys R).adjoint.opTest := by
   obtain ⟨C₁, hC₁⟩ := exists_cutSys_bound S hS (k := 0)
-    (fun j => ⟨contDiff_infty.1 (S.contDiff_A j) 0,
-      fun i h1 h2 => absurd (h1.trans h2) (by omega)⟩)
-    ⟨contDiff_infty.1 S.contDiff_B 0, fun i h1 h2 => absurd (h1.trans h2) (by omega)⟩
+    (fun j ↦ ⟨contDiff_infty.1 (S.contDiff_A j) 0,
+      fun i h1 h2 ↦ absurd (h1.trans h2) (by omega)⟩)
+    ⟨contDiff_infty.1 S.contDiff_B 0, fun i h1 h2 ↦ absurd (h1.trans h2) (by omega)⟩
   obtain ⟨hreg, -, -⟩ := hC₁ R hR
   have hC := hS.nonneg
   have hC₁ : 0 ≤ C₁ := hreg.nonneg
   set M := ∑ l, ‖S.A l 0‖ + C * (3 * R) + C + n * C₁
-  have hs : ∀ l, ‖S.A l 0‖ ≤ ∑ l, ‖S.A l 0‖ := fun l =>
-    Finset.single_le_sum (f := fun l => ‖S.A l 0‖) (fun _ _ => norm_nonneg _) (Finset.mem_univ l)
-  have hs0 : 0 ≤ ∑ l, ‖S.A l 0‖ := Finset.sum_nonneg fun _ _ => norm_nonneg _
+  have hs : ∀ l, ‖S.A l 0‖ ≤ ∑ l, ‖S.A l 0‖ := fun l ↦
+    Finset.single_le_sum (f := fun l ↦ ‖S.A l 0‖) (fun _ _ ↦ norm_nonneg _) (Finset.mem_univ l)
+  have hs0 : 0 ≤ ∑ l, ‖S.A l 0‖ := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
   have hn : (0 : ℝ) ≤ n * C₁ := mul_nonneg (Nat.cast_nonneg n) hC₁
   obtain ⟨K, hK0, hK⟩ := exists_hkNormSq_op_le (S.cutSys R).adjoint (k := 0) (C := 0) (M := M)
-    (fun j => ⟨contDiff_infty.1 ((S.cutSys R).adjoint.contDiff_A j) 0,
-      fun i h1 h2 => absurd (h1.trans h2) (by omega)⟩)
+    (fun j ↦ ⟨contDiff_infty.1 ((S.cutSys R).adjoint.contDiff_A j) 0,
+      fun i h1 h2 ↦ absurd (h1.trans h2) (by omega)⟩)
     ⟨contDiff_infty.1 (S.cutSys R).adjoint.contDiff_B 0,
-      fun i h1 h2 => absurd (h1.trans h2) (by omega)⟩
-    (fun l x => by
+      fun i h1 h2 ↦ absurd (h1.trans h2) (by omega)⟩
+    (fun l x ↦ by
       change ‖-(S.cutSys R).A l x‖ ≤ M
       rw [norm_neg]
       exact (norm_cutSys_A_le S hS (by linarith) l x).trans (by linarith [hs l]))
-    (fun x => by
+    (fun x ↦ by
       change ‖ContinuousLinearMap.adjoint ((S.cutSys R).B x) - (S.cutSys R).divA x‖ ≤ M
       refine (norm_sub_le _ _).trans ?_
       rw [LinearIsometryEquiv.norm_map]
@@ -722,7 +722,7 @@ theorem isBdd_opTest_cutSys_adjoint (S : SymmetricSystem n m) {C : ℝ}
 /-- **Consistency**: `J_ε (χ_R L χ_R)' J_ε φ → L' φ` in `L²` along `ε = εₙ`, `R = N + 1`. -/
 theorem tendsto_tL_adjoint (S : SymmetricSystem n m) {C : ℝ} (hS : S.Regular C)
     (φ : 𝓓((⊤ : Opens (Sp n)), St m)) :
-    Tendsto (fun N : ℕ => tL (mollT (epsN_pos N)
+    Tendsto (fun N : ℕ ↦ tL (mollT (epsN_pos N)
       ((S.cutSys (N + 1)).adjoint.opTest (mollT (epsN_pos N) φ)))) atTop
       (𝓝 (tL (S.adjoint.opTest φ))) := by
   obtain ⟨r₀, hr₀⟩ := φ.hasCompactSupport.isCompact.isBounded.subset_closedBall (0 : Sp n)
@@ -735,9 +735,9 @@ theorem tendsto_tL_adjoint (S : SymmetricSystem n m) {C : ℝ} (hS : S.Regular C
   set T₀ := (S.cutSys R₀).adjoint
   have hb₀ := isBdd_opTest_cutSys_adjoint S hS hR₀
   have hsub : ∀ ρ, r + 1 ≤ ρ → Metric.closedBall (0 : Sp n) (r + 1) ⊆ Metric.ball 0 (ρ + 1) :=
-    fun ρ hρ x hx => by
+    fun ρ hρ x hx ↦ by
       rw [mem_closedBall_zero_iff] at hx; rw [mem_ball_zero_iff]; linarith
-  have hball : Metric.closedBall (0 : Sp n) (r + 1) ⊆ Metric.ball 0 R₀ := fun x hx => by
+  have hball : Metric.closedBall (0 : Sp n) (r + 1) ⊆ Metric.ball 0 R₀ := fun x hx ↦ by
     rw [mem_closedBall_zero_iff] at hx; rw [mem_ball_zero_iff]; simp only [R₀]; linarith
   -- eventually the cutoff system can be replaced by `T₀`
   have hev : ∀ᶠ N : ℕ in atTop, tL (mollT (epsN_pos N)
@@ -753,14 +753,14 @@ theorem tendsto_tL_adjoint (S : SymmetricSystem n m) {C : ℝ} (hS : S.Regular C
         (Metric.closedBall_subset_closedBall (by linarith [epsN_le_one N]))
     have e1 : (S.cutSys ((N : ℝ) + 1)).adjoint.opTest (mollT (epsN_pos N) φ) =
         T₀.opTest (mollT (epsN_pos N) φ) := by
-      refine TestFunction.ext fun x => congrFun ?_ x
+      refine TestFunction.ext fun x ↦ congrFun ?_ x
       change (S.cutSys ((N : ℝ) + 1)).adjoint.op _ = T₀.op _
       rw [adjoint_op_cutSys_eq S (by positivity) (hsupp.trans (hsub _ hNr))]
       exact (adjoint_op_cutSys_eq S (R := R₀) (by positivity) (hsupp.trans hball)).symm
     rw [moll_ofTest_eq 1 (epsN_pos N), testOp_ofTest _ hb₀, moll_ofTest_eq 0 (epsN_pos N),
       toL2one_ofTest_eq, e1]
   have e2 : S.adjoint.opTest φ = T₀.opTest φ := by
-    refine TestFunction.ext fun x => congrFun ?_ x
+    refine TestFunction.ext fun x ↦ congrFun ?_ x
     change S.adjoint.op _ = T₀.op _
     exact (adjoint_op_cutSys_eq S (R := R₀) (by positivity) (hr.trans
       ((Metric.closedBall_subset_closedBall (by linarith)).trans hball))).symm
@@ -795,24 +795,24 @@ theorem closure_graph_preOpHk_subset (k : ℕ) :
     ((S.preOpHk k (ContinuousWeight.one (⊤ : Opens (Sp n)))).graph.topologicalClosure :
       Set (Hk n m k × Hk n m k)) ⊆ S.weakGraphHk k := by
   rw [Submodule.topologicalClosure_coe]
-  refine closure_minimal (fun p hp φ => ?_) ?_
+  refine closure_minimal (fun p hp φ ↦ ?_) ?_
   · obtain ⟨x, h1, h2⟩ := (LinearPMap.mem_graph_iff _).mp hp
     obtain ⟨U, hU1, hU2⟩ := S.exists_ofTest_of_domain x
     rw [← h1, ← h2, hU1, hU2, toL2one_ofTest_eq, toL2one_ofTest_eq]
     exact S.inner_testToLp_op (isTest_testFunction U) (isTest_testFunction φ)
   · simp only [weakGraphHk, Set.setOf_forall]
-    exact isClosed_iInter fun φ => isClosed_eq
+    exact isClosed_iInter fun φ ↦ isClosed_eq
       (((toL2one k).continuous.comp continuous_snd).inner continuous_const)
       (((toL2one k).continuous.comp continuous_fst).inner continuous_const)
 
 theorem isClosable_preOpHk (k : ℕ) :
     (S.preOpHk k (ContinuousWeight.one (⊤ : Opens (Sp n)))).IsClosable := by
   refine ⟨(S.preOpHk k (ContinuousWeight.one (⊤ : Opens (Sp n)))).graph.topologicalClosure
-    |>.toLinearPMap, (Submodule.toLinearPMap_graph_eq _ fun x hx hx0 => ?_).symm⟩
+    |>.toLinearPMap, (Submodule.toLinearPMap_graph_eq _ fun x hx hx0 ↦ ?_).symm⟩
   have h := S.closure_graph_preOpHk_subset k hx
   apply toL2one_injective k
   rw [map_zero]
-  refine eq_zero_of_inner_testToLp fun ψ hψ => ?_
+  refine eq_zero_of_inner_testToLp fun ψ hψ ↦ ?_
   have h1 := h hψ.toTestFunction
   rw [hx0, map_zero, inner_zero_left] at h1
   change ⟪tL hψ.toTestFunction, toL2one k x.2⟫_ℂ = 0
@@ -847,7 +847,7 @@ theorem re_inner_closure_preOpHk_le {k : ℕ} {ω : ℝ}
   have hsub : ((S.preOpHk k (ContinuousWeight.one (⊤ : Opens (Sp n)))).graph.topologicalClosure :
       Set (Hk n m k × Hk n m k)) ⊆ {p | RCLike.re ⟪p.2, p.1⟫_ℂ ≤ ω * ‖p.1‖ ^ 2} := by
     rw [Submodule.topologicalClosure_coe]
-    refine closure_minimal (fun p hp => ?_) (isClosed_setOf_re_inner_le ω)
+    refine closure_minimal (fun p hp ↦ ?_) (isClosed_setOf_re_inner_le ω)
     obtain ⟨y, h1, h2⟩ := (LinearPMap.mem_graph_iff _).mp hp
     have h3 := S.re_inner_preOpHk_le hω y
     rw [h1, h2] at h3
@@ -885,7 +885,7 @@ theorem le_norm_smul_sub_of_re_inner_le {E : Type*} [NormedAddCommGroup E]
 theorem hW_one (S : SymmetricSystem n m) {C : ℝ} (hC : 0 ≤ C) (j : Fin n) (x : Sp n) :
     ‖S.A j x‖ * ‖fderiv ℝ (ContinuousWeight.one (⊤ : Opens (Sp n))) x‖ ≤
       C * (ContinuousWeight.one (⊤ : Opens (Sp n))) x := by
-  have h : (⇑(ContinuousWeight.one (⊤ : Opens (Sp n))) : Sp n → ℝ) = fun _ => 1 := rfl
+  have h : (⇑(ContinuousWeight.one (⊤ : Opens (Sp n))) : Sp n → ℝ) = fun _ ↦ 1 := rfl
   simp [h, hC]
 
 theorem contDiff_one_weight :
@@ -907,29 +907,29 @@ theorem exists_smul_sub_closure_eq (S : SymmetricSystem n m) {C : ℝ} (hS : S.R
   -- the energy estimate for the cutoff systems, uniformly
   have hER : ∀ N : ℕ, ∀ U : 𝓓((⊤ : Opens (Sp n)), St m),
       RCLike.re (hkInner k w ((S.cutSys ((N : ℝ) + 1)).op (U : Sp n → St m))
-        (U : Sp n → St m)) ≤ ω * hkNormSq k w (U : Sp n → St m) := fun N U => by
+        (U : Sp n → St m)) ≤ ω * hkNormSq k w (U : Sp n → St m) := fun N U ↦ by
     obtain ⟨hreg, hA', hB'⟩ := hC₁ ((N : ℝ) + 1) (by linarith [(Nat.cast_nonneg N : (0 : ℝ) ≤ N)])
     exact (re_hkInner_op_le_cst _ hreg hA' hB' w contDiff_one_weight
       (hW_one _ hreg.nonneg) U).trans
       (mul_le_mul_of_nonneg_right hω₁ (hkNormSq_nonneg' _ _ _))
   have hbd : ∀ N : ℕ, IsBdd (n := n) (m := m) (k + 1) k (S.cutSys ((N : ℝ) + 1)).opTest :=
-    fun N => isBdd_opTest_cutSys S hS hA hB (by linarith [(Nat.cast_nonneg N : (0 : ℝ) ≤ N)])
-  set B : ℕ → Hk n m k →L[ℂ] Hk n m k := fun N =>
+    fun N ↦ isBdd_opTest_cutSys S hS hA hB (by linarith [(Nat.cast_nonneg N : (0 : ℝ) ≤ N)])
+  set B : ℕ → Hk n m k →L[ℂ] Hk n m k := fun N ↦
     (S.cutSys ((N : ℝ) + 1)).regOp k (epsN_pos N)
-  have hBd : ∀ N u, RCLike.re ⟪B N u, u⟫_ℂ ≤ ω * ‖u‖ ^ 2 := fun N u =>
+  have hBd : ∀ N u, RCLike.re ⟪B N u, u⟫_ℂ ≤ ω * ‖u‖ ^ 2 := fun N u ↦
     re_inner_regOp_le _ _ (hbd N) _ hω (hER N) u
-  choose U hU hUb using fun N =>
+  choose U hU hUb using fun N ↦
     exists_smul_sub_eq_of_re_inner_le (B N) (hBd N) (lt_add_one ω)
       (ofTestFunction F : Hk n m k)
-  have hUb' : ∀ N, ‖U N‖ ≤ ‖(ofTestFunction F : Hk n m k)‖ := fun N => by
+  have hUb' : ∀ N, ‖U N‖ ≤ ‖(ofTestFunction F : Hk n m k)‖ := fun N ↦ by
     have := hUb N; simp only [add_sub_cancel_left, one_mul] at this; exact this
   obtain ⟨V, hV⟩ := exists_weak_clusterPt U hUb'
   -- the weak equation
   have hweak : ∀ (φ : Sp n → St m) (hφ : IsTest φ),
       ⟪toL2one k V, testToLp (IsTest.op S.adjoint hφ)⟫_ℂ =
-        ⟪toL2one k ((lam : ℂ) • V - ofTestFunction F), testToLp hφ⟫_ℂ := fun φ hφ =>
+        ⟪toL2one k ((lam : ℂ) • V - ofTestFunction F), testToLp hφ⟫_ℂ := fun φ hφ ↦
     inner_eq_of_weak_clusterPt (toL2one k) B hU hUb' hV (tendsto_tL_adjoint S hS hφ.toTestFunction)
-      (fun N => inner_toL2one_regOp _ _ (hbd N) _ (U N) hφ.toTestFunction)
+      (fun N ↦ inner_toL2one_regOp _ _ (hbd N) _ (U N) hφ.toTestFunction)
   obtain ⟨hVd, hVL⟩ := S.mem_closure_preOpHk hS hA hB hweak
   exact ⟨⟨V, hVd⟩, by rw [hVL]; abel⟩
 
@@ -948,17 +948,17 @@ theorem exists_c0Semigroup_hk {C : ℝ} (hS : S.Regular C) {k : ℕ}
   have hω₁ : hkCst n k C₁ ≤ ω := (le_max_right _ _).trans (le_max_left _ _)
   set P := (S.preOpHk k (ContinuousWeight.one (⊤ : Opens (Sp n)))).closure
   have hdiss : ∀ x : P.domain, RCLike.re ⟪P x, (x : Hk n m k)⟫_ℂ ≤ ω * ‖(x : Hk n m k)‖ ^ 2 :=
-    S.re_inner_closure_preOpHk_le fun U =>
+    S.re_inner_closure_preOpHk_le fun U ↦
       (re_hkInner_op_le_cst S hS hA hB _ contDiff_one_weight (hW_one S hS.nonneg) U).trans
         (mul_le_mul_of_nonneg_right hωS (hkNormSq_nonneg' _ _ _))
   have hcl := isClosed_range_sub_of_le P (S.isClosable_preOpHk k).closure_isClosed
-    ((ω + 1 : ℝ) : ℂ) one_pos fun x => by
+    ((ω + 1 : ℝ) : ℂ) one_pos fun x ↦ by
       have := le_norm_smul_sub_of_re_inner_le P hdiss (ω + 1) x
       rwa [add_sub_cancel_left] at this
   have hrange : ∀ y : Hk n m k, ∃ x : P.domain,
       ((ω + 1 : ℝ) : ℂ) • (x : Hk n m k) - P x = y := by
     have hsub : Set.range (ofTestFunction : 𝓓((⊤ : Opens (Sp n)), St m) → Hk n m k) ⊆
-        Set.range fun x : P.domain => ((ω + 1 : ℝ) : ℂ) • (x : Hk n m k) - P x := by
+        Set.range fun x : P.domain ↦ ((ω + 1 : ℝ) : ℂ) • (x : Hk n m k) - P x := by
       rintro _ ⟨F, rfl⟩
       exact S.exists_smul_sub_closure_eq hS hA hB hω hC₁ hω₁ F
     intro y
@@ -967,7 +967,7 @@ theorem exists_c0Semigroup_hk {C : ℝ} (hS : S.Regular C) {k : ℕ}
       rw [(denseRange_ofTestFunction_hk k).closure_range]; trivial
     exact (hcl.closure_subset_iff.2 hsub) hy
   refine ⟨_, _, (C0Semigroup.exists_generator_eq_of_re_inner_le P ω hdiss (lam₀ := ω + 1)
-    (by linarith) fun y => ?_).choose_spec⟩
+    (by linarith) fun y ↦ ?_).choose_spec⟩
   obtain ⟨x, hx⟩ := hrange y
   exact ⟨x, by rw [RCLike.real_smul_eq_coe_smul (K := ℂ)]; exact hx⟩
 

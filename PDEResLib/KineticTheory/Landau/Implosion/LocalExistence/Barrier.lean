@@ -39,44 +39,44 @@ theorem lwp_collision_gauss_ge {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt 
         B'.M s X V ^ a * (B'.Cs s X ^ (γ + 3) *
           (k₁ * a ^ 2 * (bracket (B'.Vring s X V) ^ γ * ‖B'.Vring s X V‖ ^ 2) -
             K₂ * a * bracket (B'.Vring s X V) ^ (γ + 2))) ≤
-        collision γ (fun W => B'.M s X W + √(B'.M1 s X W) * G X W)
-          (fun W => B'.M s X W ^ a) V := by
+        collision γ (fun W ↦ B'.M s X W + √(B'.M1 s X W) * G X W)
+          (fun W ↦ B'.M s X W ^ a) V := by
   obtain ⟨ζ₀, hζ₀, hζ₀1, hpar⟩ := parabolicity hγ B Wt hadm ν hν hν1
   obtain ⟨C₀, hC₀1, hcomp⟩ := diffMatrix_M_comparable hγ
   obtain ⟨Kd, hKd0, hKd⟩ := cmp_divb_le hγ hadm.le_two B Wt hν hν1
   have hC₀ : 0 < C₀ := by linarith
   refine ⟨ζ₀, 25 / (18 * C₀), 15 / 2 * C₀ + Kd, hζ₀, by positivity, by positivity,
-    fun B' hB s hs G hG hGn a ha X V => ?_⟩
+    fun B' hB s hs G hG hGn a ha X V ↦ ?_⟩
   set c := B'.Cs s X with hcdef
   have hc : 0 < c := B'.Cs_pos s X
   set u := B'.Ubar X with hudef
   set z := B'.Vring s X V with hzdef
   set j := bracket z with hjdef
   have hj1 : 1 ≤ j := one_le_bracket _
-  set F : Vel 3 → ℝ := fun W => B'.M s X W + √(B'.M1 s X W) * G X W with hFdef
+  set F : Vel 3 → ℝ := fun W ↦ B'.M s X W + √(B'.M1 s X W) * G X W with hFdef
   have hFS : IsSchwartzFn F := by
     obtain ⟨φ₁, h₁⟩ := B'.isSchwartzFn_M s X
     obtain ⟨φ₂, h₂⟩ := B'.isSchwartzFn_sqrtM1_mul s X (hG.schwartzFn X)
-    refine ⟨φ₁ + φ₂, funext fun W => ?_⟩
+    refine ⟨φ₁ + φ₂, funext fun W ↦ ?_⟩
     rw [show (φ₁ + φ₂) W = φ₁ W + φ₂ W from rfl, congrFun h₁ W, congrFun h₂ W]
   obtain ⟨φ, hφ⟩ := hFS
   -- the Gaussian `g = M^a = K e^{−(λ/2)|x − u|²}`
   set lam := 5 / 3 * a * c⁻¹ ^ 2 with hlam
   have hlam0 : 0 ≤ lam := by positivity
-  set g : Vel 3 → ℝ := fun W => B'.M s X W ^ a with hgdef
+  set g : Vel 3 → ℝ := fun W ↦ B'.M s X W ^ a with hgdef
   set K := Background.muConst ^ a with hK
-  have hgexp : g = fun x => K * Real.exp (-(lam / 2) * ‖x - u‖ ^ 2) := by
+  have hgexp : g = fun x ↦ K * Real.exp (-(lam / 2) * ‖x - u‖ ^ 2) := by
     funext x
     simp only [hgdef, B'.M_eq_exp, hK]
     rw [Real.mul_rpow (by unfold Background.muConst; positivity) (Real.exp_pos _).le,
       ← Real.exp_mul]
     congr 2
     rw [hlam]; ring
-  have hgpos : ∀ x, 0 ≤ g x := fun x => Real.rpow_nonneg (by
+  have hgpos : ∀ x, 0 ≤ g x := fun x ↦ Real.rpow_nonneg (by
     rw [B'.M_eq_mu]; exact (maxwellian_pos one_pos (by norm_num) _).le) _
   have hgd : ∀ x, HasFDerivAt g ((-lam * g x) • innerSL ℝ (x - u)) x := by
     intro x
-    have h1 : HasFDerivAt (fun y : Vel 3 => ‖y - u‖ ^ 2) (2 • innerSL ℝ (x - u)) x := by
+    have h1 : HasFDerivAt (fun y : Vel 3 ↦ ‖y - u‖ ^ 2) (2 • innerSL ℝ (x - u)) x := by
       have := ((hasFDerivAt_id x).sub_const u).norm_sq
       simpa using this
     have h2 := ((h1.const_mul (-(lam / 2))).exp).const_mul K
@@ -93,33 +93,33 @@ theorem lwp_collision_gauss_ge {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt 
     rw [hgexp]
     exact contDiff_const.mul (Real.contDiff_exp.comp (contDiff_const.mul
       ((contDiff_norm_sq ℝ).comp (contDiff_id.sub contDiff_const))))
-  have hhj : ∀ e : Vel 3, (fun x => fderiv ℝ g x e) = fun x => -lam * g x * ⟪e, x - u⟫ := by
+  have hhj : ∀ e : Vel 3, (fun x ↦ fderiv ℝ g x e) = fun x ↦ -lam * g x * ⟪e, x - u⟫ := by
     intro e; funext x; rw [hfd, real_inner_comm]
-  have hhd : ∀ e k : Vel 3, fderiv ℝ (fun x => fderiv ℝ g x e) V k =
+  have hhd : ∀ e k : Vel 3, fderiv ℝ (fun x ↦ fderiv ℝ g x e) V k =
       -lam * (-lam * g V * ⟪V - u, k⟫ * ⟪e, V - u⟫ + g V * ⟪e, k⟫) := by
     intro e k
     rw [hhj]
-    have hI : HasFDerivAt (fun x => ⟪e, x - u⟫) ((innerSL ℝ e).comp
+    have hI : HasFDerivAt (fun x ↦ ⟪e, x - u⟫) ((innerSL ℝ e).comp
         (ContinuousLinearMap.id ℝ (Vel 3))) V :=
       (innerSL ℝ e).hasFDerivAt.comp V ((hasFDerivAt_id V).sub_const u)
-    have h : HasFDerivAt (fun x => -lam * g x * ⟪e, x - u⟫) _ V :=
+    have h : HasFDerivAt (fun x ↦ -lam * g x * ⟪e, x - u⟫) _ V :=
       ((hgd V).const_mul (-lam)).mul hI
     rw [h.fderiv]
     simp [inner_sub_left]
     ring
   -- the non-divergence form
   have hFd : Differentiable ℝ F := hφ ▸ φ.differentiable
-  have hfi : Integrable fun w => (1 + ‖w‖) ^ (γ + 2) * F w := by
+  have hfi : Integrable fun w ↦ (1 + ‖w‖) ^ (γ + 2) * F w := by
     rw [← hφ]; exact integrable_weight_mul_schwartz φ (by linarith)
-  have hgi : Integrable fun w => (1 + ‖w‖) ^ (γ + 2) * ‖gradient F w‖ := by
+  have hgi : Integrable fun w ↦ (1 + ‖w‖) ^ (γ + 2) * ‖gradient F w‖ := by
     rw [← hφ]; exact integrable_weight_mul_norm_gradient_schwartz φ (by linarith)
   have hQ := collision_eq_nondiv (d := 3) hγ hFd hfi hgi hC2 V
   have hfm : AEStronglyMeasurable F := hFd.continuous.aestronglyMeasurable
-  have hfi' : Integrable fun w => (1 + ‖w - 0‖) ^ (γ + 2) * F w := by simpa using hfi
+  have hfi' : Integrable fun w ↦ (1 + ‖w - 0‖) ^ (γ + 2) * F w := by simpa using hfi
   set A : Vel 3 → Vel 3 := diffMatrix γ F V with hAdef
   have hAlin : A = diffCLM γ φ V := by
     funext ξ; rw [hAdef, ← hφ]; exact diffMatrix_eq_diffCLM (by linarith) φ V ξ
-  have hterm : ∀ e : Vel 3, ⟪A (gradient (fun x => fderiv ℝ g x e) V), e⟫ =
+  have hterm : ∀ e : Vel 3, ⟪A (gradient (fun x ↦ fderiv ℝ g x e) V), e⟫ =
       -lam * (-lam * g V * ⟪V - u, A e⟫ * ⟪e, V - u⟫ + g V * ⟪e, A e⟫) := by
     intro e
     rw [hAdef, inner_diffMatrix_comm (by linarith) hfm hfi', inner_gradient_left, hhd]
@@ -129,7 +129,7 @@ theorem lwp_collision_gauss_ge {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt 
   have hsum : ∑ i : Fin 3, ⟪w, A (EuclideanSpace.basisFun (Fin 3) ℝ i)⟫ *
       ⟪EuclideanSpace.basisFun (Fin 3) ℝ i, w⟫ = ⟪w, A w⟫ := by
     rw [hAlin, Background.inner_clm_self]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     simp only [EuclideanSpace.basisFun_apply]
     rw [mul_comm]
     congr 1; exact real_inner_comm _ _
@@ -142,7 +142,7 @@ theorem lwp_collision_gauss_ge {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt 
     congr 1
     rw [← hsum]
     simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     ring
   -- bounds
   have hMloc : B'.M s X = Mloc c u := rfl
@@ -187,7 +187,7 @@ theorem lwp_collision_gauss_ge {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt 
         _ ≤ 3 / 2 * (C₀ * (c ^ (γ + 3) * c ^ 2 * j ^ (γ + 2) * 1 ^ 2)) := by gcongr
         _ = _ := by ring
     calc T ≤ ∑ _i : Fin 3, 3 / 2 * C₀ * (c ^ (γ + 3) * c ^ 2 * j ^ (γ + 2)) := by
-          rw [hTdef]; exact Finset.sum_le_sum fun i _ => hb i
+          rw [hTdef]; exact Finset.sum_le_sum fun i _ ↦ hb i
       _ = _ := by simp; ring
   have hD : divergence (drift γ F) V ≤ Kd * (c ^ (γ + 3) * j ^ (γ + 2)) := by
     have h := hKd B' hB s hs G hG (hGn.trans hζ₀1.le) X V
@@ -342,7 +342,7 @@ theorem gaussBarrier_subsolution (hadm : Admissible γ B.r) :
     ∀ T (Ft : ℝ → PhaseFn), (∀ s ∈ Ico 0 T, IsPhaseRegular (etaBar B.r) (Ft s)) →
       (∀ s ∈ Ico 0 T, ykL Wt B' P s (Ft s) < ζ) →
       IsLandauSubsolution (landau γ hγ hc ht) B' ε₀ T
-        (fun s X V => B'.M s X V + √(B'.M1 s X V) * Ft s X V)
+        (fun s X V ↦ B'.M s X V + √(B'.M1 s X V) * Ft s X V)
         (gaussBarrier (landau γ hγ hc ht) B' ε₀ c b l a) := by
   have hQ : TransportAdmissible (landau γ hγ hc ht) B.r := landau_transportAdmissible hadm
   obtain ⟨Kt, hKt0, hKt⟩ := gaussBarrier_transport_coeff_le B (landau γ hγ hc ht) hQ
@@ -354,11 +354,11 @@ theorem gaussBarrier_subsolution (hadm : Admissible γ B.r) :
   set Λ₀ := Kb ^ (γ + 3) * √2 ^ (γ + 2) with hΛ₀
   have hΛ₀0 : 0 ≤ Λ₀ :=
     mul_nonneg (Real.rpow_nonneg hKb.le _) (Real.rpow_nonneg (Real.sqrt_nonneg _) _)
-  refine ⟨max 1 (2 * (K₂ + Kt) / k₁), ζ, le_max_left _ _, hζ, fun a ha => ?_⟩
+  refine ⟨max 1 (2 * (K₂ + Kt) / k₁), ζ, le_max_left _ _, hζ, fun a ha ↦ ?_⟩
   have ha1 : 1 ≤ a := (le_max_left _ _).trans ha
   have ha2 : 2 * (K₂ + Kt) / k₁ ≤ a := (le_max_right _ _).trans ha
   refine ⟨a * (Kt * (1 + Λ₀) + K₂ * Λ₀) / om + 1, by positivity,
-    fun l hl c hc0 ε₀ hε₀ hε₁ B' hB T Ft hreg hsmall s hs X V => ?_⟩
+    fun l hl c hc0 ε₀ hε₀ hε₁ B' hB T Ft hreg hsmall s hs X V ↦ ?_⟩
   set b := a * (Kt * (1 + Λ₀) + K₂ * Λ₀) / om + 1 with hbdef
   have hb0 : 0 ≤ b := by positivity
   have hrr : B'.r = B.r := by simp [Background.r, hB.1]
@@ -392,10 +392,10 @@ theorem gaussBarrier_subsolution (hadm : Admissible γ B.r) :
     unfold ykL at this
     exact this.le
   have hcolV := hcol B' hB s hs0 (Ft s) (hreg s hsI) hsm a ha1 X V
-  have hcolψ : (landau γ hγ hc ht).Q (fun V => B'.M s X V + √(B'.M1 s X V) * Ft s X V)
+  have hcolψ : (landau γ hγ hc ht).Q (fun V ↦ B'.M s X V + √(B'.M1 s X V) * Ft s X V)
       (gaussBarrier (landau γ hγ hc ht) B' ε₀ c b l a s X) V =
-      k * collision γ (fun W => B'.M s X W + √(B'.M1 s X W) * Ft s X W)
-        (fun W => B'.M s X W ^ a) V := by
+      k * collision γ (fun W ↦ B'.M s X W + √(B'.M1 s X W) * Ft s X W)
+        (fun W ↦ B'.M s X W ^ a) V := by
     rw [← collision_const_mul_right]; rfl
   rw [hcolψ]
   set z := B'.Vring s X V with hz
@@ -417,8 +417,8 @@ theorem gaussBarrier_subsolution (hadm : Admissible γ B.r) :
   rw [← hL, hLX] at htr
   -- `Q(F, M^a) ≥ M^a (k₁ a² X1 − K₂ a X2)`
   have hcol' : B'.M s X V ^ a * (k₁ * a ^ 2 * X1 - K₂ * a * X2) ≤
-      collision γ (fun W => B'.M s X W + √(B'.M1 s X W) * Ft s X W)
-        (fun W => B'.M s X W ^ a) V := by
+      collision γ (fun W ↦ B'.M s X W + √(B'.M1 s X W) * Ft s X W)
+        (fun W ↦ B'.M s X W ^ a) V := by
     refine le_trans (le_of_eq ?_) hcolV
     rw [hX1, hX2]; ring
   -- reduce to the scalar inequality
@@ -438,8 +438,8 @@ theorem gaussBarrier_subsolution (hadm : Admissible γ B.r) :
         a * (B'.errorM s X V / B'.M s X V))) := by ring
     _ ≤ ψ * (ei * (k₁ * a ^ 2 * X1 - K₂ * a * X2)) := mul_le_mul_of_nonneg_left key hψ0.le
     _ = ei * (k * (B'.M s X V ^ a * (k₁ * a ^ 2 * X1 - K₂ * a * X2))) := by rw [hψe]; ring
-    _ ≤ ei * (k * collision γ (fun W => B'.M s X W + √(B'.M1 s X W) * Ft s X W)
-        (fun W => B'.M s X W ^ a) V) := by
+    _ ≤ ei * (k * collision γ (fun W ↦ B'.M s X W + √(B'.M1 s X W) * Ft s X W)
+        (fun W ↦ B'.M s X W ^ a) V) := by
         gcongr
 
 variable (hγ hc ht B Wt P) in
@@ -458,23 +458,23 @@ theorem gaussian_lower_bound (hadm : Admissible γ B.r) :
             B'.M s X V ^ a ≤ B'.M s X V + √(B'.M1 s X V) * Ft s X V := by
   obtain ⟨a₀, ζb, ha₀, hζb, hbar⟩ := gaussBarrier_subsolution hγ hc ht B Wt P hadm
   obtain ⟨ζc, hζc, hcmp⟩ := landau_comparison hγ hc ht B Wt P H hadm
-  refine ⟨a₀, min ζb ζc, ha₀, lt_min hζb hζc, fun a ha => ?_⟩
+  refine ⟨a₀, min ζb ζc, ha₀, lt_min hζb hζc, fun a ha ↦ ?_⟩
   obtain ⟨b, hb, hbar'⟩ := hbar a ha
-  refine ⟨b, hb, fun l hl c hc0 ε₀ hε₀ hε₁ B' hB W1 T Ft hsol hsmall hinit => ?_⟩
+  refine ⟨b, hb, fun l hl c hc0 ε₀ hε₀ hε₁ B' hB W1 T Ft hsol hsmall hinit ↦ ?_⟩
   have hω : 0 ≤ omega (landau γ hγ hc ht).γ B'.r := by
     have hr : B'.r = B.r := by simp [Background.r, hB.1]
     rw [landau_γ, hr]; exact hadm.omega_pos.le
   obtain ⟨hsm, hbd⟩ := gaussBarrier_props (landau γ hγ hc ht) B' hε₀ hc0 hb.le hl.1
     (ha₀.trans ha) hω
   have hsub := hbar' l hl c hc0 ε₀ hε₀ hε₁ B' hB T Ft hsol.1
-    (fun s hs => (hsmall s hs).trans_le (min_le_left _ _))
+    (fun s hs ↦ (hsmall s hs).trans_le (min_le_left _ _))
   have h0 : ∀ X V, gaussBarrier (landau γ hγ hc ht) B' ε₀ c b l a 0 X V ≤
       B'.M 0 X V + √(B'.M1 0 X V) * Ft 0 X V := by
     intro X V
     have he : B'.eps (landau γ hγ hc ht) ε₀ 0 = ε₀ := by simp [Background.eps]
     simp only [gaussBarrier, he, sub_self, mul_zero, Real.exp_zero, mul_one]
     exact hinit X V
-  exact hcmp ε₀ hε₀ hε₁ B' hB W1 T Ft hsol (fun s hs => (hsmall s hs).trans_le (min_le_right _ _))
+  exact hcmp ε₀ hε₀ hε₁ B' hB W1 T Ft hsol (fun s hs ↦ (hsmall s hs).trans_le (min_le_right _ _))
     _ hsm ⟨c, hbd⟩ hsub h0
 
 end Augmented

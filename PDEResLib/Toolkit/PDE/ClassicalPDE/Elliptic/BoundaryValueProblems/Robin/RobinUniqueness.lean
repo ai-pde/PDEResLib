@@ -89,13 +89,13 @@ theorem robin_energy_identity (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 : HasCk
   have hG := hC1.setIntegral_mul_laplacian_add_inner_gradient_eq hb hO hΩO (hw.of_le one_le_two) hw
   have hL : ∫ x in Ω, (w x * Δ w x + ⟪gradient w x, gradient w x⟫) =
       ∫ x in Ω, ‖gradient w x‖ ^ 2 := by
-    refine setIntegral_congr_fun hΩ.measurableSet fun x hx => ?_
+    refine setIntegral_congr_fun hΩ.measurableSet fun x hx ↦ ?_
     rw [hlap x hx, real_inner_self_eq_norm_sq]
     ring
   have hR : ∫ x, w x * ⟪gradient w x, outwardNormal Ω x⟫ ∂boundaryMeasure Ω =
       -(β * ∫ x, w x ^ 2 ∂boundaryMeasure Ω) := by
     rw [← integral_const_mul, ← integral_neg]
-    refine integral_congr_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx => ?_)
+    refine integral_congr_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx ↦ ?_)
     simp only
     rw [hRobin x hx]
     ring
@@ -121,21 +121,21 @@ theorem robin_eq_zero [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 
   -- Step 1: the energy identity, and nonnegativity of both terms.
   have hE := robin_energy_identity hΩ hb hC1 hO hΩO hw hlap hRobin
   have h1 : 0 ≤ ∫ x in Ω, ‖gradient w x‖ ^ 2 :=
-    setIntegral_nonneg hΩ.measurableSet fun x _ => sq_nonneg _
-  have h2 : 0 ≤ ∫ x, w x ^ 2 ∂boundaryMeasure Ω := integral_nonneg fun x => sq_nonneg _
+    setIntegral_nonneg hΩ.measurableSet fun x _ ↦ sq_nonneg _
+  have h2 : 0 ≤ ∫ x, w x ^ 2 ∂boundaryMeasure Ω := integral_nonneg fun x ↦ sq_nonneg _
   have hβ2 : 0 ≤ β * ∫ x, w x ^ 2 ∂boundaryMeasure Ω := mul_nonneg hβ.le h2
   have hE1 : ∫ x in Ω, ‖gradient w x‖ ^ 2 = 0 := by linarith
   -- Step 2: the gradient vanishes on Ω.
   have hgradC : ContinuousOn (gradient w) O := continuousOn_gradient hO hw
-  have hnormsqC : ContinuousOn (fun y => ‖gradient w y‖ ^ 2) O := hgradC.norm.pow 2
+  have hnormsqC : ContinuousOn (fun y ↦ ‖gradient w y‖ ^ 2) O := hgradC.norm.pow 2
   have hgrad0 : ∀ x ∈ Ω, gradient w x = 0 := by
     intro x hx
     have h := eq_zero_of_nonneg_of_setIntegral_eq_zero hΩ (hnormsqC.mono hΩsub)
-      (fun y _ => sq_nonneg _) (integrableOn_of_continuousOn_closure hb hΩO hnormsqC) hE1 x hx
+      (fun y _ ↦ sq_nonneg _) (integrableOn_of_continuousOn_closure hb hΩO hnormsqC) hE1 x hx
     exact norm_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h)
   -- Step 3: w is a constant K on the connected Ω…
-  have hdf0 : Set.EqOn (fderiv ℝ w) 0 Ω := fun x hx =>
-    ContinuousLinearMap.ext fun v => by
+  have hdf0 : Set.EqOn (fderiv ℝ w) 0 Ω := fun x hx ↦
+    ContinuousLinearMap.ext fun v ↦ by
       have h := hgrad0 x hx
       rw [gradient, LinearIsometryEquiv.map_eq_zero_iff] at h
       simp [h]
@@ -152,7 +152,7 @@ theorem robin_eq_zero [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 
   -- Step 4: the frontier is nonempty (else Ω is clopen in the connected space `E`, hence all of
   -- `E`, contradicting boundedness).
   obtain ⟨x₀, hx₀⟩ : (frontier Ω).Nonempty :=
-    nonempty_frontier_iff.2 ⟨hne, fun h => NormedSpace.unbounded_univ ℝ E (h ▸ hb)⟩
+    nonempty_frontier_iff.2 ⟨hne, fun h ↦ NormedSpace.unbounded_univ ℝ E (h ▸ hb)⟩
   -- Step 5: ∇w = 0 at the frontier point, by continuity of ∇w on O.
   have hx₀cl : x₀ ∈ closure Ω := frontier_subset_closure hx₀
   have hgrad0x₀ : gradient w x₀ = 0 := by
@@ -185,15 +185,15 @@ theorem IsPoissonRobinSolution.unique [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsB
     ∀ x ∈ closure Ω, u₁ x = u₂ x := by
   have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
   have hd : ∀ {u : E → ℝ}, ContDiffOn ℝ 2 u O → ∀ x ∈ O, DifferentiableAt ℝ u x :=
-    fun hu x hx => (hu.contDiffAt (hO.mem_nhds hx)).differentiableAt (by norm_num)
-  set w : E → ℝ := fun x => u₁ x - u₂ x with hw_def
+    fun hu x hx ↦ (hu.contDiffAt (hO.mem_nhds hx)).differentiableAt (by norm_num)
+  set w : E → ℝ := fun x ↦ u₁ x - u₂ x with hw_def
   have hwC2 : ContDiffOn ℝ 2 w O := h₁.smooth.sub h₂.smooth
-  have hharm : ∀ x ∈ Ω, Δ w x = 0 := fun x hx => by
+  have hharm : ∀ x ∈ Ω, Δ w x = 0 := fun x hx ↦ by
     show Δ (u₁ - u₂) x = 0
     rw [ContDiffAt.laplacian_sub (h₁.smooth.contDiffAt (hO.mem_nhds (hΩsub hx)))
       (h₂.smooth.contDiffAt (hO.mem_nhds (hΩsub hx))), h₁.pde x hx, h₂.pde x hx, sub_self]
   have hbc_w : ∀ x ∈ frontier Ω, ⟪gradient w x, outwardNormal Ω x⟫ = -(a * w x) :=
-    fun x hx => by
+    fun x hx ↦ by
       have hxO : x ∈ O := hΩO (frontier_subset_closure hx)
       rw [hw_def, PDEResLib.Laplace.gradient_sub (hd h₁.smooth x hxO) (hd h₂.smooth x hxO),
         inner_sub_left]
@@ -222,14 +222,14 @@ theorem robin_eigen_identity (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 : HasCkB
     lam * ∫ x in Ω, u x * v x =
       (∫ x in Ω, ⟪gradient u x, gradient v x⟫) + β * ∫ x, u x * v x ∂boundaryMeasure Ω := by
   have hG := hC1.setIntegral_mul_laplacian_add_inner_gradient_eq hb hO hΩO (hv.of_le one_le_two) hu
-  have huv_int : IntegrableOn (fun x => u x * v x) Ω :=
+  have huv_int : IntegrableOn (fun x ↦ u x * v x) Ω :=
     integrableOn_of_continuousOn_closure hb hΩO (hu.continuousOn.mul hv.continuousOn)
-  have hgrad_int : IntegrableOn (fun x => ⟪gradient u x, gradient v x⟫) Ω :=
+  have hgrad_int : IntegrableOn (fun x ↦ ⟪gradient u x, gradient v x⟫) Ω :=
     integrableOn_of_continuousOn_closure hb hΩO
       ((continuousOn_gradient hO hu).inner (continuousOn_gradient hO hv))
   have hL : ∫ x in Ω, (v x * Δ u x + ⟪gradient v x, gradient u x⟫) =
       ∫ x in Ω, (-lam * (u x * v x) + ⟪gradient u x, gradient v x⟫) := by
-    refine setIntegral_congr_fun hΩ.measurableSet fun x hx => ?_
+    refine setIntegral_congr_fun hΩ.measurableSet fun x hx ↦ ?_
     have h := heig x hx
     rw [real_inner_comm]
     have : Δ u x = -(lam * u x) := by linarith
@@ -241,7 +241,7 @@ theorem robin_eigen_identity (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 : HasCkB
   have hR : ∫ x, v x * ⟪gradient u x, outwardNormal Ω x⟫ ∂boundaryMeasure Ω =
       -(β * ∫ x, u x * v x ∂boundaryMeasure Ω) := by
     rw [← integral_const_mul, ← integral_neg]
-    refine integral_congr_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx => ?_)
+    refine integral_congr_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx ↦ ?_)
     simp only
     rw [hRobin x hx]
     ring
@@ -263,19 +263,19 @@ theorem robin_eigenvalue_pos [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω
   have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
   have hE := robin_eigen_identity hΩ hb hC1 hO hΩO hu hu heig hRobin
   have h1 : 0 ≤ ∫ x in Ω, ⟪gradient u x, gradient u x⟫ :=
-    setIntegral_nonneg hΩ.measurableSet fun x _ => real_inner_self_nonneg
-  have h2 : 0 ≤ ∫ x, u x * u x ∂boundaryMeasure Ω := integral_nonneg fun x => mul_self_nonneg _
+    setIntegral_nonneg hΩ.measurableSet fun x _ ↦ real_inner_self_nonneg
+  have h2 : 0 ≤ ∫ x, u x * u x ∂boundaryMeasure Ω := integral_nonneg fun x ↦ mul_self_nonneg _
   -- `∫_Ω u² > 0`
-  have hu2_int : IntegrableOn (fun x => u x * u x) Ω :=
+  have hu2_int : IntegrableOn (fun x ↦ u x * u x) Ω :=
     integrableOn_of_continuousOn_closure hb hΩO (hu.continuousOn.mul hu.continuousOn)
   have hu2_nn : 0 ≤ ∫ x in Ω, u x * u x :=
-    setIntegral_nonneg hΩ.measurableSet fun x _ => mul_self_nonneg _
+    setIntegral_nonneg hΩ.measurableSet fun x _ ↦ mul_self_nonneg _
   have hu2_pos : 0 < ∫ x in Ω, u x * u x := by
     rcases hu2_nn.lt_or_eq with h | h
     · exact h
     · exfalso
       have := eq_zero_of_nonneg_of_setIntegral_eq_zero hΩ
-        ((hu.continuousOn.mul hu.continuousOn).mono hΩsub) (fun x _ => mul_self_nonneg _)
+        ((hu.continuousOn.mul hu.continuousOn).mono hΩsub) (fun x _ ↦ mul_self_nonneg _)
         hu2_int h.symm x₀ hx₀
       exact hux₀ (mul_self_eq_zero.mp this)
   -- `λ ≥ 0`
@@ -287,7 +287,7 @@ theorem robin_eigenvalue_pos [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω
   rcases hlam_nn.lt_or_eq with h | h
   · exact h
   · exfalso
-    have hlap : ∀ x ∈ Ω, Δ u x = 0 := fun x hx => by
+    have hlap : ∀ x ∈ Ω, Δ u x = 0 := fun x hx ↦ by
       have := heig x hx
       rw [← h] at this
       linarith
@@ -307,11 +307,11 @@ theorem robin_eigenfunctions_orthogonal (hΩ : IsOpen Ω) (hb : IsBounded Ω)
   have h1 := robin_eigen_identity hΩ hb hC1 hO hΩO hu hv heig_u hRobin_u
   have h2 := robin_eigen_identity hΩ hb hC1 hO hΩO hv hu heig_v hRobin_v
   have hvu : ∫ x in Ω, v x * u x = ∫ x in Ω, u x * v x :=
-    setIntegral_congr_fun hΩ.measurableSet fun x _ => mul_comm _ _
+    setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ mul_comm _ _
   have hvu' : ∫ x, v x * u x ∂boundaryMeasure Ω = ∫ x, u x * v x ∂boundaryMeasure Ω :=
-    integral_congr_ae (Eventually.of_forall fun x => mul_comm _ _)
+    integral_congr_ae (Eventually.of_forall fun x ↦ mul_comm _ _)
   have hgrad : ∫ x in Ω, ⟪gradient v x, gradient u x⟫ = ∫ x in Ω, ⟪gradient u x, gradient v x⟫ :=
-    setIntegral_congr_fun hΩ.measurableSet fun x _ => real_inner_comm _ _
+    setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ real_inner_comm _ _
   rw [hvu, hvu', hgrad] at h2
   have : (lam - mu) * ∫ x in Ω, u x * v x = 0 := by linarith
   exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hne)

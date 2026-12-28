@@ -83,14 +83,14 @@ theorem abs_robinForm_le (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (κ : ℝ
 noncomputable def robinBilin (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (κ : ℝ) :
     WkpSpace volume Ω 2 1 ℝ →L[ℝ] WkpSpace volume Ω 2 1 ℝ →L[ℝ] ℝ :=
   LinearMap.mkContinuous₂
-    { toFun := fun u =>
-        { toFun := fun v => robinForm T κ u v
+    { toFun := fun u ↦
+        { toFun := fun v ↦ robinForm T κ u v
           map_add' := robinForm_add_right T κ u
-          map_smul' := fun c v => by simp [robinForm_smul_right] }
-      map_add' := fun u u' => LinearMap.ext fun v => robinForm_add_left T κ u u' v
-      map_smul' := fun c u => LinearMap.ext fun v => by simp [robinForm_smul_left] }
+          map_smul' := fun c v ↦ by simp [robinForm_smul_right] }
+      map_add' := fun u u' ↦ LinearMap.ext fun v ↦ robinForm_add_left T κ u u' v
+      map_smul' := fun c u ↦ LinearMap.ext fun v ↦ by simp [robinForm_smul_left] }
     ((Module.finrank ℝ E : ℝ) + |κ| * ‖T‖ ^ 2)
-    (fun u v => by
+    (fun u v ↦ by
       show ‖robinForm T κ u v‖ ≤ _
       rw [Real.norm_eq_abs]
       exact abs_robinForm_le T κ u v)
@@ -108,7 +108,7 @@ def BoundaryPoincare (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (C : ℝ) : P
 theorem robinBilin_isCoercive (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) {κ C : ℝ} (hκ : 0 < κ)
     (hC : 0 < C)
     (hP : BoundaryPoincare T C) : IsCoercive (robinBilin T κ) := by
-  refine ⟨min 1 κ / C, div_pos (lt_min one_pos hκ) hC, fun v => ?_⟩
+  refine ⟨min 1 κ / C, div_pos (lt_min one_pos hκ) hC, fun v ↦ ?_⟩
   refine le_of_le_of_eq ?_ (robinBilin_apply T κ v v).symm
   rw [robinForm, dirichletForm_self, real_inner_self_eq_norm_sq]
   have hDE := dirichletEnergy_nonneg v

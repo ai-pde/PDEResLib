@@ -39,7 +39,7 @@ theorem lam_interp_cubic (hQ : TransportAdmissible Q B.r) : ∃ C : ℝ, ∀ B',
   obtain ⟨c, K, hc, hK, hb⟩ := SpAux.Cs_bounds B
   obtain ⟨C1, h1⟩ := SpAux.bracket_inv_le_Cs_rpow B (3 * (Q.γ + 3) / Q.gain - 1) hQ.spatial_cubic
   have hg : Q.gain ≠ 0 := by linarith [hQ.three_lt_gain]
-  refine ⟨max c⁻¹ C1, fun B' hB' s hs X V => ⟨?_, ?_⟩⟩
+  refine ⟨max c⁻¹ C1, fun B' hB' s hs X V ↦ ⟨?_, ?_⟩⟩
   · have hcs := (hb B' hB' s X).1
     have hJ := bracket_pos X
     have hj3 : 0 ≤ bracket (B'.Vring s X V) ^ 3 := pow_nonneg (bracket_pos _).le 3
@@ -85,7 +85,7 @@ theorem lam_interp_linear (hQ : TransportAdmissible Q B.r) : ∃ C : ℝ, ∀ B'
     have := hQ.spatial_linear; rw [mul_div_assoc] at this; exact this)
   obtain ⟨C2, h2⟩ := SpAux.bracket_inv_le_Cs_rpow B ((Q.γ + 1) / 2) (by
     have := hQ.spatial_linear; nlinarith)
-  refine ⟨max C1 0 + (KU + 2) * max C2 0, fun B' hB' s hs X V => ?_⟩
+  refine ⟨max C1 0 + (KU + 2) * max C2 0, fun B' hB' s hs X V ↦ ?_⟩
   set Cs := B'.Cs s X with hCsdef
   set j := bracket (B'.Vring s X V) with hjdef
   have hCs : 0 < Cs := B'.Cs_pos s X
@@ -134,13 +134,13 @@ theorem lam_interp_linear (hQ : TransportAdmissible Q B.r) : ∃ C : ℝ, ∀ B'
 
 /-- `|D_{α,β} M₁^{±1/2}| ≲ ⟨V̊⟩^{|β|+2|α|} M₁^{±1/2}` (C.21). -/
 theorem deriv_sqrtM1_le (α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ X V,
-    |B'.Dab Wt s α β (fun Y W => √(B'.M1 s Y W)) X V| ≤
+    |B'.Dab Wt s α β (fun Y W ↦ √(B'.M1 s Y W)) X V| ≤
         C * bracket (B'.Vring s X V) ^ (β.abs + 2 * α.abs) * √(B'.M1 s X V) ∧
-      |B'.Dab Wt s α β (fun Y W => (√(B'.M1 s Y W))⁻¹) X V| ≤
+      |B'.Dab Wt s α β (fun Y W ↦ (√(B'.M1 s Y W))⁻¹) X V| ≤
         C * bracket (B'.Vring s X V) ^ (β.abs + 2 * α.abs) * (√(B'.M1 s X V))⁻¹ := by
   obtain ⟨C₁, -, h₁⟩ := SymCalc.GaussSym.Dab_le (SymCalc.gsym_sqrtM1 B Wt) α β
   obtain ⟨C₂, -, h₂⟩ := SymCalc.GaussSym.Dab_le (SymCalc.gsym_sqrtM1_inv B Wt) α β
-  refine ⟨max C₁ C₂, fun B' hB' s hs X V => ⟨(h₁ B' hB' s hs X V).trans ?_,
+  refine ⟨max C₁ C₂, fun B' hB' s hs X V ↦ ⟨(h₁ B' hB' s hs X V).trans ?_,
     (h₂ B' hB' s hs X V).trans ?_⟩⟩ <;>
   · have := Real.sqrt_pos.2 (B'.M1_pos s X V)
     have := bracket_pos (B'.Vring s X V)
@@ -151,17 +151,17 @@ open Classical in
 /-- **Corollary C.3**: `D_{α₁,β₁} D_{α,β} f − D_{α₁+α,β₁+β} f` is a combination, with class `F`
 (bounded) coefficients, of `D_{α',β'} f`, `α' ≺ α₁ + α`, `β' ⪯ β₁ + β`. -/
 theorem Dab_comp (α₁ β₁ α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B' → ∀ s, 0 ≤ s →
-    ∀ f : PhaseFn, ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => f p.1 p.2) → ∀ X V,
+    ∀ f : PhaseFn, ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ f p.1 p.2) → ∀ X V,
       |B'.Dab Wt s α₁ β₁ (B'.Dab Wt s α β f) X V - B'.Dab Wt s (α₁ + α) (β₁ + β) f X V| ≤
         C * ∑ p ∈ miPairs ((α₁ + α).abs + (β₁ + β).abs),
           if (p.1 ≤ α₁ + α ∧ p.1 ≠ α₁ + α ∧ p.2 ≤ β₁ + β) then |B'.Dab Wt s p.1 p.2 f X V|
           else 0 := by
   have hφpos : ∀ X, 0 < Wt.φ X := by
     obtain ⟨c, C, hc, h⟩ := Wt.comparable
-    exact fun X => lt_of_lt_of_le (mul_pos hc (bracket_pos X)) (h X).1
-  have hW := ((SpAux.symb_phi (SpAux.Adm B) Wt).pow (fun _ X => (hφpos X).le) α.abs).mul
-    ((SpAux.symb_Cs B).pow (fun j X => (j.1.Cs_pos j.2 X).le) β.abs)
-    (fun _ X => pow_nonneg (hφpos X).le _) (fun j X => pow_nonneg (j.1.Cs_pos j.2 X).le _)
+    exact fun X ↦ lt_of_lt_of_le (mul_pos hc (bracket_pos X)) (h X).1
+  have hW := ((SpAux.symb_phi (SpAux.Adm B) Wt).pow (fun _ X ↦ (hφpos X).le) α.abs).mul
+    ((SpAux.symb_Cs B).pow (fun j X ↦ (j.1.Cs_pos j.2 X).le) β.abs)
+    (fun _ X ↦ pow_nonneg (hφpos X).le _) (fun j X ↦ pow_nonneg (j.1.Cs_pos j.2 X).le _)
   choose A hA using hW.2
   obtain ⟨cφ, Cφ, C1, hcφ, hC1, hφ⟩ := SpAux.phi_bounds Wt
   have hCφ : 0 < Cφ := by
@@ -170,12 +170,12 @@ theorem Dab_comp (α₁ β₁ α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B' �
     by_contra hn; push Not at hn; nlinarith
   set N := (PhaseCalc.partsNE (PhaseCalc.lX α₁)).length with hN
   set C' := ∑ k ∈ Finset.range (α₁.abs + 1), |A k| * Cφ ^ k with hC'
-  refine ⟨N * C', fun B' hB' s hs f hf X V => ?_⟩
+  refine ⟨N * C', fun B' hB' s hs f hf X V ↦ ?_⟩
   have hSm : PhaseCalc.Sm f := hf
   set n := (α₁ + α).abs + (β₁ + β).abs with hn
   set S := ∑ p ∈ miPairs n, if (p.1 ≤ α₁ + α ∧ p.1 ≠ α₁ + α ∧ p.2 ≤ β₁ + β) then
     |B'.Dab Wt s p.1 p.2 f X V| else 0 with hS
-  obtain ⟨w, hwdef⟩ : ∃ w : Vel 3 → ℝ, w = fun Y => Wt.φ Y ^ α.abs * B'.Cs s Y ^ β.abs :=
+  obtain ⟨w, hwdef⟩ : ∃ w : Vel 3 → ℝ, w = fun Y ↦ Wt.φ Y ^ α.abs * B'.Cs s Y ^ β.abs :=
     ⟨_, rfl⟩
   have hwc : ContDiff ℝ ∞ w := by
     rw [hwdef]; exact (Wt.contDiff.pow _).mul ((SpAux.contDiff_Cs B' s).pow _)
@@ -185,14 +185,14 @@ theorem Dab_comp (α₁ β₁ α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B' �
   set G := pdXV α (β + β₁) f with hG
   -- the Leibniz expansion
   have hexp : pdXV α₁ β₁ (PhaseCalc.mulX w g) = PhaseCalc.mulX w (pdXV (α + α₁) (β + β₁) f) +
-      ((PhaseCalc.partsNE (PhaseCalc.lX α₁)).map fun p =>
+      ((PhaseCalc.partsNE (PhaseCalc.lX α₁)).map fun p ↦
         PhaseCalc.mulX (PhaseCalc.dXL p.1 w) (pdXV (α + PhaseCalc.cnt p.2) (β + β₁) f)).sum := by
     have hGS : PhaseCalc.Sm G := by rw [hG, PhaseCalc.pdXV_eq hSm]; exact hSm.ddLs _
     rw [PhaseCalc.pdXV_eq (hgS.mulX hwc), PhaseCalc.lst_eq, PhaseCalc.ddL_append,
       PhaseCalc.ddL_eV_mulX hwc hgS, hg, PhaseCalc.ddL_eV_pdXV hSm, PhaseCalc.cnt_lX, ← hG,
       PhaseCalc.ddL_mulX hwc hGS, hG, PhaseCalc.ddL_eX_pdXV hSm, PhaseCalc.cnt_lX]
     congr 2
-    refine List.map_congr_left fun p _ => ?_
+    refine List.map_congr_left fun p _ ↦ ?_
     rw [PhaseCalc.ddL_eX_pdXV hSm]
   have hlen : ∀ p ∈ PhaseCalc.partsNE (PhaseCalc.lX α₁), 1 ≤ p.1.length ∧
       p.1.length ≤ α₁.abs ∧ PhaseCalc.cnt p.1 + PhaseCalc.cnt p.2 = α₁ := by
@@ -205,9 +205,9 @@ theorem Dab_comp (α₁ β₁ α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B' �
   have hφX := hφpos X
   have hJ := bracket_pos X
   have hC'0 : ∀ k ∈ Finset.range (α₁.abs + 1), 0 ≤ |A k| * Cφ ^ k :=
-    fun k _ => mul_nonneg (abs_nonneg _) (pow_nonneg hCφ.le _)
-  have hS0 : 0 ≤ S := Finset.sum_nonneg fun _ _ => by positivity
-  have hrem : ∀ q ∈ (PhaseCalc.partsNE (PhaseCalc.lX α₁)).map (fun p =>
+    fun k _ ↦ mul_nonneg (abs_nonneg _) (pow_nonneg hCφ.le _)
+  have hS0 : 0 ≤ S := Finset.sum_nonneg fun _ _ ↦ by positivity
+  have hrem : ∀ q ∈ (PhaseCalc.partsNE (PhaseCalc.lX α₁)).map (fun p ↦
       PhaseCalc.mulX (PhaseCalc.dXL p.1 w) (pdXV (α + PhaseCalc.cnt p.2) (β + β₁) f)),
       |Wt.φ X ^ α₁.abs * B'.Cs s X ^ β₁.abs * q X V| ≤ C' * S := by
     intro q hq
@@ -252,7 +252,7 @@ theorem Dab_comp (α₁ β₁ α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B' �
       simp only [PhaseCalc.miabs_add] at habs' ⊢
       omega
     have hcond : α' ≤ α₁ + α ∧ α' ≠ α₁ + α ∧ β + β₁ ≤ β₁ + β := by
-      refine ⟨fun j => ?_, fun heq => ?_, le_of_eq (add_comm _ _)⟩
+      refine ⟨fun j ↦ ?_, fun heq ↦ ?_, le_of_eq (add_comm _ _)⟩
       · have := congrFun hc j
         simp only [hα', Pi.add_apply] at this ⊢
         omega
@@ -267,11 +267,11 @@ theorem Dab_comp (α₁ β₁ α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B' �
         rw [hk, this] at hk1
         simp at hk1
     have hD : |B'.Dab Wt s α' (β + β₁) f X V| ≤ S := by
-      let terms : MI × MI → ℝ := fun q =>
+      let terms : MI × MI → ℝ := fun q ↦
         if q.1 ≤ α₁ + α ∧ q.1 ≠ α₁ + α ∧ q.2 ≤ β₁ + β then
           |B'.Dab Wt s q.1 q.2 f X V| else 0
       have hs : terms (α', β + β₁) ≤ S :=
-        Finset.single_le_sum (f := terms) (fun j _ => by dsimp [terms]; split <;> positivity) hmem
+        Finset.single_le_sum (f := terms) (fun j _ ↦ by dsimp [terms]; split <;> positivity) hmem
       rwa [show terms (α', β + β₁) = |B'.Dab Wt s α' (β + β₁) f X V| by
         exact ite_eq_left hcond] at hs
     have hkC : |A k| * Cφ ^ k ≤ C' :=
@@ -304,7 +304,7 @@ theorem Dab_comp (α₁ β₁ α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B' �
   -- conclusion
   have hmain : B'.Dab Wt s α₁ β₁ (B'.Dab Wt s α β f) X V - B'.Dab Wt s (α₁ + α) (β₁ + β) f X V =
       Wt.φ X ^ α₁.abs * B'.Cs s X ^ β₁.abs *
-        ((PhaseCalc.partsNE (PhaseCalc.lX α₁)).map fun p => PhaseCalc.mulX
+        ((PhaseCalc.partsNE (PhaseCalc.lX α₁)).map fun p ↦ PhaseCalc.mulX
           (PhaseCalc.dXL p.1 w) (pdXV (α + PhaseCalc.cnt p.2) (β + β₁) f)).sum X V := by
     have h1 : B'.Dab Wt s α₁ β₁ (B'.Dab Wt s α β f) X V = Wt.φ X ^ α₁.abs *
         B'.Cs s X ^ β₁.abs * pdXV α₁ β₁ (PhaseCalc.mulX w g) X V := by rw [hDab]; rfl
@@ -317,7 +317,7 @@ theorem Dab_comp (α₁ β₁ α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B' �
 /-- **Lemma C.10 (2), (C.9)**: `[V·∇_X, D_{α,β}] f = O(C̄_s⟨X⟩⁻¹⟨V̊⟩) Σ_{|α'|+|β'|=|α|+|β|}
 |D_{α',β'} f|`. -/
 theorem commutator_freeTransport (α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B' → ∀ s, 0 ≤ s →
-    ∀ f : PhaseFn, ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => f p.1 p.2) → ∀ X V,
+    ∀ f : PhaseFn, ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 ↦ f p.1 p.2) → ∀ X V,
       |freeTransport (B'.Dab Wt s α β f) X V - B'.Dab Wt s α β (freeTransport f) X V| ≤
         C * B'.Cs s X * bracket X ^ (-1 : ℝ) * bracket (B'.Vring s X V) *
           ∑ p ∈ miPairs (α.abs + β.abs), if p.1.abs + p.2.abs = α.abs + β.abs then
@@ -325,35 +325,35 @@ theorem commutator_freeTransport (α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B
   obtain ⟨cφ, Cφ, C1, hcφ, hC1, hφ⟩ := SpAux.phi_bounds Wt
   obtain ⟨Cw, hCw, hw⟩ := SpAux.fderiv_weight_le B Wt α.abs β.abs
   obtain ⟨KV, hKV, hV⟩ := SpAux.norm_V_le B
-  refine ⟨Cw * KV + 3 * (β.abs / cφ), fun B' hB' s hs f hf X V => ?_⟩
+  refine ⟨Cw * KV + 3 * (β.abs / cφ), fun B' hB' s hs f hf X V ↦ ?_⟩
   have hSm : PhaseCalc.Sm f := hf
   set n := α.abs + β.abs with hn
   set S := ∑ p ∈ miPairs n, if p.1.abs + p.2.abs = n then
     |B'.Dab Wt s p.1 p.2 f X V| else 0 with hS
-  have hS0 : 0 ≤ S := Finset.sum_nonneg fun _ _ => by positivity
-  obtain ⟨w, hwdef⟩ : ∃ w : Vel 3 → ℝ, w = fun Y => Wt.φ Y ^ α.abs * B'.Cs s Y ^ β.abs :=
+  have hS0 : 0 ≤ S := Finset.sum_nonneg fun _ _ ↦ by positivity
+  obtain ⟨w, hwdef⟩ : ∃ w : Vel 3 → ℝ, w = fun Y ↦ Wt.φ Y ^ α.abs * B'.Cs s Y ^ β.abs :=
     ⟨_, rfl⟩
   set g := pdXV α β f with hg
   have hgS : PhaseCalc.Sm g := by rw [hg, PhaseCalc.pdXV_eq hSm]; exact hSm.ddLs _
-  have hpS : ∀ i, PhaseCalc.Sm (pdX i f) := fun i => by
+  have hpS : ∀ i, PhaseCalc.Sm (pdX i f) := fun i ↦ by
     rw [PhaseCalc.pdX_eq hSm]; exact hSm.deriv _
   have hwd : DifferentiableAt ℝ w X := by
     rw [hwdef]
     exact ((Wt.contDiff.pow _).mul ((SpAux.contDiff_Cs B' s).pow _)).differentiable (by simp) X
-  have hgd : DifferentiableAt ℝ (fun Y => g Y V) X := by
-    have hin : DifferentiableAt ℝ (fun Y : Vel 3 => (Y, V)) X :=
+  have hgd : DifferentiableAt ℝ (fun Y ↦ g Y V) X := by
+    have hin : DifferentiableAt ℝ (fun Y : Vel 3 ↦ (Y, V)) X :=
       differentiableAt_id.prodMk (differentiableAt_const V)
     exact (hgS.diff (X, V)).comp X hin
-  set Q : Fin 3 → ℝ := fun i => pdXV (α + Pi.single i 1) (β - Pi.single i 1) f X V with hQ
+  set Q : Fin 3 → ℝ := fun i ↦ pdXV (α + Pi.single i 1) (β - Pi.single i 1) f X V with hQ
   have h1 : freeTransport (B'.Dab Wt s α β f) X V =
       fderiv ℝ w X V * g X V + w X * ∑ i, V i * pdXV (α + Pi.single i 1) β f X V := by
-    have e : (fun Y => B'.Dab Wt s α β f Y V) = fun Y => w Y * g Y V := by rw [hwdef]; rfl
-    have e2 : fderiv ℝ (fun Y => g Y V) X V =
+    have e : (fun Y ↦ B'.Dab Wt s α β f Y V) = fun Y ↦ w Y * g Y V := by rw [hwdef]; rfl
+    have e2 : fderiv ℝ (fun Y ↦ g Y V) X V =
         ∑ i, V i * pdXV (α + Pi.single i 1) β f X V := by
       have := PhaseCalc.freeTransport_eq_sum g X V
       unfold freeTransport at this
       rw [this]
-      refine Finset.sum_congr rfl fun i _ => ?_
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
       rw [PhaseCalc.pdX_eq hgS, hg, PhaseCalc.dd_eX_pdXV hSm]
     unfold freeTransport
     rw [e, fderiv_fun_mul hwd hgd]
@@ -415,7 +415,7 @@ theorem commutator_freeTransport (α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B
     have hD : |B'.Dab Wt s (α + Pi.single i 1) (β - Pi.single i 1) f X V| ≤ S :=
       PhaseCalc.abs_Dab_le_sum (p := (α + Pi.single i 1, β - Pi.single i 1)) hp
     have hβi : (β i : ℝ) ≤ β.abs := by
-      exact_mod_cast Finset.single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ i)
+      exact_mod_cast Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (mem_univ i)
     have ew : w X * Q i = B'.Cs s X / Wt.φ X *
         B'.Dab Wt s (α + Pi.single i 1) (β - Pi.single i 1) f X V := by
       rw [hwdef]
@@ -477,7 +477,7 @@ theorem natCast_mul_pow_pred {x : ℝ} (hx : x ≠ 0) (n : ℕ) :
 /-- `(∂_s + c̄_x X·∇) C̄_s − c̄_v C̄_s = O(C̄_s ⟨X⟩⁻¹)`, uniformly over siblings and `s ≥ 0`
 (the Euler equation for `C̄` through `E_C`, cf. the proof of BCGJVY Lemma A.1). -/
 theorem Cs_ss_le : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ X,
-    |fderiv ℝ (fun p : ℝ × Vel 3 => B'.Cs p.1 p.2) (s, X) (1, 0) +
+    |fderiv ℝ (fun p : ℝ × Vel 3 ↦ B'.Cs p.1 p.2) (s, X) (1, 0) +
       B'.cx * fderiv ℝ (B'.Cs s) X X - B'.cv * B'.Cs s X| ≤ K * B'.Cs s X * (bracket X)⁻¹ := by
   obtain ⟨Ke, hKe⟩ := B.errorC_errorU_deriv_le 0
   obtain ⟨Kv, hKv⟩ := B.P.vel_decay 1
@@ -486,7 +486,7 @@ theorem Cs_ss_le : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibling B' → ∀ s, 0 �
   obtain ⟨c, Kc, hc, hKc, hb⟩ := Cs_bounds B
   set Ld := ‖traceCLM‖ with hLd
   have hLd0 : 0 ≤ Ld := norm_nonneg (traceCLM : (Vel 3 →L[ℝ] Vel 3) →L[ℝ] ℝ)
-  refine ⟨|Ke| + Ld * |Kv| / 3 + CC * KU * Kc, by positivity, fun B' hB' s hs X => ?_⟩
+  refine ⟨|Ke| + Ld * |Kv| / 3 + CC * KU * Kc, by positivity, fun B' hB' s hs X ↦ ?_⟩
   have hr1 := B.P.one_lt_r
   have hC := B'.Cs_pos s X
   have hJ := bracket_pos X
@@ -495,7 +495,7 @@ theorem Cs_ss_le : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibling B' → ∀ s, 0 �
   have hUb : B'.Ubar = velField B.P.U := by
     funext Y; simp [Ubar, FluidEquations.CompressibleEuler.Implosion.ImplodingProfile.vel, hB'.1]
   -- the formula
-  have e1 : fderiv ℝ (fun p : ℝ × Vel 3 => B'.Cs p.1 p.2) (s, X) (1, 0) +
+  have e1 : fderiv ℝ (fun p : ℝ × Vel 3 ↦ B'.Cs p.1 p.2) (s, X) (1, 0) +
       B'.cx * fderiv ℝ (B'.Cs s) X X - B'.cv * B'.Cs s X =
       B'.Cs s X * B'.errorC s X - 1 / 3 * B'.Cs s X * div3 B'.Ubar X -
         fderiv ℝ (B'.Cs s) X (B'.Ubar X) := by
@@ -513,7 +513,7 @@ theorem Cs_ss_le : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibling B' → ∀ s, 0 �
     have hi : Set.indicator {Y : Vel 3 | B'.Rs s ≤ ‖Y‖} 1 X ≤ (1 : ℝ) := by
       by_cases hX : X ∈ {Y : Vel 3 | B'.Rs s ≤ ‖Y‖} <;> simp [hX]
     have hi0 : 0 ≤ Set.indicator {Y : Vel 3 | B'.Rs s ≤ ‖Y‖} (1 : Vel 3 → ℝ) X :=
-      Set.indicator_nonneg (fun _ _ => zero_le_one) X
+      Set.indicator_nonneg (fun _ _ ↦ zero_le_one) X
     have hjr : bracket X ^ (-B.r - ((0 : ℕ) : ℝ)) ≤ (bracket X)⁻¹ := by
       rw [← Real.rpow_neg_one]
       exact Real.rpow_le_rpow_of_exponent_le hJ1 (by simp; linarith)
@@ -584,11 +584,11 @@ end SpAux
 /-- **Lemma C.10 (2), (C.10)**: `[∂_s + T − V·∇_X, D_{α,β}] f = O(C̄_s⟨X⟩⁻¹⟨V̊⟩ + ⟨X⟩⁻¹)
 |D_{α,β} f|`, for a time-dependent `f`. -/
 theorem commutator_selfSimilar (α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B' → ∀ s, 0 < s →
-    ∀ f : ℝ → PhaseFn, ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 => f p.1 p.2.1 p.2.2) → ∀ X V,
-      |(deriv (fun τ => B'.Dab Wt τ α β (f τ) X V) s +
+    ∀ f : ℝ → PhaseFn, ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 ↦ f p.1 p.2.1 p.2.2) → ∀ X V,
+      |(deriv (fun τ ↦ B'.Dab Wt τ α β (f τ) X V) s +
           B'.transport (B'.Dab Wt s α β (f s)) X V -
           freeTransport (B'.Dab Wt s α β (f s)) X V) -
-        B'.Dab Wt s α β (fun Y W => deriv (fun τ => f τ Y W) s + B'.transport (f s) Y W -
+        B'.Dab Wt s α β (fun Y W ↦ deriv (fun τ ↦ f τ Y W) s + B'.transport (f s) Y W -
           freeTransport (f s) Y W) X V| ≤
         C * (B'.Cs s X * bracket X ^ (-1 : ℝ) * bracket (B'.Vring s X V) + bracket X ^ (-1 : ℝ)) *
           |B'.Dab Wt s α β (f s) X V| := by
@@ -602,13 +602,13 @@ theorem commutator_selfSimilar (α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B' 
   have hCt0 : 0 ≤ Ct := by
     have : 0 < 1 / B.r := by positivity
     positivity
-  refine ⟨Ct, fun B' hB' s hs f hf X V => ?_⟩
+  refine ⟨Ct, fun B' hB' s hs f hf X V ↦ ?_⟩
   have hr : B'.r = B.r := by show B'.P.r = B.P.r; rw [hB'.1]
   have hfT : PhaseCalc.SmT f := hf
-  set G : ℝ → PhaseFn := fun τ => pdXV α β (f τ) with hG
+  set G : ℝ → PhaseFn := fun τ ↦ pdXV α β (f τ) with hG
   have hGT : PhaseCalc.SmT G := PhaseCalc.SmT.pdXVs hfT α β
   have hGs : PhaseCalc.Sm (G s) := hGT.slice s
-  set w : Vel 3 → ℝ := fun Y => Wt.φ Y ^ a * B'.Cs s Y ^ b with hw
+  set w : Vel 3 → ℝ := fun Y ↦ Wt.φ Y ^ a * B'.Cs s Y ^ b with hw
   have hwc : ContDiff ℝ ∞ w := (Wt.contDiff.pow _).mul ((SpAux.contDiff_Cs B' s).pow _)
   have hDab : B'.Dab Wt s α β (f s) = PhaseCalc.mulX w (G s) := rfl
   set P := Wt.φ X with hPdef
@@ -618,18 +618,18 @@ theorem commutator_selfSimilar (α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B' 
   have hP : 0 < P := lt_of_lt_of_le (mul_pos hcφ hJ) (hφ X).1
   have hc : 0 < c := B'.Cs_pos s X
   -- the time derivative
-  set Cτ := fderiv ℝ (fun p : ℝ × Vel 3 => B'.Cs p.1 p.2) (s, X) (1, 0) with hCτdef
-  have hCτ : HasDerivAt (fun τ => B'.Cs τ X) Cτ s := B'.hasDerivAt_Cs_time s X
-  have hGτ : HasDerivAt (fun τ => G τ X V) (PhaseCalc.dt G s X V) s := by
+  set Cτ := fderiv ℝ (fun p : ℝ × Vel 3 ↦ B'.Cs p.1 p.2) (s, X) (1, 0) with hCτdef
+  have hCτ : HasDerivAt (fun τ ↦ B'.Cs τ X) Cτ s := B'.hasDerivAt_Cs_time s X
+  have hGτ : HasDerivAt (fun τ ↦ G τ X V) (PhaseCalc.dt G s X V) s := by
     rw [PhaseCalc.dt_eq_T hGT]; exact PhaseCalc.hasDerivAt_T hGT s X V
-  have hDτ : HasDerivAt (fun τ => B'.Dab Wt τ α β (f τ) X V)
+  have hDτ : HasDerivAt (fun τ ↦ B'.Dab Wt τ α β (f τ) X V)
       (P ^ a * ((b : ℝ) * c ^ (b - 1) * Cτ) * g + P ^ a * c ^ b * PhaseCalc.dt G s X V) s :=
     ((hCτ.pow b).const_mul (P ^ a)).mul hGτ
   have hSD : PhaseCalc.Sm (B'.Dab Wt s α β (f s)) := by rw [hDab]; exact hGs.mulX hwc
   rw [hDτ.deriv, add_sub_assoc, SpAux.transport_sub_free B' hSD, hDab,
     PhaseCalc.sc_mulX hwc hGs]
   -- the right side
-  have hR : (fun Y W => deriv (fun τ => f τ Y W) s + B'.transport (f s) Y W -
+  have hR : (fun Y W ↦ deriv (fun τ ↦ f τ Y W) s + B'.transport (f s) Y W -
       freeTransport (f s) Y W) = PhaseCalc.dt f s + PhaseCalc.sc B'.cx B'.cv (f s) := by
     funext Y W
     rw [add_sub_assoc, SpAux.transport_sub_free B' (hfT.slice s)]; rfl

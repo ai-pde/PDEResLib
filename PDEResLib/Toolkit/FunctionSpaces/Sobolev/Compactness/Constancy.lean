@@ -49,7 +49,7 @@ theorem exists_ae_eq_const_of_hasWeakFDeriv_zero_of_convex (hΩc : Convex ℝ (�
     {f : E → F} (hfi : IntegrableOn f Ω μ) (hf : HasWeakFDeriv μ Ω f 0) :
     ∃ C : F, ∀ᵐ x ∂μ.restrict Ω, f x = C := by
   rcases (Ω : Set E).eq_empty_or_nonempty with hΩe | ⟨x₀, hx₀⟩
-  · refine ⟨0, ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx => ?_⟩
+  · refine ⟨0, ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx ↦ ?_⟩
     rw [hΩe] at hx
     exact hx.elim
   obtain ⟨r₀, hr₀, hball⟩ := Metric.isOpen_iff.1 Ω.isOpen x₀ hx₀
@@ -63,16 +63,16 @@ theorem exists_ae_eq_const_of_hasWeakFDeriv_zero_of_convex (hΩc : Convex ℝ (�
     rw [measureReal_def]
     exact ENNReal.toReal_ne_zero.2 ⟨hK₀pos, hK₀fin⟩
   set C : F := ⨍ x in K₀, f x ∂μ
-  refine ⟨C, ae_restrict_of_forall_isCompact Ω.isOpen fun K hK hKΩ => ?_⟩
+  refine ⟨C, ae_restrict_of_forall_isCompact Ω.isOpen fun K hK hKΩ ↦ ?_⟩
   set K' := K ∪ K₀
   have hK' : IsCompact K' := hK.union hK₀c
   have hK'Ω : K' ⊆ Ω := union_subset hKΩ hK₀Ω
-  set φ : ℕ → ContDiffBump (0 : E) := fun n => bumpOfRadius E (1 / ((n : ℝ) + 1))
-  have hφ : Tendsto (fun n => (φ n).rOut) atTop (𝓝 0) :=
+  set φ : ℕ → ContDiffBump (0 : E) := fun n ↦ bumpOfRadius E (1 / ((n : ℝ) + 1))
+  have hφ : Tendsto (fun n ↦ (φ n).rOut) atTop (𝓝 0) :=
     (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
       ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ => Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
-  set ψ : ℕ → E → F := fun j => (φ j).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f
+        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+  set ψ : ℕ → E → F := fun j ↦ (φ j).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f
   have hloc : LocallyIntegrableOn f Ω μ := (hf.2 0).1
   have hconv := tendsto_eLpNorm_restrict_normed_convolution_sub (μ := μ) hK' hK'Ω hφ le_rfl
     ENNReal.one_ne_top (memLp_one_iff_integrable.2 hfi)
@@ -80,20 +80,20 @@ theorem exists_ae_eq_const_of_hasWeakFDeriv_zero_of_convex (hΩc : Convex ℝ (�
   have hev : ∀ᶠ j in atTop, K' ⊆ shrinkOpens Ω (φ j).rOut ∧
       ∀ x ∈ K', ψ j x = ψ j x₀ := by
     filter_upwards [hφ.eventually (hK'.eventually_subset_shrinkOpens hK'Ω)] with j hj
-    refine ⟨hj, fun x hx => ?_⟩
+    refine ⟨hj, fun x hx ↦ ?_⟩
     set Ωj := shrinkOpens Ω (φ j).rOut
     have hdiff : DifferentiableOn ℝ (ψ j) Ωj :=
       (contDiffOn_normed_convolution (φ j) hloc).differentiableOn (by simp)
-    have hzero : ∀ y ∈ (Ωj : Set E), fderivWithin ℝ (ψ j) Ωj y = 0 := fun y hy => by
+    have hzero : ∀ y ∈ (Ωj : Set E), fderivWithin ℝ (ψ j) Ωj y = 0 := fun y hy ↦ by
       rw [fderivWithin_of_isOpen Ωj.isOpen hy, hf.fderiv_normed_convolution (φ j) hy]
       simp [convolution_def]
     exact (convex_shrinkOpens hΩc _).is_const_of_fderivWithin_eq_zero hdiff hzero (hj hx)
       (hj (Or.inr (mem_closedBall_self (half_pos hr₀).le)))
   -- the constants `ψ j x₀` converge to `C`
-  have hL1 : Tendsto (fun j => eLpNorm (ψ j - f) 1 (μ.restrict K₀)) atTop (𝓝 0) :=
-    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hconv (fun _ => bot_le)
-      fun j => eLpNorm_mono_measure _ (Measure.restrict_mono subset_union_right le_rfl)
-  have hint : Tendsto (fun j => ∫ x in K₀, ψ j x ∂μ) atTop (𝓝 (∫ x in K₀, f x ∂μ)) := by
+  have hL1 : Tendsto (fun j ↦ eLpNorm (ψ j - f) 1 (μ.restrict K₀)) atTop (𝓝 0) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hconv (fun _ ↦ bot_le)
+      fun j ↦ eLpNorm_mono_measure _ (Measure.restrict_mono subset_union_right le_rfl)
+  have hint : Tendsto (fun j ↦ ∫ x in K₀, ψ j x ∂μ) atTop (𝓝 (∫ x in K₀, f x ∂μ)) := by
     refine tendsto_integral_of_L1 f (hfi.mono_set hK₀Ω).aestronglyMeasurable ?_ ?_
     · filter_upwards [hev] with j hj
       exact ((contDiffOn_normed_convolution (φ j) hloc).continuousOn.mono
@@ -105,17 +105,17 @@ theorem exists_ae_eq_const_of_hasWeakFDeriv_zero_of_convex (hΩc : Convex ℝ (�
           (subset_union_right.trans hj.1)).aestronglyMeasurable hK₀m).sub
           (hfi.mono_set hK₀Ω).aestronglyMeasurable
       exact eLpNorm_one_eq_lintegral_eNorm hm
-  have hc : Tendsto (fun j => ψ j x₀) atTop (𝓝 C) := by
+  have hc : Tendsto (fun j ↦ ψ j x₀) atTop (𝓝 C) := by
     rw [show C = (μ.real K₀)⁻¹ • ∫ x in K₀, f x ∂μ from setAverage_eq μ f K₀]
     refine (hint.const_smul (μ.real K₀)⁻¹).congr' ?_
     filter_upwards [hev] with j hj
-    rw [setIntegral_congr_fun hK₀m fun x hx => hj.2 x (Or.inr hx), setIntegral_const, smul_smul,
+    rw [setIntegral_congr_fun hK₀m fun x hx ↦ hj.2 x (Or.inr hx), setIntegral_const, smul_smul,
       inv_mul_cancel₀ hreal, one_smul]
   -- hence `f = C` a.e. on `K`
-  have hbound : ∀ᶠ j in atTop, eLpNorm (f - fun _ => C) 1 (μ.restrict K) ≤
+  have hbound : ∀ᶠ j in atTop, eLpNorm (f - fun _ ↦ C) 1 (μ.restrict K) ≤
       eLpNorm (ψ j - f) 1 (μ.restrict K') + ‖ψ j x₀ - C‖ₑ * μ K := by
     filter_upwards [hev] with j hj
-    have hae : (f - fun _ => C) =ᵐ[μ.restrict K] -(ψ j - f) + fun _ => ψ j x₀ - C := by
+    have hae : (f - fun _ ↦ C) =ᵐ[μ.restrict K] -(ψ j - f) + fun _ ↦ ψ j x₀ - C := by
       filter_upwards [ae_restrict_mem hK.measurableSet] with x hx
       simp [hj.2 x (Or.inl hx)]
     rw [eLpNorm_congr_ae hae]
@@ -124,12 +124,12 @@ theorem exists_ae_eq_const_of_hasWeakFDeriv_zero_of_convex (hΩc : Convex ℝ (�
       exact eLpNorm_mono_measure _ (Measure.restrict_mono subset_union_left le_rfl)
     · rw [eLpNorm_const' _ one_ne_zero ENNReal.one_ne_top, Measure.restrict_apply_univ]
       simp
-  have hlim : Tendsto (fun j => eLpNorm (ψ j - f) 1 (μ.restrict K') + ‖ψ j x₀ - C‖ₑ * μ K)
+  have hlim : Tendsto (fun j ↦ eLpNorm (ψ j - f) 1 (μ.restrict K') + ‖ψ j x₀ - C‖ₑ * μ K)
       atTop (𝓝 (0 + ‖C - C‖ₑ * μ K)) :=
     hconv.add (ENNReal.Tendsto.mul_const ((continuous_enorm.tendsto _).comp
       (hc.sub tendsto_const_nhds)) (Or.inr hK.measure_lt_top.ne))
   rw [sub_self, enorm_zero, zero_mul, add_zero] at hlim
-  have h0 : eLpNorm (f - fun _ => C) 1 (μ.restrict K) = 0 :=
+  have h0 : eLpNorm (f - fun _ ↦ C) 1 (μ.restrict K) = 0 :=
     le_antisymm (ge_of_tendsto hlim hbound) bot_le
   rw [eLpNorm_eq_zero_iff one_ne_zero] at h0
   filter_upwards [h0] with x hx
@@ -154,7 +154,7 @@ theorem exists_ae_eq_const_of_hasWeakFDeriv_zero (hΩ : IsPreconnected (Ω : Set
     exact exists_ae_eq_const_of_hasWeakFDeriv_zero_of_convex (Ω := ⟨ball x (r / 2), isOpen_ball⟩)
       (convex_ball x _) hfi (hf.mono hsub')
   rcases (Ω : Set E).eq_empty_or_nonempty with hΩe | ⟨x₀, hx₀⟩
-  · refine ⟨0, ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx => ?_⟩
+  · refine ⟨0, ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx ↦ ?_⟩
     rw [hΩe] at hx
     exact hx.elim
   obtain ⟨r₀, hr₀, hsub₀, C, hC⟩ := hball x₀ hx₀
@@ -162,17 +162,17 @@ theorem exists_ae_eq_const_of_hasWeakFDeriv_zero (hΩ : IsPreconnected (Ω : Set
   set u : Set E := {x | ∃ r > 0, ∀ᵐ y ∂μ.restrict (ball x r), f y = C}
   set v : Set E := {x | ∃ r > 0, ∃ c ≠ C, ∀ᵐ y ∂μ.restrict (ball x r), f y = c}
   have hsmall : ∀ (x : E) (r : ℝ) (y : E), y ∈ ball x r → ball y (r - dist y x) ⊆ ball x r :=
-    fun x r y _ =>
+    fun x r y _ ↦
     ball_subset_ball' (le_of_eq (sub_add_cancel r (dist y x)))
   have hu : IsOpen u := by
-    refine Metric.isOpen_iff.2 fun x ⟨r, hr, hae⟩ => ⟨r, hr, fun y hy => ?_⟩
+    refine Metric.isOpen_iff.2 fun x ⟨r, hr, hae⟩ ↦ ⟨r, hr, fun y hy ↦ ?_⟩
     exact ⟨r - dist y x, sub_pos.2 hy, ae_restrict_of_ae_restrict_of_subset (hsmall x r y hy) hae⟩
   have hv : IsOpen v := by
-    refine Metric.isOpen_iff.2 fun x ⟨r, hr, c, hc, hae⟩ => ⟨r, hr, fun y hy => ?_⟩
+    refine Metric.isOpen_iff.2 fun x ⟨r, hr, c, hc, hae⟩ ↦ ⟨r, hr, fun y hy ↦ ?_⟩
     exact ⟨r - dist y x, sub_pos.2 hy, c, hc,
       ae_restrict_of_ae_restrict_of_subset (hsmall x r y hy) hae⟩
   have hdisj : Disjoint u v := by
-    refine Set.disjoint_left.2 fun x ⟨r₁, hr₁, h₁⟩ ⟨r₂, hr₂, c, hc, h₂⟩ => ?_
+    refine Set.disjoint_left.2 fun x ⟨r₁, hr₁, h₁⟩ ⟨r₂, hr₂, c, hc, h₂⟩ ↦ ?_
     have hr : 0 < min r₁ r₂ := lt_min hr₁ hr₂
     haveI : (ae (μ.restrict (ball x (min r₁ r₂)))).NeBot :=
       ae_restrict_neBot.2 (measure_ball_pos μ x hr).ne'
@@ -180,7 +180,7 @@ theorem exists_ae_eq_const_of_hasWeakFDeriv_zero (hΩ : IsPreconnected (Ω : Set
       (ball_subset_ball (min_le_left _ _)) h₁).and (ae_restrict_of_ae_restrict_of_subset
         (ball_subset_ball (min_le_right _ _)) h₂)).exists
     exact hc (hy₂.symm.trans hy₁)
-  have hcov : (Ω : Set E) ⊆ u ∪ v := fun x hx => by
+  have hcov : (Ω : Set E) ⊆ u ∪ v := fun x hx ↦ by
     obtain ⟨r, hr, -, c, hc⟩ := hball x hx
     by_cases hcC : c = C
     · exact Or.inl ⟨r, hr, hcC ▸ hc⟩
@@ -188,13 +188,13 @@ theorem exists_ae_eq_const_of_hasWeakFDeriv_zero (hΩ : IsPreconnected (Ω : Set
   have hΩu : (Ω : Set E) ⊆ u :=
     hΩ.subset_left_of_subset_union hu hv hdisj hcov ⟨x₀, hx₀, r₀, hr₀, hC⟩
   -- cover each compact subset of `Ω` by finitely many such balls
-  refine ⟨C, ae_restrict_of_forall_isCompact Ω.isOpen fun K hK hKΩ => ?_⟩
-  have hKu : ∀ x ∈ K, ∃ r > 0, ∀ᵐ y ∂μ.restrict (ball x r), f y = C := fun x hx => hΩu (hKΩ hx)
+  refine ⟨C, ae_restrict_of_forall_isCompact Ω.isOpen fun K hK hKΩ ↦ ?_⟩
+  have hKu : ∀ x ∈ K, ∃ r > 0, ∀ᵐ y ∂μ.restrict (ball x r), f y = C := fun x hx ↦ hΩu (hKΩ hx)
   choose! r hr hae using hKu
-  obtain ⟨t, htK, hcovK⟩ := hK.elim_nhds_subcover (fun x => ball x (r x))
-    fun x hx => ball_mem_nhds x (hr x hx)
+  obtain ⟨t, htK, hcovK⟩ := hK.elim_nhds_subcover (fun x ↦ ball x (r x))
+    fun x hx ↦ ball_mem_nhds x (hr x hx)
   exact ae_restrict_of_ae_restrict_of_subset hcovK
-    ((ae_restrict_biUnion_finset_iff _ _ _).2 fun x hx => hae x (htK x hx))
+    ((ae_restrict_biUnion_finset_iff _ _ _).2 fun x hx ↦ hae x (htK x hx))
 
 end Constant
 

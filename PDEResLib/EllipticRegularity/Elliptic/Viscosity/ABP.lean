@@ -40,9 +40,9 @@ local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-- Derivative of the Gaussian `G(y) = exp(−μ |y − z|²)`. -/
 theorem hasFDerivAt_gauss (z : E) (μ : ℝ) (y : E) :
-    HasFDerivAt (fun y => Real.exp (-μ * ‖y - z‖ ^ 2))
+    HasFDerivAt (fun y ↦ Real.exp (-μ * ‖y - z‖ ^ 2))
       (Real.exp (-μ * ‖y - z‖ ^ 2) • ((-μ) • (2 • innerSL ℝ (y - z)))) y := by
-  have := HasFDerivAt.exp (f := fun y => -μ * ‖y - z‖ ^ 2)
+  have := HasFDerivAt.exp (f := fun y ↦ -μ * ‖y - z‖ ^ 2)
     ((((hasFDerivAt_id y).sub_const z).norm_sq).const_mul (-μ))
   refine this.congr_fderiv ?_
   ext v
@@ -50,25 +50,25 @@ theorem hasFDerivAt_gauss (z : E) (μ : ℝ) (y : E) :
 
 /-- The Gaussian `G(y) = exp(−μ |y − z|²)` is smooth. -/
 theorem contDiff_gauss (z : E) (μ : ℝ) {n : WithTop ℕ∞} :
-    ContDiff ℝ n (fun y => Real.exp (-μ * ‖y - z‖ ^ 2)) :=
+    ContDiff ℝ n (fun y ↦ Real.exp (-μ * ‖y - z‖ ^ 2)) :=
   Real.contDiff_exp.comp
     (contDiff_const.mul ((contDiff_norm_sq ℝ).comp (contDiff_id.sub contDiff_const)))
 
 /-- Hessian of the Gaussian: `D²G(x) = G(x) (4μ² (x − z)(x − z)ᵀ − 2μ I)`. -/
 theorem hessian_gauss (z : E) (μ : ℝ) (x : E) :
-    hessian (fun y => Real.exp (-μ * ‖y - z‖ ^ 2)) x =
-      Real.exp (-μ * ‖x - z‖ ^ 2) • ((4 * μ ^ 2) • Matrix.vecMulVec (fun k => (x - z) k)
-        (fun k => (x - z) k) - (2 * μ) • (1 : Matrix (Fin d) (Fin d) ℝ)) := by
+    hessian (fun y ↦ Real.exp (-μ * ‖y - z‖ ^ 2)) x =
+      Real.exp (-μ * ‖x - z‖ ^ 2) • ((4 * μ ^ 2) • Matrix.vecMulVec (fun k ↦ (x - z) k)
+        (fun k ↦ (x - z) k) - (2 * μ) • (1 : Matrix (Fin d) (Fin d) ℝ)) := by
   ext i j
   simp only [hessian]
   set e := EuclideanSpace.single j (1 : ℝ)
-  have h1 : (fun y => fderiv ℝ (fun y => Real.exp (-μ * ‖y - z‖ ^ 2)) y e) =
-      fun y => Real.exp (-μ * ‖y - z‖ ^ 2) * (-(2 * μ) * (innerSL ℝ e y - innerSL ℝ e z)) := by
+  have h1 : (fun y ↦ fderiv ℝ (fun y ↦ Real.exp (-μ * ‖y - z‖ ^ 2)) y e) =
+      fun y ↦ Real.exp (-μ * ‖y - z‖ ^ 2) * (-(2 * μ) * (innerSL ℝ e y - innerSL ℝ e z)) := by
     funext y
     rw [(hasFDerivAt_gauss z μ y).fderiv]
     simp [real_inner_comm]
     ring
-  have h2 : HasFDerivAt (fun y => Real.exp (-μ * ‖y - z‖ ^ 2) *
+  have h2 : HasFDerivAt (fun y ↦ Real.exp (-μ * ‖y - z‖ ^ 2) *
       (-(2 * μ) * (innerSL ℝ e y - innerSL ℝ e z))) _ x :=
     (hasFDerivAt_gauss z μ x).mul (((innerSL ℝ e).hasFDerivAt.sub_const _).const_mul _)
   rw [h1, h2.fderiv]
@@ -102,7 +102,7 @@ theorem le_pucciMinus_vecMulVec_sub (hl : 0 < lam) (hlL : lam ≤ Lam) {a b : �
 theorem le_pucciMinus_hessian_gauss (hl : 0 < lam) (hlL : lam ≤ Lam) (z x : E) {μ : ℝ}
     (hμ : 0 ≤ μ) :
     Real.exp (-μ * ‖x - z‖ ^ 2) * (4 * μ ^ 2 * lam * ‖x - z‖ ^ 2 - 2 * μ * d * Lam) ≤
-      pucciMinus lam Lam (hessian (fun y => Real.exp (-μ * ‖y - z‖ ^ 2)) x) := by
+      pucciMinus lam Lam (hessian (fun y ↦ Real.exp (-μ * ‖y - z‖ ^ 2)) x) := by
   rw [hessian_gauss, pucciMinus_smul (Real.exp_pos _).le]
   refine mul_le_mul_of_nonneg_left (le_trans (le_of_eq ?_)
     (le_pucciMinus_vecMulVec_sub hl hlL (by positivity) (by positivity) _)) (Real.exp_pos _).le
@@ -135,9 +135,9 @@ theorem exists_le_of_isPucciSuper_halfspace (hd : 0 < d) (hl : 0 < lam) (hlL : l
   set R : ℝ := 7 / 2 * r with hR
   set z : E := x₀ + (3 * r) • ν with hz
   set e₀ : ℝ := Real.exp (-μ * R ^ 2) with he₀
-  obtain ⟨F, hF⟩ : ∃ F : E → ℝ, F = fun y =>
+  obtain ⟨F, hF⟩ : ∃ F : E → ℝ, F = fun y ↦
       u y - (L y + c) - (h * Real.exp (-μ * ‖y - z‖ ^ 2) + -(h * e₀)) := ⟨_, rfl⟩
-  have hsplit : ∀ y, y - x₀ = (y - z) + (3 * r) • ν := fun y => by rw [hz]; abel
+  have hsplit : ∀ y, y - x₀ = (y - z) + (3 * r) • ν := fun y ↦ by rw [hz]; abel
   have hzx : ‖x₀ - z‖ = 3 * r := by
     rw [hz, sub_add_cancel_left, norm_neg, norm_smul, hν, Real.norm_of_nonneg (by positivity),
       mul_one]
@@ -227,9 +227,9 @@ theorem exists_le_of_isPucciSuper_halfspace (hd : 0 < d) (hl : 0 < lam) (hlL : l
   refine ⟨p, hp4, ?_⟩
   -- touch `u` from below at `p` by the shifted barrier
   have hdiff : ∀ᶠ y in 𝓝 p, DifferentiableAt ℝ
-      (fun y => h * Real.exp (-μ * ‖y - z‖ ^ 2) + (-(h * e₀) + F p)) y :=
-    Eventually.of_forall fun y => (((hasFDerivAt_gauss z μ y).differentiableAt).const_mul h).add_const _
-  have hψ : ContDiffAt ℝ 2 (fun y => (h * Real.exp (-μ * ‖y - z‖ ^ 2) + (-(h * e₀) + F p)) +
+      (fun y ↦ h * Real.exp (-μ * ‖y - z‖ ^ 2) + (-(h * e₀) + F p)) y :=
+    Eventually.of_forall fun y ↦ (((hasFDerivAt_gauss z μ y).differentiableAt).const_mul h).add_const _
+  have hψ : ContDiffAt ℝ 2 (fun y ↦ (h * Real.exp (-μ * ‖y - z‖ ^ 2) + (-(h * e₀) + F p)) +
       (L y + c)) p :=
     (((contDiff_const.mul (contDiff_gauss z μ)).add contDiff_const).add
       (L.contDiff.add contDiff_const)).contDiffAt
@@ -258,13 +258,13 @@ theorem exists_le_of_isPucciSuper_halfspace (hd : 0 < d) (hl : 0 < lam) (hlL : l
     have h2 : 4 * μ ^ 2 * lam * r ^ 2 = 4 * μ * (d * Lam) := by rw [← hμr]; ring
     linarith
   have key : e₀ * (2 * μ * d * Lam) ≤
-      pucciMinus lam Lam (hessian (fun y => Real.exp (-μ * ‖y - z‖ ^ 2)) p) :=
+      pucciMinus lam Lam (hessian (fun y ↦ Real.exp (-μ * ‖y - z‖ ^ 2)) p) :=
     le_trans (mul_le_mul hGp hbr (by positivity) (Real.exp_pos _).le) hlow
   have he₀' : e₀ = Real.exp (-(49 / 4) * (d * Lam / lam)) := by
     rw [he₀, hR, hμ]; congr 1; field_simp; ring
   calc h * (2 * d ^ 2 * Lam ^ 2 / lam * Real.exp (-(49 / 4) * (d * Lam / lam))) / r ^ 2
       = h * (e₀ * (2 * μ * d * Lam)) := by rw [he₀', hμ]; field_simp
-    _ ≤ h * pucciMinus lam Lam (hessian (fun y => Real.exp (-μ * ‖y - z‖ ^ 2)) p) :=
+    _ ≤ h * pucciMinus lam Lam (hessian (fun y ↦ Real.exp (-μ * ‖y - z‖ ^ 2)) p) :=
       mul_le_mul_of_nonneg_left key hh.le
     _ ≤ f p := by linarith
 
@@ -275,7 +275,7 @@ theorem pinch_of_isPucciSuper (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < l
     ∃ C : ℝ, 0 < C ∧ ∀ (u f : EuclideanSpace ℝ (Fin d) → ℝ),
       IsPucciSuper lam Lam f (ball 0 1) u → ContinuousOn u (closedBall 0 1) →
       (∀ x ∈ sphere (0 : EuclideanSpace ℝ (Fin d)) 1, 0 ≤ u x) →
-      let g := (ball (0 : EuclideanSpace ℝ (Fin d)) 1).indicator fun y' => -max (-u y') 0
+      let g := (ball (0 : EuclideanSpace ℝ (Fin d)) 1).indicator fun y' ↦ -max (-u y') 0
       ∀ x₀ ∈ abpContact g, ∀ ξ₀ : EuclideanSpace ℝ (Fin d),
         (∀ y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 3,
           convexEnvelope (ball 0 3) g x₀ + ⟪ξ₀, y - x₀⟫ ≤ convexEnvelope (ball 0 3) g y) →
@@ -288,7 +288,7 @@ theorem pinch_of_isPucciSuper (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < l
   have hκ0 : 0 < κ := by positivity
   refine ⟨2 / κ, by positivity, ?_⟩
   intro u f hu hcont hbdry g x₀ hx₀ ξ₀ hsupp
-  have hg : g = (ball (0 : EuclideanSpace ℝ (Fin d)) 1).indicator fun y' => -max (-u y') 0 := rfl
+  have hg : g = (ball (0 : EuclideanSpace ℝ (Fin d)) 1).indicator fun y' ↦ -max (-u y') 0 := rfl
   clear_value g
   set Γ := convexEnvelope (ball (0 : EuclideanSpace ℝ (Fin d)) 3) g with hΓ
   obtain ⟨hx₀1, hΓx₀, hgx₀⟩ := hx₀
@@ -311,7 +311,7 @@ theorem pinch_of_isPucciSuper (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < l
     simp only [hg, Set.indicator_of_mem hy]
     linarith [le_max_left (-u y) 0]
   have hB13 : ball (0 : EuclideanSpace ℝ (Fin d)) 1 ⊆ ball 0 3 := ball_subset_ball (by norm_num)
-  have hΓg : ∀ y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 3, Γ y ≤ g y := fun y hy => convexEnvelope_le hbdd hy
+  have hΓg : ∀ y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 3, Γ y ≤ g y := fun y hy ↦ convexEnvelope_le hbdd hy
   -- at the contact point, `u x₀ = g x₀ = Γ x₀`
   have hux₀ : u x₀ = Γ x₀ := by
     rw [hΓx₀]
@@ -340,13 +340,13 @@ theorem pinch_of_isPucciSuper (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < l
       (∀ y' ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 3, L' y' + c' ≤ g y') ∧ Γ x₀ + ⟪ξ₀, y - x₀⟫ + h / 2 < L' y + c' := by
     have hne : {t | ∃ (ℓ : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) (c : ℝ), (∀ y' ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 3, ℓ y' + c ≤ g y') ∧
         t = ℓ y + c}.Nonempty :=
-      ⟨_, 0, -M, fun y' _ => by simpa using hgM y', rfl⟩
+      ⟨_, 0, -M, fun y' _ ↦ by simpa using hgM y', rfl⟩
     have hlt : Γ x₀ + ⟪ξ₀, y - x₀⟫ + h / 2 < Γ y := by linarith
     obtain ⟨t, ⟨L', c', hL', rfl⟩, ht⟩ := exists_lt_of_lt_csSup hne hlt
     exact ⟨L', c', hL', ht⟩
   -- its slope relative to `ξ₀`, as a vector `v`
   set v : EuclideanSpace ℝ (Fin d) := (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin d))).symm (L' - innerSL ℝ ξ₀) with hv
-  have hi : ∀ y', ⟪ξ₀, y' - x₀⟫ = ⟪ξ₀, y'⟫ - ⟪ξ₀, x₀⟫ := fun y' => inner_sub_right _ _ _
+  have hi : ∀ y', ⟪ξ₀, y' - x₀⟫ = ⟪ξ₀, y'⟫ - ⟪ξ₀, x₀⟫ := fun y' ↦ inner_sub_right _ _ _
   have hD : ∀ y', L' y' + c' - (Γ x₀ + ⟪ξ₀, y' - x₀⟫) = (L' x₀ + c' - Γ x₀) + ⟪v, y' - x₀⟫ := by
     intro y'
     rw [hv, InnerProductSpace.toDual_symm_apply]
@@ -358,7 +358,7 @@ theorem pinch_of_isPucciSuper (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < l
     linarith
   have hvy : h / 2 < ⟪v, y - x₀⟫ := by linarith [hD y]
   have hv0 : 0 < ‖v‖ := by
-    refine (norm_nonneg v).lt_of_ne fun h0 => ?_
+    refine (norm_nonneg v).lt_of_ne fun h0 ↦ ?_
     rw [eq_comm, norm_eq_zero] at h0
     rw [h0, inner_zero_left] at hvy
     linarith
@@ -402,19 +402,19 @@ theorem abp (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam) (hlL : lam ≤
       ContinuousOn f (closedBall 0 1) → (∀ x ∈ sphere (0 : EuclideanSpace ℝ (Fin d)) 1, 0 ≤ u x) →
       ∀ x ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1,
         ENNReal.ofReal (max (-u x) 0) ≤ ENNReal.ofReal C *
-          eLpNorm (fun y => max (f y) 0) d
+          eLpNorm (fun y ↦ max (f y) 0) d
             (volume.restrict {y | y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1 ∧
               u y = convexEnvelope (ball 0 3)
-                ((ball (0 : EuclideanSpace ℝ (Fin d)) 1).indicator fun y' => -max (-u y') 0) y}) := by
+                ((ball (0 : EuclideanSpace ℝ (Fin d)) 1).indicator fun y' ↦ -max (-u y') 0) y}) := by
   obtain ⟨C₁, hC₁, hpinch⟩ := pinch_of_isPucciSuper d hd hl hlL
   obtain ⟨C₀, hC₀, hint⟩ := abp_integral d hd
-  refine ⟨C₀ * C₁, by positivity, fun u f hu hcont hfc hbdry x hx => ?_⟩
+  refine ⟨C₀ * C₁, by positivity, fun u f hu hcont hfc hbdry x hx ↦ ?_⟩
   set g : EuclideanSpace ℝ (Fin d) → ℝ :=
-    (ball (0 : EuclideanSpace ℝ (Fin d)) 1).indicator fun y' => -max (-u y') 0 with hg
+    (ball (0 : EuclideanSpace ℝ (Fin d)) 1).indicator fun y' ↦ -max (-u y') 0 with hg
   -- on `B_1`, `g = −u⁻`; on `B̄_1` too, since `u ≥ 0` on the sphere
   have hgin : ∀ y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1, g y = -max (-u y) 0 :=
-    fun y hy => Set.indicator_of_mem hy _
-  have hgeq : Set.EqOn g (fun y => -max (-u y) 0) (closedBall 0 1) := by
+    fun y hy ↦ Set.indicator_of_mem hy _
+  have hgeq : Set.EqOn g (fun y ↦ -max (-u y) 0) (closedBall 0 1) := by
     intro y hy
     by_cases hy' : y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1
     · exact hgin y hy'
@@ -422,17 +422,17 @@ theorem abp (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam) (hlL : lam ≤
         rw [← closedBall_sdiff_ball]; exact ⟨hy, hy'⟩
       simp [hg, Set.indicator_of_notMem hy', hbdry y hs]
   have hgc : ContinuousOn g (closedBall 0 1) :=
-    (by fun_prop : ContinuousOn (fun y => -max (-u y) 0) (closedBall 0 1)).congr hgeq
+    (by fun_prop : ContinuousOn (fun y ↦ -max (-u y) 0) (closedBall 0 1)).congr hgeq
   have hg0 : ∀ y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 3,
       y ∉ ball (0 : EuclideanSpace ℝ (Fin d)) 1 → 0 ≤ g y :=
-    fun y _ hy => by simp [hg, Set.indicator_of_notMem hy]
-  have hac : ContinuousOn (fun y => C₁ * max (f y) 0) (closedBall 0 1) :=
+    fun y _ hy ↦ by simp [hg, Set.indicator_of_notMem hy]
+  have hac : ContinuousOn (fun y ↦ C₁ * max (f y) 0) (closedBall 0 1) :=
     by fun_prop
-  have key := hint g (fun y => C₁ * max (f y) 0) hgc hg0 hac (hpinch u f hu hcont hbdry) x hx
+  have key := hint g (fun y ↦ C₁ * max (f y) 0) hgc hg0 hac (hpinch u f hu hcont hbdry) x hx
   -- rewrite the left side, pull `C₁` out, and enlarge the contact set
   have h1 : max (-g x) 0 = max (-u x) 0 := by
     rw [hgin x hx, neg_neg, max_eq_left (le_max_right _ _)]
-  have h2 : (fun y => max (C₁ * max (f y) 0) 0) = C₁ • fun y => max (f y) 0 := by
+  have h2 : (fun y ↦ max (C₁ * max (f y) 0) 0) = C₁ • fun y ↦ max (f y) 0 := by
     funext y
     rw [max_eq_left (by positivity)]
     rfl
@@ -448,8 +448,8 @@ theorem abp (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam) (hlL : lam ≤
   rw [h1, h2, eLpNorm_const_smul, Real.enorm_of_nonneg hC₁.le] at key
   calc ENNReal.ofReal (max (-u x) 0)
       ≤ ENNReal.ofReal C₀ * (ENNReal.ofReal C₁ *
-          eLpNorm (fun y => max (f y) 0) d (volume.restrict (abpContact g))) := key
-    _ ≤ ENNReal.ofReal C₀ * (ENNReal.ofReal C₁ * eLpNorm (fun y => max (f y) 0) d
+          eLpNorm (fun y ↦ max (f y) 0) d (volume.restrict (abpContact g))) := key
+    _ ≤ ENNReal.ofReal C₀ * (ENNReal.ofReal C₁ * eLpNorm (fun y ↦ max (f y) 0) d
           (volume.restrict {y | y ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1 ∧
             u y = convexEnvelope (ball 0 3) g y})) := by
       gcongr

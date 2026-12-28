@@ -142,14 +142,14 @@ theorem hasDerivAt_fundamentalSolutionRadial (hn : 1 ≤ finrank ℝ E) {r : ℝ
       r := by
   set σ := (μHE[finrank ℝ E - 1] : Measure E).real (sphere (0 : E) 1)
   by_cases h2 : finrank ℝ E = 2
-  · have hf : fundamentalSolutionRadial E = fun s => -Real.log s / σ :=
+  · have hf : fundamentalSolutionRadial E = fun s ↦ -Real.log s / σ :=
       funext (fundamentalSolutionRadial_of_finrank_eq_two h2)
     rw [hf]
     refine (((Real.hasDerivAt_log hr.ne').neg).div_const σ).congr_deriv ?_
     rw [h2, show (2 : ℕ) - 1 = 1 from rfl, pow_one]
     field_simp
   · have hf : fundamentalSolutionRadial E =
-        fun s => s ^ (2 - (finrank ℝ E : ℝ)) / (((finrank ℝ E : ℝ) - 2) * σ) :=
+        fun s ↦ s ^ (2 - (finrank ℝ E : ℝ)) / (((finrank ℝ E : ℝ) - 2) * σ) :=
       funext (fundamentalSolutionRadial_of_finrank_ne_two h2)
     rw [hf]
     refine ((Real.hasDerivAt_rpow_const (p := 2 - (finrank ℝ E : ℝ)) (Or.inl hr.ne')).div_const
@@ -167,18 +167,18 @@ omit [FiniteDimensional ℝ E] in
 /-- `ρ ↦ ρ^{n−1} Φ̃(ρ)` is continuous on `[0, ∞)` (`n ≥ 2`): it is `−ρ log ρ / σ₂` for `n = 2`
 and `ρ / ((n − 2) σₙ)` for `n ≥ 3`. -/
 theorem continuousOn_pow_mul_fundamentalSolutionRadial (hn : 2 ≤ finrank ℝ E) :
-    ContinuousOn (fun ρ : ℝ => ρ ^ (finrank ℝ E - 1) * fundamentalSolutionRadial E ρ)
+    ContinuousOn (fun ρ : ℝ ↦ ρ ^ (finrank ℝ E - 1) * fundamentalSolutionRadial E ρ)
       (Ici 0) := by
   by_cases h2 : finrank ℝ E = 2
   · refine (Real.continuous_mul_log.neg.div_const
-      ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1))).continuousOn.congr fun ρ _ => ?_
+      ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1))).continuousOn.congr fun ρ _ ↦ ?_
     dsimp only
     rw [fundamentalSolutionRadial_of_finrank_eq_two h2,
       show ρ ^ (finrank ℝ E - 1) = ρ by rw [h2, pow_one]]
     simp only [Pi.neg_apply]
     ring
   · refine (continuous_id.div_const (((finrank ℝ E : ℝ) - 2) *
-      (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1))).continuousOn.congr fun ρ hρ => ?_
+      (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1))).continuousOn.congr fun ρ hρ ↦ ?_
     dsimp only
     rcases (show 0 ≤ ρ from hρ).eq_or_lt with h0 | hpos
     · subst h0
@@ -206,22 +206,22 @@ theorem contDiffAt_fundamentalSolution {x : E} (hx : x ≠ 0) :
 omit [FiniteDimensional ℝ E] in
 /-- `Φ` is `C^∞` on `E ∖ {0}`. -/
 theorem contDiffOn_fundamentalSolution :
-    ContDiffOn ℝ ∞ (fundamentalSolution : E → ℝ) {x | x ≠ 0} := fun _ hx =>
+    ContDiffOn ℝ ∞ (fundamentalSolution : E → ℝ) {x | x ≠ 0} := fun _ hx ↦
   (contDiffAt_fundamentalSolution hx).contDiffWithinAt
 
 omit [FiniteDimensional ℝ E] in
 /-- `Φ(· − x₀)` is `C^∞` on `E ∖ {x₀}`. -/
 theorem contDiffOn_fundamentalSolution_sub (x₀ : E) :
-    ContDiffOn ℝ ∞ (fun y : E => fundamentalSolution (y - x₀)) {y | y ≠ x₀} := fun y hy => by
-  have hA : ContDiffAt ℝ ∞ (fun z : E => z - x₀) y := contDiffAt_id.sub contDiffAt_const
-  exact (ContDiffAt.comp (g := fundamentalSolution) (f := fun z : E => z - x₀) y
+    ContDiffOn ℝ ∞ (fun y : E ↦ fundamentalSolution (y - x₀)) {y | y ≠ x₀} := fun y hy ↦ by
+  have hA : ContDiffAt ℝ ∞ (fun z : E ↦ z - x₀) y := contDiffAt_id.sub contDiffAt_const
+  exact (ContDiffAt.comp (g := fundamentalSolution) (f := fun z : E ↦ z - x₀) y
     (contDiffAt_fundamentalSolution (sub_ne_zero.mpr (show y ≠ x₀ from hy))) hA).contDiffWithinAt
 
 omit [FiniteDimensional ℝ E] in
 /-- The scaled translate `y ↦ Φ(c • (y − p))` is `C^∞` at every `x` with `c • (x − p) ≠ 0`. -/
 theorem contDiffAt_fundamentalSolution_smul_sub {c : ℝ} {x p : E} (h : c • (x - p) ≠ 0) :
-    ContDiffAt ℝ ∞ (fun y : E => fundamentalSolution (c • (y - p))) x := by
-  have hA : ContDiffAt ℝ ∞ (fun z : E => c • (z - p)) x :=
+    ContDiffAt ℝ ∞ (fun y : E ↦ fundamentalSolution (c • (y - p))) x := by
+  have hA : ContDiffAt ℝ ∞ (fun z : E ↦ c • (z - p)) x :=
     (contDiffAt_id.sub contDiffAt_const).const_smul c
   exact ContDiffAt.comp (g := fundamentalSolution) x (contDiffAt_fundamentalSolution h) hA
 
@@ -246,7 +246,7 @@ theorem hasGradientAt_fundamentalSolution {x : E} (hx : x ≠ 0) :
 
 /-- `∇ₓ Φ(x − x₀) = −(x − x₀) / (σₙ ‖x − x₀‖ⁿ)` for `x ≠ x₀`. -/
 theorem hasGradientAt_fundamentalSolution_sub {x₀ x : E} (hx : x ≠ x₀) :
-    HasGradientAt (fun y : E => fundamentalSolution (y - x₀))
+    HasGradientAt (fun y : E ↦ fundamentalSolution (y - x₀))
       (-(1 / ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * ‖x - x₀‖ ^ finrank ℝ E)) •
         (x - x₀)) x := by
   have h := (hasGradientAt_fundamentalSolution (sub_ne_zero.mpr hx)).hasFDerivAt.comp x
@@ -255,7 +255,7 @@ theorem hasGradientAt_fundamentalSolution_sub {x₀ x : E} (hx : x ≠ x₀) :
   exact h
 
 theorem gradient_fundamentalSolution_sub {x₀ x : E} (hx : x ≠ x₀) :
-    gradient (fun y : E => fundamentalSolution (y - x₀)) x =
+    gradient (fun y : E ↦ fundamentalSolution (y - x₀)) x =
       -(1 / ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * ‖x - x₀‖ ^ finrank ℝ E)) •
         (x - x₀) :=
   (hasGradientAt_fundamentalSolution_sub hx).gradient
@@ -273,17 +273,17 @@ theorem laplacian_fundamentalSolution {x : E} (hx : x ≠ 0) :
   have hσ : 0 < σ := measureReal_sphere_pos 0 one_pos
   obtain ⟨k, hk⟩ : ∃ k, finrank ℝ E = k + 1 := ⟨finrank ℝ E - 1, by omega⟩
   have hd1 : ∀ s : ℝ, 0 < s → HasDerivAt (fundamentalSolutionRadial E) (-(σ * s ^ k)⁻¹) s :=
-    fun s hs => by
+    fun s hs ↦ by
       have h := hasDerivAt_fundamentalSolutionRadial hn hs
       rw [show s ^ (finrank ℝ E - 1) = s ^ k by rw [hk, Nat.add_sub_cancel], one_div] at h
       exact h
-  have hd : deriv (fundamentalSolutionRadial E) =ᶠ[𝓝 ‖x‖] fun s => -(σ * s ^ k)⁻¹ := by
+  have hd : deriv (fundamentalSolutionRadial E) =ᶠ[𝓝 ‖x‖] fun s ↦ -(σ * s ^ k)⁻¹ := by
     filter_upwards [lt_mem_nhds hr] with s hs
     exact (hd1 s hs).deriv
-  have hd2 : HasDerivAt (fun s => -(σ * s ^ k)⁻¹)
+  have hd2 : HasDerivAt (fun s ↦ -(σ * s ^ k)⁻¹)
       (-(-(σ * ((k : ℝ) * ‖x‖ ^ (k - 1))) / (σ * ‖x‖ ^ k) ^ 2)) ‖x‖ :=
     (((hasDerivAt_pow k ‖x‖).const_mul σ).fun_inv (by positivity)).fun_neg
-  change Δ (fun y : E => fundamentalSolutionRadial E ‖y‖) x = 0
+  change Δ (fun y : E ↦ fundamentalSolutionRadial E ‖y‖) x = 0
   rw [laplacian_comp_norm hx (contDiffAt_infty.mp (contDiffAt_fundamentalSolutionRadial hr) 2),
     hd.deriv_eq, hd2.deriv, (hd1 _ hr).deriv, hk]
   push_cast
@@ -296,22 +296,22 @@ theorem laplacian_fundamentalSolution {x : E} (hx : x ≠ 0) :
 
 /-- `Φ` is harmonic on `E ∖ {0}`. -/
 theorem harmonicOnNhd_fundamentalSolution :
-    HarmonicOnNhd (fundamentalSolution : E → ℝ) {x | x ≠ 0} := fun _ hx =>
+    HarmonicOnNhd (fundamentalSolution : E → ℝ) {x | x ≠ 0} := fun _ hx ↦
   ⟨contDiffAt_infty.mp (contDiffAt_fundamentalSolution hx) 2, by
     filter_upwards [isOpen_ne.mem_nhds hx] with y hy
     exact laplacian_fundamentalSolution hy⟩
 
 /-- The scaled translate `y ↦ Φ(c • (y − p))` is harmonic at every `x` with `c • (x − p) ≠ 0`. -/
 theorem laplacian_fundamentalSolution_smul_sub {c : ℝ} {x p : E} (h : c • (x - p) ≠ 0) :
-    Δ (fun y : E => fundamentalSolution (c • (y - p))) x = 0 := by
-  have hc : c ≠ 0 := fun hc => h (by rw [hc, zero_smul])
-  have h1 := laplacian_comp_add_right (fun z : E => fundamentalSolution (c • z)) (-p) x
+    Δ (fun y : E ↦ fundamentalSolution (c • (y - p))) x = 0 := by
+  have hc : c ≠ 0 := fun hc ↦ h (by rw [hc, zero_smul])
+  have h1 := laplacian_comp_add_right (fun z : E ↦ fundamentalSolution (c • z)) (-p) x
   simp only [← sub_eq_add_neg] at h1
   rw [h1, laplacian_comp_const_smul _ hc, laplacian_fundamentalSolution h, mul_zero]
 
 /-- **Harmonicity of the translates**: `Δₓ Φ(x − x₀) = 0` for `x ≠ x₀`. -/
 theorem laplacian_fundamentalSolution_sub {x₀ x : E} (hx : x ≠ x₀) :
-    Δ (fun y : E => fundamentalSolution (y - x₀)) x = 0 := by
+    Δ (fun y : E ↦ fundamentalSolution (y - x₀)) x = 0 := by
   simpa using laplacian_fundamentalSolution_smul_sub (c := 1) (p := x₀)
     (by simpa [sub_eq_zero] using hx)
 
@@ -320,10 +320,10 @@ theorem laplacian_fundamentalSolution_sub {x₀ x : E} (hx : x ≠ x₀) :
 /-- On `∂B(x₀, r)`, `⟪∇Φ(x − x₀), (x − x₀)/r⟫ = −1/(σₙ rⁿ⁻¹)`. -/
 theorem inner_gradient_fundamentalSolution_sub_normal {x₀ x : E} {r : ℝ} (hr : 0 < r)
     (hx : x ∈ sphere x₀ r) :
-    ⟪gradient (fun y : E => fundamentalSolution (y - x₀)) x, r⁻¹ • (x - x₀)⟫ =
+    ⟪gradient (fun y : E ↦ fundamentalSolution (y - x₀)) x, r⁻¹ • (x - x₀)⟫ =
       -(1 / ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * r ^ (finrank ℝ E - 1))) := by
   have hxr : ‖x - x₀‖ = r := mem_sphere_iff_norm.mp hx
-  have hx' : x ≠ x₀ := fun h => by rw [h, sub_self, norm_zero] at hxr; exact hr.ne hxr
+  have hx' : x ≠ x₀ := fun h ↦ by rw [h, sub_self, norm_zero] at hxr; exact hr.ne hxr
   haveI : Nontrivial E := ⟨⟨x - x₀, 0, sub_ne_zero.mpr hx'⟩⟩
   have hn : 1 ≤ finrank ℝ E := finrank_pos
   rw [gradient_fundamentalSolution_sub hx', real_inner_smul_left, real_inner_smul_right,
@@ -335,11 +335,11 @@ theorem inner_gradient_fundamentalSolution_sub_normal {x₀ x : E} {r : ℝ} (hr
 `∫_{∂B(x₀, r)} ⟪∇Φ(x − x₀), ν⟫ dσ = −1` (so `−ΔΦ = δ₀`). -/
 theorem integral_inner_gradient_fundamentalSolution_sub_sphere [Nontrivial E] (x₀ : E) {r : ℝ}
     (hr : 0 < r) :
-    ∫ x in sphere x₀ r, ⟪gradient (fun y : E => fundamentalSolution (y - x₀)) x, r⁻¹ • (x - x₀)⟫
+    ∫ x in sphere x₀ r, ⟪gradient (fun y : E ↦ fundamentalSolution (y - x₀)) x, r⁻¹ • (x - x₀)⟫
       ∂μHE[finrank ℝ E - 1] = -1 := by
   have hσ := measureReal_sphere_pos (0 : E) one_pos
   rw [setIntegral_congr_fun isClosed_sphere.measurableSet
-    (fun x hx => inner_gradient_fundamentalSolution_sub_normal hr hx), setIntegral_const,
+    (fun x hx ↦ inner_gradient_fundamentalSolution_sub_normal hr hx), setIntegral_const,
     smul_eq_mul, measureReal_sphere_eq_mul _ x₀ hr]
   have := pow_pos hr (finrank ℝ E - 1)
   field_simp
@@ -350,17 +350,17 @@ theorem integral_inner_gradient_fundamentalSolution_sub_sphere [Nontrivial E] (x
 theorem integrableOn_fundamentalSolution_ball (R : ℝ) :
     IntegrableOn (fundamentalSolution : E → ℝ) (ball 0 R) := by
   rcases subsingleton_or_nontrivial E with hE | hE
-  · have hc : (fundamentalSolution : E → ℝ) = fun _ => fundamentalSolution (0 : E) :=
-      funext fun x => by rw [Subsingleton.elim x 0]
+  · have hc : (fundamentalSolution : E → ℝ) = fun _ ↦ fundamentalSolution (0 : E) :=
+      funext fun x ↦ by rw [Subsingleton.elim x 0]
     rw [hc]
     exact integrableOn_const measure_ball_lt_top.ne
   refine (integrableOn_fun_norm_addHaar (E := E) volume
     (f := fundamentalSolutionRadial E)).mpr ?_
   by_cases h2 : finrank ℝ E = 2
   · have heq : EqOn
-        (fun y : ℝ => -(y * Real.log y) / (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1))
-        (fun y => y ^ (finrank ℝ E - 1) • fundamentalSolutionRadial E y) (Ioo 0 R) :=
-      fun y _ => by
+        (fun y : ℝ ↦ -(y * Real.log y) / (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1))
+        (fun y ↦ y ^ (finrank ℝ E - 1) • fundamentalSolutionRadial E y) (Ioo 0 R) :=
+      fun y _ ↦ by
         dsimp only
         rw [fundamentalSolutionRadial_of_finrank_eq_two h2, smul_eq_mul,
           show y ^ (finrank ℝ E - 1) = y by rw [h2, pow_one]]
@@ -369,10 +369,10 @@ theorem integrableOn_fundamentalSolution_ball (R : ℝ) :
     exact ((Real.continuous_mul_log.neg.div_const _).continuousOn.integrableOn_Icc).mono_set
       Ioo_subset_Icc_self
   · have hn : 1 ≤ finrank ℝ E := finrank_pos
-    have heq : EqOn (fun y : ℝ => y / (((finrank ℝ E : ℝ) - 2) *
+    have heq : EqOn (fun y : ℝ ↦ y / (((finrank ℝ E : ℝ) - 2) *
           (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1)))
-        (fun y => y ^ (finrank ℝ E - 1) • fundamentalSolutionRadial E y) (Ioo 0 R) :=
-      fun y hy => by
+        (fun y ↦ y ^ (finrank ℝ E - 1) • fundamentalSolutionRadial E y) (Ioo 0 R) :=
+      fun y hy ↦ by
         dsimp only
         rw [fundamentalSolutionRadial_of_finrank_ne_two h2, smul_eq_mul, ← mul_div_assoc,
           ← Real.rpow_natCast, ← Real.rpow_add hy.1, Nat.cast_sub hn]
@@ -382,10 +382,10 @@ theorem integrableOn_fundamentalSolution_ball (R : ℝ) :
 
 /-- `Φ(· − x₀)` is integrable on `B(x₀, R)`. -/
 theorem integrableOn_fundamentalSolution_sub_ball (x₀ : E) (R : ℝ) :
-    IntegrableOn (fun x : E => fundamentalSolution (x - x₀)) (ball x₀ R) := by
+    IntegrableOn (fun x : E ↦ fundamentalSolution (x - x₀)) (ball x₀ R) := by
   have h := (measurePreserving_sub_right volume x₀).integrableOn_comp_preimage
     (measurableEmbedding_subRight x₀) (f := fundamentalSolution) (s := ball (0 : E) R)
-  have hpre : (fun x : E => x - x₀) ⁻¹' ball (0 : E) R = ball x₀ R := by
+  have hpre : (fun x : E ↦ x - x₀) ⁻¹' ball (0 : E) R = ball x₀ R := by
     ext y
     simp [dist_eq_norm]
   rw [hpre] at h
@@ -394,7 +394,7 @@ theorem integrableOn_fundamentalSolution_sub_ball (x₀ : E) (R : ℝ) :
 /-- **`Φ` is locally integrable.** -/
 theorem locallyIntegrable_fundamentalSolution :
     LocallyIntegrable (fundamentalSolution : E → ℝ) volume := by
-  refine locallyIntegrable_iff.mpr fun K hK => ?_
+  refine locallyIntegrable_iff.mpr fun K hK ↦ ?_
   obtain ⟨R, -, hKR⟩ := hK.isBounded.subset_ball_lt 0 (0 : E)
   exact (integrableOn_fundamentalSolution_ball R).mono_set hKR
 
@@ -402,13 +402,13 @@ theorem locallyIntegrable_fundamentalSolution :
 `B(x₀, R)` whenever `f` is continuous on the closed ball. -/
 theorem integrableOn_fundamentalSolution_sub_mul (x₀ : E) (R : ℝ) {f : E → ℝ}
     (hf : ContinuousOn f (closedBall x₀ R)) :
-    IntegrableOn (fun x => fundamentalSolution (x - x₀) * f x) (ball x₀ R) := by
+    IntegrableOn (fun x ↦ fundamentalSolution (x - x₀) * f x) (ball x₀ R) := by
   obtain ⟨M, hM⟩ := (isCompact_closedBall x₀ R).exists_bound_of_continuousOn hf
   have hΦ := integrableOn_fundamentalSolution_sub_ball x₀ R
   refine Integrable.mono' (hΦ.norm.mul_const M) ?_ ?_
   · exact hΦ.aestronglyMeasurable.mul
       ((hf.mono ball_subset_closedBall).aestronglyMeasurable measurableSet_ball)
-  · refine ae_restrict_of_forall_mem measurableSet_ball fun x hx => ?_
+  · refine ae_restrict_of_forall_mem measurableSet_ball fun x hx ↦ ?_
     rw [norm_mul]
     exact mul_le_mul_of_nonneg_left (hM x (ball_subset_closedBall hx)) (norm_nonneg _)
 

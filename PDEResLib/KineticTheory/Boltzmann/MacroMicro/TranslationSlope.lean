@@ -18,12 +18,12 @@ local notation "L" => Lp ℝ 2 μ
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- Translation by a fixed displacement acts isometrically on spatial L². -/
 def momentTranslation (h : E) : L →L[ℝ] L :=
-  (Lp.compMeasurePreservingₗᵢ ℝ (fun x => x + h)
+  (Lp.compMeasurePreservingₗᵢ ℝ (fun x ↦ x + h)
     (measurePreserving_add_right μ h)).toContinuousLinearMap
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
 private theorem momentTranslation_apply_ae (h : E) (f : L) :
-    (momentTranslation h f : E → ℝ) =ᵐ[μ] fun x => f (x + h) :=
+    (momentTranslation h f : E → ℝ) =ᵐ[μ] fun x ↦ f (x + h) :=
   Lp.coeFn_compMeasurePreserving f (measurePreserving_add_right μ h)
 
 omit [FiniteDimensional ℝ E] in
@@ -34,7 +34,7 @@ def momentSlope (v : E) (t : ℝ) : L →L[ℝ] L :=
 
 omit [FiniteDimensional ℝ E] in
 theorem momentSlope_apply_ae (v : E) (t : ℝ) (f : L) :
-    (momentSlope v t f : E → ℝ) =ᵐ[μ] fun x => t⁻¹ • (f (x + t • v) - f x) := by
+    (momentSlope v t f : E → ℝ) =ᵐ[μ] fun x ↦ t⁻¹ • (f (x + t • v) - f x) := by
   change ((t⁻¹ • (momentTranslation (t • v) f - f) : L) : E → ℝ) =ᵐ[μ] _
   filter_upwards [Lp.coeFn_smul t⁻¹ (momentTranslation (t • v) f - f),
     Lp.coeFn_sub (momentTranslation (t • v) f) f, momentTranslation_apply_ae (t • v) f]
@@ -56,7 +56,7 @@ private theorem inner_momentTranslation (h : E) (f g : L) :
     rw [hx, Real.inner_apply, sub_eq_add_neg, mul_comm]
   let A := MeasurableEquiv.addRight h
   have hA : MeasurePreserving A μ μ := measurePreserving_add_right μ h
-  rw [he₁, he₂, ← hA.integral_comp' (fun x => f (x - h) * g x)]
+  rw [he₁, he₂, ← hA.integral_comp' (fun x ↦ f (x - h) * g x)]
   change (∫ x, f x * g (x + h) ∂μ) = ∫ x, f ((x + h) - h) * g (x + h) ∂μ
   simp only [add_sub_cancel_right]
 
@@ -74,7 +74,7 @@ bounded by that derivative's L² norm. -/
 theorem norm_momentSlope_le {f g : L} {v : E}
     (h : HasWeakLineDeriv μ ⊤ (f : E → ℝ) v g) (t : ℝ) :
     ‖momentSlope v t f‖ ≤ ‖g‖ := by
-  have hh := h.eLpNorm_slope_le (A := univ) (t := t) (p := 2) (fun _ _ _ _ => by simp)
+  have hh := h.eLpNorm_slope_le (A := univ) (t := t) (p := 2) (fun _ _ _ _ ↦ by simp)
     (by norm_num)
   simp only [Opens.coe_top, Measure.restrict_univ] at hh
   rw [← eLpNorm_congr_ae (momentSlope_apply_ae v t f), ← Lp.enorm_def, ← Lp.enorm_def] at hh
@@ -83,14 +83,14 @@ theorem norm_momentSlope_le {f g : L} {v : E}
 /-- Spatial slopes converge strongly to the weak directional derivative. -/
 theorem tendsto_momentSlope {f g : L} {v : E}
     (h : HasWeakLineDeriv μ ⊤ (f : E → ℝ) v g) :
-    Tendsto (fun t : ℝ => momentSlope v t f) (𝓝[≠] 0) (𝓝 g) := by
+    Tendsto (fun t : ℝ ↦ momentSlope v t f) (𝓝[≠] 0) (𝓝 g) := by
   have hg : MemLp (g : E → ℝ) 2 (μ.restrict ↑(⊤ : Opens E)) := by
     simpa only [Opens.coe_top, Measure.restrict_univ] using Lp.memLp g
   have hh := h.tendsto_eLpNorm_slope_sub (by norm_num) (by norm_num) hg (A := univ)
-    (show (0 : ℝ) < 1 by norm_num) (fun _ _ _ _ => by simp)
+    (show (0 : ℝ) < 1 by norm_num) (fun _ _ _ _ ↦ by simp)
   simp only [Measure.restrict_univ] at hh
   have he (t : ℝ) : ‖momentSlope v t f - g‖ₑ =
-      eLpNorm (fun x => t⁻¹ • (f (x + t • v) - f x) - g x) 2 μ := by
+      eLpNorm (fun x ↦ t⁻¹ • (f (x + t • v) - f x) - g x) 2 μ := by
     rw [Lp.enorm_def]
     exact eLpNorm_congr_ae ((Lp.coeFn_sub (momentSlope v t f) g).trans
       ((momentSlope_apply_ae v t f).sub EventuallyEq.rfl))

@@ -43,7 +43,7 @@ theorem exists_timeCutoff {σ : ℝ} (hσ : 0 < σ) (hσ' : σ < 1 / 2) : Nonemp
   let b : ContDiffBump (1 / 2 : ℝ) := ⟨1 / 2 - σ, 1 / 2 - σ / 2, by linarith, by linarith⟩
   have hrIn : b.rIn = 1 / 2 - σ := rfl
   have hrOut : b.rOut = 1 / 2 - σ / 2 := rfl
-  refine ⟨⟨fun t => b t, b.contDiff, fun t => b.nonneg, fun t => b.le_one, ?_, ?_⟩⟩
+  refine ⟨⟨fun t ↦ b t, b.contDiff, fun t ↦ b.nonneg, fun t ↦ b.le_one, ?_, ?_⟩⟩
   · intro t ht
     apply b.one_of_mem_closedBall
     rw [Metric.mem_closedBall, Real.dist_eq, abs_le, hrIn]
@@ -126,28 +126,28 @@ variable {ε : ℝ} (hε : 0 < ε) (q : ℝ)
 
 /-- `sign(r) |r|^q` is smooth away from `0`. -/
 theorem contDiffAt_sign_mul_abs_rpow {r : ℝ} (hr : r ≠ 0) :
-    ContDiffAt ℝ ∞ (fun s => (SignType.sign s : ℝ) * |s| ^ q) r := by
+    ContDiffAt ℝ ∞ (fun s ↦ (SignType.sign s : ℝ) * |s| ^ q) r := by
   rcases lt_or_gt_of_ne hr with hneg | hpos
-  · have hev : (fun s => (SignType.sign s : ℝ) * |s| ^ q) =ᶠ[𝓝 r] fun s => -((-s) ^ q) := by
+  · have hev : (fun s ↦ (SignType.sign s : ℝ) * |s| ^ q) =ᶠ[𝓝 r] fun s ↦ -((-s) ^ q) := by
       filter_upwards [Iio_mem_nhds hneg] with s hs
       rw [sign_neg hs, abs_of_neg hs]; simp
     refine ContDiffAt.congr_of_eventuallyEq ?_ hev
     exact (contDiffAt_id.neg.rpow_const_of_ne (by simpa using hneg.ne)).neg
-  · have hev : (fun s => (SignType.sign s : ℝ) * |s| ^ q) =ᶠ[𝓝 r] fun s => s ^ q := by
+  · have hev : (fun s ↦ (SignType.sign s : ℝ) * |s| ^ q) =ᶠ[𝓝 r] fun s ↦ s ^ q := by
       filter_upwards [Ioi_mem_nhds hpos] with s hs
       rw [sign_pos hs, abs_of_pos hs]; simp
     refine ContDiffAt.congr_of_eventuallyEq ?_ hev
     exact contDiffAt_id.rpow_const_of_ne hpos.ne'
 
-/-- If `r ≠ 0`, then the map `fun s => |s| ^ q` is smooth at `r`. -/
-theorem contDiffAt_abs_rpow {r : ℝ} (hr : r ≠ 0) : ContDiffAt ℝ ∞ (fun s => |s| ^ q) r := by
+/-- If `r ≠ 0`, then the map `fun s ↦ |s| ^ q` is smooth at `r`. -/
+theorem contDiffAt_abs_rpow {r : ℝ} (hr : r ≠ 0) : ContDiffAt ℝ ∞ (fun s ↦ |s| ^ q) r := by
   rcases lt_or_gt_of_ne hr with hneg | hpos
-  · have hev : (fun s => |s| ^ q) =ᶠ[𝓝 r] fun s => (-s) ^ q := by
+  · have hev : (fun s ↦ |s| ^ q) =ᶠ[𝓝 r] fun s ↦ (-s) ^ q := by
       filter_upwards [Iio_mem_nhds hneg] with s hs
       rw [abs_of_neg hs]
     exact ContDiffAt.congr_of_eventuallyEq
       (contDiffAt_id.neg.rpow_const_of_ne (by simpa using hneg.ne)) hev
-  · have hev : (fun s => |s| ^ q) =ᶠ[𝓝 r] fun s => s ^ q := by
+  · have hev : (fun s ↦ |s| ^ q) =ᶠ[𝓝 r] fun s ↦ s ^ q := by
       filter_upwards [Ioi_mem_nhds hpos] with s hs
       rw [abs_of_pos hs]
     exact ContDiffAt.congr_of_eventuallyEq (contDiffAt_id.rpow_const_of_ne hpos.ne') hev
@@ -161,8 +161,8 @@ theorem contDiff_spow : ContDiff ℝ ∞ (spow q hε) := by
       filter_upwards [coeffCutoff.eventually_eq_zero hε hr] with s hs
       simp [spow, hs]
     exact contDiffAt_const.congr_of_eventuallyEq hev
-  · have hr0 : r ≠ 0 := fun h => hr (by rw [h, abs_zero]; exact hε)
-    have : spow q hε = fun s => coeffCutoff hε s * ((SignType.sign s : ℝ) * |s| ^ q) := by
+  · have hr0 : r ≠ 0 := fun h ↦ hr (by rw [h, abs_zero]; exact hε)
+    have : spow q hε = fun s ↦ coeffCutoff hε s * ((SignType.sign s : ℝ) * |s| ^ q) := by
       funext s; simp [spow, mul_assoc]
     rw [this]
     exact (coeffCutoff.contDiff hε).contDiffAt.mul (contDiffAt_sign_mul_abs_rpow q hr0)
@@ -176,7 +176,7 @@ theorem contDiff_apow : ContDiff ℝ ∞ (apow q hε) := by
       filter_upwards [coeffCutoff.eventually_eq_zero hε hr] with s hs
       simp [apow, hs]
     exact contDiffAt_const.congr_of_eventuallyEq hev
-  · have hr0 : r ≠ 0 := fun h => hr (by rw [h, abs_zero]; exact hε)
+  · have hr0 : r ≠ 0 := fun h ↦ hr (by rw [h, abs_zero]; exact hε)
     exact (coeffCutoff.contDiff hε).contDiffAt.mul (contDiffAt_abs_rpow q hr0)
 
 /-- The absolute value of `spow q hε r` is bounded above by `|r| ^ q`. -/

@@ -72,13 +72,13 @@ theorem aemeasurable_restrict_Ioo_iff_of_le {β : Type*} [MeasurableSpace β] {f
 /-- The concatenated trajectory is the first trajectory on `(a, b)`. -/
 theorem ae_restrict_Ioo_piecewise_eq_left (u v : ℝ → Y) :
     ∀ᵐ t ∂volume.restrict (Ioo a b), (Iic b).piecewise u v t = u t :=
-  (ae_restrict_mem measurableSet_Ioo).mono fun _ ht =>
+  (ae_restrict_mem measurableSet_Ioo).mono fun _ ht ↦
     piecewise_eq_of_mem _ _ _ (mem_Iic.2 ht.2.le)
 
 /-- The concatenated trajectory is the second trajectory on `(b, c)`. -/
 theorem ae_restrict_Ioo_piecewise_eq_right (u v : ℝ → Y) :
     ∀ᵐ t ∂volume.restrict (Ioo b c), (Iic b).piecewise u v t = v t :=
-  (ae_restrict_mem measurableSet_Ioo).mono fun _ ht =>
+  (ae_restrict_mem measurableSet_Ioo).mono fun _ ht ↦
     piecewise_eq_of_notMem _ _ _ (notMem_Iic.2 ht.1)
 
 end Split
@@ -101,14 +101,14 @@ variable {P Q : ℝ → ℝ → X → (ℝ → Y) → X → Prop}
 
 /-- Segment families are closed under conjunction. -/
 protected theorem and (hP : IsSegmentFamily P) (hQ : IsSegmentFamily Q) :
-    IsSegmentFamily fun a b x u y => P a b x u y ∧ Q a b x u y where
+    IsSegmentFamily fun a b x u y ↦ P a b x u y ∧ Q a b x u y where
   congr _ _ _ _ _ _ h huv := ⟨hP.congr h.1 huv, hQ.congr h.2 huv⟩
   glue _ _ _ _ _ _ _ _ hab hbc h₁ h₂ := ⟨hP.glue hab hbc h₁.1 h₂.1, hQ.glue hab hbc h₁.2 h₂.2⟩
 
 /-- A constraint on the trajectory holding almost everywhere in time (a sign condition, a
 conservation law, a pointwise bound) is a segment family. -/
 protected theorem ae (C : Y → Prop) :
-    IsSegmentFamily fun a b (_ : X) u (_ : X) => ∀ᵐ t ∂volume.restrict (Ioo a b), C (u t) where
+    IsSegmentFamily fun a b (_ : X) u (_ : X) ↦ ∀ᵐ t ∂volume.restrict (Ioo a b), C (u t) where
   congr a b _ _ u v h huv := by
     filter_upwards [h, ae_restrict_mem measurableSet_Ioo] with t ht htI
     rwa [← huv (Ioo_subset_Icc_self htI)]
@@ -122,8 +122,8 @@ protected theorem ae (C : Y → Prop) :
 
 /-- Almost-everywhere measurability of an observable of the trajectory is a segment family. -/
 protected theorem aemeasurable {β : Type*} [MeasurableSpace β] (f : Y → β) :
-    IsSegmentFamily fun a b (_ : X) u (_ : X) =>
-      AEMeasurable (fun t => f (u t)) (volume.restrict (Ioo a b)) where
+    IsSegmentFamily fun a b (_ : X) u (_ : X) ↦
+      AEMeasurable (fun t ↦ f (u t)) (volume.restrict (Ioo a b)) where
   congr a b _ _ u v h huv := h.congr <| by
     filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
     rw [huv (Ioo_subset_Icc_self ht)]
@@ -138,7 +138,7 @@ protected theorem aemeasurable {β : Type*} [MeasurableSpace β] (f : Y → β) 
 /-- An **autonomous** family: every segment can be translated in time. -/
 def IsAutonomous (P : ℝ → ℝ → X → (ℝ → Y) → X → Prop) : Prop :=
   ∀ ⦃a b : ℝ⦄ ⦃x y : X⦄ ⦃u : ℝ → Y⦄ (d : ℝ), P a b x u y →
-    P (a + d) (b + d) x (fun t => u (t - d)) y
+    P (a + d) (b + d) x (fun t ↦ u (t - d)) y
 
 end IsSegmentFamily
 

@@ -26,10 +26,10 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-- The integrand of `P_k f (x)` is integrable. -/
 theorem integrable_proj_integrand (ψ : 𝓢(V, ℂ)) (k : ℤ) {f : V → ℂ} (hf : Integrable f) (x : V) :
-    Integrable (fun y => dilatedKernel ψ k (x - y) * f y) :=
+    Integrable (fun y ↦ dilatedKernel ψ k (x - y) * f y) :=
   hf.bdd_mul (c := SchwartzMap.seminorm ℂ 0 0 (dilatedKernel ψ k))
     ((dilatedKernel ψ k).continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable
-    (Filter.Eventually.of_forall fun _ => SchwartzMap.norm_le_seminorm ℂ _ _)
+    (Filter.Eventually.of_forall fun _ ↦ SchwartzMap.norm_le_seminorm ℂ _ _)
 
 /-- `P_k (f + g) = P_k f + P_k g`. -/
 theorem proj_add (ψ : 𝓢(V, ℂ)) (k : ℤ) {f g : V → ℂ} (hf : Integrable f) (hg : Integrable g)
@@ -43,10 +43,10 @@ theorem squareFunction_le_tsum_enorm (ψ : 𝓢(V, ℂ)) (f : V → ℂ) (x : V)
   rw [squareFunction]
   have h : ∑' k : ℤ, ‖proj ψ k f x‖ₑ ^ 2 ≤ (∑' k : ℤ, ‖proj ψ k f x‖ₑ) ^ 2 := by
     rw [pow_two, ← ENNReal.tsum_mul_right]
-    refine ENNReal.tsum_le_tsum fun k => ?_
+    refine ENNReal.tsum_le_tsum fun k ↦ ?_
     rw [pow_two]
     gcongr
-    exact ENNReal.le_tsum (f := fun k : ℤ => ‖proj ψ k f x‖ₑ) k
+    exact ENNReal.le_tsum (f := fun k : ℤ ↦ ‖proj ψ k f x‖ₑ) k
   calc (∑' k : ℤ, ‖proj ψ k f x‖ₑ ^ 2) ^ (1 / 2 : ℝ)
       ≤ ((∑' k : ℤ, ‖proj ψ k f x‖ₑ) ^ 2) ^ (1 / 2 : ℝ) := ENNReal.rpow_le_rpow h (by norm_num)
     _ = ∑' k : ℤ, ‖proj ψ k f x‖ₑ := by
@@ -58,14 +58,14 @@ theorem squareFunction_le_add (ψ : 𝓢(V, ℂ)) {f g b : V → ℂ} (hfgb : �
     squareFunction ψ f x ≤ squareFunction ψ g x + squareFunction ψ b x := by
   have hf : f = g + b := funext hfgb
   subst hf
-  set a : ℤ → ℝ≥0∞ := fun k => ‖proj ψ k g x‖ₑ with ha
-  set c : ℤ → ℝ≥0∞ := fun k => ‖proj ψ k b x‖ₑ with hc
-  have h1 : ∀ k, ‖proj ψ k (g + b) x‖ₑ ≤ a k + c k := fun k => by
+  set a : ℤ → ℝ≥0∞ := fun k ↦ ‖proj ψ k g x‖ₑ with ha
+  set c : ℤ → ℝ≥0∞ := fun k ↦ ‖proj ψ k b x‖ₑ with hc
+  have h1 : ∀ k, ‖proj ψ k (g + b) x‖ₑ ≤ a k + c k := fun k ↦ by
     rw [proj_add ψ k hg hb]; exact enorm_add_le _ _
   have key := ENNReal.lintegral_Lp_add_le (μ := (Measure.count : Measure ℤ)) (p := 2)
     (measurable_of_countable a).aemeasurable (measurable_of_countable c).aemeasurable one_le_two
   simp only [lintegral_count, Pi.add_apply] at key
-  have e2 : ∀ u : ℝ≥0∞, u ^ 2 = u ^ (2 : ℝ) := fun u => (ENNReal.rpow_two u).symm
+  have e2 : ∀ u : ℝ≥0∞, u ^ 2 = u ^ (2 : ℝ) := fun u ↦ (ENNReal.rpow_two u).symm
   calc squareFunction ψ (g + b) x
       = (∑' k : ℤ, ‖proj ψ k (g + b) x‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
         rw [squareFunction]; simp only [e2]
@@ -80,7 +80,7 @@ theorem squareFunction_le_add (ψ : 𝓢(V, ℂ)) {f g b : V → ℂ} (hfgb : �
 theorem measurable_squareFunction (ψ : 𝓢(V, ℂ)) {f : V → ℂ} (hf : Integrable f) :
     Measurable (squareFunction ψ f) := by
   unfold squareFunction
-  exact (Measurable.tsum fun k =>
+  exact (Measurable.tsum fun k ↦
     (continuous_proj_of_integrable ψ k hf).measurable.enorm.pow_const 2).pow_const _
 
 /-- **Chebyshev**: `|{Sf > λ}| ≤ A ‖f‖₂² / λ²` for a smooth decomposition. -/
@@ -90,11 +90,11 @@ theorem IsSmoothDecomposition.volume_lt_squareFunction_le {ψ : 𝓢(V, ℂ)}
       volume {x | ENNReal.ofReal l < squareFunction ψ f x} ≤
         ENNReal.ofReal A * (∫⁻ x, ‖f x‖ₑ ^ 2) / ENNReal.ofReal l ^ 2 := by
   obtain ⟨A, hA0, hA⟩ := h.lintegral_squareFunction_sq_le
-  refine ⟨A, hA0, fun f hf l hl => ?_⟩
-  have hmeas : AEMeasurable (fun x => squareFunction ψ f x ^ 2) volume :=
+  refine ⟨A, hA0, fun f hf l hl ↦ ?_⟩
+  have hmeas : AEMeasurable (fun x ↦ squareFunction ψ f x ^ 2) volume :=
     ((measurable_squareFunction ψ hf).pow_const 2).aemeasurable
   have hsub : {x | ENNReal.ofReal l < squareFunction ψ f x} ⊆
-      {x | ENNReal.ofReal l ^ 2 ≤ squareFunction ψ f x ^ 2} := fun x hx => by
+      {x | ENNReal.ofReal l ^ 2 ≤ squareFunction ψ f x ^ 2} := fun x hx ↦ by
     have hx' : ENNReal.ofReal l ≤ squareFunction ψ f x := le_of_lt hx
     show ENNReal.ofReal l ^ 2 ≤ squareFunction ψ f x ^ 2
     gcongr

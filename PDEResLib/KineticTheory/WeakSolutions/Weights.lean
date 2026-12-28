@@ -31,7 +31,7 @@ local notation "L²" => Lp ℝ 2 (volume : Measure (Vel d × Vel d))
 /-- The free transport derivative of a smooth weight is smooth. -/
 theorem contDiff_transportDeriv {w : Vel d × Vel d → ℝ} (hw : ContDiff ℝ ∞ w) :
     ContDiff ℝ ∞ (transportDeriv w) := by
-  rw [show transportDeriv w = fun p => fderiv ℝ w p (p.2, 0) from
+  rw [show transportDeriv w = fun p ↦ fderiv ℝ w p (p.2, 0) from
     funext (transportDeriv_eq_fderiv (hw.differentiable (by simp)))]
   exact (hw.fderiv_right (m := ∞) (by simp)).clm_apply (contDiff_snd.prodMk contDiff_const)
 
@@ -49,15 +49,15 @@ theorem HasWeakTransportEquation.congr_ae {g₀ : Vel d × Vel d → ℝ} {g : �
   have e := h φ η hη hηc hτ
   have hi {a b : Vel d × Vel d → ℝ} (hab : a =ᵐ[volume] b) (ψ : Vel d × Vel d → ℝ) :
       ∫ z, a z * ψ z = ∫ z, b z * ψ z :=
-    integral_congr_ae (hab.mono fun z hz => by simp only [hz])
+    integral_congr_ae (hab.mono fun z hz ↦ by simp only [hz])
   have hl : ∫ t in Ioo 0 T, (∫ z, f t z * φ.1 z) * deriv η t =
       ∫ t in Ioo 0 T, (∫ z, g t z * φ.1 z) * deriv η t :=
     setIntegral_congr_ae measurableSet_Ioo ((ae_restrict_iff' measurableSet_Ioo).1
-      (hfg.mono fun t ht => by rw [hi ht]))
+      (hfg.mono fun t ht ↦ by rw [hi ht]))
   have hr : ∫ t in Ioo 0 T, (source t φ + ∫ z, f t z * transportDeriv φ.1 z) * η t =
       ∫ t in Ioo 0 T, (source' t φ + ∫ z, g t z * transportDeriv φ.1 z) * η t :=
     setIntegral_congr_ae measurableSet_Ioo ((ae_restrict_iff' measurableSet_Ioo).1
-      ((hfg.and hs).mono fun t ht => by rw [hi ht.1, ht.2 φ]))
+      ((hfg.and hs).mono fun t ht ↦ by rw [hi ht.1, ht.2 φ]))
   rwa [hl, hr, hi h₀] at e
 
 /-- **Weighted equation**: `w f` solves the transport equation with source
@@ -65,28 +65,28 @@ theorem HasWeakTransportEquation.congr_ae {g₀ : Vel d × Vel d → ℝ} {g : �
 theorem HasWeakTransportEquation.mul_weight (h : HasWeakTransportEquation T f₀ f source)
     {w : Vel d × Vel d → ℝ} (hw : ContDiff ℝ ∞ w)
     (hf : ∀ᵐ t ∂volume.restrict (Ioo 0 T), LocallyIntegrable (f t) volume) :
-    HasWeakTransportEquation T (fun z => w z * f₀ z) (fun t z => w z * f t z)
-      (fun t φ => source t (phaseTestMul hw φ) + ∫ z, transportDeriv w z * f t z * φ.1 z) := by
+    HasWeakTransportEquation T (fun z ↦ w z * f₀ z) (fun t z ↦ w z * f t z)
+      (fun t φ ↦ source t (phaseTestMul hw φ) + ∫ z, transportDeriv w z * f t z * φ.1 z) := by
   intro φ η hη hηc hτ
   have e := h (phaseTestMul hw φ) η hη hηc hτ
   have hwd : Differentiable ℝ w := hw.differentiable (by simp)
   have hφd : Differentiable ℝ φ.1 := φ.2.1.differentiable (by simp)
   have hm (a : Vel d × Vel d → ℝ) :
       ∫ z, a z * (phaseTestMul hw φ).1 z = ∫ z, w z * a z * φ.1 z :=
-    integral_congr_ae (ae_of_all _ fun z => by simp only [phaseTestMul_apply]; ring)
+    integral_congr_ae (ae_of_all _ fun z ↦ by simp only [phaseTestMul_apply]; ring)
   have h₂ : ∀ᵐ t ∂volume.restrict (Ioo 0 T),
       ∫ z, f t z * transportDeriv (phaseTestMul hw φ).1 z =
         (∫ z, transportDeriv w z * f t z * φ.1 z) + ∫ z, w z * f t z * transportDeriv φ.1 z := by
     filter_upwards [hf] with t ht
-    have i₁ : Integrable (fun z => transportDeriv w z * f t z * φ.1 z) volume :=
+    have i₁ : Integrable (fun z ↦ transportDeriv w z * f t z * φ.1 z) volume :=
       (ht.integrable_smul_right_of_hasCompactSupport
         ((contDiff_transportDeriv hw).continuous.mul φ.2.1.continuous) φ.2.2.mul_left).congr
-        (ae_of_all _ fun z => by simp only [smul_eq_mul, Pi.mul_apply]; ring)
-    have i₂ : Integrable (fun z => w z * f t z * transportDeriv φ.1 z) volume :=
+        (ae_of_all _ fun z ↦ by simp only [smul_eq_mul, Pi.mul_apply]; ring)
+    have i₂ : Integrable (fun z ↦ w z * f t z * transportDeriv φ.1 z) volume :=
       (ht.integrable_smul_right_of_hasCompactSupport
         (hw.continuous.mul φ.2.transportDeriv.1.continuous) φ.2.transportDeriv.2.mul_left).congr
-        (ae_of_all _ fun z => by simp only [smul_eq_mul, Pi.mul_apply]; ring)
-    refine (integral_congr_ae (ae_of_all _ fun z => ?_)).trans (integral_add i₁ i₂)
+        (ae_of_all _ fun z ↦ by simp only [smul_eq_mul, Pi.mul_apply]; ring)
+    refine (integral_congr_ae (ae_of_all _ fun z ↦ ?_)).trans (integral_add i₁ i₂)
     change f t z * transportDeriv (w * φ.1) z =
       transportDeriv w z * f t z * φ.1 z + w z * f t z * transportDeriv φ.1 z
     rw [transportDeriv_mul hwd hφd]
@@ -96,7 +96,7 @@ theorem HasWeakTransportEquation.mul_weight (h : HasWeakTransportEquation T f₀
         ∫ t in Ioo 0 T, (source t (phaseTestMul hw φ) + (∫ z, transportDeriv w z * f t z * φ.1 z) +
           ∫ z, w z * f t z * transportDeriv φ.1 z) * η t :=
     setIntegral_congr_ae measurableSet_Ioo ((ae_restrict_iff' measurableSet_Ioo).1
-      (h₂.mono fun t ht => by rw [ht, add_assoc]))
+      (h₂.mono fun t ht ↦ by rw [ht, add_assoc]))
   simp only [hm] at e
   rw [hr] at e
   beta_reduce
@@ -112,24 +112,24 @@ is a weak solution with the phase potential `(v·∇ₓw) / w`. -/
 theorem isWeakSolution_of_mul_weight {u₀ : L²} (h : HasWeakTransportEquation T f₀ f source)
     (hf : ∀ᵐ t ∂volume.restrict (Ioo 0 T), LocallyIntegrable (f t) volume)
     (hw : ContDiff ℝ ∞ w) (hwpos : ∀ z, 0 < w z)
-    (hu₀ : (u₀ : Vel d × Vel d → ℝ) =ᵐ[volume] fun z => w z * f₀ z)
+    (hu₀ : (u₀ : Vel d × Vel d → ℝ) =ᵐ[volume] fun z ↦ w z * f₀ z)
     (hut : ∀ᵐ t ∂volume.restrict (Ioo 0 T),
-      (E.toL2 (u t) : Vel d × Vel d → ℝ) =ᵐ[volume] fun z => w z * f t z)
+      (E.toL2 (u t) : Vel d × Vel d → ℝ) =ᵐ[volume] fun z ↦ w z * f t z)
     (hsource : ∀ᵐ t ∂volume.restrict (Ioo 0 T),
       ∀ φ, source t (phaseTestMul hw φ) = F t (E.ofTest φ)) :
-    E.IsWeakSolution T (fun z => transportDeriv w z / w z) F u₀ u := by
-  refine (h.mul_weight hw hf).congr_ae hu₀.symm (hut.mono fun t ht => ht.symm) ?_
+    E.IsWeakSolution T (fun z ↦ transportDeriv w z / w z) F u₀ u := by
+  refine (h.mul_weight hw hf).congr_ae hu₀.symm (hut.mono fun t ht ↦ ht.symm) ?_
   filter_upwards [hut, hsource] with t ht hs
   intro φ
   rw [hs φ]
   congr 1
-  refine integral_congr_ae (ht.mono fun z hz => ?_)
+  refine integral_congr_ae (ht.mono fun z hz ↦ ?_)
   simp only [hz]
   field_simp [(hwpos z).ne']
 
 theorem continuous_transportDeriv_div (hw : ContDiff ℝ ∞ w) (hwpos : ∀ z, 0 < w z) :
-    Continuous fun z => transportDeriv w z / w z :=
-  (contDiff_transportDeriv hw).continuous.div hw.continuous fun z => (hwpos z).ne'
+    Continuous fun z ↦ transportDeriv w z / w z :=
+  (contDiff_transportDeriv hw).continuous.div hw.continuous fun z ↦ (hwpos z).ne'
 
 /-- **Weighted energy identity** for `|v·∇ₓw| ≤ m(v) w`, `m` continuous, under
 `∫₀ᵀ∫ m(v) (w f)² < ∞`. -/
@@ -137,16 +137,16 @@ theorem ae_energy_eq_of_mul_weight {u₀ : L²} (h : HasWeakTransportEquation T 
     (hf : ∀ᵐ t ∂volume.restrict (Ioo 0 T), LocallyIntegrable (f t) volume)
     (hw : ContDiff ℝ ∞ w) (hwpos : ∀ z, 0 < w z) {m : Vel d → ℝ} (hm : Continuous m)
     (hTw : ∀ z, |transportDeriv w z| ≤ m z.2 * w z)
-    (hu₀ : (u₀ : Vel d × Vel d → ℝ) =ᵐ[volume] fun z => w z * f₀ z)
+    (hu₀ : (u₀ : Vel d × Vel d → ℝ) =ᵐ[volume] fun z ↦ w z * f₀ z)
     (hut : ∀ᵐ t ∂volume.restrict (Ioo 0 T),
-      (E.toL2 (u t) : Vel d × Vel d → ℝ) =ᵐ[volume] fun z => w z * f t z)
+      (E.toL2 (u t) : Vel d × Vel d → ℝ) =ᵐ[volume] fun z ↦ w z * f t z)
     (hsource : ∀ᵐ t ∂volume.restrict (Ioo 0 T),
       ∀ φ, source t (phaseTestMul hw φ) = F t (E.ofTest φ))
     (hT : 0 < T) (hu : MemLp u 2 (volume.restrict (Ioo 0 T)))
     (hF : MemLp F 2 (volume.restrict (Ioo 0 T)))
     (hDt : ∀ᵐ t ∂volume.restrict (Ioo 0 T),
-      Integrable (fun z => m z.2 * E.toL2 (u t) z ^ 2) volume)
-    (hD : IntegrableOn (fun t => ∫ z, m z.2 * E.toL2 (u t) z ^ 2) (Ioo 0 T)) :
+      Integrable (fun z ↦ m z.2 * E.toL2 (u t) z ^ 2) volume)
+    (hD : IntegrableOn (fun t ↦ ∫ z, m z.2 * E.toL2 (u t) z ^ 2) (Ioo 0 T)) :
     ∀ᵐ t ∂volume.restrict (Ioo 0 T), ‖E.toL2 (u t)‖ ^ 2 = ‖u₀‖ ^ 2 +
       2 * ∫ τ in 0..t, (F τ (u τ) + ∫ z, transportDeriv w z / w z * E.toL2 (u τ) z ^ 2) := by
   have hcm (z : Vel d × Vel d) : |transportDeriv w z / w z| ≤ m z.2 := by
@@ -160,9 +160,9 @@ theorem ae_energy_eq_of_mul_weight_of_bounded {u₀ : L²} (h : HasWeakTransport
     (hf : ∀ᵐ t ∂volume.restrict (Ioo 0 T), LocallyIntegrable (f t) volume)
     (hw : ContDiff ℝ ∞ w) (hwpos : ∀ z, 0 < w z) {C : ℝ}
     (hTw : ∀ z, |transportDeriv w z| ≤ C * w z)
-    (hu₀ : (u₀ : Vel d × Vel d → ℝ) =ᵐ[volume] fun z => w z * f₀ z)
+    (hu₀ : (u₀ : Vel d × Vel d → ℝ) =ᵐ[volume] fun z ↦ w z * f₀ z)
     (hut : ∀ᵐ t ∂volume.restrict (Ioo 0 T),
-      (E.toL2 (u t) : Vel d × Vel d → ℝ) =ᵐ[volume] fun z => w z * f t z)
+      (E.toL2 (u t) : Vel d × Vel d → ℝ) =ᵐ[volume] fun z ↦ w z * f t z)
     (hsource : ∀ᵐ t ∂volume.restrict (Ioo 0 T),
       ∀ φ, source t (phaseTestMul hw φ) = F t (E.ofTest φ))
     (hT : 0 < T) (hu : MemLp u 2 (volume.restrict (Ioo 0 T)))

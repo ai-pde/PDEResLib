@@ -67,16 +67,16 @@ theorem MemW.entropy_le_exp_of_absorb (hab : a < b) (hW : G.MemW a b p q u w) (K
         D (u τ) - κ * (1 / 2 * ‖G.ι (u τ)‖ ^ 2 + ε * inner ℝ (G.ι (K (u τ))) (G.ι (u τ))) + σ τ)
     (hσ : IntervalIntegrable σ volume a b) {t : ℝ} (ht : t ∈ Icc a b) :
     1 / 2 * ‖G.continuousRep a b u t‖ ^ 2 +
-        ε * inner ℝ (G.continuousRep a b (fun τ => K (u τ)) t) (G.continuousRep a b u t) ≤
+        ε * inner ℝ (G.continuousRep a b (fun τ ↦ K (u τ)) t) (G.continuousRep a b u t) ≤
       Real.exp (-κ * (t - a)) * (1 / 2 * ‖G.continuousRep a b u a‖ ^ 2 +
-        ε * inner ℝ (G.continuousRep a b (fun τ => K (u τ)) a) (G.continuousRep a b u a)) +
+        ε * inner ℝ (G.continuousRep a b (fun τ ↦ K (u τ)) a) (G.continuousRep a b u a)) +
       ∫ τ in a..t, Real.exp (-κ * (t - τ)) * σ τ := by
-  set E : ℝ → ℝ := fun s => 1 / 2 * ‖G.continuousRep a b u s‖ ^ 2 +
-    ε * inner ℝ (G.continuousRep a b (fun τ => K (u τ)) s) (G.continuousRep a b u s) with hEdef
-  set e : ℝ → ℝ := fun τ => w τ (u τ) + ε * (Ks (w τ) (u τ) + w τ (K (u τ))) with hedef
+  set E : ℝ → ℝ := fun s ↦ 1 / 2 * ‖G.continuousRep a b u s‖ ^ 2 +
+    ε * inner ℝ (G.continuousRep a b (fun τ ↦ K (u τ)) s) (G.continuousRep a b u s) with hEdef
+  set e : ℝ → ℝ := fun τ ↦ w τ (u τ) + ε * (Ks (w τ) (u τ) + w τ (K (u τ))) with hedef
   have haI : a ∈ Icc a b := ⟨le_rfl, hab.le⟩
   have hbI : b ∈ Icc a b := ⟨hab.le, le_rfl⟩
-  have hE : ∀ s ∈ Icc a b, E s = E a + ∫ τ in a..s, e τ := fun s hs => by
+  have hE : ∀ s ∈ Icc a b, E s = E a + ∫ τ in a..s, e τ := fun s hs ↦ by
     have h : E s - E a = ∫ τ in a..s, e τ := hW.entropy_sub_eq hab K Ks hK ε haI hs
     exact (sub_eq_iff_eq_add.mp h).trans (add_comm _ _)
   have he : IntervalIntegrable e volume a b :=

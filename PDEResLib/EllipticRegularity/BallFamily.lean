@@ -59,9 +59,9 @@ structure IsBallClass (S : X → ℝ → Set (X → ℝ)) : Prop where
   restrict : ∀ z r z' r', 0 < r' → B.ball z' r' ⊆ B.ball z r → S z r ⊆ S z' r'
   /-- The class is closed under affine changes of the dependent variable with nonnegative slope.
   -/
-  affine : ∀ z r, ∀ u ∈ S z r, ∀ a b : ℝ, 0 ≤ a → (fun y => a * u y + b) ∈ S z r
+  affine : ∀ z r, ∀ u ∈ S z r, ∀ a b : ℝ, 0 ≤ a → (fun y ↦ a * u y + b) ∈ S z r
   /-- The class is closed under pointwise negation. -/
-  neg : ∀ z r, ∀ u ∈ S z r, (fun y => -u y) ∈ S z r
+  neg : ∀ z r, ∀ u ∈ S z r, (fun y ↦ -u y) ∈ S z r
 
 /-- The **measure-to-pointwise estimate** at every ball, with constants `μ₀, θ`. -/
 def MeasureToPointwiseBall (S : X → ℝ → Set (X → ℝ)) (μ₀ θ : ℝ) : Prop :=
@@ -96,12 +96,12 @@ theorem region_dichotomy {S : X → ℝ → Set (X → ℝ)} (hS : IsBallClass B
       ∀ᵐ y ∂μ.restrict (B.ball z (r / 4)), -w y ≤ 1 - θ := by
   set Q := I z r
   by_cases hA : ENNReal.ofReal μ₀ * μ Q ≤ μ {y | y ∈ Q ∧ w y ≤ 0}
-  · exact .inl (hMP z r hr w hw (h1.mono fun _ h => h.1) hA)
+  · exact .inl (hMP z r hr w hw (h1.mono fun _ h ↦ h.1) hA)
   by_cases hB : ENNReal.ofReal μ₀ * μ Q ≤ μ {y | y ∈ Q ∧ -w y ≤ 0}
-  · exact .inr (hMP z r hr _ (hS.neg _ _ w hw) (h1.mono fun _ h => h.2) hB)
+  · exact .inr (hMP z r hr _ (hS.neg _ _ w hw) (h1.mono fun _ h ↦ h.2) hB)
   exfalso
   have hcov : μ Q ≤ μ {y | y ∈ Q ∧ w y ≤ 0} + μ {y | y ∈ Q ∧ -w y ≤ 0} :=
-    (measure_mono fun y hy => by
+    (measure_mono fun y hy ↦ by
       rcases le_total (w y) 0 with h | h
       exacts [.inl ⟨hy, h⟩, .inr ⟨hy, by linarith⟩]).trans (measure_union_le _ _)
   have h2 : ENNReal.ofReal μ₀ + ENNReal.ofReal μ₀ ≤ 1 := by
@@ -125,9 +125,9 @@ theorem decay_step_region {S : X → ℝ → Set (X → ℝ)} (hS : IsBallClass 
   · exact ⟨a, a, le_rfl, by simp, h'⟩
   have hs : 0 < b - a := sub_pos.mpr hab
   -- normalize: `v = (2u − (a + b))/(b − a)`, so `|v| ≤ 1` on `B(z, r)`
-  set v : X → ℝ := fun y => 2 / (b - a) * u y + -(a + b) / (b - a)
+  set v : X → ℝ := fun y ↦ 2 / (b - a) * u y + -(a + b) / (b - a)
   have hv : v ∈ S z r := hS.affine z r u hu _ _ (by positivity)
-  have hvs : ∀ y, v y * (b - a) = 2 * u y - (a + b) := fun y => by
+  have hvs : ∀ y, v y * (b - a) = 2 * u y - (a + b) := fun y ↦ by
     simp only [v]; field_simp; ring
   have hv1 : ∀ᵐ y ∂μ.restrict (B.ball z r), v y ≤ 1 ∧ -v y ≤ 1 := by
     filter_upwards [h] with y hy
@@ -153,12 +153,12 @@ theorem decay_iterate_region {S : X → ℝ → Set (X → ℝ)} (hS : IsBallCla
     ∃ a b, a ≤ b ∧ b - a ≤ (1 - θ / 2) ^ k * (2 * M) ∧
       ∀ᵐ y ∂μ.restrict (B.ball z (R / 2 / 4 ^ k)), a ≤ u y ∧ u y ≤ b := by
   have hzR : B.ball z (R / 2) ⊆ B.ball x R := B.ball_subset_ball x z R (R / 2) hz le_rfl
-  have hsub : ∀ k : ℕ, B.ball z (R / 2 / 4 ^ k) ⊆ B.ball x R := fun k =>
+  have hsub : ∀ k : ℕ, B.ball z (R / 2 / 4 ^ k) ⊆ B.ball x R := fun k ↦
     (B.ball_mono z (div_le_self (by positivity) (one_le_pow₀ (by norm_num)))).trans hzR
   induction k with
   | zero =>
     refine ⟨-M, M, by linarith [nonneg_of_ae_abs_le_ball B hR hM], by rw [pow_zero, one_mul]; linarith, ?_⟩
-    exact ae_restrict_of_ae_restrict_of_subset (hsub 0) (hM.mono fun y hy => abs_le.mp hy)
+    exact ae_restrict_of_ae_restrict_of_subset (hsub 0) (hM.mono fun y hy ↦ abs_le.mp hy)
   | succ k ih =>
     obtain ⟨a, b, hab, hba, h⟩ := ih
     obtain ⟨a', b', hab', hba', h'⟩ := decay_step_region B hS hμ₀' hθ' hMP (by positivity)
@@ -215,6 +215,6 @@ theorem exists_holder_ballFamily {S : X → ℝ → Set (X → ℝ)} (hS : IsBal
       (∀ᵐ y ∂μ.restrict (B.ball x R), |u y| ≤ M) →
       ∀ z ∈ B.ball x (R / 2), ∀ r, 0 < r → r ≤ R / 2 →
         ∃ c : ℝ, ∀ᵐ y ∂μ.restrict (B.ball z r), |u y - c| ≤ C * (r / R) ^ α * M :=
-  exists_holder_region B hS (I := fun z r => B.ball z (r / 2)) hμ₀' hθ hθ' hMP
+  exists_holder_region B hS (I := fun z r ↦ B.ball z (r / 2)) hμ₀' hθ hθ' hMP
 
 end EllipticRegularity

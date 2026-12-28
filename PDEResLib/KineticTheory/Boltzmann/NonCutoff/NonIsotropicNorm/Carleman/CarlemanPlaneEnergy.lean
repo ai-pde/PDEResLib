@@ -41,7 +41,7 @@ theorem fullPlaneEnergy_comparable {α β α' β' s ρ : ℝ}
   obtain ⟨C, hC, H⟩ := exists_lintegral_submodule_norm_rpow_mul_bracket_mul_gaussian_comparable
     (E := V) (m := 2) (by norm_num)
     (by simpa using hα) (by simpa using hα') hSum hρ
-  refine ⟨C, hC, fun g => ?_⟩
+  refine ⟨C, hC, fun g ↦ ?_⟩
   let I (a b : ℝ) (v : V) (e : S) := ∫⁻ y : (ℝ ∙ (e : V))ᗮ,
     ENNReal.ofReal (‖y‖ ^ a * bracket y ^ b * Real.exp (-(ρ * ‖v + (y : V)‖ ^ 2)))
   have hpt (v : V) (e : S) :
@@ -78,9 +78,9 @@ theorem fullPlaneEnergy_comparable {α β α' β' s ρ : ℝ}
       ∂sphereMeasure 3) ≤ C * (∫⁻ v : V, ∫⁻ e : S,
         (∫⁻ t in Ioi (0 : ℝ), I a' b' v e * W v e t) ∂sphereMeasure 3)
     simp_rw [← lintegral_const_mul' C _ hC, ← mul_assoc]
-    exact lintegral_mono fun v => lintegral_mono fun e => lintegral_mono fun t =>
+    exact lintegral_mono fun v ↦ lintegral_mono fun e ↦ lintegral_mono fun t ↦
       mul_le_mul_left (h v e) _
-  exact ⟨htransfer (fun v e => (hpt v e).1), htransfer (fun v e => (hpt v e).2)⟩
+  exact ⟨htransfer (fun v e ↦ (hpt v e).1), htransfer (fun v e ↦ (hpt v e).2)⟩
 
 /-- The model plane energy restricted to the cone for the angular cutoff. -/
 def conePlaneEnergy (α β s ρ L : ℝ) (g : V → ℝ) : ℝ≥0∞ :=
@@ -101,11 +101,11 @@ theorem conePlaneEnergy_le_and_fullPlaneEnergy_le {α β s ρ L : ℝ}
       fullPlaneEnergy α β s ρ g ≤ conePlaneEnergy α β s ρ L g +
         C * (∫⁻ v : V, ENNReal.ofReal (bracket v ^ (α + β - 1) * g v ^ 2)) := by
   obtain ⟨C, hC, hEnv⟩ := discardedPlaneEnergyAtRadius_envelope hs hρ hL hα hp
-  refine ⟨C, hC, fun g hg => ?_⟩
+  refine ⟨C, hC, fun g hg ↦ ?_⟩
   obtain ⟨J, hJ, hJpt, hJint⟩ := hEnv g hg
   unfold conePlaneEnergy fullPlaneEnergy
   constructor
-  · exact lintegral_mono fun v => lintegral_mono fun e => lintegral_mono fun t =>
+  · exact lintegral_mono fun v ↦ lintegral_mono fun e ↦ lintegral_mono fun t ↦
       mul_le_mul_left (setLIntegral_le_lintegral _ _) _
   · let U (v : V) (e : S) (t : ℝ) :=
       (∫⁻ y : (ℝ ∙ (e : V))ᗮ in {y | L * t ≤ ‖y‖}, ENNReal.ofReal
@@ -122,7 +122,7 @@ theorem conePlaneEnergy_le_and_fullPlaneEnergy_le {α β s ρ L : ℝ}
       let W (t : ℝ) := ENNReal.ofReal (t ^ (-1 - 2 * s) * (g (v + t • (e : V)) - g v) ^ 2)
       let B (t : ℝ) := ∫⁻ y : Y in {y | ‖y‖ ≤ L * t}, G y * W t
       have hG : Measurable G :=
-        (((by fun_prop : Measurable fun y : Y => ‖y‖ ^ α).mul
+        (((by fun_prop : Measurable fun y : Y ↦ ‖y‖ ^ α).mul
           (continuous_bracket_rpow β).measurable).mul (by fun_prop)).ennreal_ofReal
       have hW : Measurable W := by unfold W; fun_prop
       let A := {z : ℝ × Y | ‖z.2‖ ≤ L * z.1}
@@ -147,14 +147,14 @@ theorem conePlaneEnergy_le_and_fullPlaneEnergy_le {α β s ρ L : ℝ}
         rw [← lintegral_mul_const' _ _ (by exact ENNReal.ofReal_ne_top),
           ← lintegral_add_compl _ hA₀]
         have hcond : {y : Y | L * t ≤ ‖y‖}ᶜ ⊆ {y | ‖y‖ ≤ L * t} :=
-          fun _ h => (lt_of_not_ge (show ¬ L * t ≤ ‖_‖ from h)).le
+          fun _ h ↦ (lt_of_not_ge (show ¬ L * t ≤ ‖_‖ from h)).le
         have hcone : (∫⁻ y : Y in {y | L * t ≤ ‖y‖}, G y * W t) = U v e t := by
           unfold U
           exact lintegral_mul_const' _ _ ENNReal.ofReal_ne_top
         rw [hcone, add_comm]
         exact add_le_add_left (lintegral_mono_set hcond) _
       have hbound : (∫⁻ t in Ioi (0 : ℝ), B t) ≤ J (v, e) := by
-        refine (le_of_eq (setLIntegral_congr_fun measurableSet_Ioi (fun t _ => ?_))).trans
+        refine (le_of_eq (setLIntegral_congr_fun measurableSet_Ioi (fun t _ ↦ ?_))).trans
           (hJpt v e)
         unfold B
         apply lintegral_congr
@@ -164,14 +164,14 @@ theorem conePlaneEnergy_le_and_fullPlaneEnergy_le {α β s ρ L : ℝ}
           (bracket_rpow_nonneg _ _)) (Real.exp_nonneg _))]
         congr 1
         ring
-      refine le_trans (setLIntegral_mono' measurableSet_Ioi (fun t _ => hpoint t)) ?_
+      refine le_trans (setLIntegral_mono' measurableSet_Ioi (fun t _ ↦ hpoint t)) ?_
       rw [lintegral_add_left hB]
       exact add_le_add_left hbound _
-    refine (lintegral_mono fun v => lintegral_mono (hv v)).trans ?_
+    refine (lintegral_mono fun v ↦ lintegral_mono (hv v)).trans ?_
     let Z (p : V × S) := ∫⁻ t in Ioi (0 : ℝ), U p.1 p.2 t
     have hsplit (v : V) : (∫⁻ e : S, J (v, e) + Z (v, e) ∂sphereMeasure 3) =
         (∫⁻ e : S, J (v, e) ∂sphereMeasure 3) + ∫⁻ e : S, Z (v, e) ∂sphereMeasure 3 :=
-      lintegral_add_left (hJ.of_uncurry_left (f := fun v e => J (v, e)) (x := v)) _
+      lintegral_add_left (hJ.of_uncurry_left (f := fun v e ↦ J (v, e)) (x := v)) _
     change (∫⁻ v : V, ∫⁻ e : S, J (v, e) + Z (v, e) ∂sphereMeasure 3) ≤ _
     simp_rw [hsplit]
     rw [lintegral_add_left hJ.lintegral_prod_right', add_comm]

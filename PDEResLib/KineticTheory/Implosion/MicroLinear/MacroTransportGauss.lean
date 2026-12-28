@@ -38,7 +38,7 @@ open SymCalc PhaseCalc
 /-- `⟨w⟩^N µ(w)` is bounded. -/
 theorem bracket_pow_mu_le (N : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ w : Vel 3, bracket w ^ N * mu w ≤ C := by
   obtain ⟨C1, hC1⟩ := FMAux.bracket_pow_sqrt_mu_le N
-  refine ⟨max C1 0 * √muConst, by positivity, fun w => ?_⟩
+  refine ⟨max C1 0 * √muConst, by positivity, fun w ↦ ?_⟩
   have hm0 : 0 ≤ mu w := by unfold mu maxwellian; positivity
   have hJ := bracket_pos w
   calc bracket w ^ N * mu w = (bracket w ^ N * √(mu w)) * √(mu w) := by
@@ -54,7 +54,7 @@ theorem gauss_local_decay (B' : Background) (s : ℝ) (h : PhaseFn) (a : MI) {K 
     (X₀ : Vel 3) : ∃ C, ∀ Y ∈ Metric.ball X₀ 1, ∀ W, bracket W ^ 4 * |pdXV a 0 h Y W| ≤ C := by
   obtain ⟨cφ, hcφ, hφ⟩ := FMAux.lower_on_ball Wt.contDiff.continuous (phi_pos Wt) X₀
   obtain ⟨cC, hcC, hCs⟩ := FMAux.lower_on_ball (SpAux.contDiff_Cs B' s).continuous
-    (fun X => B'.Cs_pos s X) X₀
+    (fun X ↦ B'.Cs_pos s X) X₀
   obtain ⟨U, hU⟩ := (isCompact_closedBall X₀ 1).exists_bound_of_continuousOn
     (f := B'.Ubar) B'.P.contDiff_vel.continuous.continuousOn
   obtain ⟨CM, hCM⟩ := (isCompact_closedBall X₀ 1).exists_bound_of_continuousOn
@@ -64,7 +64,7 @@ theorem gauss_local_decay (B' : Background) (s : ℝ) (h : PhaseFn) (a : MI) {K 
   have hCM0 : 0 ≤ CM := (norm_nonneg _).trans (hCM X₀ (Metric.mem_closedBall_self zero_le_one))
   set A := 1 + U + CM
   set K' : ℝ := max K 0
-  refine ⟨A ^ 4 * K' * (cC⁻¹ ^ 3 * Cμ) / cφ ^ a.abs, fun Y hY W => ?_⟩
+  refine ⟨A ^ 4 * K' * (cC⁻¹ ^ 3 * Cμ) / cφ ^ a.abs, fun Y hY W ↦ ?_⟩
   have hYc := Metric.ball_subset_closedBall hY
   have hC := B'.Cs_pos s Y
   have hφY := phi_pos Wt Y
@@ -121,10 +121,10 @@ theorem LDX_gauss (B' : Background) (s : ℝ) {h : PhaseFn} (hS : Sm h)
     (hD : ∀ a : MI, ∃ K : ℝ, ∃ N : ℕ, ∀ Y V,
       |B'.Dab Wt s a 0 h Y V| ≤ K * bracket (B'.Vring s Y V) ^ N * B'.M1 s Y V) :
     FMAux.LDX h := by
-  refine ⟨hS, fun l X₀ => ?_⟩
+  refine ⟨hS, fun l X₀ ↦ ?_⟩
   obtain ⟨K, N, hK⟩ := hD (cnt l)
   obtain ⟨C, hC⟩ := gauss_local_decay Wt B' s h (cnt l) hK X₀
-  refine ⟨C, fun Y hY W => ?_⟩
+  refine ⟨C, fun Y hY W ↦ ?_⟩
   rw [FMAux.ddL_eX_slice hS, FMAux.dXL_slice_eq hS]
   exact hC Y hY W
 
@@ -139,7 +139,7 @@ theorem iv_coef_le (B' : Background) (s : ℝ) {h : PhaseFn} (hL : FMAux.LDX h)
   have hS := hL.1
   have e : Wt.φ X ^ t.length * dXL t (FMAux.Iv h) X = ∫ V, B'.Dab Wt s (cnt t) 0 h X V := by
     rw [hL.dXL_Iv, FMAux.Iv, ← integral_const_mul]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun V => ?_)
+    refine integral_congr_ae (Filter.Eventually.of_forall fun V ↦ ?_)
     show Wt.φ X ^ t.length * ddL (t.map eX) h X V = _
     rw [FMAux.ddL_eX_slice hS, FMAux.dXL_slice_eq hS]
     simp only [Dab, miabs_cnt, FMAux.miabs_zero, pow_zero, mul_one]
@@ -153,7 +153,7 @@ theorem iv_coef_le (B' : Background) (s : ℝ) {h : PhaseFn} (hL : FMAux.LDX h)
       _ ≤ ∫⁻ V, ‖B'.Dab Wt s (cnt t) 0 h X V‖ₑ := enorm_integral_le_lintegral_enorm _
       _ ≤ ∫⁻ V, ENNReal.ofReal K *
             ENNReal.ofReal ((bracket (B'.Vring s X V) ^ N * √(B'.M1 s X V)) ^ 2) := by
-          refine lintegral_mono fun V => ?_
+          refine lintegral_mono fun V ↦ ?_
           rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_mul hK0]
           refine ENNReal.ofReal_le_ofReal ((hD V).trans (le_of_eq ?_))
           rw [mul_pow, Real.sq_sqrt (B'.M1_pos s X V).le, ← pow_mul, mul_comm N 2]
@@ -175,7 +175,7 @@ theorem En_mono {m n : ℕ} (h : m ≤ n) (w : Vel 3 → ℝ) (X : Vel 3) :
     FMAux.En Wt m w X ≤ FMAux.En Wt n w X := by
   unfold FMAux.En
   exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.2 (by omega))
-    fun _ _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
+    fun _ _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 
 /-- **The rest of the Leibniz expansion**: `|D_{a,b}(wH) − φ₁^{|a|}∂^a w D_{0,b}H| ≤
 2^{|a|} K E ⟨V̊⟩^N M₁^{1/2}` when `|D_p H| ≤ K⟨V̊⟩^N M₁^{1/2}` at `X` (`|p| ≤ |a| + |b|`) and
@@ -213,7 +213,7 @@ theorem Dab_mulX_rest_le (B' : Background) (s : ℝ) {w : Vel 3 → ℝ} (hw : C
           (Wt.φ X ^ ((partsNR (lX a))[j.1]).1.length * dXL ((partsNR (lX a))[j.1]).1 w X) *
             B'.Dab Wt s (cnt ((partsNR (lX a))[j.1]).2) b H X V|
       ≤ ∑ _j : Fin (partsNR (lX a)).length, E * G :=
-        (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => h2 j)
+        (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ ↦ h2 j)
     _ = (partsNR (lX a)).length * (E * G) := by simp
     _ ≤ 2 ^ a.abs * (E * G) := by gcongr
     _ = _ := by rw [hGd]; ring
@@ -228,7 +228,7 @@ theorem Dab_mulX_le (B' : Background) (s : ℝ) {w : Vel 3 → ℝ} (hw : ContDi
     (V : Vel 3) :
     |B'.Dab Wt s a b (mulX w H) X V| ≤
       (1 + 2 ^ a.abs) * K * E * bracket (B'.Vring s X V) ^ N * √(B'.M1 s X V) := by
-  have hr := Dab_mulX_rest_le Wt B' s hw hH a b hE0 X hK (fun t ht => hE t ht.le) V
+  have hr := Dab_mulX_rest_le Wt B' s hw hH a b hE0 X hK (fun t ht ↦ hE t ht.le) V
   obtain ⟨G, hGd⟩ : ∃ G, G = K * bracket (B'.Vring s X V) ^ N * √(B'.M1 s X V) := ⟨_, rfl⟩
   have hG0 : 0 ≤ G := hGd ▸ (abs_nonneg _).trans (hK (0, 0) (mem_miPairs.2 (by
     simp [FMAux.miabs_zero])) V)
@@ -260,7 +260,7 @@ theorem Dab_mulX_gauss_le (B' : Background) (s : ℝ) {w : Vel 3 → ℝ} (hw : 
     (V : Vel 3) :
     |B'.Dab Wt s a b (mulX w H) X V| ≤ (1 + 2 ^ a.abs) * K *
       √(FMAux.En Wt a.abs w X) * bracket (B'.Vring s X V) ^ N * √(B'.M1 s X V) :=
-  Dab_mulX_le Wt B' s hw hH a b (Real.sqrt_nonneg _) X hK (fun t ht => by
+  Dab_mulX_le Wt B' s hw hH a b (Real.sqrt_nonneg _) X hK (fun t ht ↦ by
     rw [← Real.sqrt_sq_eq_abs]; exact Real.sqrt_le_sqrt (FMAux.le_En Wt w X ht)) V
 
 /-- `E_m(w)(X)` is bounded when every weighted derivative of `w` is bounded at `X`. -/
@@ -268,7 +268,7 @@ theorem En_le_of_bdd {w : Vel 3 → ℝ} (m : ℕ) (X : Vel 3) (C : List (Fin 3)
     (hC : ∀ t, |Wt.φ X ^ t.length * dXL t w X| ≤ C t) :
     FMAux.En Wt m w X ≤ ∑ j ∈ Finset.range (m + 1), ∑ r : Fin j → Fin 3, C (List.ofFn r) ^ 2 := by
   unfold FMAux.En
-  refine Finset.sum_le_sum fun j _ => Finset.sum_le_sum fun r _ => ?_
+  refine Finset.sum_le_sum fun j _ ↦ Finset.sum_le_sum fun r _ ↦ ?_
   have := hC (List.ofFn r)
   rw [List.length_ofFn] at this
   rw [← sq_abs]
@@ -289,25 +289,25 @@ theorem projMacro_gauss_le {m G : Idx → PhaseFn} (hG : GaussSym B Wt m G)
       |B'.Dab Wt s a b (B'.projMacro s (G (B', s))) X V| ≤
         K * w (B', s) X * bracket (B'.Vring s X V) ^ (2 * (a.abs + b.abs + 2)) * √(B'.M1 s X V) :=
             by
-  choose Cp hCp0 hCp using fun (l : Fin 5) (a' : MI) =>
+  choose Cp hCp0 hCp using fun (l : Fin 5) (a' : MI) ↦
     GaussSym.Dab_le (hG.mul (gsym_basis B Wt l)) a' 0
-  choose KB hKB0 hKB using fun (l : Fin 5) (p : MI × MI) => FMAux.Dab_basis_le B Wt l p.1 p.2
-  set Iμ : ℕ → ℝ := fun N => (∫⁻ u : Vel 3, ENNReal.ofReal (bracket u ^ (2 * N) * mu u)).toReal
-  have hIμ0 : ∀ N, 0 ≤ Iμ N := fun N => ENNReal.toReal_nonneg
-  set Ew : Fin 5 → ℝ := fun l => ∑ j ∈ Finset.range (a.abs + 1), ∑ r : Fin j → Fin 3,
+  choose KB hKB0 hKB using fun (l : Fin 5) (p : MI × MI) ↦ FMAux.Dab_basis_le B Wt l p.1 p.2
+  set Iμ : ℕ → ℝ := fun N ↦ (∫⁻ u : Vel 3, ENNReal.ofReal (bracket u ^ (2 * N) * mu u)).toReal
+  have hIμ0 : ∀ N, 0 ≤ Iμ N := fun N ↦ ENNReal.toReal_nonneg
+  set Ew : Fin 5 → ℝ := fun l ↦ ∑ j ∈ Finset.range (a.abs + 1), ∑ r : Fin j → Fin 3,
     (Cp l (cnt (List.ofFn r)) * K0 * Iμ ((cnt (List.ofFn r)).abs + n + 2)) ^ 2
-  have hEw0 : ∀ l, 0 ≤ Ew l := fun l => Finset.sum_nonneg fun _ _ =>
-    Finset.sum_nonneg fun _ _ => sq_nonneg _
-  set KBl : Fin 5 → ℝ := fun l => ∑ p ∈ miPairs (a.abs + b.abs), KB l p
-  have hKBl0 : ∀ l, 0 ≤ KBl l := fun l => Finset.sum_nonneg fun p _ => hKB0 l p
+  have hEw0 : ∀ l, 0 ≤ Ew l := fun l ↦ Finset.sum_nonneg fun _ _ ↦
+    Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  set KBl : Fin 5 → ℝ := fun l ↦ ∑ p ∈ miPairs (a.abs + b.abs), KB l p
+  have hKBl0 : ∀ l, 0 ≤ KBl l := fun l ↦ Finset.sum_nonneg fun p _ ↦ hKB0 l p
   refine ⟨∑ l, (1 + 2 ^ a.abs) * KBl l * √(Ew l),
-    Finset.sum_nonneg fun l _ => by have := hKBl0 l; positivity, fun B' hB' s hs X V => ?_⟩
+    Finset.sum_nonneg fun l _ ↦ by have := hKBl0 l; positivity, fun B' hB' s hs X V ↦ ?_⟩
   have hadm : SpAux.Adm B (B', s) := ⟨hB', hs⟩
   set g0 := G (B', s)
   have hg0 : Sm g0 := hG.smooth _ hadm
   -- the products `g₀Φₗ`
   have hprod : ∀ (l : Fin 5) (a' : MI) (Y W : Vel 3),
-      |B'.Dab Wt s a' 0 (fun Y W => g0 Y W * B'.basis l s Y W) Y W| ≤
+      |B'.Dab Wt s a' 0 (fun Y W ↦ g0 Y W * B'.basis l s Y W) Y W| ≤
         Cp l a' * K0 * w (B', s) Y * bracket (B'.Vring s Y W) ^ (2 * (a'.abs + n + 2)) *
           B'.M1 s Y W := by
     intro l a' Y W
@@ -330,32 +330,32 @@ theorem projMacro_gauss_le {m G : Idx → PhaseFn} (hG : GaussSym B Wt m G)
           rw [hq]
           gcongr
           omega
-  have hL : ∀ l : Fin 5, FMAux.LDX (fun Y W => g0 Y W * B'.basis l s Y W) := fun l =>
-    LDX_gauss Wt B' s (hg0.mul (FMAux.sm_basis B' l s)) fun a' =>
-      ⟨Cp l a' * K0 * Kw, 2 * (a'.abs + n + 2), fun Y W => (hprod l a' Y W).trans (by
+  have hL : ∀ l : Fin 5, FMAux.LDX (fun Y W ↦ g0 Y W * B'.basis l s Y W) := fun l ↦
+    LDX_gauss Wt B' s (hg0.mul (FMAux.sm_basis B' l s)) fun a' ↦
+      ⟨Cp l a' * K0 * Kw, 2 * (a'.abs + n + 2), fun Y W ↦ (hprod l a' Y W).trans (by
         have := hwb (B', s) hadm Y; have := hCp0 l a'
         have := (B'.M1_pos s Y W).le; have := bracket_pos (B'.Vring s Y W)
         gcongr)⟩
-  set cl : Fin 5 → Vel 3 → ℝ := fun l => FMAux.Iv (fun Y W => g0 Y W * B'.basis l s Y W)
-  have hcl : ∀ l, ContDiff ℝ ∞ (cl l) := fun l => (hL l).contDiff
+  set cl : Fin 5 → Vel 3 → ℝ := fun l ↦ FMAux.Iv (fun Y W ↦ g0 Y W * B'.basis l s Y W)
+  have hcl : ∀ l, ContDiff ℝ ∞ (cl l) := fun l ↦ (hL l).contDiff
   have hEn : ∀ l, FMAux.En Wt a.abs (cl l) X ≤ w (B', s) X ^ 2 * Ew l := by
     intro l
-    refine (En_le_of_bdd Wt a.abs X (fun t => Cp l (cnt t) * K0 * Iμ ((cnt t).abs + n + 2) *
-      w (B', s) X) fun t => ?_).trans (le_of_eq ?_)
+    refine (En_le_of_bdd Wt a.abs X (fun t ↦ Cp l (cnt t) * K0 * Iμ ((cnt t).abs + n + 2) *
+      w (B', s) X) fun t ↦ ?_).trans (le_of_eq ?_)
     · have hc0 : 0 ≤ Cp l (cnt t) * K0 * w (B', s) X := by
         have := hCp0 l (cnt t); have := hw0 (B', s) X; positivity
-      refine (iv_coef_le Wt B' s (hL l) t hc0 X (N := (cnt t).abs + n + 2) fun W => ?_).trans
+      refine (iv_coef_le Wt B' s (hL l) t hc0 X (N := (cnt t).abs + n + 2) fun W ↦ ?_).trans
         (le_of_eq (by ring))
       refine (hprod l (cnt t) X W).trans (le_of_eq ?_)
       ring
     · simp only [Ew, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun r _ => ?_
+      refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun r _ ↦ ?_
       ring
   -- `P_M g₀ = Σₗ cₗ Φₗ`
-  have hP : B'.projMacro s g0 = fun X V => ∑ l, mulX (cl l) (B'.basis l s) X V := by
+  have hP : B'.projMacro s g0 = fun X V ↦ ∑ l, mulX (cl l) (B'.basis l s) X V := by
     funext X V
     simp only [projMacro, pairV, mulX, cl, FMAux.Iv]
-  have hS : ∀ l, Sm (mulX (cl l) (B'.basis l s)) := fun l =>
+  have hS : ∀ l, Sm (mulX (cl l) (B'.basis l s)) := fun l ↦
     (FMAux.sm_basis B' l s).mulX (hcl l)
   rw [hP, FMAux.Dab_finsum B' Wt s Finset.univ hS a b X V]
   have hw := hw0 (B', s) X
@@ -366,7 +366,7 @@ theorem projMacro_gauss_le {m G : Idx → PhaseFn} (hG : GaussSym B Wt m G)
         √(B'.M1 s X V) := by
     intro l
     refine (Dab_mulX_gauss_le Wt B' s (hcl l) (FMAux.sm_basis B' l s) a b X
-      (K := KBl l) (N := 2 * (a.abs + b.abs + 2)) (fun p hp W => ?_) V).trans ?_
+      (K := KBl l) (N := 2 * (a.abs + b.abs + 2)) (fun p hp W ↦ ?_) V).trans ?_
     rotate_left
     · rw [← hJ]
       have hE := Real.sqrt_le_sqrt (hEn l)
@@ -386,13 +386,13 @@ theorem projMacro_gauss_le {m G : Idx → PhaseFn} (hG : GaussSym B Wt m G)
     · refine (hKB l p B' hB' s hs X W).trans ?_
       have hp' := mem_miPairs_iff_ml.1 hp
       have hj := one_le_bracket (B'.Vring s X W)
-      have h1 : KB l p ≤ KBl l := Finset.single_le_sum (f := fun p => KB l p)
-        (fun p _ => hKB0 l p) hp
+      have h1 : KB l p ≤ KBl l := Finset.single_le_sum (f := fun p ↦ KB l p)
+        (fun p _ ↦ hKB0 l p) hp
       have h2 : bracket (B'.Vring s X W) ^ (2 * (p.1.abs + p.2.abs + 2)) ≤
           bracket (B'.Vring s X W) ^ (2 * (a.abs + b.abs + 2)) := pow_le_pow_right₀ hj (by omega)
       exact mul_le_mul_of_nonneg_right (mul_le_mul h1 h2 (pow_nonneg (bracket_pos _).le _)
         (hKBl0 l)) (Real.sqrt_nonneg _)
-  refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum fun l _ => hl l).trans
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum fun l _ ↦ hl l).trans
     (le_of_eq ?_))
   simp only [Finset.sum_mul, hJ]
 
@@ -401,31 +401,31 @@ theorem projMacro_gauss_le {m G : Idx → PhaseFn} (hG : GaussSym B Wt m G)
 
 /-- `V·∇_X Φᵢ` is a symbol of order `φ₁⁻¹C̄_s⟨V̊⟩⁵M₁^{1/2}`. -/
 theorem gsym_FTPhi (i : Fin 5) :
-    GaussSym B Wt (fun j X V => (Wt.φ X)⁻¹ * j.1.Cs j.2 X * jv j X V ^ 5 * √(j.1.M1 j.2 X V))
-      (fun j => freeTransport (j.1.basis i j.2)) := by
+    GaussSym B Wt (fun j X V ↦ (Wt.φ X)⁻¹ * j.1.Cs j.2 X * jv j X V ^ 5 * √(j.1.M1 j.2 X V))
+      (fun j ↦ freeTransport (j.1.basis i j.2)) := by
   have hd : ∀ k : Fin 3, GaussSym B Wt
-      (fun j X V => jv j X V ^ 2 * √(j.1.M1 j.2 X V) / gX Wt j X V)
-      (fun j => pdX k (j.1.basis i j.2)) := fun k =>
-    (gsym_basis B Wt i).pdX k fun j _ X V => by
+      (fun j X V ↦ jv j X V ^ 2 * √(j.1.M1 j.2 X V) / gX Wt j X V)
+      (fun j ↦ pdX k (j.1.basis i j.2)) := fun k ↦
+    (gsym_basis B Wt i).pdX k fun j _ X V ↦ by
       have := phi_pos Wt X; have := jv_pos j X V; simp only [gX]; positivity
-  have hs := PhaseSpace.IsSymbol.sum Finset.univ fun k (_ : k ∈ Finset.univ) =>
+  have hs := PhaseSpace.IsSymbol.sum Finset.univ fun k (_ : k ∈ Finset.univ) ↦
     (gsym_coordV B Wt k).mul (hd k)
-  have h := hs.congr_order (m' := fun j X V =>
-    (Wt.φ X)⁻¹ * j.1.Cs j.2 X * jv j X V ^ 5 * √(j.1.M1 j.2 X V)) fun j _ X V => by
+  have h := hs.congr_order (m' := fun j X V ↦
+    (Wt.φ X)⁻¹ * j.1.Cs j.2 X * jv j X V ^ 5 * √(j.1.M1 j.2 X V)) fun j _ X V ↦ by
       have := phi_pos Wt X; have := jv_pos j X V
       simp only [gX]
       field_simp
-  exact h.congr fun j _ X V => (freeTransport_eq_sum _ X V).symm
+  exact h.congr fun j _ X V ↦ (freeTransport_eq_sum _ X V).symm
 
 
 /-- The Gaussian kernels `V·∇_XΦᵢ` (`t = (none, i)`) and `VₖΦᵢ` (`t = (some k, i)`) (as
 `CrossAux.Gf`). -/
-def Gf (t : Option (Fin 3) × Fin 5) : Idx → PhaseFn := fun j =>
-  t.1.elim (freeTransport (j.1.basis t.2 j.2)) fun k => mulV k (j.1.basis t.2 j.2)
+def Gf (t : Option (Fin 3) × Fin 5) : Idx → PhaseFn := fun j ↦
+  t.1.elim (freeTransport (j.1.basis t.2 j.2)) fun k ↦ mulV k (j.1.basis t.2 j.2)
 
 /-- Their scales: `C̄_s φ₁⁻¹` for `V·∇_XΦᵢ`, `C̄_s` for `VₖΦᵢ`. -/
 def scG (t : Option (Fin 3) × Fin 5) (j : Idx) (X : Vel 3) : ℝ :=
-  t.1.elim (j.1.Cs j.2 X * (Wt.φ X)⁻¹) fun _ => j.1.Cs j.2 X
+  t.1.elim (j.1.Cs j.2 X * (Wt.φ X)⁻¹) fun _ ↦ j.1.Cs j.2 X
 
 theorem scG_nonneg (t : Option (Fin 3) × Fin 5) (j : Idx) (X : Vel 3) : 0 ≤ scG Wt t j X := by
   have := Cs_pos' j X; have := phi_pos Wt X
@@ -435,7 +435,7 @@ theorem scG_nonneg (t : Option (Fin 3) × Fin 5) (j : Idx) (X : Vel 3) : 0 ≤ s
 theorem scG_le : ∃ K : ℝ, 0 ≤ K ∧ ∀ t j, SpAux.Adm B j → ∀ X, scG Wt t j X ≤ K := by
   obtain ⟨c, Kc, hc, hKc, hb⟩ := SpAux.Cs_bounds B
   obtain ⟨cφ, Cφ, C1, hcφ, -, hφ⟩ := SpAux.phi_bounds Wt
-  refine ⟨Kc + Kc * cφ⁻¹, by positivity, fun t j hj X => ?_⟩
+  refine ⟨Kc + Kc * cφ⁻¹, by positivity, fun t j hj X ↦ ?_⟩
   have hCs := (hb j.1 hj.1 j.2 X).2 hj.2
   have hφ' : (Wt.φ X)⁻¹ ≤ cφ⁻¹ :=
     inv_anti₀ hcφ ((le_mul_of_one_le_right hcφ.le (one_le_bracket X)).trans (hφ X).1)
@@ -458,10 +458,10 @@ theorem gsym_Gf (t : Option (Fin 3) × Fin 5) : ∃ (m : Idx → PhaseFn),
   obtain ⟨o, i⟩ := t
   cases o with
   | none =>
-    refine ⟨_, gsym_FTPhi B Wt i, fun j hj X V => le_of_eq ?_⟩
+    refine ⟨_, gsym_FTPhi B Wt i, fun j hj X V ↦ le_of_eq ?_⟩
     simp only [scG, Option.elim]; ring
   | some k =>
-    refine ⟨_, gsym_VPhi B Wt i k, fun j hj X V => ?_⟩
+    refine ⟨_, gsym_VPhi B Wt i k, fun j hj X V ↦ ?_⟩
     simp only [scG, Option.elim]
     have := Cs_pos' j X; have hj1 := one_le_jv j X V
     have hM := Real.sqrt_nonneg (j.1.M1 j.2 X V)
@@ -477,7 +477,7 @@ theorem Dab_Gf_le (t : Option (Fin 3) × Fin 5) (a b : MI) : ∃ K : ℝ, 0 ≤ 
           √(B'.M1 s X V) := by
   obtain ⟨m, hG, hm⟩ := gsym_Gf B Wt t
   obtain ⟨C, hC, h⟩ := GaussSym.Dab_le hG a b
-  refine ⟨C, hC, fun B' hB' s hs X V => (h B' hB' s hs X V).trans ?_⟩
+  refine ⟨C, hC, fun B' hB' s hs X V ↦ (h B' hB' s hs X V).trans ?_⟩
   have hmX := hm (B', s) ⟨hB', hs⟩ X V
   simp only [jv, vr] at hmX
   have hj := one_le_bracket (B'.Vring s X V)
@@ -498,9 +498,9 @@ theorem Dab_projMacro_Gf_le (t : Option (Fin 3) × Fin 5) (a b : MI) : ∃ K : �
           √(B'.M1 s X V) := by
   obtain ⟨m, hG, hm⟩ := gsym_Gf B Wt t
   obtain ⟨Kw, -, hKw⟩ := scG_le B Wt
-  obtain ⟨K, hK0, h⟩ := projMacro_gauss_le B Wt hG zero_le_one (fun j X => scG_nonneg Wt t j X)
+  obtain ⟨K, hK0, h⟩ := projMacro_gauss_le B Wt hG zero_le_one (fun j X ↦ scG_nonneg Wt t j X)
     (hKw t) hm a b
-  refine ⟨K, hK0, fun B' hB' s hs X V => (h B' hB' s hs X V).trans ?_⟩
+  refine ⟨K, hK0, fun B' hB' s hs X V ↦ (h B' hB' s hs X V).trans ?_⟩
   have hj := one_le_bracket (B'.Vring s X V)
   have := scG_nonneg Wt t (B', s) X
   have := Real.sqrt_nonneg (B'.M1 s X V)
@@ -510,13 +510,13 @@ include Wt in
 /-- `Gₜ Φₗ` is locally dominated (so integrable in `V`, with smooth moments). -/
 theorem ldx_Gf_basis (t : Option (Fin 3) × Fin 5) {B' : Background} (hB' : B.Sibling B') {s : ℝ}
     (hs : 0 ≤ s) (l : Fin 5) :
-    FMAux.LDX (fun Y W => Gf t (B', s) Y W * B'.basis l s Y W) := by
+    FMAux.LDX (fun Y W ↦ Gf t (B', s) Y W * B'.basis l s Y W) := by
   obtain ⟨m, hG, hm⟩ := gsym_Gf B Wt t
   obtain ⟨Kw, -, hKw⟩ := scG_le B Wt
   have hadm : SpAux.Adm B (B', s) := ⟨hB', hs⟩
-  refine LDX_gauss Wt B' s ((hG.smooth _ hadm).mul (FMAux.sm_basis B' l s)) fun a => ?_
+  refine LDX_gauss Wt B' s ((hG.smooth _ hadm).mul (FMAux.sm_basis B' l s)) fun a ↦ ?_
   obtain ⟨C, hC, h⟩ := GaussSym.Dab_le (hG.mul (gsym_basis B Wt l)) a 0
-  refine ⟨C * Kw, MI.abs 0 + 2 * a.abs + 5 + 2, fun X V => (h B' hB' s hs X V).trans ?_⟩
+  refine ⟨C * Kw, MI.abs 0 + 2 * a.abs + 5 + 2, fun X V ↦ (h B' hB' s hs X V).trans ?_⟩
   have hmX := hm (B', s) hadm X V
   simp only [jv, vr] at hmX ⊢
   have hM := B'.M1_pos s X V
@@ -541,22 +541,22 @@ theorem ldx_Gf_basis (t : Option (Fin 3) × Fin 5) {B' : Background} (hB' : B.Si
 products with the `Φₗ` are integrable (the `P_M` version of `CrossAux.projMicro_sum_mulX`). -/
 theorem projMacro_sum_mulX (B' : Background) (s : ℝ) {ι : Type*} [Fintype ι]
     (w : ι → Vel 3 → ℝ) (G : ι → PhaseFn)
-    (hG : ∀ t l X, Integrable fun V => G t X V * B'.basis l s X V) (X V : Vel 3) :
-    B'.projMacro s (fun X V => ∑ t, w t X * G t X V) X V =
+    (hG : ∀ t l X, Integrable fun V ↦ G t X V * B'.basis l s X V) (X V : Vel 3) :
+    B'.projMacro s (fun X V ↦ ∑ t, w t X * G t X V) X V =
       ∑ t, mulX (w t) (B'.projMacro s (G t)) X V := by
-  have hp : ∀ l, pairV (fun V => ∑ t, w t X * G t X V) (B'.basis l s X) =
+  have hp : ∀ l, pairV (fun V ↦ ∑ t, w t X * G t X V) (B'.basis l s X) =
       ∑ t, w t X * pairV (G t X) (B'.basis l s X) := by
     intro l
     unfold pairV
     simp_rw [Finset.sum_mul]
-    rw [integral_finsetSum _ fun t _ => ((hG t l X).const_mul (w t X)).congr
-      (Filter.Eventually.of_forall fun V => by ring)]
-    refine Finset.sum_congr rfl fun t _ => ?_
+    rw [integral_finsetSum _ fun t _ ↦ ((hG t l X).const_mul (w t X)).congr
+      (Filter.Eventually.of_forall fun V ↦ by ring)]
+    refine Finset.sum_congr rfl fun t _ ↦ ?_
     rw [← integral_const_mul]
-    exact integral_congr_ae (Filter.Eventually.of_forall fun V => by ring)
+    exact integral_congr_ae (Filter.Eventually.of_forall fun V ↦ by ring)
   simp only [projMacro, hp, mulX, Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun t _ => Finset.sum_congr rfl fun l _ => by ring
+  exact Finset.sum_congr rfl fun t _ ↦ Finset.sum_congr rfl fun l _ ↦ by ring
 
 
 /-- `V·∇_X F_M(W) = Σ_{(o, i)} ∂^o cᵢ · Gₒᵢ`. -/
@@ -564,18 +564,18 @@ theorem ft_FM_eq (B' : Background) (s : ℝ) {W : MacroField} (hW : ContDiff ℝ
     (X V : Vel 3) :
     freeTransport (B'.FM s W) X V = ∑ t : Option (Fin 3) × Fin 5,
       dXL t.1.toList (FMAux.wc W t.2) X * Gf t (B', s) X V := by
-  have hc := fun i => FMAux.contDiff_wc hW i
-  have hΦ := fun i => FMAux.contDiff_sliceX (FMAux.sm_basis B' i s) V
-  have e : (fun Y => B'.FM s W Y V) = fun Y => ∑ i, FMAux.wc W i Y * B'.basis i s Y V :=
-    funext fun Y => B'.FM_eq_sum s W Y V
+  have hc := fun i ↦ FMAux.contDiff_wc hW i
+  have hΦ := fun i ↦ FMAux.contDiff_sliceX (FMAux.sm_basis B' i s) V
+  have e : (fun Y ↦ B'.FM s W Y V) = fun Y ↦ ∑ i, FMAux.wc W i Y * B'.basis i s Y V :=
+    funext fun Y ↦ B'.FM_eq_sum s W Y V
   unfold freeTransport
   rw [e, fderiv_fun_sum (u := Finset.univ)
-    (A := fun i Y => FMAux.wc W i Y * B'.basis i s Y V) fun i _ =>
+    (A := fun i Y ↦ FMAux.wc W i Y * B'.basis i s Y V) fun i _ ↦
       (((hc i).differentiable (by simp)) X).mul (((hΦ i).differentiable (by simp)) X)]
   simp only [FunLike.coe_sum, Finset.sum_apply]
   rw [Fintype.sum_prod_type, Fintype.sum_option,
     Finset.sum_comm (s := (Finset.univ : Finset (Fin 3))), ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [fderiv_fun_mul (((hc i).differentiable (by simp)) X) (((hΦ i).differentiable (by simp)) X)]
   simp only [add_apply, smul_apply, smul_eq_mul, Gf, Option.elim, Option.toList, mulV]
   have hd : fderiv ℝ (FMAux.wc W i) X V =
@@ -584,10 +584,10 @@ theorem ft_FM_eq (B' : Background) (s : ℝ) {W : MacroField} (hW : ContDiff ℝ
     simp only [map_smul, smul_eq_mul]
   rw [hd, Finset.mul_sum]
   have e2 : ∀ k, dXL [k] (FMAux.wc W i) X =
-      fderiv ℝ (FMAux.wc W i) X (EuclideanSpace.single k 1) := fun k => rfl
+      fderiv ℝ (FMAux.wc W i) X (EuclideanSpace.single k 1) := fun k ↦ rfl
   simp only [e2]
   congr 1
-  exact Finset.sum_congr rfl fun k _ => by ring
+  exact Finset.sum_congr rfl fun k _ ↦ by ring
 
 /-! ### The split -/
 

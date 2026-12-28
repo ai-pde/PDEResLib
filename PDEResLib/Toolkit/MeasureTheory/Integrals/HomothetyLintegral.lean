@@ -30,7 +30,7 @@ theorem homothety_eq (x y : E) (t : ℝ) : x + t • (y - x) = (x - t • x) + t
 
 omit [FiniteDimensional ℝ E] in
 /-- The homothety `y ↦ x + t • (y − x)` is measurable. -/
-theorem measurable_homothety (x : E) (t : ℝ) : Measurable fun y : E => x + t • (y - x) :=
+theorem measurable_homothety (x : E) (t : ℝ) : Measurable fun y : E ↦ x + t • (y - x) :=
   (continuous_const.add ((continuous_id.sub continuous_const).const_smul t)).measurable
 
 /-- **Change of variables under a homothety**: for `t > 0`,
@@ -39,10 +39,10 @@ theorem lintegral_comp_homothety {H : E → ℝ≥0∞} (hH : AEMeasurable H μ)
     (ht : 0 < t) :
     ∫⁻ y, H (x + t • (y - x)) ∂μ =
       ENNReal.ofReal ((t ^ Module.finrank ℝ E)⁻¹) * ∫⁻ z, H z ∂μ := by
-  have h1 : (fun y : E => H (x + t • (y - x))) = fun y => (fun z => H ((x - t • x) + z)) (t • y) := by
+  have h1 : (fun y : E ↦ H (x + t • (y - x))) = fun y ↦ (fun z ↦ H ((x - t • x) + z)) (t • y) := by
     funext y; rw [homothety_eq]
-  have hH' : AEMeasurable (fun z : E => H ((x - t • x) + z)) μ := by
-    have hmp : MeasurePreserving (fun z : E => (x - t • x) + z) μ μ :=
+  have hH' : AEMeasurable (fun z : E ↦ H ((x - t • x) + z)) μ := by
+    have hmp : MeasurePreserving (fun z : E ↦ (x - t • x) + z) μ μ :=
       measurePreserving_add_left μ (x - t • x)
     exact hH.comp_quasiMeasurePreserving hmp.quasiMeasurePreserving
   rw [h1, DyadicShellBound.lintegral_comp_smul μ hH' ht, lintegral_add_left_eq_self]

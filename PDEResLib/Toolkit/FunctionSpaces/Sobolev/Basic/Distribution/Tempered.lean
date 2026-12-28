@@ -43,11 +43,11 @@ everywhere. -/
 theorem ae_eq_of_integral_schwartz_smul_eq {g h : E → F} (hg : LocallyIntegrable g μ)
     (hh : LocallyIntegrable h μ) (H : ∀ φ : 𝓢(E, ℂ), ∫ x, φ x • g x ∂μ = ∫ x, φ x • h x ∂μ) :
     g =ᵐ[μ] h := by
-  refine ae_eq_of_integral_contDiff_smul_eq hg hh fun ψ hψs hψc => ?_
+  refine ae_eq_of_integral_contDiff_smul_eq hg hh fun ψ hψs hψc ↦ ?_
   let φ : 𝓢(E, ℂ) := (hψc.comp_left (g := Complex.ofRealCLM) (by simp)).toSchwartzMap
     (Complex.ofRealCLM.contDiff.comp hψs)
-  have e : ∀ f : E → F, ∫ x, ψ x • f x ∂μ = ∫ x, φ x • f x ∂μ := fun f =>
-    integral_congr_ae (Filter.Eventually.of_forall fun x => by simp [φ, Complex.coe_smul])
+  have e : ∀ f : E → F, ∫ x, ψ x • f x ∂μ = ∫ x, φ x • f x ∂μ := fun f ↦
+    integral_congr_ae (Filter.Eventually.of_forall fun x ↦ by simp [φ, Complex.coe_smul])
   rw [e, e, H]
 
 variable [μ.HasTemperateGrowth] {p q : ℝ≥0∞} [Fact (1 ≤ p)] [Fact (1 ≤ q)]
@@ -57,7 +57,7 @@ omit [FiniteDimensional ℝ E] in
 theorem toTemperedDistribution_toLp_apply {f : E → F} (hf : MemLp f p μ) (φ : 𝓢(E, ℂ)) :
     (hf.toLp f : 𝓢'(E, F)) φ = ∫ x, φ x • f x ∂μ := by
   rw [Lp.toTemperedDistribution_apply]
-  exact integral_congr_ae (hf.coeFn_toLp.mono fun x hx => by simp only [hx])
+  exact integral_congr_ae (hf.coeFn_toLp.mono fun x hx ↦ by simp only [hx])
 
 omit [FiniteDimensional ℝ E] in
 /-- Two `Lᵖ` functions (possibly for different exponents) which agree almost everywhere define the
@@ -76,19 +76,19 @@ theorem ae_eq_of_lp_toTemperedDistribution_eq [IsLocallyFiniteMeasure μ] (f : L
     {g : E → F} (hg : LocallyIntegrable g μ)
     (h : ∀ φ : 𝓢(E, ℂ), (f : 𝓢'(E, F)) φ = ∫ x, φ x • g x ∂μ) :
     (f : E → F) =ᵐ[μ] g :=
-  ae_eq_of_integral_schwartz_smul_eq ((Lp.memLp f).locallyIntegrable Fact.out) hg fun φ => by
+  ae_eq_of_integral_schwartz_smul_eq ((Lp.memLp f).locallyIntegrable Fact.out) hg fun φ ↦ by
     rw [← h, Lp.toTemperedDistribution_apply]
 
 omit [FiniteDimensional ℝ E] in
 /-- If `h = c • k` a.e. for `k ∈ Lᵖ`, `h ∈ L^q` and `c` of temperate growth, then `c • k = h` as
 tempered distributions. -/
 theorem smulLeftCLM_toTemperedDistribution_eq_of_ae_eq {c : E → ℂ} (hc : c.HasTemperateGrowth)
-    {h : Lp F q μ} {k : Lp F p μ} (H : (h : E → F) =ᵐ[μ] fun x => c x • k x) :
+    {h : Lp F q μ} {k : Lp F p μ} (H : (h : E → F) =ᵐ[μ] fun x ↦ c x • k x) :
     smulLeftCLM F c (k : 𝓢'(E, F)) = (h : 𝓢'(E, F)) := by
   ext φ
   rw [smulLeftCLM_apply_apply, Lp.toTemperedDistribution_apply,
     Lp.toTemperedDistribution_apply]
-  refine integral_congr_ae (H.mono fun x hx => ?_)
+  refine integral_congr_ae (H.mono fun x hx ↦ ?_)
   simp only [hx, SchwartzMap.smulLeftCLM_apply_apply hc, smul_smul, smul_eq_mul, mul_comm]
 
 /-- Conversely, if `c • k = h` as tempered distributions for `k ∈ Lᵖ`, `h ∈ L^q` and `c` of
@@ -96,15 +96,15 @@ temperate growth, then `h = c • k` a.e. -/
 theorem ae_eq_smul_of_smulLeftCLM_toTemperedDistribution_eq [IsLocallyFiniteMeasure μ]
     {c : E → ℂ} (hc : c.HasTemperateGrowth) {h : Lp F q μ} {k : Lp F p μ}
     (H : smulLeftCLM F c (k : 𝓢'(E, F)) = (h : 𝓢'(E, F))) :
-    (h : E → F) =ᵐ[μ] fun x => c x • k x := by
+    (h : E → F) =ᵐ[μ] fun x ↦ c x • k x := by
   have hk : LocallyIntegrable (k : E → F) μ := (Lp.memLp k).locallyIntegrable Fact.out
-  have hck : LocallyIntegrable (fun x => c x • k x) μ := by
+  have hck : LocallyIntegrable (fun x ↦ c x • k x) μ := by
     rw [locallyIntegrable_iff]
-    exact fun K hK => (hk.integrableOn_isCompact hK).continuousOn_smul
+    exact fun K hK ↦ (hk.integrableOn_isCompact hK).continuousOn_smul
       hc.1.continuous.continuousOn hK
-  refine ae_eq_of_lp_toTemperedDistribution_eq h hck fun φ => ?_
+  refine ae_eq_of_lp_toTemperedDistribution_eq h hck fun φ ↦ ?_
   rw [← H, smulLeftCLM_apply_apply, Lp.toTemperedDistribution_apply]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+  refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
   simp only [SchwartzMap.smulLeftCLM_apply_apply hc, smul_smul, smul_eq_mul, mul_comm]
 
 end Representatives
@@ -114,7 +114,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
 
 /-- An `Lᵖ` function is determined by the tempered distribution it defines. -/
 theorem injective_lp_toTemperedDistribution {p : ℝ≥0∞} [Fact (1 ≤ p)] :
-    Function.Injective fun f : Lp F p (volume : Measure E) => (f : 𝓢'(E, F)) := by
+    Function.Injective fun f : Lp F p (volume : Measure E) ↦ (f : 𝓢'(E, F)) := by
   have h := MeasureTheory.Lp.ker_toTemperedDistributionCLM_eq_bot (F := F)
     (μ := (volume : Measure E)) (p := p)
   exact LinearMap.ker_eq_bot.mp h
@@ -142,6 +142,6 @@ theorem ae_eq_of_fourier_apply_eq_integral {u : 𝓢'(E, F)} {g h : E → F}
     (hg : LocallyIntegrable g volume) (hh : LocallyIntegrable h volume)
     (Hg : ∀ φ : 𝓢(E, ℂ), 𝓕 u φ = ∫ ξ, φ ξ • g ξ) (Hh : ∀ φ : 𝓢(E, ℂ), 𝓕 u φ = ∫ ξ, φ ξ • h ξ) :
     g =ᵐ[volume] h :=
-  ae_eq_of_integral_schwartz_smul_eq hg hh fun φ => (Hg φ).symm.trans (Hh φ)
+  ae_eq_of_integral_schwartz_smul_eq hg hh fun φ ↦ (Hg φ).symm.trans (Hh φ)
 
 end PDEResLib

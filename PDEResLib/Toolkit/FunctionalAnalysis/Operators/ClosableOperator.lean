@@ -68,8 +68,8 @@ theorem isClosable_of_re_inner_le (A : E →ₗ.[ℂ] E) (hdense : Dense (A.doma
       have := hstep ((|c| + 1) / RCLike.re ⟪q.2, (z : E)⟫_ℂ) (by positivity)
       rw [div_mul_cancel₀ _ hpos.ne'] at this
       linarith [le_abs_self c]
-    have hall : ∀ z : E, RCLike.re ⟪q.2, z⟫_ℂ ≤ 0 := fun z =>
-      hdense.induction (P := fun z => RCLike.re ⟪q.2, z⟫_ℂ ≤ 0) (fun z hz => key ⟨z, hz⟩)
+    have hall : ∀ z : E, RCLike.re ⟪q.2, z⟫_ℂ ≤ 0 := fun z ↦
+      hdense.induction (P := fun z ↦ RCLike.re ⟪q.2, z⟫_ℂ ≤ 0) (fun z hz ↦ key ⟨z, hz⟩)
         (isClosed_le (RCLike.continuous_re.comp (continuous_const.inner continuous_id))
           continuous_const) z
     have := hall q.2
@@ -90,7 +90,7 @@ theorem forall_closure_of_forall {E : Type*} [NormedAddCommGroup E]
   · have hx := P.closure.mem_graph x
     rw [← hP.graph_closure_eq_closure_graph, ← SetLike.mem_coe,
       Submodule.topologicalClosure_coe] at hx
-    refine closure_minimal (fun q hq => ?_) hS hx
+    refine closure_minimal (fun q hq ↦ ?_) hS hx
     obtain ⟨y, hy1, hy2⟩ := (P.mem_graph_iff).1 hq
     have := h y
     rwa [hy1, hy2, Prod.mk.eta] at this

@@ -47,17 +47,17 @@ theorem bound_nonneg [Nonempty V] : 0 ≤ s.bound :=
 
 /-- The constant symbol `1`. -/
 def one : BoundedSymbol V where
-  m := fun _ => 1
+  m := fun _ ↦ 1
   measurable := measurable_const
   bound := 1
-  norm_le := fun _ => by simp
+  norm_le := fun _ ↦ by simp
 
 /-- The difference of two symbols. -/
 def sub (s₁ s₂ : BoundedSymbol V) : BoundedSymbol V where
-  m := fun x => s₁.m x - s₂.m x
+  m := fun x ↦ s₁.m x - s₂.m x
   measurable := s₁.measurable.sub s₂.measurable
   bound := s₁.bound + s₂.bound
-  norm_le := fun x => (norm_sub_le _ _).trans (add_le_add (s₁.norm_le x) (s₂.norm_le x))
+  norm_le := fun x ↦ (norm_sub_le _ _).trans (add_le_add (s₁.norm_le x) (s₂.norm_le x))
 
 @[simp] lemma one_m (x : V) : (one : BoundedSymbol V).m x = 1 := rfl
 
@@ -77,7 +77,7 @@ theorem norm_sq_eq_integral (g : Lp ℂ 2 (volume : Measure V)) :
   rw [Lp.norm_def, h, ENNReal.toReal_ofReal (by positivity)]
   simp only [ENNReal.toReal_ofNat]
   have := Real.rpow_inv_natCast_pow (x := ∫ x, ‖g x‖ ^ 2) (n := 2)
-    (integral_nonneg fun x => by positivity) two_ne_zero
+    (integral_nonneg fun x ↦ by positivity) two_ne_zero
   simpa using this
 
 theorem BoundedSymbol.memLp_top (s : BoundedSymbol V) : MemLp s.m ∞ (volume : Measure V) :=
@@ -88,11 +88,11 @@ def mulL2 (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) : Lp ℂ 2 (
   (s.memLp_top.mul (Lp.memLp g)).toLp
 
 theorem coeFn_mulL2 (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :
-    (mulL2 s g : V → ℂ) =ᵐ[volume] fun x => s.m x * g x :=
+    (mulL2 s g : V → ℂ) =ᵐ[volume] fun x ↦ s.m x * g x :=
   MemLp.coeFn_toLp _
 
 theorem mulL2_one (g : Lp ℂ 2 (volume : Measure V)) : mulL2 BoundedSymbol.one g = g := by
-  refine Lp.ext ((coeFn_mulL2 _ g).trans (Filter.Eventually.of_forall fun x => ?_))
+  refine Lp.ext ((coeFn_mulL2 _ g).trans (Filter.Eventually.of_forall fun x ↦ ?_))
   simp
 
 theorem mulL2_sub_mulL2 (s₁ s₂ : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :
@@ -109,7 +109,7 @@ theorem mulL2_sub_mulL2 (s₁ s₂ : BoundedSymbol V) (g : Lp ℂ 2 (volume : Me
 theorem norm_mulL2_sq (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :
     ‖mulL2 s g‖ ^ 2 = ∫ x, ‖s.m x‖ ^ 2 * ‖g x‖ ^ 2 := by
   rw [norm_sq_eq_integral]
-  refine integral_congr_ae ((coeFn_mulL2 s g).mono fun x hx => ?_)
+  refine integral_congr_ae ((coeFn_mulL2 s g).mono fun x hx ↦ ?_)
   show ‖(mulL2 s g) x‖ ^ 2 = ‖s.m x‖ ^ 2 * ‖g x‖ ^ 2
   rw [hx, norm_mul, mul_pow]
 
@@ -170,7 +170,7 @@ theorem multiplier_injective (s : BoundedSymbol V) (hs : ∀ x, s.m x ≠ 0)
 
 /-- `‖𝓕 g‖²` is integrable for `g ∈ L²`. -/
 theorem integrable_norm_sq_fourier (g : Lp ℂ 2 (volume : Measure V)) :
-    Integrable (fun ξ => ‖(𝓕 g : Lp ℂ 2 (volume : Measure V)) ξ‖ ^ 2) :=
+    Integrable (fun ξ ↦ ‖(𝓕 g : Lp ℂ 2 (volume : Measure V)) ξ‖ ^ 2) :=
   (Lp.memLp _).integrable_norm_pow (p := 2) two_ne_zero
 
 /-- **Strong continuity of multipliers**: if uniformly bounded symbols `s i` converge pointwise to
@@ -178,31 +178,31 @@ theorem integrable_norm_sq_fourier (g : Lp ℂ 2 (volume : Measure V)) :
 convergence). -/
 theorem tendsto_multiplier {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
     (s : ι → BoundedSymbol V) (s₀ : BoundedSymbol V) {C : ℝ} (hC : ∀ i x, ‖(s i).m x‖ ≤ C)
-    (hlim : ∀ x, Filter.Tendsto (fun i => (s i).m x) l (nhds (s₀.m x)))
+    (hlim : ∀ x, Filter.Tendsto (fun i ↦ (s i).m x) l (nhds (s₀.m x)))
     (g : Lp ℂ 2 (volume : Measure V)) :
-    Filter.Tendsto (fun i => multiplier (s i) g) l (nhds (multiplier s₀ g)) := by
-  set G : V → ℝ := fun ξ => ‖(𝓕 g : Lp ℂ 2 (volume : Measure V)) ξ‖ ^ 2 with hG
+    Filter.Tendsto (fun i ↦ multiplier (s i) g) l (nhds (multiplier s₀ g)) := by
+  set G : V → ℝ := fun ξ ↦ ‖(𝓕 g : Lp ℂ 2 (volume : Measure V)) ξ‖ ^ 2 with hG
   have hGi : Integrable G := integrable_norm_sq_fourier g
   have hmeas : AEStronglyMeasurable (𝓕 g : Lp ℂ 2 (volume : Measure V)) volume :=
     (Lp.memLp _).aestronglyMeasurable
   -- the squared distances tend to zero
-  have hsq : Filter.Tendsto (fun i => ∫ ξ, ‖(s i).m ξ - s₀.m ξ‖ ^ 2 * G ξ) l (nhds 0) := by
+  have hsq : Filter.Tendsto (fun i ↦ ∫ ξ, ‖(s i).m ξ - s₀.m ξ‖ ^ 2 * G ξ) l (nhds 0) := by
     have h0 : (0 : ℝ) = ∫ ξ, ‖s₀.m ξ - s₀.m ξ‖ ^ 2 * G ξ := by simp
     rw [h0]
     refine tendsto_integral_filter_of_dominated_convergence
-      (fun ξ => (C + s₀.bound) ^ 2 * G ξ) ?_ ?_ (hGi.const_mul _) ?_
-    · refine Filter.Eventually.of_forall fun i => ?_
+      (fun ξ ↦ (C + s₀.bound) ^ 2 * G ξ) ?_ ?_ (hGi.const_mul _) ?_
+    · refine Filter.Eventually.of_forall fun i ↦ ?_
       refine AEStronglyMeasurable.mul ?_ (hmeas.norm.pow 2)
       exact (((s i).measurable.sub s₀.measurable).norm.pow_const 2).aestronglyMeasurable
-    · refine Filter.Eventually.of_forall fun i => Filter.Eventually.of_forall fun ξ => ?_
+    · refine Filter.Eventually.of_forall fun i ↦ Filter.Eventually.of_forall fun ξ ↦ ?_
       rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
       gcongr
       exact (norm_sub_le _ _).trans (add_le_add (hC i ξ) (s₀.norm_le ξ))
-    · refine Filter.Eventually.of_forall fun ξ => ?_
+    · refine Filter.Eventually.of_forall fun ξ ↦ ?_
       refine Filter.Tendsto.mul_const _ ?_
       refine Filter.Tendsto.pow ?_ 2
       exact ((hlim ξ).sub_const _).norm
-  have hnorm : Filter.Tendsto (fun i => ‖multiplier (s i) g - multiplier s₀ g‖) l (nhds 0) := by
+  have hnorm : Filter.Tendsto (fun i ↦ ‖multiplier (s i) g - multiplier s₀ g‖) l (nhds 0) := by
     have h1 : ∀ i, ‖multiplier (s i) g - multiplier s₀ g‖ =
         Real.sqrt (∫ ξ, ‖(s i).m ξ - s₀.m ξ‖ ^ 2 * G ξ) := by
       intro i

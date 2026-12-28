@@ -57,7 +57,7 @@ theorem totallyBounded_inclusionOfMemWkp_image_of_hasConeCondition {a : ℝ≥0�
     (ha : a ≠ ⊤) (hq : q ≠ ⊤) (haq : a.toReal⁻¹ - n⁻¹ < q.toReal⁻¹) {m : ℕ}
     (h : ∀ ⦃f : E → F⦄, MemWkp μ Ω a (m + 1) f → MemWkp μ Ω q m f) (R : ℝ) :
     TotallyBounded (inclusionOfMemWkp μ Ω F h '' closedBall (0 : WkpSpace μ Ω a (m + 1) F) R) := by
-  refine totallyBounded_of_forall_derivLp fun i hi => ?_
+  refine totallyBounded_of_forall_derivLp fun i hi ↦ ?_
   set L : (E [×i]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F i :=
     ((FrobeniusMultilinear.continuousLinearEquiv E F i).symm :
       (E [×i]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F i) with hL
@@ -164,9 +164,9 @@ theorem isCompactOperator_inclusionOfMemWkp_of_hasConeCondition
     IsCompactOperator (inclusionOfMemWkp μ Ω F h) := by
   obtain ⟨a, ha1, ha, hpa, haq⟩ := exists_intermediate_exponent (E := E) (q := q) Fact.out hp hpq
   haveI : Fact (1 ≤ a) := ⟨ha1⟩
-  have h₁ : ∀ ⦃f : E → F⦄, MemWkp μ Ω p k f → MemWkp μ Ω a (j + 1) f := fun f hf =>
+  have h₁ : ∀ ⦃f : E → F⦄, MemWkp μ Ω p k f → MemWkp μ Ω a (j + 1) f := fun f hf ↦
     hf.memWkp_of_hasConeCondition hΩ hb Fact.out hp hjk ha1 hpa
-  have h₂ : ∀ ⦃f : E → F⦄, MemWkp μ Ω a (j + 1) f → MemWkp μ Ω q j f := fun f hf =>
+  have h₂ : ∀ ⦃f : E → F⦄, MemWkp μ Ω a (j + 1) f → MemWkp μ Ω q j f := fun f hf ↦
     hf.memWkp_of_hasConeCondition hΩ hb ha1 ha (Nat.le_succ j) Fact.out (Or.inr (by
       push_cast
       rwa [add_sub_cancel_left, one_div] at *))
@@ -191,7 +191,7 @@ theorem exists_isCompactOperator_of_hasConeCondition_higherOrder
     (hq : q ≠ ⊤) (hjk : j < k) (hpq : p.toReal⁻¹ - ((k : ℝ) - j) / n < q.toReal⁻¹) :
     ∃ T : WkpSpace μ Ω p k F →L[ℝ] WkpSpace μ Ω q j F,
       (∀ u, (T u : E → F) =ᵐ[μ.restrict Ω] u) ∧ IsCompactOperator T := by
-  have h : ∀ ⦃f : E → F⦄, MemWkp μ Ω p k f → MemWkp μ Ω q j f := fun f hf =>
+  have h : ∀ ⦃f : E → F⦄, MemWkp μ Ω p k f → MemWkp μ Ω q j f := fun f hf ↦
     hf.memWkp_of_hasConeCondition hΩ hb Fact.out hp hjk.le Fact.out (Or.inr hpq)
   exact ⟨_, coeFn_inclusionOfMemWkp h,
     isCompactOperator_inclusionOfMemWkp_of_hasConeCondition hΩ hb hp hq hjk hpq h⟩
@@ -205,11 +205,11 @@ theorem exists_subseq_tendsto_inclusionOfMemWkp_of_hasConeCondition
     (h : ∀ ⦃f : E → F⦄, MemWkp μ Ω p k f → MemWkp μ Ω q j f) (u : ℕ → WkpSpace μ Ω p k F)
     {C : ℝ} (hC : ∀ i, ‖u i‖ ≤ C) :
     ∃ (φ : ℕ → ℕ) (w : WkpSpace μ Ω q j F), StrictMono φ ∧
-      Tendsto (fun i => inclusionOfMemWkp μ Ω F h (u (φ i))) atTop (𝓝 w) := by
+      Tendsto (fun i ↦ inclusionOfMemWkp μ Ω F h (u (φ i))) atTop (𝓝 w) := by
   have hT := isCompactOperator_inclusionOfMemWkp_of_hasConeCondition hΩ hb hp hq hjk hpq h
   obtain ⟨K, hK, hsub⟩ := (isCompactOperator_iff_image_closedBall_subset_compact
     (inclusionOfMemWkp μ Ω F h).toLinearMap (r := max C 1) (by positivity)).1 hT
-  obtain ⟨w, -, φ, hφ, hw⟩ := hK.tendsto_subseq fun i =>
+  obtain ⟨w, -, φ, hφ, hw⟩ := hK.tendsto_subseq fun i ↦
     hsub ⟨u i, mem_closedBall_zero_iff.2 ((hC i).trans (le_max_left _ _)), rfl⟩
   exact ⟨φ, w, hφ, hw⟩
 

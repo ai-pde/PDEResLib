@@ -121,21 +121,21 @@ where `⟨ξ⟩² = 1 + ‖ξ‖²`. -/
 theorem lintegral_rpow_add_mul_enorm_sq_le_of_multiplier {μ : Measure X} {s m c R : ℝ}
     (hm : 0 ≤ m) (hc : 0 < c) (hR : 1 ≤ R) {Q : X → ℂ}
     (hQ : ∀ ξ, R ≤ ‖ξ‖ → c * ‖ξ‖ ^ m ≤ ‖Q ξ‖) {g h : X → F} (hg : AEStronglyMeasurable g μ)
-    (hh : h =ᵐ[μ] fun ξ => Q ξ • g ξ) :
+    (hh : h =ᵐ[μ] fun ξ ↦ Q ξ • g ξ) :
     ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (s + m)) * ‖g ξ‖ₑ ^ 2 ∂μ ≤
       ENNReal.ofReal ((1 + R ^ 2) ^ m) *
           ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖g ξ‖ₑ ^ 2 ∂μ +
         ENNReal.ofReal (2 ^ m / c ^ 2) *
           ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖h ξ‖ₑ ^ 2 ∂μ := by
-  have hmeas : AEMeasurable (fun ξ => ENNReal.ofReal ((1 + R ^ 2) ^ m) *
+  have hmeas : AEMeasurable (fun ξ ↦ ENNReal.ofReal ((1 + R ^ 2) ^ m) *
       (ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖g ξ‖ₑ ^ 2)) μ :=
-    ((by fun_prop : Measurable fun ξ : X => ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s)).aemeasurable.mul
+    ((by fun_prop : Measurable fun ξ : X ↦ ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s)).aemeasurable.mul
       (hg.enorm.pow_const 2)).const_mul _
   rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
     ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← lintegral_add_left' hmeas]
   refine lintegral_mono_ae ?_
   filter_upwards [hh] with ξ hξ
-  have hw : ∀ t : ℝ, 0 ≤ (1 + ‖ξ‖ ^ 2) ^ t := fun t => Real.rpow_nonneg (by positivity) t
+  have hw : ∀ t : ℝ, 0 ≤ (1 + ‖ξ‖ ^ 2) ^ t := fun t ↦ Real.rpow_nonneg (by positivity) t
   rw [hξ, ← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _),
     ← ENNReal.ofReal_pow (norm_nonneg _), ← ENNReal.ofReal_mul (hw _),
     ← ENNReal.ofReal_mul (hw _), ← ENNReal.ofReal_mul (hw _),
@@ -154,7 +154,7 @@ theorem lintegral_rpow_add_mul_enorm_sq_le_of_multiplier {μ : Measure X} {s m c
 theorem lintegral_rpow_add_mul_enorm_sq_lt_top_of_multiplier {μ : Measure X} {s m c R : ℝ}
     (hm : 0 ≤ m) (hc : 0 < c) (hR : 1 ≤ R) {Q : X → ℂ}
     (hQ : ∀ ξ, R ≤ ‖ξ‖ → c * ‖ξ‖ ^ m ≤ ‖Q ξ‖) {g h : X → F} (hg : AEStronglyMeasurable g μ)
-    (hh : h =ᵐ[μ] fun ξ => Q ξ • g ξ)
+    (hh : h =ᵐ[μ] fun ξ ↦ Q ξ • g ξ)
     (hgs : ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖g ξ‖ₑ ^ 2 ∂μ < ⊤)
     (hhs : ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖h ξ‖ₑ ^ 2 ∂μ < ⊤) :
     ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (s + m)) * ‖g ξ‖ₑ ^ 2 ∂μ < ⊤ :=
@@ -181,7 +181,7 @@ and `𝓕w = Q 𝓕u` almost everywhere, `u, w ∈ H^s`, then
 `∫ (1 + ‖ξ‖²)^{s+m} ‖𝓕u(ξ)‖² dξ ≤ (1 + R²)^m ‖u‖²_{H^s} + (2^m / c²) ‖w‖²_{H^s}`. -/
 theorem lintegral_fourierRep_le_of_fourierRep_ae_eq (hm : 0 ≤ m) (hc : 0 < c) (hR : 1 ≤ R)
     (hQ : ∀ ξ, R ≤ ‖ξ‖ → c * ‖ξ‖ ^ m ≤ ‖Q ξ‖) {u w : BesselPotentialSpace E F s 2}
-    (hw : (fourierRep w : E → F) =ᵐ[volume] fun ξ => Q ξ • fourierRep u ξ) :
+    (hw : (fourierRep w : E → F) =ᵐ[volume] fun ξ ↦ Q ξ • fourierRep u ξ) :
     ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (s + m)) * ‖fourierRep u ξ‖ₑ ^ 2 ≤
       ENNReal.ofReal ((1 + R ^ 2) ^ m) * ‖u‖ₑ ^ 2 +
         ENNReal.ofReal (2 ^ m / c ^ 2) * ‖w‖ₑ ^ 2 := by
@@ -193,7 +193,7 @@ theorem lintegral_fourierRep_le_of_fourierRep_ae_eq (hm : 0 ≤ m) (hc : 0 < c) 
 (`m ≥ 0`), `u, w ∈ H^s` and `𝓕w = Q 𝓕u` almost everywhere, then `u ∈ H^{s+m}`. -/
 theorem memSobolev_add_of_fourierRep_ae_eq (hm : 0 ≤ m) (hc : 0 < c) (hR : 1 ≤ R)
     (hQ : ∀ ξ, R ≤ ‖ξ‖ → c * ‖ξ‖ ^ m ≤ ‖Q ξ‖) {u w : BesselPotentialSpace E F s 2}
-    (hw : (fourierRep w : E → F) =ᵐ[volume] fun ξ => Q ξ • fourierRep u ξ) :
+    (hw : (fourierRep w : E → F) =ᵐ[volume] fun ξ ↦ Q ξ • fourierRep u ξ) :
     MemSobolev (s + m) 2 u.toDistribution := by
   refine memSobolev_two_iff_lintegral.2 ⟨fourierRep u, u.locallyIntegrable_fourierRep,
     u.fourier_apply_eq_integral, ?_⟩
@@ -226,7 +226,7 @@ private theorem sq_le_of_enorm {a b c A B : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (
 `‖v‖²_{H^{s+m}} ≤ (1 + R²)^m ‖u‖²_{H^s} + (2^m / c²) ‖w‖²_{H^s}`. -/
 theorem norm_sq_le_of_fourierRep_ae_eq (hm : 0 ≤ m) (hc : 0 < c) (hR : 1 ≤ R)
     (hQ : ∀ ξ, R ≤ ‖ξ‖ → c * ‖ξ‖ ^ m ≤ ‖Q ξ‖) {u w : BesselPotentialSpace E F s 2}
-    (hw : (fourierRep w : E → F) =ᵐ[volume] fun ξ => Q ξ • fourierRep u ξ)
+    (hw : (fourierRep w : E → F) =ᵐ[volume] fun ξ ↦ Q ξ • fourierRep u ξ)
     {v : BesselPotentialSpace E F (s + m) 2} (hv : v.toDistribution = u.toDistribution) :
     ‖v‖ ^ 2 ≤ (1 + R ^ 2) ^ m * ‖u‖ ^ 2 + 2 ^ m / c ^ 2 * ‖w‖ ^ 2 := by
   have h := lintegral_fourierRep_le_of_fourierRep_ae_eq hm hc hR hQ hw
@@ -282,7 +282,7 @@ theorem ae_eq_symbol_mul_of_constCoeffOp (c : (Fin d → ℕ) → ℝ) (m : ℕ)
     {g h : Eᵈ → ℂ} (hgl : LocallyIntegrable g volume)
     (hg : ∀ φ : 𝓢(Eᵈ, ℂ), 𝓕 u φ = ∫ ξ, φ ξ • g ξ) (hhl : LocallyIntegrable h volume)
     (hh : ∀ φ : 𝓢(Eᵈ, ℂ), 𝓕 (constCoeffOp c m u) φ = ∫ ξ, φ ξ • h ξ) :
-    h =ᵐ[volume] fun ξ => symbol (fourierCoeff c) m ((2 * Real.pi) • ξ) * g ξ :=
+    h =ᵐ[volume] fun ξ ↦ symbol (fourierCoeff c) m ((2 * Real.pi) • ξ) * g ξ :=
   ae_eq_mul_of_fourier_eq_smulLeftCLM hgl (by simpa only [smul_eq_mul] using hg) hhl
     (by simpa only [smul_eq_mul] using hh)
     (hasTemperateGrowth_symbol_smul (fourierCoeff c) m (2 * Real.pi))
@@ -294,7 +294,7 @@ theorem BesselPotentialSpace.fourierRep_constCoeffOp_ae_eq (c : (Fin d → ℕ) 
     {s t : ℝ} {u : BesselPotentialSpace Eᵈ ℂ s 2} {v : BesselPotentialSpace Eᵈ ℂ t 2}
     (hv : v.toDistribution = constCoeffOp c m u.toDistribution) :
     (fourierRep v : Eᵈ → ℂ) =ᵐ[volume]
-      fun ξ => symbol (fourierCoeff c) m ((2 * Real.pi) • ξ) * fourierRep u ξ :=
+      fun ξ ↦ symbol (fourierCoeff c) m ((2 * Real.pi) • ξ) * fourierRep u ξ :=
   ae_eq_symbol_mul_of_constCoeffOp c m u.locallyIntegrable_fourierRep
     u.fourier_apply_eq_integral v.locallyIntegrable_fourierRep
     (hv ▸ v.fourier_apply_eq_integral)
@@ -308,7 +308,7 @@ theorem memSobolev_add_of_constCoeffOp {c : (Fin d → ℕ) → ℝ} {m : ℕ} (
     (isElliptic_fourierCoeff hc).exists_lower_bound_smul hm Real.two_pi_pos
   exact memSobolev_add_of_fourier_eq_smulLeftCLM (m := (m : ℝ)) m.cast_nonneg hC hR
     (hasTemperateGrowth_symbol_smul (fourierCoeff c) m (2 * Real.pi))
-    (fun ξ hξ => by simpa only [Real.rpow_natCast] using hQ ξ hξ) hu hPu
+    (fun ξ hξ ↦ by simpa only [Real.rpow_natCast] using hQ ξ hξ) hu hPu
     (fourier_constCoeffOp c m u)
 
 /-- **Elliptic estimate for constant-coefficient operators.** If `P(∂) = Σ_{|α| ≤ m} c_α ∂^α` is
@@ -324,9 +324,9 @@ theorem exists_norm_sq_le_of_constCoeffOp {c : (Fin d → ℕ) → ℝ} {m : ℕ
       ‖v‖ ^ 2 ≤ (1 + R ^ 2) ^ m * ‖u‖ ^ 2 + 2 ^ m / C ^ 2 * ‖Pu‖ ^ 2 := by
   obtain ⟨C, R, hC, hR, hQ⟩ :=
     (isElliptic_fourierCoeff hc).exists_lower_bound_smul hm Real.two_pi_pos
-  refine ⟨C, R, hC, hR, fun u Pu v hPu hv => ?_⟩
+  refine ⟨C, R, hC, hR, fun u Pu v hPu hv ↦ ?_⟩
   have h := BesselPotentialSpace.norm_sq_le_of_fourierRep_ae_eq (m := (m : ℝ)) m.cast_nonneg
-    hC hR (fun ξ hξ => by simpa only [Real.rpow_natCast] using hQ ξ hξ)
+    hC hR (fun ξ hξ ↦ by simpa only [Real.rpow_natCast] using hQ ξ hξ)
     (BesselPotentialSpace.fourierRep_constCoeffOp_ae_eq c m hPu) hv
   simpa only [Real.rpow_natCast] using h
 

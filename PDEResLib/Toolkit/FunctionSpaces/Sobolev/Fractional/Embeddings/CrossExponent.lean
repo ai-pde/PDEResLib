@@ -47,7 +47,7 @@ omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpa
 private theorem exists_norm_sub_le_of_isBounded {Ω : Set E} (hb : Bornology.IsBounded Ω) :
     ∃ R : ℝ, ∀ x ∈ Ω, ∀ y ∈ Ω, ‖x - y‖ ≤ R := by
   obtain ⟨C, hC⟩ := hb.exists_norm_le
-  exact ⟨C + C, fun x hx y hy => (norm_sub_le x y).trans (add_le_add (hC x hx) (hC y hy))⟩
+  exact ⟨C + C, fun x hx y hy ↦ (norm_sub_le x y).trans (add_le_add (hC x hx) (hC y hy))⟩
 
 section SameBand
 
@@ -76,7 +76,7 @@ theorem HasLipschitzBoundary.fracDiffENorm_lt_top_of_fracDiffENorm (hL : HasLips
         (zero_lt_one.trans_le hq1).ne' hqp hσθ
       exact (hle g hg.aestronglyMeasurable).trans_lt (ENNReal.mul_lt_top hC.lt_top hgθ.lt_top)
     · exact fracDiffENorm_lt_top_of_le hp1 hp hb.measure_lt_top.ne hσ0 hσθ.le hg.aestronglyMeasurable hgθ hg.eLpNorm_ne_top
-  have hMorrey : n < θ * p.toReal → fracDiffENorm μ Ω ⊤ (θ - n / p.toReal) g < ⊤ := fun hθn => by
+  have hMorrey : n < θ * p.toReal → fracDiffENorm μ Ω ⊤ (θ - n / p.toReal) g < ⊤ := fun hθn ↦ by
     obtain ⟨C, hC, hle⟩ := hL.exists_fracDiffENorm_top_le (μ := μ) (G := G) hb hΩ hp1 hp hθ0
       hθ1 hθn
     exact (hle g hg.aestronglyMeasurable).trans_lt (ENNReal.mul_lt_top hC.lt_top (ENNReal.add_lt_top.2
@@ -227,7 +227,7 @@ theorem MemWsp.of_hasLipschitzBoundary [Nontrivial E] (hL : HasLipschitzBoundary
   have hQ0 : 0 ≤ q.toReal⁻¹ := inv_nonneg.2 ENNReal.toReal_nonneg
   -- the integer part
   have hcond : ∀ j : ℕ, (j : ℝ) ≤ s → q ≤ p ∨ p.toReal⁻¹ - (t - j) / n < q.toReal⁻¹ :=
-    fun j hj => by
+    fun j hj ↦ by
     rcases le_or_gt q p with h' | -
     · exact Or.inl h'
     right
@@ -236,7 +236,7 @@ theorem MemWsp.of_hasLipschitzBoundary [Nontrivial E] (hL : HasLipschitzBoundary
     rw [e, div_lt_iff₀ hn]
     linarith
   refine ⟨h.memWkp_of_hasConeCondition hΩc hb hp1 hp ht (hm.trans hst.le) hq1
-    (hcond _ hm), fun hσ => ?_⟩
+    (hcond _ hm), fun hσ ↦ ?_⟩
   -- the fractional part
   set m := ⌊s⌋₊ with hmdef
   set σ := Int.fract s with hσdef
@@ -266,7 +266,7 @@ theorem MemWsp.of_hasLipschitzBoundary [Nontrivial E] (hL : HasLipschitzBoundary
     have ha1 : 1 ≤ a := ENNReal.one_le_inv_ofReal ((min_le_left _ _).trans hPi1)
     have hat : a ≠ ⊤ := ENNReal.inv_ne_top.2 (ENNReal.ofReal_pos.2 hx0).ne'
     have hcondA : ∀ j : ℕ, j ≤ m + 1 → a ≤ p ∨ p.toReal⁻¹ - (t - j) / n < a.toReal⁻¹ :=
-      fun j hj => by
+      fun j hj ↦ by
       by_cases hyp : y ≤ p.toReal⁻¹
       · right
         rw [hax, hx, min_eq_right hyp, hy]

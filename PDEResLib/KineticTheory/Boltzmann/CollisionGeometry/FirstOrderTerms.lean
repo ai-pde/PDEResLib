@@ -80,7 +80,7 @@ integrable,
 No forward support, no measurability beyond the integrability, any dimension. -/
 theorem integral_prod_eq_zero_of_odd [CompleteSpace G] (vs : Vel d)
     {F : Vel d → ℝ → ℝ → Vel d → G} (hF : ∀ x r t y, F x r t (-y) = -F x r t y)
-    (hint : Integrable (fun p : Vel d × sphere (0 : Vel d) 1 =>
+    (hint : Integrable (fun p : Vel d × sphere (0 : Vel d) 1 ↦
       F (postVel p.1 vs p.2) ‖p.1 - vs‖ (⟪p.1 - vs, p.2⟫ / ‖p.1 - vs‖) (p.1 - postVel p.1 vs p.2))
       ((volume : Measure (Vel d)).prod (sphereMeasure d))) :
     ∫ p : Vel d × sphere (0 : Vel d) 1,
@@ -88,7 +88,7 @@ theorem integral_prod_eq_zero_of_odd [CompleteSpace G] (vs : Vel d)
         ∂(volume : Measure (Vel d)).prod (sphereMeasure d) = 0 := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · -- `Vel 0 = {0}`: the integrand is odd in `y = 0`
-    refine integral_eq_zero_of_ae (ae_of_all _ fun p => ?_)
+    refine integral_eq_zero_of_ae (ae_of_all _ fun p ↦ ?_)
     have h := hF (postVel p.1 vs p.2) ‖p.1 - vs‖ (⟪p.1 - vs, p.2⟫ / ‖p.1 - vs‖)
       (p.1 - postVel p.1 vs p.2)
     rw [Subsingleton.elim (-(p.1 - postVel p.1 vs p.2)) (p.1 - postVel p.1 vs p.2)] at h
@@ -97,7 +97,7 @@ theorem integral_prod_eq_zero_of_odd [CompleteSpace G] (vs : Vel d)
     (by rw [finrank_euclideanSpace_fin]; exact hd)
   set μ := (volume : Measure (Vel d)).prod (sphereMeasure d)
   -- the integrand in the relative variable `u = v − v⋆`, for `x` not necessarily a unit vector
-  set H : Vel d → Vel d → G := fun u x =>
+  set H : Vel d → Vel d → G := fun u x ↦
     F (postVel (vs + u) vs x) ‖u‖ (⟪u, x⟫ / ‖u‖) (vs + u - postVel (vs + u) vs x)
   set Φ : Vel d × sphere (0 : Vel d) 1 ≃ᵐ Vel d × sphere (0 : Vel d) 1 :=
     (MeasurableEquiv.subRight vs).prodCongr (MeasurableEquiv.refl _)
@@ -105,14 +105,14 @@ theorem integral_prod_eq_zero_of_odd [CompleteSpace G] (vs : Vel d)
     (measurePreserving_sub_right volume vs).prod (MeasurePreserving.id _)
   have hcomp : ∀ p : Vel d × sphere (0 : Vel d) 1, H (Φ p).1 (Φ p).2 =
       F (postVel p.1 vs p.2) ‖p.1 - vs‖ (⟪p.1 - vs, p.2⟫ / ‖p.1 - vs‖)
-        (p.1 - postVel p.1 vs p.2) := fun p => by
+        (p.1 - postVel p.1 vs p.2) := fun p ↦ by
     simp only [H, Φ, MeasurableEquiv.prodCongr, MeasurableEquiv.coe_mk, Equiv.prodCongr_apply,
       Prod.map, MeasurableEquiv.subRight, MeasurableEquiv.refl, Equiv.subRight_apply]
     rw [add_sub_cancel]
     rfl
-  have hH : Integrable (fun p : Vel d × sphere (0 : Vel d) 1 => H p.1 p.2) μ := by
+  have hH : Integrable (fun p : Vel d × sphere (0 : Vel d) 1 ↦ H p.1 p.2) μ := by
     rw [← hΦ.integrable_comp_emb Φ.measurableEmbedding]
-    exact hint.congr (ae_of_all _ fun p => (hcomp p).symm)
+    exact hint.congr (ae_of_all _ fun p ↦ (hcomp p).symm)
   -- the exchange reverses the sign of `H`
   have hodd : ∀ᵐ p ∂μ, H (‖p.1‖ • (p.2 : Vel d)) (‖p.1‖⁻¹ • p.1) = -H p.1 p.2 := by
     filter_upwards [Measure.quasiMeasurePreserving_fst.ae (Measure.ae_ne volume (0 : Vel d))]
@@ -130,13 +130,13 @@ theorem integral_prod_eq_zero_of_odd [CompleteSpace G] (vs : Vel d)
   change ∫ p, H (‖p.1‖ • (p.2 : Vel d)) (‖p.1‖⁻¹ • p.1) ∂μ = ∫ p, H p.1 p.2 ∂μ at hswap
   rw [integral_congr_ae hodd, integral_neg] at hswap
   have h0 : ∫ p, H p.1 p.2 ∂μ = 0 := eq_zero_of_eq_neg hswap.symm
-  rw [← h0, ← hΦ.integral_comp' (fun p => H p.1 p.2)]
-  exact integral_congr_ae (ae_of_all _ fun p => (hcomp p).symm)
+  rw [← h0, ← hΦ.integral_comp' (fun p ↦ H p.1 p.2)]
+  exact integral_congr_ae (ae_of_all _ fun p ↦ (hcomp p).symm)
 
 /-- **Exchange symmetry** (He 2018, (2.7)), iterated form in He's order `∫_σ ∫_v`. -/
 theorem integral_integral_eq_zero_of_odd [CompleteSpace G] (vs : Vel d)
     {F : Vel d → ℝ → ℝ → Vel d → G} (hF : ∀ x r t y, F x r t (-y) = -F x r t y)
-    (hint : Integrable (fun p : Vel d × sphere (0 : Vel d) 1 =>
+    (hint : Integrable (fun p : Vel d × sphere (0 : Vel d) 1 ↦
       F (postVel p.1 vs p.2) ‖p.1 - vs‖ (⟪p.1 - vs, p.2⟫ / ‖p.1 - vs‖) (p.1 - postVel p.1 vs p.2))
       ((volume : Measure (Vel d)).prod (sphereMeasure d))) :
     ∫ σ : sphere (0 : Vel d) 1, (∫ v : Vel d, F (postVel v vs σ) ‖v - vs‖
@@ -148,15 +148,15 @@ the integrand is integrable in `(v, σ)`,
 `∫_σ ∫_v Γ(|v − v⋆|) b(⟪(v − v⋆)^, σ⟫) w(|v′ − v|) (v − v′) ρ(v′) dv dσ = 0`.
 He assumes `w, ρ` smooth and `b` forward-supported (`d = 3`); neither is needed. -/
 theorem integral_integral_smul_sub_postVel_eq_zero (vs : Vel d) (Γ b w : ℝ → ℝ)
-    (ρ : Vel d → ℝ) (hint : Integrable (fun p : Vel d × sphere (0 : Vel d) 1 =>
+    (ρ : Vel d → ℝ) (hint : Integrable (fun p : Vel d × sphere (0 : Vel d) 1 ↦
       (Γ ‖p.1 - vs‖ * b (⟪p.1 - vs, p.2⟫ / ‖p.1 - vs‖) * w ‖postVel p.1 vs p.2 - p.1‖ *
         ρ (postVel p.1 vs p.2)) • (p.1 - postVel p.1 vs p.2))
       ((volume : Measure (Vel d)).prod (sphereMeasure d))) :
     ∫ σ : sphere (0 : Vel d) 1, (∫ v : Vel d, (Γ ‖v - vs‖ * b (⟪v - vs, σ⟫ / ‖v - vs‖) *
         w ‖postVel v vs σ - v‖ * ρ (postVel v vs σ)) • (v - postVel v vs σ)) ∂sphereMeasure d =
       0 := by
-  have h := integral_integral_eq_zero_of_odd vs (F := fun x r t y => (Γ r * b t * w ‖y‖ * ρ x) • y)
-    (fun x r t y => by simp only [norm_neg, smul_neg]) (by simpa only [norm_sub_rev] using hint)
+  have h := integral_integral_eq_zero_of_odd vs (F := fun x r t y ↦ (Γ r * b t * w ‖y‖ * ρ x) • y)
+    (fun x r t y ↦ by simp only [norm_neg, smul_neg]) (by simpa only [norm_sub_rev] using hint)
   simpa only [norm_sub_rev] using h
 
 /-- **The first-order Taylor term** (He 2018, Lemma 2.1, Step 1): at fixed `v⋆`, for any
@@ -166,15 +166,15 @@ theorem integral_integral_smul_sub_postVel_eq_zero (vs : Vel d) (Γ b w : ℝ �
 when the integrand is integrable in `(v, σ)`. -/
 theorem integral_integral_sub_postVel_eq_zero_of_clm [CompleteSpace G] (vs : Vel d)
     (Γ b w : ℝ → ℝ) (L : Vel d → Vel d →L[ℝ] G) (hint : Integrable
-      (fun p : Vel d × sphere (0 : Vel d) 1 =>
+      (fun p : Vel d × sphere (0 : Vel d) 1 ↦
         (Γ ‖p.1 - vs‖ * b (⟪p.1 - vs, p.2⟫ / ‖p.1 - vs‖) * w ‖postVel p.1 vs p.2 - p.1‖) •
           L (postVel p.1 vs p.2) (p.1 - postVel p.1 vs p.2))
       ((volume : Measure (Vel d)).prod (sphereMeasure d))) :
     ∫ σ : sphere (0 : Vel d) 1, (∫ v : Vel d, (Γ ‖v - vs‖ * b (⟪v - vs, σ⟫ / ‖v - vs‖) *
         w ‖postVel v vs σ - v‖) • L (postVel v vs σ) (v - postVel v vs σ)) ∂sphereMeasure d =
       0 := by
-  have h := integral_integral_eq_zero_of_odd vs (F := fun x r t y => (Γ r * b t * w ‖y‖) • L x y)
-    (fun x r t y => by simp only [norm_neg, map_neg, smul_neg])
+  have h := integral_integral_eq_zero_of_odd vs (F := fun x r t y ↦ (Γ r * b t * w ‖y‖) • L x y)
+    (fun x r t y ↦ by simp only [norm_neg, map_neg, smul_neg])
     (by simpa only [norm_sub_rev] using hint)
   simpa only [norm_sub_rev] using h
 
@@ -186,7 +186,7 @@ end Exchange
 that `σ ↦ g(⟪ẑ, σ⟫)(v − v′)` is integrable (`v − v′ = z⁻`),
 `∫ g(⟪ẑ, σ⟫) (v − v′) dσ = (∫ g(⟪ẑ, σ⟫)(1 − ⟪ẑ, σ⟫)/2 dσ) z`. -/
 theorem integral_smul_postVelStar_zero_eq (z : Vel d) {g : ℝ → ℝ}
-    (hint : Integrable (fun σ : sphere (0 : Vel d) 1 => g (⟪z, σ⟫ / ‖z‖) • postVelStar z 0 σ)
+    (hint : Integrable (fun σ : sphere (0 : Vel d) 1 ↦ g (⟪z, σ⟫ / ‖z‖) • postVelStar z 0 σ)
       (sphereMeasure d)) :
     ∫ σ : sphere (0 : Vel d) 1, g (⟪z, σ⟫ / ‖z‖) • postVelStar z 0 σ ∂sphereMeasure d =
       (∫ σ : sphere (0 : Vel d) 1, g (⟪z, σ⟫ / ‖z‖) * ((1 - ⟪z, σ⟫ / ‖z‖) / 2)
@@ -198,14 +198,14 @@ theorem integral_smul_postVelStar_zero_eq (z : Vel d) {g : ℝ → ℝ}
   set e := ‖z‖⁻¹ • z
   have he : ‖e‖ = 1 := norm_smul_inv_norm (𝕜 := ℝ) hz
   have hze : z = ‖z‖ • e := by rw [smul_smul, mul_inv_cancel₀ hr, one_smul]
-  have hpt : ∀ σ : Vel d, postVelStar z 0 σ = (‖z‖ / 2) • (e - σ) := fun σ => by
+  have hpt : ∀ σ : Vel d, postVelStar z 0 σ = (‖z‖ / 2) • (e - σ) := fun σ ↦ by
     rw [postVelStar_zero]
     nth_rw 1 [hze]
     module
   simp only [hpt, smul_comm _ (‖z‖ / 2)] at hint ⊢
-  have hint' : Integrable (fun σ : sphere (0 : Vel d) 1 => g ⟪e, σ⟫ • (e - σ))
+  have hint' : Integrable (fun σ : sphere (0 : Vel d) 1 ↦ g ⟪e, σ⟫ • (e - σ))
       (sphereMeasure d) := by
-    refine (hint.smul (‖z‖ / 2)⁻¹).congr (ae_of_all _ fun σ => ?_)
+    refine (hint.smul (‖z‖ / 2)⁻¹).congr (ae_of_all _ fun σ ↦ ?_)
     simp only [Pi.smul_apply]
     rw [smul_smul, inv_mul_cancel₀ (by positivity), one_smul]
   unfold sphereMeasure at hint' ⊢
@@ -221,18 +221,18 @@ theorem integral_smul_postVelStar_zero_eq (z : Vel d) {g : ℝ → ℝ}
 `∫ b(⟪ẑ, σ⟫) ψ(|v − v′|) (v − v′) dσ = (∫ b(⟪ẑ, σ⟫) (1 − ⟪ẑ, σ⟫)/2 ψ(|v − v′|) dσ) z`
 (`v − v′ = z⁻`), whenever the left side converges absolutely. -/
 theorem integral_mul_smul_postVelStar_zero_eq (z : Vel d) (b ψ : ℝ → ℝ)
-    (hint : Integrable (fun σ : sphere (0 : Vel d) 1 =>
+    (hint : Integrable (fun σ : sphere (0 : Vel d) 1 ↦
       (b (⟪z, σ⟫ / ‖z‖) * ψ ‖postVelStar z 0 σ‖) • postVelStar z 0 σ) (sphereMeasure d)) :
     ∫ σ : sphere (0 : Vel d) 1,
         (b (⟪z, σ⟫ / ‖z‖) * ψ ‖postVelStar z 0 σ‖) • postVelStar z 0 σ ∂sphereMeasure d =
       (∫ σ : sphere (0 : Vel d) 1, b (⟪z, σ⟫ / ‖z‖) * ((1 - ⟪z, σ⟫ / ‖z‖) / 2) *
         ψ ‖postVelStar z 0 σ‖ ∂sphereMeasure d) • z := by
   have hn : ∀ σ : sphere (0 : Vel d) 1,
-      ‖postVelStar z 0 σ‖ = √(‖z‖ ^ 2 * (1 - ⟪z, σ⟫ / ‖z‖) / 2) := fun σ => by
+      ‖postVelStar z 0 σ‖ = √(‖z‖ ^ 2 * (1 - ⟪z, σ⟫ / ‖z‖) / 2) := fun σ ↦ by
     rw [← norm_postVelStar_zero_sq_eq z (norm_eq_of_mem_sphere σ), Real.sqrt_sq (norm_nonneg _)]
   simp only [hn] at hint ⊢
   have h := integral_smul_postVelStar_zero_eq z
-    (g := fun t => b t * ψ √(‖z‖ ^ 2 * (1 - t) / 2)) hint
+    (g := fun t ↦ b t * ψ √(‖z‖ ^ 2 * (1 - t) / 2)) hint
   rw [h]
   congr 2
   ext σ

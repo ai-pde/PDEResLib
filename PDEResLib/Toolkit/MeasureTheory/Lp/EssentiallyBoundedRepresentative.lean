@@ -23,11 +23,11 @@ variable {X : Type*}
 /-- The everywhere-bounded representative of an essentially bounded function: `a x` where
 `|a x| ≤ Λ`, and `0` elsewhere. -/
 noncomputable def boundedRep (a : X → ℝ) (Λ : ℝ) : X → ℝ :=
-  fun x => if |a x| ≤ Λ then a x else 0
+  fun x ↦ if |a x| ≤ Λ then a x else 0
 
 theorem measurable_boundedRep [MeasurableSpace X] {a : X → ℝ} (ha : Measurable a) (Λ : ℝ) :
     Measurable (boundedRep a Λ) := by
-  have habs : Measurable fun x => |a x| := by
+  have habs : Measurable fun x ↦ |a x| := by
     simpa only [Real.norm_eq_abs] using ha.norm
   exact Measurable.ite (measurableSet_le habs measurable_const) ha measurable_const
 

@@ -48,12 +48,12 @@ theorem tsum_weight_mul_sum_window_sq_le (r : ℕ) (s : ℝ)
     have hh := Finset.mem_Icc.1 (hS i h)
     exact Finset.mem_Icc.2 ⟨by omega, by omega⟩
   have hb := ENNReal.tsum_sum_finite_windows_sq_le b S W
-    (fun i => (Finset.card_le_card (hS i)).trans (hcard i)) hcard hsym
+    (fun i ↦ (Finset.card_le_card (hS i)).trans (hcard i)) hcard hsym
   calc
     _ ≤ ∑' i, (C * ∑ j ∈ S i, b j) ^ 2 := by
-      refine ENNReal.tsum_le_tsum fun i => ENNReal.pow_le_pow_left ?_
+      refine ENNReal.tsum_le_tsum fun i ↦ ENNReal.pow_le_pow_left ?_
       rw [Finset.mul_sum, Finset.mul_sum]
-      exact Finset.sum_le_sum fun j hj => by
+      exact Finset.sum_le_sum fun j hj ↦ by
         dsimp only [b]
         rw [← mul_assoc]
         exact mul_le_mul_left (weight_le_of_mem_Icc (hS i hj)) _

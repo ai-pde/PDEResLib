@@ -46,7 +46,7 @@ theorem integral_mem_of_isClosed {G : Submodule ℝ (X × X)} (hG : IsClosed (G 
     (∫ t, Φ t ∂μ) ∈ G := by
   haveI : IsClosed (G : Set (X × X)) := hG
   let π : (X × X) →L[ℝ] ((X × X) ⧸ G) := ⟨G.mkQ, Submodule.continuous_mkQ G⟩
-  have hπ : ∀ p, π p = G.mkQ p := fun p => rfl
+  have hπ : ∀ p, π p = G.mkQ p := fun p ↦ rfl
   have h1 : ∫ t, π (Φ t) ∂μ = π (∫ t, Φ t ∂μ) := π.integral_comp_comm hΦ
   have h2 : ∫ t, π (Φ t) ∂μ = 0 := by
     rw [← integral_zero]

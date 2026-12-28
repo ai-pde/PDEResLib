@@ -11,12 +11,12 @@ namespace KineticTheory.Boltzmann.NonCutoff
 
 variable {d : ℕ}
 
-/-- If `0 ≤ r` and `θ ∈ Ioc 0 (Real.pi / 2)`, then `cancellationIntegrand d (fun r t => r ^ γ * b
+/-- If `0 ≤ r` and `θ ∈ Ioc 0 (Real.pi / 2)`, then `cancellationIntegrand d (fun r t ↦ r ^ γ * b
 t) r θ` equals `(r ^ γ * (Real.cos (θ / 2) ^ (-(γ + d)) - 1)) * (Real.sin θ ^ (d - 2) * b
 (Real.cos θ))`. -/
 private theorem cancellationIntegrand_power_eq (γ : ℝ) (b : ℝ → ℝ)
     {r θ : ℝ} (hr : 0 ≤ r) (hθ : θ ∈ Ioc 0 (Real.pi / 2)) :
-    cancellationIntegrand d (fun r t => r ^ γ * b t) r θ =
+    cancellationIntegrand d (fun r t ↦ r ^ γ * b t) r θ =
       (r ^ γ * (Real.cos (θ / 2) ^ (-(γ + d)) - 1)) *
         (Real.sin θ ^ (d - 2) * b (Real.cos θ)) := by
   have hc : 0 < Real.cos (θ / 2) := Real.cos_pos_of_mem_Ioo
@@ -33,10 +33,10 @@ theorem HasAngularTailBound.exists_enorm_cancellationKernel_power_le
     {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0} (h : HasAngularTailBound K s C)
     (hs : s < 1) (γ : ℝ) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ ε ≥ 0, ∀ r ≥ 0,
-      ‖cancellationKernel d (fun u t => u ^ γ * K.ang t) ε r‖ₑ ≤
+      ‖cancellationKernel d (fun u t ↦ u ^ γ * K.ang t) ε r‖ₑ ≤
         D * ENNReal.ofReal (r ^ γ) := by
   let p := -(γ + d)
-  have hct : ContDiffOn ℝ 1 (fun u : ℝ => u ^ p) (Icc (1 / 2) 1) := by
+  have hct : ContDiffOn ℝ 1 (fun u : ℝ ↦ u ^ p) (Icc (1 / 2) 1) := by
     refine contDiffOn_id.rpow_const_of_ne ?_
     intro u hu
     exact ne_of_gt (lt_of_lt_of_le (by norm_num) hu.1)
@@ -44,10 +44,10 @@ theorem HasAngularTailBound.exists_enorm_cancellationKernel_power_le
   let M := C * ENNReal.ofReal (2 / (2 - 2 * s) * (Real.pi / 2) ^ (2 - 2 * s))
   let A := UnitSphereArea.unitSphereArea (d - 1)
   let D := ENNReal.ofReal (A * ((L : ℝ) / 8)) * M
-  refine ⟨D, by dsimp [D, M]; finiteness, fun ε hε r hr => ?_⟩
+  refine ⟨D, by dsimp [D, M]; finiteness, fun ε hε r hr ↦ ?_⟩
   let b (θ : ℝ) := Real.sin θ ^ (d - 2) * K.ang (Real.cos θ)
   have hbound (θ : ℝ) (ht : θ ∈ Ioc ε (Real.pi / 2)) :
-      ‖cancellationIntegrand d (fun u t => u ^ γ * K.ang t) r θ‖ₑ ≤
+      ‖cancellationIntegrand d (fun u t ↦ u ^ γ * K.ang t) r θ‖ₑ ≤
         ENNReal.ofReal (r ^ γ * ((L : ℝ) / 8)) *
           (ENNReal.ofReal (θ ^ (2 : ℝ)) * ENNReal.ofReal (b θ)) := by
     have ht' : θ ∈ Ioc 0 (Real.pi / 2) := ⟨hε.trans_lt ht.1, ht.2⟩
@@ -81,7 +81,7 @@ theorem HasAngularTailBound.exists_enorm_cancellationKernel_power_le
     ring
   have hI := (enorm_integral_le_lintegral_enorm
     (μ := volume.restrict (Ioc ε (Real.pi / 2)))
-    (cancellationIntegrand d (fun u t => u ^ γ * K.ang t) r)).trans
+    (cancellationIntegrand d (fun u t ↦ u ^ γ * K.ang t) r)).trans
       (setLIntegral_mono' measurableSet_Ioc hbound)
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top] at hI
   have hM : (∫⁻ θ in Ioc ε (Real.pi / 2),

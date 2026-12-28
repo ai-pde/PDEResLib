@@ -37,16 +37,16 @@ open FluidEquations.CompressibleEuler.Implosion
 
 /-! ### Rotation invariance -/
 
-/-- If `f` is rotation invariant and `g` is rotation invariant, then `fun X V => f X V + g X V` is
+/-- If `f` is rotation invariant and `g` is rotation invariant, then `fun X V ↦ f X V + g X V` is
 rotation invariant. -/
 theorem rf_isRotInvariant_add {f g : PhaseFn} (hf : IsRotInvariant f) (hg : IsRotInvariant g) :
-    IsRotInvariant (fun X V => f X V + g X V) := fun R X V => by
+    IsRotInvariant (fun X V ↦ f X V + g X V) := fun R X V ↦ by
   simp only [hf R X V, hg R X V]
 
 /-- If `W` is a radially symmetric macroscopic field, then `-W` is a radially symmetric
 macroscopic field. -/
 theorem rf_isRadialMacro_neg {W : MacroField} (hW : IsRadialMacro W) : IsRadialMacro (-W) :=
-  fun R X => by simp only [Pi.neg_apply, hW R X, Prod.neg_mk, Prod.fst_neg, Prod.snd_neg, map_neg]
+  fun R X ↦ by simp only [Pi.neg_apply, hW R X, Prod.neg_mk, Prod.fst_neg, Prod.snd_neg, map_neg]
 
 /-- **`F_M` of a radial field is rotation invariant**: `C̄_s`, `M₁` are radial,
 `Ū(RX) = RŪ(X)`, so `V̊(RX, RV) = RV̊(X, V)`; `Φ₀`, `Φ₄` are invariant and
@@ -91,8 +91,8 @@ smooth, rotation invariant, locally a single term), `aₖ(s) = εₖ ψ((s − 2
 `C²`. -/
 theorem rf_FE_family {B B' : Background} (hB : B.Sibling B') {G : ℝ → PhaseFn}
     (hG : IsRegularFamily (etaBar B.r) G) (hrot : ∀ s, IsRotInvariant (G s)) :
-    IsMacroFamily (etaBar B.r) (fun s => B'.FE s (G s)) ∧
-      IsMacroFamilyLoc (etaBar B.r) (fun s => B'.FE s (G s)) :=
+    IsMacroFamily (etaBar B.r) (fun s ↦ B'.FE s (G s)) ∧
+      IsMacroFamilyLoc (etaBar B.r) (fun s ↦ B'.FE s (G s)) :=
   rf_FE_family_of B' hG hrot
 
 /-- **`P_m` of a regular family** (framework; proved in `RfFamilyMicro.lean`,
@@ -105,11 +105,11 @@ bounding only `∂_s^{≤1}` was false (W14-D13; same counterexample as `rf_FE_f
 by evaluation at five velocities where the `Φᵢ(s, X, ·)` are independent). -/
 theorem rf_projMicro_family {B B' : Background} (hB : B.Sibling B') {G : ℝ → PhaseFn}
     (hG : IsRegularFamily (etaBar B.r) G) (hrot : ∀ s, IsRotInvariant (G s)) :
-    IsRegularFamily (etaBar B.r) (fun s => B'.projMicro s (G s)) ∧
+    IsRegularFamily (etaBar B.r) (fun s ↦ B'.projMicro s (G s)) ∧
       ∀ s, IsRotInvariant (B'.projMicro s (G s)) := by
-  refine ⟨rf_projMicro_regular B' hG, fun s => ?_⟩
+  refine ⟨rf_projMicro_regular B' hG, fun s ↦ ?_⟩
   have hS : ∀ X, IsSchwartzFn (G s X) := (hG.isPhaseRegular s).schwartzFn
-  have e : B'.projMicro s (G s) = fun X V => G s X V + B'.FM s (-B'.FE s (G s)) X V := by
+  have e : B'.projMicro s (G s) = fun X V ↦ G s X V + B'.FM s (-B'.FE s (G s)) X V := by
     funext X V
     rw [Background.projMicro, ← B'.FM_FE s hS]
     simp only [Background.FM, Pi.neg_apply, Prod.fst_neg, Prod.snd_neg, PiLp.neg_apply]
@@ -127,7 +127,7 @@ theorem rf_projMicro_residual_exact (Q : CollisionOperator) {B B' : Background}
     (hB : B.Sibling B') {ε₀ : ℝ} {G : ℝ → PhaseFn} (hG : IsRegularFamily (etaBar B.r) G)
     {s : ℝ} (hs : 0 < s) (X V : Vel 3) :
     B'.projMicro s (B'.residual Q ε₀ G s) X V =
-      deriv (fun τ => B'.projMicro τ (G τ) X V) s -
+      deriv (fun τ ↦ B'.projMicro τ (G τ) X V) s -
         (B'.Lmic Q ε₀ s (B'.projMicro s (G s)) X V -
           B'.macroForcing s (B'.projMacro s (G s)) X V +
           (B'.eps Q ε₀ s)⁻¹ * B'.nonlinColl Q s (G s) (G s) X V - B'.errorForcing s X V) :=
@@ -137,14 +137,14 @@ theorem rf_projMicro_residual_exact (Q : CollisionOperator) {B B' : Background}
 
 /-- `∂_s^j (W + (−W')) = ∂_s^j W + (−∂_s^j W')` for jointly smooth families. -/
 theorem rf_iterDtW_add_neg {W W' : ℝ → MacroField}
-    (hW : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 => W p.1 p.2))
-    (hW' : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 => W' p.1 p.2)) (j : ℕ) (s : ℝ) :
-    iterDtW j (fun τ => W τ + -W' τ) s = iterDtW j W s + -iterDtW j W' s := by
+    (hW : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 ↦ W p.1 p.2))
+    (hW' : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 ↦ W' p.1 p.2)) (j : ℕ) (s : ℝ) :
+    iterDtW j (fun τ ↦ W τ + -W' τ) s = iterDtW j W s + -iterDtW j W' s := by
   funext X
-  have h1 : ContDiffAt ℝ j (fun τ => W τ X) s :=
+  have h1 : ContDiffAt ℝ j (fun τ ↦ W τ X) s :=
     ((hW.comp (contDiff_id.prodMk contDiff_const)).of_le
       (WithTop.coe_le_coe.2 le_top)).contDiffAt
-  have h2 : ContDiffAt ℝ j (fun τ => -W' τ X) s :=
+  have h2 : ContDiffAt ℝ j (fun τ ↦ -W' τ X) s :=
     ((hW'.comp (contDiff_id.prodMk contDiff_const)).neg.of_le
       (WithTop.coe_le_coe.2 le_top)).contDiffAt
   simp only [iterDtW, Pi.add_apply, Pi.neg_apply]
@@ -152,11 +152,11 @@ theorem rf_iterDtW_add_neg {W W' : ℝ → MacroField}
 
 /-- **Macro families are closed under `W + (−W')`** (all clauses, incl. the time derivatives). -/
 theorem rf_isMacroFamily_add_neg {η : ℝ} {W W' : ℝ → MacroField} (hW : IsMacroFamily η W)
-    (hW' : IsMacroFamily η W') : IsMacroFamily η (fun s => W s + -W' s) := by
-  refine ⟨hW.1.add hW'.1.neg, fun s => ⟨Background.isMacroRegular_add_bs (hW.2.1 s).1
+    (hW' : IsMacroFamily η W') : IsMacroFamily η (fun s ↦ W s + -W' s) := by
+  refine ⟨hW.1.add hW'.1.neg, fun s ↦ ⟨Background.isMacroRegular_add_bs (hW.2.1 s).1
       (Background.CrossAux.isMacroRegular_neg (hW'.2.1 s).1),
     Implosion.MacroStability.isRadialMacro_add_bs (hW.2.1 s).2 (rf_isRadialMacro_neg (hW'.2.1
-        s).2)⟩, fun j s hs => ?_⟩
+        s).2)⟩, fun j s hs ↦ ?_⟩
   rw [rf_iterDtW_add_neg hW.1 hW'.1]
   exact Background.isMacroRegular_add_bs (hW.2.2 j s hs)
     (Background.CrossAux.isMacroRegular_neg (hW'.2.2 j s hs))
@@ -164,13 +164,13 @@ theorem rf_isMacroFamily_add_neg {η : ℝ} {W W' : ℝ → MacroField} (hW : Is
 /-- The constant family of a phase-regular function is a regular family (all time derivatives of
 order `≥ 1` vanish). -/
 theorem rf_isRegularFamily_const {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) :
-    IsRegularFamily η (fun _ => g) := by
-  refine ⟨hg.1.comp contDiff_snd, fun T α β m j => ?_⟩
-  refine lt_of_le_of_lt (lintegral_mono fun X => lintegral_mono fun V => iSup₂_le fun s _ => ?_)
+    IsRegularFamily η (fun _ ↦ g) := by
+  refine ⟨hg.1.comp contDiff_snd, fun T α β m j ↦ ?_⟩
+  refine lt_of_le_of_lt (lintegral_mono fun X ↦ lintegral_mono fun V ↦ iSup₂_le fun s _ ↦ ?_)
     (hg.2 α β m)
   rcases j with _ | j
   · simp
-  · have h0 : iteratedDeriv (j + 1) (fun _ : ℝ => pdXV α β g X V) s = 0 := by
+  · have h0 : iteratedDeriv (j + 1) (fun _ : ℝ ↦ pdXV α β g X V) s = 0 := by
       simp [iteratedDeriv_succ']
     simp [h0]
 
@@ -201,14 +201,14 @@ theorem rf_exists_family {ζ₁ ζ₂ c Cb : ℝ} (hL : LWPHolds H ζ₁ ζ₂ c
   by_cases hT : 0 < T
   · obtain ⟨-, -, -, -, hwp, -⟩ := hL
     obtain ⟨-, -, -, hpers⟩ := hwp 1 (Or.inr rfl) ε₀ hε₀ hε₁ B' hB W1hat hW1hat
-      (fun _ => hball)
+      (fun _ ↦ hball)
     obtain ⟨G, hG, hGF, hGrot⟩ := hpers T Ft hsol hcl (max T' 0) (max_lt hT' hT)
     refine ⟨G, hG, hGrot hrot0, hGF 0 ⟨le_rfl, le_max_right _ _⟩,
-      fun s hs => hGF s ⟨hs.1, hs.2.le.trans (le_max_left _ _)⟩, fun s hs => ?_⟩
+      fun s hs ↦ hGF s ⟨hs.1, hs.2.le.trans (le_max_left _ _)⟩, fun s hs ↦ ?_⟩
     filter_upwards [Ioo_mem_nhds hs.1 (lt_of_lt_of_le hs.2 (le_max_left T' 0))] with τ hτ
     exact hGF τ ⟨hτ.1.le, hτ.2.le⟩
-  · refine ⟨fun _ => Ft 0, rf_isRegularFamily_const hreg0, fun _ => hrot0, rfl,
-      fun s hs => absurd hT (not_not.2 (by linarith [hs.1, hs.2])), fun s hs => ?_⟩
+  · refine ⟨fun _ ↦ Ft 0, rf_isRegularFamily_const hreg0, fun _ ↦ hrot0, rfl,
+      fun s hs ↦ absurd hT (not_not.2 (by linarith [hs.1, hs.2])), fun s hs ↦ ?_⟩
     exact absurd hT (not_not.2 (by linarith [hs.1, hs.2]))
 
 end Family

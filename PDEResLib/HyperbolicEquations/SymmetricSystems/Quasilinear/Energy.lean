@@ -67,8 +67,8 @@ theorem inner_hs_eq {t : ℝ} (F G : 𝐇ᵥ[t]) :
   rw [← inner_fourierRep, L2.inner_def]
   change ∫ ξ, _ ∂(volume.withDensity _) = _
   rw [integral_withDensity_eq_integral_toReal_smul (by fun_prop)
-    (ae_of_all _ fun ξ => ENNReal.ofReal_lt_top)]
-  refine integral_congr_ae (ae_of_all _ fun ξ => ?_)
+    (ae_of_all _ fun ξ ↦ ENNReal.ofReal_lt_top)]
+  refine integral_congr_ae (ae_of_all _ fun ξ ↦ ?_)
   dsimp only
   rw [ENNReal.toReal_ofReal (by positivity), bracket_rpow_eq, mul_div_cancel_left₀ _ two_ne_zero]
   simp only [RCLike.inner_apply, Complex.real_smul]
@@ -80,8 +80,8 @@ theorem inner_hs0_eq (F G : 𝐇ᵥ[0]) :
   simp
 
 theorem integrable_conj_mul {F G : V → ℂ} (hF : MemLp F 2) (hG : MemLp G 2) :
-    Integrable fun ξ => conj (F ξ) * G ξ := by
-  have : MemLp (fun ξ => conj (F ξ)) 2 := hF.star
+    Integrable fun ξ ↦ conj (F ξ) * G ξ := by
+  have : MemLp (fun ξ ↦ conj (F ξ)) 2 := hF.star
   exact this.integrable_mul hG
 
 /-- The adjoint identity `⟨b ⋆ G, H⟩ = ⟨G, b ⋆ H⟩` for a Hermitian-symmetric `b ∈ L¹`. -/
@@ -89,17 +89,17 @@ theorem integral_conj_conv_mul {b G H : V → ℂ} (hbm : Measurable b) (hb : In
     (hsym : ∀ ζ, conj (b ζ) = b (-ζ)) (hGm : Measurable G) (hHm : Measurable H)
     (hG : MemLp G 2) (hH : MemLp H 2) :
     ∫ ξ, conj ((b ⋆ₘ G) ξ) * H ξ = ∫ ξ, conj (G ξ) * (b ⋆ₘ H) ξ := by
-  set K : V → V → ℂ := fun ξ η => b (η - ξ) * conj (G η) * H ξ with hKdef
-  have hG2 : Integrable fun η => ‖G η‖ ^ 2 :=
+  set K : V → V → ℂ := fun ξ η ↦ b (η - ξ) * conj (G η) * H ξ with hKdef
+  have hG2 : Integrable fun η ↦ ‖G η‖ ^ 2 :=
     (memLp_two_iff_integrable_sq_norm hGm.aestronglyMeasurable).1 hG
-  have hH2 : Integrable fun η => ‖H η‖ ^ 2 :=
+  have hH2 : Integrable fun η ↦ ‖H η‖ ^ 2 :=
     (memLp_two_iff_integrable_sq_norm hHm.aestronglyMeasurable).1 hH
-  have hbn : Integrable fun ζ => ‖b (-ζ)‖ := hb.norm.comp_neg
+  have hbn : Integrable fun ζ ↦ ‖b (-ζ)‖ := hb.norm.comp_neg
   have P1 := hG2.convolution_integrand (ContinuousLinearMap.mul ℝ ℝ) hbn
   have P2 := (hH2.convolution_integrand (ContinuousLinearMap.mul ℝ ℝ) hb.norm).swap
   simp only [ContinuousLinearMap.mul_apply', neg_sub] at P1 P2
   have hK : Integrable (Function.uncurry K) (volume.prod volume) := by
-    refine (P1.add P2).mono' ?_ (ae_of_all _ fun p => ?_)
+    refine (P1.add P2).mono' ?_ (ae_of_all _ fun p ↦ ?_)
     · exact (((hbm.comp (measurable_snd.sub measurable_fst)).mul
         (Complex.continuous_conj.measurable.comp (hGm.comp measurable_snd))).mul
           (hHm.comp measurable_fst)).aestronglyMeasurable
@@ -109,13 +109,13 @@ theorem integral_conj_conv_mul {b G H : V → ℂ} (hbm : Measurable b) (hb : In
       have hy := norm_nonneg (G p.2)
       have hz := norm_nonneg (H p.1)
       nlinarith [mul_nonneg hx (sq_nonneg (‖G p.2‖ - ‖H p.1‖))]
-  have hL : ∀ ξ, conj ((b ⋆ₘ G) ξ) * H ξ = ∫ η, K ξ η := fun ξ => by
+  have hL : ∀ ξ, conj ((b ⋆ₘ G) ξ) * H ξ = ∫ η, K ξ η := fun ξ ↦ by
     rw [convolution_eq_swap, ← integral_conj, ← integral_mul_const]
-    refine integral_congr_ae (ae_of_all _ fun η => ?_)
+    refine integral_congr_ae (ae_of_all _ fun η ↦ ?_)
     simp only [hKdef, ContinuousLinearMap.mul_apply', map_mul, hsym, neg_sub]
-  have hR : ∀ η, conj (G η) * (b ⋆ₘ H) η = ∫ ξ, K ξ η := fun η => by
+  have hR : ∀ η, conj (G η) * (b ⋆ₘ H) η = ∫ ξ, K ξ η := fun η ↦ by
     rw [convolution_eq_swap, ← integral_const_mul]
-    refine integral_congr_ae (ae_of_all _ fun ξ => ?_)
+    refine integral_congr_ae (ae_of_all _ fun ξ ↦ ?_)
     simp only [hKdef, ContinuousLinearMap.mul_apply']
     ring
   simp_rw [hL, hR]
@@ -131,21 +131,21 @@ theorem conj_dsym (e ξ : V) : conj (dsym e ξ) = -dsym e ξ := by
 
 theorem fourierRep_lineDerivCLM_ae {t : ℝ} (e : V) (F : 𝐇ᵥ[t]) :
     (fourierRep (lineDerivCLM ℂ e F) : V → ℂ) =ᵐ[volume]
-      fun ξ => dsym e ξ * fourierRep F ξ := by
+      fun ξ ↦ dsym e ξ * fourierRep F ξ := by
   filter_upwards [fourierRep_lineDerivCLM e F] with ξ h
   rw [h, smul_eq_mul]
   rfl
 
 /-- The Leibniz rule on the Fourier side: `a ⋆ (∂g) − ∂(a ⋆ g) = −(∂a) ⋆ g`. -/
 theorem conv_dsym (e : V) {a g : V → ℂ} (ha : MemLp a 2) (hg : MemLp g 2)
-    (hDg : MemLp (fun η => dsym e η * g η) 2) (ξ : V) :
-    (a ⋆ₘ fun η => dsym e η * g η) ξ - dsym e ξ * (a ⋆ₘ g) ξ
-      = -((fun ζ => dsym e ζ * a ζ) ⋆ₘ g) ξ := by
+    (hDg : MemLp (fun η ↦ dsym e η * g η) 2) (ξ : V) :
+    (a ⋆ₘ fun η ↦ dsym e η * g η) ξ - dsym e ξ * (a ⋆ₘ g) ξ
+      = -((fun ζ ↦ dsym e ζ * a ζ) ⋆ₘ g) ξ := by
   have h1 := ConvolutionL2.integrable_conv_integrand ha hg ξ
   have h2 := ConvolutionL2.integrable_conv_integrand ha hDg ξ
   simp only [convolution_eq_swap, ContinuousLinearMap.mul_apply']
   rw [← integral_const_mul, ← integral_sub h2 (h1.const_mul _), ← integral_neg]
-  refine integral_congr_ae (ae_of_all _ fun η => ?_)
+  refine integral_congr_ae (ae_of_all _ fun η ↦ ?_)
   simp only [dsym, inner_sub_left]
   push_cast
   ring
@@ -160,14 +160,14 @@ def Dop (e : V) : 𝐇ᵥ[1] →L[ℂ] 𝐇ᵥ[0] :=
 def Jop : 𝐇ᵥ[1] →L[ℂ] 𝐇ᵥ[0] := inclusion ℂ zero_le_one
 
 theorem coeFn_Dop (e : V) (G : 𝐇ᵥ[1]) :
-    (fourierRep (Dop e G) : V → ℂ) =ᵐ[volume] fun ξ => dsym e ξ * fourierRep G ξ :=
+    (fourierRep (Dop e G) : V → ℂ) =ᵐ[volume] fun ξ ↦ dsym e ξ * fourierRep G ξ :=
   (fourierRep_inclusion (F := ℂ) (by norm_num : (0 : ℝ) ≤ 1 - 1) (lineDerivCLM ℂ e G)).trans
     (fourierRep_lineDerivCLM_ae e G)
 
 theorem coeFn_Jop (G : 𝐇ᵥ[1]) : (fourierRep (Jop G) : V → ℂ) =ᵐ[volume] fourierRep G :=
   fourierRep_inclusion _ _
 
-theorem memLp_dsym (e : V) (G : 𝐇ᵥ[1]) : MemLp (fun ξ => dsym e ξ * fourierRep G ξ) 2 :=
+theorem memLp_dsym (e : V) (G : 𝐇ᵥ[1]) : MemLp (fun ξ ↦ dsym e ξ * fourierRep G ξ) 2 :=
   (memLp_fourierRep_zero (Dop e G)).ae_eq (coeFn_Dop e G)
 
 /-- `⟨∂G, H⟩ = −⟨G, ∂H⟩`. -/
@@ -184,7 +184,7 @@ theorem norm_mulL2_le {t : ℝ} {b : 𝐇ᵥ[t]} (hb : Integrable (fourierRep b 
     (G : 𝐇ᵥ[0]) : ‖bilinMulL2 μℂ hb G‖ ≤ (∫ ξ, ‖fourierRep b ξ‖) * ‖G‖ := by
   refine (norm_bilinMulL2_apply_le _ hb G).trans ?_
   have h0 : 0 ≤ (∫ ξ, ‖fourierRep b ξ‖) * ‖G‖ :=
-    mul_nonneg (integral_nonneg fun _ => norm_nonneg _) (norm_nonneg _)
+    mul_nonneg (integral_nonneg fun _ ↦ norm_nonneg _) (norm_nonneg _)
   rw [mul_assoc]
   exact mul_le_of_le_one_left h0 (ContinuousLinearMap.opNorm_mul_le ℂ ℂ)
 
@@ -192,19 +192,19 @@ theorem norm_mulL2_le {t : ℝ} {b : 𝐇ᵥ[t]} (hb : Integrable (fourierRep b 
 theorem inner_mulL2_left {t : ℝ} (b : 𝐇ᵥ[t]) (hb : Integrable (fourierRep b : V → ℂ))
     (hreal : IsReal b) (G H : 𝐇ᵥ[0]) :
     ⟪bilinMulL2 μℂ hb G, H⟫_ℂ = ⟪G, bilinMulL2 μℂ hb H⟫_ℂ := by
-  set b' : V → ℂ := fun ζ => (fourierRep b ζ + conj (fourierRep b (-ζ))) / 2 with hb'
+  set b' : V → ℂ := fun ζ ↦ (fourierRep b ζ + conj (fourierRep b (-ζ))) / 2 with hb'
   have hbb : (fourierRep b : V → ℂ) =ᵐ[volume] b' := by
     filter_upwards [isReal_iff_fourierRep.1 hreal] with ζ h
     simp only [hb', h, Complex.conj_conj]
     ring
-  have hsym : ∀ ζ, conj (b' ζ) = b' (-ζ) := fun ζ => by
+  have hsym : ∀ ζ, conj (b' ζ) = b' (-ζ) := fun ζ ↦ by
     simp only [hb', map_div₀, map_add, Complex.conj_conj, neg_neg, map_ofNat]
     ring
   have hbm : Measurable b' :=
     ((measurable_fourierRep b).add (Complex.continuous_conj.measurable.comp
       ((measurable_fourierRep b).comp measurable_neg))).div_const _
   have hconv : ∀ X : 𝐇ᵥ[0],
-      (fourierRep (bilinMulL2 μℂ hb X) : V → ℂ) =ᵐ[volume] b' ⋆ₘ fourierRep X := fun X => by
+      (fourierRep (bilinMulL2 μℂ hb X) : V → ℂ) =ᵐ[volume] b' ⋆ₘ fourierRep X := fun X ↦ by
     rw [← convolution_congr _ hbb EventuallyEq.rfl]
     exact fourierRep_bilinMulL2 _ hb X
   rw [inner_hs0_eq, inner_hs0_eq]
@@ -222,13 +222,13 @@ theorem inner_mulL2_Dop {t : ℝ} (ht : 0 ≤ t) (b : 𝐇ᵥ[t]) (hb : Integrab
     ⟪bilinMulL2 μℂ hb (Dop e G), Jop H⟫_ℂ + ⟪bilinMulL2 μℂ hb (Jop G), Dop e H⟫_ℂ
       = -⟪bilinMulL2 μℂ hb' (Jop G), Jop H⟫_ℂ := by
   have e1 : (fourierRep b : V → ℂ) ⋆ₘ fourierRep (Dop e G) =
-      (fourierRep b : V → ℂ) ⋆ₘ fun η => dsym e η * fourierRep G η :=
+      (fourierRep b : V → ℂ) ⋆ₘ fun η ↦ dsym e η * fourierRep G η :=
     convolution_congr _ EventuallyEq.rfl (coeFn_Dop e G)
   have e2 : (fourierRep b : V → ℂ) ⋆ₘ fourierRep (Jop G) =
       (fourierRep b : V → ℂ) ⋆ₘ fourierRep G :=
     convolution_congr _ EventuallyEq.rfl (coeFn_Jop G)
   have e3 : (fourierRep (lineDerivCLM ℂ e b) : V → ℂ) ⋆ₘ fourierRep (Jop G) =
-      (fun ζ => dsym e ζ * fourierRep b ζ) ⋆ₘ fourierRep G :=
+      (fun ζ ↦ dsym e ζ * fourierRep b ζ) ⋆ₘ fourierRep G :=
     convolution_congr _ (fourierRep_lineDerivCLM_ae e b) (coeFn_Jop G)
   rw [inner_hs0_eq, inner_hs0_eq, inner_hs0_eq,
     ← integral_add (integrable_conj_mul (memLp_fourierRep_zero _) (memLp_fourierRep_zero _))
@@ -251,7 +251,7 @@ theorem two_re_sum_eq {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (hA : A.IsSymm)
   have hc : ∑ i, ∑ l, (A i l : ℂ) * conj (z l i) = conj (∑ i, ∑ l, (A i l : ℂ) * z i l) := by
     rw [Finset.sum_comm]
     simp only [map_sum, map_mul, Complex.conj_ofReal]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun l _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun l _ ↦ ?_
     rw [hA.apply i l]
   have e : ∑ i, ∑ l, (A i l : ℂ) * y i l
       = ∑ i, ∑ l, (A i l : ℂ) * z i l + conj (∑ i, ∑ l, (A i l : ℂ) * z i l) := by
@@ -263,8 +263,8 @@ theorem two_re_sum_eq {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (hA : A.IsSymm)
 theorem re_sum_Dop_eq_zero {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (hA : A.IsSymm) (e : V)
     (f : Fin m → 𝐇ᵥ[1]) :
     (∑ i, ∑ l, (A i l : ℂ) * ⟪Dop e (f l), Jop (f i)⟫_ℂ).re = 0 := by
-  have h := two_re_sum_eq A hA (fun i l => ⟪Dop e (f l), Jop (f i)⟫_ℂ) (fun _ _ => 0)
-    fun i l => by rw [inner_conj_symm, inner_Dop_left, neg_add_cancel]
+  have h := two_re_sum_eq A hA (fun i l ↦ ⟪Dop e (f l), Jop (f i)⟫_ℂ) (fun _ _ ↦ 0)
+    fun i l ↦ by rw [inner_conj_symm, inner_Dop_left, neg_add_cancel]
   simp only [mul_zero, Finset.sum_const_zero, Complex.zero_re] at h
   linarith
 
@@ -279,9 +279,9 @@ theorem abs_re_sum_mulL2_Dop_le {m : ℕ} {t : ℝ} (ht : (Module.finrank ℝ V 
   have ht0 : 0 ≤ t := by
     have := (Nat.cast_nonneg (Module.finrank ℝ V) : (0 : ℝ) ≤ _); linarith
   have hb' : Integrable (fourierRep (lineDerivCLM ℂ e b) : V → ℂ) := integrable_fourierRep ht _
-  have h := two_re_sum_eq A hA (fun i l => ⟪bilinMulL2 μℂ hb (Dop e (f l)), Jop (f i)⟫_ℂ)
-    (fun i l => -⟪bilinMulL2 μℂ hb' (Jop (f l)), Jop (f i)⟫_ℂ)
-    fun i l => by
+  have h := two_re_sum_eq A hA (fun i l ↦ ⟪bilinMulL2 μℂ hb (Dop e (f l)), Jop (f i)⟫_ℂ)
+    (fun i l ↦ -⟪bilinMulL2 μℂ hb' (Jop (f l)), Jop (f i)⟫_ℂ)
+    fun i l ↦ by
       rw [inner_conj_symm, ← inner_mulL2_left b hb hreal, inner_mulL2_Dop ht0]
   set W := (sobolevEmbeddingConst V (t - 1)).toReal * (2 * Real.pi * ‖e‖) * ‖b‖ with hW
   have hWw : ∫ ξ, ‖fourierRep (lineDerivCLM ℂ e b) ξ‖ ≤ W :=
@@ -289,7 +289,7 @@ theorem abs_re_sum_mulL2_Dop_le {m : ℕ} {t : ℝ} (ht : (Module.finrank ℝ V 
       rw [hW, mul_assoc]
       exact mul_le_mul_of_nonneg_left (norm_lineDerivCLM_le e b) ENNReal.toReal_nonneg)
   have hterm : ∀ i l, ‖(A i l : ℂ) * -⟪bilinMulL2 μℂ hb' (Jop (f l)),
-      Jop (f i)⟫_ℂ‖ ≤ |A i l| * (W * B ^ 2) := fun i l => by
+      Jop (f i)⟫_ℂ‖ ≤ |A i l| * (W * B ^ 2) := fun i l ↦ by
     have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB i)
     rw [norm_mul, norm_neg, Complex.norm_real, Real.norm_eq_abs]
     refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
@@ -298,7 +298,7 @@ theorem abs_re_sum_mulL2_Dop_le {m : ℕ} {t : ℝ} (ht : (Module.finrank ℝ V 
         ≤ ((∫ ξ, ‖fourierRep (lineDerivCLM ℂ e b) ξ‖) * ‖Jop (f l)‖) * ‖Jop (f i)‖ :=
           mul_le_mul_of_nonneg_right (norm_mulL2_le _ _) (norm_nonneg _)
       _ ≤ (W * B) * B := by
-          have hW0 : 0 ≤ W := (integral_nonneg fun _ => norm_nonneg _).trans hWw
+          have hW0 : 0 ≤ W := (integral_nonneg fun _ ↦ norm_nonneg _).trans hWw
           exact mul_le_mul (mul_le_mul hWw (hB l) (norm_nonneg _) hW0) (hB i) (norm_nonneg _)
             (mul_nonneg hW0 hB0)
       _ = W * B ^ 2 := by ring
@@ -306,9 +306,9 @@ theorem abs_re_sum_mulL2_Dop_le {m : ℕ} {t : ℝ} (ht : (Module.finrank ℝ V 
       Jop (f i)⟫_ℂ).re| ≤ (∑ i, ∑ l, |A i l|) * (W * B ^ 2) := by
     refine (Complex.abs_re_le_norm _).trans ((norm_sum_le _ _).trans ?_)
     rw [Finset.sum_mul]
-    refine Finset.sum_le_sum fun i _ => (norm_sum_le _ _).trans ?_
+    refine Finset.sum_le_sum fun i _ ↦ (norm_sum_le _ _).trans ?_
     rw [Finset.sum_mul]
-    exact Finset.sum_le_sum fun l _ => hterm i l
+    exact Finset.sum_le_sum fun l _ ↦ hterm i l
   rw [← h] at hsum
   rw [abs_mul, abs_two] at hsum
   calc _ ≤ 2 * |(∑ i, ∑ l, (A i l : ℂ) * ⟪bilinMulL2 μℂ hb (Dop e (f l)), Jop (f i)⟫_ℂ).re| := by
@@ -324,7 +324,7 @@ def Lb (t : ℝ) : 𝐇ᵥ[t] →L[ℂ] 𝐇ᵥ[0] :=
 
 theorem coeFn_Lb {t : ℝ} (F : 𝐇ᵥ[t]) :
     (fourierRep (Lb t F) : V → ℂ) =ᵐ[volume]
-      fun ξ => ((bracket ξ ^ t : ℝ) : ℂ) * fourierRep F ξ :=
+      fun ξ ↦ ((bracket ξ ^ t : ℝ) : ℂ) * fourierRep F ξ :=
   (fourierRep_inclusion (F := ℂ) (by simp : (0 : ℝ) ≤ t - t) (bessel ℂ t F)).trans
     (fourierRep_bessel t F)
 
@@ -372,8 +372,8 @@ def quasiK (s : ℝ) : ℝ :=
 
 theorem quasiK_nonneg (s : ℝ) : 0 ≤ quasiK a s := by
   have := (sobolevEmbeddingConst (Sp n) (s - 1)).toReal_nonneg
-  refine Finset.sum_nonneg fun k _ => Finset.sum_nonneg fun j _ => mul_nonneg
-    (Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun l _ => abs_nonneg _) ?_
+  refine Finset.sum_nonneg fun k _ ↦ Finset.sum_nonneg fun j _ ↦ mul_nonneg
+    (Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun l _ ↦ abs_nonneg _) ?_
   positivity
 
 theorem abs_re_Qform_le (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s} (hv : IsRealVector v)
@@ -388,24 +388,24 @@ theorem abs_re_Qform_le (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s} (hv : Is
     rw [Finset.sum_add_distrib, Finset.sum_comm]
     congr 1
     rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun k _ => Finset.sum_comm
+    exact Finset.sum_congr rfl fun k _ ↦ Finset.sum_comm
   rw [hQ, Complex.add_re, Complex.re_sum, Complex.re_sum,
-    Finset.sum_eq_zero (fun k _ => re_sum_Dop_eq_zero _ (a.symm0 k) _ _), zero_add]
+    Finset.sum_eq_zero (fun k _ ↦ re_sum_Dop_eq_zero _ (a.symm0 k) _ _), zero_add]
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   unfold quasiK
   rw [Finset.sum_mul, Finset.sum_mul]
-  refine Finset.sum_le_sum fun k _ => ?_
+  refine Finset.sum_le_sum fun k _ ↦ ?_
   rw [Complex.re_sum]
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   rw [Finset.sum_mul, Finset.sum_mul]
-  refine Finset.sum_le_sum fun j _ => ?_
+  refine Finset.sum_le_sum fun j _ ↦ ?_
   refine (abs_re_sum_mulL2_Dop_le (finrank_lt_sub_one hs) (a.A1 k j) (a.symm1 k j)
     (component j v) _ (hv j) (ek k) f hB).trans ?_
   have h1 := norm_component_le v j
   have h2 : 0 ≤ (∑ i, ∑ l, |a.A1 k j i l|) * ((sobolevEmbeddingConst (Sp n) (s - 1)).toReal *
       (2 * Real.pi * ‖ek k‖)) := by
     have := (sobolevEmbeddingConst (Sp n) (s - 1)).toReal_nonneg
-    exact mul_nonneg (Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun l _ => abs_nonneg _)
+    exact mul_nonneg (Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun l _ ↦ abs_nonneg _)
       (by positivity)
   calc _ = (∑ i, ∑ l, |a.A1 k j i l|) * ((sobolevEmbeddingConst (Sp n) (s - 1)).toReal *
         (2 * Real.pi * ‖ek k‖)) * ‖component j v‖ * B ^ 2 := by ring
@@ -415,7 +415,7 @@ theorem abs_re_Qform_le (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s} (hv : Is
 
 /-- The components of `w ∈ Hˢ`, as elements of `H¹`. -/
 def fW (hs : (n : ℝ) / 2 + 1 < s) (w : 𝐇[n, m] s) : Fin m → PDEResLib.BesselPotentialSpace (Sp n) ℂ 1 2 :=
-  fun l => inclusion ℂ (one_lt_of_half_add_one_lt hs).le (component l w)
+  fun l ↦ inclusion ℂ (one_lt_of_half_add_one_lt hs).le (component l w)
 
 theorem incl_deriv_eq_Dop (hs : (n : ℝ) / 2 + 1 < s) (w : 𝐇[n, m] s) (l : Fin m)
     (e : Sp n) (h1 : (0 : ℝ) ≤ s - 1) (h2 : s - 1 ≤ s - 1 + 1 - 1) (h3 : s - 1 + 1 ≤ s) :
@@ -446,11 +446,11 @@ theorem incl_mulCLM_eq_mulL2 (hs : (n : ℝ) / 2 + 1 < s) (v w : 𝐇[n, m] s) (
 
 /-- `Λˢw` for `w ∈ H^{s+1}`, in components, as elements of `H¹`. -/
 def fB (w : 𝐇[n, m] (s + 1)) : Fin m → PDEResLib.BesselPotentialSpace (Sp n) ℂ 1 2 :=
-  fun l => inclusion ℂ (s' := 1) (s := s + 1 - s) (by linarith) (bessel ℂ s (component l w))
+  fun l ↦ inclusion ℂ (s' := 1) (s := s + 1 - s) (by linarith) (bessel ℂ s (component l w))
 
 theorem coeFn_fB (w : 𝐇[n, m] (s + 1)) (l : Fin m) :
     (fourierRep (fB w l) : Sp n → ℂ) =ᵐ[MeasureTheory.volume]
-      fun ξ => ((bracket ξ ^ s : ℝ) : ℂ) * fourierRep (component l w) ξ :=
+      fun ξ ↦ ((bracket ξ ^ s : ℝ) : ℂ) * fourierRep (component l w) ξ :=
   (fourierRep_inclusion _ _).trans (fourierRep_bessel s _)
 
 theorem Lb_incl_deriv_eq_Dop (w : 𝐇[n, m] (s + 1)) (l : Fin m) (e : Sp n)
@@ -500,8 +500,8 @@ def quasiK2 (s : ℝ) : ℝ :=
 
 theorem quasiK2_nonneg (hs : 0 ≤ s) : 0 ≤ quasiK2 a s := by
   have := (sobolevEmbeddingConst (Sp n) (s - 1)).toReal_nonneg
-  refine Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun k _ => Finset.sum_nonneg fun j _ =>
-    Finset.sum_nonneg fun l _ => mul_nonneg (abs_nonneg _) ?_
+  refine Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun k _ ↦ Finset.sum_nonneg fun j _ ↦
+    Finset.sum_nonneg fun l _ ↦ mul_nonneg (abs_nonneg _) ?_
   positivity
 
 end HyperbolicEquations.Quasilinear.EnergyAux
@@ -523,20 +523,20 @@ theorem exists_abs_re_inner_quasiOp_L2_le (hs : (n : ℝ) / 2 + 1 < s) :
             𝐇[n, m] 0)⟫_ℂ).re|
         ≤ C * ‖v‖ * ‖(inclusion _ (s' := 0) (by linarith [one_lt_of_half_add_one_lt hs]) w :
             𝐇[n, m] 0)‖ ^ 2 := by
-  refine ⟨quasiK a s, quasiK_nonneg a s, fun v hv w _ => ?_⟩
+  refine ⟨quasiK a s, quasiK_nonneg a s, fun v hv w _ ↦ ?_⟩
   have hs1 := one_lt_of_half_add_one_lt hs
   have hW : ∀ i, component i (inclusion _ (s' := 0) (by linarith) w : 𝐇[n, m] 0)
-      = Jop (fW hs w i) := fun i => by
+      = Jop (fW hs w i) := fun i ↦ by
     rw [component_inclusion, Jop, fW, BesselPotentialSpace.inclusion_inclusion]
   have hB : ∀ i, ‖Jop (fW hs w i)‖
-      ≤ ‖(inclusion _ (s' := 0) (by linarith) w : 𝐇[n, m] 0)‖ := fun i => by
+      ≤ ‖(inclusion _ (s' := 0) (by linarith) w : 𝐇[n, m] 0)‖ := fun i ↦ by
     rw [← hW]
     exact norm_component_le _ _
   refine Eq.trans_le ?_ (abs_re_Qform_le a hs hv (fW hs w) hB)
   congr 2
   rw [inner_eq_sum]
   unfold Qform
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [hW, component_inclusion, quasiOp_apply, map_add, comp_opConst, comp_opVar, map_add,
     map_sum, map_sum]
   simp only [map_sum, map_smul, incl_deriv_eq_Dop hs w, incl_mulCLM_eq_mulL2 hs v w,
@@ -550,13 +550,13 @@ theorem exists_re_inner_quasiOp_ge (hs : (n : ℝ) / 2 + 1 < s) :
             (inclusion _ (s' := s) (by linarith) w : 𝐇[n, m] s)⟫_ℂ).re := by
   have hs1 := one_lt_of_half_add_one_lt hs
   refine ⟨quasiK a s + quasiK2 a s, add_nonneg (quasiK_nonneg a s) (quasiK2_nonneg a (by linarith)),
-    fun v hv w _ => ?_⟩
+    fun v hv w _ ↦ ?_⟩
   have hw : s ≤ s + 1 := by linarith
   set Ws : 𝐇[n, m] s := inclusion _ (s' := s) hw w with hWs
-  have hJ : ∀ i, Jop (fB w i) = Lb s (component i Ws) := fun i =>
+  have hJ : ∀ i, Jop (fB w i) = Lb s (component i Ws) := fun i ↦
     ext (by simp only [hWs, Jop, fB, Lb, ContinuousLinearMap.comp_apply, component_inclusion,
       toDistribution_inclusion, toDistribution_bessel])
-  have hB : ∀ i, ‖Jop (fB w i)‖ ≤ ‖Ws‖ := fun i => by
+  have hB : ∀ i, ‖Jop (fB w i)‖ ≤ ‖Ws‖ := fun i ↦ by
     rw [hJ]
     exact (norm_Lb_le _).trans (norm_component_le _ _)
   set R : ℂ := ∑ i, ∑ k, ∑ j, ∑ l, ((a.A1 k j i l : ℝ) : ℂ) *
@@ -567,7 +567,7 @@ theorem exists_re_inner_quasiOp_ge (hs : (n : ℝ) / 2 + 1 < s) :
     rw [inner_eq_sum, hR]
     unfold Qform
     rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [inner_eq_inner_Lb, ← hJ, quasiOp_apply, map_add, comp_opConst, comp_opVar, map_add,
       map_sum, map_sum]
     simp only [map_sum, map_smul, Lb_incl_deriv_eq_Dop w, Lb_mulCLM_eq hs v w (hw := hw),
@@ -582,10 +582,10 @@ theorem exists_re_inner_quasiOp_ge (hs : (n : ℝ) / 2 + 1 < s) :
     refine (Complex.abs_re_le_norm _).trans ?_
     rw [mul_assoc, quasiK2]
     simp only [Finset.sum_mul]
-    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => (norm_sum_le _ _).trans
-      (Finset.sum_le_sum fun k _ => (norm_sum_le _ _).trans
-        (Finset.sum_le_sum fun j _ => (norm_sum_le _ _).trans
-          (Finset.sum_le_sum fun l _ => ?_))))
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ (norm_sum_le _ _).trans
+      (Finset.sum_le_sum fun k _ ↦ (norm_sum_le _ _).trans
+        (Finset.sum_le_sum fun j _ ↦ (norm_sum_le _ _).trans
+          (Finset.sum_le_sum fun l _ ↦ ?_))))
     rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_assoc]
     refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
     have h1 := norm_component_le v j

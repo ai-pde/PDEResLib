@@ -65,7 +65,7 @@ theorem kerProjAlong_coe_add_smul (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) 
 
 /-- The operator norm bound `‖π‖ ≤ 1 + ‖ℓ‖ ‖v‖`. -/
 theorem norm_kerProjAlong_le : ‖kerProjAlong ℓ hv‖ ≤ 1 + ‖ℓ‖ * ‖v‖ := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun x => ?_
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun x ↦ ?_
   change ‖(kerProjAlong ℓ hv x : E)‖ ≤ _
   rw [coe_kerProjAlong]
   calc ‖x - ℓ x • v‖ ≤ ‖x‖ + ‖ℓ x‖ * ‖v‖ := (norm_sub_le _ _).trans_eq (by rw [norm_smul])
@@ -85,7 +85,7 @@ here `π = kerProjAlong ℓ hv` is the projection onto `ker ℓ` along `v`. -/
 noncomputable def kerProdEquivAlong : E ≃L[ℝ] LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) × ℝ :=
   ContinuousLinearEquiv.equivOfInverse ((kerProjAlong ℓ hv).prod ℓ)
     ((LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)).subtypeL.coprod ((ContinuousLinearMap.id ℝ ℝ).smulRight v))
-    (fun x => by simp) (fun p => by ext <;> simp [hv])
+    (fun x ↦ by simp) (fun p ↦ by ext <;> simp [hv])
 
 /-- The graph coordinates of `x` are `(π x, ℓ x)`. -/
 @[simp]
@@ -146,7 +146,7 @@ theorem lintegral_eq_lintegral_lintegral_of_map_eq [SFinite ν] {c : ℝ≥0}
   · have hc0 := ENNReal.coe_eq_zero.1 hc
     have hμ : μ = 0 := by rw [← hT.map_eq, hc0, zero_smul, Measure.map_zero]
     simp [hμ, hc0]
-  have hfT : AEMeasurable (fun p => f ((kerProdEquivAlong ℓ hv).symm p)) (ν.prod volume) := by
+  have hfT : AEMeasurable (fun p ↦ f ((kerProdEquivAlong ℓ hv).symm p)) (ν.prod volume) := by
     have := (show AEMeasurable f (Measure.map _ (c • ν.prod volume)) by rwa [hT.map_eq]
       ).comp_measurable hT.measurable
     change AEMeasurable _ ((c : ℝ≥0∞) • _) at this
@@ -167,7 +167,7 @@ theorem integral_eq_integral_integral_of_map_eq [SFinite ν] {F : Type*} [Normed
   · have hc0 := ENNReal.coe_eq_zero.1 hc
     have hμ : μ = 0 := by rw [← hT.map_eq, hc0, zero_smul, Measure.map_zero]
     simp [hμ, hc0]
-  have hfT : Integrable (fun p => f ((kerProdEquivAlong ℓ hv).symm p)) (ν.prod volume) := by
+  have hfT : Integrable (fun p ↦ f ((kerProdEquivAlong ℓ hv).symm p)) (ν.prod volume) := by
     have := (hT.integrable_comp_emb (coordMeas hv).symm.measurableEmbedding).2 hf
     change Integrable _ ((c : ℝ≥0∞) • _) at this
     rwa [integrable_smul_measure hc ENNReal.coe_ne_top] at this
@@ -183,11 +183,11 @@ any additive Haar measure `μ` on `E`. -/
 theorem measurePreserving_fiberwise [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure]
     {φ : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → ℝ → ℝ}
     (hφ : Measurable (Function.uncurry φ)) (hφv : ∀ y, (volume : Measure ℝ).map (φ y) = volume) :
-    MeasurePreserving (fun x => (kerProjAlong ℓ hv x : E) + φ (kerProjAlong ℓ hv x) (ℓ x) • v)
+    MeasurePreserving (fun x ↦ (kerProjAlong ℓ hv x : E) + φ (kerProjAlong ℓ hv x) (ℓ x) • v)
       μ μ := by
   obtain ⟨c, -, h⟩ := exists_map_kerProdEquivAlong_eq_smul hv μ
     (Measure.addHaar : Measure (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)))
-  have hP : MeasurePreserving (fun p : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) × ℝ => (p.1, φ p.1 p.2))
+  have hP : MeasurePreserving (fun p : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) × ℝ ↦ (p.1, φ p.1 p.2))
       (Measure.addHaar.prod volume) (Measure.addHaar.prod volume) :=
     (MeasurePreserving.id _).skew_product hφ (Filter.Eventually.of_forall hφv)
   exact (measurePreserving_kerProdEquivAlong_symm hv h).comp
@@ -204,7 +204,7 @@ theorem addHaar_graph_eq_zero [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure]
   have hS : MeasurableSet S := measurableSet_eq_fun measurable_snd (hg.comp measurable_fst)
   have hset : {x | ℓ x = g (kerProjAlong ℓ hv x)} = kerProdEquivAlong ℓ hv ⁻¹' S := rfl
   have hP : (Measure.addHaar.prod volume) S = 0 :=
-    (Measure.measure_prod_null hS).2 (Filter.Eventually.of_forall fun y => by
+    (Measure.measure_prod_null hS).2 (Filter.Eventually.of_forall fun y ↦ by
       simp [S, show Prod.mk y ⁻¹' S = {g y} from rfl])
   rw [hset, ← Measure.map_apply (kerProdEquivAlong ℓ hv).continuous.measurable hS, h,
     Measure.smul_apply, hP, smul_zero]
@@ -242,26 +242,26 @@ theorem setLIntegral_graphRegion_eq (hv : ℓ v = 1) {g : LinearMap.ker (ℓ : E
   rw [← lintegral_indicator hS, lintegral_eq_lintegral_lintegral_of_map_eq hv hμ
     (hG.indicator hS).aemeasurable, ← lintegral_indicator hA]
   congr 1
-  refine lintegral_congr fun y => ?_
-  have hy : ∀ t : ℝ, π ((y : E) + t • v) = y := fun t => kerProjAlong_coe_add_smul hv y t
-  have hly : ∀ t : ℝ, ℓ ((y : E) + t • v) = t := fun t => by simp [hv]
+  refine lintegral_congr fun y ↦ ?_
+  have hy : ∀ t : ℝ, π ((y : E) + t • v) = y := fun t ↦ kerProjAlong_coe_add_smul hv y t
+  have hly : ∀ t : ℝ, ℓ ((y : E) + t • v) = t := fun t ↦ by simp [hv]
   by_cases hyA : y ∈ A
   · rw [indicator_of_mem hyA]
     have h1 : ∀ t : ℝ, S.indicator G ((y : E) + t • v) =
-        I.indicator (fun s => G ((y : E) + (g y + s) • v)) (t - g y) := fun t => by
+        I.indicator (fun s ↦ G ((y : E) + (g y + s) • v)) (t - g y) := fun t ↦ by
       have hmem : (y : E) + t • v ∈ S ↔ t - g y ∈ I := by
         change π _ ∈ A ∧ ℓ _ - g (π _) ∈ I ↔ _
         rw [hy, hly]
-        exact ⟨fun h => h.2, fun h => ⟨hyA, h⟩⟩
+        exact ⟨fun h ↦ h.2, fun h ↦ ⟨hyA, h⟩⟩
       by_cases ht : t - g y ∈ I
       · rw [indicator_of_mem (hmem.2 ht), indicator_of_mem ht, add_sub_cancel]
       · rw [indicator_of_notMem (mt hmem.1 ht), indicator_of_notMem ht]
     simp_rw [h1]
-    rw [lintegral_sub_right_eq_self (fun s => I.indicator (fun s => G ((y : E) + (g y + s) • v)) s)
+    rw [lintegral_sub_right_eq_self (fun s ↦ I.indicator (fun s ↦ G ((y : E) + (g y + s) • v)) s)
       (g y), lintegral_indicator hI]
   · rw [indicator_of_notMem hyA]
-    have h0 : ∀ t : ℝ, S.indicator G ((y : E) + t • v) = 0 := fun t =>
-      indicator_of_notMem (fun (h : (y : E) + t • v ∈ S) => hyA (hy t ▸ h.1)) _
+    have h0 : ∀ t : ℝ, S.indicator G ((y : E) + t • v) = 0 := fun t ↦
+      indicator_of_notMem (fun (h : (y : E) + t • v ∈ S) ↦ hyA (hy t ▸ h.1)) _
     simp [h0]
 
 end GraphRegion

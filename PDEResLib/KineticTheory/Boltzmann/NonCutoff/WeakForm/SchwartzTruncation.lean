@@ -21,9 +21,9 @@ theorem HasAngularTailBound.tendsto_signedWeakCollision_angularTruncation_schwar
     (h : HasAngularTailBound K s C) (hd : 2 ≤ d) (hs : s < 1)
     {Φ : ℝ → ℝ} (hΦ : Measurable Φ) {g H : Vel d → ℝ}
     (hg : AEMeasurable g) (hH : AEMeasurable H) (T : 𝓢(Vel d, ℂ))
-    (hmoment : Integrable (fun p : Vel d × Vel d => g p.2 * H p.1 *
+    (hmoment : Integrable (fun p : Vel d × Vel d ↦ g p.2 * H p.1 *
       (Φ ‖p.1 - p.2‖ * (‖p.1 - p.2‖ + ‖p.1 - p.2‖ ^ (2 * s))))) :
-    Tendsto (fun ε => Cutoff.signedWeakCollision (K.angularTruncation ε) Φ g H T)
+    Tendsto (fun ε ↦ Cutoff.signedWeakCollision (K.angularTruncation ε) Φ g H T)
       (𝓝[>] 0) (𝓝 (signedWeakCollision K Φ g H T)) := by
   let D := SchwartzMap.fderivCLM ℝ (Vel d) ℂ T
   let D₂ := SchwartzMap.fderivCLM ℝ (Vel d) (Vel d →L[ℝ] ℂ) D
@@ -46,7 +46,7 @@ theorem HasAngularTailBound.tendsto_signedWeakCollision_angularTruncation_of_sch
     {Φ : ℝ → ℝ} (hΦ : Measurable Φ) (P : 𝓢(Vel d, ℂ))
     (hP : ∀ z, (Φ ‖z‖ : ℂ) = P z)
     {g H : Vel d → ℝ} (hg : Integrable g) (hH : Integrable H) (T : 𝓢(Vel d, ℂ)) :
-    Tendsto (fun ε => Cutoff.signedWeakCollision (K.angularTruncation ε) Φ g H T)
+    Tendsto (fun ε ↦ Cutoff.signedWeakCollision (K.angularTruncation ε) Φ g H T)
       (𝓝[>] 0) (𝓝 (signedWeakCollision K Φ g H T)) := by
   refine h.tendsto_signedWeakCollision_angularTruncation_schwartz_test
     hd hs hΦ hg.aemeasurable hH.aemeasurable T ?_
@@ -74,7 +74,7 @@ theorem HasAngularTailBound.tendsto_signedWeakCollision_angularTruncation_of_sch
           mul_le_mul_of_nonneg_left (add_le_add he₁ he) (norm_nonneg _)
         _ ≤ M := by dsimp [M]; nlinarith
   refine ((hH.norm.mul_prod hg.norm).const_mul M).mono' ?_ ?_
-  · have hz : Measurable (fun v : Vel d × Vel d => ‖v.1 - v.2‖) :=
+  · have hz : Measurable (fun v : Vel d × Vel d ↦ ‖v.1 - v.2‖) :=
       (measurable_fst.sub measurable_snd).norm
     exact ((hg.aemeasurable.comp_snd.mul hH.aemeasurable.comp_fst).mul
       ((hΦ.comp hz).aemeasurable.mul (hz.add (hz.pow_const (2 * s))).aemeasurable)

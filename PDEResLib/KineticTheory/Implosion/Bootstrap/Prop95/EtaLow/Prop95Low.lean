@@ -55,7 +55,7 @@ theorem boot_low_deriv_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
       (∀ s, 0 ≤ s → H.X (2 * P.k) P.etaLow (W1hat s) < (B'.eps Q δ s) ^ (2 / 3 : ℝ)) →
       ∀ (T : ℝ) W1 Fm, H.IsSystemOn B' δ W1hat W1 Fm T → ∀ s ∈ Ioo 0 T,
       H.BootAt B' δ W1hat W1 Fm s →
-      ∃ D, HasDerivAt (fun τ => H.energyLow B' τ (W1 τ) (Fm τ)) D s ∧
+      ∃ D, HasDerivAt (fun τ ↦ H.energyLow B' τ (W1 τ) (Fm τ)) D s ∧
         D ≤ -(2 * P.lam1) * H.energyLow B' s (W1 s) (Fm s) -
           c * (B'.eps Q δ s)⁻¹ * B'.YkLamNorm Q Wt s P.ν (2 * P.k + 2) P.etaLow (Fm s) ^ 2 +
           C * B'.eps Q δ s := by
@@ -63,7 +63,7 @@ theorem boot_low_deriv_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
   have hyfin : ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ f g, IsPhaseRegular (etaBar B.r) f →
       IsPhaseRegular (etaBar B.r) g → ∀ a b : MI,
         YNormSq P.etaLow (B'.Dab Wt s a b (B'.nonlinColl Q s f g)) < ⊤ :=
-    fun B' hB s hs f g hf hg a b => lt_of_le_of_lt
+    fun B' hB s hs f g hf hg a b ↦ lt_of_le_of_lt
       (YNormSq_mono_lw (MacroStability.etaLow_le_etaBar_bs P) _)
       (Background.yfin_nonlinColl_bs Q Wt hB hs hf hg a b)
   obtain ⟨δm, Cmi, hδm, hCmi, hMic⟩ := H.low_micro_bound_lw hQ E hEta hν hk22 hgain hyfin
@@ -126,7 +126,7 @@ theorem boot_low_deriv_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
   refine ⟨_, (hZder.const_mul kappa).add hDm, ?_⟩
   set ε := B'.eps Q δ s with hεdef
   have hε1 : ε ≤ 1 := hεδ.trans hδle
-  have hpow : ∀ {a b : ℝ}, a ≤ b → ε ^ b ≤ ε ^ a := fun hab =>
+  have hpow : ∀ {a b : ℝ}, a ≤ b → ε ^ b ≤ ε ^ a := fun hab ↦
     Real.rpow_le_rpow_of_exponent_ge hε0 hε1 hab
   have hRpos : 0 ≤ B'.Rs s ^ (-B.r) := Real.rpow_nonneg (B'.Rs_pos s).le _
   have hRε1 : B'.Rs s ^ (-B.r) ≤ ε := hRε.trans (pow_le_of_le_one hε0.le hε1 two_ne_zero)
@@ -188,7 +188,7 @@ theorem boot_low_deriv_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
   set b0 := H.X (2 * P.k) η (H.LEs B' s W2 - H.LE W2) with hb0def
   set d0 := H.X (2 * P.k) η (B'.errorMacro s) with hd0def
   have key : ∀ {c X M : ℝ}, 0 ≤ X → X ≤ M →
-      c * B'.Rs s ^ (-B.r) * X ≤ |c| * ε * M := fun {c X M} hX hXM =>
+      c * B'.Rs s ^ (-B.r) * X ≤ |c| * ε * M := fun {c X M} hX hXM ↦
     (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self c) hRpos) hX).trans
       (mul_le_mul (mul_le_mul_of_nonneg_left hRε1 (abs_nonneg _)) hXM hX
         (mul_nonneg (abs_nonneg _) hε0.le))
@@ -240,7 +240,7 @@ theorem boot_low_deriv_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
   set I2 := XnInner Wt k' η ϖ2 (W1 s) (B'.microForcing s (Fm s)) with hI2
   set I0 := XnInner Wt (2 * P.k) η ϖ0 (W1 s) (B'.microForcing s (Fm s)) with hI0
   set Z1 := B'.YkInner Wt s ν k' η (B'.projMicro s (freeTransport (B'.FM s (W1 s)))) (Fm s)
-  set Z2 := B'.YkInner Wt s ν k' η (B'.projMicro s fun X V =>
+  set Z2 := B'.YkInner Wt s ν k' η (B'.projMicro s fun X V ↦
     (2 * B'.dM s X V + B'.dMtilde s X V) * B'.FM s (W1 s) X V) (Fm s)
   set Z3 := B'.YkInner Wt s ν k' η (B'.macroForcing s (B'.FM s W2)) (Fm s)
   have hx := hCx B' hB s hs0 (W1 s) hW1l (Fm s) hgl hmic
@@ -268,7 +268,7 @@ theorem boot_low_deriv_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
     rw [e] at h1; rw [e']
     linarith
   have hfin : B'.YkLamNormSq Q Wt s ν (2 * P.k + 1 + 1) η (Fm s) < ⊤ := by
-    refine ENNReal.sum_lt_top.2 fun p _ => ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_
+    refine ENNReal.sum_lt_top.2 fun p _ ↦ ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_
     exact B'.YLamNormSq_lt_top_ml Q (B'.isPhaseRegular_Dab Wt hgl hs0 p.1 p.2) hs0
   have hLs := YkLamNorm_le_succ_bs B' Q Wt s hν0 hν1 (2 * P.k + 1) η hfin
   have hI0 : 2 * kappa * (H.ϖZ * I0) ≤ (2 * kappa * H.ϖZ * |Cc|) * x0 * L := by

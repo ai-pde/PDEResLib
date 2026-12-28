@@ -37,15 +37,15 @@ theorem toReal_le_of_interp {m : ℕ} {X : ℝ≥0∞} {ε C : ℝ≥0} {e : Fin
     (h : X ≤ ε * ∑ k, ∑ l, e k l + C * ENNReal.ofReal s) :
     X.toReal ≤ ε * ∑ k, ∑ l, (e k l).toReal + C * s := by
   have hsum : ∑ k, ∑ l, e k l ≠ ⊤ :=
-    ENNReal.sum_ne_top.2 fun k _ => ENNReal.sum_ne_top.2 fun l _ => he k l
+    ENNReal.sum_ne_top.2 fun k _ ↦ ENNReal.sum_ne_top.2 fun l _ ↦ he k l
   have h1 : (ε : ℝ≥0∞) * ∑ k, ∑ l, e k l ≠ ⊤ := ENNReal.mul_ne_top ENNReal.coe_ne_top hsum
   have h2 : (C : ℝ≥0∞) * ENNReal.ofReal s ≠ ⊤ :=
     ENNReal.mul_ne_top ENNReal.coe_ne_top ENNReal.ofReal_ne_top
   have := ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨h1, h2⟩) h
   rw [ENNReal.toReal_add h1 h2, ENNReal.toReal_mul, ENNReal.toReal_mul,
-    ENNReal.toReal_ofReal hs, ENNReal.toReal_sum fun k _ => ENNReal.sum_ne_top.2 fun l _ => he k l]
+    ENNReal.toReal_ofReal hs, ENNReal.toReal_sum fun k _ ↦ ENNReal.sum_ne_top.2 fun l _ ↦ he k l]
     at this
-  simpa [ENNReal.toReal_sum fun l _ => he _ l] using this
+  simpa [ENNReal.toReal_sum fun l _ ↦ he _ l] using this
 
 /-- A continuously differentiable periodic function is Hölder continuous in the indicated exponent
 range. -/
@@ -109,15 +109,15 @@ theorem exists_sum_eHolderNorm_pd_pd_le_of_integral_eq_zero {α : ℝ≥0} (hα0
     linarith
   set q : ℝ := ((2 * r) ^ (n + 1))⁻¹ with hq
   have hq0 : 0 < q := by positivity
-  refine ⟨2 * (2 * B + B * K' * (d' ^ 2 * q)), by positivity, fun u hu hp h0 => ?_⟩
+  refine ⟨2 * (2 * B + B * K' * (d' ^ 2 * q)), by positivity, fun u hu hp h0 ↦ ?_⟩
   have hα1' : α ≤ 1 := hα1.le
-  have hpdpd : ∀ k l, ContDiff ℝ ∞ (pd k (pd l u)) := fun k l => contDiff_pd_pd hu k l
-  have hpdpdp : ∀ k l, IsPeriodic (pd k (pd l u)) := fun k l => (hp.pd l).pd k
-  have hfin : ∀ k l, eHolderNorm α (pd k (pd l u)) ≠ ⊤ := fun k l =>
+  have hpdpd : ∀ k l, ContDiff ℝ ∞ (pd k (pd l u)) := fun k l ↦ contDiff_pd_pd hu k l
+  have hpdpdp : ∀ k l, IsPeriodic (pd k (pd l u)) := fun k l ↦ (hp.pd l).pd k
+  have hfin : ∀ k l, eHolderNorm α (pd k (pd l u)) ≠ ⊤ := fun k l ↦
     (memHolder_smooth (hpdpd k l) (hpdpdp k l) hα1').eHolderNorm_ne_top
   set S := ∑ k, ∑ l, (eHolderNorm α (pd k (pd l u))).toReal with hS
   set h := (eHolderNorm α (lap u)).toReal with hh
-  have hS0 : 0 ≤ S := Finset.sum_nonneg fun k _ => Finset.sum_nonneg fun l _ =>
+  have hS0 : 0 ≤ S := Finset.sum_nonneg fun k _ ↦ Finset.sum_nonneg fun l _ ↦
     ENNReal.toReal_nonneg
   have hh0 : 0 ≤ h := ENNReal.toReal_nonneg
   have hu0 : 0 ≤ supNorm u := supNorm_nonneg _
@@ -125,13 +125,13 @@ theorem exists_sum_eHolderNorm_pd_pd_le_of_integral_eq_zero {α : ℝ≥0} (hα0
     supNorm_le_toReal (Schauder.IsPeriodic.lap hp) (Schauder.contDiff_lap hu).continuous
       (integral_lap_eq_zero' hu hp)
       (memHolder_smooth (Schauder.contDiff_lap hu) (Schauder.IsPeriodic.lap hp) hα1')
-  have hI1 : ∀ k, supNorm (pd k u) ≤ e * S + C₁ * supNorm u := fun k => by
+  have hI1 : ∀ k, supNorm (pd k u) ≤ e * S + C₁ * supNorm u := fun k ↦ by
     have := toReal_le_of_interp hfin hu0 (h₁ u hu hp k)
     rwa [ENNReal.toReal_ofReal (supNorm_nonneg _), hεe] at this
   have hI2 : (eHolderNorm α u).toReal ≤ e * S + C₂ * supNorm u := by
     have := toReal_le_of_interp hfin hu0 (h₂ u hu hp)
     rwa [hεe] at this
-  have hI3 : ∀ k, (eHolderNorm α (pd k u)).toReal ≤ e * S + C₃ * supNorm u := fun k => by
+  have hI3 : ∀ k, (eHolderNorm α (pd k u)).toReal ≤ e * S + C₃ * supNorm u := fun k ↦ by
     have := toReal_le_of_interp hfin hu0 (h₃ u hu hp k)
     rwa [hεe] at this
   have hQ : lowQ α u ≤ 2 * h + (2 * d' + 1) * e * S + K' * supNorm u := by
@@ -139,7 +139,7 @@ theorem exists_sum_eHolderNorm_pd_pd_le_of_integral_eq_zero {α : ℝ≥0} (hα0
         ≤ d' * (2 * e * S + (C₁ + C₃) * supNorm u) := by
       calc ∑ k, ((eHolderNorm α (pd k u)).toReal + supNorm (pd k u))
           ≤ ∑ _k : Fin (n + 1), (2 * e * S + (C₁ + C₃) * supNorm u) :=
-            Finset.sum_le_sum fun k _ => by linarith [hI1 k, hI3 k]
+            Finset.sum_le_sum fun k _ ↦ by linarith [hI1 k, hI3 k]
         _ = d' * (2 * e * S + (C₁ + C₃) * supNorm u) := by
             rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hd']
             push_cast; ring
@@ -147,13 +147,13 @@ theorem exists_sum_eHolderNorm_pd_pd_le_of_integral_eq_zero {α : ℝ≥0} (hα0
     nlinarith
   have hSloc : S ≤ B * lowQ α u := by
     calc S ≤ ∑ _k : Fin (n + 1), ∑ _l : Fin (n + 1), C₀ * lowQ α u :=
-          Finset.sum_le_sum fun k _ => Finset.sum_le_sum fun l _ => hloc u hu hp k l
+          Finset.sum_le_sum fun k _ ↦ Finset.sum_le_sum fun l _ ↦ hloc u hu hp k l
       _ = B * lowQ α u := by
           simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hB, hd']
           push_cast; ring
   have hL : ∑ i, ∑ j, supNorm (pd j (pd i u)) ≤ S := by
     rw [Finset.sum_comm]
-    exact Finset.sum_le_sum fun k _ => Finset.sum_le_sum fun l _ =>
+    exact Finset.sum_le_sum fun k _ ↦ Finset.sum_le_sum fun l _ ↦
       supNorm_le_toReal (hpdpdp k l) (hpdpd k l).continuous (integral_pd_pd_eq_zero hu hp k l)
         (memHolder_smooth (hpdpd k l) (hpdpdp k l) hα1')
   have hsup := supNorm_le_of_zero_mean hu hp h0 hr0 hr1
@@ -192,13 +192,13 @@ theorem exists_zero_mean {u : (Fin (n + 1) → ℝ) → ℝ} (hu : ContDiff ℝ 
     ∃ v : (Fin (n + 1) → ℝ) → ℝ, ContDiff ℝ ∞ v ∧ IsPeriodic v ∧
       ∫ x, v x ∂(vol (Fin (n + 1))) = 0 ∧ (∀ k, pd k v = pd k u) ∧ lap v = lap u := by
   set m := ∫ x, u x ∂(vol (Fin (n + 1)))
-  refine ⟨u - fun _ => m, hu.sub contDiff_const, hp.sub (IsPeriodic.const m), ?_, ?_, ?_⟩
+  refine ⟨u - fun _ ↦ m, hu.sub contDiff_const, hp.sub (IsPeriodic.const m), ?_, ?_, ?_⟩
   · simp only [Pi.sub_apply]
     rw [integral_sub (integrable_vol_of_continuous hu.continuous) (integrable_const m)]
     simp [m]
   · intro k
     rw [pd_sub (hu.differentiable (by simp)) (differentiable_const m), pd_const, sub_zero]
-  · have hk : ∀ k, pd k (u - fun _ => m) = pd k u := fun k => by
+  · have hk : ∀ k, pd k (u - fun _ ↦ m) = pd k u := fun k ↦ by
       rw [pd_sub (hu.differentiable (by simp)) (differentiable_const m), pd_const, sub_zero]
     funext x
     simp only [Schauder.lap, hk]
@@ -211,18 +211,18 @@ theorem exists_eHolderNorm_pd_pd_le_mul_eHolderNorm_lap {α : ℝ≥0} (hα0 : 0
     ∃ C : ℝ≥0, ∀ u : (Fin (n + 1) → ℝ) → ℝ, ContDiff ℝ ∞ u → IsPeriodic u → ∀ i j,
       eHolderNorm α (pd i (pd j u)) ≤ C * eHolderNorm α (lap u) := by
   obtain ⟨C, hC0, hS⟩ := exists_sum_eHolderNorm_pd_pd_le_of_integral_eq_zero (n := n) hα0 hα1
-  refine ⟨C.toNNReal, fun u hu hp i j => ?_⟩
+  refine ⟨C.toNNReal, fun u hu hp i j ↦ ?_⟩
   obtain ⟨v, hvs, hvp, hv0, hpdv, hlapv⟩ := exists_zero_mean hu hp
   have key := hS v hvs hvp hv0
   simp only [hpdv, hlapv] at key
-  have hfin : ∀ k l, eHolderNorm α (pd k (pd l u)) ≠ ⊤ := fun k l =>
+  have hfin : ∀ k l, eHolderNorm α (pd k (pd l u)) ≠ ⊤ := fun k l ↦
     (memHolder_smooth (contDiff_pd_pd hu k l) ((hp.pd l).pd k) hα1.le).eHolderNorm_ne_top
   have hij : (eHolderNorm α (pd i (pd j u))).toReal
       ≤ ∑ k, ∑ l, (eHolderNorm α (pd k (pd l u))).toReal := by
-    refine (Finset.single_le_sum (f := fun l => (eHolderNorm α (pd i (pd l u))).toReal)
-      (fun l _ => ENNReal.toReal_nonneg) (Finset.mem_univ j)).trans ?_
-    exact Finset.single_le_sum (f := fun k => ∑ l, (eHolderNorm α (pd k (pd l u))).toReal)
-      (fun k _ => Finset.sum_nonneg fun l _ => ENNReal.toReal_nonneg) (Finset.mem_univ i)
+    refine (Finset.single_le_sum (f := fun l ↦ (eHolderNorm α (pd i (pd l u))).toReal)
+      (fun l _ ↦ ENNReal.toReal_nonneg) (Finset.mem_univ j)).trans ?_
+    exact Finset.single_le_sum (f := fun k ↦ ∑ l, (eHolderNorm α (pd k (pd l u))).toReal)
+      (fun k _ ↦ Finset.sum_nonneg fun l _ ↦ ENNReal.toReal_nonneg) (Finset.mem_univ i)
   exact le_ofReal_mul_of_toReal_le (hfin i j)
     (memHolder_smooth (Schauder.contDiff_lap hu) (Schauder.IsPeriodic.lap hp)
       hα1.le).eHolderNorm_ne_top hC0 (hij.trans key)
@@ -242,27 +242,27 @@ theorem exists_supNorm_add_eHolderNorm_le_of_integral_eq_zero {α : ℝ≥0} (h�
   set c : ℝ := c₀ + (C + C₁ * c₀) + C with hc
   have hc₀0 : 0 ≤ c₀ := by positivity
   have hc0 : 0 ≤ c := by positivity
-  refine ⟨(1 + (n + 1) + 2 * (n + 1) ^ 2) * c.toNNReal, fun u hu hp h0 => ?_⟩
+  refine ⟨(1 + (n + 1) + 2 * (n + 1) ^ 2) * c.toNNReal, fun u hu hp h0 ↦ ?_⟩
   have hα1' : α ≤ 1 := hα1.le
-  have hpdpd : ∀ k l, ContDiff ℝ ∞ (pd k (pd l u)) := fun k l => contDiff_pd_pd hu k l
-  have hpdpdp : ∀ k l, IsPeriodic (pd k (pd l u)) := fun k l => (hp.pd l).pd k
-  have hfin : ∀ k l, eHolderNorm α (pd k (pd l u)) ≠ ⊤ := fun k l =>
+  have hpdpd : ∀ k l, ContDiff ℝ ∞ (pd k (pd l u)) := fun k l ↦ contDiff_pd_pd hu k l
+  have hpdpdp : ∀ k l, IsPeriodic (pd k (pd l u)) := fun k l ↦ (hp.pd l).pd k
+  have hfin : ∀ k l, eHolderNorm α (pd k (pd l u)) ≠ ⊤ := fun k l ↦
     (memHolder_smooth (hpdpd k l) (hpdpdp k l) hα1').eHolderNorm_ne_top
   have hlapfin : eHolderNorm α (lap u) ≠ ⊤ :=
     (memHolder_smooth (Schauder.contDiff_lap hu) (Schauder.IsPeriodic.lap hp)
       hα1').eHolderNorm_ne_top
   set S := ∑ k, ∑ l, (eHolderNorm α (pd k (pd l u))).toReal with hS_def
   set h := (eHolderNorm α (lap u)).toReal with hh
-  have hS0 : 0 ≤ S := Finset.sum_nonneg fun k _ => Finset.sum_nonneg fun l _ =>
+  have hS0 : 0 ≤ S := Finset.sum_nonneg fun k _ ↦ Finset.sum_nonneg fun l _ ↦
     ENNReal.toReal_nonneg
   have hh0 : 0 ≤ h := ENNReal.toReal_nonneg
   have hSh : S ≤ C * h := hS u hu hp h0
-  have hterm : ∀ k l, (eHolderNorm α (pd k (pd l u))).toReal ≤ S := fun k l =>
-    (Finset.single_le_sum (f := fun l => (eHolderNorm α (pd k (pd l u))).toReal)
-      (fun l _ => ENNReal.toReal_nonneg) (Finset.mem_univ l)).trans
-    (Finset.single_le_sum (f := fun k => ∑ l, (eHolderNorm α (pd k (pd l u))).toReal)
-      (fun k _ => Finset.sum_nonneg fun l _ => ENNReal.toReal_nonneg) (Finset.mem_univ k))
-  have hsupd : ∀ k l, supNorm (pd k (pd l u)) ≤ S := fun k l =>
+  have hterm : ∀ k l, (eHolderNorm α (pd k (pd l u))).toReal ≤ S := fun k l ↦
+    (Finset.single_le_sum (f := fun l ↦ (eHolderNorm α (pd k (pd l u))).toReal)
+      (fun l _ ↦ ENNReal.toReal_nonneg) (Finset.mem_univ l)).trans
+    (Finset.single_le_sum (f := fun k ↦ ∑ l, (eHolderNorm α (pd k (pd l u))).toReal)
+      (fun k _ ↦ Finset.sum_nonneg fun l _ ↦ ENNReal.toReal_nonneg) (Finset.mem_univ k))
+  have hsupd : ∀ k l, supNorm (pd k (pd l u)) ≤ S := fun k l ↦
     (supNorm_le_toReal (hpdpdp k l) (hpdpd k l).continuous (integral_pd_pd_eq_zero hu hp k l)
       (memHolder_smooth (hpdpd k l) (hpdpdp k l) hα1')).trans (hterm k l)
   have hlapsup : supNorm (lap u) ≤ h :=
@@ -272,7 +272,7 @@ theorem exists_supNorm_add_eHolderNorm_le_of_integral_eq_zero {α : ℝ≥0} (h�
   -- `‖u‖₀`
   have hL : ∑ i, ∑ j, supNorm (pd j (pd i u)) ≤ S := by
     rw [Finset.sum_comm]
-    exact Finset.sum_le_sum fun k _ => Finset.sum_le_sum fun l _ =>
+    exact Finset.sum_le_sum fun k _ ↦ Finset.sum_le_sum fun l _ ↦
       supNorm_le_toReal (hpdpdp k l) (hpdpd k l).continuous (integral_pd_pd_eq_zero hu hp k l)
         (memHolder_smooth (hpdpd k l) (hpdpdp k l) hα1')
   have hu_sup : supNorm u ≤ c₀ * h := by
@@ -286,7 +286,7 @@ theorem exists_supNorm_add_eHolderNorm_le_of_integral_eq_zero {α : ℝ≥0} (h�
       mul_le_mul_of_nonneg_left hlapsup (by positivity)
     rw [hc₀]
     nlinarith
-  have hpd_sup : ∀ k, supNorm (pd k u) ≤ (C + C₁ * c₀) * h := fun k => by
+  have hpd_sup : ∀ k, supNorm (pd k u) ≤ (C + C₁ * c₀) * h := fun k ↦ by
     have := toReal_le_of_interp hfin (supNorm_nonneg _) (h₁ u hu hp k)
     rw [ENNReal.toReal_ofReal (supNorm_nonneg _)] at this
     have t : (C₁ : ℝ) * supNorm u ≤ C₁ * (c₀ * h) := mul_le_mul_of_nonneg_left hu_sup C₁.coe_nonneg
@@ -303,26 +303,26 @@ theorem exists_supNorm_add_eHolderNorm_le_of_integral_eq_zero {α : ℝ≥0} (h�
     refine mul_le_mul_of_nonneg_right ?_ hh0
     have : 0 ≤ C₁ * c₀ := by positivity
     linarith
-  have e2 : ∀ k, ENNReal.ofReal (supNorm (pd k u)) ≤ X := fun k => by
+  have e2 : ∀ k, ENNReal.ofReal (supNorm (pd k u)) ≤ X := fun k ↦ by
     refine ofReal_le_ofReal_mul hlapfin hc0 ((hpd_sup k).trans ?_)
     refine mul_le_mul_of_nonneg_right ?_ hh0
     linarith
-  have e3 : ∀ k l, ENNReal.ofReal (supNorm (pd k (pd l u))) ≤ X := fun k l =>
+  have e3 : ∀ k l, ENNReal.ofReal (supNorm (pd k (pd l u))) ≤ X := fun k l ↦
     ofReal_le_ofReal_mul hlapfin hc0 (((hsupd k l).trans hSh).trans hCh)
-  have e4 : ∀ k l, eHolderNorm α (pd k (pd l u)) ≤ X := fun k l =>
+  have e4 : ∀ k l, eHolderNorm α (pd k (pd l u)) ≤ X := fun k l ↦
     le_ofReal_mul_of_toReal_le (hfin k l) hlapfin hc0 (((hterm k l).trans hSh).trans hCh)
   have hsum1 : ∑ i : Fin (n + 1), ENNReal.ofReal (supNorm (pd i u)) ≤ (n + 1) * X := by
-    calc _ ≤ ∑ _i : Fin (n + 1), X := Finset.sum_le_sum fun i _ => e2 i
+    calc _ ≤ ∑ _i : Fin (n + 1), X := Finset.sum_le_sum fun i _ ↦ e2 i
       _ = (n + 1) * X := by simp
   have hsum2 : ∑ i : Fin (n + 1), ∑ j : Fin (n + 1), ENNReal.ofReal (supNorm (pd i (pd j u)))
       ≤ (n + 1) * ((n + 1) * X) := by
     calc _ ≤ ∑ _i : Fin (n + 1), ∑ _j : Fin (n + 1), X :=
-          Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => e3 i j
+          Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ e3 i j
       _ = (n + 1) * ((n + 1) * X) := by simp
   have hsum3 : ∑ i : Fin (n + 1), ∑ j : Fin (n + 1), eHolderNorm α (pd i (pd j u))
       ≤ (n + 1) * ((n + 1) * X) := by
     calc _ ≤ ∑ _i : Fin (n + 1), ∑ _j : Fin (n + 1), X :=
-          Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => e4 i j
+          Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ e4 i j
       _ = (n + 1) * ((n + 1) * X) := by simp
   calc _ ≤ X + (n + 1) * X + (n + 1) * ((n + 1) * X) + (n + 1) * ((n + 1) * X) := by
         gcongr

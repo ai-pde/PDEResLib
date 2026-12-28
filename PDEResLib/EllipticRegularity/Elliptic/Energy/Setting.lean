@@ -49,9 +49,9 @@ structure EnergySetting (X : Type*) [MeasurableSpace X] (μ : Measure X) extends
   /-- Scaling the function by a nonnegative factor scales its gradient bound by the same factor.
   Adding a constant preserves this bound. -/
   adm_affine : ∀ x r, ∀ ug ∈ adm x r, ∀ a b : ℝ, 0 ≤ a →
-    ((fun y => a * ug.1 y + b), (fun y => a * ug.2 y)) ∈ adm x r
+    ((fun y ↦ a * ug.1 y + b), (fun y ↦ a * ug.2 y)) ∈ adm x r
   /-- Negating an admissible function preserves its gradient bound. -/
-  adm_neg : ∀ x r, ∀ ug ∈ adm x r, ((fun y => -ug.1 y), ug.2) ∈ adm x r
+  adm_neg : ∀ x r, ∀ ug ∈ adm x r, ((fun y ↦ -ug.1 y), ug.2) ∈ adm x r
   /-- The function in an admissible pair is almost everywhere measurable on its ball. -/
   aemeasurable_fst : ∀ x r, ∀ ug ∈ adm x r, AEMeasurable ug.1 (μ.restrict (ball x r))
   /-- The gradient bound in an admissible pair is almost everywhere measurable on its ball. -/
@@ -109,13 +109,13 @@ variable {E}
 
 /-- `DG⁻` of `u` is `DG⁺` of `−u` (levels `k ↦ −k`). -/
 theorem memDGMinus_iff_memDGPlus_neg {γ : ℝ} {x : X} {R : ℝ} {u g : X → ℝ} :
-    MemDGMinus E γ x R u g ↔ MemDGPlus E γ x R (fun y => -u y) g := by
-  have hset₁ : ∀ k : ℝ, {y | k < -u y} = {y | u y < -k} := fun k => by
+    MemDGMinus E γ x R u g ↔ MemDGPlus E γ x R (fun y ↦ -u y) g := by
+  have hset₁ : ∀ k : ℝ, {y | k < -u y} = {y | u y < -k} := fun k ↦ by
     ext y; exact lt_neg (a := k)
-  have hset₂ : ∀ k : ℝ, {y | -k < -u y} = {y | u y < k} := fun k => by
+  have hset₂ : ∀ k : ℝ, {y | -k < -u y} = {y | u y < k} := fun k ↦ by
     ext y; exact neg_lt_neg_iff (b := u y)
-  have hmax₁ : ∀ (k : ℝ) y, -u y - k = -k - u y := fun k y => by ring
-  have hmax₂ : ∀ (k : ℝ) y, -u y - -k = k - u y := fun k y => by ring
+  have hmax₁ : ∀ (k : ℝ) y, -u y - k = -k - u y := fun k y ↦ by ring
+  have hmax₂ : ∀ (k : ℝ) y, -u y - -k = k - u y := fun k y ↦ by ring
   constructor
   · intro h x₀ r hr ρ hρ hρr k
     simpa only [hset₁, hmax₁] using h x₀ r hr ρ hρ hρr (-k)
@@ -127,7 +127,7 @@ theorem memDGMinus_iff_memDGPlus_neg {γ : ℝ} {x : X} {R : ℝ} {u g : X → �
 the left side vanishes. -/
 theorem MemDGPlus.affine {γ : ℝ} {x : X} {R : ℝ} {u g : X → ℝ} (h : MemDGPlus E γ x R u g)
     (hg : ∀ y, 0 ≤ g y) {a : ℝ} (ha : 0 ≤ a) (b : ℝ) :
-    MemDGPlus E γ x R (fun y => a * u y + b) (fun y => a * g y) := by
+    MemDGPlus E γ x R (fun y ↦ a * u y + b) (fun y ↦ a * g y) := by
   have hp : 0 < E.p := by linarith [E.one_lt_p]
   intro x₀ r hr ρ hρ hρr k
   rcases ha.eq_or_lt with rfl | ha
@@ -137,10 +137,10 @@ theorem MemDGPlus.affine {γ : ℝ} {x : X} {R : ℝ} {u g : X → ℝ} (h : Mem
     rw [Set.mem_setOf_eq, Set.mem_setOf_eq, div_lt_iff₀ ha]
     constructor <;> intro <;> linarith
   have hL : ∀ y, ENNReal.ofReal ((a * g y) ^ E.p) =
-      ENNReal.ofReal (a ^ E.p) * ENNReal.ofReal (g y ^ E.p) := fun y => by
+      ENNReal.ofReal (a ^ E.p) * ENNReal.ofReal (g y ^ E.p) := fun y ↦ by
     rw [Real.mul_rpow ha.le (hg y), ENNReal.ofReal_mul (by positivity)]
   have hR' : ∀ y, ENNReal.ofReal (max (a * u y + b - k) 0 ^ E.p) =
-      ENNReal.ofReal (a ^ E.p) * ENNReal.ofReal (max (u y - (k - b) / a) 0 ^ E.p) := fun y => by
+      ENNReal.ofReal (a ^ E.p) * ENNReal.ofReal (max (u y - (k - b) / a) 0 ^ E.p) := fun y ↦ by
     have : a * u y + b - k = a * (u y - (k - b) / a) := by field_simp; ring
     rw [this, ← mul_zero a, ← mul_max_of_nonneg _ _ ha.le, mul_zero,
       Real.mul_rpow ha.le (le_max_right _ _), ENNReal.ofReal_mul (by positivity)]
@@ -155,11 +155,11 @@ variable (E) in
 theorem isBallClass_dgClass (γ : ℝ) : IsBallClass E.toBallFamily (dgClass E γ) := by
   refine ⟨?_, ?_, ?_⟩
   · intro z r z' r' hr' hsub u ⟨g, hadm, h₁, h₂⟩
-    exact ⟨g, E.adm_restrict z r z' r' hr' hsub hadm, fun x₀ ρ' h => h₁ x₀ ρ' (h.trans hsub),
-      fun x₀ ρ' h => h₂ x₀ ρ' (h.trans hsub)⟩
+    exact ⟨g, E.adm_restrict z r z' r' hr' hsub hadm, fun x₀ ρ' h ↦ h₁ x₀ ρ' (h.trans hsub),
+      fun x₀ ρ' h ↦ h₂ x₀ ρ' (h.trans hsub)⟩
   · intro z r u ⟨g, hadm, h₁, h₂⟩ a b ha
     have hg := E.snd_nonneg z r _ hadm
-    refine ⟨fun y => a * g y, E.adm_affine z r _ hadm a b ha, h₁.affine hg ha b, ?_⟩
+    refine ⟨fun y ↦ a * g y, E.adm_affine z r _ hadm a b ha, h₁.affine hg ha b, ?_⟩
     rw [memDGMinus_iff_memDGPlus_neg] at h₂ ⊢
     have := h₂.affine hg ha (-b)
     convert this using 2 with y

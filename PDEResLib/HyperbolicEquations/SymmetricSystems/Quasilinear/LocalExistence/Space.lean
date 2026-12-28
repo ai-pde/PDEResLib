@@ -47,7 +47,7 @@ theorem l2emb_apply (hs : (n : ℝ) / 2 + 1 < s) (x : 𝐇ᵣ[n, m] s) :
   rfl
 
 theorem l2emb_injective (hs : (n : ℝ) / 2 + 1 < s) : Function.Injective (l2emb n m hs) :=
-  fun _ _ h => Subtype.ext (inclusion_injective (zero_le_of_half_add_one_lt hs) h)
+  fun _ _ h ↦ Subtype.ext (inclusion_injective (zero_le_of_half_add_one_lt hs) h)
 
 theorem norm_l2emb_le (hs : (n : ℝ) / 2 + 1 < s) (x : 𝐇ᵣ[n, m] s) :
     ‖l2emb n m hs x‖ ≤ ‖x‖ :=
@@ -82,14 +82,14 @@ theorem stronglyMeasurable_lift (hs : (n : ℝ) / 2 + 1 < s) {T R : ℝ} (hT : 0
   have h0 := zero_le_of_half_add_one_lt hs
   set K := realSubmodule (Sp n) s (Fin m)
   have hmem : ∀ N (x : 𝐇ᵣ[n, m] s),
-      projSmooth _ (N : ℝ) h0 (l2emb n m hs x) ∈ K := fun N x =>
+      projSmooth _ (N : ℝ) h0 (l2emb n m hs x) ∈ K := fun N x ↦
     IsRealVector.projSmooth _ h0 (IsRealVector.inclusion h0 x.2)
-  refine Kato.stronglyMeasurable_lift _ hT (fun t => image_subset_range _ _ (hg t))
-    (fun N y => K.orthogonalProjectionOnto (projSmooth _ (N : ℝ) h0 y))
-    (fun N => K.orthogonalProjectionOnto.continuous.comp (projSmooth _ (N : ℝ) h0).continuous)
-    fun x => ?_
+  refine Kato.stronglyMeasurable_lift _ hT (fun t ↦ image_subset_range _ _ (hg t))
+    (fun N y ↦ K.orthogonalProjectionOnto (projSmooth _ (N : ℝ) h0 y))
+    (fun N ↦ K.orthogonalProjectionOnto.continuous.comp (projSmooth _ (N : ℝ) h0).continuous)
+    fun x ↦ ?_
   have hP : ∀ N : ℕ, K.orthogonalProjectionOnto (projSmooth _ (N : ℝ) h0 (l2emb n m hs x))
-      = ⟨_, hmem N x⟩ := fun N =>
+      = ⟨_, hmem N x⟩ := fun N ↦
     Submodule.orthogonalProjectionOnto_mem_subspace_eq_self (K := K) ⟨_, hmem N x⟩
   simp only [hP]
   refine tendsto_subtype_rng.2 ?_

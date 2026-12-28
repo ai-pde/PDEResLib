@@ -84,10 +84,10 @@ whole space (`shrinkOpens_top`). -/
 def shrinkOpens (Ω : Opens E) (ε : ℝ) : Opens E where
   carrier := {x | closedBall x ε ⊆ Ω}
   is_open' := by
-    refine isOpen_iff_mem_nhds.2 fun x (hx : closedBall x ε ⊆ Ω) => ?_
+    refine isOpen_iff_mem_nhds.2 fun x (hx : closedBall x ε ⊆ Ω) ↦ ?_
     obtain ⟨δ, hδ, hsub⟩ := (isCompact_closedBall x ε).exists_cthickening_subset_open Ω.isOpen hx
     filter_upwards [ball_mem_nhds x hδ] with y hy
-    refine Subset.trans (fun z hz => ?_) hsub
+    refine Subset.trans (fun z hz ↦ ?_) hsub
     rcases (closedBall x ε).eq_empty_or_nonempty with h | ⟨w, hw⟩
     · have h' := closedBall_eq_empty.1 h
       have := dist_nonneg (x := z) (y := y)
@@ -107,22 +107,22 @@ theorem mem_shrinkOpens : x ∈ shrinkOpens Ω ε ↔ closedBall x ε ⊆ Ω :=
 
 @[simp]
 theorem shrinkOpens_top : shrinkOpens (⊤ : Opens E) ε = ⊤ :=
-  eq_top_iff.2 fun _ _ => subset_univ _
+  eq_top_iff.2 fun _ _ ↦ subset_univ _
 
 theorem shrinkOpens_le (hε : 0 ≤ ε) : shrinkOpens Ω ε ≤ Ω :=
-  fun _ hx => hx (mem_closedBall_self hε)
+  fun _ hx ↦ hx (mem_closedBall_self hε)
 
 theorem shrinkOpens_anti (h : ε ≤ ε') : shrinkOpens Ω ε' ≤ shrinkOpens Ω ε :=
-  fun _ hx => (closedBall_subset_closedBall h).trans hx
+  fun _ hx ↦ (closedBall_subset_closedBall h).trans hx
 
 theorem shrinkOpens_mono (h : Ω ≤ Ω') : shrinkOpens Ω ε ≤ shrinkOpens Ω' ε :=
-  fun _ hx => hx.trans (SetLike.coe_subset_coe.2 h)
+  fun _ hx ↦ hx.trans (SetLike.coe_subset_coe.2 h)
 
 /-- A compact subset of `Ω` lies in `Ω_ε` for some `ε > 0`. -/
 theorem _root_.IsCompact.exists_subset_shrinkOpens {K : Set E} (hK : IsCompact K)
     (hKΩ : K ⊆ Ω) : ∃ δ > 0, K ⊆ shrinkOpens Ω δ := by
   obtain ⟨δ, hδ, hsub⟩ := hK.exists_cthickening_subset_open Ω.isOpen hKΩ
-  exact ⟨δ, hδ, fun x hx => (closedBall_subset_cthickening hx δ).trans hsub⟩
+  exact ⟨δ, hδ, fun x hx ↦ (closedBall_subset_cthickening hx δ).trans hsub⟩
 
 /-- A compact subset of `Ω` lies in `Ω_ε` for all sufficiently small `ε`. -/
 theorem _root_.IsCompact.eventually_subset_shrinkOpens {K : Set E} (hK : IsCompact K)
@@ -145,11 +145,11 @@ theorem exists_closedBall_add_subset_of_mem_shrinkOpens (hx : x ∈ shrinkOpens 
 /-- If `Ω ≠ E`, then `Ω_ε` is the set of points at distance greater than `ε` from `Ωᶜ`. -/
 theorem mem_shrinkOpens_iff_lt_infDist (hΩ : ((Ω : Set E)ᶜ).Nonempty) :
     x ∈ shrinkOpens Ω ε ↔ ε < infDist x (Ω : Set E)ᶜ := by
-  refine ⟨fun hx => ?_, fun hx y hy => ?_⟩
+  refine ⟨fun hx ↦ ?_, fun hx y hy ↦ ?_⟩
   · rcases lt_or_ge ε 0 with hε | hε
     · exact hε.trans_le infDist_nonneg
     obtain ⟨δ, hδ, hsub⟩ := exists_closedBall_add_subset_of_mem_shrinkOpens hx hε
-    refine (lt_add_of_pos_right ε hδ).trans_le ((le_infDist hΩ).2 fun y hy => ?_)
+    refine (lt_add_of_pos_right ε hδ).trans_le ((le_infDist hΩ).2 fun y hy ↦ ?_)
     by_contra! h
     exact hy (hsub (mem_closedBall'.2 h.le))
   · by_contra hyΩ
@@ -235,7 +235,7 @@ theorem convolution_eventuallyEq_of_eventually_eqOn (hk : support k ⊆ closedBa
 omit [MeasurableSpace E] [NormedSpace ℝ K] [BorelSpace E] [μ.IsAddHaarMeasure] in
 private theorem hasCompactSupport_of_support_subset (hks : support k ⊆ closedBall 0 r) :
     HasCompactSupport k :=
-  HasCompactSupport.intro (isCompact_closedBall 0 r) fun _ ht => notMem_support.1 (ht <| hks ·)
+  HasCompactSupport.intro (isCompact_closedBall 0 r) fun _ ht ↦ notMem_support.1 (ht <| hks ·)
 
 /-- The convolution of a function locally integrable on `Ω` with a continuous kernel supported in
 `closedBall 0 r` exists at every point of `Ω_r`. -/
@@ -282,7 +282,7 @@ theorem fderiv_convolution_lsmul_apply {f : E → G} (hf : LocallyIntegrableOn f
     {k : E → ℝ} (hk : ContDiff ℝ 1 k) (hks : support k ⊆ closedBall 0 r)
     (hx : x ∈ shrinkOpens Ω r) (hr : 0 ≤ r) (v : E) :
     fderiv ℝ (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x v =
-      ((fun t => fderiv ℝ k t v) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x := by
+      ((fun t ↦ fderiv ℝ k t v) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x := by
   let L : (E →L[ℝ] ℝ) →L[ℝ] G →L[ℝ] E →L[ℝ] G :=
     (ContinuousLinearMap.lsmul ℝ ℝ : ℝ →L[ℝ] G →L[ℝ] G).precompL E
   have hi : ConvolutionExistsAt (fderiv ℝ k) f x L μ :=
@@ -298,7 +298,7 @@ compactly supported `C¹` kernel `k`, `∂_v (k ⋆ f) = (∂_v k) ⋆ f` (the c
 theorem fderiv_convolution_lsmul_apply_of_hasCompactSupport {f : E → G} {k : E → ℝ}
     (hk : ContDiff ℝ 1 k) (hkc : HasCompactSupport k) (hf : LocallyIntegrable f μ) (x v : E) :
     fderiv ℝ (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x v =
-      ((fun t => fderiv ℝ k t v) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x := by
+      ((fun t ↦ fderiv ℝ k t v) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x := by
   obtain ⟨r, hr⟩ := hkc.isCompact.isBounded.subset_closedBall 0
   exact fderiv_convolution_lsmul_apply (Ω := ⊤) (hf.locallyIntegrableOn _) hk
     ((subset_tsupport k).trans (hr.trans (closedBall_subset_closedBall (le_max_left r 0))))
@@ -310,7 +310,7 @@ theorem fderiv_convolution_lsmul_apply_of_hasCompactSupport {f : E → G} {k : E
 theorem iteratedFDeriv_convolution_lsmul {f : E → G} (hf : LocallyIntegrableOn f Ω μ)
     {k : E → ℝ} (hk : ContDiff ℝ ∞ k) (hks : support k ⊆ closedBall 0 r) (hr : 0 ≤ r) (j : ℕ) :
     ∀ x ∈ shrinkOpens Ω r, iteratedFDeriv ℝ j (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x =
-      (iteratedFDeriv ℝ j k ⋆[ContinuousMultilinearMap.smulRightL ℝ (fun _ : Fin j => E) G, μ] f)
+      (iteratedFDeriv ℝ j k ⋆[ContinuousMultilinearMap.smulRightL ℝ (fun _ : Fin j ↦ E) G, μ] f)
         x := by
   induction j with
   | zero =>
@@ -319,7 +319,7 @@ theorem iteratedFDeriv_convolution_lsmul {f : E → G} (hf : LocallyIntegrableOn
     rw [iteratedFDeriv_zero_apply, convolution_def, convolution_def,
       ContinuousMultilinearMap.integral_apply
       (convolutionExistsAt_of_locallyIntegrableOn
-        (ContinuousMultilinearMap.smulRightL ℝ (fun _ : Fin 0 => E) G) hf
+        (ContinuousMultilinearMap.smulRightL ℝ (fun _ : Fin 0 ↦ E) G) hf
         (hk.continuous_iteratedFDeriv (by simp))
         ((support_iteratedFDeriv_subset 0).trans (closure_minimal hks isClosed_closedBall)) hx
           hr).integrable]
@@ -331,7 +331,7 @@ theorem iteratedFDeriv_convolution_lsmul {f : E → G} (hf : LocallyIntegrableOn
     have hkjs : support (iteratedFDeriv ℝ j k) ⊆ closedBall 0 r :=
       (support_iteratedFDeriv_subset j).trans (closure_minimal hks isClosed_closedBall)
     have heq : iteratedFDeriv ℝ j (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) =ᶠ[𝓝 x]
-        (iteratedFDeriv ℝ j k ⋆[ContinuousMultilinearMap.smulRightL ℝ (fun _ : Fin j => E) G, μ]
+        (iteratedFDeriv ℝ j k ⋆[ContinuousMultilinearMap.smulRightL ℝ (fun _ : Fin j ↦ E) G, μ]
           f) :=
       Filter.eventuallyEq_of_mem ((shrinkOpens Ω r).isOpen.mem_nhds hx) ih
     rw [iteratedFDeriv_succ_eq_comp_left, Function.comp_apply, heq.fderiv_eq,
@@ -340,7 +340,7 @@ theorem iteratedFDeriv_convolution_lsmul {f : E → G} (hf : LocallyIntegrableOn
     refine (ContinuousLinearEquiv.integral_comp_comm (𝕜 := ℝ) (μ := μ)
       (E := E →L[ℝ] (E [×j]→L[ℝ] G))
       (F := E [×(j + 1)]→L[ℝ] G) (continuousMultilinearCurryLeftEquiv ℝ
-        (fun _ : Fin (j + 1) => E) G).symm.toContinuousLinearEquiv _).symm.trans ?_
+        (fun _ : Fin (j + 1) ↦ E) G).symm.toContinuousLinearEquiv _).symm.trans ?_
     congr 1
 
 end Locality
@@ -381,9 +381,9 @@ variable (E) in
 /-- The radius of `bumpOfRadius E ε` tends to `0` as `ε → 0⁺`. For the standard mollifier sequence
 `bumpOfRadius E (1 / (n + 1))`, compose with `tendsto_one_div_add_atTop_nhds_zero_nat`. -/
 theorem tendsto_bumpOfRadius_rOut :
-    Tendsto (fun ε => (bumpOfRadius E ε).rOut) (𝓝[>] 0) (𝓝 0) :=
+    Tendsto (fun ε ↦ (bumpOfRadius E ε).rOut) (𝓝[>] 0) (𝓝 0) :=
   (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id).congr'
-    (eventually_nhdsWithin_of_forall fun _ hε => (bumpOfRadius_rOut hε).symm)
+    (eventually_nhdsWithin_of_forall fun _ hε ↦ (bumpOfRadius_rOut hε).symm)
 
 end BumpOfRadius
 
@@ -424,7 +424,7 @@ the mollifier along `v`. -/
 theorem fderiv_normed_convolution_apply {f : E → G} (hf : LocallyIntegrableOn f Ω μ)
     (hx : x ∈ shrinkOpens Ω φ.rOut) (v : E) :
     fderiv ℝ (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x v =
-      ((fun t => fderiv ℝ (φ.normed μ) t v) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x :=
+      ((fun t ↦ fderiv ℝ (φ.normed μ) t v) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x :=
   fderiv_convolution_lsmul_apply hf φ.contDiff_normed (support_normed_subset_closedBall φ) hx
     φ.rOut_pos.le v
 
@@ -434,7 +434,7 @@ theorem iteratedFDeriv_normed_convolution {f : E → G} (hf : LocallyIntegrableO
     (hx : x ∈ shrinkOpens Ω φ.rOut) (j : ℕ) :
     iteratedFDeriv ℝ j (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x =
       (iteratedFDeriv ℝ j (φ.normed μ) ⋆[ContinuousMultilinearMap.smulRightL ℝ
-        (fun _ : Fin j => E) G, μ] f) x :=
+        (fun _ : Fin j ↦ E) G, μ] f) x :=
   iteratedFDeriv_convolution_lsmul hf φ.contDiff_normed (support_normed_subset_closedBall φ)
     φ.rOut_pos.le j x hx
 
@@ -462,7 +462,7 @@ theorem lintegral_mul_rpow_le {w h : E → ℝ≥0∞} (hw : Measurable w) (hh :
     exact hq
   have hH := ENNReal.lintegral_mul_norm_pow_le (μ := μ)
     ((hw.mul (hh.pow_const q)).aemeasurable) hw.aemeasurable hexp1 hexp2 (by ring)
-  have hc : (fun t => (w t * h t ^ q) ^ (1 / q) * w t ^ (1 - 1 / q)) = fun t => w t * h t := by
+  have hc : (fun t ↦ (w t * h t ^ q) ^ (1 / q) * w t ^ (1 - 1 / q)) = fun t ↦ w t * h t := by
     funext t
     rw [ENNReal.mul_rpow_of_nonneg _ _ hexp1, ← ENNReal.rpow_mul, mul_one_div_cancel hq0.ne',
       ENNReal.rpow_one, mul_right_comm, ← ENNReal.rpow_add_of_nonneg _ _ hexp1 hexp2,
@@ -481,7 +481,7 @@ theorem eLpNorm_normed_convolution_le (φ : ContDiffBump (0 : E)) (hp : 1 ≤ p)
     eLpNorm (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) p μ ≤ eLpNorm f p μ := by
   refine (eLpNorm_convolution_lsmul_le φ.continuous_normed.aestronglyMeasurable hf hp).trans_eq ?_
   rw [lintegral_enorm_eq_ofReal_integral φ.integrable_normed
-    (Eventually.of_forall fun t => φ.nonneg_normed t), φ.integral_normed, ENNReal.ofReal_one,
+    (Eventually.of_forall fun t ↦ φ.nonneg_normed t), φ.integral_normed, ENNReal.ofReal_one,
     one_mul]
 
 variable [CompleteSpace G]
@@ -490,24 +490,24 @@ variable [CompleteSpace G]
 `φ i.normed μ ⋆ f` converge to `f` in `Lᵖ` as the radii `(φ i).rOut` tend to `0` (the case of
 normed bump kernels of `PDEResLib.tendsto_eLpNorm_convolution_sub_of_support_subset`). -/
 theorem tendsto_eLpNorm_normed_convolution_sub {ι : Type*} {φ : ι → ContDiffBump (0 : E)}
-    {l : Filter ι} (hφ : Tendsto (fun i => (φ i).rOut) l (𝓝 0)) (hp : 1 ≤ p) (hp' : p ≠ ⊤)
+    {l : Filter ι} (hφ : Tendsto (fun i ↦ (φ i).rOut) l (𝓝 0)) (hp : 1 ≤ p) (hp' : p ≠ ⊤)
     {f : E → G} (hf : MemLp f p μ) :
-    Tendsto (fun i => eLpNorm ((φ i).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f - f) p μ) l
+    Tendsto (fun i ↦ eLpNorm ((φ i).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f - f) p μ) l
       (𝓝 0) :=
   tendsto_eLpNorm_convolution_sub_of_support_subset
-    (.of_forall fun i => (φ i).integrable_normed)
-    (.of_forall fun i => .of_forall fun t => (φ i).nonneg_normed t)
-    (.of_forall fun i => (φ i).integral_normed)
-    (.of_forall fun i => support_normed_subset_closedBall (φ i)) hφ hp hp' hf
+    (.of_forall fun i ↦ (φ i).integrable_normed)
+    (.of_forall fun i ↦ .of_forall fun t ↦ (φ i).nonneg_normed t)
+    (.of_forall fun i ↦ (φ i).integral_normed)
+    (.of_forall fun i ↦ support_normed_subset_closedBall (φ i)) hφ hp hp' hf
 
 /-- **Local convergence of mollifiers in `Lᵖ`**: for `f ∈ Lᵖ(Ω)`, `1 ≤ p < ∞`, and a compact set
 `K ⊆ Ω`, the mollifications `φ i.normed μ ⋆ f` converge to `f` in `Lᵖ(K)` as the radii tend to
 `0`. -/
 theorem tendsto_eLpNorm_restrict_normed_convolution_sub {Ω : Opens E} {K : Set E}
     (hK : IsCompact K) (hKΩ : K ⊆ Ω) {ι : Type*} {φ : ι → ContDiffBump (0 : E)} {l : Filter ι}
-    (hφ : Tendsto (fun i => (φ i).rOut) l (𝓝 0)) (hp : 1 ≤ p) (hp' : p ≠ ⊤) {f : E → G}
+    (hφ : Tendsto (fun i ↦ (φ i).rOut) l (𝓝 0)) (hp : 1 ≤ p) (hp' : p ≠ ⊤) {f : E → G}
     (hf : MemLp f p (μ.restrict Ω)) :
-    Tendsto (fun i => eLpNorm ((φ i).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f - f) p
+    Tendsto (fun i ↦ eLpNorm ((φ i).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f - f) p
       (μ.restrict K)) l (𝓝 0) := by
   obtain ⟨δ, hδ, hsub⟩ := hK.exists_cthickening_subset_open Ω.isOpen hKΩ
   set L := cthickening δ K
@@ -515,13 +515,13 @@ theorem tendsto_eLpNorm_restrict_normed_convolution_sub {Ω : Opens E} {K : Set 
     (memLp_indicator_iff_restrict isClosed_cthickening.measurableSet.nullMeasurableSet).2
       (hf.mono_measure (Measure.restrict_mono hsub le_rfl))
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
-    (tendsto_eLpNorm_normed_convolution_sub hφ hp hp' hg) (Eventually.of_forall fun _ => bot_le)
+    (tendsto_eLpNorm_normed_convolution_sub hφ hp hp' hg) (Eventually.of_forall fun _ ↦ bot_le)
     ?_
   filter_upwards [hφ.eventually (Iio_mem_nhds hδ)] with i hi
   refine le_of_eq_of_le (eLpNorm_congr_ae (ae_restrict_of_forall_mem hK.measurableSet
-    fun x hx => ?_)) (eLpNorm_mono_measure _ Measure.restrict_le_self)
+    fun x hx ↦ ?_)) (eLpNorm_mono_measure _ Measure.restrict_le_self)
   have hxL : x ∈ L := self_subset_cthickening K hx
-  have heq : EqOn f (L.indicator f) (closedBall x (φ i).rOut) := fun y hy =>
+  have heq : EqOn f (L.indicator f) (closedBall x (φ i).rOut) := fun y hy ↦
     (indicator_of_mem ((closedBall_subset_closedBall (le_of_lt hi)).trans
       (closedBall_subset_cthickening hx δ) hy) f).symm
   simp only [Pi.sub_apply, convolution_eq_of_eqOn _ (support_normed_subset_closedBall (φ i)) heq,
@@ -548,25 +548,25 @@ private theorem eLpNorm_convolution_le_of_bounded {G₁ H₁ K₁ : Type*} [Norm
   let ψ : ContDiffBump (0 : E) := ⟨r, 2 * r, hr, by linarith⟩
   have hc : 0 < ∫ x, ψ x ∂μ := ψ.integral_pos
   have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB 0)
-  have hκψ : ∀ t, ‖κ t‖ ≤ B * (∫ x, ψ x ∂μ) * ψ.normed μ t := fun t => by
+  have hκψ : ∀ t, ‖κ t‖ ≤ B * (∫ x, ψ x ∂μ) * ψ.normed μ t := fun t ↦ by
     by_cases ht : t ∈ closedBall (0 : E) r
     · rw [ψ.normed_def, ψ.one_of_mem_closedBall ht, mul_one_div, mul_div_assoc, div_self hc.ne',
         mul_one]
       exact hB t
-    · rw [notMem_support.1 fun h => ht (hκs h), norm_zero]
+    · rw [notMem_support.1 fun h ↦ ht (hκs h), norm_zero]
       exact mul_nonneg (mul_nonneg hB0 hc.le) (ψ.nonneg_normed t)
-  have hgl : LocallyIntegrable (fun x => ‖g x‖) μ := hg.norm.locallyIntegrable hp
+  have hgl : LocallyIntegrable (fun x ↦ ‖g x‖) μ := hg.norm.locallyIntegrable hp
   have hex := (ψ.hasCompactSupport_normed (μ := μ)).convolutionExists_left
     (ContinuousLinearMap.lsmul ℝ ℝ) (ψ.continuous_normed (μ := μ)) hgl
   set c := ‖L‖ * (B * ∫ x, ψ x ∂μ)
   have hc0 : 0 ≤ c := by positivity
   refine ⟨c, ?_⟩
   calc eLpNorm (κ ⋆[L, μ] g) p μ ≤ ENNReal.ofReal c *
-        eLpNorm (ψ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] fun x => ‖g x‖) p μ := by
-        refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm (Eventually.of_forall fun x => ?_) _
+        eLpNorm (ψ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] fun x ↦ ‖g x‖) p μ := by
+        refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm (Eventually.of_forall fun x ↦ ?_) _
         rw [convolution_def, convolution_def]
         refine (norm_integral_le_of_norm_le ((hex x).integrable.const_mul c)
-          (Eventually.of_forall fun t => ?_)).trans ?_
+          (Eventually.of_forall fun t ↦ ?_)).trans ?_
         · calc ‖L (κ t) (g (x - t))‖ ≤ ‖L‖ * ‖κ t‖ * ‖g (x - t)‖ := L.le_opNorm₂ _ _
             _ ≤ ‖L‖ * (B * (∫ x, ψ x ∂μ) * ψ.normed μ t) * ‖g (x - t)‖ := by
                 gcongr; exact hκψ t
@@ -588,7 +588,7 @@ theorem memLp_iteratedFDeriv_normed_convolution (φ : ContDiffBump (0 : E)) (hp 
     (φ.hasCompactSupport_normed (μ := μ)).contDiff_convolution_left _ φ.contDiff_normed hloc
   have heq : iteratedFDeriv ℝ j (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) =
       iteratedFDeriv ℝ j (φ.normed μ) ⋆[ContinuousMultilinearMap.smulRightL ℝ
-        (fun _ : Fin j => E) F, μ] f := funext fun x =>
+        (fun _ : Fin j ↦ E) F, μ] f := funext fun x ↦
     iteratedFDeriv_normed_convolution (Ω := ⊤) φ (hloc.locallyIntegrableOn _) (by simp) j
   have hc : Continuous (iteratedFDeriv ℝ j (φ.normed μ)) :=
     φ.contDiff_normed.continuous_iteratedFDeriv (by exact_mod_cast le_top)
@@ -597,7 +597,7 @@ theorem memLp_iteratedFDeriv_normed_convolution (φ : ContDiffBump (0 : E)) (hp 
   have hm := (hsm.continuous_iteratedFDeriv (m := j) (by exact_mod_cast le_top)).aestronglyMeasurable
     (μ := μ)
   obtain ⟨C, hC⟩ := eLpNorm_convolution_le_of_bounded
-    (ContinuousMultilinearMap.smulRightL ℝ (fun _ : Fin j => E) F) φ.rOut_pos
+    (ContinuousMultilinearMap.smulRightL ℝ (fun _ : Fin j ↦ E) F) φ.rOut_pos
     ((support_iteratedFDeriv_subset j).trans φ.tsupport_normed_eq.subset) hB hp hp' hf
     (heq ▸ hm)
   rw [← heq] at hC

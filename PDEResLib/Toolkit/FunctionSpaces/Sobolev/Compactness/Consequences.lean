@@ -45,16 +45,16 @@ namespace PDEResLib
 linear functional `ℓ` on a real normed space `X`, then `(‖x n‖)` is bounded. -/
 theorem exists_norm_le_of_forall_tendsto_dual {X : Type*} [NormedAddCommGroup X]
     [NormedSpace ℝ X] {x : ℕ → X}
-    (h : ∀ ℓ : StrongDual ℝ X, ∃ a : ℝ, Tendsto (fun n => ℓ (x n)) atTop (𝓝 a)) :
+    (h : ∀ ℓ : StrongDual ℝ X, ∃ a : ℝ, Tendsto (fun n ↦ ℓ (x n)) atTop (𝓝 a)) :
     ∃ C : ℝ, ∀ n, ‖x n‖ ≤ C := by
-  set g : ℕ → StrongDual ℝ (StrongDual ℝ X) := fun n =>
+  set g : ℕ → StrongDual ℝ (StrongDual ℝ X) := fun n ↦
     NormedSpace.inclusionInDoubleDual ℝ X (x n) with hg_def
-  have hg : ∀ ℓ : StrongDual ℝ X, ∃ C, ∀ n, ‖g n ℓ‖ ≤ C := fun ℓ => by
+  have hg : ∀ ℓ : StrongDual ℝ X, ∃ C, ∀ n, ‖g n ℓ‖ ≤ C := fun ℓ ↦ by
     obtain ⟨a, ha⟩ := h ℓ
     obtain ⟨C, hC⟩ := ha.norm.bddAbove_range
-    exact ⟨C, fun n => by simpa [g, NormedSpace.dual_def] using hC ⟨n, rfl⟩⟩
+    exact ⟨C, fun n ↦ by simpa [g, NormedSpace.dual_def] using hC ⟨n, rfl⟩⟩
   obtain ⟨C, hC⟩ := banach_steinhaus hg
-  exact ⟨C, fun n => by
+  exact ⟨C, fun n ↦ by
     rw [← (NormedSpace.inclusionInDoubleDualLi ℝ (E := X)).norm_map (x n)]
     exact hC n⟩
 
@@ -76,13 +76,13 @@ theorem exists_eLpNorm_le_of_convex_of_forall_tendsto_const (hp : p ≠ ∞)
     (hΩc : Convex ℝ (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E)) {S : Set (E → F)}
     (hS : ∀ f ∈ S, MemWkp μ Ω p 1 f) (hscale : ∀ f ∈ S, ∀ c : ℝ, 0 < c → c • f ∈ S)
     (hlim : ∀ f : ℕ → E → F, (∀ n, f n ∈ S) → ∀ c : F,
-      Tendsto (fun n => eLpNorm (f n - fun _ => c) p (μ.restrict Ω)) atTop (𝓝 0) →
-      Tendsto (fun n => eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω)) atTop
+      Tendsto (fun n ↦ eLpNorm (f n - fun _ ↦ c) p (μ.restrict Ω)) atTop (𝓝 0) →
+      Tendsto (fun n ↦ eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω)) atTop
         (𝓝 0) → c = 0) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ f ∈ S, eLpNorm f p (μ.restrict Ω) ≤
       ENNReal.ofReal C * eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) :=
   exists_eLpNorm_le_of_forall_tendsto_const_of_compact hΩc.isPreconnected
-    (fun _ hf _ hfM hDfM => MemWkp.exists_subseq_tendsto_eLpNorm_of_convex hp hΩc hΩb hf hfM hDfM)
+    (fun _ hf _ hfM hDfM ↦ MemWkp.exists_subseq_tendsto_eLpNorm_of_convex hp hΩc hΩb hf hfM hDfM)
     hS hscale hlim
 
 /-- **Poincaré inequality for functions with a large zero set**: let `Ω` be bounded, convex and
@@ -96,9 +96,9 @@ theorem exists_eLpNorm_le_of_convex_of_measure_le (hp : p ≠ ∞) (hΩc : Conve
         eLpNorm f p (μ.restrict Ω) ≤
           ENNReal.ofReal C * eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) := by
   obtain ⟨C, hC0, hC⟩ := exists_eLpNorm_le_of_measure_le_of_compact (μ := μ) (F := F)
-    hΩc.isPreconnected (fun _ hf _ hfM hDfM =>
+    hΩc.isPreconnected (fun _ hf _ hfM hDfM ↦
       MemWkp.exists_subseq_tendsto_eLpNorm_of_convex hp hΩc hΩb hf hfM hDfM) hm
-  exact ⟨C, hC0, fun f hf Z hZΩ hZm hmZ hZ0 =>
+  exact ⟨C, hC0, fun f hf Z hZΩ hZm hmZ hZ0 ↦
     hC f hf Z hZΩ hmZ ((ae_restrict_iff' hZm).2 (Eventually.of_forall hZ0))⟩
 
 end Poincare
@@ -123,11 +123,11 @@ theorem WkpSpace.tendsto_toLp_of_weak_of_totallyBounded
       v =ᵐ[μ.restrict Ω] f})
     (u : ℕ → WkpSpace μ Ω p 1 F) (v : WkpSpace μ Ω p 1 F)
     (hweak : ∀ ℓ : StrongDual ℝ (WkpSpace μ Ω p 1 F),
-      Tendsto (fun n => ℓ (u n)) atTop (𝓝 (ℓ v))) :
-    Tendsto (fun n => (u n).toLp) atTop (𝓝 v.toLp) := by
-  obtain ⟨C, hC⟩ := exists_norm_le_of_forall_tendsto_dual fun ℓ => ⟨ℓ v, hweak ℓ⟩
+      Tendsto (fun n ↦ ℓ (u n)) atTop (𝓝 (ℓ v))) :
+    Tendsto (fun n ↦ (u n).toLp) atTop (𝓝 v.toLp) := by
+  obtain ⟨C, hC⟩ := exists_norm_le_of_forall_tendsto_dual fun ℓ ↦ ⟨ℓ v, hweak ℓ⟩
   exact WkpSpace.tendsto_toLp_of_forall_dual_of_totallyBounded hT u hC v.toLp
-    fun ℓ => hweak (ℓ.comp (WkpSpace.toLpCLM ℝ μ Ω p 1 F))
+    fun ℓ ↦ hweak (ℓ.comp (WkpSpace.toLpCLM ℝ μ Ω p 1 F))
 
 end WeakReduction
 
@@ -144,8 +144,8 @@ functional `ℓ` on `W^{1,p}(Ω; F)`, then `uₙ → v` in `Lᵖ(Ω; F)`. -/
 theorem WkpSpace.tendsto_toLp_of_convex_of_weak (hp : p ≠ ∞) (hΩc : Convex ℝ (Ω : Set E))
     (hΩb : Bornology.IsBounded (Ω : Set E)) (u : ℕ → WkpSpace μ Ω p 1 F) (v : WkpSpace μ Ω p 1 F)
     (hweak : ∀ ℓ : StrongDual ℝ (WkpSpace μ Ω p 1 F),
-      Tendsto (fun n => ℓ (u n)) atTop (𝓝 (ℓ v))) :
-    Tendsto (fun n => (u n).toLp) atTop (𝓝 v.toLp) :=
+      Tendsto (fun n ↦ ℓ (u n)) atTop (𝓝 (ℓ v))) :
+    Tendsto (fun n ↦ (u n).toLp) atTop (𝓝 v.toLp) :=
   WkpSpace.tendsto_toLp_of_weak_of_totallyBounded
     (totallyBounded_setOf_memWkp_of_convex hp hΩc hΩb) u v hweak
 

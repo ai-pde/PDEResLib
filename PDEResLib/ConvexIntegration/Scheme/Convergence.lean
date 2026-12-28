@@ -52,7 +52,7 @@ structure LocallySummableIncrements {α X : Type*} [PseudoMetricSpace X] (F : �
 only where the sequence converges). -/
 noncomputable def limit {α X : Type*} [TopologicalSpace X] (F : ℕ → α → X) (t : α) : X :=
   haveI : Nonempty X := ⟨F 0 t⟩
-  limUnder atTop fun n => F n t
+  limUnder atTop fun n ↦ F n t
 
 namespace LocallySummableIncrements
 
@@ -77,23 +77,23 @@ lemma dist_shift_le (h : LocallySummableIncrements F I ε) {q : ℕ} {t : α} (h
   rw [dist_comm, show (n + 1) + q = (n + q) + 1 by ring]
   exact h.dist_le_of_le (by omega) ht
 
-/-- If `LocallySummableIncrements F I ε`, then the map `fun n => ε (n + q)` is summable. -/
+/-- If `LocallySummableIncrements F I ε`, then the map `fun n ↦ ε (n + q)` is summable. -/
 lemma summable_shift (h : LocallySummableIncrements F I ε) (q : ℕ) :
-    Summable fun n => ε (n + q) :=
+    Summable fun n ↦ ε (n + q) :=
   (summable_nat_add_iff q).2 h.summable
 
 /-- For `t ∈ I q` the sequence `F n t` is Cauchy. -/
 lemma cauchySeq (h : LocallySummableIncrements F I ε) {q : ℕ} {t : α} (ht : t ∈ I q) :
-    CauchySeq fun n => F n t := by
+    CauchySeq fun n ↦ F n t := by
   rw [← cauchySeq_shift q]
-  exact cauchySeq_of_dist_le_of_summable (fun n => ε (n + q)) (h.dist_shift_le ht)
+  exact cauchySeq_of_dist_le_of_summable (fun n ↦ ε (n + q)) (h.dist_shift_le ht)
     (h.summable_shift q)
 
 variable [CompleteSpace X]
 
 /-- For `t ∈ I q`, `F n t → limit F t`. -/
 lemma tendsto_limit (h : LocallySummableIncrements F I ε) {q : ℕ} {t : α} (ht : t ∈ I q) :
-    Tendsto (fun n => F n t) atTop (𝓝 (limit F t)) := by
+    Tendsto (fun n ↦ F n t) atTop (𝓝 (limit F t)) := by
   haveI : Nonempty X := ⟨F 0 t⟩
   exact tendsto_nhds_limUnder (cauchySeq_tendsto_of_complete (h.cauchySeq ht))
 
@@ -101,7 +101,7 @@ lemma tendsto_limit (h : LocallySummableIncrements F I ε) {q : ℕ} {t : α} (h
 lemma dist_limit_le (h : LocallySummableIncrements F I ε) {q : ℕ} {t : α} (ht : t ∈ I q) :
     dist (limit F t) (F q t) ≤ ∑' j, ε (j + q) := by
   rw [dist_comm]
-  have := dist_le_tsum_of_dist_le_of_tendsto₀ (f := fun n => F (n + q) t) (fun n => ε (n + q))
+  have := dist_le_tsum_of_dist_le_of_tendsto₀ (f := fun n ↦ F (n + q) t) (fun n ↦ ε (n + q))
     (h.dist_shift_le ht) (h.summable_shift q)
     ((tendsto_add_atTop_iff_nat q).2 (h.tendsto_limit ht))
   simpa using this
@@ -111,14 +111,14 @@ lemma tendstoUniformlyOn (h : LocallySummableIncrements F I ε) (q : ℕ) :
     TendstoUniformlyOn F (limit F) atTop (I q) := by
   rw [Metric.tendstoUniformlyOn_iff]
   intro δ hδ
-  have htail : Tendsto (fun n => ∑' j, ε (j + n)) atTop (𝓝 0) := tendsto_sum_nat_add ε
+  have htail : Tendsto (fun n ↦ ∑' j, ε (j + n)) atTop (𝓝 0) := tendsto_sum_nat_add ε
   filter_upwards [htail.eventually (gt_mem_nhds hδ), eventually_ge_atTop q] with n hn hqn x hx
   exact (h.dist_limit_le (h.mono hqn hx)).trans_lt hn
 
 /-- Locally uniform convergence on `⋃ q, I q` when the `I q` are open. -/
 lemma tendstoLocallyUniformlyOn [TopologicalSpace α] (h : LocallySummableIncrements F I ε)
     (hI : ∀ q, IsOpen (I q)) : TendstoLocallyUniformlyOn F (limit F) atTop (⋃ q, I q) :=
-  tendstoLocallyUniformlyOn_iUnion hI fun q => (h.tendstoUniformlyOn q).tendstoLocallyUniformlyOn
+  tendstoLocallyUniformlyOn_iUnion hI fun q ↦ (h.tendstoUniformlyOn q).tendstoLocallyUniformlyOn
 
 /-- The limit is continuous on `⋃ q, I q` when the `I q` are open and the `F q` are continuous
 there. -/
@@ -134,7 +134,7 @@ lemma dist_limit_le_of_forall_sum_le (h : LocallySummableIncrements F I ε) {q :
     (hB : ∀ N, ∑ n ∈ Finset.range N, dist (F n t) (F (n + 1) t) ≤ B) :
     dist (F 0 t) (limit F t) ≤ B :=
   le_of_tendsto (tendsto_const_nhds.dist (h.tendsto_limit ht))
-    (Eventually.of_forall fun N => (dist_le_range_sum_dist (fun n => F n t) N).trans (hB N))
+    (Eventually.of_forall fun N ↦ (dist_le_range_sum_dist (fun n ↦ F n t) N).trans (hB N))
 
 /-- A pointwise bound on `dist (F 0 t) (limit F t)` from a summable pointwise bound on the
 increments at `t`. -/

@@ -30,13 +30,13 @@ variable {E : Type*} [NormedAddCommGroup E]
 
 /-- `t ↦ f t` is continuous on `s` with values in `L^p(𝕋^ι)`. -/
 def ContinuousLp (f : ℝ → (ι → ℝ) → E) (p : ℝ≥0∞) (s : Set ℝ) : Prop :=
-  ∀ t₀ ∈ s, Tendsto (fun t => eLpNorm (fun x => f t x - f t₀ x) p (vol ι))
+  ∀ t₀ ∈ s, Tendsto (fun t ↦ eLpNorm (fun x ↦ f t x - f t₀ x) p (vol ι))
     (𝓝[s] t₀) (𝓝 0)
 
 /-- Continuity with values in spatial $L^p$ persists on a smaller time set. -/
 theorem ContinuousLp.mono {f : ℝ → (ι → ℝ) → E} {p : ℝ≥0∞} {s s' : Set ℝ}
     (h : ContinuousLp f p s) (hs : s' ⊆ s) : ContinuousLp f p s' :=
-  fun t₀ ht₀ => (h t₀ (hs ht₀)).mono_left (nhdsWithin_mono _ hs)
+  fun t₀ ht₀ ↦ (h t₀ (hs ht₀)).mono_left (nhdsWithin_mono _ hs)
 
 /-- Two functions agreeing on `s` are simultaneously continuous into `L^p` on `s`. -/
 theorem ContinuousLp.congr {f g : ℝ → (ι → ℝ) → E} {p : ℝ≥0∞} {s : Set ℝ}
@@ -58,19 +58,19 @@ theorem memLp (t : ℝ) (p : ℝ≥0∞) : MemLp (F t) p (vol ι) :=
 /-- Uniform continuity in time: `‖F t − F t₀‖_{L^p} ≤ ε` for `t` close to `t₀`. -/
 theorem exists_forall_eLpNorm_sub_le (t₀ : ℝ) {ε : ℝ} (hε : 0 < ε) (p : ℝ≥0∞) :
     ∃ δ > 0, ∀ t, |t - t₀| < δ →
-      eLpNorm (fun x => F t x - F t₀ x) p (vol ι) ≤ ENNReal.ofReal ε := by
+      eLpNorm (fun x ↦ F t x - F t₀ x) p (vol ι) ≤ ENNReal.ofReal ε := by
   have hK : IsCompact (Icc (t₀ - 1) (t₀ + 1) ×ˢ Icc (0 : ι → ℝ) 1) :=
     isCompact_Icc.prod isCompact_Icc
   have hu := hK.uniformContinuousOn_of_continuous hF.continuous.continuousOn
   rw [Metric.uniformContinuousOn_iff] at hu
   obtain ⟨δ, hδ, h⟩ := hu ε hε
-  refine ⟨min δ 1, lt_min hδ one_pos, fun t ht => ?_⟩
+  refine ⟨min δ 1, lt_min hδ one_pos, fun t ht ↦ ?_⟩
   have ht1 : |t - t₀| < 1 := lt_of_lt_of_le ht (min_le_right _ _)
   have htδ : |t - t₀| < δ := lt_of_lt_of_le ht (min_le_left _ _)
-  have hper : IsPeriodic fun x => F t x - F t₀ x := (hF.periodic t).sub (hF.periodic t₀)
-  have hm : AEStronglyMeasurable (fun x => F t x - F t₀ x) (vol ι) :=
+  have hper : IsPeriodic fun x ↦ F t x - F t₀ x := (hF.periodic t).sub (hF.periodic t₀)
+  have hm : AEStronglyMeasurable (fun x ↦ F t x - F t₀ x) (vol ι) :=
     ((hF.continuous_slice t).sub (hF.continuous_slice t₀)).aestronglyMeasurable
-  refine eLpNorm_le_of_forall_mem_cube_le hper hm fun x hx => ?_
+  refine eLpNorm_le_of_forall_mem_cube_le hper hm fun x hx ↦ ?_
   have hx' : x ∈ Icc (0 : ι → ℝ) 1 := cube_subset_Icc hx
   have htm : t ∈ Icc (t₀ - 1) (t₀ + 1) := by
     rw [abs_lt] at ht1; constructor <;> linarith [ht1.1, ht1.2]
@@ -82,7 +82,7 @@ theorem exists_forall_eLpNorm_sub_le (t₀ : ℝ) {ε : ℝ} (hε : 0 < ε) (p :
 
 /-- `‖F t − F t₀‖_{L^p} → 0` as `t → t₀`. -/
 theorem tendsto_eLpNorm_sub (t₀ : ℝ) (p : ℝ≥0∞) :
-    Tendsto (fun t => eLpNorm (fun x => F t x - F t₀ x) p (vol ι)) (𝓝 t₀) (𝓝 0) := by
+    Tendsto (fun t ↦ eLpNorm (fun x ↦ F t x - F t₀ x) p (vol ι)) (𝓝 t₀) (𝓝 0) := by
   rw [ENNReal.tendsto_nhds_zero]
   intro ε hε
   obtain ⟨r, hr0, hrε⟩ : ∃ r : ℝ, 0 < r ∧ ENNReal.ofReal r ≤ ε := by
@@ -95,9 +95,9 @@ theorem tendsto_eLpNorm_sub (t₀ : ℝ) (p : ℝ≥0∞) :
 
 /-- A smooth periodic function is continuous in time with values in every `L^p`. -/
 theorem continuousLp (p : ℝ≥0∞) (s : Set ℝ) : ContinuousLp F p s :=
-  fun t₀ _ => tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+  fun t₀ _ ↦ tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     ((hF.tendsto_eLpNorm_sub t₀ p).mono_left nhdsWithin_le_nhds)
-    (fun _ => bot_le) (fun _ => le_rfl)
+    (fun _ ↦ bot_le) (fun _ ↦ le_rfl)
 
 section toLp
 
@@ -111,15 +111,15 @@ theorem coeFn_toLp (t : ℝ) : hF.toLp p t =ᵐ[vol ι] F t :=
   MemLp.coeFn_toLp _
 
 /-- If `G` is smooth and periodic, then `edist (hF.toLp p t) (hG.toLp p t')` equals the $L^{p}$
-seminorm of `fun x => F t x - G t' x` for `vol ι`. -/
+seminorm of `fun x ↦ F t x - G t' x` for `vol ι`. -/
 theorem edist_toLp_toLp {G : ℝ → (ι → ℝ) → E} (hG : IsSmoothPeriodic G) (t t' : ℝ) :
-    edist (hF.toLp p t) (hG.toLp p t') = eLpNorm (fun x => F t x - G t' x) p (vol ι) :=
+    edist (hF.toLp p t) (hG.toLp p t') = eLpNorm (fun x ↦ F t x - G t' x) p (vol ι) :=
   Lp.edist_toLp_toLp _ _ _ _
 
-/-- `edist (hF.toLp p t) (hF.toLp p t₀)` equals the $L^{p}$ seminorm of `fun x => F t x - F t₀ x`
+/-- `edist (hF.toLp p t) (hF.toLp p t₀)` equals the $L^{p}$ seminorm of `fun x ↦ F t x - F t₀ x`
 for `vol ι`. -/
 theorem edist_toLp (t t₀ : ℝ) :
-    edist (hF.toLp p t) (hF.toLp p t₀) = eLpNorm (fun x => F t x - F t₀ x) p (vol ι) :=
+    edist (hF.toLp p t) (hF.toLp p t₀) = eLpNorm (fun x ↦ F t x - F t₀ x) p (vol ι) :=
   Lp.edist_toLp_toLp _ _ _ _
 
 /-- The norm of `hF.toLp p t` equals `(eLpNorm (F t) p (vol ι)).toReal`. -/
@@ -128,13 +128,13 @@ theorem norm_toLp (t : ℝ) : ‖hF.toLp p t‖ = (eLpNorm (F t) p (vol ι)).toR
 
 /-- `‖F t − g‖_{L^p}` for an `L^p` element `g`, as a distance in `Lp`. -/
 theorem eLpNorm_sub_coe (g : Lp E p (vol ι)) (t : ℝ) :
-    eLpNorm (fun x => F t x - g x) p (vol ι) = edist (hF.toLp p t) g := by
+    eLpNorm (fun x ↦ F t x - g x) p (vol ι) = edist (hF.toLp p t) g := by
   rw [Lp.edist_def]
   exact (eLpNorm_congr_ae ((hF.coeFn_toLp p t).sub (ae_eq_refl _))).symm
 
-/-- The $L^{p}$ seminorm of `fun x => g x - F t x` for `vol ι` equals `edist g (hF.toLp p t)`. -/
+/-- The $L^{p}$ seminorm of `fun x ↦ g x - F t x` for `vol ι` equals `edist g (hF.toLp p t)`. -/
 theorem eLpNorm_coe_sub (g : Lp E p (vol ι)) (t : ℝ) :
-    eLpNorm (fun x => g x - F t x) p (vol ι) = edist g (hF.toLp p t) := by
+    eLpNorm (fun x ↦ g x - F t x) p (vol ι) = edist g (hF.toLp p t) := by
   rw [Lp.edist_def]
   exact (eLpNorm_congr_ae ((ae_eq_refl _).sub (hF.coeFn_toLp p t))).symm
 
@@ -147,9 +147,9 @@ theorem toLp_congr {G : ℝ → (ι → ℝ) → E} (hG : IsSmoothPeriodic G) {t
 variable [Fact (1 ≤ p)]
 
 /-- If `G` is smooth and periodic, then the norm of `hF.toLp p t - hG.toLp p t'` equals `(eLpNorm
-(fun x => F t x - G t' x) p (vol ι)).toReal`. -/
+(fun x ↦ F t x - G t' x) p (vol ι)).toReal`. -/
 theorem norm_toLp_sub {G : ℝ → (ι → ℝ) → E} (hG : IsSmoothPeriodic G) (t t' : ℝ) :
-    ‖hF.toLp p t - hG.toLp p t'‖ = (eLpNorm (fun x => F t x - G t' x) p (vol ι)).toReal := by
+    ‖hF.toLp p t - hG.toLp p t'‖ = (eLpNorm (fun x ↦ F t x - G t' x) p (vol ι)).toReal := by
   rw [← dist_eq_norm, dist_edist, hF.edist_toLp_toLp p hG]
 
 /-- `hF.toLp p` is continuous. -/

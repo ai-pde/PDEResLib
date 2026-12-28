@@ -55,51 +55,51 @@ theorem MemWkpZero.eLpNorm_le_mul_rpow_of_forall_testFunction {p q : ℝ≥0∞}
   have hvm : AEStronglyMeasurable v ν := hv.memLp.aestronglyMeasurable
   have hDvm : AEStronglyMeasurable (weakFDeriv μ Ω v) ν :=
     (hv.1.memLp_weakFDeriv le_rfl).aestronglyMeasurable
-  have hm (j m : ℕ) (hj : j ≤ 1) : AEStronglyMeasurable (fun x =>
+  have hm (j m : ℕ) (hj : j ≤ 1) : AEStronglyMeasurable (fun x ↦
       iteratedFDeriv ℝ j (φ m) x - weakIteratedFDeriv μ Ω j v x) ν :=
     ((φ m).contDiff.continuous_iteratedFDeriv (by exact_mod_cast le_top)).aestronglyMeasurable.sub
       (hv.1.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
-  have hφm : ∀ m, AEStronglyMeasurable (φ m) ν := fun m => (φ m).continuous.aestronglyMeasurable
-  have hDφm : ∀ m, AEStronglyMeasurable (fderiv ℝ (φ m)) ν := fun m =>
+  have hφm : ∀ m, AEStronglyMeasurable (φ m) ν := fun m ↦ (φ m).continuous.aestronglyMeasurable
+  have hDφm : ∀ m, AEStronglyMeasurable (fderiv ℝ (φ m)) ν := fun m ↦
     ((φ m).contDiff.continuous_fderiv (by simp)).aestronglyMeasurable
   -- convergence of the functions and of their differentials
-  have h0 : Tendsto (fun m => eLpNorm (fun x => φ m x - v x) p ν) atTop (𝓝 0) := by
-    refine (hφ 0 (Nat.zero_le 1)).congr fun m => eLpNorm_congr_norm_ae (hm 0 m zero_le_one)
-      ((hφm m).sub hvm) (ae_of_all _ fun x => ?_)
+  have h0 : Tendsto (fun m ↦ eLpNorm (fun x ↦ φ m x - v x) p ν) atTop (𝓝 0) := by
+    refine (hφ 0 (Nat.zero_le 1)).congr fun m ↦ eLpNorm_congr_norm_ae (hm 0 m zero_le_one)
+      ((hφm m).sub hvm) (ae_of_all _ fun x ↦ ?_)
     rw [weakIteratedFDeriv_zero_apply, iteratedFDeriv_zero_eq_comp, Function.comp_apply,
       ← map_sub, LinearIsometryEquiv.norm_map]
-  have h1 : Tendsto (fun m => eLpNorm (fun x => fderiv ℝ (φ m) x - weakFDeriv μ Ω v x) p ν)
+  have h1 : Tendsto (fun m ↦ eLpNorm (fun x ↦ fderiv ℝ (φ m) x - weakFDeriv μ Ω v x) p ν)
       atTop (𝓝 0) := by
-    refine (hφ 1 le_rfl).congr fun m => eLpNorm_congr_norm_ae (hm 1 m le_rfl)
-      ((hDφm m).sub hDvm) (ae_of_all _ fun x => ?_)
+    refine (hφ 1 le_rfl).congr fun m ↦ eLpNorm_congr_norm_ae (hm 1 m le_rfl)
+      ((hDφm m).sub hDvm) (ae_of_all _ fun x ↦ ?_)
     have e : iteratedFDeriv ℝ 1 (φ m) x - weakIteratedFDeriv μ Ω 1 v x =
         (continuousMultilinearCurryFin1 ℝ E F).symm (fderiv ℝ (φ m) x - weakFDeriv μ Ω v x) := by
       ext m'
       simp [weakIteratedFDeriv_one_eq]
     rw [e, LinearIsometryEquiv.norm_map]
   -- upper bounds for the right-hand sides
-  set U : ℕ → ℝ≥0∞ := fun m => C * (eLpNorm v p ν + eLpNorm (fun x => φ m x - v x) p ν) ^ a *
+  set U : ℕ → ℝ≥0∞ := fun m ↦ C * (eLpNorm v p ν + eLpNorm (fun x ↦ φ m x - v x) p ν) ^ a *
     (eLpNorm (weakFDeriv μ Ω v) p ν +
-      eLpNorm (fun x => fderiv ℝ (φ m) x - weakFDeriv μ Ω v x) p ν) ^ b
+      eLpNorm (fun x ↦ fderiv ℝ (φ m) x - weakFDeriv μ Ω v x) p ν) ^ b
   have hU : ∀ m, eLpNorm (φ m) q ν ≤ U m := by
     intro m
     refine (h (φ m)).trans ?_
-    have e1 : eLpNorm (φ m) p ν ≤ eLpNorm v p ν + eLpNorm (fun x => φ m x - v x) p ν := by
-      have : (φ m : E → F) = v + fun x => φ m x - v x := by ext x; simp
+    have e1 : eLpNorm (φ m) p ν ≤ eLpNorm v p ν + eLpNorm (fun x ↦ φ m x - v x) p ν := by
+      have : (φ m : E → F) = v + fun x ↦ φ m x - v x := by ext x; simp
       conv_lhs => rw [this]
       exact eLpNorm_add_le (μ := ν) hp
     have e2 : eLpNorm (fderiv ℝ (φ m)) p ν ≤ eLpNorm (weakFDeriv μ Ω v) p ν +
-        eLpNorm (fun x => fderiv ℝ (φ m) x - weakFDeriv μ Ω v x) p ν := by
+        eLpNorm (fun x ↦ fderiv ℝ (φ m) x - weakFDeriv μ Ω v x) p ν := by
       calc eLpNorm (fderiv ℝ (φ m)) p ν
-          ≤ eLpNorm (fun x => ‖weakFDeriv μ Ω v x‖ +
+          ≤ eLpNorm (fun x ↦ ‖weakFDeriv μ Ω v x‖ +
               ‖fderiv ℝ (φ m) x - weakFDeriv μ Ω v x‖) p ν :=
-            eLpNorm_mono (hDφm m) fun x => by
+            eLpNorm_mono (hDφm m) fun x ↦ by
               rw [Real.norm_of_nonneg (by positivity)]; exact norm_le_norm_add_norm_sub' _ _
-        _ ≤ eLpNorm (fun x => ‖weakFDeriv μ Ω v x‖) p ν +
-              eLpNorm (fun x => ‖fderiv ℝ (φ m) x - weakFDeriv μ Ω v x‖) p ν :=
+        _ ≤ eLpNorm (fun x ↦ ‖weakFDeriv μ Ω v x‖) p ν +
+              eLpNorm (fun x ↦ ‖fderiv ℝ (φ m) x - weakFDeriv μ Ω v x‖) p ν :=
             eLpNorm_add_le (μ := ν) hp
         _ = _ := by
-          have hm' : AEStronglyMeasurable (fun x => fderiv ℝ (φ m) x - weakFDeriv μ Ω v x)
+          have hm' : AEStronglyMeasurable (fun x ↦ fderiv ℝ (φ m) x - weakFDeriv μ Ω v x)
               ν := (hDφm m).sub hDvm
           rw [eLpNorm_norm _ hDvm, eLpNorm_norm _ hm']
     exact mul_le_mul' (mul_le_mul_right (ENNReal.rpow_le_rpow e1 ha) _)
@@ -108,13 +108,13 @@ theorem MemWkpZero.eLpNorm_le_mul_rpow_of_forall_testFunction {p q : ℝ≥0∞}
       (𝓝 (C * eLpNorm v p ν ^ a * eLpNorm (weakFDeriv μ Ω v) p ν ^ b)) := by
     have hv1 : eLpNorm v p ν ≠ ⊤ := hv.memLp.eLpNorm_ne_top
     have hv2 : eLpNorm (weakFDeriv μ Ω v) p ν ≠ ⊤ := (hv.1.memLp_weakFDeriv le_rfl).eLpNorm_ne_top
-    have t1 : Tendsto (fun m => (eLpNorm v p ν + eLpNorm (fun x => φ m x - v x) p ν) ^ a) atTop
+    have t1 : Tendsto (fun m ↦ (eLpNorm v p ν + eLpNorm (fun x ↦ φ m x - v x) p ν) ^ a) atTop
         (𝓝 (eLpNorm v p ν ^ a)) := by
       have := ((ENNReal.continuous_rpow_const (y := a)).tendsto _).comp
         (tendsto_const_nhds.add h0 : Tendsto _ atTop (𝓝 (eLpNorm v p ν + 0)))
       simpa [Function.comp_def] using this
-    have t2 : Tendsto (fun m => (eLpNorm (weakFDeriv μ Ω v) p ν +
-        eLpNorm (fun x => fderiv ℝ (φ m) x - weakFDeriv μ Ω v x) p ν) ^ b) atTop
+    have t2 : Tendsto (fun m ↦ (eLpNorm (weakFDeriv μ Ω v) p ν +
+        eLpNorm (fun x ↦ fderiv ℝ (φ m) x - weakFDeriv μ Ω v x) p ν) ^ b) atTop
         (𝓝 (eLpNorm (weakFDeriv μ Ω v) p ν ^ b)) := by
       have := ((ENNReal.continuous_rpow_const (y := b)).tendsto _).comp
         (tendsto_const_nhds.add h1 : Tendsto _ atTop (𝓝 (eLpNorm (weakFDeriv μ Ω v) p ν + 0)))
@@ -123,12 +123,12 @@ theorem MemWkpZero.eLpNorm_le_mul_rpow_of_forall_testFunction {p q : ℝ≥0∞}
       (Or.inr (ENNReal.rpow_ne_top_of_nonneg hb hv2)) t2
       (Or.inr (ENNReal.mul_ne_top hC (ENNReal.rpow_ne_top_of_nonneg ha hv1)))
   -- an a.e. convergent subsequence and Fatou
-  have hmeas : TendstoInMeasure ν (fun m => (φ m : E → F)) atTop v :=
+  have hmeas : TendstoInMeasure ν (fun m ↦ (φ m : E → F)) atTop v :=
     tendstoInMeasure_of_tendsto_eLpNorm hp0 (by simpa [Pi.sub_def] using h0)
   obtain ⟨ns, hns, hae⟩ := hmeas.exists_seq_tendsto_ae
-  calc eLpNorm v q ν ≤ liminf (fun i => eLpNorm (φ (ns i)) q ν) atTop :=
-        Lp.eLpNorm_lim_le_liminf_eLpNorm (fun i => hφm (ns i)) v hvm hae
-    _ ≤ liminf (fun i => U (ns i)) atTop := liminf_le_liminf (Eventually.of_forall fun i => hU _)
+  calc eLpNorm v q ν ≤ liminf (fun i ↦ eLpNorm (φ (ns i)) q ν) atTop :=
+        Lp.eLpNorm_lim_le_liminf_eLpNorm (fun i ↦ hφm (ns i)) v hvm hae
+    _ ≤ liminf (fun i ↦ U (ns i)) atTop := liminf_le_liminf (Eventually.of_forall fun i ↦ hU _)
     _ = _ := (hUlim.comp hns.tendsto_atTop).liminf_eq
 
 /-! ### Test functions in low dimension -/
@@ -137,9 +137,9 @@ omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [Borel
   [μ.IsAddHaarMeasure] in
 /-- `‖φ²‖_{Lᵖ} = ‖φ‖_{L^{2p}}²`. -/
 theorem eLpNorm_mul_self {φ : E → ℝ} (hφ : AEStronglyMeasurable φ μ) (p : ℝ≥0∞) :
-    eLpNorm (fun x => φ x * φ x) p μ =
+    eLpNorm (fun x ↦ φ x * φ x) p μ =
       eLpNorm φ (p * 2) μ ^ (2 : ℝ) := by
-  have he : (fun x => φ x * φ x) = fun x => ‖φ x‖ ^ (2 : ℝ) := by
+  have he : (fun x ↦ φ x * φ x) = fun x ↦ ‖φ x‖ ^ (2 : ℝ) := by
     funext x
     rw [Real.rpow_two, Real.norm_eq_abs, sq_abs, sq]
   have h := eLpNorm_norm_rpow (p := p) φ hφ (two_pos : (0 : ℝ) < 2)
@@ -148,17 +148,17 @@ theorem eLpNorm_mul_self {φ : E → ℝ} (hφ : AEStronglyMeasurable φ μ) (p 
 omit [μ.IsAddHaarMeasure] in
 /-- `‖D(φ²)‖_{L¹} ≤ 2 ‖φ‖_{L²} ‖Dφ‖_{L²}` for `φ ∈ C¹(E)`. -/
 theorem eLpNorm_fderiv_mul_self_le {φ : E → ℝ} (hφ : ContDiff ℝ 1 φ) :
-    eLpNorm (fderiv ℝ fun x => φ x * φ x) 1 μ ≤
+    eLpNorm (fderiv ℝ fun x ↦ φ x * φ x) 1 μ ≤
       2 * eLpNorm φ 2 μ * eLpNorm (fderiv ℝ φ) 2 μ := by
-  have hd : ∀ x, fderiv ℝ (fun x => φ x * φ x) x = (2 * φ x) • fderiv ℝ φ x := fun x => by
+  have hd : ∀ x, fderiv ℝ (fun x ↦ φ x * φ x) x = (2 * φ x) • fderiv ℝ φ x := fun x ↦ by
     have h1 := (hφ.differentiable one_ne_zero x).hasFDerivAt
-    rw [show (fun x => φ x * φ x) = φ * φ from rfl, (h1.mul h1).fderiv, ← add_smul, two_mul]
-  have e : (fderiv ℝ fun x => φ x * φ x) = (fun x => 2 * φ x) • fderiv ℝ φ := funext hd
+    rw [show (fun x ↦ φ x * φ x) = φ * φ from rfl, (h1.mul h1).fderiv, ← add_smul, two_mul]
+  have e : (fderiv ℝ fun x ↦ φ x * φ x) = (fun x ↦ 2 * φ x) • fderiv ℝ φ := funext hd
   rw [e]
   refine (eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2)
     (continuous_const.mul hφ.continuous).aestronglyMeasurable
     (hφ.continuous_fderiv one_ne_zero).aestronglyMeasurable).trans (le_of_eq ?_)
-  have e2 : ((fun _ => (2 : ℝ)) * φ) = (2 : ℝ) • φ := rfl
+  have e2 : ((fun _ ↦ (2 : ℝ)) * φ) = (2 : ℝ) • φ := rfl
   rw [e2, eLpNorm_const_smul, Real.enorm_of_nonneg zero_le_two, ENNReal.ofReal_ofNat, mul_assoc]
 
 /-- **Ladyzhenskaya's inequality**, `n = 2`: `‖φ‖₄ ≤ C ‖φ‖₂^{1/2} ‖Dφ‖₂^{1/2}` on `C¹_c(E)`. -/
@@ -167,12 +167,12 @@ theorem exists_eLpNorm_four_le_of_finrank_eq_two (μ : Measure E) [μ.IsAddHaarM
     ∃ C : ℝ≥0, ∀ φ : E → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ →
       eLpNorm φ 4 μ ≤ C * eLpNorm φ 2 μ ^ (1 / 2 : ℝ) * eLpNorm (fderiv ℝ φ) 2 μ ^ (1 / 2 : ℝ) := by
   set K := eLpNormLESNormFDerivOneConst μ 2
-  refine ⟨(2 * K) ^ (1 / 2 : ℝ), fun φ hφ hc => ?_⟩
+  refine ⟨(2 * K) ^ (1 / 2 : ℝ), fun φ hφ hc ↦ ?_⟩
   have hconj : NNReal.HolderConjugate (finrank ℝ E) 2 := by
     rw [hE]; exact NNReal.HolderConjugate.two_two
-  have hψ : ContDiff ℝ 1 fun x => φ x * φ x := hφ.mul hφ
-  have hψc : HasCompactSupport fun x => φ x * φ x := hc.mul_right
-  have h : eLpNorm (fun x => φ x * φ x) 2 μ ≤ K * eLpNorm (fderiv ℝ fun x => φ x * φ x) 1 μ :=
+  have hψ : ContDiff ℝ 1 fun x ↦ φ x * φ x := hφ.mul hφ
+  have hψc : HasCompactSupport fun x ↦ φ x * φ x := hc.mul_right
+  have h : eLpNorm (fun x ↦ φ x * φ x) 2 μ ≤ K * eLpNorm (fderiv ℝ fun x ↦ φ x * φ x) 1 μ :=
     eLpNorm_le_eLpNorm_fderiv_one μ hψ hψc hconj
   rw [eLpNorm_mul_self hφ.continuous.aestronglyMeasurable] at h
   have h2 := h.trans (mul_le_mul_right (eLpNorm_fderiv_mul_self_le (μ := μ) hφ) _)
@@ -191,9 +191,9 @@ theorem exists_eLpNorm_six_le_of_finrank_eq_one (μ : Measure E) [μ.IsAddHaarMe
     ∃ C : ℝ≥0, ∀ φ : E → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ →
       eLpNorm φ 6 μ ≤ C * eLpNorm φ 2 μ ^ (2 / 3 : ℝ) * eLpNorm (fderiv ℝ φ) 2 μ ^ (1 / 3 : ℝ) := by
   obtain ⟨C₁, hC₁⟩ := exists_eLpNorm_top_le_eLpNorm_fderiv_of_finrank_eq_one (F := ℝ) μ hE
-  refine ⟨(2 * C₁) ^ (1 / 3 : ℝ), fun φ hφ hc => ?_⟩
-  have hψ : ContDiff ℝ 1 fun x => φ x * φ x := hφ.mul hφ
-  have hψc : HasCompactSupport fun x => φ x * φ x := hc.mul_right
+  refine ⟨(2 * C₁) ^ (1 / 3 : ℝ), fun φ hφ hc ↦ ?_⟩
+  have hψ : ContDiff ℝ 1 fun x ↦ φ x * φ x := hφ.mul hφ
+  have hψc : HasCompactSupport fun x ↦ φ x * φ x := hc.mul_right
   -- `‖φ‖_∞² ≤ 2 C₁ ‖φ‖₂ ‖Dφ‖₂`
   have h := (hC₁ _ hψ hψc).trans (mul_le_mul_right (eLpNorm_fderiv_mul_self_le (μ := μ) hφ) _)
   rw [eLpNorm_mul_self hφ.continuous.aestronglyMeasurable, ENNReal.top_mul two_ne_zero] at h
@@ -240,7 +240,7 @@ theorem exists_eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_weakFDeriv_rpow (μ : Measure
           eLpNorm (weakFDeriv μ Ω v) 2 (μ.restrict Ω) ^ b := by
     intro q a b ha hb C hC Ω v hv
     refine hv.eLpNorm_le_mul_rpow_of_forall_testFunction one_le_two ha hb C
-      ENNReal.coe_ne_top fun φ => ?_
+      ENNReal.coe_ne_top fun φ ↦ ?_
     rw [eLpNorm_restrict_eq_of_support_subset φ.continuous.aestronglyMeasurable
         ((subset_tsupport _).trans φ.tsupport_subset),
       eLpNorm_restrict_eq_of_support_subset φ.continuous.aestronglyMeasurable
@@ -250,14 +250,14 @@ theorem exists_eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_weakFDeriv_rpow (μ : Measure
   rcases (Nat.one_le_iff_ne_zero.2 hn.ne').eq_or_lt with hn1 | hn2
   · -- `n = 1`
     obtain ⟨C, hC⟩ := exists_eLpNorm_six_le_of_finrank_eq_one μ hn1.symm
-    refine ⟨C, fun Ω v hv => ?_⟩
+    refine ⟨C, fun Ω v hv ↦ ?_⟩
     have e : ((n : ℝ)) = 1 := by rw [← hn1]; simp
     rw [e]
     convert htr (q := 6) (by norm_num) (by norm_num) C hC Ω v hv using 3 <;> norm_num
   rcases (Nat.succ_le_iff.2 hn2).eq_or_lt with hn2' | hn3
   · -- `n = 2`
     obtain ⟨C, hC⟩ := exists_eLpNorm_four_le_of_finrank_eq_two μ hn2'.symm
-    refine ⟨C, fun Ω v hv => ?_⟩
+    refine ⟨C, fun Ω v hv ↦ ?_⟩
     have e : ((n : ℝ)) = 2 := by rw [← hn2']; simp
     rw [e]
     convert htr (q := 4) (by norm_num) (by norm_num) C hC Ω v hv using 3 <;> norm_num
@@ -265,7 +265,7 @@ theorem exists_eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_weakFDeriv_rpow (μ : Measure
     have hn3R : (3 : ℝ) ≤ n := by exact_mod_cast hn3
     have h2n : (2 : ℝ≥0) < n := by exact_mod_cast hn3
     set K := SNormLESNormFDerivOfEqConst ℝ μ 2
-    refine ⟨K ^ ((n : ℝ) / (n + 2)), fun Ω v hv => ?_⟩
+    refine ⟨K ^ ((n : ℝ) / (n + 2)), fun Ω v hv ↦ ?_⟩
     set ν := μ.restrict (Ω : Set E)
     have hS := hv.eLpNorm_le_eLpNorm_weakIteratedFDeriv_sobolevConjugate one_le_two h2n
     rw [← eLpNorm_weakFDeriv] at hS

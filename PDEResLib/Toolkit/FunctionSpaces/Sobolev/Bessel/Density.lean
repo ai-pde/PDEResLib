@@ -57,7 +57,7 @@ section HsMeasure
 /-- Schwartz functions are dense in `Lᵖ((1 + ‖ξ‖²)^s dξ)`, `p ≠ ∞`. -/
 theorem denseRange_toLp_hsMeasure {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
     (s : ℝ) {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ⊤) :
-    DenseRange fun f : 𝓢(E, F) => f.toLp p (hsMeasure E s) :=
+    DenseRange fun f : 𝓢(E, F) ↦ f.toLp p (hsMeasure E s) :=
   SchwartzMap.denseRange_toLpCLM (μ := hsMeasure E s) hp
 
 end HsMeasure
@@ -87,7 +87,7 @@ theorem fourierMultiplierCLM_bessel_neg (s : ℝ) (f : 𝓢(E, F)) :
         (fun ξ : E ↦ (((1 + ‖ξ‖ ^ 2) ^ (-s / 2) : ℝ) : ℂ)) f) = f := by
   rw [SchwartzMap.fourierMultiplierCLM_fourierMultiplierCLM_apply (by fun_prop) (by fun_prop)]
   have h : ((fun ξ : E ↦ (((1 + ‖ξ‖ ^ 2) ^ (s / 2) : ℝ) : ℂ)) *
-      fun ξ : E ↦ (((1 + ‖ξ‖ ^ 2) ^ (-s / 2) : ℝ) : ℂ)) = fun _ => (1 : ℂ) := by
+      fun ξ : E ↦ (((1 + ‖ξ‖ ^ 2) ^ (-s / 2) : ℝ) : ℂ)) = fun _ ↦ (1 : ℂ) := by
     funext ξ
     rw [Pi.mul_apply, ← Complex.ofReal_mul, one_add_norm_sq_rpow_mul_rpow,
       show s / 2 + -s / 2 = 0 by ring, Real.rpow_zero, Complex.ofReal_one]
@@ -125,7 +125,7 @@ theorem continuous_ofSchwartz :
 
 /-- `ofSchwartz` is injective. -/
 theorem ofSchwartz_injective :
-    Function.Injective (ofSchwartz : 𝓢(E, F) → BesselPotentialSpace E F s p) := fun f g h => by
+    Function.Injective (ofSchwartz : 𝓢(E, F) → BesselPotentialSpace E F s p) := fun f g h ↦ by
   have h' := congrArg toDistribution h
   rw [toDistribution_ofSchwartz, toDistribution_ofSchwartz,
     ← Lp.toTemperedDistribution_toLp_eq (p := 1) (μ := volume),
@@ -135,7 +135,7 @@ theorem ofSchwartz_injective :
 /-- **Density of Schwartz functions in `H^{s,p}`** for every real `s` and `1 ≤ p < ∞`. -/
 theorem denseRange_ofSchwartz (hp : p ≠ ⊤) :
     DenseRange (ofSchwartz : 𝓢(E, F) → BesselPotentialSpace E F s p) := by
-  have h1 : DenseRange fun f : 𝓢(E, F) => (ofLp (f.toLp p) : BesselPotentialSpace E F s p) := by
+  have h1 : DenseRange fun f : 𝓢(E, F) ↦ (ofLp (f.toLp p) : BesselPotentialSpace E F s p) := by
     have h := (besselLpₗᵢ E F s p).symm.surjective.denseRange.comp
       (SchwartzMap.denseRange_toLpCLM (F := F) (μ := volume) hp)
       (besselLpₗᵢ E F s p).symm.continuous
@@ -153,7 +153,7 @@ equal. -/
 theorem ext_ofSchwartz {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] (hp : p ≠ ⊤)
     {T₁ T₂ : BesselPotentialSpace E F s p →L[ℂ] G} (h : ∀ f : 𝓢(E, F), T₁ (ofSchwartz f) =
       T₂ (ofSchwartz f)) : T₁ = T₂ :=
-  ContinuousLinearMap.ext fun u =>
+  ContinuousLinearMap.ext fun u ↦
     (denseRange_ofSchwartz hp).induction_on u (isClosed_eq T₁.continuous T₂.continuous) h
 
 /-- An induction principle: a closed property of elements of `H^{s,p}`, `p ≠ ∞`, holding for all
@@ -185,33 +185,33 @@ theorem extendOfSchwartz_ofSchwartz (hp : p ≠ ⊤) (T : 𝓢(E, F) →ₗ[ℂ]
     (hT : ∀ f, ‖T f‖ ≤ C * ‖(ofSchwartz f : BesselPotentialSpace E F s p)‖) (f : 𝓢(E, F)) :
     extendOfSchwartz s p T (ofSchwartz f) = T f := by
   have h := LinearMap.extendOfNorm_eq (f := T) (e := (ofSchwartzCLM E F s p).toLinearMap)
-    (denseRange_ofSchwartzCLM hp) ⟨C, fun f => by simpa using hT f⟩ f
+    (denseRange_ofSchwartzCLM hp) ⟨C, fun f ↦ by simpa using hT f⟩ f
   rwa [ContinuousLinearMap.coe_coe, ofSchwartzCLM_apply] at h
 
 theorem norm_extendOfSchwartz_apply_le (hp : p ≠ ⊤) (T : 𝓢(E, F) →ₗ[ℂ] G) {C : ℝ}
     (hT : ∀ f, ‖T f‖ ≤ C * ‖(ofSchwartz f : BesselPotentialSpace E F s p)‖)
     (u : BesselPotentialSpace E F s p) : ‖extendOfSchwartz s p T u‖ ≤ C * ‖u‖ :=
   LinearMap.norm_extendOfNorm_apply_le (denseRange_ofSchwartzCLM hp) C
-    (fun f => by simpa using hT f) u
+    (fun f ↦ by simpa using hT f) u
 
 theorem norm_extendOfSchwartz_le (hp : p ≠ ⊤) (T : 𝓢(E, F) →ₗ[ℂ] G) {C : ℝ} (hC : 0 ≤ C)
     (hT : ∀ f, ‖T f‖ ≤ C * ‖(ofSchwartz f : BesselPotentialSpace E F s p)‖) :
     ‖extendOfSchwartz s p T‖ ≤ C :=
-  LinearMap.opNorm_extendOfNorm_le (denseRange_ofSchwartzCLM hp) hC (fun f => by simpa using hT f)
+  LinearMap.opNorm_extendOfNorm_le (denseRange_ofSchwartzCLM hp) hC (fun f ↦ by simpa using hT f)
 
 /-- Uniqueness: a bounded operator agreeing with `T` on Schwartz functions is the extension. -/
 theorem extendOfSchwartz_unique (hp : p ≠ ⊤) (T : 𝓢(E, F) →ₗ[ℂ] G) {C : ℝ}
     (hT : ∀ f, ‖T f‖ ≤ C * ‖(ofSchwartz f : BesselPotentialSpace E F s p)‖)
     (g : BesselPotentialSpace E F s p →L[ℂ] G) (hg : ∀ f, g (ofSchwartz f) = T f) :
     extendOfSchwartz s p T = g :=
-  ext_ofSchwartz hp fun f => by rw [extendOfSchwartz_ofSchwartz hp T hT, hg]
+  ext_ofSchwartz hp fun f ↦ by rw [extendOfSchwartz_ofSchwartz hp T hT, hg]
 
 /-- **Bounded extension principle, existence-and-uniqueness form.** -/
 theorem existsUnique_extension_ofSchwartz (hp : p ≠ ⊤) (T : 𝓢(E, F) →ₗ[ℂ] G) {C : ℝ}
     (hT : ∀ f, ‖T f‖ ≤ C * ‖(ofSchwartz f : BesselPotentialSpace E F s p)‖) :
     ∃! T' : BesselPotentialSpace E F s p →L[ℂ] G, ∀ f, T' (ofSchwartz f) = T f :=
   ⟨extendOfSchwartz s p T, extendOfSchwartz_ofSchwartz hp T hT,
-    fun g hg => (extendOfSchwartz_unique hp T hT g hg).symm⟩
+    fun g hg ↦ (extendOfSchwartz_unique hp T hT g hg).symm⟩
 
 end Extension
 
@@ -250,7 +250,7 @@ theorem enorm_sq_ofSchwartz (f : 𝓢(E, F)) :
 /-- Schwartz functions are dense in `H^s` on the Fourier side: `{𝓕f : f ∈ 𝓢}` is dense in
 `L²((1 + ‖ξ‖²)^s dξ)`. -/
 theorem denseRange_fourierRep_ofSchwartz :
-    DenseRange fun f : 𝓢(E, F) => fourierRep (ofSchwartz f : BesselPotentialSpace E F s 2) :=
+    DenseRange fun f : 𝓢(E, F) ↦ fourierRep (ofSchwartz f : BesselPotentialSpace E F s 2) :=
   (fourierRepₗᵢ E F s).surjective.denseRange.comp (denseRange_ofSchwartz (by simp))
     (fourierRepₗᵢ E F s).continuous
 

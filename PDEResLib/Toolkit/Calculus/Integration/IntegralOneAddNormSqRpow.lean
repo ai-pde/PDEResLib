@@ -41,10 +41,10 @@ theorem integral_rpow_mul_exp_neg_mul_Ioi_eq {s r : ℝ} (hs : 0 < s) (hr : 0 < 
 
 /-- Integrability of `t^{s−1} e^{−rt}` on `(0, ∞)` for `s, r > 0`. -/
 theorem integrableOn_rpow_mul_exp_neg_mul_Ioi {s r : ℝ} (hs : 0 < s) (hr : 0 < r) :
-    IntegrableOn (fun t : ℝ => t ^ (s - 1) * Real.exp (-(r * t))) (Ioi 0) := by
+    IntegrableOn (fun t : ℝ ↦ t ^ (s - 1) * Real.exp (-(r * t))) (Ioi 0) := by
   have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := s - 1) (b := r)
     (by linarith) one_pos hr
-  refine h.congr_fun (fun t _ => ?_) measurableSet_Ioi
+  refine h.congr_fun (fun t _ ↦ ?_) measurableSet_Ioi
   simp only [Real.rpow_one, neg_mul]
 
 /-- **Gamma subordination**: `Γ(s) (1 + |x|²)^{−s} = ∫_0^∞ t^{s−1} e^{−t(1+|x|²)} dt` for `s > 0`. -/
@@ -73,26 +73,26 @@ theorem integral_rexp_neg_mul_one_add_norm_sq {t : ℝ} (ht : 0 < t) :
 
 /-- The joint integrand `t^{s−1} e^{−t(1+|x|²)}` is integrable on `(0,∞) × V` when `s > d/2`. -/
 theorem integrable_uncurry_rpow_mul_exp {s : ℝ} (hs : (Module.finrank ℝ V : ℝ) / 2 < s) :
-    Integrable (Function.uncurry fun (t : ℝ) (x : V) => t ^ (s - 1) * Real.exp (-((1 + ‖x‖ ^ 2) * t)))
+    Integrable (Function.uncurry fun (t : ℝ) (x : V) ↦ t ^ (s - 1) * Real.exp (-((1 + ‖x‖ ^ 2) * t)))
       ((volume.restrict (Ioi (0 : ℝ))).prod volume) := by
   have hs0 : 0 < s := lt_of_le_of_lt (by positivity) hs
   have hmeas : AEStronglyMeasurable
-      (Function.uncurry fun (t : ℝ) (x : V) => t ^ (s - 1) * Real.exp (-((1 + ‖x‖ ^ 2) * t)))
+      (Function.uncurry fun (t : ℝ) (x : V) ↦ t ^ (s - 1) * Real.exp (-((1 + ‖x‖ ^ 2) * t)))
       ((volume.restrict (Ioi (0 : ℝ))).prod volume) := by
     refine Measurable.aestronglyMeasurable ?_
     exact (measurable_fst.pow_const _).mul
       (((measurable_const.add (measurable_snd.norm.pow_const 2)).mul measurable_fst).neg.exp)
   rw [integrable_prod_iff' hmeas]
-  refine ⟨Filter.Eventually.of_forall fun x => ?_, ?_⟩
+  refine ⟨Filter.Eventually.of_forall fun x ↦ ?_, ?_⟩
   · simp only [Function.uncurry_apply_pair]
     exact integrableOn_rpow_mul_exp_neg_mul_Ioi hs0 (show (0 : ℝ) < 1 + ‖x‖ ^ 2 by positivity)
   · have hint := (integrable_rpow_neg_one_add_norm_sq (E := V) (μ := volume) (r := 2 * s)
       (by linarith)).const_mul (Real.Gamma s)
-    refine hint.congr (Filter.Eventually.of_forall fun x => ?_)
+    refine hint.congr (Filter.Eventually.of_forall fun x ↦ ?_)
     simp only [Function.uncurry_apply_pair]
     have e1 : (-(2 * s) / 2 : ℝ) = -s := by ring
     rw [e1, gamma_mul_rpow_neg_one_add_norm_sq hs0 x]
-    refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
+    refine setIntegral_congr_fun measurableSet_Ioi fun t ht ↦ ?_
     rw [Real.norm_eq_abs, abs_of_nonneg]
     exact mul_nonneg (Real.rpow_nonneg (le_of_lt ht) _) (Real.exp_pos _).le
 
@@ -118,7 +118,7 @@ theorem integral_rpow_neg_one_add_norm_sq {s : ℝ} (hs : (Module.finrank ℝ V 
   -- the Gaussian slice
   have h3 : ∫ t in Ioi (0 : ℝ), ∫ x : V, t ^ (s - 1) * Real.exp (-((1 + ‖x‖ ^ 2) * t)) =
       ∫ t in Ioi (0 : ℝ), π ^ (d / 2) * (t ^ (s - d / 2 - 1) * Real.exp (-(1 * t))) := by
-    refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
+    refine setIntegral_congr_fun measurableSet_Ioi fun t ht ↦ ?_
     have ht : (0 : ℝ) < t := ht
     rw [integral_const_mul, integral_rexp_neg_mul_one_add_norm_sq ht, Real.div_rpow Real.pi_pos.le ht.le,
       div_eq_mul_inv, ← Real.rpow_neg ht.le, one_mul]

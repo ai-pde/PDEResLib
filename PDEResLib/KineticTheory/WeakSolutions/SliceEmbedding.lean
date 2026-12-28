@@ -28,10 +28,10 @@ variable {d : ℕ}
 `L²ᵥ` norm at most `M < ∞`, then `(x, v) ↦ g(x) f(x, v)` is square integrable. -/
 theorem memLp_two_mul_of_ae_eLpNorm_slice_le {g : Vel d → ℝ} (hg : MemLp g 2 volume)
     {f : Vel d × Vel d → ℝ} (hf : AEStronglyMeasurable f volume) {M : ℝ≥0∞} (hM : M ≠ ∞)
-    (hslice : ∀ᵐ x ∂volume, eLpNorm (fun v => f (x, v)) 2 volume ≤ M) :
-    MemLp (fun z : Vel d × Vel d => g z.1 * f z) 2 volume := by
+    (hslice : ∀ᵐ x ∂volume, eLpNorm (fun v ↦ f (x, v)) 2 volume ≤ M) :
+    MemLp (fun z : Vel d × Vel d ↦ g z.1 * f z) 2 volume := by
   have h2 : (2 : ℝ≥0∞).toReal = 2 := by norm_num
-  have hgm : AEStronglyMeasurable (fun z : Vel d × Vel d => g z.1) volume :=
+  have hgm : AEStronglyMeasurable (fun z : Vel d × Vel d ↦ g z.1) volume :=
     hg.aestronglyMeasurable.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst
   refine (memLp_iff_lintegral_rpow_eNorm_lt_top two_ne_zero
     ENNReal.ofNat_ne_top (hgm.fun_mul hf)).2 ?_
@@ -44,18 +44,18 @@ theorem memLp_two_mul_of_ae_eLpNorm_slice_le {g : Vel d → ℝ} (hg : MemLp g 2
     rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' zero_lt_two, ← h2,
       ← eLpNorm_eq_eLpNorm' two_ne_zero ENNReal.ofNat_ne_top hfx]
     exact ENNReal.rpow_le_rpow hx (by norm_num)
-  have hmeas : AEMeasurable (fun z : Vel d × Vel d => ‖g z.1 * f z‖ₑ ^ (2 : ℝ))
+  have hmeas : AEMeasurable (fun z : Vel d × Vel d ↦ ‖g z.1 * f z‖ₑ ^ (2 : ℝ))
       ((volume : Measure (Vel d)).prod volume) :=
     ((hgm.mul hf).enorm).pow_const _
   change ∫⁻ z, ‖g z.1 * f z‖ₑ ^ (2 : ℝ) ∂(volume : Measure (Vel d)).prod volume < ∞
   rw [lintegral_prod _ hmeas]
   calc ∫⁻ x, ∫⁻ v, ‖g (x, v).1 * f (x, v)‖ₑ ^ (2 : ℝ)
         = ∫⁻ x, ‖g x‖ₑ ^ (2 : ℝ) * ∫⁻ v, ‖f (x, v)‖ₑ ^ (2 : ℝ) := by
-          refine lintegral_congr fun x => ?_
+          refine lintegral_congr fun x ↦ ?_
           simp only [hsq]
           exact lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg zero_le_two enorm_ne_top)
     _ ≤ ∫⁻ x, ‖g x‖ₑ ^ (2 : ℝ) * M ^ (2 : ℝ) :=
-          lintegral_mono_ae (hslice'.mono fun x hx => by gcongr)
+          lintegral_mono_ae (hslice'.mono fun x hx ↦ by gcongr)
     _ = (∫⁻ x, ‖g x‖ₑ ^ (2 : ℝ)) * M ^ (2 : ℝ) :=
           lintegral_mul_const' _ _ (ENNReal.rpow_ne_top_of_nonneg zero_le_two hM)
     _ < ∞ := by
@@ -66,14 +66,14 @@ theorem memLp_two_mul_of_ae_eLpNorm_slice_le {g : Vel d → ℝ} (hg : MemLp g 2
 
 /-- `(1 + |x|²)^{-r}` is square integrable on `ℝᵈ` when `d < 4r`. -/
 theorem memLp_two_one_add_norm_sq_rpow_neg {r : ℝ} (hr : (d : ℝ) < 4 * r) :
-    MemLp (fun x : Vel d => (1 + ‖x‖ ^ 2) ^ (-r)) 2 volume := by
-  have hc : Continuous fun x : Vel d => (1 + ‖x‖ ^ 2) ^ (-r) :=
-    (continuous_const.add (continuous_norm.pow 2)).rpow_const fun x =>
+    MemLp (fun x : Vel d ↦ (1 + ‖x‖ ^ 2) ^ (-r)) 2 volume := by
+  have hc : Continuous fun x : Vel d ↦ (1 + ‖x‖ ^ 2) ^ (-r) :=
+    (continuous_const.add (continuous_norm.pow 2)).rpow_const fun x ↦
       Or.inl (show (1 : ℝ) + ‖x‖ ^ 2 ≠ 0 by positivity)
   refine (memLp_two_iff_integrable_sq hc.aestronglyMeasurable).2 ?_
   have hi := integrable_rpow_neg_one_add_norm_sq (E := Vel d) (μ := volume) (r := 4 * r)
     (by rwa [finrank_euclideanSpace_fin])
-  refine hi.congr (Filter.Eventually.of_forall fun x => ?_)
+  refine hi.congr (Filter.Eventually.of_forall fun x ↦ ?_)
   have hpos : (0 : ℝ) ≤ 1 + ‖x‖ ^ 2 := by positivity
   change (1 + ‖x‖ ^ 2) ^ (-(4 * r) / 2) = ((1 + ‖x‖ ^ 2) ^ (-r)) ^ 2
   rw [← Real.rpow_mul_natCast hpos]

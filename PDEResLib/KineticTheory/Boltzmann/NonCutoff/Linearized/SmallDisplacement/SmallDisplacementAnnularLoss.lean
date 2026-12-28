@@ -57,10 +57,10 @@ theorem exists_displacementWindow_incoming_frequency_ge (hd : 2 ≤ d) (p : ℝ)
     exact closedBall_mem_nhds _ one_pos
   refine ⟨D * volume B, ENNReal.mul_pos hD.ne' hB.ne',
     ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_closedBall_lt_top.ne,
-    fun {θ₀ R} hθ₀ hR v hv => ?_⟩
+    fun {θ₀ R} hθ₀ hR v hv ↦ ?_⟩
   let U := D * ENNReal.ofReal (R ^ (d - 1)) * ENNReal.ofReal (bracket v ^ p)
   have hU : D * volume B * ENNReal.ofReal (R ^ (d - 1)) * ENNReal.ofReal (bracket v ^ p) =
-      ∫⁻ vs, B.indicator (fun _ => U) vs := by
+      ∫⁻ vs, B.indicator (fun _ ↦ U) vs := by
     rw [lintegral_indicator measurableSet_closedBall, lintegral_const, Measure.restrict_apply_univ]
     unfold U
     ac_rfl

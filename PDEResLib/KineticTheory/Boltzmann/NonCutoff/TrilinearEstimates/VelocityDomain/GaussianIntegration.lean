@@ -32,21 +32,21 @@ theorem lintegral_mul_partner_sq_le_of_slice_le (K : CollisionKernel d)
   intro g hg
   let D (x : Z) := K.B (x.1.1 - x.1.2) x.2
   have hD : Measurable D := K.measurable_B_comp hk hb (by fun_prop) (by fun_prop)
-  have hg₂ : Measurable (fun x : Z => g x.1.2 ^ 2) :=
+  have hg₂ : Measurable (fun x : Z ↦ g x.1.2 ^ 2) :=
     (hg.comp measurable_fst.snd).pow_const _
-  have hF : Measurable (fun x : Z => ENNReal.ofReal (a x * g x.1.2 ^ 2)) :=
+  have hF : Measurable (fun x : Z ↦ ENNReal.ofReal (a x * g x.1.2 ^ 2)) :=
     (ha.mul hg₂).ennreal_ofReal
   rw [CollisionKernel.collisionMeasure, lintegral_withDensity_eq_lintegral_mul
     _ hD.ennreal_ofReal hF]
   simp only [Pi.mul_apply]
-  have hDF : Measurable (fun x : Z => ENNReal.ofReal (D x) * ENNReal.ofReal
+  have hDF : Measurable (fun x : Z ↦ ENNReal.ofReal (D x) * ENNReal.ofReal
       (a x * g x.1.2 ^ 2)) := hD.ennreal_ofReal.mul hF
   rw [lintegral_prod _ hDF.aemeasurable, lintegral_prod_symm' _ hDF.lintegral_prod_right']
   unfold weightedVelocityEnergy
-  have hm : Measurable (fun w : V => ENNReal.ofReal (bracket w ^ β * g w ^ 2)) :=
+  have hm : Measurable (fun w : V ↦ ENNReal.ofReal (bracket w ^ β * g w ^ 2)) :=
     (((continuous_bracket_rpow _).measurable).mul (hg.pow_const _)).ennreal_ofReal
   rw [← lintegral_const_mul _ hm]
-  refine lintegral_mono fun w => ?_
+  refine lintegral_mono fun w ↦ ?_
   let U (v : V) (σ : S) := ENNReal.ofReal (D ((v, w), σ) * a ((v, w), σ))
   have hU : Measurable (Function.uncurry U) := ((hD.mul ha).ennreal_ofReal).comp (by fun_prop)
   have he (v : V) (σ : S) :

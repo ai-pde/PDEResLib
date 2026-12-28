@@ -104,7 +104,7 @@ def homogeneousWspENorm (μ : Measure E) (Ω : Opens E) (p : ℝ≥0∞) (s : �
   if Int.fract s = 0 then homogeneousWkpENorm μ Ω p ⌊s⌋₊ f
   else if ∃ D, HasWeakFTaylorSeriesUpTo μ Ω ⌊s⌋₊ f D then
     fracDiffENorm μ Ω p (Int.fract s)
-      (fun x => FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω ⌊s⌋₊ f x))
+      (fun x ↦ FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω ⌊s⌋₊ f x))
   else ⊤
 
 end Homogeneous

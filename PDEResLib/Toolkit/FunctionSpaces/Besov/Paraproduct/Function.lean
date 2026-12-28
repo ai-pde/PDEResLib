@@ -94,7 +94,7 @@ theorem sum_convolution_schwartz {ι : Type*} (s : Finset ι) (K : ι → 𝓢(V
     ∑ i ∈ s, ((K i : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] h) x =
       (((∑ i ∈ s, K i : 𝓢(V, ℂ)) : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] h) x := by
   simp only [convolution_def]
-  rw [← integral_finsetSum s fun i _ => convolutionExistsAt_schwartz (K i) hh x]
+  rw [← integral_finsetSum s fun i _ ↦ convolutionExistsAt_schwartz (K i) hh x]
   congr 1
   ext t
   simp
@@ -139,24 +139,24 @@ theorem integral_lowKernel (N : ℕ) : ∫ t, χ.lowKernel N t = 1 := by
 /-- `t ↦ ‖h(· − t) − h‖_p` is measurable. -/
 theorem measurable_eLpNorm_translate_sub (hp : p ≠ ⊤) {h : V → ℂ}
     (hh : AEStronglyMeasurable h volume) :
-    Measurable fun t : V => eLpNorm (fun x => h (x - t) - h x) p volume := by
+    Measurable fun t : V ↦ eLpNorm (fun x ↦ h (x - t) - h x) p volume := by
   set g := hh.mk h
   have hg : StronglyMeasurable g := hh.stronglyMeasurable_mk
-  have heq : (fun t : V => eLpNorm (fun x => h (x - t) - h x) p volume) =
-      fun t => eLpNorm (fun x => g (x - t) - g x) p volume := by
+  have heq : (fun t : V ↦ eLpNorm (fun x ↦ h (x - t) - h x) p volume) =
+      fun t ↦ eLpNorm (fun x ↦ g (x - t) - g x) p volume := by
     funext t
     refine eLpNorm_congr_ae ?_
-    have h1 : (fun x => h (x - t)) =ᵐ[volume] fun x => g (x - t) :=
+    have h1 : (fun x ↦ h (x - t)) =ᵐ[volume] fun x ↦ g (x - t) :=
       (measurePreserving_sub_right volume t).quasiMeasurePreserving.ae_eq_comp hh.ae_eq_mk
     filter_upwards [h1, hh.ae_eq_mk] with x hx1 hx2
     rw [hx1, hx2]
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ p)).ne'
   rw [heq]
-  have hmeas (t : V) : AEStronglyMeasurable (fun x => g (x - t) - g x) volume :=
+  have hmeas (t : V) : AEStronglyMeasurable (fun x ↦ g (x - t) - g x) volume :=
     ((hg.comp_measurable (measurable_id.sub_const t)).sub hg).aestronglyMeasurable
-  simp_rw [fun t => eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (hmeas t)]
+  simp_rw [fun t ↦ eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (hmeas t)]
   refine Measurable.pow_const ?_ _
-  refine Measurable.lintegral_prod_right' (f := fun z : V × V => ‖g (z.2 - z.1) - g z.2‖ₑ ^
+  refine Measurable.lintegral_prod_right' (f := fun z : V × V ↦ ‖g (z.2 - z.1) - g z.2‖ₑ ^
     p.toReal) ?_
   exact (((hg.measurable.comp (measurable_snd.sub measurable_fst)).sub
     (hg.measurable.comp measurable_snd)).enorm).pow_const _
@@ -177,10 +177,10 @@ theorem lintegral_comp_smul_mul {φ : V → ℝ≥0∞} {R : ℝ} (hR : 0 < R) :
 theorem eLpNorm_lowFn_sub_le {h : V → ℂ} (hh : MemLp h p volume) (N : ℕ) :
     eLpNorm (χ.lowFn N h - h) p volume ≤
       ∫⁻ y, ‖(𝓕⁻ (χ.lowSchwartz 0) : 𝓢(V, ℂ)) y‖ₑ *
-        eLpNorm (fun x => h (x - ((2 : ℝ) ^ N)⁻¹ • y) - h x) p volume := by
+        eLpNorm (fun x ↦ h (x - ((2 : ℝ) ^ N)⁻¹ • y) - h x) p volume := by
   set L : 𝓢(V, ℂ) := 𝓕⁻ (χ.lowSchwartz N) with hL
-  set F : V × V → ℂ := fun z => L z.2 * (h (z.1 - z.2) - h z.1) with hF
-  have hrepr : χ.lowFn N h - h = fun x => ∫ t, F (x, t) := by
+  set F : V × V → ℂ := fun z ↦ L z.2 * (h (z.1 - z.2) - h z.1) with hF
+  have hrepr : χ.lowFn N h - h = fun x ↦ ∫ t, F (x, t) := by
     funext x
     have hint := convolutionExistsAt_schwartz L hh x
     simp only [ConvolutionExistsAt, ContinuousLinearMap.mul_apply'] at hint
@@ -188,9 +188,9 @@ theorem eLpNorm_lowFn_sub_le {h : V → ℂ} (hh : MemLp h p volume) (N : ℕ) :
     rw [integral_sub hint (L.integrable.mul_const _), integral_mul_const]
     rw [show (∫ t, L t) = 1 from χ.integral_lowKernel N, one_mul]
     rfl
-  have hf1 : AEStronglyMeasurable (fun z : V × V => h z.1) (volume.prod volume) :=
+  have hf1 : AEStronglyMeasurable (fun z : V × V ↦ h z.1) (volume.prod volume) :=
     hh.aestronglyMeasurable.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst
-  have hf2 : AEStronglyMeasurable (fun z : V × V => h (z.1 - z.2)) (volume.prod volume) :=
+  have hf2 : AEStronglyMeasurable (fun z : V × V ↦ h (z.1 - z.2)) (volume.prod volume) :=
     hf1.comp_measurePreserving (measurePreserving_sub_prod volume volume)
   have hFm : AEStronglyMeasurable F (volume.prod volume) :=
     (L.continuous.comp continuous_snd).aestronglyMeasurable.mul (hf2.sub hf1)
@@ -198,15 +198,15 @@ theorem eLpNorm_lowFn_sub_le {h : V → ℂ} (hh : MemLp h p volume) (N : ℕ) :
     (Fact.out : (1 : ℝ≥0∞) ≤ p)
   rw [hrepr]
   refine hmink.trans (le_of_eq ?_)
-  have hsec : ∀ t, eLpNorm (fun x => F (x, t)) p volume =
-      ‖L t‖ₑ * eLpNorm (fun x => h (x - t) - h x) p volume := by
+  have hsec : ∀ t, eLpNorm (fun x ↦ F (x, t)) p volume =
+      ‖L t‖ₑ * eLpNorm (fun x ↦ h (x - t) - h x) p volume := by
     intro t
-    rw [show (fun x => F (x, t)) = L t • fun x => h (x - t) - h x by
+    rw [show (fun x ↦ F (x, t)) = L t • fun x ↦ h (x - t) - h x by
       funext x; simp [hF]]
     exact eLpNorm_const_smul _ _ _ _
   simp_rw [hsec]
-  rw [← lintegral_comp_smul_mul (φ := fun y => ‖(𝓕⁻ (χ.lowSchwartz 0) : 𝓢(V, ℂ)) y‖ₑ *
-    eLpNorm (fun x => h (x - ((2 : ℝ) ^ N)⁻¹ • y) - h x) p volume)
+  rw [← lintegral_comp_smul_mul (φ := fun y ↦ ‖(𝓕⁻ (χ.lowSchwartz 0) : 𝓢(V, ℂ)) y‖ₑ *
+    eLpNorm (fun x ↦ h (x - ((2 : ℝ) ^ N)⁻¹ • y) - h x) p volume)
     (pow_pos (two_pos : (0 : ℝ) < 2) N)]
   congr 1
   funext t
@@ -299,39 +299,39 @@ theorem blockFn_sum_window (j : ℕ) {h : V → ℂ} (hh : MemLp h r volume) :
 
 /-- `S_N h → h` in `L^p` for `p < ∞`. -/
 theorem tendsto_lowFn (hp : p ≠ ⊤) {h : V → ℂ} (hh : MemLp h p volume) :
-    Tendsto (fun N => eLpNorm (χ.lowFn N h - h) p volume) atTop (𝓝 0) := by
+    Tendsto (fun N ↦ eLpNorm (χ.lowFn N h - h) p volume) atTop (𝓝 0) := by
   set K₀ : 𝓢(V, ℂ) := 𝓕⁻ (χ.lowSchwartz 0) with hK₀
-  set G : V → ℝ≥0∞ := fun t => eLpNorm (fun x => h (x - t) - h x) p volume with hG
+  set G : V → ℝ≥0∞ := fun t ↦ eLpNorm (fun x ↦ h (x - t) - h x) p volume with hG
   have hGm : Measurable G := measurable_eLpNorm_translate_sub hp hh.aestronglyMeasurable
   have hG0 : Tendsto G (𝓝 0) (𝓝 0) := PDEResLib.tendsto_eLpNorm_comp_sub_sub Fact.out hp hh
   have hGle : ∀ t, G t ≤ 2 * eLpNorm h p volume := by
     intro t
     have hmp := measurePreserving_sub_right (volume : Measure V) t
-    calc G t ≤ eLpNorm (fun x => h (x - t)) p volume + eLpNorm h p volume :=
+    calc G t ≤ eLpNorm (fun x ↦ h (x - t)) p volume + eLpNorm h p volume :=
           eLpNorm_sub_le Fact.out
       _ = 2 * eLpNorm h p volume := by
-          rw [show (fun x => h (x - t)) = h ∘ fun x => x - t from rfl,
+          rw [show (fun x ↦ h (x - t)) = h ∘ fun x ↦ x - t from rfl,
             eLpNorm_comp_measurePreserving hh.aestronglyMeasurable hmp, two_mul]
-  have hlim : Tendsto (fun N : ℕ => ∫⁻ y, ‖K₀ y‖ₑ * G (((2 : ℝ) ^ N)⁻¹ • y)) atTop (𝓝 0) := by
+  have hlim : Tendsto (fun N : ℕ ↦ ∫⁻ y, ‖K₀ y‖ₑ * G (((2 : ℝ) ^ N)⁻¹ • y)) atTop (𝓝 0) := by
     have hfin : ∫⁻ y, ‖K₀ y‖ₑ * (2 * eLpNorm h p volume) ≠ ⊤ := by
       rw [lintegral_mul_const' _ _ (ENNReal.mul_ne_top ENNReal.ofNat_ne_top hh.eLpNorm_ne_top)]
       exact ENNReal.mul_ne_top K₀.integrable.2.ne
         (ENNReal.mul_ne_top ENNReal.ofNat_ne_top hh.eLpNorm_ne_top)
-    have hc : ∀ y : V, Tendsto (fun N : ℕ => ((2 : ℝ) ^ N)⁻¹ • y) atTop (𝓝 0) := by
+    have hc : ∀ y : V, Tendsto (fun N : ℕ ↦ ((2 : ℝ) ^ N)⁻¹ • y) atTop (𝓝 0) := by
       intro y
-      have h1 : Tendsto (fun N : ℕ => ((2 : ℝ) ^ N)⁻¹) atTop (𝓝 0) :=
+      have h1 : Tendsto (fun N : ℕ ↦ ((2 : ℝ) ^ N)⁻¹) atTop (𝓝 0) :=
         tendsto_inv_atTop_zero.comp (tendsto_pow_atTop_atTop_of_one_lt one_lt_two)
       simpa using h1.smul_const y
     have := tendsto_lintegral_of_dominated_convergence
-      (F := fun (N : ℕ) y => ‖K₀ y‖ₑ * G (((2 : ℝ) ^ N)⁻¹ • y)) (f := fun _ => 0)
-      (fun y => ‖K₀ y‖ₑ * (2 * eLpNorm h p volume))
-      (fun N => K₀.continuous.measurable.enorm.mul (hGm.comp (measurable_const_smul _)))
-      (fun N => Eventually.of_forall fun y => mul_le_mul_right (hGle _) _) hfin
-      (Eventually.of_forall fun y => by
+      (F := fun (N : ℕ) y ↦ ‖K₀ y‖ₑ * G (((2 : ℝ) ^ N)⁻¹ • y)) (f := fun _ ↦ 0)
+      (fun y ↦ ‖K₀ y‖ₑ * (2 * eLpNorm h p volume))
+      (fun N ↦ K₀.continuous.measurable.enorm.mul (hGm.comp (measurable_const_smul _)))
+      (fun N ↦ Eventually.of_forall fun y ↦ mul_le_mul_right (hGle _) _) hfin
+      (Eventually.of_forall fun y ↦ by
         simpa using ENNReal.Tendsto.const_mul (hG0.comp (hc y)) (Or.inr enorm_ne_top))
     simpa using this
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => bot_le)
-    fun N => χ.eLpNorm_lowFn_sub_le hh N
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
+    fun N ↦ χ.eLpNorm_lowFn_sub_le hh N
 
 end Cutoff
 

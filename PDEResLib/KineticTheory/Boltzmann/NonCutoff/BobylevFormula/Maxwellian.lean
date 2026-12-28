@@ -54,18 +54,18 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
-/-- If `f` is integrable and `g` is integrable, then `(fun p : Vel d × Vel d => ((f p.2 * g p.1 :
+/-- If `f` is integrable and `g` is integrable, then `(fun p : Vel d × Vel d ↦ ((f p.2 * g p.1 :
 ℝ) : ℂ) * (𝐞 (-(⟪p.1, a⟫ + ⟪p.2, b⟫)) : ℂ))` is integrable with respect to `(volume : Measure (Vel
 d)).prod volume`. -/
 private theorem integrable_prod_mul_fourierChar {f g : Vel d → ℝ} (hf : Integrable f)
     (hg : Integrable g) (a b : Vel d) :
-    Integrable (fun p : Vel d × Vel d =>
+    Integrable (fun p : Vel d × Vel d ↦
       ((f p.2 * g p.1 : ℝ) : ℂ) * (𝐞 (-(⟪p.1, a⟫ + ⟪p.2, b⟫)) : ℂ))
       ((volume : Measure (Vel d)).prod volume) := by
   have h1 := ((hg.mul_prod hf).ofReal (𝕜 := ℂ))
-  refine (h1.mul_bdd (g := fun p : Vel d × Vel d => (𝐞 (-(⟪p.1, a⟫ + ⟪p.2, b⟫)) : ℂ))
+  refine (h1.mul_bdd (g := fun p : Vel d × Vel d ↦ (𝐞 (-(⟪p.1, a⟫ + ⟪p.2, b⟫)) : ℂ))
     (Continuous.aestronglyMeasurable (by fun_prop))
-    (ae_of_all _ fun p => (Circle.norm_coe _).le)).congr (ae_of_all _ fun p => ?_)
+    (ae_of_all _ fun p ↦ (Circle.norm_coe _).le)).congr (ae_of_all _ fun p ↦ ?_)
   simp only
   rw [mul_comm (g p.1)]
   rfl
@@ -75,10 +75,10 @@ private theorem integral_prod_mul_fourierChar {f g : Vel d → ℝ} (hf : Integr
     (hg : Integrable g) (a b : Vel d) :
     ∫ p : Vel d × Vel d, ((f p.2 * g p.1 : ℝ) : ℂ) * (𝐞 (-(⟪p.1, a⟫ + ⟪p.2, b⟫)) : ℂ)
       ∂((volume : Measure (Vel d)).prod volume) =
-      𝓕 (fun v => (g v : ℂ)) a * 𝓕 (fun v => (f v : ℂ)) b := by
+      𝓕 (fun v ↦ (g v : ℂ)) a * 𝓕 (fun v ↦ (f v : ℂ)) b := by
   rw [integral_prod _ (integrable_prod_mul_fourierChar hf hg a b),
     ← PDEResLib.integral_integral_fourierChar_mul_mul]
-  refine integral_congr_ae (ae_of_all _ fun x => integral_congr_ae (ae_of_all _ fun y => ?_))
+  refine integral_congr_ae (ae_of_all _ fun x ↦ integral_congr_ae (ae_of_all _ fun y ↦ ?_))
   push_cast
   ring
 
@@ -89,23 +89,23 @@ forward support and no measurability of `b` (weaker than both sources). -/
 theorem Cutoff.weakCollision_fourierChar_eq_of_kin_eq_one {K : CollisionKernel d}
     (hK : Cutoff.IsGradCutoff K) (hΦ : ∀ r, K.kin r = 1) {f g : Vel d → ℝ} (hf : Integrable f)
     (hg : Integrable g) (ξ : Vel d) :
-    Cutoff.weakCollision K f g (fun v => (𝐞 (-⟪v, ξ⟫) : ℂ)) =
+    Cutoff.weakCollision K f g (fun v ↦ (𝐞 (-⟪v, ξ⟫) : ℂ)) =
       ∫ σ : sphere (0 : Vel d) 1, K.ang (⟪ξ, σ⟫ / ‖ξ‖) •
-        (𝓕 (fun v => (f v : ℂ)) (postVelStar ξ 0 σ) * 𝓕 (fun v => (g v : ℂ)) (postVel ξ 0 σ) -
-          𝓕 (fun v => (f v : ℂ)) 0 * 𝓕 (fun v => (g v : ℂ)) ξ) ∂(sphereMeasure d) := by
-  have hfg : Integrable (fun p : Vel d × Vel d => f p.2 * g p.1 * K.kin ‖p.1 - p.2‖)
+        (𝓕 (fun v ↦ (f v : ℂ)) (postVelStar ξ 0 σ) * 𝓕 (fun v ↦ (g v : ℂ)) (postVel ξ 0 σ) -
+          𝓕 (fun v ↦ (f v : ℂ)) 0 * 𝓕 (fun v ↦ (g v : ℂ)) ξ) ∂(sphereMeasure d) := by
+  have hfg : Integrable (fun p : Vel d × Vel d ↦ f p.2 * g p.1 * K.kin ‖p.1 - p.2‖)
       ((volume : Measure (Vel d)).prod volume) := by
     simp only [hΦ, mul_one]
-    exact (hg.mul_prod hf).congr (ae_of_all _ fun p => mul_comm _ _)
+    exact (hg.mul_prod hf).congr (ae_of_all _ fun p ↦ mul_comm _ _)
   rw [Cutoff.weakCollision_fourierChar_eq_integral_sphere hK hfg]
-  refine integral_congr_ae (ae_of_all _ fun σ => ?_)
+  refine integral_congr_ae (ae_of_all _ fun σ ↦ ?_)
   simp only [hΦ, mul_one]
   congr 1
   have h : ∀ p : Vel d × Vel d, ((f p.2 * g p.1 : ℝ) : ℂ) *
       ((𝐞 (-(⟪p.1, postVel ξ 0 σ⟫ + ⟪p.2, postVelStar ξ 0 σ⟫)) : ℂ) - 𝐞 (-⟪p.1, ξ⟫)) =
       ((f p.2 * g p.1 : ℝ) : ℂ) *
         (𝐞 (-(⟪p.1, postVel ξ 0 σ⟫ + ⟪p.2, postVelStar ξ 0 σ⟫)) : ℂ) -
-      ((f p.2 * g p.1 : ℝ) : ℂ) * (𝐞 (-(⟪p.1, ξ⟫ + ⟪p.2, 0⟫)) : ℂ) := fun p => by
+      ((f p.2 * g p.1 : ℝ) : ℂ) * (𝐞 (-(⟪p.1, ξ⟫ + ⟪p.2, 0⟫)) : ℂ) := fun p ↦ by
     rw [inner_zero_right, add_zero, mul_sub]
   rw [integral_congr_ae (ae_of_all _ h), integral_sub (integrable_prod_mul_fourierChar hf hg _ _)
     (integrable_prod_mul_fourierChar hf hg _ _), integral_prod_mul_fourierChar hf hg,
@@ -118,16 +118,16 @@ theorem Cutoff.weakCollision_conj_eq_integral_fourier_of_kin_eq_one {K : Collisi
     (hK : Cutoff.IsGradCutoff K) (hb : Measurable K.ang) (hkin : ∀ r, K.kin r = 1)
     {g h : Vel d → ℝ} (hg : Integrable g) (hh : Integrable h)
     {f : Vel d → ℂ} (hf : Integrable f) (hFf : Integrable (𝓕 f)) (hfc : Continuous f) :
-    Cutoff.weakCollision K g h (fun v => conj (f v)) =
+    Cutoff.weakCollision K g h (fun v ↦ conj (f v)) =
       ∫ ξ : Vel d, conj (𝓕 f ξ) * ∫ σ : sphere (0 : Vel d) 1, K.ang (⟪ξ, σ⟫ / ‖ξ‖) •
-        (𝓕 (fun v => (g v : ℂ)) (postVelStar ξ 0 σ) *
-            𝓕 (fun v => (h v : ℂ)) (postVel ξ 0 σ) -
-          𝓕 (fun v => (g v : ℂ)) 0 * 𝓕 (fun v => (h v : ℂ)) ξ) ∂sphereMeasure d := by
-  have hprod : Integrable (fun p : Vel d × Vel d => g p.2 * h p.1 * K.kin ‖p.1 - p.2‖)
+        (𝓕 (fun v ↦ (g v : ℂ)) (postVelStar ξ 0 σ) *
+            𝓕 (fun v ↦ (h v : ℂ)) (postVel ξ 0 σ) -
+          𝓕 (fun v ↦ (g v : ℂ)) 0 * 𝓕 (fun v ↦ (h v : ℂ)) ξ) ∂sphereMeasure d := by
+  have hprod : Integrable (fun p : Vel d × Vel d ↦ g p.2 * h p.1 * K.kin ‖p.1 - p.2‖)
       ((volume : Measure (Vel d)).prod volume) := by
     simp only [hkin, mul_one]
-    exact (hh.mul_prod hg).congr (ae_of_all _ fun p => mul_comm _ _)
-  have hk : AEStronglyMeasurable (fun z : Vel d => K.kin ‖z‖) := by
+    exact (hh.mul_prod hg).congr (ae_of_all _ fun p ↦ mul_comm _ _)
+  have hk : AEStronglyMeasurable (fun z : Vel d ↦ K.kin ‖z‖) := by
     simp only [hkin]
     exact aestronglyMeasurable_const
   rw [Cutoff.weakCollision_conj_eq_integral_weakCollision_fourierChar K g h
@@ -139,13 +139,13 @@ of `Cutoff.weakCollision_fourierChar_eq_of_kin_eq_one` is `0` for every kernel a
 theorem integral_fourier_postVelStar_zero_mul_sub_eq_zero (K : CollisionKernel d)
     (f g : Vel d → ℝ) :
     ∫ σ : sphere (0 : Vel d) 1, K.ang (⟪(0 : Vel d), σ⟫ / ‖(0 : Vel d)‖) •
-      (𝓕 (fun v => (f v : ℂ)) (postVelStar 0 0 σ) * 𝓕 (fun v => (g v : ℂ)) (postVel 0 0 σ) -
-        𝓕 (fun v => (f v : ℂ)) 0 * 𝓕 (fun v => (g v : ℂ)) 0) ∂(sphereMeasure d) = 0 := by
+      (𝓕 (fun v ↦ (f v : ℂ)) (postVelStar 0 0 σ) * 𝓕 (fun v ↦ (g v : ℂ)) (postVel 0 0 σ) -
+        𝓕 (fun v ↦ (f v : ℂ)) 0 * 𝓕 (fun v ↦ (g v : ℂ)) 0) ∂(sphereMeasure d) = 0 := by
   simp [postVel, postVelStar]
 
 /-- `⟨Q(f, g), e_0⟩ = ⟨Q(f, g), 1⟩ = 0` (conservation of mass, the case `ξ = 0`). -/
 theorem Cutoff.weakCollision_fourierChar_zero (K : CollisionKernel d) (f g : Vel d → ℝ) :
-    Cutoff.weakCollision K f g (fun v => (𝐞 (-⟪v, (0 : Vel d)⟫) : ℂ)) = 0 := by
+    Cutoff.weakCollision K f g (fun v ↦ (𝐞 (-⟪v, (0 : Vel d)⟫) : ℂ)) = 0 := by
   simp [Cutoff.weakCollision]
 
 /-- **Bobylev's quadratic formula** (Bobylev 1975, (5)): for Maxwell molecules in `d = 3` under
@@ -154,12 +154,12 @@ states it formally; here `f ∈ L¹` and `b` integrable (Grad's cutoff) suffice.
 theorem Cutoff.weakCollision_self_fourierChar_eq_of_kin_eq_one {K : CollisionKernel 3}
     (hK : Cutoff.IsGradCutoff K) (hΦ : ∀ r, K.kin r = 1) {f : Vel 3 → ℝ} (hf : Integrable f)
     (ξ : Vel 3) :
-    Cutoff.weakCollision K f f (fun v => (𝐞 (-⟪v, ξ⟫) : ℂ)) =
+    Cutoff.weakCollision K f f (fun v ↦ (𝐞 (-⟪v, ξ⟫) : ℂ)) =
       ∫ σ : sphere (0 : Vel 3) 1, K.ang (⟪ξ, σ⟫ / ‖ξ‖) •
-        (𝓕 (fun v => (f v : ℂ)) (postVel ξ 0 σ) * 𝓕 (fun v => (f v : ℂ)) (postVelStar ξ 0 σ) -
-          𝓕 (fun v => (f v : ℂ)) 0 * 𝓕 (fun v => (f v : ℂ)) ξ) ∂(sphereMeasure 3) := by
+        (𝓕 (fun v ↦ (f v : ℂ)) (postVel ξ 0 σ) * 𝓕 (fun v ↦ (f v : ℂ)) (postVelStar ξ 0 σ) -
+          𝓕 (fun v ↦ (f v : ℂ)) 0 * 𝓕 (fun v ↦ (f v : ℂ)) ξ) ∂(sphereMeasure 3) := by
   rw [Cutoff.weakCollision_fourierChar_eq_of_kin_eq_one hK hΦ hf hf]
-  simp only [mul_comm (𝓕 (fun v => (f v : ℂ)) (postVelStar ξ 0 _))]
+  simp only [mul_comm (𝓕 (fun v ↦ (f v : ℂ)) (postVelStar ξ 0 _))]
 
 /-! ### Non-cutoff kernels -/
 
@@ -169,7 +169,7 @@ variable {K : CollisionKernel d} {f g : Vel d → ℝ}
 
 /-- If `∀ r, K.kin r = 1`, then `K.kin` is measurable. -/
 private theorem measurable_kin_of_eq_one (hΦ : ∀ r, K.kin r = 1) : Measurable K.kin := by
-  rw [show K.kin = fun _ => 1 from funext hΦ]
+  rw [show K.kin = fun _ ↦ 1 from funext hΦ]
   exact measurable_const
 
 /-- **Bobylev's formula for non-cutoff Maxwellian kernels** as the limit of angular truncations
@@ -180,15 +180,15 @@ as `ε → 0⁺`, the limit being the weak form in cancellation form. -/
 theorem tendsto_integral_angularTruncation_fourier_of_kin_eq_one
     (hK : HasFiniteMomentumTransfer K) (hΦ : ∀ r, K.kin r = 1) (hf : Integrable f)
     (hg : Integrable g)
-    (hfg : Integrable (fun p : Vel d × Vel d =>
+    (hfg : Integrable (fun p : Vel d × Vel d ↦
       f p.2 * g p.1 * ((1 + ‖p.1 - p.2‖⁻¹) * remainderWeight K (p.1 - p.2)))) (ξ : Vel d) :
-    Tendsto (fun ε => ∫ σ : sphere (0 : Vel d) 1, (K.angularTruncation ε).ang (⟪ξ, σ⟫ / ‖ξ‖) •
-        (𝓕 (fun v => (f v : ℂ)) (postVelStar ξ 0 σ) * 𝓕 (fun v => (g v : ℂ)) (postVel ξ 0 σ) -
-          𝓕 (fun v => (f v : ℂ)) 0 * 𝓕 (fun v => (g v : ℂ)) ξ) ∂(sphereMeasure d))
-      (𝓝[>] 0) (𝓝 (weakCollision K f g (fun v => (𝐞 (-⟪v, ξ⟫) : ℂ)))) := by
+    Tendsto (fun ε ↦ ∫ σ : sphere (0 : Vel d) 1, (K.angularTruncation ε).ang (⟪ξ, σ⟫ / ‖ξ‖) •
+        (𝓕 (fun v ↦ (f v : ℂ)) (postVelStar ξ 0 σ) * 𝓕 (fun v ↦ (g v : ℂ)) (postVel ξ 0 σ) -
+          𝓕 (fun v ↦ (f v : ℂ)) 0 * 𝓕 (fun v ↦ (g v : ℂ)) ξ) ∂(sphereMeasure d))
+      (𝓝[>] 0) (𝓝 (weakCollision K f g (fun v ↦ (𝐞 (-⟪v, ξ⟫) : ℂ)))) := by
   refine (tendsto_weakCollision_angularTruncation hK (measurable_kin_of_eq_one hΦ)
     hf.aemeasurable hg.aemeasurable (PDEResLib.differentiable_fourierChar_neg_inner ξ)
-    (fun v => (Circle.norm_coe _).le) (PDEResLib.norm_fderiv_fourierChar_neg_inner_le ξ)
+    (fun v ↦ (Circle.norm_coe _).le) (PDEResLib.norm_fderiv_fourierChar_neg_inner_le ξ)
     (PDEResLib.lipschitzWith_fderiv_fourierChar_neg_inner ξ) hfg).congr' ?_
   filter_upwards [self_mem_nhdsWithin] with ε hε
   exact Cutoff.weakCollision_fourierChar_eq_of_kin_eq_one
@@ -199,20 +199,20 @@ Bobylev's minimal restriction (Bobylev 1975, (13)). -/
 theorem tendsto_integral_angularTruncation_fourier_of_hasFiniteMoments
     (hK : HasFiniteMomentumTransfer K) (hΦ : ∀ r, K.kin r = 1) (hf : HasFiniteMoments f)
     (hg : HasFiniteMoments g) (ξ : Vel d) :
-    Tendsto (fun ε => ∫ σ : sphere (0 : Vel d) 1, (K.angularTruncation ε).ang (⟪ξ, σ⟫ / ‖ξ‖) •
-        (𝓕 (fun v => (f v : ℂ)) (postVelStar ξ 0 σ) * 𝓕 (fun v => (g v : ℂ)) (postVel ξ 0 σ) -
-          𝓕 (fun v => (f v : ℂ)) 0 * 𝓕 (fun v => (g v : ℂ)) ξ) ∂(sphereMeasure d))
-      (𝓝[>] 0) (𝓝 (weakCollision K f g (fun v => (𝐞 (-⟪v, ξ⟫) : ℂ)))) := by
+    Tendsto (fun ε ↦ ∫ σ : sphere (0 : Vel d) 1, (K.angularTruncation ε).ang (⟪ξ, σ⟫ / ‖ξ‖) •
+        (𝓕 (fun v ↦ (f v : ℂ)) (postVelStar ξ 0 σ) * 𝓕 (fun v ↦ (g v : ℂ)) (postVel ξ 0 σ) -
+          𝓕 (fun v ↦ (f v : ℂ)) 0 * 𝓕 (fun v ↦ (g v : ℂ)) ξ) ∂(sphereMeasure d))
+      (𝓝[>] 0) (𝓝 (weakCollision K f g (fun v ↦ (𝐞 (-⟪v, ξ⟫) : ℂ)))) := by
   refine (tendsto_weakCollision_angularTruncation_of_integrable_kin_mul hK
     (measurable_kin_of_eq_one hΦ) hf.integrable.aemeasurable hg.integrable.aemeasurable
-    (PDEResLib.differentiable_fourierChar_neg_inner ξ) (fun v => (Circle.norm_coe _).le)
+    (PDEResLib.differentiable_fourierChar_neg_inner ξ) (fun v ↦ (Circle.norm_coe _).le)
     (PDEResLib.norm_fderiv_fourierChar_neg_inner_le ξ)
     (PDEResLib.lipschitzWith_fderiv_fourierChar_neg_inner ξ) ?_).congr' ?_
   · have h4 := (hg.norm.mul_prod hf.norm).const_mul 4
     refine h4.mono' (by
       simp only [hΦ]
       exact ((hf.integrable.aemeasurable.comp_snd.mul hg.integrable.aemeasurable.comp_fst).mul
-        (Continuous.aemeasurable (by fun_prop))).aestronglyMeasurable) (ae_of_all _ fun p => ?_)
+        (Continuous.aemeasurable (by fun_prop))).aestronglyMeasurable) (ae_of_all _ fun p ↦ ?_)
     set a := ‖p.1‖
     set b := ‖p.2‖
     set r := ‖p.1 - p.2‖
@@ -258,31 +258,31 @@ the non-cutoff weak form `⟨Q(f, g), e_ξ⟩`. In general (`s ≥ 1/2`) the int
 integrable and the formula holds only as the truncation limit. -/
 theorem weakCollision_fourierChar_eq_of_kin_eq_one (hK : HasFiniteMomentumTransfer K)
     (hΦ : ∀ r, K.kin r = 1) (hf : Integrable f) (hg : Integrable g)
-    (hfg : Integrable (fun p : Vel d × Vel d =>
+    (hfg : Integrable (fun p : Vel d × Vel d ↦
       f p.2 * g p.1 * ((1 + ‖p.1 - p.2‖⁻¹) * remainderWeight K (p.1 - p.2)))) (ξ : Vel d)
-    (hint : Integrable (fun σ : sphere (0 : Vel d) 1 => K.ang (⟪ξ, σ⟫ / ‖ξ‖) •
-        (𝓕 (fun v => (f v : ℂ)) (postVelStar ξ 0 σ) * 𝓕 (fun v => (g v : ℂ)) (postVel ξ 0 σ) -
-          𝓕 (fun v => (f v : ℂ)) 0 * 𝓕 (fun v => (g v : ℂ)) ξ)) (sphereMeasure d)) :
-    weakCollision K f g (fun v => (𝐞 (-⟪v, ξ⟫) : ℂ)) =
+    (hint : Integrable (fun σ : sphere (0 : Vel d) 1 ↦ K.ang (⟪ξ, σ⟫ / ‖ξ‖) •
+        (𝓕 (fun v ↦ (f v : ℂ)) (postVelStar ξ 0 σ) * 𝓕 (fun v ↦ (g v : ℂ)) (postVel ξ 0 σ) -
+          𝓕 (fun v ↦ (f v : ℂ)) 0 * 𝓕 (fun v ↦ (g v : ℂ)) ξ)) (sphereMeasure d)) :
+    weakCollision K f g (fun v ↦ (𝐞 (-⟪v, ξ⟫) : ℂ)) =
       ∫ σ : sphere (0 : Vel d) 1, K.ang (⟪ξ, σ⟫ / ‖ξ‖) •
-        (𝓕 (fun v => (f v : ℂ)) (postVelStar ξ 0 σ) * 𝓕 (fun v => (g v : ℂ)) (postVel ξ 0 σ) -
-          𝓕 (fun v => (f v : ℂ)) 0 * 𝓕 (fun v => (g v : ℂ)) ξ) ∂(sphereMeasure d) := by
-  set F : sphere (0 : Vel d) 1 → ℂ := fun σ =>
-    𝓕 (fun v => (f v : ℂ)) (postVelStar ξ 0 σ) * 𝓕 (fun v => (g v : ℂ)) (postVel ξ 0 σ) -
-      𝓕 (fun v => (f v : ℂ)) 0 * 𝓕 (fun v => (g v : ℂ)) ξ with hF
-  have hcf : Continuous (𝓕 (fun v => (f v : ℂ))) :=
+        (𝓕 (fun v ↦ (f v : ℂ)) (postVelStar ξ 0 σ) * 𝓕 (fun v ↦ (g v : ℂ)) (postVel ξ 0 σ) -
+          𝓕 (fun v ↦ (f v : ℂ)) 0 * 𝓕 (fun v ↦ (g v : ℂ)) ξ) ∂(sphereMeasure d) := by
+  set F : sphere (0 : Vel d) 1 → ℂ := fun σ ↦
+    𝓕 (fun v ↦ (f v : ℂ)) (postVelStar ξ 0 σ) * 𝓕 (fun v ↦ (g v : ℂ)) (postVel ξ 0 σ) -
+      𝓕 (fun v ↦ (f v : ℂ)) 0 * 𝓕 (fun v ↦ (g v : ℂ)) ξ with hF
+  have hcf : Continuous (𝓕 (fun v ↦ (f v : ℂ))) :=
     VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
       (innerSL ℝ).continuous₂ hf.ofReal
-  have hcg : Continuous (𝓕 (fun v => (g v : ℂ))) :=
+  have hcg : Continuous (𝓕 (fun v ↦ (g v : ℂ))) :=
     VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
       (innerSL ℝ).continuous₂ hg.ofReal
   have hFc : Continuous F := by
     simp only [hF]
     fun_prop
   refine tendsto_nhds_unique (tendsto_integral_angularTruncation_fourier_of_kin_eq_one hK hΦ hf hg
-    hfg ξ) (tendsto_integral_filter_of_dominated_convergence (fun σ => ‖K.ang (⟪ξ, σ⟫ / ‖ξ‖) • F σ‖)
-      (Eventually.of_forall fun ε => ?_) (Eventually.of_forall fun ε => ae_of_all _ fun σ => ?_)
-      hint.norm (ae_of_all _ fun σ => ?_))
+    hfg ξ) (tendsto_integral_filter_of_dominated_convergence (fun σ ↦ ‖K.ang (⟪ξ, σ⟫ / ‖ξ‖) • F σ‖)
+      (Eventually.of_forall fun ε ↦ ?_) (Eventually.of_forall fun ε ↦ ae_of_all _ fun σ ↦ ?_)
+      hint.norm (ae_of_all _ fun σ ↦ ?_))
   · exact ((K.measurable_angularTruncation_ang hK.measurable_ang ε).comp
       ((continuous_const.inner continuous_subtype_val).measurable.div_const _)).aestronglyMeasurable
       |>.smul hFc.aestronglyMeasurable

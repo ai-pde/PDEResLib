@@ -93,7 +93,7 @@ section Approx
 close to `v` on `T`. -/
 private def IsTestApprox (μ : Measure E) (Ω : Opens E) (p : ℝ≥0∞) (k : ℕ) (f : E → F)
     (T : Set E) (v : E → F) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∃ φ : 𝓓((⊤ : Opens E), F), (∀ j ≤ k, eLpNorm (fun x =>
+  ∀ ε : ℝ, 0 < ε → ∃ φ : 𝓓((⊤ : Opens E), F), (∀ j ≤ k, eLpNorm (fun x ↦
     iteratedFDeriv ℝ j φ x - weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω) ≤
       ENNReal.ofReal ε) ∧ ∀ x ∈ T, ‖φ x - v x‖ ≤ ε
 
@@ -101,7 +101,7 @@ private theorem IsTestApprox.congr (h : IsTestApprox μ Ω p k f T v)
     (hfg : f =ᵐ[μ.restrict Ω] g) (hvw : ∀ x ∈ T, v x = w x) : IsTestApprox μ Ω p k g T w := by
   intro ε hε
   obtain ⟨φ, h1, h2⟩ := h ε hε
-  refine ⟨φ, fun j hj => le_of_eq_of_le (eLpNorm_congr_ae ?_) (h1 j hj), fun x hx => ?_⟩
+  refine ⟨φ, fun j hj ↦ le_of_eq_of_le (eLpNorm_congr_ae ?_) (h1 j hj), fun x hx ↦ ?_⟩
   · filter_upwards [weakIteratedFDeriv_congr_ae (j := j) hfg] with x hx
     rw [hx]
   · rw [← hvw x hx]
@@ -109,10 +109,10 @@ private theorem IsTestApprox.congr (h : IsTestApprox μ Ω p k f T v)
 
 private theorem isTestApprox_zero : IsTestApprox μ Ω p k (0 : E → F) T 0 := by
   intro ε hε
-  refine ⟨0, fun j hj => ?_, fun x _ => ?_⟩
-  · have h0 : (fun x => iteratedFDeriv ℝ j ⇑(0 : 𝓓((⊤ : Opens E), F)) x -
+  refine ⟨0, fun j hj ↦ ?_, fun x _ ↦ ?_⟩
+  · have h0 : (fun x ↦ iteratedFDeriv ℝ j ⇑(0 : 𝓓((⊤ : Opens E), F)) x -
         weakIteratedFDeriv μ Ω j (0 : E → F) x) =ᵐ[μ.restrict Ω]
-          fun _ => 0 := by
+          fun _ ↦ 0 := by
       filter_upwards [(HasWeakFTaylorSeriesUpTo.zero (μ := μ) (Ω := Ω) (k := k)
         (F := F)).weakIteratedFDeriv_ae_eq hj] with x hx
       rw [hx, FunLike.coe_zero]
@@ -131,17 +131,17 @@ private theorem IsTestApprox.add (hf : MemWkp μ Ω p k f) (hg : MemWkp μ Ω p 
   obtain ⟨φ₂, h21, h22⟩ := h₂ (ε / 2) (half_pos hε)
   have hε2 : ENNReal.ofReal (ε / 2) + ENNReal.ofReal (ε / 2) = ENNReal.ofReal ε := by
     rw [← ENNReal.ofReal_add (half_pos hε).le (half_pos hε).le, add_halves]
-  refine ⟨φ₁ + φ₂, fun j hj => ?_, fun x hx => ?_⟩
+  refine ⟨φ₁ + φ₂, fun j hj ↦ ?_, fun x hx ↦ ?_⟩
   · have hD : ∀ x, iteratedFDeriv ℝ j ⇑(φ₁ + φ₂) x =
-        iteratedFDeriv ℝ j φ₁ x + iteratedFDeriv ℝ j φ₂ x := fun x => by
+        iteratedFDeriv ℝ j φ₁ x + iteratedFDeriv ℝ j φ₂ x := fun x ↦ by
       rw [FunLike.coe_add]
       exact iteratedFDeriv_add_apply
         ((φ₁.contDiff.of_le (by exact_mod_cast le_top)).contDiffAt)
         ((φ₂.contDiff.of_le (by exact_mod_cast le_top)).contDiffAt)
-    calc eLpNorm (fun x => iteratedFDeriv ℝ j ⇑(φ₁ + φ₂) x -
+    calc eLpNorm (fun x ↦ iteratedFDeriv ℝ j ⇑(φ₁ + φ₂) x -
           weakIteratedFDeriv μ Ω j (f + g) x) p (μ.restrict Ω)
-        = eLpNorm ((fun x => iteratedFDeriv ℝ j φ₁ x - weakIteratedFDeriv μ Ω j f x) +
-            fun x => iteratedFDeriv ℝ j φ₂ x - weakIteratedFDeriv μ Ω j g x) p
+        = eLpNorm ((fun x ↦ iteratedFDeriv ℝ j φ₁ x - weakIteratedFDeriv μ Ω j f x) +
+            fun x ↦ iteratedFDeriv ℝ j φ₂ x - weakIteratedFDeriv μ Ω j g x) p
             (μ.restrict Ω) := by
           refine eLpNorm_congr_ae ?_
           filter_upwards [hf.weakIteratedFDeriv_add hg hj] with x hx
@@ -166,8 +166,8 @@ private theorem isTestApprox_sum {ι : Type*} (s : Finset ι) {g w : ι → E �
   induction s using Finset.induction_on with
   | empty => exact ⟨by simpa using memWkp_zero, by simpa using isTestApprox_zero⟩
   | insert a s ha ih =>
-    obtain ⟨h1, h2⟩ := ih (fun i hi => hg i (Finset.mem_insert_of_mem hi))
-      (fun i hi => h i (Finset.mem_insert_of_mem hi))
+    obtain ⟨h1, h2⟩ := ih (fun i hi ↦ hg i (Finset.mem_insert_of_mem hi))
+      (fun i hi ↦ h i (Finset.mem_insert_of_mem hi))
     have ha' := Finset.mem_insert_self a s
     rw [Finset.sum_insert ha, Finset.sum_insert ha]
     exact ⟨(hg a ha').add h1, (h a ha').add (hg a ha') h1 h2 hp⟩
@@ -175,17 +175,17 @@ private theorem isTestApprox_sum {ι : Type*} (s : Finset ι) {g w : ι → E �
 /-- Approximability passes to limits in `W^{k,p}(Ω)`. -/
 private theorem IsTestApprox.of_approx (hp : 1 ≤ p) (hf : MemWkp μ Ω p k f)
     (h : ∀ ε : ℝ, 0 < ε → ∃ g, MemWkp μ Ω p k g ∧ IsTestApprox μ Ω p k g T v ∧ ∀ j ≤ k,
-      eLpNorm (fun x => weakIteratedFDeriv μ Ω j g x - weakIteratedFDeriv μ Ω j f x) p
+      eLpNorm (fun x ↦ weakIteratedFDeriv μ Ω j g x - weakIteratedFDeriv μ Ω j f x) p
         (μ.restrict Ω) ≤ ENNReal.ofReal ε) :
     IsTestApprox μ Ω p k f T v := by
   intro ε hε
   obtain ⟨g, hg, hgA, hgf⟩ := h (ε / 2) (half_pos hε)
   obtain ⟨φ, hφ1, hφ2⟩ := hgA (ε / 2) (half_pos hε)
-  refine ⟨φ, fun j hj => ?_, fun x hx => (hφ2 x hx).trans (half_le_self hε.le)⟩
-  calc eLpNorm (fun x => iteratedFDeriv ℝ j φ x - weakIteratedFDeriv μ Ω j f x) p
+  refine ⟨φ, fun j hj ↦ ?_, fun x hx ↦ (hφ2 x hx).trans (half_le_self hε.le)⟩
+  calc eLpNorm (fun x ↦ iteratedFDeriv ℝ j φ x - weakIteratedFDeriv μ Ω j f x) p
         (μ.restrict Ω)
-      = eLpNorm ((fun x => iteratedFDeriv ℝ j φ x - weakIteratedFDeriv μ Ω j g x) +
-          fun x => weakIteratedFDeriv μ Ω j g x - weakIteratedFDeriv μ Ω j f x) p
+      = eLpNorm ((fun x ↦ iteratedFDeriv ℝ j φ x - weakIteratedFDeriv μ Ω j g x) +
+          fun x ↦ weakIteratedFDeriv μ Ω j g x - weakIteratedFDeriv μ Ω j f x) p
           (μ.restrict Ω) := by
         congr 1
         funext x
@@ -198,12 +198,12 @@ private theorem IsTestApprox.of_approx (hp : 1 ≤ p) (hf : MemWkp μ Ω p k f)
 omit [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- From approximability to a sequence of approximants. -/
 private theorem IsTestApprox.exists_seq (h : IsTestApprox μ Ω p k f T v) :
-    ∃ φ : ℕ → 𝓓((⊤ : Opens E), F), (∀ j ≤ k, Tendsto (fun n => eLpNorm (fun x =>
+    ∃ φ : ℕ → 𝓓((⊤ : Opens E), F), (∀ j ≤ k, Tendsto (fun n ↦ eLpNorm (fun x ↦
       iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω)) atTop
-        (𝓝 0)) ∧ TendstoUniformlyOn (fun n x => φ n x) v atTop T := by
-  choose φ hφ1 hφ2 using fun n : ℕ => h (1 / ((n : ℝ) + 1)) Nat.one_div_pos_of_nat
-  refine ⟨φ, fun j hj => tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ?_
-    (fun _ => bot_le) fun n => hφ1 n j hj, ?_⟩
+        (𝓝 0)) ∧ TendstoUniformlyOn (fun n x ↦ φ n x) v atTop T := by
+  choose φ hφ1 hφ2 using fun n : ℕ ↦ h (1 / ((n : ℝ) + 1)) Nat.one_div_pos_of_nat
+  refine ⟨φ, fun j hj ↦ tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ?_
+    (fun _ ↦ bot_le) fun n ↦ hφ1 n j hj, ?_⟩
   · simpa using ENNReal.tendsto_ofReal (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
   · rw [Metric.tendstoUniformlyOn_iff]
     intro ε hε
@@ -223,7 +223,7 @@ variable [μ.IsAddHaarMeasure]
 /-- The mollification `ρₙ ⋆ g (· + a)` of a translate. -/
 private def transMoll (μ : Measure E) (g : E → F) (a : E) (n : ℕ) : E → F :=
   (bumpOfRadius E (1 / ((n : ℝ) + 1))).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ]
-    fun x => g (x + a)
+    fun x ↦ g (x + a)
 
 omit [CompleteSpace F] in
 private theorem support_transMoll_subset {S : Set E} (hgS : ∀ x, g x ≠ 0 → x ∈ S) (a : E)
@@ -247,7 +247,7 @@ omit [CompleteSpace F] in
 private theorem hasCompactSupport_transMoll {S : Set E} (hS : IsCompact S)
     (hgS : ∀ x, g x ≠ 0 → x ∈ S) (a : E) (n : ℕ) : HasCompactSupport (transMoll μ g a n) :=
   HasCompactSupport.intro ((Homeomorph.addRight a).isCompact_preimage.2 hS).cthickening
-    fun _ hx => notMem_support.1 fun h => hx (thickening_subset_cthickening _ _
+    fun _ hx ↦ notMem_support.1 fun h ↦ hx (thickening_subset_cthickening _ _
       (support_transMoll_subset hgS a n h))
 
 omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
@@ -255,7 +255,7 @@ omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 private theorem MemWkp.memLp_of_support_subset (hg : MemWkp μ Ω p k g)
     (hgΩ : ∀ x, g x ≠ 0 → x ∈ (Ω : Set E)) : MemLp g p μ := by
   have h := (memLp_indicator_iff_restrict Ω.isOpen.measurableSet.nullMeasurableSet).2 hg.memLp
-  rwa [indicator_eq_self.2 fun x hx => hgΩ x hx] at h
+  rwa [indicator_eq_self.2 fun x hx ↦ hgΩ x hx] at h
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- The geometry of the translation step: if `cthickening δ S ⊆ U`, the segment condition holds
@@ -274,7 +274,7 @@ private theorem closure_inter_cthickening_subset {S U : Set E} {y : E}
     intro x hx
     refine mem_cthickening_of_dist_le x (x + t • y) ‖t • y‖ S hx ?_
     rw [dist_eq_norm, sub_add_cancel_left, norm_neg]
-  exact fun z hz => hseg z ⟨hz.1, hS'U hz.2⟩ t ht
+  exact fun z hz ↦ hseg z ⟨hz.1, hS'U hz.2⟩ t ht
 
 /-- **The translation step, `W^{k,p}` part.** Let `g ∈ W^{k,p}(Ω)` vanish outside `Ω ∩ S`, with
 `S` compact inside an open `U` such that `z + t • y ∈ Ω` for `z ∈ closure Ω ∩ U`, `0 < t < 1`.
@@ -284,58 +284,58 @@ private theorem eventually_eLpNorm_transMoll_sub_le (hp : 1 ≤ p) (hp' : p ≠ 
     (hg : MemWkp μ Ω p k g) {S U : Set E} (hS : IsCompact S) (hU : IsOpen U) (hSU : S ⊆ U)
     {y : E} (hseg : ∀ z ∈ closure (Ω : Set E) ∩ U, ∀ t ∈ Ioo (0 : ℝ) 1, z + t • y ∈ Ω)
     (hgS : ∀ x, g x ≠ 0 → x ∈ (Ω : Set E) ∩ S) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ t in 𝓝[>] (0 : ℝ), ∀ᶠ n in atTop, ∀ j ≤ k, eLpNorm (fun x =>
+    ∀ᶠ t in 𝓝[>] (0 : ℝ), ∀ᶠ n in atTop, ∀ j ≤ k, eLpNorm (fun x ↦
       iteratedFDeriv ℝ j (transMoll μ g (t • y) n) x - weakIteratedFDeriv μ Ω j g x) p
         (μ.restrict Ω) ≤ ENNReal.ofReal ε := by
   have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
   have hε2 : 0 < ENNReal.ofReal (ε / 2) := ENNReal.ofReal_pos.2 (half_pos hε)
-  have hgm : MemLp g p μ := hg.memLp_of_support_subset fun x hx => (hgS x hx).1
+  have hgm : MemLp g p μ := hg.memLp_of_support_subset fun x hx ↦ (hgS x hx).1
   obtain ⟨δ, hδ, hδU⟩ := hS.exists_cthickening_subset_open hU hSU
   -- the weak differentials extended by zero, and the continuity of their translations
   obtain ⟨G, hGdef⟩ : ∃ G : (j : ℕ) → E → E [×j]→L[ℝ] F,
-      G = fun j => (Ω : Set E).indicator (weakIteratedFDeriv μ Ω j g) := ⟨_, rfl⟩
-  have hG : ∀ j ≤ k, MemLp (G j) p μ := fun j hj => by
+      G = fun j ↦ (Ω : Set E).indicator (weakIteratedFDeriv μ Ω j g) := ⟨_, rfl⟩
+  have hG : ∀ j ≤ k, MemLp (G j) p μ := fun j hj ↦ by
     rw [hGdef]
     exact (memLp_indicator_iff_restrict (ε := E [×j]→L[ℝ] F) hΩm.nullMeasurableSet).2
       (hg.memLp_weakIteratedFDeriv hj)
-  have hty : Tendsto (fun t : ℝ => t • y) (𝓝[>] 0) (𝓝 0) := by
-    have h : Tendsto (fun t : ℝ => t • y) (𝓝 0) (𝓝 ((0 : ℝ) • y)) :=
+  have hty : Tendsto (fun t : ℝ ↦ t • y) (𝓝[>] 0) (𝓝 0) := by
+    have h : Tendsto (fun t : ℝ ↦ t • y) (𝓝 0) (𝓝 ((0 : ℝ) • y)) :=
       (continuous_id.smul continuous_const).tendsto 0
     simpa using h.mono_left nhdsWithin_le_nhds
-  have htr : ∀ j ≤ k, Tendsto (fun t : ℝ => eLpNorm (fun x => G j (x + t • y) - G j x) p μ)
+  have htr : ∀ j ≤ k, Tendsto (fun t : ℝ ↦ eLpNorm (fun x ↦ G j (x + t • y) - G j x) p μ)
       (𝓝[>] 0) (𝓝 0) := by
     intro j hj
-    have hlim : Tendsto (fun t : ℝ => -(t • y)) (𝓝[>] 0) (𝓝 0) := by
+    have hlim : Tendsto (fun t : ℝ ↦ -(t • y)) (𝓝[>] 0) (𝓝 0) := by
       simpa using hty.neg
-    refine ((tendsto_eLpNorm_comp_sub_sub hp hp' (hG j hj)).comp hlim).congr fun t => ?_
+    refine ((tendsto_eLpNorm_comp_sub_sub hp hp' (hG j hj)).comp hlim).congr fun t ↦ ?_
     simp only [comp_apply, sub_neg_eq_add]
   filter_upwards [Ioo_mem_nhdsGT one_pos,
     (tendsto_norm_zero.comp hty).eventually (gt_mem_nhds (half_pos hδ)),
-    (eventually_all_finset (Finset.range (k + 1))).2 fun j hj =>
+    (eventually_all_finset (Finset.range (k + 1))).2 fun j hj ↦
       ENNReal.tendsto_nhds_zero.1 (htr j (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj))) _ hε2]
     with t ht htδ htG
   -- the translate `h = g (· + a)` lives on `Ωt ⊇ closure Ω ∩ cthickening (δ / 2) S'`
   set a : E := t • y
   have hta : ‖a‖ < δ / 2 := htδ
-  set h : E → F := fun x => g (x + a)
+  set h : E → F := fun x ↦ g (x + a)
   set Ωt : Opens E := Opens.comap ⟨(· + a), continuous_add_const a⟩ Ω
   have hh : MemWkp μ Ωt p k h := MemWkp.comp_add_right a hg
   set S' : Set E := (· + a) ⁻¹' S
   have hS' : IsCompact S' := (Homeomorph.addRight a).isCompact_preimage.2 hS
-  have hhS' : ∀ x, h x ≠ 0 → x ∈ S' := fun x hx => (hgS _ hx).2
+  have hhS' : ∀ x, h x ≠ 0 → x ∈ S' := fun x hx ↦ (hgS _ hx).2
   set K : Set E := closure (Ω : Set E) ∩ cthickening (δ / 2) S'
   have hK : IsCompact K := hS'.cthickening.inter_left isClosed_closure
   have hKΩt : K ⊆ Ωt := closure_inter_cthickening_subset hseg hδ hδU ht hta
   set Ω' : Opens E := Ω ⊓ ⟨thickening (δ / 2) S', isOpen_thickening⟩
-  have hΩ'Ω : (Ω' : Set E) ⊆ Ω := fun x hx => hx.1
-  have hΩ'K : (Ω' : Set E) ⊆ K := fun x hx =>
+  have hΩ'Ω : (Ω' : Set E) ⊆ Ω := fun x hx ↦ hx.1
+  have hΩ'K : (Ω' : Set E) ⊆ K := fun x hx ↦
     ⟨subset_closure hx.1, thickening_subset_cthickening _ _ hx.2⟩
-  have hΩ'Ωt : Ω' ≤ Ωt := fun x hx => hKΩt (hΩ'K hx)
-  have hmoll : Tendsto (fun n : ℕ => (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut) atTop (𝓝 0) :=
+  have hΩ'Ωt : Ω' ≤ Ωt := fun x hx ↦ hKΩt (hΩ'K hx)
+  have hmoll : Tendsto (fun n : ℕ ↦ (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut) atTop (𝓝 0) :=
     (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
       ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ => Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
-  filter_upwards [(eventually_all_finset (Finset.range (k + 1))).2 fun j hj =>
+        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+  filter_upwards [(eventually_all_finset (Finset.range (k + 1))).2 fun j hj ↦
       ENNReal.tendsto_nhds_zero.1
         (hh.tendsto_eLpNorm_iteratedFDeriv_normed_convolution_sub_of_subset hp hp' hK hΩ'K hKΩt
           hmoll (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj))) _ hε2,
@@ -347,23 +347,23 @@ private theorem eventually_eLpNorm_transMoll_sub_le (hp : 1 ≤ p) (hp' : p ≠ 
   -- the derivatives of `φ` vanish off `thickening (δ / 2) S'`
   have hφ0 : ∀ x, x ∉ thickening (δ / 2) S' → iteratedFDeriv ℝ j φ x = 0 := by
     intro x hx
-    refine notMem_support.1 fun hx' => hx ?_
+    refine notMem_support.1 fun hx' ↦ hx ?_
     have h2 : tsupport φ ⊆
         cthickening (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut S' :=
-      (closure_mono (support_transMoll_subset (fun x hx => (hgS x hx).2) a n)).trans
+      (closure_mono (support_transMoll_subset (fun x hx ↦ (hgS x hx).2) a n)).trans
         (closure_thickening_subset_cthickening _ _)
     exact cthickening_subset_thickening' (half_pos hδ) hrn S'
       (h2 (support_iteratedFDeriv_subset j hx'))
   -- the weak differentials of the translate
   have hW1 : weakIteratedFDeriv μ Ωt j h =ᵐ[μ.restrict Ωt]
-      fun x => weakIteratedFDeriv μ Ω j g (x + a) := hg.weakIteratedFDeriv_comp_add_right_ae_eq a hj
+      fun x ↦ weakIteratedFDeriv μ Ω j g (x + a) := hg.weakIteratedFDeriv_comp_add_right_ae_eq a hj
   have hW0 : ∀ᵐ x ∂μ.restrict Ωt, x ∉ S' → weakIteratedFDeriv μ Ωt j h x = 0 :=
     hh.ae_weakIteratedFDeriv_eq_zero hS'.isClosed
-      (ae_of_all _ fun x hx => not_not.1 fun h' => hx (hhS' x h')) hj
+      (ae_of_all _ fun x hx ↦ not_not.1 fun h' ↦ hx (hhS' x h')) hj
   have hW2 : weakIteratedFDeriv μ Ω' j h =ᵐ[μ.restrict Ω'] weakIteratedFDeriv μ Ωt j h :=
     hh.weakIteratedFDeriv_mono_set_ae_eq hΩ'Ωt hj
-  set Fj : E → E [×j]→L[ℝ] F := fun x => iteratedFDeriv ℝ j φ x - G j (x + a)
-  have hFΩ' : Fj =ᵐ[μ.restrict Ω'] fun x =>
+  set Fj : E → E [×j]→L[ℝ] F := fun x ↦ iteratedFDeriv ℝ j φ x - G j (x + a)
+  have hFΩ' : Fj =ᵐ[μ.restrict Ω'] fun x ↦
       iteratedFDeriv ℝ j φ x - weakIteratedFDeriv μ Ω' j h x := by
     filter_upwards [hW2, ae_restrict_of_ae_restrict_of_subset hΩ'Ωt hW1,
       ae_restrict_mem Ω'.isOpen.measurableSet] with x h2 h1 hx
@@ -377,25 +377,25 @@ private theorem eventually_eLpNorm_transMoll_sub_le (hp : 1 ≤ p) (hp' : p ≠ 
     by_cases hx : x ∈ (Ω' : Set E)
     · rw [indicator_of_mem hx]
     · rw [indicator_of_notMem hx]
-      have hxth : x ∉ thickening (δ / 2) S' := fun h' => hx ⟨hxΩ, h'⟩
+      have hxth : x ∉ thickening (δ / 2) S' := fun h' ↦ hx ⟨hxΩ, h'⟩
       simp only [Fj, hφ0 x hxth, zero_sub, neg_eq_zero]
       by_cases hxa : x + a ∈ (Ω : Set E)
       · have hxt : x ∈ (Ωt : Set E) := hxa
         simp only [hGdef, indicator_of_mem hxa]
-        rw [← h1 hxt, h0 hxt fun h' => hxth (self_subset_thickening (half_pos hδ) _ h')]
+        rw [← h1 hxt, h0 hxt fun h' ↦ hxth (self_subset_thickening (half_pos hδ) _ h')]
       · simp only [hGdef]
         exact indicator_of_notMem hxa _
-  calc eLpNorm (fun x => iteratedFDeriv ℝ j φ x - weakIteratedFDeriv μ Ω j g x) p
+  calc eLpNorm (fun x ↦ iteratedFDeriv ℝ j φ x - weakIteratedFDeriv μ Ω j g x) p
         (μ.restrict Ω)
-      = eLpNorm (Fj + fun x => G j (x + a) - G j x) p (μ.restrict Ω) := by
-        refine eLpNorm_congr_ae (ae_restrict_of_forall_mem hΩm fun x hx => ?_)
+      = eLpNorm (Fj + fun x ↦ G j (x + a) - G j x) p (μ.restrict Ω) := by
+        refine eLpNorm_congr_ae (ae_restrict_of_forall_mem hΩm fun x hx ↦ ?_)
         have hGx : G j x = weakIteratedFDeriv μ Ω j g x := by
           rw [hGdef]
           exact indicator_of_mem hx _
         simp only [Fj, Pi.add_apply, sub_add_sub_cancel, hGx]
     _ ≤ eLpNorm Fj p (μ.restrict Ω) +
-          eLpNorm (fun x => G j (x + a) - G j x) p (μ.restrict Ω) :=
-        eLpNorm_add_le (f := Fj) (g := fun x => G j (x + a) - G j x) (μ := μ.restrict Ω) hp
+          eLpNorm (fun x ↦ G j (x + a) - G j x) p (μ.restrict Ω) :=
+        eLpNorm_add_le (f := Fj) (g := fun x ↦ G j (x + a) - G j x) (μ := μ.restrict Ω) hp
     _ ≤ ENNReal.ofReal (ε / 2) + ENNReal.ofReal (ε / 2) := by
         refine add_le_add ?_ ((eLpNorm_mono_measure _ Measure.restrict_le_self).trans
           (htG j hj'))
@@ -419,12 +419,12 @@ private theorem eventually_norm_transMoll_sub_le (hg : MemWkp μ Ω p k g)
       ‖transMoll μ g (t • y) n x - v x‖ ≤ ε := by
   classical
   have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
-  have hgm : MemLp g p μ := hg.memLp_of_support_subset fun x hx => (hgS x hx).1
+  have hgm : MemLp g p μ := hg.memLp_of_support_subset fun x hx ↦ (hgS x hx).1
   obtain ⟨δ, hδ, hδU⟩ := hS.exists_cthickening_subset_open hU hSU
   obtain ⟨η, hη, hvη⟩ :=
     Metric.uniformContinuousOn_iff_le.1 (hcl.uniformContinuousOn_of_continuous hv) ε hε
-  have hty : Tendsto (fun t : ℝ => t • y) (𝓝[>] 0) (𝓝 0) := by
-    have h : Tendsto (fun t : ℝ => t • y) (𝓝 0) (𝓝 ((0 : ℝ) • y)) :=
+  have hty : Tendsto (fun t : ℝ ↦ t • y) (𝓝[>] 0) (𝓝 0) := by
+    have h : Tendsto (fun t : ℝ ↦ t • y) (𝓝 0) (𝓝 ((0 : ℝ) • y)) :=
       (continuous_id.smul continuous_const).tendsto 0
     simpa using h.mono_left nhdsWithin_le_nhds
   filter_upwards [Ioo_mem_nhdsGT one_pos, (tendsto_norm_zero.comp hty).eventually
@@ -440,8 +440,8 @@ private theorem eventually_norm_transMoll_sub_le (hg : MemWkp μ Ω p k g)
   obtain ⟨η', hη', hη'K⟩ := hK.exists_cthickening_subset_open
     (Ω.isOpen.preimage (continuous_add_const a)) hKΩt
   -- the translate agrees a.e. with the translate of `v` cut off outside `Ω - a`
-  set h₃ : E → F := fun z => if z + a ∈ (Ω : Set E) then v (z + a) else 0
-  have hh₃ : (fun z => g (z + a)) =ᵐ[μ] h₃ := by
+  set h₃ : E → F := fun z ↦ if z + a ∈ (Ω : Set E) then v (z + a) else 0
+  have hh₃ : (fun z ↦ g (z + a)) =ᵐ[μ] h₃ := by
     filter_upwards [(measurePreserving_add_right μ a).quasiMeasurePreserving.ae
       ((ae_restrict_iff' hΩm).1 hgv)] with z hz
     by_cases hza : z + a ∈ (Ω : Set E)
@@ -451,10 +451,10 @@ private theorem eventually_norm_transMoll_sub_le (hg : MemWkp μ Ω p k g)
       exact hza (hgS _ hne).1
   have hh₃m : AEStronglyMeasurable h₃ μ :=
     (hgm.aestronglyMeasurable.comp_measurePreserving (measurePreserving_add_right μ a)).congr hh₃
-  have hmoll : Tendsto (fun n : ℕ => (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut) atTop (𝓝 0) :=
+  have hmoll : Tendsto (fun n : ℕ ↦ (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut) atTop (𝓝 0) :=
     (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
       ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-        .of_forall fun _ => Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+        .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
   filter_upwards [hmoll.eventually
     (gt_mem_nhds (lt_min (half_pos hδ) (lt_min hη' (half_pos hη))))] with n hrn
   set b := bumpOfRadius E (1 / ((n : ℝ) + 1))
@@ -470,7 +470,7 @@ private theorem eventually_norm_transMoll_sub_le (hg : MemWkp μ Ω p k g)
       rw [convolution_congr _ (ae_eq_refl _) hh₃]
     rw [hconv, ← dist_eq_norm]
     refine dist_convolution_le hε.le b.support_normed_eq.subset b.nonneg_normed b.integral_normed
-      hh₃m fun z hz => ?_
+      hh₃m fun z hz ↦ ?_
     rw [mem_ball] at hz
     have hza : z + a ∈ (Ω : Set E) :=
       hη'K (mem_cthickening_of_dist_le z x η' K ⟨hx, hxK⟩ (hz.trans hr.2.1).le)
@@ -481,10 +481,10 @@ private theorem eventually_norm_transMoll_sub_le (hg : MemWkp μ Ω p k g)
           exact norm_add_le _ _
       _ ≤ η / 2 + η / 2 := add_le_add (hz.trans hr.2.2).le (hta.le.trans (min_le_right _ _))
       _ = η := add_halves η
-  · have h1 : transMoll μ g a n x = 0 := notMem_support.1 fun h' => hxK
+  · have h1 : transMoll μ g a n x = 0 := notMem_support.1 fun h' ↦ hxK
       (thickening_subset_cthickening _ _ (thickening_mono hr.1.le _
-        (support_transMoll_subset (fun x hx => (hgS x hx).2) a n h')))
-    have h2 : v x = 0 := hvS x hx fun hxS => hxK (mem_cthickening_of_dist_le x (x - a) (δ / 2) S'
+        (support_transMoll_subset (fun x hx ↦ (hgS x hx).2) a n h')))
+    have h2 : v x = 0 := hvS x hx fun hxS ↦ hxK (mem_cthickening_of_dist_le x (x - a) (δ / 2) S'
       (by simpa [S'] using hxS) (by
         rw [dist_eq_norm, sub_sub_cancel]
         exact (hta.le.trans (min_le_left _ _))))
@@ -506,15 +506,15 @@ private theorem isTestApprox_of_translate (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hg :
   have h2 : ∀ᶠ t in 𝓝[>] (0 : ℝ), ∀ᶠ n in atTop, ∀ x ∈ T,
       ‖transMoll μ g (t • y) n x - v x‖ ≤ ε := by
     rcases hT with rfl | ⟨rfl, hcl, hv, hgv, hvS⟩
-    · exact Eventually.of_forall fun _ => Eventually.of_forall fun _ x hx =>
+    · exact Eventually.of_forall fun _ ↦ Eventually.of_forall fun _ x hx ↦
         absurd hx (notMem_empty x)
     · exact eventually_norm_transMoll_sub_le hg hS hU hSU hseg hgS hcl hv hgv hvS hε
   obtain ⟨t, ht⟩ :=
     ((eventually_eLpNorm_transMoll_sub_le hp hp' hg hS hU hSU hseg hgS hε).and h2).exists
   obtain ⟨n, hn⟩ := (ht.1.and ht.2).exists
-  have hgm : MemLp g p μ := hg.memLp_of_support_subset fun x hx => (hgS x hx).1
+  have hgm : MemLp g p μ := hg.memLp_of_support_subset fun x hx ↦ (hgS x hx).1
   exact ⟨⟨transMoll μ g (t • y) n, contDiff_transMoll hgm hp _ n,
-    hasCompactSupport_transMoll hS (fun x hx => (hgS x hx).2) _ n, subset_univ _⟩, hn.1, hn.2⟩
+    hasCompactSupport_transMoll hS (fun x hx ↦ (hgS x hx).2) _ n, subset_univ _⟩, hn.1, hn.2⟩
 
 end Translation
 
@@ -536,8 +536,8 @@ theorem exists_segment_partition (hΩ : HasSegmentCondition (Ω : Set E)) (R : �
   classical
   choose! V hV Y hY hVY using hΩ
   -- the cover of `closure Ω` by `Ω` (direction `0`) and the segment neighbourhoods
-  set W : Option E → Set E := fun o => o.elim (Ω : Set E) fun x => interior (V x)
-  set Z : Option E → E := fun o => o.elim 0 Y
+  set W : Option E → Set E := fun o ↦ o.elim (Ω : Set E) fun x ↦ interior (V x)
+  set Z : Option E → E := fun o ↦ o.elim 0 Y
   set I : Set (Option E) := insert none (some '' frontier (Ω : Set E))
   have hWo : ∀ o ∈ I, IsOpen (W o) := by
     rintro o (rfl | ⟨x, -, rfl⟩)
@@ -564,13 +564,13 @@ theorem exists_segment_partition (hΩ : HasSegmentCondition (Ω : Set E)) (R : �
         (mem_interior_iff_mem_nhds.2 (hV x hxf))
   obtain ⟨b, hbI, hbfin, hbcov⟩ := hfr.elim_finite_subcover_image hWo hcov
   set s := hbfin.toFinset
-  have hsI : ∀ i : s, (i : Option E) ∈ I := fun i => hbI (hbfin.mem_toFinset.1 i.2)
+  have hsI : ∀ i : s, (i : Option E) ∈ I := fun i ↦ hbI (hbfin.mem_toFinset.1 i.2)
   obtain ⟨ψ, hψs, hψc, -, hψ1, hψnone, hψsome⟩ := exists_smooth_partition_of_frontier_subset hb
-    (fun i : s => W i) (fun i => hWo _ (hsI i)) fun x hx => by
+    (fun i : s ↦ W i) (fun i ↦ hWo _ (hsI i)) fun x hx ↦ by
       obtain ⟨o, ho, hxo⟩ := mem_iUnion₂.1 (hbcov hx)
       exact mem_iUnion.2 ⟨⟨o, hbfin.mem_toFinset.2 ho⟩, hxo⟩
-  refine ⟨Option s, inferInstance, ψ, fun o => o.elim (Ω : Set E) fun i => W i,
-    fun o => o.elim 0 fun i => Z i, hψs, hψc, fun x hx => hψ1 x ?_, ?_, ?_, ?_⟩
+  refine ⟨Option s, inferInstance, ψ, fun o ↦ o.elim (Ω : Set E) fun i ↦ W i,
+    fun o ↦ o.elim 0 fun i ↦ Z i, hψs, hψc, fun x hx ↦ hψ1 x ?_, ?_, ?_, ?_⟩
   · have hxB : x ∈ B :=
       mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hx.2).trans_lt (lt_add_one R))
     have := isOpen_ball.inter_closure ⟨hxB, hx.1⟩
@@ -598,50 +598,50 @@ private theorem isTestApprox_of_ae_eq_zero (hp : 1 ≤ p) (hp' : p ≠ ⊤)
     IsTestApprox μ Ω p k f T v := by
   classical
   obtain ⟨ι, _, ψ, U, y, hψs, hψc, hψ1, hUo, hψU, hseg⟩ := exists_segment_partition hΩ R
-  set S : ι → Set E := fun i => tsupport (ψ i) ∩ closedBall 0 R
-  have hS : ∀ i, IsCompact (S i) := fun i => (hψc i).isCompact.inter_right isClosed_closedBall
-  set g : ι → E → F := fun i => ((Ω : Set E) ∩ S i).indicator fun x => ψ i x • f x
-  set w : ι → E → F := fun i x => ψ i x • v x
-  have hgψ : ∀ i, g i =ᵐ[μ.restrict Ω] fun x => ψ i x • f x := fun i => by
+  set S : ι → Set E := fun i ↦ tsupport (ψ i) ∩ closedBall 0 R
+  have hS : ∀ i, IsCompact (S i) := fun i ↦ (hψc i).isCompact.inter_right isClosed_closedBall
+  set g : ι → E → F := fun i ↦ ((Ω : Set E) ∩ S i).indicator fun x ↦ ψ i x • f x
+  set w : ι → E → F := fun i x ↦ ψ i x • v x
+  have hgψ : ∀ i, g i =ᵐ[μ.restrict Ω] fun x ↦ ψ i x • f x := fun i ↦ by
     filter_upwards [hfR, ae_restrict_mem Ω.isOpen.measurableSet] with x hx hxΩ
     simp only [g]
     by_cases hxS : x ∈ S i
     · exact indicator_of_mem (show x ∈ (Ω : Set E) ∩ S i from ⟨hxΩ, hxS⟩) _
-    · rw [indicator_of_notMem (fun h : x ∈ (Ω : Set E) ∩ S i => hxS h.2)]
+    · rw [indicator_of_notMem (fun h : x ∈ (Ω : Set E) ∩ S i ↦ hxS h.2)]
       by_cases hxt : x ∈ tsupport (ψ i)
-      · rw [hx fun h => hxS ⟨hxt, h⟩, smul_zero]
+      · rw [hx fun h ↦ hxS ⟨hxt, h⟩, smul_zero]
       · rw [image_eq_zero_of_notMem_tsupport hxt, zero_smul]
-  have hg : ∀ i, MemWkp μ Ω p k (g i) := fun i =>
+  have hg : ∀ i, MemWkp μ Ω p k (g i) := fun i ↦
     (hf.contDiff_smul_of_hasCompactSupport ((hψs i).of_le (by exact_mod_cast le_top))
       (hψc i)).congr_ae (hgψ i).symm
-  have hgS : ∀ i x, g i x ≠ 0 → x ∈ (Ω : Set E) ∩ S i := fun i x hx => by
+  have hgS : ∀ i x, g i x ≠ 0 → x ∈ (Ω : Set E) ∩ S i := fun i x hx ↦ by
     by_contra h
     exact hx (indicator_of_notMem h _)
-  have hpiece : ∀ i, IsTestApprox μ Ω p k (g i) T (w i) := fun i => by
+  have hpiece : ∀ i, IsTestApprox μ Ω p k (g i) T (w i) := fun i ↦ by
     refine isTestApprox_of_translate hp hp' (hg i) (hS i) (hUo i)
       (inter_subset_left.trans (hψU i)) (hseg i) (hgS i) ?_
     rcases hT with rfl | ⟨rfl, hcl, hv, hfv⟩
     · exact Or.inl rfl
     · refine Or.inr ⟨rfl, (isCompact_closedBall (0 : E) R).of_isClosed_subset isClosed_closure hcl,
-        (hψs i).continuous.continuousOn.smul hv, ?_, fun x hx hxS => ?_⟩
+        (hψs i).continuous.continuousOn.smul hv, ?_, fun x hx hxS ↦ ?_⟩
       · filter_upwards [hgψ i, hfv] with x h1 h2
         rw [h1, h2]
-      · have hxt : x ∉ tsupport (ψ i) := fun h => hxS ⟨h, hcl hx⟩
+      · have hxt : x ∉ tsupport (ψ i) := fun h ↦ hxS ⟨h, hcl hx⟩
         simp only [w, image_eq_zero_of_notMem_tsupport hxt, zero_smul]
-  obtain ⟨-, hsum⟩ := isTestApprox_sum Finset.univ (fun i _ => hg i) (fun i _ => hpiece i) hp
-  refine hsum.congr ?_ fun x hx => ?_
+  obtain ⟨-, hsum⟩ := isTestApprox_sum Finset.univ (fun i _ ↦ hg i) (fun i _ ↦ hpiece i) hp
+  refine hsum.congr ?_ fun x hx ↦ ?_
   · filter_upwards [hfR, ae_restrict_mem Ω.isOpen.measurableSet] with x hx hxΩ
     rw [Finset.sum_apply]
     by_cases hxR : x ∈ closedBall (0 : E) R
-    · have hgx : ∀ i, g i x = ψ i x • f x := fun i => by
+    · have hgx : ∀ i, g i x = ψ i x • f x := fun i ↦ by
         simp only [g]
         by_cases hxt : x ∈ tsupport (ψ i)
         · exact indicator_of_mem (show x ∈ (Ω : Set E) ∩ S i from ⟨hxΩ, hxt, hxR⟩) _
-        · rw [indicator_of_notMem (fun h : x ∈ (Ω : Set E) ∩ S i => hxt h.2.1), image_eq_zero_of_notMem_tsupport hxt,
+        · rw [indicator_of_notMem (fun h : x ∈ (Ω : Set E) ∩ S i ↦ hxt h.2.1), image_eq_zero_of_notMem_tsupport hxt,
             zero_smul]
       simp only [hgx, ← Finset.sum_smul, hψ1 x ⟨subset_closure hxΩ, hxR⟩, one_smul]
     · rw [hx hxR]
-      exact Finset.sum_eq_zero fun i _ => indicator_of_notMem (fun h : x ∈ (Ω : Set E) ∩ S i => hxR h.2.2) _
+      exact Finset.sum_eq_zero fun i _ ↦ indicator_of_notMem (fun h : x ∈ (Ω : Set E) ∩ S i ↦ hxR h.2.2) _
   · rw [Finset.sum_apply]
     rcases hT with rfl | ⟨rfl, hcl, -, -⟩
     · exact absurd hx (notMem_empty x)
@@ -661,30 +661,30 @@ the closed unit ball, `f ∈ W^{k,p}(Ω; F)` and `p < ∞`. Then for `j ≤ k`,
 theorem MemWkp.tendsto_eLpNorm_weakIteratedFDeriv_cutoff_smul_sub (hf : MemWkp μ Ω p k f)
     (hp' : p ≠ ⊤) {χ : E → ℝ} (hχ : ContDiff ℝ ∞ χ) (hχc : HasCompactSupport χ)
     (hχ1 : ∀ x, ‖x‖ ≤ 1 → χ x = 1) {j : ℕ} (hj : j ≤ k) :
-    Tendsto (fun m : ℕ => eLpNorm (fun x => weakIteratedFDeriv μ Ω j
-      (fun y => χ (((m : ℝ) + 1)⁻¹ • y) • f y) x - weakIteratedFDeriv μ Ω j f x) p
+    Tendsto (fun m : ℕ ↦ eLpNorm (fun x ↦ weakIteratedFDeriv μ Ω j
+      (fun y ↦ χ (((m : ℝ) + 1)⁻¹ • y) • f y) x - weakIteratedFDeriv μ Ω j f x) p
         (μ.restrict Ω)) atTop (𝓝 0) := by
-  obtain ⟨M, hM⟩ := exists_bound_iteratedFDeriv (ψ := χ) (k := k) (S := univ) fun i hi => by
+  obtain ⟨M, hM⟩ := exists_bound_iteratedFDeriv (ψ := χ) (k := k) (S := univ) fun i hi ↦ by
     obtain ⟨C, hC⟩ := (hχ.continuous_iteratedFDeriv (by exact_mod_cast le_top))
       |>.bounded_above_of_compact_support (hχc.iteratedFDeriv i)
-    exact ⟨C, fun x _ => hC x⟩
+    exact ⟨C, fun x _ ↦ hC x⟩
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0 (Nat.zero_le _) 0 (mem_univ _))
-  set H : E → ℝ := fun x => ∑ i ∈ Finset.range (k + 1), ‖weakIteratedFDeriv μ Ω i f x‖
-  have hHle : ∀ i ≤ k, ∀ x, ‖weakIteratedFDeriv μ Ω i f x‖ ≤ H x := fun i hi x =>
-    Finset.single_le_sum (f := fun i => ‖weakIteratedFDeriv μ Ω i f x‖)
-      (fun _ _ => norm_nonneg _) (Finset.mem_range.2 (Nat.lt_succ_of_le hi))
+  set H : E → ℝ := fun x ↦ ∑ i ∈ Finset.range (k + 1), ‖weakIteratedFDeriv μ Ω i f x‖
+  have hHle : ∀ i ≤ k, ∀ x, ‖weakIteratedFDeriv μ Ω i f x‖ ≤ H x := fun i hi x ↦
+    Finset.single_le_sum (f := fun i ↦ ‖weakIteratedFDeriv μ Ω i f x‖)
+      (fun _ _ ↦ norm_nonneg _) (Finset.mem_range.2 (Nat.lt_succ_of_le hi))
   set C : ℝ := M * 2 ^ j + 1
-  have hHp : MemLp (fun x => C * H x) p (μ.restrict Ω) :=
-    (memLp_finsetSum _ fun i hi => (hf.memLp_weakIteratedFDeriv
+  have hHp : MemLp (fun x ↦ C * H x) p (μ.restrict Ω) :=
+    (memLp_finsetSum _ fun i hi ↦ (hf.memLp_weakIteratedFDeriv
       (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi))).norm).const_mul C
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-    (tendsto_eLpNorm_indicator_le_norm hHp hp') (fun _ => bot_le) fun m => ?_
+    (tendsto_eLpNorm_indicator_le_norm hHp hp') (fun _ ↦ bot_le) fun m ↦ ?_
   set R : ℝ := (m : ℝ) + 1
   have hR : 1 ≤ R := by simp [R]
   have hR0 : 0 < R := by linarith
-  set χR : E → ℝ := fun y => χ (R⁻¹ • y)
+  set χR : E → ℝ := fun y ↦ χ (R⁻¹ • y)
   have hχR : ContDiff ℝ ∞ χR := hχ.comp (contDiff_const_smul _)
-  have hD : ∀ i ≤ k, ∀ x, ‖iteratedFDeriv ℝ i χR x‖ ≤ M := fun i hi x => by
+  have hD : ∀ i ≤ k, ∀ x, ‖iteratedFDeriv ℝ i χR x‖ ≤ M := fun i hi x ↦ by
     rw [iteratedFDeriv_comp_const_smul _ (hχ.of_le (by exact_mod_cast le_top)), norm_smul,
       norm_pow, Real.norm_eq_abs, abs_inv, abs_of_pos hR0]
     calc (R⁻¹) ^ i * ‖iteratedFDeriv ℝ i χ (R⁻¹ • x)‖ ≤ 1 * M := by
@@ -692,16 +692,16 @@ theorem MemWkp.tendsto_eLpNorm_weakIteratedFDeriv_cutoff_smul_sub (hf : MemWkp �
           · exact pow_le_one₀ (by positivity) (inv_le_one_of_one_le₀ hR)
           · exact hM i hi _ (mem_univ _)
       _ = M := one_mul _
-  have hfχ : MemWkp μ Ω p k (fun y => χR y • f y) :=
+  have hfχ : MemWkp μ Ω p k (fun y ↦ χR y • f y) :=
     hf.contDiff_smul_of_hasCompactSupport (hχR.of_le (by exact_mod_cast le_top))
       (hχc.comp_smul (inv_ne_zero hR0.ne'))
   -- on `Ω ∩ ball 0 R` the cutoff is `1`, so the weak differentials agree there
   set V : Opens E := Ω ⊓ ⟨ball 0 R, isOpen_ball⟩
   have hVΩ : V ≤ Ω := inf_le_left
   have hloc : ∀ᵐ x ∂μ.restrict V,
-      weakIteratedFDeriv μ Ω j (fun y => χR y • f y) x = weakIteratedFDeriv μ Ω j f x := by
-    have heq : (fun y => χR y • f y) =ᵐ[μ.restrict V] f :=
-      ae_restrict_of_forall_mem V.isOpen.measurableSet fun x hx => by
+      weakIteratedFDeriv μ Ω j (fun y ↦ χR y • f y) x = weakIteratedFDeriv μ Ω j f x := by
+    have heq : (fun y ↦ χR y • f y) =ᵐ[μ.restrict V] f :=
+      ae_restrict_of_forall_mem V.isOpen.measurableSet fun x hx ↦ by
         have h1 : χR x = 1 := hχ1 _ (by
           rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hR0, inv_mul_le_one₀ hR0]
           exact (mem_ball_zero_iff.1 hx.2).le)
@@ -711,8 +711,8 @@ theorem MemWkp.tendsto_eLpNorm_weakIteratedFDeriv_cutoff_smul_sub (hf : MemWkp �
       with x h1 h2 h3
     rw [← h1, h2, h3]
   have hloc' := (ae_restrict_iff' V.isOpen.measurableSet).1 hloc
-  have hm : AEStronglyMeasurable (fun x =>
-      weakIteratedFDeriv μ Ω j (fun y => χR y • f y) x - weakIteratedFDeriv μ Ω j f x)
+  have hm : AEStronglyMeasurable (fun x ↦
+      weakIteratedFDeriv μ Ω j (fun y ↦ χR y • f y) x - weakIteratedFDeriv μ Ω j f x)
       (μ.restrict Ω) := (hfχ.memLp_weakIteratedFDeriv hj).aestronglyMeasurable.sub
         (hf.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
   refine eLpNorm_mono_ae_real hm ?_
@@ -723,11 +723,11 @@ theorem MemWkp.tendsto_eLpNorm_weakIteratedFDeriv_cutoff_smul_sub (hf : MemWkp �
   · rw [indicator_of_mem (show x ∈ {x : E | R ≤ ‖x‖} from hx)]
     refine (norm_sub_le _ _).trans ?_
     rw [hL]
-    have h1 := norm_leibniz_le_of_le j (P := fun i => iteratedFDeriv ℝ i χR x)
-      (fun i => weakIteratedFDeriv μ Ω i f x) fun i hi => hD i (hi.trans hj) x
+    have h1 := norm_leibniz_le_of_le j (P := fun i ↦ iteratedFDeriv ℝ i χR x)
+      (fun i ↦ weakIteratedFDeriv μ Ω i f x) fun i hi ↦ hD i (hi.trans hj) x
     have h2 : ∑ s : Finset (Fin j), ‖weakIteratedFDeriv μ Ω (sᶜ).card f x‖ ≤ 2 ^ j * H x := by
       calc ∑ s : Finset (Fin j), ‖weakIteratedFDeriv μ Ω (sᶜ).card f x‖
-          ≤ ∑ _s : Finset (Fin j), H x := Finset.sum_le_sum fun s _ =>
+          ≤ ∑ _s : Finset (Fin j), H x := Finset.sum_le_sum fun s _ ↦
             hHle _ (((Finset.card_le_univ _).trans_eq (Fintype.card_fin j)).trans hj) x
         _ = 2 ^ j * H x := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_finset, Fintype.card_fin,
@@ -753,23 +753,23 @@ cut off at infinity, then localise and translate. -/
 private theorem isTestApprox_of_segmentCondition (hf : MemWkp μ Ω p k f) (hp : 1 ≤ p)
     (hp' : p ≠ ⊤) (hΩ : HasSegmentCondition (Ω : Set E)) : IsTestApprox μ Ω p k f ∅ 0 := by
   set b : ContDiffBump (0 : E) := ⟨1, 2, one_pos, one_lt_two⟩
-  have hχ1 : ∀ x : E, ‖x‖ ≤ 1 → b x = 1 := fun x hx =>
+  have hχ1 : ∀ x : E, ‖x‖ ≤ 1 → b x = 1 := fun x hx ↦
     b.one_of_mem_closedBall (mem_closedBall_zero_iff.2 hx)
-  refine IsTestApprox.of_approx hp hf fun ε hε => ?_
-  have hlim := fun j (hj : j ≤ k) => hf.tendsto_eLpNorm_weakIteratedFDeriv_cutoff_smul_sub hp'
+  refine IsTestApprox.of_approx hp hf fun ε hε ↦ ?_
+  have hlim := fun j (hj : j ≤ k) ↦ hf.tendsto_eLpNorm_weakIteratedFDeriv_cutoff_smul_sub hp'
     b.contDiff b.hasCompactSupport hχ1 hj
-  obtain ⟨m, hm⟩ := ((eventually_all_finset (Finset.range (k + 1))).2 fun j hj =>
+  obtain ⟨m, hm⟩ := ((eventually_all_finset (Finset.range (k + 1))).2 fun j hj ↦
     ENNReal.tendsto_nhds_zero.1 (hlim j (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj))) _
       (ENNReal.ofReal_pos.2 hε)).exists
   set R : ℝ := (m : ℝ) + 1
   have hR0 : 0 < R := by positivity
-  have hg : MemWkp μ Ω p k (fun y => b (R⁻¹ • y) • f y) :=
+  have hg : MemWkp μ Ω p k (fun y ↦ b (R⁻¹ • y) • f y) :=
     hf.contDiff_smul_of_hasCompactSupport
       ((b.contDiff.comp (contDiff_const_smul _)).of_le (by exact_mod_cast le_top))
       (b.hasCompactSupport.comp_smul (inv_ne_zero hR0.ne'))
   refine ⟨_, hg, isTestApprox_of_ae_eq_zero hp hp' hΩ hg (R := 2 * R)
-    (ae_of_all _ fun x hx => ?_) (Or.inl rfl),
-    fun j hj => hm j (Finset.mem_range.2 (Nat.lt_succ_of_le hj))⟩
+    (ae_of_all _ fun x hx ↦ ?_) (Or.inl rfl),
+    fun j hj ↦ hm j (Finset.mem_range.2 (Nat.lt_succ_of_le hj))⟩
   have hb : R⁻¹ • x ∉ support b := by
     rw [mem_closedBall_zero_iff, not_le] at hx
     rw [b.support_eq, mem_ball_zero_iff, norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hR0,
@@ -784,13 +784,13 @@ is a test function `φ ∈ 𝓓(E, F)` with `‖D^j φ - D^j f‖_{Lᵖ(Ω)} ≤
 theorem MemWkp.exists_testFunction_eLpNorm_sub_le_of_segmentCondition (hf : MemWkp μ Ω p k f)
     (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hΩ : HasSegmentCondition (Ω : Set E)) {ε : ℝ≥0∞}
     (hε : 0 < ε) :
-    ∃ φ : 𝓓((⊤ : Opens E), F), ∀ j ≤ k, eLpNorm (fun x => iteratedFDeriv ℝ j φ x -
+    ∃ φ : 𝓓((⊤ : Opens E), F), ∀ j ≤ k, eLpNorm (fun x ↦ iteratedFDeriv ℝ j φ x -
       weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω) ≤ ε := by
   rcases eq_or_ne ε ⊤ with rfl | hεt
-  · exact ⟨0, fun _ _ => le_top⟩
+  · exact ⟨0, fun _ _ ↦ le_top⟩
   obtain ⟨φ, hφ, -⟩ := isTestApprox_of_segmentCondition hf hp hp' hΩ ε.toReal
     (ENNReal.toReal_pos hε.ne' hεt)
-  exact ⟨φ, fun j hj => (hφ j hj).trans_eq (ENNReal.ofReal_toReal hεt)⟩
+  exact ⟨φ, fun j hj ↦ (hφ j hj).trans_eq (ENNReal.ofReal_toReal hεt)⟩
 
 /-- **Approximation up to the boundary under the segment condition** (Adams–Fournier,
 *Sobolev Spaces*, Theorem 3.22): for an open set `Ω` satisfying the segment condition (bounded
@@ -800,9 +800,9 @@ restrictions to `Ω` of `C_c^∞(E)` are dense in `W^{k,p}(Ω)`. -/
 theorem MemWkp.exists_testFunction_tendsto_of_segmentCondition (hf : MemWkp μ Ω p k f)
     (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hΩ : HasSegmentCondition (Ω : Set E)) :
     ∃ φ : ℕ → 𝓓((⊤ : Opens E), F), ∀ j ≤ k,
-      Tendsto (fun n => eLpNorm (fun x => iteratedFDeriv ℝ j (φ n) x -
+      Tendsto (fun n ↦ eLpNorm (fun x ↦ iteratedFDeriv ℝ j (φ n) x -
         weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω)) atTop (𝓝 0) :=
-  (isTestApprox_of_segmentCondition hf hp hp' hΩ).exists_seq.imp fun _ h => h.1
+  (isTestApprox_of_segmentCondition hf hp hp' hΩ).exists_seq.imp fun _ h ↦ h.1
 
 /-- Under the segment condition on a bounded `Ω`, a Sobolev function with a representative `v`
 continuous on `closure Ω` is approximable by test functions which are also uniformly close to
@@ -813,7 +813,7 @@ private theorem isTestApprox_closure_of_segmentCondition (hf : MemWkp μ Ω p k 
     IsTestApprox μ Ω p k f (closure (Ω : Set E)) v := by
   obtain ⟨R, hR⟩ := hb.closure.subset_closedBall 0
   exact isTestApprox_of_ae_eq_zero hp hp' hΩ hf
-    (ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx hxR =>
+    (ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx hxR ↦
       absurd (hR (subset_closure hx)) hxR) (Or.inr ⟨rfl, hR, hv, hfv⟩)
 
 /-- **Approximation up to the boundary with uniform convergence**, quantitative form (Evans
@@ -825,7 +825,7 @@ theorem MemWkp.exists_testFunction_eLpNorm_sub_le_and_norm_sub_le_of_segmentCond
     (hf : MemWkp μ Ω p k f) (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hΩ : HasSegmentCondition (Ω : Set E))
     (hb : Bornology.IsBounded (Ω : Set E)) (hv : ContinuousOn v (closure (Ω : Set E)))
     (hfv : f =ᵐ[μ.restrict Ω] v) {ε : ℝ} (hε : 0 < ε) :
-    ∃ φ : 𝓓((⊤ : Opens E), F), (∀ j ≤ k, eLpNorm (fun x => iteratedFDeriv ℝ j φ x -
+    ∃ φ : 𝓓((⊤ : Opens E), F), (∀ j ≤ k, eLpNorm (fun x ↦ iteratedFDeriv ℝ j φ x -
       weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω) ≤ ENNReal.ofReal ε) ∧
       ∀ x ∈ closure (Ω : Set E), ‖φ x - v x‖ ≤ ε :=
   isTestApprox_closure_of_segmentCondition hf hp hp' hΩ hb hv hfv ε hε
@@ -840,9 +840,9 @@ theorem MemWkp.exists_testFunction_tendsto_and_tendstoUniformlyOn_of_segmentCond
     (hb : Bornology.IsBounded (Ω : Set E)) (hv : ContinuousOn v (closure (Ω : Set E)))
     (hfv : f =ᵐ[μ.restrict Ω] v) :
     ∃ φ : ℕ → 𝓓((⊤ : Opens E), F), (∀ j ≤ k,
-      Tendsto (fun n => eLpNorm (fun x => iteratedFDeriv ℝ j (φ n) x -
+      Tendsto (fun n ↦ eLpNorm (fun x ↦ iteratedFDeriv ℝ j (φ n) x -
         weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω)) atTop (𝓝 0)) ∧
-      TendstoUniformlyOn (fun n x => φ n x) v atTop (closure (Ω : Set E)) :=
+      TendstoUniformlyOn (fun n x ↦ φ n x) v atTop (closure (Ω : Set E)) :=
   (isTestApprox_closure_of_segmentCondition hf hp hp' hΩ hb hv hfv).exists_seq
 
 /-! #### Lipschitz and `C^m` boundaries -/
@@ -851,7 +851,7 @@ theorem MemWkp.exists_testFunction_tendsto_and_tendstoUniformlyOn_of_segmentCond
 theorem MemWkp.exists_testFunction_tendsto_of_hasLipschitzBoundary (hf : MemWkp μ Ω p k f)
     (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hΩ : HasLipschitzBoundary (Ω : Set E)) :
     ∃ φ : ℕ → 𝓓((⊤ : Opens E), F), ∀ j ≤ k,
-      Tendsto (fun n => eLpNorm (fun x => iteratedFDeriv ℝ j (φ n) x -
+      Tendsto (fun n ↦ eLpNorm (fun x ↦ iteratedFDeriv ℝ j (φ n) x -
         weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω)) atTop (𝓝 0) :=
   hf.exists_testFunction_tendsto_of_segmentCondition hp hp' hΩ.hasSegmentCondition
 
@@ -860,7 +860,7 @@ Theorem 3, without boundedness). -/
 theorem MemWkp.exists_testFunction_tendsto_of_hasCkBoundary {m : ℕ∞} (hf : MemWkp μ Ω p k f)
     (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hΩ : HasCkBoundary m (Ω : Set E)) :
     ∃ φ : ℕ → 𝓓((⊤ : Opens E), F), ∀ j ≤ k,
-      Tendsto (fun n => eLpNorm (fun x => iteratedFDeriv ℝ j (φ n) x -
+      Tendsto (fun n ↦ eLpNorm (fun x ↦ iteratedFDeriv ℝ j (φ n) x -
         weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω)) atTop (𝓝 0) :=
   hf.exists_testFunction_tendsto_of_segmentCondition hp hp' hΩ.hasSegmentCondition
 
@@ -870,9 +870,9 @@ theorem MemWkp.exists_testFunction_tendsto_and_tendstoUniformlyOn_of_hasLipschit
     (hb : Bornology.IsBounded (Ω : Set E)) (hv : ContinuousOn v (closure (Ω : Set E)))
     (hfv : f =ᵐ[μ.restrict Ω] v) :
     ∃ φ : ℕ → 𝓓((⊤ : Opens E), F), (∀ j ≤ k,
-      Tendsto (fun n => eLpNorm (fun x => iteratedFDeriv ℝ j (φ n) x -
+      Tendsto (fun n ↦ eLpNorm (fun x ↦ iteratedFDeriv ℝ j (φ n) x -
         weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω)) atTop (𝓝 0)) ∧
-      TendstoUniformlyOn (fun n x => φ n x) v atTop (closure (Ω : Set E)) :=
+      TendstoUniformlyOn (fun n x ↦ φ n x) v atTop (closure (Ω : Set E)) :=
   hf.exists_testFunction_tendsto_and_tendstoUniformlyOn_of_segmentCondition hp hp'
     hΩ.hasSegmentCondition hb hv hfv
 
@@ -883,9 +883,9 @@ theorem MemWkp.exists_testFunction_tendsto_and_tendstoUniformlyOn_of_hasCkBounda
     (hb : Bornology.IsBounded (Ω : Set E)) (hv : ContinuousOn v (closure (Ω : Set E)))
     (hfv : f =ᵐ[μ.restrict Ω] v) :
     ∃ φ : ℕ → 𝓓((⊤ : Opens E), F), (∀ j ≤ k,
-      Tendsto (fun n => eLpNorm (fun x => iteratedFDeriv ℝ j (φ n) x -
+      Tendsto (fun n ↦ eLpNorm (fun x ↦ iteratedFDeriv ℝ j (φ n) x -
         weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω)) atTop (𝓝 0)) ∧
-      TendstoUniformlyOn (fun n x => φ n x) v atTop (closure (Ω : Set E)) :=
+      TendstoUniformlyOn (fun n x ↦ φ n x) v atTop (closure (Ω : Set E)) :=
   hf.exists_testFunction_tendsto_and_tendstoUniformlyOn_of_segmentCondition hp hp'
     hΩ.hasSegmentCondition hb hv hfv
 
@@ -909,14 +909,14 @@ theorem WkpSpace.dense_setOf_testFunction_of_segmentCondition (hp : p ≠ ⊤)
   intro u
   obtain ⟨φ, hlim⟩ :=
     u.memWkp.exists_testFunction_tendsto_of_segmentCondition Fact.out hp hΩ
-  have hφ : ∀ n, MemWkp μ Ω p k (φ n) := fun n =>
+  have hφ : ∀ n, MemWkp μ Ω p k (φ n) := fun n ↦
     memWkp_of_contDiffOn ((φ n).contDiff.contDiffOn.of_le (by exact_mod_cast le_top))
-      fun j _ => (memLp_iteratedFDeriv_testFunction (μ := μ) (φ n) j).restrict _
-  refine mem_closure_of_tendsto (f := fun n => WkpSpace.ofMemWkp (hφ n)) (b := atTop) ?_
-    (Eventually.of_forall fun n => ⟨φ n, coeFn_ofMemWkp _⟩)
+      fun j _ ↦ (memLp_iteratedFDeriv_testFunction (μ := μ) (φ n) j).restrict _
+  refine mem_closure_of_tendsto (f := fun n ↦ WkpSpace.ofMemWkp (hφ n)) (b := atTop) ?_
+    (Eventually.of_forall fun n ↦ ⟨φ n, coeFn_ofMemWkp _⟩)
   rw [WkpSpace.tendsto_iff_eLpNorm]
   intro j hj
-  refine (hlim j hj).congr fun n => eLpNorm_congr_ae ?_
+  refine (hlim j hj).congr fun n ↦ eLpNorm_congr_ae ?_
   filter_upwards [weakIteratedFDeriv_congr_ae (j := j) (coeFn_ofMemWkp (hφ n)),
     weakIteratedFDeriv_ae_eq_iteratedFDeriv (μ := μ) (Ω := Ω)
       ((φ n).contDiff.contDiffOn.of_le (by exact_mod_cast le_top) : ContDiffOn ℝ k (φ n) Ω) hj]

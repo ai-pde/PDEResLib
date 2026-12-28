@@ -102,8 +102,8 @@ on the Fourier collision density. -/
 theorem fourierCollisionDensity_mul_real_symbols (K : CollisionKernel d)
     (F G H T : Vel d → ℂ) (a b c : Vel d → ℝ)
     (x : Vel d × (sphere (0 : Vel d) 1 × Vel d)) :
-    fourierCollisionDensity K F (fun v => (a v : ℂ) * G v) (fun v => (b v : ℂ) * H v)
-      (fun v => (c v : ℂ) * T v) x =
+    fourierCollisionDensity K F (fun v ↦ (a v : ℂ) * G v) (fun v ↦ (b v : ℂ) * H v)
+      (fun v ↦ (c v : ℂ) * T v) x =
         (a x.2.2 * b (x.1 - x.2.2) * c x.1) • fourierCollisionDensity K F G H T x := by
   simp only [fourierCollisionDensity, Complex.real_smul, map_mul, Complex.conj_ofReal,
     Complex.ofReal_mul]
@@ -120,8 +120,8 @@ structure IsSeparatedKineticProfile (ρ : ℝ → ℝ) (p : ℕ) (k : Vel d → 
     Prop where
   /-- `φ` is continuous. -/
   continuous : Continuous φ
-  /-- `(fun z : Vel d => (φ ‖z‖ : ℂ))` is integrable. -/
-  integrable : Integrable (fun z : Vel d => (φ ‖z‖ : ℂ))
+  /-- `(fun z : Vel d ↦ (φ ‖z‖ : ℂ))` is integrable. -/
+  integrable : Integrable (fun z : Vel d ↦ (φ ‖z‖ : ℂ))
   /-- For every `z : Vel d`, `(φ ‖z‖ : ℂ)` equals `𝓕⁻ (separatedKineticSymbol ρ p (𝓕 k)) z`. -/
   fourierInv_eq : ∀ z : Vel d, (φ ‖z‖ : ℂ) = 𝓕⁻ (separatedKineticSymbol ρ p (𝓕 k)) z
 
@@ -217,7 +217,7 @@ theorem sum_localizedFourierCollisionDensity_W2_eq_low (χ : Besov.Cutoff (Vel d
     (x : Vel d × (sphere (0 : Vel d) 1 × Vel d)) :
     (∑ p ∈ Finset.range (J + 1), localizedFourierCollisionDensity χ K ρ F G H T p l m x) =
       (χ.block l (x.1 - x.2.2) * χ.block m x.1 * separatedOutputCutoff χ l x.1) •
-        fourierCollisionDensity K F (fun η => (χ.low J η : ℂ) * G η) H T x := by
+        fourierCollisionDensity K F (fun η ↦ (χ.low J η : ℂ) * G η) H T x := by
   have hp (p : ℕ) (hp : p ∈ Finset.range (J + 1)) : p + 5 ≤ l := by
     have := Finset.mem_range.mp hp
     omega
@@ -323,7 +323,7 @@ theorem sum_localizedFourierCollisionDensity_comparable (χ : Besov.Cutoff (Vel 
     (∑ l ∈ s, localizedFourierCollisionDensity χ K ρ F G H T p l m x) =
       (χ.block p x.2.2 * χ.block m x.1) •
         fourierCollisionDensity K (if p ≤ m + 10 then F else separatedKineticSymbol ρ p F) G
-          (fun ζ => ((∑ l ∈ s, χ.block l ζ : ℝ) : ℂ) * H ζ) T x := by
+          (fun ζ ↦ ((∑ l ∈ s, χ.block l ζ : ℝ) : ℂ) * H ζ) T x := by
   let Φ := if p ≤ m + 10 then F else separatedKineticSymbol ρ p F
   calc
     _ = ∑ l ∈ s, χ.block l (x.1 - x.2.2) •
@@ -353,23 +353,23 @@ theorem sum_localizedFourierCollisionDensity_W4_eq_low_wide
     (K : CollisionKernel d) (ρ : ℝ → ℝ) (F G H T : Vel d → ℂ)
     {p m : ℕ} (hgap : m + 10 < p) (N : ℕ)
     (x : Vel d × (sphere (0 : Vel d) 1 × Vel d)) :
-    (∑ l ∈ (Finset.range (N + 1)).filter (fun l => l < p + 5 ∧ p < l + 5),
+    (∑ l ∈ (Finset.range (N + 1)).filter (fun l ↦ l < p + 5 ∧ p < l + 5),
       localizedFourierCollisionDensity χ K ρ F G H T p l m x) =
       (χ.block p x.2.2 * χ.block m x.1 * χ.low N (x.1 - x.2.2) *
         separatedOutputCutoff χ p (x.1 - x.2.2)) •
           fourierCollisionDensity K (separatedKineticSymbol ρ p F) G H T x := by
   rw [sum_localizedFourierCollisionDensity_comparable χ K ρ F G H T p m (by omega) _
-    (fun l hl => (Finset.mem_filter.mp hl).2), if_neg (by omega : ¬p ≤ m + 10)]
+    (fun l hl ↦ (Finset.mem_filter.mp hl).2), if_neg (by omega : ¬p ≤ m + 10)]
   by_cases hη : χ.block p x.2.2 = 0
   · simp [hη]
   by_cases hξ : χ.block m x.1 = 0
   · simp [hξ]
   have he : separatedOutputCutoff χ p (x.1 - x.2.2) = 1 :=
     separatedOutputCutoff_eq_one_of_small_test χ heven (by omega : m + 5 ≤ p) hη hξ
-  have hsum : (∑ l ∈ (Finset.range (N + 1)).filter (fun l => l < p + 5 ∧ p < l + 5),
+  have hsum : (∑ l ∈ (Finset.range (N + 1)).filter (fun l ↦ l < p + 5 ∧ p < l + 5),
         χ.block l (x.1 - x.2.2)) = χ.low N (x.1 - x.2.2) := by
     rw [← χ.sum_range_block N]
-    refine Finset.sum_subset (Finset.filter_subset _ _) fun l hl hnot => ?_
+    refine Finset.sum_subset (Finset.filter_subset _ _) fun l hl hnot ↦ ?_
     by_contra hh
     exact hnot (Finset.mem_filter.2 ⟨hl,
       comparable_of_small_test χ (by omega : m + 5 ≤ p) hη hξ hh⟩)
@@ -384,10 +384,10 @@ theorem sum_sum_localizedFourierCollisionDensity_W2_eq_low
     (∑ p ∈ Finset.range (J + 1), ∑ m ∈ Finset.range (N + 1),
       localizedFourierCollisionDensity χ K ρ F G H T p l m x) =
       (χ.block l (x.1 - x.2.2) * χ.low N x.1 * separatedOutputCutoff χ l x.1) •
-        fourierCollisionDensity K F (fun η => (χ.low J η : ℂ) * G η) H T x := by
+        fourierCollisionDensity K F (fun η ↦ (χ.low J η : ℂ) * G η) H T x := by
   rw [Finset.sum_comm]
   simp_rw [sum_localizedFourierCollisionDensity_W2_eq_low χ K ρ F G H T hgap]
-  let Q := fourierCollisionDensity K F (fun η => (χ.low J η : ℂ) * G η) H T x
+  let Q := fourierCollisionDensity K F (fun η ↦ (χ.low J η : ℂ) * G η) H T x
   change (∑ m ∈ Finset.range (N + 1),
     (χ.block l (x.1 - x.2.2) * χ.block m x.1 * separatedOutputCutoff χ l x.1) • Q) = _
   simp_rw [mul_right_comm (χ.block l (x.1 - x.2.2))]
@@ -403,8 +403,8 @@ theorem sum_sum_localizedFourierCollisionDensity_W3_eq_windows
     (x : Vel d × (sphere (0 : Vel d) 1 × Vel d)) :
     (∑ l ∈ S, ∑ m ∈ U, localizedFourierCollisionDensity χ K ρ F G H T p l m x) =
       χ.block p x.2.2 • fourierCollisionDensity K F G
-        (fun ζ => ((∑ l ∈ S, χ.block l ζ : ℝ) : ℂ) * H ζ)
-        (fun ξ => ((∑ m ∈ U, χ.block m ξ : ℝ) : ℂ) * T ξ) x := by
+        (fun ζ ↦ ((∑ l ∈ S, χ.block l ζ : ℝ) : ℂ) * H ζ)
+        (fun ξ ↦ ((∑ m ∈ U, χ.block m ξ : ℝ) : ℂ) * T ξ) x := by
   rw [Finset.sum_comm]
   let H' (ζ : Vel d) := ((∑ l ∈ S, χ.block l ζ : ℝ) : ℂ) * H ζ
   calc
@@ -426,7 +426,7 @@ def fourierInteractionPartialSum (χ : Besov.Cutoff (Vel d)) (K : CollisionKerne
   ∑ i : Fin 4,
       ∑ a ∈ ((Finset.range (N + 1)).product
         ((Finset.range (N + 1)).product (Finset.range (N + 1)))).filter
-          (fun a => frequencyInteraction a.1 a.2.1 a.2.2 = i),
+          (fun a ↦ frequencyInteraction a.1 a.2.1 a.2.2 = i),
       ∫ x, localizedFourierCollisionDensity χ K ρ F G H T a.1 a.2.1 a.2.2 x
         ∂(volume.prod ((sphereMeasure d).prod volume))
 
@@ -443,11 +443,11 @@ theorem integral_low_mul_eq_fourierInteractionPartialSum (χ : Besov.Cutoff (Vel
       fourierInteractionPartialSum χ K ρ F G H T N := by
   let μ := (volume : Measure (Vel d)).prod ((sphereMeasure d).prod (volume : Measure (Vel d)))
   let z : Fin 3 → (Vel d × (sphere (0 : Vel d) 1 × Vel d)) → Vel d :=
-    ![fun x => x.2.2, fun x => x.1 - x.2.2, fun x => x.1]
+    ![fun x ↦ x.2.2, fun x ↦ x.1 - x.2.2, fun x ↦ x.1]
   have hz (i : Fin 3) : Measurable (z i) := by
     fin_cases i <;> dsimp [z] <;> fun_prop
   dsimp only [fourierInteractionPartialSum]
-  rw [Finset.sum_fiberwise_of_maps_to (fun a _ => Finset.mem_univ
+  rw [Finset.sum_fiberwise_of_maps_to (fun a _ ↦ Finset.mem_univ
     (frequencyInteraction a.1 a.2.1 a.2.2))]
   simp only [Finset.product_eq_sprod, Finset.sum_product]
   have hz₂ (x) : z 2 x = x.1 := rfl
@@ -469,7 +469,7 @@ theorem integral_low_mul_eq_fourierInteractionPartialSum (χ : Besov.Cutoff (Vel
     intro l _
     rw [Finset.mul_sum, Finset.sum_smul]
   simp_rw [hpartition]
-  have hI (p l m : ℕ) : Integrable (fun x =>
+  have hI (p l m : ℕ) : Integrable (fun x ↦
       (χ.block p x.2.2 * χ.block l (x.1 - x.2.2) * χ.block m x.1) •
         fourierCollisionDensity K F G H T x) μ := by
     simpa only [hz₂, z, Matrix.cons_val_zero, Matrix.cons_val_one, smul_smul, mul_assoc] using
@@ -484,13 +484,13 @@ theorem integral_low_mul_eq_fourierInteractionPartialSum (χ : Besov.Cutoff (Vel
       rw [integral_finsetSum]
       · apply Finset.sum_congr rfl
         intro m _
-        exact integral_congr_ae (ae_of_all _ fun x => by
+        exact integral_congr_ae (ae_of_all _ fun x ↦ by
           simpa only [mul_assoc] using
             (localizedFourierCollisionDensity_eq χ K hforward hρ F G H T p l m x).symm)
-      · exact fun m _ => hI p l m
-    · exact fun l _ => integrable_finsetSum _ fun m _ => hI p l m
-  · exact fun p _ => integrable_finsetSum _ fun l _ =>
-      integrable_finsetSum _ fun m _ => hI p l m
+      · exact fun m _ ↦ hI p l m
+    · exact fun l _ ↦ integrable_finsetSum _ fun m _ ↦ hI p l m
+  · exact fun p _ ↦ integrable_finsetSum _ fun l _ ↦
+      integrable_finsetSum _ fun m _ ↦ hI p l m
 
 /-- Limit of the four frequency sums in (2.3) on the Fourier side. The
 rectangular partial sums contain the two incoming blocks and the test block.
@@ -506,11 +506,11 @@ theorem tendsto_sum_localizedFourierCollisionDensity (χ : Besov.Cutoff (Vel d))
         ∂(volume.prod ((sphereMeasure d).prod volume)))) := by
   let μ := (volume : Measure (Vel d)).prod ((sphereMeasure d).prod (volume : Measure (Vel d)))
   let z : Fin 3 → (Vel d × (sphere (0 : Vel d) 1 × Vel d)) → Vel d :=
-    ![fun x => x.2.2, fun x => x.1 - x.2.2, fun x => x.1]
+    ![fun x ↦ x.2.2, fun x ↦ x.1 - x.2.2, fun x ↦ x.1]
   have hz (i : Fin 3) : Measurable (z i) := by
     fin_cases i <;> dsimp [z] <;> fun_prop
   have hbase := χ.tendsto_integral_prod_low_smul hz hi
-  refine hbase.congr' (Eventually.of_forall fun N => ?_)
+  refine hbase.congr' (Eventually.of_forall fun N ↦ ?_)
   simp only [Fin.prod_univ_three]
   exact integral_low_mul_eq_fourierInteractionPartialSum χ K hforward hρ F G H T hi N
 
@@ -528,20 +528,20 @@ theorem integrable_fourierCollisionDensity {K : CollisionKernel d}
   let ν := sphereMeasure d
   let ang (ξ : Vel d) (σ : Ω) : ℝ := K.ang (⟪ξ, (σ : Vel d)⟫ / ‖ξ‖)
   let M (x : Vel d × (Ω × Vel d)) : ℝ := ‖T x.1‖ * (ang x.1 x.2.1 * ‖H (x.1 - x.2.2)‖)
-  have hs : Measurable (fun x : Vel d × (Ω × Vel d) => (x.2.1 : Vel d)) :=
+  have hs : Measurable (fun x : Vel d × (Ω × Vel d) ↦ (x.2.1 : Vel d)) :=
     measurable_subtype_coe.comp measurable_snd.fst
-  have hi : Measurable (fun x : Vel d × (Ω × Vel d) => ⟪x.1, (x.2.1 : Vel d)⟫ / ‖x.1‖) :=
+  have hi : Measurable (fun x : Vel d × (Ω × Vel d) ↦ ⟪x.1, (x.2.1 : Vel d)⟫ / ‖x.1‖) :=
     ((continuous_inner (𝕜 := ℝ)).measurable.comp (measurable_fst.prodMk hs)).div
       measurable_fst.norm
-  have ha : Measurable (fun x : Vel d × (Ω × Vel d) => ang x.1 x.2.1) := hb.comp hi
-  have hsub : Measurable (fun x : Vel d × (Ω × Vel d) => x.1 - x.2.2) :=
+  have ha : Measurable (fun x : Vel d × (Ω × Vel d) ↦ ang x.1 x.2.1) := hb.comp hi
+  have hsub : Measurable (fun x : Vel d × (Ω × Vel d) ↦ x.1 - x.2.2) :=
     measurable_fst.sub measurable_snd.snd
   have hm : Measurable M := (hT.comp measurable_fst).norm.mul (ha.mul (hH.comp hsub).norm)
   have hM0 (x : Vel d × (Ω × Vel d)) : 0 ≤ M x :=
     mul_nonneg (norm_nonneg _) (mul_nonneg (K.ang_nonneg _) (norm_nonneg _))
-  have hiH (ξ : Vel d) : Integrable (fun η => ‖H (ξ - η)‖) μ :=
+  have hiH (ξ : Vel d) : Integrable (fun η ↦ ‖H (ξ - η)‖) μ :=
     hHi.norm.comp_sub_left ξ
-  have hslice (ξ : Vel d) : Integrable (fun q : Ω × Vel d => M (ξ, q)) (ν.prod μ) := by
+  have hslice (ξ : Vel d) : Integrable (fun q : Ω × Vel d ↦ M (ξ, q)) (ν.prod μ) := by
     exact (((hK.integrable_ang ξ).mul_prod (hiH ξ)).const_mul ‖T ξ‖)
   have hcalc (ξ : Vel d) :
       (∫ q : Ω × Vel d, ‖M (ξ, q)‖ ∂(ν.prod μ)) =
@@ -549,31 +549,31 @@ theorem integrable_fourierCollisionDensity {K : CollisionKernel d}
     simp_rw [Real.norm_of_nonneg (hM0 (ξ, _))]
     rw [integral_prod _ (hslice ξ)]
     have hshift : (∫ η, ‖H (ξ - η)‖ ∂μ) = ∫ η, ‖H η‖ ∂μ :=
-      integral_sub_left_eq_self (fun η => ‖H η‖) μ ξ
+      integral_sub_left_eq_self (fun η ↦ ‖H η‖) μ ξ
     simp_rw [M, integral_const_mul, hshift]
     rw [← integral_mul_const, ← integral_const_mul]
   obtain ⟨C, hC⟩ := K.exists_integral_ang_le
   have hMi : Integrable M (μ.prod (ν.prod μ)) := by
     refine (integrable_prod_iff hm.aestronglyMeasurable).2 ⟨ae_of_all _ hslice, ?_⟩
     refine (hTi.norm.mul_const (C * ∫ η, ‖H η‖ ∂μ)).mono'
-      hm.aestronglyMeasurable.norm.integral_prod_right' (ae_of_all _ fun ξ => ?_)
+      hm.aestronglyMeasurable.norm.integral_prod_right' (ae_of_all _ fun ξ ↦ ?_)
     rw [hcalc, Real.norm_of_nonneg (mul_nonneg (norm_nonneg _)
-      (mul_nonneg (integral_nonneg fun _ => K.ang_nonneg _)
-        (integral_nonneg fun _ => norm_nonneg _)))]
+      (mul_nonneg (integral_nonneg fun _ ↦ K.ang_nonneg _)
+        (integral_nonneg fun _ ↦ norm_nonneg _)))]
     gcongr
     exact hC ξ
   have hb0 : 0 ≤ B := (norm_nonneg _).trans (hnG 0)
   have hmeas : Measurable (fourierCollisionDensity K F G H T) := by
-    have hshift : Measurable (fun x : Vel d × (Ω × Vel d) =>
+    have hshift : Measurable (fun x : Vel d × (Ω × Vel d) ↦
         x.2.2 - postVelStar x.1 0 x.2.1) := by
       unfold postVelStar
       fun_prop
-    have heta : Measurable (fun x : Vel d × (Ω × Vel d) => x.2.2) := measurable_snd.snd
-    have hdiff : Measurable (fun x : Vel d × (Ω × Vel d) =>
+    have heta : Measurable (fun x : Vel d × (Ω × Vel d) ↦ x.2.2) := measurable_snd.snd
+    have hdiff : Measurable (fun x : Vel d × (Ω × Vel d) ↦
         F (x.2.2 - postVelStar x.1 0 x.2.1) - F x.2.2) := (hF.comp hshift).sub (hF.comp heta)
     exact (Complex.continuous_conj.measurable.comp (hT.comp measurable_fst)).mul
       (ha.smul ((hdiff.mul (hG.comp heta)).mul (hH.comp hsub)))
-  refine (hMi.const_mul ((A + A) * B)).mono' hmeas.aestronglyMeasurable (ae_of_all _ fun x => ?_)
+  refine (hMi.const_mul ((A + A) * B)).mono' hmeas.aestronglyMeasurable (ae_of_all _ fun x ↦ ?_)
   unfold fourierCollisionDensity M
   rw [norm_mul, norm_smul, Complex.norm_conj, Real.norm_of_nonneg (K.ang_nonneg _)]
   simp only [norm_mul]
@@ -609,17 +609,17 @@ theorem Cutoff.tendsto_fourierInteractionPartialSum (χ : Besov.Cutoff (Vel d))
     {K : CollisionKernel d} (hK : Cutoff.IsGradCutoff K) (hb : Measurable K.ang)
     (hforward : NonCutoff.IsForwardSupported K)
     {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ)
-    (hΦ : Integrable (fun z : Vel d => K.kin ‖z‖))
+    (hΦ : Integrable (fun z : Vel d ↦ K.kin ‖z‖))
     {g h : Vel d → ℝ} (hg : Integrable g)
-    (hh : Integrable h) (hFh : Integrable (𝓕 (fun v => (h v : ℂ)))) (hhc : Continuous h)
+    (hh : Integrable h) (hFh : Integrable (𝓕 (fun v ↦ (h v : ℂ)))) (hhc : Continuous h)
     {f : Vel d → ℂ} (hf : Integrable f) (hFf : Integrable (𝓕 f)) (hfc : Continuous f) :
     Tendsto (fourierInteractionPartialSum χ K ρ
-      (𝓕 (fun v : Vel d => (K.kin ‖v‖ : ℂ))) (𝓕 (fun v => (g v : ℂ)))
-      (𝓕 (fun v => (h v : ℂ))) (𝓕 f)) atTop
-      (𝓝 (Cutoff.weakCollision K g h (fun v => conj (f v)))) := by
-  let Φ : Vel d → ℂ := fun v => (K.kin ‖v‖ : ℂ)
-  let G : Vel d → ℂ := fun v => (g v : ℂ)
-  let H : Vel d → ℂ := fun v => (h v : ℂ)
+      (𝓕 (fun v : Vel d ↦ (K.kin ‖v‖ : ℂ))) (𝓕 (fun v ↦ (g v : ℂ)))
+      (𝓕 (fun v ↦ (h v : ℂ))) (𝓕 f)) atTop
+      (𝓝 (Cutoff.weakCollision K g h (fun v ↦ conj (f v)))) := by
+  let Φ : Vel d → ℂ := fun v ↦ (K.kin ‖v‖ : ℂ)
+  let G : Vel d → ℂ := fun v ↦ (g v : ℂ)
+  let H : Vel d → ℂ := fun v ↦ (h v : ℂ)
   have hi : Integrable (fourierCollisionDensity K (𝓕 Φ) (𝓕 G) (𝓕 H) (𝓕 f))
       (volume.prod ((sphereMeasure d).prod volume)) := by
     refine integrable_fourierCollisionDensity hK hb
@@ -627,7 +627,7 @@ theorem Cutoff.tendsto_fourierInteractionPartialSum (χ : Besov.Cutoff (Vel d))
       (FourierL2.continuous_fourier_of_integrable (hg.ofReal (𝕜 := ℂ))).measurable
       (FourierL2.continuous_fourier_of_integrable (hh.ofReal (𝕜 := ℂ))).measurable
       (FourierL2.continuous_fourier_of_integrable hf).measurable hFh hFf
-      (integral_nonneg fun _ => norm_nonneg _) (FourierL2.norm_fourier_le Φ)
+      (integral_nonneg fun _ ↦ norm_nonneg _) (FourierL2.norm_fourier_le Φ)
       (FourierL2.norm_fourier_le G)
   have ht := tendsto_sum_localizedFourierCollisionDensity χ K hforward hρ
     (𝓕 Φ) (𝓕 G) (𝓕 H) (𝓕 f) hi
@@ -642,26 +642,26 @@ theorem fourierInteractions_angularTruncation (χ : Besov.Cutoff (Vel d))
     {K : CollisionKernel d} (hK : HasFiniteMomentumTransfer K)
     (hb : Measurable K.ang) (hk : Measurable K.kin) (hforward : NonCutoff.IsForwardSupported K)
     {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ)
-    (hΦ : Integrable (fun z : Vel d => K.kin ‖z‖))
+    (hΦ : Integrable (fun z : Vel d ↦ K.kin ‖z‖))
     {g h : Vel d → ℝ} (hg : Integrable g)
-    (hh : Integrable h) (hFh : Integrable (𝓕 (fun v => (h v : ℂ)))) (hhc : Continuous h)
+    (hh : Integrable h) (hFh : Integrable (𝓕 (fun v ↦ (h v : ℂ)))) (hhc : Continuous h)
     {f : Vel d → ℂ} (hf : Integrable f) (hFf : Integrable (𝓕 f))
-    (hfd : Differentiable ℝ (fun v => conj (f v))) {M M₁ : ℝ} {L : NNReal}
+    (hfd : Differentiable ℝ (fun v ↦ conj (f v))) {M M₁ : ℝ} {L : NNReal}
     (hM : ∀ v, ‖conj (f v)‖ ≤ M)
-    (hM₁ : ∀ v, ‖fderiv ℝ (fun v => conj (f v)) v‖ ≤ M₁)
-    (hL : LipschitzWith L (fderiv ℝ (fun v => conj (f v))))
-    (hrem : Integrable (fun p : Vel d × Vel d =>
+    (hM₁ : ∀ v, ‖fderiv ℝ (fun v ↦ conj (f v)) v‖ ≤ M₁)
+    (hL : LipschitzWith L (fderiv ℝ (fun v ↦ conj (f v))))
+    (hrem : Integrable (fun p : Vel d × Vel d ↦
       g p.2 * h p.1 * ((1 + ‖p.1 - p.2‖⁻¹) * remainderWeight K (p.1 - p.2)))) :
     (∀ ε : ℝ, 0 < ε →
       Tendsto (fourierInteractionPartialSum χ (K.angularTruncation ε) ρ
-        (𝓕 (fun v : Vel d => (K.kin ‖v‖ : ℂ))) (𝓕 (fun v => (g v : ℂ)))
-        (𝓕 (fun v => (h v : ℂ))) (𝓕 f)) atTop
-        (𝓝 (Cutoff.weakCollision (K.angularTruncation ε) g h (fun v => conj (f v))))) ∧
-    Tendsto (fun ε => Cutoff.weakCollision (K.angularTruncation ε) g h (fun v => conj (f v)))
-      (𝓝[>] 0) (𝓝 (weakCollision K g h (fun v => conj (f v)))) := by
+        (𝓕 (fun v : Vel d ↦ (K.kin ‖v‖ : ℂ))) (𝓕 (fun v ↦ (g v : ℂ)))
+        (𝓕 (fun v ↦ (h v : ℂ))) (𝓕 f)) atTop
+        (𝓝 (Cutoff.weakCollision (K.angularTruncation ε) g h (fun v ↦ conj (f v))))) ∧
+    Tendsto (fun ε ↦ Cutoff.weakCollision (K.angularTruncation ε) g h (fun v ↦ conj (f v)))
+      (𝓝[>] 0) (𝓝 (weakCollision K g h (fun v ↦ conj (f v)))) := by
   have hfc : Continuous f := by
     simpa only [Pi.star_def, starRingEnd_apply, star_star] using hfd.continuous.star
-  refine ⟨fun ε hε => ?_, tendsto_weakCollision_angularTruncation hK hk hg.aemeasurable
+  refine ⟨fun ε hε ↦ ?_, tendsto_weakCollision_angularTruncation hK hk hg.aemeasurable
     hh.aemeasurable hfd hM hM₁ hL hrem⟩
   exact Cutoff.tendsto_fourierInteractionPartialSum χ (K.isGradCutoff_angularTruncation hK hε)
     (K.measurable_angularTruncation_ang hb ε) (hforward.angularTruncation ε) hρ
@@ -671,26 +671,26 @@ theorem fourierInteractions_angularTruncation (χ : Besov.Cutoff (Vel d))
 weak-form interface for the localized kinetic factors in `W₁` and `W₄`. -/
 theorem Cutoff.signedWeakCollision_eq_integral_fourierCollisionDensity
     {K : CollisionKernel d} (hK : Cutoff.IsGradCutoff K) (hb : Measurable K.ang)
-    {φ : ℝ → ℝ} (hφ : Measurable φ) (hΦ : Integrable (fun z : Vel d => φ ‖z‖))
+    {φ : ℝ → ℝ} (hφ : Measurable φ) (hΦ : Integrable (fun z : Vel d ↦ φ ‖z‖))
     {g h : Vel d → ℝ} (hg : Integrable g) (hh : Integrable h)
-    (hFh : Integrable (𝓕 (fun v => (h v : ℂ)))) (hhc : Continuous h)
-    (hgh : Integrable (fun z : Vel d × Vel d => g z.2 * h z.1 * φ ‖z.1 - z.2‖)
+    (hFh : Integrable (𝓕 (fun v ↦ (h v : ℂ)))) (hhc : Continuous h)
+    (hgh : Integrable (fun z : Vel d × Vel d ↦ g z.2 * h z.1 * φ ‖z.1 - z.2‖)
       (volume.prod volume))
     {f : Vel d → ℂ} (hf : Integrable f) (hFf : Integrable (𝓕 f)) (hfc : Continuous f) :
-    Cutoff.signedWeakCollision K φ g h (fun v => conj (f v)) =
-      ∫ x, fourierCollisionDensity K (𝓕 (fun v : Vel d => (φ ‖v‖ : ℂ)))
-          (𝓕 (fun v => (g v : ℂ))) (𝓕 (fun v => (h v : ℂ))) (𝓕 f) x
+    Cutoff.signedWeakCollision K φ g h (fun v ↦ conj (f v)) =
+      ∫ x, fourierCollisionDensity K (𝓕 (fun v : Vel d ↦ (φ ‖v‖ : ℂ)))
+          (𝓕 (fun v ↦ (g v : ℂ))) (𝓕 (fun v ↦ (h v : ℂ))) (𝓕 f) x
         ∂(volume.prod ((sphereMeasure d).prod volume)) := by
   let P (s : Bool) : CollisionKernel d :=
-    { kin := fun r => max (if s then φ r else -φ r) 0
+    { kin := fun r ↦ max (if s then φ r else -φ r) 0
       ang := K.ang
-      kin_nonneg := fun _ => le_max_right _ _
+      kin_nonneg := fun _ ↦ le_max_right _ _
       ang_nonneg := K.ang_nonneg }
-  let pf := fun v : Vel d => conj (f v)
-  let Φ := fun v : Vel d => (φ ‖v‖ : ℂ)
-  let Ψ (s : Bool) := fun v : Vel d => ((P s).kin ‖v‖ : ℂ)
-  let G : Vel d → ℂ := 𝓕 (fun v => (g v : ℂ))
-  let H : Vel d → ℂ := 𝓕 (fun v => (h v : ℂ))
+  let pf := fun v : Vel d ↦ conj (f v)
+  let Φ := fun v : Vel d ↦ (φ ‖v‖ : ℂ)
+  let Ψ (s : Bool) := fun v : Vel d ↦ ((P s).kin ‖v‖ : ℂ)
+  let G : Vel d → ℂ := 𝓕 (fun v ↦ (g v : ℂ))
+  let H : Vel d → ℂ := 𝓕 (fun v ↦ (h v : ℂ))
   have hsplit (r : ℝ) : (P true).kin r - (P false).kin r = φ r := by
     by_cases hr : 0 ≤ φ r
     · simp [P, max_eq_left hr, max_eq_right (neg_nonpos.mpr hr)]
@@ -706,9 +706,9 @@ theorem Cutoff.signedWeakCollision_eq_integral_fourierCollisionDensity
       exact max_le (by simpa only [Real.norm_eq_abs] using neg_le_abs (φ r)) (norm_nonneg _)
     · change max (φ r) 0 ≤ ‖φ r‖
       exact max_le (by simpa only [Real.norm_eq_abs] using le_abs_self (φ r)) (norm_nonneg _)
-  have hΨr (s : Bool) : Integrable (fun z : Vel d => (P s).kin ‖z‖) :=
+  have hΨr (s : Bool) : Integrable (fun z : Vel d ↦ (P s).kin ‖z‖) :=
     hΦ.norm.mono' ((hm s).comp measurable_norm).aestronglyMeasurable
-      (ae_of_all _ fun z => hnorm s ‖z‖)
+      (ae_of_all _ fun z ↦ hnorm s ‖z‖)
   have hΨ (s : Bool) : Integrable (Ψ s) := (hΨr s).ofReal
   have hphys (s : Bool) : Integrable (cutoffCollisionDensity (P s) g h pf)
       ((volume.prod volume).prod (sphereMeasure d)) := by
@@ -719,7 +719,7 @@ theorem Cutoff.signedWeakCollision_eq_integral_fourierCollisionDensity
     · refine hgh.norm.mono' ((hg.aestronglyMeasurable.comp_snd.mul
         hh.aestronglyMeasurable.comp_fst).mul
           ((hm s).comp (measurable_fst.sub measurable_snd).norm).aestronglyMeasurable) ?_
-      exact ae_of_all _ fun z => by
+      exact ae_of_all _ fun z ↦ by
         simp only [norm_mul]
         exact mul_le_mul_of_nonneg_left (hnorm s _) (mul_nonneg (norm_nonneg _) (norm_nonneg _))
     · intro v
@@ -734,7 +734,7 @@ theorem Cutoff.signedWeakCollision_eq_integral_fourierCollisionDensity
       (FourierL2.continuous_fourier_of_integrable (hg.ofReal (𝕜 := ℂ))).measurable
       (FourierL2.continuous_fourier_of_integrable (hh.ofReal (𝕜 := ℂ))).measurable
       (FourierL2.continuous_fourier_of_integrable hf).measurable hFh hFf
-      (integral_nonneg fun _ => norm_nonneg _) (FourierL2.norm_fourier_le _)
+      (integral_nonneg fun _ ↦ norm_nonneg _) (FourierL2.norm_fourier_le _)
       (FourierL2.norm_fourier_le _)
   have he (s : Bool) : Cutoff.weakCollision (P s) g h pf =
       ∫ x, fourierCollisionDensity (P s) (𝓕 (Ψ s)) G H (𝓕 f) x
@@ -749,13 +749,13 @@ theorem Cutoff.signedWeakCollision_eq_integral_fourierCollisionDensity
     rw [integral_integral_integral_eq_integral_prod (hphys true),
       integral_integral_integral_eq_integral_prod (hphys false),
       ← integral_sub (hphys true) (hphys false)]
-    have hs : Integrable (fun x => cutoffCollisionDensity (P true) g h pf x -
+    have hs : Integrable (fun x ↦ cutoffCollisionDensity (P true) g h pf x -
         cutoffCollisionDensity (P false) g h pf x)
         ((volume.prod volume).prod (sphereMeasure d)) := (hphys true).sub (hphys false)
     rw [← integral_integral_integral_eq_integral_prod hs]
     unfold Cutoff.signedWeakCollision
-    refine integral_congr_ae (ae_of_all _ fun v => integral_congr_ae (ae_of_all _ fun vs =>
-      integral_congr_ae (ae_of_all _ fun σ => ?_)))
+    refine integral_congr_ae (ae_of_all _ fun v ↦ integral_congr_ae (ae_of_all _ fun vs ↦
+      integral_congr_ae (ae_of_all _ fun σ ↦ ?_)))
     simp only [cutoffCollisionDensity, CollisionKernel.B,
       CollisionKernel.angularKernel_ang, CollisionKernel.angularKernel_kin, one_mul, ← sub_smul]
     congr 1
