@@ -851,6 +851,7 @@ import PDEResLib.Toolkit.MeasureTheory.Lp.WeightedLpApproximation
 import PDEResLib.Toolkit.MeasureTheory.Lp.WeightedLpIntersection
 import PDEResLib.Toolkit.MeasureTheory.RadonMeasures.FunctionalMass
 import PDEResLib.Toolkit.MeasureTheory.RadonMeasures.Representation
+import PDEResLib.Toolkit.MeasureTheory.RadonMeasures.VagueCompactness
 import PDEResLib.Toolkit.MeasureTheory.RadonMeasures.WeakConvergence
 import PDEResLib.Toolkit.ODE.AbsolutelyContinuous
 import PDEResLib.Toolkit.ODE.Dynamics.Stability
@@ -946,9 +947,15 @@ import PDEResLib.Toolkit.PDE.LinearEvolution.Positivity.Stampacchia
 import PDEResLib.Toolkit.PDE.LinearEvolution.Setting
 import PDEResLib.Toolkit.PDE.LinearEvolution.Uniqueness
 import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.BrezisLieb
+import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.CriticalSpace
+import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.Extremals
 import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.Lions
+import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.MassAtInfinity
+import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.Rescaling
 import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.ReverseHolder
+import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.Subsequence
 import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.Trichotomy
+import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.VanishingLemma
 import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.DirectMethod
 import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.LowerSemicontinuity
 import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.Mazur
