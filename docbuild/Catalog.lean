@@ -488,6 +488,7 @@ import PDEResLib.Toolkit.Calculus.Gluing.Borel
 import PDEResLib.Toolkit.Calculus.Integration.ParametricIntervalIntegralSmooth
 import PDEResLib.Toolkit.Calculus.MultiIndex.MultiIndexEnumeration
 import PDEResLib.Toolkit.FunctionSpaces.BD.Korn
+import PDEResLib.Toolkit.FunctionSpaces.BD.RigidMotion
 import PDEResLib.Toolkit.FunctionSpaces.BD.Strain
 import PDEResLib.Toolkit.FunctionSpaces.BD.SymmetricPart
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Basic
