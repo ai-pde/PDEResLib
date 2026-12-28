@@ -8,8 +8,8 @@ For a smooth compactly supported vector field `φ` on `E`,
 `∫ |sym ∇φ|² = (∫ |∇φ|² + ∫ (div φ)²) / 2`. Hence `∫ |∇φ|² ≤ 2 ∫ |sym ∇φ|²`, and the inequality
 extends to `W₀^{1,2}(Ω; E)` for every open set `Ω`, with the constant `√2` for the norms.
 
-Korn's second inequality, for fields without boundary condition on a Lipschitz domain, is not
-proved here.
+Korn's second inequality, for fields without boundary condition, is in
+`PDEResLib.Toolkit.FunctionSpaces.BD.KornSecond` for bounded convex sets and finite unions of them.
 
 ## Main results
 

@@ -487,7 +487,10 @@ import PDEResLib.Toolkit.Calculus.DivergenceTheorem.PeriodicDivergenceTheorem
 import PDEResLib.Toolkit.Calculus.Gluing.Borel
 import PDEResLib.Toolkit.Calculus.Integration.ParametricIntervalIntegralSmooth
 import PDEResLib.Toolkit.Calculus.MultiIndex.MultiIndexEnumeration
+import PDEResLib.Toolkit.FunctionSpaces.BD.GaugeHardy
+import PDEResLib.Toolkit.FunctionSpaces.BD.HarmonicKorn
 import PDEResLib.Toolkit.FunctionSpaces.BD.Korn
+import PDEResLib.Toolkit.FunctionSpaces.BD.KornSecond
 import PDEResLib.Toolkit.FunctionSpaces.BD.PoincareKorn
 import PDEResLib.Toolkit.FunctionSpaces.BD.RigidMotion
 import PDEResLib.Toolkit.FunctionSpaces.BD.Strain
