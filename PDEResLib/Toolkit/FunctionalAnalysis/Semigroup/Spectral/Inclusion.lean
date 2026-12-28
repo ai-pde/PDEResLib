@@ -62,6 +62,7 @@ private def intOp (U : C0Semigroup ℂ X) (t : ℝ) (ht : 0 ≤ t) : X →L[ℂ]
     rw [sub_zero, abs_of_nonneg ht] at this
     linarith)
 
+/-- If `0 ≤ t`, then `intOp U t ht y` is the integral `∫ s in (0 : ℝ)..t, U s y`. -/
 private theorem intOp_apply (U : C0Semigroup ℂ X) (ht : 0 ≤ t) (y : X) :
     intOp U t ht y = ∫ s in (0 : ℝ)..t, U s y := rfl
 

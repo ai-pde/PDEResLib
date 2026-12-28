@@ -51,6 +51,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 local notation "dim" => Module.finrank ℝ
 
+/-- `{y : E | s < ‖y‖ ∧ ‖y‖ < t}` is measurable. -/
 theorem measurableSet_openAnnulus (s t : ℝ) : MeasurableSet {y : E | s < ‖y‖ ∧ ‖y‖ < t} :=
   (measurableSet_lt measurable_const measurable_norm).inter
     (measurableSet_lt measurable_norm measurable_const)

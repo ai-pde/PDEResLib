@@ -117,6 +117,7 @@ noncomputable def coordReflection (i : Fin n) :
     EuclideanSpace ℝ (Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n) :=
   (ℝ ∙ (EuclideanSpace.single i (1 : ℝ)))ᗮ.reflection
 
+/-- `coordReflection i p` equals `p - (2 * p i) • EuclideanSpace.single i (1 : ℝ)`. -/
 theorem coordReflection_apply (i : Fin n) (p : EuclideanSpace ℝ (Fin n)) :
     coordReflection i p = p - (2 * p i) • EuclideanSpace.single i (1 : ℝ) := by
   have he : ‖(EuclideanSpace.single i (1 : ℝ) : EuclideanSpace ℝ (Fin n))‖ = 1 := by
@@ -128,12 +129,14 @@ theorem coordReflection_apply (i : Fin n) (p : EuclideanSpace ℝ (Fin n)) :
   rw [two_nsmul, two_mul, add_smul, sub_eq_add_neg, neg_add, ← add_smul]
   abel
 
+/-- `coordReflection i p i` equals `-(p i)`. -/
 @[simp] theorem coordReflection_apply_same (i : Fin n) (p : EuclideanSpace ℝ (Fin n)) :
     coordReflection i p i = -(p i) := by
   rw [coordReflection_apply]
   simp
   ring
 
+/-- If `j ≠ i`, then `coordReflection i p j` equals `p j`. -/
 @[simp] theorem coordReflection_apply_of_ne {i j : Fin n} (h : j ≠ i)
     (p : EuclideanSpace ℝ (Fin n)) : coordReflection i p j = p j := by
   rw [coordReflection_apply]

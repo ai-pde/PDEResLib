@@ -132,6 +132,7 @@ theorem norm_exp_smul_apply (hK : IsSkewAdjointCLM K) (t : ℝ) (z : E) :
   simp only [exp_zero_smul, one_apply_eq_self, real_inner_self_eq_norm_sq] at hconst
   exact (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 hconst
 
+/-- If `K` is skew-adjoint, then the norm of `exp (t • K)` is bounded above by `1`. -/
 theorem opNorm_exp_smul_le (hK : IsSkewAdjointCLM K) (t : ℝ) : ‖exp (t • K)‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun z ↦ by
     rw [hK.norm_exp_smul_apply, one_mul]
@@ -526,6 +527,7 @@ def yosida (n : ℕ) : E →L[ℝ] E :=
     + resolvent hA hR (-((n : ℝ) + 1)) (neg_natSucc_ne_zero n))
 
 omit [CompleteSpace E] in
+/-- `yosida hA hR n` is skew-adjoint. -/
 theorem yosida_skewAdjoint (n : ℕ) : IsSkewAdjointCLM (yosida hA hR n) := by
   intro x y
   simp only [yosida, smul_apply, add_apply, inner_smul_left, inner_smul_right, inner_add_left,
@@ -592,17 +594,20 @@ variable {S : ℝ → E →L[ℝ] E}
 include hS
 
 omit [CompleteSpace E] in
+/-- `S 0` equals one. -/
 theorem limit_zero : S 0 = 1 := by
   ext y
   refine tendsto_nhds_unique (hS 0 y) ?_
   simp only [exp_zero_smul, one_apply_eq_self]
   exact tendsto_const_nhds
 
+/-- The norm of `S t y` equals the norm of `y`. -/
 theorem limit_norm (t : ℝ) (y : E) : ‖S t y‖ = ‖y‖ := by
   refine tendsto_nhds_unique (hS t y).norm ?_
   exact tendsto_const_nhds.congr fun n ↦
     ((yosida_skewAdjoint hA hR n).norm_exp_smul_apply t y).symm
 
+/-- `S (s + t)` equals `S s * S t`. -/
 theorem limit_add (s t : ℝ) : S (s + t) = S s * S t := by
   ext y
   refine tendsto_nhds_unique (hS (s + t) y) ?_
@@ -686,6 +691,7 @@ theorem tendstoLocallyUniformly_exp_yosida {y : ℕ → E} {y₀ : E} (hy : Tend
     mul_le_mul_of_nonneg_right htT (norm_nonneg _)
   linarith
 
+/-- The map `fun t ↦ S t y` is continuous. -/
 theorem continuous_limit (y : E) : Continuous fun t ↦ S t y :=
   (tendstoLocallyUniformly_exp_yosida hA hR hS (tendsto_const_nhds (x := y))).continuous
     (Eventually.of_forall fun n ↦ continuous_exp_smul_apply (yosida hA hR n) y).frequently

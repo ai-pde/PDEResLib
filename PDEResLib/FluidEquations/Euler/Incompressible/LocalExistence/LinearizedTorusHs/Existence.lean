@@ -53,6 +53,7 @@ noncomputable def solenoidalTriple (s : ℝ) : GelfandTriple (Solenoidal d (s + 
   ⟨TorusSobolev.Solenoidal.inclusion (by linarith), TorusSobolev.Solenoidal.inclusion_injective _,
       TorusSobolev.Solenoidal.denseRange_inclusion _⟩
 
+/-- If `2 ≤ Fintype.card d`, then `Basis (solenoidalTriple d s)` is nonempty. -/
 theorem exists_solenoidalBasis (hd : 2 ≤ Fintype.card d) : Nonempty (Basis (solenoidalTriple d s))
     :=
   exists_basis _ (TorusSobolev.Solenoidal.not_finiteDimensional hd)
@@ -70,10 +71,14 @@ noncomputable def linEulerForm (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (v : �
     (t : ℝ) : Solenoidal d s →L[ℝ] Solenoidal d (s + 1) →L[ℝ] ℝ :=
   (rpair (d := d) (s := s)).bilinearComp (drift hs (v t)) (solenoidal d (s + 1)).subtypeL
 
+/-- The drift is the transport operator on the underlying vector fields, with one derivative lost.
+-/
 theorem drift_apply (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (v h : Solenoidal d s) :
     drift hs v h = transport (r := s - 1) (by linarith) (by linarith) (v : VectorField d s)
       (VectorField.inclusion (t := s - 1 + 1) (by linarith) (h : VectorField d s)) := rfl
 
+/-- If `(Fintype.card d : ℝ) / 2 + 1 < s`, then the norm of `drift hs v h` is bounded above by
+`transportConst d (s - 1) * ‖v‖ * ‖h‖`. -/
 theorem norm_drift_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (v h : Solenoidal d s) :
     ‖drift hs v h‖ ≤ transportConst d (s - 1) * ‖v‖ * ‖h‖ := by
   rw [drift_apply]
@@ -83,6 +88,8 @@ theorem norm_drift_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (v h : Solenoida
   · exact le_rfl
   · exact norm_inclusion_le _ _
 
+/-- If `(Fintype.card d : ℝ) / 2 + 1 < s`, then `linEulerForm hs v t h w` equals `(pair (drift hs
+(v t) h) (w : VectorField d (s + 1))).re`. -/
 theorem linEulerForm_apply (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (v : ℝ → Solenoidal d s) (t : ℝ)
     (h : Solenoidal d s) (w : Solenoidal d (s + 1)) :
     linEulerForm hs v t h w = (pair (drift hs (v t) h) (w : VectorField d (s + 1))).re := by

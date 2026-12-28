@@ -775,7 +775,7 @@ namespace L55
 variable {γ : ℝ} (Wt : SpatialWeight)
 
 /-- If `a` is smooth, then there exists `b : Vel 3 → ℝ` such that `b` is smooth and `ddL l (fun X
-_ => a X)` is given pointwise by `fun X _ ↦ b X`. -/
+_ ↦ a X)` is given pointwise by `fun X _ ↦ b X`. -/
 theorem ddL_liftX' {a : Vel 3 → ℝ} (ha : ContDiff ℝ ∞ a) (l : List (Vel 3 × Vel 3)) :
     ∃ b : Vel 3 → ℝ, ContDiff ℝ ∞ b ∧ ddL l (fun X _ ↦ a X) = fun X _ ↦ b X := by
   induction l with

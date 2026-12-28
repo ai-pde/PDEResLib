@@ -76,6 +76,7 @@ def aeBoundedSet (μ : Measure α) (p : ℝ≥0∞) (E : Type*) [NormedAddCommGr
     Set (Lp E p μ) :=
   {w | ∀ᵐ t ∂μ, ‖w t‖ ≤ C}
 
+/-- `aeBoundedSet μ p E C` is convex over `ℝ`. -/
 theorem convex_aeBoundedSet [Fact (1 ≤ p)] (C : ℝ) : Convex ℝ (aeBoundedSet μ p E C) := by
   intro w₁ hw₁ w₂ hw₂ a b ha hb hab
   have h1 : (a • w₁ + b • w₂ : Lp E p μ) =ᵐ[μ] fun t ↦ a • w₁ t + b • w₂ t := by
@@ -93,6 +94,7 @@ theorem convex_aeBoundedSet [Fact (1 ≤ p)] (C : ℝ) : Convex ℝ (aeBoundedSe
     _ = C := by rw [← add_mul, hab, one_mul]
 
 omit [NormedSpace ℝ E] in
+/-- `aeBoundedSet μ p E C` is closed. -/
 theorem isClosed_aeBoundedSet [Fact (1 ≤ p)] (C : ℝ) :
     IsClosed (aeBoundedSet μ p E C) := by
   rw [← isSeqClosed_iff_isClosed]

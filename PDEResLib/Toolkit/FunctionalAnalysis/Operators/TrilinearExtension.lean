@@ -15,6 +15,8 @@ variable {A B C T : Type*} [NormedAddCommGroup A] [NormedAddCommGroup B]
   [NormedAddCommGroup C] [NormedAddCommGroup T] [NormedSpace ℝ A] [NormedSpace ℝ B]
   [NormedSpace ℝ C] [NormedSpace ℝ T] [CompleteSpace T]
 
+/-- A bilinear map bounded in the norm induced by a dense inclusion extends continuously in its
+second argument and retains each pointwise norm bound. -/
 private theorem exists_extend_bilinear_right
     (f : X →ₗ[ℝ] Y →ₗ[ℝ] T) (j : Y →ₗ[ℝ] B) (hj : DenseRange j)
     (h : ∀ x, ∃ b : ℝ, ∀ y, ‖f x y‖ ≤ b * ‖j y‖) :

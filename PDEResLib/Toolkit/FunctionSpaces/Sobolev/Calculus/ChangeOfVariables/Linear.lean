@@ -78,6 +78,8 @@ def testFunctionComp (φ : 𝓓^{n}(Ω', F)) (T : E ≃ₜ E') (hT : ContDiff �
     rw [tsupport_comp_eq_preimage]
     exact (preimage_mono φ.tsupport_subset).trans hΩ⟩
 
+/-- If `T` is of differentiability order `n` and `T ⁻¹' Ω' ⊆ Ω`, then `testFunctionComp φ T hT hΩ
+x` equals `φ (T x)`. -/
 @[simp]
 theorem testFunctionComp_apply (φ : 𝓓^{n}(Ω', F)) (T : E ≃ₜ E') (hT : ContDiff ℝ n T)
     (hΩ : T ⁻¹' Ω' ⊆ Ω) (x : E) : testFunctionComp φ T hT hΩ x = φ (T x) :=
@@ -120,10 +122,12 @@ private theorem comap_symm_comap (L : E ≃L[ℝ] E') (Ω' : Opens E') :
   ext y
   simp
 
+/-- The Fréchet derivative of `Homeomorph.addRight a` at `x` is `ContinuousLinearMap.id ℝ E`. -/
 private theorem hasFDerivAt_addRight (a x : E) :
     HasFDerivAt (Homeomorph.addRight a) (ContinuousLinearMap.id ℝ E) x :=
   (hasFDerivAt_id x).add_const a
 
+/-- `(Homeomorph.addRight a).symm` is smooth. -/
 private theorem contDiff_addRight_symm (a : E) : ContDiff ℝ ∞ (Homeomorph.addRight a).symm :=
   contDiff_id.add contDiff_const
 
@@ -315,6 +319,7 @@ section ContinuousLinearEquiv
 variable [μ.IsAddHaarMeasure] [μ'.IsAddHaarMeasure] (L : E ≃L[ℝ] E')
 
 omit [FiniteDimensional ℝ E] in
+/-- There exists `c : ℝ≥0` such that `μ.map L.toHomeomorph` equals `c • μ'`. -/
 private theorem exists_map_toHomeomorph_eq_smul :
     ∃ c : ℝ≥0, μ.map L.toHomeomorph = c • μ' := by
   obtain ⟨c, -, hc⟩ := exists_map_continuousLinearEquiv_eq_smul μ μ' L
@@ -413,6 +418,7 @@ section Translation
 variable [μ.IsAddRightInvariant] (a : E)
 
 omit [NormedSpace ℝ E] [BorelSpace E] [FiniteDimensional ℝ E] in
+/-- `μ.map (Homeomorph.addRight a)` equals `(1 : ℝ≥0) • μ`. -/
 private theorem map_addRight_eq : μ.map (Homeomorph.addRight a) = (1 : ℝ≥0) • μ := by
   rw [one_smul]
   exact map_add_right_eq_self μ a

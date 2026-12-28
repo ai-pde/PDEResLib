@@ -355,9 +355,11 @@ def M1 (s : ℝ) (X V : Vel 3) : ℝ := maxwellian 1 (B.Ubar X) (B.thetaS s X) V
 /-- `M = M_{ρ̄_s,Ū,Θ̄_s}` (2.17a). -/
 def M (s : ℝ) (X V : Vel 3) : ℝ := maxwellian (B.rhoS s X) (B.Ubar X) (B.thetaS s X) V
 
+/-- `B.Rs s` is positive. -/
 theorem Rs_pos (s : ℝ) : 0 < B.Rs s :=
   mul_pos (by linarith [B.one_le_R0]) (Real.exp_pos _)
 
+/-- `soundField B.P.C X` is positive. -/
 theorem soundField_pos (X : Vel 3) : 0 < soundField B.P.C X := by
   obtain ⟨c, K, hc, h⟩ := B.P.sound_comparable
   exact lt_of_lt_of_le (mul_pos hc (Real.rpow_pos_of_pos (by unfold bracket; positivity) _)) (h X).1

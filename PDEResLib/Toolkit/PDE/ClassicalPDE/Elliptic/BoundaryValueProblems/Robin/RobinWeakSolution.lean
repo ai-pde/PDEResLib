@@ -57,6 +57,8 @@ def ofContinuousDomain (hb : IsBounded (Ω : Set E)) {f : E → ℝ} (hf : Conti
   ((memLp_restrict_of_continuousOn (μ := volume) hb.isCompact_closure
     hf.continuousOn).mono_measure (Measure.restrict_mono subset_closure le_rfl)).toLp f
 
+/-- If `(Ω : Set E)` is bounded and `f` is continuous, then `(ofContinuousDomain hb hf : E → ℝ)`
+agrees with `f` almost everywhere with respect to `volume.restrict (Ω : Set E)`. -/
 theorem ofContinuousDomain_ae_eq (hb : IsBounded (Ω : Set E)) {f : E → ℝ} (hf : Continuous f) :
     (ofContinuousDomain hb hf : E → ℝ) =ᵐ[volume.restrict (Ω : Set E)] f :=
   MemLp.coeFn_toLp _
@@ -66,6 +68,9 @@ def ofContinuousBoundary (hΩ : HasLipschitzBoundary (Ω : Set E)) (hb : IsBound
     {g : E → ℝ} (hg : Continuous g) : Lp ℝ 2 (boundaryMeasure (Ω : Set E)) :=
   (hΩ.memLp_boundaryMeasure hb hg.continuousOn 2).toLp g
 
+/-- Assume `HasLipschitzBoundary (Ω : Set E)`, `(Ω : Set E)` is bounded, and `g` is continuous.
+Then `(ofContinuousBoundary hΩ hb hg : E → ℝ)` agrees with `g` almost everywhere with respect to
+`boundaryMeasure (Ω : Set E)`. -/
 theorem ofContinuousBoundary_ae_eq (hΩ : HasLipschitzBoundary (Ω : Set E))
     (hb : IsBounded (Ω : Set E)) {g : E → ℝ} (hg : Continuous g) :
     (ofContinuousBoundary hΩ hb hg : E → ℝ) =ᵐ[boundaryMeasure (Ω : Set E)] g :=

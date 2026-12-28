@@ -41,6 +41,7 @@ def pointwiseCLM {r : ℝ} (hr : (n : ℝ) / 2 < r) (x : Sp n) (i : Fin m) :
     𝐇[n, m] r →L[ℝ] ℝ :=
   Complex.reCLM.comp (((evalAt hr x).comp (component i)).restrictScalars ℝ)
 
+/-- If `(n : ℝ) / 2 < r`, then `pointwiseCLM hr x i v` equals `pointwise n m hr v x i`. -/
 theorem pointwiseCLM_apply {r : ℝ} (hr : (n : ℝ) / 2 < r) (x : Sp n) (i : Fin m)
     (v : 𝐇[n, m] r) : pointwiseCLM hr x i v = pointwise n m hr v x i := rfl
 
@@ -67,6 +68,7 @@ theorem pointwise_drift (hs : (n : ℝ) / 2 + 1 < s) (hr : (n : ℝ) / 2 < s - 1
     ((mem_realSubmodule.1 v.2).inclusion _) rfl
     (pointwise_incl _ _ _ _)
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `linRhs a hs v 0 u t` equals `drift a hs (v t) (u t)`. -/
 theorem linRhs_zero (hs : (n : ℝ) / 2 + 1 < s) (v u : ℝ → 𝐇ᵣ[n, m] s) (t : ℝ) :
     linRhs a hs v 0 u t = drift a hs (v t) (u t) := by
   simp [linRhs]
@@ -116,6 +118,9 @@ theorem continuous_drift_self (hs : (n : ℝ) / 2 + 1 < s) :
   simp only [drift_apply, quasiOp_apply]
   fun_prop
 
+/-- Assume `(n : ℝ) / 2 + 1 < s`, `0 ≤ C₀`, `0 ≤ C₁`, `∀ v h : 𝐇ᵣ[n, m] s, ‖drift a hs v h‖ ≤ (C₀
++ C₁ * ‖v‖) * ‖h‖`, and `‖v‖ ≤ R`. Then the norm of `drift a hs v v` is bounded above by `(C₀ +
+C₁) * R * (1 + R)`. -/
 theorem norm_drift_self_le (hs : (n : ℝ) / 2 + 1 < s) {C₀ C₁ R : ℝ} (hC₀ : 0 ≤ C₀)
     (hC₁ : 0 ≤ C₁) (hD : ∀ v h : 𝐇ᵣ[n, m] s, ‖drift a hs v h‖ ≤ (C₀ + C₁ * ‖v‖) * ‖h‖)
     {v : 𝐇ᵣ[n, m] s} (hv : ‖v‖ ≤ R) : ‖drift a hs v v‖ ≤ (C₀ + C₁) * R * (1 + R) := by
@@ -144,6 +149,8 @@ theorem isLinSolution_congr_self (hs : (n : ℝ) / 2 + 1 < s) {u u' : ℝ → �
 
 /-! ### `Hˢ` solutions are classical -/
 
+/-- A Sobolev quasilinear solution admits a classical representative with a uniform pointwise
+bound on its deviation from the initial data. -/
 theorem exists_classical_of_isQuasiSolution (hs : (n : ℝ) / 2 + 1 < s) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ {T : ℝ}, 0 < T → ∀ {u₀ : 𝐇ᵣ[n, m] s} {u : ℝ → 𝐇ᵣ[n, m] s}
       {R : ℝ}, IsQuasiSolution a hs u₀ T u → (∀ᵐ t ∂(volume.restrict (Ioc 0 T)), ‖u t‖ ≤ R) →
@@ -280,6 +287,8 @@ theorem exists_classical_of_isQuasiSolution (hs : (n : ℝ) / 2 + 1 < s) :
 
 /-! ### Classical solutions bounded in `Hˢ` are `Hˢ` solutions -/
 
+/-- A classical representative satisfying the Sobolev hypotheses gives a quasilinear Sobolev
+solution with its value at zero as initial data. -/
 theorem isQuasiSolution_of_classical (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} (hT : 0 < T)
     {w : ℝ → 𝐇ᵣ[n, m] s} (hw : AEStronglyMeasurable w (volume.restrict (Ioc 0 T)))
     {R : ℝ} (hR : ∀ t ∈ Icc 0 T, ‖w t‖ ≤ R)

@@ -14,18 +14,25 @@ namespace Heat
 -/
 
 
+/-- Convolution of the initial profile `g` with the heat kernel at time `t`. -/
 noncomputable def heatConvolutionHKND {n : ℕ} (α : ℝ) (g : E n → ℝ) (x : E n) (t : ℝ) : ℝ :=
   ∫ y, heatKernelND α (x - y) t * g y
 
+/-- The time derivative of the heat kernel at fixed spatial displacement. -/
 noncomputable def HKtND {n : ℕ} (α : ℝ) (x : E n) (t : ℝ) : ℝ :=
   deriv (fun τ ↦ heatKernelND α x τ) t
 
+/-- The spatial gradient of the heat kernel at fixed time. -/
 noncomputable def HKgradND {n : ℕ} (α : ℝ) (x : E n) (t : ℝ) : E n :=
   gradient (fun ξ ↦ heatKernelND α ξ t) x
 
+/-- The spatial Laplacian of the heat kernel at fixed time. -/
 noncomputable def HKlaplacianND {n : ℕ} (α : ℝ) (x : E n) (t : ℝ) : ℝ :=
   Δ (fun ξ ↦ heatKernelND α ξ t) x
 
+/-- If `0 < α` and `0 < t`, then `HKtND α x t` equals `(-((n : ℝ) / (2 * t)) * (1 / (Real.sqrt (4
+* Real.pi * α * t))^n)) * Real.exp (-‖x‖^2 / (4 * α * t)) + (1 / (Real.sqrt (4 * Real.pi * α *
+t))^n) * ((1 / (4 * α)) * (1 / t^2) * ‖x‖^2) * Real.exp (-‖x‖^2 / (4 * α * t))`. -/
 lemma HKtND_eq_derivative {n : ℕ} (hα : 0 < α) {t : ℝ} {x : E n} (ht : 0 < t) :
     HKtND α x t = ((-((n : ℝ) / (2 * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
        Real.exp (-‖x‖^2 / (4 * α * t))
@@ -34,12 +41,18 @@ lemma HKtND_eq_derivative {n : ℕ} (hα : 0 < α) {t : ℝ} {x : E n} (ht : 0 <
   unfold HKtND
   exact deriv_heatKernelND_t hα ht
 
+/-- If `0 < t` and `0 < α`, then `HKgradND α x t` equals `(-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 /
+(4 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • x`. -/
 lemma HKgradND_eq_derivative {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
     HKgradND α x t = (-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t)) *
       (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • x := by
   unfold HKgradND
   rw [gradient_heatKernelND_x hα ht]
 
+/-- If `0 < t` and `0 < α`, then `HKlaplacianND α x t` equals `(-((n : ℝ) / (2 * α * t)) * (1 /
+(Real.sqrt (4 * Real.pi * α * t))^n)) * Real.exp (-‖x‖^2 / (4 * α * t)) + (1 / (Real.sqrt (4 *
+Real.pi * α * t))^n) * ((1 / (4 * α^2)) * (1 / t^2) * ‖x‖^2) * Real.exp (-‖x‖^2 / (4 * α * t))`.
+-/
 lemma HKlaplacianND_eq_derivative {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
     HKlaplacianND α x t = ((-((n : ℝ) / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
        Real.exp (-‖x‖^2 / (4 * α * t))
@@ -53,10 +66,13 @@ lemma cont_HKtND {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0 < t) :
   simp_rw [HKtND_eq_derivative hα ht]
   continuity
 
+/-- If `0 < α` and `0 < t`, then `(fun y : E n ↦ HKtND α (x - y) t)` is almost everywhere
+strongly measurable. -/
 lemma meas_HKtND {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0 < t) :
   AEStronglyMeasurable (fun y : E n ↦ HKtND α (x - y) t) :=
   (cont_HKtND hα ht).aestronglyMeasurable
 
+/-- If `0 < α` and `0 < t`, then `(fun y : E n ↦ HKgradND α (x - y) t)` is continuous. -/
 lemma cont_HKgradND {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0 < t) :
   Continuous (fun y : E n ↦ HKgradND α (x - y) t) := by
   simp_rw [HKgradND_eq_derivative ht hα]
@@ -69,6 +85,8 @@ lemma cont_HKgradND {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0 < t)
     Continuous.mul (Continuous.mul continuous_const h_exp) continuous_const
   exact Continuous.smul h_coeff h_sub
 
+/-- If `0 < α` and `0 < t`, then `(fun y : E n ↦ HKgradND α (x - y) t)` is almost everywhere
+strongly measurable. -/
 lemma meas_HKgradND {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0 < t) :
   AEStronglyMeasurable (fun y : E n ↦ HKgradND α (x - y) t) :=
   (cont_HKgradND hα ht).aestronglyMeasurable
@@ -82,26 +100,35 @@ lemma meas_HKlaplacianND {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0
     AEStronglyMeasurable (fun y : E n ↦ HKlaplacianND α (x - y) t) :=
   (cont_HKlaplacianND hα ht).aestronglyMeasurable
 
+/-- `(fun y : E n ↦ heatKernelND α (x - y) t)` is continuous. -/
 lemma cont_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} :
   Continuous (fun y : E n ↦ heatKernelND α (x - y) t) := by
   unfold heatKernelND
   continuity
 
+/-- `(fun y : E n ↦ heatKernelND α (x - y) t)` is almost everywhere strongly measurable. -/
 lemma meas_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} :
   AEStronglyMeasurable (fun y : E n ↦ heatKernelND α (x - y) t) :=
   cont_heatKernelND.aestronglyMeasurable
 
+/-- The time-dependent uniform bound for the spatial gradient of the heat kernel. -/
 noncomputable def KgradND (n : ℕ) (α t : ℝ) : ℝ :=
   1 / (Real.sqrt (α * t) * (Real.sqrt (4 * Real.pi * α * t))^n)
 
+/-- The time-dependent uniform bound for the spatial Laplacian of the heat kernel. -/
 noncomputable def KlaplacianND (n : ℕ) (α t : ℝ) : ℝ :=
   ((n : ℝ) + 2 * Real.exp (-1)) / (2 * α * t * (Real.sqrt (4 * Real.pi * α * t))^n)
 
+/-- If `0 < α` and `0 < t`, then the exponential of `-‖v‖^2 / (4 * α * t)` is bounded above by
+`1`. -/
 lemma exp_heatND_le_one {n : ℕ} (v : E n) (α t : ℝ) (hα : 0 < α) (ht : 0 < t) :
     Real.exp (-‖v‖^2 / (4 * α * t)) ≤ 1 := by
   rw [Real.exp_le_one_iff, neg_div]
   exact neg_nonpos.mpr (by positivity)
 
+/-- If `0 < α` and `0 < t`, then for every `y : E n`, `heatKernelND α (x - y) t` is bounded below
+by `0` and `heatKernelND α (x - y) t` is bounded above by `1 / (Real.sqrt (4 * Real.pi * α *
+t))^n`. -/
 lemma heatKernelND_bound_pointwise {n : ℕ} {α t : ℝ} {x : E n}
     (hα : 0 < α) (ht : 0 < t) :
     ∀ y : E n, heatKernelND α (x - y) t ≥ 0 ∧
@@ -114,6 +141,8 @@ lemma heatKernelND_bound_pointwise {n : ℕ} {α t : ℝ} {x : E n}
     simpa using mul_le_mul_of_nonneg_left hexp
         (by positivity : 0 ≤ 1 / (Real.sqrt (4 * Real.pi * α * t))^n)
 
+/-- If `0 < α` and `0 < t`, then `(fun y : E n ↦ heatKernelND α (x - y) t)` belongs to $L^\infty$
+with respect to `volume`. -/
 lemma Linfty_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0 < t) :
     MemLp (fun y : E n ↦ heatKernelND α (x - y) t) ∞ volume := by
   refine memLp_top_of_bound meas_heatKernelND (1 / (Real.sqrt (4 * Real.pi * α * t))^n) ?_
@@ -121,6 +150,7 @@ lemma Linfty_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 
   rw [Real.norm_of_nonneg (heatKernelND_bound_pointwise hα ht y).1]
   exact (heatKernelND_bound_pointwise hα ht y).2
 
+/-- `x * Real.exp (-x)` is bounded above by the exponential of `-1`. -/
 lemma bound_norm_exp_neg_norm {x : ℝ} :
     x * Real.exp (-x) ≤ Real.exp (-1) := by
   simpa [← Real.exp_add, sub_eq_add_neg] using
@@ -132,6 +162,8 @@ lemma norm_sq_mul_exp_neg_mul_norm_sq_le {b : ℝ} (hb : 0 < b) (x : ℝ) :
   convert bound_norm_exp_neg_norm (x := b * x^2) using 1
   ring
 
+/-- If `0 < t` and `0 < α`, then the absolute value of `HKtND α x t` is bounded above by `((n + 2)
+/ (2 * t)) * cND n α t`. -/
 lemma pointwise_bound_HKtND {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
     |HKtND α x t| ≤ ((n + 2) / (2 * t)) * cND n α t := by
   simp_rw [HKtND_eq_derivative hα ht]
@@ -197,6 +229,8 @@ lemma HKtND_Linfinity_bound {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα :
   filter_upwards with y
   exact pointwise_bound_HKtND ht hα
 
+/-- If `0 < t` and `0 < α`, then the norm of `HKgradND α x t` is bounded above by `KgradND n α t`.
+-/
 lemma pointwise_bound_HKgradND {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
     ‖HKgradND α x t‖ ≤ KgradND n α t := by
   rw [HKgradND_eq_derivative ht hα]
@@ -342,6 +376,7 @@ lemma HKlaplacianND_Linfinity_bound {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t
   filter_upwards with y
   exact pointwise_bound_HKlaplacianND ht hα
 
+/-- Assume `0 < τ`, `0 < α`, and `τ ≤ t`. Then `cND n α t` is bounded above by `cND n α τ`. -/
 lemma mono_CoeffND {n : ℕ} {α t τ : ℝ} (hτ : 0 < τ) (hα : 0 < α) (hsize : τ ≤ t) :
     cND n α t ≤ cND n α τ := by
   have ht : 0 < t := lt_of_lt_of_le hτ hsize
@@ -359,6 +394,7 @@ lemma mono_CoeffND {n : ℕ} {α t τ : ℝ} (hτ : 0 < τ) (hα : 0 < α) (hsiz
     exact pow_le_pow_left₀ (by positivity) h_sqrt n
   exact (one_div_le_one_div (by positivity) (by positivity)).mpr h_le
 
+/-- If `0 < α` and `0 < t`, then `(fun x : E n ↦ heatKernelND α x t)` is integrable. -/
 lemma integrable_heatKernelND {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
     Integrable (fun x : E n ↦ heatKernelND α x t) := by
   unfold heatKernelND
@@ -409,6 +445,7 @@ lemma integrable_heatKernelND {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t)
 
   exact MeasureTheory.Integrable.comp_smul h_base_int hc
 
+/-- If `0 < α` and `0 < t`, then `(fun y : E n ↦ heatKernelND α (x - y) t)` is integrable. -/
 lemma integrable_heatKernelND_slice {n : ℕ} {α t : ℝ}
     (hα : 0 < α) (ht : 0 < t) (x : E n) :
     Integrable (fun y : E n ↦ heatKernelND α (x - y) t) := by
@@ -426,6 +463,8 @@ lemma integrable_heatKernelND_mul_of_Linfty
       (Eventually.of_forall fun y ↦ (norm_norm (g y)).trans_le (hBound y))
   simpa [mul_comm] using h
 
+/-- Assume `0 < α`, `0 < t`, and `g` is integrable. Then `(fun y : E n ↦ heatKernelND α (x - y) t
+* g y)` is integrable. -/
 lemma integrable_heatKernelND_mul_of_L1
     {n : ℕ} {α : ℝ} (g : E n → ℝ) {x : E n} {t : ℝ}
     (hα : 0 < α) (ht : 0 < t)
@@ -440,6 +479,9 @@ lemma integrable_heatKernelND_mul_of_L1
     rw [norm_mul, Real.norm_of_nonneg hy.1]
     exact mul_le_mul_of_nonneg_right hy.2 (norm_nonneg _)
 
+/-- Assume `0 < α`, `0 < t`, and `g` is integrable with respect to `volume`. Then `(fun y : E n ↦
+heatKernelND α (x - y) t * g y)` is almost everywhere strongly measurable with respect to
+`volume`. -/
 lemma aestronglyMeasurable_heatKernelND_mul
     {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0 < t) (g : E n → ℝ) (hg : Integrable g volume) :
       AEStronglyMeasurable (fun y : E n ↦ heatKernelND α (x - y) t * g y) volume := by
@@ -452,6 +494,8 @@ lemma eventually_aestronglyMeasurable_heatKernelND_mul
   have h_cont : Continuous (fun y : E n ↦ heatKernelND α (x - y) τ) := by continuity
   exact h_cont.aestronglyMeasurable.mul hg.aestronglyMeasurable
 
+/-- Assume `g` is integrable, `0 < α`, and `0 < t`. Then `(fun y : E n ↦ HKtND α (x - y) t * g
+y)` is almost everywhere strongly measurable with respect to `volume`. -/
 lemma aestronglyMeasurable_HKtND_mul
     {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ)
     (hg : Integrable g) (hα : 0 < α) (ht : 0 < t) :
@@ -466,12 +510,16 @@ lemma integ_HKtND_mul_of_L1
   exact hg.bdd_mul (c := ((n + 2) / (2 * t)) * cND n α t) (meas_HKtND hα ht)
     (Eventually.of_forall fun y ↦ pointwise_bound_HKtND ht hα)
 
+/-- Assume `g` is integrable, `0 < α`, and `0 < t`. Then `(fun y : E n ↦ g y • HKgradND α (x - y)
+t)` is almost everywhere strongly measurable with respect to `volume`. -/
 lemma aestronglyMeasurable_HKgradND_mul
     {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ)
     (hg : Integrable g) (hα : 0 < α) (ht : 0 < t) :
     AEStronglyMeasurable (fun y : E n ↦ g y • HKgradND α (x - y) t) volume := by
   exact hg.aestronglyMeasurable.smul (meas_HKgradND hα ht)
 
+/-- Assume `0 < α`, `0 < t`, and `g` is integrable. Then `(fun y : E n ↦ g y • HKgradND α (x - y)
+t)` is integrable. -/
 lemma integ_HKgradND_mul_of_L1
     {n : ℕ} {α : ℝ} (g : E n → ℝ) {x : E n} {t : ℝ}
     (hα : 0 < α) (ht : 0 < t)
@@ -503,6 +551,9 @@ lemma integ_HKlaplacianND_mul_of_L1
   exact hg.bdd_mul (c := KlaplacianND n α t) (meas_HKlaplacianND hα ht)
     (Eventually.of_forall fun y ↦ pointwise_bound_HKlaplacianND ht hα)
 
+/-- If `0 < t` and `0 < α`, then for almost every `y` with respect to `volume`, for every `τ ∈
+Metric.ball t (t / 2)`, the derivative of `fun τ' ↦ heatKernelND α (x - y) τ' * g y` at `τ` is
+`HKtND α (x - y) τ * g y`. -/
 lemma diff_HKtND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht : 0 < t) (hα : 0 < α) :
     ∀ᵐ y ∂volume, ∀ τ ∈ Metric.ball t (t / 2),
       HasDerivAt (fun τ' ↦ heatKernelND α (x - y) τ' * g y) (HKtND α (x - y) τ * g y) τ := by
@@ -512,6 +563,9 @@ lemma diff_HKtND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht : 0 
   simp_rw [HKtND_eq_derivative hα τ_pos]
   exact (hasDerivAt_heatKernelND_t α hα τ_pos).mul_const (g y)
 
+/-- If `0 < t` and `0 < α`, then for almost every `y` with respect to `volume`, for every `x' ∈
+Metric.ball x 1`, the Fréchet derivative of `fun x'' ↦ heatKernelND α (x'' - y) t * g y` at `x'`
+is `(g y) • (toDual ℝ (E n)) (HKgradND α (x' - y) t)`. -/
 lemma diff_HKgradND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht : 0 < t) (hα : 0 < α) :
     ∀ᵐ y ∂volume, ∀ x' ∈ Metric.ball x 1,
       HasFDerivAt (fun x'' ↦ heatKernelND α (x'' - y) t * g y) ((g y) •
@@ -577,6 +631,8 @@ lemma hasFDerivAt_HKgradND {n : ℕ} {α t : ℝ} {y x' : E n} (ht : 0 < t) (hα
   exact ((hasFDerivAt_HKgradND_coeff (x' - y) ht hα).comp x' (hasFDerivAt_sub_const x' y)).smul
       (hasFDerivAt_sub_const x' y)
 
+/-- Multiplication by the fixed data value gives the spatial derivative of the weighted heat
+kernel gradient in terms of its Hessian. -/
 lemma diff_HKlaplacianND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht : 0 < t) (hα : 0 < α) :
     ∀ᵐ y ∂volume, ∀ x' ∈ Metric.ball x 1,
       HasFDerivAt (fun x'' ↦ g y • HKgradND α (x'' - y) t)
@@ -591,6 +647,8 @@ lemma diff_HKlaplacianND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) 
   intro x' _
   exact (hasFDerivAt_HKgradND ht hα).const_smul (g y)
 
+/-- If `0 < α` and `0 < t`, then for every `τ ∈ Metric.ball t (t / 2)`, the absolute value of
+`HKtND α (x - y) τ * g y` is bounded above by `((n + 2) / t) * cND n α (t / 2) * |g y|`. -/
 lemma bound_HKtND_mul_loc {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t) (x y : E n) (g : E n → ℝ) :
     ∀ τ ∈ Metric.ball t (t / 2), |HKtND α (x - y) τ * g y| ≤ ((n + 2) / t) *
         cND n α (t / 2) * |g y| := by
@@ -605,6 +663,8 @@ lemma bound_HKtND_mul_loc {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t) (x 
   · linarith
   · exact mono_CoeffND (by positivity) hα hτ_le
 
+/-- Assume `0 < t`, `0 < α`, and `g` is integrable. Then the derivative of `(fun τ ↦ ∫ y,
+heatKernelND α (x - y) τ * g y ∂volume)` at `t` is `(∫ y, HKtND α (x - y) t * g y ∂volume)`. -/
 lemma swap_t_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht : 0 < t) (hα : 0 < α)
     (hg : Integrable g) :
     HasDerivAt (fun τ ↦ ∫ y, heatKernelND α (x - y) τ * g y ∂volume) (∫ y, HKtND α (x - y) t *
@@ -621,6 +681,8 @@ lemma swap_t_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht
     rw [Metric.mem_ball, Real.dist_eq] at hτ; linarith [abs_sub_lt_iff.mp hτ]
   exact aestronglyMeasurable_heatKernelND_mul hα hτ_pos g hg
 
+/-- If `0 < t` and `0 < α`, then for every `x' ∈ Metric.ball x 1`, the norm of `(g y) • (toDual ℝ
+(E n)) (HKgradND α (x' - y) t)` is bounded above by `KgradND n α t * ‖g y‖`. -/
 lemma bound_HKgradND_mul_loc {n : ℕ} {α t : ℝ} (ht : 0 < t) (hα : 0 < α) (x y : E n) (g : E n → ℝ) :
     ∀ x' ∈ Metric.ball x 1, ‖(g y) • (toDual ℝ (E n)) (HKgradND α (x' - y) t)‖ ≤
         KgradND n α t * ‖g y‖ := by
@@ -628,6 +690,8 @@ lemma bound_HKgradND_mul_loc {n : ℕ} {α t : ℝ} (ht : 0 < t) (hα : 0 < α) 
   rw [norm_smul, LinearIsometryEquiv.norm_map, mul_comm]
   exact mul_le_mul_of_nonneg_right (pointwise_bound_HKgradND ht hα) (norm_nonneg _)
 
+/-- Assume `g` is integrable, `0 < α`, and `0 < t`. Then `fun y ↦ (g y) • (toDual ℝ (E n))
+(HKgradND α (x - y) t)` is almost everywhere strongly measurable with respect to `volume`. -/
 lemma meas_HKgradND_mul_dual {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (hg : Integrable g)
     (hα : 0 < α) (ht : 0 < t) :
     AEStronglyMeasurable (fun y ↦ (g y) • (toDual ℝ (E n)) (HKgradND α (x - y) t)) volume := by
@@ -639,6 +703,9 @@ lemma meas_HKgradND_mul_dual {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) 
   exact Continuous.comp_aestronglyMeasurable (ContinuousLinearMap.continuous
       (toDual ℝ (E n)).toContinuousLinearMap) (aestronglyMeasurable_HKgradND_mul g hg hα ht)
 
+/-- Assume `0 < t`, `0 < α`, and `g` is integrable. Then the gradient of `(fun x' ↦ ∫ y,
+heatKernelND α (x' - y) t * g y ∂volume)` at `x` is the integral `∫ y, g y • HKgradND α (x - y) t
+∂volume`. -/
 lemma swap_grad_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht : 0 < t) (hα : 0 < α)
     (hg : Integrable g) :
     gradient (fun x' ↦ ∫ y, heatKernelND α (x' - y) t * g y ∂volume) x = ∫ y, g y •
@@ -665,16 +732,20 @@ lemma swap_grad_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) 
       (integ_HKgradND_mul_of_L1 g hα ht hg)]
   exact LinearIsometryEquiv.symm_apply_apply (toDual ℝ (E n)) _
 
+/-- The spatial Hessian of the heat kernel as a continuous linear map. -/
 noncomputable def HKhessianND {n : ℕ} (α : ℝ) (x : E n) (t : ℝ) : E n →L[ℝ] E n :=
   (-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n))
       • ContinuousLinearMap.id ℝ (E n) +
   (((1 / (4 * α^2 * t^2)) * Real.exp (-‖x‖^2 / (4 * α * t)) *
       (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • innerSL ℝ x).smulRight x
 
+/-- The time-dependent uniform bound for the operator norm of the spatial Hessian of the heat
+kernel. -/
 noncomputable def KHessianND (n : ℕ) (α t : ℝ) : ℝ :=
   (1 / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) +
   (1 / (α * t)) * Real.exp (-1) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)
 
+/-- `(fun p : (E n →L[ℝ] ℝ) × E n ↦ p.1.smulRight p.2)` is a bounded bilinear map over `ℝ`. -/
 lemma isBoundedBilinearMap_smulRight {n : ℕ} :
     IsBoundedBilinearMap ℝ (fun p : (E n →L[ℝ] ℝ) × E n ↦ p.1.smulRight p.2) := {
   add_left := fun f₁ f₂ v ↦ by
@@ -695,6 +766,7 @@ lemma isBoundedBilinearMap_smulRight {n : ℕ} :
     exact mul_le_mul_of_nonneg_right (ContinuousLinearMap.le_opNorm f z) (norm_nonneg _)⟩
 }
 
+/-- The map `fun y ↦ HKhessianND α (x - y) t` is continuous. -/
 lemma cont_HKhessianND {n : ℕ} {α t : ℝ} {x : E n} :
     Continuous (fun y ↦ HKhessianND α (x - y) t) := by
   unfold HKhessianND
@@ -707,6 +779,8 @@ lemma cont_HKhessianND {n : ℕ} {α t : ℝ} {x : E n} :
         ((innerSL ℝ).continuous.comp h_dist)).prodMk h_dist)
   exact (((continuous_const.mul h_exp).mul continuous_const).smul continuous_const).add h_term2
 
+/-- If `g` is integrable, then `fun y ↦ g y • HKhessianND α (x - y) t` is almost everywhere
+strongly measurable with respect to `volume`. -/
 lemma meas_HKhessianND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (hg : Integrable g):
     AEStronglyMeasurable (fun y ↦ g y • HKhessianND α (x - y) t) volume :=
   hg.aestronglyMeasurable.smul cont_HKhessianND.aestronglyMeasurable
@@ -723,6 +797,9 @@ lemma norm_HKhessianND_term1 {n : ℕ} {α t : ℝ} (v : E n) (ht : 0 < t) (hα 
   gcongr
   aesop
 
+/-- If `0 < t` and `0 < α`, then for almost every `y` with respect to `volume`, for every `x' ∈
+Metric.ball x 1`, the norm of `g y • HKhessianND α (x' - y) t` is bounded above by `KHessianND n α
+t * ‖g y‖`. -/
 lemma bound_HKhessianND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht : 0 < t) (hα : 0 < α) :
     ∀ᵐ y ∂volume, ∀ x' ∈ Metric.ball x 1, ‖g y • HKhessianND α (x' - y) t‖ ≤
         KHessianND n α t * ‖g y‖ := by
@@ -788,6 +865,8 @@ lemma bound_HKhessianND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (
   rw [norm_smul, mul_comm]
   exact mul_le_mul_of_nonneg_right bound_D (norm_nonneg _)
 
+/-- `LinearMap.trace ℝ (E n) ((c • innerSL ℝ x).smulRight x : E n →ₗ[ℝ] E n)` equals `c * ‖x‖^2`.
+-/
 lemma trace_smulRight_innerSL_eq {n : ℕ} (c : ℝ) (x : E n) :
     LinearMap.trace ℝ (E n) ((c • innerSL ℝ x).smulRight x : E n →ₗ[ℝ] E n) = c * ‖x‖^2 := by
   have h_eq : ((c • innerSL ℝ x).smulRight x : E n →ₗ[ℝ] E n) =
@@ -795,6 +874,8 @@ lemma trace_smulRight_innerSL_eq {n : ℕ} (c : ℝ) (x : E n) :
   erw [h_eq, LinearMap.trace_smulRight, LinearMap.smul_apply, innerSL_apply_apply,
       real_inner_self_eq_norm_sq, smul_eq_mul]
 
+/-- If `0 < t` and `0 < α`, then `LinearMap.trace ℝ (E n) (HKhessianND α x t : E n →ₗ[ℝ] E n)`
+equals `HKlaplacianND α x t`. -/
 lemma trace_HKhessianND {n : ℕ} {α t : ℝ} (x : E n) (ht : 0 < t) (hα : 0 < α) :
     LinearMap.trace ℝ (E n) (HKhessianND α x t : E n →ₗ[ℝ] E n) = HKlaplacianND α x t := by
   dsimp [HKhessianND]
@@ -803,6 +884,9 @@ lemma trace_HKhessianND {n : ℕ} {α t : ℝ} (x : E n) (ht : 0 < t) (hα : 0 <
   simp only [smul_eq_mul]
   ring
 
+/-- Assume `0 < t`, `0 < α`, and `g` is integrable. Then `LinearMap.trace ℝ (E n) ((∫ y, g y •
+HKhessianND α (x - y) t ∂volume : E n →L[ℝ] E n) : E n →ₗ[ℝ] E n)` is the integral `∫ y,
+HKlaplacianND α (x - y) t * g y ∂volume`. -/
 lemma integral_trace_comm_HKhessianND {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht : 0 < t)
     (hα : 0 < α) (hg : Integrable g) :
     LinearMap.trace ℝ (E n) ((∫ y, g y • HKhessianND α (x - y) t ∂volume : E n →L[ℝ] E
@@ -827,6 +911,8 @@ lemma integral_trace_comm_HKhessianND {n : ℕ} {α t : ℝ} {x : E n} (g : E n 
   change Tr (g y • HKhessianND α (x - y) t) = HKlaplacianND α (x - y) t * g y
   rw [map_smul, hTr, trace_HKhessianND _ ht hα, smul_eq_mul, mul_comm]
 
+/-- Assume `0 < t`, `0 < α`, and `g` is integrable. Then `Δ (fun x' ↦ ∫ y, heatKernelND α (x' -
+y) t * g y ∂volume) x` is the integral `∫ y, HKlaplacianND α (x - y) t * g y ∂volume`. -/
 lemma swap_laplacian_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht : 0 < t)
     (hα : 0 < α) (hg : Integrable g) :
     Δ (fun x' ↦ ∫ y, heatKernelND α (x' - y) t * g y ∂volume) x =
@@ -851,6 +937,9 @@ lemma swap_laplacian_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} (g : E n → 
   rw [h_deriv_full.fderiv]
   exact integral_trace_comm_HKhessianND g ht hα hg
 
+/-- Assume `0 < α`, `0 < t`, and `g` is integrable. Then for every `x : E n`, the derivative of
+`fun τ ↦ heatConvolutionHKND α g x τ` at `t` equals `α * Δ (fun x' ↦ heatConvolutionHKND α g x'
+t) x`. -/
 theorem heat_from_convolution_heatKernelND {n : ℕ} {α : ℝ} (g : E n → ℝ) (hα : 0 < α) (ht : 0 < t)
     (hg : Integrable g) :
     ∀ x : E n, deriv (fun τ ↦ heatConvolutionHKND α g x τ) t =

@@ -36,10 +36,13 @@ def scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) : 𝓢(V, ℂ) :=
   ((N ^ Module.finrank ℝ V : ℝ) : ℂ) •
     SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (scaleEquiv N hN.ne') (𝓕⁻ m)
 
+/-- If `0 < N`, then `scaledKernel m hN x` equals `((N ^ Module.finrank ℝ V : ℝ) : ℂ) * (𝓕⁻ m :
+𝓢(V, ℂ)) (N • x)`. -/
 theorem scaledKernel_apply (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (x : V) :
     scaledKernel m hN x = ((N ^ Module.finrank ℝ V : ℝ) : ℂ) * (𝓕⁻ m : 𝓢(V, ℂ)) (N • x) := by
   simp [scaledKernel]
 
+/-- `𝓕 ((𝓕⁻ m : 𝓢(V, ℂ)) : V → ℂ) ξ` equals `m ξ`. -/
 theorem fourier_fourierInv_apply (m : 𝓢(V, ℂ)) (ξ : V) :
     𝓕 ((𝓕⁻ m : 𝓢(V, ℂ)) : V → ℂ) ξ = m ξ := by
   rw [← SchwartzMap.fourier_coe, FourierTransform.fourier_fourierInv_eq]

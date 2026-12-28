@@ -53,6 +53,7 @@ def translateCLM (a : V) : 𝓢(V, E) →L[ℂ] 𝓢(V, E) :=
 abbrev translate (a : V) (φ : 𝓢(V, E)) : 𝓢(V, E) := translateCLM a φ
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- `translate a φ x` equals `φ (x - a)`. -/
 @[simp] theorem translate_apply (a : V) (φ : 𝓢(V, E)) (x : V) : translate a φ x = φ (x - a) := rfl
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in

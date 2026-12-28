@@ -63,6 +63,8 @@ namespace KineticTheory.LinearCauchy
 variable {d : ℕ} {ν : Measure (Vel d × Vel d)} [IsFiniteMeasureOnCompacts ν]
 
 omit [IsFiniteMeasureOnCompacts ν] in
+/-- If `g` belongs to $L^2$ with respect to `ν` and `h` belongs to $L^2$ with respect to `ν`, then
+`⟪hg.toLp g, hh.toLp h⟫` is the integral `∫ p, g p * h p ∂ν`. -/
 private theorem inner_toLp {g h : Vel d × Vel d → ℝ} (hg : MemLp g 2 ν) (hh : MemLp h 2 ν) :
     ⟪hg.toLp g, hh.toLp h⟫ = ∫ p, g p * h p ∂ν := by
   rw [L2.inner_def]

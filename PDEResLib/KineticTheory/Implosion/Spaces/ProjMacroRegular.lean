@@ -70,6 +70,7 @@ def bracketWeight : SpatialWeight where
     rw [fderiv_bracket_apply_self, abs_neg, abs_of_pos (inv_pos.2 (bracket_pos X))]
     exact inv_le_one_of_one_le₀ (one_le_bracket X)⟩
 
+/-- `bracketWeight.φ X` equals the velocity bracket of `X`. -/
 @[simp] theorem bracketWeight_φ (X : Vel 3) : bracketWeight.φ X = bracket X := rfl
 
 /-- At fixed `s ≥ 0`, `C̄_s` is bounded below (`C̄_s ≳ R_s^{1−r}`, BCGJVY (3.3a)). -/

@@ -11,6 +11,7 @@ open scoped ENNReal
 
 namespace ENNReal
 
+/-- If `x ^ 2 ≤ A * y ^ 2`, then `x` is bounded above by `A ^ (1 / 2 : ℝ) * y`. -/
 theorem le_rpow_half_mul_of_sq_le {x A y : ℝ≥0∞} (h : x ^ 2 ≤ A * y ^ 2) :
     x ≤ A ^ (1 / 2 : ℝ) * y := by
   refine (ENNReal.pow_le_pow_left_iff two_ne_zero).1 (h.trans_eq ?_)

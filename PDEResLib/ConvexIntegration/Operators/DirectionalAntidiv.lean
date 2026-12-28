@@ -450,7 +450,7 @@ theorem eLpNorm_smul_unitVec_le {g : (Fin d → ℝ) → ℝ}
   exact mul_le_of_le_one_right (norm_nonneg _) this
 
 /-- Assume `u` is continuous, `v` is continuous, and `1 ≤ p`. Then the $L^{p}$ seminorm of `fun x
-=> u x + v x` for `vol (Fin d)` is bounded above by `eLpNorm u p (vol (Fin d)) + eLpNorm v p (vol
+↦ u x + v x` for `vol (Fin d)` is bounded above by `eLpNorm u p (vol (Fin d)) + eLpNorm v p (vol
 (Fin d))`. -/
 theorem eLpNorm_fun_add_le {u v : (Fin d → ℝ) → ℝ} (hu : Continuous u) (hv : Continuous v)
     {p : ℝ≥0∞} (hp : 1 ≤ p) :

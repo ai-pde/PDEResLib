@@ -56,6 +56,7 @@ theorem weighted_elliptic (Wt : SpatialWeight) (k : ℕ) (η : ℝ) : ∃ K : �
     funext X
     simp [WEAux.G, PhaseCalc.dXL]
 
+/-- If `0 < ν`, then `yCoeff ν k α β` is positive. -/
 theorem yCoeff_pos {ν : ℝ} (hν : 0 < ν) (k : ℕ) (α β : MI) : 0 < yCoeff ν k α β := by
   unfold yCoeff
   have hf : (0 : ℝ) < α.fact := by

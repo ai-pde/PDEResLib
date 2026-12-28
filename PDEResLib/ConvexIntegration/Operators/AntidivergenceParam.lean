@@ -101,7 +101,7 @@ theorem contDiff_pd_param {F : ℝ → (Fin d → ℝ) → ℝ} (hF : ContDiff �
   exact (ContinuousLinearMap.apply ℝ ℝ _).contDiff.comp (hF.fderiv_right (m := ∞) (by simp))
 
 /-- If the uncurried form of `F` is smooth and the uncurried form of `G` is smooth, then `fun p :
-ℝ × (Fin d → ℝ) => dotProduct (grad (F p.1) p.2) (G p.1 p.2)` is smooth. -/
+ℝ × (Fin d → ℝ) ↦ dotProduct (grad (F p.1) p.2) (G p.1 p.2)` is smooth. -/
 theorem contDiff_dotProduct_grad_param {F : ℝ → (Fin d → ℝ) → ℝ} {G : ℝ → (Fin d → ℝ) → Fin d → ℝ}
     (hF : ContDiff ℝ ∞ (Function.uncurry F)) (hG : ContDiff ℝ ∞ (Function.uncurry G)) :
     ContDiff ℝ ∞ fun p : ℝ × (Fin d → ℝ) ↦ dotProduct (grad (F p.1) p.2) (G p.1 p.2) := by

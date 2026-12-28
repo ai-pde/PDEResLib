@@ -68,6 +68,7 @@ theorem goodPart_of_notMem {x : EuclideanSpace ℝ (Fin n)} (hx : x ∉ czSet f 
 theorem badPart_of_mem {Q : DyadicCube n} {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ Q.set) :
     badPart f l Q x = f x - ⨍ y in Q.set, f y := Set.indicator_of_mem hx _
 
+/-- If `x` lies outside `Q.set`, then `badPart f l Q x` vanishes. -/
 theorem badPart_of_notMem {Q : DyadicCube n} {x : EuclideanSpace ℝ (Fin n)} (hx : x ∉ Q.set) :
     badPart f l Q x = 0 := Set.indicator_of_notMem hx _
 

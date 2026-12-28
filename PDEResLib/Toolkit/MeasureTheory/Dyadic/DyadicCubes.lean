@@ -51,15 +51,20 @@ def set (Q : DyadicCube n) : Set (EuclideanSpace ℝ (Fin n)) :=
 def corner (Q : DyadicCube n) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i ↦ (Q.m i : ℝ) * 2 ^ Q.j
 
+/-- `Q.corner i` equals `(Q.m i : ℝ) * 2 ^ Q.j`. -/
 @[simp] theorem corner_apply (Q : DyadicCube n) (i : Fin n) :
     Q.corner i = (Q.m i : ℝ) * 2 ^ Q.j := rfl
 
+/-- `x` belongs to `Q.set` if and only if for every `i`, `(Q.m i : ℝ) * 2 ^ Q.j` is bounded above
+by `x i` and `x i` is strictly less than `((Q.m i : ℝ) + 1) * 2 ^ Q.j`. -/
 theorem mem_set_iff {Q : DyadicCube n} {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ Q.set ↔ ∀ i, (Q.m i : ℝ) * 2 ^ Q.j ≤ x i ∧ x i < ((Q.m i : ℝ) + 1) * 2 ^ Q.j :=
   Iff.rfl
 
+/-- `2 ^ j` is positive. -/
 theorem two_zpow_pos (j : ℤ) : (0 : ℝ) < 2 ^ j := zpow_pos two_pos j
 
+/-- `Q.corner` belongs to `Q.set`. -/
 theorem corner_mem_set (Q : DyadicCube n) : Q.corner ∈ Q.set := fun i ↦ by
   refine ⟨le_rfl, ?_⟩
   simp only [corner_apply]
@@ -75,6 +80,7 @@ theorem set_eq_preimage (Q : DyadicCube n) :
   ext x
   simp [set, Set.mem_pi]
 
+/-- `Q.set` is measurable. -/
 theorem measurableSet_set (Q : DyadicCube n) : MeasurableSet Q.set := by
   rw [set_eq_preimage]
   exact (MeasurableSet.univ_pi fun i ↦ measurableSet_Ico).preimage
@@ -89,10 +95,12 @@ theorem volume_set (Q : DyadicCube n) :
       ENNReal.ofReal ((2 : ℝ) ^ Q.j) := fun i ↦ by congr 1; ring
   simp only [this, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
+/-- The volume of `Q.set` is positive. -/
 theorem volume_set_pos (Q : DyadicCube n) : 0 < volume Q.set := by
   rw [volume_set]
   exact ENNReal.pow_pos (ENNReal.ofReal_pos.mpr (two_zpow_pos _)) n
 
+/-- The volume of `Q.set` is finite. -/
 theorem volume_set_ne_top (Q : DyadicCube n) : volume Q.set ≠ ∞ := by
   rw [volume_set]
   exact ENNReal.pow_ne_top ENNReal.ofReal_ne_top
@@ -103,11 +111,14 @@ theorem volume_set_ne_top (Q : DyadicCube n) : volume Q.set ≠ ∞ := by
 def cubeAt (j : ℤ) (x : EuclideanSpace ℝ (Fin n)) : DyadicCube n :=
   ⟨j, fun i ↦ ⌊x i / 2 ^ j⌋⟩
 
+/-- `(cubeAt j x).j` equals `j`. -/
 @[simp] theorem cubeAt_j (j : ℤ) (x : EuclideanSpace ℝ (Fin n)) : (cubeAt j x).j = j := rfl
 
+/-- `(cubeAt j x).m i` equals `⌊x i / 2 ^ j⌋`. -/
 @[simp] theorem cubeAt_m (j : ℤ) (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
     (cubeAt j x).m i = ⌊x i / 2 ^ j⌋ := rfl
 
+/-- `x` belongs to `(cubeAt j x).set`. -/
 theorem mem_cubeAt (j : ℤ) (x : EuclideanSpace ℝ (Fin n)) : x ∈ (cubeAt j x).set := by
   intro i
   have hj := two_zpow_pos j
@@ -193,8 +204,10 @@ theorem j_lt_of_ssubset {Q Q' : DyadicCube n} (h : Q.set ⊂ Q'.set) : Q.j < Q'.
 /-- The parent cube (generation `j + 1`). -/
 def parent (Q : DyadicCube n) : DyadicCube n := cubeAt (Q.j + 1) Q.corner
 
+/-- `Q.parent.j` equals `Q.j + 1`. -/
 @[simp] theorem parent_j (Q : DyadicCube n) : Q.parent.j = Q.j + 1 := rfl
 
+/-- `Q.set` is contained in `Q.parent.set`. -/
 theorem set_subset_parent (Q : DyadicCube n) : Q.set ⊆ Q.parent.set := by
   rw [parent]
   conv_lhs => rw [← cubeAt_eq_of_mem Q.corner_mem_set]
@@ -204,6 +217,7 @@ theorem parent_ne (Q : DyadicCube n) : Q ≠ Q.parent := fun h ↦ by
   have := congrArg DyadicCube.j h
   simp at this
 
+/-- `Q.j` is strictly less than `Q.parent.j`. -/
 theorem j_lt_parent_j (Q : DyadicCube n) : Q.j < Q.parent.j := by simp
 
 /-- `|Q̂| = 2^n |Q|`. -/
@@ -250,6 +264,8 @@ def closedSet (Q : DyadicCube n) : Set (EuclideanSpace ℝ (Fin n)) :=
   (WithLp.ofLp : EuclideanSpace ℝ (Fin n) → Fin n → ℝ) ⁻¹'
     Set.pi Set.univ fun i ↦ Icc ((Q.m i : ℝ) * 2 ^ Q.j) (((Q.m i : ℝ) + 1) * 2 ^ Q.j)
 
+/-- `x` belongs to `Q.closedSet` if and only if for every `i`, `(Q.m i : ℝ) * 2 ^ Q.j` is bounded
+above by `x i` and `x i` is bounded above by `((Q.m i : ℝ) + 1) * 2 ^ Q.j`. -/
 theorem mem_closedSet_iff {Q : DyadicCube n} {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ Q.closedSet ↔ ∀ i, (Q.m i : ℝ) * 2 ^ Q.j ≤ x i ∧ x i ≤ ((Q.m i : ℝ) + 1) * 2 ^ Q.j := by
   rw [closedSet, Set.mem_preimage, Set.mem_univ_pi]
@@ -260,6 +276,8 @@ def openSet (Q : DyadicCube n) : Set (EuclideanSpace ℝ (Fin n)) :=
   (WithLp.ofLp : EuclideanSpace ℝ (Fin n) → Fin n → ℝ) ⁻¹'
     Set.pi Set.univ fun i ↦ Ioo ((Q.m i : ℝ) * 2 ^ Q.j) (((Q.m i : ℝ) + 1) * 2 ^ Q.j)
 
+/-- `x` belongs to `Q.openSet` if and only if for every `i`, `(Q.m i : ℝ) * 2 ^ Q.j` is strictly
+less than `x i` and `x i` is strictly less than `((Q.m i : ℝ) + 1) * 2 ^ Q.j`. -/
 theorem mem_openSet_iff {Q : DyadicCube n} {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ Q.openSet ↔ ∀ i, (Q.m i : ℝ) * 2 ^ Q.j < x i ∧ x i < ((Q.m i : ℝ) + 1) * 2 ^ Q.j := by
   rw [openSet, Set.mem_preimage, Set.mem_univ_pi]
@@ -273,6 +291,7 @@ theorem openSet_subset_closedSet (Q : DyadicCube n) : Q.openSet ⊆ Q.closedSet 
   rw [mem_closedSet_iff]
   exact fun i ↦ ⟨(hx i).1.le, (hx i).2.le⟩
 
+/-- `Q.closedSet` is closed. -/
 theorem isClosed_closedSet (Q : DyadicCube n) : IsClosed Q.closedSet :=
   (isClosed_set_pi fun _ _ ↦ isClosed_Icc).preimage (PiLp.continuous_ofLp 2 _)
 
@@ -289,6 +308,7 @@ theorem interior_closedSet_nonempty (Q : DyadicCube n) : (interior Q.closedSet).
   intro i
   constructor <;> nlinarith
 
+/-- If `x ∈ Q.set`, then `Q.closedSet` is contained in `closedBall x (n * 2 ^ Q.j)`. -/
 theorem closedSet_subset_closedBall {Q : DyadicCube n} {x : EuclideanSpace ℝ (Fin n)}
     (hx : x ∈ Q.set) : Q.closedSet ⊆ closedBall x (n * 2 ^ Q.j) := fun y hy ↦ by
   rw [mem_closedSet_iff] at hy
@@ -320,9 +340,11 @@ theorem closedSet_ae_eq_set (Q : DyadicCube n) : Q.closedSet =ᵐ[volume] Q.set 
   exact (PiLp.volume_preserving_ofLp (ι := Fin n)).quasiMeasurePreserving.preimage_ae_eq
     Measure.pi_Ico_ae_eq_pi_Icc.symm
 
+/-- The volume of `Q.closedSet` equals the volume of `Q.set`. -/
 theorem volume_closedSet (Q : DyadicCube n) : volume Q.closedSet = volume Q.set :=
   measure_congr Q.closedSet_ae_eq_set
 
+/-- `∫⁻ x in Q.closedSet, f x` is the integral `∫⁻ x in Q.set, f x`. -/
 theorem setLIntegral_closedSet (Q : DyadicCube n) (f : EuclideanSpace ℝ (Fin n) → ℝ≥0∞) :
     ∫⁻ x in Q.closedSet, f x = ∫⁻ x in Q.set, f x := by
   rw [Measure.restrict_congr_set Q.closedSet_ae_eq_set]

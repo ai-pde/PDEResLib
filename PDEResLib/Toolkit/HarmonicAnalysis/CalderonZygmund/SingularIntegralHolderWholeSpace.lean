@@ -198,6 +198,7 @@ open Heat HomogeneousKernelAnnulus UnitSphereArea
 
 variable {n : ℕ}
 
+/-- `ℝⁿ` is nontrivial for `n ≥ 1`. -/
 theorem nontrivial_E (hn : 1 ≤ n) : Nontrivial (E n) := by
   have h : (EuclideanSpace.single (⟨0, by omega⟩ : Fin n) (1 : ℝ) : E n) ≠ 0 := by
     intro h
@@ -344,6 +345,7 @@ def holderConst (n : ℕ) (α : ℝ) : ℝ :=
   unitSphereArea n * (3 ^ α / α + 4 ^ α / α) + 3 ^ n * volume.real (ball (0 : E n) 1) +
     2 ^ (n + 1) * 2 ^ (α - 1) * unitSphereArea n / (1 - α)
 
+/-- If `0 < α` and `α < 1`, then `holderConst n α` is nonnegative. -/
 theorem holderConst_nonneg {α : ℝ} (hα : 0 < α) (hα1 : α < 1) : 0 ≤ holderConst n α := by
   unfold holderConst
   have h1 := unitSphereArea_nonneg n

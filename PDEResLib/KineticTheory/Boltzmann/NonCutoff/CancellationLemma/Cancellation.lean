@@ -343,7 +343,7 @@ private theorem integral_gainFun (hd : 2 ≤ d) {e : Vel d} (he : ‖e‖ = 1)
   ring
 
 /-- Assume `2 ≤ d`, `‖e‖ = 1`, `uncurry B` is measurable, and `0 ≤ ε`. Then `(fun σ : sphere (0 :
-Vel d) 1 => gainFun d B ε r ⟪e, (σ : Vel d)⟫)` is integrable with respect to `sphereMeasure d` if
+Vel d) 1 ↦ gainFun d B ε r ⟪e, (σ : Vel d)⟫)` is integrable with respect to `sphereMeasure d` if
 and only if `cancellationGain d B r` is integrable on `Ioc ε (π / 2)`. -/
 private theorem integrable_gainFun_iff (hd : 2 ≤ d) {e : Vel d} (he : ‖e‖ = 1)
     (hB : Measurable (uncurry B)) (hε : 0 ≤ ε) (r : ℝ) :

@@ -274,8 +274,8 @@ theorem integral_comp_collisionPair_eq (K : CollisionKernel d) (hk : Measurable 
 
 omit [NormedSpace ℝ E] in
 /-- Assume `K.kin` is measurable, `K.ang` is measurable, and `Ψ` is strongly measurable. Then `fun
-x => Ψ (collisionPair x)` is integrable with respect to `K.collisionMeasure` if and only if `fun x
-=> Ψ (collisionPair x).swap` is integrable with respect to `K.collisionMeasure`. -/
+x ↦ Ψ (collisionPair x)` is integrable with respect to `K.collisionMeasure` if and only if `fun x
+↦ Ψ (collisionPair x).swap` is integrable with respect to `K.collisionMeasure`. -/
 theorem integrable_comp_collisionPair_iff (K : CollisionKernel d) (hk : Measurable K.kin)
     (hb : Measurable K.ang) {Ψ : (Vel d × Vel d) × (Vel d × Vel d) → E}
     (hΨ : StronglyMeasurable Ψ) :

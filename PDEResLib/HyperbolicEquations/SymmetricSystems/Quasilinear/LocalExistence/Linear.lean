@@ -38,6 +38,7 @@ variable (n m) in
 def realTriple (s : ℝ) : GelfandTriple (𝐇ᵣ[n, m] (s + 1)) (𝐇ᵣ[n, m] s) :=
   ⟨realInclusion (by linarith), realInclusion_injective _, denseRange_realInclusion _⟩
 
+/-- If `0 < n` and `0 < m`, then `Basis (realTriple n m s)` is nonempty. -/
 theorem exists_realBasis (hn : 0 < n) (hm : 0 < m) : Nonempty (Basis (realTriple n m s)) := by
   haveI : Nontrivial (Sp n) :=
     ⟨⟨EuclideanSpace.single (⟨0, hn⟩ : Fin n) 1, 0, by simp⟩⟩
@@ -52,10 +53,15 @@ def drift (a : AffineCoeff n m) (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇ᵣ[n, m] 
     ((inclusion _ (s' := s - 1 + 1) (s := s) (by linarith)).restrictScalars ℝ)).comp
     (realSubmodule (Sp n) s (Fin m)).subtypeL
 
+/-- The drift in the real Gelfand triple is the quasilinear operator on the underlying Sobolev
+fields, with one derivative lost. -/
 theorem drift_apply (hs : (n : ℝ) / 2 + 1 < s) (v h : 𝐇ᵣ[n, m] s) :
     drift a hs v h = quasiOp a (r := s - 1) (by linarith) (by linarith) (v : 𝐇[n, m] s)
       (inclusion _ (s' := s - 1 + 1) (by linarith) (h : 𝐇[n, m] s)) := rfl
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then there exists `C₀ C₁ : ℝ` such that `C₀` is nonnegative and `C₁`
+is nonnegative and for every `v h : 𝐇ᵣ[n, m] s`, the norm of `drift a hs v h` is bounded above by
+`(C₀ + C₁ * ‖v‖) * ‖h‖`. -/
 theorem exists_norm_drift_le (hs : (n : ℝ) / 2 + 1 < s) :
     ∃ C₀ C₁ : ℝ, 0 ≤ C₀ ∧ 0 ≤ C₁ ∧
       ∀ v h : 𝐇ᵣ[n, m] s, ‖drift a hs v h‖ ≤ (C₀ + C₁ * ‖v‖) * ‖h‖ := by
@@ -77,6 +83,7 @@ theorem exists_norm_drift_le (hs : (n : ℝ) / 2 + 1 < s) :
   rw [e4]
   nlinarith [mul_le_mul_of_nonneg_left hi (mul_nonneg hC₁ hv)]
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `drift a hs v h` is real. -/
 theorem isReal_drift (hs : (n : ℝ) / 2 + 1 < s) (v h : 𝐇ᵣ[n, m] s) :
     IsRealVector (drift a hs v h) := by
   rw [drift_apply]
@@ -88,12 +95,16 @@ def linForm (a : AffineCoeff n m) (hs : (n : ℝ) / 2 + 1 < s) (v : ℝ → 𝐇
   (rpair (E := Sp n) (F := EuclideanSpace ℂ (Fin m)) (s := s)).bilinearComp (drift a hs (v t))
     (realSubmodule (Sp n) (s + 1) (Fin m)).subtypeL
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `linForm a hs v t h w` equals `(pair (drift a hs (v t) h) (w :
+𝐇[n, m] (s + 1))).re`. -/
 theorem linForm_apply (hs : (n : ℝ) / 2 + 1 < s) (v : ℝ → 𝐇ᵣ[n, m] s) (t : ℝ)
     (h : 𝐇ᵣ[n, m] s) (w : 𝐇ᵣ[n, m] (s + 1)) :
     linForm a hs v t h w = (pair (drift a hs (v t) h) (w : 𝐇[n, m] (s + 1))).re := by
   rw [linForm, ContinuousLinearMap.bilinearComp_apply]
   exact rpair_apply _ _
 
+/-- The embedding in the real Gelfand triple is the ordinary inclusion lowering the Sobolev order
+by one. -/
 theorem realTriple_ι (w : 𝐇ᵣ[n, m] (s + 1)) :
     ((realTriple n m s).ι w : 𝐇[n, m] s) = inclusion _ (by linarith) (w : 𝐇[n, m] (s + 1))
     := coe_realInclusion _ _

@@ -218,6 +218,7 @@ theorem rieszConst_pos {d α : ℝ} (hα : 0 < α) (hαd : α < d) : 0 < rieszCo
   have h3 : 0 < π ^ (α - d / 2) := Real.rpow_pos_of_pos Real.pi_pos _
   positivity
 
+/-- For almost every `x` with respect to `(volume : Measure V)`, `x` is nonzero. -/
 theorem ae_ne_zero [Nontrivial V] : ∀ᵐ x ∂(volume : Measure V), x ≠ 0 := by
   rw [ae_iff]
   have h : {a : V | ¬ a ≠ 0} = {0} := by ext a; simp

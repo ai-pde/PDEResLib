@@ -48,14 +48,17 @@ structure IsSymbolZero (N : ℕ) (A : ℕ → ℝ) (a : V → F) : Prop where
   bound : ∀ j : ℕ, j ≤ N → ∀ w : V, w ≠ 0 →
     ‖w‖ ^ j * ‖iteratedFDerivWithin ℝ j a {0}ᶜ w‖ ≤ A j
 
+/-- Derivatives over `ℝ` within `({0}ᶜ : Set V)` are unique. -/
 theorem uniqueDiffOn_punctured : UniqueDiffOn ℝ ({0}ᶜ : Set V) :=
   isOpen_compl_singleton.uniqueDiffOn
 
+/-- If `w ≠ 0`, then `w` belongs to `({0}ᶜ : Set V)`. -/
 theorem mem_punctured {w : V} (hw : w ≠ 0) : w ∈ ({0}ᶜ : Set V) :=
   Set.mem_compl_singleton_iff.mpr hw
 
 variable {N : ℕ} {A : ℕ → ℝ}
 
+/-- Assume `IsSymbolZero N A a`, `j ≤ N`, and `w ≠ 0`. Then `A j` is nonnegative. -/
 theorem IsSymbolZero.nonneg {a : V → F} (h : IsSymbolZero N A a) {j : ℕ} (hj : j ≤ N) {w : V}
     (hw : w ≠ 0) : 0 ≤ A j :=
   le_trans (by positivity) (h.bound j hj w hw)
@@ -66,10 +69,12 @@ theorem IsSymbolZero.norm_iteratedFDeriv_le {a : V → F} (h : IsSymbolZero N A 
   rw [← iteratedFDerivWithin_of_isOpen j isOpen_compl_singleton (mem_punctured hw)]
   exact h.bound j hj w hw
 
+/-- The order-zero symbol estimates remain valid through any smaller derivative order. -/
 theorem IsSymbolZero.of_le {a : V → F} (h : IsSymbolZero N A a) {M : ℕ} (hM : M ≤ N) :
     IsSymbolZero M A a :=
   ⟨h.contDiffOn.of_le (by exact_mod_cast hM), fun j hj w hw ↦ h.bound j (hj.trans hM) w hw⟩
 
+/-- Pointwise equal functions satisfy the same order-zero symbol estimates. -/
 theorem IsSymbolZero.congr {a b : V → F} (h : IsSymbolZero N A a) (hab : ∀ w, a w = b w) :
     IsSymbolZero N A b := by
   have : a = b := funext hab

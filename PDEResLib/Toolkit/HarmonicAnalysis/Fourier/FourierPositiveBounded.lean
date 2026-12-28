@@ -44,6 +44,7 @@ theorem gaussianFn_eq_ofReal (b : ℝ) (ξ : V) :
   ring_nf
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The norm of `gaussianFn V b ξ` equals the exponential of `-b * ‖ξ‖ ^ 2`. -/
 theorem norm_gaussianFn (b : ℝ) (ξ : V) : ‖gaussianFn V b ξ‖ = Real.exp (-b * ‖ξ‖ ^ 2) := by
   rw [gaussianFn_eq_ofReal, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
 
@@ -52,6 +53,7 @@ theorem continuous_gaussianFn (b : ℝ) : Continuous (gaussianFn V b) := by
   unfold gaussianFn
   fun_prop
 
+/-- If `0 < b`, then `gaussianFn V b` is integrable. -/
 theorem integrable_gaussianFn {b : ℝ} (hb : 0 < b) : Integrable (gaussianFn V b) := by
   have h := GaussianFourier.integrable_cexp_neg_mul_sq_norm_add (V := V) (b := (b : ℂ))
     (by simpa using hb) 0 0

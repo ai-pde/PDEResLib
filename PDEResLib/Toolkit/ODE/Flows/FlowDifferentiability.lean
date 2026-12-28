@@ -459,6 +459,7 @@ noncomputable def jointDeriv (F : E → E) (α : E → ℝ → E) (Y : E → ℝ
   (Y p.1 p.2).comp (ContinuousLinearMap.fst ℝ E ℝ) +
     (ContinuousLinearMap.snd ℝ E ℝ).smulRight (F (α p.1 p.2))
 
+/-- `jointDeriv F α Y p v` equals `Y p.1 p.2 v.1 + v.2 • F (α p.1 p.2)`. -/
 theorem jointDeriv_apply (F : E → E) (α : E → ℝ → E) (Y : E → ℝ → E →L[ℝ] E) (p : E × ℝ)
     (v : E × ℝ) : jointDeriv F α Y p v = Y p.1 p.2 v.1 + v.2 • F (α p.1 p.2) := by
   simp [jointDeriv]

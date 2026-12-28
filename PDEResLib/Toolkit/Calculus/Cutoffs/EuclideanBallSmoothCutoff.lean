@@ -39,12 +39,15 @@ theorem contDiff_arg (x₀ : E) (R : ℝ) : ContDiff ℝ ∞ (arg x₀ R) := by
     ContDiff.norm_sq ℝ (contDiff_id.sub contDiff_const)
   exact (contDiff_const.sub ((contDiff_const.mul h1).div_const _)).div_const _
 
+/-- `cutoff x₀ R` is smooth. -/
 theorem contDiff_cutoff (x₀ : E) (R : ℝ) : ContDiff ℝ ∞ (cutoff x₀ R) :=
   Real.smoothTransition.contDiff.comp (contDiff_arg x₀ R)
 
+/-- `cutoff x₀ R x` is nonnegative. -/
 theorem cutoff_nonneg (x₀ : E) (R : ℝ) (x : E) : 0 ≤ cutoff x₀ R x :=
   Real.smoothTransition.nonneg _
 
+/-- `cutoff x₀ R x` is bounded above by `1`. -/
 theorem cutoff_le_one (x₀ : E) (R : ℝ) (x : E) : cutoff x₀ R x ≤ 1 :=
   Real.smoothTransition.le_one _
 
@@ -77,6 +80,8 @@ theorem cutoff_eq_zero {x₀ : E} {R : ℝ} (hR : 0 < R) {x : E} (hx : 3 * R / 2
   rw [sub_nonpos, le_div_iff₀ hR2]
   nlinarith
 
+/-- If `0 < R`, then the support of `cutoff x₀ R` is contained in `Metric.closedBall x₀ (3 * R /
+2)`. -/
 theorem support_cutoff_subset {x₀ : E} {R : ℝ} (hR : 0 < R) :
     support (cutoff x₀ R) ⊆ Metric.closedBall x₀ (3 * R / 2) := by
   intro x hx
@@ -84,6 +89,8 @@ theorem support_cutoff_subset {x₀ : E} {R : ℝ} (hR : 0 < R) :
   by_contra h
   exact hx (cutoff_eq_zero hR (le_of_lt (not_le.mp h)))
 
+/-- If `0 < R`, then the topological support of `cutoff x₀ R` is contained in `Metric.closedBall
+x₀ (3 * R / 2)`. -/
 theorem tsupport_cutoff_subset {x₀ : E} {R : ℝ} (hR : 0 < R) :
     tsupport (cutoff x₀ R) ⊆ Metric.closedBall x₀ (3 * R / 2) :=
   closure_minimal (support_cutoff_subset hR) Metric.isClosed_closedBall
@@ -92,6 +99,7 @@ theorem tsupport_cutoff_subset_ball {x₀ : E} {R : ℝ} (hR : 0 < R) :
     tsupport (cutoff x₀ R) ⊆ Metric.ball x₀ (2 * R) :=
   (tsupport_cutoff_subset hR).trans (Metric.closedBall_subset_ball (by linarith))
 
+/-- If `0 < R`, then `cutoff x₀ R` has compact support. -/
 theorem hasCompactSupport_cutoff {x₀ : E} {R : ℝ} (hR : 0 < R) :
     HasCompactSupport (cutoff x₀ R) :=
   HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall x₀ _)

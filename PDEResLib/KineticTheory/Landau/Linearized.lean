@@ -406,7 +406,7 @@ def dirichletForm (γ ρ : ℝ) (u : Vel d) (θ : ℝ) (g g' : Vel d → ℝ) : 
       gradient (ratioM u θ g') v - gradient (ratioM u θ g') w⟫
 
 /-- If `f` is differentiable at `x` and `g` is differentiable at `x`, then the gradient of `fun y
-=> f y * g y` at `x` equals `f x • gradient g x + g x • gradient f x`. -/
+↦ f y * g y` at `x` equals `f x • gradient g x + g x • gradient f x`. -/
 theorem gradient_mul_eq {f g : Vel d → ℝ} {x : Vel d} (hf : DifferentiableAt ℝ f x)
     (hg : DifferentiableAt ℝ g x) :
     gradient (fun y ↦ f y * g y) x = f x • gradient g x + g x • gradient f x := by
@@ -883,7 +883,7 @@ theorem divergence_add {F G : Vel d → Vel d} {v : Vel d} (hF : DifferentiableA
   simp only [divergence, fderiv_fun_add hF hG, ContinuousLinearMap.toLinearMap_add, map_add]
 
 /-- If `f` is differentiable at `v` and `g` is differentiable at `v`, then the gradient of `fun x
-=> f x + g x` at `v` equals `gradient f v + gradient g v`. -/
+↦ f x + g x` at `v` equals `gradient f v + gradient g v`. -/
 theorem gradient_add_eq {f g : Vel d → ℝ} {v : Vel d} (hf : DifferentiableAt ℝ f v)
     (hg : DifferentiableAt ℝ g v) :
     gradient (fun x ↦ f x + g x) v = gradient f v + gradient g v := by

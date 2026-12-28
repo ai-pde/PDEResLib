@@ -423,6 +423,7 @@ lemma parabilinform_add_left {M : ℝ} (hP_bdd : P.IsBounded M) (u₁ u₂ v : H
   simp only [hx, hxu, mul_add, add_mul, Finset.sum_add_distrib]
   ring
 
+/-- `parabilinform P (k • u) v` equals `k * parabilinform P u v`. -/
 lemma parabilinform_smul_left (k : ℝ) (u v : H1Zero volume Ω ℝ) :
     parabilinform P (k • u) v = k * parabilinform P u v := by
   unfold parabilinform
@@ -434,6 +435,7 @@ lemma parabilinform_smul_left (k : ℝ) (u v : H1Zero volume Ω ℝ) :
   simp only [← Finset.mul_sum]
   ring
 
+/-- If `M` is bounded, then `parabilinform` preserves addition in the second argument. -/
 lemma parabilinform_add_right {M : ℝ} (hP_bdd : P.IsBounded M) (u v₁ v₂ : H1Zero volume Ω ℝ) :
     parabilinform P u (v₁ + v₂) = parabilinform P u v₁ + parabilinform P u v₂ := by
   unfold parabilinform
@@ -444,6 +446,7 @@ lemma parabilinform_add_right {M : ℝ} (hP_bdd : P.IsBounded M) (u v₁ v₂ : 
   simp only [hx, hxv, mul_add, Finset.sum_add_distrib]
   ring
 
+/-- `parabilinform P u (k • v)` equals `k * parabilinform P u v`. -/
 lemma parabilinform_smul_right (k : ℝ) (u v : H1Zero volume Ω ℝ) :
     parabilinform P u (k • v) = k * parabilinform P u v := by
   unfold parabilinform
@@ -455,10 +458,12 @@ lemma parabilinform_smul_right (k : ℝ) (u v : H1Zero volume Ω ℝ) :
   simp only [← Finset.mul_sum]
   ring
 
+/-- `parabilinform P 0 v` vanishes. -/
 lemma parabilinform_zero_left (v : H1Zero volume Ω ℝ) : parabilinform P 0 v = 0 := by
   rw [show (0 : H1Zero volume Ω ℝ) = (0 : ℝ) • v from (zero_smul ℝ v).symm,
       parabilinform_smul_left, zero_mul]
 
+/-- `parabilinform P u 0` vanishes. -/
 lemma parabilinform_zero_right (u : H1Zero volume Ω ℝ) : parabilinform P u 0 = 0 := by
   rw [show (0 : H1Zero volume Ω ℝ) = (0 : ℝ) • u from (zero_smul ℝ u).symm,
       parabilinform_smul_right, zero_mul]

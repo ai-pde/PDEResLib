@@ -57,33 +57,47 @@ local notation "E" => EuclideanSpace ℝ (Fin d)
 noncomputable def pd (i : Fin d) (f : E → ℝ) (x : E) : ℝ :=
   fderiv ℝ f x (EuclideanSpace.single i 1)
 
+/-- The topological support of `pd i f` is contained in the topological support of `f`. -/
 theorem tsupport_pd_subset (i : Fin d) (f : E → ℝ) : tsupport (pd i f) ⊆ tsupport f :=
   tsupport_dirDeriv_subset f _
 
+/-- If `x` lies outside the topological support of `f`, then `pd i f x` vanishes. -/
 theorem pd_eq_zero_of_notMem_tsupport {i : Fin d} {f : E → ℝ} {x : E} (hx : x ∉ tsupport f) :
     pd i f x = 0 :=
   image_eq_zero_of_notMem_tsupport fun h ↦ hx (tsupport_pd_subset i f h)
 
+/-- If `f` has compact support, then the partial derivative of `f` in direction `i` has compact
+support. -/
 theorem hasCompactSupport_pd {f : E → ℝ} (hf : HasCompactSupport f) (i : Fin d) :
     HasCompactSupport (pd i f) :=
   hasCompactSupport_dirDeriv hf _
 
+/-- If `f` is of differentiability order `n + 1`, then the partial derivative of `f` in direction
+`i` is of differentiability order `n`. -/
 theorem contDiff_pd {n : ℕ} {f : E → ℝ} (hf : ContDiff ℝ (n + 1) f) (i : Fin d) :
     ContDiff ℝ n (pd i f) :=
   contDiff_dirDeriv hf _
 
+/-- If `U` is open and `f` is of differentiability order `n + 1` on `U`, then the partial
+derivative of `f` in direction `i` is of differentiability order `n` on `U`. -/
 theorem contDiffOn_pd_of_isOpen {n : ℕ} {U : Set E} (hU : IsOpen U) {f : E → ℝ}
     (hf : ContDiffOn ℝ (n + 1) f U) (i : Fin d) : ContDiffOn ℝ n (pd i f) U :=
   contDiffOn_dirDeriv_of_isOpen hU hf _
 
+/-- If `U` is open and `f` is continuously differentiable on `U`, then `pd i f` is continuous on
+`U`. -/
 theorem continuousOn_pd_of_isOpen {U : Set E} (hU : IsOpen U) {f : E → ℝ}
     (hf : ContDiffOn ℝ 1 f U) (i : Fin d) : ContinuousOn (pd i f) U :=
   continuousOn_dirDeriv_of_isOpen hU hf _
 
+/-- If `f` is twice continuously differentiable at `x`, then `pd i (pd k f) x` equals `pd k (pd i
+f) x`. -/
 theorem pd_comm_of_contDiffAt {f : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x) (i k : Fin d) :
     pd i (pd k f) x = pd k (pd i f) x :=
   dirDeriv2_comm_of_contDiffAt hf _ _
 
+/-- If `f` is twice continuously differentiable, then `pd i (pd k f) x` equals `pd k (pd i f) x`.
+-/
 theorem pd_comm {f : E → ℝ} (hf : ContDiff ℝ 2 f) (i k : Fin d) (x : E) :
     pd i (pd k f) x = pd k (pd i f) x :=
   dirDeriv2_comm hf _ _ x

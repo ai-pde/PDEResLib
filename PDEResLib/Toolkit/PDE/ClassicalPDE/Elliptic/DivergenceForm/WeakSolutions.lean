@@ -76,6 +76,7 @@ noncomputable def bilinCLM (P : ParabolicCoeffs d) {M : ℝ} (hM : P.IsBounded M
       rw [Real.norm_eq_abs]
       exact parabilinform_bound P M hM u v)
 
+/-- If `M` is bounded, then `bilinCLM (Ω := Ω) P hM u v` equals `parabilinform P u v`. -/
 @[simp] lemma bilinCLM_apply (P : ParabolicCoeffs d) {M : ℝ} (hM : P.IsBounded M)
     (u v : H1Zero volume Ω ℝ) :
     bilinCLM (Ω := Ω) P hM u v = parabilinform P u v := rfl

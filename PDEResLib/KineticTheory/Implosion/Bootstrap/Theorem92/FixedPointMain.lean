@@ -26,12 +26,14 @@ namespace MacroStability
 variable {H : MacroStability B Q Wt P} {δ : ℝ} {hR : 1 ≤ δ ^ (-ellR Q.γ B.r)}
   {W1in : MacroField} {Fmin : PhaseFn} {Cb : ℕ → ℕ → ℝ → ℝ} {θ : ℝ}
 
+/-- `P.etaLow` is bounded above by `etaBar B.r`. -/
 theorem etaLow_le_etaBar_fpm : P.etaLow ≤ etaBar B.r := by
   have h1 := P.etaLow_gt
   have hr : 0 < B.r := lt_trans one_pos B.P.one_lt_r
   have h2 : 0 ≤ 4 * omega Q.γ B.r * B.r := by have := P.omega_pos; positivity
   linarith
 
+/-- `it.W n s` is a regular macro field at weight exponent `P.etaLow`. -/
 theorem FPIter.isMacroRegular_low (it : H.FPIter δ hR W1in Fmin Cb θ) (n : ℕ) (s : ℝ) :
     IsMacroRegular P.etaLow (it.W n s) :=
   isMacroRegular_mono_bs etaLow_le_etaBar_fpm ((it.adm n).1.2.1 s).1
@@ -57,6 +59,8 @@ theorem FPIter.X_sub_le (it : H.FPIter δ hR W1in Fmin Cb θ) (n N : ℕ) {s : �
     rw [add_comm (_ * _)]
     exact add_le_add (it.contr (n + N) s hs) ih
 
+/-- If `0 < δ` and `0 ≤ s`, then `H.X (2 * P.k) P.etaLow (it.W (n + N) s - it.W n s)` is bounded
+above by `2 * (1 / 2 : ℝ) ^ n * ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ)`. -/
 theorem FPIter.X_sub_le' (it : H.FPIter δ hR W1in Fmin Cb θ) (hδ : 0 < δ) (n N : ℕ) {s : ℝ}
     (hs : 0 ≤ s) : H.X (2 * P.k) P.etaLow (it.W (n + N) s - it.W n s) ≤
       2 * (1 / 2 : ℝ) ^ n * ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ) := by

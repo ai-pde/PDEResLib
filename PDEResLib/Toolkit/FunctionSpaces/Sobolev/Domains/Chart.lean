@@ -64,6 +64,9 @@ def graphCylinder (c : E) (ρ η : ℝ) : Set E :=
 
 variable {ℓ hv g}
 
+/-- `x` belongs to `graphCylinder ℓ hv g c ρ η` if and only if the norm of `kerProjAlong ℓ hv (x -
+c)` is strictly less than `ρ` and the absolute value of `ℓ x - g (kerProjAlong ℓ hv x)` is
+strictly less than `η`. -/
 theorem mem_graphCylinder {c x : E} {ρ η : ℝ} :
     x ∈ graphCylinder ℓ hv g c ρ η ↔
       ‖kerProjAlong ℓ hv (x - c)‖ < ρ ∧ |ℓ x - g (kerProjAlong ℓ hv x)| < η :=
@@ -187,18 +190,24 @@ variable {R R' : ∀ H : Submodule ℝ E, (H → ℝ) → Prop} {Ω : Set E} (c 
 cylinder is `c.cylinder c.r c.h`. -/
 def cylinder (ρ η : ℝ) : Set E := graphCylinder c.ℓ c.hv c.g c.center ρ η
 
+/-- `x` belongs to `c.cylinder ρ η` if and only if the norm of `kerProjAlong c.ℓ c.hv (x -
+c.center)` is strictly less than `ρ` and the absolute value of `c.ℓ x - c.g (kerProjAlong c.ℓ c.hv
+x)` is strictly less than `η`. -/
 theorem mem_cylinder {x : E} {ρ η : ℝ} :
     x ∈ c.cylinder ρ η ↔ ‖kerProjAlong c.ℓ c.hv (x - c.center)‖ < ρ ∧
       |c.ℓ x - c.g (kerProjAlong c.ℓ c.hv x)| < η :=
   Iff.rfl
 
+/-- `c.cylinder ρ η` is open. -/
 theorem isOpen_cylinder (ρ η : ℝ) : IsOpen (c.cylinder ρ η) :=
   isOpen_graphCylinder c.continuous_g _ _ _
 
+/-- If `ρ ≤ ρ'` and `η ≤ η'`, then `c.cylinder ρ η` is contained in `c.cylinder ρ' η'`. -/
 theorem cylinder_mono {ρ ρ' η η' : ℝ} (hρ : ρ ≤ ρ') (hη : η ≤ η') :
     c.cylinder ρ η ⊆ c.cylinder ρ' η' :=
   graphCylinder_mono hρ hη
 
+/-- If `0 < ρ` and `0 < η`, then `c.center` belongs to `c.cylinder ρ η`. -/
 theorem center_mem_cylinder {ρ η : ℝ} (hρ : 0 < ρ) (hη : 0 < η) : c.center ∈ c.cylinder ρ η :=
   self_mem_graphCylinder c.graph_center hρ hη
 
@@ -261,6 +270,8 @@ def mono (hRR' : ∀ (H : Submodule ℝ E) (g : H → ℝ), Continuous g → R H
     GraphChart R' Ω :=
   { c with mem_class := hRR' _ _ c.continuous_g c.mem_class }
 
+/-- If `∀ (H : Submodule ℝ E) (g : H → ℝ), Continuous g → R H g → R' H g`, then `(c.mono
+hRR').cylinder ρ η` equals `c.cylinder ρ η`. -/
 @[simp] theorem cylinder_mono_eq
     (hRR' : ∀ (H : Submodule ℝ E) (g : H → ℝ), Continuous g → R H g → R' H g) (ρ η : ℝ) :
     (c.mono hRR').cylinder ρ η = c.cylinder ρ η :=
@@ -368,6 +379,7 @@ noncomputable def ofGraphChart (c : GraphChart (fun _ g ↦ ∃ L, LipschitzWith
   L := c.mem_class.choose
   lipschitzWith_g := c.mem_class.choose_spec
 
+/-- `(ofGraphChart c).toGraphChart` equals `c.mono fun _ _ _ _ ↦ trivial`. -/
 @[simp] theorem toGraphChart_ofGraphChart
     (c : GraphChart (fun _ g ↦ ∃ L, LipschitzWith L g) Ω) :
     (ofGraphChart c).toGraphChart = c.mono fun _ _ _ _ ↦ trivial :=

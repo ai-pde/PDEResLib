@@ -49,6 +49,7 @@ theorem lintegral_Ioo_sub_right (k : ℝ → ℝ≥0∞) (s T : ℝ) :
   · have ht' : t - s ∉ Ioo 0 (T - s) := fun h ↦ ht ⟨by linarith [h.1], by linarith [h.2]⟩
     simp [indicator_of_notMem ht, indicator_of_notMem ht']
 
+/-- `(x ^ (1 / 2 : ℝ)) ^ 2` equals `x`. -/
 theorem rpow_half_pow_two (x : ℝ≥0∞) : (x ^ (1 / 2 : ℝ)) ^ 2 = x := by
   rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
   norm_num

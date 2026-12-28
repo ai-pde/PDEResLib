@@ -118,10 +118,12 @@ noncomputable def extTD (hT : 0 ≤ T) (u : C(Icc (0 : ℝ) T, X)) (t : ℝ) : X
   u (projIcc 0 T hT t)
 
 omit [NormedSpace ℝ X] in
+/-- If `0 ≤ T`, then `extTD hT u` is continuous. -/
 lemma continuous_extTD (hT : 0 ≤ T) (u : C(Icc (0 : ℝ) T, X)) : Continuous (extTD hT u) :=
   u.continuous.comp continuous_projIcc
 
 omit [NormedSpace ℝ X] in
+/-- If `0 ≤ T` and `t ∈ Icc 0 T`, then `extTD hT u t` equals `u ⟨t, ht⟩`. -/
 lemma extTD_of_mem (hT : 0 ≤ T) (u : C(Icc (0 : ℝ) T, X)) {t : ℝ} (ht : t ∈ Icc 0 T) :
     extTD hT u t = u ⟨t, ht⟩ := by
   simp [extTD, projIcc_of_mem hT ht]
@@ -153,6 +155,8 @@ noncomputable def picardTD (u : C(Icc (0 : ℝ) T, X)) : C(Icc (0 : ℝ) T, X) :
     exact (continuous_integrand_td hT S hSc N hNc u).comp
       (continuous_subtype_val.prodMap continuous_id)⟩
 
+/-- `picardTD hT S hSc N hNc w hw u t` equals `w t + ∫ r in (0 : ℝ)..(t : ℝ), S ((t : ℝ) - r) (N r
+(extTD hT u r))`. -/
 lemma picardTD_apply (u : C(Icc (0 : ℝ) T, X)) (t : Icc (0 : ℝ) T) :
     picardTD hT S hSc N hNc w hw u t =
       w t + ∫ r in (0 : ℝ)..(t : ℝ), S ((t : ℝ) - r) (N r (extTD hT u r)) := rfl

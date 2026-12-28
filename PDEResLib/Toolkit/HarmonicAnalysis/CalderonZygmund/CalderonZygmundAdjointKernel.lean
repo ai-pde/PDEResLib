@@ -47,6 +47,7 @@ theorem continuous_adjKernel {K : V → ℂ} (hK : Continuous K) : Continuous (a
   Complex.continuous_conj.comp (hK.comp continuous_neg)
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- If `K` is differentiable, then `adjKernel K` is differentiable. -/
 theorem differentiable_adjKernel {K : V → ℂ} (hK : Differentiable ℝ K) :
     Differentiable ℝ (adjKernel K) :=
   Complex.conjCLE.differentiable.comp (hK.comp differentiable_id.neg)
@@ -61,6 +62,8 @@ theorem hasFDerivAt_adjKernel {K : V → ℂ} (hK : Differentiable ℝ K) (z : V
   exact Complex.conjCLE.hasFDerivAt.comp z h2
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- If `K` is differentiable, then the norm of `fderiv ℝ (adjKernel K) z` equals the norm of
+`fderiv ℝ K (-z)`. -/
 theorem norm_fderiv_adjKernel {K : V → ℂ} (hK : Differentiable ℝ K) (z : V) :
     ‖fderiv ℝ (adjKernel K) z‖ = ‖fderiv ℝ K (-z)‖ := by
   rw [(hasFDerivAt_adjKernel hK z).fderiv]

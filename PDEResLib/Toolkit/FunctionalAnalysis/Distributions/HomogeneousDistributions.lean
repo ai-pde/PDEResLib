@@ -57,6 +57,7 @@ noncomputable def dilateTest (r : ℝ) (hr : r ≠ 0) : TestFn V →ₗ[ℝ] Tes
   map_add' φ ψ := by ext x; simp
   map_smul' a φ := by ext x; simp
 
+/-- If `r ≠ 0`, then `(dilateTest r hr φ : V → ℝ) x` equals `φ (r⁻¹ • x)`. -/
 @[simp] theorem dilateTest_apply (r : ℝ) (hr : r ≠ 0) (φ : TestFn V) (x : V) :
     (dilateTest r hr φ : V → ℝ) x = φ (r⁻¹ • x) := rfl
 
@@ -78,6 +79,7 @@ def dirac : Dist V where
   map_add' φ ψ := rfl
   map_smul' a φ := rfl
 
+/-- `dirac φ` equals `φ 0`. -/
 @[simp] theorem dirac_apply (φ : TestFn V) : dirac φ = φ 0 := rfl
 
 /-- **`δ₀` is homogeneous of degree `−d`.** -/

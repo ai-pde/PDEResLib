@@ -197,7 +197,7 @@ private theorem smallDisplacementDensity_translateCollision (q θ₀ : ℝ) (t :
   simp only [hz, hp]
 
 /-- `collisionInvariantDefect ψ (translateCollision t x)` equals `collisionInvariantDefect (fun v
-=> ψ (v + t)) x`. -/
+↦ ψ (v + t)) x`. -/
 private theorem collisionInvariantDefect_translateCollision (ψ : Vel d → ℝ) (t : Vel d) (x : Z) :
     collisionInvariantDefect ψ (translateCollision t x) =
       collisionInvariantDefect (fun v ↦ ψ (v + t)) x := by

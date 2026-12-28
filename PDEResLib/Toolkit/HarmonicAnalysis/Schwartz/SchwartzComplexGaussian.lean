@@ -200,6 +200,7 @@ def gaussianS (b : ℂ) (hb : 0 < b.re) : 𝓢(V, ℂ) where
   smooth' := contDiff_gaussianFn b
   decay' := decay_gaussianFn b hb
 
+/-- If `0 < b.re`, then `gaussianS b hb x` equals `Complex.exp (-b * ‖x‖ ^ 2)`. -/
 @[simp] theorem gaussianS_apply (b : ℂ) (hb : 0 < b.re) (x : V) :
     gaussianS b hb x = Complex.exp (-b * ‖x‖ ^ 2) := rfl
 

@@ -98,6 +98,7 @@ theorem le_div_four_of_hasDerivAt_le_df {E E' Ψ Ψ' : ℝ → ℝ} {K M2 t : �
 /-- `Φ(s) = −(a/b)e^{−bs}`, a primitive of `ae^{−bs}`. -/
 def primExp_df (a b s : ℝ) : ℝ := -(a / b) * Real.exp (-(b * s))
 
+/-- If `b ≠ 0`, then the derivative of `primExp_df a b` at `s` is `a * Real.exp (-(b * s))`. -/
 theorem hasDerivAt_primExp_df (a : ℝ) {b : ℝ} (hb : b ≠ 0) (s : ℝ) :
     HasDerivAt (primExp_df a b) (a * Real.exp (-(b * s))) s := by
   have h := (((hasDerivAt_id' s).const_mul b).neg.exp).const_mul (-(a / b))
@@ -138,6 +139,9 @@ def phiPrim_df (B' : Background) (Q : CollisionOperator) (δ A1 A2 A3 s : ℝ) :
     primExp_df (A2 * B'.R0 ^ (-B'.r + 1)) ((B'.r - 1) / B'.r) s +
     primExp_df (A3 * δ ^ (1 / 3 - 4 * ell)) ((1 / 3 - 4 * ell) * omega Q.γ B'.r) s
 
+/-- If `0 < δ` and `0 < omega Q.γ B'.r`, then the derivative of `phiPrim_df B' Q δ A1 A2 A3` at
+`s` is `A1 * (B'.eps Q δ s) ^ (1 / 2 : ℝ) + A2 * B'.Rs s ^ (-B'.r + 1) + A3 * (B'.eps Q δ s) ^ (1
+/ 3 - 4 * ell)`. -/
 theorem hasDerivAt_phiPrim_df (B' : Background) (Q : CollisionOperator) {δ : ℝ} (hδ : 0 < δ)
     (hω : 0 < omega Q.γ B'.r) (A1 A2 A3 s : ℝ) :
     HasDerivAt (phiPrim_df B' Q δ A1 A2 A3)

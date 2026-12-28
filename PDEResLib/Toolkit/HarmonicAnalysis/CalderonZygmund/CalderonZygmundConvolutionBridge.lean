@@ -43,6 +43,8 @@ theorem integrable_conv_integrand {K h : V → ℂ} {M : ℝ} (hKm : AEStronglyM
   hh.bdd_mul (hKm.comp_measurePreserving (Measure.measurePreserving_sub_left volume x))
     (Filter.Eventually.of_forall fun y ↦ hK (x - y))
 
+/-- If `∀ x, ‖K x‖ ≤ M` and `h` is integrable, then the norm of `conv K h x` is bounded above by
+`M * ∫ y, ‖h y‖`. -/
 theorem norm_conv_le {K h : V → ℂ} {M : ℝ} (hK : ∀ x, ‖K x‖ ≤ M) (hh : Integrable h) (x : V) :
     ‖conv K h x‖ ≤ M * ∫ y, ‖h y‖ := by
   unfold conv
@@ -51,6 +53,8 @@ theorem norm_conv_le {K h : V → ℂ} {M : ℝ} (hK : ∀ x, ‖K x‖ ≤ M) (
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_right (hK _) (norm_nonneg _)
 
+/-- Assume `K` is almost everywhere strongly measurable with respect to `volume`, `∀ x, ‖K x‖ ≤
+M`, `h₁` is integrable, and `h₂` is integrable. Then `conv K` preserves addition. -/
 theorem conv_add {K h₁ h₂ : V → ℂ} {M : ℝ} (hKm : AEStronglyMeasurable K volume)
     (hK : ∀ x, ‖K x‖ ≤ M) (hh₁ : Integrable h₁) (hh₂ : Integrable h₂) :
     conv K (h₁ + h₂) = conv K h₁ + conv K h₂ := by
@@ -112,6 +116,7 @@ theorem conv_fourierInv_eq {m h : V → ℂ} (hm : Integrable m) (hh : Integrabl
   rw [Circle.smul_def, smul_eq_mul]
   ring
 
+/-- If `m` is integrable and `h` is integrable, then `conv (𝓕⁻ m) h` is continuous. -/
 theorem continuous_conv_fourierInv {m h : V → ℂ} (hm : Integrable m) (hh : Integrable h) :
     Continuous (conv (𝓕⁻ m) h) := by
   have : conv (𝓕⁻ m) h = 𝓕⁻ (fun w ↦ m w * 𝓕 h w) := funext (conv_fourierInv_eq hm hh)

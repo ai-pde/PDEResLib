@@ -261,6 +261,8 @@ theorem lintegral_enorm_sq_le_velocityFrequencyEnergy_add_localDeriv
   gcongr
   exact hsq.trans (by gcongr)
 
+/-- The prescribed choice of scale gives simultaneous bounds on the two coefficients and fixes
+their product. -/
 private theorem coefficients_of_scale {K b : ℝ≥0} {s : ℝ} (hs : 0 ≤ s) (hK : 1 ≤ K) :
     let R : ℝ≥0 := b * K ^ (1 / (2 + s))
     let t : ℝ≥0 := 2 * R / K

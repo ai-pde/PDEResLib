@@ -51,6 +51,7 @@ private def aeMemSet (L : W →L[ℝ] H) (T : ℝ) (K : Set H) :
     Set (Lp W 2 (volume.restrict (Ioo 0 T))) :=
   {w | ∀ᵐ t ∂volume.restrict (Ioo 0 T), L (w t) ∈ K}
 
+/-- If `K` is convex over `ℝ`, then `aeMemSet L T K` is convex over `ℝ`. -/
 private theorem convex_aeMemSet (L : W →L[ℝ] H) {K : Set H} (hKc : Convex ℝ K) :
     Convex ℝ (aeMemSet L T K) := by
   intro w₁ hw₁ w₂ hw₂ a b ha hb hab
@@ -61,6 +62,7 @@ private theorem convex_aeMemSet (L : W →L[ℝ] H) {K : Set H} (hKc : Convex �
   rw [h1, Pi.add_apply, h2, h3, Pi.smul_apply, Pi.smul_apply, map_add, map_smul, map_smul]
   exact hKc h4 h5 ha hb hab
 
+/-- If `K` is closed, then `aeMemSet L T K` is closed. -/
 private theorem isClosed_aeMemSet (L : W →L[ℝ] H) {K : Set H} (hK : IsClosed K) :
     IsClosed (aeMemSet L T K) := by
   rw [← isSeqClosed_iff_isClosed]

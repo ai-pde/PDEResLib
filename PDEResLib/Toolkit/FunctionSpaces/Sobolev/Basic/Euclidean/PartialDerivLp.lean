@@ -67,11 +67,14 @@ theorem coeFn_partialDerivLp (i : Fin n) (hk : 1 ≤ k) (u : WkpSpace μ Ω p k 
   (u.coeFn_partialDerivLp_eq_weakFDeriv i hk).trans
     (u.memWkp.weakPartialDerivSingle_ae_eq hk i).symm
 
+/-- If `1 ≤ k`, then `(u + v).partialDerivLp i hk` equals `u.partialDerivLp i hk +
+v.partialDerivLp i hk`. -/
 theorem partialDerivLp_add (i : Fin n) (hk : 1 ≤ k) (u v : WkpSpace μ Ω p k F) :
     (u + v).partialDerivLp i hk = u.partialDerivLp i hk + v.partialDerivLp i hk := by
   rw [partialDerivLp, derivLp_add]
   exact map_add (ContinuousLinearMap.compLpₗ p (μ.restrict Ω) _) _ _
 
+/-- If `1 ≤ k`, then `(c • u).partialDerivLp i hk` equals `c • u.partialDerivLp i hk`. -/
 theorem partialDerivLp_smul (i : Fin n) (hk : 1 ≤ k) (c : ℝ) (u : WkpSpace μ Ω p k F) :
     (c • u).partialDerivLp i hk = c • u.partialDerivLp i hk := by
   rw [partialDerivLp, derivLp_smul]
@@ -85,6 +88,8 @@ def partialDerivLpₗ (i : Fin n) (hk : 1 ≤ k) : WkpSpace μ Ω p k F →ₗ[�
   map_add' := partialDerivLp_add i hk
   map_smul' := partialDerivLp_smul i hk
 
+/-- If `1 ≤ k`, then `(u - v).partialDerivLp i hk` equals `u.partialDerivLp i hk -
+v.partialDerivLp i hk`. -/
 theorem partialDerivLp_sub (i : Fin n) (hk : 1 ≤ k) (u v : WkpSpace μ Ω p k F) :
     (u - v).partialDerivLp i hk = u.partialDerivLp i hk - v.partialDerivLp i hk :=
   (partialDerivLpₗ μ Ω p k F i hk).map_sub u v

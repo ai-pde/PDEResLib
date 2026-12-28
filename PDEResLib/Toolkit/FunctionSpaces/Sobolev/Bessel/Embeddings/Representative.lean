@@ -102,6 +102,8 @@ theorem contDiff_toZeroAtInfty (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
   contDiff_fourierInv u hn
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- If `(Module.finrank ℝ E : ℝ) < 2 * (s - 1)`, then `(Module.finrank ℝ E : ℝ)` is strictly less
+than `2 * s`. -/
 theorem finrank_lt_of_sub_one (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - 1)) :
     (Module.finrank ℝ E : ℝ) < 2 * s := by
   linarith

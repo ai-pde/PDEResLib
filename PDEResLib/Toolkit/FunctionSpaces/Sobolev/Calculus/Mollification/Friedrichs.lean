@@ -229,6 +229,8 @@ def boxKernel (K ε : ℝ) : E → ℝ≥0∞ :=
 variable {K ε : ℝ}
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- If `‖z‖ ≤ ε`, then `boxKernel E K ε z` equals the nonnegative extended-real value of `K / ε ^
+Module.finrank ℝ E`. -/
 theorem boxKernel_of_norm_le {z : E} (hz : ‖z‖ ≤ ε) :
     boxKernel E K ε z = ENNReal.ofReal (K / ε ^ Module.finrank ℝ E) := by
   rw [boxKernel, indicator_of_mem (by simpa using hz)]
@@ -238,6 +240,7 @@ theorem boxKernel_of_lt_norm {z : E} (hz : ε < ‖z‖) : boxKernel E K ε z = 
   rw [boxKernel, indicator_of_notMem (by simpa using hz)]
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] in
+/-- `boxKernel E K ε` is measurable. -/
 theorem measurable_boxKernel [OpensMeasurableSpace E] (K ε : ℝ) :
     Measurable (boxKernel E K ε) :=
   measurable_const.indicator isClosed_closedBall.measurableSet

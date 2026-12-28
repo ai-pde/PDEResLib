@@ -59,10 +59,13 @@ abbrev ftL2 (f : Lp ℂ 2 (volume : Measure V)) : V → ℂ :=
 
 /-! ### Translation invariance and the Cauchy–Schwarz bound -/
 
+/-- If `f` belongs to $L^{p}$, then the map `fun y ↦ f (x - y)` belongs to $L^{p}$. -/
 theorem memLp_sub_left {p : ℝ≥0∞} {f : V → ℂ} (hf : MemLp f p) (x : V) :
     MemLp (fun y ↦ f (x - y)) p :=
   hf.comp_measurePreserving (Measure.measurePreserving_sub_left volume x)
 
+/-- The map `fun y ↦ f (x - y)` agrees with the map `fun y ↦ f' (x - y)` almost everywhere with
+respect to `volume`. -/
 theorem ae_eq_sub_left {f f' : V → ℂ} (h : f =ᵐ[volume] f') (x : V) :
     (fun y ↦ f (x - y)) =ᵐ[volume] fun y ↦ f' (x - y) :=
   (Measure.measurePreserving_sub_left volume x).quasiMeasurePreserving.ae_eq_comp h
@@ -72,6 +75,7 @@ theorem integrable_conv_integrand {f g : V → ℂ} (hf : MemLp f 2) (hg : MemLp
     Integrable (fun y ↦ f (x - y) * g y) :=
   (memLp_sub_left hf x).integrable_mul hg
 
+/-- The $L^2$ seminorm of `f` for `volume` equals `(∫⁻ y, ‖f y‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ)`. -/
 theorem eLpNorm_two_eq {f : V → ℂ} (hf : AEStronglyMeasurable f volume) :
     eLpNorm f 2 volume = (∫⁻ y, ‖f y‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
   rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top hf]
@@ -122,6 +126,7 @@ theorem conv_sub_right {f g g' : V → ℂ} (hf : MemLp f 2) (hg : MemLp g 2) (h
   funext y
   simp [mul_sub]
 
+/-- `conv f g` equals `conv f' g`. -/
 theorem conv_congr_left {f f' g : V → ℂ} (h : f =ᵐ[volume] f') : conv f g = conv f' g := by
   funext x
   unfold conv
@@ -129,6 +134,7 @@ theorem conv_congr_left {f f' g : V → ℂ} (h : f =ᵐ[volume] f') : conv f g 
   filter_upwards [ae_eq_sub_left h x] with y hy
   rw [hy]
 
+/-- `conv f g` equals `conv f g'`. -/
 theorem conv_congr_right {f g g' : V → ℂ} (h : g =ᵐ[volume] g') : conv f g = conv f g' := by
   funext x
   unfold conv
@@ -187,6 +193,8 @@ theorem eLpNorm_coe_sub_schwartz (f : Lp ℂ 2 (volume : Measure V)) (φ : 𝓢(
   filter_upwards [Lp.coeFn_sub f (φ.toLp 2 volume), φ.coeFn_toLp two_ne_zero volume] with x h1 h2
   rw [h1, Pi.sub_apply, Pi.sub_apply, h2]
 
+/-- `ftL2 (φ.toLp 2 volume)` agrees with the Fourier transform of `(φ : V → ℂ)` almost everywhere
+with respect to `volume`. -/
 theorem coeFn_fourier_toLp (φ : 𝓢(V, ℂ)) : ftL2 (φ.toLp 2 volume) =ᵐ[volume] 𝓕 (φ : V → ℂ) := by
   have h1 : (𝓕 (φ.toLp 2 volume) : Lp ℂ 2 (volume : Measure V)) = (𝓕 φ : 𝓢(V, ℂ)).toLp 2 :=
     SchwartzMap.toLp_fourier_eq φ

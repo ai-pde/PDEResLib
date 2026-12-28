@@ -60,12 +60,15 @@ variable (c : LipschitzChart Ω)
 /-- The unit axis `v / ‖v‖` of a chart, pointing into `Ω`. -/
 noncomputable def axis : E := ‖c.v‖⁻¹ • c.v
 
+/-- The norm of `c.axis` equals one. -/
 theorem norm_axis : ‖c.axis‖ = 1 :=
   norm_smul_inv_norm (𝕜 := ℝ) (ne_zero_of_apply_eq_one c.hv)
 
+/-- `kerProjAlong c.ℓ c.hv c.axis` vanishes. -/
 theorem kerProjAlong_axis : kerProjAlong c.ℓ c.hv c.axis = 0 := by
   simp [axis, map_smul]
 
+/-- `c.ℓ c.axis` equals `‖c.v‖⁻¹`. -/
 theorem apply_axis : c.ℓ c.axis = ‖c.v‖⁻¹ := by
   simp [axis, c.hv]
 

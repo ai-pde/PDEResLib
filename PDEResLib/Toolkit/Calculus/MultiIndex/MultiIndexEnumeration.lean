@@ -83,6 +83,7 @@ theorem card_ofOrderLE (n k : ℕ) : #(ofOrderLE n k) = (n + k).choose k := by
 def toList (α : Fin n → ℕ) : List (Fin n) :=
   (List.finRange n).flatMap fun i ↦ List.replicate (α i) i
 
+/-- `(toList α).length` equals `order α`. -/
 @[simp] theorem length_toList (α : Fin n → ℕ) : (toList α).length = order α := by
   simp [toList, List.length_flatMap, order, Fin.sum_univ_def]
 

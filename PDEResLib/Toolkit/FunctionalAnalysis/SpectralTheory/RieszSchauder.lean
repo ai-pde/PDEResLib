@@ -326,20 +326,25 @@ private theorem rs_finiteDimensional_ker [CompleteSpace 𝕜] (hK : IsCompactOpe
   exact Set.smul_mem_smul_set hmem
 
 omit [CompleteSpace X] in
+/-- `x` belongs to the kernel of `powSub T μ n` if and only if `((T - μ • 1) ^ n) x` vanishes. -/
 theorem rs_mem_ker_powSub {n : ℕ} {x : X} :
     x ∈ LinearMap.ker (powSub T μ n) ↔ ((T - μ • 1) ^ n) x = 0 :=
   LinearMap.mem_ker
 
 omit [CompleteSpace X] in
+/-- `y` belongs to the range of `powSub T μ n` if and only if there exists `x` such that `((T - μ
+• 1) ^ n) x` equals `y`. -/
 theorem rs_mem_range_powSub {n : ℕ} {y : X} :
     y ∈ LinearMap.range (powSub T μ n) ↔ ∃ x, ((T - μ • 1) ^ n) x = y :=
   LinearMap.mem_range
 
 omit [CompleteSpace X] in
+/-- `T` commutes with `T - μ • 1`. -/
 private theorem rs_commute (T : X →L[𝕜] X) (μ : 𝕜) : Commute T (T - μ • 1) :=
   (Commute.refl T).sub_right ((Commute.one_right T).smul_right μ)
 
 omit [CompleteSpace X] in
+/-- `(S ^ (a + b)) x` equals `(S ^ a) ((S ^ b) x)`. -/
 private theorem rs_pow_add_apply (S : X →L[𝕜] X) (a b : ℕ) (x : X) :
     (S ^ (a + b)) x = (S ^ a) ((S ^ b) x) := by
   rw [pow_add, mul_apply_eq_comp]
@@ -347,6 +352,8 @@ private theorem rs_pow_add_apply (S : X →L[𝕜] X) (a b : ℕ) (x : X) :
 end Aux
 
 omit [CompleteSpace X] in
+/-- If `T` is a compact operator and `μ ≠ 0`, then the kernel of `powSub T μ n` is finite
+dimensional over `𝕜`. -/
 theorem finiteDimensional_ker_pow [CompleteSpace 𝕜] (hT : IsCompactOperator T) (hμ : μ ≠ 0)
     (n : ℕ) : FiniteDimensional 𝕜 (LinearMap.ker (powSub T μ n)) := by
   obtain ⟨K, hK, ν, hν, he⟩ := rs_exists_compact_sub hT hμ n
@@ -354,6 +361,8 @@ theorem finiteDimensional_ker_pow [CompleteSpace 𝕜] (hT : IsCompactOperator T
   exact rs_finiteDimensional_ker hK hν
 
 omit [CompleteSpace X] in
+/-- If `T` is a compact operator and `μ ≠ 0`, then `(LinearMap.range (powSub T μ n) : Set X)` is
+closed. -/
 theorem isClosed_range_pow (hT : IsCompactOperator T) (hμ : μ ≠ 0) (n : ℕ) :
     IsClosed (LinearMap.range (powSub T μ n) : Set X) := by
   obtain ⟨K, hK, ν, hν, he⟩ := rs_exists_compact_sub hT hμ n
@@ -361,6 +370,9 @@ theorem isClosed_range_pow (hT : IsCompactOperator T) (hμ : μ ≠ 0) (n : ℕ)
   exact rs_isClosed_range hK hν
 
 omit [CompleteSpace X] in
+/-- If `T` is a compact operator and `μ ≠ 0`, then there exists `m : ℕ` such that for every `n`,
+if `m` is bounded above by `n`, then the kernel of `powSub T μ n` equals the kernel of `powSub T μ
+m`. -/
 theorem exists_ascent (hT : IsCompactOperator T) (hμ : μ ≠ 0) :
     ∃ m : ℕ, ∀ n, m ≤ n → LinearMap.ker (powSub T μ n) = LinearMap.ker (powSub T μ m) := by
   set S : X →L[𝕜] X := T - μ • 1 with hS
@@ -403,6 +415,9 @@ theorem exists_ascent (hT : IsCompactOperator T) (hμ : μ ≠ 0) :
     rw [this, ← mul_apply_eq_comp, ← pow_succ, hy]
 
 omit [CompleteSpace X] in
+/-- If `T` is a compact operator and `μ ≠ 0`, then there exists `m : ℕ` such that for every `n`,
+if `m` is bounded above by `n`, then the range of `powSub T μ n` equals the range of `powSub T μ
+m`. -/
 theorem exists_descent (hT : IsCompactOperator T) (hμ : μ ≠ 0) :
     ∃ m : ℕ, ∀ n, m ≤ n → LinearMap.range (powSub T μ n) = LinearMap.range (powSub T μ m) := by
   set S : X →L[𝕜] X := T - μ • 1 with hS

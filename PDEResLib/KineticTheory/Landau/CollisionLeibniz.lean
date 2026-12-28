@@ -96,7 +96,7 @@ theorem LocDecay.fderiv_apply {F : E × Vel d → ℝ} (hF : LocDecay F) (u : E 
       _ ≤ C * ‖u‖ := by gcongr; exact hC x v hx
 
 /-- If `G` has locally uniform polynomial velocity bounds on its derivatives, then the map `fun q
-=> fderiv ℝ G q u` has locally uniform polynomial velocity bounds on its derivatives. -/
+↦ fderiv ℝ G q u` has locally uniform polynomial velocity bounds on its derivatives. -/
 theorem LocPoly.fderiv_apply {G : E × Vel d → ℝ} (hG : LocPoly G) (u : E × Vel d) :
     LocPoly fun q ↦ fderiv ℝ G q u := by
   refine ⟨?_, fun n R ↦ ?_⟩
@@ -263,7 +263,7 @@ theorem LocDecay.list_sum {L : List (E × Vel d → ℝ)} (hL : ∀ F ∈ L, Loc
     exact (hL F List.mem_cons_self).add (ih fun G hG ↦ hL G (List.mem_cons_of_mem _ hG))
 
 /-- If `G` has locally uniform polynomial velocity bounds on its derivatives, then the map `fun p
-=> -G p` has locally uniform polynomial velocity bounds on its derivatives. -/
+↦ -G p` has locally uniform polynomial velocity bounds on its derivatives. -/
 theorem LocPoly.neg {G : E × Vel d → ℝ} (hG : LocPoly G) : LocPoly fun p ↦ -G p := by
   have := hG.mul (LocPoly.const (-1))
   simpa using this

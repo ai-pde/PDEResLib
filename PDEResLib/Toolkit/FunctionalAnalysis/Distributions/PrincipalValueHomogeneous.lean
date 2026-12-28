@@ -79,18 +79,22 @@ theorem integrable_of_toSphere_mul (G : E → ℝ) (g : sphere (0 : E) 1 → ℝ
 /-- The set `{x | ε < ‖x‖ ≤ a}` (an annulus). -/
 def annulus (ε a : ℝ) : Set E := {x : E | ε < ‖x‖ ∧ ‖x‖ ≤ a}
 
+/-- `annulus (E := E) ε a` is measurable. -/
 theorem measurableSet_annulus (ε a : ℝ) : MeasurableSet (annulus (E := E) ε a) := by
   unfold annulus
   rw [setOf_and]
   exact (measurableSet_lt measurable_const measurable_norm).inter
     (measurableSet_le measurable_norm measurable_const)
 
+/-- `{x : E | ε < ‖x‖}` is measurable. -/
 theorem measurableSet_gtNorm (ε : ℝ) : MeasurableSet {x : E | ε < ‖x‖} :=
   measurableSet_lt measurable_const measurable_norm
 
+/-- `(u : E)` is nonzero. -/
 theorem sphere_coe_ne_zero (u : sphere (0 : E) 1) : (u : E) ≠ 0 :=
   ne_zero_of_mem_sphere one_ne_zero u
 
+/-- If `0 ≤ r`, then the norm of `r • (u : E)` equals `r`. -/
 theorem norm_smul_sphere (u : sphere (0 : E) 1) {r : ℝ} (hr : 0 ≤ r) : ‖r • (u : E)‖ = r := by
   rw [norm_smul_of_nonneg hr, mem_sphere_zero_iff_norm.mp u.2, mul_one]
 
@@ -221,6 +225,9 @@ theorem integrableOn_abs_mul_norm_closedBall {f : E → ℝ} (hfc : ContinuousOn
       rw [inv_mul_cancel₀ hr'.ne']
     · simp [indicator_of_notMem hmem]
 
+/-- If `∀ r : ℝ, 0 < r → ∀ x : E, x ≠ 0 → f (r • x) = r ^ (-(dim E : ℝ)) * f x` and `0 < a`, then
+`∫ x in closedBall (0 : E) a, |f x| * ‖x‖` equals `(∫ u : sphere (0 : E) 1, |f u| ∂(volume :
+Measure E).toSphere) * a`. -/
 theorem setIntegral_abs_mul_norm_closedBall {f : E → ℝ}
     (hhom : ∀ r : ℝ, 0 < r → ∀ x : E, x ≠ 0 → f (r • x) = r ^ (-(dim E : ℝ)) * f x)
     {a : ℝ} (ha : 0 < a) :

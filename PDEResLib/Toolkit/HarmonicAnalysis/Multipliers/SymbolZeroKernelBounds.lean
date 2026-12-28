@@ -46,6 +46,8 @@ theorem natCast_le_infty (n : ℕ) : ((n : ℕ) : ℕ∞ω) ≤ ∞ := WithTop.c
 
 /-! ### Linearity, differentiability and derivative of `𝓕⁻` -/
 
+/-- If `f` is integrable and `g` is integrable, then the inverse Fourier transform of `f + g`
+equals `𝓕⁻ f + 𝓕⁻ g`. -/
 theorem fourierInv_add {f g : V → E} (hf : Integrable f) (hg : Integrable g) :
     𝓕⁻ (f + g) = 𝓕⁻ f + 𝓕⁻ g :=
   VectorFourier.fourierIntegral_add Real.continuous_fourierChar
@@ -58,6 +60,8 @@ theorem fourierInv_neg' (f : V → E) : 𝓕⁻ (-f) = -𝓕⁻ f := by
   ext w
   simp only [Pi.neg_apply, Real.fourierInv_eq, smul_neg, integral_neg]
 
+/-- If `f` is integrable and `g` is integrable, then the inverse Fourier transform of `f - g`
+equals `𝓕⁻ f - 𝓕⁻ g`. -/
 theorem fourierInv_sub {f g : V → E} (hf : Integrable f) (hg : Integrable g) :
     𝓕⁻ (f - g) = 𝓕⁻ f - 𝓕⁻ g := by
   rw [sub_eq_add_neg, fourierInv_add hf hg.neg, fourierInv_neg', sub_eq_add_neg]
@@ -74,6 +78,7 @@ theorem integrable_pow_mul_norm_of_hasCompactSupport {f : V → E} (hf : Continu
   Continuous.integrable_of_hasCompactSupport (by fun_prop)
     ((hc.comp_left norm_zero).mul_left (f := fun v : V ↦ ‖v‖ ^ k))
 
+/-- If `f` is continuous and `f` has compact support, then `𝓕⁻ f` is differentiable. -/
 theorem differentiable_fourierInv_of_hasCompactSupport {f : V → E} (hf : Continuous f)
     (hc : HasCompactSupport f) : Differentiable ℝ (𝓕⁻ f) :=
   differentiable_fourierInv (hf.integrable_of_hasCompactSupport hc)

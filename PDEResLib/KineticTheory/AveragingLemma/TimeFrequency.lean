@@ -18,21 +18,26 @@ namespace KineticTheory.AveragingLemma
 
 variable {d : ℕ}
 
+/-- The unit complex phase with argument $-c⟨k,η⟩/‖k‖^2$. -/
 private def transportPhase (c : ℝ) (k : Vel d) (η : Vel d) : ℂ :=
   Complex.exp (((-c / ‖k‖ ^ 2 * ⟪k, η⟫ : ℝ) : ℂ) * Complex.I)
 
+/-- The norm of `transportPhase c k η` equals one. -/
 private theorem transportPhase_norm (c : ℝ) (k η : Vel d) :
     ‖transportPhase c k η‖ = 1 := by
   rw [transportPhase, Complex.norm_exp, Complex.mul_re]
   simp only [Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, zero_mul, sub_self,
     Real.exp_zero]
 
+/-- `transportPhase c k` is smooth. -/
 private theorem transportPhase_contDiff (c : ℝ) (k : Vel d) :
     ContDiff ℝ ∞ (transportPhase c k) := by
   apply Complex.contDiff_exp.comp
   exact (Complex.ofRealCLM.contDiff.comp
     (contDiff_const.mul (innerSL ℝ k).contDiff)).mul contDiff_const
 
+/-- If `k ≠ 0`, then `fderiv ℝ (transportPhase c k) η k` equals `-(c : ℂ) * Complex.I *
+transportPhase c k η`. -/
 private theorem transportPhase_fderiv (c : ℝ) {k : Vel d} (hk : k ≠ 0) (η : Vel d) :
     fderiv ℝ (transportPhase c k) η k = -(c : ℂ) * Complex.I * transportPhase c k η := by
   let L : Vel d →L[ℝ] ℂ :=

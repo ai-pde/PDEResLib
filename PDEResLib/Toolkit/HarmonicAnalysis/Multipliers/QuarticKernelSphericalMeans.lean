@@ -136,21 +136,29 @@ variable {n : ℕ} {η : ℝ → ℝ}
 /-- The radial profile of the cutoff: `Ψ_ε(w) = cutoffProfile η ε ‖w‖`. -/
 def cutoffProfile (η : ℝ → ℝ) (ε t : ℝ) : ℂ := ((η (t / ε) * η (1 / (ε * t)) : ℝ) : ℂ)
 
+/-- `(fun w : EuclideanSpace ℝ (Fin n) ↦ ((cutoff η ε w : ℝ) : ℂ))` is given pointwise by `fun w
+↦ cutoffProfile η ε ‖w‖`. -/
 theorem ofReal_cutoff_eq (ε : ℝ) :
     (fun w : EuclideanSpace ℝ (Fin n) ↦ ((cutoff η ε w : ℝ) : ℂ)) =
       fun w ↦ cutoffProfile η ε ‖w‖ := rfl
 
+/-- `(fun w : EuclideanSpace ℝ (Fin n) ↦ ((cutoff η ε w * g w : ℝ) : ℂ))` is given pointwise by
+`fun w ↦ cutoffProfile η ε ‖w‖ * ((g w : ℝ) : ℂ)`. -/
 theorem ofReal_cutoff_mul_eq (ε : ℝ) (g : EuclideanSpace ℝ (Fin n) → ℝ) :
     (fun w : EuclideanSpace ℝ (Fin n) ↦ ((cutoff η ε w * g w : ℝ) : ℂ)) =
       fun w ↦ cutoffProfile η ε ‖w‖ * ((g w : ℝ) : ℂ) := by
   funext w; rw [Complex.ofReal_mul]; rfl
 
+/-- Assume `IsProfile η`, `0 < ε`, and `∀ w, w ≠ 0 → ContDiffAt ℝ ∞ g w`. Then `fun w :
+EuclideanSpace ℝ (Fin n) ↦ ((cutoff η ε w * g w : ℝ) : ℂ)` is integrable. -/
 theorem integrable_ofReal_cutoff_mul (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε)
     {g : EuclideanSpace ℝ (Fin n) → ℝ} (hg : ∀ w, w ≠ 0 → ContDiffAt ℝ ∞ g w) :
     Integrable fun w : EuclideanSpace ℝ (Fin n) ↦ ((cutoff η ε w * g w : ℝ) : ℂ) :=
   (((contDiff_cutoff_mul hη hε hg).continuous.integrable_of_hasCompactSupport
     (hasCompactSupport_cutoff_mul hη hε g))).ofReal
 
+/-- If `IsProfile η` and `0 < ε`, then `fun w : EuclideanSpace ℝ (Fin n) ↦ ((cutoff η ε w : ℝ) :
+ℂ)` is integrable. -/
 theorem integrable_ofReal_cutoff (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) :
     Integrable fun w : EuclideanSpace ℝ (Fin n) ↦ ((cutoff η ε w : ℝ) : ℂ) :=
   ((contDiff_cutoff hη hε).continuous.integrable_of_hasCompactSupport

@@ -55,6 +55,7 @@ def symbol (i j : Fin n) (w : EuclideanSpace ℝ (Fin n)) : ℝ := w i * w j / �
 theorem sum_sq_nonneg (w : EuclideanSpace ℝ (Fin n)) : 0 ≤ ∑ k, w k ^ 2 :=
   Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 
+/-- If `w ≠ 0`, then `∑ k, w k ^ 2` is positive. -/
 theorem sum_sq_pos {w : EuclideanSpace ℝ (Fin n)} (hw : w ≠ 0) : 0 < ∑ k, w k ^ 2 := by
   rcases lt_or_eq_of_le (sum_sq_nonneg w) with h | h
   · exact h
@@ -217,6 +218,9 @@ theorem hess_coe (i j : Fin n) (u : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
   rw [hess, FourierSchwartz.listDeriv_coe]
   rfl
 
+/-- `(lap u : EuclideanSpace ℝ (Fin n) → ℂ)` is given pointwise by `fun x ↦ ∑ k, fderiv ℝ (fun y
+↦ fderiv ℝ (u : EuclideanSpace ℝ (Fin n) → ℂ) y (EuclideanSpace.single k 1)) x
+(EuclideanSpace.single k 1)`. -/
 theorem lap_coe (u : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
     (lap u : EuclideanSpace ℝ (Fin n) → ℂ) = fun x ↦ ∑ k,
       fderiv ℝ (fun y ↦ fderiv ℝ (u : EuclideanSpace ℝ (Fin n) → ℂ) y

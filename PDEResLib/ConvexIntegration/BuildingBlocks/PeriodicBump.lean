@@ -197,7 +197,7 @@ theorem eq_on_Ioo (hsupp : ∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1) (hμ : 2
     rw [h1, h2]
 
 /-- If `∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1` and `2 ≤ μ`, then `pbump μ φ` agrees with the map `fun t
-=> φ (μ * (t - ⌊t₀⌋))` eventually along `𝓝 t₀`. -/
+↦ φ (μ * (t - ⌊t₀⌋))` eventually along `𝓝 t₀`. -/
 theorem eventuallyEq (hsupp : ∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1) (hμ : 2 ≤ μ) (t₀ : ℝ) :
     pbump μ φ =ᶠ[𝓝 t₀] fun t ↦ φ (μ * (t - ⌊t₀⌋)) := by
   have hmem : t₀ ∈ Ioo ((⌊t₀⌋ : ℝ) - 1 / 2) ((⌊t₀⌋ : ℝ) + 1) :=

@@ -341,6 +341,7 @@ theorem dM_estimate (hQ : TransportAdmissible Q B.r) (η : ℝ) :
 
 /-! ### Helpers for Theorem 6.3 -/
 
+/-- `B.Dab Wt s α β (0 : PhaseFn)` vanishes. -/
 theorem Dab_zero_fn_ml (s : ℝ) (α β : MI) : B.Dab Wt s α β (0 : PhaseFn) = 0 := by
   funext X V; simp [Dab, pdXV_zero_fn_ml]
 
@@ -480,9 +481,11 @@ theorem isPhaseRegular_Dab {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) {
           rw [← hexp L[j.1] (List.getElem_mem _) X]
           ring
 
+/-- If `0 < ν`, then `yCoeff ν k α β` is nonnegative. -/
 theorem yCoeff_nonneg_ml {ν : ℝ} (hν : 0 < ν) (k : ℕ) (α β : MI) : 0 ≤ yCoeff ν k α β :=
   mul_nonneg (zpow_nonneg hν.le _) (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
 
+/-- `q` belongs to `miPairs n` if and only if `q.1.abs + q.2.abs` is bounded above by `n`. -/
 theorem mem_miPairs_iff_ml {q : MI × MI} {n : ℕ} : q ∈ miPairs n ↔ q.1.abs + q.2.abs ≤ n := by
   constructor
   · intro h; exact (Finset.mem_filter.1 h).2
@@ -496,6 +499,7 @@ theorem mem_miPairs_iff_ml {q : MI × MI} {n : ℕ} : q ∈ miPairs n ↔ q.1.ab
     refine Finset.mem_filter.2 ⟨Finset.mem_image.2 ⟨(fun i ↦ ⟨q.1 i, h1 i⟩,
       fun i ↦ ⟨q.2 i, h2 i⟩), Finset.mem_univ _, rfl⟩, h⟩
 
+/-- `α.fact` is bounded above by `α.abs.factorial`. -/
 theorem MI.fact_le_factorial_abs (α : MI) : α.fact ≤ α.abs.factorial := by
   unfold MI.fact MI.abs
   rw [Fin.prod_univ_three, Fin.sum_univ_three]

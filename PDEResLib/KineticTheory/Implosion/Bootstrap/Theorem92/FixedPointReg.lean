@@ -34,6 +34,8 @@ open Toolkit.Calculus
 def rotMap (R : Vel 3 ≃ₗᵢ[ℝ] Vel 3) : (Vel 3 × ℝ × ℝ) →L[ℝ] (Vel 3 × ℝ × ℝ) :=
   (R.toContinuousLinearEquiv : Vel 3 →L[ℝ] Vel 3).prodMap (ContinuousLinearMap.id ℝ (ℝ × ℝ))
 
+/-- `W` is a radially symmetric macroscopic field if and only if for every `R X`, `W (R X)` equals
+`rotMap R (W X)`. -/
 theorem isRadialMacro_iff_fpr (W : MacroField) :
     IsRadialMacro W ↔ ∀ R X, W (R X) = rotMap R (W X) := by
   constructor <;> intro h R X <;> rw [h R X] <;> rfl
@@ -60,12 +62,14 @@ variable {B : Background} {Q : CollisionOperator} {Wt : SpatialWeight} {P : Para
 
 /-! ### Smoothness of the slices -/
 
+/-- If `3 ≤ 2 * P.k` and `0 < δ`, then `it.Winf jb s` is smooth. -/
 theorem FPIter.contDiff_Winf_slice (it : H.FPIter δ hR W1in Fmin Cb θ) (hk : 3 ≤ 2 * P.k)
     (hδ : 0 < δ) (jb : it.JetBounds) (s : ℝ) : ContDiff ℝ ∞ (it.Winf jb s) := by
   have hs : ContDiff ℝ ∞ (fun X : Vel 3 ↦ (s, X)) := contDiff_const.prodMk contDiff_id
   change ContDiff ℝ ∞ ((jointW (it.Winf jb)) ∘ (fun X : Vel 3 ↦ (s, X)))
   exact (it.contDiff_Winf hk hδ jb).comp hs
 
+/-- If `3 ≤ 2 * P.k` and `0 < δ`, then `iterDtW j (it.Winf jb) s` is smooth. -/
 theorem FPIter.contDiff_iterDtW_Winf (it : H.FPIter δ hR W1in Fmin Cb θ) (hk : 3 ≤ 2 * P.k)
     (hδ : 0 < δ) (jb : it.JetBounds) (j : ℕ) (s : ℝ) :
     ContDiff ℝ ∞ (iterDtW j (it.Winf jb) s) := by
@@ -92,6 +96,8 @@ theorem FPIter.isMacroRegular_iterDtW_Winf (it : H.FPIter δ hR W1in Fmin Cb θ)
     (it.contDiff_iterDtW_Winf hk hδ jb j s) (it.dirConv_iterDtW hk hδ jb j hs)
     (fun K ↦ ⟨Cb (2 * K) j s, fun N ↦ (it.adm N).2.2 (2 * K) j s s ⟨hs, le_rfl⟩⟩)
 
+/-- Assume `3 ≤ 2 * P.k`, `0 < δ`, and `0 ≤ s`. Then `it.Winf jb s` is a regular macro field at
+weight exponent `etaBar B.r`. -/
 theorem FPIter.isMacroRegular_Winf_nonneg (it : H.FPIter δ hR W1in Fmin Cb θ)
     (hk : 3 ≤ 2 * P.k) (hδ : 0 < δ) (jb : it.JetBounds) {s : ℝ} (hs : 0 ≤ s) :
     IsMacroRegular (etaBar B.r) (it.Winf jb s) := by
@@ -241,6 +247,7 @@ theorem FPIter.isMacroRegular_Winf_neg (it : H.FPIter δ hR W1in Fmin Cb θ)
 
 /-! ### Radiality -/
 
+/-- `it.jet n j` is a radially symmetric macroscopic field. -/
 theorem FPIter.isRadial_jet (it : H.FPIter δ hR W1in Fmin Cb θ) (n j : ℕ) :
     IsRadialMacro (it.jet n j) := by
   have hF : IsMacroFamily (etaBar B.r) (fun τ ↦ it.W (n + 1) τ - it.W n τ) :=

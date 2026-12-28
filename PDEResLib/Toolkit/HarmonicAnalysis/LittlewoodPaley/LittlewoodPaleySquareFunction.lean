@@ -41,6 +41,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-! ### The dilated kernels `ψ_k(x) = 2^{kd} ψ(2^k x)` -/
 
+/-- `(2 : ℝ) ^ k` is nonzero. -/
 theorem two_zpow_ne_zero (k : ℤ) : ((2 : ℝ) ^ k) ≠ 0 := zpow_ne_zero k two_ne_zero
 
 /-- `ψ_k(x) = 2^{kd} ψ(2^k x)`, `d = dim V`, as a Schwartz function. -/
@@ -48,6 +49,8 @@ def dilatedKernel (ψ : 𝓢(V, ℂ)) (k : ℤ) : 𝓢(V, ℂ) :=
   (((2 : ℝ) ^ (k * Module.finrank ℝ V) : ℝ) : ℂ) •
     FourierSchwartz.dilate ((2 : ℝ) ^ k) (two_zpow_ne_zero k) ψ
 
+/-- `dilatedKernel ψ k x` equals `(((2 : ℝ) ^ (k * Module.finrank ℝ V) : ℝ) : ℂ) * ψ ((2 : ℝ) ^ k
+• x)`. -/
 @[simp] theorem dilatedKernel_apply (ψ : 𝓢(V, ℂ)) (k : ℤ) (x : V) :
     dilatedKernel ψ k x = (((2 : ℝ) ^ (k * Module.finrank ℝ V) : ℝ) : ℂ) * ψ ((2 : ℝ) ^ k • x) := by
   simp [dilatedKernel]

@@ -453,7 +453,7 @@ theorem HasFiniteMomentumTransfer.angularTruncation {K : CollisionKernel d}
 /-! ### Measurability -/
 
 /-- If `K.kin` is measurable and `K.ang` is measurable, then `fun q : (Vel d × Vel d) × sphere (0
-: Vel d) 1 => K.B (q.1.1 - q.1.2) q.2` is measurable. -/
+: Vel d) 1 ↦ K.B (q.1.1 - q.1.2) q.2` is measurable. -/
 private theorem measurable_B_triple (K : CollisionKernel d) (hk : Measurable K.kin)
     (hb : Measurable K.ang) :
     Measurable fun q : (Vel d × Vel d) × sphere (0 : Vel d) 1 ↦ K.B (q.1.1 - q.1.2) q.2 :=

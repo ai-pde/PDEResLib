@@ -124,6 +124,7 @@ private noncomputable def coordMeas : E ≃ᵐ LinearMap.ker (ℓ : E →ₗ[ℝ
 
 private theorem coe_coordMeas : ⇑(coordMeas hv) = kerProdEquivAlong ℓ hv := rfl
 
+/-- The underlying function of `(coordMeas hv).symm` equals `(kerProdEquivAlong ℓ hv).symm`. -/
 private theorem coe_coordMeas_symm : ⇑(coordMeas hv).symm = (kerProdEquivAlong ℓ hv).symm := rfl
 
 /-- If `μ.map (π, ℓ) = c • ν.prod volume`, the inverse coordinates `(y, t) ↦ y + t • v` push

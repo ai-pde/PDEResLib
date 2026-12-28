@@ -157,6 +157,7 @@ private theorem mul_mul_sq_add_mul_le_div_two_mul_sq_add_sq_div_two {z a b CL R 
   rw [hK]
   nlinarith
 
+/-- If `(Fintype.card d : ℝ) / 2 + 1 < s`, then `galField (d := d) hs ν N` is continuous. -/
 theorem continuous_galField (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν : ℝ) (N : ℕ) :
     Continuous (galField (d := d) hs ν N) := by
   unfold galField

@@ -82,6 +82,8 @@ def _root_.UnitAddTorus.mFourierModeLp (k : d → ℤ) : H →ₗᵢ[ℂ] L²H :
       simp
 
 omit [CompleteSpace H] in
+/-- `UnitAddTorus.mFourierModeLp k h` equals `(ContinuousLinearMap.toSpanSingleton ℂ h).compLp
+(UnitAddTorus.mFourierLp 2 k)`. -/
 theorem _root_.UnitAddTorus.mFourierModeLp_apply (k : d → ℤ) (h : H) :
     UnitAddTorus.mFourierModeLp k h =
       (ContinuousLinearMap.toSpanSingleton ℂ h).compLp (UnitAddTorus.mFourierLp 2 k) :=

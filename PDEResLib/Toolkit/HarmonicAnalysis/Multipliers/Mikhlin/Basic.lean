@@ -74,10 +74,12 @@ theorem _root_.SymbolClassZero.IsSymbolZero.comp_clm {a : V → F} (ha : IsSymbo
       _ = ‖w‖ ^ j * ‖iteratedFDerivWithin ℝ j a {0}ᶜ w‖ := by rw [one_mul]
       _ ≤ A j := ha.bound j hj w hw
 
+/-- The real part of an order-zero symbol satisfies the same symbol estimates. -/
 theorem _root_.SymbolClassZero.IsSymbolZero.re {a : V → ℂ} (ha : IsSymbolZero N A a) :
     IsSymbolZero N A (fun w ↦ (a w).re) :=
   ha.comp_clm Complex.reCLM (by rw [Complex.reCLM_norm])
 
+/-- The imaginary part of an order-zero symbol satisfies the same symbol estimates. -/
 theorem _root_.SymbolClassZero.IsSymbolZero.im {a : V → ℂ} (ha : IsSymbolZero N A a) :
     IsSymbolZero N A (fun w ↦ (a w).im) :=
   ha.comp_clm Complex.imCLM (by rw [Complex.imCLM_norm])
@@ -167,6 +169,8 @@ theorem exists_eLpNorm_fourierInv_mul_fourier_le_real (hn : 0 < n) {p : ℝ≥0�
 
 /-! ### Complex symbols -/
 
+/-- If `m` is measurable and `∀ w, |m w| ≤ B`, then `fun w ↦ ((m w : ℝ) : ℂ) * 𝓕 (F :
+(EuclideanSpace ℝ (Fin n)) → ℂ) w` is integrable. -/
 theorem integrable_mul_fourier {m : (EuclideanSpace ℝ (Fin n)) → ℝ} (hm : Measurable m) {B : ℝ}
     (hb : ∀ w, |m w| ≤ B) (F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
     Integrable (fun w ↦ ((m w : ℝ) : ℂ) * 𝓕 (F : (EuclideanSpace ℝ (Fin n)) → ℂ) w) :=

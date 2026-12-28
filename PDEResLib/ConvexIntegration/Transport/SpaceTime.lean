@@ -171,7 +171,7 @@ theorem dt_eq_fderiv (hF : IsSmoothPeriodic F) (t : ℝ) (x : ι → ℝ) :
   exact (h2.comp_hasDerivAt t h1).deriv
 
 /-- If `F` is smooth and periodic, then the uncurried form of `dt F` is given pointwise by `fun p
-: ℝ × (ι → ℝ) => fderiv ℝ (Function.uncurry F) p (1, 0)`. -/
+: ℝ × (ι → ℝ) ↦ fderiv ℝ (Function.uncurry F) p (1, 0)`. -/
 theorem uncurry_dt_eq (hF : IsSmoothPeriodic F) :
     Function.uncurry (dt F) = fun p : ℝ × (ι → ℝ) ↦ fderiv ℝ (Function.uncurry F) p (1, 0) := by
   funext p; exact hF.dt_eq_fderiv p.1 p.2

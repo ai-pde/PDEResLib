@@ -127,6 +127,7 @@ theorem tendsto_eLpNorm_zero_of_decay [Nontrivial V] {ι : Type*} {l : Filter ι
 
 /-! ### Continuity of `𝓕⁻` of an integrable function -/
 
+/-- If `f` is integrable, then the inverse Fourier transform of `f` is continuous. -/
 theorem continuous_fourierInv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {f : V → E}
     (hf : Integrable f) : Continuous (𝓕⁻ f) := by
   rw [Real.fourierInv_eq_fourier_comp_neg]
@@ -206,6 +207,7 @@ theorem exists_isSymbolZero_profileDiv (N : ℕ) :
   obtain ⟨A, hA⟩ := exists_isSymbolZero_profileLow (V := V) hη N
   exact ⟨A, fun ε hε ↦ (hA ε⁻¹ (inv_pos.mpr hε)).congr fun w ↦ by rw [div_eq_inv_mul]⟩
 
+/-- If `0 < ε`, then `(fun w : V ↦ η (‖w‖ / ε))` is smooth. -/
 theorem contDiff_profileDiv {ε : ℝ} (hε : 0 < ε) :
     ContDiff ℝ ∞ (fun w : V ↦ η (‖w‖ / ε)) := by
   have hfun : (fun w : V ↦ η (‖w‖ / ε)) = fun w ↦ η (ε⁻¹ * ‖w‖) := by
