@@ -964,6 +964,10 @@ import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Basic
 import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Lemma
 import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Localization
 import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.WholeSpace
+import PDEResLib.Toolkit.PDE.WeakLimits.Minors.Identity
+import PDEResLib.Toolkit.PDE.WeakLimits.Minors.ProductConvergence
+import PDEResLib.Toolkit.PDE.WeakLimits.Minors.Sobolev
+import PDEResLib.Toolkit.PDE.WeakLimits.Minors.WeakContinuity
 import PDEResLib.Toolkit.PDE.WeakLimits.Oscillation.Periodic
 import PDEResLib.Toolkit.PDE.WeakLimits.Oscillation.TwoValues
 import PDEResLib.Toolkit.PDE.WeakLimits.YoungMeasures.Convergence
