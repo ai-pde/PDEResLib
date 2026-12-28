@@ -492,9 +492,11 @@ import PDEResLib.Toolkit.FunctionSpaces.BD.Strain
 import PDEResLib.Toolkit.FunctionSpaces.BD.SymmetricPart
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Basic
 import PDEResLib.Toolkit.FunctionSpaces.BMO.CalderonZygmund
+import PDEResLib.Toolkit.FunctionSpaces.BMO.Hardy.WeakCompactness
 import PDEResLib.Toolkit.FunctionSpaces.BMO.JohnNirenberg
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.Approximation
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.Basic
+import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.HardyDual
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.Sarason
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.Sobolev
 import PDEResLib.Toolkit.FunctionSpaces.BV.Approximation.Mollification
