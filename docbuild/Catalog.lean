@@ -492,6 +492,10 @@ import PDEResLib.Toolkit.FunctionSpaces.BD.Strain
 import PDEResLib.Toolkit.FunctionSpaces.BD.SymmetricPart
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Basic
 import PDEResLib.Toolkit.FunctionSpaces.BMO.CalderonZygmund
+import PDEResLib.Toolkit.FunctionSpaces.BMO.Commutators.Bounded
+import PDEResLib.Toolkit.FunctionSpaces.BMO.Commutators.Pointwise
+import PDEResLib.Toolkit.FunctionSpaces.BMO.Commutators.Riesz
+import PDEResLib.Toolkit.FunctionSpaces.BMO.Commutators.SharpMaximal
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Hardy.WeakCompactness
 import PDEResLib.Toolkit.FunctionSpaces.BMO.JohnNirenberg
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Vanishing.Approximation
