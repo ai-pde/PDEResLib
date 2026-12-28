@@ -71,13 +71,13 @@ private theorem exists_uniform_ball {ψ : ℕ → Lp F 2 ν}
       isClosed_le ((continuous_const.inner continuous_subtypeVal).abs) continuous_const
   have hU : ⋃ N, S N = univ := by
     refine eq_univ_of_forall fun g ↦ ?_
-    obtain ⟨N, hN⟩ := Metric.cauchySeq_iff'.1 (h g g.2) ε hε
+    obtain ⟨N, hN⟩ := Metric.cauchySeq_iff'.1 (h g g.property) ε hε
     refine mem_iUnion.2 ⟨N, fun n hn ↦ ?_⟩
     rw [inner_sub_left, ← Real.dist_eq]
     exact (hN n hn).le
   obtain ⟨N, g₀, hg₀⟩ := nonempty_interior_of_iUnion_of_closed hS hU
   obtain ⟨r, hr, hb⟩ := Metric.isOpen_iff.1 isOpen_interior g₀ hg₀
-  refine ⟨N, g₀, g₀.2, r, hr, fun g hg hd n hn ↦ ?_⟩
+  refine ⟨N, g₀, g₀.property, r, hr, fun g hg hd n hn ↦ ?_⟩
   have h1 : (⟨g, hg⟩ : unitBall F ν) ∈ Metric.ball g₀ r := by
     rw [Metric.mem_ball, Subtype.dist_eq, dist_eq_norm]
     exact hd

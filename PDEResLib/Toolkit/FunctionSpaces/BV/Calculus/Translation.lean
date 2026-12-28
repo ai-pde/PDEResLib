@@ -1,7 +1,4 @@
-import PDEResLib.Toolkit.FunctionSpaces.BV.Compactness.Rellich
 import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Convergence
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.DifferenceQuotients.TestFunctions
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.TranslationEstimate
 
 /-!
 # Translations and difference quotients of `BV` functions

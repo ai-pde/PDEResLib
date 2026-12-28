@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Frobenius
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
 
 /-!
 # Test fields and their divergence

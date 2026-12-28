@@ -1,8 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.MeyersSerrin
-import Mathlib.Analysis.Distribution.TestFunction
-import Mathlib.Geometry.Manifold.PartitionOfUnity
-import Mathlib.MeasureTheory.OuterMeasure.Induced
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 
 /-!
 # The measure of a linear functional on test functions

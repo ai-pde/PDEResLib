@@ -1,7 +1,6 @@
 import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Localization
 import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.WholeSpace
 import Mathlib.Analysis.Calculus.BumpFunction.SmoothApprox
-import Mathlib.Geometry.Manifold.PartitionOfUnity
 
 /-!
 # The div–curl lemma
@@ -94,7 +93,7 @@ theorem divergence_eq_ofLp {w : Lp E 2 (μ.restrict Ω)} {g : Lp ℝ 2 (μ.restr
     divergence μ Ω w = HkNeg.ofLp μ Ω 1 ℝ g := by
   ext v
   rw [divergence_apply, HkNeg.ofLp_apply_eq_integral,
-    MemWkpZero.setIntegral_weakFDeriv_apply_eq_neg (p := 2) (q := 2) (mem_WkpZero_iff.1 v.2)
+    MemWkpZero.setIntegral_weakFDeriv_apply_eq_neg (p := 2) (q := 2) (mem_WkpZero_iff.1 v.property)
       (Lp.memLp w) (Lp.memLp g) h, neg_neg]
   simp only [RCLike.inner_apply, conj_trivial]
 
@@ -109,7 +108,7 @@ theorem curl_eq_ofLp {a c : E} {u : Lp E 2 (μ.restrict Ω)} {g : Lp ℝ 2 (μ.r
     ((innerSL ℝ c).smulRight a - (innerSL ℝ a).smulRight c).comp_memLp' (Lp.memLp u)
   ext v
   rw [curl_apply, HkNeg.ofLp_apply_eq_integral,
-    MemWkpZero.setIntegral_weakFDeriv_apply_eq_neg (p := 2) (q := 2) (mem_WkpZero_iff.1 v.2)
+    MemWkpZero.setIntegral_weakFDeriv_apply_eq_neg (p := 2) (q := 2) (mem_WkpZero_iff.1 v.property)
       hF (Lp.memLp g) (by simpa only [map_sub, map_smul, smul_eq_mul] using h), neg_neg]
   simp only [RCLike.inner_apply, conj_trivial]
 

@@ -49,9 +49,11 @@ def BVSpace : Type _ := bvSubmodule μ Ω F
 
 namespace BVSpace
 
+/-- `BV(Ω; F)` is an additive group, as a subspace of `L¹(Ω; F)`. -/
 instance instAddCommGroup : AddCommGroup (BVSpace μ Ω F) :=
   inferInstanceAs (AddCommGroup (bvSubmodule μ Ω F))
 
+/-- `BV(Ω; F)` is a real vector space, as a subspace of `L¹(Ω; F)`. -/
 instance instModule : Module ℝ (BVSpace μ Ω F) :=
   inferInstanceAs (Module ℝ (bvSubmodule μ Ω F))
 
@@ -66,7 +68,7 @@ theorem toLpₗ_injective : Function.Injective (toLpₗ μ Ω F) := Subtype.val_
 instance instCoeFun : CoeFun (BVSpace μ Ω F) fun _ ↦ E → F := ⟨fun f ↦ toLpₗ μ Ω F f⟩
 
 /-- An element of `BV(Ω; F)` is of bounded variation. -/
-theorem memBV (f : BVSpace μ Ω F) : MemBV μ Ω f := f.2
+theorem memBV (f : BVSpace μ Ω F) : MemBV μ Ω f := f.property
 
 /-- The element of `BV(Ω; F)` given by an element of `L¹(Ω; F)` of bounded variation. -/
 def mk (f : Lp F 1 (μ.restrict Ω)) (hf : MemBV μ Ω f) : BVSpace μ Ω F := ⟨f, hf⟩
@@ -86,6 +88,7 @@ private theorem variation_toLpₗ_smul (c : ℝ) (f : BVSpace μ Ω F) :
     variation μ Ω (toLpₗ μ Ω F (c • f)) = ‖c‖ₑ * variation μ Ω f := by
   rw [map_smul, variation_congr_ae (Lp.coeFn_smul _ _), variation_const_smul]
 
+/-- The norm `‖f‖_{L¹(Ω)} + |Df|(Ω)` of `BV(Ω; F)`. -/
 instance instNorm : Norm (BVSpace μ Ω F) :=
   ⟨fun f ↦ ‖toLpₗ μ Ω F f‖ + (variation μ Ω f).toReal⟩
 
@@ -117,9 +120,11 @@ private theorem core : NormedSpace.Core ℝ (BVSpace μ Ω F) where
     · rw [h, norm_def, map_zero, norm_zero, variation_congr_ae (Lp.coeFn_zero _ _ _),
         variation_zero, ENNReal.toReal_zero, add_zero]
 
+/-- `BV(Ω; F)` is a normed group. -/
 instance instNormedAddCommGroup : NormedAddCommGroup (BVSpace μ Ω F) :=
   NormedAddCommGroup.ofCore core
 
+/-- `BV(Ω; F)` is a normed space. -/
 instance instNormedSpace : NormedSpace ℝ (BVSpace μ Ω F) := NormedSpace.ofCore core
 
 /-- The `L¹` norm is bounded by the norm of `BV`. -/
@@ -176,7 +181,7 @@ instance instCompleteSpace [CompleteSpace F] : CompleteSpace (BVSpace μ Ω F) :
     obtain ⟨N, hN⟩ := key 1 one_pos
     have h1 : MemBV μ Ω (toLpₗ μ Ω F (w N) - g : Lp F 1 (μ.restrict Ω)) :=
       (memBV_coeFn_iff _).2 ((hN N le_rfl).trans_lt ENNReal.ofReal_lt_top)
-    have h2 := (bvSubmodule μ Ω F).sub_mem (w N).2 h1
+    have h2 := (bvSubmodule μ Ω F).sub_mem (w N).property h1
     have e : (toLpₗ μ Ω F (w N)) - (toLpₗ μ Ω F (w N) - g) = g := sub_sub_cancel _ _
     exact e ▸ h2
   refine ⟨mk g hgBV, tendsto_iff_norm_sub_tendsto_zero.2 ?_⟩

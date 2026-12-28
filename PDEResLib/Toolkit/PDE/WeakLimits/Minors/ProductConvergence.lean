@@ -1,6 +1,4 @@
-import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
 # Products of several `Lˢ` functions

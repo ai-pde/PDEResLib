@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.TestField
 import PDEResLib.Toolkit.MeasureTheory.Convolution.Mollifier
-import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.MeasureTheory.Function.L2Space
 
 /-!

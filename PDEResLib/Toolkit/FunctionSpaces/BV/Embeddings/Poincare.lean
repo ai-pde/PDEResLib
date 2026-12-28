@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.BV.Embeddings.Sobolev
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Constancy
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Lipschitz.Poincare
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Poincare.Mean.Basic
 

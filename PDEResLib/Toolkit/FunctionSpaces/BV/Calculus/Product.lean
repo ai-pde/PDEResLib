@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Convergence
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChangeOfVariables.Lipschitz
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.ProductRule
 import Mathlib.Analysis.Calculus.Gradient.Basic
 
 /-!

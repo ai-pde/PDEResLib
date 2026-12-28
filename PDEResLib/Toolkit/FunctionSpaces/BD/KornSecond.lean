@@ -1,7 +1,6 @@
 import Mathlib.Analysis.InnerProductSpace.LaxMilgram
 import PDEResLib.Toolkit.FunctionSpaces.BD.HarmonicKorn
 import PDEResLib.Toolkit.FunctionSpaces.BD.Korn
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Poincare.Zero
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.BoundaryValueProblems.Dirichlet.DirichletPrinciple
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Weyl
 import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Localization
@@ -43,17 +42,17 @@ variable (Ω) in
 /-- The Dirichlet form on `H¹₀(Ω)` as a continuous bilinear map. -/
 private def dirichletCLM : H1Zero volume Ω ℝ →L[ℝ] H1Zero volume Ω ℝ →L[ℝ] ℝ :=
   LinearMap.mkContinuous₂
-    (LinearMap.mk₂ ℝ (fun u v : H1Zero volume Ω ℝ ↦ Elliptic.dirichletForm u.1 v.1)
+    (LinearMap.mk₂ ℝ (fun u v : H1Zero volume Ω ℝ ↦ Elliptic.dirichletForm u.val v.val)
       (fun u₁ u₂ v ↦ by
-        rw [Elliptic.dirichletForm_comm, Elliptic.dirichletForm_comm u₁.1,
-          Elliptic.dirichletForm_comm u₂.1]
-        exact Elliptic.dirichletForm_add_right v.1 u₁.1 u₂.1)
+        rw [Elliptic.dirichletForm_comm, Elliptic.dirichletForm_comm u₁.val,
+          Elliptic.dirichletForm_comm u₂.val]
+        exact Elliptic.dirichletForm_add_right v.val u₁.val u₂.val)
       (fun c u v ↦ by
-        rw [Elliptic.dirichletForm_comm, Elliptic.dirichletForm_comm u.1]
-        exact Elliptic.dirichletForm_smul_right v.1 c u.1)
-      (fun u v₁ v₂ ↦ Elliptic.dirichletForm_add_right u.1 v₁.1 v₂.1)
-      (fun c u v ↦ Elliptic.dirichletForm_smul_right u.1 c v.1))
-    (finrank ℝ E) (fun u v ↦ Elliptic.abs_dirichletForm_le u.1 v.1)
+        rw [Elliptic.dirichletForm_comm, Elliptic.dirichletForm_comm u.val]
+        exact Elliptic.dirichletForm_smul_right v.val c u.val)
+      (fun u v₁ v₂ ↦ Elliptic.dirichletForm_add_right u.val v₁.val v₂.val)
+      (fun c u v ↦ Elliptic.dirichletForm_smul_right u.val c v.val))
+    (finrank ℝ E) (fun u v ↦ Elliptic.abs_dirichletForm_le u.val v.val)
 
 /-- The Dirichlet form is coercive on `H¹₀(Ω)` for bounded `Ω`. -/
 private theorem dirichletCLM_isCoercive [Nontrivial E]
@@ -61,11 +60,11 @@ private theorem dirichletCLM_isCoercive [Nontrivial E]
   obtain ⟨Cp, hCp, hP⟩ := HkZero.exists_norm_toLp_sq_le_of_isBounded (μ := volume) (F := ℝ) hb
   have h1 : (0 : ℝ) < 1 + Cp := by linarith
   refine ⟨(1 + Cp)⁻¹, inv_pos.mpr h1, fun u ↦ ?_⟩
-  have h2 := Elliptic.norm_sq_eq_toLp_add_dirichletEnergy u.1
+  have h2 := Elliptic.norm_sq_eq_toLp_add_dirichletEnergy u.val
   have h3 := hP u
   rw [← Elliptic.dirichletEnergy_eq_norm_derivLp_sq] at h3
-  have h4 : ‖u‖ = ‖u.1‖ := rfl
-  change (1 + Cp)⁻¹ * ‖u‖ * ‖u‖ ≤ Elliptic.dirichletForm u.1 u.1
+  have h4 : ‖u‖ = ‖u.val‖ := rfl
+  change (1 + Cp)⁻¹ * ‖u‖ * ‖u‖ ≤ Elliptic.dirichletForm u.val u.val
   rw [Elliptic.dirichletForm_self, h4, mul_assoc, ← sq, inv_mul_le_iff₀ h1, h2]
   linarith
 
@@ -87,8 +86,8 @@ theorem exists_weakSolution_divergence [Nontrivial E] (hb : Bornology.IsBounded 
   refine ⟨‖T‖₊, fun G ↦ ⟨T G, T.le_opNorm G, fun φ ↦ ?_⟩⟩
   let ψ : H1Zero volume Ω ℝ :=
     ⟨testFunctionToWkpSpace volume Ω 2 1 ℝ φ, testFunctionToWkpSpace_mem_WkpZero φ⟩
-  have h1 : Elliptic.dirichletForm (T G).1 ψ.1 = -H1Neg.divergence volume Ω G ψ := by
-    have h2 : ⟪L (T G), ψ⟫ = Elliptic.dirichletForm (T G).1 ψ.1 :=
+  have h1 : Elliptic.dirichletForm (T G).val ψ.val = -H1Neg.divergence volume Ω G ψ := by
+    have h2 : ⟪L (T G), ψ⟫ = Elliptic.dirichletForm (T G).val ψ.val :=
       (dirichletCLM_isCoercive hb).continuousLinearEquivOfBilin_apply (T G) ψ
     have h3 : L (T G) = -R (H1Neg.divergence volume Ω G) := by
       change L (-(L.symm (R (H1Neg.divergence volume Ω G)))) = _
@@ -96,7 +95,7 @@ theorem exists_weakSolution_divergence [Nontrivial E] (hb : Bornology.IsBounded 
     rw [← h2, h3, inner_neg_left]
     refine congrArg Neg.neg ?_
     exact InnerProductSpace.toDual_symm_apply (𝕜 := ℝ) (x := ψ) (y := H1Neg.divergence volume Ω G)
-  have h4 := Elliptic.dirichletForm_testFunctionToWkpSpace_eq_neg_integral_mul_laplacian (T G).1 φ
+  have h4 := Elliptic.dirichletForm_testFunctionToWkpSpace_eq_neg_integral_mul_laplacian (T G).val φ
   have h5 : ∫ x in Ω, weakFDeriv volume Ω (ψ : WkpSpace volume Ω 2 1 ℝ) x (G x) =
       ∫ x in Ω, fderiv ℝ φ x (G x) := by
     refine integral_congr_ae ?_
@@ -272,6 +271,95 @@ private theorem eLpNorm_le_of_norm_le (w : WkpSpace volume Ω 2 1 ℝ) :
     rw [hx]
     exact FrobeniusMultilinear.norm_ofFrobenius_le _
 
+omit [BorelSpace E] in
+/-- If the entries of a matrix field are bounded by `B` in `L²`, then its Frobenius norm is bounded
+by `n² B` in `L²`. -/
+private theorem eLpNorm_ofCLM_le_of_entry {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)
+    {ν : Measure E} {A : E → E →L[ℝ] E} (hA : AEStronglyMeasurable A ν) {B : ℝ≥0∞}
+    (hB : ∀ i j, eLpNorm (fun x ↦ ⟪b j, A x (b i)⟫) 2 ν ≤ B) :
+    eLpNorm (fun x ↦ HSHom.ofCLM E E (A x)) 2 ν ≤
+      (Fintype.card ι : ℝ≥0∞) * ((Fintype.card ι : ℝ≥0∞) * B) := by
+  have hcomp (i j : ι) : AEStronglyMeasurable (fun x ↦ ⟪b j, A x (b i)⟫) ν :=
+    ((innerSL ℝ (b j)) ∘L (ContinuousLinearMap.apply ℝ E (b i))).continuous
+      |>.comp_aestronglyMeasurable hA
+  have hpt (x : E) : ‖HSHom.ofCLM E E (A x)‖ₑ ≤ ‖∑ i, ∑ j, |⟪b j, A x (b i)⟫|‖ₑ := by
+    rw [eNorm_le_iff_norm_le,
+      Real.norm_of_nonneg (Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦ abs_nonneg _)]
+    refine (pow_le_pow_iff_left₀ (norm_nonneg _) (Finset.sum_nonneg fun i _ ↦
+      Finset.sum_nonneg fun j _ ↦ abs_nonneg _) two_ne_zero).1 ?_
+    rw [HSHom.norm_sq_eq_sum b]
+    refine (Finset.sum_le_sum fun i _ ↦ ?_).trans
+      (Finset.sum_sq_le_sq_sum_of_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦ abs_nonneg _)
+    rw [HSHom.eval_ofCLM]
+    refine pow_le_pow_left₀ (norm_nonneg _) ?_ 2
+    conv_lhs => rw [← b.sum_repr (A x (b i))]
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
+    rw [norm_smul, b.norm_eq_one, mul_one, b.repr_apply_apply, Real.norm_eq_abs]
+  have hm1 : AEStronglyMeasurable (fun x ↦ HSHom.ofCLM E E (A x)) ν :=
+    (HSHom.ofCLM E E).continuous.comp_aestronglyMeasurable hA
+  have e : (fun x ↦ ∑ i, ∑ j, |⟪b j, A x (b i)⟫|) =
+      ∑ i, ∑ j, fun x ↦ |⟪b j, A x (b i)⟫| := by
+    funext x
+    simp only [Finset.sum_apply]
+  refine (eLpNorm_mono_eNorm_ae hm1 (.of_forall hpt)).trans ?_
+  rw [e]
+  refine (eLpNorm_sum_le one_le_two).trans ((Finset.sum_le_sum (g := fun _ ↦
+    (Fintype.card ι * B : ℝ≥0∞)) fun i _ ↦ ?_).trans (le_of_eq ?_))
+  · refine (eLpNorm_sum_le one_le_two).trans ((Finset.sum_le_sum (g := fun _ ↦ B)
+      fun j _ ↦ ?_).trans (le_of_eq ?_))
+    · refine le_trans (eLpNorm_mono_ae (hcomp i j).norm (.of_forall fun x ↦ ?_)) (hB i j)
+      simp
+    · rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  · rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+
+/-- The correction `w ∈ H₀¹(Ω)` with `Δw = div (strainField b i Du)`, bounded in `H¹` by the
+strain. -/
+private theorem exists_correction {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E) (i : ι)
+    {Du : E → E →L[ℝ] E} (hDm : AEStronglyMeasurable Du (volume.restrict (Ω : Set E)))
+    (hY : eLpNorm (fun x ↦ HSHom.sym (HSHom.ofCLM E E (Du x))) 2 (volume.restrict Ω) ≠ ⊤)
+    {C₁ : ℝ≥0} (hC₁ : ∀ G : Lp E 2 (volume.restrict (Ω : Set E)), ∃ w : H1Zero volume Ω ℝ,
+      ‖w‖ ≤ C₁ * ‖G‖ ∧ ∀ φ : 𝓓(Ω, ℝ),
+        ∫ x in Ω, (w : WkpSpace volume Ω 2 1 ℝ) x * Δ (φ : E → ℝ) x =
+          -∫ x in Ω, fderiv ℝ φ x (G x)) :
+    ∃ w : WkpSpace volume Ω 2 1 ℝ,
+      eLpNorm (w : E → ℝ) 2 (volume.restrict Ω) ≤ (C₁ * (3 * (Fintype.card ι : ℝ≥0)) : ℝ≥0) *
+        eLpNorm (fun x ↦ HSHom.sym (HSHom.ofCLM E E (Du x))) 2 (volume.restrict Ω) ∧
+      eLpNorm (weakFDeriv volume Ω w) 2 (volume.restrict Ω) ≤
+        (C₁ * (3 * (Fintype.card ι : ℝ≥0)) : ℝ≥0) *
+          eLpNorm (fun x ↦ HSHom.sym (HSHom.ofCLM E E (Du x))) 2 (volume.restrict Ω) ∧
+      ∀ φ : 𝓓(Ω, ℝ), ∫ x in Ω, w x * Δ (φ : E → ℝ) x =
+        -∫ x in Ω, fderiv ℝ φ x (strainField b i (Du x)) := by
+  set ν : Measure E := volume.restrict (Ω : Set E)
+  set Y := eLpNorm (fun x ↦ HSHom.sym (HSHom.ofCLM E E (Du x))) 2 ν
+  set n : ℝ≥0 := (Fintype.card ι : ℝ≥0)
+  obtain ⟨L, hL⟩ := strainField_eq_linear b i
+  have hm : AEStronglyMeasurable (fun x ↦ strainField b i (Du x)) ν := by
+    simp only [← hL]
+    exact L.continuous.comp_aestronglyMeasurable hDm
+  have hle : eLpNorm (fun x ↦ strainField b i (Du x)) 2 ν ≤ (3 * n : ℝ≥0) * Y := by
+    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul' hm (.of_forall fun x ↦ ?_) 2
+    have h := ENNReal.ofReal_le_ofReal (norm_strainField_le b i (Du x))
+    rw [ENNReal.ofReal_mul (by positivity), ofReal_norm, ofReal_norm] at h
+    refine h.trans (le_of_eq (congrArg (· * _) ?_))
+    rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_natCast]
+    simp [n]
+  have hLp : MemLp (fun x ↦ strainField b i (Du x)) 2 ν := by
+    refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ?_
+    exact hle.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top hY.lt_top)
+  obtain ⟨w, hw, hweq⟩ := hC₁ (hLp.toLp _)
+  have hbd : ENNReal.ofReal ‖(w : WkpSpace volume Ω 2 1 ℝ)‖ ≤ (C₁ * (3 * n) : ℝ≥0) * Y := by
+    refine (ENNReal.ofReal_le_ofReal hw).trans ?_
+    rw [ENNReal.ofReal_mul C₁.coe_nonneg, ENNReal.ofReal_coe_nnreal, Lp.norm_toLp,
+      ENNReal.ofReal_toReal hLp.eLpNorm_ne_top]
+    refine (mul_le_mul_right hle _).trans (le_of_eq ?_)
+    push_cast
+    ring
+  have h2 := eLpNorm_le_of_norm_le (w : WkpSpace volume Ω 2 1 ℝ)
+  refine ⟨w, h2.1.trans hbd, h2.2.trans hbd, fun φ ↦ (hweq φ).trans (congrArg Neg.neg ?_)⟩
+  refine integral_congr_ae ?_
+  filter_upwards [hLp.coeFn_toLp] with x hx
+  rw [hx]
+
 /-- Korn's second inequality on a bounded open convex set, for the volume measure. -/
 private theorem exists_eLpNorm_fderiv_le_volume (hc : Convex ℝ (Ω : Set E))
     (hb : Bornology.IsBounded (Ω : Set E)) :
@@ -303,9 +391,6 @@ private theorem exists_eLpNorm_fderiv_le_volume (hc : Convex ℝ (Ω : Set E))
   have hsm : AEStronglyMeasurable (fun x ↦ HSHom.sym (HSHom.ofCLM E E (Du x))) ν :=
     (HSHom.sym ∘L (HSHom.ofCLM E E : (E →L[ℝ] E) →L[ℝ] HSHom E E)).continuous
       |>.comp_aestronglyMeasurable hDm
-  have hcomp (i j : Fin (finrank ℝ E)) : AEStronglyMeasurable (fun x ↦ ⟪b j, Du x (b i)⟫) ν :=
-    ((innerSL ℝ (b j)) ∘L (ContinuousLinearMap.apply ℝ E (b i))).continuous
-      |>.comp_aestronglyMeasurable hDm
   -- it suffices to bound each entry
   suffices hentry : Y ≠ ⊤ → ∀ i j, eLpNorm (fun x ↦ ⟪b j, Du x (b i)⟫) 2 ν ≤ c * (X + Y) by
     by_cases hY : Y = ⊤
@@ -315,76 +400,21 @@ private theorem exists_eLpNorm_fderiv_le_volume (hc : Convex ℝ (Ω : Set E))
         exact_mod_cast (by positivity : 0 < n * (n * (c + 1))).ne'
       rw [hY, add_top, ENNReal.mul_top h1]
       exact le_top
-    have hpt (x : E) : ‖HSHom.ofCLM E E (Du x)‖ₑ ≤
-        ‖∑ i, ∑ j, |⟪b j, Du x (b i)⟫|‖ₑ := by
-      rw [eNorm_le_iff_norm_le,
-        Real.norm_of_nonneg (Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦ abs_nonneg _)]
-      refine (pow_le_pow_iff_left₀ (norm_nonneg _) (Finset.sum_nonneg fun i _ ↦
-        Finset.sum_nonneg fun j _ ↦ abs_nonneg _) two_ne_zero).1 ?_
-      rw [HSHom.norm_sq_eq_sum b]
-      refine (Finset.sum_le_sum fun i _ ↦ ?_).trans
-        (Finset.sum_sq_le_sq_sum_of_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦ abs_nonneg _)
-      rw [HSHom.eval_ofCLM]
-      refine pow_le_pow_left₀ (norm_nonneg _) ?_ 2
-      conv_lhs => rw [← b.sum_repr (Du x (b i))]
-      refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
-      rw [norm_smul, b.norm_eq_one, mul_one, b.repr_apply_apply, Real.norm_eq_abs]
-    have hm1 : AEStronglyMeasurable (fun x ↦ HSHom.ofCLM E E (Du x)) ν :=
-      (HSHom.ofCLM E E).continuous.comp_aestronglyMeasurable hDm
-    have e : (fun x ↦ ∑ i, ∑ j, |⟪b j, Du x (b i)⟫|) =
-        ∑ i, ∑ j, fun x ↦ |⟪b j, Du x (b i)⟫| := by
-      funext x
-      simp only [Finset.sum_apply]
-    refine (eLpNorm_mono_eNorm_ae hm1 (.of_forall hpt)).trans ?_
-    rw [e]
-    refine (eLpNorm_sum_le one_le_two).trans ((Finset.sum_le_sum (g := fun _ ↦
-      (n * (c * (X + Y)) : ℝ≥0∞)) fun i _ ↦ ?_).trans ?_)
-    · refine (eLpNorm_sum_le one_le_two).trans ((Finset.sum_le_sum (g := fun _ ↦
-        (c * (X + Y) : ℝ≥0∞)) fun j _ ↦ ?_).trans (le_of_eq ?_))
-      · refine le_trans (eLpNorm_mono_ae (hcomp i j).norm (.of_forall fun x ↦ ?_)) (hentry hY i j)
-        simp
-      · rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-        simp [n]
-    · rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-      have h2 : (c : ℝ≥0∞) ≤ c + 1 := le_self_add
-      calc
-        _ = (n : ℝ≥0∞) * (n * (c * (X + Y))) := by simp [n]
-        _ ≤ (n : ℝ≥0∞) * (n * ((c + 1) * (X + Y))) := by gcongr
-        _ = _ := by push_cast; ring
+    refine (eLpNorm_ofCLM_le_of_entry b hDm (hentry hY)).trans ?_
+    have h2 : (c : ℝ≥0∞) ≤ c + 1 := le_self_add
+    calc
+      _ = (n : ℝ≥0∞) * (n * (c * (X + Y))) := by simp [n]
+      _ ≤ (n : ℝ≥0∞) * (n * ((c + 1) * (X + Y))) := by gcongr
+      _ = _ := by push_cast; ring
   intro hY
   -- the correction
   have hG (i : Fin (finrank ℝ E)) : ∃ w : WkpSpace volume Ω 2 1 ℝ,
       eLpNorm (w : E → ℝ) 2 ν ≤ m * Y ∧ eLpNorm (weakFDeriv volume Ω w) 2 ν ≤ m * Y ∧
         ∀ φ : 𝓓(Ω, ℝ), ∫ x in Ω, w x * Δ (φ : E → ℝ) x =
           -∫ x in Ω, fderiv ℝ φ x (strainField b i (Du x)) := by
-    obtain ⟨L, hL⟩ := strainField_eq_linear b i
-    have hm : AEStronglyMeasurable (fun x ↦ strainField b i (Du x)) ν := by
-      simp only [← hL]
-      exact L.continuous.comp_aestronglyMeasurable hDm
-    have hle : eLpNorm (fun x ↦ strainField b i (Du x)) 2 ν ≤ (3 * n : ℝ≥0) * Y := by
-      refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul' hm (.of_forall fun x ↦ ?_) 2
-      have h := ENNReal.ofReal_le_ofReal (norm_strainField_le b i (Du x))
-      rw [ENNReal.ofReal_mul (by positivity), ofReal_norm, ofReal_norm] at h
-      refine h.trans (le_of_eq (congrArg (· * _) ?_))
-      rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_natCast]
-      simp [n]
-    have hLp : MemLp (fun x ↦ strainField b i (Du x)) 2 ν := by
-      refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ?_
-      exact hle.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top hY.lt_top)
-    obtain ⟨w, hw, hweq⟩ := hC₁ (hLp.toLp _)
-    have hbd : ENNReal.ofReal ‖(w : WkpSpace volume Ω 2 1 ℝ)‖ ≤ m * Y := by
-      refine (ENNReal.ofReal_le_ofReal hw).trans ?_
-      rw [ENNReal.ofReal_mul C₁.coe_nonneg, ENNReal.ofReal_coe_nnreal, Lp.norm_toLp,
-        ENNReal.ofReal_toReal hLp.eLpNorm_ne_top]
-      refine (mul_le_mul_right hle _).trans (le_of_eq ?_)
-      simp only [m]
-      push_cast
-      ring
-    have h2 := eLpNorm_le_of_norm_le (w : WkpSpace volume Ω 2 1 ℝ)
-    refine ⟨w, h2.1.trans hbd, h2.2.trans hbd, fun φ ↦ (hweq φ).trans (congrArg Neg.neg ?_)⟩
-    refine integral_congr_ae ?_
-    filter_upwards [hLp.coeFn_toLp] with x hx
-    rw [hx]
+    refine (exists_correction b i hDm hY hC₁).imp fun w hw ↦ ?_
+    have e : ((C₁ * (3 * (Fintype.card (Fin (finrank ℝ E)) : ℝ≥0)) : ℝ≥0) : ℝ≥0∞) = m := rfl
+    rwa [e] at hw
   choose w hw0 hw1 hw2 using hG
   -- the harmonic components
   have hui (i : Fin (finrank ℝ E)) : HasWeakFDeriv volume Ω (fun x ↦ ⟪b i, u x⟫)

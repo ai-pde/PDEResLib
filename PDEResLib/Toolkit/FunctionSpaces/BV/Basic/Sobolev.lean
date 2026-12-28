@@ -1,7 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Variation
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Duality
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.ProductRule
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkp
 
 /-!
 # The variation of a weakly differentiable function

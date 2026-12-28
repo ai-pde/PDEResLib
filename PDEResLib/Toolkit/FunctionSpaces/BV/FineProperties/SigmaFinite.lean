@@ -345,7 +345,8 @@ theorem MemBV.isSigmaFiniteSet_jumpSet (hn : 2 ≤ finrank ℝ E) (hu : MemBV μ
   choose T hTs hTc hTd using hT
   have hc (i) : Countable (T i) := (hTc i).to_subtype
   refine (IsSigmaFiniteSet.iUnion fun i ↦ IsSigmaFiniteSet.iUnion fun t : T i ↦
-    isSigmaFiniteSet_essentialBoundary_superlevel hn (hv i).1 (hTs i t.2).1 (hTs i t.2).2).mono ?_
+    isSigmaFiniteSet_essentialBoundary_superlevel hn (hv i).1
+      (hTs i t.property).1 (hTs i t.property).2).mono ?_
   rintro x ⟨hx, hxΩ⟩
   obtain ⟨p, q, ν, hν, hpq, hp⟩ := (mem_jumpSet_congr (indicator_eventuallyEq hxΩ)).2 hx
   obtain ⟨i, hi⟩ : ∃ i, ⟪b i, p⟫ ≠ ⟪b i, q⟫ := by

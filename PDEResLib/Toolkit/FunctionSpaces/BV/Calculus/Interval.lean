@@ -1,6 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Translation
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Representatives.OneDimensional
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Topology.EMetricSpace.BoundedVariation
 
 /-!

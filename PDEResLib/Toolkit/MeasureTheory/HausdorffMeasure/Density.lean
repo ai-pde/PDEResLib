@@ -1,6 +1,5 @@
 import Mathlib.MeasureTheory.Covering.Vitali
 import Mathlib.MeasureTheory.Measure.Hausdorff
-import Mathlib.MeasureTheory.Measure.Regular
 
 /-!
 # Comparison of a measure with a Hausdorff measure by densities
@@ -114,11 +113,11 @@ theorem hausdorffMeasure_le_mul_measure_of_isOpen [SecondCountableTopology α] (
     rw [ENNReal.ofReal_zero] at h1
     simpa using ENNReal.Tendsto.const_mul (a := 10) h1 (.inr (by norm_num))
   refine (Measure.hausdorffMeasure_le_liminf_tsum s S _ h0
-    (fun n (p : u n) ↦ closedBall p.1.1 (5 * p.1.2)) (.of_forall fun n p ↦ ?_)
+    (fun n (p : u n) ↦ closedBall p.val.1 (5 * p.val.2)) (.of_forall fun n p ↦ ?_)
     (.of_forall fun n x hx ↦ ?_)).trans (liminf_le_of_le (by isBoundedDefault) fun b hb ↦ ?_)
-  · refine (hdiam _ (hut n p.2).2.1.1).trans ?_
+  · refine (hdiam _ (hut n p.property).2.1.1).trans ?_
     gcongr
-    exact (hut n p.2).2.1.2
+    exact (hut n p.property).2.1.2
   · -- the balls cover `S`
     obtain ⟨δ, hδ, h1⟩ := Metric.isOpen_iff.1 hU x (hSU hx)
     obtain ⟨r, h2, hr⟩ := ((h x hx).and_eventually (Ioo_mem_nhdsGT
@@ -129,21 +128,21 @@ theorem hausdorffMeasure_le_mul_measure_of_isOpen [SecondCountableTopology α] (
   · -- the sum of the diameters
     obtain ⟨n, hn⟩ := hb.exists
     refine hn.trans ?_
-    calc ∑' p : u n, ediam (closedBall p.1.1 (5 * p.1.2)) ^ s
-        ≤ ∑' p : u n, 10 ^ s * c⁻¹ * μ (closedBall p.1.1 p.1.2) := by
+    calc ∑' p : u n, ediam (closedBall p.val.1 (5 * p.val.2)) ^ s
+        ≤ ∑' p : u n, 10 ^ s * c⁻¹ * μ (closedBall p.val.1 p.val.2) := by
           refine tsum_le_tsum fun p ↦ ?_
-          refine (ENNReal.rpow_le_rpow (hdiam _ (hut n p.2).2.1.1) hs.le).trans ?_
+          refine (ENNReal.rpow_le_rpow (hdiam _ (hut n p.property).2.1.1) hs.le).trans ?_
           rw [ENNReal.mul_rpow_of_nonneg _ _ hs.le, mul_assoc]
           gcongr
           rw [mul_comm, ← div_eq_mul_inv, ENNReal.le_div_iff_mul_le (.inl hc0) (.inl hc), mul_comm]
-          exact (hut n p.2).2.2.2
-      _ = 10 ^ s * c⁻¹ * μ (⋃ p : u n, closedBall p.1.1 p.1.2) := by
-          rw [ENNReal.tsum_mul_left, measure_iUnion (f := fun p : u n ↦ closedBall p.1.1 p.1.2)
-            (fun p q hpq ↦ hdisj n p.2 q.2 (Subtype.coe_injective.ne hpq))
+          exact (hut n p.property).2.2.2
+      _ = 10 ^ s * c⁻¹ * μ (⋃ p : u n, closedBall p.val.1 p.val.2) := by
+          rw [ENNReal.tsum_mul_left, measure_iUnion (f := fun p : u n ↦ closedBall p.val.1 p.val.2)
+            (fun p q hpq ↦ hdisj n p.property q.property (Subtype.coe_injective.ne hpq))
             fun p ↦ isClosed_closedBall.measurableSet]
       _ ≤ 10 ^ s * c⁻¹ * μ U := by
           gcongr
-          exact iUnion_subset fun p ↦ (hut n p.2).2.2.1
+          exact iUnion_subset fun p ↦ (hut n p.property).2.2.1
 
 /-- **Lower density bound**: if at every point `x` of `S` one has `c r ^ s ≤ μ(B_r(x))` for
 arbitrarily small `r`, then `μH[s](S) ≤ 10 ^ s c⁻¹ μ(S)`. -/

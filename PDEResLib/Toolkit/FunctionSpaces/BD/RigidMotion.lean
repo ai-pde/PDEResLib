@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.BD.Strain
-import PDEResLib.Toolkit.FunctionSpaces.BV.Embeddings.Poincare
 
 /-!
 # Infinitesimal rigid motions and the kernel of the strain
@@ -294,10 +293,10 @@ theorem memLp_of_mem_rigidMotions [IsFiniteMeasureOnCompacts μ] {K : Set E} (hK
 `L¹(K)`. -/
 def rigidMotionsToLp (μ : Measure E) [IsFiniteMeasureOnCompacts μ] {K : Set E}
     (hK : IsCompact K) : rigidMotions E →ₗ[ℝ] Lp E 1 (μ.restrict K) where
-  toFun f := (memLp_of_mem_rigidMotions hK f.2).toLp
-  map_add' f g := MemLp.toLp_add (memLp_of_mem_rigidMotions hK f.2)
-    (memLp_of_mem_rigidMotions hK g.2)
-  map_smul' a f := MemLp.toLp_const_smul a (memLp_of_mem_rigidMotions hK f.2)
+  toFun f := (memLp_of_mem_rigidMotions hK f.property).toLp
+  map_add' f g := MemLp.toLp_add (memLp_of_mem_rigidMotions hK f.property)
+    (memLp_of_mem_rigidMotions hK g.property)
+  map_smul' a f := MemLp.toLp_const_smul a (memLp_of_mem_rigidMotions hK f.property)
 
 /-- A sequence of infinitesimal rigid motions which converges in `L¹(K)` on a compact set has an
 infinitesimal rigid motion as limit. -/
@@ -312,7 +311,8 @@ theorem exists_mem_rigidMotions_ae_eq_of_tendsto [IsFiniteMeasureOnCompacts μ] 
   have hlim : Tendsto (fun j ↦ L ⟨R j, hR j⟩) atTop (𝓝 hu.toLp) :=
     (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' _ (fun j ↦ memLp_of_mem_rigidMotions hK (hR j)) _ hu).2 h
   obtain ⟨f, hf⟩ := hcl.mem_of_tendsto hlim (.of_forall fun j ↦ ⟨⟨R j, hR j⟩, rfl⟩)
-  exact ⟨f, f.2, ((MemLp.toLp_eq_toLp_iff (memLp_of_mem_rigidMotions hK f.2) hu).1 hf).symm⟩
+  exact ⟨f, f.property,
+    ((MemLp.toLp_eq_toLp_iff (memLp_of_mem_rigidMotions hK f.property) hu).1 hf).symm⟩
 
 /-- If `|Eu|(Ω) = 0`, then `⟪u, v⟫` has weak derivative `0` along `v`, for every `v`. -/
 theorem hasWeakLineDeriv_inner_zero_of_strainVariation_eq_zero (hu : LocallyIntegrableOn u Ω μ)
@@ -434,7 +434,7 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAd
 agree a.e. on a ball are equal. If `u` agrees a.e. with a member of `S` near every point of a
 connected open set `Ω`, then it agrees a.e. on `Ω` with one member of `S`. -/
 theorem exists_mem_ae_eq_of_forall_ball [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]
-    [μ.IsAddHaarMeasure] {F : Type*} {S : Set (E → F)}
+    {F : Type*} {S : Set (E → F)}
     (hS : ∀ f ∈ S, ∀ g ∈ S, ∀ (x : E) (r : ℝ), 0 < r → f =ᵐ[μ.restrict (ball x r)] g → f = g)
     (hne : S.Nonempty) (hΩ : IsPreconnected (Ω : Set E)) {u : E → F}
     (h : ∀ x ∈ Ω, ∃ r > 0, ∃ f ∈ S, u =ᵐ[μ.restrict (ball x r)] f) :

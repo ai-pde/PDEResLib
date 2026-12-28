@@ -1,7 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.BV.Approximation.Smooth
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Space
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Lipschitz.Rellich
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Rellich
 
 /-!
 # Compactness of `BV` in `L¹`

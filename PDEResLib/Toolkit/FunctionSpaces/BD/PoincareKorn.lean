@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.BD.RigidMotion
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChangeOfVariables.Linear
 
 /-!
 # The Poincaré–Korn inequality in `BD`
@@ -471,12 +470,12 @@ theorem exists_subseq_tendsto_rigidMotions [μ.IsAddHaarMeasure] {R : ℕ → E 
   set L := rigidMotionsToLp μ (isCompact_closedBall c r)
   have hLi : Function.Injective L := fun f g hfg ↦ by
     have h1 := (MemLp.toLp_eq_toLp_iff
-      (memLp_of_mem_rigidMotions (isCompact_closedBall c r) f.2)
-      (memLp_of_mem_rigidMotions (isCompact_closedBall c r) g.2)).1 hfg
-    exact Subtype.ext (eq_of_mem_rigidMotions_of_eqOn_ball f.2 g.2 hr
+      (memLp_of_mem_rigidMotions (isCompact_closedBall c r) f.property)
+      (memLp_of_mem_rigidMotions (isCompact_closedBall c r) g.property)).1 hfg
+    exact Subtype.ext (eq_of_mem_rigidMotions_of_eqOn_ball f.property g.property hr
       (Measure.eqOn_open_of_ae_eq (ae_restrict_of_ae_restrict_of_subset ball_subset_closedBall h1)
-        isOpen_ball (contDiff_of_mem_rigidMotions (n := 0) f.2).continuous.continuousOn
-        (contDiff_of_mem_rigidMotions (n := 0) g.2).continuous.continuousOn))
+        isOpen_ball (contDiff_of_mem_rigidMotions (n := 0) f.property).continuous.continuousOn
+        (contDiff_of_mem_rigidMotions (n := 0) g.property).continuous.continuousOn))
   set e := LinearEquiv.ofInjective L hLi
   have : ProperSpace (LinearMap.range L) := FiniteDimensional.proper ℝ _
   have hbd : ∀ j, e ⟨R j, hR j⟩ ∈ closedBall (0 : LinearMap.range L) M.toReal := fun j ↦ by
@@ -485,13 +484,13 @@ theorem exists_subseq_tendsto_rigidMotions [μ.IsAddHaarMeasure] {R : ℕ → E 
     rw [Lp.norm_toLp]
     exact ENNReal.toReal_mono hM (hb j)
   obtain ⟨z, -, φ, hφ, hz⟩ := (isCompact_closedBall _ _).tendsto_subseq hbd
-  refine ⟨e.symm z, (e.symm z).2, φ, hφ, fun K hK ↦ ?_⟩
+  refine ⟨e.symm z, (e.symm z).property, φ, hφ, fun K hK ↦ ?_⟩
   have hc : Continuous (rigidMotionsToLp μ hK ∘ₗ e.symm.toLinearMap) :=
     LinearMap.continuous_of_finiteDimensional _
   have h1 := (hc.tendsto z).comp hz
   refine (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' (fun j ↦ R (φ j))
     (fun j ↦ memLp_of_mem_rigidMotions hK (hR _)) _
-    (memLp_of_mem_rigidMotions hK (e.symm z).2)).1 (h1.congr fun j ↦ ?_)
+    (memLp_of_mem_rigidMotions hK (e.symm z).property)).1 (h1.congr fun j ↦ ?_)
   simp only [Function.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.symm_apply_apply]
   rfl

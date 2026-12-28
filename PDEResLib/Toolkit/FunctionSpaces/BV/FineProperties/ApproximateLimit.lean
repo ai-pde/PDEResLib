@@ -1,7 +1,5 @@
 import Mathlib.MeasureTheory.Covering.DensityTheorem
-import Mathlib.MeasureTheory.Integral.Average
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
 # Approximate limits and approximate jump points

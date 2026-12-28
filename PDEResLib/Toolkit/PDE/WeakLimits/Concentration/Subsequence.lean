@@ -1,4 +1,3 @@
-import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.DiagonalSubsequence
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Rellich
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Weak.Sobolev
 import PDEResLib.Toolkit.MeasureTheory.RadonMeasures.VagueCompactness

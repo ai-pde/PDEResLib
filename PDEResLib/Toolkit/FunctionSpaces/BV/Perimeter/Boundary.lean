@@ -1,4 +1,3 @@
-import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Duality
 import PDEResLib.Toolkit.FunctionSpaces.BV.Perimeter.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Divergence
 

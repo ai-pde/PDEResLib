@@ -1,5 +1,4 @@
 import Mathlib.Analysis.Convex.Integral
-import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 import PDEResLib.Toolkit.PDE.WeakLimits.YoungMeasures.Convergence
 
 /-!

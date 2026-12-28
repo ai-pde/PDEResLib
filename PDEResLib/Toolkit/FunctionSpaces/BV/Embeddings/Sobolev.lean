@@ -1,7 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.BV.Compactness.Rellich
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.CkDomain
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.SobolevInequality.Basic
-import PDEResLib.Toolkit.MeasureTheory.Lp.LpInterpolation
 
 /-!
 # The Sobolev embedding of `BV`

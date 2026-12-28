@@ -28,7 +28,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 variable (μ) in
 /-- For `0 < θ < 1` there are functions `fₙ` with values in `{a, b}` which converge weakly to
 `θ a + (1 - θ) b` and such that `∫_Ω φ(fₙ) → |Ω| (θ φ(a) + (1 - θ) φ(b))` for every `φ`. -/
-theorem exists_seq_oscillating [Nontrivial E] [CompleteSpace F] {Ω : Set E} (hΩ : MeasurableSet Ω)
+theorem exists_seq_oscillating [Nontrivial E] {Ω : Set E} (hΩ : MeasurableSet Ω)
     (hμΩ : μ Ω ≠ ⊤) {θ : ℝ} (h0 : 0 < θ) (h1 : θ < 1) (a b : F) :
     ∃ f : ℕ → E → F, (∀ n, StronglyMeasurable (f n)) ∧ (∀ n x, f n x = a ∨ f n x = b) ∧
       TendstoSetIntegral f (fun _ ↦ θ • a + (1 - θ) • b) (μ.restrict Ω) ∧
@@ -65,7 +65,7 @@ theorem exists_seq_oscillating [Nontrivial E] [CompleteSpace F] {Ω : Set E} (h�
 
 /-- **Weak lower semicontinuity implies convexity**: if `∫_Ω φ(f₀) ≤ liminf ∫_Ω φ(fₙ)` for all
 bounded sequences which converge weakly, then `φ` is convex. No regularity of `φ` is assumed. -/
-theorem convexOn_of_integral_le_liminf [Nontrivial E] [CompleteSpace F] {Ω : Set E}
+theorem convexOn_of_integral_le_liminf [Nontrivial E] {Ω : Set E}
     (hΩ : MeasurableSet Ω) (h0 : μ Ω ≠ 0) (hμΩ : μ Ω ≠ ⊤) {φ : F → ℝ}
     (h : ∀ (f : ℕ → E → F) (f₀ : E → F), (∀ n, StronglyMeasurable (f n)) →
       (∃ M : ℝ, ∀ n x, ‖f n x‖ ≤ M) → TendstoSetIntegral f f₀ (μ.restrict Ω) →
@@ -86,7 +86,7 @@ theorem convexOn_of_integral_le_liminf [Nontrivial E] [CompleteSpace F] {Ω : Se
 
 /-- **Only affine functions are weakly continuous**: if `∫_Ω φ(fₙ) → ∫_Ω φ(f₀)` for all bounded
 sequences which converge weakly, then `φ` respects convex combinations. -/
-theorem eq_of_tendsto_integral [Nontrivial E] [CompleteSpace F] {Ω : Set E}
+theorem eq_of_tendsto_integral [Nontrivial E] {Ω : Set E}
     (hΩ : MeasurableSet Ω) (h0 : μ Ω ≠ 0) (hμΩ : μ Ω ≠ ⊤) {φ : F → ℝ}
     (h : ∀ (f : ℕ → E → F) (f₀ : E → F), (∀ n, StronglyMeasurable (f n)) →
       (∃ M : ℝ, ∀ n x, ‖f n x‖ ≤ M) → TendstoSetIntegral f f₀ (μ.restrict Ω) →

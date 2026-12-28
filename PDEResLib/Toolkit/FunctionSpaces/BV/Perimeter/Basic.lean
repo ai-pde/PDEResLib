@@ -39,7 +39,7 @@ def perimeter (μ : Measure E) (Ω : Opens E) (A : Set E) : ℝ≥0∞ :=
   variation μ Ω (A.indicator fun _ ↦ (1 : ℝ))
 
 /-- The perimeter in terms of the divergence of vector fields. -/
-theorem perimeter_eq_iSup [OpensMeasurableSpace E] (hA : NullMeasurableSet A (μ.restrict Ω)) :
+theorem perimeter_eq_iSup (hA : NullMeasurableSet A (μ.restrict Ω)) :
     perimeter μ Ω A = ⨆ (φ : 𝓓(Ω, E)) (_ : ∀ x, ‖φ x‖ ≤ 1), ENNReal.ofReal
       (∫ x in A ∩ Ω, LinearMap.trace ℝ E (fderiv ℝ φ x : E →ₗ[ℝ] E) ∂μ) := by
   rw [perimeter, variation_real_eq_iSup]

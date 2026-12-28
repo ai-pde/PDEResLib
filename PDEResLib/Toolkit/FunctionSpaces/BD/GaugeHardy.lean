@@ -1,7 +1,4 @@
-import Mathlib.Analysis.Convex.Gauge
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.MeasureTheory.Integral.MeanInequalities
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
 # A Hardy inequality along rays in a convex set

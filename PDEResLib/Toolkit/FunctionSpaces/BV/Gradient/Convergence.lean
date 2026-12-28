@@ -1,4 +1,3 @@
-import PDEResLib.Toolkit.FunctionSpaces.BV.Approximation.Smooth
 import PDEResLib.Toolkit.FunctionSpaces.BV.Compactness.Local
 import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Measure
 import PDEResLib.Toolkit.MeasureTheory.RadonMeasures.WeakConvergence

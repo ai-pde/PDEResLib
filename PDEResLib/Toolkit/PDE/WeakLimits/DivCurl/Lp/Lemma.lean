@@ -641,7 +641,7 @@ theorem WkpDual.curl_eq_zero_of_hasWeakFDeriv {E : Type*} [NormedAddCommGroup E]
     simp only [hsymm, sub_self]
   ext v
   rw [WkpDual.curl_apply, MemWkpZero.setIntegral_weakFDeriv_apply_eq_neg (p := q) (q := p)
-    (mem_WkpZero_iff.1 v.2) hF MemLp.zero hdiv]
+    (mem_WkpZero_iff.1 v.property) hF MemLp.zero hdiv]
   simp
 
 /-! ### The div–curl lemma -/

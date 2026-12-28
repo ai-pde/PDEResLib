@@ -1,8 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Duality
 import PDEResLib.Toolkit.MeasureTheory.RadonMeasures.FunctionalMass
-import Mathlib.Analysis.InnerProductSpace.Dual
-import Mathlib.Analysis.Normed.Operator.Extend
-import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.VectorMeasure.WithDensityVec
 
 /-!

@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.BV.Special.SBV
-import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Convergence
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.DunfordPettis
 
 /-!
@@ -148,7 +147,7 @@ theorem MemSBV.exists_atoms {w : ℝ → F} (hw : MemSBV volume Ω w) {N : ℕ}
   · by_cases hi : i ∈ range e
     · obtain ⟨x, rfl⟩ := hi
       rw [hpe]
-      exact Or.inr x.2.2
+      exact Or.inr x.property.2
     · exact Or.inl (hp0 i hi)
   · by_cases hi : i ∈ range e
     · obtain ⟨x, rfl⟩ := hi

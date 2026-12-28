@@ -77,7 +77,7 @@ theorem TendstoWeakL1.tendstoSetIntegral {H : Type*} [NormedAddCommGroup H] [Inn
       fun x ↦ norm_indicator_le_norm_self (fun _ ↦ ξ) x
 
 /-- Weak convergence in `Lᵖ`, `p ≥ 1`, implies convergence of the integrals over sets. -/
-theorem tendstoSetIntegral_of_weakTendsto_Lp {p : ℝ≥0∞} [Fact (1 ≤ p)] [CompleteSpace F]
+theorem tendstoSetIntegral_of_weakTendsto_Lp {p : ℝ≥0∞} [Fact (1 ≤ p)]
     {f : ℕ → Lp F p μ} {f₀ : Lp F p μ} (h : WeakConv.WeakTendsto f f₀) :
     TendstoSetIntegral (fun n ↦ f n) f₀ μ where
   integrableOn n s _ hμs := by

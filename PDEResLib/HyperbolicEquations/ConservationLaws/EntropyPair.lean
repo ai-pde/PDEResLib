@@ -1,8 +1,6 @@
-import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
 # Two entropy pairs of a scalar conservation law
@@ -94,8 +92,8 @@ theorem sq_sub_le_entropyFlux (hf : ContDiff ℝ 1 f) (a b : ℝ) :
     ring
   linarith [mul_nonneg hba.le h2]
 
-/-- **The case of equality**: if `(f b - f a)² = (b - a) (F b - F a)` with `a < b`, then `f` is affine
-on `[a, b]`. -/
+/-- **The case of equality**: if `(f b - f a)² = (b - a) (F b - F a)` with `a < b`, then `f` is
+affine on `[a, b]`. -/
 theorem eq_add_mul_of_sq_sub_eq (hf : ContDiff ℝ 1 f) {a b : ℝ} (hab : a < b)
     (h : (f b - f a) ^ 2 = (b - a) * (entropyFlux f b - entropyFlux f a)) :
     ∃ m : ℝ, ∀ x ∈ Icc a b, f x = f a + m * (x - a) := by

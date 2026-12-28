@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Product
 import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Slicing
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Basic
 
 /-!
 # Cutting functions of bounded variation by balls
@@ -367,7 +366,7 @@ theorem MemBV.variation_indicator_closedBall_le (hu : MemBV μ Ω u) {ρ L : ℝ
       liminf (fun R ↦ variation μ Ω fun y ↦ radialCutoff x r R y • u y) (𝓝[>] r) := by
     have hli' (R : Ioi r) : LocallyIntegrableOn (fun y ↦ radialCutoff x r R y • u y) Ω μ :=
       IntegrableOn.locallyIntegrableOn (Integrable.bdd_smul hui 1
-        (lipschitzWith_radialCutoff R.2).continuous.aestronglyMeasurable
+        (lipschitzWith_radialCutoff R.property).continuous.aestronglyMeasurable
         (.of_forall fun y ↦ by
           rw [Real.norm_of_nonneg (radialCutoff_nonneg y)]
           exact radialCutoff_le_one y))
@@ -377,13 +376,13 @@ theorem MemBV.variation_indicator_closedBall_le (hu : MemBV μ Ω u) {ρ L : ℝ
       have hum : AEStronglyMeasurable u (μ.restrict K) :=
         hu.1.aestronglyMeasurable.mono_measure (Measure.restrict_mono hKΩ le_rfl)
       have hfm : AEStronglyMeasurable (fun y ↦ radialCutoff x r R y • u y) (μ.restrict K) :=
-        (lipschitzWith_radialCutoff R.2).continuous.aestronglyMeasurable.smul hum
+        (lipschitzWith_radialCutoff R.property).continuous.aestronglyMeasurable.smul hum
       rw [eLpNorm_one_eq_lintegral_eNorm (hfm.sub (hum.indicator measurableSet_closedBall))]
       rw [Function.comp_apply, ← lintegral_indicator (hm R)]
       refine (setLIntegral_le_lintegral _ _).trans (lintegral_mono fun y ↦ ?_)
       dsimp only [Pi.sub_apply]
       by_cases hy : y ∈ closedBall x r
-      · rw [indicator_of_mem hy, radialCutoff_eq_one R.2 hy, one_smul, sub_self, eNorm_zero]
+      · rw [indicator_of_mem hy, radialCutoff_eq_one R.property hy, one_smul, sub_self, eNorm_zero]
         exact zero_le
       rw [indicator_of_notMem hy, sub_zero]
       by_cases hy' : y ∈ ball x R
@@ -392,7 +391,7 @@ theorem MemBV.variation_indicator_closedBall_le (hu : MemBV μ Ω u) {ρ L : ℝ
           eNorm_smul, ← ofReal_norm (radialCutoff x r R y),
           Real.norm_of_nonneg (radialCutoff_nonneg y)]
         exact mul_le_of_le_one_left' (ENNReal.ofReal_le_one.2 (radialCutoff_le_one y))
-      · rw [radialCutoff_eq_zero R.2 hy', zero_smul, eNorm_zero]
+      · rw [radialCutoff_eq_zero R.property hy', zero_smul, eNorm_zero]
         exact zero_le
     refine h7.trans (le_of_eq ?_)
     have h8 : map ((↑) : Ioi r → ℝ) (comap (↑) (𝓝[>] r)) = 𝓝[>] r :=

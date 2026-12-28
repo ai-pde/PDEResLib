@@ -162,7 +162,7 @@ theorem integral_schwartz_mul_weakFDeriv (s : 𝓢(E, ℝ)) (a : E)
   have hF : MemLp (fun x ↦ s x • a) 2 (μ.restrict (⊤ : Opens E)) :=
     ((ContinuousLinearMap.id ℝ ℝ).smulRight a).comp_memLp' (memLp_schwartz_top s)
   have h := MemWkpZero.setIntegral_weakFDeriv_apply_eq_neg (p := 2) (q := 2)
-    (mem_WkpZero_iff.1 v.2) hF (memLp_schwartz_top (μ := μ) (∂_{a} s)) fun φ ↦ ?_
+    (mem_WkpZero_iff.1 v.property) hF (memLp_schwartz_top (μ := μ) (∂_{a} s)) fun φ ↦ ?_
   · simpa only [map_smul, smul_eq_mul, mul_comm ((∂_{a} s : 𝓢(E, ℝ)) _)] using h
   · rw [restrict_top_eq]
     have hp := SchwartzMap.integral_mul_lineDerivOp_right_eq_neg_left (μ := μ) s
@@ -183,8 +183,8 @@ theorem inner_schwartzToH1 (s : 𝓢(E, ℝ)) (v : H1Zero μ (⊤ : Opens E) ℝ
     ⟪schwartzToH1 μ s, v⟫ = ∫ x in (⊤ : Opens E), (s - Δ s) x *
       (v : WkpSpace μ (⊤ : Opens E) 2 1 ℝ) x ∂μ := by
   set b := stdOrthonormalBasis ℝ E
-  set V : WkpSpace μ (⊤ : Opens E) 2 1 ℝ := v.1
-  set Z : WkpSpace μ (⊤ : Opens E) 2 1 ℝ := (schwartzToH1 μ s).1
+  set V : WkpSpace μ (⊤ : Opens E) 2 1 ℝ := v.val
+  set Z : WkpSpace μ (⊤ : Opens E) 2 1 ℝ := (schwartzToH1 μ s).val
   have hV : MemLp V 2 (μ.restrict (⊤ : Opens E)) := V.memWkp.memLp
   have hint (r : 𝓢(E, ℝ)) : Integrable (fun x ↦ r x * V x) (μ.restrict (⊤ : Opens E)) :=
     (memLp_schwartz_top r).integrable_mul hV

@@ -1,9 +1,7 @@
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Topology.ContinuousMap.SecondCountableSpace
 import PDEResLib.Toolkit.Calculus.Cutoffs.SmoothCutoffGlobalExtension
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Hardy.WeakCompactness
-import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.Basic
 
 /-!
 # The Hardy space as a dual space
@@ -253,7 +251,7 @@ theorem exists_hardyToDual_eq (hn : 0 < n) (ℓ : StrongDual ℝ (cmo n)) :
   obtain ⟨φ, hφ, y, hyn, hy⟩ := H1.exists_subseq_tendsto hn hx
   refine ⟨y, hyn, ?_⟩
   have hd : DenseRange w' := Metric.dense_iff.2 fun b ε hε ↦ by
-    obtain ⟨i, hi⟩ := hdense b b.2 ε hε
+    obtain ⟨i, hi⟩ := hdense b b.property ε hε
     exact ⟨w' i, by rw [Metric.mem_ball, dist_comm]; exact hi, i, rfl⟩
   have heq : ⇑(hardyToDual n y) = ⇑ℓ :=
     hd.equalizer (hardyToDual n y).continuous ℓ.continuous (funext fun i ↦ by

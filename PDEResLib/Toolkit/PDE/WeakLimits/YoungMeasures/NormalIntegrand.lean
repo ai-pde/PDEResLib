@@ -161,16 +161,16 @@ theorem GeneratesYoungMeasure.tendsto_setLIntegral (h : GeneratesYoungMeasure f 
     have hi : Integrable (fun x ↦ Ψ (f n x)) (μ.restrict s) :=
       .of_bound (Ψ.continuous.measurable.comp (hf n)).aestronglyMeasurable C
         (.of_forall fun x ↦ hb _)
-    rw [ofReal_integral_eq_lintegral_ofReal hi (.of_forall fun x ↦ (ψ _).2)]
+    rw [ofReal_integral_eq_lintegral_ofReal hi (.of_forall fun x ↦ (ψ _).val_nonneg)]
     exact lintegral_congr fun x ↦ ENNReal.ofReal_coe_nnreal
   have e2 : ENNReal.ofReal (∫ x in s, ∫ y, Ψ y ∂(ν x) ∂μ) =
       ∫⁻ x in s, ∫⁻ y, ψ y ∂(ν x) ∂μ := by
     rw [ofReal_integral_eq_lintegral_ofReal
       (.of_bound (stronglyMeasurable_integral_kernel ν Ψ).aestronglyMeasurable ‖Ψ‖
         (.of_forall fun x ↦ norm_integral_kernel_le ν Ψ x))
-      (.of_forall fun x ↦ integral_nonneg fun y ↦ (ψ y).2)]
+      (.of_forall fun x ↦ integral_nonneg fun y ↦ (ψ y).val_nonneg)]
     refine lintegral_congr fun x ↦ ?_
-    rw [ofReal_integral_eq_lintegral_ofReal (Ψ.integrable _) (.of_forall fun y ↦ (ψ y).2)]
+    rw [ofReal_integral_eq_lintegral_ofReal (Ψ.integrable _) (.of_forall fun y ↦ (ψ y).val_nonneg)]
     exact lintegral_congr fun y ↦ ENNReal.ofReal_coe_nnreal
   rw [e2] at h2
   simpa only [e1] using h2

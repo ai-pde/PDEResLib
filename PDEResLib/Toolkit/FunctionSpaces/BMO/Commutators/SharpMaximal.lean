@@ -154,7 +154,7 @@ theorem ae_eNorm_le_dyadicMaximal (hn : 0 < n) {f : EuclideanSpace ℝ (Fin n) �
     (hf : Integrable f) : ∀ᵐ x, ‖f x‖ₑ ≤ dyadicMaximal f x := by
   have h : ∀ᵐ x, ∀ q : {q : ℚ // 0 < q}, x ∉ czSet f (q : ℚ) →
       ‖f x‖ₑ ≤ ENNReal.ofReal ((q : ℚ) : ℝ) :=
-    ae_all_iff.2 fun q ↦ ae_enorm_le_of_notMem_czSet hn hf (by exact_mod_cast q.2)
+    ae_all_iff.2 fun q ↦ ae_enorm_le_of_notMem_czSet hn hf (by exact_mod_cast q.property)
   filter_upwards [h] with x hx
   by_contra! hlt
   obtain ⟨q, hq0, hq1, hq2⟩ := ENNReal.lt_iff_exists_rat_btwn.1 hlt
@@ -243,7 +243,7 @@ theorem mul_volume_inter_czSet_le (hn : 0 < n) {f : EuclideanSpace ℝ (Fin n) �
     exact (ENNReal.add_le_add_iff_right hfin).1 h1
   rw [hU, measure_biUnion h𝒞 hdisj fun Q' _ ↦ Q'.measurableSet_set, ← ENNReal.tsum_mul_left]
   calc _ ≤ ∑' Q' : 𝒞, ∫⁻ y in (Q' : DyadicCube n).set, ‖f y - a‖ₑ :=
-        tsum_le_tsum fun Q' ↦ hcube Q' Q'.2
+        tsum_le_tsum fun Q' ↦ hcube Q' Q'.property
     _ = ∫⁻ y in ⋃ Q' ∈ 𝒞, Q'.set, ‖f y - a‖ₑ :=
         (lintegral_biUnion h𝒞 (fun Q' _ ↦ Q'.measurableSet_set) hdisj _).symm
     _ ≤ _ := lintegral_mono_set (iUnion₂_subset fun Q' h ↦ h.2)
@@ -282,7 +282,7 @@ theorem volume_goodLambda_le (hn : 0 < n) {f : EuclideanSpace ℝ (Fin n) → �
     _ ≤ ∑' Q : czCubes f l, volume ((Q : DyadicCube n).set ∩ (czSet f L ∩ A)) :=
         measure_biUnion_le _ countable_czCubes _
     _ ≤ ∑' Q : czCubes f l, 2 * γ * volume (Q : DyadicCube n).set :=
-        tsum_le_tsum fun Q ↦ hcube Q Q.2
+        tsum_le_tsum fun Q ↦ hcube Q Q.property
     _ = 2 * γ * volume (czSet f l) := by
         rw [ENNReal.tsum_mul_left, czSet, measure_biUnion countable_czCubes
           czCubes_pairwiseDisjoint fun Q _ ↦ Q.measurableSet_set]

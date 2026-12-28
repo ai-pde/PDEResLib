@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Commutators.CompactSchwartz
 import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.HardyDual
-import Mathlib.Geometry.Manifold.SmoothApprox
 
 /-!
 # Compact commutators with Riesz transforms

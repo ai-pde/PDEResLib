@@ -1,7 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
 import Mathlib.Analysis.Calculus.DifferentialForm.Basic
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Minors of a gradient: integration by parts for smooth functions

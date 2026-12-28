@@ -1,4 +1,3 @@
-import PDEResLib.Toolkit.FunctionSpaces.BV.Approximation.Mollification
 import PDEResLib.Toolkit.FunctionSpaces.BV.Coarea.Formula
 import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Measure
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Graph.GraphCoordinates
@@ -209,8 +208,7 @@ variable {ℓ : E →L[ℝ] ℝ} {ν : Measure (LinearMap.ker (ℓ : E →ₗ[�
 omit [μ.IsAddHaarMeasure] [FiniteDimensional ℝ F] in
 /-- One half of the slicing formula. -/
 private theorem lineVariation_le_lintegral_slices (hv : ℓ v = 1)
-    (h : μ.map (kerProdEquivAlong ℓ hv) = c • ν.prod volume) [IsFiniteMeasureOnCompacts μ]
-    (hu : Integrable u μ) :
+    (h : μ.map (kerProdEquivAlong ℓ hv) = c • ν.prod volume) (hu : Integrable u μ) :
     lineVariation μ ⊤ u v ≤
       c * ∫⁻ y, variation volume ⊤ (fun t : ℝ ↦ u ((y : E) + t • v)) ∂ν := by
   refine lineVariation_le_iff.2 fun ψ hψ ↦ ?_

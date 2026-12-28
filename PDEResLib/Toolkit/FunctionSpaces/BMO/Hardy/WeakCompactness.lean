@@ -1,7 +1,6 @@
 import Mathlib.MeasureTheory.Function.AEEqOfIntegral
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Hardy.Duality
 import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.Basic
-import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.DiagonalSubsequence
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.DunfordPettis
 
 /-!
@@ -59,7 +58,7 @@ theorem exists_subset_gridCube (c : EuclideanSpace ℝ (Fin n)) {r : ℝ} (hr : 
         rw [mul_sub, mul_div_cancel₀ _ h2.ne']
       rw [e, abs_mul, abs_of_pos h2]
       nlinarith
-    show |x i - 2 ^ (k + 1) * (round (c i / (2 : ℝ) ^ (k + 1)) : ℝ)| < 2 ^ (k + 1 + 1)
+    change |x i - 2 ^ (k + 1) * (round (c i / (2 : ℝ) ^ (k + 1)) : ℝ)| < 2 ^ (k + 1 + 1)
     rw [zpow_add_one₀ two_ne_zero (k + 1)]
     calc _ ≤ |x i - c i| + |c i - 2 ^ (k + 1) * (round (c i / (2 : ℝ) ^ (k + 1)) : ℝ)| :=
           abs_sub_le _ _ _
@@ -69,9 +68,9 @@ theorem exists_subset_gridCube (c : EuclideanSpace ℝ (Fin n)) {r : ℝ} (hr : 
 /-- An atom is supported in a cube of the family and bounded in terms of the size of the cube. -/
 theorem Atom.exists_gridCube (a : Atom n) : ∃ Q : ℤ × (Fin n → ℤ),
     ∃ (φ : EuclideanSpace ℝ (Fin n) → ℝ) (c : EuclideanSpace ℝ (Fin n)) (r : ℝ),
-      IsAtom φ c r ∧ (a.1 : EuclideanSpace ℝ (Fin n) → ℝ) =ᵐ[volume] φ ∧
+      IsAtom φ c r ∧ (a.val : EuclideanSpace ℝ (Fin n) → ℝ) =ᵐ[volume] φ ∧
         (2 : ℝ) ^ Q.1 < 2 * r ∧ r ≤ 2 ^ Q.1 ∧ cube c r ⊆ gridCube Q.1 Q.2 := by
-  obtain ⟨φ, c, r, ha, hae⟩ := a.2
+  obtain ⟨φ, c, r, ha, hae⟩ := a.property
   obtain ⟨j, z, h1, h2, h3⟩ := exists_subset_gridCube c ha.pos
   exact ⟨(j, z), φ, c, r, ha, hae, h1, h2, h3⟩
 
@@ -81,7 +80,7 @@ def Atom.index (a : Atom n) : ℤ × (Fin n → ℤ) := a.exists_gridCube.choose
 /-- The defining property of the index. -/
 theorem Atom.index_spec (a : Atom n) :
     ∃ (φ : EuclideanSpace ℝ (Fin n) → ℝ) (c : EuclideanSpace ℝ (Fin n)) (r : ℝ),
-      IsAtom φ c r ∧ (a.1 : EuclideanSpace ℝ (Fin n) → ℝ) =ᵐ[volume] φ ∧
+      IsAtom φ c r ∧ (a.val : EuclideanSpace ℝ (Fin n) → ℝ) =ᵐ[volume] φ ∧
         (2 : ℝ) ^ a.index.1 < 2 * r ∧ r ≤ 2 ^ a.index.1 ∧
           cube c r ⊆ gridCube a.index.1 a.index.2 := a.exists_gridCube.choose_spec
 
@@ -91,7 +90,7 @@ theorem measurableSet_gridCube (j : ℤ) (z : Fin n → ℤ) : MeasurableSet (gr
 
 /-- Integrals of an atom over sets are bounded in terms of the cube of the family. -/
 theorem Atom.abs_setIntegral_le (a : Atom n) {s : Set (EuclideanSpace ℝ (Fin n))}
-    (hs : MeasurableSet s) : |∫ x in s, (a.1 : EuclideanSpace ℝ (Fin n) → ℝ) x| ≤
+    (hs : MeasurableSet s) : |∫ x in s, (a.val : EuclideanSpace ℝ (Fin n) → ℝ) x| ≤
       (((2 : ℝ) ^ a.index.1) ^ n)⁻¹ * volume.real (s ∩ gridCube a.index.1 a.index.2) := by
   obtain ⟨φ, c, r, ha, hae, h1, -, h3⟩ := a.index_spec
   set D := gridCube a.index.1 a.index.2
@@ -101,7 +100,7 @@ theorem Atom.abs_setIntegral_le (a : Atom n) {s : Set (EuclideanSpace ℝ (Fin n
   have hb : (volume.real (cube c r))⁻¹ ≤ (((2 : ℝ) ^ a.index.1) ^ n)⁻¹ := by
     rw [volume_real_cube c ha.pos.le]
     gcongr
-  have e : ∫ x in s, (a.1 : EuclideanSpace ℝ (Fin n) → ℝ) x = ∫ x in s ∩ D, φ x := by
+  have e : ∫ x in s, (a.val : EuclideanSpace ℝ (Fin n) → ℝ) x = ∫ x in s ∩ D, φ x := by
     rw [setIntegral_congr_ae hs (hae.mono fun x hx _ ↦ hx)]
     refine setIntegral_eq_of_subset_of_forall_sdiff_eq_zero (f := φ) hs inter_subset_left
       fun x hx ↦ ?_
@@ -258,7 +257,7 @@ theorem functional_eq_integral {b : Space n ℝ} {v : EuclideanSpace ℝ (Fin n)
         rw [← pairingSpace_mk, pairingSpace_mk_single]
       rw [sub_apply, h1, ContinuousLinearMap.comp_apply, atomSum_single,
         boundedPairing_apply, coeffs, integral_congr_ae (hb.mono fun x hx ↦
-          congrArg ((a.1 : EuclideanSpace ℝ (Fin n) → ℝ) x * ·) hx), sub_self, abs_zero]) ξ
+          congrArg ((a.val : EuclideanSpace ℝ (Fin n) → ℝ) x * ·) hx), sub_self, abs_zero]) ξ
   rw [zero_mul, restrictAtoms_univ, abs_nonpos_iff, sub_apply, sub_eq_zero] at h
   rw [h, ContinuousLinearMap.comp_apply, boundedPairing_apply]
 
@@ -267,7 +266,7 @@ theorem functional_eq_integral {b : Space n ℝ} {v : EuclideanSpace ℝ (Fin n)
 theorem exists_finset_abs_coeffs_le (hn : 0 < n) {v : EuclideanSpace ℝ (Fin n) → ℝ}
     (hv : Continuous v) (hvc : HasCompactSupport v) {ε : ℝ} (hε : 0 < ε) :
     ∃ F : Finset (ℤ × (Fin n → ℤ)), ∀ a : Atom n, a.index ∉ F →
-      |∫ x, (a.1 : EuclideanSpace ℝ (Fin n) → ℝ) x * v x| ≤ ε := by
+      |∫ x, (a.val : EuclideanSpace ℝ (Fin n) → ℝ) x * v x| ≤ ε := by
   have hvi : Integrable v := hv.integrable_of_hasCompactSupport hvc
   obtain ⟨d, hd, hdv⟩ := Metric.uniformContinuous_iff.1
     (hvc.uniformContinuous_of_continuous hv) ε hε
@@ -518,7 +517,7 @@ theorem H1.exists_subseq_tendsto (hn : 0 < n) {x : ℕ → H1 n} {R : ℝ} (hx :
   have hvL : MemLp v ∞ volume := memLp_top_of_bound hv.aestronglyMeasurable C (.of_forall hC)
   have hR : 0 ≤ R + 1 := (norm_nonneg _).trans (hξ 0)
   have hcoef (a : Atom n) : functional b (lp.single 1 a 1) =
-      ∫ x, (a.1 : EuclideanSpace ℝ (Fin n) → ℝ) x * v x := by
+      ∫ x, (a.val : EuclideanSpace ℝ (Fin n) → ℝ) x * v x := by
     rw [functional_eq_integral hvL hbv, atomSum_single]
   refine Metric.tendsto_atTop'.2 fun ε hε ↦ ?_
   set η := ε / (2 * (R + 1) + 2)

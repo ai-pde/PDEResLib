@@ -4,9 +4,9 @@ import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Murat
 /-!
 # Vanishing viscosity for scalar conservation laws
 
-Let `uₖ` be classical solutions of `∂ₜ uₖ + ∂ₓ f(uₖ) = εₖ ∂ₓₓ uₖ` in a bounded open subset `Ω` of the
-`(t, x)`-plane, with `εₖ → 0`, `|uₖ| ≤ M` and the energy bound `εₖ ∫_Ω |∂ₓ uₖ|² ≤ C`. Then `(uₖ)`
-satisfies the hypotheses of the compactness theorem of Tartar
+Let `uₖ` be classical solutions of `∂ₜ uₖ + ∂ₓ f(uₖ) = εₖ ∂ₓₓ uₖ` in a bounded open subset `Ω` of
+the `(t, x)`-plane, with `εₖ → 0`, `|uₖ| ≤ M` and the energy bound `εₖ ∫_Ω |∂ₓ uₖ|² ≤ C`. Then
+`(uₖ)` satisfies the hypotheses of the compactness theorem of Tartar
 (`PDEResLib.ScalarLaw.IsEntropyCompact`). Hence weak limits of `(uₖ)` solve the conservation law,
 and `(uₖ)` has a subsequence which converges strongly if `f` is nowhere affine.
 
@@ -18,8 +18,8 @@ and `(uₖ)` has a subsequence which converges strongly if `f` is nowhere affine
 
 ## Implementation notes
 
-In `∂ₜ f(uₖ) + ∂ₓ F(uₖ) = ∂ₓ (εₖ f'(uₖ) ∂ₓ uₖ) - εₖ f''(uₖ) (∂ₓ uₖ)²` the first term tends to zero in
-`H⁻¹(Ω)` and the second is bounded in `L¹(Ω)`, so that Murat's lemma applies.
+In `∂ₜ f(uₖ) + ∂ₓ F(uₖ) = ∂ₓ (εₖ f'(uₖ) ∂ₓ uₖ) - εₖ f''(uₖ) (∂ₓ uₖ)²` the first term tends to zero
+in `H⁻¹(Ω)` and the second is bounded in `L¹(Ω)`, so that Murat's lemma applies.
 -/
 
 open MeasureTheory TopologicalSpace Filter Topology Set
@@ -53,10 +53,12 @@ private theorem ibp {g : E → ℝ} (hg : ContDiffOn ℝ 1 g Ω) (φ : 𝓓(Ω, 
     ∫ x in Ω, fderiv ℝ φ x w * g x ∂μ = -∫ x in Ω, φ x * fderiv ℝ g x w ∂μ :=
   integral_fderiv_testFunction_smul_eq_neg hg φ w
 
+/-- `φ g` is integrable on `Ω` for a test function `φ` and `g` continuous on `Ω`. -/
 private theorem integrable_test {g : E → ℝ} (hg : ContinuousOn g Ω) (φ : 𝓓(Ω, ℝ)) :
     Integrable (fun x ↦ φ x * g x) (μ.restrict Ω) :=
   (integrable_testFunction_smul φ (hg.locallyIntegrableOn Ω.isOpen.measurableSet)).restrict
 
+/-- `∂_w φ g` is integrable on `Ω` for a test function `φ` and `g` continuous on `Ω`. -/
 private theorem integrable_fderiv_test {g : E → ℝ} (hg : ContinuousOn g Ω) (φ : 𝓓(Ω, ℝ)) (w : E) :
     Integrable (fun x ↦ fderiv ℝ φ x w * g x) (μ.restrict Ω) :=
   (integrable_fderiv_testFunction_smul φ w

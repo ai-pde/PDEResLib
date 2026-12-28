@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.TestField
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!

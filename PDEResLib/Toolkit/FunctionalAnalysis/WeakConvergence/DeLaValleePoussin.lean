@@ -1,4 +1,3 @@
-import Mathlib.Analysis.Convex.Function
 import Mathlib.MeasureTheory.Function.UniformIntegrable
 
 /-!

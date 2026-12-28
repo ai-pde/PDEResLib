@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Measure
-import Mathlib.MeasureTheory.Measure.Decomposition.Lebesgue
 
 /-!
 # Absolutely continuous and singular parts of the gradient

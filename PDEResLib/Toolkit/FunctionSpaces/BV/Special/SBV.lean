@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Lipschitz
-import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Product
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.BlowUp
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.SigmaFinite
 
@@ -259,7 +258,7 @@ theorem finite_of_hausdorffMeasure_zero_lt_top {X : Type*} [EMetricSpace X] [Mea
   obtain ⟨f, hf⟩ : ∃ f : ℕ ↪ X, range f ⊆ S :=
     ⟨(Set.Infinite.natEmbedding S hS).trans (Function.Embedding.subtype _), by
       rintro _ ⟨n, rfl⟩
-      exact (Set.Infinite.natEmbedding S hS n).2⟩
+      exact (Set.Infinite.natEmbedding S hS n).property⟩
   have h1 : μH[0] (range f) = ⊤ := by
     rw [← iUnion_singleton_eq_range, measure_iUnion (fun i j hij ↦ by
       simpa using fun h ↦ hij (f.injective h)) fun i ↦ measurableSet_singleton _]

@@ -1,9 +1,6 @@
-import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
 import Mathlib.MeasureTheory.Function.FactorsThrough
-import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
 import Mathlib.MeasureTheory.Measure.Prokhorov
-import Mathlib.MeasureTheory.Measure.RegularityCompacts
 import Mathlib.MeasureTheory.Measure.WithDensityFinite
 import Mathlib.Probability.Kernel.CompProdEqIff
 import Mathlib.Probability.Kernel.Disintegration.Integral
@@ -67,9 +64,9 @@ theorem IsTightSequence.comp {f : ℕ → α → F} (h : IsTightSequence f μ) (
   let ⟨K, hK, h'⟩ := h s hs hμs ε hε
   ⟨K, hK, fun n ↦ h' (k n)⟩
 
-/-- Integrals of a bounded continuous function with respect to a Markov kernel are measurable. -/
+/-- Integrals of a bounded continuous function with respect to a kernel are measurable. -/
 theorem stronglyMeasurable_integral_kernel [OpensMeasurableSpace F] (ν : Kernel α F)
-    [IsMarkovKernel ν] (ψ : F →ᵇ ℝ) :
+    (ψ : F →ᵇ ℝ) :
     StronglyMeasurable fun x ↦ ∫ y, ψ y ∂(ν x) :=
   ψ.continuous.measurable.stronglyMeasurable.integral_kernel
 

@@ -192,7 +192,7 @@ private theorem exists_truncation {f : ℕ → α → F} (hf : UniformIntegrable
   have hw (n : ℕ) (x : α) : ‖(A n)ᶜ.indicator (f n) x‖ ≤ C := by
     by_cases hx : x ∈ A n
     · rw [indicator_of_notMem (not_not.2 hx), norm_zero]
-      exact C.2
+      exact C.val_nonneg
     · rw [indicator_of_mem hx]
       exact (not_le.1 hx).le
   let M : ℝ≥0∞ := μ s ^ (2 : ℝ≥0∞).toReal⁻¹ * ENNReal.ofReal C

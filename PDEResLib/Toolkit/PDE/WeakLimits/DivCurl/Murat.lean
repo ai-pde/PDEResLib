@@ -200,7 +200,7 @@ theorem exists_norm_sub_ofTest_lt (v : H1Zero μ Ω ℝ) {ε : ℝ} (hε : 0 < �
     have h2 : (WkpZero μ Ω 2 1 ℝ : Set (WkpSpace μ Ω 2 1 ℝ)) =
         closure (range (testFunctionToWkpSpace μ Ω 2 1 ℝ)) := by
       rw [WkpZero_eq_topologicalClosure, Submodule.topologicalClosure_coe, LinearMap.coe_range]
-    exact h2 ▸ v.2
+    exact h2 ▸ v.property
   obtain ⟨_, ⟨φ, rfl⟩, h⟩ := Metric.mem_closure_iff.1 h1 ε hε
   exact ⟨φ, by rwa [dist_eq_norm] at h⟩
 
@@ -471,7 +471,8 @@ private theorem exists_norm_le_of_dual_bound (hΩ : Bornology.IsBounded (Ω : Se
       refine mul_le_mul_right ?_ _
       rw [ENNReal.coe_mul, ENNReal.coe_ofNat, mul_assoc, two_mul, mul_comm (V : ℝ≥0∞)]
       exact add_le_add
-        ((eLpNorm_le_of_eq hq hV φ.continuous).trans (mul_le_mul_left (eLpNorm_le_enorm_ofTest φ) _))
+        ((eLpNorm_le_of_eq hq hV φ.continuous).trans
+          (mul_le_mul_left (eLpNorm_le_enorm_ofTest φ) _))
         ((eLpNorm_le_of_eq hq hV (φ.contDiff.continuous_fderiv (by simp))).trans
           (mul_le_mul_left (eLpNorm_fderiv_le_enorm_ofTest φ) _))
     rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_coe_nnreal,

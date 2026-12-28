@@ -71,7 +71,7 @@ variable [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] {μ : Meas
 
 /-- **The balance of the masses**: if `gₙ dμ → m` vaguely, then the upper limit of the total masses
 is `m(E)` plus the mass at infinity. -/
-theorem TendstoVague.limsup_lintegral_eq {g : ℕ → E → ℝ≥0∞} {m : Measure E} [IsFiniteMeasure m]
+theorem TendstoVague.limsup_lintegral_eq {g : ℕ → E → ℝ≥0∞} {m : Measure E}
     (h : TendstoVague g m μ) (hg : ∀ n, AEMeasurable (g n) μ) :
     limsup (fun n ↦ ∫⁻ x, g n x ∂μ) atTop = m univ + massAtInfinity g μ := by
   have hproper : ProperSpace E := FiniteDimensional.proper ℝ E

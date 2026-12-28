@@ -88,6 +88,7 @@ private def clampFun (M : ℝ) (g : ℝ → ℝ) (hg : Continuous g) : ℝ →�
       hg.continuousOn).choose_spec _ ⟨(neg_le_neg (le_abs_self M)).trans (le_max_left _ _),
         max_le ((neg_le_abs M)) ((min_le_left _ _).trans (le_abs_self M))⟩
 
+/-- On `[-M, M]`, `clampFun M g` is `g`. -/
 private theorem clampFun_apply {M : ℝ} {g : ℝ → ℝ} (hg : Continuous g) {y : ℝ} (hy : |y| ≤ M) :
     clampFun M g hg y = g y := by
   have h := abs_le.1 hy
@@ -372,7 +373,7 @@ theorem IsEntropyCompact.exists_subseq_youngMeasure (hΩ : Bornology.IsBounded (
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- For a bounded sequence, `∫_s g(uₖ) → ∫_s ⟨g⟩` for every continuous `g`. -/
 theorem tendsto_setIntegral_comp [IsFiniteMeasure (μ.restrict Ω)] {ν : Kernel E ℝ}
-    [IsMarkovKernel ν] (hν : GeneratesYoungMeasure u ν (μ.restrict Ω)) {M : ℝ}
+    (hν : GeneratesYoungMeasure u ν (μ.restrict Ω)) {M : ℝ}
     (hM : ∀ k, ∀ᵐ x ∂μ.restrict Ω, |u k x| ≤ M) (hMν : ∀ᵐ x ∂μ.restrict Ω, ∀ᵐ y ∂ν x, |y| ≤ M)
     {g : ℝ → ℝ} (hg : Continuous g) {s : Set E} (hs : MeasurableSet s) :
     Tendsto (fun k ↦ ∫ x in s, g (u k x) ∂(μ.restrict Ω)) atTop
@@ -421,9 +422,9 @@ theorem ae_eq_mean [IsFiniteMeasure (μ.restrict Ω)] {ν : Kernel E ℝ}
   exact tendsto_nhds_unique (hw.tendsto s hs hμs (ContinuousLinearMap.id ℝ ℝ))
     (tendsto_setIntegral_comp hν hM hMν continuous_id hs)
 
-/-- **Weak continuity of the flux** (Tartar): if `uₖ ⇀ u₀` and the hypotheses of the compactness
-theorem hold, then `f(uₖ) ⇀ f(u₀)`. In particular the weak limit of approximate solutions is a
-solution. No assumption is made on `f ∈ C¹(ℝ)`. -/
+/-- **Weak continuity of the flux** (Tartar): if `uₖ ⇀ u₀` and the hypotheses of the
+compactness theorem hold, then `f(uₖ) ⇀ f(u₀)`. In particular the weak limit of approximate
+solutions is a solution. No assumption is made on `f ∈ C¹(ℝ)`. -/
 theorem IsEntropyCompact.tendstoSetIntegral_flux (hΩ : Bornology.IsBounded (Ω : Set E))
     (hf : ContDiff ℝ 1 f) (h : IsEntropyCompact μ Ω b f u) {u₀ : E → ℝ}
     (hw : TendstoSetIntegral u u₀ (μ.restrict Ω)) :

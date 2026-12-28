@@ -104,7 +104,7 @@ private theorem norm_neg_tensor_add_neg_tensor (n : E) (a b : F) :
 /-- **The variation measure from a gradient in two mutually singular parts**: if the distributional
 gradient of `u` is `g₁ ν₁ + g₂ ν₂`, where `ν₁` is carried by `S` and `ν₂` by the complement of `S`,
 then `|Du| = |g₁| ν₁ + |g₂| ν₂`. -/
-theorem variationMeasure_eq_withDensity_add [CompleteSpace F] {μ : Measure E} {u : E → F}
+theorem variationMeasure_eq_withDensity_add {μ : Measure E} {u : E → F}
     (hu : LocallyIntegrableOn u (⊤ : Opens E) μ) {ν₁ ν₂ : Measure E} [IsFiniteMeasure ν₁]
     [IsFiniteMeasure ν₂] {S : Set E} (h₁ : ν₁ Sᶜ = 0) (h₂ : ν₂ S = 0) {g₁ g₂ : E → HSHom E F}
     (hg₁ : Integrable g₁ ν₁) (hg₂ : Integrable g₂ ν₂)

@@ -1,6 +1,4 @@
 import Mathlib.Analysis.Calculus.BumpFunction.Convolution
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.Analysis.Calculus.ContDiff.Convolution
 import PDEResLib.Toolkit.FunctionSpaces.BMO.VMO.Basic
 
 /-!
@@ -195,7 +193,7 @@ theorem setLIntegral_cube_le_of_average {H : EuclideanSpace ℝ (Fin n) → ℝ�
     (r : ℝ) : ∫⁻ x in cube c r, H x ≤ B * volume (cube c (r + δ)) := by
   set V := volume (cube (0 : EuclideanSpace ℝ (Fin n)) δ)
   have hV (z : EuclideanSpace ℝ (Fin n)) : volume (cube z δ) = V := by
-    show volume (cube z δ) = volume (cube 0 δ)
+    change volume (cube z δ) = volume (cube 0 δ)
     rw [volume_cube z hδ.le, volume_cube 0 hδ.le]
   have hV0 : V ≠ 0 := (volume_cube_pos 0 hδ).ne'
   have hVt : V ≠ ⊤ := volume_cube_ne_top 0 δ
@@ -204,7 +202,7 @@ theorem setLIntegral_cube_le_of_average {H : EuclideanSpace ℝ (Fin n) → ℝ�
   set P : Set (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :=
     {p | p.1 ∈ cube c r ∧ p.1 ∈ cube p.2 δ}
   have hP : MeasurableSet P := by
-    show MeasurableSet (Prod.fst ⁻¹' cube c r ∩
+    change MeasurableSet (Prod.fst ⁻¹' cube c r ∩
       {p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) | p.1 ∈ cube p.2 δ})
     refine (measurable_fst (measurableSet_cube c r)).inter (IsOpen.measurableSet ?_)
     have : {p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) | p.1 ∈ cube p.2 δ} =

@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.BD.Strain
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.SobolevInequality.TestFunctionBound
 
 /-!
 # Korn's first inequality

@@ -1,5 +1,4 @@
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Metric
-import Mathlib.Topology.Instances.ENNReal.Lemmas
 
 /-!
 # The first concentration–compactness lemma

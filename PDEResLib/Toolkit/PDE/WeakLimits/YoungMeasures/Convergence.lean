@@ -1,4 +1,3 @@
-import Mathlib.MeasureTheory.Function.UniformIntegrable
 import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.LowerSemicontinuity
 import PDEResLib.Toolkit.PDE.WeakLimits.YoungMeasures.NormalIntegrand
 

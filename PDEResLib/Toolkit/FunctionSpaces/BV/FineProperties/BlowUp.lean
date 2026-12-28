@@ -1,10 +1,8 @@
-import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.ApproximateLimit
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.EssentialBoundary
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.JumpPart
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.MonotoneDirection
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.Rescaling
 import PDEResLib.Toolkit.FunctionSpaces.BV.Perimeter.Compactness
-import PDEResLib.Toolkit.MeasureTheory.Integrals.HomothetyLintegral
 
 /-!
 # De Giorgi's blow-up theorem

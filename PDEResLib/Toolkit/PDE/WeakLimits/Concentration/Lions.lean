@@ -103,6 +103,62 @@ private theorem eLpNorm_smul_eq (hp : p ≠ 0) {G : Type*} [NormedAddCommGroup G
   rw [eNorm_smul, ENNReal.mul_rpow_of_nonneg _ _ p.coe_nonneg, Real.eNorm_eq_ofReal (h0 x),
     ENNReal.ofReal_rpow_of_nonneg (h0 x) p.coe_nonneg]
 
+/-- If `ρ ≤ m` and `ρ` vanishes on the countable set `D` of atoms of `m`, then
+`ρ + ∑_{x ∈ D} m{x} δ_x ≤ m`. -/
+private theorem add_sum_dirac_le {X : Type*} [MeasurableSpace X] [MeasurableSingletonClass X]
+    {m ρ : Measure X}
+    (hD : {x | m {x} ≠ 0}.Countable) (hρ : ρ ≤ m) (h0 : ρ {x | m {x} ≠ 0} = 0) :
+    ρ + Measure.sum (fun x : {x | m {x} ≠ 0} ↦ m {(x : X)} • Measure.dirac (x : X)) ≤ m := by
+  have := hD.to_subtype
+  set D := {x | m {x} ≠ 0}
+  have hDm : MeasurableSet D := hD.measurableSet
+  refine Measure.le_iff.2 fun A hA ↦ ?_
+  have h1 : ρ A = ρ (A \ D) := (measure_sdiff_null h0).symm
+  have h2 : Measure.sum (fun x : D ↦ m {(x : X)} • Measure.dirac (x : X)) A = m (A ∩ D) := by
+    have e : A ∩ D = ⋃ x : D, A ∩ {(x : X)} := by rw [← inter_iUnion, iUnion_of_singleton_coe]
+    rw [Measure.sum_apply _ hA, e, measure_iUnion (fun x y hxy ↦ ?_)
+      fun x ↦ hA.inter (measurableSet_singleton _)]
+    · refine tsum_congr fun x ↦ ?_
+      rw [smul_apply, Measure.dirac_apply' _ hA, smul_eq_mul]
+      by_cases hx : (x : X) ∈ A
+      · rw [inter_eq_right.2 (singleton_subset_iff.2 hx)]
+        simp [hx]
+      · rw [inter_singleton_eq_empty.2 hx]
+        simp [hx]
+    · refine Disjoint.mono inter_subset_right inter_subset_right ?_
+      simpa [Subtype.ext_iff] using hxy
+  rw [add_apply, h1, h2, ← measure_sdiff_add_inter A hDm]
+  gcongr
+
+omit [μ.IsAddHaarMeasure] [FiniteDimensional ℝ F] [CompleteSpace F] in
+/-- If `wₙ → 0` in `Lᵖ` on the support of the test function `φ`, then `Dφ ⊗ wₙ → 0` in `Lᵖ`. -/
+private theorem tendsto_eLpNorm_fderiv_smulRight {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ)
+    (hφc : HasCompactSupport φ) {w : ℕ → E → F} (hw : ∀ n, AEStronglyMeasurable (w n) μ)
+    (hloc : Tendsto (fun n ↦ eLpNorm (w n) p (μ.restrict (tsupport φ))) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ eLpNorm (fun x ↦ (fderiv ℝ φ x).smulRight (w n x)) p μ) atTop (𝓝 0) := by
+  obtain ⟨M, hM⟩ := (hφ.continuous_fderiv (by simp)).bounded_above_of_compact_support
+    (hφc.fderiv ℝ)
+  have h1 := ENNReal.Tendsto.const_mul (a := ENNReal.ofReal M) hloc (.inr (by simp))
+  rw [mul_zero] at h1
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun _ ↦ zero_le)
+    fun n ↦ ?_
+  have hsm : AEStronglyMeasurable (fun x ↦ (fderiv ℝ φ x).smulRight (w n x)) μ :=
+    (StrongDual.smulRightL ℝ E F).aestronglyMeasurable_comp₂
+      (hφ.continuous_fderiv (by simp)).aestronglyMeasurable (hw n)
+  have hsupp : Function.support (fun x ↦ (fderiv ℝ φ x).smulRight (w n x)) ⊆ tsupport φ := by
+    intro x hx
+    by_contra hcon
+    refine hx ?_
+    have : fderiv ℝ φ x = 0 := by
+      by_contra h2
+      exact hcon (support_fderiv_subset ℝ h2)
+    simp [this]
+  rw [← eLpNorm_restrict_eq_of_support_subset hsm hsupp]
+  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hsm.restrict (.of_forall fun x ↦ ?_) p
+  rw [ContinuousLinearMap.norm_smulRight_apply]
+  gcongr
+  exact hM x
+
 /-- **Concentration–compactness at the critical exponent** (P.-L. Lions), in `D^{1,p}`: let
 `1 ≤ p < q` and let `‖w‖_{L^q} ≤ S ‖Dw‖_{Lᵖ}` for `w ∈ W^{1,p}(E; F)`. Let `uₙ → u` almost
 everywhere, in `Lᵖ` on compact sets, and with `Duₙ ⇀ Du`, where `uₙ, u ∈ L^q` have gradients in
@@ -238,30 +294,8 @@ theorem MemD1.concentration_compactness (hp : 1 ≤ p) (hpq' : p < q)
       congr 1
       exact lintegral_congr fun x ↦ mul_comm _ _
     have hr3 : Tendsto (fun n ↦ eLpNorm (fun x ↦ (fderiv ℝ φ x).smulRight (u n x - u₀ x)) p μ)
-        atTop (𝓝 0) := by
-      obtain ⟨M, hM⟩ := (hφ.continuous_fderiv (by simp)).bounded_above_of_compact_support
-        (hφc.fderiv ℝ)
-      have h1 := ENNReal.Tendsto.const_mul (a := ENNReal.ofReal M) (hloc _ hφc) (.inr (by simp))
-      rw [mul_zero] at h1
-      refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun _ ↦ zero_le)
-        fun n ↦ ?_
-      have hsm : AEStronglyMeasurable (fun x ↦ (fderiv ℝ φ x).smulRight (u n x - u₀ x)) μ :=
-        ((StrongDual.smulRightL ℝ E F).aestronglyMeasurable_comp₂
-          (hφ.continuous_fderiv (by simp)).aestronglyMeasurable ((hum n).sub hu₀m))
-      have hsupp : Function.support (fun x ↦ (fderiv ℝ φ x).smulRight (u n x - u₀ x)) ⊆
-          tsupport φ := by
-        intro x hx
-        by_contra hcon
-        refine hx ?_
-        have : fderiv ℝ φ x = 0 := by
-          by_contra h2
-          exact hcon (support_fderiv_subset ℝ h2)
-        simp [this]
-      rw [← eLpNorm_restrict_eq_of_support_subset hsm hsupp]
-      refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hsm.restrict (.of_forall fun x ↦ ?_) p
-      rw [ContinuousLinearMap.norm_smulRight_apply]
-      gcongr
-      exact hM x
+        atTop (𝓝 0) :=
+      tendsto_eLpNorm_fderiv_smulRight hφ hφc (fun n ↦ (hum n).sub hu₀m) (hloc _ hφc)
     -- Sobolev's inequality
     have hest (n : ℕ) : eLpNorm (fun x ↦ φ x • (u n x - u₀ x)) q μ ≤
         S * ((eLpNorm (fun x ↦ φ x • weakFDeriv μ ⊤ (u n) x) p μ +
@@ -311,28 +345,8 @@ theorem MemD1.concentration_compactness (hp : 1 ≤ p) (hpq' : p < q)
   · simp only [hνx]
     rw [← hdec]
     exact hsum
-  · have := hcount.to_subtype
-    set D := {x | m {x} ≠ 0}
-    have hDm : MeasurableSet D := hcount.measurableSet
-    refine Measure.le_iff.2 fun A hA ↦ ?_
-    have h1 : ρD A = ρD (A \ D) := by
-      refine (measure_sdiff_null ?_).symm
-      exact withDensity_absolutelyContinuous μ _ (hcount.measure_zero μ)
-    have h2 : Measure.sum (fun x : D ↦ m {(x : E)} • Measure.dirac (x : E)) A = m (A ∩ D) := by
-      have e : A ∩ D = ⋃ x : D, A ∩ {(x : E)} := by rw [← inter_iUnion, iUnion_of_singleton_coe]
-      rw [Measure.sum_apply _ hA, e, measure_iUnion (fun x y hxy ↦ ?_)
-        fun x ↦ hA.inter (measurableSet_singleton _)]
-      · refine tsum_congr fun x ↦ ?_
-        rw [smul_apply, Measure.dirac_apply' _ hA, smul_eq_mul]
-        by_cases hx : (x : E) ∈ A
-        · rw [inter_eq_right.2 (singleton_subset_iff.2 hx)]
-          simp [hx]
-        · rw [inter_singleton_eq_empty.2 hx]
-          simp [hx]
-      · refine Disjoint.mono inter_subset_right inter_subset_right ?_
-        simpa [Subtype.ext_iff] using hxy
-    rw [add_apply, h1, h2, ← measure_sdiff_add_inter A hDm]
-    gcongr
+  · exact add_sum_dirac_le hcount hleD
+      (withDensity_absolutelyContinuous μ _ (hcount.measure_zero μ))
   · have h1 := hK {x} isCompact_singleton
     rwa [hρD, hatom, ENNReal.zero_rpow_of_pos (by positivity), add_zero, ← hνx] at h1
 

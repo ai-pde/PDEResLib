@@ -1,4 +1,3 @@
-import Mathlib.MeasureTheory.Covering.BesicovitchVectorSpace
 import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Measure
 import PDEResLib.Toolkit.FunctionSpaces.BV.Perimeter.Basic
 

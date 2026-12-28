@@ -153,6 +153,6 @@ theorem tendsto_integral_smul_comp_smul_of_periodic [CompleteSpace F] {ι : Type
     ((measurePreserving_add_left μ z).setIntegral_image_emb
       (measurableEmbedding_addLeft z) g Y).symm
   rw [e1]
-  exact hY2.setIntegral_eq hY1 fun v x ↦ hL v v.2 x
+  exact hY2.setIntegral_eq hY1 fun v x ↦ hL v v.property x
 
 end PDEResLib
