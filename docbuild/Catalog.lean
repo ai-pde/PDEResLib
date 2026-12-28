@@ -513,6 +513,7 @@ import PDEResLib.Toolkit.FunctionSpaces.BV.Embeddings.OneDimensional
 import PDEResLib.Toolkit.FunctionSpaces.BV.Embeddings.Poincare
 import PDEResLib.Toolkit.FunctionSpaces.BV.Embeddings.Sobolev
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.ApproximateLimit
+import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.JumpPart
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.Measurability
 import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Coarea
 import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Convergence

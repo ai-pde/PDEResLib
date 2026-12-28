@@ -35,3 +35,4 @@ import PDEResLib.Toolkit.FunctionSpaces.BV.Traces.GaussGreen
 import PDEResLib.Toolkit.FunctionSpaces.BV.Traces.Operator
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.ApproximateLimit
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.Measurability
+import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.JumpPart
