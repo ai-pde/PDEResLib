@@ -20,3 +20,7 @@ import PDEResLib.Toolkit.FunctionSpaces.BV.Perimeter.Compactness
 import PDEResLib.Toolkit.FunctionSpaces.BV.Perimeter.Isoperimetric
 import PDEResLib.Toolkit.FunctionSpaces.BV.Coarea.LevelSets
 import PDEResLib.Toolkit.FunctionSpaces.BV.Coarea.Formula
+import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Coarea
+import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Convergence
+import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Decomposition
+import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Measure
