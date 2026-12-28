@@ -316,7 +316,7 @@ theorem caccioppoli_of_tested_identity {α : Type*} [MeasurableSpace α] {μ : M
     exact setIntegral_mono_set hint_eta2p2
       (ae_of_all _ fun x ↦
         mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun i _ ↦ sq_nonneg _))
-      hST.eventuallyLE
+      (Eventually.of_forall hST)
   /-  (6) Package: ≤ max 1 (4C₀²Λ²/λ²) · Iv  -/
   calc ∫ x in S, (∑ i, (p x i) ^ 2) ∂μ
       ≤ Ip := hrestrict
@@ -635,7 +635,7 @@ theorem caccioppoli_source (y : E) {r R : ℝ} (hrR : r ≤ R)
     rw [setIntegral_congr_fun Metric.isOpen_ball.measurableSet heq]
     exact setIntegral_mono_set hint_eta2p2
       (ae_of_all _ fun x ↦ mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun i _ ↦ sq_nonneg _))
-      (Metric.ball_subset_ball hrR).eventuallyLE
+      (Eventually.of_forall (Metric.ball_subset_ball hrR))
   exact hrestrict.trans hIp_bd
 
 end Elliptic

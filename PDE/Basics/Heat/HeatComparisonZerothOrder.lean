@@ -121,7 +121,7 @@ theorem nonneg_of_supersolution_cylinder_zeroth_order (hn : 0 < n) {Ω : Set (E 
           fun s ⟨hs_le, hs_pos⟩ ↦ isMinOn_iff.1 hxt₀_min (x₀, s)
             ⟨hxt₀_mem.1, (mem_Ioi.1 hs_pos).le, (mem_Iic.1 hs_le).trans ht₀_eq.le⟩
       have h_max_neg : IsLocalMaxOn (fun t ↦ -(Real.exp (-(L * t)) * v x₀ t)) (Iic t₀) t₀ :=
-        h_min_on.mono fun _ h ↦ neg_le_neg h
+        h_min_on.neg
       have h_ge := derivWithin_Iic_nonneg_of_isLocalMaxOn
         (hw_deriv.neg.hasDerivWithinAt.differentiableWithinAt) h_max_neg
       rw [hw_deriv.neg.hasDerivWithinAt.derivWithin (uniqueDiffWithinAt_Iic _)] at h_ge

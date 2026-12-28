@@ -422,7 +422,7 @@ theorem hasDerivAt_energy (hu : IsSmoothWaveSolutionND a u) {t : ℝ} (ht : 0 < 
              ⟪gradient (fun y ↦ deriv (u y) s) x, gradient (fun y ↦ u y s) x⟫_ℝ)
   -- Continuity of F slices
   have h_grad_slice_cont : ∀ s, Continuous (fun x ↦ gradient (fun y ↦ u y s) x) :=
-    fun s ↦ (continuous_grad_joint hu).comp (continuous_id.prodMk continuous_const)
+    fun s ↦ (continuous_grad_joint hu).comp (f := fun x ↦ (x, s)) (continuous_id.prodMk continuous_const)
   have hFcont : ∀ s, Continuous (F s) := fun s ↦
     ((hu.slice_deriv_contDiff s).continuous.fun_pow 2).fun_add
       (continuous_const.fun_mul ((h_grad_slice_cont s).norm.fun_pow 2))
@@ -602,7 +602,7 @@ theorem energy_continuousOn (hu : IsSmoothWaveSolutionND a u) :
   · -- measurability
     filter_upwards with s
     have h_grad_s : Continuous (fun x ↦ gradient (fun y ↦ u y s) x) :=
-      (continuous_grad_joint hu).comp (continuous_id.prodMk continuous_const)
+      (continuous_grad_joint hu).comp (f := fun x ↦ (x, s)) (continuous_id.prodMk continuous_const)
     exact (((hu.slice_deriv_contDiff s).continuous.pow 2).add
       (continuous_const.mul (h_grad_s.norm.pow 2))).aestronglyMeasurable
   · -- bound

@@ -88,11 +88,11 @@ theorem integral_primitive_mul_eq {a b : ℝ} {g : ℝ → ℝ} (hg : Integrable
             not_lt]
           intro h1 _; linarith
         rw [hset, Measure.restrict_empty, integral_zero_measure,
-          indicator_of_notMem (fun h ↦ hsb h.2)]
+          indicator_of_notMem (s := Ioo a b) (fun h ↦ hsb h.2)]
     · have hFs : (fun t ↦ F (t, s)) = fun _ ↦ (0 : ℝ) := by
         funext t
         simp only [hFdef, hSdef, Set.indicator, Set.mem_ofPred_eq, has, false_and, if_false]
-      rw [hFs, integral_zero, indicator_of_notMem (fun h ↦ has h.1)]
+      rw [hFs, integral_zero, indicator_of_notMem (s := Ioo a b) (fun h ↦ has h.1)]
   -- Step 4: assemble
   rw [h1, h2]
   simp_rw [h3]
@@ -103,7 +103,7 @@ theorem abs_integral_le_toReal_eLpNorm_two {α : Type*} [MeasurableSpace α] {μ
     (hμ : μ univ ≤ 1) {f : α → ℝ} (hf : MemLp f 2 μ) :
     |∫ x, f x ∂μ| ≤ (eLpNorm f 2 μ).toReal := by
   have h1 : ‖∫ x, f x ∂μ‖ ≤ (eLpNorm f 1 μ).toReal := by
-    rw [eLpNorm_one_eq_lintegral_enorm (by fun_prop)]
+    rw [eLpNorm_one_eq_lintegral_enorm hf.aestronglyMeasurable]
     have := norm_integral_le_lintegral_norm (μ := μ) f
     simpa only [ofReal_norm] using this
   have h2 : eLpNorm f 1 μ ≤ eLpNorm f 2 μ := by
@@ -342,7 +342,7 @@ theorem integral_abs_wder_le (u : H1I) : ∫ x in Ioo1 0 1, |wder u x| ≤ ‖dL
   have h := abs_integral_le_toReal_eLpNorm_two μU_Ioo1_univ_le_one (memLp_wder u).norm
   simp only [Real.norm_eq_abs] at h
   rw [show (fun x ↦ |wder u x|) = fun x ↦ ‖wder u x‖ from funext fun x ↦ (Real.norm_eq_abs _).symm,
-    eLpNorm_norm _ (by fun_prop)] at h
+    eLpNorm_norm _ (memLp_wder u).aestronglyMeasurable] at h
   exact (le_abs_self _).trans h
 
 /-- **The trace is bounded**: `|Tu| ≤ ‖u‖_{L²} + ‖u'‖_{L²}`. -/
@@ -719,7 +719,7 @@ theorem sq_pointValue_le (u : H1R) (a : ℝ) :
           have h := abs_integral_le_toReal_eLpNorm_two hμ (((memLp_GL u).restrict I).norm)
           simp only [Real.norm_eq_abs] at h
           rw [show (fun x ↦ |gLine u x|) = fun x ↦ ‖gLine u x‖ from
-            funext fun x ↦ (Real.norm_eq_abs _).symm, eLpNorm_norm _ (by fun_prop)] at h
+            funext fun x ↦ (Real.norm_eq_abs _).symm, eLpNorm_norm _ ((memLp_GL u).restrict I).aestronglyMeasurable] at h
           exact (le_abs_self _).trans h
   have hA2 := toReal_eLpNorm_two_sq ((memLp_uR u).restrict I)
   have hB2 := toReal_eLpNorm_two_sq ((memLp_GL u).restrict I)

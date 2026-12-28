@@ -182,8 +182,7 @@ lemma heatTail_changeOfVariablesND {α t δ : ℝ} {n : ℕ} (x : E n) (hα : 0 
                  ∫ z : E n, Set.indicator {z : E n | δ ≤ ‖z‖} (fun z ↦ heatKernelND α z t) z := by
     have h_eq : ∫ y : E n, Set.indicator {y : E n | δ ≤ ‖y - x‖} (fun y ↦ heatKernelND α (x - y) t) y =
                 ∫ y : E n, (fun z ↦ Set.indicator {w : E n | δ ≤ ‖w‖} (fun w ↦ heatKernelND α w t) z) (y - x) := by
-      congr 1
-      ext y
+      refine integral_congr_ae (Eventually.of_forall fun y ↦ ?_)
       dsimp only
       by_cases hz : δ ≤ ‖y - x‖
       · have h_mem1 : y ∈ {y' : E n | δ ≤ ‖y' - x‖} := hz

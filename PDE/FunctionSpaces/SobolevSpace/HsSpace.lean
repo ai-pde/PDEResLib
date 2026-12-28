@@ -170,10 +170,10 @@ instance instHasTemperateGrowth (s : ℝ) : (hsMeasure V s).HasTemperateGrowth :
           ring
 
 /-- The `L²(⟨ξ⟩^{2s} dξ)` seminorm of a function is `(∫ (1 + |ξ|²)ˢ |F(ξ)|² dξ)^{1/2}`. -/
-theorem eLpNorm_two_hsMeasure (s : ℝ) (F : V → ℂ) :
+theorem eLpNorm_two_hsMeasure (s : ℝ) {F : V → ℂ} (hF : AEStronglyMeasurable F (hsMeasure V s)) :
     eLpNorm F 2 (hsMeasure V s) =
       (∫⁻ ξ, SchwartzHs.weight s ξ * ‖F ξ‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top (by fun_prop)]
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top hF]
   simp only [ENNReal.toReal_ofNat]
   rw [lintegral_hsMeasure]
 
@@ -192,7 +192,7 @@ example (s : ℝ) : CompleteSpace (Hs V s) := inferInstance
 /-- `‖F‖_{Hˢ} = (∫ (1 + |ξ|²)ˢ |F(ξ)|² dξ)^{1/2}`. -/
 theorem enorm_eq {s : ℝ} (F : Hs V s) :
     ‖F‖ₑ = (∫⁻ ξ, SchwartzHs.weight s ξ * ‖F ξ‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-  rw [Lp.enorm_def, eLpNorm_two_hsMeasure]
+  rw [Lp.enorm_def, eLpNorm_two_hsMeasure _ (Lp.aestronglyMeasurable F)]
 
 theorem norm_eq {s : ℝ} (F : Hs V s) :
     ‖F‖ = ((∫⁻ ξ, SchwartzHs.weight s ξ * ‖F ξ‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ)).toReal := by
@@ -214,13 +214,13 @@ theorem ofSchwartz_apply (s : ℝ) (φ : 𝓢(V, ℂ)) :
 
 theorem coeFn_ofSchwartz (s : ℝ) (φ : 𝓢(V, ℂ)) :
     (ofSchwartz s φ : V → ℂ) =ᵐ[hsMeasure V s] fourierTransformCLM ℂ φ :=
-  SchwartzMap.coeFn_toLp _ _ _
+  SchwartzMap.coeFn_toLp _ two_ne_zero _
 
 /-- `‖𝓕φ‖_{Hˢ} = ‖φ‖_{Hˢ}` (the Schwartz `Hˢ` norm `SchwartzHs.hsENorm`). -/
 theorem enorm_ofSchwartz (s : ℝ) (φ : 𝓢(V, ℂ)) :
     ‖ofSchwartz s φ‖ₑ = SchwartzHs.hsENorm s φ := by
-  rw [ofSchwartz_apply, Lp.enorm_def, eLpNorm_congr_ae (SchwartzMap.coeFn_toLp _ _ _),
-    eLpNorm_two_hsMeasure]
+  rw [ofSchwartz_apply, Lp.enorm_def, eLpNorm_congr_ae (SchwartzMap.coeFn_toLp _ two_ne_zero _),
+    eLpNorm_two_hsMeasure _ (SchwartzMap.continuous _).aestronglyMeasurable]
   rfl
 
 theorem norm_ofSchwartz (s : ℝ) (φ : 𝓢(V, ℂ)) :
@@ -243,7 +243,7 @@ theorem fourierTransformCLM_surjective :
   ⟨𝓕⁻ g, by rw [fourierTransformCLM_apply, FourierInvPair.fourier_fourierInv_eq]⟩
 
 theorem ofSchwartz_injective (s : ℝ) : Function.Injective (ofSchwartz (V := V) s) :=
-  (SchwartzMap.injective_toLp 2 (hsMeasure V s)).comp fourierTransformCLM_injective
+  (SchwartzMap.injective_toLp two_ne_zero (hsMeasure V s)).comp fourierTransformCLM_injective
 
 /-- **Density of Schwartz functions in `Hˢ(V)`**, for every real `s`. -/
 theorem denseRange_ofSchwartz (s : ℝ) : DenseRange (ofSchwartz (V := V) s) := by
@@ -351,7 +351,8 @@ theorem toL2_injective (hs : 0 ≤ s) : Function.Injective (toL2 V hs) := by
 theorem memLp_fourierFn {f : Lp ℂ 2 (volume : Measure V)} (hf : FourierSobolevL2.MemHs s f) :
     MemLp (FourierSobolevL2.fourierFn f) 2 (hsMeasure V s) := by
   refine ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ?_)
-  rw [eLpNorm_two_hsMeasure]
+  rw [eLpNorm_two_hsMeasure _ ((Lp.aestronglyMeasurable _).mono_ac
+    (hsMeasure_absolutelyContinuous s))]
   exact FourierSobolevL2.hsENorm_lt_top hf
 
 /-- The element of `Hˢ(V)` (namely `𝓕f`) of an `L²` function `f` with finite `Hˢ` norm. -/
@@ -365,7 +366,8 @@ theorem coeFn_ofMemHs {f : Lp ℂ 2 (volume : Measure V)} (hf : FourierSobolevL2
 /-- `‖ofMemHs hf‖ = ‖f‖_{Hˢ}`. -/
 theorem enorm_ofMemHs {f : Lp ℂ 2 (volume : Measure V)} (hf : FourierSobolevL2.MemHs s f) :
     ‖ofMemHs hf‖ₑ = FourierSobolevL2.hsENorm s f := by
-  rw [Lp.enorm_def, eLpNorm_congr_ae (coeFn_ofMemHs hf), eLpNorm_two_hsMeasure]
+  rw [Lp.enorm_def, eLpNorm_congr_ae (coeFn_ofMemHs hf),
+    eLpNorm_two_hsMeasure _ (memLp_fourierFn hf).aestronglyMeasurable]
   rfl
 
 theorem toL2_ofMemHs (hs : 0 ≤ s) {f : Lp ℂ 2 (volume : Measure V)}
@@ -390,7 +392,7 @@ theorem toL2_ofSchwartz (hs : 0 ≤ s) (φ : 𝓢(V, ℂ)) : toL2 V hs (ofSchwar
     unfold toL2Fourier
     refine Lp.ext ((MemLp.coeFn_toLp _).trans ?_)
     refine ((absolutelyContinuous_hsMeasure s).ae_eq (coeFn_ofSchwartz s φ)).trans ?_
-    exact (SchwartzMap.coeFn_toLp _ _ _).symm
+    exact (SchwartzMap.coeFn_toLp _ two_ne_zero _).symm
   rw [h, fourierTransformCLM_apply, ← SchwartzMap.toLp_fourier_eq,
     FourierPair.fourierInv_fourier_eq]
 
@@ -405,7 +407,7 @@ variable {s : ℝ}
 theorem memLp_fourier_of_integrable {g : V → ℂ} (hg : Integrable g)
     (h : HsMultiplication.hsENormSqFn s g < ⊤) : MemLp (𝓕 g) 2 (hsMeasure V s) := by
   refine ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ?_)
-  rw [eLpNorm_two_hsMeasure]
+  rw [eLpNorm_two_hsMeasure _ (Real.fourier_continuous hg).aestronglyMeasurable]
   exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) h.ne
 
 /-- The element `𝓕g ∈ Hˢ(V)` of an integrable function `g` with finite Fourier-side `Hˢ` norm
@@ -422,7 +424,8 @@ theorem coeFn_ofIntegrable {g : V → ℂ} (hg : Integrable g)
 theorem enorm_ofIntegrable {g : V → ℂ} (hg : Integrable g)
     (h : HsMultiplication.hsENormSqFn s g < ⊤) :
     ‖ofIntegrable hg h‖ₑ = HsMultiplication.hsENormFn s g := by
-  rw [Lp.enorm_def, eLpNorm_congr_ae (coeFn_ofIntegrable hg h), eLpNorm_two_hsMeasure]
+  rw [Lp.enorm_def, eLpNorm_congr_ae (coeFn_ofIntegrable hg h),
+    eLpNorm_two_hsMeasure _ (memLp_fourier_of_integrable hg h).aestronglyMeasurable]
   rfl
 
 theorem norm_ofIntegrable {g : V → ℂ} (hg : Integrable g)

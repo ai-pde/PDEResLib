@@ -41,8 +41,8 @@ private lemma aestronglyMeasurable_pi_of_components {μ : Measure ℝ} {G : ℝ 
 private lemma affineField_continuous_in_y (A : ℝ → Fin m → Fin m → ℝ) (F : ℝ → Fin m → ℝ)
     (t : ℝ) : Continuous (affineField A F t) := by
   refine continuous_pi (fun k ↦ ?_)
-  exact continuous_const.sub (continuous_finsetSum _ (fun j _ ↦
-    continuous_const.mul (continuous_apply j)))
+  exact continuous_const.fun_sub (continuous_finsetSum (f := fun j (y : Fin m → ℝ) ↦ A t k j * y j) _
+    (fun j _ ↦ continuous_const.fun_mul (continuous_apply j)))
 
 /-- Composition of the (measurable-in-`t`) affine field with a continuous curve is a.e. strongly
 measurable. -/

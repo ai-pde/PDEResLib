@@ -105,7 +105,7 @@ lemma step_iii_sphere_tendsto_zero (φ : E → ℝ) (h_smooth : ContDiff ℝ ⊤
           refine ContinuousOn.norm (ContinuousOn.fun_mul (f := fun x : E ↦ 1 / ‖x‖) ?_
             (ContinuousOn.inner (𝕜 := ℝ) (f := gradient φ) (g := fun x : E ↦ -(1 / ε) • x)
               (continuous_gradient φ h_smooth).continuousOn h_smul.continuousOn))
-          refine ContinuousOn.div continuousOn_const continuous_norm.continuousOn (fun x hx ↦ ?_)
+          refine ContinuousOn.div continuousOn_const (g := fun x : E ↦ ‖x‖) continuous_norm.continuousOn (fun x hx ↦ ?_)
           rw [Metric.mem_sphere, dist_zero_right] at hx
           subst hx
           simp_all only [mem_Ioi, norm_pos_iff, ne_eq, norm_eq_zero, not_false_eq_true]
@@ -177,7 +177,7 @@ lemma integral_greens_split (φ : E → ℝ) (h_smooth : ContDiff ℝ ⊤ φ)
   have h_cont_1 : ContinuousOn (fun x ↦ 1 / ‖x‖ * ⟪gradient φ x, -(1 / ε) • x⟫_ℝ) (Metric.sphere 0 ε) := by
     refine ContinuousOn.fun_mul (f := fun x : E ↦ 1 / ‖x‖)
       (g := fun x ↦ ⟪gradient φ x, -(1 / ε) • x⟫_ℝ) ?_ ?_
-    · refine ContinuousOn.div continuousOn_const continuous_norm.continuousOn (fun x hx ↦ ?_)
+    · refine ContinuousOn.div continuousOn_const (g := fun x : E ↦ ‖x‖) continuous_norm.continuousOn (fun x hx ↦ ?_)
       rw [mem_sphere_zero_iff_norm.mp hx]
       exact ne_of_gt hε
     · apply ContinuousOn.inner

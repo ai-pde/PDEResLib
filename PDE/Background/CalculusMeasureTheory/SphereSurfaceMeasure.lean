@@ -414,7 +414,7 @@ lemma integrableOn_frontier_of_continuousOn
 
 lemma continuousOn_inv_norm_sphere (R : ℝ) (hR : 0 < R) :
     ContinuousOn (fun x : E ↦ 1 / ‖x‖) (Metric.sphere (0 : E) R) := by
-  refine ContinuousOn.div continuousOn_const continuous_norm.continuousOn fun x hx ↦ ?_
+  refine ContinuousOn.div (g := fun x ↦ ‖x‖) continuousOn_const continuous_norm.continuousOn fun x hx ↦ ?_
   rw [mem_sphere_zero_iff_norm.mp hx]
   exact ne_of_gt hR
 

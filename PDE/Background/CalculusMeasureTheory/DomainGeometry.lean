@@ -250,7 +250,7 @@ lemma eventuallyEq_closure_diff_closedBall (Ω : Set E) (x₀ x : E) (ε : ℝ) 
   closure (Ω \ Metric.closedBall x₀ ε) =ᶠ[𝓝 x] closure Ω := by
   have h_open : IsOpen (Metric.closedBall x₀ ε)ᶜ := isOpen_compl_iff.mpr Metric.isClosed_closedBall
   filter_upwards [h_open.mem_nhds h_disj] with y hy
-  exact propext ⟨fun h ↦ closure_mono Set.sdiff_subset h, fun h ↦ h_open.closure_inter ⟨h, hy⟩⟩
+  exact ⟨fun h ↦ closure_mono Set.sdiff_subset h, fun h ↦ h_open.closure_inter ⟨h, hy⟩⟩
 
 lemma exists_pos_closedBall_subset_of_isOpen {Ω : Set E} (h_open : IsOpen Ω) {x₀ : E} (hx₀ : x₀ ∈ Ω) :
   ∃ ε₀ > 0, Metric.closedBall x₀ ε₀ ⊆ Ω := by
@@ -316,7 +316,7 @@ lemma dist_ge_of_mem_closure_punctured {x₀ : E} {ε : ℝ} {Ω : Set E} {x : E
     (hx : x ∈ closure (Ω \ Metric.closedBall x₀ ε)) :
     ε ≤ dist x x₀ := by
   change x ∈ {y : E | ε ≤ dist y x₀}
-  exact closure_minimal (fun y hy ↦ le_of_lt (not_le.mp (fun h ↦ hy.2 (Metric.mem_closedBall.mpr h)))) (isClosed_setOf_dist_ge x₀ ε) hx
+  exact closure_minimal (s := Ω \ Metric.closedBall x₀ ε) (fun y hy ↦ le_of_lt (not_le.mp (fun h ↦ hy.2 (Metric.mem_closedBall.mpr h)))) (isClosed_setOf_dist_ge x₀ ε) hx
 
 lemma closure_diff_ball_subset_closure_punctured
   (Ω : Set E) (x₀ : E) (ε : ℝ) (hε : 0 < ε) :
@@ -360,7 +360,7 @@ lemma sphere_subset_diff_singleton {Ω : Set E} {x₀ : E} {ε : ℝ}
 lemma sphere_subset_closure_excised (Ω : Set E) (x₀ : E) (ε : ℝ) (h_eps_pos : 0 < ε) (h_open : IsOpen Ω) (h_subset : Metric.closedBall x₀ ε ⊆ Ω) :
   Metric.sphere x₀ ε ⊆ closure (Ω \ Metric.closedBall x₀ ε) := fun x hx ↦ mem_closure_iff_nhds.mpr fun V hV ↦ by
   obtain ⟨t, ht_mem, ht_gt⟩ := Filter.nonempty_of_mem (Filter.inter_mem
-    (nhdsWithin_le_nhds (s := Set.Ioi (1 : ℝ)) <| (continuous_const.add (continuous_id.smul continuous_const)).continuousAt
+    (nhdsWithin_le_nhds (s := Set.Ioi (1 : ℝ)) <| (show Continuous fun t : ℝ ↦ x₀ + t • (x - x₀) by fun_prop).continuousAt (x := (1 : ℝ))
       ((show x = x₀ + (1 : ℝ) • (x - x₀) by simp) ▸ Filter.inter_mem (IsOpen.mem_nhds h_open (h_subset (Metric.sphere_subset_closedBall hx))) hV))
     (self_mem_nhdsWithin (s := Set.Ioi (1 : ℝ))))
   exact ⟨x₀ + t • (x - x₀), ht_mem.2, ht_mem.1, ray_outside_closedBall h_eps_pos hx ht_gt⟩

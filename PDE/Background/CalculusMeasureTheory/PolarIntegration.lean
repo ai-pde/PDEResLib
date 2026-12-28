@@ -24,7 +24,8 @@ lemma integral_sphere_change_vars (x₀ : E) (r : ℝ) (hr : 0 < r) (u : E → �
 
   have h_measure_scale : MeasureTheory.Measure.map e_affine surfaceArea = (ENNReal.ofReal ((r^2)⁻¹)) • surfaceArea := by
     change MeasureTheory.Measure.map (e_trans ∘ e_scale) surfaceArea = _
-    rw [← MeasureTheory.Measure.map_map e_trans.continuous.measurable e_scale.continuous.measurable]
+    rw [← MeasureTheory.Measure.map_map (g := e_trans) (f := e_scale)
+      e_trans.continuous.measurable e_scale.continuous.measurable]
     have h_map_scale : MeasureTheory.Measure.map e_scale surfaceArea = (ENNReal.ofReal ((r^2)⁻¹)) • surfaceArea := by
       ext s hs
       rw [MeasureTheory.Measure.map_apply e_scale.continuous.measurable hs, MeasureTheory.Measure.smul_apply]
@@ -44,7 +45,7 @@ lemma integral_sphere_change_vars (x₀ : E) (r : ℝ) (hr : 0 < r) (u : E → �
       rw [nnnorm_of_nonneg (inv_nonneg.mpr hr.le), ENNReal.ofReal_inv_of_pos (pow_pos hr 2),
         ENNReal.ofReal_pow hr.le, ENNReal.ofReal_eq_coe_nnreal hr.le]
       rw [ENNReal.inv_pow]
-      rw [← ENNReal.coe_inv (fun h ↦ hr.ne' (congrArg Subtype.val h))]
+      rw [← ENNReal.coe_inv (fun h ↦ hr.ne' (congrArg NNReal.toReal h))]
       congr 1
     have h_map_trans : MeasureTheory.Measure.map e_trans surfaceArea = surfaceArea := by
       unfold surfaceArea
@@ -65,7 +66,7 @@ noncomputable def upperHemisphereGraph (m : ℕ) (r : ℝ) :
     GeneralizedGraphFull.EM m → ℝ :=
   fun z ↦ Real.sqrt (r ^ 2 - ‖z‖ ^ 2)
 
-def baseBall (m : ℕ) (r : ℝ) : Set (GeneralizedGraphFull.EM m) :=
+noncomputable def baseBall (m : ℕ) (r : ℝ) : Set (GeneralizedGraphFull.EM m) :=
   Metric.ball 0 r
 
 lemma contDiffOn_upperHemisphereGraph (m : ℕ) (r : ℝ) (hr : 0 < r) :
@@ -213,10 +214,9 @@ lemma integral_height_change_variables (m : ℕ) (R : ℝ) (hR : 0 < R) (z : Gen
     have h_diff_sqrt : DifferentiableAt ℝ (fun x ↦ Real.sqrt (x^2 - ‖z‖^2)) r := DifferentiableAt.sqrt h_diff (ne_of_gt h_sub_pos)
     have hd := h_diff_sqrt.hasDerivAt
     have hd_val : deriv (fun x ↦ Real.sqrt (x^2 - ‖z‖^2)) r = r / Real.sqrt (r^2 - ‖z‖^2) := by
-      rw [deriv_sqrt h_diff (ne_of_gt h_sub_pos)]
-      erw [deriv_sub (differentiableAt_id.pow 2) (differentiableAt_const _)]
-      simp
-      ring
+      have h1 : HasDerivAt (fun x : ℝ ↦ x^2 - ‖z‖^2) (2 * r) r := by
+        simpa using (hasDerivAt_pow 2 r).sub_const (‖z‖^2)
+      rw [(h1.sqrt (ne_of_gt h_sub_pos)).deriv, mul_div_mul_left _ _ two_ne_zero]
     rwa [hd_val] at hd
 
   have h_deriv_pos : ∀ r ∈ Set.Ioo ‖z‖ R, 0 ≤ r / Real.sqrt (r^2 - ‖z‖^2) := by

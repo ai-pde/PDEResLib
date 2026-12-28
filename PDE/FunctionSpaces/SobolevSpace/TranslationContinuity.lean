@@ -77,7 +77,7 @@ theorem tendsto_eLpNorm_translate_sub_of_continuous {p : ℝ≥0∞}
   calc eLpNorm (fun x ↦ g (x + h) - g x) p volume
       = eLpNorm (K.indicator fun x ↦ g (x + h) - g x) p volume := by rw [← hsupp]
     _ = eLpNorm (fun x ↦ g (x + h) - g x) p (volume.restrict K) :=
-        eLpNorm_indicator_eq_eLpNorm_restrict hKm
+        eLpNorm_indicator_eq_eLpNorm_restrict hKm.nullMeasurableSet
     _ ≤ (volume.restrict K) univ ^ p.toReal⁻¹ * ENNReal.ofReal δ :=
         eLpNorm_le_of_ae_bound (by fun_prop) (ae_of_all _ hbound)
     _ = A * ENNReal.ofReal δ := by rw [Measure.restrict_apply_univ]

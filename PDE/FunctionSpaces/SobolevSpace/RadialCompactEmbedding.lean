@@ -304,7 +304,8 @@ theorem rellich_kondrachov_ball_Lq_tendsto (hd : (2 : ℝ) < d) {q : ℝ} (hq2 :
     obtain ⟨v, hv_ae, -, -⟩ := hE (u n)
     have hs : MemLp (u n : (Fin d → ℝ) → ℝ) (ENNReal.ofReal (Inequalities.sobolevConjugate d 2))
         (μU d B) := by
-      refine ⟨WkpU.aestronglyMeasurable (u n), ?_⟩
+      refine (memLp_iff_eLpNorm_of_ne_zero ?_).2 ?_
+      · simpa using (by linarith : (0 : ℝ) < q).trans hq
       calc eLpNorm (u n : (Fin d → ℝ) → ℝ) _ (μU d B)
           = eLpNorm (v : (Fin d → ℝ) → ℝ) _ (μU d B) := eLpNorm_congr_ae hv_ae.symm
         _ ≤ eLpNorm (v : (Fin d → ℝ) → ℝ) _ (μU d univ) :=

@@ -40,7 +40,7 @@ private lemma hasFDerivAt_φ (y : EuclideanSpace ℝ (Fin n)) (lam : ℝ)
   refine h2.congr_fderiv ?_
   ext v
   simp only [_root_.smul_apply, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.id_apply, smul_eq_mul, sub_zero, φ]
+    ContinuousLinearMap.id_apply, smul_eq_mul, sub_zero, φ, Function.comp_apply]
   ring
 
 private lemma hasFDerivAt_coord_sub (y x : EuclideanSpace ℝ (Fin n)) (j : Fin n) :

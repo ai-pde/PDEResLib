@@ -120,12 +120,22 @@ theorem memLp_mollify (hU : IsOpen U) {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hpt : p 
     ((memLp_iff_eLpNorm_of_ne_zero hp0).2 (lt_of_le_of_lt (eLpNorm_mollify_le φ hU hp0 hpt hp1 f) hf.eLpNorm_lt_top))
   exact h1.mono_measure (by unfold μU; exact Measure.restrict_le_self)
 
+/-- A function with `|F a - F b| ≤ M |a - b|` is continuous. -/
+theorem continuous_of_abs_sub_le {F : ℝ → ℝ} {M : ℝ}
+    (hLip : ∀ a b, |F a - F b| ≤ M * |a - b|) : Continuous F := by
+  refine (LipschitzWith.of_dist_le_mul (K := M.toNNReal) fun a b ↦ ?_).continuous
+  rw [Real.dist_eq, Real.dist_eq]
+  exact (hLip a b).trans (mul_le_mul_of_nonneg_right (Real.le_coe_toNNReal M) (abs_nonneg _))
+
 /-- `Lᵖ`-control of a Lipschitz composition: `‖F ∘ a − F ∘ b‖_p ≤ M ‖a − b‖_p`. -/
 theorem eLpNorm_comp_sub_le {μ : Measure (Fin d → ℝ)} {p : ℝ≥0∞} {F : ℝ → ℝ} {M : ℝ}
-    (hLip : ∀ a b, |F a - F b| ≤ M * |a - b|) (a b : (Fin d → ℝ) → ℝ) :
+    (hLip : ∀ a b, |F a - F b| ≤ M * |a - b|) {a b : (Fin d → ℝ) → ℝ}
+    (ha : AEStronglyMeasurable a μ) (hb : AEStronglyMeasurable b μ) :
     eLpNorm (fun x ↦ F (a x) - F (b x)) p μ ≤ ‖M‖ₑ * eLpNorm (fun x ↦ a x - b x) p μ := by
+  have hF := continuous_of_abs_sub_le hLip
   rw [← eLpNorm_const_smul]
-  refine eLpNorm_mono_ae (by fun_prop) (ae_of_all _ fun x ↦ ?_)
+  refine eLpNorm_mono_ae ((hF.comp_aestronglyMeasurable ha).sub (hF.comp_aestronglyMeasurable hb))
+    (ae_of_all _ fun x ↦ ?_)
   simp only [Pi.smul_apply, smul_eq_mul, Real.norm_eq_abs, abs_mul]
   have hM0 : 0 ≤ M := by
     have h := hLip 1 0
@@ -136,10 +146,19 @@ theorem eLpNorm_comp_sub_le {μ : Measure (Fin d → ℝ)} {p : ℝ≥0∞} {F :
 
 /-- `Lᵖ`-control of a bounded multiplier: `‖c • v‖_p ≤ M ‖v‖_p` when `|c| ≤ M`. -/
 theorem eLpNorm_mul_le_of_abs_le {μ : Measure (Fin d → ℝ)} {p : ℝ≥0∞} {c v : (Fin d → ℝ) → ℝ}
-    {M : ℝ} (hM0 : 0 ≤ M) (hc : ∀ x, |c x| ≤ M) :
+    {M : ℝ} (hcm : AEStronglyMeasurable c μ) (hM0 : 0 ≤ M) (hc : ∀ x, |c x| ≤ M) :
     eLpNorm (fun x ↦ c x * v x) p μ ≤ ‖M‖ₑ * eLpNorm v p μ := by
+  by_cases hv : AEStronglyMeasurable v μ
+  swap
+  · rcases hM0.eq_or_lt with rfl | hM
+    · have hc0 : (fun x ↦ c x * v x) = 0 := by
+        funext x
+        simp [abs_nonpos_iff.mp (hc x)]
+      simp [hc0]
+    · rw [eLpNorm_of_not_aestronglyMeasurable hv, ENNReal.mul_top (by simp [hM.ne'])]
+      exact le_top
   rw [← eLpNorm_const_smul]
-  refine eLpNorm_mono_ae (by fun_prop) (ae_of_all _ fun x ↦ ?_)
+  refine eLpNorm_mono_ae (hcm.mul hv) (ae_of_all _ fun x ↦ ?_)
   simp only [Pi.smul_apply, smul_eq_mul, Real.norm_eq_abs, abs_mul, abs_of_nonneg hM0]
   exact mul_le_mul_of_nonneg_right (hc x) (abs_nonneg _)
 
@@ -615,7 +634,8 @@ theorem eLpNorm_comp_le_of_lipschitz {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hpt : p �
   have hp0 : p ≠ 0 := (lt_of_lt_of_le zero_lt_one hp1).ne'
   calc eLpNorm (fun x ↦ F (u x)) p (μU d U)
       ≤ eLpNorm ((fun _ ↦ |F 0|) + fun x ↦ M * ‖u x‖) p (μU d U) := by
-        refine eLpNorm_mono_real (by fun_prop) fun x ↦ ?_
+        refine eLpNorm_mono_real
+          ((continuous_of_abs_sub_le hLip).comp_aestronglyMeasurable hu) fun x ↦ ?_
         simp only [Pi.add_apply, Real.norm_eq_abs]
         calc |F (u x)| = |F 0 + (F (u x) - F 0)| := by ring_nf
           _ ≤ |F 0| + |F (u x) - F 0| := abs_add_le _ _
@@ -634,10 +654,10 @@ theorem eLpNorm_comp_le_of_lipschitz {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hpt : p �
 /-- `Lᵖ`-control through an a.e. identity `w = c · v` with `|c| ≤ M`:
 `‖w‖_p ≤ M ‖v‖_p`. -/
 theorem eLpNorm_le_of_ae_eq_mul_of_abs_le {μ : Measure (Fin d → ℝ)} {p : ℝ≥0∞}
-    {w c v : (Fin d → ℝ) → ℝ} (hw : w =ᵐ[μ] fun x ↦ c x * v x) {M : ℝ} (hM0 : 0 ≤ M)
+    {w c v : (Fin d → ℝ) → ℝ} (hcm : AEStronglyMeasurable c μ) (hw : w =ᵐ[μ] fun x ↦ c x * v x) {M : ℝ} (hM0 : 0 ≤ M)
     (hc : ∀ x, |c x| ≤ M) : eLpNorm w p μ ≤ ENNReal.ofReal M * eLpNorm v p μ := by
   rw [eLpNorm_congr_ae hw, ← abs_of_nonneg hM0, ← Real.enorm_eq_ofReal_abs]
-  exact eLpNorm_mul_le_of_abs_le hM0 hc
+  exact eLpNorm_mul_le_of_abs_le hcm hM0 hc
 
 /-- **Sobolev chain rule on a bounded domain** (Evans §5.10, Problem 17; UMD Aug 2006 #4):
 for `U` bounded open, `u ∈ W^{1,p}(U)` (`1 ≤ p ≤ ∞`) and `F ∈ C¹(ℝ)` with `|F'| ≤ M`, there is

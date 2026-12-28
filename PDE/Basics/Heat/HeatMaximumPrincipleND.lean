@@ -329,7 +329,7 @@ lemma continuousOn_second_spatial_fderiv {n : ℕ} {l T : ℝ} {u : E n → ℝ 
   have h_u1_C1 : ContDiffOn ℝ 1 u_1 (Ω_T n l T) :=
     (CompL1.contDiff.contDiffOn.comp h_fderiv_u_C1 (Set.mapsTo_univ _ _)).congr h_u1_eq
   let CompL1_u1 : ((E n × ℝ) →L[ℝ] (E n →L[ℝ] ℝ)) →L[ℝ] (E n →L[ℝ] (E n →L[ℝ] ℝ)) :=
-    (ContinuousLinearMap.compL ℝ (E n) (E n × ℝ) (E n →L[ℝ] ℝ)).flip (ContinuousLinearMap.inl ℝ (E n) ℝ)
+    ContinuousLinearMap.precomp (E n →L[ℝ] ℝ) (ContinuousLinearMap.inl ℝ (E n) ℝ)
   have h_partial_u1_eq : Set.EqOn (fun p ↦ fderivWithin ℝ (fun x' ↦ u_1 (x', p.2)) (Ω_spatial n l) p.1)
       (fun p ↦ CompL1_u1 (fderivWithin ℝ u_1 (Ω_T n l T) p)) (Ω_T n l T) := by
     intro p hp
@@ -607,8 +607,9 @@ lemma heat_equation_no_top_edge_max
     erw [derivWithin_congr_set' T (eventually_of_mem (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hT)) fun y hy ↦ (Iff.intro (fun (h : y ∈ Iic T) ↦ And.intro (le_of_lt hy) h) (fun (h : y ∈ Icc 0 T) ↦ h.2)))]
     apply deriv_nonneg_of_isLocalMaxOn_Icc_right_S hT
     · have h_map_t : Set.MapsTo (fun t ↦ (x₀, t)) (Icc 0 T) (Ω_T n l T) := fun t ht ↦ Set.mk_mem_prod (mem_Omega_spatial_of_int n hx0_int) ht
-      exact ((h_smooth.comp (contDiff_const.prodMk contDiff_id).contDiffOn h_map_t).of_le (by norm_num)).add contDiffOn_const
-    · exact eventually_of_mem self_mem_nhdsWithin fun t ht ↦ hmax (Set.mk_mem_prod (mem_Omega_spatial_of_int n hx0_int) ht)
+      exact ((h_smooth.comp (f := fun t ↦ (x₀, t)) (contDiff_const.prodMk contDiff_id).contDiffOn h_map_t).of_le (by norm_num)).add contDiffOn_const
+    · exact eventually_of_mem self_mem_nhdsWithin fun t ht ↦ isMaxOn_iff.1 hmax (x₀, t)
+        (Set.mk_mem_prod (mem_Omega_spatial_of_int n hx0_int) ht)
   have hpde_eq := pde_boundary_val (ε := ε) n hT hl hx0_int h_smooth h_pde
   change derivWithin (fun t ↦ u x₀ t + ε * ‖x₀‖ ^ 2) (Iic T) T - α * laplacian (fun x ↦ u x T + ε * ‖x‖ ^ 2) x₀ = -2 * (n : ℝ) * α * ε at hpde_eq
   have hn_pos : 0 < (n : ℝ) := Nat.cast_pos.mpr hn

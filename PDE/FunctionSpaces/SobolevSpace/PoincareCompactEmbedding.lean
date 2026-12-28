@@ -221,7 +221,7 @@ theorem eq_zero_of_tendsto_of_zeroSet {μ₀ : ℝ} (hμ₀ : 0 < μ₀) (w : �
         rw [h0, zero_sub, norm_neg]
       · rw [Set.indicator_of_notMem hxZ, norm_zero]
         exact norm_nonneg _
-    rw [eLpNorm_indicator_const hZm two_ne_zero ENNReal.ofNat_ne_top] at hind
+    rw [eLpNorm_indicator_const hZm.nullMeasurableSet two_ne_zero ENNReal.ofNat_ne_top] at hind
     have hfin : eLpNorm ((w j - v : WkpU d 1 2 U hU) : (Fin d → ℝ) → ℝ) 2 (μU d U) ≠ ⊤ :=
       (WkpU.memLp (w j - v)).eLpNorm_lt_top.ne
     have h2 : ‖c‖ₑ * ENNReal.ofReal μ₀ ^ (1 / (2 : ℝ≥0∞).toReal)

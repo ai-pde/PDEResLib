@@ -112,7 +112,7 @@ theorem hsENormSq_toLp (s : ℝ) (u : 𝓢(V, ℂ)) :
   have h : fourierFn (u.toLp 2) =ᵐ[volume] fun ξ ↦ fourierTransformCLM ℂ u ξ := by
     have h1 : (𝓕 (u.toLp 2) : Lp ℂ 2 (volume : Measure V)) = (𝓕 u).toLp 2 :=
       SchwartzMap.toLp_fourier_eq u
-    have h2 := ((𝓕 u : 𝓢(V, ℂ)).coeFn_toLp 2 (volume : Measure V))
+    have h2 := ((𝓕 u : 𝓢(V, ℂ)).coeFn_toLp two_ne_zero (volume : Measure V))
     rw [fourierFn, h1]
     exact h2
   filter_upwards [h] with ξ hξ
@@ -393,7 +393,7 @@ Schwartz `Hˢ` norm `SchwartzHs.hsENorm`. -/
 theorem schwartz_enorm_le {s : ℝ} (hs : (Module.finrank ℝ V : ℝ) < 2 * s) (u : 𝓢(V, ℂ))
     (x : V) : ‖u x‖ₑ ≤ embeddingConst V s * SchwartzHs.hsENorm s u := by
   obtain ⟨g, hgc, -, hg, hfg⟩ := exists_continuous_rep hs (memHs_toLp s u)
-  have h1 : (u : V → ℂ) =ᵐ[volume] g := (u.coeFn_toLp 2 volume).symm.trans hfg
+  have h1 : (u : V → ℂ) =ᵐ[volume] g := (u.coeFn_toLp two_ne_zero volume).symm.trans hfg
   have h2 : (u : V → ℂ) = g := (u.continuous.ae_eq_iff_eq volume hgc).mp h1
   rw [h2]
   have := hg x

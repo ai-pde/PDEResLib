@@ -95,8 +95,8 @@ theorem heat_energy_dissipation_dirichlet_drift (b : EN m) (hm : 0 < m) (hΩ : I
     hK' subset_closure hΩ.measurableSet hb.measure_lt_top
     (f := fun x τ ↦ w x τ ^ 2)
     (f' := fun x τ ↦ 2 * w x τ * (laplacian (fun y ↦ w y τ) x - fderiv ℝ (fun y ↦ w y τ) x b))
-    hδpos ((hw_cont.mono (prod_mono_right hwin)).pow 2)
-    ((continuousOn_const.mul (hw_cont.mono (prod_mono_right hwin))).mul
+    hδpos ((hw_cont.mono (prod_mono_right hwin)).fun_pow 2)
+    ((continuousOn_const.fun_mul (hw_cont.mono (prod_mono_right hwin))).fun_mul
       ((hlap_cont.mono (prod_mono_right hwin)).sub (hdrift_cont.mono (prod_mono_right hwin))))
     (fun x hx τ hτ ↦ by
       have h := (hheat x hx τ (hwin (Ioo_subset_Icc_self hτ))).fun_pow 2

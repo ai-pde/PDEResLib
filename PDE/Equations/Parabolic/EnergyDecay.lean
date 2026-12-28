@@ -87,7 +87,7 @@ theorem heat_energy_dissipation (hm : 0 < m) (hΩ : IsOpen Ω)
   have hGcont : ContinuousOn
       (fun p : EN m × ℝ ↦ 2 * u p.1 p.2 * laplacian (fun y ↦ u y p.2) p.1)
       (closure Ω ×ˢ Icc (t / 2) (t + 1)) :=
-    (continuousOn_const.mul (hu_cont.mono hK_sub)).mul (hlap_cont.mono hK_sub)
+    (continuousOn_const.fun_mul (hu_cont.mono hK_sub)).fun_mul (hlap_cont.mono hK_sub)
   obtain ⟨M, hM⟩ := hK.exists_bound_of_continuousOn hGcont
   -- continuity of the slice Laplacian on O (for measurability at t)
   have hlapC : ContinuousOn (laplacian (fun y ↦ u y t)) O :=
@@ -100,11 +100,11 @@ theorem heat_energy_dissipation (hm : 0 < m) (hΩ : IsOpen Ω)
       hs_mem
       (by
         filter_upwards [Ioi_mem_nhds ht] with τ hτ
-        exact (((hu_slice τ hτ).continuousOn.mono hΩsub).pow 2)
+        exact (((hu_slice τ hτ).continuousOn.mono hΩsub).fun_pow 2)
           |>.aestronglyMeasurable hΩ.measurableSet)
       (integrableOn_of_continuousOn hb hΩO
-        ((hu_slice t ht).continuousOn.pow 2))
-      (((continuousOn_const.mul (hu_slice t ht).continuousOn).mul
+        ((hu_slice t ht).continuousOn.fun_pow 2))
+      (((continuousOn_const.fun_mul (hu_slice t ht).continuousOn).fun_mul
           hlapC).mono hΩsub |>.aestronglyMeasurable hΩ.measurableSet)
       (by
         filter_upwards [ae_restrict_mem hΩ.measurableSet] with x hx τ hτ

@@ -119,7 +119,6 @@ theorem hasDerivAt_cubicFlux (v : ℝ) : HasDerivAt cubicFlux (3 * v ^ 2 - 1) v 
   have h := (hasDerivAt_pow 3 v).sub (hasDerivAt_id v)
   have h' : HasDerivAt cubicFlux (↑(3 : ℕ) * v ^ (3 - 1) - 1) v := h
   convert h' using 1
-  push_cast; ring
 
 theorem deriv_cubicFlux (v : ℝ) : deriv cubicFlux v = 3 * v ^ 2 - 1 := (hasDerivAt_cubicFlux v).deriv
 

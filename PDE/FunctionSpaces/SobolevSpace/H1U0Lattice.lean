@@ -59,7 +59,7 @@ theorem tendsto_eLpNorm_zero_of_dominated {X : Type*} [MeasurableSpace X] {μ : 
       rw [← ofReal_norm, ← ofReal_norm]
       exact ENNReal.ofReal_le_ofReal hx
     · have := hg.eLpNorm_lt_top
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop)] at this
+      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hg.aestronglyMeasurable] at this
       exact (ENNReal.rpow_lt_top_iff_of_pos (by positivity)).mp this |>.ne
     · filter_upwards [hlim] with x hx
       have h1 : Tendsto (fun n ↦ ‖f n x‖ₑ) atTop (𝓝 ‖(0 : ℝ)‖ₑ) :=

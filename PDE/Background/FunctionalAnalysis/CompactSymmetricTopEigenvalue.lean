@@ -67,13 +67,14 @@ theorem exists_eigenvector_norm (T : E →L[ℝ] E) (hc : IsCompactOperator T)
   have hne : (spectrum ℝ T).Nonempty := by
     by_contra h
     have hempty : spectrum ℝ T = ∅ := Set.not_nonempty_iff_eq_empty.mp h
-    have h0 : spectralRadius ℝ T = 0 := by simp [spectralRadius, hempty]
+    have h0 : spectralRadius ℝ T = 0 := by
+      unfold spectralRadius; rw [hempty]; simp
     rw [hrad] at h0
     exact hT (nnnorm_eq_zero.mp (by exact_mod_cast h0))
   obtain ⟨k, hk, hkrad⟩ := spectrum.exists_nnnorm_eq_spectralRadius_of_nonempty hne
   rw [hrad] at hkrad
   have hknorm : ‖k‖ = ‖T‖ := by
-    have : ‖k‖₊ = ‖T‖₊ := by exact_mod_cast hkrad
+    have : ‖k‖₊ = ‖T‖₊ := ENNReal.coe_injective hkrad
     exact congrArg NNReal.toReal this
   have hk0 : k ≠ 0 := by
     intro h0; rw [h0, norm_zero] at hknorm

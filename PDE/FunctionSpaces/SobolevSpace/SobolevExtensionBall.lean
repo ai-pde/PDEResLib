@@ -129,7 +129,7 @@ theorem measurePreserving_reflect (i : Fin d) (c : ℝ) :
   · exact MeasurePreserving.id volume
 
 theorem contDiff_reflect (i : Fin d) (c : ℝ) {n : WithTop ℕ∞} : ContDiff ℝ n (reflect i c) := by
-  have h1 : ContDiff ℝ n (fun x : Fin d → ℝ ↦ x i) := contDiff_apply ℝ ℝ i
+  have h1 : ContDiff ℝ n (fun x : Fin d → ℝ ↦ x i) := contDiff_apply ℝ (fun _ ↦ ℝ) i
   exact contDiff_id.sub (((h1.sub contDiff_const).const_smul (2 : ℝ)).smul contDiff_const)
 
 theorem continuous_reflect (i : Fin d) (c : ℝ) : Continuous (reflect i c) :=
@@ -299,7 +299,7 @@ theorem hasFDerivAt_sideArg (i : Fin d) (c σ : ℝ) (n : ℕ) (x : Fin d → �
   exact h1
 
 theorem contDiff_sideArg (i : Fin d) (c σ : ℝ) (n : ℕ) : ContDiff ℝ ∞ (sideArg i c σ n) := by
-  have h1 : ContDiff ℝ ∞ (fun x : Fin d → ℝ ↦ x i) := contDiff_apply ℝ ℝ i
+  have h1 : ContDiff ℝ ∞ (fun x : Fin d → ℝ ↦ x i) := contDiff_apply ℝ (fun _ ↦ ℝ) i
   exact ((((h1.sub contDiff_const).const_smul σ).neg).mul contDiff_const).sub contDiff_const
 
 theorem contDiff_sideCutoff (i : Fin d) (c σ : ℝ) (n : ℕ) : ContDiff ℝ ∞ (sideCutoff i c σ n) :=
@@ -962,7 +962,7 @@ theorem exists_reflectExt {p : ℝ≥0∞} [Fact (1 ≤ p)] {V : Set (Fin d → 
         ≤ (1 + ENNReal.ofReal |a|) * eLpNorm F p (μU d (V ∩ H)) := by
     intro F a hF
     have h1 : MemLp (H.indicator F) p (μU d V) := by
-      rw [memLp_indicator_iff_restrict hHm, μU, Measure.restrict_restrict hHm, inter_comm]
+      rw [memLp_indicator_iff_restrict hHm.nullMeasurableSet, μU, Measure.restrict_restrict hHm, inter_comm]
       exact hF
     have h2' : MemLp (fun y ↦ a * F (reflect i c y)) p (volume.restrict (H' ∩ V)) := by
       have h3 : MemLp F p (volume.restrict (reflect i c ⁻¹' (H' ∩ V))) :=
@@ -974,7 +974,7 @@ theorem exists_reflectExt {p : ℝ≥0∞} [Fact (1 ≤ p)] {V : Set (Fin d → 
       exact h2'
     refine ⟨h1.add h2, ?_⟩
     have e1 : eLpNorm (H.indicator F) p (μU d V) = eLpNorm F p (μU d (V ∩ H)) := by
-      rw [eLpNorm_indicator_eq_eLpNorm_restrict hHm, μU, Measure.restrict_restrict hHm, inter_comm]
+      rw [eLpNorm_indicator_eq_eLpNorm_restrict hHm.nullMeasurableSet, μU, Measure.restrict_restrict hHm, inter_comm]
       rfl
     have e2 : eLpNorm (H'.indicator (fun y ↦ a * F (reflect i c y))) p (μU d V)
         ≤ ENNReal.ofReal |a| * eLpNorm F p (μU d (V ∩ H)) := by
@@ -1106,8 +1106,8 @@ theorem isOpen_cubeHalf (k : ℕ) : IsOpen (cubeHalf d k) := by
   refine isOpen_iInter_of_finite fun j ↦ ?_
   split_ifs
   · exact isOpen_lt (continuous_abs.comp (continuous_apply j)) continuous_const
-  · exact (isOpen_lt continuous_const (continuous_apply j)).inter
-      (isOpen_lt (continuous_apply j) continuous_const)
+  · exact (isOpen_lt continuous_const (continuous_apply (A := fun _ ↦ ℝ) j)).inter
+      (isOpen_lt (continuous_apply (A := fun _ ↦ ℝ) j) continuous_const)
   · exact isOpen_lt (continuous_abs.comp (continuous_apply j)) continuous_const
 
 theorem cubeK_subset_ball (k : ℕ) : cubeK d k ⊆ Metric.ball (0 : Fin d → ℝ) 3 := by
@@ -1369,7 +1369,7 @@ theorem exists_norm_cutoffMulElem_le {U : Set (Fin d → ℝ)} {hU : IsOpen U} {
         rw [eLpNorm_congr_ae (cutoffMulElem_coe hζ u)]
         calc eLpNorm (fun x ↦ ζ x * u x) p (μU d U)
             ≤ ‖B‖ₑ * eLpNorm (⇑u : (Fin d → ℝ) → ℝ) p (μU d U) :=
-              eLpNorm_mul_le_of_abs_le hB0 hB
+              eLpNorm_mul_le_of_abs_le hζ.2.2.continuous.aestronglyMeasurable hB0 hB
           _ ≤ ENNReal.ofReal (B + M) * WkpU.eNorm 1 p u := by
               rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg hB0]
               exact mul_le_mul (ENNReal.ofReal_le_ofReal (by linarith)) hu0 bot_le bot_le
@@ -1387,8 +1387,8 @@ theorem exists_norm_cutoffMulElem_le {U : Set (Fin d → ℝ)} {hU : IsOpen U} {
               eLpNorm_add_le Fact.out
           _ ≤ ‖B‖ₑ * eLpNorm (WkpU.weakDeriv u 1 le_rfl (fun _ ↦ s 0) : (Fin d → ℝ) → ℝ) p (μU d U)
               + ‖M‖ₑ * eLpNorm (⇑u : (Fin d → ℝ) → ℝ) p (μU d U) :=
-              add_le_add (eLpNorm_mul_le_of_abs_le hB0 hB)
-                (eLpNorm_mul_le_of_abs_le hM0 (hM (s 0)))
+              add_le_add (eLpNorm_mul_le_of_abs_le hζm hB0 hB)
+                (eLpNorm_mul_le_of_abs_le hDζm hM0 (hM (s 0)))
           _ ≤ ENNReal.ofReal B * WkpU.eNorm 1 p u + ENNReal.ofReal M * WkpU.eNorm 1 p u := by
               rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg hB0, Real.enorm_eq_ofReal_abs,
                 abs_of_nonneg hM0]
@@ -1429,14 +1429,14 @@ theorem exists_zeroExt {U : Set (Fin d → ℝ)} (hU : IsOpen U) {p : ℝ≥0∞
   set g : Fin d → (Fin d → ℝ) → ℝ := fun j ↦
     U.indicator (WkpU.weakDeriv v 1 le_rfl (fun _ ↦ j) : (Fin d → ℝ) → ℝ) with hg
   have hfLp : MemLp f p (μU d univ) := by
-    rw [hμ, memLp_indicator_iff_restrict hUm]; exact WkpU.memLp v
+    rw [hμ, memLp_indicator_iff_restrict hUm.nullMeasurableSet]; exact WkpU.memLp v
   have hgLp : ∀ j, MemLp (g j) p (μU d univ) := fun j ↦ by
-    rw [hμ, memLp_indicator_iff_restrict hUm]; exact WkpU.weakDeriv_memLp v 1 le_rfl _
+    rw [hμ, memLp_indicator_iff_restrict hUm.nullMeasurableSet]; exact WkpU.weakDeriv_memLp v 1 le_rfl _
   have hfN : eLpNorm f p (μU d univ) = eLpNorm (⇑v : (Fin d → ℝ) → ℝ) p (μU d U) := by
-    rw [hμ, eLpNorm_indicator_eq_eLpNorm_restrict hUm]; rfl
+    rw [hμ, eLpNorm_indicator_eq_eLpNorm_restrict hUm.nullMeasurableSet]; rfl
   have hgN : ∀ j, eLpNorm (g j) p (μU d univ)
       = eLpNorm (WkpU.weakDeriv v 1 le_rfl (fun _ ↦ j) : (Fin d → ℝ) → ℝ) p (μU d U) := fun j ↦ by
-    rw [hμ, eLpNorm_indicator_eq_eLpNorm_restrict hUm]; rfl
+    rw [hμ, eLpNorm_indicator_eq_eLpNorm_restrict hUm.nullMeasurableSet]; rfl
   -- classes
   have hfloc : LocallyIntegrableOn f univ volume :=
     (extZ_locallyIntegrable hU (WkpU.memLp v)).locallyIntegrableOn univ

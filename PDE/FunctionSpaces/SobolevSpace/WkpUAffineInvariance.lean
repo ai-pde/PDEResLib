@@ -164,7 +164,7 @@ theorem map_affMap_volume (x₀ : Fin d → ℝ) {r : Fin d → ℝ} (hr : ∀ i
       ⇑((affLin r : (Fin d → ℝ) →L[ℝ] (Fin d → ℝ)) : (Fin d → ℝ) →ₗ[ℝ] (Fin d → ℝ)) :=
     (affLin r).continuous.measurable
   rw [h2, ← Measure.map_map (measurable_const_add x₀) hmeas, h1,
-    Measure.map_smul, map_add_left_eq_self, det_affLin, abs_of_pos (inv_pos.mpr hprod)]
+    Measure.map_smul _ (measurable_const_add x₀).aemeasurable, map_add_left_eq_self, det_affLin, abs_of_pos (inv_pos.mpr hprod)]
 
 /-- `A_* (vol|_V) = (∏ᵢ rᵢ)⁻¹ • vol|_U` for `V = A⁻¹(U)`. -/
 theorem map_affMap_muU (x₀ : Fin d → ℝ) {r : Fin d → ℝ} (hr : ∀ i, 0 < r i)

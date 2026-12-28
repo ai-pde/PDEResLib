@@ -226,7 +226,7 @@ theorem caccioppoli_general {X : Type*} [MeasureSpace X] {U W : Set X}
     rw [setIntegral_congr_fun hW heq]
     exact setIntegral_mono_set hint_eta2p2
       (ae_of_all _ fun x ↦ mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun i _ ↦ sq_nonneg _))
-      hWU.eventuallyLE
+      (Eventually.of_forall hWU)
   exact hW_le.trans hIp_bd
 
 /-- **Homogeneous Caccioppoli inequality** (`−div(A Du) = 0`, bounded measurable coefficients):

@@ -292,9 +292,7 @@ theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) 
     have h_inner := h_fΨ.clm_comp h_sl
     have hR_wq := ((ContinuousLinearMap.compL ℝ (ℝ × ℝ)
       (EuclideanSpace ℝ (Fin 3) × ℝ) ℝ).flip.continuous).comp h_sl
-    exact (ContinuousLinearMap.compL ℝ (ℝ × ℝ)
-      ((EuclideanSpace ℝ (Fin 3) × ℝ) →L[ℝ] ℝ)
-      ((ℝ × ℝ) →L[ℝ] ℝ)).continuous₂.comp₂ hR_wq h_inner
+    exact hR_wq.clm_comp h_inner
 
   -- Slice continuity for measurability
   have hslice_F' : ∀ q' : ℝ × ℝ, Continuous fun ω : EuclideanSpace ℝ (Fin 3) ↦
@@ -322,9 +320,7 @@ theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) 
         fderiv ℝ Ψ (x₀ + q'.1 • ω, q'.2) :=
       hΨ_fderiv_cont.comp ((continuous_const.add
         (continuous_id.const_smul q'.1)).prodMk continuous_const)
-    exact (ContinuousLinearMap.compL ℝ (ℝ × ℝ)
-      ((EuclideanSpace ℝ (Fin 3) × ℝ) →L[ℝ] ℝ)
-      ((ℝ × ℝ) →L[ℝ] ℝ)).continuous₂.comp₂ hR_cont
+    exact hR_cont.clm_comp
       (h_fΨ'.clm_comp h_slope_cont)
 
   -- Slice continuity for F'' integrand (q-slice for fixed ω)
@@ -335,9 +331,7 @@ theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) 
         fderiv ℝ Ψ (x₀ + q'.1 • ω, q'.2) :=
       hΨ_fderiv_cont.comp ((continuous_const.add (continuous_fst.smul continuous_const)).prodMk
         continuous_snd)
-    exact (ContinuousLinearMap.compL ℝ (ℝ × ℝ)
-      ((EuclideanSpace ℝ (Fin 3) × ℝ) →L[ℝ] ℝ)
-      ((ℝ × ℝ) →L[ℝ] ℝ)).continuous₂.comp₂ continuous_const
+    exact continuous_const.clm_comp
       (h_fΨ_ω.clm_comp continuous_const)
 
   -- Show ContDiff ℝ ↑1 F'. First cast ↑1 to the literal 1 in ℕ∞ω

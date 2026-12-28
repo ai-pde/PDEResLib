@@ -237,7 +237,7 @@ theorem eLpNorm_le_of_mem_closure_baseSet {U : Set (Fin d → ℝ)} {hU : IsOpen
   obtain ⟨ns, hns, hae⟩ := hTIM.exists_seq_tendsto_ae
   -- lower semicontinuity of the `L^q` norm
   have hlim := Lp.eLpNorm_lim_le_liminf_eLpNorm (p := q) (fun j ↦ hmeas (ns j))
-    (u : (Fin d → ℝ) → ℝ) hae
+    (u : (Fin d → ℝ) → ℝ) (WkpU.aestronglyMeasurable u) hae
   refine hlim.trans ?_
   have hsum : Tendsto (fun j ↦ ENNReal.ofReal C * ∑ i,
       eLpNorm (WkpU.weakDeriv (f (ns j)) 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) p (μU d U))
@@ -320,9 +320,9 @@ theorem gns_Wkp {p : ℝ≥0∞} [Fact (1 ≤ p)] (hpt : p ≠ ⊤) (hpd : p.toR
 
 /-- For `φ` with `tsupport φ ⊆ U`, `L^r` norms over `U` and over `ℝᵈ` agree. -/
 theorem eLpNorm_restrict_eq_of_tsupport_subset {U : Set (Fin d → ℝ)} {φ : (Fin d → ℝ) → ℝ}
-    (hsupp : tsupport φ ⊆ U) (r : ℝ≥0∞) :
+    (hφ : AEStronglyMeasurable φ volume) (hsupp : tsupport φ ⊆ U) (r : ℝ≥0∞) :
     eLpNorm φ r (μU d U) = eLpNorm φ r volume :=
-  eLpNorm_restrict_eq_of_support_subset (by fun_prop) ((subset_tsupport φ).trans hsupp)
+  eLpNorm_restrict_eq_of_support_subset hφ ((subset_tsupport φ).trans hsupp)
 
 /-- For `φ` with `tsupport φ ⊆ U`, `L^r` norms of the partial derivatives over `U` and over `ℝᵈ`
 agree. -/
@@ -359,7 +359,7 @@ theorem gns_WkpU0 {U : Set (Fin d → ℝ)} {hU : IsOpen U} (hUb : Bornology.IsB
   intro f φ hφ hf
   have h1 := h φ (hφ.2.2.of_le (WithTop.coe_le_coe.mpr le_top)) hφ.2.1
   rw [ENNReal.ofReal_toReal hpt] at h1
-  rw [eLpNorm_restrict_eq_of_tsupport_subset hφ.2.1]
+  rw [eLpNorm_restrict_eq_of_tsupport_subset hφ.2.2.continuous.aestronglyMeasurable hφ.2.1]
   refine h1.trans ?_
   gcongr with i
   rw [eLpNorm_congr_ae (Morrey.weakDeriv_ae_eq_of_ae_eq_test f hφ hf i),

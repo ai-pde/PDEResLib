@@ -109,9 +109,9 @@ theorem eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow {f : α → E} (hf : AEStrongly
   have hmB : AEStronglyMeasurable (fun x ↦ ‖f x‖ ^ B) μ :=
     (Real.continuous_rpow_const hBpos.le).comp_aestronglyMeasurable hf.norm
   -- Hölder for the product `|f|^A * |f|^B`
-  have hH := eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm (μ := μ) (p := p / ENNReal.ofReal A)
-    (q := q / ENNReal.ofReal B) (r := 1) hmA hmB (fun s t : ℝ ↦ s * t) 1
-    (Filter.Eventually.of_forall fun x ↦ by simp [nnnorm_mul]) (hpqr := htriple)
+  have hH := eLpNorm_le_eLpNorm_mul_eLpNorm_of_norm (μ := μ) (p := p / ENNReal.ofReal A)
+    (q := q / ENNReal.ofReal B) (r := 1) (fun s t : ℝ ↦ s * t) 1 continuous_mul hmA hmB
+    (Filter.Eventually.of_forall fun x ↦ by simp [norm_mul]) (hpqr := htriple)
   -- rewrite the three norms
   have hprod : (fun x ↦ ‖f x‖ ^ A * ‖f x‖ ^ B) = fun x ↦ ‖f x‖ ^ R := by
     funext x
@@ -134,7 +134,12 @@ theorem MemLp.interpolate {f : α → E} {p q r : ℝ≥0∞} (hp : p ≠ 0) (hq
     (hr : r⁻¹ = ENNReal.ofReal a * p⁻¹ + ENNReal.ofReal (1 - a) * q⁻¹) :
     MemLp f r μ ∧ eLpNorm f r μ ≤ eLpNorm f p μ ^ a * eLpNorm f q μ ^ (1 - a) := by
   have h := eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow hfp.aestronglyMeasurable hp hq ha0 ha1 hr
-  refine ⟨⟨hfp.aestronglyMeasurable, lt_of_le_of_lt h ?_⟩, h⟩
+  have hr0 : r ≠ 0 := by
+    rintro rfl
+    rw [ENNReal.inv_zero] at hr
+    exact ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.inv_ne_top.2 hp),
+      ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.inv_ne_top.2 hq)⟩ hr.symm
+  refine ⟨(memLp_iff_eLpNorm_of_ne_zero hr0).2 (lt_of_le_of_lt h ?_), h⟩
   exact ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg ha0 hfp.eLpNorm_ne_top)
     (ENNReal.rpow_lt_top_of_nonneg (by linarith) hfq.eLpNorm_ne_top)
 

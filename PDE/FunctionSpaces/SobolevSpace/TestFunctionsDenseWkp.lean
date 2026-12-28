@@ -277,7 +277,7 @@ theorem tendsto_eLpNorm_cutoff_mul_sub {μ : Measure (Fin d → ℝ)} {p : ℝ�
       rw [abs_le]
       constructor <;> linarith [cutoff_nonneg ((m : ℝ) + 1) x, cutoff_le_one ((m : ℝ) + 1) x]
     · have := hf.eLpNorm_lt_top
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop)] at this
+      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hf.aestronglyMeasurable] at this
       exact (ENNReal.rpow_lt_top_iff_of_pos (by positivity)).mp this |>.ne
     · refine ae_of_all _ fun x ↦ ?_
       refine tendsto_const_nhds.congr' ?_
@@ -301,13 +301,14 @@ theorem tendsto_eLpNorm_cutoff_mul_sub {μ : Measure (Fin d → ℝ)} {p : ℝ�
 /-- `‖∂ᵢζ_R · f‖_p ≤ (C / R) ‖f‖_p`. -/
 theorem eLpNorm_fderiv_cutoff_mul_le {μ : Measure (Fin d → ℝ)} {p : ℝ≥0∞} {C R : ℝ}
     (hC : ∀ (x : Fin d → ℝ) (i : Fin d), |fderiv ℝ (cutoff R) x (Pi.single i 1)| ≤ C / R)
-    (f : (Fin d → ℝ) → ℝ) (i : Fin d) :
+    {f : (Fin d → ℝ) → ℝ} (hf : AEStronglyMeasurable f μ) (i : Fin d) :
     eLpNorm (fun x ↦ fderiv ℝ (cutoff R) x (Pi.single i 1) * f x) p μ
       ≤ ENNReal.ofReal (C / R) * eLpNorm f p μ := by
   have hCR : 0 ≤ C / R := le_trans (abs_nonneg _) (hC 0 i)
   calc eLpNorm (fun x ↦ fderiv ℝ (cutoff R) x (Pi.single i 1) * f x) p μ
       ≤ eLpNorm ((C / R) • f) p μ := by
-        refine eLpNorm_mono_ae (by fun_prop) (ae_of_all _ fun x ↦ ?_)
+        refine eLpNorm_mono_ae ((((contDiff_cutoff _).continuous_fderiv (by simp)).clm_apply
+          continuous_const).aestronglyMeasurable.mul hf) (ae_of_all _ fun x ↦ ?_)
         simp only [Pi.smul_apply, smul_eq_mul, Real.norm_eq_abs, abs_mul]
         rw [abs_of_nonneg hCR]
         exact mul_le_mul_of_nonneg_right (hC x i) (abs_nonneg _)
@@ -333,7 +334,7 @@ theorem tendsto_eLpNorm_fderiv_cutoff_mul {μ : Measure (Fin d → ℝ)} {p : �
     simpa using this
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ zero_le)
     fun m ↦ ?_
-  exact eLpNorm_fderiv_cutoff_mul_le (hC _ (by positivity)) f i
+  exact eLpNorm_fderiv_cutoff_mul_le (hC _ (by positivity)) hf.aestronglyMeasurable i
 
 /-! ## Step 1: cutoff approximation in `W^{1,p}(ℝᵈ)` -/
 
@@ -393,10 +394,7 @@ theorem tendsto_cutoffElem {p : ℝ≥0∞} [Fact (1 ≤ p)] (hpt : p ≠ ⊤)
         weakDeriv_cutoffElem_ae m u i] with x hx1 hx2
       rw [hx1, hx2]; ring
     rw [eLpNorm_congr_ae hae]
-    refine eLpNorm_add_le hp1
-    · exact ((continuous_cutoff _).aestronglyMeasurable.mul hgi_mem.aestronglyMeasurable).sub hgi_mem.aestronglyMeasurable
-    · exact (((contDiff_cutoff _).continuous_fderiv (by simp)).clm_apply
-        continuous_const).aestronglyMeasurable.mul (WkpU.aestronglyMeasurable u)
+    exact eLpNorm_add_le hp1
 
 /-! ## Step 2: mollification of a compactly supported Sobolev element -/
 

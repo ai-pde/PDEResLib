@@ -710,9 +710,12 @@ lemma contDiff_primitive_of_slice_contDiff (U : ℝ → ℝ → ℝ → ℝ)
     have hw_here := hw'_t x
     have hslice_here := hslice_tt x
     -- The boundary value is ∂_τU(x, t-t, t) = ∂_τU(x, 0, t)
-    have := duhamel_aux_hasDerivAt_diagonal _ _ hv_here hw_here (fun s τ ↦ hslice_here s τ) t
-    convert this using 2
-    simp
+    have := duhamel_aux_hasDerivAt_diagonal
+      (fun τ s ↦ deriv (fun σ ↦ U x σ s) (τ - s))
+      (fun τ s ↦ deriv (deriv (fun σ ↦ U x σ s)) (τ - s))
+      hv_here hw_here (fun s τ ↦ hslice_here s τ) t
+    simp only [sub_self] at this
+    exact this
   -- Second x-derivative of Ft: ∂_x(Ft)(x,t) = ∫_0^t ∂_x∂_τU(x,t-s,s) ds
   have hDx_Ft : ∀ x t : ℝ, HasDerivAt (fun y ↦ Ft (y, t))
       (∫ s in (0:ℝ)..t, deriv (fun y ↦ deriv (fun σ ↦ U y σ s) (t - s)) x) x := by
@@ -1358,8 +1361,8 @@ theorem isSolution_eq_dAlembertSource (c : ℝ) (hc : 0 < c)
       (hasDerivAt_id x').add_const _
     have hminus : HasDerivAt (fun y ↦ y - c * τ) 1 x' :=
       (hasDerivAt_id x').sub_const _
-    have hd_plus := (hf₁_deriv (x' + c * τ) s).comp x' hplus
-    have hd_minus := (hf₁_deriv (x' - c * τ) s).comp x' hminus
+    have hd_plus := (hf₁_deriv (x' + c * τ) s).comp (h := fun y ↦ y + c * τ) x' hplus
+    have hd_minus := (hf₁_deriv (x' - c * τ) s).comp (h := fun y ↦ y - c * τ) x' hminus
     have hd := (hd_plus.sub hd_minus).const_mul (1 / (2 * c))
     have key := hd.deriv
     simp only [Function.comp, Pi.sub_apply, mul_one] at key
@@ -1389,8 +1392,8 @@ theorem isSolution_eq_dAlembertSource (c : ℝ) (hc : 0 < c)
       (hasDerivAt_id x').add_const _
     have hminus : HasDerivAt (fun y ↦ y - c * τ) 1 x' :=
       (hasDerivAt_id x').sub_const _
-    have hd_plus := (hf₁_deriv (x' + c * τ) s).comp x' hplus
-    have hd_minus := (hf₁_deriv (x' - c * τ) s).comp x' hminus
+    have hd_plus := (hf₁_deriv (x' + c * τ) s).comp (h := fun y ↦ y + c * τ) x' hplus
+    have hd_minus := (hf₁_deriv (x' - c * τ) s).comp (h := fun y ↦ y - c * τ) x' hminus
     have hd := (hd_plus.add hd_minus).const_mul (1 / 2)
     have key := hd.deriv
     simp only [Function.comp, Pi.add_apply, mul_one] at key

@@ -178,7 +178,7 @@ theorem isOpen_image_toPi {s : Set (EN m)} (hs : IsOpen s) : IsOpen (toPi m '' s
 
 theorem isBounded_image_toPi {s : Set (EN m)} (hs : Bornology.IsBounded s) :
     Bornology.IsBounded (toPi m '' s) :=
-  (toPi m).lipschitz.isBounded_image hs
+  ((toPi m : EN m →L[ℝ] RN m).lipschitz).isBounded_image hs
 
 theorem image_toPi_eq_preimage (s : Set (EN m)) : toPi m '' s = (toPi m).symm ⁻¹' s :=
   (toPi m).toEquiv.image_eq_preimage_symm s

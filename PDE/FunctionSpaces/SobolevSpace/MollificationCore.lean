@@ -301,6 +301,10 @@ theorem eLpNorm_mollify_le (φ : ContDiffBump (0 : Fin d → ℝ)) (hU : IsOpen 
     funext x
     simp only [mollify, convolution_def, ContinuousLinearMap.lsmul_apply]
     exact integral_congr_ae (h_ae.mono fun t ht ↦ by dsimp only; rw [ht])
+  have hmoll_meas : AEStronglyMeasurable (fun x ↦ ∫ t, f₀ t • φ.normed volume (x - t)) volume := by
+    rw [← hmoll]
+    exact (extZ_aestronglyMeasurable hU.measurableSet f).convolution _
+      φ.continuous_normed.aestronglyMeasurable
   -- pointwise enorm bound by the ℝ≥0∞ convolution
   have hpt_bound : ∀ x : Fin d → ℝ, ‖(∫ t, f₀ t • φ.normed volume (x - t))‖ₑ
       ≤ ∫⁻ t, ‖f₀ t‖ₑ * ‖φ.normed volume (x - t)‖ₑ := by
@@ -325,9 +329,9 @@ theorem eLpNorm_mollify_le (φ : ContDiffBump (0 : Fin d → ℝ)) (hU : IsOpen 
     exact ENNReal.toReal_mono hpt hp1
   -- assemble
   have hext : eLpNorm (extZ U f) p volume = eLpNorm (f : (Fin d → ℝ) → ℝ) p (μU d U) :=
-    eLpNorm_indicator_eq_eLpNorm_restrict hU.measurableSet
-  rw [← hext, hmoll, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop),
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop)]
+    eLpNorm_indicator_eq_eLpNorm_restrict hU.measurableSet.nullMeasurableSet
+  rw [← hext, hmoll, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hmoll_meas,
+    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (extZ_aestronglyMeasurable hU.measurableSet f)]
   refine ENNReal.rpow_le_rpow ?_ (by positivity)
   calc (∫⁻ x, ‖(∫ t, f₀ t • φ.normed volume (x - t))‖ₑ ^ p.toReal)
       ≤ ∫⁻ x, (∫⁻ t, ‖f₀ t‖ₑ * ‖φ.normed volume (x - t)‖ₑ) ^ p.toReal := by
@@ -902,8 +906,7 @@ theorem eLpNorm_fderiv_le_sum {φ : (Fin d → ℝ) → ℝ} (hφ : ContDiff ℝ
         funext x
         rw [Finset.sum_apply]
     _ ≤ ∑ i, eLpNorm (fun x ↦ |fderiv ℝ φ x (Pi.single i 1)|) 2 volume := by
-        refine eLpNorm_sum_le (by norm_num)
-        exact ((hicont i).abs).aestronglyMeasurable
+        exact eLpNorm_sum_le (by norm_num)
     _ = ∑ i, eLpNorm (fun x ↦ fderiv ℝ φ x (Pi.single i 1)) 2 volume := by
         refine Finset.sum_congr rfl fun i _ ↦ ?_
         have h1 : eLpNorm (fun x ↦ |fderiv ℝ φ x (Pi.single i 1)|) 2 volume

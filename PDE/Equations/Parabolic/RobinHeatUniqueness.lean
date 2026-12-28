@@ -80,8 +80,8 @@ theorem heat_energy_dissipation_robin (hm : 0 < m) (hΩ : IsOpen Ω) (hb : IsBou
   have hd := hasDerivAt_setIntegral_of_continuousOn (μ := volume) (K := Ω) (K' := closure Ω)
     hK' subset_closure hΩ.measurableSet hb.measure_lt_top
     (f := fun x τ ↦ w x τ ^ 2) (f' := fun x τ ↦ 2 * w x τ * laplacian (fun y ↦ w y τ) x)
-    hδpos ((hw_cont.mono (prod_mono_right hwin)).pow 2)
-    ((continuousOn_const.mul (hw_cont.mono (prod_mono_right hwin))).mul
+    hδpos ((hw_cont.mono (prod_mono_right hwin)).fun_pow 2)
+    ((continuousOn_const.fun_mul (hw_cont.mono (prod_mono_right hwin))).fun_mul
       (hlap_cont.mono (prod_mono_right hwin)))
     (fun x hx τ hτ ↦ by
       have h := (hheat x hx τ (hwin (Ioo_subset_Icc_self hτ))).fun_pow 2
@@ -252,13 +252,13 @@ theorem heat_energy_dissipation_robin_potential (hm : 0 < m) (hΩ : IsOpen Ω) (
   -- The integrand is w(x,τ)² with derivative 2 w(x,τ) (Δw(τ)(x) - q(x) w(x,τ))
   have hqcont : ContinuousOn (fun p : EN m × ℝ ↦ q p.1 * w p.1 p.2)
       (closure Ω ×ˢ Ioo 0 T) :=
-    (hq.comp continuousOn_fst fun p hp ↦ hp.1).mul hw_cont
+    (hq.comp continuousOn_fst fun p hp ↦ (mem_prod.1 hp).1).fun_mul hw_cont
   have hd := hasDerivAt_setIntegral_of_continuousOn (μ := volume) (K := Ω) (K' := closure Ω)
     hK' subset_closure hΩ.measurableSet hb.measure_lt_top
     (f := fun x τ ↦ w x τ ^ 2)
     (f' := fun x τ ↦ 2 * w x τ * (laplacian (fun y ↦ w y τ) x - q x * w x τ))
-    hδpos ((hw_cont.mono (prod_mono_right hwin)).pow 2)
-    ((continuousOn_const.mul (hw_cont.mono (prod_mono_right hwin))).mul
+    hδpos ((hw_cont.mono (prod_mono_right hwin)).fun_pow 2)
+    ((continuousOn_const.fun_mul (hw_cont.mono (prod_mono_right hwin))).fun_mul
       ((hlap_cont.mono (prod_mono_right hwin)).sub (hqcont.mono (prod_mono_right hwin))))
     (fun x hx τ hτ ↦ by
       have h := (hheat x hx τ (hwin (Ioo_subset_Icc_self hτ))).fun_pow 2
@@ -338,8 +338,8 @@ theorem heat_energy_dissipation_robin_potential_t (hm : 0 < m) (hΩ : IsOpen Ω)
     hK' subset_closure hΩ.measurableSet hb.measure_lt_top
     (f := fun x τ ↦ w x τ ^ 2)
     (f' := fun x τ ↦ 2 * w x τ * (laplacian (fun y ↦ w y τ) x - q x τ * w x τ))
-    hδpos ((hw_cont.mono (prod_mono_right hwin)).pow 2)
-    ((continuousOn_const.mul (hw_cont.mono (prod_mono_right hwin))).mul
+    hδpos ((hw_cont.mono (prod_mono_right hwin)).fun_pow 2)
+    ((continuousOn_const.fun_mul (hw_cont.mono (prod_mono_right hwin))).fun_mul
       ((hlap_cont.mono (prod_mono_right hwin)).sub (hqcont.mono (prod_mono_right hwin))))
     (fun x hx τ hτ ↦ by
       have h := (hheat x hx τ (hwin (Ioo_subset_Icc_self hτ))).fun_pow 2

@@ -566,10 +566,10 @@ theorem wave_potential_dirichlet_unique (hm : 0 < m) (hΩ : IsOpen Ω) (hb : IsB
       show 0 ≤ τ by linarith [hτ.1]
     have hwc : ContinuousOn (fun p : EN m × ℝ ↦ w p.1 p.2 ^ 2)
         (closure Ω ×ˢ Icc (t - t / 2) (t + t / 2)) :=
-      (hw.cont.mono (Set.prod_mono_right hI0)).pow 2
+      (hw.cont.mono (Set.prod_mono_right hI0)).fun_pow 2
     have hwtc : ContinuousOn (fun p : EN m × ℝ ↦ 2 * w p.1 p.2 * deriv (w p.1) p.2)
         (closure Ω ×ˢ Icc (t - t / 2) (t + t / 2)) :=
-      (continuousOn_const.mul (hw.cont.mono (Set.prod_mono_right hI0))).mul
+      (continuousOn_const.fun_mul (hw.cont.mono (Set.prod_mono_right hI0))).fun_mul
         (hw.ut_cont.mono (Set.prod_mono_right hI0))
     exact Parabolic.hasDerivAt_setIntegral_of_continuousOn (f := fun x τ ↦ w x τ ^ 2)
       (f' := fun x τ ↦ 2 * w x τ * deriv (w x) τ) hcl subset_closure hΩ.measurableSet
@@ -609,7 +609,7 @@ theorem wave_potential_dirichlet_unique (hm : 0 < m) (hΩ : IsOpen Ω) (hb : IsB
           (continuous_id.prodMk continuous_const).continuousOn
         have φ : MapsTo (fun x : EN m ↦ (x, t)) (closure Ω) (closure Ω ×ˢ Ici (0 : ℝ)) :=
           fun _ hx ↦ mk_mem_prod hx ht.le
-        exact hw.cont.comp ψ φ
+        exact hw.cont.comp (f := fun x : EN m ↦ (x, t)) ψ φ
       have cVcl : ContinuousOn V (closure Ω) := hV
       -- |∫ V w w_t| ≤ K · ∫ (w² + w_t²)/2 ≤ K · (M + E) / 2 ... but we need to be careful
       -- We bound E' + M' ≤ C · G

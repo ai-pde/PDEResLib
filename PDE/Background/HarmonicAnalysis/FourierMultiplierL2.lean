@@ -85,11 +85,11 @@ theorem BoundedSymbol.memLp_top (s : BoundedSymbol V) : MemLp s.m ∞ (volume : 
 
 /-- Multiplication by a bounded symbol, as a map `L² → L²`. -/
 def mulL2 (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) : Lp ℂ 2 (volume : Measure V) :=
-  ((Lp.memLp g).mul s.memLp_top).toLp
+  (s.memLp_top.mul (Lp.memLp g)).toLp
 
 theorem coeFn_mulL2 (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :
     (mulL2 s g : V → ℂ) =ᵐ[volume] fun x ↦ s.m x * g x :=
-  MemLp.coeFn_toLp _
+  MemLp.coeFn_toLp (s.memLp_top.mul (Lp.memLp g))
 
 theorem mulL2_one (g : Lp ℂ 2 (volume : Measure V)) : mulL2 BoundedSymbol.one g = g := by
   refine Lp.ext ((coeFn_mulL2 _ g).trans (Filter.Eventually.of_forall fun x ↦ ?_))

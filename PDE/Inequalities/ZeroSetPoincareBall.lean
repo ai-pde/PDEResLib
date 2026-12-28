@@ -165,7 +165,7 @@ theorem poincare_zero_set_ball_sq {α : ℝ} (hα : 0 < α) :
   -- the zero set has measure `≥ α`
   have hEα : α ≤ (volume E).toReal := by
     have hfin : volume E ≠ ⊤ :=
-      (lt_of_le_of_lt (measure_mono fun x hx ↦ hx.1) measure_ball_lt_top).ne
+      (lt_of_le_of_lt (measure_mono inter_subset_left) measure_ball_lt_top).ne
     exact (ENNReal.ofReal_le_iff_le_toReal hfin).mp hu
   have hEc : (volume E).toReal * c ^ 2 ≤ ∫ x, g x ^ 2 ∂μ := measure_zeroSet_mul_sq_average_le u
   have hc2 : α * c ^ 2 ≤ ∫ x, g x ^ 2 ∂μ :=

@@ -156,7 +156,7 @@ noncomputable def constClass (hU : IsOpen U) (hb : Bornology.IsBounded U) (c : �
 noncomputable def affineClass (hU : IsOpen U) (hb : Bornology.IsBounded U) (a : ℝ) (b : Fin d → ℝ) :
     WkpU d 1 2 U hU :=
   smoothClass hU hb (φ := fun x ↦ a + ∑ i, b i * x i)
-    (contDiff_const.add (ContDiff.sum fun i _ ↦ contDiff_const.mul (contDiff_apply ℝ ℝ i)))
+    (contDiff_const.add (ContDiff.sum fun i _ ↦ contDiff_const.mul (contDiff_apply ℝ (fun _ ↦ ℝ) i)))
 
 theorem constClass_coe (hU : IsOpen U) (hb : Bornology.IsBounded U) (c : ℝ) :
     ⇑(constClass hU hb c) =ᵐ[μU d U] fun _ ↦ c :=
@@ -164,7 +164,7 @@ theorem constClass_coe (hU : IsOpen U) (hb : Bornology.IsBounded U) (c : ℝ) :
 
 theorem affineClass_coe (hU : IsOpen U) (hb : Bornology.IsBounded U) (a : ℝ) (b : Fin d → ℝ) :
     ⇑(affineClass hU hb a b) =ᵐ[μU d U] fun x ↦ a + ∑ i, b i * x i :=
-  smoothClass_coe hU hb _
+  smoothClass_coe hU hb (φ := fun x ↦ a + ∑ i, b i * x i) _
 
 theorem partialDeriv_const (c : ℝ) (i : Fin d) (x : Fin d → ℝ) :
     partialDeriv i (fun _ : Fin d → ℝ ↦ c) x = 0 := by
@@ -194,7 +194,7 @@ theorem affineClass_weakDeriv (hU : IsOpen U) (hb : Bornology.IsBounded U) (a : 
       =ᵐ[μU d U] fun _ ↦ b i := by
   have h := smoothClass_weakDeriv hU hb
     (φ := fun x ↦ a + ∑ i, b i * x i)
-    (contDiff_const.add (ContDiff.sum fun i _ ↦ contDiff_const.mul (contDiff_apply ℝ ℝ i))) i
+    (contDiff_const.add (ContDiff.sum fun i _ ↦ contDiff_const.mul (contDiff_apply ℝ (fun _ ↦ ℝ) i))) i
   filter_upwards [h] with x hx
   exact hx.trans (partialDeriv_affine a b i x)
 

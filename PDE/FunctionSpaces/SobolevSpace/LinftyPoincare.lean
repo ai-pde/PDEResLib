@@ -209,7 +209,7 @@ theorem norm_toLp_le_of_baseSet {R : ℝ} (hR : 0 ≤ R) (hUR : U ⊆ {x | |x 0|
   simp only [WkpU.toLp]
   rw [eLpNorm_congr_ae (WkpU.memLp f).coeFn_toLp]
   -- eLpNorm f ⊤ = eLpNorm φ ⊤ (they agree a.e.)
-  rw [eLpNorm_congr_ae hrepr, eLpNorm_exponent_top (by fun_prop)]
+  rw [eLpNorm_congr_ae hrepr, eLpNorm_exponent_top hφ.2.2.continuous.aestronglyMeasurable]
   -- eLpNormEssSup φ ≤ 2RM
   have hbound : eLpNormEssSup φ (μU d U) ≤ ENNReal.ofReal (2 * R * M) :=
     eLpNormEssSup_le_of_ae_bound (ae_of_all _ (fun y ↦ hφ_bound y))

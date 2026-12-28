@@ -43,7 +43,7 @@ theorem anisoLaplacian_one (f : E → ℝ) (x : E) : anisoLaplacian 1 f x = Δ f
   rw [laplacian_eq_iteratedFDeriv_orthonormalBasis f (EuclideanSpace.basisFun (Fin n) ℝ)]
   simp_rw [EuclideanSpace.basisFun_apply]
   congr 1; ext i
-  simp [one_apply, ite_mul, one_mul, zero_mul, mem_univ]
+  simp [Matrix.one_apply, ite_mul, one_mul, zero_mul, mem_univ]
 
 /-- The continuous linear map `x ↦ M x` on `ℝⁿ`. -/
 noncomputable def matCLM (M : Matrix (Fin n) (Fin n) ℝ) : E →L[ℝ] E :=
@@ -58,7 +58,7 @@ theorem matCLM_stdVec (M : Matrix (Fin n) (Fin n) ℝ) (i : Fin n) :
     rw [show (toEuclideanCLM (𝕜 := ℝ) M (EuclideanSpace.single i 1) : E) =
       (toEuclideanLin M) (EuclideanSpace.single i 1) from by
         rw [← coe_toEuclideanCLM_eq_toEuclideanLin]; rfl]
-    rw [toEuclideanLin_apply, WithLp.ofLp_toLp]
+    rw [Matrix.toLpLin_apply, WithLp.ofLp_toLp]
   rw [WithLp.ofLp_sum]; simp_rw [WithLp.ofLp_smul]
   funext j
   simp [mulVec, dotProduct, Pi.single_apply, smul_eq_mul, sum_ite_eq', mem_univ]
@@ -126,7 +126,7 @@ private lemma sum_rearrange (A M : Matrix (Fin n) (Fin n) ℝ) (T : Fin n → Fi
     ∑ i, ∑ j, A i j * (∑ k, ∑ l, M k i * M l j * T k l) =
     ∑ k, ∑ l, (M * A * Mᵀ) k l * T k l := by
   have hcoeff : ∀ k l, (M * A * Mᵀ) k l = ∑ i, ∑ j, M k i * A i j * M l j := by
-    intro k l; simp only [mul_apply, transpose_apply, Finset.sum_mul]; rw [Finset.sum_comm]
+    intro k l; simp only [Matrix.mul_apply, transpose_apply, Finset.sum_mul]; rw [Finset.sum_comm]
   simp_rw [hcoeff, Finset.sum_mul, Finset.mul_sum]
   rw [sum_comm_four]
   congr 1; funext k; congr 1; funext l; congr 1; funext i; congr 1; funext j; ring

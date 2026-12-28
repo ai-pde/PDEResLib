@@ -241,10 +241,12 @@ theorem eLpNorm_convolution_le_top {k f : G → ℝ} (hk : AEStronglyMeasurable 
   exact lintegral_sub_left_eq_self (fun t ↦ ‖f t‖ₑ ^ p) x
 
 /-- **Young's inequality, `r = ∞`, `p = 1`**: `‖k ⋆ f‖_{L^∞} ≤ ‖k‖_{L^∞} ‖f‖_{L^1}`. -/
-theorem eLpNorm_convolution_le_top_left {k f : G → ℝ} (hf : AEStronglyMeasurable f μ) :
+theorem eLpNorm_convolution_le_top_left {k f : G → ℝ} (hk : AEStronglyMeasurable k μ)
+    (hf : AEStronglyMeasurable f μ) :
     eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) ∞ μ ≤ eLpNorm k ∞ μ * eLpNorm f 1 μ := by
   have hF : AEMeasurable (fun t ↦ ‖f t‖ₑ) μ := hf.enorm
-  rw [eLpNorm_exponent_top (by fun_prop), eLpNorm_exponent_top (by fun_prop), eLpNorm_one_eq_lintegral_enorm (by fun_prop)]
+  rw [eLpNorm_exponent_top (hk.convolution _ hf), eLpNorm_exponent_top (by fun_prop),
+    eLpNorm_one_eq_lintegral_enorm (by fun_prop)]
   refine eLpNormEssSup_le_of_ae_enorm_bound (Filter.Eventually.of_forall fun x ↦ ?_)
   refine (enorm_convolution_le μ k f x).trans ?_
   have hFx : AEMeasurable (fun t ↦ ‖f (x - t)‖ₑ) μ :=
@@ -257,10 +259,12 @@ theorem eLpNorm_convolution_le_top_left {k f : G → ℝ} (hf : AEStronglyMeasur
         rw [lintegral_const_mul'' _ hFx, lintegral_sub_left_eq_self (fun t ↦ ‖f t‖ₑ) x]
 
 /-- **Young's inequality, `p = ∞`, `r = 1`**: `‖k ⋆ f‖_{L^∞} ≤ ‖k‖_{L^1} ‖f‖_{L^∞}`. -/
-theorem eLpNorm_convolution_le_top_right {k f : G → ℝ} (hk : AEStronglyMeasurable k μ) :
+theorem eLpNorm_convolution_le_top_right {k f : G → ℝ} (hk : AEStronglyMeasurable k μ)
+    (hf : AEStronglyMeasurable f μ) :
     eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) ∞ μ ≤ eLpNorm k 1 μ * eLpNorm f ∞ μ := by
   have hK : AEMeasurable (fun t ↦ ‖k t‖ₑ) μ := hk.enorm
-  rw [eLpNorm_exponent_top (by fun_prop), eLpNorm_exponent_top (by fun_prop), eLpNorm_one_eq_lintegral_enorm (by fun_prop)]
+  rw [eLpNorm_exponent_top (hk.convolution _ hf), eLpNorm_exponent_top (by fun_prop),
+    eLpNorm_one_eq_lintegral_enorm (by fun_prop)]
   refine eLpNormEssSup_le_of_ae_enorm_bound (Filter.Eventually.of_forall fun x ↦ ?_)
   refine (enorm_convolution_le μ k f x).trans ?_
   have hae : ∀ᵐ t ∂μ, ‖f (x - t)‖ₑ ≤ eLpNormEssSup f μ :=
@@ -304,7 +308,7 @@ theorem eLpNorm_convolution_le_of_inv_add_inv {k f : G → ℝ} (hk : AEStrongly
       rw [hq, ENNReal.inv_top, add_zero] at hpqr
       exact ENNReal.inv_eq_one.mp hpqr
     subst hq; subst hr1
-    exact eLpNorm_convolution_le_top_right μ hk
+    exact eLpNorm_convolution_le_top_right μ hk hf
   by_cases hrt : r = ∞
   · -- `r = ∞` forces `p = 1`, `q = ∞`
     subst hrt
@@ -314,7 +318,7 @@ theorem eLpNorm_convolution_le_of_inv_add_inv {k f : G → ℝ} (hk : AEStrongly
       rw [hq, ENNReal.inv_top, add_zero] at hpqr
       exact ENNReal.inv_eq_one.mp hpqr
     subst hq; subst hp1
-    exact eLpNorm_convolution_le_top_left μ hf
+    exact eLpNorm_convolution_le_top_left μ hk hf
   -- both `p`, `r` finite
   have hpR : 1 ≤ p.toReal := by
     rw [← ENNReal.toReal_one]; exact ENNReal.toReal_mono hpt hp

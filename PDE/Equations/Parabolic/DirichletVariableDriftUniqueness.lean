@@ -103,8 +103,8 @@ theorem hasDerivAt_energy_drift (hm : 0 < m) (hΩ : IsOpen Ω) (hb : IsBounded �
     (f := fun x τ ↦ w x τ ^ 2)
     (f' := fun x τ ↦ 2 * w x τ *
       (laplacian (fun y ↦ w y τ) x + ⟪b x τ, gradient (fun y ↦ w y τ) x⟫))
-    hδ ((hw_cont.mono (prod_mono_right hwin)).pow 2)
-    ((continuousOn_const.mul (hw_cont.mono (prod_mono_right hwin))).mul
+    hδ ((hw_cont.mono (prod_mono_right hwin)).fun_pow 2)
+    ((continuousOn_const.fun_mul (hw_cont.mono (prod_mono_right hwin))).fun_mul
       ((hlap_cont.mono (prod_mono_right hwin)).add
         ((hb_cont.mono (prod_mono_right hwin)).inner (hgrad_cont.mono (prod_mono_right hwin)))))
     (fun x hx τ hτ ↦ by

@@ -126,7 +126,7 @@ theorem eLpNorm_sub_mollify_of_rep {U : Set (Fin d → ℝ)} {hU : IsOpen U}
         = eLpNorm (fun x ↦ (iteratedFDeriv ℝ 1 φ x) (unitSeq (fun _ : Fin 1 ↦ i)))
         2 (μU d U) := by
       conv_lhs => rw [hind]
-      exact eLpNorm_indicator_eq_eLpNorm_restrict hU.measurableSet
+      exact eLpNorm_indicator_eq_eLpNorm_restrict hU.measurableSet.nullMeasurableSet
     rw [hDe, hstep]
     have hid := weakDeriv_eq_classical_of_rep hφ hrep (fun _ : Fin 1 ↦ i) hn
     rw [eLpNorm_congr_ae hid.symm, WkpU.eLpNorm_weakDeriv_eq u 1 hn (fun _ : Fin 1 ↦ i)]
@@ -375,8 +375,11 @@ lemma tendsto_eLpNorm_mollify_sub_of_weak {U : Set (Fin d → ℝ)} (hU : IsOpen
       eLpNorm_mono_measure _ Measure.restrict_le_self
     have h3 : eLpNorm (fun t ↦ φb.normed volume (x - t)) 2 volume
         = eLpNorm (φb.normed volume) 2 volume := by
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) (by fun_prop),
-        eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) (by fun_prop)]
+      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)
+          (φb.continuous_normed.comp (f := fun t ↦ x - t)
+            (continuous_const.sub continuous_id)).aestronglyMeasurable,
+        eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)
+          φb.continuous_normed.aestronglyMeasurable]
       congr 1
       have hm : Measurable fun t : Fin d → ℝ ↦
           ‖φb.normed volume t‖ₑ ^ ((2:ℝ≥0∞)).toReal :=
@@ -452,7 +455,9 @@ lemma tendsto_eLpNorm_mollify_sub_of_weak {U : Set (Fin d → ℝ)} (hU : IsOpen
   rw [show ((0:ℝ≥0∞) ^ (1/(2:ℝ))) = 0 from ENNReal.zero_rpow_of_pos (by norm_num)] at h4
   refine h4.congr fun j ↦ ?_
   dsimp only [Function.comp]
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) (by fun_prop)]
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)
+    (((mollify_contDiff φb hU (Lp.memLp (y j)) (n := 1)).continuous).sub
+      ((mollify_contDiff φb hU (Lp.memLp a) (n := 1)).continuous)).aestronglyMeasurable]
   have htwo : ((2:ℝ≥0∞).toReal) = (2:ℝ) := by norm_num
   rw [htwo]
 

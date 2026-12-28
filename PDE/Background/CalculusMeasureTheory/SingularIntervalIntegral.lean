@@ -137,7 +137,7 @@ theorem continuousAt_intervalIntegral_singular {X : Type*} [TopologicalSpace X]
     refine (hslice p).mono fun τ hτ ↦ ?_
     rcases mem_uIcc.mp hτ with ⟨h1, _⟩ | ⟨h1, _⟩
     · exact lt_of_lt_of_le hp₀ h1
-    · exact lt_of_lt_of_le (by linarith [hp.1]) h1
+    · exact lt_of_lt_of_le ((half_pos hp₀).trans hp.1) h1
   -- the frozen part is continuous by dominated convergence
   have hA : ContinuousAt (fun p ↦ ∫ τ in (0:ℝ)..T, H p τ) p₀ := by
     refine continuousAt_of_dominated_interval (bound := bnd) ?_ ?_ (hbnd_int T hp₀) ?_

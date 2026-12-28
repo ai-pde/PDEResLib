@@ -122,12 +122,12 @@ theorem contDiff_flatten {k : WithTop ℕ∞} (x0 : E n) {γ : (Fin n → ℝ) �
       funext x
       simp [flatten, hi, initCLM_apply]
     rw [this]
-    exact (contDiff_apply ℝ ℝ (Fin.last n)).sub (hγ.comp (initCLM n).contDiff)
+    exact (contDiff_apply ℝ (fun _ ↦ ℝ) (Fin.last n)).sub (hγ.comp (initCLM n).contDiff)
   · have : (fun x : E n ↦ flatten x0 γ x i) = fun x ↦ x i - x0 i := by
       funext x
       simp [flatten, hi]
     rw [this]
-    exact (contDiff_apply ℝ ℝ i).sub contDiff_const
+    exact (contDiff_apply ℝ (fun _ ↦ ℝ) i).sub contDiff_const
 
 theorem contDiff_flattenInv {k : WithTop ℕ∞} (x0 : E n) {γ : (Fin n → ℝ) → ℝ}
     (hγ : ContDiff ℝ k γ) : ContDiff ℝ k (flattenInv x0 γ) := by
@@ -140,12 +140,12 @@ theorem contDiff_flattenInv {k : WithTop ℕ∞} (x0 : E n) {γ : (Fin n → ℝ
       simp only [flattenInv, hi, if_true]
       congr 2
     rw [this]
-    exact (contDiff_apply ℝ ℝ (Fin.last n)).add (hγ.comp ((initCLM n).contDiff.add contDiff_const))
+    exact (contDiff_apply ℝ (fun _ ↦ ℝ) (Fin.last n)).add (hγ.comp ((initCLM n).contDiff.add contDiff_const))
   · have : (fun y : E n ↦ flattenInv x0 γ y i) = fun y ↦ y i + x0 i := by
       funext y
       simp [flattenInv, hi]
     rw [this]
-    exact (contDiff_apply ℝ ℝ i).add contDiff_const
+    exact (contDiff_apply ℝ (fun _ ↦ ℝ) i).add contDiff_const
 
 theorem continuous_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Continuous γ) :
     Continuous (flatten x0 γ) := by

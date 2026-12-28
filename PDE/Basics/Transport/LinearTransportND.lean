@@ -131,11 +131,12 @@ private lemma hasFDerivAt_charPrimND_param
   obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn
     (continuous_shiftedPartialND hf).continuousOn
   have hcont_slice : ∀ ξ, Continuous fun s ↦ f (ξ + s • b) s :=
-    fun ξ ↦ (continuous_shiftedND hf).comp (continuous_const.prodMk continuous_id)
+    fun ξ ↦ (continuous_shiftedND hf).comp (f := fun s : ℝ ↦ (ξ, s))
+      (continuous_const.prodMk continuous_id)
   have hcont_deriv_slice : ∀ ξ, Continuous fun s ↦
       fderiv ℝ (Function.uncurry f) (ξ + s • b, s) ∘L
         ContinuousLinearMap.inl ℝ E ℝ :=
-    fun ξ ↦ (continuous_shiftedPartialND hf).comp
+    fun ξ ↦ (continuous_shiftedPartialND hf).comp (f := fun s : ℝ ↦ (ξ, s))
       (continuous_const.prodMk continuous_id)
   exact intervalIntegral.hasFDerivAt_integral_of_dominated_of_fderiv_le
     (F := fun ξ s ↦ f (ξ + s • b) s)

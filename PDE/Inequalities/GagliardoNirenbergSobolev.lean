@@ -112,8 +112,9 @@ omit [FiniteDimensional ℝ E] in
 theorem eLpNorm_fderiv_one_eq_ofReal_of_contDiff {u : E → ℝ} (hu : ContDiff ℝ 1 u)
     (h2u : HasCompactSupport u) :
     eLpNorm (fderiv ℝ u) 1 μ = ENNReal.ofReal (∫ x, ‖fderiv ℝ u x‖ ∂μ) := by
-  rw [eLpNorm_one_eq_lintegral_enorm (by fun_prop), ofReal_integral_norm_eq_lintegral_enorm]
-  exact memLp_one_iff_integrable.mp (memLp_fderiv_of_contDiff_hasCompactSupport μ hu h2u 1)
+  have h := memLp_fderiv_of_contDiff_hasCompactSupport μ hu h2u 1
+  rw [eLpNorm_one_eq_lintegral_enorm h.aestronglyMeasurable, ofReal_integral_norm_eq_lintegral_enorm]
+  exact memLp_one_iff_integrable.mp h
 
 /-- **Gagliardo–Nirenberg–Sobolev, endpoint `p = 1`** (`eLpNorm` form): if `n = dim E ≥ 2`,
 there is `C > 0` with `‖u‖_{L^{n/(n−1)}} ≤ C ‖Du‖_{L¹}` for all `u ∈ C¹_c(E)`. -/

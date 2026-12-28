@@ -251,19 +251,18 @@ lemma energy_continuousOn (hm : 0 < m) (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     Metric.isCompact_of_isClosed_isBounded isClosed_closure hb.closure
   intro t ht
   have hsub : Icc 0 (t + 1) ∈ 𝓝[Ici 0] t := by
-    apply inter_mem_nhdsWithin
-    exact Iic_mem_nhds (by linarith [mem_Ici.mp ht])
+    exact inter_mem_nhdsWithin (Ici 0) (Iic_mem_nhds (by linarith [mem_Ici.mp ht]))
   refine ContinuousWithinAt.mono_of_mem_nhdsWithin ?_ hsub
   have hIcc : Icc (0:ℝ) (t + 1) ⊆ Ici 0 := fun τ hτ ↦ hτ.1
   have h1 : ContinuousOn (fun τ ↦ ∫ x in Ω, w x τ ^ 2) (Icc 0 (t + 1)) :=
     continuousOn_setIntegral_of_continuousOn hcl subset_closure hΩ.measurableSet
       hb.measure_lt_top isCompact_Icc
-      ((hw.cont.mono (prod_mono_right hIcc)).pow 2)
+      ((hw.cont.mono (prod_mono_right hIcc)).fun_pow 2)
   have h2 : ContinuousOn (fun τ ↦ ∫ x in frontier Ω, a x * w x τ ^ 2 ∂μHE[m]) (Icc 0 (t + 1)) :=
     continuousOn_setIntegral_of_continuousOn hcl frontier_subset_closure
       isClosed_frontier.measurableSet (measure_frontier_lt_top hm hΩ hb hC1) isCompact_Icc
-      ((ha.comp continuousOn_fst fun p hp ↦ hp.1).mul
-        ((hw.cont.mono (prod_mono_right hIcc)).pow 2))
+      ((ha.comp continuousOn_fst fun p hp ↦ (mem_prod.1 hp).1).fun_mul
+        ((hw.cont.mono (prod_mono_right hIcc)).fun_pow 2))
   exact (h1.add h2) t ⟨mem_Ici.mp ht, by linarith⟩
 
 /-- **Energy identity.** For `t > 0`,

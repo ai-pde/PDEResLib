@@ -22,7 +22,7 @@ namespace Sobolev
 variable {d : ℕ+} {U : Set (Fin d → ℝ)}
 
 /-- The compact exhaustion `Kₘ = closedBall 0 m ∖ thickening (1/(m+1)) Uᶜ` of an open set `U`. -/
-def exhaustK (U : Set (Fin d → ℝ)) (m : ℕ) : Set (Fin d → ℝ) :=
+noncomputable def exhaustK (U : Set (Fin d → ℝ)) (m : ℕ) : Set (Fin d → ℝ) :=
   closedBall (0 : Fin d → ℝ) m ∩ (thickening (1 / ((m : ℝ) + 1)) Uᶜ)ᶜ
 
 theorem isCompact_exhaustK (m : ℕ) : IsCompact (exhaustK U m) :=
@@ -83,7 +83,7 @@ theorem tendsto_eLpNorm_indicator_exhaustK_sub (hU : IsOpen U) {p : ℝ≥0∞} 
       · simp [Set.indicator_of_mem hx]
       · simp [Set.indicator_of_notMem hx]
     · have := hg.eLpNorm_lt_top
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop)] at this
+      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hg.aestronglyMeasurable] at this
       exact (ENNReal.rpow_lt_top_iff_of_pos (by positivity)).mp this |>.ne
     · have hmem : ∀ᵐ x ∂(μU d U), x ∈ U := by unfold μU; exact ae_restrict_mem hU.measurableSet
       filter_upwards [hmem] with x hx
@@ -92,7 +92,8 @@ theorem tendsto_eLpNorm_indicator_exhaustK_sub (hU : IsOpen U) {p : ℝ≥0∞} 
       simp [Set.indicator_of_mem hm, ENNReal.zero_rpow_of_pos hpR]
   have heq : ∀ m, eLpNorm (fun x ↦ g x - (exhaustK U m).indicator g x) p (μU d U)
       = (∫⁻ x, ‖g x - (exhaustK U m).indicator g x‖ₑ ^ p.toReal ∂(μU d U)) ^ (1 / p.toReal) :=
-    fun m ↦ eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop)
+    fun m ↦ eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (hg.aestronglyMeasurable.sub
+      (hg.aestronglyMeasurable.indicator (isCompact_exhaustK (U := U) m).measurableSet))
   simp_rw [heq]
   have h0 : (0 : ℝ≥0∞) = 0 ^ (1 / p.toReal) := by
     rw [ENNReal.zero_rpow_of_pos (by positivity)]
@@ -129,7 +130,7 @@ theorem exists_test_eLpNorm_sub_le (hU : IsOpen U) {p : ℝ≥0∞} (hp1 : 1 ≤
   have hKU : K ⊆ U := exhaustK_subset m
   set h : (Fin d → ℝ) → ℝ := K.indicator g with hhdef
   have hh : MemLp h p volume := by
-    rw [hhdef, memLp_indicator_iff_restrict hK.measurableSet]
+    rw [hhdef, memLp_indicator_iff_restrict hK.measurableSet.nullMeasurableSet]
     exact hg.mono_measure (Measure.restrict_mono hKU le_rfl)
   have hh_loc : LocallyIntegrable h volume := hh.locallyIntegrable hp1
   have hh_supp : Function.support h ⊆ K := Set.support_indicator_subset

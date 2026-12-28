@@ -531,7 +531,8 @@ theorem tendsto_dx_sol_stationary {g : ℝ → ℝ} {M B : ℝ} (h : BreakingDat
     exact hcont.mono_left nhdsWithin_le_nhds
   · filter_upwards [self_mem_nhdsWithin] with t (ht : t < 1 / M)
     rw [Set.mem_Ioi]
-    linarith [show t * M < 1 from by rwa [lt_div_iff₀ hM_pos] at ht]
+    have ht' : t * M < 1 := (lt_div_iff₀ hM_pos).1 ht
+    linarith
 
 /-- **Labels converge at the breaking time** when `F_{1/M}` is injective: if
 `F_{1/M}(ζ*) = x` then `ζ(x,t) → ζ*` as `t ↑ 1/M` (labels are bounded, `|ζ − x| ≤ tB`, and every

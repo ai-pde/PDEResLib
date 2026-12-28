@@ -120,7 +120,7 @@ private theorem abs_weightForm_le {c : (Fin d → ℝ) → ℝ} (hcm : Measurabl
     memLp_top_of_bound hcm.aestronglyMeasurable C₁
       (ae_of_all _ fun x ↦ by rw [Real.norm_eq_abs]; exact hc x)
   have hcφ : MemLp (fun x ↦ c x * (φ : _) x) 2 (μU d U) :=
-    MemLp.mul' (Lp.memLp φ) hc_top
+    MemLp.fun_mul hc_top (Lp.memLp φ)
   set cφ := hcφ.toLp _ with hcφ_def
   -- Express weightForm as L² inner product ⟪cφ, ψ⟫
   have h_eq : weightForm c u v = ⟪cφ, ψ⟫_ℝ := by

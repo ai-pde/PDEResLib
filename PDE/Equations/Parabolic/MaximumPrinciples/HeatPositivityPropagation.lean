@@ -249,7 +249,8 @@ theorem positivity_propagation (hn : 0 < n) {x₁ : E n} {r R : ℝ} (hr : 0 < r
   have hfr : frontier (ball x₁ R) = sphere x₁ R := frontier_ball x₁ hR.ne'
   have h₁_cont : ContinuousOn (fun p : E n × ℝ ↦ u₁ p.1 p.2) (closure (ball x₁ R) ×ˢ Icc 0 T) := by
     have : ContinuousOn (fun p : E n × ℝ ↦ η * (P p.1 p.2 - c)) (closure (ball x₁ R) ×ˢ Icc 0 T) :=
-      continuousOn_const.mul ((hPcont.mono fun p hp ↦ ⟨trivial, hp.2.1⟩).sub continuousOn_const)
+      continuousOn_const.fun_mul
+        ((hPcont.mono fun p hp ↦ ⟨trivial, (mem_prod.1 hp).2.1⟩).fun_sub continuousOn_const)
     exact this
   have h₂_cont : ContinuousOn (fun p : E n × ℝ ↦ u₂ p.1 p.2) (closure (ball x₁ R) ×ˢ Icc 0 T) := by
     rw [hclos]

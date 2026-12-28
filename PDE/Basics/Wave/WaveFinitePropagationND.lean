@@ -778,7 +778,7 @@ theorem continuousOn_localEnergy (hu : IsLocalWaveSolution u O) (hK : backwardCo
     {b : ℝ} (hb : b < t₀) : ContinuousOn (localEnergy u x₀ t₀) (Icc 0 b) := by
   have h : ContinuousOn (fun s ↦ (1 / 2) * ((t₀ - s) ^ (m + 1) * dilEnergy u x₀ t₀ s))
       (Icc 0 b) :=
-    continuousOn_const.fun_mul (((continuousOn_const.fun_sub continuousOn_fun_id).fun_pow _).fun_mul
+    continuousOn_const.fun_mul (((continuousOn_const.fun_sub continuousOn_id').fun_pow _).fun_mul
       ((hu.continuousOn_dilEnergy hK).mono (Icc_subset_Icc le_rfl hb.le)))
   exact h.congr fun s hs ↦ localEnergy_eq_dilEnergy u x₀ (hs.2.trans_lt hb)
 
