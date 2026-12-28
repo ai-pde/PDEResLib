@@ -346,6 +346,23 @@ private theorem integrable_localizedPairIntegrand
     simp_rw [he]
     exact (integrable_pairIntegrand ha hM f g).norm.mul_const _
 
+/-- A dominated Fourier integral depends continuously on its parameters. -/
+private theorem continuous_integral_fourierChar_smul {X V : Type*} [TopologicalSpace X]
+    [FirstCountableTopology X] [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
+    {G : X → V → ℂ} (hG : Continuous fun q : X × V => G q.1 q.2)
+    {k : X → V} (hk : Continuous k) {b : V → ℝ} (hb : Integrable b) (h : ∀ x y, ‖G x y‖ ≤ b y) :
+    Continuous fun x => ∫ y, 𝐞 (-⟪y, k x⟫) • G x y := by
+  have hF : Continuous (fun q : X × V => 𝐞 (-⟪q.2, k q.1⟫) • G q.1 q.2) :=
+    (Real.continuous_fourierChar.comp
+      (continuous_snd.inner (hk.comp continuous_fst)).neg).smul hG
+  refine continuous_of_dominated (bound := b)
+    (fun x => (hF.comp (Continuous.prodMk_right x)).aestronglyMeasurable)
+    (fun x => Eventually.of_forall fun y => ?_) hb
+    (Eventually.of_forall fun y => hF.comp (Continuous.prodMk_left y))
+  rw [Circle.norm_smul]
+  exact h x y
+
 private theorem measurable_weightedSymbolKernel (w : 𝓢(E, ℂ)) (hw : HasCompactSupport (w : E → ℂ))
     {a : P → ℂ} (ha : ContDiff ℝ ∞ a) {M : ℝ} (hM : ∀ y, ‖a y‖ ≤ M) :
     Measurable (weightedSymbolKernel w hw a ha) := by
@@ -361,23 +378,14 @@ private theorem measurable_weightedSymbolKernel (w : 𝓢(E, ℂ)) (hw : HasComp
   have hac := ha.continuous
   have hC : Continuous (fun z => 𝓕 (A z) (k z)) := by
     simp only [SchwartzMap.fourier_coe, Real.fourier_eq, A, localizedSymbol_apply]
-    have hF : Continuous (fun q : ((E × E) × (E × E)) × P =>
-        𝐞 (-⟪q.2, k q.1⟫) • (a (WithLp.toLp 2 q.1.1 + q.2) * symbolWindow w q.2)) := by
-      have h1 : Continuous (fun q : ((E × E) × (E × E)) × P => -⟪q.2, k q.1⟫) :=
-        (continuous_snd.inner (hkc.comp continuous_fst)).neg
-      have h2 : Continuous (fun q : ((E × E) × (E × E)) × P =>
-          a (WithLp.toLp 2 q.1.1 + q.2) * symbolWindow w q.2) :=
-        (hac.comp ((hpc.comp continuous_fst).add continuous_snd)).mul
-          (hwindow.comp continuous_snd)
-      exact (Real.continuous_fourierChar.comp h1).smul h2
-    refine continuous_of_dominated (bound := fun y => M * ‖symbolWindow w y‖)
-      (fun z => (hF.comp (Continuous.prodMk_right z)).aestronglyMeasurable)
-      (fun z => Eventually.of_forall fun y => ?_)
-      (((contDiff_symbolWindow w).continuous.integrable_of_hasCompactSupport
-        (hasCompactSupport_symbolWindow w hw)).norm.const_mul _)
-      (Eventually.of_forall fun y => hF.comp (Continuous.prodMk_left y))
-    rw [Circle.norm_smul, norm_mul]
-    exact mul_le_mul_of_nonneg_right (hM _) (norm_nonneg _)
+    exact continuous_integral_fourierChar_smul
+      (G := fun z y => a (WithLp.toLp 2 z.1 + y) * symbolWindow w y)
+      ((hac.comp ((hpc.comp continuous_fst).add continuous_snd)).mul
+        (hwindow.comp continuous_snd)) hkc
+      ((hwindow.integrable_of_hasCompactSupport
+        (hasCompactSupport_symbolWindow w hw)).norm.const_mul M) fun z y => by
+          rw [norm_mul]
+          exact mul_le_mul_of_nonneg_right (hM _) (norm_nonneg _)
   change Measurable (fun z : (E × E) × (E × E) =>
     ENNReal.ofReal (helmholtzWeight (z.2.1 - z.1.2)) *
       ENNReal.ofReal (helmholtzWeight (z.2.2 - z.1.1)) * ‖𝓕 (A z) (k z)‖ₑ)

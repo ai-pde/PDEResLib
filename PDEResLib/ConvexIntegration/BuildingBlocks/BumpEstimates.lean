@@ -101,15 +101,15 @@ theorem eLpNorm_pdIter_mul_gbump_le {ψs : Fin d → ℝ → ℝ} (hψ : ∀ i, 
     iterate_pd_gbump hψ hμ _ c σ i
   rw [e]
   have hL : 0 ≤ ((lam : ℝ) * μ) ^ i := by positivity
-  have h := eLpNorm_le_of_abs_le_mul_gbump
-    (isBumpProfile_update hψ ((hψ σ).iterate_deriv i) σ) hμ hlam c
-    (abs_update_le hK (hKd i (hi.trans hk)) σ) hL (f := fun x => ((lam : ℝ) * μ) ^ i *
-      gbump (Function.update ψs σ (deriv^[i] (ψs σ))) μ lam c x)
-    (fun y => by rw [abs_mul, abs_of_nonneg hL])
   have hm : AEStronglyMeasurable (fun x => ((lam : ℝ) * μ) ^ i *
       gbump (Function.update ψs σ (deriv^[i] (ψs σ))) μ lam c x) (vol (Fin d)) :=
     (continuous_const.mul (contDiff_gbump
       (isBumpProfile_update hψ ((hψ σ).iterate_deriv i) σ) hμ _ c).continuous).aestronglyMeasurable
+  have h := eLpNorm_le_of_abs_le_mul_gbump
+    (isBumpProfile_update hψ ((hψ σ).iterate_deriv i) σ) hμ hlam c
+    (abs_update_le hK (hKd i (hi.trans hk)) σ) hm hL (f := fun x => ((lam : ℝ) * μ) ^ i *
+      gbump (Function.update ψs σ (deriv^[i] (ψs σ))) μ lam c x)
+    (fun y => by rw [abs_mul, abs_of_nonneg hL])
   refine h.trans (le_of_eq ?_)
   congr 1; ring
 

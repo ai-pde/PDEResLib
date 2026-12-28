@@ -455,7 +455,10 @@ private theorem exists_smooth_approx {T : ℝ} {F : ℝ → H}
   refine ⟨Fm, hm, ?_⟩
   convert hZF using 1
   funext j
-  exact hFm j
+  rw [← hFm j]
+  change _ = (Fm j).toLp 1 μ
+  rw [SchwartzMap.toLp_of_ne_zero _ one_ne_zero]
+  rfl
 
 private theorem tendsto_mild_of_approx (hS : S.IsBound 1 0) {T : ℝ} {F : ℝ → H}
     (hF : IntegrableOn F (Ioo 0 T) volume) {Fm : ℕ → ℝ → H}

@@ -123,10 +123,12 @@ theorem fracDiffENorm_rpow_le_of_translation_restrict {Ω : Set E} (hΩ : Measur
     fracDiffENorm μ Ω p s g ^ p.toReal ≤ ∫⁻ h, φ h ^ p.toReal / ‖h‖ₑ ^ (n + s * p.toReal) ∂μ := by
   rw [fracDiffENorm_rpow_eq_lintegral_translation_restrict hΩ hp0 hp hg]
   refine lintegral_mono fun h => ?_
-  rw [← eLpNorm_rpow_toReal_eq_lintegral hp0 hp
-    ((AEStronglyMeasurable.comp_add_right_restrict hΩ hg
+  have hm : AEStronglyMeasurable (fun x => g (x + h) - g x)
+      (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) :=
+    (AEStronglyMeasurable.comp_add_right_restrict hΩ hg
       fun x (hx : x ∈ Ω ∩ (· + h) ⁻¹' Ω) => hx.2).sub
-      (hg.mono_measure (Measure.restrict_mono inter_subset_left le_rfl)))]
+      (hg.mono_measure (Measure.restrict_mono inter_subset_left le_rfl))
+  rw [← eLpNorm_rpow_toReal_eq_lintegral hp0 hp hm]
   gcongr
   exact hφ h
 

@@ -269,8 +269,9 @@ theorem eLpNorm_cellAverage_le (hab : a < b) (hN : N ≠ 0) {p : ℝ≥0∞} (hp
       eLpNorm f p (volume.restrict (Ioo a b)) := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  rw [← ENNReal.rpow_le_rpow_iff hq, eLpNorm_rpow_eq_sum_cell hab.le hN hp0 hp,
-    eLpNorm_rpow_eq_sum_cell hab.le hN hp0 hp]
+  rw [← ENNReal.rpow_le_rpow_iff hq, eLpNorm_rpow_eq_sum_cell hab.le hN hp0 hp
+      (stronglyMeasurable_cellAverage _).aestronglyMeasurable,
+    eLpNorm_rpow_eq_sum_cell hab.le hN hp0 hp hf]
   refine Finset.sum_le_sum fun k hk => ?_
   gcongr
   rw [eLpNorm_congr_ae (cellAverage_ae_eq hab hN f)]

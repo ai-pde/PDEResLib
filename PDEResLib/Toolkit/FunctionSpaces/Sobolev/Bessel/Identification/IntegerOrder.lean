@@ -630,20 +630,20 @@ theorem memWkp_two_iff_lintegral_fourier_lt_top (hf : MemLp f 2) :
       ‖(𝓕 (hf.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 < ⊤ := by
   rw [memWkp_two_iff_memSobolev hf, memSobolev_two_iff_lintegral_lt_top]
 
-/-- **Fourier-side `H¹` gives a weak differential in `L²`**: if `f ∈ L²(E; F)` and
-`∫ (2π‖ξ‖)² ‖𝓕f(ξ)‖² dξ < ∞`, then `f` has a weak differential `Df ∈ L²` on `E`, and for every
-orthonormal basis `b` of `E`, `Σᵢ ‖Df (bᵢ)‖²_{L²} = ∫ (2π‖ξ‖)² ‖𝓕f(ξ)‖² dξ`. -/
-theorem exists_hasWeakFDeriv_of_lintegral_fourier_lt_top (hf : MemLp f 2)
-    (h : ∫⁻ ξ, ENNReal.ofReal ((2 * π * ‖ξ‖) ^ 2) *
-      ‖(𝓕 (hf.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 < ⊤)
+/-- `exists_hasWeakFDeriv_of_lintegral_fourier_lt_top` for a function `Ff` that satisfies the two
+Fourier identities of `𝓕f`. -/
+private theorem exists_hasWeakFDeriv_of_lintegral_lt_top {Ff : E → F} (hFf : MemLp Ff 2)
+    (hiff : MemWkp volume ⊤ 2 1 f ↔
+      ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ ((1 : ℕ) : ℝ)) * ‖Ff ξ‖ₑ ^ 2 < ⊤)
+    (hPl : ∀ {v : E} {g : E → F}, HasWeakLineDeriv volume ⊤ f v g → MemLp g 2 →
+      ∫⁻ x, ‖g x‖ₑ ^ 2 = ∫⁻ ξ, ENNReal.ofReal ((2 * π * ⟪ξ, v⟫) ^ 2) * ‖Ff ξ‖ₑ ^ 2)
+    (h : ∫⁻ ξ, ENNReal.ofReal ((2 * π * ‖ξ‖) ^ 2) * ‖Ff ξ‖ₑ ^ 2 < ⊤)
     {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E) :
     ∃ Df : E → E →L[ℝ] F, HasWeakFDeriv volume ⊤ f Df ∧ MemLp Df 2 ∧
-      ∑ i, ∫⁻ x, ‖Df x (b i)‖ₑ ^ 2 = ∫⁻ ξ, ENNReal.ofReal ((2 * π * ‖ξ‖) ^ 2) *
-        ‖(𝓕 (hf.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 := by
-  have hiff := memWkp_two_iff_lintegral_fourier_lt_top (k := 1) hf
-  generalize (𝓕 (hf.toLp f) : Lp F 2 (volume : Measure E)) = Ff at h hiff ⊢
+      ∑ i, ∫⁻ x, ‖Df x (b i)‖ₑ ^ 2 =
+        ∫⁻ ξ, ENNReal.ofReal ((2 * π * ‖ξ‖) ^ 2) * ‖Ff ξ‖ₑ ^ 2 := by
   have hm : AEMeasurable (fun ξ => ‖Ff ξ‖ₑ ^ 2) volume :=
-    (Lp.aestronglyMeasurable _).enorm.pow_const 2
+    hFf.aestronglyMeasurable.enorm.pow_const 2
   have h1 : MemWkp volume ⊤ 2 1 f := by
     rw [hiff]
     calc _ ≤ ∫⁻ ξ, ENNReal.ofReal 2 * (‖Ff ξ‖ₑ ^ 2 +
@@ -659,13 +659,13 @@ theorem exists_hasWeakFDeriv_of_lintegral_fourier_lt_top (hf : MemLp f 2)
       _ < ⊤ := by
           rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_add_left' hm]
           refine ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.add_lt_top.2 ⟨?_, h⟩)
-          exact lintegral_enorm_sq_lt_top_of_memLp (Lp.memLp _)
+          exact lintegral_enorm_sq_lt_top_of_memLp hFf
   obtain ⟨-, Df, hDf, hDp⟩ := memWkp_one_iff.1 h1
   rw [restrict_top_eq] at hDp
   refine ⟨Df, hDf, hDp, ?_⟩
   have key : ∀ i, ∫⁻ x, ‖Df x (b i)‖ₑ ^ 2 =
       ∫⁻ ξ, ENNReal.ofReal ((2 * π * ⟪ξ, b i⟫) ^ 2) * ‖Ff ξ‖ₑ ^ 2 := fun i =>
-    (hDf.hasWeakLineDeriv (b i)).lintegral_enorm_sq_eq hf
+    hPl (hDf.hasWeakLineDeriv (b i))
       ((ContinuousLinearMap.apply ℝ F (b i)).comp_memLp' hDp)
   have hsum : ∫⁻ ξ, ∑ i, ENNReal.ofReal ((2 * π * ⟪ξ, b i⟫) ^ 2) * ‖Ff ξ‖ₑ ^ 2 =
       ∑ i, ∫⁻ ξ, ENNReal.ofReal ((2 * π * ⟪ξ, b i⟫) ^ 2) * ‖Ff ξ‖ₑ ^ 2 :=
@@ -674,6 +674,19 @@ theorem exists_hasWeakFDeriv_of_lintegral_fourier_lt_top (hf : MemLp f 2)
   rw [← hsum]
   refine lintegral_congr fun ξ => ?_
   rw [← Finset.sum_mul, ← ENNReal.ofReal_sum_of_nonneg fun _ _ => sq_nonneg _, sum_inner_sq]
+
+/-- **Fourier-side `H¹` gives a weak differential in `L²`**: if `f ∈ L²(E; F)` and
+`∫ (2π‖ξ‖)² ‖𝓕f(ξ)‖² dξ < ∞`, then `f` has a weak differential `Df ∈ L²` on `E`, and for every
+orthonormal basis `b` of `E`, `Σᵢ ‖Df (bᵢ)‖²_{L²} = ∫ (2π‖ξ‖)² ‖𝓕f(ξ)‖² dξ`. -/
+theorem exists_hasWeakFDeriv_of_lintegral_fourier_lt_top (hf : MemLp f 2)
+    (h : ∫⁻ ξ, ENNReal.ofReal ((2 * π * ‖ξ‖) ^ 2) *
+      ‖(𝓕 (hf.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 < ⊤)
+    {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E) :
+    ∃ Df : E → E →L[ℝ] F, HasWeakFDeriv volume ⊤ f Df ∧ MemLp Df 2 ∧
+      ∑ i, ∫⁻ x, ‖Df x (b i)‖ₑ ^ 2 = ∫⁻ ξ, ENNReal.ofReal ((2 * π * ‖ξ‖) ^ 2) *
+        ‖(𝓕 (hf.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 := :=
+  exists_hasWeakFDeriv_of_lintegral_lt_top (Lp.memLp _)
+    (memWkp_two_iff_lintegral_fourier_lt_top hf) (fun hv hg => hv.lintegral_enorm_sq_eq hf hg) h b
 
 end Fourier
 

@@ -114,7 +114,7 @@ theorem eLpNorm_Tfun_le {a K g : G → ℝ} {M : ℝ}
   have h1 : eLpNorm (Tfun a K g) 2 volume ≤
       ENNReal.ofReal M * eLpNorm (conv K g) 2 volume := by
     refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm (g := conv K g)
-      (Filter.Eventually.of_forall fun x => ?_)
+      (Filter.Eventually.of_forall fun x => ?_) 2
     rw [Tfun, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
     exact mul_le_mul_of_nonneg_right (haM x) (abs_nonneg _)
   refine h1.trans ?_
@@ -276,7 +276,7 @@ theorem eLpNorm_mul_le (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) {g : G →
       ENNReal.ofReal M * eLpNorm g 2 volume := by
   refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (ha.aestronglyMeasurable.mul hg)
     (g := g) (Filter.Eventually.of_forall fun x => ?_) _
-  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
+  rw [Pi.mul_apply, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
   exact mul_le_mul_of_nonneg_right (haM x) (abs_nonneg _)
 
 theorem memLp_mul (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) {g : G → ℝ} (hg : MemLp g 2 volume) :

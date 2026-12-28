@@ -114,7 +114,8 @@ theorem fracDiffENorm_comp_le_of_map_le [OpensMeasurableSpace E] [SecondCountabl
   have he : 0 ≤ e := add_nonneg hs (mul_nonneg (Nat.cast_nonneg _) ENNReal.toReal_nonneg)
   have hqmp : QuasiMeasurePreserving Φ (μ.restrict N) (μ.restrict U) :=
     ⟨hΦ.aemeasurable, Measure.absolutelyContinuous_of_le_smul hdom⟩
-  rw [fracDiffENorm_congr_ae (g := g ∘ Φ) (hqmp.ae hg.ae_eq_mk), fracDiffENorm_congr_ae hg.ae_eq_mk]
+  have hcomp : g ∘ Φ =ᵐ[μ.restrict N] hg.mk g ∘ Φ := hqmp.ae hg.ae_eq_mk
+  rw [fracDiffENorm_congr_ae hcomp, fracDiffENorm_congr_ae hg.ae_eq_mk]
   have hm := hg.stronglyMeasurable_mk
   set g₀ := hg.mk g
   have hNN : ∀ᵐ z ∂(μ.restrict N).prod (μ.restrict N), z ∈ N ×ˢ N := by
@@ -122,7 +123,8 @@ theorem fracDiffENorm_comp_le_of_map_le [OpensMeasurableSpace E] [SecondCountabl
     exact ae_restrict_mem (hN.prod hN)
   have h₁ : fracDiffENorm μ N p s (g₀ ∘ Φ) ≤ ((L ^ e : ℝ≥0) : ℝ≥0∞) *
       eLpNorm (fracDiffQuot p s g₀ ∘ Prod.map Φ Φ) p ((μ.restrict N).prod (μ.restrict N)) := by
-    refine eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul (by fun_prop) ?_ p
+    refine eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul
+      ((hm.comp_measurable hΦ).aestronglyMeasurable.fracDiffQuot p s) ?_ p
     filter_upwards [hNN] with z hz
     rw [← NNReal.coe_le_coe, NNReal.coe_mul, coe_nnnorm, coe_nnnorm, NNReal.coe_rpow]
     exact norm_fracDiffQuot_comp_le he g₀ z (hlip.norm_sub_le hz.1 hz.2)

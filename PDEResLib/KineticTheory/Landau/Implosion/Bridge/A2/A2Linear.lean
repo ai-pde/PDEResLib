@@ -61,12 +61,12 @@ theorem expL_zero_apply (B : W →L[ℂ] W) (v : W) : expL B 0 v = v := by
 
 /-- `expL B t (expL B (-t) v)` equals `v`. -/
 theorem expL_apply_neg (B : W →L[ℂ] W) (t : ℝ) (v : W) : expL B t (expL B (-t) v) = v := by
-  rw [← ContinuousLinearMap.mul_apply_eq_comp, ← expL_add, add_neg_cancel, expL_zero_apply]
+  rw [← mul_apply_eq_comp, ← expL_add, add_neg_cancel, expL_zero_apply]
 
 /-- `expL B s (expL B (-t) v)` equals `expL B (s - t) v`. -/
 theorem expL_sub_apply (B : W →L[ℂ] W) (s t : ℝ) (v : W) :
     expL B s (expL B (-t) v) = expL B (s - t) v := by
-  rw [← ContinuousLinearMap.mul_apply_eq_comp, ← expL_add, sub_eq_add_neg]
+  rw [← mul_apply_eq_comp, ← expL_add, sub_eq_add_neg]
 
 /-- The derivative of `expL B` at `t` is `expL B t * B`. -/
 theorem hasDerivAt_expL (B : W →L[ℂ] W) (t : ℝ) : HasDerivAt (expL B) (expL B t * B) t := by

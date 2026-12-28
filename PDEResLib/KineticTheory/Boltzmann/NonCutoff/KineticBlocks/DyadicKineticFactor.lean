@@ -105,7 +105,7 @@ theorem eLpNorm_window_localizedPower_sub_le {d : ℕ} [NeZero d]
 The endpoint maximum captures both signs of the radial power. -/
 theorem eLpNorm_window_convolution_annulus_kineticPower_le_top {d : ℕ}
     (χ : Besov.Cutoff (Vel d)) (j : ℕ) (γ a : ℝ) {R M : ℝ}
-    {φ : Vel d → ℂ} (hM : ∀ v, ‖φ v‖ ≤ M) :
+    {φ : Vel d → ℂ} (hφ : Measurable φ) (hM : ∀ v, ‖φ v‖ ≤ M) :
     let N := (2 : ℝ) ^ j
     let K : 𝓢(Vel d, ℂ) := 𝓕⁻ (∑ i ∈ Besov.Cutoff.window (j + 2), χ.blockSchwartz i)
     let K₀ : 𝓢(Vel d, ℂ) := 𝓕⁻ (χ.lowSchwartz 3 - χ.lowSchwartz 0)
@@ -116,7 +116,7 @@ theorem eLpNorm_window_convolution_annulus_kineticPower_le_top {d : ℕ}
   dsimp only
   rw [χ.fourierInv_sum_window_blockSchwartz j]
   exact PDEResLib.eLpNorm_scaledKernel_convolution_annulus_norm_rpow_le_top
-    (χ.lowSchwartz 3 - χ.lowSchwartz 0) (pow_pos two_pos j) γ a hM
+    (χ.lowSchwartz 3 - χ.lowSchwartz 0) (pow_pos two_pos j) γ a hφ hM
 
 /-- The far convolution in the three (L²) regimes of He, Proposition 2.2(ii),
 for a moment of order at least one. The critical estimate uses the square root

@@ -155,7 +155,7 @@ theorem eLpNorm_scaledKernel_convolution_ball_norm_rpow_le_top
     ((((measurable_norm.pow_const γ).complex_ofReal.mul hφ).norm).indicator
       measurableSet_ball).aestronglyMeasurable
   have h := PDEResLib.eLpNorm_convolution_indicator_ball_norm_rpow_mul_le_top
-    hγ (inv_pos.mpr hN) k hφ hM
+    hγ (inv_pos.mpr hN) hk hφ hM
   refine h.trans ?_
   rw [show k = (fun v => ‖v‖ ^ a * ‖FourierSchwartz.scaledKernel m hN v‖) from rfl,
     FourierSchwartz.eLpNorm_norm_rpow_mul_norm_scaledKernel]
@@ -322,7 +322,7 @@ omit [Nontrivial V] in
 /-- Scaled convolution on the far annulus, from the weighted `L¹` kernel bound. -/
 theorem eLpNorm_scaledKernel_convolution_annulus_norm_rpow_le_top
     (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (γ a : ℝ) {R M : ℝ}
-    {φ : V → ℂ} (hM : ∀ v, ‖φ v‖ ≤ M) :
+    {φ : V → ℂ} (hφ : Measurable φ) (hM : ∀ v, ‖φ v‖ ≤ M) :
     let K : 𝓢(V, ℂ) := FourierSchwartz.scaledKernel m hN
     let K₀ : 𝓢(V, ℂ) := 𝓕⁻ m
     eLpNorm ((fun v => ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
@@ -334,7 +334,7 @@ theorem eLpNorm_scaledKernel_convolution_annulus_norm_rpow_le_top
   have hk : Measurable (fun v => ‖v‖ ^ a * ‖K v‖) :=
     (measurable_norm.pow_const a).mul K.continuous.norm.measurable
   have h := eLpNorm_convolution_indicator_annulus_norm_rpow_mul_le_top
-    (γ := γ) (R := R) (inv_pos.mpr hN) hk.aestronglyMeasurable hM
+    (γ := γ) (R := R) (inv_pos.mpr hN) hk.aestronglyMeasurable hφ hM
   have hk₀ : AEStronglyMeasurable (fun v => ‖v‖ ^ a * ‖(𝓕⁻ m) v‖) volume :=
     ((measurable_norm.pow_const a).mul (𝓕⁻ m).continuous.norm.measurable).aestronglyMeasurable
   rw [FourierSchwartz.eLpNorm_norm_rpow_mul_norm_scaledKernel,
@@ -398,7 +398,7 @@ theorem exists_norm_scaledKernel_localizedPower_sub_le_near_add_far
           (measurable_norm measurableSet_Ioc)
       exact hk.aestronglyMeasurable.convolution (ContinuousLinearMap.lsmul ℝ ℝ) hf.aestronglyMeasurable
     have h := eLpNorm_scaledKernel_convolution_annulus_norm_rpow_le_top
-      m (zero_lt_one.trans_le hN) q a (R := R) hM
+      m (zero_lt_one.trans_le hN) q a (R := R) hφ hM
     dsimp only at h
     refine h.trans ?_
     let S := eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 1 volume
@@ -506,7 +506,7 @@ theorem exists_norm_scaledKernel_localizedPower_sub_le_near_add_far_top
           (measurable_norm measurableSet_Ioc)
       exact hk.aestronglyMeasurable.convolution (ContinuousLinearMap.lsmul ℝ ℝ) hf.aestronglyMeasurable
     have h := eLpNorm_scaledKernel_convolution_annulus_norm_rpow_le_top
-      m (zero_lt_one.trans_le hN) q a (R := R) hM
+      m (zero_lt_one.trans_le hN) q a (R := R) hφ hM
     dsimp only at h
     refine h.trans ?_
     let S := eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 1 volume

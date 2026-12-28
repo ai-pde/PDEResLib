@@ -580,7 +580,8 @@ theorem exists_test_approx {U F : L2 n m}
         (add_le_add ?_ ?_)) _)
       · rw [norm_smul]; exact mul_le_of_le_one_left (norm_nonneg _) hχ1
       · rw [norm_smul]; exact mul_le_of_le_one_left (norm_nonneg _) hχ1
-    refine (eLpNorm_le_add3
+    refine (eLpNorm_le_add3 (hu.1.continuous.aestronglyMeasurable.sub
+        (Lp.aestronglyMeasurable U))
       (hρc.continuous_convolution_left _ hρ (hUl.sub hg.locallyIntegrable)).aestronglyMeasurable
       ((hρc.continuous_convolution_left _ hρ hg.locallyIntegrable).sub hg).aestronglyMeasurable
       hUg
@@ -610,7 +611,8 @@ theorem exists_test_approx {U F : L2 n m}
             rw [add_sub_cancel]
         _ ≤ _ := norm_add_le _ _
     have hcF := hρc.continuous_convolution_left (lsmul ℝ ℝ) hρ hFl
-    refine (eLpNorm_le_add3 (by fun_prop) hcF.aestronglyMeasurable
+    refine (eLpNorm_le_add3 (IsTest.op S hu).1.continuous.aestronglyMeasurable
+      hcF.aestronglyMeasurable
       ((S.continuous_op hv).sub hcF).aestronglyMeasurable hv.continuous.aestronglyMeasurable
       hpt).trans ?_
     have h1 : eLpNorm (ρ ⋆[lsmul ℝ ℝ, volume] (F : Sp n → St m)) 2 volume ≤

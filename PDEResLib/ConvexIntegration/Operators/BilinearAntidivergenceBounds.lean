@@ -79,7 +79,7 @@ theorem eLpNorm_mul_le_supNorm_mul {φ F : (Fin d → ℝ) → ℝ} (hφ : Conti
       ≤ ENNReal.ofReal (supNorm φ) * eLpNorm F p (vol (Fin d)) := by
   refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hφ.aestronglyMeasurable.mul hF)
     (Eventually.of_forall fun x => ?_) _
-  rw [norm_mul]
+  rw [Pi.mul_apply, norm_mul]
   exact mul_le_mul_of_nonneg_right (norm_le_supNorm hb x) (norm_nonneg _)
 
 /-- If `φ` is periodic and `φ` is continuous, then the $L^{p}$ seminorm of `fun x => φ x * F x`
