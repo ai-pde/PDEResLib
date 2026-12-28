@@ -642,6 +642,7 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Constancy
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Rellich
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.RellichLq
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Criteria.Basic
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Weak.Local
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Zero.Dual
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Lipschitz.Rellich
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Poincare
@@ -956,6 +957,9 @@ import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.ReverseHolder
 import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.Subsequence
 import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.Trichotomy
 import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.VanishingLemma
+import PDEResLib.Toolkit.PDE.WeakLimits.ConservationLaws.EntropyPair
+import PDEResLib.Toolkit.PDE.WeakLimits.ConservationLaws.Scalar
+import PDEResLib.Toolkit.PDE.WeakLimits.ConservationLaws.Viscous
 import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.DirectMethod
 import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.LowerSemicontinuity
 import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.Mazur
@@ -963,6 +967,10 @@ import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.Necessity
 import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Basic
 import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Lemma
 import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Localization
+import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Lp.Basic
+import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Lp.Lemma
+import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Lp.Resolvent
+import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Murat
 import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.WholeSpace
 import PDEResLib.Toolkit.PDE.WeakLimits.Minors.Identity
 import PDEResLib.Toolkit.PDE.WeakLimits.Minors.ProductConvergence
