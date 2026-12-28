@@ -182,7 +182,7 @@ open `Ω` with the segment condition and `1 ≤ p < ∞`. -/
 theorem HasSegmentCondition.memWkpZero_iff_memWkp_indicator
     (hΩ : HasSegmentCondition (Ω : Set E)) (hp : 1 ≤ p) (hp' : p ≠ ⊤) {u : E → F} :
     MemWkpZero μ Ω p k u ↔ MemWkp μ ⊤ p k ((Ω : Set E).indicator u) := by
-  haveI : Fact (1 ≤ p) := ⟨hp⟩
+  have : Fact (1 ≤ p) := ⟨hp⟩
   exact ⟨fun h ↦ h.memWkp_indicator le_top, hΩ.memWkpZero_of_memWkp_indicator hp hp'⟩
 
 /-- Zero extension in `W^{k,p}(E)` implies `W₀^{k,p}(Ω)` for Lipschitz domains. -/

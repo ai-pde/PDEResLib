@@ -71,7 +71,7 @@ theorem exists_smallDisplacementFrequency_ge (hd : 2 ≤ d) (q : ℝ) {θ₀ : �
     ∃ C : ℝ≥0∞, 0 < C ∧ C ≠ ⊤ ∧ ∀ v : Vel d,
       C * ENNReal.ofReal (bracket v ^ (q - ((d - 1 : ℕ) : ℝ))) ≤
         smallDisplacementFrequency q θ₀ v := by
-  haveI : NeZero d := ⟨by omega⟩
+  have : NeZero d := ⟨by omega⟩
   let β : ℝ := -((d - 1 : ℕ) : ℝ)
   let m : ℝ := (2 * Real.pi) ^ (-(d : ℝ) / 2)
   have hm : 0 < m := by dsimp [m]; positivity
@@ -191,7 +191,7 @@ theorem exists_smallDisplacementFrequency_le (hd : 2 ≤ d) {q : ℝ}
     (hq : -(d : ℝ) < q) (θ₀ : ℝ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ v : Vel d, smallDisplacementFrequency q θ₀ v ≤
       C * ENNReal.ofReal (bracket v ^ (q - ((d - 1 : ℕ) : ℝ))) := by
-  haveI : NeZero d := ⟨by omega⟩
+  have : NeZero d := ⟨by omega⟩
   let β : ℝ := -((d - 1 : ℕ) : ℝ)
   let m : ℝ := (2 * Real.pi) ^ (-(d : ℝ) / 2)
   let A := UnitSphereArea.unitSphereArea (d - 1) * (2 * Real.pi) ^ (d - 1)

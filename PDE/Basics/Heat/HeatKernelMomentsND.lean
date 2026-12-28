@@ -35,7 +35,7 @@ theorem integrable_heatKernelND_mul_norm_rpow {α : ℝ} (hα : 0 < α) {t : ℝ
         show -(0 : ℝ) / (4 * α * t) = 0 from by ring]
     rw [this]; exact integrable_const _
   · -- n ≥ 1: use integrable_fun_norm_addHaar to reduce to 1D
-    haveI : Nonempty (Fin n) := ⟨⟨0, Nat.pos_of_ne_zero hn⟩⟩
+    have : Nonempty (Fin n) := ⟨⟨0, Nat.pos_of_ne_zero hn⟩⟩
     -- Rewrite exponent to match integrable_rpow_mul_exp_neg_mul_sq form
     have h_rw : (fun z : E n ↦ ‖z‖ ^ p * Real.exp (-‖z‖ ^ 2 / (4 * α * t))) =
         (fun r : ℝ ↦ r ^ p * Real.exp (-(1 / (4 * α * t)) * r ^ 2)) ∘ (‖·‖) := by

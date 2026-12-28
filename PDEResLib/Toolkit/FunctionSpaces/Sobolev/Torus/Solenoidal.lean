@@ -313,7 +313,7 @@ theorem not_finiteDimensional (hd : 2 ≤ Fintype.card d) :
       ite_true] at this
     exact_mod_cast this
   intro hfin
-  haveI := hli.finite
+  have := hli.finite
   exact not_finite ℕ
 
 end Solenoidal

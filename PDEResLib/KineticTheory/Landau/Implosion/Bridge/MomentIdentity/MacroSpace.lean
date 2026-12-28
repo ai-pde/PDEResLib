@@ -38,7 +38,7 @@ theorem fderiv_qpsi (α : ℝ) (β : Vel 3) (γ : ℝ) (w d : Vel 3) :
       ((hasStrictFDerivAt_norm_sq w).hasFDerivAt.const_mul γ)
     exact this.congr_fderiv (by ext; simp)
   rw [h.fderiv]
-  simp [real_inner_comm]
+  simp
 
 /-- **The `X`-derivative of the moments** (see the module docstring). -/
 theorem space_moment {s : ℝ} (hs : 0 ≤ s) {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g)
@@ -113,7 +113,7 @@ theorem space_moment {s : ℝ} (hs : 0 ≤ s) {η : ℝ} {g : PhaseFn} (hg : IsP
     rw [he, hP.fderiv]
     simp only [add_apply, smul_apply, smul_eq_mul,
       ContinuousLinearMap.comp_apply, hLve, fderiv_qpsi, dVr, qpsi, inner_sub_right,
-      inner_smul_right, inner_neg_right, real_inner_self_eq_norm_sq, hAdef]
+      inner_smul_right, real_inner_self_eq_norm_sq, hAdef]
     rw [real_inner_smul_left, real_inner_comm (fderiv ℝ B.Ubar X e) (B.Vring s X V)]
     ring
   have hfs := hg.schwartzFn X
@@ -163,7 +163,7 @@ theorem hasFDerivAt_coord_qpsi (s : ℝ) (X : Vel 3) (α : ℝ) (β : Vel 3) (γ
     ContinuousLinearMap.comp_apply, PiLp.proj_apply, ContinuousLinearMap.id_apply,
     fderiv_qpsi, inner_smul_right, EuclideanSpace.inner_single_right,
     PiLp.single_apply, ite_true]
-  simp only [one_mul, mul_one, real_inner_comm, conj_trivial]
+  simp only [one_mul, mul_one, conj_trivial]
   ring
 
 private theorem velocity_polynomial_divergence {s : ℝ} (X : Vel 3) (α : ℝ)

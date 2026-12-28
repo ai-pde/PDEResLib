@@ -72,7 +72,7 @@ variable [FiniteDimensional ℝ E]
 unit of `E →L[ℝ] E` for every `t`. -/
 theorem isUnit_fundamental {A : ℝ → E →L[ℝ] E} (hA : Continuous A) {M : ℝ → E →L[ℝ] E}
     (hM : ∀ t, HasDerivAt M ((A t).comp (M t)) t) (hM0 : M 0 = 1) (t : ℝ) : IsUnit (M t) := by
-  haveI : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   rw [ContinuousLinearMap.isUnit_iff_bijective]
   have hinj : Function.Injective (M t) := by
     rw [injective_iff_map_eq_zero]
@@ -93,7 +93,7 @@ theorem eq_fundamental_integral {A : ℝ → E →L[ℝ] E} (hA : Continuous A) 
     (hb : Continuous b) {M : ℝ → E →L[ℝ] E} (hM : ∀ t, HasDerivAt M ((A t).comp (M t)) t)
     (hM0 : M 0 = 1) {z : ℝ → E} (hz : ∀ t, HasDerivAt z (A t (z t) + b t) t) (hz0 : z 0 = 0)
     (t : ℝ) : z t = M t (∫ s in (0:ℝ)..t, Ring.inverse (M s) (b s)) := by
-  haveI : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have hMc : Continuous M := continuous_iff_continuousAt.mpr fun s ↦ (hM s).continuousAt
   have hN : Continuous fun s ↦ Ring.inverse (M s) := by
     refine continuous_iff_continuousAt.mpr fun s ↦ ?_

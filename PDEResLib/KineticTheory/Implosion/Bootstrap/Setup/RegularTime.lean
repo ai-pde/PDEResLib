@@ -69,7 +69,7 @@ theorem IsRegularFamily.locUnif_time {η : ℝ} {g : ℝ → PhaseFn} (hg : IsRe
       ∀ τ ∈ Set.Icc (-T) T, ∫⁻ X, ∫⁻ V, ENNReal.ofReal (bracket X ^ p * bracket V ^ m *
         iteratedFDeriv ℝ k (G τ) (X, V) (fun i ↦ PhaseEmbedding.ed (s i)) ^ 2) ≤ B := by
     intro k s m
-    letI : BEq PhaseEmbedding.Idx := instBEqOfDecidableEq
+    let : BEq PhaseEmbedding.Idx := instBEqOfDecidableEq
     set a : MI := fun i ↦ (List.ofFn s).count (.inl i)
     set b : MI := fun i ↦ (List.ofFn s).count (.inr i)
     refine ⟨η + 2 * a.abs, _, hg.2 T a b m j, fun τ hτ ↦ ?_⟩
@@ -89,7 +89,7 @@ theorem IsRegularFamily.locUnif_time {η : ℝ} {g : ℝ → PhaseFn} (hg : IsRe
   obtain ⟨C, hC⟩ := iteratedFDeriv_bound_unif hGs hall (fun i ↦ l.get i) X₀ r m
   refine ⟨C, fun τ hτ X hX V ↦ ?_⟩
   have h := hC τ hτ X hX V
-  letI : BEq PhaseEmbedding.Idx := instBEqOfDecidableEq
+  let : BEq PhaseEmbedding.Idx := instBEqOfDecidableEq
   have hcnt : (fun i ↦ l.count (.inl i)) = α ∧ (fun i ↦ l.count (.inr i)) = β := by
     constructor <;> funext i <;> fin_cases i <;> simp [hl, List.count_replicate]
   rw [iteratedFDeriv_ed_eq_pdXV (sm_tsliceRT hS hj τ), List.ofFn_get, hcnt.1, hcnt.2,

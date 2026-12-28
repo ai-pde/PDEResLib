@@ -247,7 +247,7 @@ theorem exists_ae_norm_sq_eq_const_add_integral_pairing (G : GalerkinBasis d U h
   have hν : volume.restrict (Icc (0:ℝ) T) ≠ 0 := by
     rw [Ne, Measure.restrict_eq_zero, Real.volume_Icc, sub_zero]
     exact (ENNReal.ofReal_pos.2 hT).ne'
-  haveI : NeBot (ae (volume.restrict (Icc (0:ℝ) T))) := ae_neBot.2 hν
+  have : NeBot (ae (volume.restrict (Icc (0:ℝ) T))) := ae_neBot.2 hν
   obtain ⟨t₀, ht₀, ht₀I⟩ := (hae.and (ae_restrict_mem measurableSet_Icc)).exists
   have hFII : IntervalIntegrable (fun s ↦ (u' s) (u s)) volume 0 T :=
     (intervalIntegrable_iff_integrableOn_Icc_of_le hT.le).2 (integrable_dual_pairing u u')

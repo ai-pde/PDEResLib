@@ -263,7 +263,7 @@ theorem exists_fixedPoint_picardTD (hM : 0 ≤ M) :
     · exact_mod_cast hm
     · rw [dist_eq_norm, dist_eq_norm]
       exact norm_iterate_picardTD_sub_le' hT S hSc N hNc hN w hw hS hM u v m
-  haveI : Nonempty C(Icc (0 : ℝ) T, X) := ⟨0⟩
+  have : Nonempty C(Icc (0 : ℝ) T, X) := ⟨0⟩
   set x := hC.fixedPoint with hx
   have hfix : Function.IsFixedPt (F^[m]) x := hC.fixedPoint_isFixedPt
   have hFx : Function.IsFixedPt (F^[m]) (F x) := by

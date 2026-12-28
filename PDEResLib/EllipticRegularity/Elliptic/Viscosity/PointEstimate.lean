@@ -343,7 +343,7 @@ theorem lintegral_rpow_le_of_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : lam
       refine Set.iUnion_subset fun m y hy ↦ ?_
       rw [mem_ball_zero_iff]
       linarith [hnear m m.2 y hy]
-    haveI : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+    have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
     have hball :
         volume (ball (0 : E) 1) = ENNReal.ofReal (4 ^ d) * volume (ball (0 : E) (1 / 4)) := by
       rw [Measure.addHaar_ball volume 0 (by norm_num : (0 : ℝ) ≤ 1 / 4), finrank_euclideanSpace_fin,

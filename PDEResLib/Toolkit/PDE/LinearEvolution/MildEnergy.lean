@@ -69,7 +69,7 @@ private theorem hasDerivAt_energy (x : S.generator.domain) {F : ℝ → H} (hF :
         (-‖D ⟨_, hD.domain_le hu⟩‖ ^ 2 + RCLike.re ⟪F t, S.mild x F t⟫_ℂ) t := by
   obtain ⟨hU, hDeriv⟩ := S.mild_classical x hF ht.le
   have hd := hDeriv.hasDerivAt (Ici_mem_nhds ht)
-  letI := InnerProductSpace.rclikeToReal ℂ H
+  let := InnerProductSpace.rclikeToReal ℂ H
   have hE := hd.norm_sq.div_const 2
   have hR := hD.re_inner_generator ⟨_, hU⟩
   refine ⟨hU, hE.congr_deriv ?_⟩
@@ -234,7 +234,7 @@ private theorem tested_primitive_smooth (x : S.generator.domain) {F : ℝ → H}
     rw [inner_add_right, hφ ⟨u t, hx⟩]
     simp only [Dd, hEq, u]
   let μ := (volume : Measure ℝ).restrict (Ioo 0 T)
-  haveI : IsFiniteMeasure μ := isFiniteMeasure_restrict.mpr (by simp [Real.volume_Ioo])
+  have : IsFiniteMeasure μ := isFiniteMeasure_restrict.mpr (by simp [Real.volume_Ioo])
   have hgI : Integrable g μ := hg.integrable (by norm_num)
   have hI₁ : IntegrableOn (fun t ↦ ⟪ψ, g t⟫_ℂ) (Ioo 0 T) :=
     ((innerSL ℂ ψ).restrictScalars ℝ).integrable_comp hgI
@@ -500,7 +500,7 @@ theorem exists_mild_dissipation (hD : HasDissipation S D) (hS : S.IsBound 1 0) {
           ∫ t in (0 : ℝ)..T, -⟪ψ, g t⟫_ℂ - ⟪χ, S.mild 0 F t⟫_ℂ + ⟪φ, F t⟫_ℂ := by
   classical
   let μ := (volume : Measure ℝ).restrict (Ioo 0 T)
-  haveI : IsFiniteMeasure μ := isFiniteMeasure_restrict.mpr (by simp [Real.volume_Ioo])
+  have : IsFiniteMeasure μ := isFiniteMeasure_restrict.mpr (by simp [Real.volume_Ioo])
   obtain ⟨Fm, hm, hFa⟩ := exists_smooth_approx hF
   have hSmooth (P : 𝓢(ℝ, H)) :=
     hD.exists_memLp_smooth (0 : S.generator.domain) (P.smooth 1) hT
@@ -715,7 +715,7 @@ theorem exp_smul_mild (hS : S.IsBound 1 0) (lam : ℝ)
     ∀ t ∈ Icc 0 T, Real.exp (lam * t) • S.mild 0 F t =
       S.mild 0 (fun r ↦ Real.exp (lam * r) • (F r + lam • S.mild 0 F r)) t := by
   let μ := (volume : Measure ℝ).restrict (Ioo 0 T)
-  haveI : IsFiniteMeasure μ := isFiniteMeasure_restrict.mpr (by simp [Real.volume_Ioo])
+  have : IsFiniteMeasure μ := isFiniteMeasure_restrict.mpr (by simp [Real.volume_Ioo])
   obtain ⟨Fm, hm, hFa⟩ := exists_smooth_approx hF
   let b (j : ℕ) := dist ((hm j).toL1 (Fm j)) (hF.toL1 F)
   have hb : Tendsto b atTop (𝓝 0) := by
@@ -803,7 +803,7 @@ theorem HasDissipation.exists_weighted_dissipation {S : C0Semigroup ℂ H} {D : 
       ‖d‖ ^ 2 ≤ ∫ t in Ioo 0 T, ‖y t‖ ^ 2 / 2 + (lam + 1 / 2) * ‖x t‖ ^ 2 := by
   intro x y
   let μ := volume.restrict (Ioo 0 T)
-  haveI : IsFiniteMeasure μ := isFiniteMeasure_restrict.mpr (by simp [Real.volume_Ioo])
+  have : IsFiniteMeasure μ := isFiniteMeasure_restrict.mpr (by simp [Real.volume_Ioo])
   let G (t : ℝ) := Real.exp (lam * t) • (F t + lam • S.mild 0 F t)
   have hG (t : ℝ) : G t = y t + lam • x t := by
     change Real.exp (lam * t) • (F t + lam • S.mild 0 F t) =

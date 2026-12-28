@@ -53,10 +53,10 @@ theorem exists_weakSolution_secondOrder (G : GelfandTriple V H) (B : Basis G)
       PDEResLib.HasWeakLineDeriv volume ⟨Ioo 0 T, isOpen_Ioo⟩ (fun t ↦ G.ι (u t)) 1 w ∧
       IsWeakSolutionSecondOrder G a₀ a₁ f u₀ u₁ T u := by
   classical
-  haveI := B.separableSpace
-  haveI : TopologicalSpace.SeparableSpace H := G.denseRange.separableSpace G.ι.continuous
-  haveI : Nontrivial H := ⟨⟨G.ι (B.w 0), 0, fun h ↦ by simpa [h] using B.orthonormal.1 0⟩⟩
-  haveI : Nontrivial V := ⟨⟨B.w 0, 0, fun h ↦ by simpa [h] using B.orthonormal.1 0⟩⟩
+  have := B.separableSpace
+  have : TopologicalSpace.SeparableSpace H := G.denseRange.separableSpace G.ι.continuous
+  have : Nontrivial H := ⟨⟨G.ι (B.w 0), 0, fun h ↦ by simpa [h] using B.orthonormal.1 0⟩⟩
+  have : Nontrivial V := ⟨⟨B.w 0, 0, fun h ↦ by simpa [h] using B.orthonormal.1 0⟩⟩
   set μ := volume.restrict (Ioc (0 : ℝ) T) with hμ
   -- The form `a₀ + a₁`: bounded, and `t ↦ (a₀ t + a₁ t).flip v` strongly measurable.
   obtain ⟨Mc, hMc, hA⟩ : ∃ Mc, 0 ≤ Mc ∧ ∀ t u v, |(a₀ t + a₁ t) u v| ≤ Mc * ‖u‖ * ‖v‖ :=

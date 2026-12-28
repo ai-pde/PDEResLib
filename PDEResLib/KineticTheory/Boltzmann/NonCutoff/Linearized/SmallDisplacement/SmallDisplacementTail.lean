@@ -81,7 +81,7 @@ theorem exists_displacementWindow_tail_frequency_le (hd : 2 ≤ d) {p : ℝ}
             ∂sphereMeasure d) * ENNReal.ofReal (stdMaxwellian d vs) else 0) ≤
       C * ENNReal.ofReal (hi ^ (d - 1) * Real.exp (-(1 / 4 * a ^ 2))) *
         ENNReal.ofReal (bracket v ^ p) := by
-  haveI : NeZero d := ⟨by omega⟩
+  have : NeZero d := ⟨by omega⟩
   let m : ℝ := (2 * Real.pi) ^ (-(d : ℝ) / 2)
   let S : ℝ := UnitSphereArea.unitSphereArea (d - 1) * Real.pi ^ (d - 1)
   have hm : 0 ≤ m := by dsimp [m]; positivity

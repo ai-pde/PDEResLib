@@ -514,7 +514,7 @@ theorem HasAngularTailBound.exists_collisionDifferenceEnergyWith_sq_le_nonIsotro
       collisionDifferenceEnergyWith K (fun v ↦ f v ^ 2) g ≤
         D * (∫⁻ v : Vel d, ENNReal.ofReal (bracket v ^ (2 * s) * f v ^ 2)) *
           nonIsotropicEnergy K g := by
-  haveI : NeZero d := ⟨by omega⟩
+  have : NeZero d := ⟨by omega⟩
   obtain ⟨B, hB, hmain⟩ :=
     h.exists_collisionDifferenceEnergyWith_sq_le hd hs₀ hs hfwd hk ha haπ hc hlow
   have haπ' : a ≤ Real.pi := haπ.trans (by linarith [Real.pi_pos])

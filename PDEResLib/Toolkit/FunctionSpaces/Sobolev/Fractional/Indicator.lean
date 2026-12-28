@@ -320,7 +320,7 @@ theorem eLpNorm_sub_average_le (hΩ : MeasurableSet Ω) (hΩ0 : μ Ω ≠ 0) (h�
   set C := ENNReal.ofReal D ^ (n + s * p.toReal)
   have hC : C ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg hc ENNReal.ofReal_ne_top
   have hui : IntegrableOn u Ω μ := by
-    haveI : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hΩt
+    have : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hΩt
     exact hu.integrable hp1
   have hpt : ∀ x ∈ Ω, ∀ y ∈ Ω, ‖u x - u y‖ₑ ^ p.toReal ≤
       C * (‖u x - u y‖ₑ ^ p.toReal / ‖x - y‖ₑ ^ (n + s * p.toReal)) := by

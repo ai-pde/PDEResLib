@@ -174,7 +174,8 @@ theorem lorentz_coords (a : ℝ) (x : E3) (t : ℝ) :
     (lorentz a (x, t)).2 = lorentzFactor a * (t - a * x 0) ∧
     (lorentz a (x, t)).1 0 = lorentzFactor a * (x 0 - a * t) ∧
     (lorentz a (x, t)).1 1 = x 1 ∧ (lorentz a (x, t)).1 2 = x 2 := by
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [lorentz_apply] <;> ring
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [lorentz_apply]
+  ring
 
 /-- The boost with parameter `−a` inverts the boost with parameter `a`. -/
 theorem lorentz_neg_lorentz {a : ℝ} (ha : |a| < 1) (p : E3 × ℝ) :

@@ -137,7 +137,7 @@ theorem exists_isGlobalFlow_cutoff [FiniteDimensional ℝ E] {F : E → E} (hF :
     (R : ℝ) :
     ∃ (G : E → E) (φ : ℝ → E → E), ContDiff ℝ 1 G ∧ IsGlobalFlow G φ ∧
       ∀ x ∈ closedBall (0 : E) R, G x = F x := by
-  haveI : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   obtain ⟨G, hG, ⟨K, hK⟩, hGF⟩ := exists_lipschitz_cutoff hF R
   obtain ⟨φ, hφ⟩ := exists_isGlobalFlow_of_lipschitzWith hK
   exact ⟨G, φ, hG, hφ, hGF⟩

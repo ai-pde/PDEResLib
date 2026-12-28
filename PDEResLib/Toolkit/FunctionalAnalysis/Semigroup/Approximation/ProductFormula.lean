@@ -68,7 +68,6 @@ private theorem hasSum_mul_pow_div_factorial (a : ℝ) :
   simp only [Finset.range_one, Finset.sum_singleton, CharP.cast_eq_zero, zero_mul, zero_div,
     sub_zero]
   convert (hasSum_pow_div_factorial a).mul_left a using 1
-  all_goals try rfl
   funext k
   rw [Nat.factorial_succ]
   push_cast
@@ -82,7 +81,6 @@ private theorem hasSum_mul_sub_one_mul_pow_div_factorial (a : ℝ) :
   simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, CharP.cast_eq_zero,
     zero_mul, zero_div, Nat.cast_one, sub_self, mul_zero, add_zero, sub_zero]
   convert (hasSum_pow_div_factorial a).mul_left (a ^ 2) using 1
-  all_goals try rfl
   funext k
   rw [Nat.factorial_succ, Nat.factorial_succ]
   push_cast
@@ -102,7 +100,6 @@ theorem hasSum_poissonWeight_mul_sq (a : ℝ) :
       ((hasSum_pow_div_factorial a).mul_left (a ^ 2)))).mul_left (Real.exp (-a))
   have he : Real.exp (-a) * Real.exp a = 1 := by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
   convert h using 1
-  all_goals try rfl
   · funext k
     simp only [poissonWeight]
     ring

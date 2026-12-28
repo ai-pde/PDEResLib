@@ -146,7 +146,7 @@ theorem robin_eq_zero [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 
   have hwC : ContinuousOn w (closure Ω) := hw.continuousOn.mono hΩO
   have hKcl : ∀ y ∈ closure Ω, w y = K := by
     intro y hy
-    haveI : NeBot (𝓝[Ω] y) := mem_closure_iff_nhdsWithin_neBot.mp hy
+    have : NeBot (𝓝[Ω] y) := mem_closure_iff_nhdsWithin_neBot.mp hy
     exact tendsto_nhds_unique ((hwC y hy).mono subset_closure)
       (Tendsto.congr' (eventuallyEq_of_mem self_mem_nhdsWithin hK).symm tendsto_const_nhds)
   -- Step 4: the frontier is nonempty (else Ω is clopen in the connected space `E`, hence all of
@@ -156,7 +156,7 @@ theorem robin_eq_zero [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 
   -- Step 5: ∇w = 0 at the frontier point, by continuity of ∇w on O.
   have hx₀cl : x₀ ∈ closure Ω := frontier_subset_closure hx₀
   have hgrad0x₀ : gradient w x₀ = 0 := by
-    haveI : NeBot (𝓝[Ω] x₀) := mem_closure_iff_nhdsWithin_neBot.mp hx₀cl
+    have : NeBot (𝓝[Ω] x₀) := mem_closure_iff_nhdsWithin_neBot.mp hx₀cl
     exact tendsto_nhds_unique
       (((hgradC x₀ (hΩO hx₀cl)).mono hΩsub).mono_of_mem_nhdsWithin self_mem_nhdsWithin)
       (Tendsto.congr' (eventuallyEq_of_mem self_mem_nhdsWithin hgrad0).symm tendsto_const_nhds)

@@ -76,9 +76,9 @@ theorem exists_gluing [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂]
     (h₁₂ : IsCoupling μ₁ μ₂ π₁₂) (h₂₃ : IsCoupling μ₂ μ₃ π₂₃) :
     ∃ γ : Measure ((X × X) × X), IsProbabilityMeasure γ ∧ γ.map Prod.fst = π₁₂ ∧
       γ.map (fun z ↦ (z.1.2, z.2)) = π₂₃ := by
-  haveI := h₁₂.isProbabilityMeasure
-  haveI := h₂₃.isProbabilityMeasure
-  haveI : Nonempty X := nonempty_of_isProbabilityMeasure μ₁
+  have := h₁₂.isProbabilityMeasure
+  have := h₂₃.isProbabilityMeasure
+  have : Nonempty X := nonempty_of_isProbabilityMeasure μ₁
   refine ⟨glue π₁₂ π₂₃, ?_, glue_map_fst, glue_map_snd₂₃ h₁₂.map_snd h₂₃.map_fst⟩
   unfold glue
   infer_instance
@@ -127,7 +127,7 @@ theorem wasserstein_mono {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q) (μ ν : Measu
     [IsProbabilityMeasure μ] : wasserstein p μ ν ≤ wasserstein q μ ν := by
   rw [wasserstein_eq_iInf hp, wasserstein_eq_iInf (hp.trans_le hpq)]
   refine iInf₂_mono fun π hπ ↦ ?_
-  haveI := hπ.isProbabilityMeasure
+  have := hπ.isProbabilityMeasure
   have h := eLpNorm'_le_eLpNorm'_of_exponent_le (f := fun z : X × X ↦ edist z.1 z.2) hp hpq π
     measurable_edist.aestronglyMeasurable
   simpa [eLpNorm', transportCost, distCost] using h
@@ -238,7 +238,7 @@ theorem eq_of_wasserstein_eq_zero {p : ℝ} (hp : 1 ≤ p) {μ ν : Measure X}
   have huniv : μ Set.univ = ν Set.univ := by
     have := hlip (LipschitzWith.const (α := X) (1 : ℝ≥0))
     simpa using this
-  haveI : IsFiniteMeasure ν := ⟨by rw [← huniv]; exact measure_lt_top μ _⟩
+  have : IsFiniteMeasure ν := ⟨by rw [← huniv]; exact measure_lt_top μ _⟩
   have hclosed : ∀ F : Set X, IsClosed F → μ F = ν F := by
     intro F hF
     have δpos : ∀ n : ℕ, (0 : ℝ) < 1 / ((n : ℝ) + 1) := fun n ↦ by positivity

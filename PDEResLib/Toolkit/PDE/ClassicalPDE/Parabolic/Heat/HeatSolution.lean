@@ -905,7 +905,7 @@ lemma integral_trace_comm_HKhessianND {n : ℕ} {α t : ℝ} {x : E n} (g : E n 
         _ = ‖KHessianND n α t * ‖g y‖‖ := (Real.norm_of_nonneg
             (mul_nonneg h_pos (norm_nonneg _))).symm
     exact Integrable.mono (hg.norm.const_mul (KHessianND n α t)) (meas_HKhessianND_mul g hg) h_bound
-  letI : CompleteSpace (E n →L[ℝ] E n) := FiniteDimensional.completeSpace ℝ _
+  let : CompleteSpace (E n →L[ℝ] E n) := FiniteDimensional.completeSpace ℝ _
   rw [← hTr, ← Tr.integral_comp_comm h_integ_D]
   refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
   change Tr (g y • HKhessianND α (x - y) t) = HKlaplacianND α (x - y) t * g y

@@ -507,7 +507,7 @@ theorem MemW.exists_continuousOn_norm_sq_eq [p.HolderConjugate q] (hab : a < b)
         (Eventually.of_forall hpt) hs ht).trans_eq ?_
       simp only [Pi.add_apply]
       rw [integral_add, integral_add]
-      all_goals first | rfl | exact i1 | exact i2 | exact i1.add i2 | exact i3
+      all_goals first | exact i1 | exact i2 | exact i1.add i2 | exact i3
     have hI₁t : Tendsto I₁ atTop (𝓝 0) := by
       refine squeeze_zero (fun n ↦ setIntegral_nonneg measurableSet_Ioo fun τ _ ↦ by positivity)
         (fun n ↦ (hH n n).trans (show e n * d n ≤ γ n / 2 by linarith [hγ n n])) ?_

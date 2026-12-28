@@ -123,7 +123,7 @@ theorem norm_sub_taylorPoly_le {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ) (k :
 /-- `‖x‖^μ` is integrable on balls of `ℝᵈ` when `μ > −d`. -/
 theorem integrableOn_norm_rpow_ball (hd : 1 ≤ d) {μ : ℝ} (hμ : -(d : ℝ) < μ) (a : ℝ) :
     IntegrableOn (fun x : E ↦ ‖x‖ ^ μ) (Metric.ball (0 : E) a) := by
-  haveI : Nontrivial E := by
+  have : Nontrivial E := by
     refine nontrivial_of_ne (EuclideanSpace.single ⟨0, hd⟩ (1 : ℝ)) 0 ?_
     intro h
     have := congrArg (fun v : E ↦ v ⟨0, hd⟩) h

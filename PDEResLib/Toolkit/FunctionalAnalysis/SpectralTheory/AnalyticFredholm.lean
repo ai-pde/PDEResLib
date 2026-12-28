@@ -282,7 +282,7 @@ theorem exists_frk_isUnit {K : X →L[ℂ] X} (hK : IsCompactOperator K) :
   set Rg := LinearMap.range (RieszSchauder.powSub K 1 m) with hRg
   have memN : ∀ x, x ∈ N ↔ (S ^ m) x = 0 := mem_ker_powSub K m
   have memR : ∀ x, x ∈ Rg ↔ ∃ u, (S ^ m) u = x := mem_range_powSub K m
-  haveI : FiniteDimensional ℂ N := RieszSchauder.finiteDimensional_ker_pow hK one_ne_zero m
+  have : FiniteDimensional ℂ N := RieszSchauder.finiteDimensional_ker_pow hK one_ne_zero m
   have hNc : IsClosed (N : Set X) := Submodule.isClosed_of_finiteDimensional N
   have hRc : IsClosed (Rg : Set X) := RieszSchauder.isClosed_range_pow hK one_ne_zero m
   have hcomm : ∀ x, S ((S ^ m) x) = (S ^ m) (S x) := fun x ↦
@@ -698,7 +698,7 @@ theorem finiteDimensional_range_circleIntegral_inverse (hΩ : IsOpen Ω)
   set W := Submodule.span ℂ
     (Set.range fun p : Fin D.k × Fin P ↦
       AnalyticFredholmAux.itds z₀ (D.v p.1) (p.2 : ℕ) z₀) with hW
-  haveI : FiniteDimensional ℂ W := FiniteDimensional.span_of_finite ℂ (Set.finite_range _)
+  have : FiniteDimensional ℂ W := FiniteDimensional.span_of_finite ℂ (Set.finite_range _)
   refine Submodule.finiteDimensional_of_le (S₂ := W) ?_
   rintro _ ⟨x, rfl⟩
   have hsub : Metric.sphere z₀ ε ⊆ Metric.ball z₀ δ := fun z hz ↦ by

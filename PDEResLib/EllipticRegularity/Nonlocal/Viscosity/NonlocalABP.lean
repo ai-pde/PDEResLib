@@ -685,7 +685,7 @@ theorem abp_measure_estimate (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (
     ext y
     change (y ∈ ball (0 : E) (2 * ρ₁) ∧ u y ≤ M) ↔
       y ∈ ball (0 : E) (2 * ρ₁) ∧ ¬(y ∈ ball (0 : E) (2 * ρ₁) ∧ M < u y)
-    simp only [not_lt, and_congr_right_iff]
+    simp only [and_congr_right_iff]
     intro hy
     simp [hy]
   -- each covering term is controlled by its core

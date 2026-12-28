@@ -141,7 +141,7 @@ theorem HasAngularTailBound.integrable_cutoff_mul_bounded
   rw [← lintegral_lintegral hnorm]
   have hsmall : ∀ᵐ v : Vel d ∂volume, ∫⁻ σ, ENNReal.ofReal (B (v, σ)) ∂sphereMeasure d ≤ A := by
     have hdim : Nontrivial (Vel d) := by
-      letI : NeZero d := ⟨by omega⟩
+      let : NeZero d := ⟨by omega⟩
       infer_instance
     filter_upwards [Measure.ae_ne volume vs] with v hv
     let e := ‖v - vs‖⁻¹ • (v - vs)

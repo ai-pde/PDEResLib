@@ -412,7 +412,7 @@ theorem fracDiffENorm_le_eLpNorm_mul [OpensMeasurableSpace E] [SecondCountableTo
     fracDiffENorm μ Ω q σ g ≤
       eLpNorm (fun z : E × E ↦ ‖z.1 - z.2‖ ^ (-(n * (q⁻¹.toReal - p⁻¹.toReal) - (ε - σ))))
         (q⁻¹ - p⁻¹)⁻¹ ((μ.restrict Ω).prod (μ.restrict Ω)) * fracDiffENorm μ Ω p ε g := by
-  haveI : ENNReal.HolderTriple (q⁻¹ - p⁻¹)⁻¹ p q :=
+  have : ENNReal.HolderTriple (q⁻¹ - p⁻¹)⁻¹ p q :=
     ⟨by rw [inv_inv]; exact tsub_add_cancel_of_le (ENNReal.inv_le_inv.2 hqp)⟩
   rw [fracDiffENorm, fracDiffQuot_eq_smul (p := p) (ε := ε)]
   exact eLpNorm_smul_le_mul_eLpNorm

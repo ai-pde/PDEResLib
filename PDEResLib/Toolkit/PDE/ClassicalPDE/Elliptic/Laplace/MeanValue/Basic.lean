@@ -84,7 +84,7 @@ theorem hasDerivAt_sphericalMean {O : Set E} (hO : IsOpen O) {c : E} {R : ℝ}
     (hO' : closedBall c R ⊆ O) {u : E → ℝ} (hu : ContDiffOn ℝ 1 u O) {r : ℝ} (hr : |r| < R) :
     HasDerivAt (sphericalMean u c)
       (∫ ω in sphere (0 : E) 1, fderiv ℝ u (c + r • ω) ω ∂μHE[finrank ℝ E - 1]) r := by
-  haveI := isFiniteMeasure_restrict_sphere (0 : E) one_pos
+  have := isFiniteMeasure_restrict_sphere (0 : E) one_pos
   obtain ⟨hr1, hr2⟩ := abs_lt.mp hr
   have hS : MeasurableSet (sphere (0 : E) 1) := isClosed_sphere.measurableSet
   have hmem : ∀ t ∈ Ioo (-R) R, ∀ ω ∈ sphere (0 : E) 1, c + t • ω ∈ O :=

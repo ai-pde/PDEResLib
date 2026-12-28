@@ -1132,8 +1132,8 @@ theorem dyadic_decomposition (hm : 0 < m) {U : Set (EM m)} (hU : IsOpen U)
       (⋃ n, closedCube (z n) (s n)) = U := by
   have hinf := dFam_infinite hm hσ hU hne
   have hctble : (dFam σ U).Countable := Set.to_countable _
-  haveI := hctble.to_subtype
-  haveI := hinf.to_subtype
+  have := hctble.to_subtype
+  have := hinf.to_subtype
   obtain ⟨d⟩ := nonempty_denumerable ↥(dFam σ U)
   set e : ℕ ≃ ↥(dFam σ U) := (Denumerable.eqv ↥(dFam σ U)).symm with he
   refine ⟨fun n ↦ dctr σ (e n).1.1 (e n).1.2,

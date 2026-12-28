@@ -111,8 +111,8 @@ theorem totallyBounded_of_forall_exists_equicontinuousOn {ι : Type*} {Ω : Set 
     obtain ⟨b, hb, hab⟩ := mem_iUnion₂.1 (hFcov hm)
     exact ⟨⟨b, hb⟩, hab⟩
   choose code hcode using hcode
-  haveI : ∀ i : s, Finite (t i) := fun i ↦ (htf i).to_subtype
-  haveI := htFf.to_subtype
+  have : ∀ i : s, Finite (t i) := fun i ↦ (htf i).to_subtype
+  have := htFf.to_subtype
   refine ⟨(i : s) → t i → tF, inferInstance, code, fun u v huv ↦ ?_⟩
   -- two elements with the same code are close on every piece
   have hclose : ∀ i ∈ s, ∀ x ∈ B i, ‖a u i x - a v i x‖ ≤ 4 * ε := by
@@ -287,7 +287,7 @@ theorem enorm_coneAverage_sub_le {g : E → F} (hg : StronglyMeasurable g) {c : 
     simpa using hw _ hz'
   have hint : ∀ w : E, (∀ y ∈ B, w + y ∈ U) → IntegrableOn g (ball (w + ρ • c) R) μ := by
     intro w hw
-    haveI : IsFiniteMeasure (μ.restrict (ball (w + ρ • c) R)) :=
+    have : IsFiniteMeasure (μ.restrict (ball (w + ρ • c) R)) :=
       isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
     exact (hgq.mono_measure (Measure.restrict_mono (hsub w hw) le_rfl)).integrable hq
   set X := ball (x + ρ • c) R

@@ -242,14 +242,14 @@ theorem integrable_sub_goodPart (hf : Integrable f) : Integrable (f - goodPart f
 /-- The bad parts are integrable. -/
 theorem integrable_badPart (hf : Integrable f) (Q : DyadicCube n) : Integrable (badPart f l Q) := by
   rw [badPart, integrable_indicator_iff Q.measurableSet_set]
-  haveI : IsFiniteMeasure (volume.restrict Q.set) :=
+  have : IsFiniteMeasure (volume.restrict Q.set) :=
     isFiniteMeasure_restrict.mpr Q.volume_set_ne_top
   exact hf.integrableOn.sub (integrable_const _)
 
 /-- **Mean zero**: `∫ b_Q = 0`. -/
 theorem integral_badPart (Q : DyadicCube n) : ∫ x, badPart f l Q x = 0 := by
   rw [badPart, integral_indicator Q.measurableSet_set]
-  haveI : IsFiniteMeasure (volume.restrict Q.set) :=
+  have : IsFiniteMeasure (volume.restrict Q.set) :=
     isFiniteMeasure_restrict.mpr Q.volume_set_ne_top
   exact integral_sub_average (volume.restrict Q.set) f
 

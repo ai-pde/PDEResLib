@@ -323,7 +323,7 @@ theorem Dab_Dab_sqrtM1_le (B : Background) (Wt : SpatialWeight) (t b β : MI) : 
   rw [PhaseSpace.length_lX, show PhaseSpace.mabs β = β.abs from rfl]
   calc _ = C * bracket (B'.Vring s X V) ^ (b.abs + 2 * t.abs + β.abs) * √(B'.M1 s X V) := by
         simp only [SymCalc.jv, SymCalc.vr, div_pow]; field_simp; ring
-    _ ≤ _ := by gcongr; first | exact hC | exact hJ | omega
+    _ ≤ _ := by gcongr; omega
 
 /-- `|D_{t,b} Φᵢ| ≲ ⟨V̊⟩^{2(|t|+|b|+2)} M₁^{1/2}`, uniformly over siblings and `s ≥ 0`. -/
 theorem Dab_basis_le (B : Background) (Wt : SpatialWeight) (i : Fin 5) (t b : MI) :

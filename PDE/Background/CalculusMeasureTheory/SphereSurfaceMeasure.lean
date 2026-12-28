@@ -229,7 +229,7 @@ lemma h_fin_area_sphere_a (a : E) (ε : ℝ) :
     rw [h_empty, MeasureTheory.measure_empty]
     exact ENNReal.zero_ne_top
   · rw [Metric.sphere_zero]
-    haveI : NullSingletonClass (μH[(2 : ℝ)] : Measure E) :=
+    have : NullSingletonClass (μH[(2 : ℝ)] : Measure E) :=
       MeasureTheory.Measure.nullSingletonClass_hausdorff (X := E) (d := 2) (by norm_num)
     have h1 : surfaceArea {a} = 0 := by
       unfold surfaceArea
@@ -247,7 +247,7 @@ lemma h_fin_area_sphere_b (b : E) (ε : ℝ) :
     rw [h_empty, MeasureTheory.measure_empty]
     exact ENNReal.zero_ne_top
   · rw [Metric.sphere_zero]
-    haveI : NullSingletonClass (μH[(2 : ℝ)] : Measure E) :=
+    have : NullSingletonClass (μH[(2 : ℝ)] : Measure E) :=
       MeasureTheory.Measure.nullSingletonClass_hausdorff (X := E) (d := 2) (by norm_num)
     have h1 : surfaceArea {b} = 0 := by
       unfold surfaceArea
@@ -392,7 +392,7 @@ lemma integrableOn_compact_surface_of_continuousOn
   {S : Set E} (h_compact : IsCompact S) (h_area : surfaceArea S ≠ ⊤)
   (f : E → ℝ) (hf_cont : ContinuousOn f S) :
   IntegrableOn f S surfaceArea := by
-  haveI : MeasureTheory.IsFiniteMeasure (surfaceArea.restrict S) :=
+  have : MeasureTheory.IsFiniteMeasure (surfaceArea.restrict S) :=
     isFiniteMeasure_restrict.mpr h_area
   obtain ⟨C, hC⟩ := h_compact.exists_bound_of_continuousOn hf_cont
   exact MeasureTheory.Integrable.of_bound (hf_cont.aestronglyMeasurable h_compact.isClosed.measurableSet) C
@@ -405,7 +405,7 @@ lemma integrableOn_frontier_of_continuousOn
   (f : E → ℝ)
   (hf_cont : ContinuousOn f (frontier Ω)) :
   IntegrableOn f (frontier Ω) surfaceArea := by
-  haveI : MeasureTheory.IsFiniteMeasure (surfaceArea.restrict (frontier Ω)) :=
+  have : MeasureTheory.IsFiniteMeasure (surfaceArea.restrict (frontier Ω)) :=
     isFiniteMeasure_restrict.mpr h_area
   obtain ⟨C, hC⟩ := (h_bounded.isCompact_closure.of_isClosed_subset
     isClosed_frontier frontier_subset_closure).exists_bound_of_continuousOn hf_cont

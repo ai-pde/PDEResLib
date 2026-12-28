@@ -509,7 +509,7 @@ theorem MemWkp.setIntegral_sq_div_norm_sq_le_ball (hn : 3 ≤ finrank ℝ E) {r 
         ∫ x in ball 0 r, (‖weakFDeriv μ ⟨ball 0 r, isOpen_ball⟩ u x‖ ^ 2 + u x ^ 2 / r ^ 2) ∂μ := by
   set B : Opens E := ⟨ball 0 r, isOpen_ball⟩
   set ν := μ.restrict (ball (0 : E) r)
-  haveI : IsFiniteMeasure ν := isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
+  have : IsFiniteMeasure ν := isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
   set C := inverseSquareBallConst (finrank ℝ E)
   have hC : 0 ≤ C := (inverseSquareBallConst_pos hn).le
   obtain ⟨φ, hφ⟩ := hu.exists_testFunction_tendsto_of_convex one_le_two ENNReal.ofNat_ne_top

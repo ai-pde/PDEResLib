@@ -89,7 +89,7 @@ omit [CompleteSpace V] in
 private theorem locallyIntegrableOn_of_memLp {E : Type*} [NormedAddCommGroup E]
     {r : ℝ≥0∞} (hr : 1 ≤ r) {f : ℝ → E} (hf : MemLp f r (volume.restrict (Ioo a b))) :
     LocallyIntegrableOn f (Ioo a b) := by
-  haveI : IsFiniteMeasure (volume.restrict (Ioo a b)) :=
+  have : IsFiniteMeasure (volume.restrict (Ioo a b)) :=
     isFiniteMeasure_restrict.2 measure_Ioo_lt_top.ne
   exact IntegrableOn.locallyIntegrableOn (hf.integrable hr)
 
@@ -127,7 +127,7 @@ theorem memW_of_forall_weak_initial (hab : a < b) {S : Set V}
   refine G.memW_of_forall_hasWeakLineDeriv_apply hS hp hq hu hw fun v hv ↦ ?_
   have hwv : MemLp (fun t ↦ w t v) q (volume.restrict (Ioo a b)) :=
     (ContinuousLinearMap.apply ℝ ℝ v).comp_memLp' hw
-  haveI : IsFiniteMeasure (volume.restrict (Ioo a b)) :=
+  have : IsFiniteMeasure (volume.restrict (Ioo a b)) :=
     isFiniteMeasure_restrict.2 measure_Ioo_lt_top.ne
   exact hasWeakLineDeriv_of_forall_integral_mul_deriv_eq hab
     (locallyIntegrableOn_of_memLp hp ((ContinuousLinearMap.apply ℝ ℝ v).comp_memLp'
@@ -182,7 +182,7 @@ theorem MemW.continuousRep_left_eq_of_forall_weak_initial [p.HolderConjugate q] 
       -∫ t in Ioo a b, G.jι (u t) v * deriv η t =
         η a * ⟪u₀, G.ι v⟫ + ∫ t in Ioo a b, w t v * η t) :
     G.continuousRep a b u a = u₀ := by
-  haveI : IsFiniteMeasure (volume.restrict (Ioo a b)) :=
+  have : IsFiniteMeasure (volume.restrict (Ioo a b)) :=
     isFiniteMeasure_restrict.2 measure_Ioo_lt_top.ne
   exact G.eq_left_of_forall_weak_initial hab hS (hW.continuousOn_continuousRep hab)
     (hW.continuousRep_ae_eq hab) (hW.memLp_deriv.integrable (ENNReal.HolderConjugate.one_le q p))

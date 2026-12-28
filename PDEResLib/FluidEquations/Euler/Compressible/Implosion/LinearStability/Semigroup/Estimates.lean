@@ -221,7 +221,7 @@ theorem fd_pow_bound {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [Fin
     [Nontrivial V] (b : V →L[ℂ] V) {r : ℝ} (hr : 0 < r)
     (hev : ∀ μ : ℂ, ∀ w : V, w ≠ 0 → b w = μ • w → ‖μ‖ < r) :
     ∃ C : ℝ, ∀ n : ℕ, ‖b ^ n‖ ≤ C * r ^ n := by
-  haveI : CompleteSpace V := FiniteDimensional.completeSpace ℂ V
+  have : CompleteSpace V := FiniteDimensional.completeSpace ℂ V
   set r' : NNReal := ⟨r, hr.le⟩
   have hσ : ∀ z ∈ spectrum ℂ b, ‖z‖₊ < r' := by
     intro z hz
@@ -286,7 +286,7 @@ theorem unstable_backward {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
       TL.generator x = z • (x : H) → -lamU < z.re) :
     ∃ C : ℝ, ∀ t : ℝ, 0 ≤ t → ∀ f : H, Q f = f → ‖f‖ ≤ C * Real.exp (lamU * t) * ‖TL t f‖ := by
   set V : Submodule ℂ H := LinearMap.range (Q : H →ₗ[ℂ] H)
-  haveI := hfin
+  have := hfin
   have hVc : IsClosed (V : Set H) := Submodule.isClosed_of_finiteDimensional V
   have hQV : ∀ f, f ∈ V → Q f = f := by
     rintro _ ⟨y, rfl⟩
@@ -314,8 +314,8 @@ theorem unstable_backward {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
     have hmemW : ∀ x, x ∈ W ↔ x ∈ V ∧ TL 1 x = ν • x := fun x ↦ by
       simp only [W, Submodule.mem_inf, LinearMap.mem_ker, LinearMap.sub_apply,
         LinearMap.smul_apply, LinearMap.id_apply, ContinuousLinearMap.coe_coe, sub_eq_zero]
-    haveI : FiniteDimensional ℂ W := Submodule.finiteDimensional_of_le hWV
-    haveI : Nontrivial W := nontrivial_of_ne (⟨v, (hmemW v).2 ⟨hv, hvν⟩⟩ : W) 0
+    have : FiniteDimensional ℂ W := Submodule.finiteDimensional_of_le hWV
+    have : Nontrivial W := nontrivial_of_ne (⟨v, (hmemW v).2 ⟨hv, hvν⟩⟩ : W) 0
       (fun h ↦ hv0 (congrArg Subtype.val h))
     have hAW : ∀ x : W, TL.generator ⟨(x : H), hD x (hWV x.2)⟩ ∈ W := by
       intro x

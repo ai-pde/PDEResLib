@@ -257,7 +257,7 @@ theorem det_shearMatrix (ℓ : (Fin n → ℝ) →L[ℝ] ℝ) : (shearMatrix ℓ
   · subst hi
     have h0 : Fin.init (Pi.single (Fin.last n) (1 : ℝ) : E n) = 0 := by
       funext j
-      simp [Fin.init, Pi.single_apply, (Fin.castSucc_lt_last j).ne]
+      simp [Fin.init, (Fin.castSucc_lt_last j).ne]
     simp [h0]
   · simp [hi]
 
@@ -294,8 +294,8 @@ theorem measurePreserving_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ
     ← hc]
   refine lintegral_congr fun x ↦ ?_
   by_cases hx : flatten x0 γ x ∈ s
-  · simp [Set.indicator_apply, hx]
-  · simp [Set.indicator_apply, hx]
+  · simp [hx]
+  · simp [hx]
 
 /-- **Change of variables for Bochner integrals**: `∫ g(Φ(x)) dx = ∫ g(y) dy`. -/
 theorem integral_comp_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : ContDiff ℝ 1 γ)

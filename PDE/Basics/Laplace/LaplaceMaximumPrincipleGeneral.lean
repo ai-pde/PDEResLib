@@ -139,7 +139,7 @@ lemma boundary_nonempty_of_isBounded (hE : 0 < Module.finrank ℝ E) {Ω : Set E
   have h_cl : closure Ω = Ω := subset_antisymm h_empty subset_closure
   have h_clopen : IsClopen Ω := ⟨h_cl ▸ isClosed_closure, hΩ_open⟩
   have h_univ : Ω = Set.univ := h_clopen.eq_univ hΩ_ne
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos hE
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos hE
   exact NormedSpace.unbounded_univ ℝ E (h_univ ▸ hΩ_bdd)
 
 /-- The topological boundary `closure Ω \ Ω` of a bounded open set is compact. -/

@@ -163,13 +163,13 @@ theorem isCompactOperator_inclusionOfMemWkp_of_hasConeCondition
     (h : ∀ ⦃f : E → F⦄, MemWkp μ Ω p k f → MemWkp μ Ω q j f) :
     IsCompactOperator (inclusionOfMemWkp μ Ω F h) := by
   obtain ⟨a, ha1, ha, hpa, haq⟩ := exists_intermediate_exponent (E := E) (q := q) Fact.out hp hpq
-  haveI : Fact (1 ≤ a) := ⟨ha1⟩
+  have : Fact (1 ≤ a) := ⟨ha1⟩
   have h₁ : ∀ ⦃f : E → F⦄, MemWkp μ Ω p k f → MemWkp μ Ω a (j + 1) f := fun f hf ↦
     hf.memWkp_of_hasConeCondition hΩ hb Fact.out hp hjk ha1 hpa
   have h₂ : ∀ ⦃f : E → F⦄, MemWkp μ Ω a (j + 1) f → MemWkp μ Ω q j f := fun f hf ↦
     hf.memWkp_of_hasConeCondition hΩ hb ha1 ha (Nat.le_succ j) Fact.out (Or.inr (by
       push_cast
-      (rw [add_sub_cancel_left, one_div] at * <;> assumption)))
+      (rw [add_sub_cancel_left, one_div] at *; assumption)))
   have hK := (isCompactOperator_inclusionOfMemWkp_succ_of_hasConeCondition hΩ hb ha hq haq
     h₂).comp_clm (inclusionOfMemWkp μ Ω F h₁)
   have heq : ⇑(inclusionOfMemWkp μ Ω F h) =

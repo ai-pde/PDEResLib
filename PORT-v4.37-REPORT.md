@@ -287,5 +287,13 @@ renames, for example `enorm` → `eNorm`, `if_pos` → `ite_eq_left` and
   weights.
 - Seven deprecated Mathlib imports, in 11 files, were replaced.
 
-The API catalogue (2,736 names) is identical before and after. About 900 style suggestions from
-Lean's linters remain.
+The API catalogue (2,736 names) is identical before and after.
+
+## Style warnings
+
+728 of the remaining 925 warnings are gone too: `haveI` and `letI` became `have` and `let` in
+proofs, and unused `simp` arguments and tactics that did nothing were removed. No statement changed,
+and the API catalogue is again identical.
+
+197 warnings are left on purpose: the known `sorry` in `Lemma104.lean`, and 196 about unused
+hypotheses, section variables and names, where most fixes would change a theorem's statement.

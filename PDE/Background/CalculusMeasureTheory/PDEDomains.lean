@@ -43,10 +43,10 @@ noncomputable def E_to_EN2 : E ≃ₗᵢ[ℝ] EN 2 :=
       congr 1
       ext i
       · have h_lt : (Fin.castSucc i).val < 2 := i.isLt
-        simp; try rfl
+        simp
         aesop
       · have h_nlt : ¬((Fin.last 2).val < 2) := by decide
-        simp; try rfl
+        simp; rfl
     )
 /-!
 ### Domain Definitions

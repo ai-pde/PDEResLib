@@ -85,7 +85,7 @@ lemma integrableOn_frontier_of_continuousOn (hm : 0 < m) (hΩ : IsOpen Ω) (hb :
     (Metric.isCompact_of_isClosed_isBounded isClosed_closure hb.closure).of_isClosed_subset
       isClosed_frontier frontier_subset_closure
   obtain ⟨M, hM⟩ := hcl.exists_bound_of_continuousOn hf
-  haveI : IsFiniteMeasure (μHE[m].restrict (frontier Ω)) :=
+  have : IsFiniteMeasure (μHE[m].restrict (frontier Ω)) :=
     isFiniteMeasure_restrict.mpr (measure_frontier_lt_top hm hΩ hb hC1).ne
   refine Integrable.of_bound (hf.aestronglyMeasurable isClosed_frontier.measurableSet) M ?_
   filter_upwards [ae_restrict_mem isClosed_frontier.measurableSet] with x hx using hM x hx
@@ -109,7 +109,7 @@ theorem hasDerivAt_setIntegral_of_continuousOn {μ : Measure (EN m)} {K K' : Set
     hcont.comp (continuousOn_id.prodMk continuousOn_const) fun x hx ↦ ⟨hKK' hx, hτ⟩
   have hslice' : ∀ τ ∈ Icc (t - δ) (t + δ), ContinuousOn (fun x ↦ f' x τ) K := fun τ hτ ↦
     hcont'.comp (continuousOn_id.prodMk continuousOn_const) fun x hx ↦ ⟨hKK' hx, hτ⟩
-  haveI : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.mpr hμK.ne
+  have : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.mpr hμK.ne
   have htI : t ∈ Icc (t - δ) (t + δ) := ⟨by linarith, by linarith⟩
   have key := hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (F := fun τ x ↦ f x τ) (F' := fun τ x ↦ f' x τ) (bound := fun _ ↦ M)
@@ -139,7 +139,7 @@ theorem continuousOn_setIntegral_of_continuousOn {μ : Measure (EN m)} {K K' : S
     (hcont : ContinuousOn (fun p : EN m × ℝ ↦ f p.1 p.2) (K' ×ˢ I)) :
     ContinuousOn (fun τ ↦ ∫ x in K, f x τ ∂μ) I := by
   obtain ⟨M, hM⟩ := (hK'.prod hI).exists_bound_of_continuousOn hcont
-  haveI : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.mpr hμK.ne
+  have : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.mpr hμK.ne
   refine continuousOn_of_dominated (bound := fun _ ↦ M) ?_ ?_ (integrable_const M) ?_
   · intro τ hτ
     exact (hcont.comp (continuousOn_id.prodMk continuousOn_const)

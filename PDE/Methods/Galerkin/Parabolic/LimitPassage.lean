@@ -41,7 +41,7 @@ noncomputable def uapproxLift
   have h_aesm :
       AEStronglyMeasurable (fun t ↦ uapprox G dCoeffs t)
         (volume.restrict (Set.Icc (0:ℝ) T)) := by
-    haveI : SecondCountableTopologyEither ℝ (H1U0 d U hU) := ⟨Or.inl inferInstance⟩
+    have : SecondCountableTopologyEither ℝ (H1U0 d U hU) := ⟨Or.inl inferInstance⟩
     exact h_uapprox_cont.aestronglyMeasurable
   -- (5) Bounded + AE-measurable on a finite-measure space ⟹ `MemLp`.
   have h_memLp :
@@ -112,15 +112,15 @@ lemma galerkin_H1U0_infinite (G : GalerkinBasis d U hU) :
       field_simp
     · rw [ite_eq_right hij, G.orthogonal_H1 hij, mul_zero, mul_zero]
   intro hfd
-  haveI := hfd
+  have := hfd
   exact Module.Finite.not_linearIndependent_of_infinite _ horth.linearIndependent
 
 /-- Infinite dimesionality of Basis otherwise Galerkin approx fails (NEED TO CONSTRUCT GALERKIN BASIS IN SOBOLEV) -/
 lemma galerkin_L2TH10U_infinite (G : GalerkinBasis d U hU) (T : ℝ) (hT : 0 < T) :
     ¬ FiniteDimensional ℝ (L2TH10U d U hU T) := by
-  haveI hfin : IsFiniteMeasure (volume.restrict (Set.Icc (0:ℝ) T)) :=
+  have hfin : IsFiniteMeasure (volume.restrict (Set.Icc (0:ℝ) T)) :=
     ⟨by rw [Measure.restrict_apply_univ]; exact measure_Icc_lt_top⟩
-  haveI hnz : NeZero (volume.restrict (Set.Icc (0:ℝ) T)) := by
+  have hnz : NeZero (volume.restrict (Set.Icc (0:ℝ) T)) := by
     refine ⟨fun h ↦ ?_⟩
     have h0 : (volume.restrict (Set.Icc (0:ℝ) T)) Set.univ = 0 := by rw [h]; rfl
     rw [Measure.restrict_apply_univ, Real.volume_Icc, sub_zero, ENNReal.ofReal_eq_zero] at h0
@@ -145,7 +145,7 @@ lemma galerkin_L2TH10U_infinite (G : GalerkinBasis d U hU) (T : ℝ) (hT : 0 < T
       · exact absurd h hpos.ne'
     exact norm_eq_zero.mp hc_zero
   intro hfd
-  haveI := hfd
+  have := hfd
   exact galerkin_H1U0_infinite G (FiniteDimensional.of_injective _ hinj)
 
 /-- dual is infinite dimensional -/
@@ -173,15 +173,15 @@ lemma galerkin_H1U0_dual_infinite (G : GalerkinBasis d U hU) :
       field_simp
     · rw [ite_eq_right hij, G.orthogonal_H1 hij, mul_zero, mul_zero]
   intro hfd
-  haveI := hfd
+  have := hfd
   exact Module.Finite.not_linearIndependent_of_infinite _ horth.linearIndependent
 
 /-- Bochner of galerkin dual infinite dimensional-/
 lemma galerkin_L2TH10U_dual_infinite (G : GalerkinBasis d U hU) (T : ℝ) (hT : 0 < T) :
     ¬ FiniteDimensional ℝ (L2TH10U_dual d U hU T) := by
-  haveI hfin : IsFiniteMeasure (volume.restrict (Set.Icc (0:ℝ) T)) :=
+  have hfin : IsFiniteMeasure (volume.restrict (Set.Icc (0:ℝ) T)) :=
     ⟨by rw [Measure.restrict_apply_univ]; exact measure_Icc_lt_top⟩
-  haveI hnz : NeZero (volume.restrict (Set.Icc (0:ℝ) T)) := by
+  have hnz : NeZero (volume.restrict (Set.Icc (0:ℝ) T)) := by
     refine ⟨fun h ↦ ?_⟩
     have h0 : (volume.restrict (Set.Icc (0:ℝ) T)) Set.univ = 0 := by rw [h]; rfl
     rw [Measure.restrict_apply_univ, Real.volume_Icc, sub_zero, ENNReal.ofReal_eq_zero] at h0
@@ -206,7 +206,7 @@ lemma galerkin_L2TH10U_dual_infinite (G : GalerkinBasis d U hU) (T : ℝ) (hT : 
       · exact absurd h hpos.ne'
     exact norm_eq_zero.mp hc_zero
   intro hfd
-  haveI := hfd
+  have := hfd
   exact galerkin_H1U0_dual_infinite G (FiniteDimensional.of_injective _ hinj)
 
 /-- `u'approx` is `MemLp 2` on `[0,T]`, from the square integrability of the coefficient
@@ -461,8 +461,8 @@ lemma galerkin_seq_extract_limits_inner
           (fun k ↦ inner ℝ (u'approxLift G T (dCoeffsSeq (subseq k)) (hreg (subseq k))) φ)
           atTop
           (𝓝 (inner ℝ w φ))) := by
-  haveI := G.separableSpace_H1U0
-  haveI := G.separableSpace_H1U0_dual
+  have := G.separableSpace_H1U0
+  have := G.separableSpace_H1U0_dual
   obtain ⟨B₁, hbx⟩ := uapproxLift_norm_bound G P T hT hθ hMpos hP_para hP_bdd f g dCoeffsSeq h_galerkin hreg
   obtain ⟨B₂, hby⟩ := u'approxLift_norm_bound G P T hT hθ hMpos hP_para hP_bdd f g dCoeffsSeq h_galerkin hreg
   obtain ⟨s, hsmono, ⟨u, hu⟩, ⟨w, hw⟩⟩ :=
@@ -756,7 +756,7 @@ lemma galerkin_bilinear_weak_limit
         φ t * inner ℝ (WkpU.toLp (u'approx G (dCoeffsSeq (subseq j)) t).val)
           (WkpU.toLp (G.w k).val))
       atTop (𝓝 (∫ t in Set.Icc (0:ℝ) T, φ t * (u' t) (G.w k))) := by
-    haveI : SecondCountableTopologyEither ℝ (H1U0 d U hU) := ⟨Or.inl inferInstance⟩
+    have : SecondCountableTopologyEither ℝ (H1U0 d U hU) := ⟨Or.inl inferInstance⟩
     have hVmem : MemLp (fun t ↦ φ t • G.w k) 2 (volume.restrict (Set.Icc (0:ℝ) T)) := by
       refine MemLp.of_bound (hφcont.smul continuous_const).aestronglyMeasurable
         (Cφ * ‖G.w k‖) ?_

@@ -314,7 +314,7 @@ theorem hasDerivAt_modifiedEnergy {c k : ℝ} (hc : 0 < c)
   have hint_u : Integrable fun x ↦ u x t ^ 2 := by
     apply (hu_cont_slice.fun_pow 2).integrable_of_hasCompactSupport
     exact hasCompactSupport_of_coneVanish (c := c) (R := R) (t := t) fun x hx ↦ by
-      simp only [Pi.pow_apply, hsupp x t hx.le]; norm_num
+      simp only [hsupp x t hx.le]; norm_num
   have hF_int : Integrable
       (fun x : ℝ ↦ dt u x t ^ 2 + c ^ 2 * dx u x t ^ 2 + k * u x t ^ 2)
       volume :=

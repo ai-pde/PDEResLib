@@ -244,7 +244,7 @@ theorem localMax_isPucciSub_core (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
       gcongr
       linarith
     -- pass to real numbers
-    haveI : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+    have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
     have hvolA : volume A = ENNReal.ofReal ((θ * R / 4) ^ d) * volume (ball (0 : E) 1) := by
       rw [hA, Measure.addHaar_ball volume x₀ (by positivity), finrank_euclideanSpace_fin]
     set β := (volume (ball (0 : E) 1)).toReal with hβdef

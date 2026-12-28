@@ -446,7 +446,7 @@ theorem weak_max_principle_c_nonneg (hn : 0 < n)
     (hsub : ∀ x ∈ U, ellipticOp A b c u x ≤ 0) :
     ∃ x ∈ frontier U, ∀ y ∈ closure U, u y ≤ max (u x) 0 := by
   classical
-  haveI : Nontrivial (EuclideanSpace ℝ (Fin n)) :=
+  have : Nontrivial (EuclideanSpace ℝ (Fin n)) :=
     ⟨EuclideanSpace.single ⟨0, hn⟩ 1, 0, by simp⟩
   have hcomp : IsCompact (closure U) := hUbdd.isCompact_closure
   have hfr_comp : IsCompact (frontier U) :=

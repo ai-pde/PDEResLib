@@ -163,7 +163,7 @@ private theorem lp_continuous_lpTY : Continuous (lpTY T P hcomm) := by
     fun s ↦ le_max_right s 0
 
 private theorem lp_continuous_lpS [CompleteSpace X] : Continuous (lpS T P hcomm) := by
-  haveI : CompleteSpace 𝒴 := FiniteDimensional.completeSpace ℂ 𝒴
+  have : CompleteSpace 𝒴 := FiniteDimensional.completeSpace ℂ 𝒴
   have hinv : Continuous fun s ↦ Ring.inverse (lpTY T P hcomm s) := by
     refine continuous_iff_continuousAt.2 fun s ↦ ?_
     have hU := lpTY_isUnit T P hcomm hP hu s
@@ -549,8 +549,8 @@ private theorem lp_core [IsScalarTower ℝ ℂ X] (T : C0Semigroup ℂ X) (P : X
       _ = κ * ε * dist (v : ℝ →ᵇ X) w := by
           rw [mul_comm, mul_assoc, mul_comm (Real.exp _), hcancel, norm_zero]; ring
       _ = _ := by rw [hκε]; norm_num
-  haveI : CompleteSpace B := Metric.isClosed_closedBall.completeSpace_coe
-  haveI : Nonempty B := ⟨⟨0, Metric.mem_closedBall_self hR0⟩⟩
+  have : CompleteSpace B := Metric.isClosed_closedBall.completeSpace_coe
+  have : Nonempty B := ⟨⟨0, Metric.mem_closedBall_self hR0⟩⟩
   set v := ContractingWith.fixedPoint Ψ hΨ
   have hfix : Ψ v = v := ContractingWith.fixedPoint_isFixedPt hΨ
   set h := hOf v
@@ -603,7 +603,7 @@ theorem exists_decaying_mildSolution (T : C0Semigroup ℂ X) (P : X →L[ℂ] X)
       ∃ a : X, P a = a ∧ ‖a‖ ≤ K * ‖x₀‖ ∧ ∃ u : ℝ → X,
         (∀ τ : ℝ, 0 ≤ τ → T.IsMildSolution F (x₀ + a) τ u) ∧
         ∀ t : ℝ, 0 ≤ t → ‖u t‖ ≤ K * Real.exp (-ω₁ * t) * ‖x₀‖ := by
-  haveI : IsScalarTower ℝ ℂ X := lp_isScalarTower
+  have : IsScalarTower ℝ ℂ X := lp_isScalarTower
   have hs' : ∀ t : ℝ, 0 ≤ t → ∀ x : X, P x = 0 →
       ‖T t x‖ ≤ max M 1 * Real.exp (-ω * t) * ‖x‖ :=
     fun t ht x hx ↦ (hs t ht x hx).trans (by gcongr; exact le_max_left M 1)

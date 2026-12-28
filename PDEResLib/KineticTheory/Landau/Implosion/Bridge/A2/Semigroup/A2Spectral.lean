@@ -41,8 +41,8 @@ theorem exists_gen_eigen_of_T1 (W : Submodule ℂ H) [FiniteDimensional ℂ W]
   have hmemW : ∀ x, x ∈ W' ↔ x ∈ W ∧ T 1 x = ν • x := fun x ↦ by
     simp only [W', Submodule.mem_inf, LinearMap.mem_ker, LinearMap.sub_apply,
       LinearMap.smul_apply, LinearMap.id_apply, ContinuousLinearMap.coe_coe, sub_eq_zero]
-  haveI : FiniteDimensional ℂ W' := Submodule.finiteDimensional_of_le hW'W
-  haveI : Nontrivial W' := nontrivial_of_ne (⟨v, (hmemW v).2 ⟨hv, hvν⟩⟩ : W') 0
+  have : FiniteDimensional ℂ W' := Submodule.finiteDimensional_of_le hW'W
+  have : Nontrivial W' := nontrivial_of_ne (⟨v, (hmemW v).2 ⟨hv, hvν⟩⟩ : W') 0
     (fun h ↦ hv0 (congrArg Subtype.val h))
   have hAW' : ∀ x : W', T.generator ⟨(x : H), hD x (hW'W x.2)⟩ ∈ W' := by
     intro x
@@ -195,7 +195,7 @@ theorem exists_refined_splitting (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
       ∀ (z : ℂ) (x : T.generator.domain), (x : H) ≠ 0 → Q' x = x →
         T.generator x = z • (x : H) → -lam' < z.re := by
   set V : Submodule ℂ H := LinearMap.range (Q : H →ₗ[ℂ] H)
-  haveI := hfin
+  have := hfin
   have hVc : IsClosed (V : Set H) := Submodule.isClosed_of_finiteDimensional V
   have hQV : ∀ f, f ∈ V → Q f = f := by
     rintro _ ⟨y, rfl⟩
@@ -287,7 +287,7 @@ theorem exists_refined_splitting (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
   · -- decay
     obtain ⟨C, hC⟩ := hdec
     set Wm : Submodule ℂ H := Vm.map V.subtype
-    haveI : FiniteDimensional ℂ Wm := inferInstance
+    have : FiniteDimensional ℂ Wm := inferInstance
     have hWmV : ∀ y ∈ Wm, ∃ v : V, v ∈ Vm ∧ (v : H) = y := fun y hy ↦ by
       obtain ⟨v, hv, rfl⟩ := hy; exact ⟨v, hv, rfl⟩
     have hDm : ∀ f ∈ Wm, f ∈ T.generator.domain := fun f hf ↦ by

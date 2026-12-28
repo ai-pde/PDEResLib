@@ -228,19 +228,19 @@ lemma averaging_lemma_spherical (R₀ : ℝ) (hR₀ : 0 < R₀)
             rw [mem_sphere] at hx
             exact mem_ball.mpr (hx ▸ hr_lt_R₀)
           have h_cont_sphere : ContinuousOn phi (sphere (0 : E) r) := h_cont.mono h_subset
-          haveI : IsFiniteMeasure (surfaceArea.restrict (sphere (0 : E) r)) := isFiniteMeasure_sphere r hr_pos
+          have : IsFiniteMeasure (surfaceArea.restrict (sphere (0 : E) r)) := isFiniteMeasure_sphere r hr_pos
           obtain ⟨C, hC⟩ := (isCompact_sphere (0 : E) r).bddAbove_image h_cont_sphere.norm
           refine MeasureTheory.Integrable.mono (integrable_const C) (ContinuousOn.aestronglyMeasurable h_cont_sphere isClosed_sphere.measurableSet) ?_
           rw [MeasureTheory.ae_restrict_iff' isClosed_sphere.measurableSet]
           exact Eventually.of_forall fun x hx ↦ by rw [Real.norm_eq_abs]; exact (hC (Set.mem_image_of_mem _ hx)).trans (le_abs_self C)
-        · haveI : IsFiniteMeasure (surfaceArea.restrict (sphere (0 : E) r)) := isFiniteMeasure_sphere r hr_pos
+        · have : IsFiniteMeasure (surfaceArea.restrict (sphere (0 : E) r)) := isFiniteMeasure_sphere r hr_pos
           exact integrable_const (phi 0)
     _ ≤ (1 / (4 * π * r^2)) * ∫ x in sphere 0 r, abs (phi x - phi 0) ∂surfaceArea := by
         rw [abs_mul, abs_of_pos h_c_pos]
         exact mul_le_mul_of_nonneg_left (by simp_rw [← Real.norm_eq_abs]; exact norm_integral_le_integral_norm _) h_c_pos.le
     _ < (1 / (4 * π * r^2)) * ∫ x in sphere 0 r, ε ∂surfaceArea := by
         have h_finite_meas : surfaceArea (sphere 0 r) < ⊤ := measure_sphere_lt_top _ hr_pos
-        haveI : IsFiniteMeasure (surfaceArea.restrict (sphere 0 r)) := ⟨by rw [Measure.restrict_apply MeasurableSet.univ, Set.univ_inter]; exact h_finite_meas⟩
+        have : IsFiniteMeasure (surfaceArea.restrict (sphere 0 r)) := ⟨by rw [Measure.restrict_apply MeasurableSet.univ, Set.univ_inter]; exact h_finite_meas⟩
         have h_int_rhs : IntegrableOn (fun _ ↦ ε) (sphere 0 r) surfaceArea := integrable_const ε
         have h_cont_abs : ContinuousOn (fun x ↦ abs (phi x - phi 0)) (sphere 0 r) := ContinuousOn.abs (ContinuousOn.sub (h_cont.mono (fun x hx ↦ by rw [mem_sphere] at hx; exact mem_ball.mpr (hx.symm ▸ hr_lt_R₀))) continuousOn_const)
         obtain ⟨C, hC⟩ := (isCompact_sphere 0 r).exists_bound_of_continuousOn h_cont_abs
@@ -347,7 +347,7 @@ lemma continuousOn_spherical_mean (u : E → ℝ) (x₀ : E) (R : ℝ)
       exact (ContinuousOn.comp h_cont_u (continuous_const.add (continuous_id.const_smul r')).continuousOn h_mapsTo_y).aestronglyMeasurable isClosed_sphere.measurableSet
 
     have h_bound_integrable : IntegrableOn (fun _ ↦ M) (sphere 0 1) surfaceArea := by
-      haveI : IsFiniteMeasure (surfaceArea.restrict (sphere 0 1)) := by
+      have : IsFiniteMeasure (surfaceArea.restrict (sphere 0 1)) := by
         refine ⟨lt_top_iff_ne_top.mpr (fun h_top ↦ ?_)⟩
         have h_zero : (surfaceArea (sphere 0 1)).toReal = 0 := by simp_all
         rw [unit_sphere_area_hausdorff] at h_zero

@@ -125,7 +125,7 @@ lemma integral_comp_smul_indicator_gaussian {δ s : ℝ} {n : ℕ} (hs : 0 < s) 
     ∫ z : E n, Set.indicator {w : E n | δ / s ≤ ‖s⁻¹ • w‖} (fun w ↦ Real.exp (-‖s⁻¹ • w‖^2)) z =
     s ^ (n : ℝ) * ∫ z : E n, Set.indicator {w : E n | δ / s ≤ ‖w‖} (fun w ↦ Real.exp (-‖w‖^2)) z := by
 
-  haveI : Nonempty (Fin n) := ⟨⟨0, Nat.pos_of_ne_zero hn⟩⟩
+  have : Nonempty (Fin n) := ⟨⟨0, Nat.pos_of_ne_zero hn⟩⟩
 
   have h_LHS : ∫ z : E n, Set.indicator {w : E n | δ / s ≤ ‖s⁻¹ • w‖} (fun w ↦ Real.exp (-‖s⁻¹ • w‖^2)) z =
     ∫ z : E n, (fun y : ℝ ↦ Set.indicator {u : ℝ | δ / s ≤ |s⁻¹ * u|} (fun u ↦ Real.exp (-(s⁻¹ * u)^2)) y) ‖z‖ := by
@@ -326,7 +326,7 @@ lemma integrable_norm_rpow_two_mul_gaussianND :
       simp
     rw [h_zero]
     exact integrable_zero _ _ _
-  · haveI : Nonempty (Fin n) := ⟨⟨0, Nat.pos_of_ne_zero hn⟩⟩
+  · have : Nonempty (Fin n) := ⟨⟨0, Nat.pos_of_ne_zero hn⟩⟩
     apply (MeasureTheory.integrable_fun_norm_addHaar volume (f := fun y : ℝ ↦ y ^ (2 : ℝ) * Real.exp (-y^2))).mpr
     have h_dim : Module.finrank ℝ (E n) = n := finrank_euclideanSpace_fin
     rw [h_dim]

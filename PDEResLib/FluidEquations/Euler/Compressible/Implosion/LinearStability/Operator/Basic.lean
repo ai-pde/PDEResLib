@@ -196,8 +196,8 @@ theorem opE_embed (bg : Background) (s : ℝ) (Ut : ℝ → R3 → R3) (Pt Bt : 
       PiLp.neg_apply, PiLp.smul_apply, smul_eq_mul, Implosion.gradient_apply_e3, div3, inner_eq_sum,
       Fin.sum_univ_three, uIdx]
     norm_num [Fin.ext_iff]
-    simp only [e3, fin3_mk_two]
-    try ring
+    simp only [e3]
+    ring
 
 
 variable (P : ImplodingProfile)

@@ -32,8 +32,8 @@ theorem exists_weakTendsto_subseq_of_norm_le {E : Type*} [NormedAddCommGroup E]
     ∃ (s : ℕ → ℕ) (y : E), StrictMono s ∧ WeakTendsto (fun n ↦ x (s n)) y := by
   let S := (Submodule.span ℝ (Set.range x)).topologicalClosure
   have hS : IsClosed (S : Set E) := Submodule.isClosed_topologicalClosure _
-  haveI : CompleteSpace S := hS.isComplete.completeSpace_coe
-  haveI : TopologicalSpace.SeparableSpace S := by
+  have : CompleteSpace S := hS.isComplete.completeSpace_coe
+  have : TopologicalSpace.SeparableSpace S := by
     apply TopologicalSpace.IsSeparable.separableSpace
     rw [Submodule.topologicalClosure_coe]
     exact (Set.countable_range x).isSeparable.span.closure

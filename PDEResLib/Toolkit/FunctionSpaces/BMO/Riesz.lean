@@ -214,7 +214,7 @@ theorem seminorm_riesz_le (hn : 0 < n) (j : Fin n) :
   choose S hSm hSfin hStail using htail
   set gk : ℕ → EuclideanSpace ℝ (Fin n) → ℂ := fun k ↦ (S k).indicator g with hgkdef
   have hgk_int : ∀ k, Integrable (gk k) := fun k ↦ by
-    haveI := isFiniteMeasure_restrict.2 (hSfin k).ne
+    have := isFiniteMeasure_restrict.2 (hSfin k).ne
     exact IntegrableOn.integrable_indicator
       (((Lp.memLp g).restrict (S k)).integrable one_le_two) (hSm k)
   have hgk_bd : ∀ k, ∀ᵐ x, ‖gk k x‖ ≤ M := fun k ↦ by
@@ -262,7 +262,7 @@ theorem seminorm_riesz_le (hn : 0 < n) (j : Fin n) :
       (s := cube c r) (by rw [volume_cube c hr.le]; exact ENNReal.ofReal_ne_top)
   have hL2cube : ∀ (w : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin n)))) (c) (r : ℝ), 0 < r →
       IntegrableOn (w : EuclideanSpace ℝ (Fin n) → ℂ) (cube c r) := fun w c r hr ↦ by
-    haveI : IsFiniteMeasure (volume.restrict (cube c r)) :=
+    have : IsFiniteMeasure (volume.restrict (cube c r)) :=
       ⟨by rw [Measure.restrict_apply_univ, volume_cube c hr.le]; exact ENNReal.ofReal_lt_top⟩
     exact ((Lp.memLp w).restrict _).integrable one_le_two
   calc seminorm (riesz j g : EuclideanSpace ℝ (Fin n) → ℂ)
@@ -288,7 +288,7 @@ theorem memBMO_riesz (hn : 0 < n) :
     (hbound j g M hM).trans (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right
       (Finset.single_le_sum (fun i _ ↦ (hC i).le) (Finset.mem_univ j)) hM0))
   refine ⟨MemBMOOn.mk (fun c r hr _ ↦ ?_) (hle.trans_lt ENNReal.ofReal_lt_top), hle⟩
-  haveI := isFiniteMeasure_restrict.2
+  have := isFiniteMeasure_restrict.2
     (show volume (cube c r) ≠ ⊤ by rw [volume_cube c hr.le]; exact ENNReal.ofReal_ne_top)
   exact ((Lp.memLp _).restrict _).integrable one_le_two
 

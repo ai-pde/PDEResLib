@@ -163,8 +163,8 @@ theorem isCollisionInvariant_of_smallDisplacementDirichletForm_eq_zero
       apply measure_mono_null _ (ae_iff.1 ha)
       intro w hw he
       exact hw.2.2.2 (he (hpos w hw))
-    haveI : (sphereMeasure d).IsOpenPosMeasure := by unfold sphereMeasure; infer_instance
-    haveI : μ.IsOpenPosMeasure := by dsimp [μ]; infer_instance
+    have : (sphereMeasure d).IsOpenPosMeasure := by unfold sphereMeasure; infer_instance
+    have : μ.IsOpenPosMeasure := by dsimp [μ]; infer_instance
     exact (Measure.measure_pos_of_mem_nhds μ hy).ne' hnull
   exact sub_eq_zero.mp ((linearizedDifference_sqrtMaxwellian_eq_zero_iff ψ x).1 hzeroD)
 
@@ -368,7 +368,7 @@ theorem exists_isCollisionInvariant_of_smallDisplacementDirichletForm_eq_zero
     (PDEResLib.tendsto_bumpOfRadius_rOut (Vel d)).comp (tendsto_nhdsWithin_iff.2
       ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
         .of_forall fun _ ↦ Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
-  haveI : NeZero d := ⟨by omega⟩
+  have : NeZero d := ⟨by omega⟩
   refine exists_isCollisionInvariant_of_ae_pointwise_limit
     (f := fun n ↦ (φ n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] ψ)
     (fun n ↦ isCollisionInvariant_convolution_of_smallDisplacementDirichletForm_eq_zero

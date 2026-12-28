@@ -59,7 +59,7 @@ theorem integral_mul_transportDeriv (f : L²) (φ : phaseTestFunctions d) :
 private theorem integrableOn_mul_of_memLp {T : ℝ} {g : ℝ → ℝ}
     (hg : MemLp g 2 (volume.restrict (Ioo 0 T))) {b : ℝ → ℝ} (hb : Continuous b)
     (hbc : HasCompactSupport b) : IntegrableOn (fun t ↦ g t * b t) (Ioo 0 T) := by
-  haveI : IsFiniteMeasure (volume.restrict (Ioo (0 : ℝ) T)) :=
+  have : IsFiniteMeasure (volume.restrict (Ioo (0 : ℝ) T)) :=
     isFiniteMeasure_restrict.2 measure_Ioo_lt_top.ne
   obtain ⟨C, hC⟩ := hb.bounded_above_of_compact_support hbc
   exact (hg.integrable one_le_two).mul_bdd hb.aestronglyMeasurable (ae_of_all _ hC)

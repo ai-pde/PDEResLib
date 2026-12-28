@@ -934,9 +934,9 @@ theorem exists_reflectExt {p : ℝ≥0∞} [Fact (1 ≤ p)] {V : Set (Fin d → 
   have hAm : MeasurableSet (V ∩ H) := hAo.measurableSet
   have hpre : reflect i c ⁻¹' (H' ∩ V) ⊆ V ∩ H := by
     rw [inter_comm]; exact preimage_posPart_subset hVR
-  haveI : IsFiniteMeasure (μU d V) :=
+  have : IsFiniteMeasure (μU d V) :=
     ⟨by rw [μU, Measure.restrict_apply_univ]; exact hVb.measure_lt_top⟩
-  haveI : IsFiniteMeasure (μU d (V ∩ H)) :=
+  have : IsFiniteMeasure (μU d (V ∩ H)) :=
     ⟨by rw [μU, Measure.restrict_apply_univ]; exact (hVb.subset inter_subset_left).measure_lt_top⟩
   -- the data of `u`
   set f : (Fin d → ℝ) → ℝ := ⇑u with hfdef

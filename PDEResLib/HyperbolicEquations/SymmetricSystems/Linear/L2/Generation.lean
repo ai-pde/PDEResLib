@@ -129,7 +129,7 @@ theorem isClosed_range_sub_of_le {E : Type*} [NormedAddCommGroup E] [NormedSpace
     (hlow : ∀ x : A.domain, d * ‖(x : E)‖ ≤ ‖c • (x : E) - A x‖) :
     IsClosed (Set.range fun x : A.domain ↦ c • (x : E) - A x) := by
   set G := A.graph
-  haveI : CompleteSpace G := hA.completeSpace_coe
+  have : CompleteSpace G := hA.completeSpace_coe
   let Ψ : G →L[ℂ] E :=
     (c • ContinuousLinearMap.fst ℂ E E - ContinuousLinearMap.snd ℂ E E).comp G.subtypeL
   have hΨ : ∀ p : G, Ψ p = c • (p : E × E).1 - (p : E × E).2 := fun p ↦ rfl

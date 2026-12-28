@@ -56,7 +56,7 @@ theorem besselCLM_toDist (σ s t : ℝ) (h : t = s - σ) (u : χ.BesovSpace s p 
 
 /-- **Completeness**: `B^s_{p,q}` is a Banach space for every `s ∈ ℝ`, `1 ≤ p, q ≤ ∞`. -/
 instance completeSpace (s : ℝ) : CompleteSpace (χ.BesovSpace s p q) := by
-  haveI : CompleteSpace (χ.BesovSpace 1 p q) := χ.completeSpace_of_pos (s := 1) one_pos
+  have : CompleteSpace (χ.BesovSpace 1 p q) := χ.completeSpace_of_pos (s := 1) one_pos
   set A := χ.besselCLM (p := p) (q := q) (s - 1) s 1 (by ring)
   set B := χ.besselCLM (p := p) (q := q) (1 - s) 1 s (by ring)
   have hBA : ∀ u, B (A u) = u := fun u ↦ by

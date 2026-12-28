@@ -146,7 +146,7 @@ theorem convolutionExists_schwartz (φ : 𝓢(V, ℂ)) {h : V → ℂ} (hh : Mem
     ConvolutionExists (φ : V → ℂ) h (ContinuousLinearMap.mul ℂ ℂ) volume := by
   intro x
   have hr : r⁻¹ ≤ 1 := ENNReal.inv_le_one.2 Fact.out
-  haveI : ENNReal.HolderTriple (1 - r⁻¹)⁻¹ r 1 :=
+  have : ENNReal.HolderTriple (1 - r⁻¹)⁻¹ r 1 :=
     ⟨by rw [inv_inv, inv_one, tsub_add_cancel_of_le hr]⟩
   have h1 : MemLp (fun t ↦ h (x - t)) r volume :=
     hh.comp_measurePreserving (Measure.measurePreserving_sub_left volume x)

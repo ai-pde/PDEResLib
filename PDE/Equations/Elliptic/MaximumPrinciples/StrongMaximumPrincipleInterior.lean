@@ -34,8 +34,8 @@ private lemma ellipticOp_const_zero {n : ℕ}
     have : fderiv ℝ (fun _ : EuclideanSpace ℝ (Fin n) ↦ (0 : ℝ)) x = 0 :=
       (hasFDerivAt_const (0 : ℝ) x).fderiv
     rw [this]; simp
-  simp only [Pi.zero_apply, zero_mul, add_zero, h_hess, h_fderiv, mul_zero,
-    Finset.sum_const_zero, neg_zero, zero_add]
+  simp only [add_zero, h_hess, h_fderiv, mul_zero,
+    Finset.sum_const_zero, neg_zero]
 
 /-- The elliptic operator negates: `L(-u) = -L(u)`. -/
 private lemma ellipticOp_neg_eq {n : ℕ}

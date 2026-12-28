@@ -93,7 +93,7 @@ theorem fundamentalSolution_sub_of_mem_sphere {x₀ x : E} {ρ : ℝ} (hx : x �
 /-- **The unit circle has length `2π`**: `σ₂ = 2π`. -/
 theorem measureReal_sphere_eq_two_pi (h : finrank ℝ E = 2) :
     (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) = 2 * Real.pi := by
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   have hb := finrank_mul_measureReal_ball (0 : E) one_pos
   rw [one_mul] at hb
   rw [← hb, measureReal_def, InnerProductSpace.volume_ball, h]
@@ -120,7 +120,7 @@ theorem fundamentalSolution_of_three_le_finrank (h : 3 ≤ finrank ℝ E) (x : E
 /-- `Φ > 0` off the origin for `n ≥ 3`. -/
 theorem fundamentalSolution_pos (h : 3 ≤ finrank ℝ E) {x : E} (hx : x ≠ 0) :
     0 < fundamentalSolution x := by
-  haveI : Nontrivial E := ⟨⟨x, 0, hx⟩⟩
+  have : Nontrivial E := ⟨⟨x, 0, hx⟩⟩
   have hσ := measureReal_sphere_pos (0 : E) one_pos
   have h2 : (0 : ℝ) < (finrank ℝ E : ℝ) - 2 := by
     have : (3 : ℝ) ≤ finrank ℝ E := by exact_mod_cast h
@@ -235,7 +235,7 @@ theorem hasGradientAt_fundamentalSolution {x : E} (hx : x ≠ 0) :
     HasGradientAt (fundamentalSolution : E → ℝ)
       (-(1 / ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * ‖x‖ ^ finrank ℝ E)) • x)
       x := by
-  haveI : Nontrivial E := ⟨⟨x, 0, hx⟩⟩
+  have : Nontrivial E := ⟨⟨x, 0, hx⟩⟩
   have hn : 1 ≤ finrank ℝ E := finrank_pos
   have hr : 0 < ‖x‖ := norm_pos_iff.mpr hx
   have hv : (-(1 / ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) *
@@ -273,7 +273,7 @@ theorem gradient_fundamentalSolution_sub {x₀ x : E} (hx : x ≠ x₀) :
 `ΔΦ(x) = 0` for `x ≠ 0`. -/
 theorem laplacian_fundamentalSolution {x : E} (hx : x ≠ 0) :
     Δ (fundamentalSolution : E → ℝ) x = 0 := by
-  haveI : Nontrivial E := ⟨⟨x, 0, hx⟩⟩
+  have : Nontrivial E := ⟨⟨x, 0, hx⟩⟩
   have hn : 1 ≤ finrank ℝ E := finrank_pos
   have hr : 0 < ‖x‖ := norm_pos_iff.mpr hx
   set σ := (μHE[finrank ℝ E - 1] : Measure E).real (sphere (0 : E) 1) with hσdef
@@ -331,7 +331,7 @@ theorem inner_gradient_fundamentalSolution_sub_normal {x₀ x : E} {r : ℝ} (hr
       -(1 / ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * r ^ (finrank ℝ E - 1))) := by
   have hxr : ‖x - x₀‖ = r := mem_sphere_iff_norm.mp hx
   have hx' : x ≠ x₀ := fun h ↦ by rw [h, sub_self, norm_zero] at hxr; exact hr.ne hxr
-  haveI : Nontrivial E := ⟨⟨x - x₀, 0, sub_ne_zero.mpr hx'⟩⟩
+  have : Nontrivial E := ⟨⟨x - x₀, 0, sub_ne_zero.mpr hx'⟩⟩
   have hn : 1 ≤ finrank ℝ E := finrank_pos
   rw [gradient_fundamentalSolution_sub hx', real_inner_smul_left, real_inner_smul_right,
     real_inner_self_eq_norm_sq, hxr,

@@ -89,7 +89,7 @@ theorem setIntegral_mul_laplacian_sub_ball_eq {c : E} {r : ℝ} (hr : 0 < r) {O 
 theorem continuousOn_integral_sphere_param {a b : ℝ} {F : ℝ → E → ℝ}
     (hF : ContinuousOn (fun p : ℝ × E ↦ F p.1 p.2) (Icc a b ×ˢ sphere (0 : E) 1)) :
     ContinuousOn (fun ρ ↦ ∫ w in sphere (0 : E) 1, F ρ w ∂μHE[finrank ℝ E - 1]) (Icc a b) := by
-  haveI := isFiniteMeasure_restrict_sphere (0 : E) one_pos
+  have := isFiniteMeasure_restrict_sphere (0 : E) one_pos
   obtain ⟨C, hC⟩ := (isCompact_Icc.prod (isCompact_sphere (0 : E) 1)).exists_bound_of_continuousOn
     hF
   refine continuousOn_of_dominated (bound := fun _ ↦ C) ?_ ?_ (integrable_const C) ?_
@@ -148,7 +148,7 @@ theorem eq_integral_sphere_sub_integral_ball_fundamentalSolution (hn : 2 ≤ fin
           u x * ⟪gradient (fun y : E ↦ fundamentalSolution (y - x₀)) x, R⁻¹ • (x - x₀)⟫)
         ∂μHE[finrank ℝ E - 1]) -
       ∫ x in ball x₀ R, fundamentalSolution (x - x₀) * Δ u x := by
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   set σ := (μHE[finrank ℝ E - 1] : Measure E).real (sphere (0 : E) 1) with hσdef
   have hσ : 0 < σ := measureReal_sphere_pos 0 one_pos
   obtain ⟨R', hRR', hO''⟩ := exists_closedBall_subset hO hR.le hO'

@@ -371,7 +371,7 @@ variable [MeasurableSpace E] [BorelSpace E] {R : ∀ H : Submodule ℝ E, (H →
 /-- **The frontier of a set with a (finite) atlas is null** for every additive Haar measure. -/
 theorem GraphAtlas.addHaar_frontier_eq_zero [FiniteDimensional ℝ E] (A : GraphAtlas R Ω)
     (μ : Measure E) [μ.IsAddHaarMeasure] : μ (frontier Ω) = 0 := by
-  haveI := A.fintype
+  have := A.fintype
   refine measure_mono_null (fun x hx ↦ ?_) (measure_iUnion_null fun i ↦
     addHaar_graph_eq_zero (A.chart i).hv μ (A.chart i).continuous_g.measurable)
   obtain ⟨i, hi⟩ := mem_iUnion.1 (A.frontier_subset hx)
@@ -406,7 +406,7 @@ variable [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E]
 /-- The boundary measure of a subcylinder of a chart (positive radius and height) is positive. -/
 theorem GraphChart.boundaryMeasure_cylinder_pos (c : GraphChart R Ω) {ρ η : ℝ} (hρ0 : 0 < ρ)
     (hρ : ρ ≤ c.r) (hη0 : 0 < η) (hη : η ≤ c.h) : 0 < boundaryMeasure Ω (c.cylinder ρ η) := by
-  haveI := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
+  have := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
   have hS := c.image_ball_subset_frontier hρ hη0 hη
   have h := c.le_boundaryMeasure_image hS
   rw [← c.boundaryMeasure_cylinder_eq hρ hη0 hη] at h
@@ -425,7 +425,7 @@ theorem HasGraphBoundary.boundaryMeasure_pos (h : HasGraphBoundary R Ω) {x : E}
 /-- The boundary measure of a subcylinder of a Lipschitz chart is finite. -/
 theorem LipschitzChart.boundaryMeasure_cylinder_lt_top (c : LipschitzChart Ω) {ρ η : ℝ}
     (hρ : ρ ≤ c.r) (hη0 : 0 < η) (hη : η ≤ c.h) : boundaryMeasure Ω (c.cylinder ρ η) < ∞ := by
-  haveI := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
+  have := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
   rw [c.boundaryMeasure_cylinder_eq hρ hη0 hη]
   exact (c.boundaryMeasure_image_le _).trans_lt
     (ENNReal.mul_lt_top (ENNReal.pow_lt_top ENNReal.coe_lt_top) measure_ball_lt_top)
@@ -467,7 +467,7 @@ continuous on `frontier Ω` lies in `Lᵖ(boundaryMeasure Ω)` for every `p`. -/
 theorem HasLipschitzBoundary.memLp_boundaryMeasure (h : HasLipschitzBoundary Ω)
     (hb : IsBounded Ω) {F : Type*} [NormedAddCommGroup F] {u : E → F}
     (hu : ContinuousOn u (frontier Ω)) (p : ℝ≥0∞) : MemLp u p (boundaryMeasure Ω) := by
-  haveI := h.isFiniteMeasure_boundaryMeasure hb
+  have := h.isFiniteMeasure_boundaryMeasure hb
   have hc : IsCompact (frontier Ω) :=
     hb.isCompact_closure.of_isClosed_subset isClosed_frontier frontier_subset_closure
   obtain ⟨C, hC⟩ := hc.exists_bound_of_continuousOn hu

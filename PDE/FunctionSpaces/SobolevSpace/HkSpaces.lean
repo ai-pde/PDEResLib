@@ -135,7 +135,7 @@ lemma HkU.innerFormula_norm_sq {d : ℕ+} {k : ℕ} {U : Set (Fin d → ℝ)} {h
       Fin.sum_univ_succ]
 
   congr 1
-  · haveI : IsEmpty (Fin ((0 : Fin (k + 1)) : ℕ)) := Fin.isEmpty
+  · have : IsEmpty (Fin ((0 : Fin (k + 1)) : ℕ)) := Fin.isEmpty
     exact (Fintype.sum_unique _).trans (eLpNorm_sq_toReal_mul _ f.property.1)
   · apply Finset.sum_congr rfl
     intro n _
@@ -367,7 +367,7 @@ noncomputable instance instInnerProductSpaceH1U0_dual {d : ℕ+}
     show inner ℝ (HkU0_riesz.symm (r • f)) (HkU0_riesz.symm g)
         = (starRingEnd ℝ) r * inner ℝ (HkU0_riesz.symm f) (HkU0_riesz.symm g)
     rw [map_smulₛₗ, inner_smul_left]
-    simp [starRingEnd_apply, star_trivial]
+    simp
 
 set_option maxHeartbeats 4000000 in
 /-- The Riesz map `HkU0_riesz : H¹₀ → (H¹₀)'` preserves the inner product (by construction of the
@@ -538,11 +538,11 @@ noncomputable instance instSecondCountableTopologyLp_ℝ_2_μU
     {d : ℕ+} (U : Set (Fin d → ℝ)) :
     SecondCountableTopology (Lp ℝ 2 (μU d U)) := by
   unfold μU
-  haveI : SecondCountableTopology (Fin d → ℝ) := inferInstance
-  haveI : BorelSpace (Fin d → ℝ) := Pi.borelSpace
-  haveI : MeasurableSpace.CountablyGenerated (Fin d → ℝ) :=
+  have : SecondCountableTopology (Fin d → ℝ) := inferInstance
+  have : BorelSpace (Fin d → ℝ) := Pi.borelSpace
+  have : MeasurableSpace.CountablyGenerated (Fin d → ℝ) :=
     BorelSpace.countablyGenerated
-  haveI : SFinite ((volume : Measure (Fin d → ℝ)).restrict U) := inferInstance
+  have : SFinite ((volume : Measure (Fin d → ℝ)).restrict U) := inferInstance
   exact inferInstance
 
 noncomputable instance instSeparableSpaceLp_ℝ_2_μU
@@ -678,7 +678,7 @@ separability. -/
 noncomputable instance instSeparableSpaceH1U0 {d : ℕ+}
     {U : Set (Fin d → ℝ)} {hU : IsOpen U} :
     TopologicalSpace.SeparableSpace (H1U0 d U hU) := by
-  haveI := WkpU.secondCountableTopology (d := d) (k := 1) (U := U) (hU := hU)
+  have := WkpU.secondCountableTopology (d := d) (k := 1) (U := U) (hU := hU)
   exact TopologicalSpace.SecondCountableTopology.to_separableSpace
 
 /-- Separability of the H minus one dual transfers from H one zero via the Riesz

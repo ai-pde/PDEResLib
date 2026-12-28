@@ -96,7 +96,7 @@ variable [CompleteSpace W]
 Hölder conjugate, `f ↦ ∫ K x (f x)` is continuous on `Lᵖ(X; A)`. -/
 theorem continuous_integral_apply_of_memLp [Fact (1 ≤ p)] {K : X → A →L[ℝ] W}
     (hK : MemLp K q ν) : Continuous fun f : Lp A p ν ↦ ∫ x, K x (f x) ∂ν := by
-  haveI : Fact (1 ≤ q) := ⟨HolderConjugate.one_le q p⟩
+  have : Fact (1 ≤ q) := ⟨HolderConjugate.one_le q p⟩
   refine (((ContinuousLinearMap.apply ℝ W : A →L[ℝ] (A →L[ℝ] W) →L[ℝ] W).lpPairing ν p q).flip
     (hK.toLp K)).continuous.congr fun f ↦ ?_
   rw [ContinuousLinearMap.flip_apply, ContinuousLinearMap.lpPairing_eq_integral]
@@ -165,7 +165,7 @@ private theorem memLp_inner_outwardNormal_smul {H : Type*} [NormedAddCommGroup H
     {k : E → H} (hV : ContinuousOn V O) (hk : ContinuousOn k O) :
     MemLp (fun x ↦ ⟪V x, outwardNormal (Ω : Set E) x⟫ • k x)
       q (boundaryMeasure (Ω : Set E)) := by
-  haveI := (hΩ.hasLipschitzBoundary le_rfl).isFiniteMeasure_boundaryMeasure hb
+  have := (hΩ.hasLipschitzBoundary le_rfl).isFiniteMeasure_boundaryMeasure hb
   have hfr : frontier (Ω : Set E) ⊆ O := frontier_subset_closure.trans hΩO
   have hc : IsCompact (frontier (Ω : Set E)) :=
     hb.isCompact_closure.of_isClosed_subset isClosed_frontier frontier_subset_closure
@@ -296,7 +296,7 @@ theorem HasCkBoundary.setIntegral_bilinear_weakFDeriv_field_eq_trace [CompleteSp
         ∫ x in Ω, (B (u x) (weakFDeriv volume Ω v x (V x)) +
           LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) • B (u x) (v x)) := by
   have hL := hΩ.hasLipschitzBoundary le_rfl
-  haveI := hL.isFiniteMeasure_boundaryMeasure hb
+  have := hL.isFiniteMeasure_boundaryMeasure hb
   have htr : Continuous fun A : E →L[ℝ] E ↦ LinearMap.trace ℝ E (A : E →ₗ[ℝ] E) :=
     (LinearMap.trace ℝ E ∘ₗ ContinuousLinearMap.coeLM ℝ).continuous_of_finiteDimensional
   obtain ⟨hVm, MV, hMV⟩ := exists_bound_of_continuousOn hb hΩO hV.continuousOn

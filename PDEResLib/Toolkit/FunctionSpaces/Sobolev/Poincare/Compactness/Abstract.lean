@@ -218,7 +218,7 @@ theorem exists_eLpNorm_sub_setAverage_le_of_compact (hΩ : IsPreconnected (Ω : 
         ENNReal.ofReal C * eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) := by
   have hp1 : 1 ≤ p := Fact.out
   have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
-  haveI : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hμΩ
+  have : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hμΩ
   rcases eq_or_ne (μ (Ω : Set E)) 0 with hΩ0 | hΩ0
   · exact ⟨0, le_rfl, fun f _ ↦ by simp [eLpNorm_restrict_eq_zero_of_measure_eq_zero hΩ0]⟩
   have hreal : μ.real Ω ≠ 0 := by

@@ -88,7 +88,7 @@ noncomputable def generatorFun (S : ℝ → X →L[ℝ] X) (u : X) : X :=
 
 theorem hasGeneratorAt_generatorFun {S : ℝ → X →L[ℝ] X} {u : X} (hu : u ∈ generatorDomain S) :
     HasGeneratorAt S u (generatorFun S u) := by
-  haveI : Nonempty X := ⟨0⟩
+  have : Nonempty X := ⟨0⟩
   exact tendsto_nhds_limUnder hu
 
 theorem generatorFun_eq_of_hasGeneratorAt {S : ℝ → X →L[ℝ] X} {u v : X} (h : HasGeneratorAt S u v) :

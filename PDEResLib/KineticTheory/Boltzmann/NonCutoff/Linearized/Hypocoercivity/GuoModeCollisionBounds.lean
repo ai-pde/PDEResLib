@@ -25,7 +25,6 @@ private theorem modeWeightedMicroscopic_norm_sq (q : ℝ) (hq : q / 2 ≤ 0) (f 
       fun v ↦ bracket v ^ (q / 2) * (f v - macroProj 0 1 f v) := by
     refine (coeFn_modeVelocityWeight (q / 2) hq w).trans ?_
     filter_upwards [Lp.coeFn_sub f (modeMacroVelocity.starProjection f), hp] with v hv hP
-    change bracket v ^ (q / 2) * w v = _
     rw [show w v = _ from hv, Pi.sub_apply, hP]
   have hm : AEStronglyMeasurable (fun v ↦ f v - macroProj 0 1 f v) volume :=
     (Lp.aestronglyMeasurable f).sub

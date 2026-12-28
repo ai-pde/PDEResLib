@@ -32,7 +32,7 @@ theorem exists_subseq_uniformCauchyOn_compact {K : Set X} (hK : IsCompact K)
     ∃ φ : ℕ → ℕ, StrictMono φ ∧
       ∀ ε > 0, ∃ N : ℕ, ∀ i ≥ N, ∀ j ≥ N, ∀ x ∈ K, |F (φ i) x - F (φ j) x| ≤ ε := by
   classical
-  haveI : CompactSpace K := isCompact_iff_compactSpace.mp hK
+  have : CompactSpace K := isCompact_iff_compactSpace.mp hK
   -- the family as bounded continuous functions on `K`
   set Fb : ℕ → (K →ᵇ ℝ) := fun j ↦
     BoundedContinuousFunction.mkOfCompact

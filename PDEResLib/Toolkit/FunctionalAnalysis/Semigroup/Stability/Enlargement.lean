@@ -316,7 +316,7 @@ theorem exists_generators_of_dense_reference_resolvent
     · refine hsecond.trans ?_
       have hn : 0 ≤ δ⁻¹ * ‖F p‖ := by positivity
       nlinarith
-  letI : CompleteSpace B.graph := hB.completeSpace_coe
+  let : CompleteSpace B.graph := hB.completeSpace_coe
   have hclosed : IsClosed (range F) :=
     (F.antilipschitz_of_bound hFn).isClosed_range F.uniformContinuous
   have hdense : Dense (range F) := hi.mono (by

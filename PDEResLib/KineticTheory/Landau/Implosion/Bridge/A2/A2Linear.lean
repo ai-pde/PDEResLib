@@ -50,8 +50,8 @@ def expL (B : W →L[ℂ] W) (t : ℝ) : W →L[ℂ] W := exp (t • B)
 
 /-- `expL B (s + t)` equals `expL B s * expL B t`. -/
 theorem expL_add (B : W →L[ℂ] W) (s t : ℝ) : expL B (s + t) = expL B s * expL B t := by
-  haveI := FiniteDimensional.completeSpace ℂ W
-  letI : NormedAlgebra ℚ (W →L[ℂ] W) := NormedAlgebra.restrictScalars ℚ ℂ _
+  have := FiniteDimensional.completeSpace ℂ W
+  let : NormedAlgebra ℚ (W →L[ℂ] W) := NormedAlgebra.restrictScalars ℚ ℂ _
   rw [expL, expL, expL, add_smul,
     NormedSpace.exp_add_of_commute ((Commute.refl B).smul_left s |>.smul_right t)]
 
@@ -70,7 +70,7 @@ theorem expL_sub_apply (B : W →L[ℂ] W) (s t : ℝ) (v : W) :
 
 /-- The derivative of `expL B` at `t` is `expL B t * B`. -/
 theorem hasDerivAt_expL (B : W →L[ℂ] W) (t : ℝ) : HasDerivAt (expL B) (expL B t * B) t := by
-  haveI := FiniteDimensional.completeSpace ℂ W
+  have := FiniteDimensional.completeSpace ℂ W
   exact hasDerivAt_exp_smul_const (𝕂 := ℝ) B t
 
 /-- The derivative of `(fun τ : ℝ ↦ expL B (-τ))` at `t` is `-(expL B (-t) * B)`. -/
@@ -183,7 +183,7 @@ hd⟩` belongs to the range of `(Q : H →ₗ[ℂ] H)`. -/
 theorem gen_mem_range (v : H) (hv : v ∈ LinearMap.range (Q : H →ₗ[ℂ] H))
     (hd : v ∈ T.generator.domain) :
     T.generator ⟨v, hd⟩ ∈ LinearMap.range (Q : H →ₗ[ℂ] H) := by
-  haveI := hfin
+  have := hfin
   have hVc : IsClosed ((LinearMap.range (Q : H →ₗ[ℂ] H) : Submodule ℂ H) : Set H) :=
     Submodule.isClosed_of_finiteDimensional _
   refine hVc.mem_of_tendsto (T.hasGenAt_generator ⟨v, hd⟩) ?_
@@ -227,7 +227,7 @@ theorem exists_unstable_correction (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
         (∀ s, 0 ≤ s → ‖f s‖ ≤ M * Real.exp (-μ * s)) → ‖U f‖ ≤ C * M ∧
         ∀ s, 0 ≤ s → ‖T s (-U f) + ∫ s' in (0 : ℝ)..s, T (s - s') (f s')‖ ≤
           C * M * Real.exp (-lamS * s) := by
-  haveI := hfin
+  have := hfin
   set V := LinearMap.range (Q : H →ₗ[ℂ] H)
   have hQV : ∀ v ∈ V, Q v = v := fun v hv ↦ Q_of_mem Q hQ hv
   have hdomV : ∀ v ∈ V, v ∈ T.generator.domain := fun v hv ↦ dom_of_mem T Q hQ hdom hv

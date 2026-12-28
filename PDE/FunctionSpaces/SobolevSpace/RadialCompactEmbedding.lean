@@ -293,8 +293,8 @@ theorem rellich_kondrachov_ball_Lq_tendsto (hd : (2 : ℝ) < d) {q : ℝ} (hq2 :
   set B := Metric.ball (0 : Fin d → ℝ) 1 with hBdef
   obtain ⟨m, hm, hcauchy⟩ := rellich_kondrachov_ball_Lq hd hq2 hq u hbdd
   -- each `u n` lies in `L^q(B)`
-  haveI : IsFiniteMeasure (μU d B) := ⟨measure_lt_top_of_isBounded Metric.isBounded_ball⟩
-  haveI : Fact (1 ≤ ENNReal.ofReal q) := ⟨by
+  have : IsFiniteMeasure (μU d B) := ⟨measure_lt_top_of_isBounded Metric.isBounded_ball⟩
+  have : Fact (1 ≤ ENNReal.ofReal q) := ⟨by
     rw [← ENNReal.ofReal_one]
     exact ENNReal.ofReal_le_ofReal (by linarith)⟩
   obtain ⟨CE, hCE0, hE⟩ := exists_extension_ball (d := d) (p := 2)

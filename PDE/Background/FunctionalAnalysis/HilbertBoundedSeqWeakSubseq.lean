@@ -23,7 +23,7 @@ theorem bounded_seq_weak_subseq {H : Type*} [NormedAddCommGroup H] [InnerProduct
     ∃ (s : ℕ → ℕ) (a : H), StrictMono s ∧
       ∀ v : H, Tendsto (fun k ↦ ⟪x (s k), v⟫_ℝ) atTop (𝓝 ⟪a, v⟫_ℝ) := by
   by_cases hfd : FiniteDimensional ℝ H
-  · haveI := hfd
+  · have := hfd
     have hK : IsCompact (Metric.closedBall (0 : H) C) := isCompact_closedBall 0 C
     obtain ⟨a, -, s, hs, hconv⟩ :=
       hK.tendsto_subseq (x := x) fun n ↦ mem_closedBall_zero_iff.mpr (h_bdd n)

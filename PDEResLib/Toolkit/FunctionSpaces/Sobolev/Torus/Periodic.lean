@@ -237,9 +237,9 @@ theorem toC_ofPeriodic (f : EuclideanSpace ℝ (Fin n) → ℂ) (hf : ContDiff �
     (hp : ∀ x i, f (x + EuclideanSpace.single i 1) = f x) {s : ℝ}
     (hs : (Fintype.card (Fin n) : ℝ) / 2 < s) :
     toC hs (ofPeriodic f hf hp s) = torusOf f hf.continuous hp := by
-  haveI : (volume : Measure UnitAddCircle).IsAddHaarMeasure :=
+  have : (volume : Measure UnitAddCircle).IsAddHaarMeasure :=
     inferInstanceAs (AddCircle.haarAddCircle.IsAddHaarMeasure)
-  haveI : (volume : Measure (UnitAddTorus (Fin n))).IsOpenPosMeasure :=
+  have : (volume : Measure (UnitAddTorus (Fin n))).IsOpenPosMeasure :=
     inferInstanceAs ((Measure.pi fun _ ↦ (volume : Measure UnitAddCircle)).IsOpenPosMeasure)
   apply ContinuousMap.toLp_injective (p := 2) (μ := volume) (E := ℂ) (𝕜 := ℂ)
   rw [toLp_toC, toL2_ofPeriodic]

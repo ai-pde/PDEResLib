@@ -181,7 +181,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_low_block
   have hN : 1 ≤ N := hL.trans hLN
   have hL₀ : 0 < L := zero_lt_one.trans_le hL
   have hN₀ : 0 < N := zero_lt_one.trans_le hN
-  letI : Fact (1 ≤ (3 / 2 : ℝ≥0∞)) := ⟨by
+  let : Fact (1 ≤ (3 / 2 : ℝ≥0∞)) := ⟨by
     apply (ENNReal.le_div_iff_mul_le (Or.inl (by norm_num)) (Or.inl (by simp))).2
     norm_num⟩
   have hBern := χ.eLpNorm_schwartzBlockOp_le_of_le

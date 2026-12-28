@@ -91,14 +91,14 @@ theorem norm_sq_eq_toLp_add_dirichletEnergy (u : HkU d 1 U hU) :
   -- Part 1: n=0 component = ‖WkpU.toLp u‖²
   have h0 : ∑ s : Fin (0 : Fin 2).val → Fin ↑d,
       ‖x ⟨(0 : Fin 2), s⟩‖ ^ 2 = ‖WkpU.toLp u‖ ^ 2 := by
-    haveI : IsEmpty (Fin (0 : Fin 2).val) := by show IsEmpty (Fin 0); exact Fin.isEmpty
-    haveI : Unique (Fin (0 : Fin 2).val → Fin ↑d) := Pi.uniqueOfIsEmpty _
+    have : IsEmpty (Fin (0 : Fin 2).val) := by show IsEmpty (Fin 0); exact Fin.isEmpty
+    have : Unique (Fin (0 : Fin 2).val → Fin ↑d) := Pi.uniqueOfIsEmpty _
     rw [Fintype.sum_unique]; congr 1
   -- Part 2: n=1 component = dirichletEnergy u
   have h1 : ∑ s : Fin (1 : Fin 2).val → Fin ↑d,
       ‖x ⟨(1 : Fin 2), s⟩‖ ^ 2 = dirichletEnergy u := by
     unfold dirichletEnergy
-    haveI : Unique (Fin (1 : Fin 2).val) := show Unique (Fin 1) from inferInstance
+    have : Unique (Fin (1 : Fin 2).val) := show Unique (Fin 1) from inferInstance
     exact Fintype.sum_equiv (Equiv.funUnique (Fin (1 : Fin 2).val) (Fin ↑d)) _ _ fun s ↦ by
       show ‖WkpU.componentToLp u ⟨(1 : Fin 2), s⟩‖ ^ 2 =
         ‖gradComp u ((Equiv.funUnique (Fin (1 : Fin 2).val) (Fin ↑d)) s)‖ ^ 2
@@ -265,7 +265,7 @@ theorem existsUnique_mixedWeakSolution (A : EllipticCoeffs d lam Lam) (hlam : 0 
     ∃! u : HkU d 1 U hU, IsMixedWeakSolution A c V f u := by
   have hcabs : ∀ x, |c x| ≤ C₁ :=
     fun x ↦ abs_le.mpr ⟨by linarith [(hc x).1, (hc x).2, hc₀], (hc x).2⟩
-  haveI : CompleteSpace ↥V := hV.completeSpace_coe
+  have : CompleteSpace ↥V := hV.completeSpace_coe
   set ι := V.subtypeL
   have hι_norm : ∀ w : ↥V, ‖ι w‖ = ‖w‖ := fun w ↦ rfl
   set B_V : ↥V →L[ℝ] ↥V →L[ℝ] ℝ :=

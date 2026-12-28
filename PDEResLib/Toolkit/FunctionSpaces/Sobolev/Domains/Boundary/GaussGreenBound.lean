@@ -71,7 +71,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 `frontier s`: there is `z ∈ frontier s` with `‖y - z‖ ≤ t ‖w‖`. -/
 theorem exists_mem_frontier_dist_le {s : Set E} {y w : E} {t : ℝ} (ht : 0 ≤ t)
     (h : (y - t • w ∈ s) ≠ (y ∈ s)) : ∃ z ∈ frontier s, ‖y - z‖ ≤ t * ‖w‖ := by
-  haveI : Fact (0 ≤ t) := ⟨ht⟩
+  have : Fact (0 ≤ t) := ⟨ht⟩
   let γ : Icc (0 : ℝ) t → E := fun r ↦ y - (r : ℝ) • w
   have hγ : Continuous γ := continuous_const.sub (continuous_subtypeVal.smul continuous_const)
   have hfr : (frontier (γ ⁻¹' s)).Nonempty := by
@@ -158,7 +158,7 @@ theorem GraphChart.lintegral_band_le_boundaryMeasure (c : GraphChart R Ω) {μ :
             Measure (LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ)))
               (ball (kerProjAlong c.ℓ c.hv c.center) c.r)) := by
   set ν := (μHE[finrank ℝ E - 1] : Measure (LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ)))
-  haveI := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
+  have := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
   set B := ball (kerProjAlong c.ℓ c.hv c.center) c.r
   set Φ := graphAlong c.ℓ c.v c.g
   set Q : ℝ≥0∞ := K * ENNReal.ofReal η * ‖c.v‖ₑ
@@ -290,7 +290,7 @@ theorem HasLipschitzBoundary.exists_limsup_enorm_setIntegral_sub_le
       limsup (fun t : ℝ ↦ ‖t⁻¹ • (∫ x in Ω, ψ (x + t • w) ∂μ - ∫ x in Ω, ψ x ∂μ)‖ₑ) (𝓝[>] 0) ≤
         C * ‖w‖ₑ * ∫⁻ x, ‖ψ x‖ₑ ∂boundaryMeasure Ω := by
   obtain ⟨A⟩ := h.nonempty_atlas hb
-  haveI := A.fintype
+  have := A.fintype
   -- the data of the charts
   let π := fun i ↦ kerProjAlong (A.chart i).ℓ (A.chart i).hv
   let ν := fun i ↦ (μHE[finrank ℝ E - 1] : Measure (LinearMap.ker ((A.chart i).ℓ : E →ₗ[ℝ] ℝ)))
@@ -298,7 +298,7 @@ theorem HasLipschitzBoundary.exists_limsup_enorm_setIntegral_sub_le
     isAddHaarMeasure_euclideanHausdorffMeasure_ker (A.chart i).hv
   have hc₀ : ∀ i, ∃ c₀ : ℝ≥0, μ.map (kerProdEquivAlong (A.chart i).ℓ (A.chart i).hv) =
       c₀ • (ν i).prod volume := fun i ↦ by
-    haveI := hν i
+    have := hν i
     obtain ⟨c₀, -, hc⟩ := exists_map_kerProdEquivAlong_eq_smul (A.chart i).hv μ (ν i)
     exact ⟨c₀, hc⟩
   choose c₀ hc₀ using hc₀
@@ -322,7 +322,7 @@ theorem HasLipschitzBoundary.exists_limsup_enorm_setIntegral_sub_le
   let Rr : A.ι → ℝ≥0∞ := fun i ↦ c₀ i * (2 * (‖w‖ₑ * a i)) * (K * (‖w‖ₑ * a i) *
     ‖(A.chart i).v‖ₑ * ν i (ball (π i (A.chart i).center) (A.chart i).r))
   have hRr : ∀ i, Rr i ≠ ⊤ := fun i ↦ by
-    haveI := hν i
+    have := hν i
     have hB : ν i (ball (π i (A.chart i).center) (A.chart i).r) ≠ ⊤ := measure_ball_lt_top.ne
     simp only [Rr]
     finiteness
@@ -408,7 +408,7 @@ private theorem exists_enorm_setIntegral_fderiv_apply_le_aux
       rw [← NNReal.coe_le_coe, coe_nnNorm]
       exact (hM x).trans (le_max_left _ _)
   have hψint : Integrable ψ μ := hψ.continuous.integrable_of_hasCompactSupport hψc
-  haveI : IsFiniteMeasure (μ.restrict U) :=
+  have : IsFiniteMeasure (μ.restrict U) :=
     isFiniteMeasure_restrict.2 ((hb.subset interior_subset).measure_lt_top (μ := μ)).ne
   have hCψ := hC ψ K hlip hψc w
   rw [A.toGraphAtlas.restrict_eq_restrict_interior μ] at hCψ ⊢
@@ -495,7 +495,7 @@ theorem HasLipschitzBoundary.exists_norm_setIntegral_fderiv_le [CompleteSpace F]
   obtain ⟨C, hC⟩ := h.exists_norm_setIntegral_fderiv_apply_le (F := F) μ hb
   refine ⟨C, fun ψ hψ ↦ ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun w ↦ ?_⟩
   have hint : Integrable (fderiv ℝ ψ) (μ.restrict Ω) := by
-    haveI : IsFiniteMeasure (μ.restrict Ω) :=
+    have : IsFiniteMeasure (μ.restrict Ω) :=
       isFiniteMeasure_restrict.2 (hb.measure_lt_top (μ := μ)).ne
     obtain ⟨M, hM⟩ := (hb.isCompact_closure).exists_bound_of_continuousOn
       (hψ.continuous_fderiv one_ne_zero).continuousOn
@@ -518,7 +518,7 @@ theorem HasLipschitzBoundary.exists_abs_setIntegral_divergence_le (h : HasLipsch
     LinearMap.toContinuousLinearMap (LinearMap.trace ℝ E ∘ₗ ContinuousLinearMap.coeLM ℝ)
   refine ⟨‖tr‖₊ * C, fun V hV ↦ ?_⟩
   have hint : Integrable (fderiv ℝ V) (μ.restrict Ω) := by
-    haveI : IsFiniteMeasure (μ.restrict Ω) :=
+    have : IsFiniteMeasure (μ.restrict Ω) :=
       isFiniteMeasure_restrict.2 (hb.measure_lt_top (μ := μ)).ne
     obtain ⟨M, hM⟩ := (hb.isCompact_closure).exists_bound_of_continuousOn
       (hV.continuous_fderiv one_ne_zero).continuousOn

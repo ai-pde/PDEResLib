@@ -163,10 +163,10 @@ theorem macro_identity_main (Q : CollisionOperator) (ε₀ : ℝ) {η : ℝ} {Ft
     rw [Prod.fst_add, Prod.fst_sub, Prod.fst_sub, PiLp.add_apply, PiLp.sub_apply,
       PiLp.sub_apply, hsum, hmf, hres, (R j).2, eulerOp_fst B s X hW, hTm, hTj, hE,
       hfd 0 (ej j) 0]
-    simp only [hv, hfd, Background.errorMacro, PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply,
+    simp only [hv, Background.errorMacro, PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply,
       PiLp.neg_apply, smul_eq_mul, map_smul, inner_smul_right, hej,
-      EuclideanSpace.inner_single_left, inner_zero_left, inner_add_left, inner_smul_left,
-      conj_trivial, map_one, one_mul, zero_mul, mul_zero, add_zero, zero_add, zero_smul]
+      EuclideanSpace.inner_single_left, inner_zero_left, map_one, one_mul, zero_mul, mul_zero,
+      add_zero, zero_add, zero_smul]
     ring
   · have hres : (B.FE s res X).2.1 = ∫ V, √(B.M1 s X V) * res X V * qpsi 0 0 (1 / 3)
         (B.Vring s X V) := by rw [qpsi_P]; rfl
@@ -180,7 +180,7 @@ theorem macro_identity_main (Q : CollisionOperator) (ε₀ : ℝ) {η : ℝ} {Ft
     rw [Prod.snd_add, Prod.snd_sub, Prod.snd_sub, Prod.fst_add, Prod.fst_sub, Prod.fst_sub,
       hmf, hres, RP.2, eulerOp_snd B s X hW, hTm, hTP, hE, hfd 0 0 (1 / 3)]
     simp only [hv, Background.errorMacro, smul_eq_mul, map_smul, inner_smul_right,
-      real_inner_smul_left, inner_zero_left, zero_mul, mul_zero, add_zero, zero_add, zero_smul]
+      real_inner_smul_left, inner_zero_left, zero_mul, mul_zero, add_zero, zero_add]
     ring
   · have hi1 := R1.1
     have hiP := RP.1

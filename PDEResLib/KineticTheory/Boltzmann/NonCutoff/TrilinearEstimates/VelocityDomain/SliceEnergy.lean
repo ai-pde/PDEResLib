@@ -54,7 +54,7 @@ def sliceDissipation (K : CollisionKernel 3) (f : Phase → ℝ) : ℝ≥0∞ :=
 /-- The non-isotropic energy of a slice is a measurable function of position. -/
 theorem measurable_sliceEnergy (K : CollisionKernel 3) {f : Phase → ℝ} (hf : Measurable f) :
     Measurable (fun x ↦ nonIsotropicEnergy K (fun v ↦ f (x, v))) := by
-  letI : SigmaFinite K.collisionMeasure := by
+  let : SigmaFinite K.collisionMeasure := by
     unfold CollisionKernel.collisionMeasure
     infer_instance
   unfold nonIsotropicEnergy
@@ -91,7 +91,7 @@ theorem sliceEnergy_eq_lintegral_collisionVector (K : CollisionKernel 3) {f : Ph
 theorem sliceDissipation_eq_eLpNorm_sq (K : CollisionKernel 3) {f : Phase → ℝ}
     (hf : Measurable f) :
     sliceDissipation K f = eLpNorm (phaseCollisionVector f) 2 (phaseCollisionMeasure K) ^ 2 := by
-  letI : SigmaFinite K.collisionMeasure := by
+  let : SigmaFinite K.collisionMeasure := by
     unfold CollisionKernel.collisionMeasure
     infer_instance
   have hm := measurable_phaseCollisionVector hf

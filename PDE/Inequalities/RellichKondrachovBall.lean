@@ -148,7 +148,7 @@ theorem poincare_mean_zero_ball :
       ‖WkpU.toLp u‖ ≤ C * ∑ i : Fin d, ‖WkpU.derivtoLp u 1 le_rfl (fun _ ↦ i)‖ := by
   set B : Set (Fin d → ℝ) := Metric.ball 0 1 with hBdef
   have hBo : IsOpen B := Metric.isOpen_ball
-  haveI : IsFiniteMeasure (μU d B) :=
+  have : IsFiniteMeasure (μU d B) :=
     ⟨by rw [μU, Measure.restrict_apply_univ]; exact measure_ball_lt_top⟩
   by_contra hcon
   push Not at hcon
@@ -291,7 +291,7 @@ theorem poincare_wirtinger_ball :
   set B : Set (Fin d → ℝ) := Metric.ball 0 1 with hBdef
   have hBo : IsOpen B := Metric.isOpen_ball
   have hBb : Bornology.IsBounded B := Metric.isBounded_ball
-  haveI : IsFiniteMeasure (μU d B) :=
+  have : IsFiniteMeasure (μU d B) :=
     ⟨by rw [μU, Measure.restrict_apply_univ]; exact measure_ball_lt_top⟩
   have hvol : 0 < (μU d B).real univ := by
     rw [μU, measureReal_restrict_apply_univ, measureReal_def]

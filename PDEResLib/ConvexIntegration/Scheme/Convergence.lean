@@ -94,7 +94,7 @@ variable [CompleteSpace X]
 /-- For `t ∈ I q`, `F n t → limit F t`. -/
 lemma tendsto_limit (h : LocallySummableIncrements F I ε) {q : ℕ} {t : α} (ht : t ∈ I q) :
     Tendsto (fun n ↦ F n t) atTop (𝓝 (limit F t)) := by
-  haveI : Nonempty X := ⟨F 0 t⟩
+  have : Nonempty X := ⟨F 0 t⟩
   exact tendsto_nhds_limUnder (cauchySeq_tendsto_of_complete (h.cauchySeq ht))
 
 /-- The tail bound `dist (limit F t) (F q t) ≤ ∑' j, ε (j + q)` for `t ∈ I q`. -/

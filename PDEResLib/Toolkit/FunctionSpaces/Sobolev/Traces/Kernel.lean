@@ -100,7 +100,7 @@ theorem setIntegral_fderiv_apply_smul_eq_neg_of_trace_eq_zero
     {u : WkpSpace μ Ω p 1 F} (hu : trace μ Ω p F u = 0) {ψ : E → ℝ} (hψ : ContDiff ℝ 1 ψ)
     (hψc : HasCompactSupport ψ) (v : E) :
     ∫ x in Ω, fderiv ℝ ψ x v • u x ∂μ = -∫ x in Ω, ψ x • weakFDeriv μ Ω u x v ∂μ := by
-  haveI := hΩ.isFiniteMeasure_boundaryMeasure hb
+  have := hΩ.isFiniteMeasure_boundaryMeasure hb
   set σ := boundaryMeasure (Ω : Set E)
   obtain ⟨φ, w, hwφ, hw, hDφ⟩ := exists_testFunction_tendsto (μ := μ) hΩ hp u
   have hφ1 : ∀ n, ContDiff ℝ 1 (φ n) := fun n ↦ (φ n).contDiff.of_le (by exact_mod_cast le_top)

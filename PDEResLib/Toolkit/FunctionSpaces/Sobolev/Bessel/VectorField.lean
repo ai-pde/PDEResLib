@@ -472,7 +472,7 @@ theorem real_inner_eq_re_inner (u v : BesselPotentialSpace E F s 2) :
 /-- `H^s(E; F)` is separable for separable `F`. -/
 instance instSeparableSpace [TopologicalSpace.SeparableSpace F] :
     TopologicalSpace.SeparableSpace (BesselPotentialSpace E F s 2) := by
-  haveI : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
+  have : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
   exact (fourierRepₗᵢ E F s).symm.surjective.denseRange.separableSpace
     (fourierRepₗᵢ E F s).symm.continuous
 

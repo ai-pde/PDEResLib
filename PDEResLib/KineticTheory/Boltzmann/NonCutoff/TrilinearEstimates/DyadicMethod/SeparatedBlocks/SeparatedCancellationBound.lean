@@ -92,7 +92,7 @@ theorem HasAngularTailBound.exists_enorm_integral_low_cutoff_productDifference_l
           (p (postVel v vs σ) - p v) ∂sphereMeasure d) : ℂ)‖ₑ ≤
         B * ENNReal.ofReal (((2 : ℝ) ^ j) ^ (-((d : ℝ) + γ))) *
           (eLpNorm (fun v ↦ (g v : ℂ)) 2 volume * eLpNorm P 2 volume) := by
-  letI : NeZero d := ⟨by omega⟩
+  let : NeZero d := ⟨by omega⟩
   obtain ⟨B, hB, H⟩ := h.exists_enorm_integral_low_cancellationKernel_convolution_mul_le
     hs χ hρ hγ
   refine ⟨B, hB, fun j ↦ ?_⟩

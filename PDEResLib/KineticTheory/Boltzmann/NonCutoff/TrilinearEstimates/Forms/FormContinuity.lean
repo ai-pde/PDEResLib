@@ -105,7 +105,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.tendsto_weightedL2_of_tendsto_collisionRoo
     (hE : nonIsotropicEnergy K f ≠ ⊤)
     (ht : Tendsto (fun i ↦ J(K, F i - f)) l (𝓝 0)) :
     Tendsto (fun i ↦ N(γ + 2 * s, F i)) l (𝓝 (N(γ + 2 * s, f))) := by
-  letI : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
+  let : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
   let W (u : V → ℝ) (v : V) := bracket v ^ ((γ + 2 * s) / 2) * u v
   obtain ⟨C, hC, hN⟩ := hK.exists_weightedL2_le_collisionRoot
   have hm (u : V → ℝ) (hu : Measurable u) : Measurable (W u) :=

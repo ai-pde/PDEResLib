@@ -215,7 +215,7 @@ theorem IsSolutionOn.hasDerivWithinAt {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ}
       (-drift a hs (w t) (w t)) (Icc 0 T) t := by
   have hg : ContinuousOn (fun τ ↦ drift a hs (w τ) (w τ)) (Icc 0 T) :=
     (continuous_drift_self a hs).comp_continuousOn h.continuousOn
-  haveI : Fact (t ∈ Icc 0 T) := ⟨ht⟩
+  have : Fact (t ∈ Icc 0 T) := ⟨ht⟩
   have hd := intervalIntegral.integral_hasDerivWithinAt_right (s := Icc 0 T) (t := Icc 0 T)
     ((hg.mono (Icc_subset_Icc le_rfl ht.2)).intervalIntegrable_of_Icc ht.1)
     (hg.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Icc t) (hg t ht)

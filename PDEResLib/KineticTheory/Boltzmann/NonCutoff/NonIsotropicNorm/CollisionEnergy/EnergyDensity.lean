@@ -206,7 +206,7 @@ theorem tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub
     (hlim : Tendsto (fun n ↦ (nonIsotropicEnergy K (F n - g)) ^ (1 / 2 : ℝ)) l (𝓝 0)) :
     Tendsto (fun n ↦ (nonIsotropicEnergy K (F n)) ^ (1 / 2 : ℝ)) l
       (𝓝 ((nonIsotropicEnergy K g) ^ (1 / 2 : ℝ))) := by
-  letI : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
+  let : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
   have hm (f : V → ℝ) (hf : Measurable f) (h : nonIsotropicEnergy K f ≠ ⊤) :
       MemLp (collisionEnergyVector f) 2 K.collisionMeasure := by
     rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_collisionEnergyVector_eq K hf]

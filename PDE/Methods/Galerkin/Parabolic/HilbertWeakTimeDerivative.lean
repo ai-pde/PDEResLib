@@ -82,7 +82,7 @@ theorem IsWeakTimeDerivHilbert.unique [TopologicalSpace.SeparableSpace H]
     {f f₁ f₂ : Lp H 2 (volume.restrict (Icc (0:ℝ) T))}
     (h₁ : IsWeakTimeDerivHilbert T f f₁) (h₂ : IsWeakTimeDerivHilbert T f f₂) : f₁ = f₂ := by
   obtain ⟨s, hs_count, hs_dense⟩ := TopologicalSpace.exists_countable_dense H
-  haveI : Countable s := hs_count.to_subtype
+  have : Countable s := hs_count.to_subtype
   have hall : ∀ᵐ t ∂(volume.restrict (Icc (0:ℝ) T)), ∀ v : s, ⟪f₁ t, v⟫_ℝ = ⟪f₂ t, v⟫_ℝ :=
     ae_all_iff.mpr fun v ↦ h₁.ae_inner_eq h₂ v
   have hae : (f₁ : ℝ → H) =ᵐ[volume.restrict (Icc (0:ℝ) T)] f₂ := by

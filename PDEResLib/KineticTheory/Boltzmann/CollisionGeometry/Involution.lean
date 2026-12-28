@@ -109,12 +109,12 @@ theorem lintegral_kernel_mul_exchange (K : CollisionKernel d) (hk : Measurable K
       ∫⁻ v, ∫⁻ vs, ∫⁻ σ, ENNReal.ofReal (K.B (v - vs) σ) *
         H (postVel v vs σ) (postVelStar v vs σ) v vs ∂(sphereMeasure d) := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
-  · haveI : IsEmpty (sphere (0 : Vel 0) 1) := ⟨fun σ ↦ by
+  · have : IsEmpty (sphere (0 : Vel 0) 1) := ⟨fun σ ↦ by
       have h := norm_eq_of_mem_sphere σ
       rw [Subsingleton.elim (σ : Vel 0) 0, norm_zero] at h
       exact zero_ne_one h⟩
     simp [lintegral_of_isEmpty]
-  haveI : Nontrivial (Vel d) :=
+  have : Nontrivial (Vel d) :=
     ⟨⟨EuclideanSpace.single ⟨0, hd⟩ 1, 0, by simp⟩⟩
   have hm : ∀ {a b c e : (Vel d × Vel d) × sphere (0 : Vel d) 1 → Vel d}, Continuous a →
       Continuous b → Continuous c → Continuous e → Measurable fun p : Vel d × Vel d ↦
@@ -168,8 +168,8 @@ def CollisionKernel.collisionMeasure (K : CollisionKernel d) :
 /-- The product reference measure for a collision is σ-finite. -/
 instance instSigmaFiniteCollisionReference (d : ℕ) :
     SigmaFinite (((volume : Measure (Vel d)).prod (volume : Measure (Vel d))).prod (sphereMeasure d)) := by
-  haveI : SigmaFinite ((volume : Measure (Vel d)).prod (volume : Measure (Vel d))) := inferInstance
-  haveI : SigmaFinite (sphereMeasure d) := inferInstance
+  have : SigmaFinite ((volume : Measure (Vel d)).prod (volume : Measure (Vel d))) := inferInstance
+  have : SigmaFinite (sphereMeasure d) := inferInstance
   exact Measure.prod.instSigmaFinite
 
 /-- The collision measure has finite density almost everywhere over the sigma-finite

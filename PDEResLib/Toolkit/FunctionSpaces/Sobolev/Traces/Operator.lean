@@ -82,7 +82,7 @@ theorem LipschitzAtlas.exists_lintegral_boundaryMeasure_le (A : LipschitzAtlas �
     ∃ C : ℝ≥0, ∀ u : E → F, ContDiff ℝ 1 u →
       ∫⁻ x, ‖u x‖ₑ ^ p ∂boundaryMeasure Ω ≤
         C * ∫⁻ x in Ω, (‖u x‖ₑ ^ p + ‖fderiv ℝ u x‖ₑ ^ p) ∂μ := by
-  haveI := A.fintype
+  have := A.fintype
   have hr : A.r / 2 ≤ A.r := by linarith [A.r_pos]
   have hh : A.h / 2 ≤ A.h := by linarith [A.h_pos]
   have key : ∀ i, ∃ C : ℝ≥0, ∀ u : E → F, ContDiff ℝ 1 u →
@@ -360,7 +360,7 @@ theorem IsTrace.ae_eq_of_continuousOn (hΩ : HasLipschitzBoundary (Ω : Set E))
     {u : WkpSpace μ Ω p 1 F} {v : E → F} (hv : ContinuousOn v (closure (Ω : Set E)))
     (huv : (u : E → F) =ᵐ[μ.restrict Ω] v) :
     (T u : E → F) =ᵐ[boundaryMeasure (Ω : Set E)] v := by
-  haveI := hΩ.isFiniteMeasure_boundaryMeasure hb
+  have := hΩ.isFiniteMeasure_boundaryMeasure hb
   obtain ⟨φ, hlim, hunif⟩ :=
     u.memWkp.exists_testFunction_tendsto_and_tendstoUniformlyOn_of_hasLipschitzBoundary Fact.out hp
       hΩ hb hv huv

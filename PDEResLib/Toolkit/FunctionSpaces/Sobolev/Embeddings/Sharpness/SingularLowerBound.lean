@@ -137,7 +137,7 @@ private theorem lt_of_memWkp_of_lt {Ω : Opens E} {y : E} (hy : y ∈ Ω) {q : �
   have hn : 0 < finrank ℝ E := by
     have : (0 : ℝ) < finrank ℝ E := by linarith
     exact_mod_cast this
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos hn
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos hn
   obtain ⟨r, hr, hrΩ⟩ := Metric.isOpen_iff.1 Ω.isOpen y (by exact hy)
   set B : Opens E := ⟨ball y r, isOpen_ball⟩
   have hBΩ : B ≤ Ω := hrΩ
@@ -187,7 +187,7 @@ private theorem false_of_memWkp_one_of_finrank_eq_one (hn : finrank ℝ E = 1) {
   set U : Opens ℝ := ⟨L ⁻¹' Ω, Ω.isOpen.preimage L.continuous⟩
   have hmaps : MapsTo L U Ω := fun t ht ↦ ht
   -- the domination of `L`
-  haveI : (volume.map (L : ℝ → E)).IsAddHaarMeasure := L.isAddHaarMeasure_map volume
+  have : (volume.map (L : ℝ → E)).IsAddHaarMeasure := L.isAddHaarMeasure_map volume
   have hdom : ((volume : Measure ℝ).restrict U).map L ≤
       ((Measure.addHaarScalarFactor (volume.map (L : ℝ → E)) μ : ℝ≥0) : ℝ≥0∞) • μ := by
     calc ((volume : Measure ℝ).restrict U).map L ≤ (volume : Measure ℝ).map L :=
@@ -251,7 +251,7 @@ theorem MemWkp.lt_of_ae_le (hn : 0 < finrank ℝ E) {Ω : Opens E} {y : E} (hy :
     (hw : MemWkp μ Ω (ENNReal.ofReal p) 1 w)
     (hle : ∀ᵐ z ∂μ.restrict Ω, c * ‖z - y‖ ^ (-a) ≤ w z) :
     a < finrank ℝ E / p - 1 := by
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos hn
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos hn
   set n : ℝ := (finrank ℝ E : ℝ)
   rcases lt_trichotomy p n with hpn | hpn | hpn
   · exact lt_of_memWkp_of_lt hy hp hpn hc hw hle

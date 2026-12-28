@@ -209,7 +209,7 @@ theorem lintegral_graphBand_le_of_contDiffOn (hv : ℓ v = 1)
     ENNReal.ofReal (b - a) * ∫⁻ x in graphBand ℓ hv g z ρ a' b', ‖u x‖ₑ ^ p ∂μ ≤
       ENNReal.ofReal (b' - a') * 2 ^ (p - 1) * ∫⁻ x in graphBand ℓ hv g z ρ a b,
         (‖u x‖ₑ ^ p + ENNReal.ofReal (b - a) ^ p * ‖fderiv ℝ u x v‖ₑ ^ p) ∂μ := by
-  haveI := isAddHaarMeasure_euclideanHausdorffMeasure_ker hv
+  have := isAddHaarMeasure_euclideanHausdorffMeasure_ker hv
   have hp0 : 0 ≤ p := zero_le_one.trans hp
   set ν := (μHE[finrank ℝ E - 1] : Measure (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)))
   obtain ⟨c, -, hμ⟩ := exists_map_kerProdEquivAlong_eq_smul hv μ ν

@@ -947,7 +947,7 @@ lemma gradient_zero_outside_support (v : E → ℝ) (x : E) (hx : x ∉ tsupport
   gradient v x = 0 := by
   unfold gradient
   rw [Filter.EventuallyEq.fderiv_eq (Filter.eventually_of_mem ((isOpen_compl_iff.mpr (isClosed_tsupport v)).mem_nhds hx) fun y hy ↦ image_eq_zero_of_notMem_tsupport hy)]
-  simp only [fderiv_fun_const, Pi.zero_apply, map_zero]
+  simp only [fderiv_fun_const, map_zero]
 
 lemma eventuallyEq_zero_of_notMem_tsupport {φ : E → ℝ} {x : E} (hx : x ∉ tsupport φ) :
     φ =ᶠ[𝓝 x] 0 := by
@@ -1035,7 +1035,7 @@ lemma gradient_zero_of_outside_support (f : E → ℝ) (x y : E) (r R : ℝ)
   gradient (fun x'' ↦ f (x'' - y)) x' = 0 := by
   unfold gradient
   rw [Filter.eventuallyEq_iff_exists_mem.mpr ⟨Metric.ball x r, IsOpen.mem_nhds isOpen_ball hx', fun x'' hx'' ↦ h_supp x'' hx'' y hy⟩ |>.fderiv_eq]
-  simp_all only [mem_ball, dist_zero_right, not_lt, fderiv_fun_const, Pi.zero_apply, map_zero]
+  simp_all only [mem_ball, dist_zero_right, not_lt, fderiv_fun_const, map_zero]
 
 lemma fderiv_gradient_zero_of_outside_support (f : E → ℝ) (x y : E) (r R : ℝ)
   (h_supp : ∀ x' ∈ Metric.ball x r, ∀ y ∉ Metric.ball (0 : E) R, f (x' - y) = 0)
@@ -1465,7 +1465,7 @@ lemma uniqueDiffWithinAt_punctured_sphere (Ω : Set E) [HasPDEDomain Ω] (a b : 
   (x : E) (hx : x ∈ Metric.sphere a ε) :
   UniqueDiffWithinAt ℝ (closure (Ω \ (Metric.closedBall a ε ∪ Metric.closedBall b ε))) x := by
   have h_disj := disjoint_closedBall_of_dist_lt a b ε h_dist_ab
-  haveI : HasPDEDomain (Ω \ (Metric.closedBall a ε ∪ Metric.closedBall b ε)) :=
+  have : HasPDEDomain (Ω \ (Metric.closedBall a ε ∪ Metric.closedBall b ε)) :=
     double_annulus_has_pde_domain Ω a b ε hε h_ball_subset hb_ball_subset h_disj
   exact HasPDEDomain.unique_diff x (sphere_subset_closure_punctured Ω a b ε hε h_ball_subset h_disj hx)
 
@@ -1525,8 +1525,8 @@ lemma gradientWithin_Ha_eq_sphere_a (Ω : Set E) [HasPDEDomain Ω] (a b : E) (ε
   gradientWithin H_a (closure (Ω \ (Metric.closedBall a ε ∪ Metric.closedBall b ε))) x =
   gradientWithin H_a (closure (Metric.ball a ε)) x := by
   have h_diff_Ha : DifferentiableAt ℝ H_a x := (hHa_diff.differentiableOn (by decide)).differentiableAt (IsOpen.mem_nhds HasPDEDomain.is_open (ha_subset (Metric.sphere_subset_closedBall hx)))
-  haveI : HasPDEDomain (Ω \ (Metric.closedBall a ε ∪ Metric.closedBall b ε)) := double_annulus_has_pde_domain Ω a b ε hε ha_subset hb_subset h_disjoint
-  haveI : HasPDEDomain (Metric.ball a ε) := instHasPDEDomainBall a ε hε
+  have : HasPDEDomain (Ω \ (Metric.closedBall a ε ∪ Metric.closedBall b ε)) := double_annulus_has_pde_domain Ω a b ε hε ha_subset hb_subset h_disjoint
+  have : HasPDEDomain (Metric.ball a ε) := instHasPDEDomainBall a ε hε
   rw [gradientWithin_eq_gradient_of_differentiableAt H_a _ x h_diff_Ha (HasPDEDomain.unique_diff x (sphere_a_subset_closure Ω a b ε hε ha_subset h_disjoint hx)),
       gradientWithin_eq_gradient_of_differentiableAt H_a _ x h_diff_Ha (HasPDEDomain.unique_diff x (by rw [closure_ball a (ne_of_gt hε)]; exact Metric.sphere_subset_closedBall hx))]
 
@@ -1684,8 +1684,8 @@ lemma gradientWithin_Hb_eq_sphere_b (Ω : Set E) [HasPDEDomain Ω] (a b : E) (ε
   gradientWithin H_b (closure (Ω \ (Metric.closedBall a ε ∪ Metric.closedBall b ε))) x =
   gradientWithin H_b (closure (Metric.ball b ε)) x := by
   have h_diff_Hb : DifferentiableAt ℝ H_b x := (hHb_diff.differentiableOn (by decide)).differentiableAt (IsOpen.mem_nhds HasPDEDomain.is_open (hb_subset (Metric.sphere_subset_closedBall hx)))
-  haveI : HasPDEDomain (Ω \ (Metric.closedBall a ε ∪ Metric.closedBall b ε)) := double_annulus_has_pde_domain Ω a b ε hε ha_subset hb_subset h_disjoint
-  haveI : HasPDEDomain (Metric.ball b ε) := instHasPDEDomainBall b ε hε
+  have : HasPDEDomain (Ω \ (Metric.closedBall a ε ∪ Metric.closedBall b ε)) := double_annulus_has_pde_domain Ω a b ε hε ha_subset hb_subset h_disjoint
+  have : HasPDEDomain (Metric.ball b ε) := instHasPDEDomainBall b ε hε
   rw [gradientWithin_eq_gradient_of_differentiableAt H_b _ x h_diff_Hb (HasPDEDomain.unique_diff x (by rw [Set.union_comm]; exact sphere_a_subset_closure Ω b a ε hε hb_subset h_disjoint.symm hx)),
       gradientWithin_eq_gradient_of_differentiableAt H_b _ x h_diff_Hb (HasPDEDomain.unique_diff x (by rw [closure_ball b (ne_of_gt hε)]; exact Metric.sphere_subset_closedBall hx))]
 

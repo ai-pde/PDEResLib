@@ -99,7 +99,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 `closedBall c R` is continuous on `[-R, R]`. -/
 theorem continuousOn_sphericalMean_of_continuousOn {u : E → ℝ} {c : E} {R : ℝ}
     (hu : ContinuousOn u (closedBall c R)) : ContinuousOn (sphericalMean u c) (Icc (-R) R) := by
-  haveI := isFiniteMeasure_restrict_sphere (0 : E) one_pos
+  have := isFiniteMeasure_restrict_sphere (0 : E) one_pos
   have hS : MeasurableSet (sphere (0 : E) 1) := isClosed_sphere.measurableSet
   obtain ⟨C, hC⟩ := (isCompact_closedBall c R).exists_bound_of_continuousOn hu
   have hmem : ∀ t ∈ Icc (-R) R, ∀ w ∈ sphere (0 : E) 1, c + t • w ∈ closedBall c R :=

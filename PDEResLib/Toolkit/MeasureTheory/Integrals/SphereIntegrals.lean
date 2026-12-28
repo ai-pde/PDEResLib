@@ -390,7 +390,7 @@ private theorem lintegral_prod_euclideanSpace_eq {m : ℕ} (hm : 1 ≤ m) {g : �
         ∫⁻ q in polarCoord.target, ENNReal.ofReal (q.1 ^ m) *
           (Ioo 0 π).indicator (fun θ ↦ ENNReal.ofReal (sin θ ^ (m - 1))) q.2 *
             g (q.1 * cos q.2) q.1 := by
-  haveI : Nontrivial (EuclideanSpace ℝ (Fin m)) :=
+  have : Nontrivial (EuclideanSpace ℝ (Fin m)) :=
     Module.nontrivial_of_finrank_pos (by rw [finrank_euclideanSpace_fin]; omega)
   set H : ℝ × ℝ → ℝ≥0∞ := fun p ↦ ENNReal.ofReal (p.2 ^ (m - 1)) * g p.1 √(p.1 ^ 2 + p.2 ^ 2)
   have hH : Measurable H := by fun_prop
@@ -436,7 +436,7 @@ private theorem lintegral_toSphere_comp_inner_basis {m : ℕ} (hm : 1 ≤ m)
       (volume : Measure (EuclideanSpace ℝ (Fin m))).toSphere univ *
         ∫⁻ θ in Ioo 0 π, ENNReal.ofReal (sin θ ^ (m - 1)) * F (cos θ) := by
   have hE : finrank ℝ E = m + 1 := by rw [finrank_eq_card_basis b.toBasis, Fintype.card_fin]
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   -- the test function `g(t, r) = 1_{r < 1} F(t / r)`, evaluated at `(⟪b₀, x⟫, ‖x‖)`
   set g : ℝ → ℝ → ℝ≥0∞ := fun t r ↦ (Iio (1 : ℝ)).indicator 1 r * F (t / r)
   have hg : Measurable (Function.uncurry g) :=

@@ -258,8 +258,8 @@ theorem exists_weighted_coercivity_of_joint_kernel_lower_bound (hd : 2 ≤ d) {K
       exact hx.symm.trans hz
     unfold smallDisplacementDirichletForm
     rw [lintegral_eq_zero_of_ae_eq_zero (he0.mono fun x hx ↦ by simp [hx]), mul_zero]
-  letI : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨by norm_num⟩
-  letI : SecondCountableTopology H := MeasureTheory.Lp.SecondCountableTopology
+  let : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨by norm_num⟩
+  let : SecondCountableTopology H := MeasureTheory.Lp.SecondCountableTopology
   obtain ⟨η, hη, hgap⟩ := exists_mul_norm_sq_le_of_compact_error_of_homogeneous
     D hT (microscopicTests p) dom Q hδ
     (fun _ _ ↦ mul_nonneg hB.le ENNReal.toReal_nonneg) hscale hdom hcompact hker

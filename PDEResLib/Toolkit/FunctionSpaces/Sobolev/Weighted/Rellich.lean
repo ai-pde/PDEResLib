@@ -66,7 +66,7 @@ theorem totallyBounded_image_of_dist_le {α X Y : Type*} [PseudoMetricSpace X]
     Metric.finite_approx_of_totallyBounded hΦ (ε / (|C| + 1)) (div_pos hε hC)
   have hpre : ∀ y ∈ t, ∃ a ∈ s, Φ a = y := fun y hy ↦ hts hy
   choose pre hpre_s hpre_eq using hpre
-  haveI := htf.to_subtype
+  have := htf.to_subtype
   refine ⟨Set.range fun y : t ↦ Ψ (pre y.1 y.2), Set.finite_range _, ?_⟩
   rintro _ ⟨a, ha, rfl⟩
   obtain ⟨y, hy, hay⟩ := Set.mem_iUnion₂.1 (hcov ⟨a, ha, rfl⟩)

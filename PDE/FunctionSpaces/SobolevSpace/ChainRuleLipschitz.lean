@@ -46,7 +46,7 @@ theorem locallyIntegrableOn_of_memLp (hU : IsOpen U) {p : ℝ≥0∞} (hp : 1 �
     {f : (Fin d → ℝ) → ℝ} (hf : MemLp f p (μU d U)) : LocallyIntegrableOn f U volume := by
   rw [locallyIntegrableOn_iff hU.isLocallyClosed]
   intro K hKU hK
-  haveI : IsFiniteMeasure (volume.restrict K) := ⟨by simpa using hK.measure_lt_top⟩
+  have : IsFiniteMeasure (volume.restrict K) := ⟨by simpa using hK.measure_lt_top⟩
   exact (hf.mono_measure (Measure.restrict_mono hKU le_rfl)).integrable hp
 
 /-- The product of a locally integrable function on `U` with a continuous function compactly
@@ -73,7 +73,7 @@ theorem locallyIntegrableOn_comp_of_lipschitz (hU : IsOpen U) {F : ℝ → ℝ} 
   have hum : AEStronglyMeasurable u (volume.restrict U) := hu.aestronglyMeasurable
   rw [locallyIntegrableOn_iff hU.isLocallyClosed]
   intro K hKU hK
-  haveI : IsFiniteMeasure (volume.restrict K) := ⟨by simpa using hK.measure_lt_top⟩
+  have : IsFiniteMeasure (volume.restrict K) := ⟨by simpa using hK.measure_lt_top⟩
   have huK : IntegrableOn u K volume := hu.integrableOn_compact_subset hKU hK
   refine Integrable.mono' ((integrable_const |F 0|).add (huK.norm.const_mul M)) ?_ ?_
   · exact hF.comp_aestronglyMeasurable (hum.mono_measure (Measure.restrict_mono hKU le_rfl))
@@ -114,7 +114,7 @@ theorem tendsto_integral_mul_test_of_eLpNorm_tendsto_zero {p : ℝ≥0∞} (hp :
 theorem memLp_mollify (hU : IsOpen U) {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hpt : p ≠ ⊤)
     (φ : ContDiffBump (0 : Fin d → ℝ)) {f : (Fin d → ℝ) →ₘ[μU d U] ℝ}
     (hf : MemLp f p (μU d U)) : MemLp (mollify φ U f) p (μU d U) := by
-  haveI : Fact (1 ≤ p) := ⟨hp1⟩
+  have : Fact (1 ≤ p) := ⟨hp1⟩
   have hp0 : p ≠ 0 := (lt_of_lt_of_le zero_lt_one hp1).ne'
   have h1 : MemLp (mollify φ U f) p volume :=
     ((memLp_iff_eLpNorm_of_ne_zero hp0).2 (lt_of_le_of_lt (eLpNorm_mollify_le φ hU hp0 hpt hp1 f) hf.eLpNorm_lt_top))
@@ -460,7 +460,7 @@ theorem integral_comp_mul_fderiv_eq {hU : IsOpen U} {p : ℝ≥0∞} [Fact (1 �
 /-- On a bounded open set, `W^{k,q}(U) ⊆ W^{k,p}(U)` for `p ≤ q`. -/
 theorem WkpU.val_mem_of_le {hU : IsOpen U} {k : ℕ} {p q : ℝ≥0∞} (hb : Bornology.IsBounded U)
     (hpq : p ≤ q) (u : WkpU d k q U hU) : u.val ∈ WkpU d k p U hU := by
-  haveI : IsFiniteMeasure (μU d U) :=
+  have : IsFiniteMeasure (μU d U) :=
     ⟨by rw [μU, Measure.restrict_apply_univ]; exact hb.measure_lt_top⟩
   exact ⟨(WkpU.memLp u).mono_exponent hpq, fun n hn s ↦
     ⟨WkpU.hasWeakDeriv u n hn s, (WkpU.weakDeriv_memLp u n hn s).mono_exponent hpq⟩⟩
@@ -557,7 +557,7 @@ theorem memLp_comp_of_map_zero {μ : Measure (Fin d → ℝ)} {p : ℝ≥0∞} {
 theorem memLp_comp_of_bounded (hb : Bornology.IsBounded U) {p : ℝ≥0∞} {F : ℝ → ℝ}
     (hF : Continuous F) {M : ℝ} (hLip : ∀ a b, |F a - F b| ≤ M * |a - b|)
     {u : (Fin d → ℝ) → ℝ} (hu : MemLp u p (μU d U)) : MemLp (fun x ↦ F (u x)) p (μU d U) := by
-  haveI : IsFiniteMeasure (μU d U) :=
+  have : IsFiniteMeasure (μU d U) :=
     ⟨by rw [μU, Measure.restrict_apply_univ]; exact hb.measure_lt_top⟩
   refine MemLp.mono' ((memLp_const |F 0|).add (hu.norm.const_mul M))
     (hF.comp_aestronglyMeasurable hu.aestronglyMeasurable) ?_

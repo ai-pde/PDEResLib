@@ -90,7 +90,7 @@ theorem euclideanAdm_affine {x : EuclideanSpace ℝ (Fin d)} {r : ℝ} :
       ((fun y ↦ a * ug.1 y + b), (fun y ↦ a * ug.2 y)) ∈ euclideanAdm d p x r := by
   rintro ⟨u, g⟩ ⟨hu, hg, hg0⟩ a b ha
   set B : Opens (EuclideanSpace ℝ (Fin d)) := ⟨ball x r, isOpen_ball⟩
-  haveI : IsFiniteMeasure (volume.restrict (B : Set (EuclideanSpace ℝ (Fin d)))) :=
+  have : IsFiniteMeasure (volume.restrict (B : Set (EuclideanSpace ℝ (Fin d)))) :=
     isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
   have hc : MemWkp volume B (ENNReal.ofReal p) 1 fun _ ↦ b :=
     memWkp_one_iff.2 ⟨memLp_const b, 0, hasWeakFDeriv_const b,

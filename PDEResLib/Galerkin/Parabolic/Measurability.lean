@@ -40,7 +40,7 @@ theorem stronglyMeasurable_of_inner {α : Type*} [MeasurableSpace α] {h : α �
     (hh : ∀ x, Measurable fun t ↦ ⟪h t, x⟫) : StronglyMeasurable h := by
   classical
   let K : ℕ → Submodule ℝ V := fun n ↦ Submodule.span ℝ (Set.range fun i : Fin n ↦ B.w i)
-  haveI : ∀ n, FiniteDimensional ℝ (K n) := fun n ↦
+  have : ∀ n, FiniteDimensional ℝ (K n) := fun n ↦
     FiniteDimensional.span_of_finite ℝ (Set.finite_range _)
   have hmono : Monotone K := by
     intro n n' hnn'

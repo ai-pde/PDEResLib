@@ -236,7 +236,7 @@ theorem exists_A2_full : ∃ A2 : (ℝ → MacroField) → ℝ → MacroField,
   obtain ⟨Cu, hCu0, Ucor, hUQ, hUsub, hUspec⟩ :=
     exists_unstable_correction TL Q' hQ' hfin' hcomm' hdom' hSU hUμ hdec' hspec'
   -- the right inverse `σ` of `Q' ∘ ofRad`
-  haveI := hfin'
+  have := hfin'
   let p := (stdWeight P).par (stdEtaLow P γ) ϖb hϖb
   let V := LinearMap.range (Q' : XC p (2 * kb) →ₗ[ℂ] XC p (2 * kb))
   have hQV : ∀ v ∈ V, Q' v = v := fun v hv ↦ Q_of_mem Q' hQ' hv

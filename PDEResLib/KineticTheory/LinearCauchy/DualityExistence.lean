@@ -110,7 +110,7 @@ theorem exists_integral_mul_formalAdjoint_eq {T α lam M : ℝ} (hT : 0 ≤ T) (
         Integrable (fun q ↦ f q.1 q.2 * formalAdjoint Ladj ψ q)
             ((volume.restrict (Ioo 0 T)).prod ν) ∧
           ∫ t in Ioo 0 T, ∫ p, f t p * formalAdjoint Ladj ψ (t, p) ∂ν = ℓ ψ := by
-  haveI : IsSeparable ν := isSeparable_of_sigmaFinite _
+  have : IsSeparable ν := isSeparable_of_sigmaFinite _
   set μ := volume.restrict (Ioo (0 : ℝ) T)
   set U := lpUncurry ℝ (E := ℝ) (μ := μ) (ν := ν) (p := 2) ENNReal.ofNat_ne_top
   have hP : ∀ ψ : timeTestFunctions d (Iio T), MemLp (formalAdjoint Ladj ψ) 2 (μ.prod ν) := fun ψ ↦

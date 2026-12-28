@@ -231,8 +231,8 @@ private theorem map_nrm (e : α ≃ᵐ β) (μ : Measure α) : (nrm μ).map e = 
 /-- The normalized restriction to a set of finite positive measure is a probability measure. -/
 private theorem isProbabilityMeasure_nrm {s : Set α} {μ : Measure α} (h0 : μ s ≠ 0)
     (hT : μ s ≠ ⊤) : IsProbabilityMeasure (nrm (μ.restrict s)) := by
-  haveI : IsFiniteMeasure (μ.restrict s) := isFiniteMeasure_restrict.mpr hT
-  haveI : NeZero (μ.restrict s) := ⟨by rwa [Ne, Measure.restrict_eq_zero]⟩
+  have : IsFiniteMeasure (μ.restrict s) := isFiniteMeasure_restrict.mpr hT
+  have : NeZero (μ.restrict s) := ⟨by rwa [Ne, Measure.restrict_eq_zero]⟩
   exact isProbabilityMeasureSMul
 
 end Osc
@@ -286,7 +286,7 @@ theorem meanOsc_le_two_mul {s : Set (EuclideanSpace ℝ (Fin n))} (hs : volume s
     (hf : IntegrableOn f s) (a : F) : meanOsc f s ≤ 2 * ⨍⁻ x in s, ‖f x - a‖ₑ ∂volume := by
   rcases eq_or_ne (volume s) 0 with h0 | h0
   · simp [meanOsc, Measure.restrict_eq_zero.mpr h0]
-  haveI := isProbabilityMeasure_nrm h0 hs
+  have := isProbabilityMeasure_nrm h0 hs
   exact osc_le_two_mul hf.to_average a
 
 /-- If `Ω' ⊆ Ω`, then `seminormOn Ω' f` is bounded above by `seminormOn Ω f`. -/
@@ -311,7 +311,7 @@ theorem seminormOn_add_le (hf : ∀ c r, 0 < r → cube c r ⊆ Ω → Integrabl
     (hg : ∀ c r, 0 < r → cube c r ⊆ Ω → IntegrableOn g (cube c r)) :
     seminormOn Ω (f + g) ≤ seminormOn Ω f + seminormOn Ω g :=
   seminormOn_le_of_forall fun c r hr hQ ↦ by
-    haveI : Fact (0 < r) := ⟨hr⟩
+    have : Fact (0 < r) := ⟨hr⟩
     exact (osc_add_le (hf c r hr hQ).to_average (hg c r hr hQ).to_average).trans
       (add_le_add (meanOsc_le_seminormOn hr hQ) (meanOsc_le_seminormOn hr hQ))
 
@@ -333,13 +333,13 @@ theorem seminormOn_add_const (hf : ∀ c r, 0 < r → cube c r ⊆ Ω → Integr
     (a : F) : seminormOn Ω (fun x ↦ f x + a) = seminormOn Ω f := by
   simp only [seminormOn]
   refine iSup_congr fun c ↦ iSup_congr fun r ↦ iSup_congr fun hr ↦ iSup_congr fun hQ ↦ ?_
-  haveI : Fact (0 < r) := ⟨hr⟩
+  have : Fact (0 < r) := ⟨hr⟩
   exact osc_add_const (hf c r hr hQ).to_average a
 
 /-- Constants have zero BMO seminorm. -/
 theorem seminormOn_const (a : F) : seminormOn Ω (fun _ ↦ a) = 0 :=
   le_antisymm (seminormOn_le_of_forall fun c r hr _ ↦ by
-    haveI : Fact (0 < r) := ⟨hr⟩
+    have : Fact (0 < r) := ⟨hr⟩
     exact (osc_const _ a).le) bot_le
 
 /-- The BMO seminorm on `ℝⁿ` only depends on the a.e.-class. -/
@@ -397,14 +397,14 @@ theorem seminorm_comp_smul {t : ℝ} (ht : 0 < t) : seminorm (fun x ↦ f (t •
 theorem seminormOn_le_of_ae_norm_le {M : ℝ} (hM : ∀ᵐ x ∂(volume.restrict Ω), ‖f x‖ ≤ M) :
     seminormOn Ω f ≤ ENNReal.ofReal (2 * M) :=
   seminormOn_le_of_forall fun c r hr hQ ↦ by
-    haveI : Fact (0 < r) := ⟨hr⟩
+    have : Fact (0 < r) := ⟨hr⟩
     exact osc_le_of_norm_le (Measure.ae_smul_measure (ae_restrict_of_ae_restrict_of_subset hQ hM) _)
 
 /-- An almost-everywhere uniform norm bound gives bounded mean oscillation on the domain. -/
 theorem memBMOOn_of_ae_norm_le (hf : AEStronglyMeasurable f (volume.restrict Ω))
     {M : ℝ} (hM : ∀ᵐ x ∂(volume.restrict Ω), ‖f x‖ ≤ M) : MemBMOOn Ω f where
   integrableOn c r _ hQ := by
-    haveI := isFiniteMeasure_restrict.mpr (volume_cube_ne_top c r)
+    have := isFiniteMeasure_restrict.mpr (volume_cube_ne_top c r)
     exact Integrable.of_bound (hf.mono_measure (Measure.restrict_mono hQ le_rfl)) M
       (ae_restrict_of_ae_restrict_of_subset hQ hM)
   seminormOn_lt_top := (seminormOn_le_of_ae_norm_le hM).trans_lt ENNReal.ofReal_lt_top
@@ -422,7 +422,7 @@ theorem volume_ball_eq (c : EuclideanSpace ℝ (Fin n)) {r : ℝ} (hr : 0 < r) :
   · rw [Subsingleton.eq_univ_of_nonempty ⟨c, Metric.mem_ball_self hr⟩,
       Subsingleton.eq_univ_of_nonempty ⟨0, Metric.mem_ball_self one_pos⟩, pow_zero,
       ENNReal.ofReal_one, one_mul]
-  haveI : Nontrivial (EuclideanSpace ℝ (Fin n)) :=
+  have : Nontrivial (EuclideanSpace ℝ (Fin n)) :=
     Module.nontrivial_of_finrank_pos (R := ℝ) (by rw [finrank_euclideanSpace_fin]; exact hn)
   rw [Measure.addHaar_ball _ _ hr.le, finrank_euclideanSpace_fin]
 
@@ -469,7 +469,7 @@ private theorem meanOsc_le_liminf {u : ℕ → EuclideanSpace ℝ (Fin n) → F}
     (hui : ∀ k, IntegrableOn (u k) (cube c r))
     (hu : Tendsto (fun k ↦ ∫⁻ x in cube c r, ‖u k x - f x‖ₑ) atTop (𝓝 0)) :
     meanOsc f (cube c r) ≤ liminf (fun k ↦ meanOsc (u k) (cube c r)) atTop := by
-  haveI : Fact (0 < r) := ⟨hr⟩
+  have : Fact (0 < r) := ⟨hr⟩
   set μ := volume.restrict (cube c r)
   have hv : Tendsto (fun k ↦ 2 * ∫⁻ x, ‖u k x - f x‖ₑ ∂nrm μ) atTop (𝓝 0) := by
     simp only [lintegral_smul_measure, smul_eq_mul]
@@ -646,7 +646,7 @@ theorem seminorm_eq_zero_iff {f : EuclideanSpace ℝ (Fin n) → F} (hf : MemBMO
   have hconst : ∀ R : ℕ,
       ⨍ y in cube 0 ((R : ℝ) + 1), f y = ⨍ y in cube 0 (((0 : ℕ) : ℝ) + 1), f y :=
     fun R ↦ by
-      haveI := ae_neBot.mpr hpos
+      have := ae_neBot.mpr hpos
       obtain ⟨x, hx₁, hx₂⟩ := ((ae_restrict_of_ae_restrict_of_subset
         (cube_mono 0 (by simp : ((0 : ℕ) : ℝ) + 1 ≤ R + 1)) (hQ R)).and (hQ 0)).exists
       exact hx₁.symm.trans hx₂
@@ -660,7 +660,7 @@ theorem seminorm_eq_zero_iff {f : EuclideanSpace ℝ (Fin n) → F} (hf : MemBMO
 theorem enorm_setAverage_sub_le {s t : Set (EuclideanSpace ℝ (Fin n))} (hst : s ⊆ t)
     (hs : volume s ≠ 0) (ht : volume t ≠ ⊤) (hf : IntegrableOn f t) :
     ‖(⨍ y in s, f y) - ⨍ y in t, f y‖ₑ ≤ (volume s)⁻¹ * (volume t * meanOsc f t) := by
-  haveI := isProbabilityMeasure_nrm hs (ne_top_of_le_ne_top ht (measure_mono hst))
+  have := isProbabilityMeasure_nrm hs (ne_top_of_le_ne_top ht (measure_mono hst))
   calc ‖(⨍ y in s, f y) - ⨍ y in t, f y‖ₑ ≤ ⨍⁻ x in s, ‖f x - ⨍ y in t, f y‖ₑ ∂volume :=
         enorm_integral_sub_le (hf.mono_set hst).to_average _
     _ = (volume s)⁻¹ * ∫⁻ x in s, ‖f x - ⨍ y in t, f y‖ₑ := by
@@ -779,7 +779,7 @@ private theorem setAverage_sub {s : Set (EuclideanSpace ℝ (Fin n))}
 private theorem setAverage_sub_const {s : Set (EuclideanSpace ℝ (Fin n))} (h0 : volume s ≠ 0)
     (hT : volume s ≠ ⊤) (hf : IntegrableOn f s) (a : F) :
     ⨍ y in s, (f y - a) = (⨍ y in s, f y) - a := by
-  haveI := isProbabilityMeasure_nrm h0 hT
+  have := isProbabilityMeasure_nrm h0 hT
   rw [setAverage_sub hf (integrableOn_const hT)]
   exact congrArg _ ((integral_const a).trans (by rw [probReal_univ, one_smul]))
 

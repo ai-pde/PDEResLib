@@ -118,8 +118,8 @@ theorem totallyBounded_setOf_ae_eq_of_lipschitzOn {Ω : Set α} (hΩ : TotallyBo
     obtain ⟨b, hb, hab⟩ := mem_iUnion₂.1 (hFcov hm)
     exact ⟨⟨b, hb⟩, hab⟩
   choose code hcode using hcode
-  haveI := htΩf.to_subtype
-  haveI := htFf.to_subtype
+  have := htΩf.to_subtype
+  have := htFf.to_subtype
   refine ⟨tΩ → tF, Fintype.ofFinite _, code, fun u v huv ↦ ?_⟩
   -- two elements with the same code are uniformly `c η`-close on `Ω`
   have hclose : ∀ x ∈ Ω, ‖rep u x - rep v x‖ ≤ c * η := by
@@ -193,7 +193,7 @@ theorem totallyBounded_setOf_contDiffOn (hp : p ≠ ∞) {Ω U : Set E}
   have hKm : MeasurableSet K := isClosed_cthickening.measurableSet
   have hμK : μ K ≠ ∞ := hK.measure_lt_top.ne
   have hμΩ : μ Ω ≠ ∞ := (measure_mono (self_subset_cthickening Ω)).trans_lt hK.measure_lt_top |>.ne
-  haveI : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hμΩ
+  have : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hμΩ
   have hp1 : 1 ≤ p := Fact.out
   refine totallyBounded_of_forall_exists_dist_lt fun ε hε ↦ ?_
   -- the mollification scale

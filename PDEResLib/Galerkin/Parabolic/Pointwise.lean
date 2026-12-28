@@ -86,7 +86,7 @@ theorem isPointwiseSolution_of_weak (hT : 0 < T) (ha : ParabolicForm G a M θ γ
   obtain ⟨S, hS, hSu⟩ := hu.aestronglyMeasurable.isSeparable_ae_range
   set A : V →L[ℝ] V := (ContinuousLinearMap.adjoint G.ι).comp G.ι
   set V₁ : Submodule ℝ V := (Submodule.span ℝ (A '' S)).topologicalClosure
-  haveI : TopologicalSpace.SeparableSpace V₁ := by
+  have : TopologicalSpace.SeparableSpace V₁ := by
     have : TopologicalSpace.IsSeparable (V₁ : Set V) := by
       rw [Submodule.topologicalClosure_coe]; exact (hS.image A.continuous).span.closure
     exact this.separableSpace
@@ -128,7 +128,7 @@ theorem isPointwiseSolution_of_weak (hT : 0 < T) (ha : ParabolicForm G a M θ γ
       (volume.restrict (Ioc (0 : ℝ) T)) := by
     obtain ⟨d, hd⟩ := TopologicalSpace.exists_dense_seq V₁
     set K : ℕ → Submodule ℝ V₁ := fun n ↦ Submodule.span ℝ (Set.range fun k : Fin n ↦ d k)
-    haveI : ∀ n, FiniteDimensional ℝ (K n) := fun n ↦
+    have : ∀ n, FiniteDimensional ℝ (K n) := fun n ↦
       FiniteDimensional.span_of_finite ℝ (Set.finite_range _)
     refine UniquenessAux.aestronglyMeasurable_of_inner K
       (fun n m hnm ↦ Submodule.span_mono (by rintro _ ⟨k, rfl⟩; exact ⟨Fin.castLE hnm k, rfl⟩))

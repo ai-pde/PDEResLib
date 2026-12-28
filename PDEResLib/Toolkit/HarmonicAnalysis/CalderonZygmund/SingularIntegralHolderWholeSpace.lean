@@ -213,7 +213,7 @@ theorem norm_setIntegral_near_le (hn : 1 ≤ n) {K : E n → ℂ} {A : ℝ} (hA0
     {M : ℝ} (hM0 : 0 ≤ M) {c : E n} {φ : E n → ℂ} (hφ : ∀ w, ‖φ w‖ ≤ M * ‖w - c‖ ^ α)
     {s : Set (E n)} {R : ℝ} (hR : 0 < R) (hs : s ⊆ ball c R) :
     ‖∫ w in s, K (w - c) * φ w‖ ≤ A * M * (unitSphereArea n * (R ^ α / α)) := by
-  haveI := nontrivial_E hn
+  have := nontrivial_E hn
   have hfr : Module.finrank ℝ (E n) = n := finrank_euclideanSpace_fin
   have hpt : ∀ w, ‖K (w - c) * φ w‖ ≤ A * M * ‖w - c‖ ^ (α - n) := by
     intro w
@@ -374,7 +374,7 @@ theorem norm_conv_sub_conv_le (hn : 1 ≤ n) {K : E n → ℂ} (hKd : Differenti
     (x y : E n) :
     ‖ConvolutionL2.conv K f x - ConvolutionL2.conv K f y‖ ≤
       holderConst n α * A * M * ‖x - y‖ ^ α := by
-  haveI := nontrivial_E hn
+  have := nontrivial_E hn
   by_cases hxy : x = y
   · subst hxy
     simp [Real.zero_rpow hα.ne']
@@ -537,7 +537,7 @@ theorem norm_conv_sub_conv_le_of_sphere (hn : 1 ≤ n) {K : E n → ℂ} (hKd : 
     (x y : E n) :
     ‖ConvolutionL2.conv K f x - ConvolutionL2.conv K f y‖ ≤
       holderConst n α * A * M * ‖x - y‖ ^ α := by
-  haveI := nontrivial_E hn
+  have := nontrivial_E hn
   exact norm_conv_sub_conv_le hn hKd hKi hA0 hK1 hK2
     (fun R _ ↦ setIntegral_closedBall_eq_zero_of_sphere hKi hS R) hα hα1 hf hfB hM x y
 

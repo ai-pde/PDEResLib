@@ -350,7 +350,6 @@ lemma u_t_continuous {l T x₀ : ℝ} {u : ℝ → ℝ → ℝ}
         symm
         apply derivWithin_congr_set' t
         refine eventually_of_mem (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds (mem_Ioi.1 ht_pos))) (fun y hy ↦ ?_)
-        change y ∈ Icc 0 T ↔ y ∈ Iic T
         rw [Set.mem_Icc, Set.mem_Iic]
         constructor
         · intro h; exact h.2
@@ -361,7 +360,6 @@ lemma u_t_continuous {l T x₀ : ℝ} {u : ℝ → ℝ → ℝ}
         apply derivWithin_congr_set' T
         refine eventually_of_mem
           (mem_nhdsWithin_of_mem_nhds (Ioo_mem_nhds hT (lt_add_one T))) (fun y hy ↦ ?_)
-        change y ∈ Icc 0 T ↔ y ∈ Iic T
         rw [Set.mem_Icc, Set.mem_Iic]
         constructor
         · intro h; exact h.2

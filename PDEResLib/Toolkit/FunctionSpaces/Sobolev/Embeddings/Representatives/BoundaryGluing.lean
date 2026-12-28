@@ -98,7 +98,7 @@ theorem exists_contDiff_ae_eq_of_forall_memWkp_of_local_frontier {m : ℕ∞} {�
     ∃ ũ : E → F, ContDiff ℝ m ũ ∧ u =ᵐ[μ.restrict Ω] ũ := by
   refine exists_contDiff_ae_eq_of_local_frontier hb ?_ hloc
   rcases Nat.eq_zero_or_pos (finrank ℝ E) with h0 | hn
-  · haveI : Subsingleton E := Module.finrank_zero_iff.1 h0
+  · have : Subsingleton E := Module.finrank_zero_iff.1 h0
     refine ⟨u, ?_, ae_eq_refl _⟩
     have e : u = fun _ ↦ u 0 := funext fun x ↦ congrArg u (Subsingleton.elim x 0)
     rw [e]

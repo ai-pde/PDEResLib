@@ -222,11 +222,11 @@ theorem hasWeakLineDeriv_of_weakTendsto_slope {Ω : Opens E} (hΩ : μ Ω ≠ �
     {G : Lp ℝ p (μ.restrict Ω)} (hconv : WeakConv.WeakTendsto (fun n ↦ (hQ n).toLp _) G) :
     HasWeakLineDeriv μ Ω f v G := by
   have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
-  haveI : IsFiniteMeasure (μ.restrict Ω) := ⟨by rw [Measure.restrict_apply_univ]; exact hΩ.lt_top⟩
+  have : IsFiniteMeasure (μ.restrict Ω) := ⟨by rw [Measure.restrict_apply_univ]; exact hΩ.lt_top⟩
   set q := ENNReal.conjExponent p
-  haveI : ENNReal.HolderConjugate p q := inferInstance
+  have : ENNReal.HolderConjugate p q := inferInstance
   have hq1 : 1 < q := (ENNReal.HolderConjugate.lt_top_iff_one_lt p q).mp hp.lt_top
-  haveI : Fact (1 ≤ q) := ⟨hq1.le⟩
+  have : Fact (1 ≤ q) := ⟨hq1.le⟩
   refine ⟨locallyIntegrableOn_of_memLp_restrict hf hp1.le,
     locallyIntegrableOn_of_memLp_restrict (Lp.memLp G) hp1.le, fun ψ ↦ ?_⟩
   set Q : ℕ → E → ℝ := fun n ↦ {x | x ∈ Ω ∧ x + t n • v ∈ Ω}.indicator
@@ -281,13 +281,13 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le_of_ne_top {Ω : Ope
     (hC : ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x ↦ f (x + t • v) - f x) p
       (μ.restrict {x | x ∈ Ω ∧ x + t • v ∈ Ω}) ≤ C * ‖t‖ₑ) :
     ∃ g : E → ℝ, HasWeakLineDeriv μ Ω f v g ∧ eLpNorm g p (μ.restrict Ω) ≤ C := by
-  haveI : IsFiniteMeasure (μ.restrict Ω) := ⟨by rw [Measure.restrict_apply_univ]; exact hΩ.lt_top⟩
-  haveI : Fact (1 ≤ p) := ⟨hp1.le⟩
+  have : IsFiniteMeasure (μ.restrict Ω) := ⟨by rw [Measure.restrict_apply_univ]; exact hΩ.lt_top⟩
+  have : Fact (1 ≤ p) := ⟨hp1.le⟩
   set q := ENNReal.conjExponent p
-  haveI : ENNReal.HolderConjugate p q := inferInstance
+  have : ENNReal.HolderConjugate p q := inferInstance
   have hq1 : 1 < q := (ENNReal.HolderConjugate.lt_top_iff_one_lt p q).mp hp.lt_top
   have hqt : q ≠ ⊤ := ((ENNReal.HolderConjugate.lt_top_iff_one_lt q p).mpr hp1).ne
-  haveI : Fact (1 ≤ q) := ⟨hq1.le⟩
+  have : Fact (1 ≤ q) := ⟨hq1.le⟩
   obtain ⟨t, htlim, ht⟩ := exists_seq_tendsto_of_frequently_nhdsGT hC
   have hQb : ∀ n, eLpNorm ({x | x ∈ Ω ∧ x + t n • v ∈ Ω}.indicator
       fun x ↦ (t n)⁻¹ • (f (x + t n • v) - f x)) p (μ.restrict Ω) ≤ C := fun n ↦
@@ -316,14 +316,14 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le_top_of_ne_top {Ω :
     (hC : ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x ↦ f (x + t • v) - f x) ⊤
       (μ.restrict {x | x ∈ Ω ∧ x + t • v ∈ Ω}) ≤ C * ‖t‖ₑ) :
     ∃ g : E → ℝ, HasWeakLineDeriv μ Ω f v g ∧ eLpNorm g ⊤ (μ.restrict Ω) ≤ C := by
-  haveI : IsFiniteMeasure (μ.restrict Ω) := ⟨by rw [Measure.restrict_apply_univ]; exact hΩ.lt_top⟩
+  have : IsFiniteMeasure (μ.restrict Ω) := ⟨by rw [Measure.restrict_apply_univ]; exact hΩ.lt_top⟩
   have hp1 : (1 : ℝ≥0∞) < 2 := ENNReal.one_lt_two
-  haveI : Fact ((1 : ℝ≥0∞) ≤ 2) := ⟨hp1.le⟩
+  have : Fact ((1 : ℝ≥0∞) ≤ 2) := ⟨hp1.le⟩
   set q := ENNReal.conjExponent 2
-  haveI : ENNReal.HolderConjugate 2 q := inferInstance
+  have : ENNReal.HolderConjugate 2 q := inferInstance
   have hq1 : 1 < q := (ENNReal.HolderConjugate.lt_top_iff_one_lt 2 q).mp ENNReal.ofNat_lt_top
   have hqt : q ≠ ⊤ := ((ENNReal.HolderConjugate.lt_top_iff_one_lt q 2).mpr hp1).ne
-  haveI : Fact (1 ≤ q) := ⟨hq1.le⟩
+  have : Fact (1 ≤ q) := ⟨hq1.le⟩
   obtain ⟨t, htlim, ht⟩ := exists_seq_tendsto_of_frequently_nhdsGT hC
   have hQb : ∀ n, eLpNorm ({x | x ∈ Ω ∧ x + t n • v ∈ Ω}.indicator
       fun x ↦ (t n)⁻¹ • (f (x + t n • v) - f x)) ⊤ (μ.restrict Ω) ≤ C := fun n ↦
@@ -468,8 +468,7 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le {Ω : Opens E} {p :
     filter_upwards [hGn n, ae_le_eLpNormEssSup (μ := μ.restrict (Ωn n)) (f := g n)] with x h₁ h₂
     rw [h₁]
     exact h₂.trans ((eLpNorm_exponent_top (hg n).2.1.aestronglyMeasurable).symm.le.trans (hgC n))
-  · skip
-    exact eLpNorm_restrict_iUnion_le hp0 hp (fun n ↦ (Ωn n).isOpen.measurableSet)
+  · exact eLpNorm_restrict_iUnion_le hp0 hp (fun n ↦ (Ωn n).isOpen.measurableSet)
       (fun m n hmn ↦ hmono hmn) fun n ↦
         ((eLpNorm_congr_ae (hGn n)).trans_le (hgC n))
 

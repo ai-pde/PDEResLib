@@ -572,12 +572,12 @@ lemma integral_tendsto_of_Lploc_tendsto
     := by
 
     let q : ℝ≥0∞ := ENNReal.conjExponent p
-    haveI : Fact (1 ≤ p) := ⟨hp⟩
+    have : Fact (1 ≤ p) := ⟨hp⟩
     have hpq : p.HolderConjugate q := inferInstance
-    letI : p.HolderTriple q 1 := hpq
+    let : p.HolderTriple q 1 := hpq
 
     have hψ_Lq : MemLp ψ q (μU d U) := by
-      haveI : IsFiniteMeasureOnCompacts (μU d U) := by
+      have : IsFiniteMeasureOnCompacts (μU d U) := by
         unfold μU; infer_instance
       exact (hψ.2.2.continuous).memLp_of_hasCompactSupport hψ.1
 
@@ -704,7 +704,7 @@ lemma WkpU.tendsto_iff_all_derivELpNorm
           ENNReal.rpow_ne_top_of_nonneg hp_pos.le (WkpU.derivELpNorm_ne_top g n s))]
       simp_rw [ENNReal.toReal_sum (fun s _ ↦ ENNReal.rpow_ne_top_of_nonneg hp_pos.le
           (WkpU.derivELpNorm_ne_top g _ s)), ← ENNReal.toReal_rpow]
-      haveI : Nonempty (Σ n : Fin (k+1), Fin n.val → Fin ↑d) := ⟨⟨⟨0, k.succ_pos⟩, Fin.elim0⟩⟩
+      have : Nonempty (Σ n : Fin (k+1), Fin n.val → Fin ↑d) := ⟨⟨⟨0, k.succ_pos⟩, Fin.elim0⟩⟩
       let e := Fintype.equivFin (Σ n : Fin (k + 1), Fin n.val → Fin ↑d)
       rw [(Fintype.sum_sigma (fun i : Σ n : Fin (k+1), Fin n.val → Fin ↑d ↦
               (WkpU.derivELpNorm g i.1.val i.2).toReal ^ p.toReal)).symm,
@@ -760,7 +760,7 @@ lemma Lp.mem_Lp_locU [Fact (1 ≤ p)]
     (f : Lp ℝ p (μU d U)) :
     (f : (Fin d → ℝ) →ₘ[μU d U] ℝ) ∈ Lp_locU d 1 U :=
   fun C hC hCU ↦ by
-    haveI : IsFiniteMeasure (volume.restrict C) :=
+    have : IsFiniteMeasure (volume.restrict C) :=
       ⟨by simpa using hC.measure_lt_top⟩
     exact (Lp.memLp f).mono_measure
       (Measure.restrict_mono hCU le_rfl) |>.mono_exponent Fact.out

@@ -65,7 +65,7 @@ theorem exists_subseq_tendstoLocallyUniformlyOn {X : Type*} [MetricSpace X]
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ v : X → ℝ,
       TendstoLocallyUniformlyOn (fun k ↦ u (φ k)) v atTop Ω ∧ ContinuousOn v Ω := by
   classical
-  haveI : LocallyCompactSpace Ω := hΩ.locallyCompactSpace
+  have : LocallyCompactSpace Ω := hΩ.locallyCompactSpace
   -- the sequence viewed in `C(Ω, ℝ)`
   let F : ℕ → C(Ω, ℝ) := fun n ↦
     ⟨fun x ↦ u n x, continuousOn_iff_continuous_domRestrict.mp (hcont n)⟩

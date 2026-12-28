@@ -219,7 +219,7 @@ theorem finrank_E (N : ℕ) : Module.finrank ℝ (E N) = N := finrank_euclideanS
 theorem setIntegral_rpow_norm_annulus_le_E {N : ℕ} (hN : 1 ≤ N) {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1)
     {s t : ℝ} (hs : 0 < s) (hst : s ≤ t) :
     ∫ y in {y : E N | s < ‖y‖ ∧ ‖y‖ < t}, ‖y‖ ^ (α - N) ≤ unitSphereArea N * ((t - s) ^ α / α) := by
-  haveI : Nontrivial (E N) := by
+  have : Nontrivial (E N) := by
     have h : (EuclideanSpace.single (⟨0, by omega⟩ : Fin N) (1 : ℝ) : E N) ≠ 0 := by
       intro h
       have := congrArg (fun v : E N ↦ v ⟨0, by omega⟩) h
@@ -242,7 +242,7 @@ theorem integrableOn_rpow_norm_annulus_E {N : ℕ} (β : ℝ) {s t : ℝ} (hs : 
       linarith
     rw [this]
     exact integrableOn_empty
-  · haveI : Nontrivial (E N) := by
+  · have : Nontrivial (E N) := by
       have h : (EuclideanSpace.single (⟨0, by omega⟩ : Fin N) (1 : ℝ) : E N) ≠ 0 := by
         intro h
         have := congrArg (fun v : E N ↦ v ⟨0, by omega⟩) h
@@ -254,7 +254,7 @@ theorem integrableOn_rpow_norm_annulus_E {N : ℕ} (β : ℝ) {s t : ℝ} (hs : 
 theorem integrableOn_rpow_norm_gtNorm_E {N : ℕ} (hN : 1 ≤ N) {α : ℝ} (hα1 : α < 1) {s : ℝ}
     (hs : 0 < s) :
     IntegrableOn (fun y : E N ↦ ‖y‖ ^ (α - N - 1)) {y | s < ‖y‖} := by
-  haveI : Nontrivial (E N) := by
+  have : Nontrivial (E N) := by
     have h : (EuclideanSpace.single (⟨0, by omega⟩ : Fin N) (1 : ℝ) : E N) ≠ 0 := by
       intro h
       have := congrArg (fun v : E N ↦ v ⟨0, by omega⟩) h
@@ -267,7 +267,7 @@ theorem integrableOn_rpow_norm_gtNorm_E {N : ℕ} (hN : 1 ≤ N) {α : ℝ} (hα
 theorem setIntegral_rpow_norm_gtNorm_eq_E {N : ℕ} (hN : 1 ≤ N) {α : ℝ} (hα1 : α < 1) {s : ℝ}
     (hs : 0 < s) :
     ∫ y in {y : E N | s < ‖y‖}, ‖y‖ ^ (α - N - 1) = unitSphereArea N * (s ^ (α - 1) / (1 - α)) := by
-  haveI : Nontrivial (E N) := by
+  have : Nontrivial (E N) := by
     have h : (EuclideanSpace.single (⟨0, by omega⟩ : Fin N) (1 : ℝ) : E N) ≠ 0 := by
       intro h
       have := congrArg (fun v : E N ↦ v ⟨0, by omega⟩) h

@@ -200,7 +200,7 @@ private lemma integrableOn_frontier_piece (hm : 0 < m) (hΩ : IsOpen Ω)
     IntegrableOn (fun x ↦ f x * ⟪ν x, w⟫) (frontier Ω) μHE[m] := by
   have hcont : Continuous fun x ↦ f x * ⟪chartNormalField c x, w⟫ :=
     hf.mul ((continuous_chartNormalField c).inner continuous_const)
-  haveI : IsFiniteMeasure (μHE[m].restrict (frontier Ω)) := by
+  have : IsFiniteMeasure (μHE[m].restrict (frontier Ω)) := by
     constructor
     rw [Measure.restrict_apply_univ]
     exact measure_frontier_lt_top hm hΩ hb hC1

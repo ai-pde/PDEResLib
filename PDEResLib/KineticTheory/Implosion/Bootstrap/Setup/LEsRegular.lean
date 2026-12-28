@@ -823,7 +823,7 @@ theorem WReg.add {u v : Vel 3 → F} (hu : WReg η u) (hv : WReg η v) : WReg η
 /-- `(0 : Vel 3 → F)` satisfies the weighted derivative estimates of `WReg` at exponent `η`. -/
 theorem WReg.zero : WReg η (0 : Vel 3 → F) :=
   ⟨contDiff_const, fun n ↦ by
-    simp only [Pi.zero_def, iteratedFDeriv_fun_zero, Pi.zero_apply, norm_zero]
+    simp only [Pi.zero_def, iteratedFDeriv_fun_zero, norm_zero]
     simp⟩
 
 /-- If `∀ i ∈ S, WReg η (u i)`, then `(fun X ↦ ∑ i ∈ S, u i X)` satisfies the weighted derivative

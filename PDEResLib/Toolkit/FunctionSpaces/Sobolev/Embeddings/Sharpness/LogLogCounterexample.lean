@@ -447,7 +447,7 @@ theorem hasWeakFDeriv_log_neg_log_norm (hn : 2 ≤ finrank ℝ E) :
   set n : ℝ := (finrank ℝ E : ℝ)
   have hn2 : 2 ≤ n := by simp only [n]; exact_mod_cast hn
   have hR : 0 < R := Real.exp_pos _
-  haveI : IsFiniteMeasure (μ.restrict (ball (0 : E) R)) :=
+  have : IsFiniteMeasure (μ.restrict (ball (0 : E) R)) :=
     isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
   have hp1 : (1 : ℝ≥0∞) ≤ finrank ℝ E := by exact_mod_cast (by omega : 1 ≤ finrank ℝ E)
   refine hasWeakFDeriv_of_contDiffOn_diff_singleton (x₀ := 0) ?_

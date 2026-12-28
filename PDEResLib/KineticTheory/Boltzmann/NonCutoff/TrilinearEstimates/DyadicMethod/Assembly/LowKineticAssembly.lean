@@ -68,7 +68,7 @@ theorem HasAngularTailBound.exists_enorm_groupedWeakCollisionSum_low_le_of_rates
   refine ⟨φ, ψ₁, hφ, hrep, hrep₁, ?_⟩
   let q : ℝ≥0∞ := if γ + 2 * s ≤ 0 then 2 else 1
   have hq : 1 ≤ q := by dsimp only [q]; split_ifs <;> norm_num
-  letI : Fact (1 ≤ q) := ⟨hq⟩
+  let : Fact (1 ≤ q) := ⟨hq⟩
   have hB' : HasLowHighAndComparableBlockBound K φ s C q χ := by
     simpa only [true_and, ite_true, ENNReal.ofReal_one, mul_one, q] using hB
   intro N g h f hg hh hreal

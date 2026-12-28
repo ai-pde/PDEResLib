@@ -237,7 +237,7 @@ theorem exists_seminorm_blockRpow_le (σ : ℝ) (k n : ℕ) :
       push Not at hc
       exact hη hc
     rw [((χ.blockRpow_one_eventuallyEq_zero σ hε hout).iteratedFDeriv (𝕜 := ℝ) n).eq_of_nhds]
-    simp only [iteratedFDeriv_fun_zero, Pi.zero_apply, norm_zero, mul_zero]
+    simp only [iteratedFDeriv_fun_zero, norm_zero, mul_zero]
     exact hB0
 
 end Smooth

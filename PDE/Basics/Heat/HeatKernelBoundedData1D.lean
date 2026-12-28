@@ -119,7 +119,6 @@ private lemma integral_Ioi_mul_exp_neg_mul_sq {b : ℝ} (hb : 0 < b) :
   have hC := integral_mul_cexp_neg_mul_sq hb_c
   have hR : ∫ z in Set.Ioi (0:ℝ), (z : ℂ) * Complex.exp (-(↑b) * (z : ℂ) ^ 2) =
       ↑(∫ z in Set.Ioi (0:ℝ), z * Real.exp (-b * z ^ 2)) := by
-    change ∫ z, _ ∂volume.restrict (Set.Ioi 0) = _
     rw [show (fun z : ℝ ↦ (z : ℂ) * Complex.exp (-(↑b) * (z : ℂ) ^ 2))
         = (fun z : ℝ ↦ (↑(z * Real.exp (-b * z ^ 2)) : ℂ)) from by
       ext z; push_cast; ring]
@@ -370,7 +369,7 @@ theorem continuousOn_heatConvolutionHK_of_bounded (hα : 0 < α)
     (hg : AEStronglyMeasurable g) (hB : ∀ y, |g y| ≤ B) :
     ContinuousOn (fun p : ℝ × ℝ ↦ heatConvolutionHK α g p.1 p.2) (univ ×ˢ Ioi 0) := by
   intro ⟨x₀, t₀⟩ ⟨_, ht₀⟩
-  simp only [mem_Ioi, true_and] at ht₀
+  simp only [mem_Ioi] at ht₀
   apply ContinuousAt.continuousWithinAt
   show ContinuousAt (fun p : ℝ × ℝ ↦ heatConvolutionHK α g p.1 p.2) (x₀, t₀)
   -- Gaussian bound: ∀ z τ, τ > t₀/4 → heatKernel α z τ ≤ C₀ * exp(-z²/(8ατ))

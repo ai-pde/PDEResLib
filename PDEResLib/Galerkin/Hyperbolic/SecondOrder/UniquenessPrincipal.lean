@@ -206,7 +206,7 @@ theorem pointwise_principal_eq_zero {G : GelfandTriple V H} (B : Basis G)
     {T : ℝ} (hT : 0 < T) {u : ℝ → V}
     (hu : IsPointwiseSolutionSecondOrder G a₀ 0 0 0 0 T u) :
     u =ᵐ[volume.restrict (Ioc (0 : ℝ) T)] 0 := by
-  haveI := B.separableSpace
+  have := B.separableSpace
   obtain ⟨hu, w, z, hw, hz, hvel, hd, heq, ⟨uc, hucc, huc_ae, huc0⟩, ⟨wc, hwcc, hwc_ae, hwc0⟩⟩ := hu
   rw [map_zero] at huc0
   have hμ : volume.restrict (Ioc (0 : ℝ) T) = volume.restrict (Icc (0 : ℝ) T) :=

@@ -67,7 +67,7 @@ lemma extZ_locallyIntegrable (hU : IsOpen U) {p : ℝ≥0∞} [Fact (1 ≤ p)]
   intro K hK
   rw [IntegrableOn, extZ, integrable_indicator_iff hU.measurableSet, IntegrableOn,
     Measure.restrict_restrict hU.measurableSet]
-  haveI : IsFiniteMeasure (volume.restrict (U ∩ K)) := by
+  have : IsFiniteMeasure (volume.restrict (U ∩ K)) := by
     constructor
     rw [Measure.restrict_apply_univ]
     exact lt_of_le_of_lt (measure_mono Set.inter_subset_right) hK.measure_lt_top

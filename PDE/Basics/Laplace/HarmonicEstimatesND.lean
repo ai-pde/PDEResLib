@@ -212,7 +212,7 @@ theorem fderiv_apply_mean_value_ball (hm : 0 < m) {O : Set (EN m)} (hO : IsOpen 
       integral_ball_eq_of_harmonic hm hO hr (hball t ht) hu hharm,
       Measure.addHaar_ball_center volume (x₀ + t • w) r, Measure.addHaar_ball_center volume x₀ r]
   -- differentiate under the integral sign
-  haveI : IsFiniteMeasure ((volume : Measure (EN m)).restrict (Metric.ball (0 : EN m) r)) :=
+  have : IsFiniteMeasure ((volume : Measure (EN m)).restrict (Metric.ball (0 : EN m) r)) :=
     isFiniteMeasure_restrict.mpr measure_ball_lt_top.ne
   have hs : Ioo (-ε) ε ∈ 𝓝 (0 : ℝ) := Ioo_mem_nhds (by linarith) hε
   have hφ : ∀ t : ℝ, Continuous (fun z : EN m ↦ x₀ + t • w + z) := fun t ↦

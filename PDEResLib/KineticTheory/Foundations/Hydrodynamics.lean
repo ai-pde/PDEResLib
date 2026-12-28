@@ -220,7 +220,7 @@ theorem mul_temperature_eq_integral (hf : HasFiniteMoments f) (hρ : mass f ≠ 
 /-- A nonnegative distribution with positive mass and finite energy has positive temperature. -/
 theorem temperature_pos (hf : HasFiniteMoments f) (hf0 : ∀ v, 0 ≤ f v) (hm : 0 < mass f)
     (hd : 0 < d) : 0 < temperature f := by
-  haveI : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+  have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
   set u := bulkVelocity f
   have hI : Integrable fun v ↦ f v * ‖v - u‖ ^ 2 :=
     hf.integrable_mul (by fun_prop) (C := 2 * (1 + ‖u‖ ^ 2)) fun v ↦ by

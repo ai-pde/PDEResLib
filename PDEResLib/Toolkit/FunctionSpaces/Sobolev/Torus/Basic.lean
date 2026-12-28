@@ -502,7 +502,7 @@ private theorem separableSpace_lp :
 
 /-- `Hˢ(𝕋ᵈ)` is separable (it is isometric to `ℓ²(ℤᵈ)`). -/
 instance instSeparableSpace {s : ℝ} : TopologicalSpace.SeparableSpace (TorusSobolev d s) := by
-  haveI := separableSpace_lp (d := d)
+  have := separableSpace_lp (d := d)
   exact (weightedSeqₗᵢ d s).symm.surjective.denseRange.separableSpace
     (weightedSeqₗᵢ d s).symm.continuous
 

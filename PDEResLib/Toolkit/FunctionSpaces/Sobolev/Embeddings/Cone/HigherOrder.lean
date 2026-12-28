@@ -98,7 +98,7 @@ theorem MemWkp.memLp_top_of_hasConeCondition (hΩ : HasConeCondition (Ω : Set E
   rcases (Ω : Set E).eq_empty_or_nonempty with hΩe | ⟨x, hx⟩
   · rw [hΩe, Measure.restrict_empty]
     exact memLp_measure_zero
-  haveI := nontrivial_of_hasConeCondition hΩ hx
+  have := nontrivial_of_hasConeCondition hΩ hx
   have hn : (0 : ℝ) < n := Nat.cast_pos.2 finrank_pos
   have hP : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hp1).ne' hp
   refine h.memLp_of_hasConeCondition hΩ hb hp1 hp le_top (Or.inr ?_)
@@ -285,7 +285,7 @@ private theorem exists_eLpNorm_weakIteratedFDeriv_le_enorm_of_memWkp [Fact (1 �
     (hq1 : 1 ≤ q) (h : ∀ ⦃f : E → F⦄, MemWkp μ Ω p k f → MemWkp μ Ω q j f) :
     ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ u : WkpSpace μ Ω p k F,
       eLpNorm (weakIteratedFDeriv μ Ω j u) q (μ.restrict Ω) ≤ C * ‖u‖ₑ := by
-  haveI : Fact (1 ≤ q) := ⟨hq1⟩
+  have : Fact (1 ≤ q) := ⟨hq1⟩
   set T := WkpSpace.inclusionOfMemWkp μ Ω F h
   refine ⟨‖T‖ₑ, eNorm_lt_top, fun u ↦ ?_⟩
   calc eLpNorm (weakIteratedFDeriv μ Ω j u) q (μ.restrict Ω)
@@ -327,7 +327,7 @@ theorem HasConeCondition.exists_eLpNorm_top_le_enorm_higherOrder
     (hΩ : HasConeCondition (Ω : Set E)) (hb : Bornology.IsBounded (Ω : Set E)) [Fact (1 ≤ p)]
     (hp : p ≠ ⊤) (hkp : n < k * p.toReal) :
     ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ u : WkpSpace μ Ω p k F, eLpNorm u ⊤ (μ.restrict Ω) ≤ C * ‖u‖ₑ := by
-  haveI : Fact ((1 : ℝ≥0∞) ≤ ⊤) := ⟨le_top⟩
+  have : Fact ((1 : ℝ≥0∞) ≤ ⊤) := ⟨le_top⟩
   obtain ⟨C, hC, hle⟩ := exists_eLpNorm_weakIteratedFDeriv_le_enorm_of_memWkp (μ := μ) (Ω := Ω)
     (F := F) (p := p) (k := k) (j := 0) le_top fun f hf ↦ memWkp_zero_iff.2
       (hf.memLp_top_of_hasConeCondition hΩ hb Fact.out hp hkp)

@@ -307,7 +307,7 @@ private theorem isLinNSSolution_of_primitive (hs : (Fintype.card d : ℝ) / 2 + 
     IsLinNSSolution hs ν v u₀ T u := by
   obtain ⟨u', hu'L, hu', hprim⟩ := hpw.exists_primitive hT ha (memLp_zero_dual _)
   have hu := hpw.1
-  haveI : IsFiniteMeasure (volume.restrict (Ioc (0 : ℝ) T)) :=
+  have : IsFiniteMeasure (volume.restrict (Ioc (0 : ℝ) T)) :=
     isFiniteMeasure_restrict.2 measure_Ioc_lt_top.ne
   have hui : Integrable u (volume.restrict (Ioc 0 T)) := hu.integrable one_le_two
   have hu'i := hu'L.integrable one_le_two

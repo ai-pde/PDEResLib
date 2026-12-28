@@ -46,7 +46,7 @@ theorem hasDerivAt_setIntegral_of_continuousOn (hK' : IsCompact K') (hKK' : K �
     hcont.comp (continuousOn_id.prodMk continuousOn_const) fun x hx ↦ ⟨hKK' hx, hτ⟩
   have hslice' : ∀ τ ∈ Icc (t - δ) (t + δ), ContinuousOn (fun x ↦ f' x τ) K := fun τ hτ ↦
     hcont'.comp (continuousOn_id.prodMk continuousOn_const) fun x hx ↦ ⟨hKK' hx, hτ⟩
-  haveI : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.mpr hμK.ne
+  have : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.mpr hμK.ne
   have htI : t ∈ Icc (t - δ) (t + δ) := ⟨by linarith, by linarith⟩
   have key := hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (F := fun τ x ↦ f x τ) (F' := fun τ x ↦ f' x τ) (bound := fun _ ↦ M)
@@ -76,7 +76,7 @@ theorem continuousOn_setIntegral_of_continuousOn (hK' : IsCompact K') (hKK' : K 
     (hcont : ContinuousOn (fun p : X × ℝ ↦ f p.1 p.2) (K' ×ˢ I)) :
     ContinuousOn (fun τ ↦ ∫ x in K, f x τ ∂μ) I := by
   obtain ⟨M, hM⟩ := (hK'.prod hI).exists_bound_of_continuousOn hcont
-  haveI : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.mpr hμK.ne
+  have : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.mpr hμK.ne
   refine continuousOn_of_dominated (bound := fun _ ↦ M) ?_ ?_ (integrable_const M) ?_
   · intro τ hτ
     exact (hcont.comp (continuousOn_id.prodMk continuousOn_const)

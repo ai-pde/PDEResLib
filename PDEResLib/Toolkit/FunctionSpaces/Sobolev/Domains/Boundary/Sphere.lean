@@ -170,7 +170,7 @@ theorem map_toSphere_volume :
     rw [(toSphere_eq_zero_iff _).2 hE, Measure.map_zero, hS, Measure.restrict_empty]
   set σ := (volume : Measure E).toSphere.map ((↑) : sphere (0 : E) 1 → E)
   set τ := (μHE[finrank ℝ E - 1] : Measure E).restrict (sphere 0 1)
-  haveI : IsFiniteMeasure τ := by
+  have : IsFiniteMeasure τ := by
     have := ((hasCkBoundary_ball (0 : E) 1 1).hasLipschitzBoundary le_rfl
       ).isFiniteMeasure_boundaryMeasure isBounded_ball
     rwa [boundaryMeasure_ball _ one_ne_zero] at this

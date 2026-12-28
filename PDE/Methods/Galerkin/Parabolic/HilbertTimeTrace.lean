@@ -152,7 +152,7 @@ theorem exists_continuous_rep [TopologicalSpace.SeparableSpace H] (hT : 0 < T)
   -- `f = c + F` a.e. (countable dense set of test vectors)
   have hae : ∀ᵐ t ∂(volume.restrict (Icc (0:ℝ) T)), c + F t = f t := by
     obtain ⟨s, hs_count, hs_dense⟩ := TopologicalSpace.exists_countable_dense H
-    haveI : Countable s := hs_count.to_subtype
+    have : Countable s := hs_count.to_subtype
     have hall : ∀ᵐ t ∂(volume.restrict (Icc (0:ℝ) T)), ∀ v : s,
         ⟪f t, v⟫_ℝ = α v + ⟪F t, v⟫_ℝ := ae_all_iff.mpr fun v ↦ hα v
     filter_upwards [hall] with t ht

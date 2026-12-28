@@ -79,7 +79,7 @@ theorem exists_extend_trilinear_of_bound
       map_smul' := fun r x ↦ heq fun y z ↦ by
         simp only [smul_apply, hGeq, map_smul, LinearMap.smul_apply, RingHom.id_apply] }
   have hg : ∀ x, ‖g x‖ ≤ D * ‖i x‖ := hGnorm
-  letI : IsBoundedSMul ℝ (B →L[ℝ] C →L[ℝ] T) :=
+  let : IsBoundedSMul ℝ (B →L[ℝ] C →L[ℝ] T) :=
     NormedSpace.toIsBoundedSMul (𝕜 := ℝ) (E := B →L[ℝ] C →L[ℝ] T)
   let F : A →L[ℝ] B →L[ℝ] C →L[ℝ] T :=
     LinearMap.extendOfNorm (σ₁₂ := RingHom.id ℝ) g i

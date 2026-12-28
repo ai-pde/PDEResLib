@@ -52,7 +52,7 @@ theorem _root_.PDEResLib.HasWeakLineDeriv.velocityMoment {f g : P → ℝ} {d : 
   refine ⟨?_, ?_, fun φ ↦ ?_⟩
   · exact hfM.locallyIntegrable (by norm_num) |>.locallyIntegrableOn _
   · exact hgM.locallyIntegrable (by norm_num) |>.locallyIntegrableOn _
-  letI : (volume : Measure P).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
+  let : (volume : Measure P).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
   let u := φ.hasCompactSupport.toSchwartzMap φ.contDiff
   let U := schwartzTensor u ψ
   let D := ∂_{d} u
@@ -90,7 +90,7 @@ theorem _root_.PDEResLib.HasWeakLineDeriv.velocityTensor {f g : X → ℝ} {d : 
   rw [hasWeakLineDeriv_iff_integral]
   refine ⟨hF.locallyIntegrable (by norm_num) |>.locallyIntegrableOn _,
     hG.locallyIntegrable (by norm_num) |>.locallyIntegrableOn _, fun φ ↦ ?_⟩
-  letI : (volume : Measure P).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
+  let : (volume : Measure P).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
   let φS := φ.hasCompactSupport.toSchwartzMap φ.contDiff
   let dφ := ∂_{((d, 0) : P)} φS
   have hφ₂ : MemLp (φ : P → ℝ) 2 volume :=
@@ -135,8 +135,8 @@ theorem _root_.PDEResLib.HasWeakLineDeriv.spatialTensor {f g : Y → ℝ} {d : Y
     (hg : MemLp g 2 volume) {ψ : X → ℝ} (hψ : MemLp ψ 2 volume) :
     HasWeakLineDeriv volume ⊤ (fun z : P ↦ ψ z.1 * f z.2) (0, d)
       (fun z : P ↦ ψ z.1 * g z.2) := by
-  letI : (volume : Measure (X × Y)).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
-  letI : (volume : Measure (Y × X)).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
+  let : (volume : Measure (X × Y)).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
+  let : (volume : Measure (Y × X)).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
   let L := ContinuousLinearEquiv.prodComm ℝ X Y
   have h' := (h.velocityTensor hf hg hψ).comp_continuousLinearEquiv
     (μ := (volume : Measure P)) L (w := (0, d))

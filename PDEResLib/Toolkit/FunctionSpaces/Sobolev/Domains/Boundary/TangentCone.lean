@@ -77,7 +77,7 @@ theorem IsOutwardNormal.inner_eq_zero_of_mem_tangentConeAt (h : IsOutwardNormal 
   have heq : ∀ᶠ k in atTop, x + (c k)⁻¹ • (c k • d k) ∈ frontier Ω :=
     (hd.and hc0).mono fun k hk ↦ by rw [inv_smul_smul₀ hk.2]; exact hk.1
   by_cases hpos : ∃ᶠ k in atTop, 0 < c k
-  · haveI := frequently_iff_neBot.1 hpos
+  · have := frequently_iff_neBot.1 hpos
     refine h.false_of_tendsto (l := atTop ⊓ 𝓟 {k | 0 < c k}) (t := fun k ↦ (c k)⁻¹)
       (w := fun k ↦ c k • d k) ?_ (hcd.mono_left inf_le_left) hne
       (heq.filter_mono inf_le_left)

@@ -95,7 +95,7 @@ theorem integral_pipe (hd : 2 ≤ d) (hμ : 2 ≤ μ) (j : Fin d) :
   unfold pipe
   rw [integral_cube_prod]
   obtain ⟨i, hi⟩ : ∃ i : Fin d, i ≠ j := by
-    haveI : Nontrivial (Fin d) := Fin.nontrivial_iff_two_le.2 hd
+    have : Nontrivial (Fin d) := Fin.nontrivial_iff_two_le.2 hd
     exact exists_ne j
   refine Finset.prod_eq_zero (Finset.mem_univ i) ?_
   have := integral_Ico_pipeFactor P hμ j i (G := fun t ↦ t) continuous_id rfl

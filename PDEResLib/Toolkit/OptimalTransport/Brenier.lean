@@ -102,7 +102,7 @@ theorem exists_convex_of_isOptimal {ℓ : Measure V} [ℓ.IsAddHaarMeasure] {μ 
   have hUc : Convex ℝ U := hDc.interior
   have hφc : ConvexOn ℝ U φ := hconv.subset interior_subset hUc
   have hcoup := hπ.isCoupling
-  haveI : IsProbabilityMeasure π := hcoup.isProbabilityMeasure
+  have : IsProbabilityMeasure π := hcoup.isProbabilityMeasure
   have hΓae : ∀ᵐ z ∂π, z ∈ Γ := Measure.support_mem_ae
   -- `μ(Uᶜ) = 0`
   have hU0 : μ Uᶜ = 0 := by

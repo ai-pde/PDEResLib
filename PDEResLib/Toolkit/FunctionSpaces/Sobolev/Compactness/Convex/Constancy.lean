@@ -174,7 +174,7 @@ theorem exists_ae_eq_const_of_hasWeakFDeriv_zero (hΩ : IsPreconnected (Ω : Set
   have hdisj : Disjoint u v := by
     refine Set.disjoint_left.2 fun x ⟨r₁, hr₁, h₁⟩ ⟨r₂, hr₂, c, hc, h₂⟩ ↦ ?_
     have hr : 0 < min r₁ r₂ := lt_min hr₁ hr₂
-    haveI : (ae (μ.restrict (ball x (min r₁ r₂)))).NeBot :=
+    have : (ae (μ.restrict (ball x (min r₁ r₂)))).NeBot :=
       ae_restrict_neBot.2 (measure_ball_pos μ x hr).ne'
     obtain ⟨y, hy₁, hy₂⟩ := ((ae_restrict_of_ae_restrict_of_subset
       (ball_subset_ball (min_le_left _ _)) h₁).and (ae_restrict_of_ae_restrict_of_subset

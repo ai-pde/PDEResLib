@@ -23,7 +23,7 @@ noncomputable def contMul {φ : (Fin d → ℝ) → ℝ} (hφ : Continuous φ) (
    fun C hC hCU ↦ by
     refine (memLp_congr_ae (ae_mono (Measure.restrict_mono hCU le_rfl)
       (AEEqFun.coeFn_mk _ _))).mpr ?_
-    haveI : IsFiniteMeasure (volume.restrict C) := ⟨by simpa using hC.measure_lt_top⟩
+    have : IsFiniteMeasure (volume.restrict C) := ⟨by simpa using hC.measure_lt_top⟩
     have hfC : Integrable (fun x ↦ (f : (Fin d → ℝ) → ℝ) x) (volume.restrict C) :=
       (f.2 C hC hCU).integrable (hq1 := le_rfl)
     obtain ⟨M, hM⟩ := hC.exists_bound_of_continuousOn hφ.continuousOn

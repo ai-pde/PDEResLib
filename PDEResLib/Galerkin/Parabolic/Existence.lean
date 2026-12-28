@@ -32,7 +32,7 @@ theorem exists_weakSolution (G : GelfandTriple V H) (B : Basis G) {a : ℝ → V
     (hf : MemLp f 2 (volume.restrict (Ioc (0 : ℝ) T))) (u₀ : H) :
     ∃ u : ℝ → V, MemLp u 2 (volume.restrict (Ioc (0 : ℝ) T)) ∧ IsWeakSolution G a f u₀ T u := by
   classical
-  haveI : TopologicalSpace.SeparableSpace V := B.separableSpace
+  have : TopologicalSpace.SeparableSpace V := B.separableSpace
   have hθ : 0 < θ := ha.θ_pos
   set μ := volume.restrict (Ioc (0 : ℝ) T) with hμ
   /- Step 1: the Galerkin approximations `uₘ = approx (yₘ ·)`. -/
@@ -60,8 +60,8 @@ theorem exists_weakSolution (G : GelfandTriple V H) (B : Basis G) {a : ℝ → V
     apply Real.le_sqrt_of_sq_le
     rw [h1, hC, le_div_iff₀ hθ]
     linarith
-  haveI : Fact ((2 : ENNReal) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
-  haveI : SecondCountableTopology (Lp V 2 μ) := Lp.SecondCountableTopology
+  have : Fact ((2 : ENNReal) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
+  have : SecondCountableTopology (Lp V 2 μ) := Lp.SecondCountableTopology
   obtain ⟨s, U, hs, hconv⟩ := exists_weak_subseq_of_bounded hxnorm
   /- Step 4: the limit satisfies the weak formulation against every `wₖ`. -/
   have hbasis : ∀ (k : ℕ) (φ : ℝ → ℝ), IsTimeTest T φ →

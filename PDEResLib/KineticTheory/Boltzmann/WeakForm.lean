@@ -532,7 +532,7 @@ theorem norm_angularRemainder_le (hφ : Differentiable ℝ φ) (hφ₀ : ∀ v, 
   rw [norm_smul, Real.norm_of_nonneg (K.B_nonneg _ _), mul_left_comm]
   refine mul_le_mul_of_nonneg_left ?_ (K.B_nonneg _ _)
   have h := norm_sub_sub_ite_fderiv_le hφ hφ₀ hφ₂ v (postVel v vs σ)
-  (rw [postVel_sub_self_eq_neg, norm_neg] at h ⊢ <;> assumption)
+  rw [postVel_sub_self_eq_neg, norm_neg] at h ⊢; assumption
 
 /-- **Absolute convergence of the angular remainder** under finite momentum transfer, for `φ`
 bounded with Lipschitz derivative. -/

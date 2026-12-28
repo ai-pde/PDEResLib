@@ -225,7 +225,7 @@ theorem memLp_rnDeriv_of_le_smul_restrict [SigmaFinite μ] [SigmaFinite ν]
     {C : ℝ≥0∞} (hCt : C ≠ ⊤) (hξ : ξ ≤ C • (μ.prod ν).restrict S) :
     MemLp (fun xy ↦ (ξ.rnDeriv (μ.prod ν) xy).toReal) 2 (μ.prod ν) := by
   let ζ := μ.prod ν
-  letI : SigmaFinite ζ := by dsimp [ζ]; infer_instance
+  let : SigmaFinite ζ := by dsimp [ζ]; infer_instance
   let ρ := ξ.rnDeriv ζ
   let B := S.indicator (fun _ : X × Y ↦ C)
   have hρ : Measurable ρ := Measure.measurable_rnDeriv ξ ζ
@@ -267,7 +267,7 @@ theorem exists_compact_pairing_of_le_smul_restrict [SigmaFinite μ] [SigmaFinite
     ∃ K : LY →L[ℝ] LX, IsCompactOperator K ∧
       ∀ (u : LY) (v : LX), ⟪v, K u⟫_ℝ = ∫ xy, v xy.1 * u xy.2 ∂ξ := by
   let ζ := μ.prod ν
-  letI : IsFiniteMeasure ξ := ⟨by
+  let : IsFiniteMeasure ξ := ⟨by
     have h := hξ univ
     rw [smul_apply, Measure.restrict_apply_univ, smul_eq_mul] at h
     exact h.trans_lt (ENNReal.mul_lt_top hCt.lt_top hSt.lt_top)⟩

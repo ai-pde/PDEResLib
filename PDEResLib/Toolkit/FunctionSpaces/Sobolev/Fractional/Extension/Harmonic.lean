@@ -259,11 +259,11 @@ theorem fderiv_poissonExtension_apply (hΦ : (Φ : E → ℂ) =ᵐ[volume] fun x
       𝓕⁻ (fun ξ ↦ dirDerivSymbol ξ v (dampedFourier Φ z ξ)
         (-(2 * Real.pi * ‖ξ‖ : ℝ) * dampedFourier Φ z ξ)) x := by
   -- instance search does not find these for the operator space of `WithLp 2 (E × ℝ)`
-  haveI : NormSMulClass ℂ (WithLp 2 (E × ℝ) →L[ℝ] ℂ) :=
+  have : NormSMulClass ℂ (WithLp 2 (E × ℝ) →L[ℝ] ℂ) :=
     @NormedSpace.toNormSMulClass ℂ (WithLp 2 (E × ℝ) →L[ℝ] ℂ) _ _ _
-  haveI : IsBoundedSMul ℂ (WithLp 2 (E × ℝ) →L[ℝ] ℂ) :=
+  have : IsBoundedSMul ℂ (WithLp 2 (E × ℝ) →L[ℝ] ℂ) :=
     @NormSMulClass.toIsBoundedSMul ℂ (WithLp 2 (E × ℝ) →L[ℝ] ℂ) _ _ _ _
-  haveI : ContinuousSMul ℂ (WithLp 2 (E × ℝ) →L[ℝ] ℂ) :=
+  have : ContinuousSMul ℂ (WithLp 2 (E × ℝ) →L[ℝ] ℂ) :=
     @IsBoundedSMul.continuousSMul ℂ (WithLp 2 (E × ℝ) →L[ℝ] ℂ) _ _ _ _ _ _
   set p₀ : WithLp 2 (E × ℝ) := WithLp.toLp 2 (x, z)
   set Φ' : E → ℂ := ((𝓕 Φ : Lp ℂ 2 (volume : Measure E)) : E → ℂ)

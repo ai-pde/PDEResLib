@@ -55,7 +55,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
 `S` a closed subspace, then `∫ f ∈ S`. -/
 theorem integral_mem_of_ae_mem {S : Submodule ℝ E} (hS : IsClosed (S : Set E)) {f : α → E}
     (hf : Integrable f μ) (hmem : ∀ᵐ t ∂μ, f t ∈ S) : ∫ t, f t ∂μ ∈ S := by
-  haveI : IsClosed (S : Set E) := hS
+  have : IsClosed (S : Set E) := hS
   let π : E →L[ℝ] E ⧸ S := ⟨S.mkQ, Submodule.continuous_mkQ S⟩
   have h1 : ∫ t, π (f t) ∂μ = π (∫ t, f t ∂μ) := π.integral_comp_comm hf
   have h2 : ∫ t, π (f t) ∂μ = 0 := by

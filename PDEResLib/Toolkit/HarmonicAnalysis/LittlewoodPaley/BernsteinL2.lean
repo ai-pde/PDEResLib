@@ -32,7 +32,7 @@ theorem integrable_of_ae_zero_off (h : Lp ℂ 2 (volume : Measure V)) {A : Set V
     (hA : MeasurableSet A) (hAfin : volume A < ∞) (hsupp : ∀ᵐ x, x ∉ A → h x = 0) :
     Integrable (h : V → ℂ) := by
   have hres : MemLp (h : V → ℂ) 2 (volume.restrict A) := (Lp.memLp h).restrict A
-  haveI : IsFiniteMeasure (volume.restrict A) := ⟨by rwa [Measure.restrict_apply_univ]⟩
+  have : IsFiniteMeasure (volume.restrict A) := ⟨by rwa [Measure.restrict_apply_univ]⟩
   have h1 : IntegrableOn (h : V → ℂ) A volume := hres.integrable one_le_two
   have h2 : Integrable (A.indicator (h : V → ℂ)) volume := h1.integrable_indicator hA
   refine h2.congr ?_

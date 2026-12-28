@@ -96,7 +96,7 @@ theorem convolutionExistsAt_bilin_of_conjugate {k : G → E} {f : G → F} {p r 
     (hpr : p⁻¹ + r⁻¹ = 1) (hk : MemLp k r μ) (hf : MemLp f p μ) (x : G) :
     ConvolutionExistsAt k f x L μ := by
   refine convolutionExistsAt_of_integrable_norm_mul μ L hk.aestronglyMeasurable hf.aestronglyMeasurable ?_
-  haveI : ENNReal.HolderTriple r p 1 := ⟨by rw [add_comm, hpr, inv_one]⟩
+  have : ENNReal.HolderTriple r p 1 := ⟨by rw [add_comm, hpr, inv_one]⟩
   have hfx : MemLp (fun t ↦ ‖f (x - t)‖) p μ :=
     (hf.comp_measurePreserving (Measure.measurePreserving_sub_left μ x)).norm
   exact memLp_one_iff_integrable.mp (MemLp.fun_mul (𝕜 := ℝ) hk.norm hfx)

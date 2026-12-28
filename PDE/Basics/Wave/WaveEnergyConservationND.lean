@@ -205,7 +205,7 @@ theorem hasDerivAt_gradient_slice (hu : IsSmoothWaveSolutionND a u) (x : Euclide
     rw [← hval]; exact hder_fderiv
   -- By ContinuousLinearMap.ext: for all v
   ext v
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply]
+  simp only [ContinuousLinearMap.comp_apply]
   -- LHS = fderiv² U (x,t) (0,1) (inl v). By symmetry:
   -- fderiv² U (x,t) (0,1) (inl v) = fderiv² U (x,t) (inl v) (0,1)
   have hsymm := (hu.smooth.contDiffAt (x := (x, t))).isSymmSndFDerivAt (by simp)
@@ -537,7 +537,7 @@ theorem hasDerivAt_energy (hu : IsSmoothWaveSolutionND a u) {t : ℝ} (ht : 0 < 
         apply (HasCompactSupport.fderiv (𝕜 := ℝ) (hu.slice_deriv_hasCompactSupport ht.le)).mono
         intro x hx
         simp only [Function.mem_support, ne_eq] at hx ⊢
-        contrapose! hx; simp [gradient, hx, map_zero])
+        contrapose hx; simp [gradient, hx, map_zero])
   rw [integral_add h_int_mul h_int_inner, h_ibp]
   ring
 
@@ -595,7 +595,7 @@ theorem energy_continuousOn (hu : IsSmoothWaveSolutionND a u) :
         (closure_Ioo (show (0 : ℝ) ≠ t₀ + 1 from ne_of_lt (by linarith)) ▸ hs)
     simp [F, hut_zero, hgrad_zero]
   -- Apply tendsto_integral_filter_of_dominated_convergence
-  haveI : (𝓝[Ici 0] t₀).NeBot :=
+  have : (𝓝[Ici 0] t₀).NeBot :=
     mem_closure_iff_nhdsWithin_neBot.mp (subset_closure ht₀)
   apply tendsto_integral_filter_of_dominated_convergence
     ((Metric.closedBall (0 : E' n) M).indicator (fun _ ↦ C))

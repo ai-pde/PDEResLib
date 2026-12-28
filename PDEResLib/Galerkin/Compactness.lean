@@ -28,8 +28,8 @@ theorem exists_weak_subseq_of_bounded {E : Type*} [NormedAddCommGroup E] [InnerP
     ∃ (s : ℕ → ℕ) (a : E), StrictMono s ∧
       ∀ y, Tendsto (fun k ↦ ⟪x (s k), y⟫) atTop (𝓝 ⟪a, y⟫) := by
   by_cases hfin : FiniteDimensional ℝ E
-  · haveI := hfin
-    haveI : ProperSpace E := FiniteDimensional.proper_real E
+  · have := hfin
+    have : ProperSpace E := FiniteDimensional.proper_real E
     obtain ⟨a, -, s, hs, hlim⟩ := tendsto_subseq_of_bounded (Metric.isBounded_closedBall
       (x := (0 : E)) (r := C)) (fun n ↦ mem_closedBall_zero_iff.2 (hb n))
     exact ⟨s, a, hs, fun y ↦ hlim.inner tendsto_const_nhds⟩
@@ -45,8 +45,8 @@ theorem exists_weak_subseq_L2 {X : Type*} [NormedAddCommGroup X] [InnerProductSp
   -- `0 < T` (and `Nontrivial X`) would make `L²(0,T;X)` infinite-dimensional; not needed, since
   -- `exists_weak_subseq_of_bounded` also covers the finite-dimensional case.
   have _ : 0 < T := hT
-  haveI : Fact ((2 : ENNReal) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
-  haveI : SecondCountableTopology (Lp X 2 (volume.restrict (Ioc (0 : ℝ) T))) :=
+  have : Fact ((2 : ENNReal) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
+  have : SecondCountableTopology (Lp X 2 (volume.restrict (Ioc (0 : ℝ) T))) :=
     Lp.SecondCountableTopology
   exact exists_weak_subseq_of_bounded hb
 

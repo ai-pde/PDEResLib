@@ -60,7 +60,7 @@ private theorem lintegral_plane_rpow_shift_le_atRadius {α β s ρ k t L₀ : �
   have hd : Module.finrank ℝ V = 3 := finrank_euclideanSpace_fin
   have hdim := (ℝ ∙ (e : V)).finrank_add_finrank_orthogonal
   rw [finrank_span_singleton he₀, hd] at hdim
-  letI : Nontrivial L := Module.nontrivial_of_finrank_pos (R := ℝ) (by
+  let : Nontrivial L := Module.nontrivial_of_finrank_pos (R := ℝ) (by
     change 1 + Module.finrank ℝ L = 3 at hdim
     omega)
   let M (y : L) := ENNReal.ofReal (‖y‖ ^ (α - k) * bracket y ^ β *

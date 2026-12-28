@@ -199,7 +199,7 @@ private lemma ball_integral_eq_polar (hn : 0 < n) {f : E → ℝ} (hf : Continuo
       ∫ σ : sphere (0 : E) 1,
         (∫ ρ in (0:ℝ)..r, ρ ^ (n - 1 : ℕ) * f (ρ • ↑σ))
         ∂(volume : Measure E).toSphere := by
-  haveI : Nontrivial E :=
+  have : Nontrivial E :=
     Module.nontrivial_of_finrank_pos (R := ℝ) (by rw [finrank_euclideanSpace_fin]; exact hn)
   set μ : Measure E := volume
   have hmp := μ.measurePreserving_homeomorphUnitSphereProd
@@ -253,7 +253,7 @@ set_option maxHeartbeats 3200000 in
 private lemma integrableOn_div_norm_pow (hn : 0 < n) {F : E → ℝ} (hF : Continuous F)
     (hF_nn : ∀ z, 0 ≤ F z) {r : ℝ} (hr : 0 < r) :
     IntegrableOn (fun z : E ↦ F z / ‖z‖ ^ (n - 1 : ℕ)) (Metric.ball (0 : E) r) volume := by
-  haveI : Nontrivial E :=
+  have : Nontrivial E :=
     Module.nontrivial_of_finrank_pos (R := ℝ) (by rw [finrank_euclideanSpace_fin]; exact hn)
   have h_recip : IntegrableOn (fun z : E ↦ (1:ℝ) / ‖z‖ ^ (n - 1 : ℕ))
       (Metric.ball (0 : E) r) volume := by
@@ -287,7 +287,7 @@ private lemma rhs_polar_eq (hn : 0 < n) {F : E → ℝ} (hF : Continuous F)
       ∫ σ : sphere (0 : E) 1,
         (∫ ρ in (0:ℝ)..r, F (ρ • ↑σ))
         ∂(volume : Measure E).toSphere := by
-  haveI : Nontrivial E :=
+  have : Nontrivial E :=
     Module.nontrivial_of_finrank_pos (R := ℝ) (by rw [finrank_euclideanSpace_fin]; exact hn)
   set μ : Measure E := volume
   have hmp := μ.measurePreserving_homeomorphUnitSphereProd
@@ -340,7 +340,7 @@ private lemma core_inequality (hn : 0 < n) {F : E → ℝ} (hF : Continuous F) (
     {r : ℝ} (hr : 0 < r) :
     ∫ w in Metric.ball (0 : E) r, ‖w‖ * ∫ t in (0:ℝ)..1, F (t • w) ≤
       (r ^ n / ↑n) * ∫ z in Metric.ball (0 : E) r, F z / ‖z‖ ^ (n - 1) := by
-  haveI : Nontrivial E :=
+  have : Nontrivial E :=
     Module.nontrivial_of_finrank_pos (R := ℝ) (by rw [finrank_euclideanSpace_fin]; exact hn)
   set μ : Measure E := volume
   -- Continuity of LHS integrand

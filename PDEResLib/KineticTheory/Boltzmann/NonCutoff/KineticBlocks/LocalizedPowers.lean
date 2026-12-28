@@ -336,7 +336,7 @@ theorem enorm_integral_localizedPower_sub_le_ball_add_annulus [Nontrivial E]
     refine lintegral_eq_ball_add_annulus_of_support_subset_closedBall volume (hF a q) ?_
     intro y hy
     apply hR
-    contrapose! hy
+    contrapose hy
     simp [F, Function.notMem_support.mp hy]
   refine (enorm_integral_mul_norm_rpow_sub_le κ
     (fun y ↦ ((‖y‖ ^ γ : ℝ) : ℂ) * φ y) v hp hp2).trans ?_

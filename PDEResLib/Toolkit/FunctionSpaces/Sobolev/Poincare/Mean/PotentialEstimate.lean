@@ -88,7 +88,7 @@ theorem enorm_sub_setAverage_le_of_contDiffOn (hn : 0 < finrank ℝ E) {U : Set 
     measurable_const.add (measurable_snd.smul (measurable_fst.sub_const x))
   -- Step 1: the mean value
   have h1 : ‖φ x - ⨍ y in S, φ y ∂μ‖ₑ ≤ (μ S)⁻¹ * ∫⁻ y in S, ‖φ y - φ x‖ₑ ∂μ := by
-    haveI : IsFiniteMeasure (μ.restrict S) := isFiniteMeasure_restrict.2 hSt
+    have : IsFiniteMeasure (μ.restrict S) := isFiniteMeasure_restrict.2 hSt
     have hμS : (μ S).toReal ≠ 0 := ENNReal.toReal_ne_zero.2 ⟨hS0, hSt⟩
     have e : φ x - ⨍ y in S, φ y ∂μ = (μ S).toReal⁻¹ • ∫ y in S, (φ x - φ y) ∂μ := by
       rw [setAverage_eq, integral_sub (integrable_const _) hint, setIntegral_const,

@@ -226,7 +226,7 @@ theorem isLinEulerSolution_of_pointwise (hs : (Fintype.card d : ℝ) / 2 + 1 < s
     (hu : IsPointwiseSolutionHyperbolic (solenoidalTriple d s) (linEulerForm hs v) f u₀ T u) :
     IsLinEulerSolution hs v f u₀ T u := by
   obtain ⟨hu, hz2, -, hprim⟩ := hu
-  haveI : IsFiniteMeasure (volume.restrict (Ioc (0 : ℝ) T)) :=
+  have : IsFiniteMeasure (volume.restrict (Ioc (0 : ℝ) T)) :=
     isFiniteMeasure_restrict.2 measure_Ioc_lt_top.ne
   have hui : Integrable u (volume.restrict (Ioc 0 T)) := hu.integrable one_le_two
   have hfi : Integrable f (volume.restrict (Ioc 0 T)) := hf.integrable one_le_two

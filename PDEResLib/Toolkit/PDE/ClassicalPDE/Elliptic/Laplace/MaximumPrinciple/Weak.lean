@@ -664,7 +664,7 @@ theorem poisson_abs_le_boundary_add_source_of_strip {Ω : Set E} (hΩ_open : IsO
     (h_cont : ContinuousOn u (closure Ω)) (h_smooth : ∀ x ∈ Ω, ContDiffAt ℝ 2 u x)
     (hpde : ∀ x ∈ Ω, -Δ u x = f x) {G M : ℝ} (hG : ∀ y ∈ closure Ω \ Ω, |u y| ≤ G)
     (hM : ∀ x ∈ Ω, |f x| ≤ M) {x : E} (hx : x ∈ closure Ω) : |u x| ≤ G + δ ^ 2 / 8 * M := by
-  haveI : Nontrivial E := nontrivial_of_ne e 0 (by rintro rfl; simp at he)
+  have : Nontrivial E := nontrivial_of_ne e 0 (by rintro rfl; simp at he)
   have hne : Ω.Nonempty := closure_nonempty_iff.mp ⟨x, hx⟩
   obtain ⟨z, hz⟩ := hne
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM z hz)

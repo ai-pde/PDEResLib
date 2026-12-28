@@ -117,7 +117,7 @@ theorem hasFDerivAt_arg (x₀ : E) {R : ℝ} (hR : 0 < R) (x : E) :
   refine HasFDerivAt.congr_fderiv h2 ?_
   ext v
   simp [div_eq_mul_inv]
-  all_goals (try (left; ring))
+  left; ring
 
 /-- Chain rule for the cutoff. -/
 theorem hasFDerivAt_cutoff (x₀ : E) {R : ℝ} (hR : 0 < R) (x : E) :

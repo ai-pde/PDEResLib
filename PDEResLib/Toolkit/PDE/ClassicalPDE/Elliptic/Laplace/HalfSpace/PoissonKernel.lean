@@ -69,7 +69,7 @@ theorem halfSpacePoissonConst_eq_two_div {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] {n : ℕ}
     (hF : finrank ℝ F = n + 1) :
     halfSpacePoissonConst n = 2 / ((n + 1) * volume.real (Metric.ball (0 : F) 1)) := by
-  haveI : Nontrivial F := Module.nontrivial_of_finrank_eq_succ hF
+  have : Nontrivial F := Module.nontrivial_of_finrank_eq_succ hF
   have hs : (0 : ℝ) < (n + 1 : ℝ) / 2 := by positivity
   have hΓ : 0 < Real.Gamma ((n + 1 : ℝ) / 2) := Real.Gamma_pos_of_pos hs
   have hπ : √π ^ (n + 1) = π ^ ((n + 1 : ℝ) / 2) := by

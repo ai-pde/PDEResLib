@@ -85,9 +85,9 @@ theorem exists_cheaper_coupling {C : X × Y → ℝ≥0∞} {π : Measure (X × 
   set μh : Fin (n + 1) → Measure X := fun i ↦ (P i).map Prod.fst with hμhdef
   set νh : Fin (n + 1) → Measure Y := fun i ↦ (P i).map Prod.snd with hνhdef
   have hμh : ∀ i, IsProbabilityMeasure (μh i) := fun i ↦ by
-    haveI := hPprob i; exact (Measure.isProbabilityMeasure_map_iff measurable_fst.aemeasurable).2 inferInstance
+    have := hPprob i; exact (Measure.isProbabilityMeasure_map_iff measurable_fst.aemeasurable).2 inferInstance
   have hνh : ∀ i, IsProbabilityMeasure (νh i) := fun i ↦ by
-    haveI := hPprob i; exact (Measure.isProbabilityMeasure_map_iff measurable_snd.aemeasurable).2 inferInstance
+    have := hPprob i; exact (Measure.isProbabilityMeasure_map_iff measurable_snd.aemeasurable).2 inferInstance
   have hμnull : ∀ i, μh i (U i)ᶜ = 0 := fun i ↦ by
     rw [hμhdef, Measure.map_apply measurable_fst (hU i).compl]
     refine hPnull i _ (measurable_fst (hU i).compl) ?_
@@ -128,7 +128,7 @@ theorem exists_cheaper_coupling {C : X × Y → ℝ≥0∞} {π : Measure (X × 
       _ = π t := by
           rw [← Finset.sum_mul, ← mul_assoc, hsdef, ← hSdef, ENNReal.inv_mul_cancel hS0 hST,
             one_mul]
-  haveI : IsFiniteMeasure A := isFiniteMeasure_of_le π hAle
+  have : IsFiniteMeasure A := isFiniteMeasure_of_le π hAle
   have hsub : π - A + A = π := Measure.sub_add_cancel_of_le hAle
   refine ⟨π - A + B, ?_, ?_, ?_⟩
   -- the marginals
@@ -138,7 +138,7 @@ theorem exists_cheaper_coupling {C : X × Y → ℝ≥0∞} {π : Measure (X × 
       have h1 : ∀ i, P i (Prod.fst ⁻¹' t) = μh i t := fun i ↦ by
         rw [hμhdef, Measure.map_apply measurable_fst ht]
       have h2 : ∀ i, Q i (Prod.fst ⁻¹' t) = μh (i + 1) t := fun i ↦ by
-        haveI := hμh (i + 1); haveI := hνh i
+        have := hμh (i + 1); have := hνh i
         rw [hQ, ← Set.prod_univ, Measure.prod_prod, measure_univ, mul_one]
       simp_rw [h1, h2]
       exact (Fintype.sum_equiv (Equiv.addRight 1) _ _ fun i ↦ rfl).symm
@@ -151,7 +151,7 @@ theorem exists_cheaper_coupling {C : X × Y → ℝ≥0∞} {π : Measure (X × 
       rw [hAapp, hBapp]
       congr 1
       refine Finset.sum_congr rfl fun i _ ↦ ?_
-      haveI := hμh (i + 1); haveI := hνh i
+      have := hμh (i + 1); have := hνh i
       rw [hQ, ← Set.univ_prod, Measure.prod_prod, measure_univ, one_mul, hνhdef,
         Measure.map_apply measurable_snd ht, Set.univ_prod]
     ext t ht
@@ -187,7 +187,7 @@ theorem exists_cheaper_coupling {C : X × Y → ℝ≥0∞} {π : Measure (X × 
     have hBcost : ∫⁻ w, C w ∂B ≤ s * ∑ i, ENNReal.ofReal (b i) := by
       rw [hBdef, lintegral_smul_measure, lintegral_finsetSum_measure]
       refine mul_le_mul_right (Finset.sum_le_sum fun i _ ↦ ?_) _
-      haveI := hμh (i + 1); haveI := hνh i
+      have := hμh (i + 1); have := hνh i
       have hnull : Q i (U (i + 1) ×ˢ V i)ᶜ = 0 := by
         rw [Set.compl_prod_eq_union]
         refine measure_union_null ?_ ?_
@@ -251,7 +251,7 @@ theorem isCCyclicallyMonotone_support {c : X × Y → ℝ≥0} (hc : Continuous 
     (hπ : IsOptimal (fun w ↦ (c w : ℝ≥0∞)) μ ν π)
     (hfin : transportCost (fun w ↦ (c w : ℝ≥0∞)) π ≠ ∞) :
     IsCCyclicallyMonotone (fun w ↦ (c w : ℝ)) π.support := by
-  haveI : IsProbabilityMeasure π := hπ.isCoupling.isProbabilityMeasure
+  have : IsProbabilityMeasure π := hπ.isCoupling.isProbabilityMeasure
   intro n z hz
   by_contra hlt
   push Not at hlt

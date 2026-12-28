@@ -31,7 +31,7 @@ theorem Orthonormal.countable_of_separable
         _ = 2 / 3 := by norm_num
     have h_d_nn : 0 ≤ dist (v e₁) (v e₂) := dist_nonneg
     nlinarith
-  haveI : Countable D := hD_count.to_subtype
+  have : Countable D := hD_count.to_subtype
   exact Function.Injective.countable (f := fun e ↦ (⟨f e, hf_mem e⟩ : D))
     (fun _ _ heq ↦ h_inj (congrArg Subtype.val heq))
 
@@ -72,13 +72,13 @@ private lemma bdd_seq_step1_basis
           _ = 2/3 := by norm_num
       have h_d_nn : 0 ≤ dist (hb_basis e₁) (hb_basis e₂) := dist_nonneg
       nlinarith
-    haveI : Countable D := hD_count.to_subtype
+    have : Countable D := hD_count.to_subtype
     exact Function.Injective.countable (f := fun e ↦ (⟨f e, hf_mem e⟩ : D))
       (fun _ _ heq ↦ h_inj (congrArg Subtype.val heq))
   have hw_infinite : Infinite ↥w := by
     rw [← not_finite_iff_infinite]
     intro _
-    haveI : FiniteDimensional ℝ (Submodule.span ℝ (Set.range hb_basis)) :=
+    have : FiniteDimensional ℝ (Submodule.span ℝ (Set.range hb_basis)) :=
       FiniteDimensional.span_of_finite ℝ (Set.finite_range hb_basis)
     have h_closed_eq :
         (Submodule.span ℝ (Set.range hb_basis)).topologicalClosure =
@@ -86,11 +86,11 @@ private lemma bdd_seq_step1_basis
       (Submodule.isClosed_of_finiteDimensional _).submodule_topologicalClosure_eq
     have h_top : Submodule.span ℝ (Set.range hb_basis) = ⊤ := by
       rw [← h_closed_eq, hb_basis.dense_span]
-    haveI : FiniteDimensional ℝ (⊤ : Submodule ℝ H) := h_top ▸ inferInstance
+    have : FiniteDimensional ℝ (⊤ : Submodule ℝ H) := h_top ▸ inferInstance
     exact h_inf_dim (Module.Finite.equiv Submodule.topEquiv)
   obtain ⟨e⟩ : Nonempty (ℕ ≃ ↥w) := by
-    haveI : Encodable ↥w := Encodable.ofCountable _
-    haveI : Denumerable ↥w := Denumerable.ofEncodableOfInfinite _
+    have : Encodable ↥w := Encodable.ofCountable _
+    have : Denumerable ↥w := Denumerable.ofEncodableOfInfinite _
     exact ⟨(Denumerable.eqv ↥w).symm⟩
   refine ⟨hb_basis ∘ e, hb_basis.orthonormal.comp _ e.injective, ?_⟩
   rw [Set.range_comp, e.range_eq_univ, Set.image_univ]

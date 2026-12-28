@@ -589,7 +589,6 @@ theorem inv_add_inv_eq_of_convolution_bound {p r q : ℝ≥0∞} (hp : 1 ≤ p) 
       rw [Real.rpow_mul hρ.le, Real.rpow_natCast, ← hs_def, ← Real.rpow_neg_one s,
         ← Real.rpow_neg hs.le, ← Real.rpow_add hs, ← Real.rpow_add hs, ← Real.rpow_add hs]
       congr 1
-      try ring
     rw [h3] at h2
     rw [le_div_iff₀ hN]
     exact h2

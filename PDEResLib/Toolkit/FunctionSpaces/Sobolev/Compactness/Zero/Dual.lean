@@ -81,7 +81,7 @@ theorem IsCompactOperator.strongDual_comp {T : X →L[ℝ] Y} (hT : IsCompactOpe
   -- a finite `δ`-net `t` of `T(B_X)`
   obtain ⟨K, hK, hTK⟩ := hT.image_closedBall_subset_compact (f := T.toLinearMap) 1
   obtain ⟨t, -, ht, hKt⟩ := finite_approx_of_totallyBounded hK.totallyBounded δ hδ
-  haveI : Fintype t := ht.fintype
+  have : Fintype t := ht.fintype
   -- the unit ball of `Y*`, evaluated on the net, is relatively compact in `ℝ^t`
   let P : StrongDual ℝ Y → (t → ℝ) := fun ℓ y ↦ ℓ y
   have hS : TotallyBounded (P '' closedBall 0 1) := by
@@ -267,7 +267,7 @@ theorem exists_subseq_tendsto_ofLp (hΩ : Bornology.IsBounded (Ω : Set E)) (hk 
     ∃ (m : ℕ → ℕ) (g : Lp F 2 (μ.restrict Ω)), StrictMono m ∧
       (∀ w : Lp F 2 (μ.restrict Ω), Tendsto (fun j ↦ ⟪f (m j), w⟫) atTop (𝓝 ⟪g, w⟫)) ∧
       Tendsto (fun j ↦ ofLp μ Ω k F (f (m j))) atTop (𝓝 (ofLp μ Ω k F g)) := by
-  haveI : Fact ((2 : ℝ≥0∞) ≠ ∞) := ⟨ENNReal.ofNat_ne_top⟩
+  have : Fact ((2 : ℝ≥0∞) ≠ ∞) := ⟨ENNReal.ofNat_ne_top⟩
   obtain ⟨m, g, hm, hweak⟩ := bounded_seq_weak_subseq hM
   exact ⟨m, g, hm, hweak, tendsto_ofLp_of_tendsto_inner hΩ hk hweak⟩
 

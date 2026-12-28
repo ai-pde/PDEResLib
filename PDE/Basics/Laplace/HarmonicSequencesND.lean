@@ -391,7 +391,7 @@ theorem exists_subseq_tendstoLocallyUniformlyOn (hm : 0 < m) {Ω : Set (EN m)} (
       TendstoLocallyUniformlyOn (fun k ↦ u (φ k)) v atTop Ω ∧
         ContDiffOn ℝ ∞ v Ω ∧ ∀ x ∈ Ω, laplacian v x = 0 := by
   classical
-  haveI : LocallyCompactSpace Ω := hΩ.locallyCompactSpace
+  have : LocallyCompactSpace Ω := hΩ.locallyCompactSpace
   -- the sequence viewed in `C(Ω, ℝ)`
   let F : ℕ → C(Ω, ℝ) := fun n ↦
     ⟨fun x ↦ u n x, continuousOn_iff_continuous_domRestrict.mp (hu n).continuousOn⟩

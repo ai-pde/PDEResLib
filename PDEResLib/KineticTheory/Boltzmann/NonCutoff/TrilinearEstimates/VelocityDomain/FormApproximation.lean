@@ -80,7 +80,7 @@ energy, using the phase collision graph's a.e. evaluation lemma. -/
 theorem ae_velocity_collision_evaluations (K : CollisionKernel 3) {P : V → Prop}
     (h : ∀ᵐ v ∂(volume : Measure V), P v) :
     ∀ᵐ y : Z ∂K.collisionMeasure, P y.1.1 ∧ P y.1.2 ∧ P (postVel y.1.1 y.1.2 y.2) := by
-  letI : SigmaFinite K.collisionMeasure := by
+  let : SigmaFinite K.collisionMeasure := by
     unfold CollisionKernel.collisionMeasure
     set_option synthInstance.maxSize 512 in infer_instance
   have hPhase : ∀ᵐ z : Phase ∂volume, P z.2 :=

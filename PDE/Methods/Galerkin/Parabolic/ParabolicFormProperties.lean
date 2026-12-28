@@ -458,7 +458,7 @@ lemma parabilinform_add_right {M : ℝ} (hP_bdd : P.IsBounded M) (u v₁ v₂ : 
           + (∑ i, P.b i x * partialU i u x * (v₂ : (Fin d → ℝ) → ℝ) x)
           + P.c x * (u : (Fin d → ℝ) → ℝ) x * (v₂ : (Fin d → ℝ) → ℝ) x) := by
     filter_upwards [ae_all_iff.2 partialU_add, hcoeFn_add] with x hx hxv
-    simp only [hx, hxv, mul_add, add_mul, Finset.sum_add_distrib]
+    simp only [hx, hxv, mul_add, Finset.sum_add_distrib]
     ring
   unfold parabilinform
   rw [integral_congr_ae hae,

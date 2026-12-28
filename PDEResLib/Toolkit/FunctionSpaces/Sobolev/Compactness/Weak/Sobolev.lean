@@ -251,7 +251,7 @@ theorem exists_subseq_weakTendsto [FiniteDimensional ℝ F] (hp1 : 1 < p) (hpt :
     (u : ℕ → WkpSpace μ Ω p k F) {M : ℝ} (hM : ∀ n, ‖u n‖ ≤ M) :
     ∃ (φ : ℕ → ℕ) (v : WkpSpace μ Ω p k F), StrictMono φ ∧
       WeakTendsto (fun n ↦ u (φ n)) v := by
-  haveI : ∀ j, FiniteDimensional ℝ (FrobeniusMultilinear E F j) := fun j ↦
+  have : ∀ j, FiniteDimensional ℝ (FrobeniusMultilinear E F j) := fun j ↦
     LinearEquiv.finiteDimensional
       ((FrobeniusMultilinear.continuousLinearEquiv E F j).symm.toLinearEquiv)
   exact exists_subseq_weakTendsto_of_isometry_piLp (toPiLp μ Ω p k F) norm_def

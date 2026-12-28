@@ -138,7 +138,7 @@ theorem cPotential_le (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤ c z
 theorem cPotential_le_add (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤ c z)
     (hcM : ∀ z, c z ≤ M) (hq₀ : q₀ ∈ Γ) {q : X × Y} (hq : q ∈ Γ) (x : X) :
     cPotential c Γ q₀ x ≤ cPotential c Γ q₀ q.1 + (c (x, q.2) - c q) := by
-  haveI : Nonempty (CChain Γ q₀) := ⟨CChain.single hq₀⟩
+  have : Nonempty (CChain Γ q₀) := ⟨CChain.single hq₀⟩
   have h : ∀ s : CChain Γ q₀, cPotential c Γ q₀ x - (c (x, q.2) - c q) ≤ cChainVal c s.2.1 q.1 := by
     intro s
     have h1 := ciInf_le (bddBelow_cChainVal hΓ hc0 hcM x) (s.snoc hq)
@@ -154,7 +154,7 @@ theorem cPotential_le_add (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤
 /-- `φ(x₀) = 0`. -/
 theorem cPotential_base (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤ c z)
     (hcM : ∀ z, c z ≤ M) (hq₀ : q₀ ∈ Γ) : cPotential c Γ q₀ q₀.1 = 0 := by
-  haveI : Nonempty (CChain Γ q₀) := ⟨CChain.single hq₀⟩
+  have : Nonempty (CChain Γ q₀) := ⟨CChain.single hq₀⟩
   refine le_antisymm ((cPotential_le_single hΓ hc0 hcM hq₀ q₀.1).trans_eq (sub_self _)) ?_
   refine le_ciInf fun s ↦ ?_
   have h := cChainVal_start_nonneg hΓ s.2.2.1
@@ -170,7 +170,7 @@ theorem bddBelow_cTransform (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 �
     have h2 := cPotential_le hΓ hc0 hcM hq₀ x
     show -M ≤ c (x, y) - cPotential c Γ q₀ x
     linarith
-  · haveI hE : IsEmpty (CChain Γ q₀) := ⟨fun s ↦ hq₀ (s.2.2.2 ▸ s.2.2.1 0)⟩
+  · have hE : IsEmpty (CChain Γ q₀) := ⟨fun s ↦ hq₀ (s.2.2.2 ▸ s.2.2.1 0)⟩
     refine ⟨-M, ?_⟩
     rintro _ ⟨x, rfl⟩
     have : cPotential c Γ q₀ x = 0 := Real.iInf_of_isEmpty _
@@ -191,7 +191,7 @@ theorem add_cTransform_le (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤
 theorem add_cTransform_eq (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤ c z)
     (hcM : ∀ z, c z ≤ M) (hq₀ : q₀ ∈ Γ) {q : X × Y} (hq : q ∈ Γ) :
     cPotential c Γ q₀ q.1 + cTransform c (cPotential c Γ q₀) q.2 = c q := by
-  haveI : Nonempty X := ⟨q.1⟩
+  have : Nonempty X := ⟨q.1⟩
   refine le_antisymm (add_cTransform_le hΓ hc0 hcM q.1 q.2) ?_
   have h : c q - cPotential c Γ q₀ q.1 ≤ cTransform c (cPotential c Γ q₀) q.2 :=
     le_ciInf fun x ↦ by
@@ -202,7 +202,7 @@ theorem add_cTransform_eq (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤
 theorem cTransform_bounds (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤ c z)
     (hcM : ∀ z, c z ≤ M) (hq₀ : q₀ ∈ Γ) (y : Y) :
     -M ≤ cTransform c (cPotential c Γ q₀) y ∧ cTransform c (cPotential c Γ q₀) y ≤ M := by
-  haveI : Nonempty X := ⟨q₀.1⟩
+  have : Nonempty X := ⟨q₀.1⟩
   constructor
   · refine le_ciInf fun x ↦ ?_
     have h1 := hc0 (x, y)
@@ -261,7 +261,7 @@ theorem exists_dual_pair_of_bounded {c : X × Y → ℝ≥0} (hc : Continuous c)
   -- an optimal coupling
   obtain ⟨π, hπ⟩ := exists_isOptimal (c := fun w ↦ (c w : ℝ≥0∞))
     (ENNReal.continuous_coe.comp hc).lowerSemicontinuous μ ν
-  haveI : IsProbabilityMeasure π := hπ.isCoupling.isProbabilityMeasure
+  have : IsProbabilityMeasure π := hπ.isCoupling.isProbabilityMeasure
   have hfin : transportCost (fun w ↦ (c w : ℝ≥0∞)) π ≠ ∞ := by
     refine ne_top_of_le_ne_top (b := ∫⁻ _, (M : ℝ≥0∞) ∂π) ?_ ?_
     · rw [lintegral_const, measure_univ, mul_one]; exact ENNReal.coe_ne_top

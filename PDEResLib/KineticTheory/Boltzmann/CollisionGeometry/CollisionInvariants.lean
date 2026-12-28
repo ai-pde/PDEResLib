@@ -79,7 +79,7 @@ theorem center_sum_eq_of_local_collision_identity (hd : 2 ≤ d) {θ₀ : ℝ} (
   have hrank : 1 < Module.rank ℝ (Vel d) := by
     rw [← Module.finrank_eq_rank, finrank_euclideanSpace_fin]
     exact_mod_cast (show 1 < d by omega)
-  haveI : PreconnectedSpace (sphere (0 : Vel d) 1) :=
+  have : PreconnectedSpace (sphere (0 : Vel d) 1) :=
     isPreconnected_iff_preconnectedSpace.mp (isPreconnected_sphere hrank _ _)
   let F (ω : sphere (0 : Vel d) 1) := g (x + r • (ω : Vel d)) + g (x - r • (ω : Vel d))
   apply eq_of_germ_isConstant (f := F) (x := σ) (x' := e)
@@ -208,7 +208,7 @@ private theorem exists_smul_eq_sub_of_inner_sub_eq_zero {G : Vel d → Vel d}
 private theorem exists_eq_add_smul_of_inner_sub_eq_zero (hd : 2 ≤ d) {G : Vel d → Vel d}
     (hG : ∀ v w y : Vel d, ⟪y, v - w⟫ = 0 → ⟪G v - G w, y⟫ = 0) :
     ∃ c : ℝ, ∀ v : Vel d, G v = G 0 + c • v := by
-  haveI : NeZero d := ⟨by omega⟩
+  have : NeZero d := ⟨by omega⟩
   obtain ⟨e, he⟩ := exists_ne (0 : Vel d)
   choose c hc using exists_smul_eq_sub_of_inner_sub_eq_zero hG
   let a (v : Vel d) := c v 0

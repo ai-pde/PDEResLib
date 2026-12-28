@@ -1025,7 +1025,6 @@ lemma measurable_surface_integral_upperHemisphere (m : ℕ) (hm : 0 < m)
     · have h_ind : (fun z ↦ G (z, r)) = (baseBall m r).indicator (fun z ↦ f (GeneralizedGraphFull.graphMap (upperHemisphereGraph m r) z) * ENNReal.ofReal (r / Real.sqrt (r^2 - ‖z‖^2))) := by
         ext z
         unfold G
-        change {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m p.2 ∧ 0 < p.2}.indicator _ (z, r) = (baseBall m r).indicator _ z
         by_cases hz : z ∈ baseBall m r
         · rw [Set.indicator_of_mem (by exact ⟨hz, hr⟩), Set.indicator_of_mem hz]
           rfl
@@ -1111,7 +1110,6 @@ lemma measurable_surface_integral_lowerHemisphere (m : ℕ) (hm : 0 < m)
     · have h_ind : (fun z ↦ G (z, r)) = (baseBall m r).indicator (fun z ↦ f (GeneralizedGraphFull.graphMap (lowerHemisphereGraph m r) z) * ENNReal.ofReal (r / Real.sqrt (r^2 - ‖z‖^2))) := by
         ext z
         unfold G
-        change {p : GeneralizedGraphFull.EM m × ℝ | p.1 ∈ baseBall m p.2 ∧ 0 < p.2}.indicator _ (z, r) = (baseBall m r).indicator _ z
         by_cases hz : z ∈ baseBall m r
         · rw [Set.indicator_of_mem (by exact ⟨hz, hr⟩), Set.indicator_of_mem hz]
           rfl
@@ -1680,7 +1678,7 @@ lemma integral_ball_polar_transfer (R : ℝ) (hR : 0 < R) (f : E → ℝ) (hf_in
     have h_sphere : E_to_EN2 ⁻¹' sphere (0 : GeneralizedGraphFull.EN 2) r =
         sphere (0 : E) r := by
       ext x
-      simp [Metric.mem_sphere, dist_eq_norm]
+      simp
     have h := h_surface_preserving.setIntegral_preimage_emb h_embed fEN
       (sphere (0 : GeneralizedGraphFull.EN 2) r)
     simpa [fEN, h_sphere] using h
@@ -1772,7 +1770,7 @@ lemma muHE_sphere_lt_top_EN2 (r : ℝ) (hr : 0 < r) :
     rwa [Set.range_eq_univ.mpr E_to_EN2.surjective, Measure.restrict_univ] at h
   have h_pre : E_to_EN2 ⁻¹' Metric.sphere (0 : GeneralizedGraphFull.EN 2) r =
       Metric.sphere (0 : E) r := by
-    ext x; simp [Metric.mem_sphere, dist_eq_norm]
+    ext x; simp
   calc μHE[2] (Metric.sphere (0 : GeneralizedGraphFull.EN 2) r)
       = Measure.map E_to_EN2 surfaceArea (Metric.sphere 0 r) := by rw [h_map]
     _ = surfaceArea (E_to_EN2 ⁻¹' Metric.sphere 0 r) :=

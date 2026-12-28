@@ -218,7 +218,7 @@ theorem lintegral_toSphere_unitAxis (hd : 2 ≤ Module.finrank ℝ E)
   have he₀ : e ≠ 0 := by intro h; simp [h] at he
   have hdim := K.finrank_add_finrank_orthogonal
   have hK : Module.finrank ℝ K = 1 := finrank_span_singleton he₀
-  haveI : Nontrivial Kᗮ := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have : Nontrivial Kᗮ := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   have hh : Module.finrank ℝ Kᗮ - 1 = Module.finrank ℝ E - 2 := by omega
   let A := unitAxisIsometry he
   rw [← lintegral_toSphere_comp_linearIsometryEquiv A F]

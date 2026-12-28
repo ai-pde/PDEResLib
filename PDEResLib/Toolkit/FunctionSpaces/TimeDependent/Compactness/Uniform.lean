@@ -92,7 +92,7 @@ private theorem exists_rep (hab : a < b) (hi : IsCompactOperator i) (hj : Functi
     filter_upwards [hae, hfM] with t h1 h2
     exact ⟨h1, subset_closure ⟨f t, mem_closedBall_zero_iff.2 h2, rfl⟩⟩
   have hne : (j '' K).Nonempty := by
-    haveI : (ae (volume.restrict (Ioo a b))).NeBot :=
+    have : (ae (volume.restrict (Ioo a b))).NeBot :=
       ae_restrict_neBot.2 (by rw [Real.volume_Ioo]; simpa using hab)
     obtain ⟨t, ht⟩ := hgood.exists
     exact ⟨_, _, ht.2, rfl⟩

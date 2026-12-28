@@ -139,7 +139,7 @@ private theorem relativePerturbation_resolvent_iff
       IsUnit (1 - relativeFactor B w C z) := by
   constructor
   · intro h
-    by_contra! hn
+    by_contra hn
     exact (hasEigenvalue_relativePerturbation B w C hz hC hn).mem_spectrum h
   · intro hu
     exact ⟨_, hasResolventAt_relativePerturbation B w C hz hu⟩
@@ -211,13 +211,13 @@ theorem spectrum_relativePerturbation_discrete
   have hk : ∀ z ∈ Ω, IsCompactOperator (F z) := fun z _ ↦ relativeFactor_compact B w C hC z
   obtain ⟨z₀, hz₀, hn₀⟩ := hreg
   have hu₀ : IsUnit (1 - F z₀) := by
-    by_contra! h
+    by_contra h
     exact hn₀ (hasEigenvalue_relativePerturbation B w C (hΩ hz₀) hC h)
   have hregular := (forall_not_isUnit_one_sub_or_meromorphicOn_inverse ho hc hF hk).resolve_left
     (fun h ↦ h z₀ hz₀ hu₀)
   have hlocal := (AnalyticFredholmAux.global_dichotomy ho hc hF hk).resolve_left
     (fun h ↦ (h z₀ hz₀).self_of_nhds hu₀)
-  letI : LocallyCompactSpace Ω := ho.locallyCompactSpace
+  let : LocallyCompactSpace Ω := ho.locallyCompactSpace
   let K (n : ℕ) := (Subtype.val : Ω → ℂ) '' compactCovering Ω n
   have hKc (n : ℕ) : IsCompact (K n) :=
     (isCompact_compactCovering Ω n).image continuous_subtypeVal

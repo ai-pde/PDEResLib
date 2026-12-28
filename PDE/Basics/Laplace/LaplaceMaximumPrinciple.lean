@@ -90,7 +90,7 @@ theorem maximum_principle {u : E → ℝ} {Ω : Set E}
   have h_clopen : IsClopen (((↑) : Ω → E) ⁻¹' S) :=
     ⟨h_closed_in, h_open_S.preimage continuous_subtypeVal⟩
   have h_univ : (((↑) : Ω → E) ⁻¹' S) = Set.univ := by
-    haveI : PreconnectedSpace Ω := isPreconnected_iff_preconnectedSpace.mp h_connected.isPreconnected
+    have : PreconnectedSpace Ω := isPreconnected_iff_preconnectedSpace.mp h_connected.isPreconnected
     rcases isClopen_iff.mp h_clopen with h_empty | h_univ_eq
     · exfalso; exact Set.notMem_empty (⟨x₀, hx₀⟩ : Ω) (h_empty ▸ ⟨hx₀, rfl⟩)
     · exact h_univ_eq

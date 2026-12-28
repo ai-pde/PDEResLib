@@ -618,7 +618,7 @@ theorem eLpNorm_le_fracSobolevConst_mul_fracDiffENorm (hp : 1 ≤ p) (hs : 0 < s
   have hP : 1 ≤ P := by exact_mod_cast hp
   have hP0 : 0 < P := by linarith
   have hn : (0 : ℝ) < n := lt_trans (by positivity) hsp
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (by exact_mod_cast hn)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (by exact_mod_cast hn)
   have hp0 : (p : ℝ≥0∞) ≠ 0 := ENNReal.coe_ne_zero.2 (zero_lt_one.trans_le hp).ne'
   set Q := n * P / (n - s * P) with hQdef
   have hQ0 : 0 < Q := div_pos (by positivity) (by linarith)

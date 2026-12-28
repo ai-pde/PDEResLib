@@ -401,7 +401,7 @@ theorem exists_rpow_mul_measure_lt_enorm_le_of_convex {p : ℝ≥0} (hp : 1 < p)
   have hP0 : 0 < P := by linarith
   have hpn' : P < finrank ℝ E := by exact_mod_cast hpn
   have hn : 0 < finrank ℝ E := by exact_mod_cast (zero_lt_one.trans hp).trans hpn
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos hn
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos hn
   have hpe : (p : ℝ≥0∞) = ENNReal.ofReal P := by simp [hPdef]
   set Q : ℝ := (finrank ℝ E : ℝ) * P / (finrank ℝ E - P) with hQ
   have hQe : (sobolevConjugate (finrank ℝ E) p : ℝ) = Q := coe_sobolevConjugate hpn
@@ -425,7 +425,7 @@ theorem exists_rpow_mul_measure_lt_enorm_le_of_convex {p : ℝ≥0} (hp : 1 < p)
   · simp [ENNReal.zero_rpow_of_pos hQ0]
   set ν := μ.restrict (Ω : Set E) with hν
   have hp1 : (1 : ℝ≥0∞) ≤ p := by exact_mod_cast hp.le
-  letI : Fact ((1 : ℝ≥0∞) ≤ p) := ⟨hp1⟩
+  let : Fact ((1 : ℝ≥0∞) ≤ p) := ⟨hp1⟩
   have hp0' : (p : ℝ≥0∞) ≠ 0 := (zero_lt_one.trans_le hp1).ne'
   have hfL : MemLp f p ν := memWkp_zero_iff.1 (hf.of_le zero_le_one)
   have hDf : MemLp (weakIteratedFDeriv μ Ω 1 f) p ν := hf.memLp_weakIteratedFDeriv le_rfl

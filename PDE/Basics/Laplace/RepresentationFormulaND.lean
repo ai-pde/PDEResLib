@@ -303,7 +303,7 @@ theorem continuousOn_integral_sphere_param (hm : 0 < m) {a b : ℝ} {F : ℝ →
     (hF : ContinuousOn (fun p : ℝ × EN m ↦ F p.1 p.2)
       (Icc a b ×ˢ Metric.sphere (0 : EN m) 1)) :
     ContinuousOn (fun ρ ↦ ∫ ω in Metric.sphere (0 : EN m) 1, F ρ ω ∂μHE[m]) (Icc a b) := by
-  haveI := isFiniteMeasure_restrict_sphere hm (0 : EN m) one_pos
+  have := isFiniteMeasure_restrict_sphere hm (0 : EN m) one_pos
   obtain ⟨C, hC⟩ := (isCompact_Icc.prod (isCompact_sphere (0 : EN m) 1)).exists_bound_of_continuousOn hF
   refine continuousOn_of_dominated (bound := fun _ ↦ C) ?_ ?_ (integrable_const C) ?_
   · intro ρ hρ

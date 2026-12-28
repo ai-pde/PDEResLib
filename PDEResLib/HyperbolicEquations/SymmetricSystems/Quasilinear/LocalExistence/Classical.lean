@@ -297,7 +297,7 @@ theorem isQuasiSolution_of_classical (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} (hT 
     IsQuasiSolution a hs (w 0) T w := by
   have hr1 : (n : ℝ) / 2 < s - 1 := by linarith
   have hs0 := half_lt_of_half_add_one_lt hs
-  haveI : IsFiniteMeasure (volume.restrict (Ioc (0 : ℝ) T)) :=
+  have : IsFiniteMeasure (volume.restrict (Ioc (0 : ℝ) T)) :=
     isFiniteMeasure_restrict.2 measure_Ioc_lt_top.ne
   have hRae : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)), ‖w t‖ ≤ R :=
     (ae_restrict_iff' measurableSet_Ioc).2

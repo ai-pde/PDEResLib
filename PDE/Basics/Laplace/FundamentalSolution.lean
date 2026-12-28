@@ -245,5 +245,5 @@ theorem dist_laplacian_inv_norm (φ : E → ℝ) (h_smooth : ContDiff ℝ ⊤ φ
     rw [add_zero] at h_add
     exact Tendsto.congr' (split_integral_laplacian_eventually_eq φ h_smooth h_supp) h_add
 
-  haveI : (𝓝[>] (0 : ℝ)).NeBot := nhdsWithin_Ioi_neBot le_rfl
+  have : (𝓝[>] (0 : ℝ)).NeBot := nhdsWithin_Ioi_neBot le_rfl
   exact tendsto_nhds_unique tendsto_const_nhds h_lhs_lim

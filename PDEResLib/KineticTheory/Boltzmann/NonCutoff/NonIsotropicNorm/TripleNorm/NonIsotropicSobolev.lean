@@ -42,7 +42,7 @@ theorem HasAngularTailBound.exists_enorm_sq_ofSchwartz_le_nonIsotropicEnergy
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ g : 𝓢(Vel d, ℝ),
       ‖(PDEResLib.BesselPotentialSpace.ofSchwartz (g.postcompCLM Complex.ofRealCLM) :
           PDEResLib.BesselPotentialSpace (Vel d) ℂ s 2)‖ₑ ^ 2 ≤ D * nonIsotropicEnergy K g := by
-  haveI : NeZero d := ⟨by omega⟩
+  have : NeZero d := ⟨by omega⟩
   obtain ⟨D, hD, hFourier⟩ :=
     h.exists_lintegral_fourier_le_collisionDifferenceEnergy_add_sq hd hs₀ hs hfwd hk ha haπ hc hlow
   have hkin (r : ℝ) (_ : 0 ≤ r) : K.kin r = r ^ (0 : ℝ) := by rw [hk, Real.rpow_zero]

@@ -34,13 +34,13 @@ theorem exists_basis (G : GelfandTriple V H) [TopologicalSpace.SeparableSpace V]
   -- `b` is infinite: otherwise its span is finite-dimensional, closed and dense, hence `⊤`
   have hbinf : b.Infinite := by
     intro hfin
-    haveI : FiniteDimensional ℝ (Submodule.span ℝ b) := FiniteDimensional.span_of_finite ℝ hfin
+    have : FiniteDimensional ℝ (Submodule.span ℝ b) := FiniteDimensional.span_of_finite ℝ hfin
     have htop : Submodule.span ℝ b = ⊤ := by
       rw [← (Submodule.span ℝ b).isClosed_of_finiteDimensional.submodule_topologicalClosure_eq]
       exact hdense
     exact hV (Module.finite_def.2 (htop ▸ Submodule.fg_span hfin))
-  haveI : Infinite b := hbinf.to_subtype
-  haveI : Countable b := ((Set.countable_range v).mono hbsub).to_subtype
+  have : Infinite b := hbinf.to_subtype
+  have : Countable b := ((Set.countable_range v).mono hbsub).to_subtype
   obtain ⟨_⟩ := nonempty_denumerable b
   -- enumerate `b`
   set u : ℕ → V := fun n ↦ ((Denumerable.eqv b).symm n : V) with hu

@@ -403,7 +403,7 @@ theorem unitBall_volume_real_succ_succ {d : ℕ} (hd : 1 ≤ d) :
       (volume : Measure (EuclideanSpace ℝ (Fin m))).real (Metric.ball 0 1)
         = √π ^ m / Real.Gamma ((m : ℝ) / 2 + 1) := by
     intro m hm
-    haveI : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
+    have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
     rw [measureReal_def, EuclideanSpace.volume_ball, Fintype.card_fin, ENNReal.ofReal_one, one_pow,
       one_mul, ENNReal.toReal_ofReal]
     positivity
@@ -427,8 +427,8 @@ theorem integral_fun_norm_euclidean {m : ℕ} (hm : 1 ≤ m) (f : ℝ → ℂ) :
     ∫ x : EuclideanSpace ℝ (Fin m), f ‖x‖ =
       ((m : ℝ) * (volume : Measure (EuclideanSpace ℝ (Fin m))).real (Metric.ball 0 1)) •
         ∫ r in Set.Ioi (0 : ℝ), r ^ (m - 1) • f r := by
-  haveI : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
-  haveI : Nontrivial (EuclideanSpace ℝ (Fin m)) := inferInstance
+  have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
+  have : Nontrivial (EuclideanSpace ℝ (Fin m)) := inferInstance
   rw [MeasureTheory.integral_fun_norm_addHaar, finrank_euclideanSpace_fin,
     ← Nat.cast_smul_eq_nsmul ℝ, smul_smul]
 

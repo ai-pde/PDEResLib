@@ -322,7 +322,7 @@ omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarM
 private theorem memLp_restrict_of_le [OpensMeasurableSpace E] [IsFiniteMeasureOnCompacts μ]
     {G : Type*} [NormedAddCommGroup G] {g : E → G} (hg : MemLp g p (μ.restrict Ω)) {s : ℝ≥0∞}
     (hsp : s ≤ p) : ∀ K, IsCompact K → K ⊆ Ω → MemLp g s (μ.restrict K) := fun K hK hKΩ ↦ by
-  haveI : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.2 hK.measure_lt_top.ne
+  have : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.2 hK.measure_lt_top.ne
   exact (memLp_restrict_of_subset hg K hK hKΩ).mono_exponent hsp
 
 /-- **The product rule in `W^{1,p} · W^{1,q}`**: for `u ∈ W^{1,p}(Ω)` and `v ∈ W^{1,q}(Ω; F)` with

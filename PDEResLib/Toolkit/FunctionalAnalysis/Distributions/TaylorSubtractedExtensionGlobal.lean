@@ -53,7 +53,7 @@ theorem nontrivial_euclideanSpace (hd : 1 ≤ d) : Nontrivial E := by
 when `λ ≥ d` (polar coordinates: `∫_0^1 r^{d-1-λ} dr = ∞`). -/
 theorem not_integrableOn_norm_rpow_ball (hd : 1 ≤ d) {lam : ℝ} (hlam : (d : ℝ) ≤ lam) :
     ¬ IntegrableOn (fun x : E ↦ ‖x‖ ^ (-lam)) (Metric.ball (0 : E) 1) := by
-  haveI : Nontrivial E := nontrivial_euclideanSpace hd
+  have : Nontrivial E := nontrivial_euclideanSpace hd
   intro h
   have key := (MeasureTheory.integrableOn_fun_norm_addHaar (volume : Measure E)
     (f := fun s : ℝ ↦ s ^ (-lam)) (r := 1)).mp h

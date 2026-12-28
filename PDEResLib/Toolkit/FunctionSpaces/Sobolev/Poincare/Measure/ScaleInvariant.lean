@@ -52,7 +52,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 theorem exists_enorm_le_lintegral_rieszKernel_fderiv (hn : 0 < finrank ℝ E) :
     ∃ C₀ : ℝ≥0∞, C₀ ≠ ⊤ ∧ ∀ φ : E → F, ContDiff ℝ 1 φ → HasCompactSupport φ → ∀ x : E,
       ‖φ x‖ₑ ≤ C₀ * ∫⁻ z, rieszKernel (x - z) * ‖fderiv ℝ φ z‖ₑ ∂μ := by
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos hn
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos hn
   set n := finrank ℝ E
   have hnR : (0 : ℝ) < n := by exact_mod_cast hn
   set B₁ := μ (ball (0 : E) 1)

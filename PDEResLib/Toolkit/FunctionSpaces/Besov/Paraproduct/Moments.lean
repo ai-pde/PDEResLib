@@ -46,7 +46,7 @@ theorem integrable_comp_sub_mul {𝕜 : Type*} [NormedRing 𝕜] {φ f : V → �
     (hφ : ∀ q : ℝ≥0∞, 1 ≤ q → MemLp φ q volume) (hf : MemLp f r volume) (x : V) :
     Integrable (fun y ↦ φ (x - y) * f y) volume := by
   obtain ⟨r', hr'1, hr'⟩ := exists_conj r
-  haveI : ENNReal.HolderTriple r' r 1 := ⟨by rw [inv_one, hr']⟩
+  have : ENNReal.HolderTriple r' r 1 := ⟨by rw [inv_one, hr']⟩
   have hφx : MemLp (fun y ↦ φ (x - y)) r' volume :=
     (hφ r' hr'1).comp_measurePreserving (Measure.measurePreserving_sub_left volume x)
   exact memLp_one_iff_integrable.mp (hφx.fun_mul hf)

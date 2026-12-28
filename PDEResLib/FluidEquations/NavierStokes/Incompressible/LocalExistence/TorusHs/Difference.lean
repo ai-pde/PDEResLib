@@ -197,7 +197,7 @@ theorem ae_norm_sq_sub_le_ns (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ
   have hR0 : 0 ≤ R := by
     have hne : volume.restrict (Ioc (0 : ℝ) T) ≠ 0 := by
       simp [Measure.restrict_eq_zero, Real.volume_Ioc, hT]
-    haveI := ae_neBot.2 hne
+    have := ae_neBot.2 hne
     obtain ⟨t, ht⟩ := hR.exists
     exact (norm_nonneg _).trans ht
   have hR' := (ae_restrict_iff' measurableSet_Ioc).1 hR

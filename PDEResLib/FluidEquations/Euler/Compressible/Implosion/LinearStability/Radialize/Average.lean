@@ -64,12 +64,12 @@ theorem continuous_star_R3 : Continuous (star : (R3 →L[ℝ] R3) → (R3 →L[�
   exact h
 
 instance : IsTopologicalGroup Rot := by
-  haveI : ContinuousStar (R3 →L[ℝ] R3) := ⟨continuous_star_R3⟩
+  have : ContinuousStar (R3 →L[ℝ] R3) := ⟨continuous_star_R3⟩
   infer_instance
 
 /-- `(unitary (R3 →L[ℝ] R3) : Set (R3 →L[ℝ] R3))` is compact. -/
 theorem isCompact_rot : IsCompact (unitary (R3 →L[ℝ] R3) : Set (R3 →L[ℝ] R3)) := by
-  haveI : ContinuousStar (R3 →L[ℝ] R3) := ⟨continuous_star_R3⟩
+  have : ContinuousStar (R3 →L[ℝ] R3) := ⟨continuous_star_R3⟩
   exact Metric.isCompact_of_isClosed_isBounded isClosed_unitary
     (isBounded_iff_forall_norm_le.2 ⟨1, fun x hx ↦ (CStarRing.norm_coe_unitary ⟨x, hx⟩).le⟩)
 

@@ -238,7 +238,7 @@ theorem wasserstein_one_eq_iSup (μ ν : Measure X) [IsProbabilityMeasure μ]
       rw [hψeq y, hψeq y']
       have : (⨅ x, ((truncCost nndistCost k (x, y) : ℝ) - φ x)) - dist y y' ≤
           ⨅ x, ((truncCost nndistCost k (x, y') : ℝ) - φ x) := by
-        haveI : Nonempty X := ⟨y⟩
+        have : Nonempty X := ⟨y⟩
         refine le_ciInf fun x ↦ ?_
         have h1 : (⨅ x, ((truncCost nndistCost k (x, y) : ℝ) - φ x)) ≤
             (truncCost nndistCost k (x, y) : ℝ) - φ x := ciInf_le (hbdd y) x

@@ -532,7 +532,7 @@ private theorem integral_deriv_cutoff_le (x₀ : 𝔼) {r : ℝ} (hr : 0 < r) (�
     (subset_univ _) (contDiff_cutoff_snd δ).contDiffOn (halfSpaceNormal E)
   simp only [fderiv_cutoff_snd_apply, halfSpaceNormal_snd, mul_one] at h
   rw [h]
-  haveI : IsFiniteMeasure (boundaryMeasure (ball x₀ r)) := by
+  have : IsFiniteMeasure (boundaryMeasure (ball x₀ r)) := by
     rw [boundaryMeasure_ball x₀ hr.ne']
     exact isFiniteMeasure_restrict_sphere x₀ hr
   have hb : ∀ y : 𝔼,

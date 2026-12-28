@@ -161,7 +161,7 @@ lemma apply_eq_apply_zero_of_forall_add_smul_unitVec {g : (Fin d → ℝ) → �
       intro y
       rw [Finset.sum_insert ha, add_comm (x a • unitVec a), ← add_assoc, hg, ih]
   have hx : ∑ i, x i • unitVec i = x := by
-    ext k; simp [unitVec_apply, Finset.sum_ite_eq']
+    ext k; simp [unitVec_apply]
   have := key Finset.univ 0
   rwa [hx, zero_add] at this
 

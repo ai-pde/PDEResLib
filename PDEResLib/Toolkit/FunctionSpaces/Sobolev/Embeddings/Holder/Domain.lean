@@ -249,7 +249,7 @@ theorem HasLipschitzBoundary.exists_holderWith_ae_eq_enorm_higherOrder [Nontrivi
   obtain ⟨q, hq1, hqt, hnq, hαq, hinc⟩ := exists_exponent_memWkp_one (μ := μ) (F := F)
     (hL.hasConeCondition hb) hb Fact.out hp hk (by exact_mod_cast hα0) (by exact_mod_cast hα1)
     hαk
-  haveI : Fact (1 ≤ q) := ⟨hq1⟩
+  have : Fact (1 ≤ q) := ⟨hq1⟩
   set T := WkpSpace.inclusionOfMemWkp μ Ω F hinc
   obtain ⟨C₁, hC₁⟩ := hL.exists_holderWith_ae_eq_enorm (μ := μ) (F := F) hb hqt hnq
   refine ⟨2 * C₁ * ‖T‖₊, fun u ↦ ?_⟩
@@ -333,7 +333,7 @@ theorem MemWkp.exists_holderWith_ae_eq_of_hasLipschitzBoundary [Nontrivial E]
     (hp1 : 1 ≤ p) (hp : p ≠ ⊤) {k : ℕ} (hk : 1 ≤ k) {α : ℝ≥0} (hα0 : 0 < α) (hα1 : α < 1)
     (hαk : (α : ℝ) ≤ k - n / p.toReal) {f : E → F} (hf : MemWkp μ Ω p k f) :
     ∃ (g : E → F) (C : ℝ≥0), g =ᵐ[μ.restrict Ω] f ∧ HolderWith C α g ∧ ∀ x, ‖g x‖ ≤ C := by
-  haveI : Fact (1 ≤ p) := ⟨hp1⟩
+  have : Fact (1 ≤ p) := ⟨hp1⟩
   obtain ⟨C, hC⟩ := hL.exists_holderWith_ae_eq_enorm_higherOrder (μ := μ) (F := F) hb hp hk hα0
     hα1 hαk
   obtain ⟨g, hg, hH, hB⟩ := hC (WkpSpace.ofMemWkp hf)

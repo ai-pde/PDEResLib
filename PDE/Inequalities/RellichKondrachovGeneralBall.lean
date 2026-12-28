@@ -360,7 +360,7 @@ theorem exists_uniform_bound_eLpNorm_sobolevConjugate_translated_cube (hd : (2 :
       ENNReal.ofReal_one, ENNReal.one_rpow, one_mul]
   have hnorm : ‖pullback hr Metric.isOpen_ball Metric.isOpen_ball hVeq v‖ ≤ ‖v‖ := by
     have hb := norm_pullback_le hr Metric.isOpen_ball Metric.isOpen_ball hVeq v
-    haveI : Nonempty (Fin d) := ⟨⟨0, d.pos⟩⟩
+    have : Nonempty (Fin d) := ⟨⟨0, d.pos⟩⟩
     rwa [Finset.prod_const_one, inv_one, Real.one_rpow, mul_one, pi_norm_const, norm_one,
       max_self, one_pow, one_mul] at hb
   calc eLpNorm (v : (Fin d → ℝ) → ℝ) _ (μU d (Metric.ball y 1))

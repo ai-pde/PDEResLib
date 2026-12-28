@@ -144,7 +144,7 @@ theorem openSet_subset_unitCube {D : DyadicCube n} (hj : D.j ≤ 0)
 theorem enorm_setAverage_sub_le {s : Set (EuclideanSpace ℝ (Fin n))} (h0 : volume s ≠ 0)
     (htop : volume s ≠ ∞) {f : EuclideanSpace ℝ (Fin n) → F} (hf : IntegrableOn f s) (a : F) :
     ‖(⨍ x in s, f x) - a‖ₑ ≤ ⨍⁻ x in s, ‖f x - a‖ₑ ∂volume := by
-  haveI : IsProbabilityMeasure ((volume s)⁻¹ • volume.restrict s) :=
+  have : IsProbabilityMeasure ((volume s)⁻¹ • volume.restrict s) :=
     ⟨by simp [ENNReal.inv_mul_cancel h0 htop]⟩
   rw [setAverage_eq', setLAverage_eq']
   have hfi : Integrable f ((volume s)⁻¹ • volume.restrict s) :=

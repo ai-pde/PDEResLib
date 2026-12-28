@@ -97,7 +97,7 @@ theorem memWkp_of_contDiffOn_of_isCompact_superset {U : Opens E} {K : Set E} (hK
     (hUK : (U : Set E) ⊆ K) {u : E → F} {n : ℕ} (hu : ContDiffOn ℝ n u K) {p : ℝ≥0∞} :
     MemWkp μ U p n u := by
   have hUfin : μ U ≠ ⊤ := (measure_mono hUK).trans_lt hK.measure_lt_top |>.ne
-  haveI : IsFiniteMeasure (μ.restrict U) := isFiniteMeasure_restrict.2 hUfin
+  have : IsFiniteMeasure (μ.restrict U) := isFiniteMeasure_restrict.2 hUfin
   refine memWkp_of_contDiffOn (hu.mono hUK) fun j hj ↦ ?_
   obtain ⟨M, hM⟩ := exists_norm_iteratedFDeriv_le_of_contDiffOn_of_isCompact U.isOpen hK hUK hu hj
   exact MemLp.of_bound ((ContinuousOn.continuousOn_iteratedFDeriv (hu.mono hUK) U.isOpen

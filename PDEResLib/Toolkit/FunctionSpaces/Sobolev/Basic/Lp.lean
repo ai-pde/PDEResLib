@@ -237,7 +237,7 @@ theorem eLpNorm_le_of_norm_le_of_support_subset {ν : Measure α} {f : α → ε
   have hsupp : support (fun x ↦ ‖f x‖ₑ ^ p.toReal) ⊆ K := by
     intro x hx
     apply hK
-    contrapose! hx
+    contrapose hx
     simp [notMem_support.mp hx, ENNReal.zero_rpow_of_pos hq]
   rw [← setLIntegral_eq_of_support_subset hsupp]
   calc
@@ -269,7 +269,7 @@ theorem _root_.MeasureTheory.MemLp.integrableOn_of_subset {E : Type*} [Measurabl
     {μ : Measure E} {G : Type*} [NormedAddCommGroup G] {p : ℝ≥0∞} {U K : Set E} {g : E → G}
     (hg : MemLp g p (μ.restrict U)) (hp : 1 ≤ p) (hKU : K ⊆ U) (hK : μ K ≠ ∞) :
     IntegrableOn g K μ := by
-  haveI : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.2 hK
+  have : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.2 hK
   exact (hg.mono_measure (Measure.restrict_mono hKU le_rfl)).integrable hp
 
 /-! ### Averages -/
@@ -290,7 +290,7 @@ theorem enorm_setAverage_sub_rpow_le {α : Type*} [MeasurableSpace α] {ν : Mea
     (hP : 1 ≤ P) :
     ‖(⨍ y in S, φ y ∂ν) - v‖ₑ ^ P ≤ (ν S)⁻¹ * ∫⁻ y in S, ‖φ y - v‖ₑ ^ P ∂ν := by
   have hP0 : 0 < P := by linarith
-  haveI : IsFiniteMeasure (ν.restrict S) := isFiniteMeasure_restrict.2 hSt
+  have : IsFiniteMeasure (ν.restrict S) := isFiniteMeasure_restrict.2 hSt
   have hreal : ν.real S ≠ 0 := ENNReal.toReal_ne_zero.2 ⟨hS0, hSt⟩
   have h1 : (⨍ y in S, φ y ∂ν) - v = (ν.real S)⁻¹ • ∫ y in S, (φ y - v) ∂ν := by
     rw [setAverage_eq, integral_sub hφ (integrable_const v), setIntegral_const, smul_sub,

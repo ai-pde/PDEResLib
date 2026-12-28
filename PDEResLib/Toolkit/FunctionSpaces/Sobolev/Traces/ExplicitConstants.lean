@@ -129,7 +129,7 @@ theorem HasCkBoundary.setIntegral_norm_sq_le_trace [Nontrivial E]
         4 * R ^ 2 / (finrank ℝ E) ^ 2 * ∫ x in Ω, ‖weakFDeriv volume Ω u x‖ ^ 2 := by
   set n : ℝ := (finrank ℝ E : ℝ) with hn_def
   have hn : 0 < n := by rw [hn_def]; exact_mod_cast finrank_pos
-  haveI := (hΩ.hasLipschitzBoundary le_rfl).isFiniteMeasure_boundaryMeasure hb
+  have := (hΩ.hasLipschitzBoundary le_rfl).isFiniteMeasure_boundaryMeasure hb
   have hid := hΩ.finrank_mul_setIntegral_norm_sq_eq hb x₀ u
   rw [← hn_def] at hid
   set T := trace volume Ω 2 H u
@@ -410,7 +410,7 @@ theorem HasCkBoundary.integral_abs_rpow_le_of_transversal (hΩ : HasCkBoundary 1
     (hp : 1 ≤ p) {u : E → ℝ} (hu : ContDiffOn ℝ 1 u O) :
     ∫ x, |u x| ^ p ∂boundaryMeasure (Ω : Set E) ≤
       (p * A + D) * ∫ x in Ω, (‖fderiv ℝ u x‖ ^ p + |u x| ^ p) := by
-  haveI := (hΩ.hasLipschitzBoundary le_rfl).isFiniteMeasure_boundaryMeasure hb
+  have := (hΩ.hasLipschitzBoundary le_rfl).isFiniteMeasure_boundaryMeasure hb
   have hp0 : 0 < p := zero_lt_one.trans_le hp
   have hΩO' : (Ω : Set E) ⊆ O := subset_closure.trans hΩO
   have hfr : frontier (Ω : Set E) ⊆ O := frontier_subset_closure.trans hΩO

@@ -146,7 +146,7 @@ theorem isFiniteMeasure_restrict_sphere (hm : 0 < m) (x₀ : EN m) {r : ℝ} (hr
 theorem integrableOn_sphere_of_continuousOn (hm : 0 < m) (x₀ : EN m) {r : ℝ} (hr : 0 < r)
     {f : EN m → ℝ} (hf : ContinuousOn f (Metric.sphere x₀ r)) :
     IntegrableOn f (Metric.sphere x₀ r) μHE[m] := by
-  haveI := isFiniteMeasure_restrict_sphere hm x₀ hr
+  have := isFiniteMeasure_restrict_sphere hm x₀ hr
   obtain ⟨C, hC⟩ := (isCompact_sphere x₀ r).exists_bound_of_continuousOn hf
   refine (integrable_const C).mono' (hf.aestronglyMeasurable (measurableSet_sphere' x₀ r)) ?_
   exact ae_restrict_of_forall_mem (measurableSet_sphere' x₀ r) fun x hx ↦ hC x hx
@@ -240,7 +240,7 @@ theorem hasDerivAt_sphericalMean (hm : 0 < m) {O : Set (EN m)} (hO : IsOpen O) {
     {r : ℝ} (hr : |r| < R) :
     HasDerivAt (sphericalMean u x₀)
       (∫ ω in Metric.sphere (0 : EN m) 1, fderiv ℝ u (x₀ + r • ω) ω ∂μHE[m]) r := by
-  haveI := isFiniteMeasure_restrict_sphere hm (0 : EN m) one_pos
+  have := isFiniteMeasure_restrict_sphere hm (0 : EN m) one_pos
   obtain ⟨hr1, hr2⟩ := abs_lt.mp hr
   have hmem : ∀ t ∈ Ioo (-R) R, ∀ ω ∈ Metric.sphere (0 : EN m) 1, x₀ + t • ω ∈ O :=
     fun t ht ω hω ↦ hO' (add_smul_mem_closedBall x₀ hω (abs_lt.mpr ht).le)

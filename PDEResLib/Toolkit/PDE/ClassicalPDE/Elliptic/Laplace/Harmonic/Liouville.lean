@@ -291,7 +291,7 @@ harmonic, then `u` is constant (`r^{n−1} φ' = K` and continuity at `0` force 
 theorem radial_harmonic_const (hn : 2 ≤ finrank ℝ E) {u : E → ℝ} (hu : ContDiff ℝ 2 u)
     {φ : ℝ → ℝ} (hrad : ∀ x, u x = φ ‖x‖) (hharm : ∀ x, Δ u x = 0) : ∀ x y, u x = u y := by
   set n := finrank ℝ E with hn_def
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (lt_of_lt_of_le two_pos hn)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (lt_of_lt_of_le two_pos hn)
   have hn1_ne : n - 1 ≠ 0 := by omega
   obtain ⟨e₀, he₀⟩ := exists_norm_eq E zero_le_one
   have he₀_ne : e₀ ≠ 0 := by rw [← norm_ne_zero_iff, he₀]; exact one_ne_zero

@@ -127,8 +127,8 @@ variable [FiniteDimensional ℝ E]
 /-- **Construction of the local flow and of the variational solution** (Picard–Lindelöf). -/
 theorem exists_flowSetup {F : E → E} (hF : ContDiff ℝ 1 F) (x₀ : E) :
     ∃ (C M ε : ℝ) (α : E → ℝ → E) (Y : E → ℝ → E →L[ℝ] E), FlowSetup F x₀ C M ε α Y := by
-  haveI : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
-  haveI : ProperSpace E := FiniteDimensional.proper ℝ E
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+  have : ProperSpace E := FiniteDimensional.proper ℝ E
   have hFc : Continuous F := hF.continuous
   have hDc : Continuous (fderiv ℝ F) := hF.continuous_fderiv one_ne_zero
   obtain ⟨M₀, hM₀⟩ := (isCompact_closedBall x₀ 2).exists_bound_of_continuousOn hFc.continuousOn
@@ -238,7 +238,7 @@ theorem exists_forall_norm_fderiv_sub_lt [FiniteDimensional ℝ E] (S : FlowSetu
     {η : ℝ} (hη : 0 < η) :
     ∃ θ > 0, ∀ p ∈ closedBall x₀ 2, ∀ q ∈ closedBall x₀ 2, dist p q < θ →
       ‖fderiv ℝ F p - fderiv ℝ F q‖ < η := by
-  haveI : ProperSpace E := FiniteDimensional.proper ℝ E
+  have : ProperSpace E := FiniteDimensional.proper ℝ E
   have hc : ContinuousOn (fderiv ℝ F) (closedBall x₀ 2) :=
     (S.contDiff.continuous_fderiv one_ne_zero).continuousOn
   have hu := (isCompact_closedBall x₀ 2).uniformContinuousOn_of_continuous hc

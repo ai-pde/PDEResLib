@@ -599,7 +599,7 @@ theorem norm_rep_le {q : ℝ≥0∞} [Fact (1 ≤ q)] [ENNReal.HolderConjugate p
 /-- **Riesz representation for `L^p`**: `Λ f = ∫ f g` for every `f ∈ L^p`. -/
 theorem apply_eq_integral {q : ℝ≥0∞} [ENNReal.HolderConjugate p q] (hp1 : 1 < p) (f : Lp ℝ p μ) :
     Λ f = ∫ x, f x * rep (q := q) hpt Λ hp1 x ∂μ := by
-  haveI : Fact (1 ≤ q) := ⟨ENNReal.HolderConjugate.one_le q p⟩
+  have : Fact (1 ≤ q) := ⟨ENNReal.HolderConjugate.one_le q p⟩
   rw [← pairingCLM_apply]
   have hΛ : (⇑Λ : Lp ℝ p μ → ℝ) = ⇑(pairingCLM (rep (q := q) hpt Λ hp1)) := by
     refine (Lp.simpleFunc.denseRange (E := ℝ) (μ := μ) hpt).equalizer Λ.continuous

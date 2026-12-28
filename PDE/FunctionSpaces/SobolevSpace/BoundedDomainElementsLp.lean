@@ -20,7 +20,7 @@ variable {d : ℕ+} {U : Set (Fin d → ℝ)}
 theorem contClass_memLp' (hb : Bornology.IsBounded U) (p : ℝ≥0∞) {φ : (Fin d → ℝ) → ℝ}
     (hφ : Continuous φ) :
     MemLp ((contClass (U := U) hφ : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ) p (μU d U) := by
-  haveI : IsFiniteMeasure (μU d U) := ⟨measure_lt_top_of_isBounded hb⟩
+  have : IsFiniteMeasure (μU d U) := ⟨measure_lt_top_of_isBounded hb⟩
   refine (memLp_congr_ae (contClass_coe hφ)).mpr ?_
   obtain ⟨M, hM⟩ := hb.isCompact_closure.exists_bound_of_continuousOn hφ.continuousOn
   refine MemLp.of_bound hφ.aestronglyMeasurable M ?_

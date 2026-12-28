@@ -233,7 +233,7 @@ theorem exists_stable_splitting (T S : C0Semigroup ℂ X) {M ω : ℝ} (hT : T.I
     exact S.mem_domain_of_hasGenAt (hPgen x y hy)
   have hW : ∀ x : X, P x ∈ S.generator.domain := by
     set W := LinearMap.range (P : X →ₗ[ℂ] X)
-    haveI : FiniteDimensional ℂ ↥(S.generator.domain ⊓ W) :=
+    have : FiniteDimensional ℂ ↥(S.generator.domain ⊓ W) :=
       Submodule.finiteDimensional_of_le inf_le_right
     have hcl : IsClosed ((S.generator.domain ⊓ W : Submodule ℂ X) : Set X) :=
       Submodule.isClosed_of_finiteDimensional _
@@ -250,7 +250,7 @@ theorem exists_stable_splitting (T S : C0Semigroup ℂ X) {M ω : ℝ} (hT : T.I
   -- decay on `ker P`
   set E := LinearMap.ker (P : X →ₗ[ℂ] X) with hEdef
   have hEmem : ∀ x : X, x ∈ E ↔ P x = 0 := fun x ↦ LinearMap.mem_ker
-  haveI : CompleteSpace E := (ContinuousLinearMap.isClosed_ker P).completeSpace_coe
+  have : CompleteSpace E := (ContinuousLinearMap.isClosed_ker P).completeSpace_coe
   have hEP : ∀ x : X, P x = 0 → Pin x = x := fun x hx ↦ by
     have : x - Pin x = 0 := by simpa [hPdef] using hx
     exact (sub_eq_zero.1 this).symm

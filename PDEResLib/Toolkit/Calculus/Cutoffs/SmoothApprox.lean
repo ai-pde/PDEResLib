@@ -63,7 +63,7 @@ theorem smoothRestrict_separatesPoints (K : Set E) : (smoothRestrict K).Separate
 theorem exists_contDiff_near_real {K : Set E} (hK : IsCompact K) {f : E → ℝ}
     (hf : ContinuousOn f K) {ε : ℝ} (hε : 0 < ε) :
     ∃ G : E → ℝ, ContDiff ℝ ∞ G ∧ ∀ x ∈ K, ‖G x - f x‖ < ε := by
-  haveI : CompactSpace K := isCompact_iff_compactSpace.mp hK
+  have : CompactSpace K := isCompact_iff_compactSpace.mp hK
   obtain ⟨⟨h, G, hG, hhG⟩, hh⟩ :=
     ContinuousMap.exists_mem_subalgebra_near_continuous_of_separatesPoints (smoothRestrict K)
       (smoothRestrict_separatesPoints K) (K.domRestrict f) (continuousOn_iff_continuous_domRestrict.mp hf)

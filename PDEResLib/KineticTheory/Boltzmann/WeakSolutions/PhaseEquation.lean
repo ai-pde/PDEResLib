@@ -38,14 +38,14 @@ theorem locallyIntegrable_of_ae_velocityL2_bound {d : ℕ} {T : ℝ}
   have hSub : K ⊆ A ×ˢ (B ×ˢ C) := fun z hz ↦
     ⟨mem_image_of_mem _ hz, mem_image_of_mem _ hz, mem_image_of_mem _ hz⟩
   suffices IntegrableOn F (A ×ˢ (B ×ˢ C)) (ν.prod volume) from this.mono_set hSub
-  haveI : IsFiniteMeasure (ν.restrict A) :=
+  have : IsFiniteMeasure (ν.restrict A) :=
     ⟨by
       rw [Measure.restrict_apply_univ]
       have hle : ν A ≤ (volume : Measure ℝ) A :=
         Measure.le_iff.mp Measure.restrict_le_self A hA.measurableSet
       exact hle.trans_lt hA.measure_lt_top⟩
-  haveI : IsFiniteMeasure (μ.restrict B) := ⟨by simpa using hB.measure_lt_top (μ := μ)⟩
-  haveI : IsFiniteMeasure (μ.restrict C) := ⟨by simpa using hC.measure_lt_top (μ := μ)⟩
+  have : IsFiniteMeasure (μ.restrict B) := ⟨by simpa using hB.measure_lt_top (μ := μ)⟩
+  have : IsFiniteMeasure (μ.restrict C) := ⟨by simpa using hC.measure_lt_top (μ := μ)⟩
   let ν' := ν.restrict A
   let μ' := μ.restrict B
   let μv := μ.restrict C

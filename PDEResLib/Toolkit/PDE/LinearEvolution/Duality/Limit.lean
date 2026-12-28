@@ -136,7 +136,6 @@ private theorem viscous_bounds (u₀ : H) {F : ℝ → StrongDual ℝ W} (hF : M
   have hN0 : 0 ≤ ∫ s in Ioo 0 P.T, ‖v s‖ ^ 2 :=
     setIntegral_nonneg measurableSet_Ioo fun _ _ ↦ by positivity
   have hc0 := P.gardingConst_pos
-  try simp only [truncate_T, truncate_gelfand] at hT'
   refine ⟨v, hv, ?_, ?_, ?_⟩
   · unfold energyBound
     linarith [sq_nonneg ‖P.gelfand.continuousRep 0 P.T v P.T‖,

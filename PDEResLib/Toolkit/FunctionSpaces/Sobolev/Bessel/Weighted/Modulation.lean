@@ -523,7 +523,7 @@ theorem exists_modulationNorm_smulLeftCLM_le (w : 𝓢(E, ℂ)) (hw : w ≠ 0) {
             refine ((hLm.const_smul _).comp (measurable_const.sub measurable_id)).aemeasurable.mul
               ?_
             exact hgm.eNorm)]
-  haveI : (volume : Measure (E × E)).IsAddHaarMeasure := by
+  have : (volume : Measure (E × E)).IsAddHaarMeasure := by
     rw [Measure.volume_eq_prod]
     infer_instance
   have hm : AEStronglyMeasurable

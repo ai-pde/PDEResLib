@@ -135,8 +135,8 @@ theorem exists_weak_subseq_of_bounded {H : Type*} [NormedAddCommGroup H] [InnerP
       ∀ v : H, Tendsto (fun j ↦ ⟪x (φ j), v⟫_ℝ) atTop (𝓝 ⟪a, v⟫_ℝ) := by
   by_cases hfd : FiniteDimensional ℝ H
   · -- finite-dimensional: Bolzano–Weierstrass, and strong convergence implies weak convergence
-    haveI := hfd
-    haveI : ProperSpace H := FiniteDimensional.proper ℝ H
+    have := hfd
+    have : ProperSpace H := FiniteDimensional.proper ℝ H
     obtain ⟨a, -, φ, hφ, hconv⟩ := tendsto_subseq_of_bounded
       (Metric.isBounded_closedBall (x := (0 : H)) (r := C))
       (fun n ↦ mem_closedBall_zero_iff.mpr (hx n))
@@ -166,7 +166,7 @@ theorem galerkin_weak_convergence (hb : Bornology.IsBounded U) (f : Lp ℝ 2 (μ
     ∃ (φ : ℕ → ℕ) (u : H1U0 d U hU), StrictMono φ ∧
       (∀ v : H1U0 d U hU, Tendsto (fun j ↦ ⟪um (φ j), v⟫_ℝ) atTop (𝓝 ⟪u, v⟫_ℝ)) ∧
       IsWeakSolutionPoisson f u := by
-  haveI := separableSpace_of_dense_span w hdense
+  have := separableSpace_of_dense_span w hdense
   obtain ⟨C, -, hC⟩ := exists_uniform_bound hb f w um hum
   obtain ⟨φ, u, hφ, hweak⟩ := exists_weak_subseq_of_bounded (x := um) (C := C * ‖f‖) hC
   refine ⟨φ, u, hφ, hweak, ?_⟩

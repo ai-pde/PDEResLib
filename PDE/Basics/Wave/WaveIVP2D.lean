@@ -255,7 +255,7 @@ theorem integral_sphere_cylindrical_collapse
   have h_sa_emb : MeasurableEmbedding (· + x₀ : E3 → E3) :=
     (Homeomorph.addRight x₀).measurableEmbedding
   have h_sphere_pre : (· + x₀) ⁻¹' Metric.sphere x₀ ρ = Metric.sphere 0 ρ := by
-    ext y; simp [dist_eq_norm]
+    ext y; simp
   -- Use setIntegral_preimage_emb: ∫ x in f⁻¹' s, g(f x) ∂μ = ∫ y in s, g y ∂ν
   have h_sphere_cov := h_sa_mp.setIntegral_preimage_emb h_sa_emb
     (fun y ↦ G (coordProj y)) (Metric.sphere x₀ ρ)
@@ -300,7 +300,7 @@ theorem integral_sphere_cylindrical_collapse
     E_to_EN2.toHomeomorph.measurableEmbedding
   have h_sphere_en2 : E_to_EN2 ⁻¹' Metric.sphere (0 : GeneralizedGraphFull.EN 2) ρ =
       Metric.sphere (0 : E3) ρ := by
-    ext x; simp [dist_eq_norm]
+    ext x; simp
   -- Key bridge: coordProj x = (WithLp.ofLp (E_to_EN2 x)).1
   have h_proj_fwd : ∀ x : E3,
       coordProj x = (WithLp.ofLp (E_to_EN2 x)).1 := fun x ↦ by ext i; rfl

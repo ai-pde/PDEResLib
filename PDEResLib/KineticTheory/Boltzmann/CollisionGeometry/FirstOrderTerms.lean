@@ -93,7 +93,7 @@ theorem integral_prod_eq_zero_of_odd [CompleteSpace G] (vs : Vel d)
       (p.1 - postVel p.1 vs p.2)
     rw [Subsingleton.elim (-(p.1 - postVel p.1 vs p.2)) (p.1 - postVel p.1 vs p.2)] at h
     exact eq_zero_of_eq_neg h
-  haveI : Nontrivial (Vel d) := Module.nontrivial_of_finrank_pos (R := ℝ)
+  have : Nontrivial (Vel d) := Module.nontrivial_of_finrank_pos (R := ℝ)
     (by rw [finrank_euclideanSpace_fin]; exact hd)
   set μ := (volume : Measure (Vel d)).prod (sphereMeasure d)
   -- the integrand in the relative variable `u = v − v⋆`, for `x` not necessarily a unit vector

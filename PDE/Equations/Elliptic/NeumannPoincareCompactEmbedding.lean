@@ -76,7 +76,7 @@ theorem poincare_wirtinger_of_compact (hb : Bornology.IsBounded U) (hUc : IsConn
           2 (μU d U)).toReal ^ 2 ≤ C * dirichletEnergy u := by
   obtain ⟨C, hC0, hC⟩ := exists_poincare_const_meanZero hb hUc hcpt
   refine ⟨C, hC0, fun u ↦ ?_⟩
-  haveI : IsFiniteMeasure (μU d U) :=
+  have : IsFiniteMeasure (μU d U) :=
     ⟨by rw [μU, Measure.restrict_apply_univ]; exact hb.measure_lt_top⟩
   have hvol : 0 < (μU d U).real Set.univ := by
     rw [μU, measureReal_restrict_apply_univ, measureReal_def]

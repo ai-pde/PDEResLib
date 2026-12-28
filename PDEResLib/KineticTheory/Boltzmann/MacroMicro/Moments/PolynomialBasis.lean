@@ -89,29 +89,29 @@ private theorem macroMomentExpansion_axis (a : MacroMomentIdx → ℝ) (j : Fin 
   have hC : (∑ i, a (MacroMomentIdx.cubic i) * (v i * ‖v‖ ^ 2)) =
       a (MacroMomentIdx.cubic j) * (t * t ^ 2) := by
     rw [Finset.sum_eq_single j]
-    · simp [v, PiLp.single_apply, Real.norm_eq_abs, sq_abs]
+    · simp [v, Real.norm_eq_abs, sq_abs]
     · intro i _ hi
-      simp [v, PiLp.single_apply, Ne.symm hi]
+      simp [v, Ne.symm hi]
     · simp
   have hD : (∑ i, a (MacroMomentIdx.diagonal i) * v i ^ 2) =
       a (MacroMomentIdx.diagonal j) * t ^ 2 := by
     rw [Finset.sum_eq_single j]
-    · simp [v, PiLp.single_apply]
+    · simp [v]
     · intro i _ hi
-      simp [v, PiLp.single_apply, Ne.symm hi]
+      simp [v, Ne.symm hi]
     · simp
   have hQ : (∑ i, a (MacroMomentIdx.cross i) * (v i * v (i + 1))) = 0 := by
     apply Finset.sum_eq_zero
     intro i _
     by_cases hi : i = j
     · subst i
-      simp [v, PiLp.single_apply, Ne.symm (fin_three_succ_ne j)]
+      simp [v]
     · simp [v, PiLp.single_apply, Ne.symm hi]
   have hL : (∑ i, a (MacroMomentIdx.linear i) * v i) = a (MacroMomentIdx.linear j) * t := by
     rw [Finset.sum_eq_single j]
-    · simp [v, PiLp.single_apply]
+    · simp [v]
     · intro i _ hi
-      simp [v, PiLp.single_apply, Ne.symm hi]
+      simp [v, Ne.symm hi]
     · simp
   change macroMomentExpansion a v = _
   rw [macroMomentExpansion_eq, hC, hD, hQ, hL]

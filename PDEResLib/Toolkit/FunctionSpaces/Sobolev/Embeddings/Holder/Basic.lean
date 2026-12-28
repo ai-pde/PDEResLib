@@ -361,7 +361,7 @@ theorem MemWkpZero.memWkp_indicator_eLpNorm (hf : MemWkpZero μ Ω p 1 f) (hp1 :
       eLpNorm ((Ω : Set E).indicator f) p μ = eLpNorm f p (μ.restrict Ω) ∧
       eLpNorm (weakIteratedFDeriv μ ⊤ 1 ((Ω : Set E).indicator f)) p μ =
         eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) := by
-  haveI : Fact (1 ≤ p) := ⟨hp1⟩
+  have : Fact (1 ≤ p) := ⟨hp1⟩
   have hΩ : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
   refine ⟨hf.memWkp_indicator le_top, eLpNorm_indicator_eq_eLpNorm_restrict hΩ.nullMeasurableSet, ?_⟩
   have hae := hf.weakIteratedFDeriv_indicator_ae_eq (Ω' := ⊤) le_top le_rfl

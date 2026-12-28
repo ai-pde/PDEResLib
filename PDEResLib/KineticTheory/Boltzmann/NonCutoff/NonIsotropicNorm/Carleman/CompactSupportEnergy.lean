@@ -286,7 +286,7 @@ theorem fracDiffENorm_sq_eq_lintegral_polar_difference {s : ℝ}
   calc
     t ^ (2 : ℕ) * ((g v - g (v + t • (e : V))) ^ 2 / t ^ (3 + s * 2)) =
         (t ^ (2 : ℕ) / t ^ (3 + s * 2)) * (g (v + t • (e : V)) - g v) ^ 2 := by ring
-    _ = _ := by rw [hpow] <;> ring
+    _ = _ := by rw [hpow]
 
 /-- The first collision energy plus the weighted L² term is comparable
 to the full-plane model plus that term, for measurable inputs. -/

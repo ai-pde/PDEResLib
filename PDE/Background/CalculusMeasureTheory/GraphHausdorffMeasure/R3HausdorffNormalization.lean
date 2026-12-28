@@ -655,7 +655,7 @@ private lemma tsum_ediam_sq_le_four {T : Set E2} {rad : E2 → ℝ}
     (hdisj : T.PairwiseDisjoint fun x ↦ Metric.closedBall x (rad x)) :
     (∑' i : ↥T, Metric.ediam (Metric.closedBall (i : E2) (rad i)) ^ (2:ℕ))
       ≤ ENNReal.ofReal 4 := by
-  haveI := hTc.to_subtype
+  have := hTc.to_subtype
   have hb1 : ∀ i : ↥T,
       Metric.ediam (Metric.closedBall (i : E2) (rad i)) ^ (2:ℕ)
       ≤ ENNReal.ofReal 4 * ENNReal.ofReal (rad i) ^ 2 := by
@@ -737,7 +737,7 @@ private lemma hausdorff_ball_le :
     μH[(2:ℝ)] (Metric.ball (0 : E2) 1) ≤ ENNReal.ofReal 4 := by
   classical
   choose T rad w hTc hgood hdisj hcover hwdiam hwsum using exists_besicovitch_stage
-  haveI hcnt : ∀ n : ℕ, Countable ↥(T n) := fun n ↦ (hTc n).to_subtype
+  have hcnt : ∀ n : ℕ, Countable ↥(T n) := fun n ↦ (hTc n).to_subtype
   -- Apply the liminf bound with the combined families.
   have hbound := hausdorffMeasure_le_liminf_tsum (2:ℝ) (Metric.ball (0:E2) 1)
     (l := Filter.atTop) (r := fun n : ℕ ↦ ENNReal.ofReal (2 / (n + 1)))

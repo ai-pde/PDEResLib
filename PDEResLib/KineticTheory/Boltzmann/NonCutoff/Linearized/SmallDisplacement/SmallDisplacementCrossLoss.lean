@@ -179,8 +179,8 @@ theorem isCompactOperator_smallDisplacementCrossLoss (hd : 2 ≤ d) {q : ℝ}
     IsCompactOperator (squareIntegrableKernelOperator
       (memLp_smallDisplacementCrossLossKernel hd hq θ₀ p)) :=
   by
-    letI : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨by norm_num⟩
-    letI : SecondCountableTopology (Lp ℝ 2 μ) := MeasureTheory.Lp.SecondCountableTopology
+    let : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨by norm_num⟩
+    let : SecondCountableTopology (Lp ℝ 2 μ) := MeasureTheory.Lp.SecondCountableTopology
     exact isCompactOperator_squareIntegrableKernelOperator _
 
 /-- Two incoming velocities together with a unit scattering direction. -/

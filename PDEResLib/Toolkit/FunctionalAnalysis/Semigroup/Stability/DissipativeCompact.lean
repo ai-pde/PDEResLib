@@ -59,7 +59,7 @@ theorem exists_compact_energy_approx (J : H →L[ℂ] Y) (hJ : IsCompactOperator
     ((hJ.isCompact_closure_image_closedBall 1).totallyBounded.subset subset_closure)
     (Real.sqrt ε) (Real.sqrt_pos.2 hε)
   set F := Submodule.span ℂ S
-  haveI : FiniteDimensional ℂ F := FiniteDimensional.span_of_finite ℂ hSfin
+  have : FiniteDimensional ℂ F := FiniteDimensional.span_of_finite ℂ hSfin
   set P := F.starProjection
   have hunit : ∀ u : H, ‖u‖ ≤ 1 → ‖J u - P (J u)‖ ≤ Real.sqrt ε := by
     intro u hu

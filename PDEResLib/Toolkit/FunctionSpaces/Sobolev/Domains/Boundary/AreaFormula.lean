@@ -83,7 +83,7 @@ theorem euclideanHausdorffMeasure_image_le_of_dist_le {f : X → Y} {g : X → Z
   classical
   rcases t.eq_empty_or_nonempty with rfl | ⟨x₀, -⟩
   · simp
-  haveI : Nonempty X := ⟨x₀⟩
+  have : Nonempty X := ⟨x₀⟩
   have hφ : ∀ x ∈ t, f (invFunOn g t (g x)) = f x := by
     intro x hx
     have h1 : invFunOn g t (g x) ∈ t := invFunOn_mem ⟨x, hx, rfl⟩

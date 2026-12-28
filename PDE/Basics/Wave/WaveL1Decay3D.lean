@@ -89,7 +89,7 @@ theorem continuous_coordDeriv {f : E3 → ℝ} (hf : ContDiff ℝ 1 f) (i : Fin 
 /-- Continuous functions are integrable on spheres for the surface measure. -/
 theorem integrableOn_sphere_of_continuous' {g : E3 → ℝ} (hg : Continuous g) (x : E3) {t : ℝ}
     (ht : 0 < t) : IntegrableOn g (sphere x t) surfaceArea := by
-  haveI : IsFiniteMeasure (surfaceArea.restrict (sphere x t)) :=
+  have : IsFiniteMeasure (surfaceArea.restrict (sphere x t)) :=
     ⟨by rw [Measure.restrict_apply_univ]; exact surfaceArea_sphere_lt_top x ht⟩
   obtain ⟨C, hC⟩ := (isCompact_sphere x t).exists_bound_of_continuousOn hg.continuousOn
   exact Integrable.of_bound hg.aestronglyMeasurable.restrict C

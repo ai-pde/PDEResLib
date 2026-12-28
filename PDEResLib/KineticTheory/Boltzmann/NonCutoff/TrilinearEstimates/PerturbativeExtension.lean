@@ -97,7 +97,7 @@ private theorem inputSize_tendsto
     (fun n ↦ (F n).continuous.measurable) hf hF hE hJ
   cases unweighted
   · simpa only [inputSize, Bool.false_eq_true, ite_false, add_zero, energySize] using hu
-  · letI : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
+  · let : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
     have hl := tendsto_eLpNorm_of_tendsto_eLpNorm_sub
       (fun n ↦ (F n).continuous.aestronglyMeasurable)
       (hm rfl) (hL rfl)
@@ -128,7 +128,7 @@ private theorem tendsto_weightedSize
     (hF : ∀ n, nonIsotropicEnergy K (F n) ≠ ⊤)
     (hJ : Tendsto (fun n ↦ energySize K ((F n : V → ℝ) - f)) l (𝓝 0)) :
     Tendsto (fun n ↦ weightedSize β (F n)) l (𝓝 (weightedSize β f)) := by
-  letI : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
+  let : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
   let W (f : V → ℝ) (v : V) := bracket v ^ (β / 2) * f v
   have hAr : A ^ (1 / 2 : ℝ) ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg (by norm_num) hA
   have hm (f : V → ℝ) (hf : Measurable f) (hE : nonIsotropicEnergy K f ≠ ⊤) :
@@ -522,7 +522,7 @@ theorem exists_energyPerturbationPairing_and_enorm_le
       (weightedSize_le_energySize K hweight f hf)
     have hwG := ne_top_of_le_ne_top (ENNReal.mul_ne_top hR hjG)
       (weightedSize_le_energySize K hweight g hg)
-    letI : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
+    let : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
     have hMin : Tendsto (fun n ↦ oneSidedTerm β flag (F n) (G n)) atTop
         (𝓝 (oneSidedTerm β flag f g)) := by
       cases hflag : flag

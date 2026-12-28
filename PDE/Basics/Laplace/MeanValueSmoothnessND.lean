@@ -49,7 +49,7 @@ variable {m : ℕ}
 theorem continuousOn_sphericalMean_of_continuousOn (hm : 0 < m) {u : EN m → ℝ} {x : EN m}
     {R : ℝ} (hu : ContinuousOn u (Metric.closedBall x R)) :
     ContinuousOn (MeanValueND.sphericalMean u x) (Icc (-R) R) := by
-  haveI := MeanValueND.isFiniteMeasure_restrict_sphere hm (0 : EN m) one_pos
+  have := MeanValueND.isFiniteMeasure_restrict_sphere hm (0 : EN m) one_pos
   obtain ⟨C, hC⟩ := (isCompact_closedBall x R).exists_bound_of_continuousOn hu
   have hφ : ∀ t : ℝ, Continuous (fun w : EN m ↦ x + t • w) := fun t ↦
     continuous_const.add (continuous_id.const_smul t)

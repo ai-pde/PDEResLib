@@ -114,9 +114,9 @@ lemma frontier_nonempty_of_isOpen_isBounded
   by_contra hemp
   rw [Set.not_nonempty_iff_eq_empty] at hemp
   have hclopen : IsClopen Ω := isClopen_iff_frontier_eq_empty.mpr hemp
-  haveI hpre : PreconnectedSpace (EN m) :=
+  have hpre : PreconnectedSpace (EN m) :=
     ⟨(convex_univ : Convex ℝ (Set.univ : Set (EN m))).isPreconnected⟩
-  haveI hnt : Nontrivial (EN m) :=
+  have hnt : Nontrivial (EN m) :=
     ⟨0, WithLp.toLp 2 (0, 1), fun h ↦ by
       simpa using congrArg (fun z ↦ (WithLp.ofLp z).2) h⟩
   rcases isClopen_iff.mp hclopen with h | h
@@ -210,7 +210,7 @@ theorem robin_eq_zero (hm : 0 < m) (hΩ : IsOpen Ω) (hb : IsBounded Ω)
   have hwC : ContinuousOn w (closure Ω) := hw.continuousOn.mono hΩO
   have hKcl : ∀ y ∈ closure Ω, w y = K := by
     intro y hy
-    haveI : Filter.NeBot (nhdsWithin y Ω) :=
+    have : Filter.NeBot (nhdsWithin y Ω) :=
       mem_closure_iff_nhdsWithin_neBot.mp hy
     exact tendsto_nhds_unique ((hwC y hy).mono subset_closure)
       (Filter.Tendsto.congr'
@@ -223,7 +223,7 @@ theorem robin_eq_zero (hm : 0 < m) (hΩ : IsOpen Ω) (hb : IsBounded Ω)
   -- Step 5: ∇w = 0 at the frontier point, by continuity of ∇w on O.
   have hx₀cl : x₀ ∈ closure Ω := frontier_subset_closure hx₀
   have hgrad0x₀ : gradient w x₀ = 0 := by
-    haveI : Filter.NeBot (nhdsWithin x₀ Ω) :=
+    have : Filter.NeBot (nhdsWithin x₀ Ω) :=
       mem_closure_iff_nhdsWithin_neBot.mp hx₀cl
     exact tendsto_nhds_unique
       (((hgradC x₀ (hΩO hx₀cl)).mono hΩsub).mono_of_mem_nhdsWithin

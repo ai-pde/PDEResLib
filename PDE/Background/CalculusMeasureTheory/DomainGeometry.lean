@@ -181,7 +181,7 @@ lemma eq_zero_on_closedBall_of_eq_zero_on_ball (f : E → ℝ) (x₀ : E) (R : �
 lemma constant_of_continuous_closure {u : E → ℝ} {Ω : Set E}
     (h_cont : ContinuousOn u (closure Ω)) {c : ℝ} (h_const : ∀ x ∈ Ω, u x = c)
     {y : E} (hy : y ∈ closure Ω) : u y = c := by
-  haveI : Filter.NeBot (nhdsWithin y Ω) := mem_closure_iff_nhdsWithin_neBot.mp hy
+  have : Filter.NeBot (nhdsWithin y Ω) := mem_closure_iff_nhdsWithin_neBot.mp hy
   exact tendsto_nhds_unique ((h_cont y hy).mono subset_closure)
     (Filter.Tendsto.congr' (Filter.eventuallyEq_of_mem self_mem_nhdsWithin h_const).symm tendsto_const_nhds)
 
@@ -2145,7 +2145,7 @@ lemma isConnected_diff_two_closedBalls (Ω : Set E) [HasPDEDomain Ω] (a b : E) 
   (ha_subset : Metric.closedBall a ε ⊆ Ω) (hb_subset : Metric.closedBall b ε ⊆ Ω)
   (h_disjoint : Disjoint (Metric.closedBall a ε) (Metric.closedBall b ε)) :
   IsConnected (Ω \ (Metric.closedBall a ε ∪ Metric.closedBall b ε)) := by
-  haveI : HasPDEDomain (Ω \ Metric.closedBall a ε) :=
+  have : HasPDEDomain (Ω \ Metric.closedBall a ε) :=
     annulus_has_pde_domain Ω a ε hε ha_subset
   have hb_sub_diff : Metric.closedBall b ε ⊆ Ω \ Metric.closedBall a ε :=
     fun x hx ↦ ⟨hb_subset hx, Set.disjoint_right.mp h_disjoint hx⟩

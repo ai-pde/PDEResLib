@@ -172,14 +172,14 @@ theorem exists_subseq_weakTendsto_Lp [MeasurableSpace.CountablyGenerated α] [Fi
     ∃ (φ : ℕ → ℕ) (ulim : Lp V p ν), StrictMono φ ∧ WeakTendsto (fun n ↦ u (φ n)) ulim := by
   -- the conjugate exponent
   set q : ℝ≥0∞ := ENNReal.conjExponent p
-  haveI : ENNReal.HolderConjugate p q := ENNReal.HolderConjugate.conjExponent hp1.le
-  haveI : Fact (1 ≤ q) := ⟨ENNReal.HolderConjugate.one_le q p⟩
+  have : ENNReal.HolderConjugate p q := ENNReal.HolderConjugate.conjExponent hp1.le
+  have : Fact (1 ≤ q) := ⟨ENNReal.HolderConjugate.one_le q p⟩
   have hq1 : 1 < q := (ENNReal.HolderConjugate.lt_top_iff_one_lt p q).mp hpt.lt_top
   have hqt : q ≠ ⊤ := (ENNReal.HolderConjugate.ne_top_iff_ne_one q p).mpr hp1.ne'
   -- a finite measure `ν' = w ν` with `w > 0`
   obtain ⟨w, hpos, hw, hwint⟩ := exists_pos_lintegral_lt_of_sigmaFinite ν one_ne_zero
   set ν' := ν.withDensity fun x ↦ (w x : ℝ≥0∞)
-  haveI : IsFiniteMeasure ν' :=
+  have : IsFiniteMeasure ν' :=
     ⟨by rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
         exact hwint.trans ENNReal.one_lt_top⟩
   obtain ⟨A₁, B₁, hBA₁⟩ := exists_retraction_withDensity (V := V) hpt ν hw hpos

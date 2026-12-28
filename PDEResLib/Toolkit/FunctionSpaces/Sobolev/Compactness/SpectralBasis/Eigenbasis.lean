@@ -88,7 +88,7 @@ theorem exists_hilbertBasis_eigenvectors [Nontrivial E] [Nontrivial F] [FiniteDi
     (hΩ : Bornology.IsBounded (Ω : Set E)) (hne : (Ω : Set E).Nonempty) (hk : 1 ≤ k) :
     ∃ (φ : HilbertBasis ℕ ℝ (Lp F 2 (μ.restrict Ω))) (c : ℕ → ℝ), (∀ n, 0 < c n) ∧
       ∀ n, solutionOperatorL2 μ Ω k F (φ n) = c n • φ n := by
-  haveI : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
+  have : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
   exact CompactSymmetric.exists_hilbertBasis_eigenvectors_pos
     (not_finiteDimensional_Lp_restrict Ω.isOpen hne) (solutionOperatorL2 μ Ω k F)
     (isCompactOperator_solutionOperatorL2 hΩ hk) isSymmetric_solutionOperatorL2

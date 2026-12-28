@@ -475,7 +475,7 @@ theorem memLp_GL (u : W1pR p) : MemLp (gLine u) p volume :=
 
 theorem integrableOn_wder_Ioo1 (hp : 1 ≤ p) (u : W1pR p) (a b : ℝ) :
     IntegrableOn (wder u) (Ioo1 a b) := by
-  haveI : IsFiniteMeasure (volume.restrict (Ioo1 a b)) := isFiniteMeasure_μU_Ioo1 a b
+  have : IsFiniteMeasure (volume.restrict (Ioo1 a b)) := isFiniteMeasure_μU_Ioo1 a b
   exact ((memLp_wder u).restrict (Ioo1 a b)).integrable hp
 
 theorem integrableOn_GL_Ioo (hp : 1 ≤ p) (u : W1pR p) (a b : ℝ) :

@@ -204,7 +204,7 @@ theorem exists_continuous_rep_of_isWeakTimeDeriv (G : GalerkinBasis d U hU) (hT 
   have hν : volume.restrict (Icc (0:ℝ) T) ≠ 0 := by
     rw [Ne, Measure.restrict_eq_zero, Real.volume_Icc, sub_zero]
     exact (ENNReal.ofReal_pos.2 hT).ne'
-  haveI : NeBot (ae (volume.restrict (Icc (0:ℝ) T))) := ae_neBot.2 hν
+  have : NeBot (ae (volume.restrict (Icc (0:ℝ) T))) := ae_neBot.2 hν
   obtain ⟨t₀, ht₀, ht₀I⟩ := (hae.and (ae_restrict_mem measurableSet_Icc)).exists
   have hEt₀ : Tendsto (fun m ↦ E m t₀) atTop (𝓝 (‖WkpU.toLp (u t₀).val‖ ^ 2)) := by
     refine (G.tendsto_sum_inner_sq (WkpU.toLp (u t₀).val)).congr fun m ↦ ?_

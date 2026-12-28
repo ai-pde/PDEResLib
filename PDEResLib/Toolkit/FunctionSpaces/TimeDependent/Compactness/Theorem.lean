@@ -138,7 +138,7 @@ theorem exists_subseq_tendsto_of_bounded_of_bounded_deriv (hab : a < b) (hp1 : 1
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ v : ℝ → B, MemLp v p (volume.restrict (Ioo a b)) ∧
       Tendsto (fun n ↦ eLpNorm (fun t ↦ i (f (φ n) t) - v t) p (volume.restrict (Ioo a b)))
         atTop (𝓝 0) := by
-  haveI : Fact (1 ≤ p) := ⟨hp1⟩
+  have : Fact (1 ≤ p) := ⟨hp1⟩
   have hK := isCompact_closure_of_bounded_of_bounded_deriv hab hp hr hi j hj hf hfC hg hgC
   set s : ℕ → Lp B p (volume.restrict (Ioo a b)) := fun n ↦ (i.comp_memLp' (hf n)).toLp _
   have hs : ∀ n, s n ∈ closure {v : Lp B p (volume.restrict (Ioo a b)) |

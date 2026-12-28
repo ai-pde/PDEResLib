@@ -232,7 +232,7 @@ theorem exists_norm_fourierInv_le {η : ℝ → ℝ} (hη : IsProfile η) (A : �
   refine ⟨A 0 * (1 + B) * volume.real (ball (0 : V) 1) +
     4 * (volume : Measure V).toSphere.real univ * mulConst A Aη (Module.finrank ℝ V + 1),
     fun a ha hac hsym x hx ↦ ?_⟩
-  haveI : Nontrivial V := nontrivial_of_ne x 0 hx
+  have : Nontrivial V := nontrivial_of_ne x 0 hx
   have hx0 : 0 < ‖x‖ := norm_pos_iff.mpr hx
   -- the frequency cutoff `φ(w) = η(‖x‖‖w‖)`
   obtain ⟨φ, hφdef⟩ : ∃ φ : V → ℝ, φ = fun w ↦ η (‖x‖ * ‖w‖) := ⟨_, rfl⟩
@@ -403,7 +403,7 @@ theorem exists_norm_fderiv_fourierInv_le {η : ℝ → ℝ} (hη : IsProfile η)
     2 * π * (4 * (volume : Measure V).toSphere.real univ *
       gradConst (mulConst A Aη) (Module.finrank ℝ V + 2)),
     fun a ha hac hsym x hx ↦ ?_⟩
-  haveI : Nontrivial V := nontrivial_of_ne x 0 hx
+  have : Nontrivial V := nontrivial_of_ne x 0 hx
   have hx0 : 0 < ‖x‖ := norm_pos_iff.mpr hx
   obtain ⟨φ, hφdef⟩ : ∃ φ : V → ℝ, φ = fun w ↦ η (‖x‖ * ‖w‖) := ⟨_, rfl⟩
   have hφsym : IsSymbolZero (Module.finrank ℝ V + 2) Aη φ := hφdef ▸ hAη ‖x‖ hx0

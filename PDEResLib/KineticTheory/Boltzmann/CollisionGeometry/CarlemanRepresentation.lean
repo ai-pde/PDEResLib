@@ -118,7 +118,7 @@ theorem lintegral_collisionDisplacements_eq_lintegral_orthogonal (hd : 2 ≤ d)
       measurableSet_lt measurable_const hpM
     exact hG.ite hset measurable_const
   have hd' : 2 ≤ Module.finrank ℝ (Vel d) := by rw [finrank_euclideanSpace_fin]; exact hd
-  letI : Nontrivial (Vel d) := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  let : Nontrivial (Vel d) := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   have h₁ : (∫⁻ u : Vel d, ∫⁻ σ : S,
       F (-postVelStar u 0 σ, -postVel u 0 σ) ∂sphereMeasure d) =
       ∫⁻ u : Vel d, ∫⁻ e : S, A u e ∂sphereMeasure d := by

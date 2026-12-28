@@ -67,7 +67,7 @@ theorem contDiffOn_kernelPair {R : ℝ} (hR : 0 < R) :
     ((contDiffAt_norm ℝ (sub_ne_zero.mpr hp)).comp p
       (contDiffAt_fst.sub contDiffAt_snd)).contDiffWithinAt
   refine hnum.contDiffOn.div (contDiffOn_const.mul (hnorm.pow _)) fun p hp ↦ ?_
-  haveI : Nontrivial E := ⟨⟨p.1, p.2, hp⟩⟩
+  have : Nontrivial E := ⟨⟨p.1, p.2, hp⟩⟩
   have hσ := measureReal_sphere_pos (0 : E) one_pos
   have : 0 < ‖p.1 - p.2‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hp)
   positivity
@@ -159,7 +159,7 @@ theorem hasFDerivAt_sphere_integral {R : ℝ} (hR : 0 < R) {F : Type*}
     {x₀ : E} (hx₀ : x₀ ∈ ball (0 : E) R) :
     HasFDerivAt (fun x ↦ ∫ y in sphere (0 : E) R, φ y • G (x, y) ∂μHE[finrank ℝ E - 1])
       (∫ y in sphere (0 : E) R, φ y • G' (x₀, y) ∂μHE[finrank ℝ E - 1]) x₀ := by
-  haveI : IsFiniteMeasure ((μHE[finrank ℝ E - 1] : Measure E).restrict (sphere (0 : E) R)) :=
+  have : IsFiniteMeasure ((μHE[finrank ℝ E - 1] : Measure E).restrict (sphere (0 : E) R)) :=
     isFiniteMeasure_restrict_sphere 0 hR
   have hx₀R : ‖x₀‖ < R := by rwa [mem_ball, dist_zero_right] at hx₀
   set δ : ℝ := (R - ‖x₀‖) / 2 with hδdef
@@ -202,7 +202,7 @@ theorem continuousAt_sphere_integral {R : ℝ} (hR : 0 < R) {F : Type*}
     (hφ : ContinuousOn φ (sphere (0 : E) R)) {G : E × E → F}
     (hG : ContinuousOn G (diagonal E)ᶜ) {x₀ : E} (hx₀ : x₀ ∈ ball (0 : E) R) :
     ContinuousAt (fun x ↦ ∫ y in sphere (0 : E) R, φ y • G (x, y) ∂μHE[finrank ℝ E - 1]) x₀ := by
-  haveI : IsFiniteMeasure ((μHE[finrank ℝ E - 1] : Measure E).restrict (sphere (0 : E) R)) :=
+  have : IsFiniteMeasure ((μHE[finrank ℝ E - 1] : Measure E).restrict (sphere (0 : E) R)) :=
     isFiniteMeasure_restrict_sphere 0 hR
   have hx₀R : ‖x₀‖ < R := by rwa [mem_ball, dist_zero_right] at hx₀
   set δ : ℝ := (R - ‖x₀‖) / 2 with hδdef
@@ -379,11 +379,11 @@ theorem tendsto_poissonIntegral (hn : 2 ≤ finrank ℝ E) {R : ℝ} (hR : 0 < R
     (hφ : ContinuousOn φ (sphere (0 : E) R)) {z : E}
     (hz : z ∈ sphere (0 : E) R) :
     Tendsto (poissonIntegral R φ) (𝓝[ball (0 : E) R] z) (𝓝 (φ z)) := by
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   have hσ : 0 < (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) :=
       measureReal_sphere_pos 0 one_pos
   have hzR : ‖z‖ = R := mem_sphere_zero_iff_norm.mp hz
-  haveI : IsFiniteMeasure ((μHE[finrank ℝ E - 1] : Measure E).restrict (sphere (0 : E) R)) :=
+  have : IsFiniteMeasure ((μHE[finrank ℝ E - 1] : Measure E).restrict (sphere (0 : E) R)) :=
     isFiniteMeasure_restrict_sphere 0 hR
   have hsph : (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 R) =
       R ^ (finrank ℝ E - 1) * (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) :=

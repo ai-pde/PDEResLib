@@ -77,7 +77,7 @@ def kernelLin (γ : ℝ) (z : Vel d) : Vel d →ₗ[ℝ] Vel d where
 
 /-- If `γ ≠ -2`, then `kernel γ 0 w` vanishes. -/
 theorem kernel_zero_left {γ : ℝ} (hγ : γ ≠ -2) (w : Vel d) : kernel γ 0 w = 0 := by
-  simp [kernel, zero_rpow (show γ + 2 ≠ 0 by contrapose! hγ; linarith)]
+  simp [kernel, zero_rpow (show γ + 2 ≠ 0 by contrapose hγ; linarith)]
 
 /-- `|Φ(z) w| ≤ 2 |z|^{γ+2} |w|`. -/
 theorem norm_kernel_le (γ : ℝ) (z w : Vel d) : ‖kernel γ z w‖ ≤ 2 * ‖z‖ ^ (γ + 2) * ‖w‖ := by

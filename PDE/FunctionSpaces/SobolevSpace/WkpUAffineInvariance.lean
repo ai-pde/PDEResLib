@@ -53,7 +53,7 @@ theorem affLin_toLinearMap (r : Fin d → ℝ) :
   apply LinearMap.ext
   intro x
   funext i
-  simp [Matrix.mulVecLin_apply, Matrix.mulVec_diagonal]
+  simp [Matrix.mulVec_diagonal]
 
 theorem det_affLin (r : Fin d → ℝ) :
     LinearMap.det ((affLin r : (Fin d → ℝ) →L[ℝ] (Fin d → ℝ)) : (Fin d → ℝ) →ₗ[ℝ] (Fin d → ℝ))
@@ -152,7 +152,7 @@ theorem prod_pos_of_pos {r : Fin d → ℝ} (hr : ∀ i, 0 < r i) : 0 < ∏ i, r
 theorem map_affMap_volume (x₀ : Fin d → ℝ) {r : Fin d → ℝ} (hr : ∀ i, 0 < r i) :
     Measure.map (affMap x₀ r) (volume : Measure (Fin d → ℝ))
       = ENNReal.ofReal (∏ i, r i)⁻¹ • volume := by
-  haveI : (volume : Measure (Fin d → ℝ)).IsAddHaarMeasure := isAddHaarMeasure_volume_pi (Fin d)
+  have : (volume : Measure (Fin d → ℝ)).IsAddHaarMeasure := isAddHaarMeasure_volume_pi (Fin d)
   have hprod : 0 < ∏ i, r i := prod_pos_of_pos hr
   have hdet : LinearMap.det
       ((affLin r : (Fin d → ℝ) →L[ℝ] (Fin d → ℝ)) : (Fin d → ℝ) →ₗ[ℝ] (Fin d → ℝ)) ≠ 0 := by

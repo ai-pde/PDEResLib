@@ -129,7 +129,7 @@ theorem contDiff_series_family (A : (Fin (n + 1) → ℤ) → ℝ → ℂ) (hA :
       _ = (2 * Real.pi) ^ (m - i) * (1 + qn k) ^ (m - i) := mul_pow _ _ _
       _ ≤ (2 * Real.pi) ^ (m - i) * (1 + qn k) ^ m := by
           gcongr
-          first | exact hq1 | omega
+          omega
   have h3 : ‖iteratedDeriv i (A k) p.1‖ * (1 + qn k) ^ (m + (n + 1)) ≤ C i (m + (n + 1)) :=
     hC i _ k p.1
   have hX : 0 ≤ ‖iteratedDeriv i (A k) p.1‖ := norm_nonneg _

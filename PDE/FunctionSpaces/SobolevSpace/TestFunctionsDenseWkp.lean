@@ -134,7 +134,7 @@ theorem WkpU.norm_le_sum_derivELpNorm {hU : IsOpen U} {k : ℕ} {p : ℝ≥0∞}
         ENNReal.rpow_ne_top_of_nonneg hp_pos.le (WkpU.derivELpNorm_ne_top g n s))]
     simp_rw [ENNReal.toReal_sum (fun s _ ↦ ENNReal.rpow_ne_top_of_nonneg hp_pos.le
         (WkpU.derivELpNorm_ne_top g _ s)), ← ENNReal.toReal_rpow]
-    haveI : Nonempty (Σ n : Fin (k+1), Fin n.val → Fin ↑d) := ⟨⟨⟨0, k.succ_pos⟩, Fin.elim0⟩⟩
+    have : Nonempty (Σ n : Fin (k+1), Fin n.val → Fin ↑d) := ⟨⟨⟨0, k.succ_pos⟩, Fin.elim0⟩⟩
     let e := Fintype.equivFin (Σ n : Fin (k + 1), Fin n.val → Fin ↑d)
     rw [(Fintype.sum_sigma (fun i : Σ n : Fin (k+1), Fin n.val → Fin ↑d ↦
             (WkpU.derivELpNorm g i.1.val i.2).toReal ^ p.toReal)).symm,

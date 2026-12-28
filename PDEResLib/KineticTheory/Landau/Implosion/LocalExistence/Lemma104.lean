@@ -246,7 +246,7 @@ theorem deltaW_inner (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (hν : 
     congr 1
     exact Finset.sum_congr rfl fun i _ ↦ integral_add (hIA i) (hIB i)
   -- integration by parts
-  haveI : (volume : Measure (Vel 3 × Vel 3)).IsAddHaarMeasure := by
+  have : (volume : Measure (Vel 3 × Vel 3)).IsAddHaarMeasure := by
     rw [show (volume : Measure (Vel 3 × Vel 3)) = volume.prod volume from rfl]; infer_instance
   have hibpA : ∀ i, ∫ p : Vel 3 × Vel 3, q p.1 p.2 * fderiv ℝ (A i) p (eX i) =
       -∫ p : Vel 3 × Vel 3, bracket p.1 ^ η * (Wt.φ p.1 * dq (eX i) p) ^ 2 := by

@@ -47,7 +47,7 @@ variable {d : ℕ}
 
 /-- Lebesgue measure on phase space is an additive Haar measure (product of Haar measures). -/
 instance : (volume : Measure (Phase d)).IsAddHaarMeasure := by
-  haveI : (volume : Measure (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d))).IsAddHaarMeasure :=
+  have : (volume : Measure (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d))).IsAddHaarMeasure :=
     Measure.prod.instIsAddHaarMeasure (volume : Measure (EuclideanSpace ℝ (Fin d))) volume
   exact Measure.prod.instIsAddHaarMeasure (volume : Measure ℝ)
     (volume : Measure (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)))

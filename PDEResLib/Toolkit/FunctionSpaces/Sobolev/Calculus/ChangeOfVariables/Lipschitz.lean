@@ -88,7 +88,7 @@ theorem hasWeakFDeriv_of_locallyLipschitzOn {W : Opens E} {f : E → F} {Df : E 
     rw [locallyIntegrableOn_iff W.isOpen.isLocallyClosed]
     intro K hKW hK
     obtain ⟨K', C, hKK', -, hC⟩ := exists_compact_nhds_lipschitzOnWith W.isOpen hf hK hKW
-    haveI : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.2 hK.measure_lt_top.ne
+    have : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.2 hK.measure_lt_top.ne
     refine memLp_one_iff_integrable.1 (MemLp.of_bound (hDfm.mono_measure
       (Measure.restrict_mono hKW le_rfl)) C ?_)
     filter_upwards [(ae_restrict_iff' hK.measurableSet).2 (Eventually.of_forall fun x hx ↦ hx),
@@ -148,7 +148,7 @@ constant. -/
 theorem memWkp_one_of_lipschitzOnWith [FiniteDimensional ℝ F] {W : Opens E}
     (hW : Bornology.IsBounded (W : Set E)) {f : E → F} {L : ℝ≥0} (hf : LipschitzOnWith L f W)
     (p : ℝ≥0∞) : MemWkp μ W p 1 f := by
-  haveI : IsFiniteMeasure (μ.restrict W) := isFiniteMeasure_restrict.2 hW.measure_lt_top.ne
+  have : IsFiniteMeasure (μ.restrict W) := isFiniteMeasure_restrict.2 hW.measure_lt_top.ne
   refine memWkp_one_iff.2 ⟨?_, _, hasWeakFDeriv_fderiv_of_lipschitzOnWith hf,
     MemLp.of_bound (measurable_fderiv ℝ f).aestronglyMeasurable L
       ((ae_restrict_iff' W.isOpen.measurableSet).2 (Eventually.of_forall fun x hx ↦

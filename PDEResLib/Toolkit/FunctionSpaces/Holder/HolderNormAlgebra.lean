@@ -138,7 +138,7 @@ theorem holderENorm_mul_le :
 /-- For `u` continuous on `Ā`, `|u x| ≤ sup_A |u|` for every `x ∈ Ā` (in particular on `∂A`). -/
 theorem enorm_le_supENorm_of_continuousOn_closure (hu : ContinuousOn u (closure A)) {x : X}
     (hx : x ∈ closure A) : ‖u x‖ₑ ≤ supENorm u A := by
-  haveI : (𝓝[A] x).NeBot := mem_closure_iff_nhdsWithin_neBot.mp hx
+  have : (𝓝[A] x).NeBot := mem_closure_iff_nhdsWithin_neBot.mp hx
   have h1 : Tendsto u (𝓝[A] x) (𝓝 (u x)) :=
     ((hu x hx).tendsto).mono_left (nhdsWithin_mono x subset_closure)
   have h2 : Tendsto (fun y ↦ ‖u y‖ₑ) (𝓝[A] x) (𝓝 ‖u x‖ₑ) :=

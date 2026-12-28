@@ -60,9 +60,9 @@ theorem exists_weakSolution_hyperbolic (G : GelfandTriple V H) (B : Basis G) {b 
     Lp.norm_le_of_ae_bound (Real.sqrt_nonneg _) (by
       filter_upwards [hU m, hum_bd m] with t h1 h2; rw [h1]; exact h2)
   -- Step 3: a weakly convergent subsequence in `L²(0,T; H)`.
-  haveI := B.separableSpace
-  haveI : TopologicalSpace.SeparableSpace H := G.denseRange.separableSpace G.ι.continuous
-  haveI : Nontrivial H := ⟨⟨G.ι (B.w 0), 0, fun h ↦ by simpa [h] using B.orthonormal.1 0⟩⟩
+  have := B.separableSpace
+  have : TopologicalSpace.SeparableSpace H := G.denseRange.separableSpace G.ι.continuous
+  have : Nontrivial H := ⟨⟨G.ι (B.w 0), 0, fun h ↦ by simpa [h] using B.orthonormal.1 0⟩⟩
   obtain ⟨s, a, hs, hconv⟩ := exists_weak_subseq_L2 hT hU_bd
   -- the `L^∞(0,T; H)` bound passes to the weak limit
   have hC₀nn : 0 ≤ C₀ := by

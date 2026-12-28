@@ -47,7 +47,7 @@ private theorem galerkin_step {a : V →L[ℝ] V →L[ℝ] ℝ} {M α : ℝ} (ha
     by_contra hne
     exact (not_le_of_gt (mul_pos ha.α_pos
       (pow_pos (norm_pos_iff.2 (Subtype.coe_ne_coe.2 hne)) 2))) h
-  letI : FiniteDimensional ℝ (Module.Dual ℝ K) :=
+  let : FiniteDimensional ℝ (Module.Dual ℝ K) :=
     Subspace.instModuleDualFiniteDimensional
   have hdim : Module.finrank ℝ K = Module.finrank ℝ (Module.Dual ℝ K) :=
     (Subspace.dual_finrank_eq (K := ℝ) (V := K)).symm
@@ -74,7 +74,7 @@ theorem exists_unique_elliptic {a : V →L[ℝ] V →L[ℝ] ℝ} {M α : ℝ} (h
       rw [hu m _ (huK m)] at h
       rw [le_div_iff₀ hα]
       nlinarith [h.trans ((le_abs_self _).trans (ℓ.le_opNorm (u m))), norm_nonneg ℓ]
-    haveI : TopologicalSpace.SeparableSpace V := by
+    have : TopologicalSpace.SeparableSpace V := by
       rw [← TopologicalSpace.isSeparable_univ_iff, ← Submodule.top_coe (R := ℝ), ← hw,
         Submodule.topologicalClosure_coe]
       exact (Set.countable_range w).isSeparable.span.closure

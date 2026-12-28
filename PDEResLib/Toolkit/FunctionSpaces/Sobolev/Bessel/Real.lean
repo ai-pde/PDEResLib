@@ -495,7 +495,7 @@ theorem not_finiteDimensional_realSubmodule [Nontrivial E] [Nonempty ι] :
     · show ⟪v n, v k⟫_ℝ = 0
       rw [real_inner_eq_re_inner, hvo n k hnk, Complex.zero_re]
   intro hfd
-  haveI := hli.finite
+  have := hli.finite
   exact not_finite ℕ
 
 end Vector

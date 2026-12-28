@@ -324,7 +324,7 @@ theorem exists_holder_pair (hn : 1 ≤ n) {α : ℝ≥0} (hα0 : 0 < α) (hα1 :
     ∃ C : ℝ≥0, ∀ w : Eu → ℝ, ContDiff ℝ ∞ w → HasCompactSupport w →
       eHolderNorm α (CZLaplacian.coordHessian w i j)
         ≤ C * eHolderNorm α (CZLaplacian.laplacianCoord w) := by
-  haveI : Nontrivial Eu := SingularIntegralHolder.nontrivial_E hn
+  have : Nontrivial Eu := SingularIntegralHolder.nontrivial_E hn
   obtain ⟨η, hη⟩ := CZLaplacianSchwartz.exists_isProfile
   obtain ⟨A, hA⟩ := kernelBounds_of_homogeneous (n := n) hη (g := gsym i j)
     (fun w hw ↦ contDiffAt_gsym i j hw) (fun t ht w ↦ gsym_smul i j ht.ne' w)

@@ -197,7 +197,7 @@ theorem AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral {η φ : ℝ 
     have hd : HasDerivAt (fun s ↦ η s * Real.exp (-K * s))
         ((deriv η s - K * η s) * Real.exp (-K * s)) s := by
       have h := ((hs hsm).hasDerivAt).mul (hexpderiv s)
-      convert h using 1 <;> first | rfl | ring
+      convert h using 1; ring
     exact hd.deriv
   have hFTC : (∫ s in (0:ℝ)..t, deriv (fun s ↦ η s * Real.exp (-K * s)) s)
       = η t * Real.exp (-K * t) - η 0 * Real.exp (-K * 0) :=

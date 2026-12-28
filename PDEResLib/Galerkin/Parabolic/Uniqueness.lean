@@ -246,7 +246,7 @@ theorem weakSolution_unique (B : Basis G) (hT : 0 < T) (ha : ParabolicForm G a M
   -- strong measurability of `t ↦ −a(t)(W t)` via the basis (Pettis)
   set K : ℕ → Submodule ℝ V := fun n ↦ Submodule.span ℝ (Set.range fun k : Fin n ↦ B.w k)
     with hK
-  haveI : ∀ n, FiniteDimensional ℝ (K n) := fun n ↦
+  have : ∀ n, FiniteDimensional ℝ (K n) := fun n ↦
     FiniteDimensional.span_of_finite ℝ (Set.finite_range _)
   have hmono : Monotone K := fun n m hnm ↦ Submodule.span_mono (by
     rintro _ ⟨k, rfl⟩
@@ -353,7 +353,7 @@ theorem weakSolution_unique_of_separable_H [TopologicalSpace.SeparableSpace H]
     (hu₂ : MemLp u₂ 2 (volume.restrict (Ioc (0 : ℝ) T)))
     (h₁ : IsWeakSolution G a f u₀ T u₁) (h₂ : IsWeakSolution G a f u₀ T u₂) :
     u₁ =ᵐ[volume.restrict (Ioc (0 : ℝ) T)] u₂ := by
-  haveI := G.separableSpace_of_separable
+  have := G.separableSpace_of_separable
   exact weakSolution_unique_of_separable G (G.not_finiteDimensional hH) hT ha hf hu₁ hu₂ h₁ h₂
 
 end AbstractGalerkin

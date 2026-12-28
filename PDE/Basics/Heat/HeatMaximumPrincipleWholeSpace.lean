@@ -86,7 +86,7 @@ theorem le_of_bounded_heat_solution (hn : 0 < n) {T : ℝ} (hT : 0 < T) {u : E n
     apply le_of_forall_pos_le_add; intro δ hδ
     have hn_cast : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
     have hb_pos : (0 : ℝ) < barrier n x₀ t₀ + 1 := by
-      unfold barrier; push_cast; nlinarith [sq_nonneg ‖x₀‖, ht₀.1]
+      unfold barrier; nlinarith [sq_nonneg ‖x₀‖, ht₀.1]
     set ε := δ / (barrier n x₀ t₀ + 1)
     have hε : 0 < ε := div_pos hδ hb_pos
     obtain ⟨B, hB⟩ := hbdd
@@ -173,7 +173,7 @@ theorem le_of_bounded_heat_solution (hn : 0 < n) {T : ℝ} (hT : 0 < T) {u : E n
               sq_le_sq' (by linarith [norm_nonneg y]) h_norm_ge
             have hεb : ε * R ^ 2 ≤ ε * barrier n y s := by
               apply mul_le_mul_of_nonneg_left _ hε.le
-              unfold barrier; push_cast; nlinarith [h_in_cl.2.1]
+              unfold barrier; nlinarith [h_in_cl.2.1]
             linarith
           _ ≤ M := by linarith
     have h_bdry_ne : (closure (Ω ×ˢ Ioc 0 t₀) \ (Ω ×ˢ Ioc 0 t₀)).Nonempty := by

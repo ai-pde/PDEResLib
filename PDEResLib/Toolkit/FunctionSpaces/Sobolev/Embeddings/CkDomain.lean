@@ -51,7 +51,7 @@ theorem HasCkBoundary.exists_eLpNorm_sobolevConjugate_le (F : Type*) [NormedAddC
     ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ f : E → F, MemWkp μ Ω p 1 f →
       eLpNorm f (sobolevConjugate (finrank ℝ E) p) (μ.restrict Ω) ≤
         C * (eLpNorm f p (μ.restrict Ω) + eLpNorm (weakFDeriv μ Ω f) p (μ.restrict Ω)) := by
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by
     exact_mod_cast (zero_le_one.trans (le_of_lt (by exact_mod_cast hp))).trans_lt hpn)
   exact ((hΩ.hasLipschitzBoundary hm).hasConeCondition hΩb).exists_eLpNorm_sobolevConjugate_le
     μ F hp hpn
@@ -78,7 +78,7 @@ theorem HasCkBoundary.exists_eLpNorm_sobolevConjugate_one_le (hm : 1 ≤ m)
     ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ f : E → ℝ, MemWkp μ Ω 1 1 f →
       eLpNorm f (sobolevConjugate (finrank ℝ E) 1) (μ.restrict Ω) ≤
         C * (eLpNorm f 1 (μ.restrict Ω) + eLpNorm (weakFDeriv μ Ω f) 1 (μ.restrict Ω)) := by
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   exact ((hΩ.hasLipschitzBoundary hm).hasConeCondition hΩb).exists_eLpNorm_sobolevConjugate_one_le
     μ hn
 
@@ -147,7 +147,7 @@ theorem exists_hasCkBoundary_memWkp_not_memLp_top (hn : 2 ≤ finrank ℝ E) (m 
       ¬ ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ v : E → ℝ, MemWkp μ Ω (finrank ℝ E) 1 v →
         eLpNorm v ⊤ (μ.restrict Ω) ≤ C * (eLpNorm v (finrank ℝ E) (μ.restrict Ω) +
           eLpNorm (weakFDeriv μ Ω v) (finrank ℝ E) (μ.restrict Ω)) := by
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   exact ⟨⟨ball 0 (Real.exp (-1)), isOpen_ball⟩, isBounded_ball, hasCkBoundary_ball 0 _ m,
     ⟨_, memWkp_log_neg_log_norm hn, not_memLp_top_log_neg_log_norm⟩, not_exists_eLpNorm_top_le hn⟩
 

@@ -152,7 +152,7 @@ variable [FiniteDimensional ℝ E]
 theorem continuous_inverse_fundamental {A : ℝ → E →L[ℝ] E} (hA : Continuous A)
     {M : ℝ → E →L[ℝ] E} (hM : ∀ t, HasDerivAt M ((A t).comp (M t)) t) (hM0 : M 0 = 1) :
     Continuous fun s ↦ Ring.inverse (M s) := by
-  haveI : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have hMc : Continuous M := continuous_iff_continuousAt.mpr fun s ↦ (hM s).continuousAt
   refine continuous_iff_continuousAt.mpr fun s ↦ ?_
   have h1 := NormedRing.inverse_continuousAt
@@ -166,7 +166,7 @@ theorem eq_integral_evolution {A : ℝ → E →L[ℝ] E} (hA : Continuous A) {b
     (hb : Continuous b) {M : ℝ → E →L[ℝ] E} (hM : ∀ t, HasDerivAt M ((A t).comp (M t)) t)
     (hM0 : M 0 = 1) {z : ℝ → E} (hz : ∀ t, HasDerivAt z (A t (z t) + b t) t) (hz0 : z 0 = 0)
     (t : ℝ) : z t = ∫ s in (0:ℝ)..t, (M t * Ring.inverse (M s)) (b s) := by
-  haveI : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   rw [ODE.Variational.eq_fundamental_integral hA hb hM hM0 hz hz0 t]
   have hint : Continuous fun s ↦ Ring.inverse (M s) (b s) :=
     (continuous_inverse_fundamental hA hM hM0).clm_apply hb
@@ -203,7 +203,7 @@ theorem exists_flow_along_solution {g : E × ℝ × ℝ → E} (hg : ContDiff �
         (∀ t ∈ Icc a b, IsUnit (M t)) ∧
         ∀ t ∈ Icc a b, HasDerivAt (fun ε ↦ Φ t y₀ ε)
           (∫ s in (0:ℝ)..t, (M t * Ring.inverse (M s)) (fderiv ℝ g (ybar s, 0, s) (0, 1, 0))) 0 := by
-  haveI : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have h0ab : (0 : ℝ) ∈ Icc a b := ⟨ha.le, hb.le⟩
   -- the reference orbit in the augmented space and a ball containing it
   set c : ℝ → E × ℝ × ℝ := fun t ↦ (ybar t, 0, t) with hc_def

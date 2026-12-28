@@ -133,7 +133,7 @@ theorem not_finiteDimensional_L2 {U : Set (Fin d → ℝ)} (hU : IsOpen U) (hne 
     rw [integral_congr_ae hint]
     simp
   intro hfd
-  haveI := hfd
+  have := hfd
   set uon : ℕ → Lp ℝ 2 (μU d U) := fun n ↦ (‖eind n‖⁻¹ : ℝ) • eind n with huon
   have hu_on : Orthonormal ℝ uon := by
     constructor

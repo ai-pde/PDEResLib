@@ -257,7 +257,7 @@ theorem inner_gradient_green_sphere {R : ℝ} (hR : 0 < R) {x : E} (hx : x ∈ b
       ⟪gradient (corrector R x) y, R⁻¹ • y⟫ = -poissonKernel R x y := by
   have hyR : ‖y‖ = R := mem_sphere_zero_iff_norm.mp hy
   have hyx : y ≠ x := ne_of_mem_ball_of_mem_sphere hx hy
-  haveI : Nontrivial E := ⟨⟨y, x, hyx⟩⟩
+  have : Nontrivial E := ⟨⟨y, x, hyx⟩⟩
   have hσ := measureReal_sphere_pos (0 : E) one_pos
   have hr : 0 < ‖y - x‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hyx)
   rw [gradient_fundamentalSolution_sub hyx, poissonKernel, norm_sub_rev x y]
@@ -416,7 +416,7 @@ theorem representation (hn : 2 ≤ finrank ℝ E) {R : ℝ} (hR : 0 < R) {O : Se
 /-- **Positivity of the Poisson kernel** for `x ∈ B(0,R)`, `y ∈ ∂B(0,R)`. -/
 theorem poissonKernel_pos {R : ℝ} (hR : 0 < R) {x : E} (hx : x ∈ ball (0 : E) R) {y : E}
     (hy : y ∈ sphere (0 : E) R) : 0 < poissonKernel R x y := by
-  haveI : Nontrivial E := ⟨⟨y, x, ne_of_mem_ball_of_mem_sphere hx hy⟩⟩
+  have : Nontrivial E := ⟨⟨y, x, ne_of_mem_ball_of_mem_sphere hx hy⟩⟩
   have hσ := measureReal_sphere_pos (0 : E) one_pos
   have hxR : ‖x‖ < R := by rwa [mem_ball, dist_zero_right] at hx
   have hr : 0 < ‖x - y‖ :=
@@ -438,7 +438,7 @@ theorem poissonKernel_zero_left (hn : 1 ≤ finrank ℝ E) {R : ℝ} (hR : 0 < R
   have hyR : ‖y‖ = R := mem_sphere_zero_iff_norm.mp hy
   rw [poissonKernel, zero_sub, norm_neg, hyR, norm_zero,
     show R ^ finrank ℝ E = R * R ^ (finrank ℝ E - 1) by rw [← pow_succ', Nat.sub_add_cancel hn]]
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   have hσ := measureReal_sphere_pos (0 : E) one_pos
   have := pow_pos hR (finrank ℝ E - 1)
   field_simp
@@ -497,7 +497,7 @@ theorem poissonKernel_le (hn : 2 ≤ finrank ℝ E) {R : ℝ} (hR : 0 < R) {x : 
     poissonKernel R x y
       ≤ R ^ (finrank ℝ E - 2) * (R + ‖x‖) / (R - ‖x‖) ^ (finrank ℝ E - 1) *
         poissonKernel R (0 : E) y := by
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   have hσ : 0 < (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) :=
       measureReal_sphere_pos 0 one_pos
   have hxR : ‖x‖ < R := by rwa [mem_ball, dist_zero_right] at hx
@@ -525,7 +525,7 @@ theorem le_poissonKernel (hn : 2 ≤ finrank ℝ E) {R : ℝ} (hR : 0 < R) {x : 
     (hx : x ∈ ball (0 : E) R) {y : E} (hy : y ∈ sphere (0 : E) R) :
     R ^ (finrank ℝ E - 2) * (R - ‖x‖) / (R + ‖x‖) ^ (finrank ℝ E - 1) * poissonKernel R (0 : E) y
       ≤ poissonKernel R x y := by
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   have hσ : 0 < (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) :=
       measureReal_sphere_pos 0 one_pos
   have hxR : ‖x‖ < R := by rwa [mem_ball, dist_zero_right] at hx
@@ -603,7 +603,7 @@ theorem eq_integral_sphere_poissonKernel_mul_of_continuousOn (hn : 2 ≤ finrank
     (hharm : ∀ y ∈ ball (0 : E) R, Δ u y = 0) {x : E}
     (hx : x ∈ ball (0 : E) R) :
     u x = ∫ y in sphere (0 : E) R, poissonKernel R x y * u y ∂μHE[finrank ℝ E - 1] := by
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   have hσ : 0 < (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) :=
       measureReal_sphere_pos 0 one_pos
   have hxR : ‖x‖ < R := by rwa [mem_ball, dist_zero_right] at hx
@@ -666,7 +666,7 @@ theorem eq_integral_sphere_poissonKernel_mul_of_continuousOn (hn : 2 ≤ finrank
   -- pass to the limit `ρ ↑ R`
   have hFR : F R = u x := by
     have hle : 𝓝[Ioo ρ₀ R] R ≤ 𝓝[Icc ρ₀ R] R := nhdsWithin_mono _ Ioo_subset_Icc_self
-    haveI : (𝓝[Ioo ρ₀ R] R).NeBot := by
+    have : (𝓝[Ioo ρ₀ R] R).NeBot := by
       rw [nhdsWithin_Ioo_eq_nhdsLT hρ₀R]; infer_instance
     have h1 : Tendsto F (𝓝[Ioo ρ₀ R] R) (𝓝 (F R)) :=
       (hF_cont R (right_mem_Icc.mpr hρ₀R.le)).tendsto.mono_left hle
@@ -738,7 +738,7 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [Bo
 theorem eq_of_continuousOn_Icc_of_eqOn_Ioo {F : ℝ → ℝ} {a b c : ℝ} (hab : a < b)
     (hF : ContinuousOn F (Icc a b)) (h : ∀ ρ ∈ Ioo a b, F ρ = c) : F b = c := by
   have hle : 𝓝[Ioo a b] b ≤ 𝓝[Icc a b] b := nhdsWithin_mono _ Ioo_subset_Icc_self
-  haveI : (𝓝[Ioo a b] b).NeBot := by
+  have : (𝓝[Ioo a b] b).NeBot := by
     rw [nhdsWithin_Ioo_eq_nhdsLT hab]; infer_instance
   have h1 : Tendsto F (𝓝[Ioo a b] b) (𝓝 (F b)) :=
     (hF b (right_mem_Icc.mpr hab.le)).tendsto.mono_left hle
@@ -757,7 +757,7 @@ theorem fderiv_apply_eq_sphere_integral (hn : 2 ≤ finrank ℝ E) {O : Set E} (
     fderiv ℝ u x₀ w = ((finrank ℝ E : ℝ) / ((μHE[finrank ℝ E - 1] : Measure E).real
         (sphere 0 1) * R ^ (finrank ℝ E + 1))) *
       ∫ y in sphere x₀ R, ⟪y - x₀, w⟫ * u y ∂μHE[finrank ℝ E - 1] := by
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   set σ := (μHE[finrank ℝ E - 1] : Measure E).real (sphere (0 : E) 1) with hσdef
   have hσ : 0 < σ := measureReal_sphere_pos 0 one_pos
   have hvol := measureReal_ball_pos x₀ hR
@@ -793,7 +793,7 @@ theorem fderiv_apply_eq_sphere_integral_of_continuousOn (hn : 2 ≤ finrank ℝ 
     fderiv ℝ u x₀ w = ((finrank ℝ E : ℝ) / ((μHE[finrank ℝ E - 1] : Measure E).real
         (sphere 0 1) * R ^ (finrank ℝ E + 1))) *
       ∫ y in sphere x₀ R, ⟪y - x₀, w⟫ * u y ∂μHE[finrank ℝ E - 1] := by
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   have hσ : 0 < (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) :=
       measureReal_sphere_pos 0 one_pos
   set F : ℝ → ℝ := fun ρ ↦ ((finrank ℝ E : ℝ) /
@@ -901,7 +901,7 @@ theorem apply_le_mul_apply_of_mem_ball_half (hn : 2 ≤ finrank ℝ E) {O : Set 
     rw [mem_ball, dist_zero_right]; linarith
   have h0 : (0 : E) ∈ ball (0 : E) 1 := mem_ball_self one_pos
   have hu00 : 0 ≤ u 0 := by
-    haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+    have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
     have hcl : closure (ball (0 : E) 1) = closedBall 0 1 := closure_ball 0 one_ne_zero
     obtain ⟨z, hz, hmin⟩ := exists_boundary_min_of_laplacian_nonpos isOpen_ball isBounded_ball
       (nonempty_ball.mpr one_pos) (by rw [hcl]; exact hu.continuousOn.mono hO')
@@ -975,7 +975,7 @@ theorem laplacian_inv_pow_norm_sub {y x : E} (hx : x ≠ y) :
     Δ (fun z ↦ (‖z - y‖ ^ finrank ℝ E)⁻¹) x =
       2 * finrank ℝ E * (‖x - y‖ ^ (finrank ℝ E + 2))⁻¹ := by
   have hx' : x - y ≠ 0 := sub_ne_zero.mpr hx
-  haveI : Nontrivial E := ⟨⟨x - y, 0, hx'⟩⟩
+  have : Nontrivial E := ⟨⟨x - y, 0, hx'⟩⟩
   have hr : 0 < ‖x - y‖ := norm_pos_iff.mpr hx'
   obtain ⟨k, hk⟩ : ∃ k, finrank ℝ E = k + 1 := ⟨finrank ℝ E - 1, by
     have := finrank_pos (R := ℝ) (M := E); omega⟩
@@ -1009,7 +1009,7 @@ theorem laplacian_inv_pow_norm_sub {y x : E} (hx : x ≠ y) :
 theorem laplacian_poissonKernel {R : ℝ} {y : E} (hy : y ∈ sphere (0 : E) R) {x : E}
     (hx : x ≠ y) : Δ (fun z ↦ poissonKernel R z y) x = 0 := by
   have hyR : ‖y‖ = R := mem_sphere_zero_iff_norm.mp hy
-  haveI : Nontrivial E := ⟨⟨x, y, hx⟩⟩
+  have : Nontrivial E := ⟨⟨x, y, hx⟩⟩
   obtain ⟨k, hk⟩ : ∃ k, finrank ℝ E = k + 1 := ⟨finrank ℝ E - 1, by
     have := finrank_pos (R := ℝ) (M := E); omega⟩
   have hr : 0 < ‖x - y‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hx)
@@ -1066,7 +1066,7 @@ theorem laplacian_poissonKernel {R : ℝ} {y : E} (hy : y ∈ sphere (0 : E) R) 
 theorem contDiffOn_poissonKernel_left {R : ℝ} (hR : 0 < R) {y : E}
     (hy : y ∈ sphere (0 : E) R) :
     ContDiffOn ℝ 2 (fun z : E ↦ poissonKernel R z y) (ball (0 : E) R) := by
-  haveI : Nontrivial E := ⟨⟨y, 0, ne_of_mem_sphere hy hR.ne'⟩⟩
+  have : Nontrivial E := ⟨⟨y, 0, ne_of_mem_sphere hy hR.ne'⟩⟩
   have hσ : 0 < (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) :=
     measureReal_sphere_pos 0 one_pos
   have hnum : ContDiff ℝ 2 (fun z : E ↦ R ^ 2 - ‖z‖ ^ 2) :=

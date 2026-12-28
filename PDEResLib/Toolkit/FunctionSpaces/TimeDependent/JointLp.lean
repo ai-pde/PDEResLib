@@ -234,7 +234,7 @@ variable [IsSeparable ν] [SeparableSpace E]
 map, `1 ≤ p < ∞`, when `ν` and `E` are separable. -/
 theorem stronglyMeasurable_sectionLp (hp : p ≠ ∞) {f : T × Y → E} (hf : StronglyMeasurable f) :
     StronglyMeasurable (sectionLp p ν f) := by
-  haveI : Fact (p ≠ ∞) := ⟨hp⟩
+  have : Fact (p ≠ ∞) := ⟨hp⟩
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne'
   refine stronglyMeasurable_of_measurable_dist fun x ↦ ?_
   have hx := Lp.aestronglyMeasurable x

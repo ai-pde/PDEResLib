@@ -87,7 +87,7 @@ theorem macroTransport_field_eq_sum (dt : MacroCoefficients) (dx : Fin 3 → Mac
       ∑ i, macroTransportMomentCoefficients dt dx i * macroMomentSchwartz i v := by
   simp only [MacroCoefficients.field, macroMomentSchwartz_apply, ← mul_assoc,
     ← Finset.sum_mul, macroMomentPolynomial, macroTransportMomentCoefficients,
-    MacroCoefficients.polynomial, Fintype.sum_sum_type, Fintype.sum_unique, default, mul_one]
+    MacroCoefficients.polynomial, Fintype.sum_sum_type, Fintype.sum_unique, mul_one]
   rw [← add_mul]
   congr 1
   simp only [vel_norm_sq_fin3, Fin.sum_univ_three,

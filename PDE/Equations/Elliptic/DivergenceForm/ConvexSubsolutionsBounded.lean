@@ -140,7 +140,7 @@ theorem convex_comp_flux_nonpos_bounded (hb : Bornology.IsBounded U)
     {ζ : (Fin d → ℝ) → ℝ} (hζ : ζ ∈ Cc_inftyU d U) (hζ0 : ∀ x, 0 ≤ ζ x) :
     ∫ x, ∑ i, ∑ j, a i j x * (WkpU.weakDeriv w 1 le_rfl (fun _ ↦ i) : (Fin d → ℝ) → ℝ) x *
       fderiv ℝ ζ x (Pi.single j 1) ∂(μU d U) ≤ 0 := by
-  haveI : IsFiniteMeasure (μU d U) :=
+  have : IsFiniteMeasure (μU d U) :=
     ⟨by rw [μU, Measure.restrict_apply_univ]; exact hb.measure_lt_top⟩
   -- notation for the weak gradient of `v`
   set Dv : Fin d → (Fin d → ℝ) → ℝ :=

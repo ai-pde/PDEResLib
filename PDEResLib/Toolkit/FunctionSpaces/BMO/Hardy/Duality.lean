@@ -644,7 +644,7 @@ def bddMeanZeroL2 (R : ℝ) : Submodule ℝ (Lp ℝ 2 (volume.restrict (cube (0 
     ∫ x in cube 0 R, u x = 0}
   add_mem' := by
     rintro u v ⟨⟨M, hM⟩, hu⟩ ⟨⟨N, hN⟩, hv⟩
-    haveI : IsFiniteMeasure (volume.restrict (cube (0 : EuclideanSpace ℝ (Fin n)) R)) :=
+    have : IsFiniteMeasure (volume.restrict (cube (0 : EuclideanSpace ℝ (Fin n)) R)) :=
       isFiniteMeasure_restrict.mpr (volume_cube_ne_top 0 R)
     refine ⟨⟨M + N, ?_⟩, ?_⟩
     · filter_upwards [Lp.coeFn_add u v, hM, hN] with x hx h1 h2
@@ -675,7 +675,7 @@ theorem exists_rep (hn : 0 < n) (ℓ : StrongDual ℝ (H1 n)) (k : ℤ) :
         ℓ (Submodule.Quotient.mk (lp.single 1 (Atom.ofIsAtom ha) 1)) = ∫ y, a y * β y := by
   set Ω : Set (EuclideanSpace ℝ (Fin n)) := cube 0 (2 ^ k)
   have hΩ : MeasurableSet Ω := measurableSet_cube 0 _
-  haveI : IsFiniteMeasure (volume.restrict Ω) := isFiniteMeasure_restrict.mpr (volume_cube_ne_top 0 _)
+  have : IsFiniteMeasure (volume.restrict Ω) := isFiniteMeasure_restrict.mpr (volume_cube_ne_top 0 _)
   set W := bddMeanZeroL2 n (2 ^ k)
   set C := czConst n k
   -- every `u ∈ W` (extended by zero) is in `H¹` with norm `≤ C ‖u‖₂`

@@ -55,7 +55,7 @@ theorem fderiv_fderiv_apply_comm {g : E → F} {x : E} (hg : ContDiffAt ℝ 2 g 
     (hg.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
   rw [fderiv_clm_apply h2 (differentiableAt_const _),
     fderiv_clm_apply h2 (differentiableAt_const _)]
-  simp only [fderiv_fun_const, Pi.zero_apply, ContinuousLinearMap.comp_zero, zero_add,
+  simp only [fderiv_fun_const, ContinuousLinearMap.comp_zero, zero_add,
     ContinuousLinearMap.flip_apply]
   exact (hg.isSymmSndFDerivAt (by rw [minSmoothness_of_isRCLikeNormedField])).eq a b
 

@@ -130,7 +130,7 @@ theorem fderiv_testFunction_lineDerivOp_comm (φ : 𝓓(Ω, ℝ)) (v w x : E) :
     funext fun y ↦ testFunction_lineDerivOp_apply φ u y
   rw [e, e, fderiv_clm_apply (h2 x) (differentiableAt_const _),
     fderiv_clm_apply (h2 x) (differentiableAt_const _)]
-  simp only [fderiv_fun_const, Pi.zero_apply, ContinuousLinearMap.comp_zero, zero_add,
+  simp only [fderiv_fun_const, ContinuousLinearMap.comp_zero, zero_add,
     ContinuousLinearMap.flip_apply]
   exact (ContDiffAt.isSymmSndFDerivAt (hφ.contDiffAt (x := x)) (by
     rw [minSmoothness_of_isRCLikeNormedField]; exact ENat.LEInfty.out)).eq w v

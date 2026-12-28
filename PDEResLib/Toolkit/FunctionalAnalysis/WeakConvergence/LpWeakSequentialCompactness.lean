@@ -84,7 +84,7 @@ theorem exists_subseq_weakTendsto [MeasurableSpace.CountablyGenerated α] (hp1 :
     (hq1 : 1 < q) (hqt : q ≠ ⊤) (u : ℕ → Lp ℝ p μ) {M : ℝ} (hM : ∀ k, ‖u k‖ ≤ M) :
     ∃ (φ : ℕ → ℕ) (ulim : Lp ℝ p μ), StrictMono φ ∧
       WeakConv.WeakTendsto (fun j ↦ u (φ j)) ulim := by
-  haveI : Fact (q ≠ ⊤) := ⟨hqt⟩
+  have : Fact (q ≠ ⊤) := ⟨hqt⟩
   -- the pairings `h ↦ ∫ h u_k` in the weak dual of `L^q`
   let T : Lp ℝ p μ → WeakDual ℝ (Lp ℝ q μ) := fun v ↦
     StrongDual.toWeakDual (pairingCLM (p := q) (q := p) v)

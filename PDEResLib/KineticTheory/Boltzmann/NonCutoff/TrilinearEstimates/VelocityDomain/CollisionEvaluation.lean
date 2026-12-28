@@ -57,7 +57,7 @@ theorem ae_phaseCollision_velocities (K : CollisionKernel 3) {p : Phase → Prop
     (h : ∀ᵐ z ∂volume, p z) :
     ∀ᵐ y ∂phaseCollisionMeasure K, p (y.1, y.2.1.1) ∧ p (y.1, y.2.1.2) ∧
       p (y.1, postVel y.2.1.1 y.2.1.2 y.2.2) := by
-  letI : SigmaFinite K.collisionMeasure := by
+  let : SigmaFinite K.collisionMeasure := by
     unfold CollisionKernel.collisionMeasure
     set_option synthInstance.maxSize 512 in infer_instance
   obtain ⟨t, htP, ht, ht0⟩ := exists_measurable_superset_of_null (ae_iff.1 h)

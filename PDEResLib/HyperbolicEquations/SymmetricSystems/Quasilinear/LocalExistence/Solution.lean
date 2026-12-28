@@ -51,7 +51,7 @@ theorem integrableOn_drift_self (hs : (n : ℝ) / 2 + 1 < s) {T R : ℝ}
     {w : ℝ → 𝐇ᵣ[n, m] s} (hw : AEStronglyMeasurable w (volume.restrict (Ioc 0 T)))
     (hR : ∀ t ∈ Icc 0 T, ‖w t‖ ≤ R) :
     IntegrableOn (fun τ ↦ drift a hs (w τ) (w τ)) (Ioc 0 T) := by
-  haveI : IsFiniteMeasure (volume.restrict (Ioc (0 : ℝ) T)) :=
+  have : IsFiniteMeasure (volume.restrict (Ioc (0 : ℝ) T)) :=
     isFiniteMeasure_restrict.2 measure_Ioc_lt_top.ne
   obtain ⟨C₀, C₁, hC₀, hC₁, hD⟩ := exists_norm_drift_le a hs (m := m)
   refine Integrable.of_bound ((continuous_drift_self a hs).comp_aestronglyMeasurable hw)
@@ -157,7 +157,7 @@ data. -/
 theorem IsSolutionOn.isQuasiSolution {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ}
     {w : ℝ → 𝐇ᵣ[n, m] s} (h : IsSolutionOn a hs T w) : IsQuasiSolution a hs (w 0) T w := by
   obtain ⟨⟨R, hR⟩, hm, hid⟩ := h
-  haveI : IsFiniteMeasure (volume.restrict (Ioc (0 : ℝ) T)) :=
+  have : IsFiniteMeasure (volume.restrict (Ioc (0 : ℝ) T)) :=
     isFiniteMeasure_restrict.2 measure_Ioc_lt_top.ne
   have hRae : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)), ‖w t‖ ≤ R :=
     (ae_restrict_iff' measurableSet_Ioc).2

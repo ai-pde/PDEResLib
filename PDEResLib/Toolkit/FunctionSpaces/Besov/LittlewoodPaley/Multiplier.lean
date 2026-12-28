@@ -93,7 +93,7 @@ theorem fourierMultiplierCLM_coe_Lp_apply (σ : 𝓢(V, ℂ)) (f : Lp ℂ p (vol
       ∫ x, g x • (((𝓕⁻ σ : 𝓢(V, ℂ)) : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume]
         (f : V → ℂ)) x := by
   set K : 𝓢(V, ℂ) := 𝓕⁻ σ with hK
-  haveI hpq : ENNReal.HolderConjugate p (1 - p⁻¹)⁻¹ :=
+  have hpq : ENNReal.HolderConjugate p (1 - p⁻¹)⁻¹ :=
     ENNReal.HolderConjugate.inv_one_sub_inv' hp.out
   set p' : ℝ≥0∞ := (1 - p⁻¹)⁻¹ with hp'
   -- the integrand on `V × V`
@@ -114,7 +114,7 @@ theorem fourierMultiplierCLM_coe_Lp_apply (σ : 𝓢(V, ℂ)) (f : Lp ℂ p (vol
     have htrans : eLpNorm (fun y ↦ K (x - y)) p' volume = eLpNorm (K : V → ℂ) p' volume :=
       eLpNorm_comp_measurePreserving (g := (K : V → ℂ)) (f := fun y ↦ x - y)
         K.continuous.aestronglyMeasurable (volume.measurePreserving_sub_left x)
-    haveI : ENNReal.HolderTriple p' p 1 := ENNReal.HolderTriple.symm
+    have : ENNReal.HolderTriple p' p 1 := ENNReal.HolderTriple.symm
     have hKm : AEStronglyMeasurable (fun y ↦ K (x - y)) volume :=
       (K.continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable
     have hHolder := eLpNorm_smul_le_mul_eLpNorm (μ := volume) (p := p') (q := p) (r := 1) hKm hfm

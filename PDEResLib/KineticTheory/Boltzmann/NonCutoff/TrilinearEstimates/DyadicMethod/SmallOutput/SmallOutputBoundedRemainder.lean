@@ -47,9 +47,9 @@ theorem HasAngularTailBound.lintegral_lintegral_cutoffTestRemainder_le_of_weight
     ((h.measurable_ang.comp (by fun_prop : Measurable (fun x : Vel d × S ↦
       ⟪x.1 - vs, (x.2 : Vel d)⟫ / ‖x.1 - vs‖))).mul hδ).ennreal_ofReal.mul
         ((measurable_fst.sub_const vs).norm.pow_const _).ennreal_ofReal
-  letI : SeminormedAddCommGroup (Vel d →L[ℝ] ℝ) :=
+  let : SeminormedAddCommGroup (Vel d →L[ℝ] ℝ) :=
     ContinuousLinearMap.toSeminormedAddCommGroup
-  letI : SeminormedAddCommGroup (Vel d →L[ℝ] Vel d →L[ℝ] ℝ) :=
+  let : SeminormedAddCommGroup (Vel d →L[ℝ] Vel d →L[ℝ] ℝ) :=
     ContinuousLinearMap.toSeminormedAddCommGroup (σ₁₂ := RingHom.id ℝ)
   let DD : Vel d → (Vel d →L[ℝ] (Vel d →L[ℝ] ℝ)) := fderiv ℝ (fderiv ℝ T)
   have hD : Continuous DD :=

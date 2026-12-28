@@ -56,7 +56,7 @@ theorem exists_norm_sq_le_mul_norm_sq_add_mul_sum_inner {H G : Type*} [NormedAdd
     ∃ (N : ℕ) (d : Fin N → H) (M : ℝ), 0 ≤ M ∧ (∀ i, d i ∈ D) ∧
       ∀ x : H, ‖S x‖ ^ 2 ≤ (2 * a + b) * ‖x‖ ^ 2 + M * ∑ i, ‖⟪d i, x⟫_ℂ‖ ^ 2 := by
   set Y := D.topologicalClosure
-  haveI : CompleteSpace Y := (Submodule.isClosed_topologicalClosure D).completeSpace_coe
+  have : CompleteSpace Y := (Submodule.isClosed_topologicalClosure D).completeSpace_coe
   set J : Y →L[ℂ] G := S.comp Y.subtypeL
   -- a finite `√ε`-net of `J(unit ball)`
   set ε : ℝ := b / 8
@@ -65,7 +65,7 @@ theorem exists_norm_sq_le_mul_norm_sq_add_mul_sum_inner {H G : Type*} [NormedAdd
     ((hK.isCompact_closure_image_closedBall 1).totallyBounded.subset subset_closure)
     (Real.sqrt ε) (Real.sqrt_pos.2 hε)
   set F := Submodule.span ℂ Sn
-  haveI : FiniteDimensional ℂ F := FiniteDimensional.span_of_finite ℂ hSfin
+  have : FiniteDimensional ℂ F := FiniteDimensional.span_of_finite ℂ hSfin
   set P := F.starProjection
   have hunit : ∀ u : Y, ‖u‖ ≤ 1 → ‖J u - P (J u)‖ ≤ Real.sqrt ε := by
     intro u hu

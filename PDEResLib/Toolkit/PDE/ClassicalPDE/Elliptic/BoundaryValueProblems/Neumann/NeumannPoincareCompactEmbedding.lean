@@ -77,7 +77,7 @@ theorem exists_eLpNorm_sub_setAverage_sq_le_mul_dirichletEnergy
         ≤ C * dirichletEnergy u := by
   obtain ⟨C, hC0, hC⟩ := exists_norm_toLp_sq_le_mul_dirichletEnergy_of_mem_meanZero hb hΩc hcpt
   refine ⟨C, hC0, fun u ↦ ?_⟩
-  haveI := isFiniteMeasure_restrict_of_isBounded hb
+  have := isFiniteMeasure_restrict_of_isBounded hb
   have hvol : volume.real (Ω : Set (EuclideanSpace ℝ (Fin d))) ≠ 0 := by
     rw [measureReal_def]
     exact (volume_toReal_pos hb hΩc.nonempty).ne'

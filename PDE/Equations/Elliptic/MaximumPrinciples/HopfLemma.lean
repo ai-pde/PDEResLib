@@ -47,7 +47,7 @@ private lemma hasFDerivAt_coord_sub (y x : EuclideanSpace ℝ (Fin n)) (j : Fin 
     HasFDerivAt (fun z : EuclideanSpace ℝ (Fin n) ↦ (z - y) j)
       (EuclideanSpace.proj (𝕜 := ℝ) j : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) x :=
   ((EuclideanSpace.proj (𝕜 := ℝ) j).hasFDerivAt (x := x) |>.sub
-    (hasFDerivAt_const (y j) x)).congr_fderiv (by ext v; simp [PiLp.sub_apply])
+    (hasFDerivAt_const (y j) x)).congr_fderiv (by ext v; simp)
 
 private lemma innerSL_single (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
     (innerSL ℝ x : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) (EuclideanSpace.single i 1) = x i := by
@@ -163,7 +163,7 @@ private lemma ellipticOp_hopfBarrier_neg
     intro i; rw [fderiv_hopfBarrier_single, fderiv_φ_single]; ring
   -- Step 3: Ellipticity
   have h_ell := hA.2 x hx (fun i ↦ (x - y) i)
-  simp only [dotProduct, Matrix.mulVec, Finset.sum_mul] at h_ell
+  simp only [dotProduct, Matrix.mulVec] at h_ell
   -- h_ell : θ * ∑ v_i² ≤ ∑ v_i * ∑ A_ij * v_j
   -- Step 4: Norm-squared identity
   have h_norm_lb : θ * (r / 2) ^ 2 ≤ ∑ i, (x - y) i * ∑ j, A x i j * (x - y) j := by
@@ -276,7 +276,7 @@ theorem hopf_boundary_point
     have : ‖x₀ - y‖ = 0 := by simp [EuclideanSpace.norm_eq, Finset.sum_empty]
     linarith
   have hn' : 0 < n := Nat.pos_of_ne_zero hn
-  haveI : Nonempty (Fin n) := ⟨⟨0, hn'⟩⟩
+  have : Nonempty (Fin n) := ⟨⟨0, hn'⟩⟩
   have hcb_cl : Metric.closedBall y r ⊆ closure U := by
     rw [← closure_ball y (ne_of_gt hr)]; exact closure_mono hball
   have hu_le : ∀ x ∈ Metric.closedBall y r, u x ≤ u x₀ := by
@@ -477,7 +477,7 @@ theorem strong_max_principle
   by_cases hn : n = 0
   · subst hn; exact absurd (Subsingleton.elim x₁ xm) fun heq ↦ hx₁ne (by rw [heq])
   have hn' : 0 < n := Nat.pos_of_ne_zero hn
-  haveI : Nonempty (Fin n) := ⟨⟨0, hn'⟩⟩
+  have : Nonempty (Fin n) := ⟨⟨0, hn'⟩⟩
   -- Step 1: W = {x ∈ U | u x = u xm} is not open (otherwise U is disconnected).
   set W := {x ∈ U | u x = u xm} with hW_def
   have hu_cont_U : ContinuousOn u U := hu_cont.mono subset_closure

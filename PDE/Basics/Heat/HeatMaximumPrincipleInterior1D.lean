@@ -258,7 +258,7 @@ theorem le_of_le_on_parabolicBoundary1D (hab : a < b) (hT : 0 < T)
       hcont.comp (continuous_const.prodMk continuous_id).continuousOn fun s hs ↦ ⟨hx, hs⟩
     have hwa : ContinuousWithinAt (fun s ↦ u x s) (Ico 0 T) T :=
       (hcx T ⟨hT.le, le_rfl⟩).mono Ico_subset_Icc_self
-    haveI hne : (𝓝[Ico 0 T] T).NeBot := by
+    have hne : (𝓝[Ico 0 T] T).NeBot := by
       rw [← mem_closure_iff_nhdsWithin_neBot, closure_Ico hT.ne]
       exact ⟨hT.le, le_rfl⟩
     exact le_of_tendsto hwa (eventually_nhdsWithin_of_forall fun s hs ↦ h_lt x hx s hs)

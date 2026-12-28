@@ -133,7 +133,7 @@ theorem energy_eq_of_regularized_memW (G : GelfandTriple V H) (hT : 0 < T)
     (hInit : ∀ n, G.continuousRep 0 T (fun t ↦ Au n (u t)) 0 = AH n u₀) :
     ∀ᵐ t ∂volume.restrict (Ioo 0 T), ‖G.ι (u t)‖ ^ 2 =
       ‖u₀‖ ^ 2 + 2 * ∫ τ in 0..t, F τ (u τ) := by
-  haveI : (2 : ℝ≥0∞).HolderConjugate 2 := by infer_instance
+  have : (2 : ℝ≥0∞).HolderConjugate 2 := by infer_instance
   have hAE := ae_all_iff.2 fun n ↦ (hw n).continuousRep_ae_eq hT
   filter_upwards [ae_restrict_mem measurableSet_Ioo, hAE] with t ht hRep
   have he (n : ℕ) : ‖G.ι (Au n (u t))‖ ^ 2 =
@@ -291,8 +291,8 @@ theorem exists_continuousOn_energy_eq_of_testRegularization (G : GelfandTriple V
     ∃ ũ : ℝ → H, ContinuousOn ũ (Icc 0 T) ∧
       (ũ =ᵐ[volume.restrict (Ioo 0 T)] fun t ↦ G.ι (u t)) ∧ ũ 0 = u₀ ∧
       ∀ t ∈ Icc 0 T, ‖ũ t‖ ^ 2 = ‖u₀‖ ^ 2 + 2 * ∫ τ in 0..t, F τ (u τ) := by
-  haveI : (2 : ℝ≥0∞).HolderConjugate 2 := by infer_instance
-  haveI : IsFiniteMeasure (volume.restrict (Ioo (0 : ℝ) T)) :=
+  have : (2 : ℝ≥0∞).HolderConjugate 2 := by infer_instance
+  have : IsFiniteMeasure (volume.restrict (Ioo (0 : ℝ) T)) :=
     isFiniteMeasure_restrict.2 measure_Ioo_lt_top.ne
   set C' := max C 0
   have hC : ∀ k v, ‖A k v‖ ≤ C' * ‖v‖ := fun k v ↦

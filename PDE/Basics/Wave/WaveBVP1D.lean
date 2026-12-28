@@ -545,7 +545,7 @@ private noncomputable def negFstCLM : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
 private lemma negFstCLM_preimage_right :
     negFstCLM ⁻¹' (Set.Ici 0 ×ˢ Set.Ici 0) = Set.Iic 0 ×ˢ Set.Ici 0 := by
   ext ⟨x, t⟩
-  simp [Set.mem_preimage, Set.mem_prod, neg_nonneg]
+  simp [Set.mem_preimage, Set.mem_prod]
 
 /-- On `Ici 0 ×ˢ Ici 0`, the odd reflection equals `v`. -/
 private lemma uncurry_oddReflection_eq_right (v : ℝ → ℝ → ℝ) {p : ℝ × ℝ}

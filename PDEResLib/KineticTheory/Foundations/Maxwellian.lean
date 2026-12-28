@@ -404,7 +404,7 @@ theorem PolyGrowth.add {F G : Vel d → E} (hF : PolyGrowth F) (hG : PolyGrowth 
   calc ‖F v + G v‖ ≤ ‖F v‖ + ‖G v‖ := norm_add_le _ _
     _ ≤ C₁ * (1 + ‖v‖) ^ k₁ + C₂ * (1 + ‖v‖) ^ k₂ := add_le_add (h₁ v) (h₂ v)
     _ ≤ C₁ * (1 + ‖v‖) ^ (k₁ + k₂) + C₂ * (1 + ‖v‖) ^ (k₁ + k₂) := by
-        gcongr <;> first | exact hv | omega
+        gcongr <;> omega
     _ = _ := by ring
 
 /-- If `F` is continuous and grows at most polynomially in velocity, then the map `fun v ↦ -F v`

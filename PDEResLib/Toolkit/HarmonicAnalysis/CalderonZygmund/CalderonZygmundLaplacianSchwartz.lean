@@ -286,7 +286,7 @@ theorem lp_estimate_pair (hn : 0 < n) {η : ℝ → ℝ} (hη : IsProfile η) (i
     ∃ C : ℝ, ∀ u : 𝓢(EuclideanSpace ℝ (Fin n), ℂ),
       eLpNorm (hess i j u : EuclideanSpace ℝ (Fin n) → ℂ) p volume ≤
         ENNReal.ofReal C * eLpNorm (lap u : EuclideanSpace ℝ (Fin n) → ℂ) p volume := by
-  haveI : Nontrivial (EuclideanSpace ℝ (Fin n)) := by
+  have : Nontrivial (EuclideanSpace ℝ (Fin n)) := by
     refine ⟨⟨EuclideanSpace.single ⟨0, hn⟩ (1 : ℝ), 0, fun h ↦ ?_⟩⟩
     simpa using congrArg (fun v : EuclideanSpace ℝ (Fin n) ↦ v ⟨0, hn⟩) h
   obtain ⟨A, hA⟩ := kernelBounds hη i j

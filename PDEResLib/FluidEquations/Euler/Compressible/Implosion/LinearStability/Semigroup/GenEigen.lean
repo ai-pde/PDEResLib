@@ -302,13 +302,13 @@ theorem piZ_apply (z : ℂ) (x : E) :
 
 /-- `S.piZ z x` belongs to `S.V`. -/
 theorem piZ_mem (z : ℂ) (x : E) : S.piZ z x ∈ S.V := by
-  haveI := S.fin
+  have := S.fin
   rw [piZ_apply]; exact Subtype.prop _
 
 /-- If `x ∈ S.V` and `(⟨x, hx⟩ : S.V) ∈ S.B.maxGenEigenspace z`, then `S.piZ z x` equals `x`. -/
 theorem piZ_of_mem (z : ℂ) {x : E} (hx : x ∈ S.V)
     (hz : (⟨x, hx⟩ : S.V) ∈ S.B.maxGenEigenspace z) : S.piZ z x = x := by
-  haveI := S.fin
+  have := S.fin
   rw [piZ_apply]
   have : S.QV x = ⟨x, hx⟩ := Subtype.ext (S.Q_apply_of_mem hx)
   rw [this, Submodule.projection_apply,
@@ -317,7 +317,7 @@ theorem piZ_of_mem (z : ℂ) {x : E} (hx : x ∈ S.V)
 /-- If `S.QV x ∈ ⨆ (μ : ℂ) (_ : μ ≠ z), S.B.maxGenEigenspace μ`, then `S.piZ z x` vanishes. -/
 theorem piZ_eq_zero (z : ℂ) {x : E}
     (hx : S.QV x ∈ ⨆ (μ : ℂ) (_ : μ ≠ z), S.B.maxGenEigenspace μ) : S.piZ z x = 0 := by
-  haveI := S.fin
+  have := S.fin
   rw [piZ_apply, Submodule.projection_apply,
     (Submodule.projectionOnto_apply_eq_zero_iff (isCompl_maxGenEigenspace S.B z)).2 hx]
   rfl
@@ -327,7 +327,7 @@ of the restricted operator. -/
 theorem piZ_gen (z : ℂ) (x : E) :
     haveI := S.fin
     ((⟨S.piZ z x, S.piZ_mem z x⟩ : S.V) ∈ S.B.maxGenEigenspace z) := by
-  haveI := S.fin
+  have := S.fin
   have : (⟨S.piZ z x, S.piZ_mem z x⟩ : S.V) =
       (S.B.maxGenEigenspace z).projection _ (isCompl_maxGenEigenspace S.B z) (S.QV x) :=
     Subtype.ext rfl
@@ -341,7 +341,7 @@ theorem piZ_idem (z : ℂ) : S.piZ z * S.piZ z = S.piZ z := by
 
 /-- If `0 ≤ t`, then `T t` commutes with `S.piZ z`. -/
 theorem piZ_comm (z : ℂ) (t : ℝ) (ht : 0 ≤ t) : Commute (T t) (S.piZ z) := by
-  haveI := S.fin
+  have := S.fin
   refine ContinuousLinearMap.ext fun x ↦ ?_
   change T t (S.piZ z x) = S.piZ z (T t x)
   have h1 : S.QV (T t x) = S.tau t ht (S.QV x) := by
@@ -354,7 +354,7 @@ theorem piZ_comm (z : ℂ) (t : ℝ) (ht : 0 ≤ t) : Commute (T t) (S.piZ z) :=
 /-- The range of `(S.piZ z : E →ₗ[ℂ] E)` is finite dimensional over `ℂ`. -/
 theorem finiteDimensional_piZ (z : ℂ) :
     FiniteDimensional ℂ (LinearMap.range (S.piZ z : E →ₗ[ℂ] E)) := by
-  haveI := S.fin
+  have := S.fin
   refine Submodule.finiteDimensional_of_le (S₂ := S.V) ?_
   rintro _ ⟨x, rfl⟩
   exact S.piZ_mem z x
@@ -362,7 +362,7 @@ theorem finiteDimensional_piZ (z : ℂ) :
 /-- Eigenvectors in the range of `piZ z` have eigenvalue `z`. -/
 theorem eigen_of_piZ (z μ : ℂ) (x : T.generator.domain) (hx0 : (x : E) ≠ 0)
     (hpx : S.piZ z x = x) (hμ : T.generator x = μ • (x : E)) : μ = z := by
-  haveI := S.fin
+  have := S.fin
   by_contra hne
   have hV : (x : E) ∈ S.V := hpx ▸ S.piZ_mem z x
   set v : S.V := ⟨x, hV⟩
@@ -429,8 +429,8 @@ theorem chain_mem_range {H F : Type*} [NormedAddCommGroup H] [InnerProductSpace 
     (h0 : z • (f 0 : H) - TX.generator (f 0) = 0)
     (hs : ∀ i, i < j → z • (f (i + 1) : H) - TX.generator (f (i + 1)) = f i) :
     ∀ i, i ≤ j → (f i : H) ∈ LinearMap.range (ι : F →ₗ[ℂ] H) := by
-  haveI := SX.fin
-  haveI := SY.fin
+  have := SX.fin
+  have := SY.fin
   -- the intertwining `L : V_Y → V_X`, `L v = Q_X ι v`
   set L : SY.V →ₗ[ℂ] SX.V := SX.QV.toLinearMap ∘ₗ ι.toLinearMap ∘ₗ SY.V.subtype
   have hgenV : ∀ v : SY.V, ∃ h : ι v ∈ TX.generator.domain,
@@ -528,7 +528,7 @@ theorem chain_mem_range {H F : Type*} [NormedAddCommGroup H] [InnerProductSpace 
   -- Step C: density
   intro i hi
   set W := Submodule.map (SX.piZ z : H →ₗ[ℂ] H) (LinearMap.range (ι : F →ₗ[ℂ] H))
-  haveI : FiniteDimensional ℂ W := Submodule.finiteDimensional_of_le (S₂ := SX.V)
+  have : FiniteDimensional ℂ W := Submodule.finiteDimensional_of_le (S₂ := SX.V)
     (by rintro _ ⟨x, -, rfl⟩; exact SX.piZ_mem z x)
   have hWc : IsClosed (W : Set H) := Submodule.isClosed_of_finiteDimensional W
   have hmem : SX.piZ z (f i) ∈ W :=

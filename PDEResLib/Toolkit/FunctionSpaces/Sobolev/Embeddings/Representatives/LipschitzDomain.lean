@@ -127,7 +127,7 @@ theorem exists_lipschitzOnWith_ae_eq_top (hL : HasLipschitzBoundary (Ω : Set E)
   refine ⟨g', ?_, fun x hx ↦ ?_, hg'L⟩
   · filter_upwards [ae_restrict_mem Ω.isOpen.measurableSet, hgf] with x hx h
     rw [hg'g hx, h]
-  · haveI := mem_closure_iff_nhdsWithin_neBot.1 hx
+  · have := mem_closure_iff_nhdsWithin_neBot.1 hx
     have hlim : Tendsto g' (𝓝[(Ω : Set E)] x) (𝓝 (g' x)) :=
       ((hg'L.continuousOn x hx).mono subset_closure).tendsto
     refine le_of_tendsto (continuous_eNorm.continuousAt.tendsto.comp hlim)

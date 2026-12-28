@@ -137,7 +137,7 @@ theorem dirDeriv_pullbackScale (v : V) (r : ℝ) (hr : 0 < r) (F : Dist V) :
   rw [show (dilateTest r hr.ne' (dirDerivTest v φ)) =
     r • (dirDerivTest v (dilateTest r hr.ne' φ)) from by
       rw [dirDerivTest_dilateTest]; simp [smul_smul, mul_inv_cancel₀ hr.ne']]
-  simp [map_smul, LinearMap.smul_apply, smul_eq_mul]
+  simp [map_smul, smul_eq_mul]
   ring
 
 /-- **Derivatives lower the degree by one**: if `F` is homogeneous of degree `λ`, then `∂_v F` is
@@ -317,7 +317,7 @@ theorem pullbackScale_logDeriv (r : ℝ) (hr : 0 < r) :
     rw [pullbackScale_indicator_log] at h1
     unfold logDeriv; rw [← h1]; ext φ
     simp only [dirDeriv_apply, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
-      map_add, map_smul, logDeriv, dirac_apply]
+      dirac_apply]
     have hH := congr_arg (· φ) dirDeriv_heaviside
     simp only [dirDeriv_apply, dirac_apply] at hH
     linear_combination Real.log r * hH

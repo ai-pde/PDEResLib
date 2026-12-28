@@ -519,7 +519,7 @@ theorem K_bar_bound_bs (H : MacroStability B Q Wt P) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ f, IsMacroRegular (etaBar B.r) f →
       H.X (2 * P.k + 2) (etaBar B.r) (H.K f) ≤ C * H.X 0 P.etaLow f := by
   obtain ⟨CK, hCK⟩ := H.K_bound
-  haveI := H.K_finiteRank
+  have := H.K_finiteRank
   have hreg : ∀ x ∈ LinearMap.range H.K, IsMacroRegular (etaBar B.r) x := by
     rintro x ⟨f, rfl⟩; exact (H.K_regular f).1
   have hηl := etaLow_le_etaBar_bs P

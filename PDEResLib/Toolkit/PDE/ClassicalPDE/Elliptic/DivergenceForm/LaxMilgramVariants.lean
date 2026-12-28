@@ -466,7 +466,7 @@ theorem existsUnique_of_isCoercive_on {H : Type*} [NormedAddCommGroup H] [InnerP
     [CompleteSpace H] (B : H →L[ℝ] H →L[ℝ] ℝ) (V : Submodule ℝ H) (hV : IsClosed (V : Set H))
     {β : ℝ} (hβ : 0 < β) (hcoer : ∀ v ∈ V, β * ‖v‖ ^ 2 ≤ B v v) (g : H) (ℓ : H →L[ℝ] ℝ) :
     ∃! u : H, u - g ∈ V ∧ ∀ φ ∈ V, B u φ = ℓ φ := by
-  haveI : CompleteSpace ↥V := hV.completeSpace_coe
+  have : CompleteSpace ↥V := hV.completeSpace_coe
   set ι := V.subtypeL
   set B_V : ↥V →L[ℝ] ↥V →L[ℝ] ℝ := B.bilinearComp ι ι with hBV
   have hBV_apply : ∀ v w : ↥V, B_V v w = B v w := fun v w ↦ rfl

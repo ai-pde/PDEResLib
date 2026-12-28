@@ -301,7 +301,7 @@ theorem ae_norm_sq_err_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (
   -- integrability of `y = ‖e‖²_{L²}`
   have hyI : IntervalIntegrable y volume 0 T := by
     refine (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 ?_
-    haveI : IsFiniteMeasure (volume.restrict (Ioc (0 : ℝ) T)) :=
+    have : IsFiniteMeasure (volume.restrict (Ioc (0 : ℝ) T)) :=
       isFiniteMeasure_restrict.2 measure_Ioc_lt_top.ne
     have h2 : MemLp (fun t ↦ GalSpace.toSol N (uN t)) (2 : ℕ) (volume.restrict (Ioc 0 T)) :=
       MemLp.of_bound ((GalSpace.toSol N).continuous.comp_aestronglyMeasurable huNm) R

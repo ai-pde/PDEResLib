@@ -74,7 +74,7 @@ theorem MemWkpZero.setIntegral_norm_weakFDeriv_rpow_le_of_divergence {p : ℝ≥
   have hr0 : 0 < r := by linarith
   have hp0 : p ≠ 0 := (lt_of_lt_of_le (by norm_num) hp2).ne'
   set q := ENNReal.ofReal (r / (r - 1))
-  haveI : p.HolderConjugate q := holderConjugate_ofReal_div_sub_one hp2 hpt
+  have : p.HolderConjugate q := holderConjugate_ofReal_div_sub_one hp2 hpt
   set ν := μ.restrict Ω
   set Du := weakFDeriv μ Ω u
   set G : E → E := fun x ↦ (InnerProductSpace.toDual ℝ E).symm (Du x)

@@ -176,7 +176,7 @@ theorem integral_normSq_le_of_bound {w : EN 2 → ℂ} {σ : ℝ}
           + (normalDeriv (fun y ↦ (w y).im) R x - σ * (w x).re) ^ 2 := by
       funext x
       rw [normSq_sub_I_mul]
-      simp only [cNormalDeriv, Complex.normSq_mk, Complex.normSq_apply]
+      simp only [cNormalDeriv, Complex.normSq_apply]
       ring
     rw [this]
     exact ((hc_ar.add (continuousOn_const.mul hc_b)).pow 2).add

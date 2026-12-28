@@ -38,8 +38,8 @@ theorem isCompactOperator_circleIntegral {f : ℂ → X →L[ℂ] X} {c : ℂ} {
   have hν0 : ν Set.univ ≠ 0 := by
     rw [hνu]; exact ENNReal.ofReal_ne_zero_iff.mpr (by positivity)
   have hνt : ν Set.univ ≠ ⊤ := by rw [hνu]; exact ENNReal.ofReal_ne_top
-  haveI : IsFiniteMeasure ν := ⟨lt_top_iff_ne_top.mpr hνt⟩
-  haveI : NeZero ν := ⟨fun h ↦ hν0 (by rw [h]; rfl)⟩
+  have : IsFiniteMeasure ν := ⟨lt_top_iff_ne_top.mpr hνt⟩
+  have : NeZero ν := ⟨fun h ↦ hν0 (by rw [h]; rfl)⟩
   have hgi : Integrable g ν := hgc.integrableOn_Ioc
   have hμ : (∫ θ, g θ ∂((ν Set.univ)⁻¹ • ν)) ∈ Sm :=
     Convex.integral_mem Sm.convex hSc (Filter.Eventually.of_forall hgS)

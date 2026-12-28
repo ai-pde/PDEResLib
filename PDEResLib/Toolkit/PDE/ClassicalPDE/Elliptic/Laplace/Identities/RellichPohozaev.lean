@@ -188,7 +188,7 @@ theorem sum_fderiv_dilationField_coord_eq_zero {O : Set E} (hO : IsOpen O) {u : 
       ⟪gradient u y, b i⟫ - ‖gradient u y‖ ^ 2 * ⟪y, b i⟫) =
       fun y ↦ ⟪dilationField u y, b i⟫ := funext fun y ↦ (inner_dilationField u y (b i)).symm
   rw [hfun, fderiv_inner_apply ℝ hF (differentiableAt_const (b i))]
-  simp only [fderiv_fun_const, Pi.zero_apply, _root_.zero_apply, inner_zero_right,
+  simp only [fderiv_fun_const, _root_.zero_apply, inner_zero_right,
     zero_add]
   rw [real_inner_comm]
   rfl
@@ -325,7 +325,7 @@ theorem hasDerivAt_scaled_energy_ball (hn : 2 ≤ finrank ℝ E) {U : Set E} (hU
     HasDerivAt (fun ρ ↦ (ρ ^ (finrank ℝ E - 2))⁻¹ * ∫ x in ball (0 : E) ρ, ‖gradient u x‖ ^ 2)
       (2 / r ^ (finrank ℝ E - 2) *
         ∫ x in sphere (0 : E) r, ⟪gradient u x, r⁻¹ • x⟫ ^ 2 ∂μHE[finrank ℝ E - 1]) r := by
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   have hh : ContinuousOn (fun x ↦ ‖gradient u x‖ ^ 2) (closedBall (0 : E) R) :=
     ((contDiffOn_gradient hU hu).continuousOn.norm.pow 2).mono hU'
   have hE := hasDerivAt_integral_ball hh hr hrR

@@ -348,7 +348,7 @@ theorem WkpSpace.toLp_eq_zero_of_trace_eq_zero_of_derivLp_eq_zero [Nontrivial E]
         rw [← measure_union disjoint_compl_right hmΩ.compl, union_compl_self]
       rw [h0, add_zero, h1] at h2
       exact (hb.measure_lt_top (μ := μ)).ne (top_le_iff.1 h2)
-    haveI : (ae (μ.restrict (Ω : Set E)ᶜ)).NeBot := ae_neBot.2 (by simpa using hpos)
+    have : (ae (μ.restrict (Ω : Set E)ᶜ)).NeBot := ae_neBot.2 (by simpa using hpos)
     obtain ⟨x, hx1, hx2⟩ := ((ae_restrict_mem hmΩ.compl).and (ae_restrict_of_ae hc)).exists
     rw [indicator_of_notMem hx1] at hx2
     exact hx2.symm
@@ -588,7 +588,7 @@ theorem HasLipschitzBoundary.exists_eLpNorm_le_of_trace_ae_eq_zero
     intro u hu c huc
     have h1 := trace_ae_eq_of_continuousOn hΩ hb hp continuousOn_const huc
     have hc0 : c = 0 := by
-      haveI : (ae (σ.restrict Γ)).NeBot := ae_neBot.2 (by rwa [Ne, Measure.restrict_eq_zero])
+      have : (ae (σ.restrict Γ)).NeBot := ae_neBot.2 (by rwa [Ne, Measure.restrict_eq_zero])
       obtain ⟨x, hx1, hx2⟩ := ((ae_restrict_of_ae h1).and ((hmem u).1 hu)).exists
       rw [hx1] at hx2
       exact hx2

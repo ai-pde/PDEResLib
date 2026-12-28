@@ -44,7 +44,7 @@ theorem orbit_map_eq_zero (T : C0Semigroup ℂ H) (S : H →L[ℂ] G) {om : ℝ}
     (hd : ∀ x : T.generator.domain,
       RCLike.re ⟪S (T.generator x), S x⟫_ℂ ≤ om * ‖S (x : H)‖ ^ 2)
     (x : T.generator.domain) (h0 : S x = 0) {t : ℝ} (ht : 0 ≤ t) : S (T t x) = 0 := by
-  letI : InnerProductSpace ℝ G := InnerProductSpace.rclikeToReal ℂ G
+  let : InnerProductSpace ℝ G := InnerProductSpace.rclikeToReal ℂ G
   set E : ℝ → ℝ := fun s ↦ ‖S (T s x)‖ ^ 2
   have hcont : ContinuousOn E (Ici 0) :=
     ((S.continuous.comp_continuousOn (T.continuousOn_apply x)).norm).pow 2

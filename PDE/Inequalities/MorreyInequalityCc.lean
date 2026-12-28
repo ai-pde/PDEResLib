@@ -32,7 +32,7 @@ local notation "E" => EuclideanSpace ℝ (Fin n)
 /-- The singular weight `|z|^{-a}` is integrable on the unit ball of `ℝⁿ` for `a < n`. -/
 theorem integrableOn_norm_rpow_neg_ball (hn : 0 < n) {a : ℝ} (ha : a < n) :
     IntegrableOn (fun z : E ↦ ‖z‖ ^ (-a)) (ball (0 : E) 1) := by
-  haveI : Nontrivial E := by
+  have : Nontrivial E := by
     have : 0 < Module.finrank ℝ E := by simp [hn]
     exact Module.nontrivial_of_finrank_pos this
   rw [integrableOn_fun_norm_addHaar (μ := volume) (f := fun y ↦ y ^ (-a))]
@@ -49,7 +49,7 @@ theorem integrableOn_norm_rpow_neg_ball (hn : 0 < n) {a : ℝ} (ha : a < n) :
 /-- The unit ball has positive finite volume. -/
 theorem volume_ball_pos_lt_top (hn : 0 < n) :
     0 < (volume (ball (0 : E) 1)).toReal := by
-  haveI : Nontrivial E := by
+  have : Nontrivial E := by
     have : 0 < Module.finrank ℝ E := by simp [hn]
     exact Module.nontrivial_of_finrank_pos this
   exact ENNReal.toReal_pos (measure_ball_pos volume (0 : E) one_pos).ne' measure_ball_lt_top.ne
@@ -67,7 +67,7 @@ theorem conj_bound (hn : 0 < n) {p : ℝ} (hp : (n : ℝ) < p) :
 theorem exists_sup_bound (hn : 0 < n) {p : ℝ} (hp : (n : ℝ) < p) :
     ∃ C : ℝ, 0 < C ∧ ∀ u : E → ℝ, ContDiff ℝ 1 u → HasCompactSupport u → ∀ x : E,
       |u x| ≤ C * ((∫ y, |u y| ^ p) ^ (1 / p) + (∫ y, ‖fderiv ℝ u y‖ ^ p) ^ (1 / p)) := by
-  haveI : Nontrivial E := by
+  have : Nontrivial E := by
     have : 0 < Module.finrank ℝ E := by simp [hn]
     exact Module.nontrivial_of_finrank_pos this
   have hp1 : 1 < p := lt_of_le_of_lt (by exact_mod_cast hn) hp
@@ -92,7 +92,7 @@ theorem exists_sup_bound (hn : 0 < n) {p : ℝ} (hp : (n : ℝ) < p) :
   set B : Set E := ball x 1 with hB
   have hBm : MeasurableSet B := measurableSet_ball
   have hvolB : (volume B).toReal = ω := by rw [hB, Measure.addHaar_ball_center]
-  haveI : IsFiniteMeasure (volume.restrict B) :=
+  have : IsFiniteMeasure (volume.restrict B) :=
     isFiniteMeasure_restrict.mpr measure_ball_lt_top.ne
   -- integrability facts
   have hu_cont : Continuous u := hu.continuous

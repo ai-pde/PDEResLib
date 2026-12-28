@@ -58,7 +58,7 @@ theorem isPointwiseSolutionHyperbolic_of_weak (B : Basis G) (hb : HyperbolicForm
   -- `B(t)u = b(t; u, ·) ∈ L²(0,T; V')`: Pettis in `V` along `span (wₖ)ₖ<n`
   have hBm : AEStronglyMeasurable (fun t ↦ b t (u t)) μ := by
     let K : ℕ → Submodule ℝ V := fun n ↦ Submodule.span ℝ (Set.range fun i : Fin n ↦ B.w i)
-    haveI : ∀ n, FiniteDimensional ℝ (K n) := fun n ↦
+    have : ∀ n, FiniteDimensional ℝ (K n) := fun n ↦
       FiniteDimensional.span_of_finite ℝ (Set.finite_range _)
     have hmono : Monotone K := fun n n' hnn' ↦ Submodule.span_mono (by
       rintro _ ⟨i, rfl⟩; exact ⟨Fin.castLE hnn' i, rfl⟩)

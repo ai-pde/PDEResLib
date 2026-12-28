@@ -157,13 +157,13 @@ private theorem scalarModeEquations {f g : L²ₜₓ} (hfg : IsWeakWholeSpaceTra
         velocityPairing ((velocityTest φ i).toLp 2) ((𝓕 f : L²ₜₓ) p) := by
   let profile : 𝓢(Vel d, ℂ) → (Option (Fin d) → L²ᵥ) :=
     fun φ i ↦ (velocityTest φ i).toLp 2
-  letI : IsSeparable (volume : Measure (Vel d)) := isSeparable_of_sigmaFinite _
-  letI : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨by simp⟩
-  letI : SecondCountableTopology L²ᵥ := inferInstance
-  letI : SecondCountableTopology (Option (Fin d) → L²ᵥ) := inferInstance
+  let : IsSeparable (volume : Measure (Vel d)) := isSeparable_of_sigmaFinite _
+  let : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨by simp⟩
+  let : SecondCountableTopology L²ᵥ := inferInstance
+  let : SecondCountableTopology (Option (Fin d) → L²ᵥ) := inferInstance
   let R := Set.range profile
-  letI : SecondCountableTopology R := inferInstance
-  haveI : Nonempty R := ⟨⟨profile 0, ⟨0, rfl⟩⟩⟩
+  let : SecondCountableTopology R := inferInstance
+  have : Nonempty R := ⟨⟨profile 0, ⟨0, rfl⟩⟩⟩
   let u := TopologicalSpace.denseSeq R
   have hp (n : ℕ) : ∃ φ, profile φ = (u n).val := (u n).property
   choose test htest using hp

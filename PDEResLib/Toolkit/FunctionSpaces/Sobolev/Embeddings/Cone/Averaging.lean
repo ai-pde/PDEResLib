@@ -182,7 +182,7 @@ and `x + S ⊆ U`. -/
 theorem integrableOn_comp_add_of_memLp {g : E → F} (hg : StronglyMeasurable g) {U S : Set E}
     {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hgp : MemLp g p (μ.restrict U)) (hS : μ S ≠ ⊤) {x : E}
     (hxS : ∀ y ∈ S, x + y ∈ U) : IntegrableOn (fun y ↦ g (x + y)) S μ := by
-  haveI : IsFiniteMeasure (μ.restrict S) := isFiniteMeasure_restrict.2 hS
+  have : IsFiniteMeasure (μ.restrict S) := isFiniteMeasure_restrict.2 hS
   refine MemLp.integrable hp1 ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp1).ne').2
     (lt_of_le_of_lt ?_ hgp.eLpNorm_lt_top))
   have := eLpNorm_comp_add_right_restrict_le (μ := μ) g (A := S) (h := x)

@@ -411,7 +411,7 @@ theorem exists_mFourierCoeff_eq_integral {K : EuclideanSpace ℝ d → ℂ} (hK 
         exact (indicator_apply_eq_zero.2 fun _ ↦ hx).symm
       · simp [hR x hx]
     rw [hKR, integrable_indicator_iff measurableSet_closedBall]
-    haveI : IsFiniteMeasure (volume.restrict (Metric.closedBall (0 : EuclideanSpace ℝ d) R)) :=
+    have : IsFiniteMeasure (volume.restrict (Metric.closedBall (0 : EuclideanSpace ℝ d) R)) :=
       isFiniteMeasure_restrict.2 measure_closedBall_lt_top.ne
     exact (hK.restrict _).integrable one_le_two
   have hGi : Integrable fun x ↦ mFourier (-m) (toTorus x) * K x :=

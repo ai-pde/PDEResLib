@@ -70,7 +70,7 @@ theorem ae_tendsto_lintegral_enorm_sub_rpow_div {H : Type*} [NormedAddCommGroup 
     refine v.ae_tendsto_lintegral_div ?_ ?_
     · exact (((hG'.sub stronglyMeasurable_const).eNorm.pow_const q).indicator
         measurableSet_ball).aemeasurable
-    · haveI : IsFiniteMeasure (μ.restrict (ball (0 : E) N)) :=
+    · have : IsFiniteMeasure (μ.restrict (ball (0 : E) N)) :=
         isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
       have hm : MemLp (fun y ↦ G' y - c) (ENNReal.ofReal q) (μ.restrict (ball (0 : E) N)) :=
         ((hG.ae_eq hGG').restrict _).sub (memLp_const c)

@@ -51,7 +51,7 @@ omit [CompleteSpace F] in
 /-- `φ • g` is integrable for a Schwartz function `φ` and `g ∈ Lᵖ`, `1 ≤ p ≤ ∞`. -/
 theorem integrable_schwartz_smul_of_memLp {p : ℝ≥0∞} [Fact (1 ≤ p)] {g : E → F}
     (hg : MemLp g p volume) (φ : 𝓢(E, ℂ)) : Integrable (fun ξ ↦ φ ξ • g ξ) := by
-  haveI := ENNReal.HolderConjugate.inv_one_sub_inv' (Fact.out : 1 ≤ p)
+  have := ENNReal.HolderConjugate.inv_one_sub_inv' (Fact.out : 1 ≤ p)
   have : MemLp (fun ξ ↦ φ ξ • g ξ) 1 volume := 
     (φ.memLp (1 - p⁻¹)⁻¹ (ENNReal.inv_ne_zero.2 (ENNReal.sub_ne_top ENNReal.one_ne_top))
       volume).smul hg

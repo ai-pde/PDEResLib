@@ -28,7 +28,7 @@ variable {d : ℕ+} {U : Set (Fin d → ℝ)}
 noncomputable def boundedClass (_hU : IsOpen U) {u : (Fin d → ℝ) → ℝ} (hm : Measurable u) {M : ℝ}
     (hM : ∀ x ∈ U, |u x| ≤ M) : Lp_locU d 1 U :=
   ⟨AEEqFun.mk u hm.aestronglyMeasurable, fun C hC hCU ↦ by
-    haveI : IsFiniteMeasure (volume.restrict C) := ⟨by simpa using hC.measure_lt_top⟩
+    have : IsFiniteMeasure (volume.restrict C) := ⟨by simpa using hC.measure_lt_top⟩
     refine (memLp_congr_ae (ae_mono (Measure.restrict_mono hCU le_rfl)
       (AEEqFun.coeFn_mk u _))).mpr ?_
     refine MemLp.of_bound hm.aestronglyMeasurable M ?_

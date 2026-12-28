@@ -317,7 +317,7 @@ theorem isScaleInvariantClass_deGiorgiClass {p γ : ℝ} (hp : 1 ≤ p) :
   · -- `u ↦ a u + b`
     intro z r u ⟨hu, h₁, h₂⟩ a b ha
     set B : Opens (EuclideanSpace ℝ (Fin d)) := ⟨ball z (2 * r), isOpen_ball⟩
-    haveI : IsFiniteMeasure (volume.restrict (B : Set (EuclideanSpace ℝ (Fin d)))) :=
+    have : IsFiniteMeasure (volume.restrict (B : Set (EuclideanSpace ℝ (Fin d)))) :=
       isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
     have hc : MemWkp volume B (ENNReal.ofReal p) 1 fun _ ↦ b :=
       memWkp_one_iff.2 ⟨memLp_const b, 0, hasWeakFDeriv_const b,

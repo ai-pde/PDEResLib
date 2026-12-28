@@ -52,7 +52,7 @@ theorem tMom_pointwise {s : ℝ} {g : PhaseFn} (hS : Sm g) (X : Vel 3) (α : ℝ
   simp only [hAdef] at hk
   simp_rw [hk]
   rw [TrAux.sum_coord_mul]
-  simp only [add_apply, smul_apply, ContinuousLinearMap.comp_apply, smul_eq_mul, hLve, hAdef]
+  simp only [add_apply, smul_apply, ContinuousLinearMap.comp_apply, smul_eq_mul, hLve]
   ring
 
 /-- `g · (Vₖ M₁^{1/2}ψ(V̊))` is locally dominated. -/

@@ -101,7 +101,7 @@ theorem exists_hilbertBasis_eigenvectors [CompleteSpace E] [TopologicalSpace.Sep
         exact (B μ₁).orthonormal.inner_eq_zero hij
       · have hvals : (μ₁ : ℝ) ≠ μ₂ := fun h ↦ hμeq (Subtype.ext h)
         exact hsym.orthogonalFamily_eigenspaces hvals (B μ₁ i₁) (B μ₂ i₂)
-  haveI hcnt : Countable (Σ μv : {μv : ℝ // Module.End.HasEigenvalue Tl μv},
+  have hcnt : Countable (Σ μv : {μv : ℝ // Module.End.HasEigenvalue Tl μv},
       Fin (Module.finrank ℝ (Module.End.eigenspace Tl μv.1))) :=
     Orthonormal.countable_of_separable hv_on
   -- density of the span (spectral theorem)
@@ -130,11 +130,11 @@ theorem exists_hilbertBasis_eigenvectors [CompleteSpace E] [TopologicalSpace.Sep
     refine le_bot_iff.mp (le_trans (Submodule.orthogonal_le hsup) ?_)
     exact hspec.le
   -- infinitude of the family
-  haveI hinf' : Infinite (Σ μv : {μv : ℝ // Module.End.HasEigenvalue Tl μv},
+  have hinf' : Infinite (Σ μv : {μv : ℝ // Module.End.HasEigenvalue Tl μv},
       Fin (Module.finrank ℝ (Module.End.eigenspace Tl μv.1))) := by
     rw [← not_finite_iff_infinite]
     intro hfin
-    haveI : FiniteDimensional ℝ (Submodule.span ℝ (Set.range v)) :=
+    have : FiniteDimensional ℝ (Submodule.span ℝ (Set.range v)) :=
       FiniteDimensional.span_of_finite ℝ (Set.finite_range v)
     have hclosed :=
       (Submodule.isClosed_of_finiteDimensional
@@ -142,14 +142,14 @@ theorem exists_hilbertBasis_eigenvectors [CompleteSpace E] [TopologicalSpace.Sep
     have htop : Submodule.span ℝ (Set.range v) = ⊤ := by
       rw [← hclosed]
       exact hdense
-    haveI : FiniteDimensional ℝ (⊤ : Submodule ℝ E) := htop ▸ inferInstance
+    have : FiniteDimensional ℝ (⊤ : Submodule ℝ E) := htop ▸ inferInstance
     exact hinf (Module.Finite.equiv Submodule.topEquiv)
   -- reindex by ℕ
   obtain ⟨eqv⟩ : Nonempty (ℕ ≃ (Σ μv : {μv : ℝ // Module.End.HasEigenvalue Tl μv},
       Fin (Module.finrank ℝ (Module.End.eigenspace Tl μv.1)))) := by
-    haveI : Encodable (Σ μv : {μv : ℝ // Module.End.HasEigenvalue Tl μv},
+    have : Encodable (Σ μv : {μv : ℝ // Module.End.HasEigenvalue Tl μv},
         Fin (Module.finrank ℝ (Module.End.eigenspace Tl μv.1))) := Encodable.ofCountable _
-    haveI : Denumerable (Σ μv : {μv : ℝ // Module.End.HasEigenvalue Tl μv},
+    have : Denumerable (Σ μv : {μv : ℝ // Module.End.HasEigenvalue Tl μv},
         Fin (Module.finrank ℝ (Module.End.eigenspace Tl μv.1))) :=
       Denumerable.ofEncodableOfInfinite _
     exact ⟨(Denumerable.eqv _).symm⟩

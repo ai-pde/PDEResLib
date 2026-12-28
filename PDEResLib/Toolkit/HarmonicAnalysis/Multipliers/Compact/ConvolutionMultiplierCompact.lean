@@ -538,7 +538,7 @@ theorem isCompactOperator_Top_of_continuous (hχc : Continuous χ) (hχs : HasCo
   have hK2 : MemLp K' 2 volume := hK'c.memLp_of_hasCompactSupport hK's
   obtain ⟨R, hR⟩ := hχs.isBounded.subset_closedBall (0 : G)
   obtain ⟨ρ, hρ⟩ := hK's.isBounded.subset_closedBall (0 : G)
-  haveI : CompactSpace (Metric.closedBall (0 : G) R) :=
+  have : CompactSpace (Metric.closedBall (0 : G) R) :=
     isCompact_iff_compactSpace.mp (isCompact_closedBall 0 R)
   have hMχ : 0 ≤ Mχ := (abs_nonneg _).trans (hχM 0)
   set NK := (eLpNorm K' 2 volume).toReal with hNK

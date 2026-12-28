@@ -137,7 +137,7 @@ theorem eLpNorm_sub_setAverage_le_of_kernel_bound (hn : 0 < finrank ℝ E) {K : 
   have hμS : (μ S).toReal ≠ 0 := ENNReal.toReal_ne_zero.2 ⟨hS0, hSt⟩
   have hdiff : ‖uΩ - uS‖ₑ ≤
       (μ S)⁻¹ * (c * (K * μ S ^ (1 / (n : ℝ)) * (G * μ Ω ^ (1 - 1 / p.toReal)))) := by
-    haveI : IsFiniteMeasure (μ.restrict S) := isFiniteMeasure_restrict.2 hSt
+    have : IsFiniteMeasure (μ.restrict S) := isFiniteMeasure_restrict.2 hSt
     have e : uΩ - uS = ⨍ y in S, (uΩ - u y) ∂μ := by
       simp only [uS, setAverage_eq, integral_sub (integrable_const _) huS, setIntegral_const,
         measureReal_def, smul_sub, smul_smul, inv_mul_cancel₀ hμS, one_smul]

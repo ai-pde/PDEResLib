@@ -634,7 +634,7 @@ theorem range_rieszProj_eq_ker_pow (hT : IsCompactOperator T) {μ : ℂ} (hμ : 
   have hFcl : IsClosed (F : Set X) := by
     have : (F : Set X) = {y | P y = y} := Set.ext hmemF
     rw [this]; exact isClosed_eq P.continuous continuous_id
-  haveI : CompleteSpace F := hFcl.completeSpace_coe
+  have : CompleteSpace F := hFcl.completeSpace_coe
   have hTF : ∀ v ∈ F, T v ∈ F := by
     intro v hv
     rw [hmemF] at hv ⊢
@@ -667,8 +667,8 @@ theorem range_rieszProj_eq_ker_pow (hT : IsCompactOperator T) {μ : ℂ} (hμ : 
       funext x
       exact ContinuousLinearEquiv.ofBijective_apply_symm_apply TF hinj' hsurj' x
     rwa [hc] at h
-  haveI := LocallyCompactSpace.of_isCompactOperator_id hid
-  haveI := ProperSpace.of_locallyCompactSpace ℂ (E := F)
+  have := LocallyCompactSpace.of_isCompactOperator_id hid
+  have := ProperSpace.of_locallyCompactSpace ℂ (E := F)
   have hfin : FiniteDimensional ℂ F :=
     FiniteDimensional.of_isCompact_closedBall₀ ℂ zero_lt_one (isCompact_closedBall 0 1)
   -- (d) `F ⊆ ker (T − μ)ᴺ`, `N = dim F`

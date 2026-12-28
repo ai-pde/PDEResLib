@@ -257,7 +257,7 @@ theorem lhs_eq_integral {T : ℝ} (hT : 0 ≤ T) (φ : ℝ → ℝ) (z : ℝ →
         + ∫ t in Ioc (0:ℝ) T, (φ t • (b t).flip v) (z t) := by
   rw [intervalIntegral.integral_of_le hT, intervalIntegral.integral_of_le hT, ← integral_neg]
   congr 1
-  all_goals exact integral_congr_ae (ae_of_all _ fun t ↦ by simp [real_inner_comm])
+  exact integral_congr_ae (ae_of_all _ fun t ↦ by simp [real_inner_comm])
 
 /-- The Galerkin equation tested against `φ(t) wₖ` (`k < m`), after integration by parts
 (`AbsolutelyContinuousOnInterval.integral_mul_deriv_eq_deriv_mul`). -/

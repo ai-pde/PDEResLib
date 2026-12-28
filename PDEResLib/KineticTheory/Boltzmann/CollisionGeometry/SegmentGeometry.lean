@@ -98,7 +98,7 @@ theorem det_fderiv_lineMap_postVel (hκ : κ ≠ 2) (hv : v ≠ vs) :
     (fderiv ℝ (fun v ↦ lineMap v (postVel v vs σ) κ) v).det =
       (1 - κ / 2) ^ (d - 1) * ((1 - κ / 2) + κ / 2 * (⟪v - vs, σ⟫ / ‖v - vs‖)) := by
   rw [lineMap_postVel_eq, fderiv_const_add, fderiv_comp_sub,
-    det_fderiv_smulAddNormSmul (by contrapose! hκ; linarith) _ _ (sub_ne_zero.2 hv),
+    det_fderiv_smulAddNormSmul (by contrapose hκ; linarith) _ _ (sub_ne_zero.2 hv),
     finrank_euclideanSpace_fin]
 
 /-- The Jacobian for He's parametrization (2.6) `κ(v) = v′ + κ(v − v′)`:
@@ -108,7 +108,7 @@ theorem det_fderiv_lineMap_postVel_left (hκ : κ ≠ -1) (hv : v ≠ vs) :
     (fderiv ℝ (fun v ↦ lineMap (postVel v vs σ) v κ) v).det =
       ((1 + κ) / 2) ^ (d - 1) * ((1 + κ) / 2 + (1 - κ) / 2 * (⟪v - vs, σ⟫ / ‖v - vs‖)) := by
   rw [lineMap_postVel_left_eq, fderiv_const_add, fderiv_comp_sub,
-    det_fderiv_smulAddNormSmul (by contrapose! hκ; linarith) _ _ (sub_ne_zero.2 hv),
+    det_fderiv_smulAddNormSmul (by contrapose hκ; linarith) _ _ (sub_ne_zero.2 hv),
     finrank_euclideanSpace_fin]
 
 /-- **Uniform Jacobian lower bound** for (2.12): `2^{−d} ≤ det ∂κ(v)/∂v` on the forward

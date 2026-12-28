@@ -164,7 +164,7 @@ theorem fractionalTail_one_eq (z : EuclideanSpace ℝ (Fin d)) {r : ℝ} (hr : 0
 theorem nonneg_of_ae_abs_le_euclideanBall {v : EuclideanSpace ℝ (Fin d) → ℝ}
     {z : EuclideanSpace ℝ (Fin d)} {R M : ℝ} (hR : 0 < R)
     (h : ∀ᵐ y ∂volume.restrict (ball z R), |v y| ≤ M) : 0 ≤ M := by
-  haveI : (ae (volume.restrict (ball z R))).NeBot :=
+  have : (ae (volume.restrict (ball z R))).NeBot :=
     ae_neBot.2 (by simpa [Measure.restrict_eq_zero] using (measure_ball_pos volume z hR).ne')
   obtain ⟨y, hy⟩ := h.exists
   exact (abs_nonneg _).trans hy

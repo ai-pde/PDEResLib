@@ -112,7 +112,7 @@ Haar measure `ν` on `ker ℓ`. -/
 theorem exists_map_kerProdEquivAlong_eq_smul [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure]
     [ν.IsAddHaarMeasure] :
     ∃ c : ℝ≥0, 0 < c ∧ μ.map (kerProdEquivAlong ℓ hv) = c • ν.prod volume := by
-  haveI := (kerProdEquivAlong ℓ hv).isAddHaarMeasure_map μ
+  have := (kerProdEquivAlong ℓ hv).isAddHaarMeasure_map μ
   exact ⟨_, Measure.addHaarScalarFactor_pos_of_isAddHaarMeasure _ _,
     Measure.isAddLeftInvariant_eq_smul _ _⟩
 

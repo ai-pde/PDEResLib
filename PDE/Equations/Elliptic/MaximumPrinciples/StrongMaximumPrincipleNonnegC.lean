@@ -131,7 +131,7 @@ theorem ellipticOp_expWeight_mul {U : Set E} (hU : IsOpen U)
         * (if i0 = j then 1 else 0)))
         = if i0 = i then (if i0 = j then w x * (α ^ 2 * φ x * A x i j) else 0) else 0 := by
       intro i j; split_ifs <;> ring
-    simp only [this, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    simp only [this]
     have h2 : ∀ i, ∑ j, (if i0 = i then (if i0 = j then w x * (α ^ 2 * φ x * A x i j) else 0)
         else 0) = if i0 = i then w x * (α ^ 2 * φ x * A x i i0) else 0 := by
       intro i; split_ifs <;> simp

@@ -212,8 +212,8 @@ theorem exists_compact_boundedCollisionCrossLoss_withDensity
     ∃ K : H →L[ℝ] H, IsCompactOperator K ∧ ∀ u v : H,
       ⟪v, K u⟫_ℝ = ∫ x : Z, v x.1.1 * u x.1.2 ∂(boundedCollisionMeasure q a b E).withDensity W :=
     by
-  letI : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨by norm_num⟩
-  letI : SecondCountableTopology H := MeasureTheory.Lp.SecondCountableTopology
+  let : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨by norm_num⟩
+  let : SecondCountableTopology H := MeasureTheory.Lp.SecondCountableTopology
   let ν : Measure (Vel d) := volume
   let ρ := sphereMeasure d
   let S := (closedBall (0 : Vel d) (Real.sqrt E)) ×ˢ (closedBall (0 : Vel d) (Real.sqrt E))
@@ -409,7 +409,7 @@ theorem exists_boundedCollisionFrequency_ge (hd : 2 ≤ d) (q : ℝ)
     {α β T : ℝ} (hα : 0 < α) (hαβ : α < β) (hβ : β < Real.pi) (hT : 0 ≤ T) :
     ∃ c : ℝ≥0∞, 0 < c ∧ c ≠ ⊤ ∧ ∀ v : Vel d, ‖v‖ ≤ T →
       c ≤ boundedCollisionFrequency q (Real.cos β) (Real.cos α) (T ^ 2 + (T + 2) ^ 2) v := by
-  haveI : NeZero d := ⟨by omega⟩
+  have : NeZero d := ⟨by omega⟩
   obtain ⟨A, hA, hAt, hmass⟩ := exists_boundedCollisionAngularMass_ge hd q hα hαβ hβ
   let B : Set (Vel d) := {z | ‖z‖ ∈ Ioo 1 2}
   have hBo : IsOpen B := isOpen_Ioo.preimage continuous_norm
@@ -522,7 +522,7 @@ private theorem exists_boundedCollision_multiplier_bound (q a b E : ℝ) (hE : 0
   let S : Set Z := B ×ˢ univ
   have hball := isCompact_closedBall (0 : Vel d) (Real.sqrt E)
   have hB : IsCompact B := hball.prod hball
-  haveI : CompactSpace (sphere (0 : Vel d) 1) :=
+  have : CompactSpace (sphere (0 : Vel d) 1) :=
     isCompact_iff_compactSpace.mp (isCompact_sphere _ _)
   have hS : IsCompact S := hB.prod isCompact_univ
   obtain ⟨C, hC⟩ := hS.bddAbove_image hf.continuousOn

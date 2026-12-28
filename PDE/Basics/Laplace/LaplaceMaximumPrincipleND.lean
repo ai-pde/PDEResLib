@@ -49,8 +49,8 @@ lemma elliptic_boundary_nonempty
   have h_cl : closure Ω = Ω := subset_antisymm h_empty subset_closure
   have h_clopen : IsClopen Ω := ⟨h_cl ▸ isClosed_closure, hΩ_open⟩
   have h_univ : Ω = Set.univ := h_clopen.eq_univ hΩ_ne
-  haveI : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
-  haveI : Nontrivial (E n) :=
+  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  have : Nontrivial (E n) :=
     ⟨0, EuclideanSpace.single ⟨0, hn⟩ (1 : ℝ), by
       intro h
       have := congrFun (congrArg (WithLp.equiv 2 (Fin n → ℝ)) h) ⟨0, hn⟩

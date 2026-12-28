@@ -86,7 +86,7 @@ theorem tendsto_integral_mul_of_tendsto_eLpNorm {ι : Type*} {l : Filter ι} {a 
     {a₀ f : X → ℝ} (ha : ∀ i, MemLp (a i) 2 μ) (ha₀ : MemLp a₀ 2 μ) (hf : MemLp f 2 μ)
     (hlim : Tendsto (fun i ↦ eLpNorm (a i - a₀) 2 μ) l (𝓝 0)) :
     Tendsto (fun i ↦ ∫ x, a i x * f x ∂μ) l (𝓝 (∫ x, a₀ x * f x ∂μ)) := by
-  haveI : Fact ((1 : ℝ≥0∞) ≤ 2) := ⟨by norm_num⟩
+  have : Fact ((1 : ℝ≥0∞) ≤ 2) := ⟨by norm_num⟩
   have hL : Tendsto (fun i ↦ (ha i).toLp (a i)) l (𝓝 (ha₀.toLp a₀)) := by
     rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm]
     refine hlim.congr fun i ↦ eLpNorm_congr_ae ?_

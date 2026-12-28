@@ -350,7 +350,7 @@ lemma tendsto_eLpNorm_mollify_sub_of_weak {U : Set (Fin d → ℝ)} (hU : IsOpen
         (fun x ↦ mollify φb U (y j : (Fin d → ℝ) →ₘ[μU d U] ℝ) x
           - mollify φb U (a : (Fin d → ℝ) →ₘ[μU d U] ℝ) x) 2 (μU d U))
       atTop (𝓝 0) := by
-  haveI : IsFiniteMeasure (μU d U) := by
+  have : IsFiniteMeasure (μU d U) := by
     obtain ⟨R, hR⟩ := hUbdd.subset_closedBall 0
     constructor
     calc μU d U Set.univ = volume U := by rw [μU, Measure.restrict_apply_univ]
@@ -486,7 +486,7 @@ theorem rellich_kondrachov {U : Set (Fin d → ℝ)} {hU : IsOpen U}
   have hC0 : 0 ≤ C := (norm_nonneg _).trans (hybdd 0)
   by_cases hfd : FiniteDimensional ℝ (Lp ℝ 2 (μU d U))
   · -- finite-dimensional `L²`: direct Bolzano–Weierstrass
-    haveI := hfd
+    have := hfd
     obtain ⟨a, -, m, hm, hconv⟩ := tendsto_subseq_of_bounded
       (Metric.isBounded_closedBall (x := (0 : Lp ℝ 2 (μU d U))) (r := C))
       (fun n ↦ mem_closedBall_zero_iff.mpr (hybdd n))

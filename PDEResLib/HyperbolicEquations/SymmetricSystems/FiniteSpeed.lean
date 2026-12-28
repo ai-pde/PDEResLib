@@ -313,7 +313,7 @@ lemma hasLineDerivAt_flux {A : Fin n → ℝ → Sp n → E →L[ℝ] E} {U : �
       ⟪A k t (x + r • v) (U t (x + r • v)), U t (x + r • v)⟫) _ 0 :=
     ((hasDerivAt_ψ _).comp 0 hs).mul hQ
   unfold HasLineDerivAt flux dflux
-  convert this using 1 <;> try rfl
+  convert this using 1
   simp only [v, zero_smul, add_zero, Function.comp_apply, inner_add_left]
   rw [hsym (U t x) (fderiv ℝ (U t) x (ebasis k)),
     real_inner_comm ((A k t x) (fderiv ℝ (U t) x (ebasis k))) (U t x)]

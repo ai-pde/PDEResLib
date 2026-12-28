@@ -208,8 +208,8 @@ theorem exists_compact_gain_pairing
     ∃ K : H →L[ℝ] H, IsCompactOperator K ∧ ∀ u v : H,
       ⟪v, K u⟫_ℝ = ∫ x : Z, v x.1.1 * u (gainPostVelocity second x)
         ∂((volume.prod volume).prod (sphereMeasure d)).withDensity W := by
-  letI : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨by norm_num⟩
-  letI : SecondCountableTopology H := MeasureTheory.Lp.SecondCountableTopology
+  let : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨by norm_num⟩
+  let : SecondCountableTopology H := MeasureTheory.Lp.SecondCountableTopology
   let ν : Measure (Vel d) := volume
   let U := closedBall (0 : Vel d) T
   let S := U ×ˢ U

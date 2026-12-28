@@ -192,7 +192,7 @@ theorem integral_eq_inv_norm_smul_integral_integral (hv : ℓ v = 1) {F : Type*}
     [NormedAddCommGroup F] [NormedSpace ℝ F] {f : E → F} (hf : Integrable f) :
     ∫ x, f x = ‖ℓ‖⁻¹ • ∫ y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ), ∫ t : ℝ, f ((y : E) + t • v)
       ∂volume ∂μHE[finrank ℝ E - 1] := by
-  haveI := isAddHaarMeasure_euclideanHausdorffMeasure_ker hv
+  have := isAddHaarMeasure_euclideanHausdorffMeasure_ker hv
   rw [integral_eq_integral_integral_of_map_eq hv (map_kerProdEquivAlong_volume hv) hf,
     NNReal.smul_def, NNReal.coe_inv, coe_nnNorm]
 

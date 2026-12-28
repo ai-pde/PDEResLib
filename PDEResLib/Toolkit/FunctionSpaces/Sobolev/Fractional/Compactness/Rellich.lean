@@ -195,7 +195,7 @@ theorem eLpNorm_sub_rpow_le_fracDiffENorm (hp : 1 ≤ p) (hp' : p ≠ ∞) (hΩ 
     have hB0 : μ (closedBall y ρ) ≠ 0 := (measure_closedBall_pos μ y hρ).ne'
     have hBt : μ (closedBall y ρ) ≠ ∞ := measure_closedBall_lt_top.ne
     have hgB : IntegrableOn g (closedBall y ρ) μ := by
-      haveI : IsFiniteMeasure (μ.restrict (closedBall y ρ)) := isFiniteMeasure_restrict.2 hBt
+      have : IsFiniteMeasure (μ.restrict (closedBall y ρ)) := isFiniteMeasure_restrict.2 hBt
       exact ((hg.mono_measure (Measure.restrict_mono hyΩ le_rfl)).integrable hp)
     rw [Pi.sub_apply, hax]
     refine (enorm_const_sub_setAverage_rpow_le hB0 hBt hgB hp hp' (g x)).trans ?_
@@ -282,7 +282,7 @@ theorem totallyBounded_setOf_fracDiffENorm_le (hp : p ≠ ∞) (hΩm : Measurabl
   set M' := max M 0 with hM'def
   have hM' : 0 ≤ M' := le_max_right _ _
   have hΩt : μ Ω ≠ ∞ := hΩb.measure_lt_top.ne
-  haveI : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hΩt
+  have : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hΩt
   set S := {u : Lp F p (μ.restrict Ω) | ∃ f : E → F,
       eLpNorm f p (μ.restrict Ω) ≤ ENNReal.ofReal M ∧
       fracDiffENorm μ Ω p σ f ≤ ENNReal.ofReal M ∧ u =ᵐ[μ.restrict Ω] f} with hSdef

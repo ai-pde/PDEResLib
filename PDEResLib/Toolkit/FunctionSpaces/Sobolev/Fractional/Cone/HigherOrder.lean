@@ -46,7 +46,7 @@ omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarM
 private theorem memLp_of_toReal_inv_le {G : Type*} [NormedAddCommGroup G] {g : E → G}
     {a b : ℝ≥0∞} (hg : MemLp g a (μ.restrict Ω)) (ha : 1 ≤ a) (hb : 1 ≤ b) (hΩ : μ Ω ≠ ⊤)
     (hab : a.toReal⁻¹ ≤ b.toReal⁻¹) : MemLp g b (μ.restrict Ω) := by
-  haveI : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hΩ
+  have : IsFiniteMeasure (μ.restrict Ω) := isFiniteMeasure_restrict.2 hΩ
   exact hg.mono_exponent ((ENNReal.le_iff_toReal_inv_le hb ha).2 hab)
 
 /-- The first-order cone embedding as a membership statement: `g ∈ W^{1,c}(Ω)`, `1 ≤ c < ∞`,

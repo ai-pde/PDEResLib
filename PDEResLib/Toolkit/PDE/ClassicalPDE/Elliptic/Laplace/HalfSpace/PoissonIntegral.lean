@@ -391,7 +391,7 @@ theorem sphere_mean_value_poissonExtension {g : E → ℝ} (hg : AEStronglyMeasu
     have hb := halfSpacePoissonKernel_le_bound hδ h1 h2 h3 y
     rw [abs_mul, abs_of_nonneg hK0]
     exact mul_le_mul hb (hC y) (abs_nonneg _) (hK0.trans hb)
-  haveI : IsFiniteMeasure ((μHE[finrank ℝ 𝔼 - 1] : Measure 𝔼).restrict (sphere p₀ r)) :=
+  have : IsFiniteMeasure ((μHE[finrank ℝ 𝔼 - 1] : Measure 𝔼).restrict (sphere p₀ r)) :=
     isFiniteMeasure_restrict_sphere p₀ hr
   have hσpos : 0 < (μHE[finrank ℝ 𝔼 - 1] : Measure 𝔼).real (sphere p₀ r) :=
     measureReal_sphere_pos p₀ hr

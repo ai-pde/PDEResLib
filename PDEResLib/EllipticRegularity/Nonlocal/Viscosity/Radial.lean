@@ -35,7 +35,7 @@ theorem integrable_of_integral_ne_zero {α : Type*} [MeasurableSpace α] {μ : M
 /-- `∫_{B_r} |y|^{b−d} dy = d |B_1| r^b / b`. -/
 theorem integral_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr : 0 < r) :
     ∫ y in ball (0 : E) r, ‖y‖ ^ (b - d) = d * volume.real (ball (0 : E) 1) * r ^ b / b := by
-  haveI := nontrivial_euclidean hd
+  have := nontrivial_euclidean hd
   rw [← integral_indicator measurableSet_ball]
   have h1 : (ball (0 : E) r).indicator (fun y ↦ ‖y‖ ^ (b - d)) =
       fun y ↦ (Iio r).indicator (fun s : ℝ ↦ s ^ (b - d)) ‖y‖ := by
@@ -68,7 +68,7 @@ theorem integrableOn_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr : 0 < r
 theorem integral_compl_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr : 0 < r) :
     ∫ y in (ball (0 : E) r)ᶜ, ‖y‖ ^ (-((d : ℝ) + b)) =
       d * volume.real (ball (0 : E) 1) * r ^ (-b) / b := by
-  haveI := nontrivial_euclidean hd
+  have := nontrivial_euclidean hd
   rw [← integral_indicator measurableSet_ball.compl]
   have h1 : (ball (0 : E) r)ᶜ.indicator (fun y ↦ ‖y‖ ^ (-((d : ℝ) + b))) =
       fun y ↦ (Ici r).indicator (fun s : ℝ ↦ s ^ (-((d : ℝ) + b))) ‖y‖ := by
@@ -102,7 +102,7 @@ theorem integrableOn_compl_ball_rpow (hd : 0 < d) {b r : ℝ} (hb : 0 < b) (hr :
 
 /-- Almost every point is nonzero (`d > 0`). -/
 theorem ae_ne_zero (hd : 0 < d) : ∀ᵐ y ∂(volume : Measure E), y ≠ 0 := by
-  haveI := nontrivial_euclidean hd
+  have := nontrivial_euclidean hd
   rw [ae_iff]; simp
 
 /-- `|y|² |y|^{−d−σ} = |y|^{(2−σ)−d}` away from `0`. -/

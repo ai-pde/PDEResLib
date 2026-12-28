@@ -217,7 +217,7 @@ theorem exists_holderOnWith_closure_eqOn [CompleteSpace Y] {f : X → Y} {S : Se
   classical
   have hT : ∀ x ∈ closure S, ∃ y, Tendsto f (𝓝[S] x) (𝓝 y) := by
     intro x hx
-    haveI := mem_closure_iff_nhdsWithin_neBot.1 hx
+    have := mem_closure_iff_nhdsWithin_neBot.1 hx
     have hc : Cauchy (map f (𝓝[S] x)) := by
       refine Metric.cauchy_iff.2 ⟨inferInstance, fun ε hε ↦ ?_⟩
       obtain ⟨δ, hδ, hδf⟩ := Metric.uniformContinuousOn_iff.1 (hf.uniformContinuousOn hr) ε hε
@@ -240,8 +240,8 @@ theorem exists_holderOnWith_closure_eqOn [CompleteSpace Y] {f : X → Y} {S : Se
     · simp only [f', ite_eq_right hxS, dite_eq_left (hT x hx)]
       exact (hT x hx).choose_spec
   refine ⟨f', hf'S, holderOnWith_iff_dist_le.2 fun x hx y hy ↦ ?_⟩
-  haveI := mem_closure_iff_nhdsWithin_neBot.1 hx
-  haveI := mem_closure_iff_nhdsWithin_neBot.1 hy
+  have := mem_closure_iff_nhdsWithin_neBot.1 hx
+  have := mem_closure_iff_nhdsWithin_neBot.1 hy
   have h₁ : Tendsto (fun q : X × X ↦ dist (f q.1) (f q.2)) (𝓝[S] x ×ˢ 𝓝[S] y)
       (𝓝 (dist (f' x) (f' y))) :=
     ((hlim x hx).comp tendsto_fst).dist ((hlim y hy).comp tendsto_snd)
@@ -263,7 +263,7 @@ theorem exists_holderWith_eqOn_of_holderOnWith {f : X → ℝ} {S : Set X} (hr�
   rw [holderOnWith_iff_dist_le] at hf
   rcases S.eq_empty_or_nonempty with hS | ⟨s₀, hs₀⟩
   · exact ⟨fun _ ↦ 0, HolderWith.const, by simp [hS]⟩
-  haveI : Nonempty S := ⟨⟨s₀, hs₀⟩⟩
+  have : Nonempty S := ⟨⟨s₀, hs₀⟩⟩
   have hr' : (0 : ℝ) < r := hr₀
   have hsub : ∀ x y z : X, dist x z ^ (r : ℝ) ≤ dist x y ^ (r : ℝ) + dist y z ^ (r : ℝ) :=
     fun x y z ↦ (Real.rpow_le_rpow dist_nonneg (dist_triangle x y z) r.2).trans

@@ -84,7 +84,7 @@ theorem integral_sq_eq_sq_sub_average_add (u : HkU d 1 B Metric.isOpen_ball) :
     ∫ x, (u : (Fin d → ℝ) → ℝ) x ^ 2 ∂(μU d B)
       = (∫ x, ((u : (Fin d → ℝ) → ℝ) x - ⨍ y, (u : (Fin d → ℝ) → ℝ) y ∂(μU d B)) ^ 2 ∂(μU d B))
         + (volume B).toReal * (⨍ y, (u : (Fin d → ℝ) → ℝ) y ∂(μU d B)) ^ 2 := by
-  haveI := isFiniteMeasure_ball (d := d)
+  have := isFiniteMeasure_ball (d := d)
   set μ := μU d B with hμ
   set c : ℝ := ⨍ y, (u : (Fin d → ℝ) → ℝ) y ∂μ with hc
   have hvol : 0 < (volume B).toReal := volume_ball_toReal_pos
@@ -117,7 +117,7 @@ theorem measure_zeroSet_mul_sq_average_le (u : HkU d 1 B Metric.isOpen_ball) :
         * (⨍ y, (u : (Fin d → ℝ) → ℝ) y ∂(μU d B)) ^ 2
       ≤ ∫ x, ((u : (Fin d → ℝ) → ℝ) x - ⨍ y, (u : (Fin d → ℝ) → ℝ) y ∂(μU d B)) ^ 2
           ∂(μU d B) := by
-  haveI := isFiniteMeasure_ball (d := d)
+  have := isFiniteMeasure_ball (d := d)
   set μ := μU d B with hμ
   set c : ℝ := ⨍ y, (u : (Fin d → ℝ) → ℝ) y ∂μ with hc
   set E : Set (Fin d → ℝ) := {x ∈ B | (u : (Fin d → ℝ) → ℝ) x = 0} with hE
@@ -146,7 +146,7 @@ theorem poincare_zero_set_ball_sq {α : ℝ} (hα : 0 < α) :
   obtain ⟨C₀, hC₀, hPW⟩ := poincare_wirtinger_ball (d := d)
   have hvol : 0 < (volume B).toReal := volume_ball_toReal_pos
   refine ⟨(1 + (volume B).toReal / α) * C₀ ^ 2 * d, by positivity, fun u hu ↦ ?_⟩
-  haveI := isFiniteMeasure_ball (d := d)
+  have := isFiniteMeasure_ball (d := d)
   set μ := μU d B with hμ
   set c : ℝ := ⨍ y, (u : (Fin d → ℝ) → ℝ) y ∂μ with hc
   set E : Set (Fin d → ℝ) := {x ∈ B | (u : (Fin d → ℝ) → ℝ) x = 0} with hE

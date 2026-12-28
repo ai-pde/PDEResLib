@@ -107,7 +107,7 @@ theorem not_finiteDimensional_Lp_restrict {Ω : Set E} (hΩ : IsOpen Ω) (hne : 
     rw [h, Set.indicator_of_notMem (Set.disjoint_left.1 (hdisj m n hmn) hy), inner_zero_right]
   have hli : LinearIndependent ℝ v := linearIndependent_of_ne_zero_of_inner_eq_zero hv0 horth
   intro hfin
-  haveI : Finite ℕ := hli.finite
+  have : Finite ℕ := hli.finite
   exact not_finite ℕ
 
 end InfiniteDimensional

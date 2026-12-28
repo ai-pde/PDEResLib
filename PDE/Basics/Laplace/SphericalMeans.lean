@@ -39,7 +39,7 @@ lemma integrableOn_spherical_integrand (u : E → ℝ) (Ω : Set E) (x₀ : E) (
       (continuous_const.add (continuous_id.const_smul r)).continuousOn h_mapsTo
 
   obtain ⟨C, hC⟩ := (isCompact_sphere 0 1).bddAbove_image h_cont_comp.norm
-  haveI : IsFiniteMeasure (surfaceArea.restrict (sphere (0 : E) 1)) := isFiniteMeasure_sphere 1 Real.zero_lt_one
+  have : IsFiniteMeasure (surfaceArea.restrict (sphere (0 : E) 1)) := isFiniteMeasure_sphere 1 Real.zero_lt_one
 
   refine MeasureTheory.Integrable.mono (MeasureTheory.integrable_const C)
     (h_cont_comp.aestronglyMeasurable isClosed_sphere.measurableSet) ?_
@@ -209,7 +209,7 @@ lemma spherical_integrand_deriv_bound (u : E → ℝ) (Ω : Set E) (h_open : IsO
     exact ⟨C, fun x hx ↦ hC_bdd (Set.mem_image_of_mem _ hx)⟩
 
   refine ⟨C, ?_, fun r' hr' ↦ ?_⟩
-  · haveI : IsFiniteMeasure (surfaceArea.restrict (sphere (0 : E) 1)) := isFiniteMeasure_sphere 1 Real.zero_lt_one
+  · have : IsFiniteMeasure (surfaceArea.restrict (sphere (0 : E) 1)) := isFiniteMeasure_sphere 1 Real.zero_lt_one
     exact MeasureTheory.integrable_const C
   · rw [MeasureTheory.ae_restrict_iff' isClosed_sphere.measurableSet]
     refine Eventually.of_forall fun y hy ↦ ?_
@@ -240,7 +240,7 @@ lemma differentiableOn_spherical_mean (u : E → ℝ) (Ω : Set E) (h_open : IsO
 
     have h_cont_deriv := (ContDiffOn.continuousOn_fderiv_of_isOpen h_smooth h_open (by norm_num)).mono h_closed_ball
     obtain ⟨C, hC⟩ := (isCompact_closedBall x₀ R).bddAbove_image h_cont_deriv.norm
-    haveI : IsFiniteMeasure (surfaceArea.restrict (sphere (0 : E) 1)) := isFiniteMeasure_sphere 1 Real.zero_lt_one
+    have : IsFiniteMeasure (surfaceArea.restrict (sphere (0 : E) 1)) := isFiniteMeasure_sphere 1 Real.zero_lt_one
 
     have h_has_deriv : HasDerivAt (fun r ↦ ∫ y in sphere (0:E) 1, u (x₀ + r • y) ∂surfaceArea)
         (∫ y in sphere (0:E) 1, u' r y ∂surfaceArea) r :=

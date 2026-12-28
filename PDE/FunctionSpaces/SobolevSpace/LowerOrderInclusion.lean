@@ -120,10 +120,8 @@ theorem WkpU.norm_sq_eq_top_add_toLower_sq {k : ℕ} (u : WkpU d (k + 1) 2 U hU)
     ← Finset.univ_sigma_univ, Finset.sum_sigma, ← Finset.univ_sigma_univ, Finset.sum_sigma,
     Fin.sum_univ_castSucc, add_comm]
   congr 1
-  all_goals first
-    | rfl
-    | (refine Finset.sum_congr rfl fun n _ ↦ Finset.sum_congr rfl fun s _ ↦ ?_
-       rw [WkpU.componentToLp_toLower_succ])
+  refine Finset.sum_congr rfl fun n _ ↦ Finset.sum_congr rfl fun s _ ↦ ?_
+  rw [WkpU.componentToLp_toLower_succ]
 
 theorem WkpU.norm_toLower_le {k : ℕ} (u : WkpU d (k + 1) 2 U hU) :
     ‖WkpU.toLower (Nat.le_succ k) u‖ ≤ ‖u‖ := by

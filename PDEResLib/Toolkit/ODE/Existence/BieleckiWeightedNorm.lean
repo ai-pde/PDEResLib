@@ -200,7 +200,7 @@ theorem exists_unique_solution_Icc {K : ℝ≥0} (hf : LipschitzWith K f) (x₀ 
         EqOn β α (Icc 0 T) := by
   set κ : ℝ := (K : ℝ) + 1 with hκdef
   have hκ : (K : ℝ) < κ := lt_add_one _
-  haveI : Nonempty C(Icc 0 T, E) := ⟨ContinuousMap.const _ 0⟩
+  have : Nonempty C(Icc 0 T, E) := ⟨ContinuousMap.const _ 0⟩
   set Ψ := picardMap hT κ hf.continuous x₀ with hΨdef
   have hΨ := contractingWith_picardMap hT κ hf hκ x₀
   set w := ContractingWith.fixedPoint Ψ hΨ with hwdef

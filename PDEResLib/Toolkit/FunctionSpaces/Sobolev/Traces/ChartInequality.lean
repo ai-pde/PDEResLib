@@ -183,7 +183,7 @@ theorem LipschitzChart.lintegral_boundaryMeasure_le (c : LipschitzChart Ω) {μ 
       ((1 + c.L * ‖c.v‖₊ : ℝ≥0) : ℝ≥0∞) ^ (finrank ℝ E - 1) * 2 ^ (p - 1) *
         max 1 ((ENNReal.ofReal η * ‖c.v‖ₑ) ^ p) *
           ∫⁻ x in Ω ∩ c.cylinder ρ η, (‖u x‖ₑ ^ p + ‖fderiv ℝ u x‖ₑ ^ p) ∂μ := by
-  haveI := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
+  have := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
   have hp0 : 0 ≤ p := zero_le_one.trans hp
   set ν := (μHE[finrank ℝ E - 1] : Measure (LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ)))
   set π := kerProjAlong c.ℓ c.hv
@@ -249,7 +249,7 @@ theorem LipschitzChart.exists_lintegral_boundaryMeasure_le (c : LipschitzChart �
     ∃ C : ℝ≥0, ∀ u : E → F, ContDiff ℝ 1 u →
       ∫⁻ x in c.cylinder ρ η, ‖u x‖ₑ ^ p ∂boundaryMeasure Ω ≤
         C * ∫⁻ x in Ω ∩ c.cylinder ρ η, (‖u x‖ₑ ^ p + ‖fderiv ℝ u x‖ₑ ^ p) ∂μ := by
-  haveI := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
+  have := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
   have hp0 : 0 ≤ p := zero_le_one.trans hp
   obtain ⟨c₀, hc₀, hμ⟩ := exists_map_kerProdEquivAlong_eq_smul c.hv μ
     (μHE[finrank ℝ E - 1] : Measure (LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ)))

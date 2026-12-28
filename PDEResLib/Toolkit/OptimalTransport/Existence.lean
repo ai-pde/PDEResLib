@@ -297,7 +297,7 @@ theorem exists_isOptimal {c : X × Y → ℝ≥0∞} (hc : LowerSemicontinuous c
     (couplingSet μ ν)).exists_isMinOn (couplingSet_nonempty μ ν) (isCompact_couplingSet μ ν)
   refine ⟨π₀, hπ₀, le_antisymm ?_ (optimalCost_le hπ₀)⟩
   refine le_optimalCost fun π hπ ↦ ?_
-  haveI := hπ.isProbabilityMeasure
+  have := hπ.isProbabilityMeasure
   exact hmin (a := ⟨π, inferInstance⟩) hπ
 
 end Couplings

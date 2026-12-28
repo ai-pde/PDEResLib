@@ -68,8 +68,8 @@ lemma range_baseEmb : Set.range (baseEmb f U) = graph f U := by
 Polish space (an open subset of Euclidean space) into a Borel space. -/
 lemma measurableEmbedding_baseEmb (hU : IsOpen U) (hf : ContDiffOn ℝ 1 f U) :
     MeasurableEmbedding (baseEmb f U) := by
-  haveI : PolishSpace (EM m) := inferInstance
-  haveI : PolishSpace U := hU.polishSpace
+  have : PolishSpace (EM m) := inferInstance
+  have : PolishSpace U := hU.polishSpace
   exact (baseEmb_continuous hf).measurableEmbedding baseEmb_injective
 
 /-! ### The base measures on `↥U` -/

@@ -173,7 +173,7 @@ theorem exists_eLpNorm_le_of_convex (hp : 1 ≤ p) (hpq : p ≤ q) (hq : q ≠ �
   have hP : 1 ≤ P := by simpa using ENNReal.toReal_mono hp' hp
   have hPQ : P ≤ Q := ENNReal.toReal_mono hq hpq
   obtain ⟨hn, R, hR1, hrel, hRn⟩ := exists_inv_add_inv_eq_one_add_inv hP hPQ hpqn
-  haveI : Nontrivial E := Module.nontrivial_of_finrank_pos hn
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos hn
   set D' := max D 1 with hD'
   have hD'0 : 0 < D' := lt_of_lt_of_le one_pos (le_max_right _ _)
   set K := eLpNorm ((closedBall (0 : E) D').indicator fun w ↦ ‖w‖ₑ ^ (1 - (finrank ℝ E : ℝ)))
@@ -339,7 +339,7 @@ theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_compact_of_lt [Fact (1 ≤ p)] (
   have hp1 : 1 ≤ p := Fact.out
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
   set ν := μ.restrict Ω with hν
-  haveI : IsFiniteMeasure ν := isFiniteMeasure_restrict.2 hμΩ
+  have : IsFiniteMeasure ν := isFiniteMeasure_restrict.2 hμΩ
   obtain ⟨g, φ, hφ, hg, hlim⟩ := hcpt f hf M hfM hDfM
   have hfL : ∀ n, MemLp (f n) p ν := fun n ↦ memWkp_zero_iff.1 ((hf n).of_le zero_le_one)
   rcases le_total q p with hqp | hpq

@@ -367,7 +367,7 @@ theorem exists_lintegral_submodule_norm_rpow_mul_bracket_mul_gaussian_comparable
         I L α' β' u w ≤ C * I L α β u w := by
   let F := EuclideanSpace ℝ (Fin m)
   have hf : Module.finrank ℝ F = m := finrank_euclideanSpace_fin
-  letI : Nontrivial F := Module.nontrivial_of_finrank_pos (R := ℝ) (by rwa [hf])
+  let : Nontrivial F := Module.nontrivial_of_finrank_pos (R := ℝ) (by rwa [hf])
   obtain ⟨C, hC, hc⟩ := exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_comparable
     (E := F) (by simpa only [hf] using hα) (by simpa only [hf] using hα') hsum hρ
   refine ⟨C, hC, fun L hL u w ↦ ?_⟩
@@ -392,7 +392,7 @@ theorem exists_lintegral_submodule_norm_rpow_mul_bracket_mul_gaussian_bounds
   intro I W
   let F := EuclideanSpace ℝ (Fin m)
   have hf : Module.finrank ℝ F = m := finrank_euclideanSpace_fin
-  letI : Nontrivial F := Module.nontrivial_of_finrank_pos (R := ℝ) (by rwa [hf])
+  let : Nontrivial F := Module.nontrivial_of_finrank_pos (R := ℝ) (by rwa [hf])
   obtain ⟨A, hA, hAt, ha⟩ := exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_ge (E := F) α β hρ
   obtain ⟨B, hB, hb⟩ := exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_le
     (E := F) α β 0 (by simpa only [hf] using hα) hρ

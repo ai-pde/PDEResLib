@@ -98,7 +98,7 @@ theorem integral_abs_sub_le_of_mem_ball (hn : 0 < n) {v : E → ℝ} (hv : ContD
     {r : ℝ} (hr : 0 < r) (hy : y ∈ ball x r) :
     ∫ z in ball x r, |v z - v y| ≤
       ((2 * r) ^ n / n) * ∫ z in ball x r, ‖fderiv ℝ v z‖ / ‖y - z‖ ^ (n - 1) := by
-  haveI : Nontrivial E :=
+  have : Nontrivial E :=
     Module.nontrivial_of_finrank_pos (R := ℝ) (by rw [finrank_euclideanSpace_fin]; exact hn)
   set F : E → ℝ := fun z ↦ ‖fderiv ℝ v z‖ with hF
   have hF_cont : Continuous F := (hv.continuous_fderiv one_ne_zero).norm
@@ -252,7 +252,7 @@ theorem abs_sub_average_le (hn : 0 < n) {u : E → ℝ} (hu : ContDiff ℝ 1 u) 
     |u y - (volume (ball x r)).toReal⁻¹ * ∫ z in ball x r, u z| ≤
       (2 ^ n / (n * (volume (ball (0 : E) 1)).toReal)) *
         ∫ z in ball x r, ‖fderiv ℝ u z‖ / ‖y - z‖ ^ (n - 1) := by
-  haveI : Nontrivial E :=
+  have : Nontrivial E :=
     Module.nontrivial_of_finrank_pos (R := ℝ) (by rw [finrank_euclideanSpace_fin]; exact hn)
   set V : ℝ := (volume (ball x r)).toReal with hV
   have hω : 0 < (volume (ball (0 : E) 1)).toReal := volume_ball_pos_lt_top hn
@@ -289,7 +289,7 @@ theorem abs_sub_average_le (hn : 0 < n) {u : E → ℝ} (hu : ContDiff ℝ 1 u) 
 /-- `‖w‖^{-a}` is integrable on every ball `B(0,R)` when `a < n`. -/
 theorem integrableOn_norm_rpow_neg_ball_radius (hn : 0 < n) {a : ℝ} (ha : a < n) {R : ℝ}
     (hR : 0 < R) : IntegrableOn (fun z : E ↦ ‖z‖ ^ (-a)) (ball (0 : E) R) := by
-  haveI : Nontrivial E := by
+  have : Nontrivial E := by
     have : 0 < Module.finrank ℝ E := by simp [hn]
     exact Module.nontrivial_of_finrank_pos this
   rw [integrableOn_fun_norm_addHaar (μ := volume) (f := fun y ↦ y ^ (-a))]
@@ -330,7 +330,7 @@ theorem exists_holder_bound (hn : 0 < n) {p : ℝ} (hp : (n : ℝ) < p) :
     ∃ C : ℝ, 0 < C ∧ ∀ v : E → ℝ, ContDiff ℝ 1 v →
       MemLp (fun z ↦ ‖fderiv ℝ v z‖) (ENNReal.ofReal p) volume → ∀ x y : E,
       |v x - v y| ≤ C * ‖x - y‖ ^ (1 - (n : ℝ) / p) * (∫ z, ‖fderiv ℝ v z‖ ^ p) ^ (1 / p) := by
-  haveI : Nontrivial E :=
+  have : Nontrivial E :=
     Module.nontrivial_of_finrank_pos (R := ℝ) (by rw [finrank_euclideanSpace_fin]; exact hn)
   have hp1 : 1 < p := lt_of_le_of_lt (by exact_mod_cast hn) hp
   have hp0 : 0 < p := by linarith
@@ -382,7 +382,7 @@ theorem exists_holder_bound (hn : 0 < n) {p : ℝ} (hp : (n : ℝ) < p) :
   have hxB : x ∈ B := mem_ball_self (by linarith)
   have hyB : y ∈ B := by
     rw [hB, mem_ball, dist_eq_norm, norm_sub_rev]; linarith
-  haveI : IsFiniteMeasure (volume.restrict B) :=
+  have : IsFiniteMeasure (volume.restrict B) :=
     isFiniteMeasure_restrict.mpr measure_ball_lt_top.ne
   -- the weighted integral at a point `q' ∈ B` is controlled by Hölder's inequality
   have key : ∀ q' ∈ B, ∫ z in B, F z / ‖q' - z‖ ^ (n - 1) ≤ K * (4 * ρ) ^ γ * Dp := by

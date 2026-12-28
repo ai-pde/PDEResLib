@@ -158,7 +158,7 @@ lemma hasFDerivAt_parametric_sphere_integral {Φ : EuclideanSpace ℝ (Fin 3) ×
     (bound := fun _ ↦ C)
     (Metric.ball_mem_nhds p one_pos) ?_ ?_ ?_ ?_ ?_ ?_
   · exact Eventually.of_forall fun q ↦ (hslice q).aestronglyMeasurable
-  · haveI : IsFiniteMeasure (surfaceArea.restrict (Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1)) :=
+  · have : IsFiniteMeasure (surfaceArea.restrict (Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1)) :=
       instSurfaceAreaSphereIsFiniteMeasure
     obtain ⟨C, hC⟩ := (isCompact_sphere (0 : EuclideanSpace ℝ (Fin 3)) 1).exists_bound_of_continuousOn
       (hslice p).continuousOn
@@ -305,7 +305,7 @@ theorem contDiff_two_parametric_sphere_integral {u : EuclideanSpace ℝ (Fin 3) 
         continuous_const))
       h_slope_cont
 
-  haveI : IsFiniteMeasure (surfaceArea.restrict S) := instSurfaceAreaSphereIsFiniteMeasure
+  have : IsFiniteMeasure (surfaceArea.restrict S) := instSurfaceAreaSphereIsFiniteMeasure
 
   -- Continuity of R
   have hR_cont : Continuous fun ω : EuclideanSpace ℝ (Fin 3) ↦ R ω :=

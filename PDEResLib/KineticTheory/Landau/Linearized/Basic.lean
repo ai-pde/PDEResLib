@@ -558,7 +558,7 @@ theorem hasCompactSupport_inner_right {F G : Vel d → Vel d} (hG : HasCompactSu
     HasCompactSupport fun v ↦ ⟪F v, G v⟫ :=
   hG.mono fun v hv ↦ by
     simp only [Function.mem_support] at hv ⊢
-    contrapose! hv
+    contrapose hv
     simp [hv]
 
 /-- Pointwise bound on the symmetrized flux integrand. -/

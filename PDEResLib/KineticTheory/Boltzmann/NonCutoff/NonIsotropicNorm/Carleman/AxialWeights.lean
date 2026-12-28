@@ -294,7 +294,7 @@ theorem exists_lintegral_toSphere_axial_bracket_weights_le
           bracket (inner ℝ v (e : E)) ^ (-q)) ∂(volume : Measure E).toSphere) ≤
         C * ENNReal.ofReal (bracket v ^ (p - 1)) := by
   obtain ⟨D, hD, hd'⟩ := exists_lintegral_axial_bracket_weights_le hp hq
-  letI : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  let : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   obtain ⟨e₀, he₀⟩ := exists_norm_eq E (show 0 ≤ (1 : ℝ) from zero_le_one)
   refine ⟨ENNReal.ofReal (2 * Real.pi) * (D + D),
     ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.add_ne_top.mpr ⟨hD, hD⟩), fun v ↦ ?_⟩
