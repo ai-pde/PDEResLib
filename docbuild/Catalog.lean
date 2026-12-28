@@ -500,6 +500,7 @@ import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Sobolev
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Space
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.TestField
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Variation
+import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.BallCutoff
 import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Interval
 import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Lipschitz
 import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.Product
@@ -513,8 +514,12 @@ import PDEResLib.Toolkit.FunctionSpaces.BV.Embeddings.OneDimensional
 import PDEResLib.Toolkit.FunctionSpaces.BV.Embeddings.Poincare
 import PDEResLib.Toolkit.FunctionSpaces.BV.Embeddings.Sobolev
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.ApproximateLimit
+import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.DensityEstimates
+import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.EssentialBoundary
+import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.HausdorffBounds
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.JumpPart
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.Measurability
+import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.ReducedBoundary
 import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Coarea
 import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Convergence
 import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Decomposition
@@ -805,6 +810,7 @@ import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungENNReal
 import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInequality
 import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInterpolation
 import PDEResLib.Toolkit.MeasureTheory.Dyadic.CalderonZygmundCubes
+import PDEResLib.Toolkit.MeasureTheory.HausdorffMeasure.Density
 import PDEResLib.Toolkit.MeasureTheory.Integrals.MinkowskiIntegralInequality
 import PDEResLib.Toolkit.MeasureTheory.Integrals.PolarCoordinates
 import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals

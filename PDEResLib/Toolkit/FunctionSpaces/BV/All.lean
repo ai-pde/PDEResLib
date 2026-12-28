@@ -36,3 +36,8 @@ import PDEResLib.Toolkit.FunctionSpaces.BV.Traces.Operator
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.ApproximateLimit
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.Measurability
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.JumpPart
+import PDEResLib.Toolkit.FunctionSpaces.BV.Calculus.BallCutoff
+import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.DensityEstimates
+import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.EssentialBoundary
+import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.HausdorffBounds
+import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.ReducedBoundary
