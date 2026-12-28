@@ -3,7 +3,7 @@ import Mathlib.Analysis.Convex.Function
 import Mathlib.Analysis.InnerProductSpace.Continuous
 import Mathlib.Topology.Instances.EReal.Lemmas
 import Mathlib.Topology.Semicontinuity.Basic
-import PDEResLib.Toolkit.OptimalTransport.CyclicalMonotone
+import PDEResLib.OptimalTransport.CyclicalMonotone
 
 /-!
 # Rockafellar's theorem: cyclically monotone sets are subdifferentials of convex functions

@@ -1,7 +1,7 @@
 import Mathlib.Analysis.Convex.Measure
 import PDEResLib.Toolkit.Calculus.Convex.ConvexAE
-import PDEResLib.Toolkit.OptimalTransport.Existence
-import PDEResLib.Toolkit.OptimalTransport.Rockafellar
+import PDEResLib.OptimalTransport.Existence
+import PDEResLib.OptimalTransport.Rockafellar
 
 /-!
 # Brenier's theorem

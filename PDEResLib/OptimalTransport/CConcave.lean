@@ -1,8 +1,8 @@
 import Mathlib.Topology.Semicontinuity.Basic
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 import Mathlib.MeasureTheory.Integral.IntegrableOn
-import PDEResLib.Toolkit.OptimalTransport.CyclicalMonotone
-import PDEResLib.Toolkit.OptimalTransport.Existence
+import PDEResLib.OptimalTransport.CyclicalMonotone
+import PDEResLib.OptimalTransport.Existence
 
 /-!
 # `c`-concave potentials and Kantorovich duality for bounded costs
@@ -14,7 +14,7 @@ For a cost `c : X × Y → ℝ` and a `c`-cyclically monotone set `Γ` with a ba
   `  Σ_{i<N} [c(x_{i+1}, y_i) − c(x_i, y_i)] + c(x, y_N) − c(x_N, y_N)`
 
 (`cPotential`, built from the chain values `cChainVal`, mirroring Rockafellar's construction in
-`Toolkit.OptimalTransport.Rockafellar`), and its **`c`-transform** is
+`PDEResLib.OptimalTransport.Rockafellar`), and its **`c`-transform** is
 `φ^c(y) = inf_x (c(x, y) − φ(x))` (`cTransform`). For a cost with `0 ≤ c ≤ M`:
 
 * `cPotential_le_add` — `φ(x) ≤ φ(x') + c(x, y') − c(x', y')` for `(x', y') ∈ Γ` (append a point

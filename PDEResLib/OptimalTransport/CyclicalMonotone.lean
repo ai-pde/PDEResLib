@@ -2,7 +2,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Measure.Sub
 import Mathlib.MeasureTheory.Measure.Support
 import Mathlib.MeasureTheory.Measure.Prod
-import PDEResLib.Toolkit.OptimalTransport.Basic
+import PDEResLib.Toolkit.MeasureTheory.Wasserstein.Basic
 
 /-!
 # `c`-cyclical monotonicity of optimal couplings

@@ -3,7 +3,7 @@ import Mathlib.MeasureTheory.Integral.MeanInequalities
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
 import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import PDEResLib.Toolkit.OptimalTransport.Basic
+import PDEResLib.Toolkit.MeasureTheory.Wasserstein.Basic
 
 /-!
 # The Wasserstein distance is a metric

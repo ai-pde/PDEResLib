@@ -482,6 +482,12 @@ import PDEResLib.KineticTheory.WeakSolutions.Renormalization.Damped
 import PDEResLib.KineticTheory.WeakSolutions.Renormalization.Energy
 import PDEResLib.KineticTheory.WeakSolutions.VelocityMultiplier
 import PDEResLib.KineticTheory.WeakSolutions.Weights
+import PDEResLib.OptimalTransport.Brenier
+import PDEResLib.OptimalTransport.CConcave
+import PDEResLib.OptimalTransport.CyclicalMonotone
+import PDEResLib.OptimalTransport.Duality
+import PDEResLib.OptimalTransport.Existence
+import PDEResLib.OptimalTransport.Rockafellar
 import PDEResLib.Toolkit.Calculus.Cutoffs.EuclideanBallSmoothCutoff
 import PDEResLib.Toolkit.Calculus.Differentiation.ConvolutionSmoothFactor
 import PDEResLib.Toolkit.Calculus.Differentiation.MinimumPrinciple
@@ -857,6 +863,8 @@ import PDEResLib.Toolkit.MeasureTheory.RadonMeasures.FunctionalMass
 import PDEResLib.Toolkit.MeasureTheory.RadonMeasures.Representation
 import PDEResLib.Toolkit.MeasureTheory.RadonMeasures.VagueCompactness
 import PDEResLib.Toolkit.MeasureTheory.RadonMeasures.WeakConvergence
+import PDEResLib.Toolkit.MeasureTheory.Wasserstein.Basic
+import PDEResLib.Toolkit.MeasureTheory.Wasserstein.Metric
 import PDEResLib.Toolkit.ODE.AbsolutelyContinuous
 import PDEResLib.Toolkit.ODE.Dynamics.Stability
 import PDEResLib.Toolkit.ODE.Existence.AffineCaratheodoryGlobal
@@ -866,9 +874,6 @@ import PDEResLib.Toolkit.ODE.Existence.LipschitzGlobalExistenceTwoSided
 import PDEResLib.Toolkit.ODE.GronwallIntegral
 import PDEResLib.Toolkit.ODE.Inequalities.GronwallAbsolutelyContinuous
 import PDEResLib.Toolkit.ODE.Inequalities.GronwallInequalities
-import PDEResLib.Toolkit.OptimalTransport.Brenier
-import PDEResLib.Toolkit.OptimalTransport.Existence
-import PDEResLib.Toolkit.OptimalTransport.Rockafellar
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.BoundaryValueProblems.Dirichlet.DirichletPrinciple
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.BoundaryValueProblems.Dirichlet.HelmholtzLaxMilgram
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.BoundaryValueProblems.Dirichlet.PLaplacianEigenvalueBound

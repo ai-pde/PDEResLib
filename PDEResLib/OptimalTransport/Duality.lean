@@ -1,5 +1,5 @@
 import Mathlib.Topology.MetricSpace.Lipschitz
-import PDEResLib.Toolkit.OptimalTransport.CConcave
+import PDEResLib.OptimalTransport.CConcave
 
 /-!
 # Strong Kantorovich duality
@@ -18,7 +18,7 @@ every continuous cost `c : X × Y → ℝ≥0` (no integrability assumption; bot
   `inf_π ∫ c dπ = sup_{φ ⊕ ψ ≤ c} ∫ φ dμ + ∫ ψ dν`.
 
 * For a **bounded** continuous cost the supremum is attained by a `c`-concave pair
-  (`exists_dual_pair_of_bounded`, `Toolkit.OptimalTransport.CConcave`).
+  (`exists_dual_pair_of_bounded`, `PDEResLib.OptimalTransport.CConcave`).
 * For a general continuous cost, the truncations `c_k = min(c, k)` satisfy
   `optimalCost c = sup_k optimalCost c_k` (`optimalCost_eq_iSup_trunc`). The optimal couplings
   `π_k` of the truncations have a cluster point `π` in the compact set of couplings
