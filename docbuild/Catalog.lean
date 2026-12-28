@@ -504,6 +504,7 @@ import PDEResLib.Toolkit.FunctionSpaces.BV.Coarea.Formula
 import PDEResLib.Toolkit.FunctionSpaces.BV.Coarea.LevelSets
 import PDEResLib.Toolkit.FunctionSpaces.BV.Compactness.Local
 import PDEResLib.Toolkit.FunctionSpaces.BV.Compactness.Rellich
+import PDEResLib.Toolkit.FunctionSpaces.BV.Embeddings.OneDimensional
 import PDEResLib.Toolkit.FunctionSpaces.BV.Embeddings.Poincare
 import PDEResLib.Toolkit.FunctionSpaces.BV.Embeddings.Sobolev
 import PDEResLib.Toolkit.FunctionSpaces.BV.Perimeter.Basic

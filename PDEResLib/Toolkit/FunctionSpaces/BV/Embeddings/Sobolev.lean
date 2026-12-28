@@ -21,6 +21,8 @@ Let `n = dim E ≥ 2` and `1* = n/(n-1)` (`sobolevConjugate n 1`).
 * `PDEResLib.MemBV.exists_subseq_tendsto_eLpNorm_of_hasLipschitzBoundary`: on bounded Lipschitz
   domains the embedding into `L^q`, `1 ≤ q < 1*`, is **compact**.
 
+The case `n = 1`, `BV(Ω; F) ⊆ L^∞(Ω; F)`, is in `BV/Embeddings/OneDimensional.lean`.
+
 The first result follows from smooth approximation with convergence of the variation and the lower
 semicontinuity of the `L^q` norm; the compactness from the compactness in `L¹` and interpolation.
 -/

@@ -11,6 +11,7 @@ import PDEResLib.Toolkit.FunctionSpaces.BV.Approximation.Smooth
 import PDEResLib.Toolkit.FunctionSpaces.BV.Compactness.Rellich
 import PDEResLib.Toolkit.FunctionSpaces.BV.Compactness.Local
 import PDEResLib.Toolkit.FunctionSpaces.BV.Embeddings.Sobolev
+import PDEResLib.Toolkit.FunctionSpaces.BV.Embeddings.OneDimensional
 import PDEResLib.Toolkit.FunctionSpaces.BV.Embeddings.Poincare
 import PDEResLib.Toolkit.FunctionSpaces.BV.Perimeter.Basic
 import PDEResLib.Toolkit.FunctionSpaces.BV.Perimeter.Boundary
