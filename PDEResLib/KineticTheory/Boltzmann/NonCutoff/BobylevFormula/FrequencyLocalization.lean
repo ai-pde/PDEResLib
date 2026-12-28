@@ -1,6 +1,6 @@
 import PDEResLib.KineticTheory.Boltzmann.CollisionGeometry.Geometry
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.KineticBlocks.RegularKineticWindow
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoffMultiplier
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.AnnularCutoffMultiplier
 
 /-!
 # Localization of the kinetic symbol in the separated Fourier interactions

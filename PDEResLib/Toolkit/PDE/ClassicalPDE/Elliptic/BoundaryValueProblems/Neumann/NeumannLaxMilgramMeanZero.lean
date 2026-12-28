@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.BoundaryValueProblems.Dirichlet.HelmholtzLaxMilgram
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Constancy
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Constancy
 
 /-!
 # The weak Neumann problem `−Δu = f`, `∂_νu = g` on the mean-zero subspace of `H¹(Ω)`

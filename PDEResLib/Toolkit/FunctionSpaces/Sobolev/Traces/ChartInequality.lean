@@ -27,7 +27,7 @@ with `σ = boundaryMeasure Ω` and an explicit `C` depending only on the chart, 
 
 * Design: `Core/Design-Note/TRACES-DESIGN-2026-11-25.md`, wave T0b. The integration along `v` uses
   only that the segments `{Φ y + t v : 0 < t < η}` over the ball lie in `Ω`, Tonelli over graph
-  regions (`PDEResLib.setLIntegral_graphRegion_eq`, `Domains/GraphCoordinates.lean`) and the
+  regions (`PDEResLib.setLIntegral_graphRegion_eq`, `Domains/Graph/GraphCoordinates.lean`) and the
   chart comparison of
   `Domains/Boundary/Measure.lean`; no derivative of `g` is used, so Lipschitz charts suffice.
 * The one-dimensional step uses `‖f 0‖ ≤ ‖f t‖ + ∫_0^h ‖f'‖` and Hölder's inequality, so it needs

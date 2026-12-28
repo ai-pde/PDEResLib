@@ -39,7 +39,7 @@ two-set average estimate taken from translations. For `x ∈ U` let
   estimate per cone**, `‖g x - g y‖ ≤ C ‖x - y‖^α M` for `x, y ∈ A` off a null set with
   `‖x - y‖ ≤ h`, under `ConeConditionOn U A h θ`.
 
-Auxiliary facts used here: `PDEResLib.measure_finiteCone_ne_top` (`Sobolev/Domains/Cone.lean`),
+Auxiliary facts used here: `PDEResLib.measure_finiteCone_ne_top` (`Sobolev/Domains/Cone/Basic.lean`),
 `MeasureTheory.MemLp.integrableOn_of_subset` (`Sobolev/Basic/Lp.lean`),
 `PDEResLib.HasBallTranslationEstimate.congr_ae`
 (`Sobolev/Fractional/Interpolation/TranslationEstimate.lean`).

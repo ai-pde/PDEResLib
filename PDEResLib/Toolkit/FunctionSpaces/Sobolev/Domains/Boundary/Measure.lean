@@ -1,5 +1,5 @@
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Atlas
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.GraphCoordinates
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Atlas.Basic
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Graph.GraphCoordinates
 import Mathlib.Geometry.Euclidean.Volume.Measure
 
 /-!

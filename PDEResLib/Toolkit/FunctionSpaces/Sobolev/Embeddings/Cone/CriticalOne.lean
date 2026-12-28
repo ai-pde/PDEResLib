@@ -30,7 +30,7 @@ strong estimate follows by Maz'ya's truncation argument.
 The weak-type estimate combines the pointwise bound
 `‖f - A_{h/2} f‖ ≤ Λ I₁(1_U ‖Df‖)` (`PotentialBound.lean`), the bound `‖A_{h/2} f‖ ≤ M ‖f‖_{L¹}`
 and the weak type `(1, n/(n-1))` of `I₁` (`PDEResLib.rpow_mul_measure_lt_rieszPotential_le`). The
-truncation step follows `Sobolev/Compactness/ConvexSobolev.lean`: the weak estimate is
+truncation step follows `Sobolev/Compactness/Convex/Sobolev.lean`: the weak estimate is
 applied to the dyadic slices `min ((|f| - a)⁺) a`, `a = τ 2ᵏ`, whose differentials live on the
 disjoint sets `{a < |f| < 2a}`, at the base level `τ = 2 M ‖f‖_{L¹(U)}`, which makes the mean
 terms negligible. No bound on the measure of `U` or `A` is needed.

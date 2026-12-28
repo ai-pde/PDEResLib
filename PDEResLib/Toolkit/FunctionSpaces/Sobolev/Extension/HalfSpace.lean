@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Extension.HigherReflection
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Flatten
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Graph.Flatten
 
 /-!
 # Even reflection of `W^{1,p}` functions across a hyperplane

@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.MacroProjection
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Moments.MacroProjection
 import PDEResLib.Toolkit.FunctionalAnalysis.Hypocoercivity.Dissipation
 
 /-! # Transport on the real and imaginary parts of a velocity Fourier mode -/

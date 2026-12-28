@@ -1,9 +1,9 @@
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoffMultiplier
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.AnnularCutoffMultiplier
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.FourierTransformSchwartz
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundLpBound
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.SymbolClassZero
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.SymbolZeroKernelBounds
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.FourierCutoffApproxIdentity
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.SymbolClassZero
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.SymbolZeroKernelBounds
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.FourierCutoffApproxIdentity
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
 /-!

@@ -1,5 +1,5 @@
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Semigroup
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.TimeDependent
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Semigroup.Main
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.TimeDependent
 
 /-!
 # Linear stability of the macroscopic part: the package used in §9 (BCGJVY §4)

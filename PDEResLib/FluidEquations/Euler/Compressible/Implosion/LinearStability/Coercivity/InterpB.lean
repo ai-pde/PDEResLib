@@ -3,7 +3,7 @@ import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Coe
 /-!
 # Top order (4.15): Lemmas B.2, B.3 (BCGJVY Appendix B)
 
-The setting of the top-order estimate (see `Coercivity.lean`); `interp_step`, `interp_B2`
+The setting of the top-order estimate (see `Coercivity/Main.lean`); `interp_step`, `interp_B2`
 (Lemma B.2: integration by parts and the one-step estimate), `lap_chain`, `interp_B3`
 (Lemma B.3: `|∇²g|²` against `|Δg|²` with a power weight).
 -/

@@ -1,7 +1,7 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Normal
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.AreaFormula
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Flatten
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.PartitionOfUnity
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Graph.Flatten
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Atlas.PartitionOfUnity
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.Analysis.InnerProductSpace.Laplacian

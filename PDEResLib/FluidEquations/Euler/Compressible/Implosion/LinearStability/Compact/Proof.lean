@@ -4,7 +4,7 @@ import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Coe
 /-!
 # Proposition 4.6: the localized Ehrling inequality and the proof
 
-Part of `LinearStability/Compact.lean`. The analytic inputs of the Ehrling inequality
+Part of `LinearStability/Compact/Main.lean`. The analytic inputs of the Ehrling inequality
 (`exists_l2_partner`,
 `restrictBall_perp_le`), the localized Ehrling inequality
 `exists_mul_integral_closedBall_norm_sq_le`, and the

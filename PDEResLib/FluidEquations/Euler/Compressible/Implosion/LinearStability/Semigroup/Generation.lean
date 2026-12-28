@@ -1,6 +1,6 @@
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Compact
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.FiniteSpeedLE
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.RangeLE
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Compact.Main
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Semigroup.FiniteSpeedLE
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Semigroup.RangeLE
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Stability.CompactPerturbation
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Stability.DissipativeCompact
 import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.Spectral.Bridge
@@ -16,7 +16,7 @@ import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Quotient
 /-!
 # Semigroup of `L_E`: conjugation and generation (BCGJVY §4.3, Proposition 4.7)
 
-Part of `LinearStability/Semigroup.lean` (see there for the overview). The conjugation
+Part of `LinearStability/Semigroup/Main.lean` (see there for the overview). The conjugation
 `J = cjX` of `X^n_{ℂ,η}` and antilinear conjugations commuting with semigroups
 (`antiConj_commute`), generation `exists_c0Semigroup_LE` by Lumer–Phillips and the reality
 `c0Semigroup_LE_real`.

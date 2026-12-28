@@ -1,5 +1,5 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Compact.Proof
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Jets
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.Jets
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.Fields
 
 /-!

@@ -7,7 +7,7 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Holder.OscillationEst
 Let `E` be a finite-dimensional real normed space of dimension `n` with an additive Haar measure
 `μ`, `F` a real Banach space, `1 ≤ p < ∞` and `p ≤ q ≤ ∞` with `1/p - 1/n < 1/q` (for `q = ∞`:
 `n < p`). This file proves the Sobolev embedding `W^{1,p}(U) ↪ L^q(A)` for sets `A` with the
-cone condition inside `U` (`Sobolev/Domains/Cone.lean`), from the dyadic cone-averaging
+cone condition inside `U` (`Sobolev/Domains/Cone/Basic.lean`), from the dyadic cone-averaging
 estimate of `Averaging.lean`. The constants depend only on `μ`, the cone constants `h, θ` and
 the exponents, not on the size of `U` or `A`; in particular `U` need not be bounded.
 

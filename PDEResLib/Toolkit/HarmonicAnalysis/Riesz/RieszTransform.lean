@@ -1,7 +1,7 @@
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.FourierMultiplierAdjoint
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.L2.FourierMultiplierAdjoint
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierPositiveBounded
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.SymbolClassZero
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.SymbolClassZero
 
 /-!
 # Riesz transforms: the symbol and the `L²` operator

@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Representatives.LipschitzLocal
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.LipschitzPaths
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Cone.LipschitzPaths
 
 /-!
 # Lipschitz representatives of `W^{1,∞}` functions on bounded Lipschitz domains

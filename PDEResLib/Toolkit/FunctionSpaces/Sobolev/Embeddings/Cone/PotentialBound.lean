@@ -8,7 +8,7 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkpDeriv
 Let `E` be a finite-dimensional real normed space of dimension `n ≥ 2` with an additive Haar
 measure `μ`, `F` a real Banach space, `1 ≤ p < ∞`, and let `A ⊆ U` with `U` open and
 `finiteCone x c h r ⊆ U` for every `x ∈ A` (cones with a fixed axis `c`, aperture `r > 0` and
-height `h > 0`, `Sobolev/Domains/Cone.lean`). This file proves that every
+height `h > 0`, `Sobolev/Domains/Cone/Basic.lean`). This file proves that every
 `f ∈ W^{1,p}(U; F)` satisfies, for a.e. `x ∈ A`,
 `‖f(x) - A_{h/2} f(x)‖ ≤ Λ I₁(1_U ‖Df‖)(x)`,
 where `A_ρ` is the cone average of `Sobolev/Embeddings/Cone/Averaging.lean`,

@@ -1,6 +1,6 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Coercivity.InterpB
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.LaplacianLeibniz
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.WeightedEnergy
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Calculus.LaplacianLeibniz
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Energy.WeightedEnergy
 import PDEResLib.Toolkit.Calculus.Differentiation.NormDerivative
 
 /-!

@@ -3,7 +3,7 @@ import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Sem
 /-!
 # Semigroup of `L_E`: generalized eigenvectors and the corrected Lemma 4.8
 
-Part of `LinearStability/Semigroup.lean`. Compatible splittings (`Splitting`), the projection
+Part of `LinearStability/Semigroup/Main.lean`. Compatible splittings (`Splitting`), the projection
 `piZ` onto the generalized eigenspace, and the corrected Lemma 4.8 (`chain_mem_range`).
 -/
 

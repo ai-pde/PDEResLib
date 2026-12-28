@@ -1,5 +1,5 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Radialize.Average
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.K5Bridge
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.K5Bridge
 import Mathlib.Analysis.Convex.Integral
 import Mathlib.Analysis.Convex.Mul
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace

@@ -219,3 +219,55 @@ were put back from `a0a849d`, in a separate commit. Only comments were added.
 - `./scripts/docs build` passes on this machine: API pages for 876 modules, the HTML and PDF
   blueprint, and the site check. The PDF needs TeX packages that BasicTeX lacks; for this run they
   were kept in a temporary folder. The GitHub workflow has not been run.
+
+## Folder regrouping
+
+Six folders held 15 to 20 loose files next to their subfolders. 99 files were moved into topic
+subfolders. Only import lines and file paths in comments changed; no statement or proof did.
+Projects that import these modules need the new paths.
+
+**`KineticTheory/Boltzmann/MacroMicro`**
+
+- `Moments/`: PolynomialBasis, PhaseMoments, DualTests, MacroProjection, TransportExpansion
+- `WeakTransport/`: TensorTest, MomentWeakForm, WeakMomentDerivative, WeakMomentProduct, MomentTime, MomentTimeDerivative
+- `Stress/`: MomentumStress, StressPairing, StressL2
+- `Interaction/`: InteractionEnergy, InteractionFunctional, IntegratedInteraction, MomentInteractionTime, TranslationSlope, EnergyCombination
+
+**`FluidEquations/Euler/Compressible/Implosion/LinearStability`**
+
+- `Calculus/`: Bracket, LaplacianLeibniz
+- `Operator/`: Basic (was Operator), TimeDependent, K5Bridge, Jets
+- `Energy/`: Space, L2Energy, WeightedEnergy
+- `Weights/`: Main (was Weights), ModifiedProfile
+- `Coercivity/`: Main (was Coercivity)
+- `Compact/`: Main (was Compact)
+- `Semigroup/`: Main (was Semigroup), FiniteSpeedLE, RangeLE
+
+**`KineticTheory/Landau`**
+
+- `Operator/`: Basic, Equation, Scaling, FluxIdentity, NonDivergence, KernelHessian, CollisionIntegrable
+- `Schwartz/`: Conservation, SchwartzContinuity, GammaContinuity, CollisionLeibniz
+- `Linearized/`: Basic (was Linearized), MaxwellianEquilibrium, Coercivity, CoercivityDensity
+- `Trilinear/`: Main (was Trilinear)
+
+**`Toolkit/FunctionSpaces/Sobolev/Compactness`**
+
+- `Convex/`: Rellich (was Convex), RellichLq (was ConvexLq), Sobolev (was ConvexSobolev), LowerOrder, Poincare (was PoincareWirtinger), Potential, Ball, Consequences, Constancy
+- `Criteria/`: TotallyBounded, Basic (was Criteria)
+- `Zero/`: Rellich (was Zero), Dual
+- `WholeSpace/`: Radial, Vanishing
+- `Lipschitz/`: CkDomain
+
+**`Toolkit/HarmonicAnalysis/Multipliers`**
+
+- `L2/`: FourierMultiplierL2, FourierMultiplierAdjoint, MultiplierComparisonL2, BoundedMeasurableMultiplierL2
+- `AnnularCutoff/`: AnnularCutoffMultiplier, CutoffMultiplierPointwiseLimit, FourierCutoffApproxIdentity, BoundedMultiplierLpTruncation, QuarticKernelSphericalMeans
+- `Symbols/`: EllipticSymbol, PeetreInequality, SymbolClassZero, SymbolZeroKernelBounds, FourierL1KernelBound
+- `Compact/`: ConvolutionMultiplierCompact, GaussianKernelOperator
+
+**`Toolkit/FunctionSpaces/Sobolev/Domains`**
+
+- `Graph/`: Defs, Basic, GraphCoordinates, Flatten, Orthogonal
+- `Atlas/`: Chart, Basic (was Atlas), PartitionOfUnity, Reflection
+- `Cone/`: Basic (was Cone), LipschitzCone, LipschitzPaths, Segment
+- `Examples/`: Convex, Basic (was Examples)

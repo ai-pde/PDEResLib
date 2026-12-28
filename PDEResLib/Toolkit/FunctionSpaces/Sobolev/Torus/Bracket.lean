@@ -1,6 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Torus.Basic
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.PoissonSummation
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.PeetreInequality
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.PeetreInequality
 import PDEResLib.Toolkit.FunctionalInequalities.Elementary
 
 /-!

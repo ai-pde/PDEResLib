@@ -1,6 +1,6 @@
 import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.ModeMacroscopic
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.DualTests
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.MomentumStress
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Moments.DualTests
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Stress.MomentumStress
 
 /-! # The mode of the Guo interaction functional in JFA (6.8) -/
 

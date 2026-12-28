@@ -8,7 +8,7 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 Let `E` be a finite-dimensional real normed space with an additive Haar measure `μ`, `F` a real
 Banach space, `c ∈ E` and `0 < a ≤ 1`. The homothety `x ↦ c + a • (x - c)` contracts towards `c`.
 This file proves the quantitative estimate behind the extension-free Rellich–Kondrachov theorem on
-convex sets (`Sobolev/Compactness/Convex.lean`): if `Ω` is open, convex, contains `c` and
+convex sets (`Sobolev/Compactness/Convex/Rellich.lean`): if `Ω` is open, convex, contains `c` and
 lies in `closedBall c R`, then every `f ∈ W^{1,p}(Ω; F)` satisfies, for `1 ≤ p < ∞`,
 `‖f - f (c + a • (· - c))‖_{Lᵖ(Ω)} ≤ R (1 - a) a^{-n/p} ‖Df‖_{Lᵖ(Ω)}`, `n = dim E`.
 

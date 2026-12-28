@@ -1,5 +1,5 @@
 import PDEResLib.HyperbolicEquations.SymmetricSystems.FiniteSpeed
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.K5Bridge
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.K5Bridge
 
 /-!
 # Outward finite speed of propagation for `L_E`

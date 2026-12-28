@@ -1,5 +1,5 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Construction.Augmented.AugmentedFinal
-import PDEResLib.KineticTheory.Landau.Equation
+import PDEResLib.KineticTheory.Landau.Operator.Equation
 import PDEResLib.KineticTheory.Landau.Implosion.LocalExistence.Barrier
 
 /-!

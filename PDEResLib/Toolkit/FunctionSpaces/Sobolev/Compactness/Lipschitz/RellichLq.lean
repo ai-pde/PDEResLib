@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Cone.RellichLq
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.LipschitzCone
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Cone.LipschitzCone
 
 /-!
 # The Rellich–Kondrachov theorem into `L^q` on bounded Lipschitz domains
@@ -27,7 +27,7 @@ Bounded Lipschitz domains have the cone condition
 (`PDEResLib.HasLipschitzBoundary.hasConeCondition`), so these are the cone-condition theorems
 (`Sobolev/Compactness/Cone/RellichLq.lean`) when `E` is nontrivial. In the trivial space
 (`n = 0`, so the condition reads `q < p`) every set is convex and the theorems on bounded convex
-sets (`Sobolev/Compactness/ConvexLq.lean`) apply; for the bundled bound, `q < p` there and
+sets (`Sobolev/Compactness/Convex/RellichLq.lean`) apply; for the bundled bound, `q < p` there and
 Hölder's inequality applies (`PDEResLib.WkpSpace.exists_eLpNorm_le_enorm_of_le`). Hence no
 `[Nontrivial E]`.
 -/

@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.SymbolClassZero
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.SymbolClassZero
 import PDEResLib.Toolkit.FunctionSpaces.Besov.LittlewoodPaley.BesselSymbol
 
 /-!

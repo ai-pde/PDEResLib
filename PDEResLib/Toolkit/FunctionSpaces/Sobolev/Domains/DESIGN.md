@@ -398,10 +398,10 @@ Old-line figures are the files each agent replaces. Paths are relative to `Sobol
 
 | agent | new files | replaces (old lines) |
 |---|---|---|
-| D0A | `Domains/Defs.lean`, `Domains/Basic.lean`: §2.1 defs, `mono`, openness criterion, local frontier = graph, linear/affine invariance, orthogonal form, `HasCkBoundary.hasLipschitzBoundary` | LipschitzBoundary 93, SmoothBoundary 66, LipschitzBoundaryOfC1 116, chart API of GeneralizedDivergenceCharts ~250, PDEDomains defs ~60 (≈ 590) |
-| D0B | `Domains/Chart.lean`, `Domains/Atlas.lean`, `Domains/PartitionOfUnity.lean`: `GraphChart`, `LipschitzChart`, `exists_chart`, `LipschitzAtlas`, `CkAtlas`, `nonempty_atlas`, smooth partition | chart-cover halves of the cone/path files ~200, SmoothChartPartition 82, `exists_partition_of_unity` in GeneralizedDivergenceLocal ~300, `exists_finite_ck_chart_cover` ~150 (≈ 730) |
-| D0C | `Domains/Convex.lean`, `Domains/Examples.lean`: convex sets, balls (Lipschitz and C^∞), half-spaces, boxes | ConvexLipschitz 297, hasC1Boundary_ball parts of C1BoundaryGeometry/BallEN/BallBoundaryND ~500 (≈ 800) |
-| D0D | `Domains/GraphCoordinates.lean`, `Domains/Flatten.lean`: `E ≃L ker ℓ × ℝ`, Haar factorisation and Fubini, null graphs, shear and reflection (measure preserving, bi-Lipschitz, DNPV 5.2 bound) | shear part of ChartVolDiffeo ~200, ChartFlatteningGeometry 292, Reflection geometry ~180, ENCoordinates 277 (obsolete) (≈ 950) |
+| D0A | `Domains/Graph/Defs.lean`, `Domains/Graph/Basic.lean`: §2.1 defs, `mono`, openness criterion, local frontier = graph, linear/affine invariance, orthogonal form, `HasCkBoundary.hasLipschitzBoundary` | LipschitzBoundary 93, SmoothBoundary 66, LipschitzBoundaryOfC1 116, chart API of GeneralizedDivergenceCharts ~250, PDEDomains defs ~60 (≈ 590) |
+| D0B | `Domains/Atlas/Chart.lean`, `Domains/Atlas/Basic.lean`, `Domains/Atlas/PartitionOfUnity.lean`: `GraphChart`, `LipschitzChart`, `exists_chart`, `LipschitzAtlas`, `CkAtlas`, `nonempty_atlas`, smooth partition | chart-cover halves of the cone/path files ~200, SmoothChartPartition 82, `exists_partition_of_unity` in GeneralizedDivergenceLocal ~300, `exists_finite_ck_chart_cover` ~150 (≈ 730) |
+| D0C | `Domains/Examples/Convex.lean`, `Domains/Examples/Basic.lean`: convex sets, balls (Lipschitz and C^∞), half-spaces, boxes | ConvexLipschitz 297, hasC1Boundary_ball parts of C1BoundaryGeometry/BallEN/BallBoundaryND ~500 (≈ 800) |
+| D0D | `Domains/Graph/GraphCoordinates.lean`, `Domains/Graph/Flatten.lean`: `E ≃L ker ℓ × ℝ`, Haar factorisation and Fubini, null graphs, shear and reflection (measure preserving, bi-Lipschitz, DNPV 5.2 bound) | shear part of ChartVolDiffeo ~200, ChartFlatteningGeometry 292, Reflection geometry ~180, ENCoordinates 277 (obsolete) (≈ 950) |
 
 D0A goes first, or the others start from its stub with signatures pasted in the briefs. D0B, D0C and
 D0D only need the definitions.
@@ -410,8 +410,8 @@ D0D only need the definitions.
 
 | agent | new files | replaces |
 |---|---|---|
-| D1A | **DONE 24 Nov 2026** as `Domains/LipschitzCone.lean` (+ `Fractional/Cone/LipschitzDomain.lean`): `HasLipschitzBoundary.hasConeCondition`, local cone, cone cover, closure cover, Lebesgue number | LipschitzChartCones 285, ConesClosure 170 (455) |
-| D1B | **DONE 24 Nov 2026** as `Domains/LipschitzPaths.lean`: local paths, path cover, shift paths, `HasLipschitzBoundary.exists_shift_cover` (no new predicate); consumer `Fractional/Embeddings/LipschitzEmbedding.lean` (`W^{1,p} ⊂ W^{σ,p}`) done | LipschitzChartPaths 313, PathsShift 319 (632) |
+| D1A | **DONE 24 Nov 2026** as `Domains/Cone/LipschitzCone.lean` (+ `Fractional/Cone/LipschitzDomain.lean`): `HasLipschitzBoundary.hasConeCondition`, local cone, cone cover, closure cover, Lebesgue number | LipschitzChartCones 285, ConesClosure 170 (455) |
+| D1B | **DONE 24 Nov 2026** as `Domains/Cone/LipschitzPaths.lean`: local paths, path cover, shift paths, `HasLipschitzBoundary.exists_shift_cover` (no new predicate); consumer `Fractional/Embeddings/LipschitzEmbedding.lean` (`W^{1,p} ⊂ W^{σ,p}`) done | LipschitzChartPaths 313, PathsShift 319 (632) |
 | D1C | interior shift **DONE** via cone (`HasConeCondition.hasUniformInteriorShift`, `Fractional/Cone/Compactness.lean`); remaining: `Domains/BoundaryLayer/Cover.lean`: `exists_local_band`, `exists_band_cover` | geometric parts of FractionalRellichLipschitzShift ~200 and RellichKondrachovLipschitzDomain ~300 (≈ 500) |
 | F1, F2 (if the Fractional waves have not done them) | `Calculus/TranslationEstimate.lean`; `MemWkpDeriv` additions (`weakFDeriv_memWkp`) | SegmentTranslationEstimateH1/W1p 970; implicit plumbing |
 
@@ -424,7 +424,7 @@ D0D only need the definitions.
 | D2C | `Embeddings/ConeAveraging/Holder.lean` (ball-translation hypothesis, θ > 0) | ConeAveragingEmbeddingHolder 648 |
 | D2D | `Compactness/Lipschitz.lean`: `W^{1,p}(Ω) ⋐ Lᵖ(Ω)` for `1 ≤ p < ∞` (shift route), `p = ∞` (uniformly locally Lipschitz representatives + Core Arzelà–Ascoli), `W^{k,p} ⋐ W^{k−1,p}` | RellichKondrachovLipschitzDomain 569, Lp 384, All 85, LipschitzRepresentativeLipschitzDomain 114, HkCompactLowerOrderGeneral 61 (1,213) |
 | D2E | `Domains/BoundaryLayer/Estimate.lean`: band and strip estimates in `Lᵖ` (`p = 2` merged), and the global layer bound `∫_{dist(·,∂Ω)<δ} ‖u‖ᵖ ≤ C δ ‖u‖ᵖ_{W^{1,p}}` | LipschitzBandEstimate 382 + Lp 288, LipschitzBoundaryStrip 493 + Lp 353 (1,516, merged) |
-| D2F | `Calculus/Approximation/SegmentCondition.lean`: test functions on `E` are dense in `W^{k,p}(Ω)`, `p < ∞`, for open `Ω` with `HasSegmentCondition Ω` (`Domains/Segment.lean`, done 2026-11-24; no boundedness; Adams–Fournier 3.22). Lipschitz and `C^k` versions are one-line corollaries. The uniform-convergence remark stays for bounded `Ω` | SmoothApproximationUpToBoundaryWkp 806, SmoothApproximationC1Domain 102, H1BarDenseC1Domain 74 (982) |
+| D2F | `Calculus/Approximation/SegmentCondition.lean`: test functions on `E` are dense in `W^{k,p}(Ω)`, `p < ∞`, for open `Ω` with `HasSegmentCondition Ω` (`Domains/Cone/Segment.lean`, done 2026-11-24; no boundedness; Adams–Fournier 3.22). Lipschitz and `C^k` versions are one-line corollaries. The uniform-convergence remark stays for bounded `Ω` | SmoothApproximationUpToBoundaryWkp 806, SmoothApproximationC1Domain 102, H1BarDenseC1Domain 74 (982) |
 
 Fractional L1 needs D1A, D1B, D1C, D2A–D2D and D2F (density for L1F). L1F's fractional extension
 also needs D0D (reflection) and D0B (partition). L2 needs D2D.
@@ -554,7 +554,7 @@ also needs D0D (reflection) and D0B (partition). L2 needs D2D.
 
 ## 8. Segment condition (added 24 Nov 2026)
 
-`Domains/Segment.lean`: `HasSegmentCondition Ω` (Adams–Fournier §4.11, basis-free, `Ω` not assumed
+`Domains/Cone/Segment.lean`: `HasSegmentCondition Ω` (Adams–Fournier §4.11, basis-free, `Ω` not assumed
 open). Proved: every graph boundary satisfies it (so Lipschitz and `C^k` do), convex sets with
 nonempty interior, clopen sets, invariance under continuous affine equivalences. It is independent
 of the cone condition (outward cusp / slit disk). It is the hypothesis for density up to the

@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Dual
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Zero.Dual
 
 /-! # Coercivity from a compact error in a Hilbert space -/
 

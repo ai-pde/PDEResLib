@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Seminorm
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Rellich
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkpDeriv
 
 /-!

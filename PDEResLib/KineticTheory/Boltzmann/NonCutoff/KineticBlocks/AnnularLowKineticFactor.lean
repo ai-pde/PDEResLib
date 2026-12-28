@@ -2,7 +2,7 @@ import PDEResLib.KineticTheory.Boltzmann.NonCutoff.KineticBlocks.DyadicKineticFa
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.KineticBlocks.AnnularMultipliers
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.KineticBlocks.ScaledPowerLocalization
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.RadialMultiplierProfile
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoffMultiplier
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.AnnularCutoffMultiplier
 
 /-!
 # Independent annular localization of the low kinetic block

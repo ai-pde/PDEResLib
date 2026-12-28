@@ -9,7 +9,7 @@ Let `E` be a finite-dimensional real normed space of dimension `n` with an addit
 `μ`, `F` a real Banach space, `1 < p < n` and `p* = np/(n - p)` (`PDEResLib.sobolevConjugate`).
 This file proves the Sobolev embedding at the critical exponent,
 `‖f‖_{L^{p*}(Ω)} ≤ C (‖f‖_{Lᵖ(Ω)} + ‖Df‖_{Lᵖ(Ω)})`, for open sets `Ω` with the cone condition
-(`Sobolev/Domains/Cone.lean`). The constant depends only on `μ`, the cone constants `h, θ`
+(`Sobolev/Domains/Cone/Basic.lean`). The constant depends only on `μ`, the cone constants `h, θ`
 and `p`; `Ω` need not be bounded.
 
 ## Main results

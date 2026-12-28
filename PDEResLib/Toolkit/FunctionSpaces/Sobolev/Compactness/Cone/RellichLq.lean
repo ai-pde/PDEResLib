@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Cone.Rellich
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.ConvexLq
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.RellichLq
 
 /-!
 # The Rellich–Kondrachov theorem into `L^q` on domains with the cone condition
@@ -24,7 +24,7 @@ and every `q < ∞` if `p ≥ n`), bounded sets of `W^{1,p}(Ω; F)` are relative
 
 * The sequence form is an instance of
   `PDEResLib.MemWkp.exists_subseq_tendsto_eLpNorm_of_compact_of_lt`
-  (`Sobolev/Compactness/ConvexLq.lean`), which interpolates the `Lᵖ` convergence of a
+  (`Sobolev/Compactness/Convex/RellichLq.lean`), which interpolates the `Lᵖ` convergence of a
   subsequence (`Sobolev/Compactness/Cone/Rellich.lean`) with a uniform bound in `Lˢ`,
   `q < s`, here from the Sobolev embedding on cone-condition domains
   (`PDEResLib.HasConeCondition.exists_eLpNorm_le`). For `q ≤ p` it is Hölder's inequality.

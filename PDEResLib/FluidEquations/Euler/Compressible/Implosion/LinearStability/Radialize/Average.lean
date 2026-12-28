@@ -1,4 +1,4 @@
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.Basic
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Radialize.ParamIntegral
 import Mathlib.Analysis.Distribution.TestFunction
 import Mathlib.Analysis.InnerProductSpace.Adjoint

@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Cone
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Cone.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.TranslationEstimate
 import PDEResLib.Toolkit.FunctionalInequalities.Elementary
 

@@ -1,15 +1,15 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.Translation.Continuity
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.Density
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.Leibniz
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.PartitionOfUnity
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Segment
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Atlas.PartitionOfUnity
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Cone.Segment
 
 /-!
 # Approximation up to the boundary under the segment condition
 
 Let `E` be a finite-dimensional real normed space with an additive Haar measure `μ`, `F` a real
 Banach space and `1 ≤ p < ∞`. Let `Ω ⊆ E` be an open set satisfying the segment condition
-(`PDEResLib.HasSegmentCondition`, `Sobolev/Domains/Segment.lean`): every frontier point has a
+(`PDEResLib.HasSegmentCondition`, `Sobolev/Domains/Cone/Segment.lean`): every frontier point has a
 neighbourhood `U` and a vector `y ≠ 0` with `z + t • y ∈ Ω` for `z ∈ closure Ω ∩ U`, `0 < t < 1`.
 Then every `f ∈ W^{k,p}(Ω; F)` is the limit in `W^{k,p}(Ω)` of restrictions to `Ω` of test
 functions on `E`: `C_c^∞(E)|_Ω` is dense in `W^{k,p}(Ω)` (Adams–Fournier, *Sobolev Spaces*,

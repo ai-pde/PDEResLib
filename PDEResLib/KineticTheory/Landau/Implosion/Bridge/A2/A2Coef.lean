@@ -1,5 +1,5 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.FiniteRank
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.K5Bridge
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.K5Bridge
 
 /-!
 # Smoothness of the coefficients `cᵢ(s) = kCoef (W₁ s) i` of `K W₁(s)`

@@ -1,5 +1,5 @@
 import PDEResLib.KineticTheory.Landau.Implosion.LocalExistence.Lemma105
-import PDEResLib.KineticTheory.Landau.NonDivergence
+import PDEResLib.KineticTheory.Landau.Operator.NonDivergence
 
 /-!
 # Local well-posedness: the supersolution barrier of the comparison principle (BCGJVY §10.5)

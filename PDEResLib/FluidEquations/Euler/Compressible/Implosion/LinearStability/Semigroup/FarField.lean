@@ -1,10 +1,10 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Semigroup.GenEigen
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.FiniteSpeedLE
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Semigroup.FiniteSpeedLE
 
 /-!
 # Semigroup of `L_E`: consistency across `X^n_η`, (4.33) and Proposition 4.9
 
-Part of `LinearStability/Semigroup.lean`. Consistency of `e^{sL_E}` across the spaces
+Part of `LinearStability/Semigroup/Main.lean`. Consistency of `e^{sL_E}` across the spaces
 (`incl_generator`, `intertwine_of_generator`), (4.33) `unstable_smooth`, and Proposition 4.9
 `far_field_decay` (far-field data).
 -/

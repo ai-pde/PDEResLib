@@ -1,5 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.PhaseSobolev.WeakDerivatives
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.MomentWeakForm
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.WeakTransport.MomentWeakForm
 
 /-! # Compact tests and separated velocity moments for the Boltzmann weak equation -/
 

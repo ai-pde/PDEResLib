@@ -1,6 +1,6 @@
 import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.GuoModeInteraction
 import PDEResLib.Toolkit.MeasureTheory.Lp.WeightedLpIntersection
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.ConvolutionMultiplierCompact
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Compact.ConvolutionMultiplierCompact
 
 /-! # Transport of the compensator against soft-potential microscopic inputs -/
 

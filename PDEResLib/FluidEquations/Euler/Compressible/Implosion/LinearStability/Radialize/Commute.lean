@@ -10,7 +10,7 @@ For a rotation-equivariant smooth background (`BgEqv`, `BgSmooth`; e.g. `limBg`)
 
 * `fderiv_vec_pair`, `fderiv_scal_pair`, `gradient_pair`, `div3_pair`: transformation rules of
   `D`, `∇`, `∇·` for pairs of fields related by `U'(QX) = QU(X)`, `f'(QX) = f(X)` (the
-  `Operator.lean` rules `fderiv_vec_eqv`, … are the case `U' = U`);
+  `Operator/Basic.lean` rules `fderiv_vec_eqv`, … are the case `U' = U`);
 * `BgEqv.LU_pair`, `LP_pair`, `LB_pair`: the same for `L_{U,s}, L_{P,s}, L_{B,s}` (3.9c);
 * `opE_split`: `opE` on `embed(U₁,P₁,B₁) + i embed(U₂,P₂,B₂)` (real and imaginary parts).
 -/

@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Weighted.Multiplier
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Zero
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Zero.Rellich
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkpDeriv
 import PDEResLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
 

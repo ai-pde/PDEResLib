@@ -1,6 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.BMO.Basic
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundLpBound
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.FourierMultiplierL2
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.L2.FourierMultiplierL2
 
 /-!
 # Calderón–Zygmund operators map `L^∞` to BMO

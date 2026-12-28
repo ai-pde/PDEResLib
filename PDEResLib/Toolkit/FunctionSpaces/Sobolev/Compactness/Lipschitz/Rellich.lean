@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Cone.Rellich
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Criteria
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Criteria.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Representatives.LipschitzDomain
 
 /-!

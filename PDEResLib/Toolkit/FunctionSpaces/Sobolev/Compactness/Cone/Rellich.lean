@@ -1,12 +1,12 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Cone.Discretization
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Consequences
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Consequences
 
 /-!
 # The Rellich–Kondrachov theorem on bounded domains with the cone condition
 
 Let `E` be a finite-dimensional real normed space with an additive Haar measure `μ`, `Ω ⊆ E` a
 bounded open set with the cone condition (`PDEResLib.HasConeCondition`,
-`Sobolev/Domains/Cone.lean`), `F` a finite-dimensional real normed space and `1 ≤ p < ∞`.
+`Sobolev/Domains/Cone/Basic.lean`), `F` a finite-dimensional real normed space and `1 ≤ p < ∞`.
 Bounded subsets of `W^{1,p}(Ω; F)` (no boundary condition) are relatively compact in
 `Lᵖ(Ω; F)`. No convexity, extension operator or regularity of `∂Ω` beyond the cone condition is
 used. Bounded convex open sets, balls and slit domains have the cone condition; so do bounded

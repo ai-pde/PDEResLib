@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Zero
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Zero.Rellich
 
 /-!
 # The solution operator of the resolvent problem on `H^k₀(Ω; F)`

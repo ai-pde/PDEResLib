@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.PeetreInequality
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Symbols.PeetreInequality
 import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierPositiveBounded
 

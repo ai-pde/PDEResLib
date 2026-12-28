@@ -1,6 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Cone.Compactness
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Cone.Embedding
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.LipschitzCone
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Cone.LipschitzCone
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Lipschitz.Rellich
 
 /-!

@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Divergence
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Examples
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Examples.Basic
 
 /-!
 # The divergence theorem on balls
@@ -18,7 +18,7 @@ reads `∫_B div V dx = ∫_{∂B} ⟪V, (x - c) / r⟫ dσ`.
 ## Implementation notes
 
 * Design: `Core/Design-Note/TRACES-DESIGN-2026-11-25.md`, wave T3d. Balls have `C^∞` boundary
-  (`hasCkBoundary_ball`, `Domains/Examples.lean`); the normal is verified directly against the
+  (`hasCkBoundary_ball`, `Domains/Examples/Basic.lean`); the normal is verified directly against the
   defining property `IsOutwardNormal`.
 -/
 

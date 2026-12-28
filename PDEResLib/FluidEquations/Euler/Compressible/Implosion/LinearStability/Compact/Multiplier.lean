@@ -3,7 +3,7 @@ import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Com
 /-!
 # Proposition 4.6: multiplication by radial cutoffs and the commutator estimates
 
-Part of `LinearStability/Compact.lean`. Multiplication by a radial cutoff is bounded on
+Part of `LinearStability/Compact/Main.lean`. Multiplication by a radial cutoff is bounded on
 `X^{2k}_{ℂ,η}` (`exists_mulX`),
 the commutator `Δᵏ(θW) − θΔᵏW` (`exists_commutator_lapIter`, `exists_remLap_integral_le`) and
 the Gårding-type estimate `exists_re_topInner_mul_ge`.

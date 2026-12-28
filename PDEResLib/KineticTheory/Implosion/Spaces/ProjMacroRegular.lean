@@ -1,6 +1,6 @@
 import PDEResLib.KineticTheory.Implosion.Spaces.ProjMacroRep
 import PDEResLib.KineticTheory.Implosion.MicroLinear.Transport
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Bracket
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Calculus.Bracket
 
 /-!
 # The macroscopic projection preserves phase regularity

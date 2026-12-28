@@ -21,7 +21,7 @@ the `X`-norms between parts B and C) are in `Bridge/Fields.lean`; the approximat
 `IsMacroRegular` fields by real radial test fields (`cutApprox`, dominated convergence
 `tendsto_XnInner`) is in `Bridge/Density.lean`; part B's weighted jets and coefficient symbols
 (`jet_LEs_le`, `jet_LE_le`) and (4.5c) for every `ϖ` (`coercivity_critical_varpi`) are in
-`LinearStability/Jets.lean`.
+`LinearStability/Operator/Jets.lean`.
 
 3. **The finite-rank compact part** (Prop. 4.6): `CompactData` re-exposes the finite-rank data of
    part B's `compact_perturbation` and (4.5c) at `η̄` with the same `ϖ` (`crit`)

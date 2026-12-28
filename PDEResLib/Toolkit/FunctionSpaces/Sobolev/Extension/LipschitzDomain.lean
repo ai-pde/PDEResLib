@@ -1,13 +1,13 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Extension.C1Domain
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChangeOfVariables.Lipschitz
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Examples
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Examples.Basic
 
 /-!
 # Extension of `W^{1,p}` from bounded Lipschitz domains
 
 Let `E` be a finite-dimensional real normed space with an additive Haar measure `μ`, `F` a real
 Banach space and `1 ≤ p ≤ ∞`. For a bounded open set `Ω` with Lipschitz boundary
-(`HasLipschitzBoundary`, `Sobolev/Domains/Defs.lean`) and an open `V ⊇ closure Ω`, there is a
+(`HasLipschitzBoundary`, `Sobolev/Domains/Graph/Defs.lean`) and an open `V ⊇ closure Ω`, there is a
 linear operator `T` on functions `E → F` with `T f = f` on `Ω`, `T f = 0` off a fixed compact
 `K ⊆ V`, bounded `Lᵖ(Ω) → Lᵖ(E)` with a constant independent of `p`, and mapping `W^{1,p}(Ω; F)`
 to `W^{1,p}(E; F)` for every `p ≥ 1` (Stein, *Singular integrals*, VI.3, there for all `W^{k,p}`
@@ -15,7 +15,7 @@ by a different operator; for `W^{1,p}` by reflection: Evans–Gariepy, *Measure 
 properties of functions*, §4.4, Thm 1).
 
 The operator is the extension by reflection of a Lipschitz atlas, `GraphAtlas.extension`
-(`Sobolev/Domains/Reflection.lean`): `T f = χ Σ_o ψ_o (f ∘ σ_o)`, with `σ_o` the folds across
+(`Sobolev/Domains/Atlas/Reflection.lean`): `T f = χ Σ_o ψ_o (f ∘ σ_o)`, with `σ_o` the folds across
 the Lipschitz graphs of the charts. Since a domain with `C¹` boundary has Lipschitz boundary
 (`HasCkBoundary.hasLipschitzBoundary`), the `C¹` extension theorems of
 `Sobolev/Extension/C1Domain.lean` are special cases.

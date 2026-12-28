@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Reflection
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Atlas.Reflection
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Calculus.ChangeOfVariables
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Calculus.Multiplier
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Restrict
@@ -10,7 +10,7 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Calculus.Density
 
 Let `E` be a finite-dimensional real normed space (an inner-product space for the bundled
 statements), `μ` an additive Haar measure, `1 ≤ p < ∞` and `0 < s < 1`. For a bounded set `Ω`
-with Lipschitz boundary (`HasLipschitzBoundary`, `Sobolev/Domains/Defs.lean`) every
+with Lipschitz boundary (`HasLipschitzBoundary`, `Sobolev/Domains/Graph/Defs.lean`) every
 `u ∈ W^{s,p}(Ω)` extends to `ū ∈ W^{s,p}(E)` with `‖ū‖_{W^{s,p}(E)} ≤ C ‖u‖_{W^{s,p}(Ω)}`, by a
 linear operator (Di Nezza–Palatucci–Valdinoci, *Hitchhiker's guide to the fractional Sobolev
 spaces*, Thm 5.4).
@@ -31,7 +31,7 @@ proof needs a Whitney decomposition and is deferred (design note
   supported in an open `N` and a map `σ` Lipschitz on `N` pushing `μ|N` forward to at most
   `C μ|U`, `[φ (f ∘ σ)]_{W^{s,p}(E)} ≤ B (‖f‖_{Lᵖ(U)} + [f]_{W^{s,p}(U)})`.
 * `LipschitzAtlas.exists_fracDiffENorm_extension_le`: the extension operator by reflection of a
-  Lipschitz atlas (`GraphAtlas.extension`, `Sobolev/Domains/Reflection.lean`) is bounded in
+  Lipschitz atlas (`GraphAtlas.extension`, `Sobolev/Domains/Atlas/Reflection.lean`) is bounded in
   the Gagliardo seminorm.
 * `HasLipschitzBoundary.exists_extension_fracDiffENorm_le`: **the extension theorem**, function
   form: for bounded measurable `Ω` with Lipschitz boundary there is a linear operator

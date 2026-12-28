@@ -1,7 +1,7 @@
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.ModifiedProfile
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.WeightedEnergy
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Weights.ModifiedProfile
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Energy.WeightedEnergy
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Linear.Hk.Energy
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.LaplacianLeibniz
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Calculus.LaplacianLeibniz
 
 /-!
 # Weighted `L²` coercivity (BCGJVY §4.1, (4.16), (4.17))

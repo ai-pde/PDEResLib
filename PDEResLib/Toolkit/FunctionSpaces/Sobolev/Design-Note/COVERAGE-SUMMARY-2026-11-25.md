@@ -55,12 +55,12 @@ H¹₀ → H⁻¹; the explicit 1-D Poincaré constant.
 
 ## Progress after the audit
 
-- (a) done 25 Nov 2026: E1 C^m-domain corollaries (`Compactness/CkDomain.lean`, `Embeddings/CkDomain.lean`;
+- (a) done 25 Nov 2026: E1 C^m-domain corollaries (`Compactness/Lipschitz/CkDomain.lean`, `Embeddings/CkDomain.lean`;
   rows 1157–1164, 2096, 2097, 2125, 2358, 4391, 4392, 4395), H¹₀ → H⁻¹ (`Basic/Dual/Inclusion.lean`; rows 337,
   339, 340), 1-D Poincaré with constant |U| (`Poincare/OneDimensional.lean`; row 4386), separability on
   any open Ω (`Basic/Separable.lean`; rows 353, 354). Rows 22, 31 were already covered by
   `WkpSpace.exponentInclusion` (`Basic/MemWkpDeriv.lean`); the audit missed it.
-- (b) E2, first part done 25 Nov 2026: reflection machinery moved to `Domains/Reflection.lean`;
+- (b) E2, first part done 25 Nov 2026: reflection machinery moved to `Domains/Atlas/Reflection.lean`;
   W^{1,p} extension on bounded C¹ domains, all 1 ≤ p ≤ ∞, Banach F (`Extension/{HalfSpace,C1Domain,
   C1DomainSpace}.lean`; rows 3102, 3090, 2766–2767, 2914–2936, 2970–2971, 3005, 2329, B 1156, B 4390).
   Remaining in E2: Hᵏ on Cᵏ domains (rows 2768–2841, 2846–2913, B 1328–1330; running), cube

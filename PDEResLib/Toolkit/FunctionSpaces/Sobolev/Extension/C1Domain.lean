@@ -6,7 +6,7 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Extension.HalfSpace
 
 Let `E` be a finite-dimensional real normed space with an additive Haar measure `μ`, `F` a real
 Banach space and `1 ≤ p ≤ ∞`. For a bounded open set `Ω` with `C¹` boundary
-(`HasCkBoundary 1`, `Sobolev/Domains/Defs.lean`) and an open `V ⊇ closure Ω`, there is a
+(`HasCkBoundary 1`, `Sobolev/Domains/Graph/Defs.lean`) and an open `V ⊇ closure Ω`, there is a
 linear operator `T` on functions `E → F` with `T f = f` on `Ω`, `T f = 0` off a fixed compact
 `K ⊆ V`, mapping `W^{1,p}(Ω; F)` to `W^{1,p}(E; F)` for every `p ≥ 1` (Evans §5.4, Thm 1, there
 for `C¹` domains in `ℝⁿ`, scalar functions and `p < ∞`).
@@ -22,7 +22,7 @@ reflection across the graph agrees a.e. with the chart piece of order `1`
 * `PDEResLib.GraphChart.memWkp_comp_fold`: for a chart with a `C¹` graph and
   `f ∈ W^{1,p}(Ω ∩ cylinder)`, `f ∘ fold ∈ W^{1,p}(cylinder)`.
 * `PDEResLib.GraphAtlas.memWkp_extension`: for an atlas with `C¹` graphs, the extension operator
-  by reflection (`GraphAtlas.extension`, `Sobolev/Domains/Reflection.lean`) maps `W^{1,p}(Ω)`
+  by reflection (`GraphAtlas.extension`, `Sobolev/Domains/Atlas/Reflection.lean`) maps `W^{1,p}(Ω)`
   to `W^{1,p}(E)`.
 * `PDEResLib.HasCkBoundary.exists_extension_memWkp_one`: **the extension theorem**, function
   form, for all `1 ≤ p ≤ ∞` at once, with support in a given `V ⊇ closure Ω`.

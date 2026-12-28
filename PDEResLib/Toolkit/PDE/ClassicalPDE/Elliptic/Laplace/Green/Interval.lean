@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Divergence
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Examples
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Examples.Basic
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Basic
 
 /-!

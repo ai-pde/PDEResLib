@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Examples
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Examples.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Cone.CriticalOne
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Representatives.LipschitzDomain
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Sharpness.LogLogCounterexample

@@ -1,7 +1,7 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Parameters
 import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.Lemma54
-import PDEResLib.KineticTheory.Landau.GammaContinuity
-import PDEResLib.KineticTheory.Landau.CoercivityDensity
+import PDEResLib.KineticTheory.Landau.Schwartz.GammaContinuity
+import PDEResLib.KineticTheory.Landau.Linearized.CoercivityDensity
 import PDEResLib.KineticTheory.Implosion.CrossTerms.Main
 
 /-!
@@ -351,7 +351,7 @@ def LandauTrilinear (γ : ℝ) : Prop :=
 
 `GuoCoercive` and `exists_abs_integral_nonlinOp_mul_le` are stated for `C²_c` functions; the two
 hypotheses here are stated for Schwartz functions. The extension by density is
-`GuoCoercive.coercive_schwartz` (cutoff approximation, `Landau/CoercivityDensity.lean`, with the
+`GuoCoercive.coercive_schwartz` (cutoff approximation, `Landau/Linearized/CoercivityDensity.lean`, with the
 bilinear bound from Lemma 5.4); `exists_trilinear_schwartz` is Lemma 5.4 itself. All proved. -/
 
 /-- A Schwartz function times a function of temperate growth is Schwartz. -/

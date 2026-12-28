@@ -1,10 +1,10 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Main
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.K5Bridge
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.WeightedEnergy
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.LaplacianLeibniz
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.FiniteSpeedLE
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.RangeLE
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Jets
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.K5Bridge
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Energy.WeightedEnergy
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Calculus.LaplacianLeibniz
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Semigroup.FiniteSpeedLE
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Semigroup.RangeLE
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.Jets
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Radialize.ParamIntegral
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Radialize.Average
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Radialize.Commute

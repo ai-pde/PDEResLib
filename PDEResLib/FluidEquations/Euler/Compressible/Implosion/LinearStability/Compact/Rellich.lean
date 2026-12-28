@@ -1,4 +1,4 @@
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Coercivity
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Coercivity.Main
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Normed.Operator.Compact.Basic
@@ -8,7 +8,7 @@ import Mathlib.Analysis.InnerProductSpace.Laplacian
 /-!
 # Proposition 4.6: the abstract Ehrling inequality and Rellich on balls
 
-Part of `LinearStability/Compact.lean` (see there for the overview). The abstract Ehrling
+Part of `LinearStability/Compact/Main.lean` (see there for the overview). The abstract Ehrling
 inequality `exists_norm_sq_le_mul_norm_sq_add_mul_sum_inner`,
 conjugation of fields (`cjL`, `cjRad`), the localized `L²` map `restrictBall`, radial and real
 fields under `Δ` (`isRadialField_lap`), Green's identity for `Δᵏ`, and Rellich on `Y`

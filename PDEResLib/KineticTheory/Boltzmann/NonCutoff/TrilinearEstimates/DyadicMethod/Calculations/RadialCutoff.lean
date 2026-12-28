@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Besov.LittlewoodPaley.Dyadic
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoffMultiplier
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.AnnularCutoffMultiplier
 
 /-!
 # Radial Littlewood–Paley cutoffs

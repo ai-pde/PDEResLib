@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Embeddings.ConvexEmbedding
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.LipschitzPaths
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Cone.LipschitzPaths
 
 /-!
 # `W^{1,p}(Ω) ⊆ W^{σ,p}(Ω)` on bounded Lipschitz domains
@@ -20,7 +20,7 @@ Banach space and `1 ≤ p < ∞`. On a bounded open set `Ω` with Lipschitz boun
 
 * The proof is the shift-cover step `PDEResLib.exists_fracDiffENorm_le_of_shift_cover`
   (`Fractional/Embeddings/ConvexEmbedding.lean`) fed with the shift cover of a bounded Lipschitz
-  domain, `PDEResLib.HasLipschitzBoundary.exists_shift_cover` (`Domains/LipschitzPaths.lean`).
+  domain, `PDEResLib.HasLipschitzBoundary.exists_shift_cover` (`Domains/Cone/LipschitzPaths.lean`).
 * Domain hypothesis (`Design-Note/FRACTIONAL-DESIGN.md` §9, decided 24 Nov 2026): Lipschitz. The
   cone condition alone does not suffice (on a slit disk a `W^{1,p}` function may jump across the
   slit, which is not allowed in `W^{σ,p}` for `σp ≥ 1`). The sharp class is the `W^{1,p}`-extension

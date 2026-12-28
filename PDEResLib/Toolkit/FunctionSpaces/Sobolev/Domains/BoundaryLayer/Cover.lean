@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Atlas
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Atlas.Basic
 
 /-!
 # Bands above a graph and the band cover of a boundary layer

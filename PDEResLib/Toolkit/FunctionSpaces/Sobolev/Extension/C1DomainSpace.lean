@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Extension.CkDomainSpace
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Examples
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Examples.Basic
 
 /-!
 # The bounded extension operator `W^{1,p}(Ω) → W^{1,p}(E)` on bounded `C¹` domains

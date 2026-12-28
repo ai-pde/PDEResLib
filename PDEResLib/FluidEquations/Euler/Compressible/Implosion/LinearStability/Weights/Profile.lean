@@ -1,12 +1,12 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.Linearized
 import Mathlib.Analysis.Calculus.MeanValue
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Bracket
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Calculus.Bracket
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
 # Weights: exponents, sonic point and the modified profile (BCGJVY §2.4, §3.1, Lemma 3.2)
 
-Part of `LinearStability/Weights.lean` (see there for the overview). Exponents (`etaBar`,
+Part of `LinearStability/Weights/Main.lean` (see there for the overview). Exponents (`etaBar`,
 `lamEta`), the sonic point, the cutoff and radial profiles, Lemma 3.2 ((3.3a)–(3.3d)) and the
 integrated repulsivity (3.5).
 -/

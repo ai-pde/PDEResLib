@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Embeddings.Morrey
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.LipschitzCone
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Cone.LipschitzCone
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Cone.HolderTranslation
 
 /-!

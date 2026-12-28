@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Extension.HigherOrder
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Reflection
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Atlas.Reflection
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChangeOfVariables.DiffeoHigher
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.Zero
 

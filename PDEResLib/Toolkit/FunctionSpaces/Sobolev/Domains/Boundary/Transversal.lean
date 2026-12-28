@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Boundary.Normal
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.PartitionOfUnity
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Atlas.PartitionOfUnity
 
 /-!
 # Transversal vector fields

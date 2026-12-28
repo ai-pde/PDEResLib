@@ -3,7 +3,7 @@ import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Sem
 /-!
 # Semigroup of `L_E`: Proposition 4.7 and the hyperbolic decomposition (BCGJVY §4.3)
 
-Part of `LinearStability/Semigroup.lean`. `semigroup_estimates` ((4.25), (4.26)), the
+Part of `LinearStability/Semigroup/Main.lean`. `semigroup_estimates` ((4.25), (4.26)), the
 hyperbolic decomposition (4.28)–(4.31a), `TD_real` and (4.31b) `unstable_backward`.
 -/
 

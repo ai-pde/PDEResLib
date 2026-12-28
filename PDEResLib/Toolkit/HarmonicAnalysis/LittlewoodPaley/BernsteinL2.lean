@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.FourierMultiplierL2
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.L2.FourierMultiplierL2
 import PDEResLib.Toolkit.MeasureTheory.Lp.LpInterpolation
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 

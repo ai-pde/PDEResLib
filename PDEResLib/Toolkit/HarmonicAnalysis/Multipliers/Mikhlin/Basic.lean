@@ -1,5 +1,5 @@
 import Mathlib.Analysis.Complex.OperatorNorm
-import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.BoundedMultiplierLpTruncation
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.AnnularCutoff.BoundedMultiplierLpTruncation
 
 /-!
 # The Mikhlin–Hörmander multiplier theorem

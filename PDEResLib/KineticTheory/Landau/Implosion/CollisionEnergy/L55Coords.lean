@@ -1,5 +1,5 @@
 import PDEResLib.KineticTheory.Landau.Implosion.CollisionEnergy.L55Local
-import PDEResLib.KineticTheory.Landau.CollisionLeibniz
+import PDEResLib.KineticTheory.Landau.Schwartz.CollisionLeibniz
 
 /-!
 # Lemma 5.5 (proof, part 2): phase-space coordinates and the decomposition (5.10)

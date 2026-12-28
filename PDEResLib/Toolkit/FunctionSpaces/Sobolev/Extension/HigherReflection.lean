@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkp
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.GraphCoordinates
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Graph.GraphCoordinates
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChangeOfVariables.Lp
 import Mathlib.LinearAlgebra.Transvection.Basic
 

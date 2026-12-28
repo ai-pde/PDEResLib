@@ -1,6 +1,6 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Instance
 import PDEResLib.KineticTheory.Implosion.MicroLinear
-import PDEResLib.KineticTheory.Landau.Conservation
+import PDEResLib.KineticTheory.Landau.Schwartz.Conservation
 import PDEResLib.KineticTheory.Implosion.Spaces.ProjMacroRegular
 import Mathlib.MeasureTheory.Group.LIntegral
 

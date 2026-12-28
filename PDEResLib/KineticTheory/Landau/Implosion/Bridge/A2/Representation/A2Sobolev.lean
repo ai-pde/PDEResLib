@@ -1,5 +1,5 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Main
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.TimeDependent
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.TimeDependent
 import PDEResLib.KineticTheory.Landau.Implosion.SliceEmbedding
 
 /-!

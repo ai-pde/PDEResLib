@@ -1,11 +1,11 @@
-import PDEResLib.KineticTheory.Landau.Linearized
+import PDEResLib.KineticTheory.Landau.Linearized.Basic
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
 # Landau trilinear estimates: kernel and diffusion-matrix bounds (BCGJVY §5.1)
 
-Part of `KineticTheory/Landau/Trilinear.lean` (see there for the overview). Weights and
+Part of `KineticTheory/Landau/Trilinear/Main.lean` (see there for the overview). Weights and
 pointwise kernel bounds, bounds on `A[f]` and `b[f]`, the radial direction, the weighted `L²`
 form (5.5), the lower bound for `A[M]` and the derivative of the diffusion matrix ((5.3),
 `i = 1`).

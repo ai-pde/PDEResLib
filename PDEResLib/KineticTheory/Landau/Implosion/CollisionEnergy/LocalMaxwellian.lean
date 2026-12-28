@@ -1,6 +1,6 @@
-import PDEResLib.KineticTheory.Landau.Conservation
-import PDEResLib.KineticTheory.Landau.KernelHessian
-import PDEResLib.KineticTheory.Landau.Coercivity
+import PDEResLib.KineticTheory.Landau.Schwartz.Conservation
+import PDEResLib.KineticTheory.Landau.Operator.KernelHessian
+import PDEResLib.KineticTheory.Landau.Linearized.Coercivity
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.LinBasis
@@ -127,7 +127,7 @@ variable {γ : ℝ}
 
 The local quantities at `(c, u)` are reduced to the reference Gaussian `µ = M_{1,0,3/5}` by the
 change of variables `V = u + c W` (`diffMatrix_eq_ref`, `drift_eq_ref`, `sigmaForm_eq_ref`,
-`integral_ref_le_wL2`), where the generic bounds of `KineticTheory/Landau/Trilinear.lean` apply. -/
+`integral_ref_le_wL2`), where the generic bounds of `KineticTheory/Landau/Trilinear/Main.lean` apply. -/
 
 /-- If `c ≠ 0`, then `ringV c u (u + c • x)` equals `x`. -/
 theorem ringV_add_smul {c : ℝ} (hc : c ≠ 0) (u x : Vel 3) : ringV c u (u + c • x) = x := by

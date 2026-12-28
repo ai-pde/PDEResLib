@@ -1,7 +1,7 @@
 import PDEResLib.KineticTheory.Implosion.Bootstrap
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.MomentIdentity.MacroBase
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Main
-import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Jets
+import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Operator.Jets
 
 /-!
 # The bridge, part 1: the weight `φ₁` and the translation of fields and norms

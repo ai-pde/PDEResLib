@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Representatives.Smooth
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.PartitionOfUnity
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Atlas.PartitionOfUnity
 import PDEResLib.Toolkit.Calculus.Cutoffs.SmoothCutoffGlobalExtension
 
 /-!

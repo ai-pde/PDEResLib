@@ -3,7 +3,7 @@ import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Wei
 /-!
 # Weights: the cut-off errors (BCGJVY Lemma A.1)
 
-Part of `LinearStability/Weights.lean`. Symbol bounds for `1/C̄_s`, `∇C̄_s`, `∇·Ū` and Lemma A.1
+Part of `LinearStability/Weights/Main.lean`. Symbol bounds for `1/C̄_s`, `∇C̄_s`, `∇·Ū` and Lemma A.1
 ((A.4), (A.5): `EC_eq_zero_of_lt`, `EU_eq_zero_of_lt`, `EC_iteratedFDeriv_le`,
 `EU_iteratedFDeriv_le`).
 -/

@@ -3,7 +3,7 @@ import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Wei
 /-!
 # Weights: the weight `φ₁` (BCGJVY Lemma 4.1)
 
-Part of `LinearStability/Weights.lean`. `Phi1Weight` ((4.1a), (4.1b), (4.2a)), its
+Part of `LinearStability/Weights/Main.lean`. `Phi1Weight` ((4.1a), (4.1b), (4.2a)), its
 consequences (4.4a), and the construction `exists_phi1Weight`.
 -/
 

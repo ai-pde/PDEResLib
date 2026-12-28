@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Constancy
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Constancy
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Zero
 
 /-!
@@ -49,7 +49,7 @@ compactness argument be written once. The public Poincaré results are the concr
 for geometric classes of domains: bounded cone-condition domains, `p < ∞`
 (`Sobolev/Compactness/Cone/Poincare.lean`), bounded Lipschitz domains, all `1 ≤ p ≤ ∞`
 (`Sobolev/Compactness/Lipschitz/Poincare.lean`), and bounded convex sets
-(`Sobolev/Compactness/PoincareWirtinger.lean`, `Sobolev/Compactness/Consequences.lean`).
+(`Sobolev/Compactness/Convex/Poincare.lean`, `Sobolev/Compactness/Convex/Consequences.lean`).
 New consumers should use those.
 -/
 

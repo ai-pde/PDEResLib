@@ -226,7 +226,7 @@ Nothing of the trace operator exists in Core; only the half-line inequalities
   (Babich/Hestenes) reflection with Vandermonde coefficients (`HalfSpaceHigherReflection`,
   `HkExtensionOperatorSmoothDomain`; ≈ 1.7k), including C^N representatives up to a flat boundary
   (row 2841).
-- Reusable in Core: `reflectAlong` (`Domains/Flatten.lean`), the atlas partition and `foldMap`
+- Reusable in Core: `reflectAlong` (`Domains/Graph/Flatten.lean`), the atlas partition and `foldMap`
   of `Fractional/LipschitzExtension/Reflection.lean` (STATUS queue: move to `Domains/` when E2 is
   built), `Calculus/Approximation/SegmentCondition.lean` (density up to the boundary).
 

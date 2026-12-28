@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.PoincareWirtinger
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex.Poincare
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.ProductRule
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDerivatives.OneDimensional
 import Mathlib.Data.Real.Sign
