@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.TestField
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Variation
+import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Exhaustion
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Duality
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Sobolev
 import PDEResLib.Toolkit.FunctionSpaces.BV.Basic.Real
@@ -9,3 +10,12 @@ import PDEResLib.Toolkit.FunctionSpaces.BV.Approximation.Partition
 import PDEResLib.Toolkit.FunctionSpaces.BV.Approximation.Smooth
 import PDEResLib.Toolkit.FunctionSpaces.BV.Compactness.Rellich
 import PDEResLib.Toolkit.FunctionSpaces.BV.Compactness.Local
+import PDEResLib.Toolkit.FunctionSpaces.BV.Embeddings.Sobolev
+import PDEResLib.Toolkit.FunctionSpaces.BV.Embeddings.Poincare
+import PDEResLib.Toolkit.FunctionSpaces.BV.Perimeter.Basic
+import PDEResLib.Toolkit.FunctionSpaces.BV.Perimeter.Boundary
+import PDEResLib.Toolkit.FunctionSpaces.BV.Perimeter.Lattice
+import PDEResLib.Toolkit.FunctionSpaces.BV.Perimeter.Compactness
+import PDEResLib.Toolkit.FunctionSpaces.BV.Perimeter.Isoperimetric
+import PDEResLib.Toolkit.FunctionSpaces.BV.Coarea.LevelSets
+import PDEResLib.Toolkit.FunctionSpaces.BV.Coarea.Formula
