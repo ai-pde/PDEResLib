@@ -1,6 +1,5 @@
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.Leibniz
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.SobolevInequality.Basic
 import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.BrezisLieb
+import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.CriticalSpace
 import PDEResLib.Toolkit.PDE.WeakLimits.Concentration.ReverseHolder
 import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.LowerSemicontinuity
 
@@ -24,7 +23,9 @@ fail at countably many points (P.-L. Lions):
 ## Main results
 
 * `PDEResLib.TendstoVague.withDensity_le`: Fatou's lemma for limit measures.
-* `PDEResLib.concentration_compactness`: the theorem of Lions.
+* `PDEResLib.MemD1.concentration_compactness`: the theorem of Lions for functions in `L^q` with
+  gradients in `Lᵖ`, with any constant `S` for which the Sobolev inequality holds.
+* `PDEResLib.concentration_compactness`: the theorem in `W^{1,p}`, with Mathlib's constant.
 -/
 
 open MeasureTheory Set Filter Topology TopologicalSpace Metric
@@ -89,49 +90,6 @@ private theorem eLpNorm_eq_rpow {X G : Type*} [MeasurableSpace X] {μ : Measure 
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by exact_mod_cast hp) ENNReal.coe_ne_top hf,
     ENNReal.coe_toReal]
 
-omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] [FiniteDimensional ℝ F] in
-/-- Functions in `W^{1,p}` of the whole space are in `Lᵖ`. -/
-private theorem memLp_top {w : E → F} (hw : MemWkp μ ⊤ p 1 w) : MemLp w p μ := by
-  have := hw.memLp
-  rwa [Opens.coe_top, Measure.restrict_univ] at this
-
-omit [μ.IsAddHaarMeasure] [FiniteDimensional ℝ F] in
-/-- Gradients of functions in `W^{1,p}` of the whole space are in `Lᵖ`. -/
-private theorem memLp_weakFDeriv_top {w : E → F} (hw : MemWkp μ ⊤ p 1 w) :
-    MemLp (weakFDeriv μ ⊤ w) p μ := by
-  have := hw.memLp_weakFDeriv le_rfl
-  rwa [Opens.coe_top, Measure.restrict_univ] at this
-
-/-- The Sobolev inequality for `φ w`, with the product rule. -/
-private theorem eLpNorm_cutoff_smul_le (hp : 1 ≤ p) (hn : 0 < Module.finrank ℝ E)
-    (hq : (q : ℝ)⁻¹ = p⁻¹ - (Module.finrank ℝ E : ℝ)⁻¹) {w : E → F} (hw : MemWkp μ ⊤ p 1 w)
-    {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ) (hφc : HasCompactSupport φ) :
-    eLpNorm (fun x ↦ φ x • w x) q μ ≤ SNormLESNormFDerivOfEqConst F μ p *
-      (eLpNorm (fun x ↦ φ x • weakFDeriv μ ⊤ w x) p μ +
-        eLpNorm (fun x ↦ (fderiv ℝ φ x).smulRight (w x)) p μ) := by
-  have hφ1 : ContDiff ℝ 1 φ := hφ.of_le (by exact_mod_cast le_top)
-  have h1 := (hw.contDiff_smul_of_hasCompactSupport (hφ.of_le (by exact_mod_cast le_top))
-    hφc).eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq hp hn hq
-  refine h1.trans ?_
-  have hD := memLp_weakFDeriv_top hw
-  have hwp := memLp_top hw
-  have h2 := HasWeakFDeriv.weakFDeriv_smul_of_contDiffOn (μ := μ) (Ω := ⊤) hφ1.contDiffOn
-    (hw.hasWeakFDeriv_weakFDeriv le_rfl)
-  rw [Opens.coe_top, Measure.restrict_univ] at h2
-  have hφw : MemWkp μ ⊤ p 1 fun x ↦ φ x • w x :=
-    hw.contDiff_smul_of_hasCompactSupport (hφ.of_le (by exact_mod_cast le_top)) hφc
-  have hi := (hφw.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
-  rw [Opens.coe_top, Measure.restrict_univ] at hi
-  have h3 : eLpNorm (weakIteratedFDeriv μ ⊤ 1 fun x ↦ φ x • w x) p μ =
-      eLpNorm (fun x ↦ φ x • weakFDeriv μ ⊤ w x + (fderiv ℝ φ x).smulRight (w x)) p μ := by
-    rw [← eLpNorm_congr_ae h2]
-    exact eLpNorm_congr_norm_ae hi (memLp_weakFDeriv_top hφw).aestronglyMeasurable
-      (.of_forall fun x ↦ (LinearIsometryEquiv.norm_map _ _).symm)
-  rw [h3]
-  gcongr
-  exact eLpNorm_add_le (f := fun x ↦ φ x • weakFDeriv μ ⊤ w x)
-    (g := fun x ↦ (fderiv ℝ φ x).smulRight (w x)) (ENNReal.one_le_coe_iff.2 hp)
-
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- `(∫ (φ a)ᵖ)^{1/p}` is the `Lᵖ` norm of `φ • f`, `a = |f|`. -/
 private theorem eLpNorm_smul_eq (hp : p ≠ 0) {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
@@ -145,16 +103,19 @@ private theorem eLpNorm_smul_eq (hp : p ≠ 0) {G : Type*} [NormedAddCommGroup G
   rw [eNorm_smul, ENNReal.mul_rpow_of_nonneg _ _ p.coe_nonneg, Real.eNorm_eq_ofReal (h0 x),
     ENNReal.ofReal_rpow_of_nonneg (h0 x) p.coe_nonneg]
 
-/-- **Concentration–compactness at the critical exponent** (P.-L. Lions): let `1 ≤ p < n`,
-`1/q = 1/p - 1/n`, and let `uₙ → u` almost everywhere, in `Lᵖ` on compact sets, and with `Duₙ ⇀ Du`.
-If `|Duₙ|ᵖ dx → m` and `|uₙ|^q dx → ν` as measures, then with `D` the countable set of atoms of `m`
+/-- **Concentration–compactness at the critical exponent** (P.-L. Lions), in `D^{1,p}`: let
+`1 ≤ p < q` and let `‖w‖_{L^q} ≤ S ‖Dw‖_{Lᵖ}` for `w ∈ W^{1,p}(E; F)`. Let `uₙ → u` almost
+everywhere, in `Lᵖ` on compact sets, and with `Duₙ ⇀ Du`, where `uₙ, u ∈ L^q` have gradients in
+`Lᵖ`. If `|Duₙ|ᵖ dx → m` and `|uₙ|^q dx → ν` as measures, then with `D` the countable set of atoms
+of `m`
 
 * `ν = |u|^q dx + ∑_{x ∈ D} ν{x} δ_x`,
 * `|Du|ᵖ dx + ∑_{x ∈ D} m{x} δ_x ≤ m`,
-* `ν{x}^{1/q} ≤ S m{x}^{1/p}` for every `x`, with the constant `S` of the Sobolev inequality. -/
-theorem concentration_compactness (hp : 1 ≤ p) (hn : 0 < Module.finrank ℝ E)
-    (hq0 : 0 < q) (hq : (q : ℝ)⁻¹ = p⁻¹ - (Module.finrank ℝ E : ℝ)⁻¹) {u : ℕ → E → F} {u₀ : E → F}
-    (hu : ∀ n, MemWkp μ ⊤ p 1 (u n)) (hu₀ : MemWkp μ ⊤ p 1 u₀)
+* `ν{x}^{1/q} ≤ S m{x}^{1/p}` for every `x`. -/
+theorem MemD1.concentration_compactness (hp : 1 ≤ p) (hpq' : p < q)
+    (hn : 0 < Module.finrank ℝ E) {S : ℝ≥0∞} (hS0 : S ≠ ⊤)
+    (hS : ∀ w : E → F, MemWkp μ ⊤ p 1 w → eLpNorm w q μ ≤ S * eLpNorm (weakFDeriv μ ⊤ w) p μ)
+    {u : ℕ → E → F} {u₀ : E → F} (hu : ∀ n, MemD1 μ p q (u n)) (hu₀ : MemD1 μ p q u₀)
     (hae : ∀ᵐ x ∂μ, Tendsto (fun n ↦ u n x) atTop (𝓝 (u₀ x)))
     (hloc : ∀ K, IsCompact K →
       Tendsto (fun n ↦ eLpNorm (fun x ↦ u n x - u₀ x) p (μ.restrict K)) atTop (𝓝 0))
@@ -167,31 +128,25 @@ theorem concentration_compactness (hp : 1 ≤ p) (hn : 0 < Module.finrank ℝ E)
         Measure.sum (fun x : {x | m {x} ≠ 0} ↦ ν {(x : E)} • Measure.dirac (x : E)) ∧
       μ.withDensity (fun x ↦ ‖weakFDeriv μ ⊤ u₀ x‖ₑ ^ (p : ℝ)) +
         Measure.sum (fun x : {x | m {x} ≠ 0} ↦ m {(x : E)} • Measure.dirac (x : E)) ≤ m ∧
-      ∀ x, ν {x} ^ (1 / (q : ℝ)) ≤ SNormLESNormFDerivOfEqConst F μ p * m {x} ^ (1 / (p : ℝ)) := by
+      ∀ x, ν {x} ^ (1 / (q : ℝ)) ≤ S * m {x} ^ (1 / (p : ℝ)) := by
   have hproper : ProperSpace E := FiniteDimensional.proper ℝ E
   have : Nontrivial E := Module.finrank_pos_iff.1 hn
   have hp0 : 0 < p := one_pos.trans_le hp
   have hp0' : (0 : ℝ) < p := by exact_mod_cast hp0
+  have hq0 : 0 < q := hp0.trans hpq'
   have hq0' : (0 : ℝ) < q := by exact_mod_cast hq0
-  have hpq : (p : ℝ) < q := by
-    have h1 : (0 : ℝ) < (Module.finrank ℝ E : ℝ)⁻¹ := by positivity
-    exact (inv_lt_inv₀ hq0' hp0').1 (by rw [hq]; push_cast; linarith)
-  set S : ℝ≥0 := SNormLESNormFDerivOfEqConst F μ p
-  have hum (n : ℕ) : AEStronglyMeasurable (u n) μ := (memLp_top (hu n)).aestronglyMeasurable
-  have hu₀m : AEStronglyMeasurable u₀ μ := (memLp_top hu₀).aestronglyMeasurable
-  have hDm (n : ℕ) := (memLp_weakFDeriv_top (hu n)).aestronglyMeasurable
-  have hD₀m := (memLp_weakFDeriv_top hu₀).aestronglyMeasurable
+  have hpq : (p : ℝ) < q := by exact_mod_cast hpq'
+  have hum (n : ℕ) : AEStronglyMeasurable (u n) μ := (hu n).memLp.aestronglyMeasurable
+  have hu₀m : AEStronglyMeasurable u₀ μ := hu₀.memLp.aestronglyMeasurable
+  have hDm (n : ℕ) := (hu n).memLp_weakFDeriv.aestronglyMeasurable
+  have hD₀m := hu₀.memLp_weakFDeriv.aestronglyMeasurable
   -- the limits of the integrals over compact sets
   have hfinD : ∫⁻ x, ‖weakFDeriv μ ⊤ u₀ x‖ₑ ^ (p : ℝ) ∂μ ≠ ⊤ := by
-    have h1 := (memLp_weakFDeriv_top hu₀).eLpNorm_ne_top
+    have h1 := hu₀.memLp_weakFDeriv.eLpNorm_ne_top
     rw [eLpNorm_eq_rpow hp0.ne' hD₀m] at h1
     exact fun h ↦ h1 (by rw [h, ENNReal.top_rpow_of_pos (by positivity)])
   have hfinu : ∫⁻ x, ‖u₀ x‖ₑ ^ (q : ℝ) ∂μ ≠ ⊤ := by
-    have h1 : eLpNorm u₀ q μ ≠ ⊤ := ne_top_of_le_ne_top
-      (ENNReal.mul_ne_top ENNReal.coe_ne_top (by
-        have := (hu₀.memLp_weakIteratedFDeriv le_rfl).eLpNorm_ne_top
-        rwa [Opens.coe_top, Measure.restrict_univ] at this))
-      (hu₀.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq hp hn hq)
+    have h1 := hu₀.memLp.eLpNorm_ne_top
     rw [eLpNorm_eq_rpow hq0.ne' hu₀m] at h1
     exact fun h ↦ h1 (by rw [h, ENNReal.top_rpow_of_pos (by positivity)])
   set ρu := μ.withDensity fun x ↦ ‖u₀ x‖ₑ ^ (q : ℝ) with hρu
@@ -312,12 +267,13 @@ theorem concentration_compactness (hp : 1 ≤ p) (hn : 0 < Module.finrank ℝ E)
         S * ((eLpNorm (fun x ↦ φ x • weakFDeriv μ ⊤ (u n) x) p μ +
           eLpNorm (fun x ↦ φ x • weakFDeriv μ ⊤ u₀ x) p μ) +
           eLpNorm (fun x ↦ (fderiv ℝ φ x).smulRight (u n x - u₀ x)) p μ) := by
-      refine (eLpNorm_cutoff_smul_le hp hn hq ((hu n).sub hu₀) hφ hφc).trans ?_
+      have hsub := (hu n).sub hu₀
+      refine (hS _ (hsub.memWkp_smul (by exact_mod_cast hp0.ne') (by exact_mod_cast hpq'.le) hφ
+        hφc)).trans ?_
       gcongr
-      · have h1 : weakFDeriv μ ⊤ (u n - u₀) =ᵐ[μ] weakFDeriv μ ⊤ (u n) - weakFDeriv μ ⊤ u₀ := by
-          have := (((hu n).sub hu₀).hasWeakFDeriv_weakFDeriv le_rfl).ae_eq
-            (((hu n).hasWeakFDeriv_weakFDeriv le_rfl).sub (hu₀.hasWeakFDeriv_weakFDeriv le_rfl))
-          rwa [Opens.coe_top, Measure.restrict_univ] at this
+      refine (hsub.eLpNorm_weakFDeriv_smul_le (ENNReal.one_le_coe_iff.2 hp) hφ).trans ?_
+      gcongr
+      · have h1 := (hu n).weakFDeriv_sub_ae_eq hu₀
         have h2 : (fun x ↦ φ x • weakFDeriv μ ⊤ (u n - u₀) x) =ᵐ[μ]
             (fun x ↦ φ x • weakFDeriv μ ⊤ (u n) x) - fun x ↦ φ x • weakFDeriv μ ⊤ u₀ x := by
           filter_upwards [h1] with x hx
@@ -327,11 +283,11 @@ theorem concentration_compactness (hp : 1 ≤ p) (hn : 0 < Module.finrank ℝ E)
       · exact le_rfl
     refine le_of_tendsto_of_tendsto' hlhs ?_ hest
     rw [← hr2]
-    simpa using ENNReal.Tendsto.const_mul ((hr1.add_const _).add hr3) (.inr ENNReal.coe_ne_top)
+    simpa using ENNReal.Tendsto.const_mul ((hr1.add_const _).add hr3) (.inr hS0)
   -- from test functions to compact sets
   have hK (K : Set E) (hKc : IsCompact K) : ν' K ^ (1 / (q : ℝ)) ≤
       S * (m K ^ (1 / (p : ℝ)) + ρD K ^ (1 / (p : ℝ))) :=
-    rpow_measure_le_of_testFunction ENNReal.coe_ne_top hp0' hq0' main hKc
+    rpow_measure_le_of_testFunction hS0 hp0' hq0' main hKc
   have hatom {g : E → ℝ≥0∞} (x : E) : μ.withDensity g {x} = 0 :=
     withDensity_absolutelyContinuous μ g (measure_singleton x)
   have hνx (x : E) : ν {x} = ν' {x} := by
@@ -379,5 +335,32 @@ theorem concentration_compactness (hp : 1 ≤ p) (hn : 0 < Module.finrank ℝ E)
     gcongr
   · have h1 := hK {x} isCompact_singleton
     rwa [hρD, hatom, ENNReal.zero_rpow_of_pos (by positivity), add_zero, ← hνx] at h1
+
+/-- **Concentration–compactness at the critical exponent** (P.-L. Lions): let `1 ≤ p < n`,
+`1/q = 1/p - 1/n`, and let `uₙ → u` almost everywhere, in `Lᵖ` on compact sets, and with `Duₙ ⇀ Du`.
+If `|Duₙ|ᵖ dx → m` and `|uₙ|^q dx → ν` as measures, then with `D` the countable set of atoms of `m`
+
+* `ν = |u|^q dx + ∑_{x ∈ D} ν{x} δ_x`,
+* `|Du|ᵖ dx + ∑_{x ∈ D} m{x} δ_x ≤ m`,
+* `ν{x}^{1/q} ≤ S m{x}^{1/p}` for every `x`, with the constant `S` of the Sobolev inequality. -/
+theorem concentration_compactness (hp : 1 ≤ p) (hn : 0 < Module.finrank ℝ E)
+    (hq0 : 0 < q) (hq : (q : ℝ)⁻¹ = p⁻¹ - (Module.finrank ℝ E : ℝ)⁻¹) {u : ℕ → E → F} {u₀ : E → F}
+    (hu : ∀ n, MemWkp μ ⊤ p 1 (u n)) (hu₀ : MemWkp μ ⊤ p 1 u₀)
+    (hae : ∀ᵐ x ∂μ, Tendsto (fun n ↦ u n x) atTop (𝓝 (u₀ x)))
+    (hloc : ∀ K, IsCompact K →
+      Tendsto (fun n ↦ eLpNorm (fun x ↦ u n x - u₀ x) p (μ.restrict K)) atTop (𝓝 0))
+    (hD : TendstoSetIntegral (fun n ↦ weakFDeriv μ ⊤ (u n)) (weakFDeriv μ ⊤ u₀) μ)
+    {m ν : Measure E} [IsFiniteMeasure m] [IsFiniteMeasure ν]
+    (hm : TendstoVague (fun n x ↦ ‖weakFDeriv μ ⊤ (u n) x‖ₑ ^ (p : ℝ)) m μ)
+    (hν : TendstoVague (fun n x ↦ ‖u n x‖ₑ ^ (q : ℝ)) ν μ) :
+    {x | m {x} ≠ 0}.Countable ∧
+      ν = μ.withDensity (fun x ↦ ‖u₀ x‖ₑ ^ (q : ℝ)) +
+        Measure.sum (fun x : {x | m {x} ≠ 0} ↦ ν {(x : E)} • Measure.dirac (x : E)) ∧
+      μ.withDensity (fun x ↦ ‖weakFDeriv μ ⊤ u₀ x‖ₑ ^ (p : ℝ)) +
+        Measure.sum (fun x : {x | m {x} ≠ 0} ↦ m {(x : E)} • Measure.dirac (x : E)) ≤ m ∧
+      ∀ x, ν {x} ^ (1 / (q : ℝ)) ≤ SNormLESNormFDerivOfEqConst F μ p * m {x} ^ (1 / (p : ℝ)) :=
+  MemD1.concentration_compactness hp (lt_of_inv_eq_sub hp hn hq0 hq) hn ENNReal.coe_ne_top
+    (fun _ hw ↦ hw.eLpNorm_le_weakFDeriv hp hn hq) (fun n ↦ (hu n).memD1 hp hn hq0 hq)
+    (hu₀.memD1 hp hn hq0 hq) hae hloc hD hm hν
 
 end PDEResLib
