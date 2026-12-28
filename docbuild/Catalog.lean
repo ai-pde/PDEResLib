@@ -533,6 +533,7 @@ import PDEResLib.Toolkit.FunctionSpaces.BV.Perimeter.Boundary
 import PDEResLib.Toolkit.FunctionSpaces.BV.Perimeter.Compactness
 import PDEResLib.Toolkit.FunctionSpaces.BV.Perimeter.Isoperimetric
 import PDEResLib.Toolkit.FunctionSpaces.BV.Perimeter.Lattice
+import PDEResLib.Toolkit.FunctionSpaces.BV.Special.SBV
 import PDEResLib.Toolkit.FunctionSpaces.BV.Traces.Estimate
 import PDEResLib.Toolkit.FunctionSpaces.BV.Traces.Extension
 import PDEResLib.Toolkit.FunctionSpaces.BV.Traces.GaussGreen

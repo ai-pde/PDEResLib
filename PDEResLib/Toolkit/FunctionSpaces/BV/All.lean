@@ -45,3 +45,4 @@ import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.BlowUp
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.MonotoneDirection
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.Rescaling
 import PDEResLib.Toolkit.FunctionSpaces.BV.FineProperties.SigmaFinite
+import PDEResLib.Toolkit.FunctionSpaces.BV.Special.SBV
