@@ -428,7 +428,7 @@ theorem HasAngularTailBound.exists_collisionDifferenceEnergyWith_sq_le
       (integral_eq_zero_iff_of_nonneg (fun _ => sq_nonneg _) hfi).mp hm.symm
     let Z := ((Vel d × Vel d) × sphere (0 : Vel d) 1)
     let ν : Measure Z := (volume.prod volume).prod (sphereMeasure d)
-    have hstar : Measure.QuasiMeasurePreserving (fun x : Z => x.1.2) ν volume :=
+    have hstar : QuasiMeasurePreserving (fun x : Z => x.1.2) ν volume :=
       Measure.quasiMeasurePreserving_snd.comp Measure.quasiMeasurePreserving_fst
     have hzero₀ : ∀ᵐ x : Z ∂ν, f x.1.2 ^ 2 = 0 :=
       MeasureTheory.QuasiMeasurePreserving.ae hstar

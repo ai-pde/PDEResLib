@@ -112,7 +112,7 @@ theorem fracDiffENorm_comp_le_of_map_le [OpensMeasurableSpace E] [SecondCountabl
       (C * C) ^ (1 / p).toReal * (L : ℝ≥0∞) ^ (s + n * p⁻¹.toReal) * fracDiffENorm μ U p s g := by
   set e := s + n * p⁻¹.toReal
   have he : 0 ≤ e := add_nonneg hs (mul_nonneg (Nat.cast_nonneg _) ENNReal.toReal_nonneg)
-  have hqmp : Measure.QuasiMeasurePreserving Φ (μ.restrict N) (μ.restrict U) :=
+  have hqmp : QuasiMeasurePreserving Φ (μ.restrict N) (μ.restrict U) :=
     ⟨hΦ.aemeasurable, Measure.absolutelyContinuous_of_le_smul hdom⟩
   rw [fracDiffENorm_congr_ae (g := g ∘ Φ) (hqmp.ae hg.ae_eq_mk), fracDiffENorm_congr_ae hg.ae_eq_mk]
   have hm := hg.stronglyMeasurable_mk

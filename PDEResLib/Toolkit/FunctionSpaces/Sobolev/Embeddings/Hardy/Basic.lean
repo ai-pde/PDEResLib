@@ -381,7 +381,7 @@ theorem MemWkp.eLpNorm_div_norm_le (hn : 3 ≤ finrank ℝ E) {u : E → ℝ} (h
     intro i
     refine (PDEResLib.eLpNorm_div_norm_le hn (hψc (ns i)) (hψs (ns i))).trans ?_
     gcongr
-    exact eLpNorm_le_add_of_norm_le
+    exact eLpNorm_le_add_of_norm_le ((hψc (ns i)).continuous_fderiv one_ne_zero).aestronglyMeasurable
       (((hψc (ns i)).continuous_fderiv one_ne_zero).aestronglyMeasurable.sub hDu.aestronglyMeasurable) hDu.aestronglyMeasurable
       one_le_two fun x => norm_le_norm_sub_add _ _
   have hconv : Tendsto (fun i => c * (eLpNorm (fun x => fderiv ℝ (ψ (ns i)) x - Du x) 2 μ +
@@ -393,7 +393,8 @@ theorem MemWkp.eLpNorm_div_norm_le (hn : 3 ≤ finrank ℝ E) {u : E → ℝ} (h
     refine hfatou.trans ?_
     rw [← hconv.liminf_eq]
     exact liminf_le_liminf (Eventually.of_forall hbound)
-  exact ⟨⟨hm, hle.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hDu.eLpNorm_lt_top)⟩, hle⟩
+  exact ⟨(memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    (hle.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hDu.eLpNorm_lt_top)), hle⟩
 
 /-- **Hardy's inequality on `H¹(E)`** (Evans §5.8.4, Theorem 7): for `u ∈ W^{1,2}(E)`,
 `n = dim E ≥ 3`, `u / ‖x‖ ∈ L²(E)` and `∫ u² / ‖x‖² ≤ (2 / (n - 2))² ∫ ‖Du‖²` (the sharp

@@ -77,9 +77,9 @@ lemma mFourier_torusProj (k : Fin (n + 1) → ℤ) (x : Fin (n + 1) → ℝ) :
     mFourier k (torusProj x) = ek k x := by
   simp only [mFourier, ContinuousMap.coe_mk, torusProj, Pi.map_apply]
   rw [ek, dotL_apply]
-  have : ∀ i, fourier (T := 1) (k i) ((x i : ℝ) : AddCircle (1 : ℝ))
+  have : ∀ i, AddCircle.fourier (T := 1) (k i) ((x i : ℝ) : AddCircle (1 : ℝ))
       = Complex.exp (((2 * Real.pi * ((k i : ℝ) * x i) : ℝ) : ℂ) * I) := fun i => by
-    rw [fourier_coe_apply]; push_cast; ring_nf
+    rw [AddCircle.fourier_coe_apply]; push_cast; ring_nf
   simp_rw [this, ← Complex.exp_sum, ← Finset.sum_mul, ← Complex.ofReal_sum, ← Finset.mul_sum]
 
 /-- `∫ x in {x : Fin (n + 1) → ℝ | ∀ i, x i ∈ Ioc ((0 : Fin (n + 1) → ℝ) i) ((0 : Fin (n + 1) → ℝ)

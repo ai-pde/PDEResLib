@@ -324,7 +324,7 @@ theorem fracDiffENorm_le_of_le_of_norm_sub_le [SFinite μ] [OpensMeasurableSpace
         congr 2
         ring
     rw [e]
-    exact ((measurable_fst.sub measurable_snd).norm.pow_const _).aestronglyMeasurable.fun_smul hgε
+    exact ((continuous_fst.sub continuous_snd).norm.measurable.pow_const _).aestronglyMeasurable.fun_smul hgε
   refine (eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul hgσ (c := (R ^ (ε - σ)).toNNReal)
     (hae.mono fun z hz => ?_) p).trans_eq (by rw [ENNReal.smul_def, smul_eq_mul]; rfl)
   rw [← NNReal.coe_le_coe, NNReal.coe_mul, coe_nnnorm, coe_nnnorm, Real.coe_toNNReal',

@@ -374,7 +374,7 @@ theorem totallyBounded_setOf_fracDiffENorm_le (hp : p ≠ ∞) (hΩm : Measurabl
   have hae : ⇑u - ⇑(Φ (avg u)) =ᵐ[μ.restrict Ω] ⇑u - fun x => avg u (j x) :=
     EventuallyEq.rfl.sub (hmem _).coeFn_toLp
   have happ := eLpNorm_sub_rpow_le_fracDiffENorm (μ := μ) hp1 hp hΩm hσ.le (Lp.memLp u)
-    (by positivity : 0 ≤ R + 1) hρ (a := fun x => avg u (j x)) fun x hx => by
+    (hmem _).aestronglyMeasurable (by positivity : 0 ≤ R + 1) hρ (a := fun x => avg u (j x)) fun x hx => by
       obtain ⟨y, hyt, hxy⟩ := mem_iUnion₂.1 (hcov hx)
       obtain ⟨i, rfl⟩ : y ∈ range xs := hxs.symm ▸ hyt
       obtain ⟨i', hi', hji'⟩ := hjcov x ⟨i, hxy⟩

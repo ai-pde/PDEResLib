@@ -425,9 +425,10 @@ theorem lintegral_enorm_fderiv_poissonExtension (hθ : MemLp θ 2 volume) :
       ENNReal.ofReal (2 * Real.pi) *
         homogeneousSobolevENorm (1 / 2) (hθ.ofReal.toLp (fun x => (θ x : ℂ)) : 𝓢'(E, ℂ)) ^ 2 := by
   rw [← lintegral_mul_enorm_fourier_sq_eq]
-  have h := hθ.ofReal.coeFn_toLp
+  have hc : MemLp (fun x => (θ x : ℂ)) 2 volume := hθ.ofReal
+  have h := hc.coeFn_toLp
   exact lintegral_enorm_fderiv_poissonExtension_eq_lintegral_fourier
-    (Φ := hθ.ofReal.toLp (fun x => (θ x : ℂ))) h
+    (Φ := hc.toLp (fun x => (θ x : ℂ))) h
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The trace `x ↦ V(x, z)` of a continuous compactly supported `V` on `E ⊕ ℝ` is in every `Lᵖ`. -/

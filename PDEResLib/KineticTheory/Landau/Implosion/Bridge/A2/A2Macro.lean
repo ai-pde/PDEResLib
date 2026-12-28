@@ -121,7 +121,6 @@ theorem iteratedFDeriv_eq_zero_far {f : Vel 3 → Vel 3 × ℝ × ℝ} {R : ℝ}
   have hev : f =ᶠ[𝓝 X] fun _ => 0 := by
     filter_upwards [ho.mem_nhds hX] with Y hY using hf Y hY
   rw [hev.iteratedFDeriv ℝ n |>.eq_of_nhds, iteratedFDeriv_fun_zero]
-  rfl
 
 /-- Assume `∀ s ∈ Icc (-T) T, ∀ X : Vel 3, R < ‖X‖ → W s X = 0`, `s ∈ Ioo (-T) T`, and `R < ‖X‖`.
 Then `iterDtW j W s X` vanishes. -/

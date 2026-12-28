@@ -65,10 +65,9 @@ theorem fourierInv_const_smul (c : ℂ) (g : V → ℂ) : 𝓕⁻ (c • g) = c 
 
 namespace IsLpMultiplier
 
-omit [Fact (1 ≤ p)] in
 theorem memLp (h : IsLpMultiplier p m C) (F : 𝓢(V, ℂ)) :
     MemLp (𝓕⁻ (fun w => m w * 𝓕 (F : V → ℂ) w)) p volume :=
-  ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne').2 ((h.bound F).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (F.memLp p volume).2)))
+  ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne').2 ((h.bound F).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (F.eLpNorm_lt_top p volume))))
 
 /-- The multiplier on Schwartz functions, with values in `L^p`. -/
 def schwartzOp (h : IsLpMultiplier p m C) : 𝓢(V, ℂ) →ₗ[ℂ] Lp ℂ p (volume : Measure V) where
@@ -93,7 +92,6 @@ def schwartzOp (h : IsLpMultiplier p m C) : 𝓢(V, ℂ) →ₗ[ℂ] Lp ℂ p (v
     simp_rw [hfun]
     exact MemLp.toLp_const_smul _ _
 
-omit [Fact (1 ≤ p)] in
 theorem schwartzOp_apply (h : IsLpMultiplier p m C) (F : 𝓢(V, ℂ)) :
     h.schwartzOp F = (h.memLp F).toLp _ := rfl
 
@@ -103,7 +101,7 @@ theorem norm_schwartzOp_le (h : IsLpMultiplier p m C) (F : 𝓢(V, ℂ)) :
   rw [schwartzOp_apply, Lp.norm_toLp, ContinuousLinearMap.coe_coe,
     SchwartzMap.toLpCLM_apply, SchwartzMap.norm_toLp,
     ← ENNReal.toReal_ofReal (le_max_right C 0), ← ENNReal.toReal_mul]
-  refine ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (F.memLp p volume).2.ne)
+  refine ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (F.eLpNorm_lt_top p volume).ne)
     ((h.bound F).trans (mul_le_mul_left (ENNReal.ofReal_le_ofReal (le_max_left _ _)) _))
 
 /-- **The `L^p` operator** of an `L^p` multiplier: the continuous extension from Schwartz

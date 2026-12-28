@@ -178,7 +178,7 @@ theorem eLpNorm_bilinearAntidiv_nsmul_le {f g : (Fin d → ℝ) → ℝ} (hf : I
   have hBj : ∀ j, eLpNorm (fun x => B x j) p (vol (Fin d)) ≤ ENNReal.ofReal (4 * c1Norm ft) * X :=
     fun j => _root_.Torus.eLpNorm_bilinearAntidiv_nsmul_le hftp hftc hg hgc hp hp' hn j
   calc eLpNorm (Φ.pullback B) p (vol (Fin d))
-      ≤ ENNReal.ofReal Φ.normDinv * eLpNorm B p (vol (Fin d)) := Φ.eLpNorm_pullback_le_of_continuous hB hBc hp'
+      ≤ ENNReal.ofReal Φ.normDinv * eLpNorm B p (vol (Fin d)) := Φ.eLpNorm_pullback_le hB hBc hp'
     _ ≤ ENNReal.ofReal Φ.normDinv * ∑ j, eLpNorm (fun x => B x j) p (vol (Fin d)) := by
         gcongr; exact eLpNorm_le_sum_eLpNorm_apply hBc hp
     _ ≤ ENNReal.ofReal Φ.normDinv * ∑ _j : Fin d, ENNReal.ofReal (4 * c1Norm ft) * X := by

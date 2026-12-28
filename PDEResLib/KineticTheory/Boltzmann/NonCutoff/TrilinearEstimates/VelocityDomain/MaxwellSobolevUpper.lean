@@ -161,7 +161,7 @@ private theorem weightedSchwartz_toL2_le {s : ℝ} (hs : 0 ≤ s) (ℓ : ℝ) (g
     ← eLpNorm_norm (⇑(f.toLp 2 (volume : Measure V))) (Lp.aestronglyMeasurable _)]
   apply le_of_eq
   apply eLpNorm_congr_ae
-  filter_upwards [SchwartzMap.coeFn_toLp f 2 (volume : Measure V)] with v hv
+  filter_upwards [SchwartzMap.coeFn_toLp f two_ne_zero (volume : Measure V)] with v hv
   simp only [hv, show 2 * ℓ / 2 = ℓ by ring]
   dsimp only [f]
   rw [SchwartzMap.smulLeftCLM_apply_apply (hasTemperateGrowth_bracketWeight _)]

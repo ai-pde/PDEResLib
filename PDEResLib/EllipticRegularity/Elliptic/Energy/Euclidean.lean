@@ -129,8 +129,8 @@ theorem euclideanAdm_lintegral_lt_top (hp : 0 < p) {x : EuclideanSpace ℝ (Fin 
   simp only [Real.norm_eq_abs] at hn
   dsimp only
   have habs : AEStronglyMeasurable (fun y => |u y|) (volume.restrict (ball x r)) :=
-    hm.aemeasurable.abs.aestronglyMeasurable
-  rw [← eLpNorm_ofReal_rpow hp (fun y => abs_nonneg _), hn]
+    hm.norm
+  rw [← eLpNorm_ofReal_rpow hp habs (fun y => abs_nonneg _), hn]
   exact ENNReal.rpow_lt_top_of_nonneg hp.le hu.memLp.eLpNorm_ne_top
 
 /-! ### The isoperimetric inequality for pairs -/

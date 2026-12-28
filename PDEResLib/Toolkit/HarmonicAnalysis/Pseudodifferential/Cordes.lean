@@ -129,7 +129,7 @@ private theorem exists_memLp_two_of_schwartz_pairing {q : E → ℂ} (hq : Conti
     change S (schwartzToL2 f) = ∫ x, f x * q x at h
     rw [← h, ← hu, InnerProductSpace.toDual_apply_apply, MeasureTheory.L2.inner_def]
     apply integral_congr_ae
-    filter_upwards [(f.memLp 2 two_ne_zero volume).coeFn_toLp] with x hx
+    filter_upwards [f.coeFn_toLp two_ne_zero volume] with x hx
     change (schwartzToL2 f) x = f x at hx
     change (schwartzToL2 f) x * conj (u x) = f x * conj (u x)
     rw [hx]

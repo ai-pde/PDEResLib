@@ -172,24 +172,18 @@ theorem hasStep_of_hasStepLp {M : ℝ} (hM : 0 < M) (hp : p ≠ ∞) (hp' : p' �
   · rw [lpScheme_ρ, lpScheme_ρ, s₁.ρ_smooth.norm_toLp_sub p s₀.ρ_smooth]
     have he := est.ρ_le t ht
     change _ ≤ M * _ * (eLpNorm (s₀.R t) 1 (vol ι)).toReal ^ _ at he
-    have hm : AEStronglyMeasurable (fun x => s₁.ρ t x - s₀.ρ t x) (vol ι) :=
-      ((s₁.ρ_smooth.continuous_slice t).sub (s₀.ρ_smooth.continuous_slice t)).aestronglyMeasurable
-    rw [hR s₀ t] at he
     exact he
   · exact s₁.ρ_smooth.toLp_congr p s₀.ρ_smooth (est.ρ_eq t ht)
   · rw [lpScheme_u, lpScheme_u, s₁.u_smooth.norm_toLp_sub p' s₀.u_smooth]
     have he := est.u_le t ht
     change _ ≤ M * _ * (eLpNorm (s₀.R t) 1 (vol ι)).toReal ^ _ at he
-    have hm : AEStronglyMeasurable (fun x => s₁.u t x - s₀.u t x) (vol ι) :=
-      ((s₁.u_smooth.continuous_slice t).sub (s₀.u_smooth.continuous_slice t)).aestronglyMeasurable
-    rw [hR s₀ t] at he
     exact he
   · exact s₁.u_smooth.toLp_congr p' s₀.u_smooth (est.u_eq t ht)
   · exact (s₀.norm_w_sub_le s₁ t).trans (est.w_le t)
   · exact ClassicalDefect.w_congr (est.u_eq t ht)
-  · simpa only [lpScheme_defect, ← hR s₀ t, ← hR s₁ t] using est.defect_le t ht
-  · simpa only [lpScheme_defect, ← hR s₀ t, ← hR s₁ t] using est.defect_le_add t ht
-  · simpa only [lpScheme_defect, ← hR s₀ t, ← hR s₁ t] using est.defect_le_self t ht
+  · exact est.defect_le t ht
+  · exact est.defect_le_add t ht
+  · exact est.defect_le_self t ht
 
 end scheme
 

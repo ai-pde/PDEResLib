@@ -445,7 +445,7 @@ theorem map_foldMap_le (hΩ : MeasurableSet Ω) (o : Option A.ι) :
 
 /-- The fold maps are quasi-measure-preserving from the fold domains to `Ω`. -/
 theorem quasiMeasurePreserving_foldMap (hΩ : MeasurableSet Ω) (o : Option A.ι) :
-    Measure.QuasiMeasurePreserving (A.foldMap o) (μ.restrict (A.foldDomain o))
+    QuasiMeasurePreserving (A.foldMap o) (μ.restrict (A.foldDomain o))
       (μ.restrict Ω) :=
   ⟨(A.measurable_foldMap hΩ o).aemeasurable, absolutelyContinuous_map_of_map_le (A.map_foldMap_le μ hΩ o)⟩
 

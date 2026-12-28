@@ -361,12 +361,21 @@ private theorem measurable_weightedSymbolKernel (w : 𝓢(E, ℂ)) (hw : HasComp
   have hac := ha.continuous
   have hC : Continuous (fun z => 𝓕 (A z) (k z)) := by
     simp only [SchwartzMap.fourier_coe, Real.fourier_eq, A, localizedSymbol_apply]
+    have hF : Continuous (fun q : ((E × E) × (E × E)) × P =>
+        𝐞 (-⟪q.2, k q.1⟫) • (a (WithLp.toLp 2 q.1.1 + q.2) * symbolWindow w q.2)) := by
+      have h1 : Continuous (fun q : ((E × E) × (E × E)) × P => -⟪q.2, k q.1⟫) :=
+        (continuous_snd.inner (hkc.comp continuous_fst)).neg
+      have h2 : Continuous (fun q : ((E × E) × (E × E)) × P =>
+          a (WithLp.toLp 2 q.1.1 + q.2) * symbolWindow w q.2) :=
+        (hac.comp ((hpc.comp continuous_fst).add continuous_snd)).mul
+          (hwindow.comp continuous_snd)
+      exact (Real.continuous_fourierChar.comp h1).smul h2
     refine continuous_of_dominated (bound := fun y => M * ‖symbolWindow w y‖)
-      (fun z => Continuous.aestronglyMeasurable (by fun_prop))
+      (fun z => (hF.comp (Continuous.prodMk_right z)).aestronglyMeasurable)
       (fun z => Eventually.of_forall fun y => ?_)
       (((contDiff_symbolWindow w).continuous.integrable_of_hasCompactSupport
         (hasCompactSupport_symbolWindow w hw)).norm.const_mul _)
-      (Eventually.of_forall fun y => by fun_prop)
+      (Eventually.of_forall fun y => hF.comp (Continuous.prodMk_left y))
     rw [Circle.norm_smul, norm_mul]
     exact mul_le_mul_of_nonneg_right (hM _) (norm_nonneg _)
   change Measurable (fun z : (E × E) × (E × E) =>
@@ -410,7 +419,8 @@ theorem enorm_leftSymbolPairing_mul_window_le (w f g : 𝓢(E, ℂ))
     simp_rw [integral_localizedPairIntegrand, integral_const_mul]
     rfl
   rw [integral_integral_swap (integrable_localizedPairIntegrand w f g ha.continuous hM)] at hr
-  have hnorm := congrArg enorm hr
+  have hnorm := congrArg (fun z : ℂ => ‖z‖ₑ) hr
+  beta_reduce at hnorm
   have hco : ‖(c : ℂ)‖ₑ = W := by
     rw [← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg hc, hW]
   rw [enorm_mul, enorm_pow, hco] at hnorm

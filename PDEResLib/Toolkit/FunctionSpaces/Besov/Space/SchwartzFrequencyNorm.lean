@@ -23,7 +23,7 @@ private theorem distLpNorm_toTemperedDistribution_schwartz {p : ℝ≥0∞} [Fac
     (f : 𝓢(V, ℂ)) :
     distLpNorm p (f.toTemperedDistributionCLM V ℂ volume) = eLpNorm f p volume := by
   rw [← Lp.toTemperedDistribution_toLp_eq (p := p), distLpNorm_coe, Lp.enorm_def]
-  exact eLpNorm_congr_ae (f.coeFn_toLp p volume)
+  exact eLpNorm_congr_ae (f.coeFn_toLp (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne' volume)
 
 private theorem distLpNorm_fourierMultiplier_schwartz {p : ℝ≥0∞} [Fact (1 ≤ p)]
     {m : V → ℂ} (hm : m.HasTemperateGrowth) (f : 𝓢(V, ℂ)) :

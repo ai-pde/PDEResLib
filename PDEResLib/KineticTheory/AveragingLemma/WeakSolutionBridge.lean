@@ -319,7 +319,7 @@ private theorem memLp_velocityWeight_mul (φ : 𝓢(Vel d, ℂ)) (i : Option (Fi
       simp [velocityWeight,
         SchwartzMap.smulLeftCLM_apply_apply (TemperedConstCoeff.hasTemperateGrowth_coord _)]
     rw [hfun]
-    exact SchwartzMap.memLp _ 2 (μ := volume)
+    exact SchwartzMap.memLp _ 2 two_ne_zero volume
 
 /-- `|v| |φ(v)|` is square integrable for a Schwartz function `φ`. -/
 private theorem memLp_norm_mul_norm (φ : 𝓢(Vel d, ℂ)) : MemLp (fun v => ‖v‖ * ‖φ v‖) 2 := by

@@ -270,6 +270,8 @@ theorem lintegral_rpow_le_of_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : lam
         eLpNorm_const_smul, eLpNorm_comp_affine hd a hσ0, Real.enorm_of_nonneg (by positivity),
         ← mul_assoc, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
         ← ENNReal.ofReal_mul (by positivity)]
+      swap
+      · exact hfc.aestronglyMeasurable measurableSet_ball
       calc _ ≤ ENNReal.ofReal (1 / (2 * r) * (σ ^ 2 * (1 / 2)) * σ⁻¹) * ENNReal.ofReal ε₀ := by
             gcongr
         _ = ENNReal.ofReal (11 / 32 * ε₀) := by

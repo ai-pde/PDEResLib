@@ -60,15 +60,14 @@ theorem eLpNorm_gbump_one_le {ψs : Fin d → ℝ → ℝ} (hψ : ∀ i, IsBumpP
 /-- `L¹` bound of a function dominated by a bump. -/
 theorem eLpNorm_le_of_abs_le_mul_gbump {ψs : Fin d → ℝ → ℝ} (hψ : ∀ i, IsBumpProfile (ψs i))
     {μ : ℝ} (hμ : 2 ≤ μ) {lam : ℕ} (hlam : lam ≠ 0) (c : Fin d → ℝ) {K : ℝ}
-    (hK : ∀ i s, |ψs i s| ≤ K) {f : (Fin d → ℝ) → ℝ} {M : ℝ} (hM : 0 ≤ M)
+    (hK : ∀ i s, |ψs i s| ≤ K) {f : (Fin d → ℝ) → ℝ}
+    (hfm : AEStronglyMeasurable f (vol (Fin d))) {M : ℝ} (hM : 0 ≤ M)
     (hf : ∀ y, |f y| ≤ M * |gbump ψs μ lam c y|) :
     eLpNorm f 1 (vol (Fin d)) ≤ ENNReal.ofReal (M * (μ ^ (-(d : ℝ)) * K ^ d)) := by
-  have hb : AEStronglyMeasurable (gbump ψs μ lam c) (vol (Fin d)) :=
-    (contDiff_gbump hψ hμ _ c).continuous.aestronglyMeasurable
   calc eLpNorm f 1 (vol (Fin d))
       ≤ ENNReal.ofReal M * eLpNorm (gbump ψs μ lam c) 1 (vol (Fin d)) :=
-        eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (by fun_prop)
-          (Eventually.of_forall fun y => by simpa only [Real.norm_eq_abs] using hf y)
+        eLpNorm_le_mul_eLpNorm_of_ae_le_mul hfm
+          (Eventually.of_forall fun y => by simpa only [Real.norm_eq_abs] using hf y) 1
     _ ≤ ENNReal.ofReal M * ENNReal.ofReal (μ ^ (-(d : ℝ)) * K ^ d) := by
         gcongr
         exact eLpNorm_gbump_one_le hψ hμ hlam c hK

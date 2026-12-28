@@ -111,7 +111,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.tendsto_weightedL2_of_tendsto_collisionRoo
   have hm (u : V → ℝ) (hu : Measurable u) : Measurable (W u) :=
     (continuous_bracket_rpow _).measurable.mul hu
   have hmem : MemLp (W f) 2 volume :=
-    memLp_iff.mpr ((hN hf).trans_lt
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((hN hf).trans_lt
       (lt_top_iff_ne_top.mpr (ENNReal.mul_ne_top hC (collisionRoot_ne_top.mpr hE))))
   have hz := ENNReal.Tendsto.const_mul ht (a := C) (Or.inr hC)
   rw [mul_zero] at hz

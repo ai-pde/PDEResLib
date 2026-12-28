@@ -32,7 +32,8 @@ theorem IsPowerLawNonCutoff.exists_microscopic_energy_bounds_on_formDomain
   let β := (γ + 2 * s) / 2
   rw [weightedVelocityEnergy_eq_eLpNorm_sq _ hg.aestronglyMeasurable] at hWg
   have hLg : MemLp (fun v => bracket v ^ β * g v) 2 volume :=
-    lt_top_iff_ne_top.mpr fun he => hWg (by simp [β, he])
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 
+      (lt_top_iff_ne_top.mpr fun he => hWg (by simp only [β] at he; simp [he]))
   let P : 𝓢(Vel 3, ℝ) := ∑ i, (∫ w, g w * macroBasis 0 1 i w) • macroBasisSchwartz i
   have hP (v : Vel 3) : P v = macroProj 0 1 g v := by
     simp [P, macroProj, smul_eq_mul]

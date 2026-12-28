@@ -87,7 +87,7 @@ theorem spatialFrequencyEnergy_le_velocityFrequencyEnergy_add_source
   have h1s : 0 < 1 + s := by positivity
   have hR : R ≠ 0 := mul_ne_zero hb (NNReal.rpow_pos (pos_iff_ne_zero.mpr hK)).ne'
   have ht : 2 * R ≤ ‖(t : ℝ) • k‖₊ := by
-    rw [nnnorm_smul, show ‖(t : ℝ)‖₊ = t from Subtype.ext (abs_of_nonneg t.2)]
+    rw [nnnorm_smul, show ‖(t : ℝ)‖₊ = t from NNReal.eq ((coe_nnNorm _).trans (abs_of_nonneg t.2))]
     exact (div_mul_cancel₀ _ hK).symm.le
   set A : ℝ≥0∞ := (K : ℝ≥0∞) ^ (2 * (s / (1 + s))) with hAdef
   have hA₀ : A ≠ 0 :=
@@ -100,7 +100,7 @@ theorem spatialFrequencyEnergy_le_velocityFrequencyEnergy_add_source
     ring
   have htₑ : ‖(t : ℝ)‖ₑ = (2 : ℝ≥0∞) * R / K := by
     change (↑‖(t : ℝ)‖₊ : ℝ≥0∞) = _
-    rw [show ‖(t : ℝ)‖₊ = t from Subtype.ext (abs_of_nonneg t.2), htdef,
+    rw [show ‖(t : ℝ)‖₊ = t from NNReal.eq ((coe_nnNorm _).trans (abs_of_nonneg t.2)), htdef,
       ENNReal.coe_div, ENNReal.coe_mul]
     all_goals first | exact hK | norm_num
   have hR_sq : A * (R : ℝ≥0∞) ^ 2 = (b : ℝ≥0∞) ^ 2 * (K : ℝ≥0∞) ^ 2 := by

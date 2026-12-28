@@ -140,7 +140,7 @@ theorem memLp_particleTestDifference (K : CollisionKernel d)
     MemLp (fun x : Z => particleTestDifference g (collisionPair x)) 2 K.collisionMeasure := by
   have hm := (measurable_particleTestDifference hg).comp
     (continuous_collisionPair (d := d)).measurable
-  apply (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top
+  apply (memLp_iff_lintegral_rpow_eNorm_lt_top
     (by simp) (by simp) hm.aestronglyMeasurable).2
   simp only [ENNReal.toReal_ofNat]
   rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num]

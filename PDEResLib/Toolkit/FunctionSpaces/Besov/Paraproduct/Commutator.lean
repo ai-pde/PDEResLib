@@ -148,7 +148,8 @@ theorem convolutionExists_schwartz (φ : 𝓢(V, ℂ)) {h : V → ℂ} (hh : Mem
     ⟨by rw [inv_inv, inv_one, tsub_add_cancel_of_le hr]⟩
   have h1 : MemLp (fun t => h (x - t)) r volume :=
     hh.comp_measurePreserving (Measure.measurePreserving_sub_left volume x)
-  have h2 := (φ.memLp (1 - r⁻¹)⁻¹ volume).fun_mul (r := 1) h1
+  have h2 := (φ.memLp (1 - r⁻¹)⁻¹
+    (ENNReal.inv_ne_zero.2 (ENNReal.sub_ne_top ENNReal.one_ne_top)) volume).fun_mul (r := 1) h1
   simpa [ConvolutionExistsAt] using memLp_one_iff_integrable.1 h2
 
 theorem blockFn_apply_add (j : ℕ) {h₁ h₂ : V → ℂ} (h1 : MemLp h₁ r volume)
@@ -239,7 +240,9 @@ omit [Fact (1 ≤ r)] in
 theorem eLpNorm_mul_le_mul_top {a h : V → ℂ} (hh : AEStronglyMeasurable h volume) :
     eLpNorm (fun x => a x * h x) r volume ≤
       eLpNorm a r volume * eLpNorm h ⊤ volume := by
-  simpa only [mul_comm] using (eLpNorm_mul_le_top_mul (a := h) (r := r) hh)
+  rw [mul_comm (eLpNorm a r volume), show (fun x => a x * h x) = fun x => h x * a x from
+    funext fun x => mul_comm _ _]
+  exact eLpNorm_mul_le_top_mul hh
 
 omit [Fact (1 ≤ r)] in
 theorem memLp_mul_top {a h : V → ℂ} (ha : MemLp a ⊤ volume) (hh : MemLp h r volume) :
@@ -430,7 +433,8 @@ theorem eLpNorm_blockFn_lowFn_mul_high (hp : p ≠ ⊤) (m : ℕ) {a G : V → �
     gcongr
     have hAm := hA.aestronglyMeasurable
     have hGm := hG1.aestronglyMeasurable
-    have hprod := eLpNorm_mul_le_top_mul (a := χ.lowFn m a) (r := p) hGm
+    have hprod := eLpNorm_mul_le_top_mul (a := χ.lowFn m a) (r := p)
+      (h := fun x => G x - χ.lowFn N G x) hAm
     have hprodM : AEStronglyMeasurable (fun x => χ.lowFn m a x * (G x - χ.lowFn N G x))
         volume := hAm.mul hGm
     refine hprod.trans_eq ?_
@@ -550,7 +554,7 @@ theorem eLpNorm_commutator_le_near (hp : p ≠ ⊤) (j : ℕ) {f G : V → ℂ}
     gcongr
     have hm := hFh.aestronglyMeasurable
     have hDm := hDi.aestronglyMeasurable
-    have hprod := eLpNorm_mul_le_mul_top (h := D) (r := p) hm
+    have hprod := eLpNorm_mul_le_mul_top (a := Fh) (h := D) (r := p) hDm
     have hprodM : AEStronglyMeasurable (fun x => Fh x * D x) volume := hm.mul hDm
     refine hprod.trans ?_
     gcongr
@@ -714,10 +718,10 @@ theorem exists_commutator_le (hs : 0 < s) (hp : p ≠ ⊤) (hq : 1 ≤ q) :
   have hGp : MemLp G p volume := (ContinuousLinearMap.apply ℝ ℂ e).comp_memLp' hdgp
   have hGi : MemLp G ⊤ volume := (ContinuousLinearMap.apply ℝ ℂ e).comp_memLp' hdgi
   have hGinf : eLpNorm G ⊤ volume ≤ ‖e‖ₑ * Lg := by
-    have h := eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul (by fun_prop) (p := ⊤) (μ := volume) (f := G)
+    have h := eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul (μ := volume) (f := G)
       (g := fun x => fderiv ℝ g x) (c := ‖e‖₊) hGi.aestronglyMeasurable (ae_of_all _ fun x => by
         calc ‖G x‖ ≤ ‖fderiv ℝ g x‖ * ‖e‖ := (fderiv ℝ g x).le_opNorm e
-          _ = ‖e‖₊ * ‖fderiv ℝ g x‖ := by rw [coe_nnnorm, mul_comm])
+          _ = ‖e‖₊ * ‖fderiv ℝ g x‖ := by rw [coe_nnnorm, mul_comm]) ⊤
     exact h.trans_eq (by rw [ENNReal.smul_def, smul_eq_mul, enorm_eq_nnnorm])
   have hpt : ∀ x, ‖fderiv ℝ f x‖ ≤ Lf.toReal := fun x => by
     have h := Commutator.enorm_le_eLpNorm_top_of_continuous (hfC.continuous_fderiv one_ne_zero) x

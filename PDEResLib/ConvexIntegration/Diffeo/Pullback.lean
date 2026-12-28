@@ -156,7 +156,7 @@ theorem eLpNorm_pullback_le {G : (ι → ℝ) → ι → ℝ} (hG : IsPeriodic G
   have h := eLpNorm_le_mul_eLpNorm_of_ae_le_mul (μ := vol ι)
     (Φ.continuous_pullback hc).aestronglyMeasurable
     (Eventually.of_forall fun x => Φ.norm_pullback_le G x) p
-  rwa [Φ.eLpNorm_comp hG hp] at h
+  rwa [Φ.eLpNorm_comp hG hc hp] at h
 
 /-! ### The divergence of a pullback -/
 

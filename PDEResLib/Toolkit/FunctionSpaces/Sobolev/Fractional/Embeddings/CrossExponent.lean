@@ -290,9 +290,7 @@ theorem MemWsp.of_hasLipschitzBoundary [Nontrivial E] (hL : HasLipschitzBoundary
     have hW : MemWkp μ Ω p 1 (weakIteratedFDeriv μ Ω m f) :=
       h.1.weakIteratedFDeriv_memWkp (by omega)
     have hDg' : MemLp (weakFDeriv μ Ω (weakIteratedFDeriv μ Ω m f)) a (μ.restrict Ω) :=
-      (PDEResLib.MemLp.linearIsometryEquiv_comp
-        (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (m + 1) => E) F) hDA).ae_eq
-        (h.1.hasWeakFDeriv_weakIteratedFDeriv hlt).weakFDeriv_ae_eq.symm
+      h.1.memLp_weakFDeriv_weakIteratedFDeriv hlt hDA
     have hgW : MemWkp μ Ω a 1 (weakIteratedFDeriv μ Ω m f) :=
       memWkp_one_iff.2 ⟨hgA, _, hW.hasWeakFDeriv_weakFDeriv le_rfl, hDg'⟩
     have hθ0 : 0 < θ := by rw [hθ]; linarith

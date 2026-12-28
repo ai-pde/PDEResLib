@@ -188,9 +188,7 @@ theorem MemWsp.memLp_weakIteratedFDeriv_of_hasConeCondition (hΩ : HasConeCondit
     have hg : MemWkp μ Ω p 1 (weakIteratedFDeriv μ Ω j f) :=
       h.1.weakIteratedFDeriv_memWkp (by omega)
     have hDg : MemLp (weakFDeriv μ Ω (weakIteratedFDeriv μ Ω j f)) a (μ.restrict Ω) :=
-      (PDEResLib.MemLp.linearIsometryEquiv_comp
-        (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) => E) F) hDa).ae_eq
-        (h.1.hasWeakFDeriv_weakIteratedFDeriv (by omega)).weakFDeriv_ae_eq.symm
+      h.1.memLp_weakFDeriv_weakIteratedFDeriv (by omega) hDa
     refine hΩ.memLp_of_memLp_weakFDeriv hb hn hp1 hp hg hpa hDg hq1 ?_
     rw [hax]
     have hxy : x ≤ y := min_le_right _ _

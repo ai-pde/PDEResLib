@@ -124,7 +124,8 @@ theorem fracDiffENorm_rpow_le_of_translation_restrict {Ω : Set E} (hΩ : Measur
   rw [fracDiffENorm_rpow_eq_lintegral_translation_restrict hΩ hp0 hp hg]
   refine lintegral_mono fun h => ?_
   rw [← eLpNorm_rpow_toReal_eq_lintegral hp0 hp
-    ((AEStronglyMeasurable.comp_add_right_restrict hΩ hg fun x hx => hx.2).sub
+    ((AEStronglyMeasurable.comp_add_right_restrict hΩ hg
+      fun x (hx : x ∈ Ω ∩ (· + h) ⁻¹' Ω) => hx.2).sub
       (hg.mono_measure (Measure.restrict_mono inter_subset_left le_rfl)))]
   gcongr
   exact hφ h

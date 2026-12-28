@@ -105,7 +105,7 @@ theorem w1pNorm_pullback_le {G : (ι → ℝ) → ι → ℝ} (hG : IsPeriodic G
   have hN3 := Φ.normD2inv_nonneg
   -- the `L^p` part
   have h0 : (eLpNorm (Φ.pullback G) p (vol ι)).toReal ≤ Φ.normDinv * A := by
-    have h := Φ.eLpNorm_pullback_le_of_continuous hG hGc.continuous hp
+    have h := Φ.eLpNorm_pullback_le hG hGc.continuous hp
     calc (eLpNorm (Φ.pullback G) p (vol ι)).toReal
         ≤ (ENNReal.ofReal Φ.normDinv * eLpNorm G p (vol ι)).toReal :=
           ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hGfin) h

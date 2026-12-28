@@ -130,8 +130,7 @@ lemma norm_sq_mul_exp_neg_mul_norm_sq_le {b : ℝ} (hb : 0 < b) (x : ℝ) :
     x^2 * Real.exp (-(b * x^2)) ≤ Real.exp (-1) / b := by
   rw [le_div_iff₀ hb]
   convert bound_norm_exp_neg_norm (x := b * x^2) using 1
-  · aesop
-  · ring
+  ring
 
 lemma pointwise_bound_HKtND {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
     |HKtND α x t| ≤ ((n + 2) / (2 * t)) * cND n α t := by
@@ -422,10 +421,9 @@ lemma integrable_heatKernelND_mul_of_Linfty
     (hg_meas : AEStronglyMeasurable g)
     (hBound : ∀ y, |g y| ≤ B) :
     Integrable (fun y : E n => heatKernelND α (x - y) t * |g y|) := by
-  have h := Integrable.smul_of_top_right (integrable_heatKernelND_slice hα ht x)
-    (memLp_top_of_bound hg_meas.norm B (by
-      filter_upwards with y; simpa [Real.norm_eq_abs] using hBound y))
-  change Integrable (fun y => |g y| * heatKernelND α (x - y) t) at h
+  have h : Integrable (fun y => |g y| * heatKernelND α (x - y) t) :=
+    (integrable_heatKernelND_slice hα ht x).bdd_mul (c := B) hg_meas.norm
+      (Eventually.of_forall fun y => (norm_norm (g y)).trans_le (hBound y))
   simpa [mul_comm] using h
 
 lemma integrable_heatKernelND_mul_of_L1
@@ -465,7 +463,8 @@ lemma integ_HKtND_mul_of_L1
     (hα : 0 < α) (ht : 0 < t)
     (hg : Integrable g) :
     Integrable (fun y : E n => HKtND α (x - y) t * g y) := by
-  exact Integrable.smul_of_top_right hg (HKtND_Linfinity_bound ht hα)
+  exact hg.bdd_mul (c := ((n + 2) / (2 * t)) * cND n α t) (meas_HKtND hα ht)
+    (Eventually.of_forall fun y => pointwise_bound_HKtND ht hα)
 
 lemma aestronglyMeasurable_HKgradND_mul
     {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ)
@@ -501,7 +500,8 @@ lemma integ_HKlaplacianND_mul_of_L1
     (hα : 0 < α) (ht : 0 < t)
     (hg : Integrable g) :
     Integrable (fun y : E n => HKlaplacianND α (x - y) t * g y) := by
-  exact Integrable.smul_of_top_right hg (HKlaplacianND_Linfinity_bound ht hα)
+  exact hg.bdd_mul (c := KlaplacianND n α t) (meas_HKlaplacianND hα ht)
+    (Eventually.of_forall fun y => pointwise_bound_HKlaplacianND ht hα)
 
 lemma diff_HKtND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht : 0 < t) (hα : 0 < α) :
     ∀ᵐ y ∂volume, ∀ τ ∈ Metric.ball t (t / 2),

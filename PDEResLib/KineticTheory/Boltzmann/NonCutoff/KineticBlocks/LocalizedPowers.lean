@@ -230,8 +230,8 @@ theorem eLpNorm_convolution_indicator_ball_norm_rpow_mul_le [Nontrivial E]
 
 /-- The bounded-kernel estimate for the radial mass on a ball. -/
 theorem eLpNorm_convolution_indicator_ball_norm_rpow_mul_le_top [Nontrivial E]
-    {γ r M : ℝ} (hγ : -(finrank ℝ E : ℝ) < γ) (hr : 0 < r) (k : E → ℝ)
-    {φ : E → ℂ} (hφ : Measurable φ) (hM : ∀ v, ‖φ v‖ ≤ M) :
+    {γ r M : ℝ} (hγ : -(finrank ℝ E : ℝ) < γ) (hr : 0 < r) {k : E → ℝ}
+    (hk : AEStronglyMeasurable k volume) {φ : E → ℂ} (hφ : Measurable φ) (hM : ∀ v, ‖φ v‖ ≤ M) :
     eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
       (ball (0 : E) r).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) ∞ volume ≤
         eLpNorm k ∞ volume * (ENNReal.ofReal M *
@@ -240,7 +240,7 @@ theorem eLpNorm_convolution_indicator_ball_norm_rpow_mul_le_top [Nontrivial E]
   let f := (ball (0 : E) r).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)
   have hf : Measurable f :=
     (((measurable_norm.pow_const γ).complex_ofReal.mul hφ).norm).indicator measurableSet_ball
-  refine (YoungConvolution.eLpNorm_convolution_le_top_left volume (by fun_prop) hf.aestronglyMeasurable).trans ?_
+  refine (YoungConvolution.eLpNorm_convolution_le_top_left volume hk hf.aestronglyMeasurable).trans ?_
   gcongr
   rw [eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
   simp only [f, enorm_indicator_eq_indicator_enorm, enorm_norm,
@@ -394,7 +394,7 @@ theorem ae_ball_add_annulus_power_eq_convolution [Nontrivial E]
       exact norm_nonneg _
     · simp [hx]
   have hb₁ : MemLp ((ball (0 : E) r).indicator f) 1 volume := by
-    change eLpNorm _ _ _ < ∞
+    refine (memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 ?_
     rw [eLpNorm_one_eq_lintegral_eNorm (hf.indicator measurableSet_ball).aestronglyMeasurable]
     simp only [ enorm_indicator_eq_indicator_enorm,
       lintegral_indicator measurableSet_ball]
@@ -403,7 +403,7 @@ theorem ae_ball_add_annulus_power_eq_convolution [Nontrivial E]
       exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top
         (ENNReal.mul_lt_top ENNReal.ofReal_lt_top measure_ball_lt_top))
   have hb₂ : MemLp (A.indicator f) 2 volume := by
-    change eLpNorm _ _ _ < ∞
+    refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ?_
     have hm : AEStronglyMeasurable (fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * φ v) (volume.restrict A) :=
       ((measurable_norm.pow_const γ).complex_ofReal.mul hφ).aestronglyMeasurable
     rw [show A.indicator f = A.indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖) from rfl,
@@ -564,13 +564,17 @@ moment and the larger of the two endpoint values of the radial power. -/
 theorem eLpNorm_convolution_indicator_annulus_norm_rpow_mul_le_top
     {γ r R M : ℝ} (hr : 0 < r)
     {k : E → ℝ} (hk : AEStronglyMeasurable k volume)
-    {φ : E → ℂ} (hM : ∀ v, ‖φ v‖ ≤ M) :
+    {φ : E → ℂ} (hφ : Measurable φ) (hM : ∀ v, ‖φ v‖ ≤ M) :
     eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
       (norm ⁻¹' Ioc r R).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) ∞ volume ≤
         eLpNorm k 1 volume * ENNReal.ofReal (M * max (r ^ γ) (R ^ γ)) := by
-  refine (YoungConvolution.eLpNorm_convolution_le_top_right volume hk (by fun_prop)).trans ?_
+  have hf : AEStronglyMeasurable
+      ((norm ⁻¹' Ioc r R).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) volume :=
+    ((((measurable_norm.pow_const γ).complex_ofReal.mul hφ).norm).indicator
+      (measurable_norm measurableSet_Ioc)).aestronglyMeasurable
+  refine (YoungConvolution.eLpNorm_convolution_le_top_right volume hk hf).trans ?_
   gcongr
-  rw [eLpNorm_exponent_top (by fun_prop)]
+  rw [eLpNorm_exponent_top hf]
   refine eLpNormEssSup_le_of_ae_enorm_bound (ae_of_all _ fun x => ?_)
   by_cases hx : x ∈ norm ⁻¹' Ioc r R
   · rw [indicator_of_mem hx, enorm_norm, ← ofReal_norm, norm_mul, Complex.norm_real,

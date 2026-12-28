@@ -28,10 +28,11 @@ private def AMUXY.JFA.farVelocities : Set Z := {x | 1 < ‖x.1.1 - x.1.2‖}
 private theorem AMUXY.JFA.farVelocities_measurable : MeasurableSet farVelocities :=
   measurableSet_lt measurable_const (by fun_prop)
 
-private theorem AMUXY.JFA.root_weightedVelocityEnergy (p : ℝ) (f : V → ℝ) :
+private theorem AMUXY.JFA.root_weightedVelocityEnergy (p : ℝ) {f : V → ℝ}
+    (hf : AEStronglyMeasurable f volume) :
     weightedVelocityEnergy (2 * p) f ^ (1 / 2 : ℝ) =
       eLpNorm (fun v => bracket v ^ p * f v) 2 volume :=
-  (eLpNorm_two_bracket_mul_eq p f).symm
+  (eLpNorm_two_bracket_mul_eq p hf).symm
 
 private theorem AMUXY.JFA.root_weightedVelocityEnergy_mono (f : V → ℝ) {a b : ℝ} (hab : a ≤ b) :
     weightedVelocityEnergy a f ^ (1 / 2 : ℝ) ≤ weightedVelocityEnergy b f ^ (1 / 2 : ℝ) := by
@@ -103,7 +104,8 @@ private theorem AMUXY.JFA.cutoff_far_commutator_components {J : CollisionKernel 
 
 private theorem AMUXY.JFA.enorm_far_angularTerm_weighted_le {J : CollisionKernel 3} {s γ ℓ ρ : ℝ}
     (hk : Measurable J.kin) (hb : Measurable J.ang) (hkin : ∀ r ≥ 0, J.kin r = r ^ γ)
-    (f g h : V → ℝ) (E : ℝ≥0∞)
+    {f g h : V → ℝ} (hf : AEStronglyMeasurable f volume) (hg : AEStronglyMeasurable g volume)
+    (hh : AEStronglyMeasurable h volume) (E : ℝ≥0∞)
     (hZ : IntegrableOn (fun x : Z => M x.1.2 ^ ρ *
       (bracket (postVel x.1.1 x.1.2 x.2) ^ ℓ - bracket x.1.1 ^ ℓ) *
       f x.1.2 * g x.1.1 * h x.1.1) farVelocities J.collisionMeasure)
@@ -124,9 +126,11 @@ private theorem AMUXY.JFA.enorm_far_angularTerm_weighted_le {J : CollisionKernel
         E * L β f * L (a + β) g * L γ h := by
   intro β a L
   rw [integral_far_angularTerm (J := J) hk hb hkin f g h hZ]
-  have hn (b : ℝ) (u : V → ℝ) := root_weightedVelocityEnergy (b / 2) u
+  have hn (b : ℝ) {u : V → ℝ} (hu : AEStronglyMeasurable u volume) :=
+    root_weightedVelocityEnergy (b / 2) hu
   simp only [mul_div_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0)] at hn
-  simp_rw [L, hn]
+  simp only [L]
+  rw [hn _ hf, hn _ hg, hn _ hh]
   have heq : ℓ + γ - (a + β) / 2 = γ / 2 := by unfold a β; ring
   dsimp only [a, β] at heq
   simpa only [heq] using hCest
@@ -173,16 +177,18 @@ private theorem AMUXY.JFA.enorm_far_angularTerm_background_le {J : CollisionKern
   refine (enorm_far_angularTerm_weighted_le (s := s) (ρ := ρ) hk hb hkin F g h E hZ'
     (hCest hmeas)).trans ?_
   have hF : L β F ≤ ENNReal.ofReal A * L β f := by
-    have hn (u : V → ℝ) := root_weightedVelocityEnergy (β / 2) u
+    have hn {u : V → ℝ} (hu : AEStronglyMeasurable u volume) :=
+      root_weightedVelocityEnergy (β / 2) hu
     simp only [mul_div_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0)] at hn
     unfold L
-    rw [hn, hn]
+    rw [hn hmeas.aestronglyMeasurable, hn hf.aestronglyMeasurable]
     have hb (v : V) : |m₀ v / M v ^ ρ| ≤ A := by
       rw [abs_div, abs_of_pos (hMp v), div_le_iff₀ (hMp v)]
       exact hAmp v
-    apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-    exact ae_of_all _ fun v => by
-      simp only [F, Real.norm_eq_abs, abs_mul]
+    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+      ((continuous_bracket_rpow _).measurable.mul hmeas).aestronglyMeasurable
+      (ae_of_all _ fun v => ?_) 2
+    · simp only [F, Real.norm_eq_abs, abs_mul]
       rw [mul_left_comm A]
       exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (hb v) (abs_nonneg _))
         (abs_nonneg _)

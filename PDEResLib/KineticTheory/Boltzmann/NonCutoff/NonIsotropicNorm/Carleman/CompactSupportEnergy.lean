@@ -556,7 +556,7 @@ theorem exists_schwartz_approx_nonIsotropicEnergy_of_support
   have hmem : MemLp g 2 volume := by
     have h : (∫⁻ v : V, ENNReal.ofReal (g v ^ 2)) ≠ ⊤ := (ENNReal.add_ne_top.mp hfin).2
     rw [hL2 g hg, ENNReal.pow_ne_top_iff] at h
-    exact (h.resolve_right (by norm_num)).lt_top
+    exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (h.resolve_right (by norm_num)).lt_top
   let ρ (n : ℕ) := bumpOfRadius V (1 / ((n : ℝ) + 1))
   let L : ℝ →L[ℝ] ℝ →L[ℝ] ℝ := ContinuousLinearMap.lsmul ℝ ℝ
   let u (n : ℕ) := ((ρ n).normed volume ⋆[L, volume] g)

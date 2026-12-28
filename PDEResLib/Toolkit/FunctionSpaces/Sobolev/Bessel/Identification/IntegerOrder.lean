@@ -640,11 +640,12 @@ theorem exists_hasWeakFDeriv_of_lintegral_fourier_lt_top (hf : MemLp f 2)
     ∃ Df : E → E →L[ℝ] F, HasWeakFDeriv volume ⊤ f Df ∧ MemLp Df 2 ∧
       ∑ i, ∫⁻ x, ‖Df x (b i)‖ₑ ^ 2 = ∫⁻ ξ, ENNReal.ofReal ((2 * π * ‖ξ‖) ^ 2) *
         ‖(𝓕 (hf.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 := by
-  set Ff := (𝓕 (hf.toLp f) : Lp F 2 (volume : Measure E))
+  have hiff := memWkp_two_iff_lintegral_fourier_lt_top (k := 1) hf
+  generalize (𝓕 (hf.toLp f) : Lp F 2 (volume : Measure E)) = Ff at h hiff ⊢
   have hm : AEMeasurable (fun ξ => ‖Ff ξ‖ₑ ^ 2) volume :=
     (Lp.aestronglyMeasurable _).enorm.pow_const 2
   have h1 : MemWkp volume ⊤ 2 1 f := by
-    rw [memWkp_two_iff_lintegral_fourier_lt_top hf]
+    rw [hiff]
     calc _ ≤ ∫⁻ ξ, ENNReal.ofReal 2 * (‖Ff ξ‖ₑ ^ 2 +
           ENNReal.ofReal ((2 * π * ‖ξ‖) ^ 2) * ‖Ff ξ‖ₑ ^ 2) := by
           refine lintegral_mono fun ξ => ?_

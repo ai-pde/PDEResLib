@@ -739,7 +739,6 @@ private theorem iteratedFDeriv_pd_cutoffFn_eq_zero {R : ℝ} (hR : 0 < R) (l : F
     filter_upwards [h1.fderiv (𝕜 := ℝ)] with y hy
     simp [hy]
   rw [(h2.iteratedFDeriv ℝ p).eq_of_nhds, iteratedFDeriv_fun_zero]
-  rfl
 
 /-- `‖Dʲ(Σₗ (∂ₗχ_R) Aₗ)‖ ≤ C_E` for `j ≤ k` and `R ≥ 1` (`Aₗ` grows linearly, `∂χ_R = O(1/R)`
 is supported in `‖x‖ ≤ 3R`). -/
@@ -1049,7 +1048,7 @@ theorem exists_eLpNorm_op_convolution_le {C : ℝ} (hS : S.Regular C) :
     have hm : AEStronglyMeasurable
         (fun x => S.op v x - (ρ ⋆[lsmul ℝ ℝ, volume] (G : Sp n → St m)) x) :=
       ((S.continuous_op hv).sub hcG).aestronglyMeasurable
-    refine (PDEResLib.eLpNorm_le_of_enorm_le_boxKernel one_le_two hK'0 hε
+    refine (PDEResLib.eLpNorm_le_of_enorm_le_boxKernel one_le_two hK'0 hε hm
       (Lp.aestronglyMeasurable V) (Filter.Eventually.of_forall
         (S.enorm_op_convolution_sub_le h hS hε hM₀' hM₁' (hM₀ ε hε) (hM₁ ε hε)))).trans
       (le_of_eq ?_)

@@ -72,11 +72,12 @@ theorem sum_supNorm_pd_pd_le_c2Norm (f : (Fin d → ℝ) → ℝ) (i : Fin d) :
 /-! ### Multiplying by a bounded function -/
 
 /-- `‖φ F‖_{L^p} ≤ sup|φ| ‖F‖_{L^p}` for bounded `φ`. -/
-theorem eLpNorm_mul_le_supNorm_mul {φ F : (Fin d → ℝ) → ℝ} (hb : BddAbove (range fun x => ‖φ x‖))
+theorem eLpNorm_mul_le_supNorm_mul {φ F : (Fin d → ℝ) → ℝ} (hφ : Continuous φ)
+    (hb : BddAbove (range fun x => ‖φ x‖)) (hF : AEStronglyMeasurable F (vol (Fin d)))
     (p : ℝ≥0∞) :
     eLpNorm (fun x => φ x * F x) p (vol (Fin d))
       ≤ ENNReal.ofReal (supNorm φ) * eLpNorm F p (vol (Fin d)) := by
-  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop)
+  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hφ.aestronglyMeasurable.mul hF)
     (Eventually.of_forall fun x => ?_) _
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_right (norm_le_supNorm hb x) (norm_nonneg _)
@@ -88,7 +89,7 @@ theorem IsPeriodic.eLpNorm_mul_le_supNorm_mul
     (hF : AEStronglyMeasurable F (vol (Fin d))) (p : ℝ≥0∞) :
     eLpNorm (fun x => φ x * F x) p (vol (Fin d))
       ≤ ENNReal.ofReal (supNorm φ) * eLpNorm F p (vol (Fin d)) :=
-  Torus.eLpNorm_mul_le_supNorm_mul (hφ.bddAbove_norm hc) hF p
+  Torus.eLpNorm_mul_le_supNorm_mul hc (hφ.bddAbove_norm hc) hF p
 
 /-- `‖∇f ⬝ F‖_{L^p} ≤ Σᵢ sup|∂ᵢ f| ‖Fᵢ‖_{L^p}`. -/
 theorem eLpNorm_dotProduct_grad_le {f : (Fin d → ℝ) → ℝ} {F : (Fin d → ℝ) → Fin d → ℝ}
@@ -100,7 +101,7 @@ theorem eLpNorm_dotProduct_grad_le {f : (Fin d → ℝ) → ℝ} {F : (Fin d →
   rw [this]
   refine (eLpNorm_sum_le hp).trans ?_
   exact Finset.sum_le_sum fun i _ =>
-    (hf.pd i).eLpNorm_mul_le_supNorm_mul_of_continuous (continuous_pd hfc le_rfl i) (continuous_coord hF i) p
+    (hf.pd i).eLpNorm_mul_le_supNorm_mul (continuous_pd hfc le_rfl i) (continuous_coord hF i).aestronglyMeasurable p
 
 /-! ### The dilated antidivergence -/
 
@@ -189,7 +190,7 @@ theorem eLpNorm_bilinearAntidiv_nsmul_le (hf : IsPeriodic f) (hfc : ContDiff ℝ
     funext x; simp [bilinearAntidiv, hAdef, hwdef]
   have h1 : eLpNorm (fun x => f x * A x j) p (vol (Fin d))
       ≤ ENNReal.ofReal (supNorm f) * ((n : ℝ≥0∞)⁻¹ * (2 * G)) :=
-    (hf.eLpNorm_mul_le_supNorm_mul_of_continuous hfc.continuous (continuous_coord hAc j) p).trans (by gcongr; exact hAj j)
+    (hf.eLpNorm_mul_le_supNorm_mul hfc.continuous (continuous_coord hAc j).aestronglyMeasurable p).trans (by gcongr; exact hAj j)
   have hwbound : eLpNorm w p (vol (Fin d))
       ≤ ENNReal.ofReal (∑ i, supNorm (pd i f)) * ((n : ℝ≥0∞)⁻¹ * (2 * G)) := by
     refine (eLpNorm_dotProduct_grad_le hf hfc hAc hp).trans ?_
@@ -296,12 +297,12 @@ theorem eLpNorm_pd_bilinearAntidiv_nsmul_le (hf : IsPeriodic f) (hfc : ContDiff 
       ((contDiff_coord hAc j).differentiable one_ne_zero)]
     rfl
   have T1 : eLpNorm (fun x => pd i f x * A x j) p (vol (Fin d)) ≤ K * (2 * S) :=
-    ((hf.pd i).eLpNorm_mul_le_supNorm_mul_of_continuous (continuous_pd hfc1 le_rfl i)
-      (continuous_coord hAc.continuous j) p).trans
+    ((hf.pd i).eLpNorm_mul_le_supNorm_mul (continuous_pd hfc1 le_rfl i)
+      (continuous_coord hAc.continuous j).aestronglyMeasurable p).trans
       (by gcongr; exact hDi i; exact hAk j)
   have T2 : eLpNorm (fun x => f x * pd i (fun y => A y j) x) p (vol (Fin d)) ≤ K * (2 * S) :=
-    (hf.eLpNorm_mul_le_supNorm_mul_of_continuous hfc1.continuous
-      (continuous_pd (contDiff_coord hAc j) le_rfl i) p).trans (by gcongr; exact hpAk j)
+    (hf.eLpNorm_mul_le_supNorm_mul hfc1.continuous
+      (continuous_pd (contDiff_coord hAc j) le_rfl i).aestronglyMeasurable p).trans (by gcongr; exact hpAk j)
   have hwbound : eLpNorm w p (vol (Fin d)) ≤ K * (2 * S) := by
     refine (eLpNorm_dotProduct_grad_le hf hfc1 hAc.continuous hp).trans ?_
     calc ∑ k, ENNReal.ofReal (supNorm (pd k f)) * eLpNorm (fun x => A x k) p (vol (Fin d))
@@ -324,12 +325,12 @@ theorem eLpNorm_pd_bilinearAntidiv_nsmul_le (hf : IsPeriodic f) (hfc : ContDiff 
           refine Finset.sum_le_sum fun k _ => ?_
           refine (eLpNorm_add_le hp).trans ?_
           refine add_le_add ?_ ?_
-          · exact (((hf.pd k).pd i).eLpNorm_mul_le_supNorm_mul_of_continuous
+          · exact (((hf.pd k).pd i).eLpNorm_mul_le_supNorm_mul
               (continuous_pd (contDiff_pd (k := 1) hfc (by norm_num) k) le_rfl i)
-              (continuous_coord hAc.continuous k) p).trans
+              (continuous_coord hAc.continuous k).aestronglyMeasurable p).trans
               (by gcongr; exact hAk k)
-          · exact ((hf.pd k).eLpNorm_mul_le_supNorm_mul_of_continuous (continuous_pd hfc1 le_rfl k)
-              (continuous_pd (contDiff_coord hAc k) le_rfl i) p).trans
+          · exact ((hf.pd k).eLpNorm_mul_le_supNorm_mul (continuous_pd hfc1 le_rfl k)
+              (continuous_pd (contDiff_coord hAc k) le_rfl i).aestronglyMeasurable p).trans
               (by gcongr; exact hpAk k)
       _ = ENNReal.ofReal (∑ k, supNorm (pd i (pd k f))) * (2 * S)
             + ENNReal.ofReal (∑ k, supNorm (pd k f)) * (2 * S) := by

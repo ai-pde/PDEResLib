@@ -108,7 +108,7 @@ theorem memLp_phaseCollisionVector_iff (K : CollisionKernel 3) {f : Phase → �
   · intro h
     exact ENNReal.pow_ne_top h.eLpNorm_ne_top
   · intro h
-    refine lt_top_iff_ne_top.mpr ?_
+    refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_top_iff_ne_top.mpr ?_)
     intro he
     exact h (by rw [he, ENNReal.top_pow (by decide : (2 : ℕ) ≠ 0)])
 

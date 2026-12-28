@@ -451,7 +451,7 @@ private theorem exists_smooth_approx {T : ℝ} {F : ℝ → H}
   obtain ⟨Z, hZ, hZF⟩ := mem_closure_iff_seq_limit.1 (hDense (hF.toL1 F))
   choose Fm hFm using hZ
   have hm (j : ℕ) : IntegrableOn (Fm j) (Ioo 0 T) :=
-    memLp_one_iff_integrable.1 ((Fm j).memLp 1 μ)
+    memLp_one_iff_integrable.1 ((Fm j).memLp 1 one_ne_zero μ)
   refine ⟨Fm, hm, ?_⟩
   convert hZF using 1
   funext j
@@ -509,7 +509,7 @@ theorem exists_mild_dissipation (hD : HasDissipation S D) (hS : S.IsBound 1 0) {
     rw [he]
     exact D.mem_graph ⟨_, hD.domain_le hu⟩
   have hBound (P : 𝓢(ℝ, H)) : ‖G P‖ ≤ ∫ t in Ioo 0 T, ‖P t‖ := by
-    have hPi : IntegrableOn P (Ioo 0 T) := memLp_one_iff_integrable.1 (P.memLp 1 μ)
+    have hPi : IntegrableOn P (Ioo 0 T) := memLp_one_iff_integrable.1 (P.memLp 1 one_ne_zero μ)
     let A := ∫ t in Ioo 0 T, ‖P t‖
     have hA : 0 ≤ A := integral_nonneg fun _ => norm_nonneg _
     have hM (t : ℝ) (ht : t ∈ Ioo 0 T) : ‖S.mild 0 P t‖ ≤ A :=
@@ -543,8 +543,8 @@ theorem exists_mild_dissipation (hD : HasDissipation S D) (hS : S.IsBound 1 0) {
     linarith [sq_nonneg ‖S.mild 0 P T‖]
   have hSub (P Q : 𝓢(ℝ, H)) : G (P - Q) = G P - G Q := by
     apply Lp.ext
-    have hPi : IntegrableOn P (Ioo 0 T) := memLp_one_iff_integrable.1 (P.memLp 1 μ)
-    have hQi : IntegrableOn Q (Ioo 0 T) := memLp_one_iff_integrable.1 (Q.memLp 1 μ)
+    have hPi : IntegrableOn P (Ioo 0 T) := memLp_one_iff_integrable.1 (P.memLp 1 one_ne_zero μ)
+    have hQi : IntegrableOn Q (Ioo 0 T) := memLp_one_iff_integrable.1 (Q.memLp 1 one_ne_zero μ)
     filter_upwards [(hg (P - Q)).1.coeFn_toLp, (hg P).1.coeFn_toLp, (hg Q).1.coeFn_toLp,
       Lp.coeFn_sub (G P) (G Q), ae_restrict_mem measurableSet_Ioo] with t ht hp hq hz ht'
     change (G (P - Q)) t = _

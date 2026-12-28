@@ -407,7 +407,7 @@ theorem FPIter.tendsto_iteratedFDeriv_Winf (it : H.FPIter δ hR W1in Fmin Cb θ)
   rw [Finset.sum_range_sub (fun n => iteratedFDeriv ℝ k (jointW (it.W n)) p)]
   have h0 : jointW (it.W 0) = fun _ => 0 := by
     funext q; simp [jointW, it.W_zero]
-  rw [h0, iteratedFDeriv_fun_zero, Pi.zero_apply, sub_zero]
+  rw [h0, iteratedFDeriv_fun_zero, sub_zero]
 
 /-- `∂ₛʲW(s)` as the slice of the iterated derivative along `e = (1, 0)`. -/
 theorem iterDtW_eq_iteratedFDeriv_fpe {W : ℝ → MacroField} (hW : ContDiff ℝ ∞ (jointW W))

@@ -146,7 +146,8 @@ private theorem exists_rep (hab : a < b) (hi : IsCompactOperator i) (hj : Functi
 private theorem ae_norm_le_of_eLpNorm_top_le {E : Type*} [NormedAddCommGroup E] {μ : Measure ℝ}
     {f : ℝ → E} {C : ℝ≥0} (h : eLpNorm f ∞ μ ≤ C) : ∀ᵐ t ∂μ, ‖f t‖ ≤ C := by
   filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := μ)] with t ht
-  rw [eLpNorm_exponent_top (by fun_prop)] at h
+  rw [eLpNorm_exponent_top
+    (aestronglyMeasurable_of_eLpNorm_ne_top (h.trans_lt ENNReal.coe_lt_top).ne)] at h
   have := ht.trans h
   rw [← ofReal_norm, ← ENNReal.ofReal_coe_nnreal] at this
   exact (ENNReal.ofReal_le_ofReal_iff C.coe_nonneg).1 this

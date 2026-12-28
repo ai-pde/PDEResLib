@@ -292,7 +292,7 @@ theorem exists_lintegral_max_sub_rpow_le_of_memWkp {p : ℝ} (hp : 1 ≤ p) :
   have hI : ∀ {W : Set (EuclideanSpace ℝ (Fin d))}, W ⊆ B →
       eLpNorm f (ENNReal.ofReal p) (volume.restrict W) =
         (∫⁻ y in W, ENNReal.ofReal (max (u y - k) 0 ^ p)) ^ (1 / p) := fun hW => by
-    rw [eLpNorm_eq_lintegral_rpow hp0 hf0]
+    rw [eLpNorm_eq_lintegral_rpow hp0 hfm.aestronglyMeasurable hf0]
     congr 1
     refine lintegral_congr_ae ((hvu' hW).mono fun y hy => ?_)
     simp only [hf, hy.1]
@@ -305,7 +305,7 @@ theorem exists_lintegral_max_sub_rpow_le_of_memWkp {p : ℝ} (hp : 1 ≤ p) :
     change eLpNorm _ _ _ = _
     have hAB : volume.restrict A ≤ volume.restrict B := Measure.restrict_mono Set.inter_subset_left le_rfl
     have hm := hDvm.mono_measure hAB
-    rw [eLpNorm_eq_lintegral_rpow hp0 (fun _ => norm_nonneg _), Measure.restrict_congr_set hAeq]
+    rw [eLpNorm_eq_lintegral_rpow hp0 hm (fun _ => norm_nonneg _), Measure.restrict_congr_set hAeq]
     congr 1
     refine lintegral_congr_ae ?_
     filter_upwards [ae_restrict_of_ae_restrict_of_subset Set.inter_subset_left hvg] with y hy

@@ -372,6 +372,7 @@ theorem exists_lintegral_relative_rpow_schwartz_le_bessel {σ : ℝ}
     rw [show -((3 : ℝ) + σ * 2) = -3 - 2 * σ by ring, mul_comm, ENNReal.rpow_ofNat]
   rw [hsc, fracDiffENorm_two_sq_eq (F.memLp 2 two_ne_zero volume), mul_assoc]
   apply mul_le_mul_right
+  rw [← SchwartzMap.toLp_of_ne_zero F two_ne_zero]
   change fracFourierConst n σ *
     homogeneousSobolevENorm σ ((F.toLp 2 volume : Lp ℂ 2 (volume : Measure V)) :
       𝓢'(V, ℂ)) ^ 2 ≤ _

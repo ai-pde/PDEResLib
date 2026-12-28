@@ -84,7 +84,8 @@ theorem convolutionExistsAt_schwartz (K : 𝓢(V, ℂ)) {h : V → ℂ} (hh : Me
     (x : V) : ConvolutionExistsAt (K : V → ℂ) h x (ContinuousLinearMap.mul ℂ ℂ) volume := by
   obtain ⟨r', hr'⟩ := exists_inv_add_inv_eq_one r
   exact (YoungConvolution.convolutionExistsAt_mulC_iff volume _ _ x).mpr
-    (YoungConvolution.convolutionExistsAt_bilin_of_conjugate volume _ hr' (K.memLp r' volume)
+    (YoungConvolution.convolutionExistsAt_bilin_of_conjugate volume _ hr' (K.memLp r'
+      (by rintro rfl; simp at hr') volume)
       hh x)
 
 /-- Linearity of the convolution in a finite sum of Schwartz kernels, pointwise. -/
@@ -293,7 +294,7 @@ theorem blockFn_sum_window (j : ℕ) {h : V → ℂ} (hh : MemLp h r volume) :
     rw [FourierTransform.fourierInv_fourier_eq] at h1
     rw [kernel, ← SchwartzMap.convolution_apply, h1]
   rw [hsum, blockFn, ← YoungConvolution.convolution_assoc_mulC_of_memLp volume hr'
-    (k₁ := χ.kernel j) (𝓕⁻ (χ.blockSchwartz j) : 𝓢(V, ℂ)).integrable (M.memLp r' volume) hh,
+    (k₁ := χ.kernel j) (𝓕⁻ (χ.blockSchwartz j) : 𝓢(V, ℂ)).integrable (M.memLp r' (by rintro rfl; simp at hr') volume) hh,
     hKM, blockFn]
 
 /-- `S_N h → h` in `L^p` for `p < ∞`. -/

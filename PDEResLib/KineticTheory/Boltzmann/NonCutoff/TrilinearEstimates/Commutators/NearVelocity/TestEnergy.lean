@@ -28,7 +28,8 @@ private theorem fractionalEmbedding_schwartz {t : ℝ} (ht : 0 < t) (ht' : t < 1
   refine (pow_le_pow_left' hSob 2).trans ?_
   norm_num only [NNReal.coe_ofNat, ENNReal.coe_ofNat]
   rw [mul_pow, fracDiffENorm_two_sq_eq (H.memLp 2 two_ne_zero volume), hn, mul_assoc]
-  have hL : (H.memLp 2 two_ne_zero volume).toLp H = H.toLp 2 volume := rfl
+  have hL : (H.memLp 2 two_ne_zero volume).toLp H = H.toLp 2 volume :=
+    (SchwartzMap.toLp_of_ne_zero H two_ne_zero).symm
   rw [hL, Lp.toTemperedDistribution_toLp_eq, ← BesselPotentialSpace.toDistribution_ofSchwartz
     (s := t) (p := 2)]
   have h := BesselPotentialSpace.homogeneousSobolevENorm_le_enorm ht.le le_rfl

@@ -376,7 +376,7 @@ section Approx
 variable {n m : ℕ}
 
 /-- Triangle inequality in `L²` for a pointwise bound. -/
-theorem eLpNorm_le_add3 {f a b w : Sp n → St m} (ha : AEStronglyMeasurable a)
+theorem eLpNorm_le_add3 {f a b w : Sp n → St m} (hf : AEStronglyMeasurable f) (ha : AEStronglyMeasurable a)
     (hb : AEStronglyMeasurable b) (hw : AEStronglyMeasurable w) {r : ℝ}
     (h : ∀ x, ‖f x‖ ≤ ‖a x‖ + ‖b x‖ + r * ‖w x‖) :
     eLpNorm f 2 volume ≤
@@ -386,7 +386,7 @@ theorem eLpNorm_le_add3 {f a b w : Sp n → St m} (ha : AEStronglyMeasurable a)
   let W : Sp n → ℝ := fun x => ‖w x‖
   have hmono : eLpNorm f 2 volume ≤
       eLpNorm (A + B + r • W) 2 volume :=
-    eLpNorm_mono_eNorm_ae (by fun_prop)
+    eLpNorm_mono_eNorm_ae hf
       (Filter.Eventually.of_forall fun x => by
         rw [← ofReal_norm, ← ofReal_norm]
         exact ENNReal.ofReal_le_ofReal ((h x).trans (le_abs_self _)))
@@ -610,7 +610,7 @@ theorem exists_test_approx {U F : L2 n m}
             rw [add_sub_cancel]
         _ ≤ _ := norm_add_le _ _
     have hcF := hρc.continuous_convolution_left (lsmul ℝ ℝ) hρ hFl
-    refine (eLpNorm_le_add3 hcF.aestronglyMeasurable
+    refine (eLpNorm_le_add3 (by fun_prop) hcF.aestronglyMeasurable
       ((S.continuous_op hv).sub hcF).aestronglyMeasurable hv.continuous.aestronglyMeasurable
       hpt).trans ?_
     have h1 : eLpNorm (ρ ⋆[lsmul ℝ ℝ, volume] (F : Sp n → St m)) 2 volume ≤
@@ -621,7 +621,7 @@ theorem exists_test_approx {U F : L2 n m}
       have hm : AEStronglyMeasurable
           (fun x => S.op v x - (ρ ⋆[lsmul ℝ ℝ, volume] (F : Sp n → St m)) x) :=
         ((S.continuous_op hv).sub hcF).aestronglyMeasurable
-      refine (PDEResLib.eLpNorm_le_of_enorm_le_boxKernel one_le_two hK'0 hε
+      refine (PDEResLib.eLpNorm_le_of_enorm_le_boxKernel one_le_two hK'0 hε hm
         (Lp.aestronglyMeasurable U) (Filter.Eventually.of_forall
           (S.enorm_op_convolution_sub_le h hS hε hM₀' hM₁' (hM₀ ε hε) (hM₁ ε hε)))).trans
         (le_of_eq ?_)

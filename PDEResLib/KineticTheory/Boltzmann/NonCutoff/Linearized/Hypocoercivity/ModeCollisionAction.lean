@@ -95,6 +95,7 @@ theorem IsModeVelocityCollisionAction.starProjection_eq_zero {K : CollisionKerne
     rw [macroProj_macroBasis one_pos (by decide : 0 < 3)]
     exact funext (macroBasisSchwartz_apply i)
   have e := h.pairing ψ ψ.continuous.measurable (ψ.memLp 2 two_ne_zero volume) hψ
+  rw [← SchwartzMap.toLp_of_ne_zero ψ two_ne_zero] at e
   change ⟪l, ψ.toLp 2 volume⟫ = _ at e
   rw [show (∫ z, linearizedDifference f z * linearizedDifference ψ z ∂K.collisionMeasure) = 0 by
     simp only [he, linearizedDifference_macroProj_eq_zero, mul_zero, integral_zero], mul_zero] at e
@@ -140,7 +141,8 @@ theorem exists_modeVelocityCollisionMoment_le {K : CollisionKernel 3} {s γ : �
     refine (sq_eq_sq₀ (norm_nonneg _) (by positivity)).1 ?_
     rw [he, mul_pow, Real.sq_sqrt ENNReal.toReal_nonneg]
     ring
-  have hφPair : ⟪l, φ.toLp 2 volume⟫ = _ := h.pairing φ hφ (φ.memLp 2 two_ne_zero volume) hφD
+  have hφPair := h.pairing φ hφ (φ.memLp 2 two_ne_zero volume) hφD
+  rw [← SchwartzMap.toLp_of_ne_zero φ two_ne_zero] at hφPair
   rw [real_inner_comm, hφPair, ← hpair, abs_mul]
   rw [show |-(1 / 4 : ℝ)| = 1 / 4 by norm_num]
   have hb : |⟪F, G⟫| ≤ ‖F‖ * ‖G‖ := by

@@ -244,7 +244,9 @@ theorem fd_pow_bound {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [Fin
         exact (sub_eq_zero.1 this).symm
       have := hev z _ (sub_ne_zero.2 hne) hbw
       exact_mod_cast this
-  have hρ := spectrum.spectralRadius_lt_of_forall_lt b hσ
+  have hρ := spectrum.spectralRadius_lt_of_forall_lt b (r := r') fun z hz => by
+    rw [enorm_eq_nnnorm]
+    exact ENNReal.coe_lt_coe.2 (hσ z hz)
   have hev2 : ∀ᶠ n : ℕ in Filter.atTop, (‖b ^ n‖₊ : ENNReal) ^ (1 / n : ℝ) < (r' : ENNReal) :=
     (spectrum.pow_nnnorm_pow_one_div_tendsto_nhds_spectralRadius b).eventually
       (gt_mem_nhds hρ)

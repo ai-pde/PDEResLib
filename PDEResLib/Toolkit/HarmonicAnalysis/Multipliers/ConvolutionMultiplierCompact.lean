@@ -113,7 +113,7 @@ theorem eLpNorm_Tfun_le {a K g : G → ℝ} {M : ℝ}
     eLpNorm (Tfun a K g) 2 volume ≤ ENNReal.ofReal M * (eLpNorm K 1 volume * eLpNorm g 2 volume) := by
   have h1 : eLpNorm (Tfun a K g) 2 volume ≤
       ENNReal.ofReal M * eLpNorm (conv K g) 2 volume := by
-    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) hm (g := conv K g)
+    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm (g := conv K g)
       (Filter.Eventually.of_forall fun x => ?_)
     rw [Tfun, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
     exact mul_le_mul_of_nonneg_right (haM x) (abs_nonneg _)
@@ -270,24 +270,18 @@ section Multiplier
 
 variable {a : EuclideanSpace ℝ (Fin n) → ℝ} {M : ℝ}
 
-theorem eLpNorm_mul_le (haM : ∀ x, |a x| ≤ M) {g : G → ℝ} :
+theorem eLpNorm_mul_le (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) {g : G → ℝ}
+    (hg : AEStronglyMeasurable g volume) :
     eLpNorm (fun x => a x * g x) 2 volume ≤
       ENNReal.ofReal M * eLpNorm g 2 volume := by
-  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop)
+  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (ha.aestronglyMeasurable.mul hg)
     (g := g) (Filter.Eventually.of_forall fun x => ?_) _
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
   exact mul_le_mul_of_nonneg_right (haM x) (abs_nonneg _)
 
-private theorem eLpNorm_mul_le_of_measurable (ha : Measurable a) (haM : ∀ x, |a x| ≤ M)
-    {g : G → ℝ} (hg : AEStronglyMeasurable g volume) :
-    eLpNorm (fun x => a x * g x) 2 volume ≤ ENNReal.ofReal M * eLpNorm g 2 volume := by
-  have hm : AEStronglyMeasurable (fun x => a x * g x) volume := ha.aestronglyMeasurable.mul hg
-  simpa only []
-    using eLpNorm_mul_le haM (g := g)
-
 theorem memLp_mul (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) {g : G → ℝ} (hg : MemLp g 2 volume) :
     MemLp (fun x => a x * g x) 2 volume :=
-  (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <| (eLpNorm_mul_le_of_measurable ha haM hg.aestronglyMeasurable).trans_lt
+  (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <| (eLpNorm_mul_le ha haM hg.aestronglyMeasurable).trans_lt
     (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hg.eLpNorm_lt_top)
 
 /-- The multiplication operator `g ↦ a g` on `L²`. -/
@@ -312,7 +306,7 @@ noncomputable def MulOp (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) :
       change ‖MemLp.toLp (fun x => a x * g x) (memLp_mul ha haM (Lp.memLp g))‖ ≤ M * ‖g‖
       rw [Lp.norm_toLp, Lp.norm_def]
       have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (Lp.memLp g).eLpNorm_ne_top)
-        (eLpNorm_mul_le_of_measurable ha haM (Lp.aestronglyMeasurable g))
+        (eLpNorm_mul_le ha haM (Lp.aestronglyMeasurable g))
       rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal hM] at h)
 
 theorem coeFn_MulOp (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) (g : Lp ℝ 2 (volume : Measure G)) :
@@ -485,8 +479,8 @@ theorem eLpNorm_indicator_ball_const (R c : ℝ) :
 theorem memLp_extB (R : ℝ)
     (u : BoundedContinuousFunction (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) R) ℝ) :
     MemLp (extB R u) 2 volume := by
-  refine lt_of_le_of_lt (eLpNorm_mono (measurable_extB R u).aestronglyMeasurable
-    (norm_extB_le R u)) ?_
+  refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_of_le_of_lt (eLpNorm_mono (measurable_extB R u).aestronglyMeasurable
+    (norm_extB_le R u)) ?_)
   rw [eLpNorm_indicator_ball_const]
   exact ENNReal.mul_lt_top enorm_lt_top
     (ENNReal.rpow_lt_top_of_nonneg (by norm_num) (isCompact_closedBall _ _).measure_lt_top.ne)

@@ -339,9 +339,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 open FrobeniusMultilinear
 
+variable [Fact (1 ≤ p)]
+
 /-- For noninteger `s`, the difference quotient of order `σ = Int.fract s` of `D^k u` is in
 `Lᵖ(Ω × Ω)`. -/
-theorem memLp_fracDiffQuot_derivLp [Fact (1 ≤ p)] (u : WspSpace μ Ω p s F) (hs : Int.fract s ≠ 0) :
+theorem memLp_fracDiffQuot_derivLp (u : WspSpace μ Ω p s F) (hs : Int.fract s ≠ 0) :
     MemLp (fracDiffQuot p (Int.fract s) (u.toWkpSpace.derivLp ⌊s⌋₊ le_rfl)) p
       ((μ.restrict Ω).prod (μ.restrict Ω)) := by
   refine memLp_fracDiffQuot (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne' (Lp.aestronglyMeasurable _) ?_
@@ -468,8 +470,6 @@ theorem toProdLp_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SM
 /-- `toProdLp` is injective, since its first component determines `u`. -/
 theorem toProdLp_injective : Function.Injective (toProdLp μ Ω p s F) :=
   fun _ _ h => toWkpSpace_injective (congrArg WithLp.fst h)
-
-variable [Fact (1 ≤ p)]
 
 /-- The **fractional Sobolev norm** on `W^{s,p}(Ω; F)`, induced by `WspSpace.toProdLp`. -/
 instance instNormedAddCommGroup : NormedAddCommGroup (WspSpace μ Ω p s F) :=

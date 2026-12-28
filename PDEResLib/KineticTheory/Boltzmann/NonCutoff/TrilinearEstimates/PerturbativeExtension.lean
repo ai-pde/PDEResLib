@@ -288,7 +288,7 @@ private theorem exists_oneSidedTerm_eq_min (β : ℝ) {f g : V → ℝ}
       · exact ⟨false, (by intro h; cases h), fun _ => hG, by rw [min_eq_right h]; rfl⟩
     · have ht : eLpNorm g 2 volume = ⊤ := by
         by_contra! hv
-        exact hG (memLp_iff.mpr hv.lt_top)
+        exact hG ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hv.lt_top)
       refine ⟨true, fun _ => hF, (by intro h; cases h), ?_⟩
       unfold oneSidedTerm
       simp only [if_true]
@@ -298,7 +298,7 @@ private theorem exists_oneSidedTerm_eq_min (β : ℝ) {f g : V → ℝ}
   · have hG := hm.resolve_left hF
     have ht : eLpNorm f 2 volume = ⊤ := by
       by_contra! hv
-      exact hF (memLp_iff.mpr hv.lt_top)
+      exact hF ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hv.lt_top)
     refine ⟨false, (by intro h; cases h), fun _ => hG, ?_⟩
     unfold oneSidedTerm
     simp only [Bool.false_eq_true, if_false]
@@ -620,14 +620,14 @@ theorem exists_energyPerturbationPairing_and_enorm_le_of_kineticPower
     have ht (v : V → ℝ) (hv : Measurable v) (hL : ¬MemLp v 2 volume) :
         eLpNorm v 2 volume = ⊤ := by
       by_contra! hh
-      exact hL (memLp_iff.mpr hh.lt_top)
+      exact hL ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hh.lt_top)
     have hn (v : V → ℝ) (hv : Measurable v) (hL : ¬MemLp v 2 volume) : N v ≠ 0 := by
       intro hn
       have he : weightedSize (2 * (s + γ / 2)) v = 0 := by
         unfold weightedSize
         rw [show 2 * (s + γ / 2) / 2 = s + γ / 2 by ring]
         exact hn
-      exact hL (memLp_iff.mpr
+      exact hL ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
         ((eLpNorm_eq_zero_of_weightedSize_eq_zero hv he).symm ▸ ENNReal.zero_lt_top))
     rw [ht f hf h'.1, ht g hg h'.2, ENNReal.top_mul (hn g hg h'.2),
       ENNReal.mul_top (hn f hf h'.1), min_self] at hmin

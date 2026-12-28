@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
+import PDEResLib.Toolkit.MeasureTheory.Lp.NormCongr
 import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
@@ -718,6 +719,22 @@ theorem MemWkp.memLp_weakFDeriv (h : MemWkp μ Ω p k f) (hk : 1 ≤ k) :
     MemLp (weakFDeriv μ Ω f) p (μ.restrict Ω) :=
   (continuousMultilinearCurryFin1 ℝ E F : (E [×1]→L[ℝ] F) →L[ℝ] E →L[ℝ] F).comp_memLp'
     (h.memLp_weakIteratedFDeriv hk)
+
+/-- For `f ∈ W^{k,p}(Ω)` and `j < k`, the weak differential of `D^j f` is in `L^q(Ω)` when
+`D^{j+1} f` is. -/
+theorem MemWkp.memLp_weakFDeriv_weakIteratedFDeriv {q : ℝ≥0∞} (h : MemWkp μ Ω p k f) (hj : j < k)
+    (hD : MemLp (weakIteratedFDeriv μ Ω (j + 1) f) q (μ.restrict Ω)) :
+    MemLp (weakFDeriv μ Ω (weakIteratedFDeriv μ Ω j f)) q (μ.restrict Ω) := by
+  have hae := (h.hasWeakFDeriv_weakIteratedFDeriv hj).weakFDeriv_ae_eq
+  have hm : AEStronglyMeasurable (fun x => continuousMultilinearCurryLeftEquiv ℝ
+      (fun _ : Fin (j + 1) => E) F (weakIteratedFDeriv μ Ω (j + 1) f x)) (μ.restrict Ω) :=
+    (continuousMultilinearCurryLeftEquiv ℝ
+      (fun _ : Fin (j + 1) => E) F).continuous.comp_aestronglyMeasurable hD.aestronglyMeasurable
+  refine hD.congr_norm (hm.congr hae.symm) ?_
+  filter_upwards [hae] with x hx
+  rw [hx]
+  exact ((continuousMultilinearCurryLeftEquiv ℝ
+    (fun _ : Fin (j + 1) => E) F).norm_map _).symm
 
 /-- **Consistency**: for `f ∈ C¹(Ω)` and an additive Haar measure, the weak differential is the
 classical one, a.e. on `Ω`. -/

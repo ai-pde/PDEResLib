@@ -323,7 +323,7 @@ theorem eLpNorm_pdIter_mul_le {b h : (Fin d → ℝ) → ℝ} (hb : ContDiff ℝ
       ≤ ENNReal.ofReal (2 ^ k * B * H * Λ ^ k) := by
   induction k generalizing b h H with
   | zero =>
-    have h0 := eLpNorm_mul_le_of_abs_le (F := h) hbp hb.continuous hh.continuous hB (fun x => hbB 0 le_rfl x) p
+    have h0 := eLpNorm_mul_le_of_abs_le (F := h) hbp hb.continuous hh.continuous.aestronglyMeasurable hB (fun x => hbB 0 le_rfl x) p
     have h1 : eLpNorm h p (vol (Fin d)) ≤ ENNReal.ofReal H := by simpa [pdIter_zero] using hhH 0 le_rfl
     calc eLpNorm (pdIter σ 0 fun x => b x * h x) p (vol (Fin d))
         ≤ ENNReal.ofReal B * eLpNorm h p (vol (Fin d)) := h0
@@ -590,20 +590,20 @@ theorem eLpNorm_dirAntidiv_le (hf : IsPeriodic f) (hfc : ContDiff ℝ ∞ f) (hm
   have hG : ∀ j, ∀ x, |oscDir σ m θ j x| ≤ ((m : ℝ)⁻¹) ^ j := fun j x => abs_oscDir_le hm j x
   rw [dirAntidiv_eq]
   refine (eLpNorm_add_le hp).trans (add_le_add ?_ ?_)
-  · refine (eLpNorm_smul_unitVec_le hS.continuous σ p).trans ?_
+  · refine (eLpNorm_smul_unitVec_le hS.continuous.aestronglyMeasurable σ p).trans ?_
     refine (eLpNorm_fun_sum_le _ (fun k _ => (contDiff_dirTerm hfc _ k (k + 1)).continuous)
       hp).trans ?_
     refine Finset.sum_le_sum fun k _ => ?_
     rw [← ofReal_inv_natCast_pow hm]
     exact eLpNorm_sign_mul_le (isPeriodic_oscDir σ m θ (k + 1))
-      (contDiff_oscDir σ m θ (k + 1)).continuous (contDiff_pdIter hfc k).continuous
+      (contDiff_oscDir σ m θ (k + 1)).continuous (contDiff_pdIter hfc k).continuous.aestronglyMeasurable
       (by positivity) (hG (k + 1)) k p
   · refine (eLpNorm_le_sum_eLpNorm_apply (continuous_antidiv hh.continuous) hp).trans ?_
     have hN : eLpNorm (fun y => (-1 : ℝ) ^ N * pdIter σ N f y * oscDir σ m θ N y) p (vol (Fin d))
         ≤ ((m : ℝ≥0∞)⁻¹) ^ N * eLpNorm (pdIter σ N f) p (vol (Fin d)) := by
       rw [← ofReal_inv_natCast_pow hm]
       exact eLpNorm_sign_mul_le (isPeriodic_oscDir σ m θ N)
-        (contDiff_oscDir σ m θ N).continuous (contDiff_pdIter hfc N).continuous
+        (contDiff_oscDir σ m θ N).continuous (contDiff_pdIter hfc N).continuous.aestronglyMeasurable
         (by positivity) (hG N) N p
     calc ∑ j, eLpNorm (fun x => antidiv
           (fun y => (-1 : ℝ) ^ N * pdIter σ N f y * oscDir σ m θ N y) x j) p (vol (Fin d))
@@ -644,14 +644,14 @@ theorem eLpNorm_pd_dirAntidiv_le (hf : IsPeriodic f) (hfc : ContDiff ℝ ∞ f) 
     intro j k
     rw [← ofReal_inv_natCast_pow hm]
     exact eLpNorm_sign_mul_le (isPeriodic_oscDir σ m θ j)
-      (contDiff_oscDir σ m θ j).continuous (contDiff_pdIter hfi k).continuous (by positivity) (hG j) k p
+      (contDiff_oscDir σ m θ j).continuous (contDiff_pdIter hfi k).continuous.aestronglyMeasurable (by positivity) (hG j) k p
   have hB : ∀ j k : ℕ, eLpNorm (fun x => (-1 : ℝ) ^ k * pdIter σ k f x * pd i (oscDir σ m θ j) x)
       p (vol (Fin d)) ≤ ENNReal.ofReal (2 * Real.pi * m) * ((m : ℝ≥0∞)⁻¹) ^ j
         * eLpNorm (pdIter σ k f) p (vol (Fin d)) := by
     intro j k
     rw [← ofReal_inv_natCast_pow hm, ← ENNReal.ofReal_mul hm0]
     exact eLpNorm_sign_mul_le ((isPeriodic_oscDir σ m θ j).pd i)
-      (contDiff_pd_smooth (contDiff_oscDir σ m θ j) i).continuous (contDiff_pdIter hfc k).continuous (by positivity)
+      (contDiff_pd_smooth (contDiff_oscDir σ m θ j) i).continuous (contDiff_pdIter hfc k).continuous.aestronglyMeasurable (by positivity)
       (fun x => abs_pd_oscDir_le hm i j x) k p
   have hcA : ∀ j k : ℕ, Continuous
       (fun x => (-1 : ℝ) ^ k * pdIter σ k (pd i f) x * oscDir σ m θ j x) := fun j k =>
@@ -678,7 +678,8 @@ theorem eLpNorm_pd_dirAntidiv_le (hf : IsPeriodic f) (hfc : ContDiff ℝ ∞ f) 
   refine (eLpNorm_add_le hp).trans
     (add_le_add ?_ ?_)
   · refine (eLpNorm_smul_unitVec_le
-      (continuous_finsetSum _ fun k _ => (hcA (k + 1) k).add (hcB (k + 1) k)) σ p).trans ?_
+      (continuous_finsetSum _ fun k _ =>
+        (hcA (k + 1) k).add (hcB (k + 1) k)).aestronglyMeasurable σ p).trans ?_
     refine (eLpNorm_fun_sum_le _ (fun k _ => (hcA (k + 1) k).add (hcB (k + 1) k)) hp).trans ?_
     refine Finset.sum_le_sum fun k _ => ?_
     refine (eLpNorm_fun_add_le (hcA (k + 1) k) (hcB (k + 1) k) hp).trans ?_
@@ -701,7 +702,7 @@ theorem eLpNorm_pd_dirAntidiv_le (hf : IsPeriodic f) (hfc : ContDiff ℝ ∞ f) 
         ≤ ((m : ℝ≥0∞)⁻¹) ^ N * eLpNorm (pdIter σ N f) p (vol (Fin d)) := by
       rw [← ofReal_inv_natCast_pow hm]
       exact eLpNorm_sign_mul_le (isPeriodic_oscDir σ m θ N)
-        (contDiff_oscDir σ m θ N).continuous (contDiff_pdIter hfc N).continuous
+        (contDiff_oscDir σ m θ N).continuous (contDiff_pdIter hfc N).continuous.aestronglyMeasurable
         (by positivity) (hG N) N p
     have hN' : eLpNorm (pd i fun y => (-1 : ℝ) ^ N * pdIter σ N f y * oscDir σ m θ N y) p
         (vol (Fin d)) ≤ ((m : ℝ≥0∞)⁻¹) ^ N * eLpNorm (pdIter σ N (pd i f)) p (vol (Fin d))

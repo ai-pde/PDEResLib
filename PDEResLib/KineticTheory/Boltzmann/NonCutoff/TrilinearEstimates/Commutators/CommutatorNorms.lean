@@ -30,7 +30,7 @@ private theorem AMUXY.JFA.eLpNorm_schwartz_weightedMeasure (p : ℝ) (f : S) :
   let w := ContinuousWeight.bracketRpow V (2 * p)
   have h := eLpNorm_sqrt_smul (μ := (volume : Measure V))
     w.continuous_of_top.measurable.aemeasurable (ae_of_all _ fun v => (w.pos_of_top v).le)
-    (f : V → ℝ)
+    f.continuous.aestronglyMeasurable
   have hmul : AEStronglyMeasurable (fun v => √(w v) • f v) (volume : Measure V) :=
     w.continuous_of_top.measurable.sqrt.aestronglyMeasurable.smul f.continuous.aestronglyMeasurable
   have hw (v : V) : Real.sqrt (w v) = bracket v ^ p := by
@@ -74,7 +74,7 @@ def NonCutoff.IsPowerLawNonCutoff.schwartzToVelocityDissipation
   ⟨WithLp.toLp 2 (h.toLp 2 volume,
       (hK.memLp_schwartz_collisionVector h).toLp (velocityCollisionVector h)),
     (MemLp.coeFn_toLp (hK.memLp_schwartz_collisionVector h)).trans
-      (velocityCollisionVector_congr_ae K (h.coeFn_toLp two_ne_zero)).symm⟩
+      (velocityCollisionVector_congr_ae K (h.coeFn_toLp two_ne_zero volume)).symm⟩
 
 /-- The collision coordinate has the original dissipation seminorm on Schwartz tests. -/
 theorem NonCutoff.IsPowerLawNonCutoff.enorm_schwartzToVelocityDissipation_snd

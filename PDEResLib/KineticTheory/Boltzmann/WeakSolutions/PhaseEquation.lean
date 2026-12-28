@@ -65,7 +65,7 @@ theorem locallyIntegrable_of_ae_velocityL2_bound {d : ℕ} {T : ℝ}
       filter_upwards [ae_restrict_of_ae ht] with x hx
       have hm : AEStronglyMeasurable (fun v => F (t, x, v)) μv :=
         (hF.comp (measurable_const.prodMk (measurable_const.prodMk measurable_id))).aestronglyMeasurable
-      rw [← eLpNorm_two_sq (by fun_prop)]
+      rw [← eLpNorm_two_sq hm]
       exact pow_le_pow_left'
         ((eLpNorm_mono_measure (fun v => F (t, x, v)) Measure.restrict_le_self).trans hx) 2
     · rw [lintegral_const]

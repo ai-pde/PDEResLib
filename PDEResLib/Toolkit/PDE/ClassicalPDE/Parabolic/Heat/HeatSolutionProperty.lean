@@ -108,8 +108,12 @@ lemma integral_radial_1D_equiv {δ s : ℝ} {n : ℕ} (hs : 0 < s) (hn : n ≠ 0
       calc y = 1 * y := by ring
            _ = (s * s⁻¹) * y := by rw [hs_inv]
            _ = s * (s⁻¹ * y) := by ring
-    nth_rewrite 1 [h_y]
-    dsimp only [Set.indicator, Set.mem_setOf_eq]
+    have hind : Set.indicator {w : ℝ | δ / s ≤ |s⁻¹ * w|} (fun w =>
+        Real.exp (-(s⁻¹ * w)^2)) y = Set.indicator {u : ℝ | δ / s ≤ |u|}
+          (fun u => Real.exp (-u^2)) (s⁻¹ * y) := by
+      simp only [Set.indicator_apply, Set.mem_setOf_eq]
+    beta_reduce
+    rw [← h_y, hind]
 
   rw [h_eq]
   rw [integral_comp_mul_Ioi_left (fun w => (s * w) ^ (n - 1) * Set.indicator {u : ℝ | δ / s ≤ |u|}
@@ -196,9 +200,9 @@ lemma heatTail_changeOfVariablesND {α t δ : ℝ} {n : ℕ} (x : E n) (hα : 0 
         heatKernelND α (x - y) t) y =
                 ∫ y : E n, (fun z => Set.indicator {w : E n | δ ≤ ‖w‖} (fun w =>
                     heatKernelND α w t) z) (y - x) := by
-      congr 1
-      ext y
-      dsimp only
+      refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
+      change Set.indicator {y : E n | δ ≤ ‖y - x‖} (fun y => heatKernelND α (x - y) t) y =
+        Set.indicator {w : E n | δ ≤ ‖w‖} (fun w => heatKernelND α w t) (y - x)
       by_cases hz : δ ≤ ‖y - x‖
       · have h_mem1 : y ∈ {y' : E n | δ ≤ ‖y' - x‖} := hz
         have h_mem2 : y - x ∈ {w : E n | δ ≤ ‖w‖} := hz
@@ -235,8 +239,8 @@ lemma heatTail_changeOfVariablesND {α t δ : ℝ} {n : ℕ} (x : E n) (hα : 0 
       Real.exp (-‖z‖^2 / (4 * α * t))) z =
                            ∫ z : E n, Set.indicator {w : E n | δ / s ≤ ‖s⁻¹ • w‖} (fun w =>
                                Real.exp (-‖s⁻¹ • w‖^2)) z := by
-    congr 1
-    ext z
+    refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun z => ?_)
+    beta_reduce
     have h_norm : ‖s⁻¹ • z‖ = s⁻¹ * ‖z‖ := by
       rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hs)]
     have h_sq : ‖s⁻¹ • z‖^2 = ‖z‖^2 / (4 * α * t) := by

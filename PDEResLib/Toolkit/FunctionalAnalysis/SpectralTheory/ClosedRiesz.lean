@@ -338,8 +338,10 @@ private theorem crS_apply (hr : 0 ≤ r) (hS : sphere c r ⊆ resolventSet A) {�
     crS A c r μ x = crK • ∮ z in C(c, r), (μ - z)⁻¹ • resolvent A z x := by
   rw [crS, smul_apply]
   congr 1
-  exact cr_clm_comm (ContinuousLinearMap.apply ℂ X x)
-    (((cr_inv_cont hμ).smul (cr_cont hS)).circleIntegrable hr)
+  have hi : CircleIntegrable (fun z => (μ - z)⁻¹ • resolvent A z) c r :=
+    ((cr_inv_cont hμ).smul (cr_cont hS)).circleIntegrable hr
+  have h := cr_clm_comm (ContinuousLinearMap.apply ℂ X x) hi
+  simpa only [ContinuousLinearMap.apply_apply, smul_apply] using h
 
 omit [CompleteSpace X] in
 private theorem cr_int_inv_out {μ : ℂ} (hr : 0 ≤ r) (hμ : μ ∉ closedBall c r) :

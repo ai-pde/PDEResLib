@@ -76,9 +76,10 @@ theorem memWkpZero_cutoff_posPart_sub {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 /-! ### Elementary estimates -/
 
 /-- `‖f‖₂² = ∫ f²`. -/
-theorem eLpNorm_two_rpow_two {α : Type*} [MeasurableSpace α] {μ : Measure α} (f : α → ℝ) :
+theorem eLpNorm_two_rpow_two {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : α → ℝ}
+    (hf : AEStronglyMeasurable f μ) :
     eLpNorm f 2 μ ^ (2 : ℝ) = ∫⁻ x, ENNReal.ofReal (f x ^ 2) ∂μ := by
-  rw [ENNReal.rpow_two, eLpNorm_two_sq (by fun_prop)]
+  rw [ENNReal.rpow_two, eLpNorm_two_sq hf]
   refine lintegral_congr fun x => ?_
   rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
 
@@ -98,7 +99,7 @@ theorem setLIntegral_sq_le_measure_rpow_mul {α : Type*} [MeasurableSpace α] {�
     hw.aestronglyMeasurable
   rw [Measure.restrict_apply_univ, ENNReal.toReal_ofNat, ENNReal.toReal_ofReal (by positivity)]
     at hH
-  rw [← eLpNorm_two_rpow_two]
+  rw [← eLpNorm_two_rpow_two hw.aestronglyMeasurable]
   calc eLpNorm w 2 (μ.restrict A) ^ (2 : ℝ)
       ≤ (eLpNorm w (ENNReal.ofReal q) (μ.restrict A) * μ A ^ (1 / 2 - 1 / q)) ^ (2 : ℝ) :=
         ENNReal.rpow_le_rpow hH zero_le_two
@@ -247,7 +248,7 @@ theorem exists_parabolic_lintegral_max_sub_sq_le_of_memWkp (d : ℕ+) :
       have h2 : eLpNorm (fun x => w (s, x)) 2 (volume.restrict B) ^ (2 : ℝ) ≤ M := by
         have hm : AEStronglyMeasurable (fun x => w (s, x)) (volume.restrict B) :=
           (hwm.comp (measurable_const.prodMk measurable_id)).aestronglyMeasurable
-        rw [eLpNorm_two_rpow_two]
+        rw [eLpNorm_two_rpow_two hm]
         exact (lintegral_mono fun x => ENNReal.ofReal_le_ofReal (hwf (s, x))).trans hs
       calc eLpNorm (fun x => w (s, x)) 2 (volume.restrict B)
           = (eLpNorm (fun x => w (s, x)) 2 (volume.restrict B) ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
@@ -270,7 +271,8 @@ theorem exists_parabolic_lintegral_max_sub_sq_le_of_memWkp (d : ℕ+) :
       calc _ ≤ ((d : ℕ) : ℝ) * (2 * (S.indicator g y ^ 2 + (c * f y) ^ 2)) :=
             mul_le_mul_of_nonneg_left add_sq_le hd.le
         _ = _ := by ring
-    rw [show γ = eLpNorm G 2 (volume.restrict Q) from rfl, eLpNorm_two_rpow_two]
+    rw [show γ = eLpNorm G 2 (volume.restrict Q) from rfl,
+      eLpNorm_two_rpow_two hGm.aestronglyMeasurable]
     calc ∫⁻ y in Q, ENNReal.ofReal (G y ^ 2)
         ≤ ∫⁻ y in Q, (ENNReal.ofReal (2 * d) * S.indicator (fun y => ENNReal.ofReal (g y ^ 2)) y +
             ENNReal.ofReal (2 * d * c ^ 2) * ENNReal.ofReal (f y ^ 2)) := lintegral_mono hpt
@@ -295,7 +297,7 @@ theorem exists_parabolic_lintegral_max_sub_sq_le_of_memWkp (d : ℕ+) :
     rw [Measure.prod_restrict, ← Measure.volume_eq_prod]
     rfl
   have hN : N ≤ ENNReal.ofReal C * e ^ α * γ ^ β := by
-    have h := hEmb (volume.restrict I) Bo w G hGm.aemeasurable hslice'
+    have h := hEmb (volume.restrict I) Bo w G hwm.aestronglyMeasurable hGm.aemeasurable hslice'
     rw [hQμ, finrank_euclideanSpace_fin, ← ENNReal.ofReal_coe_nnreal] at h
     exact h
   -- (v) Young: `|Q|^α N² ≤ C² |B_1|^α (θr² e² + r² γ²)`

@@ -112,15 +112,15 @@ theorem ae_integral_momentInteraction_row_energy {I : Type*} [Fintype I]
   let DQ' (i : I) (t : ℝ) := if t = a then DQ₀ i else DQ i t
   have hDQae : ∀ᵐ t ∂volume.restrict (Ioo a b), ∀ i, DQ' i t = DQ i t := by
     filter_upwards [ae_restrict_mem (μ := (volume : Measure ℝ)) measurableSet_Ioo] with t ht i
-    exact if_neg ht.aestronglyMeasurable.ne'
+    exact if_neg ht.1.ne'
   have hPi {f : ℝ → L} (hf : IntegrableOn f (Ioo a b)) {t : ℝ} (ht : t ∈ Icc a b) :
       IntervalIntegrable f volume a t := by
     have hf' : IntegrableOn f (Icc a b) := by
       rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Icc]
       exact hf
     have hsub : uIcc a t ⊆ Icc a b := by
-      rw [uIcc_of_le ht.aestronglyMeasurable]
-      exact Icc_subset_Icc_right ht.eLpNorm_lt_top
+      rw [uIcc_of_le ht.1]
+      exact Icc_subset_Icc_right ht.2
     exact (hf'.mono_set hsub).intervalIntegrable
   have hP' (i : I) (s : ℝ) (hs : s ∈ Icc a b) (t : ℝ) (ht : t ∈ Icc a b) :
       P' i t - P' i s = ∫ τ in s..t, p i τ := by
@@ -150,7 +150,7 @@ theorem ae_integral_momentInteraction_row_energy {I : Type*} [Fintype I]
   filter_upwards [ae_all_iff.mpr hD', ae_all_iff.mpr hP, hDQae,
     ae_restrict_mem (μ := (volume : Measure ℝ)) measurableSet_Ioo] with t ht hPt hDt htI
   have h := integral_momentInteraction_row_energy htI.1.le htI.2 hε v P' Q' p q DP DQ' S F
-    hp hq hDP hDQ' hF hP' hQ' hD' hDa' (fun i => (ht i).eLpNorm_lt_top) heq hC'
+    hp hq hDP hDQ' hF hP' hQ' hD' hDa' (fun i => (ht i).2) heq hC'
   have hI : (∫ x in a..t, ∑ i, ‖DQ' i x‖ ^ 2) = ∫ x in a..t, ∑ i, ‖DQ i x‖ ^ 2 := by
     simp only [intervalIntegral.integral_of_le htI.1.le]
     apply integral_congr_ae

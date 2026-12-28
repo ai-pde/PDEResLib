@@ -467,8 +467,9 @@ theorem exists_moll_up (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
 theorem HkMollAux.memLp_convolution_mollifier {ε : ℝ} (_hε : 0 < ε) (g : L2 n m) :
     MemLp ((bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] (g : Sp n → St m)) 2
       volume :=
-  (PDEResLib.eLpNorm_normed_convolution_le _ one_le_two
-    (Lp.aestronglyMeasurable g)).trans_lt (Lp.memLp g).eLpNorm_lt_top
+  (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    ((PDEResLib.eLpNorm_normed_convolution_le _ one_le_two
+      (Lp.aestronglyMeasurable g)).trans_lt (Lp.memLp g).eLpNorm_lt_top)
 
 /-- Mollification on `L²`. -/
 def HkMollAux.convL2 {ε : ℝ} (hε : 0 < ε) : L2 n m →L[ℂ] L2 n m :=

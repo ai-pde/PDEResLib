@@ -21,9 +21,10 @@ local notation "V" => Vel 3
 local notation "Z" => (V × V) × sphere (0 : V) 1
 
 /-- The convention for the squared weight in Proposition 2.2. -/
-theorem weightedVelocityEnergy_eq_eLpNorm_sq (p : ℝ) (g : V → ℝ) :
+theorem weightedVelocityEnergy_eq_eLpNorm_sq (p : ℝ) {g : V → ℝ}
+    (hg : AEStronglyMeasurable g volume) :
     weightedVelocityEnergy p g = eLpNorm (fun v => bracket v ^ (p / 2) * g v) 2 volume ^ 2 :=
-  KineticTheory.Boltzmann.weightedVelocityEnergy_eq_eLpNorm_sq p g
+  KineticTheory.Boltzmann.weightedVelocityEnergy_eq_eLpNorm_sq p hg
 
 /-- Form-core approximation with pointwise convergence in velocity after
 subsequencing. The weighted (L^2) bound suffices to identify the limit. -/

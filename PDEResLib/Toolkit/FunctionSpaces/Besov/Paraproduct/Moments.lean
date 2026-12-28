@@ -127,7 +127,7 @@ theorem hasFDerivAt_conv (φ : 𝓢(V, ℂ)) {f : V → ℂ} (hf : MemLp f r vol
     (Metric.ball_mem_nhds x₀ one_pos) ?_ ?_ ?_ ?_ ?_ ?_
   · exact Eventually.of_forall fun x =>
       (φ.continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable.mul hf.aestronglyMeasurable
-  · exact integrable_comp_sub_mul (fun q _ => φ.memLp q volume) hf x₀
+  · exact integrable_comp_sub_mul (fun q hq => φ.memLp q (zero_lt_one.trans_le hq).ne' volume) hf x₀
   · exact hf.aestronglyMeasurable.smul (hφc.comp (continuous_const.sub continuous_id)).aestronglyMeasurable
   · refine ae_of_all _ fun y x hx => ?_
     rw [norm_smul]
@@ -161,7 +161,7 @@ theorem fderiv_conv_apply (φ : 𝓢(V, ℂ)) {f : V → ℂ} (hf : MemLp f r vo
     fderiv ℝ ((φ : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f) x e =
       (((∂_{e} φ : 𝓢(V, ℂ)) : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f) x := by
   have hD : ∀ q : ℝ≥0∞, 1 ≤ q → MemLp (fun z => ‖fderiv ℝ φ z‖) q volume :=
-    fun q _ => ((SchwartzMap.fderivCLM ℝ V ℂ φ).memLp q volume).norm
+    fun q hq => ((SchwartzMap.fderivCLM ℝ V ℂ φ).memLp q (zero_lt_one.trans_le hq).ne' volume).norm
   have hint : Integrable (fun y => f y • fderiv ℝ φ (x - y)) volume := by
     refine (integrable_comp_sub_mul hD hf.norm x).mono' ?_ (ae_of_all _ fun y => ?_)
     · exact hf.aestronglyMeasurable.smul ((SchwartzMap.fderivCLM ℝ V ℂ φ).continuous.comp
@@ -187,7 +187,7 @@ theorem conv_fderiv_eq (φ : 𝓢(V, ℂ)) {g : V → ℂ} (e : V) (hg : Differe
     rw [(hd y).fderiv]
     rfl
   have hS : ∀ ψ : 𝓢(V, ℂ), ∀ q : ℝ≥0∞, 1 ≤ q → MemLp (ψ : V → ℂ) q volume :=
-    fun ψ q _ => ψ.memLp q volume
+    fun ψ q hq => ψ.memLp q (zero_lt_one.trans_le hq).ne' volume
   rw [YoungConvolution.convolution_mulC_apply, YoungConvolution.convolution_mulC_apply,
     integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable (f := fun y => φ (x - y)) (g := g)]
   · simp only [hfd, neg_mul, integral_neg, neg_neg]
@@ -296,7 +296,7 @@ theorem eLpNorm_commutator_le (φ : 𝓢(V, ℂ)) {a h : V → ℂ} {L : ℝ} (h
   have hMm : MemLp M 1 volume :=
     memLp_one_iff_integrable.mpr (by simpa using φ.integrable_pow_mul volume 1)
   have hah : MemLp (fun y => a y * h y) r volume := ha'.fun_mul hh
-  have hS : ∀ q : ℝ≥0∞, 1 ≤ q → MemLp (φ : V → ℂ) q volume := fun q _ => φ.memLp q volume
+  have hS : ∀ q : ℝ≥0∞, 1 ≤ q → MemLp (φ : V → ℂ) q volume := fun q hq => φ.memLp q (zero_lt_one.trans_le hq).ne' volume
   have hae := YoungConvolution.ae_convolutionExistsAt_bilin volume
     (ContinuousLinearMap.lsmul ℝ ℝ) (p := r) (r := 1) (q := r) Fact.out le_rfl
     (by rw [inv_one, add_comm]) hMm hh.norm

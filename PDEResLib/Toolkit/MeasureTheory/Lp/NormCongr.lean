@@ -1,4 +1,5 @@
 import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+import Mathlib.MeasureTheory.Integral.IntegrableOn
 
 /-!
 # `Lᵖ` seminorms of functions with the same norm
@@ -11,7 +12,9 @@ simultaneously:
   a.e. strongly measurable iff `g` is;
 * `PDEResLib.eLpNorm_linearIsometryEquiv_comp`: `‖e ∘ f‖_{Lᵖ} = ‖f‖_{Lᵖ}` for a linear isometric
   equivalence `e` and every `f`;
-* `PDEResLib.MemLp.linearIsometryEquiv_comp`: `e ∘ f ∈ Lᵖ` for `f ∈ Lᵖ`.
+* `PDEResLib.MemLp.linearIsometryEquiv_comp`: `e ∘ f ∈ Lᵖ` for `f ∈ Lᵖ`;
+* `ContinuousOn.aestronglyMeasurable_of_ae_mem`: a function continuous on `V` is a.e. strongly
+  measurable for every measure carried by `V`.
 -/
 
 open MeasureTheory Filter
