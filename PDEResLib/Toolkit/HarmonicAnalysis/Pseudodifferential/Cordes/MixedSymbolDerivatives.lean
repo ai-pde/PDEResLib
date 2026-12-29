@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.HarmonicAnalysis.Pseudodifferential.CordesLocalization
+import PDEResLib.Toolkit.HarmonicAnalysis.Pseudodifferential.Cordes.CordesLocalization
 import Mathlib.Data.Set.Finite.List
 
 /-! # Mixed directional derivatives for localized symbols -/

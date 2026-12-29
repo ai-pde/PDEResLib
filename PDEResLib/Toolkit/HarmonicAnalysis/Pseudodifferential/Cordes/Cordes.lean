@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.HarmonicAnalysis.Pseudodifferential.MixedSymbolDerivatives
+import PDEResLib.Toolkit.HarmonicAnalysis.Pseudodifferential.Cordes.MixedSymbolDerivatives
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-! # The two-derivative Cordes estimate for left quantization -/
