@@ -176,10 +176,12 @@ private def repAux (hab : a < b) (u : W^{1,p}(a, b; X)) : C(Icc a b, X) :=
   ⟨(Icc a b).domRestrict (exists_continuousOn_Icc hab u).choose,
     (exists_continuousOn_Icc hab u).choose_spec.1.domRestrict⟩
 
+/-- The value of the auxiliary representative at `t`. -/
 private theorem repAux_apply (hab : a < b) (u : W^{1,p}(a, b; X)) (t : Icc a b) :
     repAux hab u t = (exists_continuousOn_Icc hab u).choose t :=
   rfl
 
+/-- The auxiliary representative agrees with `u` almost everywhere. -/
 private theorem repAux_ae_eq (hab : a < b) (u : W^{1,p}(a, b; X)) :
     IccExtend hab.le (repAux hab u) =ᵐ[volume.restrict (Ioo a b)] u := by
   filter_upwards [(exists_continuousOn_Icc hab u).choose_spec.2.1,
@@ -197,6 +199,7 @@ private theorem eq_of_ae_eq' (hab : a < b) {f g : C(Icc a b, X)} {u : ℝ → X}
     (continuous_IccExtend_iff.2 g.continuous).continuousOn (hf.trans hg.symm) ht
   rwa [IccExtend_of_mem _ _ ht, IccExtend_of_mem _ _ ht] at h
 
+/-- The auxiliary representative is additive in `u`. -/
 private theorem repAux_add (hab : a < b) (u v : W^{1,p}(a, b; X)) :
     repAux hab (u + v) = repAux hab u + repAux hab v := by
   refine eq_of_ae_eq' hab (repAux_ae_eq hab (u + v)) ?_
@@ -204,6 +207,7 @@ private theorem repAux_add (hab : a < b) (u v : W^{1,p}(a, b; X)) :
     WkpSpace.coeFn_add u v
   exact ((repAux_ae_eq hab u).add (repAux_ae_eq hab v)).trans hc.symm
 
+/-- The auxiliary representative is homogeneous in `u`. -/
 private theorem repAux_smul (hab : a < b) (c : ℝ) (u : W^{1,p}(a, b; X)) :
     repAux hab (c • u) = c • repAux hab u := by
   refine eq_of_ae_eq' hab (repAux_ae_eq hab (c • u)) ?_

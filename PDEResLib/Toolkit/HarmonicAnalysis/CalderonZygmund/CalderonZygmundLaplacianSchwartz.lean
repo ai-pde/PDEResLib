@@ -20,7 +20,8 @@ library's Calderón–Zygmund programme:
   `ε` (`kernelBounds`, from `SymbolZeroKernel.exists_norm_fourierInv_le`,
   `exists_norm_fderiv_fourierInv_le`);
 * the **multiplier identity** `𝓕(∂ᵢ∂ⱼu) = (2πiξᵢ)(2πiξⱼ)𝓕u`, `𝓕(Δu) = Σₖ(2πiξₖ)²𝓕u`
-  (`fourier_hess`, `fourier_lap`), so `Ψ_ε m_{ij} 𝓕(Δu) = Ψ_ε 𝓕(∂ᵢ∂ⱼu)` (`truncSymbol_mul_fourier_lap`);
+  (`fourier_hess`, `fourier_lap`), so `Ψ_ε m_{ij} 𝓕(Δu) = Ψ_ε 𝓕(∂ᵢ∂ⱼu)`
+  (`truncSymbol_mul_fourier_lap`);
 * the **Calderón–Zygmund theorem** for integrable symbols
   (`CZKernel.exists_eLpNorm_fourierInv_mul_fourier_le`) gives
   `‖𝓕⁻(Ψ_ε 𝓕(∂ᵢ∂ⱼu))‖_p ≤ C ‖Δu‖_p` with `C` independent of `ε`;
@@ -47,6 +48,7 @@ variable {n : ℕ}
 /-- The symbol `m_{ij}(ξ) = ξᵢξⱼ / Σₖ ξₖ² = ξᵢξⱼ/|ξ|²` (equal to `0` at `ξ = 0`). -/
 def symbol (i j : Fin n) (w : EuclideanSpace ℝ (Fin n)) : ℝ := w i * w j / ∑ k, w k ^ 2
 
+/-- The sum of the squares of the coordinates is nonnegative. -/
 theorem sum_sq_nonneg (w : EuclideanSpace ℝ (Fin n)) : 0 ≤ ∑ k, w k ^ 2 :=
   Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 
@@ -98,6 +100,7 @@ theorem contDiffAt_symbol (i j : Fin n) {w : EuclideanSpace ℝ (Fin n)} (hw : w
     ContDiff.sum fun k _ ↦ (hcoord k).pow _
   exact hnum.contDiffAt.div hden.contDiffAt (sum_sq_pos hw).ne'
 
+/-- The symbol is smooth away from the origin. -/
 theorem contDiffOn_symbol (i j : Fin n) :
     ContDiffOn ℝ ∞ (symbol i j) ({0}ᶜ : Set (EuclideanSpace ℝ (Fin n))) := fun _ hw ↦
   (contDiffAt_symbol i j (Set.mem_compl_singleton_iff.mp hw)).contDiffWithinAt
@@ -138,24 +141,29 @@ def truncSymbol (η : ℝ → ℝ) (i j : Fin n) (ε : ℝ) (w : EuclideanSpace 
 /-- `Ψ_ε m_{ij}` is a symbol of order `0` with constants independent of `ε > 0`. -/
 theorem exists_isSymbolZero_truncSymbol {η : ℝ → ℝ} (hη : IsProfile η) (i j : Fin n) (N : ℕ) :
     ∃ A : ℕ → ℝ, ∀ ε : ℝ, 0 < ε → SymbolClassZero.IsSymbolZero N A (truncSymbol η i j ε) := by
-  obtain ⟨A₁, hA₁⟩ := SymbolClassZero.exists_isSymbolZero_cutoff (V := EuclideanSpace ℝ (Fin n)) hη N
+  obtain ⟨A₁, hA₁⟩ :=
+    SymbolClassZero.exists_isSymbolZero_cutoff (V := EuclideanSpace ℝ (Fin n)) hη N
   obtain ⟨A₂, hA₂⟩ := exists_isSymbolZero_symbol i j N
   exact ⟨SymbolClassZero.mulConst A₁ A₂, fun ε hε ↦
     ((hA₁ ε hε).mul hA₂).ofReal.congr fun w ↦ rfl⟩
 
+/-- The truncated symbol is smooth. -/
 theorem contDiff_truncSymbol {η : ℝ → ℝ} (hη : IsProfile η) (i j : Fin n) {ε : ℝ}
     (hε : 0 < ε) : ContDiff ℝ ∞ (truncSymbol η i j ε) :=
   Complex.ofRealCLM.contDiff.comp (contDiff_cutoff_mul hη hε fun _ hw ↦ contDiffAt_symbol i j hw)
 
+/-- The truncated symbol has compact support. -/
 theorem hasCompactSupport_truncSymbol {η : ℝ → ℝ} (hη : IsProfile η) (i j : Fin n) {ε : ℝ}
     (hε : 0 < ε) : HasCompactSupport (truncSymbol η i j ε) :=
   (hasCompactSupport_cutoff_mul hη hε (symbol i j)).comp_left Complex.ofReal_zero
 
+/-- The truncated symbol is integrable. -/
 theorem integrable_truncSymbol {η : ℝ → ℝ} (hη : IsProfile η) (i j : Fin n) {ε : ℝ}
     (hε : 0 < ε) : Integrable (truncSymbol η i j ε) :=
   (contDiff_truncSymbol hη i j hε).continuous.integrable_of_hasCompactSupport
     (hasCompactSupport_truncSymbol hη i j hε)
 
+/-- The truncated symbols are bounded uniformly in `ε`. -/
 theorem norm_truncSymbol_le {η : ℝ → ℝ} (hη : IsProfile η) (i j : Fin n) :
     ∃ B : ℝ, 1 ≤ B ∧ ∀ (ε : ℝ) (w : EuclideanSpace ℝ (Fin n)), ‖truncSymbol η i j ε w‖ ≤ B := by
   obtain ⟨B, hB1, hB⟩ := abs_cutoff_le (V := EuclideanSpace ℝ (Fin n)) hη
@@ -175,7 +183,8 @@ theorem kernelBounds {η : ℝ → ℝ} (hη : IsProfile η) (i j : Fin n) :
         ‖𝓕⁻ (truncSymbol η i j ε) x‖ ≤ C / ‖x‖ ^ n ∧
           ‖fderiv ℝ (𝓕⁻ (truncSymbol η i j ε)) x‖ ≤ C / ‖x‖ ^ (n + 1) := by
   obtain ⟨A, hA⟩ := exists_isSymbolZero_truncSymbol hη i j (n + 2)
-  obtain ⟨C₁, hC₁⟩ := SymbolZeroKernel.exists_norm_fourierInv_le (V := EuclideanSpace ℝ (Fin n)) hη A
+  obtain ⟨C₁, hC₁⟩ :=
+    SymbolZeroKernel.exists_norm_fourierInv_le (V := EuclideanSpace ℝ (Fin n)) hη A
   obtain ⟨C₂, hC₂⟩ :=
     SymbolZeroKernel.exists_norm_fderiv_fourierInv_le (V := EuclideanSpace ℝ (Fin n)) hη A
   refine ⟨max C₁ C₂, fun ε hε ↦ ⟨?_, fun x hx ↦ ⟨?_, ?_⟩⟩⟩
@@ -237,7 +246,8 @@ theorem fourier_hess (i j : Fin n) (u : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
 /-- `𝓕(Δu)(ξ) = Σₖ(2πiξₖ)² 𝓕u(ξ)`. -/
 theorem fourier_lap (u : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) (w : EuclideanSpace ℝ (Fin n)) :
     𝓕 (lap u : EuclideanSpace ℝ (Fin n) → ℂ) w =
-      (∑ k, (2 * Real.pi * Complex.I * (w k : ℝ)) ^ 2) * 𝓕 (u : EuclideanSpace ℝ (Fin n) → ℂ) w := by
+      (∑ k, (2 * Real.pi * Complex.I * (w k : ℝ)) ^ 2) *
+      𝓕 (u : EuclideanSpace ℝ (Fin n) → ℂ) w := by
   rw [← fourier_coe, lap, FourierTransform.fourier_sum, sum_apply, Finset.sum_mul]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [fourier_coe, fourier_hess]

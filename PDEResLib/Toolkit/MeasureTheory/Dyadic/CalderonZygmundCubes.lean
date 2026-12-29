@@ -6,19 +6,21 @@ import Mathlib.Data.Int.Log
 /-!
 # Calderón–Zygmund cubes
 
-Let `f : ℝⁿ → ℂ` be integrable and `λ > 0`. A **Calderón–Zygmund cube** at height `λ` is a dyadic cube
-`Q` with `∫_Q |f| > λ|Q|` all of whose strict dyadic ancestors `Q'` have `∫_{Q'} |f| ≤ λ|Q'|`
+Let `f : ℝⁿ → ℂ` be integrable and `λ > 0`. A **Calderón–Zygmund cube** at height `λ` is a dyadic
+cube `Q` with `∫_Q |f| > λ|Q|` all of whose strict dyadic ancestors `Q'` have `∫_{Q'} |f| ≤ λ|Q'|`
 (`CalderonZygmund.IsCZCube`). The family `czCubes f λ` of these cubes is countable and pairwise
-disjoint (`czCubes_pairwiseDisjoint`), each satisfies `∫_Q |f| ≤ 2^n λ |Q|` (`lintegral_le_of_mem_czCubes`,
-via the parent cube), their total measure is at most `‖f‖₁/λ` (`tsum_volume_czCubes_le`,
-`volume_czSet_le`), every dyadic cube with `∫_Q |f| > λ|Q|` lies in one of them
-(`exists_mem_czCubes_of_lt`, for `n ≥ 1`: the maximal ancestor exists because `|Q| → ∞` with the
-generation), and `|f| ≤ λ` a.e. outside their union `Ω = czSet f λ` (`ae_enorm_le_of_notMem_czSet`).
+disjoint (`czCubes_pairwiseDisjoint`), each satisfies `∫_Q |f| ≤ 2^n λ |Q|`
+(`lintegral_le_of_mem_czCubes`, via the parent cube), their total measure is at most `‖f‖₁/λ`
+(`tsum_volume_czCubes_le`, `volume_czSet_le`), every dyadic cube with `∫_Q |f| > λ|Q|` lies in one
+of them (`exists_mem_czCubes_of_lt`, for `n ≥ 1`: the maximal ancestor exists because `|Q| → ∞` with
+the generation), and `|f| ≤ λ` a.e. outside their union `Ω = czSet f λ`
+(`ae_enorm_le_of_notMem_czSet`).
 
-The last statement is the **Lebesgue differentiation theorem along dyadic cubes**: it is derived from
-Mathlib's `VitaliFamily.ae_tendsto_lintegral_div` for the Vitali family `Vitali.vitaliFamily volume C _`,
-whose `setsAt x` contains every closed set `a ⊆ closedBall x r` with `|closedBall x (3r)| ≤ C |a|` — in
-particular the closed dyadic cubes containing `x` (`closedCubes_tendsto_filterAt`).
+The last statement is the **Lebesgue differentiation theorem along dyadic cubes**: it is derived
+from Mathlib's `VitaliFamily.ae_tendsto_lintegral_div` for the Vitali family
+`Vitali.vitaliFamily volume C _`, whose `setsAt x` contains every closed set `a ⊆ closedBall x r`
+with `|closedBall x (3r)| ≤ C |a|` — in particular the closed dyadic cubes containing `x`
+(`closedCubes_tendsto_filterAt`).
 -/
 
 open MeasureTheory Set Metric Filter Topology
@@ -46,6 +48,7 @@ def czSet (f : EuclideanSpace ℝ (Fin n) → ℂ) (l : ℝ) : Set (EuclideanSpa
 
 variable {f : EuclideanSpace ℝ (Fin n) → ℂ} {l : ℝ}
 
+/-- Membership in the family of Calderón–Zygmund cubes. -/
 theorem mem_czCubes_iff {Q : DyadicCube n} : Q ∈ czCubes f l ↔ IsCZCube f l Q := Iff.rfl
 
 /-- The selected Calderón–Zygmund cubes form a countable family. -/
@@ -61,6 +64,7 @@ theorem mem_czSet_iff {x : EuclideanSpace ℝ (Fin n)} :
 theorem set_subset_czSet {Q : DyadicCube n} (hQ : Q ∈ czCubes f l) : Q.set ⊆ czSet f l :=
   Set.subset_biUnion_of_mem (u := fun Q : DyadicCube n ↦ Q.set) hQ
 
+/-- The Calderón–Zygmund set is measurable. -/
 theorem measurableSet_czSet : MeasurableSet (czSet f l) :=
   MeasurableSet.biUnion countable_czCubes fun Q _ ↦ Q.measurableSet_set
 
@@ -81,10 +85,12 @@ theorem czCubes_pairwiseDisjoint : (czCubes f l).PairwiseDisjoint DyadicCube.set
   · exact disjoint_of_mem_czCubes_of_le hQ hQ' hne hj
   · exact (disjoint_of_mem_czCubes_of_le hQ' hQ (Ne.symm hne) hj).symm
 
+/-- The Calderón–Zygmund cubes are pairwise disjoint. -/
 theorem pairwise_disjoint_czCubes_subtype :
     Pairwise fun Q Q' : czCubes f l ↦ Disjoint (Q : DyadicCube n).set (Q' : DyadicCube n).set :=
   fun Q Q' hne ↦ czCubes_pairwiseDisjoint Q.property Q'.property fun h ↦ hne (Subtype.ext h)
 
+/-- The Calderón–Zygmund cubes cover the Calderón–Zygmund set. -/
 theorem iUnion_czCubes_subtype : ⋃ Q : czCubes f l, (Q : DyadicCube n).set = czSet f l :=
   (Set.biUnion_eq_iUnion (czCubes f l) fun Q _ ↦ Q.set).symm
 
@@ -130,8 +136,8 @@ theorem volume_czSet_le (hl : 0 < l) :
 
 /-! ### Maximal ancestors -/
 
-/-- For `n ≥ 1`, a cube of generation `j ≥ 1` has `|Q| ≥ 2^j`; so a cube with `l |Q| < ∫ ‖f‖ < ∞` has
-bounded generation. -/
+/-- For `n ≥ 1`, a cube of generation `j ≥ 1` has `|Q| ≥ 2^j`; so a cube with `l |Q| < ∫ ‖f‖ < ∞`
+has bounded generation. -/
 theorem j_le_of_lt (hn : 0 < n) (hf : Integrable f) (hl : 0 < l) {Q : DyadicCube n}
     (hQ : ENNReal.ofReal l * volume Q.set < ∫⁻ x in Q.set, ‖f x‖ₑ) :
     Q.j ≤ max 0 (Int.log 2 ((∫⁻ x, ‖f x‖ₑ).toReal / l)) := by
@@ -158,8 +164,8 @@ theorem j_le_of_lt (hn : 0 < n) (hf : Integrable f) (hl : 0 < l) {Q : DyadicCube
   rw [div_lt_iff₀ hl] at h2
   nlinarith
 
-/-- **Maximal ancestor**: for `n ≥ 1`, every dyadic cube `Q` with `l |Q| < ∫_Q ‖f‖` is contained in a
-Calderón–Zygmund cube. -/
+/-- **Maximal ancestor**: for `n ≥ 1`, every dyadic cube `Q` with `l |Q| < ∫_Q ‖f‖` is contained in
+a Calderón–Zygmund cube. -/
 theorem exists_mem_czCubes_of_lt (hn : 0 < n) (hf : Integrable f) (hl : 0 < l) {Q : DyadicCube n}
     (hQ : ENNReal.ofReal l * volume Q.set < ∫⁻ x in Q.set, ‖f x‖ₑ) :
     ∃ Q' ∈ czCubes f l, Q.set ⊆ Q'.set := by
@@ -206,7 +212,8 @@ theorem frequently_closedBall_le (x : EuclideanSpace ℝ (Fin n)) :
       (vitaliConst n : ℝ≥0∞) * volume (closedBall x r) := by
   refine (eventually_nhdsWithin_of_forall (s := Ioi 0) fun r hr ↦ ?_).frequently
   have hr : 0 < r := hr
-  rw [Measure.addHaar_closedBall volume x (by positivity), Measure.addHaar_closedBall volume x hr.le,
+  rw [Measure.addHaar_closedBall volume x (by positivity),
+    Measure.addHaar_closedBall volume x hr.le,
     finrank_euclideanSpace_fin, mul_pow, ENNReal.ofReal_mul (by positivity)]
   calc ENNReal.ofReal ((3 : ℝ) ^ n) * ENNReal.ofReal (r ^ n) *
         volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1)
@@ -223,6 +230,7 @@ theorem frequently_closedBall_le (x : EuclideanSpace ℝ (Fin n)) :
 def vitaliFamily (n : ℕ) : VitaliFamily (volume : Measure (EuclideanSpace ℝ (Fin n))) :=
   Vitali.vitaliFamily volume (fun _ ↦ vitaliConst n) frequently_closedBall_le
 
+/-- Membership in the Vitali family at a point. -/
 theorem mem_vitaliFamily_setsAt_iff {x : EuclideanSpace ℝ (Fin n)}
     {a : Set (EuclideanSpace ℝ (Fin n))} :
     a ∈ (vitaliFamily n).setsAt x ↔ IsClosed a ∧ (interior a).Nonempty ∧
@@ -273,7 +281,8 @@ theorem eventually_closedSet_cubeAt_subset (x : EuclideanSpace ℝ (Fin n)) {ε 
           (Nat.cast_nonneg n)
     _ ≤ ε := hJ
 
-/-- The closed dyadic cubes of generation `-j` containing `x` converge to `x` in the Vitali family. -/
+/-- The closed dyadic cubes of generation `-j` containing `x` converge to `x` in the Vitali family.
+-/
 theorem closedCubes_tendsto_filterAt (x : EuclideanSpace ℝ (Fin n)) :
     Tendsto (fun j : ℕ ↦ (DyadicCube.cubeAt (-(j : ℤ)) x).closedSet) atTop
       ((vitaliFamily n).filterAt x) := by

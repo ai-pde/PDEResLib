@@ -40,11 +40,13 @@ noncomputable def supENorm (u : X → ℝ) (A : Set X) : ℝ≥0∞ :=
 noncomputable def holderENorm (γ : ℝ) (u : X → ℝ) (A : Set X) : ℝ≥0∞ :=
   supENorm u A + holderSeminorm γ u A
 
+/-- Every Hölder quotient of two distinct points of `A` is bounded by the Hölder seminorm. -/
 theorem le_holderSeminorm {γ : ℝ} {u : X → ℝ} {A : Set X} {x y : X} (hx : x ∈ A) (hy : y ∈ A)
     (hxy : x ≠ y) : edist (u x) (u y) / edist x y ^ γ ≤ holderSeminorm γ u A := by
   unfold holderSeminorm
   exact le_iSup₂_of_le x hx (le_iSup₂_of_le y hy (le_iSup_of_le hxy le_rfl))
 
+/-- A common bound for all Hölder quotients on `A` bounds the Hölder seminorm. -/
 theorem holderSeminorm_le {γ : ℝ} {u : X → ℝ} {A : Set X} {M : ℝ≥0∞}
     (h : ∀ x ∈ A, ∀ y ∈ A, x ≠ y → edist (u x) (u y) / edist x y ^ γ ≤ M) :
     holderSeminorm γ u A ≤ M := by
@@ -115,8 +117,10 @@ theorem holderENorm_interpolate (u : X → ℝ) (A : Set X) {β γ : ℝ} (hβγ
     rw [htdef]; field_simp; ring
   have hγ' : γ = (1 - t) * β + (1 - (1 - t)) * 1 := by
     rw [_root_.sub_sub_cancel, mul_one, htdef]; field_simp; ring
-  have hsemi : holderSeminorm γ u A ≤ holderSeminorm β u A ^ (1 - t) * holderSeminorm 1 u A ^ t := by
-    have := holderSeminorm_interpolate u A (θ := 1 - t) (α₁ := β) (α₂ := 1) (by linarith) (by linarith)
+  have hsemi : holderSeminorm γ u A ≤
+      holderSeminorm β u A ^ (1 - t) * holderSeminorm 1 u A ^ t := by
+    have := holderSeminorm_interpolate u A (θ := 1 - t) (α₁ := β) (α₂ := 1) (by linarith)
+      (by linarith)
     rw [← hγ', _root_.sub_sub_cancel] at this
     exact this
   have hsup : supENorm u A = supENorm u A ^ (1 - t) * supENorm u A ^ t := by

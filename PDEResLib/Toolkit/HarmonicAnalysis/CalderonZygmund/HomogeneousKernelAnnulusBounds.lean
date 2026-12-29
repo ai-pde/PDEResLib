@@ -48,23 +48,32 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 local notation "dim" => Module.finrank ℝ
 
+omit [FiniteDimensional ℝ E] [Nontrivial E] [(volume : Measure E).IsAddHaarMeasure]
+    [NormedSpace ℝ E] in
 /-- `{y : E | s < ‖y‖ ∧ ‖y‖ < t}` is measurable. -/
 theorem measurableSet_openAnnulus (s t : ℝ) : MeasurableSet {y : E | s < ‖y‖ ∧ ‖y‖ < t} :=
   (measurableSet_lt measurable_const measurable_norm).inter
     (measurableSet_lt measurable_norm measurable_const)
 
+omit [FiniteDimensional ℝ E] [Nontrivial E] [BorelSpace E]
+  [(volume : Measure E).IsAddHaarMeasure] [NormedSpace ℝ E] [MeasureSpace E] in
+/-- The powers of the norm are continuous away from the origin. -/
 theorem continuousOn_rpow_norm (β : ℝ) : ContinuousOn (fun y : E ↦ ‖y‖ ^ β) {0}ᶜ :=
   continuous_norm.continuousOn.rpow_const fun _ hy ↦ Or.inl (norm_ne_zero_iff.mpr hy)
 
+omit [Nontrivial E] in
 /-- `‖y‖^β` is integrable on every open annulus `{s < ‖y‖ < t}`, `s > 0`. -/
 theorem integrableOn_rpow_norm_annulus (β : ℝ) {s t : ℝ} (hs : 0 < s) :
     IntegrableOn (fun y : E ↦ ‖y‖ ^ β) {y | s < ‖y‖ ∧ ‖y‖ < t} :=
   (Distrib.PVHomogeneous.integrableOn_annulus (continuousOn_rpow_norm β) hs t).mono_set
-    fun y hy ↦ ⟨hy.1, hy.2.le⟩
+    fun _ hy ↦ ⟨hy.1, hy.2.le⟩
 
+omit [BorelSpace E] [(volume : Measure E).IsAddHaarMeasure] [MeasureSpace E] in
+/-- The cast of `dim E - 1` to the reals. -/
 theorem natCast_finrank_sub_one : ((dim E - 1 : ℕ) : ℝ) = (dim E : ℝ) - 1 := by
   rw [Nat.cast_sub (Module.finrank_pos (R := ℝ) (M := E)), Nat.cast_one]
 
+omit [BorelSpace E] [(volume : Measure E).IsAddHaarMeasure] [MeasureSpace E] in
 /-- The radial factor `r^{d−1} · r^β = r^{d−1+β}` for `r > 0`. -/
 theorem pow_mul_rpow_eq {β r : ℝ} (hr : 0 < r) :
     r ^ (dim E - 1) * r ^ β = r ^ ((dim E : ℝ) - 1 + β) := by
@@ -210,6 +219,7 @@ section EuclideanSpace
 
 open Heat UnitSphereArea
 
+/-- The dimension of `E N` is `N`. -/
 theorem finrank_E (N : ℕ) : Module.finrank ℝ (E N) = N := finrank_euclideanSpace_fin
 
 /-- `∫_{s<|y|<t} |y|^{α−N} ≤ σ_N (t − s)^α / α` on `ℝ^N` (`N ≥ 1`, `0 < α ≤ 1`). -/
@@ -225,6 +235,7 @@ theorem setIntegral_rpow_norm_annulus_le_E {N : ℕ} (hN : 1 ≤ N) {α : ℝ} (
   have := setIntegral_rpow_norm_annulus_le (E := E N) hα hα1 hs hst
   rwa [finrank_E] at this
 
+/-- The powers of the norm are integrable on an annulus. -/
 theorem integrableOn_rpow_norm_annulus_E {N : ℕ} (β : ℝ) {s t : ℝ} (hs : 0 < s) :
     IntegrableOn (fun y : E N ↦ ‖y‖ ^ β) {y | s < ‖y‖ ∧ ‖y‖ < t} := by
   rcases Nat.eq_zero_or_pos N with hN | hN

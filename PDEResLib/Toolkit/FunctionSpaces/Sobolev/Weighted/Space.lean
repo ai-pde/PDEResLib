@@ -658,6 +658,8 @@ def toLpCLM : WeightedWkpSpace μ w p k F →L[𝕜] Lp F p (w.measure μ) :=
 @[simp]
 theorem toLpCLM_apply (u : WeightedWkpSpace μ w p k F) : toLpCLM 𝕜 μ w p k F u = u.toLp := rfl
 
+/-- The inclusion of the weighted Sobolev space into the weighted `L^p` space has norm at most `1`.
+-/
 theorem norm_toLpCLM_le : ‖toLpCLM 𝕜 μ w p k F‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
 
@@ -676,6 +678,7 @@ def derivLpCLM (j : ℕ) (hj : j ≤ k) :
 theorem derivLpCLM_apply (j : ℕ) (hj : j ≤ k) (u : WeightedWkpSpace μ w p k F) :
     derivLpCLM 𝕜 μ w p k F j hj u = derivLp j hj u := rfl
 
+/-- The `j`-th weak derivative on the weighted Sobolev space has norm at most `1`. -/
 theorem norm_derivLpCLM_le (j : ℕ) (hj : j ≤ k) : ‖derivLpCLM 𝕜 μ w p k F j hj‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
 

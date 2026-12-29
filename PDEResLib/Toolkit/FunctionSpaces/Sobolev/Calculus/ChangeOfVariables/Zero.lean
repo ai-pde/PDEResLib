@@ -234,6 +234,7 @@ variable {C : ℝ≥0∞} {L : ℝ≥0}
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] [FiniteDimensional ℝ E']
   [BorelSpace E'] [μ'.IsAddHaarMeasure] in
+/-- The zeroth weak derivative has the same `L^p` norm as the function. -/
 private theorem eLpNorm_weakIteratedFDeriv_zero' {Ω : Opens E} (f : E → F) (ν : Measure E) :
     eLpNorm (weakIteratedFDeriv μ Ω 0 f) p ν = eLpNorm f p ν := by
   rw [weakIteratedFDeriv_zero]

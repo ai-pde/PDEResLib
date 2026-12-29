@@ -238,7 +238,8 @@ private theorem resolvent_spec (hT : T.IsBound M ω) (hlam : ω < lam) (x : X) :
   obtain ⟨y, hy1, hy2⟩ := (LinearPMap.mem_graph_iff _).1 hmem
   have hyR : (y : X) = T.resolvent lam x := hy1
   refine ⟨hyR ▸ y.property, ?_⟩
-  have hsub : (⟨T.resolvent lam x, hyR ▸ y.property⟩ : T.generator.domain) = y := Subtype.ext hyR.symm
+  have hsub : (⟨T.resolvent lam x, hyR ▸ y.property⟩ : T.generator.domain) = y :=
+    Subtype.ext hyR.symm
   rw [hsub, hy2]
   simp only [zero_sub]
   abel
@@ -286,6 +287,7 @@ private def wnorm (T : C0Semigroup 𝕜 X) (ω : ℝ) (y : X) : ℝ :=
   ⨆ t : Ici (0 : ℝ), Real.exp (-(ω * t)) * ‖T t y‖
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- Each term in the supremum that defines the equivalent norm is at most `M ‖y‖`. -/
 private theorem wnorm_term_le (hT : T.IsBound M ω) (y : X) {t : ℝ} (ht : 0 ≤ t) :
     Real.exp (-(ω * t)) * ‖T t y‖ ≤ M * ‖y‖ := by
   calc Real.exp (-(ω * t)) * ‖T t y‖ ≤ Real.exp (-(ω * t)) * (M * Real.exp (ω * t) * ‖y‖) :=
@@ -294,6 +296,7 @@ private theorem wnorm_term_le (hT : T.IsBound M ω) (y : X) {t : ℝ} (ht : 0 �
     _ = M * ‖y‖ := by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- The supremum that defines the equivalent norm is over a bounded set. -/
 private theorem wnorm_bdd (hT : T.IsBound M ω) (y : X) :
     BddAbove (range fun t : Ici (0 : ℝ) ↦ Real.exp (-(ω * t)) * ‖T t y‖) := by
   refine ⟨M * ‖y‖, ?_⟩
@@ -301,25 +304,30 @@ private theorem wnorm_bdd (hT : T.IsBound M ω) (y : X) :
   exact wnorm_term_le hT y t.property
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- Each term is bounded by the equivalent norm. -/
 private theorem le_wnorm (hT : T.IsBound M ω) (y : X) {t : ℝ} (ht : 0 ≤ t) :
     Real.exp (-(ω * t)) * ‖T t y‖ ≤ wnorm T ω y :=
   le_ciSup (f := fun t : Ici (0 : ℝ) ↦ Real.exp (-(ω * t)) * ‖T t y‖) (wnorm_bdd hT y) ⟨t, ht⟩
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- The original norm is bounded by the equivalent norm. -/
 private theorem norm_le_wnorm (hT : T.IsBound M ω) (y : X) : ‖y‖ ≤ wnorm T ω y := by
   have := le_wnorm hT y le_rfl
   simpa using this
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- The equivalent norm is at most `M` times the original norm. -/
 private theorem wnorm_le (hT : T.IsBound M ω) (y : X) : wnorm T ω y ≤ M * ‖y‖ :=
   ciSup_le fun t ↦ wnorm_term_le hT y t.property
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- The semigroup is bounded by `exp (ω t)` times the equivalent norm. -/
 private theorem norm_apply_le_wnorm (hT : T.IsBound M ω) (y : X) {t : ℝ} (ht : 0 ≤ t) :
     ‖T t y‖ ≤ Real.exp (ω * t) * wnorm T ω y := by
   have h := mul_le_mul_of_nonneg_left (le_wnorm hT y ht) (Real.exp_pos (ω * t)).le
   rwa [← mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul] at h
 
+/-- In the equivalent norm the resolvent is bounded by `1 / (λ - ω)`. -/
 private theorem wnorm_resolvent_le (hT : T.IsBound M ω) (hlam : ω < lam) (y : X) :
     wnorm T ω (T.resolvent lam y) ≤ wnorm T ω y / (lam - ω) := by
   refine ciSup_le fun ⟨s, hs⟩ ↦ ?_
@@ -348,6 +356,7 @@ private theorem wnorm_resolvent_le (hT : T.IsBound M ω) (hlam : ω < lam) (y : 
     _ = wnorm T ω y / (lam - ω) := by
         rw [mul_div_assoc, ← mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
 
+/-- The Hille–Yosida bound `‖R(λ)ⁿ‖ ≤ M / (λ - ω)ⁿ` for the powers of the resolvent. -/
 theorem norm_resolventCLM_pow_le (hT : T.IsBound M ω) (hlam : ω < lam) (n : ℕ) :
     ‖(T.resolventCLM hT hlam) ^ n‖ ≤ M / (lam - ω) ^ n := by
   have hd : 0 < lam - ω := sub_pos.2 hlam
@@ -453,7 +462,8 @@ theorem comp_eq_of_generator_intertwines
         (i.continuous.comp_continuousOn ((T.continuousOn_apply x).mono Icc_subset_Ici_self))
     have hmaps : MapsTo (fun s : ℝ ↦ (t - s, i (T s x))) (Icc 0 t) (Ici 0 ×ˢ (univ : Set Y)) :=
       fun s hs ↦ ⟨sub_nonneg.mpr hs.2, mem_univ _⟩
-    have hc : ContinuousOn F (Icc 0 t) := S.continuousOn_uncurry.comp (f := fun s ↦ (t - s, i (T s x))) hprod hmaps
+    have hc : ContinuousOn F (Icc 0 t) :=
+      S.continuousOn_uncurry.comp (f := fun s ↦ (t - s, i (T s x))) hprod hmaps
     have hd : ∀ s ∈ Ico 0 t, HasDerivWithinAt F 0 (Ici s) s := by
       intro s hs
       have hts := sub_pos.mpr hs.2

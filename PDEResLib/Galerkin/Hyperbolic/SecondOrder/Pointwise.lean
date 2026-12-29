@@ -122,7 +122,8 @@ theorem isPointwise_of_weakSolution (B : Basis G) (ha : SecondOrderForm G a₀ a
     have hψ'0 : deriv ψ 0 = 0 := image_eq_zero_of_notMem_tsupport fun h ↦ lt_irrefl _ (hψ' h).1
     have hW := h v ψ ⟨contDiff_infty.1 hψ 2, fun t ht ↦
       image_eq_zero_of_notMem_tsupport fun h ↦ absurd (hs h).2 (not_lt.2 ht)⟩
-    rw [hψ0, hψ'0, hsplit v ψ hψ.continuous, (PDEResLib.hasWeakLineDeriv_Ioo_iff.1 (hd1 v)).2.2 (deriv ψ)
+    rw [hψ0, hψ'0, hsplit v ψ hψ.continuous,
+      (PDEResLib.hasWeakLineDeriv_Ioo_iff.1 (hd1 v)).2.2 (deriv ψ)
       (contDiff_infty_iff_deriv.1 hψ).2 hc.deriv hψ'] at hW
     linarith
   have hd2 : ∀ v, PDEResLib.HasWeakLineDeriv volume ⟨Ioo 0 T, isOpen_Ioo⟩

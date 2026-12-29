@@ -211,7 +211,8 @@ theorem distLpNorm_fourierMultiplierCLM_le (σ : 𝓢(V, ℂ)) {q : ℝ≥0∞} 
     K.continuous.aestronglyMeasurable (Lp.memLp f).aestronglyMeasurable hp1 hs1 hrel
   have hmem : MemLp ((K : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (f : V → ℂ)) q volume :=
     YoungConvolution.memLp_convolution_mulC (μ := volume) hs1 hp1
-      (by rw [add_comm, hrel, add_comm]) (K.memLp s (zero_lt_one.trans_le hs1).ne' volume) (Lp.memLp f)
+      (by rw [add_comm, hrel, add_comm]) (K.memLp s (zero_lt_one.trans_le hs1).ne' volume)
+      (Lp.memLp f)
   have hconv := YoungConvolution.eLpNorm_convolution_mulC_le (μ := volume)
     K.continuous.aestronglyMeasurable (Lp.memLp f).aestronglyMeasurable hp1 hs1 hrel
   rw [fourierMultiplierCLM_coe_Lp σ f hmem, distLpNorm_coe, ← hf, Lp.eNorm_def, Lp.eNorm_def,

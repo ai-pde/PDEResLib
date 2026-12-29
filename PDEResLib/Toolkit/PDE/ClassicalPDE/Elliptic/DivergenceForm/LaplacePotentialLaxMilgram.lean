@@ -185,7 +185,8 @@ a unique `u ∈ H¹₀(Ω)` with `∫ Σᵢ ∂ᵢu ∂ᵢv = ⟨F, v⟩` for al
 theorem existsUnique_laplace (hb : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (F : H1Neg volume Ω ℝ) :
     ∃! u : H1Zero volume Ω ℝ, ∀ v : H1Zero volume Ω ℝ,
-      (∫ x in Ω, (∑ i, u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp i le_rfl x)) = F v := by
+      (∫ x in Ω, (∑ i, u.val.partialDerivLp i le_rfl x * v.val.partialDerivLp i le_rfl x)) =
+      F v := by
   have h := existsUnique_laplacePotential hb (fun _ ↦ (0 : ℝ)) measurable_const (M := 0)
     (fun x ↦ by rw [abs_zero]) (fun x ↦ le_rfl) F
   refine (existsUnique_congr fun u ↦ forall_congr' fun v ↦ ?_).mp h

@@ -206,6 +206,7 @@ theorem lineDerivCLM_toDistribution_apply (hf : LocallyIntegrableOn f Ω μ) (φ
 
 variable [CompleteSpace F]
 
+omit [CompleteSpace F] in
 /-- **Weak derivatives are distributional derivatives**: `g` is a weak derivative of `f` along `v`
 on `Ω` if and only if `f` and `g` are locally integrable on `Ω` and the distributional derivative
 of `T_f` along `v` is `T_g`. -/
@@ -220,6 +221,7 @@ theorem hasWeakLineDeriv_iff_lineDerivCLM_eq :
     rw [lineDerivCLM_toDistribution_apply hf, toDistribution_apply hg] at this
     rw [← this, neg_neg]
 
+omit [CompleteSpace F] in
 /-- `hasWeakLineDeriv_iff_lineDerivCLM_eq` with the notation `∂_{v}` for the derivative of a
 distribution. -/
 theorem hasWeakLineDeriv_iff_lineDerivOp_eq :
@@ -227,6 +229,7 @@ theorem hasWeakLineDeriv_iff_lineDerivOp_eq :
       ∂_{v} (toDistribution μ Ω f : 𝓓'(Ω, F)) = (toDistribution μ Ω g : 𝓓'(Ω, F)) :=
   hasWeakLineDeriv_iff_lineDerivCLM_eq
 
+omit [CompleteSpace F] in
 /-- If `g` is a weak derivative of `f` along `v`, then `∂_v T_f = T_g`. -/
 theorem HasWeakLineDeriv.lineDerivCLM_toDistribution (h : HasWeakLineDeriv μ Ω f v g) :
     Distribution.lineDerivCLM v (toDistribution μ Ω f : 𝓓'(Ω, F)) =
@@ -250,6 +253,7 @@ theorem HasWeakFDeriv.lineDerivCLM_toDistribution (h : HasWeakFDeriv μ Ω f Df)
       (toDistribution μ Ω (fun x ↦ Df x v) : 𝓓'(Ω, F)) :=
   (h.2 v).lineDerivCLM_toDistribution
 
+omit [CompleteSpace F] in
 /-- A function `f` locally integrable on `Ω` has a weak derivative along `v` if and only if the
 distributional derivative `∂_v T_f` is given by a function locally integrable on `Ω`. -/
 theorem exists_hasWeakLineDeriv_iff (hf : LocallyIntegrableOn f Ω μ) :

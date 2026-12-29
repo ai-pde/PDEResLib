@@ -23,8 +23,11 @@ local notation "V" => Vel 3
 local notation "S" => 𝓢(V, ℝ)
 local notation "Z" => (V × V) × sphere (0 : V) 1
 local notation "μ" => Measure.prod (Measure.prod (volume : Measure V) volume) (sphereMeasure 3)
+
+/-- The collisions with relative speed at most `1`. -/
 private def AMUXY.JFA.near : Set Z := {x : Z | ‖x.1.1 - x.1.2‖ ≤ 1}
 
+/-- For small relative velocities, a power of the relative speed is bounded by any smaller power. -/
 private theorem AMUXY.JFA.lintegral_local_test_le_power
     {K J : CollisionKernel 3} {γ a : ℝ} (ha : a ≤ γ)
     (hK : ∀ r > 0, K.kin r = r ^ γ) (hJ : ∀ r > 0, J.kin r = r ^ a)

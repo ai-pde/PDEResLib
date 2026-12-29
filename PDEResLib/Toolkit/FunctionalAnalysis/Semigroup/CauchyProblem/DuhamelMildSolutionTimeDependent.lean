@@ -125,6 +125,7 @@ lemma extTD_of_mem (hT : 0 ≤ T) (u : C(Icc (0 : ℝ) T, X)) {t : ℝ} (ht : t 
   simp [extTD, projIcc_of_mem hT ht]
 
 omit [NormedSpace ℝ X] in
+/-- Extending from `[0, T]` to `ℝ` does not increase the distance of two functions. -/
 lemma norm_extTD_sub_le (hT : 0 ≤ T) (u v : C(Icc (0 : ℝ) T, X)) (t : ℝ) :
     ‖extTD hT u t - extTD hT v t‖ ≤ ‖u - v‖ := by
   have := ContinuousMap.norm_coe_le_norm (u - v) (projIcc 0 T hT t)
@@ -181,7 +182,8 @@ lemma norm_picardTD_sub_le (u v : C(Icc (0 : ℝ) T, X)) (t : Icc (0 : ℝ) T) :
     ← intervalIntegral.integral_sub (hcu.intervalIntegrable 0 t) (hcv.intervalIntegrable 0 t)]
   refine (intervalIntegral.norm_integral_le_integral_norm t.property.1).trans ?_
   exact intervalIntegral.integral_mono_on t.property.1 ((hcu.sub hcv).norm.intervalIntegrable 0 t)
-    ((((continuous_extTD hT u).sub (continuous_extTD hT v)).norm.const_mul M).intervalIntegrable 0 t)
+    ((((continuous_extTD hT u).sub (continuous_extTD hT v)).norm.const_mul M).intervalIntegrable 0
+    t)
     fun r _ ↦ hpt r
 
 include hS hN in
@@ -310,7 +312,8 @@ include hSc hS hfi in
 lemma intervalIntegrable_forcing_integrand {t : ℝ} (ht : t ∈ Icc 0 T) :
     IntervalIntegrable (fun s ↦ S (t - s) (f s)) volume 0 t := by
   rw [intervalIntegrable_iff_integrableOn_Ioc_of_le ht.1]
-  refine Integrable.mono' (hfi.mono_set (Ioc_subset_Icc_self.trans (Icc_subset_Icc le_rfl ht.2))).norm
+  refine Integrable.mono'
+    (hfi.mono_set (Ioc_subset_Icc_self.trans (Icc_subset_Icc le_rfl ht.2))).norm
     (aestronglyMeasurable_forcing_integrand S hSc hfi ht) (ae_of_all _ fun s ↦ ?_)
   calc ‖S (t - s) (f s)‖ ≤ ‖S (t - s)‖ * ‖f s‖ := ContinuousLinearMap.le_opNorm _ _
     _ ≤ 1 * ‖f s‖ := mul_le_mul_of_nonneg_right (hS _) (norm_nonneg _)

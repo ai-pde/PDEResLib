@@ -35,7 +35,8 @@ theorem norm_integral_mul_le {α : Type*} [MeasurableSpace α] {μ : Measure α}
     simpa only [ofReal_norm] using this
   have h2 : eLpNorm (fun x ↦ F x * G x) 1 μ ≤ 1 * eLpNorm F p μ * eLpNorm G q μ :=
     eLpNorm_le_eLpNorm_mul_eLpNorm (fun a b : ℝ ↦ a * b) 1 continuous_mul
-      hF.aestronglyMeasurable hG.aestronglyMeasurable (Filter.Eventually.of_forall fun x ↦ by simp [nnNorm_mul])
+      hF.aestronglyMeasurable hG.aestronglyMeasurable (Filter.Eventually.of_forall fun x ↦ by
+      simp [nnNorm_mul])
   rw [one_mul] at h2
   rw [← eLpNorm_one_eq_lintegral_eNorm
     (hF.aestronglyMeasurable.fun_mul hG.aestronglyMeasurable)] at h1
@@ -84,6 +85,7 @@ theorem continuous_G : Continuous G := by unfold G; fun_prop
 /-- `G t` is positive. -/
 theorem G_pos (t : ℝ) : 0 < G t := Real.exp_pos _
 
+/-- The Gaussian kernel is symmetric. -/
 theorem G_sub_comm (x y : ℝ) : G (x - y) = G (y - x) := by
   unfold G; rw [← neg_sub y x, neg_sq]
 
@@ -174,6 +176,7 @@ theorem aestronglyMeasurable_convG {u : ℝ → ℝ} (hu : AEStronglyMeasurable 
 /-- `(Tu)(x) = m(x) ∫ G(x − y) u(y) dy`. -/
 noncomputable def Tfun (u : ℝ → ℝ) (x : ℝ) : ℝ := m x * convG u x
 
+/-- Formula for the operator with multiplier `cos x / (1 + |x|)` and Gaussian kernel. -/
 theorem Tfun_eq (u : ℝ → ℝ) (x : ℝ) :
     Tfun u x = Real.cos x / (1 + |x|) * ∫ y, Real.exp (-|x - y| ^ 2) * u y := by
   unfold Tfun convG m G
@@ -205,7 +208,8 @@ theorem eLpNorm_Tfun_le {u : ℝ → ℝ} (hu : MemLp u 2 volume) :
     refine eLpNorm_mono_real (aestronglyMeasurable_Tfun hu.aestronglyMeasurable) fun x ↦ ?_
     rw [Pi.smul_apply, smul_eq_mul, Real.norm_eq_abs, Real.norm_eq_abs]
     exact abs_Tfun_le hu x
-  rw [eLpNorm_const_smul, eLpNorm_norm _ continuous_m.aestronglyMeasurable, Real.eNorm_eq_ofReal hC0] at h1
+  rw [eLpNorm_const_smul, eLpNorm_norm _ continuous_m.aestronglyMeasurable,
+    Real.eNorm_eq_ofReal hC0] at h1
   exact h1
 
 /-- If `u` belongs to $L^2$ with respect to `volume`, then `Tfun u` belongs to $L^2$ with respect
@@ -253,12 +257,15 @@ noncomputable def T : Lp ℝ 2 (volume : Measure ℝ) →L[ℝ] Lp ℝ 2 (volume
     rw [TL_apply, Lp.norm_toLp, Lp.norm_def]
     exact norm_Tfun_le (Lp.memLp u)
 
+/-- The operator `T` takes `u` to the class of `Tfun u`. -/
 theorem T_apply (u : Lp ℝ 2 (volume : Measure ℝ)) :
     T u = MemLp.toLp (Tfun u) (memLp_Tfun (Lp.memLp u)) := rfl
 
+/-- The operator `T` is represented by `Tfun`. -/
 theorem coeFn_T (u : Lp ℝ 2 (volume : Measure ℝ)) : (T u : ℝ → ℝ) =ᵐ[volume] Tfun u :=
   MemLp.coeFn_toLp (memLp_Tfun (Lp.memLp u))
 
+/-- The norm of `T` is bounded by the `L²` norms of the Gaussian and of the multiplier. -/
 theorem norm_T_le : ‖T‖ ≤ gaussNorm * (eLpNorm m 2 volume).toReal :=
   LinearMap.mkContinuous_norm_le _ (mul_nonneg gaussNorm_nonneg ENNReal.toReal_nonneg) _
 
@@ -267,21 +274,25 @@ theorem norm_T_le : ‖T‖ ≤ gaussNorm * (eLpNorm m 2 volume).toReal :=
 /-- The candidate adjoint `(T'g)(x) = ∫ G(x − y) m(y) g(y) dy`. -/
 noncomputable def T'fun (g : ℝ → ℝ) (x : ℝ) : ℝ := convG (fun y ↦ m y * g y) x
 
+/-- Formula for the adjoint operator. -/
 theorem T'fun_eq (g : ℝ → ℝ) (x : ℝ) :
     T'fun g x = ∫ y, Real.exp (-|x - y| ^ 2) * (Real.cos y / (1 + |y|) * g y) := by
   unfold T'fun convG m G
   congr 1; funext y; rw [sq_abs]
 
+/-- The product of the multiplier with an `L²` function is in `L²`. -/
 theorem memLp_m_mul {g : ℝ → ℝ} (hg : MemLp g 2 volume) : MemLp (fun y ↦ m y * g y) 2 volume := by
   refine hg.of_le (continuous_m.aestronglyMeasurable.mul hg.aestronglyMeasurable)
     (Filter.Eventually.of_forall fun y ↦ ?_)
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
   exact mul_le_of_le_one_left (abs_nonneg _) (abs_m_le_one y)
 
+/-- Pointwise bound for the adjoint operator by Cauchy–Schwarz. -/
 theorem abs_T'fun_le {g : ℝ → ℝ} (hg : MemLp g 2 volume) (x : ℝ) :
     |T'fun g x| ≤ gaussNorm * (eLpNorm (fun y ↦ m y * g y) 2 volume).toReal :=
   abs_convG_le (memLp_m_mul hg) x
 
+/-- The function `T'fun g` is almost everywhere strongly measurable. -/
 theorem aestronglyMeasurable_T'fun {g : ℝ → ℝ} (hg : AEStronglyMeasurable g volume) :
     AEStronglyMeasurable (T'fun g) volume :=
   aestronglyMeasurable_convG (continuous_m.aestronglyMeasurable.mul hg)
@@ -293,6 +304,7 @@ theorem locallyIntegrable_of_bounded {f : ℝ → ℝ} (hf : AEStronglyMeasurabl
   intro K hK
   exact Measure.integrableOn_of_bounded hK.measure_lt_top.ne hf (Filter.Eventually.of_forall hM)
 
+/-- The function `T'fun g` is locally integrable. -/
 theorem locallyIntegrable_T'fun {g : ℝ → ℝ} (hg : MemLp g 2 volume) :
     LocallyIntegrable (T'fun g) volume :=
   locallyIntegrable_of_bounded (aestronglyMeasurable_T'fun hg.aestronglyMeasurable)
@@ -344,7 +356,8 @@ theorem integrable_kernel {u g : ℝ → ℝ} (hu : MemLp u 2 volume) (hg : MemL
       ((volume : Measure ℝ).prod volume) := by
   have hmeas : AEStronglyMeasurable (fun p : ℝ × ℝ ↦ m p.1 * g p.1 * (G (p.1 - p.2) * u p.2))
       ((volume : Measure ℝ).prod volume) :=
-    ((continuous_m.comp continuous_fst).aestronglyMeasurable.mul hg.aestronglyMeasurable.comp_fst).mul
+    ((continuous_m.comp continuous_fst).aestronglyMeasurable.mul
+      hg.aestronglyMeasurable.comp_fst).mul
       ((continuous_G.comp (continuous_fst.sub continuous_snd)).aestronglyMeasurable.mul
         hu.aestronglyMeasurable.comp_snd)
   refine Integrable.mono' (((integrable_G_mul_sq_fst hg).add (integrable_G_mul_sq_snd hu)).const_mul

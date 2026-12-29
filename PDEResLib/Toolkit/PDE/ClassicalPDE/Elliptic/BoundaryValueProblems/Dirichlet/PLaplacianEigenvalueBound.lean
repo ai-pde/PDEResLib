@@ -56,7 +56,7 @@ noncomputable def pSource (u φ : WkpSpace volume Ω p 1 ℝ) (x : EuclideanSpac
 
 /-- **Weak Dirichlet eigenpair of the `p`-Laplacian**: `u ∈ W₀^{1,p}(Ω)` and
 `∫_Ω |∇u|^{p−2} ∇u · ∇φ = λ ∫_Ω |u|^{p−2} u φ` for every `φ ∈ W₀^{1,p}(Ω)`. -/
-def IsWeakEigenpair [Fact (1 ≤ p)] (lam : ℝ) (u : WkpZero volume Ω p 1 ℝ) : Prop :=
+def IsWeakEigenpair (lam : ℝ) (u : WkpZero volume Ω p 1 ℝ) : Prop :=
   ∀ φ : WkpZero volume Ω p 1 ℝ,
     ∫ x in Ω, pFlux u.val φ.val x = lam * ∫ x in Ω, pSource u.val φ.val x
 
@@ -88,11 +88,12 @@ theorem pFlux_eq_gradNorm_rpow (u φ : WkpSpace volume Ω p 1 ℝ) (x : Euclidea
 /-- The weak eigenpair condition spelled out with the Euclidean gradient norm
 `|∇u| = √(∑ᵢ (∂ᵢu)²)`: `∫_Ω |∇u|^{p−2} ∑ᵢ ∂ᵢu ∂ᵢφ = λ ∫_Ω |u|^{p−2} u φ` for all
 `φ ∈ W₀^{1,p}(Ω)`. -/
-theorem isWeakEigenpair_iff_gradNorm [Fact (1 ≤ p)] (lam : ℝ) (u : WkpZero volume Ω p 1 ℝ) :
+theorem isWeakEigenpair_iff_gradNorm (lam : ℝ) (u : WkpZero volume Ω p 1 ℝ) :
     IsWeakEigenpair lam u ↔
       ∀ φ : WkpZero volume Ω p 1 ℝ,
         ∫ x in Ω, gradNorm u.val x ^ (p.toReal - 2) *
-            ∑ i, weakPartialDerivSingle volume Ω i u.val x * weakPartialDerivSingle volume Ω i φ.val x
+            ∑ i, weakPartialDerivSingle volume Ω i u.val x *
+            weakPartialDerivSingle volume Ω i φ.val x
           = lam * ∫ x in Ω, pSource u.val φ.val x := by
   simp only [IsWeakEigenpair, pFlux_eq_gradNorm_rpow]
 
@@ -124,7 +125,7 @@ theorem pSource_self (hp0 : p.toReal ≠ 0) (u : WkpSpace volume Ω p 1 ℝ)
 
 /-- **Energy identity**: testing the weak formulation with `φ = u` gives
 `∫_Ω |∇u|^p = λ ∫_Ω |u|^p`. -/
-theorem energy_identity [Fact (1 ≤ p)] (hp0 : p.toReal ≠ 0) {lam : ℝ}
+theorem energy_identity (hp0 : p.toReal ≠ 0) {lam : ℝ}
     {u : WkpZero volume Ω p 1 ℝ} (h : IsWeakEigenpair lam u) :
     ∫ x in Ω, gradSq u.val x ^ (p.toReal / 2) = lam * ∫ x in Ω, |u.val x| ^ p.toReal := by
   have h1 := h u
@@ -229,7 +230,7 @@ theorem integral_gradSq_rpow (hp0 : p.toReal ≠ 0) (hpt : p ≠ ⊤) (u : WkpSp
   exact (integral_congr_ae (Filter.Eventually.of_forall hpt')).symm
 
 /-- A nonzero element of `W₀^{1,p}(Ω)` has nonzero `L^p(Ω)` norm. -/
-theorem eLpNorm_ne_zero_of_ne_zero [Fact (1 ≤ p)] (hp0 : p ≠ 0) {u : WkpZero volume Ω p 1 ℝ}
+theorem eLpNorm_ne_zero_of_ne_zero (hp0 : p ≠ 0) {u : WkpZero volume Ω p 1 ℝ}
     (hu : u ≠ 0) :
     eLpNorm (u.val : EuclideanSpace ℝ (Fin d) → ℝ) p
       (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) ≠ 0 := by

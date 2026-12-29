@@ -78,12 +78,19 @@ theorem div3_pair {U U' : R3 → R3} (hU : Differentiable ℝ U) (hU' : Differen
 
 /-- The pair hypotheses: `(U', P', B')(QX) = (QU, P, B)(X)`, all fields differentiable. -/
 structure PairRel (U U' : R3 → R3) (Pf Pf' Bf Bf' : R3 → ℝ) : Prop where
+  /-- `U` is differentiable. -/
   dU : Differentiable ℝ U
+  /-- `U'` is differentiable. -/
   dU' : Differentiable ℝ U'
+  /-- `P'` is differentiable. -/
   dP' : Differentiable ℝ Pf'
+  /-- `B'` is differentiable. -/
   dB' : Differentiable ℝ Bf'
+  /-- `U'(QX) = Q U(X)`. -/
   hU : ∀ X, U' (Q X) = Q (U X)
+  /-- `P'(QX) = P(X)`. -/
   hP : ∀ X, Pf' (Q X) = Pf X
+  /-- `B'(QX) = B(X)`. -/
   hB : ∀ X, Bf' (Q X) = Bf X
 
 variable {bg : Background} {s : ℝ} (h : BgEqv bg s)

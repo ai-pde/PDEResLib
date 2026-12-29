@@ -18,10 +18,13 @@ namespace KineticTheory.Boltzmann.NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+
 /-- An ordered pair of velocities. -/
 local notation "P" => (V × V)
+
 /-- Local notation for `(P × sphere (0 : V) 1)`. -/
 local notation "Z" => (P × sphere (0 : V) 1)
+
 /-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
 
@@ -127,6 +130,7 @@ private theorem integrable_schwartz_kinetic_moment_of_le
       mul_le_mul_of_nonneg_left hφp' (by positivity)
     _ = _ := by ring
 
+/-- The cutoff pairing with a bounded kinetic factor is bounded by the regularized kernel. -/
 private theorem enorm_cutoff_gaussian_pairing_regularized_le
     {K : CollisionKernel 3} {γ τ ε : ℝ} {φ : ℝ → ℝ}
     (hb : Measurable K.ang) (hφ : Measurable φ) (hφ₀ : ∀ r, 0 ≤ φ r)
@@ -271,6 +275,7 @@ theorem exists_enorm_signedWeakCollision_regular_maxwellianPower_le
   refine (mul_le_mul_right (hpair f g u) _).trans_eq ?_
   rw [← mul_assoc (ENNReal.ofReal B), ← mul_assoc (ENNReal.ofReal B)]
 
+/-- The weak collision form is additive in the kinetic factor. -/
 private theorem signedWeakCollision_split_kinetic
     {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0} (hC : HasAngularTailBound K s C)
     (hs : 0 < s) (hs' : s < 1) (hγ : -3 < γ) {φ₀ φ₁ : ℝ → ℝ}
@@ -301,6 +306,8 @@ private theorem signedWeakCollision_split_kinetic
     rw [Pi.add_apply, hsplit _ (norm_nonneg _)]
   rw [hfirst, hsum]
 
+/-- A smooth cutoff splits the kinetic factor into a part near zero and a part bounded by the
+bracket. -/
 private theorem exists_radial_annular_kinetic_cutoff (γ : ℝ) :
     ∃ (ρ : ℝ → ℝ) (χ : Besov.Cutoff V),
       AnnularCutoff.IsProfile ρ ∧ (∀ v, χ v = ρ (2 - ‖v‖)) ∧

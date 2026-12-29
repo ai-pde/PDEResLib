@@ -441,7 +441,8 @@ theorem abs_re_Qform_le (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s} (hv : Is
 /-! ### Part 1 -/
 
 /-- The components of `w ∈ Hˢ`, as elements of `H¹`. -/
-def fW (hs : (n : ℝ) / 2 + 1 < s) (w : 𝐇[n, m] s) : Fin m → PDEResLib.BesselPotentialSpace (Sp n) ℂ 1 2 :=
+def fW (hs : (n : ℝ) / 2 + 1 < s) (w : 𝐇[n, m] s) :
+    Fin m → PDEResLib.BesselPotentialSpace (Sp n) ℂ 1 2 :=
   fun l ↦ inclusion ℂ (one_lt_of_half_add_one_lt hs).le (component l w)
 
 /-- Assume `(n : ℝ) / 2 + 1 < s`, `(0 : ℝ) ≤ s - 1`, `s - 1 ≤ s - 1 + 1 - 1`, and `s - 1 + 1 ≤ s`.

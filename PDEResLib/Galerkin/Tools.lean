@@ -5,8 +5,8 @@ import PDEResLib.Galerkin.Compactness
 
 * `Basis.inner_approx_w`: `⟪ι(Σ dⱼ wⱼ), ι wₖ⟫ = dₖ`;
 * `exists_clm_of_integral`: `v ↦ ∫ L(t) v` is a continuous linear functional when
-  `|L(t) v| ≤ c(t) ‖v‖` with `c` integrable (and the variant `exists_clm_of_integral'` with the bound
-  holding for all `v` simultaneously a.e.).
+  `|L(t) v| ≤ c(t) ‖v‖` with `c` integrable (and the variant `exists_clm_of_integral'` with the
+  bound holding for all `v` simultaneously a.e.).
 -/
 
 open MeasureTheory Set Filter Topology
@@ -62,6 +62,6 @@ theorem exists_clm_of_integral' {α : Type*} [MeasurableSpace α] {μ : Measure 
     (F : α → StrongDual ℝ V) (hm : ∀ v, AEStronglyMeasurable (fun t ↦ F t v) μ) (b : α → ℝ)
     (hb : Integrable b μ) (hbd : ∀ᵐ t ∂μ, ∀ x, |F t x| ≤ b t * ‖x‖) :
     ∃ Λ : StrongDual ℝ V, ∀ v, Λ v = ∫ t, F t v ∂μ :=
-  exists_clm_of_integral F b hb hm fun v ↦ hbd.mono fun t ht ↦ ht v
+  exists_clm_of_integral F b hb hm fun v ↦ hbd.mono fun _ ht ↦ ht v
 
 end AbstractGalerkin

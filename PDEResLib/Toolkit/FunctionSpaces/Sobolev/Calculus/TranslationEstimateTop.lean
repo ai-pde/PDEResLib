@@ -162,7 +162,8 @@ theorem MemWkp.eLpNorm_sub_comp_add_le_top (hf : MemWkp μ Ω ⊤ 1 f) {A : Set 
     rw [eLpNorm_weakFDeriv, eLpNorm_congr_ae (hf.weakIteratedFDeriv_mono_set_ae_eq inf_le_left
       le_rfl)]
     have hm : AEStronglyMeasurable (weakIteratedFDeriv μ Ω 1 f) (μ.restrict (ΩR R)) :=
-      (hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.mono_measure (Measure.restrict_mono inf_le_left le_rfl)
+      (hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.mono_measure
+        (Measure.restrict_mono inf_le_left le_rfl)
     refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ le_top hm).trans ?_
     rw [Measure.restrict_apply_univ, ENNReal.toReal_top, div_zero, sub_zero,
       ENNReal.toReal_natCast]

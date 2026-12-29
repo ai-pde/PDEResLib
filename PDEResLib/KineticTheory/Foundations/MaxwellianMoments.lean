@@ -55,10 +55,12 @@ theorem integral_maxwellian_mul_inner_mul (hθ : 0 < θ) (a : Vel d) {φ : Vel d
   rw [e1, e2, integral_const_mul] at key
   rw [key]; field_simp
 
+/-- The derivative of `v ↦ ⟪a, v - u⟫`. -/
 theorem hasFDerivAt_inner_sub (a u v : Vel d) :
     HasFDerivAt (fun v : Vel d ↦ ⟪a, v - u⟫) (innerSL ℝ a) v := by
   simpa [inner_sub_right] using (innerSL ℝ a).hasFDerivAt.sub_const ⟪a, u⟫
 
+/-- The derivative of `v ↦ ‖v - u‖²`. -/
 theorem hasFDerivAt_norm_sub_sq (u v : Vel d) :
     HasFDerivAt (fun v : Vel d ↦ ‖v - u‖ ^ 2) (2 • innerSL ℝ (v - u)) v := by
   simpa using ((hasFDerivAt_id v).sub_const u).norm_sq
@@ -70,10 +72,12 @@ theorem norm_sq_eq_sum_inner (w : Vel d) :
   rw [← real_inner_self_eq_norm_sq, ← (EuclideanSpace.basisFun (Fin d) ℝ).sum_inner_mul_inner w w]
   congr 1; funext i; rw [real_inner_comm]
 
+/-- The standard basis vectors have norm one. -/
 theorem inner_basisFun_self (i : Fin d) :
     ⟪EuclideanSpace.basisFun (Fin d) ℝ i, EuclideanSpace.basisFun (Fin d) ℝ i⟫ = 1 := by
   rw [real_inner_self_eq_norm_sq, (EuclideanSpace.basisFun (Fin d) ℝ).orthonormal.1 i]; simp
 
+/-- Twice the inner product with `w`, applied to `a`. -/
 theorem smul_apply_two_innerSL (w a : Vel d) : (2 • innerSL ℝ w) a = 2 * ⟪w, a⟫ := by
   simp [two_smul, two_mul]
 
@@ -154,6 +158,7 @@ theorem integral_maxwellian_mul_norm_sub_pow_four (hθ : 0 < θ) :
 
 /-! ### Hydrodynamic moments of a Maxwellian -/
 
+/-- The mass of the Maxwellian is its density `ρ`. -/
 theorem mass_maxwellian (hθ : 0 < θ) : mass (maxwellian ρ u θ) = ρ :=
   integral_maxwellian hθ
 

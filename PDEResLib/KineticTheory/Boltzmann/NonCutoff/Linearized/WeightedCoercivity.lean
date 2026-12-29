@@ -16,8 +16,10 @@ variable {d : ℕ}
 
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
+
 /-- An ordered pair of velocities. -/
 local notation "P" => Vel d × Vel d
+
 /-- The space of square-integrable functions `Lp ℝ 2 (volume : Measure (Vel d))`. -/
 local notation "H" => Lp ℝ 2 (volume : Measure (Vel d))
 

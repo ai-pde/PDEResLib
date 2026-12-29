@@ -129,12 +129,15 @@ private theorem sum_enorm_prod_fourierSymbol_sq (ξ : E) (k : ℕ) :
 private theorem natFloor_add_fract {s : ℝ} (hs : 0 ≤ s) : (⌊s⌋₊ : ℝ) + Int.fract s = s := by
   rw [natCast_floor_eq_intCast_floor hs, Int.floor_add_fract]
 
+/-- A nonzero fractional part lies in `(0, 1)`. -/
 private theorem fract_mem_Ioo {s : ℝ} (hσ : Int.fract s ≠ 0) : Int.fract s ∈ Ioo (0 : ℝ) 1 :=
   ⟨(Int.fract_nonneg s).lt_of_ne' hσ, Int.fract_lt_one s⟩
 
+/-- Squaring is injective on `ℝ≥0∞`. -/
 private theorem eq_of_sq_eq {a b : ℝ≥0∞} (h : a ^ 2 = b ^ 2) : a = b := by
   rw [← ENNReal.pow_rpow_inv_natCast two_ne_zero a, h, ENNReal.pow_rpow_inv_natCast two_ne_zero]
 
+/-- The square of the square root is the number, in `ℝ≥0∞`. -/
 private theorem rpow_half_sq (a : ℝ≥0∞) : (a ^ (1 / 2 : ℝ)) ^ 2 = a := by
   simpa using ENNReal.rpow_inv_natCast_pow two_ne_zero a
 
@@ -177,7 +180,8 @@ theorem MemWkp.fracDiffENorm_two_sq_eq {k : ℕ} (h : MemWkp volume ⊤ 2 k f) {
   have hg : ∀ t : Fin k → Fin (Module.finrank ℝ E),
       MemLp (fun x ↦ weakIteratedFDeriv volume ⊤ k f x fun i ↦ b (t i)) 2 :=
     fun t ↦ memLp_apply_const (hDp k le_rfl) _
-  rw [fracDiffENorm_two_toFrobenius_sq (by rw [Measure.restrict_univ]; exact (hDp k le_rfl).aestronglyMeasurable),
+  rw [fracDiffENorm_two_toFrobenius_sq
+    (by rw [Measure.restrict_univ]; exact (hDp k le_rfl).aestronglyMeasurable),
     Finset.sum_congr rfl fun t _ ↦ PDEResLib.fracDiffENorm_two_sq_eq (hg t) σ,
     ← Finset.mul_sum, mul_assoc]
   congr 1
@@ -305,7 +309,7 @@ theorem homogeneousWspENorm_two_eq {s : ℝ} (hs : 0 ≤ s) (hσ : Int.fract s �
   set fn : ℕ → E → F := fun n ↦
     (φ n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f
   have hW : ∀ n, MemWkp volume ⊤ 2 ⌊s⌋₊ (fn n) := fun n ↦
-    memWkp_normed_convolution (φ n) one_le_two (by norm_num) hf _
+    memWkp_normed_convolution (φ n) one_le_two hf _
   have hbound : ∀ n, homogeneousSobolevENorm s ((hW n).memLp_top.toLp (fn n) : 𝓢'(E, F)) ≤
       homogeneousWspENorm volume ⊤ 2 s f /
         (fracFourierConst (Module.finrank ℝ E) (Int.fract s) ^ (1 / 2 : ℝ) *

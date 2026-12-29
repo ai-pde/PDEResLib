@@ -195,6 +195,7 @@ noncomputable def lp.diagonal (A : ι → H →L[𝕜] H) {C : ℝ} (hC : 0 ≤ 
     C fun x ↦ norm_le_of_forall_norm_le hC fun i ↦
       ((A i).le_opNorm _).trans (mul_le_mul_of_nonneg_right (hA i) (norm_nonneg _))
 
+/-- The diagonal operator acts by `A i` on the `i`-th component. -/
 @[simp] theorem lp.diagonal_apply (A : ι → H →L[𝕜] H) {C : ℝ} (hC : 0 ≤ C) (hA : ∀ i, ‖A i‖ ≤ C)
     (x : lp (fun _ : ι ↦ H) 2) (i : ι) : lp.diagonal A hC hA x i = A i (x i) :=
   rfl
@@ -225,10 +226,12 @@ private theorem norm_mode_le (t : ℝ) (i : ι) :
 private noncomputable def diagonalOp (t : ℝ) : lp (fun _ : ι ↦ H) 2 →L[𝕜] lp (fun _ : ι ↦ H) 2 :=
   lp.diagonal (fun i ↦ S i (max t 0)) (le_max_left _ _) (norm_mode_le S hS t)
 
+/-- For `t ≥ 0`, the diagonal operator acts by `S i t` on the `i`-th component. -/
 private theorem diagonalOp_apply {t : ℝ} (ht : 0 ≤ t) (x : lp (fun _ : ι ↦ H) 2) (i : ι) :
     diagonalOp S hS t x i = S i t (x i) := by
   rw [diagonalOp, lp.diagonal_apply, max_eq_left ht]
 
+/-- The diagonal operators are strongly continuous on `[0, ∞)`. -/
 private theorem continuousOn_diagonalOp (x : lp (fun _ : ι ↦ H) 2) :
     ContinuousOn (fun t ↦ diagonalOp S hS t x) (Ici 0) := by
   intro t₀ ht₀

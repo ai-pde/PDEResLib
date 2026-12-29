@@ -116,6 +116,7 @@ end TestFunction
 
 section Aux
 
+/-- Pulling an open set back by `L` and then by `L⁻¹` gives it back. -/
 private theorem comap_symm_comap (L : E ≃L[ℝ] E') (Ω' : Opens E') :
     Opens.comap ⟨L.symm, L.symm.continuous⟩ (Opens.comap ⟨L, L.continuous⟩ Ω') = Ω' := by
   ext y
@@ -131,6 +132,7 @@ private theorem contDiff_addRight_symm (a : E) : ContDiff ℝ ∞ (Homeomorph.ad
   contDiff_id.add contDiff_const
 
 omit [NormedSpace ℝ E] in
+/-- Pulling an open set back by a translation and then by the opposite one gives it back. -/
 private theorem comap_addRight_neg_comap (a : E) (Ω : Opens E) :
     Opens.comap ⟨(· + -a), continuous_add_const (-a)⟩
       (Opens.comap ⟨(· + a), continuous_add_const a⟩ Ω) = Ω := by
@@ -143,6 +145,7 @@ private def dilation {t : ℝ} (ht : t ≠ 0) : E ≃L[ℝ] E :=
     continuous_toFun := continuous_const_smul t
     continuous_invFun := continuous_const_smul t⁻¹ }
 
+/-- Pulling an open set back by a dilation and then by the inverse one gives it back. -/
 private theorem comap_smul_inv_comap {t : ℝ} (ht : t ≠ 0) (Ω : Opens E) :
     Opens.comap ⟨(t⁻¹ • ·), continuous_const_smul t⁻¹⟩
       (Opens.comap ⟨(t • ·), continuous_const_smul t⟩ Ω) = Ω := by
@@ -222,6 +225,7 @@ include hμ hA hT
 
 variable [CompleteSpace F] {Ω' : Opens E'} {f g : E' → F} {w : E}
 
+omit [CompleteSpace F] in
 /-- **Weak derivatives under an affine change of variables**: let `T` be a homeomorphism with
 constant derivative `A` and smooth inverse, pushing `μ` forward to `c • μ'`. If `g` is a weak
 derivative of `f` along `A w` on `Ω'`, then `g ∘ T` is a weak derivative of `f ∘ T` along `w` on
@@ -356,6 +360,7 @@ theorem memLp_comp_continuousLinearEquiv_iff {h : E' → F} {p : ℝ≥0∞} {s 
 
 variable [CompleteSpace F] {Ω' : Opens E'} {f g : E' → F} {w : E}
 
+omit [CompleteSpace F] in
 /-- **Weak derivatives under a linear change of variables**: if `g` is a weak derivative of `f`
 along `L w` on `Ω'`, then `g ∘ L` is a weak derivative of `f ∘ L` along `w` on `L⁻¹(Ω')`. -/
 theorem HasWeakLineDeriv.comp_continuousLinearEquiv (h : HasWeakLineDeriv μ' Ω' f (L w) g) :
@@ -363,6 +368,7 @@ theorem HasWeakLineDeriv.comp_continuousLinearEquiv (h : HasWeakLineDeriv μ' Ω
   obtain ⟨c, hc⟩ := exists_map_toHomeomorph_eq_smul (μ := μ) (μ' := μ') L
   exact h.comp_homeomorph_of_map_eq L.toHomeomorph hc (fun _ ↦ L.hasFDerivAt) L.symm.contDiff
 
+omit [CompleteSpace F] in
 /-- Weak derivatives under a linear change of variables, as an equivalence. -/
 theorem hasWeakLineDeriv_comp_continuousLinearEquiv_iff :
     HasWeakLineDeriv μ (Opens.comap ⟨L, L.continuous⟩ Ω') (f ∘ L) w (g ∘ L) ↔
@@ -430,6 +436,7 @@ theorem eLpNorm_comp_add_right (h : E → F) (p : ℝ≥0∞) (s : Set E) :
 
 variable [CompleteSpace F] {Ω : Opens E} {f g : E → F} {v : E}
 
+omit [CompleteSpace F] in
 /-- **Weak derivatives under translations**: if `g` is a weak derivative of `f` along `v` on `Ω`,
 then `g (· + a)` is a weak derivative of `f (· + a)` along `v` on `Ω - a`. -/
 theorem HasWeakLineDeriv.comp_add_right (h : HasWeakLineDeriv μ Ω f v g) :
@@ -438,6 +445,7 @@ theorem HasWeakLineDeriv.comp_add_right (h : HasWeakLineDeriv μ Ω f v g) :
   h.comp_homeomorph_of_map_eq (Homeomorph.addRight a) (map_addRight_eq a)
     (hasFDerivAt_addRight a) (contDiff_addRight_symm a)
 
+omit [CompleteSpace F] in
 /-- Weak derivatives under translations, as an equivalence. -/
 theorem hasWeakLineDeriv_comp_add_right_iff :
     HasWeakLineDeriv μ (Opens.comap ⟨(· + a), continuous_add_const a⟩ Ω) (fun x ↦ f (x + a))
@@ -484,6 +492,7 @@ include ht
 
 variable [CompleteSpace F] {Ω : Opens E} {f g : E → F} {v : E}
 
+omit [CompleteSpace F] in
 /-- **Weak derivatives under dilations**: if `g` is a weak derivative of `f` along `v` on `Ω`, then
 `t • g (t • ·)` is a weak derivative of `f (t • ·)` along `v` on `t⁻¹ • Ω`. -/
 theorem HasWeakLineDeriv.comp_smul (h : HasWeakLineDeriv μ Ω f v g) :
@@ -561,7 +570,8 @@ theorem AEStronglyMeasurable.comp_homothety {F : Type*} [TopologicalSpace F] {g 
     AEStronglyMeasurable (fun x ↦ g (c + a • (x - c))) (μ.restrict A) := by
   have hT : Measurable fun x : E ↦ c + a • (x - c) :=
     (continuous_const.add (continuous_const.smul (continuous_id.sub continuous_const))).measurable
-  refine hg.comp_quasiMeasurePreserving ⟨hT.aemeasurable, Measure.AbsolutelyContinuous.mk fun N hN hN0 ↦ ?_⟩
+  refine hg.comp_quasiMeasurePreserving
+    ⟨hT.aemeasurable, Measure.AbsolutelyContinuous.mk fun N hN hN0 ↦ ?_⟩
   rw [Measure.restrict_apply hN] at hN0
   rw [Measure.map_apply hT hN, Measure.restrict_apply (hT hN)]
   refine le_antisymm ?_ bot_le
@@ -592,7 +602,8 @@ theorem eLpNorm_comp_homothety_le {F : Type*} [NormedAddCommGroup F] (c : E) {a 
     eLpNorm (fun x ↦ g (c + a • (x - c))) p (μ.restrict A) ≤
       ENNReal.ofReal |a ^ finrank ℝ E|⁻¹ ^ (1 / p.toReal) * eLpNorm g p (μ.restrict B) := by
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (AEStronglyMeasurable.comp_homothety hB hg c ha hAB),
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp
+    (AEStronglyMeasurable.comp_homothety hB hg c ha hAB),
     eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hg,
     ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
   refine ENNReal.rpow_le_rpow ?_ (by positivity)
@@ -612,7 +623,8 @@ theorem eLpNorm_comp_add_smul_le {F : Type*} [NormedAddCommGroup F] (b : E) {a :
     eLpNorm (fun x ↦ g (b + a • x)) p (μ.restrict A) ≤
       ENNReal.ofReal |a ^ finrank ℝ E|⁻¹ ^ (1 / p.toReal) * eLpNorm g p (μ.restrict B) := by
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (AEStronglyMeasurable.comp_add_smul hg b ha hAB),
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp
+    (AEStronglyMeasurable.comp_add_smul hg b ha hAB),
     eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hg,
     ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
   refine ENNReal.rpow_le_rpow ?_ (by positivity)
@@ -636,7 +648,8 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDim
 measure. -/
 theorem map_linearIsometryEquiv_eq_self : ν.map L = ν := by
   conv_lhs => rw [Measure.isAddLeftInvariant_eq_smul ν volume]
-  rw [Measure.map_smul _ L.continuous.aemeasurable, L.measurePreserving.map_eq, ← Measure.isAddLeftInvariant_eq_smul]
+  rw [Measure.map_smul _ L.continuous.aemeasurable, L.measurePreserving.map_eq,
+    ← Measure.isAddLeftInvariant_eq_smul]
 
 omit [NormedSpace ℝ F] in
 /-- Linear isometries preserve `Lᵖ` seminorms on corresponding sets. -/
@@ -646,6 +659,7 @@ theorem eLpNorm_comp_linearIsometryEquiv (h : H → F) (p : ℝ≥0∞) (s : Set
 
 variable {ν} [CompleteSpace F] {Ω : Opens H} {f g : H → F} {w : H}
 
+omit [CompleteSpace F] in
 /-- **Weak derivatives under linear isometries**: if `g` is a weak derivative of `f` along `L w`
 on `Ω`, then `g ∘ L` is a weak derivative of `f ∘ L` along `w` on `L⁻¹(Ω)`. -/
 theorem HasWeakLineDeriv.comp_linearIsometryEquiv (h : HasWeakLineDeriv ν Ω f (L w) g) :

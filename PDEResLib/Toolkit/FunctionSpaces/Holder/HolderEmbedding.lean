@@ -60,13 +60,15 @@ theorem holderENorm_le_three_mul_holderENorm {α β : ℝ} (hβ0 : 0 ≤ β) (h�
     _ ≤ supENorm u A + (2 * supENorm u A + holderSeminorm α u A) := add_le_add le_rfl h
     _ = 3 * supENorm u A + holderSeminorm α u A := by ring
     _ ≤ 3 * supENorm u A + 3 * holderSeminorm α u A :=
-        add_le_add le_rfl (le_mul_of_one_le_left (zero_le : (0 : ℝ≥0∞) ≤ holderSeminorm α u A) (by norm_num))
+        add_le_add le_rfl
+          (le_mul_of_one_le_left (zero_le : (0 : ℝ≥0∞) ≤ holderSeminorm α u A) (by norm_num))
     _ = 3 * holderENorm α u A := by rw [holderENorm, mul_add]
 
 /-- `C^{0,α}(A) ⊂ C^{0,β}(A)` for `0 ≤ β ≤ α`: a finite `C^{0,α}` norm forces a finite
 `C^{0,β}` norm. -/
 theorem holderENorm_ne_top_of_le {α β : ℝ} (hβ0 : 0 ≤ β) (hβα : β ≤ α)
     (hu : holderENorm α u A ≠ ⊤) : holderENorm β u A ≠ ⊤ :=
-  ne_top_of_le_ne_top (ENNReal.mul_ne_top (by simp) hu) (holderENorm_le_three_mul_holderENorm hβ0 hβα)
+  ne_top_of_le_ne_top (ENNReal.mul_ne_top (by simp) hu)
+    (holderENorm_le_three_mul_holderENorm hβ0 hβα)
 
 end HolderSpace

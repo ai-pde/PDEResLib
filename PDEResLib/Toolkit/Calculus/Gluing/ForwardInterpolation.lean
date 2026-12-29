@@ -289,7 +289,7 @@ theorem exists_forward_basis [FiniteDimensional ℝ E] :
 /-- **Decay of all derivatives on boxes**: under the hypotheses of
 `decay_iteratedFDeriv_apply_of_forward`, for a basis of forward vectors, `‖Dᵏ gₙ‖ ≤ c ρⁿ` on every
 box, `ρ < 1`. -/
-theorem decay_iteratedFDeriv_of_forward {ι : Type*} [Fintype ι] [FiniteDimensional ℝ E]
+theorem decay_iteratedFDeriv_of_forward {ι : Type*} [Finite ι] [FiniteDimensional ℝ E]
     (b : Module.Basis ι ℝ (ℝ × E))
     (hb : ∀ i, 0 ≤ (b i).1) {g : ℕ → ℝ × E → V} (hg : ∀ n, ContDiff ℝ ∞ (g n)) {ρ₀ : ℝ}
     (hρ₀ : 0 < ρ₀) (hρ₀1 : ρ₀ < 1)
@@ -297,6 +297,7 @@ theorem decay_iteratedFDeriv_of_forward {ι : Type*} [Fintype ι] [FiniteDimensi
     (hunif : ∀ (k : ℕ) (v : Fin k → ℝ × E), (∀ i, 0 ≤ (v i).1) → ∀ T R : ℝ, ∃ M : ℝ, ∀ n p,
       InBox T R p → ‖iteratedFDeriv ℝ k (g n) p v‖ ≤ M) (k : ℕ) (T R : ℝ) :
     ∃ c ρ : ℝ, 0 < ρ ∧ ρ < 1 ∧ ∀ n p, InBox T R p → ‖iteratedFDeriv ℝ k (g n) p‖ ≤ c * ρ ^ n := by
+  have := Fintype.ofFinite ι
   have hw : ∀ w : Fin k → ι, ∃ c ρ : ℝ, 0 < ρ ∧ ρ < 1 ∧ ∀ n p, InBox T R p →
       ‖iteratedFDeriv ℝ k (g n) p fun r ↦ b (w r)‖ ≤ c * ρ ^ n := fun w ↦
     decay_iteratedFDeriv_apply_of_forward hg hρ₀ hρ₀1 hbase hunif k _ (fun r ↦ hb _) T R

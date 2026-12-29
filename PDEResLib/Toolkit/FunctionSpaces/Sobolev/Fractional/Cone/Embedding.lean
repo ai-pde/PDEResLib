@@ -232,7 +232,8 @@ theorem exists_eLpNorm_restrict_le_fracDiffENorm_of_coneConditionOn {h θ : ℝ}
   refine (eLpNorm_restrict_le_sum D B hB g (hp1.trans hpq)).trans ?_
   rw [Finset.sum_mul]
   refine Finset.sum_le_sum fun d _ ↦ ?_
-  have hT := hasBallTranslationEstimate_fracDiffENorm (μ := μ) (L := L d) hp1 hp he hg.aestronglyMeasurable
+  have hT := hasBallTranslationEstimate_fracDiffENorm (μ := μ) (L := L d) hp1 hp he
+    hg.aestronglyMeasurable
   refine (hmain d U (B d) g _
     (hA.inter (isClosed_setOf_finiteCone_subset U d h (θ / 2)).measurableSet)
     (inter_subset_left.trans hAU) (fun x hx ↦ hx.2) hg hT).trans ?_

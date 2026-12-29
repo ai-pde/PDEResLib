@@ -50,8 +50,11 @@ variable {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜
 
 /-- The resolvent conditions of the Hille–Yosida theorem for growth rate `ω`. -/
 structure HYConditions (A : X →ₗ.[𝕜] X) (ω : ℝ) : Prop where
+  /-- The domain is dense. -/
   dense : Dense (A.domain : Set X)
+  /-- The lower bound `(λ − ω) ‖x‖ ≤ ‖λ x − A x‖` for `λ > ω`. -/
   lower : ∀ lam : ℝ, ω < lam → ∀ x : A.domain, (lam - ω) * ‖(x : X)‖ ≤ ‖lam • (x : X) - A x‖
+  /-- `λ − A` is surjective for `λ > ω`. -/
   surj : ∀ lam : ℝ, ω < lam → ∀ y : X, ∃ x : A.domain, lam • (x : X) - A x = y
 
 /-- `R` is a bounded two-sided inverse of `λ − A : D(A) → X`, for a real `λ`. -/
@@ -63,7 +66,9 @@ def HasRealResolventAt (A : X →ₗ.[𝕜] X) (lam : ℝ) (R : X →L[𝕜] X) 
 `D(A)` is dense and, for every real `λ > ω`, `λ − A` has a bounded inverse `R(λ)` with
 `‖R(λ) ^ n‖ ≤ M / (λ − ω) ^ n` for all `n`. -/
 structure HYPowerConditions (A : X →ₗ.[𝕜] X) (M ω : ℝ) : Prop where
+  /-- The domain is dense. -/
   dense : Dense (A.domain : Set X)
+  /-- For `λ > ω` the resolvent exists and its powers satisfy `‖R(λ)ⁿ‖ ≤ M / (λ − ω)ⁿ`. -/
   exists_resolvent : ∀ lam : ℝ, ω < lam → ∃ R : X →L[𝕜] X,
     HasRealResolventAt A lam R ∧ ∀ n : ℕ, ‖R ^ n‖ ≤ M / (lam - ω) ^ n
 
@@ -641,6 +646,7 @@ private theorem tendsto_hyS {t : ℝ} (ht : 0 ≤ t) (y : X) :
     rw [hyS, dite_eq_left ht]; rfl
   rw [h]; exact (cauchySeq_hyU hA ht y).tendsto_limUnder
 
+/-- The auxiliary family is the identity for negative times. -/
 private theorem hyS_of_neg {t : ℝ} (ht : t < 0) : hyS hA t = 1 := by
   rw [hyS, dite_eq_right (not_le.2 ht)]
 
@@ -752,6 +758,7 @@ private def hyT : C0Semigroup 𝕜 X where
     exact h4.congr fun n ↦ (h1 n).symm
   continuousOn_apply' y := continuousOn_hyS hA y
 
+/-- The constructed semigroup has the values of the auxiliary family. -/
 private theorem hyT_apply (t : ℝ) (y : X) : hyT hA t y = hyS hA t y := rfl
 
 /-- The Hille–Yosida semigroup satisfies the exponential bound with constants `M` and `ω`. -/

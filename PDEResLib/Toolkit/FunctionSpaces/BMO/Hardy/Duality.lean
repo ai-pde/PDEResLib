@@ -10,8 +10,8 @@ import Mathlib.MeasureTheory.Function.L2Space
 # The atomic Hardy space `H¹(ℝⁿ)` and Fefferman's duality `(H¹)* = BMO`
 
 An **atom** is a function `a` supported in a cube `Q` with `|a| ≤ |Q|⁻¹` and `∫ a = 0`
-(so `‖a‖_{L¹} ≤ 1`). The **atomic Hardy space** is the space of `L¹` sums `Σ λ_j a_j`, `Σ |λ_j| < ∞`,
-with norm `inf Σ |λ_j|`: formally `ℓ¹(atoms)` modulo the kernel of the summation map
+(so `‖a‖_{L¹} ≤ 1`). The **atomic Hardy space** is the space of `L¹` sums `Σ λ_j a_j`,
+`Σ |λ_j| < ∞`, with norm `inf Σ |λ_j|`: formally `ℓ¹(atoms)` modulo the kernel of the summation map
 `atomSum : ℓ¹(atoms) →L L¹` (a Banach space by Mathlib's quotient theory).
 
 ## Main statements
@@ -20,8 +20,8 @@ with norm `inf Σ |λ_j|`: formally `ℓ¹(atoms)` modulo the kernel of the summ
 * `pairing` — every `b ∈ BMO` defines `f ↦ ∫ f b` on `H¹` (on atoms `|∫ a b| = |∫_Q a (b − b_Q)| ≤
   ‖b‖_BMO`), well defined modulo constants since `∫ f = 0`;
 * `fefferman` — **Fefferman's duality**: `pairing` is an isomorphism of Banach spaces
-  `BMO/constants ≃L (H¹)*` (surjectivity: restrict a functional to `L²₀(Q)` for each cube, represent it
-  by Riesz, glue modulo constants).
+  `BMO/constants ≃L (H¹)*` (surjectivity: restrict a functional to `L²₀(Q)` for each cube, represent
+  it by Riesz, glue modulo constants).
 
 ## Proof
 
@@ -32,10 +32,10 @@ with norm `inf Σ |λ_j|`: formally `ℓ¹(atoms)` modulo the kernel of the summ
   (`seminorm_le_of_forall_isAtom`).
 * Surjectivity: bounded mean-zero functions on `cube 0 (2^k)` lie in `H¹` with
   `‖h‖_{H¹} ≤ C_k ‖h‖₂` (`exists_H1_of_sq`, by iterated Calderón–Zygmund decompositions,
-  `Toolkit/FunctionSpaces/BMO/Hardy/CZDecomposition.lean`); so `ℓ` is `L²`-bounded there, and Hahn–Banach plus Riesz
-  give `β_k ∈ L²` representing `ℓ` on the atoms of the cube (`exists_rep`). Normalized by their mean
-  over `cube 0 1`, the `β_k` are compatible and glue to `b ∈ BMO` with `⟨b, ·⟩ = ℓ` on atoms, hence
-  everywhere (`H1.ext`).
+  `Toolkit/FunctionSpaces/BMO/Hardy/CZDecomposition.lean`); so `ℓ` is `L²`-bounded there, and
+  Hahn–Banach plus Riesz give `β_k ∈ L²` representing `ℓ` on the atoms of the cube (`exists_rep`).
+  Normalized by their mean over `cube 0 1`, the `β_k` are compatible and glue to `b ∈ BMO` with
+  `⟨b, ·⟩ = ℓ` on atoms, hence everywhere (`H1.ext`).
 
 The atomic `H¹` coincides with the real-variable `H¹` (maximal function or Riesz transforms) by the
 Coifman–Latter atomic decomposition, which is not formalized here.
@@ -51,11 +51,17 @@ namespace BMO
 variable {n : ℕ}
 
 /-- `a` is an atom for the cube `cube c r`. -/
-structure IsAtom (a : EuclideanSpace ℝ (Fin n) → ℝ) (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) : Prop where
+structure IsAtom (a : EuclideanSpace ℝ (Fin n) → ℝ) (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
+    Prop where
+  /-- The half-side of the cube is positive. -/
   pos : 0 < r
+  /-- The atom is strongly measurable. -/
   stronglyMeasurable : StronglyMeasurable a
+  /-- The atom is supported in the cube. -/
   support_subset : Function.support a ⊆ cube c r
+  /-- The atom is bounded by the inverse of the volume of the cube. -/
   abs_le : ∀ x, |a x| ≤ (volume.real (cube c r))⁻¹
+  /-- The atom has mean zero. -/
   integral_eq_zero : ∫ x, a x = 0
 
 variable (n) in
@@ -65,6 +71,7 @@ def Atom : Type :=
     ∃ (a : EuclideanSpace ℝ (Fin n) → ℝ) (c : EuclideanSpace ℝ (Fin n)) (r : ℝ),
       IsAtom a c r ∧ (f : EuclideanSpace ℝ (Fin n) → ℝ) =ᵐ[volume] a}
 
+/-- Equality of atoms is decidable, classically. -/
 noncomputable instance : DecidableEq (Atom n) := Classical.decEq _
 
 namespace IsAtom
@@ -76,6 +83,7 @@ theorem bddMeanZero (ha : IsAtom a c r) : BddMeanZero a c r (volume.real (cube c
   ⟨ha.pos, ha.stronglyMeasurable.aestronglyMeasurable, ha.support_subset,
     ae_of_all _ ha.abs_le, ha.integral_eq_zero⟩
 
+/-- The `L¹` norm of an atom is at most `1`. -/
 theorem lintegral_enorm_le_one (ha : IsAtom a c r) : ∫⁻ x, ‖a x‖ₑ ≤ 1 := by
   have hQ := volume_real_cube_pos c ha.pos
   calc ∫⁻ x, ‖a x‖ₑ
@@ -93,7 +101,9 @@ theorem lintegral_enorm_le_one (ha : IsAtom a c r) : ∫⁻ x, ‖a x‖ₑ ≤ 
 
 end IsAtom
 
-theorem Atom.norm_le_one (a : Atom n) : ‖(a.val : Lp ℝ 1 (volume : Measure (EuclideanSpace ℝ (Fin n))))‖ ≤ 1 := by
+/-- An atom has norm at most `1` as an element of `L¹`. -/
+theorem Atom.norm_le_one (a : Atom n) :
+    ‖(a.val : Lp ℝ 1 (volume : Measure (EuclideanSpace ℝ (Fin n))))‖ ≤ 1 := by
   obtain ⟨φ, c, r, ha, hae⟩ := a.property
   rw [Lp.norm_def, eLpNorm_congr_ae hae,
     eLpNorm_one_eq_lintegral_eNorm ha.stronglyMeasurable.aestronglyMeasurable]
@@ -102,14 +112,17 @@ theorem Atom.norm_le_one (a : Atom n) : ‖(a.val : Lp ℝ 1 (volume : Measure (
 
 variable (n) in
 /-- The summation map `(λ_a) ↦ Σ λ_a a`, `ℓ¹(atoms) → L¹`. -/
-def atomSum : lp (fun _ : Atom n ↦ ℝ) 1 →L[ℝ] Lp ℝ 1 (volume : Measure (EuclideanSpace ℝ (Fin n))) :=
+def atomSum : lp (fun _ : Atom n ↦ ℝ) 1 →L[ℝ] Lp ℝ 1
+    (volume : Measure (EuclideanSpace ℝ (Fin n))) :=
   (lp.tsumCLM ℝ (Atom n) (Lp ℝ 1 (volume : Measure (EuclideanSpace ℝ (Fin n))))).comp
     (lp.mapCLM 1 (fun a ↦ ContinuousLinearMap.toSpanSingleton ℝ a.val) zero_le_one fun a ↦ by
       rw [ContinuousLinearMap.norm_toSpanSingleton]; exact a.norm_le_one)
 
+/-- The sum map sends a coefficient sequence `x` to `∑ x_a a`. -/
 theorem atomSum_apply (x : lp (fun _ : Atom n ↦ ℝ) 1) : atomSum n x = ∑' a, x a • a.val :=
   rfl
 
+/-- The sum map sends the unit sequence at an atom to that atom. -/
 theorem atomSum_single (a : Atom n) : atomSum n (lp.single 1 a 1) = a.val := by
   rw [atomSum_apply, tsum_eq_single a fun b hb ↦ by rw [lp.single_apply_ne 1 a 1 hb, zero_smul],
     lp.single_apply_self, one_smul]
@@ -118,6 +131,7 @@ variable (n) in
 /-- The **atomic Hardy space** `H¹(ℝⁿ)`. -/
 abbrev H1 : Type := lp (fun _ : Atom n ↦ ℝ) 1 ⧸ LinearMap.ker (atomSum n).toLinearMap
 
+/-- The kernel of the atomic sum is closed. -/
 instance (n : ℕ) : IsClosed ((LinearMap.ker (atomSum n).toLinearMap : Submodule ℝ _) :
     Set (lp (fun _ : Atom n ↦ ℝ) 1)) :=
   (atomSum n).isClosed_ker
@@ -126,16 +140,19 @@ instance (n : ℕ) : IsClosed ((LinearMap.ker (atomSum n).toLinearMap : Submodul
 instance search finds it under the `StrongDual`. -/
 instance (n : ℕ) : NormedAddCommGroup (H1 n) := Submodule.Quotient.normedAddCommGroup _
 
+/-- The normed space structure of `H¹`, a quotient of `ℓ¹`. -/
 instance (n : ℕ) : NormedSpace ℝ (H1 n) := Submodule.Quotient.normedSpace _ ℝ
 
 /-- The inclusion `H¹ → L¹`. -/
 def H1.toL1 : H1 n →L[ℝ] Lp ℝ 1 (volume : Measure (EuclideanSpace ℝ (Fin n))) :=
   (LinearMap.ker (atomSum n).toLinearMap).liftQL (atomSum n) le_rfl
 
+/-- The embedding of `H¹` into `L¹` on the class of a coefficient sequence. -/
 theorem H1.toL1_mk (x : lp (fun _ : Atom n ↦ ℝ) 1) :
     H1.toL1 (Submodule.Quotient.mk x : H1 n) = atomSum n x :=
   rfl
 
+/-- The embedding of `H¹` into `L¹` is injective. -/
 theorem H1.toL1_injective : Function.Injective (H1.toL1 (n := n)) :=
   LinearMap.ker_eq_bot.mp (Submodule.ker_liftQ_eq_bot _ _ _ le_rfl)
 
@@ -153,10 +170,12 @@ theorem norm_liftQL_apply_le {M N : Type*} [SeminormedAddCommGroup M] [NormedSpa
     _ ≤ ‖g‖ * (‖(Submodule.Quotient.mk y : M ⧸ S)‖ + ε / (‖g‖ + 1)) := by gcongr
     _ < ‖g‖ * ‖(Submodule.Quotient.mk y : M ⧸ S)‖ + ε := by rw [mul_add]; linarith
 
+/-- The sum map from `ℓ¹` to `L¹` has norm at most `1`. -/
 theorem norm_atomSum_le : ‖atomSum n‖ ≤ 1 :=
   (ContinuousLinearMap.opNorm_comp_le _ _).trans ((mul_le_of_le_one_left (norm_nonneg _)
     lp.norm_tsumCLM_le).trans (lp.norm_mapCLM_le _ _ _ _))
 
+/-- The embedding of `H¹` into `L¹` does not increase the norm. -/
 theorem H1.norm_toL1_le (x : H1 n) : ‖H1.toL1 x‖ ≤ ‖x‖ :=
   (norm_liftQL_apply_le _ _ x).trans (mul_le_of_le_one_left (norm_nonneg _) norm_atomSum_le)
 
@@ -174,18 +193,22 @@ section Pairing
 /-- The truncation `max (−N) (min t N)`. -/
 private def trunc (N t : ℝ) : ℝ := max (-N) (min t N)
 
+/-- Truncation at level `N` is continuous. -/
 private theorem continuous_trunc (N : ℝ) : Continuous (trunc N) :=
   continuous_const.max (continuous_id.min continuous_const)
 
+/-- Truncation is `1`-Lipschitz. -/
 private theorem abs_trunc_sub_le (N s t : ℝ) : |trunc N s - trunc N t| ≤ |s - t| := by
   simp only [trunc, max_comm (-N)]
   refine (abs_max_sub_max_le_abs _ _ _).trans ((abs_min_sub_min_le_max _ _ _ _).trans ?_)
   simp
 
+/-- Truncation does not increase the absolute value. -/
 private theorem abs_trunc_le {N : ℝ} (hN : 0 ≤ N) (t : ℝ) : |trunc N t| ≤ |t| := by
   have h0 : trunc N 0 = 0 := by simp [trunc, hN]
   simpa [h0] using abs_trunc_sub_le N t 0
 
+/-- The truncations of a fixed number are eventually that number. -/
 private theorem trunc_eventually_eq (t : ℝ) : ∀ᶠ N : ℕ in Filter.atTop, trunc N t = t := by
   filter_upwards [Filter.eventually_ge_atTop ⌈|t|⌉₊] with N hN
   have h := (Nat.le_ceil |t|).trans (Nat.cast_le.mpr hN)
@@ -238,10 +261,12 @@ theorem Atom.abs_integral_mul_comp_le (a : Atom n) {f : EuclideanSpace ℝ (Fin 
 def coeffs (b : Space n ℝ) (a : Atom n) : ℝ :=
   ∫ x, (a.val : EuclideanSpace ℝ (Fin n) → ℝ) x * b.toFun x
 
+/-- The product of an atom and a `BMO` function is integrable. -/
 theorem integrable_atom_mul_toFun (a : Atom n) (b : Space n ℝ) :
     Integrable fun x ↦ (a.val : EuclideanSpace ℝ (Fin n) → ℝ) x * b.toFun x :=
   a.integrable_mul fun c r hr ↦ MemBMOOn.integrableOn b.memBMO c r hr (Set.subset_univ _)
 
+/-- The pairing of an atom with a `BMO` function is bounded by the `BMO` seminorm. -/
 theorem abs_coeffs_le (b : Space n ℝ) (a : Atom n) : |coeffs b a| ≤ ‖b‖ := by
   rw [Space.norm_def, coeffs]
   exact a.abs_integral_mul_comp_le b.memBMO (g := fun t ↦ t) continuous_id fun _ _ ↦ le_rfl
@@ -271,6 +296,7 @@ def coeffsCLM : Space n ℝ →L[ℝ] lp (fun _ : Atom n ↦ ℝ) ∞ :=
       exact lp.norm_le_of_forall_le (norm_nonneg b) fun a ↦
         (Real.norm_eq_abs _).trans_le (abs_coeffs_le b a)
 
+/-- The coefficients `coeffs b a` as values of the linear map `coeffsCLM`. -/
 theorem coeffsCLM_apply (b : Space n ℝ) (a : Atom n) : coeffsCLM b a = coeffs b a := rfl
 
 /-- The pairing `ℓ^∞ × ℓ¹ → ℝ`, `(c, λ) ↦ Σ c_a λ_a`. -/
@@ -278,6 +304,7 @@ private def dualP : lp (fun _ : Atom n ↦ ℝ) ∞ →L[ℝ] StrongDual ℝ (lp
   lp.dualPairing ∞ 1 (fun _ ↦ ContinuousLinearMap.mul ℝ ℝ) (K := 1)
     fun _ ↦ by simp
 
+/-- The duality map between `ℓ^∞` and `ℓ¹` has norm at most `1`. -/
 private theorem norm_dualP_le : ‖(dualP (n := n))‖ ≤ 1 :=
   (lp.norm_dualPairing _ _).trans_eq NNReal.coe_one
 
@@ -285,9 +312,11 @@ private theorem norm_dualP_le : ‖(dualP (n := n))‖ ≤ 1 :=
 def functional : Space n ℝ →L[ℝ] StrongDual ℝ (lp (fun _ : Atom n ↦ ℝ) 1) :=
   dualP.comp coeffsCLM
 
+/-- The functional of a `BMO` function `b` on `ℓ¹`: `x ↦ ∑ ⟨b, a⟩ x_a`. -/
 theorem functional_apply (b : Space n ℝ) (x : lp (fun _ : Atom n ↦ ℝ) 1) :
     functional b x = ∑' a, coeffs b a * x a := rfl
 
+/-- The functional of `b` on `ℓ¹` is bounded by the `BMO` seminorm of `b`. -/
 theorem norm_functional_le (b : Space n ℝ) : ‖functional b‖ ≤ ‖b‖ :=
   calc ‖functional b‖ = ‖dualP (coeffsCLM b)‖ := rfl
     _ ≤ ‖(dualP (n := n))‖ * ‖coeffsCLM b‖ := ContinuousLinearMap.le_opNorm _ _
@@ -295,6 +324,7 @@ theorem norm_functional_le (b : Space n ℝ) : ‖functional b‖ ≤ ‖b‖ :=
           (LinearMap.mkContinuous_norm_le _ zero_le_one _) b) (norm_nonneg _) zero_le_one
     _ = ‖b‖ := by ring
 
+/-- A `BMO` function is almost everywhere strongly measurable. -/
 theorem Space.aestronglyMeasurable_toFun (b : Space n ℝ) :
     AEStronglyMeasurable b.toFun volume :=
   AEEqFun.aestronglyMeasurable _
@@ -362,9 +392,11 @@ def pairingFun (b : Space n ℝ) : StrongDual ℝ (H1 n) :=
   (LinearMap.ker (atomSum n).toLinearMap).liftQL (functional b)
     fun _ hx ↦ functional_eq_zero_of_atomSum_eq_zero b hx
 
+/-- The pairing of `b` with the class of a coefficient sequence in `H¹`. -/
 theorem pairingFun_mk (b : Space n ℝ) (x : lp (fun _ : Atom n ↦ ℝ) 1) :
     pairingFun b (Submodule.Quotient.mk x : H1 n) = functional b x := rfl
 
+/-- The pairing with `b` is bounded by the `BMO` seminorm of `b`. -/
 theorem norm_pairingFun_le (b : Space n ℝ) : ‖pairingFun b‖ ≤ ‖b‖ :=
   ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg b) fun x ↦
     (norm_liftQL_apply_le _ _ x).trans
@@ -386,9 +418,11 @@ def pairingSpace : Space n ℝ →L[ℝ] StrongDual ℝ (H1 n) :=
         rfl }
     1 fun b ↦ (norm_pairingFun_le b).trans_eq (one_mul _).symm
 
+/-- The pairing, linear in `b`, on the class of a coefficient sequence. -/
 theorem pairingSpace_mk (b : Space n ℝ) (x : lp (fun _ : Atom n ↦ ℝ) 1) :
     pairingSpace b (Submodule.Quotient.mk x : H1 n) = functional b x := rfl
 
+/-- The pairing of `b` with a single atom is its coefficient `coeffs b a`. -/
 theorem pairingSpace_mk_single (b : Space n ℝ) (a : Atom n) :
     pairingSpace b (Submodule.Quotient.mk (lp.single 1 a 1) : H1 n) = coeffs b a := by
   rw [pairingSpace_mk, functional_apply,
@@ -439,6 +473,7 @@ theorem BddMeanZero.exists_isAtom {φ : EuclideanSpace ℝ (Fin n) → ℝ}
   · change φ y = t * (t⁻¹ * ψ y)
     rw [← mul_assoc, mul_inv_cancel₀ ht.ne', one_mul, hy]
 
+/-- An atom has norm at most `1` in `H¹`. -/
 theorem H1.norm_mk_single_le (a : Atom n) :
     ‖(Submodule.Quotient.mk (lp.single 1 a 1) : H1 n)‖ ≤ 1 :=
   (Submodule.Quotient.norm_mk_le _ _).trans ((lp.norm_single (by norm_num) _ _).trans norm_one).le
@@ -501,6 +536,7 @@ theorem seminorm_le_of_forall_isAtom {f : EuclideanSpace ℝ (Fin n) → ℝ}
   have h3 := le_abs_self (∫ y, a y * f y)
   nlinarith
 
+/-- The pairing map from `BMO` functions to the dual of `H¹` has norm at most `1`. -/
 theorem norm_pairingSpace_le : ‖(pairingSpace (n := n))‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
 
@@ -511,6 +547,7 @@ def pairing : Quot n ℝ →L[ℝ] StrongDual ℝ (H1 n) :=
     refine (pairingSpace.le_opNorm _).trans ?_
     rw [← dist_eq_norm, Metric.inseparable_iff.mp hxy, mul_zero]
 
+/-- The pairing on `BMO` modulo constants agrees with the pairing of a representative. -/
 theorem pairing_mk (b : Space n ℝ) :
     pairing (SeparationQuotient.mk b) = pairingSpace b := rfl
 
@@ -520,6 +557,7 @@ theorem pairing_atom (b : Space n ℝ) (a : Atom n) :
       ∫ x, (a.val : EuclideanSpace ℝ (Fin n) → ℝ) x * b.toFun x := by
   rw [pairing_mk, pairingSpace_mk_single, coeffs]
 
+/-- The pairing of `b` with an atom `a` is `∫ a b`. -/
 theorem pairingSpace_ofIsAtom (b : Space n ℝ) {a : EuclideanSpace ℝ (Fin n) → ℝ}
     {c : EuclideanSpace ℝ (Fin n)} {r : ℝ} (ha : IsAtom a c r) :
     pairingSpace b (Submodule.Quotient.mk (lp.single 1 (Atom.ofIsAtom ha) 1)) =
@@ -535,6 +573,7 @@ theorem norm_le_two_mul_norm_pairingSpace (b : Space n ℝ) : ‖b‖ ≤ 2 * �
     (fun c r hr ↦ MemBMOOn.integrableOn b.memBMO c r hr (Set.subset_univ _)) _
     fun a c r ha ↦ pairingSpace_ofIsAtom b ha)
 
+/-- The pairing map on `BMO` modulo constants has trivial kernel. -/
 theorem ker_pairing : (pairing (n := n)).ker = ⊥ := by
   refine LinearMap.ker_eq_bot'.mpr fun m hm ↦ ?_
   obtain ⟨b, rfl⟩ := SeparationQuotient.surjective_mk m
@@ -632,7 +671,8 @@ theorem L2.norm_sq_eq_integral {μ : Measure (EuclideanSpace ℝ (Fin n))} (u : 
 
 variable (n) in
 /-- The bounded mean-zero elements of `L²(cube 0 R)`. -/
-def bddMeanZeroL2 (R : ℝ) : Submodule ℝ (Lp ℝ 2 (volume.restrict (cube (0 : EuclideanSpace ℝ (Fin n)) R))) where
+def bddMeanZeroL2 (R : ℝ) :
+    Submodule ℝ (Lp ℝ 2 (volume.restrict (cube (0 : EuclideanSpace ℝ (Fin n)) R))) where
   carrier := {u | (∃ M, ∀ᵐ x ∂volume.restrict (cube 0 R), |u x| ≤ M) ∧
     ∫ x in cube 0 R, u x = 0}
   add_mem' := by
@@ -652,7 +692,8 @@ def bddMeanZeroL2 (R : ℝ) : Submodule ℝ (Lp ℝ 2 (volume.restrict (cube (0 
     rintro t u ⟨⟨M, hM⟩, hu⟩
     refine ⟨⟨|t| * M, ?_⟩, ?_⟩
     · filter_upwards [Lp.coeFn_smul t u, hM] with x hx h1
-      rw [hx, Pi.smul_apply, smul_eq_mul, abs_mul]; exact mul_le_mul_of_nonneg_left h1 (abs_nonneg _)
+      rw [hx, Pi.smul_apply, smul_eq_mul, abs_mul]
+      exact mul_le_mul_of_nonneg_left h1 (abs_nonneg _)
     · rw [integral_congr_ae (Lp.coeFn_smul t u)]
       simp only [Pi.smul_apply, smul_eq_mul]
       rw [integral_const_mul, hu, mul_zero]
@@ -668,7 +709,8 @@ theorem exists_rep (hn : 0 < n) (ℓ : StrongDual ℝ (H1 n)) (k : ℤ) :
         ℓ (Submodule.Quotient.mk (lp.single 1 (Atom.ofIsAtom ha) 1)) = ∫ y, a y * β y := by
   set Ω : Set (EuclideanSpace ℝ (Fin n)) := cube 0 (2 ^ k)
   have hΩ : MeasurableSet Ω := measurableSet_cube 0 _
-  have : IsFiniteMeasure (volume.restrict Ω) := isFiniteMeasure_restrict.mpr (volume_cube_ne_top 0 _)
+  have : IsFiniteMeasure (volume.restrict Ω) :=
+    isFiniteMeasure_restrict.mpr (volume_cube_ne_top 0 _)
   set W := bddMeanZeroL2 n (2 ^ k)
   set C := czConst n k
   -- every `u ∈ W` (extended by zero) is in `H¹` with norm `≤ C ‖u‖₂`
@@ -888,6 +930,7 @@ theorem range_pairing (hn : 0 < n) : (pairing (n := n)).range = ⊤ := by
 def fefferman (hn : 0 < n) : Quot n ℝ ≃L[ℝ] StrongDual ℝ (H1 n) :=
   ContinuousLinearEquiv.ofBijective pairing ker_pairing (range_pairing hn)
 
+/-- Fefferman's isomorphism is given by the pairing. -/
 theorem fefferman_apply (hn : 0 < n) (b : Quot n ℝ) : fefferman hn b = pairing b :=
   rfl
 

@@ -15,9 +15,9 @@ For a finite measure `μ` and `1 < p < ∞` with conjugate exponent `q` (`1/p + 
 * `LpDuality.exists_subseq_weakTendsto`: **weak sequential compactness**: every bounded sequence
   in `L^p(μ)` has a weakly convergent subsequence (`μ` on a countably generated σ-algebra, so that
   `L^q(μ)` is separable). Proof: the pairings `h ↦ ∫ h u_k` form a bounded sequence in the dual of
-  the separable space `L^q`; the sequential Banach–Alaoglu theorem (`WeakDual.isSeqCompact_closedBall`)
-  gives a weak-* convergent subsequence, whose limit functional is represented by some `u ∈ L^p`
-  by duality `(L^q)* = L^p`.
+  the separable space `L^q`; the sequential Banach–Alaoglu theorem
+  (`WeakDual.isSeqCompact_closedBall`) gives a weak-* convergent subsequence, whose limit functional
+  is represented by some `u ∈ L^p` by duality `(L^q)* = L^p`.
 * `LpDuality.exists_subseq_weakTendsto_fin`: the same for finitely many sequences simultaneously
   (one common subsequence), by induction.
 -/
@@ -43,6 +43,7 @@ namespace LpDuality
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α} [IsFiniteMeasure μ] {p q : ℝ≥0∞}
   [Fact (1 ≤ p)] [Fact (1 ≤ q)] [ENNReal.HolderConjugate p q]
 
+omit [IsFiniteMeasure μ] [Fact (1 ≤ p)] [Fact (1 ≤ q)] in
 /-- Hölder: `|∫ f g| ≤ ‖f‖_{L^p} ‖g‖_{L^q}` for `f ∈ L^p`, `g ∈ L^q` (as `Lp` elements). -/
 theorem abs_integral_mul_le_norm_mul_norm (f : Lp ℝ p μ) (g : Lp ℝ q μ) :
     |∫ x, f x * g x ∂μ| ≤ ‖f‖ * ‖g‖ := by
@@ -57,6 +58,7 @@ theorem abs_integral_mul_le_norm_mul_norm (f : Lp ℝ p μ) (g : Lp ℝ q μ) :
   refine ENNReal.toReal_mono (ENNReal.mul_ne_top (Lp.eLpNorm_ne_top f) (Lp.eLpNorm_ne_top g)) ?_
   exact eLpNorm_smul_le_mul_eLpNorm (Lp.aestronglyMeasurable f) (Lp.aestronglyMeasurable g)
 
+omit [IsFiniteMeasure μ] in
 /-- The pairing functional `f ↦ ∫ f g` has norm at most `‖g‖_{L^q}`. -/
 theorem norm_pairingCLM_le (g : Lp ℝ q μ) : ‖(pairingCLM g : Lp ℝ p μ →L[ℝ] ℝ)‖ ≤ ‖g‖ :=
   ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg g) fun f ↦ by

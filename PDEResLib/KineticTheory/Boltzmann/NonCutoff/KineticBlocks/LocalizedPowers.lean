@@ -237,7 +237,8 @@ theorem eLpNorm_convolution_indicator_ball_norm_rpow_mul_le_top [Nontrivial E]
   let f := (ball (0 : E) r).indicator (fun v ↦ ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)
   have hf : Measurable f :=
     (((measurable_norm.pow_const γ).complex_ofReal.mul hφ).norm).indicator measurableSet_ball
-  refine (YoungConvolution.eLpNorm_convolution_le_top_left volume hk hf.aestronglyMeasurable).trans ?_
+  refine (YoungConvolution.eLpNorm_convolution_le_top_left volume hk hf.aestronglyMeasurable).trans
+    ?_
   gcongr
   rw [eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
   simp only [f, eNorm_indicator_eq_indicator_eNorm, eNorm_norm,
@@ -460,7 +461,8 @@ theorem eLpNorm_integral_localizedPower_sub_le [Nontrivial E]
     have hk : Measurable (k a) := (measurable_norm.pow_const a).mul κ.continuous.norm.measurable
     have hf : Measurable (s.indicator (f q)) :=
       (((measurable_norm.pow_const q).complex_ofReal.mul hφ).norm).indicator hs
-    exact hk.aestronglyMeasurable.convolution (ContinuousLinearMap.lsmul ℝ ℝ) hf.aestronglyMeasurable
+    exact hk.aestronglyMeasurable.convolution (ContinuousLinearMap.lsmul ℝ ℝ)
+      hf.aestronglyMeasurable
   have hu (a q : ℝ) : AEStronglyMeasurable (U a q) volume :=
     (hmeas _ measurableSet_ball _ _).norm.add (hmeas _ (measurable_norm measurableSet_Ioc) _ _).norm
   have hnorm (a q : ℝ) :
@@ -622,7 +624,8 @@ theorem exists_norm_integral_localizedPower_sub_le_near_add_far_of_one_le [Nontr
         (measurable_norm.pow_const a).mul κ.continuous.norm.measurable
       have hf : Measurable (s.indicator (f q)) :=
         (((measurable_norm.pow_const q).complex_ofReal.mul hφ).norm).indicator hs
-      exact hk.aestronglyMeasurable.convolution (ContinuousLinearMap.lsmul ℝ ℝ) hf.aestronglyMeasurable
+      exact hk.aestronglyMeasurable.convolution (ContinuousLinearMap.lsmul ℝ ℝ)
+        hf.aestronglyMeasurable
     unfold B
     split_ifs with hp₁
     · exact (eLpNorm_norm _ (hmeas 1 (γ + p - 1))).le

@@ -302,14 +302,21 @@ structure Background where
   P : ImplodingProfile
   /-- The cutoff function `χ`. -/
   χ : Vel 3 → ℝ
+  /-- The cutoff is smooth. -/
   contDiff_χ : ContDiff ℝ ∞ χ
+  /-- The cutoff is radial. -/
   χ_radial : ∀ X Y : Vel 3, ‖X‖ = ‖Y‖ → χ X = χ Y
+  /-- The cutoff is nonnegative. -/
   χ_nonneg : ∀ X, 0 ≤ χ X
+  /-- The cutoff is at most `1`. -/
   χ_le_one : ∀ X, χ X ≤ 1
+  /-- The cutoff is `1` on the closed unit ball. -/
   χ_eq_one : ∀ X : Vel 3, ‖X‖ ≤ 1 → χ X = 1
+  /-- The cutoff vanishes outside the open ball of radius `2`. -/
   χ_eq_zero : ∀ X : Vel 3, 2 ≤ ‖X‖ → χ X = 0
   /-- The cutoff radius at `s = 0`. -/
   R0 : ℝ
+  /-- The cutoff radius is at least `1`. -/
   one_le_R0 : 1 ≤ R0
 
 namespace Background

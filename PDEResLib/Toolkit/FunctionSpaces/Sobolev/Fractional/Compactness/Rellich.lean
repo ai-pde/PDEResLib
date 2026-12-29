@@ -210,7 +210,8 @@ theorem eLpNorm_sub_rpow_le_fracDiffENorm (hp : 1 ≤ p) (hp' : p ≠ ∞) (hΩ 
       _ ≤ R * ρ + ρ := (norm_add_le _ _).trans (add_le_add hxy (by rwa [norm_sub_rev]))
       _ = (R + 1) * ρ := by ring
   -- integration
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (hg.aestronglyMeasurable.sub ham), ← ENNReal.rpow_mul,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (hg.aestronglyMeasurable.sub ham),
+    ← ENNReal.rpow_mul,
     one_div_mul_cancel hq.ne', ENNReal.rpow_one,
     fracDiffENorm_rpow_eq_lintegral hp0 hp' hg.aestronglyMeasurable,
     ← lintegral_const_mul' _ _ hKt]
@@ -361,7 +362,8 @@ theorem totallyBounded_setOf_fracDiffENorm_le (hp : p ≠ ∞) (hΩm : Measurabl
     refine mul_le_mul_of_nonneg_left ?_ zero_le
     calc ∫⁻ z in closedBall (ys i) ρ, ‖u z‖ₑ ∂μ ≤ ∫⁻ z in Ω, ‖u z‖ₑ ∂μ :=
           lintegral_mono_set (hysΩ i)
-      _ = eLpNorm u 1 (μ.restrict Ω) := (eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable u)).symm
+      _ = eLpNorm u 1 (μ.restrict Ω) :=
+        (eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable u)).symm
       _ ≤ eLpNorm u p (μ.restrict Ω) * (μ.restrict Ω) univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / q) :=
           eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp1 (Lp.aestronglyMeasurable u)
       _ ≤ _ := by
@@ -374,7 +376,8 @@ theorem totallyBounded_setOf_fracDiffENorm_le (hp : p ≠ ∞) (hΩm : Measurabl
   have hae : ⇑u - ⇑(Φ (avg u)) =ᵐ[μ.restrict Ω] ⇑u - fun x ↦ avg u (j x) :=
     EventuallyEq.rfl.sub (hmem _).coeFn_toLp
   have happ := eLpNorm_sub_rpow_le_fracDiffENorm (μ := μ) hp1 hp hΩm hσ.le (Lp.memLp u)
-    (hmem _).aestronglyMeasurable (by positivity : 0 ≤ R + 1) hρ (a := fun x ↦ avg u (j x)) fun x hx ↦ by
+    (hmem _).aestronglyMeasurable (by positivity : 0 ≤ R + 1) hρ (a := fun x ↦ avg u (j x))
+    fun x hx ↦ by
       obtain ⟨y, hyt, hxy⟩ := mem_iUnion₂.1 (hcov hx)
       obtain ⟨i, rfl⟩ : y ∈ range xs := hxs.symm ▸ hyt
       obtain ⟨i', hi', hji'⟩ := hjcov x ⟨i, hxy⟩

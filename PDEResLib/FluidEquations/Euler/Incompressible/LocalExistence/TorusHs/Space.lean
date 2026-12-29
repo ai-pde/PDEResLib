@@ -8,8 +8,8 @@ Copied from `Galerkin/Tests/Problem105/Space.lean`; declarations renamed.
 
 Because of the loss of a derivative,
 the solution map of the linearized problem is a contraction only
-in a weaker norm (`L²`) on an `Hˢ`-bounded set: this is Kato's two-norm scheme (`Hyperbolic/Kato/Basic.lean`). The
-space is
+in a weaker norm (`L²`) on an `Hˢ`-bounded set: this is Kato's two-norm scheme
+(`Hyperbolic/Kato/Basic.lean`). The space is
 
   `X_{T,R} = Kato.paths T B_R = {g ∈ C([0,T]; L²) : g(t) ∈ B_R for all t}`,
   `B_R = VectorField.inclusion(Hˢ_σ ∩ B̄_R(0)) ⊂ L²`,
@@ -58,7 +58,8 @@ theorem isClosed_ballL2 (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (R : ℝ) :
     exact ⟨⟨x, hx⟩, by simpa using hxR, l2emb_apply hs ⟨x, hx⟩⟩
 
 /-- The fixed-point space `X_{T,R} = {g ∈ C([0,T]; L²) : g(t) ∈ B_R ∀ t}`. -/
-noncomputable abbrev eulerSpace (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (T R : ℝ) : Set C(Icc (0 : ℝ) T,
+noncomputable abbrev eulerSpace (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (T R : ℝ) :
+    Set C(Icc (0 : ℝ) T,
     VectorField d 0) :=
   Kato.paths T (ballL2 hs R)
 

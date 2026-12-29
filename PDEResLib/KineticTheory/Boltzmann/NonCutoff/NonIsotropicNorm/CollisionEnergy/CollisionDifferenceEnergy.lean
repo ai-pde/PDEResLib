@@ -19,6 +19,7 @@ variable {d : ℕ}
 
 /-- Local notation for `((Vel d × Vel d) × sphere (0 : Vel d) 1)`. -/
 local notation "Z" => ((Vel d × Vel d) × sphere (0 : Vel d) 1)
+
 /-- Local notation for `‖(x : Z).1.1 - x.1.2‖`. -/
 local notation "rel(" x ")" => ‖(x : Z).1.1 - x.1.2‖
 
@@ -234,6 +235,7 @@ theorem collisionDifferenceEnergy_le_regularizedPower_of_nonneg
   rw [hkin _ hr.le, one_mul, ← sq_rpow_half γ hr.le]
   exact Real.rpow_le_rpow (sq_nonneg _) (by linarith) (by positivity)
 
+/-- The collision difference energy as an iterated integral. -/
 private theorem collisionDifferenceEnergy_eq_lintegral_nested {K : CollisionKernel d}
     (hk : Measurable K.kin) (hb : Measurable K.ang) {g : Vel d → ℝ} (hg : Measurable g) :
     collisionDifferenceEnergy K g =

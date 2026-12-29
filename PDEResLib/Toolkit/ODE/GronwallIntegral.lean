@@ -24,10 +24,10 @@ sign condition on `φ` or `α` is assumed, and `β` only needs to be nonnegative
 
 ## Implementation notes
 
-The differential Grönwall inequalities are in `Toolkit/ODE/Inequalities/GronwallInequalities.lean` and Mathlib's
-`Mathlib/Analysis/ODE/Gronwall.lean` (`gronwallBound`). The proof here uses Mathlib's calculus of
-absolutely continuous functions: with `R t = ∫_a^t β φ` and `B t = ∫_a^t β`, the function
-`R e^{-B}` is absolutely continuous (`e^{-B}` is, by domination,
+The differential Grönwall inequalities are in `Toolkit/ODE/Inequalities/GronwallInequalities.lean`
+and Mathlib's `Mathlib/Analysis/ODE/Gronwall.lean` (`gronwallBound`). The proof here uses Mathlib's
+calculus of absolutely continuous functions: with `R t = ∫_a^t β φ` and `B t = ∫_a^t β`, the
+function `R e^{-B}` is absolutely continuous (`e^{-B}` is, by domination,
 `AbsolutelyContinuousOnInterval.of_dist_le_mul`) with derivative `β (φ - R) e^{-B} ≤ α β e^{-B}`
 a.e., and the fundamental theorem of calculus for absolutely continuous functions
 (`AbsolutelyContinuousOnInterval.integral_deriv_eq_sub`) integrates the inequality.

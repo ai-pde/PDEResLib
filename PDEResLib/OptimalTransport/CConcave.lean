@@ -101,6 +101,7 @@ def cTransform (c : X × Y → ℝ) (φ : X → ℝ) (y : Y) : ℝ := ⨅ x, (c 
 
 variable {c : X × Y → ℝ} {Γ : Set (X × Y)} {q₀ : X × Y} {M : ℝ}
 
+/-- The value of a chain is bounded below by `-M` when `0 ≤ c ≤ M`. -/
 theorem neg_le_cChainVal (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤ c z)
     (hcM : ∀ z, c z ≤ M) (s : CChain Γ q₀) (x : X) : -M ≤ cChainVal c s.2.val x := by
   have h0 := cChainVal_start_nonneg hΓ s.2.property.1
@@ -109,21 +110,25 @@ theorem neg_le_cChainVal (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤ 
   have h2 := hcM ((s.2.val 0).1, (s.2.val (Fin.last s.1)).2)
   linarith
 
+/-- The chain values at a point are bounded below. -/
 theorem bddBelow_cChainVal (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤ c z)
     (hcM : ∀ z, c z ≤ M) (x : X) : BddBelow (range fun s : CChain Γ q₀ ↦ cChainVal c s.2.val x) :=
   ⟨-M, by rintro _ ⟨s, rfl⟩; exact neg_le_cChainVal hΓ hc0 hcM s x⟩
 
+/-- The potential is at most the value of the chain with one point. -/
 theorem cPotential_le_single (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤ c z)
     (hcM : ∀ z, c z ≤ M) (hq₀ : q₀ ∈ Γ) (x : X) :
     cPotential c Γ q₀ x ≤ c (x, q₀.2) - c q₀ := by
   refine (ciInf_le (bddBelow_cChainVal hΓ hc0 hcM x) (CChain.single hq₀)).trans_eq ?_
   simp [cChainVal, CChain.single]
 
+/-- The potential is bounded below by `-M`. -/
 theorem neg_le_cPotential (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤ c z)
     (hcM : ∀ z, c z ≤ M) (hq₀ : q₀ ∈ Γ) (x : X) : -M ≤ cPotential c Γ q₀ x :=
   haveI : Nonempty (CChain Γ q₀) := ⟨CChain.single hq₀⟩
   le_ciInf fun s ↦ neg_le_cChainVal hΓ hc0 hcM s x
 
+/-- The potential is bounded above by `M`. -/
 theorem cPotential_le (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤ c z)
     (hcM : ∀ z, c z ≤ M) (hq₀ : q₀ ∈ Γ) (x : X) : cPotential c Γ q₀ x ≤ M := by
   have h := cPotential_le_single hΓ hc0 hcM hq₀ x
@@ -136,7 +141,8 @@ theorem cPotential_le_add (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤
     (hcM : ∀ z, c z ≤ M) (hq₀ : q₀ ∈ Γ) {q : X × Y} (hq : q ∈ Γ) (x : X) :
     cPotential c Γ q₀ x ≤ cPotential c Γ q₀ q.1 + (c (x, q.2) - c q) := by
   have : Nonempty (CChain Γ q₀) := ⟨CChain.single hq₀⟩
-  have h : ∀ s : CChain Γ q₀, cPotential c Γ q₀ x - (c (x, q.2) - c q) ≤ cChainVal c s.2.val q.1 := by
+  have h : ∀ s : CChain Γ q₀, cPotential c Γ q₀ x - (c (x, q.2) - c q) ≤
+      cChainVal c s.2.val q.1 := by
     intro s
     have h1 := ciInf_le (bddBelow_cChainVal hΓ hc0 hcM x) (s.snoc hq)
     have h2 : cChainVal c (s.snoc hq).2.val x = cChainVal c s.2.val q.1 + (c (x, q.2) - c q) :=
@@ -157,6 +163,7 @@ theorem cPotential_base (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤ c
   have h := cChainVal_start_nonneg hΓ s.2.property.1
   rwa [s.2.property.2] at h
 
+/-- The values in the definition of the `c`-transform are bounded below. -/
 theorem bddBelow_cTransform (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤ c z)
     (hcM : ∀ z, c z ≤ M) (y : Y) :
     BddBelow (range fun x ↦ c (x, y) - cPotential c Γ q₀ x) := by
@@ -196,6 +203,7 @@ theorem add_cTransform_eq (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤
       linarith
   linarith
 
+/-- The `c`-transform of the potential takes values in `[-M, M]`. -/
 theorem cTransform_bounds (hΓ : IsCCyclicallyMonotone c Γ) (hc0 : ∀ z, 0 ≤ c z)
     (hcM : ∀ z, c z ≤ M) (hq₀ : q₀ ∈ Γ) (y : Y) :
     -M ≤ cTransform c (cPotential c Γ q₀) y ∧ cTransform c (cPotential c Γ q₀) y ≤ M := by
@@ -214,6 +222,7 @@ section Topology
 
 variable [TopologicalSpace X] [TopologicalSpace Y]
 
+/-- The potential of a continuous cost is upper semicontinuous. -/
 theorem upperSemicontinuous_cPotential (hc : Continuous c) (hΓ : IsCCyclicallyMonotone c Γ)
     (hc0 : ∀ z, 0 ≤ c z) (hcM : ∀ z, c z ≤ M) :
     UpperSemicontinuous (cPotential c Γ q₀) := by
@@ -222,6 +231,7 @@ theorem upperSemicontinuous_cPotential (hc : Continuous c) (hΓ : IsCCyclicallyM
   unfold cChainVal
   fun_prop
 
+/-- The `c`-transform of the potential of a continuous cost is upper semicontinuous. -/
 theorem upperSemicontinuous_cTransform (hc : Continuous c) (hΓ : IsCCyclicallyMonotone c Γ)
     (hc0 : ∀ z, 0 ≤ c z) (hcM : ∀ z, c z ≤ M) :
     UpperSemicontinuous (cTransform c (cPotential c Γ q₀)) := by

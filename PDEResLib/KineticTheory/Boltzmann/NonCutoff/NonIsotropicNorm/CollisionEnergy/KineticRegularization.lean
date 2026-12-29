@@ -76,8 +76,10 @@ theorem collisionDifferenceEnergyWith_eq_add_angularRestrictLE_angularTruncation
       CollisionKernel.angularTruncation, angularTruncation]
     by_cases hθ : Real.arccos (inner ℝ (x.1.1 - x.1.2) (x.2 : Vel d) /
         ‖x.1.1 - x.1.2‖) ≤ ε
-    · simp only [ite_eq_left hθ, ite_eq_right (not_lt.mpr hθ), mul_zero, ENNReal.ofReal_zero, add_zero]
-    · simp only [ite_eq_right hθ, ite_eq_left (lt_of_not_ge hθ), mul_zero, ENNReal.ofReal_zero, zero_add]
+    · simp only [ite_eq_left hθ, ite_eq_right (not_lt.mpr hθ), mul_zero,
+        ENNReal.ofReal_zero, add_zero]
+    · simp only [ite_eq_right hθ, ite_eq_left (lt_of_not_ge hθ), mul_zero,
+        ENNReal.ofReal_zero, zero_add]
   unfold collisionDifferenceEnergyWith
   have hmeasure : K.collisionMeasure =
       (K.angularRestrictLE ε).collisionMeasure + (K.angularTruncation ε).collisionMeasure := by

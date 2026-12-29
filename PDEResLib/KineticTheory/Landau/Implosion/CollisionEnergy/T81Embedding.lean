@@ -401,7 +401,6 @@ theorem lam_le_sigmaLocSq : ∃ C : ℝ, 0 < C ∧ ∀ c, 0 < c → ∀ (u : Vel
         ring
 
 omit hγ hc ht Wt in
-
 omit hγ hc ht Wt in
 /-- `C̄_s(X) ≍ C̄_s(X₀)` for `‖X − X₀‖ ≤ ⟨X₀⟩/2`, uniformly over siblings and `s ≥ 0`. -/
 theorem Cs_cube : ∃ a : ℝ, 1 ≤ a ∧ ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ X₀ X : Vel 3,

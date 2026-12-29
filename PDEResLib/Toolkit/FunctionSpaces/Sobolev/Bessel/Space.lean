@@ -95,6 +95,7 @@ def memSobolevSubmodule (s : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] : Submodule 
   zero_mem' := memSobolev_fun_zero E F s p
   smul_mem' c _ h := h.smul c
 
+/-- A tempered distribution lies in `memSobolevSubmodule` exactly when it satisfies `MemSobolev`. -/
 theorem mem_memSobolevSubmodule_iff {s : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {u : 𝓢'(E, F)} :
     u ∈ memSobolevSubmodule E F s p ↔ MemSobolev s p u :=
   Iff.rfl

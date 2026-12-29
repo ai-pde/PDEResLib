@@ -18,6 +18,7 @@ namespace KineticTheory.Boltzmann
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+
 /-- The unit sphere centered at the origin of `V`. -/
 local notation "S" => sphere (0 : V) 1
 

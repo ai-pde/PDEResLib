@@ -96,6 +96,7 @@ private theorem cr_map_smul (a : ℂ) {u : X} (hu : u ∈ A.domain) :
   A.map_smul a ⟨u, hu⟩
 
 omit [CompleteSpace X] in
+/-- An unbounded operator is compatible with differences on its domain. -/
 private theorem cr_map_sub {u v : X} (hu : u ∈ A.domain) (hv : v ∈ A.domain) :
     A ⟨u - v, A.domain.sub_mem hu hv⟩ = A ⟨u, hu⟩ - A ⟨v, hv⟩ :=
   A.map_sub ⟨u, hu⟩ ⟨v, hv⟩
@@ -345,12 +346,14 @@ private def crS (A : X →ₗ.[ℂ] X) (c : ℂ) (r : ℝ) (μ : ℂ) : X →L[�
   crK • circleIntegral (fun z ↦ (μ - z)⁻¹ • resolvent A z) c r
 
 omit [CompleteSpace X] in
+/-- The function `z ↦ (μ - z)⁻¹` is continuous on a circle that does not contain `μ`. -/
 private theorem cr_inv_cont {μ : ℂ} (hμ : μ ∉ sphere c r) :
     ContinuousOn (fun z ↦ (μ - z)⁻¹) (sphere c r) :=
   (continuousOn_const.sub continuousOn_id).inv₀ fun z hz h ↦ hμ (by
     have h' : μ - z = 0 := h
     rw [sub_eq_zero] at h'; rwa [h'])
 
+/-- The auxiliary operator `crS`, applied to a vector, is a circle integral of the resolvent. -/
 private theorem crS_apply (hr : 0 ≤ r) (hS : sphere c r ⊆ resolventSet A) {μ : ℂ}
     (hμ : μ ∉ sphere c r) (x : X) :
     crS A c r μ x = crK • ∮ z in C(c, r), (μ - z)⁻¹ • resolvent A z x := by
@@ -362,11 +365,13 @@ private theorem crS_apply (hr : 0 ≤ r) (hS : sphere c r ⊆ resolventSet A) {�
   simpa only [ContinuousLinearMap.apply_apply, smul_apply] using h
 
 omit [CompleteSpace X] in
+/-- The integral of `(μ - z)⁻¹` over a circle vanishes for `μ` outside the disc. -/
 private theorem cr_int_inv_out {μ : ℂ} (hr : 0 ≤ r) (hμ : μ ∉ closedBall c r) :
     (∮ z in C(c, r), (μ - z)⁻¹) = 0 :=
   cr_int_inv_zero hr (not_le.1 fun h ↦ hμ (mem_closedBall.2 h))
 
 omit [CompleteSpace X] in
+/-- The normalized integral of `(μ - z)⁻¹` is `-1` for `μ` inside the disc. -/
 private theorem cr_int_inv_in {μ : ℂ} (hμ : μ ∈ ball c r) :
     crK * (∮ z in C(c, r), (μ - z)⁻¹) = -1 := by
   have hr : 0 ≤ r := dist_nonneg.trans (mem_ball.1 hμ).le
@@ -376,6 +381,7 @@ private theorem cr_int_inv_in {μ : ℂ} (hμ : μ ∈ ball c r) :
     mul_left_comm, crK_mul, mul_one]
 
 omit [CompleteSpace X] in
+/-- The normalized integral of `(z - μ)⁻¹` vanishes for `μ` outside the disc. -/
 private theorem cr_int_inv_out' {μ : ℂ} (hr : 0 ≤ r) (hμ : μ ∉ closedBall c r) :
     crK * (∮ z in C(c, r), (z - μ)⁻¹) = 0 := by
   rw [circleIntegral.integral_congr hr (g := fun z ↦ (-1 : ℂ) * (μ - z)⁻¹) fun z _ ↦ by
@@ -383,6 +389,7 @@ private theorem cr_int_inv_out' {μ : ℂ} (hr : 0 ≤ r) (hμ : μ ∉ closedBa
     circleIntegral.integral_const_mul, cr_int_inv_out hr hμ, mul_zero, mul_zero]
 
 omit [CompleteSpace X] in
+/-- The normalized integral of `(z - μ)⁻¹` is `1` for `μ` inside the disc. -/
 private theorem cr_int_inv_in' {μ : ℂ} (hμ : μ ∈ ball c r) :
     crK * (∮ z in C(c, r), (z - μ)⁻¹) = 1 := by
   rw [circleIntegral.integral_sub_inv_of_mem_ball hμ, crK_mul]
@@ -433,16 +440,19 @@ private theorem cr_P_eigen (hr : 0 < r) (hS : sphere c r ⊆ resolventSet A) {μ
         rw [smul_smul, inv_mul_cancel₀ hne, one_smul]
     _ = (z - μ)⁻¹ • (x : X) := by rw [h]
 
+/-- The Riesz projection is idempotent. -/
 private theorem cr_PP (hr : 0 < r) (hS : sphere c r ⊆ resolventSet A) (x : X) :
     rieszProjClosed A c r (rieszProjClosed A c r x) = rieszProjClosed A c r x :=
   congrArg (fun T : X →L[ℂ] X ↦ T x) (rieszProjClosed_mul_self hr hS)
 
+/-- The Riesz projection is the identity on its range. -/
 private theorem cr_P_of_mem_range (hr : 0 < r) (hS : sphere c r ⊆ resolventSet A) {u : X}
     (hu : u ∈ LinearMap.range (rieszProjClosed A c r : X →ₗ[ℂ] X)) :
     rieszProjClosed A c r u = u := by
   obtain ⟨v, rfl⟩ := hu
   exact cr_PP hr hS v
 
+/-- A vector in the range of the Riesz projection with eigenvalue outside the disc is zero. -/
 private theorem cr_unique_range (hr : 0 < r) (hS : sphere c r ⊆ resolventSet A) {μ : ℂ}
     (hμ : μ ∉ closedBall c r) {u : X}
     (huV : u ∈ LinearMap.range (rieszProjClosed A c r : X →ₗ[ℂ] X)) (huD : u ∈ A.domain)
@@ -452,6 +462,7 @@ private theorem cr_unique_range (hr : 0 < r) (hS : sphere c r ⊆ resolventSet A
   rw [← cr_P_of_mem_range hr hS huV]
   exact h
 
+/-- A vector in the kernel of the Riesz projection with eigenvalue inside the disc is zero. -/
 private theorem cr_unique_ker (hr : 0 < r) (hS : sphere c r ⊆ resolventSet A) {μ : ℂ}
     (hμ : μ ∈ ball c r) {u : X} (huK : rieszProjClosed A c r u = 0) (huD : u ∈ A.domain)
     (hu : μ • u - A ⟨u, huD⟩ = 0) : u = 0 := by
@@ -585,6 +596,7 @@ theorem rieszProjClosed_apply_eq_self_of_eigen (hr : 0 ≤ r)
   rw [cr_apply hr hS, hI, circleIntegral.integral_smul_const,
     circleIntegral.integral_sub_inv_of_mem_ball hμ, smul_smul, crK_mul, one_smul]
 
+/-- If the spectrum meets the open disc, the Riesz projection is nonzero. -/
 theorem rieszProjClosed_ne_zero (hr : 0 < r) (hS : sphere c r ⊆ resolventSet A)
     (h : (spectrum A ∩ ball c r).Nonempty) : rieszProjClosed A c r ≠ 0 := by
   intro hP

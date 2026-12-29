@@ -58,6 +58,7 @@ theorem oscModulus_mono (f : EuclideanSpace ℝ (Fin n) → F) : Monotone (oscMo
 
 variable [CompleteSpace F]
 
+omit [CompleteSpace F] in
 /-- The modulus is at most the `BMO` seminorm. -/
 theorem oscModulus_le_seminorm (f : EuclideanSpace ℝ (Fin n) → F) (δ : ℝ) :
     oscModulus f δ ≤ seminorm f :=
@@ -141,12 +142,14 @@ theorem memVMO_iff (hf : MemBMO f) :
     filter_upwards [Ioc_mem_nhdsGT hδ] with s hs
     exact (oscModulus_mono f hs.2).trans h1
 
+omit [CompleteSpace F] in
 /-- `VMO` only depends on the almost everywhere class. -/
 theorem MemVMO.congr (hf : MemVMO f) (h : f =ᵐ[volume] g) : MemVMO g :=
   ⟨MemBMO.congr hf.memBMO h, by
     rw [← funext (oscModulus_congr_ae h)]
     exact hf.tendsto_oscModulus⟩
 
+omit [CompleteSpace F] in
 /-- `VMO` is closed under addition. -/
 theorem MemVMO.add (hf : MemVMO f) (hg : MemVMO g) : MemVMO (f + g) := by
   refine ⟨MemBMO.add hf.memBMO hg.memBMO, ?_⟩
@@ -155,6 +158,7 @@ theorem MemVMO.add (hf : MemVMO f) (hg : MemVMO g) : MemVMO (f + g) := by
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ ↦ zero_le)
     (oscModulus_add_le hf.memBMO hg.memBMO)
 
+omit [CompleteSpace F] in
 /-- `VMO` is closed under multiplication by real numbers. -/
 theorem MemVMO.smul (hf : MemVMO f) (a : ℝ) : MemVMO (a • f) := by
   refine ⟨MemBMO.smul hf.memBMO a, ?_⟩
@@ -163,6 +167,7 @@ theorem MemVMO.smul (hf : MemVMO f) (a : ℝ) : MemVMO (a • f) := by
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ ↦ zero_le)
     (oscModulus_smul_le a f)
 
+omit [CompleteSpace F] in
 /-- A function in `BMO` which is approximated in `BMO` by functions in `VMO` is in `VMO`. -/
 theorem MemVMO.of_forall_exists (hf : MemBMO f)
     (h : ∀ ε : ℝ≥0∞, 0 < ε → ∃ g, MemVMO g ∧ seminorm (f - g) ≤ ε) : MemVMO f := by
@@ -176,6 +181,7 @@ theorem MemVMO.of_forall_exists (hf : MemBMO f)
     _ ≤ ε / 2 + ε / 2 := add_le_add ((oscModulus_le_seminorm _ _).trans hfg) h1
     _ = ε := ENNReal.add_halves ε
 
+omit [CompleteSpace F] in
 /-- `VMO` is closed under limits in `BMO`. -/
 theorem MemVMO.of_tendsto {u : ℕ → EuclideanSpace ℝ (Fin n) → F} (hu : ∀ k, MemVMO (u k))
     (hf : MemBMO f) (h : Tendsto (fun k ↦ seminorm (f - u k)) atTop (𝓝 0)) : MemVMO f :=

@@ -89,7 +89,8 @@ theorem contDiff_pd_param {F : ℝ → (Fin d → ℝ) → ℝ} (hF : ContDiff �
     (i : Fin d) : ContDiff ℝ ∞ fun p : ℝ × (Fin d → ℝ) ↦ pd i (F p.1) p.2 := by
   have hd : Differentiable ℝ (Function.uncurry F) := hF.differentiable (by simp)
   have h1 : ∀ p : ℝ × (Fin d → ℝ), pd i (F p.1) p.2
-      = fderiv ℝ (Function.uncurry F) p (ContinuousLinearMap.inr ℝ ℝ (Fin d → ℝ) (Pi.single i 1)) := by
+      = fderiv ℝ (Function.uncurry F) p
+      (ContinuousLinearMap.inr ℝ ℝ (Fin d → ℝ) (Pi.single i 1)) := by
     intro p
     have h2 : HasFDerivAt (fun y : Fin d → ℝ ↦ (p.1, y))
         (ContinuousLinearMap.inr ℝ ℝ (Fin d → ℝ)) p.2 := hasFDerivAt_prodMk_right p.1 p.2
@@ -106,7 +107,8 @@ theorem contDiff_dotProduct_grad_param {F : ℝ → (Fin d → ℝ) → ℝ} {G 
     (hF : ContDiff ℝ ∞ (Function.uncurry F)) (hG : ContDiff ℝ ∞ (Function.uncurry G)) :
     ContDiff ℝ ∞ fun p : ℝ × (Fin d → ℝ) ↦ dotProduct (grad (F p.1) p.2) (G p.1 p.2) := by
   simp only [dotProduct, grad_apply]
-  exact ContDiff.sum fun i _ ↦ (contDiff_pd_param hF i).mul ((contDiff_apply ℝ (fun _ ↦ ℝ) i).comp hG)
+  exact ContDiff.sum fun i _ ↦
+    (contDiff_pd_param hF i).mul ((contDiff_apply ℝ (fun _ ↦ ℝ) i).comp hG)
 
 /-- The bilinear antidivergence of a jointly smooth pair is jointly smooth. -/
 theorem contDiff_bilinearAntidiv_param {F H : ℝ → (Fin d → ℝ) → ℝ}

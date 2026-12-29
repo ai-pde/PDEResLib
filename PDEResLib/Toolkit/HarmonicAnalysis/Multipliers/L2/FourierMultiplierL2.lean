@@ -29,9 +29,11 @@ namespace FourierMultiplierL2
 structure BoundedSymbol (V : Type*) [MeasurableSpace V] where
   /-- The symbol. -/
   m : V → ℂ
+  /-- The symbol is measurable. -/
   measurable : Measurable m
   /-- A uniform bound. -/
   bound : ℝ
+  /-- The symbol is bounded by `bound`. -/
   norm_le : ∀ x, ‖m x‖ ≤ bound
 
 namespace BoundedSymbol
@@ -40,6 +42,7 @@ section basic
 
 variable {V : Type*} [MeasurableSpace V] (s : BoundedSymbol V)
 
+/-- The bound of a bounded symbol is nonnegative. -/
 theorem bound_nonneg [Nonempty V] : 0 ≤ s.bound :=
   (norm_nonneg _).trans (s.norm_le (Classical.arbitrary V))
 
@@ -94,6 +97,7 @@ theorem coeFn_mulL2 (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :
     (mulL2 s g : V → ℂ) =ᵐ[volume] fun x ↦ s.m x * g x :=
   MemLp.coeFn_toLp _
 
+/-- The multiplier with symbol `1` is the identity. -/
 theorem mulL2_one (g : Lp ℂ 2 (volume : Measure V)) : mulL2 BoundedSymbol.one g = g := by
   refine Lp.ext ((coeFn_mulL2 _ g).trans (Filter.Eventually.of_forall fun x ↦ ?_))
   simp
@@ -148,6 +152,7 @@ theorem norm_multiplier_sub_sq (s₁ s₂ : BoundedSymbol V) (g : Lp ℂ 2 (volu
   rw [multiplier_sub_multiplier, norm_multiplier_sq]
   rfl
 
+/-- The multiplier depends only on the symbol, not on its bound. -/
 theorem mulL2_congr {s₁ s₂ : BoundedSymbol V} (h : s₁.m = s₂.m) (g : Lp ℂ 2 (volume : Measure V)) :
     mulL2 s₁ g = mulL2 s₂ g := by
   refine Lp.ext ((coeFn_mulL2 s₁ g).trans ?_)

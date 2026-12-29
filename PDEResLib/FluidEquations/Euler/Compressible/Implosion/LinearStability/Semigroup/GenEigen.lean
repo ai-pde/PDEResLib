@@ -79,11 +79,17 @@ theorem generator_comm (T : C0Semigroup ℂ E) (Q : E →L[ℂ] E)
 /-- The output of `C0Semigroup.exists_stable_splitting` at rate `λ_s`: a finite-rank projection
 commuting with `T`, with range in `D(A)`, and decay at rate `λ_s` on its kernel. -/
 structure Splitting (T : C0Semigroup ℂ E) (lamS : ℝ) where
+  /-- The projection onto the finite-dimensional part. -/
   Q : E →L[ℂ] E
+  /-- `Q` is a projection. -/
   idem : Q * Q = Q
+  /-- `Q` has finite rank. -/
   fin : FiniteDimensional ℂ (LinearMap.range (Q : E →ₗ[ℂ] E))
+  /-- `Q` commutes with the semigroup. -/
   comm : ∀ t : ℝ, 0 ≤ t → Commute (T t) Q
+  /-- The range of `Q` lies in the domain of the generator. -/
   dom : ∀ x, Q x ∈ T.generator.domain
+  /-- The semigroup decays at rate `λ_s` on the kernel of `Q`. -/
   decay : ∃ C : ℝ, ∀ t : ℝ, 0 ≤ t → ∀ x : E, Q x = 0 →
     ‖T t x‖ ≤ C * Real.exp (-lamS * t) * ‖x‖
 
@@ -283,7 +289,8 @@ def tau (t : ℝ) (ht : 0 ≤ t) : Module.End ℂ S.V :=
 /-- If `0 ≤ t`, then `S.B` commutes with `S.tau t ht`. -/
 theorem commute_B_tau (t : ℝ) (ht : 0 ≤ t) : Commute S.B (S.tau t ht) := by
   refine LinearMap.ext fun v ↦ Subtype.ext ?_
-  change T.generator ⟨T t v, S.V_le (S.T_mem t ht v v.property)⟩ = T t (T.generator ⟨v, S.V_le v.property⟩)
+  change T.generator ⟨T t v, S.V_le (S.T_mem t ht v v.property)⟩ =
+    T t (T.generator ⟨v, S.V_le v.property⟩)
   rw [← T.generator_apply_apply ⟨v, S.V_le v.property⟩ ht]
 
 /-- The projection onto the generalized eigenspace at `z` of the restricted generator, composed with
@@ -419,7 +426,7 @@ intertwining two `C₀`-semigroups (`ι T_F = T_H ι`, `ι A_F ⊆ A_H ι`), eac
 the same rate `λ_s` (`exists_stable_splitting`). Then every Jordan chain of `A_H` at `z`,
 `Re z > −λ_s`, lies in `ι(F)`. -/
 theorem chain_mem_range {H F : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    [CompleteSpace H] [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F]
+    [CompleteSpace H] [NormedAddCommGroup F] [NormedSpace ℂ F]
     (TX : C0Semigroup ℂ H) (TY : C0Semigroup ℂ F) (ι : F →L[ℂ] H) (hι : DenseRange ι)
     (hgen : ∀ y : TY.generator.domain, ∃ h : ι y ∈ TX.generator.domain,
       TX.generator ⟨ι y, h⟩ = ι (TY.generator y))

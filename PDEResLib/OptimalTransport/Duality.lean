@@ -57,6 +57,7 @@ def dualValue (c : X × Y → ℝ≥0∞) (μ : Measure X) (ν : Measure Y) : �
     (_ : ∀ x y, ENNReal.ofReal (φ x + ψ y) ≤ c (x, y)),
       ENNReal.ofReal (∫ x, φ x ∂μ + ∫ y, ψ y ∂ν)
 
+/-- An admissible pair of potentials gives a lower bound for the dual value. -/
 theorem le_dualValue {c : X × Y → ℝ≥0∞} {μ : Measure X} {ν : Measure Y} {φ : X → ℝ}
     {ψ : Y → ℝ} (hφ : Integrable φ μ) (hψ : Integrable ψ ν)
     (h : ∀ x y, ENNReal.ofReal (φ x + ψ y) ≤ c (x, y)) :
@@ -70,6 +71,7 @@ theorem dualValue_le_optimalCost (c : X × Y → ℝ≥0∞) (μ : Measure X) (�
   iSup_le fun _ ↦ iSup_le fun _ ↦ iSup_le fun hφ ↦ iSup_le fun hψ ↦ iSup_le fun h ↦
     ofReal_integral_add_le_optimalCost hφ hψ h
 
+/-- The dual value is monotone in the cost. -/
 theorem dualValue_mono {c c' : X × Y → ℝ≥0∞} (hcc : ∀ z, c z ≤ c' z) (μ : Measure X)
     (ν : Measure Y) : dualValue c μ ν ≤ dualValue c' μ ν :=
   iSup_le fun _ ↦ iSup_le fun _ ↦ iSup_le fun hφ ↦ iSup_le fun hψ ↦ iSup_le fun h ↦
@@ -105,18 +107,22 @@ variable {X Y : Type*}
 /-- The truncated cost `min(c, k)`. -/
 def truncCost (c : X × Y → ℝ≥0) (k : ℕ) (z : X × Y) : ℝ≥0 := min (c z) k
 
+/-- The truncated cost of a continuous cost is continuous. -/
 theorem continuous_truncCost [TopologicalSpace X] [TopologicalSpace Y] {c : X × Y → ℝ≥0}
     (hc : Continuous c) (k : ℕ) :
     Continuous (truncCost c k) :=
   hc.min continuous_const
 
+/-- The truncated cost at level `k` is at most `k`. -/
 theorem truncCost_le (c : X × Y → ℝ≥0) (k : ℕ) (z : X × Y) : truncCost c k z ≤ k :=
   min_le_right _ _
 
+/-- The truncated costs increase with the level. -/
 theorem truncCost_mono (c : X × Y → ℝ≥0) {j k : ℕ} (hjk : j ≤ k) (z : X × Y) :
     truncCost c j z ≤ truncCost c k z :=
   min_le_min_left _ (by exact_mod_cast hjk)
 
+/-- The supremum of the truncated costs is the cost. -/
 theorem iSup_truncCost (c : X × Y → ℝ≥0) (z : X × Y) :
     ⨆ k : ℕ, (truncCost c k z : ℝ≥0∞) = c z := by
   refine le_antisymm (iSup_le fun k ↦ ENNReal.coe_le_coe.mpr (min_le_left _ _)) ?_
@@ -198,6 +204,7 @@ variable {X : Type*} [MetricSpace X] [PolishSpace X] [MeasurableSpace X] [BorelS
 def nndistCost (z : X × X) : ℝ≥0 := nnDist z.1 z.2
 
 omit [PolishSpace X] [MeasurableSpace X] [BorelSpace X] in
+/-- The distance cost with exponent `1` is the distance. -/
 theorem distCost_one_eq : (distCost 1 : X × X → ℝ≥0∞) = fun z ↦ (nndistCost z : ℝ≥0∞) := by
   funext z
   rw [distCost, ENNReal.rpow_one, eDist_nnDist]

@@ -226,25 +226,31 @@ smooth with uniformly bounded derivatives of orders `lo` through `k`. Then the m
 g X` is smooth with uniformly bounded derivatives of orders `lo` through `k`. -/
 theorem add (hf : DB lo k f) (hg : DB lo k g) : DB lo k (fun X ↦ f X + g X) :=
   let ⟨_, h1⟩ := hf; let ⟨_, h2⟩ := hg; ⟨_, h1.add h2⟩
+
 /-- Assume `f` is smooth with uniformly bounded derivatives of orders `lo` through `k` and `g` is
 smooth with uniformly bounded derivatives of orders `lo` through `k`. Then the map `fun X ↦ f X -
 g X` is smooth with uniformly bounded derivatives of orders `lo` through `k`. -/
 theorem sub (hf : DB lo k f) (hg : DB lo k g) : DB lo k (fun X ↦ f X - g X) :=
   let ⟨_, h1⟩ := hf; let ⟨_, h2⟩ := hg; ⟨_, h1.sub h2⟩
+
 /-- If `f` is smooth with uniformly bounded derivatives of orders `lo` through `k`, then the map
 `fun X ↦ -f X` is smooth with uniformly bounded derivatives of orders `lo` through `k`. -/
 theorem neg (hf : DB lo k f) : DB lo k (fun X ↦ -f X) := let ⟨_, h1⟩ := hf; ⟨_, h1.neg⟩
+
 /-- If `f` is smooth with uniformly bounded derivatives of orders `lo` through `k`, then the map
 `fun X ↦ c * f X` is smooth with uniformly bounded derivatives of orders `lo` through `k`. -/
 theorem const_mul (hf : DB lo k f) (c : ℝ) : DB lo k (fun X ↦ c * f X) :=
   let ⟨_, h1⟩ := hf; ⟨_, h1.const_mul c⟩
+
 /-- The map `fun _ ↦ c` is smooth with uniformly bounded derivatives of orders `lo` through `k`.
 -/
 theorem const (c : ℝ) : DB lo k (fun _ ↦ c) := ⟨_, DBnd.const c⟩
+
 /-- If `f` is smooth with uniformly bounded derivatives of orders `lo` through `k`, then the map
 `fun X ↦ f X * c` is smooth with uniformly bounded derivatives of orders `lo` through `k`. -/
 theorem mul_const (hf : DB lo k f) (c : ℝ) : DB lo k (fun X ↦ f X * c) := by
   have := hf.const_mul c; simpa [mul_comm] using this
+
 /-- If `f` is smooth with uniformly bounded derivatives of orders `lo` through `k` and `∀ X, f X =
 g X`, then `g` is smooth with uniformly bounded derivatives of orders `lo` through `k`. -/
 theorem of_eq (hf : DB lo k f) (h : ∀ X, f X = g X) : DB lo k g := by

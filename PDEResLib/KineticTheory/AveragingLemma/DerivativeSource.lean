@@ -314,7 +314,8 @@ theorem spatialFrequencyEnergy_le_velocityFrequencyEnergy_add_localDeriv
   set t : ℝ≥0 := 2 * R / K with htdef
   have hR : R ≠ 0 := mul_ne_zero hb (NNReal.rpow_pos (pos_iff_ne_zero.mpr hK0)).ne'
   have ht : ‖(t : ℝ) • k‖₊ = 2 * R := by
-    rw [nnNorm_smul, show ‖(t : ℝ)‖₊ = t from NNReal.eq ((coe_nnNorm _).trans (abs_of_nonneg t.val_nonneg))]
+    rw [nnNorm_smul, show ‖(t : ℝ)‖₊ =
+      t from NNReal.eq ((coe_nnNorm _).trans (abs_of_nonneg t.val_nonneg))]
     exact div_mul_cancel₀ _ hK0
   have hmain := lintegral_enorm_sq_le_velocityFrequencyEnergy_add_localDeriv hs hR ht hF hP₁ hFD hD
   obtain ⟨h2, h3⟩ := coefficients_of_scale (b := b) hs hk

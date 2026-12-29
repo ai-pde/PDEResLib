@@ -219,7 +219,8 @@ theorem sum_zeta_le_two (hN : 0 < N) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     ∑ k ∈ Finset.range N, zeta N k t ≤ 2 := by
   set m : ℤ := ⌊(N : ℝ) * t - 4 / 3⌋ with hm
   have hsplit : ∀ k ∈ Finset.range N, zeta N k t
-      = (if (k : ℤ) = m + 1 then zeta N k t else 0) + (if (k : ℤ) = m + 2 then zeta N k t else 0) := by
+      = (if (k : ℤ) = m + 1 then zeta N k t else 0) +
+      (if (k : ℤ) = m + 2 then zeta N k t else 0) := by
     intro k _
     by_cases h0 : zeta N k t = 0
     · simp [h0]

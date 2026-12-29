@@ -131,15 +131,22 @@ neighbourhood `O` of `closure Ω`, time derivative `wt` on `closure Ω × (0,∞
 dynamic boundary condition, the initial condition, and joint continuity of `w` on
 `closure Ω × [0,∞)` and of `wt` on `closure Ω × (0,∞)`. -/
 structure IsDynamicBCHeatSolution (Ω O : Set E) (a b : E → ℝ) (w wt : E → ℝ → ℝ) : Prop where
+  /-- The time slices are `C²` on `O`. -/
   slice : ∀ t : ℝ, 0 < t → ContDiffOn ℝ 2 (fun y ↦ w y t) O
+  /-- `wt` is the time derivative of `w` on the closure of `Ω`. -/
   deriv_t : ∀ x ∈ closure Ω, ∀ t : ℝ, 0 < t → HasDerivAt (w x) (wt x t) t
+  /-- The equation holds in `Ω × (0, ∞)`. -/
   pde : ∀ x ∈ Ω, ∀ t : ℝ, 0 < t →
     wt x t - LinearMap.trace ℝ E
       (fderiv ℝ (fun y ↦ a y • gradient (fun y ↦ w y t) y) x : E →ₗ[ℝ] E) + b x * w x t = 0
+  /-- The dynamic boundary condition holds on the boundary. -/
   bc : ∀ x ∈ frontier Ω, ∀ t : ℝ, 0 < t →
     wt x t + ⟪gradient (fun y ↦ w y t) x, PDEResLib.outwardNormal Ω x⟫ + w x t = 0
+  /-- The initial value is `0`. -/
   init : ∀ x ∈ Ω, w x 0 = 0
+  /-- `w` is continuous up to the boundary and the initial time. -/
   cont : ContinuousOn (fun p : E × ℝ ↦ w p.1 p.2) (closure Ω ×ˢ Ici 0)
+  /-- The time derivative is continuous up to the boundary for positive times. -/
   cont_t : ContinuousOn (fun p : E × ℝ ↦ wt p.1 p.2) (closure Ω ×ˢ Ioi 0)
 
 namespace IsDynamicBCHeatSolution

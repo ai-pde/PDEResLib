@@ -39,7 +39,8 @@ namespace EllipticRegularity
 
 variable {Y : Type*} [MeasurableSpace Y] {μY : Measure Y}
 
-/-- The backward parabolic cylinder `Q_r(t, x) = (t − r², t] × B(x, r)` (with `r⁺` in place of `r`). -/
+/-- The backward parabolic cylinder `Q_r(t, x) = (t − r², t] × B(x, r)` (with `r⁺` in place of `r`).
+-/
 def parabolicCyl (BY : BallFamily Y μY) (z : ℝ × Y) (r : ℝ) : Set (ℝ × Y) :=
   Ioc (z.1 - max r 0 ^ 2) z.1 ×ˢ BY.ball z.2 r
 
@@ -136,8 +137,10 @@ structure ParabolicEnergySetting (Y : Type*) [MeasurableSpace Y] (μY : Measure 
         (ENNReal.ofReal (r ^ 2) *
             ∫⁻ y in Ioc (z.1 - θ * r ^ 2) z.1 ×ˢ spatial.ball z.2 r ∩ {y | k < ug.1 y},
               ENNReal.ofReal (ug.2 y ^ 2) ∂(volume.prod μY) +
-          (volume.prod μY) (Ioc (z.1 - θ * r ^ 2) z.1 ×ˢ spatial.ball z.2 r) / μY (spatial.ball z.2 r) *
-            essSup (fun s ↦ ∫⁻ x in spatial.ball z.2 r, ENNReal.ofReal (max (ug.1 (s, x) - k) 0 ^ 2) ∂μY)
+          (volume.prod μY) (Ioc (z.1 - θ * r ^ 2) z.1 ×ˢ spatial.ball z.2 r) /
+            μY (spatial.ball z.2 r) *
+            essSup (fun s ↦ ∫⁻ x in spatial.ball z.2 r,
+            ENNReal.ofReal (max (ug.1 (s, x) - k) 0 ^ 2) ∂μY)
               (volume.restrict (Ioc (z.1 - θ * r ^ 2) z.1)) +
           ENNReal.ofReal (r ^ 2 / (r - ρ) ^ 2) *
             ∫⁻ y in Ioc (z.1 - θ * r ^ 2) z.1 ×ˢ spatial.ball z.2 r,
@@ -152,7 +155,8 @@ structure ParabolicEnergySetting (Y : Type*) [MeasurableSpace Y] (μY : Measure 
       ENNReal.ofReal (h - k) * μY {x | x ∈ spatial.ball z.2 r ∧ h ≤ ug.1 (s, x)} *
           μY {x | x ∈ spatial.ball z.2 r ∧ ug.1 (s, x) ≤ k} ^ (1 - 1 / nu) ≤
         ENNReal.ofReal (isoConst * r) * μY (spatial.ball z.2 r) ^ (1 - 1 / nu) *
-          ∫⁻ x in spatial.ball z.2 r ∩ {x | k < ug.1 (s, x) ∧ ug.1 (s, x) < h}, ENNReal.ofReal (ug.2 (s, x)) ∂μY
+          ∫⁻ x in spatial.ball z.2 r ∩ {x | k < ug.1 (s, x) ∧ ug.1 (s, x) < h},
+          ENNReal.ofReal (ug.2 (s, x)) ∂μY
 
 variable [SFinite μY] (P : ParabolicEnergySetting Y μY)
 
@@ -161,20 +165,24 @@ def MemPDGPlus (γ : ℝ) (z : ℝ × Y) (R : ℝ) (u g : ℝ × Y → ℝ) : Pr
   ∀ x₀ r, P.spatial.ball x₀ r ⊆ P.spatial.ball z.2 R → ∀ ρ, 0 < ρ → ρ < r → ∀ k : ℝ,
     ∀ᵐ t₁ ∂(volume.restrict (Ioc (z.1 - R ^ 2) z.1)), ∀ᵐ t₂ ∂(volume.restrict (Ioc t₁ z.1)),
       ∫⁻ x in P.spatial.ball x₀ ρ, ENNReal.ofReal (max (u (t₂, x) - k) 0 ^ 2) ∂μY +
-          ∫⁻ y in Ioc t₁ t₂ ×ˢ P.spatial.ball x₀ ρ ∩ {y | k < u y}, ENNReal.ofReal (g y ^ 2) ∂(volume.prod μY) ≤
+          ∫⁻ y in Ioc t₁ t₂ ×ˢ P.spatial.ball x₀ ρ ∩ {y | k < u y},
+          ENNReal.ofReal (g y ^ 2) ∂(volume.prod μY) ≤
         ∫⁻ x in P.spatial.ball x₀ r, ENNReal.ofReal (max (u (t₁, x) - k) 0 ^ 2) ∂μY +
           ENNReal.ofReal (γ * (r - ρ) ^ (-2 : ℝ)) *
-            ∫⁻ y in Ioc t₁ t₂ ×ˢ P.spatial.ball x₀ r, ENNReal.ofReal (max (u y - k) 0 ^ 2) ∂(volume.prod μY)
+            ∫⁻ y in Ioc t₁ t₂ ×ˢ P.spatial.ball x₀ r,
+            ENNReal.ofReal (max (u y - k) 0 ^ 2) ∂(volume.prod μY)
 
 /-- `(u, g) ∈ PDG⁻(Q_R(z), γ)`: the same for lower truncations `(k − u)₊`. -/
 def MemPDGMinus (γ : ℝ) (z : ℝ × Y) (R : ℝ) (u g : ℝ × Y → ℝ) : Prop :=
   ∀ x₀ r, P.spatial.ball x₀ r ⊆ P.spatial.ball z.2 R → ∀ ρ, 0 < ρ → ρ < r → ∀ k : ℝ,
     ∀ᵐ t₁ ∂(volume.restrict (Ioc (z.1 - R ^ 2) z.1)), ∀ᵐ t₂ ∂(volume.restrict (Ioc t₁ z.1)),
       ∫⁻ x in P.spatial.ball x₀ ρ, ENNReal.ofReal (max (k - u (t₂, x)) 0 ^ 2) ∂μY +
-          ∫⁻ y in Ioc t₁ t₂ ×ˢ P.spatial.ball x₀ ρ ∩ {y | u y < k}, ENNReal.ofReal (g y ^ 2) ∂(volume.prod μY) ≤
+          ∫⁻ y in Ioc t₁ t₂ ×ˢ P.spatial.ball x₀ ρ ∩ {y | u y < k},
+          ENNReal.ofReal (g y ^ 2) ∂(volume.prod μY) ≤
         ∫⁻ x in P.spatial.ball x₀ r, ENNReal.ofReal (max (k - u (t₁, x)) 0 ^ 2) ∂μY +
           ENNReal.ofReal (γ * (r - ρ) ^ (-2 : ℝ)) *
-            ∫⁻ y in Ioc t₁ t₂ ×ˢ P.spatial.ball x₀ r, ENNReal.ofReal (max (k - u y) 0 ^ 2) ∂(volume.prod μY)
+            ∫⁻ y in Ioc t₁ t₂ ×ˢ P.spatial.ball x₀ r,
+            ENNReal.ofReal (max (k - u y) 0 ^ 2) ∂(volume.prod μY)
 
 /-- The **parabolic De Giorgi class** on `Q_r(z)`. -/
 def pdgClass (γ : ℝ) (z : ℝ × Y) (r : ℝ) : Set (ℝ × Y → ℝ) :=
@@ -256,7 +264,8 @@ theorem MemPDGPlus.affine {γ : ℝ} {z : ℝ × Y} {R : ℝ} {u g : ℝ × Y �
     exact le_add_right (by gcongr; exact P.spatial.ball_mono x₀ hρr.le)
   filter_upwards [h x₀ r hr ρ hρ hρr ((k - b) / a)] with t₁ ht₁
   filter_upwards [ht₁] with t₂ ht₂
-  have e2 : ∀ v : ℝ, ENNReal.ofReal ((a * v) ^ 2) = ENNReal.ofReal (a ^ 2) * ENNReal.ofReal (v ^ 2) :=
+  have e2 : ∀ v : ℝ, ENNReal.ofReal ((a * v) ^ 2) =
+      ENNReal.ofReal (a ^ 2) * ENNReal.ofReal (v ^ 2) :=
     fun v ↦ by rw [← ENNReal.ofReal_mul (sq_nonneg a), mul_pow]
   have e3 : {y | k < a * u y + b} = {y | (k - b) / a < u y} := by
     ext y; simp only [mem_ofPred_eq, div_lt_iff₀ ha]; constructor <;> intro <;> linarith
@@ -277,7 +286,8 @@ theorem MemPDGMinus.affine {γ : ℝ} {z : ℝ × Y} {R : ℝ} {u g : ℝ × Y �
     exact le_add_right (by gcongr; exact P.spatial.ball_mono x₀ hρr.le)
   filter_upwards [h x₀ r hr ρ hρ hρr ((k - b) / a)] with t₁ ht₁
   filter_upwards [ht₁] with t₂ ht₂
-  have e2 : ∀ v : ℝ, ENNReal.ofReal ((a * v) ^ 2) = ENNReal.ofReal (a ^ 2) * ENNReal.ofReal (v ^ 2) :=
+  have e2 : ∀ v : ℝ, ENNReal.ofReal ((a * v) ^ 2) =
+      ENNReal.ofReal (a ^ 2) * ENNReal.ofReal (v ^ 2) :=
     fun v ↦ by rw [← ENNReal.ofReal_mul (sq_nonneg a), mul_pow]
   have e3 : {y | a * u y + b < k} = {y | u y < (k - b) / a} := by
     ext y; simp only [mem_ofPred_eq, lt_div_iff₀ ha]; constructor <;> intro <;> linarith

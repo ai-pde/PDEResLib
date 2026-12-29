@@ -122,6 +122,7 @@ variable {μ ν}
 private noncomputable def coordMeas : E ≃ᵐ LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) × ℝ :=
   (kerProdEquivAlong ℓ hv).toHomeomorph.toMeasurableEquiv
 
+/-- The measurable graph coordinates are the map `kerProdEquivAlong`. -/
 private theorem coe_coordMeas : ⇑(coordMeas hv) = kerProdEquivAlong ℓ hv := rfl
 
 /-- The underlying function of `(coordMeas hv).symm` equals `(kerProdEquivAlong ℓ hv).symm`. -/
@@ -137,7 +138,7 @@ theorem measurePreserving_kerProdEquivAlong_symm {c : ℝ≥0}
 
 /-- **Tonelli in graph coordinates**: if `μ.map (π, ℓ) = c • ν.prod volume`, then
 `∫⁻ f dμ = c ∫⁻_{ker ℓ} ∫⁻_ℝ f (y + t • v) dt dν(y)`. -/
-theorem lintegral_eq_lintegral_lintegral_of_map_eq [SFinite ν] {c : ℝ≥0}
+theorem lintegral_eq_lintegral_lintegral_of_map_eq {c : ℝ≥0}
     (h : μ.map (kerProdEquivAlong ℓ hv) = c • ν.prod volume) {f : E → ℝ≥0∞}
     (hf : AEMeasurable f μ) :
     ∫⁻ x, f x ∂μ =
@@ -229,7 +230,7 @@ volume`, then for measurable `g : ker ℓ → ℝ`, `A ⊆ ker ℓ`, `I ⊆ ℝ`
 `I = (0, η)` the region is the part of a graph cylinder above the graph; for `I = (-η, η)` it is
 a band around the graph. -/
 theorem setLIntegral_graphRegion_eq (hv : ℓ v = 1) {g : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → ℝ}
-    (hg : Measurable g) {μ : Measure E} {ν : Measure (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ))} [SFinite ν]
+    (hg : Measurable g) {μ : Measure E} {ν : Measure (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ))}
     {c : ℝ≥0} (hμ : μ.map (kerProdEquivAlong ℓ hv) = c • ν.prod volume)
     {A : Set (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ))} (hA : MeasurableSet A) {I : Set ℝ}
     (hI : MeasurableSet I) {G : E → ℝ≥0∞} (hG : Measurable G) :

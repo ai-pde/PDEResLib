@@ -89,7 +89,8 @@ theorem eLpNorm_le_eLpNorm_mul_rpow_measure_of_ae_eq_zero {α G : Type*} {m : Me
     by_cases hxA : x ∈ A'
     · rw [indicator_of_mem hxA]
     · rw [indicator_of_notMem hxA, hx fun h ↦ hxA (subset_toMeasurable ν A h)]
-  rw [eLpNorm_congr_ae hind, eLpNorm_indicator_eq_eLpNorm_restrict hA'.nullMeasurableSet, ← measure_toMeasurable A,
+  rw [eLpNorm_congr_ae hind, eLpNorm_indicator_eq_eLpNorm_restrict hA'.nullMeasurableSet,
+    ← measure_toMeasurable A,
     ← Measure.restrict_apply_univ]
   exact (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hpq hg.restrict).trans
     (mul_le_mul_left (eLpNorm_mono_measure g Measure.restrict_le_self) _)
@@ -179,7 +180,8 @@ theorem exists_eLpNorm_le_measure_rpow_mul_of_ae_eq_zero (μ : Measure E) [μ.Is
     have hexp : 1 / (p : ℝ≥0∞).toReal - 1 / (q : ℝ≥0∞).toReal = 1 / (n : ℝ) := by
       simp only [ENNReal.coe_toReal, one_div]
       rw [inv_sobolevConjugate hp0 hpn]; ring
-    have h1 := eLpNorm_le_eLpNorm_mul_rpow_measure_of_ae_eq_zero hA hw.memLp.aestronglyMeasurable hpq
+    have h1 := eLpNorm_le_eLpNorm_mul_rpow_measure_of_ae_eq_zero hA
+      hw.memLp.aestronglyMeasurable hpq
     rw [hexp] at h1
     have h2 := hw.eLpNorm_le_eLpNorm_weakIteratedFDeriv_sobolevConjugate hp hpn
     calc eLpNorm w p (μ.restrict Ω)

@@ -79,7 +79,7 @@ theorem tendsto_eLpNorm_u_coord_of_tendsto_w {t : ℝ} {L : W1pSpace (Fin (n + 1
         refine ENNReal.toReal_mono ?_ ?_
         · rw [(sq q).u_smooth.eLpNorm_sub_coe pt g t]; exact edist_ne_top _ _
         · exact (Torus.eLpNorm_apply_le hA j 1).trans
-            (eLpNorm_le_eLpNorm_of_le Fact.out hA)
+            (eLpNorm_le_eLpNorm_of_le Fact.out)
     _ = dist ((sq q).u_smooth.toLp pt t) g := by
         rw [(sq q).u_smooth.eLpNorm_sub_coe pt g t, edist_dist, ENNReal.toReal_ofReal dist_nonneg]
 
@@ -101,7 +101,7 @@ theorem tendsto_eLpNorm_pd_u_coord_of_tendsto_w {t : ℝ} {L : W1pSpace (Fin (n 
         refine ENNReal.toReal_mono ?_ ?_
         · rw [((sq q).pd_u_smooth i).eLpNorm_sub_coe pt G t]; exact edist_ne_top _ _
         · exact (Torus.eLpNorm_apply_le hA j 1).trans
-            (eLpNorm_le_eLpNorm_of_le Fact.out hA)
+            (eLpNorm_le_eLpNorm_of_le Fact.out)
     _ = dist (((sq q).pd_u_smooth i).toLp pt t) G := by
         rw [((sq q).pd_u_smooth i).eLpNorm_sub_coe pt G t, edist_dist,
           ENNReal.toReal_ofReal dist_nonneg]
@@ -183,7 +183,7 @@ theorem ae_eq_fst_of_tendsto_w {t : ℝ} {L : W1pSpace (Fin (n + 1)) pt}
           rw [e]; exact eLpNorm_sub_le hr1
       _ ≤ eLpNorm (fun x ↦ (sq q).u t x - g x) pt (vol (Fin (n + 1)))
           + eLpNorm (fun x ↦ (sq q).u t x - v x) r' (vol (Fin (n + 1))) :=
-          add_le_add (eLpNorm_le_eLpNorm_of_le hrpt hA) (eLpNorm_le_eLpNorm_of_le hrr' hB)
+          add_le_add (eLpNorm_le_eLpNorm_of_le hrpt) (eLpNorm_le_eLpNorm_of_le hrr')
       _ = _ := by rw [(sq q).u_smooth.eLpNorm_sub_coe pt g t]
   have hT1 : Tendsto (fun q ↦ edist ((sq q).u_smooth.toLp pt t) g) atTop (𝓝 0) :=
     tendsto_iff_edist_tendsto_0.1 hL.fst_nhds

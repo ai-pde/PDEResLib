@@ -336,10 +336,14 @@ theorem rpow_integral_norm_fderiv_rpow_le {φ : E → ℝ} (hφ : ContDiff ℝ 2
   have hH := integral_prod_rpow_le (μ := μ) (Finset.univ : Finset (Fin 3))
     (f := ![fun x ↦ |φ x| ^ r, fun x ↦ ‖fderiv ℝ φ x‖ ^ r,
       fun x ↦ ‖iteratedFDeriv ℝ 2 φ x‖ ^ r])
-    (fun i _ x ↦ by fin_cases i <;> simp <;> positivity)
+    (fun i _ x ↦ by fin_cases i <;> simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val',
+      Matrix.cons_val_fin_one, Matrix.cons_val_zero, Fin.mk_one, Matrix.cons_val_one,
+      Fin.reduceFinMk, Matrix.cons_val] <;> positivity)
     (fun i _ ↦ by fin_cases i <;> simp [hi1, hi2, hi3])
     (a := ![1 / r, (r - 2) / r, 1 / r]) (by simp [Fin.sum_univ_three]; field_simp; ring)
-    (fun i _ ↦ by fin_cases i <;> simp <;> positivity)
+    (fun i _ ↦ by fin_cases i <;> simp only [one_div, Fin.zero_eta, Fin.isValue,
+      Matrix.cons_val_zero, inv_nonneg, Fin.mk_one, Matrix.cons_val_one, Fin.reduceFinMk,
+      Matrix.cons_val] <;> positivity)
   simp only [Fin.prod_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons] at hH
   have e : ∀ x, (|φ x| ^ r) ^ (1 / r) * (‖fderiv ℝ φ x‖ ^ r) ^ ((r - 2) / r) *
@@ -414,10 +418,14 @@ theorem rpow_integral_norm_fderiv_rpow_le_eLpNorm_top {φ : E → ℝ} (hφ : Co
           Real.zero_rpow hp0.ne']))
   have hH := integral_prod_rpow_le (μ := μ) (Finset.univ : Finset (Fin 2))
     (f := ![fun x ↦ ‖fderiv ℝ φ x‖ ^ r, fun x ↦ ‖iteratedFDeriv ℝ 2 φ x‖ ^ p])
-    (fun i _ x ↦ by fin_cases i <;> simp <;> positivity)
+    (fun i _ x ↦ by fin_cases i <;> simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val',
+      Matrix.cons_val_fin_one, Matrix.cons_val_zero, Fin.mk_one,
+      Matrix.cons_val_one] <;> positivity)
     (fun i _ ↦ by fin_cases i <;> simp [hi2, hi3])
     (a := ![(p - 1) / p, 1 / p]) (by simp [Fin.sum_univ_two]; field_simp; ring)
-    (fun i _ ↦ by fin_cases i <;> simp <;> positivity)
+    (fun i _ ↦ by fin_cases i <;> simp only [one_div, Fin.zero_eta, Fin.isValue,
+      Matrix.cons_val_zero, Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_fin_one,
+      inv_nonneg] <;> positivity)
   simp only [Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hH
   have e : ∀ x, (‖fderiv ℝ φ x‖ ^ r) ^ ((p - 1) / p) * (‖iteratedFDeriv ℝ 2 φ x‖ ^ p) ^ (1 / p) =
       ‖fderiv ℝ φ x‖ ^ (r - 2) * ‖iteratedFDeriv ℝ 2 φ x‖ := fun x ↦ by
@@ -514,7 +522,8 @@ private theorem eLpNorm_weakFDeriv_le_of_testFunction {p : ℝ≥0∞} (hp2 : 2 
     (hc.continuous_fderiv (by norm_num)).aestronglyMeasurable
   have hD2φ : AEStronglyMeasurable (iteratedFDeriv ℝ 2 φ) (μ.restrict Ω) :=
     (hc.continuous_iteratedFDeriv le_rfl).aestronglyMeasurable
-  have h1 := eLpNorm_le_eLpNorm_sub_add hp1 (hW.memLp_weakFDeriv (by norm_num)).aestronglyMeasurable hDφ
+  have h1 := eLpNorm_le_eLpNorm_sub_add hp1
+    (hW.memLp_weakFDeriv (by norm_num)).aestronglyMeasurable hDφ
   have h0 := eLpNorm_le_eLpNorm_sub_add hp1 hφm hW.memLp.aestronglyMeasurable
   have h2 := eLpNorm_le_eLpNorm_sub_add hp1 hD2φ
     (hW.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable

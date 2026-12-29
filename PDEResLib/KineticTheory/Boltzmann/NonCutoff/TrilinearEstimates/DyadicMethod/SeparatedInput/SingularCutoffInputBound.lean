@@ -15,6 +15,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.NonCutoff
 
+/-- The singular integral splits into a near part with the first-order Taylor term removed and a far
+part. -/
 private theorem integral_singularCutoffInput_split
     {d : ℕ} {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hd : 2 ≤ d) {r ε : ℝ} (hr : 0 < r) (hε : 0 < ε)

@@ -121,12 +121,15 @@ def truncate (n : ℕ) : LinearEvolutionData V W H where
 /-- The Gårding form of the truncated problem. -/
 @[simp] theorem truncate_gardingForm (n : ℕ) :
     (P.truncate n).gardingForm = P.truncatedForm n := rfl
+
 /-- Truncation does not change the Gårding constant `c`. -/
 @[simp] theorem truncate_gardingConst (n : ℕ) :
     (P.truncate n).gardingConst = P.gardingConst := rfl
+
 /-- Truncation does not change the Gårding coefficient `a`. -/
 @[simp] theorem truncate_gardingCoeff (n : ℕ) :
     (P.truncate n).gardingCoeff = P.gardingCoeff := rfl
+
 /-- Truncation does not change the rate `backwardRate`. -/
 @[simp] theorem truncate_backwardRate (n : ℕ) (κ Cr : ℝ) :
     (P.truncate n).backwardRate κ Cr = P.backwardRate κ Cr := rfl
@@ -138,7 +141,8 @@ theorem tendsto_integral_truncate_sub {h : ℝ → V} (hc : Continuous h) :
       ‖(P.truncatedForm n t).flip (h t) - (P.gardingForm t).flip (h t)‖ ^ 2) atTop (𝓝 0) := by
   obtain ⟨S, hS⟩ := isCompact_Icc.exists_bound_of_continuousOn (hc.continuousOn (s := Icc 0 P.T))
   have hb2 : Integrable (fun t ↦ ‖P.gardingForm t‖ ^ 2) P.μ :=
-    (memLp_two_iff_integrable_sq_norm (f := P.gardingForm) P.memLp_gardingForm.aestronglyMeasurable).1
+    (memLp_two_iff_integrable_sq_norm (f := P.gardingForm)
+      P.memLp_gardingForm.aestronglyMeasurable).1
       P.memLp_gardingForm
   set C := ‖P.coerciveForm‖
   have hflip : ∀ (B : W →L[ℝ] V →L[ℝ] ℝ) (v : V), ‖B.flip v‖ ≤ ‖B‖ * ‖v‖ := fun B v ↦ by

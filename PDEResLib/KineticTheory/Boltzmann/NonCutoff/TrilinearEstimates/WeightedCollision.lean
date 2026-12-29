@@ -47,7 +47,8 @@ private theorem eLpNorm_mulVelocitySchwartz_block_eq (χ : Besov.Cutoff (Vel 3))
     eLpNorm (mulVelocitySchwartz (χ.blockSchwartz j) g) p volume =
       eLpNorm (fun v ↦ χ.block j v * (g v).re) p volume := by
   have hχ : Continuous (χ.block j) := (χ.contDiff_block j).continuous
-  refine eLpNorm_congr_norm_ae (mulVelocitySchwartz (χ.blockSchwartz j) g).continuous.aestronglyMeasurable
+  refine eLpNorm_congr_norm_ae
+    (mulVelocitySchwartz (χ.blockSchwartz j) g).continuous.aestronglyMeasurable
     (hχ.mul (Complex.continuous_re.comp g.continuous)).aestronglyMeasurable ?_
   filter_upwards with v
   have he : ((g v).re : ℂ) = g v := Complex.ext rfl (hg v).symm
@@ -246,7 +247,8 @@ theorem HasAngularTailBound.exists_weighted_bound_of_kinetic_estimates_of_weight
       ‖signedWeakCollision K φ₀ (fun v ↦ (g v).re) (fun v ↦ (h v).re) f‖ₑ ≤
         D * (eLpNorm g 1 volume + q * eLpNorm g 2 volume) *
           (‖(BesselPotentialSpace.ofSchwartz h : PDEResLib.BesselPotentialSpace (Vel 3) ℂ a 2)‖ₑ *
-            ‖(BesselPotentialSpace.ofSchwartz f : PDEResLib.BesselPotentialSpace (Vel 3) ℂ b 2)‖ₑ)) :
+            ‖(BesselPotentialSpace.ofSchwartz f : PDEResLib.BesselPotentialSpace (Vel 3)
+            ℂ b 2)‖ₑ)) :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ g h f : 𝓢(Vel 3, ℂ), (∀ v, (g v).im = 0) →
       (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
       ‖weakCollision K (fun v ↦ (g v).re) (fun v ↦ (h v).re) f‖ₑ ≤

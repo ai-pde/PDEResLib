@@ -178,8 +178,9 @@ private theorem isTestApprox_sum {ι : Type*} (s : Finset ι) {g w : ι → E �
     rw [Finset.sum_insert ha, Finset.sum_insert ha]
     exact ⟨(hg a ha').add h1, (h a ha').add (hg a ha') h1 h2 hp⟩
 
+omit [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- Approximability passes to limits in `W^{k,p}(Ω)`. -/
-private theorem IsTestApprox.of_approx (hp : 1 ≤ p) (hf : MemWkp μ Ω p k f)
+private theorem IsTestApprox.of_approx (hp : 1 ≤ p)
     (h : ∀ ε : ℝ, 0 < ε → ∃ g, MemWkp μ Ω p k g ∧ IsTestApprox μ Ω p k g T v ∧ ∀ j ≤ k,
       eLpNorm (fun x ↦ weakIteratedFDeriv μ Ω j g x - weakIteratedFDeriv μ Ω j f x) p
         (μ.restrict Ω) ≤ ENNReal.ofReal ε) :
@@ -648,11 +649,13 @@ private theorem isTestApprox_of_ae_eq_zero (hp : 1 ≤ p) (hp' : p ≠ ⊤)
         simp only [g]
         by_cases hxt : x ∈ tsupport (ψ i)
         · exact indicator_of_mem (show x ∈ (Ω : Set E) ∩ S i from ⟨hxΩ, hxt, hxR⟩) _
-        · rw [indicator_of_notMem (fun h : x ∈ (Ω : Set E) ∩ S i ↦ hxt h.2.1), image_eq_zero_of_notMem_tsupport hxt,
+        · rw [indicator_of_notMem (fun h : x ∈ (Ω : Set E) ∩ S i ↦ hxt h.2.1),
+            image_eq_zero_of_notMem_tsupport hxt,
             zero_smul]
       simp only [hgx, ← Finset.sum_smul, hψ1 x ⟨subset_closure hxΩ, hxR⟩, one_smul]
     · rw [hx hxR]
-      exact Finset.sum_eq_zero fun i _ ↦ indicator_of_notMem (fun h : x ∈ (Ω : Set E) ∩ S i ↦ hxR h.2.2) _
+      exact Finset.sum_eq_zero fun i _ ↦
+      indicator_of_notMem (fun h : x ∈ (Ω : Set E) ∩ S i ↦ hxR h.2.2) _
   · rw [Finset.sum_apply]
     rcases hT with rfl | ⟨rfl, hcl, -, -⟩
     · exact absurd hx (notMem_empty x)
@@ -766,7 +769,7 @@ private theorem isTestApprox_of_segmentCondition (hf : MemWkp μ Ω p k f) (hp :
   set b : ContDiffBump (0 : E) := ⟨1, 2, one_pos, one_lt_two⟩
   have hχ1 : ∀ x : E, ‖x‖ ≤ 1 → b x = 1 := fun x hx ↦
     b.one_of_mem_closedBall (mem_closedBall_zero_iff.2 hx)
-  refine IsTestApprox.of_approx hp hf fun ε hε ↦ ?_
+  refine IsTestApprox.of_approx hp fun ε hε ↦ ?_
   have hlim := fun j (hj : j ≤ k) ↦ hf.tendsto_eLpNorm_weakIteratedFDeriv_cutoff_smul_sub hp'
     b.contDiff b.hasCompactSupport hχ1 hj
   obtain ⟨m, hm⟩ := ((eventually_all_finset (Finset.range (k + 1))).2 fun j hj ↦

@@ -30,7 +30,8 @@ variable {G : GelfandTriple V H} (B : Basis G)
 namespace Basis
 
 /-- `span {w₀, …, w_{m−1}}` in `V`. -/
-noncomputable def spanV (m : ℕ) : Submodule ℝ V := Submodule.span ℝ (Set.range fun k : Fin m ↦ B.w k)
+noncomputable def spanV (m : ℕ) : Submodule ℝ V :=
+    Submodule.span ℝ (Set.range fun k : Fin m ↦ B.w k)
 
 /-- The span of the first `m` Galerkin vectors is finite dimensional. -/
 instance (m : ℕ) : FiniteDimensional ℝ (B.spanV m) :=
@@ -82,10 +83,11 @@ theorem exists_galerkin_secondOrder (ha : SecondOrderForm G a₀ a₁ M K θ γ)
       (∀ᵐ t ∂(volume.restrict (Icc 0 T)), ∀ k, HasDerivAt (fun s ↦ y s k) (z t k) t) ∧
       ∀ᵐ t ∂(volume.restrict (Icc 0 T)), ∀ k,
         HasDerivAt (fun s ↦ z s k)
-          (⟪f t, G.ι (B.w k)⟫ - (a₀ t (B.approx (y t)) (B.w k) + a₁ t (B.approx (y t)) (B.w k))) t := by
-  have hfI : MemLp f 2 (volume.restrict (Icc (0:ℝ) T)) :=
+          (⟪f t, G.ι (B.w k)⟫ - (a₀ t (B.approx (y t)) (B.w k) + a₁ t (B.approx (y t)) (B.w k)))
+          t := by
+  have hfI : MemLp f 2 (volume.restrict (Icc (0 : ℝ) T)) :=
     (Measure.restrict_congr_set Ioc_ae_eq_Icc :
-      volume.restrict (Ioc (0:ℝ) T) = volume.restrict (Icc 0 T)) ▸ hf
+      volume.restrict (Ioc (0 : ℝ) T) = volume.restrict (Icc 0 T)) ▸ hf
   have ha₀c : ∀ u v, Continuous fun t ↦ a₀ t u v := fun u v ↦
     (LipschitzWith.of_dist_le_mul (K := (|K| * ‖u‖ * ‖v‖).toNNReal) fun s t ↦ by
       rw [Real.dist_eq, Real.dist_eq, Real.coe_toNNReal _ (by positivity)]
@@ -107,11 +109,18 @@ theorem exists_galerkin_secondOrder (ha : SecondOrderForm G a₀ a₁ M K θ γ)
       (fun k ↦ Fin.append (A t k) 0)
   set F' : ℝ → Fin (m + m) → ℝ := fun t ↦ Fin.append 0 fun k ↦ ⟪f t, G.ι (B.w k)⟫
   have hA' : ∀ t i j, |A' t i j| ≤ 1 + (|M| * S * S + |M| * S) := fun t ↦
-    Fin.addCases (fun k ↦ Fin.addCases (fun j ↦ by simp [A']; positivity)
-      fun j ↦ by simp only [A', Fin.append_left, Fin.append_right]; split_ifs <;> simp <;> positivity)
+    Fin.addCases (fun k ↦ Fin.addCases (fun j ↦ by
+        simp only [Fin.append_left, Pi.zero_apply, abs_zero, A']
+        positivity)
+      fun j ↦ by
+        simp only [A', Fin.append_left, Fin.append_right]
+        split_ifs <;>
+          simp only [abs_neg, abs_one, le_add_iff_nonneg_right, abs_zero] <;> positivity)
       fun k ↦ Fin.addCases (fun j ↦ by
         simpa [A'] using (hA t k j).trans (le_add_of_nonneg_left zero_le_one))
-        fun j ↦ by simp [A']; positivity
+        fun j ↦ by
+          simp only [Fin.append_right, Pi.zero_apply, abs_zero, A']
+          positivity
   have hA'm : ∀ i j, Measurable fun t ↦ A' t i j :=
     Fin.addCases (fun k ↦ Fin.addCases (fun j ↦ by simp [A', measurable_const])
       fun j ↦ by simp [A', measurable_const])
@@ -122,7 +131,8 @@ theorem exists_galerkin_secondOrder (ha : SecondOrderForm G a₀ a₁ M K θ γ)
   have hF'm : ∀ i, AEStronglyMeasurable (fun t ↦ F' t i) (volume.restrict (Icc 0 T)) :=
     Fin.addCases (fun k ↦ by simp [F', aestronglyMeasurable_const])
       fun k ↦ by
-        simpa [F'] using hfI.aestronglyMeasurable.inner (aestronglyMeasurable_const (b := G.ι (B.w k)))
+        simpa [F'] using hfI.aestronglyMeasurable.inner
+          (aestronglyMeasurable_const (b := G.ι (B.w k)))
   have hF'int : IntegrableOn (fun t ↦ ‖F' t‖) (Icc 0 T) := by
     refine (hfI.integrable (by norm_num)).norm.mono'
       (aemeasurable_pi_iff.2 fun i ↦ (hF'm i).aemeasurable).aestronglyMeasurable.norm

@@ -48,12 +48,13 @@ section Gaps
 `F_E` of the perturbation equation (2.23b) satisfy the linearized Euler system with the forcing
 `(−I₁, −I₂, I₂)(P_m F̃)` and the profile error.
 
-**Proved** (`MacroId.macro_identity_main`, `Bridge/MomentIdentity/MacroIdentity.lean` and its helper files
-`Bridge/Macro*.lean`): `M₁^{1/2}·residual = (∂_s + T)(M₁^{1/2}F̃) − ε_s⁻¹(collision terms) + E_M`;
-the collision moments vanish by conservation, `E_M` gives `C̄_s³(E_U, E_P, 0)`, and the moments of
-`(∂_s + T)(M₁^{1/2}F̃)` are computed by differentiation under the integral (time: regular family
-bounds uniform in time; space: `FMAux.LDX`), integration by parts in `V`, the Gaussian moments of
-the macroscopic part `M₁^{1/2}F_M(F_E F̃)` (Lemma A.2) and the micro free transport `I₁, I₂`. -/
+**Proved** (`MacroId.macro_identity_main`, `Bridge/MomentIdentity/MacroIdentity.lean` and its helper
+files `Bridge/Macro*.lean`): `M₁^{1/2}·residual = (∂_s + T)(M₁^{1/2}F̃) − ε_s⁻¹(collision terms) +
+E_M`; the collision moments vanish by conservation, `E_M` gives `C̄_s³(E_U, E_P,
+0)`, and the moments of `(∂_s + T)(M₁^{1/2}F̃)` are computed by differentiation under the integral
+(time: regular family bounds uniform in time; space: `FMAux.LDX`), integration by parts in `V`, the
+Gaussian moments of the macroscopic part `M₁^{1/2}F_M(F_E F̃)` (Lemma A.2) and the micro free
+transport `I₁, I₂`. -/
 theorem bridge_macro_identity (B : KineticTheory.Implosion.Background) (Q : CollisionOperator) :
     ∀ B', B.Sibling B' → ∀ (ε₀ : ℝ) (Ft : ℝ → PhaseFn),
       IsRegularFamily (etaBar B.r) Ft →
@@ -396,7 +397,8 @@ variable (P : ImplodingProfile) {γ : ℝ} (hadm : Admissible γ P.r) (hc : Land
 * `LEs`, `LE`: part B's `LU, LP, LB` (3.9c) (`eulerOp`; = part B's `opE` by
   `macroToSt5_eulerOp`);
 * `K`, `K_finiteRank`, `K_regular`, `K_bound`: `finRankK` of the data of Prop. 4.6 (proved);
-* `macro_identity`: `bridge_macro_identity` (App. A.2, proved in `Bridge/MomentIdentity/MacroIdentity.lean`);
+* `macro_identity`: `bridge_macro_identity` (App. A.2, proved in
+  `Bridge/MomentIdentity/MacroIdentity.lean`);
 * `critical`: `bridge_critical` (corrected (4.5c), proved);
 * `error`: `bridge_error` (part B Prop. 4.10 at even orders, proved);
 * `A2`, `A2_solves`, `A2_bound`, `A2_initial`, `A2_uniform`, `A2_sub`: `exists_bridgeA2`

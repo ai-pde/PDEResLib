@@ -22,7 +22,8 @@ time-dependent one is `ℝ → Vel 3 → Vel 3 → ℝ`.
 
 ## Main statements
 
-* `basis_orthonormal` (2.20): proved (`Φᵢ = macroBasis` of `KineticTheory/Foundations/Hydrodynamics.lean`);
+* `basis_orthonormal` (2.20): proved (`Φᵢ = macroBasis` of
+  `KineticTheory/Foundations/Hydrodynamics.lean`);
 * `FE_eq_coords` ((3.12): the moments in terms of `⟨·, Φⱼ⟩`), `pairV_basis_FM` (3.13), `FE_FM`,
   `FM_FE` (3.16): proved from `basis_orthonormal`;
 * `pairV_transport_micro` (3.14): proved, with an added hypothesis `hdom` (locally uniform
@@ -464,7 +465,9 @@ theorem FM_FE (s : ℝ) {g : PhaseFn} (hg : ∀ X, IsSchwartzFn (g X)) :
   funext X V
   rw [FM_eq_sum, B.FE_eq_coords s g X (fun j ↦ B.integrable_mul_basis_of_schwartz (hg X) j s X)]
   simp only [projMacro, fmCoef, Fin.sum_univ_five, Matrix.cons_val]
-  simp
+  simp only [Fin.isValue, add_sub_cancel, PiLp.add_apply, PiLp.smul_apply, PiLp.single_eq_same,
+    smul_eq_mul, mul_one, ne_eq, zero_ne_one, not_false_eq_true, PiLp.single_eq_of_ne, mul_zero,
+    add_zero, Fin.reduceEq, one_ne_zero, zero_add]
   unfold kappa
   field_simp
   ring
@@ -685,6 +688,94 @@ theorem isPerturbationSolution_iff (Q : CollisionOperator) (ε₀ : ℝ) (Ft : �
       rw [hE s hs X V, sub_self, mul_zero] at h
       exact sub_eq_zero.mp h
 
+/-- The microscopic part `U` has zero momentum (step in the proof of `pairV_transport_micro`). -/
+private theorem pairV_transport_micro_hmom {B : Background} {s : ℝ} {g : PhaseFn}
+    (hg : IsSmoothSchwartzV g) {U : Vel 3 → Vel 3 → ℝ}
+    (hU_def : U = fun Z V ↦ √(B.M1 s Z V) * g Z V)
+    (ha : ∀ Y (i : Fin 5), pairV (g Y) (B.basis i s Y) = 0) : ∀ Y (j : Fin 3), ∫ V, U Y V * V j = 0
+    := by
+  subst hU_def
+  set U : Vel 3 → Vel 3 → ℝ := fun Z V ↦ √(B.M1 s Z V) * g Z V with hU_def
+  intro Y j
+  have hC := (B.Cs_pos s Y).ne'
+  have hk : √kappa ≠ 0 := by unfold kappa; positivity
+  have i0 := B.integrable_mul_basis_of_schwartz (hg.2 Y) 0 s Y
+  have h0 := ha Y 0
+  unfold pairV at h0
+  fin_cases j
+  all_goals
+    first
+    | (have i1 := B.integrable_mul_basis_of_schwartz (hg.2 Y) 1 s Y
+       have h1 := ha Y 1; unfold pairV at h1
+       have e : ∀ V, U Y V * V 0 = B.Ubar Y 0 * (g Y V * B.basis 0 s Y V) +
+           B.Cs s Y / √kappa * (g Y V * B.basis 1 s Y V) := by
+         intro V; simp only [U, basis, refPoly, Vring, PiLp.smul_apply, PiLp.sub_apply,
+           smul_eq_mul]; field_simp; ring
+       simp only [Fin.zero_eta, Fin.isValue]
+       simp_rw [e]
+       rw [integral_add (i0.const_mul _) (i1.const_mul _), integral_const_mul,
+         integral_const_mul, h0, h1]; ring)
+    | (have i1 := B.integrable_mul_basis_of_schwartz (hg.2 Y) 2 s Y
+       have h1 := ha Y 2; unfold pairV at h1
+       have e : ∀ V, U Y V * V 1 = B.Ubar Y 1 * (g Y V * B.basis 0 s Y V) +
+           B.Cs s Y / √kappa * (g Y V * B.basis 2 s Y V) := by
+         intro V; simp only [U, basis, refPoly, Vring, PiLp.smul_apply, PiLp.sub_apply,
+           smul_eq_mul]; field_simp; ring
+       simp only [Fin.mk_one, Fin.isValue]
+       simp_rw [e]
+       rw [integral_add (i0.const_mul _) (i1.const_mul _), integral_const_mul,
+         integral_const_mul, h0, h1]; ring)
+    | (have i1 := B.integrable_mul_basis_of_schwartz (hg.2 Y) 3 s Y
+       have h1 := ha Y 3; unfold pairV at h1
+       have e : ∀ V, U Y V * V 2 = B.Ubar Y 2 * (g Y V * B.basis 0 s Y V) +
+           B.Cs s Y / √kappa * (g Y V * B.basis 3 s Y V) := by
+         intro V; simp only [U, basis, refPoly, Vring, PiLp.smul_apply, PiLp.sub_apply,
+           smul_eq_mul]; field_simp; ring
+       simp only [Fin.reduceFinMk, Fin.isValue]
+       simp_rw [e]
+       rw [integral_add (i0.const_mul _) (i1.const_mul _), integral_const_mul,
+         integral_const_mul, h0, h1]; ring)
+
+/-- The integral of `V j` times the `j`-th velocity derivative of `U` vanishes (step in the proof of
+`pairV_transport_micro`). -/
+private theorem pairV_transport_micro_hcomp (B : Background) (s : ℝ) {g : PhaseFn}
+    (hg : IsSmoothSchwartzV g) {X : Vel 3} {ε : ℝ} (hε : ε > 0) {G : Vel 3 → ℝ}
+    (hGi : Integrable (fun V ↦ bracket V ^ 3 * G V) volume) {U : Vel 3 → Vel 3 → ℝ}
+    (hU_def : U = fun Z V ↦ √(B.M1 s Z V) * g Z V) {dU : Vel 3 → Vel 3 → (Vel 3 →L[ℝ] ℝ)}
+    (hdU_def : dU = fun Y V ↦ fderiv ℝ (fun Z ↦ U Z V) Y)
+    (hdUd : ∀ Y V, HasFDerivAt (fun Z ↦ U Z V) (dU Y V) Y) (hdUc : Continuous (fun V ↦ dU X V))
+    (hmom : ∀ Y (j : Fin 3), ∫ V, U Y V * V j = 0) (hUc : ∀ Y, Continuous (fun V ↦ U Y V))
+    (hcj : ∀ j : Fin 3, Continuous (fun V : Vel 3 ↦ V j))
+    (hF'b : ∀ (j : Fin 3) (Y : Vel 3), Y ∈ Metric.ball X ε → ∀ V, ‖V j • dU Y V‖ ≤ bracket V ^ 3 * G
+    V) (hF'i : ∀ j : Fin 3, Integrable (fun V ↦ V j • dU X V)) :
+    ∀ j : Fin 3, ∫ V, V j * dU X V (EuclideanSpace.single j (1 : ℝ)) = 0 := by
+  subst hdU_def hU_def
+  set U : Vel 3 → Vel 3 → ℝ := fun Z V ↦ √(B.M1 s Z V) * g Z V with hU_def
+  set dU : Vel 3 → Vel 3 → (Vel 3 →L[ℝ] ℝ) := fun Y V ↦ fderiv ℝ (fun Z ↦ U Z V) Y with hdU_def
+  intro j
+  have hF_int : Integrable (fun V ↦ U X V * V j) := by
+    obtain ⟨φ, hφ⟩ := B.isSchwartzFn_sqrtM1_mul s X (hg.2 X)
+    refine (φ.integrable_pow_mul volume 1).mono' ((hUc X).mul (hcj j)).aestronglyMeasurable
+      (Filter.Eventually.of_forall fun V ↦ ?_)
+    have hφV : φ V = U X V := congrFun hφ V
+    rw [Real.norm_eq_abs, abs_mul, pow_one, hφV, Real.norm_eq_abs, mul_comm]
+    exact mul_le_mul_of_nonneg_right (Real.norm_eq_abs (V j) ▸ PiLp.norm_apply_le V j)
+      (abs_nonneg _)
+  have hderiv := hasFDerivAt_integral_of_dominated_of_fderiv_le
+    (F := fun Y V ↦ U Y V * V j) (F' := fun Y V ↦ V j • dU Y V)
+    (bound := fun V ↦ bracket V ^ 3 * G V) (Metric.ball_mem_nhds X hε)
+    (Filter.Eventually.of_forall fun Y ↦ ((hUc Y).mul (hcj j)).aestronglyMeasurable) hF_int
+    ((hcj j).smul hdUc).aestronglyMeasurable
+    (Filter.Eventually.of_forall fun V Y hY ↦ hF'b j Y hY V) hGi
+    (Filter.Eventually.of_forall fun V Y _ ↦ (hdUd Y V).mul_const (V j))
+  have hzero : (fun Y ↦ ∫ V, U Y V * V j) = fun _ ↦ (0 : ℝ) := funext fun Y ↦ hmom Y j
+  rw [hzero] at hderiv
+  have h0 := hderiv.unique (hasFDerivAt_const (0 : ℝ) X)
+  have := congrArg (fun L : Vel 3 →L[ℝ] ℝ ↦ L (EuclideanSpace.single j (1 : ℝ))) h0
+  simp only [zero_apply] at this
+  rw [ContinuousLinearMap.integral_apply (hF'i j)] at this
+  simpa using this
+
 /-- The macro moments of the transport of a micro function (3.14): for `g = P_m g`,
 `⟨M₁^{−1/2}V·∇_X(M₁^{1/2}g), Φ₀⟩ = 0`, `… Φᵢ⟩ = κ^{1/2} I₁,ᵢ`, `… Φ₄⟩ = (3κ/√6) I₂`.
 
@@ -777,46 +868,7 @@ theorem pairV_transport_micro (s : ℝ) {g : PhaseFn} (hg : IsSmoothSchwartzV g)
     have := B.pairV_sum_basis (fun i ↦ pairV (g Y) (B.basis i s Y)) s Y i
     rw [hP] at this
     simpa [pairV] using this.symm
-  have hmom : ∀ Y (j : Fin 3), ∫ V, U Y V * V j = 0 := by
-    intro Y j
-    have hC := (B.Cs_pos s Y).ne'
-    have hk : √kappa ≠ 0 := by unfold kappa; positivity
-    have i0 := B.integrable_mul_basis_of_schwartz (hg.2 Y) 0 s Y
-    have h0 := ha Y 0
-    unfold pairV at h0
-    fin_cases j
-    all_goals
-      first
-      | (have i1 := B.integrable_mul_basis_of_schwartz (hg.2 Y) 1 s Y
-         have h1 := ha Y 1; unfold pairV at h1
-         have e : ∀ V, U Y V * V 0 = B.Ubar Y 0 * (g Y V * B.basis 0 s Y V) +
-             B.Cs s Y / √kappa * (g Y V * B.basis 1 s Y V) := by
-           intro V; simp only [U, basis, refPoly, Vring, PiLp.smul_apply, PiLp.sub_apply,
-             smul_eq_mul]; field_simp; ring
-         simp only [Fin.zero_eta, Fin.isValue]
-         simp_rw [e]
-         rw [integral_add (i0.const_mul _) (i1.const_mul _), integral_const_mul,
-           integral_const_mul, h0, h1]; ring)
-      | (have i1 := B.integrable_mul_basis_of_schwartz (hg.2 Y) 2 s Y
-         have h1 := ha Y 2; unfold pairV at h1
-         have e : ∀ V, U Y V * V 1 = B.Ubar Y 1 * (g Y V * B.basis 0 s Y V) +
-             B.Cs s Y / √kappa * (g Y V * B.basis 2 s Y V) := by
-           intro V; simp only [U, basis, refPoly, Vring, PiLp.smul_apply, PiLp.sub_apply,
-             smul_eq_mul]; field_simp; ring
-         simp only [Fin.mk_one, Fin.isValue]
-         simp_rw [e]
-         rw [integral_add (i0.const_mul _) (i1.const_mul _), integral_const_mul,
-           integral_const_mul, h0, h1]; ring)
-      | (have i1 := B.integrable_mul_basis_of_schwartz (hg.2 Y) 3 s Y
-         have h1 := ha Y 3; unfold pairV at h1
-         have e : ∀ V, U Y V * V 2 = B.Ubar Y 2 * (g Y V * B.basis 0 s Y V) +
-             B.Cs s Y / √kappa * (g Y V * B.basis 3 s Y V) := by
-           intro V; simp only [U, basis, refPoly, Vring, PiLp.smul_apply, PiLp.sub_apply,
-             smul_eq_mul]; field_simp; ring
-         simp only [Fin.reduceFinMk, Fin.isValue]
-         simp_rw [e]
-         rw [integral_add (i0.const_mul _) (i1.const_mul _), integral_const_mul,
-           integral_const_mul, h0, h1]; ring)
+  have hmom : ∀ Y (j : Fin 3), ∫ V, U Y V * V j = 0 := pairV_transport_micro_hmom hg rfl ha
   -- (B) differentiating `Y ↦ ∫ U(Y, V) Vⱼ dV ≡ 0` under the integral
   have hUc : ∀ Y, Continuous (fun V ↦ U Y V) := fun Y ↦ by
     have h := hUj.continuous.comp ((continuous_const (y := Y)).prodMk (continuous_id (X := Vel 3)))
@@ -831,30 +883,8 @@ theorem pairV_transport_micro (s : ℝ) {g : PhaseFn} (hg : IsSmoothSchwartzV g)
   have hF'i : ∀ j : Fin 3, Integrable (fun V ↦ V j • dU X V) :=
     fun j ↦ hGi.mono' ((hcj j).smul hdUc).aestronglyMeasurable
       (Filter.Eventually.of_forall fun V ↦ hF'b j X (Metric.mem_ball_self hε) V)
-  have hcomp : ∀ j : Fin 3, ∫ V, V j * dU X V (EuclideanSpace.single j (1 : ℝ)) = 0 := by
-    intro j
-    have hF_int : Integrable (fun V ↦ U X V * V j) := by
-      obtain ⟨φ, hφ⟩ := B.isSchwartzFn_sqrtM1_mul s X (hg.2 X)
-      refine (φ.integrable_pow_mul volume 1).mono' ((hUc X).mul (hcj j)).aestronglyMeasurable
-        (Filter.Eventually.of_forall fun V ↦ ?_)
-      have hφV : φ V = U X V := congrFun hφ V
-      rw [Real.norm_eq_abs, abs_mul, pow_one, hφV, Real.norm_eq_abs, mul_comm]
-      exact mul_le_mul_of_nonneg_right (Real.norm_eq_abs (V j) ▸ PiLp.norm_apply_le V j)
-        (abs_nonneg _)
-    have hderiv := hasFDerivAt_integral_of_dominated_of_fderiv_le
-      (F := fun Y V ↦ U Y V * V j) (F' := fun Y V ↦ V j • dU Y V)
-      (bound := fun V ↦ bracket V ^ 3 * G V) (Metric.ball_mem_nhds X hε)
-      (Filter.Eventually.of_forall fun Y ↦ ((hUc Y).mul (hcj j)).aestronglyMeasurable) hF_int
-      ((hcj j).smul hdUc).aestronglyMeasurable
-      (Filter.Eventually.of_forall fun V Y hY ↦ hF'b j Y hY V) hGi
-      (Filter.Eventually.of_forall fun V Y _ ↦ (hdUd Y V).mul_const (V j))
-    have hzero : (fun Y ↦ ∫ V, U Y V * V j) = fun _ ↦ (0 : ℝ) := funext fun Y ↦ hmom Y j
-    rw [hzero] at hderiv
-    have h0 := hderiv.unique (hasFDerivAt_const (0 : ℝ) X)
-    have := congrArg (fun L : Vel 3 →L[ℝ] ℝ ↦ L (EuclideanSpace.single j (1 : ℝ))) h0
-    simp only [zero_apply] at this
-    rw [ContinuousLinearMap.integral_apply (hF'i j)] at this
-    simpa using this
+  have hcomp : ∀ j : Fin 3, ∫ V, V j * dU X V (EuclideanSpace.single j (1 : ℝ)) = 0 :=
+      pairV_transport_micro_hcomp B s hg hε hGi rfl rfl hdUd hdUc hmom hUc hcj hF'b hF'i
   -- (C) `∫ V·∇_X U dV = 0`
   have hD0 : ∫ V, D V = 0 := by
     have e : ∀ V, D V = ∑ j : Fin 3, V j * dU X V (EuclideanSpace.single j (1 : ℝ)) := by
@@ -889,7 +919,9 @@ theorem pairV_transport_micro (s : ℝ) {g : PhaseFn} (hg : IsSmoothSchwartzV g)
     gcongr
     calc ‖V - B.Ubar X‖ ≤ ‖V‖ + ‖B.Ubar X‖ := norm_sub_le _ _
       _ ≤ bracket V + ‖B.Ubar X‖ * bracket V := by
-          gcongr; exact hnj V; nlinarith [hj1 V, norm_nonneg (B.Ubar X)]
+          gcongr
+          · exact hnj V
+          · nlinarith [hj1 V, norm_nonneg (B.Ubar X)]
       _ = _ := by ring
   have hj2 : ∀ V : Vel 3, bracket V ≤ bracket V ^ 2 := fun V ↦ by nlinarith [hj1 V]
   have iD : Integrable D := by

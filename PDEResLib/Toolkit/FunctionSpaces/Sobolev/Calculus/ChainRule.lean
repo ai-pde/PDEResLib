@@ -138,7 +138,8 @@ private theorem integral_fderiv_smul_comp_eq (hu : HasWeakFDeriv μ Ω u Du) (hG
     tendsto_eLpNorm_restrict_normed_convolution_sub (Ω := Ω') hK hKV hψ le_rfl
       ENNReal.one_ne_top hDuV
   -- a subsequence converging a.e. on `K`
-  obtain ⟨ns, hns, hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero hconv_u).exists_seq_tendsto_ae
+  obtain ⟨ns, hns, hae⟩ :=
+    (tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero hconv_u).exists_seq_tendsto_ae
   -- the classical identity for the mollified functions
   set φn : (n : ℕ) → 𝓓(shrinkOpens Ω' (ψ n).rOut, ℝ) := fun n ↦
     ⟨φ, φ.contDiff, φ.hasCompactSupport, hKψ n⟩
@@ -388,7 +389,8 @@ theorem eLpNorm_comp_le_of_lipschitzWith_of_map_zero (hL : LipschitzWith L G) (h
     · rw [eLpNorm_of_not_aestronglyMeasurable hf, ENNReal.mul_top (by simpa using hL')]
       exact le_top
   have h := eLpNorm_le_mul_eLpNorm_of_ae_le_mul (μ := ν) (f := fun x ↦ G (f x)) (g := f)
-    (hL.continuous.comp_aestronglyMeasurable hf) (c := L) (ae_of_all _ fun x ↦ by simpa [hG0] using hL.norm_sub_le (f x) 0) p
+    (hL.continuous.comp_aestronglyMeasurable hf) (c := L)
+    (ae_of_all _ fun x ↦ by simpa [hG0] using hL.norm_sub_le (f x) 0) p
   rwa [ENNReal.ofReal_coe_nnreal] at h
 
 omit [NormedSpace ℝ F] [NormedSpace ℝ H] [CompleteSpace F] [CompleteSpace H] in

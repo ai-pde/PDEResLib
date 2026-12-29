@@ -85,6 +85,7 @@ variable {V H : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace
   {a b : ℝ} {p q : ℝ≥0∞} {u : ℝ → V} {w : ℝ → StrongDual ℝ V}
 
 omit [CompleteSpace V] in
+/-- An `L^r` function on a bounded interval is locally integrable there. -/
 private theorem locallyIntegrableOn_of_memLp {E : Type*} [NormedAddCommGroup E]
     {r : ℝ≥0∞} (hr : 1 ≤ r) {f : ℝ → E} (hf : MemLp f r (volume.restrict (Ioo a b))) :
     LocallyIntegrableOn f (Ioo a b) := by

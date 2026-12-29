@@ -270,7 +270,8 @@ theorem bilinCLM_isCoercive_of_potential_ge (P : ParabolicCoeffs d) {M θ Cp lam
     refine integral_mono_ae ((huf.integrable_mul huf).const_mul (-lam)) hIC ?_
     filter_upwards [hc] with x hx
     have hsq : 0 ≤ u.val x * u.val x := mul_self_nonneg _
-    calc -lam * (u.val x * u.val x) ≤ P.c x * (u.val x * u.val x) := mul_le_mul_of_nonneg_right hx hsq
+    calc -lam * (u.val x * u.val x) ≤ P.c x * (u.val x * u.val x) :=
+      mul_le_mul_of_nonneg_right hx hsq
       _ = P.c x * u.val x * u.val x := by ring
   have hT0 : 0 ≤ T := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
   have hkey : ‖u‖ ^ 2 ≤ (1 + Cp) * T := by rw [hsplitN]; linarith

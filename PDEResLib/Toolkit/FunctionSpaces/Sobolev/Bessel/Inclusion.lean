@@ -105,6 +105,7 @@ theorem one_add_norm_sq_rpow_mul_rpow (ξ : E) (a b : ℝ) :
     (1 + ‖ξ‖ ^ 2) ^ a * (1 + ‖ξ‖ ^ 2) ^ b = (1 + ‖ξ‖ ^ 2) ^ (a + b) :=
   (Real.rpow_add (by positivity) a b).symm
 
+/-- A nonpositive power of `1 + ‖ξ‖²` is bounded by `1`. -/
 theorem norm_one_add_norm_sq_rpow_le_one (ξ : E) {t : ℝ} (ht : t ≤ 0) :
     ‖(((1 + ‖ξ‖ ^ 2) ^ t : ℝ) : ℂ)‖ ≤ 1 := by
   rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]

@@ -59,6 +59,7 @@ private def energySet (L : W →L[ℝ] H) (T c E : ℝ) : Set (Lp W 2 (volume.re
   {w | ∀ᵐ t ∂volume.restrict (Ioo 0 T), ‖L (w t)‖ ^ 2 +
     c * ‖LpToLpRestrictCLM ℝ W ℝ (volume.restrict (Ioo 0 T)) 2 (Ioc 0 t) w‖ ^ 2 ≤ E}
 
+/-- The energy set is convex. -/
 private theorem convex_energySet (L : W →L[ℝ] H) (hc : 0 ≤ c) :
     Convex ℝ (energySet L T c E) := by
   intro w₁ hw₁ w₂ hw₂ a b ha hb hab
@@ -78,6 +79,7 @@ private theorem convex_energySet (L : W →L[ℝ] H) (hc : 0 ≤ c) :
   have k5 : a * E + b * E = E := by rw [← add_mul, hab, one_mul]
   linarith
 
+/-- The energy set is closed. -/
 private theorem isClosed_energySet (L : W →L[ℝ] H) : IsClosed (energySet L T c E) := by
   rw [← isSeqClosed_iff_isClosed]
   intro w wlim hw hlim

@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Implosion.MicroLinear.Helpers
+import PDEResLib.KineticTheory.Implosion.MicroLinear.PhaseSpaceIntegration
 import PDEResLib.KineticTheory.Implosion.Spaces.DerivDM
 
 /-!
@@ -69,6 +69,7 @@ Constants are uniform over the siblings of `B` (all `R₀ ≥ 1`) and `s ≥ 0`.
 structure CollisionYEstimates where
   /-- The coercivity constant `C̄_γ` (Lemma 6.4). -/
   Cγ : ℝ
+  /-- The coercivity constant is positive. -/
   Cγ_pos : 0 < Cγ
   /-- BCGJVY Lemma 6.5. -/
   hk_coercive : ∀ (k : ℕ) (η : ℝ), ∃ νk : ℝ, 0 < νk ∧ νk ≤ 1 ∧ ∀ ν, 0 < ν → ν ≤ νk →
@@ -78,7 +79,9 @@ structure CollisionYEstimates where
           Cγ * (B'.YkLamNormSq Q Wt s ν k η (B'.projMacro s g)).toReal
   /-- The decay exponent `η_` of (8.1): `η_ < η̄`, `η̄ − η_ ≤ (1 + ω) r/2`. -/
   etaLow : ℝ
+  /-- `η_ < η̄`. -/
   etaLow_lt : etaLow < etaBar B.r
+  /-- `η̄ − η_ ≤ (1 + ω)r/2`. -/
   etaLow_ge : etaBar B.r - etaLow ≤ (1 + omega Q.γ B.r) * B.r / 2
   /-- BCGJVY Theorem 8.1, (8.2a)–(8.2b). -/
   nonlinear : ∀ (ν : ℝ), 0 < ν → ν ≤ 1 → ∀ (k : ℕ) (η η₁ η₂ : ℝ),

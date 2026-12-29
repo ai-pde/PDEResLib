@@ -20,8 +20,8 @@ monotonicity of `r ↦ r^b` reduces the claim to
 By homogeneity (`secondDiff_ge_of_le`) this is `φ(m) := (m+1)^b + (m−1)^b − 2m^b ≥ φ(1) = 2^b − 2`
 for `m ≥ 1` (`secondDiff_ge`), and `φ` is non-decreasing on `[1, ∞)` (`monotoneOn_secondDiff`)
 because `φ'(m) = b [(m+1)^{b−1} + (m−1)^{b−1} − 2 m^{b−1}] ≥ 0`: the midpoint convexity of
-`r ↦ r^{b−1}` on `(1, ∞)` follows from AM–GM, `(m+1)^{-q} + (m−1)^{-q} ≥ 2 (m² − 1)^{-q/2} ≥ 2 m^{-q}`
-(`two_mul_rpow_neg_le`, `q = 1 − b ≥ 0`).
+`r ↦ r^{b−1}` on `(1, ∞)` follows from AM–GM, `(m+1)^{-q} + (m−1)^{-q} ≥ 2 (m² − 1)^{-q/2} ≥ 2
+m^{-q}` (`two_mul_rpow_neg_le`, `q = 1 − b ≥ 0`).
 -/
 
 open Set

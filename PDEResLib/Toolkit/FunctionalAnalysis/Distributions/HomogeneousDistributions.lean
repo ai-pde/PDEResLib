@@ -26,14 +26,16 @@ def TestFn (V : Type*) [NormedAddCommGroup V] [NormedSpace ℝ V] : Submodule �
   carrier := {φ | HasCompactSupport φ ∧ ContDiff ℝ ∞ φ}
   zero_mem' := ⟨HasCompactSupport.zero, contDiff_zero_fun⟩
   add_mem' hf hg := ⟨hf.1.add hg.1, hf.2.add hg.2⟩
-  smul_mem' a f hf := ⟨hf.1.smul_left, contDiff_const.smul hf.2⟩
+  smul_mem' _ _ hf := ⟨hf.1.smul_left, contDiff_const.smul hf.2⟩
 
+/-- A test function is applied as a function. -/
 instance : CoeFun (TestFn V) (fun _ ↦ V → ℝ) := ⟨fun φ ↦ φ.val⟩
 
 /-- Distributions: linear functionals on test functions (continuity is not needed for the
 algebraic theory of homogeneity). -/
 abbrev Dist (V : Type*) [NormedAddCommGroup V] [NormedSpace ℝ V] := TestFn V →ₗ[ℝ] ℝ
 
+omit [FiniteDimensional ℝ V] in
 /-- Dilation of a test function: `φ ↦ φ(·/r)`. -/
 theorem dilate_mem {r : ℝ} (hr : r ≠ 0) {φ : V → ℝ} (hφ : φ ∈ TestFn V) :
     (fun x ↦ φ (r⁻¹ • x)) ∈ TestFn V := by
@@ -50,6 +52,7 @@ noncomputable def dilateTest (r : ℝ) (hr : r ≠ 0) : TestFn V →ₗ[ℝ] Tes
   map_add' φ ψ := by ext x; simp
   map_smul' a φ := by ext x; simp
 
+omit [FiniteDimensional ℝ V] in
 /-- If `r ≠ 0`, then `(dilateTest r hr φ : V → ℝ) x` equals `φ (r⁻¹ • x)`. -/
 @[simp] theorem dilateTest_apply (r : ℝ) (hr : r ≠ 0) (φ : TestFn V) (x : V) :
     (dilateTest r hr φ : V → ℝ) x = φ (r⁻¹ • x) := rfl
@@ -59,6 +62,8 @@ noncomputable def dilateTest (r : ℝ) (hr : r ≠ 0) : TestFn V →ₗ[ℝ] Tes
 noncomputable def pullbackScale (r : ℝ) (hr : 0 < r) (F : Dist V) : Dist V :=
   (r ^ (-(Module.finrank ℝ V : ℝ))) • (F ∘ₗ dilateTest r hr.ne')
 
+omit [FiniteDimensional ℝ V] in
+/-- The pullback of a distribution under dilation, tested against `φ`. -/
 theorem pullbackScale_apply (r : ℝ) (hr : 0 < r) (F : Dist V) (φ : TestFn V) :
     pullbackScale r hr F φ = r ^ (-(Module.finrank ℝ V : ℝ)) * F (dilateTest r hr.ne' φ) := rfl
 
@@ -69,18 +74,21 @@ def IsHomogeneous (lam : ℝ) (F : Dist V) : Prop :=
 /-- The Dirac mass at the origin. -/
 def dirac : Dist V where
   toFun φ := φ 0
-  map_add' φ ψ := rfl
-  map_smul' a φ := rfl
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
 
+omit [FiniteDimensional ℝ V] in
 /-- `dirac φ` equals `φ 0`. -/
 @[simp] theorem dirac_apply (φ : TestFn V) : dirac φ = φ 0 := rfl
 
+omit [FiniteDimensional ℝ V] in
 /-- **`δ₀` is homogeneous of degree `−d`.** -/
 theorem dirac_isHomogeneous : IsHomogeneous (-(Module.finrank ℝ V : ℝ)) (dirac : Dist V) := by
   intro r hr
   ext φ
   simp [pullbackScale_apply, dirac_apply, dilateTest_apply, LinearMap.smul_apply, smul_eq_mul]
 
+omit [FiniteDimensional ℝ V] in
 /-- The directional derivative `x ↦ Dφ(x) v` of a test function is a test function. -/
 theorem dirDeriv_mem (v : V) {φ : V → ℝ} (hφ : φ ∈ TestFn V) :
     (fun x ↦ fderiv ℝ φ x v) ∈ TestFn V :=
@@ -104,9 +112,12 @@ noncomputable def dirDerivTest (v : V) : TestFn V →ₗ[ℝ] TestFn V where
 /-- **Distributional directional derivative** `⟨∂_v F, φ⟩ = −⟨F, ∂_v φ⟩`. -/
 noncomputable def dirDeriv (v : V) (F : Dist V) : Dist V := -(F ∘ₗ dirDerivTest v)
 
+omit [FiniteDimensional ℝ V] in
+/-- The directional derivative of a distribution, tested against `φ`. -/
 theorem dirDeriv_apply (v : V) (F : Dist V) (φ : TestFn V) :
     dirDeriv v F φ = -F (dirDerivTest v φ) := rfl
 
+omit [FiniteDimensional ℝ V] in
 /-- Dilation and differentiation of test functions: `∂_v[φ(·/r)] = r⁻¹ (∂_vφ)(·/r)`. -/
 theorem dirDerivTest_dilateTest (v : V) (r : ℝ) (hr : r ≠ 0) (φ : TestFn V) :
     dirDerivTest v (dilateTest r hr φ) = r⁻¹ • dilateTest r hr (dirDerivTest v φ) := by
@@ -122,6 +133,7 @@ theorem dirDerivTest_dilateTest (v : V) (r : ℝ) (hr : r ≠ 0) (φ : TestFn V)
     ContinuousLinearMap.fderiv, ContinuousLinearMap.comp_apply]
   simp [smul_eq_mul, map_smul]
 
+omit [FiniteDimensional ℝ V] in
 /-- **Scaling rule (3)**: `∂_v (F ∘ S_r) = r (∂_v F) ∘ S_r`. -/
 theorem dirDeriv_pullbackScale (v : V) (r : ℝ) (hr : 0 < r) (F : Dist V) :
     dirDeriv v (pullbackScale r hr F) = r • pullbackScale r hr (dirDeriv v F) := by
@@ -133,6 +145,7 @@ theorem dirDeriv_pullbackScale (v : V) (r : ℝ) (hr : 0 < r) (F : Dist V) :
   simp [map_smul, smul_eq_mul]
   ring
 
+omit [FiniteDimensional ℝ V] in
 /-- **Derivatives lower the degree by one**: if `F` is homogeneous of degree `λ`, then `∂_v F` is
 homogeneous of degree `λ − 1`. -/
 theorem IsHomogeneous.dirDeriv {lam : ℝ} {F : Dist V} (h : IsHomogeneous lam F) (v : V) :
@@ -152,12 +165,13 @@ theorem IsHomogeneous.dirDeriv {lam : ℝ} {F : Dist V} (h : IsHomogeneous lam F
   field_simp at h2 ⊢
   linarith
 
+omit [FiniteDimensional ℝ V] in
 /-- Iterated derivatives `∂^α` along a list of directions lower the degree by `|α|`. -/
 theorem IsHomogeneous.iterate_dirDeriv {lam : ℝ} {F : Dist V} (h : IsHomogeneous lam F)
     (vs : List V) :
     IsHomogeneous (lam - vs.length) (vs.foldr Distrib.dirDeriv F) := by
   induction vs with
-  | nil => simp; exact h
+  | nil => simp only [List.length_nil, CharP.cast_eq_zero, sub_zero, List.foldr_nil]; exact h
   | cons v vs ih =>
     simp only [List.foldr_cons, List.length_cons, Nat.cast_succ]
     have : lam - (↑vs.length + 1) = (lam - ↑vs.length) - 1 := by ring
@@ -183,6 +197,8 @@ noncomputable def ofLocallyIntegrable (g : V → ℝ) (hg : LocallyIntegrable g 
     simp_rw [← mul_assoc, mul_comm (g _) a, mul_assoc]
     exact integral_const_mul a _
 
+omit [FiniteDimensional ℝ V] in
+/-- The distribution of a locally integrable function, tested against `φ`. -/
 theorem ofLocallyIntegrable_apply (g : V → ℝ) (hg : LocallyIntegrable g volume) (φ : TestFn V) :
     ofLocallyIntegrable g hg φ = ∫ x, g x * φ x := rfl
 
@@ -223,6 +239,7 @@ private lemma tendsto_atTop_zero_of_hasCompactSupport {f : ℝ → ℝ} (hf : Ha
     have := hR h; rw [Metric.mem_closedBall, Real.dist_eq, sub_zero] at this
     linarith [abs_le.mp this])
 
+/-- The derivative of the Heaviside function is the Dirac mass at `0`. -/
 theorem dirDeriv_heaviside :
     dirDeriv 1 (ofLocallyIntegrable _ locallyIntegrable_heaviside) = (dirac : Dist ℝ) := by
   ext φ
@@ -266,6 +283,8 @@ private lemma indicator_log_mul {r : ℝ} (hr : 0 < r) (y : ℝ) :
     have hry : ¬(0 < r * y) := not_lt.mpr (mul_nonpos_of_nonneg_of_nonpos hr.le (not_lt.mp hy))
     simp only [hny, hry, ite_false, mul_zero, add_zero]
 
+/-- Under dilation by `r`, the distribution of the cut-off logarithm changes by `log r` times the
+Heaviside function. -/
 theorem pullbackScale_indicator_log (r : ℝ) (hr : 0 < r) :
     pullbackScale r hr (ofLocallyIntegrable _ locallyIntegrable_indicator_log) =
       ofLocallyIntegrable _ locallyIntegrable_indicator_log +
@@ -354,7 +373,8 @@ theorem logDeriv_apply_of_tsupport {φ : TestFn ℝ} (hφ : (0 : ℝ) ∉ tsuppo
   -- Integrability of each summand on Ioi ε
   have hgint1 : IntegrableOn (fun x ↦ x⁻¹ * (φ : ℝ → ℝ) x) (Ioi ε) := by
     refine Integrable.mono
-      ((φ.property.2.continuous.integrable_of_hasCompactSupport φ.property.1).const_mul ε⁻¹).integrableOn
+      ((φ.property.2.continuous.integrable_of_hasCompactSupport φ.property.1).const_mul
+      ε⁻¹).integrableOn
       ((measurable_inv.mul φ.property.2.continuous.measurable).aestronglyMeasurable.restrict)
       (Eventually.mono (ae_restrict_mem measurableSet_Ioi) fun x (hx : x ∈ Ioi ε) ↦ ?_)
     simp only [norm_mul, Real.norm_eq_abs]
@@ -368,7 +388,8 @@ theorem logDeriv_apply_of_tsupport {φ : TestFn ℝ} (hφ : (0 : ℝ) ∉ tsuppo
       fun x ↦ deriv (φ : ℝ → ℝ) x from funext fun x ↦ fderiv_apply_one_eq_deriv (𝕜 := ℝ)] at hψ
     have hint : Integrable (fun x ↦ (if (0 : ℝ) < x then Real.log x else 0) *
         deriv (φ : ℝ → ℝ) x) volume := by
-      simpa [smul_eq_mul] using locallyIntegrable_indicator_log.integrable_smul_right_of_hasCompactSupport
+      simpa [smul_eq_mul] using
+        locallyIntegrable_indicator_log.integrable_smul_right_of_hasCompactSupport
         hψ.2.continuous hψ.1
     exact hint.integrableOn.congr (Eventually.mono (ae_restrict_mem measurableSet_Ioi)
       fun x (hx : x ∈ Ioi ε) ↦ by simp [ite_eq_left (lt_trans hε (mem_Ioi.mp hx))])

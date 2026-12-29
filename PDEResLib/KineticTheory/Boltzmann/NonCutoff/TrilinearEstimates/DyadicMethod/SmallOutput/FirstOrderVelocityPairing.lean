@@ -17,6 +17,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.NonCutoff
 
+/-- The `L²` norm of a nonnegative function as an integral. -/
 private theorem eLpNorm_two_eq_lintegral_ennreal {μ : Measure (Vel 3)}
     {f : Vel 3 → ℝ≥0∞} (hf : Measurable f) :
     eLpNorm f 2 μ = (∫⁻ x, f x ^ (2 : ℕ) ∂μ) ^ (1 / 2 : ℝ) := by

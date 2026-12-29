@@ -395,6 +395,7 @@ import PDEResLib.KineticTheory.Implosion.MicroLinear.EnergyAux
 import PDEResLib.KineticTheory.Implosion.MicroLinear.Helpers
 import PDEResLib.KineticTheory.Implosion.MicroLinear.MacroTransportTop
 import PDEResLib.KineticTheory.Implosion.MicroLinear.PairingSplit
+import PDEResLib.KineticTheory.Implosion.MicroLinear.PhaseSpaceIntegration
 import PDEResLib.KineticTheory.Implosion.MicroLinear.ProjTerms
 import PDEResLib.KineticTheory.Implosion.MicroLinear.ProjTransport
 import PDEResLib.KineticTheory.Implosion.MicroLinear.Theorem63

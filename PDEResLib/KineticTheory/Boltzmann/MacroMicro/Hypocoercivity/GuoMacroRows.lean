@@ -9,11 +9,14 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.Hypocoercivity
 
+/-- The macroscopic coefficients that are all zero. -/
 private def zeroCoefficients : MacroCoefficients := ⟨0, 0, 0⟩
 
+/-- The field of the zero coefficients is zero. -/
 private theorem zeroCoefficients_field (v : Vel 3) : zeroCoefficients.field v = 0 := by
   simp [zeroCoefficients, MacroCoefficients.field, MacroCoefficients.polynomial]
 
+/-- The dual moments of an expansion in the moment basis are its coefficients. -/
 private theorem modeDualMoment_of_expansion (f : ModeVelocity) (r : MacroMomentIdx → ℝ)
     (hf : (f : Vel 3 → ℝ) =ᵐ[volume] fun v ↦ ∑ i, r i * macroMomentSchwartz i v)
     (i : MacroMomentIdx) : modeDualMoment i f = r i := by
@@ -22,7 +25,8 @@ private theorem modeDualMoment_of_expansion (f : ModeVelocity) (r : MacroMomentI
     apply Lp.ext
     filter_upwards [hf, Lp.coeFn_finsetSum (s := Finset.univ) (fun j ↦ r j • φ j),
       ae_all_iff.mpr (fun j ↦ Lp.coeFn_smul (r j) (φ j)),
-      ae_all_iff.mpr (fun j ↦ (macroMomentSchwartz j).coeFn_toLp two_ne_zero volume)] with v h h₁ h₂ h₃
+      ae_all_iff.mpr (fun j ↦ (macroMomentSchwartz j).coeFn_toLp two_ne_zero volume)] with v h h₁ h₂
+        h₃
     rw [h, h₁, Finset.sum_apply]
     exact Finset.sum_congr rfl fun j _ ↦ by rw [h₂ j, Pi.smul_apply, smul_eq_mul, h₃ j]
   rw [he, modeDualMoment, innerSL_apply_apply, real_inner_comm, sum_inner]

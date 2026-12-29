@@ -155,6 +155,8 @@ theorem finite_spectrum_add_compact (hC : IsCompactOperator C) (hV : ‖V‖ < r
   rw [← qc_isUnit_iff hzV]
   exact spectrum.mem_iff.mp hz.1
 
+/-- If `C` is compact and `‖V‖ < r`, every spectral value of `V + C` of modulus larger than `r` is
+an eigenvalue. -/
 theorem hasEigenvalue_add_compact (hC : IsCompactOperator C) (hV : ‖V‖ < r) {z : ℂ}
     (hz : z ∈ _root_.spectrum ℂ (V + C)) (hrz : r < ‖z‖) :
     Module.End.HasEigenvalue ((V + C : X →L[ℂ] X) : X →ₗ[ℂ] X) z := by

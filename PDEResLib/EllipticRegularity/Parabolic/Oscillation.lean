@@ -136,7 +136,10 @@ theorem chain_steps {γ δ₂ η₂ α₂ : ℝ} (hδ₂ : 0 < δ₂) (hδ₂1 :
     set S := {σ | σ ∈ Ioc p (p + h / 8) ∧ ENNReal.ofReal α₂ * μY (P.spatial.ball z.2 (4 * a)) ≤
       μY (P.spatial.ball z.2 (4 * a) ∩ {x | v (σ, x) ≤ 0})}
     have hS0 : volume S ≠ 0 := by
-      refine measure_setOf_ne_zero_of_ae measurableSet_Ioc (by simp [Real.volume_Ioc]; positivity)
+      refine measure_setOf_ne_zero_of_ae measurableSet_Ioc (by
+          simp only [Real.volume_Ioc, add_sub_cancel_left, ne_eq, ENNReal.ofReal_eq_zero, not_le,
+            Nat.ofNat_pos, div_pos_iff_of_pos_right]
+          positivity)
         ((ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right (by linarith)) ih).mono
           fun τ hτ ↦ hα₂.trans ?_)
       refine (measure_le_inter_of_ae (q := fun x ↦ v (τ, x) ≤ 0)
@@ -163,8 +166,8 @@ theorem chain_steps {γ δ₂ η₂ α₂ : ℝ} (hδ₂ : 0 < δ₂) (hδ₂1 :
     linarith
 
 /-- **The initial slices** (Fubini on the past region): if `u ≤ 0` on a fraction `μ₁` of
-`(t − r², t − r²/2] × B(x, r/2)`, some window `(p, p + ℓ]`, `t − r² ≤ p < t − r²/2`, contains a set of
-positive measure of slices with `u ≤ 0` on a fraction `μ₁/2` of `B(x, r/2)`. -/
+`(t − r², t − r²/2] × B(x, r/2)`, some window `(p, p + ℓ]`, `t − r² ≤ p < t − r²/2`, contains a set
+of positive measure of slices with `u ≤ 0` on a fraction `μ₁/2` of `B(x, r/2)`. -/
 theorem exists_initial_window {z : ℝ × Y} {r : ℝ} (hr : 0 < r) {u : ℝ × Y → ℝ} (hu : Measurable u)
     {μ₁ ℓ : ℝ} (hμ₁ : 0 < μ₁) (hℓ : 0 < ℓ) (hℓr : ℓ ≤ r ^ 2 / 2)
     (hinfo : ENNReal.ofReal μ₁ * (volume.prod μY) (pastRegion P.spatial z r) ≤
@@ -207,7 +210,8 @@ theorem exists_initial_window {z : ℝ × Y} {r : ℝ} (hr : 0 < r) {u : ℝ × 
       (by rw [add_sub_cancel_right]; exact hs.1)
     obtain ⟨n, hn⟩ := mem_iUnion.1 this
     exact mem_iUnion.2 ⟨n, hs, hn⟩
-  obtain ⟨n, hn⟩ : ∃ n : ℕ, volume (G ∩ Ioc (max (z.1 - r ^ 2 / 2 - n * (ℓ / 2)) (z.1 - r ^ 2 + ℓ) - ℓ)
+  obtain ⟨n, hn⟩ : ∃ n : ℕ,
+    volume (G ∩ Ioc (max (z.1 - r ^ 2 / 2 - n * (ℓ / 2)) (z.1 - r ^ 2 + ℓ) - ℓ)
       (max (z.1 - r ^ 2 / 2 - n * (ℓ / 2)) (z.1 - r ^ 2 + ℓ))) ≠ 0 := by
     by_contra hne
     simp only [not_exists, not_not] at hne
@@ -331,7 +335,8 @@ theorem final_step {γ : ℝ} (hγ : 0 ≤ γ) (M : ℕ) :
     (P.snd_nonneg z r (v, g) hadm) (P.spatial.measurableSet_ball _ _)
     (P.spatial.measure_ball_pos _ _ hr2).ne' (P.spatial.measure_ball_lt_top _ _).ne
     P.one_le_nu hβ one_pos N hinfoW hiso hen
-  have hWm : (volume.prod μY) (Ioc (z.1 - r ^ 2 / 4) z.1 ×ˢ B) = ENNReal.ofReal (r ^ 2 / 4) * μY B := by
+  have hWm : (volume.prod μY) (Ioc (z.1 - r ^ 2 / 4) z.1 ×ˢ B) =
+      ENNReal.ofReal (r ^ 2 / 4) * μY B := by
     rw [Measure.prod_prod, Real.volume_Ioc]; congr 2; ring
   set Wm := (volume.prod μY) (Ioc (z.1 - r ^ 2 / 4) z.1 ×ˢ B)
   have hWt : Wm ≠ ⊤ := by

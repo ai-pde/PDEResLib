@@ -566,7 +566,8 @@ theorem exists_inner_diffMatrix_maxwellian_ge_norm_sq (hd : 2 ≤ d) {γ ρ θ :
           have hrd : r ^ d * r ^ 2 ≤ r := by
             calc r ^ d * r ^ 2 ≤ 1 * r := by
                   rw [sq, ← mul_assoc]
-                  exact mul_le_mul ((mul_le_of_le_one_left hr0.le (pow_le_one₀ hr0.le hr1)).trans hr1) le_rfl
+                  exact mul_le_mul
+                    ((mul_le_of_le_one_left hr0.le (pow_le_one₀ hr0.le hr1)).trans hr1) le_rfl
                     hr0.le zero_le_one
               _ = r := one_mul r
           have : r ^ d * V1 * (Mx * (r ^ 2 * ‖ξ‖ ^ 2)) = (Mx * V1) * (r ^ d * r ^ 2) * ‖ξ‖ ^ 2 := by

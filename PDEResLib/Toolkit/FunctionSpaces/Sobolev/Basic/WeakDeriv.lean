@@ -180,20 +180,24 @@ end TestFunction
 
 namespace HasWeakLineDeriv
 
+omit [CompleteSpace F] in
 /-- A function with a weak derivative is locally integrable. -/
 theorem locallyIntegrableOn (h : HasWeakLineDeriv μ Ω f v g) : LocallyIntegrableOn f Ω μ :=
   h.1
 
+omit [CompleteSpace F] in
 /-- A weak derivative is locally integrable. -/
 theorem locallyIntegrableOn_deriv (h : HasWeakLineDeriv μ Ω f v g) :
     LocallyIntegrableOn g Ω μ :=
   h.2.1
 
+omit [CompleteSpace F] in
 /-- The integration-by-parts identity defining a weak derivative. -/
 theorem setIntegral_fderiv_smul_eq (h : HasWeakLineDeriv μ Ω f v g) (φ : 𝓓(Ω, ℝ)) :
     ∫ x in Ω, fderiv ℝ φ x v • f x ∂μ = -∫ x in Ω, φ x • g x ∂μ :=
   h.2.2 φ
 
+omit [CompleteSpace F] in
 /-- The integration-by-parts identity defining a weak derivative, with integrals over the whole
 space. -/
 theorem integral_fderiv_smul_eq (h : HasWeakLineDeriv μ Ω f v g) (φ : 𝓓(Ω, ℝ)) :
@@ -227,6 +231,7 @@ theorem hasWeakLineDeriv_sum {ι : Type*} (h : HasWeakFDeriv μ Ω f Df) (s : Fi
 
 end HasWeakFDeriv
 
+omit [CompleteSpace F] in
 /-- The definition of `HasWeakLineDeriv` with integrals over the whole space. -/
 theorem hasWeakLineDeriv_iff_integral :
     HasWeakLineDeriv μ Ω f v g ↔ LocallyIntegrableOn f Ω μ ∧ LocallyIntegrableOn g Ω μ ∧
@@ -234,6 +239,7 @@ theorem hasWeakLineDeriv_iff_integral :
   simp only [HasWeakLineDeriv, setIntegral_fderiv_testFunction_smul_eq_integral,
     setIntegral_testFunction_smul_eq_integral]
 
+omit [CompleteSpace F] in
 /-- The definition of `HasWeakLineDeriv` with unbundled test functions: smooth compactly supported
 functions `φ : E → ℝ` with `tsupport φ ⊆ Ω`. -/
 theorem hasWeakLineDeriv_iff :
@@ -308,6 +314,7 @@ end Uniqueness
 
 section Linearity
 
+omit [CompleteSpace F] in
 /-- The zero function has weak derivative `0` along every direction. -/
 theorem hasWeakLineDeriv_zero : HasWeakLineDeriv μ Ω (0 : E → F) v 0 :=
   ⟨locallyIntegrableOn_zero (ε'' := F), locallyIntegrableOn_zero (ε'' := F), fun φ ↦ by simp⟩
@@ -316,6 +323,7 @@ theorem hasWeakLineDeriv_zero : HasWeakLineDeriv μ Ω (0 : E → F) v 0 :=
 theorem hasWeakFDeriv_zero : HasWeakFDeriv μ Ω (0 : E → F) 0 :=
   ⟨locallyIntegrableOn_zero (ε'' := E →L[ℝ] F), fun _ ↦ hasWeakLineDeriv_zero⟩
 
+omit [CompleteSpace F] in
 /-- Weak derivatives commute with negation. -/
 theorem HasWeakLineDeriv.neg (h : HasWeakLineDeriv μ Ω f v g) :
     HasWeakLineDeriv μ Ω (-f) v (-g) :=
@@ -326,6 +334,7 @@ theorem HasWeakLineDeriv.neg (h : HasWeakLineDeriv μ Ω f v g) :
 theorem HasWeakFDeriv.neg (h : HasWeakFDeriv μ Ω f Df) : HasWeakFDeriv μ Ω (-f) (-Df) :=
   ⟨h.1.neg, fun v ↦ (h.2 v).neg⟩
 
+omit [CompleteSpace F] in
 /-- Weak derivatives commute with multiplication by a constant. -/
 theorem HasWeakLineDeriv.const_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F]
     [SMulCommClass ℝ 𝕜 F] (c : 𝕜) (h : HasWeakLineDeriv μ Ω f v g) :
@@ -341,11 +350,13 @@ theorem HasWeakFDeriv.const_smul {𝕜 : Type*} [NontriviallyNormedField 𝕜] [
 
 /-! #### Linearity in the direction -/
 
+omit [CompleteSpace F] in
 /-- A locally integrable function has weak derivative `0` along the zero vector. -/
 theorem hasWeakLineDeriv_zero_direction (hf : LocallyIntegrableOn f Ω μ) :
     HasWeakLineDeriv μ Ω f 0 0 :=
   ⟨hf, locallyIntegrableOn_zero, fun φ ↦ by simp⟩
 
+omit [CompleteSpace F] in
 /-- Weak derivatives are homogeneous in the direction: `∂_{c • v} f = c • ∂_v f`. -/
 theorem HasWeakLineDeriv.smul_direction (c : ℝ) (h : HasWeakLineDeriv μ Ω f v g) :
     HasWeakLineDeriv μ Ω f (c • v) (c • g) :=
@@ -355,6 +366,7 @@ theorem HasWeakLineDeriv.smul_direction (c : ℝ) (h : HasWeakLineDeriv μ Ω f 
 
 variable [OpensMeasurableSpace E]
 
+omit [CompleteSpace F] in
 /-- Weak derivatives are additive. -/
 theorem HasWeakLineDeriv.add (h₁ : HasWeakLineDeriv μ Ω f₁ v g₁)
     (h₂ : HasWeakLineDeriv μ Ω f₂ v g₂) : HasWeakLineDeriv μ Ω (f₁ + f₂) v (g₁ + g₂) :=
@@ -374,6 +386,7 @@ theorem HasWeakFDeriv.add (h₁ : HasWeakFDeriv μ Ω f₁ Df₁) (h₂ : HasWea
     rw [e]
     exact (h₁.2 v).add (h₂.2 v)⟩
 
+omit [CompleteSpace F] in
 /-- Weak derivatives commute with subtraction. -/
 theorem HasWeakLineDeriv.sub (h₁ : HasWeakLineDeriv μ Ω f₁ v g₁)
     (h₂ : HasWeakLineDeriv μ Ω f₂ v g₂) : HasWeakLineDeriv μ Ω (f₁ - f₂) v (g₁ - g₂) := by
@@ -384,6 +397,7 @@ theorem HasWeakFDeriv.sub (h₁ : HasWeakFDeriv μ Ω f₁ Df₁) (h₂ : HasWea
     HasWeakFDeriv μ Ω (f₁ - f₂) (Df₁ - Df₂) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg
 
+omit [CompleteSpace F] in
 /-- Weak derivatives are additive in the direction: `∂_{v + w} f = ∂_v f + ∂_w f`. -/
 theorem HasWeakLineDeriv.add_direction (h₁ : HasWeakLineDeriv μ Ω f v g₁)
     (h₂ : HasWeakLineDeriv μ Ω f w g₂) : HasWeakLineDeriv μ Ω f (v + w) (g₁ + g₂) :=
@@ -394,6 +408,7 @@ theorem HasWeakLineDeriv.add_direction (h₁ : HasWeakLineDeriv μ Ω f v g₁)
       integral_add (integrable_testFunction_smul φ h₁.2.1).integrableOn
         (integrable_testFunction_smul φ h₂.2.1).integrableOn, h₁.2.2 φ, h₂.2.2 φ, neg_add]⟩
 
+omit [CompleteSpace F] in
 /-- Weak derivatives are additive in the direction, for finite sums of directions. -/
 theorem hasWeakLineDeriv_sum_direction {ι : Type*} {s : Finset ι} {v : ι → E}
     {g : ι → E → F} (hf : LocallyIntegrableOn f Ω μ)
@@ -421,6 +436,7 @@ theorem locallyIntegrableOn_finset_sum {H : Type*} [NormedAddCommGroup H] {ι : 
     simp only [Finset.sum_insert hi]
     exact (h i (Finset.mem_insert_self i S)).add (ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
 
+omit [CompleteSpace F] in
 /-- Weak derivatives are additive, for finite sums of functions: `∂_v (Σ fᵢ) = Σ ∂_v fᵢ`. -/
 theorem hasWeakLineDeriv_finset_sum {ι : Type*} (S : Finset ι) {f g : ι → E → F}
     (h : ∀ i ∈ S, HasWeakLineDeriv μ Ω (f i) v (g i)) :
@@ -436,9 +452,10 @@ theorem hasWeakLineDeriv_finset_sum {ι : Type*} (S : Finset ι) {f g : ι → E
 
 /-- To check that `Df` is a weak differential of `f`, it suffices to test the directions of a
 basis. -/
-theorem hasWeakFDeriv_iff_basis {ι : Type*} [Fintype ι] (b : Module.Basis ι ℝ E) :
+theorem hasWeakFDeriv_iff_basis {ι : Type*} [Finite ι] (b : Module.Basis ι ℝ E) :
     HasWeakFDeriv μ Ω f Df ↔ LocallyIntegrableOn f Ω μ ∧ LocallyIntegrableOn Df Ω μ ∧
       ∀ i, HasWeakLineDeriv μ Ω f (b i) (fun x ↦ Df x (b i)) := by
+  have := Fintype.ofFinite ι
   refine ⟨fun h ↦ ⟨h.locallyIntegrableOn, h.1, fun i ↦ h.2 (b i)⟩, fun ⟨hf, hDf, h⟩ ↦
     ⟨hDf, fun v ↦ ?_⟩⟩
   have := hasWeakLineDeriv_sum_direction (s := Finset.univ) hf
@@ -474,6 +491,7 @@ theorem integral_fderiv_testFunction_smul_eq_neg (hf : ContDiffOn ℝ 1 f Ω) (�
       (fun x hx ↦ (hf.differentiableOn one_ne_zero).differentiableAt
         (Ω.isOpen.mem_nhds (φ.tsupport_subset hx))), neg_neg]
 
+omit [CompleteSpace F] in
 /-- **Consistency**: the classical derivative along `v` of `f ∈ C¹(Ω)` is a weak derivative. -/
 theorem hasWeakLineDeriv_of_contDiffOn (hf : ContDiffOn ℝ 1 f Ω) (v : E) :
     HasWeakLineDeriv μ Ω f v (fun x ↦ fderiv ℝ f x v) :=
@@ -498,6 +516,7 @@ end Classical
 
 section Congr
 
+omit [CompleteSpace F] in
 /-- Weak derivatives are compatible with a.e. equality on `Ω` of the function and of its
 derivative. -/
 theorem HasWeakLineDeriv.congr_ae (h : HasWeakLineDeriv μ Ω f v g)
@@ -510,6 +529,7 @@ theorem HasWeakLineDeriv.congr_ae (h : HasWeakLineDeriv μ Ω f v g)
     integral_congr_ae (hg.mono fun x hx ↦ by simp only [hx])
   rw [e1, e2, h.2.2 φ]
 
+omit [CompleteSpace F] in
 /-- Being a weak derivative only depends on the a.e. classes on `Ω`. -/
 theorem hasWeakLineDeriv_congr_ae (hf : f =ᵐ[μ.restrict Ω] f') (hg : g =ᵐ[μ.restrict Ω] g') :
     HasWeakLineDeriv μ Ω f v g ↔ HasWeakLineDeriv μ Ω f' v g' :=
@@ -526,6 +546,7 @@ theorem hasWeakFDeriv_congr_ae (hf : f =ᵐ[μ.restrict Ω] f')
     (hDf : Df =ᵐ[μ.restrict Ω] Df') : HasWeakFDeriv μ Ω f Df ↔ HasWeakFDeriv μ Ω f' Df' :=
   ⟨fun h ↦ h.congr_ae hf hDf, fun h ↦ h.congr_ae hf.symm hDf.symm⟩
 
+omit [CompleteSpace F] in
 /-- A weak derivative on `Ω` is a weak derivative on every smaller open set. -/
 theorem HasWeakLineDeriv.mono (h : HasWeakLineDeriv μ Ω f v g) (hΩ : Ω' ≤ Ω) :
     HasWeakLineDeriv μ Ω' f v g := by
@@ -593,6 +614,7 @@ theorem locallyIntegrableOn_bilin_of_continuousOn {F₁ F₂ F₃ : Type*} [Norm
 
 variable {ψ : E → ℝ}
 
+omit [CompleteSpace F] in
 /-- **Product rule** for a weak derivative and a function `ψ` smooth on `Ω`:
 `∂_v (ψ • f) = ψ • ∂_v f + (∂_v ψ) • f` weakly on `Ω`. -/
 theorem HasWeakLineDeriv.contDiffOn_smul (hψ : ContDiffOn ℝ ∞ ψ Ω)
@@ -621,6 +643,7 @@ theorem HasWeakLineDeriv.contDiffOn_smul (hψ : ContDiffOn ℝ ∞ ψ Ω)
     integral_add (integrable_testFunction_smul χ h.2.1).integrableOn
       (integrable_testFunction_smul ρ h.1).integrableOn, h.2.2 χ, neg_add, sub_eq_add_neg]
 
+omit [CompleteSpace F] in
 /-- **Product rule** for a weak derivative and a smooth function `ψ`. -/
 theorem HasWeakLineDeriv.contDiff_smul (hψ : ContDiff ℝ ∞ ψ) (h : HasWeakLineDeriv μ Ω f v g) :
     HasWeakLineDeriv μ Ω (fun x ↦ ψ x • f x) v (fun x ↦ ψ x • g x + fderiv ℝ ψ x v • f x) :=

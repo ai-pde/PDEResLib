@@ -80,7 +80,8 @@ variable {X : Type*} [MeasurableSpace X] {μ : Measure X} (E : EnergySetting X �
 /-- **One step of De Giorgi's second lemma**: for `(u, g) ∈ DG⁺(B(z, r), γ)` with `u ≤ 1` on
 `B_r = B(z, r)` and `u ≤ 0` on a fraction `μ₀` of `B_{r/2}`, the isoperimetric inequality on
 `B_{r/2}` at the levels `k_j < k_{j+1}`, Hölder and the Caccioppoli inequality from `B_{r/2}` to
-`B_r` give `|B_{r/2} ∩ {u ≥ k_{j+1}}| ≤ K |B_{r/2}|^{1/p} |B_{r/2} ∩ {k_j < u < k_{j+1}}|^{1−1/p}`. -/
+`B_r` give `|B_{r/2} ∩ {u ≥ k_{j+1}}| ≤ K |B_{r/2}|^{1/p} |B_{r/2} ∩ {k_j < u < k_{j+1}}|^{1−1/p}`.
+-/
 theorem exists_measure_level_le {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0 < μ₀) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ z r, 0 < r → ∀ u g, (u, g) ∈ E.adm z r → MemDGPlus E γ z r u g →
       (∀ᵐ y ∂μ.restrict (E.ball z r), u y ≤ 1) →
@@ -226,7 +227,8 @@ theorem measureToPointwise_dgClass {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0
   -- `|B_{r/2} ∩ {u ≥ k_N}| ≤ δ |B_{r/2}|`
   set T : ℕ → Set X := fun j ↦ {y | dgLevel j < u y ∧ u y < dgLevel (j + 1)}
   have hT : ∀ j, NullMeasurableSet (T j) (μ.restrict B) := fun j ↦
-    (nullMeasurableSet_lt aemeasurable_const hum).inter (nullMeasurableSet_lt hum aemeasurable_const)
+    (nullMeasurableSet_lt aemeasurable_const hum).inter
+      (nullMeasurableSet_lt hum aemeasurable_const)
   have hsum : ∑ j ∈ Finset.range N, μ (B ∩ T j) ≤ μ B := by
     have e : ∀ j, μ (B ∩ T j) = μ.restrict B (T j) := fun j ↦ by
       rw [Measure.restrict_apply₀ (hT j), Set.inter_comm]
@@ -239,7 +241,8 @@ theorem measureToPointwise_dgClass {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 0
       · linarith [hi.2, hj.1, dgLevel_mono (Nat.succ_le_of_lt h)]
       · linarith [hi.1, hj.2, dgLevel_mono (Nat.succ_le_of_lt h)]
   set En := {y | y ∈ B ∧ dgLevel N ≤ u y}
-  have hEN := natCast_mul_rpow_le_of_forall_lt hs (x := μ En) (K := ENNReal.ofReal K * μ B ^ (1 / p))
+  have hEN := natCast_mul_rpow_le_of_forall_lt hs (x := μ En)
+    (K := ENNReal.ofReal K * μ B ^ (1 / p))
     (fun j hj ↦ (measure_mono (show En ⊆ {y | y ∈ B ∧ dgLevel (j + 1) ≤ u y} from fun y hy ↦
       ⟨hy.1, (dgLevel_mono (Nat.succ_le_of_lt hj)).trans hy.2⟩)).trans
       (hstep z r hr u g hadm h₁ hu1 hμ j)) hsum

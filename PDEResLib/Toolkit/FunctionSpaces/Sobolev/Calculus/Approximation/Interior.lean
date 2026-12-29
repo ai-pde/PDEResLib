@@ -51,7 +51,7 @@ variable [μ.IsAddHaarMeasure]
 bump functions `φ i` tend to `0`, then eventually the mollification `φ i.normed μ ⋆ f` of
 `f ∈ W^{k,p}(Ω)` (`1 ≤ p < ∞`) is smooth on `Ω'` and lies in `W^{k,p}(Ω')`. -/
 theorem MemWkp.eventually_memWkp_normed_convolution (h : MemWkp μ Ω p k f) (hp : 1 ≤ p)
-    (hp' : p ≠ ⊤) {K : Set E} (hK : IsCompact K) (hΩ'K : (Ω' : Set E) ⊆ K) (hKΩ : K ⊆ Ω)
+    {K : Set E} (hK : IsCompact K) (hΩ'K : (Ω' : Set E) ⊆ K) (hKΩ : K ⊆ Ω)
     {ι : Type*} {φ : ι → ContDiffBump (0 : E)} {l : Filter ι}
     (hφ : Tendsto (fun i ↦ (φ i).rOut) l (𝓝 0)) :
     ∀ᶠ i in l, ContDiffOn ℝ ∞ ((φ i).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) Ω' ∧
@@ -60,7 +60,7 @@ theorem MemWkp.eventually_memWkp_normed_convolution (h : MemWkp μ Ω p k f) (hp
   have hle : Ω' ≤ shrinkOpens Ω (φ i).rOut := fun x hx ↦ hi (hΩ'K hx)
   exact ⟨(contDiffOn_normed_convolution (φ i)
     (locallyIntegrableOn_of_memLp_restrict h.memLp hp)).mono hle,
-    (h.normed_convolution_shrinkOpens hp hp' (φ i)).mono_set hle⟩
+    (h.normed_convolution_shrinkOpens hp (φ i)).mono_set hle⟩
 
 /-- **Interior approximation by mollification** (Evans §5.3.1, Theorem 1): for `f ∈ W^{k,p}(Ω)`,
 `1 ≤ p < ∞`, an open `Ω'` contained in a compact subset `K` of `Ω`, and `j ≤ k`,
@@ -95,7 +95,8 @@ theorem MemWkp.exists_testFunction_tendsto_of_subset (h : MemWkp μ Ω p k f) (h
   set L := cthickening δ K
   have hLc : IsCompact L := hK.cthickening
   set g : E → F := L.indicator f
-  have hg : MemLp g p μ := (memLp_indicator_iff_restrict isClosed_cthickening.measurableSet.nullMeasurableSet).2
+  have hg : MemLp g p μ :=
+    (memLp_indicator_iff_restrict isClosed_cthickening.measurableSet.nullMeasurableSet).2
     (h.memLp.mono_measure (Measure.restrict_mono hsub le_rfl))
   have hgc : HasCompactSupport g :=
     HasCompactSupport.intro hLc fun x hx ↦ indicator_of_notMem hx f

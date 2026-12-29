@@ -113,7 +113,8 @@ theorem macroForcing_FM_add_lw (B' : Background) (Wt : SpatialWeight) {s : ℝ} 
     B'.integrable_mfArg_basis_lw Wt hs hW X
   have h₂ : ∀ l, Integrable (fun U ↦ arg W' X U * B'.basis l s X U) :=
     B'.integrable_mfArg_basis_lw Wt hs hW' X
-  change B'.projMicro s (arg (W + W')) X V = B'.projMicro s (arg W) X V + B'.projMicro s (arg W') X V
+  change B'.projMicro s (arg (W + W')) X V =
+    B'.projMicro s (arg W) X V + B'.projMicro s (arg W') X V
   rw [e]
   exact B'.projMicro_add_lw s (a := arg W) (b := arg W') X h₁ h₂ V
 

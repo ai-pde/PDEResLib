@@ -61,7 +61,8 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimension
 finite on compact sets of a finite-dimensional space. -/
 theorem dense_range_toLp_of_hasCompactSupport (hp : p ≠ ⊤) :
     Dense (range fun φ : {φ : X → ℝ // HasCompactSupport φ ∧ ContDiff ℝ ∞ φ} ↦
-      (φ.property.2.continuous.memLp_of_hasCompactSupport (μ := μ) (p := p) φ.property.1).toLp φ.val) := by
+      (φ.property.2.continuous.memLp_of_hasCompactSupport (μ := μ) (p := p) φ.property.1).toLp
+          φ.val) := by
   intro f
   refine (mem_closure_iff_nhds_basis Metric.nhds_basis_closedBall).2 fun ε hε ↦ ?_
   obtain ⟨g, hg₁, hg₂, hg₃⟩ := MemLp.exist_eLpNorm_sub_le hp Fact.out (Lp.memLp f) hε
@@ -108,6 +109,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- A multilinear map applied to a constant vector is bounded by its norm times a power. -/
 private theorem norm_apply_const_le {j : ℕ} (A : E [×j]→L[ℝ] ℝ) (v : E) :
     ‖A (fun _ ↦ v)‖ ≤ ‖A‖ * ‖v‖ ^ j := by
   simpa using A.le_opNorm (fun _ ↦ v)

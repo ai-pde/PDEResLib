@@ -15,12 +15,14 @@ namespace KineticTheory.Boltzmann.Hypocoercivity
 def modeDualMoment (i : MacroMomentIdx) : ModeVelocity →L[ℝ] ℝ :=
   innerSL ℝ ((macroMomentDual i).toLp 2 volume)
 
+/-- The combination of moments that gives the `(i, j)` entry of the momentum stress. -/
 private def modeStress {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (r : MacroMomentIdx → E →L[ℝ] ℝ) (i j : Fin 3) : E →L[ℝ] ℝ :=
   if j = i then 3 • r (macroDiagonalIdx i) -
     ∑ k, r (macroDiagonalIdx k)
   else if j = i + 1 then r (macroCyclicIdx i) else r (macroCyclicIdx j)
 
+/-- The stress functional has the values of `macroMomentumStress`. -/
 private theorem modeStress_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (r : MacroMomentIdx → E →L[ℝ] ℝ) (i j : Fin 3) (f : E) :
     modeStress r i j f = macroMomentumStress (fun k ↦ r k f) i j := by
@@ -30,6 +32,7 @@ private theorem modeStress_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace
 /-- The common first-order interaction multiplier after normalization of the mode energy. -/
 def guoModeWeight (ξ : Vel 3) : ℝ := (1 + ‖ξ‖ ^ 2)⁻¹
 
+/-- The weight of the mode at frequency `ξ` is positive. -/
 theorem guoModeWeight_pos (ξ : Vel 3) : 0 < guoModeWeight ξ := by
   unfold guoModeWeight
   positivity
@@ -87,6 +90,7 @@ def modeRotatePair (C : ModeVelocity →L[ℝ] ModeVelocity) : VelocityMode →L
     ((C.comp (WithLp.sndL 2 ℝ ModeVelocity ModeVelocity)).prod
       (-(C.comp (WithLp.fstL 2 ℝ ModeVelocity ModeVelocity))))
 
+/-- The rotated pair operator sends `(f₁, f₂)` to `(C f₂, -C f₁)`. -/
 theorem modeRotatePair_apply (C : ModeVelocity →L[ℝ] ModeVelocity) (f : VelocityMode) :
     modeRotatePair C f = WithLp.toLp 2 (C f.snd, -C f.fst) := rfl
 
@@ -95,6 +99,7 @@ The real-pair rotation puts the Fourier derivative in the second argument of eac
 def guoModeInteraction (ξ : Vel 3) (δ : ℝ) : VelocityMode →L[ℝ] VelocityMode :=
   modeRotatePair (guoVelocityInteraction ξ δ)
 
+/-- The interaction operator of a mode in terms of its velocity part. -/
 theorem guoModeInteraction_apply (ξ : Vel 3) (δ : ℝ) (f : VelocityMode) :
     guoModeInteraction ξ δ f =
       WithLp.toLp 2 (guoVelocityInteraction ξ δ f.snd, -guoVelocityInteraction ξ δ f.fst) := rfl
@@ -110,6 +115,7 @@ theorem inner_guoModeInteraction (ξ : Vel 3) (δ : ℝ) (f g : VelocityMode) :
     ⟪-guoVelocityInteraction ξ δ f.fst, g.snd⟫ = _
   rw [inner_neg_left, sub_eq_add_neg]
 
+/-- The interaction operator takes values in the macroscopic space. -/
 theorem guoModeInteraction_mem (ξ : Vel 3) (δ : ℝ) (f : VelocityMode) :
     guoModeInteraction ξ δ f ∈ modeMacroSpace := by
   rw [guoModeInteraction_apply]

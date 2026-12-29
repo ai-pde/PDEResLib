@@ -353,7 +353,8 @@ theorem exists_fracDiffENorm_top_le_of_coneConditionOn (hp : 1 ≤ p) (hp' : p �
   rcases eq_or_ne X ⊤ with hX | hX
   · rw [hX, top_add, ENNReal.mul_top hCpos]
     exact le_top
-  have hg : MemLp g p (μ.restrict U) := ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').2 (lt_top_iff_ne_top.2 hX))
+  have hg : MemLp g p (μ.restrict U) :=
+    ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').2 (lt_top_iff_ne_top.2 hX))
   -- pass to a measurable hull `T` of `U` and a measurable set `V ⊇ A` of vertices
   set T := toMeasurable μ U
   have hT : MeasurableSet T := measurableSet_toMeasurable μ U

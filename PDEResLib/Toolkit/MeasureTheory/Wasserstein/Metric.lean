@@ -50,10 +50,12 @@ def glue (π₁₂ π₂₃ : Measure (X × X)) [IsFiniteMeasure π₂₃] [None
 
 variable {μ₁ μ₂ μ₃ : Measure X} {π₁₂ π₂₃ : Measure (X × X)}
 
+/-- The first pair of coordinates of the glued measure has law `π₁₂`. -/
 theorem glue_map_fst [Nonempty X] [IsFiniteMeasure π₂₃] [SFinite π₁₂] :
     (glue π₁₂ π₂₃).map Prod.fst = π₁₂ :=
   Measure.fst_compProd π₁₂ _
 
+/-- The last pair of coordinates of the glued measure has law `π₂₃`. -/
 theorem glue_map_snd₂₃ [Nonempty X] [IsFiniteMeasure π₂₃] [SFinite π₁₂]
     (h₁₂ : π₁₂.map Prod.snd = μ₂) (h₂₃ : π₂₃.map Prod.fst = μ₂) :
     (glue π₁₂ π₂₃).map (fun z ↦ (z.1.2, z.2)) = π₂₃ := by
@@ -112,6 +114,7 @@ theorem wasserstein_eq_iInf {p : ℝ} (hp : 0 < p) (μ ν : Measure X) :
   rw [wasserstein, optimalCost]
   simp only [← ENNReal.orderIsoRpow_apply (1 / p) (by positivity : 0 < 1 / p), OrderIso.map_iInf]
 
+/-- The Wasserstein distance is at most the `p`-th root of the cost of any coupling. -/
 theorem wasserstein_le {p : ℝ} (hp : 0 < p) {μ ν : Measure X} {π : Measure (X × X)}
     (hπ : IsCoupling μ ν π) : wasserstein p μ ν ≤ transportCost (distCost p) π ^ (1 / p) := by
   rw [wasserstein_eq_iInf hp]
@@ -173,6 +176,7 @@ section Definite
 
 variable [PseudoEMetricSpace X] [OpensMeasurableSpace X] [SecondCountableTopology X]
 
+/-- The triangle inequality for `ℝ≥0`, with values in `ℝ≥0∞`. -/
 theorem coe_le_add_edist (a b : ℝ≥0) : (a : ℝ≥0∞) ≤ b + edist a b := by
   calc (a : ℝ≥0∞) ≤ ((b + (a - b) : ℝ≥0) : ℝ≥0∞) := ENNReal.coe_le_coe.mpr le_add_tsub
     _ = b + ((a - b : ℝ≥0) : ℝ≥0∞) := ENNReal.coe_add _ _
@@ -266,9 +270,11 @@ variable [PseudoEMetricSpace X] [BorelSpace X] [SecondCountableTopology X] [Stan
 /-- The underlying probability measure. -/
 abbrev toMeasure (μ : WassersteinSpace p X) : Measure X := (show ProbabilityMeasure X from μ).val
 
+/-- The elements of the Wasserstein space are probability measures. -/
 instance (μ : WassersteinSpace p X) : IsProbabilityMeasure μ.toMeasure :=
   (show ProbabilityMeasure X from μ).property
 
+/-- The Wasserstein distance makes the Wasserstein space an extended metric space. -/
 instance : EMetricSpace (WassersteinSpace p X) where
   edist μ ν := wasserstein p μ.toMeasure ν.toMeasure
   edist_self μ := wasserstein_self (zero_lt_one.trans_le hp.out) _
@@ -278,6 +284,7 @@ instance : EMetricSpace (WassersteinSpace p X) where
     have h' := eq_of_wasserstein_eq_zero hp.out h
     exact Subtype.ext h'
 
+/-- The distance of the Wasserstein space is the Wasserstein distance of the measures. -/
 theorem edist_def (μ ν : WassersteinSpace p X) :
     edist μ ν = wasserstein p μ.toMeasure ν.toMeasure := rfl
 

@@ -87,7 +87,8 @@ theorem ae_convolutionExistsAt_lsmul (hK : Integrable K μ) (hg : MemLp g p μ) 
 /-- The convolution of `K ∈ L¹` and `g ∈ Lᵖ` is in `Lᵖ`, `1 ≤ p ≤ ∞`. -/
 theorem memLp_convolution_lsmul (hK : Integrable K μ) (hg : MemLp g p μ) (hp : 1 ≤ p) :
     MemLp (K ⋆[lsm, μ] g) p μ :=
-  (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').2 <| (eLpNorm_convolution_lsmul_le hK.1 hg.aestronglyMeasurable hp).trans_lt
+  (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').2 <|
+    (eLpNorm_convolution_lsmul_le hK.1 hg.aestronglyMeasurable hp).trans_lt
     (ENNReal.mul_lt_top hK.hasFiniteIntegral hg.eLpNorm_lt_top)
 
 end Scalar
@@ -200,9 +201,11 @@ theorem tendsto_eLpNorm_comp_sub_sub_of_continuous (hp' : p ≠ ⊤) (hg : Conti
   have hsupp' : ∀ {x}, g (x - h) ≠ 0 → x ∈ S := fun {x} hx ↦
     mem_cthickening_of_dist_le x (x - h) 1 _ (subset_tsupport g hx)
       (by simpa [dist_eq_norm] using hh1)
-  refine (eLpNorm_sub_le_of_dist_bdd μ hp' isClosed_cthickening.measurableSet.nullMeasurableSet hδ.le
+  refine (eLpNorm_sub_le_of_dist_bdd μ hp'
+    isClosed_cthickening.measurableSet.nullMeasurableSet hδ.le
     (f := fun x ↦ g (x - h))
-    (((hg.comp (continuous_sub_right h)).sub hg).aestronglyMeasurable) (fun x ↦ ?_) (fun x hx ↦ hsupp' hx) (fun x hx ↦ hsupp hx)).trans
+    (((hg.comp (continuous_sub_right h)).sub hg).aestronglyMeasurable) (fun x ↦ ?_)
+      (fun x hx ↦ hsupp' hx) (fun x hx ↦ hsupp hx)).trans
     ?_
   · refine (hgη ?_).le
     rw [dist_eq_norm, sub_sub_cancel_left, norm_neg]

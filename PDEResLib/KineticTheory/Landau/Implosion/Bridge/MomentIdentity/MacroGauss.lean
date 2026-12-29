@@ -280,7 +280,7 @@ theorem gauss_reduce {φ : Vel 3 → ℝ} (e0 : ℝ) (e1 : Vel 3) (e2 : ℝ) (f1
         (2 * (W Y).2.1 - 3 * (W Y).2.2) * kappa / (6 * B.Cs s Y ^ 2) *
           (3 * B.thetaS s Y * e0 + 15 * B.thetaS s Y ^ 2 * e2 +
             5 * B.thetaS s Y ^ 2 * ⟪f1, f2⟫ + 5 * B.thetaS s Y ^ 2 * trc E) := by
-  rw [← mm_master e0 e1 e2 f1 f2 E e3 (B.thetaS_pos s Y)]
+  rw [← mm_master (u := B.Ubar Y) e0 e1 e2 f1 f2 E e3 (B.thetaS_pos s Y)]
   refine integral_congr_ae (Filter.Eventually.of_forall fun V ↦ ?_)
   simp only
   rw [sqrtM1_FM, hφ]; ring

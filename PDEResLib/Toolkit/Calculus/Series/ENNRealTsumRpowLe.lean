@@ -6,7 +6,8 @@ import Mathlib.Analysis.MeanInequalitiesPow
 For any family `a : ι → ℝ≥0∞` and any real exponent `r ≥ 1`,
 
 * `ENNRealSequence.tsum_rpow_le_rpow_tsum` : `∑ aᵢ^r ≤ (∑ aᵢ)^r`;
-* `ENNRealSequence.rpow_inv_tsum_rpow_le_tsum` : `(∑ aᵢ^r)^{1/r} ≤ ∑ aᵢ`, i.e. `‖a‖_{ℓ^r} ≤ ‖a‖_{ℓ¹}`.
+* `ENNRealSequence.rpow_inv_tsum_rpow_le_tsum` : `(∑ aᵢ^r)^{1/r} ≤ ∑ aᵢ`, i.e.
+  `‖a‖_{ℓ^r} ≤ ‖a‖_{ℓ¹}`.
 
 No summability hypothesis is needed in `ℝ≥0∞`. The finite-family step is the superadditivity
 `a^r + b^r ≤ (a + b)^r` (`ENNReal.add_rpow_le_rpow_add`); the infinite sum is the supremum of the

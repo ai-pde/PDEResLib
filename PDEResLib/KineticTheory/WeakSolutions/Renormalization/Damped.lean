@@ -31,6 +31,7 @@ variable {d : ℕ}
 
 local notation "L²" => Lp ℝ 2 (volume : Measure (Vel d × Vel d))
 
+/-- Pointwise bound for the potential term in the renormalized equation. -/
 private theorem norm_potential_mul_derivFun_le (R : RenormalizingFunction)
     {c : Vel d × Vel d → ℝ} {m : Vel d → ℝ} (hcm : ∀ z, |c z| ≤ m z.2) {k K : ℝ} (hk : |k| ≤ K)
     (z : Vel d × Vel d) (g : ℝ) :
@@ -56,6 +57,7 @@ variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [CompleteSpace W
   (hc : AEStronglyMeasurable c volume) {m : Vel d → ℝ} (hm : Continuous m)
   (hcm : ∀ z, |c z| ≤ m z.2) {R : RenormalizingFunction}
 
+/-- The cut-off potential paired with the renormalized cut-off function. -/
 theorem inner_potentialCutoffL2_compL2 (n : ℕ) (g : L²) :
     ⟪E.potentialCutoffL2 hc hm hcm n g, R.compL2
       (mulVelocityL2 (E.cutoff n) (E.continuous_cutoff n) (E.exists_abs_cutoff_le' n) g)⟫ =
@@ -68,6 +70,7 @@ theorem inner_potentialCutoffL2_compL2 (n : ℕ) (g : L²) :
   rw [Real.inner_apply, h₁, h₂, h₃]
   ring
 
+/-- The source with the cut-off potential, applied to the renormalized cut-off solution. -/
 theorem cutoffSource_apply_op (N : E.RenormalizedDerivative R) (F : ℝ → StrongDual ℝ W)
     (u : ℝ → W) (n : ℕ) (t : ℝ) :
     E.cutoffSource hc hm hcm F u n t (N.op (E.cutoffOp n (u t))) =

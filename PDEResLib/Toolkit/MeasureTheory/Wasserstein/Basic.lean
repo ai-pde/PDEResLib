@@ -34,7 +34,9 @@ variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
 
 /-- `π` is a **coupling** of `μ` and `ν`: its marginals are `μ` and `ν`. -/
 structure IsCoupling (μ : Measure X) (ν : Measure Y) (π : Measure (X × Y)) : Prop where
+  /-- The first marginal is `μ`. -/
   map_fst : π.map Prod.fst = μ
+  /-- The second marginal is `ν`. -/
   map_snd : π.map Prod.snd = ν
 
 /-- The set `Π(μ, ν)` of couplings. -/
@@ -50,23 +52,29 @@ def optimalCost (c : X × Y → ℝ≥0∞) (μ : Measure X) (ν : Measure Y) : 
 /-- `π` is an **optimal coupling** for the cost `c`. -/
 structure IsOptimal (c : X × Y → ℝ≥0∞) (μ : Measure X) (ν : Measure Y) (π : Measure (X × Y)) :
     Prop where
+  /-- `π` is a coupling of `μ` and `ν`. -/
   isCoupling : IsCoupling μ ν π
+  /-- The transport cost of `π` is the optimal cost. -/
   cost_eq : transportCost c π = optimalCost c μ ν
 
+/-- The optimal cost is at most the cost of any coupling. -/
 theorem optimalCost_le {c : X × Y → ℝ≥0∞} {μ : Measure X} {ν : Measure Y} {π : Measure (X × Y)}
     (hπ : IsCoupling μ ν π) : optimalCost c μ ν ≤ transportCost c π :=
   iInf₂_le π hπ
 
+/-- A lower bound for the cost of every coupling is a lower bound for the optimal cost. -/
 theorem le_optimalCost {c : X × Y → ℝ≥0∞} {μ : Measure X} {ν : Measure Y} {a : ℝ≥0∞}
     (h : ∀ π, IsCoupling μ ν π → a ≤ transportCost c π) : a ≤ optimalCost c μ ν :=
   le_iInf₂ fun π hπ ↦ h π hπ
 
 /-! ### Basic couplings -/
 
+/-- A coupling has the total mass of its first marginal. -/
 theorem IsCoupling.measure_univ {μ : Measure X} {ν : Measure Y} {π : Measure (X × Y)}
     (hπ : IsCoupling μ ν π) : π Set.univ = μ Set.univ := by
   rw [← hπ.map_fst, Measure.map_apply measurable_fst MeasurableSet.univ, Set.preimage_univ]
 
+/-- A coupling of a probability measure is a probability measure. -/
 theorem IsCoupling.isProbabilityMeasure {μ : Measure X} {ν : Measure Y} {π : Measure (X × Y)}
     [IsProbabilityMeasure μ] (hπ : IsCoupling μ ν π) : IsProbabilityMeasure π :=
   ⟨by rw [hπ.measure_univ]; exact MeasureTheory.measure_univ⟩
@@ -77,6 +85,7 @@ theorem isCoupling_prod (μ : Measure X) (ν : Measure Y) [IsProbabilityMeasure 
   ⟨Measure.map_fst_prod.trans (by rw [measure_univ, one_smul]),
     Measure.map_snd_prod.trans (by rw [measure_univ, one_smul])⟩
 
+/-- Two probability measures have a coupling. -/
 theorem couplings_nonempty (μ : Measure X) (ν : Measure Y) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] : (couplings μ ν).Nonempty :=
   ⟨μ.prod ν, isCoupling_prod μ ν⟩
@@ -90,6 +99,7 @@ theorem IsCoupling.swap {μ : Measure X} {ν : Measure Y} {π : Measure (X × Y)
   · rw [Measure.map_map measurable_snd measurable_swap]
     exact hπ.map_fst
 
+/-- The cost of the swapped coupling is the cost with the arguments swapped. -/
 theorem transportCost_map_swap (c : Y × X → ℝ≥0∞) (hc : Measurable c) (π : Measure (X × Y)) :
     transportCost c (π.map Prod.swap) = transportCost (fun z ↦ c z.swap) π := by
   rw [transportCost, lintegral_map hc measurable_swap]
@@ -124,6 +134,7 @@ variable [PseudoEMetricSpace X]
 /-- The cost `d(x, y)^p` (in `ℝ≥0∞`). -/
 def distCost (p : ℝ) (z : X × X) : ℝ≥0∞ := edist z.1 z.2 ^ p
 
+/-- The cost `d(x, y)^p` is measurable. -/
 theorem measurable_distCost [OpensMeasurableSpace X] [SecondCountableTopology X] (p : ℝ) :
     Measurable (distCost p : X × X → ℝ≥0∞) :=
   measurable_edist.pow_const p

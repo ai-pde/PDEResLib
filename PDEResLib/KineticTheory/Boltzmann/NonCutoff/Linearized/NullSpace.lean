@@ -2,14 +2,14 @@ import PDEResLib.KineticTheory.Boltzmann.CollisionGeometry.CollisionInvariants
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.SmallDisplacement.SmallDisplacement
 import PDEResLib.Toolkit.MeasureTheory.Convolution.Mollifier
 
-set_option synthInstance.maxSize 512
-
 /-! # The null space of the small-displacement model form
 
 A measurable, locally integrable perturbation `g = √M ψ` with zero small-displacement Dirichlet
 form agrees almost everywhere with `√M` times a collision invariant: mollification reduces to the
 differentiable case. This is the null-space step of Mouhot–Strain (2007), §4.
 -/
+
+set_option synthInstance.maxSize 512
 
 open MeasureTheory Metric Set Filter PDEResLib
 open scoped RealInnerProductSpace Topology ENNReal Convolution

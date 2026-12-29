@@ -58,7 +58,8 @@ theorem pd (hu : Admissible u) (i : Fin (n + 1)) : Admissible (pd i u) :=
 end Admissible
 
 /-- Uniqueness: admissible functions with the same Laplacian coincide. -/
-theorem Admissible.eq_of_lap_eq {u v : (Fin (n + 1) → ℝ) → ℝ} (hu : Admissible u) (hv : Admissible v)
+theorem Admissible.eq_of_lap_eq {u v : (Fin (n + 1) → ℝ) → ℝ} (hu : Admissible u)
+    (hv : Admissible v)
     (h : Schauder.lap u = Schauder.lap v) : u = v := by
   have hw := hu.sub hv
   have hl : Schauder.lap (u - v) = 0 := by
@@ -127,7 +128,8 @@ theorem pd_invLap (hf : Admissible f) (i : Fin (n + 1)) : pd i (invLap f) = invL
     rw [← pd_lap (admissible_invLap f).1, lap_invLap hf])).symm
 
 /-- Smooth dependence on a time parameter. -/
-theorem isSmoothPeriodic_invLap {F : ℝ → (Fin (n + 1) → ℝ) → ℝ} (hF : ConvexIntegration.IsSmoothPeriodic F)
+theorem isSmoothPeriodic_invLap {F : ℝ → (Fin (n + 1) → ℝ) → ℝ}
+    (hF : ConvexIntegration.IsSmoothPeriodic F)
     (h0 : ∀ t, ∫ x, F t x ∂(vol (Fin (n + 1))) = 0) :
     ConvexIntegration.IsSmoothPeriodic fun t ↦ invLap (F t) := by
   obtain ⟨U, hUs, hU⟩ := InvLapAux.exists_solution_family hF h0

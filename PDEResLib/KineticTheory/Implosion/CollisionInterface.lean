@@ -109,11 +109,15 @@ structure CollisionOperator where
     ∀ (f g : 𝓢(Vel 3, ℝ)) (v : Vel 3), ‖v‖ ^ k * ‖iteratedFDeriv ℝ n (Q f g) v‖ ≤
       C * (s.sup (schwartzSeminormFamily ℝ (Vel 3) ℝ)) f *
         (s.sup (schwartzSeminormFamily ℝ (Vel 3) ℝ)) g
+  /-- `Q` is additive in the first argument. -/
   add_left : ∀ {f₁ f₂ g}, IsSchwartzFn f₁ → IsSchwartzFn f₂ → IsSchwartzFn g →
     Q (f₁ + f₂) g = Q f₁ g + Q f₂ g
+  /-- `Q` is homogeneous in the first argument. -/
   smul_left : ∀ (c : ℝ) {f g}, IsSchwartzFn f → IsSchwartzFn g → Q (c • f) g = c • Q f g
+  /-- `Q` is additive in the second argument. -/
   add_right : ∀ {f g₁ g₂}, IsSchwartzFn f → IsSchwartzFn g₁ → IsSchwartzFn g₂ →
     Q f (g₁ + g₂) = Q f g₁ + Q f g₂
+  /-- `Q` is homogeneous in the second argument. -/
   smul_right : ∀ (c : ℝ) {f g}, IsSchwartzFn f → IsSchwartzFn g → Q f (c • g) = c • Q f g
   /-- **Homogeneity** under velocity dilations (BCGJVY §2.1, first display). -/
   dilation : ∀ {f g}, IsSchwartzFn f → IsSchwartzFn g → ∀ l : ℝ, 0 < l → ∀ v : Vel 3,
@@ -138,7 +142,9 @@ structure CollisionOperator where
   dissNormSq : (Vel 3 → ℝ) → ℝ≥0∞
   /-- The velocity gain of the dissipation: Landau `γ + 2` ((5.7)–(5.8)), cutoff Boltzmann `γ`. -/
   gain : ℝ
+  /-- The dissipation norm of a Schwartz function is finite. -/
   dissNormSq_lt_top : ∀ {g}, IsSchwartzFn g → dissNormSq g < ⊤
+  /-- The squared dissipation norm is homogeneous of degree `2`. -/
   dissNormSq_smul : ∀ (c : ℝ) (g : Vel 3 → ℝ),
     dissNormSq (c • g) = ENNReal.ofReal (c ^ 2) * dissNormSq g
   /-- `g ↦ ‖g‖_σ` satisfies the triangle inequality on Schwartz functions. (Restricted to
@@ -213,9 +219,13 @@ end CollisionOperator
 
 Fails for cutoff Boltzmann (`gain = γ ≤ 2`). -/
 structure TransportAdmissible (Q : CollisionOperator) (r : ℝ) : Prop where
+  /-- The velocity gain exceeds `3`. -/
   three_lt_gain : 3 < Q.gain
+  /-- Condition on `r` for the control of the cubic velocity growth of `d_M`. -/
   spatial_cubic : (r - 1) * (3 * (Q.γ + 3) / Q.gain - 1) ≤ 1
+  /-- Condition on `r` for the control of the linear velocity growth. -/
   spatial_linear : (r - 1) * (Q.γ + 3) / 2 ≤ 1
+  /-- `γ ≤ 3`. -/
   γ_le_three : Q.γ ≤ 3
 
 /-- For a Landau-type operator (`gain = γ + 2`) with `1 < γ ≤ 2` and `1 < r < 4/3`, the

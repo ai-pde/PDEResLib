@@ -81,9 +81,11 @@ theorem exists_solutionMap_euler (hd : 2 ≤ Fintype.card d) (hs : (Fintype.card
     refine Kato.mem_of_ae_mem hT hWc (isClosed_ballL2 hs R) ?_
     filter_upwards [hWw, huR] with t ht htR
     exact ht ▸ ⟨u t, mem_closedBall_zero_iff.2 htR, rfl⟩
-  refine ⟨⟨(Icc 0 T).domRestrict W, hWc.domRestrict⟩, u, fun t ↦ hWB t t.property, ⟨hu2, hRi, hprim⟩, huR, ?_⟩
+  refine ⟨⟨(Icc 0 T).domRestrict W, hWc.domRestrict⟩, u, fun t ↦ hWB t t.property,
+    ⟨hu2, hRi, hprim⟩, huR, ?_⟩
   filter_upwards [hWw, ae_restrict_mem measurableSet_Ioc] with t ht htI
-  simp only [ContinuousMap.coe_mk, domRestrict_apply, projIcc_of_mem hT.le (Ioc_subset_Icc_self htI)]
+  simp only [ContinuousMap.coe_mk, domRestrict_apply,
+    projIcc_of_mem hT.le (Ioc_subset_Icc_self htI)]
   exact ht
 
 end FluidEquations.IncompressibleTorus

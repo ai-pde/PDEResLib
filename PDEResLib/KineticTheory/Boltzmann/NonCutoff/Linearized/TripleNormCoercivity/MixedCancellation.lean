@@ -14,8 +14,10 @@ namespace KineticTheory.Boltzmann
 variable {d : ℕ}
 /-- The unit sphere centered at the origin of `Vel d`. -/
 local notation "S" => sphere (0 : Vel d) 1
+
 /-- Local notation for `(Vel d × Vel d) × S`. -/
 local notation "Z" => (Vel d × Vel d) × S
+
 /-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : Vel d ↦ Real.sqrt (stdMaxwellian d v)
 

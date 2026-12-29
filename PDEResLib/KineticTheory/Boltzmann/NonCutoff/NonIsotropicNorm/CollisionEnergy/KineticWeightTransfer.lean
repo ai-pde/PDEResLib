@@ -4,14 +4,14 @@ import PDEResLib.KineticTheory.Boltzmann.NonCutoff.NonIsotropicNorm.CollisionEne
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Products.MultiplicationCommutator
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.NonIsotropicNorm.Maxwellian.PowerGaussian
 
-set_option synthInstance.maxSize 512
-
 /-!
 # Velocity weights in the first collision energy
 
 The error from moving a polynomial velocity weight through the collision
 difference in AMUXY JFA (2012), Proposition 2.4.
 -/
+
+set_option synthInstance.maxSize 512
 
 open MeasureTheory Metric PDEResLib
 open scoped ENNReal NNReal RealInnerProductSpace
@@ -181,7 +181,7 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_sphere_bracket_rpow_sub_s
 This isolates the error term for transferring a velocity weight through
 the first collision difference. -/
 theorem NonCutoff.HasAngularTailBound.exists_lintegral_bracket_rpow_postVel_sub_sq_le
-    [NeZero d] {K : CollisionKernel d} {s α β a ρ : ℝ} {C : ℝ≥0}
+    {K : CollisionKernel d} {s α β a ρ : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hf : IsForwardSupported K) (hd : 2 ≤ d) (hs : s < 1)
     (hα : -(d : ℝ) < α + 2) (hρ : 0 < ρ)
     (hk : ∀ r > 0, K.kin r = r ^ α * bracket r ^ β) :
@@ -303,7 +303,7 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_bracket_rpow_postVel_sub_
 /-- The error term from multiplying the test by a velocity weight in (J_1)
 is bounded by weighted squared (L^2), without a derivative of the test. -/
 theorem NonCutoff.HasAngularTailBound.exists_lintegral_gaussian_bracket_difference_le
-    [NeZero d] {K : CollisionKernel d} {s α β a ρ : ℝ} {C : ℝ≥0}
+    {K : CollisionKernel d} {s α β a ρ : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hf : IsForwardSupported K) (hd : 2 ≤ d) (hs : s < 1)
     (hα : -(d : ℝ) < α + 2) (hρ : 0 < ρ) (hm : Measurable K.kin)
     (hk : ∀ r > 0, K.kin r = r ^ α * bracket r ^ β) :
@@ -384,7 +384,7 @@ Gaussian absorbs the polynomial of the partner velocity. The remainder is
 controlled by weighted L². The reverse direction is obtained by using the
 opposite weight and interchanging the kinetic exponents. -/
 theorem NonCutoff.HasAngularTailBound.exists_collisionDifferenceEnergyWith_bracket_rpow_le
-    [NeZero d] {K : CollisionKernel d} {s β a ρ : ℝ} {C : ℝ≥0}
+    {K : CollisionKernel d} {s β a ρ : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hf : IsForwardSupported K) (hd : 2 ≤ d)
     (hs : s < 1) (hρ : 0 < ρ) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ g : Vel d → ℝ, Measurable g →

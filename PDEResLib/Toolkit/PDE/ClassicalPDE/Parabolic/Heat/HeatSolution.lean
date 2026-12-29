@@ -4,14 +4,28 @@ import Mathlib.RingTheory.DedekindDomain.Dvr
 import Mathlib.Tactic.NormNum.RealSqrt
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatKernel
 
+/-!
+# Solving the heat equation by convolution with the heat kernel
+
+For integrable data `g`, the function `u(x, t) = ∫ Φ(x - y, t) g(y) dy` solves the heat equation for
+`t > 0`. The derivatives are taken under the integral sign, using pointwise bounds for the time
+derivative, gradient and Hessian of the kernel.
+
+## Main definitions
+
+* `Heat.heatConvolutionHKND`: the convolution of the data with the heat kernel.
+* `Heat.HKtND`, `Heat.HKgradND`, `Heat.HKlaplacianND`: the derivatives of the kernel.
+
+## Main results
+
+* `Heat.heat_from_convolution_heatKernelND`: `∂ₜ u = α Δ u` for `t > 0`.
+* `Heat.heat_eq_decayND`: `u(x, t) → 0` as `t → ∞`, in dimension `n ≥ 1`.
+-/
+
 open MeasureTheory Filter InnerProductSpace Measure Set
 open scoped Topology ENNReal Interval Laplacian
 
 namespace Heat
-
-/-
-### SECTION 7_2_2 in N dim
--/
 
 
 /-- Convolution of the initial profile `g` with the heat kernel at time `t`. -/
@@ -61,6 +75,7 @@ lemma HKlaplacianND_eq_derivative {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) 
   unfold HKlaplacianND
   exact laplacian_heatKernelND_x hα ht
 
+/-- The time derivative of the heat kernel is continuous in `y`. -/
 lemma cont_HKtND {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0 < t) :
   Continuous (fun y : E n ↦ HKtND α (x - y) t) := by
   simp_rw [HKtND_eq_derivative hα ht]
@@ -91,11 +106,13 @@ lemma meas_HKgradND {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0 < t)
   AEStronglyMeasurable (fun y : E n ↦ HKgradND α (x - y) t) :=
   (cont_HKgradND hα ht).aestronglyMeasurable
 
+/-- The Laplacian of the heat kernel is continuous in `y`. -/
 lemma cont_HKlaplacianND {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0 < t) :
     Continuous (fun y : E n ↦ HKlaplacianND α (x - y) t) := by
   simp_rw [HKlaplacianND_eq_derivative ht hα]
   continuity
 
+/-- The Laplacian of the heat kernel is almost everywhere strongly measurable in `y`. -/
 lemma meas_HKlaplacianND {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0 < t) :
     AEStronglyMeasurable (fun y : E n ↦ HKlaplacianND α (x - y) t) :=
   (cont_HKlaplacianND hα ht).aestronglyMeasurable
@@ -156,6 +173,7 @@ lemma bound_norm_exp_neg_norm {x : ℝ} :
   simpa [← Real.exp_add, sub_eq_add_neg] using
     mul_le_mul_of_nonneg_right (Real.add_one_le_exp (x - 1)) (Real.exp_pos (-x)).le
 
+/-- The function `x² exp (-b x²)` is bounded by `1 / (e b)`. -/
 lemma norm_sq_mul_exp_neg_mul_norm_sq_le {b : ℝ} (hb : 0 < b) (x : ℝ) :
     x^2 * Real.exp (-(b * x^2)) ≤ Real.exp (-1) / b := by
   rw [le_div_iff₀ hb]
@@ -191,7 +209,6 @@ lemma pointwise_bound_HKtND {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα :
       _ ≤ ((n : ℝ) / (2 * t) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) * 1 :=
           mul_le_mul_of_nonneg_left hexp (by positivity)
       _ = ((n : ℝ) / (2 * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) := by ring
-
   have bound_2 : |(1 / (Real.sqrt (4 * Real.pi * α * t))^n) * ((1 / (4 * α)) * (1 / t^2) * ‖x‖^2) *
       Real.exp (-‖x‖^2 / (4 * α * t))| ≤ (1 / t) * cND n α t := by
     rw [h_cND]
@@ -223,6 +240,7 @@ lemma pointwise_bound_HKtND {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα :
     _ = ((n + 2) / (2 * t)) * cND n α t := by
       ring
 
+/-- The time derivative of the heat kernel is bounded in `y`. -/
 lemma HKtND_Linfinity_bound {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
     MemLp (fun y : E n ↦ HKtND α (x - y) t) ∞ volume := by
   refine memLp_top_of_bound (meas_HKtND hα ht) (((n + 2) / (2 * t)) * cND n α t) ?_
@@ -247,7 +265,6 @@ lemma pointwise_bound_HKgradND {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (h�
         ‖x‖^2) := by congr 1; ring
     rw [h_exp]
     ring
-
   have h_base : ‖x‖ * Real.exp (-(1 / (4 * α * t)) * ‖x‖^2) ≤ (Real.sqrt (1 / (4 * α * t)))⁻¹ := by
     have hε : 0 < 1 / (4 * α * t) := by positivity
     have h_bound := Real.abs_mulExpNegMulSq_le (hε := hε) (x := ‖x‖)
@@ -256,7 +273,6 @@ lemma pointwise_bound_HKgradND {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (h�
       _ = |‖x‖ * Real.exp (-(1 / (4 * α * t)) * ‖x‖^2)| := (abs_of_nonneg h_pos).symm
       _ ≤ (Real.sqrt (1 / (4 * α * t)))⁻¹ := by
         simpa [Real.mulExpNegMulSq, mul_comm, mul_left_comm, mul_assoc, pow_two] using h_bound
-
   have h_KgradND : KgradND n α t = (1 / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
       (Real.sqrt (1 / (4 * α * t)))⁻¹ := by
     have h1 : 0 < α * t := mul_pos hα ht
@@ -265,7 +281,7 @@ lemma pointwise_bound_HKgradND {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (h�
       rw [Real.sqrt_div (by positivity), Real.sqrt_one]
       field_simp
       ring_nf
-      simp[hd]
+      simp only [hd, Real.sqrt_mul', mul_eq_mul_left_iff]
       left
       ring
     have h3 : (Real.sqrt (α * t))^2 = α * t := Real.sq_sqrt (le_of_lt h1)
@@ -287,17 +303,18 @@ lemma pointwise_bound_HKgradND {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (h�
     positivity
   exact mul_le_mul_of_nonneg_left h_base h_pos
 
+/-- The gradient of the heat kernel is bounded in `y`. -/
 lemma HKgradND_Linfinity_bound {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
     MemLp (fun y : E n ↦ HKgradND α (x - y) t) ∞ volume := by
   refine memLp_top_of_bound (meas_HKgradND hα ht) (KgradND n α t) ?_
   filter_upwards with y
   exact pointwise_bound_HKgradND ht hα
 
+/-- The Laplacian of the heat kernel is bounded uniformly in `x`. -/
 lemma HKlaplacianND_uniform_bound {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
     ∀ x : E n, |HKlaplacianND α x t| ≤ KlaplacianND n α t := by
   intro x
   rw [HKlaplacianND_eq_derivative ht hα]
-
   have expr_eq : ((-((n : ℝ) / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
       Real.exp (-‖x‖^2 / (4 * α * t)) +
     (1 / (Real.sqrt (4 * Real.pi * α * t))^n) * ((1 / (4 * α^2)) * (1 / t^2) * ‖x‖^2) *
@@ -307,13 +324,10 @@ lemma HKlaplacianND_uniform_bound {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 
     have h_exp : -‖x‖^2 / (4 * α * t) = -(1 / (4 * α * t)) * ‖x‖^2 := by ring
     rw [h_exp]
     ring
-
   rw [expr_eq]
-
   have hexp_le_one : Real.exp (-(1 / (4 * α * t)) * ‖x‖^2) ≤ 1 := by
     rw [Real.exp_le_one_iff]
     aesop
-
   have core_bound : |-((n : ℝ) / (2 * α * t)) + (1 / (4 * α^2 * t^2)) * ‖x‖^2| *
       Real.exp (-(1 / (4 * α * t)) * ‖x‖^2) ≤
     ((n : ℝ) / (2 * α * t)) + (1 / (α * t)) * Real.exp (-1) := by
@@ -342,7 +356,6 @@ lemma HKlaplacianND_uniform_bound {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 
           Real.exp (-(1 / (4 * α * t)) * ‖x‖^2)) := by ring
       _ ≤ ((n : ℝ) / (2 * α * t)) + (1 / (α * t)) * Real.exp (-1) := by
         gcongr
-
   calc |(1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
         (-((n : ℝ) / (2 * α * t)) + (1 / (4 * α^2 * t^2)) * ‖x‖^2) *
         Real.exp (-(1 / (4 * α * t)) * ‖x‖^2)|
@@ -366,10 +379,12 @@ lemma HKlaplacianND_uniform_bound {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 
       rw [h_eq]
       ring
 
+/-- Pointwise bound for the Laplacian of the heat kernel. -/
 lemma pointwise_bound_HKlaplacianND {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
     |HKlaplacianND α x t| ≤ KlaplacianND n α t := by
   exact HKlaplacianND_uniform_bound hα ht x
 
+/-- The Laplacian of the heat kernel is in `L^∞` as a function of `y`. -/
 lemma HKlaplacianND_Linfinity_bound {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
     MemLp (fun y : E n ↦ HKlaplacianND α (x - y) t) ∞ volume := by
   refine memLp_top_of_bound (meas_HKlaplacianND hα ht) (KlaplacianND n α t) ?_
@@ -409,7 +424,6 @@ lemma integrable_heatKernelND {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t)
   rw [h_eq]
   refine Integrable.smul (1 / (Real.sqrt (4 * Real.pi * α * t))^n) ?_
   have h_pos : 0 < 1 / (4 * α * t) := by positivity
-
   have h_norm_sq : (fun x : E n ↦ Real.exp (-(1 / (4 * α * t)) * ‖x‖^2)) =
     (fun x : E n ↦ Real.exp (-(1 / (4 * α * t)) * ∑ i : Fin n, (x i)^2)) := by
     ext x
@@ -417,7 +431,6 @@ lemma integrable_heatKernelND {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t)
     rw [EuclideanSpace.norm_sq_eq x]
     simp only [Real.norm_eq_abs, sq_abs]
   rw [h_norm_sq]
-
   have h_prod : (fun x : E n ↦ Real.exp (-(1 / (4 * α * t)) * ∑ i : Fin n, (x i)^2)) =
     (fun u : E n ↦ ∏ i : Fin n, Real.exp (-(u i)^2)) ∘
         (fun x : E n ↦ Real.sqrt (1 / (4 * α * t)) • x) := by
@@ -434,15 +447,12 @@ lemma integrable_heatKernelND {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t)
         rw [mul_pow, h_sqrt]
         ring
   rw [h_prod]
-
   have hc : Real.sqrt (1 / (4 * α * t)) ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr h_pos)
-
   have h_base_int : Integrable (fun u : E n ↦ ∏ i : Fin n, Real.exp (-(u i)^2)) := by
     have h_int := integrable_pi_gaussian n
     change Integrable ((fun v : Fin n → ℝ ↦ ∏ i : Fin n, Real.exp (-(v i)^2)) ∘
         fun u : E n ↦ u.ofLp)
     exact ((PiLp.volume_preserving_ofLp (Fin n)).integrable_comp h_int.1).mpr h_int
-
   exact MeasureTheory.Integrable.comp_smul h_base_int hc
 
 /-- If `0 < α` and `0 < t`, then `(fun y : E n ↦ heatKernelND α (x - y) t)` is integrable. -/
@@ -452,6 +462,7 @@ lemma integrable_heatKernelND_slice {n : ℕ} {α t : ℝ}
   simp_rw [sub_eq_neg_add]
   exact (integrable_heatKernelND hα ht).comp_add_right x |>.comp_neg
 
+/-- The heat kernel times a bounded function is integrable. -/
 lemma integrable_heatKernelND_mul_of_Linfty
     {n : ℕ} {B α : ℝ} (g : E n → ℝ) {x : E n} {t : ℝ}
     (hα : 0 < α) (ht : 0 < t)
@@ -487,6 +498,7 @@ lemma aestronglyMeasurable_heatKernelND_mul
       AEStronglyMeasurable (fun y : E n ↦ heatKernelND α (x - y) t * g y) volume := by
   exact (integrable_heatKernelND_mul_of_L1 g hα ht hg).aestronglyMeasurable
 
+/-- For times near `t`, the heat kernel times an integrable function is measurable. -/
 lemma eventually_aestronglyMeasurable_heatKernelND_mul
     {n : ℕ} {α : ℝ} (g : E n → ℝ) (hg : Integrable g volume) {x : E n} {t : ℝ} (ht : 0 < t) :
     ∀ᶠ τ in 𝓝 t, AEStronglyMeasurable (fun y : E n ↦ heatKernelND α (x - y) τ * g y) volume := by
@@ -502,6 +514,7 @@ lemma aestronglyMeasurable_HKtND_mul
     AEStronglyMeasurable (fun y : E n ↦ HKtND α (x - y) t * g y) volume := by
   exact (meas_HKtND hα ht).mul hg.aestronglyMeasurable
 
+/-- The time derivative of the heat kernel times an integrable function is integrable. -/
 lemma integ_HKtND_mul_of_L1
     {n : ℕ} {α : ℝ} (g : E n → ℝ) {x : E n} {t : ℝ}
     (hα : 0 < α) (ht : 0 < t)
@@ -537,12 +550,14 @@ lemma integ_HKgradND_mul_of_L1
         exact (Real.norm_of_nonneg (mul_nonneg hp (norm_nonneg _))).symm
   exact Integrable.mono (hg.norm.const_mul (KgradND n α t)) h_meas h_bound
 
+/-- The Laplacian of the heat kernel times an integrable function is measurable. -/
 lemma aestronglyMeasurable_HKlaplacianND_mul
     {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ)
     (hg : Integrable g) (ht : 0 < t) (hα : 0 < α) :
     AEStronglyMeasurable (fun y : E n ↦ HKlaplacianND α (x - y) t * g y) volume := by
   exact (meas_HKlaplacianND hα ht).mul hg.aestronglyMeasurable
 
+/-- The Laplacian of the heat kernel times an integrable function is integrable. -/
 lemma integ_HKlaplacianND_mul_of_L1
     {n : ℕ} {α : ℝ} (g : E n → ℝ) {x : E n} {t : ℝ}
     (hα : 0 < α) (ht : 0 < t)
@@ -593,6 +608,7 @@ lemma diff_HKgradND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht :
     rfl
   exact h_comp_clean.const_smul (g y)
 
+/-- The derivative of a translation is the identity. -/
 lemma hasFDerivAt_sub_const {n : ℕ} (x y : E n) :
     HasFDerivAt (fun x'' ↦ x'' - y) (ContinuousLinearMap.id ℝ (E n)) x := by
   refine HasFDerivAt.congr_fderiv ((hasFDerivAt_id (𝕜 := ℝ) x).sub (hasFDerivAt_const (𝕜 := ℝ) y x))
@@ -600,6 +616,7 @@ lemma hasFDerivAt_sub_const {n : ℕ} (x y : E n) :
   ext v
   simp only [ContinuousLinearMap.id_apply, sub_zero]
 
+/-- The derivative of the scalar coefficient in the gradient of the heat kernel. -/
 lemma hasFDerivAt_HKgradND_coeff {n : ℕ} {α t : ℝ} (ξ : E n) (ht : 0 < t) (hα : 0 < α) :
     HasFDerivAt (fun ξ' ↦ -(1 / (2 * α * t)) * Real.exp (-‖ξ'‖^2 / (4 * α * t)) *
         (1 / (Real.sqrt (4 * Real.pi * α * t))^n))
@@ -615,6 +632,7 @@ lemma hasFDerivAt_HKgradND_coeff {n : ℕ} {α t : ℝ} (ξ : E n) (ht : 0 < t) 
   simp only [_root_.smul_apply, smul_eq_mul]
   ring
 
+/-- The derivative of the gradient of the heat kernel, that is, its Hessian. -/
 lemma hasFDerivAt_HKgradND {n : ℕ} {α t : ℝ} {y x' : E n} (ht : 0 < t) (hα : 0 < α) :
     HasFDerivAt (fun x'' ↦ HKgradND α (x'' - y) t)
       ((-(1 / (2 * α * t)) * Real.exp (-‖x' - y‖^2 / (4 * α * t)) *
@@ -781,10 +799,11 @@ lemma cont_HKhessianND {n : ℕ} {α t : ℝ} {x : E n} :
 
 /-- If `g` is integrable, then `fun y ↦ g y • HKhessianND α (x - y) t` is almost everywhere
 strongly measurable with respect to `volume`. -/
-lemma meas_HKhessianND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (hg : Integrable g):
+lemma meas_HKhessianND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (hg : Integrable g) :
     AEStronglyMeasurable (fun y ↦ g y • HKhessianND α (x - y) t) volume :=
   hg.aestronglyMeasurable.smul cont_HKhessianND.aestronglyMeasurable
 
+/-- Bound for the first term of the Hessian of the heat kernel. -/
 lemma norm_HKhessianND_term1 {n : ℕ} {α t : ℝ} (v : E n) (ht : 0 < t) (hα : 0 < α) :
     ‖(-(1 / (2 * α * t)) * Real.exp (-‖v‖^2 / (4 * α * t)) *
         (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • ContinuousLinearMap.id ℝ (E n)‖ ≤
@@ -805,7 +824,6 @@ lemma bound_HKhessianND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (
         KHessianND n α t * ‖g y‖ := by
   filter_upwards with y
   intro x' _
-
   have bound_term1 : ‖(-(1 / (2 * α * t)) * Real.exp (-‖x' - y‖^2 / (4 * α * t)) *
       (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • ContinuousLinearMap.id ℝ (E n)‖ ≤
       (1 / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) := by
@@ -823,7 +841,6 @@ lemma bound_HKhessianND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (
         gcongr
         exact exp_heatND_le_one (x' - y) α t hα ht
       _ = (1 / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) := by rw [mul_one]
-
   have bound_term2 : ‖(((1 / (4 * α^2 * t^2)) * Real.exp (-‖x' - y‖^2 / (4 * α * t)) *
       (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • innerSL ℝ (x' - y)).smulRight (x' - y)‖ ≤
       (1 / (α * t)) * Real.exp (-1) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) := by
@@ -857,11 +874,9 @@ lemma bound_HKhessianND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (
       _ = (1 / (α * t)) * Real.exp (-1) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) := by
         have h_alg3 : ∀ A S E : ℝ, A * S * E = A * E * S := fun _ _ _ ↦ by ring
         exact h_alg3 _ _ _
-
   have bound_D : ‖HKhessianND α (x' - y) t‖ ≤ KHessianND n α t := by
     unfold HKhessianND KHessianND
     exact (norm_add_le _ _).trans (add_le_add bound_term1 bound_term2)
-
   rw [norm_smul, mul_comm]
   exact mul_le_mul_of_nonneg_right bound_D (norm_nonneg _)
 
@@ -972,20 +987,24 @@ theorem heat_from_convolution_heatKernelND {n : ℕ} {α : ℝ} (g : E n → ℝ
 
 variable {n : ℕ} {g : E n → ℝ} (hg_int : Integrable g volume)
 
+/-- The `L¹` norm of `g`, as a real number. -/
 noncomputable def CND (g : E n → ℝ) : ℝ := ∫ y, |g y|
 
+/-- The heat kernel is bounded by its value at the origin. -/
 lemma integrable_heatKernelND_bound_helper {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α)
     (ht : 0 < t) (y : E n) :
     ‖heatKernelND α (x - y) t‖ ≤ 1 / (Real.sqrt (4 * Real.pi * α * t))^n := by
   rw [Real.norm_of_nonneg (heatKernelND_bound_pointwise hα ht y).1]
   exact (heatKernelND_bound_pointwise hα ht y).2
 
+/-- The heat kernel times the modulus of an integrable function is integrable. -/
 lemma integrable_heatKernelND_abs_g {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ)
     (hα : 0 < α) (ht : 0 < t)
     (hg : Integrable g) :
     Integrable (fun y ↦ heatKernelND α (x - y) t * |g y|) :=
   integrable_heatKernelND_mul_of_L1 (fun y ↦ |g y|) hα ht hg.abs
 
+/-- For integrable data the solution of the heat equation tends to zero as `t → ∞`. -/
 theorem heat_eq_decayND (x : E n) (α : ℝ) (hα : 0 < α) (hg_int : Integrable g) (hn : n ≠ 0) :
     Tendsto (fun t ↦ heatConvolutionHKND α g x t) atTop (𝓝 0) := by
   have h_sqrt : Tendsto (fun t ↦ Real.sqrt (4 * Real.pi * α * t)) atTop atTop := by

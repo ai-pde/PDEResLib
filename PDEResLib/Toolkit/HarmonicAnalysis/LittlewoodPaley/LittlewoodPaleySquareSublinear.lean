@@ -3,15 +3,16 @@ import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.LittlewoodPaleySquareL
 /-!
 # Sublinearity and Chebyshev bounds for the Littlewood–Paley square function
 
-Elementary pointwise properties of `Sf = (∑_k |P_k f|²)^{1/2}` (`LittlewoodPaleySquare.squareFunction`):
+Elementary pointwise properties of `Sf = (∑_k |P_k f|²)^{1/2}`
+(`LittlewoodPaleySquare.squareFunction`):
 
 * `proj_add`: `P_k (f + g) = P_k f + P_k g` for integrable `f, g`;
 * `squareFunction_le_tsum_enorm`: `Sf ≤ ∑_k |P_k f|` (`ℓ² ⊆ ℓ¹`);
-* `squareFunction_le_add`: `S(g + b) ≤ Sg + Sb` (Minkowski in `ℓ²(ℤ)`, from `ENNReal.lintegral_Lp_add_le`
-  for the counting measure);
+* `squareFunction_le_add`: `S(g + b) ≤ Sg + Sb` (Minkowski in `ℓ²(ℤ)`, from
+  `ENNReal.lintegral_Lp_add_le` for the counting measure);
 * `measurable_squareFunction`;
-* `volume_lt_squareFunction_le`: the Chebyshev bound `|{Sf > λ}| ≤ A ‖f‖₂² / λ²` from the `L²` estimate
-  `IsSmoothDecomposition.lintegral_squareFunction_sq_le`.
+* `volume_lt_squareFunction_le`: the Chebyshev bound `|{Sf > λ}| ≤ A ‖f‖₂² / λ²` from the `L²`
+  estimate `IsSmoothDecomposition.lintegral_squareFunction_sq_le`.
 -/
 
 open MeasureTheory SchwartzMap

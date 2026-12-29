@@ -111,7 +111,8 @@ theorem eLpNorm_comp_affine {ε : Type*}
       ENNReal.ofReal r⁻¹ * eLpNorm g d (volume.restrict S) := by
   have hm : AEStronglyMeasurable (fun y ↦ g (a + r • y))
       (volume.restrict ((fun y ↦ a + r • y) ⁻¹' S)) := by
-    refine hg.comp_quasiMeasurePreserving ⟨(measurableEmbedding_affine a hr.ne').measurable.aemeasurable, ?_⟩
+    refine hg.comp_quasiMeasurePreserving
+      ⟨(measurableEmbedding_affine a hr.ne').measurable.aemeasurable, ?_⟩
     rw [map_restrict_preimage_affine volume a hr]
     exact (Measure.AbsolutelyContinuous.refl _).smul_left _
   have hd0 : (d : ℝ≥0∞) ≠ 0 := by exact_mod_cast hd.ne'

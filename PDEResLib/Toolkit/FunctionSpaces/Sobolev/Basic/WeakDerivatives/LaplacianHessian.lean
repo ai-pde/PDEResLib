@@ -67,8 +67,9 @@ theorem integrable_bilin_of_memLp {p q : ℝ≥0∞} [hpq : p.HolderConjugate q]
       (Eventually.of_forall fun x ↦ B.le_opNorm₂ (a x) (c x))
     simpa [mul_assoc] using this
   have hfin : eLpNorm (fun x ↦ B (a x) (c x)) 1 ν < ⊤ :=
-    h1.trans_lt (ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.coe_lt_top ha.eLpNorm_lt_top) hc.eLpNorm_lt_top)
-  have hint : Integrable (fun x ↦ B (a x) (c x)) ν := 
+    h1.trans_lt (ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.coe_lt_top ha.eLpNorm_lt_top)
+      hc.eLpNorm_lt_top)
+  have hint : Integrable (fun x ↦ B (a x) (c x)) ν :=
     memLp_one_iff_integrable.1 ((memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 hfin)
   refine ⟨hint, ?_⟩
   calc |∫ x, B (a x) (c x) ∂ν| ≤ ∫ x, ‖B (a x) (c x)‖ ∂ν := by
@@ -76,7 +77,8 @@ theorem integrable_bilin_of_memLp {p q : ℝ≥0∞} [hpq : p.HolderConjugate q]
     _ = (eLpNorm (fun x ↦ B (a x) (c x)) 1 ν).toReal := by
         rw [eLpNorm_one_eq_lintegral_eNorm hm, integral_norm_eq_lintegral_eNorm hm]
     _ ≤ (‖B‖₊ * eLpNorm a p ν * eLpNorm c q ν).toReal :=
-        ENNReal.toReal_mono (ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.coe_ne_top ha.eLpNorm_ne_top)
+        ENNReal.toReal_mono
+          (ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.coe_ne_top ha.eLpNorm_ne_top)
           hc.eLpNorm_ne_top) h1
     _ = ‖B‖ * (eLpNorm a p ν).toReal * (eLpNorm c q ν).toReal := by
         simp [ENNReal.toReal_mul]
@@ -107,8 +109,10 @@ theorem tendsto_integral_bilin_of_tendsto_eLpNorm {p q : ℝ≥0∞} [hpq : p.Ho
   have hcb : ∀ n, (eLpNorm (c n) q ν).toReal ≤
       (eLpNorm (c n - c₀) q ν).toReal + (eLpNorm c₀ q ν).toReal := fun n ↦ by
     rw [← ENNReal.toReal_add ((hc n).sub hc₀).eLpNorm_ne_top hc₀.eLpNorm_ne_top]
-    refine ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨((hc n).sub hc₀).eLpNorm_ne_top, hc₀.eLpNorm_ne_top⟩) ?_
-    simpa using eLpNorm_add_le (f := c n - c₀) (g := c₀) (μ := ν) (ENNReal.HolderConjugate.one_le q p)
+    refine ENNReal.toReal_mono
+      (ENNReal.add_ne_top.2 ⟨((hc n).sub hc₀).eLpNorm_ne_top, hc₀.eLpNorm_ne_top⟩) ?_
+    simpa using eLpNorm_add_le (f := c n - c₀) (g := c₀) (μ := ν)
+      (ENNReal.HolderConjugate.one_le q p)
   rw [tendsto_iff_norm_sub_tendsto_zero]
   refine squeeze_zero (fun n ↦ norm_nonneg _) (fun n ↦ ?_)
     (g := fun n ↦ ‖B‖ * (eLpNorm (a n - a₀) p ν).toReal *

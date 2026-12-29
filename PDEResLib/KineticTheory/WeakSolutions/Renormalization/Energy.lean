@@ -84,10 +84,13 @@ variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [CompleteSpace W
 structure RenormalizedDerivative (E : TransportEnergySpace d W) (R : RenormalizingFunction) where
   /-- The operator `w ↦ β'(w)` on `W`. -/
   op : W → W
+  /-- The operator is continuous on `W`. -/
   continuous_op : Continuous op
   /-- A linear growth constant of `op`. -/
   opConst : ℝ
+  /-- The operator has linear growth. -/
   norm_op_le : ∀ w, ‖op w‖ ≤ opConst * ‖w‖
+  /-- In `L²`, the operator is the composition with `β'`. -/
   toL2_op : ∀ w, E.toL2 (op w) = R.compL2 (E.toL2 w)
 
 variable (E : TransportEnergySpace d W) {R : RenormalizingFunction}

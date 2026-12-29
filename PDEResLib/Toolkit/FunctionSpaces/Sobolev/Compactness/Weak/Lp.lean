@@ -42,19 +42,21 @@ variable {α : Type*} [MeasurableSpace α] {V : Type*} [NormedAddCommGroup V] [N
 
 variable [Fact (1 ≤ p)]
 
-private theorem memLp_smul_of_eLpNorm_le {ν₁ ν₂ : Measure α} (hν : ν₂ ≪ ν₁) {c : α → ℝ}
-    (hc : Measurable c) (hcf : ∀ f : α → V, AEStronglyMeasurable f ν₁ →
+/-- Multiplication by `c` maps `L^p(ν₁)` into `L^p(ν₂)` when it satisfies the norm bound `hcf`. -/
+private theorem memLp_smul_of_eLpNorm_le {ν₁ ν₂ : Measure α} {c : α → ℝ}
+    (hcf : ∀ f : α → V, AEStronglyMeasurable f ν₁ →
       eLpNorm (fun x ↦ c x • f x) p ν₂ ≤ eLpNorm f p ν₁) (f : Lp V p ν₁) :
     MemLp (fun x ↦ c x • f x) p ν₂ :=
-  ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne').2 ((hcf f (Lp.aestronglyMeasurable f)).trans_lt (Lp.eLpNorm_lt_top f)))
+  ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne').2
+    ((hcf f (Lp.aestronglyMeasurable f)).trans_lt (Lp.eLpNorm_lt_top f)))
 
 /-- Multiplication by a measurable real function `c` as a continuous linear map
 `Lᵖ(ν₁; V) → Lᵖ(ν₂; V)`, for `ν₂ ≪ ν₁` and `‖c f‖_{Lᵖ(ν₂)} ≤ ‖f‖_{Lᵖ(ν₁)}`. -/
-private def mulLp {ν₁ ν₂ : Measure α} (hν : ν₂ ≪ ν₁) {c : α → ℝ} (hc : Measurable c)
+private def mulLp {ν₁ ν₂ : Measure α} (hν : ν₂ ≪ ν₁) {c : α → ℝ}
     (hcf : ∀ f : α → V, AEStronglyMeasurable f ν₁ →
       eLpNorm (fun x ↦ c x • f x) p ν₂ ≤ eLpNorm f p ν₁) :
     Lp V p ν₁ →L[ℝ] Lp V p ν₂ :=
-  have hmem := memLp_smul_of_eLpNorm_le hν hc hcf
+  have hmem := memLp_smul_of_eLpNorm_le hcf
   LinearMap.mkContinuous
     { toFun := fun f ↦ (hmem f).toLp _
       map_add' := fun f g ↦ by
@@ -73,11 +75,12 @@ private def mulLp {ν₁ ν₂ : Measure α} (hν : ν₂ ≪ ν₁) {c : α →
       rw [Lp.norm_toLp, one_mul, Lp.norm_def]
       exact ENNReal.toReal_mono (Lp.eLpNorm_ne_top f) (hcf f (Lp.aestronglyMeasurable f))
 
-private theorem coeFn_mulLp {ν₁ ν₂ : Measure α} (hν : ν₂ ≪ ν₁) {c : α → ℝ} (hc : Measurable c)
+/-- The multiplication operator `mulLp` is given almost everywhere by `c • f`. -/
+private theorem coeFn_mulLp {ν₁ ν₂ : Measure α} (hν : ν₂ ≪ ν₁) {c : α → ℝ}
     (hcf : ∀ f : α → V, AEStronglyMeasurable f ν₁ →
       eLpNorm (fun x ↦ c x • f x) p ν₂ ≤ eLpNorm f p ν₁) (f : Lp V p ν₁) :
-    mulLp hν hc hcf f =ᵐ[ν₂] fun x ↦ c x • f x :=
-  MemLp.coeFn_toLp (memLp_smul_of_eLpNorm_le hν hc hcf f)
+    mulLp hν hcf f =ᵐ[ν₂] fun x ↦ c x • f x :=
+  MemLp.coeFn_toLp (memLp_smul_of_eLpNorm_le hcf f)
 
 /-- **Change of density as a retraction**: for a measurable weight `w > 0`, `Lᵖ(ν; V)` is a
 retract of `Lᵖ(w ν; V)` (`p < ∞`): multiplication by `w^{-1/p}` and by `w^{1/p}` are continuous
@@ -115,9 +118,9 @@ private theorem exists_retraction_withDensity (hpt : p ≠ ⊤) (ν : Measure α
   have h2 : ∀ f : α → V, AEStronglyMeasurable f ν' →
       eLpNorm (fun x ↦ ((w x ^ p.toReal⁻¹ : ℝ≥0) : ℝ) • f x) p ν ≤ eLpNorm f p ν' := fun f hf ↦
     (hdens f (hf.mono_ac hνν')).le
-  refine ⟨mulLp hν'ν hc₁ h1, mulLp hνν' hc₂ h2, fun f ↦ Lp.ext ?_⟩
-  filter_upwards [coeFn_mulLp hνν' hc₂ h2 (mulLp hν'ν hc₁ h1 f),
-    hνν'.ae_le (coeFn_mulLp hν'ν hc₁ h1 f)] with x h1 h2
+  refine ⟨mulLp hν'ν h1, mulLp hνν' h2, fun f ↦ Lp.ext ?_⟩
+  filter_upwards [coeFn_mulLp hνν' h2 (mulLp hν'ν h1 f),
+    hνν'.ae_le (coeFn_mulLp hν'ν h1 f)] with x h1 h2
   rw [h1, h2, smul_smul, hone, one_smul]
 
 /-- **Coordinates as a retraction**: for a finite-dimensional `V`, `Lᵖ(ν; V)` is a retract of

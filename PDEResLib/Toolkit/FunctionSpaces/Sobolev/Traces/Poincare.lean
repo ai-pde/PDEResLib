@@ -469,7 +469,8 @@ theorem HasLipschitzBoundary.exists_eLpNorm_le_eLpNorm_weakIteratedFDeriv_add_tr
     rw [WkpSpace.enorm_derivLp]
     refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul
       (FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
-        (u.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable) (Eventually.of_forall fun x ↦ ?_) p
+        (u.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable)
+        (Eventually.of_forall fun x ↦ ?_) p
     have h1 := FrobeniusMultilinear.norm_le_sqrt_finrank_pow_mul
       (FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω 1 (u : E → F) x))
     rwa [FrobeniusMultilinear.ofFrobenius_toFrobenius] at h1

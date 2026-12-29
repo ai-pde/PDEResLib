@@ -105,7 +105,9 @@ theorem setLIntegral_max_sub_sq_le {α : Type*} [MeasurableSpace α] {μ : Measu
         · rw [indicator_of_mem (show y ∈ {y | k < u y} from hky)]
           exact ENNReal.ofReal_le_ofReal (by
             rw [max_eq_left (by linarith)]; gcongr)
-        · rw [indicator_of_notMem (show y ∉ {y | k < u y} from hky), max_eq_right (by linarith [not_lt.1 hky])]; simp
+        · rw [indicator_of_notMem (show y ∉ {y | k < u y} from hky),
+            max_eq_right (by linarith [not_lt.1 hky])]
+          simp
     _ = _ := by
         rw [lintegral_indicator_const hm, Measure.restrict_apply hm, inter_comm]
 
@@ -131,7 +133,8 @@ theorem exists_radius_pair (BY : BallFamily Y μY) {ε : ℝ} (hε : 0 < ε) :
   set a : ℕ → ℝ := fun i ↦ R + i * (R / N)
   by_contra hcon
   simp only [not_exists, not_and, not_le] at hcon
-  have hstep : ∀ i < N, ENNReal.ofReal (1 + ε) * μY (BY.ball x (a i)) < μY (BY.ball x (a (i + 1))) :=
+  have hstep : ∀ i < N, ENNReal.ofReal (1 + ε) * μY (BY.ball x (a i)) <
+      μY (BY.ball x (a (i + 1))) :=
     fun i hi ↦ by
       have := hcon (a i) (by
         simp only [a]; have : 0 ≤ (i : ℝ) * (R / N) := by positivity
@@ -142,7 +145,8 @@ theorem exists_radius_pair (BY : BallFamily Y μY) {ε : ℝ} (hε : 0 < ε) :
           rw [← add_one_mul, mul_div_assoc', div_le_iff₀ (by positivity)]; nlinarith
         linarith)
       simpa [a, add_mul, add_assoc] using this
-  have hind : ∀ i ≤ N, ENNReal.ofReal ((1 + ε) ^ i) * μY (BY.ball x (a 0)) ≤ μY (BY.ball x (a i)) := by
+  have hind : ∀ i ≤ N, ENNReal.ofReal ((1 + ε) ^ i) * μY (BY.ball x (a 0)) ≤
+      μY (BY.ball x (a i)) := by
     intro i
     induction i with
     | zero => intro; simp
@@ -155,7 +159,8 @@ theorem exists_radius_pair (BY : BallFamily Y μY) {ε : ℝ} (hε : 0 < ε) :
   have hN' : a N = 2 * R := by simp only [a]; field_simp; ring
   have := hind N le_rfl
   rw [h0, hN'] at this
-  have hdb : ENNReal.ofReal ((1 + ε) ^ N) * μY (BY.ball x R) ≤ ENNReal.ofReal CD * μY (BY.ball x R) :=
+  have hdb : ENNReal.ofReal ((1 + ε) ^ N) * μY (BY.ball x R) ≤
+      ENNReal.ofReal CD * μY (BY.ball x R) :=
     (this.trans (BY.measure_ball_two_mul_le x R hR)).trans (by gcongr; exact le_max_left _ 1)
   have hpos := BY.measure_ball_pos x R hR
   have hlt := BY.measure_ball_lt_top x R

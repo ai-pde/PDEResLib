@@ -78,14 +78,17 @@ theorem step_spec (q : ℕ) :
 /-- `D.sch.ρ s t` equals `s.ρ_smooth.toLp p t`. -/
 @[simp] theorem sch_ρ (s : ClassicalDefect (Fin (n + 1))) (t : ℝ) :
     D.sch.ρ s t = s.ρ_smooth.toLp p t := rfl
+
 /-- `D.sch.u s t` equals `s.u_smooth.toLp p' t`. -/
 @[simp] theorem sch_u (s : ClassicalDefect (Fin (n + 1))) (t : ℝ) :
     D.sch.u s t = s.u_smooth.toLp p' t := rfl
+
 /-- `D.sch.w s t` equals `s.w pt t`. -/
 @[simp] theorem sch_w (s : ClassicalDefect (Fin (n + 1))) (t : ℝ) : D.sch.w s t = s.w pt t := rfl
 /-- `D.sch.defect s t` equals `(eLpNorm (s.R t) 1 (vol (Fin (n + 1)))).toReal`. -/
 @[simp] theorem sch_defect (s : ClassicalDefect (Fin (n + 1))) (t : ℝ) :
     D.sch.defect s t = (eLpNorm (s.R t) 1 (vol (Fin (n + 1)))).toReal := rfl
+
 /-- `D.sch.M` equals `D.M`. -/
 @[simp] theorem sch_M : D.sch.M = D.M := rfl
 /-- `D.sch.a` equals `p.toReal⁻¹`. -/

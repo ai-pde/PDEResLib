@@ -85,6 +85,7 @@ private theorem setIntegralSmulCLM_apply {G : Type*} [NormedAddCommGroup G] [Nor
     {ψ : E → ℝ} (hψ : Continuous ψ) (hψc : HasCompactSupport ψ) (g : Lp G p (μ.restrict Ω)) :
     setIntegralSmulCLM (μ := μ) hψ hψc g = ∫ x in Ω, ψ x • g x ∂μ := rfl
 
+omit [CompleteSpace F] in
 /-- **Weak limits keep weak derivatives**: if `fₙ ⇀ f` weakly in `Lᵖ(Ω; F)` and `gₙ ⇀ g` weakly in
 `L^q(Ω; F)`, `1 ≤ p, q ≤ ∞`, and `gₙ` is a weak derivative of `fₙ` along `v` on `Ω`, then `g` is a
 weak derivative of `f` along `v` on `Ω`. -/

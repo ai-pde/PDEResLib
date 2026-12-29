@@ -11,8 +11,8 @@ namespace KineticTheory.Boltzmann.NonCutoff
 
 /-- The extended norm of `(WeightedBesselPotentialSpace.ofSchwartz (g.postcompCLM
 Complex.ofRealCLM) : WeightedBesselPotentialSpace (Vel 3) ℂ s ℓ 2)` equals the extended norm of
-`(PDEResLib.BesselPotentialSpace.ofSchwartz ((SchwartzMap.smulLeftCLM ℝ (fun v : Vel 3 ↦ bracket v ^ ℓ)
-g).postcompCLM Complex.ofRealCLM) : PDEResLib.BesselPotentialSpace (Vel 3) ℂ s 2)`. -/
+`(PDEResLib.BesselPotentialSpace.ofSchwartz ((SchwartzMap.smulLeftCLM ℝ (fun v : Vel 3 ↦ bracket v ^
+ℓ) g).postcompCLM Complex.ofRealCLM) : PDEResLib.BesselPotentialSpace (Vel 3) ℂ s 2)`. -/
 private theorem norm_weighted_ofSchwartz_eq (s ℓ : ℝ) (g : 𝓢(Vel 3, ℝ)) :
     ‖(WeightedBesselPotentialSpace.ofSchwartz (g.postcompCLM Complex.ofRealCLM) :
       WeightedBesselPotentialSpace (Vel 3) ℂ s ℓ 2)‖ₑ =

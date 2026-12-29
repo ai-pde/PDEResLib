@@ -151,7 +151,7 @@ diagonal, with partial derivative `G'` in the first variable (continuous off the
 `φ` continuous on the sphere, `x ↦ ∫_{∂B(0,R)} φ(y) • G(x,y) dσ(y)` has derivative
 `∫_{∂B(0,R)} φ(y) • G'(x₀,y) dσ(y)` at every `x₀ ∈ B(0,R)`. -/
 theorem hasFDerivAt_sphere_integral {R : ℝ} (hR : 0 < R) {F : Type*}
-    [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] {φ : E → ℝ}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {φ : E → ℝ}
     (hφ : ContinuousOn φ (sphere (0 : E) R)) {G : E × E → F}
     {G' : E × E → E →L[ℝ] F} (hG : ContinuousOn G (diagonal E)ᶜ)
     (hG' : ContinuousOn G' (diagonal E)ᶜ)

@@ -76,15 +76,18 @@ theorem HasWeakTransportEquation.mul_weight (h : HasWeakTransportEquation T f₀
     integral_congr_ae (ae_of_all _ fun z ↦ by simp only [phaseTestMul_apply]; ring)
   have h₂ : ∀ᵐ t ∂volume.restrict (Ioo 0 T),
       ∫ z, f t z * transportDeriv (phaseTestMul hw φ).val z =
-        (∫ z, transportDeriv w z * f t z * φ.val z) + ∫ z, w z * f t z * transportDeriv φ.val z := by
+        (∫ z, transportDeriv w z * f t z * φ.val z) + ∫ z,
+        w z * f t z * transportDeriv φ.val z := by
     filter_upwards [hf] with t ht
     have i₁ : Integrable (fun z ↦ transportDeriv w z * f t z * φ.val z) volume :=
       (ht.integrable_smul_right_of_hasCompactSupport
-        ((contDiff_transportDeriv hw).continuous.mul φ.property.1.continuous) φ.property.2.mul_left).congr
+        ((contDiff_transportDeriv hw).continuous.mul φ.property.1.continuous)
+        φ.property.2.mul_left).congr
         (ae_of_all _ fun z ↦ by simp only [smul_eq_mul, Pi.mul_apply]; ring)
     have i₂ : Integrable (fun z ↦ w z * f t z * transportDeriv φ.val z) volume :=
       (ht.integrable_smul_right_of_hasCompactSupport
-        (hw.continuous.mul φ.property.transportDeriv.1.continuous) φ.property.transportDeriv.2.mul_left).congr
+        (hw.continuous.mul φ.property.transportDeriv.1.continuous)
+        φ.property.transportDeriv.2.mul_left).congr
         (ae_of_all _ fun z ↦ by simp only [smul_eq_mul, Pi.mul_apply]; ring)
     refine (integral_congr_ae (ae_of_all _ fun z ↦ ?_)).trans (integral_add i₁ i₂)
     change f t z * transportDeriv (w * φ.val) z =
@@ -93,7 +96,8 @@ theorem HasWeakTransportEquation.mul_weight (h : HasWeakTransportEquation T f₀
     ring
   have hr : ∫ t in Ioo 0 T,
       (source t (phaseTestMul hw φ) + ∫ z, f t z * transportDeriv (phaseTestMul hw φ).val z) * η t =
-        ∫ t in Ioo 0 T, (source t (phaseTestMul hw φ) + (∫ z, transportDeriv w z * f t z * φ.val z) +
+        ∫ t in Ioo 0 T,
+        (source t (phaseTestMul hw φ) + (∫ z, transportDeriv w z * f t z * φ.val z) +
           ∫ z, w z * f t z * transportDeriv φ.val z) * η t :=
     setIntegral_congr_ae measurableSet_Ioo ((ae_restrict_iff' measurableSet_Ioo).1
       (h₂.mono fun t ht ↦ by rw [ht, add_assoc]))
@@ -127,6 +131,7 @@ theorem isWeakSolution_of_mul_weight {u₀ : L²} (h : HasWeakTransportEquation 
   simp only [hz]
   field_simp [(hwpos z).ne']
 
+/-- The logarithmic transport derivative of a positive smooth weight is continuous. -/
 theorem continuous_transportDeriv_div (hw : ContDiff ℝ ∞ w) (hwpos : ∀ z, 0 < w z) :
     Continuous fun z ↦ transportDeriv w z / w z :=
   (contDiff_transportDeriv hw).continuous.div hw.continuous fun z ↦ (hwpos z).ne'

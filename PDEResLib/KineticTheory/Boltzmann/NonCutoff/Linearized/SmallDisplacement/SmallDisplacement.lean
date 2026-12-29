@@ -19,6 +19,7 @@ variable {d : ℕ}
 
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
+
 /-- Product of Lebesgue measure on the incoming velocity pair and surface measure on the
 scattering sphere. -/
 private abbrev collisionBaseMeasure (d : ℕ) : Measure ((Vel d × Vel d) × sphere (0 : Vel d) 1) :=
@@ -271,7 +272,6 @@ theorem lintegral_smallDisplacementMeasure_eq_orthogonal (hd : 2 ≤ d) (q θ₀
   intro v
   change (∫⁻ vs : Vel d, ∫⁻ σ : sphere (0 : Vel d) 1, ENNReal.ofReal (K.B (v - vs) σ) *
     G ((v, vs), (postVel v vs σ, postVelStar v vs σ)) ∂sphereMeasure d) = _
-
   rw [lintegral_kernel_mul_eq_lintegral_orthogonal hd K hk hb v
     (F := fun p ↦ G ((v, p.1), (p.2.1, p.2.2))) (hG.comp (by fun_prop))]
   apply lintegral_congr

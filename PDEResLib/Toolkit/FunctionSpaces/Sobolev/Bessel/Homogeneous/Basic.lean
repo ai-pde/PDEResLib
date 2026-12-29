@@ -617,11 +617,11 @@ private theorem lintegral_fourier_le_homogeneousWkpENorm_sq (hf : MemLp f 2 volu
   set fn : ℕ → E → F := fun n ↦
     (φ n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f
   have hW : ∀ n, MemLp (fn n) 2 volume := fun n ↦
-    (memWkp_normed_convolution (φ n) one_le_two (by norm_num) hf k).memLp_top
+    (memWkp_normed_convolution (φ n) one_le_two hf k).memLp_top
   have hbound : ∀ n, ∫⁻ ξ, ENNReal.ofReal ((2 * π * ‖ξ‖) ^ (2 * k)) *
       ‖(𝓕 ((hW n).toLp (fn n)) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 ≤
         homogeneousWkpENorm volume ⊤ 2 k f ^ 2 := fun n ↦ by
-    have h := memWkp_normed_convolution (φ n) one_le_two (by norm_num) hf k
+    have h := memWkp_normed_convolution (φ n) one_le_two hf k
     rw [← h.lintegral_enorm_toFrobenius_sq le_rfl]
     calc _ = homogeneousWkpENorm volume ⊤ 2 k (fn n) ^ 2 := by
           rw [homogeneousWkpENorm_of_exists ⟨_, h.hasWeakFTaylorSeriesUpTo⟩, restrict_top_eq,

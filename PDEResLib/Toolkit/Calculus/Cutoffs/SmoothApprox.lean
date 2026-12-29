@@ -66,7 +66,8 @@ theorem exists_contDiff_near_real {K : Set E} (hK : IsCompact K) {f : E → ℝ}
   have : CompactSpace K := isCompact_iff_compactSpace.mp hK
   obtain ⟨⟨h, G, hG, hhG⟩, hh⟩ :=
     ContinuousMap.exists_mem_subalgebra_near_continuous_of_separatesPoints (smoothRestrict K)
-      (smoothRestrict_separatesPoints K) (K.domRestrict f) (continuousOn_iff_continuous_domRestrict.mp hf)
+      (smoothRestrict_separatesPoints K) (K.domRestrict f)
+      (continuousOn_iff_continuous_domRestrict.mp hf)
       ε hε
   refine ⟨G, hG, fun x hx ↦ ?_⟩
   have := hh ⟨x, hx⟩

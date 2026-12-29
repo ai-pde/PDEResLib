@@ -71,10 +71,12 @@ of the forward trajectory through `x`.  (Empty if no global forward solution thr
 def omegaLimitPoint (F : E → E) (x : E) : Set E :=
   {q | ∃ γ : ℝ → E, IsSolutionOn F γ ∧ γ 0 = x ∧ q ∈ omegaLimitSet γ}
 
+/-- Membership in the `ω`-limit set of a point. -/
 theorem mem_omegaLimitPoint {F : E → E} {x q : E} :
     q ∈ omegaLimitPoint F x ↔
       ∃ γ : ℝ → E, IsSolutionOn F γ ∧ γ 0 = x ∧ q ∈ omegaLimitSet γ := Iff.rfl
 
+/-- The `ω`-limit set of a solution is contained in that of its initial point. -/
 theorem omegaLimitSet_subset_omegaLimitPoint {F : E → E} {γ : ℝ → E} (h : IsSolutionOn F γ) :
     omegaLimitSet γ ⊆ omegaLimitPoint F (γ 0) := fun _ hq ↦ ⟨γ, h, rfl, hq⟩
 
@@ -99,6 +101,7 @@ theorem IsPeriodicOrbit.isCompact {F : E → E} {Γ : Set E} (h : IsPeriodicOrbi
   rw [← hP.image_Icc hT 0]
   exact isCompact_Icc.image hcont
 
+/-- A periodic orbit is closed. -/
 theorem IsPeriodicOrbit.isClosed {F : E → E} {Γ : Set E} (h : IsPeriodicOrbit F Γ) :
     IsClosed Γ := h.isCompact.isClosed
 

@@ -3,7 +3,7 @@ import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.SmallDisplacement.
 /-! # The incoming diagonal on an annular displacement window -/
 
 open MeasureTheory Metric Set PDEResLib
-open scoped ENNReal Classical
+open scoped ENNReal
 
 noncomputable section
 

@@ -222,8 +222,7 @@ theorem LipschitzAtlas.exists_fracDiffENorm_extension_le (A : LipschitzAtlas Ω)
   have e : A.extension G f =
       fun x ↦ ∑ o ∈ Finset.univ, (fun o x ↦ A.partition o x • f (A.foldMap o x)) o x := rfl
   rw [e]
-  refine (fracDiffENorm_sum_le Finset.univ hp fun o _ ↦
-    (A.aestronglyMeasurable_piece μ hΩ o hf).restrict).trans ?_
+  refine (fracDiffENorm_sum_le Finset.univ hp).trans ?_
   refine (Finset.sum_le_sum fun o _ ↦ hB o f hf).trans_eq ?_
   rw [ENNReal.ofNNReal_finsetSum, Finset.sum_mul]
 
@@ -315,7 +314,8 @@ theorem WspSpace.exists_extension_of_hasLipschitzBoundary (hL : HasLipschitzBoun
     obtain ⟨h₁, h₂, h₃⟩ := hfu u
     refine (memWsp_iff_of_mem_Ioo hs).2 ⟨?_, ?_⟩
     · rw [restrict_top_eq]
-      exact ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp1).ne').2 ((hC _ h₁).1.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top h₂)))
+      exact ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp1).ne').2
+      ((hC _ h₁).1.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top h₂)))
     · rw [htop]
       exact (hC _ h₁).2.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top
         (ENNReal.add_lt_top.2 ⟨h₂, h₃⟩))

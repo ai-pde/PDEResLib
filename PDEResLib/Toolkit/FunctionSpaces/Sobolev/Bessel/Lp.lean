@@ -113,6 +113,8 @@ def restrictCLM (T : 𝓢'(E, ℂ) →ₗ[ℂ] 𝓢'(E, ℂ)) {C : ℝ≥0∞} (
       map_smul' := fun c u ↦ ext <| by simp }
     C.toReal (norm_ofMemSobolev_le hC hT)
 
+/-- The restriction of `T` to a Bessel potential space acts as `T` on the underlying distribution.
+-/
 @[simp]
 theorem toDistribution_restrictCLM (T : 𝓢'(E, ℂ) →ₗ[ℂ] 𝓢'(E, ℂ)) {C : ℝ≥0∞} (hC : C ≠ ⊤)
     (hT : ∀ u, Besov.distLpNorm p (besselPotential E ℂ t (T u)) ≤
@@ -120,6 +122,8 @@ theorem toDistribution_restrictCLM (T : 𝓢'(E, ℂ) →ₗ[ℂ] 𝓢'(E, ℂ))
     (restrictCLM s t p T hC hT u).toDistribution = T u.toDistribution :=
   rfl
 
+/-- The restriction of `T` to a Bessel potential space is bounded by the constant in its hypothesis.
+-/
 theorem norm_restrictCLM_apply_le (T : 𝓢'(E, ℂ) →ₗ[ℂ] 𝓢'(E, ℂ)) {C : ℝ≥0∞} (hC : C ≠ ⊤)
     (hT : ∀ u, Besov.distLpNorm p (besselPotential E ℂ t (T u)) ≤
       C * Besov.distLpNorm p (besselPotential E ℂ s u)) (u : BesselPotentialSpace E ℂ s p) :
@@ -228,6 +232,8 @@ def fourierMultiplierCLMOfOneLt (hn : 0 < n) (hp1 : 1 < p) (hp2 : p ≠ ⊤) {A 
     ((exists_distLpNorm_besselPotential_fourierMultiplierCLM_le hn hp1 hp2 A).choose_spec.2
       m hm hsym s)
 
+/-- The Fourier multiplier on `H^{s,p}` acts as the Fourier multiplier on the underlying
+distribution. -/
 @[simp]
 theorem toDistribution_fourierMultiplierCLMOfOneLt (hn : 0 < n) (hp1 : 1 < p) (hp2 : p ≠ ⊤)
     {A : ℕ → ℝ} {m : EuclideanSpace ℝ (Fin n) → ℂ} (hm : m.HasTemperateGrowth)
@@ -244,12 +250,14 @@ def inclusionOfOneLt (hn : 0 < n) (hp1 : 1 < p) (hp2 : p ≠ ⊤) (h : s' ≤ s)
   restrictCLM s s' p LinearMap.id (exists_distLpNorm_besselPotential_le hn hp1 hp2 h).choose_spec.1
     (exists_distLpNorm_besselPotential_le hn hp1 hp2 h).choose_spec.2
 
+/-- The inclusion of `H^{s,p}` into `H^{s',p}` does not change the underlying distribution. -/
 @[simp]
 theorem toDistribution_inclusionOfOneLt (hn : 0 < n) (hp1 : 1 < p) (hp2 : p ≠ ⊤) (h : s' ≤ s)
     (u : BesselPotentialSpace _ ℂ s p) :
     (inclusionOfOneLt hn hp1 hp2 h u).toDistribution = u.toDistribution :=
   toDistribution_restrictCLM _ _ _ u
 
+/-- The inclusion of `H^{s,p}` into `H^{s',p}` is injective. -/
 theorem inclusionOfOneLt_injective (hn : 0 < n) (hp1 : 1 < p) (hp2 : p ≠ ⊤) (h : s' ≤ s) :
     Function.Injective (inclusionOfOneLt (n := n) hn hp1 hp2 h) :=
   fun u v huv ↦ ext <| by
@@ -265,6 +273,7 @@ def lineDerivCLMOfOneLt (hn : 0 < n) (hp1 : 1 < p) (hp2 : p ≠ ⊤) (v : Euclid
     (exists_distLpNorm_besselPotential_lineDerivOp_le hn hp1 hp2 v).choose_spec.1
     ((exists_distLpNorm_besselPotential_lineDerivOp_le hn hp1 hp2 v).choose_spec.2 s)
 
+/-- The directional derivative on `H^{s,p}` is the distributional directional derivative. -/
 @[simp]
 theorem toDistribution_lineDerivCLMOfOneLt (hn : 0 < n) (hp1 : 1 < p) (hp2 : p ≠ ⊤)
     (v : EuclideanSpace ℝ (Fin n)) (u : BesselPotentialSpace _ ℂ s p) :

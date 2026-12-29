@@ -85,7 +85,7 @@ lemma affineField_comp_intervalIntegrable {A : ℝ → Fin m → Fin m → ℝ} 
     simp only [Pi.add_apply]
     refine (affineField_norm_le hκ hA s (γ s)).trans ?_
     have h1 : ‖γ s‖ ≤ C := hC ⟨s, hs, rfl⟩
-    have h2 : (0:ℝ) ≤ (m : ℝ) * κ := mul_nonneg (Nat.cast_nonneg m) hκ
+    have h2 : (0 : ℝ) ≤ (m : ℝ) * κ := mul_nonneg (Nat.cast_nonneg m) hκ
     nlinarith [mul_le_mul_of_nonneg_left h1 h2]
   exact hbig.mono_set Set.uIoc_subset_uIcc
 
@@ -103,7 +103,7 @@ lemma affine_ac_local_step {A : ℝ → Fin m → Fin m → ℝ} {F : ℝ → Fi
     ∃ x : ℝ → Fin m → ℝ, Continuous x ∧
       ∀ t ∈ Set.Icc (t0 - δ) (t0 + δ),
         x t = x0 + ∫ s in t0..t, affineField A F s (x s) := by
-  have hmκ : (0:ℝ) ≤ (m : ℝ) * κ := mul_nonneg (Nat.cast_nonneg m) hκ
+  have hmκ : (0 : ℝ) ≤ (m : ℝ) * κ := mul_nonneg (Nat.cast_nonneg m) hκ
   have hIccvol : volume (Set.Icc (t0 - δ) (t0 + δ)) ≠ ⊤ := by
     rw [Real.volume_Icc]; exact ENNReal.ofReal_ne_top
   have S : CaratheodoryExistence.IsSetup t0 δ (‖x0‖ + 1) x0 (affineField A F)
@@ -137,7 +137,7 @@ lemma affine_ac_local_step {A : ℝ → Fin m → Fin m → ℝ} {F : ℝ → Fi
           ENNReal.toReal_ofReal (by linarith)]
       rw [hIadd, MeasureTheory.setIntegral_const, hvol, smul_eq_mul]
       nlinarith [hsmallF,
-        mul_le_mul_of_nonneg_right hδκ (show (0:ℝ) ≤ 2 * ‖x0‖ + 1 by positivity),
+        mul_le_mul_of_nonneg_right hδκ (show (0 : ℝ) ≤ 2 * ‖x0‖ + 1 by positivity),
         norm_nonneg x0]
   obtain ⟨x, hxc, _, hxeq⟩ := S.exists_solution
   exact ⟨x, hxc, hxeq⟩
@@ -148,18 +148,18 @@ has `y' = g` a.e. on `[0,T]`. -/
 lemma ae_hasDerivAt_of_integral_eq {T : ℝ} (hT : 0 < T)
     {g y : ℝ → Fin m → ℝ} {y₀ : Fin m → ℝ}
     (hgint : IntervalIntegrable g volume 0 T)
-    (hyeq : ∀ t ∈ Set.Icc (0:ℝ) T, y t = y₀ + ∫ s in (0:ℝ)..t, g s) :
-    ∀ᵐ t ∂(volume.restrict (Set.Icc (0:ℝ) T)), HasDerivAt y (g t) t := by
+    (hyeq : ∀ t ∈ Set.Icc (0 : ℝ) T, y t = y₀ + ∫ s in (0 : ℝ)..t, g s) :
+    ∀ᵐ t ∂(volume.restrict (Set.Icc (0 : ℝ) T)), HasDerivAt y (g t) t := by
   set L : Fin m → ((Fin m → ℝ) →L[ℝ] ℝ) := fun i ↦ ContinuousLinearMap.proj i with hL
   have hLg : ∀ i, IntervalIntegrable (fun s ↦ L i (g s)) volume 0 T := by
     intro i
     rw [intervalIntegrable_iff] at hgint ⊢
     exact (L i).integrable_comp hgint
-  have hFTC : ∀ᵐ τ ∂volume, ∀ i : Fin m, τ ∈ Set.uIcc (0:ℝ) T →
-      ∀ c ∈ Set.uIcc (0:ℝ) T,
+  have hFTC : ∀ᵐ τ ∂volume, ∀ i : Fin m, τ ∈ Set.uIcc (0 : ℝ) T →
+      ∀ c ∈ Set.uIcc (0 : ℝ) T,
         HasDerivAt (fun u ↦ ∫ s in c..u, L i (g s)) (L i (g τ)) τ :=
     ae_all_iff.mpr fun i ↦ (hLg i).ae_hasDerivAt_integral
-  have hne1 : ∀ᵐ τ : ℝ, τ ≠ (0:ℝ) := by
+  have hne1 : ∀ᵐ τ : ℝ, τ ≠ (0 : ℝ) := by
     rw [ae_iff]
     rw [show {τ : ℝ | ¬τ ≠ 0} = {0} from by ext τ; simp]
     exact measure_singleton 0
@@ -167,7 +167,7 @@ lemma ae_hasDerivAt_of_integral_eq {T : ℝ} (hT : 0 < T)
     rw [ae_iff]
     rw [show {τ : ℝ | ¬τ ≠ T} = {T} from by ext τ; simp]
     exact measure_singleton T
-  have huIcc : Set.uIcc (0:ℝ) T = Set.Icc 0 T := Set.uIcc_of_le hT.le
+  have huIcc : Set.uIcc (0 : ℝ) T = Set.Icc 0 T := Set.uIcc_of_le hT.le
   rw [ae_restrict_iff' measurableSet_Icc]
   filter_upwards [hFTC, hne1, hne2] with τ hτFTC hτ1 hτ2 hτI
   have hlt1 : 0 < τ := lt_of_le_of_ne hτI.1 (Ne.symm hτ1)
@@ -176,9 +176,9 @@ lemma ae_hasDerivAt_of_integral_eq {T : ℝ} (hT : 0 < T)
     intro i
     have hi := hτFTC i (huIcc ▸ hτI) 0 (huIcc ▸ (Set.left_mem_Icc.mpr hT.le))
     have heq : (fun u ↦ L i (y u)) =ᶠ[𝓝 τ]
-        fun u ↦ L i y₀ + ∫ s in (0:ℝ)..u, L i (g s) := by
+        fun u ↦ L i y₀ + ∫ s in (0 : ℝ)..u, L i (g s) := by
       filter_upwards [Ioo_mem_nhds hlt1 hlt2] with u hu
-      have hu' : u ∈ Set.Icc (0:ℝ) T := Set.Ioo_subset_Icc_self hu
+      have hu' : u ∈ Set.Icc (0 : ℝ) T := Set.Ioo_subset_Icc_self hu
       have hgu : IntervalIntegrable g volume 0 u :=
         hgint.mono_set (by
           rw [Set.uIcc_of_le hu'.1, Set.uIcc_of_le hT.le]
@@ -196,7 +196,7 @@ measurable-in-`t` regime, and it is enough for FTC, the product rule and integra
 lemma absolutelyContinuousOnInterval_of_integral_eq {T : ℝ} (hT : 0 < T)
     {g y : ℝ → Fin m → ℝ} {y₀ : Fin m → ℝ}
     (hgint : IntervalIntegrable g volume 0 T)
-    (hyeq : ∀ t ∈ Set.Icc (0:ℝ) T, y t = y₀ + ∫ s in (0:ℝ)..t, g s) (i : Fin m) :
+    (hyeq : ∀ t ∈ Set.Icc (0 : ℝ) T, y t = y₀ + ∫ s in (0 : ℝ)..t, g s) (i : Fin m) :
     AbsolutelyContinuousOnInterval (fun t ↦ y t i) 0 T := by
   have hLg : IntervalIntegrable (fun s ↦ g s i) volume 0 T := by
     rw [intervalIntegrable_iff] at hgint ⊢
@@ -210,7 +210,7 @@ lemma absolutelyContinuousOnInterval_of_integral_eq {T : ℝ} (hT : 0 < T)
     hgint.mono_set (by
       rw [Set.uIcc_of_le ht.1, Set.uIcc_of_le hT.le]
       exact Set.Icc_subset_Icc le_rfl ht.2)
-  have hproj : (∫ s in (0:ℝ)..t, g s) i = ∫ s in (0:ℝ)..t, g s i :=
+  have hproj : (∫ s in (0 : ℝ)..t, g s) i = ∫ s in (0 : ℝ)..t, g s i :=
     ((ContinuousLinearMap.proj i :
       (Fin m → ℝ) →L[ℝ] ℝ).intervalIntegral_comp_comm hgu).symm
   rw [h0, hyeq t ht, Pi.add_apply, hproj]
@@ -227,14 +227,14 @@ theorem affine_ode_exists_global_ac {T : ℝ} (hT : 0 < T)
     (hFmeas : ∀ k, AEStronglyMeasurable (fun t ↦ F t k) volume)
     (hFint : Integrable (fun t ↦ ‖F t‖) volume) :
     ∃ y : ℝ → Fin m → ℝ, Continuous y ∧ y 0 = y₀ ∧
-      (∀ t ∈ Set.Icc (0:ℝ) T, y t = y₀ + ∫ s in (0:ℝ)..t, affineField A F s (y s)) ∧
-      ∀ᵐ t ∂(volume.restrict (Set.Icc (0:ℝ) T)),
+      (∀ t ∈ Set.Icc (0 : ℝ) T, y t = y₀ + ∫ s in (0 : ℝ)..t, affineField A F s (y s)) ∧
+      ∀ᵐ t ∂(volume.restrict (Set.Icc (0 : ℝ) T)),
         HasDerivAt y (affineField A F t (y t)) t := by
-  have hmκ : (0:ℝ) ≤ (m : ℝ) * κ := mul_nonneg (Nat.cast_nonneg m) hκ
-  have h4 : (0:ℝ) < 4 * ((m : ℝ) * κ) + 1 := by linarith
+  have hmκ : (0 : ℝ) ≤ (m : ℝ) * κ := mul_nonneg (Nat.cast_nonneg m) hκ
+  have h4 : (0 : ℝ) < 4 * ((m : ℝ) * κ) + 1 := by linarith
   -- a uniform admissible step length δ, from uniform continuity of the primitive of ‖F‖
-  have hΦcont : Continuous (fun t ↦ ∫ s in (0:ℝ)..t, ‖F s‖) := hFint.continuous_primitive 0
-  have huc : UniformContinuousOn (fun t ↦ ∫ s in (0:ℝ)..t, ‖F s‖)
+  have hΦcont : Continuous (fun t ↦ ∫ s in (0 : ℝ)..t, ‖F s‖) := hFint.continuous_primitive 0
+  have huc : UniformContinuousOn (fun t ↦ ∫ s in (0 : ℝ)..t, ‖F s‖)
       (Set.Icc (-1 : ℝ) (T + 1)) :=
     isCompact_Icc.uniformContinuousOn_of_continuous hΦcont.continuousOn
   rw [Metric.uniformContinuousOn_iff] at huc
@@ -251,7 +251,7 @@ theorem affine_ode_exists_global_ac {T : ℝ} (hT : 0 < T)
       exact hδle
     nlinarith [hp, hmκ, hδ0.le]
   -- smallness of ∫‖F‖ over every admissible step interval
-  have hsmall : ∀ t0 ∈ Set.Icc (0:ℝ) T,
+  have hsmall : ∀ t0 ∈ Set.Icc (0 : ℝ) T,
       ∫ s in Set.Icc (t0 - δ) (t0 + δ), ‖F s‖ ≤ 1 / 2 := by
     intro t0 ht0
     have hc : t0 - δ ∈ Set.Icc (-1 : ℝ) (T + 1) :=
@@ -260,10 +260,10 @@ theorem affine_ode_exists_global_ac {T : ℝ} (hT : 0 < T)
       ⟨by linarith [ht0.1, hδ0.le], by linarith [ht0.2]⟩
     have hΔ := hduc _ hc' _ hc (by
       rw [Real.dist_eq, show t0 + δ - (t0 - δ) = 2 * δ from by ring,
-        abs_of_nonneg (by linarith [hδ0.le] : (0:ℝ) ≤ 2 * δ)]
+        abs_of_nonneg (by linarith [hδ0.le] : (0 : ℝ) ≤ 2 * δ)]
       linarith [hδdd, hdd])
     have heq : ∫ s in Set.Icc (t0 - δ) (t0 + δ), ‖F s‖
-        = (∫ s in (0:ℝ)..(t0 + δ), ‖F s‖) - ∫ s in (0:ℝ)..(t0 - δ), ‖F s‖ := by
+        = (∫ s in (0 : ℝ)..(t0 + δ), ‖F s‖) - ∫ s in (0 : ℝ)..(t0 - δ), ‖F s‖ := by
       rw [MeasureTheory.integral_Icc_eq_integral_Ioc,
         ← intervalIntegral.integral_of_le (by linarith [hδ0.le] : t0 - δ ≤ t0 + δ)]
       have hadj := intervalIntegral.integral_add_adjacent_intervals
@@ -272,13 +272,13 @@ theorem affine_ode_exists_global_ac {T : ℝ} (hT : 0 < T)
       linarith [hadj]
     rw [heq]
     rw [Real.dist_eq] at hΔ
-    have h1 := le_abs_self ((∫ s in (0:ℝ)..(t0 + δ), ‖F s‖)
-      - ∫ s in (0:ℝ)..(t0 - δ), ‖F s‖)
+    have h1 := le_abs_self ((∫ s in (0 : ℝ)..(t0 + δ), ‖F s‖)
+      - ∫ s in (0 : ℝ)..(t0 - δ), ‖F s‖)
     linarith [hΔ.le, h1]
   -- continuation: a solution of the integral equation on [0, min ((n+1)δ) T] for every n
   have key : ∀ n : ℕ, ∃ y : ℝ → Fin m → ℝ, Continuous y ∧ y 0 = y₀ ∧
-      ∀ t ∈ Set.Icc (0:ℝ) (min (((n + 1 : ℕ) : ℝ) * δ) T),
-        y t = y₀ + ∫ s in (0:ℝ)..t, affineField A F s (y s) := by
+      ∀ t ∈ Set.Icc (0 : ℝ) (min (((n + 1 : ℕ) : ℝ) * δ) T),
+        y t = y₀ + ∫ s in (0 : ℝ)..t, affineField A F s (y s) := by
     intro n
     induction n with
     | zero =>
@@ -296,7 +296,7 @@ theorem affine_ode_exists_global_ac {T : ℝ} (hT : 0 < T)
       obtain ⟨y, hyc, hy0, hyeq⟩ := ih
       set b : ℝ := min (((n + 1 : ℕ) : ℝ) * δ) T with hbdef
       set b' : ℝ := min (((n + 1 + 1 : ℕ) : ℝ) * δ) T with hb'def
-      have hb0 : (0:ℝ) ≤ b := le_min (mul_nonneg (by positivity) hδ0.le) hT.le
+      have hb0 : (0 : ℝ) ≤ b := le_min (mul_nonneg (by positivity) hδ0.le) hT.le
       have hbT : b ≤ T := min_le_right _ _
       rcases le_total T (((n + 1 : ℕ) : ℝ) * δ) with hTle | hTge
       · -- [0,T] already covered
@@ -324,7 +324,7 @@ theorem affine_ode_exists_global_ac {T : ℝ} (hT : 0 < T)
           have hτ' : τ = b := hτ
           rw [hτ']
           exact hβb.symm
-        have hγy : ∀ s ∈ Set.Icc (0:ℝ) b, (fun τ ↦ if τ ≤ b then y τ else β τ) s = y s :=
+        have hγy : ∀ s ∈ Set.Icc (0 : ℝ) b, (fun τ ↦ if τ ≤ b then y τ else β τ) s = y s :=
           fun s hs ↦ ite_eq_left hs.2
         have hγβ : ∀ s ∈ Set.Icc b b', (fun τ ↦ if τ ≤ b then y τ else β τ) s = β s := by
           intro s hs
@@ -336,25 +336,25 @@ theorem affine_ode_exists_global_ac {T : ℝ} (hT : 0 < T)
             exact hβb.symm
           · exact ite_eq_right hsb
         refine ⟨fun τ ↦ if τ ≤ b then y τ else β τ, hγc, ?_, ?_⟩
-        · change (if (0:ℝ) ≤ b then y 0 else β 0) = y₀
+        · change (if (0 : ℝ) ≤ b then y 0 else β 0) = y₀
           rw [ite_eq_left hb0, hy0]
         · intro t ht
           rcases le_total t b with htb | hbt
           · -- t ≤ b : the inherited piece
-            have htmem : t ∈ Set.Icc (0:ℝ) b := ⟨ht.1, htb⟩
+            have htmem : t ∈ Set.Icc (0 : ℝ) b := ⟨ht.1, htb⟩
             rw [hγy t htmem, hyeq t htmem]
             congr 1
             refine intervalIntegral.integral_congr (fun s hs ↦ ?_)
             rw [Set.uIcc_of_le ht.1] at hs
-            have hsmem : s ∈ Set.Icc (0:ℝ) b := ⟨hs.1, hs.2.trans htb⟩
+            have hsmem : s ∈ Set.Icc (0 : ℝ) b := ⟨hs.1, hs.2.trans htb⟩
             rw [hγy s hsmem]
           · -- b ≤ t : the new piece, spliced through the adjacent-interval identity
             have htβ : t ∈ Set.Icc (b - δ) (b + δ) :=
               ⟨by linarith [hδ0.le], ht.2.trans hb'δ⟩
             have htbb' : t ∈ Set.Icc b b' := ⟨hbt, ht.2⟩
             rw [hγβ t htbb', hβeq t htβ, hyeq b ⟨hb0, le_rfl⟩]
-            have hI1 : (∫ s in (0:ℝ)..b, affineField A F s (y s))
-                = ∫ s in (0:ℝ)..b, affineField A F s
+            have hI1 : (∫ s in (0 : ℝ)..b, affineField A F s (y s))
+                = ∫ s in (0 : ℝ)..b, affineField A F s
                     ((fun τ ↦ if τ ≤ b then y τ else β τ) s) := by
               refine intervalIntegral.integral_congr (fun s hs ↦ ?_)
               rw [Set.uIcc_of_le hb0] at hs

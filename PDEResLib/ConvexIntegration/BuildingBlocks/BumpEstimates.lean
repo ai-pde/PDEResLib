@@ -110,9 +110,9 @@ theorem eLpNorm_pdIter_mul_gbump_le {ψs : Fin d → ℝ → ℝ} (hψ : ∀ i, 
   refine h.trans (le_of_eq ?_)
   congr 1; ring
 
-/-- `‖Σⱼ Fⱼ‖_{L^p} ≤ Σⱼ ‖Fⱼ‖_{L^p}` for continuous vector fields. -/
+/-- `‖Σⱼ Fⱼ‖_{L^p} ≤ Σⱼ ‖Fⱼ‖_{L^p}` for vector fields. -/
 theorem eLpNorm_fun_sum_le' {E : Type*} [NormedAddCommGroup E] {δ : Type*} (s : Finset δ)
-    {F : δ → (Fin d → ℝ) → E} (hF : ∀ j ∈ s, Continuous (F j)) {p : ℝ≥0∞} (hp : 1 ≤ p) :
+    {F : δ → (Fin d → ℝ) → E} {p : ℝ≥0∞} (hp : 1 ≤ p) :
     eLpNorm (fun x ↦ ∑ j ∈ s, F j x) p (vol (Fin d)) ≤ ∑ j ∈ s, eLpNorm (F j) p (vol (Fin d)) := by
   have : (fun x ↦ ∑ j ∈ s, F j x) = ∑ j ∈ s, F j := by funext x; simp [Finset.sum_apply]
   rw [this]
@@ -120,10 +120,10 @@ theorem eLpNorm_fun_sum_le' {E : Type*} [NormedAddCommGroup E] {δ : Type*} (s :
 
 /-- Summing `L¹`-type bounds. -/
 theorem eLpNorm_fun_sum_le_ofReal {E : Type*} [NormedAddCommGroup E] {δ : Type*} [Fintype δ]
-    {F : δ → (Fin d → ℝ) → E} (hF : ∀ j, Continuous (F j)) {X : ℝ}
+    {F : δ → (Fin d → ℝ) → E} {X : ℝ}
     (hX : ∀ j, eLpNorm (F j) 1 (vol (Fin d)) ≤ ENNReal.ofReal X) :
     eLpNorm (fun x ↦ ∑ j, F j x) 1 (vol (Fin d)) ≤ ENNReal.ofReal (Fintype.card δ * X) := by
-  refine (eLpNorm_fun_sum_le' Finset.univ (fun j _ ↦ hF j) le_rfl).trans ?_
+  refine (eLpNorm_fun_sum_le' Finset.univ le_rfl).trans ?_
   calc ∑ j, eLpNorm (F j) 1 (vol (Fin d)) ≤ ∑ _j : δ, ENNReal.ofReal X :=
         Finset.sum_le_sum fun j _ ↦ hX j
     _ = ENNReal.ofReal (Fintype.card δ * X) := by
@@ -208,9 +208,10 @@ theorem eLpNorm_dirAntidiv_le_ofReal {n : ℕ} {σ : Fin (n + 1)} {m : ℕ} (hm 
 end generic
 
 /-- Uniform bound of finitely many smooth periodic families on `[0, 1]`. -/
-theorem exists_bound_fintype {ι α : Type*} [Fintype ι] [Fintype α]
+theorem exists_bound_fintype {ι α : Type*} [Fintype ι] [Finite α]
     {F : α → ℝ → (ι → ℝ) → ℝ} (hF : ∀ a, IsSmoothPeriodic (F a)) :
     ∃ C, 0 ≤ C ∧ ∀ a, ∀ t ∈ Icc (0 : ℝ) 1, ∀ x, |F a t x| ≤ C := by
+  have := Fintype.ofFinite α
   choose C hC0 hC using fun a ↦ (hF a).exists_bound_nonneg 0 1
   refine ⟨∑ a, C a, Finset.sum_nonneg fun a _ ↦ hC0 a, fun a t ht x ↦ ?_⟩
   rw [← Real.norm_eq_abs]

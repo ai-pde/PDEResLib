@@ -54,7 +54,8 @@ theorem exists_forall_exists_le_of_extend {S : ℝ → (ℝ → Y) → X → Pro
   have hfirst : Nonempty State := by
     obtain ⟨b, hb, u, y, h⟩ := hstart
     exact ⟨⟨(b, u, y), hb, h⟩⟩
-  have hnext (p : State) : ∃ q : State, p.val.1 + τ ≤ q.val.1 ∧ EqOn q.val.2.1 p.val.2.1 (Icc 0 p.val.1) := by
+  have hnext (p : State) : ∃ q : State, p.val.1 + τ ≤ q.val.1 ∧
+      EqOn q.val.2.1 p.val.2.1 (Icc 0 p.val.1) := by
     obtain ⟨b', hb', u', y', h, heq⟩ := hext p.property.1 p.property.2
     exact ⟨⟨(b', u', y'), by linarith [p.property.1], h⟩, hb', heq⟩
   choose next hnext_le hnext_eq using hnext
@@ -109,6 +110,7 @@ theorem IsSegmentFamily.exists_forall_of_uniformStep (hP : IsSegmentFamily P) {I
 
 section HalfLine
 
+/-- The intervals `(0, n)` cover `(0, ∞)`. -/
 private theorem iUnion_Ioo_natCast : (⋃ n : ℕ, Ioo (0 : ℝ) n) = Ioi 0 := by
   ext t
   simp only [mem_iUnion, mem_Ioo, mem_Ioi]

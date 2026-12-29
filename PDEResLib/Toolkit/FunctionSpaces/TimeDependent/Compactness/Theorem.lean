@@ -42,6 +42,7 @@ namespace TimeDependent
 
 variable {a b : ℝ} {p r : ℝ≥0∞} {ι : Type*}
 
+/-- The factor `((b - a) / N)^{1/q} K` is as small as we like for a suitable `N ≠ 0`. -/
 private theorem exists_ne_zero_rpow_mul_le {q : ℝ} (hq : 0 < q) {K : ℝ≥0∞}
     (hK : K ≠ ∞) {ε : ℝ} (hε : 0 < ε) :
     ∃ N : ℕ, N ≠ 0 ∧ ENNReal.ofReal ((b - a) / N) ^ q⁻¹ * K ≤ ENNReal.ofReal ε := by
@@ -81,7 +82,8 @@ theorem exists_eLpNorm_sub_cellAverage_le {E : Type*} [NormedAddCommGroup E] [No
   have hgm : AEStronglyMeasurable (g k) (volume.restrict (Ioo a b)) :=
     (hu k).2.1.aestronglyMeasurable
   have hgi : IntegrableOn (g k) (Ioo a b) :=
-    (MemLp.integrable hr ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hr).ne').2 ((hgC k).trans_lt ENNReal.coe_lt_top)))
+    (MemLp.integrable hr ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hr).ne').2
+      ((hgC k).trans_lt ENNReal.coe_lt_top)))
   refine (eLpNorm_sub_cellAverage_le hab hN hp1 hp (hu k) hgi).trans (le_trans ?_ hNε)
   gcongr
   exact (lintegral_enorm_le_eLpNorm hr hgm).trans (mul_le_mul_left (hgC k) _)

@@ -11,9 +11,10 @@ uniformly in `σ ∈ [σ₀, 2)` (`exists_barrier`).
 The profile is the smooth `f(z) = (|z|² + ε)^{−q}` (`barrierFn`), `q ∈ ℕ`. `barrier_key`: for `q`
 large and `ε` small, `𝓜⁻ f(e) ≥ 0` at unit vectors, uniformly in `σ`:
 
-* near `y = 0`, `(a + b)^{−q} + (a − b)^{−q} ≥ a^{−q}(2 + q(q − 1)(b/a)²)` (`inv_pow_add_inv_pow_ge`)
-  and the symmetry `∫_{B_r} ⟪e, y⟫² K = (1/d) ∫_{B_r} |y|² K` (`integral_inner_sq_kernel`, by
-  reflections) give a contribution `≳ q r^{2−σ}`, dominant as `σ → 2`;
+* near `y = 0`, `(a + b)^{−q} + (a − b)^{−q} ≥ a^{−q}(2 + q(q − 1)(b/a)²)`
+  (`inv_pow_add_inv_pow_ge`) and the symmetry `∫_{B_r} ⟪e, y⟫² K = (1/d) ∫_{B_r} |y|² K`
+  (`integral_inner_sq_kernel`, by reflections) give a contribution `≳ q r^{2−σ}`, dominant as
+  `σ → 2`;
 * near `y = −e`, the singularity of `f` (non-integrable as `ε → 0` since `2q ≥ d`,
   `integral_barrierFn_ge`) gives `≳ (2 − σ) ∫_{B_{1/2}} f`, dominant for `σ` away from `2`;
 * elsewhere `δ ≥ −2 f(e)`.
@@ -399,6 +400,203 @@ theorem barrier_case_far {A Lam D r σ σ₀ τ Rσ Y : ℝ} (hA1 : A ≤ 1) (hL
     _ ≤ τ * Y := hY
     _ ≤ (2 - σ) * Y := mul_le_mul_of_nonneg_right hlarge.le hY0
 
+/-- Pointwise lower bound of `F` by the near part `P1`, the part `P2` around `-e` and the far part
+`P3` (step in the proof of `barrier_key`). -/
+private theorem barrier_key_step (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam) (hlL : lam ≤ Lam)
+    (hL : 0 < Lam) {q : ℕ} (hq_def : q = ⌈6 * d * Lam / lam⌉₊ + d + 1) (hq0 : (1 : ℝ) ≤ q) {r : ℝ}
+    (hr : 0 < r) (hr4 : r ≤ 1 / 4) (hr2 : r ^ 2 ≤ 1 / (2 * (q + 2))) (σ : ℝ) {ε : ℝ} (hε : 0 < ε)
+    {e : E} (he : ‖e‖ = 1) {f : E → ℝ} {A : ℝ} (hA_def : A = ((1 + ε) ^ q)⁻¹)
+    (hunit : ∀ y : E, ‖y‖ ^ 2 ≤ 1 / (2 * (q + 2)) → A * (q * ((q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * ‖y‖ ^
+    2)) ≤ secondDiff f e y) {F : E → ℝ}
+    (hF_def : F = fun y ↦ pucciMinusFn lam Lam (secondDiff f e y) * nlKernel d σ y) {P1 : E → ℝ}
+    (hP1_def : P1 = fun y ↦ A * q * (lam * (q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * Lam * ‖y‖ ^ 2) * nlKernel
+    d σ y) {P2 : E → ℝ} (hP2_def : P2 = fun y ↦ lam * f (e + y) * nlKernel d σ y) {P3 : E → ℝ}
+    (hP3_def : P3 = fun y ↦ 2 * Lam * A * nlKernel d σ y) {y : E} (hy : y ∈ ball 0 r) :
+    (ball 0 r).indicator P1 y + (ball (-e) (1 / 2)).indicator P2 y - (ball 0 r)ᶜ.indicator P3 y ≤ F
+    y := by
+  subst hP3_def hP2_def hP1_def hF_def hA_def hq_def
+  set q : ℕ := ⌈6 * d * Lam / lam⌉₊ + d + 1 with hq_def
+  set A : ℝ := ((1 + ε) ^ q)⁻¹ with hA_def
+  set F : E → ℝ := fun y ↦ pucciMinusFn lam Lam (secondDiff f e y) * nlKernel d σ y with hF_def
+  set P1 : E → ℝ := fun y ↦
+    A * q * (lam * (q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * Lam * ‖y‖ ^ 2) * nlKernel d
+      σ y with hP1_def
+  set P2 : E → ℝ := fun y ↦ lam * f (e + y) * nlKernel d σ y with hP2_def
+  set P3 : E → ℝ := fun y ↦ 2 * Lam * A * nlKernel d σ y with hP3_def
+  have hy2 : y ∉ ball (-e) (1 / 2) := by
+    rw [mem_ball, dist_eq_norm, sub_neg_eq_add, not_lt]
+    rw [mem_ball_zero_iff] at hy
+    have := norm_sub_norm_le e (-y)
+    rw [sub_neg_eq_add, norm_neg, he, add_comm] at this
+    linarith
+  rw [indicator_of_mem hy, indicator_of_notMem hy2,
+    indicator_of_notMem (show y ∉ (ball (0 : E) r)ᶜ from not_not.2 hy), add_zero, sub_zero]
+  have hy' : ‖y‖ ^ 2 ≤ 1 / (2 * (q + 2)) := by
+    rw [mem_ball_zero_iff] at hy
+    exact (pow_le_pow_left₀ (norm_nonneg y) hy.le 2).trans hr2
+  have h1 := hunit y hy'
+  have hAq : 0 ≤ A * q := by positivity
+  have h2 := pucciMinusFn_mono hl.le hL.le h1
+  rw [show A * (q * ((q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * ‖y‖ ^ 2)) =
+    (A * q) * ((q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * ‖y‖ ^ 2) by ring,
+    pucciMinusFn_mul hAq] at h2
+  have h3 := le_pucciMinusFn_sub hlL (a := (q - 1) * ⟪e, y⟫ ^ 2 / 2) (b := 2 * ‖y‖ ^ 2)
+    (by have : (0 : ℝ) ≤ q - 1 := by linarith
+        positivity) (by positivity)
+  have h4 : A * q * (lam * (q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * Lam * ‖y‖ ^ 2) ≤
+      pucciMinusFn lam Lam (secondDiff f e y) := by
+    refine le_trans ?_ h2
+    rw [show lam * (q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * Lam * ‖y‖ ^ 2 =
+      lam * ((q - 1) * ⟪e, y⟫ ^ 2 / 2) - Lam * (2 * ‖y‖ ^ 2) by ring]
+    exact mul_le_mul_of_nonneg_left h3 hAq
+  exact mul_le_mul_of_nonneg_right h4 (nlKernel_nonneg σ y)
+
+/-- The integral of the lower bound splits into the integrals over the three regions (step in the
+proof of `barrier_key`). -/
+private theorem barrier_key_hLeq {r : ℝ} {e : E}
+    {P1 P2 P3 : E → ℝ} (hP1 : IntegrableOn P1 (ball (0 : E) r))
+    (hP2 : IntegrableOn P2 (ball (-e) (1 / 2))) (hP3 : IntegrableOn P3 (ball (0 : E) r)ᶜ) : ∫ y,
+    ((ball (0 : E) r).indicator P1 y + (ball (-e) (1 / 2)).indicator P2 y - (ball (0 : E)
+    r)ᶜ.indicator P3 y) = (∫ y in ball (0 : E) r, P1 y) + (∫ y in ball (-e) (1 / 2), P2 y) - ∫ y in
+    (ball (0 : E) r)ᶜ, P3 y := by
+  have e1 := integral_sub ((hP1.integrable_indicator measurableSet_ball).add
+    (hP2.integrable_indicator measurableSet_ball))
+    (hP3.integrable_indicator measurableSet_ball.compl)
+  have e2 := integral_add (hP1.integrable_indicator measurableSet_ball)
+    (hP2.integrable_indicator measurableSet_ball)
+  simp only [Pi.add_apply] at e1
+  rw [e1, e2, integral_indicator measurableSet_ball, integral_indicator measurableSet_ball,
+    integral_indicator measurableSet_ball.compl]
+
+/-- Lower bound of the near part, the integral of `P1` over the ball of radius `r` (step in the
+proof of `barrier_key`). -/
+private theorem barrier_key_hI1 (hd : 0 < d) {lam Lam ω : ℝ}
+    (hω_def : ω = volume.real (ball (0 : E) 1)) (hω : 0 < ω) {q : ℕ}
+    (hq_def : q = ⌈6 * d * Lam / lam⌉₊ + d + 1) (hkey : 3 * Lam ≤ lam * (q - 1) / (2 * d))
+    (hq1n : 1 ≤ q) {r : ℝ} (hr : 0 < r) {σ : ℝ} (hσ2 : σ < 2) (ε : ℝ) {e : E} (he : ‖e‖ = 1) {A : ℝ}
+    (hA_def : A = ((1 + ε) ^ q)⁻¹) (hA : 0 < A) {P1 : E → ℝ}
+    (hP1_def : P1 = fun y ↦ A * q * (lam * (q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * Lam * ‖y‖ ^ 2) * nlKernel
+    d σ y) (hJ2 : IntegrableOn (fun y ↦ ‖y‖ ^ 2 * nlKernel d σ y) (ball 0 r) volume)
+    (hJ1 : IntegrableOn (fun y : E ↦ ⟪e, y⟫ ^ 2 * nlKernel d σ y) (ball 0 r)) :
+    A * q * Lam * (d * ω * r ^ (2 - σ)) ≤ (2 - σ) * ∫ y in ball (0 : E) r, P1 y := by
+  subst hP1_def hA_def hq_def hω_def
+  set ω : ℝ := volume.real (ball (0 : E) 1) with hω_def
+  set q : ℕ := ⌈6 * d * Lam / lam⌉₊ + d + 1 with hq_def
+  set A : ℝ := ((1 + ε) ^ q)⁻¹ with hA_def
+  set P1 : E → ℝ := fun y ↦
+    A * q * (lam * (q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * Lam * ‖y‖ ^ 2) * nlKernel d
+      σ y with hP1_def
+  have e1 : ∫ y in ball (0 : E) r, P1 y = A * q * lam * (q - 1) / 2 *
+      (∫ y in ball (0 : E) r, ⟪e, y⟫ ^ 2 * nlKernel d σ y) -
+      2 * A * q * Lam * ∫ y in ball (0 : E) r, ‖y‖ ^ 2 * nlKernel d σ y := by
+    have h := integral_sub (hJ1.const_mul (A * q * lam * (q - 1) / 2))
+      (hJ2.const_mul (2 * A * q * Lam))
+    rw [integral_const_mul, integral_const_mul] at h
+    rw [← h]
+    congr 1; funext y; simp only [P1]; ring
+  rw [e1, integral_inner_sq_kernel hd hσ2 hr he]
+  have k1 := integral_ball_kernel_sq hd hσ2 hr (d := d)
+  rw [← hω_def] at k1
+  set J := ∫ y in ball (0 : E) r, ‖y‖ ^ 2 * nlKernel d σ y
+  have hJ : 0 ≤ (2 - σ) * J := by rw [k1]; positivity
+  have e2 : (2 - σ) * (A * q * lam * (q - 1) / 2 * (1 / d * J) - 2 * A * q * Lam * J) =
+      A * q * (lam * (q - 1) / (2 * d) - 2 * Lam) * ((2 - σ) * J) := by
+    field_simp
+  rw [e2, k1]
+  have hX : 0 ≤ A * q * (d * ω * r ^ (2 - σ)) :=
+    mul_nonneg (mul_nonneg hA.le (Nat.cast_nonneg q))
+      (mul_nonneg (mul_nonneg (Nat.cast_nonneg d) hω.le) (Real.rpow_nonneg hr.le _))
+  have h5 : Lam ≤ lam * (q - 1) / (2 * d) - 2 * Lam := by linarith only [hkey]
+  have h6 := mul_le_mul_of_nonneg_left h5 hX
+  calc A * q * Lam * (d * ω * r ^ (2 - σ)) = A * q * (d * ω * r ^ (2 - σ)) * Lam := by ring
+    _ ≤ A * q * (d * ω * r ^ (2 - σ)) * (lam * (q - 1) / (2 * d) - 2 * Lam) := h6
+    _ = _ := by ring
+
+/-- Lower bound of the integral of `P2` over the ball around `-e` (step in the proof of
+`barrier_key`). -/
+private theorem barrier_key_hI2 {lam : ℝ} (Lam : ℝ) {σ₀ : ℝ} (hl : 0 < lam) (hσ₀ : 0 < σ₀)
+    (hd1 : (1 : ℝ) ≤ d) {ω : ℝ} (hω_def : ω = volume.real (ball (0 : E) 1)) {q : ℕ}
+    (hq_def : q = ⌈6 * d * Lam / lam⌉₊ + d + 1) {r : ℝ} (hr : 0 < r) (hr4 : r ≤ 1 / 4) {c₃ : ℝ}
+    (hc₃_def : c₃ = (3 / 2) ^ (-((d : ℝ) + 2))) (hc₃ : 0 < c₃) {Istar : ℝ} {K : ℕ}
+    (hK : Istar ≤ K * (ω / 2 ^ (q + 1))) {σ : ℝ} (hσ : σ₀ ≤ σ) (hσ2 : σ < 2) {e : E} (he : ‖e‖ = 1)
+    {f : E → ℝ} (hf0 : ∀ z, 0 ≤ f z) (hfint : IntegrableOn f (ball 0 (1 / 2)) volume)
+    (hflow : (↑K : ℝ) * (ω / 2 ^ (q + 1)) ≤ ∫ z in ball 0 (1 / 2), f z) {P2 : E → ℝ}
+    (hP2_def : P2 = fun y ↦ lam * f (e + y) * nlKernel d σ y)
+    (hsub12 : ball (-e) (1 / 2) ⊆ (ball (0 : E) (1 / 2))ᶜ)
+    (hP2 : IntegrableOn P2 (ball (-e) (1 / 2))) : lam * c₃ * Istar ≤ ∫ y in ball (-e) (1 / 2), P2 y
+    := by
+  subst hP2_def hq_def hω_def
+  set ω : ℝ := volume.real (ball (0 : E) 1) with hω_def
+  set q : ℕ := ⌈6 * d * Lam / lam⌉₊ + d + 1 with hq_def
+  set P2 : E → ℝ := fun y ↦ lam * f (e + y) * nlKernel d σ y with hP2_def
+  have hb : ∀ y : E, e + y ∈ ball (0 : E) (1 / 2) ↔ y ∈ ball (-e) (1 / 2) := fun y ↦ by
+    simp only [mem_ball, dist_eq_norm, sub_neg_eq_add, sub_zero, add_comm]
+  have hind : ∀ y : E, (ball (-e) (1 / 2)).indicator (fun y ↦ f (e + y)) y =
+      (ball (0 : E) (1 / 2)).indicator f (e + y) := fun y ↦ by
+    by_cases hy : y ∈ ball (-e) (1 / 2)
+    · rw [indicator_of_mem hy, indicator_of_mem ((hb y).2 hy)]
+    · rw [indicator_of_notMem hy, indicator_of_notMem (fun h ↦ hy ((hb y).1 h))]
+  have htrans : ∫ y in ball (-e) (1 / 2), f (e + y) = ∫ z in ball (0 : E) (1 / 2), f z := by
+    rw [← integral_indicator measurableSet_ball, ← integral_indicator measurableSet_ball,
+      ← integral_add_left_eq_self ((ball (0 : E) (1 / 2)).indicator f) e]
+    exact congrArg _ (funext hind)
+  have hfint' : IntegrableOn (fun y ↦ f (e + y)) (ball (-e) (1 / 2)) := by
+    have := (hfint.integrable_indicator measurableSet_ball).comp_add_left e
+    rw [← integrable_indicator_iff measurableSet_ball]
+    exact this.congr (.of_forall fun y ↦ (hind y).symm)
+  calc lam * c₃ * Istar ≤ lam * c₃ * (K * (ω / 2 ^ (q + 1))) :=
+        mul_le_mul_of_nonneg_left hK (by positivity)
+    _ ≤ lam * c₃ * ∫ z in ball (0 : E) (1 / 2), f z :=
+        mul_le_mul_of_nonneg_left hflow (by positivity)
+    _ = ∫ y in ball (-e) (1 / 2), lam * c₃ * f (e + y) := by
+        rw [integral_const_mul, htrans]
+    _ ≤ ∫ y in ball (-e) (1 / 2), P2 y := by
+        refine setIntegral_mono_on (hfint'.const_mul _) hP2 measurableSet_ball fun y hy ↦ ?_
+        simp only [P2]
+        rw [mul_right_comm]
+        refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg hl.le (hf0 _))
+        have hy1 : 1 / 2 ≤ ‖y‖ := by simpa using hsub12 hy
+        have hy2 : ‖y‖ ≤ 3 / 2 := by
+          rw [mem_ball, dist_eq_norm, sub_neg_eq_add] at hy
+          have := norm_sub_le (y + e) e
+          rw [add_sub_cancel_right, he] at this
+          linarith
+        simp only [hc₃_def, nlKernel]
+        calc (3 / 2 : ℝ) ^ (-((d : ℝ) + 2)) ≤ (3 / 2) ^ (-((d : ℝ) + σ)) :=
+              Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+          _ ≤ ‖y‖ ^ (-((d : ℝ) + σ)) :=
+              Real.rpow_le_rpow_of_nonpos (by linarith) hy2 (by linarith)
+
+/-- The far part `I3` is controlled by the near part `I1` or by `I2` (step in the proof of
+`barrier_key`). -/
+private theorem barrier_key_hcase {Lam σ₀ : ℝ} (hσ₀ : 0 < σ₀)
+    (hL : 0 < Lam) {ω : ℝ} {q : ℕ} {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) {τ : ℝ}
+    (hτ_def : τ = (↑q : ℝ) * r ^ 4 * σ₀ / 2) {σ : ℝ} (hσ : σ₀ ≤ σ) (hσ2 : σ < 2)
+    (hσ0 : 0 < σ) {A : ℝ} (hA : 0 < A) (hA1 : A ≤ 1) (hr2σ : r ^ (2 - σ) = r ^ 2 * r ^ (-σ))
+    (hrσ : r ^ (-σ) ≤ (r ^ 2)⁻¹) (hrσ0 : 0 ≤ r ^ (-σ)) {I1 : ℝ}
+    (hI1 : A * (↑q : ℝ) * Lam * ((↑d : ℝ) * ω * r ^ (2 - σ)) ≤ (2 - σ) * I1) {I2 : ℝ}
+    (hI2' : 0 ≤ I2) (hY : 4 * Lam * ((↑d : ℝ) * ω) / (σ₀ * r ^ 2) ≤ τ * I2) {I3 : ℝ}
+    (hI3 : (2 - σ) * I3 = 2 * Lam * A * (2 - σ) * ((↑d : ℝ) * ω * r ^ (-σ) / σ))
+    (hdω : 0 ≤ (↑d : ℝ) * ω) : (2 - σ) * I3 ≤ (2 - σ) * I1 ∨ (2 - σ) * I3 ≤ (2 - σ) * I2 := by
+  rw [hI3]
+  rcases le_or_gt (2 - σ) τ with hsmall | hlarge
+  · left
+    have := barrier_case_near hA.le hL.le hdω hσ0 hσ hσ₀ hr hr1 (by positivity : (0 : ℝ) ≤ q)
+      hτ_def hsmall hrσ0
+    rw [hr2σ] at hI1
+    have e : 2 * Lam * A * (2 - σ) * (↑d * ω * r ^ (-σ) / σ) =
+        2 * Lam * A * (2 - σ) * (↑d * ω * r ^ (-σ) / σ) := rfl
+    calc 2 * Lam * A * (2 - σ) * (↑d * ω * r ^ (-σ) / σ)
+        = 2 * Lam * A * (2 - σ) * ((d * ω) * r ^ (-σ) / σ) := by ring
+      _ ≤ A * q * Lam * ((d * ω) * (r ^ 2 * r ^ (-σ))) := this
+      _ = A * q * Lam * (d * ω * (r ^ 2 * r ^ (-σ))) := by ring
+      _ ≤ (2 - σ) * I1 := hI1
+  · right
+    have := barrier_case_far hA1 hL.le hdω hσ0 hσ hσ₀ hσ2 hr hrσ hrσ0 hlarge hY hI2'
+    calc 2 * Lam * A * (2 - σ) * (↑d * ω * r ^ (-σ) / σ)
+        = 2 * Lam * A * (2 - σ) * ((d * ω) * r ^ (-σ) / σ) := by ring
+      _ ≤ (2 - σ) * I2 := this
+
 variable (d) in
 /-- **The key estimate**: for `q` large and `ε` small, `𝓜⁻_σ f(e) ≥ 0` at every unit vector `e`,
 uniformly in `σ ∈ [σ₀, 2)`. Near `y = 0` the second-order expansion of `f` gives a positive
@@ -495,33 +693,8 @@ theorem barrier_key (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL : lam
   have hLF : ∀ y, (ball (0 : E) r).indicator P1 y + (ball (-e) (1 / 2)).indicator P2 y -
       (ball (0 : E) r)ᶜ.indicator P3 y ≤ F y := fun y ↦ by
     by_cases hy : y ∈ ball (0 : E) r
-    · have hy2 : y ∉ ball (-e) (1 / 2) := by
-        rw [mem_ball, dist_eq_norm, sub_neg_eq_add, not_lt]
-        rw [mem_ball_zero_iff] at hy
-        have := norm_sub_norm_le e (-y)
-        rw [sub_neg_eq_add, norm_neg, he, add_comm] at this
-        linarith
-      rw [indicator_of_mem hy, indicator_of_notMem hy2,
-        indicator_of_notMem (show y ∉ (ball (0 : E) r)ᶜ from not_not.2 hy), add_zero, sub_zero]
-      have hy' : ‖y‖ ^ 2 ≤ 1 / (2 * (q + 2)) := by
-        rw [mem_ball_zero_iff] at hy
-        exact (pow_le_pow_left₀ (norm_nonneg y) hy.le 2).trans hr2
-      have h1 := hunit y hy'
-      have hAq : 0 ≤ A * q := by positivity
-      have h2 := pucciMinusFn_mono hl.le hL.le h1
-      rw [show A * (q * ((q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * ‖y‖ ^ 2)) =
-        (A * q) * ((q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * ‖y‖ ^ 2) by ring,
-        pucciMinusFn_mul hAq] at h2
-      have h3 := le_pucciMinusFn_sub hlL (a := (q - 1) * ⟪e, y⟫ ^ 2 / 2) (b := 2 * ‖y‖ ^ 2)
-        (by have : (0 : ℝ) ≤ q - 1 := by linarith
-            positivity) (by positivity)
-      have h4 : A * q * (lam * (q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * Lam * ‖y‖ ^ 2) ≤
-          pucciMinusFn lam Lam (secondDiff f e y) := by
-        refine le_trans ?_ h2
-        rw [show lam * (q - 1) * ⟪e, y⟫ ^ 2 / 2 - 2 * Lam * ‖y‖ ^ 2 =
-          lam * ((q - 1) * ⟪e, y⟫ ^ 2 / 2) - Lam * (2 * ‖y‖ ^ 2) by ring]
-        exact mul_le_mul_of_nonneg_left h3 hAq
-      exact mul_le_mul_of_nonneg_right h4 (nlKernel_nonneg σ y)
+    · exact barrier_key_step hd hl hlL hL rfl hq0 hr hr4 hr2 σ hε he rfl hunit rfl rfl rfl rfl hy (q
+        := q) (A := A) (F := F) (P1 := P1) (P2 := P2) (P3 := P3)
     · rw [indicator_of_notMem hy, indicator_of_mem (show y ∈ (ball (0 : E) r)ᶜ from hy), zero_add]
       by_cases hy2 : y ∈ ball (-e) (1 / 2)
       · rw [indicator_of_mem hy2]
@@ -572,87 +745,20 @@ theorem barrier_key (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL : lam
     ((hP1.integrable_indicator measurableSet_ball).add
       (hP2.integrable_indicator measurableSet_ball)).sub
       (hP3.integrable_indicator measurableSet_ball.compl)
-  have hLeq : ∫ y, ((ball (0 : E) r).indicator P1 y + (ball (-e) (1 / 2)).indicator P2 y -
-      (ball (0 : E) r)ᶜ.indicator P3 y) =
-      (∫ y in ball (0 : E) r, P1 y) + (∫ y in ball (-e) (1 / 2), P2 y) -
-        ∫ y in (ball (0 : E) r)ᶜ, P3 y := by
-    have e1 := integral_sub ((hP1.integrable_indicator measurableSet_ball).add
-      (hP2.integrable_indicator measurableSet_ball))
-      (hP3.integrable_indicator measurableSet_ball.compl)
-    have e2 := integral_add (hP1.integrable_indicator measurableSet_ball)
-      (hP2.integrable_indicator measurableSet_ball)
-    simp only [Pi.add_apply] at e1
-    rw [e1, e2, integral_indicator measurableSet_ball, integral_indicator measurableSet_ball,
-      integral_indicator measurableSet_ball.compl]
+  have hLeq : ∫ y, ((ball (0 : E) r).indicator P1 y + (ball (-e) (1 / 2)).indicator P2 y - (ball (0
+      : E) r)ᶜ.indicator P3 y) = (∫ y in ball (0 : E) r, P1 y) + (∫ y in ball (-e) (1 / 2), P2 y) -
+      ∫ y in (ball (0 : E) r)ᶜ, P3 y := barrier_key_hLeq hP1 hP2 hP3
   -- the three integrals
-  have hI1 : A * q * Lam * (d * ω * r ^ (2 - σ)) ≤ (2 - σ) * ∫ y in ball (0 : E) r, P1 y := by
-    have e1 : ∫ y in ball (0 : E) r, P1 y = A * q * lam * (q - 1) / 2 *
-        (∫ y in ball (0 : E) r, ⟪e, y⟫ ^ 2 * nlKernel d σ y) -
-        2 * A * q * Lam * ∫ y in ball (0 : E) r, ‖y‖ ^ 2 * nlKernel d σ y := by
-      have h := integral_sub (hJ1.const_mul (A * q * lam * (q - 1) / 2))
-        (hJ2.const_mul (2 * A * q * Lam))
-      rw [integral_const_mul, integral_const_mul] at h
-      rw [← h]
-      congr 1; funext y; simp only [P1]; ring
-    rw [e1, integral_inner_sq_kernel hd hσ2 hr he]
-    have k1 := integral_ball_kernel_sq hd hσ2 hr (d := d)
-    rw [← hω_def] at k1
-    set J := ∫ y in ball (0 : E) r, ‖y‖ ^ 2 * nlKernel d σ y
-    have hJ : 0 ≤ (2 - σ) * J := by rw [k1]; positivity
-    have e2 : (2 - σ) * (A * q * lam * (q - 1) / 2 * (1 / d * J) - 2 * A * q * Lam * J) =
-        A * q * (lam * (q - 1) / (2 * d) - 2 * Lam) * ((2 - σ) * J) := by
-      field_simp
-    rw [e2, k1]
-    have hX : 0 ≤ A * q * (d * ω * r ^ (2 - σ)) :=
-      mul_nonneg (mul_nonneg hA.le (Nat.cast_nonneg q))
-        (mul_nonneg (mul_nonneg (Nat.cast_nonneg d) hω.le) (Real.rpow_nonneg hr.le _))
-    have h5 : Lam ≤ lam * (q - 1) / (2 * d) - 2 * Lam := by linarith only [hkey]
-    have h6 := mul_le_mul_of_nonneg_left h5 hX
-    calc A * q * Lam * (d * ω * r ^ (2 - σ)) = A * q * (d * ω * r ^ (2 - σ)) * Lam := by ring
-      _ ≤ A * q * (d * ω * r ^ (2 - σ)) * (lam * (q - 1) / (2 * d) - 2 * Lam) := h6
-      _ = _ := by ring
+  have hI1 : A * q * Lam * (d * ω * r ^ (2 - σ)) ≤ (2 - σ) * ∫ y in ball (0 : E) r, P1 y :=
+      barrier_key_hI1 hd hω_def hω rfl hkey hq1n hr hσ2 ε he rfl hA rfl hJ2 hJ1 (q := q) (A := A)
+      (P1 := P1)
   have hI3 : (2 - σ) * ∫ y in (ball (0 : E) r)ᶜ, P3 y =
       2 * Lam * A * (2 - σ) * (d * ω * r ^ (-σ) / σ) := by
     simp only [P3]
     rw [integral_const_mul, integral_compl_ball_kernel hd hσ0 hr, ← hω_def]; ring
-  have hI2 : lam * c₃ * Istar ≤ ∫ y in ball (-e) (1 / 2), P2 y := by
-    have hb : ∀ y : E, e + y ∈ ball (0 : E) (1 / 2) ↔ y ∈ ball (-e) (1 / 2) := fun y ↦ by
-      simp only [mem_ball, dist_eq_norm, sub_neg_eq_add, sub_zero, add_comm]
-    have hind : ∀ y : E, (ball (-e) (1 / 2)).indicator (fun y ↦ f (e + y)) y =
-        (ball (0 : E) (1 / 2)).indicator f (e + y) := fun y ↦ by
-      by_cases hy : y ∈ ball (-e) (1 / 2)
-      · rw [indicator_of_mem hy, indicator_of_mem ((hb y).2 hy)]
-      · rw [indicator_of_notMem hy, indicator_of_notMem (fun h ↦ hy ((hb y).1 h))]
-    have htrans : ∫ y in ball (-e) (1 / 2), f (e + y) = ∫ z in ball (0 : E) (1 / 2), f z := by
-      rw [← integral_indicator measurableSet_ball, ← integral_indicator measurableSet_ball,
-        ← integral_add_left_eq_self ((ball (0 : E) (1 / 2)).indicator f) e]
-      exact congrArg _ (funext hind)
-    have hfint' : IntegrableOn (fun y ↦ f (e + y)) (ball (-e) (1 / 2)) := by
-      have := (hfint.integrable_indicator measurableSet_ball).comp_add_left e
-      rw [← integrable_indicator_iff measurableSet_ball]
-      exact this.congr (.of_forall fun y ↦ (hind y).symm)
-    calc lam * c₃ * Istar ≤ lam * c₃ * (K * (ω / 2 ^ (q + 1))) :=
-          mul_le_mul_of_nonneg_left hK (by positivity)
-      _ ≤ lam * c₃ * ∫ z in ball (0 : E) (1 / 2), f z :=
-          mul_le_mul_of_nonneg_left hflow (by positivity)
-      _ = ∫ y in ball (-e) (1 / 2), lam * c₃ * f (e + y) := by
-          rw [integral_const_mul, htrans]
-      _ ≤ ∫ y in ball (-e) (1 / 2), P2 y := by
-          refine setIntegral_mono_on (hfint'.const_mul _) hP2 measurableSet_ball fun y hy ↦ ?_
-          simp only [P2]
-          rw [mul_right_comm]
-          refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg hl.le (hf0 _))
-          have hy1 : 1 / 2 ≤ ‖y‖ := by simpa using hsub12 hy
-          have hy2 : ‖y‖ ≤ 3 / 2 := by
-            rw [mem_ball, dist_eq_norm, sub_neg_eq_add] at hy
-            have := norm_sub_le (y + e) e
-            rw [add_sub_cancel_right, he] at this
-            linarith
-          simp only [hc₃_def, nlKernel]
-          calc (3 / 2 : ℝ) ^ (-((d : ℝ) + 2)) ≤ (3 / 2) ^ (-((d : ℝ) + σ)) :=
-                Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
-            _ ≤ ‖y‖ ^ (-((d : ℝ) + σ)) :=
-                Real.rpow_le_rpow_of_nonpos (by linarith) hy2 (by linarith)
+  have hI2 : lam * c₃ * Istar ≤ ∫ y in ball (-e) (1 / 2), P2 y := barrier_key_hI2 Lam hl hσ₀ hd1 rfl
+      rfl hr hr4 hc₃_def hc₃ hK hσ hσ2 he hf0 hfint hflow rfl hsub12 hP2 (ω := ω) (q := q) (P2 :=
+      P2)
   -- conclusion
   rw [nonlocalPucciMinus_eq]
   have hmono := integral_mono hLint hFint hLF
@@ -673,25 +779,8 @@ theorem barrier_key (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL : lam
   clear_value I1 I2 I3 G
   have hT1 : 0 ≤ (2 - σ) * I1 := le_trans (by positivity) hI1
   have hdω : (0 : ℝ) ≤ d * ω := by positivity
-  have hcase : (2 - σ) * I3 ≤ (2 - σ) * I1 ∨ (2 - σ) * I3 ≤ (2 - σ) * I2 := by
-    rw [hI3]
-    rcases le_or_gt (2 - σ) τ with hsmall | hlarge
-    · left
-      have := barrier_case_near hA.le hL.le hdω hσ0 hσ hσ₀ hr hr1 (by positivity : (0 : ℝ) ≤ q)
-        hτ_def hsmall hrσ0
-      rw [hr2σ] at hI1
-      have e : 2 * Lam * A * (2 - σ) * (↑d * ω * r ^ (-σ) / σ) =
-          2 * Lam * A * (2 - σ) * (↑d * ω * r ^ (-σ) / σ) := rfl
-      calc 2 * Lam * A * (2 - σ) * (↑d * ω * r ^ (-σ) / σ)
-          = 2 * Lam * A * (2 - σ) * ((d * ω) * r ^ (-σ) / σ) := by ring
-        _ ≤ A * q * Lam * ((d * ω) * (r ^ 2 * r ^ (-σ))) := this
-        _ = A * q * Lam * (d * ω * (r ^ 2 * r ^ (-σ))) := by ring
-        _ ≤ (2 - σ) * I1 := hI1
-    · right
-      have := barrier_case_far hA1 hL.le hdω hσ0 hσ hσ₀ hσ2 hr hrσ hrσ0 hlarge hY hI2'
-      calc 2 * Lam * A * (2 - σ) * (↑d * ω * r ^ (-σ) / σ)
-          = 2 * Lam * A * (2 - σ) * ((d * ω) * r ^ (-σ) / σ) := by ring
-        _ ≤ (2 - σ) * I2 := this
+  have hcase : (2 - σ) * I3 ≤ (2 - σ) * I1 ∨ (2 - σ) * I3 ≤ (2 - σ) * I2 := barrier_key_hcase
+      hσ₀ hL hr hr1 hτ_def hσ hσ2 hσ0 hA hA1 hr2σ hrσ hrσ0 hI1 hI2' hY hI3 hdω
   have hsum : (2 - σ) * (I1 + I2 - I3) ≤ (2 - σ) * G :=
     mul_le_mul_of_nonneg_left hmono h2σ.le
   have hT2 : 0 ≤ (2 - σ) * I2 := mul_nonneg h2σ.le hI2'

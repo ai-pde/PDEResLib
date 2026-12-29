@@ -9,7 +9,8 @@ Parabolic Equations*, Ch. II), Lieberman (Ch. VI).
 
 * `energy_parabolicCyl` — the **cylinder energy estimate**: averaging the two-time energy inequality
   over `t₁ ∈ (t − r², t − ρ²]` gives, for `ρ < r ≤ R`,
-  `ess sup_{(t−ρ², t]} ∫_{B_ρ} (u−k)₊² , ∫∫_{Q_ρ ∩ {u>k}} g² ≤ ((r²−ρ²)⁻¹ + γ (r−ρ)^{−2}) ∫∫_{Q_r} (u−k)₊²`;
+  `ess sup_{(t−ρ², t]} ∫_{B_ρ} (u−k)₊² , ∫∫_{Q_ρ ∩ {u>k}} g² ≤ ((r²−ρ²)⁻¹ + γ (r−ρ)^{−2}) ∫∫_{Q_r}
+  (u−k)₊²`;
 * `ae_le_add_of_memPDGPlus` — **local boundedness** (De Giorgi's first lemma, parabolic): the
   parabolic Sobolev inequality, the energy estimate and Chebyshev give the recurrence
   `Y(h, ρ) ≤ C (r−ρ)^{−2} (h−k)^{−2κ} Y(k, r)^{1+κ}`, `κ = 2/(ν+2)`, for the normalized
@@ -64,7 +65,8 @@ theorem setLIntegral_Ioc_prod_inter_le_of_ae {f : ℝ × Y → ℝ≥0∞} {a T 
         have ha' : a' < T := max_lt haT (by linarith [show (0 : ℝ) < 1 / (n + 1) by positivity])
         have hne : (ae (volume.restrict (Ioc a' T))).NeBot :=
           ae_restrict_neBot.2 (by simp [Real.volume_Ioc, ha'])
-        obtain ⟨t, ht, hct⟩ := ((ae_restrict_mem (μ := volume) (measurableSet_Ioc (a := a') (b := T))).and
+        obtain ⟨t, ht, hct⟩ :=
+          ((ae_restrict_mem (μ := volume) (measurableSet_Ioc (a := a') (b := T))).and
           (ae_restrict_of_ae_restrict_of_subset
             (Ioc_subset_Ioc_left (le_max_left a (T - 1 / (n + 1)))) h)).exists
         refine le_trans (lintegral_mono_set (inter_subset_inter_left _ (prod_mono
@@ -146,8 +148,8 @@ theorem measure_thetaCyl_lt_top (BY : BallFamily Y μY) (z : ℝ × Y) (θ r : �
 
 variable (P : ParabolicEnergySetting Y μY)
 
-/-- The **two-time energy inequality on `Q^θ_R(z)`**: for balls `B(x, ρ) ⊂ B(x, r)`, `r ≤ R`, and a.e.
-`t₁ < t₂` in `(t − θR², t]`. -/
+/-- The **two-time energy inequality on `Q^θ_R(z)`**: for balls `B(x, ρ) ⊂ B(x, r)`, `r ≤ R`, and
+a.e. `t₁ < t₂` in `(t − θR², t]`. -/
 def EnergyPlusOn (γ θ : ℝ) (z : ℝ × Y) (R : ℝ) (u g : ℝ × Y → ℝ) : Prop :=
   ∀ r, r ≤ R → ∀ ρ, 0 < ρ → ρ < r → ∀ k : ℝ,
     ∀ᵐ t₁ ∂(volume.restrict (Ioc (z.1 - θ * R ^ 2) z.1)), ∀ᵐ t₂ ∂(volume.restrict (Ioc t₁ z.1)),
@@ -179,7 +181,8 @@ theorem energy_thetaCyl {γ θ : ℝ} (hθ : 0 < θ) {z : ℝ × Y} {R : ℝ} {u
         ∫⁻ y in thetaCyl P.spatial z θ r, ENNReal.ofReal (max (u y - k) 0 ^ 2) ∂(volume.prod μY) ∧
     ∫⁻ y in thetaCyl P.spatial z θ ρ ∩ {y | k < u y}, ENNReal.ofReal (g y ^ 2) ∂(volume.prod μY) ≤
       (ENNReal.ofReal ((θ * (r ^ 2 - ρ ^ 2))⁻¹) + ENNReal.ofReal (γ * (r - ρ) ^ (-2 : ℝ))) *
-        ∫⁻ y in thetaCyl P.spatial z θ r, ENNReal.ofReal (max (u y - k) 0 ^ 2) ∂(volume.prod μY) := by
+        ∫⁻ y in thetaCyl P.spatial z θ r,
+        ENNReal.ofReal (max (u y - k) 0 ^ 2) ∂(volume.prod μY) := by
   have hr : 0 < r := hρ.trans hρr
   set Yr := ∫⁻ y in thetaCyl P.spatial z θ r, ENNReal.ofReal (max (u y - k) 0 ^ 2)
     ∂(volume.prod μY) with hYr
@@ -269,8 +272,8 @@ theorem recurrence_coeff_le {γ θ ρ r R : ℝ} (hγ : 0 ≤ γ) (hθ : 0 < θ)
 
 /-- **The De Giorgi recurrence** on `Q^θ`: for `R/2 ≤ ρ < r ≤ R` and levels `k < k'`, the parabolic
 Sobolev inequality on `Q^θ_{r̄}`, `r̄ = (ρ + r)/2`, the energy estimate on `Q^θ_{r̄} ⊆ Q^θ_r` and
-Chebyshev give `∫∫_{Q^θ_ρ} (u−k')₊² ≤ S(θ) (12 + 8γ)/θ (R/(r−ρ))² (Y/((k'−k)² |Q^θ_{R/2}|))^κ Y` with
-`Y = ∫∫_{Q^θ_r} (u−k)₊²` and `κ = 2/(ν+2)`. -/
+Chebyshev give `∫∫_{Q^θ_ρ} (u−k')₊² ≤ S(θ) (12 + 8γ)/θ (R/(r−ρ))² (Y/((k'−k)² |Q^θ_{R/2}|))^κ Y`
+with `Y = ∫∫_{Q^θ_r} (u−k)₊²` and `κ = 2/(ν+2)`. -/
 theorem recurrence_thetaCyl {γ θ : ℝ} (hγ : 0 ≤ γ) (hθ : 0 < θ) (hθ1 : θ ≤ 1) {z : ℝ × Y} {R : ℝ}
     {u g : ℝ × Y → ℝ} (hadm : (u, g) ∈ P.adm z R) (h : EnergyPlusOn P γ θ z R u g)
     {ρ r k k' : ℝ} (hρ : R / 2 ≤ ρ) (hρr : ρ < r) (hrR : r ≤ R) (hk : k < k') :
@@ -300,7 +303,8 @@ theorem recurrence_thetaCyl {γ θ : ℝ} (hγ : 0 ≤ γ) (hθ : 0 < θ) (hθ1 
     P.adm_restrict z R z rb hrb0 ((parabolicBallFamily P.spatial).ball_mono z (by linarith)) hadm
   have hS := P.sobolev z rb hrb0 θ hθ hθ1 (u, g) hadm' ρ hρ0 hρrb k'
   obtain ⟨hE1, hE2⟩ := energy_thetaCyl P hθ hu h hrb0 hrbr hrR k'
-  have hlev : ∀ S : Set (ℝ × Y), ∫⁻ y in S, ENNReal.ofReal (max (u y - k') 0 ^ 2) ∂(volume.prod μY) ≤
+  have hlev : ∀ S : Set (ℝ × Y), ∫⁻ y in S,
+    ENNReal.ofReal (max (u y - k') 0 ^ 2) ∂(volume.prod μY) ≤
       ∫⁻ y in S, ENNReal.ofReal (max (u y - k) 0 ^ 2) ∂(volume.prod μY) := fun S ↦
     lintegral_mono fun y ↦ ENNReal.ofReal_le_ofReal (by gcongr)
   have hYrb := (lintegral_mono_set (μ := volume.prod μY) (hmono _ _ hrb0.le hrbr.le)).trans
@@ -379,8 +383,8 @@ theorem thetaCyl_subset_parabolicCyl (BY : BallFamily Y μY) (z : ℝ × Y) {θ 
   rw [parabolicCyl_of_pos BY z hR]
   exact prod_mono (Ioc_subset_Ioc_left (by nlinarith [sq_nonneg R])) le_rfl
 
-/-- **Local boundedness on `Q^θ`** (De Giorgi's first lemma, parabolic): under the energy inequality on
-`Q^θ_R(z)`, `u ≤ k + C(θ) (⨍_{Q^θ_R} (u−k)₊²)^{1/2}` a.e. in `Q^θ_{R/2}`. -/
+/-- **Local boundedness on `Q^θ`** (De Giorgi's first lemma, parabolic): under the energy inequality
+on `Q^θ_R(z)`, `u ≤ k + C(θ) (⨍_{Q^θ_R} (u−k)₊²)^{1/2}` a.e. in `Q^θ_{R/2}`. -/
 theorem ae_le_add_of_energyPlusOn {γ θ : ℝ} (hγ : 0 ≤ γ) (hθ : 0 < θ) (hθ1 : θ ≤ 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ z R, 0 < R → ∀ u g, (u, g) ∈ P.adm z R → EnergyPlusOn P γ θ z R u g →
       ∀ k : ℝ, ∀ᵐ y ∂((volume.prod μY).restrict (thetaCyl P.spatial z θ (R / 2))),
@@ -447,7 +451,8 @@ theorem ae_le_add_of_energyPlusOn {γ θ : ℝ} (hγ : 0 ≤ γ) (hθ : 0 < θ) 
       have hd' : (volume.prod μY) (thetaCyl P.spatial z θ R) ≤ ENNReal.ofReal (4 * CD) * m := by
         rw [hm, measure_thetaCyl, measure_thetaCyl]
         calc ENNReal.ofReal (θ * R ^ 2) * μY (P.spatial.ball z.2 R)
-            ≤ ENNReal.ofReal (θ * R ^ 2) * (ENNReal.ofReal CD * μY (P.spatial.ball z.2 (R / 2))) := by
+            ≤ ENNReal.ofReal (θ * R ^ 2) *
+            (ENNReal.ofReal CD * μY (P.spatial.ball z.2 (R / 2))) := by
               gcongr; exact hd.trans (by gcongr; exact le_max_left _ _)
           _ = ENNReal.ofReal (4 * CD) * (ENNReal.ofReal (θ * (R / 2) ^ 2) *
                 μY (P.spatial.ball z.2 (R / 2))) := by
@@ -461,7 +466,8 @@ theorem ae_le_add_of_energyPlusOn {γ θ : ℝ} (hγ : 0 ≤ γ) (hθ : 0 < θ) 
       have hQ0' := ENNReal.toReal_pos hQ0.ne' hQtop
       simp only [hU, hrad1]
       rw [hA, setLAverage_eq, ENNReal.toReal_div, div_le_iff₀ hM]
-      calc (Yf k R).toReal = (Yf k R).toReal / ((volume.prod μY) (thetaCyl P.spatial z θ R)).toReal *
+      calc (Yf k R).toReal = (Yf k R).toReal /
+        ((volume.prod μY) (thetaCyl P.spatial z θ R)).toReal *
             ((volume.prod μY) (thetaCyl P.spatial z θ R)).toReal := by field_simp
         _ ≤ (Yf k R).toReal / ((volume.prod μY) (thetaCyl P.spatial z θ R)).toReal *
             (4 * CD * M) := by gcongr

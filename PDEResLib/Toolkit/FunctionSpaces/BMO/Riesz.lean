@@ -220,7 +220,8 @@ theorem seminorm_riesz_le (hn : 0 < n) (j : Fin n) :
     by_cases hxS : x ∈ S k
     · simpa [hgkdef, Set.indicator_of_mem hxS] using hx
     · simpa [hgkdef, Set.indicator_of_notMem hxS] using hM0
-  have hgk_mem : ∀ k, MemLp (gk k) 2 volume := fun k ↦ (Lp.memLp g).indicator (hSm k).nullMeasurableSet
+  have hgk_mem : ∀ k, MemLp (gk k) 2 volume :=
+    fun k ↦ (Lp.memLp g).indicator (hSm k).nullMeasurableSet
   set gL : ℕ → Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin n))) :=
     fun k ↦ (hgk_mem k).toLp (gk k)
   have hgL_sub : ∀ k, ‖gL k - g‖ ≤ ε k := fun k ↦ by
@@ -271,7 +272,8 @@ theorem seminorm_riesz_le (hn : 0 < n) (j : Fin n) :
 
 /-- **Riesz transforms map `L² ∩ L^∞` into BMO**: `‖R_j f‖_BMO ≤ C(n) ‖f‖_∞`. -/
 theorem memBMO_riesz (hn : 0 < n) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (j : Fin n) (g : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin n)))) (M : ℝ),
+    ∃ C : ℝ, 0 < C ∧ ∀ (j : Fin n)
+    (g : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin n)))) (M : ℝ),
       (∀ᵐ x, ‖g x‖ ≤ M) →
         MemBMO (riesz j g : EuclideanSpace ℝ (Fin n) → ℂ) ∧
           seminorm (riesz j g : EuclideanSpace ℝ (Fin n) → ℂ) ≤ ENNReal.ofReal (C * M) := by

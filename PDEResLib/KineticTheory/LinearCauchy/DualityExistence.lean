@@ -138,7 +138,8 @@ theorem exists_integral_mul_formalAdjoint_eq {T α lam M : ℝ} (hT : 0 ≤ T) (
   -- the time profile `t ↦ [ψ(t, ·)]`
   have hsec : ∀ (ψ : timeTestFunctions d (Iio T)) (s : ℝ),
       (sectionLp 2 ν ψ.val s : Vel d × Vel d → ℝ) =ᵐ[ν] fun p ↦ ψ.val (s, p) := fun ψ s ↦ by
-    rw [sectionLp_of_memLp (memLp_prodMk_left_of_hasCompactSupport ψ.property.1.continuous ψ.property.2.1 s)]
+    rw [sectionLp_of_memLp
+      (memLp_prodMk_left_of_hasCompactSupport ψ.property.1.continuous ψ.property.2.1 s)]
     exact MemLp.coeFn_toLp _
   have hinner : ∀ ψ : timeTestFunctions d (Iio T), ∀ t ∈ Icc 0 T,
       ∫ s in t..T, ⟪(Pstar ψ : ℝ → Lp ℝ 2 ν) s, sectionLp 2 ν ψ.val s⟫ =
@@ -155,7 +156,8 @@ theorem exists_integral_mul_formalAdjoint_eq {T α lam M : ℝ} (hT : 0 ≤ T) (
   obtain ⟨G, hG, hGn⟩ := exists_inner_eq_of_backward_energy_le hT hα hM
     (fun ψ : timeTestFunctions d (Iio T) ↦ sectionLp 2 ν ψ.val) Pstar
     (fun ψ : timeTestFunctions d (Iio T) ↦ N ψ)
-    (fun ψ ↦ (continuous_sectionLp_of_hasCompactSupport ψ.property.1.continuous ψ.property.2.1).continuousOn)
+    (fun ψ ↦ (continuous_sectionLp_of_hasCompactSupport ψ.property.1.continuous
+      ψ.property.2.1).continuousOn)
     (fun ψ ↦ hN ψ ψ.property)
     (fun ψ t ht ↦ by
       rw [norm_sectionLp_sq ψ.property, hinner ψ t ht,
@@ -214,7 +216,8 @@ theorem exists_isWeakSolution_of_adjoint_estimate {T α lam M : ℝ} (hT : 0 ≤
         ∫ q, S q.1 q.2 * (ψ : ℝ × (Vel d × Vel d) → ℝ) q ∂((volume.restrict (Ioo 0 T)).prod ν)
       map_add' := fun ψ₁ ψ₂ ↦ by
         simp only [Submodule.coe_add, Pi.add_apply, mul_add]
-        rw [integral_add (hf₀ _ ψ₁.property) (hf₀ _ ψ₂.property), integral_add (hS _ ψ₁.property) (hS _ ψ₂.property)]
+        rw [integral_add (hf₀ _ ψ₁.property) (hf₀ _ ψ₂.property),
+          integral_add (hS _ ψ₁.property) (hS _ ψ₂.property)]
         ring
       map_smul' := fun c ψ ↦ by
         simp only [Submodule.coe_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply,

@@ -5,8 +5,8 @@ import PDEResLib.ConvexIntegration.Torus.SmoothNorms
 # Elementary `L^p` tools on the torus
 
 Small facts about `eLpNorm` on `𝕋^ι` used throughout the estimates of convex-integration schemes:
-`L¹` norms as integrals, componentwise and finite-sum bounds, the triangle inequality for finite sums
-in real form, and arithmetic of `ENNReal.ofReal` and real powers.
+`L¹` norms as integrals, componentwise and finite-sum bounds, the triangle inequality for finite
+sums in real form, and arithmetic of `ENNReal.ofReal` and real powers.
 
 (Collected from the estimate files of both formalized papers of Modena–Székelyhidi.)
 -/
@@ -51,10 +51,12 @@ theorem eLpNorm_le_sum_eLpNorm_apply {δ : Type*} [Fintype δ] {F : (ι → ℝ)
           exact Finset.sum_congr rfl fun j _ ↦
             eLpNorm_norm _ ((continuous_apply j).comp hF).aestronglyMeasurable
 
+omit [Fintype ι] in
 /-- The partial derivative of a vector field is computed componentwise. -/
-theorem pd_apply_coord [DecidableEq ι] {δ : Type*} [Fintype δ] {v : (ι → ℝ) → δ → ℝ}
+theorem pd_apply_coord [Finite ι] [DecidableEq ι] {δ : Type*} [Fintype δ] {v : (ι → ℝ) → δ → ℝ}
     (hv : Differentiable ℝ v) (i : ι) (k : δ) (x : ι → ℝ) :
     pd i v x k = pd i (fun y ↦ v y k) x := by
+  have := Fintype.ofFinite ι
   simp only [pd_apply]
   have hd : ∀ k, DifferentiableAt ℝ (fun y ↦ v y k) x := fun k ↦
     ((ContinuousLinearMap.proj k : (δ → ℝ) →L[ℝ] ℝ).differentiable.comp hv) x
@@ -72,9 +74,9 @@ theorem rpow_mul_inv_mul_rpow {μ X b s : ℝ} (hμ : 0 < μ) (hX : 0 ≤ X) :
   rw [Real.mul_rpow (inv_nonneg.2 hμ.le) hX, Real.inv_rpow hμ.le, Real.rpow_sub hμ, div_eq_mul_inv]
   ring
 
-/-- `‖Σⱼ Fⱼ‖_{L^p} ≤ Σⱼ ‖Fⱼ‖_{L^p}` for continuous `Fⱼ` (lambda form). -/
+/-- `‖Σⱼ Fⱼ‖_{L^p} ≤ Σⱼ ‖Fⱼ‖_{L^p}` (lambda form). -/
 theorem eLpNorm_fun_sum_le {δ : Type*} (s : Finset δ) {F : δ → (ι → ℝ) → ℝ}
-    (hF : ∀ j ∈ s, Continuous (F j)) {p : ℝ≥0∞} (hp : 1 ≤ p) :
+    {p : ℝ≥0∞} (hp : 1 ≤ p) :
     eLpNorm (fun x ↦ ∑ j ∈ s, F j x) p (vol ι) ≤ ∑ j ∈ s, eLpNorm (F j) p (vol ι) := by
   have : (fun x ↦ ∑ j ∈ s, F j x) = ∑ j ∈ s, F j := by funext x; simp [Finset.sum_apply]
   rw [this]

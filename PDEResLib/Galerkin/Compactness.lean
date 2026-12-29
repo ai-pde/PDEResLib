@@ -37,7 +37,7 @@ theorem exists_weak_subseq_of_bounded {E : Type*} [NormedAddCommGroup E] [InnerP
 /-- A bounded sequence in time-dependent `L²` has a subsequence converging weakly against every
 test vector. -/
 theorem exists_weak_subseq_L2 {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
-    [CompleteSpace X] [TopologicalSpace.SeparableSpace X] [Nontrivial X] {T : ℝ} (hT : 0 < T)
+    [CompleteSpace X] [TopologicalSpace.SeparableSpace X] {T : ℝ} (hT : 0 < T)
     {x : ℕ → Lp X 2 (volume.restrict (Ioc (0 : ℝ) T))} {C : ℝ} (hb : ∀ n, ‖x n‖ ≤ C) :
     ∃ (s : ℕ → ℕ) (a : Lp X 2 (volume.restrict (Ioc (0 : ℝ) T))), StrictMono s ∧
       ∀ y, Tendsto (fun k ↦ ⟪x (s k), y⟫) atTop (𝓝 ⟪a, y⟫) := by

@@ -79,7 +79,9 @@ theorem Dab_projMacro_repr (B : Background) (Wt : SpatialWeight) (α β : MI) :
   have hfS : Sm f := hf.1
   set S := Sn B' Wt s n f X
   have hS1 : ∀ a : MI, a.abs ≤ n → ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s a 0 f X V ^ 2) ≤ S :=
-    fun a ha ↦ le_Sn B' Wt s f X (p := (a, 0)) (mem_miPairs.2 (by simp [miabs_zero]; exact ha))
+    fun a ha ↦ le_Sn B' Wt s f X (p := (a, 0)) (mem_miPairs.2 (by
+        simp only [miabs_zero, add_zero]
+        exact ha))
   have hS2 : ∀ m ≤ n, ∑ p ∈ miPairs m,
       ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 f X V ^ 2) ≤ S := fun m hm ↦
     Sn_mono B' Wt s hm f X

@@ -59,7 +59,8 @@ private theorem memLp_of_memWkp_one (hΩ : HasConeCondition (Ω : Set E))
   · exact memLp_of_toReal_inv_le hg.memLp hc1 hb1 hb.measure_lt_top.ne
       ((ENNReal.le_iff_toReal_inv_le hb1 hc1).1 hbc)
   obtain ⟨C, hC, hle⟩ := hΩ.exists_eLpNorm_le μ F hc1 hc hcb' (by simpa only [one_div] using hcb)
-  exact ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hb1).ne').2 ((hle g hg).trans_lt (ENNReal.mul_lt_top hC (ENNReal.add_lt_top.2
+  exact ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hb1).ne').2
+    ((hle g hg).trans_lt (ENNReal.mul_lt_top hC (ENNReal.add_lt_top.2
     ⟨hg.memLp.eLpNorm_lt_top, (hg.memLp_weakFDeriv le_rfl).eLpNorm_lt_top⟩))))
 
 /-- **Mixed-exponent cone embedding**: let `Ω` be bounded and open with the cone condition,
@@ -150,7 +151,8 @@ theorem MemWsp.memLp_weakIteratedFDeriv_of_hasConeCondition (hΩ : HasConeCondit
     have hD := h.1.memLp_weakIteratedFDeriv (le_refl ⌊t⌋₊)
     obtain ⟨C, hC, hle⟩ := hΩ.exists_eLpNorm_le_fracDiffENorm μ (E [×⌊t⌋₊]→L[ℝ] F)
       Ω.isOpen.measurableSet hp1 hp hpq'.le (by simpa only [one_div] using hcond)
-    exact ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hq1).ne').2 ((hle _ hD).trans_lt (ENNReal.mul_lt_top hC (ENNReal.add_lt_top.2
+    exact ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hq1).ne').2
+      ((hle _ hD).trans_lt (ENNReal.mul_lt_top hC (ENNReal.add_lt_top.2
       ⟨hD.eLpNorm_lt_top, h.2 hτ⟩))))
   | succ i ih =>
     rcases le_or_gt q p with hqp | hpq'

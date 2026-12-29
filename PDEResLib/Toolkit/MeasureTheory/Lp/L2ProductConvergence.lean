@@ -207,7 +207,6 @@ theorem tendsto_integral_abs_mul_abs {f g : ℕ → α → ℝ} {f₀ g₀ : α 
 /-- An `L^p`-convergent sequence is `L^p`-Cauchy (in the form used by
 `LpCauchyLimit.exists_memLp_tendsto_eLpNorm_sub`). -/
 theorem cauchy_eLpNorm_sub_of_tendsto {p : ℝ≥0∞} (hp : 1 ≤ p) {f : ℕ → α → E} {h : α → E}
-    (hf : ∀ n, AEStronglyMeasurable (f n) μ) (hh : AEStronglyMeasurable h μ)
     (hL : Tendsto (fun n ↦ eLpNorm (f n - h) p μ) atTop (𝓝 0)) :
     ∀ ε : ℝ≥0∞, 0 < ε → ∃ N : ℕ, ∀ m m', N ≤ m → N ≤ m' → eLpNorm (f m - f m') p μ < ε := by
   intro ε hε
@@ -239,7 +238,7 @@ theorem cauchy_eLpNorm_sub_of_toReal {p : ℝ≥0∞} {f : ℕ → α → E}
 
 /-- If `f n → h` in `L^p` (`p ≠ 0`) and `f n → g` a.e. pointwise, then `h = g` a.e. -/
 theorem ae_eq_of_tendsto_eLpNorm_of_tendsto_ae {p : ℝ≥0∞} (hp : p ≠ 0) {f : ℕ → α → E}
-    {g h : α → E} (hf : ∀ n, AEStronglyMeasurable (f n) μ) (hh : AEStronglyMeasurable h μ)
+    {g h : α → E}
     (hL : Tendsto (fun n ↦ eLpNorm (f n - h) p μ) atTop (𝓝 0))
     (hpt : ∀ᵐ x ∂μ, Tendsto (fun n ↦ f n x) atTop (𝓝 (g x))) : h =ᵐ[μ] g := by
   have hmeas : TendstoInMeasure μ f atTop h := tendstoInMeasure_of_tendsto_eLpNorm hp hL

@@ -73,7 +73,7 @@ def aeBoundedSet (μ : Measure α) (p : ℝ≥0∞) (E : Type*) [NormedAddCommGr
   {w | ∀ᵐ t ∂μ, ‖w t‖ ≤ C}
 
 /-- `aeBoundedSet μ p E C` is convex over `ℝ`. -/
-theorem convex_aeBoundedSet [Fact (1 ≤ p)] (C : ℝ) : Convex ℝ (aeBoundedSet μ p E C) := by
+theorem convex_aeBoundedSet (C : ℝ) : Convex ℝ (aeBoundedSet μ p E C) := by
   intro w₁ hw₁ w₂ hw₂ a b ha hb hab
   have h1 : (a • w₁ + b • w₂ : Lp E p μ) =ᵐ[μ] fun t ↦ a • w₁ t + b • w₂ t := by
     filter_upwards [Lp.coeFn_add (a • w₁) (b • w₂), Lp.coeFn_smul a w₁, Lp.coeFn_smul b w₂]

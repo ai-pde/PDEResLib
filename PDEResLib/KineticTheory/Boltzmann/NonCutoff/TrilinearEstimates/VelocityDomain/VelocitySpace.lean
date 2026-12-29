@@ -13,8 +13,10 @@ open NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
+
 /-- The space of square-integrable functions `Lp ℝ 2 (volume : Measure V)`. -/
 local notation "L" => Lp ℝ 2 (volume : Measure V)
 
@@ -115,6 +117,7 @@ theorem isClosed_graph (K : CollisionKernel 3) :
         (hStar.mul_const (q vPost - q z.1.1)))
   exact tendsto_nhds_unique h₂ (hlim.congr fun k ↦ (hz k).symm)
 
+/-- The velocity dissipation space is complete. -/
 instance instCompleteSpace (K : CollisionKernel 3) : CompleteSpace (VelocityDissipationSpace K) :=
   (isClosed_graph K).isComplete.completeSpace_coe
 

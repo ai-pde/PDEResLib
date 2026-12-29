@@ -696,7 +696,8 @@ theorem aestronglyMeasurable_secondDiff {V : E → ℝ} (hV : AEStronglyMeasurab
 theorem aestronglyMeasurable_piecewise {N : Set E} (hN : IsOpen N) {φ u : E → ℝ}
     (hφ : ContinuousOn φ N) (hu : AEStronglyMeasurable u volume) [DecidablePred (· ∈ N)] :
     AEStronglyMeasurable (N.piecewise φ u) volume :=
-  AEStronglyMeasurable.piecewise hN.measurableSet.nullMeasurableSet (hφ.aestronglyMeasurable hN.measurableSet)
+  AEStronglyMeasurable.piecewise hN.measurableSet.nullMeasurableSet
+    (hφ.aestronglyMeasurable hN.measurableSet)
     hu.restrict
 
 /-- **Integrability at a test function**: for `V = φ` on `B_η(x)`, `V = u` outside, with `φ`

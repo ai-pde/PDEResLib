@@ -19,6 +19,7 @@ def velocityMomentCLM (ψ : Lp ℝ 2 ν) : Lp ℝ 2 (μ.prod ν) →L[ℝ] Lp �
     (lpUncurry ℝ (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)).symm.toContinuousLinearEquiv.toContinuousLinearMap
 
 omit [SFinite μ] in
+/-- The velocity moment against `ψ` is bounded by `‖ψ‖ ‖f‖`. -/
 theorem norm_velocityMomentCLM_le (ψ : Lp ℝ 2 ν) (f : Lp ℝ 2 (μ.prod ν)) :
     ‖velocityMomentCLM ψ f‖ ≤ ‖ψ‖ * ‖f‖ := by
   have h := (innerSL ℝ ψ).norm_compLp_le
@@ -26,6 +27,7 @@ theorem norm_velocityMomentCLM_le (ψ : Lp ℝ 2 ν) (f : Lp ℝ 2 (μ.prod ν))
   change ‖(innerSL ℝ ψ).compLp ((lpUncurry ℝ (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)).symm f)‖ ≤ _
   simpa only [innerSL_apply_norm, LinearIsometryEquiv.norm_map] using h
 
+omit [SFinite μ] in
 /-- The Hilbert-space moment is the ordinary velocity integral on its
 almost-everywhere representatives. -/
 theorem velocityMomentCLM_apply_ae (ψ : Lp ℝ 2 ν) (f : Lp ℝ 2 (μ.prod ν)) :

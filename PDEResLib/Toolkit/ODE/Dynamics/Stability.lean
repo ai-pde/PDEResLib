@@ -50,7 +50,8 @@ theorem isAsymptoticallyStable_of_sign {F : ℝ → ℝ} (hF : Continuous F) {δ
       ((hcont_sol γ hγ |>.mono Icc_subset_Ici_self).mul
         (hcont_sol γ hγ |>.mono Icc_subset_Ici_self))
       (fun u hu ↦ by rw [interior_Icc] at hu
-                     exact ((hγ u hu.1.le).mul (hγ u hu.1.le)).differentiableAt.differentiableWithinAt)
+                     exact ((hγ u hu.1.le).mul
+                     (hγ u hu.1.le)).differentiableAt.differentiableWithinAt)
       (fun u hu ↦ by rw [interior_Icc] at hu; rw [((hγ u hu.1.le).mul (hγ u hu.1.le)).deriv]
                      nlinarith [hsign_le (γ u) (hbd u hu)])
   have trap : ∀ γ : ℝ → ℝ, IsSolutionOn F γ → |γ 0| < δ₀ → ∀ t, 0 ≤ t → |γ t| < δ₀ := by
@@ -128,7 +129,8 @@ theorem isAsymptoticallyStable_of_sign {F : ℝ → ℝ} (hF : Continuous F) {δ
         (hcont_sol γ hγ |>.mono Icc_subset_Ici_self)).add
         ((continuous_const.mul continuous_id).continuousOn)) ?_ ?_
     · intro u hu; rw [interior_Icc] at hu
-      exact ((hγ u hu.1.le).mul (hγ u hu.1.le) |>.add (hd_lin u)).differentiableAt.differentiableWithinAt
+      exact ((hγ u hu.1.le).mul (hγ u hu.1.le) |>.add
+      (hd_lin u)).differentiableAt.differentiableWithinAt
     · intro u hu; rw [interior_Icc] at hu
       rw [((hγ u hu.1.le).mul (hγ u hu.1.le) |>.add (hd_lin u)).deriv]
       have h_ub : γ u * F (γ u) ≤ x₀ * F x₀ :=

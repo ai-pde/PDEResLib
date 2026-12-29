@@ -9,10 +9,11 @@ weighted-moment bounds on the diffusion matrix `A[f] = Φ * f` and the drift `b[
 `N(f, g) = M₁^{−1/2} Q(M₁^{1/2} f, M₁^{1/2} g)` (§5.2, (5.10)–(5.12), Lemma 5.4).
 
 All weights are centred at an arbitrary point `a ∈ ℝᵈ`: `⟨v⟩_a = 1 + |v − a|`. The paper works in
-the normalized variable `V̊ = (V − Ū)/C̄_s`; by the scaling of `KineticTheory.Landau.Operator.Scaling`
-(see `KineticTheory/Landau/Linearized/Coercivity.lean` for the exact identities) its statements are the ones
-below with `a = Ū` and `C̄_s = 1`. The paper's kernel is `Φ/(8π)`; our `kernel` omits `1/(8π)`,
-which only changes constants. Everything in this file is proved (no `sorry`).
+the normalized variable `V̊ = (V − Ū)/C̄_s`; by the scaling of
+`KineticTheory.Landau.Operator.Scaling` (see `KineticTheory/Landau/Linearized/Coercivity.lean` for
+the exact identities) its statements are the ones below with `a = Ū` and `C̄_s = 1`. The paper's
+kernel is `Φ/(8π)`; our `kernel` omits `1/(8π)`, which only changes constants. Everything in this
+file is proved (no `sorry`).
 
 ## Main statements
 

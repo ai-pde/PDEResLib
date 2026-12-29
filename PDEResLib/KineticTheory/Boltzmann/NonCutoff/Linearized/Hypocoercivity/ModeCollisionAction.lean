@@ -20,7 +20,9 @@ local notation "Z" => (Vel 3 × Vel 3) × sphere (0 : Vel 3) 1
 dissipative sign in the generator. The datum `l` represents the Dirichlet form of
 `f` against every test in the non-isotropic form domain. -/
 structure IsModeVelocityCollisionAction (K : CollisionKernel 3) (f l : ModeVelocity) : Prop where
+  /-- `f` has finite non-isotropic energy. -/
   formDomain : nonIsotropicEnergy K f ≠ ⊤
+  /-- The pairing of `l` with a test function `g` of finite energy is minus the Dirichlet form. -/
   pairing : ∀ (g : Vel 3 → ℝ) (_ : Measurable g) (hg₂ : MemLp g 2 volume),
     nonIsotropicEnergy K g ≠ ⊤ →
     ⟪l, hg₂.toLp g⟫ = -(1 / 4 : ℝ) *
@@ -30,6 +32,7 @@ structure IsModeVelocityCollisionAction (K : CollisionKernel 3) (f l : ModeVeloc
 def IsModeCollisionAction (K : CollisionKernel 3) (f l : VelocityMode) : Prop :=
   IsModeVelocityCollisionAction K f.fst l.fst ∧ IsModeVelocityCollisionAction K f.snd l.snd
 
+/-- The linearized collision difference of a measurable function is measurable. -/
 private theorem measurable_modeCollisionDifference {f : Vel 3 → ℝ} (hf : Measurable f) :
     Measurable (linearizedDifference f) := by
   have he := continuous_collisionPair (d := 3) |>.measurable
@@ -37,6 +40,7 @@ private theorem measurable_modeCollisionDifference {f : Vel 3 → ℝ} (hf : Mea
   exact ((h.comp he.snd).add (h.comp (measurable_swap.comp he.snd))).sub
     ((h.comp he.fst).add (h.comp (measurable_swap.comp he.fst)))
 
+/-- A function with finite non-isotropic energy has finite Dirichlet form. -/
 private theorem modeCollisionEnergy_finite {K : CollisionKernel 3} {s γ : ℝ}
     (hK : IsPowerLawNonCutoff K s γ) {g : Vel 3 → ℝ}
     (hg : Measurable g) (hd : nonIsotropicEnergy K g ≠ ⊤) :
@@ -45,6 +49,7 @@ private theorem modeCollisionEnergy_finite {K : CollisionKernel 3} {s γ : ℝ}
     (linearizedDirichletForm_le_two_mul_nonIsotropicEnergy_of_kin_rpow
       hK.kinetic_power hK.measurable_angular hg)
 
+/-- If the Dirichlet form is finite, the collision difference is square integrable. -/
 private theorem memLp_modeCollisionDifference {K : CollisionKernel 3} {g : Vel 3 → ℝ}
     (hg : Measurable g) (hd : linearizedDirichletForm K g ≠ ⊤) :
     MemLp (linearizedDifference g) 2 K.collisionMeasure := by
@@ -57,6 +62,7 @@ private theorem memLp_modeCollisionDifference {K : CollisionKernel 3} {g : Vel 3
   apply hd
   rw [linearizedDirichletForm, he, ENNReal.mul_top (by norm_num)]
 
+/-- The integral of the squared collision difference is four times the Dirichlet form. -/
 private theorem integral_modeCollisionDifference_sq {K : CollisionKernel 3}
     {f : Vel 3 → ℝ} (hf : Measurable f) :
     (∫ z, linearizedDifference f z ^ 2 ∂K.collisionMeasure) =
@@ -158,15 +164,18 @@ theorem exists_modeVelocityCollisionMoment_le {K : CollisionKernel 3} {s γ : �
 def modeCollisionDissipation (K : CollisionKernel 3) (f : VelocityMode) : ℝ :=
   (linearizedDirichletForm K f.fst).toReal + (linearizedDirichletForm K f.snd).toReal
 
+/-- The collision dissipation of a mode is nonnegative. -/
 theorem modeCollisionDissipation_nonneg (K : CollisionKernel 3) (f : VelocityMode) :
     0 ≤ modeCollisionDissipation K f := add_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg
 
+/-- The collision action paired with its argument is minus the dissipation. -/
 theorem IsModeCollisionAction.inner_self {K : CollisionKernel 3} {f l : VelocityMode}
     (h : IsModeCollisionAction K f l) : ⟪l, f⟫ = -modeCollisionDissipation K f := by
   rw [WithLp.prod_inner_apply]
   change ⟪l.fst, f.fst⟫ + ⟪l.snd, f.snd⟫ = _
   rw [h.1.inner_self, h.2.inner_self, modeCollisionDissipation, neg_add]
 
+/-- The collision action has no macroscopic part. -/
 theorem IsModeCollisionAction.starProjection_eq_zero {K : CollisionKernel 3} {s γ : ℝ}
     (hK : IsPowerLawNonCutoff K s γ) {f l : VelocityMode}
     (h : IsModeCollisionAction K f l) : modeMacroSpace.starProjection l = 0 := by

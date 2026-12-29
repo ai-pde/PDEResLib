@@ -101,8 +101,8 @@ variable [MeasurableSpace X]
 
 /-- **Space-time tests to separated tests.** If `f, g : ℝ → X → ℝ` satisfy the space-time weak
 identity `∫ₐᵇ (-∫ ∂ₜη f - ∫ η g) = ∫ η(a, ·) f₀` for every Schwartz test `η` on `ℝ × X`
-vanishing for `t ≥ b`, then for `ρ` smooth vanishing on `[b, ∞)` and `φ` smooth with compact support,
-`∫ₐᵇ (-(ρ' ⟨φ, f⟩) - ρ ⟨φ, g⟩) = ρ(a) ⟨φ, f₀⟩`, where `⟨φ, h⟩ = ∫ φ h dμ`. -/
+vanishing for `t ≥ b`, then for `ρ` smooth vanishing on `[b, ∞)` and `φ` smooth with compact
+support, `∫ₐᵇ (-(ρ' ⟨φ, f⟩) - ρ ⟨φ, g⟩) = ρ(a) ⟨φ, f₀⟩`, where `⟨φ, h⟩ = ∫ φ h dμ`. -/
 theorem integral_tensor_eq_of_forall_weak_schwartz (μ : Measure X) {a b : ℝ} (hab : a ≤ b)
     {f g : ℝ → X → ℝ} {f₀ : X → ℝ}
     (he : ∀ η : 𝓢(ℝ × X, ℝ), (∀ t ≥ b, ∀ x, η (t, x) = 0) →
@@ -134,6 +134,7 @@ variable [FiniteDimensional ℝ X] [BorelSpace X] {μ : Measure X} [IsFiniteMeas
 
 omit [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X] [BorelSpace X]
   [IsFiniteMeasureOnCompacts μ] in
+/-- The inner product with the class of a test function is the integral of the product. -/
 private theorem inner_toLp_eq {q : Lp ℝ 2 μ} {f : X → ℝ} (hq : (q : X → ℝ) =ᵐ[μ] f)
     {φ : X → ℝ} (hφ : MemLp φ 2 μ) : ⟪q, hφ.toLp φ⟫ = ∫ x, φ x * f x ∂μ := by
   rw [MeasureTheory.L2.inner_def]

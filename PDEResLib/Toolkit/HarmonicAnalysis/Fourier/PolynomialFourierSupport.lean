@@ -100,13 +100,16 @@ variable {d : ℕ}
 def polyFun (P : MvPolynomial (Fin d) ℂ) (x : EuclideanSpace ℝ (Fin d)) : ℂ :=
   MvPolynomial.eval (fun i ↦ (x i : ℂ)) P
 
+/-- A constant polynomial is a constant function. -/
 theorem polyFun_C (a : ℂ) : polyFun (d := d) (MvPolynomial.C a) = fun _ ↦ a := by
   funext x; simp [polyFun]
 
+/-- The function of a sum of polynomials is the sum of the functions. -/
 theorem polyFun_add (P Q : MvPolynomial (Fin d) ℂ) :
     polyFun (P + Q) = fun x ↦ polyFun P x + polyFun Q x := by
   funext x; simp [polyFun]
 
+/-- Multiplying a polynomial by a variable multiplies its function by the coordinate. -/
 theorem polyFun_mul_X (P : MvPolynomial (Fin d) ℂ) (n : Fin d) :
     polyFun (P * MvPolynomial.X n) = fun x ↦ polyFun P x * (x n : ℂ) := by
   funext x; simp [polyFun]
@@ -128,6 +131,7 @@ theorem hasTemperateGrowth_polyFun (P : MvPolynomial (Fin d) ℂ) :
 def polyDist (P : MvPolynomial (Fin d) ℂ) : 𝓢'(EuclideanSpace ℝ (Fin d), ℂ) :=
   (hasTemperateGrowth_polyFun P).toTemperedDistribution
 
+/-- The distribution of a polynomial, tested against `φ`. -/
 theorem polyDist_apply (P : MvPolynomial (Fin d) ℂ) (φ : 𝓢(EuclideanSpace ℝ (Fin d), ℂ)) :
     polyDist P φ = ∫ x, φ x * polyFun P x := by
   simp [polyDist, Function.HasTemperateGrowth.toTemperedDistribution_apply, smul_eq_mul]
@@ -139,6 +143,7 @@ theorem integrable_mul_polyFun (P : MvPolynomial (Fin d) ℂ) (φ : 𝓢(Euclide
   rw [SchwartzMap.smulLeftCLM_apply (hasTemperateGrowth_polyFun P)] at this
   simpa [smul_eq_mul, mul_comm] using this
 
+/-- The distribution of a constant polynomial is a multiple of the Lebesgue measure. -/
 theorem polyDist_C (a : ℂ) :
     polyDist (d := d) (MvPolynomial.C a) =
       a • (volume : Measure (EuclideanSpace ℝ (Fin d))).toTemperedDistribution := by
@@ -147,6 +152,7 @@ theorem polyDist_C (a : ℂ) :
   change ∫ x, φ x * a = a • ∫ x, φ x
   rw [integral_mul_const, smul_eq_mul, mul_comm]
 
+/-- The distribution of a sum of polynomials is the sum of the distributions. -/
 theorem polyDist_add (P Q : MvPolynomial (Fin d) ℂ) :
     polyDist (P + Q) = polyDist P + polyDist Q := by
   ext φ
@@ -154,6 +160,7 @@ theorem polyDist_add (P Q : MvPolynomial (Fin d) ℂ) :
   simp only [polyDist_apply, polyFun_add, mul_add]
   exact integral_add (integrable_mul_polyFun P φ) (integrable_mul_polyFun Q φ)
 
+/-- Multiplying a polynomial by a variable multiplies its distribution by the coordinate. -/
 theorem polyDist_mul_X (P : MvPolynomial (Fin d) ℂ) (n : Fin d) :
     polyDist (P * MvPolynomial.X n) =
       TemperedDistribution.smulLeftCLM ℂ

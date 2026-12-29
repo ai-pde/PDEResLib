@@ -16,6 +16,7 @@ open NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+
 /-- The unit sphere centered at the origin of `V`. -/
 local notation "S" => sphere (0 : V) 1
 
@@ -59,7 +60,7 @@ theorem exists_fullPlaneGaussian_weight_bounds {α β ρ : ℝ} (hα : -2 < α) 
 
 /-- If `0 ≤ R` and `‖u‖ ≤ R`, then `(1 + R ^ 2) ^ (-|p| / 2)` is bounded above by `bracket u ^ p`
 and `bracket u ^ p` is bounded above by `(1 + R ^ 2) ^ (|p| / 2)`. -/
-private theorem bracket_rpow_bounded_of_norm_le {R p : ℝ} {u : V} (_hR : 0 ≤ R)
+private theorem bracket_rpow_bounded_of_norm_le {R p : ℝ} {u : V}
     (hu : ‖u‖ ≤ R) :
     (1 + R ^ 2) ^ (-|p| / 2) ≤ bracket u ^ p ∧ bracket u ^ p ≤ (1 + R ^ 2) ^ (|p| / 2) := by
   have hnorm : (1 : ℝ) + ‖u‖ ^ 2 ≤ 1 + R ^ 2 := by
@@ -110,7 +111,7 @@ theorem exists_fullPlaneGaussian_weight_bounds_on_increments
   constructor
   · refine H.2.trans (mul_le_mul_right (ENNReal.ofReal_le_ofReal ?_) _)
     refine (mul_le_of_le_one_right (bracket_rpow_nonneg _ _) (Real.exp_le_one_iff.mpr ?_)).trans
-      (bracket_rpow_bounded_of_norm_le hR hPu).2
+      (bracket_rpow_bounded_of_norm_le hPu).2
     exact neg_nonpos.mpr (mul_nonneg hρ.le (sq_nonneg _))
   · intro ht₁
     have hV : ‖v‖ ≤ R + 1 := by
@@ -127,7 +128,7 @@ theorem exists_fullPlaneGaussian_weight_bounds_on_increments
         L ≤ bracket u ^ (α + β) * Real.exp (-(ρ * ‖v - u‖ ^ 2)) := by
       unfold L
       apply mul_le_mul
-        (bracket_rpow_bounded_of_norm_le (by linarith) (hPu.trans (by linarith))).1
+        (bracket_rpow_bounded_of_norm_le (hPu.trans (by linarith))).1
         _ (Real.exp_nonneg _) (bracket_rpow_nonneg _ _)
       apply Real.exp_le_exp.mpr
       have hle : ‖v - u‖ ^ 2 ≤ (R + 1) ^ 2 := by gcongr
@@ -460,7 +461,7 @@ theorem exists_nonIsotropicEnergy_comparable_fracDiff_of_support
     apply lintegral_mono
     intro v
     by_cases h : ‖v‖ ≤ R
-    · have h₁ := (bracket_rpow_bounded_of_norm_le (p := γ + 2 * s) hR h).1
+    · have h₁ := (bracket_rpow_bounded_of_norm_le (p := γ + 2 * s) h).1
       have hq : 0 ≤ q := by unfold q; positivity
       have h' := mul_le_mul_of_nonneg_left h₁ hq
       unfold q at h'
@@ -482,7 +483,7 @@ theorem exists_nonIsotropicEnergy_comparable_fracDiff_of_support
       dsimp only [V₀]
       rw [← ENNReal.ofReal_mul hq]
       exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right
-        (bracket_rpow_bounded_of_norm_le hR hv).2 (sq_nonneg _))
+        (bracket_rpow_bounded_of_norm_le hv).2 (sq_nonneg _))
     · simp [hsupp _ (lt_of_not_ge hv)]
   have hF : F ≤ B * P := by rw [hPU]; exact (hplane g hsupp).2
   have hP : P ≤ A⁻¹ * F + T * U := by
@@ -548,7 +549,8 @@ theorem exists_schwartz_approx_nonIsotropicEnergy_of_support
     intro htop
     rw [htop, ENNReal.top_rpow_of_pos (by norm_num)] at h
     exact h rfl
-  have hL2 (f : V → ℝ) (hf : Measurable f) : (∫⁻ v : V, ENNReal.ofReal (f v ^ 2)) = eLpNorm f 2 volume ^ 2 := by
+  have hL2 (f : V → ℝ) (hf : Measurable f) : (∫⁻ v : V, ENNReal.ofReal (f v ^ 2)) =
+      eLpNorm f 2 volume ^ 2 := by
     rw [eLpNorm_two_sq (by fun_prop)]
     apply lintegral_congr
     intro v

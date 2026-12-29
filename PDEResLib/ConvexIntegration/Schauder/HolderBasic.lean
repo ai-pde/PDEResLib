@@ -159,7 +159,8 @@ theorem ofReal_supNorm_le_eHolderNorm_of_integral_eq_zero {n : ℕ} {f : (Fin (n
 theorem eHolderNorm_mul_le (hf : IsPeriodic f) (hfc : Continuous f) (hg : IsPeriodic g)
     (hgc : Continuous g) :
     eHolderNorm α (fun x ↦ f x * g x)
-      ≤ ENNReal.ofReal (supNorm f) * eHolderNorm α g + eHolderNorm α f * ENNReal.ofReal (supNorm g) := by
+      ≤ ENNReal.ofReal (supNorm f) * eHolderNorm α g +
+      eHolderNorm α f * ENNReal.ofReal (supNorm g) := by
   have hfb : ∀ x, |f x| ≤ supNorm f := fun x ↦ by
     simpa [Real.norm_eq_abs] using hf.norm_le_supNorm hfc x
   have hgb : ∀ x, |g x| ≤ supNorm g := fun x ↦ by

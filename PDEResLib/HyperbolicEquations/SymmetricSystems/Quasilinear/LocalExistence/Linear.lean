@@ -85,7 +85,8 @@ theorem exists_norm_drift_le (hs : (n : ℝ) / 2 + 1 < s) :
 theorem isReal_drift (hs : (n : ℝ) / 2 + 1 < s) (v h : 𝐇ᵣ[n, m] s) :
     IsRealVector (drift a hs v h) := by
   rw [drift_apply]
-  exact IsRealVector.quasiOp a _ _ (mem_realSubmodule.1 v.property) ((mem_realSubmodule.1 h.property).inclusion _)
+  exact IsRealVector.quasiOp a _ _ (mem_realSubmodule.1 v.property)
+    ((mem_realSubmodule.1 h.property).inclusion _)
 
 /-- The form `b(t; h, w) = Re ⟨Σₖ Aₖ(v(t))∂ₖh, w⟩_{Hˢ}` on `Hˢ_ℝ × H^{s+1}_ℝ`. -/
 def linForm (a : AffineCoeff n m) (hs : (n : ℝ) / 2 + 1 < s) (v : ℝ → 𝐇ᵣ[n, m] s) (t : ℝ) :
@@ -225,7 +226,8 @@ theorem isLinSolution_of_pointwise (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ}
       funext t
       simp only [linRhs, Function.comp_apply]
     rw [he]
-    exact hc.comp_aestronglyMeasurable (hv.aestronglyMeasurable.prodMk (hu.aestronglyMeasurable.prodMk hf.aestronglyMeasurable))
+    exact hc.comp_aestronglyMeasurable
+      (hv.aestronglyMeasurable.prodMk (hu.aestronglyMeasurable.prodMk hf.aestronglyMeasurable))
   have hRi : IntegrableOn (linRhs a hs v f u) (Ioc 0 T) := by
     refine Integrable.mono' ((hui.norm.const_mul (C₀ + C₁ * K)).add hfi.norm) hRm
       (.of_forall fun t ↦ ?_)
@@ -312,7 +314,8 @@ theorem lin_uniqueness (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} {v f : ℝ → �
     with hg_def
   have hg : IntegrableOn g (Ioc 0 T) := h₁.2.1.sub h₂.2.1
   have hwm : AEStronglyMeasurable w (volume.restrict (Ioc 0 T)) :=
-    continuous_subtypeVal.comp_aestronglyMeasurable (h₁.1.aestronglyMeasurable.sub h₂.1.aestronglyMeasurable)
+    continuous_subtypeVal.comp_aestronglyMeasurable
+      (h₁.1.aestronglyMeasurable.sub h₂.1.aestronglyMeasurable)
   have hprim : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)),
       inclusion _ (s' := s - 1) (by linarith) (w t)
         = inclusion _ (by linarith) (0 : 𝐇[n, m] s) - ∫ τ in (0 : ℝ)..t, g τ := by

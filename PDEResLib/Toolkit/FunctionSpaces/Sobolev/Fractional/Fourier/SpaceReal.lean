@@ -110,7 +110,8 @@ private theorem fracDiffENorm_weakIteratedFDeriv_linearIsometry_comp (L : F →�
       (((ContinuousLinearMap.compContinuousMultilinearMapL ℝ (fun _ : Fin k ↦ E) F G
         L.toContinuousLinearMap).continuous.comp_aestronglyMeasurable
         (hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable).fracDiffQuot _ _)
-      ((hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.fracDiffQuot _ _) fun _ _ ↦ norm_compContinuousMultilinearMap_sub L _ _)
+      ((hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.fracDiffQuot _ _) fun _ _ ↦
+        norm_compContinuousMultilinearMap_sub L _ _)
 
 /-- `W^{s,p}` is stable under postcomposition with a linear isometry of the values. -/
 theorem MemWsp.linearIsometry_comp (L : F →ₗᵢ[ℝ] G) (h : MemWsp μ Ω p s f) :

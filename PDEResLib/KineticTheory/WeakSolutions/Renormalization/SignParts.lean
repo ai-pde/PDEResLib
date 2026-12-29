@@ -25,6 +25,7 @@ namespace KineticTheory
 
 namespace RenormalizingFunction
 
+/-- The fundamental theorem of calculus for a continuous function. -/
 private theorem hasDerivAt_integral {b : ℝ → ℝ} (hb : Continuous b) (x : ℝ) :
     HasDerivAt (fun y ↦ ∫ t in 0..y, b t) (b x) x :=
   intervalIntegral.integral_hasDerivAt_right (hb.intervalIntegrable _ _)
@@ -56,6 +57,7 @@ def posPartSq : RenormalizingFunction :=
   ofMonotone (fun x ↦ max x 0) (monotone_id.max monotone_const) 1
     (LipschitzWith.id.max_const 0) (max_self 0)
 
+/-- The function `negPartSq` is half the square of the negative part. -/
 theorem negPartSq_apply (x : ℝ) : negPartSq x = min x 0 ^ 2 / 2 := by
   change ∫ t in 0..x, min t 0 = _
   rcases le_total x 0 with h | h
@@ -70,6 +72,7 @@ theorem negPartSq_apply (x : ℝ) : negPartSq x = min x 0 ^ 2 / 2 := by
     · rw [uIcc_of_le h] at ht
       exact min_eq_right ht.1
 
+/-- The function `posPartSq` is half the square of the positive part. -/
 theorem posPartSq_apply (x : ℝ) : posPartSq x = max x 0 ^ 2 / 2 := by
   change ∫ t in 0..x, max t 0 = _
   rcases le_total x 0 with h | h
@@ -86,18 +89,21 @@ theorem posPartSq_apply (x : ℝ) : posPartSq x = max x 0 ^ 2 / 2 := by
 
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
+/-- Composition with the derivative of `negPartSq` is the infimum with `0`. -/
 theorem compL2_negPartSq (g : Lp ℝ 2 μ) : negPartSq.compL2 g = g ⊓ 0 := by
   refine Lp.ext ((negPartSq.coeFn_compL2 g).trans ?_)
   filter_upwards [Lp.coeFn_inf g 0, Lp.coeFn_zero ℝ 2 μ] with z h₁ h₂
   rw [h₁, Pi.inf_apply, h₂]
   rfl
 
+/-- Composition with the derivative of `posPartSq` is the supremum with `0`. -/
 theorem compL2_posPartSq (g : Lp ℝ 2 μ) : posPartSq.compL2 g = g ⊔ 0 := by
   refine Lp.ext ((posPartSq.coeFn_compL2 g).trans ?_)
   filter_upwards [Lp.coeFn_sup g 0, Lp.coeFn_zero ℝ 2 μ] with z h₁ h₂
   rw [h₁, Pi.sup_apply, h₂]
   rfl
 
+/-- If `R ∘ g = h² / 2`, the integral of `R ∘ g` is half the squared norm of `h`. -/
 private theorem integralL2_eq_norm_sq {R : RenormalizingFunction} {g h : Lp ℝ 2 μ}
     (e : ∀ᵐ z ∂μ, R (g z) = h z ^ 2 / 2) : R.integralL2 g = ‖h‖ ^ 2 / 2 := by
   rw [← real_inner_self_eq_norm_sq, L2.inner_def, integralL2, ← integral_div]
@@ -105,11 +111,13 @@ private theorem integralL2_eq_norm_sq {R : RenormalizingFunction} {g h : Lp ℝ 
   filter_upwards [e] with z hz
   rw [hz, Real.inner_apply, sq]
 
+/-- The integral of `negPartSq` is half the squared norm of `g ⊓ 0`. -/
 theorem integralL2_negPartSq (g : Lp ℝ 2 μ) : negPartSq.integralL2 g = ‖g ⊓ 0‖ ^ 2 / 2 := by
   refine integralL2_eq_norm_sq ?_
   filter_upwards [Lp.coeFn_inf g 0, Lp.coeFn_zero ℝ 2 μ] with z h₁ h₂
   rw [negPartSq_apply, h₁, Pi.inf_apply, h₂, Pi.zero_apply]
 
+/-- The integral of `posPartSq` is half the squared norm of `g ⊔ 0`. -/
 theorem integralL2_posPartSq (g : Lp ℝ 2 μ) : posPartSq.integralL2 g = ‖g ⊔ 0‖ ^ 2 / 2 := by
   refine integralL2_eq_norm_sq ?_
   filter_upwards [Lp.coeFn_sup g 0, Lp.coeFn_zero ℝ 2 μ] with z h₁ h₂
@@ -146,6 +154,7 @@ theorem IsWeakSolution.ae_norm_inf_zero_sq_le (N : E.RenormalizedDerivative negP
   rw [integralL2_negPartSq, integralL2_negPartSq] at ht
   linarith
 
+/-- The potential term of a renormalizing function with `a R'(a) = k(a)²`. -/
 private theorem integral_mul_derivFun_eq {R : RenormalizingFunction} {k : ℝ → ℝ}
     (hk : ∀ a, a * R.derivFun a = k a ^ 2) (g : Vel d × Vel d → ℝ) :
     ∫ z, c z * g z * R.derivFun (g z) = ∫ z, c z * k (g z) ^ 2 := by

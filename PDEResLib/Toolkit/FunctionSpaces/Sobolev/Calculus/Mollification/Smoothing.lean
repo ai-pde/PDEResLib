@@ -92,8 +92,8 @@ end FTC
 /-- The triangle inequality in the form `‖A‖_p ≤ ‖A - D‖_p + ‖D‖_p` (stated for a general normed
 group, so that it applies without elaboration overhead to spaces of multilinear maps). -/
 theorem eLpNorm_le_eLpNorm_sub_add {α G : Type*} [MeasurableSpace α] {ν : Measure α}
-    [NormedAddCommGroup G] {p : ℝ≥0∞} {A D : α → G} (hA : AEStronglyMeasurable A ν)
-    (hD : AEStronglyMeasurable D ν) (hp1 : 1 ≤ p) :
+    [NormedAddCommGroup G] {p : ℝ≥0∞} {A D : α → G}
+    (hp1 : 1 ≤ p) :
     eLpNorm A p ν ≤ eLpNorm (A - D) p ν + eLpNorm D p ν :=
   calc eLpNorm A p ν = eLpNorm (A - D + D) p ν := by rw [sub_add_cancel]
     _ ≤ _ := eLpNorm_add_le hp1
@@ -114,7 +114,10 @@ theorem lintegral_enorm_normed_eq_one (φ : ContDiffBump (0 : E)) :
   rw [← ofReal_integral_norm_eq_lintegral_eNorm φ.integrable_normed]
   simp_rw [Real.norm_of_nonneg (φ.nonneg_normed _), φ.integral_normed, ENNReal.ofReal_one]
 
-private theorem lintegral_weighted_segment (P W : E → ℝ≥0∞) (hP : Measurable P) (hW : Measurable W) :
+/-- The weighted integral of `P` over all segments from `x` to `x - t` is the product of the
+integrals of `W` and `P`. -/
+private theorem lintegral_weighted_segment (P W : E → ℝ≥0∞) (hP : Measurable P)
+    (hW : Measurable W) :
     (∫⁻ x, ∫⁻ t, W t * (∫⁻ s in Icc (0 : ℝ) 1, P (x - s • t)) ∂μ ∂μ) =
       (∫⁻ t, W t ∂μ) * ∫⁻ y, P y ∂μ := by
   let I : Measure ℝ := volume.restrict (Icc 0 1)
@@ -249,7 +252,8 @@ theorem eLpNorm_normed_convolution_indicator_sub_le (φ : ContDiffBump (0 : E)) 
           · simp [hG_def, hy]
           · simp [hG_def, hy, ENNReal.zero_rpow_of_pos hq0]
   have hψΩ : AEStronglyMeasurable ψ (μ.restrict Ω) :=
-    (hψ.continuousOn.mono ((self_subset_cthickening Ω).trans (hΩK.trans hKU))).aestronglyMeasurable hΩ
+    (hψ.continuousOn.mono ((self_subset_cthickening Ω).trans (hΩK.trans hKU))).aestronglyMeasurable
+      hΩ
   have hconv : AEStronglyMeasurable (ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) μ :=
     φ.continuous_normed.aestronglyMeasurable.convolution
       (ContinuousLinearMap.lsmul ℝ ℝ) hgi.aestronglyMeasurable

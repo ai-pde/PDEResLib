@@ -436,7 +436,7 @@ theorem lintegral_min_norm_rpow_div [Nontrivial E] {s q : ℝ} (hs₀ : 0 < s) (
   have hsq : 0 < s * q := mul_pos hs₀ hq
   have hqs : 0 < q - s * q := by nlinarith
   have hne : ∀ᵐ h ∂μ, h ≠ 0 := compl_mem_ae_iff.2 (measure_singleton 0)
-  rw [← lintegral_add_compl _ measurableSet_ball]
+  rw [← lintegral_add_compl _ (measurableSet_ball (x := (0 : E)) (ε := 1))]
   have hnear :
       ∫⁻ h in ball 0 1, ENNReal.ofReal (min ‖h‖ 1) ^ q / ‖h‖ₑ ^ (finrank ℝ E + s * q) ∂μ =
       ∫⁻ h in ball 0 1, ‖h‖ₑ ^ (q - (finrank ℝ E + s * q)) ∂μ := by
@@ -604,7 +604,8 @@ invariance). -/
 theorem eLpNorm_prod_le_of_le_mul {G K H : Type*} [NormedAddCommGroup G] [NormedAddCommGroup K]
     [NormedAddCommGroup H] {p : ℝ≥0∞} (hp₀ : p ≠ 0) (hp : p ≠ ⊤) {ν₀ μ' ν : Measure E}
     [ν₀.IsAddRightInvariant] [SFinite μ'] [SFinite ν] (hμ : μ' ≤ ν₀) {g : E → G} {k : E → K}
-    {F : E × E → H} (hFm : AEStronglyMeasurable F (μ'.prod ν)) (hg : AEStronglyMeasurable g ν) (hk : StronglyMeasurable k)
+    {F : E × E → H} (hFm : AEStronglyMeasurable F (μ'.prod ν)) (hg : AEStronglyMeasurable g ν)
+      (hk : StronglyMeasurable k)
     (hF : ∀ᵐ z ∂(μ'.prod ν), ‖F z‖ ≤ ‖g z.2‖ * ‖k (z.1 - z.2)‖) :
     eLpNorm F p (μ'.prod ν) ≤ eLpNorm g p ν * eLpNorm k p ν₀ := by
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp₀ hp
@@ -617,8 +618,7 @@ theorem eLpNorm_prod_le_of_le_mul {G K H : Type*} [NormedAddCommGroup G] [Normed
   apply ENNReal.rpow_le_rpow _ (by positivity)
   refine (lintegral_mono_ae (g := fun z ↦ ‖g z.2‖ₑ ^ p.toReal * ‖k (z.1 - z.2)‖ₑ ^ p.toReal)
     (hF.mono fun z hz ↦ ?_)).trans ?_
-  ·
-    have hnorm := ENNReal.ofReal_le_ofReal hz
+  · have hnorm := ENNReal.ofReal_le_ofReal hz
     rw [ENNReal.ofReal_mul (norm_nonneg _), ofReal_norm, ofReal_norm, ofReal_norm] at hnorm
     simpa only [eNorm_norm, ENNReal.mul_rpow_of_nonneg _ _ hq.le] using
       ENNReal.rpow_le_rpow hnorm hq.le

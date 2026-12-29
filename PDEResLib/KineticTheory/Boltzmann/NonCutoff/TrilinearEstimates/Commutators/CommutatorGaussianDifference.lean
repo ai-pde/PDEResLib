@@ -13,10 +13,13 @@ open AMUXY.JFA NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+
 /-- The unit sphere centered at the origin of `V`. -/
 local notation "S" => sphere (0 : V) 1
+
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × S
+
 /-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
 
@@ -142,6 +145,8 @@ theorem NonCutoff.IsPowerLawNonCutoff.lintegral_far_le_regularized
   · simp only [Pi.mul_apply, indicator_of_notMem hx, mul_zero]
     exact bot_le
 
+/-- The term with the Gaussian difference is bounded by products of two square-integrable factors.
+-/
 private theorem AMUXY.JFA.enorm_gaussian_partnerDifference_le (m₀ : V → ℝ) {E : ℝ} (hE : 0 ≤ E)
     (hDiff : ∀ a b : V, (m₀ a - m₀ b) ^ 2 ≤
       E * min (‖a - b‖ ^ 2) 1 * (M a ^ (1 / 2 : ℝ) + M b ^ (1 / 2 : ℝ)))
@@ -208,6 +213,7 @@ private theorem AMUXY.JFA.enorm_gaussian_partnerDifference_le (m₀ : V → ℝ)
       simp only [add_mul, mul_add]
       ac_rfl
 
+/-- The integral of a sum of two densities is bounded by the sum of their bounds. -/
 private theorem AMUXY.JFA.lintegral_pairSum_le {μ : Measure Z} {U V' : Z → ℝ≥0∞}
     (hU : Measurable U) (hV : Measurable V') {D A B : ℝ≥0∞}
     (h₁ : (∫⁻ x, U x ∂μ) ≤ A * B) (h₂ : (∫⁻ x, V' x ∂μ) ≤ A * B) :
@@ -216,6 +222,7 @@ private theorem AMUXY.JFA.lintegral_pairSum_le {μ : Measure Z} {U V' : Z → �
   rw [lintegral_const_mul _ hm, lintegral_add_left hU, mul_assoc, add_mul]
   exact mul_le_mul_right (add_le_add h₁ h₂) D
 
+/-- The two factors in the estimate of the Gaussian difference are measurable. -/
 private theorem AMUXY.JFA.measurable_far_gaussian_factors (ℓ : ℝ) {f g h : V → ℝ}
     (hf : Measurable f) (hg : Measurable g) (hh : Measurable h) :
     let w (x : Z) := postVel x.1.1 x.1.2 x.2

@@ -90,7 +90,8 @@ theorem exists_eLpNorm_le_parabolic_mul (μ : Measure E) [μ.IsAddHaarMeasure]
   -- Gagliardo–Nirenberg on almost every slice, raised to the power `Q`
   have hslice' : ∀ᵐ t ∂ν,
       ∫⁻ x, ‖w (t, x)‖ₑ ^ Q ∂μΩ ≤ K * ∫⁻ x, ‖G (t, x)‖ₑ ^ 2 ∂μΩ := by
-    filter_upwards [hslice, hG.aestronglyMeasurable.prodMk_left, ae_le_essSup (f := fun t ↦ eLpNorm (fun x ↦ w (t, x)) 2 μΩ)
+    filter_upwards [hslice, hG.aestronglyMeasurable.prodMk_left,
+      ae_le_essSup (f := fun t ↦ eLpNorm (fun x ↦ w (t, x)) 2 μΩ)
       (μ := ν)] with t ⟨hv, hvG⟩ hGt hAt
     have hDm := (hv.1.memLp_weakFDeriv le_rfl).aestronglyMeasurable
     have hWm := hv.memLp.aestronglyMeasurable

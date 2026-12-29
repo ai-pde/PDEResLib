@@ -30,13 +30,13 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 `w1pNorm q v`. -/
 theorem w1pNorm_mono_exponent {p q : ℝ≥0∞} (hpq : p ≤ q) {v : (ι → ℝ) → ι → ℝ}
     (hv : ContDiff ℝ ∞ v) (hper : IsPeriodic v) : w1pNorm p v ≤ w1pNorm q v := by
-  rw [w1pNorm_eq_of_contDiff p (hv.of_le (by simp)), w1pNorm_eq_of_contDiff q (hv.of_le (by simp))]
+  rw [w1pNorm_eq_of_contDiff p, w1pNorm_eq_of_contDiff q]
   have h1 : (eLpNorm v p (vol ι)).toReal ≤ (eLpNorm v q (vol ι)).toReal :=
     ENNReal.toReal_mono (hper.eLpNorm_ne_top hv.continuous q)
-      (eLpNorm_le_eLpNorm_of_le hpq hv.continuous.aestronglyMeasurable)
+      (eLpNorm_le_eLpNorm_of_le hpq)
   have h2 : ∀ i, (eLpNorm (pd i v) p (vol ι)).toReal ≤ (eLpNorm (pd i v) q (vol ι)).toReal :=
     fun i ↦ ENNReal.toReal_mono ((hper.pd i).eLpNorm_ne_top (continuous_pd hv (by simp) i) q)
-      (eLpNorm_le_eLpNorm_of_le hpq (continuous_pd hv (by simp) i).aestronglyMeasurable)
+      (eLpNorm_le_eLpNorm_of_le hpq)
   exact add_le_add h1 (Finset.sum_le_sum fun i _ ↦ h2 i)
 
 end mono

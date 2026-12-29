@@ -135,7 +135,8 @@ theorem eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow {f : α → E} (hf : AEStrongly
     funext x
     rw [← Real.rpow_add_of_nonneg (norm_nonneg _) hApos.le hBpos.le]
     congr 1; rw [hAdef, hBdef]; ring
-  rw [hprod, eLpNorm_norm_rpow f (by fun_prop) hRpos, eLpNorm_norm_rpow f (by fun_prop) hApos, eLpNorm_norm_rpow f (by fun_prop) hBpos,
+  rw [hprod, eLpNorm_norm_rpow f (by fun_prop) hRpos, eLpNorm_norm_rpow f (by fun_prop) hApos,
+    eLpNorm_norm_rpow f (by fun_prop) hBpos,
     one_mul, hoR, ENNReal.div_mul_cancel hoA0 ENNReal.ofReal_ne_top,
     ENNReal.div_mul_cancel hoB0 ENNReal.ofReal_ne_top, ENNReal.coe_one, one_mul] at hH
   -- take `R`-th roots
@@ -168,7 +169,8 @@ theorem toReal_eLpNorm_le_of_interpolate {f : α → E} {p q r : ℝ≥0∞} (hp
     (eLpNorm f r μ).toReal ≤ (eLpNorm f p μ).toReal ^ a * (eLpNorm f q μ).toReal ^ (1 - a) := by
   have h := (MemLp.interpolate hp hq hfp hfq ha0 ha1 hr).2
   rw [ENNReal.toReal_rpow, ENNReal.toReal_rpow, ← ENNReal.toReal_mul]
-  exact ENNReal.toReal_mono (ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg ha0 hfp.eLpNorm_ne_top)
+  exact ENNReal.toReal_mono
+    (ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg ha0 hfp.eLpNorm_ne_top)
     (ENNReal.rpow_lt_top_of_nonneg (by linarith) hfq.eLpNorm_ne_top)).ne h
 
 end Inequalities

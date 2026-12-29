@@ -38,7 +38,8 @@ def weightedSchwartzToLp (w : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
 x ^ w * f x` almost everywhere with respect to `volume`. -/
 theorem coeFn_weightedSchwartzToLp (w : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] (f : 𝓢(E, ℝ)) :
     ⇑(weightedSchwartzToLp w p f) =ᵐ[volume] fun x ↦ bracket x ^ w * f x := by
-  filter_upwards [(weightedSchwartzCLM w f).coeFn_toLp (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne' volume] with x hx
+  filter_upwards [(weightedSchwartzCLM w f).coeFn_toLp (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne'
+    volume] with x hx
   exact hx.trans (weightedSchwartzCLM_apply w f x)
 
 /-- The norm of `weightedSchwartzToLp w p f` equals `(eLpNorm (fun x ↦ bracket x ^ w * f x) p

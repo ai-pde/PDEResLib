@@ -204,7 +204,8 @@ private theorem inh_hasDerivAt_comp {t s : ℝ} (hs : s < t) {u : ℝ → X} {u'
 /-- If `f` is continuous on `Icc 0 τ`, then `T.mild x f` is continuous on `Icc 0 τ`. -/
 theorem continuousOn_mild {f : ℝ → X} {τ : ℝ} (hf : ContinuousOn f (Icc 0 τ)) (x : X) :
     ContinuousOn (T.mild x f) (Icc 0 τ) :=
-  ((T.continuousOn_apply x).mono (Icc_subset_Ici_self : Icc 0 τ ⊆ Ici (0 : ℝ))).add (T.inh_continuousOn_forcing hf)
+  ((T.continuousOn_apply x).mono (Icc_subset_Ici_self : Icc 0 τ ⊆ Ici (0 : ℝ))).add
+    (T.inh_continuousOn_forcing hf)
 
 /-- **Classical regularity.** For `x ∈ D(A)` and `f ∈ C¹`, the mild solution takes values in
 `D(A)` and satisfies `u' = A u + f` on `[0, ∞)`. -/
@@ -242,7 +243,8 @@ theorem mild_classical (x : T.generator.domain) {f : ℝ → X} (hf : ContDiff �
         · rw [sub_zero, abs_lt]; constructor <;> linarith [hσ.1, hσ.2]
       · exact (T.inh_continuousOn_apply continuousOn_id
           (hfc.comp (continuous_const.sub continuous_id)).continuousOn
-          fun r (hr : r ∈ Icc t₀ (t₀ + h)) ↦ show (0 : ℝ) ≤ r from ht₀.trans hr.1).intervalIntegrable_of_Icc
+          fun r (hr : r ∈ Icc t₀ (t₀ + h)) ↦ show (0 : ℝ) ≤
+            r from ht₀.trans hr.1).intervalIntegrable_of_Icc
           (by linarith)
     have hB : Tendsto (fun h ↦ ∫ σ in (0 : ℝ)..t₀, T σ (h⁻¹ • (f (t₀ + h - σ) - f (t₀ - σ))))
         (𝓝[>] 0) (𝓝 (∫ σ in (0 : ℝ)..t₀, T σ (deriv f (t₀ - σ)))) := by

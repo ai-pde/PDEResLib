@@ -5,8 +5,8 @@ import Mathlib.MeasureTheory.Integral.Average
 /-!
 # Local boundedness for abstract De Giorgi classes (De Giorgi's first lemma)
 
-In an energy setting `E` (`Abstract/Elliptic/Energy/Setting.lean`), for `(u, g) ∈ DG⁺(B(x, R), γ)` every level `k`
-gives
+In an energy setting `E` (`Abstract/Elliptic/Energy/Setting.lean`), for `(u, g) ∈ DG⁺(B(x, R), γ)`
+every level `k` gives
 
   `u ≤ k + C (⨍_{B(x, R)} (u − k)₊ᵖ)^{1/p}`   a.e. in `B(x, R/2)`,
 
@@ -197,7 +197,8 @@ theorem exists_lintegral_trunc_le {γ : ℝ} (hγ : 0 ≤ γ) :
           (ENNReal.ofReal ρ' *
             (∫⁻ y in E.ball x ρ' ∩ {y | h < u y}, ENNReal.ofReal (g y ^ p) ∂μ) ^ (1 / p) +
             ENNReal.ofReal (ρ' / (ρ' - ρ)) * I h ρ' ^ (1 / p)) := hsob
-    _ ≤ ENNReal.ofReal S₁ * (ENNReal.ofReal (D₁ ^ (1 / E.nu)) * (X₀ / μ (E.ball x R)) ^ (1 / E.nu)) *
+    _ ≤ ENNReal.ofReal S₁ *
+      (ENNReal.ofReal (D₁ ^ (1 / E.nu)) * (X₀ / μ (E.ball x R)) ^ (1 / E.nu)) *
           (ENNReal.ofReal (2 * (γ ^ (1 / p) + 1) * R / (r - ρ)) * I k r ^ (1 / p)) := by
         gcongr
         exact le_max_left _ _
@@ -249,7 +250,8 @@ theorem ae_le_add_of_memDGPlus {γ : ℝ} (hγ : 0 ≤ γ) :
     have hstep := hrec x R hR u g hadm hDG k h (s * R) (s' * R) hkh (by nlinarith)
       (by nlinarith) (by nlinarith)
     set i := I k (s' * R)
-    have hi : i ≠ ⊤ := ne_top_of_le_ne_top (hIt k) (lintegral_mono_set (E.ball_mono x (by nlinarith)))
+    have hi : i ≠ ⊤ :=
+      ne_top_of_le_ne_top (hIt k) (lintegral_mono_set (E.ball_mono x (by nlinarith)))
     -- divide by `|B_R|^{1/p}`
     have hJle : J h s ≤ ENNReal.ofReal (K / (s' - s)) * ENNReal.ofReal ((h - k) ^ (-β)) *
         J k s' ^ β * J k s' := by
@@ -326,7 +328,8 @@ theorem ae_le_add_of_memDGPlus {γ : ℝ} (hγ : 0 ≤ γ) :
 theorem ae_abs_le_of_mem_dgClass {γ : ℝ} (hγ : 0 ≤ γ) :
     ∃ C : ℝ, 0 < C ∧ ∀ x R, 0 < R → ∀ u ∈ dgClass E γ x R,
       ∀ᵐ y ∂μ.restrict (E.ball x (R / 2)),
-        |u y| ≤ C * ((⨍⁻ y' in E.ball x R, ENNReal.ofReal (|u y'| ^ E.p) ∂μ) ^ (1 / E.p)).toReal := by
+        |u y| ≤
+        C * ((⨍⁻ y' in E.ball x R, ENNReal.ofReal (|u y'| ^ E.p) ∂μ) ^ (1 / E.p)).toReal := by
   obtain ⟨C, hC, h⟩ := ae_le_add_of_memDGPlus E hγ
   refine ⟨C, hC, fun x R hR u ⟨g, hadm, h₁, h₂⟩ ↦ ?_⟩
   have hp0 : 0 < E.p := by linarith [E.one_lt_p]

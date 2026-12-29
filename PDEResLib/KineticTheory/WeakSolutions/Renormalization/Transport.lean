@@ -28,6 +28,7 @@ namespace RenormalizingFunction
 
 variable (R : RenormalizingFunction)
 
+/-- A renormalizing function is `C¹`. -/
 theorem contDiff_one : ContDiff ℝ 1 R.toFun := by
   refine contDiff_one_iff_deriv.2 ⟨fun x ↦ (R.hasDerivAt x).differentiableAt, ?_⟩
   rw [show deriv R.toFun = R.derivFun from funext fun x ↦ (R.hasDerivAt x).deriv]
@@ -37,7 +38,8 @@ theorem contDiff_one : ContDiff ℝ 1 R.toFun := by
 theorem integral_transportDeriv_mul_derivFun (φ : phaseTestFunctions d) :
     ∫ z, transportDeriv φ.val z * R.derivFun (φ.val z) = 0 := by
   have hm : Continuous (fun z ↦ transportDeriv φ.val z * R.derivFun (φ.val z)) :=
-    φ.property.transportDeriv.1.continuous.mul (R.lipschitzWith.continuous.comp φ.property.1.continuous)
+    φ.property.transportDeriv.1.continuous.mul
+      (R.lipschitzWith.continuous.comp φ.property.1.continuous)
   have hI : Integrable (fun z ↦ transportDeriv φ.val z * R.derivFun (φ.val z))
       ((volume : Measure (Vel d)).prod volume) :=
     hm.integrable_of_hasCompactSupport φ.property.transportDeriv.2.mul_right
@@ -47,7 +49,8 @@ theorem integral_transportDeriv_mul_derivFun (φ : phaseTestFunctions d) :
   refine integral_eq_zero_of_ae (ae_of_all _ fun v ↦ ?_)
   let f (x : Vel d) := φ.val (x, v)
   let u := R.toFun ∘ f
-  have hf : ContDiff ℝ 1 f := (φ.property.1.of_le (by simp)).comp (contDiff_id.prodMk contDiff_const)
+  have hf : ContDiff ℝ 1 f :=
+    (φ.property.1.of_le (by simp)).comp (contDiff_id.prodMk contDiff_const)
   have hu : ContDiff ℝ 1 u := R.contDiff_one.comp hf
   have hc : HasCompactSupport u := by
     refine HasCompactSupport.intro (φ.property.2.isCompact.image continuous_fst) fun x hx ↦ ?_

@@ -144,7 +144,8 @@ theorem w1pNorm_pullback_le {G : (ι → ℝ) → ι → ℝ} (hG : IsPeriodic G
       calc eLpNorm (pd i (Φ.pullback G)) p (vol ι)
           ≤ eLpNorm (fun x ↦ Φ.normDinv * Φ.normD * ‖fderiv ℝ G (Φ x)‖
               + Φ.normD2inv * Φ.normD * ‖G (Φ x)‖) p (vol ι) :=
-            eLpNorm_mono_real (continuous_pd (Φ.contDiff_pullback (k := 1) hGc) le_rfl i).aestronglyMeasurable
+            eLpNorm_mono_real
+              (continuous_pd (Φ.contDiff_pullback (k := 1) hGc) le_rfl i).aestronglyMeasurable
               hpt
         _ ≤ eLpNorm (fun x ↦ Φ.normDinv * Φ.normD * ‖fderiv ℝ G (Φ x)‖) p (vol ι)
             + eLpNorm (fun x ↦ Φ.normD2inv * Φ.normD * ‖G (Φ x)‖) p (vol ι) :=
@@ -161,7 +162,7 @@ theorem w1pNorm_pullback_le {G : (ι → ℝ) → ι → ℝ} (hG : IsPeriodic G
       _ = Φ.normDinv * Φ.normD * B + Φ.normD2inv * Φ.normD * A := by
           rw [ENNReal.toReal_add hfin1 hfin2, ENNReal.toReal_mul, ENNReal.toReal_mul,
             ENNReal.toReal_ofReal (by positivity), ENNReal.toReal_ofReal (by positivity)]
-  rw [ConvexIntegration.w1pNorm_eq_of_contDiff p (Φ.contDiff_pullback (k := 1) hGc)]
+  rw [ConvexIntegration.w1pNorm_eq_of_contDiff p]
   have hsum : ∑ i, (eLpNorm (pd i (Φ.pullback G)) p (vol ι)).toReal
       ≤ Fintype.card ι * (Φ.normDinv * Φ.normD * B + Φ.normD2inv * Φ.normD * A) := by
     calc ∑ i, (eLpNorm (pd i (Φ.pullback G)) p (vol ι)).toReal

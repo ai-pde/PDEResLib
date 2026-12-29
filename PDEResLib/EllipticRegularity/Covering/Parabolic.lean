@@ -3,8 +3,8 @@ import PDEResLib.EllipticRegularity.Covering.Euclidean
 /-!
 # The parabolic dyadic system
 
-`parabolicUnitCube d`: the parabolic dyadic cylinders `(−(j+1) 4⁻ᵏ, −j 4⁻ᵏ] × ∏ [mᵢ 2⁻ᵏ, (mᵢ+1) 2⁻ᵏ)`
-of `(−1, 0] × [0, 1)ᵈ ⊆ ℝ × ℝᵈ` (time side the square of the space side), a `DyadicSystem` for
+`parabolicUnitCube d`: the parabolic dyadic cylinders `(−(j+1) 4⁻ᵏ, −j 4⁻ᵏ] × ∏ [mᵢ 2⁻ᵏ, (mᵢ+1)
+2⁻ᵏ)` of `(−1, 0] × [0, 1)ᵈ ⊆ ℝ × ℝᵈ` (time side the square of the space side), a `DyadicSystem` for
 Lebesgue measure.
 
 ## Proof outline
@@ -36,8 +36,8 @@ section Density
 variable {X : Type*} [MetricSpace X] [MeasurableSpace X] {μ : Measure X} {top : Set X}
   {C : ℕ → Set (Set X)}
 
-/-- If `E ⊇ K` has relative measure `≤ c` in every cell of a partition `P` of `top ⊇ K` meeting `K`, then
-`μ K ≤ c μ (cthickening ρ K)`, `ρ` bounding the diameters of the cells. -/
+/-- If `E ⊇ K` has relative measure `≤ c` in every cell of a partition `P` of `top ⊇ K` meeting `K`,
+then `μ K ≤ c μ (cthickening ρ K)`, `ρ` bounding the diameters of the cells. -/
 theorem measure_le_mul_measure_cthickening {P : Set (Set X)} (hcount : (P).Countable)
     (hmeas : ∀ Q ∈ P, MeasurableSet Q) (hdisj : (P).PairwiseDisjoint id)
     (hcover : top ⊆ ⋃₀ P) {ρ : ℝ} (hdiam : ∀ Q ∈ P, ∀ x ∈ Q, ∀ y ∈ Q, dist x y ≤ ρ)

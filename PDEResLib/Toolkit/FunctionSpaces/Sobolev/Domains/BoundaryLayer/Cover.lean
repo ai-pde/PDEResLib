@@ -66,6 +66,7 @@ def graphBand (z : E) (ρ a b : ℝ) : Set E :=
 
 variable {ℓ hv g}
 
+/-- Membership in the band `a < ℓ x - g < b` around a graph, over a ball of radius `ρ`. -/
 theorem mem_graphBand {z x : E} {ρ a b : ℝ} :
     x ∈ graphBand ℓ hv g z ρ a b ↔ ‖kerProjAlong ℓ hv (x - z)‖ < ρ ∧
       a < ℓ x - g (kerProjAlong ℓ hv x) ∧ ℓ x - g (kerProjAlong ℓ hv x) < b := by
@@ -174,18 +175,22 @@ variable {R : ∀ H : Submodule ℝ E, (H → ℝ) → Prop} {Ω : Set E} (c : G
 its center. For `ρ ≤ r` and `0 ≤ a < b ≤ h` it lies in `Ω` (`band_subset`). -/
 def band (ρ a b : ℝ) : Set E := graphBand c.ℓ c.hv c.g c.center ρ a b
 
+/-- Membership in the band of a boundary chart. -/
 theorem mem_band {x : E} {ρ a b : ℝ} :
     x ∈ c.band ρ a b ↔ ‖kerProjAlong c.ℓ c.hv (x - c.center)‖ < ρ ∧
       a < c.ℓ x - c.g (kerProjAlong c.ℓ c.hv x) ∧ c.ℓ x - c.g (kerProjAlong c.ℓ c.hv x) < b :=
   mem_graphBand
 
+/-- The band of a boundary chart is open. -/
 theorem isOpen_band (ρ a b : ℝ) : IsOpen (c.band ρ a b) :=
   isOpen_graphBand c.continuous_g _ _ _ _
 
+/-- The bands grow with the radius and with the interval of heights. -/
 theorem band_mono {ρ ρ' a a' b b' : ℝ} (hρ : ρ ≤ ρ') (ha : a' ≤ a) (hb : b ≤ b') :
     c.band ρ a b ⊆ c.band ρ' a' b' :=
   graphBand_mono hρ ha hb
 
+/-- A band with heights in `[-η, η]` is contained in the cylinder of height `η`. -/
 theorem band_subset_cylinder {ρ a b η : ℝ} (ha : -η ≤ a) (hb : b ≤ η) :
     c.band ρ a b ⊆ c.cylinder ρ η :=
   graphBand_subset_graphCylinder ha hb
@@ -222,10 +227,12 @@ variable {Ω : Set E} (c : LipschitzChart Ω)
 the graph is `K`-Lipschitz, so the points within distance `δ` of the graph are at height `< K δ`. -/
 noncomputable def depthFactor : ℝ≥0 := ‖c.ℓ‖₊ + c.L * ‖kerProjAlong c.ℓ c.hv‖₊
 
+/-- The value of the depth factor of a chart. -/
 theorem coe_depthFactor :
     (c.depthFactor : ℝ) = ‖c.ℓ‖ + c.L * ‖kerProjAlong c.ℓ c.hv‖ := by
   simp [depthFactor]
 
+/-- The depth factor of a chart is positive. -/
 theorem depthFactor_pos : 0 < c.depthFactor := by
   rw [← NNReal.coe_pos, coe_depthFactor]
   have := norm_pos_of_apply_eq_one c.hv
@@ -308,23 +315,28 @@ of the atlas (`P = projNorm`, `K = depthFactor`). -/
 noncomputable def layerWidth : ℝ :=
   min (A.r / (2 * (A.projNorm + 1))) (A.h / (A.depthFactor + 1))
 
+/-- The depth factor of each chart is at most that of the atlas. -/
 theorem depthFactor_le (i : A.ι) : (A.lipschitzChart i).depthFactor ≤ A.depthFactor :=
   Finset.le_sup (f := fun i ↦ (A.lipschitzChart i).depthFactor) (@Finset.mem_univ _ A.fintype i)
 
+/-- The norm of the projection of each chart is at most the constant `projNorm` of the atlas. -/
 theorem norm_kerProjAlong_le_projNorm (i : A.ι) :
     ‖kerProjAlong (A.chart i).ℓ (A.chart i).hv‖ ≤ A.projNorm :=
   NNReal.coe_le_coe.2 (Finset.le_sup (f := fun i ↦ ‖kerProjAlong (A.chart i).ℓ (A.chart i).hv‖₊)
     (@Finset.mem_univ _ A.fintype i))
 
+/-- The width of the boundary layer is positive. -/
 theorem layerWidth_pos : 0 < A.layerWidth :=
   lt_min (div_pos A.r_pos (by positivity)) (div_pos A.h_pos (by positivity))
 
+/-- The layer width is small enough for the horizontal size of the charts. -/
 theorem projNorm_mul_layerWidth_le : A.projNorm * A.layerWidth ≤ A.r / 2 := by
   have hP : (0 : ℝ) ≤ A.projNorm := A.projNorm.val_nonneg
   calc (A.projNorm : ℝ) * A.layerWidth ≤ (A.projNorm + 1) * (A.r / (2 * (A.projNorm + 1))) :=
         mul_le_mul (by linarith) (min_le_left _ _) A.layerWidth_pos.le (by linarith)
     _ = A.r / 2 := by field_simp
 
+/-- The layer width is small enough for the height of the charts. -/
 theorem depthFactor_mul_layerWidth_le : A.depthFactor * A.layerWidth ≤ A.h := by
   have hK : (0 : ℝ) ≤ A.depthFactor := A.depthFactor.val_nonneg
   calc (A.depthFactor : ℝ) * A.layerWidth ≤ (A.depthFactor + 1) * (A.h / (A.depthFactor + 1)) :=

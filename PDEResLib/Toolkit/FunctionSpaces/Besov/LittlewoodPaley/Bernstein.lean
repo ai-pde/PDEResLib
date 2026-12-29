@@ -211,19 +211,23 @@ def symmetrize : Cutoff V where
     norm_num
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The symmetrized cutoff is the average of `χ ξ` and `χ (-ξ)`. -/
 theorem symmetrize_apply (ξ : V) : χ.symmetrize ξ = (χ ξ + χ (-ξ)) / 2 := rfl
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The symmetrized cutoff is even. -/
 theorem symmetrize_neg (ξ : V) : χ.symmetrize (-ξ) = χ.symmetrize ξ := by
   rw [symmetrize_apply, symmetrize_apply, neg_neg, add_comm]
 
 variable {χ}
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The low-frequency cutoffs of an even cutoff are even. -/
 theorem low_neg (hχ : ∀ ξ, χ (-ξ) = χ ξ) (N : ℕ) (ξ : V) : χ.low N (-ξ) = χ.low N ξ := by
   simp only [low, smul_neg, hχ]
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The dyadic blocks of an even cutoff are even. -/
 theorem block_neg (hχ : ∀ ξ, χ (-ξ) = χ ξ) (j : ℕ) (ξ : V) : χ.block j (-ξ) = χ.block j ξ := by
   rcases j with _ | j
   · exact low_neg hχ 0 ξ

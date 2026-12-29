@@ -49,6 +49,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 def quadCost (z : V × V) : ℝ≥0∞ := ((‖z.1 - z.2‖₊ ^ 2 : ℝ≥0) : ℝ≥0∞)
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The quadratic cost is continuous. -/
 theorem continuous_quadCost : Continuous (quadCost : V × V → ℝ≥0∞) :=
   ENNReal.continuous_coe.comp ((continuous_nnNorm.comp (continuous_fst.sub continuous_snd)).pow 2)
 
@@ -152,9 +153,11 @@ theorem isOptimal_half_add {μ ν : Measure V} {π π' : Measure (V × V)}
     rw [← two_smul ℝ≥0∞ m, smul_smul, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top,
       one_smul]
   refine ⟨⟨?_, ?_⟩, ?_⟩
-  · rw [Measure.map_smul _ measurable_fst.aemeasurable, Measure.map_add _ _ measurable_fst, hπ.isCoupling.map_fst,
+  · rw [Measure.map_smul _ measurable_fst.aemeasurable, Measure.map_add _ _ measurable_fst,
+      hπ.isCoupling.map_fst,
       hπ'.isCoupling.map_fst, hhalf]
-  · rw [Measure.map_smul _ measurable_snd.aemeasurable, Measure.map_add _ _ measurable_snd, hπ.isCoupling.map_snd,
+  · rw [Measure.map_smul _ measurable_snd.aemeasurable, Measure.map_add _ _ measurable_snd,
+      hπ.isCoupling.map_snd,
       hπ'.isCoupling.map_snd, hhalf]
   · rw [transportCost, lintegral_smul_measure, lintegral_add_measure, ← transportCost,
       ← transportCost, hπ.cost_eq, hπ'.cost_eq, ← two_mul, smul_eq_mul, ← mul_assoc,

@@ -66,7 +66,9 @@ theorem symbol_coordReflection (I : Fin n → ℕ) (i : Fin n) (w : EuclideanSpa
     · rw [PDEResLib.Laplace.coordReflection_apply_of_ne h]
   rw [hnum, hden, mul_div_assoc]
 
-theorem symbol_nonneg_of_even {I : Fin n → ℕ} (hI : ∀ i, Even (I i)) (w : EuclideanSpace ℝ (Fin n)) :
+/-- A symbol with even exponents is nonnegative. -/
+theorem symbol_nonneg_of_even {I : Fin n → ℕ} (hI : ∀ i, Even (I i))
+    (w : EuclideanSpace ℝ (Fin n)) :
     0 ≤ symbol I w := by
   unfold symbol
   exact div_nonneg (Finset.prod_nonneg fun i _ ↦ (hI i).pow_nonneg _) (sum_pow_four_nonneg w)
@@ -79,10 +81,12 @@ theorem continuous_symbol_sphere (I : Fin n → ℕ) :
   exact (contDiffAt_symbol I (ne_zero_of_mem_sphere one_ne_zero θ)).continuousAt.comp
     continuous_subtypeVal.continuousAt
 
+/-- The symbol is integrable on the unit sphere. -/
 theorem integrable_symbol_sphere (I : Fin n → ℕ) :
     Integrable (fun θ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 ↦ symbol I θ)
       (volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere :=
-  integrableOn_univ.1 ((continuous_symbol_sphere I).continuousOn.integrableOn_compact isCompact_univ)
+  integrableOn_univ.1
+    ((continuous_symbol_sphere I).continuousOn.integrableOn_compact isCompact_univ)
 
 /-- `∫_S m_I dσ = 0` when some component of `I` is odd. -/
 theorem integral_sphere_symbol_eq_zero_of_odd {I : Fin n → ℕ} {i : Fin n} (hi : Odd (I i)) :

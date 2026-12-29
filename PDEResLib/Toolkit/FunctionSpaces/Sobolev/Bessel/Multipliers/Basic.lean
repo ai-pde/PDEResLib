@@ -110,8 +110,11 @@ end FourierRep
 /-- `m` is a **Fourier multiplier** `H^s → H^t` with bound `C`: `m` is a.e. strongly measurable,
 `0 ≤ C` and `‖m(ξ)‖ ⟨ξ⟩ᵗ ≤ C ⟨ξ⟩ˢ` for all `ξ`. -/
 structure IsMultiplier (m : E → ℂ) (s t C : ℝ) : Prop where
+  /-- The multiplier is a.e. strongly measurable. -/
   aestronglyMeasurable : AEStronglyMeasurable m volume
+  /-- The bound is nonnegative. -/
   nonneg : 0 ≤ C
+  /-- The multiplier satisfies `‖m(ξ)‖ ⟨ξ⟩ᵗ ≤ C ⟨ξ⟩ˢ`. -/
   bound : ∀ ξ, ‖m ξ‖ * bracket ξ ^ t ≤ C * bracket ξ ^ s
 
 namespace IsMultiplier
@@ -264,6 +267,7 @@ theorem norm_multLp_le (m : E → ℂ) (hm : IsMultiplier m s t C) (G : Lp F 2 (
     ‖multLp F m hm G‖ ≤ C * ‖G‖ :=
   norm_multLpₗ_le m hm G
 
+/-- The multiplication operator by `m` on the Fourier side has norm at most `C`. -/
 theorem opNorm_multLp_le (m : E → ℂ) (hm : IsMultiplier m s t C) : ‖multLp F m hm‖ ≤ C :=
   LinearMap.mkContinuous_norm_le _ hm.nonneg _
 
@@ -310,6 +314,7 @@ theorem norm_mult_le (m : E → ℂ) (hm : IsMultiplier m s t C) (u : BesselPote
   rw [← norm_fourierRep, fourierRep_mult_eq, ← norm_fourierRep u]
   exact norm_multLp_le m hm _
 
+/-- The Fourier multiplier with symbol `m` has norm at most `C`. -/
 theorem opNorm_mult_le (m : E → ℂ) (hm : IsMultiplier m s t C) : ‖mult F (E := E) m hm‖ ≤ C :=
   ContinuousLinearMap.opNorm_le_bound _ hm.nonneg (norm_mult_le m hm)
 
@@ -484,6 +489,7 @@ theorem besselₗᵢ_apply (r : ℝ) (u : BesselPotentialSpace E F s 2) :
     besselₗᵢ F r u = bessel F r u :=
   rfl
 
+/-- The inverse of the Bessel potential isometry is the multiplier of the opposite order. -/
 theorem besselₗᵢ_symm_apply (r : ℝ) (v : BesselPotentialSpace E F (s - r) 2) :
     (besselₗᵢ F r).symm v = mult F _ (isMultiplier_bessel_neg r) v :=
   rfl
@@ -586,6 +592,7 @@ theorem fourierRep_proj (R : ℝ) (u : BesselPotentialSpace E F s 2) :
   filter_upwards [fourierRep_mult _ (isMultiplier_proj R) u] with ξ h1
   rw [proj, h1, projSymbol_smul]
 
+/-- The frequency projection is idempotent. -/
 theorem proj_proj (R : ℝ) (u : BesselPotentialSpace E F s 2) :
     proj F R (proj F R u) = proj F R u := by
   refine eq_of_fourierRep_ae_eq ?_
@@ -600,6 +607,7 @@ theorem inner_proj_left (R : ℝ) (u v : BesselPotentialSpace E F s 2) :
   refine congrArg (fun w ↦ ⟪u, w⟫_ℂ) (mult_congr _ _ (ae_of_all _ fun ξ ↦ ?_) v)
   by_cases hξ : ξ ∈ Metric.closedBall (0 : E) R <;> simp [projSymbol, hξ]
 
+/-- The frequency projection does not increase the norm. -/
 theorem norm_proj_le (R : ℝ) (u : BesselPotentialSpace E F s 2) : ‖proj F R u‖ ≤ ‖u‖ :=
   (norm_mult_le _ _ u).trans_eq (one_mul _)
 
@@ -647,7 +655,8 @@ theorem tendsto_proj (u : BesselPotentialSpace E F s 2) :
   rw [ENNReal.zero_rpow_of_pos (by norm_num)] at h
   refine h.congr fun R ↦ ?_
   have hm : AEStronglyMeasurable (fun ξ ↦ (Metric.closedBall 0 R).indicator G ξ - G ξ)
-      (hsMeasure E s) := ((hG.indicator Metric.isClosed_closedBall.measurableSet).sub hG).aestronglyMeasurable
+      (hsMeasure E s) :=
+      ((hG.indicator Metric.isClosed_closedBall.measurableSet).sub hG).aestronglyMeasurable
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hm]
   simp only [ENNReal.toReal_ofNat, Function.comp_apply, one_div]
 

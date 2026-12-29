@@ -74,9 +74,11 @@ projection onto `[0, T]`): removing the weight `e^{-κ s}`. -/
 noncomputable def unweight (w : C(Icc 0 T, E)) : ℝ → E :=
   fun s ↦ Real.exp (κ * s) • IccExtend hT w s
 
+/-- The function with the exponential weight removed is continuous. -/
 theorem continuous_unweight (w : C(Icc 0 T, E)) : Continuous (unweight hT κ w) :=
   (Real.continuous_exp.comp (continuous_const.mul continuous_id)).smul w.continuous.Icc_extend'
 
+/-- On `[0, T]`, removing the weight multiplies by `exp (κ s)`. -/
 theorem unweight_of_mem (w : C(Icc 0 T, E)) {s : ℝ} (hs : s ∈ Icc 0 T) :
     unweight hT κ w s = Real.exp (κ * s) • w ⟨s, hs⟩ := by
   simp only [unweight, IccExtend_of_mem hT w hs]
@@ -106,6 +108,7 @@ noncomputable def picardMap (hf : Continuous f) (x₀ : E) (w : C(Icc 0 T, E)) :
         τ).hasDerivAt.continuousAt
     exact hc.comp continuous_subtypeVal⟩
 
+/-- Formula for the weighted Picard map. -/
 theorem picardMap_apply (hf : Continuous f) (x₀ : E) (w : C(Icc 0 T, E)) (t : Icc 0 T) :
     picardMap hT κ hf x₀ w t =
       Real.exp (-(κ * t)) • (x₀ + ∫ s in (0 : ℝ)..(t : ℝ), f (unweight hT κ w s)) := rfl

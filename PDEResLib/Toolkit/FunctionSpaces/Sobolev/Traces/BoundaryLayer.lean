@@ -172,7 +172,7 @@ omit [NormedSpace ℝ F] [CompleteSpace F] in
 /-- **Tonelli over bands**: if the graph coordinates push `μ` forward to `c • ν.prod volume`, then
 `∫_{graphBand z ρ a b} G dμ = c ∫_{ball (π z) ρ} ∫_a^b G (y + (g y + t) • v) dt dν(y)`. -/
 theorem setLIntegral_graphBand_eq (hv : ℓ v = 1) {g : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → ℝ}
-    (hg : Measurable g) {μ : Measure E} {ν : Measure (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ))} [SFinite ν]
+    (hg : Measurable g) {μ : Measure E} {ν : Measure (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ))}
     {c : ℝ≥0} (hμ : μ.map (kerProdEquivAlong ℓ hv) = c • ν.prod volume) (z : E) (ρ a b : ℝ)
     {G : E → ℝ≥0∞} (hG : Measurable G) :
     ∫⁻ x in graphBand ℓ hv g z ρ a b, G x ∂μ =
@@ -506,6 +506,7 @@ noncomputable def layerConst {Ω : Set E} (A : LipschitzAtlas Ω) (p : ℝ) : �
     ∑ i, max 1 ((ENNReal.ofReal A.h * ‖(A.chart i).v‖ₑ) ^ p)) (ENNReal.ofReal A.layerWidth)⁻¹
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The constant of the boundary-layer estimate is finite. -/
 theorem layerConst_ne_top {Ω : Set E} (A : LipschitzAtlas Ω) {p : ℝ} (hp : 1 ≤ p) :
     A.layerConst p ≠ ⊤ := by
   have hp0 : 0 ≤ p := zero_le_one.trans hp

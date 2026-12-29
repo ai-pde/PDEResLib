@@ -136,6 +136,7 @@ theorem hasDerivAt_param (hΦ : ContDiff ℝ 1 fun p : ℝ × ℝ ↦ Φ p.1 p.2
   exact h1.comp_hasDerivAt ε h2
 
 omit [CompleteSpace E] in
+/-- The flow has the derivative `paramDeriv Φ t` in the parameter at `0`. -/
 theorem hasDerivAt_paramDeriv_param (hΦ : ContDiff ℝ 1 fun p : ℝ × ℝ ↦ Φ p.1 p.2) (t : ℝ) :
     HasDerivAt (fun ε ↦ Φ t ε) (paramDeriv Φ t) 0 :=
   hasDerivAt_param hΦ t 0

@@ -57,6 +57,7 @@ theorem exists_guoModeCoupling_le {K : CollisionKernel 3} {s γ : ℝ}
   rw [map_sub, h₁]
   linarith only [h₂, h₃, h₄]
 
+/-- If `x ≤ b / (a + 1)` with `a, b ≥ 0`, then `x a ≤ b`. -/
 private theorem mul_le_of_le_div_succ {x a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (h : x ≤ b / (a + 1)) : x * a ≤ b := by
   refine (mul_le_mul_of_nonneg_right h ha).trans ?_

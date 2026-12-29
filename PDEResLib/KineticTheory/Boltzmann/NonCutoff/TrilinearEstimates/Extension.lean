@@ -20,11 +20,14 @@ namespace KineticTheory.Boltzmann.NonCutoff
 
 /-- Real Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℝ)
+
 /-- The real subspace of the weighted Bessel potential space
 `WeightedBesselPotentialSpace.realSubmodule (Vel 3)`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule (Vel 3)
+
 /-- The linear embedding of real Schwartz velocity tests into the weighted Sobolev space. -/
 local notation "jH" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := Vel 3)
+
 /-- Local notation for `SchwartzMap.postcompCLM (E := Vel 3) Complex.ofRealCLM`. -/
 local notation "cS" => SchwartzMap.postcompCLM (E := Vel 3) Complex.ofRealCLM
 

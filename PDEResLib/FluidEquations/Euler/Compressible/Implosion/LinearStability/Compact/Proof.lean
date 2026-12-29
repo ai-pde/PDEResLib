@@ -204,7 +204,8 @@ theorem restrictBall_perp_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) 
     change ϖ * _ ≤ c⁻¹ * RCLike.re (xInner w.field η ϖ (2 * k)
       (fun X ↦ ψ X • (W : R3 → St5) X) W) + κ * xNormSq w.field η ϖ (2 * k) W
     rw [re_xInner_two_mul _ _ _ hk, xNormSq, re_xInner_two_mul _ _ _ hk,
-      re_l2Inner_smul η ψ _ _ hψ.continuous W.property.1.continuous W.property.1.continuous W.property.2.1]
+      re_l2Inner_smul η ψ _ _ hψ.continuous W.property.1.continuous W.property.1.continuous
+      W.property.2.1]
     have hg := hG W hWt
     set T := RCLike.re (topInner w.field η (2 * k) (W : R3 → St5) W)
     set L := RCLike.re (l2Inner η (W : R3 → St5) W)

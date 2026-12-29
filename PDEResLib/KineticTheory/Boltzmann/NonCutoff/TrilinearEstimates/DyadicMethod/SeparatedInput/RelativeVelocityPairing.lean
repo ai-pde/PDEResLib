@@ -1,7 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.AngularKernel.SegmentIntegralBounds
 
-set_option synthInstance.maxSize 512
-
 /-!
 # Pairing with the localized kinetic factor in (L²)
 
@@ -10,6 +8,8 @@ different quadratic integrals. In the first, translation of the partner
 velocity separates the kinetic and test factors exactly. The resulting constant is
 `relativePairingConst`.
 -/
+
+set_option synthInstance.maxSize 512
 
 open MeasureTheory Metric Set AffineMap
 open scoped ENNReal NNReal RealInnerProductSpace

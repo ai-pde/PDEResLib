@@ -18,6 +18,7 @@ namespace LinearStability
 
 variable (P : ImplodingProfile)
 
+/-- Scalar multiplication on `XC p n` is continuous. -/
 local instance (p : XPar) (n : ℕ) : ContinuousSMul ℂ (XC p n) :=
   IsBoundedSMul.continuousSMul
 
@@ -123,6 +124,7 @@ theorem norm_mkQ_apply_le {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
           rw [mul_div_assoc', div_lt_iff₀ (by positivity)]; nlinarith [norm_nonneg A]
         linarith
 
+/-- The integrand of the perturbation formula is continuous in time. -/
 private theorem continuousOn_perturbation_integrand {X : Type*} [NormedAddCommGroup X]
     [NormedSpace ℂ X] [CompleteSpace X] (TL : C0Semigroup ℂ X)
     {g : ℝ → X} {τ : ℝ} (hg : ContinuousOn g (Icc 0 τ)) :
@@ -338,7 +340,8 @@ theorem unstable_backward {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
     obtain ⟨u, hu⟩ := hz.exists_hasEigenvector
     have hBu : B u = z • u := Module.End.mem_eigenspace_iff.1 hu.1
     have hu0 : (u : H) ≠ 0 := fun h ↦ hu.2 (Subtype.ext h)
-    have hAu : TL.generator ⟨(u : H), hD u (hWV u.property)⟩ = z • (u : H) := congrArg Subtype.val hBu
+    have hAu : TL.generator ⟨(u : H), hD u (hWV u.property)⟩ = z • (u : H) :=
+      congrArg Subtype.val hBu
     have hre := hspec z ⟨(u : H), hD u (hWV u.property)⟩ hu0 (hQV _ (hWV u.property)) hAu
     have hexp := TL.apply_eq_exp_smul_of_eigen ⟨(u : H), hD u (hWV u.property)⟩ hAu zero_le_one
     have hνu := ((hmemW u).1 u.property).2

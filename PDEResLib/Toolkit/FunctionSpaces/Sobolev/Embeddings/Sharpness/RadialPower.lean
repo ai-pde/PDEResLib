@@ -373,7 +373,8 @@ theorem eLpNorm_norm_rpow_ball (hn : 0 < finrank ℝ E) {R : ℝ} (hR : 0 < R) (
   set q := p.toReal
   have hq : 0 < q := ENNReal.toReal_pos hp0 hpt
   have hnb : 0 < (finrank ℝ E : ℝ) + α * q := by linarith
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt (measurable_norm.pow_const _).aestronglyMeasurable]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt
+    (measurable_norm.pow_const _).aestronglyMeasurable]
   have hcongr : ∫⁻ x in ball (0 : E) R, ‖‖x‖ ^ α‖ₑ ^ q ∂μ =
       ∫⁻ x in ball (0 : E) R, ‖x‖ₑ ^ (α * q) ∂μ := by
     refine lintegral_congr_ae (ae_restrict_of_ae ?_)
@@ -441,7 +442,7 @@ theorem norm_ofMemWkp_norm_sub_rpow_le (hn : 0 < finrank ℝ E) {α : ℝ} {p : 
     have hnb : 0 < (n : ℝ) + (α - 1) * p.toReal := by linarith
     have hDu : ∀ z : E, ‖Du z‖ ≤ |α| * ‖z‖ ^ (α - 1) := fun z ↦ by
       rcases eq_or_ne z 0 with rfl | hz
-      · simp [Du]
+      · simp only [norm_zero, map_zero, smul_zero, Du]
         positivity
       have hz0 : 0 < ‖z‖ := norm_pos_iff.2 hz
       simp only [Du, norm_smul, innerSL_apply_norm, Real.norm_eq_abs, abs_mul,
@@ -471,7 +472,8 @@ theorem norm_ofMemWkp_norm_sub_rpow_le (hn : 0 < finrank ℝ E) {α : ℝ} {p : 
     calc eLpNorm (weakIteratedFDeriv μ B 0 (WkpSpace.ofMemWkp hvy)) p ν
         = eLpNorm (fun z : E ↦ ‖z - y‖ ^ α) p ν :=
           eLpNorm_congr_norm_ae
-            ((WkpSpace.ofMemWkp hvy).memWkp.memLp_weakIteratedFDeriv zero_le_one).aestronglyMeasurable
+            ((WkpSpace.ofMemWkp hvy).memWkp.memLp_weakIteratedFDeriv
+            zero_le_one).aestronglyMeasurable
             hvy.memLp.aestronglyMeasurable (hcoe.mono fun z hz ↦ by
             rw [weakIteratedFDeriv_zero_apply, LinearIsometryEquiv.norm_map, hz])
       _ ≤ _ := eLpNorm_comp_sub_ball_le (fun z : E ↦ ‖z‖ ^ α) p hy

@@ -99,6 +99,7 @@ def Wkp : Submodule ℝ (Lp F p (μ.restrict Ω)) where
   zero_mem' := memWkp_zero.congr_ae (Lp.coeFn_zero _ _ _).symm
   smul_mem' c _ hu := (hu.const_smul c).congr_ae (Lp.coeFn_smul _ _).symm
 
+/-- An `L^p` function lies in the subspace `Wkp` exactly when it is in `W^{k,p}`. -/
 theorem mem_Wkp_iff {u : Lp F p (μ.restrict Ω)} : u ∈ Wkp μ Ω p k F ↔ MemWkp μ Ω p k u :=
   Iff.rfl
 
@@ -183,7 +184,8 @@ theorem tendsto_setIntegral_smul_of_tendsto_Lp {ψ : E → ℝ} (hψ : Continuou
   calc ∫⁻ x, ‖ψ x • h i x - ψ x • h₀ x‖ₑ ∂μ.restrict Ω
       = eLpNorm (ψ • (⇑(h i) - ⇑h₀)) 1 (μ.restrict Ω) := by
         rw [eLpNorm_one_eq_lintegral_eNorm
-          (hψq.aestronglyMeasurable.smul ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _)))]
+          (hψq.aestronglyMeasurable.smul
+          ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _)))]
         simp [smul_sub]
     _ ≤ _ := eLpNorm_smul_le_mul_eLpNorm hψq.aestronglyMeasurable
         ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _))
@@ -225,7 +227,8 @@ theorem hasWeakFDeriv_zero_of_tendsto {F : Type*} [NormedAddCommGroup F] [Normed
       fun n ↦ ?_
     rw [eLpNorm_congr_ae (((hmem n).coeFn_toLp).sub (Lp.coeFn_zero F p _))]
     simp only [sub_zero]
-    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hmem n).aestronglyMeasurable (Eventually.of_forall fun x ↦ ?_) p
+    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hmem n).aestronglyMeasurable
+      (Eventually.of_forall fun x ↦ ?_) p
     have := (weakIteratedFDeriv μ Ω 1 (g n) x).le_opNorm fun _ ↦ v
     simpa [mul_comm] using this
   have h2 := tendsto_setIntegral_smul_of_tendsto_Lp φ.continuous φ.hasCompactSupport hw
@@ -337,6 +340,7 @@ theorem toWkpSpace_ofWkpSpace (u : WkpSpace μ Ω p k F) : toWkpSpace u.ofWkpSpa
 def toLp (u : WkpSpace μ Ω p k F) : Lp F p (μ.restrict Ω) :=
   u.ofWkpSpace
 
+/-- An element of the Sobolev space is applied as a function. -/
 instance : CoeFun (WkpSpace μ Ω p k F) (fun _ ↦ E → F) :=
   ⟨fun u ↦ u.toLp⟩
 
@@ -465,7 +469,8 @@ theorem norm_derivLp_zero (u : WkpSpace μ Ω p k F) :
   rw [Lp.norm_def, Lp.norm_def, eLpNorm_congr_ae (coeFn_derivLp 0 _ u)]
   congr 1
   refine eLpNorm_congr_norm_ae
-    ((Lp.aestronglyMeasurable (derivLp 0 (Nat.zero_le k) u)).congr (coeFn_derivLp 0 (Nat.zero_le k) u))
+    ((Lp.aestronglyMeasurable (derivLp 0 (Nat.zero_le k) u)).congr
+    (coeFn_derivLp 0 (Nat.zero_le k) u))
     (Lp.aestronglyMeasurable u.toLp) (Eventually.of_forall fun x ↦ ?_)
   rw [weakIteratedFDeriv_zero_apply,
     FrobeniusMultilinear.norm_toFrobenius_continuousMultilinearCurryFin0_symm]
@@ -624,7 +629,8 @@ theorem norm_inclusionₗ_le (h : k ≤ k') (u : WkpSpace μ Ω p k' F) :
     have hp0 : 0 ≤ 1 / p.toReal := by positivity
     refine Real.rpow_le_rpow (by positivity) ?_ hp0
     let a : ℕ → ℝ := fun j ↦ if hj : j ≤ k' then ‖derivLp j hj u‖ ^ p.toReal else 0
-    calc ∑ j : Fin (k + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.isLt) (inclusionₗ μ Ω p F h u)‖ ^ p.toReal
+    calc ∑ j : Fin (k + 1),
+      ‖derivLp j (Nat.lt_succ_iff.1 j.isLt) (inclusionₗ μ Ω p F h u)‖ ^ p.toReal
         = ∑ j : Fin (k + 1), a j := Finset.sum_congr rfl fun j _ ↦ by
           simp only [a, dite_eq_left ((Nat.lt_succ_iff.1 j.isLt).trans h)]
           rfl
@@ -863,6 +869,7 @@ def toLpCLM : WkpSpace μ Ω p k F →L[𝕜] Lp F p (μ.restrict Ω) :=
 @[simp]
 theorem toLpCLM_apply (u : WkpSpace μ Ω p k F) : toLpCLM 𝕜 μ Ω p k F u = u.toLp := rfl
 
+/-- The inclusion of `W^{k,p}` into `L^p` has norm at most `1`. -/
 theorem norm_toLpCLM_le : ‖toLpCLM 𝕜 μ Ω p k F‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
 
@@ -882,6 +889,7 @@ theorem derivLpCLM_apply (j : ℕ) (hj : j ≤ k) (u : WkpSpace μ Ω p k F) :
     derivLpCLM 𝕜 μ Ω p k F j hj u = u.derivLp j hj :=
   rfl
 
+/-- The `j`-th weak derivative, as a map from `W^{k,p}` to `L^p`, has norm at most `1`. -/
 theorem norm_derivLpCLM_le (j : ℕ) (hj : j ≤ k) : ‖derivLpCLM 𝕜 μ Ω p k F j hj‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
 
@@ -898,10 +906,12 @@ def inclusion (h : k ≤ k') : WkpSpace μ Ω p k' F →L[𝕜] WkpSpace μ Ω p
 theorem toLp_inclusion (h : k ≤ k') (u : WkpSpace μ Ω p k' F) :
     (inclusion 𝕜 μ Ω p F h u).toLp = u.toLp := rfl
 
+/-- The inclusion of `W^{k',p}` into `W^{k,p}` does not increase the norm. -/
 theorem norm_inclusion_apply_le (h : k ≤ k') (u : WkpSpace μ Ω p k' F) :
     ‖inclusion 𝕜 μ Ω p F h u‖ ≤ ‖u‖ :=
   norm_inclusionₗ_le h u
 
+/-- The inclusion of `W^{k',p}` into `W^{k,p}` has operator norm at most `1`. -/
 theorem norm_inclusion_le (h : k ≤ k') : ‖inclusion 𝕜 μ Ω p F h‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
 

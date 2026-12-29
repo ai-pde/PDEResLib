@@ -29,6 +29,7 @@ def macroMomentumStressCLM {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]
   [μ.IsAddHaarMeasure] in
+/-- The bundled stress operator has the values of `macroMomentumStressL2`. -/
 theorem macroMomentumStressCLM_apply {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (r : MacroMomentIdx → F →L[ℝ] L) (i j : Fin 3) (u : F) :
     macroMomentumStressCLM r i j u = macroMomentumStressL2 (fun k ↦ r k u) i j := by
@@ -66,6 +67,7 @@ theorem enorm_macroMomentumStressL2_le (r : MacroMomentIdx → L) (i j : Fin 3)
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]
   [μ.IsAddHaarMeasure] in
+/-- The stress in `L²` is given pointwise by `macroMomentumStress`. -/
 theorem macroMomentumStressL2_apply_ae (r : MacroMomentIdx → L) (i j : Fin 3) :
     (macroMomentumStressL2 r i j : E → ℝ) =ᵐ[μ] fun x ↦
       macroMomentumStress (fun k ↦ r k x) i j := by
@@ -81,6 +83,7 @@ theorem macroMomentumStressL2_apply_ae (r : MacroMomentIdx → L) (i j : Fin 3) 
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]
   [μ.IsAddHaarMeasure] in
+/-- The stress is compatible with differences of the moments. -/
 theorem macroMomentumStressL2_sub (r s : MacroMomentIdx → L) (i j : Fin 3) :
     macroMomentumStressL2 (fun k ↦ r k - s k) i j =
       macroMomentumStressL2 r i j - macroMomentumStressL2 s i j := by
@@ -92,6 +95,7 @@ theorem macroMomentumStressL2_sub (r s : MacroMomentIdx → L) (i j : Fin 3) :
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]
   [μ.IsAddHaarMeasure] in
+/-- The stress is square integrable in time when the moments are. -/
 theorem memLp_macroMomentumStressL2 {ν : Measure ℝ} {r : MacroMomentIdx → ℝ → L}
     (hr : ∀ k, MemLp (r k) 2 ν) (i j : Fin 3) :
     MemLp (fun t ↦ macroMomentumStressL2 (fun k ↦ r k t) i j) 2 ν := by

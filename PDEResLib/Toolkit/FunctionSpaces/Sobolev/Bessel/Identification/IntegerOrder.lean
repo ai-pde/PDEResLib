@@ -517,13 +517,14 @@ private theorem locallyIntegrableOn_linearIsometryEquiv_comp_apply (hh : MemLp h
     hh).locallyIntegrable one_le_two).locallyIntegrableOn _
 
 /-- Composition with a linear isometry equivalence transports the weak Fréchet derivative. -/
-private theorem hasWeakFDeriv_linearIsometryEquiv_comp [CompleteSpace G₁] {κ : Type*} [Fintype κ]
+private theorem hasWeakFDeriv_linearIsometryEquiv_comp [CompleteSpace G₁] {κ : Type*} [Finite κ]
     (b : Module.Basis κ ℝ E') (hg : MemLp g 2 μ) (hh : MemLp h 2 μ)
     (H : ∀ l, HasWeakLineDeriv μ ⊤ g (b l) (fun x ↦ L (h x) (b l))) :
-    HasWeakFDeriv μ ⊤ g (fun x ↦ L (h x)) :=
-  (hasWeakFDeriv_iff_basis b).2 ⟨(hg.locallyIntegrable one_le_two).locallyIntegrableOn _,
-    ((L.toLinearIsometry.toContinuousLinearMap.comp_memLp' hh).locallyIntegrable
-      one_le_two).locallyIntegrableOn _, H⟩
+    HasWeakFDeriv μ ⊤ g (fun x ↦ L (h x)) := by
+  have := Fintype.ofFinite κ
+  exact (hasWeakFDeriv_iff_basis b).2 ⟨(hg.locallyIntegrable one_le_two).locallyIntegrableOn _,
+      ((L.toLinearIsometry.toContinuousLinearMap.comp_memLp' hh).locallyIntegrable
+        one_le_two).locallyIntegrableOn _, H⟩
 
 end LinearIsometryEquiv
 

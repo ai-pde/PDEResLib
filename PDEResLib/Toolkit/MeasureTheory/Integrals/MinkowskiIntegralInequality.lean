@@ -7,8 +7,8 @@ For a measurable `F : α × β → ℝ≥0∞` on a product of σ-finite measure
 
   `(∫ (∫ F(x,y) dν(y))^p dμ(x))^{1/p} ≤ ∫ (∫ F(x,y)^p dμ(x))^{1/p} dν(y)`
 
-(`MinkowskiIntegral.lintegral_rpow_lintegral_le`), i.e. `‖∫ F(·,y) dy‖_{L^p_x} ≤ ∫ ‖F(·,y)‖_{L^p_x} dy`.
-For vector-valued `f` this gives (`MinkowskiIntegral.eLpNorm_integral_le`)
+(`MinkowskiIntegral.lintegral_rpow_lintegral_le`), i.e. `‖∫ F(·,y) dy‖_{L^p_x} ≤ ∫ ‖F(·,y)‖_{L^p_x}
+dy`. For vector-valued `f` this gives (`MinkowskiIntegral.eLpNorm_integral_le`)
 
   `‖x ↦ ∫ f(x,y) dν(y)‖_{L^p(μ)} ≤ ∫⁻ ‖f(·,y)‖_{L^p(μ)} dν(y)`.
 
@@ -38,22 +38,26 @@ variable [SigmaFinite μ]
 noncomputable def trunc (μ : Measure α) [SigmaFinite μ] (H : α → ℝ≥0∞) (N : ℕ) : α → ℝ≥0∞ :=
   (spanningSets μ N).indicator fun x ↦ min (H x) N
 
+/-- The truncation is at most the function. -/
 theorem trunc_le (H : α → ℝ≥0∞) (N : ℕ) (x : α) : trunc μ H N x ≤ H x := by
   unfold trunc
   by_cases hx : x ∈ spanningSets μ N
   · rw [Set.indicator_of_mem hx]; exact min_le_left _ _
   · rw [Set.indicator_of_notMem hx]; exact zero_le
 
+/-- The truncation at level `N` is at most `N`. -/
 theorem trunc_le_nat (H : α → ℝ≥0∞) (N : ℕ) (x : α) : trunc μ H N x ≤ N := by
   unfold trunc
   by_cases hx : x ∈ spanningSets μ N
   · rw [Set.indicator_of_mem hx]; exact min_le_right _ _
   · rw [Set.indicator_of_notMem hx]; exact zero_le
 
+/-- The truncation of a measurable function is measurable. -/
 theorem measurable_trunc {H : α → ℝ≥0∞} (hH : Measurable H) (N : ℕ) :
     Measurable (trunc μ H N) :=
   (hH.min measurable_const).indicator (measurableSet_spanningSets μ N)
 
+/-- The truncations increase with the level. -/
 theorem trunc_mono (H : α → ℝ≥0∞) {N M : ℕ} (hNM : N ≤ M) (x : α) :
     trunc μ H N x ≤ trunc μ H M x := by
   unfold trunc
@@ -292,7 +296,8 @@ theorem measurable_essSup_section {F : α × β → ℝ≥0∞} (hF : Measurable
   have hs : MeasurableSet {z : α × β | ratVal q < F z} := measurableSet_lt measurable_const hF
   exact measurable_measure_prodMk_right hs (measurableSet_singleton 0)
 
-/-- **Minkowski's integral inequality for `p = ∞`**: `ess sup_x ∫ F(x,y) dν ≤ ∫ ess sup_x F(x,y) dν`. -/
+/-- **Minkowski's integral inequality for `p = ∞`**: `ess sup_x ∫ F(x,y) dν ≤ ∫ ess sup_x F(x,y)
+dν`. -/
 theorem essSup_lintegral_le {F : α × β → ℝ≥0∞} (hF : Measurable F) :
     essSup (fun x ↦ ∫⁻ y, F (x, y) ∂ν) μ ≤ ∫⁻ y, essSup (fun x ↦ F (x, y)) μ ∂ν := by
   set M : β → ℝ≥0∞ := fun y ↦ essSup (fun x ↦ F (x, y)) μ with hM

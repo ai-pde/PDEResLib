@@ -342,7 +342,9 @@ theorem Dab_projMicro_dd_FM_le (α β : MI) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B
     refine (hKψ i a B' hB' s hs X V).trans ?_
     have h1 : |Kψ i a| ≤ ∑ p ∈ miPairs α.abs, |Kψ i p.1| :=
       Finset.single_le_sum (f := fun p : MI × MI ↦ |Kψ i p.1|) (fun _ _ ↦ abs_nonneg _)
-        (mem_miPairs_iff_ml.2 (by simp [FMAux.miabs_zero]; exact ha) : (a, (0 : MI)) ∈ _)
+        (mem_miPairs_iff_ml.2 (by
+            simp only [FMAux.miabs_zero, add_zero]
+            exact ha) : (a, (0 : MI)) ∈ _)
     have h2 : J ^ (β.abs + 2 * a.abs + 5) ≤ J ^ (β.abs + 2 * α.abs + 5) :=
       pow_le_pow_right₀ hJ1 (by omega)
     calc Kψ i a * w * J ^ (β.abs + 2 * a.abs + 5) * M

@@ -18,6 +18,7 @@ local notation "P" => WithLp 2 (E × E)
 def helmholtzWeight (x : E) : ℝ := 1 + 4 * Real.pi ^ 2 * ‖x‖ ^ 2
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The Helmholtz weight is positive. -/
 theorem helmholtzWeight_pos (x : E) : 0 < helmholtzWeight x := by
   unfold helmholtzWeight
   positivity
@@ -35,11 +36,14 @@ def helmholtzSnd (f : 𝓢(P, ℂ)) : 𝓢(P, ℂ) :=
       WithLp.toLp 2 (0, stdOrthonormalBasis ℝ E i)] f
 
 omit [MeasurableSpace E] [BorelSpace E] in
+/-- The squares of the coordinates in an orthonormal basis sum to `‖x‖²`. -/
 private theorem sum_real_inner_sq (x : E) :
     ∑ i, ⟪x, stdOrthonormalBasis ℝ E i⟫ ^ 2 = ‖x‖ ^ 2 := by
   simpa only [Real.norm_eq_abs, sq_abs] using
     (stdOrthonormalBasis ℝ E).sum_sq_norm_inner_left x
 
+/-- The second derivative in direction `v` is multiplication by `-4π² ⟪z, v⟫²` on the Fourier side.
+-/
 private theorem fourier_listDeriv_twice (v : P) (f : 𝓢(P, ℂ)) (z : P) :
     𝓕 (FourierSchwartz.listDeriv [v, v] f) z =
       (-(4 * Real.pi ^ 2 * ⟪z, v⟫ ^ 2 : ℝ) : ℂ) * 𝓕 f z := by

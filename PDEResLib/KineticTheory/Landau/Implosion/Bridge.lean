@@ -40,7 +40,8 @@ the `X`-norms between parts B and C) are in `Bridge/Fields.lean`; the approximat
 
 ## Former gaps (all proved)
 
-* `bridge_macro_identity` — (3.11), BCGJVY Appendix A.2 (`Bridge/MomentIdentity/MacroIdentity.lean`).
+* `bridge_macro_identity` — (3.11), BCGJVY Appendix A.2
+  (`Bridge/MomentIdentity/MacroIdentity.lean`).
 * `exists_bridgeA2` — the map `A₂` (9.4) with all fields of `MacroStability` concerning it
   (`Bridge/A2*.lean`; `A2_uniform` in `Bridge/A2/A2Uniform.lean`, 2026-11-17). The former concern
   (smoothness of the unstable modes, representation of part B's completions) is resolved by the

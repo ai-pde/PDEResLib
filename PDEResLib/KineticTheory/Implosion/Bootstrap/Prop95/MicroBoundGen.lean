@@ -199,6 +199,128 @@ theorem boot_norms_mg (H : MacroStability B Q Wt P) :
       _ = _ := by ring
   exact ⟨hXl, hX0W, hxbd, hNbd⟩
 
+/-- Bound of `YF4` by `ε ^ (2 / 3 - ell)` (step in the proof of `micro_bound_mg`). -/
+private theorem micro_bound_mg_hYF4 {H : MacroStability B Q Wt P} {ηl : ℝ} (hηl_def : ηl = P.etaLow)
+    {k' : ℕ} (hk'_def : k' = 2 * P.k + 2) {ν : ℝ} (hν_def : ν = P.ν) (e4 : 2 * (P.k - 1) = k' - 4)
+    (e4' : 2 * (P.k - 1 + 1) = 2 * P.k) {CF4 : ℝ} (hCF40 : 0 ≤ CF4)
+    (hCF4 : ∀ (B' : Background), B.Sibling B' → ∀ (s : ℝ), 0 ≤ s → ∀ (W : MacroField),
+    IsMacroRegular ηl W → B'.YkNorm Wt s P.ν (k' - 4) ηl (B'.FM s W) ≤ CF4 * XnNorm Wt (k' - 4) ηl
+    (H.ϖ (k' - 4) ηl) W) {Cn4 : ℝ} (hCn40 : 0 ≤ Cn4)
+    (hCn4 : ∀ (W : MacroField), IsMacroRegular ηl W → XnNorm Wt (2 * (P.k - 1)) ηl (H.ϖ (2 * (P.k -
+    1)) ηl) W ≤ Cn4 * XnNorm Wt (2 * (P.k - 1 + 1)) ηl (H.ϖ (2 * P.k) ηl) W) {K0 δ : ℝ}
+    (hR : 1 ≤ δ ^ (-ellR Q.γ B.r)) {B' : Background} (hB'_def : B' = B.atScale Q δ hR)
+    (W1hat W1 : ℝ → MacroField) {s : ℝ} (hB : B.Sibling B') (hs0 : 0 ≤ s) {ε : ℝ}
+    (hε_def : ε = B'.eps Q δ s) {W2 : MacroField} (hW2_def : W2 = H.A2 W1hat s) {W : MacroField}
+    (hW_def : W = W1 s + W2) (hX0W : H.X (2 * P.k) ηl W ≤ K0 * ε ^ (2 / 3 - ell))
+    (hWl : IsMacroRegular ηl (W1 s + W2)) {FMW : Vel 3 → Vel 3 → ℝ} (hFMW_def : FMW = B'.FM s W)
+    {YF4 : ℝ} (hYF4_def : YF4 = B'.YkNorm Wt s ν (k' - 4) ηl FMW) :
+    YF4 ≤ CF4 * Cn4 * K0 * ε ^ (2 / 3 - ell) := by
+  subst hYF4_def hFMW_def hW_def hW2_def hε_def hB'_def hν_def hk'_def hηl_def
+  set ηl : ℝ := P.etaLow with hηl_def
+  set k' : ℕ := 2 * P.k + 2 with hk'_def
+  set ν : ℝ := P.ν with hν_def
+  set B' : Background := B.atScale Q δ hR with hB'_def
+  set ε : ℝ := B'.eps Q δ s with hε_def
+  set W2 : MacroField := H.A2 W1hat s with hW2_def
+  set W : MacroField := W1 s + W2 with hW_def
+  set FMW : Vel 3 → Vel 3 → ℝ := B'.FM s W with hFMW_def
+  set YF4 : ℝ := B'.YkNorm Wt s ν (k' - 4) ηl FMW with hYF4_def
+  have h1 := hCF4 B' hB s hs0 W hWl
+  have h2 := hCn4 W hWl
+  rw [e4, e4'] at h2
+  calc YF4 ≤ CF4 * XnNorm Wt (k' - 4) ηl (H.ϖ (k' - 4) ηl) W := h1
+    _ ≤ CF4 * (Cn4 * H.X (2 * P.k) ηl W) := by
+        gcongr
+        rw [← e4]; rw [← e4] at h2; exact h2
+    _ ≤ CF4 * (Cn4 * (K0 * ε ^ (2 / 3 - ell))) := by gcongr
+    _ = _ := by ring
+
+/-- Bound of the third nonlinear term `N3` by `δ ^ ell * Lb ^ 2` (step in the proof of
+`micro_bound_mg`). -/
+private theorem micro_bound_mg_i3 (H : MacroStability B Q Wt P) {η ηb : ℝ}
+    (hηb_def : ηb = etaBar B.r) {k' : ℕ} (hk'_def : k' = 2 * P.k + 2) {ν : ℝ} (hν_def : ν = P.ν)
+    {C1 : ℝ}
+    (hC1 : ∀ (B' : Background), B.Sibling B' → ∀ (s : ℝ), 0 ≤ s → ∀ (f g h : PhaseFn),
+    IsPhaseRegular ηb f → IsPhaseRegular η g → IsPhaseRegular η h → |B'.YkInner Wt s ν k' η
+    (B'.nonlinColl Q s f g) h| ≤ C1 * B'.YkNorm Wt s ν (max k' 22) ηb f * B'.YkLamNorm Q Wt s ν k' η
+    g * B'.YkLamNorm Q Wt s ν k' η h) {CF δ : ℝ} (hR : 1 ≤ δ ^ (-ellR Q.γ B.r)) {B' : Background}
+    (hB'_def : B' = B.atScale Q δ hR) (W1hat W1 : ℝ → MacroField) {Fm : ℝ → PhaseFn} {s : ℝ}
+    (hB : B.Sibling B') (hs0 : 0 ≤ s) (hgη : IsPhaseRegular η (Fm s)) {W2 : MacroField}
+    (hW2_def : W2 = H.A2 W1hat s) {W : MacroField} (hW_def : W = W1 s + W2)
+    {FMW : Vel 3 → Vel 3 → ℝ} (hFMW_def : FMW = B'.FM s W) (hFMr : IsPhaseRegular ηb FMW) {Lb : ℝ}
+    (hLb_def : Lb = B'.YkLamNorm Q Wt s ν k' η (Fm s)) (hLb0 : 0 ≤ Lb) {N3 : ℝ}
+    (hN3_def : N3 = B'.YkInner Wt s ν k' η (B'.nonlinColl Q s FMW (Fm s)) (Fm s))
+    (hmax : max k' 22 = k') {YF : ℝ} (hYF_def : YF = B'.YkNorm Wt s ν k' ηb FMW) (hYF0 : 0 ≤ YF)
+    (hYFd : YF ≤ CF * δ ^ ell) : |N3| ≤ |C1| * CF * δ ^ ell * Lb ^ 2 := by
+  subst hYF_def hN3_def hLb_def hFMW_def hW_def hW2_def hB'_def hν_def hk'_def hηb_def
+  set ηb : ℝ := etaBar B.r with hηb_def
+  set k' : ℕ := 2 * P.k + 2 with hk'_def
+  set ν : ℝ := P.ν with hν_def
+  set B' : Background := B.atScale Q δ hR with hB'_def
+  set W2 : MacroField := H.A2 W1hat s with hW2_def
+  set W : MacroField := W1 s + W2 with hW_def
+  set FMW : Vel 3 → Vel 3 → ℝ := B'.FM s W with hFMW_def
+  set Lb : ℝ := B'.YkLamNorm Q Wt s ν k' η (Fm s) with hLb_def
+  set N3 : ℝ := B'.YkInner Wt s ν k' η (B'.nonlinColl Q s FMW (Fm s)) (Fm s) with hN3_def
+  set YF : ℝ := B'.YkNorm Wt s ν k' ηb FMW with hYF_def
+  have h := hC1 B' hB s hs0 FMW (Fm s) (Fm s) hFMr hgη hgη
+  rw [hmax] at h
+  calc |N3| ≤ C1 * YF * Lb * Lb := h
+    _ ≤ |C1| * YF * Lb * Lb := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right (le_abs_self _) hYF0) hLb0) hLb0
+    _ = (|C1| * Lb ^ 2) * YF := by ring
+    _ ≤ (|C1| * Lb ^ 2) * (CF * δ ^ ell) :=
+        mul_le_mul_of_nonneg_left hYFd (mul_nonneg (abs_nonneg _) (sq_nonneg _))
+    _ = _ := by ring
+
+/-- Bound of the fourth nonlinear term `N4` by `ε * (b * Lb)` (step in the proof of
+`micro_bound_mg`). -/
+private theorem micro_bound_mg_hN4 {E : B.CollisionYEstimates Q Wt} (H : MacroStability B Q Wt P)
+    {η ηl : ℝ} (hηl_def : ηl = P.etaLow) (hEta : E.etaLow = P.etaLow) {k' : ℕ}
+    (hk'_def : k' = 2 * P.k + 2) {ν : ℝ} (hν_def : ν = P.ν) {C4 : ℝ}
+    (hC4 : ∀ (B' : Background), B.Sibling B' → ∀ (s : ℝ), 0 ≤ s → ∀ (f g h : PhaseFn),
+    IsPhaseRegular E.etaLow f → IsPhaseRegular E.etaLow g → IsPhaseRegular η h → B'.projMacro s g =
+    g → |B'.YkInner Wt s ν k' η (B'.nonlinColl Q s f g) h| ≤ C4 * (B'.YkNorm Wt s ν (k' - 4)
+    E.etaLow f * B'.YkNorm Wt s ν k' E.etaLow g + B'.YkNorm Wt s ν k' E.etaLow f * B'.YkNorm Wt s ν
+    (k' - 4) E.etaLow g) * B'.YkLamNorm Q Wt s ν k' η h) {CFl CF4 Cn4 Kx K0 b : ℝ}
+    (hb : b = 2 * |C4| * (CF4 * Cn4 * K0) * (CFl * Kx)) {δ : ℝ} (hR : 1 ≤ δ ^ (-ellR Q.γ B.r))
+    {B' : Background} (hB'_def : B' = B.atScale Q δ hR) (W1hat W1 : ℝ → MacroField)
+    {Fm : ℝ → PhaseFn} {s : ℝ} (hB : B.Sibling B') (hs0 : 0 ≤ s) {ε : ℝ} (hε_def : ε = B'.eps Q δ s)
+    (hgη : IsPhaseRegular η (Fm s)) {W2 : MacroField} (hW2_def : W2 = H.A2 W1hat s) {W : MacroField}
+    (hW_def : W = W1 s + W2) {FMW : Vel 3 → Vel 3 → ℝ} (hFMW_def : FMW = B'.FM s W)
+    (hFMl : IsPhaseRegular ηl FMW) (hmac : B'.projMacro s FMW = FMW) {Lb : ℝ}
+    (hLb_def : Lb = B'.YkLamNorm Q Wt s ν k' η (Fm s)) (hLb0 : 0 ≤ Lb) {N4 : ℝ}
+    (hN4_def : N4 = B'.YkInner Wt s ν k' η (B'.nonlinColl Q s FMW FMW) (Fm s)) {YFl : ℝ}
+    (hYFl_def : YFl = B'.YkNorm Wt s ν k' ηl FMW) {YF4 : ℝ}
+    (hYF4_def : YF4 = B'.YkNorm Wt s ν (k' - 4) ηl FMW) (hYFl0 : 0 ≤ YFl) (hYF40 : 0 ≤ YF4)
+    (hp : YF4 * YFl ≤ CF4 * Cn4 * K0 * (CFl * Kx) * ε) : |N4| ≤ ε * (b * Lb) := by
+  subst hYF4_def hYFl_def hN4_def hLb_def hFMW_def hW_def hW2_def hε_def hB'_def hb hν_def hk'_def
+      hηl_def
+  set ηl : ℝ := P.etaLow with hηl_def
+  set k' : ℕ := 2 * P.k + 2 with hk'_def
+  set ν : ℝ := P.ν with hν_def
+  set b : ℝ := 2 * |C4| * (CF4 * Cn4 * K0) * (CFl * Kx) with hb
+  set B' : Background := B.atScale Q δ hR with hB'_def
+  set ε : ℝ := B'.eps Q δ s with hε_def
+  set W2 : MacroField := H.A2 W1hat s with hW2_def
+  set W : MacroField := W1 s + W2 with hW_def
+  set FMW : Vel 3 → Vel 3 → ℝ := B'.FM s W with hFMW_def
+  set Lb : ℝ := B'.YkLamNorm Q Wt s ν k' η (Fm s) with hLb_def
+  set N4 : ℝ := B'.YkInner Wt s ν k' η (B'.nonlinColl Q s FMW FMW) (Fm s) with hN4_def
+  set YFl : ℝ := B'.YkNorm Wt s ν k' ηl FMW with hYFl_def
+  set YF4 : ℝ := B'.YkNorm Wt s ν (k' - 4) ηl FMW with hYF4_def
+  have hFMe : IsPhaseRegular E.etaLow FMW := by rw [hEta]; exact hFMl
+  have h := hC4 B' hB s hs0 FMW FMW (Fm s) hFMe hFMe hgη hmac
+  rw [hEta] at h
+  calc |N4| ≤ C4 * (YF4 * YFl + YFl * YF4) * Lb := h
+    _ = C4 * (2 * (YF4 * YFl)) * Lb := by ring
+    _ ≤ |C4| * (2 * (YF4 * YFl)) * Lb := mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right (le_abs_self _)
+          (mul_nonneg zero_le_two (mul_nonneg hYF40 hYFl0))) hLb0
+    _ ≤ |C4| * (2 * (CF4 * Cn4 * K0 * (CFl * Kx) * ε)) * Lb := mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg _)) hLb0
+    _ = ε * (b * Lb) := by rw [hb]; ring
+
 /-- **The common micro bound** (BCGJVY §9.5.1 and §9.5.3, `I_{L,m,1}`, `I_{N,η}`, `I_{E,m,η}`) at
 a weight `η ∈ [η_, η̄]` with Lemma 6.5's coercivity `hY`: under the hypotheses of
 `boot_low_deriv_bs` / `boot_bar_deriv_bs`,
@@ -240,7 +362,7 @@ theorem micro_bound_mg (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimat
   have e4' : 2 * (P.k - 1 + 1) = 2 * P.k := by omega
   have hCγ := E.Cγ_pos
   -- the constants
-  obtain ⟨Cm, hCm⟩ := B.Lmic_estimate_loc'_bs Q Wt hQ hgain hCγ hν0 hν1 k' hηb hY
+  obtain ⟨Cm, hCm⟩ := B.Lmic_estimate_loc'_bs Q Wt hQ hgain hCγ hν0 hν1 k' hY
   obtain ⟨Ce, hCe⟩ := B.error_estimate Q Wt hQ B.r_lt_three_halves k' hηb ν hν0 hν1
   have memb : ηb ∈ Icc E.etaLow ηb := ⟨E.etaLow_lt.le, le_rfl⟩
   have mem : η ∈ Icc E.etaLow ηb := ⟨hEta ▸ hηl, hηb⟩
@@ -298,7 +420,7 @@ theorem micro_bound_mg (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimat
     B'.isSchwartzFn_sqrtM1_mul s X (B'.isSchwartzFn_FM_rm s W X)
   have ylin : ∀ {f g : PhaseFn}, IsPhaseRegular ηb f → IsPhaseRegular ηb g →
       Background.YLin B' Wt s η (B'.nonlinColl Q s f g) := fun hf hg' ↦
-    have h := Background.nonlinColl_ylin_bs Q Wt hB hs0 hf hg'
+    have h := Background.nonlinColl_ylin_bs Q Wt hs0 hf hg'
     ⟨h.1, fun a b ↦ lt_of_le_of_lt (YNormSq_mono_lw hηb _) (h.2 a b)⟩
   have hsplit := bar_micro_split_bs Q Wt hB hs0 ν k' hηb hgη hWη (hsys.2.2.2.1 s hs).2
     ⟨ylin hg hg, ylin hg hFMr, ylin hFMr hg, ylin hFMr hFMr⟩
@@ -333,16 +455,8 @@ theorem micro_bound_mg (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimat
   have hYFl : YFl ≤ CFl * Kx * ε ^ (1 / 2 - ell) := by
     rw [mul_assoc]
     exact (hCFl B' hB s hs0 W hWl).trans (mul_le_mul_of_nonneg_left hXl hCFl0)
-  have hYF4 : YF4 ≤ CF4 * Cn4 * K0 * ε ^ (2 / 3 - ell) := by
-    have h1 := hCF4 B' hB s hs0 W hWl
-    have h2 := hCn4 W hWl
-    rw [e4, e4'] at h2
-    calc YF4 ≤ CF4 * XnNorm Wt (k' - 4) ηl (H.ϖ (k' - 4) ηl) W := h1
-      _ ≤ CF4 * (Cn4 * H.X (2 * P.k) ηl W) := by
-          gcongr
-          rw [← e4]; rw [← e4] at h2; exact h2
-      _ ≤ CF4 * (Cn4 * (K0 * ε ^ (2 / 3 - ell))) := by gcongr
-      _ = _ := by ring
+  have hYF4 : YF4 ≤ CF4 * Cn4 * K0 * ε ^ (2 / 3 - ell) := micro_bound_mg_hYF4 rfl rfl rfl e4 e4'
+      hCF40 hCF4 hCn40 hCn4 hR rfl W1hat W1 hB hs0 rfl rfl rfl hX0W hWl rfl rfl
   -- (i) the three pairings with an `F̃_m` factor are small
   have hKNd : KN * δ ^ ell ≤ E.Cγ / 48 := by
     have h := hd1' δ hδ hδd
@@ -362,16 +476,8 @@ theorem micro_bound_mg (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimat
       _ ≤ (|C1| * Lb ^ 2) * δ ^ ell :=
           mul_le_mul_of_nonneg_left hNbd (mul_nonneg (abs_nonneg _) (sq_nonneg _))
       _ = _ := by ring
-  have i3 : |N3| ≤ |C1| * CF * δ ^ ell * Lb ^ 2 := by
-    have h := hC1 B' hB s hs0 FMW (Fm s) (Fm s) hFMr hgη hgη
-    rw [hmax] at h
-    calc |N3| ≤ C1 * YF * Lb * Lb := h
-      _ ≤ |C1| * YF * Lb * Lb := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_right (le_abs_self _) hYF0) hLb0) hLb0
-      _ = (|C1| * Lb ^ 2) * YF := by ring
-      _ ≤ (|C1| * Lb ^ 2) * (CF * δ ^ ell) :=
-          mul_le_mul_of_nonneg_left hYFd (mul_nonneg (abs_nonneg _) (sq_nonneg _))
-      _ = _ := by ring
+  have i3 : |N3| ≤ |C1| * CF * δ ^ ell * Lb ^ 2 := micro_bound_mg_i3 H rfl rfl rfl hC1 hR rfl W1hat
+      W1 hB hs0 hgη rfl rfl rfl hFMr rfl hLb0 rfl hmax rfl hYF0 hYFd
   have i2 : |N2| ≤ |C3| * CF * δ ^ ell * Lb ^ 2 := by
     calc |N2| ≤ C3 * Lb * YF * Lb := hC3 B' hB s hs0 (Fm s) FMW (Fm s) hgη hFMr hgη hmac
       _ ≤ |C3| * Lb * YF * Lb := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
@@ -397,18 +503,8 @@ theorem micro_bound_mg (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimat
           mul_le_mul hYF4 hYFl hYFl0 (mul_nonneg (by positivity) (Real.rpow_nonneg hε0.le _))
       _ = CF4 * Cn4 * K0 * (CFl * Kx) * (ε ^ (2 / 3 - ell) * ε ^ (1 / 2 - ell)) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left hεε (by positivity)
-  have hN4 : |N4| ≤ ε * (b * Lb) := by
-    have hFMe : IsPhaseRegular E.etaLow FMW := by rw [hEta]; exact hFMl
-    have h := hC4 B' hB s hs0 FMW FMW (Fm s) hFMe hFMe hgη hmac
-    rw [hEta] at h
-    calc |N4| ≤ C4 * (YF4 * YFl + YFl * YF4) * Lb := h
-      _ = C4 * (2 * (YF4 * YFl)) * Lb := by ring
-      _ ≤ |C4| * (2 * (YF4 * YFl)) * Lb := mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_right (le_abs_self _)
-            (mul_nonneg zero_le_two (mul_nonneg hYF40 hYFl0))) hLb0
-      _ ≤ |C4| * (2 * (CF4 * Cn4 * K0 * (CFl * Kx) * ε)) * Lb := mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg _)) hLb0
-      _ = ε * (b * Lb) := by rw [hb]; ring
+  have hN4 : |N4| ≤ ε * (b * Lb) := micro_bound_mg_hN4 H rfl hEta rfl rfl hC4 hb hR rfl W1hat W1 hB
+      hs0 rfl hgη rfl rfl rfl hFMl hmac rfl hLb0 rfl rfl rfl hYFl0 hYF40 hp
   have hK : ε⁻¹ * |N4| + |Ye| ≤ (b + |Ce|) * Lb := by
     have h1 : ε⁻¹ * |N4| ≤ b * Lb := by
       calc ε⁻¹ * |N4| ≤ ε⁻¹ * (ε * (b * Lb)) :=

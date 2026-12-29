@@ -13,9 +13,11 @@ namespace KineticTheory.Boltzmann.Hypocoercivity
 def modeMacroVelocity : Submodule ℝ ModeVelocity :=
   Submodule.span ℝ (Set.range (macroBasisL2 (d := 3)))
 
+/-- The macroscopic velocity space is finite dimensional. -/
 instance instFiniteDimensionalModeMacroVelocity : FiniteDimensional ℝ modeMacroVelocity :=
   FiniteDimensional.span_of_finite ℝ (Set.finite_range _)
 
+/-- The macroscopic velocity space is complete. -/
 instance instCompleteSpaceModeMacroVelocity : CompleteSpace modeMacroVelocity :=
   FiniteDimensional.completeSpace ℝ _
 
@@ -40,6 +42,7 @@ theorem modeMacroVelocity_starProjection (f : ModeVelocity) :
 def modeMacroSpace : Submodule ℝ VelocityMode :=
   (modeMacroVelocity.prod modeMacroVelocity).comap (WithLp.linearEquiv 2 ℝ _).toLinearMap
 
+/-- The macroscopic space of a mode is complete. -/
 instance instCompleteSpaceModeMacroSpace : CompleteSpace modeMacroSpace := by
   have h : IsClosed (modeMacroSpace : Set VelocityMode) :=
     (modeMacroVelocity.isClosed_of_finiteDimensional.prod
@@ -78,6 +81,7 @@ def modeMacroCoefficientVector : HydroIdx 3 → ModeVelocity
   | .mom j => macroBasisL2 (.mom j)
   | .energy => (Real.sqrt 6)⁻¹ • macroBasisL2 .energy
 
+/-- The coefficient vectors lie in the macroscopic velocity space. -/
 theorem modeMacroCoefficientVector_mem (i : HydroIdx 3) :
     modeMacroCoefficientVector i ∈ modeMacroVelocity := by
   have h (j : HydroIdx 3) : macroBasisL2 j ∈ modeMacroVelocity :=

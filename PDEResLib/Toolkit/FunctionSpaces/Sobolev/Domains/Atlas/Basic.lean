@@ -63,15 +63,23 @@ structure GraphAtlas (R : ∀ H : Submodule ℝ E, (H → ℝ) → Prop) (Ω : S
   r : ℝ
   /-- The common height of the charts. -/
   h : ℝ
+  /-- The common radius is positive. -/
   r_pos : 0 < r
+  /-- The common height is positive. -/
   h_pos : 0 < h
+  /-- Every chart has radius `r`. -/
   chart_r : ∀ i, (chart i).r = r
+  /-- Every chart has height `h`. -/
   chart_h : ∀ i, (chart i).h = h
+  /-- The half-size cylinders cover the boundary. -/
   frontier_subset : frontier Ω ⊆ ⋃ i, (chart i).cylinder (r / 2) (h / 2)
   /-- A compact piece of the interior, covering `closure Ω` away from the half-size cylinders. -/
   interiorPiece : Set E
+  /-- The interior piece is compact. -/
   isCompact_interiorPiece : IsCompact interiorPiece
+  /-- The interior piece lies in the interior of `Ω`. -/
   interiorPiece_subset : interiorPiece ⊆ interior Ω
+  /-- The interior piece and the half-size cylinders cover the closure of `Ω`. -/
   closure_subset : closure Ω ⊆ interiorPiece ∪ ⋃ i, (chart i).cylinder (r / 2) (h / 2)
 
 attribute [instance] GraphAtlas.fintype
@@ -80,6 +88,7 @@ attribute [instance] GraphAtlas.fintype
 structure LipschitzAtlas (Ω : Set E) extends GraphAtlas (fun _ _ ↦ True) Ω where
   /-- The common Lipschitz constant of the graphs. -/
   L : ℝ≥0
+  /-- The graph functions are `L`-Lipschitz. -/
   lipschitzWith : ∀ i, LipschitzWith L (chart i).g
 
 /-- A **`C^k` atlas** for `Ω` (`k : ℕ`): a finite atlas of class `C^k` whose graph functions have
@@ -87,6 +96,7 @@ all derivatives of order `≤ k` bounded by a common constant `M` on the whole h
 structure CkAtlas (k : ℕ) (Ω : Set E) extends GraphAtlas (fun _ g ↦ ContDiff ℝ k g) Ω where
   /-- The common bound of the derivatives of order `≤ k` of the graphs. -/
   M : ℝ
+  /-- The derivatives of order `≤ k` of the graph functions are bounded by `M`. -/
   norm_iteratedFDeriv_le : ∀ i, ∀ j ≤ k, ∀ y, ‖iteratedFDeriv ℝ j (chart i).g y‖ ≤ M
 
 namespace GraphAtlas
@@ -145,6 +155,7 @@ noncomputable def CkAtlas.toLipschitzAtlas {k : ℕ} {Ω : Set E} (A : CkAtlas k
     rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal', ← norm_iteratedFDeriv_one]
     exact le_max_of_le_left (A.norm_iteratedFDeriv_le i 1 hk y)
 
+/-- The Lipschitz constant of the Lipschitz atlas obtained from a `C^k` atlas. -/
 @[simp]
 theorem CkAtlas.toLipschitzAtlas_L_coe {k : ℕ} {Ω : Set E} (A : CkAtlas k Ω) (hk : 1 ≤ k) :
     ((A.toLipschitzAtlas hk).L : ℝ) = max A.M 0 := rfl

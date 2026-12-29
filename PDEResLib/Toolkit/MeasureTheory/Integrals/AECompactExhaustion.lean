@@ -21,7 +21,7 @@ namespace PDEResLib
 /-- A property which holds a.e. on every compact subset of an open set `U` of a proper metric
 space holds a.e. on `U`. -/
 theorem ae_restrict_of_forall_isCompact {X : Type*} [MetricSpace X] [ProperSpace X]
-    [MeasurableSpace X] [OpensMeasurableSpace X] {ν : Measure X} {U : Set X} (hU : IsOpen U)
+    [MeasurableSpace X] {ν : Measure X} {U : Set X} (hU : IsOpen U)
     {P : X → Prop} (h : ∀ K, IsCompact K → K ⊆ U → ∀ᵐ x ∂ν.restrict K, P x) :
     ∀ᵐ x ∂ν.restrict U, P x := by
   rcases isEmpty_or_nonempty X with hX | ⟨⟨x₀⟩⟩

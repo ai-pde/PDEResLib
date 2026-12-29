@@ -30,7 +30,8 @@ structure HyperbolicForm (G : GelfandTriple V H) (b : ℝ → H →L[ℝ] V →L
   lower : ∀ t v, -(γ * ‖G.ι v‖ ^ 2) ≤ b t (G.ι v) v
 
 /-- Weak solution with `u(t) ∈ H` for a form `b(t; h, v)` on `H × V`. -/
-def IsWeakSolutionHyperbolic (G : GelfandTriple V H) (b : ℝ → H →L[ℝ] V →L[ℝ] ℝ) (f : ℝ → H) (u₀ : H)
+def IsWeakSolutionHyperbolic (G : GelfandTriple V H) (b : ℝ → H →L[ℝ] V →L[ℝ] ℝ)
+    (f : ℝ → H) (u₀ : H)
     (T : ℝ) (u : ℝ → H) : Prop :=
   ∀ v : V, ∀ φ : ℝ → ℝ, IsTimeTest T φ →
     -(∫ t in (0 : ℝ)..T, deriv φ t * ⟪u t, G.ι v⟫) + ∫ t in (0 : ℝ)..T, φ t * b t (u t) v

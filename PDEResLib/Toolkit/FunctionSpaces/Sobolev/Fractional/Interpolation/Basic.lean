@@ -118,7 +118,7 @@ theorem fracDiffENorm_rpow_le_near_far (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hσε :
   have hm := hg.stronglyMeasurable_mk
   set g₀ := hg.mk g
   rw [fracDiffENorm_congr_ae hg.ae_eq_mk, fracDiffENorm_congr_ae hg.ae_eq_mk,
-    eLpNorm_congr_ae hg.ae_eq_mk, 
+    eLpNorm_congr_ae hg.ae_eq_mk,
     fracDiffENorm_rpow_eq_lintegral_prod hp0 hp (hm.aestronglyMeasurable.fracDiffQuot _ _),
     fracDiffENorm_rpow_eq_lintegral_prod hp0 hp (hm.aestronglyMeasurable.fracDiffQuot _ _),
     eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hm.aestronglyMeasurable,
@@ -283,7 +283,7 @@ local notation "n" => (Module.finrank ℝ E : ℝ)
 /-- **Lowering the order on a set of diameter at most `R`**: if `‖x - y‖ ≤ R` for all
 `x, y ∈ Ω`, then `[g]_{W^{σ,p}(Ω)} ≤ R^{ε-σ} [g]_{W^{ε,p}(Ω)}` for `σ ≤ ε`, every `g` and every
 exponent `p`, including the a.e. Hölder seminorms (`p = ∞`). `Ω` need not be measurable. -/
-theorem fracDiffENorm_le_of_le_of_norm_sub_le [SFinite μ] [OpensMeasurableSpace E]
+theorem fracDiffENorm_le_of_le_of_norm_sub_le [OpensMeasurableSpace E]
     [SecondCountableTopology E]
     (hσε : σ ≤ ε) {R : ℝ} (hR : ∀ x ∈ Ω, ∀ y ∈ Ω, ‖x - y‖ ≤ R) (g : E → G) :
     fracDiffENorm μ Ω p σ g ≤ ENNReal.ofReal (R ^ (ε - σ)) * fracDiffENorm μ Ω p ε g := by
@@ -324,7 +324,8 @@ theorem fracDiffENorm_le_of_le_of_norm_sub_le [SFinite μ] [OpensMeasurableSpace
         congr 2
         ring
     rw [e]
-    exact ((continuous_fst.sub continuous_snd).norm.measurable.pow_const _).aestronglyMeasurable.fun_smul hgε
+    exact ((continuous_fst.sub continuous_snd).norm.measurable.pow_const
+      _).aestronglyMeasurable.fun_smul hgε
   refine (eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul hgσ (c := (R ^ (ε - σ)).toNNReal)
     (hae.mono fun z hz ↦ ?_) p).trans_eq (by rw [ENNReal.smul_def, smul_eq_mul]; rfl)
   rw [← NNReal.coe_le_coe, NNReal.coe_mul, coe_nnNorm, coe_nnNorm, Real.coe_toNNReal',
@@ -367,7 +368,7 @@ theorem enorm_fracDiffQuot_rpow_le_of_enorm_le {q : ℝ≥0∞} (hp0 : p ≠ 0) 
 /-- **Lyapunov bound** for bounded functions: if `‖g x‖ ≤ M < ∞` for a.e. `x ∈ Ω` and
 `0 < p ≤ q < ∞`, then `[g]_{W^{s,q}(Ω)}^q ≤ (2M)^{q-p} [g]_{W^{sq/p,p}(Ω)}ᵖ`, for every `s`
 and a.e. strongly measurable `g` (for `p = 2`: `[g]_{s,q}^q ≤ (2M)^{q-2} [g]_{sq/2,2}²`). -/
-theorem fracDiffENorm_rpow_le_of_ae_enorm_le [SFinite μ] [OpensMeasurableSpace E]
+theorem fracDiffENorm_rpow_le_of_ae_enorm_le [OpensMeasurableSpace E]
     [SecondCountableTopology E] {q : ℝ≥0∞} (hp0 : p ≠ 0)
     (hpq : p ≤ q) (hq : q ≠ ⊤) {M : ℝ≥0∞} (hM : M ≠ ⊤) (hgM : ∀ᵐ x ∂μ.restrict Ω, ‖g x‖ₑ ≤ M)
     (hg : AEStronglyMeasurable g (μ.restrict Ω)) (s : ℝ) :

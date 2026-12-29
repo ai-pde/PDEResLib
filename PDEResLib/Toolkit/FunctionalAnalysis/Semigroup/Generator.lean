@@ -167,7 +167,8 @@ omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
 respect to `volume`. -/
 theorem intervalIntegrable_apply {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (x : X) :
     IntervalIntegrable (fun s ↦ T s x) volume a b :=
-  ((T.continuousOn_apply x).mono fun _ (hs : _ ∈ uIcc a b) ↦ (le_min ha hb).trans hs.1).intervalIntegrable
+  ((T.continuousOn_apply x).mono fun _ (hs : _ ∈ uIcc a b) ↦
+    (le_min ha hb).trans hs.1).intervalIntegrable
 
 variable [CompleteSpace X]
 
@@ -346,6 +347,7 @@ namespace C0Semigroup
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
+/-- The generator of a contraction semigroup has the same domain in both constructions. -/
 theorem ofContraction_generator_domain {S : ℝ → X →L[ℝ] X}
     (hS : ContractionSemigroup.IsContractionSemigroup S) :
     ((ofContraction hS).generator.domain : Set X) = ContractionSemigroup.generatorDomain S :=

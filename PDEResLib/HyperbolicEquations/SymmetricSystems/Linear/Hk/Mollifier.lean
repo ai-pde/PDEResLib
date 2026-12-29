@@ -255,7 +255,8 @@ theorem integral_sq_convolution_le (hκ : Continuous κ) (hκc : HasCompactSuppo
     integral_nonneg fun _ ↦ sq_nonneg _
   have hB : 0 ≤ ∫ x, ‖g x‖ ^ 2 := integral_nonneg fun _ ↦ sq_nonneg _
   have hI : 0 ≤ ∫ z, |κ z| := integral_nonneg fun _ ↦ abs_nonneg _
-  have h := PDEResLib.eLpNorm_convolution_lsmul_le hκ.aestronglyMeasurable hm.aestronglyMeasurable one_le_two
+  have h := PDEResLib.eLpNorm_convolution_lsmul_le hκ.aestronglyMeasurable
+    hm.aestronglyMeasurable one_le_two
   rw [← ofReal_integral_norm_eq_lintegral_eNorm (hκ.integrable_of_hasCompactSupport hκc)] at h
   simp only [Real.norm_eq_abs] at h
   have h2 := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hm.eLpNorm_ne_top) h

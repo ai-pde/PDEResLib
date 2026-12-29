@@ -398,7 +398,8 @@ theorem integral_gbump_mul_gbump (hφ : ∀ i, IsBumpProfile (φs i))
     ∫ x, gbump φs μ lam c x * gbump φs' μ lam c x ∂(vol (Fin d))
       = ∏ i, (μ⁻¹ * ∫ s, φs i s * φs' i s) := by
   have hprod : ∀ x : Fin d → ℝ, gbump φs μ lam c x * gbump φs' μ lam c x
-      = ∏ i, (pbump μ (φs i) ((lam : ℝ) * x i - c i) * pbump μ (φs' i) ((lam : ℝ) * x i - c i)) := by
+      = ∏ i, (pbump μ (φs i) ((lam : ℝ) * x i - c i) *
+      pbump μ (φs' i) ((lam : ℝ) * x i - c i)) := by
     intro x
     rw [gbump, gbump, Finset.prod_mul_distrib]
   simp_rw [hprod]
@@ -482,7 +483,8 @@ theorem gbump_mul_gbump_eq_zero (hφ : ∀ i, IsBumpProfile (φs i))
   have hB := right_ne_zero_of_mul hne
   have f : ∀ ψs : Fin d → ℝ → ℝ, (∀ k, IsBumpProfile (ψs k)) → ∀ c : Fin d → ℝ,
       gbump ψs μ lam c x ≠ 0 → ∀ k, Int.fract (lam * x k - c k) < μ⁻¹ := fun ψs hψ c hc k ↦
-    pbump.fract_lt_of_ne_zero (hψ k).support hμ0 (Finset.prod_ne_zero_iff.1 hc k (Finset.mem_univ k))
+    pbump.fract_lt_of_ne_zero (hψ k).support hμ0
+      (Finset.prod_ne_zero_iff.1 hc k (Finset.mem_univ k))
   have e1 := f φs hφ _ hA i
   have e2 := f φs hφ _ hA j
   have e3 := f φs' hφ' _ hB i

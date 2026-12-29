@@ -3,8 +3,8 @@ import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.WeakLimitClosedConve
 /-!
 # Abstract Galerkin theory, VI: first-order hyperbolic (transport-type) problems (existence)
 
-**Theorem** (`exists_weakSolution_hyperbolic`). Let `V ⊂ H` be a Gelfand triple with a Galerkin basis and
-`b(t; h, v)` a measurable form on `H × V` with `|b(t; h, v)| ≤ M ‖h‖_H ‖v‖_V` and
+**Theorem** (`exists_weakSolution_hyperbolic`). Let `V ⊂ H` be a Gelfand triple with a Galerkin
+basis and `b(t; h, v)` a measurable form on `H × V` with `|b(t; h, v)| ≤ M ‖h‖_H ‖v‖_V` and
 `b(t; ιv, v) ≥ −γ ‖ιv‖²_H`. Then for `f ∈ L²(0,T; H)` and `u₀ ∈ H` the problem
 `u' + B(t)u = f`, `u(0) = u₀` has a weak solution `u ∈ L²(0,T; H)`, and it satisfies the energy
 bound `‖u(t)‖²_H ≤ e^{(2|γ|+1)T} (‖u₀‖² + ∫₀ᵀ ‖f‖²)` for a.e. `t ∈ (0,T]` (so `u ∈ L^∞(0,T; H)`).
@@ -28,7 +28,8 @@ variable {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [Complet
   [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
 /-- **Existence of weak solutions for hyperbolic (transport-type) problems.** -/
-theorem exists_weakSolution_hyperbolic (G : GelfandTriple V H) (B : Basis G) {b : ℝ → H →L[ℝ] V →L[ℝ] ℝ}
+theorem exists_weakSolution_hyperbolic (G : GelfandTriple V H) (B : Basis G)
+    {b : ℝ → H →L[ℝ] V →L[ℝ] ℝ}
     {M γ : ℝ} (hb : HyperbolicForm G b M γ) {T : ℝ} (hT : 0 < T) {f : ℝ → H}
     (hf : MemLp f 2 (volume.restrict (Ioc (0 : ℝ) T))) (u₀ : H) :
     ∃ u : ℝ → H, MemLp u 2 (volume.restrict (Ioc (0 : ℝ) T)) ∧

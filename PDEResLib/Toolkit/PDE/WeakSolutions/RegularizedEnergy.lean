@@ -72,7 +72,8 @@ theorem tendsto_source_pairing_intervalIntegral (A : ℕ → V →L[ℝ] V) {C :
 theorem integrable_dual_apply {μ : Measure ℝ} (hu : MemLp u 2 μ) (hF : MemLp F 2 μ) :
     Integrable (fun τ ↦ F τ (u τ)) μ :=
   (hF.norm.integrable_mul hu.norm).mono'
-    ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ hF.aestronglyMeasurable hu.aestronglyMeasurable)
+    ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ hF.aestronglyMeasurable
+    hu.aestronglyMeasurable)
     (Eventually.of_forall fun τ ↦ (F τ).le_opNorm (u τ))
 
 /-- Dominated convergence for source pairings along any countably generated filter: if `B_i → B₀`
@@ -89,8 +90,10 @@ private theorem tendsto_integral_norm_apply_sub {ι : Type*} {l : Filter ι}
     (Eventually.of_forall fun i ↦ ae_of_all _ fun τ ↦ ?_)
     ((hF.norm.integrable_mul hu.norm).const_mul _) (ae_of_all _ fun τ ↦ ?_)
   · let I := ContinuousLinearMap.id ℝ (StrongDual ℝ V)
-    exact ((I.aestronglyMeasurable_comp₂ hF.aestronglyMeasurable ((B i).comp_memLp' hu).aestronglyMeasurable).sub
-      (I.aestronglyMeasurable_comp₂ hF.aestronglyMeasurable (B₀.comp_memLp' hu).aestronglyMeasurable)).norm
+    exact ((I.aestronglyMeasurable_comp₂ hF.aestronglyMeasurable
+    ((B i).comp_memLp' hu).aestronglyMeasurable).sub
+      (I.aestronglyMeasurable_comp₂ hF.aestronglyMeasurable
+      (B₀.comp_memLp' hu).aestronglyMeasurable)).norm
   · rw [norm_norm, ← map_sub]
     refine ((F τ).le_opNorm _).trans ?_
     have h := (norm_sub_le (B i (u τ)) (B₀ (u τ))).trans

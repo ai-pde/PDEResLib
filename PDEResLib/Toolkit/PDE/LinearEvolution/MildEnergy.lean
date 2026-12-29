@@ -48,9 +48,12 @@ variable {H K : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complet
 /-- `D` measures the dissipation of the generator of `S`: `D(A) ⊆ D(D)`,
 `re ⟪A x, x⟫ = -‖D x‖²` on `D(A)`, and `D` is closed. -/
 structure HasDissipation (S : C0Semigroup ℂ H) (D : H →ₗ.[ℂ] K) : Prop where
+  /-- The domain of the generator lies in the domain of `D`. -/
   domain_le : S.generator.domain ≤ D.domain
+  /-- The dissipation identity `re ⟪A x, x⟫ = -‖D x‖²`. -/
   re_inner_generator : ∀ x : S.generator.domain,
     RCLike.re ⟪S.generator x, (x : H)⟫_ℂ = -‖D ⟨x, domain_le x.property⟩‖ ^ 2
+  /-- The operator `D` is closed. -/
   isClosed : D.IsClosed
 
 namespace HasDissipation
@@ -61,6 +64,7 @@ include hD
 /-! ### Smooth forcing -/
 
 omit [CompleteSpace K] in
+/-- The energy identity in differential form for smooth forcing and data in the domain. -/
 private theorem hasDerivAt_energy (x : S.generator.domain) {F : ℝ → H} (hF : ContDiff ℝ 1 F)
     {t : ℝ} (ht : 0 < t) :
     ∃ hu : S.mild x F t ∈ S.generator.domain,
@@ -76,6 +80,7 @@ private theorem hasDerivAt_energy (x : S.generator.domain) {F : ℝ → H} (hF :
   ring
 
 omit [CompleteSpace K] in
+/-- The energy identity in integrated form for smooth forcing and data in the domain. -/
 private theorem integrated_energy (x : S.generator.domain) {F : ℝ → H} (hF : ContDiff ℝ 1 F)
     {T : ℝ} (hT : 0 < T) :
     ∃ d : ℝ → ℝ, IntegrableOn d (Ioo 0 T) ∧
@@ -157,6 +162,7 @@ private def graphDissipation : S.generator.graph →L[ℂ] K := by
   exact (one_mul ‖z‖).symm ▸ le_of_pow_le_pow_left₀ two_ne_zero (norm_nonneg _) hb
 
 omit [CompleteSpace K] in
+/-- For smooth forcing, `D u` is square integrable in time and the energy identity holds. -/
 private theorem exists_memLp_smooth (x : S.generator.domain) {F : ℝ → H}
     (hF : ContDiff ℝ 1 F) {T : ℝ} (hT : 0 < T) :
     ∃ g : ℝ → K, MemLp g 2 (volume.restrict (Ioo 0 T)) ∧
@@ -207,6 +213,7 @@ private theorem exists_memLp_smooth (x : S.generator.domain) {F : ℝ → H}
   exact hE
 
 omit [CompleteSpace K] in
+/-- The equation tested against `φ`, in integrated form, for smooth forcing. -/
 private theorem tested_primitive_smooth (x : S.generator.domain) {F : ℝ → H}
     (hF : ContDiff ℝ 1 F) {T : ℝ} (hT : 0 < T) {g : ℝ → K}
     (hg : MemLp g 2 (volume.restrict (Ioo 0 T)))
@@ -261,6 +268,7 @@ section Forcing
 
 variable (S : C0Semigroup ℂ H)
 
+/-- The integrand of the Duhamel term is integrable for integrable forcing. -/
 private theorem intervalIntegrable_forcing (hS : S.IsBound 1 0)
     {T t : ℝ} {F : ℝ → H} (hF : IntegrableOn F (Ioo 0 T)) (ht : t ∈ Icc 0 T) :
     IntervalIntegrable (fun r ↦ S (t - r) (F r)) volume 0 t := by
@@ -281,6 +289,7 @@ private theorem intervalIntegrable_forcing (hS : S.IsBound 1 0)
   rw [max_eq_left (sub_nonneg.mpr hr'.2)]
 
 omit [CompleteSpace H] in
+/-- The Duhamel term is bounded by the `L¹` norm of the forcing. -/
 private theorem norm_mild_zero_le (hS : S.IsBound 1 0)
     {T t : ℝ} {F : ℝ → H} (hF : IntegrableOn F (Ioo 0 T)) (ht : t ∈ Icc 0 T) :
     ‖S.mild 0 F t‖ ≤ ∫ r in Ioo 0 T, ‖F r‖ := by
@@ -296,6 +305,7 @@ private theorem norm_mild_zero_le (hS : S.IsBound 1 0)
   · exact setIntegral_mono_set hF.norm (ae_of_all _ fun _ ↦ norm_nonneg _)
       (Filter.Eventually.of_forall (Ioo_subset_Ioo_right ht.2))
 
+/-- The Duhamel term is compatible with differences of the forcing. -/
 private theorem mild_zero_sub (hS : S.IsBound 1 0)
     {T t : ℝ} {F G : ℝ → H} (hF : IntegrableOn F (Ioo 0 T)) (hG : IntegrableOn G (Ioo 0 T))
     (ht : t ∈ Icc 0 T) :
@@ -305,6 +315,7 @@ private theorem mild_zero_sub (hS : S.IsBound 1 0)
     (intervalIntegrable_forcing S hS hG ht)
 
 omit [InnerProductSpace ℂ H] [CompleteSpace H] in
+/-- The `L¹` distance of two functions is the distance of their classes. -/
 private theorem integral_norm_sub_eq {μ : Measure ℝ} {F G : ℝ → H}
     (hF : Integrable F μ) (hG : Integrable G μ) :
     (∫ r, ‖F r - G r‖ ∂μ) = ‖hF.toL1 F - hG.toL1 G‖ := by
@@ -318,11 +329,14 @@ private theorem integral_norm_sub_eq {μ : Measure ℝ} {F G : ℝ → H}
   exact h.symm.mono fun _ he ↦ congrArg eNorm he
 
 omit [InnerProductSpace ℂ H] [CompleteSpace H] in
+/-- The norm of the class in `L¹` is the integral of the norm. -/
 private theorem norm_toL1_eq {μ : Measure ℝ} {F : ℝ → H} (hF : Integrable F μ) :
     ‖hF.toL1 F‖ = ∫ r, ‖F r‖ ∂μ := by
-  rw [Lp.norm_def, eLpNorm_congr_ae hF.coeFn_toL1, eLpNorm_one_eq_lintegral_eNorm hF.aestronglyMeasurable,
+  rw [Lp.norm_def, eLpNorm_congr_ae hF.coeFn_toL1,
+    eLpNorm_one_eq_lintegral_eNorm hF.aestronglyMeasurable,
     integral_norm_eq_lintegral_eNorm hF.aestronglyMeasurable]
 
+/-- Uniform convergence passes to the integrals against a continuous linear functional. -/
 private theorem tendsto_integral_clm_of_uniform_diff {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℂ E] {μ : Measure ℝ} [IsFiniteMeasure μ]
     (L : E →L[ℂ] ℂ) {u : ℝ → E} {U : ℕ → ℝ → E}
@@ -342,6 +356,7 @@ private theorem tendsto_integral_clm_of_uniform_diff {E : Type*}
       rfl
   · simpa only [mul_zero] using tendsto_const_nhds.mul (tendsto_const_nhds.mul hb)
 
+/-- Convergence in `L²` passes to the integrals against a continuous linear functional. -/
 private theorem tendsto_integral_clm_of_lpTwo {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] {μ : Measure ℝ}
     [IsFiniteMeasure μ] (C : E →L[ℂ] ℂ) {v : Lp E 2 μ} {vSeq : ℕ → Lp E 2 μ}
@@ -365,6 +380,7 @@ private theorem tendsto_integral_clm_of_lpTwo {E : Type*}
   rw [Function.comp_apply, hC]
   exact integral_congr_ae ((hf j).mono fun _ he ↦ congrArg C he)
 
+/-- Convergence in `L¹` passes to the integrals against a continuous linear functional. -/
 private theorem tendsto_integral_clm_of_lpOne {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] {μ : Measure ℝ}
     (C : E →L[ℂ] ℂ) {v : Lp E 1 μ} {vSeq : ℕ → Lp E 1 μ}
@@ -385,6 +401,7 @@ private theorem tendsto_integral_clm_of_lpOne {E : Type*}
   exact integral_congr_ae ((hf j).mono fun _ he ↦ congrArg C he)
 
 omit [CompleteSpace H] in
+/-- The power `re ⟪F, u⟫` is integrable for integrable `F` and bounded `u`. -/
 private theorem integrable_power {μ : Measure ℝ} {F u : ℝ → H}
     (hF : Integrable F μ) (hu : AEStronglyMeasurable u μ)
     {A : ℝ} (hb : ∀ᵐ t ∂μ, ‖u t‖ ≤ A) :
@@ -394,6 +411,8 @@ private theorem integrable_power {μ : Measure ℝ} {F u : ℝ → H}
     ((norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left ht (norm_nonneg _)))
 
 omit [CompleteSpace H] in
+/-- The integrals of the power converge when the forcings converge in `L¹` and the solutions
+uniformly. -/
 private theorem tendsto_integral_power {μ : Measure ℝ} {F u : ℝ → H}
     {Fm U : ℕ → ℝ → H} (hF : Integrable F μ) (hFm : ∀ j, Integrable (Fm j) μ)
     (hu : AEStronglyMeasurable u μ) (hU : ∀ j, AEStronglyMeasurable (U j) μ)
@@ -459,6 +478,7 @@ private theorem exists_smooth_approx {T : ℝ} {F : ℝ → H}
   rw [SchwartzMap.toLp_of_ne_zero _ one_ne_zero]
   rfl
 
+/-- If the forcings converge in `L¹`, the Duhamel terms converge uniformly on `[0, T]`. -/
 private theorem tendsto_mild_of_approx (hS : S.IsBound 1 0) {T : ℝ} {F : ℝ → H}
     (hF : IntegrableOn F (Ioo 0 T) volume) {Fm : ℕ → ℝ → H}
     (hm : ∀ j, IntegrableOn (Fm j) (Ioo 0 T) volume)
@@ -668,8 +688,9 @@ section Weight
 
 variable (S : C0Semigroup ℂ H)
 
+/-- Multiplying a Duhamel term by `exp (λ t)` gives the Duhamel term of a modified forcing. -/
 private theorem exp_smul_mild_smooth (lam : ℝ)
-    {F : ℝ → H} (hF : ContDiff ℝ 1 F) {T : ℝ} (_hT : 0 ≤ T) :
+    {F : ℝ → H} (hF : ContDiff ℝ 1 F) {T : ℝ} :
     ∀ t ∈ Icc 0 T, Real.exp (lam * t) • S.mild 0 F t =
       S.mild 0 (fun r ↦ Real.exp (lam * r) • (F r + lam • S.mild 0 F r)) t := by
   let w (r : ℝ) := Real.exp (lam * r)
@@ -710,7 +731,7 @@ private theorem exp_smul_mild_smooth (lam : ℝ)
 /-- The exponentially weighted mild solution `e^{λt} u` is the mild solution with forcing
 `e^{λt} (F + λ u)`. -/
 theorem exp_smul_mild (hS : S.IsBound 1 0) (lam : ℝ)
-    {F : ℝ → H} {T : ℝ} (hT : 0 < T) (hF : IntegrableOn F (Ioo 0 T)) :
+    {F : ℝ → H} {T : ℝ} (hF : IntegrableOn F (Ioo 0 T)) :
     ∀ t ∈ Icc 0 T, Real.exp (lam * t) • S.mild 0 F t =
       S.mild 0 (fun r ↦ Real.exp (lam * r) • (F r + lam • S.mild 0 F r)) t := by
   let μ := (volume : Measure ℝ).restrict (Ioo 0 T)
@@ -782,7 +803,7 @@ theorem exp_smul_mild (hS : S.IsBound 1 0) (lam : ℝ)
       tendsto_const_nhds.mul (hb.add ((tendsto_const_nhds.mul hb).mul tendsto_const_nhds))
   have hL := tendsto_const_nhds (x := w t) |>.smul (hUt t ht)
   refine tendsto_nhds_unique hL (hv.congr fun j ↦ ?_)
-  exact (exp_smul_mild_smooth S lam ((Fm j).smooth 1) hT.le t ht).symm
+  exact (exp_smul_mild_smooth S lam ((Fm j).smooth 1) t ht).symm
 
 end Weight
 
@@ -813,7 +834,7 @@ theorem HasDissipation.exists_weighted_dissipation {S : C0Semigroup ℂ H} {D : 
   have hG₂ : MemLp G 2 μ := (hy.add (hx.const_smul lam)).ae_eq (ae_of_all _ fun t ↦ (hG t).symm)
   have hGi : IntegrableOn G (Ioo 0 T) := hG₂.integrable (by norm_num)
   obtain ⟨d, hd, _, hE, _⟩ := hD.exists_mild_dissipation hS hT hGi
-  have h_eq (t : ℝ) (ht : t ∈ Icc 0 T) : x t = S.mild 0 G t := S.exp_smul_mild hS lam hT hF t ht
+  have h_eq (t : ℝ) (ht : t ∈ Icc 0 T) : x t = S.mild 0 G t := S.exp_smul_mild hS lam hF t ht
   refine ⟨d, ?_, ?_⟩
   · filter_upwards [hd, ae_restrict_mem measurableSet_Ioo] with t ht ht'
     rw [h_eq t (Ioo_subset_Icc_self ht')]

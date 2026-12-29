@@ -16,10 +16,15 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 local notation "P" => WithLp 2 (E × E)
 
+/-- The projection of phase space to the position variable. -/
 private abbrev fstL : P →L[ℝ] E := WithLp.fstL 2 ℝ E E
+
+/-- The projection of phase space to the frequency variable. -/
 private abbrev sndL : P →L[ℝ] E := WithLp.sndL 2 ℝ E E
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- A product of two compactly supported functions of `x` and of `ξ` has compact support in phase
+space. -/
 private theorem hasCompactSupport_separated_mul {f g : E → ℂ}
     (hf : HasCompactSupport f) (hg : HasCompactSupport g) :
     HasCompactSupport (fun z : P ↦ f (fstL z) * g (sndL z)) := by
@@ -41,12 +46,14 @@ def symbolWindow (w : 𝓢(E, ℂ)) (z : P) : ℂ :=
   conj (w (fstL z)) * conj (w (sndL z)) * (𝐞 (⟪fstL z, sndL z⟫) : ℂ)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The phase-space window has compact support. -/
 theorem hasCompactSupport_symbolWindow (w : 𝓢(E, ℂ))
     (hw : HasCompactSupport (w : E → ℂ)) : HasCompactSupport (symbolWindow w) := by
   have hc : HasCompactSupport (fun x ↦ conj (w x)) := hw.comp_left (by simp)
   exact (hasCompactSupport_separated_mul hc hc).mul_right
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The phase-space window is smooth. -/
 theorem contDiff_symbolWindow (w : 𝓢(E, ℂ)) : ContDiff ℝ ∞ (symbolWindow w) := by
   unfold symbolWindow
   simp only [Real.fourierChar_apply]
@@ -68,6 +75,7 @@ def localizedSymbol (w : 𝓢(E, ℂ)) (hw : HasCompactSupport (w : E → ℂ))
     ((ha.comp (contDiff_const.add contDiff_id)).mul (contDiff_symbolWindow w))
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The localized symbol is the translated symbol times the window. -/
 @[simp]
 theorem localizedSymbol_apply (w : 𝓢(E, ℂ)) (hw : HasCompactSupport (w : E → ℂ))
     (a : P → ℂ) (ha : ContDiff ℝ ∞ a) (p z : P) :
@@ -77,17 +85,21 @@ theorem localizedSymbol_apply (w : 𝓢(E, ℂ)) (hw : HasCompactSupport (w : E 
 def inverseWindowTransform (w f : 𝓢(E, ℂ)) (z : E × E) : ℂ :=
   𝓕⁻ (windowMul w z.1 f) z.2
 
+/-- The inverse window transform is the short-time Fourier transform with the frequency reflected.
+-/
 theorem inverseWindowTransform_eq (w f : 𝓢(E, ℂ)) (z : E × E) :
     inverseWindowTransform w f z = shortTimeFourier w f (z.1, -z.2) := by
   simp only [inverseWindowTransform, shortTimeFourier, SchwartzMap.fourierInv_coe,
     SchwartzMap.fourier_coe, Real.fourierInv_eq_fourier_neg]
 
+/-- The inverse window transform is continuous. -/
 theorem continuous_inverseWindowTransform (w f : 𝓢(E, ℂ)) :
     Continuous (inverseWindowTransform w f) := by
   rw [show inverseWindowTransform w f = fun z ↦ shortTimeFourier w f (z.1, -z.2)
     from funext (inverseWindowTransform_eq w f)]
   exact (continuous_shortTimeFourier w f).comp (continuous_fst.prodMk continuous_snd.neg)
 
+/-- The inverse window transform preserves `L²` norms up to the norm of the window. -/
 theorem lintegral_enorm_sq_inverseWindowTransform (w f : 𝓢(E, ℂ)) :
     (∫⁻ z : E × E, ‖inverseWindowTransform w f z‖ₑ ^ 2 ∂volume.prod volume) =
       (∫⁻ x, ‖w x‖ₑ ^ 2) * ∫⁻ y, ‖f y‖ₑ ^ 2 := by
@@ -100,15 +112,18 @@ theorem lintegral_enorm_sq_inverseWindowTransform (w f : 𝓢(E, ℂ)) :
   simp_rw [inverseWindowTransform_eq]
   exact lintegral_neg_eq_self (μ := volume) (fun ξ ↦ ‖shortTimeFourier w f (x, ξ)‖ₑ ^ 2)
 
+/-- The input function localized near the phase-space point `(p, q)`. -/
 private def localizedInput (w f : 𝓢(E, ℂ)) (p q : E) : 𝓢(E, ℂ) :=
   FourierSchwartz.modulate q (FourierSchwartz.translate (-p) (windowMul w p f))
 
+/-- Formula for the localized input. -/
 private theorem localizedInput_apply (w f : 𝓢(E, ℂ)) (p q x : E) :
     localizedInput w f p q x = (𝐞 (⟪x, q⟫) : ℂ) * (w x * f (p + x)) := by
   rw [localizedInput, FourierSchwartz.modulate_apply, FourierSchwartz.translate_apply,
     windowMul_apply, Circle.smul_def, smul_eq_mul, smul_eq_mul, sub_neg_eq_add,
     add_sub_cancel_right, add_comm x p]
 
+/-- Modulation becomes translation under the inverse Fourier transform. -/
 private theorem fourierInv_modulate_apply (w : 𝓢(E, ℂ)) (q x : E) :
     𝓕⁻ (FourierSchwartz.modulate q w) x = 𝓕⁻ w (x + q) := by
   rw [SchwartzMap.fourierInv_coe, SchwartzMap.fourierInv_coe]
@@ -117,6 +132,8 @@ private theorem fourierInv_modulate_apply (w : 𝓢(E, ℂ)) (q x : E) :
   filter_upwards with v
   rw [FourierSchwartz.modulate_apply, inner_add_right, AddChar.map_add_eq_mul, mul_smul]
 
+/-- The inverse Fourier transform of the localized input has the modulus of the inverse window
+transform. -/
 private theorem enorm_fourierInv_localizedInput (w f : 𝓢(E, ℂ)) (p q x : E) :
     ‖𝓕⁻ (localizedInput w f p q) x‖ₑ =
       ‖inverseWindowTransform w f (p, x + q)‖ₑ := by
@@ -130,6 +147,7 @@ def inverseHelmholtzWeightSq (x : E) : ℝ≥0∞ :=
   (ENNReal.ofReal (helmholtzWeight x))⁻¹ ^ 2
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- The square of the inverse Helmholtz weight is measurable. -/
 theorem measurable_inverseHelmholtzWeightSq : Measurable (inverseHelmholtzWeightSq (E := E)) := by
   unfold inverseHelmholtzWeightSq helmholtzWeight
   fun_prop
@@ -143,6 +161,8 @@ def weightedSymbolKernel (w : 𝓢(E, ℂ)) (hw : HasCompactSupport (w : E → �
   ENNReal.ofReal (helmholtzWeight u) * ENNReal.ofReal (helmholtzWeight v) *
     ‖𝓕 (localizedSymbol w hw a ha (WithLp.toLp 2 z.1)) (WithLp.toLp 2 (u, v))‖ₑ
 
+/-- The `L²` norm of the weighted symbol kernel in the frequency variables, by Plancherel's theorem.
+-/
 theorem lintegral_sq_weightedSymbolKernel (w : 𝓢(E, ℂ)) (hw : HasCompactSupport (w : E → ℂ))
     (a : P → ℂ) (ha : ContDiff ℝ ∞ a) (z : E × E) :
     (∫⁻ k, weightedSymbolKernel w hw a ha (z, k) ^ 2 ∂volume.prod volume) =
@@ -229,14 +249,17 @@ private theorem enorm_integral_localizedSymbol_mul_le
 def leftSymbolPairing (a : P → ℂ) (f g : 𝓢(E, ℂ)) : ℂ :=
   ∫ y : P, a y * (𝐞 (⟪fstL y, sndL y⟫) : ℂ) * (f (fstL y) * g (sndL y))
 
+/-- The integrand of the pairing `⟨a(x, D) g, f⟩` on phase space. -/
 private def pairIntegrand (a : P → ℂ) (f g : 𝓢(E, ℂ)) (y : P) : ℂ :=
   a y * (𝐞 (⟪fstL y, sndL y⟫) : ℂ) * (f (fstL y) * g (sndL y))
 
+/-- The integrand of the pairing, localized by the window near `z`. -/
 private def localizedPairIntegrand (w : 𝓢(E, ℂ)) (a : P → ℂ) (f g : 𝓢(E, ℂ))
     (y : P) (z : E × E) : ℂ :=
   pairIntegrand a f g y * ((‖w (fstL y - z.1)‖ ^ 2 : ℝ) : ℂ) *
     ((‖w (sndL y - z.2)‖ ^ 2 : ℝ) : ℂ)
 
+/-- The localized pairing written with the localized symbol and the localized inputs. -/
 private theorem enorm_integral_localizedPairIntegrand (w f g : 𝓢(E, ℂ))
     (hw : HasCompactSupport (w : E → ℂ)) (a : P → ℂ) (ha : ContDiff ℝ ∞ a) (p q : E) :
     ‖∫ y, localizedPairIntegrand w a f g y (p, q)‖ₑ =
@@ -260,10 +283,12 @@ private theorem enorm_integral_localizedPairIntegrand (w f g : 𝓢(E, ℂ))
   simp_rw [he, integral_const_mul, eNorm_mul]
   rw [← ofReal_norm (↑(𝐞 (⟪p, q⟫)) : ℂ), Circle.norm_coe, ENNReal.ofReal_one, one_mul]
 
+/-- The square of a Schwartz function is integrable. -/
 private theorem integrable_sq_schwartz (w : 𝓢(E, ℂ)) :
     Integrable (fun x ↦ ‖w x‖ ^ 2) :=
   (w.memLp 2 two_ne_zero volume).integrable_norm_pow (by norm_num)
 
+/-- The integrand of the pairing is integrable for a bounded continuous symbol. -/
 private theorem integrable_pairIntegrand {a : P → ℂ} (ha : Continuous a)
     {M : ℝ} (hM : ∀ y, ‖a y‖ ≤ M) (f g : 𝓢(E, ℂ)) : Integrable (pairIntegrand a f g) := by
   have hi : Integrable (fun y : P ↦ ‖f (fstL y)‖ * ‖g (sndL y)‖) := by
@@ -302,6 +327,8 @@ theorem leftSymbolPairing_eq_integral_iterated {a : P → ℂ} (ha : Continuous 
   change a (WithLp.toLp 2 (x, ξ)) * (𝐞 (⟪x, ξ⟫) : ℂ) * (f x * g ξ) = _
   ring
 
+/-- Integrating the localized integrand over all window positions gives back the integrand, times a
+constant. -/
 private theorem integral_localizedPairIntegrand
     (w : 𝓢(E, ℂ)) (a : P → ℂ) (f g : 𝓢(E, ℂ)) (y : P) :
     (∫ z : E × E, localizedPairIntegrand w a f g y z ∂volume.prod volume) =
@@ -319,6 +346,7 @@ private theorem integral_localizedPairIntegrand
   simp_rw [mul_assoc, integral_const_mul, hprod]
   ring
 
+/-- The localized integrand is integrable in all variables together. -/
 private theorem integrable_localizedPairIntegrand
     (w f g : 𝓢(E, ℂ)) {a : P → ℂ} (ha : Continuous a) {M : ℝ}
     (hM : ∀ y, ‖a y‖ ≤ M) :
@@ -365,6 +393,7 @@ private theorem continuous_integral_fourierChar_smul {X V : Type*} [TopologicalS
   rw [Circle.norm_smul]
   exact h x y
 
+/-- The weighted symbol kernel is measurable. -/
 private theorem measurable_weightedSymbolKernel (w : 𝓢(E, ℂ)) (hw : HasCompactSupport (w : E → ℂ))
     {a : P → ℂ} (ha : ContDiff ℝ ∞ a) {M : ℝ} (hM : ∀ y, ‖a y‖ ≤ M) :
     Measurable (weightedSymbolKernel w hw a ha) := by
@@ -384,7 +413,8 @@ private theorem measurable_weightedSymbolKernel (w : 𝓢(E, ℂ)) (hw : HasComp
     have hG : Continuous fun q : ((E × E) × (E × E)) × P ↦ G q.1 q.2 :=
       (hac.comp ((hpc.comp continuous_fst).add continuous_snd)).mul (hwindow.comp continuous_snd)
     have hb : Integrable fun y : P ↦ M * ‖symbolWindow w y‖ :=
-      (hwindow.integrable_of_hasCompactSupport (hasCompactSupport_symbolWindow w hw)).norm.const_mul M
+      (hwindow.integrable_of_hasCompactSupport (hasCompactSupport_symbolWindow w hw)).norm.const_mul
+        M
     have hGb (z : (E × E) × (E × E)) (y : P) : ‖G z y‖ ≤ M * ‖symbolWindow w y‖ := by
       rw [norm_mul]
       exact mul_le_mul_of_nonneg_right (hM _) (norm_nonneg _)

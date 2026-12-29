@@ -45,6 +45,7 @@ theorem inv_natCast_eq {k : ℕ} (hk : k ≠ 0) : ((k : ℝ≥0∞))⁻¹ = ENNR
 
 variable [DecidableEq ι]
 
+omit [DecidableEq ι] in
 /-- The improved Hölder inequality for `p = 1`, in real form:
 `‖f g(l ·)‖_{L¹} ≤ ‖f‖_{L¹} ‖g‖_{L¹} + 2 ‖Df‖_∞ ‖g‖_{L¹} / l`. -/
 theorem toReal_eLpNorm_mul_nsmul_le {f g : (ι → ℝ) → ℝ} (hf : IsPeriodic f)
@@ -52,6 +53,7 @@ theorem toReal_eLpNorm_mul_nsmul_le {f g : (ι → ℝ) → ℝ} (hf : IsPeriodi
     (eLpNorm (fun x ↦ f x * g ((l : ℝ) • x)) 1 (vol ι)).toReal
       ≤ (eLpNorm f 1 (vol ι)).toReal * (eLpNorm g 1 (vol ι)).toReal
         + 2 * supNorm (fderiv ℝ f) / l * (eLpNorm g 1 (vol ι)).toReal := by
+  classical
   have h := eLpNorm_mul_nsmul_le hf hfc hg hgc (le_refl (1 : ℝ)) hl
   simp only [ENNReal.ofReal_one, sub_self, Real.rpow_zero, mul_one, one_mul, div_one,
     ENNReal.rpow_one] at h
@@ -126,10 +128,11 @@ theorem w1pNorm_const_smul (p : ℝ≥0∞) {v : (Fin d → ℝ) → Fin d → �
     ENNReal.toReal_ofReal (abs_nonneg c), ← Finset.mul_sum, mul_add]
 
 /-- `‖Σₖ vₖ‖_{W^{1,p}} ≤ Σₖ ‖vₖ‖_{W^{1,p}}`. -/
-theorem w1pNorm_sum_le {p : ℝ≥0∞} (hp : 1 ≤ p) {δ : Type*} [DecidableEq δ] (s : Finset δ)
+theorem w1pNorm_sum_le {p : ℝ≥0∞} (hp : 1 ≤ p) {δ : Type*} (s : Finset δ)
     {v : δ → (Fin d → ℝ) → Fin d → ℝ} (hv : ∀ k ∈ s, ContDiff ℝ 1 (v k))
     (hvp : ∀ k ∈ s, IsPeriodic (v k)) :
     w1pNorm p (fun x ↦ ∑ k ∈ s, v k x) ≤ ∑ k ∈ s, w1pNorm p (v k) := by
+  classical
   induction s using Finset.induction_on with
   | empty =>
     simp only [Finset.sum_empty]

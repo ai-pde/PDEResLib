@@ -129,9 +129,11 @@ theorem hasFDerivAt_conv (φ : 𝓢(V, ℂ)) {f : V → ℂ} (hf : MemLp f r vol
       (weight (Module.finrank ℝ V + 1) (x₀ - y) * ‖f y‖))
     (Metric.ball_mem_nhds x₀ one_pos) ?_ ?_ ?_ ?_ ?_ ?_
   · exact Eventually.of_forall fun x ↦
-      (φ.continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable.mul hf.aestronglyMeasurable
+      (φ.continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable.mul
+        hf.aestronglyMeasurable
   · exact integrable_comp_sub_mul (fun q hq ↦ φ.memLp q (zero_lt_one.trans_le hq).ne' volume) hf x₀
-  · exact hf.aestronglyMeasurable.smul (hφc.comp (continuous_const.sub continuous_id)).aestronglyMeasurable
+  · exact hf.aestronglyMeasurable.smul
+      (hφc.comp (continuous_const.sub continuous_id)).aestronglyMeasurable
   · refine ae_of_all _ fun y x hx ↦ ?_
     rw [norm_smul]
     calc ‖f y‖ * ‖fderiv ℝ φ (x - y)‖
@@ -306,7 +308,8 @@ theorem eLpNorm_commutator_le (φ : 𝓢(V, ℂ)) {a h : V → ℂ} {L : ℝ} (h
   have hMm : MemLp M 1 volume :=
     memLp_one_iff_integrable.mpr (by simpa using φ.integrable_pow_mul volume 1)
   have hah : MemLp (fun y ↦ a y * h y) r volume := ha'.fun_mul hh
-  have hS : ∀ q : ℝ≥0∞, 1 ≤ q → MemLp (φ : V → ℂ) q volume := fun q hq ↦ φ.memLp q (zero_lt_one.trans_le hq).ne' volume
+  have hS : ∀ q : ℝ≥0∞, 1 ≤ q → MemLp (φ : V → ℂ) q volume :=
+    fun q hq ↦ φ.memLp q (zero_lt_one.trans_le hq).ne' volume
   have hae := YoungConvolution.ae_convolutionExistsAt_bilin volume
     (ContinuousLinearMap.lsmul ℝ ℝ) (p := r) (r := 1) (q := r) Fact.out le_rfl
     (by rw [inv_one, add_comm]) hMm hh.norm
@@ -360,7 +363,8 @@ theorem eLpNorm_commutator_le (φ : 𝓢(V, ℂ)) {a h : V → ℂ} {L : ℝ} (h
         rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal hL0]
     _ ≤ ENNReal.ofReal L * (1 * (eLpNorm M 1 volume * eLpNorm H r volume)) := by
         gcongr
-        exact (YoungConvolution.eLpNorm_convolution_le_bilin_one_left volume _ hMm.aestronglyMeasurable
+        exact (YoungConvolution.eLpNorm_convolution_le_bilin_one_left volume
+          _ hMm.aestronglyMeasurable
           hh.norm.aestronglyMeasurable Fact.out).trans (mul_le_mul_left hlsmul _)
     _ = _ := by rw [one_mul, hH, eLpNorm_norm _ hh.aestronglyMeasurable, moment]; ring
 
@@ -439,7 +443,8 @@ theorem exists_fderiv_blockFn_le :
   set D : ℕ → ℝ≥0∞ := fun i ↦
     eLpNorm (fun t ↦ fderiv ℝ ((𝓕⁻ (χ.blockSchwartz i) : 𝓢(V, ℂ)) : V → ℂ) t) 1 volume with hD
   have hDne : ∀ i, D i ≠ ⊤ := fun i ↦
-    ((SchwartzMap.fderivCLM ℝ V ℂ (𝓕⁻ (χ.blockSchwartz i))).memLp 1 one_ne_zero volume).eLpNorm_ne_top
+    ((SchwartzMap.fderivCLM ℝ V ℂ (𝓕⁻ (χ.blockSchwartz i))).memLp 1 one_ne_zero
+      volume).eLpNorm_ne_top
   refine ⟨max (D 0) (D 1), max_ne_top (hDne 0) (hDne 1), ?_⟩
   intro j e h hh
   have hker : eLpNorm (fun t ↦ fderiv ℝ (χ.kernel j) t e) 1 volume ≤
@@ -477,7 +482,8 @@ theorem exists_fderiv_blockFn_le :
   calc _ ≤ eLpNorm H r volume *
         eLpNorm ((∂_{e} (𝓕⁻ (χ.blockSchwartz j)) : 𝓢(V, ℂ)) : V → ℂ) 1 volume :=
         YoungConvolution.eLpNorm_convolution_mulC_le_one_left volume
-          (∂_{e} (𝓕⁻ (χ.blockSchwartz j)) : 𝓢(V, ℂ)).continuous.aestronglyMeasurable hH.aestronglyMeasurable Fact.out
+          (∂_{e} (𝓕⁻ (χ.blockSchwartz j)) : 𝓢(V, ℂ)).continuous.aestronglyMeasurable
+          hH.aestronglyMeasurable Fact.out
     _ ≤ (∑ i ∈ window j, eLpNorm (χ.blockFn i h) r volume) *
         (max (D 0) (D 1) * ENNReal.ofReal ((2 : ℝ) ^ (j : ℝ)) * ‖e‖ₑ) := by
         gcongr

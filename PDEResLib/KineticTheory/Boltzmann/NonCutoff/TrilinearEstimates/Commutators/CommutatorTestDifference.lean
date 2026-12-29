@@ -13,12 +13,16 @@ open AMUXY.JFA NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
+
 /-- Local notation for `(V × V) × (V × V)`. -/
 local notation "P" => (V × V) × (V × V)
+
 /-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+
 /-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
 

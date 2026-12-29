@@ -87,19 +87,18 @@ private theorem inputSize_tendsto_sub_zero
 private theorem inputSize_tendsto
     (K : CollisionKernel 3) {ι : Type*} {l : Filter ι} {f : V → ℝ}
     {F : ι → 𝓢(V, ℝ)} (hf : Measurable f) (hE : nonIsotropicEnergy K f ≠ ⊤)
-    (hF : ∀ n, nonIsotropicEnergy K (F n) ≠ ⊤) (unweighted : Bool)
+    (unweighted : Bool)
     (hJ : Tendsto (fun n ↦ energySize K ((F n : V → ℝ) - f)) l (𝓝 0))
     (hm : unweighted = true → MemLp f 2 volume)
     (hL : unweighted = true →
       Tendsto (fun n ↦ eLpNorm ((F n : V → ℝ) - f) 2 volume) l (𝓝 0)) :
     Tendsto (fun n ↦ inputSize K unweighted (F n)) l (𝓝 (inputSize K unweighted f)) := by
   have hu := tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub K
-    (fun n ↦ (F n).continuous.measurable) hf hF hE hJ
+    (fun n ↦ (F n).continuous.measurable) hf hE hJ
   cases unweighted
   · simpa only [inputSize, Bool.false_eq_true, ite_false, add_zero, energySize] using hu
   · let : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
     have hl := tendsto_eLpNorm_of_tendsto_eLpNorm_sub
-      (fun n ↦ (F n).continuous.aestronglyMeasurable)
       (hm rfl) (hL rfl)
     exact hu.add hl
 
@@ -125,7 +124,6 @@ private theorem tendsto_weightedSize
       (∫⁻ v : V, ENNReal.ofReal (bracket v ^ β * f v ^ 2)) ≤ A * nonIsotropicEnergy K f)
     {ι : Type*} {l : Filter ι} {f : V → ℝ}
     {F : ι → 𝓢(V, ℝ)} (hf : Measurable f) (hE : nonIsotropicEnergy K f ≠ ⊤)
-    (hF : ∀ n, nonIsotropicEnergy K (F n) ≠ ⊤)
     (hJ : Tendsto (fun n ↦ energySize K ((F n : V → ℝ) - f)) l (𝓝 0)) :
     Tendsto (fun n ↦ weightedSize β (F n)) l (𝓝 (weightedSize β f)) := by
   let : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
@@ -146,8 +144,7 @@ private theorem tendsto_weightedSize
       simp only [W, Pi.sub_apply, mul_sub]
     rw [he]
     exact weightedSize_le_energySize K h _ ((F n).continuous.measurable.sub hf)
-  exact tendsto_eLpNorm_of_tendsto_eLpNorm_sub
-    (fun n ↦ (hm _ (F n).continuous.measurable (hF n)).aestronglyMeasurable) (hm _ hf hE) hdiff
+  exact tendsto_eLpNorm_of_tendsto_eLpNorm_sub (hm _ hf hE) hdiff
 
 /-- The angularly truncated symmetric perturbation pairings converge to `p` as the cutoff tends to
 zero from above. -/
@@ -264,10 +261,9 @@ private def oneSidedTerm (β : ℝ) (left : Bool) (f g : V → ℝ) : ℝ≥0∞
   if left then eLpNorm f 2 volume * weightedSize β g
   else weightedSize β f * eLpNorm g 2 volume
 
-/-- If `f` is measurable and `weightedSize β f = 0`, then the $L^2$ seminorm of `f` for `volume`
-vanishes. -/
+/-- If `weightedSize β f = 0`, then the $L^2$ seminorm of `f` for `volume` vanishes. -/
 private theorem eLpNorm_eq_zero_of_weightedSize_eq_zero {β : ℝ} {f : V → ℝ}
-    (hf : Measurable f) (h : weightedSize β f = 0) : eLpNorm f 2 volume = 0 := by
+    (h : weightedSize β f = 0) : eLpNorm f 2 volume = 0 := by
   have hz := (eLpNorm_eq_zero_iff (by norm_num : (2 : ℝ≥0∞) ≠ 0)).mp h
   refine (eLpNorm_eq_zero_iff (by norm_num)).mpr ?_
   filter_upwards [hz] with v hv
@@ -276,7 +272,7 @@ private theorem eLpNorm_eq_zero_of_weightedSize_eq_zero {β : ℝ} {f : V → �
 /-- One of the two orientations of the one-sided term realizes the smaller of the two mixed
 weighted products. -/
 private theorem exists_oneSidedTerm_eq_min (β : ℝ) {f g : V → ℝ}
-    (hf : Measurable f) (hg : Measurable g) (hm : MemLp f 2 volume ∨ MemLp g 2 volume) :
+    (hm : MemLp f 2 volume ∨ MemLp g 2 volume) :
     ∃ left : Bool, (left = true → MemLp f 2 volume) ∧ (left = false → MemLp g 2 volume) ∧
       oneSidedTerm β left f g =
         min (eLpNorm f 2 volume * weightedSize β g) (weightedSize β f * eLpNorm g 2 volume) := by
@@ -293,7 +289,7 @@ private theorem exists_oneSidedTerm_eq_min (β : ℝ) {f g : V → ℝ}
       unfold oneSidedTerm
       simp only [ite_true]
       by_cases h : weightedSize β f = 0
-      · rw [eLpNorm_eq_zero_of_weightedSize_eq_zero hf h, zero_mul, h, zero_mul, min_self]
+      · rw [eLpNorm_eq_zero_of_weightedSize_eq_zero h, zero_mul, h, zero_mul, min_self]
       · rw [ht, ENNReal.mul_top h, min_eq_left le_top]
   · have hG := hm.resolve_left hF
     have ht : eLpNorm f 2 volume = ⊤ := by
@@ -303,7 +299,7 @@ private theorem exists_oneSidedTerm_eq_min (β : ℝ) {f g : V → ℝ}
     unfold oneSidedTerm
     simp only [Bool.false_eq_true, ite_false]
     by_cases h : weightedSize β g = 0
-    · rw [eLpNorm_eq_zero_of_weightedSize_eq_zero hg h, mul_zero, h, mul_zero, min_self]
+    · rw [eLpNorm_eq_zero_of_weightedSize_eq_zero h, mul_zero, h, mul_zero, min_self]
     · rw [ht, ENNReal.top_mul h, min_eq_right le_top]
 
 /-- A finite-energy Schwartz sequence approximating a measurable velocity
@@ -331,7 +327,7 @@ private theorem IsSchwartzEnergyApproximation.approximation
     Approximation K atTop flag f F :=
   ⟨h.finite_energy,
     inputSize_tendsto_sub_zero K flag h.energy_tendsto (fun h' ↦ h.lp_tendsto (hm h')),
-    inputSize_tendsto K hf hE h.finite_energy flag h.energy_tendsto hm
+    inputSize_tendsto K hf hE flag h.energy_tendsto hm
       (fun h' ↦ h.lp_tendsto (hm h'))⟩
 
 /-- If `nonIsotropicEnergy K f ≠ ⊤` and `flag = true → MemLp f 2 volume`, then `inputSize K flag
@@ -434,7 +430,7 @@ theorem exists_energyPerturbationPairing_and_enorm_le
   let B := D * (R + R + R)
   have hB : B ≠ ⊤ := by unfold B; finiteness
   refine ⟨D, hD, fun {f g u} hf hg hu hfE hgE huE hmem ↦ ?_⟩
-  obtain ⟨flag, hmF, hmG, hmin⟩ := exists_oneSidedTerm_eq_min β hf hg hmem
+  obtain ⟨flag, hmF, hmG, hmin⟩ := exists_oneSidedTerm_eq_min β hmem
   have hmG' (h : (!flag) = true) : MemLp g 2 volume := by
     apply hmG
     cases flag <;> simp_all
@@ -508,13 +504,13 @@ theorem exists_energyPerturbationPairing_and_enorm_le
   obtain ⟨p, hp⟩ := cauchySeq_tendsto_of_complete hcauchy
   refine ⟨p, ⟨?_, ?_⟩, ?_⟩
   · have hJF := tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub K
-      (fun n ↦ (F n).continuous.measurable) hf hF.finite_energy hfE hF.energy_tendsto
+      (fun n ↦ (F n).continuous.measurable) hf hfE hF.energy_tendsto
     have hJG := tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub K
-      (fun n ↦ (G n).continuous.measurable) hg hG.finite_energy hgE hG.energy_tendsto
+      (fun n ↦ (G n).continuous.measurable) hg hgE hG.energy_tendsto
     have hJU := tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub K
-      (fun n ↦ (U n).continuous.measurable) hu hU.finite_energy huE hU.energy_tendsto
-    have hWF := tendsto_weightedSize K hA hweight hf hfE hF.finite_energy hF.energy_tendsto
-    have hWG := tendsto_weightedSize K hA hweight hg hgE hG.finite_energy hG.energy_tendsto
+      (fun n ↦ (U n).continuous.measurable) hu huE hU.energy_tendsto
+    have hWF := tendsto_weightedSize K hA hweight hf hfE hF.energy_tendsto
+    have hWG := tendsto_weightedSize K hA hweight hg hgE hG.energy_tendsto
     have hjF := (energySize_ne_top_iff K f).2 hfE
     have hjG := (energySize_ne_top_iff K g).2 hgE
     have hjU := (energySize_ne_top_iff K u).2 huE
@@ -528,12 +524,10 @@ theorem exists_energyPerturbationPairing_and_enorm_le
       cases hflag : flag
       · have he := hmG hflag
         have hl := tendsto_eLpNorm_of_tendsto_eLpNorm_sub
-          (fun n ↦ (G n).continuous.aestronglyMeasurable)
           he (hG.lp_tendsto he)
         exact ENNReal.Tendsto.mul hWF (Or.inr he.eLpNorm_ne_top) hl (Or.inr hwF)
       · have he := hmF hflag
         have hl := tendsto_eLpNorm_of_tendsto_eLpNorm_sub
-          (fun n ↦ (F n).continuous.aestronglyMeasurable)
           he (hF.lp_tendsto he)
         exact ENNReal.Tendsto.mul hl (Or.inr hwG) hWG (Or.inr he.eLpNorm_ne_top)
     have hfinMin : oneSidedTerm β flag f g ≠ ⊤ := by
@@ -628,7 +622,7 @@ theorem exists_energyPerturbationPairing_and_enorm_le_of_kineticPower
         rw [show 2 * (s + γ / 2) / 2 = s + γ / 2 by ring]
         exact hn
       exact hL ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
-        ((eLpNorm_eq_zero_of_weightedSize_eq_zero hv he).symm ▸ ENNReal.zero_lt_top))
+        ((eLpNorm_eq_zero_of_weightedSize_eq_zero he).symm ▸ ENNReal.zero_lt_top))
     rw [ht f hf h'.1, ht g hg h'.2, ENNReal.top_mul (hn g hg h'.2),
       ENNReal.mul_top (hn f hf h'.1), min_self] at hmin
     exact hmin rfl

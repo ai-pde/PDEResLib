@@ -69,6 +69,90 @@ theorem rpow_le_of_mul_rpow_le {t ν R θ p γ : ℝ} (hν : 0 < ν) (hR : 0 < R
     _ ≤ 2 * 2 ^ p * (8 / θ) ^ d := by gcongr
     _ = _ := by rw [Real.rpow_add two_pos, Real.rpow_one]
 
+/-- The function `u` is at most `κ * ν` on the ball of radius `θ * R` (step in the proof of
+`localMax_isPucciSub_core`). -/
+private theorem localMax_isPucciSub_core_hupper {d : ℕ} (p : ℝ) {γ : ℝ} (hγ_def : γ = d / p)
+    (hγ0 : 0 < γ) {θ : ℝ} (hθ1 : θ ≤ 1) (u : E → ℝ) {ρ₀ : ℝ} (hρ₀_def : ρ₀ = 3 / 4) {g : E → ℝ}
+    (hg_def : g = fun y ↦ max (u y) 0 * (ρ₀ - ‖y‖) ^ γ) {x₀ : E}
+    (hmax : IsMaxOn g (closedBall 0 ρ₀) x₀) (hx₀ρ : ‖x₀‖ < ρ₀) {ν : ℝ} (hν_def : ν = u x₀) {R : ℝ}
+    (hR : R = (ρ₀ - ‖x₀‖) / 2) (hR0 : 0 < R) (hR1 : 2 * R ≤ 1) (ht₀ : g x₀ = ν * (2 * R) ^ γ)
+    (hθR : θ * R ≤ R) (hB'K : ball x₀ (θ * R) ⊆ closedBall 0 ρ₀) {κ : ℝ}
+    (hκ : κ = (1 - θ / 2) ^ (-γ)) (hκ1 : 1 ≤ κ) (hq : 0 < (1 - θ / 2) ^ γ) :
+    ∀ y ∈ ball x₀ (θ * R), u y ≤ κ * ν := by
+  subst hκ hR hν_def hg_def hρ₀_def hγ_def
+  set γ : ℝ := d / p with hγ_def
+  set ρ₀ : ℝ := 3 / 4 with hρ₀_def
+  set g : E → ℝ := fun y ↦ max (u y) 0 * (ρ₀ - ‖y‖) ^ γ with hg_def
+  set ν : ℝ := u x₀ with hν_def
+  set R : ℝ := (ρ₀ - ‖x₀‖) / 2 with hR
+  set κ : ℝ := (1 - θ / 2) ^ (-γ) with hκ
+  intro y hy
+  have hdist : 2 * R * (1 - θ / 2) ≤ ρ₀ - ‖y‖ := by
+    rw [mem_ball, dist_eq_norm] at hy
+    have : 2 * R * (1 - θ / 2) = ρ₀ - ‖x₀‖ - θ * R := by rw [hR]; ring
+    linarith [norm_le_norm_sub_add y x₀]
+  have hpow : (2 * R) ^ γ * (1 - θ / 2) ^ γ ≤ (ρ₀ - ‖y‖) ^ γ := by
+    rw [← Real.mul_rpow (by positivity) (by linarith)]
+    exact Real.rpow_le_rpow (by nlinarith) hdist hγ0.le
+  have h2 : max (u y) 0 * (1 - θ / 2) ^ γ * (2 * R) ^ γ ≤ ν * (2 * R) ^ γ :=
+    calc max (u y) 0 * (1 - θ / 2) ^ γ * (2 * R) ^ γ
+        = max (u y) 0 * ((2 * R) ^ γ * (1 - θ / 2) ^ γ) := by ring
+      _ ≤ max (u y) 0 * (ρ₀ - ‖y‖) ^ γ := mul_le_mul_of_nonneg_left hpow (le_max_right _ _)
+      _ ≤ g x₀ := hmax (hB'K hy)
+      _ = _ := ht₀
+  have h3 := le_of_mul_le_mul_right h2 (by positivity)
+  calc u y ≤ max (u y) 0 := le_max_left _ _
+    _ = max (u y) 0 * (1 - θ / 2) ^ γ * κ := by
+      rw [hκ, Real.rpow_neg (by linarith), mul_assoc, mul_inv_cancel₀ hq.ne', mul_one]
+    _ ≤ ν * κ := mul_le_mul_of_nonneg_right h3 (by positivity)
+    _ = κ * ν := mul_comm _ _
+
+/-- The right-hand side has small `L^d` norm on the ball of radius `θ * R` (step in the proof of
+`localMax_isPucciSub_core`). -/
+private theorem localMax_isPucciSub_core_hfB {d : ℕ} {η₀ θ : ℝ} {f : E → ℝ}
+    (hf : eLpNorm f (↑d : ENNReal) (volume.restrict (ball 0 1)) ≤ ENNReal.ofReal η₀)
+    {x₀ : E} {R : ℝ} (hR0 : 0 < R) (hR1 : 2 * R ≤ 1) (hθR : θ * R ≤ R)
+    (hB'1 : ball x₀ (θ * R) ⊆ ball 0 1) : ENNReal.ofReal (θ * R) * eLpNorm (fun y ↦ 1 * -f y) d
+    (volume.restrict (ball x₀ (θ * R))) ≤ ENNReal.ofReal η₀ := by
+  have h1 : eLpNorm (fun y ↦ 1 * -f y) d (volume.restrict (ball x₀ (θ * R))) ≤
+      eLpNorm f d (volume.restrict (ball 0 1)) := by
+    simp only [one_mul]
+    rw [show (fun y ↦ -f y) = -f from rfl, eLpNorm_neg]
+    exact eLpNorm_mono_measure _ (Measure.restrict_mono_set _ hB'1)
+  calc _ ≤ 1 * eLpNorm f d (volume.restrict (ball 0 1)) := by
+        gcongr
+        rw [ENNReal.ofReal_le_one]
+        linarith
+    _ ≤ _ := by rw [one_mul]; exact hf
+
+/-- The quantity `W` is at most half of `(ν / 2) ^ ε` (step in the proof of
+`localMax_isPucciSub_core`). -/
+private theorem localMax_isPucciSub_core_hWle (d : ℕ) (p : ℝ) {ε Cw : ℝ} (hε : 0 < ε) (hCw : 0 < Cw)
+    {γ : ℝ} (hγ_def : γ = d / p) {η₀ : ℝ} (hη₀ : η₀ = (1 / 2) ^ (1 / ε) / (4 * Cw)) (hη₀0 : 0 < η₀)
+    (θ : ℝ) (u : E → ℝ) (x₀ : E) {ν : ℝ} (hν_def : ν = u x₀) (hν0 : 0 < u x₀) (hν1 : 1 ≤ ν) {κ : ℝ}
+    (hκ_def : κ = (1 - θ / 2) ^ (-γ)) (hθκ : κ < 1 + η₀) (hκ1 : 1 ≤ κ) {W : ℝ}
+    (hW_def : W = (Cw * ((κ - 1) * ν + η₀)) ^ ε) : W ≤ (ν / 2) ^ ε / 2 := by
+  subst hW_def hκ_def hν_def hη₀ hγ_def
+  set γ : ℝ := d / p with hγ_def
+  set η₀ : ℝ := (1 / 2) ^ (1 / ε) / (4 * Cw) with hη₀
+  set ν : ℝ := u x₀ with hν_def
+  set κ : ℝ := (1 - θ / 2) ^ (-γ) with hκ_def
+  set W : ℝ := (Cw * ((κ - 1) * ν + η₀)) ^ ε with hW_def
+  have h1 : Cw * ((κ - 1) * ν + η₀) ≤ (1 / 2) ^ (1 / ε) * (ν / 2) := by
+    have h2 : (κ - 1) * ν ≤ η₀ * ν := mul_le_mul_of_nonneg_right (by linarith) hν0.le
+    have h3 : η₀ ≤ η₀ * ν := le_mul_of_one_le_right hη₀0.le hν1
+    have h4 : Cw * (2 * η₀ * ν) = (1 / 2) ^ (1 / ε) * (ν / 2) := by
+      rw [hη₀]; field_simp; ring
+    calc Cw * ((κ - 1) * ν + η₀) ≤ Cw * (2 * η₀ * ν) :=
+          mul_le_mul_of_nonneg_left (by linarith) hCw.le
+      _ = _ := h4
+  calc W ≤ ((1 / 2) ^ (1 / ε) * (ν / 2)) ^ ε :=
+        Real.rpow_le_rpow (by positivity) h1 hε.le
+    _ = (ν / 2) ^ ε / 2 := by
+      rw [Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul (by norm_num),
+        one_div_mul_cancel hε.ne', Real.rpow_one]
+      ring
+
 /-- **Local maximum principle**, normalized form. -/
 theorem localMax_isPucciSub_core (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam) {p : ℝ}
     (hp : 0 < p) :
@@ -89,7 +173,9 @@ theorem localMax_isPucciSub_core (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
     have hcont : ContinuousAt (fun θ : ℝ ↦ (1 - θ / 2) ^ (-γ)) 0 :=
       ContinuousAt.rpow_const (by fun_prop) (Or.inl (by norm_num))
     have h1 : ∀ᶠ θ in 𝓝 (0 : ℝ), (1 - θ / 2) ^ (-γ) < 1 + η₀ :=
-      hcont.eventually (gt_mem_nhds (by simp; positivity))
+      hcont.eventually (gt_mem_nhds (by
+          simp only [zero_div, sub_zero, Real.one_rpow, lt_add_iff_pos_right]
+          positivity))
     obtain ⟨θ, h, hθ⟩ := ((h1.filter_mono nhdsWithin_le_nhds).and (Ioc_mem_nhdsGT one_pos)).exists
     exact ⟨θ, h, hθ.1, hθ.2⟩
   set Λ₀ : ℝ := 2 ^ (1 + p) * (8 / θ) ^ d with hΛ₀
@@ -144,27 +230,8 @@ theorem localMax_isPucciSub_core (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
     have hκ1 : 1 ≤ κ :=
       Real.one_le_rpow_of_pos_of_le_one_of_nonpos (by linarith) (by linarith) (by linarith)
     have hq : 0 < (1 - θ / 2) ^ γ := Real.rpow_pos_of_pos (by linarith) _
-    have hupper : ∀ y ∈ ball x₀ (θ * R), u y ≤ κ * ν := by
-      intro y hy
-      have hdist : 2 * R * (1 - θ / 2) ≤ ρ₀ - ‖y‖ := by
-        rw [mem_ball, dist_eq_norm] at hy
-        have : 2 * R * (1 - θ / 2) = ρ₀ - ‖x₀‖ - θ * R := by rw [hR]; ring
-        linarith [norm_le_norm_sub_add y x₀]
-      have hpow : (2 * R) ^ γ * (1 - θ / 2) ^ γ ≤ (ρ₀ - ‖y‖) ^ γ := by
-        rw [← Real.mul_rpow (by positivity) (by linarith)]
-        exact Real.rpow_le_rpow (by nlinarith) hdist hγ0.le
-      have h2 : max (u y) 0 * (1 - θ / 2) ^ γ * (2 * R) ^ γ ≤ ν * (2 * R) ^ γ :=
-        calc max (u y) 0 * (1 - θ / 2) ^ γ * (2 * R) ^ γ
-            = max (u y) 0 * ((2 * R) ^ γ * (1 - θ / 2) ^ γ) := by ring
-          _ ≤ max (u y) 0 * (ρ₀ - ‖y‖) ^ γ := mul_le_mul_of_nonneg_left hpow (le_max_right _ _)
-          _ ≤ g x₀ := hmax (hB'K hy)
-          _ = _ := ht₀
-      have h3 := le_of_mul_le_mul_right h2 (by positivity)
-      calc u y ≤ max (u y) 0 := le_max_left _ _
-        _ = max (u y) 0 * (1 - θ / 2) ^ γ * κ := by
-          rw [hκ, Real.rpow_neg (by linarith), mul_assoc, mul_inv_cancel₀ hq.ne', mul_one]
-        _ ≤ ν * κ := mul_le_mul_of_nonneg_right h3 (by positivity)
-        _ = κ * ν := mul_comm _ _
+    have hupper : ∀ y ∈ ball x₀ (θ * R), u y ≤ κ * ν := localMax_isPucciSub_core_hupper p rfl hγ0
+        hθ1 u rfl rfl hmax hx₀ρ rfl hR hR0 hR1 ht₀ hθR hB'K hκ hκ1 hq
     -- `w = κν − u ≥ 0` is a supersolution in `B'`; weak Harnack on `B'`
     have hw : IsPucciSuper lam Lam (fun y ↦ 1 * -f y) (ball x₀ (θ * R))
         (fun y ↦ 1 * -u y + κ * ν) := by
@@ -175,18 +242,8 @@ theorem localMax_isPucciSub_core (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
     have hwh' := hwh w (fun y ↦ 1 * -f y) x₀ (θ * R) (by positivity) hw
       (continuousOn_const.mul (hfc.mono hB'1).neg)
       (fun y hy ↦ by simp only [hw_def]; linarith [hupper y hy]) x₀ (mem_ball_self (by positivity))
-    have hfB : ENNReal.ofReal (θ * R) *
-        eLpNorm (fun y ↦ 1 * -f y) d (volume.restrict (ball x₀ (θ * R))) ≤ ENNReal.ofReal η₀ := by
-      have h1 : eLpNorm (fun y ↦ 1 * -f y) d (volume.restrict (ball x₀ (θ * R))) ≤
-          eLpNorm f d (volume.restrict (ball 0 1)) := by
-        simp only [one_mul]
-        rw [show (fun y ↦ -f y) = -f from rfl, eLpNorm_neg]
-        exact eLpNorm_mono_measure _ (Measure.restrict_mono_set _ hB'1)
-      calc _ ≤ 1 * eLpNorm f d (volume.restrict (ball 0 1)) := by
-            gcongr
-            rw [ENNReal.ofReal_le_one]
-            linarith
-        _ ≤ _ := by rw [one_mul]; exact hf
+    have hfB : ENNReal.ofReal (θ * R) * eLpNorm (fun y ↦ 1 * -f y) d (volume.restrict (ball x₀ (θ *
+        R))) ≤ ENNReal.ofReal η₀ := localMax_isPucciSub_core_hfB hf hR0 hR1 hθR hB'1
     have hκν : 0 ≤ (κ - 1) * ν := mul_nonneg (by linarith) hν0.le
     set W : ℝ := (Cw * ((κ - 1) * ν + η₀)) ^ ε with hW
     have havg : ⨍⁻ y in ball x₀ (θ * R / 4), ENNReal.ofReal (w y ^ ε) ∂volume ≤
@@ -195,21 +252,8 @@ theorem localMax_isPucciSub_core (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
       have hwx₀ : w x₀ = (κ - 1) * ν := by simp only [hw_def, ← hν]; ring
       rw [hwx₀, ENNReal.ofReal_mul hCw.le, ENNReal.ofReal_add hκν hη₀0.le]
       gcongr
-    have hWle : W ≤ (ν / 2) ^ ε / 2 := by
-      have h1 : Cw * ((κ - 1) * ν + η₀) ≤ (1 / 2) ^ (1 / ε) * (ν / 2) := by
-        have h2 : (κ - 1) * ν ≤ η₀ * ν := mul_le_mul_of_nonneg_right (by linarith) hν0.le
-        have h3 : η₀ ≤ η₀ * ν := le_mul_of_one_le_right hη₀0.le hν1
-        have h4 : Cw * (2 * η₀ * ν) = (1 / 2) ^ (1 / ε) * (ν / 2) := by
-          rw [hη₀]; field_simp; ring
-        calc Cw * ((κ - 1) * ν + η₀) ≤ Cw * (2 * η₀ * ν) :=
-              mul_le_mul_of_nonneg_left (by linarith) hCw.le
-          _ = _ := h4
-      calc W ≤ ((1 / 2) ^ (1 / ε) * (ν / 2)) ^ ε :=
-            Real.rpow_le_rpow (by positivity) h1 hε.le
-        _ = (ν / 2) ^ ε / 2 := by
-          rw [Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul (by norm_num),
-            one_div_mul_cancel hε.ne', Real.rpow_one]
-          ring
+    have hWle : W ≤ (ν / 2) ^ ε / 2 := localMax_isPucciSub_core_hWle d p hε hCw rfl hη₀ hη₀0 θ u x₀
+        rfl hν0 hν1 rfl hθκ hκ1 rfl
     -- the measure estimates on `A = B_{θR/4}(x₀)`
     set A := ball x₀ (θ * R / 4) with hA
     have hA1 : A ⊆ ball x₀ (θ * R) := ball_subset_ball (by nlinarith)

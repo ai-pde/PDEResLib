@@ -184,7 +184,8 @@ theorem hessian_comp_smul_add (φ : EuclideanSpace ℝ (Fin d) → ℝ) (c : ℝ
   simp only [Pi.smul_apply, FunLike.coe_smul, smul_eq_mul]
   ring
 
-/-- Adding an affine function does not change the Hessian (of a function differentiable near `x`). -/
+/-- Adding an affine function does not change the Hessian (of a function differentiable near `x`).
+-/
 theorem hessian_add_affine {φ : EuclideanSpace ℝ (Fin d) → ℝ} {x : EuclideanSpace ℝ (Fin d)}
     (hφ : ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ φ y) (L : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) (c : ℝ) :
     hessian (fun y ↦ φ y + (L y + c)) x = hessian φ x := by

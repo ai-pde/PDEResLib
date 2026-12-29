@@ -25,7 +25,8 @@ gives the formula.
 * `latticePt`, `latticeEquiv`: `ℤ^ι` as points of `EuclideanSpace ℝ ι` and as the `ℤ`-span `Λ` of
   the standard basis.
 * `summable_one_add_norm_latticePt_pow_inv`: `∑ (1 + ‖m‖)^{-N} < ∞` for `N > card ι`.
-* `cube`, `isAddFundamentalDomain_cube`, `integral_eq_tsum_cube`: `∫ g = ∑_{z ∈ Λ} ∫_{[0,1)^ι} g(z + x)`.
+* `cube`, `isAddFundamentalDomain_cube`, `integral_eq_tsum_cube`:
+  `∫ g = ∑_{z ∈ Λ} ∫_{[0,1)^ι} g(z + x)`.
 * `proj`, `isQuotientMap_proj`: the quotient map `ℝ^ι → 𝕋^ι`.
 * `periodize`, `torusLiftCM`: the periodisation and its descent to the torus.
 * `tsum_eq_tsum_fourier`: Poisson summation under decay + summability hypotheses.
@@ -46,17 +47,21 @@ variable {ι : Type*} [Fintype ι]
 /-- The lattice point `m ∈ ℤ^ι` as an element of `EuclideanSpace ℝ ι`. -/
 def latticePt (m : ι → ℤ) : EuclideanSpace ℝ ι := WithLp.toLp 2 fun i ↦ (m i : ℝ)
 
+omit [Fintype ι] in
 /-- `latticePt m i` equals `(m i : ℝ)`. -/
 @[simp] lemma latticePt_apply (m : ι → ℤ) (i : ι) : latticePt m i = (m i : ℝ) := rfl
 
+omit [Fintype ι] in
 /-- `latticePt` preserves addition. -/
 lemma latticePt_add (m m' : ι → ℤ) : latticePt (m + m') = latticePt m + latticePt m' := by
   ext i; simp
 
+omit [Fintype ι] in
 /-- `latticePt (0 : ι → ℤ)` vanishes. -/
 lemma latticePt_zero : latticePt (0 : ι → ℤ) = 0 := by
   ext i; simp
 
+omit [Fintype ι] in
 /-- `latticePt` commutes with negation. -/
 lemma latticePt_neg (m : ι → ℤ) : latticePt (-m) = -latticePt m := by
   ext i; simp
@@ -139,8 +144,10 @@ def cube : Set (EuclideanSpace ℝ ι) := {x | ∀ i, x i ∈ Ico (0 : ℝ) 1}
 lemma fundamentalDomain_eq : ZSpan.fundamentalDomain (stdBasis (ι := ι)) = cube := by
   ext x; simp [ZSpan.mem_fundamentalDomain, cube]
 
+omit [Fintype ι] in
 /-- `cube (ι := ι)` is measurable. -/
-lemma measurableSet_cube : MeasurableSet (cube (ι := ι)) := by
+lemma measurableSet_cube [Finite ι] : MeasurableSet (cube (ι := ι)) := by
+  have := Fintype.ofFinite ι
   rw [← fundamentalDomain_eq]; exact ZSpan.fundamentalDomain_measurableSet _
 
 /-- `cube (ι := ι)` is a fundamental domain for the additive action of `(Λ : Submodule ℤ
@@ -150,6 +157,7 @@ lemma isAddFundamentalDomain_cube :
   have := ZSpan.isAddFundamentalDomain (stdBasis (ι := ι)) (volume : Measure (EuclideanSpace ℝ ι))
   rwa [fundamentalDomain_eq] at this
 
+/-- Lebesgue measure is invariant under translation by the lattice. -/
 instance : VAddInvariantMeasure (Λ : Submodule ℤ (EuclideanSpace ℝ ι)) (EuclideanSpace ℝ ι)
     volume :=
   (inferInstance : VAddInvariantMeasure (Λ : Submodule ℤ (EuclideanSpace ℝ ι)).toAddSubgroup
@@ -199,29 +207,38 @@ lemma volume_cube_lt_top : volume (cube (ι := ι)) < ⊤ :=
 /-- The projection `ℝ^ι → 𝕋^ι`. -/
 def proj (x : ι → ℝ) : UnitAddTorus ι := fun i ↦ (x i : UnitAddCircle)
 
+omit [Fintype ι] in
 /-- `(proj : (ι → ℝ) → UnitAddTorus ι)` equals `Pi.map fun _ (t : ℝ) ↦ (t : UnitAddCircle)`. -/
 lemma proj_eq_piMap :
     (proj : (ι → ℝ) → UnitAddTorus ι) = Pi.map fun _ (t : ℝ) ↦ (t : UnitAddCircle) := rfl
 
+omit [Fintype ι] in
 /-- `(proj : (ι → ℝ) → UnitAddTorus ι)` is continuous. -/
 lemma continuous_proj : Continuous (proj : (ι → ℝ) → UnitAddTorus ι) :=
   continuous_pi fun i ↦ continuous_quotient_mk'.comp (continuous_apply i)
 
+omit [Fintype ι] in
 /-- The projection onto the additive torus is an open map. -/
-lemma isOpenMap_proj : IsOpenMap (proj : (ι → ℝ) → UnitAddTorus ι) := by
+lemma isOpenMap_proj [Finite ι] : IsOpenMap (proj : (ι → ℝ) → UnitAddTorus ι) := by
+  have := Fintype.ofFinite ι
   rw [proj_eq_piMap]
   exact IsOpenMap.piMap (fun _ ↦ QuotientAddGroup.isOpenMap_coe)
     (Filter.Eventually.of_forall fun _ ↦ QuotientAddGroup.mk_surjective)
 
+omit [Fintype ι] in
 /-- `(proj : (ι → ℝ) → UnitAddTorus ι)` is surjective. -/
-lemma surjective_proj : Function.Surjective (proj : (ι → ℝ) → UnitAddTorus ι) := by
+lemma surjective_proj [Finite ι] : Function.Surjective (proj : (ι → ℝ) → UnitAddTorus ι) := by
+  have := Fintype.ofFinite ι
   rw [proj_eq_piMap]
   exact Function.Surjective.piMap fun _ ↦ QuotientAddGroup.mk_surjective
 
+omit [Fintype ι] in
 /-- `(proj : (ι → ℝ) → UnitAddTorus ι)` is a quotient map. -/
-lemma isQuotientMap_proj : IsQuotientMap (proj : (ι → ℝ) → UnitAddTorus ι) :=
-  isOpenMap_proj.isQuotientMap continuous_proj surjective_proj
+lemma isQuotientMap_proj [Finite ι] : IsQuotientMap (proj : (ι → ℝ) → UnitAddTorus ι) := by
+  have := Fintype.ofFinite ι
+  exact isOpenMap_proj.isQuotientMap continuous_proj surjective_proj
 
+omit [Fintype ι] in
 /-- `proj x` equals `proj y` if and only if there exists `m : ι → ℤ` such that `y` equals `x + fun
 i => (m i : ℝ)`. -/
 lemma proj_eq_iff (x y : ι → ℝ) :
@@ -243,6 +260,7 @@ lemma proj_eq_iff (x y : ι → ℝ) :
     rw [eq_comm, QuotientAddGroup.eq_iff_sub_mem, AddSubgroup.mem_zmultiples_iff]
     exact ⟨m i, by simp⟩
 
+omit [Fintype ι] in
 /-- `proj (0 : ι → ℝ)` vanishes. -/
 lemma proj_zero : proj (0 : ι → ℝ) = 0 := by
   funext i; simp [proj]
@@ -250,7 +268,8 @@ lemma proj_zero : proj (0 : ι → ℝ) = 0 := by
 /-- `mFourier (-k)` pulled back to `ℝ^ι` is the character `x ↦ 𝐞(-⟪x, k⟫)`. -/
 lemma mFourier_neg_proj (k : ι → ℤ) (x : ι → ℝ) :
     UnitAddTorus.mFourier (-k) (proj x) = 𝐞 (-⟪WithLp.toLp 2 x, latticePt k⟫) := by
-  simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, proj, Pi.neg_apply, AddCircle.fourier_coe_apply,
+  simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, proj, Pi.neg_apply,
+    AddCircle.fourier_coe_apply,
     Real.fourierChar_apply, ← Complex.exp_sum]
   congr 1
   simp only [PiLp.inner_apply, latticePt_apply, RCLike.inner_apply, conj_trivial]
@@ -294,7 +313,9 @@ lemma norm_le_of_decay (hC : ∀ x, ‖f x‖ ≤ C * ((1 + ‖x‖) ^ N)⁻¹) 
     {x : EuclideanSpace ℝ ι} (hx : ‖x‖ ≤ R) (y : EuclideanSpace ℝ ι) :
     ‖f (y + x)‖ ≤ C * (1 + R) ^ N * ((1 + ‖y‖) ^ N)⁻¹ := by
   have hC0 : 0 ≤ C := by
-    have := hC 0; simp at this; exact le_trans (norm_nonneg _) this
+    have := hC 0
+    simp only [norm_zero, add_zero, one_pow, inv_one, mul_one] at this
+    exact le_trans (norm_nonneg _) this
   refine (hC _).trans ?_
   rw [mul_assoc]
   gcongr
@@ -330,9 +351,11 @@ lemma continuous_periodize (hf : Continuous f) (hC : ∀ x, ‖f x‖ ≤ C * ((
     fun _ x hx ↦ ?_
   exact norm_le_of_decay hC (by positivity) (le_of_lt (by simpa using hx)) _
 
+omit [Fintype ι] in
 /-- `periodize f (x + latticePt m)` equals `periodize f x`. -/
-lemma periodize_add_latticePt (x : EuclideanSpace ℝ ι) (m : ι → ℤ) :
+lemma periodize_add_latticePt [Finite ι] (x : EuclideanSpace ℝ ι) (m : ι → ℤ) :
     periodize f (x + latticePt m) = periodize f x := by
+  have := Fintype.ofFinite ι
   unfold periodize
   have : ∀ m' : ι → ℤ, latticePt m' + (x + latticePt m) = latticePt (m' + m) + x := by
     intro m'; rw [latticePt_add]; abel
@@ -468,7 +491,8 @@ theorem mFourierCoeff_torusLift (hf : Continuous f) (hC : ∀ x, ‖f x‖ ≤ C
   have hsum : Summable fun m ↦ ∫ y in cube, ‖H m y‖ := by
     refine Summable.of_nonneg_of_le (fun m ↦ integral_nonneg fun y ↦ norm_nonneg _) (fun m ↦ ?_)
       (((summable_one_add_norm_latticePt_pow_inv hN).mul_left
-        (C * (1 + Fintype.card ι) ^ N)).mul_right ((volume : Measure (EuclideanSpace ℝ ι)).real cube))
+        (C * (1 + Fintype.card ι) ^ N)).mul_right
+        ((volume : Measure (EuclideanSpace ℝ ι)).real cube))
     have := norm_setIntegral_le_of_norm_le_const (μ := volume) (s := cube)
       (f := fun y ↦ ‖H m y‖) volume_cube_lt_top
       (fun y hy ↦ by rw [norm_norm]; exact hbound m y hy)

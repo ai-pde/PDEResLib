@@ -114,7 +114,8 @@ theorem exists_lipschitzWith_augField (hũ : IsSmoothPeriodic ũ) {T : Set ℝ} 
     (h0 : ∀ τ ∉ T, ∀ᶠ τ' in 𝓝 τ, ũ τ' = 0) : ∃ K : NNReal, LipschitzWith K (augField ũ) := by
   have hc : ContDiff ℝ ∞ (augField ũ) := contDiff_augField hũ
   have hDc : Continuous (fderiv ℝ (augField ũ)) := hc.continuous_fderiv (by simp)
-  obtain ⟨C, hC⟩ := ((isCompact_Icc (a := (0 : Fin d → ℝ)) (b := 1)).prod hT).exists_bound_of_continuousOn
+  obtain ⟨C, hC⟩ :=
+    ((isCompact_Icc (a := (0 : Fin d → ℝ)) (b := 1)).prod hT).exists_bound_of_continuousOn
     hDc.continuousOn
   have hbound : ∀ q, ‖fderiv ℝ (augField ũ) q‖ ≤ max C 0 := by
     intro q
@@ -273,7 +274,8 @@ theorem exists_isTwoTimeFlow {u : ℝ → (Fin d → ℝ) → Fin d → ℝ} (hu
         hasFDerivAt_prodMk_left (𝕜 := ℝ) y τ
       have hc : HasFDerivAt (fun y ↦ augField ũ (y, τ))
           ((fderiv ℝ (augField ũ) (y, τ)).comp inlL) y := by
-        have h3 := HasFDerivAt.comp y (g := augField ũ) (f := fun e : Fin d → ℝ ↦ ((e, τ) : (Fin d → ℝ) × ℝ)) h1 h2
+        have h3 := HasFDerivAt.comp y (g := augField ũ)
+          (f := fun e : Fin d → ℝ ↦ ((e, τ) : (Fin d → ℝ) × ℝ)) h1 h2
         exact h3
       exact hc.fst.fderiv.symm
     have hA' : ∀ s, HasDerivAt (fun s ↦ fderiv ℝ (X s t) x)

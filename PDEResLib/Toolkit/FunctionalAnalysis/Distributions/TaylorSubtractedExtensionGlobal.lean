@@ -273,7 +273,7 @@ theorem integral_taylorSub_eq_taylorExt_sub (hd : 1 ≤ d) {lam : ℝ} (hlam : (
   have hint := integrable_taylorSub hd hlam hk1 hk2 hφ hsupp
   have h1 := integrableOn_outer (lam := lam) (by linarith) hφ.continuous hsupp ha
   have h2 := integrableOn_taylorPoly_mul_compl hd hk2 φ ha
-  rw [← integral_add_compl measurableSet_closedBall hint]
+  rw [← integral_add_compl (measurableSet_closedBall (x := (0 : E)) (ε := a)) hint]
   unfold taylorExt
   have : ∫ x in (Metric.closedBall (0 : E) a)ᶜ, (φ x - taylorPoly k φ x) * ‖x‖ ^ (-lam) =
       (∫ x in (Metric.closedBall (0 : E) a)ᶜ, φ x * ‖x‖ ^ (-lam)) -

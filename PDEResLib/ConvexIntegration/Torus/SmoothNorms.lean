@@ -46,9 +46,11 @@ theorem supNorm_le {C : ℝ} (hC : 0 ≤ C) (h : ∀ x, ‖f x‖ ≤ C) : supNo
   Real.iSup_le h hC
 
 omit [NormedSpace ℝ E] in
+omit [Fintype ι] in
 /-- A continuous periodic function has bounded norm. -/
-theorem IsPeriodic.bddAbove_norm (hf : IsPeriodic f) (hc : Continuous f) :
+theorem IsPeriodic.bddAbove_norm [Finite ι] (hf : IsPeriodic f) (hc : Continuous f) :
     BddAbove (range fun x ↦ ‖f x‖) := by
+  have := Fintype.ofFinite ι
   obtain ⟨C, hC⟩ := hf.exists_bound hc
   exact ⟨C, by rintro _ ⟨x, rfl⟩; exact hC x⟩
 

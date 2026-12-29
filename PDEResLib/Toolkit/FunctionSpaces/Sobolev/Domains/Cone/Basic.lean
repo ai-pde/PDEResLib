@@ -630,7 +630,7 @@ theorem coneConditionOn_of_forall_add_smul_mem [Nontrivial E] {U A : Set E} {w :
   refine ⟨fun x hx ↦ ?_, coneConditionOn_of_closedBall_subset hr₀ ?_
     (closedBall_subset_of_forall_add_smul_mem h)⟩
   · simpa using h (r₀ / 2) (by positivity) (by linarith) x hx (-((Λ * (r₀ / 2)) • w))
-      (by simp; positivity) 0 ⟨le_rfl, zero_le_one⟩
+      (by simp only [neg_add_cancel, norm_zero]; positivity) 0 ⟨le_rfl, zero_le_one⟩
   · rw [norm_smul, Real.norm_of_nonneg hΛ]
     exact mul_le_of_le_one_right hΛ hw
 

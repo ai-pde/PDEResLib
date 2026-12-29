@@ -73,7 +73,8 @@ theorem exists_weakSolution_secondOrder (G : GelfandTriple V H) (B : Basis G)
     (LipschitzWith.of_dist_le' (K := |K| * ‖x‖ * ‖v‖) fun t s ↦ by
       rw [Real.dist_eq, Real.dist_eq]
       exact (ha.lipschitz₀ s t x v).trans ((by gcongr; exact le_abs_self K :
-        K * |t - s| * ‖x‖ * ‖v‖ ≤ |K| * |t - s| * ‖x‖ * ‖v‖).trans_eq (by ring))).continuous.measurable
+        K * |t - s| * ‖x‖ * ‖v‖ ≤ |K| * |t - s| * ‖x‖ * ‖v‖).trans_eq
+        (by ring))).continuous.measurable
   have hAm : ∀ v, StronglyMeasurable fun t ↦ (a₀ t + a₁ t).flip v := fun v ↦ by
     have hh := B.stronglyMeasurable_of_inner
       (h := fun t ↦ (InnerProductSpace.toDual ℝ V).symm ((a₀ t + a₁ t).flip v)) fun x ↦ by

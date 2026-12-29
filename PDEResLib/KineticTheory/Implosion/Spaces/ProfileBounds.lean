@@ -188,7 +188,8 @@ theorem fderiv_χ_bound : ∃ M : ℝ, 0 ≤ M ∧ ∀ y : Vel 3,
   have hout : ∀ y : Vel 3, 2 < ‖y‖ → fderiv ℝ B.χ y = 0 := by
     intro y hy
     have : B.χ =ᶠ[nhds y] fun _ ↦ 0 := by
-      filter_upwards [(isOpen_lt (continuous_const (y := (2 : ℝ))) continuous_norm).mem_nhds hy] with z hz
+      filter_upwards [(isOpen_lt (continuous_const (y := (2 : ℝ))) continuous_norm).mem_nhds
+        hy] with z hz
       exact B.χ_eq_zero z (le_of_lt hz)
     rw [this.fderiv_eq]; simp
   have hin : ∀ y : Vel 3, ‖y‖ < 1 → fderiv ℝ B.χ y = 0 := by
@@ -581,7 +582,8 @@ theorem locConst_χ : ∀ y : Vel 3, (‖y‖ < 1 ∨ 2 < ‖y‖) → ∃ c, B.
     filter_upwards [(isOpen_lt continuous_norm continuous_const).mem_nhds hy] with z hz
     exact B.χ_eq_one z (le_of_lt hz)
   · refine ⟨0, ?_⟩
-    filter_upwards [(isOpen_lt (continuous_const (y := (2 : ℝ))) continuous_norm).mem_nhds hy] with z hz
+    filter_upwards
+      [(isOpen_lt (continuous_const (y := (2 : ℝ))) continuous_norm).mem_nhds hy] with z hz
     exact B.χ_eq_zero z (le_of_lt hz)
 
 /-- `C̄_s` is in the class: `|Dᵏ C̄_s| ≲ₖ C̄_s ⟨X⟩^{−k}`, uniformly over siblings and `s ≥ 0`

@@ -53,6 +53,7 @@ def maxwellian (ρ : ℝ) (u : Vel d) (θ : ℝ) (v : Vel d) : ℝ :=
 
 variable {ρ θ : ℝ} {u : Vel d}
 
+/-- The Maxwellian is positive. -/
 theorem maxwellian_pos (hρ : 0 < ρ) (hθ : 0 < θ) (v : Vel d) : 0 < maxwellian ρ u θ v :=
   mul_pos (mul_pos hρ (Real.rpow_pos_of_pos (by positivity) _)) (Real.exp_pos _)
 

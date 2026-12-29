@@ -39,6 +39,7 @@ namespace HasGeneratorAt
 
 variable {S : ℝ → X →L[ℝ] X}
 
+/-- The value of the generator at a point is unique. -/
 theorem unique {u v v' : X} (h : HasGeneratorAt S u v) (h' : HasGeneratorAt S u v') : v = v' :=
   tendsto_nhds_unique h h'
 
@@ -64,19 +65,22 @@ theorem smul {u v : X} (c : ℝ) (h : HasGeneratorAt S u v) : HasGeneratorAt S (
   refine this.congr fun r ↦ ?_
   simp only [map_smul, smul_sub, smul_comm r⁻¹ c]
 
+/-- The generator relation is compatible with differences. -/
 theorem sub {u v u' v' : X} (h : HasGeneratorAt S u v) (h' : HasGeneratorAt S u' v') :
     HasGeneratorAt S (u - u') (v - v') := by
   simpa [sub_eq_add_neg] using h.add (h'.smul (-1))
 
 end HasGeneratorAt
 
-/-- The domain `D(A)` of the generator: those `u` for which `(S(h) u − u)/h` converges as `h ↓ 0`. -/
+/-- The domain `D(A)` of the generator: those `u` for which `(S(h) u − u)/h` converges as `h ↓ 0`.
+-/
 def generatorDomain (S : ℝ → X →L[ℝ] X) : Submodule ℝ X where
   carrier := {u | ∃ v, HasGeneratorAt S u v}
   zero_mem' := ⟨0, HasGeneratorAt.zero⟩
   add_mem' := fun ⟨v, hv⟩ ⟨v', hv'⟩ ↦ ⟨v + v', hv.add hv'⟩
   smul_mem' := fun c _ ⟨v, hv⟩ ↦ ⟨c • v, hv.smul c⟩
 
+/-- A point is in the domain exactly when the generator has a value there. -/
 theorem mem_generatorDomain_iff {S : ℝ → X →L[ℝ] X} {u : X} :
     u ∈ generatorDomain S ↔ ∃ v, HasGeneratorAt S u v := Iff.rfl
 
@@ -85,11 +89,13 @@ noncomputable def generatorFun (S : ℝ → X →L[ℝ] X) (u : X) : X :=
   haveI : Nonempty X := ⟨0⟩
   limUnder (𝓝[>] (0 : ℝ)) (fun h : ℝ ↦ h⁻¹ • (S h u - u))
 
+/-- On the domain, the generator function gives the value of the generator. -/
 theorem hasGeneratorAt_generatorFun {S : ℝ → X →L[ℝ] X} {u : X} (hu : u ∈ generatorDomain S) :
     HasGeneratorAt S u (generatorFun S u) := by
   have : Nonempty X := ⟨0⟩
   exact tendsto_nhds_limUnder hu
 
+/-- The generator function equals any value of the generator. -/
 theorem generatorFun_eq_of_hasGeneratorAt {S : ℝ → X →L[ℝ] X} {u v : X} (h : HasGeneratorAt S u v) :
     generatorFun S u = v :=
   (hasGeneratorAt_generatorFun ⟨v, h⟩).unique h
@@ -99,8 +105,10 @@ noncomputable def generator (S : ℝ → X →L[ℝ] X) : generatorDomain S →�
   toFun u := generatorFun S u
   map_add' u u' := generatorFun_eq_of_hasGeneratorAt
     ((hasGeneratorAt_generatorFun u.property).add (hasGeneratorAt_generatorFun u'.property))
-  map_smul' c u := generatorFun_eq_of_hasGeneratorAt ((hasGeneratorAt_generatorFun u.property).smul c)
+  map_smul' c u :=
+    generatorFun_eq_of_hasGeneratorAt ((hasGeneratorAt_generatorFun u.property).smul c)
 
+/-- The generator as a linear map has the values of the generator function. -/
 theorem generator_apply (S : ℝ → X →L[ℝ] X) (u : generatorDomain S) :
     generator S u = generatorFun S u := rfl
 
@@ -109,6 +117,7 @@ theorem hasGeneratorAt_generator {S : ℝ → X →L[ℝ] X} (u : generatorDomai
     HasGeneratorAt S u (generator S u) :=
   hasGeneratorAt_generatorFun u.property
 
+/-- The generator as a linear map equals any value of the generator. -/
 theorem generator_eq_of_hasGeneratorAt {S : ℝ → X →L[ℝ] X} {u v : X} (h : HasGeneratorAt S u v) :
     generator S ⟨u, ⟨v, h⟩⟩ = v :=
   generatorFun_eq_of_hasGeneratorAt h
@@ -200,6 +209,7 @@ noncomputable def integralOp (hS : IsContractionSemigroup S) {t : ℝ} (ht : 0 �
       simpa [abs_of_nonneg ht, mul_comm] using this)
 
 omit [CompleteSpace X] in
+/-- The integral operator is `w ↦ ∫₀ᵗ S s w ds`. -/
 theorem integralOp_apply (hS : IsContractionSemigroup S) {t : ℝ} (ht : 0 ≤ t) (w : X) :
     hS.integralOp ht w = ∫ s in (0:ℝ)..t, S s w := rfl
 

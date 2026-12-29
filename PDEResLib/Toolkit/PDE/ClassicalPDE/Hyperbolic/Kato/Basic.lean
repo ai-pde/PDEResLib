@@ -6,9 +6,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 The fixed-point scheme behind local well-posedness of quasilinear evolution equations (the first,
 "two-norm" part of Kato's method). Because of a loss of derivatives, the solution map of the
-linearized problem is a contraction only in a **weak** space `Y` (e.g. `L²`), while its invariant set
-is a ball of a **strong** space `X` (e.g. `Hˢ`). If that ball is closed in `Y`, the continuous
-`Y`-valued paths staying in it form a complete metric space, and Banach's fixed-point theorem applies.
+linearized problem is a contraction only in a **weak** space `Y` (e.g. `L²`), while its invariant
+set is a ball of a **strong** space `X` (e.g. `Hˢ`). If that ball is closed in `Y`, the continuous
+`Y`-valued paths staying in it form a complete metric space, and Banach's fixed-point theorem
+applies.
 
 ## Main definitions
 
@@ -46,6 +47,7 @@ variable {Y : Type*} [MetricSpace Y]
 /-- The continuous paths `g : [0,T] → Y` with values in `K`. -/
 def paths (T : ℝ) (K : Set Y) : Set C(Icc (0 : ℝ) T, Y) := {g | ∀ t, g t ∈ K}
 
+/-- A continuous path is in `paths T K` exactly when it stays in `K`. -/
 theorem mem_paths {T : ℝ} {K : Set Y} {g : C(Icc (0 : ℝ) T, Y)} :
     g ∈ paths T K ↔ ∀ t, g t ∈ K := Iff.rfl
 
@@ -64,6 +66,7 @@ theorem isComplete_paths [CompleteSpace Y] (T : ℝ) {K : Set Y} (hK : IsClosed 
 /-- The lifespan `min τ (1 / (2 (C + 1)))` of Kato's scheme; it is positive for `τ > 0`, `C ≥ 0`. -/
 def lifespan (τ C : ℝ) : ℝ := min τ (1 / (2 * (C + 1)))
 
+/-- The lifespan is positive. -/
 theorem lifespan_pos {τ C : ℝ} (hτ : 0 < τ) (hC : 0 ≤ C) : 0 < lifespan τ C := by
   unfold lifespan
   exact lt_min hτ (by positivity)

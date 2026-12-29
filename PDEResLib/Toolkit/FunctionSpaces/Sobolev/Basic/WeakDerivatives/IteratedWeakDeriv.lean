@@ -160,7 +160,7 @@ end Weak
 /-- A function lying in `Lᵖ(K)` for every compact `K ⊆ U` (`1 ≤ p`) is locally integrable on the
 open set `U`, for a measure finite on compact sets. -/
 theorem locallyIntegrableOn_of_forall_memLp_restrict {X : Type*} [TopologicalSpace X]
-    [LocallyCompactSpace X] [MeasurableSpace X] [OpensMeasurableSpace X] {μ : Measure X}
+    [LocallyCompactSpace X] [MeasurableSpace X] {μ : Measure X}
     [IsFiniteMeasureOnCompacts μ]
     {G : Type*} [NormedAddCommGroup G] {f : X → G} {p : ℝ≥0∞} (hp : 1 ≤ p) {U : Set X}
     (hU : IsOpen U) (hf : ∀ K, IsCompact K → K ⊆ U → MemLp f p (μ.restrict K)) :

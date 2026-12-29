@@ -130,6 +130,7 @@ theorem fundamentalSolution_pos (h : 3 ≤ finrank ℝ E) {x : E} (hx : x ≠ 0)
   positivity
 
 omit [FiniteDimensional ℝ E] in
+/-- The fundamental solution of the Laplacian is measurable. -/
 theorem measurable_fundamentalSolution : Measurable (fundamentalSolution : E → ℝ) := by
   unfold fundamentalSolution fundamentalSolutionRadial
   split_ifs

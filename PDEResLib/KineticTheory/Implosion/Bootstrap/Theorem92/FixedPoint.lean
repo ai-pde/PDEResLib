@@ -66,10 +66,11 @@ derivable from the interface for two reasons; both are now fixed:
 
 Theorem 6.3 is used at the given `P.ν` through `hν` (`Background.Lmic_estimate_at_bs`, proved).
 
-**Proof status (2026-11-17).** Proved (`prop95_on_bs`, `Bootstrap/Prop95/Prop95.lean`: initial bounds,
-Grönwall, continuity argument) from four named helpers: the pointwise differential inequalities
-`boot_low_deriv_bs` ((9.58a)), `boot_mix_deriv_bs` ((9.61a)), `boot_bar_deriv_bs` ((9.66)–(9.68))
-and the right-continuity at `s = 0` of `‖F̃_m(s)‖²_{Y^k}` (`continuousWithinAt_YkNormSq_zero_bs`).
+**Proof status (2026-11-17).** Proved (`prop95_on_bs`, `Bootstrap/Prop95/Prop95.lean`: initial
+bounds, Grönwall, continuity argument) from four named helpers: the pointwise differential
+inequalities `boot_low_deriv_bs` ((9.58a)), `boot_mix_deriv_bs` ((9.61a)), `boot_bar_deriv_bs`
+((9.66)–(9.68)) and the right-continuity at `s = 0` of `‖F̃_m(s)‖²_{Y^k}`
+(`continuousWithinAt_YkNormSq_zero_bs`).
 5. *(8.4b) weights, fixed 2026-11-17* (in `boot_bar_deriv_bs`): the `η̄`-energy needs (8.4b)
    with the two macroscopic factors in the `η_` weight, as BCGJVY print it. The field
    `CollisionYEstimates.nonlinear_macro'` had all factors at the same `η` (a transcription error,
@@ -246,17 +247,18 @@ derivatives of order `< j`, a bound function that the map preserves exists (by r
 and `SolutionBounds.inputBounds` keeps the iterates admissible (start from `Ŵ₁ = 0`, admissible
 as `C_b ≥ 0`).
 
-**Proved** (2026-11-17, W15-C28; `exists_fixedPoint_main`, `Bootstrap/Theorem92/FixedPointMain.lean`).
-The iterates (`FixedPointIter`) stay in the ball with margin and contract; every mixed derivative
-of `Dₙ = Ŵⁿ⁺¹ − Ŵⁿ` decays geometrically on boxes in `s ≥ 0` (forward interpolation between the
-contraction and the uniform `InputBounds`, `FixedPointConv`). The limit is not formed by one-sided
-limits: each `Dₙ` is glued at `s = 0` to a joint Borel series of its own `s`-jets (same scales for
-all `n`; `Toolkit/Calculus/{JointBorel, JointGluing}`), and `W∞ := Σₙ` of these is jointly `C^∞`
-on `ℝ × ℝ³` (`Toolkit/Calculus/LocalSmoothSeries`, `FixedPointExt`); on `s ≥ 0` it is the limit
-of the iterates with all derivatives. `W∞` is an admissible input (Fatou, `Spaces/MacroLimit`;
-`FixedPointReg`); its output agrees with `W∞` on `[0, ∞)` by Proposition 9.6, and by `A2_sub`
-the output is itself a fixed point. (The values for `s < 0` are an artifact of the classes on all
-of `ℝ`, kept by user decision; the equations of `IsSystem` are only imposed for `s > 0`.) -/
+**Proved** (2026-11-17, W15-C28; `exists_fixedPoint_main`,
+`Bootstrap/Theorem92/FixedPointMain.lean`). The iterates (`FixedPointIter`) stay in the ball with
+margin and contract; every mixed derivative of `Dₙ = Ŵⁿ⁺¹ − Ŵⁿ` decays geometrically on boxes in
+`s ≥ 0` (forward interpolation between the contraction and the uniform `InputBounds`,
+`FixedPointConv`). The limit is not formed by one-sided limits: each `Dₙ` is glued at `s = 0` to a
+joint Borel series of its own `s`-jets (same scales for all `n`;
+`Toolkit/Calculus/{JointBorel, JointGluing}`), and `W∞ := Σₙ` of these is jointly `C^∞` on `ℝ × ℝ³`
+(`Toolkit/Calculus/LocalSmoothSeries`, `FixedPointExt`); on `s ≥ 0` it is the limit of the iterates
+with all derivatives. `W∞` is an admissible input (Fatou, `Spaces/MacroLimit`; `FixedPointReg`); its
+output agrees with `W∞` on `[0, ∞)` by Proposition 9.6, and by `A2_sub` the output is itself a fixed
+point. (The values for `s < 0` are an artifact of the classes on all of `ℝ`, kept by user decision;
+the equations of `IsSystem` are only imposed for `s > 0`.) -/
 theorem exists_fixedPoint_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimates Q Wt)
     (H : MacroStability B Q Wt P) (hEta : E.etaLow = P.etaLow) (hν : P.NuAdmissible Wt E.Cγ)
     (hk22 : 22 ≤ 2 * P.k + 2) (hgain : Q.gain ≤ 6) (δ₁ : ℝ) (hδ₁ : 0 < δ₁)
@@ -401,7 +403,7 @@ theorem selfSimilar_of_system (H : MacroStability B Q Wt P) {B' : Background} (h
     (hdW1 X).add (hA2d s hs X)
   -- Step 1: the micro part of the residual is macroscopic
   obtain ⟨c, hc⟩ := B'.projMicro_residual_bs Q (ε₀ := ε₀) (W := fun τ ↦ W1 τ + H.A2 W1 τ)
-    hFm hWc hs X
+    hFm hWc X
   have hPm : ∀ U, B'.projMicro s (B'.residual Q ε₀
       (fun τ Y U ↦ Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) s) X U =
         ∑ i, c i * B'.basis i s X U := by

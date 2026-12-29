@@ -1,9 +1,9 @@
 import PDEResLib.KineticTheory.Boltzmann.PhaseSobolev.WeakDerivatives
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.NonIsotropicNorm.Perturbation
 
-set_option synthInstance.maxSize 512
-
 /-! # Non-isotropic velocity energy of real phase-space slices -/
+
+set_option synthInstance.maxSize 512
 
 open Filter MeasureTheory Metric PDEResLib Set
 open scoped ENNReal

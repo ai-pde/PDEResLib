@@ -40,10 +40,12 @@ open FixedPoint.Schaefer
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
+/-- The radial retraction is the identity on the closed ball of radius `M`. -/
 theorem radialRetraction_eq_self {M : ℝ} {x : X} (hx : ‖x‖ ≤ M) (hM : 0 < M) :
     radialRetraction M x = x := by
   simp [radialRetraction, max_eq_right hx, div_self hM.ne']
 
+/-- The radial retraction sends points outside the ball to the sphere of radius `M`. -/
 theorem norm_radialRetraction_of_le {M : ℝ} {x : X} (hx : M ≤ ‖x‖) (hM : 0 < M) :
     ‖radialRetraction M x‖ = M := by
   have hx0 : 0 < ‖x‖ := hM.trans_le hx

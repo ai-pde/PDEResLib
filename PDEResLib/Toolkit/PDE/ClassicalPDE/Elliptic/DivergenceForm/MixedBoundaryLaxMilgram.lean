@@ -119,12 +119,12 @@ theorem abs_mixedForm_le [NeZero d] (A : EllipticCoeffs d lam Lam) (hlam : 0 ≤
     _ = (Lam + C₁) * ‖u‖ * ‖v‖ := by ring
 
 /-- **Coercivity**: `a(u,u) ≥ min λ c₀ ‖u‖²` for `c ≥ c₀ > 0`. -/
-theorem mixedForm_self_ge (A : EllipticCoeffs d lam Lam) (hlam : 0 < lam)
+theorem mixedForm_self_ge (A : EllipticCoeffs d lam Lam)
     {c : EuclideanSpace ℝ (Fin d) → ℝ} (hcm : Measurable c) {c₀ C₁ : ℝ} (hc₀ : 0 < c₀)
     (hc : ∀ x, c₀ ≤ c x ∧ c x ≤ C₁) (u : WkpSpace volume Ω 2 1 ℝ) :
     min lam c₀ * ‖u‖ ^ 2 ≤ mixedForm A c u u := by
   unfold mixedForm
-  have hcoeff := le_coeffForm_self A hlam.le u
+  have hcoeff := le_coeffForm_self A u
   set φ := u.toLp
   have hC₁ : ∀ x, |c x| ≤ C₁ :=
     fun x ↦ abs_le.mpr ⟨by linarith [(hc x).1, (hc x).2, hc₀], (hc x).2⟩
@@ -198,7 +198,7 @@ theorem existsUnique_mixedWeakSolution [NeZero d] (A : EllipticCoeffs d lam Lam)
   have hcabs : ∀ x, |c x| ≤ C₁ :=
     fun x ↦ abs_le.mpr ⟨by linarith [(hc x).1, (hc x).2, hc₀], (hc x).2⟩
   have h := existsUnique_of_isCoercive_on (mixedBilin A hlam.le hcm hcabs) V hV
-    (lt_min hlam hc₀) (fun v _ ↦ mixedForm_self_ge A hlam hcm hc₀ hc v) 0
+    (lt_min hlam hc₀) (fun v _ ↦ mixedForm_self_ge A hcm hc₀ hc v) 0
     ((innerSL ℝ f).comp (WkpSpace.toLpCLM ℝ volume Ω 2 1 ℝ))
   simp only [sub_zero] at h
   exact h

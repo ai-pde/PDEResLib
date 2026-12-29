@@ -30,9 +30,11 @@ The proof is the classical one:
 * **duality** gives `2 < p < ∞`: with `q = p/(p−1) ∈ (1,2)` and the adjoint kernel
   `K̃(z) = conj K(−z) = 𝓕⁻(conj m)(z)` (same bounds), for `h = K ∗ f` and the truncated test
   functions `g_R = 𝟙_{B_R} |h|^{p−2} h`,
-  `∫_{B_R} |h|^p = ∫ h conj g_R = ∫ f conj (K̃ ∗ g_R) ≤ ‖f‖_p ‖K̃ ∗ g_R‖_q ≤ C ‖f‖_p (∫_{B_R}|h|^p)^{1/q}`,
-  so `(∫_{B_R} |h|^p)^{1/p} ≤ C ‖f‖_p` and `R → ∞` (`CZKernel.lintegral_rpow_conv_le_of_dual`);
-* `p = 2` is Plancherel, and `n = 0` is trivial (`CZKernel.eLpNorm_fourierInv_mul_fourier_le_zero_dim`).
+  `∫_{B_R} |h|^p = ∫ h conj g_R = ∫ f conj (K̃ ∗ g_R) ≤ ‖f‖_p ‖K̃ ∗ g_R‖_q ≤ C ‖f‖_p
+  (∫_{B_R}|h|^p)^{1/q}`, so `(∫_{B_R} |h|^p)^{1/p} ≤ C ‖f‖_p` and `R →
+  ∞` (`CZKernel.lintegral_rpow_conv_le_of_dual`);
+* `p = 2` is Plancherel, and `n = 0` is trivial
+  (`CZKernel.eLpNorm_fourierInv_mul_fourier_le_zero_dim`).
 
 Convention: `conv K h x = ∫ K(x − y) h(y) dy` (`ConvolutionL2.conv`); `L^p` norms are
 `MeasureTheory.eLpNorm · p volume`.
@@ -70,6 +72,7 @@ theorem nonneg_of_kernel_bound (hn : 0 < n) {K : EuclideanSpace ℝ (Fin n) → 
 def hormanderConst (n : ℕ) (A : ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal (2 ^ n * UnitSphereArea.unitSphereArea n * A)
 
+/-- The constant in Hörmander's condition is finite. -/
 theorem hormanderConst_ne_top (n : ℕ) (A : ℝ) : hormanderConst n A ≠ ∞ := ENNReal.ofReal_ne_top
 
 /-- The Hörmander condition for `K = 𝓕⁻m`, from the gradient bound. -/
@@ -188,11 +191,13 @@ theorem lintegral_eq_iSup_ball {F : EuclideanSpace ℝ (Fin n) → ℝ≥0∞} (
 def dualTest (h : EuclideanSpace ℝ (Fin n) → ℂ) (p : ℝ) (R : ℝ) : EuclideanSpace ℝ (Fin n) → ℂ :=
   (ball (0 : EuclideanSpace ℝ (Fin n)) R).indicator fun x ↦ ((‖h x‖ ^ (p - 2) : ℝ) : ℂ) * h x
 
+/-- The function `|h|^{p-2} h` is continuous for `p ≥ 2`. -/
 theorem continuous_dualTest_fun {h : EuclideanSpace ℝ (Fin n) → ℂ} (hc : Continuous h) {p : ℝ}
     (hp : 2 ≤ p) :
     Continuous fun x : EuclideanSpace ℝ (Fin n) ↦ ((‖h x‖ ^ (p - 2) : ℝ) : ℂ) * h x :=
   (Complex.continuous_ofReal.comp (hc.norm.rpow_const fun _ ↦ Or.inr (by linarith))).mul hc
 
+/-- The modulus of `|h|^{p-2} h` is `|h|^{p-1}`. -/
 theorem norm_dualTest_fun (h : EuclideanSpace ℝ (Fin n) → ℂ) {p : ℝ} (hp : 2 ≤ p)
     (x : EuclideanSpace ℝ (Fin n)) :
     ‖((‖h x‖ ^ (p - 2) : ℝ) : ℂ) * h x‖ = ‖h x‖ ^ (p - 1) := by
@@ -200,6 +205,7 @@ theorem norm_dualTest_fun (h : EuclideanSpace ℝ (Fin n) → ℂ) {p : ℝ} (hp
     show p - 1 = (p - 2) + 1 by ring, Real.rpow_add_of_nonneg (norm_nonneg _) (by linarith)
       zero_le_one, Real.rpow_one]
 
+/-- The dual test function of a bounded continuous function is integrable. -/
 theorem integrable_dualTest {h : EuclideanSpace ℝ (Fin n) → ℂ} (hc : Continuous h) {M : ℝ}
     (hM : ∀ x, ‖h x‖ ≤ M) {p : ℝ} (hp : 2 ≤ p) (R : ℝ) : Integrable (dualTest h p R) := by
   rw [dualTest, integrable_indicator_iff measurableSet_ball]

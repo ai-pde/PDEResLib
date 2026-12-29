@@ -31,6 +31,7 @@ noncomputable def arg (x₀ : E) (R : ℝ) (x : E) : ℝ := (9 - 4 * ‖x - x₀
 /-- The smooth cutoff `η = H ∘ g`: `1` on `B_R(x₀)`, `0` outside `closedBall x₀ (3R/2)`. -/
 noncomputable def cutoff (x₀ : E) (R : ℝ) (x : E) : ℝ := H (arg x₀ R x)
 
+/-- The argument `arg x₀ R` of the smooth step in the cutoff is smooth. -/
 theorem contDiff_arg (x₀ : E) (R : ℝ) : ContDiff ℝ ∞ (arg x₀ R) := by
   unfold arg
   have h1 : ContDiff ℝ ∞ (fun x : E ↦ ‖x - x₀‖ ^ 2) :=
@@ -49,6 +50,7 @@ theorem cutoff_nonneg (x₀ : E) (R : ℝ) (x : E) : 0 ≤ cutoff x₀ R x :=
 theorem cutoff_le_one (x₀ : E) (R : ℝ) (x : E) : cutoff x₀ R x ≤ 1 :=
   Real.smoothTransition.le_one _
 
+/-- The cutoff takes values in `[0, 1]`. -/
 theorem cutoff_mem_Icc (x₀ : E) (R : ℝ) (x : E) : cutoff x₀ R x ∈ Icc (0 : ℝ) 1 :=
   ⟨cutoff_nonneg x₀ R x, cutoff_le_one x₀ R x⟩
 
@@ -60,7 +62,7 @@ theorem cutoff_eq_one {x₀ : E} {R : ℝ} (hR : 0 < R) {x : E} (hx : x ∈ Metr
   have h1 : ‖x - x₀‖ ^ 2 ≤ R ^ 2 := by nlinarith [norm_nonneg (x - x₀)]
   have hR2 : 0 < R ^ 2 := by positivity
   unfold arg
-  rw [le_div_iff₀ (by norm_num : (0:ℝ) < 5), le_sub_comm, div_le_iff₀ hR2]
+  rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 5), le_sub_comm, div_le_iff₀ hR2]
   nlinarith
 
 /-- `η = 0` outside `closedBall x₀ (3R/2)`. -/
@@ -93,6 +95,7 @@ theorem tsupport_cutoff_subset {x₀ : E} {R : ℝ} (hR : 0 < R) :
     tsupport (cutoff x₀ R) ⊆ Metric.closedBall x₀ (3 * R / 2) :=
   closure_minimal (support_cutoff_subset hR) Metric.isClosed_closedBall
 
+/-- The cutoff `cutoff x₀ R` is supported in the open ball `B(x₀, 2R)`. -/
 theorem tsupport_cutoff_subset_ball {x₀ : E} {R : ℝ} (hR : 0 < R) :
     tsupport (cutoff x₀ R) ⊆ Metric.ball x₀ (2 * R) :=
   (tsupport_cutoff_subset hR).trans (Metric.closedBall_subset_ball (by linarith))
@@ -114,7 +117,9 @@ theorem hasFDerivAt_arg (x₀ : E) {R : ℝ} (hR : 0 < R) (x : E) :
   rw [heq]
   refine HasFDerivAt.congr_fderiv h2 ?_
   ext v
-  simp [div_eq_mul_inv]
+  simp only [div_eq_mul_inv, mul_inv_rev, id_eq, map_sub, ContinuousLinearMap.comp_id, neg_apply,
+    smul_apply, sub_apply, coe_innerSL_apply, nsmul_eq_mul, Nat.cast_ofNat, smul_eq_mul, neg_mul,
+    neg_smul, neg_inj, mul_eq_mul_right_iff, mul_eq_zero, OfNat.ofNat_ne_zero, false_or]
   left; ring
 
 /-- Chain rule for the cutoff. -/
@@ -138,11 +143,12 @@ theorem abs_fderiv_cutoff_le {M : ℝ} (hM : ∀ t, |deriv H t| ≤ M) (x₀ : E
       rw [this, mul_one]
     have hR2 : 0 < R ^ 2 := by positivity
     have h4 : |(-(4 / R ^ 2) / 5 : ℝ)| = 4 / R ^ 2 / 5 := by
-      rw [abs_of_neg (by apply div_neg_of_neg_of_pos _ (by norm_num); exact neg_neg_of_pos (by positivity))]
+      rw [abs_of_neg (div_neg_of_neg_of_pos (neg_neg_of_pos (by positivity)) (by norm_num))]
       ring
     rw [h4, abs_two]
     have hc : 0 ≤ 4 / R ^ 2 / 5 * 2 := by positivity
-    calc |deriv H (arg x₀ R x)| * (4 / R ^ 2 / 5 * (2 * |inner ℝ (x - x₀) (EuclideanSpace.single i (1:ℝ))|))
+    calc |deriv H (arg x₀ R x)| *
+      (4 / R ^ 2 / 5 * (2 * |inner ℝ (x - x₀) (EuclideanSpace.single i (1 : ℝ))|))
         ≤ M * (4 / R ^ 2 / 5 * (2 * (3 * R / 2))) := by
           apply mul_le_mul (hM _) _ (by positivity) hM0
           rw [← mul_assoc, ← mul_assoc]

@@ -170,7 +170,8 @@ theorem setIntegral_fderiv_apply_smul_eq_neg_of_trace_eq_zero
           rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
           exact ENNReal.ofReal_le_ofReal ((hM x).trans (le_abs_self M))
       _ = ‖M‖ₑ * eLpNorm (φ n) 1 σ := by
-          rw [lintegral_const_mul' _ _ eNorm_ne_top, eLpNorm_one_eq_lintegral_eNorm (φ n).continuous.aestronglyMeasurable]
+          rw [lintegral_const_mul' _ _ eNorm_ne_top,
+            eLpNorm_one_eq_lintegral_eNorm (φ n).continuous.aestronglyMeasurable]
       _ ≤ _ := by
           gcongr
           refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp1

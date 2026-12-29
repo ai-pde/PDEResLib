@@ -30,6 +30,8 @@ theorem AMUXY.JFA.eLpNorm_two_le_sobolev {s : ℝ} (hs : 0 ≤ s) (h : S) :
   exact BesselPotentialSpace.enorm_le_enorm_of_le hs
     (BesselPotentialSpace.ofSchwartz _) (BesselPotentialSpace.ofSchwartz _) (by simp)
 
+/-- The product of three `L²` functions with the second-order angular factor is bounded, uniformly
+in the cutoff. -/
 private theorem AMUXY.JFA.exists_lintegral_localIncoming_product_le
     {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0} (ht : HasAngularTailBound K s C)
     (hs : s < 1) (hγ : -3 < γ) :

@@ -211,7 +211,8 @@ theorem norm_gradient_le_integral {O : Set E} (hO : IsOpen O) {c : E} {r : ℝ} 
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
     calc |∫ y in ball x (r / 2), u y| ≤ ∫ y in ball x (r / 2), |u y| :=
           abs_integral_le_integral_abs
-      _ ≤ I := setIntegral_mono_set hint (ae_of_all _ fun y ↦ abs_nonneg _) (Filter.Eventually.of_forall hsub)
+      _ ≤ I := setIntegral_mono_set hint (ae_of_all _ fun y ↦ abs_nonneg _)
+        (Filter.Eventually.of_forall hsub)
   refine (norm_gradient_le_sup hO hr2 hB2 hu hharm hM).trans (le_of_eq ?_)
   rw [div_pow]
   field_simp

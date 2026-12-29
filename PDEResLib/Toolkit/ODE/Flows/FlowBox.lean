@@ -178,6 +178,7 @@ def det (v w : ℝ × ℝ) : ℝ := v.1 * w.2 - v.2 * w.1
 noncomputable def frame (v w : ℝ × ℝ) : ℝ × ℝ →L[ℝ] ℝ × ℝ :=
   (ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight v + (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight w
 
+/-- The frame map sends `q` to `q₁ v + q₂ w`. -/
 theorem frame_apply (v w q : ℝ × ℝ) : frame v w q = q.1 • v + q.2 • w := by
   simp [frame]
 
@@ -186,11 +187,13 @@ noncomputable def frameInv (v w : ℝ × ℝ) : ℝ × ℝ →L[ℝ] ℝ × ℝ 
   (ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight (w.2 / det v w, -v.2 / det v w) +
     (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (-w.1 / det v w, v.1 / det v w)
 
+/-- Formula for the inverse of the frame map. -/
 theorem frameInv_apply (v w q : ℝ × ℝ) :
     frameInv v w q = ((w.2 * q.1 - w.1 * q.2) / det v w, (-v.2 * q.1 + v.1 * q.2) / det v w) := by
   simp only [frameInv]
   ext <;> simp <;> ring
 
+/-- The inverse frame map is a left inverse. -/
 theorem frameInv_frame {v w : ℝ × ℝ} (h : det v w ≠ 0) (q : ℝ × ℝ) :
     frameInv v w (frame v w q) = q := by
   rw [frame_apply, frameInv_apply]
@@ -204,6 +207,7 @@ theorem frameInv_frame {v w : ℝ × ℝ} (h : det v w ≠ 0) (q : ℝ × ℝ) :
     simp only [det]
     ring
 
+/-- The inverse frame map is a right inverse. -/
 theorem frame_frameInv {v w : ℝ × ℝ} (h : det v w ≠ 0) (q : ℝ × ℝ) :
     frame v w (frameInv v w q) = q := by
   rw [frameInv_apply, frame_apply]
@@ -222,6 +226,7 @@ noncomputable def frameEquiv (v w : ℝ × ℝ) (h : det v w ≠ 0) : (ℝ × �
   ContinuousLinearEquiv.ofContinuousLinearMap (frame v w) (frameInv v w)
     (ContinuousLinearMap.ext (frame_frameInv h)) (ContinuousLinearMap.ext (frameInv_frame h))
 
+/-- The frame equivalence has the frame map as its underlying linear map. -/
 theorem coe_frameEquiv (v w : ℝ × ℝ) (h : det v w ≠ 0) :
     ((frameEquiv v w h : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ)) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) = frame v w := rfl
 
@@ -240,6 +245,7 @@ variable {F : ℝ × ℝ → ℝ × ℝ} {φ : ℝ → ℝ × ℝ → ℝ × ℝ
 /-- The flow-box chart at `p` with transverse direction `v`: `(s, t) ↦ φ t (p + s • v)`. -/
 def chart (φ : ℝ → ℝ × ℝ → ℝ × ℝ) (p v : ℝ × ℝ) (q : ℝ × ℝ) : ℝ × ℝ := φ q.2 (p + q.1 • v)
 
+/-- The flow-box chart sends the origin to `p`. -/
 theorem chart_zero (hφ : IsGlobalFlow F φ) (p v : ℝ × ℝ) : chart φ p v (0, 0) = p := by
   simp [chart, hφ.init]
 
@@ -253,8 +259,10 @@ theorem hasStrictFDerivAt_chart (hφ : IsGlobalFlow F φ) (hF : ContDiff ℝ 1 F
   have hg : ContDiffAt ℝ 1 g (0, 0) :=
     (contDiffAt_const.add (contDiffAt_fst.smul contDiffAt_const)).prodMk contDiffAt_snd
   have hg' : HasFDerivAt g
-      (((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight v).prod (ContinuousLinearMap.snd ℝ ℝ ℝ)) (0, 0) := by
-    have h1 : HasFDerivAt (fun q : ℝ × ℝ ↦ p + q.1 • v) ((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight v)
+      (((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight v).prod (ContinuousLinearMap.snd ℝ ℝ ℝ))
+      (0, 0) := by
+    have h1 : HasFDerivAt (fun q : ℝ × ℝ ↦ p + q.1 • v)
+      ((ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight v)
         (0, 0) := by
       exact ((hasFDerivAt_fst (𝕜 := ℝ) (p := ((0 : ℝ), (0 : ℝ)))).smul_const v).const_add p
     exact h1.prodMk hasFDerivAt_snd
@@ -426,18 +434,27 @@ structure ReturnMapData (F : ℝ × ℝ → ℝ × ℝ) (Γ : Set (ℝ × ℝ)) 
   φ : ℝ → ℝ × ℝ → ℝ × ℝ
   /-- radius of the ball on which `G = F` -/
   R : ℝ
+  /-- the cut-off field is `C¹` -/
   contDiff_G : ContDiff ℝ 1 G
+  /-- `φ` is the global flow of `G` -/
   isGlobalFlow : IsGlobalFlow G φ
+  /-- the orbit lies in the ball of radius `R` -/
   subset_ball : Γ ⊆ ball (0 : ℝ × ℝ) R
+  /-- `G` agrees with `F` on the closed ball of radius `R` -/
   G_eq : ∀ x ∈ closedBall (0 : ℝ × ℝ) R, G x = F x
+  /-- the orbit is invariant under the flow -/
   invariant : ∀ x ∈ Γ, ∀ t, φ t x ∈ Γ
   /-- the base point of the section -/
   p : ℝ × ℝ
   /-- the period -/
   T : ℝ
+  /-- the base point lies on the orbit -/
   p_mem : p ∈ Γ
+  /-- the period is positive -/
   T_pos : 0 < T
+  /-- the base point returns to itself at time `T` -/
   periodic : φ T p = p
+  /-- the field does not vanish at the base point -/
   G_p_ne : G p ≠ 0
   /-- transverse direction of the section `s ↦ p + s • v` -/
   v : ℝ × ℝ
@@ -447,14 +464,23 @@ structure ReturnMapData (F : ℝ × ℝ → ℝ × ℝ) (Γ : Set (ℝ × ℝ)) 
   P : ℝ → ℝ
   /-- the return time -/
   τ : ℝ → ℝ
+  /-- the section is transverse to the field at the base point -/
   det_ne : det v (G p) ≠ 0
+  /-- the domain of the return map is open -/
   isOpen_Dom : IsOpen Dom
+  /-- the domain of the return map contains `0` -/
   zero_mem : (0 : ℝ) ∈ Dom
+  /-- the return map is continuous -/
   continuousOn_P : ContinuousOn P Dom
+  /-- the return time is continuous -/
   continuousOn_τ : ContinuousOn τ Dom
+  /-- the base point is fixed by the return map -/
   P_zero : P 0 = 0
+  /-- the return time at the base point is the period -/
   τ_zero : τ 0 = T
+  /-- the return time is positive -/
   τ_pos : ∀ s ∈ Dom, 0 < τ s
+  /-- the flow at the return time maps the section to itself by the return map -/
   returns : ∀ s ∈ Dom, φ (τ s) (p + s • v) = p + P s • v
 
 /-- Every periodic orbit of a `C¹` planar field has continuous return data. -/

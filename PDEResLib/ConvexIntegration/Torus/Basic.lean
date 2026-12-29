@@ -160,7 +160,10 @@ lemma sub_right (hf : IsPeriodic f) (x₀ : ι → ℝ) : IsPeriodic (fun x ↦ 
 
 /-- If `f` is periodic, then the map `fun x ↦ f (-x)` is periodic. -/
 lemma neg (hf : IsPeriodic f) : IsPeriodic (fun x ↦ f (-x)) :=
-  fun m x ↦ by change f (-(x + latticePt m)) = f (-x); rw [neg_add, ← latticePt_neg]; exact hf (-m) _
+  fun m x ↦ by
+    change f (-(x + latticePt m)) = f (-x)
+    rw [neg_add, ← latticePt_neg]
+    exact hf (-m) _
 
 /-- The dilate `x ↦ f (n • x)`, `n ∈ ℕ`, of a periodic function is periodic. -/
 lemma nsmul (hf : IsPeriodic f) (n : ℕ) : IsPeriodic (fun x ↦ f ((n : ℝ) • x)) :=
@@ -226,8 +229,9 @@ end IsPeriodic
 variable [Fintype ι]
 
 /-- The unit cube `[0,1)^ι`, a fundamental domain for the lattice `ℤ^ι`. -/
-def cube (ι : Type*) [Fintype ι] : Set (ι → ℝ) := Set.pi univ fun _ ↦ Ico (0 : ℝ) 1
+def cube (ι : Type*) : Set (ι → ℝ) := Set.pi univ fun _ ↦ Ico (0 : ℝ) 1
 
+omit [Fintype ι] in
 /-- `x` belongs to `cube ι` if and only if for every `i`, `x i` is nonnegative and `x i` is
 strictly less than `1`. -/
 lemma mem_cube_iff {x : ι → ℝ} : x ∈ cube ι ↔ ∀ i, 0 ≤ x i ∧ x i < 1 := by
@@ -271,11 +275,13 @@ lemma preimage_addLeft_vadd (x₀ : ι → ℝ) (s : Set (ι → ℝ)) :
   rw [← vadd_eq_add]
   exact Set.vadd_mem_vadd_set_iff
 
-/-- `∫⁻_{[0,1)^ι} f(x₀ + x) dx = ∫⁻_{[0,1)^ι} f(x) dx` for periodic `f` (no measurability needed). -/
+/-- `∫⁻_{[0,1)^ι} f(x₀ + x) dx = ∫⁻_{[0,1)^ι} f(x) dx` for periodic `f` (no measurability needed).
+-/
 theorem setLIntegral_cube_add_left {f : (ι → ℝ) → ℝ≥0∞} (hf : IsPeriodic f) (x₀ : ι → ℝ) :
     ∫⁻ x in cube ι, f (x₀ + x) = ∫⁻ x in cube ι, f x := by
   have h1 : ∫⁻ x in cube ι, f (x₀ + x) = ∫⁻ x in x₀ +ᵥ cube ι, f x := by
-    have := (measurePreserving_add_left (volume : Measure (ι → ℝ)) x₀).setLIntegral_comp_preimage_emb
+    have :=
+      (measurePreserving_add_left (volume : Measure (ι → ℝ)) x₀).setLIntegral_comp_preimage_emb
       (MeasurableEquiv.addLeft x₀).measurableEmbedding f (x₀ +ᵥ cube ι)
     simpa [preimage_addLeft_vadd] using this
   rw [h1]
@@ -347,7 +353,7 @@ lemma mem_box_iff {n : ℕ} {m : ι → ℤ} : m ∈ box ι n ↔ ∀ i, 0 ≤ m
 lemma card_box (n : ℕ) : (box ι n).card = n ^ Fintype.card ι := by
   simp [box, Fintype.card_piFinset, Int.card_Ico]
 
-omit [DecidableEq ι] in
+omit [Fintype ι] [DecidableEq ι] in
 /-- If `n ≠ 0`, then `x` belongs to `(n : ℝ) • cube ι` if and only if for every `i`, `x i` is
 nonnegative and `x i` is strictly less than `n`. -/
 lemma mem_nsmul_cube_iff {n : ℕ} (hn : n ≠ 0) {x : ι → ℝ} :
@@ -396,7 +402,7 @@ lemma nsmul_cube_eq_biUnion {n : ℕ} (hn : n ≠ 0) :
     have hm1' : (m i : ℝ) + 1 ≤ n := by exact_mod_cast hm1
     constructor <;> linarith
 
-omit [DecidableEq ι] in
+omit [Fintype ι] [DecidableEq ι] in
 /-- Distinct lattice translates of the cube are disjoint. -/
 lemma pairwise_disjoint_latticePt_vadd_cube :
     Pairwise fun m m' : ι → ℤ ↦ Disjoint (latticePt m +ᵥ cube ι) (latticePt m' +ᵥ cube ι) := by
@@ -433,7 +439,7 @@ theorem setLIntegral_nsmul_cube {f : (ι → ℝ) → ℝ≥0∞} (hf : IsPeriod
   push_cast
   rfl
 
-omit [DecidableEq ι] in
+omit [Fintype ι] [DecidableEq ι] in
 /-- If `n ≠ 0`, then `(fun x : ι → ℝ ↦ (n : ℝ) • x) ⁻¹' ((n : ℝ) • cube ι)` equals `cube ι`. -/
 lemma preimage_nsmul_nsmul_cube {n : ℕ} (hn : n ≠ 0) :
     (fun x : ι → ℝ ↦ (n : ℝ) • x) ⁻¹' ((n : ℝ) • cube ι) = cube ι := by
@@ -452,7 +458,8 @@ lemma map_nsmul_volume {n : ℕ} (hn : n ≠ 0) :
   have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn
   have hn'' : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
   rw [Measure.map_addHaar_smul (μ := volume) hn', Module.finrank_fintype_fun_eq_card,
-    abs_of_pos (by positivity), ENNReal.ofReal_inv_of_pos (by positivity), ENNReal.ofReal_pow hn''.le,
+    abs_of_pos (by positivity), ENNReal.ofReal_inv_of_pos (by positivity),
+    ENNReal.ofReal_pow hn''.le,
     ENNReal.ofReal_natCast]
 
 end dilation
@@ -475,7 +482,8 @@ theorem setLIntegral_cube_nsmul {f : (ι → ℝ) → ℝ≥0∞} (hf : IsPeriod
   have hpre : e ⁻¹' ((n : ℝ) • cube ι) = cube ι := preimage_nsmul_nsmul_cube hn
   have hmap : Measure.map e volume
       = ((n : ℝ≥0∞) ^ Fintype.card ι)⁻¹ • (volume : Measure (ι → ℝ)) := map_nsmul_volume hn
-  have h1 : ∫⁻ x in cube ι, f ((n : ℝ) • x) = ∫⁻ y in (n : ℝ) • cube ι, f y ∂(Measure.map e volume) := by
+  have h1 : ∫⁻ x in cube ι, f ((n : ℝ) • x) = ∫⁻ y in (n : ℝ) • cube ι,
+      f y ∂(Measure.map e volume) := by
     rw [hemb.restrict_map, hemb.lintegral_map, hpre]
     rfl
   rw [h1, hmap, Measure.restrict_smul, lintegral_smul_measure, setLIntegral_nsmul_cube hf hn,
@@ -534,6 +542,7 @@ end dilation'
 
 /-! ### The closed cube `[0,1]^ι` -/
 
+omit [Fintype ι] in
 /-- `cube ι` is contained in `Icc (0 : ι → ℝ) 1`. -/
 lemma cube_subset_Icc : cube ι ⊆ Icc (0 : ι → ℝ) 1 := fun x hx ↦ by
   rw [mem_cube_iff] at hx
@@ -581,6 +590,7 @@ omit [Fintype ι] in
 /-- `floor x i` equals `⌊x i⌋`. -/
 @[simp] lemma floor_apply (x : ι → ℝ) (i : ι) : floor x i = ⌊x i⌋ := rfl
 
+omit [Fintype ι] in
 /-- `fract x` belongs to `cube ι`. -/
 lemma fract_mem_cube (x : ι → ℝ) : fract x ∈ cube ι :=
   mem_cube_iff.2 fun _ ↦ ⟨Int.fract_nonneg _, Int.fract_lt_one _⟩
@@ -595,6 +605,7 @@ omit [Fintype ι] in
 lemma sub_fract (x : ι → ℝ) : x - fract x = latticePt (floor x) :=
   (eq_sub_of_add_eq' (fract_add_latticePt_floor x)).symm
 
+omit [Fintype ι] in
 /-- If `x ∈ cube ι`, then `fract x` equals `x`. -/
 lemma fract_eq_self_of_mem_cube {x : ι → ℝ} (hx : x ∈ cube ι) : fract x = x := by
   rw [mem_cube_iff] at hx
@@ -608,6 +619,7 @@ lemma IsPeriodic.apply_fract {α : Type*} {f : (ι → ℝ) → α} (hf : IsPeri
   conv_rhs => rw [← fract_add_latticePt_floor x]
   exact (hf _ _).symm
 
+omit [Fintype ι] in
 /-- The range of a periodic function is its image of the cube. -/
 lemma IsPeriodic.range_eq_image_cube {α : Type*} {f : (ι → ℝ) → α} (hf : IsPeriodic f) :
     Set.range f = f '' cube ι := by
@@ -618,15 +630,18 @@ lemma IsPeriodic.range_eq_image_cube {α : Type*} {f : (ι → ℝ) → α} (hf 
   · rintro ⟨x, -, rfl⟩
     exact ⟨x, rfl⟩
 
+omit [Fintype ι] in
 /-- A continuous periodic function is bounded (by its supremum over the compact cube `[0,1]^ι`). -/
-lemma IsPeriodic.exists_bound {E : Type*} [NormedAddCommGroup E] {f : (ι → ℝ) → E}
+lemma IsPeriodic.exists_bound [Finite ι] {E : Type*} [NormedAddCommGroup E] {f : (ι → ℝ) → E}
     (hf : IsPeriodic f) (hc : Continuous f) : ∃ C, ∀ x, ‖f x‖ ≤ C := by
+  have := Fintype.ofFinite ι
   obtain ⟨C, hC⟩ := (isCompact_Icc (a := (0 : ι → ℝ)) (b := 1)).exists_bound_of_continuousOn
     hc.continuousOn
   refine ⟨C, fun x ↦ ?_⟩
   rw [← hf.apply_fract x]
   exact hC _ (cube_subset_Icc (fract_mem_cube x))
 
+omit [Fintype ι] in
 /-- Pointwise bounds for a periodic function need only be checked on the cube. -/
 lemma IsPeriodic.forall_of_forall_mem_cube {α : Type*} {f : (ι → ℝ) → α} (hf : IsPeriodic f)
     {P : α → Prop} (h : ∀ x ∈ cube ι, P (f x)) (x : ι → ℝ) : P (f x) := by

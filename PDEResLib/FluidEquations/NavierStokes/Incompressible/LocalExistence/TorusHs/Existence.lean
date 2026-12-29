@@ -13,8 +13,8 @@ solution `u ∈ L²(0,T; H^{s+1}_σ)` on `[0, T]`, `T = c/(1 + ‖u₀‖_{Hˢ})
 with a continuous representative
 `uc ∈ C([0,T]; Hˢ_σ)`, `uc(0) = u₀`, `‖uc(t)‖_{Hˢ} ≤ 2‖u₀‖ + 1`.
 
-Proof: as for Euler (`euler_existence`, Kato's two-norm scheme `Hyperbolic/Kato/Basic.lean`), with the
-solution map `exists_solutionMap_ns`: `R = 2‖u₀‖ + 1`, `c = 1/(4C_E + 8C_L + 2)`,
+Proof: as for Euler (`euler_existence`, Kato's two-norm scheme `Hyperbolic/Kato/Basic.lean`), with
+the solution map `exists_solutionMap_ns`: `R = 2‖u₀‖ + 1`, `c = 1/(4C_E + 8C_L + 2)`,
 `T = c/(1 + ‖u₀‖)`;
 for `T' ≤ τ = 1/(2C_E R + 1)`, `e^{2C_E R T'} ≤ e < 4` (self-map),
 Lipschitz constant `2 C_L R T'` (`ae_norm_sq_sub_le_ns`, `Kato.dist_le_of_ae`), and

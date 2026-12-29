@@ -26,20 +26,27 @@ structure RenormalizingFunction where
   toFun : ℝ → ℝ
   /-- The derivative `β'`. -/
   derivFun : ℝ → ℝ
+  /-- `β` is convex. -/
   convexOn : ConvexOn ℝ univ toFun
+  /-- `β'` is the derivative of `β`. -/
   hasDerivAt : ∀ x, HasDerivAt toFun (derivFun x) x
   /-- A Lipschitz constant of `β'`. -/
   lipConst : ℝ≥0
+  /-- `β'` is Lipschitz. -/
   lipschitzWith : LipschitzWith lipConst derivFun
+  /-- `β(0) = 0`. -/
   toFun_zero : toFun 0 = 0
+  /-- `β'(0) = 0`. -/
   derivFun_zero : derivFun 0 = 0
 
 namespace RenormalizingFunction
 
+/-- A renormalizing function is applied as a function. -/
 instance : CoeFun RenormalizingFunction fun _ ↦ ℝ → ℝ := ⟨toFun⟩
 
 variable (R : RenormalizingFunction)
 
+/-- A renormalizing function is continuous. -/
 theorem continuous : Continuous R :=
   continuous_iff_continuousAt.2 fun x ↦ (R.hasDerivAt x).continuousAt
 
@@ -54,9 +61,11 @@ theorem add_mul_sub_le (x y : ℝ) : R x + R.derivFun x * (y - x) ≤ R y := by
     rw [slope_def_field, div_le_iff₀ (sub_pos.2 h)] at hs
     linarith [show R.derivFun x * (y - x) = -(R.derivFun x * (x - y)) by ring]
 
+/-- The derivative of a renormalizing function grows at most linearly. -/
 theorem abs_derivFun_le (x : ℝ) : |R.derivFun x| ≤ R.lipConst * |x| := by
   simpa [R.derivFun_zero, Real.dist_eq] using R.lipschitzWith.dist_le_mul x 0
 
+/-- One-sided bound for the difference of two values of a renormalizing function. -/
 private theorem sub_le_mul (x y : ℝ) : R x - R y ≤ R.lipConst * |x| * |x - y| := by
   have h₁ := R.add_mul_sub_le x y
   have h₂ := neg_abs_le (R.derivFun x * (y - x))
@@ -76,6 +85,7 @@ theorem abs_sub_le (x y : ℝ) : |R x - R y| ≤ R.lipConst * (|x| + |y|) * |x -
   rw [abs_sub_le_iff, e]
   constructor <;> linarith
 
+/-- A renormalizing function grows at most quadratically. -/
 theorem abs_le (x : ℝ) : |R x| ≤ R.lipConst * x ^ 2 := by
   have h := R.abs_sub_le x 0
   rw [show R 0 = 0 from R.toFun_zero, sub_zero, sub_zero, abs_zero, add_zero, mul_assoc,
@@ -87,26 +97,31 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 /-- The superposition operator `g ↦ β'(g)` on `L²`. -/
 def compL2 (g : Lp ℝ 2 μ) : Lp ℝ 2 μ := R.lipschitzWith.compLp R.derivFun_zero g
 
+/-- The composition operator is given by the derivative of `R` at `g`. -/
 theorem coeFn_compL2 (g : Lp ℝ 2 μ) : R.compL2 g =ᵐ[μ] fun z ↦ R.derivFun (g z) :=
   R.lipschitzWith.coeFn_compLp R.derivFun_zero g
 
+/-- The composition with the derivative of `R` is continuous on `L²`. -/
 theorem continuous_compL2 : Continuous (R.compL2 (μ := μ)) :=
   R.lipschitzWith.continuous_compLp R.derivFun_zero
 
 /-- The functional `Φ(g) = ∫ β(g)` on `L²`. -/
 def integralL2 (g : Lp ℝ 2 μ) : ℝ := ∫ z, R (g z) ∂μ
 
+/-- The function `R ∘ g` is integrable for `g` in `L²`. -/
 theorem integrable_comp (g : Lp ℝ 2 μ) : Integrable (fun z ↦ R (g z)) μ :=
   ((Lp.memLp g).integrable_sq.const_mul R.lipConst).mono'
     (R.continuous.comp_aestronglyMeasurable (Lp.aestronglyMeasurable g))
     (ae_of_all _ fun z ↦ by rw [Real.norm_eq_abs]; exact R.abs_le _)
 
+/-- The product of the moduli of two `L²` functions is integrable. -/
 private theorem integrable_abs_mul_abs (f g : Lp ℝ 2 μ) :
     Integrable (fun z ↦ |f z| * |g z|) μ := by
   have h := (Lp.memLp f).norm.integrable_mul (Lp.memLp g).norm
   simp only [Real.norm_eq_abs] at h
   exact h
 
+/-- The Cauchy–Schwarz inequality for the moduli of two `L²` functions. -/
 private theorem integral_abs_mul_abs_le (f g : Lp ℝ 2 μ) :
     ∫ z, |f z| * |g z| ∂μ ≤ ‖f‖ * ‖g‖ := by
   calc ∫ z, |f z| * |g z| ∂μ = ⟪|f|, |g|⟫ := by
@@ -137,6 +152,7 @@ theorem abs_integralL2_sub_le (f g : Lp ℝ 2 μ) :
         gcongr <;> exact integral_abs_mul_abs_le _ _
     _ = R.lipConst * (‖f‖ + ‖g‖) * ‖f - g‖ := by ring
 
+/-- The integral of `R ∘ g` depends continuously on `g` in `L²`. -/
 theorem continuous_integralL2 : Continuous (R.integralL2 (μ := μ)) := by
   refine continuous_iff_continuousAt.2 fun f ↦ tendsto_iff_norm_sub_tendsto_zero.2 ?_
   have h := ((continuous_const.mul (continuous_norm.add continuous_const)).mul

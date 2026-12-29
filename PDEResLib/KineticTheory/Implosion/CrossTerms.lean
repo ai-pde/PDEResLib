@@ -10,7 +10,7 @@ The macro equation (3.11) is forced by `−(I₁, I₂, −I₂)(F̃_m)` and the
 after weighting the macro energy by `κ = 5/3` (Proposition 7.1, (7.1a)): this is why the energies
 (9.37) are `κ‖W‖²_X + ‖F̃_m‖²_Y`.
 
-## Main statements (sorry)
+## Main statements
 
 * `cross_main_terms`: Lemma 7.2;
 * `cross_cancellation`, `cross_dM`, `cross_macro_loss`, `cross_micro_loss`:
@@ -33,7 +33,7 @@ Files (import order): `FMBounds` → `Moments` → `MicroForcing` → `Split` �
 * `Main`: `cross_main_terms` (Lemma 7.2 with the integral parenthesized; false as written without
   the parentheses: `∫ V, … + E` integrates the constant `E`), `cross_cancellation` ((7.1a), even
   `k ≥ 2`; false for `k = 0`), `cross_dM`, `cross_macro_loss`, `cross_micro_loss` — proved from
-  the helpers here and the `sorry`'d lemmas of `MicroLinear` they use (`macro_transport_estimate`,
+  the helpers here and the lemmas of `MicroLinear` they use (`macro_transport_estimate`,
   `macro_dM_estimate`).
 * `TopIBPCalc`, `TopIBPKernel`, `TopIBPGlue`, `TopIBPAlpha`, `TopIBP` (W14-C21, 2,602 lines):
   `CrossAux.top_cross_ibp`, the integrations by parts in `X` of BCGJVY (7.8)–(7.11) — **proved**.

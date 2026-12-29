@@ -107,11 +107,17 @@ theorem FPIter.contDiff_jet (it : H.FPIter δ hR W1in Fmin Cb θ) (n j : ℕ) :
 
 /-- Geometric bounds of the jets on the balls `‖X‖ ≤ j`. -/
 structure FPIter.JetBounds (it : H.FPIter δ hR W1in Fmin Cb θ) where
+  /-- The constants of the geometric bounds. -/
   c : ℕ → ℕ → ℝ
+  /-- The ratios of the geometric bounds. -/
   ρ : ℕ → ℕ → ℝ
+  /-- The constants are nonnegative. -/
   c_nonneg : ∀ i j, 0 ≤ c i j
+  /-- The ratios are positive. -/
   ρ_pos : ∀ i j, 0 < ρ i j
+  /-- The ratios are less than `1`. -/
   ρ_lt : ∀ i j, ρ i j < 1
+  /-- The derivative of order `i` of the `n`-th jet is at most `c i j * ρ i j ^ n` on `‖X‖ ≤ j`. -/
   bound : ∀ (i j n : ℕ) (X : Vel 3), ‖X‖ ≤ (j : ℝ) →
     ‖iteratedFDeriv ℝ i (it.jet n j) X‖ ≤ c i j * ρ i j ^ n
 
@@ -367,7 +373,7 @@ theorem FPIter.locSummable_ext (it : H.FPIter δ hR W1in Fmin Cb θ) (hk : 3 ≤
       (le_add_of_nonneg_left (by
         have := pow_nonneg hρD.le n
         have h0 : 0 ≤ cD * ρD ^ n := by
-          have := hD n (0, 0) ⟨le_rfl, by positivity, by simp [R₀]; positivity⟩
+          have := hD n (0, 0) ⟨le_rfl, by positivity, by simp only [norm_zero, R₀]; positivity⟩
           exact (norm_nonneg _).trans this
         exact h0))
     refine (norm_iteratedFDeriv_borelTermSmul_le psiFP_contDiff _ j (it.contDiff_jet n j) k

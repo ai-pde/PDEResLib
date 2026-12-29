@@ -37,6 +37,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
 
+omit [CompleteSpace F] in
 /-- **Weak derivatives on the whole space have integral zero**: if `g` is a weak derivative of `f`
 along `w` on `E` and `f`, `g` are integrable, then `∫ g = 0`. -/
 theorem HasWeakLineDeriv.integral_eq_zero {f g : E → F} {w : E} (h : HasWeakLineDeriv μ ⊤ f w g)

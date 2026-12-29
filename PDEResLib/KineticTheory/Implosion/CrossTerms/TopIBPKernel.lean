@@ -376,7 +376,8 @@ theorem ft_rem_le (α : MI) : ∃ C : ℝ, 0 ≤ C ∧ ∀ B', B.Sibling B' → 
   have hΨ : ∀ (i : Fin 5) (t : MI), Sm (B'.Dab Wt s t 0 (B'.basis i s)) := fun i t ↦
     SpAux.contDiff_Dab B' Wt s t 0 (FMAux.sm_basis B' i s)
   have hterm : ∀ (i : Fin 5) (j : Fin P.length),
-      |freeTransport (fun Y W' ↦ (Wt.φ Y ^ (P[j.val]).1.length * dXL (P[j.val]).1 (FMAux.wc W i) Y) *
+      |freeTransport (fun Y W' ↦
+      (Wt.φ Y ^ (P[j.val]).1.length * dXL (P[j.val]).1 (FMAux.wc W i) Y) *
         B'.Dab Wt s (cnt (P[j.val]).2) 0 (B'.basis i s) Y W') X V| ≤ A * E * kerW B' s N X V := by
     intro i j
     obtain ⟨-, h2, h3⟩ := partsNR_spec (lX α) _ (List.getElem_mem j.isLt)

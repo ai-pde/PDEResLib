@@ -49,7 +49,7 @@ theorem YLin.mono_df {B' : Background} {Wt : SpatialWeight} {s η η' : ℝ} (h 
 −⟨P_m[…F_M(W)], g⟩_{Y^k_η} + ⟨R, g⟩_{Y^k_η}`. -/
 theorem micro_core_df (B : Background) (Q : CollisionOperator) (Wt : SpatialWeight)
     (hQ : TransportAdmissible Q B.r) (hgain : Q.gain ≤ 6) {Cγ ν : ℝ} (hCγ : 0 < Cγ)
-    (hν : 0 < ν) (hν1 : ν ≤ 1) (k : ℕ) {η : ℝ} (hη : η ≤ etaBar B.r)
+    (hν : 0 < ν) (hν1 : ν ≤ 1) (k : ℕ) {η : ℝ}
     (hY : B.YCoerciveAt Q Wt Cγ ν k η) :
     ∃ C : ℝ, ∀ B', B.Sibling B' → ∀ ε₀, 0 < ε₀ → ∀ g : ℝ → PhaseFn, IsRegularFamily η g →
       ∀ s, 0 < s → B'.projMicro s (g s) = g s → B'.eps Q ε₀ s ≤ 1 →
@@ -63,7 +63,7 @@ theorem micro_core_df (B : Background) (Q : CollisionOperator) (Wt : SpatialWeig
             Cγ / (6 * B'.eps Q ε₀ s) * B'.YkLamNorm Q Wt s ν k η (g s) ^ 2 ≤
           -B'.YkInner Wt s ν k η (B'.macroForcing s (B'.FM s W)) (g s) +
             B'.YkInner Wt s ν k η R (g s) := by
-  obtain ⟨C, hC⟩ := B.Lmic_estimate_loc'_bs Q Wt hQ hgain hCγ hν hν1 k hη hY
+  obtain ⟨C, hC⟩ := B.Lmic_estimate_loc'_bs Q Wt hQ hgain hCγ hν hν1 k hY
   refine ⟨C, fun B' hB ε₀ hε₀ g hg s hs hmic hε1 W R hW hR hder ↦ ⟨?_, ?_⟩⟩
   · exact hasDerivAt_YkNorm_sq_bs B' Wt hg hs hν k
   · have hL := hC B' hB ε₀ hε₀ g hg s hs hmic hε1
@@ -81,7 +81,7 @@ theorem micro_core_df (B : Background) (Q : CollisionOperator) (Wt : SpatialWeig
 /-- **The splitting of `⟨N_Δ, h⟩`** into the eight pairings of §9.6, for arguments
 phase-regular at `η̄` (`Y_η`-finiteness from `yfin_nonlinColl_bs`, `η ≤ η̄`). -/
 theorem YkInner_nonlinDiff_df {B : Background} (Q : CollisionOperator) (Wt : SpatialWeight)
-    {B' : Background} (hB : B.Sibling B') {s : ℝ} (hs : 0 ≤ s) (ν : ℝ) (k : ℕ) {η : ℝ}
+    {B' : Background} {s : ℝ} (hs : 0 ≤ s) (ν : ℝ) (k : ℕ) {η : ℝ}
     (hη : η ≤ etaBar B.r) {a A b BM d D h : PhaseFn} (ha : IsPhaseRegular (etaBar B.r) a)
     (hA : IsPhaseRegular (etaBar B.r) A) (hb : IsPhaseRegular (etaBar B.r) b)
     (hBM : IsPhaseRegular (etaBar B.r) BM) (hd : IsPhaseRegular (etaBar B.r) d)
@@ -98,7 +98,7 @@ theorem YkInner_nonlinDiff_df {B : Background} (Q : CollisionOperator) (Wt : Spa
         B'.YkInner Wt s ν k η (B'.nonlinColl Q s BM D) h := by
   have y : ∀ {f g : PhaseFn}, IsPhaseRegular (etaBar B.r) f → IsPhaseRegular (etaBar B.r) g →
       YLin B' Wt s η (B'.nonlinColl Q s f g) := fun hf hg ↦
-    (nonlinColl_ylin_bs Q Wt hB hs hf hg).mono_df hη
+    (nonlinColl_ylin_bs Q Wt hs hf hg).mono_df hη
   have y1 := y hd ha; have y2 := y hd hA; have y3 := y hD ha; have y4 := y hD hA
   have y5 := y hb hd; have y6 := y hb hD; have y7 := y hBM hd; have y8 := y hBM hD
   have p2 := y1.add y2; have p3 := p2.add y3; have p4 := p3.add y4
@@ -218,7 +218,7 @@ theorem diff_micro_core_df (hQ : TransportAdmissible Q B.r) (H : MacroStability 
                 (B'.FM s (W1b s + H.A2 Wb s)) (fun Y U ↦ Fma s Y U - Fmb s Y U)
                 (B'.FM s ((W1a s - W1b s) + (H.A2 Wa s - H.A2 Wb s))))
               (fun Y U ↦ Fma s Y U - Fmb s Y U) := by
-  obtain ⟨C, hC⟩ := B.micro_core_df Q Wt hQ hgain hCγ hν hν1 k hη hY
+  obtain ⟨C, hC⟩ := B.micro_core_df Q Wt hQ hgain hCγ hν hν1 k hY
   refine ⟨C, fun B' hB ε₀ hε₀ Wa Wb W1a W1b Fma Fmb hD s hs hε1 hFa hFb hWa hWb ↦ ?_⟩
   set Fd : ℝ → PhaseFn := fun τ Y U ↦ Fma τ Y U - Fmb τ Y U with hFd
   set WΔ := (W1a s - W1b s) + (H.A2 Wa s - H.A2 Wb s) with hWΔ
@@ -228,8 +228,8 @@ theorem diff_micro_core_df (hQ : TransportAdmissible Q B.r) (H : MacroStability 
       IsPhaseRegular (etaBar B.r) (B'.FM s w) := fun hw ↦
     (B'.isRegularFamily_FM_rf hw).isPhaseRegular s
   have hreg : IsRegularFamily η Fd := hD.regular.mono_bs hη
-  obtain ⟨hNy, hNe⟩ := Background.YkInner_nonlinDiff_df Q Wt hB hs.le ν k hη hFa (hFM hWa) hFb
-    (hFM hWb) (hD.regular.isPhaseRegular s) (hFM hWΔr) (hreg.isPhaseRegular s)
+  obtain ⟨hNy, hNe⟩ := Background.YkInner_nonlinDiff_df (B' := B') Q Wt hs.le ν k hη
+    hFa (hFM hWa) hFb (hFM hWb) (hD.regular.isPhaseRegular s) (hFM hWΔr) (hreg.isPhaseRegular s)
   have hR := hNy.const_mul (B'.eps Q ε₀ s)⁻¹
   have h := hC B' hB ε₀ hε₀ Fd hreg s hs (hD.micro s hs.le) hε1 WΔ _
     (isMacroRegular_mono_bs hη hWΔr) hR (hD.micro_eq s hs)

@@ -37,6 +37,7 @@ open FluidEquations.CompressibleEuler.Implosion.LinearStability (St5 embL radial
   ofRadL preOpX LERad Phi1Weight macro_linear_stability exists_c0Semigroup_LE lamEta
   denseRange_ofRad wNormSq)
 
+/-- Scalar multiplication on `XC p n` is continuous. -/
 local instance (p : XPar) (n : ℕ) : ContinuousSMul ℂ (XC p n) :=
   IsBoundedSMul.continuousSMul
 
@@ -170,8 +171,279 @@ theorem Ufn_sub {L N : ℕ} {O : Fin L → ℝ → R3 → St5} {Oh : Fin N → �
     fun i ↦ duhFn_sub (h₁ i) (h₂ i) (hOh i) s X]
   abel
 
+/-! ### Steps of the construction -/
+
+/-- Integrating factors: `e^{as} x ≤ M` gives `x ≤ M e^{-as}`. -/
+private theorem le_mul_exp_neg_of_exp_mul_le {a s x M : ℝ} (h : Real.exp (a * s) * x ≤ M) :
+    x ≤ M * Real.exp (-a * s) := by
+  rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, le_div_iff₀ (Real.exp_pos _), mul_comm]
+  exact h
+
+/-- The norm of a finite sum with real coefficients bounded by `K * B`. -/
+private theorem norm_sum_smul_le_mul {ι E : Type*} [Fintype ι] [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {c : ι → ℝ} (x : ι → E) {K B : ℝ} (hc : ∀ i, |c i| ≤ K * B) :
+    ‖∑ i, c i • x i‖ ≤ K * (∑ i, ‖x i‖) * B := by
+  calc ‖∑ i, c i • x i‖ ≤ ∑ i, ‖c i • x i‖ := norm_sum_le _ _
+    _ ≤ ∑ i, K * B * ‖x i‖ := by
+        refine Finset.sum_le_sum fun i _ ↦ ?_
+        rw [norm_smul, Real.norm_eq_abs]
+        exact mul_le_mul_of_nonneg_right (hc i) (norm_nonneg _)
+    _ = K * (∑ i, ‖x i‖) * B := by rw [← Finset.mul_sum]; ring
+
+/-- The bound of the corrected solution: the part `y` with exponential decay, and the image `z` of
+`j + u` under the semigroup, `u` the unstable correction. -/
+private theorem norm_add_le_of_correction {E : Type*} [NormedAddCommGroup E] {y z j u : E}
+    {A e Cd Jn : ℝ} (he : 0 ≤ e) (hJn : 0 ≤ Jn) (hy : ‖y‖ ≤ A * e) (hz : ‖z‖ ≤ Cd * e * ‖j + u‖)
+    (hj : ‖j‖ ≤ Jn * ‖u‖) (hu : ‖u‖ ≤ A) :
+    ‖y + z‖ ≤ (A + max Cd 0 * (Jn + 1) * A) * e := by
+  have h1 : ‖j + u‖ ≤ (Jn + 1) * A := by
+    calc ‖j + u‖ ≤ Jn * ‖u‖ + ‖u‖ := (norm_add_le _ _).trans (add_le_add hj le_rfl)
+      _ = (Jn + 1) * ‖u‖ := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left hu (by positivity)
+  have h2 : ‖z‖ ≤ max Cd 0 * e * ((Jn + 1) * A) := by
+    refine hz.trans ?_
+    calc Cd * e * ‖j + u‖ ≤ max Cd 0 * e * ‖j + u‖ := by gcongr; exact le_max_left _ _
+      _ ≤ _ := mul_le_mul_of_nonneg_left h1 (mul_nonneg (le_max_right _ _) he)
+  refine (norm_add_le _ _).trans ((add_le_add hy h2).trans (le_of_eq ?_))
+  ring
+
+/-- The coordinates with respect to a basis of a finite-dimensional normed space are uniformly
+bounded linear functionals. -/
+private theorem exists_norm_repr_le {V ι : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
+    [FiniteDimensional ℂ V] [Finite ι] (b : Module.Basis ι ℂ V) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (v : V) (l : ι), ‖b.repr v l‖ ≤ C * ‖v‖ := by
+  have := Fintype.ofFinite ι
+  let co : ι → V →L[ℂ] ℂ := fun l ↦ LinearMap.toContinuousLinearMap (b.coord l)
+  refine ⟨∑ l, ‖co l‖, Finset.sum_nonneg fun _ _ ↦ norm_nonneg _, fun v l ↦ ?_⟩
+  have e : b.repr v l = co l v := by
+    simp only [co, LinearMap.coe_toContinuousLinearMap', Module.Basis.coord_apply]
+  rw [e]
+  exact ((co l).le_opNorm v).trans (mul_le_mul_of_nonneg_right (Finset.single_le_sum
+    (f := fun l ↦ ‖co l‖) (fun _ _ ↦ norm_nonneg _) (Finset.mem_univ l)) (norm_nonneg _))
+
+/-- Finitely many fields with bounded support, uniformly for `τ ∈ I`, have a common radius. -/
+private theorem exists_common_radius {L N : ℕ} {O : Fin L → ℝ → R3 → St5}
+    {Oh : Fin N → ℝ → R3 → St5} {I : Set ℝ}
+    (hO : ∀ l, ∃ R : ℝ, ∀ τ ∈ I, ∀ X : R3, R < ‖X‖ → O l τ X = 0)
+    (hOh : ∀ i, ∃ R : ℝ, ∀ τ ∈ I, ∀ X : R3, R < ‖X‖ → Oh i τ X = 0) :
+    ∃ R : ℝ, (∀ l, ∀ τ ∈ I, ∀ X : R3, R < ‖X‖ → O l τ X = 0) ∧
+      (∀ i, ∀ τ ∈ I, ∀ X : R3, R < ‖X‖ → Oh i τ X = 0) := by
+  choose R1 hR1 using hO
+  choose R2 hR2 using hOh
+  have h1 : ∀ l, R1 l ≤ ∑ l, |R1 l| + ∑ i, |R2 i| := fun l ↦ by
+    have := Finset.single_le_sum (f := fun l ↦ |R1 l|) (fun _ _ ↦ abs_nonneg _)
+      (Finset.mem_univ l)
+    have := Finset.sum_nonneg (fun i (_ : i ∈ Finset.univ) ↦ abs_nonneg (R2 i))
+    linarith [le_abs_self (R1 l)]
+  have h2 : ∀ i, R2 i ≤ ∑ l, |R1 l| + ∑ i, |R2 i| := fun i ↦ by
+    have := Finset.single_le_sum (f := fun i ↦ |R2 i|) (fun _ _ ↦ abs_nonneg _)
+      (Finset.mem_univ i)
+    have := Finset.sum_nonneg (fun l (_ : l ∈ Finset.univ) ↦ abs_nonneg (R1 l))
+    linarith [le_abs_self (R2 i)]
+  exact ⟨_, fun l τ hτ X hX ↦ hR1 l τ hτ X ((h1 l).trans_lt hX),
+    fun i τ hτ X hX ↦ hR2 i τ hτ X ((h2 i).trans_lt hX)⟩
+
+/-- The `Xⁿ_η` norm of the fields `σ v`, for `σ` linear on a finite-dimensional space. -/
+private theorem exists_xnNorm_le_mul_norm {P : ImplodingProfile} {χ : R3 → ℝ} (w : Phi1Weight P χ)
+    {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V]
+    (σ : V →ₗ[ℂ] radialTest) (n : ℕ) (η : ℝ) {ϖ : ℝ} (hϖ : 0 ≤ ϖ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ v : V, XnNorm w.toSpatialWeight n η ϖ (st5ToMacro (σ v)) ≤ C * ‖v‖ := by
+  obtain ⟨m, hm1, Cn, hCn0, hCn⟩ := exists_even_le w.toSpatialWeight n η hϖ
+  let J : V →L[ℂ] XC (w.par η 1 one_pos) (2 * m) :=
+    LinearMap.toContinuousLinearMap (ofRadL _ (2 * m) ∘ₗ σ)
+  refine ⟨Cn * ‖J‖, by positivity, fun v ↦ ?_⟩
+  calc XnNorm w.toSpatialWeight n η ϖ (st5ToMacro (σ v))
+      ≤ Cn * XnNorm w.toSpatialWeight (2 * m) η 1 (st5ToMacro (σ v)) :=
+        hCn _ (st5ToMacro_regular (σ v).property _).1
+    _ ≤ Cn * ‖J v‖ :=
+        mul_le_mul_of_nonneg_left (xnNorm_st5ToMacro_le_ofRad w η hm1 _) hCn0
+    _ ≤ Cn * (‖J‖ * ‖v‖) := mul_le_mul_of_nonneg_left (J.le_opNorm _) hCn0
+    _ = Cn * ‖J‖ * ‖v‖ := by ring
+
+/-- **The right inverse of `Q ∘ ofRad`**: the range of a projection `Q` of finite rank is attained
+on the radial test fields, since these are dense. -/
+private theorem exists_rightInverse_ofRad {p : XPar} {n : ℕ} (Q' : XC p n →L[ℂ] XC p n)
+    (hQ' : Q' * Q' = Q')
+    [FiniteDimensional ℂ (LinearMap.range (Q' : XC p n →ₗ[ℂ] XC p n))] :
+    ∃ σ : LinearMap.range (Q' : XC p n →ₗ[ℂ] XC p n) →ₗ[ℂ] radialTest,
+      ∀ v, Q' (ofRad (σ v)) = v := by
+  let V := LinearMap.range (Q' : XC p n →ₗ[ℂ] XC p n)
+  have hQV : ∀ v ∈ V, Q' v = v := fun v hv ↦ Q_of_mem Q' hQ' hv
+  let PV : XC p n →L[ℂ] V := Q'.codRestrict V (fun x ↦ LinearMap.mem_range_self _ x)
+  let fV : radialTest →ₗ[ℂ] V := PV.toLinearMap ∘ₗ ofRadL p n
+  have hsurj : LinearMap.range fV = ⊤ := by
+    have hPVs : Function.Surjective PV := fun v ↦ ⟨v, Subtype.ext (hQV v v.property)⟩
+    have hd : DenseRange (PV ∘ (ofRad : radialTest → XC p n)) :=
+      hPVs.denseRange.comp (denseRange_ofRad p n) PV.continuous
+    have hcl : IsClosed ((LinearMap.range fV : Submodule ℂ V) : Set V) :=
+      Submodule.isClosed_of_finiteDimensional _
+    refine eq_top_iff.2 fun v _ ↦ ?_
+    have hv := hd v
+    have hrange : Set.range (PV ∘ (ofRad : radialTest → XC p n)) =
+        ((LinearMap.range fV : Submodule ℂ V) : Set V) := (LinearMap.coe_range fV).symm
+    rw [hrange, hcl.closure_eq] at hv
+    exact hv
+  obtain ⟨σ, hσ⟩ := LinearMap.exists_rightInverse_of_surjective fV hsurj
+  exact ⟨σ, fun v ↦ congrArg Subtype.val (LinearMap.congr_fun hσ v)⟩
+
+/-- `A₂(W₁)` is a macro-family: smooth, radial and with bounded support on bounded time
+intervals. -/
+private theorem isMacroFamily_re_Ufn {L N : ℕ} {O : Fin L → ℝ → R3 → St5}
+    {Oh : Fin N → ℝ → R3 → St5} (hOs : ∀ l, ContDiff ℝ ∞ fun q : ℝ × R3 ↦ O l q.1 q.2)
+    (hOhs : ∀ i, ContDiff ℝ ∞ fun q : ℝ × R3 ↦ Oh i q.1 q.2)
+    (hOsupp : ∀ T : ℝ, ∃ R : ℝ, (∀ l, ∀ τ ∈ Icc (-T) T, ∀ X : R3, R < ‖X‖ → O l τ X = 0) ∧
+      (∀ i, ∀ τ ∈ Icc (-T) T, ∀ X : R3, R < ‖X‖ → Oh i τ X = 0)) {α : Fin L → ℂ}
+    {c : Fin N → ℝ → ℝ} (hc : ∀ i, ContDiff ℝ ∞ (c i))
+    (hrad : ∀ s, IsRadialMacro (st5ToMacro (Ufn O Oh α c s))) (η : ℝ) :
+    IsMacroFamily η (fun s X ↦ st5ToMacro (Ufn O Oh α c s) X) ∧
+      IsMacroFamilyLoc η (fun s X ↦ st5ToMacro (Ufn O Oh α c s) X) := by
+  have hA : ContDiff ℝ ∞ fun q : ℝ × Vel 3 ↦ st5ToMacro (Ufn O Oh α c q.1) q.2 :=
+    reSt5.contDiff.comp (contDiff_Ufn hOs hOhs α hc)
+  have hsupp : ∀ T : ℝ, ∃ R : ℝ, ∀ s ∈ Icc (-T) T, ∀ X : Vel 3, R < ‖X‖ →
+      st5ToMacro (Ufn O Oh α c s) X = 0 := fun T ↦ by
+    obtain ⟨R, h1, h2⟩ := hOsupp T
+    refine ⟨R, fun s hs X hX ↦ ?_⟩
+    change reSt5 _ = 0
+    rw [Ufn_eq_zero_far h1 h2 _ _ s hs X hX, map_zero]
+  refine ⟨⟨hA, fun s ↦ ⟨?_, hrad s⟩, fun j s _ ↦ isMacroRegular_iterDtW_of_supp hA hsupp _ j s⟩,
+    isMacroFamilyLoc_of_supp hA hsupp _⟩
+  have := isMacroRegular_iterDtW_of_supp hA hsupp η 0 s
+  rwa [Implosion.MacroStability.iterDtW_zero_eq_fpe] at this
+
+/-- The `X^{2k₀}_η` norm of `A₂(W₁)(s)` is bounded by the norm of the curve `Yc` in the space
+`X^{2k}`. -/
+private theorem xnNorm_re_Ufn_le {P : ImplodingProfile} {χ : R3 → ℝ} {w : Phi1Weight P χ} {η ϖ : ℝ}
+    {hϖ : 0 < ϖ} {k : ℕ} {T : C0Semigroup ℂ (XC (w.par η ϖ hϖ) (2 * k))} {ψ : ℝ → ℝ}
+    {L N : ℕ} {φ : Fin L → radialTest} {εφ : Fin L → ℕ → ℝ} {h : Fin N → radialTest}
+    {εh : Fin N → ℕ → ℝ} (D : UData T ψ φ εφ h εh) (α : Fin L → ℂ) {c : Fin N → ℝ → ℝ}
+    (hc : ∀ i, Continuous (c i)) {s : ℝ}
+    (hs : ContDiff ℝ ∞ (Ufn (fun l ↦ orbitFn w η hϖ k T ψ (εφ l) (φ l))
+      (fun i ↦ orbitFn w η hϖ k T ψ (εh i) (h i)) α c s)) {k₀ : ℕ} (hk0 : 1 ≤ k₀)
+    (hkk : 2 * k₀ + 6 ≤ 2 * k) {ϖ₀ : ℝ} (hϖ₀ : 0 < ϖ₀) :
+    XnNorm w.toSpatialWeight (2 * k₀) η ϖ₀ (fun X ↦ st5ToMacro
+      (Ufn (fun l ↦ orbitFn w η hϖ k T ψ (εφ l) (φ l))
+        (fun i ↦ orbitFn w η hϖ k T ψ (εh i) (h i)) α c s) X) ≤
+      ‖inclK w η hϖ₀ hϖ (by omega : 2 * k₀ ≤ 2 * k)‖ * ‖Yc w η hϖ k T ψ φ εφ h εh α c s‖ := by
+  have hrep := repr_Yc D α hc s
+  have hx := xnNorm_st5ToMacro_repr_le hk0 hkk (Yc w η hϖ k T ψ φ εφ h εh α c s)
+    (by rw [hrep]; exact hs) hϖ₀
+  rw [hrep] at hx
+  exact hx.trans ((inclK w η hϖ₀ hϖ (by omega : 2 * k₀ ≤ 2 * k)).le_opNorm _)
+
 variable (P : ImplodingProfile) {γ : ℝ} (hadm : Admissible γ P.r) (hc : LandauCoercive γ)
   (ht : LandauTrilinear γ)
+
+/-- **Uniform bounds of the time derivatives of `A₂(W₁)`**: for `W₁` in the decay class with
+constant `1` and coefficients `α` bounded by `A`, the derivative `∂ₛʲ` is bounded in terms of the
+bounds `Min` of the lower time derivatives of `W₁`. -/
+private theorem exists_xnNorm_iterDtW_re_Ufn_le {L : ℕ} {O : Fin L → ℝ → R3 → St5}
+    {Oh : Fin (stdData P hadm).N → ℝ → R3 → St5}
+    (hOs : ∀ l, ContDiff ℝ ∞ fun q : ℝ × R3 ↦ O l q.1 q.2)
+    (hOhs : ∀ i, ContDiff ℝ ∞ fun q : ℝ × R3 ↦ Oh i q.1 q.2)
+    (hOsupp : ∀ T : ℝ, ∃ R : ℝ, (∀ l, ∀ τ ∈ Icc (-T) T, ∀ X : R3, R < ‖X‖ → O l τ X = 0) ∧
+      (∀ i, ∀ τ ∈ Icc (-T) T, ∀ X : R3, R < ‖X‖ → Oh i τ X = 0)) {A : ℝ} (hA0 : 0 ≤ A)
+    (n j : ℕ) (T : ℝ) (Min : ℕ → ℝ) : ∃ C : ℝ, ∀ W1, IsMacroFamily (etaBar P.r) W1 →
+      (∀ s, 0 ≤ s → Real.exp (2 / 3 * omega γ P.r * s) *
+        XnNorm (stdWt P) (2 * stdK P) (stdEtaLow P γ) (stdData P hadm).ϖ (W1 s) ≤ 1) →
+      (∀ i < j, ∀ s ∈ Icc 0 T,
+        XnNorm (stdWt P) 0 (etaBar P.r) (stdData P hadm).ϖ (iterDtW i W1 s) ≤ Min i) →
+      ∀ α : Fin L → ℂ, (∀ l, ‖α l‖ ≤ A) → ∀ s ∈ Icc 0 T,
+        XnNorm (stdWt P) n (etaBar P.r) (stdData P hadm).ϖ (iterDtW j (fun s X ↦ st5ToMacro
+          (Ufn O Oh α (fun i s ↦ kCoef (stdEtaLow P γ) (stdData P hadm).M (stdData P hadm).g
+            (W1 s) i) s) X) s) ≤ C := by
+  have hω : 0 < omega γ P.r := hadm.omega_pos
+  obtain ⟨Kc, hKc0, hKc⟩ := abs_kCoef_le P hadm (stdK P) (stdData P hadm).ϖ_pos
+  obtain ⟨K, hK⟩ := uniform_bound_reUfn (stdWt P) (etaBar P.r) (stdData P hadm).ϖ hOs hOhs
+    hOsupp n j T
+  obtain ⟨Kb, hKb0, hKb⟩ := abs_kCoef_le_bar P hadm (stdData P hadm).ϖ_pos
+  set Am := ∑ m ∈ Finset.range j, Kb * |Min m|
+  have hAm0 : 0 ≤ Am := Finset.sum_nonneg fun m _ ↦ by positivity
+  refine ⟨K * (A + Kc + Am), fun W1 hW1 hyp hMin α hα s hs ↦ ?_⟩
+  set cW : Fin (stdData P hadm).N → ℝ → ℝ := fun i s ↦
+    kCoef (stdEtaLow P γ) (stdData P hadm).M (stdData P hadm).g (W1 s) i
+  have hX1 : ∀ s, 0 ≤ s → XnNorm (stdWt P) (2 * stdK P) (stdEtaLow P γ) (stdData P hadm).ϖ
+      (W1 s) ≤ 1 := fun s hs ↦ by
+    have h := hyp s hs
+    have he : 1 ≤ Real.exp (2 / 3 * omega γ P.r * s) := Real.one_le_exp (by positivity)
+    have h0 : 0 ≤ XnNorm (stdWt P) (2 * stdK P) (stdEtaLow P γ) (stdData P hadm).ϖ (W1 s) :=
+      Real.sqrt_nonneg _
+    nlinarith
+  have hc0 : ∀ i, ∀ s ∈ Icc 0 T, |cW i s| ≤ A + Kc + Am := fun i s hs ↦ by
+    have h := hKc _ (hW1.2.1 s).1 i
+    have h1 := mul_le_mul_of_nonneg_left (hX1 s hs.1) hKc0
+    change |kCoef (stdEtaLow P γ) (stdData P hadm).M (stdData P hadm).g (W1 s) i| ≤ _
+    linarith
+  have hcm : ∀ i, ∀ m < j, ∀ s ∈ Icc 0 T, |iteratedDeriv m (cW i) s| ≤ A + Kc + Am :=
+    fun i m hm s hs ↦ by
+      have e := (contDiff_kCoef (stdEtaLow P γ) (stdData P hadm).M (stdData P hadm).g hW1.1
+        i).2 m s
+      change |iteratedDeriv m (fun s ↦ kCoef (stdEtaLow P γ) (stdData P hadm).M
+        (stdData P hadm).g (W1 s) i) s| ≤ _
+      rw [e]
+      have h := hKb _ (hW1.2.2 m s hs.1) i
+      have h1 := mul_le_mul_of_nonneg_left (hMin m hm s hs) hKb0
+      have h2 : Kb * Min m ≤ Kb * |Min m| := mul_le_mul_of_nonneg_left (le_abs_self _) hKb0
+      have h3 := Finset.single_le_sum (f := fun m ↦ Kb * |Min m|)
+        (fun m _ ↦ by positivity) (Finset.mem_range.2 hm)
+      linarith
+  exact hK _ α cW (by positivity) (fun i ↦ (contDiff_kCoef _ _ _ hW1.1 i).1)
+    (fun l ↦ (hα l).trans (by linarith)) hc0 hcm s hs
+
+/-- **The spectral setup of `A₂`**: at a level `k_b ≥ k + 6`, the semigroup generated by `L_E`, the
+projection `Q'` of finite rank with decay `e^{-λ_S t}` on its kernel, and the unstable correction
+`Ucor` for forcings with decay `e^{-(2/3)ω s}`. -/
+private theorem exists_spectral_setup :
+    ∃ (kb : ℕ) (ϖb : ℝ) (hϖb : 0 < ϖb)
+      (TL : C0Semigroup ℂ (XC ((stdWeight P).par (stdEtaLow P γ) ϖb hϖb) (2 * kb)))
+      (Q' : XC ((stdWeight P).par (stdEtaLow P γ) ϖb hϖb) (2 * kb) →L[ℂ]
+        XC ((stdWeight P).par (stdEtaLow P γ) ϖb hϖb) (2 * kb)),
+      stdK P + 6 ≤ kb ∧
+      TL.generator = (preOpX ((stdWeight P).par (stdEtaLow P γ) ϖb hϖb) (2 * kb)
+        (LERad P)).closure ∧
+      (∃ kg : ℕ, ∀ n, kg ≤ n → ∃ Tn : C0Semigroup ℂ
+        (XC ((stdWeight P).par (stdEtaLow P γ) ϖb hϖb) (2 * n)), Tn.generator =
+          (preOpX ((stdWeight P).par (stdEtaLow P γ) ϖb hϖb) (2 * n) (LERad P)).closure) ∧
+      Q' * Q' = Q' ∧ FiniteDimensional ℂ (LinearMap.range Q'.toLinearMap) ∧
+      (∃ C : ℝ, ∀ t : ℝ, 0 ≤ t → ∀ x, Q' x = 0 →
+        ‖TL t x‖ ≤ C * Real.exp (-(stdParams P hadm hc ht).lamS * t) * ‖x‖) ∧
+      ∃ Cu : ℝ, 0 ≤ Cu ∧ ∃ U : (ℝ → XC ((stdWeight P).par (stdEtaLow P γ) ϖb hϖb) (2 * kb)) →
+          XC ((stdWeight P).par (stdEtaLow P γ) ϖb hϖb) (2 * kb), (∀ f, Q' (U f) = U f) ∧
+        (∀ f g : ℝ → XC ((stdWeight P).par (stdEtaLow P γ) ϖb hϖb) (2 * kb), Continuous f →
+          Continuous g →
+          (∃ M, ∀ s, 0 ≤ s → ‖f s‖ ≤ M * Real.exp (-(2 / 3 * omega γ P.r) * s)) →
+          (∃ M, ∀ s, 0 ≤ s → ‖g s‖ ≤ M * Real.exp (-(2 / 3 * omega γ P.r) * s)) →
+          U (f - g) = U f - U g) ∧
+        ∀ f : ℝ → XC ((stdWeight P).par (stdEtaLow P γ) ϖb hϖb) (2 * kb), Continuous f →
+          ∀ M : ℝ, (∀ s, 0 ≤ s → ‖f s‖ ≤ M * Real.exp (-(2 / 3 * omega γ P.r) * s)) →
+          ‖U f‖ ≤ Cu * M ∧ ∀ s, 0 ≤ s → ‖TL s (-U f) + ∫ s' in (0 : ℝ)..s, TL (s - s') (f s')‖ ≤
+            Cu * M * Real.exp (-(stdParams P hadm hc ht).lamS * s) := by
+  have hω : 0 < omega γ P.r := hadm.omega_pos
+  -- part B at the level `2k_b`
+  have hχ := isRadialCutoff_stdCutoff P
+  have hr := P.r_le_two
+  have hη := stdEtaLow_mem P hadm
+  obtain ⟨km, -, hmls⟩ := macro_linear_stability P hχ (stdWeight P) hr
+  obtain ⟨Rη, -, hkη⟩ := hmls _ hη
+  obtain ⟨kg, -, hgen⟩ := exists_c0Semigroup_LE P hχ (stdWeight P) hr
+  obtain ⟨kb, hkb⟩ : ∃ kb, kb = max (max km kg) (stdK P + 6) := ⟨_, rfl⟩
+  have hkbm : km ≤ kb := by rw [hkb]; exact le_trans (le_max_left _ _) (le_max_left _ _)
+  have hkbg : kg ≤ kb := by rw [hkb]; exact le_trans (le_max_right _ _) (le_max_left _ _)
+  have hkbK : stdK P + 6 ≤ kb := by rw [hkb]; exact le_max_right _ _
+  obtain ⟨ϖb, hϖb, -, -, -, -, -, -, -, TL, -, hTL, -, -, -, -, hsplit⟩ := hkη kb hkbm
+  -- the rates
+  have hSU : (stdParams P hadm hc ht).lamS < (stdParams P hadm hc ht).lamU :=
+    (stdParams P hadm hc ht).lamS_lt
+  have hUμ : (stdParams P hadm hc ht).lamU < 2 / 3 * omega γ P.r :=
+    (stdParams P hadm hc ht).lamU_lt
+  have hlt : (stdParams P hadm hc ht).lamS < lamEta P (stdEtaLow P γ) := by
+    have h1 : omega γ P.r < (stdParams P hadm hc ht).lam1 := (stdParams P hadm hc ht).lam1_gt
+    have h2 := lam1_lt_lamEta P hadm hc ht
+    linarith
+  obtain ⟨Q, hQ, hfin, hcomm, hdom, hdec, -, -⟩ := hsplit _ hlt
+  obtain ⟨Q', hQ', hfin', hcomm', hdom', hdec', -, hspec'⟩ :=
+    exists_refined_splitting TL Q hQ hfin hcomm hdom hSU hdec
+  exact ⟨kb, ϖb, hϖb, TL, Q', hkbK, hTL, ⟨kg, fun n hn ↦ (hgen _ hη n hn ϖb hϖb).imp fun _ h ↦ h.1⟩,
+    hQ', hfin', hdec', exists_unstable_correction TL Q' hQ' hfin' hcomm' hdom' hSU hUμ hdec' hspec'⟩
 
 /-- **The map `A₂`**: all six conjuncts of `exists_bridgeA2` (in its order); `A2_uniform` is the
 fourth, `A2_sub` the last. -/
@@ -205,55 +477,13 @@ theorem exists_A2_full : ∃ A2 : (ℝ → MacroField) → ℝ → MacroField,
         XnNorm (stdWt P) (2 * stdK P) (stdEtaLow P γ) (stdData P hadm).ϖ (Wb s) ≤ M) →
       ∀ s, 0 ≤ s → A2 (fun τ ↦ Wa τ - Wb τ) s = A2 Wa s - A2 Wb s) := by
   classical
-  -- part B at the level `2k_b`
-  have hχ := isRadialCutoff_stdCutoff P
-  have hr := P.r_le_two
-  have hη := stdEtaLow_mem P hadm
-  obtain ⟨km, -, hmls⟩ := macro_linear_stability P hχ (stdWeight P) hr
-  obtain ⟨Rη, -, hkη⟩ := hmls _ hη
-  obtain ⟨kg, -, hgen⟩ := exists_c0Semigroup_LE P hχ (stdWeight P) hr
-  obtain ⟨kb, hkb⟩ : ∃ kb, kb = max (max km kg) (stdK P + 6) := ⟨_, rfl⟩
-  have hkbm : km ≤ kb := by rw [hkb]; exact le_trans (le_max_left _ _) (le_max_left _ _)
-  have hkbg : kg ≤ kb := by rw [hkb]; exact le_trans (le_max_right _ _) (le_max_left _ _)
-  have hkbK : stdK P + 6 ≤ kb := by rw [hkb]; exact le_max_right _ _
-  obtain ⟨ϖb, hϖb, -, -, -, -, -, -, -, TL, -, hTL, -, -, -, -, hsplit⟩ := hkη kb hkbm
-  -- the rates
-  have hSU : (stdParams P hadm hc ht).lamS < (stdParams P hadm hc ht).lamU :=
-    (stdParams P hadm hc ht).lamS_lt
-  have hUμ : (stdParams P hadm hc ht).lamU < 2 / 3 * omega γ P.r :=
-    (stdParams P hadm hc ht).lamU_lt
+  obtain ⟨kb, ϖb, hϖb, TL, Q', hkbK, hTL, ⟨kg, hgenL⟩, hQ', hfin', ⟨Cd, hCd⟩, Cu, hCu0, Ucor, hUQ,
+    hUsub, hUspec⟩ := exists_spectral_setup P hadm hc ht
   have hω : 0 < omega γ P.r := hadm.omega_pos
-  have hlt : (stdParams P hadm hc ht).lamS < lamEta P (stdEtaLow P γ) := by
-    have h1 : omega γ P.r < (stdParams P hadm hc ht).lam1 := (stdParams P hadm hc ht).lam1_gt
-    have h2 := lam1_lt_lamEta P hadm hc ht
-    linarith
-  obtain ⟨Q, hQ, hfin, hcomm, hdom, hdec, -, -⟩ := hsplit _ hlt
-  obtain ⟨Q', hQ', hfin', hcomm', hdom', hdec', -, hspec'⟩ :=
-    exists_refined_splitting TL Q hQ hfin hcomm hdom hSU hdec
-  obtain ⟨Cu, hCu0, Ucor, hUQ, hUsub, hUspec⟩ :=
-    exists_unstable_correction TL Q' hQ' hfin' hcomm' hdom' hSU hUμ hdec' hspec'
-  -- the right inverse `σ` of `Q' ∘ ofRad`
-  have := hfin'
   let p := (stdWeight P).par (stdEtaLow P γ) ϖb hϖb
   let V := LinearMap.range (Q' : XC p (2 * kb) →ₗ[ℂ] XC p (2 * kb))
-  have hQV : ∀ v ∈ V, Q' v = v := fun v hv ↦ Q_of_mem Q' hQ' hv
-  let PV : XC p (2 * kb) →L[ℂ] V := Q'.codRestrict V (fun x ↦ LinearMap.mem_range_self _ x)
-  let fV : radialTest →ₗ[ℂ] V := PV.toLinearMap ∘ₗ ofRadL p (2 * kb)
-  have hsurj : LinearMap.range fV = ⊤ := by
-    have hPVs : Function.Surjective PV := fun v ↦ ⟨v, Subtype.ext (hQV v v.property)⟩
-    have hd : DenseRange (PV ∘ (ofRad : radialTest → XC p (2 * kb))) :=
-      hPVs.denseRange.comp (denseRange_ofRad p (2 * kb)) PV.continuous
-    have hcl : IsClosed ((LinearMap.range fV : Submodule ℂ V) : Set V) :=
-      Submodule.isClosed_of_finiteDimensional _
-    refine eq_top_iff.2 fun v _ ↦ ?_
-    have hv := hd v
-    have hrange : Set.range (PV ∘ (ofRad : radialTest → XC p (2 * kb))) =
-        ((LinearMap.range fV : Submodule ℂ V) : Set V) := (LinearMap.coe_range fV).symm
-    rw [hrange, hcl.closure_eq] at hv
-    exact hv
-  obtain ⟨σ, hσ⟩ := LinearMap.exists_rightInverse_of_surjective fV hsurj
-  have hσQ : ∀ v : V, Q' (ofRad (σ v)) = v := fun v ↦
-    congrArg Subtype.val (LinearMap.congr_fun hσ v)
+  obtain ⟨σ, hσQ⟩ : ∃ σ : V →ₗ[ℂ] radialTest, ∀ v, Q' (ofRad (σ v)) = v :=
+    exists_rightInverse_ofRad Q' hQ'
   let b := Module.finBasis ℂ V
   let φ : Fin (Module.finrank ℂ V) → radialTest := fun l ↦ σ (b l)
   have hσsum : ∀ v : V, σ v = ∑ l, b.repr v l • φ l := fun v ↦ by
@@ -262,10 +492,6 @@ theorem exists_A2_full : ∃ A2 : (ℝ → MacroField) → ℝ → MacroField,
     simp only [map_smul, φ]
   -- the orbits
   obtain ⟨ψ, hψ, hψ1, hψ0⟩ := exists_cutoff
-  have hgenL : ∀ n, kg ≤ n → ∃ Tn : C0Semigroup ℂ (XC p (2 * n)),
-      Tn.generator = (preOpX p (2 * n) (LERad P)).closure := fun n hn ↦ by
-    obtain ⟨T, hT, -⟩ := hgen _ hη n hn ϖb hϖb
-    exact ⟨T, hT⟩
   let h : Fin (stdData P hadm).N → radialTest := (stdData P hadm).h
   choose εφ hεφ using fun l ↦ exists_epsOK (stdWeight P) (stdEtaLow P γ) hϖb (φ l)
   choose εh hεh using fun i ↦ exists_epsOK (stdWeight P) (stdEtaLow P γ) hϖb (h i)
@@ -276,23 +502,9 @@ theorem exists_A2_full : ∃ A2 : (ℝ → MacroField) → ℝ → MacroField,
     contDiff_orbitFn (by omega) hTL hgenL hψ hψ1 hψ0 (hεφ l)
   have hOhs : ∀ i, ContDiff ℝ ∞ fun q : ℝ × R3 ↦ Oh i q.1 q.2 := fun i ↦
     contDiff_orbitFn (by omega) hTL hgenL hψ hψ1 hψ0 (hεh i)
-  have hOsupp : ∀ T : ℝ, ∃ R : ℝ, (∀ l, ∀ τ ∈ Icc (-T) T, ∀ X : R3, R < ‖X‖ → O l τ X = 0) ∧
-      (∀ i, ∀ τ ∈ Icc (-T) T, ∀ X : R3, R < ‖X‖ → Oh i τ X = 0) := by
-    intro T
-    choose R1 hR1 using fun l ↦ orbitFn_eq_zero_far (by omega) hTL hgenL hψ hψ1 hψ0 (hεφ l) T
-    choose R2 hR2 using fun i ↦ orbitFn_eq_zero_far (by omega) hTL hgenL hψ hψ1 hψ0 (hεh i) T
-    have h1 : ∀ l, R1 l ≤ ∑ l, |R1 l| + ∑ i, |R2 i| := fun l ↦ by
-      have := Finset.single_le_sum (f := fun l ↦ |R1 l|) (fun _ _ ↦ abs_nonneg _)
-        (Finset.mem_univ l)
-      have := Finset.sum_nonneg (fun i (_ : i ∈ Finset.univ) ↦ abs_nonneg (R2 i))
-      linarith [le_abs_self (R1 l)]
-    have h2 : ∀ i, R2 i ≤ ∑ l, |R1 l| + ∑ i, |R2 i| := fun i ↦ by
-      have := Finset.single_le_sum (f := fun i ↦ |R2 i|) (fun _ _ ↦ abs_nonneg _)
-        (Finset.mem_univ i)
-      have := Finset.sum_nonneg (fun l (_ : l ∈ Finset.univ) ↦ abs_nonneg (R1 l))
-      linarith [le_abs_self (R2 i)]
-    exact ⟨_, fun l τ hτ X hX ↦ hR1 l τ hτ X ((h1 l).trans_lt hX),
-      fun i τ hτ X hX ↦ hR2 i τ hτ X ((h2 i).trans_lt hX)⟩
+  have hOsupp := fun T : ℝ ↦ exists_common_radius
+    (fun l ↦ orbitFn_eq_zero_far (by omega) hTL hgenL hψ hψ1 hψ0 (hεφ l) T)
+    (fun i ↦ orbitFn_eq_zero_far (by omega) hTL hgenL hψ hψ1 hψ0 (hεh i) T)
   -- the data of `W₁`
   let cW : (ℝ → MacroField) → Fin (stdData P hadm).N → ℝ → ℝ := fun W1 i s ↦
     kCoef (stdEtaLow P γ) (stdData P hadm).M (stdData P hadm).g (W1 s) i
@@ -308,15 +520,6 @@ theorem exists_A2_full : ∃ A2 : (ℝ → MacroField) → ℝ → MacroField,
   have hU : ∀ W1, IsMacroFamily (etaBar P.r) W1 →
       ContDiff ℝ ∞ fun q : ℝ × R3 ↦ Ufn O Oh (αW W1) (cW W1) q.1 q.2 :=
     fun W1 hW1 ↦ contDiff_Ufn hOs hOhs _ (hcW W1 hW1)
-  have hA : ∀ W1, IsMacroFamily (etaBar P.r) W1 →
-      ContDiff ℝ ∞ fun q : ℝ × Vel 3 ↦ st5ToMacro (Ufn O Oh (αW W1) (cW W1) q.1) q.2 :=
-    fun W1 hW1 ↦ reSt5.contDiff.comp (hU W1 hW1)
-  have hsuppA : ∀ W1 (T : ℝ), ∃ R : ℝ, ∀ s ∈ Icc (-T) T, ∀ X : Vel 3, R < ‖X‖ →
-      st5ToMacro (Ufn O Oh (αW W1) (cW W1) s) X = 0 := fun W1 T ↦ by
-    obtain ⟨R, h1, h2⟩ := hOsupp T
-    refine ⟨R, fun s hs X hX ↦ ?_⟩
-    change reSt5 _ = 0
-    rw [Ufn_eq_zero_far h1 h2 _ _ s hs X hX, map_zero]
   have hU0 : ∀ W1, Ufn O Oh (αW W1) (cW W1) 0 = (σ (-uV W1) : R3 → St5) := fun W1 ↦ by
     funext X
     simp only [Ufn, duhFn_zero, Finset.sum_const_zero, add_zero, O,
@@ -328,67 +531,36 @@ theorem exists_A2_full : ∃ A2 : (ℝ → MacroField) → ℝ → MacroField,
   have hHn : 0 ≤ Hn := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
   have hfb : ∀ W1, IsMacroFamily (etaBar P.r) W1 → ∀ (B : ℝ → ℝ),
       (∀ s, 0 ≤ s → XnNorm (stdWt P) (2 * stdK P) (stdEtaLow P γ) (stdData P hadm).ϖ (W1 s) ≤
-        B s) → ∀ s, 0 ≤ s → ‖fW W1 s‖ ≤ Kc * Hn * B s := by
-    intro W1 hW1 B hB s hs
-    have hBs := hB s hs
-    calc ‖fW W1 s‖ ≤ ∑ i, ‖cW W1 i s • (ofRad (h i) : XC p (2 * kb))‖ := norm_sum_le _ _
-      _ = ∑ i, |cW W1 i s| * ‖(ofRad (h i) : XC p (2 * kb))‖ := by
-          refine Finset.sum_congr rfl fun i _ ↦ ?_
-          rw [norm_smul, Real.norm_eq_abs]
-      _ ≤ ∑ i, Kc * B s * ‖(ofRad (h i) : XC p (2 * kb))‖ := by
-          refine Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
-          exact (hKc _ (hW1.2.1 s).1 i).trans (mul_le_mul_of_nonneg_left hBs hKc0)
-      _ = Kc * Hn * B s := by
-          simp only [Hn, Finset.mul_sum, Finset.sum_mul]
-          exact Finset.sum_congr rfl fun i _ ↦ by ring
+        B s) → ∀ s, 0 ≤ s → ‖fW W1 s‖ ≤ Kc * Hn * B s := fun W1 hW1 B hB s hs ↦
+    norm_sum_smul_le_mul _ fun i ↦
+      (hKc _ (hW1.2.1 s).1 i).trans (mul_le_mul_of_nonneg_left (hB s hs) hKc0)
   have hcont : ∀ W1, IsMacroFamily (etaBar P.r) W1 → Continuous (fW W1) := fun W1 hW1 ↦
     continuous_finsetSum _ fun i _ ↦ (hcW W1 hW1 i).continuous.smul continuous_const
-  have huspec : ∀ W1, IsMacroFamily (etaBar P.r) W1 → ∀ M : ℝ,
-      (∀ s, 0 ≤ s → ‖fW W1 s‖ ≤ M * Real.exp (-(2 / 3 * omega γ P.r) * s)) →
-      ‖uW W1‖ ≤ Cu * M ∧ ∀ s, 0 ≤ s → ‖TL s (-uW W1) + ∫ s' in (0 : ℝ)..s,
-        TL (s - s') (fW W1 s')‖ ≤ Cu * M * Real.exp (-(stdParams P hadm hc ht).lamS * s) := by
-    intro W1 hW1 M hM
-    exact hUspec (fW W1) (hcont W1 hW1) M hM
   -- the decay of the forcing for inputs in the decay class of Lemma 9.8
   have hfdec : ∀ W1, IsMacroFamily (etaBar P.r) W1 → ∀ M : ℝ,
       (∀ s, 0 ≤ s → Real.exp (2 / 3 * omega γ P.r * s) *
         XnNorm (stdWt P) (2 * stdK P) (stdEtaLow P γ) (stdData P hadm).ϖ (W1 s) ≤ M) →
-      ∀ s, 0 ≤ s → ‖fW W1 s‖ ≤ Kc * Hn * M * Real.exp (-(2 / 3 * omega γ P.r) * s) := by
-    intro W1 hW1 M hM
-    have hB : ∀ s, 0 ≤ s → XnNorm (stdWt P) (2 * stdK P) (stdEtaLow P γ) (stdData P hadm).ϖ
-        (W1 s) ≤ M * Real.exp (-(2 / 3 * omega γ P.r) * s) := fun s hs ↦ by
-      have h1 := hM s hs
-      rw [show -(2 / 3 * omega γ P.r) * s = -(2 / 3 * omega γ P.r * s) by ring, Real.exp_neg,
-        ← div_eq_mul_inv, le_div_iff₀ (Real.exp_pos _), mul_comm]
-      exact h1
-    exact fun s hs ↦ (hfb W1 hW1 _ hB s hs).trans (le_of_eq (by ring))
+      ∀ s, 0 ≤ s → ‖fW W1 s‖ ≤ Kc * Hn * M * Real.exp (-(2 / 3 * omega γ P.r) * s) :=
+    fun W1 hW1 M hM s hs ↦ (hfb W1 hW1 _ (fun s hs ↦
+      le_mul_exp_neg_of_exp_mul_le (hM s hs)) s hs).trans (le_of_eq (by ring))
   refine ⟨fun W1 s X ↦ st5ToMacro (Ufn O Oh (αW W1) (cW W1) s) X, ?_, ?_, ?_, ?_, ?_, ?_⟩
   -- the macro-family properties and the equation
   · intro W1 hW1
-    have hcc : ∀ i, Continuous (cW W1 i) := fun i ↦ (hcW W1 hW1 i).continuous
-    refine ⟨⟨hA W1 hW1, fun s ↦ ⟨?_, isRadialMacro_Ufn D _ hcc s⟩,
-      fun j s _ ↦ isMacroRegular_iterDtW_of_supp (hA W1 hW1) (hsuppA W1) _ j s⟩,
-      isMacroFamilyLoc_of_supp (hA W1 hW1) (hsuppA W1) _, fun s hs X ↦ ?_⟩
-    · have := isMacroRegular_iterDtW_of_supp (hA W1 hW1) (hsuppA W1) (etaBar P.r) 0 s
-      rwa [Implosion.MacroStability.iterDtW_zero_eq_fpe] at this
-    · have hUs : ContDiff ℝ ∞ (Ufn O Oh (αW W1) (cW W1) s) :=
-        contDiff_slice (F := fun s ↦ Ufn O Oh (αW W1) (cW W1) s) (hU W1 hW1) s
-      have hd := hasDerivAt_re_Ufn D (αW W1) (hcW W1 hW1) hs X hUs
-      rw [reSt5_sum_eq_stdKop P hadm (W1 s) X] at hd
-      exact hd
+    obtain ⟨h1, h2⟩ := isMacroFamily_re_Ufn hOs hOhs hOsupp (hcW W1 hW1)
+      (isRadialMacro_Ufn D (αW W1) fun i ↦ (hcW W1 hW1 i).continuous) (etaBar P.r)
+    refine ⟨h1, h2, fun s hs X ↦ ?_⟩
+    have hd := hasDerivAt_re_Ufn D (αW W1) (hcW W1 hW1) hs X
+      (contDiff_slice (F := fun s ↦ Ufn O Oh (αW W1) (cW W1) s) (hU W1 hW1) s)
+    rw [reSt5_sum_eq_stdKop P hadm (W1 s) X] at hd
+    exact hd
   -- `A2_bound`
   · set J : V →L[ℂ] XC p (2 * kb) := LinearMap.toContinuousLinearMap (ofRadL p (2 * kb) ∘ₗ σ)
-    obtain ⟨Cd, hCd⟩ := hdec'
     let ι := inclK (stdWeight P) (stdEtaLow P γ) (stdData P hadm).ϖ_pos hϖb
       (show 2 * (stdK P + 3) ≤ 2 * kb by omega)
     refine ⟨‖ι‖ * (Cu * (Kc * Hn) + max Cd 0 * (‖J‖ + 1) * (Cu * (Kc * Hn))),
       fun W1 hW1 M hM s hs ↦ ?_⟩
     have hcc : ∀ i, Continuous (cW W1 i) := fun i ↦ (hcW W1 hW1 i).continuous
-    have hM0 : 0 ≤ M := by
-      have := hM 0 le_rfl
-      rw [mul_zero, Real.exp_zero, one_mul] at this
-      exact (Real.sqrt_nonneg _).trans this
-    obtain ⟨hun, hdecay⟩ := huspec W1 hW1 (Kc * Hn * M) (hfdec W1 hW1 M hM)
+    obtain ⟨hun, hdecay⟩ := hUspec (fW W1) (hcont W1 hW1) (Kc * Hn * M) (hfdec W1 hW1 M hM)
     let a := Yc (stdWeight P) (stdEtaLow P γ) hϖb kb TL ψ φ εφ h εh (αW W1) (cW W1) s
     have hJ : (ofRad (∑ l, αW W1 l • φ l) : XC p (2 * kb)) = J (-uV W1) := by
       rw [← hσsum]; rfl
@@ -402,126 +574,48 @@ theorem exists_A2_full : ∃ A2 : (ℝ → MacroField) → ℝ → MacroField,
     have hQ0 : Q' (J (-uV W1) + uW W1) = 0 := by
       rw [map_add, show J (-uV W1) = ofRad (σ (-uV W1)) from rfl, hσQ, huW]
       simp [uV]
-    have hy : ‖J (-uV W1) + uW W1‖ ≤ (‖J‖ + 1) * (Cu * (Kc * Hn * M)) := by
-      have h1 : ‖J (-uV W1)‖ ≤ ‖J‖ * ‖uW W1‖ := by
-        refine (J.le_opNorm _).trans (le_of_eq ?_)
-        rw [norm_neg]; rfl
-      calc ‖J (-uV W1) + uW W1‖ ≤ ‖J‖ * ‖uW W1‖ + ‖uW W1‖ :=
-            (norm_add_le _ _).trans (add_le_add h1 le_rfl)
-        _ = (‖J‖ + 1) * ‖uW W1‖ := by ring
-        _ ≤ _ := mul_le_mul_of_nonneg_left hun (by positivity)
-    have hTy : ‖TL s (J (-uV W1) + uW W1)‖ ≤ max Cd 0 *
-        Real.exp (-(stdParams P hadm hc ht).lamS * s) * ((‖J‖ + 1) * (Cu * (Kc * Hn * M))) := by
-      refine (hCd s hs _ hQ0).trans ?_
-      have he := (Real.exp_pos (-(stdParams P hadm hc ht).lamS * s)).le
-      calc Cd * Real.exp (-(stdParams P hadm hc ht).lamS * s) * ‖J (-uV W1) + uW W1‖
-          ≤ max Cd 0 * Real.exp (-(stdParams P hadm hc ht).lamS * s) *
-            ‖J (-uV W1) + uW W1‖ := by gcongr; exact le_max_left _ _
-        _ ≤ _ := mul_le_mul_of_nonneg_left hy (mul_nonneg (le_max_right _ _) he)
-    have hna : ‖a‖ ≤ (Cu * (Kc * Hn) + max Cd 0 * (‖J‖ + 1) * (Cu * (Kc * Hn))) *
-        Real.exp (-((stdParams P hadm hc ht).lamS * s)) * M := by
+    have hJu : ‖J (-uV W1)‖ ≤ ‖J‖ * ‖uW W1‖ := by
+      refine (J.le_opNorm _).trans (le_of_eq ?_)
+      rw [norm_neg]; rfl
+    have hna : ‖a‖ ≤ (Cu * (Kc * Hn * M) + max Cd 0 * (‖J‖ + 1) * (Cu * (Kc * Hn * M))) *
+        Real.exp (-(stdParams P hadm hc ht).lamS * s) := by
       rw [ha]
-      refine (norm_add_le _ _).trans ((add_le_add (hdecay s hs) hTy).trans (le_of_eq ?_))
-      rw [show -((stdParams P hadm hc ht).lamS * s) = -(stdParams P hadm hc ht).lamS * s by ring]
-      ring
-    have hrep : repr a = Ufn O Oh (αW W1) (cW W1) s := repr_Yc D (αW W1) hcc s
-    have hsm : ContDiff ℝ ∞ (repr a) := by
-      rw [hrep]; exact contDiff_slice (F := fun s ↦ Ufn O Oh (αW W1) (cW W1) s) (hU W1 hW1) s
-    have hx := xnNorm_st5ToMacro_repr_le (w := stdWeight P) (k₀ := stdK P + 3) (by omega)
-      (by omega) a hsm (stdData P hadm).ϖ_pos
-    have e1 : (fun X ↦ st5ToMacro (Ufn O Oh (αW W1) (cW W1) s) X) = st5ToMacro (repr a) := by
-      rw [hrep]
-    change XnNorm (stdWeight P).toSpatialWeight (2 * stdK P + 6) (stdEtaLow P γ)
-      (stdData P hadm).ϖ (fun X ↦ st5ToMacro (Ufn O Oh (αW W1) (cW W1) s) X) ≤ _
-    rw [e1, show 2 * stdK P + 6 = 2 * (stdK P + 3) by ring]
-    refine hx.trans ((ι.le_opNorm a).trans ?_)
-    rw [mul_assoc (‖ι‖), mul_assoc (‖ι‖)]
-    refine mul_le_mul_of_nonneg_left (hna.trans (le_of_eq ?_)) (norm_nonneg _)
-    ring
+      exact norm_add_le_of_correction (Real.exp_pos _).le J.opNorm_nonneg (hdecay s hs)
+        (hCd s hs _ hQ0) hJu hun
+    have hx := xnNorm_re_Ufn_le D (αW W1) hcc (contDiff_slice
+      (F := fun s ↦ Ufn O Oh (αW W1) (cW W1) s) (hU W1 hW1) s) (k₀ := stdK P + 3) (by omega)
+      (by omega) (stdData P hadm).ϖ_pos
+    refine hx.trans ((mul_le_mul_of_nonneg_left hna ι.opNorm_nonneg).trans (le_of_eq ?_))
+    rw [neg_mul]; ring
   -- `A2_initial`
   · intro n
-    obtain ⟨m, hm1, Cn, hCn0, hCn⟩ := exists_even_le (stdWt P) n (etaBar P.r)
+    obtain ⟨Cn, hCn0, hCn⟩ := exists_xnNorm_le_mul_norm (stdWeight P) σ n (etaBar P.r)
       (stdData P hadm).ϖ_pos.le
-    let J' : V →L[ℂ] XC ((stdWeight P).par (etaBar P.r) 1 one_pos) (2 * m) :=
-      LinearMap.toContinuousLinearMap (ofRadL _ (2 * m) ∘ₗ σ)
-    refine ⟨Cn * ‖J'‖ * (Cu * (Kc * Hn)), fun δ hδ hδ1 W1 hW1 hyp ↦ ?_⟩
+    refine ⟨Cn * (Cu * (Kc * Hn)), fun δ hδ hδ1 W1 hW1 hyp ↦ ?_⟩
     have hB : ∀ s, 0 ≤ s → XnNorm (stdWt P) (2 * stdK P) (stdEtaLow P γ) (stdData P hadm).ϖ
         (W1 s) ≤ δ ^ (2 / 3 : ℝ) * Real.exp (-(2 / 3 * omega γ P.r) * s) := fun s hs ↦ by
       refine (hyp s hs).trans (le_of_eq ?_)
       rw [Real.mul_rpow hδ.le (Real.exp_pos _).le, ← Real.exp_mul]
       congr 2
       ring
-    obtain ⟨hun, -⟩ := huspec W1 hW1 (Kc * Hn * δ ^ (2 / 3 : ℝ)) fun s hs ↦
+    obtain ⟨hun, -⟩ := hUspec (fW W1) (hcont W1 hW1) (Kc * Hn * δ ^ (2 / 3 : ℝ)) fun s hs ↦
       (hfb W1 hW1 _ hB s hs).trans (le_of_eq (by ring))
-    have hreg : IsMacroRegular (etaBar P.r) (st5ToMacro (σ (-uV W1) : R3 → St5)) :=
-      (st5ToMacro_regular (σ (-uV W1)).property _).1
-    have e0 : (fun X ↦ st5ToMacro (Ufn O Oh (αW W1) (cW W1) 0) X) =
-        st5ToMacro (σ (-uV W1) : R3 → St5) := by rw [hU0]
     change XnNorm (stdWt P) n (etaBar P.r) (stdData P hadm).ϖ
-      (fun X ↦ st5ToMacro (Ufn O Oh (αW W1) (cW W1) 0) X) ≤ _
-    rw [e0]
-    have hδ0 : 0 ≤ δ ^ (2 / 3 : ℝ) := Real.rpow_nonneg hδ.le _
-    calc XnNorm (stdWt P) n (etaBar P.r) (stdData P hadm).ϖ (st5ToMacro (σ (-uV W1)))
-        ≤ Cn * XnNorm (stdWt P) (2 * m) (etaBar P.r) 1 (st5ToMacro (σ (-uV W1))) :=
-          hCn _ hreg
-      _ ≤ Cn * ‖J' (-uV W1)‖ :=
-          mul_le_mul_of_nonneg_left (xnNorm_st5ToMacro_le_ofRad (stdWeight P) (etaBar P.r) hm1
-            _) hCn0
-      _ ≤ Cn * (‖J'‖ * ‖uW W1‖) := by
-          refine mul_le_mul_of_nonneg_left ((J'.le_opNorm _).trans (le_of_eq ?_)) hCn0
-          rw [norm_neg]; rfl
-      _ ≤ Cn * (‖J'‖ * (Cu * (Kc * Hn * δ ^ (2 / 3 : ℝ)))) := by gcongr
-      _ = Cn * ‖J'‖ * (Cu * (Kc * Hn)) * δ ^ (2 / 3 : ℝ) := by ring
+      (st5ToMacro (Ufn O Oh (αW W1) (cW W1) 0)) ≤ _
+    rw [hU0]
+    refine (hCn _).trans ((mul_le_mul_of_nonneg_left ?_ hCn0).trans
+      (le_of_eq (mul_assoc _ _ _).symm))
+    rw [norm_neg]
+    exact hun.trans (le_of_eq (by ring))
   -- `A2_uniform`: the explicit formula for `∂ₛʲU` and uniform pointwise bounds
   · intro n j T Min
-    obtain ⟨K, hK⟩ := uniform_bound_reUfn (stdWt P) (etaBar P.r) (stdData P hadm).ϖ hOs hOhs
-      hOsupp n j T
-    obtain ⟨Kb, hKb0, hKb⟩ := abs_kCoef_le_bar P hadm (stdData P hadm).ϖ_pos
-    let co : Fin (Module.finrank ℂ V) → V →L[ℂ] ℂ := fun l ↦
-      LinearMap.toContinuousLinearMap (b.coord l)
-    set Cα := ∑ l, ‖co l‖ * (Cu * (Kc * Hn)) with hCα
-    have hCα0 : 0 ≤ Cα := Finset.sum_nonneg fun l _ ↦ by positivity
-    set Am := ∑ m ∈ Finset.range j, Kb * |Min m| with hAm
-    have hAm0 : 0 ≤ Am := Finset.sum_nonneg fun m _ ↦ by positivity
-    refine ⟨K * (Cα + Kc + Am), fun W1 hW1 hyp hMin s hs ↦ ?_⟩
-    have hun := (huspec W1 hW1 (Kc * Hn * 1) (hfdec W1 hW1 1 hyp)).1
-    have hα : ∀ l, ‖αW W1 l‖ ≤ Cα + Kc + Am := fun l ↦ by
-      have e : αW W1 l = co l (-uV W1) := by
-        simp only [co, αW, LinearMap.coe_toContinuousLinearMap', Module.Basis.coord_apply]
-      have h1 : ‖co l (-uV W1)‖ ≤ ‖co l‖ * (Cu * (Kc * Hn)) := by
-        refine ((co l).le_opNorm _).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
-        rw [norm_neg]
-        exact hun.trans (le_of_eq (by ring))
-      have h2 := Finset.single_le_sum (f := fun l ↦ ‖co l‖ * (Cu * (Kc * Hn)))
-        (fun l _ ↦ by positivity) (Finset.mem_univ l)
-      rw [e]
-      linarith
-    have hX1 : ∀ s, 0 ≤ s → XnNorm (stdWt P) (2 * stdK P) (stdEtaLow P γ) (stdData P hadm).ϖ
-        (W1 s) ≤ 1 := fun s hs ↦ by
-      have h := hyp s hs
-      have he : 1 ≤ Real.exp (2 / 3 * omega γ P.r * s) := Real.one_le_exp (by positivity)
-      have h0 : 0 ≤ XnNorm (stdWt P) (2 * stdK P) (stdEtaLow P γ) (stdData P hadm).ϖ (W1 s) :=
-        Real.sqrt_nonneg _
-      nlinarith
-    have hc0 : ∀ i, ∀ s ∈ Icc 0 T, |cW W1 i s| ≤ Cα + Kc + Am := fun i s hs ↦ by
-      have h := hKc _ (hW1.2.1 s).1 i
-      have h1 := mul_le_mul_of_nonneg_left (hX1 s hs.1) hKc0
-      change |kCoef (stdEtaLow P γ) (stdData P hadm).M (stdData P hadm).g (W1 s) i| ≤ _
-      linarith
-    have hcm : ∀ i, ∀ m < j, ∀ s ∈ Icc 0 T, |iteratedDeriv m (cW W1 i) s| ≤ Cα + Kc + Am :=
-      fun i m hm s hs ↦ by
-        have e := (contDiff_kCoef (stdEtaLow P γ) (stdData P hadm).M (stdData P hadm).g hW1.1
-          i).2 m s
-        change |iteratedDeriv m (fun s ↦ kCoef (stdEtaLow P γ) (stdData P hadm).M
-          (stdData P hadm).g (W1 s) i) s| ≤ _
-        rw [e]
-        have h := hKb _ (hW1.2.2 m s hs.1) i
-        have h1 := mul_le_mul_of_nonneg_left (hMin m hm s hs) hKb0
-        have h2 : Kb * Min m ≤ Kb * |Min m| := mul_le_mul_of_nonneg_left (le_abs_self _) hKb0
-        have h3 := Finset.single_le_sum (f := fun m ↦ Kb * |Min m|)
-          (fun m _ ↦ by positivity) (Finset.mem_range.2 hm)
-        linarith
-    exact hK _ (αW W1) (cW W1) (by positivity) (hcW W1 hW1) hα hc0 hcm s hs
+    obtain ⟨Cα, hCα0, hCα⟩ := exists_norm_repr_le b
+    obtain ⟨C, hC⟩ := exists_xnNorm_iterDtW_re_Ufn_le P hadm hOs hOhs hOsupp
+      (by positivity : 0 ≤ Cα * (Cu * (Kc * Hn * 1))) n j T Min
+    refine ⟨C, fun W1 hW1 hyp hMin ↦ hC W1 hW1 hyp hMin (αW W1) fun l ↦ (hCα _ l).trans
+      (mul_le_mul_of_nonneg_left ?_ hCα0)⟩
+    rw [norm_neg]
+    exact (hUspec (fW W1) (hcont W1 hW1) (Kc * Hn * 1) (hfdec W1 hW1 1 hyp)).1
   -- the support of `A₂(W₁)(0)`
   · choose Rφ hRφpos hRφ using fun l ↦ (φ l).property.2.1.exists_pos_le_norm
     refine ⟨∑ l, |Rφ l|, fun W1 _ X hX ↦ ?_⟩

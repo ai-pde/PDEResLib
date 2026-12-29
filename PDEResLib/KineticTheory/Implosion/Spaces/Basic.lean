@@ -28,9 +28,13 @@ kinetic framework: `φ₁ ≍ ⟨X⟩`, `|∇φ₁| ≲ 1`, `|D^α_X φ₁| ≲_
 structure SpatialWeight where
   /-- The weight `φ₁`. -/
   φ : Vel 3 → ℝ
+  /-- The weight is smooth. -/
   contDiff : ContDiff ℝ ∞ φ
+  /-- The weight is radial. -/
   radial : ∀ X Y : Vel 3, ‖X‖ = ‖Y‖ → φ X = φ Y
+  /-- The weight is comparable to `⟨X⟩`. -/
   comparable : ∃ c C : ℝ, 0 < c ∧ ∀ X, c * bracket X ≤ φ X ∧ φ X ≤ C * bracket X
+  /-- The derivatives of order `k` are bounded by `φ₁^{1−k}`. -/
   deriv_le : ∀ k : ℕ, ∃ C : ℝ, ∀ X, ‖iteratedFDeriv ℝ k φ X‖ ≤ C * φ X ^ (1 - (k : ℝ))
   /-- BCGJVY (4.4b), `X·∇log φ₁ = 1 + O(⟨X⟩⁻¹)`, in the form `|X·∇φ − φ| ≤ C`. Needed for
   (C.10): without it, `φ = ⟨X⟩(2 + sin log⟨X⟩)` satisfies the other fields but violates (C.10). -/

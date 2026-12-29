@@ -61,10 +61,12 @@ theorem hasFDerivAt_augField {g : E × ℝ × ℝ → E} (hg : ContDiff ℝ 1 g)
 def cutoffField (g : E × ℝ × ℝ → E) (χ : E × ℝ × ℝ → ℝ) (p : E × ℝ × ℝ) : E × ℝ × ℝ :=
   (χ p • g p, 0, 1)
 
+/-- The cut-off vector field is `C¹`. -/
 theorem contDiff_cutoffField {g : E × ℝ × ℝ → E} {χ : E × ℝ × ℝ → ℝ} (hg : ContDiff ℝ 1 g)
     (hχ : ContDiff ℝ 1 χ) : ContDiff ℝ 1 (cutoffField g χ) :=
   (hχ.smul hg).prodMk contDiff_const
 
+/-- Where the cutoff equals `1`, the cut-off field is the augmented field. -/
 theorem cutoffField_eq_augField {g : E × ℝ × ℝ → E} {χ : E × ℝ × ℝ → ℝ} {p : E × ℝ × ℝ}
     (h : χ p = 1) : cutoffField g χ p = augField g p := by
   simp [cutoffField, augField, h]
@@ -81,7 +83,7 @@ theorem exists_lipschitzWith_of_hasCompactSupport {G : Type*} [NormedAddCommGrou
   exact (hC p).trans (le_max_left _ _)
 
 /-- The cut-off field is globally Lipschitz when `χ` is `C¹` with compact support. -/
-theorem exists_lipschitzWith_cutoffField [FiniteDimensional ℝ E] {g : E × ℝ × ℝ → E}
+theorem exists_lipschitzWith_cutoffField {g : E × ℝ × ℝ → E}
     {χ : E × ℝ × ℝ → ℝ} (hg : ContDiff ℝ 1 g) (hχ : ContDiff ℝ 1 χ) (hχc : HasCompactSupport χ) :
     ∃ K : ℝ≥0, LipschitzWith K (cutoffField g χ) := by
   have hc : HasCompactSupport fun p ↦ χ p • g p := hχc.smul_right
@@ -180,6 +182,85 @@ section Main
 
 variable [FiniteDimensional ℝ E]
 
+/-- The flow started at `(y₀, 0, 0)` is the given solution `c` (step in the proof of
+`exists_flow_along_solution`). -/
+private theorem exists_flow_along_solution_href {E : Type u_1} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] {g : E × ℝ × ℝ → E} {y₀ : E} {ybar : ℝ → E} {a b : ℝ}
+    (ha : a < 0) (hb : 0 < b) (hybar0 : ybar 0 = y₀)
+    (hybar : ∀ t ∈ Icc a b, HasDerivAt ybar (g (ybar t, 0, t)) t)
+    {c : ℝ → E × ℝ × ℝ} (hc_def : c = fun t ↦ (ybar t, 0, t)) (hcc : ContinuousOn c (Icc a b))
+    {R : ℝ} (hcR : ∀ t ∈ Icc a b, ‖c t‖ ≤ R) (hR0 : 0 ≤ R) {χ : ContDiffBump (0 : E × ℝ × ℝ)}
+    (hχ_def : χ = ⟨R + 1, R + 2, by linarith, by linarith⟩) {F : E × ℝ × ℝ → E × ℝ × ℝ}
+    (hF_def : F = cutoffField g χ) (hFc : ContDiff ℝ 1 F) {φ : ℝ → E × ℝ × ℝ → E × ℝ × ℝ}
+    (hφ : ODEFlow.IsGlobalFlow (cutoffField g (↑χ : E × ℝ × ℝ → ℝ)) φ)
+    (hFeq : ∀ p : E × ℝ × ℝ, ‖p‖ ≤ R + 1 → F p = augField g p) : ∀ t ∈ Icc a b, φ t (y₀, 0, 0) = c t
+    := by
+  subst hF_def hχ_def hc_def
+  set c : ℝ → E × ℝ × ℝ := fun t ↦ (ybar t, 0, t) with hc_def
+  set χ : ContDiffBump (0 : E × ℝ × ℝ) := ⟨R + 1, R + 2, by linarith, by linarith⟩ with hχ_def
+  set F : E × ℝ × ℝ → E × ℝ × ℝ := cutoffField g χ with hF_def
+  have hφc : ContinuousOn (fun t ↦ φ t (y₀, 0, 0)) (Icc a b) :=
+    (hφ.continuous_orbit _).continuousOn
+  have hcd : ∀ t ∈ Ioo a b, HasDerivAt c (F (c t)) t := by
+    intro t ht
+    rw [hFeq (c t) ((hcR t (Ioo_subset_Icc_self ht)).trans (by linarith))]
+    exact (hybar t (Ioo_subset_Icc_self ht)).prodMk
+      ((hasDerivAt_const t (0:ℝ)).prodMk (hasDerivAt_id t))
+  have heq : φ 0 (y₀, 0, 0) = c 0 := by simp [hφ.init, hc_def, hybar0]
+  exact LocallyLipschitzODE.eqOn_Icc_of_contDiff_two_sided hFc ⟨ha, hb⟩ hφc
+    (fun t _ ↦ hφ.hasDerivAt t _) hcc hcd heq
+
+/-- Trajectories started near `(y₀, 0, 0)` stay in the ball of radius `R + 1` (step in the proof of
+`exists_flow_along_solution`). -/
+private theorem exists_flow_along_solution_htube {E : Type u_1} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] {g : E × ℝ × ℝ → E} {y₀ : E} (ybar : ℝ → E) {a b : ℝ}
+    {c : ℝ → E × ℝ × ℝ} (hc_def : c = fun t ↦ (ybar t, 0, t)) {R : ℝ}
+    (hcR : ∀ t ∈ Icc a b, ‖c t‖ ≤ R) (hR0 : 0 ≤ R) {χ : ContDiffBump (0 : E × ℝ × ℝ)}
+    (hχ_def : χ = ⟨R + 1, R + 2, by linarith, by linarith⟩) {K : ℝ≥0}
+    (hK : LipschitzWith K (cutoffField g (↑χ : E × ℝ × ℝ → ℝ))) {φ : ℝ → E × ℝ × ℝ → E × ℝ × ℝ}
+    (hφ : ODEFlow.IsGlobalFlow (cutoffField g (↑χ : E × ℝ × ℝ → ℝ)) φ)
+    (href : ∀ t ∈ Icc a b, φ t (y₀, 0, 0) = c t) {T : ℝ} (hT_def : T = max (-a) b) {r : ℝ}
+    (hr_def : r = Real.exp (-(K * T))) :
+    ∀ x ∈ ball ((y₀, 0, 0) : E × ℝ × ℝ) r, ∀ t ∈ Icc a b, ‖φ t x‖ ≤ R + 1 := by
+  subst hr_def hT_def hχ_def hc_def
+  set c : ℝ → E × ℝ × ℝ := fun t ↦ (ybar t, 0, t) with hc_def
+  set χ : ContDiffBump (0 : E × ℝ × ℝ) := ⟨R + 1, R + 2, by linarith, by linarith⟩ with hχ_def
+  set T : ℝ := max (-a) b with hT_def
+  set r : ℝ := Real.exp (-(K * T)) with hr_def
+  intro x hx t ht
+  have h1 := hφ.dist_le_of_lipschitzWith hK x (y₀, 0, 0) t
+  have h2 : |t| ≤ T :=
+    abs_le.mpr ⟨by linarith [ht.1, le_max_left (-a) b], ht.2.trans (le_max_right _ _)⟩
+  have h3 : dist (φ t x) (φ t (y₀, 0, 0)) < 1 := by
+    calc dist (φ t x) (φ t (y₀, 0, 0)) ≤ dist x (y₀, 0, 0) * Real.exp (K * |t|) := h1
+      _ ≤ dist x (y₀, 0, 0) * Real.exp (K * T) :=
+          mul_le_mul_of_nonneg_left
+            (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left h2 K.coe_nonneg)) dist_nonneg
+      _ < r * Real.exp (K * T) := mul_lt_mul_of_pos_right (mem_ball.mp hx) (Real.exp_pos _)
+      _ = 1 := by rw [hr_def, ← Real.exp_add]; simp
+  rw [href t ht] at h3
+  calc ‖φ t x‖ = ‖c t + (φ t x - c t)‖ := by rw [add_sub_cancel]
+    _ ≤ ‖c t‖ + ‖φ t x - c t‖ := norm_add_le _ _
+    _ ≤ R + 1 := add_le_add (hcR t ht) (by rw [← dist_eq_norm]; exact h3.le)
+
+/-- The linearised field `L t` does not change the parameter component (step in the proof of
+`exists_flow_along_solution`). -/
+private theorem exists_flow_along_solution_hLsnd {E : Type u_1} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {y₀ : E} {φ : ℝ → E × ℝ × ℝ → E × ℝ × ℝ}
+    (hsnd : ∀ t x, (φ t x).2 = (x.2.1, x.2.2 + t)) {L : ℝ → (E × ℝ × ℝ) →L[ℝ] (E × ℝ × ℝ)}
+    (hφd : ∀ t, HasFDerivAt (φ t) (L t) (y₀, 0, 0)) : ∀ t (v : E × ℝ × ℝ), (L t v).2 = v.2 := by
+  intro t v
+  have h1 : HasFDerivAt (fun x : E × ℝ × ℝ ↦ (φ t x).2)
+      ((ContinuousLinearMap.snd ℝ E (ℝ × ℝ)).comp (L t)) (y₀, 0, 0) :=
+    (ContinuousLinearMap.snd ℝ E (ℝ × ℝ)).hasFDerivAt.comp _ (hφd t)
+  have h2 : HasFDerivAt (fun x : E × ℝ × ℝ ↦ (φ t x).2)
+      (ContinuousLinearMap.snd ℝ E (ℝ × ℝ)) (y₀, 0, 0) := by
+    have : (fun x : E × ℝ × ℝ ↦ (φ t x).2) = fun x ↦ x.2 + ((0:ℝ), t) := by
+      funext x; rw [hsnd]; ext <;> simp
+    rw [this]; exact hasFDerivAt_snd.add_const _
+  have := congrArg (fun L ↦ L v) (h1.unique h2)
+  simpa using this
+
 /-- **Existence, `C¹` dependence and the parameter derivative of the flow along a reference
 solution.**  Let `g : E × ℝ × ℝ → E` be `C¹` and let `ȳ` solve `ȳ' = g(ȳ, 0, t)`, `ȳ 0 = y₀` on
 `[a, b] ∋ 0`.  Then there are `r > 0` and a family `Φ_t(y; ε)` such that for `y ∈ B(y₀, r)`,
@@ -201,12 +282,14 @@ theorem exists_flow_along_solution {g : E × ℝ × ℝ → E} (hg : ContDiff �
           (((fderiv ℝ g (ybar t, 0, t)).comp (ContinuousLinearMap.inl ℝ E (ℝ × ℝ))).comp (M t)) t) ∧
         (∀ t ∈ Icc a b, IsUnit (M t)) ∧
         ∀ t ∈ Icc a b, HasDerivAt (fun ε ↦ Φ t y₀ ε)
-          (∫ s in (0:ℝ)..t, (M t * Ring.inverse (M s)) (fderiv ℝ g (ybar s, 0, s) (0, 1, 0))) 0 := by
+          (∫ s in (0:ℝ)..t, (M t * Ring.inverse (M s)) (fderiv ℝ g (ybar s, 0, s) (0, 1, 0)))
+          0 := by
   have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have h0ab : (0 : ℝ) ∈ Icc a b := ⟨ha.le, hb.le⟩
   -- the reference orbit in the augmented space and a ball containing it
   set c : ℝ → E × ℝ × ℝ := fun t ↦ (ybar t, 0, t) with hc_def
-  have hybarc : ContinuousOn ybar (Icc a b) := fun t ht ↦ (hybar t ht).continuousAt.continuousWithinAt
+  have hybarc : ContinuousOn ybar (Icc a b) :=
+    fun t ht ↦ (hybar t ht).continuousAt.continuousWithinAt
   have hcc : ContinuousOn c (Icc a b) :=
     hybarc.prodMk (continuousOn_const.prodMk continuousOn_id)
   obtain ⟨R, hR⟩ := (isBounded_iff_subset_closedBall (0 : E × ℝ × ℝ)).1
@@ -232,37 +315,14 @@ theorem exists_flow_along_solution {g : E × ℝ × ℝ → E} (hg : ContDiff �
     exact hFeq q hq.le
   have hsnd : ∀ t x, (φ t x).2 = (x.2.1, x.2.2 + t) := fun t x ↦ IsGlobalFlow.snd_apply hφ t x
   -- the reference orbit is an orbit of the flow
-  have href : ∀ t ∈ Icc a b, φ t (y₀, 0, 0) = c t := by
-    have hφc : ContinuousOn (fun t ↦ φ t (y₀, 0, 0)) (Icc a b) :=
-      (hφ.continuous_orbit _).continuousOn
-    have hcd : ∀ t ∈ Ioo a b, HasDerivAt c (F (c t)) t := by
-      intro t ht
-      rw [hFeq (c t) ((hcR t (Ioo_subset_Icc_self ht)).trans (by linarith))]
-      exact (hybar t (Ioo_subset_Icc_self ht)).prodMk
-        ((hasDerivAt_const t (0:ℝ)).prodMk (hasDerivAt_id t))
-    have heq : φ 0 (y₀, 0, 0) = c 0 := by simp [hφ.init, hc_def, hybar0]
-    exact LocallyLipschitzODE.eqOn_Icc_of_contDiff_two_sided hFc ⟨ha, hb⟩ hφc
-      (fun t _ ↦ hφ.hasDerivAt t _) hcc hcd heq
+  have href : ∀ t ∈ Icc a b, φ t (y₀, 0, 0) = c t := exists_flow_along_solution_href ha hb hybar0
+      hybar hc_def hcc hcR hR0 rfl rfl hFc hφ hFeq
   -- the tube: nearby orbits stay in the ball of radius `R + 1` on `[a, b]` (Grönwall)
   set T : ℝ := max (-a) b with hT_def
   set r : ℝ := Real.exp (-(K * T)) with hr_def
   have hr0 : 0 < r := Real.exp_pos _
-  have htube : ∀ x ∈ ball ((y₀, 0, 0) : E × ℝ × ℝ) r, ∀ t ∈ Icc a b, ‖φ t x‖ ≤ R + 1 := by
-    intro x hx t ht
-    have h1 := hφ.dist_le_of_lipschitzWith hK x (y₀, 0, 0) t
-    have h2 : |t| ≤ T :=
-      abs_le.mpr ⟨by linarith [ht.1, le_max_left (-a) b], ht.2.trans (le_max_right _ _)⟩
-    have h3 : dist (φ t x) (φ t (y₀, 0, 0)) < 1 := by
-      calc dist (φ t x) (φ t (y₀, 0, 0)) ≤ dist x (y₀, 0, 0) * Real.exp (K * |t|) := h1
-        _ ≤ dist x (y₀, 0, 0) * Real.exp (K * T) :=
-            mul_le_mul_of_nonneg_left
-              (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left h2 K.coe_nonneg)) dist_nonneg
-        _ < r * Real.exp (K * T) := mul_lt_mul_of_pos_right (mem_ball.mp hx) (Real.exp_pos _)
-        _ = 1 := by rw [hr_def, ← Real.exp_add]; simp
-    rw [href t ht] at h3
-    calc ‖φ t x‖ = ‖c t + (φ t x - c t)‖ := by rw [add_sub_cancel]
-      _ ≤ ‖c t‖ + ‖φ t x - c t‖ := norm_add_le _ _
-      _ ≤ R + 1 := add_le_add (hcR t ht) (by rw [← dist_eq_norm]; exact h3.le)
+  have htube : ∀ x ∈ ball ((y₀, 0, 0) : E × ℝ × ℝ) r, ∀ t ∈ Icc a b, ‖φ t x‖ ≤ R + 1 :=
+      exists_flow_along_solution_htube ybar rfl hcR hR0 rfl hK hφ href rfl hr_def
   have hmem : ∀ y ∈ ball y₀ r, ∀ ε ∈ Ioo (-r) r,
       ((y, ε, (0:ℝ)) : E × ℝ × ℝ) ∈ ball ((y₀, 0, 0) : E × ℝ × ℝ) r := by
     intro y hy ε hε
@@ -294,18 +354,7 @@ theorem exists_flow_along_solution {g : E × ℝ × ℝ → E} (hg : ContDiff �
   have hL0 : L 0 = ContinuousLinearMap.id ℝ _ := hφ.fderiv_zero _
   have hφd : ∀ t, HasFDerivAt (φ t) (L t) (y₀, 0, 0) := fun t ↦
     ((hφ.contDiffAt hFc t _).differentiableAt one_ne_zero).hasFDerivAt
-  have hLsnd : ∀ t (v : E × ℝ × ℝ), (L t v).2 = v.2 := by
-    intro t v
-    have h1 : HasFDerivAt (fun x : E × ℝ × ℝ ↦ (φ t x).2)
-        ((ContinuousLinearMap.snd ℝ E (ℝ × ℝ)).comp (L t)) (y₀, 0, 0) :=
-      (ContinuousLinearMap.snd ℝ E (ℝ × ℝ)).hasFDerivAt.comp _ (hφd t)
-    have h2 : HasFDerivAt (fun x : E × ℝ × ℝ ↦ (φ t x).2)
-        (ContinuousLinearMap.snd ℝ E (ℝ × ℝ)) (y₀, 0, 0) := by
-      have : (fun x : E × ℝ × ℝ ↦ (φ t x).2) = fun x ↦ x.2 + ((0:ℝ), t) := by
-        funext x; rw [hsnd]; ext <;> simp
-      rw [this]; exact hasFDerivAt_snd.add_const _
-    have := congrArg (fun L ↦ L v) (h1.unique h2)
-    simpa using this
+  have hLsnd : ∀ t (v : E × ℝ × ℝ), (L t v).2 = v.2 := exists_flow_along_solution_hLsnd hsnd hφd
   -- `Mt = D_y Φ_t(y₀; 0)` and `z = ∂_ε Φ_t(y₀; ε)|₀`, read off from `Dφ_t`
   set Mt : ℝ → E →L[ℝ] E := fun t ↦ (ContinuousLinearMap.fst ℝ E (ℝ × ℝ)).comp
     ((L t).comp (ContinuousLinearMap.inl ℝ E (ℝ × ℝ))) with hMt_def
@@ -414,6 +463,7 @@ variable {f : E × ℝ → E} {u : ℝ → ℝ}
 /-- The field of `y' = f(y, ε u(t))` in the form `g(y, ε, t)`. -/
 def inputField (f : E × ℝ → E) (u : ℝ → ℝ) (p : E × ℝ × ℝ) : E := f (p.1, p.2.1 * u p.2.2)
 
+/-- The vector field with input is `C¹`. -/
 theorem contDiff_inputField (hf : ContDiff ℝ 1 f) (hu : ContDiff ℝ 1 u) :
     ContDiff ℝ 1 (inputField f u) :=
   hf.comp (contDiff_fst.prodMk

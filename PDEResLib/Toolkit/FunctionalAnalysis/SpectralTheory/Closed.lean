@@ -116,6 +116,7 @@ theorem HasResolventAt.resolvent_eq {R : X →L[ℂ] X} (h : HasResolventAt A z 
   (hasResolventAt_resolvent ⟨R, h⟩).unique h
 
 omit [CompleteSpace X] in
+/-- An operator with nonempty resolvent set is closed. -/
 theorem isClosed_of_mem_resolventSet (hz : z ∈ resolventSet A) : A.IsClosed := by
   obtain ⟨R, hR⟩ := hz
   have hset : (A.graph : Set (X × X)) = {p | p.1 = R (z • p.1 - p.2)} := by
@@ -177,6 +178,7 @@ theorem isOpen_resolventSet (A : X →ₗ.[ℂ] X) : IsOpen (resolventSet A) := 
     _ < (‖R‖ + 1)⁻¹ * (‖R‖ + 1) := mul_lt_mul_of_pos_right hw hpos
     _ = 1 := inv_mul_cancel₀ hpos.ne'
 
+/-- The spectrum of an operator is closed. -/
 theorem isClosed_spectrum (A : X →ₗ.[ℂ] X) : IsClosed (spectrum A) :=
   (isOpen_resolventSet A).isClosed_compl
 
@@ -363,6 +365,8 @@ theorem spectrum_discrete_of_isCompactOperator {z₀ : ℂ} (hz₀ : z₀ ∈ re
 /-! ### Bounded operators -/
 
 omit [CompleteSpace X] in
+/-- For a bounded operator, a resolvent in the sense of unbounded operators is a two-sided inverse
+of `z - B`. -/
 private theorem hasResolventAt_toPMap_iff (B R : X →L[ℂ] X) :
     HasResolventAt ((B : X →ₗ[ℂ] X).toPMap ⊤) z R ↔
       (z • (1 : X →L[ℂ] X) - B) * R = 1 ∧ R * (z • (1 : X →L[ℂ] X) - B) = 1 := by
@@ -397,6 +401,7 @@ theorem spectrum_toPMap (B : X →L[ℂ] X) :
     exact ⟨R, (hasResolventAt_toPMap_iff B R).2 ⟨h1, h2⟩⟩
 
 omit [CompleteSpace X] in
+/-- For a bounded operator the resolvent agrees with the one of the Banach algebra of operators. -/
 theorem resolvent_toPMap (B : X →L[ℂ] X) (hz : z ∈ resolventSet ((B : X →ₗ[ℂ] X).toPMap ⊤)) :
     resolvent ((B : X →ₗ[ℂ] X).toPMap ⊤) z = _root_.resolvent B z := by
   obtain ⟨R, hR⟩ := hz

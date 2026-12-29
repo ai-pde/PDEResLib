@@ -114,6 +114,8 @@ theorem MemWkp.ae_norm_toFrobenius_sq_eq_sum_multinomial {G : Type*} [NormedAddC
   simp_rw [← hx]
   exact sum_comp_multiIndexOf fun α ↦ ‖weakPartialDeriv μ Ω α u x‖ ^ 2
 
+/-- The sum of the `q`-th powers of the entries of `A` is at most `n^j` times the `q`-th power of
+its Frobenius norm. -/
 private theorem sum_norm_apply_single_rpow_le (A : EuclideanSpace ℝ (Fin n) [×j]→L[ℝ] F)
     {q : ℝ} (hq : 0 ≤ q) :
     ∑ s : Fin j → Fin n, ‖A fun m ↦ EuclideanSpace.single (s m) 1‖ ^ q ≤
@@ -124,6 +126,8 @@ private theorem sum_norm_apply_single_rpow_le (A : EuclideanSpace ℝ (Fin n) [�
         exact norm_apply_single_le_norm_toFrobenius A s
     _ = (n : ℝ) ^ j * ‖FrobeniusMultilinear.toFrobenius A‖ ^ q := by simp
 
+/-- The `q`-th power of the Frobenius norm of `A` is bounded by the sum of the `q`-th powers of its
+entries. -/
 private theorem norm_toFrobenius_rpow_le (A : EuclideanSpace ℝ (Fin n) [×j]→L[ℝ] F) {q : ℝ}
     (hq : 1 ≤ q) :
     ‖FrobeniusMultilinear.toFrobenius A‖ ^ q ≤ ((n : ℝ) ^ j) ^ (q / 2) * ((n : ℝ) ^ j) ^ (q - 1) *
@@ -213,7 +217,8 @@ private theorem norm_rpow_eq_sum_integral (hp : p ≠ ∞) (u : WkpSpace μ Ω p
     (toReal_ne_zero hp)]
   refine sum_congr rfl fun j _ ↦ ?_
   have hm := u.memLp_toFrobenius_weakIteratedFDeriv (Nat.lt_succ_iff.1 j.isLt)
-  rw [← lpNorm_rpow_eq_integral hm.aestronglyMeasurable (zero_lt_one.trans_le Fact.out).ne' hp, Lp.norm_def,
+  rw [← lpNorm_rpow_eq_integral hm.aestronglyMeasurable (zero_lt_one.trans_le Fact.out).ne' hp,
+    Lp.norm_def,
     eLpNorm_congr_ae (coeFn_derivLp _ _ u), toReal_eLpNorm]
 
 /-- If `p ≠ ∞` and `j ≤ k`, then `lpNorm (fun x ↦ weakIteratedFDeriv μ Ω j u x fun m ↦
@@ -224,7 +229,8 @@ private theorem lpNorm_apply_single_rpow_eq (hp : p ≠ ∞) (u : WkpSpace μ Ω
     lpNorm (fun x ↦ weakIteratedFDeriv μ Ω j u x fun m ↦ EuclideanSpace.single (s m) 1) p
       (μ.restrict Ω) ^ p.toReal = ∫ x in Ω,
         ‖weakIteratedFDeriv μ Ω j u x fun m ↦ EuclideanSpace.single (s m) 1‖ ^ p.toReal ∂μ :=
-  lpNorm_rpow_eq_integral (memLp_apply_const (u.memWkp.memLp_weakIteratedFDeriv hj) _).aestronglyMeasurable
+  lpNorm_rpow_eq_integral
+    (memLp_apply_const (u.memWkp.memLp_weakIteratedFDeriv hj) _).aestronglyMeasurable
     (zero_lt_one.trans_le Fact.out).ne' hp
 
 /-- If `p ≠ ∞` and `j ≤ k`, then `fun x ↦ ‖weakIteratedFDeriv μ Ω j u x fun m ↦
@@ -236,6 +242,8 @@ private theorem integrable_norm_apply_single_rpow (hp : p ≠ ∞) (u : WkpSpace
   (memLp_apply_const (u.memWkp.memLp_weakIteratedFDeriv hj) _).integrable_norm_rpow
     (zero_lt_one.trans_le Fact.out).ne' hp
 
+/-- The `p`-th power of the Frobenius norm of a weak derivative of a `W^{k,p}` function is
+integrable. -/
 private theorem integrable_norm_toFrobenius_rpow (hp : p ≠ ∞) (u : WkpSpace μ Ω p k F) (j : ℕ)
     (hj : j ≤ k) :
     Integrable (fun x ↦ ‖FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω j u x)‖ ^

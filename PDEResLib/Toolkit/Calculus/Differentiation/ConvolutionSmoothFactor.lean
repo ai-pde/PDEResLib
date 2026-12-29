@@ -38,7 +38,8 @@ theorem clm_comp_convolution [CompleteSpace E] [CompleteSpace E'] (T : E →L[�
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- `precompR` of scalar multiplication is scalar multiplication. -/
 private theorem precompR_lsmul :
-    (lsmul ℝ ℝ : ℝ →L[ℝ] E →L[ℝ] E).precompR V = (lsmul ℝ ℝ : ℝ →L[ℝ] (V →L[ℝ] E) →L[ℝ] (V →L[ℝ] E)) := by
+    (lsmul ℝ ℝ : ℝ →L[ℝ] E →L[ℝ] E).precompR V =
+    (lsmul ℝ ℝ : ℝ →L[ℝ] (V →L[ℝ] E) →L[ℝ] (V →L[ℝ] E)) := by
   ext u v
   simp [ContinuousLinearMap.precompR]
 
@@ -67,12 +68,13 @@ theorem iteratedFDeriv_convolution_right [CompleteSpace E] {f : V → ℝ} (hf :
     rw [iteratedFDeriv_succ_eq_comp_left, iteratedFDeriv_succ_eq_comp_left, ih,
       Function.comp_apply, fderiv_convolution_right' hf h1 (hgc.iteratedFDeriv n)]
     have := clm_comp_convolution
-      (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (n + 1) ↦ V) E).symm.toLinearIsometry.toContinuousLinearMap
+      (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (n + 1) ↦ V)
+      E).symm.toLinearIsometry.toContinuousLinearMap
       hf (h1.continuous_fderiv one_ne_zero) ((hgc.iteratedFDeriv (𝕜 := ℝ) n).fderiv ℝ) x
     simpa using this
 
 /-- Sup bound: `‖(f ⋆ g)(x)‖ ≤ B ∫ ‖g‖` when `|f| ≤ B`. -/
-theorem norm_convolution_le_of_bound {f : V → ℝ} {B : ℝ} (hfm : AEStronglyMeasurable f μ)
+theorem norm_convolution_le_of_bound {f : V → ℝ} {B : ℝ}
     (hfB : ∀ y, |f y| ≤ B) {g : V → E} (hg : Integrable g μ) (x : V) :
     ‖(f ⋆[lsmul ℝ ℝ, μ] g) x‖ ≤ B * ∫ y, ‖g y‖ ∂μ := by
   rw [convolution_lsmul]
@@ -100,7 +102,8 @@ theorem laplacian_convolution_right {f : V → ℝ} (hf : LocallyIntegrable f μ
     simp [T, b]
   have hΔg : Δ g = T ∘ iteratedFDeriv ℝ 2 g := funext fun y ↦ hT g y
   rw [hT, iteratedFDeriv_convolution_right hf hg hgc 2,
-    clm_comp_convolution T hf (hg.continuous_iteratedFDeriv (WithTop.coe_le_coe.2 le_top)) (hgc.iteratedFDeriv 2), hΔg]
+    clm_comp_convolution T hf (hg.continuous_iteratedFDeriv (WithTop.coe_le_coe.2 le_top))
+    (hgc.iteratedFDeriv 2), hΔg]
 
 /-- Commutativity of the scalar convolution. -/
 theorem convolution_comm (f g : V → ℝ) : f ⋆[lsmul ℝ ℝ, μ] g = g ⋆[lsmul ℝ ℝ, μ] f := by

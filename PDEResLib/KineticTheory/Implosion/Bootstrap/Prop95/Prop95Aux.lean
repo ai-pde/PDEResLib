@@ -527,8 +527,8 @@ namespace MacroStability
 variable {B : Background} {Q : CollisionOperator} {Wt : SpatialWeight} {P : Parameters B Q}
 
 /-- **`L_{E,s}` maps macro-regular fields to macro-regular fields**, derived from
-`macro_identity` (`MacroStability.LEs_isMacroRegular_lr`, `Bootstrap/Setup/LEsRegular.lean`). Used for
-`w = W₁(s)`, `W₂(s)` in (9.61a) (`mix_deriv_core_bs`): without it the pairing
+`macro_identity` (`MacroStability.LEs_isMacroRegular_lr`, `Bootstrap/Setup/LEsRegular.lean`). Used
+for `w = W₁(s)`, `W₂(s)` in (9.61a) (`mix_deriv_core_bs`): without it the pairing
 `⟨(L_{E,s} − L_E)W₂, W₁⟩_{X^{2k}_{η_}}` cannot be split off, and Proposition 4.10 (`error`), a
 bound on `‖·‖_{X^{2k}_{η_}}` (a Bochner integral, `0` for non-integrable integrands), gives no
 information. -/

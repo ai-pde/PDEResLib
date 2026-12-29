@@ -37,11 +37,14 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 def dilate (A : ℝ) (hA : A ≠ 0) (θ : 𝓢(V, ℂ)) : 𝓢(V, ℂ) :=
   compCLMOfContinuousLinearEquiv ℂ (scaleEquiv A hA) θ
 
+omit [MeasurableSpace V] [BorelSpace V] in
 /-- If `A ≠ 0`, then `dilate A hA θ x` equals `θ (A • x)`. -/
 @[simp] theorem dilate_apply (A : ℝ) (hA : A ≠ 0) (θ : 𝓢(V, ℂ)) (x : V) :
     dilate A hA θ x = θ (A • x) := by
   simp [dilate]
 
+omit [MeasurableSpace V] [BorelSpace V] in
+/-- The dilated Schwartz function is `x ↦ θ (A x)`. -/
 theorem coe_dilate (A : ℝ) (hA : A ≠ 0) (θ : 𝓢(V, ℂ)) :
     ((dilate A hA θ : 𝓢(V, ℂ)) : V → ℂ) = fun x ↦ θ (A • x) :=
   funext (dilate_apply A hA θ)
@@ -107,6 +110,7 @@ def besovNorm (σ : ℝ) (θ : 𝓢(V, ℂ)) (f : V → ℂ) : ℝ≥0∞ :=
   ⨆ (A : ℝ) (hA : 0 < A), ENNReal.ofReal (A ^ ((Module.finrank ℝ V : ℝ) - σ)) *
     eLpNorm (((dilate A hA.ne' θ : 𝓢(V, ℂ)) : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ] f) ∞ volume
 
+/-- A uniform bound for the scaled convolutions bounds the Besov norm of negative index. -/
 theorem besovNorm_le_of_forall {σ : ℝ} {θ : 𝓢(V, ℂ)} {f : V → ℂ} {M : ℝ≥0∞}
     (h : ∀ A : ℝ, ∀ hA : 0 < A, ENNReal.ofReal (A ^ ((Module.finrank ℝ V : ℝ) - σ)) *
       eLpNorm (((dilate A hA.ne' θ : 𝓢(V, ℂ)) : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ] f) ∞ volume

@@ -172,8 +172,11 @@ theorem robin_eq_zero [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 
 /-- **Classical solution of the Poisson–Robin problem** `Δu = f` in `Ω`, `a u + ∂_ν u = g` on
 `∂Ω`, with `u ∈ C²` on a neighbourhood `O` of `Ω̄`. -/
 structure IsPoissonRobinSolution (Ω O : Set E) (a : ℝ) (f g u : E → ℝ) : Prop where
+  /-- `u` is `C²` on `O`. -/
   smooth : ContDiffOn ℝ 2 u O
+  /-- The equation `Δu = f` holds in `Ω`. -/
   pde : ∀ x ∈ Ω, Δ u x = f x
+  /-- The boundary condition `a u + ∂_ν u = g` holds on the boundary. -/
   bc : ∀ x ∈ frontier Ω, a * u x + ⟪gradient u x, outwardNormal Ω x⟫ = g x
 
 /-- **Uniqueness for the Poisson–Robin problem** (`a > 0`) on a bounded connected open `C¹`

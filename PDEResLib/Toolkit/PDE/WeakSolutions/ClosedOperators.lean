@@ -143,11 +143,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 local notation "L" => Lp ℝ 2 μ
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
+/-- An `L²` function is locally integrable on the whole space. -/
 private theorem locallyIntegrableOn_top [IsLocallyFiniteMeasure μ] (f : L) :
     LocallyIntegrableOn (f : E → ℝ) (⊤ : TopologicalSpace.Opens E) μ :=
   ((Lp.memLp f).locallyIntegrable (by norm_num)).locallyIntegrableOn _
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
+/-- Equality almost everywhere gives equality almost everywhere on the open set `⊤`. -/
 private theorem ae_restrict_top {f g : E → ℝ} (h : f =ᵐ[μ] g) :
     f =ᵐ[μ.restrict ((⊤ : TopologicalSpace.Opens E) : Set E)] g :=
   ae_restrict_of_ae h
@@ -168,6 +170,7 @@ def weakLineDerivGraphL2 (v : E) : Submodule ℝ (L × L) where
       (ae_restrict_top (Lp.coeFn_smul c p.2).symm)
 
 omit [FiniteDimensional ℝ E] in
+/-- A pair is in the graph exactly when the second function is the weak derivative of the first. -/
 theorem mem_weakLineDerivGraphL2 {v : E} {p : L × L} :
     p ∈ weakLineDerivGraphL2 μ v ↔ HasWeakLineDeriv μ ⊤ (p.1 : E → ℝ) v (p.2 : E → ℝ) :=
   Iff.rfl
@@ -189,6 +192,7 @@ the set of `f ∈ L²` with a weak derivative along `v` in `L²`. -/
 def weakLineDerivL2 (v : E) : L →ₗ.[ℝ] L :=
   (weakLineDerivGraphL2 μ v).toLinearPMap
 
+/-- The graph of the weak derivative on `L²`. -/
 theorem graph_weakLineDerivL2 (v : E) :
     (weakLineDerivL2 μ v).graph = weakLineDerivGraphL2 μ v :=
   Submodule.toLinearPMap_graph_eq _ weakLineDerivGraphL2_snd_eq_zero

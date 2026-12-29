@@ -65,30 +65,37 @@ partition of `(a, b]` into `N` cells to the mean of `f` over that cell. -/
 def cellAverage (a b : ℝ) (N : ℕ) (f : ℝ → E) (t : ℝ) : E :=
   cellMean a b N f (cellIndex a b N t)
 
+/-- The first division point is `a`. -/
 theorem cellPoint_zero : cellPoint a b N 0 = a := by simp [cellPoint]
 
+/-- The last division point is `b`. -/
 theorem cellPoint_self (hN : N ≠ 0) : cellPoint a b N N = b := by
   simp only [cellPoint]
   field_simp
   ring
 
+/-- Consecutive division points differ by `(b - a) / N`. -/
 theorem cellPoint_succ_sub (k : ℕ) :
     cellPoint a b N (k + 1) - cellPoint a b N k = (b - a) / N := by
   simp only [cellPoint]; push_cast; ring
 
+/-- The division points are increasing. -/
 theorem cellPoint_mono (hab : a ≤ b) : Monotone (cellPoint a b N) := fun k l hkl ↦ by
   have := mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hkl)
     (div_nonneg (sub_nonneg.2 hab) (Nat.cast_nonneg N))
   simp only [cellPoint]
   linarith
 
+/-- Each cell is contained in `(a, b]`. -/
 theorem cell_subset_Ioc (hab : a ≤ b) (hN : N ≠ 0) (hk : k < N) : cell a b N k ⊆ Ioc a b := by
   refine Ioc_subset_Ioc ?_ ?_
   · simpa [cellPoint_zero] using cellPoint_mono (N := N) hab (Nat.zero_le k)
   · simpa [cellPoint_self hN] using cellPoint_mono (N := N) hab (Nat.succ_le_of_lt hk)
 
+/-- The cells are measurable. -/
 theorem measurableSet_cell : MeasurableSet (cell a b N k) := measurableSet_Ioc
 
+/-- Each cell has length `(b - a) / N`. -/
 theorem volume_cell : volume (cell a b N k) = ENNReal.ofReal ((b - a) / N) := by
   rw [cell, Real.volume_Ioc, cellPoint_succ_sub]
 
@@ -129,14 +136,17 @@ theorem cellIndex_lt_and_mem (hab : a < b) (hN : N ≠ 0) {t : ℝ} (ht : t ∈ 
   rw [hx, div_le_iff₀ hδ] at h2
   constructor <;> linarith
 
+/-- On a cell, the cell average is the mean over that cell. -/
 theorem cellAverage_eq_of_mem (hab : a < b) (hN : N ≠ 0) (f : ℝ → E) {t : ℝ}
     (ht : t ∈ cell a b N k) : cellAverage a b N f t = cellMean a b N f k := by
   rw [cellAverage, cellIndex_eq_of_mem hab hN ht]
 
+/-- The index of the cell that contains `t` is measurable in `t`. -/
 theorem measurable_cellIndex : Measurable (cellIndex a b N) :=
   (measurable_of_countable fun n : ℕ ↦ n - 1).comp
     ((measurable_id.sub_const a).div_const _).nat_ceil
 
+/-- The cell average is strongly measurable. -/
 theorem stronglyMeasurable_cellAverage (f : ℝ → E) :
     StronglyMeasurable (cellAverage a b N f) :=
   (StronglyMeasurable.of_discrete (f := cellMean a b N f)).comp_measurable measurable_cellIndex
@@ -215,11 +225,13 @@ theorem norm_cellMean_le (hab : a < b) (hN : N ≠ 0) (hk : k < N) {f : ℝ → 
 
 /-! ### The cell average is a contraction of `Lᵖ` -/
 
+/-- The cell average is constant almost everywhere on each cell. -/
 theorem cellAverage_ae_eq (hab : a < b) (hN : N ≠ 0) (f : ℝ → E) :
     cellAverage a b N f =ᵐ[volume.restrict (cell a b N k)] fun _ ↦ cellMean a b N f k :=
   (ae_restrict_mem measurableSet_cell).mono fun _ ht ↦ cellAverage_eq_of_mem hab hN f ht
 
 omit [NormedSpace ℝ E] in
+/-- A function that is almost everywhere strongly measurable on `(a, b)` is so on each cell. -/
 theorem aestronglyMeasurable_restrict_cell (hab : a < b) (hN : N ≠ 0) (hk : k < N) {f : ℝ → E}
     (hf : AEStronglyMeasurable f (volume.restrict (Ioo a b))) :
     AEStronglyMeasurable f (volume.restrict (cell a b N k)) := by

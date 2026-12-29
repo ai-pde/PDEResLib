@@ -107,6 +107,8 @@ theorem pd_iterate_comm {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (i j : Fin n) 
     funext x
     exact pd_comm ((contDiff_pd_iterate hf j k).of_le (WithTop.coe_le_coe.mpr le_top)) i j x
 
+/-- A partial derivative commutes with the iterated derivative `foldrDeriv L α` of a smooth
+function. -/
 theorem pd_foldrDeriv_comm {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (L : List (Fin n))
     (α : Fin n → ℕ) (i : Fin n) : pd i (foldrDeriv L α f) = foldrDeriv L α (pd i f) := by
   induction L with
@@ -149,6 +151,7 @@ theorem foldrDeriv_add_single {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (L : Lis
       rw [ih hL' hi', pd_iterate_comm (contDiff_foldrDeriv hf L α) i j]
       simp [hij]
 
+/-- The iterated derivative of multi-index `0` is the function itself. -/
 theorem foldrDeriv_zero (L : List (Fin n)) (f : E → ℝ) : foldrDeriv L 0 f = f := by
   induction L with
   | nil => rfl
@@ -495,10 +498,12 @@ theorem hasCompactSupport_multiDeriv {f : E → ℝ} (hf : HasCompactSupport f) 
 
 /-! ### Constant multiples -/
 
+/-- A constant factor comes out of a partial derivative, as an identity of functions. -/
 theorem pd_const_mul_fun (c : ℝ) {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (i : Fin n) :
     pd i (fun x ↦ c * f x) = fun x ↦ c * pd i f x :=
   funext fun x ↦ pd_const_mul i c (differentiable_of_contDiff_top hf x)
 
+/-- A constant factor comes out of an iterated partial derivative. -/
 theorem pd_iterate_const_mul (c : ℝ) {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (i : Fin n) (k : ℕ) :
     (pd i)^[k] (fun x ↦ c * f x) = fun x ↦ c * (pd i)^[k] f x := by
   induction k with
@@ -507,6 +512,7 @@ theorem pd_iterate_const_mul (c : ℝ) {f : E → ℝ} (hf : ContDiff ℝ ∞ f)
     rw [Function.iterate_succ_apply', ih, Function.iterate_succ_apply',
       pd_const_mul_fun c (contDiff_pd_iterate hf i k) i]
 
+/-- A constant factor comes out of the iterated derivative `foldrDeriv L α`. -/
 theorem foldrDeriv_const_mul (c : ℝ) {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (L : List (Fin n))
     (α : Fin n → ℕ) : foldrDeriv L α (fun x ↦ c * f x) = fun x ↦ c * foldrDeriv L α f x := by
   induction L with

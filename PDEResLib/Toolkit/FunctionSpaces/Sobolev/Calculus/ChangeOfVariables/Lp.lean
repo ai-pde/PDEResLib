@@ -181,6 +181,8 @@ theorem lintegral_image_le_of_abs_det_le (hs : MeasurableSet s)
   exact hdet x hx
 
 omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
+/-- A map with a derivative at every point of a measurable set is almost everywhere measurable
+there. -/
 private theorem aemeasurable_of_hasFDerivWithinAt (hs : MeasurableSet s)
     (hΦ' : ∀ x ∈ s, HasFDerivWithinAt Φ (Φ' x) s x) : AEMeasurable Φ (μ.restrict s) :=
   ContinuousOn.aemeasurable (fun x hx ↦ (hΦ' x hx).continuousWithinAt) hs

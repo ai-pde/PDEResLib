@@ -223,10 +223,15 @@ def xNormSq (φ1 : R3 → ℝ) (η ϖ : ℝ) (n : ℕ) (W : R3 → St5) : ℝ :=
 
 /-- The parameters of `X^n_η`: the weight `φ₁ > 0`, the exponent `η`, and `ϖ > 0`. -/
 structure XPar where
+  /-- The weight `φ₁`. -/
   φ1 : R3 → ℝ
+  /-- The weight `φ₁` is continuous. -/
   continuous_φ1 : Continuous φ1
+  /-- The decay exponent `η`. -/
   η : ℝ
+  /-- The constant `ϖ`. -/
   ϖ : ℝ
+  /-- The constant `ϖ` is positive. -/
   ϖ_pos : 0 < ϖ
 
 /-! #### Algebraic properties on radial test fields -/
@@ -360,7 +365,8 @@ R3 → St5) W + xInner p.φ1 p.η p.ϖ n (V : R3 → St5) W`. -/
 theorem xInner_add_left' :
     xInner p.φ1 p.η p.ϖ n ((U + V : radialTest) : R3 → St5) W =
       xInner p.φ1 p.η p.ϖ n (U : R3 → St5) W + xInner p.φ1 p.η p.ϖ n (V : R3 → St5) W := by
-  have hU := U.property.1; have hV := V.property.1; have hW := W.property.1; have hWc := W.property.2.1
+  have hU := U.property.1
+  have hV := V.property.1; have hW := W.property.1; have hWc := W.property.2.1
   have hl : l2Inner p.η ((U + V : radialTest) : R3 → St5) W =
       l2Inner p.η (U : R3 → St5) W + l2Inner p.η (V : R3 → St5) W := by
     unfold l2Inner
@@ -460,7 +466,8 @@ theorem eq_zero_of_xInner_self (W : radialTest)
   have hc : Continuous fun X ↦ bracket X ^ p.η * wNormSq ((W : R3 → St5) X) :=
     (continuous_bracket_rpow _).mul (by have := W.property.1.continuous; unfold wNormSq; fun_prop)
   have hi : Integrable fun X ↦ bracket X ^ p.η * wNormSq ((W : R3 → St5) X) :=
-    hc.integrable_of_hasCompactSupport (W.property.2.1.mono fun X hX h0 ↦ hX (by simp [h0, wNormSq]))
+    hc.integrable_of_hasCompactSupport
+      (W.property.2.1.mono fun X hX h0 ↦ hX (by simp [h0, wNormSq]))
   have hnn : 0 ≤ fun X ↦ bracket X ^ p.η * wNormSq ((W : R3 → St5) X) := fun X ↦
     mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le (wNormSq_nonneg _)
   have hz := (integral_eq_zero_iff_of_nonneg hnn hi).1 hL
@@ -483,8 +490,10 @@ namespace PreX
 
 variable {p : XPar} {n : ℕ}
 
+/-- The additive group structure of the radial test fields. -/
 instance : AddCommGroup (PreX p n) := inferInstanceAs (AddCommGroup ↥radialTest)
 
+/-- The complex vector space structure of the radial test fields. -/
 instance : Module ℂ (PreX p n) := inferInstanceAs (Module ℂ ↥radialTest)
 
 /-- The underlying field. -/
@@ -501,9 +510,11 @@ def toFun (W : PreX p n) : R3 → St5 := (show ↥radialTest from W).val
   smul_left V W c := xInner_smul_left p n V W c
   definite W h := eq_zero_of_xInner_self p n W h
 
+/-- The norm of `X^n_η` on the radial test fields. -/
 instance : NormedAddCommGroup (PreX p n) :=
   @InnerProductSpace.Core.toNormedAddCommGroup ℂ _ _ _ _ core
 
+/-- The inner product of `X^n_η` on the radial test fields. -/
 instance : InnerProductSpace ℂ (PreX p n) := InnerProductSpace.ofCore core.toCore
 
 end PreX

@@ -63,7 +63,8 @@ theorem exists_contDiff_ae_eq_of_local_frontier {m : ℕ∞} {Ω : Opens E}
   refine ⟨fun y ↦ ∑ o, ψ o y • w o y, ContDiff.sum fun o _ ↦ ?_, ?_⟩
   · rcases o with _ | i
     · exact contDiff_smul_of_tsupport_subset (hψm none) Ω.isOpen (hψ0.trans hΩi.subset) hg₀
-    · exact contDiff_smul_of_tsupport_subset (hψm (some i)) (hVo _ i.val.property) (hψi i) (hg _ i.val.property)
+    · exact contDiff_smul_of_tsupport_subset (hψm (some i)) (hVo _ i.val.property) (hψi i)
+        (hg _ i.val.property)
   · have hterm : ∀ o, ∀ᵐ y ∂μ.restrict Ω, ψ o y • u y = ψ o y • w o y := by
       rintro (_ | i)
       · filter_upwards [hug₀] with y hy

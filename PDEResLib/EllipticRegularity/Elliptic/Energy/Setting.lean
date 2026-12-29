@@ -6,19 +6,19 @@ import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 # Energy settings and abstract De Giorgi classes
 
 An `EnergySetting` is a ball family together with, for each ball, a set of **admissible pairs**
-`(u, g)` — `g ≥ 0` plays the role of `|∇u|` — closed under restriction, `u ↦ a u + b` (`g ↦ a g`) and
-`u ↦ −u`, with `u ∈ Lᵖ` on the ball, satisfying the two inequalities De Giorgi's method uses
+`(u, g)` — `g ≥ 0` plays the role of `|∇u|` — closed under restriction, `u ↦ a u + b` (`g ↦ a g`)
+and `u ↦ −u`, with `u ∈ Lᵖ` on the ball, satisfying the two inequalities De Giorgi's method uses
 (`ν ≥ 1` is the Sobolev gain, `ν = d` in `ℝᵈ`):
 
 * **localized Sobolev inequality**: for `ρ < r`,
-  `‖(u−k)₊‖_{Lᵖ(B_ρ)} ≤ S (|B_r ∩ {u>k}| / |B_r|)^{1/ν} (r ‖g‖_{Lᵖ(B_r ∩ {u>k})} + r/(r−ρ) ‖(u−k)₊‖_{Lᵖ(B_r)})`
-  (cutoff + Sobolev on the support);
+  `‖(u−k)₊‖_{Lᵖ(B_ρ)} ≤ S (|B_r ∩ {u>k}| / |B_r|)^{1/ν} (r ‖g‖_{Lᵖ(B_r ∩ {u>k})} + r/(r−ρ)
+  ‖(u−k)₊‖_{Lᵖ(B_r)})` (cutoff + Sobolev on the support);
 * **isoperimetric (De Giorgi) inequality**: for `k < h` with `|B_r ∩ {u ≤ k}| ≠ 0`,
   `(h−k) |B_r ∩ {u ≥ h}| |B_r ∩ {u ≤ k}|^{1−1/ν} ≤ C_I r |B_r|^{1−1/ν} ∫_{B_r ∩ {k<u<h}} g`.
 
-Instances: `ℝᵈ` with `(u, |∇u|)`, `u ∈ W^{1,p}` (`Abstract/Elliptic/Energy/Euclidean.lean`); later weighted (`A₂`,
-`|y|^a`) settings, Carnot groups, metric measure spaces — each only proves its own Sobolev and
-isoperimetric inequalities.
+Instances: `ℝᵈ` with `(u, |∇u|)`, `u ∈ W^{1,p}` (`Abstract/Elliptic/Energy/Euclidean.lean`); later
+weighted (`A₂`, `|y|^a`) settings, Carnot groups, metric measure spaces — each only proves its own
+Sobolev and isoperimetric inequalities.
 
 **De Giorgi classes** `DG⁺`, `DG⁻` on `B(x, R)`: Caccioppoli inequalities for all truncations on all
 balls inside `B(x, R)`; `dgClass` is the resulting ball class (`isBallClass_dgClass`).
@@ -144,7 +144,8 @@ theorem MemDGPlus.affine {γ : ℝ} {x : X} {R : ℝ} {u g : X → ℝ} (h : Mem
     rw [this, ← mul_zero a, ← mul_max_of_nonneg _ _ ha.le, mul_zero,
       Real.mul_rpow ha.le (le_max_right _ _), ENNReal.ofReal_mul (by positivity)]
   simp only [hset, hL, hR']
-  rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+  rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+    lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
     mul_left_comm]
   gcongr
   exact h x₀ r hr ρ hρ hρr _

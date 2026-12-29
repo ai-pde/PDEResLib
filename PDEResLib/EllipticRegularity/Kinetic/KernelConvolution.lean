@@ -75,6 +75,7 @@ theorem conv_eq_mk (hT : IsKernel μ T) {k f : X → ℝ} (hk : AEStronglyMeasur
   simp only [Function.comp_apply] at h1
   rw [h1, h2]
 
+/-- The kernel convolution of strongly measurable functions is strongly measurable. -/
 private theorem stronglyMeasurable_conv [SFinite μ] (hT : IsKernel μ T) {k f : X → ℝ}
     (hk : StronglyMeasurable k) (hf : StronglyMeasurable f) :
     StronglyMeasurable (conv μ T k f) :=
@@ -241,7 +242,8 @@ section Endpoints
 
 /-- **Young's inequality, `q = ∞`** (Hölder): for `1/p + 1/r = 1`,
 `‖k ⋆ f‖_{L^∞} ≤ ‖k‖_{L^r} ‖f‖_{L^p}`. -/
-theorem eLpNorm_conv_le_top [SFinite μ] (hT : IsKernel μ T) {k f : X → ℝ} (hk : AEStronglyMeasurable k μ)
+theorem eLpNorm_conv_le_top [SFinite μ] (hT : IsKernel μ T) {k f : X → ℝ}
+    (hk : AEStronglyMeasurable k μ)
     (hf : AEStronglyMeasurable f μ) {p r : ℝ} (hpr : p.HolderConjugate r) :
     eLpNorm (conv μ T k f) ∞ μ ≤
       eLpNorm k (ENNReal.ofReal r) μ * eLpNorm f (ENNReal.ofReal p) μ := by
@@ -335,7 +337,8 @@ theorem eLpNorm_conv_le_of_inv_add_inv [SFinite μ] (hT : IsKernel μ T) {k f : 
     eLpNorm (conv μ T k f) q μ ≤ eLpNorm k r μ * eLpNorm f p μ := by
   have hconv : AEStronglyMeasurable (conv μ T k f) μ := by
     rw [conv_eq_mk hT hk hf]
-    exact (stronglyMeasurable_conv hT hk.stronglyMeasurable_mk hf.stronglyMeasurable_mk).aestronglyMeasurable
+    exact (stronglyMeasurable_conv hT hk.stronglyMeasurable_mk
+      hf.stronglyMeasurable_mk).aestronglyMeasurable
   have hp0 : p ≠ 0 := (lt_of_lt_of_le zero_lt_one hp).ne'
   have hr0 : r ≠ 0 := (lt_of_lt_of_le zero_lt_one hr).ne'
   have hpinv : p⁻¹ ≤ 1 := ENNReal.inv_le_one.mpr hp
@@ -503,7 +506,7 @@ theorem setLIntegral_enorm_le_wnorm {g : X → ℝ} (hg : AEMeasurable g μ) {p 
   rcases eq_or_ne (μ E) 0 with hE0 | hE0
   · rw [Measure.restrict_eq_zero.2 hE0, lintegral_zero_measure]; exact zero_le
   rcases eq_or_ne W ⊤ with hWt | hWt
-  · rw [hWt, ENNReal.mul_top (by simp [ENNReal.ofReal_eq_zero]; positivity),
+  · rw [hWt, ENNReal.mul_top (by simp only [ne_eq, ENNReal.ofReal_eq_zero, not_le]; positivity),
       ENNReal.top_mul (ENNReal.rpow_pos (pos_iff_ne_zero.2 hE0) hEfin).ne']
     exact le_top
   -- layer cake on `μ|_E`

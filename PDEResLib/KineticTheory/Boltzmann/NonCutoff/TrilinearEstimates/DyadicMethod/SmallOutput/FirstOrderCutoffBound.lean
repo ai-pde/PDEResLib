@@ -118,7 +118,8 @@ theorem HasAngularTailBound.enorm_integral_cutoff_firstOrder_le
   have hpair := lintegral_lintegral_firstOrder_velocity_pairing_le hA hg.eNorm hH.eNorm hJ
   simpa only [J, eLpNorm_eNorm _ hg.aestronglyMeasurable,
     eLpNorm_eNorm _ hH.aestronglyMeasurable,
-    eLpNorm_eNorm _ ((T.smooth 1).continuous_fderiv one_ne_zero).aestronglyMeasurable] using mul_le_mul_right hpair _
+    eLpNorm_eNorm _ ((T.smooth 1).continuous_fderiv
+      one_ne_zero).aestronglyMeasurable] using mul_le_mul_right hpair _
 
 /-- The averaged first-order cutoff estimate with a bounded kinetic
 coefficient and an (L^1) partner input. The radius (a) is used to split
@@ -151,7 +152,8 @@ theorem HasAngularTailBound.enorm_integral_cutoff_firstOrder_le_one
     hg.eNorm hH.eNorm hJ hQ ha
   simpa only [J, eLpNorm_eNorm _ hg.aestronglyMeasurable,
     eLpNorm_eNorm _ hH.aestronglyMeasurable,
-    eLpNorm_eNorm _ ((T.smooth 1).continuous_fderiv one_ne_zero).aestronglyMeasurable] using mul_le_mul_right hpair
+    eLpNorm_eNorm _ ((T.smooth 1).continuous_fderiv
+      one_ne_zero).aestronglyMeasurable] using mul_le_mul_right hpair
     (ENNReal.ofReal (M * C * angularMomentConst 3 s * R ^ (2 - 2 * s)) *
       ENNReal.ofReal (r ^ (2 * s - 2)))
 

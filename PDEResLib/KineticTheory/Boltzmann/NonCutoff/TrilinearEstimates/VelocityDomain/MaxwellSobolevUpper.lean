@@ -16,10 +16,13 @@ open NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
+
 /-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
+
 /-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ s l 2`. -/
 local notation "H" "[" s "," l "]" => WeightedBesselPotentialSpace V ℂ s l 2
 

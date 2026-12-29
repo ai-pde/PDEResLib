@@ -67,7 +67,8 @@ theorem exists_faberKrahn (hd : 0 < d) {s : ℝ} (hs : 0 < s) :
       ∫⁻ x in ball x₀ ρ', ENNReal.ofReal (w x ^ 2) ≤
         ENNReal.ofReal C * volume A ^ (2 * s / d) *
           ((∫⁻ x in ball x₀ ρ, ∫⁻ y in ball x₀ ρ, K s w x y) +
-            ENNReal.ofReal ((ρ - ρ') ^ (-(2 * s))) * ∫⁻ x in ball x₀ ρ, ENNReal.ofReal (w x ^ 2)) := by
+            ENNReal.ofReal ((ρ - ρ') ^ (-(2 * s))) * ∫⁻ x in ball x₀ ρ,
+            ENNReal.ofReal (w x ^ 2)) := by
   set V := (volume (ball (0 : E) 1)).toReal
   have hV : 0 < V := volume_real_ball_pos d
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
@@ -129,7 +130,8 @@ theorem exists_faberKrahn (hd : 0 < d) {s : ℝ} (hs : 0 < s) :
         Real.rpow_add (by positivity), Real.rpow_one]
       field_simp
     calc ∫⁻ x in ball x₀ ρ', ENNReal.ofReal (w x ^ 2)
-        = ENNReal.ofReal c⁻¹ * (ENNReal.ofReal c * ∫⁻ x in ball x₀ ρ', ENNReal.ofReal (w x ^ 2)) := by
+        = ENNReal.ofReal c⁻¹ * (ENNReal.ofReal c * ∫⁻ x in ball x₀ ρ',
+        ENNReal.ofReal (w x ^ 2)) := by
           rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), inv_mul_cancel₀ hc.ne',
             ENNReal.ofReal_one, one_mul]
       _ ≤ ENNReal.ofReal ((2 / V) ^ (1 + γ) * a ^ γ) * G := by rw [hcinv]; gcongr

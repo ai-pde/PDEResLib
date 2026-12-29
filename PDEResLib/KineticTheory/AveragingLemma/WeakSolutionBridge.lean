@@ -151,7 +151,8 @@ private theorem integral_transportAdjoint_eq
       (𝓝 (∫ q, f q.1 q.2 * transportAdjoint ψ q ∂μT)) := by
     refine tendsto_integral_of_dominated_convergence
       (fun q ↦ ‖f q.1 q.2 * transportAdjoint ψ q‖ + C₀ * ‖f q.1 q.2 * (‖q.2.2‖ * ψ q)‖)
-      (fun n ↦ hf.aestronglyMeasurable.mul (continuous_transportAdjoint (htest n)).aestronglyMeasurable)
+      (fun n ↦ hf.aestronglyMeasurable.mul
+        (continuous_transportAdjoint (htest n)).aestronglyMeasurable)
       ((hf.integrable_mul h₃).norm.add ((hf.integrable_mul h₂).norm.const_mul C₀))
       (fun n ↦ ae_of_all _ fun q ↦ ?_) (ae_of_all _ fun q ↦ ?_)
     · rw [transportAdjoint_cutoff_mul (hζs n) hψ, norm_mul]
@@ -165,7 +166,8 @@ private theorem integral_transportAdjoint_eq
         exact div_le_self hC₀ (by linarith [Nat.cast_nonneg (α := ℝ) n])
       have ha : ‖ζ n q.2.1 * ζ n q.2.2 * transportAdjoint ψ q‖ ≤ ‖transportAdjoint ψ q‖ := by
         rw [norm_mul, norm_mul, Real.norm_of_nonneg hI1.1, Real.norm_of_nonneg hI2.1]
-        exact mul_le_of_le_one_left (norm_nonneg _) ((mul_le_of_le_one_left hI2.1 hI1.2).trans hI2.2)
+        exact mul_le_of_le_one_left (norm_nonneg _)
+          ((mul_le_of_le_one_left hI2.1 hI1.2).trans hI2.2)
       have hb : ‖fderiv ℝ (ζ n) q.2.1 q.2.2 * ζ n q.2.2 * ψ q‖ ≤ C₀ * ‖q.2.2‖ * ‖ψ q‖ := by
         rw [norm_mul, norm_mul, Real.norm_of_nonneg hI2.1]
         exact mul_le_mul_of_nonneg_right
@@ -195,6 +197,7 @@ private theorem integral_transportAdjoint_eq
 
 /-- The space of square-integrable functions `Lp ℂ 2 (volume : Measure (Vel d))`. -/
 local notation "L²ᵥ" => Lp ℂ 2 (volume : Measure (Vel d))
+
 /-- The space of square-integrable functions `Lp L²ᵥ 2 (volume : Measure (TimeSpace d))`. -/
 local notation "L²ₜₓ" => Lp L²ᵥ 2 (volume : Measure (TimeSpace d))
 
@@ -247,7 +250,8 @@ private theorem memLp_of_restrict {X : ℝ × (Vel d × Vel d) → ℂ} (h : Mem
     by_cases hq : q.1 ∈ Ioo 0 T
     · exact indicator_of_mem (mk_mem_prod hq (mem_univ _)) X
     · rw [indicator_of_notMem (s := Ioo 0 T ×ˢ univ) (fun h ↦ hq h.1), hX q hq]
-  rw [← hind, memLp_indicator_iff_restrict (measurableSet_Ioo.prod MeasurableSet.univ).nullMeasurableSet,
+  rw [← hind, memLp_indicator_iff_restrict
+    (measurableSet_Ioo.prod MeasurableSet.univ).nullMeasurableSet,
     ← restrict_eq_volume_restrict]
   exact h
 
@@ -541,7 +545,8 @@ theorem isWeakWholeSpaceTransport_of_isWeakSolution
       {F : ℝ → Vel d × Vel d → ℝ} (hF : MemLp (fun q : ℝ × (Vel d × Vel d) ↦ F q.1 q.2) 2 μT) :
       MemLp (fun q : ℝ × (Vel d × Vel d) ↦ g q.1 * F q.1 q.2) 2 μT := by
     obtain ⟨C, hC⟩ := exists_bound_of_vanish hg hg0
-    refine hF.of_le_mul (c := C) ((hg.comp continuous_fst).aestronglyMeasurable.mul hF.aestronglyMeasurable)
+    refine hF.of_le_mul (c := C)
+      ((hg.comp continuous_fst).aestronglyMeasurable.mul hF.aestronglyMeasurable)
       (ae_of_all _ fun q ↦ ?_)
     rw [norm_mul]
     exact mul_le_mul_of_nonneg_right (hC _) (norm_nonneg _)

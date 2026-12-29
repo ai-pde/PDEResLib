@@ -1029,7 +1029,7 @@ theorem we_core (η : ℝ) (N : ℕ) : ∃ K : ℝ, 0 < K ∧ ∀ R : ℝ, 0 < R
   set a := fun j ↦ aI Wt η R j u
   by_cases hfin : bT = ⊤ ∨ a 0 = ⊤
   · have : bT + a 0 = ⊤ := by rcases hfin with h | h <;> simp [h]
-    rw [this, ENNReal.mul_top (by simp; positivity)]
+    rw [this, ENNReal.mul_top (by simp only [ne_eq, ENNReal.ofReal_eq_zero, not_le]; positivity)]
     exact le_top
   push Not at hfin
   obtain ⟨hbT, ha0⟩ := hfin

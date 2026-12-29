@@ -280,6 +280,8 @@ section Approximation
 variable [μ.IsAddHaarMeasure] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   [CompleteSpace F] {Ω : Opens E} {p : ℝ≥0∞} {k : ℕ} {f : E → F}
 
+/-- The dilations `t^j D(c + t(x - c))` converge to `D` in `L^p` as `t ↑ 1` on a bounded star-shaped
+set. -/
 private theorem tendsto_eLpNorm_smul_comp_homothety_sub {S : Set E} {D : E → F}
     (hS : IsOpen S) (hb : Bornology.IsBounded S) (c : E)
     (hstar' : ∀ x ∈ S, ∀ t ∈ Ioc (0 : ℝ) 1, c + t • (x - c) ∈ S)
@@ -291,7 +293,8 @@ private theorem tendsto_eLpNorm_smul_comp_homothety_sub {S : Set E} {D : E → F
     have h : Tendsto (fun t : ℝ ↦ |t ^ j - 1|) (𝓝[<] 1) (𝓝 |(1 : ℝ) ^ j - 1|) :=
       ((Continuous.tendsto (by fun_prop) 1).mono_left nhdsWithin_le_nhds)
     simpa using ENNReal.tendsto_ofReal h
-  have h2 := ENNReal.Tendsto.mul hpow (Or.inr (by rw [zero_add]; exact hD.eLpNorm_ne_top)) (h1.add_const
+  have h2 := ENNReal.Tendsto.mul hpow (Or.inr (by rw [zero_add]; exact hD.eLpNorm_ne_top))
+    (h1.add_const
     (eLpNorm D p (μ.restrict S))) (Or.inr ENNReal.zero_ne_top)
   rw [zero_mul] at h2
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
@@ -314,7 +317,7 @@ private theorem tendsto_eLpNorm_smul_comp_homothety_sub {S : Set E} {D : E → F
     (g := fun x ↦ D (c + t • (x - c)) - D x) (μ := μ.restrict S) hp
   refine hsum.trans (add_le_add ?_ le_rfl)
   refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm1 (Eventually.of_forall fun x ↦ ?_) p).trans
-    (mul_le_mul' le_rfl (eLpNorm_le_eLpNorm_sub_add hDT hD.aestronglyMeasurable hp))
+    (mul_le_mul' le_rfl (eLpNorm_le_eLpNorm_sub_add hp))
   rw [norm_smul, Real.norm_eq_abs]
 
 /-- **Approximation up to the boundary on star-shaped domains**, quantitative form: let `Ω` be

@@ -4,15 +4,16 @@ import Mathlib.Algebra.Order.Star.Real
 /-!
 # Pucci extremal operators
 
-For ellipticity constants `0 < λ ≤ Λ`, the **Pucci extremal operators** on symmetric `d × d` matrices
-are
+For ellipticity constants `0 < λ ≤ Λ`, the **Pucci extremal operators** on symmetric `d × d`
+matrices are
 
   `𝓜⁺(M) = sup_{A ∈ 𝒜} tr(A M)`,   `𝓜⁻(M) = inf_{A ∈ 𝒜} tr(A M)`,
 
-where `𝒜 = 𝒜_{λ,Λ}` is the set of symmetric matrices with `λ I ≤ A ≤ Λ I` (`ellipticSet`); equivalently
-`𝓜⁺(M) = Λ Σ_{eᵢ > 0} eᵢ + λ Σ_{eᵢ < 0} eᵢ` in terms of the eigenvalues of `M`. Every uniformly
-elliptic linear or fully nonlinear operator lies between them, which is why the Krylov–Safonov theory
-is stated for the classes defined by `𝓜⁻` and `𝓜⁺` (Caffarelli–Cabré, Chapter 2).
+where `𝒜 = 𝒜_{λ,Λ}` is the set of symmetric matrices with `λ I ≤ A ≤ Λ I` (`ellipticSet`);
+equivalently `𝓜⁺(M) = Λ Σ_{eᵢ > 0} eᵢ + λ Σ_{eᵢ < 0} eᵢ` in terms of the eigenvalues of `M`. Every
+uniformly elliptic linear or fully nonlinear operator lies between them, which is why the
+Krylov–Safonov theory is stated for the classes defined by `𝓜⁻` and `𝓜⁺` (Caffarelli–Cabré, Chapter
+2).
 
 * `pucciMinus_eq_neg_pucciPlus` — `𝓜⁻(M) = −𝓜⁺(−M)`;
 * `pucciPlus_add_le`, `pucciMinus_add_le`, … — the chain
@@ -74,7 +75,8 @@ theorem trace_mul_le_of_posSemidef {A P : Matrix (Fin d) (Fin d) ℝ}
   have := trace_mul_nonneg_of_posSemidef hA.2.2 hP
   rwa [sub_mul, trace_sub, smul_mul_assoc, one_mul, trace_smul, smul_eq_mul, sub_nonneg] at this
 
-/-- For `A ∈ 𝒜_{λ,Λ}`, `λ ≥ 0`: `tr(A M) ≤ Λ tr(I + M Mᵀ) / 2` (from `tr(A (I − M)(I − M)ᵀ) ≥ 0`). -/
+/-- For `A ∈ 𝒜_{λ,Λ}`, `λ ≥ 0`: `tr(A M) ≤ Λ tr(I + M Mᵀ) / 2` (from `tr(A (I − M)(I − M)ᵀ) ≥ 0`).
+-/
 theorem trace_mul_le_bound (hl : 0 ≤ lam) {A : Matrix (Fin d) (Fin d) ℝ}
     (hA : A ∈ ellipticSet d lam Lam) (M : Matrix (Fin d) (Fin d) ℝ) :
     (A * M).trace ≤ Lam * (1 + M * Mᵀ).trace / 2 := by

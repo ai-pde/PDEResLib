@@ -99,17 +99,28 @@ and `‖F‖ ≤ M` on `closedBall x₀ 2`; for every initial point `x ∈ close
 `Y x : ℝ → (E →L[ℝ] E)` solves the variational equation `Y' = DF (α x t) ∘ Y`, `Y 0 = id`. -/
 structure FlowSetup (F : E → E) (x₀ : E) (C M ε : ℝ) (α : E → ℝ → E)
     (Y : E → ℝ → E →L[ℝ] E) : Prop where
+  /-- The field is `C¹`. -/
   contDiff : ContDiff ℝ 1 F
+  /-- The bound of the derivative is positive. -/
   C_pos : 0 < C
+  /-- The bound of the field is nonnegative. -/
   M_nonneg : 0 ≤ M
+  /-- The existence time is positive. -/
   ε_pos : 0 < ε
+  /-- The field is bounded by `M` on the ball of radius `2`. -/
   normF : ∀ p ∈ closedBall x₀ 2, ‖F p‖ ≤ M
+  /-- The derivative of the field is bounded by `C` on the ball of radius `2`. -/
   normDF : ∀ p ∈ closedBall x₀ 2, ‖fderiv ℝ F p‖ ≤ C
+  /-- The flow starts at the initial point. -/
   init : ∀ x ∈ closedBall x₀ 1, α x 0 = x
+  /-- The flow solves the differential equation on `[-ε, ε]`. -/
   deriv : ∀ x ∈ closedBall x₀ 1, ∀ t ∈ Icc (-ε) ε,
     HasDerivWithinAt (α x) (F (α x t)) (Icc (-ε) ε) t
+  /-- The flow stays in the ball of radius `2`. -/
   mem : ∀ x ∈ closedBall x₀ 1, ∀ t ∈ Icc (-ε) ε, α x t ∈ closedBall x₀ 2
+  /-- The solution of the variational equation starts at the identity. -/
   Yinit : ∀ x ∈ closedBall x₀ 1, Y x 0 = ContinuousLinearMap.id ℝ E
+  /-- `Y` solves the variational equation along the flow. -/
   Yderiv : ∀ x ∈ closedBall x₀ 1, ∀ t ∈ Icc (-ε) ε,
     HasDerivWithinAt (Y x) ((fderiv ℝ F (α x t)).comp (Y x t)) (Icc (-ε) ε) t
 
@@ -200,7 +211,8 @@ theorem exists_flowSetup {F : E → E} (hF : ContDiff ℝ 1 F) (x₀ : E) :
               _ ≤ C * 2 := mul_le_mul (hCF _ (hαm x hx t ht)) hZ' (norm_nonneg _) hC0.le
               _ = 2 * C := by ring
           mul_max_le := by
-            simp only [sub_zero, zero_sub, neg_neg, max_self, Real.coe_toNNReal (2 * C) (by linarith)]
+            simp only [sub_zero, zero_sub, neg_neg, max_self,
+              Real.coe_toNNReal (2 * C) (by linarith)]
             norm_num
             exact hCε }
       obtain ⟨Yx, h0, hd, -⟩ := hPL'.exists_forall_hasDerivWithinAt_Icc_mem_closedBall
@@ -483,7 +495,8 @@ theorem hasFDerivAt_flow [FiniteDimensional ℝ E] (S : FlowSetup F x₀ C M ε 
   rw [Metric.eventually_nhds_iff]
   refine ⟨min (min δ₁ (1 - ‖x - x₀‖)) (min (min (t + ε) (ε - t))
     (min (c₁ / (C * M + 1)) (c₁ / (C * N + 1)))), ?_, ?_⟩
-  · exact lt_min (lt_min hδ₁ hxb) (lt_min (lt_min htb1 htb2) (lt_min (by positivity) (by positivity)))
+  · exact lt_min (lt_min hδ₁ hxb)
+      (lt_min (lt_min htb1 htb2) (lt_min (by positivity) (by positivity)))
   rintro ⟨h, τ⟩ hp
   rw [dist_zero_right] at hp
   simp only [lt_min_iff] at hp

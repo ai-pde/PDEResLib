@@ -20,6 +20,7 @@ local notation "V" => Vel 3
 local notation "S" => 𝓢(V, ℝ)
 local notation "Z" => (V × V) × sphere (0 : V) 1
 
+/-- The regularized modulus `f² / √(f² + ε²)` of a Schwartz function is a Schwartz function. -/
 private theorem exists_schwartz_regularized_abs (f : S) {ε : ℝ} (hε : 0 < ε) :
     ∃ g : S, ∀ v, g v = f v ^ 2 / Real.sqrt (f v ^ 2 + ε ^ 2) := by
   let q (v : V) := ε⁻¹ * f v
@@ -39,6 +40,8 @@ private theorem exists_schwartz_regularized_abs (f : S) {ε : ℝ} (hε : 0 < ε
   generalize Real.sqrt (1 + ‖ε⁻¹ * f v‖ ^ 2) = b
   ring
 
+/-- The modulus of a Schwartz function is the pointwise limit of nonnegative Schwartz functions
+below it. -/
 private theorem exists_schwartz_tendsto_abs (f : S) :
     ∃ g : ℕ → S, (∀ n v, 0 ≤ g n v ∧ g n v ≤ |f v|) ∧
       ∀ v, Tendsto (fun n ↦ g n v) atTop (𝓝 |f v|) := by

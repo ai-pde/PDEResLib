@@ -99,7 +99,8 @@ theorem div_bilinearAntidiv {n : ℕ} (Φ : SDiff (Fin (n + 1))) {f h : (Fin (n 
   have hB : IsPeriodic (Torus.bilinearAntidiv ft h) :=
     hftp.bilinearAntidiv (hftc.of_le (by exact_mod_cast le_top)) hh hhc.continuous
   have hBc : ContDiff ℝ ∞ (Torus.bilinearAntidiv ft h) := contDiff_bilinearAntidiv_smooth hftc hhc
-  have hdiv := div_bilinearAntidiv_eq_sub_integral hftp (hftc.of_le (WithTop.coe_le_coe.2 le_top)) hh
+  have hdiv := div_bilinearAntidiv_eq_sub_integral hftp
+    (hftc.of_le (WithTop.coe_le_coe.2 le_top)) hh
     (hhc.of_le (by exact_mod_cast le_top)) hh0
   have hmean : ∫ y, ft y * h y ∂(vol (Fin (n + 1))) = ∫ y, f y * h (Φ y) ∂(vol (Fin (n + 1))) :=
     (Φ.integral_mul_comp hf hh).symm
@@ -183,7 +184,8 @@ theorem eLpNorm_bilinearAntidiv_nsmul_le {f g : (Fin d → ℝ) → ℝ} (hf : I
         gcongr with j; exact hBj j
     _ = ENNReal.ofReal (4 * d * Φ.normDinv * c1Norm ft) * X := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-          show 4 * (d : ℝ) * Φ.normDinv * c1Norm ft = Φ.normDinv * ((d : ℝ) * (4 * c1Norm ft)) by ring,
+          show 4 * (d : ℝ) * Φ.normDinv * c1Norm ft =
+          Φ.normDinv * ((d : ℝ) * (4 * c1Norm ft)) by ring,
           ENNReal.ofReal_mul hN0, ENNReal.ofReal_mul (Nat.cast_nonneg d), ENNReal.ofReal_natCast]
         ring
 

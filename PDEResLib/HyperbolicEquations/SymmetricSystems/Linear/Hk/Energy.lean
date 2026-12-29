@@ -39,7 +39,9 @@ variable {n m : ℕ}
 
 /-- `a` is `Cᵏ` with `‖Dʲ a‖ ≤ C` for `1 ≤ j ≤ k` (`a` itself may grow, e.g. linearly). -/
 structure CoeffBound (a : Sp n → (St m →L[ℂ] St m)) (k : ℕ) (C : ℝ) : Prop where
+  /-- The coefficient is `Cᵏ`. -/
   contDiff : ContDiff ℝ k a
+  /-- The derivatives of order `1 ≤ j ≤ k` are bounded by `C`. -/
   deriv_le : ∀ j, 1 ≤ j → j ≤ k → ∀ x, ‖iteratedFDeriv ℝ j a x‖ ≤ C
 
 namespace SymmetricSystem

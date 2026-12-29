@@ -4,8 +4,8 @@ import PDEResLib.ConvexIntegration.BuildingBlocks.MikadoIntegrals
 # Mikado densities and fields, III: first derivatives
 
 The pipe is a product of one-dimensional factors, so its partial derivatives are again products
-(`pd_pipe`): `∂ₗ pipe = (∏_{k ≠ l} factorₖ(xₖ)) · factorₗ'(xₗ)`, with `factorₗ' = μ · pbump μ φ'(· − j/d)`
-for `l ≠ j` and `0` for `l = j`. Consequently
+(`pd_pipe`): `∂ₗ pipe = (∏_{k ≠ l} factorₖ(xₖ)) · factorₗ'(xₗ)`, with
+`factorₗ' = μ · pbump μ φ'(· − j/d)` for `l ≠ j` and `0` for `l = j`. Consequently
 
   `∫_𝕋 |∂ₗ pipe|^r = μ^r (μ⁻¹ ‖φ'‖_{L^r}^r) (μ⁻¹ ‖φ‖_{L^r}^r)^{d−2}`   (`l ≠ j`)
 
@@ -52,7 +52,8 @@ theorem pd_pipe (hμ : 2 ≤ μ) (j l : Fin d) :
   funext x
   have hg : ∀ i ∈ (Finset.univ : Finset (Fin d)),
       DifferentiableAt ℝ (fun x : Fin d → ℝ ↦ pipeFactor P μ j i (x i)) x := fun i _ ↦
-    ((pipeFactor_contDiff P hμ j i).comp (contDiff_apply ℝ (fun _ ↦ ℝ) i)).differentiable (by simp) x
+    ((pipeFactor_contDiff P hμ j i).comp (contDiff_apply ℝ (fun _ ↦ ℝ) i)).differentiable (by simp)
+      x
   change fderiv ℝ (fun x ↦ ∏ i, pipeFactor P μ j i (x i)) x (Pi.single l 1) = _
   rw [fderiv_finsetProd hg]
   simp only [sum_apply, smul_apply, smul_eq_mul]

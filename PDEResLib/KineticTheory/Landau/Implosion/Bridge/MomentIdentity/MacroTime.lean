@@ -2,7 +2,7 @@ import PDEResLib.KineticTheory.Landau.Implosion.Bridge.MomentIdentity.MacroMomen
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.RegularTime
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.BasisTransport
 import PDEResLib.KineticTheory.Implosion.Calculus.SymbolCalculusTime
-import PDEResLib.KineticTheory.Implosion.MicroLinear.Helpers
+import PDEResLib.KineticTheory.Implosion.MicroLinear.PhaseSpaceIntegration
 
 /-!
 # The moment identity (3.11): the time derivative of the moments

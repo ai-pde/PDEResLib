@@ -243,7 +243,7 @@ theorem nonlinDiff_pairing_le_df (E : B.CollisionYEstimates Q Wt) (H : MacroStab
   have h8 := hC4 B' hB s hs _ _ d (hFMe hwB) (hFMe hwD) hdl (hmac wD)
   rw [hmax] at h1 h3 h5 h7
   rw [hEta] at h4 h8
-  obtain ⟨-, hsplit⟩ := Background.YkInner_nonlinDiff_df Q Wt (ν := ν) (k := k') hB hs hηle ha
+  obtain ⟨-, hsplit⟩ := Background.YkInner_nonlinDiff_df Q Wt (ν := ν) (k := k') hs hηle ha
     (hFMb hwA) hb (hFMb hwB) hd (hFMb hwD) hdl
   rw [hsplit]
   have hYF : ∀ (n : ℕ) (η : ℝ) (w : MacroField), 0 ≤ B'.YkNorm Wt s ν n η (B'.FM s w) :=

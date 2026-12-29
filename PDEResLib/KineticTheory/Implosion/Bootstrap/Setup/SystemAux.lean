@@ -137,6 +137,7 @@ theorem FE_eq_feOf_pair_bs {s : ℝ} {g : PhaseFn} {X : Vel 3}
     B.FE s g X = feOf (fun j ↦ pairV (g X) (B.basis j s X)) := by
   rw [B.FE_eq_coords s g X hg]; rfl
 
+/-- The map `feOf` is additive. -/
 private theorem feOf_add (f g : Fin 5 → ℝ) : feOf (f + g) = feOf f + feOf g := by
   refine Prod.ext ?_ (Prod.ext ?_ ?_)
   · simp only [feOf, Pi.add_apply, Prod.fst_add, add_div, add_smul]; abel
@@ -239,7 +240,7 @@ families) and `X` (`FMAux.LDX_mul`). Stated modulo the macroscopic subspace, the
 depend on the coefficient of `d_M` in the `P_M`-term of `L_mic` (6.7a); `hs` is not needed. -/
 theorem projMicro_residual_bs (Q : CollisionOperator) {η ε₀ : ℝ} {Fm : ℝ → PhaseFn}
     {W : ℝ → MacroField} (hFm : IsRegularFamily η Fm)
-    (hW : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 ↦ W p.1 p.2)) {s : ℝ} (hs : 0 < s) (X : Vel 3) :
+    (hW : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 ↦ W p.1 p.2)) {s : ℝ} (X : Vel 3) :
     ∃ c : Fin 5 → ℝ, ∀ V,
       B.projMicro s (B.residual Q ε₀ (fun τ Y U ↦ Fm τ Y U + B.FM τ (W τ) Y U) s) X V =
         deriv (fun τ ↦ B.projMicro τ (fun Y U ↦ Fm τ Y U + B.FM τ (W τ) Y U) X V) s -

@@ -133,6 +133,7 @@ theorem sum_multiIndexOf (s : Fin j → Fin n) : ∑ i, multiIndexOf s i = j := 
   simpa [multiIndexOf] using (card_eq_sum_card_fiberwise (s := univ) (t := univ) (f := s)
     fun m _ ↦ mem_univ (s m)).symm
 
+/-- Lowering and raising the `i`-th entry of a multi-index gives it back when `α i ≠ 0`. -/
 private theorem sub_single_add_single {α : Fin n → ℕ} {i : Fin n} (hi : α i ≠ 0) :
     α - Pi.single i 1 + Pi.single i 1 = α := by
   funext i'
@@ -140,6 +141,7 @@ private theorem sub_single_add_single {α : Fin n → ℕ} {i : Fin n} (hi : α 
   · subst h; simp; omega
   · simp [h]
 
+/-- Lowering a nonzero entry of a multi-index lowers its order by one. -/
 private theorem sum_sub_single_add_one {α : Fin n → ℕ} {i : Fin n} (hi : α i ≠ 0) :
     ∑ m, (α - Pi.single i 1 : Fin n → ℕ) m + 1 = ∑ m, α m := by
   conv_rhs => rw [← sub_single_add_single hi]

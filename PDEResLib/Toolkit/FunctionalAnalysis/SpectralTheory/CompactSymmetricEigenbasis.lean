@@ -154,7 +154,8 @@ theorem exists_hilbertBasis_eigenvectors [CompleteSpace E] [TopologicalSpace.Sep
   have hon : Orthonormal ℝ (v ∘ eqv) := hv_on.comp _ eqv.injective
   have hsp : ⊤ ≤ (Submodule.span ℝ (Set.range (v ∘ eqv))).topologicalClosure := by
     rw [Set.range_comp, Equiv.range_eq_univ, Set.image_univ, hdense]
-  refine ⟨HilbertBasis.mk hon hsp, fun k ↦ ((eqv k).1.val : ℝ), fun k ↦ hne0 _ (eqv k).1.property, ?_⟩
+  refine ⟨HilbertBasis.mk hon hsp, fun k ↦ ((eqv k).1.val : ℝ), fun k ↦
+    hne0 _ (eqv k).1.property, ?_⟩
   intro k
   rw [HilbertBasis.coe_mk]
   have hmem : (↑(B (eqv k).1 (eqv k).2) : E)

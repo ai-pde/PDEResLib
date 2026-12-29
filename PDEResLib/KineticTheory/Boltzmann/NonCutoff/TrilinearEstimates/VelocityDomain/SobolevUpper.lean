@@ -14,12 +14,15 @@ open AMUXY.JFA NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+
 /-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ s ℓ 2`. -/
 local notation "H" "[" s "," ℓ "]" => WeightedBesselPotentialSpace V ℂ s ℓ 2
+
 /-- The real subspace of the weighted Bessel potential space
 `WeightedBesselPotentialSpace.realSubmodule V s ℓ`. -/
 local notation "HR" "[" s "," ℓ "]" => WeightedBesselPotentialSpace.realSubmodule V s ℓ
 
+/-- Multiplying by a power of the bracket shifts the weight exponent of the norm. -/
 private theorem AMUXY.JFA.weighted_schwartz_norm_shift (s ℓ w : ℝ) (g : 𝓢(V, ℝ)) :
     let G := SchwartzMap.smulLeftCLM ℝ (fun v : V ↦ bracket v ^ w) g
     ‖(WeightedBesselPotentialSpace.ofSchwartz (G.postcompCLM Complex.ofRealCLM) : H[s, ℓ])‖ₑ =

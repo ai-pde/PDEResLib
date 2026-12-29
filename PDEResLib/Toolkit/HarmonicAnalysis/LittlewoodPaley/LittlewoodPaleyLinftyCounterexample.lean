@@ -104,6 +104,7 @@ theorem exists_chunk [Nontrivial V] (ψ : 𝓢(V, ℂ)) (hψ : ψ ≠ 0) :
 def chunkIntegral (ψ : 𝓢(V, ℂ)) (Q : Set V) (m : ℤ) : ℂ :=
   ∫ z in (2 : ℝ) ^ m • Q, ψ (-z)
 
+/-- The chunk integral at scale `0`. -/
 theorem chunkIntegral_zero (ψ : 𝓢(V, ℂ)) (Q : Set V) :
     chunkIntegral ψ Q 0 = ∫ z in Q, ψ (-z) := by
   simp [chunkIntegral]
@@ -114,6 +115,7 @@ theorem measureReal_two_zpow_smul (Q : Set V) (m : ℤ) :
   rw [measureReal_def, Measure.addHaar_smul_of_nonneg volume (zpow_pos (by norm_num) m).le,
     ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity), measureReal_def]
 
+/-- A dyadic dilate of a set of finite measure has finite measure. -/
 theorem measure_two_zpow_smul_lt_top {Q : Set V} (hQ : volume Q < ∞) (m : ℤ) :
     volume ((2 : ℝ) ^ m • Q) < ∞ := by
   rw [Measure.addHaar_smul_of_nonneg volume (zpow_pos (by norm_num) m).le]
@@ -139,8 +141,9 @@ theorem norm_chunkIntegral_neg_le (hd : 0 < Module.finrank ℝ V) (ψ : 𝓢(V, 
     _ ≤ SchwartzMap.seminorm ℂ 0 0 ψ * ((1 / 2 : ℝ) ^ n * volume.real Q) := by gcongr
     _ = _ := by ring
 
-/-- Large scales `m = n ≥ 0`, `Q = B(w, δ)` with `0 < δ < ‖w‖`: `‖a(n)‖ ≤ S (‖w‖−δ)^{−(d+1)} |Q| (1/2)^n`,
-`S = sup ‖z‖^{d+1} ‖ψ(z)‖` (Schwartz decay on `2^n Q ⊆ {‖z‖ ≥ 2^n (‖w‖ − δ)}`). -/
+/-- Large scales `m = n ≥ 0`, `Q = B(w, δ)` with `0 < δ < ‖w‖`:
+`‖a(n)‖ ≤ S (‖w‖−δ)^{−(d+1)} |Q| (1/2)^n`, `S = sup ‖z‖^{d+1} ‖ψ(z)‖` (Schwartz decay on
+`2^n Q ⊆ {‖z‖ ≥ 2^n (‖w‖ − δ)}`). -/
 theorem norm_chunkIntegral_nat_le (ψ : 𝓢(V, ℂ)) {w : V} {δ : ℝ} (hδw : δ < ‖w‖)
     (n : ℕ) :
     ‖chunkIntegral ψ (ball w δ) (n : ℤ)‖ ≤
@@ -209,9 +212,11 @@ theorem norm_chunkIntegral_le (hd : 0 < Module.finrank ℝ V) (ψ : 𝓢(V, ℂ)
 def dyadicCopy (Q : Set V) (L : ℕ) (j : ℕ) : Set V := (2 : ℝ) ^ (-((L : ℤ) * j)) • Q
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The first dyadic copy of `Q` is `Q` itself. -/
 theorem dyadicCopy_zero (Q : Set V) (L : ℕ) : dyadicCopy Q L 0 = Q := by
   simp [dyadicCopy]
 
+/-- The dyadic copies of a measurable set are measurable. -/
 theorem measurableSet_dyadicCopy {Q : Set V} (hQ : MeasurableSet Q) (L j : ℕ) :
     MeasurableSet (dyadicCopy Q L j) :=
   hQ.const_smul₀ _
@@ -267,6 +272,7 @@ theorem pairwise_disjoint_dyadicCopy {Q : Set V} {a₀ b₀ : ℝ} (ha₀ : 0 < 
 def counterexample (Q : Set V) (L : ℕ) : V → ℂ :=
   (⋃ j, dyadicCopy Q L j).indicator fun _ ↦ (1 : ℂ)
 
+/-- The counterexample function is measurable. -/
 theorem measurable_counterexample {Q : Set V} (hQ : MeasurableSet Q) (L : ℕ) :
     Measurable (counterexample Q L) :=
   measurable_const.indicator (MeasurableSet.iUnion fun j ↦ measurableSet_dyadicCopy hQ L j)
@@ -305,7 +311,8 @@ theorem proj_counterexample_zero {Q : Set V} (hQ : MeasurableSet Q) {L : ℕ}
     intro y
     by_cases hy : y ∈ ⋃ j, dyadicCopy Q L j <;> simp [hy]
   simp_rw [h]
-  rw [integral_indicator (MeasurableSet.iUnion hmeas), integral_iUnion hmeas hdisj hint.integrableOn]
+  rw [integral_indicator (MeasurableSet.iUnion hmeas),
+    integral_iUnion hmeas hdisj hint.integrableOn]
 
 /-- **Change of variables**: `∫_{Q_i} ψ_{Lj}(−y) dy = a(L(j − i))`. -/
 theorem setIntegral_dilatedKernel_dyadicCopy (ψ : 𝓢(V, ℂ)) (Q : Set V) (L i j : ℕ) :
@@ -334,6 +341,7 @@ theorem half_pow_mul_le {L n : ℕ} (hL : 1 ≤ L) (hn : 1 ≤ n) :
         pow_le_pow_of_le_one (by norm_num) (by norm_num) h1
     _ = 2 * (1 / 2 : ℝ) ^ L * (1 / 2 : ℝ) ^ (n' + 1) := by rw [pow_add, pow_succ]; ring
 
+/-- The absolute value of the negative integer `-(n + 1)` is `n + 1`. -/
 theorem natAbs_neg_natCast_add_one (n : ℕ) : (-((n : ℤ) + 1)).natAbs = n + 1 := by omega
 
 /-- `Σ_{m ∈ ℤ} (1/2)^{|m|} = 3`. -/
@@ -343,6 +351,7 @@ theorem summable_half_pow_natAbs : Summable fun m : ℤ ↦ (1 / 2 : ℝ) ^ m.na
   · simp only [natAbs_neg_natCast_add_one, pow_succ]
     exact summable_geometric_two.mul_right _
 
+/-- The sum of `2^{-|m|}` over the integers is `3`. -/
 theorem tsum_half_pow_natAbs : ∑' m : ℤ, (1 / 2 : ℝ) ^ m.natAbs = 3 := by
   rw [tsum_of_nat_of_neg_add_one]
   · simp only [Int.natAbs_natCast, natAbs_neg_natCast_add_one, pow_succ]

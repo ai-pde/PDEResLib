@@ -88,7 +88,8 @@ theorem scale_factor_eq {s r : ℝ} (hr : 0 < r) :
     r ^ d * r ^ d * r ^ (-((d : ℝ) + 2 * s)) = r ^ ((d : ℝ) - 2 * s) := by
   rw [← Real.rpow_natCast, ← Real.rpow_add hr, ← Real.rpow_add hr]; ring_nf
 
-/-- The Gagliardo energy under `x = z + r y`: `[w]²_{B_{rρ}(z + r c)} = r^{d−2s} [w(z + r ·)]²_{B_ρ(c)}`. -/
+/-- The Gagliardo energy under `x = z + r y`: `[w]²_{B_{rρ}(z + r c)} = r^{d−2s} [w(z + r
+·)]²_{B_ρ(c)}`. -/
 theorem gagliardoBall_comp_affine (s : ℝ) (w : E → ℝ) (z c : E) {r : ℝ} (hr : 0 < r) (ρ : ℝ) :
     gagliardoBall s w (z + r • c) (r * ρ) =
       ENNReal.ofReal (r ^ ((d : ℝ) - 2 * s)) * gagliardoBall s (fun y ↦ w (z + r • y)) c ρ := by
@@ -115,7 +116,8 @@ theorem ball_affine_subset {z c : E} {r ρ : ℝ} (hr : 0 < r) (h : ball c ρ �
     mul_one] at h1
   exact h1
 
-/-- The coefficient of the local term: `(rR)^{2(1−s)}/(rR − rρ)² · rᵈ = r^{d−2s} R^{2(1−s)}/(R − ρ)²`. -/
+/-- The coefficient of the local term: `(rR)^{2(1−s)}/(rR − rρ)² · rᵈ = r^{d−2s} R^{2(1−s)}/(R −
+ρ)²`. -/
 theorem coeff_local_comp {s r R ρ : ℝ} (hr : 0 < r) (hR : 0 < R) :
     (r * R) ^ (2 * (1 - s)) / (r * R - r * ρ) ^ 2 * r ^ d =
       r ^ ((d : ℝ) - 2 * s) * (R ^ (2 * (1 - s)) / (R - ρ) ^ 2) := by
@@ -216,7 +218,8 @@ theorem MemFDGPlus.affine {s H : ℝ} {Ω : Set E} {u : E → ℝ} (h : MemFDGPl
       ENNReal.ofReal_mul ha.le, sq, ENNReal.ofReal_mul ha.le]
     ring
   have hI2 : ∫⁻ x in ball x₀ r, ENNReal.ofReal (max (a * u x + b - k) 0 ^ 2) =
-      ENNReal.ofReal (a ^ 2) * ∫⁻ x in ball x₀ r, ENNReal.ofReal (max (u x - (k - b) / a) 0 ^ 2) := by
+      ENNReal.ofReal (a ^ 2) * ∫⁻ x in ball x₀ r,
+      ENNReal.ofReal (max (u x - (k - b) / a) 0 ^ 2) := by
     simp_rw [max_affine_sub ha, mul_pow]
     exact lintegral_ofReal_const_mul (sq_nonneg a) _
   have hI1 : ∫⁻ x in ball x₀ r, ENNReal.ofReal (max (a * u x + b - k) 0) =
@@ -247,7 +250,8 @@ theorem ae_le_of_memFDGPlus (hd : 0 < d) {s H : ℝ} (hs : 0 < s) (hs1 : s < 1)
     ∃ C β : ℝ, 0 < C ∧ 0 < β ∧ ∀ (x₀ : E) (r : ℝ), 0 < r → ∀ u : E → ℝ, Measurable u →
       ∫⁻ x in ball x₀ r, ENNReal.ofReal (u x ^ 2) < ⊤ → MemFDGPlus s H (ball x₀ r) u →
       ∀ δ : ℝ, 0 < δ → δ ≤ 1 → ∀ᵐ y ∂(volume.restrict (ball x₀ (r / 2))),
-        ENNReal.ofReal (u y) ≤ ENNReal.ofReal δ * fractionalTail d s (fun y ↦ max (u y) 0) x₀ (r / 2) +
+        ENNReal.ofReal (u y) ≤ ENNReal.ofReal δ *
+        fractionalTail d s (fun y ↦ max (u y) 0) x₀ (r / 2) +
           ENNReal.ofReal (C * δ ^ (-β)) *
             (⨍⁻ x in ball x₀ r, ENNReal.ofReal (max (u x) 0 ^ 2) ∂volume) ^ (1 / 2 : ℝ) := by
   obtain ⟨C, β, hC, hβ, hunit⟩ := exists_unit_localBound hd hs hs1 hH
@@ -450,13 +454,15 @@ theorem volume_superlevel_le {s H : ℝ} (hs : 0 < s) (hH : 0 ≤ H) {T : TailFu
           exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (le_max_right _ _) hx 2))
       _ ≤ _ := by
           rw [setLIntegral_const, ENNReal.ofReal_mul (by positivity)]; gcongr
-  have hI1 : ∫⁻ x in ball (0 : E) r₁, ENNReal.ofReal (max (u x - ℓ) 0) ≤ ENNReal.ofReal (η * V) := by
+  have hI1 : ∫⁻ x in ball (0 : E) r₁, ENNReal.ofReal (max (u x - ℓ) 0) ≤
+      ENNReal.ofReal (η * V) := by
     calc _ ≤ ∫⁻ _ in ball (0 : E) r₁, ENNReal.ofReal η := lintegral_mono_ae (by
           filter_upwards [hw] with x hx
           exact ENNReal.ofReal_le_ofReal hx)
       _ ≤ _ := by rw [setLIntegral_const, ENNReal.ofReal_mul hη.le]; gcongr
   -- the tail of the truncation
-  have hTl : fractionalTail d s (fun y ↦ max (u y - ℓ) 0) 0 r₁ ≤ ENNReal.ofReal (η * (1 + T.C)) := by
+  have hTl : fractionalTail d s (fun y ↦ max (u y - ℓ) 0) 0 r₁ ≤
+      ENNReal.ofReal (η * (1 + T.C)) := by
     have h := T.tail_le_of_abs_le zero_le_one hη.le (f := fun y ↦ max (u y - ℓ) 0)
       (u := fun y ↦ max (u y - 1) 0) (fun y ↦ by
         rw [abs_of_nonneg (le_max_right _ _), abs_of_nonneg (le_max_right _ _), one_mul]

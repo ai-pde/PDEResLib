@@ -294,7 +294,8 @@ theorem blockFn_sum_window (j : ℕ) {h : V → ℂ} (hh : MemLp h r volume) :
     rw [FourierTransform.fourierInv_fourier_eq] at h1
     rw [kernel, ← SchwartzMap.convolution_apply, h1]
   rw [hsum, blockFn, ← YoungConvolution.convolution_assoc_mulC_of_memLp volume hr'
-    (k₁ := χ.kernel j) (𝓕⁻ (χ.blockSchwartz j) : 𝓢(V, ℂ)).integrable (M.memLp r' (by rintro rfl; simp at hr') volume) hh,
+    (k₁ := χ.kernel j) (𝓕⁻ (χ.blockSchwartz j) : 𝓢(V, ℂ)).integrable
+    (M.memLp r' (by rintro rfl; simp at hr') volume) hh,
     hKM, blockFn]
 
 /-- `S_N h → h` in `L^p` for `p < ∞`. -/

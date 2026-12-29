@@ -581,6 +581,87 @@ theorem pinched_radius (hd : 0 < d) {σ lam Lam ε₀ B Cr r₀ F : ℝ} (hσ0 :
     rw [add_sub_cancel_left]
     linarith
 
+/-- Bound of the measure of each ball by a small part of it and its intersection with `G` (step in
+the proof of `abp_measure_estimate`). -/
+private theorem abp_measure_estimate_step {d : ℕ} {lam : ℝ} (hl : 0 < lam) {ρ₁ : ℝ}
+    (hρ₁' : ρ₁ ≤ 1 / 8) {Φ : E → ℝ} {CΦ B : ℝ} (hCΦ : 0 ≤ CΦ) (hΦB : ∀ (x : E), 0 ≤ Φ x ∧ Φ x ≤ B)
+    {ω : ℝ} (hω_def : ω = volume.real (ball (0 : E) 1)) (hω : 0 < ω) {Cr : ℝ} (hCr0 : 0 < Cr)
+    {κ : ℝ} (hκ_def : κ = Cr * (32 / 6) ^ 2 * 6) {ε₀ : ℝ} (hε₀_def : ε₀ = min 1 (lam / (28 * κ)))
+    {a' : ℝ} (ha'_def : a' = (κ * ε₀ / lam) ^ d / ω) {b' : ℝ}
+    (hb'_def : b' = (κ * (1 + CΦ) / lam) ^ d / ω * (8 / 3)) (hb' : 0 < b') {M : ℝ}
+    (hM_def : M = B + B / 7 + Cr * ((1 + CΦ) / lam)) {u : E → ℝ} {xb : E} {g : E → ℝ}
+    (hg_def : g = fun y ↦ u y - Φ y) {Γ : E → ℝ} (hΓ_def : Γ = convexEnvelope (ball (0 : E) 3) g)
+    (hgxb : g xb ≤ -1) {ρs : ℝ} (hρs_def : ρs = -g xb / 7) (hρsB : ρs ≤ B / 7) {S' : Set E}
+    (hS'_def : S' = {x | x ∈ abpContact g ∧ ∃ ξ : E, ‖ξ‖ ≤ ρs ∧ ∀ y ∈ ball (0 : E) 3, Γ x + ⟪ξ, y -
+    x⟫ ≤ Γ y}) {ξ : E → E} (hξ : ∀ x ∈ S', ‖ξ x‖ ≤ ρs ∧ ∀ y ∈ ball 0 3, Γ x + ⟪ξ x, y - x⟫ ≤ Γ y)
+    {Fx : E → ℝ} (hFx_def : Fx = fun x ↦ (ε₀ + if ‖x‖ < ρ₁ then CΦ else 0) / lam)
+    (hFpos : ∀ x, 0 < Fx x) (hFle : ∀ x, Fx x ≤ (1 + CΦ) / lam) {ρ : E → ℝ} {U : Set E}
+    (hmem : ∀ i : U, (i : E) ∈ S') {G : Set E}
+    (hG_def : G = {y | y ∈ ball (0 : E) (2 * ρ₁) ∧ u y ≤ M}) {i : (↑U : Type)}
+    (hρ0 : 0 < ρ (↑i : E)) (hρle : ρ (↑i : E) ≤ ρ₁ / 32)
+    (hdens : ENNReal.ofReal (3 / 8 * ω * ρ (↑i : E) ^ d) ≤ (volume : Set E → ℝ≥0∞) {z | z ∈ ball (↑i
+    : E) (ρ (↑i : E)) ∧ u z - Φ z ≤ Γ (↑i : E) + ⟪ξ (↑i : E), z - (↑i : E)⟫ + Cr * Fx (↑i : E) * ρ
+    (↑i : E) ^ 2}) (hρ1 : ρ i ≤ 1)
+    (hvol : (volume : Set E → ℝ≥0∞) (ball (↑i : E) (ρ (↑i : E))) = ENNReal.ofReal (ρ (↑i : E) ^ d *
+    ω)) (hx : ‖(↑i : E)‖ < ρ₁) : ENNReal.ofReal ((κ * Fx (↑i : E)) ^ d / ω) * (volume : Set E →
+    ℝ≥0∞) (ball (↑i : E) (ρ (↑i : E))) ≤ ENNReal.ofReal a' * (volume : Set E → ℝ≥0∞) (ball (↑i : E)
+    (ρ (↑i : E))) + ENNReal.ofReal b' *
+        (volume : Set E → ℝ≥0∞) (ball (↑i : E) (ρ (↑i : E)) ∩ G) := by
+  subst hG_def hFx_def hS'_def hρs_def hΓ_def hg_def hM_def hb'_def ha'_def hε₀_def hκ_def hω_def
+  set ω : ℝ := volume.real (ball (0 : E) 1) with hω_def
+  set κ : ℝ := Cr * (32 / 6) ^ 2 * 6 with hκ_def
+  set ε₀ : ℝ := min 1 (lam / (28 * κ)) with hε₀_def
+  set a' : ℝ := (κ * ε₀ / lam) ^ d / ω with ha'_def
+  set b' : ℝ := (κ * (1 + CΦ) / lam) ^ d / ω * (8 / 3) with hb'_def
+  set M : ℝ := B + B / 7 + Cr * ((1 + CΦ) / lam) with hM_def
+  set g : E → ℝ := fun y ↦ u y - Φ y with hg_def
+  set Γ : E → ℝ := convexEnvelope (ball (0 : E) 3) g with hΓ_def
+  set ρs : ℝ := -g xb / 7 with hρs_def
+  set S' : Set E :=
+    {x | x ∈ abpContact g ∧ ∃ ξ : E, ‖ξ‖ ≤ ρs ∧ ∀ y ∈ ball (0 : E) 3, Γ x + ⟪ξ, y - x⟫
+      ≤ Γ y} with hS'_def
+  set Fx : E → ℝ := fun x ↦ (ε₀ + if ‖x‖ < ρ₁ then CΦ else 0) / lam with hFx_def
+  set G : Set E := {y | y ∈ ball (0 : E) (2 * ρ₁) ∧ u y ≤ M} with hG_def
+  -- near the barrier's bad set: use the density of `G`
+  refine le_add_left ?_
+  have hsubG : {z | z ∈ ball (i : E) (ρ i) ∧ u z - Φ z ≤ Γ i + ⟪ξ i, z - i⟫ +
+      Cr * Fx i * ρ i ^ 2} ⊆ ball (i : E) (ρ i) ∩ G := by
+    rintro z ⟨hz1, hz2⟩
+    refine ⟨hz1, ?_, ?_⟩
+    · rw [mem_ball_zero_iff]
+      rw [mem_ball, dist_eq_norm] at hz1
+      linarith [norm_sub_norm_le z (i : E)]
+    · have hΓi : Γ i < 0 := by
+        obtain ⟨-, h1, h2⟩ := (hmem i).1; rw [hΓ_def, h1]; exact h2
+      have hξz : ⟪ξ i, z - i⟫ ≤ B / 7 := by
+        have h1 := (hξ i (hmem i)).1
+        rw [mem_ball, dist_eq_norm] at hz1
+        calc ⟪ξ i, z - i⟫ ≤ ‖ξ i‖ * ‖z - i‖ := real_inner_le_norm _ _
+          _ ≤ ρs * 1 := mul_le_mul h1 (hz1.le.trans hρ1) (norm_nonneg _)
+              (by linarith)
+          _ ≤ B / 7 := by linarith
+      have hCF : Cr * Fx i * ρ i ^ 2 ≤ Cr * ((1 + CΦ) / lam) := by
+        have : ρ i ^ 2 ≤ 1 := pow_le_one₀ hρ0.le hρ1
+        calc Cr * Fx i * ρ i ^ 2 ≤ Cr * Fx i * 1 := by
+              gcongr
+          _ ≤ Cr * ((1 + CΦ) / lam) := by rw [mul_one]; gcongr; exact hFle i
+      linarith [(hΦB z).2]
+  have h1 := hdens.trans (measure_mono hsubG)
+  have hle : ENNReal.ofReal ((κ * Fx i) ^ d / ω) * volume (ball (i : E) (ρ i)) ≤
+      ENNReal.ofReal b' * ENNReal.ofReal (3 / 8 * ω * ρ i ^ d) := by
+    rw [hvol, ← ENNReal.ofReal_mul (by have := hFpos i; positivity),
+      ← ENNReal.ofReal_mul hb'.le]
+    refine ENNReal.ofReal_le_ofReal ?_
+    rw [hb'_def]
+    have hF1 : κ * Fx i ≤ κ * (1 + CΦ) / lam := by
+      rw [mul_div_assoc]; gcongr; exact hFle i
+    have hpow : (κ * Fx i) ^ d ≤ (κ * (1 + CΦ) / lam) ^ d :=
+      pow_le_pow_left₀ (by have := hFpos i; positivity) hF1 d
+    have e : (κ * (1 + CΦ) / lam) ^ d / ω * (8 / 3) * (3 / 8 * ω * ρ i ^ d) =
+        (κ * (1 + CΦ) / lam) ^ d / ω * (ρ i ^ d * ω) := by ring
+    rw [e]; gcongr
+  exact hle.trans (by gcongr)
+
 variable (d) in
 /-- **Basic measure estimate** (CS Lemma 9.1, in the coordinates of the ABP engine): a nonnegative
 supersolution of `𝓜⁻ u ≤ ε₀` in `B_2` with `u ≤ 1` somewhere in `B_{1/2}` satisfies `u ≤ M` on a set
@@ -680,7 +761,7 @@ theorem abp_measure_estimate (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (
   have hGmeas : MeasurableSet G := by
     have hopen : IsOpen (ball (0 : E) (2 * ρ₁) ∩ u ⁻¹' Ioi M) :=
       (hu.2.1.mono (ball_subset_ball (by linarith))).isOpen_inter_preimage isOpen_ball isOpen_Ioi
-    convert measurableSet_ball.diff hopen.measurableSet using 1
+    convert (measurableSet_ball (x := (0 : E)) (ε := 2 * ρ₁)).diff hopen.measurableSet using 1
     ext y
     change (y ∈ ball (0 : E) (2 * ρ₁) ∧ u y ≤ M) ↔
       y ∈ ball (0 : E) (2 * ρ₁) ∧ ¬(y ∈ ball (0 : E) (2 * ρ₁) ∧ M < u y)
@@ -704,52 +785,16 @@ theorem abp_measure_estimate (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (
       rw [hκ_def]; field_simp; ring_nf
     rw [hT]
     by_cases hx : ‖(i : E)‖ < ρ₁
-    · -- near the barrier's bad set: use the density of `G`
-      refine le_add_left ?_
-      have hsubG : {z | z ∈ ball (i : E) (ρ i) ∧ u z - Φ z ≤ Γ i + ⟪ξ i, z - i⟫ +
-          Cr * Fx i * ρ i ^ 2} ⊆ ball (i : E) (ρ i) ∩ G := by
-        rintro z ⟨hz1, hz2⟩
-        refine ⟨hz1, ?_, ?_⟩
-        · rw [mem_ball_zero_iff]
-          rw [mem_ball, dist_eq_norm] at hz1
-          linarith [norm_sub_norm_le z (i : E)]
-        · have hΓi : Γ i < 0 := by
-            obtain ⟨-, h1, h2⟩ := (hmem i).1; rw [hΓ_def, h1]; exact h2
-          have hξz : ⟪ξ i, z - i⟫ ≤ B / 7 := by
-            have h1 := (hξ i (hmem i)).1
-            rw [mem_ball, dist_eq_norm] at hz1
-            calc ⟪ξ i, z - i⟫ ≤ ‖ξ i‖ * ‖z - i‖ := real_inner_le_norm _ _
-              _ ≤ ρs * 1 := mul_le_mul h1 (hz1.le.trans hρ1) (norm_nonneg _)
-                  (by linarith)
-              _ ≤ B / 7 := by linarith
-          have hCF : Cr * Fx i * ρ i ^ 2 ≤ Cr * ((1 + CΦ) / lam) := by
-            have : ρ i ^ 2 ≤ 1 := pow_le_one₀ hρ0.le hρ1
-            calc Cr * Fx i * ρ i ^ 2 ≤ Cr * Fx i * 1 := by
-                  gcongr
-              _ ≤ Cr * ((1 + CΦ) / lam) := by rw [mul_one]; gcongr; exact hFle i
-          linarith [(hΦB z).2]
-      have h1 := hdens.trans (measure_mono hsubG)
-      have hle : ENNReal.ofReal ((κ * Fx i) ^ d / ω) * volume (ball (i : E) (ρ i)) ≤
-          ENNReal.ofReal b' * ENNReal.ofReal (3 / 8 * ω * ρ i ^ d) := by
-        rw [hvol, ← ENNReal.ofReal_mul (by have := hFpos i; positivity),
-          ← ENNReal.ofReal_mul hb'.le]
-        refine ENNReal.ofReal_le_ofReal ?_
-        rw [hb'_def]
-        have hF1 : κ * Fx i ≤ κ * (1 + CΦ) / lam := by
-          rw [mul_div_assoc]; gcongr; exact hFle i
-        have hpow : (κ * Fx i) ^ d ≤ (κ * (1 + CΦ) / lam) ^ d :=
-          pow_le_pow_left₀ (by have := hFpos i; positivity) hF1 d
-        have e : (κ * (1 + CΦ) / lam) ^ d / ω * (8 / 3) * (3 / 8 * ω * ρ i ^ d) =
-            (κ * (1 + CΦ) / lam) ^ d / ω * (ρ i ^ d * ω) := by ring
-        rw [e]; gcongr
-      exact hle.trans (by gcongr)
+    · exact abp_measure_estimate_step hl hρ₁' hCΦ hΦB rfl hω hCr0 rfl rfl rfl hb'_def hb' hM_def rfl
+        hΓ_def hgxb hρs_def hρsB rfl hξ rfl hFpos hFle hmem rfl hρ0 hρle hdens hρ1 hvol hx
     · -- away from it: `F = ε₀ / λ`
       refine le_add_right (le_of_eq ?_)
       congr 2
       simp only [Fx, ite_eq_right hx, add_zero, ha'_def]; ring_nf
   -- summing over the disjoint cores
   have hdisj' : Pairwise (Function.onFun Disjoint fun i : U ↦ ball (i : E) (ρ i)) :=
-    fun i j hij ↦ (hdisj i.property j.property (Subtype.coe_injective.ne hij)).mono ball_subset_closedBall
+    fun i j hij ↦ (hdisj i.property j.property (Subtype.coe_injective.ne hij)).mono
+      ball_subset_closedBall
       ball_subset_closedBall
   have hcore : ∑' i : U, volume (ball (i : E) (ρ i)) ≤ volume (ball (0 : E) 2) := by
     rw [← measure_iUnion hdisj' fun _ ↦ measurableSet_ball]

@@ -102,7 +102,8 @@ private def single {t : ℝ} (i : Fin m) :
   ofComps fun i' ↦ if i' = i then ContinuousLinearMap.id ℂ _ else 0
 
 /-- `component i' (single i F)` equals `if i' = i then F else 0`. -/
-private theorem comp_single {t : ℝ} (i i' : Fin m) (F : PDEResLib.BesselPotentialSpace (Sp n) ℂ t 2) :
+private theorem comp_single {t : ℝ} (i i' : Fin m)
+    (F : PDEResLib.BesselPotentialSpace (Sp n) ℂ t 2) :
     component i' (single i F) = if i' = i then F else 0 := by
   rw [single, comp_ofComps]; split_ifs <;> rfl
 
@@ -133,11 +134,13 @@ private theorem norm_le_sum_comp {t : ℝ} (u : 𝐇[n, m] t) : ‖u‖ ≤ ∑ 
 /-- The product `(F, G) ↦ F G`, `Hᵗ × H⁰ → H⁰`, `t > n/2` (the Fourier transform of `F` is
 integrable). -/
 private def mulL2CLM {t : ℝ} (ht : (Module.finrank ℝ (Sp n) : ℝ) < 2 * t) :
-    PDEResLib.BesselPotentialSpace (Sp n) ℂ t 2 →L[ℂ] PDEResLib.BesselPotentialSpace (Sp n) ℂ 0 2 →L[ℂ]
+    PDEResLib.BesselPotentialSpace (Sp n) ℂ t 2 →L[ℂ] PDEResLib.BesselPotentialSpace
+    (Sp n) ℂ 0 2 →L[ℂ]
       PDEResLib.BesselPotentialSpace (Sp n) ℂ 0 2 :=
   LinearMap.mkContinuous₂
     (LinearMap.mk₂ ℂ
-      (fun F G ↦ bilinMulL2 (E := Sp n) (ContinuousLinearMap.mul ℂ ℂ) (integrable_fourierRep ht F) G)
+      (fun F G ↦ bilinMulL2 (E := Sp n) (ContinuousLinearMap.mul ℂ ℂ)
+      (integrable_fourierRep ht F) G)
       (fun F F' G ↦ bilinMulL2_add_left _ (integrable_fourierRep ht F) G
         (integrable_fourierRep ht F') (integrable_fourierRep ht (F + F')))
       (fun c F G ↦ bilinMulL2_smul_left _ (integrable_fourierRep ht F) G c
@@ -155,7 +158,8 @@ private def mulL2CLM {t : ℝ} (ht : (Module.finrank ℝ (Sp n) : ℝ) < 2 * t) 
 /-- If `(Module.finrank ℝ (Sp n) : ℝ) < 2 * t`, then `mulL2CLM ht F G` equals `bilinMulL2 (E := Sp
 n) (ContinuousLinearMap.mul ℂ ℂ) (integrable_fourierRep ht F) G`. -/
 private theorem mulL2CLM_apply {t : ℝ} (ht : (Module.finrank ℝ (Sp n) : ℝ) < 2 * t)
-    (F : PDEResLib.BesselPotentialSpace (Sp n) ℂ t 2) (G : PDEResLib.BesselPotentialSpace (Sp n) ℂ 0 2) :
+    (F : PDEResLib.BesselPotentialSpace (Sp n) ℂ t 2)
+    (G : PDEResLib.BesselPotentialSpace (Sp n) ℂ 0 2) :
     mulL2CLM ht F G =
       bilinMulL2 (E := Sp n) (ContinuousLinearMap.mul ℂ ℂ) (integrable_fourierRep ht F) G :=
   rfl
@@ -201,7 +205,8 @@ theorem comp_opConst (r : ℝ) (u : 𝐇[n, m] (r + 1)) (i : Fin m) :
 def opVar (a : AffineCoeff n m) (hr : (n : ℝ) / 2 < r) (hrs : r ≤ s) :
     𝐇[n, m] s →L[ℂ] 𝐇[n, m] (r + 1) →L[ℂ] 𝐇[n, m] r :=
   ofComps₂ fun i ↦ ∑ k : Fin n, ∑ j : Fin m, ∑ l : Fin m, ((a.A1 k j i l : ℝ) : ℂ) •
-    (bilinMulCLM (E := Sp n) (s := r) (ContinuousLinearMap.mul ℂ ℂ) (finrank_lt (n := n) hr)).bilinearComp
+    (bilinMulCLM (E := Sp n) (s := r) (ContinuousLinearMap.mul ℂ ℂ)
+    (finrank_lt (n := n) hr)).bilinearComp
       ((inclusion ℂ hrs).comp (component j))
       ((inclusion ℂ (s' := r) (s := r + 1 - 1) (by linarith)).comp
         ((lineDerivCLM ℂ (ek k)).comp (component l)))
@@ -210,8 +215,10 @@ def opVar (a : AffineCoeff n m) (hr : (n : ℝ) / 2 < r) (hrs : r ≤ s) :
 background components and the directional derivatives of the input. -/
 theorem comp_opVar (hr : (n : ℝ) / 2 < r) (hrs : r ≤ s) (v : 𝐇[n, m] s)
     (u : 𝐇[n, m] (r + 1)) (i : Fin m) :
-    component i (opVar a hr hrs v u) = ∑ k : Fin n, ∑ j : Fin m, ∑ l : Fin m, ((a.A1 k j i l : ℝ) : ℂ) •
-      bilinMulCLM (E := Sp n) (s := r) (ContinuousLinearMap.mul ℂ ℂ) (finrank_lt (n := n) hr) (inclusion ℂ hrs (component j v))
+    component i (opVar a hr hrs v u) = ∑ k : Fin n, ∑ j : Fin m, ∑ l :
+      Fin m, ((a.A1 k j i l : ℝ) : ℂ) •
+      bilinMulCLM (E := Sp n) (s := r) (ContinuousLinearMap.mul ℂ ℂ) (finrank_lt (n := n) hr)
+      (inclusion ℂ hrs (component j v))
         (inclusion ℂ (s' := r) (s := r + 1 - 1) (by linarith)
           (lineDerivCLM ℂ (ek k) (component l u))) := by
   simp only [opVar, comp_ofComps₂, _root_.sum_apply, _root_.smul_apply,
@@ -302,9 +309,11 @@ def opVarL2 (a : AffineCoeff n m) (hs : (n : ℝ) / 2 + 1 < s) :
 formula. -/
 private theorem comp_opVarL2 (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] 0)
     (u : 𝐇[n, m] s) (i : Fin m) :
-    component i (opVarL2 a hs v u) = ∑ k : Fin n, ∑ j : Fin m, ∑ l : Fin m, ((a.A1 k j i l : ℝ) : ℂ) •
+    component i (opVarL2 a hs v u) = ∑ k : Fin n, ∑ j : Fin m, ∑ l :
+      Fin m, ((a.A1 k j i l : ℝ) : ℂ) •
       bilinMulL2 (E := Sp n) (ContinuousLinearMap.mul ℂ ℂ)
-        (integrable_fourierRep (E := Sp n) (F := ℂ) (s := s - 1) (finrank_lt (n := n) (r := s - 1) (by linarith))
+        (integrable_fourierRep (E := Sp n) (F := ℂ) (s := s - 1)
+        (finrank_lt (n := n) (r := s - 1) (by linarith))
           (lineDerivCLM ℂ (ek k) (component l u))) (component j v) := by
   simp only [opVarL2, comp_ofComps₂, _root_.sum_apply, _root_.smul_apply,
     ContinuousLinearMap.bilinearComp_apply, ContinuousLinearMap.comp_apply,

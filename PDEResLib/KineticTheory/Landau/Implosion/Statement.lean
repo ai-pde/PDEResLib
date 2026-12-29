@@ -24,8 +24,8 @@ the Knudsen number (`ε₀ ↦ 8π ε₀`), which only rescales `ε*` in the mai
 It is proved in `Bridge.lean` (`landau_implosion_of_assumptions`) from
 `landau_implosion_of_framework` (`Construction.lean`).
 
-The equation and the moments are in `KineticTheory/Landau/Operator/Equation.lean`; the profile hypothesis in
-`FluidEquations/Euler/Compressible/Implosion/Profile.lean`.
+The equation and the moments are in `KineticTheory/Landau/Operator/Equation.lean`; the profile
+hypothesis in `FluidEquations/Euler/Compressible/Implosion/Profile.lean`.
 
 **Correction to the paper.** BCGJVY Theorem 1.1 states that the initial energy density `e_in`
 decays to `0` at infinity. This is incompatible with the other properties of the datum: the

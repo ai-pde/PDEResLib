@@ -433,7 +433,7 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAd
 /-- **From local to global equality**: let `S` be a set of functions such that two members which
 agree a.e. on a ball are equal. If `u` agrees a.e. with a member of `S` near every point of a
 connected open set `Ω`, then it agrees a.e. on `Ω` with one member of `S`. -/
-theorem exists_mem_ae_eq_of_forall_ball [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]
+theorem exists_mem_ae_eq_of_forall_ball [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {F : Type*} {S : Set (E → F)}
     (hS : ∀ f ∈ S, ∀ g ∈ S, ∀ (x : E) (r : ℝ), 0 < r → f =ᵐ[μ.restrict (ball x r)] g → f = g)
     (hne : S.Nonempty) (hΩ : IsPreconnected (Ω : Set E)) {u : E → F}

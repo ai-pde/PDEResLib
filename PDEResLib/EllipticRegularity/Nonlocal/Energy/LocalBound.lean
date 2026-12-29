@@ -181,7 +181,8 @@ theorem exists_unit_localBound (hd : 0 < d) {s H : ℝ} (hs : 0 < s) (hs1 : s < 
     have hm0 : Measurable fun x ↦ ENNReal.ofReal (max (u x) 0 ^ 2) := by
       simpa using hmeas 0
     have hae := (lintegral_eq_zero_iff hm0).mp hz
-    refine ae_restrict_of_ae_restrict_of_subset (ball_subset_ball (by norm_num : (1 / 2 : ℝ) ≤ 1)) ?_
+    refine ae_restrict_of_ae_restrict_of_subset
+      (ball_subset_ball (by norm_num : (1 / 2 : ℝ) ≤ 1)) ?_
     filter_upwards [hae] with y hy
     have : max (u y) 0 ^ 2 ≤ 0 := ENNReal.ofReal_eq_zero.mp hy
     rw [ENNReal.ofReal_eq_zero.mpr (by nlinarith [le_max_left (u y) 0, le_max_right (u y) 0])]
@@ -203,9 +204,13 @@ theorem exists_unit_localBound (hd : 0 < d) {s H : ℝ} (hs : 0 < s) (hs1 : s < 
       rw [pow_succ]; exact mul_le_of_le_one_left (by norm_num) (pow_le_one₀ (by norm_num)
         (by norm_num))
     simp only [ρ]; linarith
-  have hρ2 : ∀ j, 1 / 2 ≤ ρ j := fun j ↦ by simp only [ρ]; have := pow_pos (by norm_num : (0:ℝ) < 1 / 2) (j + 1); linarith
+  have hρ2 : ∀ j, 1 / 2 ≤ ρ j := fun j ↦ by
+    simp only [ρ]
+    have := pow_pos (by norm_num : (0 : ℝ) < 1 / 2) (j + 1)
+    linarith
   have hkl0 : ∀ j, 0 ≤ kl j := fun j ↦
-    mul_nonneg hk.le (by linarith [pow_le_one₀ (n := j) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)])
+    mul_nonneg hk.le
+      (by linarith [pow_le_one₀ (n := j) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)])
   have hklk : ∀ j, kl j ≤ k := fun j ↦ by
     simp only [kl]; nlinarith [pow_pos (by norm_num : (0 : ℝ) < 1 / 2) j]
   set J : ℕ → ENNReal := fun j ↦

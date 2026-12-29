@@ -309,18 +309,21 @@ local macro "decomp_U_coord_tac" : tactic => `(tactic| (
     field_simp
     ring))
 
+/-- The first component of the decomposition of the projected velocity equation. -/
 private theorem decomp_U_coord0 :
     (bg.projU ρ U P s X).ofLp 0 = (dS (bg.pertU ρ U) s X -
       bg.LU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X + (bg.Cs s X ^ 3) • bg.EU s X +
       bg.NU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X).ofLp 0 := by
   decomp_U_coord_tac
 
+/-- The second component of the decomposition of the projected velocity equation. -/
 private theorem decomp_U_coord1 :
     (bg.projU ρ U P s X).ofLp 1 = (dS (bg.pertU ρ U) s X -
       bg.LU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X + (bg.Cs s X ^ 3) • bg.EU s X +
       bg.NU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X).ofLp 1 := by
   decomp_U_coord_tac
 
+/-- The third component of the decomposition of the projected velocity equation. -/
 private theorem decomp_U_coord2 :
     (bg.projU ρ U P s X).ofLp 2 = (dS (bg.pertU ρ U) s X -
       bg.LU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X + (bg.Cs s X ^ 3) • bg.EU s X +
@@ -340,8 +343,8 @@ private theorem decomp_U_aux :
 
 end decompU
 
--- measured: 640807 heartbeats (`#count_heartbeats`, Lean/Mathlib v4.36)
 set_option maxHeartbeats 770000 in
+-- measured: 640807 heartbeats (`#count_heartbeats`, Lean/Mathlib v4.36)
 /-- The `P̃`- and `B̃`-identities, with jets. -/
 private theorem decomp_PB_aux {ρ P : ℝ → R3 → ℝ} {U : ℝ → R3 → R3} {s : ℝ} {X : R3}
     {rS cS pS : ℝ} {rX cX pX : Fin 3 → ℝ} {US : R3} {UX : Fin 3 → R3}

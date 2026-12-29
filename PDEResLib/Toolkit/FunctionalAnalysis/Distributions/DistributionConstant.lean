@@ -648,12 +648,16 @@ noncomputable def η₁ : ℝ → ℝ := stdBump.normed volume
 
 /-- `η₁` is smooth. -/
 theorem contDiff_η₁ : ContDiff ℝ ∞ η₁ := stdBump.contDiff_normed
+
 /-- `η₁` has compact support. -/
 theorem hasCompactSupport_η₁ : HasCompactSupport η₁ := stdBump.hasCompactSupport_normed
+
 /-- `∫ t, η₁ t` equals one. -/
 theorem integral_η₁ : ∫ t, η₁ t = 1 := stdBump.integral_normed
+
 /-- `η₁ t` is nonnegative. -/
 theorem η₁_nonneg (t : ℝ) : 0 ≤ η₁ t := stdBump.nonneg_normed t
+
 /-- `η₁ 0` is positive. -/
 theorem η₁_zero_pos : 0 < η₁ 0 := by
   have h : η₁ 0 = stdBump 0 / ∫ x, stdBump x := rfl

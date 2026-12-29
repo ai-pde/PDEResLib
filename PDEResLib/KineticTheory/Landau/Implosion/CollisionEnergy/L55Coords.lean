@@ -395,14 +395,19 @@ abbrev Dv (k : Fin 3) (H : PhaseFn) : PhaseFn := dd (eV k) H
 
 /-- `div(A[F]∇g)`. -/
 def P0 (γ : ℝ) (F g : PhaseFn) : PhaseFn := ∑ j, Dv j (∑ k, Acoef γ j k F * Dv k g)
+
 /-- `div(g b[F])`. -/
 def P1 (γ : ℝ) (F g : PhaseFn) : PhaseFn := ∑ j, Dv j (g * Bcoef γ j F)
+
 /-- `div(g A[F] eₖ)`. -/
 def P2 (γ : ℝ) (k : Fin 3) (F g : PhaseFn) : PhaseFn := ∑ j, Dv j (g * Acoef γ j k F)
+
 /-- `⟪eₖ, A[F]∇g⟫`. -/
 def P3 (γ : ℝ) (k : Fin 3) (F g : PhaseFn) : PhaseFn := ∑ j, Acoef γ k j F * Dv j g
+
 /-- `g ⟪eⱼ, A[F] eₖ⟫`. -/
 def P4 (γ : ℝ) (j k : Fin 3) (F g : PhaseFn) : PhaseFn := g * Acoef γ j k F
+
 /-- `g ⟪b[F], eₖ⟫`. -/
 def P5 (γ : ℝ) (k : Fin 3) (F g : PhaseFn) : PhaseFn := g * Bcoef γ k F
 
@@ -987,7 +992,7 @@ theorem splits_eq_cons {α : Type*} (l : List α) :
 theorem mem_splits_length {α : Type*} {l : List α} {s : List α × List α} (hs : s ∈ splits l) :
     s.1.length + s.2.length = l.length := by
   induction l generalizing s with
-  | nil => simp [splits] at hs; subst hs; rfl
+  | nil => simp only [splits, List.mem_cons, List.not_mem_nil, or_false] at hs; subst hs; rfl
   | cons u l ih =>
     simp only [splits, List.mem_append, List.mem_map] at hs
     rcases hs with ⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩

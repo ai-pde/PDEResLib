@@ -630,7 +630,8 @@ theorem eLpNorm_le_fracSobolevConst_mul_fracDiffENorm (hp : 1 ≤ p) (hs : 0 < s
   set v : E → ℝ := fun x ↦ ‖hu.aestronglyMeasurable.mk u x‖ with hv
   have hvm : Measurable v := hu.aestronglyMeasurable.stronglyMeasurable_mk.norm.measurable
   have hnorm : eLpNorm u q μ = eLpNorm v q μ := by
-    rw [eLpNorm_congr_ae hu.aestronglyMeasurable.ae_eq_mk]; exact (eLpNorm_norm _ hu.aestronglyMeasurable.stronglyMeasurable_mk.aestronglyMeasurable).symm
+    rw [eLpNorm_congr_ae hu.aestronglyMeasurable.ae_eq_mk]
+    exact (eLpNorm_norm _ hu.aestronglyMeasurable.stronglyMeasurable_mk.aestronglyMeasurable).symm
   have hsemi : fracDiffENorm μ univ p s v ≤ fracDiffENorm μ univ p s u := by
     rw [fracDiffENorm_congr_ae (g := hu.aestronglyMeasurable.mk u)
       (by rw [Measure.restrict_univ]; exact hu.aestronglyMeasurable.ae_eq_mk)]

@@ -94,6 +94,7 @@ theorem partialDerivLp_sub (i : Fin n) (hk : 1 ≤ k) (u v : WkpSpace μ Ω p k 
     (u - v).partialDerivLp i hk = u.partialDerivLp i hk - v.partialDerivLp i hk :=
   (partialDerivLpₗ μ Ω p k F i hk).map_sub u v
 
+/-- The partial derivative of the zero element of `W^{k,p}` is zero. -/
 theorem partialDerivLp_zero (i : Fin n) (hk : 1 ≤ k) :
     (0 : WkpSpace μ Ω p k F).partialDerivLp i hk = 0 :=
   (partialDerivLpₗ μ Ω p k F i hk).map_zero

@@ -38,7 +38,8 @@ variable {d : ℕ+}
 theorem eLpNorm_ofReal_rpow {α : Type*} [MeasurableSpace α] {μ : Measure α} {p : ℝ} (hp : 0 < p)
     {f : α → ℝ} (hfm : AEStronglyMeasurable f μ) (hf : ∀ x, 0 ≤ f x) :
     eLpNorm f (ENNReal.ofReal p) μ ^ p = ∫⁻ x, ENNReal.ofReal (f x ^ p) ∂μ := by
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.mpr hp).ne' ENNReal.ofReal_ne_top hfm,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.mpr hp).ne'
+    ENNReal.ofReal_ne_top hfm,
     ENNReal.toReal_ofReal hp.le, ← ENNReal.rpow_mul, one_div_mul_cancel hp.ne', ENNReal.rpow_one]
   refine lintegral_congr fun x ↦ ?_
   rw [Real.eNorm_eq_ofReal (hf x), ENNReal.ofReal_rpow_of_nonneg (hf x) hp.le]
@@ -303,7 +304,8 @@ theorem exists_lintegral_max_sub_rpow_le_of_memWkp {p : ℝ} (hp : 1 ≤ p) :
     exact ⟨fun h ↦ ⟨h.1, hy h.1 ▸ h.2⟩, fun h ↦ ⟨h.1, (hy h.1).symm ▸ h.2⟩⟩
   have hGr : N = (∫⁻ y in B ∩ {y | k < u y}, ENNReal.ofReal (g y ^ p)) ^ (1 / p) := by
     change eLpNorm _ _ _ = _
-    have hAB : volume.restrict A ≤ volume.restrict B := Measure.restrict_mono Set.inter_subset_left le_rfl
+    have hAB : volume.restrict A ≤ volume.restrict B :=
+      Measure.restrict_mono Set.inter_subset_left le_rfl
     have hm := hDvm.mono_measure hAB
     rw [eLpNorm_eq_lintegral_rpow hp0 hm (fun _ ↦ norm_nonneg _), Measure.restrict_congr_set hAeq]
     congr 1

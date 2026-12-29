@@ -32,6 +32,7 @@ namespace KineticTheory.AveragingLemma
 
 variable {d : ℕ}
 
+/-- The measure on the unit circle is the normalized Haar measure. -/
 local instance : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local notation "L²ᵥ" => Lp ℂ 2 (volume : Measure (Vel d))

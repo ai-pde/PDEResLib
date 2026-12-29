@@ -610,7 +610,8 @@ theorem remainderWeight_le (h : HasAngularTailBound K s C) (hd : 2 ≤ d) (hs : 
     have := h.lintegral_sphere_min_postVelStar_le hd hs z one_pos
     simp only [one_pow, one_rpow, mul_one] at this
     refine this.trans_eq ?_
-    rw [mul_assoc (C : ℝ), ENNReal.ofReal_mul (p := (C : ℝ)) C.val_nonneg, ENNReal.ofReal_coe_nnreal]
+    rw [mul_assoc (C : ℝ), ENNReal.ofReal_mul (p := (C : ℝ)) C.val_nonneg,
+      ENNReal.ofReal_coe_nnreal]
   have h2 : ∫⁻ σ, ENNReal.ofReal (K.ang (⟪z, (σ : Vel d)⟫ / ‖z‖) *
       min (‖postVelStar z 0 σ‖ ^ 2) 1) ∂sphereMeasure d ≤
         ENNReal.ofReal (C * angularMomentConst d s * ‖z‖ ^ 2) := by

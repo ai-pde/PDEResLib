@@ -124,6 +124,7 @@ theorem leraySymbol_eq (j k : Fin n) {ξ : EuclideanSpace ℝ (Fin n)} (hξ : ξ
   simp only [leraySymbol, CZLaplacianSchwartz.symbol, rieszSymbol, hsq]
   split_ifs <;> push_cast <;> field_simp <;> rw [Complex.I_sq] <;> ring
 
+/-- Fourier inversion for Schwartz functions. -/
 theorem fourierInv_fourier_coe (F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
     𝓕⁻ (𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ)) = F := by
   rw [← SchwartzMap.fourier_coe, ← SchwartzMap.fourierInv_coe,

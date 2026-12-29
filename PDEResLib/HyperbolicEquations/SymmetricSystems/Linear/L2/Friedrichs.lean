@@ -395,7 +395,8 @@ section Approx
 variable {n m : ℕ}
 
 /-- Triangle inequality in `L²` for a pointwise bound. -/
-theorem eLpNorm_le_add3 {f a b w : Sp n → St m} (hf : AEStronglyMeasurable f) (ha : AEStronglyMeasurable a)
+theorem eLpNorm_le_add3 {f a b w : Sp n → St m} (hf : AEStronglyMeasurable f)
+    (ha : AEStronglyMeasurable a)
     (hb : AEStronglyMeasurable b) (hw : AEStronglyMeasurable w) {r : ℝ}
     (h : ∀ x, ‖f x‖ ≤ ‖a x‖ + ‖b x‖ + r * ‖w x‖) :
     eLpNorm f 2 volume ≤
@@ -545,7 +546,8 @@ theorem exists_test_approx {U F : L2 n m}
     (by norm_num) (ε := ENNReal.ofReal δ) (ENNReal.ofReal_pos.2 hδ).ne'
   obtain ⟨ε, hgε, hε⟩ := (((PDEResLib.tendsto_eLpNorm_normed_convolution_sub (μ := volume)
     (p := 2) (PDEResLib.tendsto_bumpOfRadius_rOut (Sp n)) one_le_two ENNReal.ofNat_ne_top
-    (hg.memLp_of_hasCompactSupport hgc)).eventually (gt_mem_nhds (ENNReal.ofReal_pos.2 hδ))).and self_mem_nhdsWithin).exists
+    (hg.memLp_of_hasCompactSupport hgc)).eventually (gt_mem_nhds (ENNReal.ofReal_pos.2 hδ))).and
+      self_mem_nhdsWithin).exists
   replace hε : 0 < ε := hε
   replace hgε := hgε.le
   obtain ⟨R₀, hR₀⟩ := hgc.isCompact.isBounded.subset_closedBall (0 : Sp n)

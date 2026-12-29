@@ -42,7 +42,8 @@ theorem EuclideanSpace.norm_fin_two_eq_sqrt (p : EuclideanSpace ℝ (Fin 2)) :
 
 /-- The unit circle `{q : q₀² + q₁² = 1}` of `ℝ²` is the unit sphere about the origin. -/
 theorem EuclideanSpace.unitCircle_fin_two_eq_sphere :
-    {q : EuclideanSpace ℝ (Fin 2) | q 0 ^ 2 + q 1 ^ 2 = 1} = Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 := by
+    {q : EuclideanSpace ℝ (Fin 2) | q 0 ^ 2 + q 1 ^ 2 = 1} =
+    Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 := by
   ext q
   simp only [mem_ofPred_eq, mem_sphere_iff_norm, sub_zero, EuclideanSpace.norm_fin_two_eq_sqrt,
     Real.sqrt_eq_one]
@@ -58,12 +59,14 @@ theorem Metric.infDist_sphere_zero {E : Type*} [NormedAddCommGroup E] [NormedSpa
   apply le_antisymm
   · by_cases hp : p = 0
     · subst hp
-      calc Metric.infDist (0 : E) (Metric.sphere 0 r) ≤ dist 0 x := Metric.infDist_le_dist_of_mem hxs
+      calc Metric.infDist (0 : E) (Metric.sphere 0 r) ≤ dist 0 x :=
+      Metric.infDist_le_dist_of_mem hxs
         _ = |‖(0 : E)‖ - r| := by rw [dist_comm, dist_zero_right, hx, norm_zero, zero_sub, abs_neg,
             abs_of_nonneg hr]
     · have hp0 : 0 < ‖p‖ := norm_pos_iff.2 hp
       have hq : (r / ‖p‖) • p ∈ Metric.sphere (0 : E) r := by
-        rw [mem_sphere_iff_norm, sub_zero, norm_smul, Real.norm_eq_abs, abs_of_nonneg (by positivity),
+        rw [mem_sphere_iff_norm, sub_zero, norm_smul, Real.norm_eq_abs,
+          abs_of_nonneg (by positivity),
           div_mul_cancel₀ _ hp0.ne']
       calc Metric.infDist p (Metric.sphere 0 r) ≤ dist p ((r / ‖p‖) • p) :=
             Metric.infDist_le_dist_of_mem hq

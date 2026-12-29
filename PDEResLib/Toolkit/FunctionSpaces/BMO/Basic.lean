@@ -18,8 +18,8 @@ centre `c` and half-side `r`). `Ω = univ` gives `BMO(ℝⁿ)`. Balls give an eq
 ## Main statements
 
 * `meanOsc_le_two_mul` — `⨍_s |f − f_s| ≤ 2 ⨍_s |f − a|` for every constant `a`;
-* seminorm algebra: `seminormOn_mono`, `seminormOn_add_le`, `seminormOn_smul`, `seminormOn_add_const`,
-  `seminormOn_congr_ae`; invariance under translations and dilations;
+* seminorm algebra: `seminormOn_mono`, `seminormOn_add_le`, `seminormOn_smul`,
+  `seminormOn_add_const`, `seminormOn_congr_ae`; invariance under translations and dilations;
 * `seminorm_le_of_ae_norm_le`, `memBMO_of_ae_norm_le` — `L^∞ ⊂ BMO`, `‖f‖_BMO ≤ 2 ‖f‖_∞`;
 * `meanOsc_ball_le` — mean oscillation over balls is controlled by the (cube) BMO seminorm;
 * `seminormOn_le_liminf` — lower semicontinuity under `L¹_loc` convergence;
@@ -124,6 +124,7 @@ private abbrev nrm (μ : Measure α) : Measure α := (μ Set.univ)⁻¹ • μ
 `nrm (volume.restrict s)`. -/
 private def osc (ν : Measure α) (f : α → F) : ℝ≥0∞ := ∫⁻ x, ‖f x - ∫ y, f y ∂ν‖ₑ ∂ν
 
+omit [CompleteSpace F] in
 /-- The oscillation only depends on the a.e.-class. -/
 private theorem osc_congr_ae {ν : Measure α} {f g : α → F} (h : f =ᵐ[ν] g) : osc ν f = osc ν g := by
   unfold osc
@@ -147,6 +148,7 @@ private theorem osc_le_two_mul {ν : Measure α} [IsProbabilityMeasure ν] {f : 
         rw [lintegral_add_right _ measurable_const, lintegral_const, measure_univ, mul_one]
     _ ≤ 2 * ∫⁻ x, ‖f x - a‖ₑ ∂ν := by rw [two_mul]; gcongr; exact enorm_integral_sub_le hf a
 
+omit [CompleteSpace F] in
 /-- Stability: `osc f ≤ osc g + 2 ∫ ‖g − f‖`. -/
 private theorem osc_le_osc_add {ν : Measure α} [IsProbabilityMeasure ν] {f g : α → F}
     (hf : Integrable f ν) (hg : Integrable g ν) :
@@ -168,6 +170,7 @@ private theorem osc_le_osc_add {ν : Measure α} [IsProbabilityMeasure ν] {f g 
         calc _ ≤ ∫⁻ x, ‖g x - f x‖ₑ ∂ν + osc ν g + ∫⁻ x, ‖g x - f x‖ₑ ∂ν := by gcongr
           _ = _ := by ring
 
+omit [CompleteSpace F] in
 /-- Subadditivity of the oscillation. -/
 private theorem osc_add_le {ν : Measure α} [IsProbabilityMeasure ν] {f g : α → F}
     (hf : Integrable f ν) (hg : Integrable g ν) : osc ν (f + g) ≤ osc ν f + osc ν g := by
@@ -191,11 +194,13 @@ private theorem osc_const (ν : Measure α) [IsProbabilityMeasure ν] (a : F) :
     osc ν (fun _ ↦ a) = 0 := by
   simp [osc]
 
+omit [CompleteSpace F] in
 /-- Homogeneity of the oscillation. -/
 private theorem osc_smul (ν : Measure α) (c : ℝ) (f : α → F) : osc ν (c • f) = ‖c‖ₑ * osc ν f := by
   simp only [osc, Pi.smul_apply, integral_smul, ← smul_sub, eNorm_smul]
   exact lintegral_const_mul' _ _ eNorm_ne_top
 
+omit [CompleteSpace F] in
 /-- `osc f ≤ 2 ‖f‖_∞`. -/
 private theorem osc_le_of_norm_le {ν : Measure α} [IsProbabilityMeasure ν] {f : α → F} {M : ℝ}
     (hM : ∀ᵐ x ∂ν, ‖f x‖ ≤ M) : osc ν f ≤ ENNReal.ofReal (2 * M) := by
@@ -205,12 +210,14 @@ private theorem osc_le_of_norm_le {ν : Measure α} [IsProbabilityMeasure ν] {f
         exact ENNReal.ofReal_le_ofReal ((norm_sub_le _ _).trans (by linarith))
     _ = ENNReal.ofReal (2 * M) := by simp
 
+omit [CompleteSpace F] in
 /-- Zero oscillation forces `f` to be a.e. equal to its integral. -/
 private theorem ae_eq_of_osc_eq_zero {ν : Measure α} [IsFiniteMeasure ν] {f : α → F}
     (hf : Integrable f ν) (h : osc ν f = 0) : ∀ᵐ x ∂ν, f x = ∫ y, f y ∂ν := by
   have := (lintegral_eq_zero_iff' (hf.sub (integrable_const _)).aestronglyMeasurable.eNorm).mp h
   exact this.mono fun x hx ↦ sub_eq_zero.mp (eNorm_eq_zero.mp hx)
 
+omit [CompleteSpace F] in
 /-- Change of variables along a measurable equivalence. -/
 private theorem osc_map (e : α ≃ᵐ β) (ν : Measure α) (f : β → F) :
     osc (ν.map e) f = osc ν (fun x ↦ f (e x)) := by
@@ -259,6 +266,7 @@ def MemBMO (f : EuclideanSpace ℝ (Fin n) → F) : Prop := MemBMOOn Set.univ f
 
 variable {Ω : Set (EuclideanSpace ℝ (Fin n))} {f g : EuclideanSpace ℝ (Fin n) → F}
 
+omit [CompleteSpace F] in
 /-- The mean oscillation is the oscillation for the normalized restricted measure. -/
 private theorem meanOsc_eq_osc (f : EuclideanSpace ℝ (Fin n) → F)
     (s : Set (EuclideanSpace ℝ (Fin n))) : meanOsc f s = osc (nrm (volume.restrict s)) f := rfl
@@ -268,12 +276,14 @@ private instance isProbabilityMeasure_cube (c : EuclideanSpace ℝ (Fin n)) (r :
     IsProbabilityMeasure (nrm (volume.restrict (cube c r))) :=
   isProbabilityMeasure_nrm (volume_cube_pos c Fact.out).ne' (volume_cube_ne_top c r)
 
+omit [CompleteSpace F] in
 /-- If `0 < r` and `cube c r ⊆ Ω`, then `meanOsc f (cube c r)` is bounded above by `seminormOn Ω
 f`. -/
 theorem meanOsc_le_seminormOn {c : EuclideanSpace ℝ (Fin n)} {r : ℝ} (hr : 0 < r)
     (h : cube c r ⊆ Ω) : meanOsc f (cube c r) ≤ seminormOn Ω f :=
   le_iSup₂_of_le c r <| le_iSup₂_of_le (f := fun _ _ ↦ meanOsc f (cube c r)) hr h le_rfl
 
+omit [CompleteSpace F] in
 /-- The seminorm is bounded by any bound on the mean oscillations over cubes in `Ω`. -/
 theorem seminormOn_le_of_forall {A : ℝ≥0∞}
     (h : ∀ c r, 0 < r → cube c r ⊆ Ω → meanOsc f (cube c r) ≤ A) : seminormOn Ω f ≤ A :=
@@ -287,11 +297,13 @@ theorem meanOsc_le_two_mul {s : Set (EuclideanSpace ℝ (Fin n))} (hs : volume s
   have := isProbabilityMeasure_nrm h0 hs
   exact osc_le_two_mul hf.to_average a
 
+omit [CompleteSpace F] in
 /-- If `Ω' ⊆ Ω`, then `seminormOn Ω' f` is bounded above by `seminormOn Ω f`. -/
 theorem seminormOn_mono {Ω' : Set (EuclideanSpace ℝ (Fin n))} (h : Ω' ⊆ Ω) :
     seminormOn Ω' f ≤ seminormOn Ω f :=
   seminormOn_le_of_forall fun _ _ hr hQ ↦ meanOsc_le_seminormOn hr (hQ.trans h)
 
+omit [CompleteSpace F] in
 /-- `seminormOn Ω f` equals `seminormOn Ω g`. -/
 theorem seminormOn_congr_ae (h : f =ᵐ[volume.restrict Ω] g) : seminormOn Ω f = seminormOn Ω g := by
   have key : ∀ {f g : EuclideanSpace ℝ (Fin n) → F}, f =ᵐ[volume.restrict Ω] g →
@@ -302,6 +314,7 @@ theorem seminormOn_congr_ae (h : f =ᵐ[volume.restrict Ω] g) : seminormOn Ω f
       exact meanOsc_le_seminormOn hr hQ
   exact le_antisymm (key h) (key h.symm)
 
+omit [CompleteSpace F] in
 /-- Assume `∀ c r, 0 < r → cube c r ⊆ Ω → IntegrableOn f (cube c r)` and `∀ c r, 0 < r → cube c r
 ⊆ Ω → IntegrableOn g (cube c r)`. Then `seminormOn Ω (f + g)` is bounded above by `seminormOn Ω f
 + seminormOn Ω g`. -/
@@ -313,10 +326,12 @@ theorem seminormOn_add_le (hf : ∀ c r, 0 < r → cube c r ⊆ Ω → Integrabl
     exact (osc_add_le (hf c r hr hQ).to_average (hg c r hr hQ).to_average).trans
       (add_le_add (meanOsc_le_seminormOn hr hQ) (meanOsc_le_seminormOn hr hQ))
 
+omit [CompleteSpace F] in
 /-- `seminormOn Ω (a • f)` equals `‖a‖ₑ * seminormOn Ω f`. -/
 theorem seminormOn_smul (a : ℝ) : seminormOn Ω (a • f) = ‖a‖ₑ * seminormOn Ω f := by
   simp only [seminormOn, meanOsc_eq_osc, osc_smul, ENNReal.mul_iSup]
 
+omit [CompleteSpace F] in
 /-- `‖f − g‖ ≤ ‖f‖ + ‖g‖`. -/
 theorem seminormOn_sub_le (hf : ∀ c r, 0 < r → cube c r ⊆ Ω → IntegrableOn f (cube c r))
     (hg : ∀ c r, 0 < r → cube c r ⊆ Ω → IntegrableOn g (cube c r)) :
@@ -340,10 +355,12 @@ theorem seminormOn_const (a : F) : seminormOn Ω (fun _ ↦ a) = 0 :=
     have : Fact (0 < r) := ⟨hr⟩
     exact (osc_const _ a).le) bot_le
 
+omit [CompleteSpace F] in
 /-- The BMO seminorm on `ℝⁿ` only depends on the a.e.-class. -/
 theorem seminorm_congr_ae (h : f =ᵐ[volume] g) : seminorm f = seminorm g :=
   seminormOn_congr_ae (by rwa [Measure.restrict_univ])
 
+omit [CompleteSpace F] in
 /-- Change of variables: if `e` maps Lebesgue measure to a multiple of itself, then the mean
 oscillation of `f ∘ e` over `e ⁻¹' s` is that of `f` over `s`. -/
 private theorem meanOsc_comp (e : EuclideanSpace ℝ (Fin n) ≃ᵐ EuclideanSpace ℝ (Fin n))
@@ -352,6 +369,7 @@ private theorem meanOsc_comp (e : EuclideanSpace ℝ (Fin n) ≃ᵐ EuclideanSpa
   rw [meanOsc_eq_osc, meanOsc_eq_osc, ← osc_map, map_nrm, ← e.restrict_map, he,
     Measure.restrict_smul, nrm_smul _ hk0 hk]
 
+omit [CompleteSpace F] in
 /-- Comparison of seminorms through a correspondence of cubes. -/
 private theorem seminorm_le_of_forall {g : EuclideanSpace ℝ (Fin n) → F}
     (h : ∀ c r, 0 < r → ∃ c' r', 0 < r' ∧ meanOsc f (cube c r) = meanOsc g (cube c' r')) :
@@ -360,6 +378,7 @@ private theorem seminorm_le_of_forall {g : EuclideanSpace ℝ (Fin n) → F}
     obtain ⟨c', r', hr', h⟩ := h c r hr
     exact h ▸ meanOsc_le_seminormOn hr' (Set.subset_univ _)
 
+omit [CompleteSpace F] in
 /-- Translation invariance. -/
 theorem seminorm_comp_add (a : EuclideanSpace ℝ (Fin n)) :
     seminorm (fun x ↦ f (x + a)) = seminorm f := by
@@ -373,6 +392,7 @@ theorem seminorm_comp_add (a : EuclideanSpace ℝ (Fin n)) :
   refine le_antisymm (seminorm_le_of_forall fun c r hr ↦ ⟨c + a, r, hr, key c r⟩)
     (seminorm_le_of_forall fun c r hr ↦ ⟨c - a, r, hr, by rw [key, sub_add_cancel]⟩)
 
+omit [CompleteSpace F] in
 /-- Dilation invariance. -/
 theorem seminorm_comp_smul {t : ℝ} (ht : 0 < t) : seminorm (fun x ↦ f (t • x)) = seminorm f := by
   have key : ∀ c r, meanOsc (fun x ↦ f (t • x)) (cube c r) = meanOsc f (cube (t • c) (t * r)) :=
@@ -391,6 +411,7 @@ theorem seminorm_comp_smul {t : ℝ} (ht : 0 < t) : seminorm (fun x ↦ f (t •
     (seminorm_le_of_forall fun c r hr ↦ ⟨t⁻¹ • c, t⁻¹ * r, by positivity, ?_⟩)
   rw [key, smul_inv_smul₀ ht.ne', mul_inv_cancel_left₀ ht.ne']
 
+omit [CompleteSpace F] in
 /-- `L^∞ ⊂ BMO`: `‖f‖_BMO ≤ 2 ‖f‖_∞`. -/
 theorem seminormOn_le_of_ae_norm_le {M : ℝ} (hM : ∀ᵐ x ∂(volume.restrict Ω), ‖f x‖ ≤ M) :
     seminormOn Ω f ≤ ENNReal.ofReal (2 * M) :=
@@ -398,6 +419,7 @@ theorem seminormOn_le_of_ae_norm_le {M : ℝ} (hM : ∀ᵐ x ∂(volume.restrict
     have : Fact (0 < r) := ⟨hr⟩
     exact osc_le_of_norm_le (Measure.ae_smul_measure (ae_restrict_of_ae_restrict_of_subset hQ hM) _)
 
+omit [CompleteSpace F] in
 /-- An almost-everywhere uniform norm bound gives bounded mean oscillation on the domain. -/
 theorem memBMOOn_of_ae_norm_le (hf : AEStronglyMeasurable f (volume.restrict Ω))
     {M : ℝ} (hM : ∀ᵐ x ∂(volume.restrict Ω), ‖f x‖ ≤ M) : MemBMOOn Ω f where
@@ -407,6 +429,7 @@ theorem memBMOOn_of_ae_norm_le (hf : AEStronglyMeasurable f (volume.restrict Ω)
       (ae_restrict_of_ae_restrict_of_subset hQ hM)
   seminormOn_lt_top := (seminormOn_le_of_ae_norm_le hM).trans_lt ENNReal.ofReal_lt_top
 
+omit [CompleteSpace F] in
 /-- `∫_s ‖f − f_s‖ = |s| ⨍_s ‖f − f_s‖`. -/
 theorem lintegral_eq_volume_mul_meanOsc {s : Set (EuclideanSpace ℝ (Fin n))} (h0 : volume s ≠ 0)
     (hT : volume s ≠ ⊤) : ∫⁻ x in s, ‖f x - ⨍ y in s, f y‖ₑ = volume s * meanOsc f s := by
@@ -461,6 +484,7 @@ theorem meanOsc_ball_le (n : ℕ) :
     _ ≤ ENNReal.ofReal (2 * 2 ^ n / b) * seminorm f := by
         rw [hratio]; gcongr; exact meanOsc_le_seminormOn hr (Set.subset_univ _)
 
+omit [CompleteSpace F] in
 /-- Lower semicontinuity of the mean oscillation on a cube, for integrable functions. -/
 private theorem meanOsc_le_liminf {u : ℕ → EuclideanSpace ℝ (Fin n) → F}
     {c : EuclideanSpace ℝ (Fin n)} {r : ℝ} (hr : 0 < r) (hf : IntegrableOn f (cube c r))
@@ -478,6 +502,7 @@ private theorem meanOsc_le_liminf {u : ℕ → EuclideanSpace ℝ (Fin n) → F}
   exact le_liminf_of_le (by isBoundedDefault) (Eventually.of_forall fun k ↦
     osc_le_osc_add hf.to_average (hui k).to_average)
 
+omit [CompleteSpace F] in
 /-- **Lower semicontinuity**: if `f` and the `u_k` are integrable on every cube in `Ω` and
 `u_k → f` in `L¹` of every such cube, then `‖f‖_{BMO(Ω)} ≤ liminf ‖u_k‖_{BMO(Ω)}`. -/
 theorem seminormOn_le_liminf {u : ℕ → EuclideanSpace ℝ (Fin n) → F}
@@ -490,23 +515,27 @@ theorem seminormOn_le_liminf {u : ℕ → EuclideanSpace ℝ (Fin n) → F}
     (meanOsc_le_liminf hr (hf c r hr hQ) (fun k ↦ hui k c r hr hQ) (hu c r hr hQ)).trans
       (liminf_le_liminf (Eventually.of_forall fun k ↦ meanOsc_le_seminormOn hr hQ))
 
+omit [CompleteSpace F] in
 /-- `BMO` membership only depends on the a.e.-class. -/
 theorem MemBMO.congr (hf : MemBMO f) (h : f =ᵐ[volume] g) : MemBMO g where
   integrableOn c r hr hQ := (hf.integrableOn c r hr hQ).congr_fun_ae (ae_restrict_of_ae h)
   seminormOn_lt_top := (seminorm_congr_ae h).symm.trans_lt hf.seminormOn_lt_top
 
+omit [CompleteSpace F] in
 /-- `BMO` is closed under addition. -/
 theorem MemBMO.add (hf : MemBMO f) (hg : MemBMO g) : MemBMO (f + g) where
   integrableOn c r hr hQ := (hf.integrableOn c r hr hQ).add (hg.integrableOn c r hr hQ)
   seminormOn_lt_top := (seminormOn_add_le hf.integrableOn hg.integrableOn).trans_lt
     (ENNReal.add_lt_top.mpr ⟨hf.seminormOn_lt_top, hg.seminormOn_lt_top⟩)
 
+omit [CompleteSpace F] in
 /-- `BMO` is closed under subtraction. -/
 theorem MemBMO.sub (hf : MemBMO f) (hg : MemBMO g) : MemBMO (f - g) where
   integrableOn c r hr hQ := (hf.integrableOn c r hr hQ).sub (hg.integrableOn c r hr hQ)
   seminormOn_lt_top := (seminormOn_sub_le hf.integrableOn hg.integrableOn).trans_lt
     (ENNReal.add_lt_top.mpr ⟨hf.seminormOn_lt_top, hg.seminormOn_lt_top⟩)
 
+omit [CompleteSpace F] in
 /-- `BMO` is closed under scalar multiplication. -/
 theorem MemBMO.smul (hf : MemBMO f) (a : ℝ) : MemBMO (a • f) where
   integrableOn c r hr hQ := (hf.integrableOn c r hr hQ).smul a
@@ -540,6 +569,7 @@ variable {n F}
 
 /-- The additive commutative group structure on `Space n F`. -/
 instance : AddCommGroup (Space n F) := inferInstanceAs (AddCommGroup ↥(submodule n F))
+
 /-- The module structure over `ℝ` on `Space n F`. -/
 instance : Module ℝ (Space n F) := inferInstanceAs (Module ℝ ↥(submodule n F))
 
@@ -609,7 +639,8 @@ def mk (f : EuclideanSpace ℝ (Fin n) → F) (hf : MemBMO f) (hm : AEStronglyMe
 
 /-- If `MemBMO f` and `f` is almost everywhere strongly measurable with respect to `volume`, then
 `(mk f hf hm).toFun` agrees with `f` almost everywhere with respect to `volume`. -/
-theorem toFun_mk (f : EuclideanSpace ℝ (Fin n) → F) (hf : MemBMO f) (hm : AEStronglyMeasurable f volume) :
+theorem toFun_mk (f : EuclideanSpace ℝ (Fin n) → F) (hf : MemBMO f)
+    (hm : AEStronglyMeasurable f volume) :
     (mk f hf hm).toFun =ᵐ[volume] f :=
   AEEqFun.coeFn_mk f hm
 
@@ -621,6 +652,7 @@ end Space
 
 variable {n F}
 
+omit [CompleteSpace F] in
 /-- If `f` has vanishing mean oscillation on a cube, it is a.e. equal to its average there. -/
 theorem ae_eq_setAverage_of_meanOsc_eq_zero {c : EuclideanSpace ℝ (Fin n)} {r : ℝ}
     (hf : IntegrableOn f (cube c r)) (h : meanOsc f (cube c r) = 0) :
@@ -746,6 +778,7 @@ private theorem exists_lintegral_cube_le (c : EuclideanSpace ℝ (Fin n)) (r : �
         rw [← mul_assoc, ENNReal.mul_inv_cancel (weight_ne_zero R) (weight_ne_top R), one_mul]
     _ ≤ _ := by gcongr; exact h
 
+omit [NormedSpace ℝ F] [CompleteSpace F] in
 /-- Functions in `L¹` of the weighted measure are integrable on cubes. -/
 private theorem integrableOn_cube_of_memLp {φ : EuclideanSpace ℝ (Fin n) → F}
     (hφ : MemLp φ 1 (weightMeasure n)) (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
@@ -761,12 +794,14 @@ private theorem integrableOn_cube_of_memLp {φ : EuclideanSpace ℝ (Fin n) → 
   rw [← eLpNorm_one_eq_lintegral_eNorm hφ.aestronglyMeasurable]
   exact hφ.eLpNorm_lt_top
 
+omit [NormedSpace ℝ F] [CompleteSpace F] in
 /-- Functions in `L¹` of the weighted measure are a.e.-strongly measurable. -/
 private theorem aestronglyMeasurable_of_memLp {φ : EuclideanSpace ℝ (Fin n) → F}
     (hφ : MemLp φ 1 (weightMeasure n)) : AEStronglyMeasurable φ volume := by
   rw [← Measure.restrict_univ (μ := volume), ← iUnion_cube_nat, aestronglyMeasurable_iUnion_iff]
   exact fun R ↦ (integrableOn_cube_of_memLp hφ _ _).aestronglyMeasurable
 
+omit [CompleteSpace F] in
 /-- Averages of differences are differences of averages. -/
 private theorem setAverage_sub {s : Set (EuclideanSpace ℝ (Fin n))}
     (hf : IntegrableOn f s) (hg : IntegrableOn g s) :

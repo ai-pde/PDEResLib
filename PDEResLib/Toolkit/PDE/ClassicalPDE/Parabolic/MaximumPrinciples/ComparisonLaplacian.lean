@@ -4,9 +4,10 @@ import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Invariance
 /-!
 # The parabolic comparison principle in Mathlib's `Δ`, on any finite-dimensional inner product space
 
-The parabolic maximum-principle layer (`PDE/Equations/Parabolic/MaximumPrinciples/WeakMaximumPrinciple.lean`)
-is stated on `EuclideanSpace ℝ (Fin n)` with the coordinate Laplacian `Parabolic.spatialLaplacian`
-(the trace `Σᵢ ∂ᵢᵢ` spelled through `Elliptic.hessianEntry`).  This file
+The parabolic maximum-principle layer
+(`PDE/Equations/Parabolic/MaximumPrinciples/WeakMaximumPrinciple.lean`) is stated on
+`EuclideanSpace ℝ (Fin n)` with the coordinate Laplacian `Parabolic.spatialLaplacian` (the trace
+`Σᵢ ∂ᵢᵢ` spelled through `Elliptic.hessianEntry`).  This file
 
 * identifies that trace with Mathlib's Laplacian `Δ` (`Elliptic.sum_hessianEntry_eq_laplacian`,
   `Parabolic.spatialLaplacian_eq_laplacian`) — unconditionally, both being the sum of the second

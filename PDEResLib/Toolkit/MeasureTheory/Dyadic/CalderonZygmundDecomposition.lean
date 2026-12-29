@@ -3,17 +3,17 @@ import PDEResLib.Toolkit.MeasureTheory.Dyadic.CalderonZygmundCubes
 /-!
 # The Calderón–Zygmund decomposition `f = g + ∑_Q b_Q`
 
-Let `f : ℝⁿ → ℂ` be integrable, `λ > 0`, and let `(Q)_{Q ∈ czCubes f λ}` be the Calderón–Zygmund cubes
-with union `Ω = czSet f λ` (`CalderonZygmundCubes.lean`). The **good part**
+Let `f : ℝⁿ → ℂ` be integrable, `λ > 0`, and let `(Q)_{Q ∈ czCubes f λ}` be the Calderón–Zygmund
+cubes with union `Ω = czSet f λ` (`CalderonZygmundCubes.lean`). The **good part**
 
   `g(x) = ⨍_Q f` for `x ∈ Q ∈ czCubes f λ`, `g(x) = f(x)` for `x ∉ Ω`   (`CalderonZygmund.goodPart`)
 
-satisfies `‖g‖ ≤ 2^n λ` a.e. (`ae_enorm_goodPart_le`), `∫ ‖g‖ ≤ ∫ ‖f‖` (`lintegral_enorm_goodPart_le`),
-hence `g` is integrable (`integrable_goodPart`) with `∫ ‖g‖² ≤ 2^n λ ∫ ‖f‖`
-(`lintegral_enorm_goodPart_sq_le`). The **bad parts** `b_Q = 𝟙_Q (f − ⨍_Q f)` (`badPart`) are supported
-in `Q`, have mean zero (`integral_badPart`), `∫ ‖b_Q‖ ≤ 2 ∫_Q ‖f‖`, `∑_Q ∫ ‖b_Q‖ ≤ 2 ∫ ‖f‖`
-(`tsum_lintegral_enorm_badPart_le`), and `f − g = ∑_Q b_Q` pointwise (`sub_goodPart_eq_tsum_badPart`),
-with `𝟙_Q (f − g) = b_Q` (`indicator_sub_goodPart`).
+satisfies `‖g‖ ≤ 2^n λ` a.e. (`ae_enorm_goodPart_le`), `∫ ‖g‖ ≤ ∫ ‖f‖`
+(`lintegral_enorm_goodPart_le`), hence `g` is integrable (`integrable_goodPart`) with
+`∫ ‖g‖² ≤ 2^n λ ∫ ‖f‖` (`lintegral_enorm_goodPart_sq_le`). The **bad parts** `b_Q = 𝟙_Q (f − ⨍_Q f)`
+(`badPart`) are supported in `Q`, have mean zero (`integral_badPart`), `∫ ‖b_Q‖ ≤ 2 ∫_Q ‖f‖`,
+`∑_Q ∫ ‖b_Q‖ ≤ 2 ∫ ‖f‖` (`tsum_lintegral_enorm_badPart_le`), and `f − g = ∑_Q b_Q` pointwise
+(`sub_goodPart_eq_tsum_badPart`), with `𝟙_Q (f − g) = b_Q` (`indicator_sub_goodPart`).
 -/
 
 open MeasureTheory Set Metric Filter Topology
@@ -31,16 +31,20 @@ variable {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → ℂ} {l : ℝ}
 def czCubeOf {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ czSet f l) : DyadicCube n :=
   (mem_czSet_iff.mp hx).choose
 
+/-- The cube chosen for a point of the Calderón–Zygmund set is a Calderón–Zygmund cube. -/
 theorem czCubeOf_mem {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ czSet f l) :
     czCubeOf hx ∈ czCubes f l := (mem_czSet_iff.mp hx).choose_spec.1
 
+/-- A point of the Calderón–Zygmund set lies in its chosen cube. -/
 theorem mem_czCubeOf {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ czSet f l) :
     x ∈ (czCubeOf hx).set := (mem_czSet_iff.mp hx).choose_spec.2
 
+/-- The Calderón–Zygmund cube that contains a given point is unique. -/
 theorem czCubeOf_eq {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ czSet f l) {Q : DyadicCube n}
     (hQ : Q ∈ czCubes f l) (hxQ : x ∈ Q.set) : czCubeOf hx = Q := by
   by_contra hne
-  exact Set.disjoint_left.mp (czCubes_pairwiseDisjoint (czCubeOf_mem hx) hQ hne) (mem_czCubeOf hx) hxQ
+  exact Set.disjoint_left.mp (czCubes_pairwiseDisjoint (czCubeOf_mem hx) hQ hne)
+    (mem_czCubeOf hx) hxQ
 
 /-! ### The good and bad parts -/
 
@@ -55,15 +59,18 @@ def badPart (f : EuclideanSpace ℝ (Fin n) → ℂ) (_l : ℝ) (Q : DyadicCube 
     EuclideanSpace ℝ (Fin n) → ℂ :=
   Q.set.indicator fun x ↦ f x - ⨍ y in Q.set, f y
 
+/-- On a Calderón–Zygmund cube, the good part is the mean over the cube. -/
 theorem goodPart_of_mem {Q : DyadicCube n} (hQ : Q ∈ czCubes f l) {x : EuclideanSpace ℝ (Fin n)}
     (hx : x ∈ Q.set) : goodPart f l x = ⨍ y in Q.set, f y := by
   have hx' : x ∈ czSet f l := set_subset_czSet hQ hx
   rw [goodPart, dite_eq_left hx', czCubeOf_eq hx' hQ hx]
 
+/-- Outside the Calderón–Zygmund set, the good part is the function. -/
 theorem goodPart_of_notMem {x : EuclideanSpace ℝ (Fin n)} (hx : x ∉ czSet f l) :
     goodPart f l x = f x := by
   rw [goodPart, dite_eq_right hx]
 
+/-- On its cube, the bad part is the function minus its mean. -/
 theorem badPart_of_mem {Q : DyadicCube n} {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ Q.set) :
     badPart f l Q x = f x - ⨍ y in Q.set, f y := Set.indicator_of_mem hx _
 
@@ -71,6 +78,7 @@ theorem badPart_of_mem {Q : DyadicCube n} {x : EuclideanSpace ℝ (Fin n)} (hx :
 theorem badPart_of_notMem {Q : DyadicCube n} {x : EuclideanSpace ℝ (Fin n)} (hx : x ∉ Q.set) :
     badPart f l Q x = 0 := Set.indicator_of_notMem hx _
 
+/-- The bad part of a cube is supported in that cube. -/
 theorem support_badPart_subset (Q : DyadicCube n) :
     Function.support (badPart f l Q) ⊆ Q.set := Set.support_indicator_subset
 
@@ -97,6 +105,7 @@ theorem indicator_sub_goodPart {Q : DyadicCube n} (hQ : Q ∈ czCubes f l) :
   · rw [Set.indicator_of_mem hx, badPart_of_mem hx, Pi.sub_apply, goodPart_of_mem hQ hx]
   · rw [Set.indicator_of_notMem hx, badPart_of_notMem hx]
 
+/-- Outside the Calderón–Zygmund set, the function equals its good part. -/
 theorem sub_goodPart_eq_zero_of_notMem {x : EuclideanSpace ℝ (Fin n)} (hx : x ∉ czSet f l) :
     (f - goodPart f l) x = 0 := by
   rw [Pi.sub_apply, goodPart_of_notMem hx, sub_self]
@@ -154,7 +163,8 @@ theorem lintegral_enorm_goodPart_le : ∫⁻ x, ‖goodPart f l x‖ₑ ≤ ∫�
     refine tsum_le_tsum fun Q ↦ ?_
     calc ∫⁻ x in (Q : DyadicCube n).set, ‖goodPart f l x‖ₑ
         = ∫⁻ _ in (Q : DyadicCube n).set, ‖⨍ y in (Q : DyadicCube n).set, f y‖ₑ :=
-          setLIntegral_congr_fun Q.val.measurableSet_set fun x hx ↦ by rw [goodPart_of_mem Q.property hx]
+          setLIntegral_congr_fun Q.val.measurableSet_set fun x hx ↦ by
+            rw [goodPart_of_mem Q.property hx]
       _ = ‖⨍ y in (Q : DyadicCube n).set, f y‖ₑ * volume (Q : DyadicCube n).set :=
           setLIntegral_const _ _
       _ ≤ ∫⁻ y in (Q : DyadicCube n).set, ‖f y‖ₑ := by
@@ -167,22 +177,26 @@ open Classical in
 def goodPartOn (f : EuclideanSpace ℝ (Fin n) → ℂ) (l : ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℂ :=
   if hx : x ∈ czSet f l then ⨍ y in (czCubeOf hx).set, f y else 0
 
+/-- The good part splits into the function outside the set and the means on the cubes. -/
 theorem goodPart_eq_indicator_add : goodPart f l = (czSet f l)ᶜ.indicator f + goodPartOn f l := by
   funext x
   by_cases hx : x ∈ czSet f l
   · rw [Pi.add_apply, Set.indicator_of_notMem (by simpa using hx), zero_add, goodPart, goodPartOn,
       dite_eq_left hx, dite_eq_left hx]
-  · rw [Pi.add_apply, Set.indicator_of_mem (by simpa using hx), goodPart, goodPartOn, dite_eq_right hx,
+  · rw [Pi.add_apply, Set.indicator_of_mem (by simpa using hx), goodPart, goodPartOn,
+      dite_eq_right hx,
       dite_eq_right hx, add_zero]
 
-/-- `goodPartOn` is measurable: it is constant on each Calderón–Zygmund cube and vanishes off `Ω`. -/
+/-- `goodPartOn` is measurable: it is constant on each Calderón–Zygmund cube and vanishes off `Ω`.
+-/
 theorem measurable_goodPartOn : Measurable (goodPartOn f l) := by
   intro s _
   have : goodPartOn f l ⁻¹' s =
       (⋃ Q ∈ {Q ∈ czCubes f l | (⨍ y in Q.set, f y) ∈ s}, Q.set) ∪
         ((czSet f l)ᶜ ∩ {_x | (0 : ℂ) ∈ s}) := by
     ext x
-    simp only [Set.mem_preimage, Set.mem_union, Set.mem_iUnion, Set.mem_inter_iff, Set.mem_compl_iff,
+    simp only [Set.mem_preimage, Set.mem_union, Set.mem_iUnion, Set.mem_inter_iff,
+      Set.mem_compl_iff,
       Set.mem_ofPred_eq, exists_prop]
     by_cases hx : x ∈ czSet f l
     · rw [goodPartOn, dite_eq_left hx]
@@ -205,6 +219,7 @@ theorem measurable_goodPartOn : Measurable (goodPartOn f l) := by
   · simp only [h0, Set.ofPred_true]; exact MeasurableSet.univ
   · simp only [h0, Set.ofPred_false]; exact MeasurableSet.empty
 
+/-- The good part of an integrable function is almost everywhere strongly measurable. -/
 theorem aestronglyMeasurable_goodPart (hf : Integrable f) :
     AEStronglyMeasurable (goodPart f l) volume := by
   rw [goodPart_eq_indicator_add]

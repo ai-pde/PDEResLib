@@ -83,10 +83,12 @@ theorem exists_galerkin_hyperbolic (hb : HyperbolicForm G b M γ) {T : ℝ} (hT 
       _ = M * ‖B.w k‖ := by rw [B.orthonormal.1]; ring
       _ ≤ |M| * ‖B.w k‖ := mul_le_mul_of_nonneg_right (le_abs_self M) (norm_nonneg _)
       _ ≤ |M| * ∑ k : Fin m, ‖B.w k‖ := mul_le_mul_of_nonneg_left
-          (Finset.single_le_sum (f := fun i : Fin m ↦ ‖B.w i‖) (fun i _ ↦ norm_nonneg _) (Finset.mem_univ k))
+          (Finset.single_le_sum (f := fun i : Fin m ↦ ‖B.w i‖) (fun i _ ↦ norm_nonneg _)
+          (Finset.mem_univ k))
           (abs_nonneg _)
   have hFm : ∀ k : Fin m, AEStronglyMeasurable (fun t ↦ ⟪f t, G.ι (B.w k)⟫)
-      (volume.restrict (Icc 0 T)) := fun k ↦ hfI.aestronglyMeasurable.inner aestronglyMeasurable_const
+      (volume.restrict (Icc 0 T)) :=
+      fun k ↦ hfI.aestronglyMeasurable.inner aestronglyMeasurable_const
   have hFint : IntegrableOn (fun t ↦ ‖(fun k : Fin m ↦ ⟪f t, G.ι (B.w k)⟫)‖) (Icc 0 T) := by
     have hint : Integrable (fun t ↦ ‖f t‖) (volume.restrict (Icc 0 T)) :=
       (hfI.integrable (by norm_num)).norm
@@ -128,7 +130,8 @@ theorem galerkin_hyperbolic_energy (hb : HyperbolicForm G b M γ) {T : ℝ} (hT 
   have hineq : ∀ᵐ t ∂(volume.restrict (Icc (0:ℝ) T)),
       deriv η t ≤ (2 * |γ| + 1) * η t + ‖f t‖ ^ 2 := by
     filter_upwards [hyd] with t ht
-    have hder : HasDerivAt η (∑ k : Fin m, ((⟪f t, G.ι (B.w k)⟫ - b t (G.ι (B.approx (y t))) (B.w k))
+    have hder : HasDerivAt η
+      (∑ k : Fin m, ((⟪f t, G.ι (B.w k)⟫ - b t (G.ι (B.approx (y t))) (B.w k))
         * y t k + y t k * (⟪f t, G.ι (B.w k)⟫ - b t (G.ι (B.approx (y t))) (B.w k)))) t := by
       rw [hηeq]; exact HasDerivAt.fun_sum fun k _ ↦ (ht k).fun_mul (ht k)
     rw [hder.deriv]
@@ -207,7 +210,8 @@ omit [CompleteSpace H] in
 the finite measure space. -/
 theorem integrable_inner_of_memLp {μ : Measure ℝ} [IsFiniteMeasure μ] {z : ℝ → H}
     (hz : MemLp z 2 μ) (x : H) : Integrable (fun t ↦ ⟪z t, x⟫) μ :=
-  ((hz.integrable (by norm_num)).norm.mul_const ‖x‖).mono' (hz.aestronglyMeasurable.inner aestronglyMeasurable_const)
+  ((hz.integrable (by norm_num)).norm.mul_const ‖x‖).mono'
+    (hz.aestronglyMeasurable.inner aestronglyMeasurable_const)
     (ae_of_all _ fun t ↦ norm_inner_le_norm _ _)
 
 /-- The hyperbolic form satisfies the pointwise bilinear bound with the nonnegative constant
@@ -219,7 +223,8 @@ theorem HyperbolicForm.abs_apply_le (hb : HyperbolicForm G b M γ) (t : ℝ) (h 
 include B in
 /-- Evaluating the hyperbolic form on a square-integrable path and a fixed test vector gives an
 integrable time function. -/
-theorem HyperbolicForm.integrable_apply (hb : HyperbolicForm G b M γ) {μ : Measure ℝ} [IsFiniteMeasure μ]
+theorem HyperbolicForm.integrable_apply (hb : HyperbolicForm G b M γ) {μ : Measure ℝ}
+    [IsFiniteMeasure μ]
     {z : ℝ → H} (hz : MemLp z 2 μ) (v : V) : Integrable (fun t ↦ b t (z t) v) μ :=
   (((hz.integrable (by norm_num)).norm.const_mul |M|).mul_const ‖v‖).mono'
     (hb.aestronglyMeasurable_apply B hz.aestronglyMeasurable v)
@@ -236,7 +241,8 @@ theorem HyperbolicForm.norm_flip_le (hb : HyperbolicForm G b M γ) (t : ℝ) (v 
 
 include B in
 /-- `t ↦ b(t; ·, v) ∈ H'` is a.e. strongly measurable (via its Riesz representative). -/
-theorem HyperbolicForm.aestronglyMeasurable_flip (hb : HyperbolicForm G b M γ) {μ : Measure ℝ} (v : V) :
+theorem HyperbolicForm.aestronglyMeasurable_flip (hb : HyperbolicForm G b M γ)
+    {μ : Measure ℝ} (v : V) :
     AEStronglyMeasurable (fun t ↦ (b t).flip v) μ := by
   set R : ℝ → H := fun t ↦ (InnerProductSpace.toDual ℝ H).symm ((b t).flip v)
   have hR : AEStronglyMeasurable R μ := by
@@ -313,12 +319,14 @@ theorem exists_clm_inner {T : ℝ} {ψ : ℝ → ℝ} (hψ : Continuous ψ) {z :
     (fun t ↦ ψ t • (innerSL ℝ (z t)).comp G.ι) (fun t ↦ C * ‖z t‖ * ‖G.ι‖)
     (((hz.integrable (by norm_num)).norm.const_mul C).mul_const _)
     (fun v ↦ by
-      simp only [FunLike.coe_smul, Pi.smul_apply, ContinuousLinearMap.comp_apply, innerSL_apply_apply,
+      simp only [FunLike.coe_smul, Pi.smul_apply, ContinuousLinearMap.comp_apply,
+        innerSL_apply_apply,
         smul_eq_mul]
       exact hψ.aestronglyMeasurable.mul (hz.aestronglyMeasurable.inner aestronglyMeasurable_const))
     (fun v ↦ by
       filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
-      simp only [FunLike.coe_smul, Pi.smul_apply, ContinuousLinearMap.comp_apply, innerSL_apply_apply,
+      simp only [FunLike.coe_smul, Pi.smul_apply, ContinuousLinearMap.comp_apply,
+        innerSL_apply_apply,
         smul_eq_mul, abs_mul]
       calc |ψ t| * |⟪z t, G.ι v⟫| ≤ C * (‖z t‖ * (‖G.ι‖ * ‖v‖)) :=
             mul_le_mul (hC t (Ioc_subset_Icc_self ht))

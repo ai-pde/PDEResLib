@@ -14,6 +14,7 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 local notation "V" => Vel 3
 local notation "S" => 𝓢(V, ℝ)
 
+/-- The fractional Sobolev embedding for real Schwartz functions, with the `H^t` norm. -/
 private theorem fractionalEmbedding_schwartz {t : ℝ} (ht : 0 < t) (ht' : t < 1) (h : S) :
     let H := h.postcompCLM Complex.ofRealCLM
     eLpNorm H (fracSobolevConjugate 3 t 2) volume ^ 2 ≤
@@ -76,7 +77,8 @@ theorem exists_lintegral_relative_power_test_sq_le {γ : ℝ}
   have he : α - Module.finrank ℝ V = γ := by rw [hn]; unfold α; ring
   simp only [rieszPotential, he, ← ENNReal.rpow_natCast, Nat.cast_ofNat, ← ENNReal.rpow_mul] at hb
   have hF : (∫⁻ v, ‖f v‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) = eLpNorm f 2 volume := by
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hf.aestronglyMeasurable]
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+      hf.aestronglyMeasurable]
     norm_num
   have hN : (fracSobolevConjugate 3 t 2 : ℝ≥0∞) = ENNReal.ofReal (2 * r) := by
     rw [coe_fracSobolevConjugate_eq_ofReal]

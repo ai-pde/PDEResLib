@@ -58,6 +58,7 @@ theorem continuous_star_R3 : Continuous (star : (R3 →L[ℝ] R3) → (R3 →L[�
   simp only [funext starL_apply] at h
   exact h
 
+/-- The orthogonal group is a topological group. -/
 instance : IsTopologicalGroup Rot := by
   have : ContinuousStar (R3 →L[ℝ] R3) := ⟨continuous_star_R3⟩
   infer_instance
@@ -68,14 +69,17 @@ theorem isCompact_rot : IsCompact (unitary (R3 →L[ℝ] R3) : Set (R3 →L[ℝ]
   exact Metric.isCompact_of_isClosed_isBounded isClosed_unitary
     (isBounded_iff_forall_norm_le.2 ⟨1, fun x hx ↦ (CStarRing.norm_coe_unitary ⟨x, hx⟩).le⟩)
 
+/-- The orthogonal group is compact. -/
 instance : CompactSpace Rot := isCompact_iff_compactSpace.1 isCompact_rot
 
 /-- The normalized Haar measure on `O(3)`. -/
 def haarRot : Measure Rot := Measure.haarMeasure ⊤
 
+/-- The normalized Haar measure is a probability measure. -/
 instance : IsProbabilityMeasure haarRot :=
   ⟨by simpa [haarRot] using Measure.haarMeasure_self (G := Rot) (K₀ := ⊤)⟩
 
+/-- The normalized Haar measure is left invariant. -/
 instance : haarRot.IsMulLeftInvariant := by unfold haarRot; infer_instance
 
 /-- The norm of `(g : R3 →L[ℝ] R3) x` equals the norm of `x`. -/

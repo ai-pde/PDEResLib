@@ -149,7 +149,8 @@ theorem feedbackVolterra_fixed_of_commutes (S : C0Semigroup ℂ X) (hS : S.IsBou
 
 /-! ### Weighted bounds of Duhamel terms -/
 
-private theorem integral_decaying_exponential_le {a t : ℝ} (ha : 0 < a) (ht : 0 ≤ t) :
+/-- The integral of a decaying exponential is at most `1 / a`. -/
+private theorem integral_decaying_exponential_le {a t : ℝ} (ha : 0 < a) :
     (∫ r in (0 : ℝ)..t, Real.exp (-a * (t - r))) ≤ a⁻¹ := by
   have h (r : ℝ) : HasDerivAt (fun z ↦ Real.exp (-a * (t - z)) / a)
       (Real.exp (-a * (t - r))) r := by
@@ -211,7 +212,7 @@ theorem exp_mul_norm_projected_duhamel_le
         (mul_le_mul_of_nonneg_left (hBr.trans (le_max_right _ _)) (by positivity))
         (Real.exp_pos _).le
   · rw [intervalIntegral.integral_const_mul]
-    exact (mul_le_mul_of_nonneg_left (integral_decaying_exponential_le hd ht) hC).trans_eq
+    exact (mul_le_mul_of_nonneg_left (integral_decaying_exponential_le hd) hC).trans_eq
       (div_eq_mul_inv C d).symm
 
 /-- A decay bound `‖S t‖ ≤ e^{−κ t}` controls the Duhamel term of a bounded source:

@@ -69,6 +69,7 @@ def convolvePositionTest (η : Vel d → ℝ) (hη : Integrable η volume)
         simp [translatePosition, Emb, Prod.mk_add_mk]⟩)
     rw [hzero, mul_zero]
 
+/-- The convolution of a test function in position as an integral. -/
 theorem convolvePositionTest_apply {η : Vel d → ℝ} (hη : Integrable η volume)
     (hηc : HasCompactSupport η) (φ : phaseTestFunctions d) (z : Vel d × Vel d) :
     (convolvePositionTest η hη hηc φ).val z = ∫ y, η y * φ.val (translatePosition y z) :=
@@ -97,7 +98,8 @@ private theorem integrable_convolutionPairing {η : Vel d → ℝ} (hη : Integr
   let F (q : Vel d × (Vel d × Vel d)) := η q.1 * f q.1 q.2
   have hm : AEStronglyMeasurable F (μ.prod ν) := by
     have hf : Continuous (fun q : Vel d × (Vel d × Vel d) ↦ φ.val (translatePosition q.1 q.2)) :=
-      φ.property.1.continuous.comp ((continuous_snd.fst.sub continuous_fst).prodMk continuous_snd.snd)
+      φ.property.1.continuous.comp
+        ((continuous_snd.fst.sub continuous_fst).prodMk continuous_snd.snd)
     exact (hη.1.comp_quasiMeasurePreserving quasiMeasurePreserving_fst).mul
       (hf.aestronglyMeasurable.mul
         ((Lp.aestronglyMeasurable w).comp_quasiMeasurePreserving quasiMeasurePreserving_snd))

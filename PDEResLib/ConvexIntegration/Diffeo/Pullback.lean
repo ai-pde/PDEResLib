@@ -206,7 +206,8 @@ theorem div_pullback {G : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ} (hG : I
     (hGc : ContDiff ℝ ∞ G) : div (Φ.pullback G) = fun x ↦ div G (Φ x) := by
   set h : (Fin (n + 1) → ℝ) → ℝ := fun x ↦ div (Φ.pullback G) x - div G (Φ x) with hh
   have hHs : ContDiff ℝ ∞ (Φ.pullback G) := Φ.contDiff_pullback_smooth hGc
-  have hhc : ContDiff ℝ ∞ h := (contDiff_div_smooth hHs).sub ((contDiff_div_smooth hGc).comp Φ.contDiff)
+  have hhc : ContDiff ℝ ∞ h :=
+    (contDiff_div_smooth hHs).sub ((contDiff_div_smooth hGc).comp Φ.contDiff)
   have hhp : IsPeriodic h := (Φ.isPeriodic_pullback hG).div.sub (Φ.isPeriodic_comp hG.div)
   have hhc1 : ContDiff ℝ 1 h := hhc.of_le (by exact_mod_cast le_top)
   have hGc1 : ContDiff ℝ 1 G := hGc.of_le (by exact_mod_cast le_top)

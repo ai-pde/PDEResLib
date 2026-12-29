@@ -9,8 +9,9 @@ residual of (2.23b) and `e` the right-hand side of (6.7b) for `P_m G`. Here `c�
 (`projMicro_residual_exact_re`): pairing with `Φₖ`, `⟨P_m R, Φₖ⟩ = 0` and `⟨e, Φₖ⟩ = 0`
 (`pair_rhs_basis`).
 
-This file imports only `Bridge/MomentIdentity/MacroMicro.lean`, `Bridge/MomentIdentity/MacroResidual.lean` (home of
-`MacroId.residual_moment`), not `Bridge/MomentIdentity/MacroIdentity.lean`: the latter reaches
+This file imports only `Bridge/MomentIdentity/MacroMicro.lean`,
+`Bridge/MomentIdentity/MacroResidual.lean` (home of `MacroId.residual_moment`), not
+`Bridge/MomentIdentity/MacroIdentity.lean`: the latter reaches
 `FluidEquations.Euler.Compressible.Implosion.LinearStability.Main`, whose
 `FluidEquations.CompressibleEuler.Implosion.Background` makes `Background` ambiguous in the
 construction files (`open FluidEquations.CompressibleEuler.Implosion`).
@@ -126,6 +127,81 @@ def rhs (Q : CollisionOperator) (ε₀ : ℝ) (G : ℝ → PhaseFn) (s : ℝ) (X
       B.macroForcing s (B.projMacro s (G s)) X V +
       (B.eps Q ε₀ s)⁻¹ * B.nonlinColl Q s (G s) (G s) X V - B.errorForcing s X V)
 
+/-- Time derivative of the microscopic projection as a difference with the basis terms (step in the
+proof of `pair_rhs_basis`). -/
+private theorem pair_rhs_basis_hdiff {B : Background} {η : ℝ} {G : ℝ → PhaseFn}
+    (hG : IsRegularFamily η G) {s : ℝ} {X : Vel 3} {χ : ContDiffBump X}
+    (hχ_def : χ = ⟨1, 2, one_pos, one_lt_two⟩) {w : MacroField}
+    (hw_def : w = (⇑χ) • (-(B.FE s (G s)))) {Gt : ℝ → PhaseFn}
+    (hGtdef : Gt = fun τ Y U ↦ G τ Y U + B.FM τ w Y U) {A : Fin 5 → ℝ → ℝ}
+    (hA_def : A = fun i τ ↦ pairV (G τ X) (B.basis i τ X)) (hAd : ∀ i, DifferentiableAt ℝ (A i) s)
+    (hcoef : ∀ i, Background.fmCoef (w X) i = -A i s) :
+    ∀ V, deriv (fun τ ↦ B.projMicro τ (G τ) X V) s = deriv (fun τ ↦ Gt τ X V) s - ∑ i, deriv (A i) s
+    * B.basis i s X V := by
+  subst hA_def hGtdef hw_def hχ_def
+  set χ : ContDiffBump X := ⟨1, 2, one_pos, one_lt_two⟩ with hχ_def
+  set w : MacroField := (⇑χ) • (-(B.FE s (G s))) with hw_def
+  set Gt : ℝ → PhaseFn := fun τ Y U ↦ G τ Y U + B.FM τ w Y U with hGtdef
+  set A : Fin 5 → ℝ → ℝ := fun i τ ↦ pairV (G τ X) (B.basis i τ X) with hA_def
+  intro V
+  have hGd := (Background.diff3_rm hG.1 s X V).1
+  have hΦd : ∀ i, DifferentiableAt ℝ (fun τ ↦ B.basis i τ X V) s := fun i ↦
+    B.differentiableAt_basis_time_bs i s X V
+  have hP : HasDerivAt (fun τ ↦ B.projMicro τ (G τ) X V) (deriv (fun τ ↦ G τ X V) s -
+      ∑ i, (deriv (A i) s * B.basis i s X V + A i s * deriv (fun τ ↦ B.basis i τ X V) s)) s :=
+    hGd.hasDerivAt.sub (HasDerivAt.fun_sum fun i _ ↦
+      (hAd i).hasDerivAt.mul ((hΦd i).hasDerivAt))
+  have hT : HasDerivAt (fun τ ↦ Gt τ X V) (deriv (fun τ ↦ G τ X V) s +
+      ∑ i, Background.fmCoef (w X) i * deriv (fun τ ↦ B.basis i τ X V) s) s := by
+    refine (hGd.hasDerivAt.add (HasDerivAt.fun_sum fun i _ ↦
+      (hΦd i).hasDerivAt.const_mul (Background.fmCoef (w X) i))).congr_of_eventuallyEq
+        (Eventually.of_forall fun τ ↦ ?_)
+    simp only [hGtdef]
+    rw [B.FM_eq_sum]
+    rfl
+  rw [hP.deriv, hT.deriv]
+  simp only [hcoef, neg_mul, Finset.sum_neg_distrib, Finset.sum_add_distrib]
+  ring
+
+/-- The space derivative of `√M₁ * G̃`, times `ψ`, in terms of the basis function (step in the proof
+of `pair_rhs_basis`). -/
+private theorem pair_rhs_basis_hPaV {B : Background} {η : ℝ} {s : ℝ} {X : Vel 3}
+    {k : Fin 5} {Gt : ℝ → PhaseFn}
+    (hGt : IsRegularFamily η Gt) {g : Vel 3 → Vel 3 → ℝ} (hgX : g X = Gt s X)
+    (hev : ∀ U, (fun Y ↦ g Y U) =ᶠ[𝓝 X] fun Y ↦ Gt s Y U) {ψ : Vel 3 → ℝ}
+    (hψ : ψ = qpsi (bα k) (bβ k) (bγ k)) {Pa : PhaseFn}
+    (hPa : Pa = fun Y W ↦ freeTransport g Y W - B.dMtilde s Y W * g Y W) :
+    ∀ V, fderiv ℝ (fun Y ↦ √(B.M1 s Y V) * Gt s Y V) X V * ψ (B.Vring s X V) = Pa X V * B.basis k s
+    X V := by
+  intro V
+  have hm : HasFDerivAt (fun Y ↦ B.M1 s Y V) (fderiv ℝ (fun Y ↦ B.M1 s Y V) X) X :=
+    ((B.contDiff_M1.comp ((contDiff_const (c := s)).prodMk (contDiff_id.prodMk
+      (contDiff_const (c := V))))).differentiable (by simp) X).hasFDerivAt
+  have hf : HasFDerivAt (fun Y ↦ Gt s Y V) (fderiv ℝ (fun Y ↦ Gt s Y V) X) X :=
+    (Background.diff3_rm hGt.1 s X V).2.1.hasFDerivAt
+  have hm1 := B.M1_pos s X V
+  have hsq := hm.sqrt hm1.ne'
+  have hlog := hm.log hm1.ne'
+  have hft : freeTransport g X V = fderiv ℝ (fun Y ↦ Gt s Y V) X V := by
+    unfold freeTransport; rw [(hev V).fderiv_eq]
+  have hdmt : B.dMtilde s X V =
+      -(1 / 2) * ((B.M1 s X V)⁻¹ * fderiv ℝ (fun Y ↦ B.M1 s Y V) X V) := by
+    have h := hlog.fderiv
+    simp only [Background.dMtilde, freeTransport]
+    rw [h]
+    simp
+  have hgXV : g X V = Gt s X V := congrFun hgX V
+  have hprod : HasFDerivAt (fun Y ↦ √(B.M1 s Y V) * Gt s Y V) _ X := hsq.mul hf
+  rw [hprod.fderiv]
+  simp only [hPa]
+  rw [hft, hdmt, hgXV, basis_eq_qpsi]
+  simp only [add_apply, smul_apply, smul_eq_mul, hψ]
+  have hq := Real.sqrt_pos.2 hm1
+  have hinv : (B.M1 s X V)⁻¹ = (√(B.M1 s X V) ^ 2)⁻¹ := by rw [Real.sq_sqrt hm1.le]
+  rw [hinv]
+  field_simp
+  ring
+
 /-- **`⟨e, Φₖ⟩ = 0`** for the right-hand side `e` of (6.7b) of a regular family (see the module
 docstring), provided `eΦₖ` is integrable. -/
 theorem pair_rhs_basis (Q : CollisionOperator) {η ε₀ : ℝ} {G : ℝ → PhaseFn}
@@ -208,59 +284,12 @@ theorem pair_rhs_basis (Q : CollisionOperator) {η ε₀ : ℝ} {G : ℝ → Pha
     simpa only [FM_zero, add_zero] using h
   have hcoef : ∀ i, Background.fmCoef (w X) i = -A i s := fun i ↦ by
     rw [hball X hX1, fmCoef_neg, fmCoef_FE B (hGS s)]
-  have hdiff : ∀ V, deriv (fun τ ↦ B.projMicro τ (G τ) X V) s =
-      deriv (fun τ ↦ Gt τ X V) s - ∑ i, deriv (A i) s * B.basis i s X V := by
-    intro V
-    have hGd := (Background.diff3_rm hG.1 s X V).1
-    have hΦd : ∀ i, DifferentiableAt ℝ (fun τ ↦ B.basis i τ X V) s := fun i ↦
-      B.differentiableAt_basis_time_bs i s X V
-    have hP : HasDerivAt (fun τ ↦ B.projMicro τ (G τ) X V) (deriv (fun τ ↦ G τ X V) s -
-        ∑ i, (deriv (A i) s * B.basis i s X V + A i s * deriv (fun τ ↦ B.basis i τ X V) s)) s :=
-      hGd.hasDerivAt.sub (HasDerivAt.fun_sum fun i _ ↦
-        (hAd i).hasDerivAt.mul ((hΦd i).hasDerivAt))
-    have hT : HasDerivAt (fun τ ↦ Gt τ X V) (deriv (fun τ ↦ G τ X V) s +
-        ∑ i, Background.fmCoef (w X) i * deriv (fun τ ↦ B.basis i τ X V) s) s := by
-      refine (hGd.hasDerivAt.add (HasDerivAt.fun_sum fun i _ ↦
-        (hΦd i).hasDerivAt.const_mul (Background.fmCoef (w X) i))).congr_of_eventuallyEq
-          (Eventually.of_forall fun τ ↦ ?_)
-      simp only [hGtdef]
-      rw [B.FM_eq_sum]
-      rfl
-    rw [hP.deriv, hT.deriv]
-    simp only [hcoef, neg_mul, Finset.sum_neg_distrib, Finset.sum_add_distrib]
-    ring
+  have hdiff : ∀ V, deriv (fun τ ↦ B.projMicro τ (G τ) X V) s = deriv (fun τ ↦ Gt τ X V) s - ∑ i,
+      deriv (A i) s * B.basis i s X V := pair_rhs_basis_hdiff hG rfl rfl hGtdef rfl hAd hcoef
   -- the free transport of the micro part: `M₁^{1/2}(V·∇_X − d̃_M)g = V·∇_X(M₁^{1/2}g)`
   set Pa : PhaseFn := fun Y W ↦ freeTransport g Y W - B.dMtilde s Y W * g Y W with hPa
-  have hPaV : ∀ V, fderiv ℝ (fun Y ↦ √(B.M1 s Y V) * Gt s Y V) X V * ψ (B.Vring s X V) =
-      Pa X V * B.basis k s X V := by
-    intro V
-    have hm : HasFDerivAt (fun Y ↦ B.M1 s Y V) (fderiv ℝ (fun Y ↦ B.M1 s Y V) X) X :=
-      ((B.contDiff_M1.comp ((contDiff_const (c := s)).prodMk (contDiff_id.prodMk
-        (contDiff_const (c := V))))).differentiable (by simp) X).hasFDerivAt
-    have hf : HasFDerivAt (fun Y ↦ Gt s Y V) (fderiv ℝ (fun Y ↦ Gt s Y V) X) X :=
-      (Background.diff3_rm hGt.1 s X V).2.1.hasFDerivAt
-    have hm1 := B.M1_pos s X V
-    have hsq := hm.sqrt hm1.ne'
-    have hlog := hm.log hm1.ne'
-    have hft : freeTransport g X V = fderiv ℝ (fun Y ↦ Gt s Y V) X V := by
-      unfold freeTransport; rw [(hev V).fderiv_eq]
-    have hdmt : B.dMtilde s X V =
-        -(1 / 2) * ((B.M1 s X V)⁻¹ * fderiv ℝ (fun Y ↦ B.M1 s Y V) X V) := by
-      have h := hlog.fderiv
-      simp only [Background.dMtilde, freeTransport]
-      rw [h]
-      simp
-    have hgXV : g X V = Gt s X V := congrFun hgX V
-    have hprod : HasFDerivAt (fun Y ↦ √(B.M1 s Y V) * Gt s Y V) _ X := hsq.mul hf
-    rw [hprod.fderiv]
-    simp only [hPa]
-    rw [hft, hdmt, hgXV, basis_eq_qpsi]
-    simp only [add_apply, smul_apply, smul_eq_mul, hψ]
-    have hq := Real.sqrt_pos.2 hm1
-    have hinv : (B.M1 s X V)⁻¹ = (√(B.M1 s X V) ^ 2)⁻¹ := by rw [Real.sq_sqrt hm1.le]
-    rw [hinv]
-    field_simp
-    ring
+  have hPaV : ∀ V, fderiv ℝ (fun Y ↦ √(B.M1 s Y V) * Gt s Y V) X V * ψ (B.Vring s X V) = Pa X V *
+      B.basis k s X V := pair_rhs_basis_hPaV hGt hgX hev hψ hPa
   -- `G̃(s)` and `g` agree near `X`
   have hgXV : ∀ V, Gt s X V = g X V := fun V ↦ (congrFun hgX V).symm
   have htr : ∀ V, B.transport (Gt s) X V = B.transport g X V := fun V ↦ by

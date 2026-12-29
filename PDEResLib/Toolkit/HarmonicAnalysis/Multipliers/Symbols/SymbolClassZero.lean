@@ -42,7 +42,9 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 /-- A **symbol of order `0`** up to order `N` with constants `A`: `C^N` away from the origin with
 `‖w‖^j ‖D^j a(w)‖ ≤ A j` for `j ≤ N`, `w ≠ 0` (derivatives within `{0}ᶜ`). -/
 structure IsSymbolZero (N : ℕ) (A : ℕ → ℝ) (a : V → F) : Prop where
+  /-- The symbol is `C^N` away from the origin. -/
   contDiffOn : ContDiffOn ℝ N a {0}ᶜ
+  /-- The derivatives satisfy `‖w‖^j ‖D^j a(w)‖ ≤ A j` for `j ≤ N` and `w ≠ 0`. -/
   bound : ∀ j : ℕ, j ≤ N → ∀ w : V, w ≠ 0 →
     ‖w‖ ^ j * ‖iteratedFDerivWithin ℝ j a {0}ᶜ w‖ ≤ A j
 
@@ -50,6 +52,7 @@ structure IsSymbolZero (N : ℕ) (A : ℕ → ℝ) (a : V → F) : Prop where
 theorem uniqueDiffOn_punctured : UniqueDiffOn ℝ ({0}ᶜ : Set V) :=
   isOpen_compl_singleton.uniqueDiffOn
 
+omit [NormedSpace ℝ V] in
 /-- If `w ≠ 0`, then `w` belongs to `({0}ᶜ : Set V)`. -/
 theorem mem_punctured {w : V} (hw : w ≠ 0) : w ∈ ({0}ᶜ : Set V) :=
   Set.mem_compl_singleton_iff.mpr hw
@@ -367,12 +370,14 @@ section Cutoff
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
 open AnnularCutoff
 
+omit [FiniteDimensional ℝ V] in
 /-- `w ↦ η(‖w‖)` is `C^∞` away from the origin. -/
 theorem contDiffOn_profile_norm {η : ℝ → ℝ} (hη : IsProfile η) :
     ContDiffOn ℝ ∞ (fun w : V ↦ η ‖w‖) {0}ᶜ := fun w hw ↦
   (hη.smooth.contDiffAt.comp w
     (contDiffAt_norm ℝ (Set.mem_compl_singleton_iff.mp hw))).contDiffWithinAt
 
+omit [FiniteDimensional ℝ V] in
 /-- `w ↦ η(1/‖w‖)` is `C^∞` away from the origin. -/
 theorem contDiffOn_profile_inv_norm {η : ℝ → ℝ} (hη : IsProfile η) :
     ContDiffOn ℝ ∞ (fun w : V ↦ η (1 / ‖w‖)) {0}ᶜ := fun w hw ↦ by

@@ -63,6 +63,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
   {μ : Measure E} {Ω : Set E} {s : ℝ} {g : E → G}
 
+omit [MeasurableSpace E] in
 /-- `‖z.1 - z.2‖^{-s} ‖g z.1 - g z.2‖ ≤ C` iff `‖g z.1 - g z.2‖ ≤ C ‖z.1 - z.2‖ˢ`. -/
 private theorem enorm_fracDiffQuot_top_le_iff {C : ℝ≥0∞} (z : E × E) :
     ‖fracDiffQuot ⊤ s g z‖ₑ ≤ C ↔ ‖g z.1 - g z.2‖ₑ ≤ C * ‖z.1 - z.2‖ₑ ^ s := by
@@ -116,7 +117,8 @@ theorem ae_norm_sub_le_of_fracDiffENorm_top_le {C : ℝ≥0∞} (hC : C ≠ ⊤)
 theorem fracDiffENorm_top_le_of_holderWith [OpensMeasurableSpace E] [SecondCountableTopology E]
     {C r : ℝ≥0} (h : HolderWith C r g) (hr : 0 < r) :
     fracDiffENorm μ Ω ⊤ r g ≤ C :=
-  (fracDiffENorm_top_le_iff ((h.continuous hr).aestronglyMeasurable.fracDiffQuot _ _)).2 (Eventually.of_forall fun z ↦ by
+  (fracDiffENorm_top_le_iff ((h.continuous hr).aestronglyMeasurable.fracDiffQuot _ _)).2
+      (Eventually.of_forall fun z ↦ by
     simpa only [eDist_eq_eNorm_sub] using h.edist_le z.1 z.2)
 
 /-- `[g]_{W^{r,∞}(Ω)} ≤ eHolderNorm r g` for `0 < r`. -/
@@ -128,7 +130,7 @@ theorem fracDiffENorm_top_le_eHolderNorm [OpensMeasurableSpace E] [SecondCountab
 /-- A function which is `HolderOnWith C r` on a null-measurable set `Ω` has
 `[g]_{W^{r,∞}(Ω)} ≤ C`. -/
 theorem fracDiffENorm_top_le_of_holderOnWith [OpensMeasurableSpace E] [SecondCountableTopology E]
-    [SFinite μ] (hΩ : NullMeasurableSet Ω μ)
+    (hΩ : NullMeasurableSet Ω μ)
     {C r : ℝ≥0} (h : HolderOnWith C r g Ω) (hr : 0 < r) :
     fracDiffENorm μ Ω ⊤ r g ≤ C := by
   have hm : ∀ᵐ x ∂μ.restrict Ω, x ∈ Ω := ae_restrict_mem₀ hΩ

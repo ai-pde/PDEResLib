@@ -90,6 +90,7 @@ theorem iteratedDerivWithin_comp_line_eq {f : E → F} {Ω : Set E} (hΩ : IsOpe
 noncomputable def taylorFormalSeries (f : E → F) (x₀ : E) : FormalMultilinearSeries ℝ E F :=
   fun k ↦ (k ! : ℝ)⁻¹ • iteratedFDeriv ℝ k f x₀
 
+/-- The `k`-th term of the formal Taylor series is `D^k f(x₀) / k!`. -/
 theorem taylorFormalSeries_apply (f : E → F) (x₀ : E) (k : ℕ) (y : Fin k → E) :
     taylorFormalSeries f x₀ k y = (k ! : ℝ)⁻¹ • iteratedFDeriv ℝ k f x₀ y := rfl
 

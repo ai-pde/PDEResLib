@@ -211,7 +211,8 @@ theorem contDiff_antidivCoeff {n : ℕ} (hc : ContDiff ℝ n h) (j : Fin d) :
 theorem avg_antidivCoeff (hh : IsPeriodic h) (hc : Continuous h) (j : Fin d) (x : Fin d → ℝ) :
     avg j (antidivCoeff h j) x = 0 := by
   unfold antidivCoeff
-  rw [avgUpTo_fin_succ, avg_sub (continuous_avgUpTo hc _) (continuous_avg (continuous_avgUpTo hc _) _),
+  rw [avgUpTo_fin_succ,
+    avg_sub (continuous_avgUpTo hc _) (continuous_avg (continuous_avgUpTo hc _) _),
     avg_avg (hh.avgUpTo _)]
   simp
 

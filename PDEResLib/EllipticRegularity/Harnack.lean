@@ -7,8 +7,9 @@ import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 The abstract half of Krylov–Safonov theory, on any `DyadicSystem`. The method-specific input is the
 **dyadic point estimate** with constants `M > 1`, `0 < μ < 1`: whenever `u ≤ t` at some point of the
-parent of a dyadic cube `Q`, then `u ≤ M t` on a fraction `μ` of `Q`. (Viscosity methods derive it from
-ABP and barriers, energy methods from De Giorgi's lemmas, in both cases by scaling a unit-size estimate.)
+parent of a dyadic cube `Q`, then `u ≤ M t` on a fraction `μ` of `Q`. (Viscosity methods derive it
+from ABP and barriers, energy methods from De Giorgi's lemmas, in both cases by scaling a unit-size
+estimate.)
 
 The estimate comes in a measure-theoretic form (`DyadicPointEstimate`, for a.e.-defined functions,
 e.g. energy methods) and a pointwise form (`DyadicPointEstimatePointwise`, for continuous viscosity
@@ -24,8 +25,8 @@ solutions), which implies the former; the theorems below take the measure-theore
 * `ae_le_mul_of_setAverage_rpow_le_of_le_setAverage_rpow` — **Harnack from its two halves**: a weak
   Harnack bound
   `(⨍_A u^ε)^{1/ε} ≤ C₁ u` a.e. on `A⁺` and a local bound `u ≤ C₂ (⨍_A u^ε)^{1/ε}` a.e. on `A⁻` give
-  `u(x) ≤ C₁ C₂ u(y)` for a.e. `x ∈ A⁻`, `y ∈ A⁺`. (`A⁻`, `A⁺` are arbitrary: the same cylinder in the
-  elliptic case, a past and a future cylinder in the parabolic and kinetic cases.)
+  `u(x) ≤ C₁ C₂ u(y)` for a.e. `x ∈ A⁻`, `y ∈ A⁺`. (`A⁻`, `A⁺` are arbitrary: the same cylinder in
+  the elliptic case, a past and a future cylinder in the parabolic and kinetic cases.)
 
 The time-shifted ("stacked") covering lemma used for the parabolic and kinetic `L^ε` lemmas, and
 Harnack chains over connected sets, will be added with the first papers that need them.
@@ -46,8 +47,8 @@ def DyadicPointEstimate (D : DyadicSystem X μ) (u : X → ℝ) (M μ₀ : ℝ) 
   ∀ k, ∀ Q ∈ D.cubes (k + 1), ∀ t : ℝ, 0 < t → 0 < μ {x | x ∈ D.parent Q ∧ u x ≤ t} →
     ENNReal.ofReal μ₀ * μ Q ≤ μ {y | y ∈ Q ∧ u y ≤ M * t}
 
-/-- The **dyadic point estimate**, pointwise form: if `u ≤ t` at some point of the parent of a dyadic
-cube `Q`, then `u ≤ M t` on a fraction `μ₀` of `Q`. -/
+/-- The **dyadic point estimate**, pointwise form: if `u ≤ t` at some point of the parent of a
+dyadic cube `Q`, then `u ≤ M t` on a fraction `μ₀` of `Q`. -/
 def DyadicPointEstimatePointwise (D : DyadicSystem X μ) (u : X → ℝ) (M μ₀ : ℝ) : Prop :=
   ∀ k, ∀ Q ∈ D.cubes (k + 1), ∀ t : ℝ, 0 < t → (∃ x ∈ D.parent Q, u x ≤ t) →
     ENNReal.ofReal μ₀ * μ Q ≤ μ {y | y ∈ Q ∧ u y ≤ M * t}

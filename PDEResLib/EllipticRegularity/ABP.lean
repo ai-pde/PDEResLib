@@ -16,9 +16,9 @@ contact points into a bound for `sup (−g)⁺`:
 * `abp_integral` — if at every contact point `Γ` is pinched at all small scales `r` with opening
   `A ≥ a` on `B_{4r}(x₀)`, for a continuous `a`, then `sup (−g)⁺ ≤ C ‖a⁺‖_{L^d(contact set)}`.
 
-The pinching itself is the PDE input: `Abstract/Elliptic/Viscosity/ABP.lean` proves it for second-order viscosity
-supersolutions (`a = C f⁺`); the nonlocal theory (Caffarelli–Silvestre) proves a covering by
-pinched balls and uses `abp_cover`. `C = C(d)`.
+The pinching itself is the PDE input: `Abstract/Elliptic/Viscosity/ABP.lean` proves it for
+second-order viscosity supersolutions (`a = C f⁺`); the nonlocal theory (Caffarelli–Silvestre)
+proves a covering by pinched balls and uses `abp_cover`. `C = C(d)`.
 -/
 
 open MeasureTheory Metric Filter Geometry
@@ -167,7 +167,8 @@ theorem abp_cover (hd : 0 < d) :
         convexEnvelope (ball 0 3) g (x i) + ⟪ξ i, y - x i⟫ + A i * r i ^ 2) →
       abpContact g ⊆ ⋃ i, ball (x i) (r i) →
       ∀ x₀ ∈ ball (0 : E) 1,
-        ENNReal.ofReal (max (-g x₀) 0) ^ d ≤ ENNReal.ofReal C * ∑' i, ENNReal.ofReal (A i * r i) ^ d := by
+        ENNReal.ofReal (max (-g x₀) 0) ^ d ≤ ENNReal.ofReal C * ∑' i,
+        ENNReal.ofReal (A i * r i) ^ d := by
   refine ⟨7 ^ d, by positivity, ?_⟩
   intro g hg hg0 ι _ x ξ r A hx hr hr1 hsupp hpinch hcov x₀ hx₀
   rcases le_or_gt 0 (g x₀) with h | h
@@ -308,7 +309,8 @@ theorem abp_integral_cover {g a : E → ℝ} (hg : ContinuousOn g (closedBall 0 
         (closedBall (0 : E) 1).indicator (fun y ↦ ENNReal.ofReal (max (a y) 0 + ε) ^ d) y := by
     intro i
     obtain ⟨hρ0, -, hball, hη, -⟩ := hρ i (hmem i)
-    have hvol : volume (ball (i : E) (ρ i)) = ENNReal.ofReal (ρ i) ^ d * volume (ball (0 : E) 1) := by
+    have hvol : volume (ball (i : E) (ρ i)) =
+        ENNReal.ofReal (ρ i) ^ d * volume (ball (0 : E) 1) := by
       rw [Measure.addHaar_ball_of_pos volume _ hρ0, finrank_euclideanSpace_fin,
         ENNReal.ofReal_pow hρ0.le]
     have hlow : ENNReal.ofReal (a i + ε / 2) ^ d * volume (ball (i : E) (ρ i)) ≤

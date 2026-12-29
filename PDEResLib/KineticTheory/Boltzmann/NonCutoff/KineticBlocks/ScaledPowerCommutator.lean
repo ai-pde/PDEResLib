@@ -211,7 +211,8 @@ theorem exists_eLpNorm_scaledKernel_convolution_annulus_norm_rpow_le
   let T := (ENNReal.ofReal M ^ (2 : ℝ) * (d * volume (ball (0 : V) 1))) ^ (1 / 2 : ℝ)
   obtain ⟨C, hC₀, hC⟩ := PDEResLib.rpow_mul_sqrt_annulus_rpow_factor_le_of_one_le (q := q) ha hR
   have hS : S ≠ ⊤ :=
-    (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz K₀ one_ne_zero (zero_le_one.trans ha)).eLpNorm_ne_top
+    (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz K₀ one_ne_zero
+      (zero_le_one.trans ha)).eLpNorm_ne_top
   have hT : T ≠ ⊤ := by
     unfold T
     exact ENNReal.rpow_ne_top_of_nonneg (by norm_num)
@@ -281,7 +282,8 @@ theorem exists_eLpNorm_scaledKernel_localizedPower_sub_le
       (ENNReal.ofReal (d / (d + q)) * volume (ball (0 : V) 1)))
     have hU : U ≠ ⊤ := by
       refine ENNReal.mul_ne_top
-        (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz K₀ two_ne_zero (zero_le_one.trans ha)).eLpNorm_ne_top ?_
+        (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz K₀ two_ne_zero
+        (zero_le_one.trans ha)).eLpNorm_ne_top ?_
       exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
         (ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_ball_lt_top.ne)
     obtain ⟨C, hC, hc⟩ :=
@@ -369,11 +371,13 @@ theorem exists_norm_scaledKernel_localizedPower_sub_le_near_add_far
     (fun v ↦ ‖v‖ ^ a * ‖K N hN v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
       s.indicator (fun v ↦ ‖((‖v‖ ^ q : ℝ) : ℂ) * φ v‖)
   have hC (a q : ℝ) (ha : 0 ≤ a) : C a q ≠ ⊤ :=
-    ENNReal.mul_ne_top (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz K₀ two_ne_zero ha).eLpNorm_ne_top
+    ENNReal.mul_ne_top
+      (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz K₀ two_ne_zero ha).eLpNorm_ne_top
       (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
         (ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_ball_lt_top.ne))
   have hD (a q : ℝ) (ha : 0 ≤ a) : D a q ≠ ⊤ :=
-    ENNReal.mul_ne_top (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz K₀ one_ne_zero ha).eLpNorm_ne_top
+    ENNReal.mul_ne_top
+      (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz K₀ one_ne_zero ha).eLpNorm_ne_top
       ENNReal.ofReal_ne_top
   have hnear (N : ℝ) (hN : 1 ≤ N) (a q : ℝ) (hq : -(d : ℝ) < q) (hab : a + q = γ + p) :
       eLpNorm (G N hN (ball 0 N⁻¹) a q) 2 volume ≤ C a q * P N := by
@@ -396,7 +400,8 @@ theorem exists_norm_scaledKernel_localizedPower_sub_le_near_add_far
           (fun v : V ↦ ‖((‖v‖ ^ q : ℝ) : ℂ) * φ v‖)) :=
         (((measurable_norm.pow_const q).complex_ofReal.mul hφ).norm).indicator
           (measurable_norm measurableSet_Ioc)
-      exact hk.aestronglyMeasurable.convolution (ContinuousLinearMap.lsmul ℝ ℝ) hf.aestronglyMeasurable
+      exact hk.aestronglyMeasurable.convolution (ContinuousLinearMap.lsmul ℝ ℝ)
+        hf.aestronglyMeasurable
     have h := eLpNorm_scaledKernel_convolution_annulus_norm_rpow_le_top
       m (zero_lt_one.trans_le hN) q a (R := R) hφ hM
     dsimp only at h
@@ -477,11 +482,13 @@ theorem exists_norm_scaledKernel_localizedPower_sub_le_near_add_far_top
     (fun v ↦ ‖v‖ ^ a * ‖K N hN v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
       s.indicator (fun v ↦ ‖((‖v‖ ^ q : ℝ) : ℂ) * φ v‖)
   have hC (a q : ℝ) (ha : 0 ≤ a) : C a q ≠ ⊤ :=
-    ENNReal.mul_ne_top (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz K₀ ENNReal.top_ne_zero ha).eLpNorm_ne_top
+    ENNReal.mul_ne_top
+      (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz K₀ ENNReal.top_ne_zero ha).eLpNorm_ne_top
       (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
         (ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_ball_lt_top.ne))
   have hD (a q : ℝ) (ha : 0 ≤ a) : D a q ≠ ⊤ :=
-    ENNReal.mul_ne_top (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz K₀ one_ne_zero ha).eLpNorm_ne_top
+    ENNReal.mul_ne_top
+      (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz K₀ one_ne_zero ha).eLpNorm_ne_top
       ENNReal.ofReal_ne_top
   have hnear (N : ℝ) (hN : 1 ≤ N) (a q : ℝ) (hq : -(d : ℝ) < q) (hab : a + q = γ + p) :
       eLpNorm (G N hN (ball 0 N⁻¹) a q) ∞ volume ≤ C a q * P N := by
@@ -504,7 +511,8 @@ theorem exists_norm_scaledKernel_localizedPower_sub_le_near_add_far_top
           (fun v : V ↦ ‖((‖v‖ ^ q : ℝ) : ℂ) * φ v‖)) :=
         (((measurable_norm.pow_const q).complex_ofReal.mul hφ).norm).indicator
           (measurable_norm measurableSet_Ioc)
-      exact hk.aestronglyMeasurable.convolution (ContinuousLinearMap.lsmul ℝ ℝ) hf.aestronglyMeasurable
+      exact hk.aestronglyMeasurable.convolution (ContinuousLinearMap.lsmul ℝ ℝ)
+        hf.aestronglyMeasurable
     have h := eLpNorm_scaledKernel_convolution_annulus_norm_rpow_le_top
       m (zero_lt_one.trans_le hN) q a (R := R) hφ hM
     dsimp only at h

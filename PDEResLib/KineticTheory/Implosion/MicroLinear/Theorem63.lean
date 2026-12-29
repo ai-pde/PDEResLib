@@ -281,7 +281,7 @@ theorem Lmic_pairing_split {η : ℝ} {g : ℝ → PhaseFn} (hg : IsRegularFamil
 (Lemma 6.5) as a hypothesis and micro-ness at `s` only (for `Lmic_estimate` and
 `Lmic_estimate_loc_bs`). -/
 theorem Lmic_estimate_core (hQ : TransportAdmissible Q B.r) {Cγ ν : ℝ} (hν : 0 < ν) (hν1 : ν ≤ 1)
-    (k : ℕ) {η : ℝ} (hη : η ≤ etaBar B.r)
+    (k : ℕ) {η : ℝ}
     (hY : ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ g, IsPhaseRegular η g →
       B'.YkInner Wt s ν k η (B'.linColl Q s g) g ≤
         -(Cγ / 4) * (B'.YkLamNormSq Q Wt s ν k η g).toReal +
@@ -297,7 +297,7 @@ theorem Lmic_estimate_core (hQ : TransportAdmissible Q B.r) {Cγ ν : ℝ} (hν 
             C * B'.YkNorm Wt s ν k η (g s) ^ (2 * (1 - Q.theta)) *
               B'.YkLamNorm Q Wt s ν k η (g s) ^ (2 * Q.theta) -
             C * B'.YkNorm Wt s ν k η (g s) * B'.YkLamNorm Q Wt s ν k η (g s) := by
-  obtain ⟨C1, hC1⟩ := B.transport_estimate_k Q Wt hQ k hη ν hν hν1
+  obtain ⟨C1, hC1⟩ := B.transport_estimate_k Q Wt hQ k ν hν hν1
   obtain ⟨C2, hC2⟩ := B.projMacro_transport_estimate Q Wt hQ k η ν hν hν1
   obtain ⟨C3, hC3⟩ := B.projMacro_dM_estimate Q Wt hQ k η ν hν hν1
   refine ⟨|C1| + |C2| + |C3|, fun B' hB ε₀ hε₀ g hg s hs hms ↦ ?_⟩
@@ -350,7 +350,7 @@ theorem Lmic_estimate_core (hQ : TransportAdmissible Q B.r) {Cγ ν : ℝ} (hν 
 /-- **Core of Theorem 6.3, (6.8b)**: (6.8a) (`Lmic_estimate_core`) and Young's inequality, for
 `ε_s ≤ 1` and `gain ≤ 6` (for `Lmic_estimate'` and `Lmic_estimate_loc'_bs`). -/
 theorem Lmic_estimate_core' (hQ : TransportAdmissible Q B.r) (hgain : Q.gain ≤ 6) {Cγ ν : ℝ}
-    (hCγ : 0 < Cγ) (hν : 0 < ν) (hν1 : ν ≤ 1) (k : ℕ) {η : ℝ} (hη : η ≤ etaBar B.r)
+    (hCγ : 0 < Cγ) (hν : 0 < ν) (hν1 : ν ≤ 1) (k : ℕ) {η : ℝ}
     (hY : ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ g, IsPhaseRegular η g →
       B'.YkInner Wt s ν k η (B'.linColl Q s g) g ≤
         -(Cγ / 4) * (B'.YkLamNormSq Q Wt s ν k η g).toReal +
@@ -367,7 +367,7 @@ theorem Lmic_estimate_core' (hQ : TransportAdmissible Q B.r) (hgain : Q.gain ≤
   have hθ1 : Q.theta < 1 := by rw [CollisionOperator.theta, div_lt_one (by linarith)]; exact hg3
   have hθh : 1 / 2 ≤ Q.theta := by
     rw [CollisionOperator.theta, le_div_iff₀ (by linarith)]; linarith
-  obtain ⟨C, hC⟩ := B.Lmic_estimate_core Q Wt hQ hν hν1 k hη hY
+  obtain ⟨C, hC⟩ := B.Lmic_estimate_core Q Wt hQ hν hν1 k hY
   have ha : 0 < Cγ / 24 := by positivity
   obtain ⟨K, hK, hYg⟩ := young_eps (abs_nonneg C) ha hθh hθ1
   refine ⟨K + C ^ 2 / (4 * (Cγ / 24)), fun B' hB ε₀ hε0 g hg s hs hm hε1' ↦ ?_⟩
@@ -400,12 +400,12 @@ theorem Lmic_estimate_core' (hQ : TransportAdmissible Q B.r) (hgain : Q.gain ≤
       K * ε * N ^ 2 + C ^ 2 / (4 * (Cγ / 24)) * ε * N ^ 2 := by ring
   linarith
 
-/-- **BCGJVY Theorem 6.3, (6.8a)**: for `η ≤ η̄`, `ν ≤ ν_k` and micro `g`,
+/-- **BCGJVY Theorem 6.3, (6.8a)**: for `ν ≤ ν_k` and micro `g`,
 `⟨(∂_s − L_mic) g, g⟩_{Y^k_η} ≥ ½ d/ds‖g‖²_{Y^k_η} + (c̄_x/2)(η̄ − η)‖g‖²_{Y^k_η}
 + C̄_γ/(4ε_s) ‖g‖²_{Y^k_{Λ,η}} − C ‖g‖^{2(1−θ)}_{Y^k_η} ‖g‖^{2θ}_{Y^k_{Λ,η}}
 − C ‖g‖_{Y^k_η} ‖g‖_{Y^k_{Λ,η}}`, uniformly in `R₀ ≥ 1`, `s > 0`, `ε₀ ∈ (0, 1]`. -/
 theorem Lmic_estimate (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimates Q Wt)
-    (k : ℕ) {η : ℝ} (hη : η ≤ etaBar B.r) :
+    (k : ℕ) {η : ℝ} :
     ∃ νk : ℝ, 0 < νk ∧ νk ≤ 1 ∧ ∀ ν, 0 < ν → ν ≤ νk → ∃ C : ℝ, ∀ B', B.Sibling B' →
       ∀ ε₀, 0 < ε₀ → ε₀ ≤ 1 → ∀ g : ℝ → PhaseFn, IsRegularFamily η g →
       (∀ s, 0 ≤ s → B'.projMicro s (g s) = g s) → ∀ s, 0 < s →
@@ -419,7 +419,7 @@ theorem Lmic_estimate (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimate
             C * B'.YkNorm Wt s ν k η (g s) * B'.YkLamNorm Q Wt s ν k η (g s) := by
   obtain ⟨νk, hνk0, hνk1, hcoer⟩ := E.hk_coercive k η
   refine ⟨νk, hνk0, hνk1, fun ν hν hνk ↦ ?_⟩
-  obtain ⟨C, hC⟩ := B.Lmic_estimate_core Q Wt hQ hν (hνk.trans hνk1) k hη (hcoer ν hν hνk)
+  obtain ⟨C, hC⟩ := B.Lmic_estimate_core Q Wt hQ hν (hνk.trans hνk1) k (hcoer ν hν hνk)
   exact ⟨C, fun B' hB ε₀ hε₀ _ g hg hm s hs ↦ hC B' hB ε₀ hε₀ g hg s hs (hm s hs.le)⟩
 
 /-- **BCGJVY Theorem 6.3, (6.8b)**: `⟨(∂_s − L_mic) g, g⟩_{Y^k_η} ≥ ½ d/ds‖g‖²_{Y^k_η} +
@@ -428,7 +428,7 @@ It follows from (6.8a) by Young's inequality
 `C‖g‖^{2(1−θ)}‖g‖^{2θ}_Λ ≤ (C̄_γ/(24ε_s))‖g‖²_Λ + C ε_s^{θ/(1−θ)}‖g‖²` and `ε_s^{θ/(1−θ)} ≤ ε_s`,
 which needs `θ = 3/gain ≥ 1/2`, i.e. `gain ≤ 6` (Landau: `gain = γ + 2 ≤ 5`). -/
 theorem Lmic_estimate' (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimates Q Wt)
-    (hω : 0 < omega Q.γ B.r) (hgain : Q.gain ≤ 6) (k : ℕ) {η : ℝ} (hη : η ≤ etaBar B.r) :
+    (hω : 0 < omega Q.γ B.r) (hgain : Q.gain ≤ 6) (k : ℕ) {η : ℝ} :
     ∃ νk : ℝ, 0 < νk ∧ νk ≤ 1 ∧ ∀ ν, 0 < ν → ν ≤ νk → ∃ C : ℝ, ∀ B', B.Sibling B' →
       ∀ ε₀, 0 < ε₀ → ε₀ ≤ 1 → ∀ g : ℝ → PhaseFn, IsRegularFamily η g →
       (∀ s, 0 ≤ s → B'.projMicro s (g s) = g s) → ∀ s, 0 < s →
@@ -439,7 +439,7 @@ theorem Lmic_estimate' (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimat
             E.Cγ / (6 * B'.eps Q ε₀ s) * B'.YkLamNorm Q Wt s ν k η (g s) ^ 2 := by
   obtain ⟨νk, hνk0, hνk1, hcoer⟩ := E.hk_coercive k η
   refine ⟨νk, hνk0, hνk1, fun ν hν hνk ↦ ?_⟩
-  obtain ⟨C, hC⟩ := B.Lmic_estimate_core' Q Wt hQ hgain E.Cγ_pos hν (hνk.trans hνk1) k hη
+  obtain ⟨C, hC⟩ := B.Lmic_estimate_core' Q Wt hQ hgain E.Cγ_pos hν (hνk.trans hνk1) k
     (hcoer ν hν hνk)
   refine ⟨C, fun B' hB ε₀ hε0 hε1 g hg hm s hs ↦ hC B' hB ε₀ hε0 g hg s hs (hm s hs.le) ?_⟩
   have hrr : B'.r = B.r := by simp only [Background.r, hB.1]

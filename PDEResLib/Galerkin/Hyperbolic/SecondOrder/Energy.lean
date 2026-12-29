@@ -25,7 +25,8 @@ variable {G : GelfandTriple V H} (B : Basis G) {a₀ a₁ : ℝ → V →L[ℝ] 
 against their coefficients. -/
 private theorem form_approx (L : V →L[ℝ] V →L[ℝ] ℝ) {m : ℕ} (d e : Fin m → ℝ) :
     L (B.approx d) (B.approx e) = ∑ j, ∑ k, d j * e k * L (B.w j) (B.w k) := by
-  simp [Basis.approx, map_sum, map_smul, Finset.mul_sum, mul_assoc]
+  simp only [Basis.approx, map_sum, map_smul, sum_apply, smul_apply, smul_eq_mul, Finset.mul_sum,
+    mul_assoc]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
@@ -45,7 +46,8 @@ theorem galerkin_secondOrder_energy (ha : SecondOrderForm G a₀ a₁ M K θ γ)
       (∀ᵐ t ∂(volume.restrict (Icc 0 T)), ∀ k, HasDerivAt (fun s ↦ y s k) (z t k) t) →
       (∀ᵐ t ∂(volume.restrict (Icc 0 T)), ∀ k,
         HasDerivAt (fun s ↦ z s k)
-          (⟪f t, G.ι (B.w k)⟫ - (a₀ t (B.approx (y t)) (B.w k) + a₁ t (B.approx (y t)) (B.w k))) t) →
+          (⟪f t, G.ι (B.w k)⟫ - (a₀ t (B.approx (y t)) (B.w k) + a₁ t (B.approx (y t)) (B.w k)))
+          t) →
       ∀ t ∈ Icc 0 T, ‖B.approx (y t)‖ ^ 2 + ‖G.ι (B.approx (z t))‖ ^ 2 ≤ C := by
   have hθ := ha.θ_pos
   obtain ⟨C₁, hC₁⟩ : ∃ C₁, C₁ = |γ| + 1 + |M| + 1 + (|M| + |K|) / θ := ⟨_, rfl⟩
@@ -157,7 +159,8 @@ theorem galerkin_secondOrder_energy (ha : SecondOrderForm G a₀ a₁ M K θ γ)
     (fun _ _ ↦ sq_nonneg _) hE0 hδ0 t ht
   have hl := hlow t
   have hu : ‖B.approx (y t)‖ ^ 2 ≤ E t / θ := by
-    rw [le_div_iff₀ hθ]; nlinarith [sq_nonneg ‖G.ι (B.approx (z t))‖, sq_nonneg ‖G.ι (B.approx (y t))‖]
+    rw [le_div_iff₀ hθ]
+    nlinarith [sq_nonneg ‖G.ι (B.approx (z t))‖, sq_nonneg ‖G.ι (B.approx (y t))‖]
   calc _ ≤ E t + E t / θ := by
         linarith [mul_nonneg hθ.le (sq_nonneg ‖B.approx (y t)‖), sq_nonneg ‖G.ι (B.approx (y t))‖]
     _ = (1 + 1 / θ) * E t := by ring

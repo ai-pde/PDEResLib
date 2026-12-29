@@ -123,7 +123,8 @@ variable {γ : ℝ}
 
 The local quantities at `(c, u)` are reduced to the reference Gaussian `µ = M_{1,0,3/5}` by the
 change of variables `V = u + c W` (`diffMatrix_eq_ref`, `drift_eq_ref`, `sigmaForm_eq_ref`,
-`integral_ref_le_wL2`), where the generic bounds of `KineticTheory/Landau/Trilinear/Main.lean` apply. -/
+`integral_ref_le_wL2`), where the generic bounds of `KineticTheory/Landau/Trilinear/Main.lean`
+apply. -/
 
 /-- If `c ≠ 0`, then `ringV c u (u + c • x)` equals `x`. -/
 theorem ringV_add_smul {c : ℝ} (hc : c ≠ 0) (u x : Vel 3) : ringV c u (u + c • x) = x := by
@@ -748,6 +749,49 @@ theorem three_mul_integral_sq_le_integral_norm_sub_sq_mul_sq_add {g : Vel 3 → 
 /-- `κ₂ v = (2 · 3/5)⁻¹ v` (`= −∇ log µ^{1/2}`). -/
 def kv (v : Vel 3) : Vel 3 := (2 * (3 / 5 : ℝ))⁻¹ • (v - 0)
 
+/-- Integrability of the reference dissipation density of `g` (step in the proof of
+`exists_sigmaRef_equiv`). -/
+private theorem exists_sigmaRef_equiv_hsI {γ : ℝ} (hγ : 0 ≤ γ)
+    (hMm : Measurable (maxwellian (d := 3) 1 (0 : Vel 3) (3 / 5 : ℝ))) {K : ℝ} (hK0 : 0 ≤ K)
+    (hK' : ∀ v ξ, |⟪diffMatrix γ mu v ξ, ξ⟫| ≤ K * Landau.sigmaForm (0 : Vel 3) γ v ξ) {q : ℝ}
+    (hq : 0 < q) {g : Vel 3 → ℝ} (hgr : Continuous (gradient g)) (hgc' : Continuous g)
+    (iP : Integrable (fun x ↦ (1 + ‖x - 0‖) ^ (γ + 2) * g x ^ 2) volume)
+    (iD : Integrable (fun x ↦ (1 + ‖x - 0‖) ^ (γ + 2) * ‖gradient g x‖ ^ 2) volume)
+    (hrad : ∀ v, Landau.sigmaForm (0 : Vel 3) γ v (kv v) = (1 + ‖v - 0‖) ^ γ * (q * ‖v - 0‖ ^ 2))
+    (hMi : Integrable fun w ↦ (1 + ‖w‖) ^ (γ + 2) * mu w)
+    (hSle : ∀ v, Landau.sigmaForm (0 : Vel 3) γ v (gradient g v) ≤ (1 + ‖v - 0‖) ^ (γ + 2) *
+    ‖gradient g v‖ ^ 2) : Integrable fun v ↦ (⟪diffMatrix γ mu v (gradient g v), gradient g v⟫ +
+    ⟪diffMatrix γ mu v (kv v), kv v⟫ * g v ^ 2) := by
+  have c1 := continuous_diffMatrix_apply (by linarith) hMm.aestronglyMeasurable hMi hgr
+  have c2 := continuous_diffMatrix_apply (by linarith) hMm.aestronglyMeasurable hMi
+    (X := fun v ↦ kv v) (by unfold kv; fun_prop)
+  refine ((iD.const_mul K).add (iP.const_mul (K * q))).mono'
+    ((c1.inner hgr).add ((c2.inner (by unfold kv; fun_prop)).mul (hgc'.pow 2))
+      ).aestronglyMeasurable
+    (Filter.Eventually.of_forall fun v ↦ ?_)
+  simp only [Pi.add_apply]
+  have e1 := hK' v (gradient g v)
+  have e2 := hK' v (kv v)
+  rw [hrad] at e2
+  have hw := Landau.weight_mul_sq_le γ (0 : Vel 3) v
+  have hS := hSle v
+  have hg2 : 0 ≤ g v ^ 2 := sq_nonneg _
+  rw [Real.norm_eq_abs]
+  refine (abs_add_le _ _).trans ?_
+  rw [abs_mul, abs_of_nonneg hg2]
+  have e3 : |⟪diffMatrix γ mu v (kv v), kv v⟫| *
+      g v ^ 2 ≤ K * q * ((1 + ‖v - 0‖) ^ (γ + 2) * g v ^ 2) := by
+    calc _ ≤ K * ((1 + ‖v - 0‖) ^ γ * (q * ‖v - 0‖ ^ 2)) * g v ^ 2 :=
+          mul_le_mul_of_nonneg_right e2 hg2
+      _ = K * q * ((1 + ‖v - 0‖) ^ γ * ‖v - 0‖ ^ 2) * g v ^ 2 := by ring
+      _ ≤ K * q * (1 + ‖v - 0‖) ^ (γ + 2) * g v ^ 2 :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hw (mul_nonneg hK0 hq.le)) hg2
+      _ = _ := by ring
+  have e4 : |⟪diffMatrix γ mu v (gradient g v), gradient g v⟫| ≤
+      K * ((1 + ‖v - 0‖) ^ (γ + 2) * ‖gradient g v‖ ^ 2) :=
+    e1.trans (mul_le_mul_of_nonneg_left hS hK0)
+  linarith
+
 /-- **Corollary 5.3 at the reference Gaussian, on Schwartz functions** (the generic
 `exists_sigmaNormSq_equiv` is stated on `C²_c`; the proof is the same, with the Hardy inequality
 `mul_integral_sq_le_integral_norm_sq_mul_sq_add_schwartz`). -/
@@ -818,39 +862,9 @@ theorem exists_sigmaRef_equiv (hγ : 0 ≤ γ) :
     integrable_weight_mul_maxwellian hθ (by linarith)
   have hSle : ∀ v, Landau.sigmaForm (0 : Vel 3) γ v (gradient g v) ≤
       (1 + ‖v - 0‖) ^ (γ + 2) * ‖gradient g v‖ ^ 2 := fun v ↦ Landau.sigmaForm_le v _
-  have hsI : Integrable fun v ↦
-      (⟪diffMatrix γ mu v (gradient g v), gradient g v⟫ +
-        ⟪diffMatrix γ mu v (kv v), kv v⟫ *
-          g v ^ 2) := by
-    have c1 := continuous_diffMatrix_apply (by linarith) hMm.aestronglyMeasurable hMi hgr
-    have c2 := continuous_diffMatrix_apply (by linarith) hMm.aestronglyMeasurable hMi
-      (X := fun v ↦ kv v) (by unfold kv; fun_prop)
-    refine ((iD.const_mul K).add (iP.const_mul (K * q))).mono'
-      ((c1.inner hgr).add ((c2.inner (by unfold kv; fun_prop)).mul (hgc'.pow 2))
-        ).aestronglyMeasurable
-      (Filter.Eventually.of_forall fun v ↦ ?_)
-    simp only [Pi.add_apply]
-    have e1 := hK' v (gradient g v)
-    have e2 := hK' v (kv v)
-    rw [hrad] at e2
-    have hw := Landau.weight_mul_sq_le γ (0 : Vel 3) v
-    have hS := hSle v
-    have hg2 : 0 ≤ g v ^ 2 := sq_nonneg _
-    rw [Real.norm_eq_abs]
-    refine (abs_add_le _ _).trans ?_
-    rw [abs_mul, abs_of_nonneg hg2]
-    have e3 : |⟪diffMatrix γ mu v (kv v), kv v⟫| *
-        g v ^ 2 ≤ K * q * ((1 + ‖v - 0‖) ^ (γ + 2) * g v ^ 2) := by
-      calc _ ≤ K * ((1 + ‖v - 0‖) ^ γ * (q * ‖v - 0‖ ^ 2)) * g v ^ 2 :=
-            mul_le_mul_of_nonneg_right e2 hg2
-        _ = K * q * ((1 + ‖v - 0‖) ^ γ * ‖v - 0‖ ^ 2) * g v ^ 2 := by ring
-        _ ≤ K * q * (1 + ‖v - 0‖) ^ (γ + 2) * g v ^ 2 :=
-            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hw (mul_nonneg hK0 hq.le)) hg2
-        _ = _ := by ring
-    have e4 : |⟪diffMatrix γ mu v (gradient g v), gradient g v⟫| ≤
-        K * ((1 + ‖v - 0‖) ^ (γ + 2) * ‖gradient g v‖ ^ 2) :=
-      e1.trans (mul_le_mul_of_nonneg_left hS hK0)
-    linarith
+  have hsI : Integrable fun v ↦ (⟪diffMatrix γ mu v (gradient g v), gradient g v⟫ + ⟪diffMatrix γ mu
+      v (kv v), kv v⟫ * g v ^ 2) := exists_sigmaRef_equiv_hsI hγ hMm hK0 hK' hq hgr hgc' iP iD hrad
+      hMi hSle
   have hSm : Measurable fun v ↦ Landau.sigmaForm (0 : Vel 3) γ v (gradient g v) :=
     measurable_sigmaForm hgr.measurable
   have hSI : Integrable fun v ↦ Landau.sigmaForm (0 : Vel 3) γ v (gradient g v) := by

@@ -161,7 +161,7 @@ theorem tendsto_fracDiffENorm_derivLp_sub [SFinite μ] (hp : p ≠ ⊤) (hΩ : �
   refine tendsto_fracDiffENorm_of_tendsto_eLpNorm' hp1 hp hΩ hσ hσσ'
     (fun i ↦ (Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _))
     (ENNReal.add_ne_top.2 ⟨hS, hS⟩) (hbd.mono fun i hi ↦ ?_) hD
-  exact (fracDiffENorm_sub_le hp1 (Lp.aestronglyMeasurable _) (Lp.aestronglyMeasurable _)).trans
+  exact (fracDiffENorm_sub_le hp1).trans
     (add_le_add hi hv)
 
 /-- **Membership in `W^{s,p}(Ω)` from a higher-order top seminorm**: on a set of finite measure,

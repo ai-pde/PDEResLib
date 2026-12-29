@@ -236,7 +236,8 @@ theorem HasAngularTailBound.lintegral_physical_cutoffTestRemainder_le_of_weighte
     exact mul_le_mul_right
       (h.lintegral_lintegral_cutoffTestRemainder_le_of_weighted_bound
         hf hd hs₀ hs vs hr hM hφ hH hT) _
-  · rw [lintegral_mul_const'' _ hg.eNorm.aemeasurable, ← eLpNorm_one_eq_lintegral_eNorm hg.aestronglyMeasurable]
+  · rw [lintegral_mul_const'' _ hg.eNorm.aemeasurable,
+      ← eLpNorm_one_eq_lintegral_eNorm hg.aestronglyMeasurable]
     let u := eLpNorm g 1 volume
     let v := eLpNorm H 2 volume
     let W := ENNReal.ofReal (r ^ (2 - 2 * s)) * eLpNorm (fderiv ℝ (fderiv ℝ T)) 2 volume +

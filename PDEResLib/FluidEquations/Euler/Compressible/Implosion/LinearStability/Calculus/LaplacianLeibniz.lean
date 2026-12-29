@@ -333,7 +333,8 @@ theorem norm_iteratedFDeriv_taylorRem (ha : ContDiff ℝ ∞ a) (X : R3) (i : �
     funext fun Y ↦ (hasFDerivAt_taylorRem ha X Y).fderiv
   rcases i with _ | _ | i
   · simp [taylorRem]
-  · simp [norm_iteratedFDeriv_one, hD]
+  · simp only [Nat.reduceAdd, norm_iteratedFDeriv_one, hD, zero_add, Nat.not_ofNat_le_one,
+      ↓reduceIte, norm_eq_zero]
     exact sub_self _
   · rw [← norm_iteratedFDeriv_fderiv, hD,
       fun_iteratedFDeriv_sub_apply ((ha.fderiv_right (m := ∞) le_rfl).contDiffAt.of_le

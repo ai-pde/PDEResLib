@@ -93,10 +93,15 @@ off the open ball of radius `2`. -/
 structure XCutoff (d : ℕ) where
   /-- The profile. -/
   χ : Vel d → ℝ
+  /-- The profile is smooth. -/
   contDiff : ContDiff ℝ ∞ χ
+  /-- The profile is nonnegative. -/
   nonneg : ∀ x, 0 ≤ χ x
+  /-- The profile is at most `1`. -/
   le_one : ∀ x, χ x ≤ 1
+  /-- The profile is `1` on the closed unit ball. -/
   eq_one : ∀ x, ‖x‖ ≤ 1 → χ x = 1
+  /-- The profile vanishes off the open ball of radius `2`. -/
   eq_zero : ∀ x, 2 ≤ ‖x‖ → χ x = 0
 
 /-- The standard cutoff (a `ContDiffBump` with radii `1, 2`, as in `Landau/CoercivityDensity`). -/
@@ -108,6 +113,7 @@ def XCutoff.std (d : ℕ) : XCutoff d where
   eq_one x hx := ContDiffBump.one_of_mem_closedBall _ (by simpa using hx)
   eq_zero x hx := ContDiffBump.zero_of_le_dist _ (by simpa using hx)
 
+/-- A cutoff profile exists, for example the standard one. -/
 instance (d : ℕ) : Inhabited (XCutoff d) := ⟨XCutoff.std d⟩
 
 namespace XCutoff
@@ -163,7 +169,8 @@ theorem locConst (y : Vel d) (hy : ‖y‖ < 1 ∨ 2 < ‖y‖) : ∃ a, c.χ =�
     filter_upwards [(isOpen_lt continuous_norm continuous_const).mem_nhds hy] with z hz
     exact c.eq_one z (le_of_lt hz)
   · refine ⟨0, ?_⟩
-    filter_upwards [(isOpen_lt (continuous_const (y := (2 : ℝ))) continuous_norm).mem_nhds hy] with z hz
+    filter_upwards
+      [(isOpen_lt (continuous_const (y := (2 : ℝ))) continuous_norm).mem_nhds hy] with z hz
     exact c.eq_zero z (le_of_lt hz)
 
 end XCutoff
@@ -852,8 +859,11 @@ local, and `jet_N(T g) ≤ C jet_{N+m}(g)`. Examples: `JetOp.id`, `JetOp.firstOr
 (variable-coefficient first-order operators with symbol coefficients, e.g. `L_E`, `L_{E,s}`). -/
 structure JetOp {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G]
     [NormedSpace ℝ G] (T : (Vel 3 → F) → Vel 3 → G) (m : ℕ) : Prop where
+  /-- The operator maps smooth fields to smooth fields. -/
   smooth : ∀ g, ContDiff ℝ ∞ g → ContDiff ℝ ∞ (T g)
+  /-- The operator is local: the germ of `T g` depends only on the germ of `g`. -/
   local_ : ∀ (g g' : Vel 3 → F) (X : Vel 3), g =ᶠ[𝓝 X] g' → T g =ᶠ[𝓝 X] T g'
+  /-- The weighted `N`-jet of `T g` is bounded by the weighted `(N + m)`-jet of `g`. -/
   jet_le : ∀ N : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ g, ContDiff ℝ ∞ g → ∀ X,
     wjet N (T g) X ≤ C * wjet (N + m) g X
 

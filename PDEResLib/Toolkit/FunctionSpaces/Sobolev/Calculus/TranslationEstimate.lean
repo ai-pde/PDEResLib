@@ -265,8 +265,7 @@ theorem MemWkp.eLpNorm_sub_comp_add_le_of_subset (hf : MemWkp μ Ω p 1 f) (hp1 
               (Eventually.of_forall fun x ↦ (norm_iteratedFDeriv_one _).symm)
         _ ≤ eLpNorm (iteratedFDeriv ℝ 1 (ψ j) - weakIteratedFDeriv μ Ω 1 f) p (μ.restrict V) +
               eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict V) := by
-            exact eLpNorm_le_eLpNorm_sub_add (hD1.aestronglyMeasurable hV.measurableSet)
-              (hD.mono_measure (Measure.restrict_mono hVΩ le_rfl)) hp1
+            exact eLpNorm_le_eLpNorm_sub_add hp1
         _ ≤ _ := by
             gcongr
             · exact eLpNorm_mono_measure _ (Measure.restrict_mono hVK le_rfl)
@@ -299,7 +298,8 @@ theorem MemWkp.eLpNorm_sub_comp_add_le (hf : MemWkp μ Ω p 1 f) (hp1 : 1 ≤ p)
       (isOpen_lt (continuous_const (y := (n : ℝ≥0∞)⁻¹)) hdist)
   have hWL : ∀ n, W n ⊆ L n := fun n y hy ↦ ⟨hy.1.le, hy.2.le⟩
   have hLc : ∀ n, IsCompact (L n) := fun n ↦
-    isCompact_of_isClosed_isBounded ((isClosed_le continuous_norm (continuous_const (y := (n : ℝ)))).inter
+    isCompact_of_isClosed_isBounded
+      ((isClosed_le continuous_norm (continuous_const (y := (n : ℝ)))).inter
       (isClosed_le (continuous_const (y := (n : ℝ≥0∞)⁻¹)) hdist))
       ((isBounded_closedBall (x := (0 : E)) (r := n)).subset fun y hy ↦ by
         simpa using hy.1)

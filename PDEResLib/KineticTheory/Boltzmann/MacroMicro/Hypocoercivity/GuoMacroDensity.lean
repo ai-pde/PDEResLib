@@ -9,6 +9,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.Hypocoercivity
 
+/-- The coefficient vector of the mass is `(5 - ‖v‖²)/2` times the square root of the Maxwellian. -/
 private theorem densityVector_apply_ae :
     (modeMacroCoefficientVector .mass : Vel 3 → ℝ) =ᵐ[volume]
       fun v ↦ ((5 - ‖v‖ ^ 2) / 2) * stdMaxwellian 3 v ^ (1 / 2 : ℝ) := by
@@ -36,6 +37,7 @@ private theorem densityVector_apply_ae :
         (‖v‖ ^ 2 - 3) * Real.sqrt (stdMaxwellian 3 v) := by ring
     _ = _ := by rw [hcoef]; ring
 
+/-- The integral of an odd function of the velocity vanishes. -/
 private theorem integral_odd_velocity (f : Vel 3 → ℝ) (h : ∀ v, f (-v) = -f v) :
     (∫ v, f v) = 0 := by
   have e := (Measure.measurePreserving_neg (volume : Measure (Vel 3))).integral_comp'
@@ -45,6 +47,7 @@ private theorem integral_odd_velocity (f : Vel 3 → ℝ) (h : ∀ v, f (-v) = -
   rw [integral_neg] at e
   linarith
 
+/-- The weight of the density is orthogonal to the transported macroscopic fields. -/
 private theorem integral_modeDensity_weight (ξ : Vel 3) (c : MacroCoefficients) :
     (∫ v, ((5 - ‖v‖ ^ 2) / 2) * stdMaxwellian 3 v ^ (1 / 2 : ℝ) *
       (modeSpeed ξ v * c.field v)) = 0 := by

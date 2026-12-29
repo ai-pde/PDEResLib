@@ -267,8 +267,7 @@ theorem MemWkp.eLpNorm_sub_comp_homothety_le_of_subset (hf : MemWkp μ Ω p 1 f)
               (Eventually.of_forall fun x ↦ (norm_iteratedFDeriv_one _).symm)
         _ ≤ eLpNorm (iteratedFDeriv ℝ 1 (ψ j) - weakIteratedFDeriv μ Ω 1 f) p (μ.restrict A) +
               eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict A) :=
-            eLpNorm_le_eLpNorm_sub_add (hD1.aestronglyMeasurable hAm)
-              (hD.mono_measure (Measure.restrict_mono hAΩ le_rfl)) hp1
+            eLpNorm_le_eLpNorm_sub_add hp1
         _ ≤ _ := by
             gcongr
             · exact eLpNorm_mono_measure _ (Measure.restrict_mono hAK le_rfl)

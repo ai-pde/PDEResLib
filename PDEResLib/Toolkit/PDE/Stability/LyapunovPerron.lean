@@ -42,10 +42,12 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
 local notation "𝒴" => LinearMap.range (P : X →ₗ[ℂ] X)
 
 include hcomm in
+/-- The semigroup commutes with the projection. -/
 private theorem lp_T_P {t : ℝ} (ht : 0 ≤ t) (x : X) : T t (P x) = P (T t x) := by
   have := congrArg (fun A : X →L[ℂ] X ↦ A x) (hcomm t ht).eq
   simpa using this
 
+/-- The projection is the identity on its range. -/
 private theorem lp_P_of_mem (hP : P * P = P) {y : X} (hy : y ∈ 𝒴) : P y = y := by
   obtain ⟨z, rfl⟩ := hy
   have := congrArg (fun A : X →L[ℂ] X ↦ A z) hP
@@ -60,8 +62,10 @@ private def lpTY (s : ℝ) : 𝒴 →L[ℂ] 𝒴 :=
     change P (T (max s 0) z) = T (max s 0) (y : X)
     rw [← hz', lp_T_P T P hcomm (le_max_right s 0)]
 
+/-- The restricted semigroup acts by the semigroup, for nonnegative times. -/
 private theorem lpTY_coe (s : ℝ) (y : 𝒴) : (lpTY T P hcomm s y : X) = T (max s 0) y := rfl
 
+/-- The semigroup is injective on the range of the projection. -/
 private theorem lpTY_injective (hP : P * P = P) {M ν : ℝ}
     (hu : ∀ t : ℝ, 0 ≤ t → ∀ y : X, P y = y → ‖y‖ ≤ M * Real.exp (ν * t) * ‖T t y‖) (s : ℝ) :
     Function.Injective (lpTY T P hcomm s) := by
@@ -73,6 +77,7 @@ private theorem lpTY_injective (hP : P * P = P) {M ν : ℝ}
   rw [h0, norm_zero, mul_zero] at this
   exact Subtype.ext (norm_le_zero_iff.1 this)
 
+/-- On the finite-dimensional range of the projection the semigroup is invertible. -/
 private theorem lpTY_isUnit [FiniteDimensional ℂ (LinearMap.range (P : X →ₗ[ℂ] X))]
     (hP : P * P = P) {M ν : ℝ}
     (hu : ∀ t : ℝ, 0 ≤ t → ∀ y : X, P y = y → ‖y‖ ≤ M * Real.exp (ν * t) * ‖T t y‖) (s : ℝ) :
@@ -86,6 +91,7 @@ private def lpS (s : ℝ) : X →L[ℂ] X :=
   (𝒴).subtypeL ∘L (Ring.inverse (lpTY T P hcomm s) ∘L
     P.codRestrict 𝒴 fun x ↦ LinearMap.mem_range_self (P : X →ₗ[ℂ] X) x)
 
+/-- The backward operator takes values in the range of the projection. -/
 private theorem lpS_mem (s : ℝ) (x : X) : lpS T P hcomm s x ∈ 𝒴 :=
   (Ring.inverse (lpTY T P hcomm s) _).property
 
@@ -94,6 +100,7 @@ variable [FiniteDimensional ℂ (LinearMap.range (P : X →ₗ[ℂ] X))] (hP : P
 
 include hP hu
 
+/-- The semigroup applied after the backward operator is the projection. -/
 private theorem lp_T_lpS {s : ℝ} (hs : 0 ≤ s) (x : X) : T s (lpS T P hcomm s x) = P x := by
   have h1 := Ring.mul_inverse_cancel _ (lpTY_isUnit T P hcomm hP hu s)
   have h2 := congrArg (fun A : 𝒴 →L[ℂ] 𝒴 ↦ ((A ⟨P x, LinearMap.mem_range_self _ x⟩ : 𝒴) : X)) h1
@@ -101,6 +108,7 @@ private theorem lp_T_lpS {s : ℝ} (hs : 0 ≤ s) (x : X) : T s (lpS T P hcomm s
     max_eq_left hs] at h2
   exact h2
 
+/-- The backward operator inverts the semigroup on the range of the projection. -/
 private theorem lp_lpS_T {s : ℝ} (hs : 0 ≤ s) {y : X} (hy : P y = y) :
     lpS T P hcomm s (T s y) = y := by
   have h1 := Ring.inverse_mul_cancel _ (lpTY_isUnit T P hcomm hP hu s)
@@ -117,16 +125,19 @@ private theorem lp_lpS_T {s : ℝ} (hs : 0 ≤ s) {y : X} (hy : P y = y) :
   exact h2
 
 omit [FiniteDimensional ℂ (LinearMap.range (P : X →ₗ[ℂ] X))] hu in
+/-- The projection does not change values of the backward operator. -/
 private theorem lp_P_lpS (s : ℝ) (x : X) : P (lpS T P hcomm s x) = lpS T P hcomm s x :=
   lp_P_of_mem P hP (lpS_mem T P hcomm s x)
 
 omit [FiniteDimensional ℂ (LinearMap.range (P : X →ₗ[ℂ] X))] hu in
+/-- The backward operator only sees the projected part of its argument. -/
 private theorem lp_lpS_P (s : ℝ) (x : X) : lpS T P hcomm s (P x) = lpS T P hcomm s x := by
   change ((Ring.inverse (lpTY T P hcomm s) _ : 𝒴) : X) =
     ((Ring.inverse (lpTY T P hcomm s) _ : 𝒴) : X)
   congr 2
   exact Subtype.ext (lp_P_of_mem P hP (LinearMap.mem_range_self _ x))
 
+/-- The backward operator grows at most like `exp (ν s)`. -/
 private theorem lp_norm_lpS_le (hM : 0 ≤ M) {s : ℝ} (hs : 0 ≤ s) (x : X) :
     ‖lpS T P hcomm s x‖ ≤ M * Real.exp (ν * s) * (‖P‖ * ‖x‖) := by
   have := hu s hs _ (lp_P_lpS T P hcomm hP s x)
@@ -152,13 +163,15 @@ private theorem lp_T_lpS_of_ge {s t : ℝ} (ht : 0 ≤ t) (hts : t ≤ s) (x : X
   rw [← lp_lpS_T T P hcomm hP hu hst hPw, hTw, lp_lpS_P T P hcomm hP]
 
 omit hP hu in
+/-- The restricted semigroup is continuous in time. -/
 private theorem lp_continuous_lpTY : Continuous (lpTY T P hcomm) := by
   refine continuous_clm_apply.2 fun y ↦ ?_
   refine continuous_induced_rng.2 ?_
   exact (T.continuousOn_apply (y : X)).comp_continuous (continuous_id.max continuous_const)
     fun s ↦ le_max_right s 0
 
-private theorem lp_continuous_lpS [CompleteSpace X] : Continuous (lpS T P hcomm) := by
+/-- The backward operator is continuous in time. -/
+private theorem lp_continuous_lpS : Continuous (lpS T P hcomm) := by
   have : CompleteSpace 𝒴 := FiniteDimensional.completeSpace ℂ 𝒴
   have hinv : Continuous fun s ↦ Ring.inverse (lpTY T P hcomm s) := by
     refine continuous_iff_continuousAt.2 fun s ↦ ?_
@@ -173,6 +186,7 @@ end Unstable
 
 /-! ### Elementary exponential integrals -/
 
+/-- The convolution of two decaying exponentials. -/
 private theorem lp_integral_exp {ω ω₁ : ℝ} (hω₁ : ω₁ < ω) (t : ℝ) :
     ∫ s in (0 : ℝ)..t, Real.exp (-ω * (t - s) - ω₁ * s) =
       (Real.exp (-ω₁ * t) - Real.exp (-ω * t)) / (ω - ω₁) := by
@@ -203,6 +217,7 @@ private def lpC (h : ℝ → X) : X := ∫ s in Ioi (0 : ℝ), lpS T P hcomm s (
 
 omit [NormedSpace ℝ X] [CompleteSpace X] in
 include hP hM hu in
+/-- Bound for the backward operator applied to a decaying forcing. -/
 private theorem lp_norm_lpS_shift_le {h : ℝ → X} {D : ℝ}
     (hD : ∀ s : ℝ, 0 ≤ s → ‖h s‖ ≤ D * Real.exp (-ω₁ * s)) {t s : ℝ} (ht : 0 ≤ t) (hts : t ≤ s) :
     ‖lpS T P hcomm (s - t) (h s)‖ ≤
@@ -219,6 +234,8 @@ private theorem lp_norm_lpS_shift_le {h : ℝ → X} {D : ℝ}
 
 omit [NormedSpace ℝ X] in
 include hP hM hu hν in
+omit [CompleteSpace X] in
+/-- The integrand of the backward integral from `t` is integrable. -/
 private theorem lp_integrableOn_lpS {h : ℝ → X} (hh : Continuous h) {D : ℝ}
     (hD : ∀ s : ℝ, 0 ≤ s → ‖h s‖ ≤ D * Real.exp (-ω₁ * s)) {t : ℝ} (ht : 0 ≤ t) :
     IntegrableOn (fun s ↦ lpS T P hcomm (s - t) (h s)) (Ioi t) := by
@@ -232,6 +249,8 @@ private theorem lp_integrableOn_lpS {h : ℝ → X} (hh : Continuous h) {D : ℝ
 
 omit [NormedSpace ℝ X] in
 include hP hM hu hν in
+omit [CompleteSpace X] in
+/-- The integrand of the backward integral from `0` is integrable. -/
 private theorem lp_integrableOn_lpS_zero {h : ℝ → X} (hh : Continuous h) {D : ℝ}
     (hD : ∀ s : ℝ, 0 ≤ s → ‖h s‖ ≤ D * Real.exp (-ω₁ * s)) :
     IntegrableOn (fun s ↦ lpS T P hcomm s (h s)) (Ioi 0) := by
@@ -239,6 +258,7 @@ private theorem lp_integrableOn_lpS_zero {h : ℝ → X} (hh : Continuous h) {D 
 
 omit [CompleteSpace X] in
 include hP hM hu hν in
+/-- The backward integral of a decaying forcing decays at the same rate. -/
 private theorem lp_norm_integral_lpS_le {h : ℝ → X} {D : ℝ}
     (hD : ∀ s : ℝ, 0 ≤ s → ‖h s‖ ≤ D * Real.exp (-ω₁ * s)) {t : ℝ} (ht : 0 ≤ t) :
     ‖∫ s in Ioi t, lpS T P hcomm (s - t) (h s)‖ ≤
@@ -258,6 +278,7 @@ private theorem lp_norm_integral_lpS_le {h : ℝ → X} {D : ℝ}
 
 omit [CompleteSpace X] [FiniteDimensional ℂ (LinearMap.range (P : X →ₗ[ℂ] X))] in
 include hs in
+/-- The forward integral of the complementary part of a decaying forcing decays at the same rate. -/
 private theorem lp_norm_integral_Q_le {h : ℝ → X} {D : ℝ} (hD0 : 0 ≤ D)
     (hD : ∀ s : ℝ, 0 ≤ s → ‖h s‖ ≤ D * Real.exp (-ω₁ * s)) (hPP : ∀ x, P (P x) = P x)
     (hω₁ : ω₁ < ω) (hM : 0 ≤ M) {t : ℝ} (ht : 0 ≤ t) :
@@ -293,6 +314,7 @@ private theorem lp_norm_integral_Q_le {h : ℝ → X} {D : ℝ} (hD0 : 0 ≤ D)
 
 omit [NormedSpace ℝ X] [CompleteSpace X]
   [FiniteDimensional ℂ (LinearMap.range (P : X →ₗ[ℂ] X))] in
+/-- The integrand of the Duhamel term is integrable. -/
 private theorem lp_intervalIntegrable_T [CompleteSpace X] {g : ℝ → X} (hg : Continuous g) {t : ℝ}
     (ht : 0 ≤ t) : IntervalIntegrable (fun s ↦ T (t - s) (g s)) volume 0 t := by
   refine ContinuousOn.intervalIntegrable ?_
@@ -339,6 +361,7 @@ private def lpκ (P : X →L[ℂ] X) (M ω ν ω₁ : ℝ) : ℝ :=
   M * (1 + ‖P‖) / (ω - ω₁) + M * ‖P‖ / (ω₁ - ν)
 
 include hP hM hu hν hω₁ hs in
+/-- With the corrected initial value, the mild solution decays like `exp (-ω₁ t)`. -/
 private theorem lp_norm_mild_le {h : ℝ → X} (hh : Continuous h) {D : ℝ} (hD0 : 0 ≤ D)
     (hD : ∀ s : ℝ, 0 ≤ s → ‖h s‖ ≤ D * Real.exp (-ω₁ * s)) {x₀ : X} (hx₀ : P x₀ = 0) {t : ℝ}
     (ht : 0 ≤ t) :
@@ -359,6 +382,7 @@ private theorem lp_norm_mild_le {h : ℝ → X} (hh : Continuous h) {D : ℝ} (h
     _ = _ := by unfold lpκ; ring
 
 include hP hM hu hν in
+/-- The difference of two corrected mild solutions is the one for the difference of the forcings. -/
 private theorem lp_mild_sub {h₁ h₂ : ℝ → X} (hh₁ : Continuous h₁) (hh₂ : Continuous h₂)
     {D₁ D₂ : ℝ} (hD₁ : ∀ s : ℝ, 0 ≤ s → ‖h₁ s‖ ≤ D₁ * Real.exp (-ω₁ * s))
     (hD₂ : ∀ s : ℝ, 0 ≤ s → ‖h₂ s‖ ≤ D₂ * Real.exp (-ω₁ * s)) (x₀ : X) {t : ℝ} (ht : 0 ≤ t) :
@@ -378,6 +402,7 @@ private theorem lp_mild_sub {h₁ h₂ : ℝ → X} (hh₁ : Continuous h₁) (h
   abel
 
 include hP hM hu hν in
+/-- The correction lies in the range of the projection. -/
 private theorem lp_P_lpC {h : ℝ → X} (hh : Continuous h) {D : ℝ}
     (hD : ∀ s : ℝ, 0 ≤ s → ‖h s‖ ≤ D * Real.exp (-ω₁ * s)) :
     P (lpC T P hcomm h) = lpC T P hcomm h := by
@@ -386,6 +411,7 @@ private theorem lp_P_lpC {h : ℝ → X} (hh : Continuous h) {D : ℝ}
 
 omit [CompleteSpace X] in
 include hP hM hu hν in
+/-- The correction is bounded by the size of the forcing. -/
 private theorem lp_norm_lpC_le {h : ℝ → X} {D : ℝ}
     (hD : ∀ s : ℝ, 0 ≤ s → ‖h s‖ ≤ D * Real.exp (-ω₁ * s)) :
     ‖lpC T P hcomm h‖ ≤ M * ‖P‖ * D / (ω₁ - ν) := by
@@ -394,6 +420,7 @@ private theorem lp_norm_lpC_le {h : ℝ → X} {D : ℝ}
   simpa only [sub_zero, mul_zero, Real.exp_zero, mul_one] using this
 
 omit [FiniteDimensional ℂ (LinearMap.range (P : X →ₗ[ℂ] X))] in
+/-- The mild solution with continuous forcing is continuous on `[0, ∞)`. -/
 private theorem lp_continuousOn_mild [IsScalarTower ℝ ℂ X] {h : ℝ → X} (hh : Continuous h)
     (x : X) : ContinuousOn (T.mild x h) (Ici 0) := by
   intro t ht
@@ -534,7 +561,8 @@ private theorem lp_core [IsScalarTower ℝ ℂ X] (T : C0Semigroup ℂ X) (P : X
     have hd0 : 0 ≤ dist (v : ℝ →ᵇ X) w := dist_nonneg
     refine (BoundedContinuousFunction.dist_le (by positivity)).2 fun t ↦ ?_
     simp only [Ψ, BoundedContinuousFunction.coe_ofNormedAddCommGroup, hΦOf]
-    rw [dist_eq_norm, ← smul_sub, lp_mild_sub T P hcomm hP hM0 hν hu (hhc v v.property) (hhc w w.property)
+    rw [dist_eq_norm, ← smul_sub,
+      lp_mild_sub T P hcomm hP hM0 hν hu (hhc v v.property) (hhc w w.property)
       (hhb v v.property) (hhb w w.property) x₀ (le_max_right t 0), norm_smul,
       Real.norm_of_nonneg (Real.exp_pos _).le]
     have := lp_norm_mild_le T P hcomm hP hM0 hν hω₁ hs hu
@@ -559,7 +587,8 @@ private theorem lp_core [IsScalarTower ℝ ℂ X] (T : C0Semigroup ℂ X) (P : X
     simp only [max_eq_left ht]
     rw [← h1, smul_smul, mul_comm, hcancel, one_smul]
   have hD := hhb v v.property
-  refine ⟨-lpC T P hcomm h, by rw [map_neg, lp_P_lpC T P hcomm hP hM0 hν hu (hhc v v.property) hD], ?_,
+  refine ⟨-lpC T P hcomm h, by
+    rw [map_neg, lp_P_lpC T P hcomm hP hM0 hν hu (hhc v v.property) hD], ?_,
     uOf v, fun τ _ ↦ ⟨(huc v).continuousOn, fun t ht ↦ ?_⟩, fun t ht ↦ ?_⟩
   · rw [norm_neg]
     refine (lp_norm_lpC_le T P hcomm hP hM0 hν hu hD).trans ?_

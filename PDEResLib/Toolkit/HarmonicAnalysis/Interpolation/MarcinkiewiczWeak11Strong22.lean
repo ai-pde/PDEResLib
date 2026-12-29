@@ -44,10 +44,14 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 `T f`, a.e. additivity, the weak type `(1,1)` bound `μ{|Tf| > λ} ≤ (C₁/λ) ‖f‖₁` and the strong type
 `(2,2)` bound `∫ |Tf|² ≤ C₂ ∫ |f|²` (both sides possibly `∞`). -/
 structure Hyp (T : (α → ℂ) → (α → ℂ)) (μ : Measure α) (C₁ C₂ : ℝ) : Prop where
+  /-- `T f` is a.e. strongly measurable. -/
   aestronglyMeasurable : ∀ f : α → ℂ, Integrable f μ → AEStronglyMeasurable (T f) μ
+  /-- `T` is additive almost everywhere. -/
   add : ∀ f g : α → ℂ, Integrable f μ → Integrable g μ → T (f + g) =ᵐ[μ] T f + T g
+  /-- The weak type `(1,1)` bound. -/
   weak : ∀ f : α → ℂ, Integrable f μ → ∀ l : ℝ, 0 < l →
     μ {x | ENNReal.ofReal l < ‖T f x‖ₑ} ≤ ENNReal.ofReal (C₁ / l) * ∫⁻ x, ‖f x‖ₑ ∂μ
+  /-- The strong type `(2,2)` bound. -/
   strong : ∀ f : α → ℂ, Integrable f μ →
     ∫⁻ x, ‖T f x‖ₑ ^ 2 ∂μ ≤ ENNReal.ofReal C₂ * ∫⁻ x, ‖f x‖ₑ ^ 2 ∂μ
 

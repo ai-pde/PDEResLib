@@ -694,7 +694,7 @@ theorem tendsto_momentumTransfer_angularTruncation {K : CollisionKernel d}
 φ` is Lipschitz with constant `L`. Then `(fun ε ↦ ∫ σ, angularRemainder (K.angularTruncation ε) φ
 v vs σ ∂(sphereMeasure d))` converges to `(∫ σ, angularRemainder K φ v vs σ ∂(sphereMeasure d))`
 along `𝓝[>] 0`. -/
-theorem tendsto_integral_angularRemainder_angularTruncation [CompleteSpace E]
+theorem tendsto_integral_angularRemainder_angularTruncation
     {K : CollisionKernel d} (hK : HasFiniteMomentumTransfer K) {φ : Vel d → E}
     (hφ : Differentiable ℝ φ) {C₀ : ℝ} (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀) {L : ℝ≥0}
     (hφ₂ : LipschitzWith L (fderiv ℝ φ)) (v vs : Vel d) :

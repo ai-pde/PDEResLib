@@ -86,9 +86,11 @@ private def curryRightL : (E [×(j + 1)]→L[ℝ] F) →L[ℝ] E [×j]→L[ℝ] 
 private def curryRightSymmL : (E [×j]→L[ℝ] E →L[ℝ] F) →L[ℝ] E [×(j + 1)]→L[ℝ] F :=
   (continuousMultilinearCurryRightEquiv' ℝ j E F).symm.toContinuousLinearEquiv.toContinuousLinearMap
 
+/-- The map `curryRightL` is currying in the last variable. -/
 private theorem curryRightL_apply (A : E [×(j + 1)]→L[ℝ] F) :
     curryRightL j A = continuousMultilinearCurryRightEquiv' ℝ j E F A := rfl
 
+/-- The map `curryRightSymmL` is uncurrying in the last variable. -/
 private theorem curryRightSymmL_apply (A : E [×j]→L[ℝ] E →L[ℝ] F) :
     curryRightSymmL j A = (continuousMultilinearCurryRightEquiv' ℝ j E F).symm A := rfl
 
@@ -489,7 +491,8 @@ private theorem WkpSpace.norm_le_of_homogeneousWkpENorm_le {G : Type*} [NormedAd
             fun m _ _ ↦ ha m
       _ = ∑ m : Fin (n + 1), ‖WkpSpace.derivLp m (Nat.lt_succ_iff.1 m.isLt) u‖ ^ p.toReal := by
           rw [← Fin.sum_univ_eq_sum_range a (n + 1)]
-          exact Finset.sum_congr rfl fun m _ ↦ by simp only [a, dite_eq_left (Nat.lt_succ_iff.1 m.isLt)]
+          exact Finset.sum_congr rfl fun m _ ↦ by
+            simp only [a, dite_eq_left (Nat.lt_succ_iff.1 m.isLt)]
 
 /-- **The weak differential in the bundled spaces**: for `u ∈ W^{k+1,p}(Ω; F)`, the weak
 differential `Du ∈ W^{k,p}(Ω; E →L[ℝ] F)` satisfies `‖Du‖_{W^{k,p}} ≤ ‖u‖_{W^{k+1,p}}`. -/

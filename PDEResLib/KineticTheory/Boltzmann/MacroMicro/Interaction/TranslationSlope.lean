@@ -21,6 +21,7 @@ def momentTranslation (h : E) : L →L[ℝ] L :=
     (measurePreserving_add_right μ h)).toContinuousLinearMap
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- The translation acts by `f (x + h)` almost everywhere. -/
 private theorem momentTranslation_apply_ae (h : E) (f : L) :
     (momentTranslation h f : E → ℝ) =ᵐ[μ] fun x ↦ f (x + h) :=
   Lp.coeFn_compMeasurePreserving f (measurePreserving_add_right μ h)
@@ -32,6 +33,7 @@ def momentSlope (v : E) (t : ℝ) : L →L[ℝ] L :=
   t⁻¹ • (momentTranslation (t • v) - ContinuousLinearMap.id ℝ L)
 
 omit [FiniteDimensional ℝ E] in
+/-- The difference quotient acts by `t⁻¹ (f (x + t v) - f x)` almost everywhere. -/
 theorem momentSlope_apply_ae (v : E) (t : ℝ) (f : L) :
     (momentSlope v t f : E → ℝ) =ᵐ[μ] fun x ↦ t⁻¹ • (f (x + t • v) - f x) := by
   change ((t⁻¹ • (momentTranslation (t • v) f - f) : L) : E → ℝ) =ᵐ[μ] _
@@ -41,6 +43,7 @@ theorem momentSlope_apply_ae (v : E) (t : ℝ) (f : L) :
   rw [h₁, Pi.smul_apply, h₂, Pi.sub_apply, h₃]
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- The adjoint of a translation is the opposite translation. -/
 private theorem inner_momentTranslation (h : E) (f g : L) :
     ⟪f, momentTranslation h g⟫ = ⟪momentTranslation (-h) f, g⟫ := by
   rw [MeasureTheory.L2.inner_def, MeasureTheory.L2.inner_def]

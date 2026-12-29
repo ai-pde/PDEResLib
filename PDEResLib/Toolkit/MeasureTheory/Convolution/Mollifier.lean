@@ -119,6 +119,7 @@ theorem shrinkOpens_le (hε : 0 ≤ ε) : shrinkOpens Ω ε ≤ Ω :=
 theorem shrinkOpens_anti (h : ε ≤ ε') : shrinkOpens Ω ε' ≤ shrinkOpens Ω ε :=
   fun _ hx ↦ (closedBall_subset_closedBall h).trans hx
 
+/-- The shrunken open set is monotone in the set. -/
 theorem shrinkOpens_mono (h : Ω ≤ Ω') : shrinkOpens Ω ε ≤ shrinkOpens Ω' ε :=
   fun _ hx ↦ hx.trans (SetLike.coe_subset_coe.2 h)
 
@@ -212,7 +213,7 @@ variable [BorelSpace E] {Ω : Opens E}
 omit [NormedSpace ℝ H] in
 /-- A function locally integrable on `Ω` agrees, on the closed `r`-balls around all points near a
 point of `Ω_r`, with an integrable function (its restriction to a compact ball in `Ω`). -/
-theorem exists_integrable_eventually_eqOn_closedBall [IsFiniteMeasureOnCompacts μ] {f : E → H}
+theorem exists_integrable_eventually_eqOn_closedBall {f : E → H}
     (hf : LocallyIntegrableOn f Ω μ) (hx : x ∈ shrinkOpens Ω r) (hr : 0 ≤ r) :
     ∃ g : E → H, Integrable g μ ∧ ∀ᶠ y in 𝓝 x, EqOn f g (closedBall y r) := by
   obtain ⟨δ, hδ, hsub⟩ := exists_closedBall_add_subset_of_mem_shrinkOpens hx hr
@@ -549,9 +550,9 @@ variable [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasur
 /-- A Young-type bound for a bounded kernel supported in a ball: `‖κ ⋆ g‖_p ≤ C ‖g‖_p`. -/
 private theorem eLpNorm_convolution_le_of_bounded {G₁ H₁ K₁ : Type*} [NormedAddCommGroup G₁]
     [NormedSpace ℝ G₁] [NormedAddCommGroup H₁] [NormedSpace ℝ H₁] [NormedAddCommGroup K₁]
-    [NormedSpace ℝ K₁] [CompleteSpace K₁] (L : G₁ →L[ℝ] H₁ →L[ℝ] K₁) {κ : E → G₁} {r : ℝ}
+    [NormedSpace ℝ K₁] (L : G₁ →L[ℝ] H₁ →L[ℝ] K₁) {κ : E → G₁} {r : ℝ}
     (hr : 0 < r) (hκs : support κ ⊆ closedBall 0 r) {B : ℝ} (hB : ∀ t, ‖κ t‖ ≤ B) {g : E → H₁}
-    (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hg : MemLp g p μ)
+    (hp : 1 ≤ p) (hg : MemLp g p μ)
     (hm : AEStronglyMeasurable (κ ⋆[L, μ] g) μ) :
     ∃ C : ℝ, eLpNorm (κ ⋆[L, μ] g) p μ ≤ ENNReal.ofReal C * eLpNorm g p μ := by
   let ψ : ContDiffBump (0 : E) := ⟨r, 2 * r, hr, by linarith⟩
@@ -588,9 +589,10 @@ private theorem eLpNorm_convolution_le_of_bounded {G₁ H₁ K₁ : Type*} [Norm
         refine (eLpNorm_normed_convolution_le ψ hp hg.aestronglyMeasurable.norm).trans ?_
         rw [eLpNorm_norm _ hg.aestronglyMeasurable]
 
+omit [CompleteSpace F] in
 /-- The derivatives of the mollification of an `Lᵖ` function, `1 ≤ p < ∞`, are in `Lᵖ(E)`. -/
 theorem memLp_iteratedFDeriv_normed_convolution (φ : ContDiffBump (0 : E)) (hp : 1 ≤ p)
-    (hp' : p ≠ ⊤) (hf : MemLp f p μ) (j : ℕ) :
+    (hf : MemLp f p μ) (j : ℕ) :
     MemLp (iteratedFDeriv ℝ j (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f)) p μ := by
   have hloc := hf.locallyIntegrable hp
   have hsm : ContDiff ℝ ∞ (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) :=
@@ -603,11 +605,12 @@ theorem memLp_iteratedFDeriv_normed_convolution (φ : ContDiffBump (0 : E)) (hp 
     φ.contDiff_normed.continuous_iteratedFDeriv (by exact_mod_cast le_top)
   obtain ⟨B, hB⟩ := hc.bounded_above_of_compact_support
     ((φ.hasCompactSupport_normed (μ := μ)).iteratedFDeriv j)
-  have hm := (hsm.continuous_iteratedFDeriv (m := j) (by exact_mod_cast le_top)).aestronglyMeasurable
+  have hm :=
+    (hsm.continuous_iteratedFDeriv (m := j) (by exact_mod_cast le_top)).aestronglyMeasurable
     (μ := μ)
   obtain ⟨C, hC⟩ := eLpNorm_convolution_le_of_bounded
     (ContinuousMultilinearMap.smulRightL ℝ (fun _ : Fin j ↦ E) F) φ.rOut_pos
-    ((support_iteratedFDeriv_subset j).trans φ.tsupport_normed_eq.subset) hB hp hp' hf
+    ((support_iteratedFDeriv_subset j).trans φ.tsupport_normed_eq.subset) hB hp hf
     (heq ▸ hm)
   rw [← heq] at hC
   exact (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').2

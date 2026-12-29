@@ -91,6 +91,7 @@ private theorem norm_two_pi_I_mul (t : ℤ) :
     Real.norm_eq_abs]
   norm_num
 
+/-- The symbol of `∂^α` is bounded by `(2π⟨m⟩)^{|α|}`. -/
 private theorem norm_sym_le (α : Fin n → ℕ) (m : Fin n → ℤ) :
     ‖sym α m‖ ≤ (2 * Real.pi * bracket m) ^ (∑ i, α i) := by
   rw [sym, norm_prod, ← Finset.prod_pow_eq_pow_sum]
@@ -99,6 +100,7 @@ private theorem norm_sym_le (α : Fin n → ℕ) (m : Fin n → ℤ) :
   exact pow_le_pow_left₀ (by positivity)
     (mul_le_mul_of_nonneg_left (abs_le_bracket m i) (by positivity)) _
 
+/-- For `u` in `H^k` and `|α| ≤ k`, the Fourier coefficients of `∂^α u` are square summable. -/
 private theorem summable_sym {u : L²(𝕋)} {k : ℕ} (hu : MemHs (k : ℝ) u) {α : Fin n → ℕ}
     (hα : ∑ i, α i ≤ k) :
     Summable fun m ↦ ‖sym α m * mFourierCoeff (u : UnitAddTorus (Fin n) → ℂ) m‖ ^ 2 := by
@@ -124,6 +126,7 @@ private theorem exists_mFourierCoeff_eq {c : (Fin n → ℤ) → ℂ}
   ⟨l2Equiv (ofCoeff (s := 0) c (by simpa using hc)), fun m ↦ by
     rw [mFourierCoeff_l2Equiv, coeff_ofCoeff]⟩
 
+/-- Two `L²` functions on the torus with the same Fourier coefficients are equal. -/
 private theorem eq_of_mFourierCoeff_eq {f g : L²(𝕋)}
     (h : ∀ m, mFourierCoeff (f : UnitAddTorus (Fin n) → ℂ) m =
       mFourierCoeff (g : UnitAddTorus (Fin n) → ℂ) m) : f = g :=

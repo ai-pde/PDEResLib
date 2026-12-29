@@ -20,8 +20,8 @@ Let `F : E → E` be a `C¹` vector field on a finite-dimensional real normed sp
   `∂_t Dφ_t(x) = DF(φ_t x) ∘ Dφ_t(x)` for all `t`, with `Dφ_0(x) = id`
   (`IsGlobalFlow.fderiv_zero`);
 * `exists_isGlobalFlow_of_lipschitzWith` — a globally Lipschitz field has a global flow;
-* `IsGlobalFlow.dist_le_of_lipschitzWith` — **Grönwall**: `dist (φ_t x) (φ_t y) ≤ dist x y · e^{K|t|}`
-  for a `K`-Lipschitz field.
+* `IsGlobalFlow.dist_le_of_lipschitzWith` — **Grönwall**: `dist (φ_t x) (φ_t y) ≤ dist x y ·
+  e^{K|t|}` for a `K`-Lipschitz field.
 -/
 
 open Filter Topology Set Metric
@@ -33,7 +33,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- A global flow of `F` in the ODE sense: `φ 0 = id` and `∂_t φ_t(x) = F (φ_t x)`. -/
 structure IsGlobalFlow (F : E → E) (φ : ℝ → E → E) : Prop where
+  /-- The flow at time `0` is the identity. -/
   init : ∀ x, φ 0 x = x
+  /-- The orbits solve the differential equation. -/
   hasDerivAt : ∀ t x, HasDerivAt (fun s ↦ φ s x) (F (φ t x)) t
 
 /-- **Global existence**: a globally Lipschitz field on a complete space has a global flow. -/

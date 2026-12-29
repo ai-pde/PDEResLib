@@ -59,6 +59,7 @@ theorem continuous_conv_of_continuous {K h : EuclideanSpace ℝ (Fin n) → ℂ}
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_right (hK _) (norm_nonneg _)
 
+/-- The norm of a convolution with a bounded continuous kernel is measurable. -/
 theorem measurable_enorm_conv {K h : EuclideanSpace ℝ (Fin n) → ℂ} {M : ℝ}
     (hKc : Continuous K) (hK : ∀ x, ‖K x‖ ≤ M) (hh : Integrable h) :
     Measurable fun x ↦ ‖conv K h x‖ₑ :=
@@ -204,6 +205,7 @@ def weakConst (n : ℕ) (CH : ℝ≥0∞) (C₂ : ℝ) : ℝ :=
   4 * C₂ * 2 ^ n + (2 * n : ℝ) ^ n * (volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1)).toReal +
     4 * CH.toReal + 1
 
+/-- The constant of the weak-type estimate is positive. -/
 theorem weakConst_pos (n : ℕ) (CH : ℝ≥0∞) {C₂ : ℝ} (hC₂ : 0 ≤ C₂) : 0 < weakConst n CH C₂ := by
   unfold weakConst
   positivity

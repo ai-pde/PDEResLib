@@ -51,8 +51,11 @@ structure SymmetricSystem (n m : ℕ) where
   A : Fin n → Sp n → (St m →L[ℂ] St m)
   /-- The lower-order coefficient `B(x)`. -/
   B : Sp n → (St m →L[ℂ] St m)
+  /-- The principal coefficients are smooth. -/
   contDiff_A : ∀ k, ContDiff ℝ ∞ (A k)
+  /-- The lower-order coefficient is smooth. -/
   contDiff_B : ContDiff ℝ ∞ B
+  /-- The principal coefficients are self-adjoint. -/
   isSelfAdjoint_A : ∀ k x, IsSelfAdjoint (A k x)
 
 /-- The partial derivative `∂ₖU`. -/
@@ -100,8 +103,11 @@ def adjoint : SymmetricSystem n m where
 
 /-- Regularity: `‖∇Aₖ‖ ≤ C` (so `Aₖ` may grow linearly) and `‖B‖ ≤ C`. -/
 structure Regular (C : ℝ) : Prop where
+  /-- The bound `C` is nonnegative. -/
   nonneg : 0 ≤ C
+  /-- The derivatives of the principal coefficients are bounded by `C`. -/
   fderiv_A_le : ∀ k x, ‖fderiv ℝ (S.A k) x‖ ≤ C
+  /-- The lower-order coefficient is bounded by `C`. -/
   B_le : ∀ x, ‖S.B x‖ ≤ C
 
 /-- `‖Σₖ ∂ₖAₖ‖ ≤ n C`. -/

@@ -379,6 +379,212 @@ theorem bracket_mul_lam {c : ℝ} (hc : 0 < c) (u V : Vel 3) :
 /-- `kappa2` is positive. -/
 theorem kappa2_pos : 0 < kappa2 := by norm_num [kappa2]
 
+/-- Bound of the pairing of the third part of `Nloc` with `h` (step in the proof of `Nloc_core`). -/
+private theorem Nloc_core_c3 {γ N K₁ : ℝ} (hK₁0 : 0 ≤ K₁)
+    (hK₁ : ∀ (c : ℝ), 0 < c → ∀ (u : Vel 3) (f : Vel 3 → ℝ), IsSchwartzFn f → ∀ (V x y : Vel 3),
+    |⟪Aloc γ c u f V x, y⟫| ≤ K₁ * c⁻¹ ^ 3 * wL2 N c u f * √(sigmaForm γ c u V x) * √(sigmaForm γ c
+    u V y)) (Kb : ℝ) {K₅ : ℝ} (hK₅0 : 0 ≤ K₅)
+    (hK₅ : ∀ (c : ℝ), 0 < c → ∀ (u : Vel 3) (f : Vel 3 → ℝ), IsSchwartzFn f → ∀ (V : Vel 3),
+    DifferentiableAt ℝ (fun V' ↦ Aloc γ c u f V' (ringV c u V')) V ∧ |divergence (fun V' ↦ Aloc γ c
+    u f V' (ringV c u V')) V| ≤ K₅ * wL2 N c u f * c ^ (γ + 1) * bracket (ringV c u V) ^ (γ + 2))
+    (hk : 0 < kappa2) {K : ℝ} (hK_def : K = (1 + kappa2 + kappa2 ^ 2) * (K₁ + Kb + K₅)) {c : ℝ}
+    (hc : 0 < c) {u : Vel 3} {f g h : Vel 3 → ℝ} (hf : IsSchwartzFn f) (hg : IsSchwartzFn g) {W : ℝ}
+    (hW_def : W = wL2 N c u f) (hW0 : 0 ≤ W)
+    (hsym : ∀ V x y, ⟪Aloc γ c u f V x, y⟫ = ⟪x, Aloc γ c u f V y⟫)
+    (C2h : ContDiff ℝ 1 fun V ↦ h V • Aloc γ c u f V (ringV c u V))
+    (P2h : PolyBd fun V ↦ ‖h V • Aloc γ c u f V (ringV c u V)‖)
+    (D2h : PolyBd fun V ↦ ‖fderiv ℝ (fun V ↦ h V • Aloc γ c u f V (ringV c u V)) V‖)
+    (hhC : ContDiff ℝ 1 h) (hgc : Continuous g) {Qh : Vel 3 → ℝ}
+    (hQh_def : Qh = fun V ↦ LamLoc γ c u V * h V ^ 2 + sigmaForm γ c u V (gradient h V))
+    {Pg : Vel 3 → ℝ} (hPg_def : Pg = fun V ↦ LamLoc γ c u V * g V ^ 2) (iLg : Integrable Pg volume)
+    (hQh0 : ∀ V, 0 ≤ Qh V) (hPg0 : ∀ V, 0 ≤ Pg V) (iQh : Integrable Qh)
+    (sQh1 : ∀ V, √(sigmaForm γ c u V (gradient h V)) ≤ √(Qh V))
+    (sQh2 : ∀ V, √(LamLoc γ c u V * h V ^ 2) ≤ √(Qh V))
+    (mono : ∀ K' : ℝ, K' ≤ K → ∀ X Y : ℝ, 0 ≤ X → 0 ≤ Y → K' * c⁻¹ ^ 3 * W * X * Y ≤ K * c⁻¹ ^ 3 * W
+    * X * Y) (hKk : kappa2 * (K₅ + K₁) ≤ K) (hcγ : c⁻¹ * c ^ (γ + 1) = c ^ γ) :
+    |∫ V, Nloc γ c u 3 f g V * h V| ≤ K * c⁻¹ ^ 3 * W * √(∫ V, Pg V) * √(∫ V, Qh V) := by
+  subst hPg_def hQh_def hW_def hK_def
+  set K : ℝ := (1 + kappa2 + kappa2 ^ 2) * (K₁ + Kb + K₅) with hK_def
+  set W : ℝ := wL2 N c u f with hW_def
+  set Qh : Vel 3 → ℝ := fun V ↦ LamLoc γ c u V * h V ^ 2 + sigmaForm γ c u V (gradient h V) with
+      hQh_def
+  set Pg : Vel 3 → ℝ := fun V ↦ LamLoc γ c u V * g V ^ 2 with hPg_def
+  have e : ∫ V, Nloc γ c u 3 f g V * h V = ∫ V, kappa2 * c⁻¹ *
+      (divergence (fun V ↦ h V • Aloc γ c u f V (ringV c u V)) V * g V) := by
+    have ep : ∀ V, Nloc γ c u 3 f g V * h V =
+        -(kappa2 * c⁻¹) * ⟪h V • Aloc γ c u f V (ringV c u V), gradient g V⟫ := by
+      intro V
+      simp only [Nloc]
+      rw [real_inner_smul_left, real_inner_comm (Aloc γ c u f V (gradient g V)) (ringV c u V),
+        hsym, real_inner_comm (Aloc γ c u f V (ringV c u V)) (gradient g V)]
+      ring
+    simp only [ep, integral_const_mul]
+    rw [integral_divergence_mul_schwartz C2h hg P2h D2h]
+    ring
+  rw [e]
+  refine (abs_integral_le_sqrt (I := fun V ↦ kappa2 * c⁻¹ *
+    (divergence (fun V ↦ h V • Aloc γ c u f V (ringV c u V)) V * g V))
+    ((continuous_const.mul ((continuous_divergence C2h).mul
+    hgc)).aestronglyMeasurable) iLg iQh hPg0 hQh0 (by positivity) fun V ↦ ?_).trans
+      (mono _ hKk _ _ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
+  have hhd := hhC.differentiable one_ne_zero V
+  obtain ⟨hArd, hdiv⟩ := hK₅ c hc u f hf V
+  rw [divergence_smul_eq hhd hArd]
+  have hA := hK₁ c hc u f hf V (ringV c u V) (gradient h V)
+  rw [real_inner_comm] at hA
+  have hr := sqrt_sigma_ringV_le (γ := γ) hc u V
+  have hl := sqrt_lam_sq (γ := γ) c hc.le u V (g V)
+  have hlh := lam_abs_mul_abs (γ := γ) c hc.le u V (g V) (h V)
+  have hjl := bracket_mul_lam (γ := γ) hc u V
+  have hsS := Real.sqrt_nonneg (sigmaForm γ c u V (gradient h V))
+  have hsL := Real.sqrt_nonneg (LamLoc γ c u V)
+  have hJ := (bracket_rpow_pos (ringV c u V) (γ + 2)).le
+  have t1 : |h V * divergence (fun V ↦ Aloc γ c u f V (ringV c u V)) V| ≤
+      |h V| * (K₅ * W * c ^ (γ + 1) * bracket (ringV c u V) ^ (γ + 2)) := by
+    rw [abs_mul]; gcongr
+  have t2 : |⟪gradient h V, Aloc γ c u f V (ringV c u V)⟫| ≤
+      K₁ * c⁻¹ ^ 3 * W * (c * √(LamLoc γ c u V)) * √(sigmaForm γ c u V (gradient h V)) := by
+    refine hA.trans ?_; gcongr
+  calc |kappa2 * c⁻¹ * ((h V * divergence (fun V ↦ Aloc γ c u f V (ringV c u V)) V +
+        ⟪gradient h V, Aloc γ c u f V (ringV c u V)⟫) * g V)|
+      ≤ kappa2 * c⁻¹ * ((|h V| * (K₅ * W * c ^ (γ + 1) * bracket (ringV c u V) ^ (γ + 2)) +
+        K₁ * c⁻¹ ^ 3 * W * (c * √(LamLoc γ c u V)) *
+          √(sigmaForm γ c u V (gradient h V))) * |g V|) := by
+        rw [abs_mul (kappa2 * c⁻¹), abs_of_pos (by positivity : 0 < kappa2 * c⁻¹), abs_mul]
+        gcongr
+        exact (abs_add_le _ _).trans (add_le_add t1 t2)
+    _ = kappa2 * K₅ * W * ((c⁻¹ * c ^ (γ + 1)) * bracket (ringV c u V) ^ (γ + 2)) *
+          (|g V| * |h V|) + kappa2 * K₁ * c⁻¹ ^ 3 * W * (c⁻¹ * c) *
+          (√(LamLoc γ c u V) * |g V|) * √(sigmaForm γ c u V (gradient h V)) := by ring
+    _ = kappa2 * K₅ * c⁻¹ ^ 3 * W * (LamLoc γ c u V * (|g V| * |h V|)) +
+          kappa2 * K₁ * c⁻¹ ^ 3 * W * √(Pg V) * √(sigmaForm γ c u V (gradient h V)) := by
+        rw [hcγ, hjl, inv_mul_cancel₀ hc.ne', ← hl]; ring
+    _ = kappa2 * K₅ * c⁻¹ ^ 3 * W * √(Pg V) * √(LamLoc γ c u V * h V ^ 2) +
+          kappa2 * K₁ * c⁻¹ ^ 3 * W * √(Pg V) * √(sigmaForm γ c u V (gradient h V)) := by
+        rw [hlh]; ring
+    _ ≤ kappa2 * K₅ * c⁻¹ ^ 3 * W * √(Pg V) * √(Qh V) +
+          kappa2 * K₁ * c⁻¹ ^ 3 * W * √(Pg V) * √(Qh V) := by
+        have := Real.sqrt_nonneg (Pg V)
+        exact add_le_add (mul_le_mul_of_nonneg_left (sQh2 V) (by positivity))
+          (mul_le_mul_of_nonneg_left (sQh1 V) (by positivity))
+    _ = kappa2 * (K₅ + K₁) * c⁻¹ ^ 3 * W * √(Pg V) * √(Qh V) := by ring
+
+/-- Bound of the pairing of the fourth part of `Nloc` with `h` (step in the proof of `Nloc_core`).
+-/
+private theorem Nloc_core_c4 {γ N K₁ : ℝ} (hK₁0 : 0 ≤ K₁)
+    (hK₁ : ∀ (c : ℝ), 0 < c → ∀ (u : Vel 3) (f : Vel 3 → ℝ), IsSchwartzFn f → ∀ (V x y : Vel 3),
+    |⟪Aloc γ c u f V x, y⟫| ≤ K₁ * c⁻¹ ^ 3 * wL2 N c u f * √(sigmaForm γ c u V x) * √(sigmaForm γ c
+    u V y)) (Kb K₅ : ℝ) (hk : 0 < kappa2) {K : ℝ}
+    (hK_def : K = (1 + kappa2 + kappa2 ^ 2) * (K₁ + Kb + K₅)) {c : ℝ} (hc : 0 < c) {u : Vel 3}
+    {f g h : Vel 3 → ℝ} (hf : IsSchwartzFn f) {W : ℝ} (hW_def : W = wL2 N c u f) (hW0 : 0 ≤ W)
+    (hci : 0 < c⁻¹ ^ 3) (hgc : Continuous g) (hhc : Continuous h)
+    (hArC : ContDiff ℝ 1 fun V ↦ Aloc γ c u f V (ringV c u V)) (hrc : Continuous (ringV c u))
+    {Qh : Vel 3 → ℝ}
+    (hQh_def : Qh = fun V ↦ LamLoc γ c u V * h V ^ 2 + sigmaForm γ c u V (gradient h V))
+    {Pg : Vel 3 → ℝ} (hPg_def : Pg = fun V ↦ LamLoc γ c u V * g V ^ 2) (iLg : Integrable Pg volume)
+    (hLam0 : ∀ V, 0 ≤ LamLoc γ c u V) (hQh0 : ∀ V, 0 ≤ Qh V) (hPg0 : ∀ V, 0 ≤ Pg V)
+    (iQh : Integrable Qh) (sQh2 : ∀ V, √(LamLoc γ c u V * h V ^ 2) ≤ √(Qh V))
+    (mono : ∀ K' : ℝ, K' ≤ K → ∀ X Y : ℝ, 0 ≤ X → 0 ≤ Y → K' * c⁻¹ ^ 3 * W * X * Y ≤ K * c⁻¹ ^ 3 * W
+    * X * Y) (hKk2 : kappa2 ^ 2 * K₁ ≤ K) :
+    |∫ V, Nloc γ c u 4 f g V * h V| ≤ K * c⁻¹ ^ 3 * W * √(∫ V, Pg V) * √(∫ V, Qh V) := by
+  subst hPg_def hQh_def hW_def hK_def
+  set K : ℝ := (1 + kappa2 + kappa2 ^ 2) * (K₁ + Kb + K₅) with hK_def
+  set W : ℝ := wL2 N c u f with hW_def
+  set Qh : Vel 3 → ℝ := fun V ↦ LamLoc γ c u V * h V ^ 2 + sigmaForm γ c u V (gradient h V) with
+      hQh_def
+  set Pg : Vel 3 → ℝ := fun V ↦ LamLoc γ c u V * g V ^ 2 with hPg_def
+  simp only [Nloc]
+  refine (abs_integral_le_sqrt (I := fun V ↦ kappa2 ^ 2 * c⁻¹ ^ 2 * g V *
+    ⟪ringV c u V, Aloc γ c u f V (ringV c u V)⟫ * h V)
+    ((((continuous_const.mul hgc).mul (hrc.inner hArC.continuous)).mul
+      hhc).aestronglyMeasurable) iLg iQh hPg0 hQh0 (by positivity) fun V ↦ ?_).trans
+      (mono _ hKk2 _ _ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
+  have hA := hK₁ c hc u f hf V (ringV c u V) (ringV c u V)
+  rw [real_inner_comm] at hA
+  have hr := sqrt_sigma_ringV_le (γ := γ) hc u V
+  have hlh := lam_abs_mul_abs (γ := γ) c hc.le u V (g V) (h V)
+  have hsL := Real.sqrt_nonneg (LamLoc γ c u V)
+  have hsr := Real.sqrt_nonneg (sigmaForm γ c u V (ringV c u V))
+  have hrr : √(sigmaForm γ c u V (ringV c u V)) * √(sigmaForm γ c u V (ringV c u V)) ≤
+      c ^ 2 * LamLoc γ c u V := by
+    calc _ ≤ (c * √(LamLoc γ c u V)) * (c * √(LamLoc γ c u V)) :=
+          mul_le_mul hr hr hsr (by positivity)
+      _ = c ^ 2 * (√(LamLoc γ c u V) * √(LamLoc γ c u V)) := by ring
+      _ = _ := by rw [Real.mul_self_sqrt (hLam0 V)]
+  calc |kappa2 ^ 2 * c⁻¹ ^ 2 * g V * ⟪ringV c u V, Aloc γ c u f V (ringV c u V)⟫ * h V|
+      = kappa2 ^ 2 * c⁻¹ ^ 2 * (|g V| * |h V|) *
+          |⟪ringV c u V, Aloc γ c u f V (ringV c u V)⟫| := by
+        simp only [abs_mul, abs_pow, abs_of_pos hk, abs_of_pos (inv_pos.2 hc)]; ring
+    _ ≤ kappa2 ^ 2 * c⁻¹ ^ 2 * (|g V| * |h V|) * (K₁ * c⁻¹ ^ 3 * W *
+          (√(sigmaForm γ c u V (ringV c u V)) * √(sigmaForm γ c u V (ringV c u V)))) := by
+        gcongr; refine hA.trans (le_of_eq ?_); ring
+    _ ≤ kappa2 ^ 2 * c⁻¹ ^ 2 * (|g V| * |h V|) * (K₁ * c⁻¹ ^ 3 * W *
+          (c ^ 2 * LamLoc γ c u V)) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hrr
+          (mul_nonneg (mul_nonneg hK₁0 hci.le) hW0))
+          (mul_nonneg (by positivity) (mul_nonneg (abs_nonneg _) (abs_nonneg _)))
+    _ = kappa2 ^ 2 * K₁ * c⁻¹ ^ 3 * W * (c⁻¹ ^ 2 * c ^ 2) *
+          (LamLoc γ c u V * (|g V| * |h V|)) := by ring
+    _ = kappa2 ^ 2 * K₁ * c⁻¹ ^ 3 * W * (LamLoc γ c u V * (|g V| * |h V|)) := by
+        rw [show c⁻¹ ^ 2 * c ^ 2 = 1 by field_simp]; ring
+    _ ≤ kappa2 ^ 2 * K₁ * c⁻¹ ^ 3 * W * √(Pg V) * √(Qh V) := by
+        rw [hlh, ← mul_assoc]
+        exact mul_le_mul_of_nonneg_left (sQh2 V) (by positivity)
+
+/-- Bound of the pairing of the fifth part of `Nloc` with `h` (step in the proof of `Nloc_core`). -/
+private theorem Nloc_core_c5 {γ N : ℝ} (K₁ : ℝ) {Kb : ℝ} (hKb0 : 0 ≤ Kb)
+    (hKb : ∀ (c : ℝ), 0 < c → ∀ (u : Vel 3) (f : Vel 3 → ℝ), IsSchwartzFn f → ∀ (V : Vel 3), ‖bloc γ
+    c u f V‖ ≤ Kb * wL2 N c u f * c ^ (γ + 1) * bracket (ringV c u V) ^ (γ + 1)) (K₅ : ℝ)
+    (hk : 0 < kappa2) {K : ℝ} (hK_def : K = (1 + kappa2 + kappa2 ^ 2) * (K₁ + Kb + K₅)) {c : ℝ}
+    (hc : 0 < c) {u : Vel 3} {f g h : Vel 3 → ℝ} (hf : IsSchwartzFn f) {W : ℝ}
+    (hW_def : W = wL2 N c u f) (hW0 : 0 ≤ W) (hgc : Continuous g) (hhc : Continuous h)
+    (hbC : ContDiff ℝ 1 (bloc γ c u f)) (hrc : Continuous (ringV c u)) {Qh : Vel 3 → ℝ}
+    (hQh_def : Qh = fun V ↦ LamLoc γ c u V * h V ^ 2 + sigmaForm γ c u V (gradient h V))
+    {Pg : Vel 3 → ℝ} (hPg_def : Pg = fun V ↦ LamLoc γ c u V * g V ^ 2) (iLg : Integrable Pg volume)
+    (hQh0 : ∀ V, 0 ≤ Qh V) (hPg0 : ∀ V, 0 ≤ Pg V) (iQh : Integrable Qh)
+    (sQh2 : ∀ V, √(LamLoc γ c u V * h V ^ 2) ≤ √(Qh V))
+    (mono : ∀ K' : ℝ, K' ≤ K → ∀ X Y : ℝ, 0 ≤ X → 0 ≤ Y → K' * c⁻¹ ^ 3 * W * X * Y ≤ K * c⁻¹ ^ 3 * W
+    * X * Y) (hKkb : kappa2 * Kb ≤ K) (hcγ : c⁻¹ * c ^ (γ + 1) = c ^ γ) :
+    |∫ V, Nloc γ c u 5 f g V * h V| ≤ K * c⁻¹ ^ 3 * W * √(∫ V, Pg V) * √(∫ V, Qh V) := by
+  subst hPg_def hQh_def hW_def hK_def
+  set K : ℝ := (1 + kappa2 + kappa2 ^ 2) * (K₁ + Kb + K₅) with hK_def
+  set W : ℝ := wL2 N c u f with hW_def
+  set Qh : Vel 3 → ℝ := fun V ↦ LamLoc γ c u V * h V ^ 2 + sigmaForm γ c u V (gradient h V) with
+      hQh_def
+  set Pg : Vel 3 → ℝ := fun V ↦ LamLoc γ c u V * g V ^ 2 with hPg_def
+  simp only [Nloc]
+  refine (abs_integral_le_sqrt (I := fun V ↦ kappa2 * c⁻¹ * g V *
+    ⟪bloc γ c u f V, ringV c u V⟫ * h V)
+    ((((continuous_const.mul hgc).mul (hbC.continuous.inner hrc)).mul
+      hhc).aestronglyMeasurable) iLg iQh hPg0 hQh0 (by positivity) fun V ↦ ?_).trans
+      (mono _ hKkb _ _ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
+  have hb := hKb c hc u f hf V
+  have hlh := lam_abs_mul_abs (γ := γ) c hc.le u V (g V) (h V)
+  have hjl := bracket_mul_lam (γ := γ) hc u V
+  have hx := norm_le_bracket (ringV c u V)
+  have hJ1 := (bracket_rpow_pos (ringV c u V) (γ + 1)).le
+  have eJ : bracket (ringV c u V) ^ (γ + 1) * bracket (ringV c u V) = bracket (ringV c u V) ^ (γ +
+      2) := by
+    rw [show γ + 2 = (γ + 1) + 1 by ring, Real.rpow_add_one (bracket_pos _).ne' (γ + 1)]
+  calc |kappa2 * c⁻¹ * g V * ⟪bloc γ c u f V, ringV c u V⟫ * h V|
+      ≤ kappa2 * c⁻¹ * (|g V| * |h V|) * (‖bloc γ c u f V‖ * ‖ringV c u V‖) := by
+        rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by positivity : 0 < kappa2 * c⁻¹)]
+        have := abs_real_inner_le_norm (bloc γ c u f V) (ringV c u V)
+        have := mul_nonneg (abs_nonneg (g V)) (abs_nonneg (h V))
+        calc kappa2 * c⁻¹ * |g V| * |⟪bloc γ c u f V, ringV c u V⟫| * |h V|
+            = kappa2 * c⁻¹ * (|g V| * |h V|) * |⟪bloc γ c u f V, ringV c u V⟫| := by ring
+          _ ≤ _ := by gcongr
+    _ ≤ kappa2 * c⁻¹ * (|g V| * |h V|) *
+          ((Kb * W * c ^ (γ + 1) * bracket (ringV c u V) ^ (γ + 1)) * bracket (ringV c u V)) := by
+        gcongr
+    _ = kappa2 * Kb * W * ((c⁻¹ * c ^ (γ + 1)) *
+          (bracket (ringV c u V) ^ (γ + 1) * bracket (ringV c u V))) * (|g V| * |h V|) := by ring
+    _ = kappa2 * Kb * c⁻¹ ^ 3 * W * (LamLoc γ c u V * (|g V| * |h V|)) := by
+        rw [hcγ, eJ, hjl]; ring
+    _ ≤ kappa2 * Kb * c⁻¹ ^ 3 * W * √(Pg V) * √(Qh V) := by
+        rw [hlh, ← mul_assoc]
+        exact mul_le_mul_of_nonneg_left (sQh2 V) (by positivity)
+
 /-- **Core of Lemma 5.4**: integrations by parts and pointwise bounds for `N₁, …, N₆`. -/
 theorem Nloc_core (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ K : ℝ, 0 ≤ K ∧ ∀ c, 0 < c →
     ∀ (u : Vel 3) (f g h : Vel 3 → ℝ), IsSchwartzFn f → IsSchwartzFn g → IsSchwartzFn h →
@@ -530,139 +736,17 @@ theorem Nloc_core (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ K : ℝ, 0 ≤
   have hcγ : c⁻¹ * c ^ (γ + 1) = c ^ γ := by
     rw [Real.rpow_add_one hc.ne' γ]; field_simp
   -- `N₄`
-  have c3 : |∫ V, Nloc γ c u 3 f g V * h V| ≤ K * c⁻¹ ^ 3 * W * √(∫ V, Pg V) * √(∫ V, Qh V) := by
-    have e : ∫ V, Nloc γ c u 3 f g V * h V = ∫ V, kappa2 * c⁻¹ *
-        (divergence (fun V ↦ h V • Aloc γ c u f V (ringV c u V)) V * g V) := by
-      have ep : ∀ V, Nloc γ c u 3 f g V * h V =
-          -(kappa2 * c⁻¹) * ⟪h V • Aloc γ c u f V (ringV c u V), gradient g V⟫ := by
-        intro V
-        simp only [Nloc]
-        rw [real_inner_smul_left, real_inner_comm (Aloc γ c u f V (gradient g V)) (ringV c u V),
-          hsym, real_inner_comm (Aloc γ c u f V (ringV c u V)) (gradient g V)]
-        ring
-      simp only [ep, integral_const_mul]
-      rw [integral_divergence_mul_schwartz C2h hg P2h D2h]
-      ring
-    rw [e]
-    refine (abs_integral_le_sqrt (I := fun V ↦ kappa2 * c⁻¹ *
-      (divergence (fun V ↦ h V • Aloc γ c u f V (ringV c u V)) V * g V))
-      ((continuous_const.mul ((continuous_divergence C2h).mul
-      hgc)).aestronglyMeasurable) iLg iQh hPg0 hQh0 (by positivity) fun V ↦ ?_).trans
-        (mono _ hKk _ _ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
-    have hhd := hhC.differentiable one_ne_zero V
-    obtain ⟨hArd, hdiv⟩ := hK₅ c hc u f hf V
-    rw [divergence_smul_eq hhd hArd]
-    have hA := hK₁ c hc u f hf V (ringV c u V) (gradient h V)
-    rw [real_inner_comm] at hA
-    have hr := sqrt_sigma_ringV_le (γ := γ) hc u V
-    have hl := sqrt_lam_sq (γ := γ) c hc.le u V (g V)
-    have hlh := lam_abs_mul_abs (γ := γ) c hc.le u V (g V) (h V)
-    have hjl := bracket_mul_lam (γ := γ) hc u V
-    have hsS := Real.sqrt_nonneg (sigmaForm γ c u V (gradient h V))
-    have hsL := Real.sqrt_nonneg (LamLoc γ c u V)
-    have hJ := (bracket_rpow_pos (ringV c u V) (γ + 2)).le
-    have t1 : |h V * divergence (fun V ↦ Aloc γ c u f V (ringV c u V)) V| ≤
-        |h V| * (K₅ * W * c ^ (γ + 1) * bracket (ringV c u V) ^ (γ + 2)) := by
-      rw [abs_mul]; gcongr
-    have t2 : |⟪gradient h V, Aloc γ c u f V (ringV c u V)⟫| ≤
-        K₁ * c⁻¹ ^ 3 * W * (c * √(LamLoc γ c u V)) * √(sigmaForm γ c u V (gradient h V)) := by
-      refine hA.trans ?_; gcongr
-    calc |kappa2 * c⁻¹ * ((h V * divergence (fun V ↦ Aloc γ c u f V (ringV c u V)) V +
-          ⟪gradient h V, Aloc γ c u f V (ringV c u V)⟫) * g V)|
-        ≤ kappa2 * c⁻¹ * ((|h V| * (K₅ * W * c ^ (γ + 1) * bracket (ringV c u V) ^ (γ + 2)) +
-          K₁ * c⁻¹ ^ 3 * W * (c * √(LamLoc γ c u V)) *
-            √(sigmaForm γ c u V (gradient h V))) * |g V|) := by
-          rw [abs_mul (kappa2 * c⁻¹), abs_of_pos (by positivity : 0 < kappa2 * c⁻¹), abs_mul]
-          gcongr
-          exact (abs_add_le _ _).trans (add_le_add t1 t2)
-      _ = kappa2 * K₅ * W * ((c⁻¹ * c ^ (γ + 1)) * bracket (ringV c u V) ^ (γ + 2)) *
-            (|g V| * |h V|) + kappa2 * K₁ * c⁻¹ ^ 3 * W * (c⁻¹ * c) *
-            (√(LamLoc γ c u V) * |g V|) * √(sigmaForm γ c u V (gradient h V)) := by ring
-      _ = kappa2 * K₅ * c⁻¹ ^ 3 * W * (LamLoc γ c u V * (|g V| * |h V|)) +
-            kappa2 * K₁ * c⁻¹ ^ 3 * W * √(Pg V) * √(sigmaForm γ c u V (gradient h V)) := by
-          rw [hcγ, hjl, inv_mul_cancel₀ hc.ne', ← hl]; ring
-      _ = kappa2 * K₅ * c⁻¹ ^ 3 * W * √(Pg V) * √(LamLoc γ c u V * h V ^ 2) +
-            kappa2 * K₁ * c⁻¹ ^ 3 * W * √(Pg V) * √(sigmaForm γ c u V (gradient h V)) := by
-          rw [hlh]; ring
-      _ ≤ kappa2 * K₅ * c⁻¹ ^ 3 * W * √(Pg V) * √(Qh V) +
-            kappa2 * K₁ * c⁻¹ ^ 3 * W * √(Pg V) * √(Qh V) := by
-          have := Real.sqrt_nonneg (Pg V)
-          exact add_le_add (mul_le_mul_of_nonneg_left (sQh2 V) (by positivity))
-            (mul_le_mul_of_nonneg_left (sQh1 V) (by positivity))
-      _ = kappa2 * (K₅ + K₁) * c⁻¹ ^ 3 * W * √(Pg V) * √(Qh V) := by ring
+  have c3 : |∫ V, Nloc γ c u 3 f g V * h V| ≤ K * c⁻¹ ^ 3 * W * √(∫ V, Pg V) * √(∫ V, Qh V) :=
+      Nloc_core_c3 hK₁0 hK₁ Kb hK₅0 hK₅ hk rfl hc hf hg rfl hW0 hsym C2h P2h D2h hhC hgc rfl rfl iLg
+      hQh0 hPg0 iQh sQh1 sQh2 mono hKk hcγ
   -- `N₅`
-  have c4 : |∫ V, Nloc γ c u 4 f g V * h V| ≤ K * c⁻¹ ^ 3 * W * √(∫ V, Pg V) * √(∫ V, Qh V) := by
-    simp only [Nloc]
-    refine (abs_integral_le_sqrt (I := fun V ↦ kappa2 ^ 2 * c⁻¹ ^ 2 * g V *
-      ⟪ringV c u V, Aloc γ c u f V (ringV c u V)⟫ * h V)
-      ((((continuous_const.mul hgc).mul (hrc.inner hArC.continuous)).mul
-        hhc).aestronglyMeasurable) iLg iQh hPg0 hQh0 (by positivity) fun V ↦ ?_).trans
-        (mono _ hKk2 _ _ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
-    have hA := hK₁ c hc u f hf V (ringV c u V) (ringV c u V)
-    rw [real_inner_comm] at hA
-    have hr := sqrt_sigma_ringV_le (γ := γ) hc u V
-    have hlh := lam_abs_mul_abs (γ := γ) c hc.le u V (g V) (h V)
-    have hsL := Real.sqrt_nonneg (LamLoc γ c u V)
-    have hsr := Real.sqrt_nonneg (sigmaForm γ c u V (ringV c u V))
-    have hrr : √(sigmaForm γ c u V (ringV c u V)) * √(sigmaForm γ c u V (ringV c u V)) ≤
-        c ^ 2 * LamLoc γ c u V := by
-      calc _ ≤ (c * √(LamLoc γ c u V)) * (c * √(LamLoc γ c u V)) :=
-            mul_le_mul hr hr hsr (by positivity)
-        _ = c ^ 2 * (√(LamLoc γ c u V) * √(LamLoc γ c u V)) := by ring
-        _ = _ := by rw [Real.mul_self_sqrt (hLam0 V)]
-    calc |kappa2 ^ 2 * c⁻¹ ^ 2 * g V * ⟪ringV c u V, Aloc γ c u f V (ringV c u V)⟫ * h V|
-        = kappa2 ^ 2 * c⁻¹ ^ 2 * (|g V| * |h V|) *
-            |⟪ringV c u V, Aloc γ c u f V (ringV c u V)⟫| := by
-          simp only [abs_mul, abs_pow, abs_of_pos hk, abs_of_pos (inv_pos.2 hc)]; ring
-      _ ≤ kappa2 ^ 2 * c⁻¹ ^ 2 * (|g V| * |h V|) * (K₁ * c⁻¹ ^ 3 * W *
-            (√(sigmaForm γ c u V (ringV c u V)) * √(sigmaForm γ c u V (ringV c u V)))) := by
-          gcongr; refine hA.trans (le_of_eq ?_); ring
-      _ ≤ kappa2 ^ 2 * c⁻¹ ^ 2 * (|g V| * |h V|) * (K₁ * c⁻¹ ^ 3 * W *
-            (c ^ 2 * LamLoc γ c u V)) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hrr
-            (mul_nonneg (mul_nonneg hK₁0 hci.le) hW0))
-            (mul_nonneg (by positivity) (mul_nonneg (abs_nonneg _) (abs_nonneg _)))
-      _ = kappa2 ^ 2 * K₁ * c⁻¹ ^ 3 * W * (c⁻¹ ^ 2 * c ^ 2) *
-            (LamLoc γ c u V * (|g V| * |h V|)) := by ring
-      _ = kappa2 ^ 2 * K₁ * c⁻¹ ^ 3 * W * (LamLoc γ c u V * (|g V| * |h V|)) := by
-          rw [show c⁻¹ ^ 2 * c ^ 2 = 1 by field_simp]; ring
-      _ ≤ kappa2 ^ 2 * K₁ * c⁻¹ ^ 3 * W * √(Pg V) * √(Qh V) := by
-          rw [hlh, ← mul_assoc]
-          exact mul_le_mul_of_nonneg_left (sQh2 V) (by positivity)
+  have c4 : |∫ V, Nloc γ c u 4 f g V * h V| ≤ K * c⁻¹ ^ 3 * W * √(∫ V, Pg V) * √(∫ V, Qh V) :=
+      Nloc_core_c4 hK₁0 hK₁ Kb K₅ hk rfl hc hf rfl hW0 hci hgc hhc hArC hrc rfl rfl iLg hLam0 hQh0
+      hPg0 iQh sQh2 mono hKk2
   -- `N₆`
-  have c5 : |∫ V, Nloc γ c u 5 f g V * h V| ≤ K * c⁻¹ ^ 3 * W * √(∫ V, Pg V) * √(∫ V, Qh V) := by
-    simp only [Nloc]
-    refine (abs_integral_le_sqrt (I := fun V ↦ kappa2 * c⁻¹ * g V *
-      ⟪bloc γ c u f V, ringV c u V⟫ * h V)
-      ((((continuous_const.mul hgc).mul (hbC.continuous.inner hrc)).mul
-        hhc).aestronglyMeasurable) iLg iQh hPg0 hQh0 (by positivity) fun V ↦ ?_).trans
-        (mono _ hKkb _ _ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
-    have hb := hKb c hc u f hf V
-    have hlh := lam_abs_mul_abs (γ := γ) c hc.le u V (g V) (h V)
-    have hjl := bracket_mul_lam (γ := γ) hc u V
-    have hx := norm_le_bracket (ringV c u V)
-    have hJ1 := (bracket_rpow_pos (ringV c u V) (γ + 1)).le
-    have eJ : bracket (ringV c u V) ^ (γ + 1) * bracket (ringV c u V) = bracket (ringV c u V) ^ (γ +
-        2) := by
-      rw [show γ + 2 = (γ + 1) + 1 by ring, Real.rpow_add_one (bracket_pos _).ne' (γ + 1)]
-    calc |kappa2 * c⁻¹ * g V * ⟪bloc γ c u f V, ringV c u V⟫ * h V|
-        ≤ kappa2 * c⁻¹ * (|g V| * |h V|) * (‖bloc γ c u f V‖ * ‖ringV c u V‖) := by
-          rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by positivity : 0 < kappa2 * c⁻¹)]
-          have := abs_real_inner_le_norm (bloc γ c u f V) (ringV c u V)
-          have := mul_nonneg (abs_nonneg (g V)) (abs_nonneg (h V))
-          calc kappa2 * c⁻¹ * |g V| * |⟪bloc γ c u f V, ringV c u V⟫| * |h V|
-              = kappa2 * c⁻¹ * (|g V| * |h V|) * |⟪bloc γ c u f V, ringV c u V⟫| := by ring
-            _ ≤ _ := by gcongr
-      _ ≤ kappa2 * c⁻¹ * (|g V| * |h V|) *
-            ((Kb * W * c ^ (γ + 1) * bracket (ringV c u V) ^ (γ + 1)) * bracket (ringV c u V)) := by
-          gcongr
-      _ = kappa2 * Kb * W * ((c⁻¹ * c ^ (γ + 1)) *
-            (bracket (ringV c u V) ^ (γ + 1) * bracket (ringV c u V))) * (|g V| * |h V|) := by ring
-      _ = kappa2 * Kb * c⁻¹ ^ 3 * W * (LamLoc γ c u V * (|g V| * |h V|)) := by
-          rw [hcγ, eJ, hjl]; ring
-      _ ≤ kappa2 * Kb * c⁻¹ ^ 3 * W * √(Pg V) * √(Qh V) := by
-          rw [hlh, ← mul_assoc]
-          exact mul_le_mul_of_nonneg_left (sQh2 V) (by positivity)
+  have c5 : |∫ V, Nloc γ c u 5 f g V * h V| ≤ K * c⁻¹ ^ 3 * W * √(∫ V, Pg V) * √(∫ V, Qh V) :=
+      Nloc_core_c5 K₁ hKb0 hKb K₅ hk rfl hc hf rfl hW0 hgc hhc hbC hrc rfl rfl iLg hQh0 hPg0 iQh
+      sQh2 mono hKkb hcγ
   intro i hi
   fin_cases i
   · exact absurd rfl hi

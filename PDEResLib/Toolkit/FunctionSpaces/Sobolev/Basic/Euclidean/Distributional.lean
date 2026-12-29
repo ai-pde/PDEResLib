@@ -99,6 +99,7 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F
   {μ : Measure (EuclideanSpace ℝ (Fin n))} {Ω : Opens (EuclideanSpace ℝ (Fin n))} {p : ℝ≥0∞}
   {u : EuclideanSpace ℝ (Fin n) → F}
 
+omit [CompleteSpace F] in
 /-- **From Evans' identities to weak partial derivatives**: if `g α` and `g (α + eᵢ)` are
 locally integrable on `Ω` and satisfy `∫_Ω ∂^β φ • u = (-1)^{|β|} ∫_Ω φ • g β` for `β = α` and
 `β = α + eᵢ` and every test function `φ`, then `∂ᵢ (g α) = g (α + eᵢ)` weakly on `Ω`. -/

@@ -5,15 +5,15 @@ import PDEResLib.Toolkit.HarmonicAnalysis.Riesz.RieszPotentialFourierTransform
 
 Let `V` be a real inner product space of dimension `n` and `0 ≤ a` with `a + 1 < n`. The kernel
 `K(z) = ‖z‖^{-a}` is locally integrable, its classical gradient off the origin is
-`∇K(z) = -a ‖z‖^{-a-2} z`, i.e. `∂_v K(z) = -a ‖z‖^{-a-2} ⟪z, v⟫` (`RieszKernelWeakGradient.kernelDirDeriv`),
-which is again locally integrable, and the classical derivative is the **distributional
-derivative**: for every `η ∈ C¹_c(V)`, `y ∈ V` and direction `v`,
+`∇K(z) = -a ‖z‖^{-a-2} z`, i.e. `∂_v K(z) = -a ‖z‖^{-a-2} ⟪z, v⟫`
+(`RieszKernelWeakGradient.kernelDirDeriv`), which is again locally integrable, and the classical
+derivative is the **distributional derivative**: for every `η ∈ C¹_c(V)`, `y ∈ V` and direction `v`,
 
   `∫ ‖x − y‖^{-a} ∂_v η(x) dx = − ∫ ∂_v K(x − y) η(x) dx`
 
-(`RieszKernelWeakGradient.integral_norm_sub_rpow_neg_mul_fderiv`). In other words `K ∈ W^{1,1}_loc(V)`
-with weak gradient `∇K`. For `a = n − 2` this is the weak gradient of the (unnormalised) fundamental
-solution `|x|^{2−n}` of the Laplacian: `∇|x|^{2−n} = (2 − n) x |x|^{−n}`.
+(`RieszKernelWeakGradient.integral_norm_sub_rpow_neg_mul_fderiv`). In other words
+`K ∈ W^{1,1}_loc(V)` with weak gradient `∇K`. For `a = n − 2` this is the weak gradient of the
+(unnormalised) fundamental solution `|x|^{2−n}` of the Laplacian: `∇|x|^{2−n} = (2 − n) x |x|^{−n}`.
 
 ## Route
 
@@ -41,10 +41,13 @@ noncomputable def kernelDirDeriv (a : ℝ) (v z : V) : ℝ := -a * ‖z‖ ^ (-a
 noncomputable def regKernel (a ε : ℝ) (z : V) : ℝ := (‖z‖ ^ 2 + ε ^ 2) ^ (-a / 2)
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- A power of the squared norm is a power of the norm. -/
 theorem rpow_norm_sq_eq (z : V) (p : ℝ) : (‖z‖ ^ 2) ^ p = ‖z‖ ^ (2 * p) := by
   rw [← Real.rpow_natCast, Nat.cast_ofNat, ← Real.rpow_mul (norm_nonneg z)]
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [InnerProductSpace ℝ V] in
+/-- Without regularization the kernel is `‖z‖^{-a}`. -/
 theorem regKernel_zero (a : ℝ) (z : V) : regKernel a 0 z = ‖z‖ ^ (-a) := by
   unfold regKernel
   rw [zero_pow two_ne_zero, add_zero, rpow_norm_sq_eq]
@@ -52,14 +55,17 @@ theorem regKernel_zero (a : ℝ) (z : V) : regKernel a 0 z = ‖z‖ ^ (-a) := b
   ring
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The regularized squared norm is positive. -/
 theorem norm_sq_add_sq_pos {ε : ℝ} (hε : ε ≠ 0) (z : V) : 0 < ‖z‖ ^ 2 + ε ^ 2 := by
   positivity
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The regularized kernel is nonnegative. -/
 theorem regKernel_nonneg (a ε : ℝ) (z : V) : 0 ≤ regKernel a ε z :=
   Real.rpow_nonneg (by positivity) _
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The derivative of the regularized kernel. -/
 theorem hasFDerivAt_regKernel {a ε : ℝ} (hε : ε ≠ 0) (z : V) :
     HasFDerivAt (regKernel a ε)
       ((-a / 2 * (‖z‖ ^ 2 + ε ^ 2) ^ (-a / 2 - 1)) • (2 • innerSL ℝ z)) z := by
@@ -68,6 +74,7 @@ theorem hasFDerivAt_regKernel {a ε : ℝ} (hε : ε ≠ 0) (z : V) :
   exact h1.rpow_const (Or.inl (norm_sq_add_sq_pos hε z).ne')
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The directional derivative of the regularized kernel. -/
 theorem fderiv_regKernel_apply {a ε : ℝ} (hε : ε ≠ 0) (z v : V) :
     fderiv ℝ (regKernel a ε) z v = -a * (‖z‖ ^ 2 + ε ^ 2) ^ (-a / 2 - 1) * ⟪z, v⟫ := by
   rw [(hasFDerivAt_regKernel hε z).fderiv]
@@ -76,17 +83,20 @@ theorem fderiv_regKernel_apply {a ε : ℝ} (hε : ε ≠ 0) (z v : V) :
   ring
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The regularized kernel is `C¹`. -/
 theorem contDiff_regKernel {a ε : ℝ} (hε : ε ≠ 0) : ContDiff ℝ 1 (regKernel (V := V) a ε) := by
   have h1 : ContDiff ℝ 1 fun z : V ↦ ‖z‖ ^ 2 + ε ^ 2 :=
     (contDiff_norm_sq ℝ (E := V)).add contDiff_const
   exact h1.rpow_const_of_ne fun z ↦ (norm_sq_add_sq_pos hε z).ne'
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The directional derivatives of the regularized kernel are continuous. -/
 theorem continuous_fderiv_regKernel_apply {a ε : ℝ} (hε : ε ≠ 0) (v : V) :
     Continuous fun z ↦ fderiv ℝ (regKernel a ε) z v :=
   ((contDiff_regKernel hε).continuous_fderiv one_ne_zero).clm_apply continuous_const
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [InnerProductSpace ℝ V] in
 /-- `0 ≤ K_ε ≤ K` off the origin. -/
 theorem regKernel_le {a : ℝ} (ha : 0 ≤ a) (ε : ℝ) {z : V} (hz : z ≠ 0) :
     regKernel a ε z ≤ ‖z‖ ^ (-a) := by
@@ -119,7 +129,7 @@ theorem abs_fderiv_regKernel_le {a : ℝ} (ha : 0 ≤ a) {ε : ℝ} (hε : ε �
       ≤ a * ‖z‖ ^ (-a - 2) * (‖z‖ * ‖v‖) := by gcongr
     _ = a * ‖z‖ ^ (-a - 1) * ‖v‖ := by rw [← h3]; ring
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- `K_ε(z) → ‖z‖^{-a}` as `ε → 0` (`z ≠ 0`). -/
 theorem tendsto_regKernel {a : ℝ} {z : V} (hz : z ≠ 0) :
     Tendsto (fun ε : ℝ ↦ regKernel a ε z) (𝓝 0) (𝓝 (‖z‖ ^ (-a))) := by
@@ -153,6 +163,7 @@ theorem tendsto_fderiv_regKernel {a : ℝ} {z : V} (hz : z ≠ 0) (v : V) :
   exact this
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The derivative of the translated regularized kernel. -/
 theorem hasFDerivAt_regKernel_sub {a ε : ℝ} (hε : ε ≠ 0) (y x : V) :
     HasFDerivAt (fun x ↦ regKernel a ε (x - y)) (fderiv ℝ (regKernel a ε) (x - y)) x := by
   have h' : HasFDerivAt (fun x : V ↦ x - y) (ContinuousLinearMap.id ℝ V) x :=

@@ -40,6 +40,7 @@ def macroMomentPolynomial : MacroMomentIdx → Vel 3 → ℝ
   | .inr (.inr (.inr (.inl i))) => fun v ↦ v i
   | .inr (.inr (.inr (.inr ()))) => fun _ ↦ 1
 
+/-- The moment polynomials have temperate growth. -/
 private theorem hasTemperateGrowth_macroMomentPolynomial (i : MacroMomentIdx) :
     (macroMomentPolynomial i).HasTemperateGrowth := by
   have hc (j : Fin 3) : Function.HasTemperateGrowth (fun v : Vel 3 ↦ v j) :=
@@ -57,6 +58,7 @@ def macroMomentSchwartz (i : MacroMomentIdx) : 𝓢(Vel 3, ℝ) :=
   SchwartzMap.smulLeftCLM ℝ (macroMomentPolynomial i)
     (stdMaxwellianPowerRealSchwartz 3 (1 / 2) (by norm_num))
 
+/-- The moment functions are the moment polynomials times the square root of the Maxwellian. -/
 @[simp] theorem macroMomentSchwartz_apply (i : MacroMomentIdx) (v : Vel 3) :
     macroMomentSchwartz i v = macroMomentPolynomial i v * stdMaxwellian 3 v ^ (1 / 2 : ℝ) := by
   rw [macroMomentSchwartz, SchwartzMap.smulLeftCLM_apply_apply
@@ -67,6 +69,7 @@ def macroMomentSchwartz (i : MacroMomentIdx) : 𝓢(Vel 3, ℝ) :=
 def macroMomentExpansion (a : MacroMomentIdx → ℝ) (v : Vel 3) : ℝ :=
   ∑ i, a i * macroMomentPolynomial i v
 
+/-- The moment expansion grouped by the type of polynomial. -/
 private theorem macroMomentExpansion_eq (a : MacroMomentIdx → ℝ) (v : Vel 3) :
     macroMomentExpansion a v =
       (∑ i, a (MacroMomentIdx.cubic i) * (v i * ‖v‖ ^ 2)) +
@@ -78,9 +81,11 @@ private theorem macroMomentExpansion_eq (a : MacroMomentIdx → ℝ) (v : Vel 3)
     MacroMomentIdx.cross, MacroMomentIdx.linear, MacroMomentIdx.constant]
   ring
 
+/-- In `Fin 3`, the cyclic successor differs from the element. -/
 private theorem fin_three_succ_ne (i : Fin 3) : i + 1 ≠ i := by
   fin_cases i <;> decide
 
+/-- The moment expansion along a coordinate axis is a cubic polynomial. -/
 private theorem macroMomentExpansion_axis (a : MacroMomentIdx → ℝ) (j : Fin 3) (t : ℝ) :
     macroMomentExpansion a (EuclideanSpace.single j t) =
       a (MacroMomentIdx.cubic j) * t ^ 3 + a (MacroMomentIdx.diagonal j) * t ^ 2 +
@@ -117,6 +122,8 @@ private theorem macroMomentExpansion_axis (a : MacroMomentIdx → ℝ) (j : Fin 
   rw [macroMomentExpansion_eq, hC, hD, hQ, hL]
   ring
 
+/-- If all other coefficients vanish, the expansion at `e_j + e_{j+1}` is the coefficient of the
+cross term. -/
 private theorem macroMoment_cross_eq (a : MacroMomentIdx → ℝ)
     (hC : ∀ j, a (MacroMomentIdx.cubic j) = 0)
     (hD : ∀ j, a (MacroMomentIdx.diagonal j) = 0)

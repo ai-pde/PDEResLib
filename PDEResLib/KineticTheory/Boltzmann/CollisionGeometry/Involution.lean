@@ -167,7 +167,8 @@ def CollisionKernel.collisionMeasure (K : CollisionKernel d) :
 
 /-- The product reference measure for a collision is σ-finite. -/
 instance instSigmaFiniteCollisionReference (d : ℕ) :
-    SigmaFinite (((volume : Measure (Vel d)).prod (volume : Measure (Vel d))).prod (sphereMeasure d)) := by
+    SigmaFinite (((volume : Measure (Vel d)).prod (volume : Measure (Vel d))).prod
+    (sphereMeasure d)) := by
   have : SigmaFinite ((volume : Measure (Vel d)).prod (volume : Measure (Vel d))) := inferInstance
   have : SigmaFinite (sphereMeasure d) := inferInstance
   exact Measure.prod.instSigmaFinite

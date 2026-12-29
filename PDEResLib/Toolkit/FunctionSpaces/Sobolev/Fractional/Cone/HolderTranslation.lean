@@ -39,9 +39,9 @@ two-set average estimate taken from translations. For `x ∈ U` let
   estimate per cone**, `‖g x - g y‖ ≤ C ‖x - y‖^α M` for `x, y ∈ A` off a null set with
   `‖x - y‖ ≤ h`, under `ConeConditionOn U A h θ`.
 
-Auxiliary facts used here: `PDEResLib.measure_finiteCone_ne_top` (`Sobolev/Domains/Cone/Basic.lean`),
-`MeasureTheory.MemLp.integrableOn_of_subset` (`Sobolev/Basic/Lp.lean`),
-`PDEResLib.HasBallTranslationEstimate.congr_ae`
+Auxiliary facts used here: `PDEResLib.measure_finiteCone_ne_top`
+(`Sobolev/Domains/Cone/Basic.lean`), `MeasureTheory.MemLp.integrableOn_of_subset`
+(`Sobolev/Basic/Lp.lean`), `PDEResLib.HasBallTranslationEstimate.congr_ae`
 (`Sobolev/Fractional/Interpolation/TranslationEstimate.lean`).
 
 ## Implementation notes
@@ -301,7 +301,8 @@ theorem exists_ae_edist_setAverage_finiteCone_le_of_hasBallTranslationEstimate (
   set f := T.indicator g with hf_def
   have hf : LocallyIntegrable f μ := by
     refine MemLp.locallyIntegrable ?_ hp
-    rw [memLp_indicator_iff_restrict hT'.nullMeasurableSet, Measure.restrict_toMeasurable_of_sfinite]
+    rw [memLp_indicator_iff_restrict hT'.nullMeasurableSet,
+      Measure.restrict_toMeasurable_of_sfinite]
     exact hg
   set Λ : ℝ≥0∞ := ENNReal.ofReal ((2 * (1 + θ) / θ) ^ finrank ℝ E)
   filter_upwards [(IsUnifLocDoublingMeasure.vitaliFamily μ 1).ae_tendsto_lintegral_eNorm_sub_div

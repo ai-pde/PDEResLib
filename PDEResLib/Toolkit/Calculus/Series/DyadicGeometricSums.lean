@@ -107,6 +107,7 @@ theorem tsum_int_le_of_le {g : ℤ → ℝ≥0∞} {A r s : ℝ≥0∞} (k₀ : 
           ENNReal.tsum_geometric]
     _ = A * ((1 - r)⁻¹ + (1 - s)⁻¹) := by ring
 
+/-- In `ℝ≥0∞`, `ofReal (1 / 2) = 2⁻¹`. -/
 theorem ofReal_half : ENNReal.ofReal (1 / 2 : ℝ) = 2⁻¹ := by
   rw [one_div, ENNReal.ofReal_inv_of_pos two_pos, ENNReal.ofReal_ofNat]
 

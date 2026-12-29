@@ -32,10 +32,12 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 def adjKernel (K : V → ℂ) : V → ℂ := fun z ↦ (starRingEnd ℂ) (K (-z))
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The adjoint kernel at `z` has the norm of the kernel at `-z`. -/
 theorem norm_adjKernel (K : V → ℂ) (z : V) : ‖adjKernel K z‖ = ‖K (-z)‖ := by
   simp [adjKernel]
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The adjoint of a continuous kernel is continuous. -/
 theorem continuous_adjKernel {K : V → ℂ} (hK : Continuous K) : Continuous (adjKernel K) :=
   Complex.continuous_conj.comp (hK.comp continuous_neg)
 
@@ -61,7 +63,8 @@ theorem norm_fderiv_adjKernel {K : V → ℂ} (hK : Differentiable ℝ K) (z : V
     ‖fderiv ℝ (adjKernel K) z‖ = ‖fderiv ℝ K (-z)‖ := by
   rw [(hasFDerivAt_adjKernel hK z).fderiv]
   have h : ((Complex.conjCLE : ℂ →L[ℝ] ℂ) ∘L (fderiv ℝ K (-z) ∘L (-ContinuousLinearMap.id ℝ V))) =
-      ((Complex.conjLIE : ℂ ≃ₗᵢ[ℝ] ℂ) : ℂ →L[ℝ] ℂ) ∘L (fderiv ℝ K (-z) ∘L (-ContinuousLinearMap.id ℝ V)) :=
+      ((Complex.conjLIE : ℂ ≃ₗᵢ[ℝ] ℂ) : ℂ →L[ℝ] ℂ) ∘L
+      (fderiv ℝ K (-z) ∘L (-ContinuousLinearMap.id ℝ V)) :=
     rfl
   rw [h, ContinuousLinearMap.opNorm_linearIsometryEquiv_comp, ContinuousLinearMap.comp_neg,
     norm_neg, ContinuousLinearMap.comp_id]
@@ -127,6 +130,7 @@ theorem integral_conv_mul_conj {K f g : V → ℂ} {M : ℝ} (hKc : Continuous K
 
 /-! ### The zero-dimensional case -/
 
+/-- The zero-dimensional space has volume `1`. -/
 theorem volume_univ_zero_dim : (volume : Measure (EuclideanSpace ℝ (Fin 0))) Set.univ = 1 := by
   have h := (PiLp.volume_preserving_toLp (Fin 0)).measure_preimage
     (MeasurableSet.univ.nullMeasurableSet (μ := volume))
@@ -134,10 +138,12 @@ theorem volume_univ_zero_dim : (volume : Measure (EuclideanSpace ℝ (Fin 0))) S
   simp at h
   exact h.symm
 
+/-- The zero-dimensional space has volume `1`, as a real number. -/
 theorem measureReal_univ_zero_dim :
     (volume : Measure (EuclideanSpace ℝ (Fin 0))).real Set.univ = 1 := by
   rw [measureReal_def, volume_univ_zero_dim, ENNReal.toReal_one]
 
+/-- The inner product vanishes in dimension zero. -/
 theorem inner_zero_dim (v w : EuclideanSpace ℝ (Fin 0)) : ⟪v, w⟫ = 0 := by
   rw [Subsingleton.elim v 0, inner_zero_left]
 
@@ -147,11 +153,13 @@ theorem integral_zero_dim (F : EuclideanSpace ℝ (Fin 0) → ℂ) (x : Euclidea
   rw [integral_unique, measureReal_univ_zero_dim, one_smul]
   exact congrArg F (Subsingleton.elim _ _)
 
+/-- In dimension zero the Fourier transform is the identity. -/
 theorem fourier_zero_dim (f : EuclideanSpace ℝ (Fin 0) → ℂ) (w x : EuclideanSpace ℝ (Fin 0)) :
     𝓕 f w = f x := by
   rw [Real.fourier_eq, integral_zero_dim _ x, inner_zero_dim, neg_zero, AddChar.map_zero_eq_one,
     one_smul]
 
+/-- In dimension zero the inverse Fourier transform is the identity. -/
 theorem fourierInv_zero_dim (f : EuclideanSpace ℝ (Fin 0) → ℂ) (w x : EuclideanSpace ℝ (Fin 0)) :
     𝓕⁻ f w = f x := by
   rw [Real.fourierInv_eq, integral_zero_dim _ x, inner_zero_dim, AddChar.map_zero_eq_one, one_smul]

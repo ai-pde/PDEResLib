@@ -189,7 +189,8 @@ theorem MemWkp.setIntegral_norm_weakFDeriv_sq_eq_neg {u : E → ℝ} (hu : MemWk
   set G : E → E := fun x ↦ (InnerProductSpace.toDual ℝ E).symm (weakFDeriv μ Ω u x)
   have hDu : MemLp (weakFDeriv μ Ω u) 2 (μ.restrict Ω) := hu.memLp_weakFDeriv (by norm_num)
   have hG : MemLp G 2 (μ.restrict Ω) :=
-    hDu.of_le ((InnerProductSpace.toDual ℝ E).symm.continuous.comp_aestronglyMeasurable hDu.aestronglyMeasurable)
+    hDu.of_le ((InnerProductSpace.toDual ℝ E).symm.continuous.comp_aestronglyMeasurable
+      hDu.aestronglyMeasurable)
       (Eventually.of_forall fun x ↦ by simp [G])
   have hD2 : MemLp (weakIteratedFDeriv μ Ω 2 u) 2 (μ.restrict Ω) :=
     hu.memLp_weakIteratedFDeriv le_rfl

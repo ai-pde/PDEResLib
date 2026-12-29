@@ -245,7 +245,8 @@ theorem setLIntegral_enorm_sub_le_of_starShaped {ψ : E → F} {U : Set E} (hU :
               rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top, mul_comm,
                 setLIntegral_comp_homothety (μ := μ) hS x ht.1 fun z ↦ ‖fderiv ℝ ψ z‖ₑ]
           _ ≤ _ := by
-              have hD := ((hψ.continuousOn_fderiv_of_isOpen hU le_rfl).mono hSU).aestronglyMeasurable
+              have hD :=
+                ((hψ.continuousOn_fderiv_of_isOpen hU le_rfl).mono hSU).aestronglyMeasurable
                 (μ := μ) hS
               rw [show L = eLpNorm (fderiv ℝ ψ) p (μ.restrict S) from rfl]
               exact mul_le_mul_right

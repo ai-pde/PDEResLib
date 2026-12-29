@@ -45,7 +45,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 `t` for each fixed `x`, and Lipschitz continuity in `x` on every closed ball, uniformly on every
 compact time interval `[t₀, T]`. -/
 structure IsLocallyLipschitzField (F : ℝ → E → E) (t₀ : ℝ) : Prop where
+  /-- The field is continuous in time for each fixed state. -/
   continuousOn : ∀ x : E, ContinuousOn (fun t ↦ F t x) (Ici t₀)
+  /-- The field is Lipschitz in the state on bounded sets, uniformly on compact time intervals. -/
   lipschitz : ∀ R T : ℝ, ∃ K : ℝ≥0, ∀ t ∈ Icc t₀ T, LipschitzOnWith K (F t) (closedBall 0 R)
 
 omit [NormedSpace ℝ E] in
@@ -472,12 +474,22 @@ theorem exists_forall_hasDerivAt_of_linear_growth
     { continuousOn := fun x ↦ (hcont x).continuousOn
       lipschitz := fun R T ↦ by
         obtain ⟨K, hK⟩ := hlip R (|t₀| + |T|)
-        exact ⟨K, fun t ht ↦ hK t ⟨by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T, abs_nonneg t₀, abs_nonneg T], by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T, abs_nonneg t₀, abs_nonneg T]⟩⟩ }
+        exact ⟨K, fun t ht ↦
+          hK t ⟨
+            by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T,
+              abs_nonneg t₀, abs_nonneg T],
+            by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T,
+              abs_nonneg t₀, abs_nonneg T]⟩⟩ }
   have hFg : ∀ T, t₀ ≤ T → ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b ∧
       ∀ t ∈ Icc t₀ T, ∀ x : E, ‖F t x‖ ≤ a + b * ‖x‖ := by
     intro T _
     obtain ⟨a, b, ha, hb, hab⟩ := hgrowth (|t₀| + |T|)
-    exact ⟨a, b, ha, hb, fun t ht ↦ hab t ⟨by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T, abs_nonneg t₀, abs_nonneg T], by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T, abs_nonneg t₀, abs_nonneg T]⟩⟩
+    exact ⟨a, b, ha, hb, fun t ht ↦
+      hab t ⟨
+        by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T,
+          abs_nonneg t₀, abs_nonneg T],
+        by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T,
+          abs_nonneg t₀, abs_nonneg T]⟩⟩
   obtain ⟨xp, hxp0, hxp⟩ := exists_forall_hasDerivWithinAt_Ici_of_linear_growth hF hFg x₀
   -- reversed field
   set G : ℝ → E → E := fun t x ↦ -F (-t) x with hG
@@ -486,7 +498,12 @@ theorem exists_forall_hasDerivAt_of_linear_growth
       lipschitz := fun R T ↦ by
         obtain ⟨K, hK⟩ := hlip R (|t₀| + |T|)
         refine ⟨K, fun t ht ↦ ?_⟩
-        have h := hK (-t) ⟨by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T, abs_nonneg t₀, abs_nonneg T], by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T, abs_nonneg t₀, abs_nonneg T]⟩
+        have h :=
+          hK (-t) ⟨
+              by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T,
+                abs_nonneg t₀, abs_nonneg T],
+              by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T,
+                abs_nonneg t₀, abs_nonneg T]⟩
         exact LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ by
           simp only [hG]
           rw [dist_neg_neg]
@@ -497,7 +514,12 @@ theorem exists_forall_hasDerivAt_of_linear_growth
     obtain ⟨a, b, ha, hb, hab⟩ := hgrowth (|t₀| + |T|)
     refine ⟨a, b, ha, hb, fun t ht x ↦ ?_⟩
     simp only [hG, norm_neg]
-    exact hab (-t) ⟨by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T, abs_nonneg t₀, abs_nonneg T], by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T, abs_nonneg t₀, abs_nonneg T]⟩ x
+    exact hab (-t)
+      ⟨
+          by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T,
+            abs_nonneg t₀, abs_nonneg T],
+          by linarith [ht.1, ht.2, le_abs_self t₀, neg_abs_le t₀, le_abs_self T, neg_abs_le T,
+            abs_nonneg t₀, abs_nonneg T]⟩ x
   obtain ⟨y, hy0, hy⟩ := exists_forall_hasDerivWithinAt_Ici_of_linear_growth hGl hGg x₀
   -- the backward solution `xm t = y (-t)`
   set xm : ℝ → E := fun t ↦ y (-t) with hxm

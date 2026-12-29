@@ -32,8 +32,8 @@ BCGJVY = Bedrossian–Chen–Gualdani–Ji–Vicol–Yang, arXiv 2602.05981.
   regularity and uniform bounds, Remark 10.3, §10.2–10.4) via `augmented_global`,
   `augmented_apriori` (data and a priori bound, (9.40) + Proposition 9.5; proved 2026-11-16 from
   `augmented_data`, `ykL_le_energyBar` (proved), the framework's `fixedPoint_invariant_on` and the
-  isolated `sorry` helper `isSystemOn_of_augmented`, the reformulation §10.1 on finite
-  intervals) and the isolated `sorry` helper `system_of_augmented` (the global reformulation with
+  helper `isSystemOn_of_augmented` (proved), the reformulation §10.1 on finite
+  intervals) and the helper `system_of_augmented` (proved; the global reformulation with
   `SolutionBounds` in all space and time orders, for inputs with `InputBounds`; derivable in
   principle since integration round 4, when the uniform clause of `LWPHolds` was made uniform
   over bounded data and extended to all time derivatives).
@@ -50,7 +50,7 @@ BCGJVY = Bedrossian–Chen–Gualdani–Ji–Vicol–Yang, arXiv 2602.05981.
   `phase_pointwise_le`, `macro_pointwise_le`; `constructed_Fm_decay`, `constructed_bounded`,
   `constructed_smooth_away` and `solF_tendsto` take `hk : kL ≤ Par.k` since 2026-11-16, so the
   former `sorry` helpers `constructed_*_low_k` are deleted), and `constructed_smooth_away`
-  (sorry)).
+  (proved)).
 * **`landau_implosion_of_framework`** (proved from the above and the framework's
   `nonlinear_stability`): Theorem 1.1, with one corrected conjunct (see below).
 

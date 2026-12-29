@@ -10,8 +10,9 @@ identically is a polynomial of degree at most `k`:
   `g^{(k+1)} ≡ 0` then `g(1) = Σ_{j ≤ k} g^{(j)}(0)/j!` (Taylor's formula with Lagrange remainder);
 * `TaylorPolynomial.eq_sum_iteratedFDeriv_of_eq_zero` — Taylor's formula along rays:
   `u(x) = Σ_{j ≤ k} (1/j!) D^j u(0)[x, …, x]`;
-* `TaylorPolynomial.multilinearPoly` — the polynomial `Σ_r T(b_{r 0}, …, b_{r (j-1)}) X_{r 0} ⋯ X_{r (j-1)}`
-  representing a (continuous) multilinear form `T` on the diagonal in the coordinates of a basis `b`;
+* `TaylorPolynomial.multilinearPoly` — the polynomial `Σ_r T(b_{r 0}, …, b_{r (j-1)}) X_{r 0} ⋯ X_{r
+  (j-1)}` representing a (continuous) multilinear form `T` on the diagonal in the coordinates of a
+  basis `b`;
 * `TaylorPolynomial.exists_mvPolynomial_of_iteratedFDeriv_eq_zero` — the polynomial
   representation `u x = eval (b.repr x) p` with `p.totalDegree ≤ k` for a basis `b`, and
   `TaylorPolynomial.exists_mvPolynomial_of_iteratedFDeriv_eq_zero_orthonormal` in the coordinates
@@ -81,7 +82,8 @@ theorem iteratedDeriv_comp_ray {u : E → ℝ} (hu : ContDiff ℝ ∞ u) (x : E)
 `u(x) = Σ_{j ≤ k} (1/j!) D^j u(0)[x, …, x]`. -/
 theorem eq_sum_iteratedFDeriv_of_eq_zero {u : E → ℝ} (hu : ContDiff ℝ ∞ u) {k : ℕ}
     (hk : ∀ x, iteratedFDeriv ℝ (k + 1) u x = 0) (x : E) :
-    u x = ∑ j ∈ Finset.range (k + 1), ((j.factorial : ℝ)⁻¹) * iteratedFDeriv ℝ j u 0 (fun _ ↦ x) := by
+    u x = ∑ j ∈ Finset.range (k + 1),
+        ((j.factorial : ℝ)⁻¹) * iteratedFDeriv ℝ j u 0 (fun _ ↦ x) := by
   have hg : ContDiff ℝ ∞ (fun s : ℝ ↦ u (s • x)) := hu.comp (contDiff_id.smul contDiff_const)
   have hgk : ∀ t, iteratedDeriv (k + 1) (fun s : ℝ ↦ u (s • x)) t = 0 := by
     intro t
@@ -124,12 +126,15 @@ theorem eval_multilinearPoly {j : ℕ} (T : ContinuousMultilinearMap ℝ (fun _ 
   rw [map_mul, MvPolynomial.eval_C, map_prod, ContinuousMultilinearMap.map_smul_univ]
   simp [MvPolynomial.eval_X, smul_eq_mul, mul_comm]
 
+omit [Fintype ι] in
 /-- **A smooth function with `D^{k+1} u ≡ 0` is a polynomial of degree at most `k`**, in the
 coordinates of any basis `b` of `E`. -/
-theorem exists_mvPolynomial_of_iteratedFDeriv_eq_zero (b : Module.Basis ι ℝ E) {u : E → ℝ}
+theorem exists_mvPolynomial_of_iteratedFDeriv_eq_zero [Finite ι]
+    (b : Module.Basis ι ℝ E) {u : E → ℝ}
     (hu : ContDiff ℝ ∞ u) {k : ℕ} (hk : ∀ x, iteratedFDeriv ℝ (k + 1) u x = 0) :
     ∃ p : MvPolynomial ι ℝ, p.totalDegree ≤ k ∧
       ∀ x, u x = MvPolynomial.eval (fun i ↦ b.repr x i) p := by
+  have := Fintype.ofFinite ι
   refine ⟨∑ j ∈ Finset.range (k + 1),
     MvPolynomial.C ((j.factorial : ℝ)⁻¹) * multilinearPoly (iteratedFDeriv ℝ j u 0) b, ?_, ?_⟩
   · refine (MvPolynomial.totalDegree_finsetSum _ _).trans (Finset.sup_le fun j hj ↦ ?_)

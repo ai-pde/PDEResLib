@@ -26,6 +26,7 @@ theorem measurable_supportedRelativePower (a : ℝ) : Measurable (supportedRelat
   Measurable.ite ((measurable_fst.sub measurable_snd).norm measurableSet_Ioc)
     ((measurable_fst.sub measurable_snd).eNorm.pow_const _) measurable_const
 
+/-- The supported powers of the relative speed multiply by adding the exponents. -/
 private theorem supportedRelativePower_mul (a b : ℝ) (p : V × V) :
     supportedRelativePower (a + b) p = supportedRelativePower a p * supportedRelativePower b p := by
   unfold supportedRelativePower
@@ -67,6 +68,7 @@ theorem exists_lintegral_supportedRelativePower_mul_sq_le {a : ℝ} (ha : -(3 / 
     exact lintegral_localRadial_mul_partner_le a f.continuous.measurable
       (g.continuous.measurable.eNorm.pow_const 2)
 
+/-- The product of the square roots of two supported powers has the mean exponent. -/
 private theorem supportedRelativePower_half_mul (a b : ℝ) (p : V × V) :
     (supportedRelativePower a p) ^ (1 / 2 : ℝ) *
       (supportedRelativePower b p) ^ (1 / 2 : ℝ) =

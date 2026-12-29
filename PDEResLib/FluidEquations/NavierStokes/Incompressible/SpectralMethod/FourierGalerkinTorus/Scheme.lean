@@ -189,6 +189,7 @@ variable (d s) in
 /-- The Galerkin space `V_N` as a type: a real Hilbert space. -/
 abbrev GalSpace (N : ℕ) : Type _ := ↥(galSpace d s N)
 
+/-- The Galerkin space is complete. -/
 instance (N : ℕ) : CompleteSpace (GalSpace d s N) := (isClosed_galSpace N).completeSpace_coe
 
 /-- `(u : VectorField d s)` belongs to `solenoidal d s`. -/

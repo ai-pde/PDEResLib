@@ -294,7 +294,8 @@ theorem sa_M1_weight_le (B : Background) : ∃ c : ℝ, 0 < c ∧ ∀ B', B.Sibl
 
 /-- `√(Real.exp y)` equals the exponential of `y / 2`. -/
 theorem sa_sqrt_exp (y : ℝ) : √(Real.exp y) = Real.exp (y / 2) := by
-  rw [show Real.exp y = Real.exp (y / 2) ^ 2 by rw [← Real.exp_natCast_mul]; congr 1; push_cast; ring,
+  rw [show Real.exp y = Real.exp (y / 2) ^ 2 by
+    rw [← Real.exp_natCast_mul]; congr 1; push_cast; ring,
     Real.sqrt_sq (Real.exp_pos _).le]
 
 section Construction

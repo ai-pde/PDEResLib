@@ -1,6 +1,20 @@
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Topology.MetricSpace.Sequences
 
+/-!
+# Weak compactness of bounded sequences in a Hilbert space
+
+A bounded sequence in a separable, infinite-dimensional real Hilbert space has a weakly convergent
+subsequence. The proof takes a countable orthonormal basis, extracts a subsequence along which every
+coefficient converges (diagonal argument), and assembles the limit in `ℓ²`.
+
+## Main results
+
+* `Orthonormal.countable_of_separable`: an orthonormal family in a separable space is countable.
+* `bounded_seq_weak_subseq_in_hilbert`: **weak sequential compactness** of bounded sequences.
+* `bounded_seq_weak_subseq_pair`: the same for two sequences, along a common subsequence.
+-/
+
 open Filter Topology
 open scoped ENNReal
 

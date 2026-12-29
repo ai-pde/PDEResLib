@@ -113,15 +113,16 @@ theorem memLp_smulRight {α : Type*} {m : MeasurableSpace α} {ν : Measure α} 
     [p.HolderTriple q r] {c : α → E →L[ℝ] ℝ} {f : α → F} (hc : MemLp c p ν)
     (hf : MemLp f q ν) : MemLp (fun x ↦ (c x).smulRight (f x)) r ν := by
   refine (hc.norm.smul hf.norm).of_le
-    ((StrongDual.smulRightL ℝ E F).aestronglyMeasurable_comp₂ hc.aestronglyMeasurable hf.aestronglyMeasurable)
+    ((StrongDual.smulRightL ℝ E F).aestronglyMeasurable_comp₂ hc.aestronglyMeasurable
+    hf.aestronglyMeasurable)
     (Eventually.of_forall fun x ↦ ?_)
   simp [ContinuousLinearMap.norm_smulRight_apply, norm_mul]
 
 omit [BorelSpace E] in
 /-- Local integrability of `u • v` and `u • Dv + Du ⊗ v` from Hölder conditions on compact
 subsets. -/
-theorem locallyIntegrableOn_smul_of_forall_isCompact [OpensMeasurableSpace E]
-    [IsFiniteMeasureOnCompacts μ] [p.HolderConjugate q] {G : Type*} [NormedAddCommGroup G]
+theorem locallyIntegrableOn_smul_of_forall_isCompact
+    [p.HolderConjugate q] {G : Type*} [NormedAddCommGroup G]
     [NormedSpace ℝ G] {u : E → ℝ} {g : E → G}
     (hu : ∀ K, IsCompact K → K ⊆ Ω → MemLp u p (μ.restrict K))
     (hg : ∀ K, IsCompact K → K ⊆ Ω → MemLp g q (μ.restrict K)) :
@@ -132,7 +133,7 @@ theorem locallyIntegrableOn_smul_of_forall_isCompact [OpensMeasurableSpace E]
 
 omit [BorelSpace E] [CompleteSpace F] in
 /-- Local integrability of `Du ⊗ v` from Hölder conditions on compact subsets. -/
-theorem locallyIntegrableOn_smulRight_of_forall_isCompact [OpensMeasurableSpace E]
+theorem locallyIntegrableOn_smulRight_of_forall_isCompact
     [p.HolderConjugate q] {c : E → E →L[ℝ] ℝ}
     (hc : ∀ K, IsCompact K → K ⊆ Ω → MemLp c p (μ.restrict K))
     (hv : ∀ K, IsCompact K → K ⊆ Ω → MemLp v q (μ.restrict K)) :
@@ -215,7 +216,8 @@ private theorem hasWeakFDeriv_smul_of_ne_top [p.HolderConjugate q] (hp : p ≠ �
           rw [← sub_smul, ← ofReal_norm, ← ofReal_norm, norm_smul, norm_mul, norm_norm,
             Pi.sub_apply]
       _ ≤ eLpNorm (w n - u) p (μ.restrict K) * eLpNorm (fun x ↦ ‖v x‖) q (μ.restrict K) :=
-          lintegral_enorm_mul_le_eLpNorm_mul (p := p) (q := q) (hwK.sub (huK K hK hKΩ).aestronglyMeasurable)
+          lintegral_enorm_mul_le_eLpNorm_mul (p := p) (q := q)
+            (hwK.sub (huK K hK hKΩ).aestronglyMeasurable)
             (hvK K hK hKΩ).aestronglyMeasurable.norm
   · -- the differentials
     have hconv : Tendsto (fun n ↦ eLpNorm (w n - u) p (μ.restrict K)) atTop (𝓝 0) :=
@@ -318,7 +320,7 @@ private theorem memLp_restrict_of_subset {G : Type*} [NormedAddCommGroup G] {g :
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure]
   [CompleteSpace F] in
 /-- `Lᵖ(Ω)` gives `L^s(K)` for `s ≤ p` and every compact `K ⊆ Ω` (a set of finite measure). -/
-private theorem memLp_restrict_of_le [OpensMeasurableSpace E] [IsFiniteMeasureOnCompacts μ]
+private theorem memLp_restrict_of_le [IsFiniteMeasureOnCompacts μ]
     {G : Type*} [NormedAddCommGroup G] {g : E → G} (hg : MemLp g p (μ.restrict Ω)) {s : ℝ≥0∞}
     (hsp : s ≤ p) : ∀ K, IsCompact K → K ⊆ Ω → MemLp g s (μ.restrict K) := fun K hK hKΩ ↦ by
   have : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.2 hK.measure_lt_top.ne

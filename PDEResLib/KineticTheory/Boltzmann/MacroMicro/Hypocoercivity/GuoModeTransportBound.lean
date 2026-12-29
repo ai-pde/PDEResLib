@@ -17,6 +17,7 @@ def weightedModeMacroSpeed (ξ : Vel 3) (q : ℝ) : ModeVelocity →L[ℝ] ModeV
   ∑ i : HydroIdx 3, (innerSL ℝ (macroBasisL2 i)).smulRight
     ((weightedSchwartzCLM q (modeSpeedSchwartz ξ (macroBasisSchwartz i))).toLp 2 volume)
 
+/-- A nonpositive power of the bracket is bounded by `1`. -/
 private theorem modeWeight_abs_le_one {p : ℝ} (hp : p ≤ 0) (v : Vel 3) :
     |bracket v ^ p| ≤ 1 := by
   rw [abs_of_nonneg (Real.rpow_nonneg (bracket_pos v).le _)]
@@ -27,6 +28,7 @@ def modeVelocityWeight (p : ℝ) (hp : p ≤ 0) : ModeVelocity →L[ℝ] ModeVel
   ConvolutionMultiplierCompact.MulOp (continuous_bracket_rpow p).measurable
     (modeWeight_abs_le_one hp)
 
+/-- The velocity weight acts by multiplication with a power of the bracket. -/
 theorem coeFn_modeVelocityWeight (p : ℝ) (hp : p ≤ 0) (f : ModeVelocity) :
     (modeVelocityWeight p hp f : Vel 3 → ℝ) =ᵐ[volume] fun v ↦ bracket v ^ p * f v :=
   ConvolutionMultiplierCompact.coeFn_MulOp (continuous_bracket_rpow p).measurable
@@ -39,6 +41,7 @@ def modePairWeight (p : ℝ) (hp : p ≤ 0) : VelocityMode →L[ℝ] VelocityMod
     ((W.comp (WithLp.fstL 2 ℝ ModeVelocity ModeVelocity)).prod
       (W.comp (WithLp.sndL 2 ℝ ModeVelocity ModeVelocity)))
 
+/-- The velocity weight acts on both components of a mode. -/
 theorem modePairWeight_apply (p : ℝ) (hp : p ≤ 0) (f : VelocityMode) :
     modePairWeight p hp f =
       WithLp.toLp 2 (modeVelocityWeight p hp f.fst, modeVelocityWeight p hp f.snd) := rfl
@@ -51,7 +54,8 @@ theorem inner_weightedSchwartz_modeWeight (p : ℝ) (hp : p ≤ 0)
       ⟪φ.toLp 2 volume, f⟫ := by
   simp only [MeasureTheory.L2.inner_def]
   apply integral_congr_ae
-  filter_upwards [(weightedSchwartzCLM (-p) φ).coeFn_toLp two_ne_zero volume, φ.coeFn_toLp two_ne_zero volume,
+  filter_upwards [(weightedSchwartzCLM (-p) φ).coeFn_toLp two_ne_zero volume,
+    φ.coeFn_toLp two_ne_zero volume,
     ConvolutionMultiplierCompact.coeFn_MulOp (continuous_bracket_rpow p).measurable
       (modeWeight_abs_le_one hp) f] with v h₁ h₂ h₃
   rw [h₁, h₂, show (modeVelocityWeight p hp f : Vel 3 → ℝ) v = _ from h₃,
@@ -64,6 +68,7 @@ theorem inner_weightedSchwartz_modeWeight (p : ℝ) (hp : p ≤ 0)
 def weightedModeMoment (p : ℝ) (φ : 𝓢(Vel 3, ℝ)) : ModeVelocity →L[ℝ] ℝ :=
   innerSL ℝ ((weightedSchwartzCLM (-p) φ).toLp 2 volume)
 
+/-- Opposite velocity weights cancel in the pairing with the transport speed. -/
 private theorem inner_weightedModeMacroSpeed (ξ : Vel 3) (p : ℝ) (hp : p ≤ 0)
     (f : (modeSpeedOp ξ).domain) (hf : (f : ModeVelocity) ∈ modeMacroVelocity)
     (g : ModeVelocity) :
@@ -96,6 +101,7 @@ private theorem inner_weightedModeMacroSpeed (ξ : Vel 3) (p : ℝ) (hp : p ≤ 
 def weightedModeMacroTransport (ξ : Vel 3) (q : ℝ) : VelocityMode →L[ℝ] VelocityMode :=
   -modeRotatePair (weightedModeMacroSpeed ξ q)
 
+/-- Opposite velocity weights cancel in the pairing with the transport operator of a mode. -/
 theorem inner_weightedModeMacroTransport (ξ : Vel 3) (p : ℝ) (hp : p ≤ 0)
     (f : (modeTransport ξ).domain) (hf : (f : VelocityMode) ∈ modeMacroSpace) (g : VelocityMode) :
     ⟪weightedModeMacroTransport ξ (-p) f, modePairWeight p hp g⟫ =

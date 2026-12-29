@@ -67,7 +67,8 @@ theorem tendsto_eLpNorm_comp_smul_sub_of_continuous (hp' : p ≠ ⊤) {g : E →
     refine mem_closedBall_zero_iff.2 ?_
     nlinarith [norm_nonneg x]
   refine (eLpNorm_sub_le_of_dist_bdd μ hp' isClosed_closedBall.measurableSet.nullMeasurableSet hδ.le
-    (f := fun x ↦ g (l • x)) (((hg.comp (continuous_const_smul l)).sub hg).aestronglyMeasurable) (fun x ↦ ?_) (fun x hx ↦ hsupp' hx) (fun x hx ↦ hsupp hx)).trans
+    (f := fun x ↦ g (l • x)) (((hg.comp (continuous_const_smul l)).sub hg).aestronglyMeasurable)
+    (fun x ↦ ?_) (fun x hx ↦ hsupp' hx) (fun x hx ↦ hsupp hx)).trans
     hδε.le
   by_cases hx : x ∈ S
   · refine (hgη ?_).le
@@ -96,7 +97,8 @@ theorem tendsto_eLpNorm_comp_smul_sub (hp : 1 ≤ p) (hp' : p ≠ ⊤) {F : E �
     (one_div_pos.2 (ENNReal.toReal_pos hp0 hp'))
   have hKt : K ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg (by positivity) ENNReal.ofReal_ne_top
   have hK0 : K ≠ 0 := (zero_lt_one.trans_le hK1).ne'
-  have hscale : ∀ l : ℝ, 1 / 2 ≤ l → ∀ H : E → G, AEStronglyMeasurable H μ → eLpNorm (fun x ↦ H (l • x)) p μ ≤
+  have hscale : ∀ l : ℝ, 1 / 2 ≤ l → ∀ H : E → G, AEStronglyMeasurable H μ →
+    eLpNorm (fun x ↦ H (l • x)) p μ ≤
       K * eLpNorm H p μ := fun l hl H hm ↦ by
     have hl0 : l ≠ 0 := by linarith
     have h := eLpNorm_comp_add_smul_le (μ := μ) 0 hl0 hp0 hp' MeasurableSet.univ

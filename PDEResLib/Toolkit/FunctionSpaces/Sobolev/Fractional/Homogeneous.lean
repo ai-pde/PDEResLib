@@ -108,8 +108,8 @@ theorem MemWsp.add (hf : MemWsp μ Ω p s f) (hg : MemWsp μ Ω p s g) : MemWsp 
     rcases eq_or_ne p 0 with rfl | hp0
     · rw [eLpNorm_exponent_zero ((hfm.fracDiffQuot _ _).add (hgm.fracDiffQuot _ _))]
       exact ENNReal.zero_lt_top
-    exact ((memLp_fracDiffQuot hp0 hfm (hf.2 hs)).add
-      (memLp_fracDiffQuot hp0 hgm (hg.2 hs))).eLpNorm_lt_top⟩
+    exact ((memLp_fracDiffQuot hp0 (hf.2 hs)).add
+      (memLp_fracDiffQuot hp0 (hg.2 hs))).eLpNorm_lt_top⟩
 
 /-- `W^{s,p}(Ω)` is closed under subtraction (every `p`). -/
 theorem MemWsp.sub (hf : MemWsp μ Ω p s f) (hg : MemWsp μ Ω p s g) : MemWsp μ Ω p s (f - g) := by
@@ -275,9 +275,7 @@ private theorem HasWeakFTaylorSeriesUpTo.aestronglyMeasurable_top_of {k : ℕ}
 
 /-- The triangle inequality, given the measurability of the top differentials. -/
 private theorem homogeneousWspENorm_add_le_aux (hp : 1 ≤ p) (hs : Int.fract s ≠ 0)
-    (h₁ : HasWeakFTaylorSeriesUpTo μ Ω ⌊s⌋₊ f D₁) (h₂ : HasWeakFTaylorSeriesUpTo μ Ω ⌊s⌋₊ g D₂)
-    (hm₁ : AEStronglyMeasurable (D₁ ⌊s⌋₊) (μ.restrict Ω))
-    (hm₂ : AEStronglyMeasurable (D₂ ⌊s⌋₊) (μ.restrict Ω)) :
+    (h₁ : HasWeakFTaylorSeriesUpTo μ Ω ⌊s⌋₊ f D₁) (h₂ : HasWeakFTaylorSeriesUpTo μ Ω ⌊s⌋₊ g D₂) :
     homogeneousWspENorm μ Ω p s (f + g) ≤
       homogeneousWspENorm μ Ω p s f + homogeneousWspENorm μ Ω p s g := by
   rw [(h₁.add h₂).homogeneousWspENorm_eq hs, h₁.homogeneousWspENorm_eq hs,
@@ -287,8 +285,7 @@ private theorem homogeneousWspENorm_add_le_aux (hp : 1 ≤ p) (hs : Int.fract s 
     funext x
     simp
   rw [e]
-  exact fracDiffENorm_add_le hp (continuous_toFrobenius.comp_aestronglyMeasurable hm₁)
-    (continuous_toFrobenius.comp_aestronglyMeasurable hm₂)
+  exact fracDiffENorm_add_le hp
 
 /-- **Triangle inequality**, `s ≥ 1`, `1 ≤ p`, for all `f, g`. -/
 theorem homogeneousWspENorm_add_le (hs : 1 ≤ s) (hp : 1 ≤ p) (f g : E → F) :
@@ -302,27 +299,24 @@ theorem homogeneousWspENorm_add_le (hs : 1 ≤ s) (hp : 1 ≤ p) (f g : E → F)
   · by_cases hg : ∃ D, HasWeakFTaylorSeriesUpTo μ Ω ⌊s⌋₊ g D
     · obtain ⟨D₁, h₁⟩ := hf
       obtain ⟨D₂, h₂⟩ := hg
-      exact homogeneousWspENorm_add_le_aux hp hσ h₁ h₂ (h₁.aestronglyMeasurable_top hk)
-        (h₂.aestronglyMeasurable_top hk)
+      exact homogeneousWspENorm_add_le_aux hp hσ h₁ h₂
     · rw [homogeneousWspENorm_of_not hg, add_top]
       exact le_top
   · rw [homogeneousWspENorm_of_not hf, top_add]
     exact le_top
 
-/-- **Triangle inequality**, all `s`, `1 ≤ p`, for a.e. strongly measurable `f, g`. -/
-theorem homogeneousWspENorm_add_le_of_aestronglyMeasurable (hp : 1 ≤ p)
-    (hf : AEStronglyMeasurable f (μ.restrict Ω)) (hg : AEStronglyMeasurable g (μ.restrict Ω)) :
+/-- **Triangle inequality**, all `s`, `1 ≤ p`. No measurability is needed. -/
+theorem homogeneousWspENorm_add_le_of_aestronglyMeasurable (hp : 1 ≤ p) :
     homogeneousWspENorm μ Ω p s (f + g) ≤
       homogeneousWspENorm μ Ω p s f + homogeneousWspENorm μ Ω p s g := by
   by_cases hσ : Int.fract s = 0
   · simp only [homogeneousWspENorm_of_fract_eq_zero hσ]
-    exact homogeneousWkpENorm_add_le_of_aestronglyMeasurable hp hf hg
+    exact homogeneousWkpENorm_add_le_of_aestronglyMeasurable hp
   by_cases hf' : ∃ D, HasWeakFTaylorSeriesUpTo μ Ω ⌊s⌋₊ f D
   · by_cases hg' : ∃ D, HasWeakFTaylorSeriesUpTo μ Ω ⌊s⌋₊ g D
     · obtain ⟨D₁, h₁⟩ := hf'
       obtain ⟨D₂, h₂⟩ := hg'
-      exact homogeneousWspENorm_add_le_aux hp hσ h₁ h₂ (h₁.aestronglyMeasurable_top_of hf)
-        (h₂.aestronglyMeasurable_top_of hg)
+      exact homogeneousWspENorm_add_le_aux hp hσ h₁ h₂
     · rw [homogeneousWspENorm_of_not hg', add_top]
       exact le_top
   · rw [homogeneousWspENorm_of_not hf', top_add]
@@ -351,14 +345,16 @@ theorem memWsp_iff_memWkp_and_homogeneousWspENorm_lt_top :
     let C : ℝ≥0 := ⟨√((Module.finrank ℝ E : ℝ) ^ ⌊s⌋₊), Real.sqrt_nonneg _⟩
     refine (fracDiffENorm_le_mul_of_norm_sub_le (C := C)
       ((continuous_toFrobenius.comp_aestronglyMeasurable
-        (h.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable).fracDiffQuot _ _) fun x y ↦ ?_).trans_lt
+        (h.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable).fracDiffQuot _ _) fun x y ↦
+        ?_).trans_lt
       (ENNReal.mul_lt_top ENNReal.coe_lt_top (h.2 hσ))
     rw [← toFrobenius_sub]
     exact norm_toFrobenius_le _
   · have h₂ := h.2
     rw [homogeneousWspENorm_of_fract_ne_zero hσ ⟨_, h.1.hasWeakFTaylorSeriesUpTo⟩] at h₂
     refine (fracDiffENorm_le_mul_of_norm_sub_le (C := 1)
-      ((h.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.fracDiffQuot _ _) fun x y ↦ ?_).trans_lt
+      ((h.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.fracDiffQuot _ _) fun x y ↦
+      ?_).trans_lt
       (by simpa using h₂)
     rw [← toFrobenius_sub, NNReal.coe_one, one_mul]
     exact norm_le_norm_toFrobenius _

@@ -133,7 +133,8 @@ theorem MemWkpZero.weakFDeriv_memWkpZero {f : E → F} (h : MemWkpZero μ Ω p (
     (hφ (j + 1) (by omega)).congr' (Eventually.of_forall fun n ↦ eLpNorm_congr_norm_ae
       ((aestronglyMeasurable_iteratedFDeriv_testFunction (φ n) (j + 1) _).sub
         (hf.memLp_weakIteratedFDeriv (by omega)).aestronglyMeasurable)
-      ((aestronglyMeasurable_iteratedFDeriv_testFunction (TestFunction.fderivCLM ℝ ⊤ ⊤ (φ n)) j _).sub
+      ((aestronglyMeasurable_iteratedFDeriv_testFunction
+        (TestFunction.fderivCLM ℝ ⊤ ⊤ (φ n)) j _).sub
         ((MemWkp.weakFDeriv_memWkp hf).memLp_weakIteratedFDeriv hj).aestronglyMeasurable) ?_)⟩
   filter_upwards [MemWkp.weakIteratedFDeriv_weakFDeriv_ae_eq hf hj] with x hx
   have hd : ⇑(TestFunction.fderivCLM ℝ ⊤ ⊤ (φ n)) = fderiv ℝ (φ n) :=

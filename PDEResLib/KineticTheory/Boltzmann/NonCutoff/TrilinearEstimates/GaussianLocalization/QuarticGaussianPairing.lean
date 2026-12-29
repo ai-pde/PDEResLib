@@ -16,13 +16,17 @@ namespace KineticTheory.Boltzmann.NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+
 /-- An ordered pair of velocities. -/
 local notation "P" => (V × V)
+
 /-- Local notation for `(P × sphere (0 : V) 1)`. -/
 local notation "Z" => (P × sphere (0 : V) 1)
+
 /-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
 
+/-- Pointwise bound for the test difference with a quartic Gaussian difference. -/
 private theorem regularized_quartic_test_pointwise {a b γ W : ℝ} (hW : 0 ≤ W)
     (hq : ∀ v u : V, (‖v - u‖ ^ γ / bracket ‖v - u‖ ^ γ) ^ 2 *
       ((M v ^ a - M u ^ a) ^ 4) ^ 2 ≤ W)
@@ -161,6 +165,8 @@ theorem exists_lintegral_regularized_quartic_test_sq_le
     · exact (herror g.continuous.measurable).trans
         (mul_le_mul_right (hweight g g.continuous.measurable) _)
 
+/-- Exchanging the collision partners reduces the squared input difference to one Gaussian weight.
+-/
 private theorem lintegral_quartic_input_sq_exchange
     (R : CollisionKernel 3) (hkR : Measurable R.kin) (hb : Measurable R.ang)
     (b : ℝ) (f g : 𝓢(V, ℝ)) :

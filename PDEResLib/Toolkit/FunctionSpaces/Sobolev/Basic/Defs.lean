@@ -55,7 +55,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
 /-- `g` is a **weak derivative of `f` along `v`** on the open set `Ω` with respect to `μ`: both are
 locally integrable on `Ω`, and `∫_Ω (∂_v φ) • f ∂μ = -∫_Ω φ • g ∂μ` for every real test function
 `φ ∈ 𝓓(Ω, ℝ)`. -/
-def HasWeakLineDeriv {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+def HasWeakLineDeriv {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (μ : Measure E) (Ω : Opens E) (f : E → F) (v : E) (g : E → F) : Prop :=
   LocallyIntegrableOn f Ω μ ∧ LocallyIntegrableOn g Ω μ ∧
     ∀ φ : 𝓓(Ω, ℝ), ∫ x in Ω, fderiv ℝ φ x v • f x ∂μ = -∫ x in Ω, φ x • g x ∂μ

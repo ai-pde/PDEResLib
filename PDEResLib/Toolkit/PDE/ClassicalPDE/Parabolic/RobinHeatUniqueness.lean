@@ -184,12 +184,18 @@ neighbourhood `O` of `closure Ω`, the time derivative on `Ω × (0,T)`, joint c
 `closure Ω × [0,T]` and of the Laplacian slices on `closure Ω × (0,T)`. -/
 structure IsRobinHeatSolution (Ω O : Set E) (T β : ℝ)
     (f : E → ℝ → ℝ) (g : E → ℝ) (h : E → ℝ → ℝ) (u : E → ℝ → ℝ) : Prop where
+  /-- The time slices are `C²` on `O`. -/
   slice : ∀ t ∈ Ioo 0 T, ContDiffOn ℝ 2 (fun y ↦ u y t) O
+  /-- The heat equation with source `f` holds in `Ω × (0, T)`. -/
   heat : ∀ x ∈ Ω, ∀ t ∈ Ioo 0 T, HasDerivAt (u x) (Δ (fun y ↦ u y t) x + f x t) t
+  /-- The Robin condition `∂_ν u + β u = h` holds on the boundary. -/
   bc : ∀ x ∈ frontier Ω, ∀ t ∈ Ioo 0 T,
     ⟪gradient (fun y ↦ u y t) x, PDEResLib.outwardNormal Ω x⟫ + β * u x t = h x t
+  /-- The solution has the initial value `g`. -/
   init : ∀ x ∈ Ω, u x 0 = g x
+  /-- The solution is continuous up to the boundary and the initial time. -/
   cont : ContinuousOn (fun p : E × ℝ ↦ u p.1 p.2) (closure Ω ×ˢ Icc 0 T)
+  /-- The Laplacian of the time slices is continuous up to the boundary. -/
   lap_cont : ContinuousOn (fun p : E × ℝ ↦ Δ (fun y ↦ u y p.2) p.1)
     (closure Ω ×ˢ Ioo 0 T)
 

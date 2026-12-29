@@ -336,12 +336,19 @@ theorem div3_eqv {U : R3 → R3} (hU : Differentiable ℝ U) (hQ : ∀ X, U (Q X
 
 /-- Hypotheses: a rotation-equivariant smooth background at time `s`. -/
 structure BgEqv (bg : Background) (s : ℝ) : Prop where
+  /-- The velocity profile is differentiable. -/
   diff_Ub : Differentiable ℝ bg.Ub
+  /-- The truncated sound speed is differentiable. -/
   diff_Cs : Differentiable ℝ (bg.Cs s)
+  /-- The sound-speed profile is differentiable. -/
   diff_C : Differentiable ℝ bg.C
+  /-- The velocity profile is rotation equivariant: `Ū(QX) = Q Ū(X)`. -/
   Ub_eqv : ∀ (Q : R3 ≃ₗᵢ[ℝ] R3) X, bg.Ub (Q X) = Q (bg.Ub X)
+  /-- The truncated sound speed is rotation invariant, at every time. -/
   Cs_eqv : ∀ (Q : R3 ≃ₗᵢ[ℝ] R3) τ X, bg.Cs τ (Q X) = bg.Cs τ X
+  /-- The sound-speed profile is rotation invariant. -/
   C_eqv : ∀ (Q : R3 ≃ₗᵢ[ℝ] R3) X, bg.C (Q X) = bg.C X
+  /-- The error term `E_U` is rotation equivariant. -/
   EU_eqv : ∀ (Q : R3 ≃ₗᵢ[ℝ] R3) X, bg.EU s (Q X) = Q (bg.EU s X)
 
 /-- A real triple `(U, P, B)` is rotation equivariant. -/
@@ -489,11 +496,17 @@ theorem IsEqv.isRadT {U : R3 → R3} {Pf Bf : R3 → ℝ} (h : IsEqv U Pf Bf) : 
 
 /-- Smooth coefficients of the background at time `s`. -/
 structure BgSmooth (bg : Background) (s : ℝ) : Prop where
+  /-- The velocity profile `Ū` is smooth. -/
   Ub : ContDiff ℝ ∞ bg.Ub
+  /-- The truncated sound speed `C̄_s` is smooth. -/
   Cs : ContDiff ℝ ∞ (bg.Cs s)
+  /-- The sound-speed profile `C̄` is smooth. -/
   C : ContDiff ℝ ∞ bg.C
+  /-- The error term `E_C` is smooth. -/
   EC : ContDiff ℝ ∞ (bg.EC s)
+  /-- The error term `E_U` is smooth. -/
   EU : ContDiff ℝ ∞ (bg.EU s)
+  /-- The truncated sound speed does not vanish. -/
   Cs_ne : ∀ X, bg.Cs s X ≠ 0
 
 /-- If `∀ i j, ContDiff ℝ ∞ fun X ↦ M X i j`, then the map `fun X ↦ matOf (M X)` is smooth. -/
@@ -521,7 +534,10 @@ theorem contDiff_zMat {gU : R3 → Fin 3 → Fin 3 → ℝ} {divU EC ratio : R3 
     (hdC : ∀ i, ContDiff ℝ ∞ fun X ↦ dC X i) (hEU : ∀ i, ContDiff ℝ ∞ fun X ↦ EU X i)
     (i j : Fin 5) :
     ContDiff ℝ ∞ fun X ↦ zMat (gU X) (divU X) (EC X) (dCs X) (dC X) (ratio X) (EU X) cv i j := by
-  fin_cases i <;> fin_cases j <;> simp [zMat] <;> fun_prop
+  fin_cases i <;> fin_cases j <;> simp only [zMat, Nat.ofNat_pos, ↓reduceDIte, Fin.zero_eta,
+    Fin.isValue, ↓reduceIte, Nat.one_lt_ofNat, Fin.mk_one, zero_ne_one, zero_sub, Nat.lt_add_one,
+    Fin.reduceFinMk, Fin.reduceEq, lt_self_iff_false, neg_mul, Nat.reduceLT,
+    one_ne_zero] <;> fun_prop
 
 /-- If `BgSmooth bg s`, then the map `fun X ↦ Acoef bg s k X` is smooth. -/
 theorem BgSmooth.contDiff_Acoef {bg : Background} {s : ℝ} (h : BgSmooth bg s) (k : Fin 3) :

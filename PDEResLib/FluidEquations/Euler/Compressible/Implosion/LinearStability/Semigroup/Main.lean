@@ -39,9 +39,9 @@ import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Sem
   vanishes on fields supported outside `B(0, 4R_η)`) and variation of constants
   (`norm_le_of_perturbation_vanishes`).
 
-## Remaining `sorry`
+## The range of `λ − L_E`
 
-None in this file. `range_closure_LE` is proved from `RangeLE.lean`: closability and the closed
+`range_closure_LE` is proved from `RangeLE.lean`: closability and the closed
 range of `λ − Ā` for a densely defined quasi-dissipative operator (`exists_closure_smul_sub_eq`),
 the embedding `H^{2k}_{⟨X⟩^{η+4k}} ⊂ X^{2k}_η` (`exists_xNormSq_le_hkNormSq`), and the density of
 `(λ − L_E)(radial test fields)` (`denseRange_smul_sub_LE`), which rests on the isolated helper

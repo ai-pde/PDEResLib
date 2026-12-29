@@ -3,8 +3,6 @@ import PDEResLib.KineticTheory.Boltzmann.WeakForm
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierCharacter
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
 
-set_option synthInstance.maxSize 512
-
 /-!
 # Bobylev's formula for an integrable kinetic factor
 
@@ -46,6 +44,8 @@ the truncation theorem (finite for `g ∈ L¹_{(γ+2s)⁺}`-type weights, see `B
 He's `Φ_k` is smooth, so `Φ` measurable is weaker than He. Forward support of `b` (He's standing
 assumption, needed elsewhere in his proof for the bilinear `Q(g, h)`) is not used here.
 -/
+
+set_option synthInstance.maxSize 512
 
 open MeasureTheory Metric Filter Topology FourierTransform ComplexConjugate
 open scoped RealInnerProductSpace

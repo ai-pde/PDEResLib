@@ -14,7 +14,7 @@ with exact preservation (Modena–Sattig 2020).
 -/
 
 open MeasureTheory Set Filter Topology Torus
-open scoped ENNReal Classical
+open scoped ENNReal
 
 namespace ConvexIntegration
 
@@ -97,6 +97,7 @@ theorem lim_eq_of_mem {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) (hZ : t ∈ S.Z) : 
 
 /-! ### The concrete limit function -/
 
+open scoped Classical in
 /-- `f(t) = F_0(t)` on `Z`, `f(t) = lim(t)` otherwise. -/
 noncomputable def f (t : ℝ) (x : Fin (n + 1) → ℝ) : E :=
   if t ∈ S.Z then S.F 0 t x else S.lim t x

@@ -211,13 +211,16 @@ step of the weak maximum principle. -/
 noncomputable def expWeight (lam : ℝ) (i0 : Fin n) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   Real.exp (lam * x i0)
 
+/-- The exponential weight is positive. -/
 lemma expWeight_pos (lam : ℝ) (i0 : Fin n) (x : EuclideanSpace ℝ (Fin n)) :
     0 < expWeight lam i0 x := Real.exp_pos _
 
+/-- The exponential weight is smooth. -/
 lemma contDiff_expWeight (lam : ℝ) (i0 : Fin n) {m : WithTop ℕ∞} :
     ContDiff ℝ m (expWeight lam i0 (n := n)) :=
   Real.contDiff_exp.comp (contDiff_const.mul (EuclideanSpace.proj (𝕜 := ℝ) i0).contDiff)
 
+/-- The derivative of the exponential weight. -/
 lemma expWeight_hasFDerivAt (lam : ℝ) (i0 : Fin n) (x : EuclideanSpace ℝ (Fin n)) :
     HasFDerivAt (expWeight lam i0)
       ((lam * expWeight lam i0 x) • (EuclideanSpace.proj (𝕜 := ℝ) i0)) x := by
@@ -227,17 +230,20 @@ lemma expWeight_hasFDerivAt (lam : ℝ) (i0 : Fin n) (x : EuclideanSpace ℝ (Fi
   have h2 := (Real.hasDerivAt_exp (lam * x i0)).comp_hasFDerivAt x h1
   exact h2.congr_fderiv (by rw [smul_smul, mul_comm]; rfl)
 
+/-- Formula for the derivative of the exponential weight. -/
 lemma fderiv_expWeight (lam : ℝ) (i0 : Fin n) (x : EuclideanSpace ℝ (Fin n)) :
     fderiv ℝ (expWeight lam i0) x
       = (lam * expWeight lam i0 x) • (EuclideanSpace.proj (𝕜 := ℝ) i0) :=
   (expWeight_hasFDerivAt lam i0 x).fderiv
 
+/-- The partial derivatives of the exponential weight. -/
 lemma fderiv_expWeight_single (lam : ℝ) (i0 : Fin n) (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
     fderiv ℝ (expWeight lam i0) x (EuclideanSpace.single i 1)
       = lam * expWeight lam i0 x * (if i0 = i then 1 else 0) := by
   rw [fderiv_expWeight]
   simp [PiLp.single_apply]
 
+/-- The second partial derivatives of the exponential weight. -/
 lemma hessianEntry_expWeight (lam : ℝ) (i0 : Fin n) (x : EuclideanSpace ℝ (Fin n)) (i j : Fin n) :
     hessianEntry (expWeight lam i0) x i j
       = lam ^ 2 * expWeight lam i0 x

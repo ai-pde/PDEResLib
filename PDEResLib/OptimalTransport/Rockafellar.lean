@@ -44,6 +44,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 def IsCyclicallyMonotone (Γ : Set (V × V)) : Prop :=
   IsCCyclicallyMonotone (fun z : V × V ↦ -⟪z.1, z.2⟫) Γ
 
+/-- Cyclical monotonicity in terms of closed chains of points. -/
 theorem isCyclicallyMonotone_iff {Γ : Set (V × V)} :
     IsCyclicallyMonotone Γ ↔ ∀ (n : ℕ) (z : Fin (n + 1) → V × V), (∀ i, z i ∈ Γ) →
       ∑ i, ⟪(z i).2, (z (i + 1)).1 - (z i).1⟫ ≤ 0 := by
@@ -90,12 +91,14 @@ theorem chainVal_eq {n : ℕ} (z : Fin (n + 1) → V × V) (w : V) :
   simp only [chainVal, inner_sub_right, zero_sub, inner_neg_right]
   ring
 
+/-- The value of a chain depends continuously on its end point. -/
 theorem continuous_chainVal {n : ℕ} (z : Fin (n + 1) → V × V) : Continuous (chainVal z) := by
   have h : chainVal z = fun w ↦ chainVal z 0 + ⟪(z (Fin.last n)).2, w⟫ :=
     funext (chainVal_eq z)
   rw [h]
   exact continuous_const.add (continuous_const.inner continuous_id)
 
+/-- The value of a chain is affine in its end point. -/
 theorem chainVal_combo {n : ℕ} (z : Fin (n + 1) → V × V) (x y : V) {a b : ℝ}
     (hab : a + b = 1) : chainVal z (a • x + b • y) = a * chainVal z x + b * chainVal z y := by
   rw [chainVal_eq, chainVal_eq z x, chainVal_eq z y, inner_add_right, inner_smul_right,
@@ -112,6 +115,7 @@ def potential (Γ : Set (V × V)) (p : V × V) (w : V) : EReal :=
 
 variable {Γ : Set (V × V)} {p : V × V}
 
+/-- The value of a chain in `Γ` that starts at `p` is at most the potential. -/
 theorem chainVal_le_potential {n : ℕ} {z : Fin (n + 1) → V × V} (h0 : z 0 = p)
     (hz : ∀ i, z i ∈ Γ) (w : V) : (chainVal z w : EReal) ≤ potential Γ p w :=
   le_iSup_of_le n (le_iSup_of_le z (le_iSup_of_le ⟨h0, hz⟩ le_rfl))
@@ -121,9 +125,11 @@ theorem inner_le_potential (hp : p ∈ Γ) (w : V) : (⟪p.2, w - p.1⟫ : EReal
   have h := chainVal_le_potential (z := fun _ : Fin 1 ↦ p) rfl (fun _ ↦ hp) w
   simpa [chainVal] using h
 
+/-- The potential never takes the value `-∞`. -/
 theorem potential_ne_bot (hp : p ∈ Γ) (w : V) : potential Γ p w ≠ ⊥ :=
   ne_bot_of_le_ne_bot (EReal.coe_ne_bot _) (inner_le_potential hp w)
 
+/-- The potential is lower semicontinuous. -/
 theorem lowerSemicontinuous_potential : LowerSemicontinuous (potential Γ p) := by
   refine lowerSemicontinuous_iSup fun n ↦ lowerSemicontinuous_iSup fun z ↦
     lowerSemicontinuous_iSup fun _ ↦ ?_
@@ -135,6 +141,7 @@ theorem potential_base_le_zero (hΓ : IsCyclicallyMonotone Γ) : potential Γ p 
   rw [← h0, chainVal_cycle]
   exact EReal.coe_le_coe_iff.mpr (by exact_mod_cast isCyclicallyMonotone_iff.mp hΓ n z hz)
 
+/-- Subtracting and adding a real number does nothing in the extended reals. -/
 theorem add_coe_neg_add_coe (a : EReal) (r : ℝ) : a + ((-r : ℝ) : EReal) + (r : EReal) = a := by
   induction a with
   | bot => simp
@@ -190,6 +197,7 @@ theorem potential_combo_le (hp : p ∈ Γ) {x y : V} (hx : potential Γ p x ≠ 
   exact EReal.coe_le_coe_iff.mpr (add_le_add (mul_le_mul_of_nonneg_left hxle ha)
     (mul_le_mul_of_nonneg_left hyle hb))
 
+/-- The potential is convex on the set where it is finite. -/
 theorem convexOn_potential (hp : p ∈ Γ) :
     ConvexOn ℝ {w | potential Γ p w ≠ ⊤} (fun w ↦ (potential Γ p w).toReal) := by
   have hdom : Convex ℝ {w | potential Γ p w ≠ ⊤} := by

@@ -12,8 +12,8 @@ of variables are in `Abstract/Affine.lean`):
 * `fractionalTail_le_of_le` — `Tail(v; z, r) ≤ (r/r')^{2s} Tail(v; z, r')` for `r' ≤ r`;
 * `gagliardo_comp_affine`, `goodTerm_comp_affine` — the Gagliardo double integral on balls and
   the good term `∫_{B} f(x) ∫ g(y) |x − y|^q dy dx` pick up the factor `r^{2d+q}`;
-* `fractionalTail_le_of_ae_eq_zero` — if `v = 0` a.e. on `B_R(z)`, then `Tail(v; z, r) ≤ Tail(v; z, R)`
-  for `r ≤ R`.
+* `fractionalTail_le_of_ae_eq_zero` — if `v = 0` a.e. on `B_R(z)`, then
+  `Tail(v; z, r) ≤ Tail(v; z, R)` for `r ≤ R`.
 -/
 
 open MeasureTheory Metric
@@ -75,8 +75,8 @@ theorem norm_affine_sub_rpow (z x y : E) {r : ℝ} (hr : 0 < r) (q : ℝ) :
     Real.mul_rpow hr.le (norm_nonneg _)]
 
 /-- **Scaling of the Gagliardo double integral on balls**:
-`∫_{B_{rρ}} ∫_{B_{rρ}} |w(x) − w(y)|² |x − y|^q = r^{2d+q} ∫_{B_ρ} ∫_{B_ρ} |ŵ(x) − ŵ(y)|² |x − y|^q`,
-`ŵ = w(z + r ·)`, balls centred at `z + r c` and `c`. -/
+`∫_{B_{rρ}} ∫_{B_{rρ}} |w(x) − w(y)|² |x − y|^q = r^{2d+q} ∫_{B_ρ} ∫_{B_ρ} |ŵ(x) − ŵ(y)|² |x −
+y|^q`, `ŵ = w(z + r ·)`, balls centred at `z + r c` and `c`. -/
 theorem gagliardo_comp_affine (w : E → ℝ) (z c : E) {r : ℝ} (hr : 0 < r) (ρ q : ℝ) :
     ∫⁻ x in ball (z + r • c) (r * ρ), ∫⁻ y in ball (z + r • c) (r * ρ),
         ENNReal.ofReal ((w x - w y) ^ 2 * ‖x - y‖ ^ q) =
@@ -95,7 +95,8 @@ theorem gagliardo_comp_affine (w : E → ℝ) (z c : E) {r : ℝ} (hr : 0 < r) (
   ring
 
 /-- **Scaling of the good term**:
-`∫_{B_{rρ}} f(x) ∫_{ℝᵈ} g(y) |x − y|^q dy dx = r^{2d+q} ∫_{B_ρ} f̂(x) ∫_{ℝᵈ} ĝ(y) |x − y|^q dy dx`. -/
+`∫_{B_{rρ}} f(x) ∫_{ℝᵈ} g(y) |x − y|^q dy dx = r^{2d+q} ∫_{B_ρ} f̂(x) ∫_{ℝᵈ} ĝ(y) |x − y|^q dy dx`.
+-/
 theorem goodTerm_comp_affine (f g : E → ℝ) (z c : E) {r : ℝ} (hr : 0 < r) (ρ q : ℝ) :
     ∫⁻ x in ball (z + r • c) (r * ρ), ENNReal.ofReal (f x) *
         ∫⁻ y, ENNReal.ofReal (g y * ‖x - y‖ ^ q) =

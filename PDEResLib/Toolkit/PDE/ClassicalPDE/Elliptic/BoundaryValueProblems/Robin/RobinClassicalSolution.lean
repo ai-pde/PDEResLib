@@ -48,8 +48,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 `u ∈ C²(Ω) ∩ C⁰(Ω̄)` with a well-defined normal derivative on `∂Ω`), and satisfies the equation
 pointwise in `Ω` and the boundary condition pointwise on `∂Ω = frontier Ω`. -/
 structure IsClassicalSolution (Ω : Set E) (β : ℝ) (f g u : E → ℝ) : Prop where
+  /-- `u` is `C²` on an open neighbourhood of the closure of `Ω`. -/
   smooth : ∃ O : Set E, IsOpen O ∧ closure Ω ⊆ O ∧ ContDiffOn ℝ 2 u O
+  /-- The equation `Δu = f` holds in `Ω`. -/
   pde : ∀ x ∈ Ω, Δ u x = f x
+  /-- The boundary condition `∂_ν u + βu = g` holds on the boundary. -/
   bc : ∀ x ∈ frontier Ω, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ + β * u x = g x
 
 /-- A classical solution which is `C²` on `O` is a `IsPoissonRobinSolution` on `O`. -/

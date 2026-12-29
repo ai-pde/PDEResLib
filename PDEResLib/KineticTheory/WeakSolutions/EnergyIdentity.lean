@@ -38,7 +38,8 @@ theorem exists_inner_eq_integral_mul {c : Vel d × Vel d → ℝ} (hc : AEStrong
     {m : Vel d → ℝ} (hm : Continuous m) (hcm : ∀ z, |c z| ≤ m z.2) (φ : phaseTestFunctions d) :
     ∃ p : L², ∀ f : L², ∫ z, c z * f z * φ.val z = ⟪f, p⟫ := by
   have hg : MemLp (fun z : Vel d × Vel d ↦ m z.2 * φ.val z) 2 volume :=
-    ((hm.comp continuous_snd).mul φ.property.1.continuous).memLp_of_hasCompactSupport φ.property.2.mul_left
+    ((hm.comp continuous_snd).mul φ.property.1.continuous).memLp_of_hasCompactSupport
+      φ.property.2.mul_left
   have hcφ : MemLp (fun z ↦ c z * φ.val z) 2 volume :=
     hg.of_le (hc.mul φ.property.1.continuous.aestronglyMeasurable) (ae_of_all _ fun z ↦ by
       rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul,
@@ -51,6 +52,7 @@ theorem exists_inner_eq_integral_mul {c : Vel d × Vel d → ℝ} (hc : AEStrong
   rw [Real.inner_apply, hz]
   ring
 
+/-- The integral of `f` against the transport derivative of a test function, as an inner product. -/
 theorem integral_mul_transportDeriv (f : L²) (φ : phaseTestFunctions d) :
     ∫ z, f z * transportDeriv φ.val z = ⟪f, phaseTestL2 (phaseTestTransport φ)⟫ :=
   (inner_phaseTestL2 f (phaseTestTransport φ)).symm

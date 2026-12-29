@@ -70,7 +70,8 @@ theorem memLp_viscousDeriv (hF : MemLp F 2 P.μ) (hu : MemLp u 2 P.μ) {M₀ : �
   have h3 : MemLp (fun t ↦ P.gardingForm t (P.incVW (u t))) 2 P.μ := by
     refine MemLp.of_le_mul (F := W) hw (c := M₀)
       (Continuous.comp_aestronglyMeasurable₂ (g := fun (B : W →L[ℝ] V →L[ℝ] ℝ) (w : W) ↦ B w)
-        (continuous_fst.clm_apply continuous_snd) P.memLp_gardingForm.aestronglyMeasurable hw.aestronglyMeasurable) ?_
+        (continuous_fst.clm_apply continuous_snd) P.memLp_gardingForm.aestronglyMeasurable
+        hw.aestronglyMeasurable) ?_
     filter_upwards [hM] with t ht
     exact ((P.gardingForm t).le_opNorm _).trans (mul_le_mul_of_nonneg_right ht (norm_nonneg _))
   have h4 : MemLp (fun t ↦ κ • r (u t)) 2 P.μ :=
@@ -264,7 +265,8 @@ theorem energy_le_of_isViscousWeakSolution {Cr : ℝ} (hκ : 0 ≤ κ) (hCr : 0 
   have hFi : IntegrableOn (fun s ↦ ‖F s‖ ^ 2) (Ioo 0 P.T) :=
     (memLp_two_iff_integrable_sq_norm hF.aestronglyMeasurable).1 hF
   have hXi : IntegrableOn (fun s ↦ ‖P.incVW (u s)‖ ^ 2) (Ioo 0 P.T) :=
-    (memLp_two_iff_integrable_sq_norm (P.incVW.comp_memLp' hu).aestronglyMeasurable).1 (P.incVW.comp_memLp' hu)
+    (memLp_two_iff_integrable_sq_norm (P.incVW.comp_memLp' hu).aestronglyMeasurable).1
+      (P.incVW.comp_memLp' hu)
   have hNi : IntegrableOn (fun s ↦ ‖u s‖ ^ 2) (Ioo 0 P.T) :=
     (memLp_two_iff_integrable_sq_norm hu.aestronglyMeasurable).1 hu
   have hEc : ContinuousOn (fun s ↦ ‖ũ s‖ ^ 2) (Icc 0 P.T) := (hcont.norm).pow 2

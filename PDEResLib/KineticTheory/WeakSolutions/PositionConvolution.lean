@@ -137,9 +137,11 @@ theorem continuous_translatePositionL2 (u : L²) : Continuous (fun y ↦ τ y u)
 def convolvePositionL2 (η : Vel d → ℝ) (hη : Integrable η volume) : L² →L[ℝ] L² :=
   translationAverage τ continuous_translatePositionL2 η hη
 
+/-- The convolution in position is the average of the translates. -/
 theorem convolvePositionL2_apply {η : Vel d → ℝ} (hη : Integrable η volume) (u : L²) :
     convolvePositionL2 η hη u = ∫ y, η y • τ y u := rfl
 
+/-- The integrand of the convolution in position is integrable. -/
 theorem integrable_convolvePositionL2 {η : Vel d → ℝ} (hη : Integrable η volume) (u : L²) :
     Integrable (fun y ↦ η y • τ y u) volume :=
   integrable_translationAverage τ continuous_translatePositionL2 hη u

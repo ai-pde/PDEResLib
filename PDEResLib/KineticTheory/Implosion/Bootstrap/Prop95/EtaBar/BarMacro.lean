@@ -176,6 +176,288 @@ theorem isRadialMacro_add_bs {a b : MacroField} (ha : IsRadialMacro a) (hb : IsR
   simp only [Pi.add_apply, ha R X, hb R X, Prod.fst_add, Prod.snd_add, map_add]
   rfl
 
+/-- The square of `xb` is at most `δ ^ (2 * ell)` (step in the proof of `bar_macro_bound_bs`). -/
+private theorem bar_macro_bound_bs_hxb2 {B : Background} {Q : CollisionOperator}
+    {Wt : SpatialWeight} {P : Parameters B Q} {H : MacroStability B Q Wt P} {ηb : ℝ}
+    (hηb_def : ηb = etaBar B.r) {δ : ℝ} (hR : 1 ≤ δ ^ (-ellR Q.γ B.r)) {B' : Background}
+    (hB'_def : B' = B.atScale Q δ hR) {W1hat W1 : ℝ → MacroField} {Fm : ℝ → PhaseFn} {s : ℝ}
+    {W2 : MacroField} (hW2_def : W2 = H.A2 W1hat s) {W : MacroField} (hW_def : W = W1 s + W2)
+    {xb : ℝ} (hxb_def : xb = H.X (2 * P.k + 2) ηb W)
+    (hb3 : H.energyBar B' s (W1 s + H.A2 W1hat s) (Fm s) ≤ δ ^ (2 * ell))
+    (hNb0 : 0 ≤ B'.YkNorm Wt s P.ν (2 * P.k + 2) ηb (Fm s) ^ 2) : xb ^ 2 ≤ δ ^ (2 * ell) := by
+  subst hxb_def hW_def hW2_def hB'_def hηb_def
+  set ηb : ℝ := etaBar B.r with hηb_def
+  set B' : Background := B.atScale Q δ hR with hB'_def
+  set W2 : MacroField := H.A2 W1hat s with hW2_def
+  set W : MacroField := W1 s + W2 with hW_def
+  set xb : ℝ := H.X (2 * P.k + 2) ηb W with hxb_def
+  have : kappa * xb ^ 2 ≤ δ ^ (2 * ell) := by
+    have h := hb3
+    simp only [energyBar] at h
+    linarith
+  have hk : (1 : ℝ) ≤ kappa := by unfold kappa; norm_num
+  have hx0 := sq_nonneg xb
+  calc xb ^ 2 = 1 * xb ^ 2 := (one_mul _).symm
+    _ ≤ kappa * xb ^ 2 := mul_le_mul_of_nonneg_right hk hx0
+    _ ≤ _ := this
+
+/-- Bound of `W` in the norm `H.X (2 * P.k) ηl` by a power of `ε` (step in the proof of
+`bar_macro_bound_bs`). -/
+private theorem bar_macro_bound_bs_hXW {B : Background} {Q : CollisionOperator} {Wt : SpatialWeight}
+    {P : Parameters B Q} {H : MacroStability B Q Wt P} {ηl : ℝ} (hηl_def : ηl = P.etaLow) {ϖl : ℝ}
+    (hϖl_def : ϖl = H.ϖ (2 * P.k) ηl) (hϖl0 : 0 < ϖl) (e6 : 2 * (P.k + 3) = 2 * P.k + 6) {CA Cn : ℝ}
+    (hCn0 : 0 ≤ Cn)
+    (hCn : ∀ (W : MacroField), IsMacroRegular ηl W → XnNorm Wt (2 * P.k) ηl ϖl W ≤ Cn * XnNorm Wt (2
+    * (P.k + 3)) ηl (H.ϖ (2 * P.k + 6) ηl) W) {δ : ℝ} (hR : 1 ≤ δ ^ (-ellR Q.γ B.r))
+    {B' : Background} (hB'_def : B' = B.atScale Q δ hR) (W1hat : ℝ → MacroField)
+    {W1 : ℝ → MacroField} {s ε : ℝ} (hε_def : ε = B'.eps Q δ s) {W2 : MacroField}
+    (hW2_def : W2 = H.A2 W1hat s) (hW1l : IsMacroRegular ηl (W1 s)) (hW2l : IsMacroRegular ηl W2)
+    {W : MacroField} (hW_def : W = W1 s + W2) (hx1 : H.X (2 * P.k) ηl (W1 s) ≤ ε ^ (2 / 3 : ℝ))
+    (hA6 : H.X (2 * P.k + 6) ηl W2 ≤ CA * ε ^ (2 / 3 - ell))
+    (hε23 : ε ^ (2 / 3 : ℝ) ≤ ε ^ (2 / 3 - ell)) (hε0p : 0 ≤ ε ^ (2 / 3 - ell)) :
+    H.X (2 * P.k) ηl W ≤ (1 + Cn * |CA|) * ε ^ (2 / 3 - ell) := by
+  subst hW_def hW2_def hε_def hB'_def hϖl_def hηl_def
+  set ηl : ℝ := P.etaLow with hηl_def
+  set ϖl : ℝ := H.ϖ (2 * P.k) ηl with hϖl_def
+  set B' : Background := B.atScale Q δ hR with hB'_def
+  set ε : ℝ := B'.eps Q δ s with hε_def
+  set W2 : MacroField := H.A2 W1hat s with hW2_def
+  set W : MacroField := W1 s + W2 with hW_def
+  have h1 := XnNorm_add_le_bs Wt P.k ηl hϖl0.le hW1l hW2l
+  have h2 := hCn W2 hW2l
+  rw [e6] at h2
+  have h3 : H.X (2 * P.k) ηl W2 ≤ Cn * (|CA| * ε ^ (2 / 3 - ell)) :=
+    h2.trans (mul_le_mul_of_nonneg_left (hA6.trans (mul_le_mul_of_nonneg_right
+      (le_abs_self _) hε0p)) hCn0)
+  calc H.X (2 * P.k) ηl W ≤ H.X (2 * P.k) ηl (W1 s) + H.X (2 * P.k) ηl W2 := h1
+    _ ≤ ε ^ (2 / 3 - ell) + Cn * (|CA| * ε ^ (2 / 3 - ell)) := add_le_add (hx1.trans hε23) h3
+    _ = _ := by ring
+
+/-- Splitting of the weighted integral of `S` into the weights `ηl` and `ηb` (step in the proof of
+`bar_macro_bound_bs`). -/
+private theorem bar_macro_bound_bs_hint_le {B : Background} {ηb ηl : ℝ}
+    {B' : Background} {s : ℝ}
+    {S : Vel 3 → ℝ} (hS0 : ∀ X, 0 ≤ S X)
+    (iL : Integrable (fun X ↦ bracket X ^ ηl * S X))
+    (iB : Integrable (fun X ↦ bracket X ^ ηb * S X)) (hRp : 0 ≤ B'.Rs s ^ (-B.r + 1))
+    (hηr : ηb - B.r ≤ ηl) : ∫ X, (bracket X ^ (ηb - B.r) + B'.Rs s ^ (-B.r + 1) * bracket X ^ (ηb -
+    1)) * S X ≤ (∫ X, bracket X ^ ηl * S X) + B'.Rs s ^ (-B.r + 1) * ∫ X, bracket X ^ ηb * S X := by
+  have iR : Integrable (fun X ↦ bracket X ^ ηl * S X +
+      B'.Rs s ^ (-B.r + 1) * (bracket X ^ ηb * S X)) := iL.add (iB.const_mul _)
+  have hsp : ∫ X, (bracket X ^ ηl * S X + B'.Rs s ^ (-B.r + 1) * (bracket X ^ ηb * S X)) =
+      (∫ X, bracket X ^ ηl * S X) + B'.Rs s ^ (-B.r + 1) * ∫ X, bracket X ^ ηb * S X := by
+    rw [integral_add iL (iB.const_mul _), integral_const_mul]
+  rw [← hsp]
+  refine integral_mono_of_nonneg (Eventually.of_forall fun X ↦ ?_) iR
+    (Eventually.of_forall fun X ↦ ?_)
+  · have := hS0 X
+    have h1 := Real.rpow_nonneg (bracket_pos X).le (ηb - B.r)
+    have h2 := Real.rpow_nonneg (bracket_pos X).le (ηb - 1)
+    positivity
+  · have hj := one_le_bracket X
+    have h1 : bracket X ^ (ηb - B.r) ≤ bracket X ^ ηl := Real.rpow_le_rpow_of_exponent_le hj hηr
+    have h2 : bracket X ^ (ηb - 1) ≤ bracket X ^ ηb :=
+        Real.rpow_le_rpow_of_exponent_le hj (by linarith)
+    change (bracket X ^ (ηb - B.r) + B'.Rs s ^ (-B.r + 1) * bracket X ^ (ηb - 1)) * S X ≤
+      bracket X ^ ηl * S X + B'.Rs s ^ (-B.r + 1) * (bracket X ^ ηb * S X)
+    have k1 := mul_le_mul_of_nonneg_right h1 (hS0 X)
+    have k2 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h2 (hS0 X)) hRp
+    have e : (bracket X ^ (ηb - B.r) + B'.Rs s ^ (-B.r + 1) * bracket X ^ (ηb - 1)) * S X =
+        bracket X ^ (ηb - B.r) * S X + B'.Rs s ^ (-B.r + 1) * (bracket X ^ (ηb - 1) * S X) :=
+            by ring
+    rw [e]
+    exact add_le_add k1 k2
+
+/-- Bound of the integral of `S` with weight `ηl` by `ε ^ (1 / 2)` (step in the proof of
+`bar_macro_bound_bs`). -/
+private theorem bar_macro_bound_bs_hJL' {B : Background} {Q : CollisionOperator}
+    {Wt : SpatialWeight} {P : Parameters B Q} {H : MacroStability B Q Wt P} {ηl : ℝ}
+    (hηl_def : ηl = P.etaLow) {ϖl : ℝ} (hϖl_def : ϖl = H.ϖ (2 * P.k) ηl) (hϖl0 : 0 < ϖl)
+    {CA Cn δ : ℝ} (hR : 1 ≤ δ ^ (-ellR Q.γ B.r)) {B' : Background} (hB'_def : B' = B.atScale Q δ hR)
+    (W1hat W1 : ℝ → MacroField) (s : ℝ) {ε : ℝ} (hε_def : ε = B'.eps Q δ s) (hε0 : 0 < ε)
+    (hpow : ∀ {a b : ℝ}, a ≤ b → ε ^ b ≤ ε ^ a) {W2 : MacroField} (hW2_def : W2 = H.A2 W1hat s)
+    {W : MacroField} (hW_def : W = W1 s + W2)
+    (hXW : H.X (2 * P.k) ηl W ≤ (1 + Cn * |CA|) * ε ^ (2 / 3 - ell)) {S : Vel 3 → ℝ}
+    (hS_def : S = fun X ↦ ‖(W X).1‖ ^ 2 + (W X).2.1 ^ 2 + (W X).2.2 ^ 2)
+    (hJL : ∫ X, bracket X ^ ηl * S X ≤ ϖl⁻¹ * XnInner Wt (2 * P.k) ηl ϖl W W) :
+    ∫ X, bracket X ^ ηl * S X ≤ ϖl⁻¹ * ((1 + Cn * |CA|) ^ 2 * ε ^ (1 / 2 : ℝ)) := by
+  subst hS_def hW_def hW2_def hε_def hB'_def hϖl_def hηl_def
+  set ηl : ℝ := P.etaLow with hηl_def
+  set ϖl : ℝ := H.ϖ (2 * P.k) ηl with hϖl_def
+  set B' : Background := B.atScale Q δ hR with hB'_def
+  set ε : ℝ := B'.eps Q δ s with hε_def
+  set W2 : MacroField := H.A2 W1hat s with hW2_def
+  set W : MacroField := W1 s + W2 with hW_def
+  set S : Vel 3 → ℝ := fun X ↦ ‖(W X).1‖ ^ 2 + (W X).2.1 ^ 2 + (W X).2.2 ^ 2 with hS_def
+  refine hJL.trans (mul_le_mul_of_nonneg_left ?_ (inv_nonneg.2 hϖl0.le))
+  rw [← H.X_sq_bs]
+  have hX0 : 0 ≤ H.X (2 * P.k) ηl W := Real.sqrt_nonneg _
+  calc H.X (2 * P.k) ηl W ^ 2 ≤ ((1 + Cn * |CA|) * ε ^ (2 / 3 - ell)) ^ 2 :=
+        pow_le_pow_left₀ hX0 hXW 2
+    _ = (1 + Cn * |CA|) ^ 2 * ε ^ (4 / 3 - 2 * ell) := by
+        have e : (ε ^ (2 / 3 - ell)) ^ 2 = ε ^ (4 / 3 - 2 * ell) := by
+          rw [← Real.rpow_natCast, ← Real.rpow_mul hε0.le]; congr 1; push_cast; ring
+        rw [mul_pow, e]
+    _ ≤ (1 + Cn * |CA|) ^ 2 * ε ^ (1 / 2 : ℝ) :=
+        mul_le_mul_of_nonneg_left (hpow (by norm_num [ell])) (sq_nonneg _)
+
+/-- Bound of the pairing of `LEs W` with `W` (step in the proof of `bar_macro_bound_bs`). -/
+private theorem bar_macro_bound_bs_ha {B : Background} {Q : CollisionOperator} {Wt : SpatialWeight}
+    {P : Parameters B Q} {H : MacroStability B Q Wt P} {ηb : ℝ} (hηb_def : ηb = etaBar B.r) {ηl : ℝ}
+    (hηl_def : ηl = P.etaLow) {ϖb : ℝ} (hϖb_def : ϖb = H.ϖ (2 * P.k + 2) ηb) {ϖl : ℝ}
+    (hϖl_def : ϖl = H.ϖ (2 * P.k) ηl) {CA Ccr Cn Kb : ℝ} (hKb : Kb = |Ccr| * ϖb⁻¹) {δ : ℝ}
+    (hR : 1 ≤ δ ^ (-ellR Q.γ B.r)) {B' : Background} (hB'_def : B' = B.atScale Q δ hR)
+    (W1hat W1 : ℝ → MacroField) {s ε : ℝ} (hε_def : ε = B'.eps Q δ s) {W2 : MacroField}
+    (hW2_def : W2 = H.A2 W1hat s) {W : MacroField} (hW_def : W = W1 s + W2)
+    (hcrit : XnInner Wt (2 * P.k + 2) (etaBar B.r) (H.ϖ (2 * P.k + 2) (etaBar B.r)) (H.LEs B' s W) W
+    ≤ Ccr * ∫ X : Vel 3, (bracket X ^ (etaBar B.r - B.r) + B'.Rs s ^ (-B.r + 1) * bracket X ^
+    (etaBar B.r - 1)) * (‖(W X).1‖ ^ 2 + (W X).2.1 ^ 2 + (W X).2.2 ^ 2)) {S : Vel 3 → ℝ}
+    (hS_def : S = fun X ↦ ‖(W X).1‖ ^ 2 + (W X).2.1 ^ 2 + (W X).2.2 ^ 2)
+    (hRp : 0 ≤ B'.Rs s ^ (-B.r + 1))
+    (hint_le : ∫ X, (bracket X ^ (ηb - B.r) + B'.Rs s ^ (-B.r + 1) * bracket X ^ (ηb - 1)) * S X ≤
+    (∫ X, bracket X ^ ηl * S X) + B'.Rs s ^ (-B.r + 1) * ∫ X, bracket X ^ ηb * S X)
+    (hJL' : ∫ X, bracket X ^ ηl * S X ≤ ϖl⁻¹ * ((1 + Cn * |CA|) ^ 2 * ε ^ (1 / 2 : ℝ)))
+    (hJB' : ∫ X, bracket X ^ ηb * S X ≤ ϖb⁻¹ * δ ^ (2 * ell))
+    (hI0 : 0 ≤ ∫ X, (bracket X ^ (ηb - B.r) + B'.Rs s ^ (-B.r + 1) * bracket X ^ (ηb - 1)) * S X) :
+    XnInner Wt (2 * P.k + 2) ηb ϖb (H.LEs B' s W) W ≤ |Ccr| * (ϖl⁻¹ * (1 + Cn * |CA|) ^ 2) * ε ^ (1
+    / 2 : ℝ) + Kb * B'.Rs s ^ (-B.r + 1) * δ ^ (2 * ell) := by
+  subst hS_def hW_def hW2_def hε_def hB'_def hKb hϖl_def hϖb_def hηl_def hηb_def
+  set ηb : ℝ := etaBar B.r with hηb_def
+  set ηl : ℝ := P.etaLow with hηl_def
+  set ϖb : ℝ := H.ϖ (2 * P.k + 2) ηb with hϖb_def
+  set ϖl : ℝ := H.ϖ (2 * P.k) ηl with hϖl_def
+  set Kb : ℝ := |Ccr| * ϖb⁻¹ with hKb
+  set B' : Background := B.atScale Q δ hR with hB'_def
+  set ε : ℝ := B'.eps Q δ s with hε_def
+  set W2 : MacroField := H.A2 W1hat s with hW2_def
+  set W : MacroField := W1 s + W2 with hW_def
+  set S : Vel 3 → ℝ := fun X ↦ ‖(W X).1‖ ^ 2 + (W X).2.1 ^ 2 + (W X).2.2 ^ 2 with hS_def
+  refine hcrit.trans ?_
+  refine (mul_le_mul_of_nonneg_right (le_abs_self Ccr) hI0).trans ?_
+  have := mul_le_mul_of_nonneg_left (hint_le.trans (add_le_add hJL'
+    (mul_le_mul_of_nonneg_left hJB' hRp))) (abs_nonneg Ccr)
+  refine this.trans (le_of_eq ?_)
+  simp only [hKb]
+  ring
+
+/-- Bound of the pairing of `K (W1hat - W1)` with `W` (step in the proof of `bar_macro_bound_bs`).
+-/
+private theorem bar_macro_bound_bs_hb {B : Background} {Q : CollisionOperator} {Wt : SpatialWeight}
+    {P : Parameters B Q} {H : MacroStability B Q Wt P} {ηb : ℝ} (hηb_def : ηb = etaBar B.r) {ηl : ℝ}
+    (hηl_def : ηl = P.etaLow) (hηle : ηl ≤ ηb) {ϖb : ℝ} (hϖb_def : ϖb = H.ϖ (2 * P.k + 2) ηb)
+    {ϖl : ℝ} (hϖl_def : ϖl = H.ϖ (2 * P.k) ηl) {ϖ0 : ℝ} (hϖ0_def : ϖ0 = H.ϖ 0 ηl) (hϖb0 : 0 < ϖb)
+    (hϖl0 : 0 < ϖl) (hϖ00 : 0 < ϖ0) (e2 : 2 * (P.k + 1) = 2 * P.k + 2) {CK : ℝ} (hCK0 : 0 ≤ CK)
+    (hCK : ∀ (f : MacroField), IsMacroRegular (etaBar B.r) f → H.X (2 * P.k + 2) (etaBar B.r) ((H.K
+    : MacroField → MacroField) f) ≤ CK * H.X 0 P.etaLow f) {c₀ : ℝ}
+    (hc₀_def : c₀ = √((1 + ϖ0) * ϖl⁻¹)) (hc₀0 : 0 ≤ c₀) {δ : ℝ} (hR : 1 ≤ δ ^ (-ellR Q.γ B.r))
+    {B' : Background} (hB'_def : B' = B.atScale Q δ hR) {W1hat : ℝ → MacroField}
+    (hW : IsMacroFamily ηb W1hat) {W1 : ℝ → MacroField} {s ε : ℝ} (hε_def : ε = B'.eps Q δ s)
+    (hpow : ∀ {a b : ℝ}, a ≤ b → ε ^ b ≤ ε ^ a) {W2 : MacroField} (hW2_def : W2 = H.A2 W1hat s)
+    (hW1l : IsMacroRegular ηl (W1 s)) {W : MacroField} (hW_def : W = W1 s + W2)
+    (hWs : IsMacroRegular ηb (W1 s + W2)) {xb : ℝ} (hxb_def : xb = H.X (2 * P.k + 2) ηb W)
+    (hxb1 : xb ≤ 1) (hx1 : H.X (2 * P.k) ηl (W1 s) ≤ ε ^ (2 / 3 : ℝ))
+    (hx1h : H.X (2 * P.k) ηl (W1hat s) ≤ ε ^ (2 / 3 : ℝ)) (hd : IsMacroRegular ηb (W1hat s - W1 s))
+    (hKr : IsMacroRegular ηb (H.K (W1hat s - W1 s))) :
+    XnInner Wt (2 * P.k + 2) ηb ϖb (H.K (W1hat s - W1 s)) W ≤ 2 * CK * c₀ * ε ^ (1 / 2 : ℝ) := by
+  subst hxb_def hW_def hW2_def hε_def hB'_def hc₀_def hϖ0_def hϖl_def hϖb_def hηl_def hηb_def
+  set ηb : ℝ := etaBar B.r with hηb_def
+  set ηl : ℝ := P.etaLow with hηl_def
+  set ϖb : ℝ := H.ϖ (2 * P.k + 2) ηb with hϖb_def
+  set ϖl : ℝ := H.ϖ (2 * P.k) ηl with hϖl_def
+  set ϖ0 : ℝ := H.ϖ 0 ηl with hϖ0_def
+  set c₀ : ℝ := √((1 + ϖ0) * ϖl⁻¹) with hc₀_def
+  set B' : Background := B.atScale Q δ hR with hB'_def
+  set ε : ℝ := B'.eps Q δ s with hε_def
+  set W2 : MacroField := H.A2 W1hat s with hW2_def
+  set W : MacroField := W1 s + W2 with hW_def
+  set xb : ℝ := H.X (2 * P.k + 2) ηb W with hxb_def
+  have h1 := abs_XnInner_le_bs Wt (P.k + 1) ηb hϖb0.le hKr hWs
+  rw [e2] at h1
+  have h2 := hCK _ hd
+  have h3 : H.X 0 ηl (W1hat s - W1 s) ≤ c₀ * H.X (2 * P.k) ηl (W1hat s - W1 s) :=
+    XnNorm_zero_le_bs Wt P.k ηl hϖ00.le hϖl0 (isMacroRegular_mono_bs hηle hd)
+  have h4 : H.X (2 * P.k) ηl (W1hat s - W1 s) ≤
+      H.X (2 * P.k) ηl (W1hat s) + H.X (2 * P.k) ηl (W1 s) :=
+    XnNorm_sub_le_bs Wt P.k ηl hϖl0.le (isMacroRegular_mono_bs hηle (hW.2.1 s).1) hW1l
+  have hX0 : 0 ≤ H.X 0 ηl (W1hat s - W1 s) := Real.sqrt_nonneg _
+  have hXK : 0 ≤ H.X (2 * P.k + 2) ηb (H.K (W1hat s - W1 s)) := Real.sqrt_nonneg _
+  have h5 : H.X 0 ηl (W1hat s - W1 s) ≤ c₀ * (2 * ε ^ (2 / 3 : ℝ)) :=
+    h3.trans (mul_le_mul_of_nonneg_left (h4.trans (by linarith)) hc₀0)
+  have h6 : ε ^ (2 / 3 : ℝ) ≤ ε ^ (1 / 2 : ℝ) := hpow (by norm_num)
+  calc XnInner Wt (2 * P.k + 2) ηb ϖb (H.K (W1hat s - W1 s)) W
+      ≤ H.X (2 * P.k + 2) ηb (H.K (W1hat s - W1 s)) * xb := (le_abs_self _).trans h1
+    _ ≤ H.X (2 * P.k + 2) ηb (H.K (W1hat s - W1 s)) * 1 :=
+        mul_le_mul_of_nonneg_left hxb1 hXK
+    _ ≤ CK * (c₀ * (2 * ε ^ (2 / 3 : ℝ))) := by
+        rw [mul_one]; exact h2.trans (mul_le_mul_of_nonneg_left h5 hCK0)
+    _ ≤ CK * (c₀ * (2 * ε ^ (1 / 2 : ℝ))) := by gcongr
+    _ = 2 * CK * c₀ * ε ^ (1 / 2 : ℝ) := by ring
+
+/-- Bound of the pairing of the macroscopic error with `W` (step in the proof of
+`bar_macro_bound_bs`). -/
+private theorem bar_macro_bound_bs_hc {B : Background} {Q : CollisionOperator} {Wt : SpatialWeight}
+    {P : Parameters B Q} (H : MacroStability B Q Wt P) {ηb : ℝ} (hηb_def : ηb = etaBar B.r) {ϖb : ℝ}
+    (hϖb_def : ϖb = H.ϖ (2 * P.k + 2) ηb) (hϖb0 : 0 < ϖb) (e2 : 2 * (P.k + 1) = 2 * P.k + 2)
+    {Cr : ℝ}
+    (hCr : ∀ (B' : Background), B.Sibling B' → ∀ (s : ℝ), 0 ≤ s → (XnNorm Wt (2 * (P.k + 1)) ηb ϖb
+    fun X ↦ (B'.Cs s X ^ 3 • B'.errorU s X, B'.Cs s X ^ 3 * B'.errorP s X, 0)) ≤ Cr * B'.Rs s ^
+    (-B.r)) {δ : ℝ} (hR : 1 ≤ δ ^ (-ellR Q.γ B.r)) {B' : Background}
+    (hB'_def : B' = B.atScale Q δ hR) (W1hat W1 : ℝ → MacroField) {s : ℝ} (hB : B.Sibling B')
+    (hs0 : 0 ≤ s) {ε : ℝ} (hε_def : ε = B'.eps Q δ s)
+    (hRs2 : (B.atScale Q δ hR).Rs s ^ (-B.r) ≤ ε ^ 2) (hpow : ∀ {a b : ℝ}, a ≤ b → ε ^ b ≤ ε ^ a)
+    {W2 : MacroField} (hW2_def : W2 = H.A2 W1hat s) {W : MacroField} (hW_def : W = W1 s + W2)
+    (hWs : IsMacroRegular ηb (W1 s + W2)) {xb : ℝ} (hxb_def : xb = H.X (2 * P.k + 2) ηb W)
+    (hxb1 : xb ≤ 1) (hDr : IsMacroRegular ηb (B'.errorMacro s)) :
+    -XnInner Wt (2 * P.k + 2) ηb ϖb (B'.errorMacro s) W ≤ |Cr| * ε ^ (1 / 2 : ℝ) := by
+  subst hxb_def hW_def hW2_def hε_def hB'_def hϖb_def hηb_def
+  set ηb : ℝ := etaBar B.r with hηb_def
+  set ϖb : ℝ := H.ϖ (2 * P.k + 2) ηb with hϖb_def
+  set B' : Background := B.atScale Q δ hR with hB'_def
+  set ε : ℝ := B'.eps Q δ s with hε_def
+  set W2 : MacroField := H.A2 W1hat s with hW2_def
+  set W : MacroField := W1 s + W2 with hW_def
+  set xb : ℝ := H.X (2 * P.k + 2) ηb W with hxb_def
+  have h1 := abs_XnInner_le_bs Wt (P.k + 1) ηb hϖb0.le hDr hWs
+  rw [e2] at h1
+  have h2 : XnNorm Wt (2 * P.k + 2) ηb ϖb (B'.errorMacro s) ≤ Cr * B'.Rs s ^ (-B.r) := by
+    have := hCr B' hB s hs0
+    rw [e2] at this
+    exact this
+  have hRr0 : 0 ≤ B'.Rs s ^ (-B.r) := Real.rpow_nonneg (B'.Rs_pos s).le _
+  have hD0 : 0 ≤ XnNorm Wt (2 * P.k + 2) ηb ϖb (B'.errorMacro s) := Real.sqrt_nonneg _
+  have h6 : ε ^ 2 ≤ ε ^ (1 / 2 : ℝ) := by
+    rw [show ε ^ 2 = ε ^ (2 : ℝ) by norm_cast]; exact hpow (by norm_num)
+  calc -XnInner Wt (2 * P.k + 2) ηb ϖb (B'.errorMacro s) W
+      ≤ XnNorm Wt (2 * P.k + 2) ηb ϖb (B'.errorMacro s) * xb := (neg_le_abs _).trans h1
+    _ ≤ XnNorm Wt (2 * P.k + 2) ηb ϖb (B'.errorMacro s) * 1 :=
+        mul_le_mul_of_nonneg_left hxb1 hD0
+    _ ≤ |Cr| * B'.Rs s ^ (-B.r) := by
+        rw [mul_one]; exact h2.trans (mul_le_mul_of_nonneg_right (le_abs_self _) hRr0)
+    _ ≤ |Cr| * ε ^ (1 / 2 : ℝ) :=
+        mul_le_mul_of_nonneg_left (hRs2.trans h6) (abs_nonneg _)
+
+/-- Sum of the bounds for the linear, `K` and error terms (step in the proof of
+`bar_macro_bound_bs`). -/
+private theorem bar_macro_bound_bs_hsum {B : Background} {Q : CollisionOperator}
+    {Wt : SpatialWeight} {P : Parameters B Q} {H : MacroStability B Q Wt P} {ηb : ℝ}
+    {ϖb ϖl : ℝ} {CA Ccr CK Cr Cn c₀ Ka : ℝ}
+    (hKa : Ka = |Ccr| * (ϖl⁻¹ * (1 + Cn * |CA|) ^ 2) + 2 * CK * c₀ + |Cr|) {Kb δ : ℝ}
+    {B' : Background} {W1hat W1 : ℝ → MacroField} {s ε : ℝ}
+    {W : MacroField}
+    (ha : XnInner Wt (2 * P.k + 2) ηb ϖb (H.LEs B' s W) W ≤ |Ccr| * (ϖl⁻¹ * (1 + Cn * |CA|) ^ 2) * ε
+    ^ (1 / 2 : ℝ) + Kb * B'.Rs s ^ (-B.r + 1) * δ ^ (2 * ell))
+    (hb : XnInner Wt (2 * P.k + 2) ηb ϖb (H.K (W1hat s - W1 s)) W ≤ 2 * CK * c₀ * ε ^ (1 / 2 : ℝ))
+    (hc : -XnInner Wt (2 * P.k + 2) ηb ϖb (B'.errorMacro s) W ≤ |Cr| * ε ^ (1 / 2 : ℝ)) : XnInner Wt
+    (2 * P.k + 2) ηb ϖb (H.LEs B' s W) W + XnInner Wt (2 * P.k + 2) ηb ϖb (H.K (W1hat s - W1 s)) W -
+    XnInner Wt (2 * P.k + 2) ηb ϖb (B'.errorMacro s) W ≤ Ka * ε ^ (1 / 2 : ℝ) + Kb * (B'.Rs s ^
+    (-B.r + 1) * δ ^ (2 * ell)) := by
+  have e : Ka * ε ^ (1 / 2 : ℝ) + Kb * (B'.Rs s ^ (-B.r + 1) * δ ^ (2 * ell)) =
+      (|Ccr| * (ϖl⁻¹ * (1 + Cn * |CA|) ^ 2) * ε ^ (1 / 2 : ℝ) +
+        Kb * B'.Rs s ^ (-B.r + 1) * δ ^ (2 * ell)) + 2 * CK * c₀ * ε ^ (1 / 2 : ℝ) +
+        |Cr| * ε ^ (1 / 2 : ℝ) := by simp only [hKa]; ring
+  rw [e]
+  linarith [ha, hb, hc]
+
 /-- **The macroscopic part of (9.66)–(9.67)** (BCGJVY §9.5.3, the bounds of `I_{L,M,1}`,
 `I_{L,M,4}`, `I_{E,M,η̄}`): under the hypotheses of `boot_bar_deriv_bs`, for `W = W₁ + W₂`,
 `d/ds κ‖W‖²_{X^{2k+2}_{η̄}} ≤ 2κ⟨W, (−I₁, −I₂, I₂)(F̃_m)⟩_{X^{2k+2}_{η̄}} + Cε_s^{1/2} +
@@ -252,16 +534,7 @@ theorem bar_macro_bound_bs (hQ : TransportAdmissible Q B.r) (H : MacroStability 
   obtain ⟨-, hb2, hb3⟩ := hboot
   have hNb0 := sq_nonneg (B'.YkNorm Wt s P.ν (2 * P.k + 2) ηb (Fm s))
   have hd2 : δ ^ (2 * ell) ≤ 1 := Real.rpow_le_one hδ.le hδle (by norm_num [ell])
-  have hxb2 : xb ^ 2 ≤ δ ^ (2 * ell) := by
-    have : kappa * xb ^ 2 ≤ δ ^ (2 * ell) := by
-      have h := hb3
-      simp only [energyBar] at h
-      linarith
-    have hk : (1 : ℝ) ≤ kappa := by unfold kappa; norm_num
-    have hx0 := sq_nonneg xb
-    calc xb ^ 2 = 1 * xb ^ 2 := (one_mul _).symm
-      _ ≤ kappa * xb ^ 2 := mul_le_mul_of_nonneg_right hk hx0
-      _ ≤ _ := this
+  have hxb2 : xb ^ 2 ≤ δ ^ (2 * ell) := bar_macro_bound_bs_hxb2 rfl hR rfl rfl rfl rfl hb3 hNb0
   have hxb1 : xb ≤ 1 := (pow_le_one_iff_of_nonneg hxb0 two_ne_zero).1 (hxb2.trans hd2)
   have hx1 : H.X (2 * P.k) ηl (W1 s) ≤ ε ^ (2 / 3 : ℝ) := by
     have h0 : 0 ≤ H.X (2 * P.k) ηl (W1 s) := Real.sqrt_nonneg _
@@ -275,16 +548,8 @@ theorem bar_macro_bound_bs (hQ : TransportAdmissible Q B.r) (H : MacroStability 
   have hε23 : ε ^ (2 / 3 : ℝ) ≤ ε ^ (2 / 3 - ell) := hpow (by norm_num [ell])
   have hε0p := Real.rpow_nonneg hε0.le (2 / 3 - ell)
   -- `‖W‖_{X^{2k}_{η_}} ≲ ε^{2/3−ℓ}`
-  have hXW : H.X (2 * P.k) ηl W ≤ (1 + Cn * |CA|) * ε ^ (2 / 3 - ell) := by
-    have h1 := XnNorm_add_le_bs Wt P.k ηl hϖl0.le hW1l hW2l
-    have h2 := hCn W2 hW2l
-    rw [e6] at h2
-    have h3 : H.X (2 * P.k) ηl W2 ≤ Cn * (|CA| * ε ^ (2 / 3 - ell)) :=
-      h2.trans (mul_le_mul_of_nonneg_left (hA6.trans (mul_le_mul_of_nonneg_right
-        (le_abs_self _) hε0p)) hCn0)
-    calc H.X (2 * P.k) ηl W ≤ H.X (2 * P.k) ηl (W1 s) + H.X (2 * P.k) ηl W2 := h1
-      _ ≤ ε ^ (2 / 3 - ell) + Cn * (|CA| * ε ^ (2 / 3 - ell)) := add_le_add (hx1.trans hε23) h3
-      _ = _ := by ring
+  have hXW : H.X (2 * P.k) ηl W ≤ (1 + Cn * |CA|) * ε ^ (2 / 3 - ell) := bar_macro_bound_bs_hXW rfl
+      rfl hϖl0 e6 hCn0 hCn hR rfl W1hat rfl rfl hW1l hW2l rfl hx1 hA6 hε23 hε0p
   -- (a) the critical term
   have hcrit := hcr B' hB hR01' s hs0 W hWs hWrad
   set S : Vel 3 → ℝ := fun X ↦ ‖(W X).1‖ ^ 2 + (W X).2.1 ^ 2 + (W X).2.2 ^ 2 with hS
@@ -309,44 +574,10 @@ theorem bar_macro_bound_bs (hQ : TransportAdmissible Q B.r) (H : MacroStability 
         _ = B.r := by ring
     linarith
   have hint_le : ∫ X, (bracket X ^ (ηb - B.r) + B'.Rs s ^ (-B.r + 1) * bracket X ^ (ηb - 1)) * S X ≤
-      (∫ X, bracket X ^ ηl * S X) + B'.Rs s ^ (-B.r + 1) * ∫ X, bracket X ^ ηb * S X := by
-    have iR : Integrable (fun X ↦ bracket X ^ ηl * S X +
-        B'.Rs s ^ (-B.r + 1) * (bracket X ^ ηb * S X)) := iL.add (iB.const_mul _)
-    have hsp : ∫ X, (bracket X ^ ηl * S X + B'.Rs s ^ (-B.r + 1) * (bracket X ^ ηb * S X)) =
-        (∫ X, bracket X ^ ηl * S X) + B'.Rs s ^ (-B.r + 1) * ∫ X, bracket X ^ ηb * S X := by
-      rw [integral_add iL (iB.const_mul _), integral_const_mul]
-    rw [← hsp]
-    refine integral_mono_of_nonneg (Eventually.of_forall fun X ↦ ?_) iR
-      (Eventually.of_forall fun X ↦ ?_)
-    · have := hS0 X
-      have h1 := Real.rpow_nonneg (bracket_pos X).le (ηb - B.r)
-      have h2 := Real.rpow_nonneg (bracket_pos X).le (ηb - 1)
-      positivity
-    · have hj := one_le_bracket X
-      have h1 : bracket X ^ (ηb - B.r) ≤ bracket X ^ ηl := Real.rpow_le_rpow_of_exponent_le hj hηr
-      have h2 : bracket X ^ (ηb - 1) ≤ bracket X ^ ηb :=
-          Real.rpow_le_rpow_of_exponent_le hj (by linarith)
-      change (bracket X ^ (ηb - B.r) + B'.Rs s ^ (-B.r + 1) * bracket X ^ (ηb - 1)) * S X ≤
-        bracket X ^ ηl * S X + B'.Rs s ^ (-B.r + 1) * (bracket X ^ ηb * S X)
-      have k1 := mul_le_mul_of_nonneg_right h1 (hS0 X)
-      have k2 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h2 (hS0 X)) hRp
-      have e : (bracket X ^ (ηb - B.r) + B'.Rs s ^ (-B.r + 1) * bracket X ^ (ηb - 1)) * S X =
-          bracket X ^ (ηb - B.r) * S X + B'.Rs s ^ (-B.r + 1) * (bracket X ^ (ηb - 1) * S X) :=
-              by ring
-      rw [e]
-      exact add_le_add k1 k2
-  have hJL' : ∫ X, bracket X ^ ηl * S X ≤ ϖl⁻¹ * ((1 + Cn * |CA|) ^ 2 * ε ^ (1 / 2 : ℝ)) := by
-    refine hJL.trans (mul_le_mul_of_nonneg_left ?_ (inv_nonneg.2 hϖl0.le))
-    rw [← H.X_sq_bs]
-    have hX0 : 0 ≤ H.X (2 * P.k) ηl W := Real.sqrt_nonneg _
-    calc H.X (2 * P.k) ηl W ^ 2 ≤ ((1 + Cn * |CA|) * ε ^ (2 / 3 - ell)) ^ 2 :=
-          pow_le_pow_left₀ hX0 hXW 2
-      _ = (1 + Cn * |CA|) ^ 2 * ε ^ (4 / 3 - 2 * ell) := by
-          have e : (ε ^ (2 / 3 - ell)) ^ 2 = ε ^ (4 / 3 - 2 * ell) := by
-            rw [← Real.rpow_natCast, ← Real.rpow_mul hε0.le]; congr 1; push_cast; ring
-          rw [mul_pow, e]
-      _ ≤ (1 + Cn * |CA|) ^ 2 * ε ^ (1 / 2 : ℝ) :=
-          mul_le_mul_of_nonneg_left (hpow (by norm_num [ell])) (sq_nonneg _)
+      (∫ X, bracket X ^ ηl * S X) + B'.Rs s ^ (-B.r + 1) * ∫ X, bracket X ^ ηb * S X :=
+      bar_macro_bound_bs_hint_le hS0 iL iB hRp hηr
+  have hJL' : ∫ X, bracket X ^ ηl * S X ≤ ϖl⁻¹ * ((1 + Cn * |CA|) ^ 2 * ε ^ (1 / 2 : ℝ)) :=
+      bar_macro_bound_bs_hJL' rfl rfl hϖl0 hR rfl W1hat W1 s rfl hε0 hpow rfl rfl hXW rfl hJL
   have hJB' : ∫ X, bracket X ^ ηb * S X ≤ ϖb⁻¹ * δ ^ (2 * ell) := by
     refine hJB.trans (mul_le_mul_of_nonneg_left ?_ (inv_nonneg.2 hϖb0.le))
     rw [← H.X_sq_bs]; exact hxb2
@@ -357,63 +588,20 @@ theorem bar_macro_bound_bs (hQ : TransportAdmissible Q B.r) (H : MacroStability 
       have h1 := Real.rpow_nonneg (bracket_pos X).le (ηb - B.r)
       have h2 := Real.rpow_nonneg (bracket_pos X).le (ηb - 1)
       positivity
-  have ha : XnInner Wt (2 * P.k + 2) ηb ϖb (H.LEs B' s W) W ≤
-      |Ccr| * (ϖl⁻¹ * (1 + Cn * |CA|) ^ 2) * ε ^ (1 / 2 : ℝ) +
-        Kb * B'.Rs s ^ (-B.r + 1) * δ ^ (2 * ell) := by
-    refine hcrit.trans ?_
-    refine (mul_le_mul_of_nonneg_right (le_abs_self Ccr) hI0).trans ?_
-    have := mul_le_mul_of_nonneg_left (hint_le.trans (add_le_add hJL'
-      (mul_le_mul_of_nonneg_left hJB' hRp))) (abs_nonneg Ccr)
-    refine this.trans (le_of_eq ?_)
-    simp only [hKb]
-    ring
+  have ha : XnInner Wt (2 * P.k + 2) ηb ϖb (H.LEs B' s W) W ≤ |Ccr| * (ϖl⁻¹ * (1 + Cn * |CA|) ^ 2) *
+      ε ^ (1 / 2 : ℝ) + Kb * B'.Rs s ^ (-B.r + 1) * δ ^ (2 * ell) := bar_macro_bound_bs_ha rfl rfl
+      rfl rfl hKb hR rfl W1hat W1 rfl rfl rfl hcrit rfl hRp hint_le hJL' hJB' hI0
   -- (b) the `K_k` term
   have hd : IsMacroRegular ηb (W1hat s - W1 s) := isMacroRegular_sub_bs (hW.2.1 s).1 hW1
   have hKr : IsMacroRegular ηb (H.K (W1hat s - W1 s)) := (H.K_regular _).1
-  have hb : XnInner Wt (2 * P.k + 2) ηb ϖb (H.K (W1hat s - W1 s)) W ≤
-      2 * CK * c₀ * ε ^ (1 / 2 : ℝ) := by
-    have h1 := abs_XnInner_le_bs Wt (P.k + 1) ηb hϖb0.le hKr hWs
-    rw [e2] at h1
-    have h2 := hCK _ hd
-    have h3 : H.X 0 ηl (W1hat s - W1 s) ≤ c₀ * H.X (2 * P.k) ηl (W1hat s - W1 s) :=
-      XnNorm_zero_le_bs Wt P.k ηl hϖ00.le hϖl0 (isMacroRegular_mono_bs hηle hd)
-    have h4 : H.X (2 * P.k) ηl (W1hat s - W1 s) ≤
-        H.X (2 * P.k) ηl (W1hat s) + H.X (2 * P.k) ηl (W1 s) :=
-      XnNorm_sub_le_bs Wt P.k ηl hϖl0.le (isMacroRegular_mono_bs hηle (hW.2.1 s).1) hW1l
-    have hX0 : 0 ≤ H.X 0 ηl (W1hat s - W1 s) := Real.sqrt_nonneg _
-    have hXK : 0 ≤ H.X (2 * P.k + 2) ηb (H.K (W1hat s - W1 s)) := Real.sqrt_nonneg _
-    have h5 : H.X 0 ηl (W1hat s - W1 s) ≤ c₀ * (2 * ε ^ (2 / 3 : ℝ)) :=
-      h3.trans (mul_le_mul_of_nonneg_left (h4.trans (by linarith)) hc₀0)
-    have h6 : ε ^ (2 / 3 : ℝ) ≤ ε ^ (1 / 2 : ℝ) := hpow (by norm_num)
-    calc XnInner Wt (2 * P.k + 2) ηb ϖb (H.K (W1hat s - W1 s)) W
-        ≤ H.X (2 * P.k + 2) ηb (H.K (W1hat s - W1 s)) * xb := (le_abs_self _).trans h1
-      _ ≤ H.X (2 * P.k + 2) ηb (H.K (W1hat s - W1 s)) * 1 :=
-          mul_le_mul_of_nonneg_left hxb1 hXK
-      _ ≤ CK * (c₀ * (2 * ε ^ (2 / 3 : ℝ))) := by
-          rw [mul_one]; exact h2.trans (mul_le_mul_of_nonneg_left h5 hCK0)
-      _ ≤ CK * (c₀ * (2 * ε ^ (1 / 2 : ℝ))) := by gcongr
-      _ = 2 * CK * c₀ * ε ^ (1 / 2 : ℝ) := by ring
+  have hb : XnInner Wt (2 * P.k + 2) ηb ϖb (H.K (W1hat s - W1 s)) W ≤ 2 * CK * c₀ * ε ^ (1 / 2 : ℝ)
+      := bar_macro_bound_bs_hb rfl rfl hηle rfl rfl rfl hϖb0 hϖl0 hϖ00 e2 hCK0 hCK rfl hc₀0 hR rfl
+      hW rfl hpow rfl hW1l rfl hWs rfl hxb1 hx1 hx1h hd hKr
   -- (c) the profile error
   have hDr : IsMacroRegular ηb (B'.errorMacro s) := B.isMacroRegular_errorMacro_bs hB hs0 le_rfl
-  have hc : -XnInner Wt (2 * P.k + 2) ηb ϖb (B'.errorMacro s) W ≤ |Cr| * ε ^ (1 / 2 : ℝ) := by
-    have h1 := abs_XnInner_le_bs Wt (P.k + 1) ηb hϖb0.le hDr hWs
-    rw [e2] at h1
-    have h2 : XnNorm Wt (2 * P.k + 2) ηb ϖb (B'.errorMacro s) ≤ Cr * B'.Rs s ^ (-B.r) := by
-      have := hCr B' hB s hs0
-      rw [e2] at this
-      exact this
-    have hRr0 : 0 ≤ B'.Rs s ^ (-B.r) := Real.rpow_nonneg (B'.Rs_pos s).le _
-    have hD0 : 0 ≤ XnNorm Wt (2 * P.k + 2) ηb ϖb (B'.errorMacro s) := Real.sqrt_nonneg _
-    have h6 : ε ^ 2 ≤ ε ^ (1 / 2 : ℝ) := by
-      rw [show ε ^ 2 = ε ^ (2 : ℝ) by norm_cast]; exact hpow (by norm_num)
-    calc -XnInner Wt (2 * P.k + 2) ηb ϖb (B'.errorMacro s) W
-        ≤ XnNorm Wt (2 * P.k + 2) ηb ϖb (B'.errorMacro s) * xb := (neg_le_abs _).trans h1
-      _ ≤ XnNorm Wt (2 * P.k + 2) ηb ϖb (B'.errorMacro s) * 1 :=
-          mul_le_mul_of_nonneg_left hxb1 hD0
-      _ ≤ |Cr| * B'.Rs s ^ (-B.r) := by
-          rw [mul_one]; exact h2.trans (mul_le_mul_of_nonneg_right (le_abs_self _) hRr0)
-      _ ≤ |Cr| * ε ^ (1 / 2 : ℝ) :=
-          mul_le_mul_of_nonneg_left (hRs2.trans h6) (abs_nonneg _)
+  have hc : -XnInner Wt (2 * P.k + 2) ηb ϖb (B'.errorMacro s) W ≤ |Cr| * ε ^ (1 / 2 : ℝ) :=
+      bar_macro_bound_bs_hc H rfl rfl hϖb0 e2 hCr hR rfl W1hat W1 hB hs0 rfl hRs2 hpow rfl rfl hWs
+      rfl hxb1 hDr
   -- combine
   refine ⟨kappa * (2 * XnInner Wt (2 * P.k + 2) ηb ϖb (dtW (fun τ ↦ W1 τ + H.A2 W1hat τ) s) W),
     hder.const_mul kappa, ?_⟩
@@ -422,16 +610,10 @@ theorem bar_macro_bound_bs (hQ : TransportAdmissible Q B.r) (H : MacroStability 
   have hε12 := Real.rpow_nonneg hε0.le (1 / 2 : ℝ)
   have hRd : 0 ≤ B'.Rs s ^ (-B.r + 1) * δ ^ (2 * ell) :=
     mul_nonneg hRp (Real.rpow_nonneg hδ.le _)
-  have hsum : XnInner Wt (2 * P.k + 2) ηb ϖb (H.LEs B' s W) W +
-      XnInner Wt (2 * P.k + 2) ηb ϖb (H.K (W1hat s - W1 s)) W -
-      XnInner Wt (2 * P.k + 2) ηb ϖb (B'.errorMacro s) W ≤
-      Ka * ε ^ (1 / 2 : ℝ) + Kb * (B'.Rs s ^ (-B.r + 1) * δ ^ (2 * ell)) := by
-    have e : Ka * ε ^ (1 / 2 : ℝ) + Kb * (B'.Rs s ^ (-B.r + 1) * δ ^ (2 * ell)) =
-        (|Ccr| * (ϖl⁻¹ * (1 + Cn * |CA|) ^ 2) * ε ^ (1 / 2 : ℝ) +
-          Kb * B'.Rs s ^ (-B.r + 1) * δ ^ (2 * ell)) + 2 * CK * c₀ * ε ^ (1 / 2 : ℝ) +
-          |Cr| * ε ^ (1 / 2 : ℝ) := by simp only [hKa]; ring
-    rw [e]
-    linarith [ha, hb, hc]
+  have hsum : XnInner Wt (2 * P.k + 2) ηb ϖb (H.LEs B' s W) W + XnInner Wt (2 * P.k + 2) ηb ϖb (H.K
+      (W1hat s - W1 s)) W - XnInner Wt (2 * P.k + 2) ηb ϖb (B'.errorMacro s) W ≤ Ka * ε ^ (1 / 2 :
+      ℝ) + Kb * (B'.Rs s ^ (-B.r + 1) * δ ^ (2 * ell)) := bar_macro_bound_bs_hsum hKa ha
+      hb hc
   have := mul_le_mul_of_nonneg_left hsum (by positivity : (0 : ℝ) ≤ 2 * kappa)
   have hKK : 2 * kappa * (Ka * ε ^ (1 / 2 : ℝ) + Kb * (B'.Rs s ^ (-B.r + 1) * δ ^ (2 * ell))) ≤
       2 * kappa * (Ka + Kb) * ε ^ (1 / 2 : ℝ) +

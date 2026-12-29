@@ -512,6 +512,7 @@ private def rsProdSub (T : X →L[𝕜] X) (μs : ℕ → 𝕜) : ℕ → X →L
   | n + 1 => (T - μs n • 1) * rsProdSub T μs n
 
 omit [CompleteSpace X] in
+/-- The operator commutes with the products of its shifts. -/
 private theorem rs_commute_prodSub (T : X →L[𝕜] X) (μs : ℕ → 𝕜) (n : ℕ) :
     Commute T (rsProdSub T μs n) := by
   induction n with
@@ -582,6 +583,7 @@ theorem finite_spectrum_inter (hT : IsCompactOperator T) {ε : ℝ} (hε : 0 < �
   exact rs_false_of_increasing hT hε V (fun n ↦ ContinuousLinearMap.isClosed_ker (P n)) hmono
     hstrict hinv μs hge hstep
 
+/-- The spectrum of a compact operator is countable. -/
 theorem countable_spectrum (hT : IsCompactOperator T) : (spectrum 𝕜 T).Countable := by
   have hsub : spectrum 𝕜 T ⊆
       {0} ∪ ⋃ n : ℕ, {z ∈ spectrum 𝕜 T | 1 / ((n : ℝ) + 1) ≤ ‖z‖} := by

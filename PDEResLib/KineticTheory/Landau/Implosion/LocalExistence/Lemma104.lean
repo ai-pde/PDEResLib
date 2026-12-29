@@ -341,7 +341,7 @@ theorem deltaW_inner (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (hν : 
 /-- (10.25b) for `k ≥ 1` (BCGJVY App. C.4): the commutators `[D_{α,β}, Δ_W]` are lower order,
 `|⟨[D_{α,β}, Δ_W] h, D_{α,β} h⟩| ≤ ¼‖⟨X⟩⟨V̊⟩²h‖²_{Y^{k+1}_{η̄}} + C_k ‖⟨X⟩⟨V̊⟩²h‖²_{Y^k_{η̄}}`
 (derivatives of `φ₁, C̄_s, ⟨X⟩, ⟨V̊⟩`, Lemma C.2/Corollary C.3), summed with (10.25a) for each
-`D_{α,β} h`. -/
+`D_{α,β} h`. **Not proved yet**; only `deltaW_inner_k` uses it. -/
 theorem deltaW_inner_k_pos (B : Background) (Wt : SpatialWeight) (ν : ℝ) (hν : 0 < ν)
     (hν1 : ν ≤ 1) (k : ℕ) (hk : 0 < k) : ∃ Ck : ℝ, ∀ B', B.Sibling B' → ∀ s, 0 ≤ s →
       ∀ h : PhaseFn, ContDiff ℝ (⊤ : ℕ∞) (fun p : Vel 3 × Vel 3 ↦ h p.1 p.2) →

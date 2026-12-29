@@ -61,6 +61,7 @@ def flatReflect : E →L[ℝ] E :=
 theorem flatScale_one : flatScale ℓ v 1 = flatReflect ℓ v :=
   rfl
 
+/-- Formula for the reflection across the hyperplane `ℓ = 0` along `v`. -/
 theorem flatReflect_apply (x : E) : flatReflect ℓ v x = x - (2 * ℓ x) • v := by
   rw [← flatScale_one, flatScale_apply]
   norm_num
@@ -86,6 +87,7 @@ theorem coe_flatReflect_eq_reflectAlong : ⇑(flatReflect ℓ v) = reflectAlong 
 def flatReflectEquiv : E ≃L[ℝ] E :=
   flatScaleEquiv hv one_ne_zero
 
+/-- The reflection equivalence has the reflection as its underlying map. -/
 @[simp]
 theorem coe_flatReflectEquiv : ⇑(flatReflectEquiv hv) = flatReflect ℓ v :=
   rfl
@@ -125,28 +127,36 @@ def evenExtensionDeriv {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (Df : E → E →L[ℝ] F) : E → E →L[ℝ] F :=
   scaledExtensionDeriv ℓ v 1 Df
 
+/-- The fold map is the identity on the half-space `ℓ > 0`. -/
 theorem flatFold_of_pos {x : E} (hx : 0 < ℓ x) : flatFold ℓ v x = x :=
   ite_eq_left hx
 
+/-- The fold map is the reflection where `ℓ ≤ 0`. -/
 theorem flatFold_of_nonpos {x : E} (hx : ℓ x ≤ 0) : flatFold ℓ v x = flatReflect ℓ v x :=
   ite_eq_right (not_lt.2 hx)
 
+/-- The even extension is composition with the fold map. -/
 theorem evenExtension_eq_comp {F : Type*} (f : E → F) :
     evenExtension ℓ v f = f ∘ flatFold ℓ v :=
   scaledExtension_eq_comp 1 f
 
+/-- The even extension agrees with `f` on the half-space `ℓ > 0`. -/
 theorem evenExtension_of_pos {F : Type*} (f : E → F) {x : E} (hx : 0 < ℓ x) :
     evenExtension ℓ v f x = f x :=
   scaledExtension_of_pos 1 f hx
 
+/-- Where `ℓ ≤ 0`, the even extension is `f` at the reflected point. -/
 theorem evenExtension_of_nonpos {F : Type*} (f : E → F) {x : E} (hx : ℓ x ≤ 0) :
     evenExtension ℓ v f x = f (flatReflect ℓ v x) :=
   scaledExtension_of_nonpos 1 f hx
 
+/-- The derivative of the even extension agrees with `Df` on the half-space `ℓ > 0`. -/
 theorem evenExtensionDeriv_of_pos {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (Df : E → E →L[ℝ] F) {x : E} (hx : 0 < ℓ x) : evenExtensionDeriv ℓ v Df x = Df x :=
   scaledExtensionDeriv_of_pos 1 Df hx
 
+/-- Where `ℓ ≤ 0`, the derivative of the even extension is `Df` at the reflected point composed with
+the reflection. -/
 theorem evenExtensionDeriv_of_nonpos {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (Df : E → E →L[ℝ] F) {x : E} (hx : ℓ x ≤ 0) :
     evenExtensionDeriv ℓ v Df x = (Df (flatReflect ℓ v x)).comp (flatReflect ℓ v) :=
@@ -164,6 +174,8 @@ theorem evenExtension_flatReflect {F : Type*} (f : E → F) {x : E} (hx : 0 < �
   rw [evenExtension_of_nonpos f (by rw [apply_flatReflect hv]; linarith),
     flatReflect_flatReflect hv]
 
+/-- At a reflected point, the derivative of the even extension is `Df x` composed with the
+reflection. -/
 theorem evenExtensionDeriv_flatReflect {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (Df : E → E →L[ℝ] F) {x : E} (hx : 0 < ℓ x) :
     evenExtensionDeriv ℓ v Df (flatReflect ℓ v x) = (Df x).comp (flatReflect ℓ v) := by
@@ -174,6 +186,7 @@ variable [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] {μ : Meas
   [μ.IsAddHaarMeasure] {U : Opens E}
 
 omit hv [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
+/-- The fold map is measurable. -/
 theorem measurable_flatFold : Measurable (flatFold ℓ v) :=
   measurable_scaledFold
 

@@ -44,7 +44,8 @@ section Sequences
 
 omit [Fintype d] in
 /-- Young's inequality for nonnegative real sequences, from `summable_sq_conv`/`tsum_sq_conv_le`. -/
-private theorem sqrt_tsum_sq_conv_le_of_nonneg {x y : (d → ℤ) → ℝ} (hx0 : ∀ k, 0 ≤ x k) (hy0 : ∀ k, 0 ≤ y k)
+private theorem sqrt_tsum_sq_conv_le_of_nonneg {x y : (d → ℤ) → ℝ} (hx0 : ∀ k, 0 ≤ x k)
+    (hy0 : ∀ k, 0 ≤ y k)
     (hx : Summable x) (hy : Summable fun k ↦ y k ^ 2) :
     (∀ k, Summable fun m ↦ x m * y (k - m)) ∧
       (Summable fun k ↦ (∑' m, x m * y (k - m)) ^ 2) ∧

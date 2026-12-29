@@ -389,7 +389,8 @@ theorem memLp_compTaylorFamily (hjk : j ≤ k) (hD : ∀ i ≤ j, MemLp (D i) p 
   have hΦm : AEMeasurable Φ (μ.restrict U) := hΦ.continuousOn.aemeasurable U.isOpen.measurableSet
   have hdV := map_restrict_le_smul_restrict_of_mapsTo U.isOpen.measurableSet
     V.isOpen.measurableSet hΦm hmaps hdom
-  obtain ⟨hmeas, hle⟩ := compTaylorFamily_aux hjk (fun i hi ↦ (hD i hi).aestronglyMeasurable) hΦ hmaps hdom hM
+  obtain ⟨hmeas, hle⟩ :=
+    compTaylorFamily_aux hjk (fun i hi ↦ (hD i hi).aestronglyMeasurable) hΦ hmaps hdom hM
   have hg : MemLp (fun x ↦ max M 1 ^ j * ∑ c : OrderedFinpartition j, ‖D c.length (Φ x)‖) p
       (μ.restrict U) := by
     refine MemLp.const_mul (memLp_finsetSum (Finset.univ : Finset (OrderedFinpartition j))
@@ -515,6 +516,8 @@ theorem HasWeakFTaylorSeriesUpTo.comp_of_det_ne_zero (h : HasWeakFTaylorSeriesUp
     (exists_map_restrict_le_smul_of_det_ne_zero (hΦ.of_le (by exact_mod_cast hk)) hinj hdet)
 
 omit [CompleteSpace F] in
+/-- If `|det DΦ| ≥ c` and `Φ` is injective, the image under `Φ` of the measure on `U` is at most
+`c⁻¹ μ`. -/
 private theorem map_restrict_le_of_le_abs_det' (hk : 1 ≤ k) (hΦ : ContDiffOn ℝ k Φ U)
     (hinj : InjOn Φ U) {c : ℝ} (hc : 0 < c) (hdet : ∀ x ∈ U, c ≤ |(fderiv ℝ Φ x).det|) :
     (μ.restrict U).map Φ ≤ ENNReal.ofReal c⁻¹ • μ :=

@@ -155,7 +155,7 @@ theorem HasAngularTailBound.exists_nonIsotropicEnergy_mul_schwartz_le
     exact le_min (h₁.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg _)))
       (h₂.trans (le_max_right _ _))
   obtain ⟨D, hD, hdif⟩ := h.exists_nonIsotropicEnergy_mul_le_of_diff_sq hd hs hγ hk hkin
-    q.continuous.measurable (sq_nonneg _) hU hq hdiff
+    (sq_nonneg _) hU hq hdiff
   obtain ⟨A, hA, hweight⟩ :=
     exists_lintegral_weighted_sq_le_nonIsotropicEnergy h.measurable_ang hd hs₀ ha haπ hc hlow hkin
   refine ⟨D * (1 + A), by finiteness, fun g hg ↦ ?_⟩
@@ -259,7 +259,8 @@ theorem exists_enorm_sq_ofSchwartz_maxwellianPower_le_nonIsotropicEnergy
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ g : 𝓢(Vel 3, ℝ),
       ‖(PDEResLib.BesselPotentialSpace.ofSchwartz (SchwartzMap.smulLeftCLM ℂ
           (stdMaxwellianPowerSchwartz 3 ρ hρ : Vel 3 → ℂ)
-            (g.postcompCLM Complex.ofRealCLM)) : PDEResLib.BesselPotentialSpace (Vel 3) ℂ s 2)‖ₑ ^ 2 ≤
+            (g.postcompCLM Complex.ofRealCLM)) :
+            PDEResLib.BesselPotentialSpace (Vel 3) ℂ s 2)‖ₑ ^ 2 ≤
       D * nonIsotropicEnergy K g := by
   let R := K.regularizedPower 0
   have hkR (r : ℝ) : R.kin r = 1 := by simp [R, CollisionKernel.regularizedPower]
@@ -291,7 +292,8 @@ theorem exists_enorm_sq_ofSchwartz_maxwellianPower_le_nonIsotropicEnergy
   have hu (v : Vel 3) : u v = bracket v ^ (γ / 2) * g v :=
     SchwartzMap.smulLeftCLM_apply_apply hw g v
   have hχ (v : Vel 3) : χ v = (bracket v ^ (-γ / 2) : ℝ) * G v :=
-    SchwartzMap.smulLeftCLM_apply_apply (PDEResLib.BesselPotentialSpace.hasTemperateGrowth_bracket_rpow _) G v
+    SchwartzMap.smulLeftCLM_apply_apply
+      (PDEResLib.BesselPotentialSpace.hasTemperateGrowth_bracket_rpow _) G v
   have he : SchwartzMap.smulLeftCLM ℂ (χ : Vel 3 → ℂ) U =
       SchwartzMap.smulLeftCLM ℂ (G : Vel 3 → ℂ) (g.postcompCLM Complex.ofRealCLM) := by
     ext v
@@ -352,7 +354,8 @@ theorem exists_nonIsotropicEnergy_regularizedZero_mul_maxwellianPower_le
   have hq (v : Vel 3) : q v = bracket v ^ (-γ / 2) * stdMaxwellian 3 v ^ ρ := by
     unfold q Q
     rw [SchwartzMap.postcompCLM_apply, Complex.reCLM_apply,
-      SchwartzMap.smulLeftCLM_apply_apply (PDEResLib.BesselPotentialSpace.hasTemperateGrowth_bracket_rpow _),
+      SchwartzMap.smulLeftCLM_apply_apply
+      (PDEResLib.BesselPotentialSpace.hasTemperateGrowth_bracket_rpow _),
       stdMaxwellianPowerSchwartz_apply, smul_eq_mul, ← Complex.ofReal_mul, Complex.ofReal_re]
   obtain ⟨B, hB, hmult⟩ := hC.exists_nonIsotropicEnergy_mul_schwartz_le
     (by decide) hs.le hs' (by norm_num; linarith) hkin hk ha haπ hc hlo q

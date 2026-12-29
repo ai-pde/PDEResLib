@@ -228,7 +228,8 @@ theorem integrableOn_viscous_integrand (hu : MemLp u 2 P.μ) {h : ℝ → V}
       P.gardingForm t (P.incVW (u t)) (h t) + κ * r (u t) (h t)) (Ioo 0 P.T) := by
   have hA := P.memLp_viscousAdjointDual κ r hh
   refine ((hA.norm.integrable_mul hu.norm).mono'
-    ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ hA.aestronglyMeasurable hu.aestronglyMeasurable)
+    ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ hA.aestronglyMeasurable
+    hu.aestronglyMeasurable)
     (Eventually.of_forall fun t ↦ ContinuousLinearMap.le_opNorm _ _)).congr ?_
   exact Eventually.of_forall fun t ↦ by simp only [ContinuousLinearMap.id_apply,
     viscousAdjointDual_apply]
@@ -279,10 +280,13 @@ the pivot space; truncated or projected problems share it. -/
 structure NegPart (ι : V →L[ℝ] Lp ℝ 2 ν) where
   /-- The negative part `v ↦ v₋` on `V`. -/
   negPart : V → V
+  /-- The negative part is continuous on `V`. -/
   continuous_negPart : Continuous negPart
   /-- The constant in `‖v₋‖_V ≤ C ‖v‖_V`. -/
   negPartConst : ℝ
+  /-- The bound `‖v₋‖_V ≤ C ‖v‖_V`. -/
   norm_negPart_le : ∀ v, ‖negPart v‖ ≤ negPartConst * ‖v‖
+  /-- In `L²`, the negative part is `min(ι v, 0)`. -/
   ι_negPart : ∀ v, ι (negPart v) = ι v ⊓ 0
 
 namespace NegPart

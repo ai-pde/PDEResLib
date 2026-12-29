@@ -515,6 +515,141 @@ section Slice
 
 variable (hγ : 0 ≤ γ) (hc : LandauCoercive γ) (ht : LandauTrilinear γ)
 
+include hc ht in
+/-- Bound of the two main terms, with the derivative on one of the arguments of `N` (step in the
+proof of `slice_est`). -/
+private theorem slice_est_hmain' {Wt : SpatialWeight} {B : Background} {α β : MI} {n : ℕ}
+    (hn_def : n = α.abs + β.abs) {L : CollisionOperator} (hL_def : L = landau γ hγ hc ht) {C0 : ℝ}
+    (hC00 : 0 ≤ C0)
+    (hC0 : ∀ (hc : LandauCoercive γ) (ht : LandauTrilinear γ) (B : Background) (s : ℝ) (X : Vel 3)
+    (f g : PhaseFn) (h : Vel 3 → ℝ), IsSchwartzFn (f X) → IsSchwartzFn (g X) → IsSchwartzFn h → |∫ V
+    : Vel 3, B.nonlinColl (landau γ hγ hc ht) s f g X V * h V| ≤ C0 * (B.Cs s X)⁻¹ ^ 3 * l2Norm (f
+    X) * sigmaLoc γ (B.Cs s X) (B.Ubar X) (g X) * sigmaLoc γ (B.Cs s X) (B.Ubar X) h) {Kl : ℝ}
+    (hKl : ∀ (B' : Background), B.Sibling B' → ∀ (s : ℝ), 0 ≤ s → ∀ (X : Vel 3), ∀ q ∈ miPairs n,
+    (B'.Cs s X)⁻¹ ^ 3 * l2Norm (B'.Dab Wt s q.1 q.2 (mm B' s) X) ≤ Kl) {Ks : ℝ} (hKs0 : 0 ≤ Ks)
+    (hKs : ∀ (B' : Background), B.Sibling B' → ∀ (s : ℝ), 0 ≤ s → ∀ (X : Vel 3), ∀ q ∈ miPairs n,
+    (B'.Cs s X)⁻¹ ^ 3 * sigmaLoc γ (B'.Cs s X) (B'.Ubar X) (B'.Dab Wt s q.1 q.2 (mm B' s) X) ≤ Ks *
+    √(B'.Cs s X ^ (γ + 3))) {K3 : ℝ}
+    (hK3 : ∀ (c : ℝ), 0 < c → ∀ (u : Vel 3) (h : Vel 3 → ℝ), IsSchwartzFn h → l2Norm h * √(c ^ (γ +
+    3)) ≤ √K3 * sigmaLoc γ c u h) {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s)
+    {η : ℝ} {g : PhaseFn} {X : Vel 3} {c : ℝ} (hc_def : c = B'.Cs s X) {u : Vel 3}
+    (hu_def : u = B'.Ubar X) (hcpos : 0 < c) {m : PhaseFn} (hm_def : m = mm B' s)
+    {D : PhaseFn → PhaseFn} (hD_def : D = B'.Dab Wt s α β) {h : Vel 3 → ℝ} (hh_def : h = D g X)
+    {N : PhaseFn → PhaseFn → PhaseFn} (hN_def : N = B'.nonlinColl L s)
+    (hDg : IsPhaseRegular η (B'.Dab Wt s α β g)) (hh : IsSchwartzFn h) (hmX : IsSchwartzFn (m X))
+    {σ : (Vel 3 → ℝ) → ℝ} (hσ_def : σ = sigmaLoc γ c u) {b : ℝ}
+    (hb_def : b = (sigmaLocSq γ c u h).toReal) (hyb : σ h ^ 2 = b) (hy0 : 0 ≤ σ h) :
+    |∫ V, N m (D g) X V * h V| + |∫ V, N (D g) m X V * h V| ≤ C0 * (Kl + Ks * √K3) * b := by
+  subst hb_def hσ_def hN_def hh_def hD_def hm_def hu_def hc_def hL_def hn_def
+  set n : ℕ := α.abs + β.abs with hn_def
+  set L : CollisionOperator := landau γ hγ hc ht with hL_def
+  set c : ℝ := B'.Cs s X with hc_def
+  set u : Vel 3 := B'.Ubar X with hu_def
+  set m : PhaseFn := mm B' s with hm_def
+  set D : PhaseFn → PhaseFn := B'.Dab Wt s α β with hD_def
+  set h : Vel 3 → ℝ := D g X with hh_def
+  set N : PhaseFn → PhaseFn → PhaseFn := B'.nonlinColl L s with hN_def
+  set σ : (Vel 3 → ℝ) → ℝ := sigmaLoc γ c u with hσ_def
+  set b : ℝ := (sigmaLocSq γ c u h).toReal with hb_def
+  have e1 := hC0 hc ht B' s X m (D g) h hmX (hDg.schwartzFn X) hh
+  have e2 := hC0 hc ht B' s X (D g) m h (hDg.schwartzFn X) hmX hh
+  have f1 : c⁻¹ ^ 3 * l2Norm (m X) ≤ Kl := by
+    have := hKl B' hB' s hs X (0, 0) (PhaseCalc.mem_miPairs.2 (by simp [MI.abs]))
+    rwa [L55.Dab_zero] at this
+  have f2 : c⁻¹ ^ 3 * σ (m X) ≤ Ks * √(c ^ (γ + 3)) := by
+    have := hKs B' hB' s hs X (0, 0) (PhaseCalc.mem_miPairs.2 (by simp [MI.abs]))
+    rwa [L55.Dab_zero] at this
+  have f3 := hK3 c hcpos u h hh
+  have hl0 : 0 ≤ l2Norm h := Real.sqrt_nonneg _
+  have hlm : 0 ≤ l2Norm (m X) := Real.sqrt_nonneg _
+  have hc3 : 0 ≤ c⁻¹ ^ 3 := by positivity
+  have g1 : C0 * c⁻¹ ^ 3 * l2Norm (m X) * σ (D g X) * σ h ≤ C0 * Kl * b := by
+    rw [← hyb]
+    calc C0 * c⁻¹ ^ 3 * l2Norm (m X) * σ (D g X) * σ h =
+          C0 * (c⁻¹ ^ 3 * l2Norm (m X)) * σ h ^ 2 := by simp only [h]; ring
+      _ ≤ C0 * Kl * σ h ^ 2 := by gcongr
+  have g2 : C0 * c⁻¹ ^ 3 * l2Norm h * σ (m X) * σ h ≤ C0 * (Ks * √K3) * b := by
+    rw [← hyb]
+    calc C0 * c⁻¹ ^ 3 * l2Norm h * σ (m X) * σ h =
+          C0 * l2Norm h * (c⁻¹ ^ 3 * σ (m X)) * σ h := by ring
+      _ ≤ C0 * l2Norm h * (Ks * √(c ^ (γ + 3))) * σ h := by gcongr
+      _ = C0 * Ks * (l2Norm h * √(c ^ (γ + 3))) * σ h := by ring
+      _ ≤ C0 * Ks * (√K3 * σ h) * σ h := by gcongr
+      _ = C0 * (Ks * √K3) * σ h ^ 2 := by ring
+  have : C0 * (Kl + Ks * √K3) * b = C0 * Kl * b + C0 * (Ks * √K3) * b := by ring
+  rw [this]
+  exact add_le_add (e1.trans g1) (e2.trans g2)
+
+/-- Bound of the commutator of `D` with `N(·, m)` by lower-order terms (step in the proof of
+`slice_est`). -/
+private theorem slice_est_hE2 {Wt : SpatialWeight} {B : Background} {α β : MI} {n : ℕ}
+    (hn_def : n = α.abs + β.abs) {L : CollisionOperator} (hL_def : L = landau γ hγ hc ht)
+    {C2 Ks : ℝ} (hKs0 : 0 ≤ Ks)
+    (hKs : ∀ (B' : Background), B.Sibling B' → ∀ (s : ℝ), 0 ≤ s → ∀ (X : Vel 3), ∀ q ∈ miPairs n,
+    (B'.Cs s X)⁻¹ ^ 3 * sigmaLoc γ (B'.Cs s X) (B'.Ubar X) (B'.Dab Wt s q.1 q.2 (mm B' s) X) ≤ Ks *
+    √(B'.Cs s X ^ (γ + 3))) {K3 : ℝ}
+    (hK3 : ∀ (c : ℝ), 0 < c → ∀ (u : Vel 3) (h : Vel 3 → ℝ), IsSchwartzFn h → l2Norm h * √(c ^ (γ +
+    3)) ≤ √K3 * sigmaLoc γ c u h) {A2 : ℝ} (hA2_def : A2 = |C2| * (Ks * √K3)) {B' : Background}
+    (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s) {g : PhaseFn} {X : Vel 3} {c : ℝ}
+    (hc_def : c = B'.Cs s X) {u : Vel 3} (hu_def : u = B'.Ubar X) (hcpos : 0 < c) {m : PhaseFn}
+    (hm_def : m = mm B' s) {D : PhaseFn → PhaseFn} (hD_def : D = B'.Dab Wt s α β) {h : Vel 3 → ℝ}
+    (hh_def : h = D g X) {N : PhaseFn → PhaseFn → PhaseFn} (hN_def : N = B'.nonlinColl L s)
+    (hmL : LocDecay (jt (mm B' s))) (hgL : LocDecay (jt g)) (hh : IsSchwartzFn h)
+    (hgS : ∀ p : MI × MI, IsSchwartzFn (B'.Dab Wt s p.1 p.2 g X)) {σ : (Vel 3 → ℝ) → ℝ}
+    (hσ_def : σ = sigmaLoc γ c u) (hy0 : 0 ≤ σ h) {F2 : Finset ((MI × MI) × MI × MI)}
+    (hF2_def : F2 = (leibnizPairs α β).filter fun q ↦ q.1 ≠ (α, β))
+    (hC2 : ∀ (B' : Background), B.Sibling B' → ∀ (s : ℝ), 0 ≤ s → ∀ (f g : PhaseFn), LocDecay (jt f)
+    → LocDecay (jt g) → ∀ (h : Vel 3 → ℝ), IsSchwartzFn h → ∀ (X : Vel 3), |∫ V : Vel 3, (B'.Dab Wt
+    s α β (B'.nonlinColl (landau γ hγ hc ht) s f g) X V - B'.nonlinColl (landau γ hγ hc ht) s
+    (B'.Dab Wt s α β f) g X V) * h V| ≤ C2 * ∑ q ∈ F2, (B'.Cs s X)⁻¹ ^ 3 * l2Norm (B'.Dab Wt s q.1.1
+    q.1.2 f X) * sigmaLoc γ (B'.Cs s X) (B'.Ubar X) (B'.Dab Wt s q.2.1 q.2.2 g X) * sigmaLoc γ
+    (B'.Cs s X) (B'.Ubar X) h) : |∫ V, (D (N g m) X V - N (D g) m X V) * h V| ≤ A2 * ∑ q ∈ F2, σ
+    (B'.Dab Wt s q.1.1 q.1.2 g X) * σ h := by
+  subst hF2_def hσ_def hN_def hh_def hD_def hm_def hu_def hc_def hA2_def hL_def hn_def
+  set n : ℕ := α.abs + β.abs with hn_def
+  set L : CollisionOperator := landau γ hγ hc ht with hL_def
+  set A2 : ℝ := |C2| * (Ks * √K3) with hA2_def
+  set c : ℝ := B'.Cs s X with hc_def
+  set u : Vel 3 := B'.Ubar X with hu_def
+  set m : PhaseFn := mm B' s with hm_def
+  set D : PhaseFn → PhaseFn := B'.Dab Wt s α β with hD_def
+  set h : Vel 3 → ℝ := D g X with hh_def
+  set N : PhaseFn → PhaseFn → PhaseFn := B'.nonlinColl L s with hN_def
+  set σ : (Vel 3 → ℝ) → ℝ := sigmaLoc γ c u with hσ_def
+  set F2 : Finset ((MI × MI) × MI × MI) :=
+    (leibnizPairs α β).filter fun q ↦ q.1 ≠ (α, β) with hF2_def
+  refine (hC2 B' hB' s hs g m hgL hmL h hh X).trans ?_
+  have hsum : ∑ q ∈ F2, c⁻¹ ^ 3 * l2Norm (B'.Dab Wt s q.1.1 q.1.2 g X) *
+      σ (B'.Dab Wt s q.2.1 q.2.2 m X) * σ h ≤
+      (Ks * √K3) * ∑ q ∈ F2, σ (B'.Dab Wt s q.1.1 q.1.2 g X) * σ h := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum fun q hq ↦ ?_
+    have hq' := (Finset.mem_filter.1 hq).1
+    have f2 := hKs B' hB' s hs X q.2 (mem_leibniz hq').2.1
+    have f3 := hK3 c hcpos u _ (hgS q.1)
+    have hl0 : 0 ≤ l2Norm (B'.Dab Wt s q.1.1 q.1.2 g X) := Real.sqrt_nonneg _
+    calc c⁻¹ ^ 3 * l2Norm (B'.Dab Wt s q.1.1 q.1.2 g X) * σ (B'.Dab Wt s q.2.1 q.2.2 m X) * σ h
+        = l2Norm (B'.Dab Wt s q.1.1 q.1.2 g X) * (c⁻¹ ^ 3 * σ (B'.Dab Wt s q.2.1 q.2.2 m X)) *
+            σ h := by ring
+      _ ≤ l2Norm (B'.Dab Wt s q.1.1 q.1.2 g X) * (Ks * √(c ^ (γ + 3))) * σ h :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left f2 hl0) hy0
+      _ = Ks * (l2Norm (B'.Dab Wt s q.1.1 q.1.2 g X) * √(c ^ (γ + 3))) * σ h := by ring
+      _ ≤ Ks * (√K3 * σ (B'.Dab Wt s q.1.1 q.1.2 g X)) * σ h :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left f3 hKs0) hy0
+      _ = _ := by ring
+  have hpos : 0 ≤ ∑ q ∈ F2, c⁻¹ ^ 3 * l2Norm (B'.Dab Wt s q.1.1 q.1.2 g X) *
+      σ (B'.Dab Wt s q.2.1 q.2.2 m X) * σ h := Finset.sum_nonneg fun q _ ↦ by
+    have := sigmaLoc_nonneg (γ := γ) c u (B'.Dab Wt s q.2.1 q.2.2 m X)
+    have : 0 ≤ l2Norm (B'.Dab Wt s q.1.1 q.1.2 g X) := Real.sqrt_nonneg _
+    positivity
+  calc C2 * ∑ q ∈ F2, c⁻¹ ^ 3 * l2Norm (B'.Dab Wt s q.1.1 q.1.2 g X) *
+        σ (B'.Dab Wt s q.2.1 q.2.2 m X) * σ h
+      ≤ |C2| * ∑ q ∈ F2, c⁻¹ ^ 3 * l2Norm (B'.Dab Wt s q.1.1 q.1.2 g X) *
+        σ (B'.Dab Wt s q.2.1 q.2.2 m X) * σ h :=
+        mul_le_mul_of_nonneg_right (le_abs_self _) hpos
+    _ ≤ |C2| * ((Ks * √K3) * ∑ q ∈ F2, σ (B'.Dab Wt s q.1.1 q.1.2 g X) * σ h) := by gcongr
+    _ = _ := by ring
+
 /-- **(6.11) pointwise in `X`**: with `h = D_{α,β}g(X, ·)`,
 `∫ D_{α,β}(L_M g) h ≤ −C̄_γ‖P_m h‖²_σ + δ‖h‖²_σ + C Σ_{lower} ‖D_{α',β'}g‖²_σ`, and
 `|∫ D_{α,β}(L_M g) h| ≲ ‖h‖²_σ + Σ_{lower} ‖D_{α',β'}g‖²_σ`. -/
@@ -620,36 +755,9 @@ theorem slice_est (Wt : SpatialWeight) (B : Background) (α β : MI) {δ : ℝ} 
     rw [e]
     have := linColl_coercive_local hγ hc ht B' s (D g) X fun Y ↦ hDg.schwartzFn Y
     rwa [sigmaNormSq_landau] at this
-  have hmain' : |∫ V, N m (D g) X V * h V| + |∫ V, N (D g) m X V * h V| ≤
-      C0 * (Kl + Ks * √K3) * b := by
-    have e1 := hC0 hc ht B' s X m (D g) h hmX (hDg.schwartzFn X) hh
-    have e2 := hC0 hc ht B' s X (D g) m h (hDg.schwartzFn X) hmX hh
-    have f1 : c⁻¹ ^ 3 * l2Norm (m X) ≤ Kl := by
-      have := hKl B' hB' s hs X (0, 0) (PhaseCalc.mem_miPairs.2 (by simp [MI.abs]))
-      rwa [L55.Dab_zero] at this
-    have f2 : c⁻¹ ^ 3 * σ (m X) ≤ Ks * √(c ^ (γ + 3)) := by
-      have := hKs B' hB' s hs X (0, 0) (PhaseCalc.mem_miPairs.2 (by simp [MI.abs]))
-      rwa [L55.Dab_zero] at this
-    have f3 := hK3 c hcpos u h hh
-    have hl0 : 0 ≤ l2Norm h := Real.sqrt_nonneg _
-    have hlm : 0 ≤ l2Norm (m X) := Real.sqrt_nonneg _
-    have hc3 : 0 ≤ c⁻¹ ^ 3 := by positivity
-    have g1 : C0 * c⁻¹ ^ 3 * l2Norm (m X) * σ (D g X) * σ h ≤ C0 * Kl * b := by
-      rw [← hyb]
-      calc C0 * c⁻¹ ^ 3 * l2Norm (m X) * σ (D g X) * σ h =
-            C0 * (c⁻¹ ^ 3 * l2Norm (m X)) * σ h ^ 2 := by simp only [h]; ring
-        _ ≤ C0 * Kl * σ h ^ 2 := by gcongr
-    have g2 : C0 * c⁻¹ ^ 3 * l2Norm h * σ (m X) * σ h ≤ C0 * (Ks * √K3) * b := by
-      rw [← hyb]
-      calc C0 * c⁻¹ ^ 3 * l2Norm h * σ (m X) * σ h =
-            C0 * l2Norm h * (c⁻¹ ^ 3 * σ (m X)) * σ h := by ring
-        _ ≤ C0 * l2Norm h * (Ks * √(c ^ (γ + 3))) * σ h := by gcongr
-        _ = C0 * Ks * (l2Norm h * √(c ^ (γ + 3))) * σ h := by ring
-        _ ≤ C0 * Ks * (√K3 * σ h) * σ h := by gcongr
-        _ = C0 * (Ks * √K3) * σ h ^ 2 := by ring
-    have : C0 * (Kl + Ks * √K3) * b = C0 * Kl * b + C0 * (Ks * √K3) * b := by ring
-    rw [this]
-    exact add_le_add (e1.trans g1) (e2.trans g2)
+  have hmain' : |∫ V, N m (D g) X V * h V| + |∫ V, N (D g) m X V * h V| ≤ C0 * (Kl + Ks * √K3) * b
+      := slice_est_hmain' hγ hc ht rfl rfl hC00 hC0 hKl hKs0 hKs hK3 hB' hs rfl rfl hcpos rfl rfl
+      rfl rfl hDg hh hmX rfl rfl hyb hy0
   -- the commutators (Lemma 5.5)
   set F1 := (leibnizPairs α β).filter fun q ↦ q.2 ≠ (α, β)
   set F2 := (leibnizPairs α β).filter fun q ↦ q.1 ≠ (α, β)
@@ -679,39 +787,9 @@ theorem slice_est (Wt : SpatialWeight) (B : Background) (α β : MI) {δ : ℝ} 
           mul_le_mul_of_nonneg_right (le_abs_self _) hpos
       _ ≤ |C1| * (Kl * ∑ q ∈ F1, σ (B'.Dab Wt s q.2.1 q.2.2 g X) * σ h) := by gcongr
       _ = _ := by ring
-  have hE2 : |∫ V, (D (N g m) X V - N (D g) m X V) * h V| ≤
-      A2 * ∑ q ∈ F2, σ (B'.Dab Wt s q.1.1 q.1.2 g X) * σ h := by
-    refine (hC2 B' hB' s hs g m hgL hmL h hh X).trans ?_
-    have hsum : ∑ q ∈ F2, c⁻¹ ^ 3 * l2Norm (B'.Dab Wt s q.1.1 q.1.2 g X) *
-        σ (B'.Dab Wt s q.2.1 q.2.2 m X) * σ h ≤
-        (Ks * √K3) * ∑ q ∈ F2, σ (B'.Dab Wt s q.1.1 q.1.2 g X) * σ h := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_le_sum fun q hq ↦ ?_
-      have hq' := (Finset.mem_filter.1 hq).1
-      have f2 := hKs B' hB' s hs X q.2 (mem_leibniz hq').2.1
-      have f3 := hK3 c hcpos u _ (hgS q.1)
-      have hl0 : 0 ≤ l2Norm (B'.Dab Wt s q.1.1 q.1.2 g X) := Real.sqrt_nonneg _
-      calc c⁻¹ ^ 3 * l2Norm (B'.Dab Wt s q.1.1 q.1.2 g X) * σ (B'.Dab Wt s q.2.1 q.2.2 m X) * σ h
-          = l2Norm (B'.Dab Wt s q.1.1 q.1.2 g X) * (c⁻¹ ^ 3 * σ (B'.Dab Wt s q.2.1 q.2.2 m X)) *
-              σ h := by ring
-        _ ≤ l2Norm (B'.Dab Wt s q.1.1 q.1.2 g X) * (Ks * √(c ^ (γ + 3))) * σ h :=
-            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left f2 hl0) hy0
-        _ = Ks * (l2Norm (B'.Dab Wt s q.1.1 q.1.2 g X) * √(c ^ (γ + 3))) * σ h := by ring
-        _ ≤ Ks * (√K3 * σ (B'.Dab Wt s q.1.1 q.1.2 g X)) * σ h :=
-            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left f3 hKs0) hy0
-        _ = _ := by ring
-    have hpos : 0 ≤ ∑ q ∈ F2, c⁻¹ ^ 3 * l2Norm (B'.Dab Wt s q.1.1 q.1.2 g X) *
-        σ (B'.Dab Wt s q.2.1 q.2.2 m X) * σ h := Finset.sum_nonneg fun q _ ↦ by
-      have := sigmaLoc_nonneg (γ := γ) c u (B'.Dab Wt s q.2.1 q.2.2 m X)
-      have : 0 ≤ l2Norm (B'.Dab Wt s q.1.1 q.1.2 g X) := Real.sqrt_nonneg _
-      positivity
-    calc C2 * ∑ q ∈ F2, c⁻¹ ^ 3 * l2Norm (B'.Dab Wt s q.1.1 q.1.2 g X) *
-          σ (B'.Dab Wt s q.2.1 q.2.2 m X) * σ h
-        ≤ |C2| * ∑ q ∈ F2, c⁻¹ ^ 3 * l2Norm (B'.Dab Wt s q.1.1 q.1.2 g X) *
-          σ (B'.Dab Wt s q.2.1 q.2.2 m X) * σ h :=
-          mul_le_mul_of_nonneg_right (le_abs_self _) hpos
-      _ ≤ |C2| * ((Ks * √K3) * ∑ q ∈ F2, σ (B'.Dab Wt s q.1.1 q.1.2 g X) * σ h) := by gcongr
-      _ = _ := by ring
+  have hE2 : |∫ V, (D (N g m) X V - N (D g) m X V) * h V| ≤ A2 * ∑ q ∈ F2, σ (B'.Dab Wt s q.1.1
+      q.1.2 g X) * σ h := slice_est_hE2 hγ hc ht rfl rfl hKs0 hKs hK3 rfl hB' hs rfl rfl hcpos rfl
+      rfl rfl rfl hmL hgL hh hgS rfl hy0 rfl hC2
   -- Young
   have Y1 : A1 * ∑ q ∈ F1, σ (B'.Dab Wt s q.2.1 q.2.2 g X) * σ h ≤
         δ / 2 * b + M ^ 2 * A1 ^ 2 / (2 * δ) * S ∧
@@ -1036,6 +1114,92 @@ theorem Dab_linColl_estimate (k : ℕ) (η : ℝ) {δ : ℝ} (hδ : 0 < δ) :
             (B'.YLamNormSq (landau γ hγ hc ht) s η (B'.Dab Wt s p.1 p.2 g)).toReal := by
   exact Dab_linColl_estimate' hγ hc ht B Wt k η hδ
 
+include γ hγ hc ht in
+/-- Sums of lower-order terms are bounded by `S`, with the coefficient `yCoeff` (step in the proof
+of `linColl_Yk_estimate`). -/
+private theorem linColl_Yk_estimate_hlow {k : ℕ} {η : ℝ} {L : CollisionOperator}
+    (hL_def : L = landau γ hγ hc ht) {ν : ℝ} (hν : 0 < ν) (hν1 : ν ≤ 1) {B' : Background} {s : ℝ}
+    {g : PhaseFn} {D : MI × MI → PhaseFn → PhaseFn} (hD_def : D = fun p h ↦ B'.Dab Wt s p.1 p.2 h)
+    {N : PhaseFn → ℝ} (hN_def : N = fun h ↦ (B'.YLamNormSq L s η h).toReal)
+    (hPR : ∀ p : MI × MI, IsPhaseRegular η (D p g))
+    (hfin : ∀ {h : PhaseFn}, IsPhaseRegular η h → B'.YLamNormSq L s η h < ⊤) {x : MI × MI → ℝ}
+    (hx_def : x = fun p ↦ N (D p g)) (hx0 : ∀ p, 0 ≤ x p) {S : ℝ}
+    (hS : S = if k = 0 then 0 else (B'.YkLamNormSq L Wt s ν (k - 1) η g).toReal) :
+    ∀ p ∈ miPairs k, ∀ A : Finset (MI × MI), (∀ q ∈ A, q.1.abs + q.2.abs < p.1.abs + p.2.abs) →
+    Background.yCoeff ν k p.1 p.2 * ∑ q ∈ A, x q ≤ (k.factorial : ℝ) * S := by
+  subst hS hx_def hN_def hD_def hL_def
+  set L : CollisionOperator := landau γ hγ hc ht with hL_def
+  set D : MI × MI → PhaseFn → PhaseFn := fun p h ↦ B'.Dab Wt s p.1 p.2 h with hD_def
+  set N : PhaseFn → ℝ := fun h ↦ (B'.YLamNormSq L s η h).toReal with hN_def
+  set x : MI × MI → ℝ := fun p ↦ N (D p g) with hx_def
+  set S : ℝ := if k = 0 then 0 else (B'.YkLamNormSq L Wt s ν (k - 1) η g).toReal with hS
+  intro p hp A hA
+  have hpk := PhaseCalc.mem_miPairs.1 hp
+  by_cases hk : k = 0
+  · have : A = ∅ := Finset.eq_empty_of_forall_notMem fun q hq ↦ by
+      have := hA q hq; omega
+    simp [this, hS, hk]
+  have hAsub : A ⊆ miPairs (k - 1) := fun q hq ↦
+    PhaseCalc.mem_miPairs.2 (by have := hA q hq; omega)
+  have hS' : S = ∑ q ∈ miPairs (k - 1), Background.yCoeff ν (k - 1) q.1 q.2 * x q := by
+    rw [hS, ite_eq_right hk]
+    exact YkLamNormSq_toReal_mc B' L Wt s hν (k - 1) η fun q _ ↦ hfin (hPR q)
+  rw [hS', Finset.mul_sum, Finset.mul_sum]
+  calc ∑ q ∈ A, Background.yCoeff ν k p.1 p.2 * x q
+      ≤ ∑ q ∈ A, (k.factorial : ℝ) * (Background.yCoeff ν (k - 1) q.1 q.2 * x q) :=
+        Finset.sum_le_sum fun q hq ↦ by
+          rw [← mul_assoc]
+          exact mul_le_mul_of_nonneg_right (yCoeff_le_fact_mc hν hν1 hpk (hA q hq)) (hx0 q)
+    _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hAsub fun q _ _ ↦
+        mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (Implosion.Background.yCoeff_nonneg_ml hν _ _
+            _) (hx0 q))
+
+include γ hγ hc ht in
+/-- Bound of `N cm` by `Ms` (step in the proof of `linColl_Yk_estimate`). -/
+private theorem linColl_Yk_estimate_R3 {η : ℝ} {L : CollisionOperator}
+    (hL_def : L = landau γ hγ hc ht) {C2 : MI × MI → ℝ} {B' : Background} {s : ℝ} {g : PhaseFn}
+    {D : MI × MI → PhaseFn → PhaseFn} (hD : D = fun p h ↦ B'.Dab Wt s p.1 p.2 h) {N : PhaseFn → ℝ}
+    (hN : N = fun h ↦ (B'.YLamNormSq L s η h).toReal)
+    (hPR : ∀ p : MI × MI, IsPhaseRegular η (D p g))
+    (hfin : ∀ {h : PhaseFn}, IsPhaseRegular η h → B'.YLamNormSq L s η h < ⊤) {x : MI × MI → ℝ}
+    (hx : x = fun p ↦ N (D p g)) {p : MI × MI} {Dg : PhaseFn} (hDg_def : Dg = D p g)
+    {PDg : Vel 3 → Vel 3 → ℝ} (hPDg_def : PDg = B'.projMacro s Dg) {DPg : PhaseFn}
+    (hDPg_def : DPg = D p (B'.projMacro s g)) {cm : PhaseFn}
+    (hcm_def : cm = fun X V ↦ DPg X V - PDg X V)
+    (h3 : (B'.YLamNormSq L s η fun X V ↦ B'.Dab Wt s p.1 p.2 (B'.projMacro s g) X V - B'.projMacro s
+    (B'.Dab Wt s p.1 p.2 g) X V) ≤ ENNReal.ofReal (C2 p) * ∑ p_1 ∈ miPairs (p.1.abs + p.2.abs - 1),
+    if p.1.abs + p.2.abs = 0 then 0 else B'.YLamNormSq L s η (B'.Dab Wt s p_1.1 p_1.2 g)) {Ms : ℝ}
+    (hMs : Ms = ∑ q ∈ miPairs (p.1.abs + p.2.abs - 1), if p.1.abs + p.2.abs = 0 then 0 else x q) :
+    N cm ≤ max (C2 p) 0 * Ms := by
+  subst hMs hcm_def hDPg_def hPDg_def hDg_def hx hN hD hL_def
+  set L : CollisionOperator := landau γ hγ hc ht with hL_def
+  set D : MI × MI → PhaseFn → PhaseFn := fun p h ↦ B'.Dab Wt s p.1 p.2 h with hD
+  set N : PhaseFn → ℝ := fun h ↦ (B'.YLamNormSq L s η h).toReal with hN
+  set x : MI × MI → ℝ := fun p ↦ N (D p g) with hx
+  set Dg : PhaseFn := D p g with hDg_def
+  set PDg : Vel 3 → Vel 3 → ℝ := B'.projMacro s Dg with hPDg_def
+  set DPg : PhaseFn := D p (B'.projMacro s g) with hDPg_def
+  set cm : PhaseFn := fun X V ↦ DPg X V - PDg X V with hcm_def
+  set Ms : ℝ := ∑ q ∈ miPairs (p.1.abs + p.2.abs - 1), if p.1.abs + p.2.abs = 0 then 0 else x q with
+      hMs
+  have hfs : ∑ q ∈ miPairs (p.1.abs + p.2.abs - 1), (if p.1.abs + p.2.abs = 0 then 0 else
+      B'.YLamNormSq L s η (B'.Dab Wt s q.1 q.2 g)) ≠ ⊤ :=
+    (ENNReal.sum_lt_top.2 fun q _ ↦ by
+      split_ifs
+      · exact ENNReal.zero_lt_top
+      · exact hfin (hPR q)).ne
+  have := ENNReal.toReal_mono (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+    (lt_top_iff_ne_top.2 hfs)).ne h3
+  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal', ENNReal.toReal_sum fun q _ ↦ by
+    split_ifs
+    · exact ENNReal.zero_ne_top
+    · exact (hfin (hPR q)).ne] at this
+  refine this.trans (le_of_eq ?_)
+  rw [hMs]
+  congr 1
+  refine Finset.sum_congr rfl fun q _ ↦ ?_
+  split_ifs <;> simp [hx, hN, hD]
+
 /-- **BCGJVY Lemma 6.5**, first claim: `⟨L_M g, g⟩_{Y^k_η} ≤ −(C̄_γ/3)‖g‖²_{Y^k_{Λ,η}} +
 C̄_γ‖P_M g‖²_{Y^k_{Λ,η}} + 1_{k>0} C_k ‖g‖²_{Y^{k−1}_{Λ,η}}`, with `C_k` independent of
 `ν ∈ (0, 1]`, `s ≥ 0` and `R₀ ≥ 1`. -/
@@ -1071,29 +1235,9 @@ theorem linColl_Yk_estimate (k : ℕ) (η : ℝ) : ∃ Ck : ℝ, 0 ≤ Ck ∧ �
   have hx0 : ∀ p, 0 ≤ x p := fun p ↦ ENNReal.toReal_nonneg
   -- the lower-order sums
   set S : ℝ := if k = 0 then 0 else (B'.YkLamNormSq L Wt s ν (k - 1) η g).toReal with hS
-  have hlow : ∀ p ∈ miPairs k, ∀ A : Finset (MI × MI),
-      (∀ q ∈ A, q.1.abs + q.2.abs < p.1.abs + p.2.abs) →
-      Background.yCoeff ν k p.1 p.2 * ∑ q ∈ A, x q ≤ (k.factorial : ℝ) * S := by
-    intro p hp A hA
-    have hpk := PhaseCalc.mem_miPairs.1 hp
-    by_cases hk : k = 0
-    · have : A = ∅ := Finset.eq_empty_of_forall_notMem fun q hq ↦ by
-        have := hA q hq; omega
-      simp [this, hS, hk]
-    have hAsub : A ⊆ miPairs (k - 1) := fun q hq ↦
-      PhaseCalc.mem_miPairs.2 (by have := hA q hq; omega)
-    have hS' : S = ∑ q ∈ miPairs (k - 1), Background.yCoeff ν (k - 1) q.1 q.2 * x q := by
-      rw [hS, ite_eq_right hk]
-      exact YkLamNormSq_toReal_mc B' L Wt s hν (k - 1) η fun q _ ↦ hfin (hPR q)
-    rw [hS', Finset.mul_sum, Finset.mul_sum]
-    calc ∑ q ∈ A, Background.yCoeff ν k p.1 p.2 * x q
-        ≤ ∑ q ∈ A, (k.factorial : ℝ) * (Background.yCoeff ν (k - 1) q.1 q.2 * x q) :=
-          Finset.sum_le_sum fun q hq ↦ by
-            rw [← mul_assoc]
-            exact mul_le_mul_of_nonneg_right (yCoeff_le_fact_mc hν hν1 hpk (hA q hq)) (hx0 q)
-      _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hAsub fun q _ _ ↦
-          mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (Implosion.Background.yCoeff_nonneg_ml hν _ _
-              _) (hx0 q))
+  have hlow : ∀ p ∈ miPairs k, ∀ A : Finset (MI × MI), (∀ q ∈ A, q.1.abs + q.2.abs < p.1.abs +
+      p.2.abs) → Background.yCoeff ν k p.1 p.2 * ∑ q ∈ A, x q ≤ (k.factorial : ℝ) * S :=
+      linColl_Yk_estimate_hlow hγ hc ht Wt rfl hν hν1 rfl rfl hPR hfin rfl hx0 hS
   -- the estimate for one pair
   have hpair : ∀ p ∈ miPairs k, Background.yCoeff ν k p.1 p.2 *
       B'.YkInner Wt s 1 0 η (D p (B'.linColl L s g)) (D p g) ≤
@@ -1154,24 +1298,8 @@ theorem linColl_Yk_estimate (k : ℕ) (η : ℝ) : ∃ Ck : ℝ, 0 ≤ Ck ∧ �
     have h3 := hC2 p B' hB s hs hmeas g hg
     set Ms : ℝ := ∑ q ∈ miPairs (p.1.abs + p.2.abs - 1),
       if p.1.abs + p.2.abs = 0 then 0 else x q with hMs
-    have R3 : N cm ≤ max (C2 p) 0 * Ms := by
-      have hfs : ∑ q ∈ miPairs (p.1.abs + p.2.abs - 1), (if p.1.abs + p.2.abs = 0 then 0 else
-          B'.YLamNormSq L s η (B'.Dab Wt s q.1 q.2 g)) ≠ ⊤ :=
-        (ENNReal.sum_lt_top.2 fun q _ ↦ by
-          split_ifs
-          · exact ENNReal.zero_lt_top
-          · exact hfin (hPR q)).ne
-      have := ENNReal.toReal_mono (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-        (lt_top_iff_ne_top.2 hfs)).ne h3
-      rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal', ENNReal.toReal_sum fun q _ ↦ by
-        split_ifs
-        · exact ENNReal.zero_ne_top
-        · exact (hfin (hPR q)).ne] at this
-      refine this.trans (le_of_eq ?_)
-      rw [hMs]
-      congr 1
-      refine Finset.sum_congr rfl fun q _ ↦ ?_
-      split_ifs <;> simp [hx, hN, hD]
+    have R3 : N cm ≤ max (C2 p) 0 * Ms := linColl_Yk_estimate_R3 hγ hc ht Wt rfl hD hN hPR hfin hx
+        rfl rfl rfl rfl h3 hMs
     have hMs0 : 0 ≤ Ms := Finset.sum_nonneg fun q _ ↦ by
       split_ifs
       · exact le_rfl

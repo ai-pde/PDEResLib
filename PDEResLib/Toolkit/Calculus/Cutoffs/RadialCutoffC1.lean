@@ -14,15 +14,15 @@ For `0 < r < R` and a ramp parameter `0 < δ < 1/2` we build a `C¹` function
 * `‖fderiv ℝ cutoff x‖ ≤ 1 / mass ≤ 1 / ((1 − 2δ)(R − r))` everywhere, and `fderiv = 0` on the open
   ball `‖x − x₀‖ < r` (and for `‖x − x₀‖ > R`).
 
-As `δ → 0` the gradient bound tends to the optimal Lipschitz value `1/(R − r)` of the piecewise linear
-cutoff `(R − |x|)/(R − r)`, which is what is needed to obtain sharp constants (e.g. the Caccioppoli
-constant `4/r²` on `B_r ⊆ B_{2r}`) from `C¹` cutoffs by a limiting argument. With `δ = 1/4` the bound
-is `2/(R − r)`.
+As `δ → 0` the gradient bound tends to the optimal Lipschitz value `1/(R − r)` of the piecewise
+linear cutoff `(R − |x|)/(R − r)`, which is what is needed to obtain sharp constants (e.g. the
+Caccioppoli constant `4/r²` on `B_r ⊆ B_{2r}`) from `C¹` cutoffs by a limiting argument. With
+`δ = 1/4` the bound is `2/(R − r)`.
 
 Construction: the radial profile is `g(t) = 1 − (∫_r^t ρ)/(∫_r^R ρ)` for the continuous trapezoid
-`ρ = max 0 (min 1 (min ((t−r)/(δ(R−r))) ((R−t)/(δ(R−r)))))`, which is `C¹` by the fundamental theorem
-of calculus with `|g'| ≤ 1/∫_r^R ρ` and `∫_r^R ρ ≥ (1 − 2δ)(R − r)`; the cutoff is `g(‖x − x₀‖)`,
-which is `C¹` because `g` is constant near `t = 0`.
+`ρ = max 0 (min 1 (min ((t−r)/(δ(R−r))) ((R−t)/(δ(R−r)))))`, which is `C¹` by the fundamental
+theorem of calculus with `|g'| ≤ 1/∫_r^R ρ` and `∫_r^R ρ ≥ (1 − 2δ)(R − r)`; the cutoff is
+`g(‖x − x₀‖)`, which is `C¹` because `g` is constant near `t = 0`.
 -/
 
 open Set Filter Topology
@@ -38,26 +38,32 @@ noncomputable def rho (r R δ : ℝ) (t : ℝ) : ℝ :=
 
 variable {r R δ t : ℝ}
 
+/-- The ramp density `rho` is continuous. -/
 theorem continuous_rho : Continuous (rho r R δ) := by
   unfold rho
   fun_prop
 
+/-- The ramp density `rho` is nonnegative. -/
 theorem rho_nonneg : 0 ≤ rho r R δ t := le_max_left _ _
 
+/-- The ramp density `rho` is at most `1`. -/
 theorem rho_le_one : rho r R δ t ≤ 1 := max_le zero_le_one (min_le_left _ _)
 
+/-- The ramp density `rho` vanishes on `(-∞, r]`. -/
 theorem rho_eq_zero_of_le (hpos : 0 < δ * (R - r)) (ht : t ≤ r) : rho r R δ t = 0 := by
   unfold rho
   apply max_eq_left
   have h : (t - r) / (δ * (R - r)) ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith) hpos.le
   exact (min_le_right _ _).trans ((min_le_left _ _).trans h)
 
+/-- The ramp density `rho` vanishes on `[R, ∞)`. -/
 theorem rho_eq_zero_of_ge (hpos : 0 < δ * (R - r)) (ht : R ≤ t) : rho r R δ t = 0 := by
   unfold rho
   apply max_eq_left
   have h : (R - t) / (δ * (R - r)) ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith) hpos.le
   exact (min_le_right _ _).trans ((min_le_right _ _).trans h)
 
+/-- The ramp density `rho` equals `1` away from the two ramps, on `[r + δ(R - r), R - δ(R - r)]`. -/
 theorem rho_eq_one (hpos : 0 < δ * (R - r)) (h1 : r + δ * (R - r) ≤ t) (h2 : t ≤ R - δ * (R - r)) :
     rho r R δ t = 1 := by
   unfold rho
@@ -68,7 +74,9 @@ theorem rho_eq_one (hpos : 0 < δ * (R - r)) (h1 : r + δ * (R - r) ≤ t) (h2 :
 /-- The total mass `∫_r^R ρ`. -/
 noncomputable def mass (r R δ : ℝ) : ℝ := ∫ t in r..R, rho r R δ t
 
-theorem intervalIntegrable_rho (a b : ℝ) : IntervalIntegrable (rho r R δ) MeasureTheory.volume a b :=
+/-- The ramp density `rho` is integrable on every bounded interval. -/
+theorem intervalIntegrable_rho (a b : ℝ) :
+    IntervalIntegrable (rho r R δ) MeasureTheory.volume a b :=
   continuous_rho.intervalIntegrable a b
 
 /-- `∫_r^R ρ ≥ (1 − 2δ)(R − r)`. -/
@@ -90,6 +98,7 @@ theorem mass_ge (hδ : 0 < δ) (hδ' : δ < 1 / 2) (hrR : r < R) :
   unfold mass
   linarith
 
+/-- The total mass of the ramp density is positive when `0 < δ < 1/2` and `r < R`. -/
 theorem mass_pos (hδ : 0 < δ) (hδ' : δ < 1 / 2) (hrR : r < R) : 0 < mass r R δ :=
   lt_of_lt_of_le (mul_pos (by linarith) (sub_pos.mpr hrR)) (mass_ge hδ hδ' hrR)
 
@@ -100,6 +109,7 @@ theorem mass_pos (hδ : 0 < δ) (hδ' : δ < 1 / 2) (hrR : r < R) : 0 < mass r R
 noncomputable def profile (r R δ : ℝ) (t : ℝ) : ℝ :=
   1 - (∫ s in r..t, rho r R δ s) / mass r R δ
 
+/-- The radial profile has derivative `-rho / mass`, by the fundamental theorem of calculus. -/
 theorem hasDerivAt_profile (t : ℝ) :
     HasDerivAt (profile r R δ) (-(rho r R δ t / mass r R δ)) t := by
   have h : HasDerivAt (fun t ↦ ∫ s in r..t, rho r R δ s) (rho r R δ t) t :=
@@ -108,9 +118,11 @@ theorem hasDerivAt_profile (t : ℝ) :
       (-(rho r R δ t / mass r R δ)) t := (h.div_const (mass r R δ)).const_sub 1
   exact h2
 
+/-- Formula for the derivative of the radial profile: `-rho / mass`. -/
 theorem deriv_profile (t : ℝ) : deriv (profile r R δ) t = -(rho r R δ t / mass r R δ) :=
   (hasDerivAt_profile t).deriv
 
+/-- The radial profile is `C¹`. -/
 theorem contDiff_profile : ContDiff ℝ 1 (profile r R δ) := by
   rw [contDiff_one_iff_deriv]
   refine ⟨fun t ↦ (hasDerivAt_profile t).differentiableAt, ?_⟩
@@ -119,6 +131,7 @@ theorem contDiff_profile : ContDiff ℝ 1 (profile r R δ) := by
   rw [h]
   exact (continuous_rho.div_const _).neg
 
+/-- The radial profile equals `1` on `(-∞, r]`. -/
 theorem profile_eq_one (hpos : 0 < δ * (R - r)) (ht : t ≤ r) : profile r R δ t = 1 := by
   unfold profile
   have h : ∫ s in r..t, rho r R δ s = 0 := by
@@ -130,6 +143,7 @@ theorem profile_eq_one (hpos : 0 < δ * (R - r)) (ht : t ≤ r) : profile r R δ
     rw [h0]; simp
   rw [h]; simp
 
+/-- The radial profile vanishes on `[R, ∞)`. -/
 theorem profile_eq_zero (hpos : 0 < δ * (R - r)) (hmass : mass r R δ ≠ 0) (ht : R ≤ t) :
     profile r R δ t = 0 := by
   unfold profile
@@ -147,6 +161,7 @@ theorem profile_eq_zero (hpos : 0 < δ * (R - r)) (hmass : mass r R δ ≠ 0) (h
   change 1 - mass r R δ / mass r R δ = 0
   rw [div_self hmass]; ring
 
+/-- The radial profile is at most `1`. -/
 theorem profile_le_one (hpos : 0 < δ * (R - r)) (hmass : 0 < mass r R δ) (t : ℝ) :
     profile r R δ t ≤ 1 := by
   by_cases ht : t ≤ r
@@ -158,6 +173,7 @@ theorem profile_le_one (hpos : 0 < δ * (R - r)) (hmass : 0 < mass r R δ) (t : 
     have : 0 ≤ (∫ s in r..t, rho r R δ s) / mass r R δ := div_nonneg h hmass.le
     linarith
 
+/-- The radial profile is nonnegative. -/
 theorem profile_nonneg (hpos : 0 < δ * (R - r)) (hmass : 0 < mass r R δ) (t : ℝ) :
     0 ≤ profile r R δ t := by
   by_cases ht : t ≤ r
@@ -174,16 +190,19 @@ theorem profile_nonneg (hpos : 0 < δ * (R - r)) (hmass : 0 < mass r R δ) (t : 
         rw [div_le_one hmass]; exact h
       linarith
 
+/-- The derivative of the radial profile is bounded by `1 / mass`. -/
 theorem abs_deriv_profile_le (hmass : 0 < mass r R δ) (t : ℝ) :
     |deriv (profile r R δ) t| ≤ 1 / mass r R δ := by
   rw [deriv_profile, abs_neg, abs_of_nonneg (div_nonneg rho_nonneg hmass.le),
     div_le_div_iff_of_pos_right hmass]
   exact rho_le_one
 
+/-- The derivative of the radial profile vanishes on `(-∞, r]`. -/
 theorem deriv_profile_eq_zero_of_le (hpos : 0 < δ * (R - r)) (ht : t ≤ r) :
     deriv (profile r R δ) t = 0 := by
   rw [deriv_profile, rho_eq_zero_of_le hpos ht]; simp
 
+/-- The derivative of the radial profile vanishes on `[R, ∞)`. -/
 theorem deriv_profile_eq_zero_of_ge (hpos : 0 < δ * (R - r)) (ht : R ≤ t) :
     deriv (profile r R δ) t = 0 := by
   rw [deriv_profile, rho_eq_zero_of_ge hpos ht]; simp
@@ -197,21 +216,26 @@ noncomputable def cutoff (x₀ : E) (r R δ : ℝ) (x : E) : ℝ := profile r R 
 
 variable {x₀ x : E}
 
+/-- The radial cutoff equals `1` on the closed ball of radius `r` around `x₀`. -/
 theorem cutoff_eq_one (hpos : 0 < δ * (R - r)) (hx : ‖x - x₀‖ ≤ r) : cutoff x₀ r R δ x = 1 :=
   profile_eq_one hpos hx
 
+/-- The radial cutoff vanishes outside the open ball of radius `R` around `x₀`. -/
 theorem cutoff_eq_zero (hpos : 0 < δ * (R - r)) (hmass : mass r R δ ≠ 0) (hx : R ≤ ‖x - x₀‖) :
     cutoff x₀ r R δ x = 0 :=
   profile_eq_zero hpos hmass hx
 
+/-- The radial cutoff is nonnegative. -/
 theorem cutoff_nonneg (hpos : 0 < δ * (R - r)) (hmass : 0 < mass r R δ) (x : E) :
     0 ≤ cutoff x₀ r R δ x :=
   profile_nonneg hpos hmass _
 
+/-- The radial cutoff is at most `1`. -/
 theorem cutoff_le_one (hpos : 0 < δ * (R - r)) (hmass : 0 < mass r R δ) (x : E) :
     cutoff x₀ r R δ x ≤ 1 :=
   profile_le_one hpos hmass _
 
+/-- The radial cutoff takes values in `[0, 1]`. -/
 theorem cutoff_mem_Icc (hpos : 0 < δ * (R - r)) (hmass : 0 < mass r R δ) (x : E) :
     cutoff x₀ r R δ x ∈ Icc (0 : ℝ) 1 :=
   ⟨cutoff_nonneg hpos hmass x, cutoff_le_one hpos hmass x⟩
@@ -250,6 +274,7 @@ theorem tsupport_cutoff_subset (hpos : 0 < δ * (R - r)) (hmass : mass r R δ �
   push Not at h
   exact hx (cutoff_eq_zero hpos hmass h.le)
 
+/-- In a proper space the radial cutoff has compact support. -/
 theorem hasCompactSupport_cutoff [ProperSpace E] (hpos : 0 < δ * (R - r)) (hmass : mass r R δ ≠ 0) :
     HasCompactSupport (cutoff x₀ r R δ) :=
   HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall x₀ R)
@@ -257,6 +282,7 @@ theorem hasCompactSupport_cutoff [ProperSpace E] (hpos : 0 < δ * (R - r)) (hmas
 
 variable [InnerProductSpace ℝ E]
 
+/-- Chain rule for the radial cutoff away from its centre `x₀`. -/
 theorem hasFDerivAt_cutoff (hx0 : x - x₀ ≠ 0) :
     HasFDerivAt (cutoff x₀ r R δ)
       (deriv (profile r R δ) ‖x - x₀‖ • fderiv ℝ (fun y : E ↦ ‖y - x₀‖) x) x := by
@@ -282,11 +308,13 @@ theorem contDiff_cutoff (hr : 0 < r) (hpos : 0 < δ * (R - r)) :
     exact contDiff_profile.contDiffAt.comp x
       ((contDiffAt_norm ℝ hx0).comp x (contDiffAt_id.sub contDiffAt_const))
 
+/-- The derivative of the radial cutoff vanishes inside the ball of radius `r`. -/
 theorem fderiv_cutoff_eq_zero_of_lt (hpos : 0 < δ * (R - r)) (hx : ‖x - x₀‖ < r) :
     fderiv ℝ (cutoff x₀ r R δ) x = 0 := by
   rw [(cutoff_eventuallyEq_one hpos hx).fderiv_eq]
   exact fderiv_const_apply _
 
+/-- The derivative of the radial cutoff vanishes outside the closed ball of radius `R`. -/
 theorem fderiv_cutoff_eq_zero_of_gt (hpos : 0 < δ * (R - r)) (hmass : mass r R δ ≠ 0)
     (hx : R < ‖x - x₀‖) : fderiv ℝ (cutoff x₀ r R δ) x = 0 := by
   rw [(cutoff_eventuallyEq_zero hpos hmass hx).fderiv_eq]
@@ -300,7 +328,8 @@ theorem norm_fderiv_cutoff_le (hr : 0 < r) (hpos : 0 < δ * (R - r)) (hmass : 0 
   · have hx0 : x - x₀ ≠ 0 := by
       intro h; rw [h, norm_zero] at hx; exact hx hr
     have hN : DifferentiableAt ℝ (fun y : E ↦ ‖y - x₀‖) x :=
-      ((contDiffAt_norm ℝ (n := 1) hx0).comp x (contDiffAt_id.sub contDiffAt_const)).differentiableAt
+      ((contDiffAt_norm ℝ (n := 1) hx0).comp x
+        (contDiffAt_id.sub contDiffAt_const)).differentiableAt
         one_ne_zero
     have hNle : ‖fderiv ℝ (fun y : E ↦ ‖y - x₀‖) x‖ ≤ 1 := by
       have := hN.hasFDerivAt.le_of_lipschitz (lipschitzWith_norm_sub x₀)
@@ -329,6 +358,7 @@ theorem norm_gradient_cutoff_le [CompleteSpace E] (hr : 0 < r) (hδ : 0 < δ) (h
   rw [LinearIsometryEquiv.norm_map]
   exact norm_fderiv_cutoff_le' hr hδ hδ' hrR x
 
+/-- The gradient of the radial cutoff vanishes inside the ball of radius `r`. -/
 theorem gradient_cutoff_eq_zero_of_lt [CompleteSpace E] (hpos : 0 < δ * (R - r))
     (hx : ‖x - x₀‖ < r) : gradient (cutoff x₀ r R δ) x = 0 := by
   change (InnerProductSpace.toDual ℝ E).symm (fderiv ℝ (cutoff x₀ r R δ) x) = 0

@@ -8,8 +8,9 @@ Regularity theory for elliptic, parabolic and kinetic equations runs the same sc
 different families of "cylinders". A `CylinderGeometry` on a measure space `(X, μ)` consists of
 
 * cylinders `Q_r(z)` (`cyl z r`), nondecreasing in `r`;
-* for `r > 0`, a map `T_{z,r} : X → X` (`map z r`) sending `Q_ρ(o)` onto `Q_{rρ}(z)` (`o` the origin),
-  a measurable bijection that scales the measure: `(T_{z,r})_* μ = r^{−𝒬} μ`, where `𝒬 ≥ 0` is the
+* for `r > 0`, a map `T_{z,r} : X → X` (`map z r`) sending `Q_ρ(o)` onto `Q_{rρ}(z)` (`o` the
+  origin), a measurable bijection that scales the measure: `(T_{z,r})_* μ = r^{−𝒬} μ`, where `𝒬 ≥ 0`
+  is the
   **homogeneous dimension** (`dim`);
 * `0 < μ(Q_1(o)) < ∞`, and `Q_r(z) ⊆ Q_1(o)` whenever `z ∈ Q_{1/2}(o)` and `r ≤ 1/2`.
 
@@ -126,7 +127,7 @@ theorem pow_rpow_neg {r : ℝ} (hr : 0 ≤ r) (n : ℕ) (a : ℝ) : (r ^ n) ^ (-
 
 /-- The pushforward of a product measure under a product of maps that scale each factor. -/
 theorem map_prodMap_of_map_eq {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
-    {μ : Measure α} {ν : Measure β} [SFinite μ] [SFinite ν] {f : α → α} {g : β → β}
+    {μ : Measure α} {ν : Measure β} [SFinite ν] {f : α → α} {g : β → β}
     (hf : Measurable f) (hg : Measurable g) {a b : ENNReal} (hμ : μ.map f = a • μ)
     (hν : ν.map g = b • ν) : (μ.prod ν).map (Prod.map f g) = (a * b) • μ.prod ν := by
   rw [← Measure.map_prod_map μ ν hf hg, hμ, hν, Measure.prod_smul_right, Measure.prod_smul_left,

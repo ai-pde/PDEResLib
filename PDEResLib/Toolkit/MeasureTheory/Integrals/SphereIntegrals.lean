@@ -329,7 +329,7 @@ theorem map_prod_toSphere_swap [Nontrivial E] :
 
 /-- **Polar exchange**, Bochner form: for `(u, σ) ↦ F(u, σ)` integrable on `E × S`,
 `∫∫ F(|u|σ, û) du dσ = ∫∫ F(u, σ) du dσ` (product measure). -/
-theorem integral_prod_toSphere_swap [Nontrivial E] [CompleteSpace G] {F : E → E → G}
+theorem integral_prod_toSphere_swap [Nontrivial E] {F : E → E → G}
     (hF : Integrable (fun p : E × sphere (0 : E) 1 ↦ F p.1 p.2)
       ((volume : Measure E).prod (volume : Measure E).toSphere)) :
     ∫ p : E × sphere (0 : E) 1, F (‖p.1‖ • (p.2 : E)) (‖p.1‖⁻¹ • p.1)

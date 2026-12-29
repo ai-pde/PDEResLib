@@ -122,7 +122,8 @@ theorem lintegral_norm_iteratedFDeriv_bilinear_sub_sq_le (B : F₁ →L[ℝ] F�
       (‖B‖ * (2 ^ j * C)) ^ 2 * j *
         ∑ r ∈ Finset.range j, ‖iteratedFDeriv ℝ r V x‖ ^ 2 := by
     rcases Nat.eq_zero_or_pos j with rfl | hj
-    · simp at h ⊢; exact h
+    · simp only [pow_zero, one_mul, Finset.range_zero, Finset.sum_empty, mul_zero, norm_le_zero_iff,
+        CharP.cast_eq_zero, sq_nonpos_iff, norm_eq_zero] at h ⊢; exact h
     have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 1 le_rfl hj x)
     refine (pow_le_pow_left₀ (norm_nonneg _) h 2).trans ?_
     rw [mul_pow, mul_assoc]

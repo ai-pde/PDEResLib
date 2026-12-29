@@ -703,7 +703,8 @@ private theorem contDiff_chiM (R : ℝ) : ContDiff ℝ ∞ (chiM (n := n) (m := 
 private theorem norm_chiM_le (R : ℝ) (x : Sp n) : ‖chiM (m := m) R x‖ ≤ 1 := by
   rw [chiM, norm_smul, Complex.norm_real, cutoffFn, Real.norm_of_nonneg
     (EuclideanBallCutoff.cutoff_nonneg _ _ _)]
-  exact (mul_le_of_le_one_left (norm_nonneg _) (EuclideanBallCutoff.cutoff_le_one _ _ _)).trans ContinuousLinearMap.norm_id_le
+  exact (mul_le_of_le_one_left (norm_nonneg _) (EuclideanBallCutoff.cutoff_le_one _ _ _)).trans
+    ContinuousLinearMap.norm_id_le
 
 /-- `chiM (m := m) R x` is self-adjoint. -/
 private theorem isSelfAdjoint_chiM (R : ℝ) (x : Sp n) : IsSelfAdjoint (chiM (m := m) R x) := by
@@ -979,7 +980,7 @@ private theorem locallyIntegrable_L2 (g : L2 n m) : LocallyIntegrable (g : Sp n 
 
 /-- `∂ᵢ(ρ_ε ⋆ u) = ρ_ε ⋆ ∂ᵢu` for `u ∈ Hᵏ`, `|i| ≤ k`. -/
 private theorem iteratedFDeriv_convolution_toL2one {k r : ℕ} (hr : r ≤ k) (i : Fin r → Fin n)
-    (u : Hk n m k) {ε : ℝ} (_hε : 0 < ε) :
+    (u : Hk n m k) {ε : ℝ} :
     (fun x ↦ iteratedFDeriv ℝ r ((bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume]
         (toL2one k u : Sp n → St m)) x 𝐞[i]) =
       (bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] (dL2 hr i u : Sp n → St m) := by
@@ -1133,7 +1134,7 @@ private theorem norm_toLpT_derivT_opTest_le {k : ℕ} {B : ℝ} (hB0 : 0 ≤ B)
   have hiψ : (fun x ↦ iteratedFDeriv ℝ r (ψ : Sp n → St m) x 𝐞[i]) =
       (bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] (V : Sp n → St m) := by
     rw [hψ]
-    exact iteratedFDeriv_convolution_toL2one hrk i W hε
+    exact iteratedFDeriv_convolution_toL2one hrk i W
   -- `∂ᵢ L ψ = L ∂ᵢ ψ + Γᵢ ψ`
   have hsplit : derivT i (S.opTest ψ) = S.opTest (derivT i ψ) + gammaT S i ψ := by
     simp [gammaT]

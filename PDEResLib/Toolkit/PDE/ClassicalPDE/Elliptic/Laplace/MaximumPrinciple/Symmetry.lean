@@ -158,9 +158,13 @@ variable {D B V : Set E}
 /-- A bounded harmonic function on `D`, continuous up to the boundary `B` away from the
 exceptional set `V`. -/
 structure IsBoundedHarmonic (D B V : Set E) (u : E → ℝ) : Prop where
+  /-- `u` is `C²` on `D`. -/
   contDiffOn : ContDiffOn ℝ 2 u D
+  /-- `u` is harmonic in `D`. -/
   harmonic : ∀ p ∈ D, Δ u p = 0
+  /-- `u` is bounded on `D`. -/
   bounded : ∃ M : ℝ, ∀ p ∈ D, |u p| ≤ M
+  /-- `u` is continuous on `D` and up to the boundary points outside `V`. -/
   cont : ContinuousOn u (D ∪ (B \ V))
 
 namespace IsBoundedHarmonic
@@ -225,7 +229,7 @@ theorem value_eq_inv_card_of_cyclic_symmetry (hD : IsOpen D) (h0D : (0 : E) ∈ 
     (hpart : ∀ p ∈ B \ V, ∃! j, p ∈ edge j)
     (hRedge : ∀ j, R ⁻¹' edge j = edge (j + 1))
     (u : Fin n → E → ℝ) (hu : ∀ j, IsBoundedHarmonic D B V (u j))
-    (hbc : ∀ j, ∀ p ∈ B \ V, u j p = (edge j).indicator (fun _ ↦ (1:ℝ)) p)
+    (hbc : ∀ j, ∀ p ∈ B \ V, u j p = (edge j).indicator (fun _ ↦ (1 : ℝ)) p)
     (huniq : ∀ v w : E → ℝ, IsBoundedHarmonic D B V v → IsBoundedHarmonic D B V w →
       (∀ p ∈ B \ V, v p = w p) → ∀ p ∈ D, v p = w p) :
     u 0 0 = 1 / n := by
@@ -259,7 +263,7 @@ theorem value_eq_inv_card_of_cyclic_symmetry (hD : IsOpen D) (h0D : (0 : E) ∈ 
   have hall' : ∀ j : Fin n, u j 0 = u 0 0 := fun j ↦ hall j.val j.isLt
   -- Step 3: the sum is the constant `1`
   have hsum : IsBoundedHarmonic D B V (∑ j, u j) := IsBoundedHarmonic.sum hD hu
-  have hbcsum : ∀ p ∈ B \ V, (∑ j, u j) p = (fun _ ↦ (1:ℝ)) p := by
+  have hbcsum : ∀ p ∈ B \ V, (∑ j, u j) p = (fun _ ↦ (1 : ℝ)) p := by
     intro p hp
     obtain ⟨j₀, hj₀, huniq'⟩ := hpart p hp
     rw [Finset.sum_apply]

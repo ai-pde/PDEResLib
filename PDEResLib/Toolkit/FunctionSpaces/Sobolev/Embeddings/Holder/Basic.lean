@@ -65,7 +65,8 @@ theorem eLpNorm_le_add_of_norm_le {α G H₁ H₂ : Type*}
   have hb : AEStronglyMeasurable (fun x ↦ ‖v x‖ + ‖w x‖) ν := hv.norm.add hw.norm
   calc eLpNorm u p ν ≤ eLpNorm (fun x ↦ ‖v x‖ + ‖w x‖) p ν := by
         refine eLpNorm_mono_eNorm_ae hu (Eventually.of_forall fun x ↦ ?_)
-        rw [← ofReal_norm, ← ofReal_norm, Real.norm_of_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _))]
+        rw [← ofReal_norm, ← ofReal_norm,
+          Real.norm_of_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _))]
         exact ENNReal.ofReal_le_ofReal (h x)
     _ ≤ eLpNorm (fun x ↦ ‖v x‖) p ν + eLpNorm (fun x ↦ ‖w x‖) p ν := eLpNorm_add_le hp1
     _ = _ := by rw [eLpNorm_norm _ hv, eLpNorm_norm _ hw]
@@ -95,7 +96,8 @@ theorem MemWkp.exists_contDiff_tendsto (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 ≤ p
     fun k ↦ (φ k).hasCompactSupport, (hφ 0 (Nat.zero_le _)).congr fun k ↦ ?_,
     (hφ 1 le_rfl).congr fun k ↦ ?_⟩
   · refine eLpNorm_congr_norm_ae
-      ((continuous_iteratedFDeriv_testFunction (φ k) 0).aestronglyMeasurable.sub (hfD 0 (by decide)))
+      ((continuous_iteratedFDeriv_testFunction (φ k) 0).aestronglyMeasurable.sub
+      (hfD 0 (by decide)))
       ((φ k).contDiff.continuous.aestronglyMeasurable.sub hfm) (Eventually.of_forall fun x ↦ ?_)
     have : iteratedFDeriv ℝ 0 (φ k) x - weakIteratedFDeriv μ ⊤ 0 f x =
         (continuousMultilinearCurryFin0 ℝ E F).symm (φ k x - f x) := by
@@ -135,7 +137,8 @@ theorem MemWkp.exists_continuous_ae_eq_estimates (hf : MemWkp μ ⊤ p 1 f) (hp1
   set c := ENNReal.ofReal (1 - finrank ℝ E / p.toReal)⁻¹
   set Df := weakFDeriv μ ⊤ f
   have hfm : AEStronglyMeasurable f μ := by
-    simpa only [restrict_top_eq] using (memWkp_one_iff.1 (hf.of_le (le_refl 1))).1.aestronglyMeasurable
+    simpa only [restrict_top_eq] using (memWkp_one_iff.1
+      (hf.of_le (le_refl 1))).1.aestronglyMeasurable
   have hDfm : AEStronglyMeasurable Df μ := by
     simpa only [restrict_top_eq] using (hf.memLp_weakFDeriv le_rfl).aestronglyMeasurable
   have hψm : ∀ k, AEStronglyMeasurable (ψ k) μ := fun k ↦ (hψc k).continuous.aestronglyMeasurable
@@ -211,7 +214,8 @@ theorem MemWkp.exists_continuous_ae_eq_estimates (hf : MemWkp μ ⊤ p 1 f) (hp1
     hunif.continuous (Frequently.of_forall fun k ↦ (hψc k).continuous)
   -- `g = f` a.e.
   have hgf : g =ᵐ[μ] f := by
-    have hmeas := tendstoInMeasure_of_tendsto_eLpNorm (by positivity) (by simpa only [Pi.sub_def] using hψf)
+    have hmeas := tendstoInMeasure_of_tendsto_eLpNorm (by positivity)
+      (by simpa only [Pi.sub_def] using hψf)
     obtain ⟨ns, hns_mono, hns⟩ := hmeas.exists_seq_tendsto_ae
     filter_upwards [hns] with x hx
     exact tendsto_nhds_unique ((hg x).comp hns_mono.tendsto_atTop) hx
@@ -219,7 +223,8 @@ theorem MemWkp.exists_continuous_ae_eq_estimates (hf : MemWkp μ ⊤ p 1 f) (hp1
   have hDloc : ∀ S : Set E, ∀ k, eLpNorm (fun y ↦ fderiv ℝ (ψ k) y) p (μ.restrict S) ≤
       eLpNorm Df p (μ.restrict S) + eLpNorm (fun x ↦ fderiv ℝ (ψ k) x - Df x) p μ := by
     intro S k
-    refine (eLpNorm_le_add_of_norm_le (hDψm k).restrict hDfm.restrict ((hDψm k).sub hDfm).restrict hp1
+    refine (eLpNorm_le_add_of_norm_le (hDψm k).restrict hDfm.restrict
+      ((hDψm k).sub hDfm).restrict hp1
       fun y ↦ ?_).trans (add_le_add le_rfl (eLpNorm_mono_measure _ Measure.restrict_le_self))
     calc ‖fderiv ℝ (ψ k) y‖ = ‖Df y + (fderiv ℝ (ψ k) y - Df y)‖ := by congr 1; abel
       _ ≤ _ := norm_add_le _ _
@@ -363,7 +368,8 @@ theorem MemWkpZero.memWkp_indicator_eLpNorm (hf : MemWkpZero μ Ω p 1 f) (hp1 :
         eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) := by
   have : Fact (1 ≤ p) := ⟨hp1⟩
   have hΩ : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
-  refine ⟨hf.memWkp_indicator le_top, eLpNorm_indicator_eq_eLpNorm_restrict hΩ.nullMeasurableSet, ?_⟩
+  refine ⟨hf.memWkp_indicator le_top,
+    eLpNorm_indicator_eq_eLpNorm_restrict hΩ.nullMeasurableSet, ?_⟩
   have hae := hf.weakIteratedFDeriv_indicator_ae_eq (Ω' := ⊤) le_top le_rfl
   rw [restrict_top_eq] at hae
   set D := weakIteratedFDeriv μ Ω 1 f
@@ -377,7 +383,8 @@ theorem MemWkpZero.memWkp_indicator_eLpNorm (hf : MemWkpZero μ Ω p 1 f) (hp1 :
           ((aestronglyMeasurable_indicator_iff hΩ).2 hDm.norm) (hae.mono fun x hx ↦ by
           rw [hx, norm_indicator_eq_indicator_norm, Real.norm_of_nonneg
             (indicator_nonneg (fun _ _ ↦ norm_nonneg _) _)])
-    _ = eLpNorm (fun x ↦ ‖D x‖) p (μ.restrict Ω) := eLpNorm_indicator_eq_eLpNorm_restrict hΩ.nullMeasurableSet
+    _ = eLpNorm (fun x ↦ ‖D x‖) p (μ.restrict Ω) :=
+      eLpNorm_indicator_eq_eLpNorm_restrict hΩ.nullMeasurableSet
     _ = eLpNorm D p (μ.restrict Ω) := eLpNorm_norm _ hDm
 
 /-- **Morrey's inequality on `W₀^{1,p}(Ω; F)`**, any open `Ω`, `n < p < ∞`, `1 ≤ p`: the extension

@@ -37,19 +37,24 @@ def mollifierBump (n : ℕ) : ContDiffBump (0 : Vel d) :=
 /-- The mollifier kernel `η_n`, of integral one and support in the ball of radius `1 / (n + 1)`. -/
 def mollifierKernel (n : ℕ) : Vel d → ℝ := (mollifierBump n).normed volume
 
+/-- The mollifier kernels are integrable. -/
 theorem integrable_mollifierKernel (n : ℕ) : Integrable (mollifierKernel (d := d) n) volume :=
   (mollifierBump n).integrable_normed
 
+/-- The mollifier kernels are `C¹`. -/
 theorem contDiff_mollifierKernel (n : ℕ) : ContDiff ℝ 1 (mollifierKernel (d := d) n) :=
   (mollifierBump n).contDiff_normed
 
+/-- The mollifier kernels have compact support. -/
 theorem hasCompactSupport_mollifierKernel (n : ℕ) :
     HasCompactSupport (mollifierKernel (d := d) n) :=
   (mollifierBump n).hasCompactSupport_normed
 
+/-- The mollifier kernels are even. -/
 theorem mollifierKernel_neg (n : ℕ) (y : Vel d) : mollifierKernel n (-y) = mollifierKernel n y :=
   (mollifierBump n).normed_neg y
 
+/-- The radii of the mollifiers tend to zero. -/
 theorem tendsto_mollifierBump_rOut :
     Tendsto (fun n ↦ (mollifierBump (d := d) n).rOut) atTop (𝓝 0) := by
   have h (n : ℕ) : (mollifierBump (d := d) n).rOut = 1 / ((n : ℝ) + 1) :=
@@ -61,14 +66,17 @@ theorem tendsto_mollifierBump_rOut :
 def mollifierDeriv (n : ℕ) (i : Fin d) : Vel d → ℝ :=
   fun y ↦ fderiv ℝ (mollifierKernel n) y (EuclideanSpace.single i 1)
 
+/-- The derivatives of the mollifier kernels are integrable. -/
 theorem integrable_mollifierDeriv (n : ℕ) (i : Fin d) : Integrable (mollifierDeriv n i) volume :=
   integrable_fderiv_apply (contDiff_mollifierKernel n) (hasCompactSupport_mollifierKernel n) _
 
+/-- The derivatives of the mollifier kernels have compact support. -/
 theorem hasCompactSupport_mollifierDeriv (n : ℕ) (i : Fin d) :
     HasCompactSupport (mollifierDeriv n i) :=
   ((hasCompactSupport_mollifierKernel n).fderiv (𝕜 := ℝ)).comp_left
     (g := fun A : Vel d →L[ℝ] ℝ ↦ A (EuclideanSpace.single i 1)) rfl
 
+/-- The derivatives of the mollifier kernels are odd. -/
 theorem mollifierDeriv_neg (n : ℕ) (i : Fin d) (y : Vel d) :
     mollifierDeriv n i (-y) = -mollifierDeriv n i y :=
   fderiv_neg_of_even ((contDiff_mollifierKernel n).differentiable one_ne_zero)
@@ -104,19 +112,23 @@ variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [CompleteSpace W
 
 /-! ### Cutoffs -/
 
+/-- The velocity cutoffs are smooth as functions on phase space. -/
 theorem contDiff_cutoff_snd (n : ℕ) : ContDiff ℝ ∞ fun z : Vel d × Vel d ↦ E.cutoff n z.2 :=
   (E.contDiff_cutoff n).comp contDiff_snd
 
 /-- The cutoff velocity component `vᵢ χ_n(v)`. -/
 def coordCutoff (n : ℕ) (i : Fin d) : Vel d → ℝ := fun v ↦ v i * E.cutoff n v
 
+/-- The velocity cutoffs times a coordinate are smooth. -/
 theorem contDiff_coordCutoff (n : ℕ) (i : Fin d) : ContDiff ℝ ∞ (E.coordCutoff n i) :=
   (EuclideanSpace.proj i : Vel d →L[ℝ] ℝ).contDiff.mul (E.contDiff_cutoff n)
 
+/-- The velocity cutoffs times a coordinate are smooth as functions on phase space. -/
 theorem contDiff_coordCutoff_snd (n : ℕ) (i : Fin d) :
     ContDiff ℝ ∞ fun z : Vel d × Vel d ↦ E.coordCutoff n i z.2 :=
   (E.contDiff_coordCutoff n i).comp contDiff_snd
 
+/-- The velocity cutoffs times a coordinate are bounded. -/
 theorem exists_abs_coordCutoff_le (n : ℕ) (i : Fin d) : ∃ C, ∀ v, |E.coordCutoff n i v| ≤ C := by
   obtain ⟨C, hC⟩ := (E.contDiff_coordCutoff n i).continuous.bounded_above_of_compact_support
     ((E.hasCompactSupport_cutoff n).mul_left (f := fun v : Vel d ↦ v i))
@@ -144,15 +156,18 @@ def commutatorL2 (n : ℕ) : L² →L[ℝ] L² :=
     (mulVelocityL2 (E.coordCutoff n i) (E.contDiff_coordCutoff n i).continuous
       (E.exists_abs_coordCutoff_le n i))
 
+/-- The regularization in the energy space corresponds to that in `L²`. -/
 theorem toL2_regularize (n : ℕ) (w : W) :
     E.toL2 (E.regularize n w) = E.regularizeL2 n (E.toL2 w) := by
   simp only [regularize, regularizeL2, ContinuousLinearMap.comp_apply, toL2_convolve,
     toL2_cutoffOp]
 
+/-- The cutoff operator on a test function is multiplication by the cutoff. -/
 theorem cutoffOp_ofTest (n : ℕ) (φ : phaseTestFunctions d) :
     E.cutoffOp n (E.ofTest φ) = E.ofTest (phaseTestMul (E.contDiff_cutoff_snd n) φ) :=
   E.injective_toL2 (by rw [toL2_cutoffOp, toL2_ofTest, toL2_ofTest, phaseTestL2_phaseTestMul])
 
+/-- The regularization of a test function is a test function. -/
 theorem regularize_ofTest (n : ℕ) (φ : phaseTestFunctions d) :
     E.regularize n (E.ofTest φ) = E.ofTest (E.regularizeTest n φ) := by
   rw [regularize, ContinuousLinearMap.comp_apply, cutoffOp_ofTest, convolve_ofTest _ _
@@ -166,17 +181,20 @@ theorem inner_regularizeL2 (n : ℕ) (f g : L²) :
   rw [inner_convolvePositionL2_even _ (mollifierKernel_neg n), inner_mulVelocityL2,
     map_convolvePositionL2 _ _ (mulVelocityL2_translate _ _)]
 
+/-- The regularizations are uniformly bounded on the energy space. -/
 theorem norm_regularize_le : ∃ C, ∀ n w, ‖E.regularize n w‖ ≤ C * ‖w‖ := by
   obtain ⟨C, hC⟩ := E.exists_norm_cutoffOp_le
   refine ⟨C, fun n w ↦ ?_⟩
   change ‖E.convolve (mollifierKernel n) (integrable_mollifierKernel n) (E.cutoffOp n w)‖ ≤ C * ‖w‖
   exact (E.norm_convolve_normed_le (mollifierBump n) (E.cutoffOp n w)).trans (hC n w)
 
+/-- The regularizations converge to the identity in the energy space. -/
 theorem tendsto_regularize (w : W) : Tendsto (fun n ↦ E.regularize n w) atTop (𝓝 w) :=
   tendsto_apply_apply_of_norm_le (A := fun n ↦ E.convolve _ (integrable_mollifierKernel n))
     (fun n x ↦ (E.norm_convolve_normed_le (mollifierBump n) x).trans_eq (one_mul _).symm)
     (E.tendsto_convolve_normed w tendsto_mollifierBump_rOut) (E.tendsto_cutoffOp w)
 
+/-- The regularizations converge to the identity in `L²`. -/
 theorem tendsto_regularizeL2 (f : L²) : Tendsto (fun n ↦ E.regularizeL2 n f) atTop (𝓝 f) :=
   tendsto_apply_apply_of_norm_le
     (A := fun n ↦ convolvePositionL2 _ (integrable_mollifierKernel n))

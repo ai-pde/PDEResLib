@@ -41,25 +41,31 @@ variable {φ : ℝ × EuclideanSpace ℝ (Fin n) → ℝ}
 def xSupport (φ : ℝ × EuclideanSpace ℝ (Fin n) → ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   Prod.snd '' tsupport φ
 
+/-- The spatial support of a compactly supported space-time function is compact. -/
 theorem isCompact_xSupport (hφc : HasCompactSupport φ) : IsCompact (xSupport φ) :=
   hφc.image continuous_snd
 
+/-- A space-time function vanishes at every point outside its spatial support, at all times. -/
 theorem eq_zero_of_notMem_xSupport (t : ℝ) {x : EuclideanSpace ℝ (Fin n)} (hx : x ∉ xSupport φ) :
     φ (t, x) = 0 := by
   by_contra h
   exact hx ⟨(t, x), subset_tsupport _ h, rfl⟩
 
+/-- The time slices of a compactly supported function have compact support. -/
 theorem hasCompactSupport_slice (hφc : HasCompactSupport φ) (t : ℝ) :
     HasCompactSupport fun x ↦ φ (t, x) :=
   HasCompactSupport.intro (isCompact_xSupport hφc) fun _ hx ↦ eq_zero_of_notMem_xSupport t hx
 
+/-- The time slices of a continuous function are continuous. -/
 theorem continuous_slice (hφ : Continuous φ) (t : ℝ) : Continuous fun x ↦ φ (t, x) :=
   hφ.comp (continuous_const.prodMk continuous_id)
 
+/-- The time slices of a continuous, compactly supported function are in every `L^p`. -/
 theorem memLp_slice (hφ : Continuous φ) (hφc : HasCompactSupport φ) (t : ℝ) (p : ℝ≥0∞) :
     MemLp (fun x ↦ φ (t, x)) p volume :=
   (continuous_slice hφ t).memLp_of_hasCompactSupport (hasCompactSupport_slice hφc t)
 
+/-- The time slices of a continuous, compactly supported function are integrable. -/
 theorem integrable_slice (hφ : Continuous φ) (hφc : HasCompactSupport φ) (t : ℝ) :
     Integrable fun x ↦ φ (t, x) :=
   (continuous_slice hφ t).integrable_of_hasCompactSupport (hasCompactSupport_slice hφc t)
@@ -154,6 +160,7 @@ theorem hasDerivAt_slice_t (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
   (hφ.differentiable (by simp) (t, x)).hasFDerivAt.comp_hasDerivAt t
     ((hasDerivAt_id t).prodMk (hasDerivAt_const t x))
 
+/-- The time derivative of a slice is the space-time derivative in the direction `(1, 0)`. -/
 theorem deriv_slice_t (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     deriv (fun τ ↦ φ (τ, x)) t = fderiv ℝ φ (t, x) (1, 0) :=
   (hasDerivAt_slice_t hφ t x).deriv
@@ -187,6 +194,7 @@ def spatialFDeriv (φ : ℝ × EuclideanSpace ℝ (Fin n) → ℝ) (p : ℝ × E
     EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ :=
   (fderiv ℝ φ p).comp (ContinuousLinearMap.inr ℝ ℝ (EuclideanSpace ℝ (Fin n)))
 
+/-- The spatial derivative of a smooth space-time function is smooth in space and time. -/
 theorem contDiff_spatialFDeriv : ContDiff ℝ ∞ (spatialFDeriv φ) :=
   (hφ.fderiv_right (m := ∞) (by simp)).clm_comp contDiff_const
 

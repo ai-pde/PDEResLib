@@ -22,6 +22,7 @@ private theorem norm_iteratedFDeriv_comp_le (p : G →L[ℝ] E) (hp : ‖p‖ �
   simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hp)
 
+/-- The weighted derivatives of a tensor product are bounded by products of Schwartz seminorms. -/
 private theorem weighted_product_derivative_le (f : 𝓢(E, ℝ)) (g : 𝓢(F, ℝ))
     (k i j : ℕ) (z : E × F) :
     ‖z‖ ^ k * (‖iteratedFDeriv ℝ i (fun z : E × F ↦ f z.1) z‖ *
@@ -64,6 +65,7 @@ def schwartzTensor (f : 𝓢(E, ℝ)) (g : 𝓢(F, ℝ)) : 𝓢(E × F, ℝ) whe
     exact mul_le_mul_of_nonneg_left (weighted_product_derivative_le f g k i (n - i) z)
       (by positivity)
 
+/-- The tensor product of two Schwartz functions has the values `f x * g y`. -/
 @[simp] theorem schwartzTensor_apply (f : 𝓢(E, ℝ)) (g : 𝓢(F, ℝ)) (z : E × F) :
     schwartzTensor f g z = f z.1 * g z.2 := rfl
 

@@ -193,7 +193,8 @@ def pair0L (η : ℝ) {g : R3 → St5} (hg : Continuous g) (hgc : HasCompactSupp
   toFun f := pair0 η g f
   map_add' f f' := by
     simp only [pair0, Submodule.coe_add]
-    rw [← integral_add (integrable_pair0 η hg hgc f.property) (integrable_pair0 η hg hgc f'.property)]
+    rw [← integral_add (integrable_pair0 η hg hgc f.property)
+      (integrable_pair0 η hg hgc f'.property)]
     congr 1
     funext X
     simp only [macroToSt5, Pi.add_apply, map_add, wInner_add_right]
@@ -229,7 +230,8 @@ def finRankK (η M : ℝ) {N : ℕ} (g h : Fin N → radialTest) : MacroField �
 f) • st5ToMacro (h i)`. -/
 theorem finRankK_apply (η M : ℝ) {N : ℕ} (g h : Fin N → radialTest) (f : MacroField) :
     finRankK η M g h f =
-      ∑ i, (M * pair0Ext η (g i).property.1.continuous (g i).property.2.1 f) • st5ToMacro (h i) := by
+      ∑ i, (M * pair0Ext η (g i).property.1.continuous (g i).property.2.1 f) •
+      st5ToMacro (h i) := by
   simp [finRankK]
 
 /-- The range of `finRankK η M g h` is finite dimensional over `ℝ`. -/

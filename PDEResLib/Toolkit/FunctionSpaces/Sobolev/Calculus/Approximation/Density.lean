@@ -69,7 +69,8 @@ theorem tendsto_eLpNorm_indicator_le_norm {G : Type*} [NormedAddCommGroup G] {h 
     refine tendsto_lintegral_of_dominated_convergence' (fun x ↦ ‖h x‖ₑ ^ p.toReal)
       (fun m ↦ ((hm m).eNorm.pow_const _))
       (fun m ↦ ae_of_all _ fun x ↦ ?_)
-      (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hp' hh.eLpNorm_lt_top).ne (ae_of_all _ fun x ↦ ?_)
+      (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hp' hh.eLpNorm_lt_top).ne
+        (ae_of_all _ fun x ↦ ?_)
     · exact ENNReal.rpow_le_rpow (eNorm_indicator_le_eNorm_self _ _) (by positivity)
     · obtain ⟨N, hN⟩ := exists_nat_gt ‖x‖
       refine tendsto_const_nhds.congr' ?_
@@ -180,7 +181,7 @@ theorem MemWkp.exists_testFunction_eLpNorm_sub_le (hf : MemWkp μ ⊤ p k f) (hp
   set g := (bumpOfRadius E (1 / ((i : ℝ) + 1))).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f
   have hg : ContDiff ℝ ∞ g := hf.contDiff_normed_convolution hp _
   have hgp : ∀ j ≤ k, MemLp (iteratedFDeriv ℝ j g) p μ := fun j hj ↦
-    hf.memLp_iteratedFDeriv_normed_convolution hp hp' _ hj
+    hf.memLp_iteratedFDeriv_normed_convolution hp _ hj
   -- cutoff
   let χ : ContDiffBump (0 : E) := ⟨1, 2, one_pos, one_lt_two⟩
   have hχ1 : ∀ x : E, ‖x‖ ≤ 1 → χ x = 1 := fun x hx ↦
@@ -278,7 +279,8 @@ theorem MemWkp.memWkpZero_of_ae_eq_zero (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hf : M
   -- the extension of `f` by zero, and its mollifications
   set g : E → F := (Ω : Set E).indicator f
   have hgloc : LocallyIntegrable g μ :=
-    ((memLp_indicator_iff_restrict Ω.isOpen.measurableSet.nullMeasurableSet).2 hf.memLp).locallyIntegrable hp
+    ((memLp_indicator_iff_restrict Ω.isOpen.measurableSet.nullMeasurableSet).2
+      hf.memLp).locallyIntegrable hp
   have hgK : g =ᵐ[μ] K.indicator g := by
     filter_upwards [(ae_restrict_iff' Ω.isOpen.measurableSet).1 hfK] with x hx
     by_cases hxK : x ∈ K
@@ -378,7 +380,7 @@ omit [BorelSpace E] [μ.IsAddHaarMeasure] in
 `Ω` and both vanish a.e. on `Ω` off a compact set `K ⊆ Ω`, then the extension by zero of `g'` is
 a weak derivative of the extension by zero of `g` on every open set `Ω'` (for instance `E`). -/
 theorem HasWeakLineDeriv.indicator_of_ae_eq_zero {G : Type*} [NormedAddCommGroup G]
-    [NormedSpace ℝ G] [CompleteSpace G] [OpensMeasurableSpace E] {g g' : E → G} {v : E}
+    [NormedSpace ℝ G] [OpensMeasurableSpace E] {g g' : E → G} {v : E}
     (h : HasWeakLineDeriv μ Ω g v g') {K : Set E} (hK : IsCompact K) (hKΩ : K ⊆ Ω)
     (hg : ∀ᵐ x ∂μ.restrict Ω, x ∉ K → g x = 0) (hg' : ∀ᵐ x ∂μ.restrict Ω, x ∉ K → g' x = 0)
     (Ω' : Opens E) :

@@ -187,6 +187,7 @@ theorem exists_kineticPower_mul_stdMaxwellian_rpow_sub_pow_four_le
 
 /-- An ordered pair of velocities. -/
 local notation "P" => (Vel d × Vel d)
+
 /-- Local notation for `(P × sphere (0 : Vel d) 1)`. -/
 local notation "Z" => (P × sphere (0 : Vel d) 1)
 

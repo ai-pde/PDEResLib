@@ -30,7 +30,8 @@ theorem exists_tsum_weight_mul_eLpNorm_block_smul_one_le
     ((χ.contDiff_block j).continuous.measurable.mul hf).aestronglyMeasurable
   have hmWeight : AEStronglyMeasurable (fun x ↦ bracket x ^ w * f x) volume :=
     ((continuous_bracket_rpow w).measurable.mul hf).aestronglyMeasurable
-  simp_rw [fun j ↦ eLpNorm_one_eq_lintegral_eNorm (hmBlock j), eLpNorm_one_eq_lintegral_eNorm hmWeight]
+  simp_rw [fun j ↦ eLpNorm_one_eq_lintegral_eNorm (hmBlock j),
+    eLpNorm_one_eq_lintegral_eNorm hmWeight]
   have hfinite (j : ℕ) : weight w j ≠ ⊤ := ENNReal.ofReal_ne_top
   simp_rw [← lintegral_const_mul' _ _ (hfinite _)]
   have hm (j : ℕ) : AEMeasurable (fun x ↦ weight w j * ‖χ.block j x * f x‖ₑ)

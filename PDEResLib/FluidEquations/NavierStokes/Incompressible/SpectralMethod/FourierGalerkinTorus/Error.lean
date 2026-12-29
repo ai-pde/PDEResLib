@@ -249,7 +249,8 @@ theorem ae_norm_sq_err_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (
   have huNm : AEStronglyMeasurable uN (volume.restrict (Ioc 0 T)) :=
     (hcont.aestronglyMeasurable measurableSet_Icc).mono_measure hμ
   have hEfm : AEStronglyMeasurable Ef (volume.restrict (Ioc 0 T)) :=
-    ((TorusSobolev.Solenoidal.inclusion hss).continuous.comp_aestronglyMeasurable hu.1.aestronglyMeasurable).sub
+    ((TorusSobolev.Solenoidal.inclusion hss).continuous.comp_aestronglyMeasurable
+      hu.1.aestronglyMeasurable).sub
       ((GalSpace.toSol N).continuous.comp_aestronglyMeasurable huNm)
   have hwm : AEStronglyMeasurable e (volume.restrict (Ioc 0 T)) :=
     continuous_subtypeVal.comp_aestronglyMeasurable hEfm

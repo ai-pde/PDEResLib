@@ -370,7 +370,8 @@ theorem exists_ae_edist_setAverage_ball_le_of_hasBallTranslationEstimate (hp : 1
   set f := T.indicator g with hf_def
   have hf : LocallyIntegrable f μ := by
     refine MemLp.locallyIntegrable ?_ hp
-    rw [memLp_indicator_iff_restrict hT'.nullMeasurableSet, Measure.restrict_toMeasurable_of_sfinite]
+    rw [memLp_indicator_iff_restrict hT'.nullMeasurableSet,
+      Measure.restrict_toMeasurable_of_sfinite]
     exact hg
   set R : ℝ≥0∞ := ENNReal.ofReal ((1 + Λ) ^ finrank ℝ E)
   filter_upwards [(IsUnifLocDoublingMeasure.vitaliFamily μ 1).ae_tendsto_lintegral_eNorm_sub_div

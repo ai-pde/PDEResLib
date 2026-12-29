@@ -41,6 +41,7 @@ section Abstract
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
 
 omit [CompleteSpace E] in
+/-- If `re ⟪A x, x⟫ ≤ ω ‖x‖²` and `λ > ω`, then `λ - A` is bounded below by `λ - ω`. -/
 theorem norm_le_of_re_inner_le (A : E →ₗ.[ℂ] E) {om : ℝ}
     (hd : ∀ x : A.domain, RCLike.re ⟪A x, (x : E)⟫_ℂ ≤ om * ‖(x : E)‖ ^ 2) {lam : ℝ}
     (hlam : om < lam) (x : A.domain) :

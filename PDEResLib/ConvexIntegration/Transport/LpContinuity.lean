@@ -4,7 +4,8 @@ import PDEResLib.ConvexIntegration.Transport.SpaceTime
 # Continuity in time with values in `L^p(𝕋^ι)`
 
 A smooth periodic space-time function `F : ℝ → 𝕋^ι → E` defines a map `t ↦ F t` into every
-`L^p(𝕋^ι)`, and this map is continuous: by uniform continuity of `F` on `[t₀ - 1, t₀ + 1] × [0,1]^ι`,
+`L^p(𝕋^ι)`, and this map is continuous: by uniform continuity of `F` on
+`[t₀ - 1, t₀ + 1] × [0,1]^ι`,
 
   `‖F t − F t₀‖_{L^p} ≤ sup_x |F t x − F t₀ x| → 0` as `t → t₀`.
 

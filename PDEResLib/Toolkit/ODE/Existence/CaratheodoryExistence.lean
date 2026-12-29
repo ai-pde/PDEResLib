@@ -1,12 +1,15 @@
-/-
+import PDEResLib.Toolkit.ODE.AbsolutelyContinuous
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Function.Floor
+import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
+import Mathlib.Analysis.Calculus.Deriv.Prod
+
+/-!
 # The Carathéodory existence theorem
 
 The whole development in one file (sections: Aux, Measurability, Existence, Limit, Main). The
 hypotheses are bundled in the structure `IsCaratheodory` (after Mathlib's `IsPicardLindelof`);
 the proof's helpers live in the namespace `CaratheodoryExistence`.
-
-EVERY THEOREM IS FULLY PROVEN — no sorries, no axioms beyond Mathlib
-(`propext`, `Classical.choice`, `Quot.sound`).
 
 Headline result — `IsCaratheodory.exists_eq_add_integral_and_ae_hasDerivAt`: let `E` be a
 finite-dimensional real normed space and `f : ℝ → E → E` be measurable in `t`
@@ -25,11 +28,6 @@ dominated convergence passes the fixed-point identity to the limit, and the
 a.e. derivative comes from the Lebesgue differentiation theorem applied
 coordinatewise in a basis of `E`.
 -/
-import PDEResLib.Toolkit.ODE.AbsolutelyContinuous
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.MeasureTheory.Function.Floor
-import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
-import Mathlib.Analysis.Calculus.Deriv.Prod
 
 open Set Filter Metric MeasureTheory BoundedContinuousFunction
 open scoped Topology Interval
@@ -339,16 +337,24 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
 /-- The Carathéodory data on the interval `[t0 - h, t0 + h]`, together with the
 smallness condition `∫ m ≤ b` making the closed ball invariant. -/
 structure IsSetup (t0 h b : ℝ) (x0 : E) (f : ℝ → E → E) (m : ℝ → ℝ) : Prop where
+  /-- The half-length of the time interval is positive. -/
   h_pos : 0 < h
+  /-- The radius of the ball is nonnegative. -/
   b_nonneg : 0 ≤ b
+  /-- `f` is a.e. strongly measurable in time for each fixed state in the ball. -/
   meas : ∀ x ∈ closedBall x0 b,
     AEStronglyMeasurable (fun t ↦ f t x) (volume.restrict (Icc (t0 - h) (t0 + h)))
+  /-- For almost every time, `f` is continuous in the state on the ball. -/
   cont : ∀ᵐ t ∂volume.restrict (Icc (t0 - h) (t0 + h)),
     ContinuousOn (f t) (closedBall x0 b)
+  /-- The dominating function is nonnegative. -/
   m_nonneg : ∀ s, 0 ≤ m s
+  /-- The dominating function is integrable on the time interval. -/
   m_int : IntegrableOn m (Icc (t0 - h) (t0 + h))
+  /-- For almost every time, `‖f t x‖ ≤ m t` on the ball. -/
   bound : ∀ᵐ t ∂volume.restrict (Icc (t0 - h) (t0 + h)),
     ∀ x ∈ closedBall x0 b, ‖f t x‖ ≤ m t
+  /-- The integral of the dominating function is at most the radius `b`. -/
   small : ∫ s in Icc (t0 - h) (t0 + h), m s ≤ b
 
 /-- A candidate curve: continuous and valued in the closed ball. -/
@@ -364,17 +370,20 @@ section Basic
 variable (S : IsSetup t0 h b x0 f m)
 include S
 
+omit [NormedSpace ℝ E] [CompleteSpace E] in
 /-- `t0` belongs to `Icc (t0 - h) (t0 + h)`. -/
 lemma t0_mem : t0 ∈ Icc (t0 - h) (t0 + h) := by
   have := S.h_pos
   constructor <;> linarith
 
+omit [NormedSpace ℝ E] [CompleteSpace E] S in
 /-- If `c ∈ Icc (t0 - h) (t0 + h)` and `d ∈ Icc (t0 - h) (t0 + h)`, then `uIcc c d` is contained
 in `Icc (t0 - h) (t0 + h)`. -/
 lemma uIcc_subset {c d : ℝ} (hc : c ∈ Icc (t0 - h) (t0 + h))
     (hd : d ∈ Icc (t0 - h) (t0 + h)) : uIcc c d ⊆ Icc (t0 - h) (t0 + h) :=
   Set.ordConnected_Icc.uIcc_subset hc hd
 
+omit [NormedSpace ℝ E] [CompleteSpace E] in
 /-- Composition with a good curve is integrable on the base interval. -/
 lemma integrableOn_comp {u : ℝ → E} (hu : GoodFun x0 b u) :
     IntegrableOn (fun s ↦ f s (u s)) (Icc (t0 - h) (t0 + h)) := by
@@ -385,6 +394,7 @@ lemma integrableOn_comp {u : ℝ → E} (hu : GoodFun x0 b u) :
   filter_upwards [S.bound] with s hs
   exact hs _ (hu.2 s)
 
+omit [NormedSpace ℝ E] [CompleteSpace E] in
 /-- Assume `c ∈ Icc (t0 - h) (t0 + h)`, `d ∈ Icc (t0 - h) (t0 + h)`, and `GoodFun x0 b u`. Then
 the map `fun s ↦ f s (u s)` is integrable between `c` and `d` with respect to `volume`. -/
 lemma intervalIntegrable_comp {u : ℝ → E} (hu : GoodFun x0 b u) {c d : ℝ}
@@ -392,15 +402,16 @@ lemma intervalIntegrable_comp {u : ℝ → E} (hu : GoodFun x0 b u) {c d : ℝ}
     IntervalIntegrable (fun s ↦ f s (u s)) volume c d := by
   rw [intervalIntegrable_iff]
   exact (S.integrableOn_comp hu).mono_set
-    (le_trans uIoc_subset_uIcc (S.uIcc_subset hc hd))
+    (le_trans uIoc_subset_uIcc (IsSetup.uIcc_subset hc hd))
 
+omit [NormedSpace ℝ E] [CompleteSpace E] in
 /-- If `c ∈ Icc (t0 - h) (t0 + h)` and `d ∈ Icc (t0 - h) (t0 + h)`, then `m` is integrable between
 `c` and `d` with respect to `volume`. -/
 lemma intervalIntegrable_m {c d : ℝ}
     (hc : c ∈ Icc (t0 - h) (t0 + h)) (hd : d ∈ Icc (t0 - h) (t0 + h)) :
     IntervalIntegrable m volume c d := by
   rw [intervalIntegrable_iff]
-  exact S.m_int.mono_set (le_trans uIoc_subset_uIcc (S.uIcc_subset hc hd))
+  exact S.m_int.mono_set (le_trans uIoc_subset_uIcc (IsSetup.uIcc_subset hc hd))
 
 end Basic
 
@@ -418,15 +429,18 @@ section Prim
 variable (S : IsSetup t0 h b x0 f m)
 include S
 
+omit [NormedSpace ℝ E] [CompleteSpace E] in
 /-- `(Icc (t0 - h) (t0 + h)).indicator m` is integrable with respect to `volume`. -/
 lemma integrable_indicator_m :
     Integrable ((Icc (t0 - h) (t0 + h)).indicator m) volume :=
   (integrable_indicator_iff measurableSet_Icc).mpr S.m_int
 
+omit [NormedSpace ℝ E] [CompleteSpace E] in
 /-- `prim t0 h m` is continuous. -/
 lemma continuous_prim : Continuous (prim t0 h m) :=
   S.integrable_indicator_m.continuous_primitive t0
 
+omit [NormedSpace ℝ E] [CompleteSpace E] in
 /-- `prim t0 h m d - prim t0 h m c` is the integral `∫ s in c..d, (Icc (t0 - h) (t0 +
 h)).indicator m s`. -/
 lemma prim_sub_eq {c d : ℝ} :
@@ -438,14 +452,16 @@ lemma prim_sub_eq {c d : ℝ} :
   unfold prim
   linarith [h1]
 
+omit [NormedSpace ℝ E] [CompleteSpace E] in
 /-- On the base interval, the primitive increments compute `∫ m`. -/
 lemma integral_m_eq_prim {c d : ℝ} (hc : c ∈ Icc (t0 - h) (t0 + h))
     (hd : d ∈ Icc (t0 - h) (t0 + h)) :
     (∫ s in c..d, m s) = prim t0 h m d - prim t0 h m c := by
   rw [S.prim_sub_eq]
   refine intervalIntegral.integral_congr fun s hs ↦ ?_
-  exact (indicator_of_mem (S.uIcc_subset hc hd hs) m).symm
+  exact (indicator_of_mem (IsSetup.uIcc_subset hc hd hs) m).symm
 
+omit [CompleteSpace E] in
 /-- The core estimate: interval integrals of `f (s, u s)` against a good curve
 are controlled by increments of the primitive of `m`. -/
 lemma norm_integral_comp_le {u : ℝ → E} (hu : GoodFun x0 b u) {c d : ℝ}
@@ -480,6 +496,7 @@ lemma norm_integral_comp_le {u : ℝ → E} (hu : GoodFun x0 b u) {c d : ℝ}
     rw [intervalIntegral.integral_symm, norm_neg, abs_sub_comm]
     exact this
 
+omit [NormedSpace ℝ E] [CompleteSpace E] in
 /-- The primitive is bounded by the total mass, hence by `b`. -/
 lemma abs_prim_le (τ : ℝ) : |prim t0 h m τ| ≤ ∫ s in Icc (t0 - h) (t0 + h), m s := by
   have hnn : ∀ s, 0 ≤ (Icc (t0 - h) (t0 + h)).indicator m s := fun s ↦
@@ -517,6 +534,7 @@ noncomputable def delayOp (t0 h δ : ℝ) (x0 : E) (f : ℝ → E → E) (u : �
 noncomputable def delayIter (t0 h δ : ℝ) (x0 : E) (f : ℝ → E → E) (k : ℕ) : ℝ → E :=
   (delayOp t0 h δ x0 f)^[k] (fun _ ↦ x0)
 
+omit [CompleteSpace E] in
 /-- `delayIter t0 h δ x0 f (k + 1)` equals `delayOp t0 h δ x0 f (delayIter t0 h δ x0 f k)`. -/
 lemma delayIter_succ (t0 h δ : ℝ) (x0 : E) (f : ℝ → E → E) (k : ℕ) :
     delayIter t0 h δ x0 f (k + 1) = delayOp t0 h δ x0 f (delayIter t0 h δ x0 f k) := by
@@ -529,11 +547,13 @@ section Iterates
 variable (S : IsSetup t0 h b x0 f m)
 include S
 
+omit [NormedSpace ℝ E] [CompleteSpace E] in
 /-- If `0 ≤ δ`, then `delayedProj t0 h δ t` belongs to `Icc (t0 - h) (t0 + h)`. -/
 lemma delayedProj_mem_Icc (hδ : 0 ≤ δ) (t : ℝ) :
     delayedProj t0 h δ t ∈ Icc (t0 - h) (t0 + h) :=
   delayedProj_mem S.h_pos.le hδ t
 
+omit [CompleteSpace E] in
 /-- The operator preserves good curves. -/
 lemma goodFun_delayOp (hδ : 0 ≤ δ) {u : ℝ → E} (hu : GoodFun x0 b u) :
     GoodFun x0 b (delayOp t0 h δ x0 f u) := by
@@ -548,7 +568,7 @@ lemma goodFun_delayOp (hδ : 0 ≤ δ) {u : ℝ → E} (hu : GoodFun x0 b u) :
       congr 1
       refine intervalIntegral.integral_congr fun s hs ↦ ?_
       exact (indicator_of_mem
-        (S.uIcc_subset S.t0_mem (S.delayedProj_mem_Icc hδ t) hs)
+        (IsSetup.uIcc_subset S.t0_mem (S.delayedProj_mem_Icc hδ t) hs)
         (fun s' ↦ f s' (u s'))).symm
     rw [heq]
     exact continuous_const.add
@@ -567,6 +587,7 @@ lemma goodFun_delayOp (hδ : 0 ≤ δ) {u : ℝ → E} (hu : GoodFun x0 b u) :
     _ ≤ ∫ s in Icc (t0 - h) (t0 + h), m s := S.abs_prim_le _
     _ ≤ b := S.small
 
+omit [CompleteSpace E] in
 /-- Each delayed iterate stays in the admissible path class under the delay and growth hypotheses.
 -/
 lemma goodFun_delayIter (hδ : 0 ≤ δ) (k : ℕ) : GoodFun x0 b (delayIter t0 h δ x0 f k) := by
@@ -577,6 +598,7 @@ lemma goodFun_delayIter (hδ : 0 ≤ δ) (k : ℕ) : GoodFun x0 b (delayIter t0 
     rw [delayIter, Function.iterate_succ_apply']
     exact S.goodFun_delayOp hδ ih
 
+omit [CompleteSpace E] in
 /-- The bootstrap: successive iterates agree on the region where the delayed
 projection has already stabilized. -/
 lemma delayIter_agree (hδ : 0 ≤ δ) (j : ℕ) :
@@ -652,14 +674,17 @@ section Tonelli
 variable (S : IsSetup t0 h b x0 f m)
 include S
 
+omit [NormedSpace ℝ E] [CompleteSpace E] in
 /-- `h / ((k : ℝ) + 1)` is positive. -/
 lemma delta_pos (k : ℕ) : 0 < h / ((k : ℝ) + 1) :=
   div_pos S.h_pos (by positivity)
 
+omit [CompleteSpace E] in
 /-- Each Tonelli approximation satisfies the path bounds in the delayed existence construction. -/
 lemma goodFun_tonelli (k : ℕ) : GoodFun x0 b (tonelli t0 h x0 f k) :=
   S.goodFun_delayIter (S.delta_pos k).le (k + 2)
 
+omit [CompleteSpace E] in
 /-- The Tonelli approximation is a genuine fixed point of the delayed operator:
 `tonelli k t = x0 + ∫_{t0}^{ρ_k t} f (s, tonelli k s) ds` for every `t`. -/
 lemma tonelli_eq (k : ℕ) (t : ℝ) :
@@ -824,7 +849,7 @@ theorem exists_solution (S : IsSetup t0 h b x0 f m) :
   refine ⟨x, hxcont, hxball, fun t ht ↦ ?_⟩
   -- pass to the limit in the fixed-point identity at the point `t`
   have hsub : Ι t0 t ⊆ Icc (t0 - h) (t0 + h) :=
-    le_trans uIoc_subset_uIcc (S.uIcc_subset S.t0_mem ht)
+    le_trans uIoc_subset_uIcc (IsSetup.uIcc_subset S.t0_mem ht)
   -- the delayed projections at `t` converge to `t`
   have hδbase : Tendsto (fun n : ℕ ↦ h / ((n : ℝ) + 1)) atTop (𝓝 0) := by
     have := tendsto_one_div_add_atTop_nhds_zero_nat.const_mul h

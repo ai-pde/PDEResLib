@@ -38,6 +38,7 @@ theorem IsPeriodic.iteratedFDeriv {f : (ι → ℝ) → E} (hf : IsPeriodic f) (
   funext z
   exact hf m z
 
+omit [Fintype ι] in
 /-- If `f` is periodic, then `_root_.fderiv ℝ f` is periodic. -/
 theorem IsPeriodic.fderiv {f : (ι → ℝ) → E} (hf : IsPeriodic f) :
     IsPeriodic (_root_.fderiv ℝ f) := fun m x ↦ by
@@ -46,6 +47,7 @@ theorem IsPeriodic.fderiv {f : (ι → ℝ) → E} (hf : IsPeriodic f) :
   funext z
   exact hf m z
 
+omit [Fintype ι] in
 /-- If `f` is periodic, then the map `fun x ↦ _root_.fderiv ℝ f x v` is periodic. -/
 theorem IsPeriodic.fderiv_apply {f : (ι → ℝ) → E} (hf : IsPeriodic f) (v : ι → ℝ) :
     IsPeriodic (fun x ↦ _root_.fderiv ℝ f x v) :=
@@ -138,10 +140,12 @@ section properties
 
 variable {f g : (ι → ℝ) → E}
 
+omit [Fintype ι] in
 /-- If `f` is periodic, then `Torus.pd i f` is periodic. -/
 theorem IsPeriodic.pd (hf : IsPeriodic f) (i : ι) : IsPeriodic (Torus.pd i f) :=
   hf.fderiv_apply _
 
+omit [Fintype ι] in
 /-- If `f` is periodic, then `Torus.grad f` is periodic. -/
 theorem IsPeriodic.grad {f : (ι → ℝ) → ℝ} (hf : IsPeriodic f) : IsPeriodic (Torus.grad f) :=
   IsPeriodic.pi fun i ↦ hf.pd i
@@ -188,6 +192,7 @@ theorem continuous_pd {n : WithTop ℕ∞} (hf : ContDiff ℝ n f) (hn : 1 ≤ n
     Continuous (pd i f) :=
   (contDiff_pd (k := 0) hf (by simpa using hn) i).continuous
 
+omit [Fintype ι] in
 /-- If `f` is differentiable and `g` is differentiable, then `pd i` preserves addition. -/
 theorem pd_add (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) (i : ι) :
     pd i (f + g) = pd i f + pd i g := by
@@ -196,6 +201,7 @@ theorem pd_add (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) (i : ι) 
   rw [fderiv_add (hf x) (hg x)]
   rfl
 
+omit [Fintype ι] in
 /-- If `f` is differentiable and `g` is differentiable, then `pd i` preserves subtraction. -/
 theorem pd_sub (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) (i : ι) :
     pd i (f - g) = pd i f - pd i g := by
@@ -204,6 +210,7 @@ theorem pd_sub (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) (i : ι) 
   rw [fderiv_sub (hf x) (hg x)]
   rfl
 
+omit [Fintype ι] in
 /-- `pd` commutes with negation. -/
 theorem pd_neg (i : ι) : pd i (-f) = -pd i f := by
   funext x
@@ -211,6 +218,7 @@ theorem pd_neg (i : ι) : pd i (-f) = -pd i f := by
   rw [fderiv_neg]
   rfl
 
+omit [Fintype ι] in
 /-- If `f` is differentiable, then `pd i` preserves scalar multiplication. -/
 theorem pd_const_smul (hf : Differentiable ℝ f) (c : ℝ) (i : ι) : pd i (c • f) = c • pd i f := by
   funext x
@@ -224,6 +232,7 @@ theorem pd_const (a : E) (i : ι) : pd i (fun _ : ι → ℝ ↦ a) = 0 := by
   funext x
   simp [pd]
 
+omit [Fintype ι] in
 /-- If `∀ j ∈ s, Differentiable ℝ (F j)`, then the partial derivative of `(fun x ↦ ∑ j ∈ s, F j
 x)` in direction `i` is given pointwise by `fun x ↦ ∑ j ∈ s, pd i (F j) x`. -/
 theorem pd_sum {δ : Type*} (s : Finset δ) {F : δ → (ι → ℝ) → E}
@@ -234,18 +243,24 @@ theorem pd_sum {δ : Type*} (s : Finset δ) {F : δ → (ι → ℝ) → E}
   rw [fderiv_fun_sum (fun j hj ↦ hF j hj x)]
   simp
 
+omit [Fintype ι] in
 /-- Leibniz rule for scalar functions. -/
-theorem pd_mul {f g : (ι → ℝ) → ℝ} (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) (i : ι) :
+theorem pd_mul [Finite ι] {f g : (ι → ℝ) → ℝ} (hf : Differentiable ℝ f)
+    (hg : Differentiable ℝ g) (i : ι) :
     pd i (f * g) = pd i f * g + f * pd i g := by
+  have := Fintype.ofFinite ι
   funext x
   simp only [pd, Pi.mul_apply, Pi.add_apply]
   rw [fderiv_mul (hf x) (hg x)]
   simp only [add_apply, smul_apply, smul_eq_mul]
   ring
 
+omit [Fintype ι] in
 /-- Leibniz rule for a scalar times a vector-valued function. -/
-theorem pd_smul {φ : (ι → ℝ) → ℝ} (hφ : Differentiable ℝ φ) (hf : Differentiable ℝ f) (i : ι) :
+theorem pd_smul [Finite ι] {φ : (ι → ℝ) → ℝ} (hφ : Differentiable ℝ φ)
+    (hf : Differentiable ℝ f) (i : ι) :
     pd i (fun x ↦ φ x • f x) = fun x ↦ pd i φ x • f x + φ x • pd i f x := by
+  have := Fintype.ofFinite ι
   funext x
   simp only [pd]
   rw [fderiv_fun_smul (hφ x) (hf x)]
@@ -253,9 +268,11 @@ theorem pd_smul {φ : (ι → ℝ) → ℝ} (hφ : Differentiable ℝ φ) (hf : 
     ContinuousLinearMap.smulRight_apply]
   rw [add_comm]
 
+omit [Fintype ι] in
 /-- `∂ᵢ (f(c ·))(x) = c ∂ᵢ f (c x)`. -/
-theorem pd_comp_const_smul (c : ℝ) (i : ι) :
+theorem pd_comp_const_smul [Finite ι] (c : ℝ) (i : ι) :
     pd i (fun z ↦ f (c • z)) = fun x ↦ c • pd i f (c • x) := by
+  have := Fintype.ofFinite ι
   funext x
   simp only [pd]
   rw [fderiv_comp_smul]

@@ -21,7 +21,8 @@ quantities are recovered with `c = C̄_s(s, X)`, `u = Ū(X)` (`sigmaNormSq_landa
   `nonlinLoc_eq_sum`: `N = Σᵢ Nᵢ`; `Nloc_le`, `Nloc_le_Lam`: Lemma 5.4;
 * `commutator_nonlinColl_right`, `commutator_nonlinColl_left`: Lemma 5.5 (at the level of the
   framework's `D_{α,β}`), proved in the namespace `L55` via the generic Leibniz rule for velocity
-  convolutions (`KineticTheory.Landau.Schwartz.CollisionLeibniz`) and the phase calculus `PhaseCalc`.
+  convolutions (`KineticTheory.Landau.Schwartz.CollisionLeibniz`) and the phase calculus
+  `PhaseCalc`.
 
 ## §8: Theorem 8.1
 

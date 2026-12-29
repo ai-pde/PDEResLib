@@ -15,6 +15,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 local notation "L" => Lp ℝ 2 μ
 
+/-- The step sizes `ε / (n + 1)` tend to zero without being zero. -/
 private theorem tendsto_signedSlopeStep (ε : ℝ) (hε : ε ≠ 0) :
     Tendsto (fun n : ℕ ↦ ε * (1 / ((n : ℝ) + 1))) atTop (𝓝[≠] 0) := by
   refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
@@ -66,8 +67,10 @@ theorem integral_momentInteraction_deriv {a b s t : ℝ} (ha : a ≤ s) (h : s �
   have hQm : AEStronglyMeasurable Q ν :=
     (hQc.mono hSub).aestronglyMeasurable measurableSet_Ioc
   have hF (n : ℕ) : AEStronglyMeasurable (F n) ν :=
-    (hpν.aestronglyMeasurable.inner ((momentSlope v (r n)).continuous.comp_aestronglyMeasurable hQm)).sub
-      (((momentSlope v (-r n)).continuous.comp_aestronglyMeasurable hPm).inner hqν.aestronglyMeasurable)
+    (hpν.aestronglyMeasurable.inner
+      ((momentSlope v (r n)).continuous.comp_aestronglyMeasurable hQm)).sub
+      (((momentSlope v (-r n)).continuous.comp_aestronglyMeasurable hPm).inner
+      hqν.aestronglyMeasurable)
   have hInt : Integrable (fun x ↦ ‖p x‖ * ‖DQ x‖ + ‖DP x‖ * ‖q x‖) ν :=
     (hpν.norm.integrable_mul hDQν.norm).add (hDPν.norm.integrable_mul hqν.norm)
   have hBound (n : ℕ) : ∀ᵐ x ∂ν, ‖F n x‖ ≤ ‖p x‖ * ‖DQ x‖ + ‖DP x‖ * ‖q x‖ := by

@@ -322,7 +322,8 @@ theorem isQuasiSolution_of_classical (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} (hT 
     rw [linRhs_zero]; exact isReal_drift a hs _ _
   have hr : inclusion _ (s' := s - 1) (by linarith) (w 0 : 𝐇[n, m] s)
       - ∫ τ in (0 : ℝ)..t, linRhs a hs w 0 w τ ∈ realSubmodule (Sp n) (s - 1) (Fin m) :=
-    sub_mem ((mem_realSubmodule.1 (w 0).property).inclusion _) (intervalIntegral_mem_realSubmodule hreal)
+    sub_mem ((mem_realSubmodule.1 (w 0).property).inclusion _)
+      (intervalIntegral_mem_realSubmodule hreal)
   refine pointwise_injective hr1 ((mem_realSubmodule.1 (w t).property).inclusion _)
     (mem_realSubmodule.1 hr) ?_
   funext x i

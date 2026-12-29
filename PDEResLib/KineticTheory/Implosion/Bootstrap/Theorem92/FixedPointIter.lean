@@ -94,19 +94,28 @@ theorem admissibleInput_zero_fpi {δ : ℝ} (hδ : 0 < δ) (hR : 1 ≤ δ ^ (-el
 outputs with margin `θ < 1` (Proposition 9.5) and the contraction (Proposition 9.6). -/
 structure FPContext (δ : ℝ) (hR : 1 ≤ δ ^ (-ellR Q.γ B.r)) (W1in : MacroField) (Fmin : PhaseFn)
     (Cb : ℕ → ℕ → ℝ → ℝ) (θ : ℝ) : Prop where
+  /-- The scale `δ` is positive. -/
   δ_pos : 0 < δ
+  /-- The margin `θ` is nonnegative. -/
   θ_nonneg : 0 ≤ θ
+  /-- The margin `θ` is less than `1`. -/
   θ_lt : θ < 1
+  /-- The solution bounds are nonnegative. -/
   Cb_nonneg : ∀ n j T, 0 ≤ Cb n j T
+  /-- The initial data are small. -/
   init : H.InitialSmall (B.atScale Q δ hR) δ W1in Fmin
+  /-- The system is solvable for every admissible input, with the solution bounds. -/
   solve : ∀ W1hat, H.AdmissibleInput δ hR Cb W1hat → ∃ W1 Fm,
     H.IsSystem (B.atScale Q δ hR) δ W1hat W1 Fm ∧ W1 0 = W1in ∧ Fm 0 = Fmin ∧
       H.SolutionBounds (B.atScale Q δ hR) Cb W1 Fm
+  /-- The output of an input in the ball of radius `ε^{2/3}` lies in the ball of radius `θ ε^{2/3}`
+  (Proposition 9.5). -/
   ball : ∀ W1hat, IsMacroFamily (etaBar B.r) W1hat →
     (∀ s, 0 ≤ s → H.X (2 * P.k) P.etaLow (W1hat s) <
       ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ)) →
     ∀ W1 Fm, H.IsSystem (B.atScale Q δ hR) δ W1hat W1 Fm → W1 0 = W1in → Fm 0 = Fmin →
     ∀ s, 0 ≤ s → H.X (2 * P.k) P.etaLow (W1 s) ≤ θ * ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ)
+  /-- The map from inputs to outputs contracts distances by the factor `1/2` (Proposition 9.6). -/
   contr : ∀ Wa Wb, IsMacroFamily (etaBar B.r) Wa → IsMacroFamily (etaBar B.r) Wb →
     (∀ s, 0 ≤ s → H.X (2 * P.k) P.etaLow (Wa s) < ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ)) →
     (∀ s, 0 ≤ s → H.X (2 * P.k) P.etaLow (Wb s) < ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ)) →
@@ -183,15 +192,23 @@ theorem exists_fpContext (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstim
 /-- **The iteration** `Ŵ⁰ = 0`, `Ŵⁿ⁺¹ = W₁(Ŵⁿ)`, with outputs `F̃ₘⁿ⁺¹`. -/
 structure FPIter (δ : ℝ) (hR : 1 ≤ δ ^ (-ellR Q.γ B.r)) (W1in : MacroField) (Fmin : PhaseFn)
     (Cb : ℕ → ℕ → ℝ → ℝ) (θ : ℝ) where
+  /-- The macroscopic iterates `Ŵⁿ`. -/
   W : ℕ → ℝ → MacroField
+  /-- The microscopic iterates `F̃ₘⁿ`. -/
   Fm : ℕ → ℝ → PhaseFn
+  /-- The iteration starts at `0`. -/
   W_zero : W 0 = 0
+  /-- Every iterate is an admissible input. -/
   adm : ∀ n, H.AdmissibleInput δ hR Cb (W n)
+  /-- Every iterate lies in the ball of radius `θ ε(s)^{2/3}`. -/
   ball : ∀ n s, 0 ≤ s → H.X (2 * P.k) P.etaLow (W n s) ≤
     θ * ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ)
+  /-- The next iterate solves the system with input `Ŵⁿ`, has the prescribed initial data and
+  satisfies the solution bounds. -/
   sys : ∀ n, H.IsSystem (B.atScale Q δ hR) δ (W n) (W (n + 1)) (Fm (n + 1)) ∧
     W (n + 1) 0 = W1in ∧ Fm (n + 1) 0 = Fmin ∧
     H.SolutionBounds (B.atScale Q δ hR) Cb (W (n + 1)) (Fm (n + 1))
+  /-- Consecutive iterates differ by at most `2⁻ⁿ ε(s)^{2/3}`. -/
   contr : ∀ n s, 0 ≤ s → H.X (2 * P.k) P.etaLow (W (n + 1) s - W n s) ≤
     (1 / 2) ^ n * ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ)
 
@@ -266,7 +283,8 @@ theorem FPContext.exists_iter {δ : ℝ} {hR : 1 ≤ δ ^ (-ellR Q.γ B.r)} {W1i
       obtain ⟨ha, ha0, hFa0, -⟩ := hsys (m + 1)
       obtain ⟨hb, hb0, hFb0, -⟩ := hsys m
       have h := ctx.contr (Wf (m + 1)) (Wf m) (seq (m + 1)).property.1 (seq m).property.1
-        (seq (m + 1)).property.2.1 (seq m).property.2.1 _ _ _ _ ha hb ha0 hFa0 hb0 hFb0 ((1 / 2) ^ m) ih s hs
+        (seq (m + 1)).property.2.1 (seq m).property.2.1 _ _ _ _ ha hb ha0 hFa0 hb0 hFb0
+        ((1 / 2) ^ m) ih s hs
       calc H.X (2 * P.k) P.etaLow (Wf (m + 1 + 1) s - Wf (m + 1) s)
           ≤ (1 / 2) ^ m / 2 * ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ) := h
         _ = _ := by rw [pow_succ]; ring

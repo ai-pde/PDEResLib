@@ -189,7 +189,8 @@ theorem exists_eLpNorm_le_of_isClosed_of_compact (hΩ : IsPreconnected (Ω : Set
   obtain ⟨n, hn⟩ := (hfc.eventually (gt_mem_nhds zero_lt_one)).exists
   have hcLp : MemLp (fun _ : E ↦ c) p (μ.restrict Ω) := by
     have h1 : MemLp (f n - fun _ ↦ c) p (μ.restrict Ω) :=
-      (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne').2 <| hn.trans ENNReal.one_lt_top
+      (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne').2 <|
+        hn.trans ENNReal.one_lt_top
     have h2 := (hf n).memLp.sub h1
     rwa [sub_sub_cancel] at h2
   have hcW : MemWkp μ Ω p 1 (fun _ : E ↦ c) :=
@@ -433,7 +434,8 @@ theorem WkpSpace.exists_eLpNorm_le_of_isClosed_of_isCompactOperator
       rw [eLpNorm_congr_ae (weakIteratedFDeriv_congr_ae (WkpSpace.coeFn_ofMemWkp (hf n)))]
       fin_cases j
       · have hm := ((hf n).memLp_weakIteratedFDeriv zero_le_one).aestronglyMeasurable
-        refine (eLpNorm_congr_norm_ae hm (hf n).aestronglyMeasurable (ae_of_all _ fun x ↦ ?_)).trans_le
+        refine (eLpNorm_congr_norm_ae hm (hf n).aestronglyMeasurable
+        (ae_of_all _ fun x ↦ ?_)).trans_le
           (h0 n)
         simp only [weakIteratedFDeriv_zero_apply, LinearIsometryEquiv.norm_map]
       · exact h1 n

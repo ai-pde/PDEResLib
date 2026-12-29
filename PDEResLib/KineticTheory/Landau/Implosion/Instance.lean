@@ -351,8 +351,9 @@ def LandauTrilinear (γ : ℝ) : Prop :=
 
 `GuoCoercive` and `exists_abs_integral_nonlinOp_mul_le` are stated for `C²_c` functions; the two
 hypotheses here are stated for Schwartz functions. The extension by density is
-`GuoCoercive.coercive_schwartz` (cutoff approximation, `Landau/Linearized/CoercivityDensity.lean`, with the
-bilinear bound from Lemma 5.4); `exists_trilinear_schwartz` is Lemma 5.4 itself. All proved. -/
+`GuoCoercive.coercive_schwartz` (cutoff approximation, `Landau/Linearized/CoercivityDensity.lean`,
+with the bilinear bound from Lemma 5.4); `exists_trilinear_schwartz` is Lemma 5.4 itself. All
+proved. -/
 
 /-- A Schwartz function times a function of temperate growth is Schwartz. -/
 theorem IsSchwartzFn.temperate_mul {f p : Vel 3 → ℝ} (hf : IsSchwartzFn f)

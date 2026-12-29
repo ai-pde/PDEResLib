@@ -89,9 +89,11 @@ theorem contDiff_avg {k : ℕ} (hc : ContDiff ℝ k h) (j : ι) : ContDiff ℝ k
 theorem contDiff_avg_smooth (hc : ContDiff ℝ ∞ h) (j : ι) : ContDiff ℝ ∞ (avg j h) :=
   ParametricIntegral.contDiff_integral_Icc_smooth (contDiff_avg_integrand hc j)
 
+omit [Fintype ι] in
 /-- If `h` is continuous, then `avg j h` is continuous. -/
-theorem continuous_avg (hc : Continuous h) (j : ι) : Continuous (avg j h) :=
-  ParametricIntegral.continuous_integral_Icc (continuous_avg_integrand hc j)
+theorem continuous_avg [Finite ι] (hc : Continuous h) (j : ι) : Continuous (avg j h) := by
+  have := Fintype.ofFinite ι
+  exact ParametricIntegral.continuous_integral_Icc (continuous_avg_integrand hc j)
 
 /-- The coordinate average commutes with partial derivatives: `∂ᵢ (avg j h) = avg j (∂ᵢ h)`. -/
 theorem pd_avg (hc : ContDiff ℝ 1 h) (i j : ι) : pd i (avg j h) = avg j (pd i h) := by
@@ -119,17 +121,21 @@ theorem avg_const [CompleteSpace E] (c : E) (j : ι) : avg j (fun _ : ι → ℝ
   funext x
   exact integral_Icc_const c
 
+omit [Fintype ι] in
 /-- If `f` is continuous and `g` is continuous, then `avg j` preserves addition. -/
-theorem avg_add (hf : Continuous f) (hg : Continuous g) (j : ι) :
+theorem avg_add [Finite ι] (hf : Continuous f) (hg : Continuous g) (j : ι) :
     avg j (f + g) = avg j f + avg j g := by
+  have := Fintype.ofFinite ι
   funext x
   simp only [avg, Pi.add_apply]
   exact integral_add (ParametricIntegral.integrable_integrand (continuous_avg_integrand hf j) x)
     (ParametricIntegral.integrable_integrand (continuous_avg_integrand hg j) x)
 
+omit [Fintype ι] in
 /-- If `f` is continuous and `g` is continuous, then `avg j` preserves subtraction. -/
-theorem avg_sub (hf : Continuous f) (hg : Continuous g) (j : ι) :
+theorem avg_sub [Finite ι] (hf : Continuous f) (hg : Continuous g) (j : ι) :
     avg j (f - g) = avg j f - avg j g := by
+  have := Fintype.ofFinite ι
   funext x
   simp only [avg, Pi.sub_apply]
   exact integral_sub (ParametricIntegral.integrable_integrand (continuous_avg_integrand hf j) x)

@@ -189,7 +189,8 @@ private theorem fracDiffENorm_smul_le_aux (hp : 1 ≤ p) (hp' : p ≠ ⊤) {Ω V
       (measurable_fst.sub measurable_snd)).aestronglyMeasurable.norm
   rw [fracDiffENorm, fracDiffENorm]
   refine (eLpNorm_mono_eNorm_ae (g := ((M : ℝ) • fun z ↦ ‖fracDiffQuot p s g z‖) +
-    fun z : E × E ↦ ‖g z.2‖ * ‖k (z.1 - z.2)‖) ((hφm.smul hg).fracDiffQuot p s) (hpt.mono fun z hz ↦ ?_)).trans
+    fun z : E × E ↦ ‖g z.2‖ * ‖k (z.1 - z.2)‖) ((hφm.smul hg).fracDiffQuot p s)
+    (hpt.mono fun z hz ↦ ?_)).trans
     ((eLpNorm_add_le hp).trans (add_le_add ?_ ?_))
   · rw [← ofReal_norm, Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal (hz.trans (le_abs_self _))
@@ -280,7 +281,8 @@ theorem fracDiffENorm_univ_smul_le_of_thickening_subset (hp : 1 ≤ p) (hp' : p 
     exact (aestronglyMeasurable_indicator_iff hU).2 hφgU
   have hQm : AEStronglyMeasurable Q (μ.prod μ) := hφg.fracDiffQuot p s
   have hQm' : AEStronglyMeasurable Q ((μ.restrict Uᶜ).prod μ) :=
-    hQm.mono_ac (Measure.restrict_le_self.absolutelyContinuous.prod Measure.AbsolutelyContinuous.rfl)
+    hQm.mono_ac (Measure.restrict_le_self.absolutelyContinuous.prod
+      Measure.AbsolutelyContinuous.rfl)
   -- on `U × U`: the multiplier bound on `U`
   have hUU : ∫⁻ z in U ×ˢ U, ‖Q z‖ₑ ^ p.toReal ∂μ.prod μ ≤ A ^ p.toReal := by
     rw [← Measure.prod_restrict,

@@ -180,17 +180,14 @@ theorem MemWsp.contDiffOn_smul (hf : MemWsp μ Ω p s f) (hp : 1 ≤ p) (hp' : p
     exacts [hlow j h, hf.2 hσ]
   rw [fracDiffENorm_congr_ae (hf.1.weakIteratedFDeriv_contDiffOn_smul hψ le_rfl)]
   simp_rw [leibniz_eq_sum]
-  refine (fracDiffENorm_sum_le _ hp fun S _ ↦ ?_).trans_lt
+  refine (fracDiffENorm_sum_le _ hp).trans_lt
     (ENNReal.sum_lt_top.2 fun S _ ↦ ?_)
-  · obtain ⟨L, hLS⟩ := hL #S (card_finset_fin_le S)
-    exact (leibnizTermCLM E F S).aestronglyMeasurable_comp₂
-      (hLS.continuousOn.aestronglyMeasurable Ω.isOpen.measurableSet)
-      (hf.1.memLp_weakIteratedFDeriv (card_finset_fin_le Sᶜ)).aestronglyMeasurable
   · obtain ⟨L, hLS⟩ := hL #S (card_finset_fin_le S)
     have hmem := hf.1.memLp_weakIteratedFDeriv (card_finset_fin_le Sᶜ)
     exact fracDiffENorm_bilin_lt_top_of_lipschitzOnWith (leibnizTermCLM E F S) hp hp' hσ0
       (Int.fract_lt_one s) Ω.isOpen.measurableSet.nullMeasurableSet hLS
-      (fun x hx ↦ (hM' _ (card_finset_fin_le S) x hx).trans (Real.le_coe_toNNReal M)) hmem.aestronglyMeasurable
+      (fun x hx ↦ (hM' _ (card_finset_fin_le S) x hx).trans (Real.le_coe_toNNReal M))
+        hmem.aestronglyMeasurable
       (hg _ (card_finset_fin_le Sᶜ)) hmem.eLpNorm_lt_top
 
 /-- **Smooth multipliers on bounded sets**: for a bounded open `Ω`, `ψ ∈ C^{k+1}(E)`,

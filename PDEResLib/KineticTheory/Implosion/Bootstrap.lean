@@ -24,10 +24,11 @@ remains as `FixedPoint.Brouwer.exists_forall_norm_lt_of_outgoing`
 * `omega_lt_one_seventh`, `exists_etaLow`, `Rs_eq_eps_rpow`: parameter algebra (proved);
 * `fixedPoint_invariant_on` (Prop. 9.5 on `[0, T)`, proved in `Bootstrap/Prop95/Prop95*.lean`;
   `fixedPoint_invariant`, the global form, is proved from it), `fixedPoint_contraction`
-  (Prop. 9.6, proved in `Bootstrap/Prop96/Prop96.lean` from the difference system `Bootstrap/Diff*.lean`;
-  the integrated bound (9.70d), a Bochner integral without proved integrability, is replaced by a
-  Lyapunov function built from the pointwise (9.66)–(9.68), `DiffLyapunov.lean`),
-  `exists_fixedPoint_bs` (the fixed point, proved in `Bootstrap/Theorem92/FixedPoint{Iter, Conv, Ext, Reg,
+  (Prop. 9.6, proved in `Bootstrap/Prop96/Prop96.lean` from the difference system
+  `Bootstrap/Diff*.lean`; the integrated bound (9.70d), a Bochner integral without proved
+  integrability, is replaced by a Lyapunov function built from the pointwise (9.66)–(9.68),
+  `DiffLyapunov.lean`), `exists_fixedPoint_bs` (the fixed point, proved in
+  `Bootstrap/Theorem92/FixedPoint{Iter, Conv, Ext, Reg,
 Main}.lean`), `nonlinear_stability` (Thm. 9.2, proved), `selfSimilar_of_system` ((9.2)–(9.3) ⇒
   (2.2));
   Props. 9.5–9.6 (and their users) take the parameter

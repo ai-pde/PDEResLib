@@ -29,11 +29,13 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 theorem integrable_fourierChar_smul {F : V → ℂ} (hF : Integrable F) (x : V) :
     Integrable fun v : V ↦ (𝐞 ⟪v, x⟫ : Circle) • F v := by
   have hcont : Continuous fun w : V ↦ ((𝐞 ⟪w, x⟫ : Circle) : ℂ) :=
-    continuous_subtypeVal.comp (Real.continuous_fourierChar.comp (continuous_id.inner continuous_const))
+    continuous_subtypeVal.comp
+      (Real.continuous_fourierChar.comp (continuous_id.inner continuous_const))
   refine hF.norm.mono' (hcont.aestronglyMeasurable.smul hF.aestronglyMeasurable)
     (Eventually.of_forall fun v ↦ ?_)
   rw [Circle.smul_def, smul_eq_mul, norm_mul, Circle.norm_coe, one_mul]
 
+omit [FiniteDimensional ℝ V] [BorelSpace V] [InnerProductSpace ℝ V] [MeasurableSpace V] in
 /-- `Ψ_ε(w) = 1` for all sufficiently small `ε > 0`, when `w ≠ 0`. -/
 theorem eventually_cutoff_eq_one (hη : IsProfile η) {w : V} (hw : w ≠ 0) :
     ∀ᶠ ε : ℝ in 𝓝[>] 0, cutoff η ε w = 1 := by
@@ -56,12 +58,14 @@ theorem tendsto_fourierInv_cutoff_mul [Nontrivial V] (hη : IsProfile η) {g : V
   obtain ⟨Bc, hBc1, hBc⟩ := abs_cutoff_le (V := V) hη
   simp only [Real.fourierInv_eq]
   have hcont : Continuous fun w : V ↦ ((𝐞 ⟪w, x⟫ : Circle) : ℂ) :=
-    continuous_subtypeVal.comp (Real.continuous_fourierChar.comp (continuous_id.inner continuous_const))
+    continuous_subtypeVal.comp
+      (Real.continuous_fourierChar.comp (continuous_id.inner continuous_const))
   have hmeas_cut : ∀ ε : ℝ, Measurable fun w : V ↦ cutoff η ε w := by
     intro ε
     unfold cutoff
     exact (hη.smooth.continuous.measurable.comp (measurable_norm.div_const ε)).mul
-      (hη.smooth.continuous.measurable.comp (measurable_const.div (measurable_const.mul measurable_norm)))
+      (hη.smooth.continuous.measurable.comp
+      (measurable_const.div (measurable_const.mul measurable_norm)))
   refine tendsto_integral_filter_of_dominated_convergence (fun w ↦ Bc * B * ‖h w‖) ?_ ?_ ?_ ?_
   · refine Eventually.of_forall fun ε ↦ ?_
     refine hcont.aestronglyMeasurable.smul (AEStronglyMeasurable.mul ?_ hh.aestronglyMeasurable)

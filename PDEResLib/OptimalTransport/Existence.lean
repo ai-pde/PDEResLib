@@ -50,6 +50,7 @@ def stepSum (N j : ℕ) (a : ℝ≥0∞) : ℝ≥0∞ := ∑ k ∈ Finset.range 
 /-- The step approximation `g_N(a) = ∑_{k < (N+1)²} (N+1)⁻¹ 𝟙[(k+1)/(N+1) < a]`. -/
 def stepApprox (N : ℕ) (a : ℝ≥0∞) : ℝ≥0∞ := stepSum N ((N + 1) ^ 2) a
 
+/-- The step sum is at most `a` and at most `j / (N + 1)`. -/
 theorem stepSum_le (N : ℕ) (a : ℝ≥0∞) (j : ℕ) :
     stepSum N j a ≤ a ∧ stepSum N j a ≤ (j : ℝ≥0∞) * ((N + 1 : ℕ) : ℝ≥0∞)⁻¹ := by
   induction j with
@@ -70,8 +71,10 @@ theorem stepSum_le (N : ℕ) (a : ℝ≥0∞) (j : ℕ) :
       gcongr
       exact_mod_cast Nat.le_succ j
 
+/-- The step approximation is at most the number itself. -/
 theorem stepApprox_le (N : ℕ) (a : ℝ≥0∞) : stepApprox N a ≤ a := (stepSum_le N a _).1
 
+/-- Below `a`, the step sum with `j` terms is `j / (N + 1)`. -/
 theorem stepSum_eq (N : ℕ) (a : ℝ≥0∞) (j : ℕ)
     (h : (j : ℝ≥0∞) * ((N + 1 : ℕ) : ℝ≥0∞)⁻¹ < a) :
     stepSum N j a = (j : ℝ≥0∞) * ((N + 1 : ℕ) : ℝ≥0∞)⁻¹ := by
@@ -85,14 +88,17 @@ theorem stepSum_eq (N : ℕ) (a : ℝ≥0∞) (j : ℕ)
     rw [stepSum, Finset.sum_range_succ, ← stepSum, ih hj, stepTerm, ite_eq_left h]
     push_cast; ring
 
+/-- The step sums increase with the number of terms. -/
 theorem stepSum_mono (N : ℕ) (a : ℝ≥0∞) {i j : ℕ} (hij : i ≤ j) :
     stepSum N i a ≤ stepSum N j a := by
   unfold stepSum
   exact Finset.sum_le_sum_of_subset (Finset.range_mono hij)
 
+/-- The terms of the step approximation are measurable. -/
 theorem measurable_stepTerm (N k : ℕ) : Measurable (stepTerm N k) :=
   Measurable.ite measurableSet_Ioi measurable_const measurable_const
 
+/-- The step approximation is measurable. -/
 theorem measurable_stepApprox (N : ℕ) : Measurable (stepApprox N) := by
   unfold stepApprox stepSum
   exact Finset.measurable_sum _ fun k _ ↦ measurable_stepTerm N k
@@ -150,6 +156,7 @@ theorem eventually_le_stepApprox {r a : ℝ≥0∞} (hra : r < a) :
     _ = stepSum N j a := (stepSum_eq N a j hlt).symm
     _ ≤ stepApprox N a := stepSum_mono N a hjM
 
+/-- The step approximations recover the number in the limit. -/
 theorem le_liminf_stepApprox (a : ℝ≥0∞) : a ≤ liminf (fun N ↦ stepApprox N a) atTop := by
   by_contra h
   push Not at h
@@ -166,6 +173,7 @@ section Lsc
 variable {Ω : Type*} [MeasurableSpace Ω] [TopologicalSpace Ω] [OpensMeasurableSpace Ω]
 
 omit [TopologicalSpace Ω] [OpensMeasurableSpace Ω] in
+/-- The integral is the supremum of the integrals of the step approximations. -/
 theorem lintegral_eq_iSup_stepApprox {c : Ω → ℝ≥0∞} (hc : Measurable c) (π : Measure Ω) :
     ∫⁻ x, c x ∂π = ⨆ N, ∫⁻ x, stepApprox N (c x) ∂π := by
   refine le_antisymm ?_ (iSup_le fun N ↦ lintegral_mono fun x ↦ stepApprox_le N (c x))
@@ -176,6 +184,7 @@ theorem lintegral_eq_iSup_stepApprox {c : Ω → ℝ≥0∞} (hc : Measurable c)
     _ ≤ ⨆ N, ∫⁻ x, stepApprox N (c x) ∂π := le_trans liminf_le_limsup limsup_le_iSup
 
 omit [TopologicalSpace Ω] [OpensMeasurableSpace Ω] in
+/-- The integral of a step approximation is a finite sum of measures of superlevel sets. -/
 theorem lintegral_stepApprox_eq {c : Ω → ℝ≥0∞} (hc : Measurable c) (π : Measure Ω) (N : ℕ) :
     ∫⁻ x, stepApprox N (c x) ∂π =
       ∑ k ∈ Finset.range ((N + 1) ^ 2), ((N + 1 : ℕ) : ℝ≥0∞)⁻¹ *
@@ -234,6 +243,7 @@ variable {X Y : Type*} [TopologicalSpace X] [PolishSpace X] [MeasurableSpace X] 
 def couplingSet (μ : Measure X) (ν : Measure Y) : Set (ProbabilityMeasure (X × Y)) :=
   {π | IsCoupling μ ν (π : Measure (X × Y))}
 
+/-- The set of couplings is closed for weak convergence. -/
 theorem isClosed_couplingSet (μ : Measure X) (ν : Measure Y) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] : IsClosed (couplingSet μ ν) := by
   set μ' : ProbabilityMeasure X := ⟨μ, inferInstance⟩
@@ -260,6 +270,7 @@ theorem isClosed_couplingSet (μ : Measure X) (ν : Measure Y) [IsProbabilityMea
   exact (isClosed_singleton.preimage (ProbabilityMeasure.continuous_map continuous_fst)).inter
     (isClosed_singleton.preimage (ProbabilityMeasure.continuous_map continuous_snd))
 
+/-- The set of couplings is tight. -/
 theorem isTightMeasureSet_couplingSet (μ : Measure X) (ν : Measure Y) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] :
     IsTightMeasureSet {((π : ProbabilityMeasure (X × Y)) : Measure (X × Y)) |
@@ -280,6 +291,7 @@ theorem isCompact_couplingSet (μ : Measure X) (ν : Measure Y) [IsProbabilityMe
 
 omit [TopologicalSpace X] [PolishSpace X] [BorelSpace X] [TopologicalSpace Y] [PolishSpace Y]
   [BorelSpace Y] in
+/-- The set of couplings of two probability measures is nonempty. -/
 theorem couplingSet_nonempty (μ : Measure X) (ν : Measure Y) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] : (couplingSet μ ν).Nonempty :=
   ⟨⟨μ.prod ν, inferInstance⟩, isCoupling_prod μ ν⟩
@@ -306,6 +318,7 @@ section Wasserstein
 variable {X : Type*} [PseudoEMetricSpace X] [PolishSpace X] [MeasurableSpace X] [BorelSpace X]
 
 omit [PolishSpace X] [MeasurableSpace X] [BorelSpace X] in
+/-- The cost `d(x, y)^p` is continuous. -/
 theorem continuous_distCost (p : ℝ) : Continuous (distCost p : X × X → ℝ≥0∞) :=
   ENNReal.continuous_rpow_const.comp continuous_edist
 

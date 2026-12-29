@@ -20,33 +20,39 @@ def directionalDerivatives (l : List V) (f : V → ℂ) : V → ℂ :=
 @[simp] theorem directionalDerivatives_nil (f : V → ℂ) :
     directionalDerivatives [] f = f := rfl
 
+/-- The iterated directional derivative for the list `v :: l` differentiates along `v` first. -/
 theorem directionalDerivatives_cons (v : V) (l : List V) (f : V → ℂ) :
     directionalDerivatives (v :: l) f =
       directionalDerivatives l (fun x ↦ fderiv ℝ f x v) := rfl
 
+/-- A directional derivative of a smooth function is smooth. -/
 private theorem contDiff_directionalDerivative {f : V → ℂ}
     (hf : ContDiff ℝ ∞ f) (v : V) : ContDiff ℝ ∞ (fun x ↦ fderiv ℝ f x v) := by
   have h : ContDiff ℝ ∞ (fderiv ℝ f) := hf.fderiv_right (by simp)
   exact h.clm_apply contDiff_const
 
+/-- The iterated directional derivatives of a smooth function are smooth. -/
 theorem contDiff_directionalDerivatives (l : List V) {f : V → ℂ} (hf : ContDiff ℝ ∞ f) :
     ContDiff ℝ ∞ (directionalDerivatives l f) := by
   induction l generalizing f with
   | nil => exact hf
   | cons v l ih => exact ih (contDiff_directionalDerivative hf v)
 
+/-- The iterated directional derivatives of a compactly supported function have compact support. -/
 theorem hasCompactSupport_directionalDerivatives (l : List V) {f : V → ℂ}
     (hf : HasCompactSupport f) : HasCompactSupport (directionalDerivatives l f) := by
   induction l generalizing f with
   | nil => exact hf
   | cons v l ih => exact ih (hf.fderiv_apply ℝ v)
 
+/-- Taking directional derivatives does not enlarge the support. -/
 theorem tsupport_directionalDerivatives_subset (l : List V) (f : V → ℂ) :
     tsupport (directionalDerivatives l f) ⊆ tsupport f := by
   induction l generalizing f with
   | nil => exact fun _ h ↦ h
   | cons v l ih => exact (ih _).trans (tsupport_fderiv_apply_subset ℝ v)
 
+/-- The iterated directional derivatives are additive on smooth functions. -/
 theorem directionalDerivatives_add (l : List V) {f g : V → ℂ}
     (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) :
     directionalDerivatives l (f + g) =
@@ -62,6 +68,7 @@ theorem directionalDerivatives_add (l : List V) {f g : V → ℂ}
       rfl
     rw [he, ih (contDiff_directionalDerivative hf v) (contDiff_directionalDerivative hg v)]
 
+/-- The iterated directional derivatives commute with translations. -/
 theorem directionalDerivatives_comp_add_left (l : List V) (p : V) (f : V → ℂ) :
     directionalDerivatives l (fun x ↦ f (p + x)) =
       fun x ↦ directionalDerivatives l f (p + x) := by
@@ -110,6 +117,8 @@ theorem norm_directionalDerivatives_mul_le (l : List V) {f g : V → ℂ}
       (fun s hs ↦ hN (v :: s) (hs.cons_cons v))
     exact (norm_add_le _ _).trans ((add_le_add h1 h2).trans_eq (by rw [pow_succ]; ring))
 
+/-- On Schwartz functions the iterated directional derivatives agree with `listDeriv`, with the list
+reversed. -/
 private theorem directionalDerivatives_reverse_eq_listDeriv
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (l : List E) (f : 𝓢(E, ℂ)) :
@@ -146,6 +155,7 @@ theorem IsMixedDerivativeWord.length_le {l : List (I ⊕ I)}
   exact Nat.add_le_add hl.1 hl.2
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- A sublist of a mixed derivative word is a mixed derivative word. -/
 theorem IsMixedDerivativeWord.sublist {l s : List (I ⊕ I)}
     (hl : IsMixedDerivativeWord l) (hs : s.Sublist l) : IsMixedDerivativeWord s :=
   ⟨hs.countP_le.trans hl.1, hs.countP_le.trans hl.2⟩
@@ -156,11 +166,13 @@ def HasBoundedMixedDerivatives (a : P → ℂ) (M : ℝ) : Prop :=
     ‖directionalDerivatives (l.map blockDirection) a x‖ ≤ M
 
 omit [MeasurableSpace E] [BorelSpace E] in
+/-- A symbol with bounded mixed derivatives is itself bounded. -/
 theorem HasBoundedMixedDerivatives.norm_le {a : P → ℂ} {M : ℝ}
     (h : HasBoundedMixedDerivatives a M) (x : P) : ‖a x‖ ≤ M :=
   h [] (by simp [IsMixedDerivativeWord]) x
 
 omit [MeasurableSpace E] [BorelSpace E] in
+/-- The derivatives of the window up to order four are bounded. -/
 private theorem exists_bound_window_derivatives (w : 𝓢(E, ℂ))
     (hw : HasCompactSupport (w : E → ℂ)) : ∃ D : ℝ, 0 ≤ D ∧
       ∀ l : List (I ⊕ I), l.length ≤ 4 → ∀ x : P,
@@ -178,6 +190,7 @@ private theorem exists_bound_window_derivatives (w : 𝓢(E, ℂ))
     (hD l x).trans ((hB ⟨l, hl, rfl⟩).trans (le_max_left _ _))⟩
 
 omit [MeasurableSpace E] [BorelSpace E] in
+/-- The mixed derivatives of the localized symbol are bounded, by the Leibniz rule. -/
 private theorem norm_localSymbol_derivatives_le (w : 𝓢(E, ℂ))
     (hw : HasCompactSupport (w : E → ℂ)) {a : P → ℂ} (ha : ContDiff ℝ ∞ a)
     {M D : ℝ} (hM : HasBoundedMixedDerivatives a M) (hD₀ : 0 ≤ D)
@@ -209,11 +222,13 @@ private theorem norm_localSymbol_derivatives_le (w : 𝓢(E, ℂ))
         _ = 16 := by norm_num
     exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hpow hMe) hD₀
 
+/-- The iterated directional derivative as a continuous linear map on Schwartz functions. -/
 private def listDerivCLM : List P → 𝓢(P, ℂ) →L[ℂ] 𝓢(P, ℂ)
   | [] => ContinuousLinearMap.id ℂ _
   | v :: l => (LineDeriv.lineDerivOpCLM ℂ 𝓢(P, ℂ) v).comp (listDerivCLM l)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The bundled iterated derivative has the values of `listDeriv`. -/
 private theorem listDerivCLM_apply (l : List P) (f : 𝓢(P, ℂ)) :
     listDerivCLM l f = FourierSchwartz.listDeriv l f := by
   induction l with
@@ -241,6 +256,7 @@ private abbrev secondWord (i : I) : List P :=
   [blockDirection (Sum.inr i), blockDirection (Sum.inr i)]
 
 omit [MeasurableSpace E] [BorelSpace E] in
+/-- The product of the two Helmholtz operators, expanded into second and fourth derivatives. -/
 private theorem helmholtzFst_helmholtzSnd_expand (f : 𝓢(P, ℂ)) :
     helmholtzFst (helmholtzSnd f) =
       (f - ∑ j : I, FourierSchwartz.listDeriv (secondWord j) f) -
@@ -256,6 +272,7 @@ private theorem helmholtzFst_helmholtzSnd_expand (f : 𝓢(P, ℂ)) :
   simp_rw [listDerivCLM_apply, listDeriv_append]
 
 omit [MeasurableSpace E] [BorelSpace E] in
+/-- A common bound for the mixed derivatives bounds the product of the two Helmholtz operators. -/
 private theorem norm_helmholtzFst_helmholtzSnd_le (f : 𝓢(P, ℂ)) (x : P) {C : ℝ}
     (h0 : ‖f x‖ ≤ C)
     (h1 : ∀ i : I, ‖FourierSchwartz.listDeriv (firstWord i) f x‖ ≤ C)

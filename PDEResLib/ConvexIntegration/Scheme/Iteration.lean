@@ -41,7 +41,6 @@ once and instantiated for `ρ` and `u`.
 -/
 
 open Filter Topology Set
-open scoped Classical
 
 namespace ConvexIntegration
 
@@ -189,7 +188,8 @@ lemma sum_ite_le_of_subsingleton {P : ℕ → Prop} [DecidablePred P]
     ∑ n ∈ s, (if P n then x else 0) ≤ x := by
   by_cases hex : ∃ n ∈ s, P n
   · obtain ⟨n₀, hn₀s, hn₀⟩ := hex
-    rw [Finset.sum_eq_single_of_mem n₀ hn₀s fun n _ hne ↦ ite_eq_right fun hn ↦ hne (hP n n₀ hn hn₀),
+    rw [Finset.sum_eq_single_of_mem n₀ hn₀s fun n _ hne ↦ ite_eq_right fun hn ↦
+    hne (hP n n₀ hn hn₀),
       ite_eq_left hn₀]
   · simp only [not_exists, not_and] at hex
     rw [Finset.sum_eq_zero fun n hn ↦ ite_eq_right (hex n hn)]
@@ -274,6 +274,7 @@ lemma locallySummableIncrements (h : DyadicIncrements G D K c) :
   summable := (summable_dyad_rpow h.c_pos).mul_left K
   dist_le q t ht := by rw [dist_eq_norm]; exact h.on q t ht
 
+open scoped Classical in
 /-- The pointwise four-case bound on the `q`-th increment at time `t`. -/
 noncomputable def bound (D : ℝ → ℝ) (K c : ℝ) (t : ℝ) (q : ℕ) : ℝ :=
   (if t ∈ J q then K * dyad (q + 1) ^ c else 0)
@@ -313,6 +314,7 @@ lemma bound_nonneg (h : DyadicIncrements G D K c) (t : ℝ) (q : ℕ) : 0 ≤ bo
 `K ((1 - 2^{-c})⁻¹ + 2 (D t + 1)^c)`, uniformly in `N` and `t`. -/
 lemma sum_bound_le (h : DyadicIncrements G D K c) (t : ℝ) (N : ℕ) :
     ∑ q ∈ Finset.range N, bound D K c t q ≤ K * ((1 - ratio c)⁻¹ + 2 * (D t + 1) ^ c) := by
+  classical
   have hK := h.K_nonneg
   have hD := h.D_nonneg t
   have hD1 : 0 ≤ K * (D t + 1) ^ c := mul_nonneg hK (Real.rpow_nonneg (by linarith) _)
@@ -364,6 +366,7 @@ lemma sum_bound_le_of_D_eq_zero (h : DyadicIncrements G D K c) {t : ℝ} (ht : t
     (hD : D t = 0) (N : ℕ) :
     ∑ q ∈ Finset.range N, bound D K c t q
       ≤ K * (1 + (1 - ratio c)⁻¹) * min t (1 - t) ^ c := by
+  classical
   have hK := h.K_nonneg
   set m := min t (1 - t) with hm_def
   have hm : 0 < m := lt_min ht.1 (by linarith [ht.2])

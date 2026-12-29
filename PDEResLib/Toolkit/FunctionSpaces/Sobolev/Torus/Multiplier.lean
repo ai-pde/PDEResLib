@@ -107,7 +107,9 @@ variable {d : Type*} [Fintype d]
 
 /-- `m` is a multiplier `Hˢ → Hᵗ` with bound `C`: `|m(k)| ⟨k⟩ᵗ ≤ C ⟨k⟩ˢ` for all `k`. -/
 structure IsMultiplier (m : (d → ℤ) → ℂ) (s t C : ℝ) : Prop where
+  /-- The bound is nonnegative. -/
   nonneg : 0 ≤ C
+  /-- The multiplier satisfies `|m(k)| ⟨k⟩ᵗ ≤ C ⟨k⟩ˢ`. -/
   bound : ∀ k, ‖m k‖ * bracket k ^ t ≤ C * bracket k ^ s
 
 namespace IsMultiplier

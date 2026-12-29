@@ -315,9 +315,10 @@ theorem ofFun_sub {f g : V → ℂ} (hf : MemLp f p volume) (hg : MemLp g p volu
 
 /-- If `∀ i, MemLp (F i) p volume` and `(∑ i ∈ s, F i)` belongs to $L^{p}$ with respect to
 `volume`, then `ofFun p h` expands as the sum `∑ i ∈ s, ofFun p (hF i)`. -/
-theorem ofFun_finsetSum {ι : Type*} [DecidableEq ι] (s : Finset ι) {F : ι → V → ℂ}
+theorem ofFun_finsetSum {ι : Type*} (s : Finset ι) {F : ι → V → ℂ}
     (hF : ∀ i, MemLp (F i) p volume) (h : MemLp (∑ i ∈ s, F i) p volume) :
     ofFun p h = ∑ i ∈ s, ofFun p (hF i) := by
+  classical
   induction s using Finset.induction_on with
   | empty =>
     simp only [Finset.sum_empty]
@@ -646,7 +647,7 @@ theorem eLpNorm_sub_lowPart_le (hp : p ≠ ⊤) (j : ℕ) {f : V → ℂ} (hf : 
   exact ge_of_tendsto ht (eventually_atTop.2 ⟨j, hbound⟩)
 
 /-- `‖Δ̃_j G‖_{L^p} ≤ ∑_{a ∈ W j} ∑_{b ∈ W a} ‖Δ_b G‖_{L^p}`. -/
-theorem eLpNorm_nearPart_le_window (j : ℕ) {G : V → ℂ} (hG : MemLp G p volume) :
+theorem eLpNorm_nearPart_le_window (j : ℕ) {G : V → ℂ} :
     eLpNorm (χ.nearPart j G) p volume ≤
       ∑ a ∈ Cutoff.window j, ∑ b ∈ Cutoff.window a, eLpNorm (χ.blockFn b G) p volume := by
   refine (eLpNorm_sum_le (μ := volume) Fact.out).trans ?_
@@ -790,7 +791,7 @@ theorem exists_commutator_le (hs : 0 < s) (hp : p ≠ ⊤) (hq : 1 ≤ q) :
     have hcore := Commutator.eLpNorm_commutator_le_near χ hp j hfi hf hGp hGi
     have hT1 := hcomm j hfd hfi hpt (Commutator.memLp_nearPart χ j hGp)
     rw [ENNReal.ofReal_toReal hdf.eLpNorm_ne_top] at hT1
-    have hH := Commutator.eLpNorm_nearPart_le_window χ j hGp
+    have hH := Commutator.eLpNorm_nearPart_le_window (p := p) χ j (G := G)
     have htail := Commutator.eLpNorm_sub_lowPart_le χ hp j hf
     have hfirst : weight s j * ENNReal.ofReal ((2 : ℝ) ^ (-(j : ℝ))) *
         eLpNorm (χ.nearPart j G) p volume ≤

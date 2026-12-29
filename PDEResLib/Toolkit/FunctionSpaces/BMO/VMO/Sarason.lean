@@ -136,6 +136,7 @@ theorem seminorm_sub_mollify_le_of_translation (hf : MemBMO f) {δ : ℝ} (hδ :
           simp only [Real.norm_of_nonneg (kernel_nonneg δ _), integral_kernel, ENNReal.ofReal_one]
         rw [h1, one_mul]
 
+omit [CompleteSpace F] in
 /-- For a uniformly continuous function `g`, `g(· - h) → g` in `BMO` as `h → 0`. -/
 theorem tendsto_seminorm_translation_of_uniformContinuous (hg : UniformContinuous g) :
     Tendsto (fun h ↦ seminorm fun x ↦ g x - g (x - h)) (𝓝 0) (𝓝 0) := by

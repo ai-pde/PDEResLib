@@ -41,7 +41,8 @@ variable {d : ℕ}
 def kineticAverage (f : Phase d → ℝ) (z : Phase d) (r : ℝ) : ℝ≥0∞ :=
   (∫⁻ y in cyl z r, ‖f y - f z‖ₑ) / volume (cyl z r)
 
-/-- `⨍_{Q_r(z)} |f − f(z)| ≤ M(f − h)(z) + ⨍_{Q_r(z)} |h − h(z)| + |f(z) − h(z)|` for continuous `h`. -/
+/-- `⨍_{Q_r(z)} |f − f(z)| ≤ M(f − h)(z) + ⨍_{Q_r(z)} |h − h(z)| + |f(z) − h(z)|` for continuous
+`h`. -/
 theorem kineticAverage_le (f : Phase d → ℝ) {h : Phase d → ℝ} (hh : Continuous h) (z : Phase d)
     {r : ℝ} (hr : 0 < r) :
     kineticAverage f z r ≤
@@ -129,7 +130,8 @@ theorem badSet_subset (f : Phase d → ℝ) {h : Phase d → ℝ} (hh : Continuo
   simp only [mem_union, mem_ofPred_eq, not_or, not_lt, not_le] at hcon
   obtain ⟨hM, hc⟩ := hcon
   have hκ3 : κ / 3 ≠ 0 := ENNReal.div_ne_zero.2 ⟨hκ0, ENNReal.ofNat_ne_top⟩
-  obtain ⟨r, ⟨hlt, hle⟩, hr⟩ := ((hz.and_eventually (eventually_kineticAverage_le hh z hκ3)).and_eventually
+  obtain ⟨r, ⟨hlt, hle⟩, hr⟩ :=
+    ((hz.and_eventually (eventually_kineticAverage_le hh z hκ3)).and_eventually
     self_mem_nhdsWithin).exists
   have : κ < κ := by
     calc κ < kineticAverage f z r := hlt
@@ -162,7 +164,8 @@ theorem volume_badSet_eq_zero {f : Phase d → ℝ} (hf : Integrable f) {κ : �
             volume {z | κ3 ≤ ‖f z - h z‖ₑ} :=
           (measure_mono (badSet_subset f hcont hκ0)).trans (measure_union_le _ _)
       _ ≤ 5 ^ (4 * d + 2) / κ3 * (∫⁻ z, ‖f z - h z‖ₑ) + (∫⁻ z, ‖f z - h z‖ₑ) / κ3 :=
-          add_le_add (volume_lt_maximalFunction_le _ hκ30) (meas_ge_le_lintegral_div hmeas hκ30 hκ3t)
+          add_le_add (volume_lt_maximalFunction_le _ hκ30)
+            (meas_ge_le_lintegral_div hmeas hκ30 hκ3t)
       _ ≤ 5 ^ (4 * d + 2) / κ3 * η + κ3⁻¹ * η := by
           rw [ENNReal.div_eq_inv_mul (a := ∫⁻ z, ‖f z - h z‖ₑ)]
           gcongr

@@ -69,7 +69,8 @@ def MeasureToPointwiseBall (S : X → ℝ → Set (X → ℝ)) (μ₀ θ : ℝ) 
 
 /-- The **measure-to-pointwise estimate with an information region** `I z r ⊆ B(z, r)`: `u ≤ 1` on
 `B(z, r)` and `u ≤ 0` on a fraction `μ₀` of `I z r` give `u ≤ 1 − θ` on `B(z, r/4)`. Elliptic:
-`I z r = B(z, r/2)`; parabolic: a cylinder in the past of `B(z, r/4)` (the time lag is necessary). -/
+`I z r = B(z, r/2)`; parabolic: a cylinder in the past of `B(z, r/4)` (the time lag is necessary).
+-/
 def MeasureToPointwiseRegion (I : X → ℝ → Set X) (S : X → ℝ → Set (X → ℝ)) (μ₀ θ : ℝ) : Prop :=
   ∀ z r, 0 < r → ∀ u ∈ S z r, (∀ᵐ y ∂μ.restrict (B.ball z r), u y ≤ 1) →
     ENNReal.ofReal μ₀ * μ (I z r) ≤ μ {y | y ∈ I z r ∧ u y ≤ 0} →
@@ -155,7 +156,8 @@ theorem decay_iterate_region {S : X → ℝ → Set (X → ℝ)} (hS : IsBallCla
     (B.ball_mono z (div_le_self (by positivity) (one_le_pow₀ (by norm_num)))).trans hzR
   induction k with
   | zero =>
-    refine ⟨-M, M, by linarith [nonneg_of_ae_abs_le_ball B hR hM], by rw [pow_zero, one_mul]; linarith, ?_⟩
+    refine ⟨-M, M, by linarith [nonneg_of_ae_abs_le_ball B hR hM], by
+      rw [pow_zero, one_mul]; linarith, ?_⟩
     exact ae_restrict_of_ae_restrict_of_subset (hsub 0) (hM.mono fun y hy ↦ abs_le.mp hy)
   | succ k ih =>
     obtain ⟨a, b, hab, hba, h⟩ := ih

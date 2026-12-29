@@ -442,15 +442,18 @@ theorem exists_norm_le_of_weight_le (m : ℝ) {ℓ ℓ' : ℝ} (h : ℓ ≤ ℓ'
         exact mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _)
     _ = max C₁ 0 * max C₂ 0 * ‖u‖ := (mul_assoc _ _ _).symm
 
+/-- The inclusion for a smaller weight exponent, as a plain function. -/
 private def inclusionWeightFun {ℓ' : ℝ} (h : ℓ ≤ ℓ')
     (u : WeightedBesselPotentialSpace E F m ℓ' 2) : WeightedBesselPotentialSpace E F m ℓ 2 :=
   ofMemWeightedSobolev (u.memWeightedSobolev.mono_weight h)
 
+/-- The inclusion for a smaller weight exponent does not change the underlying distribution. -/
 private theorem toDistribution_inclusionWeightFun {ℓ' : ℝ} (h : ℓ ≤ ℓ')
     (u : WeightedBesselPotentialSpace E F m ℓ' 2) :
     (inclusionWeightFun h u).toDistribution = u.toDistribution :=
   toDistribution_ofMemWeightedSobolev _
 
+/-- The inclusion for a smaller weight exponent, as a linear map. -/
 private def inclusionWeightLinear {ℓ' : ℝ} (h : ℓ ≤ ℓ') :
     WeightedBesselPotentialSpace E F m ℓ' 2 →ₗ[ℂ] WeightedBesselPotentialSpace E F m ℓ 2 where
   toFun := inclusionWeightFun h
@@ -463,6 +466,7 @@ private def inclusionWeightLinear {ℓ' : ℝ} (h : ℓ ≤ ℓ') :
     rw [toDistribution_smul, toDistribution_inclusionWeightFun, toDistribution_inclusionWeightFun,
       toDistribution_smul, RingHom.id_apply]
 
+/-- The inclusion for a smaller weight exponent is bounded. -/
 private theorem norm_inclusionWeightLinear_le {ℓ' : ℝ} (h : ℓ ≤ ℓ')
     (u : WeightedBesselPotentialSpace E F m ℓ' 2) :
     ‖inclusionWeightLinear h u‖ ≤ Classical.choose (exists_norm_le_of_weight_le

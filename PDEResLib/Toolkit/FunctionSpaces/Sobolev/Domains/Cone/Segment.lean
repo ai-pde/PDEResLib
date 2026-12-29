@@ -62,9 +62,11 @@ theorem hasSegmentCondition_of_isClopen (hΩ : IsClopen Ω) : HasSegmentConditio
   rw [hΩ.frontier_eq] at hx₀
   exact absurd hx₀ (notMem_empty x₀)
 
+/-- The whole space satisfies the segment condition. -/
 theorem hasSegmentCondition_univ : HasSegmentCondition (univ : Set E) :=
   hasSegmentCondition_of_isClopen isClopen_univ
 
+/-- The empty set satisfies the segment condition. -/
 theorem hasSegmentCondition_empty : HasSegmentCondition (∅ : Set E) :=
   hasSegmentCondition_of_isClopen isClopen_empty
 
@@ -107,6 +109,7 @@ theorem HasLipschitzBoundary.hasSegmentCondition (h : HasLipschitzBoundary Ω) :
     HasSegmentCondition Ω :=
   HasGraphBoundary.hasSegmentCondition h
 
+/-- A set with `C^k` boundary satisfies the segment condition. -/
 theorem HasCkBoundary.hasSegmentCondition {k : ℕ∞} (h : HasCkBoundary k Ω) :
     HasSegmentCondition Ω :=
   HasGraphBoundary.hasSegmentCondition h

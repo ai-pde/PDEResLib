@@ -371,7 +371,8 @@ theorem enorm_bracket_smul (a b : ℝ) (z : E × E) (v : F) :
 
 /-- `‖w‖₂² > 0` for a nonzero Schwartz function. -/
 theorem integral_norm_sq_pos (w : 𝓢(E, ℂ)) (hw : w ≠ 0) : 0 < ∫ u, ‖w u‖ ^ 2 := by
-  have hi : Integrable (fun u ↦ ‖w u‖ ^ 2) := (w.memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero
+  have hi : Integrable (fun u ↦ ‖w u‖ ^ 2) :=
+    (w.memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero
   refine (integral_nonneg fun u ↦ by positivity).lt_of_ne fun h ↦ hw ?_
   have h0 := (integral_eq_zero_iff_of_nonneg (fun u ↦ by positivity) hi).1 h.symm
   have hc : Continuous fun u ↦ ‖w u‖ ^ 2 := by fun_prop
@@ -381,6 +382,7 @@ theorem integral_norm_sq_pos (w : 𝓢(E, ℂ)) (hw : w ≠ 0) : 0 < ∫ u, ‖w
 
 set_option linter.unusedSectionVars false in
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [InnerProductSpace ℝ E] in
 /-- Peetre's inequality against a decaying factor:
 `⟨x⟩^a (1 + ‖x - x'‖)^{-(⌈|a|⌉ + k)} ≤ 2^{|a|/2} ⟨x'⟩^a (1 + ‖x - x'‖)^{-k}`. -/
 theorem bracket_rpow_mul_inv_le (a : ℝ) (x x' : E) (k : ℕ) :

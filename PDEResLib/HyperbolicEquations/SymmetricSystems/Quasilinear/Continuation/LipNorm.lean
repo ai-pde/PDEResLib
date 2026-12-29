@@ -92,8 +92,10 @@ private theorem lipNorm_le_add (hs : (n : ℝ) / 2 + 1 < s) (v v' : 𝐇[n, m] s
   have hb := eLpNormEssSup_le_of_ae_bound (μ := volume)
     (ae_of_all _ fun x ↦ norm_fderiv_pointwise_le hs (v - v') x)
   unfold lipNorm
-  rw [eLpNorm_exponent_top ((contDiff_pointwise hs v).continuous_fderiv one_ne_zero).aestronglyMeasurable,
-    eLpNorm_exponent_top ((contDiff_pointwise hs v').continuous_fderiv one_ne_zero).aestronglyMeasurable,
+  rw [eLpNorm_exponent_top
+    ((contDiff_pointwise hs v).continuous_fderiv one_ne_zero).aestronglyMeasurable,
+    eLpNorm_exponent_top
+    ((contDiff_pointwise hs v').continuous_fderiv one_ne_zero).aestronglyMeasurable,
     hD]
   exact (eLpNormEssSup_add_le_of_normed _ _).trans (add_le_add le_rfl hb)
 

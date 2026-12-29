@@ -68,7 +68,8 @@ theorem isCompactOperator_sub_of_compact (T S : C0Semigroup ℂ X) (K : X →L[�
   set g : ℝ → X := fun s ↦ T (t - s) (K (S s x)) with hg
   have hgc : ContinuousOn g (Icc 0 t) := by
     have h1 : ContinuousOn (fun s : ℝ ↦ K (S s x)) (Icc 0 t) :=
-      K.continuous.comp_continuousOn ((S.continuousOn_apply x).mono (Icc_subset_Ici_self : Icc 0 t ⊆ Ici (0 : ℝ)))
+      K.continuous.comp_continuousOn
+        ((S.continuousOn_apply x).mono (Icc_subset_Ici_self : Icc 0 t ⊆ Ici (0 : ℝ)))
     let f (s : ℝ) : ℝ × X := (t - s, K (S s x))
     have hf : ContinuousOn f (Icc 0 t) :=
       (continuousOn_const.sub continuousOn_id).prodMk h1

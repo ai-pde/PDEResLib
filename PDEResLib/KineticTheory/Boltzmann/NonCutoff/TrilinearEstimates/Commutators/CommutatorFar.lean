@@ -19,22 +19,27 @@ local notation "Ω" => sphere (0 : V) 1
 local notation "Z" => (V × V) × Ω
 local notation "M" => stdMaxwellian 3
 
+/-- The collisions with relative speed larger than `1`. -/
 private def AMUXY.JFA.farVelocities : Set Z := {x | 1 < ‖x.1.1 - x.1.2‖}
 
+/-- The set of collisions with large relative speed is measurable. -/
 private theorem AMUXY.JFA.farVelocities_measurable : MeasurableSet farVelocities :=
   measurableSet_lt measurable_const (by fun_prop)
 
+/-- The root of the weighted velocity energy is a weighted `L²` norm. -/
 private theorem AMUXY.JFA.root_weightedVelocityEnergy (p : ℝ) {f : V → ℝ}
     (hf : AEStronglyMeasurable f volume) :
     weightedVelocityEnergy (2 * p) f ^ (1 / 2 : ℝ) =
       eLpNorm (fun v ↦ bracket v ^ p * f v) 2 volume :=
   (eLpNorm_two_bracket_mul_eq p hf).symm
 
+/-- The root of the weighted velocity energy increases with the weight. -/
 private theorem AMUXY.JFA.root_weightedVelocityEnergy_mono (f : V → ℝ) {a b : ℝ} (hab : a ≤ b) :
     weightedVelocityEnergy a f ^ (1 / 2 : ℝ) ≤ weightedVelocityEnergy b f ^ (1 / 2 : ℝ) := by
   refine ENNReal.rpow_le_rpow (lintegral_mono fun v ↦ ENNReal.ofReal_le_ofReal ?_) (by norm_num)
   exact mul_le_mul_of_nonneg_right (bracket_rpow_mono hab) (sq_nonneg _)
 
+/-- The angular term for large relative velocities, with the angular integral carried out first. -/
 private theorem AMUXY.JFA.integral_far_angularTerm {J : CollisionKernel 3} {γ ℓ ρ : ℝ}
     (hk : Measurable J.kin) (hb : Measurable J.ang) (hkin : ∀ r ≥ 0, J.kin r = r ^ γ)
     (f g h : V → ℝ)
@@ -71,6 +76,8 @@ private theorem AMUXY.JFA.integral_far_angularTerm {J : CollisionKernel 3} {γ �
       simp only [F, indicator_of_notMem (show ((v, u), σ) ∉ farVelocities from hu), smul_zero]
     simp_rw [hz, integral_zero]
 
+/-- The commutator for large relative velocities splits into a test difference, a Gaussian
+difference and an angular term. -/
 private theorem AMUXY.JFA.cutoff_far_commutator_components {J : CollisionKernel 3}
     (ℓ : ℝ) (m₀ f g h : V → ℝ) :
     let m := J.collisionMeasure.restrict farVelocities
@@ -98,6 +105,7 @@ private theorem AMUXY.JFA.cutoff_far_commutator_components {J : CollisionKernel 
       (∫ x, X x + Y x ∂m) + ∫ x, Z₀ x ∂m by
     simpa only [Pi.add_apply] using integral_add (hX.add hY) hZ, integral_add hX hY]
 
+/-- Weighted bound for the angular term, from the bound for the iterated integral. -/
 private theorem AMUXY.JFA.enorm_far_angularTerm_weighted_le {J : CollisionKernel 3} {s γ ℓ ρ : ℝ}
     (hk : Measurable J.kin) (hb : Measurable J.ang) (hkin : ∀ r ≥ 0, J.kin r = r ^ γ)
     {f g h : V → ℝ} (hf : AEStronglyMeasurable f volume) (hg : AEStronglyMeasurable g volume)
@@ -137,7 +145,7 @@ private theorem AMUXY.JFA.enorm_far_angularTerm_background_le {J : CollisionKern
     (hk : Measurable J.kin) (hb : Measurable J.ang) (hkin : ∀ r ≥ 0, J.kin r = r ^ γ)
     {m₀ f g h : V → ℝ} (hm : Measurable m₀) (hf : Measurable f) (hg : Measurable g)
     (hh : Measurable h)
-    {A : ℝ} (hA : 0 ≤ A) (hAmp : ∀ w, |m₀ w| ≤ A * M w ^ ρ) (E : ℝ≥0∞)
+    {A : ℝ} (hAmp : ∀ w, |m₀ w| ≤ A * M w ^ ρ) (E : ℝ≥0∞)
     (hZ : IntegrableOn (fun x : Z ↦ m₀ x.1.2 *
       (bracket (postVel x.1.1 x.1.2 x.2) ^ ℓ - bracket x.1.1 ^ ℓ) *
       f x.1.2 * g x.1.1 * h x.1.1) farVelocities J.collisionMeasure)
@@ -364,8 +372,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_enorm_far_cutoff_background_commuta
     rw [← hQJ]
     exact enorm_far_angularTerm_background_le (J := Q) (s := s) (ρ := ρ) hk
       (R.measurable_angularTruncation_ang hR.measurable_angular ε) hkin hm₀ f.continuous.measurable
-      g.continuous.measurable h.continuous.measurable
-      hA₀ hAmp E hZ' (fun {F'} hF' ↦ by
+      g.continuous.measurable h.continuous.measurable hAmp E hZ' (fun {F'} hF' ↦ by
         have hweight (p : ℝ) {v : V → ℝ} (hv : Measurable v) :
             AEStronglyMeasurable (fun x ↦ bracket x ^ p * v x) volume :=
           ((contDiff_bracket_rpow (E := V) p).continuous.measurable.mul hv).aestronglyMeasurable

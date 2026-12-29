@@ -83,7 +83,7 @@ theorem exists_sqrt_stdMaxwellian_sub_sq_le_min :
 /-- The pre-collisional Gaussian contribution to Lemma 2.6. It uses the
 angular upper tail bound and the local integrability of the relative power. -/
 theorem NonCutoff.HasAngularTailBound.exists_lintegral_min_mul_gaussian_le
-    [NeZero d] {K : CollisionKernel d} {s γ : ℝ} {C : ℝ≥0}
+    {K : CollisionKernel d} {s γ : ℝ} {C : ℝ≥0}
     (h : NonCutoff.HasAngularTailBound K s C) (hd : 2 ≤ d) (hs : s < 1)
     (hγ : -(d : ℝ) < γ + 2 * s) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
     {ρ : ℝ} (hρ : 0 < ρ) :
@@ -561,7 +561,7 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_maxwellianDifferenceEnerg
 incoming velocity carries a Gaussian. This is the remainder in localizing
 the first collision difference by a Gaussian multiplier. -/
 theorem NonCutoff.HasAngularTailBound.exists_lintegral_min_postVel_mul_stdMaxwellian_le
-    [NeZero d] {K : CollisionKernel d} {s γ : ℝ} {C : ℝ≥0}
+    {K : CollisionKernel d} {s γ : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hd : 2 ≤ d) (hs : s < 1)
     (hγ : -(d : ℝ) < γ + 2 * s) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ g : Vel d → ℝ, Measurable g →

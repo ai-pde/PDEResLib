@@ -21,8 +21,6 @@ variable {α E : Type*} [MeasurableSpace α] {μ : Measure α} [NormedAddCommGro
 /-- If `f n → h` in `L^p(μ)` and `f n → h'` in `L^q(μ)` with `p, q ≠ 0`, then `h = h'` a.e. -/
 theorem ae_eq_of_tendsto_eLpNorm_sub_of_tendsto_eLpNorm_sub {p q : ℝ≥0∞} (hp : p ≠ 0) (hq : q ≠ 0)
     {f : ℕ → α → E} {h h' : α → E}
-    (hf : ∀ n, AEStronglyMeasurable (f n) μ) (hh : AEStronglyMeasurable h μ)
-    (hh' : AEStronglyMeasurable h' μ)
     (hL : Tendsto (fun n ↦ eLpNorm (f n - h) p μ) atTop (𝓝 0))
     (hL' : Tendsto (fun n ↦ eLpNorm (f n - h') q μ) atTop (𝓝 0)) : h =ᵐ[μ] h' :=
   tendstoInMeasure_ae_unique (tendstoInMeasure_of_tendsto_eLpNorm hp hL)

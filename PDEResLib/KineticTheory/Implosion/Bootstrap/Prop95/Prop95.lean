@@ -276,6 +276,398 @@ theorem boot_forcing_le_bs {δ w r l ρ s : ℝ} (hδ : 0 < δ) (hr : 0 < r) (hs
     rw [this]
     nlinarith
 
+/-- The initial value of the energy at `η̄` plus the forcing contribution `B₀ / ρ` is at most
+`(3/8) δ^{2ℓ}` (step in the proof of `prop95_on_bs`). -/
+private theorem prop95_on_bs_hEBfin {H : MacroStability B Q Wt P} {CB CI w : ℝ}
+    (hw_def : w = omega Q.γ B.r) {ρ : ℝ} (hρ_def : ρ = min (w / 2) ((B.r - 1) / B.r)) {l : ℝ}
+    (hl_def : l = ellR Q.γ B.r) {p : ℝ} (hp_def : p = l * (B.r - 1)) {d3 : ℝ}
+    (hd3' : ∀ (δ : ℝ), 0 < δ → δ < d3 → 2 * CI * δ ^ (2 * ell) ≤ 1 / 4) {d4 : ℝ}
+    (hd4' : ∀ (δ : ℝ), 0 < δ → δ < d4 → 2 * (CB / ρ) * δ ^ (1 / 2 - 2 * ell) ≤ 1 / 4) {d5 : ℝ}
+    (hd5' : ∀ (δ : ℝ), 0 < δ → δ < d5 → 2 * (CB / ρ) * δ ^ p ≤ 1 / 4) {δ : ℝ} (hδ : 0 < δ)
+    (hR : 1 ≤ δ ^ (-ellR Q.γ B.r)) {B' : Background} (hB'_def : B' = B.atScale Q δ hR)
+    {W1hat W1 : ℝ → MacroField} {Fm : ℝ → PhaseFn} (hd3'' : δ < d3) (hd4'' : δ < d4)
+    (hd5'' : δ < d5) {EB : ℝ → ℝ}
+    (hEB_def : EB = fun τ ↦ H.energyBar B' τ (W1 τ + H.A2 W1hat τ) (Fm τ))
+    (hEB0 : H.energyBar B' 0 (W1 0 + H.A2 W1hat 0) (Fm 0) ≤ CI * δ ^ (4 * ell)) {B₀ : ℝ}
+    (hB₀ : B₀ = CB * (δ ^ (1 / 2 : ℝ) + δ ^ (2 * ell + p))) : EB 0 + B₀ / ρ ≤ 3 / 8 * δ ^ (2 * ell)
+    := by
+  subst hB₀ hEB_def hB'_def hp_def hl_def hρ_def hw_def
+  set w : ℝ := omega Q.γ B.r with hw_def
+  set ρ : ℝ := min (w / 2) ((B.r - 1) / B.r) with hρ_def
+  set l : ℝ := ellR Q.γ B.r with hl_def
+  set p : ℝ := l * (B.r - 1) with hp_def
+  set B' : Background := B.atScale Q δ hR with hB'_def
+  set EB : ℝ → ℝ := fun τ ↦ H.energyBar B' τ (W1 τ + H.A2 W1hat τ) (Fm τ) with hEB_def
+  set B₀ : ℝ := CB * (δ ^ (1 / 2 : ℝ) + δ ^ (2 * ell + p)) with hB₀
+  have h3 := hd3' δ hδ hd3''
+  have h4 := hd4' δ hδ hd4''
+  have h5 := hd5' δ hδ hd5''
+  have e1 : δ ^ (4 * ell) = δ ^ (2 * ell) * δ ^ (2 * ell) := by
+    rw [← Real.rpow_add hδ]; ring_nf
+  have e2 : δ ^ (1 / 2 : ℝ) = δ ^ (1 / 2 - 2 * ell) * δ ^ (2 * ell) := by
+    rw [← Real.rpow_add hδ]; ring_nf
+  have e3 : δ ^ (2 * ell + p) = δ ^ p * δ ^ (2 * ell) := by
+    rw [← Real.rpow_add hδ]; ring_nf
+  have hd := Real.rpow_pos_of_pos hδ (2 * ell)
+  have hB0e : B₀ / ρ = (CB / ρ * δ ^ (1 / 2 - 2 * ell) + CB / ρ * δ ^ p) * δ ^ (2 * ell) := by
+    rw [hB₀, e2, e3]; ring
+  rw [hB0e]
+  have hEB0' : EB 0 ≤ CI * δ ^ (2 * ell) * δ ^ (2 * ell) := by
+    rw [mul_assoc, ← e1]; exact hEB0
+  have i1 : CI * δ ^ (2 * ell) * δ ^ (2 * ell) ≤ 1 / 8 * δ ^ (2 * ell) :=
+    mul_le_mul_of_nonneg_right (by linarith) hd.le
+  have i2 : (CB / ρ * δ ^ (1 / 2 - 2 * ell) + CB / ρ * δ ^ p) * δ ^ (2 * ell) ≤
+      (1 / 8 + 1 / 8) * δ ^ (2 * ell) := mul_le_mul_of_nonneg_right (by linarith) hd.le
+  linarith
+
+/-- The initial value of the energy at `η_low`, with the weighted macroscopic norm, is at most
+`(C₀ + 1) δ` (step in the proof of `prop95_on_bs`). -/
+private theorem prop95_on_bs_hinit' {H : MacroStability B Q Wt P} {C₀ a : ℝ}
+    (hadef : a = 1 / 3 + 2 * ell) {δ : ℝ} (hδ : 0 < δ) (hR : 1 ≤ δ ^ (-ellR Q.γ B.r))
+    {B' : Background} (hB'_def : B' = B.atScale Q δ hR) {W1 : ℝ → MacroField} {Fm : ℝ → PhaseFn}
+    {EL : ℝ → ℝ} (hEL_def : EL = fun τ ↦ H.energyLow B' τ (W1 τ) (Fm τ)) {x : ℝ → ℝ}
+    (hx_def : x = fun τ ↦ H.X (2 * P.k) P.etaLow (W1 τ))
+    (hEL0 : H.energyLow B' 0 (W1 0) (Fm 0) ≤ C₀ * δ)
+    (hx0 : H.X (2 * P.k) P.etaLow (W1 0) ^ 2 ≤ δ ^ (4 / 3 + 2 * ell)) :
+    EL 0 + δ ^ (-a) * x 0 ^ 2 ≤ (C₀ + 1) * δ := by
+  subst hx_def hEL_def hB'_def hadef
+  set a : ℝ := 1 / 3 + 2 * ell with hadef
+  set B' : Background := B.atScale Q δ hR with hB'_def
+  set EL : ℝ → ℝ := fun τ ↦ H.energyLow B' τ (W1 τ) (Fm τ) with hEL_def
+  set x : ℝ → ℝ := fun τ ↦ H.X (2 * P.k) P.etaLow (W1 τ) with hx_def
+  have e : δ ^ (-a) * δ ^ (4 / 3 + 2 * ell) = δ := by
+    rw [← Real.rpow_add hδ, hadef, show -(1 / 3 + 2 * ell) + (4 / 3 + 2 * ell) = 1 by ring,
+      Real.rpow_one]
+  have h0 : EL 0 ≤ C₀ * δ := hEL0
+  have hx0' : x 0 ^ 2 ≤ δ ^ (4 / 3 + 2 * ell) := hx0
+  have := mul_le_mul_of_nonneg_left hx0' (Real.rpow_pos_of_pos hδ (-a)).le
+  rw [e] at this
+  linarith
+
+/-- The bootstrap quantity `f` is continuous on `[0, t]` (step in the proof of `prop95_on_bs`). -/
+private theorem prop95_on_bs_hfc {H : MacroStability B Q Wt P} {δ : ℝ} (hδ : 0 < δ)
+    (hR : 1 ≤ δ ^ (-ellR Q.γ B.r)) {B' : Background} (hB'_def : B' = B.atScale Q δ hR)
+    {W1hat W1 : ℝ → MacroField} {Fm : ℝ → PhaseFn} (hεpos : ∀ τ, 0 < B'.eps Q δ τ) {EL : ℝ → ℝ}
+    (hEL_def : EL = fun τ ↦ H.energyLow B' τ (W1 τ) (Fm τ)) {x : ℝ → ℝ}
+    (hx_def : x = fun τ ↦ H.X (2 * P.k) P.etaLow (W1 τ)) {EB : ℝ → ℝ}
+    (hEB_def : EB = fun τ ↦ H.energyBar B' τ (W1 τ + H.A2 W1hat τ) (Fm τ))
+    (hcEL : ContinuousOn (fun τ ↦ H.energyLow B' τ (W1 τ) (Fm τ)) (Set.Ici 0))
+    (hcx : Continuous fun τ ↦ H.X (2 * P.k) P.etaLow (W1 τ))
+    (hcEB : ContinuousOn (fun τ ↦ H.energyBar B' τ (W1 τ + H.A2 W1hat τ) (Fm τ)) (Set.Ici 0))
+    {f : ℝ → ℝ}
+    (hf_def : f = fun τ ↦ max (max (EL τ / B'.eps Q δ τ ^ (1 - 2 * ell)) (x τ ^ 2 / B'.eps Q δ τ ^
+    (4 / 3 : ℝ))) (EB τ / δ ^ (2 * ell))) (hεc : ∀ q : ℝ, Continuous fun τ ↦ B'.eps Q δ τ ^ q)
+    (t : ℝ) : ContinuousOn f (Icc 0 t) := by
+  subst hf_def hEB_def hx_def hEL_def hB'_def
+  set B' : Background := B.atScale Q δ hR with hB'_def
+  set EL : ℝ → ℝ := fun τ ↦ H.energyLow B' τ (W1 τ) (Fm τ) with hEL_def
+  set x : ℝ → ℝ := fun τ ↦ H.X (2 * P.k) P.etaLow (W1 τ) with hx_def
+  set EB : ℝ → ℝ := fun τ ↦ H.energyBar B' τ (W1 τ + H.A2 W1hat τ) (Fm τ) with hEB_def
+  set f : ℝ → ℝ := fun τ ↦
+    max (max (EL τ / B'.eps Q δ τ ^ (1 - 2 * ell)) (x τ ^ 2 / B'.eps Q δ τ ^ (4
+      / 3 : ℝ))) (EB τ / δ ^ (2 * ell)) with hf_def
+  refine ContinuousOn.sup (ContinuousOn.sup ?_ ?_) ?_
+  · exact (hcEL.mono Icc_subset_Ici_self).div (hεc _).continuousOn fun τ _ ↦
+      (Real.rpow_pos_of_pos (hεpos τ) _).ne'
+  · exact (hcx.pow 2).continuousOn.div (hεc _).continuousOn fun τ _ ↦
+      (Real.rpow_pos_of_pos (hεpos τ) _).ne'
+  · exact (hcEB.mono Icc_subset_Ici_self).div continuousOn_const fun τ _ ↦
+      (Real.rpow_pos_of_pos hδ _).ne'
+
+/-- The bootstrap quantity `f` is at most `1` at the initial time (step in the proof of
+`prop95_on_bs`). -/
+private theorem prop95_on_bs_hf0 {H : MacroStability B Q Wt P} {CL : ℝ} (hCL : 0 ≤ CL) {CM : ℝ}
+    (hCM : 0 ≤ CM) {C₀ CI : ℝ} (hell : (0 : ℝ) < ell) {w : ℝ}
+    (hw_def : w = omega Q.γ B.r) {lam : ℝ} (hlam_def : lam = P.lam1) {a : ℝ}
+    (hadef : a = 1 / 3 + 2 * ell) (ha1 : a ≤ 1 / 2) {μ : ℝ} (hμ_def : μ = (2 * lam - a * w - w) / 2)
+    (hμ0 : 0 < μ) {KM : ℝ} (hKM : KM = C₀ + 1 + (CL + CM) / μ) {d3 : ℝ}
+    (hd3' : ∀ (δ : ℝ), 0 < δ → δ < d3 → 2 * CI * δ ^ (2 * ell) ≤ 1 / 4) {δ : ℝ} (hδ : 0 < δ)
+    (hR : 1 ≤ δ ^ (-ellR Q.γ B.r)) {B' : Background} (hB'_def : B' = B.atScale Q δ hR)
+    {W1hat W1 : ℝ → MacroField} {Fm : ℝ → PhaseFn} (hd3'' : δ < d3) (hδ1 : δ ≤ 1)
+    (hε0 : B'.eps Q δ 0 = δ) {EL : ℝ → ℝ} (hEL_def : EL = fun τ ↦ H.energyLow B' τ (W1 τ) (Fm τ))
+    {x : ℝ → ℝ} (hx_def : x = fun τ ↦ H.X (2 * P.k) P.etaLow (W1 τ)) {EB : ℝ → ℝ}
+    (hEB_def : EB = fun τ ↦ H.energyBar B' τ (W1 τ + H.A2 W1hat τ) (Fm τ))
+    (hEL0 : H.energyLow B' 0 (W1 0) (Fm 0) ≤ C₀ * δ)
+    (hx0 : H.X (2 * P.k) P.etaLow (W1 0) ^ 2 ≤ δ ^ (4 / 3 + 2 * ell))
+    (hEB0 : H.energyBar B' 0 (W1 0 + H.A2 W1hat 0) (Fm 0) ≤ CI * δ ^ (4 * ell))
+    (hKMs : ∀ τ, 0 ≤ τ → KM * B'.eps Q δ τ ^ (2 * ell) ≤ 1 / 8) {f : ℝ → ℝ}
+    (hf_def : f = fun τ ↦ max (max (EL τ / B'.eps Q δ τ ^ (1 - 2 * ell)) (x τ ^ 2 / B'.eps Q δ τ ^
+    (4 / 3 : ℝ))) (EB τ / δ ^ (2 * ell))) : f 0 ≤ 1 := by
+  subst hf_def hEB_def hx_def hEL_def hB'_def hKM hμ_def hadef hlam_def hw_def
+  set w : ℝ := omega Q.γ B.r with hw_def
+  set lam : ℝ := P.lam1 with hlam_def
+  set a : ℝ := 1 / 3 + 2 * ell with hadef
+  set μ : ℝ := (2 * lam - a * w - w) / 2 with hμ_def
+  set KM : ℝ := C₀ + 1 + (CL + CM) / μ with hKM
+  set B' : Background := B.atScale Q δ hR with hB'_def
+  set EL : ℝ → ℝ := fun τ ↦ H.energyLow B' τ (W1 τ) (Fm τ) with hEL_def
+  set x : ℝ → ℝ := fun τ ↦ H.X (2 * P.k) P.etaLow (W1 τ) with hx_def
+  set EB : ℝ → ℝ := fun τ ↦ H.energyBar B' τ (W1 τ + H.A2 W1hat τ) (Fm τ) with hEB_def
+  set f : ℝ → ℝ := fun τ ↦
+    max (max (EL τ / B'.eps Q δ τ ^ (1 - 2 * ell)) (x τ ^ 2 / B'.eps Q δ τ ^ (4
+      / 3 : ℝ))) (EB τ / δ ^ (2 * ell)) with hf_def
+  have hK0 := hKMs 0 le_rfl
+  rw [hε0] at hK0
+  have hCI : CI * δ ^ (2 * ell) ≤ 1 / 8 := by
+    have hd3 := hd3' δ hδ hd3''
+    linarith only [hd3]
+  have hdp := Real.rpow_pos_of_pos hδ (2 * ell)
+  have hdl1 : δ ^ (2 * ell) ≤ 1 := Real.rpow_le_one hδ.le hδ1 (by positivity)
+  refine max_le (max_le ?_ ?_) ?_
+  · rw [hε0, div_le_one (Real.rpow_pos_of_pos hδ _)]
+    have e : δ = δ ^ (2 * ell) * δ ^ (1 - 2 * ell) := by
+      rw [← Real.rpow_add hδ]; norm_num
+    have hC : C₀ ≤ KM := by
+      rw [hKM]; have : 0 ≤ (CL + CM) / μ := by positivity
+      linarith
+    have h1 : EL 0 ≤ C₀ * δ := hEL0
+    have h2 : C₀ * δ ^ (2 * ell) ≤ 1 :=
+      (mul_le_mul_of_nonneg_right hC hdp.le).trans (hK0.trans (by norm_num))
+    calc EL 0 ≤ C₀ * δ := h1
+      _ = C₀ * δ ^ (2 * ell) * δ ^ (1 - 2 * ell) := by rw [mul_assoc, ← e]
+      _ ≤ 1 * δ ^ (1 - 2 * ell) :=
+          mul_le_mul_of_nonneg_right h2 (Real.rpow_pos_of_pos hδ _).le
+      _ = δ ^ (1 - 2 * ell) := one_mul _
+  · rw [hε0, div_le_one (Real.rpow_pos_of_pos hδ _)]
+    have e : δ ^ (4 / 3 + 2 * ell) = δ ^ (2 * ell) * δ ^ (4 / 3 : ℝ) := by
+      rw [← Real.rpow_add hδ]; ring_nf
+    have h1 : x 0 ^ 2 ≤ δ ^ (4 / 3 + 2 * ell) := hx0
+    rw [e] at h1
+    exact h1.trans (mul_le_of_le_one_left (Real.rpow_pos_of_pos hδ (4 / 3 : ℝ)).le hdl1)
+  · rw [div_le_one hdp]
+    have e : δ ^ (4 * ell) = δ ^ (2 * ell) * δ ^ (2 * ell) := by
+      rw [← Real.rpow_add hδ]; ring_nf
+    have h1 : EB 0 ≤ CI * δ ^ (4 * ell) := hEB0
+    rw [e, ← mul_assoc] at h1
+    exact h1.trans (by simpa only [one_mul] using
+      mul_le_mul_of_nonneg_right (hCI.trans (by norm_num : (1 / 8 : ℝ) ≤ 1)) hdp.le)
+
+/-- The macroscopic part of the bootstrap quantity is at most `1/2` (step in the proof of
+`prop95_on_bs`). -/
+private theorem prop95_on_bs_step2 (H : MacroStability B Q Wt P) (CL CM C₀ : ℝ) {w : ℝ}
+    (hw_def : w = omega Q.γ B.r) {lam : ℝ} (hlam_def : lam = P.lam1) {a : ℝ}
+    (hadef : a = (1 / 3 : ℝ) + (2 : ℝ) * ell) {μ : ℝ}
+    (hμ_def : μ = ((2 : ℝ) * lam - a * w - w) / (2 : ℝ)) {KM : ℝ}
+    (hKM_def : KM = C₀ + (1 : ℝ) + (CL + CM) / μ) {δ : ℝ} (hR : (1 : ℝ) ≤ δ ^ (-ellR Q.γ B.r))
+    {B' : Background} (hB'_def : B' = B.atScale Q δ hR) (W1 : ℝ → MacroField) (Fm : ℝ → PhaseFn)
+    {EL : ℝ → ℝ} (hEL_def : EL = fun (τ : ℝ) ↦ H.energyLow B' τ (W1 τ) (Fm τ)) {x : ℝ → ℝ}
+    (hx_def : x = fun (τ : ℝ) ↦ H.X ((2 : ℕ) * P.k) P.etaLow (W1 τ))
+    (hq : ∀ (τ : ℝ), δ ^ (-a) * rexp (a * w * τ) = B'.eps Q δ τ ^ (-a)) {s : ℝ}
+    (hm : EL s + δ ^ (-a) * rexp (a * w * s) * x s ^ (2 : ℕ) ≤ KM * B'.eps Q δ s)
+    (hεs : (0 : ℝ) < B'.eps Q δ s) (hK : KM * B'.eps Q δ s ^ ((2 : ℝ) * ell) ≤ (1 / 8 : ℝ)) :
+    x s ^ (2 : ℕ) / B'.eps Q δ s ^ (4 / 3 : ℝ) ≤ (1 / 2 : ℝ) := by
+  subst hx_def hEL_def hB'_def hKM_def hμ_def hadef hlam_def hw_def
+  set w : ℝ := omega Q.γ B.r with hw_def
+  set lam : ℝ := P.lam1 with hlam_def
+  set a : ℝ := (1 / 3 : ℝ) + (2 : ℝ) * ell with hadef
+  set μ : ℝ := ((2 : ℝ) * lam - a * w - w) / (2 : ℝ) with hμ_def
+  set KM : ℝ := C₀ + (1 : ℝ) + (CL + CM) / μ with hKM_def
+  set B' : Background := B.atScale Q δ hR with hB'_def
+  set EL : ℝ → ℝ := fun (τ : ℝ) ↦ H.energyLow B' τ (W1 τ) (Fm τ) with hEL_def
+  set x : ℝ → ℝ := fun (τ : ℝ) ↦ H.X ((2 : ℕ) * P.k) P.etaLow (W1 τ) with hx_def
+  rw [div_le_iff₀ (Real.rpow_pos_of_pos hεs _)]
+  have hEL0' : 0 ≤ EL s := H.energyLow_nonneg_bs _ _ _ _
+  have h1 : B'.eps Q δ s ^ (-a) * x s ^ 2 ≤ KM * B'.eps Q δ s := by
+    rw [← hq]
+    exact (le_add_of_nonneg_left hEL0').trans hm
+  have e : B'.eps Q δ s ^ a * B'.eps Q δ s ^ (-a) = 1 := by
+    rw [← Real.rpow_add hεs]; simp
+  have e2 : B'.eps Q δ s ^ a * B'.eps Q δ s =
+      B'.eps Q δ s ^ (2 * ell) * B'.eps Q δ s ^ (4 / 3 : ℝ) := by
+    have i1 : B'.eps Q δ s ^ a * B'.eps Q δ s = B'.eps Q δ s ^ (a + 1) := by
+      rw [Real.rpow_add hεs a 1, Real.rpow_one]
+    rw [i1, ← Real.rpow_add hεs]
+    congr 1; rw [hadef]; ring
+  have h3 : x s ^ 2 ≤ 1 / 8 * B'.eps Q δ s ^ (4 / 3 : ℝ) := by
+    calc x s ^ 2 = B'.eps Q δ s ^ a * (B'.eps Q δ s ^ (-a) * x s ^ 2) := by
+          rw [← mul_assoc, e, one_mul]
+      _ ≤ B'.eps Q δ s ^ a * (KM * B'.eps Q δ s) :=
+          mul_le_mul_of_nonneg_left h1 (Real.rpow_pos_of_pos hεs a).le
+      _ = KM * B'.eps Q δ s ^ (2 * ell) * B'.eps Q δ s ^ (4 / 3 : ℝ) := by
+          rw [mul_assoc, ← e2]; ring
+      _ ≤ 1 / 8 * B'.eps Q δ s ^ (4 / 3 : ℝ) :=
+          mul_le_mul_of_nonneg_right hK (Real.rpow_pos_of_pos hεs _).le
+  exact h3.trans (mul_le_mul_of_nonneg_right (by norm_num : (1 / 8 : ℝ) ≤ 1 / 2)
+    (Real.rpow_pos_of_pos hεs (4 / 3 : ℝ)).le)
+
+/-- The macroscopic norm at `η_low` is at most a constant times `δ^ℓ ε_s^{2/3}` (step in the proof
+of `prop95_on_bs`). -/
+private theorem prop95_on_bs_step3 (H : MacroStability B Q Wt P) (CL CM : ℝ) {cB CA : ℝ} (C₀ : ℝ)
+    (hell : (0 : ℝ) < ell) {w : ℝ} (hw_def : w = omega Q.γ B.r) {lam : ℝ} (hlam_def : lam = P.lam1)
+    {a : ℝ} (hadef : a = (1 / 3 : ℝ) + (2 : ℝ) * ell) {μ : ℝ}
+    (hμ_def : μ = ((2 : ℝ) * lam - a * w - w) / (2 : ℝ)) {KM : ℝ}
+    (hKM_def : KM = C₀ + (1 : ℝ) + (CL + CM) / μ) (hKM0 : (0 : ℝ) ≤ KM) {δ : ℝ} (hδ : (0 : ℝ) < δ)
+    (hR : (1 : ℝ) ≤ δ ^ (-ellR Q.γ B.r)) {B' : Background} (hB'_def : B' = B.atScale Q δ hR) {T : ℝ}
+    (W1 : ℝ → MacroField) (Fm : ℝ → PhaseFn) (hεδ : ∀ (τ : ℝ), (0 : ℝ) ≤ τ → B'.eps Q δ τ ≤ δ)
+    {EL : ℝ → ℝ} (hEL_def : EL = fun (τ : ℝ) ↦ H.energyLow B' τ (W1 τ) (Fm τ)) {x : ℝ → ℝ}
+    (hx_def : x = fun (τ : ℝ) ↦ H.X ((2 : ℕ) * P.k) P.etaLow (W1 τ))
+    (hq : ∀ (τ : ℝ), δ ^ (-a) * rexp (a * w * τ) = B'.eps Q δ τ ^ (-a)) {s : ℝ}
+    (hs : s ∈ Set.Ico (0 : ℝ) T)
+    (hm : EL s + δ ^ (-a) * rexp (a * w * s) * x s ^ (2 : ℕ) ≤ KM * B'.eps Q δ s)
+    (hεs : (0 : ℝ) < B'.eps Q δ s)
+    (hC2 : √KM ≤ max (max CA (0 : ℝ)) (max (√KM) ((1 : ℝ) / ((2 : ℝ) * cB)))) : H.X ((2 : ℕ) * P.k)
+    P.etaLow (W1 s) ≤ max (max CA (0 : ℝ)) (max (√KM) ((1 : ℝ) / ((2 : ℝ) * cB))) * δ ^ ell * B'.eps
+    Q δ s ^ (2 / 3 : ℝ) := by
+  subst hx_def hEL_def hB'_def hKM_def hμ_def hadef hlam_def hw_def
+  set w : ℝ := omega Q.γ B.r with hw_def
+  set lam : ℝ := P.lam1 with hlam_def
+  set a : ℝ := (1 / 3 : ℝ) + (2 : ℝ) * ell with hadef
+  set μ : ℝ := ((2 : ℝ) * lam - a * w - w) / (2 : ℝ) with hμ_def
+  set KM : ℝ := C₀ + (1 : ℝ) + (CL + CM) / μ with hKM_def
+  set B' : Background := B.atScale Q δ hR with hB'_def
+  set EL : ℝ → ℝ := fun (τ : ℝ) ↦ H.energyLow B' τ (W1 τ) (Fm τ) with hEL_def
+  set x : ℝ → ℝ := fun (τ : ℝ) ↦ H.X ((2 : ℕ) * P.k) P.etaLow (W1 τ) with hx_def
+  -- `‖W₁‖_{X^{2k}} ≤ √K_M ε_s^{2/3+ℓ} ≤ C δ^ℓ ε_s^{2/3}`
+  have h1 : B'.eps Q δ s ^ (-a) * x s ^ 2 ≤ KM * B'.eps Q δ s := by
+    rw [← hq]; linarith [H.energyLow_nonneg_bs B' s (W1 s) (Fm s)]
+  have e : B'.eps Q δ s ^ a * B'.eps Q δ s ^ (-a) = 1 := by
+    rw [← Real.rpow_add hεs]; simp
+  have e2 : B'.eps Q δ s ^ a * B'.eps Q δ s =
+      B'.eps Q δ s ^ (2 * ell) * B'.eps Q δ s ^ (4 / 3 : ℝ) := by
+    have i1 : B'.eps Q δ s ^ a * B'.eps Q δ s = B'.eps Q δ s ^ (a + 1) := by
+      rw [Real.rpow_add hεs a 1, Real.rpow_one]
+    rw [i1, ← Real.rpow_add hεs]
+    congr 1; rw [hadef]; ring
+  have hx2 : x s ^ 2 ≤ KM * δ ^ (2 * ell) * B'.eps Q δ s ^ (4 / 3 : ℝ) := by
+    have hl := Real.rpow_le_rpow hεs.le (hεδ s hs.1) (by positivity : (0 : ℝ) ≤ 2 * ell)
+    calc x s ^ 2 = B'.eps Q δ s ^ a * (B'.eps Q δ s ^ (-a) * x s ^ 2) := by
+          rw [← mul_assoc, e, one_mul]
+      _ ≤ B'.eps Q δ s ^ a * (KM * B'.eps Q δ s) :=
+          mul_le_mul_of_nonneg_left h1 (Real.rpow_pos_of_pos hεs a).le
+      _ = KM * B'.eps Q δ s ^ (2 * ell) * B'.eps Q δ s ^ (4 / 3 : ℝ) := by
+          rw [mul_assoc, ← e2]; ring
+      _ ≤ KM * δ ^ (2 * ell) * B'.eps Q δ s ^ (4 / 3 : ℝ) :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hl hKM0)
+            (Real.rpow_pos_of_pos hεs _).le
+  have hR0 : 0 ≤ √KM * δ ^ ell * B'.eps Q δ s ^ (2 / 3 : ℝ) :=
+    mul_nonneg (mul_nonneg (Real.sqrt_nonneg _) (Real.rpow_pos_of_pos hδ _).le)
+      (Real.rpow_pos_of_pos hεs _).le
+  have hRsq : (√KM * δ ^ ell * B'.eps Q δ s ^ (2 / 3 : ℝ)) ^ 2 =
+      KM * δ ^ (2 * ell) * B'.eps Q δ s ^ (4 / 3 : ℝ) := by
+    have e1 : ell * ((2 : ℕ) : ℝ) = 2 * ell := by push_cast; ring
+    have e2 : (2 / 3 : ℝ) * ((2 : ℕ) : ℝ) = 4 / 3 := by push_cast; ring
+    rw [mul_pow, mul_pow, Real.sq_sqrt hKM0, ← Real.rpow_mul_natCast hδ.le,
+      ← Real.rpow_mul_natCast hεs.le, e1, e2]
+  have hxs : x s ≤ √KM * δ ^ ell * B'.eps Q δ s ^ (2 / 3 : ℝ) := by
+    rw [← hRsq] at hx2
+    exact (pow_le_pow_iff_left₀ (Real.sqrt_nonneg _) hR0 two_ne_zero).1 hx2
+  exact hxs.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC2
+    (Real.rpow_pos_of_pos hδ _).le) (Real.rpow_pos_of_pos hεs _).le)
+
+/-- The time integral of the dissipation at `η̄` is at most a constant times `δ^{2ℓ}` (step in the
+proof of `prop95_on_bs`). -/
+private theorem prop95_on_bs_step4 {cB : ℝ}
+    (hcB : 0 < cB) {CA : ℝ} {KM ρ : ℝ} {δ : ℝ} (hδ : 0 < δ)
+    {EB DB : ℝ → ℝ} {B₀ : ℝ} (hEBfin : EB 0 + B₀ / ρ ≤ 3 / 8 * δ ^ (2 * ell)) {s : ℝ}
+    (hint : cB * ∫ τ in 0..s, DB τ ≤ EB 0 + B₀ / ρ)
+    (hC3 : 1 / (2 * cB) ≤ max (max CA 0) (max (√KM) (1 / (2 * cB)))) :
+    intervalIntegral DB 0 s volume ≤ max (max CA 0) (max (√KM) (1 / (2 * cB))) * δ ^ (2 * ell) := by
+  have h := hint.trans hEBfin
+  have hdp := Real.rpow_pos_of_pos hδ (2 * ell)
+  have e : cB * (1 / (2 * cB) * δ ^ (2 * ell)) = 1 / 2 * δ ^ (2 * ell) := by
+    field_simp
+  have h' : cB * ∫ τ in (0 : ℝ)..s, DB τ ≤ cB * (1 / (2 * cB) * δ ^ (2 * ell)) := by
+    rw [e]; linarith only [h, hdp]
+  have hcB' := le_of_mul_le_mul_left h' hcB
+  have h5 : ∫ τ in (0 : ℝ)..s, DB τ ≤
+      max (max CA 0) (max (√KM) (1 / (2 * cB))) * δ ^ (2 * ell) :=
+    hcB'.trans (mul_le_mul_of_nonneg_right hC3 hdp.le)
+  exact h5
+
+/-- The differential inequality of the energy at `η̄`: dissipation `-c_B D_B` and exponentially
+decaying forcing (step in the proof of `prop95_on_bs`). -/
+private theorem prop95_on_bs_final13 {H : MacroStability B Q Wt P} {δB cB CB : ℝ}
+    (hCB : (0 : ℝ) ≤ CB) (hBar : ∀ (δ : ℝ), (0 : ℝ) < δ → δ < δB → ∀ (hR : (1 : ℝ) ≤ δ ^ (-ellR Q.γ
+    B.r)),
+    have B' := B.atScale Q δ hR;
+    ∀ (W1hat : ℝ → MacroField), IsMacroFamily (etaBar B.r) W1hat → (∀ (s : ℝ), (0 : ℝ) ≤ s → H.X ((2
+    : ℕ) * P.k) P.etaLow (W1hat s) < B'.eps Q δ s ^ (2 / 3 : ℝ)) → ∀ (T : ℝ) (W1 : ℝ → MacroField)
+    (Fm : ℝ → PhaseFn), H.IsSystemOn B' δ W1hat W1 Fm T → ∀ s ∈ Set.Ioo (0 : ℝ) T, H.BootAt B' δ
+    W1hat W1 Fm s → ∃ (D : ℝ), HasDerivAt (fun (τ : ℝ) ↦ H.energyBar B' τ (W1 τ + H.A2 W1hat τ) (Fm
+    τ)) D s ∧ D ≤ -cB * ((B'.eps Q δ s)⁻¹ * B'.YkLamNorm Q Wt s P.ν ((2 : ℕ) * P.k + (2 : ℕ))
+    (etaBar B.r) (Fm s) ^ (2 : ℕ)) + CB * B'.eps Q δ s ^ (1 / 2 : ℝ) + CB * B'.Rs s ^ (-B.r + (1 :
+    ℝ)) * δ ^ ((2 : ℝ) * ell)) (hr0 : (0 : ℝ) < B.r) {w : ℝ} (hw_def : w = omega Q.γ B.r) {ρ : ℝ}
+    (hρ_def : ρ = min (w / (2 : ℝ)) ((B.r - (1 : ℝ)) / B.r)) {l : ℝ} (hl_def : l = ellR Q.γ B.r)
+    {p : ℝ} (hp_def : p = l * (B.r - (1 : ℝ))) {δ : ℝ} (hδ : (0 : ℝ) < δ)
+    (hR : (1 : ℝ) ≤ δ ^ (-ellR Q.γ B.r)) {B' : Background} (hB'_def : B' = B.atScale Q δ hR)
+    {W1hat : ℝ → MacroField} (hW : IsMacroFamily (etaBar B.r) W1hat)
+    (hball : ∀ (s : ℝ), (0 : ℝ) ≤ s → H.X ((2 : ℕ) * P.k) P.etaLow (W1hat s) < B'.eps Q δ s ^ (2 / 3
+    : ℝ)) {T : ℝ} {W1 : ℝ → MacroField} {Fm : ℝ → PhaseFn} (hsys : H.IsSystemOn B' δ W1hat W1 Fm T)
+    (hδB' : δ < δB) (heps : ∀ (τ : ℝ), B'.eps Q δ τ = δ * rexp (-(w * τ))) {EB : ℝ → ℝ}
+    (hEB_def : EB = fun (τ : ℝ) ↦ H.energyBar B' τ (W1 τ + H.A2 W1hat τ) (Fm τ)) {DB : ℝ → ℝ}
+    (hDB_def : DB = fun (τ : ℝ) ↦ (B'.eps Q δ τ)⁻¹ * B'.YkLamNorm Q Wt τ P.ν ((2 : ℕ) * P.k + (2 :
+    ℕ)) (etaBar B.r) (Fm τ) ^ (2 : ℕ)) {B₀ : ℝ}
+    (hB₀ : B₀ = CB * (δ ^ (1 / 2 : ℝ) + δ ^ ((2 : ℝ) * ell + p))) {t : ℝ}
+    (hIoo : ∀ s ∈ Set.Ioo (0 : ℝ) t, s ∈ Set.Ioo (0 : ℝ) T)
+    (hbI : ∀ s ∈ Set.Ioo (0 : ℝ) t, H.BootAt B' δ W1hat W1 Fm s) {s : ℝ}
+    (hs : s ∈ Set.Ioo (0 : ℝ) t) :
+    HasDerivAt EB (deriv EB s) s ∧ deriv EB s ≤ -cB * DB s + B₀ * rexp (-(ρ * s)) := by
+  subst hB₀ hDB_def hEB_def hB'_def hp_def hl_def hρ_def hw_def
+  set w : ℝ := omega Q.γ B.r with hw_def
+  set ρ : ℝ := min (w / (2 : ℝ)) ((B.r - (1 : ℝ)) / B.r) with hρ_def
+  set l : ℝ := ellR Q.γ B.r with hl_def
+  set p : ℝ := l * (B.r - (1 : ℝ)) with hp_def
+  set B' : Background := B.atScale Q δ hR with hB'_def
+  set EB : ℝ → ℝ := fun (τ : ℝ) ↦ H.energyBar B' τ (W1 τ + H.A2 W1hat τ) (Fm τ) with hEB_def
+  set DB : ℝ → ℝ := fun (τ : ℝ) ↦
+    (B'.eps Q δ τ)⁻¹ * B'.YkLamNorm Q Wt τ P.ν ((2 : ℕ) * P.k + (2 : ℕ))
+      (etaBar B.r) (Fm τ) ^ (2 : ℕ) with hDB_def
+  set B₀ : ℝ := CB * (δ ^ (1 / 2 : ℝ) + δ ^ ((2 : ℝ) * ell + p)) with hB₀
+  obtain ⟨D, hD, hDle⟩ := hBar δ hδ hδB' hR W1hat hW hball T W1 Fm hsys s (hIoo s hs)
+    (hbI s hs)
+  rw [hD.deriv]
+  refine ⟨hD, hDle.trans ?_⟩
+  obtain ⟨hf1, hf2⟩ := boot_forcing_le_bs (w := w) (l := l) hδ hr0 hs.1.le (min_le_left _ _)
+    (min_le_right _ _)
+  have hRs : B'.Rs s = δ ^ (-l) * exp (s / B.r) := rfl
+  have hεh : (B'.eps Q δ s) ^ (1 / 2 : ℝ) ≤ δ ^ (1 / 2 : ℝ) * exp (-(ρ * s)) := by
+    rw [heps]; exact hf1
+  have hR' : B'.Rs s ^ (-B.r + 1) * δ ^ (2 * ell) ≤
+      δ ^ (2 * ell + p) * exp (-(ρ * s)) := by
+    rw [hRs, Real.rpow_add hδ]
+    have := mul_le_mul_of_nonneg_right hf2 (Real.rpow_pos_of_pos hδ (2 * ell)).le
+    linarith
+  have e : B₀ * exp (-(ρ * s)) = CB * (δ ^ (1 / 2 : ℝ) * exp (-(ρ * s))) +
+      CB * (δ ^ (2 * ell + p) * exp (-(ρ * s))) := by rw [hB₀]; ring
+  rw [e]
+  have i1 := mul_le_mul_of_nonneg_left hεh hCB
+  have i2 := mul_le_mul_of_nonneg_left hR' hCB
+  change -cB * ((B'.eps Q δ s)⁻¹ *
+        B'.YkLamNorm Q Wt s P.ν (2 * P.k + 2) (etaBar B.r) (Fm s) ^ 2) +
+      CB * (B'.eps Q δ s) ^ (1 / 2 : ℝ) + CB * B'.Rs s ^ (-B.r + 1) * δ ^ (2 * ell) ≤
+    -cB * ((B'.eps Q δ s)⁻¹ *
+        B'.YkLamNorm Q Wt s P.ν (2 * P.k + 2) (etaBar B.r) (Fm s) ^ 2) +
+      (CB * (δ ^ (1 / 2 : ℝ) * exp (-(ρ * s))) + CB * (δ ^ (2 * ell + p) * exp (-(ρ * s))))
+  linear_combination i1 + i2
+
+/-- The derivative of a function satisfies a bound that some derivative satisfies. -/
+private theorem hasDerivAt_deriv_and_le_bs {f : ℝ → ℝ} {s c : ℝ}
+    (h : ∃ D, HasDerivAt f D s ∧ D ≤ c) : HasDerivAt f (deriv f s) s ∧ deriv f s ≤ c := by
+  obtain ⟨D, hD, hDle⟩ := h
+  rw [hD.deriv]
+  exact ⟨hD, hDle⟩
+
+/-- `a < c` if `a / c ≤ 1/2`, `c > 0`. -/
+private theorem lt_of_div_le_half_bs {a c : ℝ} (hc : 0 < c) (h : a / c ≤ 1 / 2) : a < c := by
+  rw [div_le_iff₀ hc] at h
+  linarith
+
+/-- The right side of the Grönwall bound of the mixed energy is at most `K_M ε_s`, where
+`K_M = C₀ + 1 + C / μ` and `ε_s = δ e^{-ws}`. -/
+private theorem exp_mul_add_le_mul_exp_bs {δ w μ C₀ C s e κ : ℝ} (hδ : 0 ≤ δ) (hμ : μ = κ)
+    (hμ0 : 0 < μ) (hs : 0 ≤ s) (hC₀ : 0 ≤ C₀) (he : e ≤ (C₀ + 1) * δ) :
+    exp (-((w + κ) * s)) * e + C * δ / (w + κ - w) * exp (-(w * s)) ≤
+      (C₀ + 1 + C / μ) * (δ * exp (-(w * s))) := by
+  subst hμ
+  have hexp : exp (-((w + μ) * s)) ≤ exp (-(w * s)) :=
+    exp_le_exp.2 (by linarith [mul_nonneg hμ0.le hs])
+  have h1 : exp (-((w + μ) * s)) * e ≤ exp (-(w * s)) * ((C₀ + 1) * δ) :=
+    (mul_le_mul_of_nonneg_left he (exp_pos _).le).trans
+      (mul_le_mul_of_nonneg_right hexp (by positivity))
+  rw [add_sub_cancel_left]
+  refine (add_le_add h1 le_rfl).trans_eq ?_
+  ring
+
 /-- **BCGJVY Proposition 9.5 on `[0, T)`** (the statement of `fixedPoint_invariant_on`), proved
 from the pointwise differential inequalities `boot_low_deriv_bs` ((9.58a)), `boot_mix_deriv_bs`
 ((9.61a)), `boot_bar_deriv_bs` ((9.66)–(9.68)), the initial bounds `boot_initial_bs`, the
@@ -371,27 +763,9 @@ theorem prop95_on_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimates
     have h2 := hd2' δ hδ hd2''
     calc KM * B'.eps Q δ τ ^ (2 * ell) ≤ KM * δ ^ (2 * ell) := mul_le_mul_of_nonneg_left h1 hKM0
       _ ≤ 1 / 8 := by linarith
-  have hEBfin : EB 0 + B₀ / ρ ≤ 3 / 8 * δ ^ (2 * ell) := by
-    have h3 := hd3' δ hδ hd3''
-    have h4 := hd4' δ hδ hd4''
-    have h5 := hd5' δ hδ hd5''
-    have e1 : δ ^ (4 * ell) = δ ^ (2 * ell) * δ ^ (2 * ell) := by
-      rw [← Real.rpow_add hδ]; ring_nf
-    have e2 : δ ^ (1 / 2 : ℝ) = δ ^ (1 / 2 - 2 * ell) * δ ^ (2 * ell) := by
-      rw [← Real.rpow_add hδ]; ring_nf
-    have e3 : δ ^ (2 * ell + p) = δ ^ p * δ ^ (2 * ell) := by
-      rw [← Real.rpow_add hδ]; ring_nf
-    have hd := Real.rpow_pos_of_pos hδ (2 * ell)
-    have hB0e : B₀ / ρ = (CB / ρ * δ ^ (1 / 2 - 2 * ell) + CB / ρ * δ ^ p) * δ ^ (2 * ell) := by
-      rw [hB₀, e2, e3]; ring
-    rw [hB0e]
-    have hEB0' : EB 0 ≤ CI * δ ^ (2 * ell) * δ ^ (2 * ell) := by
-      rw [mul_assoc, ← e1]; exact hEB0
-    have i1 : CI * δ ^ (2 * ell) * δ ^ (2 * ell) ≤ 1 / 8 * δ ^ (2 * ell) :=
-      mul_le_mul_of_nonneg_right (by linarith) hd.le
-    have i2 : (CB / ρ * δ ^ (1 / 2 - 2 * ell) + CB / ρ * δ ^ p) * δ ^ (2 * ell) ≤
-        (1 / 8 + 1 / 8) * δ ^ (2 * ell) := mul_le_mul_of_nonneg_right (by linarith) hd.le
-    linarith
+  have hEBfin : EB 0 + B₀ / ρ ≤ 3 / 8 * δ ^ (2 * ell) := prop95_on_bs_hEBfin rfl rfl rfl rfl hd3'
+      hd4' hd5' hδ hR rfl hd3'' hd4'' hd5'' rfl hEB0 hB₀ (w := w) (ρ := ρ) (l := l) (p := p) (B' :=
+      B') (EB := EB)
   have hq : ∀ τ, δ ^ (-a) * exp (a * w * τ) = B'.eps Q δ τ ^ (-a) := fun τ ↦ by
     rw [heps, Real.mul_rpow hδ.le (exp_pos _).le, ← Real.exp_mul,
       show -(w * τ) * -a = a * w * τ by ring]
@@ -405,46 +779,18 @@ theorem prop95_on_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimates
       hboot s ⟨hs.1.le, hs.2.le⟩
     have hdL : ∀ s ∈ Ioo 0 t, HasDerivAt EL (deriv EL s) s ∧ deriv EL s ≤
         -(2 * lam) * EL s - cL * (B'.eps Q δ s)⁻¹ * L s ^ 2 + CL * B'.eps Q δ s := by
-      intro s hs
-      obtain ⟨D, hD, hDle⟩ := hL δ hδ hδL' hR W1hat hW hball T W1 Fm hsys s (hIoo s hs)
-        (hbI s hs)
-      rw [hD.deriv]; exact ⟨hD, hDle⟩
+      exact fun s hs ↦ hasDerivAt_deriv_and_le_bs
+        (hL δ hδ hδL' hR W1hat hW hball T W1 Fm hsys s (hIoo s hs) (hbI s hs))
     have hdM : ∀ s ∈ Ioo 0 t, HasDerivAt (fun τ ↦ x τ ^ 2) (deriv (fun τ ↦ x τ ^ 2) s) s ∧
         deriv (fun τ ↦ x τ ^ 2) s ≤ -(2 * lam) * x s ^ 2 +
           CM * ((B'.eps Q δ s) ^ 2 + L s) * x s := by
-      intro s hs
-      obtain ⟨D, hD, hDle⟩ := hM δ hδ hδM' hR W1hat hW hball T W1 Fm hsys s (hIoo s hs)
-        (hbI s hs)
-      rw [hD.deriv]; exact ⟨hD, hDle⟩
+      exact fun s hs ↦ hasDerivAt_deriv_and_le_bs
+        (hM δ hδ hδM' hR W1hat hW hball T W1 Fm hsys s (hIoo s hs) (hbI s hs))
     have hdB : ∀ s ∈ Ioo 0 t, HasDerivAt EB (deriv EB s) s ∧
         deriv EB s ≤ -cB * DB s + B₀ * exp (-(ρ * s)) := by
       intro s hs
-      obtain ⟨D, hD, hDle⟩ := hBar δ hδ hδB' hR W1hat hW hball T W1 Fm hsys s (hIoo s hs)
-        (hbI s hs)
-      rw [hD.deriv]
-      refine ⟨hD, hDle.trans ?_⟩
-      obtain ⟨hf1, hf2⟩ := boot_forcing_le_bs (w := w) (l := l) hδ hr0 hs.1.le (min_le_left _ _)
-        (min_le_right _ _)
-      have hRs : B'.Rs s = δ ^ (-l) * exp (s / B.r) := rfl
-      have hεh : (B'.eps Q δ s) ^ (1 / 2 : ℝ) ≤ δ ^ (1 / 2 : ℝ) * exp (-(ρ * s)) := by
-        rw [heps]; exact hf1
-      have hR' : B'.Rs s ^ (-B.r + 1) * δ ^ (2 * ell) ≤
-          δ ^ (2 * ell + p) * exp (-(ρ * s)) := by
-        rw [hRs, Real.rpow_add hδ]
-        have := mul_le_mul_of_nonneg_right hf2 (Real.rpow_pos_of_pos hδ (2 * ell)).le
-        linarith
-      have e : B₀ * exp (-(ρ * s)) = CB * (δ ^ (1 / 2 : ℝ) * exp (-(ρ * s))) +
-          CB * (δ ^ (2 * ell + p) * exp (-(ρ * s))) := by rw [hB₀]; ring
-      rw [e]
-      have i1 := mul_le_mul_of_nonneg_left hεh hCB
-      have i2 := mul_le_mul_of_nonneg_left hR' hCB
-      change -cB * ((B'.eps Q δ s)⁻¹ *
-            B'.YkLamNorm Q Wt s P.ν (2 * P.k + 2) (etaBar B.r) (Fm s) ^ 2) +
-          CB * (B'.eps Q δ s) ^ (1 / 2 : ℝ) + CB * B'.Rs s ^ (-B.r + 1) * δ ^ (2 * ell) ≤
-        -cB * ((B'.eps Q δ s)⁻¹ *
-            B'.YkLamNorm Q Wt s P.ν (2 * P.k + 2) (etaBar B.r) (Fm s) ^ 2) +
-          (CB * (δ ^ (1 / 2 : ℝ) * exp (-(ρ * s))) + CB * (δ ^ (2 * ell + p) * exp (-(ρ * s))))
-      linear_combination i1 + i2
+      exact prop95_on_bs_final13 hCB hBar hr0 rfl rfl rfl rfl hδ hR rfl hW hball hsys hδB' heps rfl
+          rfl hB₀ hIoo hbI hs (w := w) (ρ := ρ) (l := l) (p := p) (B' := B') (EB := EB) (DB := DB)
     have hmix := add_rpow_mul_exp_mul_sq_le_bs (EL := EL) (EL' := deriv EL) (x := x)
       (X0' := deriv (fun τ ↦ x τ ^ 2)) (L := L) (t := t) hδ hδ1 hw0 ha0 ha1 hlam hcL hCL hCM
       hsmall (hcEL.mono Icc_subset_Ici_self) hcx.continuousOn (fun s hs ↦ (hdL s hs).1)
@@ -457,33 +803,9 @@ theorem prop95_on_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimates
       (fun s _ ↦ H.energyBar_nonneg_bs _ _ _ _)
     intro s hs
     refine ⟨?_, (hdis s hs).1, (hdis s hs).2⟩
-    have h := hmix s hs
-    have hw' : w + (2 * lam - a * w - w) / 2 - w = μ := by rw [hμ]; ring
-    rw [hw'] at h
-    have hinit' : EL 0 + δ ^ (-a) * x 0 ^ 2 ≤ (C₀ + 1) * δ := by
-      have e : δ ^ (-a) * δ ^ (4 / 3 + 2 * ell) = δ := by
-        rw [← Real.rpow_add hδ, hadef, show -(1 / 3 + 2 * ell) + (4 / 3 + 2 * ell) = 1 by ring,
-          Real.rpow_one]
-      have h0 : EL 0 ≤ C₀ * δ := hEL0
-      have hx0' : x 0 ^ 2 ≤ δ ^ (4 / 3 + 2 * ell) := hx0
-      have := mul_le_mul_of_nonneg_left hx0' (Real.rpow_pos_of_pos hδ (-a)).le
-      rw [e] at this
-      linarith
-    have hpos : 0 ≤ EL 0 + δ ^ (-a) * x 0 ^ 2 :=
-      add_nonneg (H.energyLow_nonneg_bs _ _ _ _) (by positivity)
-    have hexp : exp (-((w + (2 * lam - a * w - w) / 2) * s)) ≤ exp (-(w * s)) :=
-      exp_le_exp.2 (by have h := mul_nonneg hμ0.le hs.1; rw [hμ] at h; linarith)
-    have h1 : exp (-((w + (2 * lam - a * w - w) / 2) * s)) * (EL 0 + δ ^ (-a) * x 0 ^ 2) ≤
-        exp (-(w * s)) * ((C₀ + 1) * δ) :=
-      (mul_le_mul_of_nonneg_left hinit' (exp_pos _).le).trans
-        (mul_le_mul_of_nonneg_right hexp (by positivity))
-    have e2 : KM * B'.eps Q δ s = exp (-(w * s)) * ((C₀ + 1) * δ) +
-        (CL + CM) * δ / μ * exp (-(w * s)) := by
-      rw [heps, hKM]; field_simp
-    have hk : exp (-((w + (2 * lam - a * w - w) / 2) * s)) * (EL 0 + δ ^ (-a) * x 0 ^ 2) +
-        (CL + CM) * δ / μ * exp (-(w * s)) ≤ KM * B'.eps Q δ s :=
-      (add_le_add h1 (le_refl ((CL + CM) * δ / μ * exp (-(w * s))))).trans_eq e2.symm
-    exact le_trans h hk
+    have hinit' : EL 0 + δ ^ (-a) * x 0 ^ 2 ≤ (C₀ + 1) * δ := prop95_on_bs_hinit' hadef hδ hR rfl
+        rfl rfl hEL0 hx0 (B' := B') (EL := EL) (x := x)
+    exact (hmix s hs).trans (exp_mul_add_le_mul_exp_bs hδ.le hμ hμ0 hs.1 hC₀ hinit')
   -- the bootstrap functional
   set f : ℝ → ℝ := fun τ ↦ max (max (EL τ / B'.eps Q δ τ ^ (1 - 2 * ell))
     (x τ ^ 2 / B'.eps Q δ τ ^ (4 / 3 : ℝ))) (EB τ / δ ^ (2 * ell)) with hfd
@@ -501,50 +823,11 @@ theorem prop95_on_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimates
       (div_le_one (Real.rpow_pos_of_pos hδ _)).1 h3⟩
   have hgood : ∀ t, 0 ≤ t → t < T → ∀ s ∈ Icc 0 t, f s ≤ 1 / 2 := by
     intro t ht0 htT
-    have hfc : ContinuousOn f (Icc 0 t) := by
-      refine ContinuousOn.sup (ContinuousOn.sup ?_ ?_) ?_
-      · exact (hcEL.mono Icc_subset_Ici_self).div (hεc _).continuousOn fun τ _ ↦
-          (Real.rpow_pos_of_pos (hεpos τ) _).ne'
-      · exact (hcx.pow 2).continuousOn.div (hεc _).continuousOn fun τ _ ↦
-          (Real.rpow_pos_of_pos (hεpos τ) _).ne'
-      · exact (hcEB.mono Icc_subset_Ici_self).div continuousOn_const fun τ _ ↦
-          (Real.rpow_pos_of_pos hδ _).ne'
-    have hf0 : f 0 ≤ 1 := by
-      have hK0 := hKMs 0 le_rfl
-      rw [hε0] at hK0
-      have hCI : CI * δ ^ (2 * ell) ≤ 1 / 8 := by
-        have hd3 := hd3' δ hδ hd3''
-        linarith only [hd3]
-      have hdp := Real.rpow_pos_of_pos hδ (2 * ell)
-      have hdl1 : δ ^ (2 * ell) ≤ 1 := Real.rpow_le_one hδ.le hδ1 (by positivity)
-      refine max_le (max_le ?_ ?_) ?_
-      · rw [hε0, div_le_one (Real.rpow_pos_of_pos hδ _)]
-        have e : δ = δ ^ (2 * ell) * δ ^ (1 - 2 * ell) := by
-          rw [← Real.rpow_add hδ]; norm_num
-        have hC : C₀ ≤ KM := by
-          rw [hKM]; have : 0 ≤ (CL + CM) / μ := by positivity
-          linarith
-        have h1 : EL 0 ≤ C₀ * δ := hEL0
-        have h2 : C₀ * δ ^ (2 * ell) ≤ 1 :=
-          (mul_le_mul_of_nonneg_right hC hdp.le).trans (hK0.trans (by norm_num))
-        calc EL 0 ≤ C₀ * δ := h1
-          _ = C₀ * δ ^ (2 * ell) * δ ^ (1 - 2 * ell) := by rw [mul_assoc, ← e]
-          _ ≤ 1 * δ ^ (1 - 2 * ell) :=
-              mul_le_mul_of_nonneg_right h2 (Real.rpow_pos_of_pos hδ _).le
-          _ = δ ^ (1 - 2 * ell) := one_mul _
-      · rw [hε0, div_le_one (Real.rpow_pos_of_pos hδ _)]
-        have e : δ ^ (4 / 3 + 2 * ell) = δ ^ (2 * ell) * δ ^ (4 / 3 : ℝ) := by
-          rw [← Real.rpow_add hδ]; ring_nf
-        have h1 : x 0 ^ 2 ≤ δ ^ (4 / 3 + 2 * ell) := hx0
-        rw [e] at h1
-        exact h1.trans (mul_le_of_le_one_left (Real.rpow_pos_of_pos hδ (4 / 3 : ℝ)).le hdl1)
-      · rw [div_le_one hdp]
-        have e : δ ^ (4 * ell) = δ ^ (2 * ell) * δ ^ (2 * ell) := by
-          rw [← Real.rpow_add hδ]; ring_nf
-        have h1 : EB 0 ≤ CI * δ ^ (4 * ell) := hEB0
-        rw [e, ← mul_assoc] at h1
-        exact h1.trans (by simpa only [one_mul] using
-          mul_le_mul_of_nonneg_right (hCI.trans (by norm_num : (1 / 8 : ℝ) ≤ 1)) hdp.le)
+    have hfc : ContinuousOn f (Icc 0 t) := prop95_on_bs_hfc hδ hR rfl hεpos rfl rfl rfl hcEL hcx
+        hcEB rfl hεc t (B' := B') (EL := EL) (x := x) (EB := EB) (f := f)
+    have hf0 : f 0 ≤ 1 := prop95_on_bs_hf0 hCL hCM hell rfl rfl hadef ha1 rfl hμ0 hKM hd3'
+        hδ hR rfl hd3'' hδ1 hε0 rfl rfl rfl hEL0 hx0 hEB0 hKMs rfl (w := w) (lam := lam) (μ := μ)
+        (B' := B') (EL := EL) (x := x) (EB := EB) (f := f)
     refine bootstrap_bs hfc hf0 fun t' ht' hle s hs ↦ ?_
     have hb := himpr t' ht'.1 (ht'.2.trans_lt htT) fun s hs ↦ hfBoot s (hle s hs)
     obtain ⟨hm, heb, -⟩ := hb s hs
@@ -559,30 +842,8 @@ theorem prop95_on_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimates
       rw [e, ← mul_assoc] at h1
       exact h1.trans (mul_le_mul_of_nonneg_right (hK.trans (by norm_num : (1 / 8 : ℝ) ≤ 1 / 2))
         (Real.rpow_pos_of_pos hεs (1 - 2 * ell)).le)
-    · rw [div_le_iff₀ (Real.rpow_pos_of_pos hεs _)]
-      have hEL0' : 0 ≤ EL s := H.energyLow_nonneg_bs _ _ _ _
-      have h1 : B'.eps Q δ s ^ (-a) * x s ^ 2 ≤ KM * B'.eps Q δ s := by
-        rw [← hq]
-        exact (le_add_of_nonneg_left hEL0').trans hm
-      have e : B'.eps Q δ s ^ a * B'.eps Q δ s ^ (-a) = 1 := by
-        rw [← Real.rpow_add hεs]; simp
-      have e2 : B'.eps Q δ s ^ a * B'.eps Q δ s =
-          B'.eps Q δ s ^ (2 * ell) * B'.eps Q δ s ^ (4 / 3 : ℝ) := by
-        have i1 : B'.eps Q δ s ^ a * B'.eps Q δ s = B'.eps Q δ s ^ (a + 1) := by
-          rw [Real.rpow_add hεs a 1, Real.rpow_one]
-        rw [i1, ← Real.rpow_add hεs]
-        congr 1; rw [hadef]; ring
-      have h3 : x s ^ 2 ≤ 1 / 8 * B'.eps Q δ s ^ (4 / 3 : ℝ) := by
-        calc x s ^ 2 = B'.eps Q δ s ^ a * (B'.eps Q δ s ^ (-a) * x s ^ 2) := by
-              rw [← mul_assoc, e, one_mul]
-          _ ≤ B'.eps Q δ s ^ a * (KM * B'.eps Q δ s) :=
-              mul_le_mul_of_nonneg_left h1 (Real.rpow_pos_of_pos hεs a).le
-          _ = KM * B'.eps Q δ s ^ (2 * ell) * B'.eps Q δ s ^ (4 / 3 : ℝ) := by
-              rw [mul_assoc, ← e2]; ring
-          _ ≤ 1 / 8 * B'.eps Q δ s ^ (4 / 3 : ℝ) :=
-              mul_le_mul_of_nonneg_right hK (Real.rpow_pos_of_pos hεs _).le
-      exact h3.trans (mul_le_mul_of_nonneg_right (by norm_num : (1 / 8 : ℝ) ≤ 1 / 2)
-        (Real.rpow_pos_of_pos hεs (4 / 3 : ℝ)).le)
+    · exact prop95_on_bs_step2 H CL CM C₀ rfl rfl hadef rfl rfl hR rfl W1 Fm rfl rfl hq hm hεs hK (w
+        := w) (lam := lam) (μ := μ) (KM := KM) (B' := B') (EL := EL) (x := x)
     · rw [div_le_iff₀ (Real.rpow_pos_of_pos hδ _)]
       exact heb.trans (hEBfin.trans (mul_le_mul_of_nonneg_right (by norm_num : (3 / 8 : ℝ) ≤ 1 / 2)
         (Real.rpow_pos_of_pos hδ (2 * ell)).le))
@@ -602,60 +863,11 @@ theorem prop95_on_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimates
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · exact (hA δ hδ hδ1 hR W1hat hW hball s hs.1).trans
       (mul_le_mul_of_nonneg_right hC1 (Real.rpow_nonneg hεs.le _))
-  · -- `‖W₁‖_{X^{2k}} ≤ √K_M ε_s^{2/3+ℓ} ≤ C δ^ℓ ε_s^{2/3}`
-    have h1 : B'.eps Q δ s ^ (-a) * x s ^ 2 ≤ KM * B'.eps Q δ s := by
-      rw [← hq]; linarith [H.energyLow_nonneg_bs B' s (W1 s) (Fm s)]
-    have e : B'.eps Q δ s ^ a * B'.eps Q δ s ^ (-a) = 1 := by
-      rw [← Real.rpow_add hεs]; simp
-    have e2 : B'.eps Q δ s ^ a * B'.eps Q δ s =
-        B'.eps Q δ s ^ (2 * ell) * B'.eps Q δ s ^ (4 / 3 : ℝ) := by
-      have i1 : B'.eps Q δ s ^ a * B'.eps Q δ s = B'.eps Q δ s ^ (a + 1) := by
-        rw [Real.rpow_add hεs a 1, Real.rpow_one]
-      rw [i1, ← Real.rpow_add hεs]
-      congr 1; rw [hadef]; ring
-    have hx2 : x s ^ 2 ≤ KM * δ ^ (2 * ell) * B'.eps Q δ s ^ (4 / 3 : ℝ) := by
-      have hl := Real.rpow_le_rpow hεs.le (hεδ s hs.1) (by positivity : (0 : ℝ) ≤ 2 * ell)
-      calc x s ^ 2 = B'.eps Q δ s ^ a * (B'.eps Q δ s ^ (-a) * x s ^ 2) := by
-            rw [← mul_assoc, e, one_mul]
-        _ ≤ B'.eps Q δ s ^ a * (KM * B'.eps Q δ s) :=
-            mul_le_mul_of_nonneg_left h1 (Real.rpow_pos_of_pos hεs a).le
-        _ = KM * B'.eps Q δ s ^ (2 * ell) * B'.eps Q δ s ^ (4 / 3 : ℝ) := by
-            rw [mul_assoc, ← e2]; ring
-        _ ≤ KM * δ ^ (2 * ell) * B'.eps Q δ s ^ (4 / 3 : ℝ) :=
-            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hl hKM0)
-              (Real.rpow_pos_of_pos hεs _).le
-    have hR0 : 0 ≤ √KM * δ ^ ell * B'.eps Q δ s ^ (2 / 3 : ℝ) :=
-      mul_nonneg (mul_nonneg (Real.sqrt_nonneg _) (Real.rpow_pos_of_pos hδ _).le)
-        (Real.rpow_pos_of_pos hεs _).le
-    have hRsq : (√KM * δ ^ ell * B'.eps Q δ s ^ (2 / 3 : ℝ)) ^ 2 =
-        KM * δ ^ (2 * ell) * B'.eps Q δ s ^ (4 / 3 : ℝ) := by
-      have e1 : ell * ((2 : ℕ) : ℝ) = 2 * ell := by push_cast; ring
-      have e2 : (2 / 3 : ℝ) * ((2 : ℕ) : ℝ) = 4 / 3 := by push_cast; ring
-      rw [mul_pow, mul_pow, Real.sq_sqrt hKM0, ← Real.rpow_mul_natCast hδ.le,
-        ← Real.rpow_mul_natCast hεs.le, e1, e2]
-    have hxs : x s ≤ √KM * δ ^ ell * B'.eps Q δ s ^ (2 / 3 : ℝ) := by
-      rw [← hRsq] at hx2
-      exact (pow_le_pow_iff_left₀ (Real.sqrt_nonneg _) hR0 two_ne_zero).1 hx2
-    exact hxs.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC2
-      (Real.rpow_pos_of_pos hδ _).le) (Real.rpow_pos_of_pos hεs _).le)
-  · have h1 := (le_max_left _ _).trans ((le_max_left _ _).trans hf)
-    rw [div_le_iff₀ (Real.rpow_pos_of_pos hεs _)] at h1
-    have := Real.rpow_pos_of_pos hεs (1 - 2 * ell)
-    exact lt_of_le_of_lt h1 (by linarith only [this])
-  · have h3 := (le_max_right _ _).trans hf
-    rw [div_le_iff₀ (Real.rpow_pos_of_pos hδ _)] at h3
-    have := Real.rpow_pos_of_pos hδ (2 * ell)
-    exact lt_of_le_of_lt h3 (by linarith only [this])
-  · have h := hint.trans hEBfin
-    have hdp := Real.rpow_pos_of_pos hδ (2 * ell)
-    have e : cB * (1 / (2 * cB) * δ ^ (2 * ell)) = 1 / 2 * δ ^ (2 * ell) := by
-      field_simp
-    have h' : cB * ∫ τ in (0 : ℝ)..s, DB τ ≤ cB * (1 / (2 * cB) * δ ^ (2 * ell)) := by
-      rw [e]; linarith only [h, hdp]
-    have hcB' := le_of_mul_le_mul_left h' hcB
-    have h5 : ∫ τ in (0 : ℝ)..s, DB τ ≤
-        max (max CA 0) (max (√KM) (1 / (2 * cB))) * δ ^ (2 * ell) :=
-      hcB'.trans (mul_le_mul_of_nonneg_right hC3 hdp.le)
-    exact h5
+  · exact prop95_on_bs_step3 H CL CM C₀ hell rfl rfl hadef rfl rfl hKM0 hδ hR rfl W1 Fm hεδ rfl rfl
+      hq hs hm hεs hC2 (w := w) (lam := lam) (μ := μ) (KM := KM) (B' := B') (EL := EL) (x := x)
+  · exact lt_of_div_le_half_bs (Real.rpow_pos_of_pos hεs _)
+      ((le_max_left _ _).trans ((le_max_left _ _).trans hf))
+  · exact lt_of_div_le_half_bs (Real.rpow_pos_of_pos hδ _) ((le_max_right _ _).trans hf)
+  · exact prop95_on_bs_step4 hcB hδ hEBfin hint hC3
 
 end KineticTheory.Implosion

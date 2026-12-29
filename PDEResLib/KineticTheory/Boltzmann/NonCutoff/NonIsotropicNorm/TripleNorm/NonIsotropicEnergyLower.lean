@@ -314,7 +314,7 @@ theorem relative_rpow_ge_bracket_of_small_norm (p : ℝ) {v vs : Vel d}
 /-- Large-velocity half of AMUXY JFA (2012), Lemma 2.8. The angular band
 shrinks in inverse proportion to the relative speed and the incoming
 velocity is integrated over a fixed ball. -/
-theorem exists_lintegral_maxwellianDifference_ge_at_large_velocity_of_kinetic_ge [NeZero d]
+theorem exists_lintegral_maxwellianDifference_ge_at_large_velocity_of_kinetic_ge
     {K : CollisionKernel d} (hb : Measurable K.ang) (hd : 2 ≤ d) {s γ θ₀ c δ : ℝ} (hs : 0 ≤ s)
     (hθ : 0 < θ₀) (hθπ : θ₀ ≤ Real.pi) (hc : 0 < c)
     (hlo : ∀ θ ∈ Ioc 0 θ₀, c * θ ^ (-1 - 2 * s) ≤
@@ -366,7 +366,7 @@ theorem exists_lintegral_maxwellianDifference_ge_at_large_velocity_of_kinetic_ge
 
 /-- The integrated Maxwellian difference has a positive lower bound with the prescribed velocity
 weight at large speed. -/
-theorem exists_lintegral_maxwellianDifference_ge_at_large_velocity [NeZero d]
+theorem exists_lintegral_maxwellianDifference_ge_at_large_velocity
     {K : CollisionKernel d} (hb : Measurable K.ang) (hd : 2 ≤ d) {s γ θ₀ c : ℝ} (hs : 0 ≤ s)
     (hθ : 0 < θ₀) (hθπ : θ₀ ≤ Real.pi) (hc : 0 < c)
     (hlo : ∀ θ ∈ Ioc 0 θ₀, c * θ ^ (-1 - 2 * s) ≤

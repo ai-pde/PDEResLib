@@ -226,7 +226,8 @@ theorem eLpNorm_comp_fderiv_le {Du : E' → E' →L[ℝ] F}
     hDu.comp_of_map_le hΦm (map_restrict_le_smul_restrict_of_mapsTo U.isOpen.measurableSet
       V.isOpen.measurableSet hΦm hmaps hdom)
   refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-    ((ContinuousLinearMap.compL ℝ E E' F).aestronglyMeasurable_comp₂ hDuΦ hDΦ) (g := Du ∘ Φ) (c := M)
+    ((ContinuousLinearMap.compL ℝ E E' F).aestronglyMeasurable_comp₂ hDuΦ hDΦ)
+    (g := Du ∘ Φ) (c := M)
     (ae_restrict_of_forall_mem U.isOpen.measurableSet fun x hx ↦ ?_) p).trans ?_
   · calc ‖(Du (Φ x)).comp (fderiv ℝ Φ x)‖ ≤ ‖Du (Φ x)‖ * ‖fderiv ℝ Φ x‖ :=
           ContinuousLinearMap.opNorm_comp_le _ _

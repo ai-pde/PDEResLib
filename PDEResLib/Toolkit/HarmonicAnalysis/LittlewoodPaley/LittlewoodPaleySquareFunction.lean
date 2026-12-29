@@ -6,8 +6,8 @@ import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungBilinear
 
 Let `ψ ∈ 𝓢(V, ℂ)` be a Schwartz function on a finite-dimensional real inner product space `V`
 (`d = dim V`) and put `ψ_k(x) = 2^{kd} ψ(2^k x)`, `k ∈ ℤ` (`dilatedKernel ψ k`). The
-**Littlewood–Paley pieces** are the convolutions `P_k f = ψ_k ⋆ f`, `P_k f(x) = ∫ ψ_k(x − y) f(y) dy`
-(`proj ψ k f`), and the **square function** is
+**Littlewood–Paley pieces** are the convolutions `P_k f = ψ_k ⋆ f`,
+`P_k f(x) = ∫ ψ_k(x − y) f(y) dy` (`proj ψ k f`), and the **square function** is
 
   `Sf(x) = (Σ_{k ∈ ℤ} |P_k f(x)|²)^{1/2}`
 
@@ -49,12 +49,15 @@ def dilatedKernel (ψ : 𝓢(V, ℂ)) (k : ℤ) : 𝓢(V, ℂ) :=
   (((2 : ℝ) ^ (k * Module.finrank ℝ V) : ℝ) : ℂ) •
     FourierSchwartz.dilate ((2 : ℝ) ^ k) (two_zpow_ne_zero k) ψ
 
+omit [MeasurableSpace V] [BorelSpace V] in
 /-- `dilatedKernel ψ k x` equals `(((2 : ℝ) ^ (k * Module.finrank ℝ V) : ℝ) : ℂ) * ψ ((2 : ℝ) ^ k
 • x)`. -/
 @[simp] theorem dilatedKernel_apply (ψ : 𝓢(V, ℂ)) (k : ℤ) (x : V) :
     dilatedKernel ψ k x = (((2 : ℝ) ^ (k * Module.finrank ℝ V) : ℝ) : ℂ) * ψ ((2 : ℝ) ^ k • x) := by
   simp [dilatedKernel]
 
+omit [MeasurableSpace V] [BorelSpace V] in
+/-- The dilated kernel is `x ↦ 2^{k n} ψ(2^k x)`. -/
 theorem coe_dilatedKernel (ψ : 𝓢(V, ℂ)) (k : ℤ) :
     ((dilatedKernel ψ k : 𝓢(V, ℂ)) : V → ℂ) =
       fun x ↦ (((2 : ℝ) ^ (k * Module.finrank ℝ V) : ℝ) : ℂ) * ψ ((2 : ℝ) ^ k • x) :=
@@ -104,11 +107,13 @@ theorem proj_eq_convolution (ψ : 𝓢(V, ℂ)) (k : ℤ) (f : V → ℂ) :
 def squareFunction (ψ : 𝓢(V, ℂ)) (f : V → ℂ) (x : V) : ℝ≥0∞ :=
   (∑' k : ℤ, ‖proj ψ k f x‖ₑ ^ 2) ^ (1 / 2 : ℝ)
 
+/-- The square of the square function is the sum of the squares of the pieces. -/
 theorem squareFunction_sq (ψ : 𝓢(V, ℂ)) (f : V → ℂ) (x : V) :
     squareFunction ψ f x ^ 2 = ∑' k : ℤ, ‖proj ψ k f x‖ₑ ^ 2 := by
   rw [squareFunction, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
   norm_num
 
+/-- The square function vanishes exactly where all the pieces vanish. -/
 theorem squareFunction_eq_zero_iff (ψ : 𝓢(V, ℂ)) (f : V → ℂ) (x : V) :
     squareFunction ψ f x = 0 ↔ ∀ k : ℤ, proj ψ k f x = 0 := by
   rw [squareFunction, ENNReal.rpow_eq_zero_iff]
@@ -128,8 +133,11 @@ theorem squareFunction_eq_zero_iff (ψ : 𝓢(V, ℂ)) (f : V → ℂ) (x : V) :
 Schwartz function with annular Fourier support `{r₁ ≤ |ξ| ≤ r₂}`, `0 < r₁ < r₂`, and the dilated
 symbols form a partition of unity `Σ_k ψ̂(2^{-k} ξ) = 1` on `ξ ≠ 0`. -/
 structure IsSmoothDecomposition (ψ : 𝓢(V, ℂ)) : Prop where
+  /-- `ψ` is not zero. -/
   ne_zero : ψ ≠ 0
+  /-- The Fourier transform of `ψ` is supported in an annulus. -/
   annular : ∃ r₁ r₂ : ℝ, 0 < r₁ ∧ r₁ < r₂ ∧ ∀ ξ : V, 𝓕 ψ ξ ≠ 0 → r₁ ≤ ‖ξ‖ ∧ ‖ξ‖ ≤ r₂
+  /-- The dilated symbols form a partition of unity away from the origin. -/
   partition : ∀ ξ : V, ξ ≠ 0 → HasSum (fun k : ℤ ↦ 𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)) 1
 
 namespace IsSmoothDecomposition

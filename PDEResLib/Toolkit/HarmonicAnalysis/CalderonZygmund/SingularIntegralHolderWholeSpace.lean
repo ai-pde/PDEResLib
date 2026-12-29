@@ -57,7 +57,8 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 /-- Translation of a set integral: `∫_{(·−h)⁻¹ s} g(w − h) dw = ∫_s g`. -/
 theorem setIntegral_preimage_sub_right (g : V → ℂ) (h : V) {s : Set V} (hs : MeasurableSet s) :
     ∫ w in (fun w ↦ w - h) ⁻¹' s, g (w - h) = ∫ v in s, g v := by
-  rw [← integral_indicator hs, ← integral_indicator (measurableSet_preimage (measurable_sub_const h) hs)]
+  rw [← integral_indicator hs,
+    ← integral_indicator (measurableSet_preimage (measurable_sub_const h) hs)]
   have : ((fun w ↦ w - h) ⁻¹' s).indicator (fun w ↦ g (w - h)) =
       fun w ↦ s.indicator g (w - h) := by
     funext w
@@ -154,7 +155,8 @@ theorem setIntegral_closedBall_eq_zero_of_sphere {K : V → ℂ} (hK : Integrabl
       funext x; exact hcomp x
     rw [this]
     exact (integrableOn_iff_comap_subtypeVal (measurableSet_singleton _).compl).1 hGi.integrableOn
-  calc ∫ z in closedBall (0 : V) R, K z = ∫ z, G z := (integral_indicator measurableSet_closedBall).symm
+  calc ∫ z in closedBall (0 : V) R, K z = ∫ z, G z :=
+    (integral_indicator measurableSet_closedBall).symm
     _ = ∫ x : ({(0 : V)}ᶜ : Set V), G x.val ∂((volume : Measure V).comap (↑)) := by
         rw [integral_subtype_comap (measurableSet_singleton _).compl G, restrict_compl_singleton]
     _ = ∫ p, F p ∂((volume : Measure V).toSphere.prod
@@ -303,7 +305,8 @@ theorem norm_setIntegral_far_le (hn : 1 ≤ n) {K : E n → ℂ} (hKd : Differen
     {h : E n} {d : ℝ} (hd : 0 < d) (hh : ‖h‖ ≤ d) :
     ‖∫ w in {w : E n | 2 * d < ‖w‖}, (K w - K (w - h)) * g w‖ ≤
       2 ^ (n + 1) * A * M * (unitSphereArea n * ((2 * d) ^ (α - 1) / (1 - α))) * d := by
-  have hmeas : MeasurableSet {w : E n | 2 * d < ‖w‖} := measurableSet_lt measurable_const measurable_norm
+  have hmeas : MeasurableSet {w : E n | 2 * d < ‖w‖} :=
+    measurableSet_lt measurable_const measurable_norm
   have hpt : ∀ w ∈ {w : E n | 2 * d < ‖w‖},
       ‖(K w - K (w - h)) * g w‖ ≤ 2 ^ (n + 1) * A * d * M * ‖w‖ ^ (α - n - 1) := by
     intro w hw
@@ -517,7 +520,8 @@ theorem norm_conv_sub_conv_le (hn : 1 ≤ n) {K : E n → ℂ} (hKd : Differenti
           2 ^ (n + 1) * A * M * (unitSphereArea n * ((2 * d) ^ (α - 1) / (1 - α))) * d :=
         add_le_add (add_le_add b1 (add_le_add b2a b2b)) b3
     _ = holderConst n α * A * M * d ^ α := by
-        rw [h3, h4, show 2 ^ (n + 1) * A * M * (unitSphereArea n * ((2 * d) ^ (α - 1) / (1 - α))) * d
+        rw [h3, h4, show 2 ^ (n + 1) * A * M *
+          (unitSphereArea n * ((2 * d) ^ (α - 1) / (1 - α))) * d
           = 2 ^ (n + 1) * A * M * unitSphereArea n / (1 - α) * ((2 * d) ^ (α - 1) * d) by ring, h2]
         unfold holderConst
         ring

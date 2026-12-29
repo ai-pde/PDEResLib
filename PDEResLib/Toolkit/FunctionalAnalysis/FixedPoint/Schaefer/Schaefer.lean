@@ -43,6 +43,7 @@ def IsCompactOn (A : X → X) (K : Set X) : Prop :=
 /-- The radial retraction onto the closed ball of radius `M`. -/
 def radialRetraction (M : ℝ) (v : X) : X := (M / max ‖v‖ M) • v
 
+/-- The radial retraction is continuous. -/
 theorem continuous_radialRetraction {M : ℝ} (hM : 0 < M) :
     Continuous (radialRetraction (X := X) M) := by
   unfold radialRetraction
@@ -50,6 +51,7 @@ theorem continuous_radialRetraction {M : ℝ} (hM : 0 < M) :
     continuous_id
   exact (lt_of_lt_of_le hM (le_max_right _ _)).ne'
 
+/-- The radial retraction takes values in the closed ball of radius `M`. -/
 theorem norm_radialRetraction_le {M : ℝ} (hM : 0 < M) (v : X) :
     ‖radialRetraction M v‖ ≤ M := by
   unfold radialRetraction

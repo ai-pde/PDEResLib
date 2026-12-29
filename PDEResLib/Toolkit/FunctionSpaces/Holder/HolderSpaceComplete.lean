@@ -31,7 +31,7 @@ Stated here for `k = 0`, in the sequential form of completeness for the norm
 sequence of functions with finite `C^{0,γ}(A)` norm converges in that norm to a function with
 finite `C^{0,γ}(A)` norm.  The library has no `C^{k,γ}` norm for `k ≥ 1`. -/
 theorem holder_space_complete {X : Type*} [MetricSpace X] (A : Set X) {γ : ℝ} (hγ0 : 0 < γ)
-    (hγ1 : γ ≤ 1) (u : ℕ → X → ℝ) (hfin : ∀ n, holderENorm γ (u n) A ≠ ⊤)
+    (u : ℕ → X → ℝ) (hfin : ∀ n, holderENorm γ (u n) A ≠ ⊤)
     (hcauchy : ∀ ε : ℝ≥0∞, 0 < ε → ∃ N : ℕ, ∀ m ≥ N, ∀ n ≥ N,
       holderENorm γ (u m - u n) A ≤ ε) :
     ∃ v : X → ℝ, holderENorm γ v A ≠ ⊤ ∧

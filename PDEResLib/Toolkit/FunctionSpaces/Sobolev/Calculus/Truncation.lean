@@ -548,7 +548,7 @@ theorem posPart_sub_const_of_measure_ne_top (hΩ : μ Ω ≠ ⊤) (hu : MemWkp �
     hD.locallyIntegrableOn.aestronglyMeasurable |k| fun x ↦ ?_)
     (hu.memLp_weakFDeriv le_rfl).norm fun x ↦ norm_indicator_le_norm_self _ _
   rcases le_total (u x - k) 0 with h | h
-  · simp [h]; positivity
+  · simp only [h, sup_of_le_right, abs_zero]; positivity
   · rw [max_eq_left h]
     exact (abs_sub _ _)
 
@@ -694,7 +694,8 @@ theorem tendsto_eLpNorm_weakFDeriv_posPart_sub (hp : 1 ≤ p) (hp' : p ≠ ⊤) 
   set step : ℝ → ℝ := fun t ↦ if 0 < t then 1 else 0
   have hDu₀ := hu₀.memLp_weakFDeriv le_rfl
   refine tendsto_of_subseq_tendsto fun ns hns ↦ ?_
-  obtain ⟨ms, hms, hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm hp0 (h0.comp hns)).exists_seq_tendsto_ae
+  obtain ⟨ms, hms, hae⟩ :=
+    (tendstoInMeasure_of_tendsto_eLpNorm hp0 (h0.comp hns)).exists_seq_tendsto_ae
   refine ⟨ms, ?_⟩
   set v : ℕ → E → ℝ := fun m ↦ u (ns (ms m))
   have hv : ∀ m, MemWkp μ Ω p 1 (v m) := fun m ↦ hu _
@@ -715,7 +716,8 @@ theorem tendsto_eLpNorm_weakFDeriv_posPart_sub (hp : 1 ≤ p) (hp' : p ≠ ⊤) 
       · have hev : ∀ᶠ m in atTop, t2 m x = 0 := by
           filter_upwards [hx.eventually (gt_mem_nhds h)] with m hm
           have hm : v m x < 0 := hm
-          simp only [t2, step, ite_eq_right (not_lt.2 hm.le), ite_eq_right (not_lt.2 h.le), sub_self,
+          simp only [t2, step, ite_eq_right (not_lt.2 hm.le),
+            ite_eq_right (not_lt.2 h.le), sub_self,
             abs_zero, zero_mul]
         exact tendsto_const_nhds.congr' (hev.mono fun m hm ↦ hm.symm)
       · simp only [t2, hx0 h, norm_zero, mul_zero]
@@ -800,7 +802,8 @@ theorem MemWkpZero.posPart_sub_const (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hu : MemW
     simpa [hG0 n] using h
   refine memWkpZero_of_tendsto hp hGu hWk ?_ ?_
   · refine tendsto_eLpNorm_zero_of_dominated hp'
-      (fun n ↦ (hGu n).memLp.aestronglyMeasurable.sub hWk.memLp.aestronglyMeasurable) (hW.memLp.norm.const_mul 2)
+      (fun n ↦ (hGu n).memLp.aestronglyMeasurable.sub hWk.memLp.aestronglyMeasurable)
+      (hW.memLp.norm.const_mul 2)
       (fun n ↦ ae_of_all _ fun x ↦ ?_) (ae_of_all _ fun x ↦ ?_)
     · simp only [Real.norm_eq_abs]
       linarith [abs_sub (G n (u x)) (max (u x - k) 0), hGt n (u x),

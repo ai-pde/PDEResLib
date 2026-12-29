@@ -348,7 +348,7 @@ variable [Fact (1 ≤ p)]
 theorem memLp_fracDiffQuot_derivLp (u : WspSpace μ Ω p s F) (hs : Int.fract s ≠ 0) :
     MemLp (fracDiffQuot p (Int.fract s) (u.toWkpSpace.derivLp ⌊s⌋₊ le_rfl)) p
       ((μ.restrict Ω).prod (μ.restrict Ω)) := by
-  refine memLp_fracDiffQuot (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne' (Lp.aestronglyMeasurable _) ?_
+  refine memLp_fracDiffQuot (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne' ?_
   rw [← u.toWkpSpace.homogeneousWspENorm_eq_fracDiffENorm_derivLp hs]
   exact u.memWsp.homogeneousWspENorm_lt_top
 
@@ -641,7 +641,8 @@ theorem toLp_toWkpSpaceOfLE {k : ℕ} (hk : (k : ℝ) ≤ s) (u : WspSpace μ Ω
 theorem norm_toWkpSpaceOfLE_le {k : ℕ} (hk : (k : ℝ) ≤ s) :
     ‖toWkpSpaceOfLE μ Ω p F hk‖ ≤ 1 :=
   (ContinuousLinearMap.opNorm_comp_le _ _).trans
-    ((mul_le_of_le_one_left (norm_nonneg _) (WkpSpace.norm_inclusion_le _)).trans norm_toWkpSpaceCLM_le)
+    ((mul_le_of_le_one_left (norm_nonneg _) (WkpSpace.norm_inclusion_le _)).trans
+    norm_toWkpSpaceCLM_le)
 
 variable (μ Ω p F) in
 /-- **Integer order**: for `Int.fract s = 0`, `W^{s,p}(Ω; F)` is isometric to

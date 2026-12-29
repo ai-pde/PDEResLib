@@ -5,8 +5,8 @@ import PDEResLib.KineticTheory.Implosion.Spaces.ProfileBounds
 
 BCGJVY = Bedrossian–Chen–Gualdani–Ji–Vicol–Yang, arXiv 2602.05981, Appendix A.2.
 
-Notation for the proof of `bridge_macro_identity` (`Bridge/MomentIdentity/MacroIdentity.lean`), at a time `s`
-and a point `X`, with `C = C̄_s(X)`, `U = Ū(X)`, `V̊ = (V − U)/C`:
+Notation for the proof of `bridge_macro_identity` (`Bridge/MomentIdentity/MacroIdentity.lean`), at a
+time `s` and a point `X`, with `C = C̄_s(X)`, `U = Ū(X)`, `V̊ = (V − U)/C`:
 
 * `tMom B s g ψ X = ∫ ∇_X(M₁^{1/2} g)(X, V)·V ψ(V̊) dV`, the free-transport moment
   (`tMom … (fun w ↦ w j)` is `I₁(g)ⱼ`, `tMom … (fun w ↦ ‖w‖²/3)` is `I₂(g)`, (2.22c));

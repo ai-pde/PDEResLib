@@ -60,15 +60,21 @@ structure DiffSystem (H : MacroStability B Q Wt P) (B' : Background) (ε₀ : �
     (Wa Wb W1a W1b : ℝ → MacroField) (Fma Fmb : ℝ → PhaseFn) : Prop where
   /-- The input difference is a macro family (for `A2_bound`, `A2_solves`). -/
   input : IsMacroFamily (etaBar B.r) (fun τ ↦ Wa τ - Wb τ)
+  /-- The output difference `W₁_Δ` is a macro family. -/
   family : IsMacroFamily (etaBar B.r) (fun τ ↦ W1a τ - W1b τ)
+  /-- The output difference `W₁_Δ` has locally uniform bounds in time. -/
   loc : IsMacroFamilyLoc (etaBar B.r) (fun τ ↦ W1a τ - W1b τ)
+  /-- The microscopic difference `F̃_{Δ,m}` is a regular family. -/
   regular : IsRegularFamily (etaBar B.r) (fun τ Y U ↦ Fma τ Y U - Fmb τ Y U)
+  /-- The microscopic difference is purely microscopic: `P_m F̃_{Δ,m} = F̃_{Δ,m}`. -/
   micro : ∀ s, 0 ≤ s → B'.projMicro s (fun Y U ↦ Fma s Y U - Fmb s Y U) =
     fun Y U ↦ Fma s Y U - Fmb s Y U
   /-- `W₂_Δ = A₂(Ŵᵃ − Ŵᵇ)` on `s ≥ 0` (`A2_sub`). -/
   A2_eq : ∀ s, 0 ≤ s → H.A2 Wa s - H.A2 Wb s = H.A2 (fun τ ↦ Wa τ - Wb τ) s
+  /-- The difference `W₂_Δ` is regular and radial at every time. -/
   W2_regular : ∀ s, IsMacroRegular (etaBar B.r) (H.A2 Wa s - H.A2 Wb s) ∧
     IsRadialMacro (H.A2 Wa s - H.A2 Wb s)
+  /-- `L_E W₂_Δ` is regular at every positive time. -/
   LE_regular : ∀ s, 0 < s → IsMacroRegular (etaBar B.r) (H.LE (H.A2 Wa s - H.A2 Wb s))
   /-- The macroscopic equation of (9.73). -/
   macro_eq : ∀ s, 0 < s → ∀ X, HasDerivAt (fun τ ↦ (W1a τ - W1b τ) X)

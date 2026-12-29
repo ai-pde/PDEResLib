@@ -74,7 +74,8 @@ theorem differentiable_uncurry (s : ℝ) :
 theorem transport (s t : ℝ) (x : Fin d → ℝ) :
     dt (fun t x ↦ X s t x) t x + fderiv ℝ (X s t) x (u t x) = 0 := by
   set G : ℝ × (Fin d → ℝ) → Fin d → ℝ := fun p ↦ X s p.1 p.2 with hG
-  have hGd : HasFDerivAt G (fderiv ℝ G (t, x)) (t, x) := (hX.differentiable_uncurry s (t, x)).hasFDerivAt
+  have hGd : HasFDerivAt G (fderiv ℝ G (t, x)) (t, x) :=
+    (hX.differentiable_uncurry s (t, x)).hasFDerivAt
   -- along the trajectory `r ↦ (r, X(r; t, x))` the map `G` is constant
   have hc0 : HasDerivAt (fun r : ℝ ↦ ((r, X r t x) : ℝ × (Fin d → ℝ)))
       ((1 : ℝ), u t (X t t x)) t := (hasDerivAt_id t).prodMk (hX.hasDerivAt t t x)
@@ -83,7 +84,8 @@ theorem transport (s t : ℝ) (x : Fin d → ℝ) :
   have hconst : (G ∘ fun r : ℝ ↦ ((r, X r t x) : ℝ × (Fin d → ℝ))) = fun _ ↦ X s t x := by
     funext r; simp [hG, hX.cocycle]
   rw [hconst] at h1
-  have h0 : fderiv ℝ G (t, x) ((1 : ℝ), u t x) = 0 := ((hasDerivAt_const t (X s t x)).unique h1).symm
+  have h0 : fderiv ℝ G (t, x) ((1 : ℝ), u t x) = 0 :=
+    ((hasDerivAt_const t (X s t x)).unique h1).symm
   -- the two partial derivatives
   have hdt : dt (fun t x ↦ X s t x) t x = fderiv ℝ G (t, x) ((1 : ℝ), (0 : Fin d → ℝ)) := by
     have h2 : HasDerivAt (fun r : ℝ ↦ ((r, x) : ℝ × (Fin d → ℝ))) ((1 : ℝ), (0 : Fin d → ℝ)) t :=

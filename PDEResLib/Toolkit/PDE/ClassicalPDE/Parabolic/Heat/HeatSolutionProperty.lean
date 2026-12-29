@@ -2,6 +2,19 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatSolution
 
+/-!
+# Bounds and initial values for the heat equation
+
+Properties of the solution `u(x, t) = ∫ Φ(x - y, t) g(y) dy` of the heat equation: the bound by the
+data, and the initial condition, proved by splitting the integral near and far from `x` and
+showing that the Gaussian tail vanishes as `t → 0⁺`.
+
+## Main results
+
+* `Heat.heatND_maximum_principle`: if `|g| ≤ B` then `|u| ≤ B`.
+* `Heat.heatKernelND_IVP_limit`: for bounded continuous `g`, `u(x, t) → g(x)` as `t → 0⁺`, in
+  dimension `n ≥ 1`.
+-/
 
 namespace Heat
 
@@ -15,6 +28,7 @@ lemma heatKernelND_even (z : E n) : heatKernelND α (-z) t = heatKernelND α z t
   unfold heatKernelND
   rw [norm_neg]
 
+/-- The heat kernel has integral `1` in the variable `y`. -/
 lemma heatKernelND_mass_one_x_sub_y_even (x : E n) (hα : 0 < α) (ht : 0 < t) :
     ∫ y : E n, heatKernelND α (x - y) t = (1 : ℝ) := by
   rw [show (fun y : E n ↦ heatKernelND α (x - y) t) = fun y : E n ↦ heatKernelND α (-x + y) t by
@@ -24,6 +38,7 @@ lemma heatKernelND_mass_one_x_sub_y_even (x : E n) (hα : 0 < α) (ht : 0 < t) :
   rw [MeasureTheory.integral_add_left_eq_self (f := fun y : E n ↦ heatKernelND α y t)]
   exact integral_heatKernelND_one_gaussian α t hα ht
 
+/-- The solution of the heat equation is bounded by the bound of its data. -/
 lemma heatND_maximum_principle (x : E n) {α t B : ℝ} (hα : 0 < α) (ht : 0 < t)
     (hg_meas : AEMeasurable g) (hBound : ∀ y, |g y| ≤ B) :
     |heatConvolutionHKND α g x t| ≤ B := by
@@ -48,6 +63,7 @@ lemma heatND_maximum_principle (x : E n) {α t B : ℝ} (hα : 0 < α) (ht : 0 <
   exact integral_mono h_int_L h_int_B fun y ↦ mul_le_mul_of_nonneg_left (hBound y)
       (by unfold heatKernelND; positivity)
 
+/-- The one-dimensional radial integral of the Gaussian tail under rescaling. -/
 lemma integral_radial_1D_equiv {δ s : ℝ} {n : ℕ} (hs : 0 < s) (hn : n ≠ 0) :
     ∫ y : ℝ in Set.Ioi 0, y ^ (n - 1) * Set.indicator {w : ℝ | δ / s ≤ |s⁻¹ * w|} (fun w ↦
         Real.exp (-(s⁻¹ * w)^2)) y =
@@ -86,7 +102,6 @@ lemma integral_radial_1D_equiv {δ s : ℝ} {n : ℕ} (hs : 0 < s) (hn : n ≠ 0
         Real.exp (-u^2)) w) := by
     intro w
     rw [mul_pow, mul_assoc]
-
   have s_pow_combine : s * s ^ (n - 1) = s ^ (n : ℝ) := by
     have h_nat_pow : s * s ^ (n - 1) = s ^ n := by
       cases n with
@@ -98,7 +113,6 @@ lemma integral_radial_1D_equiv {δ s : ℝ} {n : ℕ} (hs : 0 < s) (hn : n ≠ 0
     have h_real_pow : s ^ n = s ^ (n : ℝ) := by
       exact (Real.rpow_natCast s n).symm
     rw [h_nat_pow, h_real_pow]
-
   have h_eq : (fun y : ℝ ↦ y ^ (n - 1) * Set.indicator {w : ℝ | δ / s ≤ |s⁻¹ * w|} (fun w ↦
       Real.exp (-(s⁻¹ * w)^2)) y) =
               (fun y : ℝ ↦ (fun w : ℝ ↦ (s * w) ^ (n - 1) * Set.indicator {u : ℝ | δ / s ≤ |u|}
@@ -115,11 +129,9 @@ lemma integral_radial_1D_equiv {δ s : ℝ} {n : ℕ} (hs : 0 < s) (hn : n ≠ 0
       simp only [Set.indicator_apply, Set.mem_ofPred_eq]
     beta_reduce
     rw [← h_y, hind]
-
   rw [h_eq]
   rw [integral_comp_mul_Ioi_left (fun w ↦ (s * w) ^ (n - 1) * Set.indicator {u : ℝ | δ / s ≤ |u|}
       (fun u ↦ Real.exp (-u^2)) w)]
-
   have h_alg : (fun w : ℝ ↦ (s * w) ^ (n - 1) * Set.indicator {u : ℝ | δ / s ≤ |u|} (fun u ↦
       Real.exp (-u^2)) w) =
                (fun w : ℝ ↦ s ^ (n - 1) * (w ^ (n - 1) * Set.indicator {u : ℝ | δ / s ≤ |u|}
@@ -130,13 +142,12 @@ lemma integral_radial_1D_equiv {δ s : ℝ} {n : ℕ} (hs : 0 < s) (hn : n ≠ 0
   rw [integral_const_mul]
   rw [← mul_assoc, s_pow_combine]
 
+/-- The integral of the Gaussian tail under rescaling. -/
 lemma integral_comp_smul_indicator_gaussian {δ s : ℝ} {n : ℕ} (hs : 0 < s) (hn : n ≠ 0) :
     ∫ z : E n, Set.indicator {w : E n | δ / s ≤ ‖s⁻¹ • w‖} (fun w ↦ Real.exp (-‖s⁻¹ • w‖^2)) z =
     s ^ (n : ℝ) * ∫ z : E n, Set.indicator {w : E n | δ / s ≤ ‖w‖} (fun w ↦
         Real.exp (-‖w‖^2)) z := by
-
   have : Nonempty (Fin n) := ⟨⟨0, Nat.pos_of_ne_zero hn⟩⟩
-
   have h_LHS : ∫ z : E n, Set.indicator {w : E n | δ / s ≤ ‖s⁻¹ • w‖} (fun w ↦
       Real.exp (-‖s⁻¹ • w‖^2)) z =
     ∫ z : E n, (fun y : ℝ ↦ Set.indicator {u : ℝ | δ / s ≤ |s⁻¹ * u|} (fun u ↦
@@ -155,7 +166,6 @@ lemma integral_comp_smul_indicator_gaussian {δ s : ℝ} {n : ℕ} (hs : 0 < s) 
       have h_nmem1 : z ∉ {w : E n | δ / s ≤ ‖s⁻¹ • w‖} := hz
       have h_nmem2 : ‖z‖ ∉ {u : ℝ | δ / s ≤ |s⁻¹ * u|} := hz'
       simp_rw [Set.indicator_of_notMem h_nmem1, Set.indicator_of_notMem h_nmem2]
-
   have h_RHS : ∫ z : E n, Set.indicator {w : E n | δ / s ≤ ‖w‖} (fun w ↦ Real.exp (-‖w‖^2)) z =
     ∫ z : E n, (fun y : ℝ ↦ Set.indicator {u : ℝ | δ / s ≤ |u|} (fun u ↦ Real.exp (-u^2)) y)
         ‖z‖ := by
@@ -172,7 +182,6 @@ lemma integral_comp_smul_indicator_gaussian {δ s : ℝ} {n : ℕ} (hs : 0 < s) 
       have h_nmem2 : ‖z‖ ∉ {u : ℝ | δ / s ≤ |u|} := hz'
       simp_rw [Set.indicator_of_notMem h_nmem1, Set.indicator_of_notMem h_nmem2]
   rw [h_LHS, h_RHS]
-
   rw [MeasureTheory.integral_fun_norm_addHaar volume (fun y : ℝ ↦
       Set.indicator {u : ℝ | δ / s ≤ |s⁻¹ * u|} (fun u ↦ Real.exp (-(s⁻¹ * u)^2)) y)]
   rw [MeasureTheory.integral_fun_norm_addHaar volume (fun y : ℝ ↦
@@ -183,6 +192,7 @@ lemma integral_comp_smul_indicator_gaussian {δ s : ℝ} {n : ℕ} (hs : 0 < s) 
   rw [integral_radial_1D_equiv hs hn]
   ring
 
+/-- The mass of the heat kernel outside a ball, as a Gaussian tail. -/
 lemma heatTail_changeOfVariablesND {α t δ : ℝ} {n : ℕ} (x : E n) (hα : 0 < α)
     (ht : 0 < t) (hn : n ≠ 0) :
     (∫ y : E n, Set.indicator {y : E n | δ ≤ ‖y - x‖}
@@ -193,7 +203,6 @@ lemma heatTail_changeOfVariablesND {α t δ : ℝ} {n : ℕ} (x : E n) (hα : 0 
                (fun z ↦ Real.exp (-‖z‖^2)) z := by
   let s : ℝ := Real.sqrt (4 * α * t)
   have hs : 0 < s := by positivity
-
   have h_shift : ∫ y : E n, Set.indicator {y : E n | δ ≤ ‖y - x‖} (fun y ↦
       heatKernelND α (x - y) t) y =
                  ∫ z : E n, Set.indicator {z : E n | δ ≤ ‖z‖} (fun z ↦ heatKernelND α z t) z := by
@@ -216,7 +225,6 @@ lemma heatTail_changeOfVariablesND {α t δ : ℝ} {n : ℕ} (x : E n) (hα : 0 
     rw [h_eq]
     exact MeasureTheory.integral_sub_right_eq_self (fun z ↦ Set.indicator {w : E n | δ ≤ ‖w‖}
         (fun w ↦ heatKernelND α w t) z) x
-
   have h_const : ∫ z : E n, Set.indicator {z : E n | δ ≤ ‖z‖} (fun z ↦ heatKernelND α z t) z =
                  (1 / (Real.sqrt (4 * Real.pi * α * t))^n) * ∫ z : E n,
                      Set.indicator {z : E n | δ ≤ ‖z‖} (fun z ↦
@@ -235,7 +243,6 @@ lemma heatTail_changeOfVariablesND {α t δ : ℝ} {n : ℕ} (x : E n) (hα : 0 
         rw [Set.indicator_of_notMem h_nmem, Set.indicator_of_notMem h_nmem, mul_zero]
     rw [h_integrand]
     rw [MeasureTheory.integral_const_mul]
-
   have h_scale_integrand : ∫ z : E n, Set.indicator {z : E n | δ ≤ ‖z‖} (fun z ↦
       Real.exp (-‖z‖^2 / (4 * α * t))) z =
                            ∫ z : E n, Set.indicator {w : E n | δ / s ≤ ‖s⁻¹ • w‖} (fun w ↦
@@ -273,7 +280,6 @@ lemma heatTail_changeOfVariablesND {α t δ : ℝ} {n : ℕ} (x : E n) (hα : 0 
       have h_nmem1 : z ∉ {z' : E n | δ ≤ ‖z'‖} := hz
       have h_nmem2 : z ∉ {w : E n | δ / s ≤ ‖s⁻¹ • w‖} := hz'
       rw [Set.indicator_of_notMem h_nmem1, Set.indicator_of_notMem h_nmem2]
-
   have h_algebra : (1 / (Real.sqrt (4 * Real.pi * α * t)) ^ n) * s ^ (n : ℝ) = 1 /
       Real.pi ^ ((n : ℝ) / 2) := by
     rw [Real.rpow_natCast s n]
@@ -292,13 +298,14 @@ lemma heatTail_changeOfVariablesND {α t δ : ℝ} {n : ℕ} (x : E n) (hα : 0 
     have h_pi_pos_le : 0 ≤ Real.pi := Real.pi_pos.le
     have h_div : (n : ℝ) / 2 = (1 / 2 : ℝ) * (n : ℝ) := by ring
     rw [h_div, Real.rpow_mul h_pi_pos_le, ← Real.sqrt_eq_rpow, Real.rpow_natCast]
-
   rw [h_shift, h_const, h_scale_integrand]
   rw [integral_comp_smul_indicator_gaussian hs hn]
   rw [← mul_assoc, h_algebra]
 
+/-- The function `g` is bounded. -/
 def IsBoundedAbsND (g : E n → ℝ) : Prop := ∃ B, ∀ y, |g y| ≤ B
 
+/-- The Gaussian `exp (-‖z‖²)` is integrable on `ℝⁿ`. -/
 lemma integrable_gaussianND : Integrable (fun z : E n ↦ Real.exp (-‖z‖^2)) := by
   have h_int := GaussianFourier.integrable_cexp_neg_mul_sq_norm_add_of_euclideanSpace (b := (1 : ℂ))
       (by norm_num : 0 < (1 : ℂ).re) (0 : ℂ) (0 : E n)
@@ -316,6 +323,7 @@ lemma integrable_gaussianND : Integrable (fun z : E n ↦ Real.exp (-‖z‖^2))
   rw [h_eq]
   exact h_int.re
 
+/-- Outside the ball of radius `R` the Gaussian is at most `R⁻² ‖z‖² exp (-‖z‖²)`. -/
 lemma gaussian_tail_boundND {R : ℝ} (hR : 0 < R) (z : E n) :
     Set.indicator {w : E n | R ≤ ‖w‖} (fun w ↦ Real.exp (-‖w‖^2)) z
       ≤ (1 / R ^ 2) * (‖z‖ ^ (2 : ℝ) * Real.exp (-‖z‖^2)) := by
@@ -349,6 +357,7 @@ lemma gaussian_tail_boundND {R : ℝ} (hR : 0 < R) (z : E n) :
 
 
 
+/-- The function `‖z‖² exp (-‖z‖²)` is integrable. -/
 lemma integrable_norm_rpow_two_mul_gaussianND :
     Integrable (fun z : E n ↦ ‖z‖ ^ (2 : ℝ) * Real.exp (-‖z‖^2)) := by
   by_cases hn : n = 0
@@ -378,6 +387,7 @@ lemma integrable_norm_rpow_two_mul_gaussianND :
       rw [Real.rpow_add hy, Real.rpow_natCast]
     rw [h_pow, mul_assoc]
 
+/-- The Gaussian tail tends to zero as the radius tends to infinity. -/
 lemma gaussian_tail_tendsto_zeroND :
     Tendsto (fun R : ℝ ↦ ∫ z : E n, Set.indicator {w : E n | R ≤ ‖w‖} (fun w ↦ Real.exp (-‖w‖^2))
         z) atTop (𝓝 0) := by
@@ -401,6 +411,7 @@ lemma gaussian_tail_tendsto_zeroND :
   · rw [Set.indicator_of_notMem (hz : z ∉ _)]
     exact le_rfl
 
+/-- The mass of the heat kernel outside a fixed ball tends to zero as `t ↓ 0`. -/
 lemma heatKernelND_tail_tendsto_zero {α δ : ℝ} (x : E n) (hα : 0 < α) (hδ : 0 < δ) (hn : n ≠ 0) :
     Tendsto (fun t : ℝ ↦ ∫ y : E n, Set.indicator {y : E n | δ ≤ ‖y - x‖} (fun y ↦
         heatKernelND α (x - y) t) y) (𝓝[>] 0) (𝓝 (0 : ℝ)) := by
@@ -421,6 +432,7 @@ lemma heatKernelND_tail_tendsto_zero {α δ : ℝ} (x : E n) (hα : 0 < α) (hδ
   intro t
   simp [Function.comp, div_eq_mul_inv]
 
+/-- Pointwise bound for the heat kernel times `g y - g x`. -/
 lemma heatKernelND_mul_g_sub_bound {α t : ℝ} (x y : E n) (B_bound : ℝ) (g : E n → ℝ)
     (hα : 0 < α) (ht : 0 < t) (hB : ∀ z, |g z| ≤ B_bound) :
     ‖heatKernelND α (x - y) t * (g y - g x)‖ ≤ ‖(B_bound + |g x|) * heatKernelND α (x - y) t‖ := by
@@ -433,6 +445,7 @@ lemma heatKernelND_mul_g_sub_bound {α t : ℝ} (x y : E n) (B_bound : ℝ) (g :
         simpa [sub_eq_add_neg] using abs_add_le (g y) (-g x)) (add_le_add_left (hB y) _))
     (by unfold heatKernelND; positivity)
 
+/-- The heat kernel times `g y - g x` is integrable for a bounded continuous `g`. -/
 lemma integrable_heatKernelND_mul_g_sub {α t : ℝ} (x : E n) (B_bound : ℝ) (g : E n → ℝ)
     (hα : 0 < α) (ht : 0 < t) (hB : ∀ z, |g z| ≤ B_bound) (g_cont : Continuous g) :
     Integrable (fun y : E n ↦ heatKernelND α (x - y) t * (g y - g x)) := by
@@ -440,6 +453,7 @@ lemma integrable_heatKernelND_mul_g_sub {α t : ℝ} (x : E n) (B_bound : ℝ) (
     (Continuous.aestronglyMeasurable (by unfold heatKernelND; continuity))
     (Eventually.of_forall fun y ↦ heatKernelND_mul_g_sub_bound x y B_bound g hα ht hB)
 
+/-- The part of the approximation error near `x` is at most `ε / 2`. -/
 lemma heatKernelND_approx_near {α t ε δ : ℝ} (x : E n) (g : E n → ℝ)
     (hα : 0 < α) (ht : 0 < t) (hε : 0 < ε)
     (hδ : ∀ ⦃y⦄, ‖y - x‖ < δ → |g y - g x| < ε / 2)
@@ -459,6 +473,8 @@ lemma heatKernelND_approx_near {α t ε δ : ℝ} (x : E n) (g : E n → ℝ)
   · rw [Set.indicator_of_notMem (hy : y ∉ _), norm_zero]
     exact mul_nonneg (by unfold heatKernelND; positivity) (by positivity)
 
+/-- The part of the approximation error far from `x` is controlled by the tail of the heat kernel.
+-/
 lemma heatKernelND_approx_far {α t ε δ B_bound : ℝ} (x : E n) (g : E n → ℝ)
     (hα : 0 < α) (ht : 0 < t) (hε : 0 < ε)
     (hB : ∀ z, |g z| ≤ B_bound)
@@ -498,6 +514,8 @@ lemma heatKernelND_approx_far {α t ε δ B_bound : ℝ} (x : E n) (g : E n → 
       2 * (B_bound + |g x| + 1) * ε by ring]
     exact mul_lt_mul_of_pos_right (by linarith) hε
 
+/-- The heat kernel is an approximate identity: the averaged difference `g y - g x` tends to zero.
+-/
 lemma heatKernelND_approx_identity {α : ℝ} (g : E n → ℝ) (x : E n)
     (hα : 0 < α) (g_bounded : IsBoundedAbsND g) (g_cont : Continuous g) (hn : n ≠ 0) :
     Tendsto (fun t : ℝ ↦ ∫ y : E n, heatKernelND α (x - y) t * (g y - g x)) (𝓝[>] 0) (𝓝 0) := by
@@ -539,6 +557,7 @@ lemma heatKernelND_approx_identity {α : ℝ} (g : E n → ℝ) (x : E n)
       (heatKernelND_approx_far x g hα ht_pos hε hB
       (show _ < _ by simpa [Real.dist_eq] using ht_imp ht_pos).le hInt_far)
 
+/-- The solution of the heat equation takes the initial value `g x` as `t ↓ 0`. -/
 theorem heatKernelND_IVP_limit
     {α : ℝ} (g : E n → ℝ) (x : E n)
     (hα : 0 < α)

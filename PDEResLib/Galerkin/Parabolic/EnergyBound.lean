@@ -84,7 +84,8 @@ private lemma add_two_mul_integral_le_exp_mul_mul_add_integral (hT : 0 < T) {g �
     (hφ : ∀ t ∈ Icc 0 T, 0 ≤ φ t)
     (hineq : ∀ᵐ t ∂(volume.restrict (Ioc (0 : ℝ) T)),
       2 * g t ≤ K * (c + 2 * ∫ τ in (0 : ℝ)..t, g τ) + φ t) :
-    ∀ t ∈ Icc 0 T, c + 2 * ∫ τ in (0 : ℝ)..t, g τ ≤ Real.exp (K * T) * (c + ∫ s in (0 : ℝ)..T, φ s) := by
+    ∀ t ∈ Icc 0 T, c + 2 * ∫ τ in (0 : ℝ)..t, g τ ≤
+        Real.exp (K * T) * (c + ∫ s in (0 : ℝ)..T, φ s) := by
   set η : ℝ → ℝ := fun t ↦ c + 2 * ∫ τ in (0 : ℝ)..t, g τ with hη
   have hηac : AbsolutelyContinuousOnInterval η 0 T :=
     (AbsolutelyContinuousOnInterval.const c 0 T).add
@@ -123,7 +124,8 @@ theorem IsPointwiseSolution.exists_primitive (hT : 0 < T) (ha : ParabolicForm G 
   have hℓ : ℓ = G.j u₀ := by
     have hF : ContinuousOn (fun t ↦ ∫ τ in (0 : ℝ)..t, u' τ) (Icc 0 T) := by
       have hp := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := (0 : ℝ))
-        (b := T) (f := u') (by rw [uIcc_of_le hT.le, IntegrableOn, ← hμ']; exact hu'L.integrable one_le_two)
+        (b := T) (f := u')
+        (by rw [uIcc_of_le hT.le, IntegrableOn, ← hμ']; exact hu'L.integrable one_le_two)
       rwa [uIcc_of_le hT.le] at hp
     have := Measure.eqOn_Icc_of_ae_eq volume hT.ne (f := fun t ↦ G.j (uc t))
       (g := fun t ↦ ℓ + ∫ τ in (0 : ℝ)..t, u' τ) (by

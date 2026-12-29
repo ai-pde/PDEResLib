@@ -122,7 +122,7 @@ lemma coeff_integrable
 
 end Measure
 
-/-- **(B1) Bilinear-form boundedness** `b(u,v) < M(d^2+d+1)*uv norms .-/
+/-- **(B1) Bilinear-form boundedness** `b(u,v) < M(d^2+d+1)*uv norms . -/
 lemma parabilinform_bound (M : ℝ) (hM : P.IsBounded M) (u v : H1Zero volume Ω ℝ) :
     |parabilinform P u v| ≤ M * ((d : ℝ) ^ 2 + (d : ℝ) + 1) * ‖u‖ * ‖v‖ := by
   obtain ⟨hMa, hMb, hMc⟩ := hM
@@ -329,7 +329,7 @@ lemma half_mul_sq_sub_mul_sq_le_parabilinform {θ M : ℝ} (hθ : 0 < θ) (hMpos
   have hc := neg_abs_le (∫ x in Ω, P.c x * u.val x * u.val x)
   linarith [hIa_lb, hIb_ub, hIc_ub, hb, hc]
 
-/-- The full bilinear-form integrand is integrable  -/
+/-- The full bilinear-form integrand is integrable -/
 lemma parabilinform_integrand_integrable {M : ℝ} (hP_bdd : P.IsBounded M)
     (u v : H1Zero volume Ω ℝ) :
     Integrable (fun x ↦
@@ -412,7 +412,7 @@ private lemma ae_smul (k : ℝ) (u : H1Zero volume Ω ℝ) :
   rw [h]
   exact Lp.coeFn_smul _ _
 
-/--Bilinear form is bilinear-/
+/-- Bilinear form is bilinear -/
 lemma parabilinform_add_left {M : ℝ} (hP_bdd : P.IsBounded M) (u₁ u₂ v : H1Zero volume Ω ℝ) :
     parabilinform P (u₁ + u₂) v = parabilinform P u₁ v + parabilinform P u₂ v := by
   unfold parabilinform
@@ -469,9 +469,10 @@ lemma parabilinform_zero_right (u : H1Zero volume Ω ℝ) : parabilinform P u 0 
       parabilinform_smul_right, zero_mul]
 
 /-- Left slot expands over a finite linear combination. -/
-lemma parabilinform_sum_left {M : ℝ} (hP_bdd : P.IsBounded M) {ι : Type*} [DecidableEq ι]
+lemma parabilinform_sum_left {M : ℝ} (hP_bdd : P.IsBounded M) {ι : Type*}
     (s : Finset ι) (a : ι → ℝ) (w : ι → H1Zero volume Ω ℝ) (v : H1Zero volume Ω ℝ) :
     parabilinform P (∑ j ∈ s, a j • w j) v = ∑ j ∈ s, a j * parabilinform P (w j) v := by
+  classical
   induction s using Finset.induction with
   | empty => rw [Finset.sum_empty, Finset.sum_empty, parabilinform_zero_left]
   | @insert j s hj ih =>
@@ -479,9 +480,10 @@ lemma parabilinform_sum_left {M : ℝ} (hP_bdd : P.IsBounded M) {ι : Type*} [De
         parabilinform_smul_left, ih]
 
 /-- Right slot expands over a finite linear combination. -/
-lemma parabilinform_sum_right {M : ℝ} (hP_bdd : P.IsBounded M) {ι : Type*} [DecidableEq ι]
+lemma parabilinform_sum_right {M : ℝ} (hP_bdd : P.IsBounded M) {ι : Type*}
     (s : Finset ι) (a : ι → ℝ) (w : ι → H1Zero volume Ω ℝ) (u : H1Zero volume Ω ℝ) :
     parabilinform P u (∑ j ∈ s, a j • w j) = ∑ j ∈ s, a j * parabilinform P u (w j) := by
+  classical
   induction s using Finset.induction with
   | empty => rw [Finset.sum_empty, Finset.sum_empty, parabilinform_zero_right]
   | @insert j s hj ih =>

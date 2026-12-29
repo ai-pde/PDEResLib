@@ -14,12 +14,16 @@ open AMUXY.JFA NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+
 /-- Local notation for `V × V`. -/
 local notation "P" => V × V
+
 /-- Local notation for `P × sphere (0 : V) 1`. -/
 local notation "Z" => P × sphere (0 : V) 1
+
 /-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
+
 /-- The fourth root of the standard Maxwellian. -/
 local notation "q₄" => fun v : V ↦ Real.sqrt (Real.sqrt (M v))
 
@@ -161,7 +165,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_collisionDifferenceEnergyWith_maxwe
   have h := collisionDifferenceEnergyWith_le_liminf J
     ((show Measurable M from continuous_maxwellian.measurable).pow_const ρ) hFm hpt
   have ht := ENNReal.Tendsto.const_mul (a := D)
-    (tendsto_nonIsotropicEnergy_of_formCore J hFm hg hF hEg hlim) (Or.inr hD)
+    (tendsto_nonIsotropicEnergy_of_formCore J hFm hg hEg hlim) (Or.inr hD)
   have hbound : collisionDifferenceEnergyWith J (fun v ↦ M v ^ ρ) g ≤
       D * nonIsotropicEnergy J g := by
     rw [← ht.liminf_eq]

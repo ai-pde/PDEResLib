@@ -7,9 +7,10 @@ import PDEResLib.EllipticRegularity.Covering.Euclidean
 
 * `dyadicPointEstimate_of_isPucciSuper` — the basic measure estimate
   (`measure_estimate_isPucciSuper`), applied on each dyadic cube `Q` of `[0, 1)ᵈ` at the scale of
-  `Q`, gives the **dyadic point estimate** (`DyadicPointEstimatePointwise`) for a nonnegative supersolution `v` that is bounded below on the
-  cube and whose right-hand side is small compared with that bound; and, if `v ≤ 1` somewhere near
-  the cube, `|{v ≤ M} ∩ [0, 1)ᵈ| ≥ μ₀` (the starting point of the measure decay);
+  `Q`, gives the **dyadic point estimate** (`DyadicPointEstimatePointwise`) for a nonnegative
+  supersolution `v` that is bounded below on the cube and whose right-hand side is small compared
+  with that bound; and, if `v ≤ 1` somewhere near the cube, `|{v ≤ M} ∩ [0, 1)ᵈ| ≥ μ₀` (the starting
+  point of the measure decay);
 * `lintegral_rpow_le_of_isPucciSuper` — the **`L^ε` estimate** at unit scale: for `u ∈ S̄(λ, Λ, f)`
   in `B_1`, `u ≥ 0`, `u ≤ 1` somewhere in `B_{1/4}` and `‖f‖_{L^d(B_1)} ≤ ε₁`,
   `∫_{B_{1/4}} u^ε ≤ C |B_{1/4}|` (Caffarelli–Cabré, Lemma 4.6). The ball `B_{1/4}` is covered by

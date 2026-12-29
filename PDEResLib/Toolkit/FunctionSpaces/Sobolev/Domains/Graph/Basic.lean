@@ -439,6 +439,7 @@ private def linearPart (e : E ≃ᴬ[ℝ] E') : E ≃L[ℝ] E' :=
     continuous_toFun := e.toContinuousAffineMap.contLinear.continuous
     continuous_invFun := e.symm.toContinuousAffineMap.contLinear.continuous }
 
+/-- An affine equivalence is its linear part plus its value at `0`. -/
 private theorem linearPart_add (e : E ≃ᴬ[ℝ] E') (x : E) : linearPart e x + e 0 = e x := by
   exact (congrFun (AffineMap.decomp (e.toAffineEquiv : E →ᵃ[ℝ] E')) x).symm
 

@@ -274,7 +274,8 @@ local notation "n" => (finrank ℝ E : ℝ)
 measurable `g` with finite a.e. Hölder seminorm `H = [g]_{W^{α,∞}(Ω)}` and every `σ`,
 `[g]_{W^{σ,q}(Ω)}^q ≤ H^{q-p} [g]_{W^{τ,p}(Ω)}^p` with `τ p = σ q - α (q - p)`. -/
 theorem fracDiffENorm_rpow_le_of_fracDiffENorm_top [OpensMeasurableSpace E]
-    [SecondCountableTopology E] {p q : ℝ≥0∞} (hg : AEStronglyMeasurable g (μ.restrict Ω)) (hp0 : p ≠ 0) (hpq : p ≤ q)
+    [SecondCountableTopology E] {p q : ℝ≥0∞} (hg : AEStronglyMeasurable g (μ.restrict Ω))
+    (hp0 : p ≠ 0) (hpq : p ≤ q)
     (hq : q ≠ ⊤) {α : ℝ} (hH : fracDiffENorm μ Ω ⊤ α g ≠ ⊤) (σ : ℝ) :
     fracDiffENorm μ Ω q σ g ^ q.toReal ≤
       fracDiffENorm μ Ω ⊤ α g ^ (q.toReal - p.toReal) * fracDiffENorm μ Ω p

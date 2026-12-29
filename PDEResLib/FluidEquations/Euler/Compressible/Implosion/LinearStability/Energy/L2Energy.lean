@@ -144,11 +144,17 @@ theorem wt_mul_Sm (k : Fin 3) (v : St5) (i : Fin 5) : (wt i : ℂ) * Sm k v i = 
 
 /-- Smoothness of the coefficients of `opE bg s`. -/
 structure CoeffSmooth (bg : Background) (s : ℝ) : Prop where
+  /-- The velocity profile `Ū` is smooth. -/
   Ub : ContDiff ℝ ∞ bg.Ub
+  /-- The sound-speed profile `C̄` is smooth. -/
   C : ContDiff ℝ ∞ bg.C
+  /-- The truncated sound speed `C̄_s` is smooth. -/
   Cs : ContDiff ℝ ∞ (bg.Cs s)
+  /-- The truncated sound speed is positive. -/
   Cs_pos : ∀ X, 0 < bg.Cs s X
+  /-- The error term `E_C` is smooth. -/
   EC : ContDiff ℝ ∞ (bg.EC s)
+  /-- The error term `E_U` is smooth. -/
   EU : ContDiff ℝ ∞ (bg.EU s)
 
 /-- The entries of the zero-order matrix `Z` of `opE bg s`. -/

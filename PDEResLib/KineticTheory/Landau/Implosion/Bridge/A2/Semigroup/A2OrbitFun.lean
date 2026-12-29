@@ -34,6 +34,7 @@ open FluidEquations.CompressibleEuler.Implosion (ImplodingProfile R3)
 open FluidEquations.CompressibleEuler.Implosion.LinearStability
 open Toolkit.Calculus
 
+/-- Scalar multiplication on `XC p n` is continuous. -/
 local instance (p : XPar) (n : ℕ) : ContinuousSMul ℂ (XC p n) :=
   IsBoundedSMul.continuousSMul
 
@@ -61,7 +62,8 @@ theorem summable_borel (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t, 1 ≤ |t| → 
     have e : ε j ^ j = ε j ^ (j - 1) * ε j := by
       rw [← pow_succ, Nat.sub_add_cancel (by omega)]
     rw [e, mul_assoc]
-    exact (mul_le_of_le_one_left (mul_nonneg (hε j).1.le (norm_nonneg _)) (pow_le_one₀ (hε j).1.le (hε j).2)).trans (hv j (by omega))
+    exact (mul_le_of_le_one_left (mul_nonneg (hε j).1.le (norm_nonneg _))
+      (pow_le_one₀ (hε j).1.le (hε j).2)).trans (hv j (by omega))
   rw [norm_smul, Real.norm_eq_abs, one_pow]
   calc |borelTerm ψ (ε j) j t| * ‖v j‖ ≤ M 0 * (ε j ^ j / (j ! : ℝ)) * ‖v j‖ :=
         mul_le_mul_of_nonneg_right h1 (norm_nonneg _)

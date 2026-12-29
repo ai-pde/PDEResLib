@@ -310,6 +310,7 @@ def equivSum : HydroIdx d ≃ Unit ⊕ Fin d ⊕ Unit where
   left_inv i := by cases i <;> rfl
   right_inv x := by rcases x with _ | j | _ <;> rfl
 
+/-- There are finitely many hydrodynamic indices. -/
 instance : Fintype (HydroIdx d) := Fintype.ofEquiv _ equivSum.symm
 
 /-- `∑ i, f i` equals `f mass + ∑ j, f (mom j) + f energy`. -/
@@ -519,8 +520,12 @@ theorem integral_maxwellian_mul_hydroPoly_mul_hydroPoly (hθ : 0 < θ) (hd : 0 <
   set s := √(2 * (d : ℝ))
   set r := √θ
   cases i <;> cases j <;>
-    simp [hydroCoeffA, hydroCoeffB, hydroCoeffC, real_inner_smul_left, real_inner_smul_right,
-      EuclideanSpace.inner_single_left]
+    simp only [hydroCoeffA, mul_one, hydroCoeffC, mul_zero, add_zero, hydroCoeffB,
+      inner_self_eq_norm_sq_to_K, norm_zero, RCLike.ofReal_real_eq_id, id_eq, ne_eq,
+      OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, ↓reduceIte, inner_zero_left, reduceCtorEq,
+      Nat.ofNat_nonneg, sqrt_mul, one_mul, mul_inv_rev, zero_mul, mul_eq_zero, inner_zero_right,
+      real_inner_smul_right, real_inner_smul_left, EuclideanSpace.inner_single_left, conj_trivial,
+      PiLp.single_apply, mul_ite, zero_add, HydroIdx.mom.injEq]
   · right; field_simp; ring
   · split_ifs
     · field_simp; rw [hs]

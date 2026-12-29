@@ -155,8 +155,10 @@ theorem MemWkp.eLpNorm_sub_coneAverage_le {U : Opens E} {A : Set E} {f : E → F
     filter_upwards [ae_restrict_of_ae_restrict_of_subset hAU hfg, ae_restrict_mem hA] with x h₁ h₂
     simp only [Pi.sub_apply, h₁, havg x h₂]
   rw [h₁, eLpNorm_congr_ae (weakFDeriv_congr_ae hfg)]
-  refine PDEResLib.eLpNorm_sub_coneAverage_le hf.memLp.aestronglyMeasurable.stronglyMeasurable_mk hr hρ hA
-    (fun x hx ↦ integrableOn_comp_add_of_memLp hf.memLp.aestronglyMeasurable.stronglyMeasurable_mk hp1 hg.memLp
+  refine PDEResLib.eLpNorm_sub_coneAverage_le
+    hf.memLp.aestronglyMeasurable.stronglyMeasurable_mk hr hρ hA
+    (fun x hx ↦ integrableOn_comp_add_of_memLp
+    hp1 hg.memLp
       (measure_coneBall_ne_top μ c r ρ) (hBU x hx)) hp1 hp fun y hy ↦ ?_
   have hseg : ∀ x ∈ A, ∀ t ∈ Icc (0 : ℝ) 1, x + t • y ∈ U := by
     intro x hx t ht

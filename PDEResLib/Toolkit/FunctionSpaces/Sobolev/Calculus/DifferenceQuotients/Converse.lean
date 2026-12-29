@@ -294,10 +294,12 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le_of_ne_top {Ω : Ope
     eLpNorm_indicator_slope_le (ht n).1.ne' (ht n).2
   have hQ : ∀ n, MemLp ({x | x ∈ Ω ∧ x + t n • v ∈ Ω}.indicator
       fun x ↦ (t n)⁻¹ • (f (x + t n • v) - f x)) p (μ.restrict Ω) := fun n ↦
-    (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans hp1).ne').2 <| (hQb n).trans_lt ENNReal.coe_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans hp1).ne').2 <|
+      (hQb n).trans_lt ENNReal.coe_lt_top
   have hub : ∀ n, ‖((hQ n).toLp _ : Lp ℝ p (μ.restrict Ω))‖ ≤ C := fun n ↦ by
     rw [Lp.norm_toLp]
-    exact ENNReal.toReal_le_of_le_ofReal C.val_nonneg ((hQb n).trans_eq (ENNReal.ofReal_coe_nnreal).symm)
+    exact ENNReal.toReal_le_of_le_ofReal C.val_nonneg
+      ((hQb n).trans_eq (ENNReal.ofReal_coe_nnreal).symm)
   -- weak sequential compactness in `Lᵖ(Ω)`
   obtain ⟨φ, G, hφ, hconv⟩ := LpDuality.exists_subseq_weakTendsto (q := q) hp1 hp hq1 hqt
     (fun n ↦ (hQ n).toLp _) hub
@@ -476,18 +478,20 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le {Ω : Opens E} {p :
 let `b` be a basis of `E`, `1 < p < ∞` and `f ∈ Lᵖ(Ω)` real-valued. If for every `i`, for
 arbitrarily small `t > 0`, `‖f (· + t • b i) - f‖_{Lᵖ(Ω ∩ (Ω - t • b i))} ≤ C i t`, then
 `f ∈ W^{1,p}(Ω)` and `‖Df · b i‖_{Lᵖ(Ω)} ≤ C i`. -/
-theorem memWkp_one_of_frequently_eLpNorm_sub_le_basis {ι : Type*} [Fintype ι]
+theorem memWkp_one_of_frequently_eLpNorm_sub_le_basis {ι : Type*} [Finite ι]
     (b : Module.Basis ι ℝ E) {Ω : Opens E} {p : ℝ≥0∞} (hp1 : 1 < p) {f : E → ℝ}
     (hf : MemLp f p (μ.restrict Ω)) {C : ι → ℝ≥0}
     (hC : ∀ i, ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x ↦ f (x + t • b i) - f x) p
       (μ.restrict {x | x ∈ Ω ∧ x + t • b i ∈ Ω}) ≤ C i * ‖t‖ₑ) :
     MemWkp μ Ω p 1 f ∧
       ∀ i, eLpNorm (fun x ↦ weakFDeriv μ Ω f x (b i)) p (μ.restrict Ω) ≤ C i := by
+  have := Fintype.ofFinite ι
   classical
   choose g hg hgC using fun i ↦ exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le hp1 hf
     (hC i)
   have hgL : ∀ i, MemLp (g i) p (μ.restrict Ω) := fun i ↦
-    (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans hp1).ne').2 <| (hgC i).trans_lt ENNReal.coe_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans hp1).ne').2 <|
+      (hgC i).trans_lt ENNReal.coe_lt_top
   -- the weak differential, assembled from the directional derivatives
   set c : ι → E →L[ℝ] ℝ := fun i ↦ LinearMap.toContinuousLinearMap (b.coord i)
   set Df : E → E →L[ℝ] ℝ := fun x ↦ ∑ i, g i x • c i

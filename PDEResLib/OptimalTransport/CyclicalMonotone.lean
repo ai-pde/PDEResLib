@@ -44,6 +44,7 @@ def IsCCyclicallyMonotone {X Y : Type*} (c : X × Y → ℝ) (Γ : Set (X × Y))
   ∀ (n : ℕ) (z : Fin (n + 1) → X × Y), (∀ i, z i ∈ Γ) →
     ∑ i, c (z i) ≤ ∑ i, c ((z (i + 1)).1, (z i).2)
 
+/-- A subset of a `c`-cyclically monotone set is `c`-cyclically monotone. -/
 theorem IsCCyclicallyMonotone.mono {X Y : Type*} {c : X × Y → ℝ} {Γ Γ' : Set (X × Y)}
     (h : IsCCyclicallyMonotone c Γ) (hΓ : Γ' ⊆ Γ) : IsCCyclicallyMonotone c Γ' :=
   fun n z hz ↦ h n z fun i ↦ hΓ (hz i)
@@ -84,9 +85,11 @@ theorem exists_cheaper_coupling {C : X × Y → ℝ≥0∞} {π : Measure (X × 
   set μh : Fin (n + 1) → Measure X := fun i ↦ (P i).map Prod.fst with hμhdef
   set νh : Fin (n + 1) → Measure Y := fun i ↦ (P i).map Prod.snd with hνhdef
   have hμh : ∀ i, IsProbabilityMeasure (μh i) := fun i ↦ by
-    have := hPprob i; exact (Measure.isProbabilityMeasure_map_iff measurable_fst.aemeasurable).2 inferInstance
+    have := hPprob i
+    exact (Measure.isProbabilityMeasure_map_iff measurable_fst.aemeasurable).2 inferInstance
   have hνh : ∀ i, IsProbabilityMeasure (νh i) := fun i ↦ by
-    have := hPprob i; exact (Measure.isProbabilityMeasure_map_iff measurable_snd.aemeasurable).2 inferInstance
+    have := hPprob i
+    exact (Measure.isProbabilityMeasure_map_iff measurable_snd.aemeasurable).2 inferInstance
   have hμnull : ∀ i, μh i (U i)ᶜ = 0 := fun i ↦ by
     rw [hμhdef, Measure.map_apply measurable_fst (hU i).compl]
     refine hPnull i _ (measurable_fst (hU i).compl) ?_
@@ -209,6 +212,7 @@ theorem exists_cheaper_coupling {C : X × Y → ℝ≥0∞} {π : Measure (X × 
 
 /-! ### Weak Kantorovich duality -/
 
+/-- Taking the positive part first does not change `ENNReal.ofReal`. -/
 theorem ofReal_max_zero (a : ℝ) : ENNReal.ofReal (max a 0) = ENNReal.ofReal a := by
   rcases le_total a 0 with h | h
   · rw [max_eq_right h, ENNReal.ofReal_zero, ENNReal.ofReal_of_nonpos h]

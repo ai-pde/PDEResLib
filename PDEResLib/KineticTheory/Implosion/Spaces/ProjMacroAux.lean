@@ -121,7 +121,8 @@ theorem Dab_mulX_eq (B' : Background) (Wt : SpatialWeight) (s : ℝ) {w : Vel 3 
   · simp only [mulX, Dab, MI.abs, Pi.zero_apply, Finset.sum_const_zero, pow_zero]; ring
   · refine Finset.sum_congr rfl fun j _ ↦ ?_
     obtain ⟨-, h2, -⟩ := partsNR_spec (lX α) _ (List.getElem_mem j.isLt)
-    have hab : α.abs = ((partsNR (lX α))[j.val]).1.length + (cnt ((partsNR (lX α))[j.val]).2).abs := by
+    have hab : α.abs = ((partsNR (lX α))[j.val]).1.length +
+        (cnt ((partsNR (lX α))[j.val]).2).abs := by
       rw [← miabs_cnt, ← miabs_add, h2, cnt_lX]
     simp only [mulX, Dab]
     rw [hab, pow_add]; ring
@@ -857,7 +858,7 @@ theorem LDX_mul' {η : ℝ} {f G : PhaseFn} (hf : IsPhaseRegular η f) (hG : Sm 
   set Sf := ∑ p ∈ miPairs L, |Cf p.1|
   set Sg := ∑ p ∈ miPairs L, |Cg p.1|
   have hmem : ∀ a : MI, a.abs ≤ L → (a, (0 : MI)) ∈ miPairs L := fun a ha ↦
-    mem_miPairs.2 (by simp [FMAux.miabs_zero]; exact ha)
+    mem_miPairs.2 (by simp only [miabs_zero, add_zero]; exact ha)
   have hSf : ∀ a : MI, a.abs ≤ L → |Cf a| ≤ Sf := fun a ha ↦
     Finset.single_le_sum (f := fun p : MI × MI ↦ |Cf p.1|) (fun _ _ ↦ abs_nonneg _) (hmem a ha)
   have hSg : ∀ a : MI, a.abs ≤ L → |Cg a| ≤ Sg := fun a ha ↦

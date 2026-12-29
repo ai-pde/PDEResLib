@@ -34,7 +34,7 @@ noncomputable def w1pNorm (p : ℝ≥0∞) (v : (ι → ℝ) → ι → ℝ) : �
   (eLpNorm v p (vol ι)).toReal + ∑ i, (eLpNorm (pd i v) p (vol ι)).toReal
 
 /-- The velocity norm uses Mathlib's seminorm on continuously differentiable fields. -/
-theorem w1pNorm_eq_of_contDiff (p : ℝ≥0∞) {v : (ι → ℝ) → ι → ℝ} (hv : ContDiff ℝ 1 v) :
+theorem w1pNorm_eq_of_contDiff (p : ℝ≥0∞) {v : (ι → ℝ) → ι → ℝ} :
     w1pNorm p v = (eLpNorm v p (vol ι)).toReal + ∑ i, (eLpNorm (pd i v) p (vol ι)).toReal :=
   rfl
 
@@ -147,8 +147,8 @@ theorem w1pNorm_add_le {p : ℝ≥0∞} (hp : 1 ≤ p) {v w : (Fin d → ℝ) �
     exact ENNReal.toReal_mono (ENNReal.add_ne_top.2
       ⟨hvi.eLpNorm_ne_top hvic p, hwi.eLpNorm_ne_top hwic p⟩)
       (eLpNorm_add_le hp)
-  rw [w1pNorm_eq_of_contDiff p (hv.add hw), w1pNorm_eq_of_contDiff p hv,
-    w1pNorm_eq_of_contDiff p hw]
+  rw [w1pNorm_eq_of_contDiff p, w1pNorm_eq_of_contDiff p,
+    w1pNorm_eq_of_contDiff p]
   calc (eLpNorm (fun x ↦ v x + w x) p (vol (Fin d))).toReal
         + ∑ i, (eLpNorm (pd i fun x ↦ v x + w x) p (vol (Fin d))).toReal
       ≤ ((eLpNorm v p (vol (Fin d))).toReal + (eLpNorm w p (vol (Fin d))).toReal)

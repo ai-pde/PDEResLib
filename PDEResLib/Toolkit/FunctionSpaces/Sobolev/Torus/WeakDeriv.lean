@@ -63,7 +63,8 @@ private theorem phase_single [DecidableEq d] (n : d → ℤ) (j : d) :
 /-- `mFourier n (toTorus x)` equals `Complex.exp (phase n x)`. -/
 private theorem mFourier_toTorus_eq (n : d → ℤ) (x : EuclideanSpace ℝ d) :
     mFourier n (toTorus x) = Complex.exp (phase n x) := by
-  simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, toTorus_apply, AddCircle.fourier_coe_apply,
+  simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, toTorus_apply,
+    AddCircle.fourier_coe_apply,
     ← Complex.exp_sum, phase_apply]
   congr 1
   refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -260,10 +261,12 @@ private def cutoffTest (hε : 0 < ε) {Ω : Opens (EuclideanSpace ℝ d)}
   ⟨cutoff ε, contDiff_cutoff, hasCompactSupport_cutoff hε,
     (tsupport_cutoff_subset hε).trans hΩ⟩
 
+omit [Fintype d] in
 /-- An open set containing the closed unit cube contains a box `[-ε, 1 + ε]ᵈ`, `0 < ε ≤ 1/2`. -/
-private theorem exists_box_subset {Ω : Set (EuclideanSpace ℝ d)} (hΩ : IsOpen Ω)
+private theorem exists_box_subset [Finite d] {Ω : Set (EuclideanSpace ℝ d)} (hΩ : IsOpen Ω)
     (h : {x : EuclideanSpace ℝ d | ∀ i, x i ∈ Icc (0 : ℝ) 1} ⊆ Ω) :
     ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1 / 2 ∧ {x : EuclideanSpace ℝ d | ∀ i, x i ∈ Icc (-ε) (1 + ε)} ⊆ Ω := by
+  have := Fintype.ofFinite d
   obtain ⟨δ, hδ, hsub⟩ := (isCompact_box (d := d) 0 1).exists_thickening_subset_open hΩ h
   set c : ℝ := Fintype.card d + 1
   have hc : 0 < c := by positivity
@@ -580,7 +583,8 @@ theorem exists_eq_comp_toTorus_of_hasWeakLineDeriv {f : L²(𝕋)} {Ω : Opens (
       · rw [hx]; exact (indicator_apply_eq_zero.2 fun _ ↦ hx).symm
       · rw [indicator_of_mem (hsupp x hx)]
     rw [hKΩ, memLp_indicator_iff_restrict Ω.isOpen.measurableSet.nullMeasurableSet]
-    exact h2.of_le_mul (contDiff_cutoff.continuous.aestronglyMeasurable.smul h2.aestronglyMeasurable)
+    exact h2.of_le_mul
+      (contDiff_cutoff.continuous.aestronglyMeasurable.smul h2.aestronglyMeasurable)
       (Eventually.of_forall fun x ↦ by rw [norm_smul]; gcongr; exact hC x)
   obtain ⟨R, hR⟩ := (Metric.isBounded_iff_subset_closedBall 0).1
     (hasCompactSupport_cutoff (d := d) hε).isCompact.isBounded

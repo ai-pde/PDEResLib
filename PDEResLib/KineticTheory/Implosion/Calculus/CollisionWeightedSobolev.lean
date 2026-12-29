@@ -208,6 +208,27 @@ theorem iteratedFDeriv_pdXV_single {g : PhaseFn} (hg : Sm g) (T : Finset (Fin 3)
 /-! ### Scaled phase-space Sobolev bound -/
 
 open PhaseEmbedding in
+/-- **Change of variables** `(x, v) ↦ (X₀ + lam • x, V₀ + v)` on phase space: the integral is
+multiplied by `(lam ^ 3)⁻¹`. -/
+private theorem lintegral_comp_add_Lr {lam : ℝ} (hlam0 : 0 < lam) (X₀ V₀ : Vel 3)
+    {F : Vel 3 × Vel 3 → ℝ≥0∞} (hF : Measurable F) :
+    ∫⁻ q : Vel 3 × Vel 3, F ((X₀, V₀) + Lr lam 1 q) =
+      ENNReal.ofReal ((lam ^ 3)⁻¹) * ∫⁻ q : Vel 3 × Vel 3, F q := by
+  have hm : Measurable fun q : Vel 3 × Vel 3 ↦ F ((X₀, V₀) + Lr lam 1 q) :=
+    hF.comp (measurable_const.add (Lr lam 1).continuous.measurable)
+  rw [Measure.volume_eq_prod, lintegral_prod _ hm.aemeasurable, lintegral_prod _ hF.aemeasurable]
+  have hin : ∀ x : Vel 3, ∫⁻ v : Vel 3, F ((X₀, V₀) + Lr lam 1 (x, v)) =
+      ∫⁻ v, F (X₀ + lam • x, v) := by
+    intro x
+    have e : ∀ v : Vel 3, (X₀, V₀) + Lr lam 1 (x, v) = (X₀ + lam • x, V₀ + v) := by
+      intro v; simp [Lr]
+    simp_rw [e]
+    exact lintegral_add_left_eq_self (fun v ↦ F (X₀ + lam • x, v)) V₀
+  simp_rw [hin]
+  have := VelScaling.lintegral_resc hlam0 X₀ (fun x ↦ ∫⁻ v, F (x, v))
+  simpa [VelScaling.resc, finrank_euclideanSpace_fin] using this
+
+open PhaseEmbedding in
 /-- **Scaled Sobolev bound**: for `g ∈ IsPhaseRegular w`,
 `⟨X⟩^{w+3} ⟨V⟩^{2m} g(X, V)²` is bounded on phase space. -/
 theorem sup_of_regular {w : ℝ} {g : PhaseFn} (hg : IsPhaseRegular w g) (m : ℕ) :
@@ -364,20 +385,7 @@ theorem sup_of_regular {w : ℝ} {g : PhaseFn} (hg : IsPhaseRegular w g) (m : �
       _ = ENNReal.ofReal (K₁ * bracket X₀ ^ 3) * (ENNReal.ofReal ((lam ^ 3)⁻¹) *
             ∫⁻ q : Vel 3 × Vel 3, F T q) := by
           congr 1
-          have hm : Measurable fun q : Vel 3 × Vel 3 ↦ F T ((X₀, V₀) + Lr lam 1 q) :=
-            (hFm T).comp (measurable_const.add (Lr lam 1).continuous.measurable)
-          rw [Measure.volume_eq_prod, lintegral_prod _ hm.aemeasurable,
-            lintegral_prod _ (hFm T).aemeasurable]
-          have hin : ∀ x : Vel 3, ∫⁻ v : Vel 3, F T ((X₀, V₀) + Lr lam 1 (x, v)) =
-              ∫⁻ v, F T (X₀ + lam • x, v) := by
-            intro x
-            have e : ∀ v : Vel 3, (X₀, V₀) + Lr lam 1 (x, v) = (X₀ + lam • x, V₀ + v) := by
-              intro v; simp [Lr]
-            simp_rw [e]
-            exact lintegral_add_left_eq_self (fun v ↦ F T (X₀ + lam • x, v)) V₀
-          simp_rw [hin]
-          have := VelScaling.lintegral_resc hlam0 X₀ (fun x ↦ ∫⁻ v, F T (x, v))
-          simpa [VelScaling.resc, finrank_euclideanSpace_fin] using this
+          exact lintegral_comp_add_Lr hlam0 X₀ V₀ (hFm T)
       _ = B T := by
           rw [← mul_assoc, ← ENNReal.ofReal_mul (mul_nonneg (by positivity) (pow_nonneg hJ0.le 3))]
           congr 2

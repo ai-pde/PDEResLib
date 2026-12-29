@@ -142,7 +142,8 @@ theorem MemWkpZero.of_nonneg_of_le (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hu : MemWkp
     tendsto_eLpNorm_zero_of_ae_le_mul 1
       (fun n ↦ (ha n).aestronglyMeasurable.sub ha₀.aestronglyMeasurable)
       (fun n ↦ ae_of_all _ fun x ↦ by
-        simp only [a, a₀, gp, vp, one_mul, sub_sub_sub_cancel_left, norm_sub_rev]; exact le_rfl) hgp0
+        simp only [a, a₀, gp, vp, one_mul, sub_sub_sub_cancel_left, norm_sub_rev]
+        exact le_rfl) hgp0
   have ha1 := tendsto_eLpNorm_weakFDeriv_sub_left hu hgp hv'.posPart hgp1
   -- `hₙ = u - aₙ⁺ → u - a₀⁺`
   set h : ℕ → E → ℝ := fun n x ↦ u x - Max.max (a n x) 0
@@ -151,7 +152,8 @@ theorem MemWkpZero.of_nonneg_of_le (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hu : MemWkp
     tendsto_eLpNorm_zero_of_ae_le_mul 1
       (fun n ↦ (hu.sub (ha n).posPart).aestronglyMeasurable.sub
         (hu.sub ha₀.posPart).aestronglyMeasurable)
-      (fun n ↦ ae_of_all _ fun x ↦ by simp only [h, one_mul, sub_sub_sub_cancel_left, norm_sub_rev]; exact le_rfl)
+      (fun n ↦ ae_of_all _ fun x ↦ by
+        simp only [h, one_mul, sub_sub_sub_cancel_left, norm_sub_rev]; exact le_rfl)
       (tendsto_eLpNorm_posPart_sub
         (fun n ↦ (ha n).aestronglyMeasurable) ha₀.aestronglyMeasurable ha0)
   have hh1 := tendsto_eLpNorm_weakFDeriv_sub_left hu (fun n ↦ (ha n).posPart) ha₀.posPart
@@ -257,7 +259,8 @@ theorem MemWkp.memWkpZero_posPart_sub_const_of_continuousOn (hp : 1 ≤ p) (hp' 
   have hDψ := hψ.memLp_weakFDeriv le_rfl
   have h1 : Tendsto (fun n ↦ eLpNorm (fun x ↦ weakFDeriv μ Ω (w n) x -
       weakFDeriv μ Ω (fun y ↦ Max.max (ψ y - M) 0) x) p (μ.restrict Ω)) atTop (𝓝 0) := by
-    refine tendsto_eLpNorm_zero_of_dominated hp' (fun n ↦ ((hw n).memLp_weakFDeriv le_rfl).aestronglyMeasurable.sub
+    refine tendsto_eLpNorm_zero_of_dominated hp'
+      (fun n ↦ ((hw n).memLp_weakFDeriv le_rfl).aestronglyMeasurable.sub
       (hw₀.memLp_weakFDeriv le_rfl).aestronglyMeasurable) hDψ.norm (fun n ↦ ?_) ?_
     · filter_upwards [hψ.weakFDeriv_posPart_sub_const (M + ε n),
         hψ.weakFDeriv_posPart_sub_const M] with x h1 h2

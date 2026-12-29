@@ -121,9 +121,11 @@ theorem IsReal.real_smul (c : ℝ) {u : BesselPotentialSpace E ℂ s 2} (hu : Is
   rw [isReal_iff_toDistribution, toDistribution_smul]
   exact TemperedDistribution.IsReal.real_smul c hu
 
+/-- The negative of a real element of `H^s` is real. -/
 theorem IsReal.neg {u : BesselPotentialSpace E ℂ s 2} (hu : IsReal u) : IsReal (-u) := by
   simpa using hu.real_smul (-1)
 
+/-- The difference of two real elements of `H^s` is real. -/
 theorem IsReal.sub {u v : BesselPotentialSpace E ℂ s 2} (hu : IsReal u) (hv : IsReal v) :
     IsReal (u - v) := by
   simpa only [sub_eq_add_neg] using hu.add hv.neg
@@ -183,6 +185,7 @@ private theorem projSymbol_neg (R : ℝ) (ξ : E) :
   · have hξ' : -ξ ∉ Metric.closedBall (0 : E) R := by simpa using hξ
     simp [projSymbol, Set.indicator_of_notMem hξ, Set.indicator_of_notMem hξ']
 
+/-- The frequency projection preserves real elements. -/
 theorem IsReal.proj (R : ℝ) {u : BesselPotentialSpace E ℂ s 2} (hu : IsReal u) :
     IsReal (proj ℂ R u) :=
   hu.mult _ (projSymbol_neg R)
@@ -239,6 +242,7 @@ theorem IsReal.bilinMulCLM (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
     (integrable_fourierRep hs v) hur hvr
 
 include hB in
+/-- The product of a real element with a real `L²` element is real. -/
 theorem IsReal.bilinMulL2 {u : BesselPotentialSpace E ℂ t 2}
     (hu : Integrable (fourierRep u : E → ℂ)) (hur : IsReal u)
     {v : BesselPotentialSpace E ℂ 0 2} (hvr : IsReal v) : IsReal (bilinMulL2 B hu v) :=
@@ -272,10 +276,12 @@ theorem IsRealVector.real_smul (c : ℝ) {u : BesselPotentialSpace E (EuclideanS
     (hu : IsRealVector u) : IsRealVector ((c : ℂ) • u) :=
   fun i ↦ by simpa using (hu i).real_smul c
 
+/-- The negative of a real vector field is real. -/
 theorem IsRealVector.neg {u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2}
     (hu : IsRealVector u) : IsRealVector (-u) :=
   fun i ↦ by simpa using (hu i).neg
 
+/-- The difference of two real vector fields is real. -/
 theorem IsRealVector.sub {u v : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2}
     (hu : IsRealVector u) (hv : IsRealVector v) : IsRealVector (u - v) :=
   fun i ↦ by simpa using (hu i).sub (hv i)
@@ -291,6 +297,7 @@ theorem IsRealVector.inclusion (h : t ≤ s) {u : BesselPotentialSpace E (Euclid
     (hu : IsRealVector u) : IsRealVector (inclusion _ h u) :=
   (isRealVector_inclusion_iff h).2 hu
 
+/-- A Fourier multiplier with `m(-ξ) = conj m(ξ)` preserves real vector fields. -/
 theorem IsRealVector.mult {m : E → ℂ} {C : ℝ} (hm : IsMultiplier m s t C)
     (hsym : ∀ ξ, m (-ξ) = conj (m ξ)) {u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2}
     (hu : IsRealVector u) : IsRealVector (mult _ m hm u) :=
@@ -301,10 +308,12 @@ theorem IsRealVector.bessel {u : BesselPotentialSpace E (EuclideanSpace ℂ ι) 
     (hu : IsRealVector u) : IsRealVector (bessel _ r u) :=
   fun i ↦ by rw [component_bessel]; exact (hu i).bessel
 
+/-- A directional derivative of a real vector field is real. -/
 theorem IsRealVector.lineDerivCLM (v : E) {u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2}
     (hu : IsRealVector u) : IsRealVector (lineDerivCLM _ v u) :=
   fun i ↦ by rw [component_lineDerivCLM]; exact (hu i).lineDerivCLM v
 
+/-- The frequency projection preserves real vector fields. -/
 theorem IsRealVector.proj (R : ℝ) {u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2}
     (hu : IsRealVector u) : IsRealVector (proj _ R u) :=
   fun i ↦ by rw [component_proj]; exact (hu i).proj R
@@ -315,12 +324,15 @@ theorem IsRealVector.projSmooth (R : ℝ) (h : s ≤ t)
     IsRealVector (projSmooth _ R h u) :=
   fun i ↦ by rw [component_projSmooth]; exact (hu i).projSmooth R h
 
+/-- An operator that preserves real functions, applied to each component, preserves real vector
+fields. -/
 theorem IsRealVector.map [DecidableEq ι]
     {A : BesselPotentialSpace E ℂ s 2 →L[ℂ] BesselPotentialSpace E ℂ t 2}
     (hA : ∀ f, IsReal f → IsReal (A f)) {u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2}
     (hu : IsRealVector u) : IsRealVector (map A u) :=
   fun i ↦ by rw [component_map]; exact hA _ (hu i)
 
+/-- A vector field is real exactly when all its components are real. -/
 theorem isRealVector_ofComponents_iff [DecidableEq ι] {f : ι → BesselPotentialSpace E ℂ s 2} :
     IsRealVector (ofComponents f) ↔ ∀ i, IsReal (f i) := by
   simp only [IsRealVector, component_ofComponents]

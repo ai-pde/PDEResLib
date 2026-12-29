@@ -324,8 +324,8 @@ theorem aug_isSystem_of_family {δ : ℝ} (hR : 1 ≤ δ ^ (-ellR γ B.r))
   have hB' : B.Sibling B' := sibling_atScale B (landau γ hγ hc ht) hR
   obtain ⟨hA2fam, hA2loc, hA2d⟩ := H.A2_solves W1hat hW1hat
   have hFS : ∀ X, IsSchwartzFn (Fmin X) := hFr.schwartzFn
-  obtain ⟨hFEfam, hFEloc⟩ := rf_FE_family hB' hG hGrot
-  obtain ⟨hPm, hPmrot⟩ := rf_projMicro_family hB' hG hGrot
+  obtain ⟨hFEfam, hFEloc⟩ := rf_FE_family hG hGrot
+  obtain ⟨hPm, hPmrot⟩ := rf_projMicro_family hG hGrot
   have hGS : ∀ τ X, IsSchwartzFn (G τ X) := fun τ X ↦
     (hG.isPhaseRegular τ).schwartzFn X
   have hdec : ∀ τ, G τ = fun X V ↦ B'.projMicro τ (G τ) X V + B'.FM τ (B'.FE τ (G τ)) X V := by
@@ -374,8 +374,8 @@ theorem aug_isSystem_of_family {δ : ℝ} (hR : 1 ≤ δ ^ (-ellR γ B.r))
       rw [hderiv, hLE, hK]
       abel
     · -- (9.39b) from Lemma 6.2 for families
-      have hex := rf_projMicro_residual_exact (landau γ hγ hc ht) hB' (ε₀ := δ)
-        hG hs X V
+      have hex := rf_projMicro_residual_exact (landau γ hγ hc ht) (B' := B')
+        (ε₀ := δ) hG hs X V
       rw [hres] at hex
       have hpm0 : ∀ k : MacroField, B'.projMicro s (B'.FM s k) X V = 0 := fun k ↦ by
         have h := B'.projMicro_add_FM_bs (g := fun _ _ ↦ 0) (fun _ ↦ ⟨0, rfl⟩)

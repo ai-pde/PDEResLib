@@ -110,7 +110,7 @@ theorem locBddLp_u : LocBddLp D.u p' := by
   exact (hC t ht).trans (le_max_left _ _)
 
 /-- The hypotheses of the passage to the limit in the weak formulation. -/
-theorem limitData [ENNReal.HolderConjugate p p'] :
+theorem limitData :
     LimitData (fun q ↦ (D.sq q).ρ) (fun q ↦ (D.sq q).u) (fun q ↦ (D.sq q).R) D.ρ D.u p p' where
   weak q := (D.sq q).sol.isWeakDefectSolution
   ρq_memLp q t _ := (D.sq q).ρ_smooth.memLp t p

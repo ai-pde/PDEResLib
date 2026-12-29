@@ -136,6 +136,7 @@ theorem Dab_smul (B' : Background) (Wt : SpatialWeight) (s : ℝ) (α β : MI) (
   funext X V
   simp only [Background.Dab, pdXV_smul, Pi.smul_apply, smul_eq_mul]
   ring
+
 /-- `YNormSq η (c • f)` equals `ENNReal.ofReal (c ^ 2) * YNormSq η f`. -/
 theorem YNormSq_smul (η c : ℝ) (f : PhaseFn) :
     YNormSq η (c • f) = ENNReal.ofReal (c ^ 2) * YNormSq η f := by
@@ -149,6 +150,7 @@ theorem YNormSq_smul (η c : ℝ) (f : PhaseFn) :
     rw [← ENNReal.ofReal_mul (sq_nonneg c)]
     simp only [Pi.smul_apply, smul_eq_mul]; ring_nf
   rw [this]; ring
+
 /-- `B'.YkNormSq Wt s ν k η (c • g)` equals `ENNReal.ofReal (c ^ 2) * B'.YkNormSq Wt s ν k η g`.
 -/
 theorem YkNormSq_smul (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (k : ℕ) (η c : ℝ)
@@ -158,6 +160,7 @@ theorem YkNormSq_smul (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (k : �
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   rw [Dab_smul, YNormSq_smul]; ring
+
 /-- If `η ≤ η'`, then `B'.YkNormSq Wt s ν k η g` is bounded above by `B'.YkNormSq Wt s ν k η' g`.
 -/
 theorem YkNormSq_mono_eta (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (k : ℕ) {η η' : ℝ}

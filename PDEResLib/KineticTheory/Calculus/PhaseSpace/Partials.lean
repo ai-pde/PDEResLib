@@ -414,7 +414,7 @@ theorem dd_mulV {h : PhaseFun dx dv} (hh : Sm h) (i : Fin dv) (u : Vel dx × Vel
   have hj : jt (mulV i h) = fun p ↦ L p * jt h p := rfl
   simp only [dd, hj]
   rw [fderiv_fun_mul L.differentiableAt (hh.diff _)]
-  simp [hL, mulV, L.fderiv]
+  simp only [hL, L.fderiv, add_apply, smul_apply, smul_eq_mul, Pi.add_apply, Pi.smul_apply, mulV]
   rw [mul_comm (jt h (X, V))]
   rfl
 

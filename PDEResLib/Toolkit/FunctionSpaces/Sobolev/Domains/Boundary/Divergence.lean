@@ -560,7 +560,7 @@ theorem HasCkBoundary.setIntegral_sum_fderiv_apply_eq (h : HasCkBoundary 1 Ω)
 /-- **The divergence identity**, operator form: on a bounded `C¹` domain, for `φ : E → F` of
 class `C¹` on an open set containing `closure Ω`, `∫_Ω Dφ dx = ∫_{∂Ω} ν ⊗ φ dσ`, where
 `(ν ⊗ φ) w = ⟪ν, w⟫ φ`. -/
-theorem HasCkBoundary.setIntegral_fderiv_eq [CompleteSpace F] (h : HasCkBoundary 1 Ω)
+theorem HasCkBoundary.setIntegral_fderiv_eq (h : HasCkBoundary 1 Ω)
     (hb : IsBounded Ω) (hO : IsOpen O) (hΩO : closure Ω ⊆ O) {φ : E → F}
     (hφ : ContDiffOn ℝ 1 φ O) :
     ∫ x in Ω, fderiv ℝ φ x =

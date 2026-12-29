@@ -25,6 +25,7 @@ local notation "U" => gaussianLocalized (1 / 40) (by norm_num)
 /-- Collision configurations whose relative speed is at most one. -/
 def AMUXY.JFA.nearCommutatorVelocities : Set Z := {x | ‖x.1.1 - x.1.2‖ ≤ 1}
 
+/-- The set of collisions with small relative velocity is measurable. -/
 private theorem AMUXY.JFA.near_measurable : MeasurableSet nearCommutatorVelocities :=
   measurableSet_le (by fun_prop) measurable_const
 
@@ -38,6 +39,7 @@ def AMUXY.JFA.localGainWith
   localAngularDensity J γ u x.2 * (bracket w ^ ℓ - bracket v ^ ℓ) *
     f u * g v * h w * R w (postVelStar v u σ)
 
+/-- The localized gain term in the original collision variables. -/
 private theorem AMUXY.JFA.localGainWith_comp_collisionPartnerFirst {J : CollisionKernel 3} {γ : ℝ}
     (hkin : ∀ r ≥ 0, J.kin r = r ^ γ) (ℓ : ℝ) (f g h : S) {R : V → V → ℝ}
     {m : V → ℝ} (hFactor : ∀ (v u : V) (σ : Ω),
@@ -67,7 +69,8 @@ private theorem AMUXY.JFA.localGainWith_comp_collisionPartnerFirst {J : Collisio
         simp only [postVel, sub_self, norm_zero, zero_div, zero_smul, add_zero]
         module
       simp [hv, localGainWith, localAngularDensity, collisionPair, hp]
-    · simp only [localGainWith, localAngularDensity, ite_eq_left (show ‖v - u‖ ∈ Ioc 0 1 from ⟨hz, hr⟩),
+    · simp only [localGainWith, localAngularDensity,
+        ite_eq_left (show ‖v - u‖ ∈ Ioc 0 1 from ⟨hz, hr⟩),
         CollisionKernel.B, hkin _ hz.le, collisionPair]
       calc
         _ = (‖v - u‖ ^ γ * J.ang (⟪v - u, (σ : V)⟫ / ‖v - u‖) *
@@ -129,6 +132,7 @@ theorem AMUXY.JFA.localGain_integral_eq {J : CollisionKernel 3} {γ ℓ : ℝ}
       (m := fun v ↦ M v ^ (1 / 2 : ℝ)) localCommutatorGaussian_factorization
       (by simpa only [perturbationTest, Real.sqrt_eq_rpow, mul_assoc] using hi)
 
+/-- The localized gain term splits into the test remainder and the frozen term. -/
 private theorem AMUXY.JFA.localGain_eq_testRemainder_add_frozen (J : CollisionKernel 3) (γ ℓ : ℝ)
     (f g h : S) (x : Y) :
     localGain J γ ℓ f g h x =

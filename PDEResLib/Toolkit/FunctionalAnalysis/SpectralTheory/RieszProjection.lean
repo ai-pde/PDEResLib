@@ -154,6 +154,7 @@ private theorem rp_circleIntegral_mul (a : X →L[ℂ] X) {f : ℂ → X →L[�
     (∮ z in C(c, R), f z) * a = ∮ z in C(c, R), f z * a :=
   (rp_circleIntegral_clm ((ContinuousLinearMap.mul ℂ (X →L[ℂ] X)).flip a) hf).symm
 
+/-- Evaluation at a vector commutes with circle integrals of operators. -/
 private theorem rp_circleIntegral_apply {f : ℂ → X →L[ℂ] X} {c : ℂ} {R : ℝ}
     (hf : CircleIntegrable f c R) (x : X) :
     (∮ z in C(c, R), f z) x = ∮ z in C(c, R), f z x :=
@@ -351,6 +352,7 @@ theorem commute_rieszProj (hr : 0 < r) (hS : Disjoint (sphere c r) (_root_.spect
     Commute T (rieszProj T c r) :=
   commute_rieszProj_of_commute (Commute.refl T) hr hS
 
+/-- If the closed disc does not meet the spectrum, the Riesz projection is zero. -/
 theorem rieszProj_eq_zero (hr : 0 < r) (h : Disjoint (closedBall c r) (_root_.spectrum ℂ T)) :
     rieszProj T c r = 0 := by
   unfold rieszProj
@@ -551,6 +553,7 @@ theorem existsUnique_ker (hr : 0 < r) (hS : Disjoint (sphere c r) (_root_.spectr
     have hx' : A x = y := by rw [rp_alg_apply]; exact hx
     rw [← hx', e2, hPx, sub_zero]
 
+/-- If the spectrum meets the open disc, the Riesz projection is nonzero. -/
 theorem rieszProj_ne_zero (hr : 0 < r) (hS : Disjoint (sphere c r) (_root_.spectrum ℂ T))
     (h : (_root_.spectrum ℂ T ∩ ball c r).Nonempty) : rieszProj T c r ≠ 0 := by
   intro hP
@@ -693,7 +696,8 @@ theorem range_rieszProj_eq_ker_pow (hT : IsCompactOperator T) {μ : ℂ} (hμ : 
         have h1 := ih _ hk
         have h2 : ν • (x : X) - T x = 0 := by
           have := congrArg Subtype.val h1
-          simp [hf_apply] at this
+          simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
+            AddSubgroupClass.coe_sub, hf_apply, SetLike.val_smul, ZeroMemClass.coe_zero] at this
           rw [← neg_sub, this, neg_zero]
         exact Subtype.ext (hinjν ν hν x x.property h2)
     rw [eq_bot_iff]

@@ -73,6 +73,8 @@ theorem gaussB_of_gsym {m G : Idx → PhaseFn} (hG : GaussSym B Wt m G) {K0 : �
         have := bracket_pos (B'.Vring s X V); gcongr
     _ = _ := by rw [pow_add]; ring
 
+/-- The derivatives of a Gaussian-type symbol times a basis function are bounded by a polynomial
+times the Maxwellian. -/
 private theorem gauss_basis_product_bound {m G : Idx → PhaseFn} (hG : GaussSym B Wt m G)
     {K0 : ℝ} (hK0 : 0 ≤ K0) {n : ℕ}
     (hm : ∀ j : Idx, SpAux.Adm B j → ∀ X V, m j X V ≤ K0 * jv j X V ^ n * √(j.1.M1 j.2 X V))

@@ -175,7 +175,8 @@ theorem exists_weakSolution (G : GelfandTriple V H) (B : Basis G) {a : ℝ → V
   obtain ⟨Λ₃, hΛ₃⟩ := exists_clm_of_integral' (μ := μ) (fun t ↦ φ t • f t)
     (fun z ↦ by
       have hfz : AEStronglyMeasurable (fun t ↦ f t z) μ :=
-        (ContinuousLinearMap.apply ℝ ℝ z).continuous.comp_aestronglyMeasurable hf.aestronglyMeasurable
+        (ContinuousLinearMap.apply ℝ ℝ z).continuous.comp_aestronglyMeasurable
+          hf.aestronglyMeasurable
       exact (hφ.1.continuous.aestronglyMeasurable.mul hfz).congr (ae_of_all _ fun t ↦ by simp))
     (fun t ↦ Cφ * ‖f t‖) (hfint.const_mul _)
     (hbd.mono fun t ht z ↦ by

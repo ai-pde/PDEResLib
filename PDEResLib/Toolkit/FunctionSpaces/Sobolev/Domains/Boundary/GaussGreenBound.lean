@@ -488,7 +488,7 @@ theorem HasLipschitzBoundary.exists_norm_setIntegral_fderiv_apply_le
 
 /-- **Gauss–Green inequality**, operator-norm form: on a bounded Lipschitz domain there is `C`
 with `‖∫_Ω Dψ dμ‖ ≤ C ∫_{∂Ω} ‖ψ‖ dσ` for every `C¹` function `ψ : E → F`. -/
-theorem HasLipschitzBoundary.exists_norm_setIntegral_fderiv_le [CompleteSpace F]
+theorem HasLipschitzBoundary.exists_norm_setIntegral_fderiv_le
     (h : HasLipschitzBoundary Ω) (hb : IsBounded Ω) :
     ∃ C : ℝ≥0, ∀ ψ : E → F, ContDiff ℝ 1 ψ →
       ‖∫ x in Ω, fderiv ℝ ψ x ∂μ‖ ≤ C * ∫ x, ‖ψ x‖ ∂boundaryMeasure Ω := by
@@ -534,7 +534,7 @@ theorem HasLipschitzBoundary.exists_abs_setIntegral_divergence_le (h : HasLipsch
 
 /-- **Zero boundary values**: on a bounded Lipschitz domain, `∫_Ω Dψ dμ = 0` for every `C¹`
 function `ψ : E → F` vanishing on `∂Ω`. -/
-theorem HasLipschitzBoundary.setIntegral_fderiv_eq_zero [CompleteSpace F]
+theorem HasLipschitzBoundary.setIntegral_fderiv_eq_zero
     (h : HasLipschitzBoundary Ω) (hb : IsBounded Ω) {ψ : E → F} (hψ : ContDiff ℝ 1 ψ)
     (hψ0 : ∀ x ∈ frontier Ω, ψ x = 0) : ∫ x in Ω, fderiv ℝ ψ x ∂μ = 0 := by
   obtain ⟨C, hC⟩ := h.exists_norm_setIntegral_fderiv_le (F := F) μ hb

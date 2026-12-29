@@ -13,8 +13,10 @@ local notation "S" => 𝓢(Vel 3, ℝ)
 local notation "L" => Lp ℝ 2 (volume : Measure (Vel 3))
 local notation "J" => MacroMomentIdx
 
+/-- The moment functions as elements of `L²`. -/
 private def macroMomentLp (j : J) : L := (macroMomentSchwartz j).toLp 2 volume
 
+/-- The map from Schwartz functions to `L²` is injective. -/
 private theorem schwartzToLp_injective :
     Function.Injective (SchwartzMap.toLpCLM ℝ ℝ 2 volume : S →L[ℝ] L) := by
   intro f g he
@@ -24,13 +26,16 @@ private theorem schwartzToLp_injective :
   have hfg : (f : Vel 3 → ℝ) =ᵐ[volume] g := hf.symm.trans (he ▸ hg)
   exact DFunLike.coe_injective (Measure.eq_of_ae_eq hfg f.continuous g.continuous)
 
+/-- The moment functions are linearly independent in `L²`. -/
 private theorem linearIndependent_macroMomentLp : LinearIndependent ℝ macroMomentLp :=
   linearIndependent_macroMomentSchwartz.map'
     (SchwartzMap.toLpCLM ℝ ℝ 2 volume : S →L[ℝ] L).toLinearMap
     (LinearMap.ker_eq_bot.mpr schwartzToLp_injective)
 
+/-- The Gram matrix of the moment functions. -/
 private def macroMomentGram : Matrix J J ℝ := Matrix.gram ℝ macroMomentLp
 
+/-- The Gram matrix of the moment functions is invertible. -/
 private theorem macroMomentGram_det_unit : IsUnit macroMomentGram.det :=
   isUnit_iff_ne_zero.mpr
     (Matrix.det_gram_ne_zero_iff_linearIndependent.mpr linearIndependent_macroMomentLp)
@@ -46,6 +51,8 @@ theorem exists_macroMomentDual_eq_sum (i : J) :
     ∃ c : J → ℝ, macroMomentDual i = ∑ j, c j • macroMomentSchwartz j :=
   ⟨fun j ↦ (macroMomentGram⁻¹) j i, rfl⟩
 
+/-- The dual moment functions are combinations of the moment functions with the inverse Gram matrix.
+-/
 private theorem macroMomentDual_toLp (i : J) :
     (macroMomentDual i).toLp 2 volume = ∑ j, (macroMomentGram⁻¹) j i • macroMomentLp j := by
   change (SchwartzMap.toLpCLM ℝ ℝ 2 volume : S →L[ℝ] L) (∑ j, _) = _
@@ -81,7 +88,8 @@ theorem integral_macroTransport_mul_dual (dt : MacroCoefficients) (dx : Fin 3 �
         ∫ v, f v * macroMomentDual i v := by
     rw [MeasureTheory.L2.inner_def]
     apply integral_congr_ae
-    filter_upwards [f.coeFn_toLp two_ne_zero volume, (macroMomentDual i).coeFn_toLp two_ne_zero volume] with v hv hw
+    filter_upwards [f.coeFn_toLp two_ne_zero volume,
+      (macroMomentDual i).coeFn_toLp two_ne_zero volume] with v hv hw
     rw [hv, hw, Real.inner_apply, mul_comm]
   rw [← he]
   change ⟪(SchwartzMap.toLpCLM ℝ ℝ 2 volume : S →L[ℝ] L) f, _⟫ = _

@@ -67,11 +67,17 @@ theorem sonicPt_eq : P.cx * sonicPt P + P.U (sonicPt P) - P.C (sonicPt P) = 0 :=
 
 /-- The cutoff of (2.14): `χ ∈ C^∞_c(ℝ³)` radial with `1_{B₁} ≤ χ ≤ 1_{B₂}`. -/
 structure IsRadialCutoff (χ : R3 → ℝ) : Prop where
+  /-- The cutoff is smooth. -/
   contDiff : ContDiff ℝ ∞ χ
+  /-- The cutoff is radial. -/
   radial : ∀ X Y : R3, ‖X‖ = ‖Y‖ → χ X = χ Y
+  /-- The cutoff is nonnegative. -/
   nonneg : ∀ X, 0 ≤ χ X
+  /-- The cutoff is at most `1`. -/
   le_one : ∀ X, χ X ≤ 1
+  /-- The cutoff is `1` on the closed unit ball. -/
   eq_one : ∀ X, ‖X‖ ≤ 1 → χ X = 1
+  /-- The cutoff vanishes outside the open ball of radius `2`. -/
   eq_zero : ∀ X, 2 ≤ ‖X‖ → χ X = 0
 
 /-- The unit vector `e₀`, used to read off radial profiles. -/
@@ -202,7 +208,8 @@ theorem iteratedFDeriv_cutoff_eq_zero {χ : R3 → ℝ} (hχ : IsRadialCutoff χ
     filter_upwards [(continuous_norm.isOpen_preimage _ isOpen_Iio).mem_nhds hY] with Z hZ
     exact hχ.eq_one Z (le_of_lt hZ)
   · refine hc 0 ?_
-    filter_upwards [(continuous_norm.isOpen_preimage (Ioi (2 : ℝ)) isOpen_Ioi).mem_nhds hY] with Z hZ
+    filter_upwards
+      [(continuous_norm.isOpen_preimage (Ioi (2 : ℝ)) isOpen_Ioi).mem_nhds hY] with Z hZ
     exact hχ.eq_zero Z (le_of_lt hZ)
 
 /-- If `IsRadialCutoff χ`, then `cutoffR χ R` is smooth. -/

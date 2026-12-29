@@ -367,9 +367,11 @@ theorem MemWkp.eLpNorm_div_norm_le (hn : 3 ≤ finrank ℝ E) {u : E → ℝ} (h
   have huL : MemLp u 2 μ := by simpa using hu.memLp
   have hDu : MemLp Du 2 μ := by simpa using hu.memLp_weakFDeriv le_rfl
   have hm : AEStronglyMeasurable (fun x ↦ u x / ‖x‖) μ :=
-    (huL.aestronglyMeasurable.aemeasurable.div continuous_norm.measurable.aemeasurable).aestronglyMeasurable
+    (huL.aestronglyMeasurable.aemeasurable.div
+      continuous_norm.measurable.aemeasurable).aestronglyMeasurable
   -- a subsequence converging a.e.
-  obtain ⟨ns, hns, hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm (p := 2) two_ne_zero hψf).exists_seq_tendsto_ae
+  obtain ⟨ns, hns, hae⟩ :=
+    (tendstoInMeasure_of_tendsto_eLpNorm (p := 2) two_ne_zero hψf).exists_seq_tendsto_ae
   have hlim : ∀ᵐ x ∂μ, Tendsto (fun i ↦ ψ (ns i) x / ‖x‖) atTop (𝓝 (u x / ‖x‖)) :=
     hae.mono fun x hx ↦ hx.div_const _
   have hfatou := Lp.eLpNorm_lim_le_liminf_eLpNorm (p := 2) (fun i ↦
@@ -381,8 +383,10 @@ theorem MemWkp.eLpNorm_div_norm_le (hn : 3 ≤ finrank ℝ E) {u : E → ℝ} (h
     intro i
     refine (PDEResLib.eLpNorm_div_norm_le hn (hψc (ns i)) (hψs (ns i))).trans ?_
     gcongr
-    exact eLpNorm_le_add_of_norm_le ((hψc (ns i)).continuous_fderiv one_ne_zero).aestronglyMeasurable
-      (((hψc (ns i)).continuous_fderiv one_ne_zero).aestronglyMeasurable.sub hDu.aestronglyMeasurable) hDu.aestronglyMeasurable
+    exact eLpNorm_le_add_of_norm_le
+      ((hψc (ns i)).continuous_fderiv one_ne_zero).aestronglyMeasurable
+      (((hψc (ns i)).continuous_fderiv one_ne_zero).aestronglyMeasurable.sub
+      hDu.aestronglyMeasurable) hDu.aestronglyMeasurable
       one_le_two fun x ↦ norm_le_norm_sub_add _ _
   have hconv : Tendsto (fun i ↦ c * (eLpNorm (fun x ↦ fderiv ℝ (ψ (ns i)) x - Du x) 2 μ +
       eLpNorm Du 2 μ)) atTop (𝓝 (c * eLpNorm Du 2 μ)) := by

@@ -14,6 +14,7 @@ open KineticTheory.Boltzmann.Hypocoercivity
 
 open NonCutoff
 
+/-- The weighted norm of the microscopic part as a weighted velocity energy. -/
 private theorem modeWeightedMicroscopic_norm_sq (q : ℝ) (hq : q / 2 ≤ 0) (f : ModeVelocity) :
     ‖modeVelocityWeight (q / 2) hq (f - modeMacroVelocity.starProjection f)‖ ^ 2 =
       (weightedVelocityEnergy q (fun v ↦ f v - macroProj 0 1 f v)).toReal := by
@@ -81,6 +82,8 @@ theorem exists_modeMicroscopicSeminorm_le_dissipation {K : CollisionKernel 3} {s
   rw [mul_comm, ← div_eq_mul_inv, div_le_iff₀ (by positivity)]
   nlinarith only [hm, hY]
 
+/-- The velocity interaction of a collision term is bounded by the square root of the Dirichlet
+form. -/
 private theorem exists_norm_guoVelocityInteraction_collision_le {K : CollisionKernel 3}
     {s γ : ℝ} (hK : IsPowerLawNonCutoff K s γ) (ξ : Vel 3) (δ : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {u l : ModeVelocity}, IsModeVelocityCollisionAction K u l →

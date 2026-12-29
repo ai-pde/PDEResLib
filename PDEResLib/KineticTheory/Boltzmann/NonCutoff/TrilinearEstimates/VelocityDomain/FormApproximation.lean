@@ -15,6 +15,7 @@ open NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
 
@@ -65,7 +66,8 @@ theorem _root_.KineticTheory.Boltzmann.NonCutoff.IsPowerLawNonCutoff.exists_velo
     simp_rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 1 / 2)]
     simpa only [mul_zero] using ENNReal.Tendsto.const_mul hlim
       (a := C ^ (1 / 2 : ℝ)) (Or.inr (ENNReal.rpow_ne_top_of_nonneg (by norm_num) hC))
-  obtain ⟨m, hm, hm'⟩ := (tendstoInMeasure_of_tendsto_eLpNorm (by norm_num) hW).exists_seq_tendsto_ae
+  obtain ⟨m, hm, hm'⟩ :=
+    (tendstoInMeasure_of_tendsto_eLpNorm (by norm_num) hW).exists_seq_tendsto_ae
   refine ⟨F ∘ m, fun n ↦ hF (m n), hlim.comp hm.tendsto_atTop, ?_⟩
   filter_upwards [hm'] with v hv
   change Tendsto (fun n ↦ w v * F (m n) v) atTop (𝓝 (w v * g v)) at hv

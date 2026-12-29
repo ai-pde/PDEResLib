@@ -277,7 +277,7 @@ whenever `x ∈ Ω ∩ R i`, `y ∈ Ω` and `‖x - y‖ ≤ ρ`. Then there is 
 `[f]_{W^{σ,p}(Ω)} ≤ C (‖f‖_{Lᵖ(Ω)} + ‖Df‖_{Lᵖ(Ω)})` for every `f ∈ W^{1,p}(Ω; F)`
 (`1 ≤ p < ∞`). Proof: `PDEResLib.exists_fracDiffENorm_rpow_le_of_shift_cover` with the `W^{1,p}`
 translation estimate. This is the common step of the convex and Lipschitz versions. -/
-theorem exists_fracDiffENorm_le_of_shift_cover (hΩ : μ Ω ≠ ⊤) {ι : Type*} [Fintype ι]
+theorem exists_fracDiffENorm_le_of_shift_cover (hΩ : μ Ω ≠ ⊤) {ι : Type*} [Finite ι]
     {R : ι → Set E} (hR : ∀ i, MeasurableSet (R i)) (hcov : (Ω : Set E) ⊆ ⋃ i, R i) (Λ : ι → ℝ)
     {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hshift : ∀ ρ : ℝ, 0 < ρ → ρ < r₀ → ∃ v : ι → E, (∀ i, ‖v i‖ ≤ Λ i * ρ) ∧
@@ -288,6 +288,7 @@ theorem exists_fracDiffENorm_le_of_shift_cover (hΩ : μ Ω ≠ ⊤) {ι : Type*
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : E → F, MemWkp μ Ω p 1 f →
       fracDiffENorm μ Ω p σ f ≤
         C * (eLpNorm f p (μ.restrict Ω) + eLpNorm (weakFDeriv μ Ω f) p (μ.restrict Ω)) := by
+  have := Fintype.ofFinite ι
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
   have hq1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp hp1
   have hq0 : 0 < p.toReal := zero_lt_one.trans_le hq1

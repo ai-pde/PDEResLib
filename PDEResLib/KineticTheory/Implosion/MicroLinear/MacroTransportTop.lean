@@ -556,7 +556,7 @@ theorem top_zero_sq (α : MI) (j : Fin 3) (i l : Fin 5) (t : List (Fin 3)) (e : 
       h.trans (mul_le_mul_of_nonneg_left ((hCsb B' hB' s X).2 hs) hK0)
     have h2 : (Wt.φ X)⁻¹ ^ e ≤ 1 + cφ⁻¹ := by
       interval_cases e
-      · simp; positivity
+      · simp only [pow_zero, le_add_iff_nonneg_right, inv_nonneg]; positivity
       · rw [pow_one]
         have := hφi X
         have h3 : cφ⁻¹ * (bracket X)⁻¹ ≤ cφ⁻¹ :=
@@ -609,6 +609,35 @@ theorem measurable_En (m : ℕ) {W : MacroField} (hW : ContDiff ℝ ∞ W) :
     Measurable fun X ↦ ENNReal.ofReal (∑ i, FMAux.En Wt m (FMAux.wc W i) X) :=
   ENNReal.measurable_ofReal.comp (continuous_finsetSum _ fun i _ ↦
     FMAux.continuous_En Wt m (FMAux.contDiff_wc hW i)).measurable
+
+/-- Measurability in `X` of the integrand in the second family of terms (step in the proof of
+`top_ibp_le`). -/
+private theorem top_ibp_le_mF2 {α : MI} {j : Fin 3} {i l : Fin 5} (η : ℝ) {B' : Background} {s : ℝ}
+    {g : PhaseFn} {c : Vel 3 → ℝ}
+    (hm0 : AEStronglyMeasurable (fun X ↦ ∫ W : Vel 3, B'.Dab Wt s α 0 g X W * B'.basis l s X W)
+    volume)
+    (hm1 : AEStronglyMeasurable (fun X ↦ ∫ W : Vel 3, B'.Dab Wt s (α + Pi.single j 1) 0 g X W *
+    B'.basis l s X W) volume)
+    (hm2 : AEStronglyMeasurable (fun X ↦ ∫ W : Vel 3, B'.Dab Wt s α 0 g X W * B'.Dab Wt s (Pi.single
+    j 1) 0 (B'.basis l s) X W) volume) (mφ : Measurable Wt.φ) (mA : Measurable (cA B' s j i l))
+    (mdA : Measurable fun X ↦ fderiv ℝ (cA B' s j i l) X (EuclideanSpace.single j 1))
+    (mdφ : Measurable fun X ↦ fderiv ℝ Wt.φ X (EuclideanSpace.single j 1))
+    (mJ : Measurable (bracket : Vel 3 → ℝ)) (mXj : Measurable fun X : Vel 3 ↦ X j)
+    (mt : ∀ t : List (Fin 3), Measurable fun X ↦ Wt.φ X ^ t.length * dXL t c X) :
+    AEStronglyMeasurable fun X ↦ (Wt.φ X ^ α.abs * dXL (lX α) c X) * (fderiv ℝ (cA B' s j i l) X
+    (EuclideanSpace.single j 1) * (∫ W, B'.Dab Wt s α 0 g X W * B'.basis l s X W) + cA B' s j i l X
+    * ((η * X j / bracket X ^ 2 + 2 * α.abs * (fderiv ℝ Wt.φ X (EuclideanSpace.single j 1) / Wt.φ
+    X)) * (∫ W, B'.Dab Wt s α 0 g X W * B'.basis l s X W) + (Wt.φ X)⁻¹ * ((∫ W, B'.Dab Wt s (α +
+    Pi.single j 1) 0 g X W * B'.basis l s X W) + ∫ W, B'.Dab Wt s α 0 g X W * B'.Dab Wt s (Pi.single
+    j 1) 0 (B'.basis l s) X W))) := by
+  have mcc : Measurable fun X : Vel 3 ↦ η * X j / bracket X ^ 2 +
+      2 * α.abs * (fderiv ℝ Wt.φ X (EuclideanSpace.single j 1) / Wt.φ X) :=
+    ((measurable_const.mul mXj).div (mJ.pow_const 2)).add (measurable_const.mul (mdφ.div mφ))
+  have h := mt (lX α)
+  rw [length_lX] at h
+  exact h.aestronglyMeasurable.mul ((mdA.aestronglyMeasurable.mul hm0).add
+    (mA.aestronglyMeasurable.mul ((mcc.aestronglyMeasurable.mul hm0).add
+      (mφ.inv.aestronglyMeasurable.mul (hm1.add hm2)))))
 
 open FMAux in
 /-- **One top term** (`|α| = k`, `β = 0`): `Tₖᵢₗ = ⟨X⟩^η (φ₁^{|α|}∂^α∂ₖcᵢ) Aₖᵢₗ ⟨D_{α,0}g, Φₗ⟩_V`
@@ -749,22 +778,13 @@ theorem top_ibp_le (hQ : TransportAdmissible Q B.r) (α : MI) (j : Fin 3) (i l :
     have hSint := hEn (lX α).length
     have h := integrable_of_sq_bound η hm hSm hbound hSint hS0
     exact h.congr (Filter.Eventually.of_forall fun X ↦ (e3 X).symm)
-  have mF2 : AEStronglyMeasurable fun X ↦ (Wt.φ X ^ α.abs * dXL (lX α) c X) *
-      (fderiv ℝ (cA B' s j i l) X (EuclideanSpace.single j 1) *
-          (∫ W, B'.Dab Wt s α 0 g X W * B'.basis l s X W) +
-        cA B' s j i l X * ((η * X j / bracket X ^ 2 +
-          2 * α.abs * (fderiv ℝ Wt.φ X (EuclideanSpace.single j 1) / Wt.φ X)) *
-          (∫ W, B'.Dab Wt s α 0 g X W * B'.basis l s X W) +
-        (Wt.φ X)⁻¹ * ((∫ W, B'.Dab Wt s (α + Pi.single j 1) 0 g X W * B'.basis l s X W) +
-          ∫ W, B'.Dab Wt s α 0 g X W * B'.Dab Wt s (Pi.single j 1) 0 (B'.basis l s) X W))) := by
-    have mcc : Measurable fun X : Vel 3 ↦ η * X j / bracket X ^ 2 +
-        2 * α.abs * (fderiv ℝ Wt.φ X (EuclideanSpace.single j 1) / Wt.φ X) :=
-      ((measurable_const.mul mXj).div (mJ.pow_const 2)).add (measurable_const.mul (mdφ.div mφ))
-    have h := mt (lX α)
-    rw [length_lX] at h
-    exact h.aestronglyMeasurable.mul ((mdA.aestronglyMeasurable.mul hm0).add
-      (mA.aestronglyMeasurable.mul ((mcc.aestronglyMeasurable.mul hm0).add
-        (mφ.inv.aestronglyMeasurable.mul (hm1.add hm2)))))
+  have mF2 : AEStronglyMeasurable fun X ↦ (Wt.φ X ^ α.abs * dXL (lX α) c X) * (fderiv ℝ (cA B' s j i
+      l) X (EuclideanSpace.single j 1) * (∫ W, B'.Dab Wt s α 0 g X W * B'.basis l s X W) + cA B' s j
+      i l X * ((η * X j / bracket X ^ 2 + 2 * α.abs * (fderiv ℝ Wt.φ X (EuclideanSpace.single j 1) /
+      Wt.φ X)) * (∫ W, B'.Dab Wt s α 0 g X W * B'.basis l s X W) + (Wt.φ X)⁻¹ * ((∫ W, B'.Dab Wt s
+      (α + Pi.single j 1) 0 g X W * B'.basis l s X W) + ∫ W, B'.Dab Wt s α 0 g X W * B'.Dab Wt s
+      (Pi.single j 1) 0 (B'.basis l s) X W))) := top_ibp_le_mF2 Wt η hm0 hm1 hm2 mφ mA mdA mdφ mJ
+      mXj mt
   have I2 : Integrable fun X ↦ f X * fderiv ℝ (fun Y ↦ cA B' s j i l Y * Gm Wt B' s η α g l Y)
       X (EuclideanSpace.single j 1) := by
     have h := integrable_of_sq_bound η mF2 (measurable_En Wt _ hW.1)

@@ -571,8 +571,10 @@ theorem partsG_le (hQ : TransportAdmissible Q B.r) (l : List (Fin 3)) (i : Fin 5
   set Kf : Fin (partsNR l).length → Vel 3 → ℝ := fun j V ↦
     (Wt.φ X)⁻¹ * B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 (mulV k (B'.basis i s)) X V
   have hGS := sm_VPhi B Wt hB' hs i k
-  have e : ∀ W, ∑ j : Fin (partsNR l).length, B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 (pdX k g) X W *
-      B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 (mulV k (B'.basis i s)) X W = ∑ j, F j W * Kf j W := by
+  have e : ∀ W, ∑ j : Fin (partsNR l).length,
+    B'.Dab Wt s (cnt (partsNR l)[j.val].1) 0 (pdX k g) X W *
+      B'.Dab Wt s (cnt (partsNR l)[j.val].2) 0 (mulV k (B'.basis i s)) X W =
+      ∑ j, F j W * Kf j W := by
     intro W
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     simp only [F, Kf, Dab_pdX Wt B' s hg.1]

@@ -412,6 +412,8 @@ structure LocalData (F : ℂ → X →L[ℂ] X) (z₁ : ℂ) where
   v : Fin k → ℂ → X
   /-- The coefficients of `B z x`. -/
   θ : X → Fin k → ℂ → ℂ
+  /-- Near `z₁` all the data are analytic, `d z ≠ 0` exactly when `1 − F z` is invertible, the
+  formula for the inverse holds, and the range of `B z` is spanned by the vectors `v i z`. -/
   ev : ∀ᶠ z in 𝓝 z₁, AnalyticAt ℂ d z ∧ AnalyticAt ℂ Mi z ∧ AnalyticAt ℂ B z ∧
     (∀ i, AnalyticAt ℂ (v i) z) ∧ (∀ x i, AnalyticAt ℂ (θ x i) z) ∧
     (IsUnit (1 - F z) ↔ d z ≠ 0) ∧
@@ -536,6 +538,7 @@ theorem circleIntegral_clm (L : E →L[ℂ] F') {f : ℂ → E} {c : ℂ} {R : �
   simp [map_smul]
 
 omit [CompleteSpace E] in
+/-- The circle integral of a finite sum is the sum of the circle integrals. -/
 theorem circleIntegral_finset_sum {ι : Type*} (s : Finset ι) {f : ι → ℂ → E} {c : ℂ} {R : ℝ}
     (hf : ∀ i ∈ s, CircleIntegrable (f i) c R) :
     (∮ z in C(c, R), ∑ i ∈ s, f i z) = ∑ i ∈ s, ∮ z in C(c, R), f i z := by
@@ -558,6 +561,7 @@ theorem circleIntegral_finset_sum {ι : Type*} (s : Finset ι) {f : ι → ℂ �
       ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
 
 omit [CompleteSpace E] in
+/-- Cauchy's theorem: the circle integral of a holomorphic function vanishes. -/
 theorem circleIntegral_eq_zero_of_diffOn {f : ℂ → E} {z₀ : ℂ} {ε δ : ℝ} (hε : 0 ≤ ε)
     (hεδ : ε < δ) (hf : DifferentiableOn ℂ f (Metric.ball z₀ δ)) :
     (∮ z in C(z₀, ε), f z) = 0 :=
@@ -571,6 +575,7 @@ def itds (z₀ : ℂ) (v : ℂ → E) : ℕ → ℂ → E
   | 0 => v
   | n + 1 => dslope (itds z₀ v n) z₀
 
+/-- The iterated difference quotients of a holomorphic function are holomorphic. -/
 theorem itds_differentiableOn {z₀ : ℂ} {δ : ℝ} {v : ℂ → E} (hδ : 0 < δ)
     (hv : DifferentiableOn ℂ v (Metric.ball z₀ δ)) (n : ℕ) :
     DifferentiableOn ℂ (itds z₀ v n) (Metric.ball z₀ δ) := by

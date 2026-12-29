@@ -3,8 +3,8 @@ import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.L2.FourierMultiplierL2
 /-!
 # Fourier multipliers on `L²` as bounded operators: linearity, composition, adjoints
 
-Building on `FourierMultiplierL2` (`multiplier s g = 𝓕⁻ (s.m · 𝓕 g)` on `Lp ℂ 2 (volume : Measure V)`
-for a bounded measurable symbol `s`), we record
+Building on `FourierMultiplierL2` (`multiplier s g = 𝓕⁻ (s.m · 𝓕 g)` on
+`Lp ℂ 2 (volume : Measure V)` for a bounded measurable symbol `s`), we record
 
 * symbol algebra: `BoundedSymbol.conjSymbol`, `BoundedSymbol.mul`;
 * linearity of `mulL2` and `multiplier` (`mulL2_add`, `mulL2_smul`, `multiplier_add`,
@@ -12,8 +12,10 @@ for a bounded measurable symbol `s`), we record
 * the bounded operators `mulL2CLM s`, `multiplierCLM s : L² →L[ℂ] L²`;
 * composition `T_{m₁} (T_{m₂} g) = T_{m₁ m₂} g` (`multiplier_multiplier`);
 * the inner-product identity `⟪T_m f, g⟫ = ⟪f, T_{conj m} g⟫` (`inner_multiplier_left`) and hence
-  the **adjoint formula** `(multiplierCLM s)† = multiplierCLM s.conjSymbol` (`adjoint_multiplierCLM`);
-* **unimodular symbols** give isometries: `‖T_m g‖ = ‖g‖` when `|m| = 1` (`norm_multiplier_of_norm_eq_one`).
+  the **adjoint formula** `(multiplierCLM s)† = multiplierCLM s.conjSymbol`
+  (`adjoint_multiplierCLM`);
+* **unimodular symbols** give isometries: `‖T_m g‖ = ‖g‖` when `|m| = 1`
+  (`norm_multiplier_of_norm_eq_one`).
 
 These are the abstract facts behind "`S(t)` is unitary, `S(t)S(s) = S(t+s)` and `S(t)* = S(−t)`"
 for the propagators `S(t) = 𝓕⁻ e^{−itω(ξ)} 𝓕` of constant-coefficient dispersive equations.
@@ -38,7 +40,8 @@ def conjSymbol (s : BoundedSymbol V) : BoundedSymbol V where
   norm_le := fun x ↦ by rw [Complex.norm_conj]; exact s.norm_le x
 
 /-- `s.conjSymbol.m x` equals `starRingEnd ℂ (s.m x)`. -/
-@[simp] lemma conjSymbol_m (s : BoundedSymbol V) (x : V) : s.conjSymbol.m x = starRingEnd ℂ (s.m x) := rfl
+@[simp] lemma conjSymbol_m (s : BoundedSymbol V) (x : V) : s.conjSymbol.m x =
+    starRingEnd ℂ (s.m x) := rfl
 
 /-- The product of two symbols. -/
 def mul (s₁ s₂ : BoundedSymbol V) : BoundedSymbol V where
@@ -99,7 +102,8 @@ theorem norm_mulL2_le (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) 
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp hsq
 
 /-- Multiplication by a bounded symbol as a bounded operator on `L²`. -/
-def mulL2CLM (s : BoundedSymbol V) : Lp ℂ 2 (volume : Measure V) →L[ℂ] Lp ℂ 2 (volume : Measure V) :=
+def mulL2CLM (s : BoundedSymbol V) :
+    Lp ℂ 2 (volume : Measure V) →L[ℂ] Lp ℂ 2 (volume : Measure V) :=
   LinearMap.mkContinuous
     { toFun := mulL2 s
       map_add' := mulL2_add s

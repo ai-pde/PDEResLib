@@ -13,10 +13,13 @@ open NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+
 /-- The unit sphere centered at the origin of `V`. -/
 local notation "S" => sphere (0 : V) 1
+
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × S
+
 /-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
 
@@ -105,6 +108,7 @@ theorem exists_lintegral_gaussian_clippedWeightMoment_le {K : CollisionKernel 3}
       _ ≤ _ := mul_le_of_le_one_right (mul_nonneg (mul_nonneg hA hE)
         (mul_nonneg (Real.rpow_nonneg hR.le _) (hW v u))) hnorm
 
+/-- Pointwise bound for the Gaussian times the squared increment of the weight. -/
 private theorem gaussian_weightIncrement_sq_pointwise {K : CollisionKernel 3}
     (hfwd : IsForwardSupported K) {γ ℓ ρ A E : ℝ} (hE : 0 ≤ E)
     (hAbsorb : ∀ y : V, bracket y ^ (2 * max |ℓ - 1| ℓ) * M y ^ (ρ / 2) ≤ E)
@@ -287,6 +291,8 @@ private theorem lintegral_incoming_product_mul_le {B : Z → ℝ≥0∞} (hB : M
   simp_rw [hv]
   rw [lintegral_const_mul _ hG, mul_assoc]
 
+/-- The integral of the squared weight increment with the regularized kernel, as an integral over
+all velocities. -/
 private theorem lintegral_regularized_weightIncrement_density
     {K : CollisionKernel 3} (hb : Measurable K.ang) (γ ℓ ρ : ℝ) (o : Bool)
     {f g : V → ℝ} (hf : Measurable f) (hg : Measurable g) :

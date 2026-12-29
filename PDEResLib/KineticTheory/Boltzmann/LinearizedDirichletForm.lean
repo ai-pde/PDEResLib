@@ -20,10 +20,13 @@ variable {d : ℕ}
 
 /-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : Vel d ↦ Real.sqrt (stdMaxwellian d v)
+
 /-- An ordered pair of velocities. -/
 local notation "P" => Vel d × Vel d
+
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
+
 /-- Local notation for `(Vel d × Vel d) × (Vel d × Vel d)`. -/
 local notation "Pairs" => (Vel d × Vel d) × (Vel d × Vel d)
 
@@ -317,7 +320,6 @@ theorem linearizedEnergy_split_of_symmetries {μ : Measure Z}
     have hAB : Integrable (fun x ↦ a x ^ 2 + a x * b x) μ := haI.add hB
     have hABC : Integrable (fun x ↦ a x ^ 2 + a x * b x - a x * c x) μ := hAB.sub hC
     rw [integral_sub hABC hD, integral_sub hAB hC, integral_add haI hB]
-
   rw [hsplit]
   change _ = _ + (∫ x, a x * b x ∂μ) - (∫ x, a x * c x ∂μ) - (∫ x, a x * e x ∂μ)
   ring

@@ -288,7 +288,8 @@ theorem exists_eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_weakFDeriv_rpow (μ : Measure
       congr 1
       field_simp
       ring
-    have hI := Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow (μ := ν) hv.memLp.aestronglyMeasurable
+    have hI := Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow (μ := ν)
+      hv.memLp.aestronglyMeasurable
       (p := 2) (q := q) two_ne_zero hq0 (a := 2 / ((n : ℝ) + 2)) (by positivity)
       (div_le_one_of_le₀ (by linarith) (by positivity)) hr
     rw [ha1] at hI

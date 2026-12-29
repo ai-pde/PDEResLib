@@ -103,7 +103,8 @@ theorem isClosed_offDiagonal (hT : T.IsClosed) (N : H →L[𝕜] H)
       mem_graph_iff]
     constructor
     · rintro ⟨y, rfl, rfl⟩
-      refine ⟨⟨⟨y, y.property⟩, rfl, ?_⟩, starProjection_starProjectionComp_orthogonal ⟨_, y.property⟩⟩
+      refine ⟨⟨⟨y, y.property⟩, rfl, ?_⟩,
+      starProjection_starProjectionComp_orthogonal ⟨_, y.property⟩⟩
       rw [hN ⟨y, y.property⟩]
       change _ = Uᗮ.starProjection (T.compStarProjection U ⟨y, y.property⟩) + _
       rw [Submodule.starProjection_orthogonal_val, sub_add_cancel]

@@ -28,6 +28,7 @@ variable {d : ℕ}
 local notation "L²" => Lp ℝ 2 (volume : Measure (Vel d × Vel d))
 local notation "τ" => translatePositionLp (E := ℝ) (volume : Measure (Vel d))
 
+/-- A bounded velocity multiplier is bounded on phase space. -/
 private theorem norm_velocity_le {m : Vel d → ℝ} (hb : ∃ C, ∀ v, |m v| ≤ C)
     (z : Vel d × Vel d) : ‖m z.2‖ ≤ hb.choose := by
   rw [Real.norm_eq_abs]
@@ -40,6 +41,7 @@ def mulVelocityL2 (m : Vel d → ℝ) (hm : Continuous m) (hb : ∃ C, ∀ v, |m
 
 variable {m : Vel d → ℝ} (hm : Continuous m) (hb : ∃ C, ∀ v, |m v| ≤ C)
 
+/-- The velocity multiplier acts by multiplication. -/
 theorem coeFn_mulVelocityL2 (f : L²) :
     (mulVelocityL2 m hm hb f : Vel d × Vel d → ℝ) =ᵐ[volume] fun z ↦ m z.2 * f z :=
   C0Semigroup.coeFn_mulL2 _ _ _ _ f

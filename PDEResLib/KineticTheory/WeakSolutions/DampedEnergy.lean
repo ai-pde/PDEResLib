@@ -38,6 +38,7 @@ theorem transportDeriv_velocity (w : Vel d → ℝ) (p : Vel d × Vel d) :
     transportDeriv (fun z : Vel d × Vel d ↦ w z.2) p = 0 := by
   simp [transportDeriv]
 
+/-- Pointwise bound for the potential term with a bounded multiplier. -/
 private theorem norm_mul_mul_sq_le {c : Vel d × Vel d → ℝ} {m : Vel d → ℝ}
     (hcm : ∀ z, |c z| ≤ m z.2) {k K : ℝ} (hk : |k| ≤ K) (z : Vel d × Vel d) (g : ℝ) :
     ‖c z * k * g ^ 2‖ ≤ K * (m z.2 * g ^ 2) := by
@@ -47,6 +48,7 @@ private theorem norm_mul_mul_sq_le {c : Vel d × Vel d → ℝ} {m : Vel d → �
           ((abs_nonneg _).trans (hcm z))) (sq_nonneg _)
     _ = K * (m z.2 * g ^ 2) := by ring
 
+/-- Bound for the integral of the potential term with a bounded multiplier. -/
 private theorem norm_integral_mul_mul_sq_le {c : Vel d × Vel d → ℝ} {m : Vel d → ℝ}
     (hcm : ∀ z, |c z| ≤ m z.2) {k g : Vel d × Vel d → ℝ} {K : ℝ} (hk : ∀ z, |k z| ≤ K)
     (hint : Integrable (fun z ↦ m z.2 * g z ^ 2) volume) :
@@ -62,6 +64,7 @@ variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [CompleteSpace W
   (hc : AEStronglyMeasurable c volume) {m : Vel d → ℝ} (hm : Continuous m)
   (hcm : ∀ z, |c z| ≤ m z.2)
 
+/-- The transport operator commutes with velocity cutoffs. -/
 theorem phaseTestTransport_phaseTestMul_cutoff (n : ℕ) (φ : phaseTestFunctions d) :
     phaseTestTransport (phaseTestMul (E.contDiff_cutoff_snd n) φ) =
       phaseTestMul (E.contDiff_cutoff_snd n) (phaseTestTransport φ) := by
@@ -75,6 +78,7 @@ theorem phaseTestTransport_phaseTestMul_cutoff (n : ℕ) (φ : phaseTestFunction
   rw [transportDeriv_mul hw hφ, transportDeriv_velocity, zero_mul, add_zero]
 
 include hm hcm in
+/-- The potential times a velocity cutoff is bounded. -/
 theorem exists_norm_potential_mul_cutoff_le (n : ℕ) :
     ∃ B, ∀ z : Vel d × Vel d, ‖c z * E.cutoff n z.2‖ ≤ B := by
   obtain ⟨B, hB⟩ := (hm.mul (E.continuous_cutoff n).norm).bounded_above_of_compact_support
@@ -90,11 +94,13 @@ def potentialCutoffL2 (n : ℕ) : L² →L[ℝ] L² :=
     (hc.mul ((E.continuous_cutoff n).comp continuous_snd).aestronglyMeasurable) _
     (E.exists_norm_potential_mul_cutoff_le hm hcm n).choose_spec
 
+/-- The cut-off potential acts by multiplication. -/
 theorem coeFn_potentialCutoffL2 (n : ℕ) (g : L²) :
     (E.potentialCutoffL2 hc hm hcm n g : Vel d × Vel d → ℝ) =ᵐ[volume]
       fun z ↦ c z * E.cutoff n z.2 * g z :=
   C0Semigroup.coeFn_mulL2 _ _ _ _ g
 
+/-- The cut-off potential paired with a cut-off function. -/
 theorem inner_potentialCutoffL2 (n : ℕ) (g : L²) :
     ⟪E.potentialCutoffL2 hc hm hcm n g,
       mulVelocityL2 (E.cutoff n) (E.continuous_cutoff n) (E.exists_abs_cutoff_le' n) g⟫ =
@@ -110,6 +116,7 @@ def cutoffSource (F : ℝ → StrongDual ℝ W) (u : ℝ → W) (n : ℕ) : ℝ 
   fun t ↦ (F t).comp (E.cutoffOp n) +
     E.toGelfandTriple.j (E.potentialCutoffL2 hc hm hcm n (E.toL2 (u t)))
 
+/-- The source with the cut-off potential, applied to the cut-off solution. -/
 theorem cutoffSource_apply_cutoffOp (F : ℝ → StrongDual ℝ W) (u : ℝ → W) (n : ℕ) (t : ℝ) :
     E.cutoffSource hc hm hcm F u n t (E.cutoffOp n (u t)) =
       F t (E.cutoffOp n (E.cutoffOp n (u t))) +
@@ -118,6 +125,7 @@ theorem cutoffSource_apply_cutoffOp (F : ℝ → StrongDual ℝ W) (u : ℝ → 
     PDEResLib.GelfandTriple.j_apply,
     toGelfandTriple_ι, toL2_cutoffOp, inner_potentialCutoffL2]
 
+/-- The source with the cut-off potential is square integrable in time. -/
 theorem memLp_cutoffSource {F : ℝ → StrongDual ℝ W} {u : ℝ → W}
     (hu : MemLp u 2 (volume.restrict (Ioo 0 T))) (hF : MemLp F 2 (volume.restrict (Ioo 0 T)))
     (n : ℕ) : MemLp (E.cutoffSource hc hm hcm F u n) 2 (volume.restrict (Ioo 0 T)) := by

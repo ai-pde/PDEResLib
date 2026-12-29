@@ -335,7 +335,8 @@ theorem totallyBounded_inclusion_image_of_ae_eq_zero (hp : p ≠ ∞) (h : k' < 
       simp only [Pi.sub_apply]
       rw [h4, h5]
     have he : eLpNorm G p (w.measure μ) ≤ C'p * edist (Φ j a) (Φ j b) := by
-      rw [eLpNorm_congr_ae hgK, eLpNorm_indicator_eq_eLpNorm_restrict hK.measurableSet.nullMeasurableSet,
+      rw [eLpNorm_congr_ae hgK,
+        eLpNorm_indicator_eq_eLpNorm_restrict hK.measurableSet.nullMeasurableSet,
         Lp.edist_def, ← eLpNorm_norm (⇑(Φ j a) - ⇑(Φ j b))
           ((Lp.aestronglyMeasurable (Φ j a)).sub (Lp.aestronglyMeasurable (Φ j b)))]
       refine (eLpNorm_le_of_measure_le_smul hc'le).trans ?_

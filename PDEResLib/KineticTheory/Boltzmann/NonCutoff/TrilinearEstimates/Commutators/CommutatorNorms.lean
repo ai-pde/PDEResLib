@@ -17,6 +17,7 @@ local notation "S" => 𝓢(V, ℝ)
 local notation "U" => gaussianLocalized (1 / 40) (by norm_num)
 local notation "W" => gaussianLocalized (1 / 60) (by norm_num)
 
+/-- The norm in the weighted measure is the `L²` norm of the weighted function. -/
 private theorem AMUXY.JFA.eLpNorm_schwartz_weightedMeasure (p : ℝ) (f : S) :
     eLpNorm f 2 ((ContinuousWeight.bracketRpow V (2 * p)).measure volume) =
       eLpNorm (fun v ↦ bracket v ^ p * f v) 2 volume := by
@@ -32,6 +33,7 @@ private theorem AMUXY.JFA.eLpNorm_schwartz_weightedMeasure (p : ℝ) (f : S) :
       ← Real.rpow_mul (bracket_pos v).le, show 2 * p * (1 / 2) = p by ring]
   simpa only [hw, smul_eq_mul] using h.symm
 
+/-- A Schwartz function is in every weighted `L²` space. -/
 private theorem AMUXY.JFA.SchwartzMap.memWeightedVelocityL2 (p : ℝ) (f : S) :
     MemLp f 2 ((ContinuousWeight.bracketRpow V (2 * p)).measure volume) := by
   rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero]
@@ -51,6 +53,7 @@ theorem AMUXY.JFA.WeightedVelocityL2.enorm_ofSchwartz (b : ℝ) (f : S) :
     eLpNorm_two_bracket_mul_eq _ f.continuous.aestronglyMeasurable]
   rw [weightedVelocityEnergy, show 2 * (b / 2) = b by ring]
 
+/-- The collision vector of a Schwartz function is square integrable for the collision measure. -/
 private theorem NonCutoff.IsPowerLawNonCutoff.memLp_schwartz_collisionVector
     {K : CollisionKernel 3} {s γ : ℝ}
     (hK : IsPowerLawNonCutoff K s γ) (h : S) :

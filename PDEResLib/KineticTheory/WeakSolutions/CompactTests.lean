@@ -41,6 +41,7 @@ def phaseTestFunctions : Submodule ℝ (Vel d × Vel d → ℝ) where
   zero_mem' := ⟨contDiff_const, HasCompactSupport.zero⟩
   smul_mem' c _ h := ⟨h.1.const_smul c, h.2.smul_left (f := fun _ ↦ c)⟩
 
+/-- Membership in the space of phase-space test functions. -/
 theorem mem_phaseTestFunctions {ψ : Vel d × Vel d → ℝ} :
     ψ ∈ phaseTestFunctions d ↔ IsTestFunction ψ :=
   Iff.rfl
@@ -61,6 +62,7 @@ def phaseTestL2 : phaseTestFunctions d →ₗ[ℝ] L² where
     simp only [Submodule.coe_smul, RingHom.id_apply]
     exact MemLp.toLp_const_smul _ _
 
+/-- A test function in `L²` is represented by itself. -/
 theorem coeFn_phaseTestL2 (φ : phaseTestFunctions d) :
     (phaseTestL2 φ : Vel d × Vel d → ℝ) =ᵐ[volume] φ.val :=
   (memLp_phaseTest φ 2).coeFn_toLp
@@ -96,6 +98,7 @@ def phaseTestMul {w : Vel d × Vel d → ℝ} (hw : ContDiff ℝ ∞ w) :
     simp only [Submodule.coe_smul, RingHom.id_apply]
     exact mul_smul_comm c w φ.val)
 
+/-- Multiplication of a test function by a smooth weight. -/
 @[simp] theorem phaseTestMul_apply {w : Vel d × Vel d → ℝ} (hw : ContDiff ℝ ∞ w)
     (φ : phaseTestFunctions d) (z : Vel d × Vel d) : (phaseTestMul hw φ).val z = w z * φ.val z :=
   rfl
@@ -138,6 +141,7 @@ def phaseTestTransport : phaseTestFunctions d →ₗ[ℝ] phaseTestFunctions d w
     rw [transportDeriv_eq_fderiv hs, transportDeriv_eq_fderiv hφ, fderiv_const_smul (hφ p)]
     rfl)
 
+/-- The transport operator on test functions is the transport derivative. -/
 @[simp] theorem phaseTestTransport_apply (φ : phaseTestFunctions d) :
     (phaseTestTransport φ).val = transportDeriv φ.val :=
   rfl

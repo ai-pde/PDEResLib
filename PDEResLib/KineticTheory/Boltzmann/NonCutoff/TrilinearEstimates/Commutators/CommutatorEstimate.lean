@@ -41,6 +41,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_L2_gaussianLocalized_le
   norm_num only [Nat.cast_ofNat, show (2 : ℝ) * (1 / 2) = 1 by norm_num, ENNReal.rpow_one] at h₄
   simpa only [mul_assoc, ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : 0 ≤ (1 / 2 : ℝ))] using h₄
 
+/-- The Gaussian localization of `f` is bounded in `L¹` and `L²` by any weighted velocity norm. -/
 private theorem AMUXY.JFA.exists_gaussianLocalized_L1_add_L2_le (p : ℝ) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ f : S,
       eLpNorm (U f : V → ℝ) 1 volume + eLpNorm (U f : V → ℝ) 2 volume ≤
@@ -76,6 +77,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_gaussianLocalized_sobolev_le_of_pos
   simpa only [← gaussianLocalized_postcomp_ofReal,
     ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : 0 ≤ (1 / 2 : ℝ))] using hG
 
+/-- The Gaussian localization of `h` is bounded in `H^s` by the non-isotropic norm. -/
 private theorem NonCutoff.IsPowerLawNonCutoff.exists_gaussianLocalized_sobolev_le
     {K : CollisionKernel 3} {s γ : ℝ}
     (hK : IsPowerLawNonCutoff K s γ) :

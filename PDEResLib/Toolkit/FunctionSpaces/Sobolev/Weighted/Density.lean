@@ -128,6 +128,7 @@ def bracketRpow (η : ℝ) : ContinuousWeight (⊤ : Opens E) where
   continuousOn := (continuous_bracket_rpow η).continuousOn
   pos x _ := Real.rpow_pos_of_pos (bracket_pos x) _
 
+/-- The bundled weight `bracketRpow E η` is the power `⟨x⟩^η` of the bracket. -/
 theorem bracketRpow_apply_eq_bracket (η : ℝ) (x : E) : bracketRpow E η x = bracket x ^ η := rfl
 
 /-- `bracketRpow E η x` equals `(1 + ‖x‖ ^ 2) ^ (η / 2)`. -/
@@ -328,7 +329,8 @@ theorem tendsto_eLpNorm_normed_convolution_sub_of_isCompact {K : Set E} (hK : Is
     · rw [show g x = 0 from indicator_of_notMem hxK f, hx hxK]
   obtain ⟨c, hc, hle⟩ := w.restrict_le_smul_measure_restrict μ hK (subset_univ _)
   have hg : MemLp g p μ :=
-    (memLp_indicator_iff_restrict hK.measurableSet.nullMeasurableSet).2 ((hf.restrict K).of_measure_le_smul hc hle)
+    (memLp_indicator_iff_restrict hK.measurableSet.nullMeasurableSet).2
+      ((hf.restrict K).of_measure_le_smul hc hle)
   -- the mollifications of `g` converge in `Lᵖ(w μ)`: they vanish outside a fixed compact set
   set L : Set E := cthickening 1 K
   obtain ⟨c', hc', hle'⟩ := w.measure_restrict_le_smul_restrict μ hK.cthickening (subset_univ _)
@@ -379,7 +381,8 @@ theorem tendsto_eLpNorm_normed_convolution_sub (hw : ∀ x y : E, ‖y‖ ≤ 1 
       (w.measure μ)) l (𝓝 0) := by
   set M : ℝ≥0∞ := ENNReal.ofReal C ^ (1 / p.toReal)
   have hM : M ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg (by positivity) ENNReal.ofReal_ne_top
-  have hfμ : AEStronglyMeasurable f μ := hf.aestronglyMeasurable.mono_ac (w.absolutelyContinuous_measure_of_top μ)
+  have hfμ : AEStronglyMeasurable f μ :=
+    hf.aestronglyMeasurable.mono_ac (w.absolutelyContinuous_measure_of_top μ)
   have hfl : LocallyIntegrable f μ := by
     have := w.locallyIntegrableOn_of_memLp μ hf hp
     rwa [Opens.coe_top, locallyIntegrableOn_univ] at this

@@ -144,13 +144,16 @@ theorem _root_.TemperedDistribution.IsReal.real_smul (c : ℝ) (hu : u.IsReal) :
     ((c : ℂ) • u).IsReal :=
   fun φ ↦ by simp [hu φ]
 
+/-- The negative of a real tempered distribution is real. -/
 theorem _root_.TemperedDistribution.IsReal.neg (hu : u.IsReal) : (-u).IsReal :=
   fun φ ↦ by simp [hu φ]
 
+/-- The difference of two real tempered distributions is real. -/
 theorem _root_.TemperedDistribution.IsReal.sub (hu : u.IsReal) (hv : v.IsReal) :
     (u - v).IsReal :=
   fun φ ↦ by simp [hu φ, hv φ]
 
+/-- A finite sum of real tempered distributions is real. -/
 theorem _root_.TemperedDistribution.isReal_sum {ι : Type*} (S : Finset ι) {u : ι → 𝓢'(D, ℂ)}
     (hu : ∀ i ∈ S, (u i).IsReal) : (∑ i ∈ S, u i).IsReal :=
   by

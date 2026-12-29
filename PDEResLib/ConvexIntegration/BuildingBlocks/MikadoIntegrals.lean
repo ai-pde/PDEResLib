@@ -181,7 +181,8 @@ theorem eLpNorm_density (hμ : 2 ≤ μ) (j : Fin d) {r : ℝ} (hr : 1 ≤ r) :
   have hint : ∀ x, |mikadoDensity P a μ j x| ^ r = μ ^ (a * r) * |pipe P μ j x| ^ r := by
     intro x
     unfold mikadoDensity
-    rw [abs_mul, abs_of_pos (Real.rpow_pos_of_pos hμ0 a), Real.mul_rpow (Real.rpow_pos_of_pos hμ0 a).le
+    rw [abs_mul, abs_of_pos (Real.rpow_pos_of_pos hμ0 a),
+      Real.mul_rpow (Real.rpow_pos_of_pos hμ0 a).le
       (abs_nonneg _), ← Real.rpow_mul hμ0.le]
   simp_rw [hint]
   rw [integral_const_mul, integral_abs_pipe_rpow P hμ j hr0]

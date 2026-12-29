@@ -34,7 +34,8 @@ section cutoffs
 /-- `leftCutoff ε t = 1` for `t ≤ ε`, `= 0` for `t ≥ 2ε`, smooth, with values in `[0, 1]`. -/
 noncomputable def leftCutoff (ε t : ℝ) : ℝ := Real.smoothTransition ((2 * ε - t) / ε)
 
-/-- `rightCutoff ε t = 1` for `t ≥ 1 - ε`, `= 0` for `t ≤ 1 - 2ε`, smooth, with values in `[0, 1]`. -/
+/-- `rightCutoff ε t = 1` for `t ≥ 1 - ε`, `= 0` for `t ≤ 1 - 2ε`, smooth, with values in `[0, 1]`.
+-/
 noncomputable def rightCutoff (ε t : ℝ) : ℝ := Real.smoothTransition ((t - (1 - 2 * ε)) / ε)
 
 variable {ε : ℝ}
@@ -49,10 +50,13 @@ theorem contDiff_rightCutoff : ContDiff ℝ ∞ (rightCutoff ε) :=
 
 /-- `leftCutoff ε t` is nonnegative. -/
 theorem leftCutoff_nonneg (t : ℝ) : 0 ≤ leftCutoff ε t := Real.smoothTransition.nonneg _
+
 /-- `leftCutoff ε t` is bounded above by `1`. -/
 theorem leftCutoff_le_one (t : ℝ) : leftCutoff ε t ≤ 1 := Real.smoothTransition.le_one _
+
 /-- `rightCutoff ε t` is nonnegative. -/
 theorem rightCutoff_nonneg (t : ℝ) : 0 ≤ rightCutoff ε t := Real.smoothTransition.nonneg _
+
 /-- `rightCutoff ε t` is bounded above by `1`. -/
 theorem rightCutoff_le_one (t : ℝ) : rightCutoff ε t ≤ 1 := Real.smoothTransition.le_one _
 
@@ -362,7 +366,8 @@ theorem isSmoothPeriodic_initialDefect (hρb : IsSmoothPeriodic ρb) :
 /-- Assume `0 < ε`, `ε ≤ 1 / 3`, and `t < ε`. Then `initialDefect ε ρb t` vanishes. -/
 theorem initialDefect_eq_zero_left (hε : 0 < ε) (hε3 : ε ≤ 1 / 3) {t : ℝ} (ht : t < ε) :
     initialDefect ε ρb t = 0 :=
-  residualDefect_eq_zero (by rw [residual_zero_field]; exact dt_initialDensity_eq_zero_left hε hε3 ht)
+  residualDefect_eq_zero
+    (by rw [residual_zero_field]; exact dt_initialDensity_eq_zero_left hε hε3 ht)
 
 /-- Assume `0 < ε`, `ε ≤ 1 / 3`, and `1 - ε < t`. Then `initialDefect ε ρb t` vanishes. -/
 theorem initialDefect_eq_zero_right (hε : 0 < ε) (hε3 : ε ≤ 1 / 3) {t : ℝ}

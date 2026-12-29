@@ -101,7 +101,8 @@ theorem eLpNorm_dotProduct_grad_le {f : (Fin d → ℝ) → ℝ} {F : (Fin d →
   rw [this]
   refine (eLpNorm_sum_le hp).trans ?_
   exact Finset.sum_le_sum fun i _ ↦
-    (hf.pd i).eLpNorm_mul_le_supNorm_mul (continuous_pd hfc le_rfl i) (continuous_coord hF i).aestronglyMeasurable p
+    (hf.pd i).eLpNorm_mul_le_supNorm_mul (continuous_pd hfc le_rfl i)
+      (continuous_coord hF i).aestronglyMeasurable p
 
 /-! ### The dilated antidivergence -/
 
@@ -127,7 +128,8 @@ theorem eLpNorm_antidiv_nsmul_apply_le (hg : IsPeriodic g) (hgc : Continuous g) 
   have hd : Continuous (fun x ↦ antidiv g ((n : ℝ) • x) j) :=
     hc.comp (continuous_const_smul (n : ℝ))
   rw [antidiv_nsmul_apply hg hgc hn j, eLpNorm_const_smul,
-    eLpNorm_nsmul ((hg.antidiv hgc).apply j) hc.aestronglyMeasurable hn hp', eNorm_inv (by exact_mod_cast hn),
+    eLpNorm_nsmul ((hg.antidiv hgc).apply j) hc.aestronglyMeasurable hn hp',
+    eNorm_inv (by exact_mod_cast hn),
     Real.eNorm_natCast]
   gcongr
   exact eLpNorm_antidiv_apply_le hg hgc hp hp' j
@@ -190,7 +192,8 @@ theorem eLpNorm_bilinearAntidiv_nsmul_le (hf : IsPeriodic f) (hfc : ContDiff ℝ
     funext x; simp [bilinearAntidiv, hAdef, hwdef]
   have h1 : eLpNorm (fun x ↦ f x * A x j) p (vol (Fin d))
       ≤ ENNReal.ofReal (supNorm f) * ((n : ℝ≥0∞)⁻¹ * (2 * G)) :=
-    (hf.eLpNorm_mul_le_supNorm_mul hfc.continuous (continuous_coord hAc j).aestronglyMeasurable p).trans (by gcongr; exact hAj j)
+    (hf.eLpNorm_mul_le_supNorm_mul hfc.continuous (continuous_coord hAc j).aestronglyMeasurable
+      p).trans (by gcongr; exact hAj j)
   have hwbound : eLpNorm w p (vol (Fin d))
       ≤ ENNReal.ofReal (∑ i, supNorm (pd i f)) * ((n : ℝ≥0∞)⁻¹ * (2 * G)) := by
     refine (eLpNorm_dotProduct_grad_le hf hfc hAc hp).trans ?_
@@ -266,7 +269,8 @@ theorem eLpNorm_pd_bilinearAntidiv_nsmul_le (hf : IsPeriodic f) (hfc : ContDiff 
   set S := eLpNorm g p (vol (Fin d)) + eLpNorm (pd i g) p (vol (Fin d)) with hSdef
   set K := ENNReal.ofReal (c2Norm f) with hKdef
   have hGS : G ≤ S := le_self_add
-  have hn1 : (n : ℝ≥0∞)⁻¹ ≤ 1 := ENNReal.inv_le_one.2 (by exact_mod_cast Nat.one_le_iff_ne_zero.2 hn)
+  have hn1 : (n : ℝ≥0∞)⁻¹ ≤ 1 :=
+    ENNReal.inv_le_one.2 (by exact_mod_cast Nat.one_le_iff_ne_zero.2 hn)
   -- bounds on the pieces of `A`
   have hAk : ∀ k, eLpNorm (fun x ↦ A x k) p (vol (Fin d)) ≤ 2 * S := fun k ↦
     (eLpNorm_antidiv_nsmul_apply_le hg hgc.continuous hp hp' hn k).trans
@@ -299,10 +303,11 @@ theorem eLpNorm_pd_bilinearAntidiv_nsmul_le (hf : IsPeriodic f) (hfc : ContDiff 
   have T1 : eLpNorm (fun x ↦ pd i f x * A x j) p (vol (Fin d)) ≤ K * (2 * S) :=
     ((hf.pd i).eLpNorm_mul_le_supNorm_mul (continuous_pd hfc1 le_rfl i)
       (continuous_coord hAc.continuous j).aestronglyMeasurable p).trans
-      (by gcongr; exact hDi i; exact hAk j)
+      (by gcongr <;> [exact hDi i; exact hAk j])
   have T2 : eLpNorm (fun x ↦ f x * pd i (fun y ↦ A y j) x) p (vol (Fin d)) ≤ K * (2 * S) :=
     (hf.eLpNorm_mul_le_supNorm_mul hfc1.continuous
-      (continuous_pd (contDiff_coord hAc j) le_rfl i).aestronglyMeasurable p).trans (by gcongr; exact hpAk j)
+      (continuous_pd (contDiff_coord hAc j) le_rfl i).aestronglyMeasurable p).trans
+      (by gcongr; exact hpAk j)
   have hwbound : eLpNorm w p (vol (Fin d)) ≤ K * (2 * S) := by
     refine (eLpNorm_dotProduct_grad_le hf hfc1 hAc.continuous hp).trans ?_
     calc ∑ k, ENNReal.ofReal (supNorm (pd k f)) * eLpNorm (fun x ↦ A x k) p (vol (Fin d))
@@ -369,7 +374,8 @@ section vec
 /-- `‖φ F‖_{L^p} ≤ K ‖F‖_{L^p}` when `|φ| ≤ K` for periodic continuous `φ`. -/
 theorem eLpNorm_mul_le_of_abs_le {d : ℕ} {φ F : (Fin d → ℝ) → ℝ} (hφ : IsPeriodic φ)
     (hc : Continuous φ)
-    (hF : AEStronglyMeasurable F (vol (Fin d))) {K : ℝ} (hK0 : 0 ≤ K) (hK : ∀ x, |φ x| ≤ K) (p : ℝ≥0∞) :
+    (hF : AEStronglyMeasurable F (vol (Fin d))) {K : ℝ} (hK0 : 0 ≤ K) (hK : ∀ x, |φ x| ≤ K)
+      (p : ℝ≥0∞) :
     eLpNorm (fun x ↦ φ x * F x) p (vol (Fin d))
       ≤ ENNReal.ofReal K * eLpNorm F p (vol (Fin d)) := by
   refine (hφ.eLpNorm_mul_le_supNorm_mul hc hF p).trans ?_

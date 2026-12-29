@@ -286,7 +286,8 @@ theorem isWeakWholeSpaceTransport_of_integral_eq {u w : TimeSpace d × Vel d →
   ext χ
   have hint (i : Option (Fin d)) : Integrable (fun q : TimeSpace d × Vel d ↦
       fderiv ℝ χ q.1 (EuclideanSpace.single i 1) * velocityTest φ i q.2 * u q) :=
-    (((∂_{EuclideanSpace.single i (1 : ℝ)} χ).memLp 2 two_ne_zero volume).mul_prod ENNReal.ofNat_ne_top
+    (((∂_{EuclideanSpace.single i (1 : ℝ)} χ).memLp 2 two_ne_zero volume).mul_prod
+      ENNReal.ofNat_ne_top
       ((velocityTest φ i).memLp 2 two_ne_zero volume)).integrable_mul hu
   simp only [sum_apply, lineDerivOp_apply_apply, map_neg]
   simp only [toTemperedDistribution_timeSpaceTest_apply hw,

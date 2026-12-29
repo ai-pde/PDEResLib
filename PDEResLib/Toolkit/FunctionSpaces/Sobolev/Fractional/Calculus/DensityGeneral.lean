@@ -101,7 +101,8 @@ theorem tendsto_fracDiffENorm_convolution_sub {ι : Type*} {l : Filter ι}
   set w : E → ℝ≥0∞ := fun h ↦ ‖h‖ₑ ^ ((Module.finrank ℝ E : ℝ) + s * p.toReal)
   have hu : ∀ᶠ i in l, AEStronglyMeasurable (K i ⋆[lsm, μ] g - g) μ :=
     hKi.mono fun i hi ↦
-      (YoungConvolution.aestronglyMeasurable_convolution μ _ hi.1 hg.aestronglyMeasurable).sub hg.aestronglyMeasurable
+      (YoungConvolution.aestronglyMeasurable_convolution μ _ hi.1 hg.aestronglyMeasurable).sub
+        hg.aestronglyMeasurable
   -- the increments of `K i ⋆ g - g` are `K i ⋆ g_h - g_h`
   have hinc : ∀ᶠ i in l, ∀ h, eLpNorm (fun x ↦ (K i ⋆[lsm, μ] g - g) (x + h) -
       (K i ⋆[lsm, μ] g - g) x) p μ = eLpNorm (K i ⋆[lsm, μ] gh h - gh h) p μ := by

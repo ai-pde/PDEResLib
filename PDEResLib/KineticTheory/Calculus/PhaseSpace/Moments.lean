@@ -253,9 +253,13 @@ measurable in `V`, and for every order `n` and every `p₀` there are `ε > 0` a
 `‖Dⁿ_p G(p, V)‖ ≤ b_n(V)` for `p ∈ B(p₀, ε)` and `w b_n ∈ L¹(μ)`. Moments against any `φ` with
 `|φ| ≤ C w` are then `C^∞`, with derivatives under the integral. -/
 structure LocDom (μ : Measure Ω) (w : Ω → ℝ) (G : P → Ω → ℝ) : Prop where
+  /-- `G(·, V)` is smooth for every `V`. -/
   smooth : ∀ V, ContDiff ℝ ∞ fun p ↦ G p V
+  /-- The derivatives of `G` in the parameter are a.e. strongly measurable in `V`. -/
   aesm : ∀ (n : ℕ) (p : P),
     AEStronglyMeasurable (fun V ↦ iteratedFDeriv ℝ n (fun q ↦ G q V) p) μ
+  /-- The derivatives of order `n` are dominated near every `p₀` by a function `b` with `w b ∈
+  L¹(μ)`. -/
   dom : ∀ (n : ℕ) (p₀ : P), ∃ ε > 0, ∃ b : Ω → ℝ, Integrable (fun V ↦ w V * b V) μ ∧
     ∀ p ∈ ball p₀ ε, ∀ V, ‖iteratedFDeriv ℝ n (fun q ↦ G q V) p‖ ≤ b V
 

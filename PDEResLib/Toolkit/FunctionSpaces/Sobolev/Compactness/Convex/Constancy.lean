@@ -207,6 +207,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] {Ω : Opens E}
   {p : ℝ≥0∞} [Fact (1 ≤ p)] {k : ℕ}
 
+omit [Fact (1 ≤ p)] in
 /-- **A Sobolev function with zero differential on a connected open set is constant**: if
 `u ∈ W^{k,p}(Ω; F)`, `k ≥ 1`, has `Du = 0` (`WkpSpace.derivLp 1 hk u = 0`) and `Ω` is
 preconnected, then `u` is a.e. equal on `Ω` to a constant. -/

@@ -272,8 +272,8 @@ theorem isSystemOn_of_augmented {ζ₁ ζ₂ c Cb : ℝ} (hL : LWPHolds H ζ₁ 
   -- the regular family `G` and its hydrodynamic and micro parts
   obtain ⟨G, hG, hGrot, hG0, hGF, hGev⟩ :=
     rf_exists_family H hL hB' hδ hδ1 hW1hat hball hsol hcl hreg0 hrot0 hT'
-  obtain ⟨hFEfam, hFEloc⟩ := rf_FE_family hB' hG hGrot
-  obtain ⟨hPm, hPmrot⟩ := rf_projMicro_family hB' hG hGrot
+  obtain ⟨hFEfam, hFEloc⟩ := rf_FE_family hG hGrot
+  obtain ⟨hPm, hPmrot⟩ := rf_projMicro_family hG hGrot
   have hGS : ∀ τ X, IsSchwartzFn (G τ X) := fun τ X ↦
     (hG.isPhaseRegular τ).schwartzFn X
   have hdec : ∀ τ, G τ = fun X V ↦ B'.projMicro τ (G τ) X V + B'.FM τ (B'.FE τ (G τ)) X V := by
@@ -322,8 +322,8 @@ theorem isSystemOn_of_augmented {ζ₁ ζ₂ c Cb : ℝ} (hL : LWPHolds H ζ₁ 
       rw [hderiv, hLE, hK]
       abel
     · -- (9.39b) from Lemma 6.2 for families
-      have hex := rf_projMicro_residual_exact (landau γ hγ hc ht) hB' (ε₀ := δ)
-        hG hs.1 X V
+      have hex := rf_projMicro_residual_exact (landau γ hγ hc ht) (B' := B')
+        (ε₀ := δ) hG hs.1 X V
       rw [hres] at hex
       have hpm0 : ∀ k : MacroField, B'.projMicro s (B'.FM s k) X V = 0 := fun k ↦ by
         have h := B'.projMicro_add_FM_bs (g := fun _ _ ↦ 0) (fun _ ↦ ⟨0, rfl⟩)
@@ -453,7 +453,7 @@ the family for `T' = 2`, on `(0, n)` the one for `T' = n`) and the steps of
 T)`, `M = b(N)`), with `‖∂_s^j F_E g‖_{Xⁿ}`, `‖∂_s^j P_m g‖_{Yⁿ}` bounded by `Σ_{i ≤ j} ‖∂_s^i
 g‖_{Y^{n'}}` (the `s`-dependence of `M₁`, `Φᵢ`), `A2_uniform`, and `s = 0` by
 continuity of the glued family. -/
-theorem system_of_augmented (hadm : Admissible γ B.r) {ζ₁ ζ₂ c Cb : ℝ}
+theorem system_of_augmented {ζ₁ ζ₂ c Cb : ℝ}
     (hL : LWPHolds H ζ₁ ζ₂ c Cb) :
     ∀ δ, 0 < δ → δ ≤ 1 → ∀ (hR : 1 ≤ δ ^ (-ellR γ B.r)),
       let B' := B.atScale (landau γ hγ hc ht) δ hR
@@ -507,7 +507,7 @@ theorem fixedPoint_solvable (hadm : Admissible γ B.r) (hν : Par.NuAdmissible W
   have hδa' : δ < δa := lt_of_lt_of_le hδ₁ (min_le_left _ _)
   have hδ1 : δ ≤ 1 := (lt_of_lt_of_le hδ₁ (min_le_right _ _)).le
   obtain ⟨Cs, hCs0, hCs⟩ :=
-    system_of_augmented H hadm hL δ hδ hδ1 hR W1in Fmin hW1r hW1rad hFr hFm hFrot
+    system_of_augmented H hL δ hδ hδ1 hR W1in Fmin hW1r hW1rad hFr hFm hFrot
   refine ⟨Cs, hCs0, fun W1hat hW1hat hball hin ↦ ?_⟩
   obtain ⟨hF0r, hF0s, ζ, hζ, hb⟩ :=
     hapr δ hδ hδa' hR W1in Fmin hsm hW1r hW1rad hFr hFm hFrot W1hat hW1hat hball
@@ -1116,6 +1116,127 @@ theorem hydro_energy_limit {R Rinf Cinf : ℝ}
 
 end HydroGeneric
 
+/-- Gaussian upper bound of the initial data (step in the proof of `initial_data_properties`). -/
+private theorem initial_data_properties_step2 {C δ : ℝ} (hR : 1 ≤ δ ^ (-ellR γ B.r))
+    {W1 : ℝ → MacroField} {Fm : ℝ → PhaseFn} (hcon : IsConstructed H δ hR C W1 Fm)
+    {fin : Vel 3 → Vel 3 → ℝ} {B' : Background} {l : ℝ} (hl : l = lInit B.r) {W2 : MacroField}
+    {R : ℝ} (hW2zero : ∀ X : Vel 3, R ≤ ‖X‖ → W2 X = 0) (hW2c : ContDiff ℝ ∞ W2) (hδ0 : 0 < δ)
+    (hfin : ∀ x v, fin x v = B'.M 0 x v + √(B'.M1 0 x v) * (δ ^ (2 / 3 : ℝ) * FmPos B' l x v + B'.FM
+    0 W2 x v)) (hr : 1 < B.P.r)
+    {c₀ C₀ : ℝ} (hc₀pos : 0 < c₀) (hCs : ∀ X, c₀ ≤ B'.Cs 0 X ∧ B'.Cs 0 X ≤ C₀) (hC₀pos : 0 < C₀)
+    {KU' : ℝ} (hU : ∀ X, ‖B'.Ubar X‖ ≤ KU') :
+    ∃ c K, 0 < K ∧ ∀ (x v : Vel 3), fin x v ≤ c * rexp (-K * ‖v‖ ^ 2) := by
+  -- Gaussian decay in `v`
+  have hb : ∀ i, ∃ K, 0 ≤ K ∧ ∀ w, |refBasis i w| ≤ K := fun i ↦
+    bounded_of_isSchwartzFn (Implosion.isSchwartzFn_refBasis_lb i)
+  choose Kb hKb0 hKb using hb
+  obtain ⟨KG, hKG0, hKG⟩ := bounded_of_isSchwartzFn isSchwartzFn_Gpos
+  have hcoef : ∀ i, ∃ K, 0 ≤ K ∧ ∀ X, ‖Background.fmCoef (W2 X) i‖ ≤ K := fun i ↦
+    bounded_of_vanish (R := R) ((contDiff_fmCoef i).continuous.comp hW2c.continuous)
+      (fun X (hX : R ≤ ‖X‖) ↦ by
+        simp only [hW2zero X hX]; fin_cases i <;> simp [Background.fmCoef])
+  choose Kc hKc0 hKc using hcoef
+  set cμ := √((2 * π * (3 / 5)) ^ (-(3 : ℝ) / 2)) with hcμ
+  have hsμ : ∀ w, √(mu w) = cμ * gauss (5 / 12) w := fun w ↦ congrFun sqrt_mu_eq_gauss w
+  have hgauss1 : ∀ w, gauss (5 / 12) w ≤ 1 := fun w ↦ by
+    unfold gauss; rw [Real.exp_le_one_iff]; nlinarith [sq_nonneg ‖w‖]
+  have hgauss0 : ∀ w, 0 ≤ gauss (5 / 12) w := fun w ↦ (Real.exp_pos _).le
+  set Kbr := cμ + (c₀ ^ 3)⁻¹ * (KG + ∑ i, Kc i * Kb i) with hKbr
+  have hrep : ∀ X V, fin X V = √(mu (B'.Vring 0 X V)) * (√(mu (B'.Vring 0 X V)) +
+      (B'.Cs 0 X ^ 3)⁻¹ * (δ ^ (2 / 3 : ℝ) * bracket X ^ (-l) * Gpos (B'.Vring 0 X V) +
+        ∑ i, Background.fmCoef (W2 X) i * refBasis i (B'.Vring 0 X V))) := by
+    intro X V
+    have hC := B'.Cs_pos 0 X
+    have hsq : B'.Cs 0 X ^ (-(3 / 2 : ℝ)) * B'.Cs 0 X ^ (-(3 / 2 : ℝ)) =
+        (B'.Cs 0 X ^ 3)⁻¹ := by
+      rw [← Real.rpow_add hC, ← Real.rpow_natCast, ← Real.rpow_neg hC.le]; norm_num
+    have hmu := Real.mul_self_sqrt (Implosion.mu_pos_lb (B'.Vring 0 X V)).le
+    have hS : ∑ i, Background.fmCoef (W2 X) i * B'.basis i 0 X V =
+        B'.Cs 0 X ^ (-(3 / 2 : ℝ)) *
+          ∑ i, Background.fmCoef (W2 X) i * refBasis i (B'.Vring 0 X V) := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ ↦ by rw [Implosion.SymCalcT.basis_eq_rpow]; ring
+    rw [hfin, FmPos_eq, Background.FM_eq_sum, hS, sqrt_M1_eq, B'.M_eq_mu]
+    linear_combination (-1 : ℝ) * hmu + (√(mu (B'.Vring 0 X V)) *
+      (δ ^ (2 / 3 : ℝ) * bracket X ^ (-l) * Gpos (B'.Vring 0 X V) +
+        ∑ i, Background.fmCoef (W2 X) i * refBasis i (B'.Vring 0 X V))) * hsq
+  have hδ1 : δ ^ (2 / 3 : ℝ) ≤ 1 :=
+    Real.rpow_le_one hδ0.le hcon.delta_le (by norm_num)
+  have hl0 : 0 ≤ l := by rw [hl]; unfold lInit; linarith
+  have hbr : ∀ X V, |√(mu (B'.Vring 0 X V)) + (B'.Cs 0 X ^ 3)⁻¹ *
+      (δ ^ (2 / 3 : ℝ) * bracket X ^ (-l) * Gpos (B'.Vring 0 X V) +
+        ∑ i, Background.fmCoef (W2 X) i * refBasis i (B'.Vring 0 X V))| ≤ Kbr := by
+    intro X V
+    have hC := B'.Cs_pos 0 X
+    have h1 : |√(mu (B'.Vring 0 X V))| ≤ cμ := by
+      rw [abs_of_nonneg (Real.sqrt_nonneg _), hsμ]
+      have := hgauss1 (B'.Vring 0 X V)
+      have hcμ0 : 0 ≤ cμ := Real.sqrt_nonneg _
+      nlinarith
+    have hj : bracket X ^ (-l) ≤ 1 :=
+      Real.rpow_le_one_of_one_le_of_nonpos (one_le_bracket X) (by linarith)
+    have hj0 : 0 ≤ bracket X ^ (-l) := Real.rpow_nonneg (bracket_pos X).le _
+    have h2 : |δ ^ (2 / 3 : ℝ) * bracket X ^ (-l) * Gpos (B'.Vring 0 X V)| ≤ KG := by
+      rw [abs_mul, abs_mul, abs_of_nonneg (Real.rpow_nonneg hδ0.le _), abs_of_nonneg hj0]
+      have := hKG (B'.Vring 0 X V)
+      have h3 : δ ^ (2 / 3 : ℝ) * bracket X ^ (-l) ≤ 1 :=
+        (mul_le_of_le_one_left hj0 hδ1).trans hj
+      linarith [mul_le_mul h3 this (abs_nonneg _) zero_le_one]
+    have h4 : |∑ i, Background.fmCoef (W2 X) i * refBasis i (B'.Vring 0 X V)| ≤
+        ∑ i, Kc i * Kb i := by
+      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+      rw [abs_mul]
+      exact mul_le_mul (by simpa using hKc i X) (hKb i _) (abs_nonneg _) (hKc0 i)
+    have h5 : (B'.Cs 0 X ^ 3)⁻¹ ≤ (c₀ ^ 3)⁻¹ :=
+      inv_anti₀ (by positivity) (pow_le_pow_left₀ hc₀pos.le (hCs X).1 3)
+    have h6 : 0 ≤ (B'.Cs 0 X ^ 3)⁻¹ := by positivity
+    calc _ ≤ |√(mu (B'.Vring 0 X V))| + |(B'.Cs 0 X ^ 3)⁻¹ *
+          (δ ^ (2 / 3 : ℝ) * bracket X ^ (-l) * Gpos (B'.Vring 0 X V) +
+            ∑ i, Background.fmCoef (W2 X) i * refBasis i (B'.Vring 0 X V))| := abs_add_le _ _
+      _ ≤ cμ + (c₀ ^ 3)⁻¹ * (KG + ∑ i, Kc i * Kb i) := by
+        gcongr
+        rw [abs_mul, abs_of_nonneg h6]
+        exact mul_le_mul h5 ((abs_add_le _ _).trans (add_le_add h2 h4)) (abs_nonneg _)
+          (by positivity)
+  have hKbr0 : 0 ≤ Kbr := (abs_nonneg _).trans (hbr 0 0)
+  refine ⟨cμ * Kbr * Real.exp (5 / 12 * (C₀⁻¹) ^ 2 * KU' ^ 2), 5 / 24 * (C₀⁻¹) ^ 2,
+    by positivity, fun X V ↦ ?_⟩
+  have hC := B'.Cs_pos 0 X
+  have hV1 : (C₀⁻¹) ^ 2 * (‖V‖ ^ 2 / 2 - KU' ^ 2) ≤ ‖B'.Vring 0 X V‖ ^ 2 := by
+    have hn : ‖B'.Vring 0 X V‖ = (B'.Cs 0 X)⁻¹ * ‖V - B'.Ubar X‖ := by
+      rw [Background.Vring, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hC)]
+    have hi : C₀⁻¹ ≤ (B'.Cs 0 X)⁻¹ := inv_anti₀ hC (hCs X).2
+    have h1 : ‖V‖ ≤ ‖V - B'.Ubar X‖ + ‖B'.Ubar X‖ := by
+      have := norm_add_le (V - B'.Ubar X) (B'.Ubar X); simpa using this
+    have h2 := hU X
+    have h3 : ‖V‖ ^ 2 / 2 - KU' ^ 2 ≤ ‖V - B'.Ubar X‖ ^ 2 := by
+      have hs1 := pow_le_pow_left₀ (norm_nonneg V) h1 2
+      have hs2 := pow_le_pow_left₀ (norm_nonneg _) h2 2
+      linarith [sq_nonneg (‖V - B'.Ubar X‖ - ‖B'.Ubar X‖)]
+    rw [hn, mul_pow]
+    have h4 : (C₀⁻¹) ^ 2 ≤ ((B'.Cs 0 X)⁻¹) ^ 2 := pow_le_pow_left₀ (by positivity) hi 2
+    rcases le_total 0 (‖V‖ ^ 2 / 2 - KU' ^ 2) with h5 | h5
+    · calc (C₀⁻¹) ^ 2 * (‖V‖ ^ 2 / 2 - KU' ^ 2) ≤ ((B'.Cs 0 X)⁻¹) ^ 2 * ‖V - B'.Ubar X‖ ^ 2 :=
+          mul_le_mul h4 h3 h5 (by positivity)
+        _ = _ := rfl
+    · exact (mul_nonpos_of_nonneg_of_nonpos (sq_nonneg _) h5).trans (by positivity)
+  have hgV : gauss (5 / 12) (B'.Vring 0 X V) ≤
+      Real.exp (5 / 12 * (C₀⁻¹) ^ 2 * KU' ^ 2) * Real.exp (-(5 / 24 * (C₀⁻¹) ^ 2) * ‖V‖ ^ 2) := by
+    rw [← Real.exp_add, gauss]
+    exact Real.exp_le_exp.mpr (by linarith [hV1])
+  calc fin X V ≤ |fin X V| := le_abs_self _
+    _ = √(mu (B'.Vring 0 X V)) * |√(mu (B'.Vring 0 X V)) + (B'.Cs 0 X ^ 3)⁻¹ *
+        (δ ^ (2 / 3 : ℝ) * bracket X ^ (-l) * Gpos (B'.Vring 0 X V) +
+          ∑ i, Background.fmCoef (W2 X) i * refBasis i (B'.Vring 0 X V))| := by
+        rw [hrep, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]
+    _ ≤ (cμ * gauss (5 / 12) (B'.Vring 0 X V)) * Kbr :=
+        mul_le_mul (le_of_eq (hsμ _)) (hbr X V) (abs_nonneg _)
+          (mul_nonneg (Real.sqrt_nonneg _) (hgauss0 _))
+    _ ≤ cμ * (Real.exp (5 / 12 * (C₀⁻¹) ^ 2 * KU' ^ 2) *
+          Real.exp (-(5 / 24 * (C₀⁻¹) ^ 2) * ‖V‖ ^ 2)) * Kbr := by
+        gcongr
+    _ = _ := by ring
+
 /-- **Step 1 of the proof of Theorem 1.1** ((9.20)–(9.25)): properties of the initial datum
 `f_in = f(0)`. The energy density converges to a positive constant at infinity (not to `0`, see the
 module docstring). -/
@@ -1250,116 +1371,8 @@ theorem initial_data_properties (hadm : Admissible γ B.r) (hsupp : MacroInitial
         √(B'.M1 0 p.1 p.2) * (δ ^ (2 / 3 : ℝ) * FmPos B' l p.1 p.2 + B'.FM 0 W2 p.1 p.2) := by
       funext p; rw [hfin]
     rw [e]; exact h
-  · -- Gaussian decay in `v`
-    have hb : ∀ i, ∃ K, 0 ≤ K ∧ ∀ w, |refBasis i w| ≤ K := fun i ↦
-      bounded_of_isSchwartzFn (Implosion.isSchwartzFn_refBasis_lb i)
-    choose Kb hKb0 hKb using hb
-    obtain ⟨KG, hKG0, hKG⟩ := bounded_of_isSchwartzFn isSchwartzFn_Gpos
-    have hcoef : ∀ i, ∃ K, 0 ≤ K ∧ ∀ X, ‖Background.fmCoef (W2 X) i‖ ≤ K := fun i ↦
-      bounded_of_vanish (R := R) ((contDiff_fmCoef i).continuous.comp hW2c.continuous)
-        (fun X (hX : R ≤ ‖X‖) ↦ by
-          simp only [hW2zero X hX]; fin_cases i <;> simp [Background.fmCoef])
-    choose Kc hKc0 hKc using hcoef
-    set cμ := √((2 * π * (3 / 5)) ^ (-(3 : ℝ) / 2)) with hcμ
-    have hsμ : ∀ w, √(mu w) = cμ * gauss (5 / 12) w := fun w ↦ congrFun sqrt_mu_eq_gauss w
-    have hgauss1 : ∀ w, gauss (5 / 12) w ≤ 1 := fun w ↦ by
-      unfold gauss; rw [Real.exp_le_one_iff]; nlinarith [sq_nonneg ‖w‖]
-    have hgauss0 : ∀ w, 0 ≤ gauss (5 / 12) w := fun w ↦ (Real.exp_pos _).le
-    set Kbr := cμ + (c₀ ^ 3)⁻¹ * (KG + ∑ i, Kc i * Kb i) with hKbr
-    have hrep : ∀ X V, fin X V = √(mu (B'.Vring 0 X V)) * (√(mu (B'.Vring 0 X V)) +
-        (B'.Cs 0 X ^ 3)⁻¹ * (δ ^ (2 / 3 : ℝ) * bracket X ^ (-l) * Gpos (B'.Vring 0 X V) +
-          ∑ i, Background.fmCoef (W2 X) i * refBasis i (B'.Vring 0 X V))) := by
-      intro X V
-      have hC := B'.Cs_pos 0 X
-      have hsq : B'.Cs 0 X ^ (-(3 / 2 : ℝ)) * B'.Cs 0 X ^ (-(3 / 2 : ℝ)) =
-          (B'.Cs 0 X ^ 3)⁻¹ := by
-        rw [← Real.rpow_add hC, ← Real.rpow_natCast, ← Real.rpow_neg hC.le]; norm_num
-      have hmu := Real.mul_self_sqrt (Implosion.mu_pos_lb (B'.Vring 0 X V)).le
-      have hS : ∑ i, Background.fmCoef (W2 X) i * B'.basis i 0 X V =
-          B'.Cs 0 X ^ (-(3 / 2 : ℝ)) *
-            ∑ i, Background.fmCoef (W2 X) i * refBasis i (B'.Vring 0 X V) := by
-        rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl fun i _ ↦ by rw [Implosion.SymCalcT.basis_eq_rpow]; ring
-      rw [hfin, FmPos_eq, Background.FM_eq_sum, hS, sqrt_M1_eq, B'.M_eq_mu]
-      linear_combination (-1 : ℝ) * hmu + (√(mu (B'.Vring 0 X V)) *
-        (δ ^ (2 / 3 : ℝ) * bracket X ^ (-l) * Gpos (B'.Vring 0 X V) +
-          ∑ i, Background.fmCoef (W2 X) i * refBasis i (B'.Vring 0 X V))) * hsq
-    have hδ1 : δ ^ (2 / 3 : ℝ) ≤ 1 :=
-      Real.rpow_le_one hδ0.le hcon.delta_le (by norm_num)
-    have hl0 : 0 ≤ l := by rw [hl]; unfold lInit; linarith
-    have hbr : ∀ X V, |√(mu (B'.Vring 0 X V)) + (B'.Cs 0 X ^ 3)⁻¹ *
-        (δ ^ (2 / 3 : ℝ) * bracket X ^ (-l) * Gpos (B'.Vring 0 X V) +
-          ∑ i, Background.fmCoef (W2 X) i * refBasis i (B'.Vring 0 X V))| ≤ Kbr := by
-      intro X V
-      have hC := B'.Cs_pos 0 X
-      have h1 : |√(mu (B'.Vring 0 X V))| ≤ cμ := by
-        rw [abs_of_nonneg (Real.sqrt_nonneg _), hsμ]
-        have := hgauss1 (B'.Vring 0 X V)
-        have hcμ0 : 0 ≤ cμ := Real.sqrt_nonneg _
-        nlinarith
-      have hj : bracket X ^ (-l) ≤ 1 :=
-        Real.rpow_le_one_of_one_le_of_nonpos (one_le_bracket X) (by linarith)
-      have hj0 : 0 ≤ bracket X ^ (-l) := Real.rpow_nonneg (bracket_pos X).le _
-      have h2 : |δ ^ (2 / 3 : ℝ) * bracket X ^ (-l) * Gpos (B'.Vring 0 X V)| ≤ KG := by
-        rw [abs_mul, abs_mul, abs_of_nonneg (Real.rpow_nonneg hδ0.le _), abs_of_nonneg hj0]
-        have := hKG (B'.Vring 0 X V)
-        have h3 : δ ^ (2 / 3 : ℝ) * bracket X ^ (-l) ≤ 1 :=
-          (mul_le_of_le_one_left hj0 hδ1).trans hj
-        linarith [mul_le_mul h3 this (abs_nonneg _) zero_le_one]
-      have h4 : |∑ i, Background.fmCoef (W2 X) i * refBasis i (B'.Vring 0 X V)| ≤
-          ∑ i, Kc i * Kb i := by
-        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
-        rw [abs_mul]
-        exact mul_le_mul (by simpa using hKc i X) (hKb i _) (abs_nonneg _) (hKc0 i)
-      have h5 : (B'.Cs 0 X ^ 3)⁻¹ ≤ (c₀ ^ 3)⁻¹ :=
-        inv_anti₀ (by positivity) (pow_le_pow_left₀ hc₀pos.le (hCs X).1 3)
-      have h6 : 0 ≤ (B'.Cs 0 X ^ 3)⁻¹ := by positivity
-      calc _ ≤ |√(mu (B'.Vring 0 X V))| + |(B'.Cs 0 X ^ 3)⁻¹ *
-            (δ ^ (2 / 3 : ℝ) * bracket X ^ (-l) * Gpos (B'.Vring 0 X V) +
-              ∑ i, Background.fmCoef (W2 X) i * refBasis i (B'.Vring 0 X V))| := abs_add_le _ _
-        _ ≤ cμ + (c₀ ^ 3)⁻¹ * (KG + ∑ i, Kc i * Kb i) := by
-          gcongr
-          rw [abs_mul, abs_of_nonneg h6]
-          exact mul_le_mul h5 ((abs_add_le _ _).trans (add_le_add h2 h4)) (abs_nonneg _)
-            (by positivity)
-    have hKbr0 : 0 ≤ Kbr := (abs_nonneg _).trans (hbr 0 0)
-    refine ⟨cμ * Kbr * Real.exp (5 / 12 * (C₀⁻¹) ^ 2 * KU' ^ 2), 5 / 24 * (C₀⁻¹) ^ 2,
-      by positivity, fun X V ↦ ?_⟩
-    have hC := B'.Cs_pos 0 X
-    have hV1 : (C₀⁻¹) ^ 2 * (‖V‖ ^ 2 / 2 - KU' ^ 2) ≤ ‖B'.Vring 0 X V‖ ^ 2 := by
-      have hn : ‖B'.Vring 0 X V‖ = (B'.Cs 0 X)⁻¹ * ‖V - B'.Ubar X‖ := by
-        rw [Background.Vring, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hC)]
-      have hi : C₀⁻¹ ≤ (B'.Cs 0 X)⁻¹ := inv_anti₀ hC (hCs X).2
-      have h1 : ‖V‖ ≤ ‖V - B'.Ubar X‖ + ‖B'.Ubar X‖ := by
-        have := norm_add_le (V - B'.Ubar X) (B'.Ubar X); simpa using this
-      have h2 := hU X
-      have h3 : ‖V‖ ^ 2 / 2 - KU' ^ 2 ≤ ‖V - B'.Ubar X‖ ^ 2 := by
-        have hs1 := pow_le_pow_left₀ (norm_nonneg V) h1 2
-        have hs2 := pow_le_pow_left₀ (norm_nonneg _) h2 2
-        linarith [sq_nonneg (‖V - B'.Ubar X‖ - ‖B'.Ubar X‖)]
-      rw [hn, mul_pow]
-      have h4 : (C₀⁻¹) ^ 2 ≤ ((B'.Cs 0 X)⁻¹) ^ 2 := pow_le_pow_left₀ (by positivity) hi 2
-      rcases le_total 0 (‖V‖ ^ 2 / 2 - KU' ^ 2) with h5 | h5
-      · calc (C₀⁻¹) ^ 2 * (‖V‖ ^ 2 / 2 - KU' ^ 2) ≤ ((B'.Cs 0 X)⁻¹) ^ 2 * ‖V - B'.Ubar X‖ ^ 2 :=
-            mul_le_mul h4 h3 h5 (by positivity)
-          _ = _ := rfl
-      · exact (mul_nonpos_of_nonneg_of_nonpos (sq_nonneg _) h5).trans (by positivity)
-    have hgV : gauss (5 / 12) (B'.Vring 0 X V) ≤
-        Real.exp (5 / 12 * (C₀⁻¹) ^ 2 * KU' ^ 2) * Real.exp (-(5 / 24 * (C₀⁻¹) ^ 2) * ‖V‖ ^ 2) := by
-      rw [← Real.exp_add, gauss]
-      exact Real.exp_le_exp.mpr (by linarith [hV1])
-    calc fin X V ≤ |fin X V| := le_abs_self _
-      _ = √(mu (B'.Vring 0 X V)) * |√(mu (B'.Vring 0 X V)) + (B'.Cs 0 X ^ 3)⁻¹ *
-          (δ ^ (2 / 3 : ℝ) * bracket X ^ (-l) * Gpos (B'.Vring 0 X V) +
-            ∑ i, Background.fmCoef (W2 X) i * refBasis i (B'.Vring 0 X V))| := by
-          rw [hrep, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]
-      _ ≤ (cμ * gauss (5 / 12) (B'.Vring 0 X V)) * Kbr :=
-          mul_le_mul (le_of_eq (hsμ _)) (hbr X V) (abs_nonneg _)
-            (mul_nonneg (Real.sqrt_nonneg _) (hgauss0 _))
-      _ ≤ cμ * (Real.exp (5 / 12 * (C₀⁻¹) ^ 2 * KU' ^ 2) *
-            Real.exp (-(5 / 24 * (C₀⁻¹) ^ 2) * ‖V‖ ^ 2)) * Kbr := by
-          gcongr
-      _ = _ := by ring
+  · exact initial_data_properties_step2 H hR hcon hl hW2zero hW2c hδ0 hfin hr hc₀pos
+      hCs hC₀pos hU
   · -- the density is bounded above and below
     have hmc : Continuous (fun X ↦ B'.Cs 0 X ^ 3 + (W2 X).2.1 + (W2 X).2.2) :=
       (((Background.SpAux.contDiff_Cs B' 0).continuous.pow 3).add

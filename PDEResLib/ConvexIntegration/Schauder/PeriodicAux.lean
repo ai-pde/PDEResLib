@@ -235,7 +235,8 @@ theorem sq_mul_le_integral_sq {n : ℕ} {g : (Fin (n + 1) → ℝ) → ℝ} (hg 
   set c : Fin (n + 1) → ℝ := x - fun _ ↦ r with hc_def
   set p : Fin (n + 1) → ℝ := fun _ ↦ r with hp
   have hg2 : IsPeriodic fun y ↦ g y ^ 2 := hg.comp' (· ^ 2)
-  have hcont : Continuous fun y ↦ g (c + y) ^ 2 := (hc.comp (continuous_const.add continuous_id)).pow 2
+  have hcont : Continuous fun y ↦ g (c + y) ^ 2 :=
+    (hc.comp (continuous_const.add continuous_id)).pow 2
   have hball : Metric.ball p r ⊆ cube (Fin (n + 1)) := by
     intro y hy
     rw [mem_cube_iff]
@@ -335,7 +336,8 @@ theorem supNorm_le_of_zero_mean {n : ℕ} {u : (Fin (n + 1) → ℝ) → ℝ} (h
       ≤ (∑ j, supNorm (pd j (pd i u))) * dist y z := fun i ↦
     dist_le_of_pd_le ((contDiff_pd_smooth hu i).differentiable (by simp)) fun j x ↦ by
       rw [← Real.norm_eq_abs]
-      exact ((hpdp i).pd j).norm_le_supNorm (contDiff_pd_smooth (contDiff_pd_smooth hu i) j).continuous x
+      exact ((hpdp i).pd j).norm_le_supNorm
+        (contDiff_pd_smooth (contDiff_pd_smooth hu i) j).continuous x
   have hLiL : ∀ i, (∑ j, supNorm (pd j (pd i u))) ≤ L := fun i ↦
     Finset.single_le_sum (f := fun i ↦ ∑ j, supNorm (pd j (pd i u)))
       (fun i _ ↦ Finset.sum_nonneg fun j _ ↦ supNorm_nonneg _) (Finset.mem_univ i)
@@ -371,7 +373,8 @@ theorem supNorm_le_of_zero_mean {n : ℕ} {u : (Fin (n + 1) → ℝ) → ℝ} (h
     supNorm_le (by have := hpt i 0; linarith [abs_nonneg (pd i u 0)]) fun x ↦ by
       rw [Real.norm_eq_abs]; exact hpt i x
   obtain ⟨x₀, hx₀⟩ := exists_eq_zero_of_integral_eq_zero hu.continuous h0
-  have hlipu : ∀ y z, dist y z ≤ 1 → dist (u y) (u z) ≤ (∑ i, supNorm (pd i u)) * dist y z ^ (1 : ℝ) :=
+  have hlipu : ∀ y z, dist y z ≤ 1 → dist (u y) (u z) ≤
+      (∑ i, supNorm (pd i u)) * dist y z ^ (1 : ℝ) :=
     fun y z _ ↦ by
       rw [Real.rpow_one]
       exact dist_le_of_pd_le (hu.differentiable (by simp)) (fun j x ↦ by

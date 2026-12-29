@@ -398,7 +398,8 @@ theorem XnNorm_error_le (k : ℕ) {η : ℝ} (hη : η ≤ etaBar B.r) (ϖ : ℝ
     have hQ0 : 0 ≤ Q := by positivity
     -- the top-order terms
     have hT : topPair (2 * k) W W X = ‖lapIter k U X‖ ^ 2 + lapIter k P X ^ 2 := by
-      simp only [topPair, ite_eq_left (even_two_mul k), Nat.mul_div_cancel_left k two_pos, macroPair,
+      simp only [topPair, ite_eq_left (even_two_mul k),
+        Nat.mul_div_cancel_left k two_pos, macroPair,
         hW, LapAux.lapIter_zero, real_inner_self_eq_norm_sq]
       ring
     have hM : macroPair id id W W X = ‖U X‖ ^ 2 + P X ^ 2 := by

@@ -105,7 +105,8 @@ theorem exists_approx_fixedPoint {K : Set X} (hconv : Convex ℝ K) (hne : K.Non
   obtain ⟨w, hw, hfix⟩ :=
     FixedPoint.Brouwer.exists_fixedPoint_of_isCompact_of_convex_of_finiteDimensional
       hΔcomp hΔconv
-      ⟨Pi.single ⟨i₀, hi₀T⟩ 1, (Pi.single_nonneg.mpr zero_le_one : (0 : T → ℝ) ≤ _), by simp⟩ hhc hhmaps
+      ⟨Pi.single ⟨i₀, hi₀T⟩ 1, (Pi.single_nonneg.mpr zero_le_one : (0 : T → ℝ) ≤ _), by
+        simp⟩ hhc hhmaps
   -- the fixed point `x = L w`
   · refine ⟨L w, hLK w hw, ?_⟩
     set v := A (L w) with hvdef

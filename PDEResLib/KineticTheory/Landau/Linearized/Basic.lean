@@ -46,7 +46,8 @@ standing assumption of `KineticTheory/Landau/Operator/FluxIdentity.lean`; BCGJVY
   `integral_linOp_mul_self_nonpos` (`∫ (L_M g) g ≤ 0` for `ρ ≥ 0`).
 * Null space: `linOp_sqrtMaxwellian_mul` (`L_M(M₁^{1/2} p) = 0` for every collision invariant
   `p`), `linOp_macroBasis` (`L_M Φᵢ = 0`, (2.20)), `linOp_macroProj` (`L_M P_M g = 0`). The converse
-  inclusion is part of the coercivity hypothesis (`KineticTheory/Landau/Linearized/Coercivity.lean`).
+  inclusion is part of the coercivity hypothesis
+  (`KineticTheory/Landau/Linearized/Coercivity.lean`).
 * Bilinearity: `landauFlux_add_left/right`, `linOp_add` (on `C²_c`), `linOp_const_mul`,
   `collision_const_mul_left/right` (unconditional).
 -/

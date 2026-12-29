@@ -172,8 +172,11 @@ theorem dd_pairSum (j : Fin 3) (L : List (PhaseFn × PhaseFn))
 /-- An abstract regularity class: closed under `∂_{Xⱼ}` with weight `+2`, smooth, with
 `µ^{1/2}`-Schwartz-family slices. -/
 structure IsCls (C : ℝ → PhaseFn → Prop) : Prop where
+  /-- The members of the class are smooth. -/
   sm : ∀ {a A}, C a A → Sm A
+  /-- The members of the class have `µ^{1/2}`-Schwartz-family slices. -/
   sf : ∀ {a A}, C a A → SF A
+  /-- The class is closed under `∂_{Xⱼ}`, which raises the weight by `2`. -/
   pdX : ∀ {a A} (j : Fin 3), C a A → C (a + 2) (pdX j A)
 
 /-- `∂^α_X Γ̂(A, B)` is a sum of `Γ̂(A', B')` with `A' ∈ C₁ a'`, `B' ∈ C₂ b'`,

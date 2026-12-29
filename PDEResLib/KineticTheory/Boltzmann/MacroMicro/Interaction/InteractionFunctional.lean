@@ -17,6 +17,7 @@ density, momentum and temperature rows. -/
 def momentInteractionBilin (c : I → ℝ) (P Q : I → E →L[ℝ] L) : E →L[ℝ] E →L[ℝ] ℝ :=
   ∑ i, c i • (innerSL ℝ : L →L[ℝ] L →L[ℝ] ℝ).bilinearComp (P i) (Q i)
 
+/-- The interaction form is the weighted sum of the inner products of the moments. -/
 theorem momentInteractionBilin_apply (c : I → ℝ) (P Q : I → E →L[ℝ] L) (u v : E) :
     momentInteractionBilin c P Q u v = ∑ i, c i * ⟪P i u, Q i v⟫ := by
   simp only [momentInteractionBilin, sum_apply, smul_apply, smul_eq_mul,
@@ -34,6 +35,7 @@ def momentInteractionPullback {F : Type*} [NormedAddCommGroup F] [NormedSpace �
     (R : F →L[ℝ] E) (I₀ : E →L[ℝ] E →L[ℝ] ℝ) : F →L[ℝ] F →L[ℝ] ℝ :=
   ((ContinuousLinearMap.compL ℝ F E ℝ).flip R).comp (I₀.comp R)
 
+/-- The pullback of an interaction form along `R` is the form applied to `R u` and `R v`. -/
 @[simp]
 theorem momentInteractionPullback_apply {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (R : F →L[ℝ] E) (I₀ : E →L[ℝ] E →L[ℝ] ℝ) (u v : F) :

@@ -118,7 +118,8 @@ theorem eLpNorm_two_lintegral_mul_sub_le {K L : E → ℝ≥0∞} (hK : AEMeasur
     eLpNorm (fun ξ ↦ ∫⁻ η, K η * L (ξ - η)) 2 volume ≤ (∫⁻ η, K η) * eLpNorm L 2 volume := by
   have h := eLpNorm_lintegral_mul_sub_le hK hL.aemeasurable (p := 2) (r := 1) (q := 2)
     one_le_two le_rfl two_pos (by norm_num)
-  rw [ENNReal.ofReal_one, ENNReal.ofReal_ofNat, eLpNorm_one_eq_lintegral_eNorm hK.aestronglyMeasurable] at h
+  rw [ENNReal.ofReal_one, ENNReal.ofReal_ofNat,
+    eLpNorm_one_eq_lintegral_eNorm hK.aestronglyMeasurable] at h
   simpa only [eNorm_eq_self] using h
 
 /-- The norm of `L²((1 + ‖ξ‖²)^s dξ)` as a weighted `L²` norm:
@@ -382,6 +383,7 @@ theorem fourierRep_bilinMul :
       (fourierRep u : E → F₁) ⋆[B] (fourierRep v : E → F₂) :=
   coeFn_fourierRep_fourierRepₗᵢ_symm_toLp _
 
+/-- The Fourier representative of the product is integrable. -/
 theorem integrable_fourierRep_bilinMul :
     Integrable (fourierRep (bilinMul B hs u v hu hv) : E → F₃) :=
   (hu.integrable_convolution B hv).congr (fourierRep_bilinMul B hs hu hv).symm
@@ -525,34 +527,40 @@ theorem norm_bilinMul_le_of_finrank_lt (u : BesselPotentialSpace E F₁ s 2)
     _ = 2 ^ (s + 1) * ‖B‖ * (sobolevEmbeddingConst E s).toReal * ‖u‖ * ‖v‖ := by
         rw [Real.rpow_add_one two_ne_zero]; ring
 
+/-- The bilinear product on `H^s`, `s > n/2`, as a plain function. -/
 private def bilinMulFun (u : BesselPotentialSpace E F₁ s 2)
     (v : BesselPotentialSpace E F₂ s 2) : BesselPotentialSpace E F₃ s 2 :=
   bilinMul B (nonneg_of_finrank_lt hs) u v (integrable_fourierRep hs u) (integrable_fourierRep hs v)
 
+/-- The product is additive in the first factor. -/
 private theorem bilinMulFun_add_left (u u' : BesselPotentialSpace E F₁ s 2)
     (v : BesselPotentialSpace E F₂ s 2) :
     bilinMulFun B hs (u + u') v = bilinMulFun B hs u v + bilinMulFun B hs u' v :=
   bilinMul_add_left B (nonneg_of_finrank_lt hs) (integrable_fourierRep hs u)
     (integrable_fourierRep hs v) (integrable_fourierRep hs u') (integrable_fourierRep hs _)
 
+/-- The product is homogeneous in the first factor. -/
 private theorem bilinMulFun_smul_left (c : ℂ) (u : BesselPotentialSpace E F₁ s 2)
     (v : BesselPotentialSpace E F₂ s 2) :
     bilinMulFun B hs (c • u) v = c • bilinMulFun B hs u v :=
   bilinMul_smul_left B (nonneg_of_finrank_lt hs) (integrable_fourierRep hs u)
     (integrable_fourierRep hs v) c (integrable_fourierRep hs _)
 
+/-- The product is additive in the second factor. -/
 private theorem bilinMulFun_add_right (u : BesselPotentialSpace E F₁ s 2)
     (v v' : BesselPotentialSpace E F₂ s 2) :
     bilinMulFun B hs u (v + v') = bilinMulFun B hs u v + bilinMulFun B hs u v' :=
   bilinMul_add_right B (nonneg_of_finrank_lt hs) (integrable_fourierRep hs u)
     (integrable_fourierRep hs v) (integrable_fourierRep hs v') (integrable_fourierRep hs _)
 
+/-- The product is homogeneous in the second factor. -/
 private theorem bilinMulFun_smul_right (c : ℂ) (u : BesselPotentialSpace E F₁ s 2)
     (v : BesselPotentialSpace E F₂ s 2) :
     bilinMulFun B hs u (c • v) = c • bilinMulFun B hs u v :=
   bilinMul_smul_right B (nonneg_of_finrank_lt hs) (integrable_fourierRep hs u)
     (integrable_fourierRep hs v) c (integrable_fourierRep hs _)
 
+/-- The bilinear product on `H^s`, `s > n/2`, as a bilinear map. -/
 private def bilinMulₗ :
     BesselPotentialSpace E F₁ s 2 →ₗ[ℂ] BesselPotentialSpace E F₂ s 2 →ₗ[ℂ]
       BesselPotentialSpace E F₃ s 2 :=
@@ -560,6 +568,7 @@ private def bilinMulₗ :
     (bilinMulFun_add_left B hs) (bilinMulFun_smul_left B hs)
     (bilinMulFun_add_right B hs) (bilinMulFun_smul_right B hs)
 
+/-- Bound for the bilinear product on `H^s` with the Sobolev embedding constant. -/
 private theorem norm_bilinMulₗ_le (u : BesselPotentialSpace E F₁ s 2)
     (v : BesselPotentialSpace E F₂ s 2) :
     ‖bilinMulₗ B hs u v‖ ≤
@@ -574,6 +583,7 @@ def bilinMulCLM :
   (bilinMulₗ B hs).mkContinuous₂ (2 ^ (s + 1) * ‖B‖ * (sobolevEmbeddingConst E s).toReal)
     (norm_bilinMulₗ_le B hs)
 
+/-- The continuous bilinear product has the same values as `bilinMul`. -/
 theorem bilinMulCLM_apply (u : BesselPotentialSpace E F₁ s 2) (v : BesselPotentialSpace E F₂ s 2) :
     bilinMulCLM B hs u v = bilinMul B (nonneg_of_finrank_lt hs) u v (integrable_fourierRep hs u)
       (integrable_fourierRep hs v) :=
@@ -595,6 +605,7 @@ theorem norm_bilinMulCLM_apply_le (u : BesselPotentialSpace E F₁ s 2)
       2 ^ (s + 1) * ‖B‖ * (sobolevEmbeddingConst E s).toReal * ‖u‖ * ‖v‖ :=
   norm_bilinMul_le_of_finrank_lt B hs u v
 
+/-- The operator norm of the bilinear product on `H^s`. -/
 theorem opNorm_bilinMulCLM_le :
     ‖bilinMulCLM (E := E) B hs‖ ≤ 2 ^ (s + 1) * ‖B‖ * (sobolevEmbeddingConst E s).toReal :=
   LinearMap.mkContinuous₂_norm_le _ (by positivity) _
@@ -661,9 +672,11 @@ private theorem eLpNorm_convolution_fourierRep_zero_le (v : BesselPotentialSpace
   rw [hv, ← ofReal_integral_norm_fourierRep hu, ← ofReal_norm,
     ← ENNReal.ofReal_mul (norm_nonneg _), ← ENNReal.ofReal_mul (by positivity)]
 
+/-- The product with a fixed factor `u` on `L²`, as a plain function. -/
 private def bilinMulL2Fun (v : BesselPotentialSpace E F₂ 0 2) : BesselPotentialSpace E F₃ 0 2 :=
   (fourierRepₗᵢ E F₃ 0).symm ((memLp_convolution_fourierRep_zero B hu v).toLp _)
 
+/-- The product with a fixed factor on `L²` is additive. -/
 private theorem bilinMulL2Fun_add (v v' : BesselPotentialSpace E F₂ 0 2) :
     bilinMulL2Fun B hu (v + v') = bilinMulL2Fun B hu v + bilinMulL2Fun B hu v' := by
   unfold bilinMulL2Fun
@@ -683,6 +696,7 @@ private theorem bilinMulL2Fun_add (v v' : BesselPotentialSpace E F₂ 0 2) :
     with ξ h₁ h₂ h₃ h₄ e₁ e₂
   rw [h₁, h₂, h₃, h₄, hc, e₁.distrib_add e₂]
 
+/-- The product with a fixed factor on `L²` is homogeneous. -/
 private theorem bilinMulL2Fun_smul (c : ℂ) (v : BesselPotentialSpace E F₂ 0 2) :
     bilinMulL2Fun B hu (c • v) = c • bilinMulL2Fun B hu v := by
   unfold bilinMulL2Fun
@@ -778,6 +792,7 @@ variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteS
   {u : BesselPotentialSpace E ℂ t 2} (hu : Integrable (fourierRep u : E → ℂ))
 
 include hu in
+/-- The weight of order `0` does not affect the integrability of the Fourier representative. -/
 private theorem integrable_weight_zero :
     Integrable fun ζ ↦ (1 + ‖ζ‖ ^ 2) ^ ((0 : ℝ) / 2) * ‖fourierRep u ζ‖ := by
   simpa using hu.norm

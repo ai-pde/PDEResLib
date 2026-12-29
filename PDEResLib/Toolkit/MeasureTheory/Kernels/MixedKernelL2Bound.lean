@@ -15,6 +15,8 @@ variable {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E] [BorelSpace E]
   [SecondCountableTopology E] {μ : Measure E} [SFinite μ] [Measure.IsAddHaarMeasure μ]
   [Measure.IsNegInvariant μ]
 
+/-- The integral with a translated weight factors into the integral of the weight and that of the
+function. -/
 private theorem lintegral_translated_weight_mul
     {w : E → ℝ≥0∞} {f : E × E → ℝ≥0∞} (hw : Measurable w) (hf : Measurable f) :
     (∫⁻ z : E × E, ∫⁻ s, w (s - z.2) * f (z.1, s) ∂μ ∂μ.prod μ) =
@@ -38,6 +40,7 @@ private theorem lintegral_translated_weight_mul
   change (∫⁻ q, w (s - q) * f (x, s) ∂μ) = (∫⁻ r, w r ∂μ) * f (x, s)
   rw [lintegral_mul_const _ hws, lintegral_sub_left_eq_self]
 
+/-- The Cauchy–Schwarz inequality for nonnegative functions. -/
 private theorem lintegral_mul_le_half_rpow {α : Type*} [MeasurableSpace α] {ν : Measure α}
     {f g : α → ℝ≥0∞} (hf : Measurable f) (hg : Measurable g) :
     (∫⁻ x, f x * g x ∂ν) ≤

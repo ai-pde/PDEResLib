@@ -425,6 +425,7 @@ section SchwartzContinuity
 
 variable {K : CollisionKernel d} {Φ : ℝ → ℝ}
 
+/-- The Schwartz seminorms of zero vanish. -/
 private theorem schwartz_seminorm_zero {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (d k n : ℕ) : SchwartzMap.seminorm ℝ k n (0 : 𝓢(Vel d, F)) = 0 :=
   map_zero (SchwartzMap.seminorm ℝ k n : Seminorm ℝ 𝓢(Vel d, F))
@@ -723,7 +724,8 @@ theorem tendsto_signedWeakCollision_of_schwartz
       funext u
       change (∫ v, ‖u v‖) = ‖u.toLp 1 (volume : Measure (Vel d))‖
       rw [Lp.norm_def, eLpNorm_congr_ae (u.coeFn_toLp one_ne_zero volume),
-        eLpNorm_one_eq_lintegral_eNorm u.continuous.aestronglyMeasurable, integral_norm_eq_lintegral_eNorm
+        eLpNorm_one_eq_lintegral_eNorm u.continuous.aestronglyMeasurable,
+        integral_norm_eq_lintegral_eNorm
           u.continuous.measurable.aestronglyMeasurable]
     rw [hb]
     exact (SchwartzMap.continuous_toLp (p := 1)).norm

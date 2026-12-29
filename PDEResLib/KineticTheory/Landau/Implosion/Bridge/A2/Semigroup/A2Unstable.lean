@@ -40,8 +40,6 @@ theorem IsSmoothX.smul {x : XC (w.par η ϖ hϖ) (2 * k)} (hx : IsSmoothX w η h
   obtain ⟨x', hx'⟩ := hx k' h
   exact ⟨c • x', by rw [map_smul, hx']⟩
 
-variable (w η hϖ k) in
-
 /-! ### Jordan chains are smooth -/
 
 /-- An invariant finite-dimensional subspace of `D(A)` as an endomorphism. -/

@@ -148,6 +148,7 @@ theorem one_add_norm_smul_sq_rpow (σ : ℝ) {R : ℝ} (hR : 0 < R) (η : V) :
   ring
 
 omit [FiniteDimensional ℝ V] in
+/-- The regularized power symbol is smooth. -/
 theorem contDiff_rpowSymbol' (σ : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ContDiff ℝ ∞ (rpowSymbol (V := V) σ ε) :=
   contDiff_rpowSymbol σ hε
@@ -155,6 +156,7 @@ theorem contDiff_rpowSymbol' (σ : ℝ) {ε : ℝ} (hε : 0 < ε) :
 /-! ### (a) The negative Bessel weight -/
 
 omit [FiniteDimensional ℝ V] in
+/-- The Bessel symbol `(1 + ‖ξ‖²)^{-t/2}` has temperate growth. -/
 theorem hasTemperateGrowth_bessel_neg (t : ℝ) :
     (fun ξ : V ↦ (((1 + ‖ξ‖ ^ 2) ^ (-t / 2) : ℝ) : ℂ)).HasTemperateGrowth :=
   Function.HasTemperateGrowth.comp Complex.ofRealCLM.hasTemperateGrowth
@@ -190,6 +192,7 @@ theorem isSymbolZero_bessel_neg {t : ℝ} (ht : 0 ≤ t) (N : ℕ) :
 /-! ### (b) The derivative symbol over the Bessel weight -/
 
 omit [FiniteDimensional ℝ V] in
+/-- The symbol `⟪ξ, v⟫ (1 + ‖ξ‖²)^{-1/2}` has temperate growth. -/
 theorem hasTemperateGrowth_inner_mul_bessel (v : V) :
     (fun ξ : V ↦ ((⟪ξ, v⟫ * (1 + ‖ξ‖ ^ 2) ^ (-1 / 2 : ℝ) : ℝ) : ℂ)).HasTemperateGrowth := by
   have hinner : (fun ξ : V ↦ ⟪ξ, v⟫).HasTemperateGrowth := by

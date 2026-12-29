@@ -19,6 +19,7 @@ namespace LinearStability
 
 variable (P : ImplodingProfile)
 
+/-- Scalar multiplication on `XC p n` is continuous. -/
 local instance (p : XPar) (n : ℕ) : ContinuousSMul ℂ (XC p n) :=
   IsBoundedSMul.continuousSMul
 
@@ -298,7 +299,8 @@ theorem LE_finite_propagation {χ : R3 → ℝ} (w : Phi1Weight P χ) {η ϖ : �
     have hi : Integrable fun X ↦ ((θ X ^ 2 : ℝ) : ℂ) *
         ⟪((LERad P W : radialTest) : R3 → St5) X, (W : R3 → St5) X⟫_ℂ :=
       ((Complex.continuous_ofReal.comp (hθ.continuous.pow 2)).mul
-        ((LERad P W).property.1.continuous.inner W.property.1.continuous)).integrable_of_hasCompactSupport
+        ((LERad P W).property.1.continuous.inner
+        W.property.1.continuous)).integrable_of_hasCompactSupport
         (W.property.2.1.mono fun X hX h0 ↦ hX (by simp [h0]))
     rw [← integral_re hi]
     refine (le_of_eq (integral_congr_ae (Filter.Eventually.of_forall fun X ↦ ?_))).trans h1

@@ -15,6 +15,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 local notation "P" => WithLp 2 (E × E)
 
+/-- The square of the inverse Helmholtz weight is integrable in dimension less than `4`. -/
 private theorem lintegral_inverseHelmholtzWeightSq_ne_top (hd : Module.finrank ℝ E < 4) :
     (∫⁻ x : E, inverseHelmholtzWeightSq x) ≠ ⊤ := by
   have hd' : (Module.finrank ℝ E : ℝ) < (4 : ℝ) := by exact_mod_cast hd
@@ -38,6 +39,7 @@ private theorem lintegral_inverseHelmholtzWeightSq_ne_top (hd : Module.finrank �
     (Eventually.of_forall fun _ ↦ Real.rpow_nonneg (by positivity) _)]
   exact ENNReal.ofReal_ne_top
 
+/-- There is a compactly supported Schwartz function that is not zero. -/
 private theorem exists_nonzero_compact_window :
     ∃ w : 𝓢(E, ℂ), HasCompactSupport (w : E → ℂ) ∧
       0 < ∫ x, ‖w x‖ ^ 2 := by
@@ -95,12 +97,15 @@ theorem exists_enorm_leftSymbolPairing_le (hd : Module.finrank ℝ E < 4) :
 
 local notation "L²" => Lp ℂ 2 (volume : Measure E)
 
+/-- The map from Schwartz functions to `L²`. -/
 private abbrev schwartzToL2 : 𝓢(E, ℂ) →ₗ[ℂ] L² :=
   (SchwartzMap.toLpCLM ℂ ℂ 2 volume).toLinearMap
 
+/-- Schwartz functions are dense in `L²`. -/
 private theorem denseRange_schwartzToL2 : DenseRange (schwartzToL2 (E := E)) :=
   SchwartzMap.denseRange_toLpCLM ENNReal.ofNat_ne_top
 
+/-- A function whose pairings with Schwartz functions are bounded in `L²` is itself in `L²`. -/
 private theorem exists_memLp_two_of_schwartz_pairing {q : E → ℂ} (hq : Continuous q)
     (hI : ∀ f : 𝓢(E, ℂ), Integrable (fun x ↦ f x * q x)) {B : ℝ} (hB₀ : 0 ≤ B)
     (hB : ∀ f : 𝓢(E, ℂ), ‖∫ x, f x * q x‖ ≤ B * ‖schwartzToL2 f‖) :
@@ -136,19 +141,22 @@ private theorem exists_memLp_two_of_schwartz_pairing {q : E → ℂ} (hq : Conti
   have hqLp := hU.ae_eq he.symm
   refine ⟨hqLp, ?_⟩
   rw [Lp.norm_toLp, eLpNorm_congr_ae he]
-  rw [eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x ↦ RCLike.norm_conj (u x))]
+  rw [eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop)
+    (Eventually.of_forall fun x ↦ RCLike.norm_conj (u x))]
   simpa only [← Lp.norm_def, u, LinearIsometryEquiv.norm_map] using hS
 
 /-- Kohn–Nirenberg left quantization on Schwartz inputs, in the 2π Fourier convention. -/
 def leftQuantize (a : P → ℂ) (g : 𝓢(E, ℂ)) (x : E) : ℂ :=
   ∫ ξ, a (WithLp.toLp 2 (x, ξ)) * (𝐞 (⟪x, ξ⟫) : ℂ) * 𝓕 g ξ
 
+/-- The integrand of the left quantization of a bounded symbol is bounded by `M |ĝ|`. -/
 private theorem norm_leftQuantize_integrand_le {a : P → ℂ} {M : ℝ}
     (hM : ∀ y, ‖a y‖ ≤ M) (g : 𝓢(E, ℂ)) (x ξ : E) :
     ‖a (WithLp.toLp 2 (x, ξ)) * (𝐞 (⟪x, ξ⟫) : ℂ) * 𝓕 g ξ‖ ≤ M * ‖𝓕 g ξ‖ := by
   simp only [norm_mul, Circle.norm_coe, mul_one]
   exact mul_le_mul_of_nonneg_right (hM _) (norm_nonneg _)
 
+/-- The integrand of the left quantization of a bounded continuous symbol is integrable. -/
 private theorem integrable_leftQuantize_integrand {a : P → ℂ} (ha : Continuous a)
     {M : ℝ} (hM : ∀ y, ‖a y‖ ≤ M) (g : 𝓢(E, ℂ)) (x : E) :
     Integrable (fun ξ ↦ a (WithLp.toLp 2 (x, ξ)) * (𝐞 (⟪x, ξ⟫) : ℂ) * 𝓕 g ξ) := by
@@ -159,6 +167,7 @@ private theorem integrable_leftQuantize_integrand {a : P → ℂ} (ha : Continuo
   have hg := (𝓕 g).continuous
   fun_prop
 
+/-- The left quantization of a bounded continuous symbol gives continuous functions. -/
 private theorem continuous_leftQuantize {a : P → ℂ} (ha : Continuous a)
     {M : ℝ} (hM : ∀ y, ‖a y‖ ≤ M) (g : 𝓢(E, ℂ)) : Continuous (leftQuantize a g) := by
   have ht := (WithLp.prodContinuousLinearEquiv 2 ℝ E E).symm.continuous
@@ -169,6 +178,7 @@ private theorem continuous_leftQuantize {a : P → ℂ} (ha : Continuous a)
     ((𝓕 g).integrable.norm.const_mul _)
     (Eventually.of_forall fun ξ ↦ by fun_prop)
 
+/-- The `L²` norm of a Schwartz function as an integral. -/
 private theorem half_rpow_lintegral_schwartz (f : 𝓢(E, ℂ)) :
     (∫⁻ x, ‖f x‖ₑ ^ 2) ^ (1 / 2 : ℝ) = ENNReal.ofReal ‖schwartzToL2 f‖ := by
   rw [← eLpNorm_two_sq (by fun_prop), ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
@@ -210,6 +220,7 @@ theorem exists_memLp_leftQuantize_le (hd : Module.finrank ℝ E < 4) :
     rw [mul_comm ‖schwartzToL2 f‖ ‖schwartzToL2 g‖, ← mul_assoc] at hR
     exact hR
 
+/-- The left quantization is additive in the function. -/
 private theorem leftQuantize_add {a : P → ℂ} (ha : Continuous a)
     {M : ℝ} (hM : ∀ y, ‖a y‖ ≤ M) (f g : 𝓢(E, ℂ)) (x : E) :
     leftQuantize a (f + g) x = leftQuantize a f x + leftQuantize a g x := by
@@ -219,6 +230,7 @@ private theorem leftQuantize_add {a : P → ℂ} (ha : Continuous a)
   exact integral_add (integrable_leftQuantize_integrand ha hM f x)
     (integrable_leftQuantize_integrand ha hM g x)
 
+/-- The left quantization is homogeneous in the function. -/
 private theorem leftQuantize_smul (a : P → ℂ) (c : ℂ) (f : 𝓢(E, ℂ)) (x : E) :
     leftQuantize a (c • f) x = c * leftQuantize a f x := by
   simp only [leftQuantize, fourier_smul, smul_apply, smul_eq_mul, ← integral_const_mul]

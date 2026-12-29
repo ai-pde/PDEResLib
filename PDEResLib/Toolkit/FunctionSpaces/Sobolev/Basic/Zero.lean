@@ -121,8 +121,6 @@ theorem tendsto_eLpNorm_zero_of_ae_le_mul {a : ι → α → G}
 
 /-- Sums of sequences converging in `eLpNorm` (any `p`, with the constant `LpAddConst p`). -/
 theorem tendsto_eLpNorm_add_sub_add {a b : ι → α → G} {a₀ b₀ : α → G}
-    (hma : ∀ n, AEStronglyMeasurable (fun x ↦ a n x - a₀ x) ν)
-    (hmb : ∀ n, AEStronglyMeasurable (fun x ↦ b n x - b₀ x) ν)
     (ha : Tendsto (fun n ↦ eLpNorm (fun x ↦ a n x - a₀ x) p ν) l (𝓝 0))
     (hb : Tendsto (fun n ↦ eLpNorm (fun x ↦ b n x - b₀ x) p ν) l (𝓝 0)) :
     Tendsto (fun n ↦ eLpNorm (fun x ↦ (a n x + b n x) - (a₀ x + b₀ x)) p ν) l (𝓝 0) := by
@@ -181,7 +179,8 @@ theorem iteratedFDeriv_testFunction_eq_zero (φ : 𝓓(Ω, F)) (j : ℕ) {x : E}
 omit [FiniteDimensional ℝ E] [BorelSpace E] [CompleteSpace F] in
 /-- The `L^r` norm over `Ω` of the derivative of a function supported in `Ω` is its `L^r` norm
 over `E`. -/
-theorem eLpNorm_fderiv_restrict_eq_of_tsupport_subset [OpensMeasurableSpace E] {φ : E → F} (hφ : tsupport φ ⊆ Ω)
+theorem eLpNorm_fderiv_restrict_eq_of_tsupport_subset [OpensMeasurableSpace E] {φ : E → F}
+    (hφ : tsupport φ ⊆ Ω)
     (r : ℝ≥0∞) : eLpNorm (fderiv ℝ φ) r (μ.restrict Ω) =
       eLpNorm (fderiv ℝ φ) r μ := by
   have h : Function.support (fderiv ℝ φ) ⊆ (Ω : Set E) :=
@@ -277,11 +276,7 @@ theorem add (hf : MemWkpZero μ Ω p k f) (hg : MemWkpZero μ Ω p k g) :
   obtain ⟨hf, φ, hφ⟩ := hf
   obtain ⟨hg, ψ, hψ⟩ := hg
   refine ⟨hf.add hg, fun n ↦ φ n + ψ n, fun j hj ↦ ?_⟩
-  refine (tendsto_eLpNorm_add_sub_add
-    (fun n ↦ (aestronglyMeasurable_iteratedFDeriv_testFunction (φ n) j _).sub
-      (hf.memLp_weakIteratedFDeriv hj).aestronglyMeasurable)
-    (fun n ↦ (aestronglyMeasurable_iteratedFDeriv_testFunction (ψ n) j _).sub
-      (hg.memLp_weakIteratedFDeriv hj).aestronglyMeasurable) (hφ j hj) (hψ j hj)).congr fun n ↦ ?_
+  refine (tendsto_eLpNorm_add_sub_add (hφ j hj) (hψ j hj)).congr fun n ↦ ?_
   refine eLpNorm_congr_ae ?_
   filter_upwards [hf.weakIteratedFDeriv_add hg hj] with x hx
   rw [hx, FunLike.coe_add, iteratedFDeriv_add_apply (contDiffAt_testFunction (φ n) j x)
@@ -331,6 +326,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   {Ω : Opens E} {p : ℝ≥0∞} {k : ℕ} {f : E → F}
 
+omit [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- **`W₀^{k,p}(Ω; F)` is closed**: if `g n ∈ W₀^{k,p}(Ω; F)` and all weak differentials of `g n`
 up to order `k` converge in `Lᵖ(Ω)` to those of `f ∈ W^{k,p}(Ω; F)`, `1 ≤ p`, then
 `f ∈ W₀^{k,p}(Ω; F)`. (A diagonal argument; no inner product on `E` is needed.) -/
@@ -987,7 +983,8 @@ theorem MemWkpZero.indicator (h : MemWkpZero μ Ω p k f) (hΩ : Ω ≤ Ω') :
     (hφ j hj).congr fun n ↦ ?_⟩
   rw [← hres]
   refine (eLpNorm_indicator_eq_eLpNorm_restrict (μ := μ.restrict Ω') (p := p)
-    (f := fun x ↦ iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x) hΩm.nullMeasurableSet).symm.trans
+    (f := fun x ↦ iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x)
+    hΩm.nullMeasurableSet).symm.trans
     (eLpNorm_congr_ae ?_)
   filter_upwards [h.weakIteratedFDeriv_indicator_ae_eq hΩ hj] with x hx
   rw [hx, hmono]

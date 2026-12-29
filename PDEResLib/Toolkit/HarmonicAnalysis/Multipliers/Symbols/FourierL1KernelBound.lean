@@ -43,9 +43,11 @@ theorem integrable_norm_iteratedFDeriv (m : 𝓢(V, ℂ)) (j : ℕ) :
   have h := integrable_pow_mul_iteratedFDeriv volume m 0 j
   simpa only [pow_zero, one_mul] using h
 
+/-- The sum of the `L¹` norms of the derivatives is nonnegative. -/
 theorem derivSum_nonneg (m : 𝓢(V, ℂ)) : 0 ≤ derivSum m :=
   Finset.sum_nonneg fun _ _ ↦ integral_nonneg fun _ ↦ norm_nonneg _
 
+/-- The `L¹` norm of each derivative up to order `n + 1` is bounded by the sum. -/
 theorem integral_norm_iteratedFDeriv_le_derivSum (m : 𝓢(V, ℂ)) {j : ℕ}
     (hj : j ≤ Module.finrank ℝ V + 1) :
     ∫ v, ‖iteratedFDeriv ℝ j (m : V → ℂ) v‖ ≤ derivSum m :=
@@ -84,10 +86,11 @@ theorem one_add_pow_le_two_pow_mul {r : ℝ} (hr : 0 ≤ r) (m : ℕ) :
 
 /-- The dimensional factor `2^{d+1}(1 + 2^{d+1})`. -/
 def weightConst (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [FiniteDimensional ℝ V] : ℝ :=
+    : ℝ :=
   2 ^ (Module.finrank ℝ V + 1) * (1 + 2 ^ (Module.finrank ℝ V + 1))
 
-omit [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The integral of the weight is positive. -/
 theorem weightConst_pos : 0 < weightConst V := by unfold weightConst; positivity
 
 /-- `|𝓕m(x)| (1 + |x|)^{d+1} ≤ 2^{d+1}(1 + 2^{d+1}) S(m)`. -/
@@ -157,6 +160,7 @@ def kernelConst (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] : ℝ :=
   weightConst V * ∫ x : V, (1 + ‖x‖) ^ (-((Module.finrank ℝ V : ℝ) + 1))
 
+/-- The constant of the kernel bound is nonnegative. -/
 theorem kernelConst_nonneg : 0 ≤ kernelConst V :=
   mul_nonneg (weightConst_pos (V := V)).le (integral_nonneg fun _ ↦ by positivity)
 

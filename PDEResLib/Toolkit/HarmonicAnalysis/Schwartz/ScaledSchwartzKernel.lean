@@ -86,7 +86,8 @@ theorem eLpNorm_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (s : ℝ�
         (hKc.comp (continuous_const.smul continuous_id)).aestronglyMeasurable)]
       rfl
     rw [h1, YoungConvolution.eLpNorm_dilate volume hN (g := fun x ↦ ‖K x‖)
-      (by fun_prop : Continuous fun x ↦ ‖K x‖).aestronglyMeasurable, eLpNorm_norm _ hKc.aestronglyMeasurable]
+      (by fun_prop : Continuous fun x ↦ ‖K x‖).aestronglyMeasurable,
+      eLpNorm_norm _ hKc.aestronglyMeasurable]
   rw [hfun, eLpNorm_const_smul, hdil, ← mul_assoc]
   congr 1
   rw [← ofReal_norm, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hNd,
@@ -105,7 +106,9 @@ theorem memLp_norm_rpow_mul_norm_schwartz (f : 𝓢(V, ℂ)) {s : ℝ≥0∞} (h
       (Function.hasTemperateGrowth_one_add_norm_sq_rpow V (a / 2))
   let g : 𝓢(V, ℂ) := SchwartzMap.smulLeftCLM ℂ b f
   refine (g.memLp s hs volume).norm.mono'
-    (AEStronglyMeasurable.congr (g := fun x ↦ ‖x‖ ^ a * ‖f x‖) (((measurable_norm.pow_const a).mul f.continuous.norm.measurable).aestronglyMeasurable) (Filter.Eventually.of_forall fun _ ↦ rfl)) ?_
+    (AEStronglyMeasurable.congr (g := fun x ↦ ‖x‖ ^ a * ‖f x‖)
+    (((measurable_norm.pow_const a).mul f.continuous.norm.measurable).aestronglyMeasurable)
+    (Filter.Eventually.of_forall fun _ ↦ rfl)) ?_
   filter_upwards with x
   rw [Real.norm_of_nonneg (mul_nonneg (Real.rpow_nonneg (norm_nonneg _) _) (norm_nonneg _)),
     show g x = b x • f x from SchwartzMap.smulLeftCLM_apply_apply hb f x,

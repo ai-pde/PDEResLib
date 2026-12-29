@@ -44,7 +44,8 @@ theorem measure_ball_le_pow (BY : BallFamily Y μY) (x : Y) {t : ℝ} (ht : 0 < 
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [pow_succ', mul_assoc, pow_succ, ENNReal.ofReal_mul (by positivity), mul_comm (ENNReal.ofReal _),
+    rw [pow_succ', mul_assoc, pow_succ, ENNReal.ofReal_mul (by positivity),
+      mul_comm (ENNReal.ofReal _),
       mul_assoc]
     calc μY (BY.ball x (2 * (2 ^ m * t)))
         ≤ ENNReal.ofReal BY.doublingConst * μY (BY.ball x (2 ^ m * t)) :=
@@ -81,15 +82,17 @@ theorem rpow_half_sq_div {a C : ℝ} (ha : 0 ≤ a) (hC : 0 < C) :
 
 variable (P : ParabolicEnergySetting Y μY)
 
-/-- **Regain from small density**: if local boundedness holds on `Q^θ_ρ(Z)` with constant `C`, `u ≤ 1`
-there and `4C² |Q^θ_ρ(Z) ∩ {u > k}| ≤ |Q^θ_ρ(Z)|`, then `u ≤ k + (1−k)/2` on `Q^θ_{ρ/2}(Z)`. -/
+/-- **Regain from small density**: if local boundedness holds on `Q^θ_ρ(Z)` with constant `C`,
+`u ≤ 1` there and `4C² |Q^θ_ρ(Z) ∩ {u > k}| ≤ |Q^θ_ρ(Z)|`, then `u ≤ k + (1−k)/2` on `Q^θ_{ρ/2}(Z)`.
+-/
 theorem ae_le_of_density_le {u : ℝ × Y → ℝ} (hu : Measurable u) {Z : ℝ × Y} {θ ρ C k : ℝ}
     (hθ : 0 < θ) (hρ : 0 < ρ) (hC : 0 < C) (hk : k ≤ 1)
     (hb : ∀ᵐ y ∂((volume.prod μY).restrict (thetaCyl P.spatial Z θ (ρ / 2))),
       u y ≤ k + C * ((⨍⁻ y' in thetaCyl P.spatial Z θ ρ,
         ENNReal.ofReal (max (u y' - k) 0 ^ 2) ∂(volume.prod μY)) ^ (1 / 2 : ℝ)).toReal)
     (hu1 : ∀ᵐ y ∂((volume.prod μY).restrict (thetaCyl P.spatial Z θ ρ)), u y ≤ 1)
-    (hdens : ENNReal.ofReal (4 * C ^ 2) * (volume.prod μY) (thetaCyl P.spatial Z θ ρ ∩ {y | k < u y}) ≤
+    (hdens : ENNReal.ofReal (4 * C ^ 2) *
+      (volume.prod μY) (thetaCyl P.spatial Z θ ρ ∩ {y | k < u y}) ≤
       (volume.prod μY) (thetaCyl P.spatial Z θ ρ)) :
     ∀ᵐ y ∂((volume.prod μY).restrict (thetaCyl P.spatial Z θ (ρ / 2))), u y ≤ k + (1 - k) / 2 := by
   set Q := thetaCyl P.spatial Z θ ρ
@@ -133,7 +136,8 @@ def TwoTimeIneq (γ : ℝ) (u g : ℝ × Y → ℝ) (x₀ : Y) (ρ r k t₁ t₂
           ∂(volume.prod μY)
 
 /-- **Propagation of slice information** (energy inequality at level `0`, `u ≤ 1`): for a.e.
-`τ ∈ (σ, t]`, `(1−θ₀)² |B_ρ ∩ {u(τ) > 1−θ₀}| ≤ |B_{r'} ∩ {u(σ) > 0}| + γ (r'−ρ)^{−2} (τ − σ) |B_{r'}|`. -/
+`τ ∈ (σ, t]`, `(1−θ₀)² |B_ρ ∩ {u(τ) > 1−θ₀}| ≤ |B_{r'} ∩ {u(σ) > 0}| + γ (r'−ρ)^{−2} (τ − σ)
+|B_{r'}|`. -/
 theorem propagation_slice {γ : ℝ} {z : ℝ × Y} {r : ℝ} (hr : 0 < r) {u g : ℝ × Y → ℝ}
     (hu : Measurable u)
     (hu1 : ∀ᵐ y ∂((volume.prod μY).restrict (parabolicCyl P.spatial z r)), u y ≤ 1)

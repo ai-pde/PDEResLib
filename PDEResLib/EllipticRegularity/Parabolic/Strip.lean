@@ -92,7 +92,8 @@ theorem strip_step {u g : ℝ × Y → ℝ} (hu : Measurable u) (hg : Measurable
 
 /-- **The level-strip argument**: `N (β^{1−1/ν} |W ∩ {u > k_N}|)² ≤ 4 c² K |W|`. -/
 theorem measure_inter_lt_strip_le {u g : ℝ × Y → ℝ} (hu : Measurable u) (hg : Measurable g)
-    (hg0 : ∀ y, 0 ≤ g y) {a b : ℝ} {B : Set Y} (hB : MeasurableSet B) (hB0 : μY B ≠ 0) (hBt : μY B ≠ ⊤) {ν c β θ₀ : ℝ}
+    (hg0 : ∀ y, 0 ≤ g y) {a b : ℝ} {B : Set Y} (hB : MeasurableSet B) (hB0 : μY B ≠ 0)
+    (hBt : μY B ≠ ⊤) {ν c β θ₀ : ℝ}
     (hν : 1 ≤ ν) (hβ : 0 < β) (hθ₀ : 0 < θ₀) {K : ℝ≥0∞} (N : ℕ)
     (hinfo : ∀ᵐ s ∂(volume.restrict (Ioc a b)),
       ENNReal.ofReal β * μY B ≤ μY (B ∩ {x | u (s, x) ≤ 1 - θ₀}))

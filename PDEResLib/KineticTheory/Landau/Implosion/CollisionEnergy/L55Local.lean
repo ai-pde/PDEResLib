@@ -86,10 +86,10 @@ def leibnizPairs (α β : MI) : Finset ((MI × MI) × (MI × MI)) :=
 `b[F]·V̊ = b[FV̊] − c⁻¹ tr A[F]`, from `Φ(z)z = 0`), `N(f, g)` becomes a finite sum (`Dl`) of terms
 `a C̄_s^{−p} Π(M₁^{1/2} f P, g)` with `P ∈ {1, V̊ₖ, V̊ₖV̊ⱼ}` and bilinear phase operators `Π`
 built from the coefficients `⟪eⱼ, A[F] eₖ⟫`, `⟪eⱼ, b[F]⟫` (velocity convolutions, which commute
-with all phase-space derivatives: `KineticTheory/Landau/Schwartz/CollisionLeibniz.lean`) and `∂_V`. The
-Leibniz rule along lists of directions (`DerivB.ddL_eq_sum`) expands `D_{α,β}` of each term; every
-term except the main one is bounded by the local estimates (`Nloc_le`, `Npc_le`) with the uniform
-coefficient bounds (C.21) (`UB_smP`), `|D C̄_s^{−p}| ≲ C̄_s^{−p}`, `|D V̊| ≲ ⟨V̊⟩` (from the
+with all phase-space derivatives: `KineticTheory/Landau/Schwartz/CollisionLeibniz.lean`) and `∂_V`.
+The Leibniz rule along lists of directions (`DerivB.ddL_eq_sum`) expands `D_{α,β}` of each term;
+every term except the main one is bounded by the local estimates (`Nloc_le`, `Npc_le`) with the
+uniform coefficient bounds (C.21) (`UB_smP`), `|D C̄_s^{−p}| ≲ C̄_s^{−p}`, `|D V̊| ≲ ⟨V̊⟩` (from the
 symbol calculus, `L55Coords`). -/
 
 section L55proof
@@ -187,6 +187,156 @@ theorem field_const_regular (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) 
           add_le_add (mul_le_mul (hB0 V) (hDAe V) (norm_nonneg _) hB0n)
             (mul_le_mul (hDφ V) (hAeb V) (norm_nonneg _) hB1n)
       _ = _ := by ring
+
+/-- Integrability and bound of the pairing of the second part of `Npc` with `h` (step in the proof
+of `Npc_core`). -/
+private theorem Npc_core_c2 {γ : ℝ} (hγ : 0 ≤ γ) {N K₁ : ℝ} (hK₁0 : 0 ≤ K₁)
+    (hK₁ : ∀ (c : ℝ), 0 < c → ∀ (u : Vel 3) (f : Vel 3 → ℝ), IsSchwartzFn f → ∀ (V x y : Vel 3),
+    |⟪Aloc γ c u f V x, y⟫| ≤ K₁ * c⁻¹ ^ 3 * wL2 N c u f * √(sigmaForm γ c u V x) * √(sigmaForm γ c
+    u V y)) {Kb c : ℝ} (hc : 0 < c) {u e e' : Vel 3} (he : ‖e‖ ≤ 1) (he' : ‖e'‖ ≤ 1)
+    {f g h : Vel 3 → ℝ} (hf : IsSchwartzFn f) (hg : IsSchwartzFn g) (hh : IsSchwartzFn h) {W : ℝ}
+    (hW_def : W = wL2 N c u f) (hW0 : 0 ≤ W) (hci : 0 < c⁻¹ ^ 3) (hgc : Continuous g)
+    (hhc : Continuous h) (hAe'C : ContDiff ℝ 1 fun V ↦ Aloc γ c u f V e') {Qg : Vel 3 → ℝ}
+    (hQg_def : Qg = fun V ↦ LamLoc γ c u V * g V ^ 2 + sigmaForm γ c u V (gradient g V))
+    {Qh : Vel 3 → ℝ}
+    (hQh_def : Qh = fun V ↦ LamLoc γ c u V * h V ^ 2 + sigmaForm γ c u V (gradient h V))
+    (hLam0 : ∀ V, 0 ≤ LamLoc γ c u V) (hQg0 : ∀ V, 0 ≤ Qg V) (hQh0 : ∀ V, 0 ≤ Qh V)
+    (iQg : Integrable Qg) (iQh : Integrable Qh) (sQh2 : ∀ V, √(LamLoc γ c u V * h V ^ 2) ≤ √(Qh V))
+    (sQg2 : ∀ V, √(LamLoc γ c u V * g V ^ 2) ≤ √(Qg V))
+    (mono : ∀ K' : ℝ, K' ≤ 2 * K₁ + Kb → ∀ X Y : ℝ, 0 ≤ X → 0 ≤ Y → K' * c⁻¹ ^ 3 * W * X * Y ≤ (2 *
+    K₁ + Kb) * c⁻¹ ^ 3 * W * X * Y) (hK1 : K₁ ≤ 2 * K₁ + Kb) : Integrable (fun V ↦ Npc γ c u 2 e e'
+    f g V * h V) ∧ |∫ V, Npc γ c u 2 e e' f g V * h V| ≤ (2 * K₁ + Kb) * c⁻¹ ^ 3 * W * √(∫ V, Qg V)
+    * √(∫ V, Qh V) := by
+  subst hQh_def hQg_def hW_def
+  set W : ℝ := wL2 N c u f with hW_def
+  set Qg : Vel 3 → ℝ := fun V ↦ LamLoc γ c u V * g V ^ 2 + sigmaForm γ c u V (gradient g V) with
+      hQg_def
+  set Qh : Vel 3 → ℝ := fun V ↦ LamLoc γ c u V * h V ^ 2 + sigmaForm γ c u V (gradient h V) with
+      hQh_def
+  have hint : Integrable fun V ↦ Npc γ c u 2 e e' f g V * h V := by
+    obtain ⟨-, PAe', -⟩ := field_const_regular hγ hc u hf hg e'
+    refine integrable_of_polyBd_mul (by
+      simp only [Npc]
+      exact ((continuous_const.mul hgc).mul (continuous_const.inner hAe'C.continuous)).mul hhc)
+      ((PolyBd.const (c⁻¹ ^ 2 * ‖e‖)).mul PAe') hh fun V ↦ ?_
+    simp only [Npc]
+    calc |c⁻¹ ^ 2 * g V * ⟪e, Aloc γ c u f V e'⟫ * h V|
+        = c⁻¹ ^ 2 * (|g V| * |⟪e, Aloc γ c u f V e'⟫|) * |h V| := by
+          rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < c⁻¹ ^ 2)]; ring
+      _ ≤ c⁻¹ ^ 2 * (|g V| * (‖e‖ * ‖Aloc γ c u f V e'‖)) * |h V| := by
+          gcongr; exact abs_real_inner_le_norm _ _
+      _ = _ := by
+          rw [abs_mul (c⁻¹ ^ 2 * ‖e‖), abs_of_nonneg (by positivity : (0 : ℝ) ≤ c⁻¹ ^ 2 * ‖e‖),
+            abs_norm, norm_smul, Real.norm_eq_abs]; ring
+  refine ⟨hint, ?_⟩
+  simp only [Npc]
+  refine (abs_integral_le_sqrt (I := fun V ↦ c⁻¹ ^ 2 * g V * ⟪e, Aloc γ c u f V e'⟫ * h V)
+    ((((continuous_const.mul hgc).mul (continuous_const.inner hAe'C.continuous)).mul
+      hhc).aestronglyMeasurable) iQg iQh hQg0 hQh0 (by positivity) fun V ↦ ?_).trans
+      (mono _ hK1 _ _ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
+  have hA := hK₁ c hc u f hf V e' e
+  rw [real_inner_comm] at hA
+  have hr := sqrt_sigma_const_le (γ := γ) hc u V he
+  have hr' := sqrt_sigma_const_le (γ := γ) hc u V he'
+  have hlh := lam_abs_mul_abs (γ := γ) c hc.le u V (g V) (h V)
+  have hrr : √(sigmaForm γ c u V e') * √(sigmaForm γ c u V e) ≤ c ^ 2 * LamLoc γ c u V := by
+    calc _ ≤ (c * √(LamLoc γ c u V)) * (c * √(LamLoc γ c u V)) :=
+          mul_le_mul hr' hr (Real.sqrt_nonneg _) (by positivity)
+      _ = c ^ 2 * (√(LamLoc γ c u V) * √(LamLoc γ c u V)) := by ring
+      _ = _ := by rw [Real.mul_self_sqrt (hLam0 V)]
+  calc |c⁻¹ ^ 2 * g V * ⟪e, Aloc γ c u f V e'⟫ * h V|
+      = c⁻¹ ^ 2 * (|g V| * |h V|) * |⟪e, Aloc γ c u f V e'⟫| := by
+        simp only [abs_mul, abs_pow, abs_of_pos (inv_pos.2 hc)]; ring
+    _ ≤ c⁻¹ ^ 2 * (|g V| * |h V|) * (K₁ * c⁻¹ ^ 3 * W *
+          (√(sigmaForm γ c u V e') * √(sigmaForm γ c u V e))) := by
+        gcongr; refine hA.trans (le_of_eq ?_); ring
+    _ ≤ c⁻¹ ^ 2 * (|g V| * |h V|) * (K₁ * c⁻¹ ^ 3 * W * (c ^ 2 * LamLoc γ c u V)) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hrr
+          (mul_nonneg (mul_nonneg hK₁0 hci.le) hW0))
+          (mul_nonneg (by positivity) (mul_nonneg (abs_nonneg _) (abs_nonneg _)))
+    _ = K₁ * c⁻¹ ^ 3 * W * (c⁻¹ ^ 2 * c ^ 2) * (LamLoc γ c u V * (|g V| * |h V|)) := by ring
+    _ = K₁ * c⁻¹ ^ 3 * W * (LamLoc γ c u V * (|g V| * |h V|)) := by
+        rw [show c⁻¹ ^ 2 * c ^ 2 = 1 by field_simp]; ring
+    _ ≤ K₁ * c⁻¹ ^ 3 * W * √(Qg V) * √(Qh V) := by
+        rw [hlh, ← mul_assoc]
+        exact mul_le_mul (mul_le_mul_of_nonneg_left (sQg2 V) (by positivity)) (sQh2 V)
+          (Real.sqrt_nonneg _) (by positivity)
+
+/-- Integrability and bound of the pairing of the third part of `Npc` with `h` (step in the proof of
+`Npc_core`). -/
+private theorem Npc_core_c3 {γ : ℝ} (hγ : 0 ≤ γ) {N K₁ Kb : ℝ} (hKb0 : 0 ≤ Kb)
+    (hKb : ∀ (c : ℝ), 0 < c → ∀ (u : Vel 3) (f : Vel 3 → ℝ), IsSchwartzFn f → ∀ (V : Vel 3), ‖bloc γ
+    c u f V‖ ≤ Kb * wL2 N c u f * c ^ (γ + 1) * bracket (ringV c u V) ^ (γ + 1)) {c : ℝ}
+    (hc : 0 < c) {u e : Vel 3} (e' : Vel 3) (he : ‖e‖ ≤ 1) {f g h : Vel 3 → ℝ} (hf : IsSchwartzFn f)
+    (hg : IsSchwartzFn g) (hh : IsSchwartzFn h) {W : ℝ} (hW_def : W = wL2 N c u f) (hW0 : 0 ≤ W)
+    (hgc : Continuous g) (hhc : Continuous h) (hbC : ContDiff ℝ 1 (bloc γ c u f)) {Qg : Vel 3 → ℝ}
+    (hQg_def : Qg = fun V ↦ LamLoc γ c u V * g V ^ 2 + sigmaForm γ c u V (gradient g V))
+    {Qh : Vel 3 → ℝ}
+    (hQh_def : Qh = fun V ↦ LamLoc γ c u V * h V ^ 2 + sigmaForm γ c u V (gradient h V))
+    (hQg0 : ∀ V, 0 ≤ Qg V) (hQh0 : ∀ V, 0 ≤ Qh V) (iQg : Integrable Qg) (iQh : Integrable Qh)
+    (sQh2 : ∀ V, √(LamLoc γ c u V * h V ^ 2) ≤ √(Qh V))
+    (sQg2 : ∀ V, √(LamLoc γ c u V * g V ^ 2) ≤ √(Qg V))
+    (mono : ∀ K' : ℝ, K' ≤ 2 * K₁ + Kb → ∀ X Y : ℝ, 0 ≤ X → 0 ≤ Y → K' * c⁻¹ ^ 3 * W * X * Y ≤ (2 *
+    K₁ + Kb) * c⁻¹ ^ 3 * W * X * Y) (hKb' : Kb ≤ 2 * K₁ + Kb) : Integrable (fun V ↦ Npc γ c u 3 e e'
+    f g V * h V) ∧ |∫ V, Npc γ c u 3 e e' f g V * h V| ≤ (2 * K₁ + Kb) * c⁻¹ ^ 3 * W * √(∫ V, Qg V)
+    * √(∫ V, Qh V) := by
+  subst hQh_def hQg_def hW_def
+  set W : ℝ := wL2 N c u f with hW_def
+  set Qg : Vel 3 → ℝ := fun V ↦ LamLoc γ c u V * g V ^ 2 + sigmaForm γ c u V (gradient g V) with
+      hQg_def
+  set Qh : Vel 3 → ℝ := fun V ↦ LamLoc γ c u V * h V ^ 2 + sigmaForm γ c u V (gradient h V) with
+      hQh_def
+  have hint : Integrable fun V ↦ Npc γ c u 3 e e' f g V * h V := by
+    obtain ⟨-, ⟨-, P1g, -⟩, -⟩ := fields_regular hγ hc u hf hg
+    refine integrable_of_polyBd_mul (by
+      simp only [Npc]
+      exact ((continuous_const.mul hgc).mul (hbC.continuous.inner continuous_const)).mul hhc)
+      ((PolyBd.const (c⁻¹ * ‖e‖)).mul P1g) hh fun V ↦ ?_
+    simp only [Npc]
+    calc |c⁻¹ * g V * ⟪bloc γ c u f V, e⟫ * h V|
+        = c⁻¹ * (|g V| * |⟪bloc γ c u f V, e⟫|) * |h V| := by
+          rw [abs_mul, abs_mul, abs_mul, abs_of_pos (inv_pos.2 hc)]; ring
+      _ ≤ c⁻¹ * (|g V| * (‖bloc γ c u f V‖ * ‖e‖)) * |h V| := by
+          gcongr; exact abs_real_inner_le_norm _ _
+      _ = _ := by
+          rw [abs_mul (c⁻¹ * ‖e‖), abs_of_nonneg (by positivity : (0 : ℝ) ≤ c⁻¹ * ‖e‖),
+            abs_norm, norm_smul, Real.norm_eq_abs]; ring
+  refine ⟨hint, ?_⟩
+  simp only [Npc]
+  refine (abs_integral_le_sqrt (I := fun V ↦ c⁻¹ * g V * ⟪bloc γ c u f V, e⟫ * h V)
+    ((((continuous_const.mul hgc).mul (hbC.continuous.inner continuous_const)).mul
+      hhc).aestronglyMeasurable) iQg iQh hQg0 hQh0 (by positivity) fun V ↦ ?_).trans
+      (mono _ hKb' _ _ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
+  have hb := hKb c hc u f hf V
+  have hlh := lam_abs_mul_abs (γ := γ) c hc.le u V (g V) (h V)
+  have hjl := bracket_mul_lam (γ := γ) hc u V
+  have hJ1 := (bracket_rpow_pos (ringV c u V) (γ + 1)).le
+  have hJJ : bracket (ringV c u V) ^ (γ + 1) ≤ bracket (ringV c u V) ^ (γ + 2) :=
+    Real.rpow_le_rpow_of_exponent_le (one_le_bracket _) (by linarith)
+  have hcγ : c⁻¹ * c ^ (γ + 1) = c ^ γ := by
+    rw [Real.rpow_add_one hc.ne' γ]; field_simp
+  calc |c⁻¹ * g V * ⟪bloc γ c u f V, e⟫ * h V|
+      ≤ c⁻¹ * (|g V| * |h V|) * (‖bloc γ c u f V‖ * 1) := by
+        rw [abs_mul, abs_mul, abs_mul, abs_of_pos (inv_pos.2 hc)]
+        have h1 := (abs_real_inner_le_norm (bloc γ c u f V) e).trans
+          (mul_le_mul_of_nonneg_left he (norm_nonneg _))
+        have := mul_nonneg (abs_nonneg (g V)) (abs_nonneg (h V))
+        calc c⁻¹ * |g V| * |⟪bloc γ c u f V, e⟫| * |h V|
+            = c⁻¹ * (|g V| * |h V|) * |⟪bloc γ c u f V, e⟫| := by ring
+          _ ≤ _ := by gcongr
+    _ ≤ c⁻¹ * (|g V| * |h V|) * ((Kb * W * c ^ (γ + 1) * bracket (ringV c u V) ^ (γ + 1)) * 1) :=
+        by
+        gcongr
+    _ = Kb * W * ((c⁻¹ * c ^ (γ + 1)) * bracket (ringV c u V) ^ (γ + 1)) * (|g V| * |h V|) := by
+        ring
+    _ ≤ Kb * W * ((c⁻¹ * c ^ (γ + 1)) * bracket (ringV c u V) ^ (γ + 2)) * (|g V| * |h V|) := by
+        gcongr
+    _ = Kb * c⁻¹ ^ 3 * W * (LamLoc γ c u V * (|g V| * |h V|)) := by
+        rw [hcγ, hjl]; ring
+    _ ≤ Kb * c⁻¹ ^ 3 * W * √(Qg V) * √(Qh V) := by
+        rw [hlh, ← mul_assoc]
+        exact mul_le_mul (mul_le_mul_of_nonneg_left (sQg2 V) (by positivity)) (sQh2 V)
+          (Real.sqrt_nonneg _) (by positivity)
 
 /-- **The constant-direction pieces** (BCGJVY proof of Lemma 5.5, "similar to (5.9c)"):
 `|⟨Npcᵢ(f, g), h⟩| ≲ c^{−3} wL2 (√∫(Λg² + Σ∇g)) (√∫(Λh² + Σ∇h))`, and integrability. -/
@@ -330,111 +480,12 @@ theorem Npc_core (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ K : ℝ, 0 ≤ 
           rw [← hl]
           exact mul_le_mul (mul_le_mul_of_nonneg_left (sQg1 V) (by positivity)) (sQh2 V)
             (Real.sqrt_nonneg _) (by positivity)
-  have c2 : Integrable (fun V ↦ Npc γ c u 2 e e' f g V * h V) ∧
-      |∫ V, Npc γ c u 2 e e' f g V * h V| ≤
-        (2 * K₁ + Kb) * c⁻¹ ^ 3 * W * √(∫ V, Qg V) * √(∫ V, Qh V) := by
-    have hint : Integrable fun V ↦ Npc γ c u 2 e e' f g V * h V := by
-      obtain ⟨-, PAe', -⟩ := field_const_regular hγ hc u hf hg e'
-      refine integrable_of_polyBd_mul (by
-        simp only [Npc]
-        exact ((continuous_const.mul hgc).mul (continuous_const.inner hAe'C.continuous)).mul hhc)
-        ((PolyBd.const (c⁻¹ ^ 2 * ‖e‖)).mul PAe') hh fun V ↦ ?_
-      simp only [Npc]
-      calc |c⁻¹ ^ 2 * g V * ⟪e, Aloc γ c u f V e'⟫ * h V|
-          = c⁻¹ ^ 2 * (|g V| * |⟪e, Aloc γ c u f V e'⟫|) * |h V| := by
-            rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < c⁻¹ ^ 2)]; ring
-        _ ≤ c⁻¹ ^ 2 * (|g V| * (‖e‖ * ‖Aloc γ c u f V e'‖)) * |h V| := by
-            gcongr; exact abs_real_inner_le_norm _ _
-        _ = _ := by
-            rw [abs_mul (c⁻¹ ^ 2 * ‖e‖), abs_of_nonneg (by positivity : (0 : ℝ) ≤ c⁻¹ ^ 2 * ‖e‖),
-              abs_norm, norm_smul, Real.norm_eq_abs]; ring
-    refine ⟨hint, ?_⟩
-    simp only [Npc]
-    refine (abs_integral_le_sqrt (I := fun V ↦ c⁻¹ ^ 2 * g V * ⟪e, Aloc γ c u f V e'⟫ * h V)
-      ((((continuous_const.mul hgc).mul (continuous_const.inner hAe'C.continuous)).mul
-        hhc).aestronglyMeasurable) iQg iQh hQg0 hQh0 (by positivity) fun V ↦ ?_).trans
-        (mono _ hK1 _ _ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
-    have hA := hK₁ c hc u f hf V e' e
-    rw [real_inner_comm] at hA
-    have hr := sqrt_sigma_const_le (γ := γ) hc u V he
-    have hr' := sqrt_sigma_const_le (γ := γ) hc u V he'
-    have hlh := lam_abs_mul_abs (γ := γ) c hc.le u V (g V) (h V)
-    have hrr : √(sigmaForm γ c u V e') * √(sigmaForm γ c u V e) ≤ c ^ 2 * LamLoc γ c u V := by
-      calc _ ≤ (c * √(LamLoc γ c u V)) * (c * √(LamLoc γ c u V)) :=
-            mul_le_mul hr' hr (Real.sqrt_nonneg _) (by positivity)
-        _ = c ^ 2 * (√(LamLoc γ c u V) * √(LamLoc γ c u V)) := by ring
-        _ = _ := by rw [Real.mul_self_sqrt (hLam0 V)]
-    calc |c⁻¹ ^ 2 * g V * ⟪e, Aloc γ c u f V e'⟫ * h V|
-        = c⁻¹ ^ 2 * (|g V| * |h V|) * |⟪e, Aloc γ c u f V e'⟫| := by
-          simp only [abs_mul, abs_pow, abs_of_pos (inv_pos.2 hc)]; ring
-      _ ≤ c⁻¹ ^ 2 * (|g V| * |h V|) * (K₁ * c⁻¹ ^ 3 * W *
-            (√(sigmaForm γ c u V e') * √(sigmaForm γ c u V e))) := by
-          gcongr; refine hA.trans (le_of_eq ?_); ring
-      _ ≤ c⁻¹ ^ 2 * (|g V| * |h V|) * (K₁ * c⁻¹ ^ 3 * W * (c ^ 2 * LamLoc γ c u V)) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hrr
-            (mul_nonneg (mul_nonneg hK₁0 hci.le) hW0))
-            (mul_nonneg (by positivity) (mul_nonneg (abs_nonneg _) (abs_nonneg _)))
-      _ = K₁ * c⁻¹ ^ 3 * W * (c⁻¹ ^ 2 * c ^ 2) * (LamLoc γ c u V * (|g V| * |h V|)) := by ring
-      _ = K₁ * c⁻¹ ^ 3 * W * (LamLoc γ c u V * (|g V| * |h V|)) := by
-          rw [show c⁻¹ ^ 2 * c ^ 2 = 1 by field_simp]; ring
-      _ ≤ K₁ * c⁻¹ ^ 3 * W * √(Qg V) * √(Qh V) := by
-          rw [hlh, ← mul_assoc]
-          exact mul_le_mul (mul_le_mul_of_nonneg_left (sQg2 V) (by positivity)) (sQh2 V)
-            (Real.sqrt_nonneg _) (by positivity)
-  have c3 : Integrable (fun V ↦ Npc γ c u 3 e e' f g V * h V) ∧
-      |∫ V, Npc γ c u 3 e e' f g V * h V| ≤
-        (2 * K₁ + Kb) * c⁻¹ ^ 3 * W * √(∫ V, Qg V) * √(∫ V, Qh V) := by
-    have hint : Integrable fun V ↦ Npc γ c u 3 e e' f g V * h V := by
-      obtain ⟨-, ⟨-, P1g, -⟩, -⟩ := fields_regular hγ hc u hf hg
-      refine integrable_of_polyBd_mul (by
-        simp only [Npc]
-        exact ((continuous_const.mul hgc).mul (hbC.continuous.inner continuous_const)).mul hhc)
-        ((PolyBd.const (c⁻¹ * ‖e‖)).mul P1g) hh fun V ↦ ?_
-      simp only [Npc]
-      calc |c⁻¹ * g V * ⟪bloc γ c u f V, e⟫ * h V|
-          = c⁻¹ * (|g V| * |⟪bloc γ c u f V, e⟫|) * |h V| := by
-            rw [abs_mul, abs_mul, abs_mul, abs_of_pos (inv_pos.2 hc)]; ring
-        _ ≤ c⁻¹ * (|g V| * (‖bloc γ c u f V‖ * ‖e‖)) * |h V| := by
-            gcongr; exact abs_real_inner_le_norm _ _
-        _ = _ := by
-            rw [abs_mul (c⁻¹ * ‖e‖), abs_of_nonneg (by positivity : (0 : ℝ) ≤ c⁻¹ * ‖e‖),
-              abs_norm, norm_smul, Real.norm_eq_abs]; ring
-    refine ⟨hint, ?_⟩
-    simp only [Npc]
-    refine (abs_integral_le_sqrt (I := fun V ↦ c⁻¹ * g V * ⟪bloc γ c u f V, e⟫ * h V)
-      ((((continuous_const.mul hgc).mul (hbC.continuous.inner continuous_const)).mul
-        hhc).aestronglyMeasurable) iQg iQh hQg0 hQh0 (by positivity) fun V ↦ ?_).trans
-        (mono _ hKb' _ _ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
-    have hb := hKb c hc u f hf V
-    have hlh := lam_abs_mul_abs (γ := γ) c hc.le u V (g V) (h V)
-    have hjl := bracket_mul_lam (γ := γ) hc u V
-    have hJ1 := (bracket_rpow_pos (ringV c u V) (γ + 1)).le
-    have hJJ : bracket (ringV c u V) ^ (γ + 1) ≤ bracket (ringV c u V) ^ (γ + 2) :=
-      Real.rpow_le_rpow_of_exponent_le (one_le_bracket _) (by linarith)
-    have hcγ : c⁻¹ * c ^ (γ + 1) = c ^ γ := by
-      rw [Real.rpow_add_one hc.ne' γ]; field_simp
-    calc |c⁻¹ * g V * ⟪bloc γ c u f V, e⟫ * h V|
-        ≤ c⁻¹ * (|g V| * |h V|) * (‖bloc γ c u f V‖ * 1) := by
-          rw [abs_mul, abs_mul, abs_mul, abs_of_pos (inv_pos.2 hc)]
-          have h1 := (abs_real_inner_le_norm (bloc γ c u f V) e).trans
-            (mul_le_mul_of_nonneg_left he (norm_nonneg _))
-          have := mul_nonneg (abs_nonneg (g V)) (abs_nonneg (h V))
-          calc c⁻¹ * |g V| * |⟪bloc γ c u f V, e⟫| * |h V|
-              = c⁻¹ * (|g V| * |h V|) * |⟪bloc γ c u f V, e⟫| := by ring
-            _ ≤ _ := by gcongr
-      _ ≤ c⁻¹ * (|g V| * |h V|) * ((Kb * W * c ^ (γ + 1) * bracket (ringV c u V) ^ (γ + 1)) * 1) :=
-          by
-          gcongr
-      _ = Kb * W * ((c⁻¹ * c ^ (γ + 1)) * bracket (ringV c u V) ^ (γ + 1)) * (|g V| * |h V|) := by
-          ring
-      _ ≤ Kb * W * ((c⁻¹ * c ^ (γ + 1)) * bracket (ringV c u V) ^ (γ + 2)) * (|g V| * |h V|) := by
-          gcongr
-      _ = Kb * c⁻¹ ^ 3 * W * (LamLoc γ c u V * (|g V| * |h V|)) := by
-          rw [hcγ, hjl]; ring
-      _ ≤ Kb * c⁻¹ ^ 3 * W * √(Qg V) * √(Qh V) := by
-          rw [hlh, ← mul_assoc]
-          exact mul_le_mul (mul_le_mul_of_nonneg_left (sQg2 V) (by positivity)) (sQh2 V)
-            (Real.sqrt_nonneg _) (by positivity)
+  have c2 : Integrable (fun V ↦ Npc γ c u 2 e e' f g V * h V) ∧ |∫ V, Npc γ c u 2 e e' f g V * h V|
+      ≤ (2 * K₁ + Kb) * c⁻¹ ^ 3 * W * √(∫ V, Qg V) * √(∫ V, Qh V) := Npc_core_c2 hγ hK₁0 hK₁ hc he
+      he' hf hg hh rfl hW0 hci hgc hhc hAe'C rfl rfl hLam0 hQg0 hQh0 iQg iQh sQh2 sQg2 mono hK1
+  have c3 : Integrable (fun V ↦ Npc γ c u 3 e e' f g V * h V) ∧ |∫ V, Npc γ c u 3 e e' f g V * h V|
+      ≤ (2 * K₁ + Kb) * c⁻¹ ^ 3 * W * √(∫ V, Qg V) * √(∫ V, Qh V) := Npc_core_c3 hγ hKb0 hKb hc e'
+      he hf hg hh rfl hW0 hgc hhc hbC rfl rfl hQg0 hQh0 iQg iQh sQh2 sQg2 mono hKb'
   fin_cases i
   · exact c0
   · exact c1
@@ -529,7 +580,7 @@ theorem length_splits {α : Type*} (l : List α) : (splits l).length = 2 ^ l.len
 theorem mem_splits_count {α : Type*} [DecidableEq α] {l : List α} {s : List α × List α}
     (hs : s ∈ splits l) (a : α) : s.1.count a + s.2.count a = l.count a := by
   induction l generalizing s with
-  | nil => simp [splits] at hs; subst hs; rfl
+  | nil => simp only [splits, List.mem_cons, List.not_mem_nil, or_false] at hs; subst hs; rfl
   | cons u l ih =>
     simp only [splits, List.mem_append, List.mem_map] at hs
     rcases hs with ⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩

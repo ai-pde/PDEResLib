@@ -13,8 +13,8 @@ differences of consecutive iterates contract geometrically in a weaker norm.
 * `exists_iterates_tendsto_of_contraction`: solvability of the step on an invariant set plus the
   contraction of the difference estimate gives an iteration sequence converging in the weak norm.
 * `exists_tendsto_lift_of_contraction`: for iterates bounded in a Hilbert space `V` and contracting
-  in `Y` through `I : V →L[ℝ] Y`, the limit lies in the image of `V` with the same bound, and in every
-  closed set of `Y` containing the iterates.
+  in `Y` through `I : V →L[ℝ] Y`, the limit lies in the image of `V` with the same bound, and in
+  every closed set of `Y` containing the iterates.
 * `eq_of_sq_norm_sub_le_contracting`: uniqueness from a self-contracting difference estimate.
 
 Used by the local existence theorems of [11] (AMSY) and planned for the AMUXY papers.

@@ -39,23 +39,28 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-- `m` is an `L^p` Fourier multiplier on Schwartz functions with constant `C`. -/
 structure IsLpMultiplier (p : ℝ≥0∞) (m : V → ℂ) (C : ℝ) : Prop where
+  /-- The product of the symbol with the Fourier transform of a Schwartz function is integrable. -/
   integrable : ∀ F : 𝓢(V, ℂ), Integrable (fun w ↦ m w * 𝓕 (F : V → ℂ) w)
+  /-- The `L^p` bound with constant `C` on Schwartz functions. -/
   bound : ∀ F : 𝓢(V, ℂ), eLpNorm (𝓕⁻ (fun w ↦ m w * 𝓕 (F : V → ℂ) w)) p volume ≤
     ENNReal.ofReal C * eLpNorm (F : V → ℂ) p volume
 
 variable {m : V → ℂ} {C : ℝ}
 
+/-- The Fourier transform is additive on Schwartz functions. -/
 theorem fourier_coe_add (F G : 𝓢(V, ℂ)) :
     𝓕 ((F + G : 𝓢(V, ℂ)) : V → ℂ) = 𝓕 (F : V → ℂ) + 𝓕 (G : V → ℂ) := by
   rw [← SchwartzMap.fourier_coe, ← SchwartzMap.fourier_coe, ← SchwartzMap.fourier_coe,
     FourierTransform.fourier_add]
   rfl
 
+/-- A constant factor comes out of the Fourier transform of a Schwartz function. -/
 theorem fourier_coe_smul (c : ℂ) (F : 𝓢(V, ℂ)) :
     𝓕 ((c • F : 𝓢(V, ℂ)) : V → ℂ) = c • 𝓕 (F : V → ℂ) := by
   rw [← SchwartzMap.fourier_coe, ← SchwartzMap.fourier_coe, FourierTransform.fourier_smul]
   rfl
 
+/-- A constant factor comes out of the inverse Fourier transform. -/
 theorem fourierInv_const_smul (c : ℂ) (g : V → ℂ) : 𝓕⁻ (c • g) = c • 𝓕⁻ g := by
   ext x
   simp only [Real.fourierInv_eq, Pi.smul_apply]
@@ -64,9 +69,11 @@ theorem fourierInv_const_smul (c : ℂ) (g : V → ℂ) : 𝓕⁻ (c • g) = c 
 
 namespace IsLpMultiplier
 
+/-- An `L^p` multiplier maps Schwartz functions into `L^p`. -/
 theorem memLp (h : IsLpMultiplier p m C) (F : 𝓢(V, ℂ)) :
     MemLp (𝓕⁻ (fun w ↦ m w * 𝓕 (F : V → ℂ) w)) p volume :=
-  ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne').2 ((h.bound F).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (F.eLpNorm_lt_top p volume))))
+  ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne').2
+    ((h.bound F).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (F.eLpNorm_lt_top p volume))))
 
 /-- The multiplier on Schwartz functions, with values in `L^p`. -/
 def schwartzOp (h : IsLpMultiplier p m C) : 𝓢(V, ℂ) →ₗ[ℂ] Lp ℂ p (volume : Measure V) where
@@ -91,16 +98,19 @@ def schwartzOp (h : IsLpMultiplier p m C) : 𝓢(V, ℂ) →ₗ[ℂ] Lp ℂ p (v
     simp_rw [hfun]
     exact MemLp.toLp_const_smul _ _
 
+/-- The operator of an `L^p` multiplier on Schwartz functions. -/
 theorem schwartzOp_apply (h : IsLpMultiplier p m C) (F : 𝓢(V, ℂ)) :
     h.schwartzOp F = (h.memLp F).toLp _ := rfl
 
+/-- The operator of an `L^p` multiplier on Schwartz functions is bounded in `L^p`. -/
 theorem norm_schwartzOp_le (h : IsLpMultiplier p m C) (F : 𝓢(V, ℂ)) :
     ‖h.schwartzOp F‖ ≤
       max C 0 * ‖(SchwartzMap.toLpCLM ℂ ℂ p (volume : Measure V)).toLinearMap F‖ := by
   rw [schwartzOp_apply, Lp.norm_toLp, ContinuousLinearMap.coe_coe,
     SchwartzMap.toLpCLM_apply, SchwartzMap.norm_toLp,
     ← ENNReal.toReal_ofReal (le_max_right C 0), ← ENNReal.toReal_mul]
-  refine ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (F.eLpNorm_lt_top p volume).ne)
+  refine ENNReal.toReal_mono
+    (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (F.eLpNorm_lt_top p volume).ne)
     ((h.bound F).trans (mul_le_mul_left (ENNReal.ofReal_le_ofReal (le_max_left _ _)) _))
 
 /-- **The `L^p` operator** of an `L^p` multiplier: the continuous extension from Schwartz
@@ -109,10 +119,12 @@ def lpCLM (h : IsLpMultiplier p m C) :
     Lp ℂ p (volume : Measure V) →L[ℂ] Lp ℂ p (volume : Measure V) :=
   h.schwartzOp.extendOfNorm (SchwartzMap.toLpCLM ℂ ℂ p (volume : Measure V)).toLinearMap
 
+/-- Schwartz functions are dense in `L^p` for `p < ∞`. -/
 theorem denseRange_toLp (hp : p ≠ ⊤) :
     DenseRange (SchwartzMap.toLpCLM ℂ ℂ p (volume : Measure V)).toLinearMap :=
   SchwartzMap.denseRange_toLpCLM (E := V) (F := ℂ) hp
 
+/-- The extension to `L^p` agrees with the multiplier on Schwartz functions. -/
 theorem lpCLM_toLp (h : IsLpMultiplier p m C) (hp : p ≠ ⊤) (F : 𝓢(V, ℂ)) :
     h.lpCLM (F.toLp p) = (h.memLp F).toLp _ :=
   LinearMap.extendOfNorm_eq (denseRange_toLp hp) ⟨_, h.norm_schwartzOp_le⟩ F
@@ -177,6 +189,7 @@ end General
 
 variable {n : ℕ}
 
+/-- A symbol of order zero times the Fourier transform of a Schwartz function is integrable. -/
 theorem integrable_mul_fourier_of_isSymbolZero {m : EuclideanSpace ℝ (Fin n) → ℂ} {A : ℕ → ℝ}
     {N : ℕ} (hsm : ∀ w, w ≠ 0 → ContDiffAt ℝ ∞ m w) (hsym : IsSymbolZero N A m)
     (F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :

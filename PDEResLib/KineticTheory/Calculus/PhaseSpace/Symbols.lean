@@ -182,13 +182,18 @@ theorem rs_add (f : PhaseFun dx dv) (X : Vel dx) (V : Vel dv) {a b a' b' : ℝ} 
 rescalings `rs (f j) X V (a j X V) (b j X V)` have derivatives of order `≤ n` at `0` bounded by
 `K_n · m j X V`. -/
 structure IsSymbol (P : ι → Prop) (a b m f : ι → PhaseFun dx dv) : Prop where
+  /-- The members of the family are smooth. -/
   smooth : ∀ j, P j → Sm (f j)
+  /-- The rescaled derivatives of order at most `n` at `0` are bounded by `K · m`. -/
   bd : ∀ n : ℕ, ∃ K : ℝ, 0 ≤ K ∧ ∀ j, P j → ∀ X V,
     BDn.BD n (K * m j X V) (rs (f j) X V (a j X V) (b j X V))
 
 /-- **Log-symbols**: only the derivatives of order `≥ 1` are controlled (by `K m`). -/
 structure IsDSymbol (P : ι → Prop) (a b m f : ι → PhaseFun dx dv) : Prop where
+  /-- The members of the family are smooth. -/
   smooth : ∀ j, P j → Sm (f j)
+  /-- After subtraction of the value at the center, the rescaled function has derivatives of order
+  at most `n` at `0` bounded by `K · m`. -/
   bd : ∀ n : ℕ, ∃ K : ℝ, 0 ≤ K ∧ ∀ j, P j → ∀ X V,
     BDn.BD n (K * m j X V) (fun q ↦ rs (f j) X V (a j X V) (b j X V) q - f j X V)
 
@@ -693,9 +698,13 @@ theorem IsSymbol.toD (h : IsSymbol P a b m f) : IsDSymbol P a b m f := by
 /-- **Admissible weights**: positive scales, nonnegative order, and slow variation on the boxes
 `{(X + a Y, V + b W) : ‖(Y, W)‖ ≤ 1}`: `a ≤ C a'`, `b ≤ C b'`, `m' ≤ C m` at the moved point. -/
 structure ScaleWeights (P : ι → Prop) (a b m : ι → PhaseFun dx dv) : Prop where
+  /-- The position scale is positive. -/
   a_pos : ∀ j, P j → ∀ X V, 0 < a j X V
+  /-- The velocity scale is positive. -/
   b_pos : ∀ j, P j → ∀ X V, 0 < b j X V
+  /-- The order function is nonnegative. -/
   m_nonneg : ∀ j, P j → ∀ X V, 0 ≤ m j X V
+  /-- The scales and the order function vary slowly on the unit boxes. -/
   slow : ∃ C, 1 ≤ C ∧ ∀ j, P j → ∀ X V (q : Vel dx × Vel dv), ‖q‖ ≤ 1 →
     a j X V ≤ C * a j (X + a j X V • q.1) (V + b j X V • q.2) ∧
     b j X V ≤ C * b j (X + a j X V • q.1) (V + b j X V • q.2) ∧

@@ -13,10 +13,13 @@ open AMUXY.JFA NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+
 /-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+
 /-- Local notation for `(nonIsotropicEnergy K f) ^ (1 / 2 : ℝ)`. -/
 local notation "J(" K ", " f ")" => (nonIsotropicEnergy K f) ^ (1 / 2 : ℝ)
+
 /-- The weighted Lebesgue seminorm `eLpNorm (fun v : V ↦ bracket v ^ (β / 2) * f v) 2 volume`. -/
 local notation "N(" β ", " f ")" => eLpNorm (fun v : V ↦ bracket v ^ (β / 2) * f v) 2 volume
 
@@ -109,8 +112,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.tendsto_weightedL2_of_tendsto_collisionRoo
       (lt_top_iff_ne_top.mpr (ENNReal.mul_ne_top hC (collisionRoot_ne_top.mpr hE))))
   have hz := ENNReal.Tendsto.const_mul ht (a := C) (Or.inr hC)
   rw [mul_zero] at hz
-  refine tendsto_eLpNorm_of_tendsto_eLpNorm_sub
-    (fun i ↦ (hm _ (hF i)).aestronglyMeasurable) hmem ?_
+  refine tendsto_eLpNorm_of_tendsto_eLpNorm_sub hmem ?_
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hz
     (fun _ ↦ bot_le) (fun i ↦ ?_)
   have he : W (F i) - W f = W (F i - f) := by
@@ -156,8 +158,7 @@ private theorem NonCutoff.IsPowerLawNonCutoff.tendsto_pairing_sub_zero
       {U : ι → S} (hU : Tendsto (fun i ↦ J(K, (U i : V → ℝ) - u)) l (𝓝 0)) :
       Tendsto (fun i ↦ J(K, (U i : V → ℝ))) l (𝓝 J(K, u)) :=
     tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub K
-      (fun i ↦ (U i).continuous.measurable) hu
-      (fun i ↦ ne_top_of_le_ne_top (by finiteness) (he (U i))) huE hU
+      (fun i ↦ (U i).continuous.measurable) hu huE hU
   have hdiff {u : V → ℝ} (hu : Measurable u) {U W : ι → S}
       (hU : Tendsto (fun i ↦ J(K, (U i : V → ℝ) - u)) l (𝓝 0))
       (hW : Tendsto (fun i ↦ J(K, (W i : V → ℝ) - u)) l (𝓝 0)) :
@@ -274,7 +275,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_collisionForm_le_two_weights
   have hJ {u : V → ℝ} (hu : Measurable u) (huE : nonIsotropicEnergy K u ≠ ⊤)
       {U : ℕ → S} (hU : IsSchwartzEnergyApproximation K u U) :=
     tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub K
-      (fun i ↦ (U i).continuous.measurable) hu hU.finite_energy huE hU.energy_tendsto
+      (fun i ↦ (U i).continuous.measurable) hu huE hU.energy_tendsto
   have htN {u : V → ℝ} (hu : Measurable u) (huE : nonIsotropicEnergy K u ≠ ⊤)
       {U : ℕ → S} (hU : IsSchwartzEnergyApproximation K u U) :=
     hK.tendsto_weightedL2_of_tendsto_collisionRoot_sub hu
@@ -555,9 +556,9 @@ theorem NonCutoff.IsPowerLawNonCutoff.tendsto_collisionForm_of_tendsto_sub
   have hY : Y ≠ ⊤ := collisionRoot_ne_top.mpr hgE
   have hZ : Z ≠ ⊤ := collisionRoot_ne_top.mpr hhE
   have hg' := tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub K
-    (fun i ↦ (hG i).1) hg (fun i ↦ (hG i).2.2) hgE hGt
+    (fun i ↦ (hG i).1) hg hgE hGt
   have hh' := tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub K
-    (fun i ↦ (hH i).1) hh (fun i ↦ (hH i).2.2) hhE hHt
+    (fun i ↦ (hH i).1) hh hhE hHt
   have ht₁ := ENNReal.Tendsto.const_mul (hFt.add hF₂) (a := A) (Or.inr hA)
   have ht₂ := ENNReal.Tendsto.const_mul hGt (a := A * X)
     (Or.inr (ENNReal.mul_ne_top hA hX))

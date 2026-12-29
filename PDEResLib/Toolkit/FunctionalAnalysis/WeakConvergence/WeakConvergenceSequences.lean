@@ -53,6 +53,7 @@ theorem weakTendsto_zero_of_orthonormal {e : ℕ → H} (he : Orthonormal ℝ e)
   -- From ‖a‖ → 0, get a → 0
   exact (tendsto_zero_iff_norm_tendsto_zero (f := fun n ↦ (⟪e n, y⟫_ℝ : ℝ))).mpr h3
 
+omit [CompleteSpace H] in
 /-- **An orthonormal sequence does not converge strongly** (to anything): its terms have norm `1`
 and consecutive terms are at distance `√2`. -/
 theorem not_tendsto_of_orthonormal {e : ℕ → H} (he : Orthonormal ℝ e) (y : H) :
@@ -80,6 +81,7 @@ theorem not_tendsto_of_orthonormal {e : ℕ → H} (he : Orthonormal ℝ e) (y :
 
 /-! ### The example `sin(nx)` in `L²(0, 2π)` -/
 
+/-- The integral of `cos (k x)` over a period vanishes for a nonzero integer `k`. -/
 -- Helper: ∫₀²π cos(kx) = 0 for nonzero integer k
 private theorem integral_cos_int_mul {k : ℤ} (hk : k ≠ 0) :
     ∫ x in (0 : ℝ)..(2 * π), Real.cos ((k : ℝ) * x) = 0 := by
@@ -91,6 +93,7 @@ private theorem integral_cos_int_mul {k : ℤ} (hk : k ≠ 0) :
     rw [this, Real.sin_int_mul_pi]
   simp [hsin]
 
+/-- The function `cos (c x)` is integrable on a period. -/
 private theorem cos_mul_intervalIntegrable (c : ℝ) :
     IntervalIntegrable (fun x ↦ Real.cos (c * x)) volume (0 : ℝ) (2 * π) :=
   (Real.continuous_cos.comp (continuous_const.mul continuous_id)).intervalIntegrable _ _
@@ -128,15 +131,18 @@ theorem integral_sin_mul_sin_two_pi {n m : ℕ} (hn : 0 < n) (hm : 0 < m) :
 
 /-- `sin(nx)` as an element of `L²(0,2π)` (the measure `volume.restrict (Ioc 0 (2π))`). -/
 noncomputable def sinL2 (n : ℕ) : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (2 * π))) :=
-  (MemLp.of_bound (Real.continuous_sin.comp (continuous_const.mul continuous_id)).aestronglyMeasurable
+  (MemLp.of_bound
+    (Real.continuous_sin.comp (continuous_const.mul continuous_id)).aestronglyMeasurable
     1 (Filter.Eventually.of_forall fun x ↦ by
       simpa using Real.abs_sin_le_one ((n : ℝ) * x))).toLp _
 
+/-- The element `sinL2 n` of `L²` is the function `sin (n x)`. -/
 private theorem sinL2_ae (n : ℕ) :
     (sinL2 n : ℝ → ℝ) =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) (2 * π))]
       fun x ↦ Real.sin ((n : ℝ) * x) := by
   exact MemLp.coeFn_toLp _
 
+/-- The functions `sin (n x)` are orthogonal in `L²(0, 2π)`, with squared norm `π`. -/
 theorem inner_sinL2 {n m : ℕ} (hn : 0 < n) (hm : 0 < m) :
     ⟪sinL2 n, sinL2 m⟫_ℝ = if n = m then π else 0 := by
   -- L2 inner product = integral of pointwise inner product
@@ -202,6 +208,7 @@ theorem not_tendsto_sinL2 (y : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (2 *
 /-- The standard basis `eₙ = lp.single 2 n 1` of `ℓ²(ℕ)`. -/
 noncomputable def stdBasis (n : ℕ) : lp (fun _ : ℕ ↦ ℝ) 2 := lp.single 2 n (1 : ℝ)
 
+/-- The standard basis of `ℓ²` is orthonormal. -/
 theorem orthonormal_stdBasis : Orthonormal ℝ stdBasis := by
   constructor
   · intro i
@@ -216,9 +223,11 @@ theorem orthonormal_stdBasis : Orthonormal ℝ stdBasis := by
       lp.single_apply_ne 2 j 1 hij]
     simp
 
+/-- The standard basis of `ℓ²` converges weakly to `0`. -/
 theorem weakTendsto_stdBasis : WeakTendsto stdBasis 0 :=
   weakTendsto_zero_of_orthonormal orthonormal_stdBasis
 
+/-- The standard basis of `ℓ²` has no strong limit. -/
 theorem not_tendsto_stdBasis (y : lp (fun _ : ℕ ↦ ℝ) 2) : ¬ Tendsto stdBasis atTop (𝓝 y) :=
   not_tendsto_of_orthonormal orthonormal_stdBasis y
 

@@ -189,8 +189,9 @@ theorem totallyBounded_setOf_memWkp_of_hasConeCondition (hp : p ≠ ∞)
   refine ⟨(stronglyMeasurable_coneAverage hgs d r ρ).aestronglyMeasurable, fun x hx ↦ ?_,
     fun x hx y hy hxy ↦ ?_, ?_⟩
   · -- the uniform bound
-    have hb := enorm_coneAverage_le hgs.aestronglyMeasurable hr hρ (hxU x hx) (integrableOn_comp_add_of_memLp hgs hp1
-      hg.memLp (measure_coneBall_ne_top μ d r ρ) (hxU x hx)) hp1 hp
+    have hb := enorm_coneAverage_le hgs.aestronglyMeasurable hr hρ (hxU x hx)
+      (integrableOn_comp_add_of_memLp hp1 hg.memLp
+        (measure_coneBall_ne_top μ d r ρ) (hxU x hx)) hp1 hp
     rw [hmB] at hb
     refine (ENNReal.ofReal_le_iff_le_toReal hKt).1 ?_
     rw [ofReal_norm]

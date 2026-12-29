@@ -65,6 +65,7 @@ theorem continuous_pdXV {g : PhaseFn} (hg : Sm g) (α β : MI) :
   have h : Sm (pdXV α β g) := by rw [pdXV_eq hg]; exact hg.ddLs _
   exact h.continuous
 
+/-- The weighted square of a derivative of a smooth phase-space function is continuous. -/
 private theorem continuous_const_mul_weight_sq (c η : ℝ) (m : ℕ)
     {g : PhaseFn} (hg : Sm g) (α β : MI) :
     Continuous (fun q : Vel 3 × Vel 3 ↦

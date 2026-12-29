@@ -312,7 +312,8 @@ theorem tendsto_integral_smul_of_tendsto_Lp {α : Type*} [MeasurableSpace α] {�
   calc ∫⁻ x, ‖ψ x • h i x - ψ x • h₀ x‖ₑ ∂ν
       = eLpNorm (ψ • (⇑(h i) - ⇑h₀)) 1 ν := by
         rw [eLpNorm_one_eq_lintegral_eNorm
-          (hψq.aestronglyMeasurable.smul ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _)))]
+          (hψq.aestronglyMeasurable.smul
+          ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _)))]
         simp [smul_sub]
     _ ≤ _ := eLpNorm_smul_le_mul_eLpNorm hψq.aestronglyMeasurable
         ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _))

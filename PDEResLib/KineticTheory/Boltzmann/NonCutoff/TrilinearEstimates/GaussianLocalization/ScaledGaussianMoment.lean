@@ -43,6 +43,7 @@ private theorem min_sq_le_bracket_scaled (w u : Vel d) :
         have ha : 1 ≤ a ^ 2 := by nlinarith
         nlinarith [mul_nonneg (sub_nonneg.mpr ha) (sq_nonneg δ)]
 
+/-- Pointwise bound for the post-collisional Gaussian times the squared difference of Gaussians. -/
 private theorem scaled_postMaxwellian_pointwise {K : CollisionKernel d}
     {s γ ρ a A B P Q : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hP : 0 ≤ P) (hQ : 0 ≤ Q)
     (hdiff : ∀ x y : Vel d, (stdMaxwellian d y ^ a - stdMaxwellian d x ^ a) ^ 2 ≤

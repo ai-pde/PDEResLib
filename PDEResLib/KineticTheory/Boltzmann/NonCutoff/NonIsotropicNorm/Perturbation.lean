@@ -20,10 +20,13 @@ variable {d : ℕ}
 
 /-- The standard Maxwellian in dimension `d`. -/
 local notation "μ" => stdMaxwellian d
+
 /-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : Vel d ↦ Real.sqrt (stdMaxwellian d v)
+
 /-- An ordered pair of velocities. -/
 local notation "P" => (Vel d × Vel d)
+
 /-- Local notation for `(P × sphere (0 : Vel d) 1)`. -/
 local notation "Z" => (P × sphere (0 : Vel d) 1)
 
@@ -141,6 +144,7 @@ theorem lintegral_perturbationInputDifference_sq_le (K : CollisionKernel d)
     unfold B b
     simp only [Prod.fst_swap, Prod.snd_swap, mul_pow, collisionPair]
 
+/-- The squared difference of two products is bounded by the squared differences of the factors. -/
 private theorem sq_sub_mul_le (a a' b b' : ℝ) :
     (a * b - a' * b') ^ 2 ≤ 2 * (b' ^ 2 * (a' - a) ^ 2 + a ^ 2 * (b' - b) ^ 2) := by
   have h := sq_nonneg (b' * (a - a') - a * (b - b'))

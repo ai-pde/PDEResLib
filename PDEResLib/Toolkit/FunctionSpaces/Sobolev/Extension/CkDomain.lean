@@ -87,7 +87,7 @@ theorem contDiff_shearAlong_symm {k : WithTop ℕ∞} (hg : ContDiff ℝ k g) (c
 
 omit hv in
 /-- In finite dimension, flat cylinders are bounded. -/
-theorem isBounded_graphCylinder_zero [FiniteDimensional ℝ E] (hv : ℓ v = 1) (c : E) (ρ η : ℝ) :
+theorem isBounded_graphCylinder_zero (hv : ℓ v = 1) (c : E) (ρ η : ℝ) :
     IsBounded (graphCylinder ℓ hv 0 c ρ η) := by
   refine (isBounded_closedBall (x := c) (r := ρ + (η + |ℓ c|) * ‖v‖)).subset fun x hx ↦ ?_
   rw [mem_graphCylinder, Pi.zero_apply, sub_zero] at hx
@@ -103,6 +103,7 @@ end Flatten
 def GraphChart.openCylinder {S : Set E} (c : GraphChart R S) : Opens E :=
   ⟨c.cylinder c.r c.h, c.isOpen_cylinder _ _⟩
 
+/-- The open cylinder of a chart as a set. -/
 @[simp]
 theorem GraphChart.coe_openCylinder {S : Set E} (c : GraphChart R S) :
     (c.openCylinder : Set E) = c.cylinder c.r c.h :=
@@ -114,6 +115,7 @@ section Linear
 
 variable {ℓ : E →L[ℝ] ℝ} {v : E} {F : Type*} [AddCommGroup F] [Module ℝ F]
 
+/-- The Babich extension is additive. -/
 theorem babichExtension_add (k : ℕ) (f g : E → F) :
     babichExtension ℓ v k (f + g) = babichExtension ℓ v k f + babichExtension ℓ v k g := by
   funext x
@@ -121,6 +123,7 @@ theorem babichExtension_add (k : ℕ) (f g : E → F) :
   · simp [babichExtension, hx]
   · simp [babichExtension, hx, smul_add, Finset.sum_add_distrib]
 
+/-- The Babich extension is homogeneous. -/
 theorem babichExtension_smul (k : ℕ) (a : ℝ) (f : E → F) :
     babichExtension ℓ v k (a • f) = a • babichExtension ℓ v k f := by
   funext x
@@ -151,6 +154,7 @@ def GraphChart.babichPiece {S : Set E} (c : GraphChart R S) {F : Type*} [AddComm
 def GraphChart.flatCylinder {S : Set E} (c : GraphChart R S) : Opens E :=
   ⟨graphCylinder c.ℓ c.hv 0 c.center c.r c.h, isOpen_graphCylinder continuous_const _ _ _⟩
 
+/-- The Babich extension in one chart is additive. -/
 theorem GraphChart.babichPiece_add {S : Set E} (c : GraphChart R S) {F : Type*}
     [AddCommGroup F] [Module ℝ F] (k : ℕ) (f g : E → F) :
     c.babichPiece k (f + g) = c.babichPiece k f + c.babichPiece k g := by
@@ -159,6 +163,7 @@ theorem GraphChart.babichPiece_add {S : Set E} (c : GraphChart R S) {F : Type*}
     babichExtension_add]
   rfl
 
+/-- The Babich extension in one chart is homogeneous. -/
 theorem GraphChart.babichPiece_smul {S : Set E} (c : GraphChart R S) {F : Type*}
     [AddCommGroup F] [Module ℝ F] (k : ℕ) (a : ℝ) (f : E → F) :
     c.babichPiece k (a • f) = a • c.babichPiece k f := by
@@ -168,6 +173,7 @@ theorem GraphChart.babichPiece_smul {S : Set E} (c : GraphChart R S) {F : Type*}
 
 variable {Ω : Opens E} (c : GraphChart R (Ω : Set E))
 
+/-- The shear of a chart maps the open cylinder into the flat cylinder. -/
 theorem GraphChart.mapsTo_shearAlong :
     MapsTo (shearAlong c.ℓ c.hv c.g 0) c.openCylinder c.flatCylinder := fun x hx ↦ by
   obtain ⟨h₁, h₂⟩ := hx
@@ -177,6 +183,7 @@ theorem GraphChart.mapsTo_shearAlong :
   · rw [Pi.zero_apply, sub_zero, apply_shearAlong, add_zero]
     exact h₂
 
+/-- The inverse shear maps the upper half of the flat cylinder into the domain. -/
 theorem GraphChart.mapsTo_shearAlong_symm :
     MapsTo (shearAlong c.ℓ c.hv c.g 0).symm (c.flatCylinder ⊓ openHalfSpace c.ℓ : Opens E)
       (Ω ⊓ c.openCylinder : Opens E) := fun z hz ↦ by
@@ -193,6 +200,7 @@ theorem GraphChart.mapsTo_shearAlong_symm :
   rw [hℓ, kerProjAlong_shearAlong_symm]
   linarith
 
+/-- A vertical scaling with factor at most `1` preserves the flat cylinder. -/
 theorem GraphChart.mapsTo_flatScale {a : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) :
     MapsTo (flatScale c.ℓ c.v a) c.flatCylinder c.flatCylinder := fun z hz ↦ by
   obtain ⟨h₁, h₂⟩ := hz
@@ -306,6 +314,8 @@ def GraphAtlas.babichExtension (A : GraphAtlas R (Ω : Set E)) (k : ℕ) :
         | none => rfl
         | some i => exact (A.chart i).babichPiece_smul k a f }
 
+/-- The Babich extension is the sum over the charts of the partition function times the local
+extension. -/
 theorem GraphAtlas.babichExtension_apply (A : GraphAtlas R (Ω : Set E)) (k : ℕ) (f : E → F)
     (x : E) : A.babichExtension F k f x = ∑ o, A.partition o x • A.babichPieceMap k o f x :=
   rfl
@@ -334,6 +344,7 @@ private def foldDomainOpens (A : GraphAtlas R (Ω : Set E)) (o : Option A.ι) : 
   ⟨A.foldDomain o, A.isOpen_foldDomain o⟩
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The fold domain of a boundary chart is its open cylinder. -/
 private theorem foldDomainOpens_some (A : GraphAtlas R (Ω : Set E)) (i : A.ι) :
     foldDomainOpens A (some i) = (A.chart i).openCylinder := by
   ext x
@@ -374,7 +385,7 @@ theorem GraphAtlas.eLpNorm_babichExtension_le (A : GraphAtlas R (Ω : Set E)) (k
   have h := fun o ↦ eLpNorm_babichPieceMap_le (μ := μ) A k o hp hf
   refine ⟨A.aestronglyMeasurable_atlasOperator fun o ↦ (h o).1, ?_⟩
   rw [mul_assoc]
-  exact A.eLpNorm_atlasOperator_le hp (fun o ↦ (h o).1) fun o ↦ (h o).2
+  exact A.eLpNorm_atlasOperator_le hp fun o ↦ (h o).2
 
 /-- **The higher-order extension respects equality a.e. on `Ω`**. -/
 theorem GraphAtlas.babichExtension_ae_eq (A : GraphAtlas R (Ω : Set E)) (k : ℕ) {f g : E → F}

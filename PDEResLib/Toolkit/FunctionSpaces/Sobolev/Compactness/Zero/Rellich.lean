@@ -166,7 +166,7 @@ theorem totallyBounded_setOf_memWkpZero (hp : p ≠ ∞) (hΩ : Bornology.IsBoun
             (Eventually.of_forall fun x ↦ (norm_iteratedFDeriv_one _).symm)
       _ ≤ eLpNorm (iteratedFDeriv ℝ 1 (φ n) - weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) +
             eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) :=
-          eLpNorm_le_eLpNorm_sub_add hDφ hD hp1
+          eLpNorm_le_eLpNorm_sub_add hp1
       _ ≤ ENNReal.ofReal 1 + ENNReal.ofReal M := add_le_add hn1 hDfM
       _ ≤ _ := hMM'
   · -- the distance
