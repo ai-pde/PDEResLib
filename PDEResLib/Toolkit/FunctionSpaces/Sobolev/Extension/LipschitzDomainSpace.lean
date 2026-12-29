@@ -77,10 +77,10 @@ theorem WkpSpace.exists_extension_box (e : E ≃L[ℝ] (ι → ℝ)) (a b : ι �
     (hasLipschitzBoundary_preimage_pi_Ioo (e : E →L[ℝ] (ι → ℝ)) a b) (isBounded_boxOpens e a b)
     hV hQV
 
-/-- **Extension of `W^{1,p}` from the cube** `Q = {x | ∀ i, |x i| < 1}` of `EuclideanSpace ℝ ι`
-(cf. the old `exists_ext_cubeK`): for an open `V ⊇ closure Q` and `1 ≤ p ≤ ∞`, there are a
-continuous linear `T : W^{1,p}(Q; F) →L[ℝ] W^{1,p}(F)` and a compact `K ⊆ V` with
-`(T u)|_Q = u` and `T u = 0` a.e. off `K`. -/
+/-- **Extension of `W^{1,p}` from the cube** `Q = {x | ∀ i, |x i| < 1}` of `EuclideanSpace ℝ ι`: for
+an open `V ⊇ closure Q` and `1 ≤ p ≤ ∞`, there are a continuous linear
+`T : W^{1,p}(Q; F) →L[ℝ] W^{1,p}(F)` and a compact `K ⊆ V` with `(T u)|_Q = u` and `T u = 0` a.e.
+off `K`. -/
 theorem WkpSpace.exists_extension_cube {μ : Measure (EuclideanSpace ℝ ι)} [μ.IsAddHaarMeasure]
     {V : Set (EuclideanSpace ℝ ι)} (hV : IsOpen V)
     (hQV : closure (boxOpens (EuclideanSpace.equiv ι ℝ) (-1) 1 : Set (EuclideanSpace ℝ ι)) ⊆ V) :

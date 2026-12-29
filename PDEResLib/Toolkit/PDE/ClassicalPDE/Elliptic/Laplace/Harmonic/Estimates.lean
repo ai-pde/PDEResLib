@@ -81,9 +81,9 @@ theorem integrableOn_ball_of_continuousOn {u : E → ℝ} {c : E} {r : ℝ}
     (hu : ContinuousOn u (closedBall c r)) : IntegrableOn u (ball c r) :=
   (hu.integrableOn_compact (isCompact_closedBall c r)).mono_set ball_subset_closedBall
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- The outward unit normal `(1/r)(x − c)` has norm one on the sphere `S(c, r)`. -/
-theorem norm_normal_sphere {c x : E} {r : ℝ} (hr : 0 < r) (hx : x ∈ sphere c r) :
+theorem norm_normal_sphere [NormedSpace ℝ E] {c x : E} {r : ℝ} (hr : 0 < r) (hx : x ∈ sphere c r) :
     ‖(1 / r) • (x - c)‖ = 1 := by
   rw [norm_smul, Real.norm_eq_abs, abs_of_pos (one_div_pos.mpr hr), ← dist_eq_norm,
     mem_sphere.mp hx, one_div_mul_cancel hr.ne']

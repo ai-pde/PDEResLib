@@ -261,7 +261,7 @@ theorem LipschitzAtlas.exists_mem_band (A : LipschitzAtlas Ω) {x z : E} (hz : z
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- Translation and the frontier: `‖∫_U ψ(x + a) - ∫_U ψ‖ ≤ ∫_{(U + a) Δ U} ‖ψ‖` for a measurable
 `U` and an integrable `ψ`. -/
-private theorem enorm_setIntegral_add_sub_le {μ : Measure E} [μ.IsAddHaarMeasure] {U : Set E}
+private theorem enorm_setIntegral_add_sub_le {μ : Measure E} [μ.IsAddLeftInvariant] {U : Set E}
     (hU : MeasurableSet U) {ψ : E → F} (hψ : Integrable ψ μ) (a : E) :
     ‖∫ x in U, ψ (x + a) ∂μ - ∫ x in U, ψ x ∂μ‖ₑ ≤
       ∫⁻ x in ((fun y ↦ y - a) ⁻¹' U) ∆ U, ‖ψ x‖ₑ ∂μ := by

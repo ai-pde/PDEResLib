@@ -24,9 +24,9 @@ as a junk value). A **smooth Littlewood–Paley decomposition** `f = Σ_k P_k f`
 * `proj`, `proj_eq_convolution` — `P_k f = ψ_k ⋆ f` (Mathlib's convolution, so Young's
   inequality `YoungConvolution.eLpNorm_convolution_mul_le` applies);
 * `squareFunction`, `squareFunction_sq`, `squareFunction_eq_zero_iff`;
-* `IsSmoothDecomposition.fourier_eq_zero_of_norm_lt`, `IsSmoothDecomposition.integral_eq_zero`,
-  `IsSmoothDecomposition.integral_dilatedKernel_eq_zero` — `ψ̂ = 0` near `0`, hence
-  `∫ ψ = ∫ ψ_k = 0` (the mean-zero property of the kernels).
+* `IsSmoothDecomposition.exists_fourier_eq_zero_of_norm_lt`,
+  `IsSmoothDecomposition.integral_eq_zero`, `IsSmoothDecomposition.integral_dilatedKernel_eq_zero` —
+  `ψ̂ = 0` near `0`, hence `∫ ψ = ∫ ψ_k = 0` (the mean-zero property of the kernels).
 -/
 
 open MeasureTheory SchwartzMap FourierTransform

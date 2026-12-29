@@ -183,15 +183,15 @@ theorem basis_le (n : ℕ) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibling B' → �
 
 /-! ### The free transport of products -/
 
-/-- If `w` is smooth and `h` is jointly smooth, then `freeTransport (fun Y W ↦ w Y * h Y W) X V`
-equals `fderiv ℝ w X V * h X V + w X * freeTransport h X V`. -/
-theorem ft_mulX {w : Vel 3 → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFn} (hh : Sm h) (X V : Vel 3) :
+/-- If `w` is differentiable and `h` is jointly smooth, then `freeTransport (fun Y W ↦ w Y * h Y W)
+X V` equals `fderiv ℝ w X V * h X V + w X * freeTransport h X V`. -/
+theorem ft_mulX {w : Vel 3 → ℝ} (hw : Differentiable ℝ w) {h : PhaseFn} (hh : Sm h) (X V : Vel 3) :
     freeTransport (fun Y W ↦ w Y * h Y W) X V =
       fderiv ℝ w X V * h X V + w X * freeTransport h X V := by
   have hhW : DifferentiableAt ℝ (fun Y ↦ h Y V) X :=
     ((FMAux.contDiff_sliceX hh V).differentiable (by simp)) X
   unfold freeTransport
-  rw [fderiv_fun_mul (hw.differentiable (by simp) X) hhW]
+  rw [fderiv_fun_mul (hw X) hhW]
   simp [smul_eq_mul]; ring
 
 /-- If `∀ i, Sm (F i)`, then `freeTransport (fun Y W ↦ ∑ i ∈ S, F i Y W) X V` expands as the sum
@@ -236,7 +236,8 @@ theorem abs_dX_coef_le {C1 : ℝ} (hC1 : 0 ≤ C1) (hφ1 : ∀ X, ‖fderiv ℝ 
     rw [← Real.norm_eq_abs]
     exact ((fderiv ℝ Wt.φ X).le_opNorm _).trans
       ((mul_le_mul (hφ1 X) (norm_single_le l) (norm_nonneg _) hC1).trans (by simp))
-  rw [WEAux.dX_mul (Wt.contDiff.pow _) (contDiff_dXL hc t), WEAux.dX_pow Wt.contDiff,
+  rw [WEAux.dX_mul ((Wt.contDiff.pow _).differentiable (by simp)) ((contDiff_dXL hc
+    t).differentiable (by simp)), WEAux.dX_pow (Wt.contDiff.differentiable (by simp)),
     dXL_cons']
   have e1 := abs_phi_dXL_le_sqrt_En Wt c X (l := t) (m := m) htm.le
   have e2 := abs_phi_dXL_le_sqrt_En Wt c X (l := l :: t) (m := m) (by simp; omega)
@@ -387,7 +388,7 @@ theorem ft_rem_le (α : MI) : ∃ C : ℝ, 0 ≤ C ∧ ∀ B', B.Sibling B' → 
     set t := (P[j.val]).1
     set β := cnt (P[j.val]).2
     have hβ : β.abs + 1 ≤ m + 1 := by simp only [β]; rw [miabs_cnt]; omega
-    rw [ft_mulX (hβc i t) (hΨ i β)]
+    rw [ft_mulX ((hβc i t).differentiable (by simp)) (hΨ i β)]
     have e1 : |fderiv ℝ (fun Y ↦ Wt.φ Y ^ t.length * dXL t (FMAux.wc W i) Y) X V| ≤
         ‖V‖ * (3 * ((Wt.φ X)⁻¹ * ((m * C1 + 1) * E))) := by
       refine (abs_fderiv_le X V).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))

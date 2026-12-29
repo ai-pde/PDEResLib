@@ -68,7 +68,7 @@ theorem rpow_mul_measure_lt_enorm_le_of_forall_finiteCone_subset {F : Type*}
   have hn1 : (1 : ℝ) < n := by exact_mod_cast hn
   set Q : ℝ := (sobolevConjugate n 1 : ℝ)
   have hQ : Q = n / (n - 1) := by
-    simp only [Q]; rw [coe_sobolevConjugate (by exact_mod_cast hn1)]; simp
+    simp only [Q]; rw [coe_sobolevConjugate (by exact_mod_cast hn1.le)]; simp
   have hQ0 : 0 < Q := by rw [hQ]; exact div_pos (by linarith) (by linarith)
   set M := (μ (coneBall c r (h / 2)))⁻¹
   set Λ := ENNReal.ofReal (2 ^ (3 * n + 1) * (‖c‖ + r) ^ (2 * n) /
@@ -209,7 +209,7 @@ private theorem exists_eLpNorm_sobolevConjugate_one_restrict_le_of_forall_finite
     ← lintegral_tsum fun k ↦ (hDvm k).eNorm]
   refine lintegral_mono_ae ?_
   filter_upwards [ae_all_iff.2 hDv] with x hx
-  refine (tsum_le_tsum fun k ↦ ?_).trans (tsum_indicator_dyadic_le hτ0 |g x|
+  refine (tsum_le_tsum fun k ↦ ?_).trans (tsum_indicator_dyadic_le hτ0.le |g x|
     ‖weakFDeriv μ U g x‖ₑ)
   by_cases hk : a k < |g x| ∧ |g x| < 2 * a k
   · have h := hx k

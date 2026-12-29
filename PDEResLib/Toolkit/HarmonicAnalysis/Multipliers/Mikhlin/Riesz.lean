@@ -8,7 +8,8 @@ The Riesz symbols `−i ξ_j / |ξ|` (`RieszTransform.rieszSymbol`), their smoot
 (`contDiffAt_rieszSymbol`), their order-`0` symbol property (`exists_isSymbolZero_rieszSymbol`)
 and the `L²` Riesz transforms `RieszTransform.riesz` are in
 `Toolkit/HarmonicAnalysis/RieszTransform.lean`; the two symbol facts are re-exported here under
-their old names `Mikhlin.contDiffAt_rieszSymbol`, `Mikhlin.exists_isSymbolZero_rieszSymbol`.
+their old names `RieszTransform.contDiffAt_rieszSymbol`,
+`RieszTransform.exists_isSymbolZero_rieszSymbol`.
 
 For `n ≥ 1` and `1 < p < ∞`:
 

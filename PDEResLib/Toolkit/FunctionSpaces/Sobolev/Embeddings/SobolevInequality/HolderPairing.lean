@@ -31,7 +31,7 @@ The constant `C` is Mathlib's Gagliardo–Nirenberg–Sobolev constant
 ## Implementation notes
 
 The Hölder exponents are given by Mathlib's `ENNReal.HolderTriple` instances, so that Mathlib's
-Hölder inequality `MeasureTheory.eLpNorm_le_eLpNorm_mul_eLpNorm'_of_norm` applies directly; the
+Hölder inequality `MeasureTheory.eLpNorm_le_eLpNorm_mul_eLpNorm_of_norm` applies directly; the
 Sobolev conjugate is `PDEResLib.sobolevConjugate`.
 -/
 

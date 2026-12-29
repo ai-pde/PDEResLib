@@ -125,8 +125,10 @@ theorem tsupport_std_subset : tsupport (std μ) ⊆ closedBall 0 1 :=
   closure_minimal (support_std_subset μ) isClosed_closedBall
 
 omit [BorelSpace E] [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCompacts μ] in
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- `std μ` has compact support. -/
-theorem hasCompactSupport_std : HasCompactSupport (std μ) :=
+theorem hasCompactSupport_std [NormedSpace ℝ E] [FiniteDimensional ℝ E] :
+    HasCompactSupport (std μ) :=
   (isCompact_closedBall _ _).of_isClosed_subset (isClosed_tsupport _) (tsupport_std_subset μ)
 
 /-- `∫ η ∂μ = 1`. -/

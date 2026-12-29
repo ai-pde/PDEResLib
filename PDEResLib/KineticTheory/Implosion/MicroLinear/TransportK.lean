@@ -789,7 +789,7 @@ theorem transport_estimate_k (hQ : TransportAdmissible Q B.r) (k : ℕ) {η : �
   set n : MI × MI → ℝ := fun q : MI × MI ↦ (YNormSq η (B'.Dab Wt s q.1 q.2 (g s))).toReal
   set l : MI × MI → ℝ := fun q : MI × MI ↦
     (B'.YLamNormSq Q s η (B'.Dab Wt s q.1 q.2 (g s))).toReal
-  have hc : ∀ p : MI × MI, 0 ≤ c p := fun p ↦ yCoeff_nonneg_ml hν k p.1 p.2
+  have hc : ∀ p : MI × MI, 0 ≤ c p := fun p ↦ yCoeff_nonneg_ml hν.le k p.1 p.2
   have hn : ∀ p : MI × MI, 0 ≤ n p := fun _ ↦ ENNReal.toReal_nonneg
   have hl : ∀ p : MI × MI, 0 ≤ l p := fun _ ↦ ENNReal.toReal_nonneg
   set X1 : MI × MI → ℝ := fun p : MI × MI ↦ (∑ q ∈ miPairs (p.1.abs + p.2.abs), n q) ^
@@ -802,7 +802,7 @@ theorem transport_estimate_k (hQ : TransportAdmissible Q B.r) (k : ℕ) {η : �
   have hX2 : ∀ p, 0 ≤ X2 p := fun p ↦ mul_nonneg
     (Real.rpow_nonneg (Finset.sum_nonneg fun q _ ↦ hn q) _)
     (Real.rpow_nonneg (Finset.sum_nonneg fun q _ ↦ hl q) _)
-  obtain ⟨hN, hL⟩ := B'.YkNorm_sq_eq Q Wt (hg.isPhaseRegular s) hs.le hν k
+  obtain ⟨hN, hL⟩ := B'.YkNorm_sq_eq Q Wt (hg.isPhaseRegular s) hs.le hν.le k
   set N := B'.YkNorm Wt s ν k η (g s)
   set L := B'.YkLamNorm Q Wt s ν k η (g s)
   have hN0 : 0 ≤ N := B'.YkNorm_nonneg_ml Wt _ _ _ _ _
@@ -844,7 +844,7 @@ theorem transport_estimate_k (hQ : TransportAdmissible Q B.r) (k : ℕ) {η : �
       HasDerivAt.fun_sum fun p _ ↦ (hd p).const_mul (c p)
     refine (hD.congr_of_eventuallyEq ?_).deriv
     filter_upwards [lt_mem_nhds hs] with τ hτ
-    rw [← (B'.YkNorm_sq_eq Q Wt (hg.isPhaseRegular τ) hτ.le hν k).1, YkNorm,
+    rw [← (B'.YkNorm_sq_eq Q Wt (hg.isPhaseRegular τ) hτ.le hν.le k).1, YkNorm,
       Real.sq_sqrt ENNReal.toReal_nonneg]
   -- summation of the `(α, β)` terms
   have hlow : ∀ p ∈ miPairs k, c p * (∫ X, bracket X ^ η * ∫ V, B'.Dab Wt s p.1 p.2

@@ -194,7 +194,8 @@ theorem intervalIntegral_mem_realSubmodule {r a b : ℝ} {g : ℝ → 𝐇[n, m]
 /-- **Pointwise ⇒ strong**: a pointwise solution of the abstract problem (primitive identity in
 `V' = (H^{s+1}_ℝ)'`) is a strong solution in `H^{s−1}`. -/
 theorem isLinSolution_of_pointwise (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ}
-    {v : ℝ → 𝐇ᵣ[n, m] s} (hv : StronglyMeasurable v) {K : ℝ} (hK : ∀ t, ‖v t‖ ≤ K)
+    {v : ℝ → 𝐇ᵣ[n, m] s} (hv : AEStronglyMeasurable v (volume.restrict (Set.Ioc 0 T))) {K : ℝ}
+    (hK : ∀ t, ‖v t‖ ≤ K)
     {f : ℝ → 𝐇ᵣ[n, m] s} (hf : MemLp f 2 (volume.restrict (Ioc 0 T)))
     (u₀ : 𝐇ᵣ[n, m] s) {u : ℝ → 𝐇ᵣ[n, m] s}
     (hu : IsPointwiseSolutionHyperbolic (realTriple n m s) (linForm a hs v) f u₀ T u) :
@@ -227,7 +228,7 @@ theorem isLinSolution_of_pointwise (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ}
       simp only [linRhs, Function.comp_apply]
     rw [he]
     exact hc.comp_aestronglyMeasurable
-      (hv.aestronglyMeasurable.prodMk (hu.aestronglyMeasurable.prodMk hf.aestronglyMeasurable))
+      (hv.prodMk (hu.aestronglyMeasurable.prodMk hf.aestronglyMeasurable))
   have hRi : IntegrableOn (linRhs a hs v f u) (Ioc 0 T) := by
     refine Integrable.mono' ((hui.norm.const_mul (C₀ + C₁ * K)).add hfi.norm) hRm
       (.of_forall fun t ↦ ?_)
@@ -292,7 +293,7 @@ theorem lin_existence (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ) / 2 + 1 < s) {T 
   have hγ : |quasiEnergyConst a hs * K| = quasiEnergyConst a hs * K :=
     abs_of_nonneg (mul_nonneg (quasiEnergyConst_nonneg a hs) ((norm_nonneg _).trans (hK 0)))
   rw [hγ] at hbd
-  exact ⟨u, isLinSolution_of_pointwise a hs hv hK hf u₀ hu, hbd⟩
+  exact ⟨u, isLinSolution_of_pointwise a hs hv.aestronglyMeasurable hK hf u₀ hu, hbd⟩
 
 /-- **Linearized problem, uniqueness.** -/
 theorem lin_uniqueness (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} {v f : ℝ → 𝐇ᵣ[n, m] s}
@@ -351,7 +352,7 @@ theorem lin_uniqueness (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} {v f : ℝ → �
     rw [← hy] at hb
     rw [hgw, drift_apply]
     exact (neg_le_neg (hb.trans h3)).trans (neg_abs_le _)
-  have hE := ae_norm_sq_eq_of_primitive hs1 hT hwm 0 hg hprim
+  have hE := ae_norm_sq_eq_of_primitive hs1 hT.le hwm 0 hg hprim
   -- `y(t) ≤ 2 C K ∫₀ᵗ y`
   have hyI : IntervalIntegrable y volume 0 T := by
     refine (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 ?_

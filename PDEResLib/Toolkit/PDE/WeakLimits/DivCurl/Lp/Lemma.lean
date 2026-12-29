@@ -168,9 +168,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- `∂ₐ V` for `V ∈ W^{1,q}(E)`. -/
 private def pd (V : WkpSpace μ (⊤ : Opens E) q 1 ℝ) (a : E) (x : E) : ℝ := weakFDeriv μ ⊤ V x a
 
-omit [Fact (1 ≤ q)] [μ.IsAddHaarMeasure] in
+omit [Fact (1 ≤ q)] [μ.IsAddHaarMeasure] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The differential of `V ∈ W^{1,q}(E)` is in `L^q(E)`. -/
-private theorem memLp_weakFDeriv_top (V : WkpSpace μ (⊤ : Opens E) q 1 ℝ) :
+private theorem memLp_weakFDeriv_top [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (V : WkpSpace μ (⊤ : Opens E) q 1 ℝ) :
     MemLp (weakFDeriv μ ⊤ V) q μ := by
   have h := V.memWkp.memLp_weakFDeriv le_rfl
   generalize weakFDeriv μ ⊤ (V : E → ℝ) = f at h ⊢
@@ -227,8 +228,10 @@ private theorem integral_mul_eq_sub_sum {ι : Type*} [Fintype ι] (b : ι → E)
   rfl
 
 omit [Fact (1 ≤ p)] [Fact (1 ≤ q)] [μ.IsAddHaarMeasure] in
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- `χ DV(z)` is integrable on `Ω` for `z ∈ Lᵖ(Ω)`. -/
-private theorem integrable_mul_weakFDeriv_apply (χ : 𝓓(O, ℝ))
+private theorem integrable_mul_weakFDeriv_apply [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (χ : 𝓓(O, ℝ))
     (V : WkpSpace μ (⊤ : Opens E) q 1 ℝ) (z : Lp E p (μ.restrict O)) :
     Integrable (fun x ↦ χ x * weakFDeriv μ ⊤ V x (z x)) (μ.restrict O) := by
   obtain ⟨C, hC⟩ := χ.hasCompactSupport.exists_bound_of_continuous χ.continuous
@@ -393,10 +396,10 @@ private theorem setIntegral_mul_inner_eq_decomposition (hp2 : p ≠ ⊤)
   simp only [h2, h3]
   rfl
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- The differential of a test function, composed with a linear map, is a continuous covector field
 with compact support. -/
-private theorem fderiv_comp_props (χ : 𝓓(O, ℝ)) (A : E →L[ℝ] E) :
+private theorem fderiv_comp_props [NormedSpace ℝ E] (χ : 𝓓(O, ℝ)) (A : E →L[ℝ] E) :
     Continuous (fun x ↦ (fderiv ℝ χ x).comp A) ∧ HasCompactSupport (fun x ↦ (fderiv ℝ χ x).comp A) ∧
       tsupport (fun x ↦ (fderiv ℝ χ x).comp A) ⊆ O := by
   have hs : tsupport (fun x ↦ (fderiv ℝ χ x).comp A) ⊆ tsupport χ := by
@@ -514,9 +517,10 @@ private theorem norm_integral_sub_le {φ ψ : E → ℝ} (hφ : Continuous φ) (
   · rw [integral_const_mul]
     exact mul_le_mul_of_nonneg_left hle hε
 
-omit [MeasurableSpace E] [BorelSpace E] in
+omit [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- A continuous function with compact support in `O` is a uniform limit of test functions. -/
-private theorem exists_testFunction_norm_sub_le [FiniteDimensional ℝ E] {O : Opens E} {φ : E → ℝ}
+private theorem exists_testFunction_norm_sub_le [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {O : Opens E} {φ : E → ℝ}
     (hφ : Continuous φ) (hφc : HasCompactSupport φ) (hφO : tsupport φ ⊆ O) {ε : ℝ} (hε : 0 < ε) :
     ∃ ψ : 𝓓(O, ℝ), ∀ x, ‖φ x - ψ x‖ ≤ ε := by
   obtain ⟨χ, hχ1, hχ01⟩ := exists_testFunction_eq_one_on hφc hφO
@@ -603,7 +607,7 @@ end Density
 `∂_a ⟪c, u⟫ - ∂_c ⟪a, u⟫ = 0` in the dual of `W₀^{1,q}(Ω)`. -/
 theorem WkpDual.curl_eq_zero_of_hasWeakFDeriv {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-    {μ : Measure E} [μ.IsAddHaarMeasure] {O : Opens E} [ENNReal.HolderConjugate p q]
+    {μ : Measure E} [IsFiniteMeasureOnCompacts μ] {O : Opens E} [ENNReal.HolderConjugate p q]
     {f : E → ℝ} {u : Lp E p (μ.restrict O)}
     (h : HasWeakFDeriv μ O f fun x ↦ innerSL ℝ (u x)) (a c : E) :
     WkpDual.curl μ O p q a c u = 0 := by

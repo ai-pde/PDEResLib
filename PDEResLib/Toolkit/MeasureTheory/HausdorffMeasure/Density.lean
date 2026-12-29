@@ -91,7 +91,7 @@ theorem measure_le_mul_hausdorffMeasure (hC0 : C ≠ 0) (hC : C ≠ ⊤)
   exact fun x hx ↦ hx.1
 
 /-- The version of `hausdorffMeasure_le_mul_measure` with an open set on the right. -/
-theorem hausdorffMeasure_le_mul_measure_of_isOpen [SecondCountableTopology α] (hs : 0 < s)
+theorem hausdorffMeasure_le_mul_measure_of_isOpen [SecondCountableTopology α] (hs : 0 ≤ s)
     (hc0 : c ≠ 0) (hc : c ≠ ⊤) {U : Set α} (hU : IsOpen U) (hSU : S ⊆ U)
     (h : ∀ x ∈ S, ∃ᶠ r in 𝓝[>] (0 : ℝ), c * ENNReal.ofReal r ^ s ≤ μ (closedBall x r)) :
     μH[s] S ≤ 10 ^ s * c⁻¹ * μ U := by
@@ -131,8 +131,8 @@ theorem hausdorffMeasure_le_mul_measure_of_isOpen [SecondCountableTopology α] (
     calc ∑' p : u n, ediam (closedBall p.val.1 (5 * p.val.2)) ^ s
         ≤ ∑' p : u n, 10 ^ s * c⁻¹ * μ (closedBall p.val.1 p.val.2) := by
           refine tsum_le_tsum fun p ↦ ?_
-          refine (ENNReal.rpow_le_rpow (hdiam _ (hut n p.property).2.1.1) hs.le).trans ?_
-          rw [ENNReal.mul_rpow_of_nonneg _ _ hs.le, mul_assoc]
+          refine (ENNReal.rpow_le_rpow (hdiam _ (hut n p.property).2.1.1) hs).trans ?_
+          rw [ENNReal.mul_rpow_of_nonneg _ _ hs, mul_assoc]
           gcongr
           rw [mul_comm, ← div_eq_mul_inv, ENNReal.le_div_iff_mul_le (.inl hc0) (.inl hc), mul_comm]
           exact (hut n p.property).2.2.2
@@ -146,12 +146,12 @@ theorem hausdorffMeasure_le_mul_measure_of_isOpen [SecondCountableTopology α] (
 
 /-- **Lower density bound**: if at every point `x` of `S` one has `c r ^ s ≤ μ(B_r(x))` for
 arbitrarily small `r`, then `μH[s](S) ≤ 10 ^ s c⁻¹ μ(S)`. -/
-theorem hausdorffMeasure_le_mul_measure [SecondCountableTopology α] [μ.OuterRegular] (hs : 0 < s)
+theorem hausdorffMeasure_le_mul_measure [SecondCountableTopology α] [μ.OuterRegular] (hs : 0 ≤ s)
     (hc0 : c ≠ 0) (hc : c ≠ ⊤)
     (h : ∀ x ∈ S, ∃ᶠ r in 𝓝[>] (0 : ℝ), c * ENNReal.ofReal r ^ s ≤ μ (closedBall x r)) :
     μH[s] S ≤ 10 ^ s * c⁻¹ * μ S := by
   have hK : (10 : ℝ≥0∞) ^ s * c⁻¹ ≠ ⊤ := ENNReal.mul_ne_top
-    (ENNReal.rpow_ne_top_of_nonneg hs.le (by norm_num)) (ENNReal.inv_ne_top.2 hc0)
+    (ENNReal.rpow_ne_top_of_nonneg hs (by norm_num)) (ENNReal.inv_ne_top.2 hc0)
   have hK0 : (10 : ℝ≥0∞) ^ s * c⁻¹ ≠ 0 := mul_ne_zero
     (ENNReal.rpow_pos (by norm_num) (by norm_num)).ne' (ENNReal.inv_ne_zero.2 hc)
   rw [mul_comm, ← ENNReal.div_le_iff_le_mul (.inl hK0) (.inl hK)]
@@ -177,7 +177,7 @@ theorem hausdorffMeasure_eq_zero_of_frequently_le [SecondCountableTopology α] [
     gcongr
     exact (ENNReal.inv_le_inv.2 le_self_add).trans hk.le
   refine measure_mono_null hU (measure_iUnion_null fun k ↦ le_antisymm ?_ zero_le)
-  refine (hausdorffMeasure_le_mul_measure (μ := μ) (c := (k + 1 : ℝ≥0∞)⁻¹) hs
+  refine (hausdorffMeasure_le_mul_measure (μ := μ) (c := (k + 1 : ℝ≥0∞)⁻¹) hs.le
     (ENNReal.inv_ne_zero.2 (by finiteness)) (ENNReal.inv_ne_top.2 (by positivity))
     fun x (hx : x ∈ T k) ↦ hx.2).trans ?_
   rw [measure_mono_null (fun x (hx : x ∈ T k) ↦ hx.1) h0, mul_zero]

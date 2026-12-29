@@ -301,7 +301,7 @@ theorem lintegral_rpow_conv_le_of_dual {K : EuclideanSpace ℝ (Fin n) → ℂ} 
     rw [hS, ← enorm_integral_mul_conj_dualTest hc hM hp2 R]
     have e : ∫ x, h x * (starRingEnd ℂ) (dualTest h p R x) =
         ∫ y, f y * (starRingEnd ℂ) (conv (adjKernel K) (dualTest h p R) y) :=
-      integral_conv_mul_conj hKc hK hf hg
+      integral_conv_mul_conj hKc.measurable hK hf hg
     rw [e]
     refine (eNorm_integral_le_lintegral_eNorm _).trans (le_of_eq ?_)
     simp_rw [eNorm_mul, RCLike.eNorm_conj]

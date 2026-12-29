@@ -31,8 +31,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-! ### Rescaling -/
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The volume of the preimage of a set under `z ↦ x + r z`. -/
-theorem measure_preimage_add_smul (x : E) {r : ℝ} (hr : 0 < r) (S : Set E) :
+theorem measure_preimage_add_smul [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (x : E) {r : ℝ} (hr : 0 < r) (S : Set E) :
     μ ((fun z ↦ x + r • z) ⁻¹' S) = ENNReal.ofReal ((r ^ finrank ℝ E)⁻¹) * μ S := by
   have h : (fun z ↦ x + r • z) ⁻¹' S = (r • ·) ⁻¹' ((x + ·) ⁻¹' S) := rfl
   rw [h, Measure.addHaar_preimage_smul μ hr.ne', measure_preimage_add,
@@ -159,15 +161,16 @@ theorem HasInnerNormal.eventually_setIntegral_norm_sub_le (h : HasInnerNormal μ
 
 /-! ### Estimates for the rescaled sets -/
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- The indicator function of a rescaled set. -/
-theorem indicator_preimage_add_smul (A : Set E) (x : E) (r : ℝ) (z : E) :
+theorem indicator_preimage_add_smul [NormedSpace ℝ E] (A : Set E) (x : E) (r : ℝ) (z : E) :
     ((fun z ↦ x + r • z) ⁻¹' A).indicator (fun _ ↦ (1 : ℝ)) z =
       A.indicator (fun _ ↦ (1 : ℝ)) (x + r • z) := rfl
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- The field `Φ((y - x) / r)`, `Φ` supported in `B_2`, vanishes outside `B_{2r}(x)`. -/
-theorem testField_rescale_eq_zero {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
+theorem testField_rescale_eq_zero [NormedSpace ℝ E]
+    {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
     (Φ : 𝓓((⟨ball 0 2, isOpen_ball⟩ : Opens E), H)) {r : ℝ} (hr : 0 < r) {y : E}
     (hy : y ∉ closedBall x (2 * r)) : Φ (r⁻¹ • (y - x)) = 0 := by
   refine image_eq_zero_of_notMem_tsupport fun h ↦ hy ?_

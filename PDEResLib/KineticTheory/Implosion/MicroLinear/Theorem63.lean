@@ -264,7 +264,7 @@ from `contDiff_linColl_of_regular` (`Calculus/CollisionSmoothPhase.lean`) and th
 `Y_η` norms of `D_{α,β} L_M g` from `CollisionOperator.gamma_continuous`
 (`YNormSq_Dab_linColl_lt_top`, `Calculus/CollisionWeighted.lean`). -/
 theorem Lmic_pairing_split {η : ℝ} {g : ℝ → PhaseFn} (hg : IsRegularFamily η g) {s : ℝ}
-    (hs : 0 < s) (ε₀ ν : ℝ) (k : ℕ) :
+    (hs : 0 ≤ s) (ε₀ ν : ℝ) (k : ℕ) :
     B.YkInner Wt s ν k η
         (fun X V ↦ deriv (fun τ ↦ g τ X V) s - B.Lmic Q ε₀ s (g s) X V) (g s) =
       B.YkInner Wt s ν k η (fun X V ↦ deriv (fun τ ↦ g τ X V) s + B.transport (g s) X V +
@@ -274,8 +274,8 @@ theorem Lmic_pairing_split {η : ℝ} {g : ℝ → PhaseFn} (hg : IsRegularFamil
         B.YkInner Wt s ν k η
           (B.projMacro s fun X V ↦ B.dMtilde s X V * g s X V) (g s) :=
   PairSplit.Lmic_pairing_split_of_linColl B Q Wt hg hs ε₀ ν k
-    (B.contDiff_linColl_of_regular Wt Q hs.le (hg.isPhaseRegular s))
-    fun p _ ↦ B.YNormSq_Dab_linColl_lt_top Wt Q hs.le (hg.isPhaseRegular s) p.1 p.2
+    (B.contDiff_linColl_of_regular Wt Q hs (hg.isPhaseRegular s))
+    fun p _ ↦ B.YNormSq_Dab_linColl_lt_top Wt Q hs (hg.isPhaseRegular s) p.1 p.2
 
 /-- **Core of Theorem 6.3, (6.8a)**, at a given `ν`, with the coercivity of `L_M` at `ν`
 (Lemma 6.5) as a hypothesis and micro-ness at `s` only (for `Lmic_estimate` and
@@ -304,7 +304,7 @@ theorem Lmic_estimate_core (hQ : TransportAdmissible Q B.r) {Cγ ν : ℝ} (hν 
   have hgs := hg.isPhaseRegular s
   have hrr : B'.r = B.r := by simp only [Background.r, hB.1]
   have hcv : B'.cv = B.cv := by simp only [Background.cv, hrr]
-  rw [B'.Lmic_pairing_split Q Wt hg hs ε₀ ν k, hcv]
+  rw [B'.Lmic_pairing_split Q Wt hg hs.le ε₀ ν k, hcv]
   set N := B'.YkNorm Wt s ν k η (g s)
   set L := B'.YkLamNorm Q Wt s ν k η (g s)
   have hN : 0 ≤ N := B'.YkNorm_nonneg_ml Wt _ _ _ _ _

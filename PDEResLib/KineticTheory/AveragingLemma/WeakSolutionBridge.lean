@@ -50,12 +50,12 @@ local notation "μT" => (volume.restrict (Ioo (0 : ℝ) T)).prod (volume : Measu
 
 /-- The transport adjoint of `ζ(x) ζ(v) ψ(t, x, v)`. -/
 private theorem transportAdjoint_cutoff_mul {ζ : Vel d → ℝ} {ψ : ℝ × (Vel d × Vel d) → ℝ}
-    (hζ : ContDiff ℝ ∞ ζ) (hψ : ContDiff ℝ ∞ ψ) (q : ℝ × (Vel d × Vel d)) :
+    (hζ : Differentiable ℝ ζ) (hψ : Differentiable ℝ ψ) (q : ℝ × (Vel d × Vel d)) :
     transportAdjoint (fun q : ℝ × (Vel d × Vel d) ↦ ζ q.2.1 * ζ q.2.2 * ψ q) q =
       ζ q.2.1 * ζ q.2.2 * transportAdjoint ψ q - fderiv ℝ ζ q.2.1 q.2.2 * ζ q.2.2 * ψ q := by
   have hζd : ∀ y, HasFDerivAt ζ (fderiv ℝ ζ y) y := fun y ↦
-    ((hζ.differentiable (by simp)) y).hasFDerivAt
-  have hψd : HasFDerivAt ψ (fderiv ℝ ψ q) q := ((hψ.differentiable (by simp)) q).hasFDerivAt
+    (hζ y).hasFDerivAt
+  have hψd : HasFDerivAt ψ (fderiv ℝ ψ q) q := (hψ q).hasFDerivAt
   have hx : HasFDerivAt (fun q : ℝ × (Vel d × Vel d) ↦ ζ q.2.1)
       ((fderiv ℝ ζ q.2.1).comp ((ContinuousLinearMap.fst ℝ (Vel d) (Vel d)).comp
         (ContinuousLinearMap.snd ℝ ℝ (Vel d × Vel d)))) q :=
@@ -144,7 +144,8 @@ private theorem integral_transportAdjoint_eq
         Filter.eventually_of_mem (Metric.isOpen_ball.mem_nhds (hb _ hx)) (hζone n)
       rw [hloc.fderiv_eq, fderiv_const_apply]
     refine ⟨by simp [ψn, hζone n _ (hb _ hx), hζone n _ (hb _ hv)], ?_⟩
-    rw [transportAdjoint_cutoff_mul (hζs n) hψ]
+    rw [transportAdjoint_cutoff_mul ((hζs n).differentiable (by simp))
+      (hψ.differentiable (by simp))]
     simp [hζone n _ (hb _ hx), hζone n _ (hb _ hv), hD]
   -- dominated convergence on both sides
   have hlhs : Tendsto (fun n ↦ ∫ q, f q.1 q.2 * transportAdjoint (ψn n) q ∂μT) atTop
@@ -155,7 +156,8 @@ private theorem integral_transportAdjoint_eq
         (continuous_transportAdjoint (htest n)).aestronglyMeasurable)
       ((hf.integrable_mul h₃).norm.add ((hf.integrable_mul h₂).norm.const_mul C₀))
       (fun n ↦ ae_of_all _ fun q ↦ ?_) (ae_of_all _ fun q ↦ ?_)
-    · rw [transportAdjoint_cutoff_mul (hζs n) hψ, norm_mul]
+    · rw [transportAdjoint_cutoff_mul ((hζs n).differentiable (by simp))
+        (hψ.differentiable (by simp)), norm_mul]
       have hI1 := hζI n q.2.1
       have hI2 := hζI n q.2.2
       have hD : ‖fderiv ℝ (ζ n) q.2.1 q.2.2‖ ≤ C₀ * ‖q.2.2‖ := by
@@ -278,11 +280,11 @@ private theorem eq_zero_of_notMem_Ioo {θ : ℝ → ℝ} (hθT : ∀ t, θ t ≠
     (ht : t ∉ Ioo 0 T) : θ t = 0 :=
   by_contra fun h ↦ ht (hθT t h)
 
-/-- Assume `θ` is smooth, `∀ t, θ t ≠ 0 → t ∈ Ioo 0 T`, and `t` lies outside `Ioo 0 T`. Then the
-derivative of `θ` at `t` vanishes. -/
-private theorem deriv_eq_zero_of_notMem_Ioo {θ : ℝ → ℝ} (hθ : ContDiff ℝ ∞ θ)
+/-- Assume `θ` is differentiable, `∀ t, θ t ≠ 0 → t ∈ Ioo 0 T`, and `t` lies outside `Ioo 0 T`. Then
+the derivative of `θ` at `t` vanishes. -/
+private theorem deriv_eq_zero_of_notMem_Ioo {θ : ℝ → ℝ} (hθ : Differentiable ℝ θ)
     (hθT : ∀ t, θ t ≠ 0 → t ∈ Ioo 0 T) {t : ℝ} (ht : t ∉ Ioo 0 T) : deriv θ t = 0 := by
-  have hd : HasDerivAt θ (deriv θ t) t := ((hθ.differentiable (by simp)) t).hasDerivAt
+  have hd : HasDerivAt θ (deriv θ t) t := (hθ t).hasDerivAt
   rcases le_or_gt t 0 with h0 | h0
   · have hz : ∀ s ∈ Iio t, θ s = 0 := fun s hs ↦
       eq_zero_of_notMem_Ioo hθT fun h ↦ by linarith [h.1, (mem_Iio.1 hs)]
@@ -361,17 +363,17 @@ private def tensorTestDeriv (θ : ℝ → ℝ) (χ : 𝓢(TimeSpace d, ℂ)) (φ
 
 variable {θ : ℝ → ℝ} {χ : 𝓢(TimeSpace d, ℂ)} {φ : 𝓢(Vel d, ℂ)}
 
-/-- If `θ` is smooth, then the Fréchet derivative of `tensorTest θ χ φ` at `p` is `fderiv ℝ
+/-- If `θ` is differentiable, then the Fréchet derivative of `tensorTest θ χ φ` at `p` is `fderiv ℝ
 (tensorTest θ χ φ) p` and `fderiv ℝ (tensorTest θ χ φ) p (1, (p.2.2, 0))` equals `tensorTestDeriv
 θ χ φ p`. -/
-private theorem hasFDerivAt_tensorTest (hθ : ContDiff ℝ ∞ θ) (p : ℝ × (Vel d × Vel d)) :
+private theorem hasFDerivAt_tensorTest (hθ : Differentiable ℝ θ) (p : ℝ × (Vel d × Vel d)) :
     HasFDerivAt (tensorTest θ χ φ) (fderiv ℝ (tensorTest θ χ φ) p) p ∧
       fderiv ℝ (tensorTest θ χ φ) p (1, (p.2.2, 0)) = tensorTestDeriv θ χ φ p := by
   have h1 : HasFDerivAt (fun p : ℝ × (Vel d × Vel d) ↦ (θ p.1 : ℂ))
       (Complex.ofRealCLM.comp ((fderiv ℝ θ p.1).comp
         (ContinuousLinearMap.fst ℝ ℝ (Vel d × Vel d)))) p :=
     Complex.ofRealCLM.hasFDerivAt.comp p
-      ((((hθ.differentiable (by simp)) p.1).hasFDerivAt).comp p hasFDerivAt_fst)
+      (((hθ p.1).hasFDerivAt).comp p hasFDerivAt_fst)
   have h2 := (χ.differentiableAt.hasFDerivAt).comp p
     (timeSpaceEquiv.hasFDerivAt.comp p (hasFDerivAt_fst.prodMk hasFDerivAt_snd.fst))
   have h3 : HasFDerivAt (fun p : ℝ × (Vel d × Vel d) ↦ φ p.2.2)
@@ -396,9 +398,9 @@ private theorem contDiff_tensorTest (hθ : ContDiff ℝ ∞ θ) : ContDiff ℝ �
     (φ.smooth ⊤).comp (contDiff_snd.comp contDiff_snd)
   exact (h₁.mul h₂).mul h₃
 
-/-- If `θ` is smooth, then `transportAdjoint (fun p ↦ (tensorTest θ χ φ p).re) p` equals
+/-- If `θ` is differentiable, then `transportAdjoint (fun p ↦ (tensorTest θ χ φ p).re) p` equals
 `(-tensorTestDeriv θ χ φ p).re`. -/
-private theorem transportAdjoint_re_tensorTest (hθ : ContDiff ℝ ∞ θ) (p : ℝ × (Vel d × Vel d)) :
+private theorem transportAdjoint_re_tensorTest (hθ : Differentiable ℝ θ) (p : ℝ × (Vel d × Vel d)) :
     transportAdjoint (fun p ↦ (tensorTest θ χ φ p).re) p = (-tensorTestDeriv θ χ φ p).re := by
   obtain ⟨H, hD⟩ := hasFDerivAt_tensorTest (χ := χ) (φ := φ) hθ p
   have Hre : HasFDerivAt (fun p ↦ (tensorTest θ χ φ p).re) _ p :=
@@ -406,9 +408,9 @@ private theorem transportAdjoint_re_tensorTest (hθ : ContDiff ℝ ∞ θ) (p : 
   rw [transportAdjoint_eq_fderiv Hre.differentiableAt, Hre.fderiv]
   simp [hD]
 
-/-- If `θ` is smooth, then `transportAdjoint (fun p ↦ (tensorTest θ χ φ p).im) p` equals
+/-- If `θ` is differentiable, then `transportAdjoint (fun p ↦ (tensorTest θ χ φ p).im) p` equals
 `(-tensorTestDeriv θ χ φ p).im`. -/
-private theorem transportAdjoint_im_tensorTest (hθ : ContDiff ℝ ∞ θ) (p : ℝ × (Vel d × Vel d)) :
+private theorem transportAdjoint_im_tensorTest (hθ : Differentiable ℝ θ) (p : ℝ × (Vel d × Vel d)) :
     transportAdjoint (fun p ↦ (tensorTest θ χ φ p).im) p = (-tensorTestDeriv θ χ φ p).im := by
   obtain ⟨H, hD⟩ := hasFDerivAt_tensorTest (χ := χ) (φ := φ) hθ p
   have Him : HasFDerivAt (fun p ↦ (tensorTest θ χ φ p).im) _ p :=
@@ -445,25 +447,25 @@ private theorem memLp_ofReal_mul {g : ℝ → ℝ} (hg : Continuous g)
   rw [norm_mul, Complex.norm_real]
   exact mul_le_mul_of_nonneg_right (hC _) (norm_nonneg _)
 
-/-- If `θ` is smooth and `∀ t, θ t ≠ 0 → t ∈ Ioo 0 T`, then `tensorTest θ χ φ` belongs to $L^2$
+/-- If `θ` is continuous and `∀ t, θ t ≠ 0 → t ∈ Ioo 0 T`, then `tensorTest θ χ φ` belongs to $L^2$
 with respect to `μT`. -/
-private theorem memLp_tensorTest (hθ : ContDiff ℝ ∞ θ) (hθT : ∀ t, θ t ≠ 0 → t ∈ Ioo 0 T) :
+private theorem memLp_tensorTest (hθ : Continuous θ) (hθT : ∀ t, θ t ≠ 0 → t ∈ Ioo 0 T) :
     MemLp (tensorTest θ χ φ) 2 μT := by
   refine memLp_restrict_of_comp ?_
-  have h := (memLp_ofReal_mul hθ.continuous (fun t ht ↦ eq_zero_of_notMem_Ioo hθT ht) χ).mul_prod
+  have h := (memLp_ofReal_mul hθ (fun t ht ↦ eq_zero_of_notMem_Ioo hθT ht) χ).mul_prod
     ENNReal.ofNat_ne_top (φ.memLp 2 two_ne_zero)
   refine (show (fun q : TimeSpace d × Vel d ↦ tensorTest θ χ φ (timeSpaceVelEquiv q)) =
       fun q ↦ (θ (q.1 none) : ℂ) * χ q.1 * φ q.2 from funext fun q ↦ ?_) ▸ h
   rw [tensorTest, timeSpaceEquiv_timeSpaceVelEquiv]
   rfl
 
-/-- If `θ` is smooth and `∀ t, θ t ≠ 0 → t ∈ Ioo 0 T`, then the map `fun p ↦ ‖p.2.2‖ *
+/-- If `θ` is continuous and `∀ t, θ t ≠ 0 → t ∈ Ioo 0 T`, then the map `fun p ↦ ‖p.2.2‖ *
 ‖tensorTest θ χ φ p‖` belongs to $L^2$ with respect to `μT`. -/
-private theorem memLp_norm_mul_tensorTest (hθ : ContDiff ℝ ∞ θ)
+private theorem memLp_norm_mul_tensorTest (hθ : Continuous θ)
     (hθT : ∀ t, θ t ≠ 0 → t ∈ Ioo 0 T) :
     MemLp (fun p ↦ ‖p.2.2‖ * ‖tensorTest θ χ φ p‖) 2 μT := by
   refine memLp_restrict_of_comp ?_
-  have h := (memLp_ofReal_mul hθ.continuous (fun t ht ↦ eq_zero_of_notMem_Ioo hθT ht)
+  have h := (memLp_ofReal_mul hθ (fun t ht ↦ eq_zero_of_notMem_Ioo hθT ht)
     χ).norm.mul_prod ENNReal.ofNat_ne_top (memLp_norm_mul_norm φ)
   refine (show (fun q : TimeSpace d × Vel d ↦
       ‖(timeSpaceVelEquiv q).2.2‖ * ‖tensorTest θ χ φ (timeSpaceVelEquiv q)‖) =
@@ -479,7 +481,7 @@ private theorem memLp_deriv_mul (hθ : ContDiff ℝ ∞ θ) (hθT : ∀ t, θ t 
       ((deriv θ p.1 : ℝ) : ℂ) * χ (timeSpaceEquiv (p.1, p.2.1)) * φ p.2.2) 2 μT := by
   refine memLp_restrict_of_comp ?_
   have h := (memLp_ofReal_mul (hθ.continuous_deriv (by simp))
-    (fun t ht ↦ deriv_eq_zero_of_notMem_Ioo hθ hθT ht) χ).mul_prod
+    (fun t ht ↦ deriv_eq_zero_of_notMem_Ioo (hθ.differentiable (by simp)) hθT ht) χ).mul_prod
       ENNReal.ofNat_ne_top (φ.memLp 2 two_ne_zero)
   refine (show (fun q : TimeSpace d × Vel d ↦
       ((deriv θ (timeSpaceVelEquiv q).1 : ℝ) : ℂ) * χ (timeSpaceEquiv ((timeSpaceVelEquiv q).1,
@@ -539,7 +541,8 @@ theorem isWeakWholeSpaceTransport_of_isWeakSolution
     IsWeakWholeSpaceTransport (toTimeSpaceLp fun q ↦ ((θ q.1 * f q.1 q.2 : ℝ) : ℂ))
       (toTimeSpaceLp fun q ↦ ((θ q.1 * S q.1 q.2 + deriv θ q.1 * f q.1 q.2 : ℝ) : ℂ)) := by
   have hθ0 (t : ℝ) (ht : t ∉ Ioo 0 T) : θ t = 0 := eq_zero_of_notMem_Ioo hθT ht
-  have hθ'0 (t : ℝ) (ht : t ∉ Ioo 0 T) : deriv θ t = 0 := deriv_eq_zero_of_notMem_Ioo hθ hθT ht
+  have hθ'0 (t : ℝ) (ht : t ∉ Ioo 0 T) : deriv θ t = 0 :=
+    deriv_eq_zero_of_notMem_Ioo (hθ.differentiable (by simp)) hθT ht
   have hθ'c : Continuous (deriv θ) := hθ.continuous_deriv (by simp)
   have hmul {g : ℝ → ℝ} (hg : Continuous g) (hg0 : ∀ t, t ∉ Ioo 0 T → g t = 0)
       {F : ℝ → Vel d × Vel d → ℝ} (hF : MemLp (fun q : ℝ × (Vel d × Vel d) ↦ F q.1 q.2) 2 μT) :
@@ -568,8 +571,8 @@ theorem isWeakWholeSpaceTransport_of_isWeakSolution
   rw [toTimeSpaceLp, dite_eq_left hu, toTimeSpaceLp, dite_eq_left hw]
   refine isWeakWholeSpaceTransport_of_integral_eq hu hw fun χ φ ↦ ?_
   -- the weak formulation for the real and imaginary parts of `θ χ φ`
-  have hΨ := memLp_tensorTest (χ := χ) (φ := φ) hθ hθT
-  have hΨv := memLp_norm_mul_tensorTest (χ := χ) (φ := φ) hθ hθT
+  have hΨ := memLp_tensorTest (χ := χ) (φ := φ) hθ.continuous hθT
+  have hΨv := memLp_norm_mul_tensorTest (χ := χ) (φ := φ) hθ.continuous hθT
   have hA := memLp_tensorTestDeriv (χ := χ) (φ := φ) hθ hθT
   have hΨT (p : ℝ × (Vel d × Vel d)) (hp : tensorTest θ χ φ p ≠ 0) : p.1 ∈ Ioo 0 T :=
     hθT _ fun h ↦ hp (by simp [tensorTest, h])
@@ -590,13 +593,13 @@ theorem isWeakWholeSpaceTransport_of_isWeakSolution
   have hre := integral_transportAdjoint_eq hsol hf hS (ψ := fun p ↦ (tensorTest θ χ φ p).re)
     (Complex.reCLM.contDiff.comp (contDiff_tensorTest hθ))
     (fun p hp ↦ hΨT p fun h ↦ hp (by simp [h])) hΨ.re hvre
-    (by rw [funext (transportAdjoint_re_tensorTest hθ)]; exact hA.neg.re)
+    (by rw [funext (transportAdjoint_re_tensorTest (hθ.differentiable (by simp)))]; exact hA.neg.re)
   have him := integral_transportAdjoint_eq hsol hf hS (ψ := fun p ↦ (tensorTest θ χ φ p).im)
     (Complex.imCLM.contDiff.comp (contDiff_tensorTest hθ))
     (fun p hp ↦ hΨT p fun h ↦ hp (by simp [h])) hΨ.im hvim
-    (by rw [funext (transportAdjoint_im_tensorTest hθ)]; exact hA.neg.im)
-  rw [funext (transportAdjoint_re_tensorTest hθ)] at hre
-  rw [funext (transportAdjoint_im_tensorTest hθ)] at him
+    (by rw [funext (transportAdjoint_im_tensorTest (hθ.differentiable (by simp)))]; exact hA.neg.im)
+  rw [funext (transportAdjoint_re_tensorTest (hθ.differentiable (by simp)))] at hre
+  rw [funext (transportAdjoint_im_tensorTest (hθ.differentiable (by simp)))] at him
   have i1 : Integrable (fun q ↦ (f q.1 q.2 : ℂ) * -tensorTestDeriv θ χ φ q) μT :=
     hf.ofReal.integrable_mul hA.neg
   have i2 : Integrable (fun q ↦ (S q.1 q.2 : ℂ) * tensorTest θ χ φ q) μT :=

@@ -235,7 +235,7 @@ def forceC (h : Fin N → radialTest) (c : Fin N → ℝ → ℝ) (s : ℝ) :
   ∑ i, c i s • (ofRad (h i) : XC (w.par η ϖ hϖ) (2 * k))
 
 /-- **For `s ≥ 0`, `Y` is the mild solution.** -/
-theorem Yc_eq_mild (_D : UData T ψ φ εφ h εh) (α : Fin L → ℂ) {c : Fin N → ℝ → ℝ}
+theorem Yc_eq_mild (α : Fin L → ℂ) {c : Fin N → ℝ → ℝ}
     (hc : ∀ i, Continuous (c i)) {s : ℝ} (hs : 0 ≤ s) :
     Yc w η hϖ k T ψ φ εφ h εh α c s =
       T.mild (ofRad (∑ l, α l • φ l)) (forceC (w := w) (η := η) (hϖ := hϖ) (k := k) h c) s := by
@@ -290,13 +290,13 @@ theorem hasDerivAt_Ufn (D : UData T ψ φ εφ h εh) (α : Fin L → ℂ) {c : 
       (fun i ↦ orbitFn w η hϖ k T ψ (εh i) (h i)) α c τ X) =ᶠ[𝓝 s]
       (L ∘ T.mild (x0 : XC (w.par η ϖ hϖ) (2 * k)) f) := by
     filter_upwards [Ioi_mem_nhds hs] with τ hτ
-    rw [← repr_Yc D α hcc τ, Yc_eq_mild D α hcc (le_of_lt hτ)]
+    rw [← repr_Yc D α hcc τ, Yc_eq_mild α hcc (le_of_lt hτ)]
     rfl
   refine (hL.congr_of_eventuallyEq hev).congr_deriv ?_
   have hU : repr (T.mild (x0 : XC (w.par η ϖ hϖ) (2 * k)) f s) =
       Ufn (fun l ↦ orbitFn w η hϖ k T ψ (εφ l) (φ l))
         (fun i ↦ orbitFn w η hϖ k T ψ (εh i) (h i)) α c s := by
-    rw [← repr_Yc D α hcc s, Yc_eq_mild D α hcc hs.le]
+    rw [← repr_Yc D α hcc s, Yc_eq_mild α hcc hs.le]
   change evalC w η hϖ k _ X (T.generator ⟨_, hdom⟩ + f s) = _
   rw [map_add]
   congr 1

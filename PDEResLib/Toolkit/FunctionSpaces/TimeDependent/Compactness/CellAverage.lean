@@ -232,11 +232,11 @@ theorem cellAverage_ae_eq (hab : a < b) (hN : N ≠ 0) (f : ℝ → E) :
 
 omit [NormedSpace ℝ E] in
 /-- A function that is almost everywhere strongly measurable on `(a, b)` is so on each cell. -/
-theorem aestronglyMeasurable_restrict_cell (hab : a < b) (hN : N ≠ 0) (hk : k < N) {f : ℝ → E}
+theorem aestronglyMeasurable_restrict_cell (hab : a ≤ b) (hN : N ≠ 0) (hk : k < N) {f : ℝ → E}
     (hf : AEStronglyMeasurable f (volume.restrict (Ioo a b))) :
     AEStronglyMeasurable f (volume.restrict (cell a b N k)) := by
   rw [restrict_Ioo_eq_restrict_Ioc] at hf
-  exact hf.mono_set (cell_subset_Ioc hab.le hN hk)
+  exact hf.mono_set (cell_subset_Ioc hab hN hk)
 
 /-- On one cell, the constant function equal to the mean of `f` has `Lᵖ` norm at most that of
 `f` (`1 ≤ p < ∞`; Hölder's inequality on the cell). -/
@@ -288,7 +288,7 @@ theorem eLpNorm_cellAverage_le (hab : a < b) (hN : N ≠ 0) {p : ℝ≥0∞} (hp
   gcongr
   rw [eLpNorm_congr_ae (cellAverage_ae_eq hab hN f)]
   exact eLpNorm_cellMean_le hab hN hp1 hp
-    (aestronglyMeasurable_restrict_cell hab hN (Finset.mem_range.1 hk) hf)
+    (aestronglyMeasurable_restrict_cell hab.le hN (Finset.mem_range.1 hk) hf)
 
 /-! ### Poincaré inequality on the cells -/
 

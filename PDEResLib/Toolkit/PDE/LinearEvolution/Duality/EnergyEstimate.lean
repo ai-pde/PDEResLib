@@ -198,7 +198,7 @@ theorem continuousRep_zero_of_isViscousWeakSolution (hF : MemLp F 2 P.μ) (hu : 
     rw [h1, show w t = P.gelfand.jι (u t) v from h2.symm,
       GelfandTriple.jι_apply, gelfand_ι]
   have h0 : q 0 = ⟪u₀, P.ι v⟫ := by
-    have heq : EqOn q w (Icc 0 P.T) := eqOn_Icc_of_ae_eq hT hqc hc₂ hqw
+    have heq : EqOn q w (Icc 0 P.T) := eqOn_Icc_of_ae_eq hT.ne hqc hc₂ hqw
     exact (heq ⟨le_rfl, hT.le⟩).trans (by simp [w])
   exact h0
 

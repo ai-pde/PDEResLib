@@ -67,9 +67,11 @@ namespace PDEResLib
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   {Ω : Opens E}
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- A test function `χ ∈ 𝓓(Ω)` with values in `[0, 1]`, equal to `1` on a given compact subset
 of `Ω`. -/
-theorem exists_testFunction_eq_one_on {K : Set E} (hK : IsCompact K) (hKΩ : K ⊆ Ω) :
+theorem exists_testFunction_eq_one_on [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {K : Set E} (hK : IsCompact K) (hKΩ : K ⊆ Ω) :
     ∃ χ : 𝓓(Ω, ℝ), (∀ x ∈ K, χ x = 1) ∧ ∀ x, χ x ∈ Icc (0 : ℝ) 1 := by
   obtain ⟨V, hV, hKV, hVΩ, hVc⟩ := exists_open_between_and_isCompact_closure hK Ω.isOpen hKΩ
   obtain ⟨χ, hχ, hχr, hχs, hχ1⟩ :=
@@ -86,9 +88,11 @@ namespace H1Neg
 
 variable [μ.IsAddHaarMeasure]
 
+omit [μ.IsAddHaarMeasure] in
 /-- If `g ∈ L²(Ω)` is the weak divergence of `w ∈ L²(Ω; E)`, i.e. `∫_Ω Dφ(w) = -∫_Ω φ g` for
 `φ ∈ 𝓓(Ω)`, then `div w = g` in `H⁻¹(Ω)`. -/
-theorem divergence_eq_ofLp {w : Lp E 2 (μ.restrict Ω)} {g : Lp ℝ 2 (μ.restrict Ω)}
+theorem divergence_eq_ofLp [IsFiniteMeasureOnCompacts μ]
+    {w : Lp E 2 (μ.restrict Ω)} {g : Lp ℝ 2 (μ.restrict Ω)}
     (h : ∀ φ : 𝓓(Ω, ℝ), ∫ x in Ω, fderiv ℝ φ x (w x) ∂μ = -∫ x in Ω, φ x * g x ∂μ) :
     divergence μ Ω w = HkNeg.ofLp μ Ω 1 ℝ g := by
   ext v
@@ -97,10 +101,12 @@ theorem divergence_eq_ofLp {w : Lp E 2 (μ.restrict Ω)} {g : Lp ℝ 2 (μ.restr
       (Lp.memLp w) (Lp.memLp g) h, neg_neg]
   simp only [RCLike.inner_apply, conj_trivial]
 
+omit [μ.IsAddHaarMeasure] in
 /-- If `g ∈ L²(Ω)` is the weak curl component of `u ∈ L²(Ω; E)`, i.e.
 `∫_Ω (⟪c, u⟫ ∂_a φ - ⟪a, u⟫ ∂_c φ) = -∫_Ω φ g` for `φ ∈ 𝓓(Ω)`, then `curl_{a,c} u = g` in
 `H⁻¹(Ω)`. -/
-theorem curl_eq_ofLp {a c : E} {u : Lp E 2 (μ.restrict Ω)} {g : Lp ℝ 2 (μ.restrict Ω)}
+theorem curl_eq_ofLp [IsFiniteMeasureOnCompacts μ]
+    {a c : E} {u : Lp E 2 (μ.restrict Ω)} {g : Lp ℝ 2 (μ.restrict Ω)}
     (h : ∀ φ : 𝓓(Ω, ℝ), ∫ x in Ω, (⟪c, u x⟫ * fderiv ℝ φ x a - ⟪a, u x⟫ * fderiv ℝ φ x c) ∂μ =
       -∫ x in Ω, φ x * g x ∂μ) :
     curl μ Ω a c u = HkNeg.ofLp μ Ω 1 ℝ g := by

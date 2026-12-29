@@ -27,7 +27,6 @@ isometries and polar coordinates for product functions are in
 open MeasureTheory Set Metric
 open scoped FourierTransform RealInnerProductSpace Pointwise
 
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -58,9 +57,10 @@ theorem sphereChar_linearIsometryEquiv (A : V ≃ₗᵢ[ℝ] V) (ω : V) :
     (fun x : V ↦ ((𝐞 ⟪x, A ω⟫ : Circle) : ℂ))]
   simp_rw [A.inner_map_map]
 
-omit [FiniteDimensional ℝ V] [BorelSpace V] [MeasurableSpace V] in
+omit [FiniteDimensional ℝ V] [BorelSpace V] [MeasurableSpace V] [InnerProductSpace ℝ V] in
 /-- The norm of `ρ • (u : V)` equals the absolute value of `ρ`. -/
-theorem norm_smul_sphere (u : sphere (0 : V) 1) (ρ : ℝ) : ‖ρ • (u : V)‖ = |ρ| := by
+theorem norm_smul_sphere [NormedSpace ℝ V]
+    (u : sphere (0 : V) 1) (ρ : ℝ) : ‖ρ • (u : V)‖ = |ρ| := by
   rw [norm_smul, mem_sphere_zero_iff_norm.1 u.property, mul_one, Real.norm_eq_abs]
 
 /-- `sphereChar (ρ • (u : V))` equals `sphereChar (ρ • (u₀ : V))`. -/

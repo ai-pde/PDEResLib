@@ -111,15 +111,15 @@ private theorem pert_lip {K : ℝ} (hK : 0 < K) (a b : X) :
   exact mul_le_mul_of_nonneg_left (B.le_opNorm _) hK.le
 
 omit [CompleteSpace X] in
-/-- If `0 < K` and `t ∈ Icc 0 τ`, then `∫ r in (0 : ℝ)..t, pertClamp T τ K (t - r) (K • B (u r))`
+/-- If `K ≠ 0` and `t ∈ Icc 0 τ`, then `∫ r in (0 : ℝ)..t, pertClamp T τ K (t - r) (K • B (u r))`
 is the integral `∫ r in (0 : ℝ)..t, T (t - r) (B (u r))`. -/
-private theorem pert_conv {τ K t : ℝ} (hK : 0 < K) (ht : t ∈ Icc 0 τ) (u : ℝ → X) :
+private theorem pert_conv {τ K t : ℝ} (hK : K ≠ 0) (ht : t ∈ Icc 0 τ) (u : ℝ → X) :
     ∫ r in (0 : ℝ)..t, pertClamp T τ K (t - r) (K • B (u r)) =
       ∫ r in (0 : ℝ)..t, T (t - r) (B (u r)) := by
   refine intervalIntegral.integral_congr fun r hr ↦ ?_
   rw [uIcc_of_le ht.1] at hr
   rw [pertClamp_apply T (sub_nonneg.2 hr.2) (by linarith [hr.1, ht.2]),
-    ContinuousLinearMap.map_smul_of_tower, smul_smul, inv_mul_cancel₀ hK.ne', one_smul]
+    ContinuousLinearMap.map_smul_of_tower, smul_smul, inv_mul_cancel₀ hK, one_smul]
 
 /-- `u` solves the variation-of-constants equation for `T` and `B` on `[0, τ]`. -/
 private def PertSol (x : X) (τ : ℝ) (u : ℝ → X) : Prop :=
@@ -153,7 +153,7 @@ private theorem pert_exists (x : X) {τ : ℝ} (hτ : 0 ≤ τ) : ∃ u, PertSol
     (pertClamp_norm_le T hK hTK hτ) (mul_nonneg hK.le (norm_nonneg _))
   refine ⟨u, huc.continuousOn, fun t ht ↦ ?_⟩
   rw [hu t ht]
-  exact congrArg _ (pert_conv T B hK ht u)
+  exact congrArg _ (pert_conv T B hK.ne' ht u)
 
 /-- If `PertSol T B x τ u` and `PertSol T B x τ v`, then for every `t ∈ Icc 0 τ`, `u t` equals `v
 t`. -/
@@ -164,7 +164,7 @@ private theorem pert_unique {x : X} {τ : ℝ} {u v : ℝ → X} (hu : PertSol T
   obtain ⟨K, hK, hTK⟩ := pert_bound T τ
   have heq : ∀ {w : ℝ → X}, PertSol T B x τ w → ∀ t ∈ Icc 0 τ,
       w t = T t x + ∫ r in (0 : ℝ)..t, pertClamp T τ K (t - r) ((fun _ y ↦ K • B y) r (w r)) :=
-    fun hw t ht ↦ by rw [hw.2 t ht]; exact congrArg _ (pert_conv T B hK ht _).symm
+    fun hw t ht ↦ by rw [hw.2 t ht]; exact congrArg _ (pert_conv T B hK.ne' ht _).symm
   exact Duhamel.TimeDependent.eqOn_of_eq_add_integral (mul_nonneg hK.le (norm_nonneg _))
     (pertClamp T τ K) (pertClamp_norm_le T hK hTK hτ) (fun _ y ↦ K • B y)
     (fun _ a b ↦ pert_lip B hK a b) (fun t ↦ T t x) hu.1 hv.1

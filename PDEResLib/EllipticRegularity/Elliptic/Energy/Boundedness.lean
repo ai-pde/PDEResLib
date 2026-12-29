@@ -39,9 +39,9 @@ variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
 /-! ### Measure-theoretic helpers -/
 
 /-- **Chebyshev for level sets**: `μ(S ∩ {u > h}) ≤ (h − k)^{−p} ∫_T (u − k)₊ᵖ` for `S ⊆ T`,
-`k < h`, `p > 0`. -/
+`k < h`, `p ≥ 0`. -/
 theorem measure_inter_lt_le {u : X → ℝ} {S T : Set X} (hu : AEMeasurable u (μ.restrict T))
-    {p : ℝ} (hp : 0 < p) {k h : ℝ} (hkh : k < h) (hST : S ⊆ T) :
+    {p : ℝ} (hp : 0 ≤ p) {k h : ℝ} (hkh : k < h) (hST : S ⊆ T) :
     μ (S ∩ {y | h < u y}) ≤ ENNReal.ofReal ((h - k) ^ (-p)) *
       ∫⁻ y in T, ENNReal.ofReal (max (u y - k) 0 ^ p) ∂μ := by
   have hhk : 0 < h - k := sub_pos.mpr hkh
@@ -54,14 +54,14 @@ theorem measure_inter_lt_le {u : X → ℝ} {S T : Set X} (hu : AEMeasurable u (
     refine le_trans (measure_mono fun y hy ↦ ?_) (Measure.le_restrict_apply T _)
     refine ⟨?_, hST hy.1⟩
     exact ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow hhk.le
-      (le_max_of_le_left (by linarith [show h < u y from hy.2])) hp.le)
+      (le_max_of_le_left (by linarith [show h < u y from hy.2])) hp)
   rw [Real.rpow_neg hhk.le, ENNReal.ofReal_inv_of_pos (Real.rpow_pos_of_pos hhk p),
     ← ENNReal.mul_le_iff_le_inv hε0 ENNReal.ofReal_ne_top]
   exact le_trans (by gcongr) (mul_meas_ge_le_lintegral₀ hF ε)
 
 /-- Truncations of `Lᵖ` functions on sets of finite measure are in `Lᵖ`:
 `∫_B (u − k)₊ᵖ ≤ 2ᵖ (∫_B |u|ᵖ + |k|ᵖ |B|) < ∞`. -/
-theorem lintegral_trunc_lt_top {u : X → ℝ} {B : Set X} (hB : μ B < ⊤) {p : ℝ} (hp : 0 < p)
+theorem lintegral_trunc_lt_top {u : X → ℝ} {B : Set X} (hB : μ B < ⊤) {p : ℝ} (hp : 0 ≤ p)
     (hu : ∫⁻ y in B, ENNReal.ofReal (|u y| ^ p) ∂μ < ⊤) (k : ℝ) :
     ∫⁻ y in B, ENNReal.ofReal (max (u y - k) 0 ^ p) ∂μ < ⊤ := by
   have hpt : ∀ y, max (u y - k) 0 ^ p ≤ 2 ^ p * (|u y| ^ p + |k| ^ p) := fun y ↦ by
@@ -73,7 +73,7 @@ theorem lintegral_trunc_lt_top {u : X → ℝ} {B : Set X} (hB : μ B < ⊤) {p 
       · rw [max_eq_right h]; linarith [Real.rpow_nonneg (abs_nonneg (u y)) p]
       · rw [max_eq_left h]; linarith [Real.rpow_nonneg (abs_nonneg k) p]
     calc max (u y - k) 0 ^ p ≤ (2 * max |u y| |k|) ^ p :=
-          Real.rpow_le_rpow (le_max_right _ _) h1 hp.le
+          Real.rpow_le_rpow (le_max_right _ _) h1 hp
       _ = 2 ^ p * max |u y| |k| ^ p := Real.mul_rpow (by norm_num) (by positivity)
       _ ≤ _ := by gcongr
   calc ∫⁻ y in B, ENNReal.ofReal (max (u y - k) 0 ^ p) ∂μ
@@ -168,7 +168,7 @@ theorem exists_lintegral_trunc_le {γ : ℝ} (hγ : 0 ≤ γ) :
   have hfst : AEMeasurable u (μ.restrict (E.ball x r)) :=
     (E.aemeasurable_fst x R (u, g) hadm).mono_measure
       (Measure.restrict_mono (E.ball_mono x hrR) le_rfl)
-  have hcheb := measure_inter_lt_le hfst hp0 hkh (E.ball_mono x hρ'r.le)
+  have hcheb := measure_inter_lt_le hfst hp0.le hkh (E.ball_mono x hρ'r.le)
   have hρ'0 : μ (E.ball x ρ') ≠ 0 := (E.measure_ball_pos x ρ' (by linarith)).ne'
   have hρ't : μ (E.ball x ρ') ≠ ⊤ := (E.measure_ball_lt_top x ρ').ne
   have hdoub : μ (E.ball x R) ≤ ENNReal.ofReal D₁ * μ (E.ball x ρ') := by
@@ -234,7 +234,7 @@ theorem ae_le_add_of_memDGPlus {γ : ℝ} (hγ : 0 ≤ γ) :
   set I : ℝ → ℝ → ℝ≥0∞ := fun k ρ ↦ ∫⁻ y in E.ball x ρ, ENNReal.ofReal (max (u y - k) 0 ^ p) ∂μ
     with hI
   have hIt : ∀ k, I k R ≠ ⊤ := fun k ↦
-    (lintegral_trunc_lt_top (E.measure_ball_lt_top x R) hp0
+    (lintegral_trunc_lt_top (E.measure_ball_lt_top x R) hp0.le
       (E.lintegral_lt_top x R (u, g) hadm) k).ne
   -- the normalized quantity `J(k, s) = (I(k, s̃ R)/|B_R|)^{1/p}`, `s̃ = min s 1`
   set J : ℝ → ℝ → ℝ≥0∞ := fun k s ↦ (I k (min s 1 * R) / b) ^ (1 / p) with hJ

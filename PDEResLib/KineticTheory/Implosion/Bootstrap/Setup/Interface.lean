@@ -45,9 +45,9 @@ theorem omega_lt_one_seventh {γ r : ℝ} (hγ : γ ≤ 2) (hr1 : 1 < r) (hr : r
   linarith
 
 /-- With `ε₀ = δ`, `R₀ = δ^{−ℓ_r}`: `R_s = R₀ e^{s/r} = ε_s^{−ℓ_r}` (2.43b). -/
-theorem Rs_eq_eps_rpow {γ r δ : ℝ} (hδ : 0 < δ) (hω : omega γ r ≠ 0) (s : ℝ) :
+theorem Rs_eq_eps_rpow {γ r δ : ℝ} (hδ : 0 ≤ δ) (hω : omega γ r ≠ 0) (s : ℝ) :
     δ ^ (-ellR γ r) * Real.exp (s / r) = (δ * Real.exp (-(omega γ r * s))) ^ (-ellR γ r) := by
-  rw [Real.mul_rpow hδ.le (Real.exp_pos _).le, ← Real.exp_mul]
+  rw [Real.mul_rpow hδ (Real.exp_pos _).le, ← Real.exp_mul]
   congr 2
   unfold ellR
   field_simp
@@ -183,7 +183,7 @@ theorem Background.Lmic_estimate_at_bs (B : Background) (Q : CollisionOperator)
   have hms := hm s hs.le
   have hrr : B'.r = B.r := by simp only [Background.r, hB.1]
   have hcv : B'.cv = B.cv := by simp only [Background.cv, hrr]
-  rw [B'.Lmic_pairing_split Q Wt hg hs ε₀ ν k, hcv]
+  rw [B'.Lmic_pairing_split Q Wt hg hs.le ε₀ ν k, hcv]
   set N := B'.YkNorm Wt s ν k η (g s)
   set L := B'.YkLamNorm Q Wt s ν k η (g s)
   have hN : 0 ≤ N := B'.YkNorm_nonneg_ml Wt _ _ _ _ _
@@ -306,7 +306,7 @@ structure MacroStability (B : Background) (Q : CollisionOperator) (Wt : SpatialW
   BCGJVY's (4.5c) has only the first term; for the modified profile `C̄_s = R_s^{−r+1}` in the far
   field (2.14a) the error of (4.16) also contains `R_s^{−r+1}⟨X⟩^{−1}` (erratum found in part B).
   The extra term is harmless in Proposition 9.5: it is `≤ R_s^{−r+1}‖f‖²_{X⁰_{η̄}}` and
-  `∫₀^∞ R_s^{−r+1} ds < ∞` (`integral_Rs_rpow_le`), so the Grönwall argument for (9.44c)
+  `∫₀^∞ R_s^{−r+1} ds < ∞`, so the Grönwall argument for (9.44c)
   absorbs it. -/
   critical : ∃ C : ℝ, ∀ B', B.Sibling B' → R01 ≤ B'.R0 → ∀ s, 0 ≤ s → ∀ f,
     IsMacroRegular (etaBar B.r) f → IsRadialMacro f →

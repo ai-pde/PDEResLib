@@ -131,20 +131,22 @@ theorem measure_coneBall (c : E) {r ρ : ℝ} (hr : 0 < r) (hρ : 0 < ρ) :
       ENNReal.ofReal (μ.real (ball (0 : E) 1) * (ρ * r) ^ finrank ℝ E) :=
   measure_ball_eq_ofReal μ _ (mul_pos hρ hr)
 
-omit [BorelSpace E] in
+omit [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- The real number `μ(B₁)` is positive. -/
-theorem measureReal_ball_one_pos : 0 < μ.real (ball (0 : E) 1) :=
+theorem measureReal_ball_one_pos [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCompacts μ] :
+    0 < μ.real (ball (0 : E) 1) :=
   ENNReal.toReal_pos (measure_ball_pos μ 0 one_pos).ne' measure_ball_lt_top.ne
 
-omit [FiniteDimensional ℝ E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- Averaging balls of positive scale have positive measure. -/
-theorem measure_coneBall_ne_zero (c : E) {r ρ : ℝ} (hr : 0 < r) (hρ : 0 < ρ) :
+theorem measure_coneBall_ne_zero [μ.IsOpenPosMeasure] (c : E) {r ρ : ℝ} (hr : 0 < r) (hρ : 0 < ρ) :
     μ (coneBall c r ρ) ≠ 0 :=
   (measure_ball_pos μ _ (mul_pos hρ hr)).ne'
 
-omit [BorelSpace E] in
+omit [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- Averaging balls have finite measure. -/
-theorem measure_coneBall_ne_top (c : E) (r ρ : ℝ) : μ (coneBall c r ρ) ≠ ⊤ :=
+theorem measure_coneBall_ne_top [IsFiniteMeasureOnCompacts μ]
+    (c : E) (r ρ : ℝ) : μ (coneBall c r ρ) ≠ ⊤ :=
   measure_ball_lt_top.ne
 
 end Measure
@@ -165,9 +167,10 @@ def coneAverage (g : E → F) (c : E) (r ρ : ℝ) (x : E) : F :=
 
 variable {μ}
 
-omit [CompleteSpace F] in
+omit [CompleteSpace F] [μ.IsAddHaarMeasure] in
 /-- Cone averages of a strongly measurable function are strongly measurable. -/
-theorem stronglyMeasurable_coneAverage {g : E → F} (hg : StronglyMeasurable g) (c : E)
+theorem stronglyMeasurable_coneAverage [SigmaFinite μ]
+    {g : E → F} (hg : StronglyMeasurable g) (c : E)
     (r ρ : ℝ) : StronglyMeasurable (coneAverage μ g c r ρ) := by
   have h : StronglyMeasurable fun p : E × E ↦ g (p.1 + p.2) := hg.comp_measurable measurable_add
   have := (h.integral_prod_right' (ν := μ.restrict (coneBall c r ρ))).const_smul
@@ -561,10 +564,11 @@ omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [Borel
 /-- The averages over shrinking cones converge to `g` in measure (step in the proof of
 `exists_eLpNorm_restrict_le_aux`). -/
 private theorem exists_eLpNorm_restrict_le_aux_hconv {s : ℝ} {p : ℝ≥0∞}
-    (hp0 : p ≠ 0) (hs : 0 < s) {ρ₁ : ℝ} (hρ₁ : 0 < ρ₁) {ρs : ℕ → ℝ}
+    (hp0 : p ≠ 0) (hs : 0 < s) {ρ₁ : ℝ} (hρ₁ : 0 ≤ ρ₁) {ρs : ℕ → ℝ}
     (hρs_def : ρs = fun j ↦ ρ₁ * (1 / 2) ^ j) {A : Set E} {g : E → F} {G : ℝ≥0∞} (hG : G ≠ ⊤)
-    {Fs : ℕ → E → F} (hB : ∀ j, eLpNorm (g - Fs j) p (μ.restrict A) ≤ ENNReal.ofReal (ρs j ^ s) * G)
-    : TendstoInMeasure (μ.restrict A) Fs atTop g := by
+    {Fs : ℕ → E → F} (hB : ∀ j, eLpNorm (g - Fs j) p (μ.restrict A) ≤
+      ENNReal.ofReal (ρs j ^ s) * G) :
+    TendstoInMeasure (μ.restrict A) Fs atTop g := by
   refine tendstoInMeasure_of_tendsto_eLpNorm hp0 ?_
   have hlim : Tendsto (fun j ↦ ENNReal.ofReal (ρs j ^ s) * G) atTop (𝓝 0) := by
     have h1 : Tendsto (fun j : ℕ ↦ ρ₁ ^ s * ((1 / 2 : ℝ) ^ s) ^ j) atTop (𝓝 0) := by
@@ -573,7 +577,7 @@ private theorem exists_eLpNorm_restrict_le_aux_hconv {s : ℝ} {p : ℝ≥0∞}
     have h2 := ENNReal.Tendsto.mul_const (ENNReal.tendsto_ofReal h1) (Or.inr hG)
     simp only [ENNReal.ofReal_zero, zero_mul] at h2
     refine h2.congr fun j ↦ ?_
-    rw [hρs_def, rpow_dyadic hρ₁.le]
+    rw [hρs_def, rpow_dyadic hρ₁]
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ zero_le)
     fun j ↦ ?_
   rw [eLpNorm_sub_comm]
@@ -770,7 +774,7 @@ private theorem exists_eLpNorm_restrict_le_aux (c : E) {r h s : ℝ} (hr : 0 < r
       _ = cc * N * rr ^ j := by ring
   -- convergence of the averages
   have hconv : TendstoInMeasure (μ.restrict A) Fs atTop g := exists_eLpNorm_restrict_le_aux_hconv
-      hp0 hs hρ₁ hρs_def hG hB
+      hp0 hs hρ₁.le hρs_def hG hB
   refine (eLpNorm_le_of_tendstoInMeasure_of_dyadic hq1 (fun j ↦ (hFm j).aestronglyMeasurable)
     hconv h0 hstep).trans (le_of_eq ?_)
   ring

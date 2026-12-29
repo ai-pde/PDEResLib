@@ -93,7 +93,7 @@ end Torus
 namespace ConvexIntegration
 
 /-- Summing a bound `f k ≤ ofReal c` over `Fin m`. -/
-theorem sum_fin_le_ofReal {m : ℕ} {f : Fin m → ℝ≥0∞} {c : ℝ} (_hc : 0 ≤ c)
+theorem sum_fin_le_ofReal {m : ℕ} {f : Fin m → ℝ≥0∞} {c : ℝ}
     (hf : ∀ k, f k ≤ ENNReal.ofReal c) : ∑ k, f k ≤ ENNReal.ofReal (m * c) := by
   calc ∑ k, f k ≤ ∑ _k : Fin m, ENNReal.ofReal c := Finset.sum_le_sum fun k _ ↦ hf k
     _ = m * ENNReal.ofReal c := by simp

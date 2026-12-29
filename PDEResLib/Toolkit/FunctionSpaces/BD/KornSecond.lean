@@ -536,9 +536,10 @@ private theorem exists_eLpNorm_fderiv_le_volume (hc : Convex ℝ (Ω : Set E))
 
 variable {μ : Measure E} [μ.IsAddHaarMeasure]
 
-omit [BorelSpace E] in
+omit [BorelSpace E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- Weak differentials for a multiple of a measure are weak differentials for the measure. -/
-private theorem hasWeakFDeriv_of_smul_measure {ν : Measure E} {k : ℝ≥0}
+private theorem hasWeakFDeriv_of_smul_measure [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {ν : Measure E} {k : ℝ≥0}
     (hk : k ≠ 0) {u : E → E} {Du : E → E →L[ℝ] E} (h : HasWeakFDeriv (k • ν) Ω u Du) :
     HasWeakFDeriv ν Ω u Du := by
   have hk' : (k : ℝ≥0∞) ≠ 0 := ENNReal.coe_ne_zero.2 hk

@@ -84,9 +84,11 @@ theorem eLpNorm_normed_convolution_indicator_le (φ : ContDiffBump (0 : E)) (hp 
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
+omit [μ.IsAddHaarMeasure] in
 /-- The mollification of a function vanishing outside `S` vanishes outside the closed
 `φ.rOut`-thickening of `S`. -/
-theorem support_normed_convolution_subset (φ : ContDiffBump (0 : E)) (ψ : E → F) :
+theorem support_normed_convolution_subset [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    (φ : ContDiffBump (0 : E)) (ψ : E → F) :
     Function.support (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] ψ) ⊆
       cthickening φ.rOut (Function.support ψ) := by
   refine (support_convolution_subset _).trans ?_

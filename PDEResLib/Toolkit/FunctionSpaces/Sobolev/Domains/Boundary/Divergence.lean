@@ -424,11 +424,12 @@ theorem norm_outwardNormal_le_one (x : E) : ‖outwardNormal Ω x‖ ≤ 1 := by
   · exact (isOutwardNormal_outwardNormal_iff.2 hx).norm_eq_one.le
   · simp [outwardNormal, hx]
 
-omit [MeasurableSpace E] [BorelSpace E] in
+omit [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- **Extension of `C^k` functions from a neighbourhood of a closed set**: a function `C^k` on
 an open set `O` agrees on every closed `s ⊆ O` with a `C^k` function on `E` (a smooth cutoff
 equal to `1` on `s` and supported in `O` times the function). -/
-theorem exists_contDiff_eqOn_of_contDiffOn {k : ℕ∞} {s O : Set E} (hs : IsClosed s)
+theorem exists_contDiff_eqOn_of_contDiffOn [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {k : ℕ∞} {s O : Set E} (hs : IsClosed s)
     (hO : IsOpen O) (hsO : s ⊆ O) {φ : E → F} (hφ : ContDiffOn ℝ k φ O) :
     ∃ G : E → F, ContDiff ℝ k G ∧ EqOn G φ s := by
   obtain ⟨f, hf⟩ := SmoothPartitionOfUnity.exists_isSubordinate 𝓘(ℝ, E) hs
@@ -585,9 +586,10 @@ theorem HasCkBoundary.setIntegral_fderiv_eq (h : HasCkBoundary 1 Ω)
   ext x
   simp [real_inner_comm]
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- Points of `Ω` are points of `O` where a function `C^k` on `O` is `C^k`. -/
-private theorem contDiffAt_of_mem {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+private theorem contDiffAt_of_mem [NormedSpace ℝ E]
+    {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     {k : WithTop ℕ∞} (hO : IsOpen O) (hΩO : closure Ω ⊆ O) {f : E → G}
     (hf : ContDiffOn ℝ k f O) {x : E} (hx : x ∈ interior Ω) : ContDiffAt ℝ k f x :=
   hf.contDiffAt (hO.mem_nhds (hΩO (subset_closure (interior_subset hx))))
@@ -700,9 +702,9 @@ theorem HasCkBoundary.setIntegral_inner_gradient_eq (h : HasCkBoundary 1 Ω) (hb
   ext x
   rw [smul_eq_mul, real_inner_comm, mul_comm]
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- `D(Du(·) a)(x) b = D²u(x)(b, a)`. -/
-private theorem fderiv_fderiv_apply_eq_iteratedFDeriv {u : E → F} {x : E}
+private theorem fderiv_fderiv_apply_eq_iteratedFDeriv [NormedSpace ℝ E] {u : E → F} {x : E}
     (hu : ContDiffAt ℝ 2 u x) (a b : E) :
     fderiv ℝ (fun y ↦ fderiv ℝ u y a) x b = iteratedFDeriv ℝ 2 u x ![b, a] := by
   have hd : DifferentiableAt ℝ (fderiv ℝ u) x :=

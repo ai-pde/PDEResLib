@@ -38,7 +38,7 @@ namespace KineticTheory.AveragingLemma
 
 section WeakDeriv
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.HasTemperateGrowth]
   [IsLocallyFiniteMeasure μ]
 

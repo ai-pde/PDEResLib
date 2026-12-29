@@ -14,7 +14,7 @@ spaces) we record the complexification `f ↦ (f : ℂ)` as a bounded linear map
 * `reLp_ofRealLp`: `Re (f : ℂ) = f`;
 * `inner_ofRealLp` (`p = 2`): `⟪(f : ℂ), (g : ℂ)⟫_ℂ = (⟪f, g⟫_ℝ : ℂ)`, so in particular
   `re_inner_ofRealLp : Re ⟪(f : ℂ), (g : ℂ)⟫_ℂ = ⟪f, g⟫_ℝ`;
-* `inner_ofRealLp_eq_integral` / `re_inner_reLp`: the real pairing of a complex class with a real
+* `re_inner_reLp`: the real pairing of a complex class with a real
   class is the pairing of its real part.
 -/
 

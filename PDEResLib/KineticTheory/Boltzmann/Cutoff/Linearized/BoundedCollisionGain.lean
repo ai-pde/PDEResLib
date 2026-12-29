@@ -85,7 +85,7 @@ private theorem measurable_gainPostVelocity (second : Bool) :
 /-- A bounded collision density supported in a velocity ball with scattering cosines
 bounded away from both endpoints has a bounded joint gain density on the two velocity balls. -/
 theorem map_gainPostVelocity_le_smul_restrict
-    (_hd : 2 ≤ d) (second : Bool) {κ T : ℝ} (hκ : κ < 1)
+    (second : Bool) {κ T : ℝ} (hκ : κ < 1)
     {W : Z → ℝ≥0∞} (hW : Measurable W) {C : ℝ≥0∞} (hCt : C ≠ ⊤)
     (hC : ∀ x, W x ≤ C)
     (hsupp : ∀ x, W x ≠ 0 → x.1.1 ∈ closedBall 0 T ∧
@@ -199,7 +199,7 @@ local notation "H" => Lp ℝ 2 (volume : Measure (Vel d))
 /-- A bounded collision gain with bounded velocity support and scattering cosines separated
 from both endpoints is represented by a compact operator on velocity L². -/
 theorem exists_compact_gain_pairing
-    (hd : 2 ≤ d) (second : Bool) {κ T : ℝ} (hκ : κ < 1)
+    (second : Bool) {κ T : ℝ} (hκ : κ < 1)
     {W : Z → ℝ≥0∞} (hW : Measurable W) {C : ℝ≥0∞} (hCt : C ≠ ⊤)
     (hC : ∀ x, W x ≤ C)
     (hsupp : ∀ x, W x ≠ 0 → x.1.1 ∈ closedBall 0 T ∧
@@ -226,7 +226,7 @@ theorem exists_compact_gain_pairing
     ENNReal.mul_ne_top (ENNReal.mul_ne_top hCt ENNReal.ofReal_ne_top) (measure_ne_top _ _)
   obtain ⟨K, hK, hpair⟩ := exists_compact_pairing_of_le_smul_restrict
     (measurableSet_closedBall.prod measurableSet_closedBall) hSt hJ
-    (map_gainPostVelocity_le_smul_restrict hd second hκ hW hCt hC hsupp)
+    (map_gainPostVelocity_le_smul_restrict second hκ hW hCt hC hsupp)
   refine ⟨K, hK, fun u v ↦ (hpair u v).trans ?_⟩
   have hm : Measurable (fun y : Vel d × Vel d ↦ v y.1 * u y.2) :=
     ((Lp.stronglyMeasurable v).measurable.comp measurable_fst).mul

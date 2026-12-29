@@ -254,7 +254,7 @@ theorem continuousRep_zero_of_isZeroDataSolution (hT : 0 < T)
     filter_upwards [hae, hprim] with t h1 h2
     change ⟪ũ t, R.inc v⟫ = w t
     rw [show ũ t = R.inc (R.incW (u t)) from h1, ← h2, GelfandTriple.jι_apply, gelfand_ι]
-  have heq : EqOn q w (Icc 0 T) := eqOn_Icc_of_ae_eq hT hqc hc₂ hqw
+  have heq : EqOn q w (Icc 0 T) := eqOn_Icc_of_ae_eq hT.ne hqc hc₂ hqw
   exact (heq ⟨le_rfl, hT.le⟩).trans (by simp [w])
 
 /-- **Uniqueness in the weaker triple.** Let `D ⊆ V₋` have dense span and let `u ∈ L²(0, T; W)`

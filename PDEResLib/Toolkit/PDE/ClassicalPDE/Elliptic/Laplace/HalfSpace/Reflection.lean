@@ -96,8 +96,9 @@ section Reflection
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
+omit [InnerProductSpace ℝ E] in
 /-- `dim (E ⊕ ℝ) = dim E + 1`. -/
-theorem finrank_withLp_prod [FiniteDimensional ℝ E] :
+theorem finrank_withLp_prod [NormedSpace ℝ E] [FiniteDimensional ℝ E] :
     finrank ℝ (WithLp 2 (E × ℝ)) = finrank ℝ E + 1 := by
   rw [(WithLp.linearEquiv 2 ℝ (E × ℝ)).finrank_eq, Module.finrank_prod, Module.finrank_self]
 
@@ -180,8 +181,9 @@ theorem dist_reflectSnd_of_snd_eq_zero (p : WithLp 2 (E × ℝ)) {q : WithLp 2 (
 
 /-! ### Closure and frontier of the upper part of an open set -/
 
+omit [InnerProductSpace ℝ E] in
 /-- Points of `Ω ∩ {z ≥ 0}` are limits of points of `Ω⁺ = Ω ∩ {z > 0}` (`Ω` open). -/
-theorem inter_nonneg_subset_closure {Ω : Set (WithLp 2 (E × ℝ))} (hΩ : IsOpen Ω) :
+theorem inter_nonneg_subset_closure [NormedSpace ℝ E] {Ω : Set (WithLp 2 (E × ℝ))} (hΩ : IsOpen Ω) :
     Ω ∩ {p | 0 ≤ p.snd} ⊆ closure (Ω ∩ upperHalfSpace E) := by
   rintro x ⟨hxΩ, hx0⟩
   have hx0' : (0 : ℝ) ≤ x.snd := hx0
@@ -200,8 +202,10 @@ theorem inter_nonneg_subset_closure {Ω : Set (WithLp 2 (E × ℝ))} (hΩ : IsOp
       zero_add]
     positivity
 
+omit [InnerProductSpace ℝ E] in
 /-- Points of `Ω ∩ {z = 0}` lie on the boundary of `Ω⁺ = Ω ∩ {z > 0}` (`Ω` open). -/
-theorem inter_eq_zero_subset_frontier {Ω : Set (WithLp 2 (E × ℝ))} (hΩ : IsOpen Ω) :
+theorem inter_eq_zero_subset_frontier [NormedSpace ℝ E]
+    {Ω : Set (WithLp 2 (E × ℝ))} (hΩ : IsOpen Ω) :
     Ω ∩ {p | p.snd = 0} ⊆ frontier (Ω ∩ upperHalfSpace E) := by
   rintro x ⟨hxΩ, hx0⟩
   have hx0' : x.snd = 0 := hx0
@@ -210,8 +214,10 @@ theorem inter_eq_zero_subset_frontier {Ω : Set (WithLp 2 (E × ℝ))} (hΩ : Is
   rw [hx0'] at h2
   exact lt_irrefl 0 h2
 
+omit [InnerProductSpace ℝ E] in
 /-- The closure of the open upper half-space is the closed half-space `{z ≥ 0}`. -/
-theorem closure_upperHalfSpace : closure (upperHalfSpace E) = {p | 0 ≤ p.snd} := by
+theorem closure_upperHalfSpace [NormedSpace ℝ E] :
+    closure (upperHalfSpace E) = {p | 0 ≤ p.snd} := by
   apply le_antisymm
   · exact closure_minimal (fun x hx ↦ show (0 : ℝ) ≤ x.snd from le_of_lt hx) isClosed_nonneg_snd
   · have h := inter_nonneg_subset_closure (E := E) isOpen_univ
@@ -392,10 +398,10 @@ private theorem cutoff_eq_one {δ t : ℝ} (hδ : 0 < δ) (ht : 2 * δ ≤ t) : 
   rw [le_sub_iff_add_le, le_div_iff₀ hδ]
   linarith
 
-/-- If `0 < δ`, then the derivative of `cutoff δ` at `t` is nonnegative. -/
-private theorem deriv_cutoff_nonneg {δ : ℝ} (hδ : 0 < δ) (t : ℝ) : 0 ≤ deriv (cutoff δ) t := by
+/-- If `0 ≤ δ`, then the derivative of `cutoff δ` at `t` is nonnegative. -/
+private theorem deriv_cutoff_nonneg {δ : ℝ} (hδ : 0 ≤ δ) (t : ℝ) : 0 ≤ deriv (cutoff δ) t := by
   refine Monotone.deriv_nonneg fun a b hab ↦ Real.smoothTransition.monotone ?_
-  have : a / δ ≤ b / δ := div_le_div_of_nonneg_right hab hδ.le
+  have : a / δ ≤ b / δ := div_le_div_of_nonneg_right hab hδ
   linarith
 
 /-- `χ_δ' = 0` on `(−∞, δ)`. -/
@@ -418,15 +424,15 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 local notation "𝔼" => WithLp 2 (E × ℝ)
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] in
 /-- The vertical cutoff `p ↦ χ_δ(p.snd)` is smooth. -/
-private theorem contDiff_cutoff_snd (δ : ℝ) {n : ℕ∞} :
+private theorem contDiff_cutoff_snd [NormedSpace ℝ E] (δ : ℝ) {n : ℕ∞} :
     ContDiff ℝ n (fun p : WithLp 2 (E × ℝ) ↦ cutoff δ p.snd) :=
   (cutoff_contDiff δ).comp (WithLp.sndL 2 ℝ E ℝ).contDiff
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] in
 /-- `D(χ_δ ∘ snd)(y) w = χ_δ'(y.snd) w.snd`. -/
-private theorem fderiv_cutoff_snd_apply (δ : ℝ) (y w : WithLp 2 (E × ℝ)) :
+private theorem fderiv_cutoff_snd_apply [NormedSpace ℝ E] (δ : ℝ) (y w : WithLp 2 (E × ℝ)) :
     fderiv ℝ (fun p : WithLp 2 (E × ℝ) ↦ cutoff δ p.snd) y w = deriv (cutoff δ) y.snd * w.snd := by
   have h : HasFDerivAt (fun p : WithLp 2 (E × ℝ) ↦ cutoff δ p.snd)
       (deriv (cutoff δ) y.snd • WithLp.sndL 2 ℝ E ℝ) y :=
@@ -447,8 +453,10 @@ private theorem contDiffOn_gradient {φ : 𝔼 → ℝ} {O : Set 𝔼} (hO : IsO
   (toDual ℝ 𝔼).symm.toContinuousLinearEquiv.contDiff.comp_contDiffOn
     (hφ.fderiv_of_isOpen hO (by norm_num))
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- `tr D(c • W) = Dc(W) + c tr DW`. -/
-private theorem trace_fderiv_smul {c : WithLp 2 (E × ℝ) → ℝ}
+private theorem trace_fderiv_smul [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {c : WithLp 2 (E × ℝ) → ℝ}
     {W : WithLp 2 (E × ℝ) → WithLp 2 (E × ℝ)} {y : WithLp 2 (E × ℝ)}
     (hc : DifferentiableAt ℝ c y) (hW : DifferentiableAt ℝ W y) :
     LinearMap.trace ℝ 𝔼 (fderiv ℝ (fun z ↦ c z • W z) y : 𝔼 →ₗ[ℝ] 𝔼) =
@@ -676,8 +684,8 @@ private theorem setIntegral_mul_laplacian_eq_zero_of_snd_eq_zero_hterm2 (u : �
     intro y hy
     by_cases h1 : δ ≤ y.snd
     · by_cases h2 : y.snd ≤ 2 * δ
-      · rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (deriv_cutoff_nonneg hδ _)]
-        refine mul_le_mul_of_nonneg_left ?_ (deriv_cutoff_nonneg hδ _)
+      · rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (deriv_cutoff_nonneg hδ.le _)]
+        refine mul_le_mul_of_nonneg_left ?_ (deriv_cutoff_nonneg hδ.le _)
         exact (Real.norm_eq_abs _ ▸ WithLp.norm_snd_le (x := W y)).trans (hW y hy h1 h2)
       · rw [deriv_cutoff_eq_zero_of_gt hδ (not_le.mp h2), zero_mul, zero_mul, norm_zero]
     · rw [deriv_cutoff_eq_zero_of_lt hδ (not_le.mp h1), zero_mul, zero_mul, norm_zero]

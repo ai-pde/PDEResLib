@@ -299,7 +299,7 @@ theorem hasDerivAt_integral (hf : IsSmoothPeriodic f) (t : ℝ) :
     (hG.continuous.comp (continuous_snd.prodMk continuous_fst)).continuousOn
   exact ParametricIntegral.hasDerivAt_setIntegral_of_continuousOn (μ := volume)
     (isCompact_Icc (a := (0 : ι → ℝ)) (b := 1)) cube_subset_Icc measurableSet_cube
-    (by rw [volume_cube]; exact ENNReal.one_lt_top) (f := fun x τ ↦ f τ x)
+    (by rw [volume_cube]; exact ENNReal.one_ne_top) (f := fun x τ ↦ f τ x)
     (f' := fun x τ ↦ dt f τ x) one_pos (hcont hf) (hcont hf.dt)
     fun x _ τ _ ↦ hf.hasDerivAt_dt τ x
 

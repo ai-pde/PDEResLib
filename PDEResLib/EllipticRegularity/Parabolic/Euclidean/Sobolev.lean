@@ -217,7 +217,7 @@ private theorem exists_parabolic_lintegral_max_sub_sq_le_of_memWkp_he {d : ℕ+}
 /-- The square of `γ` is bounded by the integrals `Ĝ` and `F` (step in the proof of
 `exists_parabolic_lintegral_max_sub_sq_le_of_memWkp`). -/
 private theorem exists_parabolic_lintegral_max_sub_sq_le_of_memWkp_hγ {d : ℕ+} (C₀ : ℝ)
-    (hd : (0 : ℝ) < d) (t : ℝ) (x₀ : EuclideanSpace ℝ (Fin d)) (r θ : ℝ)
+    (hd : (0 : ℝ) ≤ d) (t : ℝ) (x₀ : EuclideanSpace ℝ (Fin d)) (r θ : ℝ)
     (u : ℝ × EuclideanSpace ℝ (Fin (↑d : ℕ)) → ℝ) {g : ℝ × EuclideanSpace ℝ (Fin (↑d : ℕ)) → ℝ}
     (hg : Measurable g) (ρ k : ℝ) {I : Set ℝ} (hI_def : I = Ioc (t - θ * r ^ 2) t)
     {B : Set (EuclideanSpace ℝ (Fin (↑d : ℕ)))} (hB_def : B = ball x₀ r)
@@ -258,7 +258,7 @@ private theorem exists_parabolic_lintegral_max_sub_sq_le_of_memWkp_hγ {d : ℕ+
     refine ENNReal.ofReal_le_ofReal ?_
     simp only [G, mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
     calc _ ≤ ((d : ℕ) : ℝ) * (2 * (S.indicator g y ^ 2 + (c * f y) ^ 2)) :=
-          mul_le_mul_of_nonneg_left add_sq_le hd.le
+          mul_le_mul_of_nonneg_left add_sq_le hd
       _ = _ := by ring
   rw [show γ = eLpNorm G 2 (volume.restrict Q) from rfl,
     eLpNorm_two_rpow_two hGm.aestronglyMeasurable]
@@ -368,7 +368,8 @@ theorem exists_parabolic_lintegral_max_sub_sq_le_of_memWkp (d : ℕ+) :
       rfl rfl rfl ζ rfl hwm hwf rfl rfl
   -- (iii) `γ² ≤ 2d ∫∫_A g² + 2d c² ∫∫_Q (u − k)₊²`
   have hγ : γ ^ (2 : ℝ) ≤ ENNReal.ofReal (2 * d) * Ĝ + ENNReal.ofReal (2 * d * c ^ 2) * F :=
-      exists_parabolic_lintegral_max_sub_sq_le_of_memWkp_hγ C₀ hd t x₀ r θ u hg ρ k rfl rfl rfl rfl
+      exists_parabolic_lintegral_max_sub_sq_le_of_memWkp_hγ C₀ hd.le t x₀ r θ u hg ρ k
+        rfl rfl rfl rfl
       hS rfl rfl rfl hGm rfl rfl rfl
   -- (iv) `|Q|` and the ratio `X = |A|/|Q|`
   have hQ0 : volume Q ≠ 0 := by

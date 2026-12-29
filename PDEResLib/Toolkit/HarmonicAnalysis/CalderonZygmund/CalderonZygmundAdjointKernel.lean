@@ -41,25 +41,25 @@ omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [Bo
 theorem continuous_adjKernel {K : V → ℂ} (hK : Continuous K) : Continuous (adjKernel K) :=
   Complex.continuous_conj.comp (hK.comp continuous_neg)
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- If `K` is differentiable, then `adjKernel K` is differentiable. -/
-theorem differentiable_adjKernel {K : V → ℂ} (hK : Differentiable ℝ K) :
+theorem differentiable_adjKernel [NormedSpace ℝ V] {K : V → ℂ} (hK : Differentiable ℝ K) :
     Differentiable ℝ (adjKernel K) :=
   Complex.conjCLE.differentiable.comp (hK.comp differentiable_id.neg)
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- `D K̃ (z) = conj ∘ D K (−z) ∘ (−id)`. -/
-theorem hasFDerivAt_adjKernel {K : V → ℂ} (hK : Differentiable ℝ K) (z : V) :
+theorem hasFDerivAt_adjKernel [NormedSpace ℝ V] {K : V → ℂ} (hK : Differentiable ℝ K) (z : V) :
     HasFDerivAt (adjKernel K)
       ((Complex.conjCLE : ℂ →L[ℝ] ℂ) ∘L (fderiv ℝ K (-z) ∘L (-ContinuousLinearMap.id ℝ V))) z := by
   have h1 : HasFDerivAt (fun z : V ↦ -z) (-ContinuousLinearMap.id ℝ V) z := (hasFDerivAt_id z).neg
   have h2 := (hK (-z)).hasFDerivAt.comp z h1
   exact Complex.conjCLE.hasFDerivAt.comp z h2
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- If `K` is differentiable, then the norm of `fderiv ℝ (adjKernel K) z` equals the norm of
 `fderiv ℝ K (-z)`. -/
-theorem norm_fderiv_adjKernel {K : V → ℂ} (hK : Differentiable ℝ K) (z : V) :
+theorem norm_fderiv_adjKernel [NormedSpace ℝ V] {K : V → ℂ} (hK : Differentiable ℝ K) (z : V) :
     ‖fderiv ℝ (adjKernel K) z‖ = ‖fderiv ℝ K (-z)‖ := by
   rw [(hasFDerivAt_adjKernel hK z).fderiv]
   have h : ((Complex.conjCLE : ℂ →L[ℝ] ℂ) ∘L (fderiv ℝ K (-z) ∘L (-ContinuousLinearMap.id ℝ V))) =
@@ -86,7 +86,7 @@ theorem adjKernel_fourierInv (m : V → ℂ) :
     conj_fourierChar_neg]
 
 /-- The integrand of the pairing identity. -/
-theorem integrable_pairing_integrand {K f g : V → ℂ} {M : ℝ} (hKc : Continuous K)
+theorem integrable_pairing_integrand {K f g : V → ℂ} {M : ℝ} (hKc : Measurable K)
     (hK : ∀ x, ‖K x‖ ≤ M) (hf : Integrable f) (hg : Integrable g) :
     Integrable (Function.uncurry fun x y ↦ K (x - y) * f y * (starRingEnd ℂ) (g x))
       (volume.prod volume) := by
@@ -95,7 +95,7 @@ theorem integrable_pairing_integrand {K f g : V → ℂ} {M : ℝ} (hKc : Contin
   have h1 : Integrable (fun z : V × V ↦ (starRingEnd ℂ) (g z.1) * f z.2) (volume.prod volume) :=
     hgc.mul_prod hf
   have hKm : AEStronglyMeasurable (fun z : V × V ↦ K (z.1 - z.2)) (volume.prod volume) :=
-    (hKc.measurable.comp (measurable_fst.sub measurable_snd)).aestronglyMeasurable
+    (hKc.comp (measurable_fst.sub measurable_snd)).aestronglyMeasurable
   have h2 := h1.bdd_mul hKm (Filter.Eventually.of_forall fun z ↦ hK (z.1 - z.2))
   refine h2.congr (Filter.Eventually.of_forall fun z ↦ ?_)
   simp only [Function.uncurry]
@@ -112,7 +112,7 @@ theorem conj_conv_adjKernel (K g : V → ℂ) (y : V) :
 
 /-- **Pairing identity**: `∫ (K ∗ f) conj g = ∫ f conj (K̃ ∗ g)` for bounded continuous `K`,
 integrable `f, g`. -/
-theorem integral_conv_mul_conj {K f g : V → ℂ} {M : ℝ} (hKc : Continuous K) (hK : ∀ x, ‖K x‖ ≤ M)
+theorem integral_conv_mul_conj {K f g : V → ℂ} {M : ℝ} (hKc : Measurable K) (hK : ∀ x, ‖K x‖ ≤ M)
     (hf : Integrable f) (hg : Integrable g) :
     ∫ x, conv K f x * (starRingEnd ℂ) (g x) =
       ∫ y, f y * (starRingEnd ℂ) (conv (adjKernel K) g y) := by

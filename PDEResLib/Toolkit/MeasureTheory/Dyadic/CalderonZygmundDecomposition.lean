@@ -219,16 +219,17 @@ theorem measurable_goodPartOn : Measurable (goodPartOn f l) := by
   · simp only [h0, Set.ofPred_true]; exact MeasurableSet.univ
   · simp only [h0, Set.ofPred_false]; exact MeasurableSet.empty
 
-/-- The good part of an integrable function is almost everywhere strongly measurable. -/
-theorem aestronglyMeasurable_goodPart (hf : Integrable f) :
+/-- The good part of an almost everywhere strongly measurable function is almost everywhere strongly
+measurable. -/
+theorem aestronglyMeasurable_goodPart (hf : AEStronglyMeasurable f) :
     AEStronglyMeasurable (goodPart f l) volume := by
   rw [goodPart_eq_indicator_add]
-  exact (hf.aestronglyMeasurable.indicator measurableSet_czSet.compl).add
+  exact (hf.indicator measurableSet_czSet.compl).add
     measurable_goodPartOn.aestronglyMeasurable
 
 /-- **The good part is integrable.** -/
 theorem integrable_goodPart (hf : Integrable f) : Integrable (goodPart f l) :=
-  ⟨aestronglyMeasurable_goodPart hf,
+  ⟨aestronglyMeasurable_goodPart hf.aestronglyMeasurable,
     hasFiniteIntegral_iff_eNorm.mpr (lintegral_enorm_goodPart_le.trans_lt
       (hasFiniteIntegral_iff_eNorm.mp hf.hasFiniteIntegral))⟩
 

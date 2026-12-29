@@ -12,7 +12,7 @@ weight `1 - ρ`, `ρ` the gauge of `Ω`, and Hardy's inequality along rays bound
 
 ## Main results
 
-* `PDEResLib.eNorm_fderiv_sq_le_of_harmonic`: the interior gradient estimate in `L²`.
+* `PDEResLib.enorm_fderiv_sq_le_of_harmonic`: the interior gradient estimate in `L²`.
 * `PDEResLib.lintegral_weight_fderiv_sq_le_of_harmonic`: the weighted estimate
   `∫_Ω (1 - ρ)² |∇f|² ≤ C ∫_Ω f²` for harmonic `f`.
 * `PDEResLib.exists_lintegral_fderiv_sq_le_of_harmonic`: Korn's second inequality for fields with
@@ -195,9 +195,10 @@ section Smooth
 
 variable {b : OrthonormalBasis ι ℝ E} {v : ι → E → ℝ}
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- The first derivatives of a smooth function are smooth. -/
-theorem contDiffOn_fderiv_apply (ho : IsOpen Ω) {f : E → ℝ} (hf : ContDiffOn ℝ ∞ f Ω) (a : E) :
+theorem contDiffOn_fderiv_apply [NormedSpace ℝ E]
+    (ho : IsOpen Ω) {f : E → ℝ} (hf : ContDiffOn ℝ ∞ f Ω) (a : E) :
     ContDiffOn ℝ ∞ (fun x ↦ fderiv ℝ f x a) Ω :=
   (hf.fderiv_of_isOpen ho (by simp)).clm_apply contDiffOn_const
 

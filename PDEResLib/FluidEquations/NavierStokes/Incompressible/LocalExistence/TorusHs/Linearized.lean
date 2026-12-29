@@ -251,7 +251,7 @@ def IsLinNSSolution (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν : ℝ) (v : �
 omit [Fintype d] [DecidableEq d] in
 /-- The zero forcing (stated for an abstract `V`, so that instances are found as in the abstract
 theory). -/
-private theorem memLp_zero_dual {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+private theorem memLp_zero_dual {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (T : ℝ) : MemLp (0 : ℝ → StrongDual ℝ V) 2 (volume.restrict (Ioc (0 : ℝ) T)) :=
   memLp_const (0 : StrongDual ℝ V)
 
@@ -300,7 +300,8 @@ private theorem linNSForm_eq_rpair (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν
 
 /-- **Primitive identity ⇒ strong solution** (as `isLinEulerSolution_of_pointwise`). -/
 private theorem isLinNSSolution_of_primitive (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν T : ℝ}
-    {v : ℝ → Solenoidal d s} (hv : StronglyMeasurable v) {K : ℝ} (hK : ∀ t, ‖v t‖ ≤ K)
+    {v : ℝ → Solenoidal d s} (hv : AEStronglyMeasurable v (volume.restrict (Set.Ioc 0 T))) {K : ℝ}
+    (hK : ∀ t, ‖v t‖ ≤ K)
     (u₀ : Solenoidal d s) {u : ℝ → Solenoidal d (s + 1)} {M θ γ : ℝ} (hT : 0 < T)
     (ha : ParabolicForm (solenoidalTriple d s) (linNSForm hs ν v) M θ γ)
     (hpw : IsPointwiseSolution (solenoidalTriple d s) (linNSForm hs ν v) 0 u₀ T u) :
@@ -339,7 +340,7 @@ private theorem isLinNSSolution_of_primitive (hs : (Fintype.card d : ℝ) / 2 + 
       funext t
       simp only [linNSRhs, Function.comp_apply]
     rw [he]
-    exact hc.comp_aestronglyMeasurable (hv.aestronglyMeasurable.prodMk hu.aestronglyMeasurable)
+    exact hc.comp_aestronglyMeasurable (hv.prodMk hu.aestronglyMeasurable)
   have hRi : IntegrableOn (linNSRhs hs ν v u) (Ioc 0 T) := by
     obtain ⟨Lc, hL⟩ : ∃ Lc : ℝ, ∀ x : VectorField d (s + 1), ‖laplacian x‖ ≤ Lc * ‖x‖ :=
       ⟨_, (laplacian (d := d) (s := s + 1)).le_opNorm⟩
@@ -438,7 +439,8 @@ theorem linNS_existence (hd : 2 ≤ Fintype.card d) (hs : (Fintype.card d : ℝ)
   have hβ : |transportEnergyConst d hs * K| = transportEnergyConst d hs * K :=
     abs_of_nonneg (mul_nonneg (transportEnergyConst_nonneg hs) ((norm_nonneg _).trans (hK 0)))
   rw [hβ] at hbd
-  exact ⟨u, isLinNSSolution_of_primitive hs hv hK u₀ hT ha hu, uc, hc, hae, h0, hbd⟩
+  exact ⟨u, isLinNSSolution_of_primitive hs hv.aestronglyMeasurable hK u₀ hT ha hu, uc, hc,
+    hae, h0, hbd⟩
 
 end LinNSTheorem
 

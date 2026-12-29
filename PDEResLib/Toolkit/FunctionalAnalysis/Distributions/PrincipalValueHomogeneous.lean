@@ -30,7 +30,6 @@ Main results (namespace `Distrib.PVHomogeneous`):
 open MeasureTheory Set Filter Topology Metric
 open scoped ContDiff
 
-set_option linter.unusedSectionVars false
 
 namespace Distrib.PVHomogeneous
 
@@ -242,12 +241,12 @@ theorem integrableOn_abs_mul_norm_closedBall {f : E → ℝ} (hfc : ContinuousOn
       rw [inv_mul_cancel₀ hr'.ne']
     · simp [indicator_of_notMem hmem]
 
-/-- If `∀ r : ℝ, 0 < r → ∀ x : E, x ≠ 0 → f (r • x) = r ^ (-(dim E : ℝ)) * f x` and `0 < a`, then
+/-- If `∀ r : ℝ, 0 < r → ∀ x : E, x ≠ 0 → f (r • x) = r ^ (-(dim E : ℝ)) * f x` and `0 ≤ a`, then
 `∫ x in closedBall (0 : E) a, |f x| * ‖x‖` equals `(∫ u : sphere (0 : E) 1, |f u| ∂(volume :
 Measure E).toSphere) * a`. -/
 theorem setIntegral_abs_mul_norm_closedBall {f : E → ℝ}
     (hhom : ∀ r : ℝ, 0 < r → ∀ x : E, x ≠ 0 → f (r • x) = r ^ (-(dim E : ℝ)) * f x)
-    {a : ℝ} (ha : 0 < a) :
+    {a : ℝ} (ha : 0 ≤ a) :
     ∫ x in closedBall (0 : E) a, |f x| * ‖x‖ =
       (∫ u : sphere (0 : E) 1, |f u| ∂(volume : Measure E).toSphere) * a := by
   rw [← integral_indicator measurableSet_closedBall]
@@ -268,7 +267,7 @@ theorem setIntegral_abs_mul_norm_closedBall {f : E → ℝ}
           have hI : Ioi (0 : ℝ) ∩ Ioc 0 a = Ioc 0 a := inter_eq_right.mpr fun r hr ↦ hr.1
           rw [setIntegral_indicator measurableSet_Ioc, hI]
       _ = a := by
-          rw [setIntegral_const, Real.volume_real_Ioc_of_le ha.le, smul_eq_mul, sub_zero, mul_one]
+          rw [setIntegral_const, Real.volume_real_Ioc_of_le ha, smul_eq_mul, sub_zero, mul_one]
   · intro u r hr
     have hn : ‖r • (u : E)‖ = r := norm_smul_sphere u hr.le
     by_cases hmem : r ∈ Ioc 0 a
@@ -442,7 +441,7 @@ theorem integrableOn_mul_sub_closedBall {f : E → ℝ} (hfc : ContinuousOn f {0
 theorem abs_setIntegral_mul_sub_closedBall_le {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
     (hhom : ∀ r : ℝ, 0 < r → ∀ x : E, x ≠ 0 → f (r • x) = r ^ (-(dim E : ℝ)) * f x)
     {φ : E → ℝ} (hφ : Differentiable ℝ φ) {a M ε : ℝ}
-    (hM : ∀ y ∈ closedBall (0 : E) a, ‖fderiv ℝ φ y‖ ≤ M) (hε : 0 < ε) (hεa : ε ≤ a) :
+    (hM : ∀ y ∈ closedBall (0 : E) a, ‖fderiv ℝ φ y‖ ≤ M) (hε : 0 ≤ ε) (hεa : ε ≤ a) :
     |∫ x in closedBall (0 : E) ε, f x * (φ x - φ 0)| ≤
       M * ((∫ u : sphere (0 : E) 1, |f u| ∂(volume : Measure E).toSphere) * ε) := by
   have hsub : closedBall (0 : E) ε ⊆ closedBall 0 a := closedBall_subset_closedBall hεa
@@ -570,7 +569,7 @@ theorem tendsto_truncated_at {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
   · filter_upwards [Ioc_mem_nhdsGT ha] with ε hε
     rw [truncated_sub_pvValueAt hfc hhom hmean hφd φ.property.1 hM hε.1 hε.2, norm_neg,
       Real.norm_eq_abs]
-    exact abs_setIntegral_mul_sub_closedBall_le hfc hhom hφd hM hε.1 hε.2
+    exact abs_setIntegral_mul_sub_closedBall_le hfc hhom hφd hM hε.1.le hε.2
   · have : Tendsto (fun ε : ℝ ↦ M * (c * ε)) (𝓝 0) (𝓝 (M * (c * 0))) :=
       (continuous_const.mul (continuous_const.mul continuous_id)).tendsto 0
     rw [mul_zero, mul_zero] at this
@@ -659,7 +658,7 @@ theorem abs_pvValue_le {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
   have hsub : closedBall (0 : E) 1 ⊆ closedBall 0 K := closedBall_subset_closedBall hK
   have hM1 : ∀ y ∈ closedBall (0 : E) 1, ‖fderiv ℝ (φ : E → ℝ) y‖ ≤ M₁ :=
     fun y hy ↦ h1 y (hsub hy)
-  have hA := abs_setIntegral_mul_sub_closedBall_le hfc hhom hφd hM1 one_pos le_rfl
+  have hA := abs_setIntegral_mul_sub_closedBall_le hfc hhom hφd hM1 one_pos.le le_rfl
   have houter : ∫ x in {x : E | 1 < ‖x‖}, f x * (φ : E → ℝ) x =
       ∫ x in annulus 1 K, f x * (φ : E → ℝ) x := by
     refine setIntegral_eq_of_subset_of_forall_sdiff_eq_zero (measurableSet_gtNorm 1)
@@ -750,7 +749,7 @@ omit [Nontrivial E] in
 `∫_{|x|>ε} f(x) φ(x/r) dx = ∫_{|y|>ε/r} f(y) φ(y) dy`. -/
 theorem truncated_dilate {f : E → ℝ}
     (hhom : ∀ r : ℝ, 0 < r → ∀ x : E, x ≠ 0 → f (r • x) = r ^ (-(dim E : ℝ)) * f x)
-    (φ : E → ℝ) {r : ℝ} (hr : 0 < r) {ε : ℝ} (hε : 0 < ε) :
+    (φ : E → ℝ) {r : ℝ} (hr : 0 < r) {ε : ℝ} (hε : 0 ≤ ε) :
     truncated f (fun x ↦ φ (r⁻¹ • x)) ε = truncated f φ (ε / r) := by
   unfold truncated
   set H : E → ℝ := {x : E | ε / r < ‖x‖}.indicator (fun y ↦ f y * φ y) with hH
@@ -763,7 +762,7 @@ theorem truncated_dilate {f : E → ℝ}
     by_cases hx : ε < ‖x‖
     · have hx0 : x ≠ 0 := fun h ↦ by
         rw [h, norm_zero] at hx
-        exact absurd hx (not_lt.mpr hε.le)
+        exact absurd hx (not_lt.mpr hε)
       have hx' : r⁻¹ • x ∈ {x : E | ε / r < ‖x‖} := by
         change ε / r < ‖r⁻¹ • x‖
         rw [hnorm, div_eq_inv_mul]
@@ -806,7 +805,7 @@ theorem tendsto_truncated_dilateTest {f : E → ℝ} (hfc : ContinuousOn f {0}�
   refine h2.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with ε hε
   change truncated f (φ : E → ℝ) (ε / r) = truncated f (fun x ↦ (φ : E → ℝ) (r⁻¹ • x)) ε
-  rw [truncated_dilate hhom (φ : E → ℝ) hr hε]
+  rw [truncated_dilate hhom (φ : E → ℝ) hr hε.le]
 
 /-- `⟨PV f, φ(·/r)⟩ = ⟨PV f, φ⟩` for every `r > 0`. -/
 theorem pvValue_dilateTest {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)

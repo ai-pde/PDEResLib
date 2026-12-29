@@ -117,10 +117,10 @@ theorem primExp_sub_le_df {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) (s : ℝ) :
 /-! ### `ε_s` and `R_s` as exponentials -/
 
 /-- `ε_s^p = δ^p e^{−pωs}`. -/
-theorem eps_rpow_eq_df (B' : Background) (Q : CollisionOperator) {δ : ℝ} (hδ : 0 < δ) (p s : ℝ) :
+theorem eps_rpow_eq_df (B' : Background) (Q : CollisionOperator) {δ : ℝ} (hδ : 0 ≤ δ) (p s : ℝ) :
     (B'.eps Q δ s) ^ p = δ ^ p * Real.exp (-(p * omega Q.γ B'.r * s)) := by
   change (δ * Real.exp (-(omega Q.γ B'.r * s))) ^ p = _
-  rw [Real.mul_rpow hδ.le (Real.exp_pos _).le, ← Real.exp_mul]
+  rw [Real.mul_rpow hδ (Real.exp_pos _).le, ← Real.exp_mul]
   congr 2; ring
 
 /-- `R_s^q = R₀^q e^{(q/r)s}`. -/
@@ -139,10 +139,10 @@ def phiPrim_df (B' : Background) (Q : CollisionOperator) (δ A1 A2 A3 s : ℝ) :
     primExp_df (A2 * B'.R0 ^ (-B'.r + 1)) ((B'.r - 1) / B'.r) s +
     primExp_df (A3 * δ ^ (1 / 3 - 4 * ell)) ((1 / 3 - 4 * ell) * omega Q.γ B'.r) s
 
-/-- If `0 < δ` and `0 < omega Q.γ B'.r`, then the derivative of `phiPrim_df B' Q δ A1 A2 A3` at
+/-- If `0 ≤ δ` and `0 < omega Q.γ B'.r`, then the derivative of `phiPrim_df B' Q δ A1 A2 A3` at
 `s` is `A1 * (B'.eps Q δ s) ^ (1 / 2 : ℝ) + A2 * B'.Rs s ^ (-B'.r + 1) + A3 * (B'.eps Q δ s) ^ (1
 / 3 - 4 * ell)`. -/
-theorem hasDerivAt_phiPrim_df (B' : Background) (Q : CollisionOperator) {δ : ℝ} (hδ : 0 < δ)
+theorem hasDerivAt_phiPrim_df (B' : Background) (Q : CollisionOperator) {δ : ℝ} (hδ : 0 ≤ δ)
     (hω : 0 < omega Q.γ B'.r) (A1 A2 A3 s : ℝ) :
     HasDerivAt (phiPrim_df B' Q δ A1 A2 A3)
       (A1 * (B'.eps Q δ s) ^ (1 / 2 : ℝ) + A2 * B'.Rs s ^ (-B'.r + 1) +

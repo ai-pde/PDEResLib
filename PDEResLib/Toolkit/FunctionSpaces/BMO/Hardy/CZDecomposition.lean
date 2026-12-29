@@ -104,7 +104,7 @@ theorem setIntegral_czGood (hh : Integrable h) {E : Set (EuclideanSpace ℝ (Fin
 theorem exists_czCube_superset (hn : 0 < n) (hh : Integrable h) {l l' : ℝ} (hl : 0 < l)
     (hll' : l ≤ l') {Q' : DyadicCube n} (hQ' : Q' ∈ czCubes (cplx h) l') :
     ∃ Q ∈ czCubes (cplx h) l, Q'.set ⊆ Q.set :=
-  exists_mem_czCubes_of_lt hn (integrable_cplx hh) hl
+  exists_mem_czCubes_of_lt hn.ne' (integrable_cplx hh) hl
     ((mul_le_mul_left (ENNReal.ofReal_le_ofReal hll') _).trans_lt hQ'.1)
 
 /-- A Calderón–Zygmund cube at a larger height lies in, or is disjoint from, each cube at a smaller

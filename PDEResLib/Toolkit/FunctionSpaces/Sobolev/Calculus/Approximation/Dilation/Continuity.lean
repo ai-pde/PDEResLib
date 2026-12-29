@@ -30,10 +30,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {p : ℝ≥0∞}
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
 
-omit [NormedSpace ℝ G] in
+omit [NormedSpace ℝ G] [μ.IsAddHaarMeasure] in
 /-- **Continuity of dilations for continuous compactly supported functions**:
 `‖g (λ ·) - g‖_{Lᵖ} → 0` as `λ → 1`, `p < ∞`. -/
-theorem tendsto_eLpNorm_comp_smul_sub_of_continuous (hp' : p ≠ ⊤) {g : E → G}
+theorem tendsto_eLpNorm_comp_smul_sub_of_continuous [IsFiniteMeasureOnCompacts μ]
+    (hp' : p ≠ ⊤) {g : E → G}
     (hg : Continuous g) (hgc : HasCompactSupport g) :
     Tendsto (fun l : ℝ ↦ eLpNorm (fun x ↦ g (l • x) - g x) p μ) (𝓝 1) (𝓝 0) := by
   obtain ⟨R₀, hR₀⟩ := hgc.isCompact.isBounded.subset_closedBall 0

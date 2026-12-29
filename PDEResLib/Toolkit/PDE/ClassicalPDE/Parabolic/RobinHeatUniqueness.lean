@@ -34,7 +34,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- **Green's identity with the Robin condition**: if `v ∈ C²(O)`, `O ⊇ closure Ω`, and
 `⟪∇v, ν⟫ = −βv` on `∂Ω` (`ν = outwardNormal Ω`), then `∫_Ω v Δv = −∫_Ω ‖∇v‖² − β ∫_{∂Ω} v²`. -/
-theorem integral_mul_laplacian_of_robin (hΩ : IsOpen Ω) (hb : IsBounded Ω)
+theorem integral_mul_laplacian_of_robin (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
     (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
     {v : E → ℝ} (hv : ContDiffOn ℝ 2 v O) {β : ℝ}
     (hRobin : ∀ x ∈ frontier Ω, ⟪gradient v x, PDEResLib.outwardNormal Ω x⟫ = -(β * v x)) :
@@ -58,13 +58,13 @@ theorem integral_mul_laplacian_of_robin (hΩ : IsOpen Ω) (hb : IsBounded Ω)
       (hgv.inner hgv)
   rw [integral_add hint1 hint2, hR] at hG
   have hnorm : ∫ x in Ω, ⟪gradient v x, gradient v x⟫ = ∫ x in Ω, ‖gradient v x‖ ^ 2 :=
-    setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ real_inner_self_eq_norm_sq _
+    setIntegral_congr_fun hΩ fun x _ ↦ real_inner_self_eq_norm_sq _
   rw [hnorm] at hG
   linarith
 
 /-- **Energy dissipation for the Robin heat equation** on the time window `(0, T)`:
 `E'(t) = −2∫_Ω ‖∇w(·,t)‖² − 2β ∫_{∂Ω} w(·,t)²` where `E(t) = ∫_Ω w(·,t)²`. -/
-theorem heat_energy_dissipation_robin (hΩ : IsOpen Ω) (hb : IsBounded Ω)
+theorem heat_energy_dissipation_robin (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
     (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
     {w : E → ℝ → ℝ} {T : ℝ}
     (hw_slice : ∀ t ∈ Ioo 0 T, ContDiffOn ℝ 2 (fun y ↦ w y t) O) {β : ℝ}
@@ -86,7 +86,7 @@ theorem heat_energy_dissipation_robin (hΩ : IsOpen Ω) (hb : IsBounded Ω)
   have hK' : IsCompact (closure Ω) :=
     Metric.isCompact_of_isClosed_isBounded isClosed_closure hb.closure
   have hd := hasDerivAt_setIntegral_of_continuousOn (μ := volume) (K := Ω) (K' := closure Ω)
-    hK' subset_closure hΩ.measurableSet hb.measure_lt_top
+    hK' subset_closure hΩ hb.measure_lt_top.ne
     (f := fun x τ ↦ w x τ ^ 2) (f' := fun x τ ↦ 2 * w x τ * Δ (fun y ↦ w y τ) x)
     hδpos ((hw_cont.mono (prod_mono_right hwin)).fun_pow 2)
     ((continuousOn_const.fun_mul (hw_cont.mono (prod_mono_right hwin))).fun_mul
@@ -100,7 +100,7 @@ theorem heat_energy_dissipation_robin (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     have h2 : ∫ x in Ω, 2 * w x t * Δ (fun y ↦ w y t) x
         = 2 * ∫ x in Ω, w x t * Δ (fun y ↦ w y t) x := by
       rw [← integral_const_mul]
-      exact setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ by ring
+      exact setIntegral_congr_fun hΩ fun x _ ↦ by ring
     rw [h2, integral_mul_laplacian_of_robin hΩ hb hC1 hO hΩO (hw_slice t ht)
       (fun x hx ↦ hbc x hx t ht)]
     ring
@@ -115,7 +115,7 @@ Proof: `E(t) = ∫_Ω w(·,t)²` is continuous on `[0,T]`, nonincreasing (its de
 vanish. -/
 theorem heat_robin_eq_zero (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
-    {w : E → ℝ → ℝ} {T : ℝ} (hT : 0 < T)
+    {w : E → ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
     (hw_slice : ∀ t ∈ Ioo 0 T, ContDiffOn ℝ 2 (fun y ↦ w y t) O) {β : ℝ} (hβ : 0 ≤ β)
     (hbc : ∀ x ∈ frontier Ω, ∀ t ∈ Ioo 0 T,
       ⟪gradient (fun y ↦ w y t) x, PDEResLib.outwardNormal Ω x⟫ = -(β * w x t))
@@ -135,12 +135,12 @@ theorem heat_robin_eq_zero (hΩ : IsOpen Ω) (hb : IsBounded Ω)
   -- E is continuous on [0, T]
   have hEcont : ContinuousOn E (Icc 0 T) :=
     continuousOn_setIntegral_of_continuousOn hK' subset_closure hΩ.measurableSet
-      hb.measure_lt_top isCompact_Icc (hw_cont.pow 2)
+      hb.measure_lt_top.ne isCompact_Icc (hw_cont.pow 2)
   -- E' ≤ 0 on (0, T)
   have hEderiv : ∀ t ∈ Ioo 0 T, HasDerivAt E
       (-2 * (∫ x in Ω, ‖gradient (fun y ↦ w y t) x‖ ^ 2) -
         2 * β * ∫ x, w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω) t := fun t ht ↦
-    heat_energy_dissipation_robin hΩ hb hC1 hO hΩO hw_slice hbc hheat
+    heat_energy_dissipation_robin hΩ.measurableSet hb hC1 hO hΩO hw_slice hbc hheat
       (hw_cont.mono (prod_mono_right Ioo_subset_Icc_self)) hlap_cont ht
   have hEanti : AntitoneOn E (Icc 0 T) := by
     refine antitoneOn_of_deriv_nonpos (convex_Icc 0 T) hEcont ?_ ?_
@@ -163,7 +163,7 @@ theorem heat_robin_eq_zero (hΩ : IsOpen Ω) (hb : IsBounded Ω)
   -- hence E ≡ 0 and the slices vanish on Ω
   intro x hx t ht
   have hEt : E t = 0 := by
-    have hle : E t ≤ E 0 := hEanti ⟨le_rfl, hT.le⟩ ht ht.1
+    have hle : E t ≤ E 0 := hEanti ⟨le_rfl, hT⟩ ht ht.1
     have hge : 0 ≤ E t := setIntegral_nonneg hΩ.measurableSet fun x _ ↦ sq_nonneg _
     linarith
   have hzero : ∀ y ∈ Ω, w y t = 0 := by
@@ -203,7 +203,7 @@ structure IsRobinHeatSolution (Ω O : Set E) (T β : ℝ)
 `f, g, h` coincide on `closure Ω × [0,T]` (energy method applied to the difference). -/
 theorem IsRobinHeatSolution.unique (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
-    {T β : ℝ} (hT : 0 < T) (hβ : 0 ≤ β)
+    {T β : ℝ} (hT : 0 ≤ T) (hβ : 0 ≤ β)
     {f : E → ℝ → ℝ} {g : E → ℝ} {h : E → ℝ → ℝ} {u₁ u₂ : E → ℝ → ℝ}
     (h₁ : IsRobinHeatSolution Ω O T β f g h u₁) (h₂ : IsRobinHeatSolution Ω O T β f g h u₂) :
     ∀ x ∈ closure Ω, ∀ t ∈ Icc 0 T, u₁ x t = u₂ x t := by
@@ -247,7 +247,7 @@ theorem IsRobinHeatSolution.unique (hΩ : IsOpen Ω) (hb : IsBounded Ω)
 /-- **Energy dissipation with a potential and Robin data**: if `w_t = Δw − q w` in `Ω × (0,T)` with
 `⟪∇w, ν⟫ = −β w` on `∂Ω`, then for `t ∈ (0,T)`
 `d/dt ∫_Ω w² = −2∫_Ω |∇w|² − 2β∫_{∂Ω} w² − 2∫_Ω q w²`. -/
-theorem heat_energy_dissipation_robin_potential (hΩ : IsOpen Ω) (hb : IsBounded Ω)
+theorem heat_energy_dissipation_robin_potential (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
     (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
     {w : E → ℝ → ℝ} {q : E → ℝ} {T : ℝ}
     (hw_slice : ∀ t ∈ Ioo 0 T, ContDiffOn ℝ 2 (fun y ↦ w y t) O) {β : ℝ}
@@ -278,7 +278,7 @@ theorem heat_energy_dissipation_robin_potential (hΩ : IsOpen Ω) (hb : IsBounde
       (closure Ω ×ˢ Ioo 0 T) :=
     (hq.comp continuousOn_fst fun p (hp : p ∈ closure Ω ×ˢ Ioo 0 T) ↦ hp.1).fun_mul hw_cont
   have hd := hasDerivAt_setIntegral_of_continuousOn (μ := volume) (K := Ω) (K' := closure Ω)
-    hK' subset_closure hΩ.measurableSet hb.measure_lt_top
+    hK' subset_closure hΩ hb.measure_lt_top.ne
     (f := fun x τ ↦ w x τ ^ 2)
     (f' := fun x τ ↦ 2 * w x τ * (Δ (fun y ↦ w y τ) x - q x * w x τ))
     hδpos ((hw_cont.mono (prod_mono_right hwin)).fun_pow 2)
@@ -312,7 +312,7 @@ theorem heat_energy_dissipation_robin_potential (hΩ : IsOpen Ω) (hb : IsBounde
         2 * w x t * (Δ (fun y ↦ w y t) x - q x * w x t) =
           2 * (w x t * Δ (fun y ↦ w y t) x) - 2 * (q x * w x t ^ 2) := by
       intro x _; ring
-    rw [setIntegral_congr_fun hΩ.measurableSet hsplit,
+    rw [setIntegral_congr_fun hΩ hsplit,
       integral_sub (hint_a.const_mul 2) (hint_b.const_mul 2),
       integral_const_mul, integral_const_mul, hGreen]
     ring
@@ -332,7 +332,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 `w_t = Δw − q(x,t) w` in `Ω × (0,T)` with `⟪∇w, ν⟫ = −β w` on `∂Ω`, and `q` is jointly continuous on
 `closure Ω × (0,T)`, then for `t ∈ (0,T)`
 `d/dt ∫_Ω w² = −2∫_Ω |∇w|² − 2β∫_{∂Ω} w² − 2∫_Ω q(·,t) w²`. -/
-theorem heat_energy_dissipation_robin_potential_t (hΩ : IsOpen Ω) (hb : IsBounded Ω)
+theorem heat_energy_dissipation_robin_potential_t (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
     (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
     {w : E → ℝ → ℝ} {q : E → ℝ → ℝ}
     {T : ℝ}
@@ -362,7 +362,7 @@ theorem heat_energy_dissipation_robin_potential_t (hΩ : IsOpen Ω) (hb : IsBoun
   have hqcont : ContinuousOn (fun p : E × ℝ ↦ q p.1 p.2 * w p.1 p.2)
       (closure Ω ×ˢ Ioo 0 T) := hq.fun_mul hw_cont
   have hd := hasDerivAt_setIntegral_of_continuousOn (μ := volume) (K := Ω) (K' := closure Ω)
-    hK' subset_closure hΩ.measurableSet hb.measure_lt_top
+    hK' subset_closure hΩ hb.measure_lt_top.ne
     (f := fun x τ ↦ w x τ ^ 2)
     (f' := fun x τ ↦ 2 * w x τ * (Δ (fun y ↦ w y τ) x - q x τ * w x τ))
     hδpos ((hw_cont.mono (prod_mono_right hwin)).fun_pow 2)
@@ -395,7 +395,7 @@ theorem heat_energy_dissipation_robin_potential_t (hΩ : IsOpen Ω) (hb : IsBoun
         2 * w x t * (Δ (fun y ↦ w y t) x - q x t * w x t) =
           2 * (w x t * Δ (fun y ↦ w y t) x) - 2 * (q x t * w x t ^ 2) := by
       intro x _; ring
-    rw [setIntegral_congr_fun hΩ.measurableSet hsplit,
+    rw [setIntegral_congr_fun hΩ hsplit,
       integral_sub (hint_a.const_mul 2) (hint_b.const_mul 2),
       integral_const_mul, integral_const_mul, hGreen]
     ring
@@ -410,7 +410,7 @@ vanishes on `closure Ω × [0,T]`: `E(t) = ∫_Ω w(·,t)²` is continuous, noni
 theorem heat_robin_potential_eq_zero (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
     {w : E → ℝ → ℝ} {q : E → ℝ → ℝ}
-    {T : ℝ} (hT : 0 < T)
+    {T : ℝ} (hT : 0 ≤ T)
     (hw_slice : ∀ t ∈ Ioo 0 T, ContDiffOn ℝ 2 (fun y ↦ w y t) O) {β : ℝ} (hβ : 0 ≤ β)
     (hq : ContinuousOn (fun p : E × ℝ ↦ q p.1 p.2) (closure Ω ×ˢ Ioo 0 T))
     (hq0 : ∀ x ∈ Ω, ∀ t ∈ Ioo 0 T, 0 ≤ q x t)
@@ -431,13 +431,13 @@ theorem heat_robin_potential_eq_zero (hΩ : IsOpen Ω) (hb : IsBounded Ω)
       (fun x hx ↦ mk_mem_prod hx ht)
   have hEcont : ContinuousOn E (Icc 0 T) :=
     continuousOn_setIntegral_of_continuousOn hK' subset_closure hΩ.measurableSet
-      hb.measure_lt_top isCompact_Icc (hw_cont.pow 2)
+      hb.measure_lt_top.ne isCompact_Icc (hw_cont.pow 2)
   have hEderiv : ∀ t ∈ Ioo 0 T, HasDerivAt E
       (-2 * (∫ x in Ω, ‖gradient (fun y ↦ w y t) x‖ ^ 2) -
         2 * β * (∫ x, w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω) -
           2 * ∫ x in Ω, q x t * w x t ^ 2) t :=
     fun t ht ↦
-    heat_energy_dissipation_robin_potential_t hΩ hb hC1 hO hΩO hw_slice hq hbc hheat
+    heat_energy_dissipation_robin_potential_t hΩ.measurableSet hb hC1 hO hΩO hw_slice hq hbc hheat
       (hw_cont.mono (prod_mono_right Ioo_subset_Icc_self)) hlap_cont ht
   have hEanti : AntitoneOn E (Icc 0 T) := by
     refine antitoneOn_of_deriv_nonpos (convex_Icc 0 T) hEcont ?_ ?_
@@ -460,7 +460,7 @@ theorem heat_robin_potential_eq_zero (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     simp
   intro x hx t ht
   have hEt : E t = 0 := by
-    have hle : E t ≤ E 0 := hEanti ⟨le_rfl, hT.le⟩ ht ht.1
+    have hle : E t ≤ E 0 := hEanti ⟨le_rfl, hT⟩ ht ht.1
     have hge : 0 ≤ E t := setIntegral_nonneg hΩ.measurableSet fun x _ ↦ sq_nonneg _
     linarith
   have hzero : ∀ y ∈ Ω, w y t = 0 := by

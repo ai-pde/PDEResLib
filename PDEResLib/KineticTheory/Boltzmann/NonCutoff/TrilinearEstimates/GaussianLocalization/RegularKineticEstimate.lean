@@ -448,7 +448,7 @@ theorem exists_enorm_signedWeakCollision_maxwellianPower_le
       Real.norm_eq_abs, sq_abs, mul_pow, ← Real.rpow_natCast, ← Real.rpow_mul (bracket_pos v).le]
     congr 2
     dsimp [β]
-    ring
+    ring_nf
   have hlow' : ‖signedWeakCollision K φ F G T‖ₑ ≤
       D₀ * S ^ (1 / 2 : ℝ) * (nonIsotropicEnergy K u) ^ (1 / 2 : ℝ) := by
     rw [funext (hm τ hτ f), funext (hm τ hτ g), hT]

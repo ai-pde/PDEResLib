@@ -14,7 +14,7 @@ notation of BCGJVY (arXiv 2602.05981) §2.4:
   `∂^α_X ∂^β_V = (∂_{X₀})^{α₀}(∂_{X₁})^{α₁}(∂_{X₂})^{α₂}(∂_{V₀})^{β₀}(∂_{V₁})^{β₁}(∂_{V₂})^{β₂}`
   (`pdXV`, explicit; `pdXV_gen` identifies it with `PhaseSpace.pdXV`);
 * the namespace `PhaseCalc`: the generic lemmas are exported from `KineticTheory.PhaseSpace`
-  (so `PhaseCalc.dd_comm`, `PhaseCalc.Sm`, … name the generic declarations), and the lemmas
+  (so `PhaseSpace.dd_comm`, `PhaseCalc.Sm`, … name the generic declarations), and the lemmas
   involving the `d = 3` constants (`pdX`, `pdV`, `pdXV`, `lst`, `lX`, `cnt`, `MI.abs`) are
   restated here and proved from their generic versions through the bridges `pdX_gen`, `pdV_gen`,
   `pdXV_gen`, `lst_gen`, `lX_gen`, `cnt_gen`, `abs_gen`. (The `d = 3` constants are separate

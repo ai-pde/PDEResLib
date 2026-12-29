@@ -33,9 +33,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   {Ω : Opens E} {p : ℝ≥0∞} {k j : ℕ} {f : E → F}
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Weak differentials of translates**: for `f ∈ W^{k,p}(Ω; F)`, `a ∈ E` and `j ≤ k`,
 `D^j (f (· + a)) = (D^j f) (· + a)` a.e. on `Ω - a = {x | x + a ∈ Ω}`. -/
-theorem MemWkp.weakIteratedFDeriv_comp_add_right_ae_eq (hf : MemWkp μ Ω p k f) (a : E)
+theorem MemWkp.weakIteratedFDeriv_comp_add_right_ae_eq [μ.IsAddLeftInvariant]
+    (hf : MemWkp μ Ω p k f) (a : E)
     (hj : j ≤ k) :
     weakIteratedFDeriv μ (Opens.comap ⟨(· + a), continuous_add_const a⟩ Ω) j
         (fun x ↦ f (x + a)) =ᵐ[μ.restrict (Opens.comap ⟨(· + a), continuous_add_const a⟩ Ω)]

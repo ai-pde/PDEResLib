@@ -205,10 +205,10 @@ private theorem pair_rhs_basis_hPaV {B : Background} {η : ℝ} {s : ℝ} {X : V
 /-- **`⟨e, Φₖ⟩ = 0`** for the right-hand side `e` of (6.7b) of a regular family (see the module
 docstring), provided `eΦₖ` is integrable. -/
 theorem pair_rhs_basis (Q : CollisionOperator) {η ε₀ : ℝ} {G : ℝ → PhaseFn}
-    (hG : IsRegularFamily η G) {s : ℝ} (hs : 0 < s) (X : Vel 3) (k : Fin 5)
+    (hG : IsRegularFamily η G) {s : ℝ} (hs : 0 ≤ s) (X : Vel 3) (k : Fin 5)
     (hi : Integrable (fun V ↦ rhs B Q ε₀ G s X V * B.basis k s X V)) :
     ∫ V, rhs B Q ε₀ G s X V * B.basis k s X V = 0 := by
-  have hs0 : 0 ≤ s := hs.le
+  have hs0 : 0 ≤ s := hs
   have hGr : ∀ τ, IsPhaseRegular η (G τ) := hG.isPhaseRegular
   have hGS : ∀ τ Y, IsSchwartzFn (G τ Y) := fun τ Y ↦ (hGr τ).schwartzFn Y
   -- the frozen macroscopic part, cut off near `X`
@@ -404,7 +404,7 @@ theorem projMicro_residual_exact_re (Q : CollisionOperator) {η ε₀ : ℝ} {G 
   have hck : ∀ k, c k = 0 := by
     intro k
     -- `RΦₖ` is integrable (the moment identity for `G`)
-    obtain ⟨iR, -⟩ := residual_moment B Q ε₀ hG hs X (bα k) (bβ k) (bγ k)
+    obtain ⟨iR, -⟩ := residual_moment B Q ε₀ hG hs.le X (bα k) (bβ k) (bγ k)
     have i1 : Integrable (fun U ↦ B.residual Q ε₀ G s X U * B.basis k s X U) :=
       iR.congr (Eventually.of_forall fun U ↦ by simp only [basis_eq_qpsi]; ring)
     have hM := B.integrable_sum_basis_mul_bs s X
@@ -416,7 +416,7 @@ theorem projMicro_residual_exact_re (Q : CollisionOperator) {η ε₀ : ℝ} {G 
     have ie : Integrable (fun U ↦ rhs B Q ε₀ G s X U * B.basis k s X U) :=
       (iP.sub iC).congr (Eventually.of_forall fun U ↦ by
         simp only [Pi.sub_apply, hc' U]; ring)
-    have h0 := pair_rhs_basis B Q hG hs X k ie
+    have h0 := pair_rhs_basis B Q hG hs.le X k ie
     have hP0 := integral_projMicro_basis B iP
     have hC : ∫ U, (∑ i, c i * B.basis i s X U) * B.basis k s X U = c k :=
       B.pairV_sum_basis c s X k

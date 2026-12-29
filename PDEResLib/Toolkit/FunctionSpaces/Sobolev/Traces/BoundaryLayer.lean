@@ -607,7 +607,7 @@ theorem WkpSpace.lintegral_enorm_rpow_add_le (hp' : p ≠ ⊤) (u : WkpSpace μ 
   rw [lintegral_add_left' (u.memWkp.memLp.aestronglyMeasurable.eNorm.pow_const q), two_mul]
   exact add_le_add h1 h2
 
-/-- **Strip estimate in a chart**, bundled form (the old `BandData.integral_inner_rpow_le`): for a
+/-- **Strip estimate in a chart**, bundled form: for a
 cylinder chart of `Ω`, `ρ ≤ r`, `s ≤ η ≤ h`, `1 ≤ p < ∞`, an additive Haar measure `μ` and
 `u ∈ W^{1,p}(Ω; F)`, `η ∫_{band ρ 0 s} ‖u‖ᵖ ≤ 2 s 2^{p-1} max 1 (η ‖v‖)ᵖ ‖u‖ᵖ_{W^{1,p}}`. -/
 theorem GraphChart.lintegral_band_le_enorm {μ : Measure E} [μ.IsAddHaarMeasure]
@@ -620,7 +620,7 @@ theorem GraphChart.lintegral_band_le_enorm {μ : Measure E} [μ.IsAddHaarMeasure
     ((lintegral_mono_set (c.band_subset hρ le_rfl hη)).trans (u.lintegral_enorm_rpow_add_le hp'))
     _)
 
-/-- **Boundary-layer estimate**, bundled form (the old `exists_strip_bound_Lp`): on a bounded
+/-- **Boundary-layer estimate**, bundled form: on a bounded
 Lipschitz domain, for `1 ≤ p < ∞` there is `C` with
 `∫_{Ω ∩ {dist(·, ∂Ω) < δ}} ‖u‖ᵖ ≤ C δ ‖u‖ᵖ_{W^{1,p}}` for all `δ ≥ 0` and `u ∈ W^{1,p}(Ω; F)`. -/
 theorem HasLipschitzBoundary.exists_integral_layer_le (h : HasLipschitzBoundary (Ω : Set E))
@@ -657,7 +657,7 @@ theorem HasLipschitzBoundary.exists_integral_layer_le (h : HasLipschitzBoundary 
         push_cast
         ring
 
-/-- **Boundary-layer estimate for `H¹`**, bundled form (the old `exists_strip_bound`, the case
+/-- **Boundary-layer estimate for `H¹`**, bundled form (the case
 `p = 2` of `exists_integral_layer_le`): on a bounded Lipschitz domain there is `C` with
 `∫_{Ω ∩ {dist(·, ∂Ω) < δ}} ‖u‖² ≤ C δ ‖u‖²_{H¹}` for all `δ ≥ 0` and `u ∈ H¹(Ω; F)`. -/
 theorem HasLipschitzBoundary.exists_integral_layer_sq_le (h : HasLipschitzBoundary (Ω : Set E))

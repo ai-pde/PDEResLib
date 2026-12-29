@@ -308,7 +308,7 @@ theorem exists_subseq_concentration_compactness (hp : 1 < p) (hn : 0 < finrank �
     rwa [Opens.coe_top, Measure.restrict_univ] at this
   obtain ⟨φ, u₀, m, ν, hφ, hu₀, hm, hν, hae, h⟩ := MemD1.exists_subseq_concentration_compactness hp
     (lt_of_inv_eq_sub hp.le hn hq0 hq) hn (S := S) ENNReal.coe_ne_top
-    (fun _ hw ↦ hw.eLpNorm_le_weakFDeriv hp.le hn hq) (fun n ↦ (hu n).memD1 hp.le hn hq0 hq)
+    (fun _ hw ↦ hw.eLpNorm_le_weakFDeriv hp.le hn hq) (fun n ↦ (hu n).memD1 hp.le hn hq0.ne' hq)
     (M := M + S * M) (ENNReal.add_ne_top.2 ⟨hM, ENNReal.mul_ne_top ENNReal.coe_ne_top hM⟩)
     (fun n ↦ (((hu n).eLpNorm_le_weakFDeriv hp.le hn hq).trans (by gcongr; exact hDM n)).trans
       le_add_self) (fun n ↦ (hDM n).trans le_self_add)

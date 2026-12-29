@@ -57,7 +57,7 @@ All old cone notions are of one shape: for `0 < ρ < r₀` and `x ∈ A`,
 * `Sobolev.HasConeCondition U A w Λ r₀` (`Fin d → ℝ`, sup norm): `∀ ρ ∈ (0, r₀), ∀ x ∈ A, ∀ k`,
   `‖k + (Λ ρ) • w‖ ≤ ρ → ∀ t ∈ [0, 1], x + t • k ∈ U`. At `t = 1` this is
   `closedBall (x - ρ • (Λ • w)) ρ ⊆ U`.
-* `LipschitzCylinderChart.exists_local_cone` and `Sobolev.exists_cone_cover_*` (`EN m` and `RN m`):
+* `LipschitzChart.exists_local_cone` and `Sobolev.exists_cone_cover_*` (`EN m` and `RN m`):
   the same condition on the pieces `Ω ∩ R i` of a finite cover, with `v = (1 + L) T(eₙ)`, resp.
   `v = Λ i • w i`.
 * The "inward cone condition" `closedBall (P - ε • a) ε ⊆ U` (`0 < ε < r₀`, `P ∈ U ∩ R`) of
@@ -186,10 +186,10 @@ private theorem add_inv_smul_mem_ball {d w e : E} {t θ : ℝ} (ht : 0 < t)
     _ ≤ ‖w - d‖ + ‖t⁻¹ • e‖ := norm_add_le _ _
     _ < θ := by linarith
 
-/-- If `0 < t`, then `t • (w + t⁻¹ • e)` equals `t • w + e`. -/
-private theorem smul_add_inv_smul {w e : E} {t : ℝ} (ht : 0 < t) :
+/-- If `t ≠ 0`, then `t • (w + t⁻¹ • e)` equals `t • w + e`. -/
+private theorem smul_add_inv_smul {w e : E} {t : ℝ} (ht : t ≠ 0) :
     t • (w + t⁻¹ • e) = t • w + e := by
-  rw [smul_add, smul_smul, mul_inv_cancel₀ ht.ne', one_smul]
+  rw [smul_add, smul_smul, mul_inv_cancel₀ ht, one_smul]
 
 /-- Finite cones are open. -/
 theorem isOpen_finiteCone (x d : E) (h θ : ℝ) : IsOpen (finiteCone x d h θ) := by
@@ -199,7 +199,7 @@ theorem isOpen_finiteCone (x d : E) (h θ : ℝ) : IsOpen (finiteCone x d h θ) 
   refine ⟨t * (θ - ‖w - d‖), mul_pos ht.1 (by linarith), fun y hy ↦ ?_⟩
   rw [mem_ball, dist_eq_norm] at hy
   refine ⟨t, ht, _, add_inv_smul_mem_ball ht.1 hy, ?_⟩
-  rw [smul_add_inv_smul ht.1]
+  rw [smul_add_inv_smul ht.1.ne']
   abel
 
 /-- The set of vertices `x` whose cone `finiteCone x d h θ` lies in `U` is closed, for any `U`. -/
@@ -214,7 +214,7 @@ theorem isClosed_setOf_finiteCone_subset (U : Set E) (d : E) (h θ : ℝ) :
   rw [mem_ball, dist_eq_norm, ← norm_neg, neg_sub] at hx'
   simp only [mem_compl_iff, mem_ofPred_eq, not_subset]
   refine ⟨_, ⟨t, ht, _, add_inv_smul_mem_ball ht.1 hx', rfl⟩, ?_⟩
-  rwa [smul_add_inv_smul ht.1, show x' + (t • w + (x - x')) = x + t • w by abel]
+  rwa [smul_add_inv_smul ht.1.ne', show x' + (t • w + (x - x')) = x + t • w by abel]
 
 /-- The points of a finite cone together with its vertex are the `x + t • w`, `0 ≤ t < h`,
 `‖w - d‖ < θ` (for `0 < h`, `0 < θ`). -/
@@ -280,7 +280,7 @@ theorem le_measure_finiteCone [FiniteDimensional ℝ E] [MeasurableSpace E] [Bor
 
 /-- Finite cones have finite measure. -/
 theorem measure_finiteCone_ne_top [FiniteDimensional ℝ E] [MeasurableSpace E] {μ : Measure E}
-    [μ.IsAddHaarMeasure] (x d : E) (h θ : ℝ) : μ (finiteCone x d h θ) ≠ ∞ :=
+    [IsFiniteMeasureOnCompacts μ] (x d : E) (h θ : ℝ) : μ (finiteCone x d h θ) ≠ ∞ :=
   ((measure_mono (finiteCone_subset_ball x d h θ)).trans_lt measure_ball_lt_top).ne
 
 /-! ### The cone condition -/

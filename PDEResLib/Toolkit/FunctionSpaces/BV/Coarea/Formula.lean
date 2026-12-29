@@ -157,10 +157,11 @@ private theorem perimeter_superlevel_le_liminf {Du : E → E →L[ℝ] ℝ} (hD 
       min_eq_left hk.le, mul_zero, sub_self, norm_zero]
     exact norm_nonneg _
 
-omit [BorelSpace E] in
+omit [BorelSpace E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The integral over `t` of the integral of `|Du|` over the layer `{t < u < t + h}`, divided by
 `h`, is `∫_Ω |Du|`. -/
-private theorem lintegral_layer_eq {Du : E → E →L[ℝ] ℝ} (hD : HasWeakFDeriv μ Ω u Du) {h : ℝ}
+private theorem lintegral_layer_eq [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {Du : E → E →L[ℝ] ℝ} (hD : HasWeakFDeriv μ Ω u Du) {h : ℝ}
     (h0 : 0 < h) :
     AEMeasurable (fun t : ℝ ↦ ‖h⁻¹‖ₑ *
       ∫⁻ x in Ω, {x | t < u x ∧ u x < t + h}.indicator (fun x ↦ ‖Du x‖ₑ) x ∂μ) ∧

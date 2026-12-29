@@ -138,7 +138,7 @@ theorem volume_czSet_le (hl : 0 < l) :
 
 /-- For `n ≥ 1`, a cube of generation `j ≥ 1` has `|Q| ≥ 2^j`; so a cube with `l |Q| < ∫ ‖f‖ < ∞`
 has bounded generation. -/
-theorem j_le_of_lt (hn : 0 < n) (hf : Integrable f) (hl : 0 < l) {Q : DyadicCube n}
+theorem j_le_of_lt (hn : n ≠ 0) (hf : Integrable f) (hl : 0 < l) {Q : DyadicCube n}
     (hQ : ENNReal.ofReal l * volume Q.set < ∫⁻ x in Q.set, ‖f x‖ₑ) :
     Q.j ≤ max 0 (Int.log 2 ((∫⁻ x, ‖f x‖ₑ).toReal / l)) := by
   by_contra hlt
@@ -160,13 +160,13 @@ theorem j_le_of_lt (hn : 0 < n) (hf : Integrable f) (hl : 0 < l) {Q : DyadicCube
     push_cast at this
     exact this
   have h3 : (1 : ℝ) ≤ 2 ^ Q.j := one_le_zpow₀ (by norm_num) hj0.le
-  have h4 : (2 : ℝ) ^ Q.j ≤ (2 ^ Q.j) ^ n := le_self_pow₀ h3 hn.ne'
+  have h4 : (2 : ℝ) ^ Q.j ≤ (2 ^ Q.j) ^ n := le_self_pow₀ h3 hn
   rw [div_lt_iff₀ hl] at h2
   nlinarith
 
 /-- **Maximal ancestor**: for `n ≥ 1`, every dyadic cube `Q` with `l |Q| < ∫_Q ‖f‖` is contained in
 a Calderón–Zygmund cube. -/
-theorem exists_mem_czCubes_of_lt (hn : 0 < n) (hf : Integrable f) (hl : 0 < l) {Q : DyadicCube n}
+theorem exists_mem_czCubes_of_lt (hn : n ≠ 0) (hf : Integrable f) (hl : 0 < l) {Q : DyadicCube n}
     (hQ : ENNReal.ofReal l * volume Q.set < ∫⁻ x in Q.set, ‖f x‖ₑ) :
     ∃ Q' ∈ czCubes f l, Q.set ⊆ Q'.set := by
   set x := Q.corner
@@ -197,7 +197,7 @@ theorem lintegral_cubeAt_le_of_notMem_czSet (hn : 0 < n) (hf : Integrable f) (hl
       ENNReal.ofReal l * volume (DyadicCube.cubeAt j x).set := by
   by_contra hcon
   rw [not_le] at hcon
-  obtain ⟨Q', hQ', hsub⟩ := exists_mem_czCubes_of_lt hn hf hl hcon
+  obtain ⟨Q', hQ', hsub⟩ := exists_mem_czCubes_of_lt hn.ne' hf hl hcon
   exact hx (set_subset_czSet hQ' (hsub (DyadicCube.mem_cubeAt j x)))
 
 /-! ### Lebesgue differentiation along dyadic cubes -/

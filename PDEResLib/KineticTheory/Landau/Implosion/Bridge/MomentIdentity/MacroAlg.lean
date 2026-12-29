@@ -103,7 +103,7 @@ theorem eulerOp_snd (s : ℝ) (X : Vel 3) {W : MacroField} (hW : ContDiff ℝ �
   ring
 
 /-- The `ρ̃ = P̃ + B̃` combination of `L_{E,s}` (see the module docstring). -/
-theorem eulerOp_rho (s : ℝ) (X : Vel 3) {W : MacroField} (hW : ContDiff ℝ ∞ W) :
+theorem eulerOp_rho (s : ℝ) (X : Vel 3) {W : MacroField} (hW : Differentiable ℝ W) :
     (eulerOp B.euler s W X).2.1 + (eulerOp B.euler s W X).2.2 =
       -(B.cx * fderiv ℝ (fun Y ↦ (W Y).2.1 + (W Y).2.2) X X) +
         3 * B.cv * ((W X).2.1 + (W X).2.2) - trOne B s W X := by
@@ -119,9 +119,9 @@ theorem eulerOp_rho (s : ℝ) (X : Vel 3) {W : MacroField} (hW : ContDiff ℝ �
   have hEU := FluidEquations.CompressibleEuler.Implosion.Background.EU_eq _ hd
     (by rw [hCs]; exact hC.ne')
   have hp : DifferentiableAt ℝ (fun Y ↦ (W Y).2.1) X :=
-    ((hW.differentiable (by simp)) X).snd.fst
+    (hW X).snd.fst
   have hb : DifferentiableAt ℝ (fun Y ↦ (W Y).2.2) X :=
-    ((hW.differentiable (by simp)) X).snd.snd
+    (hW X).snd.snd
   have hpb : fderiv ℝ (fun Y ↦ (W Y).2.1 + (W Y).2.2) X =
       fderiv ℝ (fun Y ↦ (W Y).2.1) X + fderiv ℝ (fun Y ↦ (W Y).2.2) X := fderiv_add hp hb
   simp only [eulerOp, Background.euler, FluidEquations.CompressibleEuler.Implosion.Background.LP,

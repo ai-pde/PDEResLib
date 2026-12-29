@@ -42,13 +42,17 @@ section Measure
 
 variable [μ.IsAddHaarMeasure]
 
+omit [μ.IsAddHaarMeasure] in
 /-- The perimeter measure of an open set `V` is the perimeter of `A` in `V ∩ Ω`. -/
-theorem perimeterMeasure_apply_of_isOpen (hA : NullMeasurableSet A (μ.restrict Ω)) (V : Opens E) :
+theorem perimeterMeasure_apply_of_isOpen [IsFiniteMeasureOnCompacts μ]
+    (hA : NullMeasurableSet A (μ.restrict Ω)) (V : Opens E) :
     perimeterMeasure μ Ω A V = perimeter μ (V ⊓ Ω) A :=
   variationMeasure_apply_of_isOpen (locallyIntegrableOn_indicator_one hA) V
 
+omit [μ.IsAddHaarMeasure] in
 /-- The perimeter measure is finite if the perimeter is. -/
-theorem isFiniteMeasure_perimeterMeasure (hA : NullMeasurableSet A (μ.restrict Ω))
+theorem isFiniteMeasure_perimeterMeasure [IsFiniteMeasureOnCompacts μ]
+    (hA : NullMeasurableSet A (μ.restrict Ω))
     (hP : perimeter μ Ω A < ⊤) : IsFiniteMeasure (perimeterMeasure μ Ω A) :=
   (isFiniteMeasure_variationMeasure_iff (locallyIntegrableOn_indicator_one hA)).2 hP
 

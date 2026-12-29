@@ -164,7 +164,7 @@ theorem eq_left_of_forall_weak_initial (hab : a < b) {S : Set V}
         (f := fun t ↦ w t v) (by rwa [uIcc_of_le hab.le])
       rw [uIcc_of_le hab.le] at this
       exact continuousOn_const.add this
-    have heq := eqOn_Icc_of_ae_eq hab hqc hpc (by
+    have heq := eqOn_Icc_of_ae_eq hab.ne hqc hpc (by
       filter_upwards [hae, hprim] with t ht ht'
       rw [ht, ← ht', jι_apply])
     simpa using heq (left_mem_Icc.2 hab.le)

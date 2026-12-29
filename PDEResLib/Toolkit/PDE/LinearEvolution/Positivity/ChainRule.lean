@@ -190,7 +190,7 @@ theorem inner_continuousRep_sub_eq [p.HolderConjugate q] (hab : a < b) (h : G.Me
       (Eventually.of_forall fun τ ↦ by simp)
   have e := h.inner_continuousRep_eq hab hc hs ht
   have hrep : ∀ τ ∈ Icc a b, G.continuousRep a b (fun _ ↦ v) τ = G.ι v := fun τ hτ ↦
-    G.eqOn_continuousRep hab continuousOn_const (Eventually.of_forall fun _ ↦ rfl) hτ
+    G.eqOn_continuousRep hab.ne continuousOn_const (Eventually.of_forall fun _ ↦ rfl) hτ
   rw [hrep t ht, hrep s hs] at e
   simp only [Pi.zero_apply, zero_apply, add_zero] at e
   rw [inner_sub_left, e]

@@ -41,7 +41,7 @@ private lemma abs_norm_sq_sub_le {E : Type*} [NormedAddCommGroup E] {a b : E} {C
     _ = 2 * C * ‖a - b‖ := by ring
 
 /-- The `L²` energy identity for the continuous primitive `W(t) = W₀ − ∫₀ᵗ G` in `L²`. -/
-private lemma norm_sq_primitive {T : ℝ} (hT : 0 < T) (W₀ : 𝐇[0]) {G : ℝ → 𝐇[0]}
+private lemma norm_sq_primitive {T : ℝ} (hT : 0 ≤ T) (W₀ : 𝐇[0]) {G : ℝ → 𝐇[0]}
     (hG : IntervalIntegrable G volume 0 T) {t : ℝ} (ht : t ∈ Icc 0 T) :
     ‖W₀ - ∫ τ in (0 : ℝ)..t, G τ‖ ^ 2
       = ‖W₀‖ ^ 2 - 2 * ∫ τ in (0 : ℝ)..t, (⟪G τ, W₀ - ∫ σ in (0 : ℝ)..τ, G σ⟫_ℂ).re := by
@@ -85,7 +85,7 @@ private lemma norm_sq_primitive {T : ℝ} (hT : 0 < T) (W₀ : 𝐇[0]) {G : ℝ
     exact Finset.sum_le_sum fun i hi ↦ hpt _ (hnI.1 i hi).1 _ (hnI.1 i hi).2
   -- FTC on `[0,t]`
   have hsub' : uIcc 0 t ⊆ uIcc 0 T := uIcc_subset_uIcc left_mem_uIcc
-    (by rw [uIcc_of_le hT.le]; exact ht)
+    (by rw [uIcc_of_le hT]; exact ht)
   have hftc := (hfac.mono hsub').integral_deriv_eq_sub
   have hderiv : ∀ᵐ τ, τ ∈ uIoc 0 t →
       _root_.deriv f τ = -2 * (⟪G τ, W τ⟫_ℂ).re := by
@@ -101,7 +101,7 @@ private lemma norm_sq_primitive {T : ℝ} (hT : 0 < T) (W₀ : 𝐇[0]) {G : ℝ
   linarith
 
 /-- **`L²` energy identity** for a primitive `w = w₀ − ∫₀ᵗ g` with `g ∈ L¹(0,T; H^{s−1})`. -/
-theorem ae_norm_sq_eq_of_primitive (hs : 1 ≤ s) {T : ℝ} (hT : 0 < T) {w : ℝ → 𝐇[s]}
+theorem ae_norm_sq_eq_of_primitive (hs : 1 ≤ s) {T : ℝ} (hT : 0 ≤ T) {w : ℝ → 𝐇[s]}
     (hwm : AEStronglyMeasurable w (volume.restrict (Ioc 0 T))) (w₀ : 𝐇[s])
     {g : ℝ → 𝐇[s - 1]} (hg : IntegrableOn g (Ioc 0 T))
     (hw : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)),
@@ -118,10 +118,10 @@ theorem ae_norm_sq_eq_of_primitive (hs : 1 ≤ s) {T : ℝ} (hT : 0 < T) {w : �
   have h0 : (0 : ℝ) ≤ s - 1 := by linarith
   set G : ℝ → 𝐇[0] := fun τ ↦ inclusion F (s' := 0) h0 (g τ) with hG
   have hGi : IntervalIntegrable G volume 0 T :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hT).2
       (((inclusion F (E := V) h0).integrable_comp hg))
   have hgi : IntervalIntegrable g volume 0 T :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 hg
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hT).2 hg
   set W : ℝ → 𝐇[0] := fun t ↦ inclusion F (s' := 0) (by linarith) w₀ - ∫ τ in (0 : ℝ)..t, G τ
     with hW
   have hWw : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)),
@@ -129,7 +129,7 @@ theorem ae_norm_sq_eq_of_primitive (hs : 1 ≤ s) {T : ℝ} (hT : 0 < T) {w : �
     filter_upwards [hw, ae_restrict_mem measurableSet_Ioc] with t ht htI
     have h := congrArg (inclusion F (s' := 0) h0) ht
     have hgt : IntervalIntegrable g volume 0 t := hgi.mono_set
-      (uIcc_subset_uIcc left_mem_uIcc (by rw [uIcc_of_le hT.le]; exact Ioc_subset_Icc_self htI))
+      (uIcc_subset_uIcc left_mem_uIcc (by rw [uIcc_of_le hT]; exact Ioc_subset_Icc_self htI))
     rw [BesselPotentialSpace.inclusion_inclusion, map_sub, BesselPotentialSpace.inclusion_inclusion,
       ← ContinuousLinearMap.intervalIntegral_comp_comm _ hgt] at h
     exact h

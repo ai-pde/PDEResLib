@@ -108,15 +108,19 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 attribute [local instance] Measure.IsAddHaarMeasure.isNegInvariant_of_innerRegular
 
+omit [μ.IsAddHaarMeasure] in
 /-- The normalized bump function `φ.normed μ` has total mass `1` as a weight. -/
-theorem lintegral_enorm_normed_eq_one (φ : ContDiffBump (0 : E)) :
+theorem lintegral_enorm_normed_eq_one [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    (φ : ContDiffBump (0 : E)) :
     ∫⁻ t, ‖φ.normed μ t‖ₑ ∂μ = 1 := by
   rw [← ofReal_integral_norm_eq_lintegral_eNorm φ.integrable_normed]
   simp_rw [Real.norm_of_nonneg (φ.nonneg_normed _), φ.integral_normed, ENNReal.ofReal_one]
 
+omit [μ.IsAddHaarMeasure] in
 /-- The weighted integral of `P` over all segments from `x` to `x - t` is the product of the
 integrals of `W` and `P`. -/
-private theorem lintegral_weighted_segment (P W : E → ℝ≥0∞) (hP : Measurable P)
+private theorem lintegral_weighted_segment [SigmaFinite μ] [μ.IsAddLeftInvariant]
+    (P W : E → ℝ≥0∞) (hP : Measurable P)
     (hW : Measurable W) :
     (∫⁻ x, ∫⁻ t, W t * (∫⁻ s in Icc (0 : ℝ) 1, P (x - s • t)) ∂μ ∂μ) =
       (∫⁻ t, W t ∂μ) * ∫⁻ y, P y ∂μ := by

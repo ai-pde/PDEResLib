@@ -63,9 +63,11 @@ section Scalar
 
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {K : E → ℝ} {g : E → G}
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Young's inequality** for a scalar kernel, `1 ≤ p ≤ ∞`: `‖K ⋆ g‖_p ≤ ‖K‖₁ ‖g‖_p`
 (the case `L = lsmul ℝ ℝ` of `YoungConvolution.eLpNorm_convolution_le_bilin_one_left`). -/
-theorem eLpNorm_convolution_lsmul_le (hK : AEStronglyMeasurable K μ)
+theorem eLpNorm_convolution_lsmul_le [SigmaFinite μ] [μ.IsAddLeftInvariant]
+    (hK : AEStronglyMeasurable K μ)
     (hg : AEStronglyMeasurable g μ) (hp : 1 ≤ p) :
     eLpNorm (K ⋆[lsm, μ] g) p μ ≤ (∫⁻ t, ‖K t‖ₑ ∂μ) * eLpNorm g p μ := by
   refine (YoungConvolution.eLpNorm_convolution_le_bilin_one_left μ _ hK hg hp).trans ?_
@@ -105,9 +107,10 @@ theorem convolution_lsmul_comp_add_right (K : E → ℝ) (g : E → G) (h x : E)
     (K ⋆[lsm, μ] g) (x + h) = (K ⋆[lsm, μ] fun y ↦ g (y + h)) x := by
   simp only [convolution_def, add_sub_right_comm]
 
-omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- Translating a convolution translates the kernel: `(K ⋆ g)(x + h) = (K(· + h) ⋆ g)(x)`. -/
-theorem convolution_lsmul_comp_add_right_eq_kernel (K : E → ℝ) (g : E → G) (h x : E) :
+theorem convolution_lsmul_comp_add_right_eq_kernel [μ.IsAddLeftInvariant]
+    (K : E → ℝ) (g : E → G) (h x : E) :
     (K ⋆[lsm, μ] g) (x + h) = ((fun t ↦ K (t + h)) ⋆[lsm, μ] g) x := by
   simp only [convolution_def]
   rw [← integral_add_right_eq_self _ h]
@@ -148,10 +151,11 @@ theorem eLpNorm_convolution_comp_add_sub_le (hK : Integrable K μ) (hg : MemLp g
   rw [eLpNorm_congr_ae (convolution_lsmul_comp_add_sub_ae_eq hK hg hp h)]
   exact eLpNorm_convolution_lsmul_le ((hK.comp_add_right h).1.sub hK.1) hg.aestronglyMeasurable hp
 
-omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- **Lipschitz kernels**: a compactly supported `L`-Lipschitz `K` has a linear `L¹` translation
 modulus, `∫ ‖K(t + h) - K t‖ dμ(t) ≤ 2 μ(tsupport K) L ‖h‖`. -/
-theorem lintegral_enorm_comp_add_sub_le_of_lipschitzWith {L : ℝ≥0} (hK : LipschitzWith L K)
+theorem lintegral_enorm_comp_add_sub_le_of_lipschitzWith [μ.IsAddLeftInvariant]
+    {L : ℝ≥0} (hK : LipschitzWith L K)
     (h : E) : ∫⁻ t, ‖K (t + h) - K t‖ₑ ∂μ ≤ 2 * μ (tsupport K) * L * ‖h‖ₑ := by
   set S := tsupport K
   set T := S ∪ (· + h) ⁻¹' S
@@ -175,10 +179,11 @@ theorem lintegral_enorm_comp_add_sub_le_of_lipschitzWith {L : ℝ≥0} (hK : Lip
         rw [measure_preimage_add_right]
     _ = 2 * μ S * L * ‖h‖ₑ := by ring
 
-omit [NormedSpace ℝ G] in
+omit [NormedSpace ℝ G] [μ.IsAddHaarMeasure] in
 /-- Translations of a continuous compactly supported function converge in `Lᵖ`, `p < ∞`:
 `‖g(· - h) - g‖_p → 0` as `h → 0` (uniform continuity, supports in a fixed compact set). -/
-theorem tendsto_eLpNorm_comp_sub_sub_of_continuous (hp' : p ≠ ⊤) (hg : Continuous g)
+theorem tendsto_eLpNorm_comp_sub_sub_of_continuous [IsFiniteMeasureOnCompacts μ]
+    (hp' : p ≠ ⊤) (hg : Continuous g)
     (hgc : HasCompactSupport g) :
     Tendsto (fun h : E ↦ eLpNorm (fun x ↦ g (x - h) - g x) p μ) (𝓝 0) (𝓝 0) := by
   set S : Set E := cthickening 1 (tsupport g)
@@ -221,10 +226,11 @@ section ApproximateIdentity
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] [CompleteSpace G] {K : E → ℝ}
   {g : E → G}
 
-omit [CompleteSpace G] in
+omit [CompleteSpace G] [μ.IsAddHaarMeasure] in
 /-- **Continuity of translations in `Lᵖ`**, `1 ≤ p < ∞`: `‖g(· - h) - g‖_p → 0` as `h → 0` for
 `g ∈ Lᵖ(E; G)` (approximation by continuous compactly supported functions). -/
-theorem tendsto_eLpNorm_comp_sub_sub (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hg : MemLp g p μ) :
+theorem tendsto_eLpNorm_comp_sub_sub [IsFiniteMeasureOnCompacts μ] [μ.IsAddLeftInvariant]
+    (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hg : MemLp g p μ) :
     Tendsto (fun h : E ↦ eLpNorm (fun x ↦ g (x - h) - g x) p μ) (𝓝 0) (𝓝 0) := by
   rw [ENNReal.tendsto_nhds_zero]
   intro ε hε
@@ -448,10 +454,10 @@ theorem tendsto_setLIntegral_compl_ball_atTop (hK : Integrable K μ) :
   exact h.congr fun R ↦ lintegral_indicator measurableSet_ball.compl _
 
 omit [CompleteSpace G] in
-/-- The dilation `K_ε = ε^{-n} K(ε⁻¹ ·)`, `ε > 0`, of an integrable kernel is integrable. -/
-theorem integrable_dilate (hK : Integrable K μ) {ε : ℝ} (hε : 0 < ε) :
+/-- The dilation `K_ε = ε^{-n} K(ε⁻¹ ·)`, `ε ≠ 0`, of an integrable kernel is integrable. -/
+theorem integrable_dilate (hK : Integrable K μ) {ε : ℝ} (hε : ε ≠ 0) :
     Integrable (fun x ↦ (ε ^ Module.finrank ℝ E)⁻¹ * K (ε⁻¹ • x)) μ :=
-  (hK.comp_smul (inv_ne_zero hε.ne')).const_mul _
+  (hK.comp_smul (inv_ne_zero hε)).const_mul _
 
 omit [CompleteSpace G] in
 /-- Dilation preserves the integral: `∫ ε^{-n} K(ε⁻¹ x) dμ(x) = ∫ K`, `ε > 0`. -/
@@ -487,7 +493,7 @@ theorem tendsto_eLpNorm_convolution_dilate_sub (hK : Integrable K μ)
     Tendsto (fun ε : ℝ ↦ eLpNorm ((fun x ↦ (ε ^ Module.finrank ℝ E)⁻¹ * K (ε⁻¹ • x)) ⋆[lsm, μ] g
       - g) p μ) (𝓝[>] 0) (𝓝 0) := by
   have hpos : ∀ᶠ ε : ℝ in 𝓝[>] 0, 0 < ε := self_mem_nhdsWithin
-  exact tendsto_eLpNorm_convolution_sub (hpos.mono fun ε hε ↦ integrable_dilate hK hε)
+  exact tendsto_eLpNorm_convolution_sub (hpos.mono fun ε hε ↦ integrable_dilate hK hε.ne')
     (hpos.mono fun ε hε ↦ (integral_dilate K hε).trans hK1) hK.2.ne
     (hpos.mono fun ε hε ↦ (lintegral_enorm_dilate K hε).le)
     (fun _ hδ ↦ tendsto_setLIntegral_compl_ball_dilate hK hδ) hp hp' hg

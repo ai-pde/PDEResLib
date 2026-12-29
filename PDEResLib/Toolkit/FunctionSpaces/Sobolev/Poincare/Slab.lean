@@ -152,9 +152,11 @@ variable [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] {μ : Meas
 
 omit [NormedSpace ℝ E] [NormedSpace ℝ F] [BorelSpace E] [FiniteDimensional ℝ E]
   [CompleteSpace F] in
+omit [μ.IsAddHaarMeasure] in
 /-- A continuous function is bounded everywhere by its essential supremum with respect to a measure
 that is positive on nonempty open sets. -/
-theorem enorm_le_eLpNormEssSup_of_continuous {ψ : E → F} (hψ : Continuous ψ) (y : E) :
+theorem enorm_le_eLpNormEssSup_of_continuous [μ.IsOpenPosMeasure]
+    {ψ : E → F} (hψ : Continuous ψ) (y : E) :
     ‖ψ y‖ₑ ≤ eLpNormEssSup ψ μ := by
   by_contra h
   have hS : IsOpen {z | eLpNormEssSup ψ μ < ‖ψ z‖ₑ} :=

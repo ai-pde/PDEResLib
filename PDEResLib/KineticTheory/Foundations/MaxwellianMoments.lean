@@ -36,7 +36,7 @@ variable {d : ℕ} {ρ θ : ℝ} {u : Vel d}
 
 /-- Gaussian integration by parts (Stein's identity) for the Maxwellian:
 `∫ M ⟪a, v − u⟫ φ = θ ∫ M ∂_a φ`. -/
-theorem integral_maxwellian_mul_inner_mul (hθ : 0 < θ) (a : Vel d) {φ : Vel d → ℝ}
+theorem integral_maxwellian_mul_inner_mul (hθ : θ ≠ 0) (a : Vel d) {φ : Vel d → ℝ}
     {φ' : Vel d → Vel d →L[ℝ] ℝ} (hφ : ∀ v, HasFDerivAt φ (φ' v) v)
     (h1 : Integrable fun v ↦ maxwellian ρ u θ v * φ' v a)
     (h2 : Integrable fun v ↦ maxwellian ρ u θ v * (⟪a, v - u⟫ * φ v))
@@ -84,7 +84,7 @@ theorem smul_apply_two_innerSL (w a : Vel d) : (2 • innerSL ℝ w) a = 2 * ⟪
 /-- First centred moment: `∫ M ⟪a, v − u⟫ = 0`. -/
 theorem integral_maxwellian_mul_inner_sub (hθ : 0 < θ) (a : Vel d) :
     ∫ v, maxwellian ρ u θ v * ⟪a, v - u⟫ = 0 := by
-  have h := integral_maxwellian_mul_inner_mul (ρ := ρ) (u := u) hθ a (φ := fun _ ↦ 1)
+  have h := integral_maxwellian_mul_inner_mul (ρ := ρ) (u := u) hθ.ne' a (φ := fun _ ↦ 1)
     (φ' := fun _ ↦ 0) (fun v ↦ hasFDerivAt_const _ _) (by simp) (by maxwellian_integrable)
     (by maxwellian_integrable)
   simpa using h
@@ -92,7 +92,7 @@ theorem integral_maxwellian_mul_inner_sub (hθ : 0 < θ) (a : Vel d) :
 /-- Second centred moments: `∫ M ⟪a, v − u⟫⟪b, v − u⟫ = ρ θ ⟪a, b⟫`. -/
 theorem integral_maxwellian_mul_inner_sub_mul_inner_sub (hθ : 0 < θ) (a b : Vel d) :
     ∫ v, maxwellian ρ u θ v * (⟪a, v - u⟫ * ⟪b, v - u⟫) = ρ * θ * ⟪a, b⟫ := by
-  rw [integral_maxwellian_mul_inner_mul hθ a (fun v ↦ hasFDerivAt_inner_sub b u v)
+  rw [integral_maxwellian_mul_inner_mul hθ.ne' a (fun v ↦ hasFDerivAt_inner_sub b u v)
     (by simp only [innerSL_apply_apply]; maxwellian_integrable) (by maxwellian_integrable)
     (by maxwellian_integrable)]
   simp only [innerSL_apply_apply]
@@ -109,7 +109,7 @@ theorem integral_maxwellian_mul_norm_sub_sq (hθ : 0 < θ) :
 /-- Odd third moment: `∫ M ⟪a, v − u⟫ |v − u|² = 0`. -/
 theorem integral_maxwellian_mul_inner_sub_mul_norm_sub_sq (hθ : 0 < θ) (a : Vel d) :
     ∫ v, maxwellian ρ u θ v * (⟪a, v - u⟫ * ‖v - u‖ ^ 2) = 0 := by
-  rw [integral_maxwellian_mul_inner_mul hθ a (fun v ↦ hasFDerivAt_norm_sub_sq u v)
+  rw [integral_maxwellian_mul_inner_mul hθ.ne' a (fun v ↦ hasFDerivAt_norm_sub_sq u v)
     (by simp only [smul_apply_two_innerSL]; maxwellian_integrable) (by maxwellian_integrable)
     (by maxwellian_integrable)]
   simp only [smul_apply_two_innerSL]
@@ -123,7 +123,7 @@ theorem integral_maxwellian_mul_inner_sub_mul_inner_sub_mul_norm_sub_sq (hθ : 0
     (a b : Vel d) :
     ∫ v, maxwellian ρ u θ v * (⟪a, v - u⟫ * (⟪b, v - u⟫ * ‖v - u‖ ^ 2)) =
       ρ * θ ^ 2 * (d + 2) * ⟪a, b⟫ := by
-  rw [integral_maxwellian_mul_inner_mul hθ a (φ := fun v ↦ ⟪b, v - u⟫ * ‖v - u‖ ^ 2)
+  rw [integral_maxwellian_mul_inner_mul hθ.ne' a (φ := fun v ↦ ⟪b, v - u⟫ * ‖v - u‖ ^ 2)
     (fun v ↦ (hasFDerivAt_inner_sub b u v).mul (hasFDerivAt_norm_sub_sq u v))
     (by simp only [add_apply, smul_apply, innerSL_apply_apply, smul_eq_mul, nsmul_eq_mul,
           Nat.cast_ofNat]; maxwellian_integrable)

@@ -127,7 +127,7 @@ theorem Dab_projMacro_repr (B : Background) (Wt : SpatialWeight) (α β : MI) :
     · refine hsplit _ _ (lX α).length hlα ?_ ?_
       · exact (coef_first_le B' Wt s α X hfS (sm_basis B' i s) (hΦL2 i)).trans
           (mul_le_mul_right (hS1 α (by omega)) _)
-      · exact (coef_rest_le B' Wt s f (lX α) X hlα hK0 hfS (sm_basis B' i s) (hKi i)).trans
+      · exact (coef_rest_le B' Wt s f (lX α) X hlα hfS (sm_basis B' i s) (hKi i)).trans
           (mul_le_mul_right (hS2 _ (by omega)) _)
     · obtain ⟨-, -, h3⟩ := partsNR_spec (lX α) _ (List.getElem_mem q.2.isLt)
       rw [length_lX] at h3
@@ -135,7 +135,7 @@ theorem Dab_projMacro_repr (B : Background) (Wt : SpatialWeight) (α β : MI) :
       refine hsplit _ _ _ hl ?_ ?_
       · exact (coef_first_le B' Wt s _ X hfS (sm_basis B' q.1 s) (hΦL2 q.1)).trans
           (mul_le_mul_right (hS1 _ (by rw [miabs_cnt]; omega)) _)
-      · exact (coef_rest_le B' Wt s f _ X hl hK0 hfS (sm_basis B' q.1 s) (hKi q.1)).trans
+      · exact (coef_rest_le B' Wt s f _ X hl hfS (sm_basis B' q.1 s) (hKi q.1)).trans
           (mul_le_mul_right (hS2 _ (by omega)) _)
   · intro V
     have h := comm_expand B' Wt hs hf α β X V

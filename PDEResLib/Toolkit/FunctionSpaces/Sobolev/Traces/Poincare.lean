@@ -92,8 +92,10 @@ private theorem ae_restrict_of_forall_mem_closure {P : E → Prop}
   ae_restrict_of_ae_restrict_of_subset subset_closure
     ((ae_restrict_iff' isClosed_closure.measurableSet).2 (Eventually.of_forall h))
 
+omit [μ.IsAddHaarMeasure] in
 /-- A continuous function is integrable on a bounded set. -/
-private theorem integrable_of_continuous (hb : IsBounded Ω) {g : E → ℝ} (hg : Continuous g) :
+private theorem integrable_of_continuous [IsFiniteMeasureOnCompacts μ]
+    (hb : IsBounded Ω) {g : E → ℝ} (hg : Continuous g) :
     Integrable g (μ.restrict Ω) :=
   (hg.continuousOn.integrableOn_compact hb.isCompact_closure).mono_set subset_closure
 

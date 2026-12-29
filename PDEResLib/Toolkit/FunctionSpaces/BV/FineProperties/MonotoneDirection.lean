@@ -25,8 +25,10 @@ namespace PDEResLib
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {Ω : Opens E}
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The derivative of a mollification as an integral over `Ω`. -/
-private theorem fderiv_convolution_eq {u : E → ℝ} (hu : IntegrableOn u Ω μ) {ρ : E → ℝ}
+private theorem fderiv_convolution_eq [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {u : E → ℝ} (hu : IntegrableOn u Ω μ) {ρ : E → ℝ}
     (hρ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ρ) (hρc : HasCompactSupport ρ) (z w : E) :
     HasFDerivAt (ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] (Ω : Set E).indicator u)
         (fderiv ℝ (ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] (Ω : Set E).indicator u) z) z ∧

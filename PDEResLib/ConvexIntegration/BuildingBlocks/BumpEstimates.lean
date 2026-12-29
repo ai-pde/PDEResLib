@@ -136,10 +136,10 @@ theorem eLpNorm_fun_sum_le_ofReal {E : Type*} [NormedAddCommGroup E] {δ : Type*
 
 /-- `‖antidiv h‖_{L¹} ≤ 2d ‖h‖_{L¹}`. -/
 theorem eLpNorm_antidiv_le_ofReal {h : (Fin d → ℝ) → ℝ} (hh : IsPeriodic h) (hc : Continuous h)
-    {X : ℝ} (hX : 0 ≤ X) (hb : eLpNorm h 1 (vol (Fin d)) ≤ ENNReal.ofReal X) :
+    {X : ℝ} (hb : eLpNorm h 1 (vol (Fin d)) ≤ ENNReal.ofReal X) :
     eLpNorm (antidiv h) 1 (vol (Fin d)) ≤ ENNReal.ofReal (d * (2 * X)) := by
   refine (eLpNorm_le_sum_eLpNorm_apply (continuous_antidiv hc) le_rfl).trans
-    (sum_fin_le_ofReal (by positivity) fun k ↦ ?_)
+    (sum_fin_le_ofReal fun k ↦ ?_)
   refine (eLpNorm_antidiv_apply_le hh hc le_rfl ENNReal.one_ne_top k).trans ?_
   rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat]
   gcongr

@@ -133,12 +133,12 @@ theorem coeff_local_comp {s r R ρ : ℝ} (hr : 0 < r) (hR : 0 < R) :
 
 /-- The coefficient of the tail term:
 `(rR/(rR − rρ))^{d+2s} (rR)^{−2s} rᵈ = r^{d−2s} (R/(R − ρ))^{d+2s} R^{−2s}`. -/
-theorem coeff_tail_comp {s r R ρ : ℝ} (hr : 0 < r) (hR : 0 < R) :
+theorem coeff_tail_comp {s r R ρ : ℝ} (hr : 0 < r) (hR : 0 ≤ R) :
     (r * R / (r * R - r * ρ)) ^ ((d : ℝ) + 2 * s) * (r * R) ^ (-(2 * s)) * r ^ d =
       r ^ ((d : ℝ) - 2 * s) * ((R / (R - ρ)) ^ ((d : ℝ) + 2 * s) * R ^ (-(2 * s))) := by
   have key : r ^ (-(2 * s)) * r ^ d = r ^ ((d : ℝ) - 2 * s) := by
     rw [← Real.rpow_natCast r d, ← Real.rpow_add hr]; ring_nf
-  rw [← mul_sub, mul_div_mul_left _ _ hr.ne', Real.mul_rpow hr.le hR.le, ← key]
+  rw [← mul_sub, mul_div_mul_left _ _ hr.ne', Real.mul_rpow hr.le hR, ← key]
   ring
 
 /-- **Rescaling** `DG⁺_s`: `u ∈ DG⁺_s(B_r(z))` gives `u(z + r ·) ∈ DG⁺_s(B_1(0))`. -/
@@ -159,7 +159,7 @@ theorem MemFDGPlus.comp_affine {s H : ℝ} {z : E} {r : ℝ} (hr : 0 < r) {u : E
     rw [← mul_sub]; positivity
   rw [← mul_assoc (ENNReal.ofReal (_ / _)), ← ENNReal.ofReal_mul (by positivity),
     coeff_local_comp hr hR0, ENNReal.ofReal_mul (by positivity),
-    ← mul_assoc (ENNReal.ofReal (_ * _)), ← ENNReal.ofReal_mul hc₂, coeff_tail_comp hr hR0,
+    ← mul_assoc (ENNReal.ofReal (_ * _)), ← ENNReal.ofReal_mul hc₂, coeff_tail_comp hr hR0.le,
     ENNReal.ofReal_mul (by positivity)]
   simp only [κ]
   ring
@@ -415,7 +415,7 @@ theorem volume_nonpos_inter_ball_ge (hd : 0 < d) {u : E → ℝ} {μ₀ ρ : ℝ
 /-- **The good-term measure estimate** (Cozzi): for `u ∈ DG⁺_s(B_1)` with `u ≤ 1` in `B_1`,
 `Tail((u − 1)₊; 0, 1) ≤ η`, and `u ≤ 0` on a set of measure `≥ m` in `B_ρ`, the good term at level
 `1 − η` on `B_ρ ⊂ B_{r₁}` forces `|{u > 1 − η/2} ∩ B_ρ| ≤ K η`. -/
-theorem volume_superlevel_le {s H : ℝ} (hs : 0 < s) (hH : 0 ≤ H) {T : TailFunctional (euclidean d)}
+theorem volume_superlevel_le {s H : ℝ} (hs : 0 ≤ s) (hH : 0 ≤ H) {T : TailFunctional (euclidean d)}
     (hT : T.tail = fractionalTail d s) {u : E → ℝ} (hu : Measurable u)
     (hP : MemFDGPlus s H (ball 0 1) u) (h1 : ∀ᵐ y ∂volume.restrict (ball (0 : E) 1), u y ≤ 1)
     {η ρ r₁ m : ℝ} (hη : 0 < η) (hη2 : η ≤ 1 / 2) (hρ : 0 < ρ) (hρr : ρ < r₁) (hr₁ : r₁ ≤ 1)
@@ -470,7 +470,7 @@ theorem volume_superlevel_le {s H : ℝ} (hs : 0 < s) (hH : 0 ≤ H) {T : TailFu
           (by linarith [le_max_right (u y - 1) 0])) 0 hr₁0
     rw [hT] at h
     have hz : fractionalTail d s (fun y ↦ max (u y - 1) 0) 0 r₁ ≤ ENNReal.ofReal η :=
-      (fractionalTail_le_of_ae_eq_zero hs.le hr₁0.le hr₁ (by
+      (fractionalTail_le_of_ae_eq_zero hs hr₁0.le hr₁ (by
         filter_upwards [h1] with y hy; exact max_eq_right (by linarith))).trans htail
     refine h.trans ?_
     rw [ENNReal.ofReal_one, one_mul, mul_add, mul_one, ENNReal.ofReal_add hη.le (by positivity)]
@@ -482,7 +482,7 @@ theorem volume_superlevel_le {s H : ℝ} (hs : 0 < s) (hH : 0 ≤ H) {T : TailFu
     exact (setLIntegral_mono' hA fun x hx ↦ ENNReal.ofReal_le_ofReal
       (le_max_of_le_left (by simp only [ℓ]; linarith [hx.1.out]))).trans
       (lintegral_mono_set Set.inter_subset_right)
-  have hlow := fdgGoodTerm_ge (u := u) (ℓ := ℓ) hs.le (by linarith) (hρr.le.trans hr₁)
+  have hlow := fdgGoodTerm_ge (u := u) (ℓ := ℓ) hs (by linarith) (hρr.le.trans hr₁)
     ((measurableSet_le hu measurable_const).inter measurableSet_ball) (fun y hy ↦ hy.1)
     Set.inter_subset_right
   have hcacc := hP 0 r₁ (ball_subset_ball hr₁) ρ hρ hρr ℓ
@@ -648,7 +648,7 @@ theorem measureToPointwiseTail_fdgClass (hd : 0 < d) {s H μ₀ : ℝ} (hs : 0 <
   change ∀ᵐ y ∂volume.restrict (ball (0 : E) (1 / 2)), u y ≤ 1 - η / 4
   -- the good-term estimate: `|{u > 1 − η/2} ∩ B_ρ| ≤ K η`
   have hS0 := volume_nonpos_inter_ball_ge hd hμ₀.le (by linarith) hρ1.le (le_max_right _ _) hmeas
-  have hA := volume_superlevel_le (η := η) (ρ := ρ) (r₁ := r₁) (m := m) hs hH hT hu.1 hu.2.2.1
+  have hA := volume_superlevel_le (η := η) (ρ := ρ) (r₁ := r₁) (m := m) hs.le hH hT hu.1 hu.2.2.1
     h1 hη hη2 (by linarith)
     (by simp only [r₁]; linarith) (by simp only [r₁]; linarith) (by positivity)
     (htail.trans (ENNReal.ofReal_le_ofReal (by linarith))) hS0

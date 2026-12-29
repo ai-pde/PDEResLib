@@ -280,18 +280,18 @@ regime, and `εL` is its threshold for `(δ, κ / 2)`.) -/
 theorem IsSegmentFamily.exists_pos_forall_global_of_bootstrap (hP : IsSegmentFamily P)
     {εA δ κ : ℝ≥0∞} {C₁ C₂ : ℝ≥0} {g : ℝ → ℝ≥0∞}
     (hloc : ∃ εL > 0, ∃ τ > (0 : ℝ), HasUniformLocalExistence E e D P I εL τ δ (κ / 2))
-    (hest : HasAprioriEstimate E e D P I εA δ κ C₁ C₂ g) (hεA : 0 < εA) (hδ : 0 < δ)
-    (hκ : 0 < κ) (hg : ∀ t, g t ≤ 1) :
+    (hest : HasAprioriEstimate E e D P I εA δ κ C₁ C₂ g) (hεA : 0 < εA) (hδ : δ ≠ 0)
+    (hκ : κ ≠ 0) (hg : ∀ t, g t ≤ 1) :
     ∃ ε > 0, ∀ x ∈ I, E x ≤ ε →
       ∃ u : ℝ → Y, (∀ T : ℝ, ∃ b, T ≤ b ∧ ∃ y ∈ I, P 0 b x u y ∧ E y ≤ C₁ * E x) ∧
         (∀ᵐ t ∂volume.restrict (Ioi 0), e (u t) ≤ g t * (C₁ * E x)) ∧
         AEMeasurable (fun t ↦ D (u t)) (volume.restrict (Ioi 0)) ∧
         ∫⁻ t in Ioi 0, D (u t) ≤ C₂ * E x := by
-  have hκ2 : 0 < κ / 2 := ENNReal.half_pos hκ.ne'
+  have hκ2 : 0 < κ / 2 := ENNReal.half_pos hκ
   obtain ⟨εL, hεL, τ, hτ, hL⟩ := hloc
   refine ⟨min (min εL εA) (min (εL / C₁) (min (δ / C₁) (κ / 2 / C₂))),
     lt_min (lt_min hεL hεA) (lt_min (ENNReal.div_pos hεL.ne' ENNReal.coe_ne_top)
-      (lt_min (ENNReal.div_pos hδ.ne' ENNReal.coe_ne_top)
+      (lt_min (ENNReal.div_pos hδ ENNReal.coe_ne_top)
         (ENNReal.div_pos hκ2.ne' ENNReal.coe_ne_top))), fun x hx hxε ↦ ?_⟩
   have h₁ : E x ≤ min εL εA := hxε.trans (min_le_left _ _)
   have h₂ : E x ≤ εL / C₁ := hxε.trans ((min_le_right _ _).trans (min_le_left _ _))

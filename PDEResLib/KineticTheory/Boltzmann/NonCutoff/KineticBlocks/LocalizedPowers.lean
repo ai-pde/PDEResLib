@@ -306,7 +306,7 @@ theorem enorm_integral_mul_norm_rpow_sub_le [Nontrivial E]
   apply ENNReal.ofReal_le_ofReal
   apply mul_le_mul_of_nonneg_left _ (by positivity)
   split_ifs with h
-  · exact abs_norm_rpow_sub_norm_rpow_le_mul_of_le_one hy' hp h
+  · exact abs_norm_rpow_sub_norm_rpow_le_mul_of_le_one hy' hp.le h
   · exact abs_norm_rpow_sub_norm_rpow_le_mul_add_of_one_le hy' (lt_of_not_ge h).le hp2
 
 /-- Decompose the majorant for the localized power commutator into ball and annulus
@@ -685,10 +685,10 @@ theorem exists_norm_integral_localizedPower_sub_le_near_add_far [Nontrivial E]
   exists_norm_integral_localizedPower_sub_le_near_add_far_of_one_le
     κ hr hrR hφ hM hR hp hp2 hγ hγp (by norm_num)
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- The finite decomposition of a localized power into rescaled cutoff
 differences and a smaller copy of the original cutoff. -/
-theorem sum_range_norm_rpow_mul_cutoff_sub (φ : E → ℂ) (γ : ℝ) (n : ℕ) (x : E) :
+theorem sum_range_norm_rpow_mul_cutoff_sub [NormedSpace ℝ E] (φ : E → ℂ) (γ : ℝ) (n : ℕ) (x : E) :
     (∑ j ∈ Finset.range n, ((‖x‖ ^ γ : ℝ) : ℂ) *
       (φ ((2 : ℝ) ^ j • x) - φ ((2 : ℝ) • ((2 : ℝ) ^ j • x)))) =
         ((‖x‖ ^ γ : ℝ) : ℂ) * (φ x - φ ((2 : ℝ) ^ n • x)) := by

@@ -316,8 +316,9 @@ theorem hasTemperateGrowth_besselWeight (s : ℝ) :
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
   [CompleteSpace F] in
+omit [InnerProductSpace ℂ F] in
 /-- `‖(1 + ‖ξ‖²)^{s/2} y‖² = (1 + ‖ξ‖²)^s ‖y‖²`. -/
-theorem enorm_besselWeight_smul_sq (s : ℝ) (ξ : E) (y : F) :
+theorem enorm_besselWeight_smul_sq [NormedSpace ℂ F] (s : ℝ) (ξ : E) (y : F) :
     ‖(((1 + ‖ξ‖ ^ 2) ^ (s / 2) : ℝ) : ℂ) • y‖ₑ ^ 2 =
       ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖y‖ₑ ^ 2 := by
   have hpos : (0 : ℝ) < 1 + ‖ξ‖ ^ 2 := by positivity
@@ -653,9 +654,11 @@ theorem memWkp_two_iff_lintegral_fourier_lt_top (hf : MemLp f 2) :
       ‖(𝓕 (hf.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 < ⊤ := by
   rw [memWkp_two_iff_memSobolev hf, memSobolev_two_iff_lintegral_lt_top]
 
+omit [InnerProductSpace ℂ F] in
 /-- `exists_hasWeakFDeriv_of_lintegral_fourier_lt_top` for a function `Ff` that satisfies the two
 Fourier identities of `𝓕f`. -/
-private theorem exists_hasWeakFDeriv_of_lintegral_lt_top {Ff : E → F} (hFf : MemLp Ff 2)
+private theorem exists_hasWeakFDeriv_of_lintegral_lt_top [NormedSpace ℂ F]
+    {Ff : E → F} (hFf : MemLp Ff 2)
     (hiff : MemWkp volume ⊤ 2 1 f ↔
       ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ ((1 : ℕ) : ℝ)) * ‖Ff ξ‖ₑ ^ 2 < ⊤)
     (hPl : ∀ {v : E} {g : E → F}, HasWeakLineDeriv volume ⊤ f v g → MemLp g 2 →

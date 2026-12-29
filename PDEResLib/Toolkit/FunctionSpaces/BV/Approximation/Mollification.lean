@@ -14,7 +14,7 @@ mollification from a function `f` onto the test field it is paired with.
   `∫ ⟪ρ ⋆ f, w⟫ = ∫ ⟪f, ρ ⋆ w⟫`, for `f` integrable and `w` continuous with compact support.
 * `PDEResLib.mollifyTest φ Φ h`: the mollification of a test function on `Ω`, as a test function on
   `Ω`; `h` says that the closed `φ.rOut`-neighbourhood of `supp Φ` lies in `Ω`.
-* `PDEResLib.fieldDiv_mollifyTest`: the divergence commutes with mollification.
+* `PDEResLib.fieldDiv_normed_convolution`: the divergence commutes with mollification.
 * `PDEResLib.integral_inner_normed_convolution_fieldDiv`: `∫ ⟪ρ ⋆ f, div Φ⟫ = ∫ ⟪f, div (ρ ⋆ Φ)⟫`.
 * `PDEResLib.fieldDiv_smul`, `PDEResLib.norm_fieldDiv_smul_sub_le`: the product rule
   `div (ψ Φ) = ψ div Φ + Φ (∇ψ)` and the bound `|div (ψ Φ) - ψ div Φ| ≤ |∇ψ| |Φ|`.
@@ -113,9 +113,11 @@ theorem integral_inner_normed_convolution_comm [InnerProductSpace ℝ H] [Comple
 
 variable [NormedSpace ℝ H]
 
+omit [μ.IsAddHaarMeasure] in
 /-- The support of a mollification is contained in the closed `φ.rOut`-neighbourhood of the
 support. -/
-theorem tsupport_normed_convolution_subset (w : E → H) :
+theorem tsupport_normed_convolution_subset [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    (w : E → H) :
     tsupport (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] w) ⊆
       cthickening φ.rOut (tsupport w) := by
   refine closure_minimal (fun x hx ↦ ?_) isClosed_cthickening

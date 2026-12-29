@@ -41,10 +41,10 @@ theorem exists_galerkin_solution {m : ℕ} {T : ℝ} (hT : 0 < T) (A : ℝ → F
   have hAm' : ∀ k j, AEStronglyMeasurable (fun t ↦ A t k j) volume := fun k j ↦
     (hAm k j).aestronglyMeasurable
   obtain ⟨y, hyc, hy0, hyint, hyae⟩ :=
-    affine_ode_exists_global_ac hT A Fe y₀ hκ hA hAm' hFem hFeint
+    affine_ode_exists_global_ac hT.le A Fe y₀ hκ hA hAm' hFem hFeint
   have hfieldint : IntervalIntegrable (fun s ↦ affineField A Fe s (y s)) volume 0 T :=
     affineField_comp_intervalIntegrable hκ hA hAm' hFem hFeint hyc 0 T
-  refine ⟨y, hyc, hy0, fun k ↦ absolutelyContinuousOnInterval_of_integral_eq hT hfieldint
+  refine ⟨y, hyc, hy0, fun k ↦ absolutelyContinuousOnInterval_of_integral_eq hT.le hfieldint
     hyint k, ?_⟩
   filter_upwards [hyae, ae_restrict_mem measurableSet_Icc] with t hd ht k
   have hk := hasDerivAt_pi.1 hd k

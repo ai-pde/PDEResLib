@@ -84,8 +84,9 @@ theorem tsupport_radialCutoff_subset (h : r < R) :
 
 variable [InnerProductSpace ℝ E]
 
+omit [InnerProductSpace ℝ E] in
 /-- The gradient of the cutoff is at most `1 / (R - r)`, and it vanishes outside the annulus. -/
-theorem norm_fderiv_radialCutoff_le (h : r < R) (y : E) :
+theorem norm_fderiv_radialCutoff_le [NormedSpace ℝ E] (h : r < R) (y : E) :
     ‖fderiv ℝ (radialCutoff x r R) y‖ ≤
       (closedBall x R \ ball x r).indicator (fun _ ↦ (R - r)⁻¹) y := by
   by_cases hy : y ∈ closedBall x R \ ball x r
@@ -157,8 +158,10 @@ theorem MemBV.integral_mul_inner_gradDensity_eq (hu : MemBV μ Ω u) {L : ℝ≥
       fun hy' ↦ hy (tsupport_fderiv_subset ℝ hy')]
     simp
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The integral of the derivative of a Lipschitz function with compact support vanishes. -/
-theorem integral_fderiv_eq_zero_of_lipschitzWith {L : ℝ≥0} {f : E → ℝ} (hf : LipschitzWith L f)
+theorem integral_fderiv_eq_zero_of_lipschitzWith [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {L : ℝ≥0} {f : E → ℝ} (hf : LipschitzWith L f)
     (hfc : HasCompactSupport f) (v : E) : ∫ y, fderiv ℝ f y v ∂μ = 0 := by
   have h := LipschitzWith.integral_lineDeriv_mul_eq (μ := μ)
     (LipschitzWith.const (α := E) (1 : ℝ)) hf hfc v
@@ -234,9 +237,11 @@ theorem MemBV.abs_integral_radialCutoff_mul_inner_le (hu : MemBV μ Ω u) (h : r
 /-! ### Passage to the limit -/
 
 omit [FiniteDimensional ℝ F] [InnerProductSpace ℝ F] in
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The mean of `|w|` over the annuli `B_R \ B_r` tends to the derivative at `r` of the integral
 over balls. -/
-theorem tendsto_annulus_of_hasDerivAt {w : E → F} (hw : IntegrableOn w Ω μ) {ρ L : ℝ}
+theorem tendsto_annulus_of_hasDerivAt [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {w : E → F} (hw : IntegrableOn w Ω μ) {ρ L : ℝ}
     (hρ : closedBall x ρ ⊆ Ω) (hr : r ∈ Ioo 0 ρ)
     (hL : HasDerivAt (fun s ↦ ∫ y in closedBall x s, ‖w y‖ ∂μ) L r) :
     Tendsto (fun R ↦ (R - r)⁻¹ * ∫ y in closedBall x R \ ball x r, ‖w y‖ ∂μ) (𝓝[>] r) (𝓝 L) := by

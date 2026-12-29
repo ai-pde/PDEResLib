@@ -37,7 +37,7 @@ private theorem clm_approx (φ : V →L[ℝ] ℝ) {m : ℕ} (e : Fin m → ℝ) 
   simp [Basis.approx, map_sum, map_smul]
 
 /-- **Energy bound**, uniform in `m`. -/
-theorem galerkin_secondOrder_energy (ha : SecondOrderForm G a₀ a₁ M K θ γ) {T : ℝ} (hT : 0 < T)
+theorem galerkin_secondOrder_energy (ha : SecondOrderForm G a₀ a₁ M K θ γ) {T : ℝ} (hT : 0 ≤ T)
     {f : ℝ → H} (hf : MemLp f 2 (volume.restrict (Ioc (0 : ℝ) T))) (u₀ : V) (u₁ : H) :
     ∃ C : ℝ, ∀ (m : ℕ) (y z : ℝ → Fin m → ℝ), Continuous y → Continuous z →
       y 0 = B.coeffV m u₀ → z 0 = B.coeffH m u₁ →
@@ -87,7 +87,7 @@ theorem galerkin_secondOrder_energy (ha : SecondOrderForm G a₀ a₁ M K θ γ)
       rw [ae_restrict_iff' measurableSet_Icc]
       filter_upwards [ae_all_iff.2 fun j ↦ ae_all_iff.2 fun k ↦ (ha_ac j k).ae_differentiableAt]
         with s hs hsI j k
-      exact hs j k (by rwa [uIcc_of_le hT.le])
+      exact hs j k (by rwa [uIcc_of_le hT])
     filter_upwards [ha_diff, hyd, hzd] with s hda hy hz
     set u := B.approx (y s)
     set v := B.approx (z s)
@@ -154,8 +154,8 @@ theorem galerkin_secondOrder_energy (ha : SecondOrderForm G a₀ a₁ M K θ γ)
   have hδ0 : 0 ≤ δ := by
     linarith [hlow 0, mul_nonneg hθ.le (sq_nonneg ‖B.approx (y 0)‖),
       sq_nonneg ‖G.ι (B.approx (z 0))‖, sq_nonneg ‖G.ι (B.approx (y 0))‖]
-  have hgr := AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral hT.le hC₁0 hEac
-    ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 hf.norm.integrable_sq) hineq
+  have hgr := AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral hT hC₁0 hEac
+    ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT).2 hf.norm.integrable_sq) hineq
     (fun _ _ ↦ sq_nonneg _) hE0 hδ0 t ht
   have hl := hlow t
   have hu : ‖B.approx (y t)‖ ^ 2 ≤ E t / θ := by

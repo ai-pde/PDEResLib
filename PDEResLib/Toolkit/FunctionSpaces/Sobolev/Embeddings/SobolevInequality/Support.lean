@@ -235,7 +235,7 @@ theorem exists_eLpNorm_le_measure_rpow_mul_of_ae_eq_zero (μ : Measure E) [μ.Is
     have hconj : sobolevConjugate n s = p := by
       have hn0 : (n : ℝ) ≠ 0 := hnR.ne'
       have hnp0 : (n : ℝ) + p ≠ 0 := by positivity
-      rw [← NNReal.coe_inj, coe_sobolevConjugate hsn, hsR]
+      rw [← NNReal.coe_inj, coe_sobolevConjugate hsn.le, hsR]
       rw [div_eq_iff (by rw [sub_ne_zero]; intro h; field_simp at h; nlinarith)]
       field_simp
       ring

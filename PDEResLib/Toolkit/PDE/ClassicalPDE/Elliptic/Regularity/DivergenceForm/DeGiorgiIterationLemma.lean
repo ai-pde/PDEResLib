@@ -22,11 +22,11 @@ namespace DeGiorgi
 
 /-- The one-step algebra of the De Giorgi recurrence: with `q = b^{-1/ε}` and
 `δ = C₀^{-1/ε} b^{-1/ε²}`, one has `C₀ bⁿ (δ qⁿ)^{1+ε} = δ q^{n+1}`. -/
-theorem recurrence_step {C₀ b ε : ℝ} (hC₀ : 0 < C₀) (hb : 1 < b) (hε : 0 < ε) (n : ℕ) :
+theorem recurrence_step {C₀ b ε : ℝ} (hC₀ : 0 < C₀) (hb : 1 < b) (hε : ε ≠ 0) (n : ℕ) :
     C₀ * b ^ n * ((C₀ ^ (-1 / ε) * b ^ (-1 / ε ^ 2)) * (b ^ (-1 / ε)) ^ n) ^ (1 + ε)
       = (C₀ ^ (-1 / ε) * b ^ (-1 / ε ^ 2)) * (b ^ (-1 / ε)) ^ (n + 1) := by
   have hb0 : 0 < b := by linarith
-  have hε0 : ε ≠ 0 := hε.ne'
+  have hε0 : ε ≠ 0 := hε
   -- rewrite natural powers as real powers
   have hqn : (b ^ (-1 / ε)) ^ n = b ^ (-1 / ε * n) := by
     rw [Real.rpow_mul hb0.le, Real.rpow_natCast]
@@ -87,7 +87,7 @@ theorem tendsto_zero_of_le_mul_rpow {C₀ b ε : ℝ} (hC₀ : 0 < C₀) (hb : 1
               Real.rpow_le_rpow (hY0 n) ih (by linarith)
             have hpos : 0 ≤ C₀ * b ^ n := by positivity
             exact mul_le_mul_of_nonneg_left hpow hpos
-        _ = δ * q ^ (n + 1) := recurrence_step hC₀ hb hε n
+        _ = δ * q ^ (n + 1) := recurrence_step hC₀ hb hε.ne' n
   refine ⟨hbound, ?_⟩
   have hlim : Tendsto (fun n : ℕ ↦ δ * q ^ n) atTop (𝓝 0) := by
     have := (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).const_mul δ

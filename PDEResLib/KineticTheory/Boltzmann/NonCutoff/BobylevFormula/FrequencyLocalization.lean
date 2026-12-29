@@ -97,7 +97,7 @@ theorem sub_kineticSymbol_eq_of_scaled_annular_cutoff
     (div_le_iff₀ hR).2 (by have hz' : ‖z‖ ≤ 3 * (b * R) := hz.2; linarith)
   change (AnnularCutoff.cutoff ρ ε (R⁻¹ • z) : ℂ) = 1
   rw [AnnularCutoff.cutoff_eq_one hρ hε (by rw [hnorm]; exact hinner.trans_le hlower)
-    (by rw [hnorm]; exact hupper.trans_lt houter), Complex.ofReal_one]
+    (by rw [hnorm]; exact (hupper.trans_lt houter).le), Complex.ofReal_one]
 
 /-- With the radii in He, a five-step separation suffices for the smooth
 kinetic cutoff in both separated interactions. The lower block may have index `-1`. -/
@@ -141,7 +141,7 @@ theorem sub_kineticSymbol_smul_eq_of_scaled_annular_cutoff
         lt_div_iff₀ hR]
       linarith
     · rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.2 hR), ← div_eq_inv_mul,
-        div_lt_iff₀ hR]
+        div_le_iff₀ hR]
       norm_num
       linarith
   have hcξ : R / 4 ≤ ‖c • ξ‖ := by

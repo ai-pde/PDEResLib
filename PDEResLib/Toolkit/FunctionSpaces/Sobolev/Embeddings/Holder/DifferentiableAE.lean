@@ -22,7 +22,7 @@ weak differential `Df x` (Evans §5.8.3, Theorem 5).
 ## Implementation notes
 
 * Mathlib's Lebesgue differentiation theorem is stated for `L¹` averages
-  (`VitaliFamily.ae_tendsto_lintegral_enorm_sub_div`). The `Lᵠ` version follows its proof: apply
+  (`VitaliFamily.ae_tendsto_lintegral_eNorm_sub_div`). The `Lᵠ` version follows its proof: apply
   `VitaliFamily.ae_tendsto_lintegral_div` to `‖G - c‖^q` (cut off to a ball) for `c` in a
   countable set dense in the range of `G`, and use `(a + b)^q ≤ 2^{q-1} (a^q + b^q)`.
 * At a Lebesgue point `x ∈ Ω` of `Df` of exponent `q` (`n < q < ∞`, `q = p` if `p < ∞`), the local

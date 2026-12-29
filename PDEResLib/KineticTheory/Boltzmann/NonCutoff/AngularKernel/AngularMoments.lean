@@ -54,7 +54,7 @@ private theorem lintegral_Ioc_rpow {r y : ℝ} (hr : -1 < r) (hy : 0 ≤ y) :
 /-- **Layer cake under a tail bound**: if `∫_x^y g ≤ C x^{−p}` for `0 < x < y`, then for
 `a > max(p, 0)`, `∫_0^y θ^a g(θ) dθ ≤ C (a/(a − p)) y^{a−p}`. -/
 theorem lintegral_Ioc_rpow_mul_le_of_tail {g : ℝ → ℝ≥0∞} (hg : Measurable g) {a p y : ℝ}
-    (ha : 0 < a) (hap : p < a) (hy : 0 < y) {C : ℝ≥0}
+    (ha : 0 < a) (hap : p < a) (hy : 0 ≤ y) {C : ℝ≥0}
     (htail : ∀ x ∈ Ioo 0 y, ∫⁻ θ in Ioc x y, g θ ≤ C * ENNReal.ofReal (x ^ (-p))) :
     ∫⁻ θ in Ioc 0 y, ENNReal.ofReal (θ ^ a) * g θ ≤
       C * ENNReal.ofReal (a / (a - p) * y ^ (a - p)) := by
@@ -101,7 +101,7 @@ theorem lintegral_Ioc_rpow_mul_le_of_tail {g : ℝ → ℝ≥0∞} (hg : Measura
     _ = ENNReal.ofReal a * (C * ENNReal.ofReal (y ^ (a - p) / (a - p))) := by
         rw [lintegral_indicator measurableSet_Ioc, Measure.restrict_restrict measurableSet_Ioc,
           inter_eq_left.2 Ioc_subset_Ioi_self, lintegral_const_mul _ (by fun_prop),
-          lintegral_Ioc_rpow (by linarith) hy.le, show a - p - 1 + 1 = a - p by ring]
+          lintegral_Ioc_rpow (by linarith) hy, show a - p - 1 + 1 = a - p by ring]
     _ = C * ENNReal.ofReal (a / (a - p) * y ^ (a - p)) := by
         rw [mul_left_comm, ← ENNReal.ofReal_mul ha.le]
         congr 2
@@ -154,7 +154,7 @@ theorem lintegral_Ioc_rpow_mul_le (h : HasAngularTailBound K s C) {a y : ℝ} (h
     (has : 2 * s < a) (hy : y ∈ Ioc 0 π) :
     ∫⁻ θ in Ioc 0 y, ENNReal.ofReal (θ ^ a) * ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos θ)) ≤
       C * ENNReal.ofReal (a / (a - 2 * s) * y ^ (a - 2 * s)) :=
-  lintegral_Ioc_rpow_mul_le_of_tail (measurable_angDensity h.measurable_ang) ha has hy.1
+  lintegral_Ioc_rpow_mul_le_of_tail (measurable_angDensity h.measurable_ang) ha has hy.1.le
     fun x hx ↦ (lintegral_mono_set (Ioc_subset_Ioc_right hy.2)).trans (by
       simpa only [neg_mul] using h.lintegral_Ioc_le x ⟨hx.1, hx.2.le.trans hy.2⟩)
 

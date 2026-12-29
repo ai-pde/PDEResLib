@@ -192,13 +192,13 @@ theorem lap_eq_sum_dX {f : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) :
   rw [fderiv_clm_apply (hD X) (differentiableAt_const _)]
   simp
 
-/-- If `f` is smooth and `g` is smooth, then `dX v (fun X ↦ f X + g X)` is given pointwise by
-`fun X ↦ dX v f X + dX v g X`. -/
-theorem dX_add {f g : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (v : Vel 3) :
+/-- If `f` is differentiable and `g` is differentiable, then `dX v (fun X ↦ f X + g X)` is given
+pointwise by `fun X ↦ dX v f X + dX v g X`. -/
+theorem dX_add {f g : Vel 3 → ℝ} (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) (v : Vel 3) :
     dX v (fun X ↦ f X + g X) = fun X ↦ dX v f X + dX v g X := by
   funext X
   change fderiv ℝ (fun X ↦ f X + g X) X v = _
-  rw [fderiv_fun_add (hf.differentiable (by simp) X) (hg.differentiable (by simp) X)]
+  rw [fderiv_fun_add (hf X) (hg X)]
   rfl
 
 /-- If `f` is smooth and `g` is smooth, then `dXL l (fun X ↦ f X + g X)` is given pointwise by
@@ -209,7 +209,8 @@ theorem dXL_add {f g : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff �
   | nil => rfl
   | cons a l ih =>
     change dX (ê a) (dXL l fun X ↦ f X + g X) = _
-    rw [ih, dX_add (contDiff_dXL hf l) (contDiff_dXL hg l)]
+    rw [ih, dX_add ((contDiff_dXL hf l).differentiable (by simp))
+      ((contDiff_dXL hg l).differentiable (by simp))]
     rfl
 
 /-- If `∀ i, ContDiff ℝ ∞ (f i)`, then `dXL l (fun X ↦ ∑ i ∈ S, f i X)` is given pointwise by

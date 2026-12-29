@@ -200,9 +200,10 @@ theorem apply_eq_apply_of_sublinear {u : E → ℝ} (hu : ContDiff ℝ 2 u) (hha
   is_const_of_fderiv_eq_zero (hu.differentiable (by norm_num))
     (fderiv_eq_zero_of_sublinear hu hharm hφ hgrowth hlim)
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- `D^{k+1} u(x)[v] = D^k(∂_{v_k} u)(x)[v_0, …, v_{k-1}]` for smooth `u`. -/
-theorem iteratedFDeriv_succ_eq_iteratedFDeriv_fderiv_apply {u : E → ℝ} (hu : ContDiff ℝ ∞ u)
+theorem iteratedFDeriv_succ_eq_iteratedFDeriv_fderiv_apply [NormedSpace ℝ E]
+    {u : E → ℝ} (hu : ContDiff ℝ ∞ u)
     (k : ℕ) (x : E) (v : Fin (k + 1) → E) :
     iteratedFDeriv ℝ (k + 1) u x v
       = iteratedFDeriv ℝ k (fun y ↦ fderiv ℝ u y (v (Fin.last k))) x (Fin.init v) := by

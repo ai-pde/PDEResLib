@@ -20,11 +20,11 @@ spectrum:
 
 ## Proof
 
-`(T − μ)ⁿ = K − ν` with `K` compact and `ν = −(−μ)ⁿ ≠ 0` (`exists_compact_pow`). For such an
+`(T − μ)ⁿ = K − ν` with `K` compact and `ν = −(−μ)ⁿ ≠ 0` (`rs_exists_compact_pow`). For such an
 operator the kernel has a compact unit ball, and the operator is bounded below modulo its kernel
 (a compactness argument), so its range is closed. Ascent, descent and the discreteness of the
-spectrum all follow from one Riesz-lemma construction (`false_of_increasing`,
-`false_of_decreasing`): a strictly monotone chain of closed `T`-invariant subspaces on which
+spectrum all follow from one Riesz-lemma construction (`rs_false_of_increasing`,
+`rs_false_of_decreasing`): a strictly monotone chain of closed `T`-invariant subspaces on which
 `T − λₙ` steps down produces a sequence whose `T`-images are uniformly separated, contradicting
 compactness.
 -/

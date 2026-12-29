@@ -88,7 +88,7 @@ theorem exists_weakSolution_secondOrder (G : GelfandTriple V H) (B : Basis G)
   have hwc : ∀ m, Continuous fun t ↦ G.ι (B.approx (z m t)) := fun m ↦
     G.ι.continuous.comp (B.continuous_approx (hzc m))
   -- Step 2: the uniform energy bound.
-  obtain ⟨C, hC⟩ := galerkin_secondOrder_energy B ha hT hf u₀ u₁
+  obtain ⟨C, hC⟩ := galerkin_secondOrder_energy B ha hT.le hf u₀ u₁
   have hE := fun m ↦ hC m (y m) (z m) (hyc m) (hzc m) (hy0 m) (hz0 m) (hyac m) (hzac m) (hyd m)
     (hzd m)
   set U : ℕ → Lp V 2 μ := fun m ↦ (memLp_of_continuous_Ioc (huc m) T).toLp _
@@ -131,7 +131,7 @@ theorem exists_weakSolution_secondOrder (G : GelfandTriple V H) (B : Basis G)
     rw [← e₁ a a EventuallyEq.rfl, ← e₂ b b EventuallyEq.rfl]
     refine tendsto_nhds_unique (hconvU ℓ₁) (((tendsto_clm_of_weak hconv₂ ℓ₂).neg).congr fun j ↦ ?_)
     rw [e₁ _ _ (hU _), e₂ _ _ (hW _)]
-    exact (galerkin_secondOrder_velocity B hT (hyac _) (hyd _) v φ hφ hφc hφs).symm
+    exact (galerkin_secondOrder_velocity B hT.le (hyac _) (hyd _) v φ hφ hφs).symm
   -- Step 4b: the limit equation tested against the basis vectors `wₖ`.
   intro v φ hφ
   have hφ0 : Continuous φ := hφ.1.continuous
@@ -166,7 +166,7 @@ theorem exists_weakSolution_secondOrder (G : GelfandTriple V H) (B : Basis G)
     refine tendsto_nhds_unique hlim (hR.congr' ?_)
     filter_upwards [eventually_ge_atTop (k + 1)] with j hj
     rw [e _ _ (hU _)]
-    exact (galerkin_secondOrder_tested B hT hf u₀ u₁ (hy0 _) (hz0 _) (hyac _)
+    exact (galerkin_secondOrder_tested B hT.le hf u₀ u₁ (hy0 _) (hz0 _) (hyac _)
       (hzac _) (hyd _) (hzd _) hφ (lt_of_lt_of_le (Nat.lt_of_succ_le hj) hs.le_apply)).symm
   -- Step 5: extension to all `v ∈ V` by density of `span (wₖ)`.
   obtain ⟨Cφ, hCφ0, hCφ⟩ := exists_bound_Icc hφ0 T

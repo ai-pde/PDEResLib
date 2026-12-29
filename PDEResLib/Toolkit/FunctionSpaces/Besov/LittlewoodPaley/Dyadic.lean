@@ -67,8 +67,9 @@ variable (χ : Cutoff V)
 /-- The low-frequency cutoff `χ(2^{-N} ξ)`. -/
 def low (N : ℕ) (ξ : V) : ℝ := χ (((2 : ℝ) ^ N)⁻¹ • ξ)
 
+omit [InnerProductSpace ℝ V] in
 /-- The norm of `((2 : ℝ) ^ N)⁻¹ • ξ` equals `‖ξ‖ / 2 ^ N`. -/
-theorem norm_inv_two_pow_smul (N : ℕ) (ξ : V) :
+theorem norm_inv_two_pow_smul [NormedSpace ℝ V] (N : ℕ) (ξ : V) :
     ‖((2 : ℝ) ^ N)⁻¹ • ξ‖ = ‖ξ‖ / 2 ^ N := by
   rw [norm_smul, norm_inv, norm_pow, Real.norm_two, div_eq_inv_mul]
 

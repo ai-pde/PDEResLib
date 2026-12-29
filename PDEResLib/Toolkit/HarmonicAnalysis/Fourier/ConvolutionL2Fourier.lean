@@ -145,9 +145,10 @@ theorem conv_congr_right {f g g' : V → ℂ} (h : g =ᵐ[volume] g') : conv f g
 
 /-! ### The convolution formula for Schwartz functions -/
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- A Schwartz function is bounded. -/
-theorem bddAbove_range_norm (φ : 𝓢(V, ℂ)) : BddAbove (Set.range fun x ↦ ‖φ x‖) := by
+theorem bddAbove_range_norm [NormedSpace ℝ V]
+    (φ : 𝓢(V, ℂ)) : BddAbove (Set.range fun x ↦ ‖φ x‖) := by
   refine ⟨‖φ.toBoundedContinuousFunction‖, ?_⟩
   rintro _ ⟨x, rfl⟩
   have := φ.toBoundedContinuousFunction.norm_coe_le_norm x

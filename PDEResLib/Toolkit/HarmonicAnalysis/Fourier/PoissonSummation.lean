@@ -38,7 +38,6 @@ open scoped FourierTransform RealInnerProductSpace SchwartzMap
 
 namespace PoissonSummation
 
-set_option linter.unusedSectionVars false
 
 variable {ι : Type*} [Fintype ι]
 
@@ -396,22 +395,23 @@ noncomputable def torusLiftCM (hf : Continuous f) (hC : ∀ x, ‖f x‖ ≤ C *
 
 /-! ### Integrability -/
 
-/-- Assume `f` is continuous, `∀ x, ‖f x‖ ≤ C * ((1 + ‖x‖) ^ N)⁻¹`, and `Fintype.card ι < N`. Then
-`f` is integrable. -/
-lemma integrable_of_decay (hf : Continuous f) (hC : ∀ x, ‖f x‖ ≤ C * ((1 + ‖x‖) ^ N)⁻¹)
+/-- Assume `f` is almost everywhere strongly measurable, `∀ x, ‖f x‖ ≤ C * ((1 + ‖x‖) ^ N)⁻¹`, and
+`Fintype.card ι < N`. Then `f` is almost everywhere strongly measurable. -/
+lemma integrable_of_decay (hf : AEStronglyMeasurable f) (hC : ∀ x, ‖f x‖ ≤ C * ((1 + ‖x‖) ^ N)⁻¹)
     (hN : Fintype.card ι < N) : Integrable f := by
   have hint : Integrable fun x : EuclideanSpace ℝ ι ↦ C * (1 + ‖x‖) ^ (-(N : ℝ)) :=
     (integrable_one_add_norm (E := EuclideanSpace ℝ ι) (μ := volume)
       (by rw [finrank_euclideanSpace]; exact_mod_cast hN)).const_mul C
-  refine hint.mono' hf.aestronglyMeasurable (Filter.Eventually.of_forall fun x ↦ ?_)
+  refine hint.mono' hf (Filter.Eventually.of_forall fun x ↦ ?_)
   rw [Real.rpow_neg (by positivity), Real.rpow_natCast]
   exact hC x
 
 /-- The character-twisted integrand `x ↦ 𝐞(-⟪x, k⟫) f(x)`. -/
-lemma integrable_char_mul (hf : Continuous f) (hC : ∀ x, ‖f x‖ ≤ C * ((1 + ‖x‖) ^ N)⁻¹)
+lemma integrable_char_mul (hf : AEStronglyMeasurable f) (hC : ∀ x, ‖f x‖ ≤ C * ((1 + ‖x‖) ^ N)⁻¹)
     (hN : Fintype.card ι < N) (k : ι → ℤ) :
     Integrable fun x : EuclideanSpace ℝ ι ↦ 𝐞 (-⟪x, latticePt k⟫) • f x :=
-  (Real.fourierIntegral_convergent_iff (latticePt k)).2 (integrable_of_decay hf hC hN)
+  (Real.fourierIntegral_convergent_iff (latticePt k)).2
+    (integrable_of_decay hf hC hN)
 
 /-- `fun x : EuclideanSpace ℝ ι ↦ 𝐞 (-⟪x, latticePt k⟫)` is continuous. -/
 lemma continuous_char (k : ι → ℤ) :
@@ -513,7 +513,8 @@ theorem mFourierCoeff_torusLift (hf : Continuous f) (hC : ∀ x, ‖f x‖ ≤ C
     simp only [latticeEquiv_apply_coe]
   rw [step1, step2]
   simp_rw [step3]
-  rw [step4, ← integral_eq_tsum_cube G₀ (integrable_char_mul hf hC hN k), Real.fourier_eq]
+  rw [step4, ← integral_eq_tsum_cube G₀ (integrable_char_mul hf.aestronglyMeasurable hC hN k),
+    Real.fourier_eq]
 
 /-! ### Poisson summation -/
 

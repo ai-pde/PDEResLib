@@ -48,15 +48,15 @@ private theorem postVel_bracket_comparable {v vs σ : Vel d} (hσ : ‖σ‖ = 1
     linarith [bracket_le_one_add x, norm_le_bracket y, norm_le_bracket vs]
   exact ⟨hp w v (by linarith [norm_nonneg v]), hp v w (by linarith)⟩
 
-/-- Assume `0 < x`, `0 < y`, `1 ≤ R`, `x ≤ R * y`, and `y ≤ R * x`. Then `x ^ a` is bounded above
+/-- Assume `0 ≤ x`, `0 < y`, `1 ≤ R`, `x ≤ R * y`, and `y ≤ R * x`. Then `x ^ a` is bounded above
 by `R ^ |a| * y ^ a`. -/
-private theorem rpow_le_of_comparable {x y R : ℝ} (hx : 0 < x) (hy : 0 < y)
+private theorem rpow_le_of_comparable {x y R : ℝ} (hx : 0 ≤ x) (hy : 0 < y)
     (hR : 1 ≤ R) (hxy : x ≤ R * y) (hyx : y ≤ R * x) (a : ℝ) :
     x ^ a ≤ R ^ |a| * y ^ a := by
   have hRp : 0 < R := zero_lt_one.trans_le hR
   rcases le_or_gt 0 a with ha | ha
   · simpa only [Real.mul_rpow hRp.le hy.le, abs_of_nonneg ha] using
-      Real.rpow_le_rpow hx.le hxy ha
+      Real.rpow_le_rpow hx hxy ha
   · have hh : y / R ≤ x := (div_le_iff₀ hRp).2 (by rwa [mul_comm])
     have he := Real.rpow_le_rpow_of_nonpos (div_pos hy hRp) hh ha.le
     rw [Real.div_rpow hy.le hRp.le, div_eq_mul_inv, ← Real.rpow_neg hRp.le, mul_comm] at he
@@ -77,7 +77,7 @@ theorem abs_bracket_rpow_postVel_sub_le {v vs σ : Vel d} (hσ : ‖σ‖ = 1)
   let p := a - 1
   have hmax : max (bracket w ^ p) (bracket v ^ p) ≤ R ^ |p| * bracket v ^ p := by
     refine max_le
-      (rpow_le_of_comparable (bracket_pos w) (bracket_pos v) hR h₁ h₂ p) ?_
+      (rpow_le_of_comparable (bracket_pos w).le (bracket_pos v) hR h₁ h₂ p) ?_
     exact le_mul_of_one_le_left (bracket_rpow_nonneg _ _)
       (Real.one_le_rpow hR (abs_nonneg _))
   have habs : |bracket w - bracket v| ≤ ‖w - v‖ := by
@@ -456,7 +456,7 @@ theorem NonCutoff.HasAngularTailBound.exists_collisionDifferenceEnergyWith_brack
         have hwz : bracket w ≤ (6 * bracket vs) * bracket z :=
           hx w z (by linarith [norm_le_norm_sub_add w vs, norm_nonneg z, norm_nonneg vs])
         have hq' : q w ^ 2 ≤ 6 ^ |2 * a| * bracket vs ^ |2 * a| * bracket z ^ (2 * a) := by
-          have hh := rpow_le_of_comparable (bracket_pos w) (bracket_pos z)
+          have hh := rpow_le_of_comparable (bracket_pos w).le (bracket_pos z)
             (show 1 ≤ 6 * bracket vs by linarith [one_le_bracket vs]) hwz hzw (2 * a)
           unfold q
           rw [← Real.rpow_natCast, ← Real.rpow_mul (bracket_pos w).le,

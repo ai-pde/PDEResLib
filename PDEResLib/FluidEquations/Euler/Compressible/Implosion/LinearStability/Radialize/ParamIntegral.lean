@@ -22,7 +22,6 @@ space.
 open MeasureTheory Metric Filter Topology Set
 open scoped ContDiff
 
-set_option linter.unusedSectionVars false
 
 noncomputable section
 

@@ -232,7 +232,7 @@ theorem boot_low_deriv_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
   obtain ⟨Cl, hCl⟩ := B.cross_micro_loss Q Wt hQ k' hk'e hηl ν (H.ϖ (k' + 1) η) hν0 hν1
     (H.ϖ_pos _ _)
   obtain ⟨Cc, hCc⟩ := B.cross_macro_loss Q Wt hQ (2 * P.k) (even_two_mul _) hηl ν ϖ0 hν0 hν1
-    hϖ00
+    hϖ00.le
   have hCγ := E.Cγ_pos
   set u := E.Cγ / 24 with hu
   have hu0 : 0 < u := by positivity
@@ -345,7 +345,7 @@ theorem boot_low_deriv_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
   have hfin : B'.YkLamNormSq Q Wt s ν (2 * P.k + 1 + 1) η (Fm s) < ⊤ := by
     refine ENNReal.sum_lt_top.2 fun p _ ↦ ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_
     exact B'.YLamNormSq_lt_top_ml Q (B'.isPhaseRegular_Dab Wt hgl hs0 p.1 p.2) hs0
-  have hLs := YkLamNorm_le_succ_bs B' Q Wt s hν0 hν1 (2 * P.k + 1) η hfin
+  have hLs := YkLamNorm_le_succ_bs B' Q Wt s hν0 hν1 (2 * P.k + 1) η hfin.ne
   have hI0 : 2 * kappa * (H.ϖZ * I0) ≤ (2 * kappa * H.ϖZ * |Cc|) * x0 * L := by
     have hL1 : 0 ≤ B'.YkLamNorm Q Wt s ν (2 * P.k + 1) η (Fm s) :=
       B'.YkLamNorm_nonneg_ml Q Wt _ _ _ _ _

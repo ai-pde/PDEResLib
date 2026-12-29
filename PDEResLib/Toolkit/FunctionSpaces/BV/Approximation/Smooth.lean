@@ -93,9 +93,10 @@ private def smulTest (ψ : E → ℝ) (hψ : ContDiff ℝ ∞ ψ) (Φ : 𝓓(Ω,
     Φ.hasCompactSupport.mono (support_smul_subset_right ψ Φ),
     (tsupport_smul_subset_right ψ Φ).trans Φ.tsupport_subset⟩
 
-omit [CompleteSpace F] in
+omit [CompleteSpace F] [μ.IsAddHaarMeasure] [InnerProductSpace ℝ F] in
 /-- `|ρ ⋆ (ψ Φ)| ≤ ρ ⋆ ψ` if `ψ ≥ 0` and `|Φ| ≤ 1`. -/
-private theorem norm_normed_convolution_smul_le (φ : ContDiffBump (0 : E)) {ψ : E → ℝ}
+private theorem norm_normed_convolution_smul_le [NormedSpace ℝ F] [IsFiniteMeasureOnCompacts μ]
+    (φ : ContDiffBump (0 : E)) {ψ : E → ℝ}
     (hψ : Continuous ψ) (hψc : HasCompactSupport ψ) (hψ0 : ∀ x, 0 ≤ ψ x) {Φ : E → HSHom E F}
     (hΦ : ∀ x, ‖Φ x‖ ≤ 1) (x : E) : ‖(ρ[φ]⋆(fun y ↦ ψ y • Φ y)) x‖ ≤ (ρ[φ]⋆ψ) x := by
   refine norm_integral_le_of_norm_le (hψc.convolutionExists_right (ContinuousLinearMap.lsmul ℝ ℝ)

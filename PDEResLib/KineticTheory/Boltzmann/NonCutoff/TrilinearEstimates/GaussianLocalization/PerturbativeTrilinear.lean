@@ -529,7 +529,7 @@ theorem eLpNorm_two_bracket_mul_eq (a : ℝ) {f : V → ℝ}
     Real.norm_eq_abs, sq_abs, mul_pow, ← Real.rpow_natCast, ← Real.rpow_mul (bracket_pos v).le]
   congr 2
   norm_num
-  ring
+  ring_nf
 
 /-- Theorem 1.2 of AMUXY JFA (2012) on the finite-energy real Schwartz
 core, with the three input terms in the same norm form as in the paper. -/

@@ -709,21 +709,21 @@ theorem cross_dM (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even k) {η : 
 /-- **BCGJVY Proposition 7.1, (7.1c)** (the macro forcing costs one derivative of `F̃_m`):
 `|⟨W, (−I₁, −I₂, I₂)(F̃_m)⟩_{X^k_η}| ≲ ‖F̃_m‖_{Y^{k+1}_{Λ,η}} ‖W‖_{X^k_η}`. -/
 theorem cross_macro_loss (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even k) {η : ℝ}
-    (hη : η ≤ etaBar B.r) (ν ϖ : ℝ) (hν : 0 < ν) (hν1 : ν ≤ 1) (hϖ : 0 < ϖ) :
+    (hη : η ≤ etaBar B.r) (ν ϖ : ℝ) (hν : 0 < ν) (hν1 : ν ≤ 1) (hϖ : 0 ≤ ϖ) :
     ∃ C : ℝ, ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ W, IsMacroRegular η W →
       ∀ g, IsPhaseRegular η g → B'.projMicro s g = g →
       |XnInner Wt k η ϖ W (B'.microForcing s g)| ≤
         C * B'.YkLamNorm Q Wt s ν (k + 1) η g * XnNorm Wt k η ϖ W := by
   have _ := hη
-  obtain ⟨C, hC0, hC⟩ := CrossAux.XnSq_microForcing_le B Q Wt hQ hk η ν ϖ hν hν1 hϖ.le
+  obtain ⟨C, hC0, hC⟩ := CrossAux.XnSq_microForcing_le B Q Wt hQ hk η ν ϖ hν hν1 hϖ
   refine ⟨√C, fun B' hB' s hs W hW g hg _ ↦ ?_⟩
   obtain ⟨hFi, hFle⟩ := hC B' hB' s hs g hg
   have hWi : Integrable (CrossAux.xI Wt k η ϖ W W) := by
     obtain ⟨m, rfl⟩ := hk
-    have h := (FMAux.integrand_facts Wt m η ϖ hϖ.le hW).2
+    have h := (FMAux.integrand_facts Wt m η ϖ hϖ hW).2
     rw [← two_mul]
     exact h
-  have h := CrossAux.abs_XnInner_le Wt hk η hϖ.le hWi hFi
+  have h := CrossAux.abs_XnInner_le Wt hk η hϖ hWi hFi
   have hL0 := B'.YkLamNorm_nonneg_ml Q Wt s ν (k + 1) η g
   have hF : XnNorm Wt k η ϖ (B'.microForcing s g) ≤ √C * B'.YkLamNorm Q Wt s ν (k + 1) η g := by
     rw [XnNorm, ← Real.sqrt_sq hL0, ← Real.sqrt_mul hC0]
@@ -755,7 +755,7 @@ theorem cross_micro_loss (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even k
   set N₁ := B'.YkNorm Wt s ν (k + 1) η (B'.FM s W) with hN₁
   have hL0 : 0 ≤ L := B'.YkLamNorm_nonneg_ml Q Wt s ν k η g
   have hN0 : 0 ≤ N := B'.YkNorm_nonneg_ml Wt s ν k η _
-  have hNN : N ≤ N₁ := CrossAux.YkNorm_le_succ B' Wt s hν hν1 k η hfin
+  have hNN : N ≤ N₁ := CrossAux.YkNorm_le_succ B' Wt s hν hν1 k η hfin.ne
   have hνp : 0 ≤ ν ^ (-(1 / 2 : ℝ)) := Real.rpow_nonneg hν.le _
   have h1 := hCt ν hν hν1 B' hB' s hs W hW g hg hm
   have h2 := hCx B' hB' s hs (B'.FM s W) hFS hfin g hg

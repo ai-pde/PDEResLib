@@ -124,8 +124,10 @@ theorem integrable_comp_of_lipschitzWith {ν : Measure E} [IsFiniteMeasure ν]
 
 omit [BorelSpace E] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] [InnerProductSpace ℝ H]
   [FiniteDimensional ℝ H] in
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- A Lipschitz function of a locally integrable function is locally integrable. -/
-theorem locallyIntegrableOn_comp_of_lipschitzWith (hG : LipschitzWith L G)
+theorem locallyIntegrableOn_comp_of_lipschitzWith [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (hG : LipschitzWith L G)
     (hu : LocallyIntegrableOn u Ω μ) : LocallyIntegrableOn (G ∘ u) Ω μ := by
   refine (locallyIntegrableOn_iff Ω.isOpen.isLocallyClosed).2 fun K hKΩ hK ↦ ?_
   have : IsFiniteMeasure (μ.restrict K) := ⟨by simpa using hK.measure_lt_top⟩

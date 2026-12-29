@@ -183,8 +183,10 @@ theorem _root_.ContDiffBump.normed_le_div_rOut_pow (f : ContDiffBump (0 : E)) {K
   refine (f.normed_le_div_measure_closedBall_rOut μ K hK x).trans (le_of_eq ?_)
   rw [Measure.addHaar_real_closedBall' μ _ f.rOut_pos.le, div_div, mul_comm]
 
+omit [μ.IsAddHaarMeasure] in
 /-- The derivative of a normed bump function vanishes outside `closedBall 0 rOut`. -/
-theorem _root_.ContDiffBump.fderiv_normed_eq_zero (f : ContDiffBump (0 : E)) {z : E}
+theorem _root_.ContDiffBump.fderiv_normed_eq_zero [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    (f : ContDiffBump (0 : E)) {z : E}
     (hz : f.rOut < ‖z‖) : fderiv ℝ (f.normed μ) z = 0 := by
   by_contra hne
   have := (support_fderiv_subset ℝ (f := f.normed μ)) hne

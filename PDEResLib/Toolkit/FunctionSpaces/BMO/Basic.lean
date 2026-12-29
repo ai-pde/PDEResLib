@@ -20,7 +20,7 @@ centre `c` and half-side `r`). `Ω = univ` gives `BMO(ℝⁿ)`. Balls give an eq
 * `meanOsc_le_two_mul` — `⨍_s |f − f_s| ≤ 2 ⨍_s |f − a|` for every constant `a`;
 * seminorm algebra: `seminormOn_mono`, `seminormOn_add_le`, `seminormOn_smul`,
   `seminormOn_add_const`, `seminormOn_congr_ae`; invariance under translations and dilations;
-* `seminorm_le_of_ae_norm_le`, `memBMO_of_ae_norm_le` — `L^∞ ⊂ BMO`, `‖f‖_BMO ≤ 2 ‖f‖_∞`;
+* `seminormOn_le_of_ae_norm_le`, `memBMOOn_of_ae_norm_le` — `L^∞ ⊂ BMO`, `‖f‖_BMO ≤ 2 ‖f‖_∞`;
 * `meanOsc_ball_le` — mean oscillation over balls is controlled by the (cube) BMO seminorm;
 * `seminormOn_le_liminf` — lower semicontinuity under `L¹_loc` convergence;
 * `BMO.Space n F` — `BMO(ℝⁿ)` (a.e.-classes) with its seminorm; `seminorm_eq_zero_iff`: the null
@@ -33,8 +33,6 @@ centre `c` and half-side `r`). `Ω = univ` gives `BMO(ℝⁿ)`. Balls give an eq
 open MeasureTheory Filter Topology
 open scoped ENNReal
 
--- `F` is a Banach space throughout; several auxiliary lemmas do not use completeness.
-set_option linter.unusedSectionVars false
 
 noncomputable section
 

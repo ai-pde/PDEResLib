@@ -53,9 +53,9 @@ theorem contDiff_augField {g : E × ℝ × ℝ → E} (hg : ContDiff ℝ 1 g) :
   hg.prodMk contDiff_const
 
 /-- The derivative of the augmented field: `D (augField g) p = (Dg p, 0)`. -/
-theorem hasFDerivAt_augField {g : E × ℝ × ℝ → E} (hg : ContDiff ℝ 1 g) (p : E × ℝ × ℝ) :
+theorem hasFDerivAt_augField {g : E × ℝ × ℝ → E} (hg : Differentiable ℝ g) (p : E × ℝ × ℝ) :
     HasFDerivAt (augField g) ((fderiv ℝ g p).prod 0) p :=
-  (hg.differentiable one_ne_zero p).hasFDerivAt.prodMk (hasFDerivAt_const _ _)
+  (hg p).hasFDerivAt.prodMk (hasFDerivAt_const _ _)
 
 /-- The cut-off field `(y, ε, τ) ↦ (χ(y, ε, τ) • g (y, ε, τ), 0, 1)`. -/
 def cutoffField (g : E × ℝ × ℝ → E) (χ : E × ℝ × ℝ → ℝ) (p : E × ℝ × ℝ) : E × ℝ × ℝ :=
@@ -420,7 +420,8 @@ theorem exists_flow_along_solution {g : E × ℝ × ℝ → E} (hg : ContDiff �
   have hDFeq : ∀ t ∈ Icc a b,
       fderiv ℝ F (φ t (y₀, 0, 0)) = (fderiv ℝ g (ybar t, 0, t)).prod 0 := by
     intro t ht
-    rw [href t ht, (hFeq' (c t) (hcR t ht)).fderiv_eq, (hasFDerivAt_augField hg (c t)).fderiv]
+    rw [href t ht, (hFeq' (c t) (hcR t ht)).fderiv_eq,
+      (hasFDerivAt_augField (hg.differentiable one_ne_zero) (c t)).fderiv]
   have hAeq : ∀ t ∈ Icc a b,
       At t = (fderiv ℝ g (ybar t, 0, t)).comp (ContinuousLinearMap.inl ℝ E (ℝ × ℝ)) := by
     intro t ht

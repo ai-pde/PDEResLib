@@ -29,7 +29,6 @@ its `x`-derivatives are continuous, hence uniformly bounded for `y ∈ [a, b]`).
 open MeasureTheory Metric Filter Topology Set intervalIntegral
 open scoped ContDiff
 
-set_option linter.unusedSectionVars false
 
 namespace ParametricIntervalIntegral
 

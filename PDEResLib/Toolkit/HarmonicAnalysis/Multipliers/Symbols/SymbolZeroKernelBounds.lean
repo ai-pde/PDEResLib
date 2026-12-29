@@ -117,9 +117,10 @@ theorem norm_fderiv_fourierInv_le {f : V → E} (hf : Differentiable ℝ (𝓕 f
 
 /-! ### Derivatives of continuous linear maps vanish from order `2` on -/
 
-omit [MeasurableSpace V] [FiniteDimensional ℝ V] [BorelSpace V] in
+omit [MeasurableSpace V] [FiniteDimensional ℝ V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- The derivatives of a linear map of order two and higher vanish. -/
-theorem iteratedFDeriv_clm_add_two {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+theorem iteratedFDeriv_clm_add_two [NormedSpace ℝ V]
+    {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     (L : V →L[ℝ] G) (n : ℕ) (x : V) : iteratedFDeriv ℝ (n + 2) (L : V → G) x = 0 := by
   induction n generalizing x with
   | zero =>
@@ -136,9 +137,10 @@ theorem iteratedFDeriv_clm_add_two {G : Type*} [NormedAddCommGroup G] [NormedSpa
     rw [iteratedFDeriv_succ_eq_comp_left, Function.comp_apply, h2, fderiv_fun_const]
     exact LinearIsometryEquiv.map_zero _
 
-omit [MeasurableSpace V] [FiniteDimensional ℝ V] [BorelSpace V] in
+omit [MeasurableSpace V] [FiniteDimensional ℝ V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- Derivatives vanish where the function vanishes on a ball. -/
-theorem iteratedFDeriv_eq_zero_of_ball {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+theorem iteratedFDeriv_eq_zero_of_ball [NormedSpace ℝ V]
+    {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     {g : V → G} {w : V} {r : ℝ} (hr : 0 < r) (h : ∀ v ∈ ball w r, g v = 0) (N : ℕ) :
     iteratedFDeriv ℝ N g w = 0 := by
   have hev : g =ᶠ[𝓝 w] fun _ ↦ 0 := by

@@ -105,15 +105,16 @@ section DualityNorm
 variable [MeasurableSpace α] {μ : Measure α}
 
 /-- Bounded measurable functions are integrable on a finite measure space. -/
-theorem integrable_of_bounded_measurable [IsFiniteMeasure μ] {f : α → ℝ} (hf : Measurable f)
+theorem integrable_of_bounded_measurable [IsFiniteMeasure μ] {f : α → ℝ}
+    (hf : AEStronglyMeasurable f μ)
     {B : ℝ} (hB : ∀ x, |f x| ≤ B) : Integrable f μ :=
-  (memLp_top_of_bound hf.aestronglyMeasurable B (Eventually.of_forall fun x ↦ by
+  (memLp_top_of_bound hf B (Eventually.of_forall fun x ↦ by
     simpa [Real.norm_eq_abs] using hB x)).integrable le_top
 
 /-- Bounded measurable functions are in every `L^p` on a finite measure space. -/
-theorem memLp_of_bounded_measurable [IsFiniteMeasure μ] {f : α → ℝ} (hf : Measurable f)
+theorem memLp_of_bounded_measurable [IsFiniteMeasure μ] {f : α → ℝ} (hf : AEStronglyMeasurable f μ)
     {B : ℝ} (hB : ∀ x, |f x| ≤ B) (p : ℝ≥0∞) : MemLp f p μ :=
-  MemLp.of_bound hf.aestronglyMeasurable B (Eventually.of_forall fun x ↦ by
+  MemLp.of_bound hf B (Eventually.of_forall fun x ↦ by
     simpa [Real.norm_eq_abs] using hB x)
 
 /-- **Duality-norm lemma.** If `g` is integrable and `|∫ f g| ≤ C ‖f‖_{L^p}` for every bounded
@@ -145,7 +146,7 @@ theorem eLpNorm_le_of_forall_integral_mul_le [IsFiniteMeasure μ] {p q : ℝ≥0
     rw [abs_of_nonneg (hnn N x)]
     exact Real.rpow_le_rpow (trunc_nonneg g (Nat.cast_nonneg N) x) (min_le_right _ _) hqr0.le
   have hint : ∀ N : ℕ, Integrable (fun x ↦ (min |g x| (N : ℝ)) ^ q.toReal) μ := fun N ↦
-    integrable_of_bounded_measurable (hmeas N) (hbdd N)
+    integrable_of_bounded_measurable (hmeas N).aestronglyMeasurable (hbdd N)
   -- the key estimate `I_N ≤ C^q`
   have hIN : ∀ N : ℕ, ∫ x, (min |g x| (N : ℝ)) ^ q.toReal ∂μ ≤ C ^ q.toReal := by
     intro N
@@ -168,13 +169,13 @@ theorem eLpNorm_le_of_forall_integral_mul_le [IsFiniteMeasure μ] {p q : ℝ≥0
       (le_abs_self _).trans (h f hfm ⟨_, hfB⟩)
     -- `‖f‖_p ≤ I^{1/p}`
     have h3 : (eLpNorm f p μ).toReal ≤ I ^ (1 / p.toReal) := by
-      have hfp : MemLp f p μ := memLp_of_bounded_measurable hfm hfB p
+      have hfp : MemLp f p μ := memLp_of_bounded_measurable hfm.aestronglyMeasurable hfB p
       rw [hfp.eLpNorm_eq_integral_rpow_norm hp0 hpt, ENNReal.toReal_ofReal (by positivity),
         one_div]
       refine Real.rpow_le_rpow (integral_nonneg fun x ↦ by positivity) ?_
         (inv_nonneg.mpr hpr0.le)
       refine integral_mono ?_ (hint N) fun x ↦ ?_
-      · refine integrable_of_bounded_measurable (hfm.norm.pow_const _)
+      · refine integrable_of_bounded_measurable (hfm.norm.pow_const _).aestronglyMeasurable
           (B := ((N : ℝ) ^ (q.toReal - 1)) ^ p.toReal) fun x ↦ ?_
         rw [abs_of_nonneg (by positivity), Real.norm_eq_abs]
         exact Real.rpow_le_rpow (abs_nonneg _) (hfB x) hpr0.le
@@ -523,17 +524,18 @@ theorem apply_eq_integral_simpleFunc (s : Lp.simpleFunc ℝ p μ) :
 /-- `Λ f = ∫ f g` for every bounded measurable `f`. -/
 theorem apply_eq_integral_of_bounded {f : α → ℝ} (hf : Measurable f) {B : ℝ} (hB0 : 0 ≤ B)
     (hB : ∀ x, |f x| ≤ B) :
-    Λ ((memLp_of_bounded_measurable hf hB p).toLp f) = ∫ x, f x * repFun hpt Λ x ∂μ := by
+    Λ ((memLp_of_bounded_measurable hf.aestronglyMeasurable hB p).toLp f) =
+        ∫ x, f x * repFun hpt Λ x ∂μ := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ p)).ne'
   have hpr : 0 < p.toReal := ENNReal.toReal_pos hp0 hpt
-  set hfp : MemLp f p μ := memLp_of_bounded_measurable hf hB p
+  set hfp : MemLp f p μ := memLp_of_bounded_measurable hf.aestronglyMeasurable hB p
   set sf : ℕ → SimpleFunc α ℝ := hf.stronglyMeasurable.approxBounded B with hsf
   have hbound : ∀ n x, ‖sf n x‖ ≤ B := fun n x ↦
     hf.stronglyMeasurable.norm_approxBounded_le hB0 n x
   have htend : ∀ x, Tendsto (fun n ↦ sf n x) atTop (𝓝 (f x)) := fun x ↦
     hf.stronglyMeasurable.tendsto_approxBounded_of_norm_le (by simpa [Real.norm_eq_abs] using hB x)
   have hmem : ∀ n, MemLp (sf n) p μ := fun n ↦
-    memLp_of_bounded_measurable (sf n).measurable (B := B)
+    memLp_of_bounded_measurable ((sf n).measurable).aestronglyMeasurable (B := B)
       (fun x ↦ by simpa [Real.norm_eq_abs] using hbound n x) p
   -- `Λ (sf n) → Λ f`
   have h1 : Tendsto (fun n ↦ Λ ((hmem n).toLp (sf n))) atTop (𝓝 (Λ (hfp.toLp f))) := by
@@ -602,9 +604,10 @@ theorem memLp_repFun {q : ℝ≥0∞} [ENNReal.HolderConjugate p q] (hp1 : 1 < p
   rintro f hf ⟨B, hB⟩
   have hB' : ∀ x, |f x| ≤ max B 0 := fun x ↦ (hB x).trans (le_max_left _ _)
   rw [← apply_eq_integral_of_bounded hpt Λ hf (le_max_right _ _) hB']
-  calc |Λ ((memLp_of_bounded_measurable hf hB' p).toLp f)|
-      = ‖Λ ((memLp_of_bounded_measurable hf hB' p).toLp f)‖ := (Real.norm_eq_abs _).symm
-    _ ≤ ‖Λ‖ * ‖(memLp_of_bounded_measurable hf hB' p).toLp f‖ := Λ.le_opNorm _
+  calc |Λ ((memLp_of_bounded_measurable hf.aestronglyMeasurable hB' p).toLp f)|
+      = ‖Λ ((memLp_of_bounded_measurable hf.aestronglyMeasurable hB' p).toLp f)‖ :=
+      (Real.norm_eq_abs _).symm
+    _ ≤ ‖Λ‖ * ‖(memLp_of_bounded_measurable hf.aestronglyMeasurable hB' p).toLp f‖ := Λ.le_opNorm _
     _ = ‖Λ‖ * (eLpNorm f p μ).toReal := by rw [Lp.norm_toLp]
 
 /-- The representing element `g ∈ L^q` of `Λ`. -/

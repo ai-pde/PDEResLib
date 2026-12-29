@@ -77,12 +77,14 @@ theorem norm_fracDiffQuot_bilin_le (Φ : G₁ →L[ℝ] G₂ →L[ℝ] G₃) (φ
         exact (norm_add_le _ _).trans (add_le_add (Φ.le_opNorm₂ _ _) (Φ.le_opNorm₂ _ _))
     _ = _ := by ring
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Bilinear Lipschitz multipliers on a set**: for a continuous bilinear map `Φ`, `φ`
 `L`-Lipschitz on `Ω` with `‖φ‖ ≤ M` on `Ω` (`Ω` null-measurable), `1 ≤ p < ∞` and `g` a.e.
 strongly measurable on `Ω`,
 `[Φ(φ, g)]_{W^{s,p}(Ω)} ≤ ‖Φ‖ (M [g]_{W^{s,p}(Ω)} + ‖κ_{L,2M}‖_{Lᵖ} ‖g‖_{Lᵖ(Ω)})`, with the
 kernel `κ_{L,2M} = PDEResLib.fracLipKernel p s L (2M)`. -/
-theorem fracDiffENorm_bilin_le_of_lipschitzOnWith (Φ : G₁ →L[ℝ] G₂ →L[ℝ] G₃) (hp : 1 ≤ p)
+theorem fracDiffENorm_bilin_le_of_lipschitzOnWith [μ.IsAddLeftInvariant] [SigmaFinite μ]
+    (Φ : G₁ →L[ℝ] G₂ →L[ℝ] G₃) (hp : 1 ≤ p)
     (hp' : p ≠ ⊤) {Ω : Set E} (hΩ : NullMeasurableSet Ω μ) {φ : E → G₁} {L M : ℝ≥0}
     (hφL : LipschitzOnWith L φ Ω) (hφM : ∀ x ∈ Ω, ‖φ x‖ ≤ M) {g : E → G₂}
     (hg : AEStronglyMeasurable g (μ.restrict Ω)) :

@@ -26,8 +26,7 @@ Here `Df = weakFDeriv μ ⊤ f` is measured pointwise in the operator norm. The 
   local sup and Hölder estimates (Morrey's inequality).
 * `PDEResLib.MemWkp.exists_holderWith_ae_eq`: a representative which is `HolderWith` with exponent
   `1 - n/p` and bounded by `μ(B(0, 1))^{-1/p} (‖f‖_{Lᵖ} + (1 - n/p)⁻¹ ‖Df‖_{Lᵖ})`;
-  `PDEResLib.MemWkp.exists_memHolder_ae_eq` and the bound on Mathlib's `eHolderNorm`,
-  `PDEResLib.MemWkp.exists_eHolderNorm_le`.
+  the bound on Mathlib's `eHolderNorm` is `PDEResLib.MemWkp.exists_eHolderNorm_le`.
 * `PDEResLib.MemWkp.eLpNorm_top_le`: `W^{1,p}(E; F) ⊆ L^∞(E; F)` with the explicit bound.
 * `PDEResLib.MemWkp.tendsto_sub_div_rpow`, `PDEResLib.MemWkp.tendsto_secondDiff_div_rpow`: at
   every point, `‖g (x + h) - g x‖` and `‖g (x + h) + g (x - h) - 2 g x‖` are `o(‖h‖^{1 - n/p})`,
@@ -267,9 +266,10 @@ theorem MemWkp.exists_continuous_ae_eq_estimates (hf : MemWkp μ ⊤ p 1 f) (hp1
     refine le_of_tendsto_of_tendsto' ((continuous_eNorm.tendsto _).comp ((hg x).sub (hg y))) ?_ hk
     simpa using ENNReal.Tendsto.const_mul (tendsto_const_nhds.add hψD) (Or.inr hKt)
 
-omit [BorelSpace E] in
+omit [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- Dividing by `μ(B(0, 1))^{1/p}`: `A X ≤ Y` gives `X ≤ μ(B(0, 1))^{-1/p} Y`. -/
-theorem le_rpow_neg_mul_of_mul_le {X Y : ℝ≥0∞} {P : ℝ}
+theorem le_rpow_neg_mul_of_mul_le [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCompacts μ]
+    {X Y : ℝ≥0∞} {P : ℝ}
     (h : μ (ball (0 : E) 1) ^ (1 / P) * X ≤ Y) : X ≤ μ (ball (0 : E) 1) ^ (-(1 / P)) * Y := by
   have hB1 : 0 < μ (ball (0 : E) 1) := measure_ball_pos μ 0 one_pos
   have hA0 : μ (ball (0 : E) 1) ^ (1 / P) ≠ 0 := (ENNReal.rpow_pos hB1 measure_ball_lt_top.ne).ne'

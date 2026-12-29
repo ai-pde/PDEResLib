@@ -162,7 +162,7 @@ private theorem hardyBall_exchange {q R : ℝ} (hq₀ : 0 < q) (hR : 0 < R)
 
 /-- For a small constant, the returning term is at most half of the left side. -/
 private theorem hardyBall_small_return {q R : ℝ} (hR : 0 < R)
-    (hsmall : (6 / q) * R ^ (q - 3) < 1 / 2) :
+    (hsmall : (6 / q) * R ^ (q - 3) ≤ 1 / 2) :
     let ω := volume (ball (0 : V) 1)
     let c := (ENNReal.ofReal (R ^ (3 : ℝ)) * ω)⁻¹
     let D := ENNReal.ofReal (3 / q * R ^ q) * ω
@@ -183,7 +183,7 @@ private theorem hardyBall_small_return {q R : ℝ} (hR : 0 < R)
   apply ENNReal.ofReal_le_ofReal
   rw [show 2 * (3 / q * R ^ q / R ^ (3 : ℝ)) =
       (6 / q) * (R ^ q / R ^ (3 : ℝ)) by ring, ← Real.rpow_sub hR]
-  exact hsmall.le
+  exact hsmall
 
 /-- Pointwise form of the local Hardy inequality, before the integration in `x`. -/
 private theorem hardyBall_one_point {q R : ℝ} (hq₀ : 0 < q) (hR : 0 < R) {f : V → ℝ}
@@ -269,7 +269,7 @@ theorem exists_lintegral_norm_rpow_sq_le_fractional_difference {q : ℝ}
     hardyBall_one_point hq₀ hR hf x hx
   have hSwap : (∫⁻ x, ∫⁻ y, T x y) ≤ D * ∫⁻ y, H y :=
     hardyBall_exchange hq₀ hR hf
-  have hcoef : 2 * c * D ≤ ENNReal.ofReal (1 / 2) := hardyBall_small_return hR hsmall
+  have hcoef : 2 * c * D ≤ ENNReal.ofReal (1 / 2) := hardyBall_small_return hR hsmall.le
   have hMain : (∫⁻ x, H x) ≤
       2 * c * (A * (∫⁻ x, ∫⁻ y, F x y) + D * ∫⁻ x, H x) := by
     have h := lintegral_mono_ae ((eventually_vel_ne (0 : V)).mono hOne)

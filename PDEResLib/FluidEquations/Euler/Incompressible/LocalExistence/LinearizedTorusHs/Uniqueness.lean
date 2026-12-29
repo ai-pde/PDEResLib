@@ -79,7 +79,7 @@ theorem linEuler_uniqueness (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T : ℝ}
     have hwσ : w τ ∈ solenoidal d s := (u₁ τ - u₂ τ).property
     rw [hgτ]
     exact re_inner_leray_transport_self hs hv.1 hv.2 (mem_solenoidal.mp hwσ).2
-  have hE := ae_norm_sq_eq_of_primitive hs1 hT hwm 0 hg hprim
+  have hE := ae_norm_sq_eq_of_primitive hs1 hT.le hwm 0 hg hprim
   filter_upwards [hE] with t ht
   simp only [hzero, intervalIntegral.integral_zero, mul_zero, sub_zero, map_zero, norm_zero] at ht
   have h0 : VectorField.inclusion (t := 0)

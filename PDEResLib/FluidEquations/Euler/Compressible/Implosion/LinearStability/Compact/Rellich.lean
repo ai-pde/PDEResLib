@@ -603,8 +603,8 @@ theorem exists_Iw_one_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) {k :
     {ϖ : ℝ} (hϖ : 0 < ϖ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ W : R3 → St5, IsTestField W →
       Iw 1 η 1 W ≤ C * xNormSq w.field η ϖ (2 * k) W := by
-  obtain ⟨C3, hC3⟩ := interp_B3 one_pos le_rfl η k one_pos
-  obtain ⟨C2, hC2⟩ := interp_B2 one_pos le_rfl η (n := 1) (m := 2 * k) (by omega) one_pos
+  obtain ⟨C3, hC3⟩ := interp_B3 le_rfl η k one_pos
+  obtain ⟨C2, hC2⟩ := interp_B2 le_rfl η (n := 1) (m := 2 * k) (by omega) one_pos
   obtain ⟨c, K, hc, hcK⟩ := w.comparable
   set c4 : ℝ := c ^ (4 * k)
   have hc4 : 0 < c4 := pow_pos hc _

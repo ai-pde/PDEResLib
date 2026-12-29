@@ -498,21 +498,24 @@ lemma aestronglyMeasurable_heatKernelND_mul
       AEStronglyMeasurable (fun y : E n ↦ heatKernelND α (x - y) t * g y) volume := by
   exact (integrable_heatKernelND_mul_of_L1 g hα ht hg).aestronglyMeasurable
 
-/-- For times near `t`, the heat kernel times an integrable function is measurable. -/
+/-- For times near `t`, the heat kernel times an almost everywhere strongly measurable function is
+measurable. -/
 lemma eventually_aestronglyMeasurable_heatKernelND_mul
-    {n : ℕ} {α : ℝ} (g : E n → ℝ) (hg : Integrable g volume) {x : E n} {t : ℝ} (ht : 0 < t) :
+    {n : ℕ} {α : ℝ} (g : E n → ℝ) (hg : AEStronglyMeasurable g volume) {x : E n} {t : ℝ}
+    (ht : 0 < t) :
     ∀ᶠ τ in 𝓝 t, AEStronglyMeasurable (fun y : E n ↦ heatKernelND α (x - y) τ * g y) volume := by
   filter_upwards [eventually_gt_nhds ht] with τ hτ
   have h_cont : Continuous (fun y : E n ↦ heatKernelND α (x - y) τ) := by continuity
-  exact h_cont.aestronglyMeasurable.mul hg.aestronglyMeasurable
+  exact h_cont.aestronglyMeasurable.mul hg
 
-/-- Assume `g` is integrable, `0 < α`, and `0 < t`. Then `(fun y : E n ↦ HKtND α (x - y) t * g
-y)` is almost everywhere strongly measurable with respect to `volume`. -/
+/-- Assume `g` is almost everywhere strongly measurable, `0 < α`, and `0 < t`. Then
+`(fun y : E n ↦ HKtND α (x - y) t * g y)` is almost everywhere strongly measurable with respect to
+`volume`. -/
 lemma aestronglyMeasurable_HKtND_mul
     {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ)
-    (hg : Integrable g) (hα : 0 < α) (ht : 0 < t) :
+    (hg : AEStronglyMeasurable g) (hα : 0 < α) (ht : 0 < t) :
     AEStronglyMeasurable (fun y : E n ↦ HKtND α (x - y) t * g y) volume := by
-  exact (meas_HKtND hα ht).mul hg.aestronglyMeasurable
+  exact (meas_HKtND hα ht).mul hg
 
 /-- The time derivative of the heat kernel times an integrable function is integrable. -/
 lemma integ_HKtND_mul_of_L1
@@ -523,13 +526,14 @@ lemma integ_HKtND_mul_of_L1
   exact hg.bdd_mul (c := ((n + 2) / (2 * t)) * cND n α t) (meas_HKtND hα ht)
     (Eventually.of_forall fun y ↦ pointwise_bound_HKtND ht hα)
 
-/-- Assume `g` is integrable, `0 < α`, and `0 < t`. Then `(fun y : E n ↦ g y • HKgradND α (x - y)
-t)` is almost everywhere strongly measurable with respect to `volume`. -/
+/-- Assume `g` is almost everywhere strongly measurable, `0 < α`, and `0 < t`. Then
+`(fun y : E n ↦ g y • HKgradND α (x - y) t)` is almost everywhere strongly measurable with respect
+to `volume`. -/
 lemma aestronglyMeasurable_HKgradND_mul
     {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ)
-    (hg : Integrable g) (hα : 0 < α) (ht : 0 < t) :
+    (hg : AEStronglyMeasurable g) (hα : 0 < α) (ht : 0 < t) :
     AEStronglyMeasurable (fun y : E n ↦ g y • HKgradND α (x - y) t) volume := by
-  exact hg.aestronglyMeasurable.smul (meas_HKgradND hα ht)
+  exact hg.smul (meas_HKgradND hα ht)
 
 /-- Assume `0 < α`, `0 < t`, and `g` is integrable. Then `(fun y : E n ↦ g y • HKgradND α (x - y)
 t)` is integrable. -/
@@ -538,7 +542,7 @@ lemma integ_HKgradND_mul_of_L1
     (hα : 0 < α) (ht : 0 < t)
     (hg : Integrable g) :
     Integrable (fun y : E n ↦ g y • HKgradND α (x - y) t) := by
-  have h_meas := aestronglyMeasurable_HKgradND_mul (x := x) g hg hα ht
+  have h_meas := aestronglyMeasurable_HKgradND_mul (x := x) g hg.aestronglyMeasurable hα ht
   have h_bound : ∀ᵐ y ∂volume, ‖g y • HKgradND α (x - y) t‖ ≤ ‖KgradND n α t * ‖g y‖‖ := by
     filter_upwards with y
     calc ‖g y • HKgradND α (x - y) t‖
@@ -550,12 +554,13 @@ lemma integ_HKgradND_mul_of_L1
         exact (Real.norm_of_nonneg (mul_nonneg hp (norm_nonneg _))).symm
   exact Integrable.mono (hg.norm.const_mul (KgradND n α t)) h_meas h_bound
 
-/-- The Laplacian of the heat kernel times an integrable function is measurable. -/
+/-- The Laplacian of the heat kernel times an almost everywhere strongly measurable function is
+measurable. -/
 lemma aestronglyMeasurable_HKlaplacianND_mul
     {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ)
-    (hg : Integrable g) (ht : 0 < t) (hα : 0 < α) :
+    (hg : AEStronglyMeasurable g) (ht : 0 < t) (hα : 0 < α) :
     AEStronglyMeasurable (fun y : E n ↦ HKlaplacianND α (x - y) t * g y) volume := by
-  exact (meas_HKlaplacianND hα ht).mul hg.aestronglyMeasurable
+  exact (meas_HKlaplacianND hα ht).mul hg
 
 /-- The Laplacian of the heat kernel times an integrable function is integrable. -/
 lemma integ_HKlaplacianND_mul_of_L1
@@ -592,7 +597,7 @@ lemma diff_HKgradND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht :
     ext x''
     exact mul_comm _ _
   rw [h_eq]
-  have h1 := hasFDerivAt_heatKernelND_x (x := x' - y) ht hα
+  have h1 := hasFDerivAt_heatKernelND_x (x := x' - y) ht.ne' hα.ne'
   have h_inner := (hasFDerivAt_id (𝕜 := ℝ) x').sub (hasFDerivAt_const (𝕜 := ℝ) y x')
   have h_comp_clean : HasFDerivAt (fun x'' ↦ heatKernelND α (x'' - y) t)
     (toDual ℝ (E n) (HKgradND α (x' - y) t)) x' := by
@@ -617,7 +622,7 @@ lemma hasFDerivAt_sub_const {n : ℕ} (x y : E n) :
   simp only [ContinuousLinearMap.id_apply, sub_zero]
 
 /-- The derivative of the scalar coefficient in the gradient of the heat kernel. -/
-lemma hasFDerivAt_HKgradND_coeff {n : ℕ} {α t : ℝ} (ξ : E n) (ht : 0 < t) (hα : 0 < α) :
+lemma hasFDerivAt_HKgradND_coeff {n : ℕ} {α t : ℝ} (ξ : E n) (ht : t ≠ 0) (hα : α ≠ 0) :
     HasFDerivAt (fun ξ' ↦ -(1 / (2 * α * t)) * Real.exp (-‖ξ'‖^2 / (4 * α * t)) *
         (1 / (Real.sqrt (4 * Real.pi * α * t))^n))
       (((1 / (4 * α^2 * t^2)) * Real.exp (-‖ξ‖^2 / (4 * α * t)) *
@@ -646,7 +651,8 @@ lemma hasFDerivAt_HKgradND {n : ℕ} {α t : ℝ} {y x' : E n} (ht : 0 < t) (hα
     ext x''
     rw [HKgradND_eq_derivative ht hα]
   rw [h_eq]
-  exact ((hasFDerivAt_HKgradND_coeff (x' - y) ht hα).comp x' (hasFDerivAt_sub_const x' y)).smul
+  exact ((hasFDerivAt_HKgradND_coeff (x' - y) ht.ne' hα.ne').comp x'
+    (hasFDerivAt_sub_const x' y)).smul
       (hasFDerivAt_sub_const x' y)
 
 /-- Multiplication by the fixed data value gives the spatial derivative of the weighted heat
@@ -690,7 +696,7 @@ lemma swap_t_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht
   refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le
       (Metric.ball_mem_nhds t (by positivity : 0 < t / 2)) ?_
     (integrable_heatKernelND_mul_of_L1 g hα ht hg)
-    (aestronglyMeasurable_HKtND_mul g hg hα ht)
+    (aestronglyMeasurable_HKtND_mul g hg.aestronglyMeasurable hα ht)
     (Eventually.of_forall fun y ↦ bound_HKtND_mul_loc hα ht x y g)
     (by simpa using hg.abs.const_mul (((n + 2) / t) * cND n α (t / 2)))
     (diff_HKtND_mul g ht hα)).2
@@ -708,9 +714,10 @@ lemma bound_HKgradND_mul_loc {n : ℕ} {α t : ℝ} (ht : 0 < t) (hα : 0 < α) 
   rw [norm_smul, LinearIsometryEquiv.norm_map, mul_comm]
   exact mul_le_mul_of_nonneg_right (pointwise_bound_HKgradND ht hα) (norm_nonneg _)
 
-/-- Assume `g` is integrable, `0 < α`, and `0 < t`. Then `fun y ↦ (g y) • (toDual ℝ (E n))
-(HKgradND α (x - y) t)` is almost everywhere strongly measurable with respect to `volume`. -/
-lemma meas_HKgradND_mul_dual {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (hg : Integrable g)
+/-- Assume `g` is almost everywhere strongly measurable, `0 < α`, and `0 < t`. Then
+`fun y ↦ (g y) • (toDual ℝ (E n)) (HKgradND α (x - y) t)` is almost everywhere strongly measurable
+with respect to `volume`. -/
+lemma meas_HKgradND_mul_dual {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (hg : AEStronglyMeasurable g)
     (hα : 0 < α) (ht : 0 < t) :
     AEStronglyMeasurable (fun y ↦ (g y) • (toDual ℝ (E n)) (HKgradND α (x - y) t)) volume := by
   have h_eq : (fun y ↦ (g y) • (toDual ℝ (E n)) (HKgradND α (x - y) t)) = fun y ↦
@@ -719,7 +726,8 @@ lemma meas_HKgradND_mul_dual {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) 
     exact (map_smul (toDual ℝ (E n)) (g y) (HKgradND α (x - y) t)).symm
   rw [h_eq]
   exact Continuous.comp_aestronglyMeasurable (ContinuousLinearMap.continuous
-      (toDual ℝ (E n)).toContinuousLinearMap) (aestronglyMeasurable_HKgradND_mul g hg hα ht)
+      (toDual ℝ (E n)).toContinuousLinearMap)
+      (aestronglyMeasurable_HKgradND_mul g hg hα ht)
 
 /-- Assume `0 < t`, `0 < α`, and `g` is integrable. Then the gradient of `(fun x' ↦ ∫ y,
 heatKernelND α (x' - y) t * g y ∂volume)` at `x` is the integral `∫ y, g y • HKgradND α (x - y) t
@@ -736,7 +744,7 @@ lemma swap_grad_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) 
       (μ := (volume : Measure (E n))) (Metric.ball_mem_nhds x zero_lt_one)
       (Eventually.of_forall fun x' ↦ aestronglyMeasurable_heatKernelND_mul (x := x') hα ht g hg)
       (integrable_heatKernelND_mul_of_L1 g hα ht hg)
-      (meas_HKgradND_mul_dual g hg hα ht)
+      (meas_HKgradND_mul_dual g hg.aestronglyMeasurable hα ht)
       (Eventually.of_forall fun y ↦ bound_HKgradND_mul_loc ht hα x y g)
       (hg.norm.const_mul (KgradND n α t))
       (diff_HKgradND_mul g ht hα)
@@ -797,11 +805,11 @@ lemma cont_HKhessianND {n : ℕ} {α t : ℝ} {x : E n} :
         ((innerSL ℝ).continuous.comp h_dist)).prodMk h_dist)
   exact (((continuous_const.mul h_exp).mul continuous_const).smul continuous_const).add h_term2
 
-/-- If `g` is integrable, then `fun y ↦ g y • HKhessianND α (x - y) t` is almost everywhere
-strongly measurable with respect to `volume`. -/
-lemma meas_HKhessianND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (hg : Integrable g) :
+/-- If `g` is almost everywhere strongly measurable, then `fun y ↦ g y • HKhessianND α (x - y) t` is
+almost everywhere strongly measurable with respect to `volume`. -/
+lemma meas_HKhessianND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (hg : AEStronglyMeasurable g) :
     AEStronglyMeasurable (fun y ↦ g y • HKhessianND α (x - y) t) volume :=
-  hg.aestronglyMeasurable.smul cont_HKhessianND.aestronglyMeasurable
+  hg.smul cont_HKhessianND.aestronglyMeasurable
 
 /-- Bound for the first term of the Hessian of the heat kernel. -/
 lemma norm_HKhessianND_term1 {n : ℕ} {α t : ℝ} (v : E n) (ht : 0 < t) (hα : 0 < α) :
@@ -919,7 +927,8 @@ lemma integral_trace_comm_HKhessianND {n : ℕ} {α t : ℝ} {x : E n} (g : E n 
         _ ≤ KHessianND n α t * ‖g y‖ := hy x (Metric.mem_ball_self (by norm_num))
         _ = ‖KHessianND n α t * ‖g y‖‖ := (Real.norm_of_nonneg
             (mul_nonneg h_pos (norm_nonneg _))).symm
-    exact Integrable.mono (hg.norm.const_mul (KHessianND n α t)) (meas_HKhessianND_mul g hg) h_bound
+    exact Integrable.mono (hg.norm.const_mul (KHessianND n α t))
+      (meas_HKhessianND_mul g hg.aestronglyMeasurable) h_bound
   let : CompleteSpace (E n →L[ℝ] E n) := FiniteDimensional.completeSpace ℝ _
   rw [← hTr, ← Tr.integral_comp_comm h_integ_D]
   refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
@@ -943,9 +952,10 @@ lemma swap_laplacian_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} (g : E n → 
       (F := fun x' y ↦ g y • HKgradND α (x' - y) t)
       (F' := fun x' y ↦ g y • HKhessianND α (x' - y) t)
       (μ := (volume : Measure (E n))) (Metric.ball_mem_nhds x zero_lt_one)
-      (Eventually.of_forall fun x' ↦ aestronglyMeasurable_HKgradND_mul (x := x') g hg hα ht)
+      (Eventually.of_forall fun x' ↦
+        aestronglyMeasurable_HKgradND_mul (x := x') g hg.aestronglyMeasurable hα ht)
       (integ_HKgradND_mul_of_L1 g hα ht hg)
-      (meas_HKhessianND_mul g hg)
+      (meas_HKhessianND_mul g hg.aestronglyMeasurable)
       (bound_HKhessianND_mul g ht hα)
       (hg.norm.const_mul (KHessianND n α t))
       (diff_HKlaplacianND_mul g ht hα)

@@ -50,8 +50,10 @@ private theorem ae_eq_of_restrict_top {β : Type*} {f g : E → β}
   rwa [restrict_top_eq] at h
 
 omit [μ.IsAddHaarMeasure] [Fact (1 ≤ (p : ℝ≥0∞))] in
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- An element of `W^{s,p}(E; F)` lies in `Lᵖ(E; F)` (for the measure `μ` on the whole space). -/
-private theorem memLp (u : WspSpace μ ⊤ p s F) : MemLp u p μ := by
+private theorem memLp [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (u : WspSpace μ ⊤ p s F) : MemLp u p μ := by
   have h : ∀ f : E → F, MemLp f p (μ.restrict ((⊤ : Opens E) : Set E)) → MemLp f p μ := by
     intro f hf; rwa [restrict_top_eq] at hf
   exact h _ (Lp.memLp u.toLp)

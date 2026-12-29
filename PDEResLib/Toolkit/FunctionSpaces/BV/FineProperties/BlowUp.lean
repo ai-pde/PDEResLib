@@ -65,9 +65,10 @@ theorem mem_iff_inner_pos_of_monotone {H N : Set E} (hν : ‖ν‖ = 1) (hN : �
     have h3 := (abs_le.1 ((hle hy.2).trans (min_le_left _ _))).2
     rwa [abs_of_pos hpos] at h3
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] [μ.IsAddHaarMeasure] in
 /-- Convergence of the integrals against a derivative of a test function. -/
-theorem tendsto_setIntegral_fderiv_mul_indicator {V : Opens E} {S : ℕ → Set E} {H : Set E}
+theorem tendsto_setIntegral_fderiv_mul_indicator [IsFiniteMeasureOnCompacts μ] [NormedSpace ℝ E]
+    {V : Opens E} {S : ℕ → Set E} {H : Set E}
     (hS : ∀ k, MeasurableSet (S k)) (hH : MeasurableSet H)
     (h : ∀ K ⊆ (V : Set E), IsCompact K → Tendsto (fun k ↦ μ.restrict K (S k ∆ H)) atTop (𝓝 0))
     (φ : 𝓓(V, ℝ)) (w : E) :

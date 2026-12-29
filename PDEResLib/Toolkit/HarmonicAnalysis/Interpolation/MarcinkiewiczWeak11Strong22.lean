@@ -172,17 +172,17 @@ section Inner
 
 variable {p : ℝ}
 
-/-- `∫₀^u t^{p−2} dt = u^{p−1}/(p−1)` in `ℝ≥0∞` form (`p > 1`, `u > 0`). -/
-theorem lintegral_Ioo_rpow (hp : 1 < p) {u : ℝ} (hu : 0 < u) :
+/-- `∫₀^u t^{p−2} dt = u^{p−1}/(p−1)` in `ℝ≥0∞` form (`p > 1`, `u ≥ 0`). -/
+theorem lintegral_Ioo_rpow (hp : 1 < p) {u : ℝ} (hu : 0 ≤ u) :
     ∫⁻ t in Ioo (0 : ℝ) u, ENNReal.ofReal (t ^ (p - 2)) =
       ENNReal.ofReal (u ^ (p - 1) / (p - 1)) := by
   have hp2 : -1 < p - 2 := by linarith
   have hint : IntegrableOn (fun t : ℝ ↦ t ^ (p - 2)) (Ioo 0 u) :=
-    (intervalIntegrable_iff_integrableOn_Ioo_of_le hu.le).1
+    (intervalIntegrable_iff_integrableOn_Ioo_of_le hu).1
       (intervalIntegral.intervalIntegrable_rpow' hp2)
   rw [← ofReal_integral_eq_lintegral_ofReal hint
       (ae_restrict_of_forall_mem measurableSet_Ioo fun t ht ↦ Real.rpow_nonneg ht.1.le _),
-    ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hu.le,
+    ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hu,
     integral_rpow (Or.inl hp2), Real.zero_rpow (by linarith), sub_zero,
     show p - 2 + 1 = p - 1 by ring]
 
@@ -220,7 +220,7 @@ theorem lintegral_Ioi_lt_rpow (hp : 1 < p) {u : ℝ} (hu : 0 ≤ u) :
     · rw [ite_eq_right h, indicator_of_notMem (fun h' ↦ h (mem_Iio.1 h')), zero_mul, mul_zero]
   rw [setLIntegral_congr_fun measurableSet_Ioi e, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
     lintegral_indicator measurableSet_Iio, Measure.restrict_restrict measurableSet_Iio,
-    Iio_inter_Ioi, lintegral_Ioo_rpow hp hu, ENNReal.ofReal_rpow_of_pos hu,
+    Iio_inter_Ioi, lintegral_Ioo_rpow hp hu.le, ENNReal.ofReal_rpow_of_pos hu,
     ← ENNReal.ofReal_mul hu.le, ← ENNReal.ofReal_mul (by positivity)]
   congr 1
   rw [show p = 1 + (p - 1) by ring, Real.rpow_add hu, Real.rpow_one,

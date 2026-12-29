@@ -30,7 +30,7 @@ Stated here for `k = 0`, in the sequential form of completeness for the norm
 `‖u‖_{C^{0,γ}(A)} = ‖u‖_{C(A)} + [u]_{C^{0,γ}(A)}` (`HolderSpace.holderENorm`): every Cauchy
 sequence of functions with finite `C^{0,γ}(A)` norm converges in that norm to a function with
 finite `C^{0,γ}(A)` norm.  The library has no `C^{k,γ}` norm for `k ≥ 1`. -/
-theorem holder_space_complete {X : Type*} [MetricSpace X] (A : Set X) {γ : ℝ} (hγ0 : 0 < γ)
+theorem holder_space_complete {X : Type*} [MetricSpace X] (A : Set X) {γ : ℝ} (hγ0 : 0 ≤ γ)
     (u : ℕ → X → ℝ) (hfin : ∀ n, holderENorm γ (u n) A ≠ ⊤)
     (hcauchy : ∀ ε : ℝ≥0∞, 0 < ε → ∃ N : ℕ, ∀ m ≥ N, ∀ n ≥ N,
       holderENorm γ (u m - u n) A ≤ ε) :
@@ -88,7 +88,7 @@ theorem holder_space_complete {X : Type*} [MetricSpace X] (A : Set X) {γ : ℝ}
       change edist (u m x - v x) (u m y - v y) / edist x y ^ γ ≤ ε
       have he0 : edist x y ^ γ ≠ 0 :=
         (ENNReal.rpow_pos (edist_pos.mpr hxy) (edist_ne_top x y)).ne'
-      have heT : edist x y ^ γ ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg hγ0.le (edist_ne_top x y)
+      have heT : edist x y ^ γ ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg hγ0 (edist_ne_top x y)
       rw [ENNReal.div_le_iff he0 heT]
       have ht : Tendsto (fun n ↦ edist (u m x - u n x) (u m y - u n y)) atTop
           (𝓝 (edist (u m x - v x) (u m y - v y))) :=

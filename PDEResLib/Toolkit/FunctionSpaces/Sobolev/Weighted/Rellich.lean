@@ -184,9 +184,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} {Ω : Opens E} {w : ContinuousWeight Ω}
   {p : ℝ≥0∞} {k : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- **Weak differentials vanish where the function vanishes**: if `v ∈ W^{k,p}(Ω, w)` vanishes
 a.e. outside a closed set `K`, then so do its weak differentials `D^j v`, `j ≤ k`. -/
-theorem ae_weakIteratedFDeriv_eq_zero (v : WeightedWkpSpace μ w p k F) {K : Set E}
+theorem ae_weakIteratedFDeriv_eq_zero [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (v : WeightedWkpSpace μ w p k F) {K : Set E}
     (hK : IsClosed K) (hv : ∀ᵐ x ∂w.measure μ, x ∉ K → v x = 0) {j : ℕ} (hj : j ≤ k) :
     ∀ᵐ x ∂μ.restrict Ω, x ∉ K → weakIteratedFDeriv μ Ω j v x = 0 := by
   let U : Opens E := ⟨(Ω : Set E) \ K, Ω.isOpen.sdiff hK⟩

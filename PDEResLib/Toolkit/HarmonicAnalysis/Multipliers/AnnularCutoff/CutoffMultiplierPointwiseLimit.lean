@@ -16,7 +16,6 @@ dominated by `B |h|` and converges pointwise off the origin since `Ψ_ε(ω) = 1
 open MeasureTheory Set Filter Topology
 open scoped FourierTransform RealInnerProductSpace
 
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -46,7 +45,7 @@ theorem eventually_cutoff_eq_one (hη : IsProfile η) {w : V} (hw : w ≠ 0) :
   have h2 : ε < ‖w‖⁻¹ := lt_of_lt_of_le hε.2 (min_le_right _ _)
   refine cutoff_eq_one hη hε.1 h1 ?_
   rw [← inv_inv ‖w‖]
-  exact (inv_lt_inv₀ (inv_pos.2 hw') hε.1).2 h2
+  exact ((inv_lt_inv₀ (inv_pos.2 hw') hε.1).2 h2).le
 
 /-- **Removing the cutoff**: `𝓕⁻ (Ψ_ε g h)(x) → 𝓕⁻ (g h)(x)` as `ε → 0⁺`, for a bounded
 measurable real symbol `g` and an integrable `h`. -/

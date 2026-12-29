@@ -63,7 +63,7 @@ theorem IsMacroFamilyLoc.isMacroRegular_bs {η : ℝ} {W : ℝ → MacroField}
     have hG : ContDiff ℝ ∞ G := h.1
     have hin : ContDiff ℝ ∞ (fun Y : Vel 3 ↦ (s, Y)) := contDiff_const.prodMk contDiff_id
     have hdt : dtW W s = fun Y ↦ TimeCalc.dd TimeCalc.tdir G (s, Y) :=
-      funext fun Y ↦ (TimeCalc.hasDerivAt_slice hG s Y).deriv
+      funext fun Y ↦ (TimeCalc.hasDerivAt_slice (hG.differentiable (by simp)) s Y).deriv
     refine ⟨hG.comp hin, ?_⟩
     rw [hdt]; exact (TimeCalc.contDiff_dd hG _).comp hin
   refine ⟨⟨hsl.1, fun n ↦ lt_of_le_of_lt (lintegral_mono fun X ↦ ?_) (h.2 |s| n)⟩,
@@ -474,9 +474,9 @@ theorem XnNorm_odd_le_bs (Wt : SpatialWeight) (k : ℕ) (η : ℝ) {ϖ ϖ' : ℝ
 /-- `‖g‖_{Y^k_{Λ,η}} ≤ ‖g‖_{Y^{k+1}_{Λ,η}}` for `ν ≤ 1` (as `YkNorm_le_succ`). -/
 theorem YkLamNorm_le_succ_bs (B' : Background) (Q : CollisionOperator) (Wt : SpatialWeight)
     (s : ℝ) {ν : ℝ} (hν : 0 < ν) (hν1 : ν ≤ 1) (k : ℕ) (η : ℝ) {g : PhaseFn}
-    (hfin : B'.YkLamNormSq Q Wt s ν (k + 1) η g < ⊤) :
+    (hfin : B'.YkLamNormSq Q Wt s ν (k + 1) η g ≠ ⊤) :
     B'.YkLamNorm Q Wt s ν k η g ≤ B'.YkLamNorm Q Wt s ν (k + 1) η g := by
-  refine Real.sqrt_le_sqrt (ENNReal.toReal_mono hfin.ne ?_)
+  refine Real.sqrt_le_sqrt (ENNReal.toReal_mono hfin ?_)
   have hsub : miPairs k ⊆ miPairs (k + 1) := fun q hq ↦
     Background.mem_miPairs_iff_ml.2 ((Background.mem_miPairs_iff_ml.1 hq).trans (Nat.le_succ k))
   refine (Finset.sum_le_sum fun q _ ↦ ?_).trans

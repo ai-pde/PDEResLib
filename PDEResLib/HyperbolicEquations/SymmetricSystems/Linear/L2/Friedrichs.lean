@@ -186,22 +186,23 @@ theorem isTest_kernel {κ : Sp n → ℝ} (hκc : HasCompactSupport κ) (hκ : C
   ⟨(hκ.comp (contDiff_const.sub contDiff_id)).smul contDiff_const,
     (hκc.comp_homeomorph (Homeomorph.subLeft x)).smul_right⟩
 
-/-- If `κ` is smooth, then `pd k (fun y ↦ κ (x - y) • e) y` equals `-(fderiv ℝ κ (x - y)
+/-- If `κ` is differentiable, then `pd k (fun y ↦ κ (x - y) • e) y` equals `-(fderiv ℝ κ (x - y)
 (EuclideanSpace.single k 1) • e)`. -/
-theorem pd_kernel {κ : Sp n → ℝ} (hκ : ContDiff ℝ ∞ κ) (x : Sp n) (e : St m) (k : Fin n)
+theorem pd_kernel {κ : Sp n → ℝ} (hκ : Differentiable ℝ κ) (x : Sp n) (e : St m) (k : Fin n)
     (y : Sp n) :
     pd k (fun y ↦ κ (x - y) • e) y = -(fderiv ℝ κ (x - y) (EuclideanSpace.single k 1) • e) := by
-  have hd : Differentiable ℝ κ := hκ.differentiable (by simp)
+  have hd : Differentiable ℝ κ := hκ
   have h : HasFDerivAt (fun y ↦ κ (x - y) • e)
       (((fderiv ℝ κ (x - y)).comp (-ContinuousLinearMap.id ℝ (Sp n))).smulRight e) y :=
     ((hd (x - y)).hasFDerivAt.comp y ((hasFDerivAt_id y).const_sub x)).smul_const e
   rw [pd, h.fderiv]
   simp
 
-/-- If `κ` is smooth, then `S.adjoint.op (fun y ↦ κ (x - y) • e) y` equals `-(∑ k, fderiv ℝ κ (x
+/-- If `κ` is differentiable, then `S.adjoint.op (fun y ↦ κ (x - y) • e) y` equals
+`-(∑ k, fderiv ℝ κ (x
 - y) (EuclideanSpace.single k 1) • S.A k y e + κ (x - y) • (ContinuousLinearMap.adjoint (S.B y) -
 S.divA y) e)`. -/
-theorem adjoint_op_kernel {κ : Sp n → ℝ} (hκ : ContDiff ℝ ∞ κ) (x : Sp n) (e : St m)
+theorem adjoint_op_kernel {κ : Sp n → ℝ} (hκ : Differentiable ℝ κ) (x : Sp n) (e : St m)
     (y : Sp n) :
     S.adjoint.op (fun y ↦ κ (x - y) • e) y =
       -(∑ k, fderiv ℝ κ (x - y) (EuclideanSpace.single k 1) • S.A k y e +
@@ -266,7 +267,8 @@ theorem inner_op_convolution_sub {U F : L2 n m}
         ⟪κ (x - y) • ContinuousLinearMap.adjoint (S.B x) e, U y⟫_ℂ) -
         ⟪S.adjoint.op (fun y ↦ κ (x - y) • e) y, U y⟫_ℂ := by
     intro y
-    rw [adjoint_op_kernel S hκ, ← sum_inner, ← inner_add_left, ← inner_neg_left,
+    rw [adjoint_op_kernel S (hκ.differentiable (by simp)), ← sum_inner, ← inner_add_left,
+      ← inner_neg_left,
       ← inner_sub_left]
     congr 1
     simp only [commInt, κ', sub_apply, add_apply,
@@ -431,17 +433,18 @@ theorem continuous_op {v : Sp n → St m} (hv : ContDiff ℝ ∞ v) : Continuous
     ((S.contDiff_A k).continuous.clm_apply (hpd k))).add
     (S.contDiff_B.continuous.clm_apply hv.continuous)).neg
 
-/-- If `χ` is smooth and `v` is smooth, then `S.op (fun y ↦ χ y • v y) x` equals `χ x • S.op v x
+/-- If `χ` is differentiable and `v` is differentiable, then `S.op (fun y ↦ χ y • v y) x` equals
+`χ x • S.op v x
 - ∑ k, fderiv ℝ χ x (EuclideanSpace.single k 1) • S.A k x (v x)`. -/
-theorem op_smul {χ : Sp n → ℝ} (hχ : ContDiff ℝ ∞ χ) {v : Sp n → St m}
-    (hv : ContDiff ℝ ∞ v) (x : Sp n) :
+theorem op_smul {χ : Sp n → ℝ} (hχ : Differentiable ℝ χ) {v : Sp n → St m}
+    (hv : Differentiable ℝ v) (x : Sp n) :
     S.op (fun y ↦ χ y • v y) x =
       χ x • S.op v x - ∑ k, fderiv ℝ χ x (EuclideanSpace.single k 1) • S.A k x (v x) := by
   have hpd : ∀ k, pd k (fun y ↦ χ y • v y) x =
       χ x • pd k v x + fderiv ℝ χ x (EuclideanSpace.single k 1) • v x := by
     intro k
     rw [pd, show (fun y ↦ χ y • v y) = χ • v from rfl,
-      fderiv_smul ((hχ.differentiable (by simp)) x) ((hv.differentiable (by simp)) x)]
+      fderiv_smul (hχ x) (hv x)]
     simp [pd]
   simp only [op, hpd, map_add, ContinuousLinearMap.map_smul_of_tower, Finset.sum_add_distrib,
     smul_neg, smul_add, Finset.smul_sum]
@@ -624,7 +627,8 @@ theorem exists_test_approx {U F : L2 n m}
         ‖(ρ ⋆[lsmul ℝ ℝ, volume] (F : Sp n → St m)) x‖ +
           ‖S.op v x - (ρ ⋆[lsmul ℝ ℝ, volume] (F : Sp n → St m)) x‖ + c * ‖v x‖ := by
       intro x
-      rw [S.op_smul (EuclideanBallCutoff.contDiff_cutoff 0 R) hv x]
+      rw [S.op_smul ((EuclideanBallCutoff.contDiff_cutoff 0 R).differentiable (by simp))
+        (hv.differentiable (by simp)) x]
       refine (norm_sub_le _ _).trans
         (add_le_add ?_ (S.norm_cutoff_comm_le hS hCχ0 (hCχ 0) hR1 _ x))
       rw [norm_smul, Real.norm_of_nonneg (EuclideanBallCutoff.cutoff_nonneg _ _ _)]

@@ -410,7 +410,7 @@ theorem inner_ofRad_supportedOut_eq_zero {p : XPar} {n : ℕ} {r ρ : ℝ} (hrρ
 /-- `‖e^{sL_E}f‖ ≤ e^{−λs}‖f‖` along a trajectory on which a dissipating perturbation `K`
 vanishes. -/
 theorem norm_le_of_perturbation_vanishes {H : Type*} [NormedAddCommGroup H]
-    [InnerProductSpace ℂ H] [CompleteSpace H] (TL TD : C0Semigroup ℂ H) (K : H →L[ℂ] H)
+    [NormedSpace ℂ H] [CompleteSpace H] (TL TD : C0Semigroup ℂ H) (K : H →L[ℂ] H)
     (hgen : TD.generator = C0Semigroup.addBounded TL.generator (-K)) {lam : ℝ}
     (hTD : TD.IsBound 1 (-lam)) {x : H} {t : ℝ} (ht : 0 ≤ t)
     (hK : ∀ s : ℝ, 0 ≤ s → s ≤ t → K (TL s x) = 0) :

@@ -10,8 +10,8 @@ For a regular family `g`, the four parts of `(∂_s − L_mic) g` (BCGJVY (6.7a)
 
 must have finite `Y_η` norms of all weighted derivatives for the pairing `⟨·, g⟩_{Y^k_η}` to be
 additive on them. This file proves it for the three parts that do not involve the collision
-operator (`isPhaseRegular_transportPart`, `isPhaseRegular_projMacro_freeTransport`,
-`isPhaseRegular_projMacro_dMtilde`) and derives the splitting of `Lmic_pairing_split`
+operator (`isPhaseRegular_transportPart`, `isPhaseRegular_freeTransport`,
+`isPhaseRegular_dMtilde_mul`) and derives the splitting of `Lmic_pairing_split`
 (`Theorem63.lean`) **under the hypothesis** that `L_M g(s)` is smooth with finite `Y_η` norms of
 `D_{α,β}L_M g(s)`, `|α| + |β| ≤ k` (`Lmic_pairing_split_of_linColl`).
 
@@ -691,7 +691,7 @@ theorem YkInner_const_mul_ps (Wt : SpatialWeight) (B' : Background) (s ν : ℝ)
 there by `contDiff_linColl_of_regular` and `YNormSq_Dab_linColl_lt_top`). -/
 theorem Lmic_pairing_split_of_linColl (B : Background) (Q : CollisionOperator)
     (Wt : SpatialWeight) {η : ℝ} {g : ℝ → PhaseFn} (hg : IsRegularFamily η g) {s : ℝ}
-    (hs : 0 < s) (ε₀ ν : ℝ) (k : ℕ) (hLS : Sm (B.linColl Q s (g s)))
+    (hs : 0 ≤ s) (ε₀ ν : ℝ) (k : ℕ) (hLS : Sm (B.linColl Q s (g s)))
     (hLY : ∀ p ∈ miPairs k, YNormSq η (B.Dab Wt s p.1 p.2 (B.linColl Q s (g s))) < ⊤) :
     B.YkInner Wt s ν k η
         (fun X V ↦ deriv (fun τ ↦ g τ X V) s - B.Lmic Q ε₀ s (g s) X V) (g s) =
@@ -709,17 +709,17 @@ theorem Lmic_pairing_split_of_linColl (B : Background) (Q : CollisionOperator)
   set P2 := B.projMacro s fun X V ↦ B.dMtilde s X V * g s X V
   set e := (B.eps Q ε₀ s)⁻¹
   have hFT := isPhaseRegular_freeTransport hgs
-  have hDT := isPhaseRegular_dMtilde_mul B Wt hgs hs.le
-  have rA : IsPhaseRegular η A := isPhaseRegular_transportPart B Wt hg hs.le
+  have hDT := isPhaseRegular_dMtilde_mul B Wt hgs hs
+  have rA : IsPhaseRegular η A := isPhaseRegular_transportPart B Wt hg hs
   have r1 : IsPhaseRegular η P1 :=
-    Landau.Implosion.PMReg.isPhaseRegular_projMacro' hFT B hs.le
+    Landau.Implosion.PMReg.isPhaseRegular_projMacro' hFT B hs
   have r2 : IsPhaseRegular η P2 :=
-    Landau.Implosion.PMReg.isPhaseRegular_projMacro' hDT B hs.le
+    Landau.Implosion.PMReg.isPhaseRegular_projMacro' hDT B hs
   have rR : IsPhaseRegular η (fun X V ↦ A X V + (P2 X V + (-1) * P1 X V)) :=
     isPhaseRegular_add rA (isPhaseRegular_add r2 (isPhaseRegular_const_mul r1 _))
   have yfin : ∀ {f : PhaseFn}, IsPhaseRegular η f → ∀ p ∈ miPairs k,
       YNormSq η (B.Dab Wt s p.1 p.2 f) < ⊤ := fun hf p _ ↦
-    YNormSq_lt_top_ml (B.isPhaseRegular_Dab Wt hf hs.le p.1 p.2)
+    YNormSq_lt_top_ml (B.isPhaseRegular_Dab Wt hf hs p.1 p.2)
   have hLc : ∀ p ∈ miPairs k, YNormSq η (B.Dab Wt s p.1 p.2 (fun X V ↦ (-e) * L X V)) < ⊤ := by
     intro p hp
     have e1 : B.Dab Wt s p.1 p.2 (fun X V ↦ (-e) * L X V) =
@@ -741,10 +741,10 @@ theorem Lmic_pairing_split_of_linColl (B : Background) (Q : CollisionOperator)
     (isPhaseRegular_add r2 (isPhaseRegular_const_mul r1 _)).1
   have hLS' : Sm (fun X V ↦ (-e) * L X V) := ContDiff.mul contDiff_const hLS
   have hPS : Sm (fun X V ↦ (-1) * P1 X V) := ContDiff.mul contDiff_const r1.1
-  rw [hpt, CrossAux.YkInner_add Wt B s ν k hRS hLS' hgs hs.le (yfin rR) hLc,
+  rw [hpt, CrossAux.YkInner_add Wt B s ν k hRS hLS' hgs hs (yfin rR) hLc,
     CrossAux.YkInner_add Wt B s ν k hAS h21S hgs
-      hs.le (yfin rA) (yfin (isPhaseRegular_add r2 (isPhaseRegular_const_mul r1 _))),
-    CrossAux.YkInner_add Wt B s ν k h2S hPS hgs hs.le (yfin r2)
+      hs (yfin rA) (yfin (isPhaseRegular_add r2 (isPhaseRegular_const_mul r1 _))),
+    CrossAux.YkInner_add Wt B s ν k h2S hPS hgs hs (yfin r2)
       (yfin (isPhaseRegular_const_mul r1 _)),
     YkInner_const_mul_ps Wt B s ν k η hLS, YkInner_const_mul_ps Wt B s ν k η r1.1]
   ring

@@ -59,10 +59,10 @@ variable (Φ : SDiff ι)
 omit [DecidableEq ι] in
 /-- The derivative of the pullback:
 `‖D(Φ^* G)(x)‖ ≤ ‖DΨ‖ ‖DΦ‖ ‖DG(Φ x)‖ + ‖D²Ψ‖ ‖DΦ‖ ‖G(Φ x)‖`. -/
-theorem norm_fderiv_pullback_le {G : (ι → ℝ) → ι → ℝ} (hGc : ContDiff ℝ 1 G) (x : ι → ℝ) :
+theorem norm_fderiv_pullback_le {G : (ι → ℝ) → ι → ℝ} (hGc : Differentiable ℝ G) (x : ι → ℝ) :
     ‖fderiv ℝ (Φ.pullback G) x‖
       ≤ Φ.normDinv * Φ.normD * ‖fderiv ℝ G (Φ x)‖ + Φ.normD2inv * Φ.normD * ‖G (Φ x)‖ := by
-  have hGd : Differentiable ℝ G := hGc.differentiable one_ne_zero
+  have hGd : Differentiable ℝ G := hGc
   have hc : Differentiable ℝ fun y ↦ fderiv ℝ Φ.invFun (Φ y) :=
     (Φ.contDiff_fderiv_invFun.differentiable (by simp)).comp Φ.differentiable
   have hu : Differentiable ℝ fun y ↦ G (Φ y) := hGd.comp Φ.differentiable
@@ -119,7 +119,7 @@ theorem w1pNorm_pullback_le {G : (ι → ℝ) → ι → ℝ} (hG : IsPeriodic G
       intro x
       refine ((fderiv ℝ (Φ.pullback G) x).le_opNorm _).trans ?_
       rw [Pi.norm_single, norm_one, mul_one]
-      exact Φ.norm_fderiv_pullback_le hGc x
+      exact Φ.norm_fderiv_pullback_le (hGc.differentiable one_ne_zero) x
     have hm1 : AEStronglyMeasurable (fun x ↦ fderiv ℝ G (Φ x)) (vol ι) :=
       ((hGc.continuous_fderiv one_ne_zero).comp Φ.continuous).aestronglyMeasurable
     have hm2 : AEStronglyMeasurable (fun x ↦ G (Φ x)) (vol ι) :=

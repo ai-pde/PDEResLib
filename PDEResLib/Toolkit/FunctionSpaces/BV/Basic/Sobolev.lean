@@ -39,9 +39,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-! ### Integration by parts against vector-valued test functions -/
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- **Integration by parts** of a weak derivative against an `F`-valued test function:
 `∫_Ω ⟪u, ∂_v ψ⟫ = -∫_Ω ⟪g, ψ⟫`. -/
-theorem HasWeakLineDeriv.setIntegral_inner_fderiv_eq_neg (h : HasWeakLineDeriv μ Ω u v g)
+theorem HasWeakLineDeriv.setIntegral_inner_fderiv_eq_neg [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (h : HasWeakLineDeriv μ Ω u v g)
     (ψ : 𝓓(Ω, F)) : ∫ x in Ω, ⟪u x, fderiv ℝ ψ x v⟫ ∂μ = -∫ x in Ω, ⟪g x, ψ x⟫ ∂μ := by
   obtain ⟨χ, hχ, hχc, hχs, hχ1⟩ :=
     exists_contDiff_eqOn_one_tsupport_subset ψ.hasCompactSupport Ω.isOpen ψ.tsupport_subset

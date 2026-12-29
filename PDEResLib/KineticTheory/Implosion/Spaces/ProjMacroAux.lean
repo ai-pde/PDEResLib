@@ -534,12 +534,12 @@ theorem cnt_le_of_parts {l : List (Fin 3)} {p : List (Fin 3) × List (Fin 3)}
   obtain ⟨-, h2, -⟩ := partsNR_spec l p hp
   rw [← miabs_add, h2, miabs_cnt]
 
-/-- A continuous function with `⟨W⟩⁴ |u| ≤ C` is integrable on `ℝ³`. -/
-theorem integrable_of_bracket4 {u : Vel 3 → ℝ} (hu : Continuous u) {C : ℝ}
+/-- An almost everywhere strongly measurable function with `⟨W⟩⁴ |u| ≤ C` is integrable on `ℝ³`. -/
+theorem integrable_of_bracket4 {u : Vel 3 → ℝ} (hu : AEStronglyMeasurable u) {C : ℝ}
     (h : ∀ W, bracket W ^ 4 * |u W| ≤ C) : Integrable u := by
   have hi := (integrable_rpow_neg_one_add_norm_sq (E := Vel 3) (μ := volume) (r := 4)
     (by simp; norm_num)).const_mul C
-  refine hi.mono' hu.aestronglyMeasurable (Filter.Eventually.of_forall fun W ↦ ?_)
+  refine hi.mono' hu (Filter.Eventually.of_forall fun W ↦ ?_)
   rw [Real.norm_eq_abs]
   have hJ := bracket_pos W
   have hj : bracket W ^ 4 = (1 + ‖W‖ ^ 2) ^ 2 := by
@@ -595,7 +595,8 @@ theorem LDX.ddLs {h : PhaseFn} (hh : LDX h) (l : List (Fin 3)) : LDX (ddL (l.map
 then `h X` is integrable. -/
 theorem LDX.integrable {h : PhaseFn} (hh : LDX h) (X : Vel 3) : Integrable (h X) := by
   obtain ⟨C, hC⟩ := hh.2 [] X
-  exact integrable_of_bracket4 (hh.1.continuous.comp (continuous_const.prodMk continuous_id))
+  exact integrable_of_bracket4
+    (hh.1.continuous.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
     fun W ↦ hC X (Metric.mem_ball_self one_pos) W
 
 /-- If `h` is smooth with spatial derivatives locally dominated by an integrable velocity weight,
@@ -814,7 +815,7 @@ theorem basis_poly_bound (B' : Background) (Wt : SpatialWeight) (i : Fin 5) {s :
     _ ≤ K * (A * bracket W) ^ m * Mb := by
         gcongr
         exact (bracket_pos _).le
-    _ = K * A ^ m * Mb * bracket W ^ m := by ring
+    _ = K * A ^ m * Mb * bracket W ^ m := by ring_nf
 
 /-- Decay of phase-regular functions times polynomial growth: integrable. -/
 theorem integrable_pdXV_mul {η : ℝ} {f : PhaseFn} (hf : IsPhaseRegular η f) (X : Vel 3)
@@ -826,7 +827,7 @@ theorem integrable_pdXV_mul {η : ℝ} {f : PhaseFn} (hf : IsPhaseRegular η f) 
     rw [pdXV_eq hfS]
     exact (hfS.ddLs _).continuous.comp (continuous_const.prodMk continuous_id)
   refine integrable_of_bracket4 (u := fun W ↦ pdXV a b f X W * g W) (C := |C| * Cf)
-    (hc.mul hg) fun W ↦ ?_
+    (hc.mul hg).aestronglyMeasurable fun W ↦ ?_
   have h1 := hCf X (Metric.mem_ball_self one_pos) W
   have h2 : |g W| ≤ |C| * bracket W ^ m :=
     (hgb W).trans (mul_le_mul_of_nonneg_right (le_abs_self C) (pow_pos (bracket_pos W) m).le)
@@ -1086,7 +1087,7 @@ theorem ofReal_sq_integral_sum_le {ι : Type*} (s : Finset ι) (g h : ι → Vel
 
 /-- The `L²_V` norm of a finite combination. -/
 theorem lint_sq_sum_le {ι : Type*} [Fintype ι] (c : ι → ℝ) (ψ : ι → Vel 3 → ℝ)
-    (hψ : ∀ t, Continuous (ψ t)) {K : ℝ} (_hK0 : 0 ≤ K)
+    (hψ : ∀ t, Continuous (ψ t)) {K : ℝ}
     (hK : ∀ t, ∫⁻ V, ENNReal.ofReal (ψ t V ^ 2) ≤ ENNReal.ofReal K) {E : ℝ≥0∞}
     (hc : ∀ t, ENNReal.ofReal (c t ^ 2) ≤ E) :
     ∫⁻ V, ENNReal.ofReal ((∑ t, c t * ψ t V) ^ 2) ≤
@@ -1234,7 +1235,7 @@ theorem miPairs_mono {m m' : ℕ} (h : m ≤ m') : miPairs m ⊆ miPairs m' := f
 
 /-- The lower-order part of `φ₁^{|l|} ∂^l ⟨f, Φᵢ⟩_V` is bounded by `‖D^{<|l|} f‖_{L²_V}`. -/
 theorem coef_rest_le (B' : Background) (Wt : SpatialWeight) (s : ℝ) (f : PhaseFn) {i : Fin 5}
-    (l : List (Fin 3)) (X : Vel 3) {n : ℕ} (hl : l.length ≤ n) {K : ℝ} (_hK0 : 0 ≤ K)
+    (l : List (Fin 3)) (X : Vel 3) {n : ℕ} (hl : l.length ≤ n) {K : ℝ}
     (hfS : Sm f) (hΦ : Sm (B'.basis i s))
     (hK : ∀ p ∈ miPairs n, ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 (B'.basis i s) X V ^ 2) ≤
       ENNReal.ofReal K) :

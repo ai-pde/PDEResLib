@@ -82,12 +82,12 @@ private theorem exists_mul_rpow_le_of_isNonlocalPucci_hcU {d : ℕ} (K : ℝ) (h
 private theorem exists_mul_rpow_le_of_isNonlocalPucci_hsmall2 {d : ℕ} {Lam C₁ : ℝ} (hC₁ : 0 < C₁)
     (hL : 0 < Lam) {γ δ₁ : ℝ} (hδ₁ : 0 < δ₁) {θ : ℝ} (hθ : 0 < θ) {B₁ : ℝ}
     (hB₁_def : B₁ = 2 * (1 + 2 * Lam * C₁) * 4 ^ (d + 2) * (θ⁻¹) ^ (d + 2) * 2 ^ γ) {σ C₀ : ℝ}
-    {u : E → ℝ} (hC₀1 : C₀ ≤ 1) (hσ0 : 0 < σ) {x₀ : E} {t : ℝ} (htB : B₁ / δ₁ ≤ t) {r : ℝ}
-    (hr : 0 < r) (hux₀pos : 0 < u x₀) {ρ : ℝ} (hρ_def : ρ = θ * r / 2) (hρ : 0 < ρ)
+    {u : E → ℝ} (hC₀1 : C₀ ≤ 1) (hσ0 : 0 ≤ σ) {x₀ : E} {t : ℝ} (htB : B₁ / δ₁ ≤ t) {r : ℝ}
+    (hr : 0 < r) (hux₀pos : u x₀ ≠ 0) {ρ : ℝ} (hρ_def : ρ = θ * r / 2) (hρ : 0 < ρ)
     (hθr : θ * r ≤ 1 / 4) (hρ1 : ρ ≤ 1) {T : ℝ} (hT_def : T = 2 * Lam * (2 / ρ) ^ (d + 2) * C₁)
-    {ρ' : ℝ} (hρ' : 0 < ρ') (hρ'ρ : ρ' ≤ ρ) (hρ'σ : 0 < ρ' ^ σ) (hut : u x₀ * (2 * r) ^ γ = t)
+    {ρ' : ℝ} (hρ' : 0 ≤ ρ') (hρ'ρ : ρ' ≤ ρ) (hρ'σ : 0 ≤ ρ' ^ σ) (hut : u x₀ * (2 * r) ^ γ = t)
     (hr_pow : r ^ γ ≤ r ^ (d + 2)) : (C₀ + T) * ρ' ^ σ ≤ δ₁ / 2 * u x₀ := by
-  have hρ'1 : ρ' ^ σ ≤ 1 := Real.rpow_le_one hρ'.le (hρ'ρ.trans hρ1) hσ0.le
+  have hρ'1 : ρ' ^ σ ≤ 1 := Real.rpow_le_one hρ' (hρ'ρ.trans hρ1) hσ0
   have h2ρ : 2 / ρ = 4 * θ⁻¹ * r⁻¹ := by rw [hρ_def]; field_simp; ring
   have h2ρ1 : 1 ≤ (2 / ρ) ^ (d + 2) :=
     one_le_pow₀ (by rw [le_div_iff₀ hρ]; linarith)
@@ -113,7 +113,7 @@ private theorem exists_mul_rpow_le_of_isNonlocalPucci_hsmall2 {d : ℕ} {Lam C�
     calc B₁ / 2 ≤ t * δ₁ / 2 := by linarith
       _ = δ₁ / 2 * t := by ring
   calc (C₀ + T) * ρ' ^ σ ≤ (1 + 2 * Lam * C₁) * (2 / ρ) ^ (d + 2) * 1 :=
-        mul_le_mul hCT hρ'1 hρ'σ.le (by positivity)
+        mul_le_mul hCT hρ'1 hρ'σ (by positivity)
     _ = (1 + 2 * Lam * C₁) * (2 / ρ) ^ (d + 2) * (2 * r) ^ γ / (2 * r) ^ γ := by
         field_simp
     _ ≤ δ₁ / 2 * t / (2 * r) ^ γ := div_le_div_of_nonneg_right (hkey.trans hδt) h2rγ.le
@@ -121,8 +121,8 @@ private theorem exists_mul_rpow_le_of_isNonlocalPucci_hsmall2 {d : ℕ} {Lam C�
 
 /-- The first measure bound is at most half of `ρ' ^ d * ω` (step in the proof of
 `exists_mul_rpow_le_of_isNonlocalPucci`). -/
-private theorem exists_mul_rpow_le_of_isNonlocalPucci_hF1 (d : ℕ) {ε CL : ℝ} (hε : 0 < ε)
-    (hCL : 0 < CL) {ω : ℝ} (hω_def : ω = volume.real (ball (0 : E) 1)) {γ δ₁ : ℝ} (hδ₁ : 0 < δ₁)
+private theorem exists_mul_rpow_le_of_isNonlocalPucci_hF1 (d : ℕ) {ε CL : ℝ} (hε : 0 ≤ ε)
+    (hCL : 0 ≤ CL) {ω : ℝ} (hω_def : ω = volume.real (ball (0 : E) 1)) {γ δ₁ : ℝ} (hδ₁ : 0 < δ₁)
     (hδ₁CL : CL * (2 * δ₁) ^ ε ≤ ω / 2) {θ : ℝ} (hθγ : (1 - θ / 2) ^ (-γ) ≤ 1 + δ₁ / 2) {σ C₀ : ℝ}
     {u : E → ℝ} (hC₀ : 0 ≤ C₀) {x₀ : E} (hux₀pos : 0 < u x₀) {c : ℝ}
     (hc_def : c = (1 - θ / 2) ^ (-γ) * u x₀) {T : ℝ} (hT : 0 < T) {ρ' : ℝ} (hρ' : 0 < ρ') {η : ℝ}
@@ -139,7 +139,7 @@ private theorem exists_mul_rpow_le_of_isNonlocalPucci_hF1 (d : ℕ) {ε CL : ℝ
     rw [hc_def]; linarith
   have hηb : η / (u x₀ / 2) ≤ 2 * δ₁ := by
     rw [div_le_iff₀ (by positivity)]; rw [hη_def]; linarith
-  have := Real.rpow_le_rpow (by positivity) hηb hε.le
+  have := Real.rpow_le_rpow (by positivity) hηb hε
   calc CL * ρ' ^ d * (η / (u x₀ / 2)) ^ ε ≤ ρ' ^ d * (CL * (2 * δ₁) ^ ε) := by
         rw [mul_comm CL, mul_assoc]; gcongr
     _ ≤ ρ' ^ d * (ω / 2) := by gcongr
@@ -151,7 +151,7 @@ private theorem exists_mul_rpow_le_of_isNonlocalPucci_hF2 {d : ℕ} {ε CL K : �
     {R₀ : ℝ} (hR₀_def : R₀ = 1 / (2 * K)) {γ : ℝ} (hγε : (d : ℝ) ≤ γ * ε) {θ : ℝ} (hθ : 0 < θ)
     {T₃ : ℝ} (hT₃_def : T₃ = (4 * CL * R₀ ^ d * 4 ^ ε * 2 ^ d * (2 * K / θ) ^ d / ω) ^ (1 / ε))
     {u : E → ℝ} {x₀ : E} {t : ℝ} (ht2 : 2 < t) (htT₃ : T₃ ≤ t) {r : ℝ} (hr : 0 < r)
-    (hr1 : r ≤ 1 / 4) (hux₀pos : 0 < u x₀) {ρ' : ℝ} (hρ' : 0 < ρ') (hr_eq : 2 * K / θ * ρ' = r)
+    (hr1 : r ≤ 1 / 4) (hux₀pos : u x₀ ≠ 0) {ρ' : ℝ} (hρ' : 0 < ρ') (hr_eq : 2 * K / θ * ρ' = r)
     (hut : u x₀ * (2 * r) ^ γ = t) : CL * R₀ ^ d * (1 / (u x₀ / 4)) ^ ε ≤ ρ' ^ d * (ω / 4) := by
   subst hR₀_def hω_def
   set ω : ℝ := volume.real (ball (0 : E) 1) with hω_def
@@ -369,14 +369,16 @@ theorem exists_mul_rpow_le_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ : ℝ}
     have := Real.rpow_le_rpow_of_exponent_ge hr (by linarith) hγd2
     rwa [show ((d : ℝ) + 2) = ((d + 2 : ℕ) : ℝ) by push_cast; ring, Real.rpow_natCast] at this
   have hsmall2 : (C₀ + T) * ρ' ^ σ ≤ δ₁ / 2 * u x₀ := exists_mul_rpow_le_of_isNonlocalPucci_hsmall2
-      hC₁ hL hδ₁ hθ hB₁_def hC₀1 hσ0 htB hr hux₀pos hρ_def hρ hθr hρ1 hT_def hρ' hρ'ρ hρ'σ hut
+      hC₁ hL hδ₁ hθ hB₁_def hC₀1 hσ0.le htB hr hux₀pos.ne' hρ_def hρ hθr hρ1 hT_def hρ'.le
+      hρ'ρ hρ'σ.le hut
       hr_pow
   have hF1 : CL * ρ' ^ d * (η / (u x₀ / 2)) ^ ε ≤ ρ' ^ d * (ω / 2) :=
-      exists_mul_rpow_le_of_isNonlocalPucci_hF1 d hε hCL rfl hδ₁ hδ₁CL hθγ hC₀ hux₀pos hc_def hT hρ'
+      exists_mul_rpow_le_of_isNonlocalPucci_hF1 d hε.le hCL.le rfl hδ₁ hδ₁CL hθγ hC₀ hux₀pos
+        hc_def hT hρ'
       hη_def hsmall2
   have hF2 : CL * R₀ ^ d * (1 / (u x₀ / 4)) ^ ε ≤ ρ' ^ d * (ω / 4) :=
       exists_mul_rpow_le_of_isNonlocalPucci_hF2 hε hCL hK rfl hω rfl hγε hθ hT₃_def ht2 htT₃ hr hr1
-      hux₀pos hρ' hr_eq hut
+      hux₀pos.ne' hρ' hr_eq hut
   have hρω : 0 < ρ' ^ d * ω := by positivity
   linarith
 

@@ -47,9 +47,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-! ### Test functions in `L²(ν)` -/
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ H] in
 /-- Test functions are in `L²(ν; H)`. -/
-theorem memLp_two_testFunction {ν : Measure E} [IsFiniteMeasureOnCompacts ν] (Φ : 𝓓(Ω, H)) :
+theorem memLp_two_testFunction [NormedSpace ℝ H]
+    {ν : Measure E} [IsFiniteMeasureOnCompacts ν] (Φ : 𝓓(Ω, H)) :
     MemLp Φ 2 ν :=
   Φ.continuous.memLp_of_hasCompactSupport Φ.hasCompactSupport
 

@@ -138,7 +138,7 @@ theorem lt_dyadicMaximal_iff (hn : 0 < n) {f : EuclideanSpace ℝ (Fin n) → �
     by_cases hx : x ∈ Q.set
     · rw [indicator_of_mem hx, ENNReal.lt_div_iff_mul_lt (.inl Q.volume_set_pos.ne')
         (.inl Q.volume_set_ne_top)] at hQ
-      obtain ⟨Q', hQ', hsub⟩ := exists_mem_czCubes_of_lt hn hf hl hQ
+      obtain ⟨Q', hQ', hsub⟩ := exists_mem_czCubes_of_lt hn.ne' hf hl hQ
       exact set_subset_czSet hQ' (hsub hx)
     · rw [indicator_of_notMem hx] at hQ
       exact absurd hQ not_lt_zero
@@ -219,7 +219,7 @@ theorem mul_volume_inter_czSet_le (hn : 0 < n) {f : EuclideanSpace ℝ (Fin n) �
     refine ⟨fun ⟨hxQ, hx⟩ ↦ ?_, fun ⟨Q', hQ', hx⟩ ↦ ⟨hQ'.2 hx, set_subset_czSet hQ'.1 hx⟩⟩
     obtain ⟨Q', hQ', hxQ'⟩ := mem_czSet_iff.1 hx
     refine ⟨Q', ⟨hQ', ?_⟩, hxQ'⟩
-    obtain ⟨Q'', hQ'', hsub⟩ := exists_mem_czCubes_of_lt hn hf hl (Q := Q')
+    obtain ⟨Q'', hQ'', hsub⟩ := exists_mem_czCubes_of_lt hn.ne' hf hl (Q := Q')
       (lt_of_le_of_lt (by gcongr) hQ'.1)
     by_cases h : Q'' = Q
     · exact h ▸ hsub
@@ -274,7 +274,7 @@ theorem volume_goodLambda_le (hn : 0 < n) {f : EuclideanSpace ℝ (Fin n) → �
   have hsub : czSet f L ∩ A ⊆ ⋃ Q ∈ czCubes f l, Q.set ∩ (czSet f L ∩ A) := by
     intro x hx
     obtain ⟨Q', hQ', hxQ'⟩ := mem_czSet_iff.1 hx.1
-    obtain ⟨Q, hQ, hsub⟩ := exists_mem_czCubes_of_lt hn hf hl (Q := Q')
+    obtain ⟨Q, hQ, hsub⟩ := exists_mem_czCubes_of_lt hn.ne' hf hl (Q := Q')
       (lt_of_le_of_lt (by gcongr) hQ'.1)
     exact mem_iUnion₂.2 ⟨Q, hQ, hsub hxQ', hx⟩
   calc volume (czSet f L ∩ A) ≤ volume (⋃ Q ∈ czCubes f l, Q.set ∩ (czSet f L ∩ A)) :=

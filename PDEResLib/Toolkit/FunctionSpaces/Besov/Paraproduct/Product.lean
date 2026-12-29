@@ -140,11 +140,11 @@ variable {s : ℝ} {q : ℝ≥0∞}
 def convCoeff (s : ℝ) (m : ℤ) : ℝ≥0∞ := ENNReal.ofReal ((2 : ℝ) ^ (s * (8 - |(m : ℝ)|)))
 
 /-- The convolution coefficients decay like `2^{-s n}` at distance `n` from the diagonal. -/
-theorem convCoeff_le (hs : 0 < s) (m : ℤ) (n : ℕ) (h : (n : ℝ) ≤ |(m : ℝ)|) :
+theorem convCoeff_le (hs : 0 ≤ s) (m : ℤ) (n : ℕ) (h : (n : ℝ) ≤ |(m : ℝ)|) :
     convCoeff s m ≤ ENNReal.ofReal ((2 : ℝ) ^ (8 * s)) * weight (-s) n := by
   rw [convCoeff, weight, ← ENNReal.ofReal_mul (by positivity), ← Real.rpow_add two_pos]
   refine ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_)
-  nlinarith [mul_le_mul_of_nonneg_left h hs.le]
+  nlinarith [mul_le_mul_of_nonneg_left h hs]
 
 /-- The convolution coefficients are summable for `s > 0`. -/
 theorem tsum_convCoeff_ne_top (hs : 0 < s) : ∑' m : ℤ, convCoeff s m ≠ ∞ := by
@@ -157,16 +157,16 @@ theorem tsum_convCoeff_ne_top (hs : 0 < s) : ∑' m : ℤ, convCoeff s m ≠ ∞
   rw [tsum_of_nat_of_neg_add_one CompleteLattice.summable CompleteLattice.summable]
   refine ENNReal.add_ne_top.mpr ⟨ne_top_of_le_ne_top hM ?_, ne_top_of_le_ne_top hM ?_⟩
   · rw [← ENNReal.tsum_mul_left]
-    refine tsum_le_tsum fun n ↦ convCoeff_le hs _ _ ?_
+    refine tsum_le_tsum fun n ↦ convCoeff_le hs.le _ _ ?_
     simp
   · rw [← ENNReal.tsum_mul_left]
-    refine tsum_le_tsum fun n ↦ convCoeff_le hs _ _ ?_
+    refine tsum_le_tsum fun n ↦ convCoeff_le hs.le _ _ ?_
     have : (((-((n : ℤ) + 1)) : ℤ) : ℝ) = -((n : ℝ) + 1) := by push_cast; ring
     rw [this, abs_neg, abs_of_nonneg (by positivity)]
     linarith
 
-/-- `2^{js} ≤ 2^{s(8 − |k − j|)} 2^{ks}` for `j ≤ k + 4` (`s > 0`). -/
-theorem weight_le_convCoeff_mul (hs : 0 < s) {j k : ℕ} (h : j ≤ k + 4) :
+/-- `2^{js} ≤ 2^{s(8 − |k − j|)} 2^{ks}` for `j ≤ k + 4` (`s ≥ 0`). -/
+theorem weight_le_convCoeff_mul (hs : 0 ≤ s) {j k : ℕ} (h : j ≤ k + 4) :
     weight s j ≤ convCoeff s ((k : ℤ) - j) * weight s k := by
   rw [convCoeff, weight, weight, ← ENNReal.ofReal_mul (by positivity), ← Real.rpow_add two_pos]
   refine ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_)
@@ -174,12 +174,12 @@ theorem weight_le_convCoeff_mul (hs : 0 < s) {j k : ℕ} (h : j ≤ k + 4) :
   have key : (j : ℝ) - k + |(k : ℝ) - j| ≤ 8 := by
     rcases abs_cases ((k : ℝ) - j) with ⟨h1, _⟩ | ⟨h1, _⟩ <;> linarith
   push_cast
-  nlinarith [mul_le_mul_of_nonneg_left key hs.le]
+  nlinarith [mul_le_mul_of_nonneg_left key hs]
 
 /-- **Sums over blocks `k ≥ j − 4` as convolutions**: if `Y_k ≤ Z_k` for `j ≤ k + 4` and
 `Y_k = 0` otherwise, then `2^{js} ∑_{k ∈ S} Y_k ≤ ∑_m c_m (2^{·s} Z)_{j+m}` with
 `c = convCoeff s`. -/
-theorem sum_weight_le_tsum_conv (hs : 0 < s) (S : Finset ℕ) (j : ℕ) {Y Z : ℕ → ℝ≥0∞}
+theorem sum_weight_le_tsum_conv (hs : 0 ≤ s) (S : Finset ℕ) (j : ℕ) {Y Z : ℕ → ℝ≥0∞}
     (hYZ : ∀ k ∈ S, Y k ≤ if j ≤ k + 4 then Z k else 0) :
     weight s j * ∑ k ∈ S, Y k ≤
       ∑' m : ℤ, convCoeff s m * intExt (fun k ↦ weight s k * Z k) (j + m) := by
@@ -207,7 +207,7 @@ theorem eLpNorm_count_nearSum_le (hs : 0 < s) (hq : 1 ≤ q) (b : ℕ → ℝ≥
   refine (eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable fun k ↦ ?_).trans
     (eLpNorm_count_conv_le _ _ hq)
   simp only [eNorm_eq_self]
-  refine sum_weight_le_tsum_conv hs _ k fun i hi ↦ ?_
+  refine sum_weight_le_tsum_conv hs.le _ k fun i hi ↦ ?_
   rw [Finset.mem_Icc] at hi
   rw [ite_eq_left (by omega)]
 
@@ -353,7 +353,7 @@ theorem eLpNorm_lowPart_le (k : ℕ) {h : V → ℂ} (hh : MemLp h r volume) :
       rw [lowPart, Finset.sum_apply, ← χ.sum_range_blockFn (k - 3) hh x,
         show k - 2 = k - 3 + 1 by omega]
     rw [this]
-    exact χ.eLpNorm_lowFn_le _ hh
+    exact χ.eLpNorm_lowFn_le _ hh.aestronglyMeasurable
 
 /-- The near part is bounded by the sum of the norms of its five blocks. -/
 theorem eLpNorm_nearPart_le (k : ℕ) {h : V → ℂ} :
@@ -394,7 +394,7 @@ theorem eLpNorm_blockFn_lowPart_mul_le (j k : ℕ) {a b : V → ℂ} (ha : MemLp
       (χ.memLp_lowPart k ha).fun_mul (χ.memLp_blockFn k hb)
     calc eLpNorm (χ.blockFn j (fun y ↦ χ.lowPart k a y * χ.blockFn k b y)) p volume
         ≤ χ.blockConst * eLpNorm (fun y ↦ χ.lowPart k a y * χ.blockFn k b y) p volume :=
-          χ.eLpNorm_blockFn_le j hm
+          χ.eLpNorm_blockFn_le j hm.aestronglyMeasurable
       _ ≤ χ.blockConst * (eLpNorm (χ.lowPart k a) ∞ volume *
             eLpNorm (χ.blockFn k b) p volume) := by
           gcongr
@@ -418,7 +418,7 @@ theorem eLpNorm_blockFn_mul_nearPart_le (j k : ℕ) {a b : V → ℂ} (ha : MemL
       (χ.memLp_blockFn k ha).fun_mul (χ.memLp_nearPart k hb)
     calc eLpNorm (χ.blockFn j (fun y ↦ χ.blockFn k a y * χ.nearPart k b y)) p volume
         ≤ χ.blockConst * eLpNorm (fun y ↦ χ.blockFn k a y * χ.nearPart k b y) p volume :=
-          χ.eLpNorm_blockFn_le j hm
+          χ.eLpNorm_blockFn_le j hm.aestronglyMeasurable
       _ ≤ χ.blockConst * (eLpNorm (χ.blockFn k a) ∞ volume *
             eLpNorm (χ.nearPart k b) p volume) := by
           gcongr
@@ -426,7 +426,7 @@ theorem eLpNorm_blockFn_mul_nearPart_le (j k : ℕ) {a b : V → ℂ} (ha : MemL
       _ ≤ χ.blockConst * (χ.blockConst * eLpNorm a ∞ volume *
             ∑ i ∈ Finset.Icc (k - 2) (k + 2), eLpNorm (χ.blockFn i b) p volume) := by
           gcongr
-          · exact χ.eLpNorm_blockFn_le k ha
+          · exact χ.eLpNorm_blockFn_le k ha.aestronglyMeasurable
           · exact χ.eLpNorm_nearPart_le k
       _ = _ := by ring
   · rw [χ.blockFn_blockFn_mul_nearPart (by omega) ha hbi, eLpNorm_zero]
@@ -468,7 +468,7 @@ theorem tendsto_eLpNorm_mul_sub_lowFn_mul (hp : p ≠ ∞) {f g : V → ℂ} (hf
       _ ≤ _ := by
           rw [eLpNorm_sub_comm]
           gcongr
-          exact χ.eLpNorm_lowFn_le N hfi
+          exact χ.eLpNorm_lowFn_le N hfi.aestronglyMeasurable
 
 end Estimates
 
@@ -533,7 +533,7 @@ theorem exists_besovNorm_mul_le (hs : 0 < s) (hp : p ≠ ⊤) (hq : 1 ≤ q) :
         _ ≤ eLpNorm (χ.blockFn j (P N)) p volume +
               eLpNorm (χ.blockFn j ((fun x ↦ f x * g x) - P N)) p volume :=
             χ.eLpNorm_blockFn_add_le j (hPm N) (hfg.sub (hPm N))
-        _ ≤ _ := add_le_add le_rfl (χ.eLpNorm_blockFn_le j (hfg.sub (hPm N)))
+        _ ≤ _ := add_le_add le_rfl (χ.eLpNorm_blockFn_le j (hfg.sub (hPm N)).aestronglyMeasurable)
     -- the three groups of Bony's decomposition
     set L1 : ℕ → V → ℂ := fun k y ↦ χ.lowPart k f y * χ.blockFn k g y with hL1
     set L2 : ℕ → V → ℂ := fun k y ↦ χ.lowPart k g y * χ.blockFn k f y with hL2
@@ -571,13 +571,13 @@ theorem exists_besovNorm_mul_le (hs : 0 < s) (hp : p ≠ ⊤) (hq : 1 ≤ q) :
             ring
     have h3 : weight s j * ∑ k ∈ Finset.range (N + 3), eLpNorm (χ.blockFn j (L1 k)) p volume ≤
         T Z1 j :=
-      sum_weight_le_tsum_conv hs _ j fun k _ ↦ χ.eLpNorm_blockFn_lowPart_mul_le j k hfi hg hgi
+      sum_weight_le_tsum_conv hs.le _ j fun k _ ↦ χ.eLpNorm_blockFn_lowPart_mul_le j k hfi hg hgi
     have h4 : weight s j * ∑ k ∈ Finset.range (N + 1), eLpNorm (χ.blockFn j (L2 k)) p volume ≤
         T Z2 j :=
-      sum_weight_le_tsum_conv hs _ j fun k _ ↦ χ.eLpNorm_blockFn_lowPart_mul_le j k hgi hf hfi
+      sum_weight_le_tsum_conv hs.le _ j fun k _ ↦ χ.eLpNorm_blockFn_lowPart_mul_le j k hgi hf hfi
     have h5 : weight s j * ∑ k ∈ Finset.range (N + 1), eLpNorm (χ.blockFn j (R k)) p volume ≤
         T Z3 j :=
-      sum_weight_le_tsum_conv hs _ j fun k _ ↦ χ.eLpNorm_blockFn_mul_nearPart_le j k hfi hg hgi
+      sum_weight_le_tsum_conv hs.le _ j fun k _ ↦ χ.eLpNorm_blockFn_mul_nearPart_le j k hfi hg hgi
     calc χ.besovSeq s p (ofFun p hfg) j
         = weight s j * eLpNorm (χ.blockFn j (fun x ↦ f x * g x)) p volume := by
           rw [besovSeq, χ.distLpNorm_blockOp_ofFun]

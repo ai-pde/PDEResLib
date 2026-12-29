@@ -47,9 +47,9 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-! ### Multiplication by a test function -/
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- A test function is `C¹` with bounded derivatives. -/
-private theorem exists_bound_testFunction (χ : 𝓓(W, ℝ)) :
+private theorem exists_bound_testFunction [NormedSpace ℝ E] (χ : 𝓓(W, ℝ)) :
     ∃ M, ∀ i ≤ 1, ∀ x ∈ W, ‖iteratedFDeriv ℝ i χ x‖ ≤ M := by
   have h1 (i : ℕ) := (χ.hasCompactSupport.iteratedFDeriv (𝕜 := ℝ) i).exists_bound_of_continuous
     (χ.contDiff.continuous_iteratedFDeriv (m := i) (by exact_mod_cast le_top))
@@ -59,9 +59,10 @@ private theorem exists_bound_testFunction (χ : 𝓓(W, ℝ)) :
   · exact (hN 0 x).trans (le_max_left _ _)
   · exact (hN 1 x).trans (le_max_right _ _)
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- A test function is `C¹` on its open set. -/
-private theorem contDiffOn_testFunction (χ : 𝓓(W, ℝ)) : ContDiffOn ℝ (1 : ℕ) χ W :=
+private theorem contDiffOn_testFunction [NormedSpace ℝ E]
+    (χ : 𝓓(W, ℝ)) : ContDiffOn ℝ (1 : ℕ) χ W :=
   (χ.contDiff.of_le (by simp)).contDiffOn
 
 namespace WkpZero

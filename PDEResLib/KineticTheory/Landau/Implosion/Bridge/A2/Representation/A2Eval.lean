@@ -6,7 +6,7 @@ import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.Representation.A2Sobol
 For `p = w.par η ϖ` and the level `2k`, the point values `W ↦ ∂ᵢW(X)` of radial test fields
 (`|i| + 4 ≤ 2k`) extend to bounded maps `evalC i X : X^{2k}_{ℂ,η} → ℂ⁵` (`A2Sobolev`). We show
 that `X ↦ evalC i X` is differentiable in the operator norm with derivative
-`h ↦ Σₐ hₐ evalC (a :: i) X` (`hasFDerivAt_evalC`, from a second-order Taylor bound on test
+`h ↦ Σₐ hₐ evalC (a :: i) X` (`hasFDerivAt_evalR`, from a second-order Taylor bound on test
 fields extended by density), hence `C^m` for `|i| + m + 6 ≤ 2k` (`contDiff_evalC`).
 
 The **representation** of `x ∈ X^{2k}_{ℂ,η}` is `repr x X = evalC 0 X x`; it is `C^m` for

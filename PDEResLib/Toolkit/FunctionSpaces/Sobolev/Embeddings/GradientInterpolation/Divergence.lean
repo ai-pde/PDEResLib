@@ -55,11 +55,13 @@ theorem holderConjugate_ofReal_div_sub_one {p : ℝ≥0∞} (hp2 : 2 ≤ p) (hpt
   have h := hrc.inv_add_inv_ennreal
   rwa [ENNReal.ofReal_toReal hpt] at h
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Gradient interpolation on `W₀^{1,p}(Ω)`, `2 ≤ p < ∞`, given the divergence of the field
 `F = |Du|^{p-2} ∇u`**: if `F` has a weak divergence `g ∈ L^{p'}(Ω)` (`∫_Ω Dφ(F) = -∫_Ω φ g` for
 all test functions `φ`) with `|g| ≤ K |Du|^{p-2} |h|` a.e. on `Ω`, `h ∈ Lᵖ(Ω)`, then
 `∫_Ω |Du|^p ≤ K^{p/2} (∫_Ω |u|^p)^{1/2} (∫_Ω |h|^p)^{1/2}`. -/
-theorem MemWkpZero.setIntegral_norm_weakFDeriv_rpow_le_of_divergence {p : ℝ≥0∞} (hp2 : 2 ≤ p)
+theorem MemWkpZero.setIntegral_norm_weakFDeriv_rpow_le_of_divergence [IsFiniteMeasureOnCompacts μ]
+    {p : ℝ≥0∞} (hp2 : 2 ≤ p)
     (hpt : p ≠ ⊤) {u : E → ℝ} (hu : MemWkpZero μ Ω p 1 u) {g : E → ℝ}
     (hg : MemLp g (ENNReal.ofReal (p.toReal / (p.toReal - 1))) (μ.restrict Ω))
     (hdiv : ∀ φ : 𝓓(Ω, ℝ), ∫ x in Ω, fderiv ℝ φ x (‖weakFDeriv μ Ω u x‖ ^ (p.toReal - 2) •

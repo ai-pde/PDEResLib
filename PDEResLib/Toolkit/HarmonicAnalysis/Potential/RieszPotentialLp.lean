@@ -78,9 +78,10 @@ def rieszPotentialConst (α p : ℝ) : ℝ≥0∞ :=
 
 variable {μ}
 
-omit [BorelSpace E] in
+omit [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- The constant of the Hardy–Littlewood–Sobolev inequality is finite for `p > 1`, `αp < n`. -/
-theorem rieszPotentialConst_lt_top {α p : ℝ} (hα0 : 0 < α) (hp : 1 < p)
+theorem rieszPotentialConst_lt_top [IsFiniteMeasureOnCompacts μ]
+    {α p : ℝ} (hα0 : 0 < α) (hp : 1 < p)
     (hαp : α * p < finrank ℝ E) : rieszPotentialConst μ α p < ⊤ := by
   have hn : (0 : ℝ) < finrank ℝ E := by nlinarith
   have hq : 0 ≤ 1 / p - α / finrank ℝ E := by
@@ -92,8 +93,9 @@ theorem rieszPotentialConst_lt_top {α p : ℝ} (hα0 : 0 < α) (hp : 1 < p)
   refine ENNReal.mul_ne_top (ENNReal.mul_ne_top ?_ (by simp)) ENNReal.ofReal_ne_top
   exact ENNReal.rpow_ne_top_of_nonneg (by linarith) (by simp)
 
+omit [μ.IsAddHaarMeasure] in
 /-- The Riesz potential of a measurable function is measurable. -/
-theorem measurable_rieszPotential {α : ℝ} {f : E → ℝ≥0∞} (hf : Measurable f) :
+theorem measurable_rieszPotential [SigmaFinite μ] {α : ℝ} {f : E → ℝ≥0∞} (hf : Measurable f) :
     Measurable (rieszPotential μ α f) :=
   Measurable.lintegral_prod_right' (f := fun q : E × E ↦ ‖q.1 - q.2‖ₑ ^ (α - finrank ℝ E) * f q.2)
     (((measurable_fst.sub measurable_snd).eNorm.pow_const _).mul (hf.comp measurable_snd))
@@ -105,8 +107,9 @@ theorem rieszPotential_congr_ae {α : ℝ} {f g : E → ℝ≥0∞} (h : f =ᵐ[
   ext x
   exact lintegral_congr_ae (h.mono fun y hy ↦ by simp only [hy])
 
+omit [μ.IsAddHaarMeasure] in
 /-- The Riesz potential of an a.e.-measurable function is measurable. -/
-theorem measurable_rieszPotential_of_aemeasurable {α : ℝ} {f : E → ℝ≥0∞}
+theorem measurable_rieszPotential_of_aemeasurable [SigmaFinite μ] {α : ℝ} {f : E → ℝ≥0∞}
     (hf : AEMeasurable f μ) : Measurable (rieszPotential μ α f) := by
   rw [rieszPotential_congr_ae hf.ae_eq_mk]
   exact measurable_rieszPotential hf.measurable_mk
@@ -119,10 +122,10 @@ theorem rieszPotential_eq_zero_of_ae_eq_zero {α : ℝ} {f : E → ℝ≥0∞} (
 
 /-! ### The near and far parts of the kernel -/
 
-omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- Translation of an integral over the complement of a ball:
 `∫_{B(x,R)ᶜ} F(y - x) dμ(y) = ∫_{B(0,R)ᶜ} F dμ`. -/
-theorem setLIntegral_compl_ball_comp_sub (F : E → ℝ≥0∞) (x : E) (R : ℝ) :
+theorem setLIntegral_compl_ball_comp_sub [μ.IsAddLeftInvariant] (F : E → ℝ≥0∞) (x : E) (R : ℝ) :
     ∫⁻ y in (ball x R)ᶜ, F (y - x) ∂μ = ∫⁻ z in (ball 0 R)ᶜ, F z ∂μ := by
   have hpre : (· - x) ⁻¹' (ball (0 : E) R)ᶜ = (ball x R)ᶜ := by ext y; simp [dist_eq_norm]
   rw [← hpre]
@@ -147,10 +150,12 @@ theorem ball_inter_setOf_lt_rpow {b R s : ℝ} (hb : b < 0) (hR : 0 < R) (hs : 0
     rw [one_div, Real.rpow_inv_rpow hs.le hb.ne]
   conv_lhs => rw [hs', Real.rpow_lt_rpow_iff_of_neg hsb hd hb]
 
+omit [μ.IsAddHaarMeasure] in
 /-- **The layer-cake decomposition of the truncated kernel**: for `α < n`, `R > 0` and measurable
 `g`, `∫_{B(x,R)} ‖x-y‖^{α-n} g(y) dμ(y) = ∫_{(0,∞)} ∫_{B(x, ρ(s))} g dμ ds` with
 `ρ(s) = min R (s^{1/(α-n)})`. -/
-theorem lintegral_ball_rpow_mul_eq {α : ℝ} (hα : α < finrank ℝ E) {R : ℝ} (hR : 0 < R)
+theorem lintegral_ball_rpow_mul_eq [SigmaFinite μ]
+    {α : ℝ} (hα : α < finrank ℝ E) {R : ℝ} (hR : 0 < R)
     {g : E → ℝ≥0∞} (hg : Measurable g) (x : E) :
     ∫⁻ y in ball x R, ‖x - y‖ₑ ^ (α - finrank ℝ E) * g y ∂μ =
       ∫⁻ s in Ioi (0 : ℝ), ∫⁻ y in ball x (min R (s ^ (1 / (α - finrank ℝ E)))), g y ∂μ := by

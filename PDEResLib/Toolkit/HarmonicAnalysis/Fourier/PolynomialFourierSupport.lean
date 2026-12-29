@@ -48,15 +48,16 @@ theorem fourier_volume_eq_delta :
   ext ψ
   exact integral_fourier_eq_apply_zero ψ
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- Vanishing on a set is preserved by scalar multiplication. -/
-theorem isVanishingOn_smul {T : 𝓢'(V, ℂ)} {s : Set V} (h : IsVanishingOn T s) (c : ℂ) :
+theorem isVanishingOn_smul [NormedSpace ℝ V]
+    {T : 𝓢'(V, ℂ)} {s : Set V} (h : IsVanishingOn T s) (c : ℂ) :
     IsVanishingOn (c • T) s := fun u hu ↦ by
   simp [h u hu]
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- Vanishing on a set is preserved by addition. -/
-theorem isVanishingOn_add {T₁ T₂ : 𝓢'(V, ℂ)} {s : Set V} (h₁ : IsVanishingOn T₁ s)
+theorem isVanishingOn_add [NormedSpace ℝ V] {T₁ T₂ : 𝓢'(V, ℂ)} {s : Set V} (h₁ : IsVanishingOn T₁ s)
     (h₂ : IsVanishingOn T₂ s) : IsVanishingOn (T₁ + T₂) s := fun u hu ↦ by
   simp [h₁ u hu, h₂ u hu]
 

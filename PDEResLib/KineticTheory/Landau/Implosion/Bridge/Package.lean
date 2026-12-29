@@ -62,7 +62,7 @@ theorem bridge_macro_identity (B : KineticTheory.Implosion.Background) (Q : Coll
         deriv (fun τ ↦ B'.FE τ (Ft τ) X) s - stdLEs B' s (B'.FE s (Ft s)) X -
             B'.microForcing s (B'.projMicro s (Ft s)) X + B'.errorMacro s X =
           B'.FE s (B'.residual Q ε₀ Ft s) X :=
-  fun B' _ ε₀ _ hF _ hs X ↦ MacroId.macro_identity_main B' Q ε₀ hF hs X
+  fun B' _ ε₀ _ hF _ hs X ↦ MacroId.macro_identity_main B' Q ε₀ hF hs.le X
 
 variable (P : ImplodingProfile) {γ : ℝ} (hadm : Admissible γ P.r) (hc : LandauCoercive γ)
   (ht : LandauTrilinear γ)
@@ -215,7 +215,7 @@ BCGJVY's (4.5c) is false as printed (erratum found in part B): for the modified 
 and part B's `coercivity_critical` proves (4.5c) with the right side
 `C ∫ (⟨X⟩^{η̄−r} + R_s^{−r+1}⟨X⟩^{η̄−1})|W|²` for `R₀ ≥ R₀₁`. This corrected form is now the form
 of `MacroStability.critical` (2026-11-16); in the `η̄`-energy estimate of Prop. 9.5 the extra term
-is `≲ R_s^{−r+1}‖W‖²_{X⁰_{η̄}}` with `∫₀^∞ R_s^{−r+1} ds < ∞` (`integral_Rs_rpow_le`).
+is `≲ R_s^{−r+1}‖W‖²_{X⁰_{η̄}}` with `∫₀^∞ R_s^{−r+1} ds < ∞`.
 
 **Proved**: `critical_test` (`CompactData.crit`, from `coercivity_critical_varpi`, part B's
 proof for every `ϖ > 0`), then the cutoff approximation (`tendsto_XnInner_cut`,
@@ -247,7 +247,7 @@ theorem bridge_critical : ∃ C : ℝ, ∀ B', (stdBackground P).Sibling B' → 
       have := hf.2 0
       simp only [CharP.cast_eq_zero, mul_zero, add_zero, norm_iteratedFDeriv_zero] at this
       exact CutoffDensity.integrable_of_lintegral_ofReal ((continuous_bracket_rpow _).mul
-        (hf.1.continuous.norm.pow 2)) (fun X ↦ mul_nonneg
+        (hf.1.continuous.norm.pow 2)).aestronglyMeasurable (fun X ↦ mul_nonneg
           (Real.rpow_pos_of_pos (bracket_pos X) _).le (sq_nonneg _)) this
     refine (h0.const_mul (3 * (1 + B'.Rs s ^ (-P.r + 1)))).mono'
       (hw.mul (continuous_qsq.comp hf.1.continuous)).aestronglyMeasurable
@@ -321,7 +321,7 @@ abstract completions `X^{2k}_{ℂ,η}`; the bridge represents them as functions 
 realizes the orbits `e^{sL_E}hᵢ` of the finitely many test fields of `K` as jointly `C^∞`
 functions of `(s, X)` (`A2OrbitFun`, extended to `s < 0` by Borel series,
 `Toolkit/Calculus/{Borel, SmoothGluing}`), which vanish off a fixed ball on bounded time
-intervals (outward finite speed, `A2Speed`); Lemma 9.8 is `A2Linear.exists_unstable_correction`
+intervals (outward finite speed, `A2Speed`); Lemma 9.8 is `exists_unstable_correction`
 (canonical, hence `A2_sub`); `A2_uniform` (all space orders, all time derivatives) follows from a
 closed formula for `∂ₛʲA₂` and pointwise bounds on that ball (`A2Uniform`).
 
@@ -449,7 +449,7 @@ user decision): for admissible `(γ, r)` and every Landau coercivity witness,
 def BridgeLocalWellPosed (γ : ℝ) (P : ImplodingProfile) : Prop :=
   ∀ (hadm : Admissible γ P.r) (hc : LandauCoercive γ),
     LandauLocalWellPosed (bridgeMacro P hadm hc
-      (landauTrilinear_of_le (nonneg_of_sqrt3_lt hadm.sqrt3_lt)))
+      (landauTrilinear_of_le (nonneg_of_sqrt3_lt hadm.sqrt3_lt.le)))
 
 /-- **BCGJVY Theorem 1.1 from its assumptions** (energy conjunct corrected, see
 `Construction.lean`): an imploding Euler profile with `(γ+3)/(γ+2) < r` (and `r < 3 − √3`, the
@@ -495,7 +495,7 @@ theorem landau_implosion_of_assumptions {γ : ℝ} (hγ : √3 < γ) (hγ2 : γ 
           (fun t ↦ (1 - t) ^ (5 * (P.r - 1) / P.r) *
             energyDensity (f t) ((1 - t) ^ (1 / P.r) • X)) (𝓝[<] 1)
             (𝓝 (3 * P.rho X * P.theta X + P.rho X * ‖P.vel X‖ ^ 2))) := by
-  have hγ0 := nonneg_of_sqrt3_lt hγ
+  have hγ0 := nonneg_of_sqrt3_lt hγ.le
   have hadm : Admissible γ P.r := ⟨hγ, hγ2, hr, P.r_lt⟩
   have hc : LandauCoercive γ := hguo.elim fun δ h ↦ landauCoercive_of_guo hγ0 h
   have ht : LandauTrilinear γ := landauTrilinear_of_le hγ0

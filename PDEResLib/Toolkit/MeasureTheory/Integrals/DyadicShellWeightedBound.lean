@@ -117,11 +117,11 @@ lemma weight_mul_le_tsum {s a : ℝ} (hs : 0 ≤ s) (ha : 0 < a) (F : E → ℝ�
   exact mul_le_mul' (ENNReal.ofReal_le_ofReal hle) le_rfl
 
 /-- The geometric series `∑ c_k · 2^k a = C_s · a` in `ℝ≥0∞`. -/
-lemma tsum_coef_mul_pow {s : ℝ} (hs : 1 / 2 < s) {a : ℝ} (ha : 0 < a) :
+lemma tsum_coef_mul_pow {s : ℝ} (hs : 1 / 2 < s) {a : ℝ} (ha : 0 ≤ a) :
     ∑' k : ℕ, ENNReal.ofReal (coef s k * (2 ^ k * a)) = ENNReal.ofReal (dyadicConst s * a) := by
   have hr0 := two_rpow_one_sub_nonneg s
   have hr1 := two_rpow_one_sub_lt_one hs
-  have h2s : 0 ≤ (2 : ℝ) ^ (2 * s) * a := mul_nonneg (Real.rpow_pos_of_pos two_pos _).le ha.le
+  have h2s : 0 ≤ (2 : ℝ) ^ (2 * s) * a := mul_nonneg (Real.rpow_pos_of_pos two_pos _).le ha
   calc ∑' k : ℕ, ENNReal.ofReal (coef s k * (2 ^ k * a))
       = ∑' k : ℕ, ENNReal.ofReal (2 ^ (2 * s) * a) *
       (ENNReal.ofReal ((2 : ℝ) ^ (1 - 2 * s))) ^ k := by
@@ -161,7 +161,7 @@ theorem lintegral_weight_mul_le {F : E → ℝ≥0∞} (hF : AEMeasurable F μ) 
         refine tsum_congr fun k ↦ ?_
         rw [ENNReal.ofReal_mul (coef_nonneg s k)]; ring
     _ = ENNReal.ofReal (dyadicConst s * a) * A := by
-        rw [ENNReal.tsum_mul_left, tsum_coef_mul_pow hs ha, mul_comm]
+        rw [ENNReal.tsum_mul_left, tsum_coef_mul_pow hs ha.le, mul_comm]
 
 end Weight
 

@@ -175,11 +175,11 @@ omit [InnerProductSpace ℝ F] [CompleteSpace F] in
 /-- The truncation step: a uniformly integrable and tight sequence is uniformly close in `L¹` to a
 sequence which is bounded and carried by a set of finite measure. -/
 private theorem exists_truncation {f : ℕ → α → F} (hf : UniformIntegrable f 1 μ)
-    (ht : UnifTight f 1 μ) {ε : ℝ≥0∞} (hε : 0 < ε) :
+    (ht : UnifTight f 1 μ) {ε : ℝ≥0∞} (hε : ε ≠ 0) :
     ∃ (G : ℕ → α → F) (s : Set α) (M : ℝ≥0), MeasurableSet s ∧ μ s < ⊤ ∧ (∀ n, MemLp (G n) 2 μ) ∧
       (∀ n, ∀ x ∉ s, G n x = 0) ∧ (∀ n, eLpNorm (G n) 2 μ ≤ M) ∧
         ∀ n, eLpNorm (f n - G n) 1 μ ≤ ε := by
-  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε.ne'
+  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε
   obtain ⟨C, hC⟩ := hf.spec one_ne_zero ENNReal.one_ne_top hε2
   obtain ⟨s, hs, hμs, hsε⟩ := ht.exists_measurableSet_indicator hε2.ne'
   have hfm (n : ℕ) : AEStronglyMeasurable (f n) μ := (hf.memLp one_ne_zero n).aestronglyMeasurable
@@ -228,7 +228,7 @@ theorem exists_subseq_tendstoWeakL1 {f : ℕ → α → F} (hf : UniformIntegrab
   have hεt (k : ℕ) : ε k ≠ ⊤ := ENNReal.pow_ne_top (by norm_num)
   have hε0 : Tendsto ε atTop (𝓝 0) := ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (by
     rw [one_div]; exact ENNReal.inv_lt_one.2 (by norm_num))
-  choose G s M hs hμs hG hGs hM hd using fun k ↦ exists_truncation hf ht (hε k)
+  choose G s M hs hμs hG hGs hM hd using fun k ↦ exists_truncation hf ht (hε k).ne'
   have hGi (k n : ℕ) : Integrable (G k n) μ := by
     have : IsFiniteMeasure (μ.restrict (s k)) :=
       ⟨by rw [Measure.restrict_apply_univ]; exact hμs k⟩

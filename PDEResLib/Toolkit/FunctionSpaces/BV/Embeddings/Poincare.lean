@@ -36,8 +36,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-! ### Functions of zero variation -/
 
+omit [μ.IsAddHaarMeasure] in
 /-- A locally integrable function with `|Du|(Ω) = 0` has weak differential `0`. -/
-theorem hasWeakFDeriv_zero_of_variation_eq_zero {u : E → F} (hu : LocallyIntegrableOn u Ω μ)
+theorem hasWeakFDeriv_zero_of_variation_eq_zero [IsFiniteMeasureOnCompacts μ]
+    {u : E → F} (hu : LocallyIntegrableOn u Ω μ)
     (h : variation μ Ω u = 0) : HasWeakFDeriv μ Ω u (0 : E → E →L[ℝ] F) := by
   refine ⟨(locallyIntegrable_const (0 : E →L[ℝ] F)).locallyIntegrableOn _,
     fun v ↦ ⟨hu, (locallyIntegrable_const (0 : F)).locallyIntegrableOn _, fun φ ↦ ?_⟩⟩

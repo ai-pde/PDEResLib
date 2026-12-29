@@ -46,8 +46,7 @@ Main}.lean`), `nonlinear_stability` (Thm. 9.2, proved), `selfSimilar_of_system` 
   (4.5c) (`critical`, extra term `R_s^{−r+1}⟨X⟩^{η̄−1}`), Prop. 4.10 at even orders only
   (`error`) and the `X^{2k}_{η_}` coercivity (4.18) (`coercive_low`, supplied for Landau by
   `bridge_coercive_low`; this closed the last known gap of Props. 9.5–9.6); proved helpers
-  `MacroStability.exists_delta_R01`, `Background.integral_Rs_rpow_le`,
-  `IsMacroFamilyLoc.mono_eta`.
+  `MacroStability.exists_delta_R01`, `IsMacroFamilyLoc.mono_eta`.
 * Interface corrections of integration round 4: Props. 9.5–9.6 (and `fixedPoint_normLow_bs`,
   `exists_fixedPoint_bs`, `nonlinear_stability`) take `hgain : Q.gain ≤ 6` ((6.8b) needs
   `θ = 3/gain ≥ 1/2`; Landau `gain = γ + 2 ≤ 4`). `SolutionBounds` bounds all time derivatives

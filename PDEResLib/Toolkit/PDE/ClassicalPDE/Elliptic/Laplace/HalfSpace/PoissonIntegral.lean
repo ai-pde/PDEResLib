@@ -205,8 +205,9 @@ private theorem mem_closedBall_bounds {p₀ p : 𝔼} {r : ℝ} (hp : p ∈ clos
   have h4 := abs_le.mp (h1.trans hp)
   exact ⟨by linarith [h4.1], by linarith [h4.2], by linarith⟩
 
+omit [InnerProductSpace ℝ E] in
 /-- A closed ball inside the open half-space stays at positive height `p₀.snd − r > 0`. -/
-private theorem snd_sub_pos_of_closedBall_subset {p₀ : 𝔼} {r : ℝ} (hr : 0 < r)
+private theorem snd_sub_pos_of_closedBall_subset [NormedSpace ℝ E] {p₀ : 𝔼} {r : ℝ} (hr : 0 < r)
     (hB : closedBall p₀ r ⊆ upperHalfSpace E) : 0 < p₀.snd - r := by
   have hmem : p₀ - r • halfSpaceNormal E ∈ closedBall p₀ r := by
     rw [mem_closedBall, dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul,
@@ -929,13 +930,13 @@ theorem harmonicOnNhd_poissonExtension (hθ : MemLp θ q volume) :
     rfl
 
 /-- **`L^q` contraction**: `‖Θ(·, z)‖_q ≤ ‖θ‖_q` for `z > 0`. -/
-theorem eLpNorm_poissonExtension_le (hθ : MemLp θ q volume) {z : ℝ} (hz : 0 < z) :
+theorem eLpNorm_poissonExtension_le (hθ : AEStronglyMeasurable θ volume) {z : ℝ} (hz : 0 < z) :
     eLpNorm (fun x ↦ poissonExtension θ (WithLp.toLp 2 (x, z))) q volume ≤
       eLpNorm θ q volume := by
   simp_rw [poissonExtension_toLp' hz]
   have hmink := MinkowskiIntegral.eLpNorm_integral_le_of_aestronglyMeasurable
     (aestronglyMeasurable_mul_sub (continuous_halfSpacePoissonKernel (E := E) hz)
-    hθ.aestronglyMeasurable)
+    hθ)
     (Fact.out : 1 ≤ q)
   refine hmink.trans (le_of_eq ?_)
   have hsec : ∀ y, eLpNorm (fun x ↦ halfSpacePoissonKernel E z y * θ (x - y)) q volume =
@@ -943,7 +944,7 @@ theorem eLpNorm_poissonExtension_le (hθ : MemLp θ q volume) {z : ℝ} (hz : 0 
     intro y
     rw [show (fun x ↦ halfSpacePoissonKernel E z y * θ (x - y)) =
       halfSpacePoissonKernel E z y • (θ ∘ fun x ↦ x - y) from rfl, eLpNorm_const_smul,
-      eLpNorm_comp_measurePreserving hθ.aestronglyMeasurable (measurePreserving_sub_right volume y)]
+      eLpNorm_comp_measurePreserving hθ (measurePreserving_sub_right volume y)]
   simp_rw [hsec]
   rw [lintegral_mul_const _ (continuous_halfSpacePoissonKernel hz).measurable.eNorm,
     lintegral_enorm_halfSpacePoissonKernel hz, one_mul]

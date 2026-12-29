@@ -391,7 +391,7 @@ end Splitting
 
 /-- On a Hilbert space, `piZ z` (`Re z > −λ_s`) kills vectors whose orbit decays at rate `λ_s`. -/
 theorem Splitting.piZ_eq_zero_of_decay {H : Type*} [NormedAddCommGroup H]
-    [InnerProductSpace ℂ H] [CompleteSpace H] {T : C0Semigroup ℂ H} {lamS : ℝ}
+    [NormedSpace ℂ H] [CompleteSpace H] {T : C0Semigroup ℂ H} {lamS : ℝ}
     (S : Splitting T lamS) {z : ℂ} (hz : -lamS < z.re) {x : H} {K : ℝ}
     (hx : ∀ t : ℝ, 0 ≤ t → ‖T t x‖ ≤ K * Real.exp (-lamS * t)) : S.piZ z x = 0 := by
   set lamU := (lamS - z.re) / 2

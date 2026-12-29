@@ -268,7 +268,7 @@ theorem ibp_w {F G : Vel 3 → ℝ} (hF : ContDiff ℝ ∞ F) (hG : ContDiff ℝ
     have hd : ∀ X, dX v (fun X ↦ WEAux.cut Wt ((n : ℝ) + 1) X * F X) X * G X =
         dX v (WEAux.cut Wt ((n : ℝ) + 1)) X * F X * G X +
           WEAux.cut Wt ((n : ℝ) + 1) X * (dX v F X * G X) := fun X ↦ by
-      rw [WEAux.dX_mul (hχc n) hF v X]; ring
+      rw [WEAux.dX_mul ((hχc n).differentiable (by simp)) (hF.differentiable (by simp)) v X]; ring
     rw [integral_congr_ae (Filter.Eventually.of_forall hd), integral_add (i1 n) (i2 n)] at h
     rw [show (fun X ↦ WEAux.cut Wt ((n : ℝ) + 1) X * F X * dX v G X) =
       fun X ↦ (WEAux.cut Wt ((n : ℝ) + 1) X * F X) * dX v G X from rfl, h]
@@ -328,7 +328,8 @@ theorem dX_wN_le (η : ℝ) (M : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ X (v : Vel 
   obtain ⟨cφ, Cφ, C1, hcφ, hC1, hφ⟩ := SpAux.phi_bounds Wt
   refine ⟨|η| * max Cφ 0 + (M + 1) * C1, by positivity, fun X v hv ↦ ?_⟩
   have hJc := contDiff_bracket_rpow (E := Vel 3) η
-  rw [WEAux.dX_mul hJc (Wt.contDiff.pow _), WEAux.dX_pow Wt.contDiff]
+  rw [WEAux.dX_mul (hJc.differentiable (by simp)) ((Wt.contDiff.pow _).differentiable (by simp)),
+    WEAux.dX_pow (Wt.contDiff.differentiable (by simp))]
   have h1 := WEAux.abs_dX_bracket_rpow_le η X hv
   have h2 : |dX v Wt.φ X| ≤ C1 := by
     rw [← Real.norm_eq_abs]
@@ -366,11 +367,11 @@ def WReg (η : ℝ) (u : Vel 3 → ℝ) : Prop :=
   ContDiff ℝ ∞ u ∧ ∀ l : List (Fin 3),
     ∫⁻ X, ENNReal.ofReal (bracket X ^ η * (Wt.φ X ^ l.length * dXL l u X) ^ 2) < ⊤
 
-/-- Assume `f` is continuous, `∀ X, 0 ≤ f X`, and `∫⁻ X, ENNReal.ofReal (f X) < ⊤`. Then `f` is
-integrable. -/
-theorem integrable_of_lint {f : Vel 3 → ℝ} (hf : Continuous f) (h0 : ∀ X, 0 ≤ f X)
+/-- Assume `f` is almost everywhere strongly measurable, `∀ X, 0 ≤ f X`, and
+`∫⁻ X, ENNReal.ofReal (f X) < ⊤`. Then `f` is almost everywhere strongly measurable. -/
+theorem integrable_of_lint {f : Vel 3 → ℝ} (hf : AEStronglyMeasurable f) (h0 : ∀ X, 0 ≤ f X)
     (h : ∫⁻ X, ENNReal.ofReal (f X) < ⊤) : Integrable f := by
-  refine ⟨hf.aestronglyMeasurable, ?_⟩
+  refine ⟨hf, ?_⟩
   unfold HasFiniteIntegral
   simp_rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (h0 _)]
   exact h
@@ -380,7 +381,8 @@ integrable. -/
 theorem WReg.integrable_sq {η : ℝ} {u : Vel 3 → ℝ} (hu : WReg Wt η u) (l : List (Fin 3)) :
     Integrable (fun X ↦ bracket X ^ η * (Wt.φ X ^ l.length * dXL l u X) ^ 2) :=
   integrable_of_lint ((contDiff_bracket_rpow η).continuous.mul
-    (((Wt.contDiff.continuous.pow _).mul (contDiff_dXL hu.1 l).continuous).pow 2))
+    (((Wt.contDiff.continuous.pow _).mul (contDiff_dXL hu.1 l).continuous).pow
+    2)).aestronglyMeasurable
     (fun X ↦ mul_nonneg (Real.rpow_nonneg (bracket_pos X).le _) (sq_nonneg _)) (hu.2 l)
 
 /-- Products of two weighted derivatives are integrable. -/
@@ -457,7 +459,7 @@ theorem integrable_Jf {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv :
   have hE : ∀ {w : Vel 3 → ℝ}, WReg Wt η w → ∀ m, Integrable (fun X ↦
       bracket X ^ η * FMAux.En Wt m w X) := fun {w} hw m ↦
     integrable_of_lint ((contDiff_bracket_rpow η).continuous.mul
-      (FMAux.continuous_En Wt m hw.1)) (fun X ↦ mul_nonneg
+      (FMAux.continuous_En Wt m hw.1)).aestronglyMeasurable (fun X ↦ mul_nonneg
         (Real.rpow_nonneg (bracket_pos X).le _) (FMAux.En_nonneg _ _ _ _)) (hw.lint_En Wt m)
   refine ((hE hu m₁).add (hE hv m₂)).mono' ((contDiff_bracket_rpow η).continuous.mul
     (((FMAux.continuous_En Wt m₁ hu.1).sqrt).mul
@@ -566,7 +568,7 @@ theorem swap {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv : WReg Wt 
     (((iE i j).add iW1).congr
       (Filter.Eventually.of_forall fun X ↦ by
         simp only [Pi.add_apply]
-        rw [WEAux.dX_mul hwc hAi, hdw]
+        rw [WEAux.dX_mul (hwc.differentiable (by simp)) (hAi.differentiable (by simp)), hdw]
         simp only [w, dXL_cons']; ring))
     (iDi.congr (Filter.Eventually.of_forall fun X ↦ by
       simp only [w]; rw [hpow]; field_simp [(hφ X).ne']))
@@ -579,7 +581,7 @@ theorem swap {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv : WReg Wt 
     (((iE j i).add iC).congr
       (Filter.Eventually.of_forall fun X ↦ by
         simp only [Pi.add_apply]
-        rw [WEAux.dX_mul hwc hBc, hdw]
+        rw [WEAux.dX_mul (hwc.differentiable (by simp)) (hBc.differentiable (by simp)), hdw]
         simp only [w, dXL_cons']; ring))
     (iDj.congr (Filter.Eventually.of_forall fun X ↦ by
       simp only [w]; rw [hpow]; field_simp [(hφ X).ne']))
@@ -597,7 +599,7 @@ theorem swap {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv : WReg Wt 
       rw [← integral_add (iE i j) iW1]
       refine integral_congr_ae (Filter.Eventually.of_forall fun X ↦ ?_)
       simp only
-      rw [WEAux.dX_mul hwc hAi, hdw]
+      rw [WEAux.dX_mul (hwc.differentiable (by simp)) (hAi.differentiable (by simp)), hdw]
       simp only [dXL_cons']; ring
     rw [e1, I1, h']; ring
   have hR : ∫ X : Vel 3, w X * dXL (j :: i :: p) u X * dXL q v X =
@@ -614,7 +616,7 @@ theorem swap {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv : WReg Wt 
       rw [← integral_add (iE j i) iW2]
       refine integral_congr_ae (Filter.Eventually.of_forall fun X ↦ ?_)
       simp only
-      rw [WEAux.dX_mul hwc hBc, hdw]
+      rw [WEAux.dX_mul (hwc.differentiable (by simp)) (hBc.differentiable (by simp)), hdw]
       simp only [dXL_cons']; ring
     rw [e1, I2, h']; ring
   have hQ2 : ∫ X : Vel 3, Qf Wt η (M + 1) u v (j :: p) (i :: q) X =

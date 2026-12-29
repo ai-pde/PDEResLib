@@ -369,7 +369,7 @@ constant `C` of the weak-type estimate for the Riesz potential, for a convex ope
 diameter at most `D`, `ψ ∈ C¹(Ω)` and `0 ≤ λ < ∞`,
 `λ^{p*} |{x ∈ Ω : |Ω|^{-1/p} ‖ψ‖_{Lᵖ(Ω)} + λ < ‖ψ x‖}| ≤
 ((Dⁿ/n) |Ω|⁻¹)^{p*} C ‖Dψ‖_{Lᵖ(Ω)}^{p*}`. -/
-private theorem rpow_mul_measure_lt_enorm_le_of_contDiffOn {p : ℝ} (hp : 1 < p)
+private theorem rpow_mul_measure_lt_enorm_le_of_contDiffOn {p : ℝ} (hp : 1 ≤ p)
     {C : ℝ≥0∞}
     (hC : ∀ G : E → ℝ≥0∞, Measurable G → ∀ t : ℝ≥0∞, t ≠ ∞ →
       t ^ (finrank ℝ E * p / (finrank ℝ E - p)) *
@@ -404,7 +404,7 @@ private theorem rpow_mul_measure_lt_enorm_le_of_contDiffOn {p : ℝ} (hp : 1 < p
   set β := (m ^ (1 / p))⁻¹ * eLpNorm ψ (ENNReal.ofReal p) (μ.restrict Ω) with hβ
   have hψm : AEStronglyMeasurable ψ (μ.restrict Ω) :=
     hψ.continuousOn.aestronglyMeasurable hΩ.measurableSet
-  have hmean := inv_mul_lintegral_le hΩ0 hmt hψm hp.le
+  have hmean := inv_mul_lintegral_le hΩ0 hmt hψm hp
   set t := l * m * c⁻¹ with ht
   have htt : t ≠ ∞ := ENNReal.mul_ne_top (ENNReal.mul_ne_top hl hmt) (ENNReal.inv_ne_top.2 hc0)
   -- the set is contained in a superlevel set of the Riesz potential
@@ -465,7 +465,7 @@ theorem exists_rpow_mul_measure_lt_enorm_le_of_convex {p : ℝ≥0} (hp : 1 < p)
   have : Nontrivial E := Module.nontrivial_of_finrank_pos hn
   have hpe : (p : ℝ≥0∞) = ENNReal.ofReal P := by simp [hPdef]
   set Q : ℝ := (finrank ℝ E : ℝ) * P / (finrank ℝ E - P) with hQ
-  have hQe : (sobolevConjugate (finrank ℝ E) p : ℝ) = Q := coe_sobolevConjugate hpn
+  have hQe : (sobolevConjugate (finrank ℝ E) p : ℝ) = Q := coe_sobolevConjugate hpn.le
   have hQ0 : 0 < Q := div_pos (mul_pos (by exact_mod_cast hn) hP0) (by linarith)
   obtain ⟨Cw, hCw, hw⟩ := exists_rpow_mul_measure_le_lintegral_rpow_mul μ hP hpn'
   set D' := max D 1 with hD'
@@ -526,7 +526,7 @@ theorem exists_rpow_mul_measure_lt_enorm_le_of_convex {p : ℝ≥0} (hp : 1 < p)
   have hl2Q : (l / 2) ^ Q ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg hQ0.le hl2
   have hSj : ∀ j, (l / 2) ^ Q * μ (S j) ≤ K * eLpNorm (fderiv ℝ (φ (ns j))) p ν ^ Q := by
     intro j
-    have := rpow_mul_measure_lt_enorm_le_of_contDiffOn (μ := μ) hP (fun G hG t ht ↦ hw G hG t ht)
+    have := rpow_mul_measure_lt_enorm_le_of_contDiffOn (μ := μ) hP.le (fun G hG t ht ↦ hw G hG t ht)
       (by rwa [← hQ]) Ω.isOpen hΩc hD'0 hΩD' hΩ0
       (((φ (ns j)).contDiff.of_le (by exact_mod_cast le_top)).contDiffOn) hl2
     rw [← hpe, ← hQ] at this
@@ -818,7 +818,7 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex {p : ℝ≥0} (hp : 1 < p)
       ((hvW k).memLp_weakFDeriv le_rfl).aestronglyMeasurable.eNorm.pow_const P]
     refine lintegral_mono_ae ?_
     filter_upwards [ae_all_iff.2 hDv] with x hx
-    refine (tsum_le_tsum fun k ↦ ?_).trans (tsum_indicator_dyadic_le hτ0 |g x|
+    refine (tsum_le_tsum fun k ↦ ?_).trans (tsum_indicator_dyadic_le hτ0.le |g x|
       (‖weakFDeriv μ Ω g x‖ₑ ^ P))
     by_cases hk : a k < |g x| ∧ |g x| < 2 * a k
     · have h := hx k

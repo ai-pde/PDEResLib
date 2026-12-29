@@ -191,10 +191,10 @@ theorem IsMacroFamilyLoc.slice_bs {η : ℝ} {W : ℝ → MacroField} (h : IsMac
   have hG : ContDiff ℝ ∞ G := h.1
   have hin : ContDiff ℝ ∞ (fun Y : Vel 3 ↦ (τ, Y)) := contDiff_const.prodMk contDiff_id
   have hdt : dtW W τ = fun Y ↦ TimeCalc.dd TimeCalc.tdir G (τ, Y) :=
-    funext fun Y ↦ (TimeCalc.hasDerivAt_slice hG τ Y).deriv
+    funext fun Y ↦ (TimeCalc.hasDerivAt_slice (hG.differentiable (by simp)) τ Y).deriv
   refine ⟨hG.comp hin, ?_, fun Y ↦ ?_⟩
   · rw [hdt]; exact (TimeCalc.contDiff_dd hG _).comp hin
-  · rw [hdt]; exact TimeCalc.hasDerivAt_slice hG τ Y
+  · rw [hdt]; exact TimeCalc.hasDerivAt_slice (hG.differentiable (by simp)) τ Y
 
 /-- **Sums of macro families with locally uniform bounds** (for `W₁ + W₂` in `E_{k+1,η̄}`). -/
 theorem IsMacroFamilyLoc.add_bs {η : ℝ} {W W' : ℝ → MacroField} (h : IsMacroFamilyLoc η W)
@@ -558,8 +558,8 @@ theorem continuousWithinAt_YkNormSq_zero_bs {η : ℝ} {g : ℝ → PhaseFn}
     refine tendsto_finsetSum _ fun p _ ↦ ?_
     exact (continuousWithinAt_YNormSq_Dab_bs hg B' p.1 p.2).const_mul _
   refine h.congr (fun τ hτ ↦ ?_) ?_
-  · exact B'.YkNormSq_toReal_eq Wt (hg.isPhaseRegular τ) hτ hν k
-  · exact B'.YkNormSq_toReal_eq Wt (hg.isPhaseRegular 0) le_rfl hν k
+  · exact B'.YkNormSq_toReal_eq Wt (hg.isPhaseRegular τ) hτ hν.le k
+  · exact B'.YkNormSq_toReal_eq Wt (hg.isPhaseRegular 0) le_rfl hν.le k
 
 /-- `s ↦ ‖g(s)‖²_{Y^k_η}` is continuous on `[0, ∞)` along a regular family. -/
 theorem continuousOn_YkNorm_sq_bs {η : ℝ} {g : ℝ → PhaseFn} (hg : IsRegularFamily η g)

@@ -158,7 +158,7 @@ private theorem boundedCollisionDensity_le (q a b E : ℝ) (x : Z) :
 
 /-- Each bounded-model gain pairing remains compact after inserting a measurable
 nonnegative multiplier that is bounded on the collision support. -/
-theorem exists_compact_boundedCollisionGain_withDensity (hd : 2 ≤ d) (second : Bool)
+theorem exists_compact_boundedCollisionGain_withDensity (second : Bool)
     (q : ℝ) {a b E : ℝ} (ha : -1 < a) (hb : b < 1) (hE : 0 ≤ E)
     {W : Z → ℝ≥0∞} (hW : Measurable W) {C : ℝ≥0∞} (hCt : C ≠ ⊤)
     (hC : ∀ x, boundedCollisionDensity q a b E x ≠ 0 → W x ≤ C) :
@@ -167,7 +167,7 @@ theorem exists_compact_boundedCollisionGain_withDensity (hd : 2 ≤ d) (second :
         ∂(boundedCollisionMeasure q a b E).withDensity W := by
   rw [boundedCollisionMeasure_eq_withDensity,
     ← withDensity_mul _ (measurable_boundedCollisionDensity q a b E) hW]
-  refine exists_compact_gain_pairing hd second (κ := max (-a) b)
+  refine exists_compact_gain_pairing second (κ := max (-a) b)
     (max_lt (by linarith) hb) (T := Real.sqrt E)
     ((measurable_boundedCollisionDensity q a b E).mul hW)
     (C := ENNReal.ofReal ((2 : ℝ) ^ |q|) * C) (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hCt) ?_ ?_
@@ -196,13 +196,13 @@ theorem exists_compact_boundedCollisionGain_withDensity (hd : 2 ≤ d) (second :
         hangle.2.trans (le_max_right _ _)⟩
 
 /-- Each of the two unweighted gain pairings of the bounded model is compact. -/
-theorem exists_compact_boundedCollisionGain (hd : 2 ≤ d) (second : Bool)
+theorem exists_compact_boundedCollisionGain (second : Bool)
     (q : ℝ) {a b E : ℝ} (ha : -1 < a) (hb : b < 1) (hE : 0 ≤ E) :
     ∃ K : H →L[ℝ] H, IsCompactOperator K ∧ ∀ u v : H,
       ⟪v, K u⟫_ℝ = ∫ x : Z, v x.1.1 * u (gainPostVelocity second x)
         ∂boundedCollisionMeasure q a b E := by
   simpa only [withDensity_one] using
-    (exists_compact_boundedCollisionGain_withDensity hd second q ha hb hE
+    (exists_compact_boundedCollisionGain_withDensity second q ha hb hE
       (W := 1) measurable_one (C := 1) ENNReal.one_ne_top (fun _ _ ↦ le_rfl))
 
 /-- A bounded multiplier of the bounded collision model gives a compact incoming
@@ -540,7 +540,7 @@ private theorem exists_boundedCollision_multiplier_bound (q a b E : ℝ) (hE : 0
 
 /-- After conjugation by the velocity weight, the bounded model energy is the loss diagonal
 plus a single compact quadratic pairing on velocity L². -/
-theorem exists_boundedCollisionEnergy_split_compact (hd : 2 ≤ d) (q p : ℝ)
+theorem exists_boundedCollisionEnergy_split_compact (q p : ℝ)
     {a b E : ℝ} (ha : -1 < a) (hb : b < 1) (hE : 0 ≤ E) :
     ∃ K : H →L[ℝ] H, IsCompactOperator K ∧ ∀ u : H,
       (∫⁻ v, boundedCollisionFrequency q a b E v *
@@ -569,10 +569,10 @@ theorem exists_boundedCollisionEnergy_split_compact (hd : 2 ≤ d) (q p : ℝ)
   obtain ⟨C₂, hC₂t, hC₂⟩ := exists_boundedCollision_multiplier_bound q a b E hE hh
   obtain ⟨K₀, hK₀, hpair₀⟩ := exists_compact_boundedCollisionCrossLoss_withDensity
     q a b hE hc.measurable.ennreal_ofReal hC₀t hC₀
-  obtain ⟨K₁, hK₁, hpair₁⟩ := exists_compact_boundedCollisionGain_withDensity
-    hd false q ha hb hE hg.measurable.ennreal_ofReal hC₁t hC₁
-  obtain ⟨K₂, hK₂, hpair₂⟩ := exists_compact_boundedCollisionGain_withDensity
-    hd true q ha hb hE hh.measurable.ennreal_ofReal hC₂t hC₂
+  obtain ⟨K₁, hK₁, hpair₁⟩ := exists_compact_boundedCollisionGain_withDensity false q ha hb hE
+    hg.measurable.ennreal_ofReal hC₁t hC₁
+  obtain ⟨K₂, hK₂, hpair₂⟩ := exists_compact_boundedCollisionGain_withDensity true q ha hb hE
+    hh.measurable.ennreal_ofReal hC₂t hC₂
   refine ⟨K₀ - K₁ - K₂, (hK₀.sub hK₁).sub hK₂, fun u hfin ↦ ?_⟩
   rw [boundedCollisionEnergy_split q a b E
     (measurable_removeVelocityWeight p (Lp.stronglyMeasurable u).measurable) hfin]
@@ -719,7 +719,7 @@ theorem exists_boundedCollision_local_control (hd : 2 ≤ d) (q p : ℝ)
     exact Real.strictAntiOn_cos ⟨le_rfl, Real.pi_pos.le⟩
       ⟨hα.le, (hαβ.trans hβ).le⟩ hα
   obtain ⟨A, hA, hAt, hfreq⟩ := exists_boundedCollisionFrequency_ge hd q hα hαβ hβ hT
-  obtain ⟨K, hK, hsplit⟩ := exists_boundedCollisionEnergy_split_compact hd q p ha hb hE
+  obtain ⟨K, hK, hsplit⟩ := exists_boundedCollisionEnergy_split_compact q p ha hb hE
   let m : ℝ := (1 + T) ^ (-|p|)
   have hm : 0 < m := by dsimp [m]; positivity
   let c := A * ENNReal.ofReal m

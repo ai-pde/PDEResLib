@@ -57,7 +57,8 @@ theorem pd_sum {ι : Type*} (s : Finset ι) {G : ι → R3 → St5} (hG : ∀ j,
   induction s using Finset.induction_on with
   | empty => funext X; simp [pd]
   | insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha, pd_add (hG a) (contDiff_finset_sum s hG) i,
+    rw [Finset.sum_insert ha, Finset.sum_insert ha, pd_add ((hG a).differentiable (by simp))
+      ((contDiff_finset_sum s hG).differentiable (by simp)) i,
       ih]
 
 /-- A constant matrix commutes with `∂ᵢ`. -/
@@ -152,7 +153,8 @@ theorem lap_coord_smul (hF : ContDiff ℝ ∞ F) (m : Fin 3) :
   have h2 : ∀ l Y, pd l (pd l (fun Y ↦ Y m • F Y)) Y =
       (if l = m then pd l F Y else 0) + ((if l = m then pd l F Y else 0) +
         Y m • pd l (pd l F) Y) := fun l Y ↦ by
-    rw [h1, pd_add (hif l) (contDiff_coord_smul (LinearStability.contDiff_pd hF l) m)]
+    rw [h1, pd_add ((hif l).differentiable (by simp))
+      ((contDiff_coord_smul (LinearStability.contDiff_pd hF l) m).differentiable (by simp))]
     simp only [Pi.add_apply]
     rw [pd_coord_smul (hd (LinearStability.contDiff_pd hF l))]
     congr 1
@@ -310,14 +312,14 @@ theorem norm_lapIter_apply_sub_le (ha : ContDiff ℝ ∞ a) (hV : ContDiff ℝ �
 def taylorRem (a : R3 → (St5 →L[ℂ] St5)) (X Y : R3) : St5 →L[ℂ] St5 :=
   a Y - a X - fderiv ℝ a X (Y - X)
 
-/-- If `a` is smooth, then the Fréchet derivative of `taylorRem a X` at `Y` is `fderiv ℝ a Y -
-fderiv ℝ a X`. -/
-theorem hasFDerivAt_taylorRem (ha : ContDiff ℝ ∞ a) (X Y : R3) :
+/-- If `a` is differentiable, then the Fréchet derivative of `taylorRem a X` at `Y` is
+`fderiv ℝ a Y - fderiv ℝ a X`. -/
+theorem hasFDerivAt_taylorRem (ha : Differentiable ℝ a) (X Y : R3) :
     HasFDerivAt (taylorRem a X) (fderiv ℝ a Y - fderiv ℝ a X) Y := by
   have hL : HasFDerivAt (fun Y : R3 ↦ fderiv ℝ a X (Y - X)) (fderiv ℝ a X) Y := by
     have := (fderiv ℝ a X).hasFDerivAt.comp Y ((hasFDerivAt_id Y).sub_const X)
     rwa [ContinuousLinearMap.comp_id] at this
-  have hd := (ha.differentiable (by simp) Y).hasFDerivAt
+  have hd := (ha Y).hasFDerivAt
   exact (hd.sub_const (a X)).sub hL
 
 /-- If `a` is smooth, then `taylorRem a X` is smooth. -/
@@ -330,7 +332,7 @@ theorem norm_iteratedFDeriv_taylorRem (ha : ContDiff ℝ ∞ a) (X : R3) (i : �
     ‖iteratedFDeriv ℝ i (taylorRem a X) X‖ =
       if 2 ≤ i then ‖iteratedFDeriv ℝ i a X‖ else 0 := by
   have hD : fderiv ℝ (taylorRem a X) = fun Y ↦ fderiv ℝ a Y - fderiv ℝ a X :=
-    funext fun Y ↦ (hasFDerivAt_taylorRem ha X Y).fderiv
+    funext fun Y ↦ (hasFDerivAt_taylorRem (ha.differentiable (by simp)) X Y).fderiv
   rcases i with _ | _ | i
   · simp [taylorRem]
   · simp only [Nat.reduceAdd, norm_iteratedFDeriv_one, hD, zero_add, Nat.not_ofNat_le_one,
@@ -455,7 +457,8 @@ theorem pd_pd_coord_smul (hF : ContDiff ℝ ∞ f) (m l n : Fin 3) (X : R3) :
     funext Y; rw [pd_coord_smul (hd hF)]; rfl
   have hif : ContDiff ℝ ∞ (fun Y ↦ if l = m then f Y else 0) := by
     by_cases h : l = m <;> simp [h, hF, contDiff_const]
-  rw [h1, pd_add hif (contDiff_coord_smul (LinearStability.contDiff_pd hF l) m)]
+  rw [h1, pd_add (hif.differentiable (by simp))
+    ((contDiff_coord_smul (LinearStability.contDiff_pd hF l) m).differentiable (by simp))]
   simp only [Pi.add_apply]
   rw [pd_coord_smul (hd (LinearStability.contDiff_pd hF l))]
   congr 1

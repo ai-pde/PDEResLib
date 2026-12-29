@@ -132,7 +132,7 @@ def blockLp (j : ℕ) : Lp ℂ 2 (volume : Measure V) →L[ℂ] Lp ℂ 2 (volume
       simp only [LinearMap.coe_mk, AddHom.coe_mk, Lp.norm_toLp]
       rw [Lp.norm_def, ← ENNReal.toReal_mul]
       exact ENNReal.toReal_mono (ENNReal.mul_ne_top χ.blockConst_ne_top (Lp.eLpNorm_ne_top f))
-        (χ.eLpNorm_blockFn_le j (Lp.memLp f))
+        (χ.eLpNorm_blockFn_le j (Lp.memLp f).aestronglyMeasurable)
 
 /-- `(blockLp χ j f : V → ℂ)` agrees with `χ.blockFn j f` almost everywhere with respect to
 `volume`. -/
@@ -193,10 +193,11 @@ theorem integrable_norm_mul {f g : V → ℂ} (hf : MemLp f 2 volume) (hg : MemL
   (integrable_conj_mul hf hg).norm.congr (ae_of_all _ fun x ↦ by
     simp only [norm_mul, Complex.norm_conj])
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- The real Fréchet derivative of the real part of a conjugate product is the real part of its
 Leibniz derivative. -/
-theorem fderiv_re_conj_mul {f g : V → ℂ} (hf : Differentiable ℝ f) (hg : Differentiable ℝ g)
+theorem fderiv_re_conj_mul [NormedSpace ℝ V]
+    {f g : V → ℂ} (hf : Differentiable ℝ f) (hg : Differentiable ℝ g)
     (x e : V) :
     HasFDerivAt (fun y ↦ (conj (f y) * g y).re)
       (Complex.reCLM.comp ((conj (f x)) • fderiv ℝ g x +
@@ -392,7 +393,7 @@ theorem toReal_eLpNorm_blockFn_le (j : ℕ) {g : V → ℂ} (hg : MemLp g 2 volu
       χ.blockConst.toReal * (eLpNorm g 2 volume).toReal := by
   rw [← ENNReal.toReal_mul]
   exact ENNReal.toReal_mono (ENNReal.mul_ne_top χ.blockConst_ne_top hg.eLpNorm_ne_top)
-    (χ.eLpNorm_blockFn_le j hg)
+    (χ.eLpNorm_blockFn_le j hg.aestronglyMeasurable)
 
 /-- The commutator `[Δ_j, b] g = Δ_j(b g) − b Δ_j g`. -/
 def commFn (j : ℕ) (b g : V → ℂ) : V → ℂ :=
@@ -660,7 +661,8 @@ fderiv ℝ (χ.blockFn j (compFn hs v l)) x (ek k)`. -/
 theorem blockFn_dcompFn (j : ℕ) (k : Fin n) (l : Fin m) :
     χ.blockFn j (fun y ↦ fderiv ℝ (compFn hs v l) y (ek k)) =
       fun x ↦ fderiv ℝ (χ.blockFn j (compFn hs v l)) x (ek k) :=
-  χ.blockFn_fderiv j _ (contDiff_compFn hs v l) (memLp_compFn hs v l) (memLp_dcompFn hs v k l)
+  χ.blockFn_fderiv j _ ((contDiff_compFn hs v l).differentiable one_ne_zero) (memLp_compFn hs v l)
+    (memLp_dcompFn hs v k l)
 
 /-- If `g` belongs to $L^2$ with respect to `volume`, then the map `fun y ↦ compFn hs v i y * g
 y` belongs to $L^2$ with respect to `volume`. -/

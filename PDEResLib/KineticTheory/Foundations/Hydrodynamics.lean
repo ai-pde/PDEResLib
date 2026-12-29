@@ -817,12 +817,12 @@ variable {θ : ℝ} {u : Vel d}
 def macroBasis (u : Vel d) (θ : ℝ) (i : HydroIdx d) (v : Vel d) : ℝ :=
   hydroPoly u θ i v * √(maxwellian 1 u θ v)
 
-/-- If `0 < θ`, then `macroBasis u θ i v * macroBasis u θ j v` equals `maxwellian 1 u θ v *
+/-- If `0 ≤ θ`, then `macroBasis u θ i v * macroBasis u θ j v` equals `maxwellian 1 u θ v *
 (hydroPoly u θ i v * hydroPoly u θ j v)`. -/
-theorem macroBasis_mul_macroBasis (hθ : 0 < θ) (i j : HydroIdx d) (v : Vel d) :
+theorem macroBasis_mul_macroBasis (hθ : 0 ≤ θ) (i j : HydroIdx d) (v : Vel d) :
     macroBasis u θ i v * macroBasis u θ j v =
       maxwellian 1 u θ v * (hydroPoly u θ i v * hydroPoly u θ j v) := by
-  have h := Real.mul_self_sqrt (maxwellian_nonneg (u := u) zero_le_one hθ.le v)
+  have h := Real.mul_self_sqrt (maxwellian_nonneg (u := u) zero_le_one hθ v)
   simp only [macroBasis]
   linear_combination hydroPoly u θ i v * hydroPoly u θ j v * h
 
@@ -833,13 +833,13 @@ theorem continuous_macroBasis (i : HydroIdx d) : Continuous (macroBasis u θ i) 
 /-- If `0 < θ`, then `fun v ↦ macroBasis u θ i v * macroBasis u θ j v` is integrable. -/
 theorem integrable_macroBasis_mul_macroBasis (hθ : 0 < θ) (i j : HydroIdx d) :
     Integrable fun v ↦ macroBasis u θ i v * macroBasis u θ j v := by
-  simp_rw [macroBasis_mul_macroBasis hθ]
+  simp_rw [macroBasis_mul_macroBasis hθ.le]
   exact ((polyGrowth_hydroPoly i).mul (polyGrowth_hydroPoly j)).integrable_maxwellian_mul hθ
 
 /-- Orthonormality: `∫ Φᵢ Φⱼ = δᵢⱼ` (BCGJVY (2.20)). -/
 theorem integral_macroBasis_mul_macroBasis (hθ : 0 < θ) (hd : 0 < d) (i j : HydroIdx d) :
     ∫ v, macroBasis u θ i v * macroBasis u θ j v = if i = j then 1 else 0 := by
-  simp_rw [macroBasis_mul_macroBasis hθ]
+  simp_rw [macroBasis_mul_macroBasis hθ.le]
   exact integral_maxwellian_mul_hydroPoly_mul_hydroPoly hθ hd i j
 
 /-- If `0 < θ`, then `macroBasis u θ i` belongs to $L^2$. -/

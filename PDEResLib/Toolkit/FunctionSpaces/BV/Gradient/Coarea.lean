@@ -31,8 +31,10 @@ measure* of this set in `Ω`. -/
 abbrev superlevelMeasure (μ : Measure E) (Ω : Opens E) (u : E → ℝ) (t : ℝ) : Measure E :=
   variationMeasure μ Ω ({x | t < u x}.indicator fun _ ↦ (1 : ℝ))
 
+omit [μ.IsAddHaarMeasure] in
 /-- The perimeter measure of a superlevel set on an open set. -/
-theorem superlevelMeasure_apply_of_isOpen (hu : AEStronglyMeasurable u (μ.restrict Ω)) (t : ℝ)
+theorem superlevelMeasure_apply_of_isOpen [IsFiniteMeasureOnCompacts μ]
+    (hu : AEStronglyMeasurable u (μ.restrict Ω)) (t : ℝ)
     (V : Opens E) : superlevelMeasure μ Ω u t V = perimeter μ (V ⊓ Ω) {x | t < u x} :=
   variationMeasure_apply_of_isOpen
     (locallyIntegrableOn_indicator_one (nullMeasurableSet_superlevel hu t)) V
@@ -135,10 +137,11 @@ theorem variationMeasure_eq_bind (hu : MemBV μ Ω u) :
   rw [Measure.bind_apply hB hu.aemeasurable_superlevelMeasure, hu.variationMeasure_eq_lintegral hB]
 
 /-- **The coarea formula for Borel functions**: `∫ f d|Du| = ∫ (∫ f d|D1_{u > t}|) dt`. -/
-theorem lintegral_variationMeasure_eq (hu : MemBV μ Ω u) {f : E → ℝ≥0∞} (hf : Measurable f) :
+theorem lintegral_variationMeasure_eq (hu : MemBV μ Ω u) {f : E → ℝ≥0∞}
+    (hf : AEMeasurable f (volume.bind (PDEResLib.superlevelMeasure μ Ω u))) :
     ∫⁻ x, f x ∂variationMeasure μ Ω u = ∫⁻ t, ∫⁻ x, f x ∂superlevelMeasure μ Ω u t := by
   rw [hu.variationMeasure_eq_bind,
-    Measure.lintegral_bind hu.aemeasurable_superlevelMeasure hf.aemeasurable]
+    Measure.lintegral_bind hu.aemeasurable_superlevelMeasure hf]
 
 /-- A Borel set which is null for almost all the perimeter measures of the superlevel sets is null
 for `|Du|`. -/

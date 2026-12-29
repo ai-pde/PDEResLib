@@ -503,16 +503,16 @@ theorem Sm.mulX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun dx 
     Sm (mulX w h) :=
   (hw.comp contDiff_fst).mul hh
 
-/-- If `w` is smooth and `h` is jointly smooth, then `dd u (mulX w h)` equals `mulX (dX u.1 w) h +
-mulX w (dd u h)`. -/
-theorem dd_mulX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun dx dv} (hh : Sm h)
+/-- If `w` is differentiable and `h` is jointly smooth, then `dd u (mulX w h)` equals
+`mulX (dX u.1 w) h + mulX w (dd u h)`. -/
+theorem dd_mulX {w : Vel dx → ℝ} (hw : Differentiable ℝ w) {h : PhaseFun dx dv} (hh : Sm h)
     (u : Vel dx × Vel dv) : dd u (mulX w h) = mulX (dX u.1 w) h + mulX w (dd u h) := by
   funext X V
   have hj : jt (mulX w h) = fun p ↦ (w ∘ Prod.fst) p * jt h p := rfl
   have hwd : DifferentiableAt ℝ (w ∘ Prod.fst) (X, V) :=
-    ((hw.differentiable (by simp)) X).comp (X, V) differentiableAt_fst
+    (hw X).comp (X, V) differentiableAt_fst
   simp only [dd, hj]
-  rw [fderiv_fun_mul hwd (hh.diff _), fderiv_comp (X, V) ((hw.differentiable (by simp)) X)
+  rw [fderiv_fun_mul hwd (hh.diff _), fderiv_comp (X, V) (hw X)
     differentiableAt_fst, fderiv_fst]
   simp [mulX, dX, dd]
   ring
@@ -564,7 +564,8 @@ theorem ddL_mulX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun dx
     have hS1 : Sm (mulX w (ddL (l.map eX) h)) := (hh.ddLs _).mulX hw
     have hS2 : Sm ((partsNE l).map fun p ↦ mulX (dXL p.1 w) (ddL (p.2.map eX) h)).sum :=
       Sm.list_sum hS
-    rw [List.map_cons, ddL_cons, ih, dd_add hS1 hS2, dd_mulX hw (hh.ddLs _), dd_list_sum hS,
+    rw [List.map_cons, ddL_cons, ih, dd_add hS1 hS2,
+      dd_mulX (hw.differentiable (by simp)) (hh.ddLs _), dd_list_sum hS,
       List.map_map]
     have e : ∀ p : List (Fin dx) × List (Fin dx), (dd (eX i) ∘ fun p ↦
         mulX (dXL p.1 w) (ddL (p.2.map eX) h)) p =
@@ -572,7 +573,7 @@ theorem ddL_mulX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun dx
           mulX (dXL p.1 w) (ddL ((i :: p.2).map eX) h) := by
       intro p
       simp only [Function.comp_apply]
-      rw [dd_mulX (contDiff_dXL hw _) (hh.ddLs _)]
+      rw [dd_mulX ((contDiff_dXL hw _).differentiable (by simp)) (hh.ddLs _)]
       rfl
     have e3 : ((partsNE l).map (dd (eX i) ∘ fun p ↦
         mulX (dXL p.1 w) (ddL (p.2.map eX) h))).sum =
@@ -655,9 +656,9 @@ theorem ddL_eV_pdXV {f : PhaseFun dx dv} (hf : Sm f) (t : List (Fin dv))
     rw [List.map_cons, ddL_cons, ih, cnt_cons, ← add_assoc, pdXV_eq hf, pdXV_eq hf,
       ← ddL_cons, ddL_perm hf (lst_perm_V2 α (β + cnt t) i)]
 
-/-- If `w` is smooth and `h` is jointly smooth, then `ddL (t.map eV) (mulX w h)` equals `mulX w
-(ddL (t.map eV) h)`. -/
-theorem ddL_eV_mulX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun dx dv} (hh : Sm h)
+/-- If `w` is differentiable and `h` is jointly smooth, then `ddL (t.map eV) (mulX w h)` equals
+`mulX w (ddL (t.map eV) h)`. -/
+theorem ddL_eV_mulX {w : Vel dx → ℝ} (hw : Differentiable ℝ w) {h : PhaseFun dx dv} (hh : Sm h)
     (t : List (Fin dv)) : ddL (t.map eV) (mulX w h) = mulX w (ddL (t.map eV) h) := by
   induction t with
   | nil => rfl
@@ -930,7 +931,8 @@ theorem pdXV_sc {g : PhaseFun dx dv} (hg : Sm g) (a b : ℝ) (α : Fin dx → �
   rw [pdXV_eq (hg.sc a b), pdXV_eq hg, ddL_sc hg a b κ _ hmap, hsum]
 
 /-- `(a X·∇_X + b V·∇_V)(w h) = (a X·∇w) h + w (a X·∇_X + b V·∇_V) h`. -/
-theorem sc_mulX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun dx dv} (hh : Sm h) (a b : ℝ)
+theorem sc_mulX {w : Vel dx → ℝ} (hw : Differentiable ℝ w) {h : PhaseFun dx dv}
+    (hh : Sm h) (a b : ℝ)
     (X : Vel dx) (V : Vel dv) :
     sc a b (mulX w h) X V = fderiv ℝ w X (a • X) * h X V + w X * sc a b h X V := by
   rw [sc_eq_dd, dd_mulX hw hh, sc_eq_dd]
@@ -1114,7 +1116,8 @@ theorem ddL_mulX' {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun d
     have hS1 : Sm (mulX (dXL l w) h) := hh.mulX (contDiff_dXL hw _)
     have hS2 : Sm ((partsNR l).map fun p ↦ mulX (dXL p.1 w) (ddL (p.2.map eX) h)).sum :=
       Sm.list_sum hS
-    rw [List.map_cons, ddL_cons, ih, dd_add hS1 hS2, dd_mulX (contDiff_dXL hw _) hh,
+    rw [List.map_cons, ddL_cons, ih, dd_add hS1 hS2,
+      dd_mulX ((contDiff_dXL hw _).differentiable (by simp)) hh,
       dd_list_sum hS, List.map_map]
     have e : ∀ p : List (Fin dx) × List (Fin dx), (dd (eX i) ∘ fun p ↦
         mulX (dXL p.1 w) (ddL (p.2.map eX) h)) p =
@@ -1122,7 +1125,7 @@ theorem ddL_mulX' {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun d
           mulX (dXL p.1 w) (ddL ((i :: p.2).map eX) h) := by
       intro p
       simp only [Function.comp_apply]
-      rw [dd_mulX (contDiff_dXL hw _) (hh.ddLs _)]
+      rw [dd_mulX ((contDiff_dXL hw _).differentiable (by simp)) (hh.ddLs _)]
       rfl
     have e3 : ((partsNR l).map (dd (eX i) ∘ fun p ↦
         mulX (dXL p.1 w) (ddL (p.2.map eX) h))).sum =
@@ -1149,7 +1152,8 @@ theorem pdXV_mulX' {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {g : PhaseFun 
     have h := ddL_eV_pdXV hg (lX β) 0 0
     rw [cnt_lX, zero_add, pdXV_zero] at h
     exact h
-  rw [pdXV_eq (hg.mulX hw), lst_eq, ddL_append, ddL_eV_mulX hw hg, hG', ddL_mulX' hw hG]
+  rw [pdXV_eq (hg.mulX hw), lst_eq, ddL_append, ddL_eV_mulX (hw.differentiable (by simp)) hg, hG',
+    ddL_mulX' hw hG]
   congr 2
   refine List.map_congr_left fun p _ ↦ ?_
   rw [ddL_eX_pdXV hg, zero_add]
@@ -1161,13 +1165,13 @@ def liftX (w : Vel dx → ℝ) : PhaseFun dx dv := fun X _ ↦ w X
 theorem Sm.liftX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) : Sm (liftX (dv := dv) w) :=
   hw.comp contDiff_fst
 
-/-- If `w` is smooth, then `dd u (liftX w)` equals `liftX (dX u.1 w)`. -/
-theorem dd_liftX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) (u : Vel dx × Vel dv) :
+/-- If `w` is differentiable, then `dd u (liftX w)` equals `liftX (dX u.1 w)`. -/
+theorem dd_liftX {w : Vel dx → ℝ} (hw : Differentiable ℝ w) (u : Vel dx × Vel dv) :
     dd u (liftX w) = liftX (dX u.1 w) := by
   funext X V
   have h : jt (liftX (dv := dv) w) = w ∘ Prod.fst := rfl
   simp only [dd, h]
-  rw [fderiv_comp (X, V) ((hw.differentiable (by simp)) X) differentiableAt_fst, fderiv_fst]
+  rw [fderiv_comp (X, V) (hw X) differentiableAt_fst, fderiv_fst]
   rfl
 
 /-- If `w` is smooth, then `ddL (t.map eX) (liftX (dv := dv) w)` equals `liftX (dXL t w)`. -/
@@ -1175,7 +1179,8 @@ theorem ddL_liftX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) (t : List (Fin 
     ddL (t.map eX) (liftX (dv := dv) w) = liftX (dXL t w) := by
   induction t with
   | nil => rfl
-  | cons i t ih => rw [List.map_cons, ddL_cons, ih, dd_liftX (contDiff_dXL hw t)]; rfl
+  | cons i t ih =>
+    rw [List.map_cons, ddL_cons, ih, dd_liftX ((contDiff_dXL hw t).differentiable (by simp))]; rfl
 
 /-- `∂_{X_{i₁}} ⋯ ∂_{X_{i_k}} w` does not depend on the order. -/
 theorem dXL_perm {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {t t' : List (Fin dx)} (h : t.Perm t')

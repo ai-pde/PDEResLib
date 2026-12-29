@@ -147,7 +147,7 @@ theorem IsWeakSolution.ae_integralL2_le (N : E.RenormalizedDerivative R) {T : �
       hl'.locallyIntegrableOn (hTest n φ)
   obtain ⟨ũ, hũc, hũ, hũ₀, _⟩ := hEq.exists_continuousOn_energy_eq E hT hu hF
   have hTrace (n : ℕ) : EqOn (B n ∘ ũ) (G.continuousRep 0 T (fun t ↦ A n (u t))) (Icc 0 T) := by
-    refine (G.eqOn_continuousRep hT ((B n).continuous.comp_continuousOn hũc) ?_).symm
+    refine (G.eqOn_continuousRep hT.ne ((B n).continuous.comp_continuousOn hũc) ?_).symm
     filter_upwards [hũ] with t ht
     change B n (ũ t) = E.toL2 (A n (u t))
     rw [ht, E.toL2_regularize]

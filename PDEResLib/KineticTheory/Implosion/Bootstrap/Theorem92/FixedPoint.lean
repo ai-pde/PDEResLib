@@ -37,7 +37,7 @@ energy norm). The third condition, `r < 3/2` ((6.8e), (A.6)), now follows from t
 `H.R01 ≤ B'.R0`; the `δ₀` here is chosen below the threshold of `MacroStability.exists_delta_R01`
 so that `B' = B.atScale Q δ hR` (`R₀ = δ^{−ℓ_r}`) qualifies. The corrected `critical` carries the
 extra term `R_s^{−r+1}‖W‖²_{X⁰_{η̄}}`; in the `η̄`-energy estimate (9.44c) it enters the Grönwall
-inequality as `R_s^{−r+1}·E`, with `∫₀^∞ R_s^{−r+1} ds ≤ r/(r−1)` (`integral_Rs_rpow_le`), so
+inequality as `R_s^{−r+1}·E`, with `∫₀^∞ R_s^{−r+1} ds ≤ r/(r−1)`, so
 it only changes the constant.
 
 **Interface corrections (2026-11-16).** The analysis of 2026-11-16 found the statement not

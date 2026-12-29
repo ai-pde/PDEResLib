@@ -19,7 +19,7 @@ namespace KineticTheory.Boltzmann.NonCutoff
 part. -/
 private theorem integral_singularCutoffInput_split
     {d : ℕ} {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0}
-    (h : HasAngularTailBound K s C) (hd : 2 ≤ d) {r ε : ℝ} (hr : 0 < r) (hε : 0 < ε)
+    (h : HasAngularTailBound K s C) (hd : 2 ≤ d) {r ε : ℝ} (hr : 0 ≤ r) (hε : 0 < ε)
     {φ : ℝ → ℝ} (hφ : Measurable φ) (hφi : Integrable (fun z : Vel d ↦ (φ ‖z‖ : ℂ)))
     (H : 𝓢(Vel d, ℝ)) (T : 𝓢(Vel d, ℂ)) :
     let X := Vel d × sphere (0 : Vel d) 1
@@ -117,7 +117,7 @@ theorem HasAngularTailBound.enorm_partnerInputDifference_le
     fun_prop
   have hsplit (vs : Vel d) : (∫ x, I vs x ∂μ) =
       (∫ x, N vs x ∂μ) + ∫ x, F vs x ∂μ :=
-    integral_singularCutoffInput_split h hd hr hε hφ hφi H T vs
+    integral_singularCutoffInput_split h hd hr.le hε hφ hφi H T vs
   let Y := Vel d × X
   have hB : Measurable (fun y : Y ↦ B y.1 y.2) := by
     have hz : Measurable (fun y : Y ↦ y.2.1 - y.1) := measurable_snd.fst.sub measurable_fst

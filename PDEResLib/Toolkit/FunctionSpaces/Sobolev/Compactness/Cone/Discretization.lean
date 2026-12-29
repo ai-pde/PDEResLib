@@ -192,8 +192,9 @@ section Shell
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] (μ : Measure E) [μ.IsAddHaarMeasure]
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Thin shells have small measure**: `μ(B(0, R) \ B(0, R - t)) → 0` as `t → 0⁺`. -/
-theorem tendsto_measure_ball_diff_ball (R : ℝ) :
+theorem tendsto_measure_ball_diff_ball [IsFiniteMeasureOnCompacts μ] (R : ℝ) :
     Tendsto (fun t ↦ μ (ball (0 : E) R \ ball 0 (R - t))) (𝓝[>] 0) (𝓝 0) := by
   set S : ℕ → Set E := fun k ↦ ball (0 : E) R \ ball 0 (R - 1 / ((k : ℝ) + 1))
   have hanti : Antitone S := by
@@ -221,10 +222,10 @@ theorem tendsto_measure_ball_diff_ball (R : ℝ) :
   refine (measure_mono (sdiff_subset_sdiff_right (ball_subset_ball ?_))).trans hk
   linarith [ht.2]
 
-omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- Shells of balls are translation invariant:
 `μ(B(z, R) \ B(z, R')) = μ(B(0, R) \ B(0, R'))`. -/
-theorem measure_ball_diff_ball_eq (z : E) (R R' : ℝ) :
+theorem measure_ball_diff_ball_eq [μ.IsAddLeftInvariant] (z : E) (R R' : ℝ) :
     μ (ball z R \ ball z R') = μ (ball (0 : E) R \ ball 0 R') := by
   have e : ball z R \ ball z R' = (fun w ↦ -z + w) ⁻¹' (ball (0 : E) R \ ball 0 R') := by
     ext w
@@ -241,10 +242,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
 
-omit [FiniteDimensional ℝ E] [CompleteSpace F] in
+omit [FiniteDimensional ℝ E] [CompleteSpace F] [μ.IsAddHaarMeasure] in
 /-- A cone average is the average over the translated ball:
 `∫_{B_ρ} g (x + y) dy = ∫_{B(x + ρ c, ρ r)} g`. -/
-theorem setIntegral_coneBall_comp_add (g : E → F) (c : E) (r ρ : ℝ) (x : E) :
+theorem setIntegral_coneBall_comp_add [μ.IsAddLeftInvariant] (g : E → F) (c : E) (r ρ : ℝ) (x : E) :
     ∫ y in coneBall c r ρ, g (x + y) ∂μ = ∫ z in ball (x + ρ • c) (ρ * r), g z ∂μ := by
   rw [← integral_indicator (isOpen_coneBall c r ρ).measurableSet,
     ← integral_indicator measurableSet_ball,

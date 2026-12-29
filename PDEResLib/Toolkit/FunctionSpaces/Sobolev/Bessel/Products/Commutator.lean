@@ -204,8 +204,8 @@ theorem eLpNorm_besselCommConv_le (hs : 1 ≤ s) {G₁ : E → F₁} {G₂ : E �
     _ ≤ ENNReal.ofReal (s * 2 ^ s) * ‖B‖ₑ * ((∫⁻ η, ‖g₂ η‖ₑ) * eLpNorm w₁ 2 volume +
           (∫⁻ η, v₁ η) * eLpNorm w₂ 2 volume) := by
         gcongr
-        · exact eLpNorm_two_lintegral_mul_sub_le s₂.eNorm.aemeasurable m₁
-        · exact eLpNorm_two_lintegral_mul_sub_le n₁.aemeasurable m₂
+        · exact eLpNorm_two_lintegral_mul_sub_le s₂.eNorm.aemeasurable m₁.aemeasurable
+        · exact eLpNorm_two_lintegral_mul_sub_le n₁.aemeasurable m₂.aemeasurable
     _ = _ := by ring
 
 /-- For `v ∈ H^s`, **the commutator is `J^s B(f, g) − B(f, J^s g)`** on the Fourier side, at every
@@ -229,9 +229,10 @@ variable {F₁ F₂ F₃ : Type*} [NormedAddCommGroup F₁] [InnerProductSpace �
   [NormedAddCommGroup F₃] [InnerProductSpace ℂ F₃] [CompleteSpace F₃]
   (B : F₁ →L[ℂ] F₂ →L[ℂ] F₃) {s : ℝ}
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- If `(Module.finrank ℝ E : ℝ) < 2 * (s - 1)`, then `1` is bounded above by `s`. -/
-theorem one_le_of_finrank_lt_sub_one (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - 1)) : 1 ≤ s := by
+theorem one_le_of_finrank_lt_sub_one [NormedSpace ℝ E]
+    (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - 1)) : 1 ≤ s := by
   have : (0 : ℝ) ≤ Module.finrank ℝ E := Nat.cast_nonneg _
   linarith
 

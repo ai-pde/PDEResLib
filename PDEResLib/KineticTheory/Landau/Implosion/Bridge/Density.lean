@@ -15,7 +15,7 @@ approximation used to pass to the limit:
   (eventually equal near every point) and the weighted jets of `Aₙ, Bₙ` (part B's `jet`) are
   bounded by fixed `a, b` with `⟨X⟩^η a², ⟨X⟩^η b²` integrable, then
   `⟨Aₙ, Bₙ⟩_{X^N_η} → ⟨A, B⟩_{X^N_η}`. The pointwise bound of the integrand is
-  `abs_XnIntegrand_le` (`|topPair| ≲ |DⁿA||DⁿB|`, `φ₁ ≲ ⟨X⟩`).
+  `abs_xnDens_le` (`|topPair| ≲ |DⁿA||DⁿB|`, `φ₁ ≲ ⟨X⟩`).
 * `integrable_jet_sq`: the jets of a regular field are square integrable with the weight.
 
 The integrand `xnDens` of `XnInner`, its continuity and locality, and `integrable_wsq_add` are
@@ -364,7 +364,8 @@ theorem integrable_jet_sq {η η' : ℝ} (hη : η ≤ η') {f : MacroField} (hf
   have hG : ∀ i, Integrable (G i) := fun i ↦
     integrable_of_lintegral_ofReal
       ((continuous_bracket_rpow _).mul
-        ((hf.1.continuous_iteratedFDeriv (by exact_mod_cast le_top)).norm.pow 2))
+        ((hf.1.continuous_iteratedFDeriv (by exact_mod_cast le_top)).norm.pow
+        2)).aestronglyMeasurable
       (fun X ↦ mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le (sq_nonneg _)) (hf.2 i)
   set c : ℝ := ((N : ℝ) + 1) * ‖(embL : (Vel 3 × ℝ × ℝ) →L[ℝ] St5)‖ ^ 2
   refine (integrable_finsetSum (Finset.range (N + 1)) fun i _ ↦ (hG i).const_mul c).mono'

@@ -228,9 +228,9 @@ theorem divTest_neg (Φ : 𝓓(Ω, HSHom E F)) : divTest (-Φ) = -divTest Φ := 
 
 variable [MeasurableSpace E] [OpensMeasurableSpace E] {μ : Measure E}
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] in
 /-- For `u` locally integrable on `Ω` and a test function `ψ` on `Ω`, `⟪u, ψ⟫` is integrable. -/
-theorem integrable_inner_testFunction {u : E → F} (hu : LocallyIntegrableOn u Ω μ)
+theorem integrable_inner_testFunction [NormedSpace ℝ E] {u : E → F} (hu : LocallyIntegrableOn u Ω μ)
     (ψ : 𝓓(Ω, F)) : Integrable (fun x ↦ ⟪u x, ψ x⟫) μ := by
   refine (ψ.integrable_bilin (innerSL ℝ) hu).congr (.of_forall fun x ↦ ?_)
   exact real_inner_comm _ _

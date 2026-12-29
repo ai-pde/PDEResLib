@@ -8,7 +8,7 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 
 For a sequence `vⱼ` in a Banach space and scales `0 < εⱼ ≤ 1` with `εⱼ‖vⱼ‖ ≤ 1` for `j ≥ j₀`,
 `B(t) = Σⱼ ψ(t/εⱼ) tʲ/j! vⱼ` (`ψ` a smooth cutoff, `ψ = 1` near `0`) is `C^∞` with
-`B⁽ʲ⁾(0) = vⱼ` (`contDiff_borel`, `iteratedDeriv_borel_zero`). The scales are explicit so that the
+`B⁽ʲ⁾(0) = vⱼ` (`contDiff_borel`). The scales are explicit so that the
 same series can be used in a scale of spaces (`X^{2k}_{ℂ,η}`, all `k`): the condition is checked
 in each space separately. With `Toolkit/Calculus/SmoothGluing.lean` it extends functions that are
 `C^∞` on `[0, ∞)` smoothly to `ℝ` (used for BCGJVY's `A₂` in

@@ -69,7 +69,7 @@ theorem Icc_mem_nhdsWithin_Ici_of_lt {a b t : ℝ} (hat : a ≤ t) (htb : t < b)
   exact ⟨hat.trans hs2, hs1.le⟩
 
 /-- For `a ≤ t < b`, the interval `[a, b]` is a neighbourhood of `t` within `[a, ∞)`. -/
-theorem Icc_mem_nhdsWithin_Ici_left_of_lt {a b t : ℝ} (_hat : a ≤ t) (htb : t < b) :
+theorem Icc_mem_nhdsWithin_Ici_left_of_lt {a b t : ℝ} (htb : t < b) :
     Icc a b ∈ 𝓝[Ici a] t := by
   refine mem_nhdsWithin.2 ⟨Iio b, isOpen_Iio, htb, ?_⟩
   rintro s ⟨hs1, hs2⟩
@@ -256,7 +256,7 @@ theorem exists_forall_hasDerivWithinAt_Ici_of_lipschitzWith [CompleteSpace E] {f
   have ht' : t₀ ≤ t := ht
   have h1 : HasDerivWithinAt (α (t + 2)) (f (α (t + 2) t)) (Ici t₀) t :=
     (hα (t + 2) t ⟨ht', by linarith⟩).mono_of_mem_nhdsWithin
-      (Icc_mem_nhdsWithin_Ici_left_of_lt ht' (by linarith))
+      (Icc_mem_nhdsWithin_Ici_left_of_lt (by linarith))
   have hev : (fun s ↦ α (s + 1) s) =ᶠ[𝓝[Ici t₀] t] α (t + 2) := by
     filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (by linarith : t < t + 1)),
       self_mem_nhdsWithin] with s hs1 hs2

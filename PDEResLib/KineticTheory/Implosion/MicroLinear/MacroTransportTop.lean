@@ -619,8 +619,9 @@ private theorem top_ibp_le_mF2 {α : MI} {j : Fin 3} {i l : Fin 5} (η : ℝ) {B
     (hm1 : AEStronglyMeasurable (fun X ↦ ∫ W : Vel 3, B'.Dab Wt s (α + Pi.single j 1) 0 g X W *
     B'.basis l s X W) volume)
     (hm2 : AEStronglyMeasurable (fun X ↦ ∫ W : Vel 3, B'.Dab Wt s α 0 g X W * B'.Dab Wt s (Pi.single
-    j 1) 0 (B'.basis l s) X W) volume) (mφ : Measurable Wt.φ) (mA : Measurable (cA B' s j i l))
-    (mdA : Measurable fun X ↦ fderiv ℝ (cA B' s j i l) X (EuclideanSpace.single j 1))
+    j 1) 0 (B'.basis l s) X W) volume) (mφ : Measurable Wt.φ)
+      (mA : AEStronglyMeasurable (cA B' s j i l))
+    (mdA : AEStronglyMeasurable fun X ↦ fderiv ℝ (cA B' s j i l) X (EuclideanSpace.single j 1))
     (mdφ : Measurable fun X ↦ fderiv ℝ Wt.φ X (EuclideanSpace.single j 1))
     (mJ : Measurable (bracket : Vel 3 → ℝ)) (mXj : Measurable fun X : Vel 3 ↦ X j)
     (mt : ∀ t : List (Fin 3), Measurable fun X ↦ Wt.φ X ^ t.length * dXL t c X) :
@@ -635,8 +636,8 @@ private theorem top_ibp_le_mF2 {α : MI} {j : Fin 3} {i l : Fin 5} (η : ℝ) {B
     ((measurable_const.mul mXj).div (mJ.pow_const 2)).add (measurable_const.mul (mdφ.div mφ))
   have h := mt (lX α)
   rw [length_lX] at h
-  exact h.aestronglyMeasurable.mul ((mdA.aestronglyMeasurable.mul hm0).add
-    (mA.aestronglyMeasurable.mul ((mcc.aestronglyMeasurable.mul hm0).add
+  exact h.aestronglyMeasurable.mul ((mdA.mul hm0).add
+    (mA.mul ((mcc.aestronglyMeasurable.mul hm0).add
       (mφ.inv.aestronglyMeasurable.mul (hm1.add hm2)))))
 
 open FMAux in
@@ -783,7 +784,8 @@ theorem top_ibp_le (hQ : TransportAdmissible Q B.r) (α : MI) (j : Fin 3) (i l :
       i l X * ((η * X j / bracket X ^ 2 + 2 * α.abs * (fderiv ℝ Wt.φ X (EuclideanSpace.single j 1) /
       Wt.φ X)) * (∫ W, B'.Dab Wt s α 0 g X W * B'.basis l s X W) + (Wt.φ X)⁻¹ * ((∫ W, B'.Dab Wt s
       (α + Pi.single j 1) 0 g X W * B'.basis l s X W) + ∫ W, B'.Dab Wt s α 0 g X W * B'.Dab Wt s
-      (Pi.single j 1) 0 (B'.basis l s) X W))) := top_ibp_le_mF2 Wt η hm0 hm1 hm2 mφ mA mdA mdφ mJ
+      (Pi.single j 1) 0 (B'.basis l s) X W))) :=
+        top_ibp_le_mF2 Wt η hm0 hm1 hm2 mφ mA.aestronglyMeasurable mdA.aestronglyMeasurable mdφ mJ
       mXj mt
   have I2 : Integrable fun X ↦ f X * fderiv ℝ (fun Y ↦ cA B' s j i l Y * Gm Wt B' s η α g l Y)
       X (EuclideanSpace.single j 1) := by

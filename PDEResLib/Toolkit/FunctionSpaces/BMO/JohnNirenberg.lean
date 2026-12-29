@@ -479,13 +479,13 @@ theorem laverage_exp_le (n : ℕ) :
     _ ≤ ∑' k : ℕ, ENNReal.ofReal (3 / 2 * (3 / 4) ^ k) * volume Q := tsum_le_tsum hterm
     _ = ENNReal.ofReal 6 * volume Q := by rw [ENNReal.tsum_mul_right, hsum]
 
-/-- `x^p ≤ (1 + N!) eˣ` for `x ≥ 0`, `0 < p ≤ N`. -/
-private theorem rpow_le_mul_exp {p : ℝ} (hp : 0 < p) {x : ℝ} (hx : 0 ≤ x) :
+/-- `x^p ≤ (1 + N!) eˣ` for `x ≥ 0`, `0 ≤ p ≤ N`. -/
+private theorem rpow_le_mul_exp {p : ℝ} (hp : 0 ≤ p) {x : ℝ} (hx : 0 ≤ x) :
     x ^ p ≤ (1 + (⌈p⌉₊).factorial) * Real.exp x := by
   have hN : (0 : ℝ) < (⌈p⌉₊).factorial := by exact_mod_cast Nat.factorial_pos _
   have hexp := Real.add_one_le_exp x
   rcases le_total x 1 with h1 | h1
-  · nlinarith [Real.rpow_le_one hx h1 hp.le]
+  · nlinarith [Real.rpow_le_one hx h1 hp]
   · have := Real.pow_div_factorial_le_exp x hx ⌈p⌉₊
     rw [div_le_iff₀ hN] at this
     have : x ^ p ≤ x ^ (⌈p⌉₊ : ℝ) := Real.rpow_le_rpow_of_exponent_le h1 (Nat.le_ceil p)
@@ -522,7 +522,7 @@ theorem laverage_rpow_le (n : ℕ) {p : ℝ} (hp : 0 < p) :
       rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hp.le,
         ← ENNReal.ofReal_mul (by positivity)]
       refine ENNReal.ofReal_le_ofReal ?_
-      have := rpow_le_mul_exp hp (x := c₀ * ‖f x - fQ‖ / M) (by positivity)
+      have := rpow_le_mul_exp hp.le (x := c₀ * ‖f x - fQ‖ / M) (by positivity)
       calc ‖f x - fQ‖ ^ p = (M / c₀) ^ p * (c₀ * ‖f x - fQ‖ / M) ^ p := by
             rw [← Real.mul_rpow (by positivity) (by positivity)]
             congr 1

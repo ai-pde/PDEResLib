@@ -37,7 +37,7 @@ private theorem lwp_collision_gauss_ge_hT {γ : ℝ} {B : Background} {Wt : Spat
     ξ, ξ⟫ ∧ ⟪diffMatrix γ (fun W ↦ B'.M s X W + √(B'.M1 s X W) * G X W) V ξ, ξ⟫ ≤ 3 / 2 *
     ⟪diffMatrix γ (B'.M s X) V ξ, ξ⟫) {C₀ : ℝ} (hC₀1 : 1 ≤ C₀)
     (hcomp : ∀ (c : ℝ), 0 < c → ∀ (u V ξ : Vel 3), sigmaForm γ c u V ξ / C₀ ≤ ⟪diffMatrix γ (Mloc c
-    u) V ξ, ξ⟫ ∧ ⟪diffMatrix γ (Mloc c u) V ξ, ξ⟫ ≤ C₀ * sigmaForm γ c u V ξ) (hC₀ : 0 < C₀)
+    u) V ξ, ξ⟫ ∧ ⟪diffMatrix γ (Mloc c u) V ξ, ξ⟫ ≤ C₀ * sigmaForm γ c u V ξ) (hC₀ : 0 ≤ C₀)
     {B' : Background} (hB : B.Sibling B') {s : ℝ} (hs : 0 ≤ s) {G : PhaseFn}
     (hG : IsPhaseRegular (etaBar B.r) G) (hGn : B'.YkNorm Wt s ν kL (etaBar B.r) G ≤ ζ₀) {X : Vel 3}
     (V : Vel 3) {c : ℝ} (hc_def : c = B'.Cs s X) (hc : 0 < c) {u : Vel 3} (hu_def : u = B'.Ubar X)
@@ -72,7 +72,7 @@ private theorem lwp_collision_gauss_ge_hT {γ : ℝ} {B : Background} {Wt : Spat
     have hring : ringV c u V = z := rfl
     rw [hring] at h3
     rw [real_inner_comm]
-    have hC0' : 0 ≤ C₀ := hC₀.le
+    have hC0' : 0 ≤ C₀ := hC₀
     calc ⟪A e, e⟫ ≤ 3 / 2 * ⟪diffMatrix γ (B'.M s X) V e, e⟫ := h1
       _ ≤ 3 / 2 * (C₀ * sigmaForm γ c u V e) := by linarith
       _ ≤ 3 / 2 * (C₀ * (c ^ (γ + 3) * c ^ 2 * j ^ (γ + 2) * 1 ^ 2)) := by gcongr
@@ -203,7 +203,7 @@ theorem lwp_collision_gauss_ge {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt 
     have h1 := (hpar B' hB s hs G hG hGn X V w).1
     have h2 := (hcomp c hc u V w).1
     rw [← hMloc] at h2
-    rw [lwp_sigmaForm_radial hc] at h2
+    rw [lwp_sigmaForm_radial hc.ne'] at h2
     have e : c ^ (γ + 5) * c ^ 2 = c ^ (γ + 3) * c ^ 4 := by
       rw [show γ + 5 = (γ + 3) + 2 by ring, Real.rpow_add hc,
         show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]; ring
@@ -216,7 +216,7 @@ theorem lwp_collision_gauss_ge {γ : ℝ} (hγ : 0 ≤ γ) (B : Background) (Wt 
     rw [this]
     linarith
   have hT : T ≤ 9 / 2 * C₀ * (c ^ (γ + 3) * c ^ 2 * j ^ (γ + 2)) := lwp_collision_gauss_ge_hT hpar
-      hC₀1 hcomp hC₀ hB hs hG hGn V rfl hc rfl rfl rfl rfl rfl hTdef hMloc
+      hC₀1 hcomp hC₀.le hB hs hG hGn V rfl hc rfl rfl rfl rfl rfl hTdef hMloc
   have hD : divergence (drift γ F) V ≤ Kd * (c ^ (γ + 3) * j ^ (γ + 2)) := by
     have h := hKd B' hB s hs G hG (hGn.trans hζ₀1.le) X V
     have hjj : j ^ γ ≤ j ^ (γ + 2) := Real.rpow_le_rpow_of_exponent_le hj1 (by linarith)

@@ -42,8 +42,9 @@ private theorem sub_le_sq_div_sqrt {δ t : ℝ} (hδ : 0 < δ) (ht : 0 ≤ t) :
       (Real.sqrt_le_left (by positivity)).2 (by nlinarith)
     nlinarith [mul_le_mul_of_nonneg_left hle (sub_nonneg.2 h), sq_nonneg δ]
 
+omit [InnerProductSpace ℝ H] in
 /-- The regularized direction `h / √(δ² + |h|²)` has norm at most `1`. -/
-private theorem norm_inv_sqrt_smul_le {δ : ℝ} (hδ : 0 < δ) (h : H) :
+private theorem norm_inv_sqrt_smul_le [NormedSpace ℝ H] {δ : ℝ} (hδ : 0 < δ) (h : H) :
     ‖(√(δ ^ 2 + ‖h‖ ^ 2))⁻¹ • h‖ ≤ 1 := by
   have hr : 0 < √(δ ^ 2 + ‖h‖ ^ 2) := Real.sqrt_pos.2 (by positivity)
   rw [norm_smul, norm_inv, Real.norm_of_nonneg hr.le, inv_mul_le_iff₀ hr, mul_one]

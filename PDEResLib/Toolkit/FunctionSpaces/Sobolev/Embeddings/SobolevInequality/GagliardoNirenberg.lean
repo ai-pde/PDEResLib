@@ -271,7 +271,7 @@ theorem exists_eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_weakFDeriv_rpow (μ : Measure
     rw [← eLpNorm_weakFDeriv] at hS
     set q := sobolevConjugate n 2
     have hq : ((q : ℝ≥0) : ℝ≥0∞) = ENNReal.ofReal (n * 2 / (n - 2)) := by
-      rw [← ENNReal.ofReal_coe_nnreal, coe_sobolevConjugate h2n]; norm_num
+      rw [← ENNReal.ofReal_coe_nnreal, coe_sobolevConjugate h2n.le]; norm_num
     have hq0 : ((q : ℝ≥0) : ℝ≥0∞) ≠ 0 :=
       ENNReal.coe_ne_zero.2 (sobolevConjugate_pos (by norm_num) h2n).ne'
     have hnR : (0 : ℝ) < n := by linarith

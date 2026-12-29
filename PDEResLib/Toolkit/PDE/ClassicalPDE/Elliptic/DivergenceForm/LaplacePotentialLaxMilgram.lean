@@ -79,7 +79,7 @@ theorem parabilinform_laplacePotentialCoeffs (α : EuclideanSpace ℝ (Fin d) �
         (Lp.memLp (v.val.partialDerivLp i le_rfl))
       exact h.congr (ae_of_all _ fun x ↦ Pi.mul_apply _ _ x))
   have hI2 : Integrable (fun x ↦ α x * u.val x * v.val x) (volume.restrict Ω) :=
-    coeff_integrable α hα hM _ _ (Lp.memLp u.val.toLp) (Lp.memLp v.val.toLp)
+    coeff_integrable α hα.aestronglyMeasurable hM _ _ (Lp.memLp u.val.toLp) (Lp.memLp v.val.toLp)
   rw [laplacePotentialCoeffs, parabilinform_driftFreeCoeffs, ← integral_add hI1 hI2]
   refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
   change (∑ i, ∑ j, (if i = j then (1 : ℝ) else 0) * u.val.partialDerivLp i le_rfl x *

@@ -634,9 +634,9 @@ theorem eLpNorm_prod_le_of_le_mul {G K H : Type*} [NormedAddCommGroup G] [Normed
 
 /-! ### The singular weight on bounded sets -/
 
-omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- Translation of an integral over a ball: `∫_{B(x,R)} f(y - x) dμ(y) = ∫_{B(0,R)} f dμ`. -/
-theorem setLIntegral_ball_norm_sub (f : E → ℝ≥0∞) (x : E) (R : ℝ) :
+theorem setLIntegral_ball_norm_sub [μ.IsAddLeftInvariant] (f : E → ℝ≥0∞) (x : E) (R : ℝ) :
     ∫⁻ y in ball x R, f (y - x) ∂μ = ∫⁻ h in ball 0 R, f h ∂μ := by
   have hpre : (· - x) ⁻¹' ball (0 : E) R = ball x R := by ext y; simp [dist_eq_norm]
   rw [← hpre]

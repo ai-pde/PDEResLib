@@ -390,15 +390,17 @@ theorem homogeneousWkpENorm_eq_zero_of_contDiffOn (hf : ContDiffOn ℝ k f Ω)
 
 /-- **Constants** have vanishing homogeneous seminorm of every order `k ≥ 1`. -/
 @[simp]
-theorem homogeneousWkpENorm_const (hk : 0 < k) (c : F) :
+theorem homogeneousWkpENorm_const (hk : k ≠ 0) (c : F) :
     homogeneousWkpENorm μ Ω p k (fun _ : E ↦ c) = 0 :=
   homogeneousWkpENorm_eq_zero_of_contDiffOn contDiffOn_const fun _ _ ↦ by
-    rw [iteratedFDeriv_const_of_ne hk.ne']; rfl
+    rw [iteratedFDeriv_const_of_ne hk]; rfl
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace F] in
+omit [InnerProductSpace ℝ E] in
 /-- The `k`-th differential of the homogeneous polynomial `x ↦ A (x, …, x)` of degree `j < k`
 vanishes. -/
-private theorem iteratedFDeriv_comp_diagonal_eq_zero {j : ℕ} (A : E [×j]→L[ℝ] F) {k : ℕ}
+private theorem iteratedFDeriv_comp_diagonal_eq_zero [NormedSpace ℝ E]
+    {j : ℕ} (A : E [×j]→L[ℝ] F) {k : ℕ}
     (hjk : j < k) : iteratedFDeriv ℝ k (fun x ↦ A fun _ ↦ x) = 0 := by
   obtain ⟨i, rfl⟩ : ∃ i, k = j + 1 + i := ⟨k - (j + 1), by omega⟩
   induction i with

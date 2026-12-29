@@ -285,7 +285,7 @@ theorem ae_norm_sq_err_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (
         VectorField.inclusion_inclusion]
     rw [hev, ht, hNi, hg_def, intervalIntegral.integral_add hi₁ hi₂, map_sub]
     abel
-  have hE := ae_norm_sq_eq_of_primitive hs1 hT hwm _ hgi hprim
+  have hE := ae_norm_sq_eq_of_primitive hs1 hT.le hwm _ hgi hprim
   -- the initial error
   have hw₀ : (VectorField.inclusion (t := 0) (by linarith)
       ((u₀ : VectorField d s) - proj N (u₀ : VectorField d s)) : VectorField d 0)

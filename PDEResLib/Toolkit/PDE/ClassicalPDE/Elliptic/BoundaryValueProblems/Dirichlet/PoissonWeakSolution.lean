@@ -20,7 +20,7 @@ operator** `poissonSolOp : L²(Ω) →L H¹₀(Ω)`.
 
 We also record
 
-* `abs_dirichletForm_le_sqrt` — the Cauchy–Schwarz inequality `|a(u,v)|² ≤ E(u) E(v)`;
+* `sq_dirichletForm_le` — the Cauchy–Schwarz inequality `|a(u,v)|² ≤ E(u) E(v)`;
 * `isWeakSolutionPoisson_iff_isWeakSolution` — agreement with the divergence-form notion
   `Elliptic.IsWeakSolution` for the Laplace coefficients `aᵢⱼ = δᵢⱼ`.
 -/

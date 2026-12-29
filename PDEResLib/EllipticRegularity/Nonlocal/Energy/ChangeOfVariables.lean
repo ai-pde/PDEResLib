@@ -68,11 +68,11 @@ theorem fractionalTail_le_of_ae_eq_zero {s : ℝ} (hs : 0 ≤ s) {v : E → ℝ}
             filter_upwards [hv] with y hy; simp [g, hy]), lintegral_zero, zero_add]
   exact mul_le_mul' (ENNReal.ofReal_le_ofReal hR) hsplit
 
-/-- `|T x − T y|^q = r^q |x − y|^q` for `T y = z + r y`, `r > 0`. -/
-theorem norm_affine_sub_rpow (z x y : E) {r : ℝ} (hr : 0 < r) (q : ℝ) :
+/-- `|T x − T y|^q = r^q |x − y|^q` for `T y = z + r y`, `r ≥ 0`. -/
+theorem norm_affine_sub_rpow (z x y : E) {r : ℝ} (hr : 0 ≤ r) (q : ℝ) :
     ‖(z + r • x) - (z + r • y)‖ ^ q = r ^ q * ‖x - y‖ ^ q := by
-  rw [add_sub_add_left_eq_sub, ← smul_sub, norm_smul, Real.norm_of_nonneg hr.le,
-    Real.mul_rpow hr.le (norm_nonneg _)]
+  rw [add_sub_add_left_eq_sub, ← smul_sub, norm_smul, Real.norm_of_nonneg hr,
+    Real.mul_rpow hr (norm_nonneg _)]
 
 /-- **Scaling of the Gagliardo double integral on balls**:
 `∫_{B_{rρ}} ∫_{B_{rρ}} |w(x) − w(y)|² |x − y|^q = r^{2d+q} ∫_{B_ρ} ∫_{B_ρ} |ŵ(x) − ŵ(y)|² |x −
@@ -84,7 +84,8 @@ theorem gagliardo_comp_affine (w : E → ℝ) (z c : E) {r : ℝ} (hr : 0 < r) (
         ENNReal.ofReal ((w (z + r • x) - w (z + r • y)) ^ 2 * ‖x - y‖ ^ q) := by
   rw [setLIntegral_ball_eq_comp_affine _ z c hr]
   simp_rw [setLIntegral_ball_eq_comp_affine
-    (fun y ↦ ENNReal.ofReal ((w _ - w y) ^ 2 * ‖_ - y‖ ^ q)) z c hr, norm_affine_sub_rpow z _ _ hr]
+    (fun y ↦ ENNReal.ofReal ((w _ - w y) ^ 2 * ‖_ - y‖ ^ q)) z c hr,
+    norm_affine_sub_rpow z _ _ hr.le]
   rw [mul_assoc (r ^ d), ENNReal.ofReal_mul (by positivity), mul_assoc]
   congr 1
   rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
@@ -104,7 +105,7 @@ theorem goodTerm_comp_affine (f g : E → ℝ) (z c : E) {r : ℝ} (hr : 0 < r) 
         ∫⁻ y, ENNReal.ofReal (g (z + r • y) * ‖x - y‖ ^ q) := by
   rw [setLIntegral_ball_eq_comp_affine _ z c hr]
   simp_rw [lintegral_eq_comp_affine (fun y ↦ ENNReal.ofReal (g y * ‖_ - y‖ ^ q)) z hr,
-    norm_affine_sub_rpow z _ _ hr]
+    norm_affine_sub_rpow z _ _ hr.le]
   rw [mul_assoc (r ^ d), ENNReal.ofReal_mul (by positivity), mul_assoc]
   congr 1
   rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]

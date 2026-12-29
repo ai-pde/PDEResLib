@@ -408,9 +408,10 @@ theorem exists_stable_splitting (T S : C0Semigroup ℂ X) {M ω : ℝ} (hT : T.I
   have hcommU : ∀ t : ℝ, 0 ≤ t → Commute (S t) U := fun t ht ↦ by
     rw [hU]; exact S.commute ht ht₀.le
   have hcommP : ∀ t : ℝ, 0 ≤ t → Commute (S t) P := fun t ht ↦
-    (Commute.one_right _).sub_right (Spectral.commute_rieszProj_of_commute (hcommU t ht) hρ0 hSph)
+    (Commute.one_right _).sub_right
+      (Spectral.commute_rieszProj_of_commute (hcommU t ht) hρ0.le hSph)
   have hUP : Commute U P :=
-    (Commute.one_right U).sub_right (Spectral.commute_rieszProj hρ0 hSph)
+    (Commute.one_right U).sub_right (Spectral.commute_rieszProj hρ0.le hSph)
   have hPgen : ∀ x y, S.HasGenAt x y → S.HasGenAt (P x) (P y) := fun x y h ↦
     stab_hasGenAt_map S hcommP h
   have hPP : ∀ x : X, P (P x) = P x := fun x ↦ congrArg (fun A : X →L[ℂ] X ↦ A x) hP2

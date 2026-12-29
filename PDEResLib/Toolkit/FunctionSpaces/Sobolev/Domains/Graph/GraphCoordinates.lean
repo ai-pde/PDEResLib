@@ -184,14 +184,15 @@ measurable and each `φ y` preserves Lebesgue measure, then `x ↦ π x + φ (π
 any additive Haar measure `μ` on `E`. -/
 theorem measurePreserving_fiberwise [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure]
     {φ : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → ℝ → ℝ}
-    (hφ : Measurable (Function.uncurry φ)) (hφv : ∀ y, (volume : Measure ℝ).map (φ y) = volume) :
+    (hφ : Measurable (Function.uncurry φ))
+      (hφv : ∀ᵐ y ∂Measure.addHaar, (volume : Measure ℝ).map (φ y) = volume) :
     MeasurePreserving (fun x ↦ (kerProjAlong ℓ hv x : E) + φ (kerProjAlong ℓ hv x) (ℓ x) • v)
       μ μ := by
   obtain ⟨c, -, h⟩ := exists_map_kerProdEquivAlong_eq_smul hv μ
     (Measure.addHaar : Measure (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)))
   have hP : MeasurePreserving (fun p : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) × ℝ ↦ (p.1, φ p.1 p.2))
       (Measure.addHaar.prod volume) (Measure.addHaar.prod volume) :=
-    (MeasurePreserving.id _).skew_product hφ (Filter.Eventually.of_forall hφv)
+    (MeasurePreserving.id _).skew_product hφ hφv
   exact (measurePreserving_kerProdEquivAlong_symm hv h).comp
     ((hP.smul_measure c).comp ⟨(kerProdEquivAlong ℓ hv).continuous.measurable, h⟩)
 

@@ -693,11 +693,11 @@ theorem aestronglyMeasurable_secondDiff {V : E → ℝ} (hV : AEStronglyMeasurab
   exact (h1.add h2).sub aestronglyMeasurable_const
 
 /-- Measurability of a test configuration `φ` on `N`, `u` outside. -/
-theorem aestronglyMeasurable_piecewise {N : Set E} (hN : IsOpen N) {φ u : E → ℝ}
+theorem aestronglyMeasurable_piecewise {N : Set E} (hN : MeasurableSet N) {φ u : E → ℝ}
     (hφ : ContinuousOn φ N) (hu : AEStronglyMeasurable u volume) [DecidablePred (· ∈ N)] :
     AEStronglyMeasurable (N.piecewise φ u) volume :=
-  AEStronglyMeasurable.piecewise hN.measurableSet.nullMeasurableSet
-    (hφ.aestronglyMeasurable hN.measurableSet)
+  AEStronglyMeasurable.piecewise hN.nullMeasurableSet
+    (hφ.aestronglyMeasurable hN)
     hu.restrict
 
 /-- **Integrability at a test function**: for `V = φ` on `B_η(x)`, `V = u` outside, with `φ`
@@ -712,7 +712,7 @@ theorem integrable_testFn (hd : 0 < d) {σ : ℝ} (hσ0 : 0 < σ) (hσ : σ < 2)
   obtain ⟨C, η', hC, hη', hT⟩ := exists_abs_secondDiff_le isOpen_ball (mem_ball_self hη) hφ
   set V := (ball x η).piecewise φ u
   have hVm : AEStronglyMeasurable V volume :=
-    aestronglyMeasurable_piecewise isOpen_ball hφ.continuousOn hu.aestronglyMeasurable
+    aestronglyMeasurable_piecewise isOpen_ball.measurableSet hφ.continuousOn hu.aestronglyMeasurable
   have hM : 0 ≤ M := (abs_nonneg _).trans (hφM x (mem_ball_self hη))
   have hVle : ∀ z, |V z| ≤ |u z| + M := fun z ↦ by
     by_cases hz : z ∈ ball x η
@@ -817,7 +817,7 @@ theorem IsNonlocalPucciSuper.max_zero (hd : 0 < d) {σ lam Lam K T : ℝ} (hσ0 
     · simp only [V, piecewise_eq_of_notMem _ _ _ hz]; rfl
   have hVx : V x = v x := by simp only [V, piecewise_eq_of_mem _ _ _ hxN]; exact hφx'
   have hVm : AEStronglyMeasurable V volume :=
-    aestronglyMeasurable_piecewise hN hφ.continuousOn hvm
+    aestronglyMeasurable_piecewise hN.measurableSet hφ.continuousOn hvm
   -- the tail integrals
   have hI := htail x hx
   have hpos : (0 : ℝ≥0∞) < ENNReal.ofReal (2 * (2 - σ) * Lam) := by

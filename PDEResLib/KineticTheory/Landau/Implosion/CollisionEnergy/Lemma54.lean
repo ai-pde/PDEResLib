@@ -394,7 +394,7 @@ private theorem Nloc_core_c3 {γ N K₁ : ℝ} (hK₁0 : 0 ≤ K₁)
     (C2h : ContDiff ℝ 1 fun V ↦ h V • Aloc γ c u f V (ringV c u V))
     (P2h : PolyBd fun V ↦ ‖h V • Aloc γ c u f V (ringV c u V)‖)
     (D2h : PolyBd fun V ↦ ‖fderiv ℝ (fun V ↦ h V • Aloc γ c u f V (ringV c u V)) V‖)
-    (hhC : ContDiff ℝ 1 h) (hgc : Continuous g) {Qh : Vel 3 → ℝ}
+    (hhC : Differentiable ℝ h) (hgc : Continuous g) {Qh : Vel 3 → ℝ}
     (hQh_def : Qh = fun V ↦ LamLoc γ c u V * h V ^ 2 + sigmaForm γ c u V (gradient h V))
     {Pg : Vel 3 → ℝ} (hPg_def : Pg = fun V ↦ LamLoc γ c u V * g V ^ 2) (iLg : Integrable Pg volume)
     (hQh0 : ∀ V, 0 ≤ Qh V) (hPg0 : ∀ V, 0 ≤ Pg V) (iQh : Integrable Qh)
@@ -427,7 +427,7 @@ private theorem Nloc_core_c3 {γ N K₁ : ℝ} (hK₁0 : 0 ≤ K₁)
     ((continuous_const.mul ((continuous_divergence C2h).mul
     hgc)).aestronglyMeasurable) iLg iQh hPg0 hQh0 (by positivity) fun V ↦ ?_).trans
       (mono _ hKk _ _ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
-  have hhd := hhC.differentiable one_ne_zero V
+  have hhd := hhC V
   obtain ⟨hArd, hdiv⟩ := hK₅ c hc u f hf V
   rw [divergence_smul_eq hhd hArd]
   have hA := hK₁ c hc u f hf V (ringV c u V) (gradient h V)
@@ -477,8 +477,8 @@ private theorem Nloc_core_c4 {γ N K₁ : ℝ} (hK₁0 : 0 ≤ K₁)
     u V y)) (Kb K₅ : ℝ) (hk : 0 < kappa2) {K : ℝ}
     (hK_def : K = (1 + kappa2 + kappa2 ^ 2) * (K₁ + Kb + K₅)) {c : ℝ} (hc : 0 < c) {u : Vel 3}
     {f g h : Vel 3 → ℝ} (hf : IsSchwartzFn f) {W : ℝ} (hW_def : W = wL2 N c u f) (hW0 : 0 ≤ W)
-    (hci : 0 < c⁻¹ ^ 3) (hgc : Continuous g) (hhc : Continuous h)
-    (hArC : ContDiff ℝ 1 fun V ↦ Aloc γ c u f V (ringV c u V)) (hrc : Continuous (ringV c u))
+    (hci : 0 ≤ c⁻¹ ^ 3) (hgc : Continuous g) (hhc : Continuous h)
+    (hArC : Continuous fun V ↦ Aloc γ c u f V (ringV c u V)) (hrc : Continuous (ringV c u))
     {Qh : Vel 3 → ℝ}
     (hQh_def : Qh = fun V ↦ LamLoc γ c u V * h V ^ 2 + sigmaForm γ c u V (gradient h V))
     {Pg : Vel 3 → ℝ} (hPg_def : Pg = fun V ↦ LamLoc γ c u V * g V ^ 2) (iLg : Integrable Pg volume)
@@ -496,7 +496,7 @@ private theorem Nloc_core_c4 {γ N K₁ : ℝ} (hK₁0 : 0 ≤ K₁)
   simp only [Nloc]
   refine (abs_integral_le_sqrt (I := fun V ↦ kappa2 ^ 2 * c⁻¹ ^ 2 * g V *
     ⟪ringV c u V, Aloc γ c u f V (ringV c u V)⟫ * h V)
-    ((((continuous_const.mul hgc).mul (hrc.inner hArC.continuous)).mul
+    ((((continuous_const.mul hgc).mul (hrc.inner hArC)).mul
       hhc).aestronglyMeasurable) iLg iQh hPg0 hQh0 (by positivity) fun V ↦ ?_).trans
       (mono _ hKk2 _ _ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
   have hA := hK₁ c hc u f hf V (ringV c u V) (ringV c u V)
@@ -521,7 +521,7 @@ private theorem Nloc_core_c4 {γ N K₁ : ℝ} (hK₁0 : 0 ≤ K₁)
     _ ≤ kappa2 ^ 2 * c⁻¹ ^ 2 * (|g V| * |h V|) * (K₁ * c⁻¹ ^ 3 * W *
           (c ^ 2 * LamLoc γ c u V)) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hrr
-          (mul_nonneg (mul_nonneg hK₁0 hci.le) hW0))
+          (mul_nonneg (mul_nonneg hK₁0 hci) hW0))
           (mul_nonneg (by positivity) (mul_nonneg (abs_nonneg _) (abs_nonneg _)))
     _ = kappa2 ^ 2 * K₁ * c⁻¹ ^ 3 * W * (c⁻¹ ^ 2 * c ^ 2) *
           (LamLoc γ c u V * (|g V| * |h V|)) := by ring
@@ -538,7 +538,7 @@ private theorem Nloc_core_c5 {γ N : ℝ} (K₁ : ℝ) {Kb : ℝ} (hKb0 : 0 ≤ 
     (hk : 0 < kappa2) {K : ℝ} (hK_def : K = (1 + kappa2 + kappa2 ^ 2) * (K₁ + Kb + K₅)) {c : ℝ}
     (hc : 0 < c) {u : Vel 3} {f g h : Vel 3 → ℝ} (hf : IsSchwartzFn f) {W : ℝ}
     (hW_def : W = wL2 N c u f) (hW0 : 0 ≤ W) (hgc : Continuous g) (hhc : Continuous h)
-    (hbC : ContDiff ℝ 1 (bloc γ c u f)) (hrc : Continuous (ringV c u)) {Qh : Vel 3 → ℝ}
+    (hbC : Continuous (bloc γ c u f)) (hrc : Continuous (ringV c u)) {Qh : Vel 3 → ℝ}
     (hQh_def : Qh = fun V ↦ LamLoc γ c u V * h V ^ 2 + sigmaForm γ c u V (gradient h V))
     {Pg : Vel 3 → ℝ} (hPg_def : Pg = fun V ↦ LamLoc γ c u V * g V ^ 2) (iLg : Integrable Pg volume)
     (hQh0 : ∀ V, 0 ≤ Qh V) (hPg0 : ∀ V, 0 ≤ Pg V) (iQh : Integrable Qh)
@@ -555,7 +555,7 @@ private theorem Nloc_core_c5 {γ N : ℝ} (K₁ : ℝ) {Kb : ℝ} (hKb0 : 0 ≤ 
   simp only [Nloc]
   refine (abs_integral_le_sqrt (I := fun V ↦ kappa2 * c⁻¹ * g V *
     ⟪bloc γ c u f V, ringV c u V⟫ * h V)
-    ((((continuous_const.mul hgc).mul (hbC.continuous.inner hrc)).mul
+    ((((continuous_const.mul hgc).mul (hbC.inner hrc)).mul
       hhc).aestronglyMeasurable) iLg iQh hPg0 hQh0 (by positivity) fun V ↦ ?_).trans
       (mono _ hKkb _ _ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
   have hb := hKb c hc u f hf V
@@ -737,15 +737,18 @@ theorem Nloc_core (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ K : ℝ, 0 ≤
     rw [Real.rpow_add_one hc.ne' γ]; field_simp
   -- `N₄`
   have c3 : |∫ V, Nloc γ c u 3 f g V * h V| ≤ K * c⁻¹ ^ 3 * W * √(∫ V, Pg V) * √(∫ V, Qh V) :=
-      Nloc_core_c3 hK₁0 hK₁ Kb hK₅0 hK₅ hk rfl hc hf hg rfl hW0 hsym C2h P2h D2h hhC hgc rfl rfl iLg
+      Nloc_core_c3 hK₁0 hK₁ Kb hK₅0 hK₅ hk rfl hc hf hg rfl hW0 hsym C2h P2h D2h
+        (hhC.differentiable one_ne_zero) hgc rfl rfl iLg
       hQh0 hPg0 iQh sQh1 sQh2 mono hKk hcγ
   -- `N₅`
   have c4 : |∫ V, Nloc γ c u 4 f g V * h V| ≤ K * c⁻¹ ^ 3 * W * √(∫ V, Pg V) * √(∫ V, Qh V) :=
-      Nloc_core_c4 hK₁0 hK₁ Kb K₅ hk rfl hc hf rfl hW0 hci hgc hhc hArC hrc rfl rfl iLg hLam0 hQh0
+      Nloc_core_c4 hK₁0 hK₁ Kb K₅ hk rfl hc hf rfl hW0 hci.le hgc hhc hArC.continuous hrc rfl rfl
+        iLg hLam0 hQh0
       hPg0 iQh sQh2 mono hKk2
   -- `N₆`
   have c5 : |∫ V, Nloc γ c u 5 f g V * h V| ≤ K * c⁻¹ ^ 3 * W * √(∫ V, Pg V) * √(∫ V, Qh V) :=
-      Nloc_core_c5 K₁ hKb0 hKb K₅ hk rfl hc hf rfl hW0 hgc hhc hbC hrc rfl rfl iLg hQh0 hPg0 iQh
+      Nloc_core_c5 K₁ hKb0 hKb K₅ hk rfl hc hf rfl hW0 hgc hhc hbC.continuous hrc rfl rfl iLg
+        hQh0 hPg0 iQh
       sQh2 mono hKkb hcγ
   intro i hi
   fin_cases i
@@ -794,7 +797,7 @@ theorem nonlinLoc_eq_sum (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) {f 
   have hAsmul : ∀ V (t : ℝ) e, A V (t • e) = t • A V e := fun V t e ↦
     diffMatrix_smul_right γ F V t e
   have hgs : ∀ V, gradient s V = -(s V) • (κ • r V) := fun V ↦ by
-    rw [hsdef, gradient_sqrtMaxwellian hθ, two_theta_inv_smul hc]
+    rw [hsdef, gradient_sqrtMaxwellian hθ, two_theta_inv_smul hc.ne']
   have hGg : ∀ V, gradient (fun W ↦ s W * g W) V = s V • (gradient g V - g V • (κ • r V)) := by
     intro V
     rw [gradient_mul_eq (hsd V) (hgd V), hgs]

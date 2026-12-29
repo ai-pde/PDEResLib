@@ -145,7 +145,7 @@ lemma affine_ac_local_step {A : ℝ → Fin m → Fin m → ℝ} {F : ℝ → Fi
 /-- **A.e. differentiability from the integral equation** (Lebesgue differentiation,
 coordinatewise): a curve satisfying `y t = y₀ + ∫₀ᵗ g` on `[0,T]` with `g` interval integrable
 has `y' = g` a.e. on `[0,T]`. -/
-lemma ae_hasDerivAt_of_integral_eq {T : ℝ} (hT : 0 < T)
+lemma ae_hasDerivAt_of_integral_eq {T : ℝ} (hT : 0 ≤ T)
     {g y : ℝ → Fin m → ℝ} {y₀ : Fin m → ℝ}
     (hgint : IntervalIntegrable g volume 0 T)
     (hyeq : ∀ t ∈ Set.Icc (0 : ℝ) T, y t = y₀ + ∫ s in (0 : ℝ)..t, g s) :
@@ -167,21 +167,21 @@ lemma ae_hasDerivAt_of_integral_eq {T : ℝ} (hT : 0 < T)
     rw [ae_iff]
     rw [show {τ : ℝ | ¬τ ≠ T} = {T} from by ext τ; simp]
     exact measure_singleton T
-  have huIcc : Set.uIcc (0 : ℝ) T = Set.Icc 0 T := Set.uIcc_of_le hT.le
+  have huIcc : Set.uIcc (0 : ℝ) T = Set.Icc 0 T := Set.uIcc_of_le hT
   rw [ae_restrict_iff' measurableSet_Icc]
   filter_upwards [hFTC, hne1, hne2] with τ hτFTC hτ1 hτ2 hτI
   have hlt1 : 0 < τ := lt_of_le_of_ne hτI.1 (Ne.symm hτ1)
   have hlt2 : τ < T := lt_of_le_of_ne hτI.2 hτ2
   have hcoord : ∀ i : Fin m, HasDerivAt (fun u ↦ L i (y u)) (L i (g τ)) τ := by
     intro i
-    have hi := hτFTC i (huIcc ▸ hτI) 0 (huIcc ▸ (Set.left_mem_Icc.mpr hT.le))
+    have hi := hτFTC i (huIcc ▸ hτI) 0 (huIcc ▸ (Set.left_mem_Icc.mpr hT))
     have heq : (fun u ↦ L i (y u)) =ᶠ[𝓝 τ]
         fun u ↦ L i y₀ + ∫ s in (0 : ℝ)..u, L i (g s) := by
       filter_upwards [Ioo_mem_nhds hlt1 hlt2] with u hu
       have hu' : u ∈ Set.Icc (0 : ℝ) T := Set.Ioo_subset_Icc_self hu
       have hgu : IntervalIntegrable g volume 0 u :=
         hgint.mono_set (by
-          rw [Set.uIcc_of_le hu'.1, Set.uIcc_of_le hT.le]
+          rw [Set.uIcc_of_le hu'.1, Set.uIcc_of_le hT]
           exact Set.Icc_subset_Icc le_rfl hu'.2)
       rw [hyeq u hu', map_add, ← (L i).intervalIntegral_comp_comm hgu]
     exact (hi.const_add _).congr_of_eventuallyEq heq
@@ -193,7 +193,7 @@ curve satisfying `y t = y₀ + ∫₀ᵗ g` is absolutely continuous on `[0,T]`.
 This is the property the `C¹`-free Galerkin pipeline runs on: it is what survives in the honest
 measurable-in-`t` regime, and it is enough for FTC, the product rule and integration by parts
 (`AbsolutelyContinuousOnInterval.integral_deriv_eq_sub` and friends). -/
-lemma absolutelyContinuousOnInterval_of_integral_eq {T : ℝ} (hT : 0 < T)
+lemma absolutelyContinuousOnInterval_of_integral_eq {T : ℝ} (hT : 0 ≤ T)
     {g y : ℝ → Fin m → ℝ} {y₀ : Fin m → ℝ}
     (hgint : IntervalIntegrable g volume 0 T)
     (hyeq : ∀ t ∈ Set.Icc (0 : ℝ) T, y t = y₀ + ∫ s in (0 : ℝ)..t, g s) (i : Fin m) :
@@ -202,13 +202,13 @@ lemma absolutelyContinuousOnInterval_of_integral_eq {T : ℝ} (hT : 0 < T)
     rw [intervalIntegrable_iff] at hgint ⊢
     exact (ContinuousLinearMap.proj i : (Fin m → ℝ) →L[ℝ] ℝ).integrable_comp hgint
   have h0 : y 0 = y₀ := by
-    have h := hyeq 0 (Set.left_mem_Icc.mpr hT.le)
+    have h := hyeq 0 (Set.left_mem_Icc.mpr hT)
     simpa using h
   refine AbsolutelyContinuousOnInterval.of_integral_eq hLg (fun t ht ↦ ?_)
-  rw [Set.uIcc_of_le hT.le] at ht
+  rw [Set.uIcc_of_le hT] at ht
   have hgu : IntervalIntegrable g volume 0 t :=
     hgint.mono_set (by
-      rw [Set.uIcc_of_le ht.1, Set.uIcc_of_le hT.le]
+      rw [Set.uIcc_of_le ht.1, Set.uIcc_of_le hT]
       exact Set.Icc_subset_Icc le_rfl ht.2)
   have hproj : (∫ s in (0 : ℝ)..t, g s) i = ∫ s in (0 : ℝ)..t, g s i :=
     ((ContinuousLinearMap.proj i :
@@ -220,7 +220,7 @@ bounded and measurable in `t` and `‖F‖` integrable, the system `y' = F(t) �
 solution on `[0,T]`: continuous, satisfying the integral equation (absolute continuity), and
 solving the ODE a.e.  Proof: local Carathéodory steps (`CaratheodoryExistence`) of uniform length,
 glued through the integral equation; the a.e. derivative comes from Lebesgue differentiation. -/
-theorem affine_ode_exists_global_ac {T : ℝ} (hT : 0 < T)
+theorem affine_ode_exists_global_ac {T : ℝ} (hT : 0 ≤ T)
     (A : ℝ → Fin m → Fin m → ℝ) (F : ℝ → Fin m → ℝ) (y₀ : Fin m → ℝ) {κ : ℝ}
     (hκ : 0 ≤ κ) (hA : ∀ t k j, |A t k j| ≤ κ)
     (hAmeas : ∀ k j, AEStronglyMeasurable (fun t ↦ A t k j) volume)
@@ -283,7 +283,7 @@ theorem affine_ode_exists_global_ac {T : ℝ} (hT : 0 < T)
     induction n with
     | zero =>
       obtain ⟨x, hxc, hxeq⟩ := affine_ac_local_step hκ hA hAmeas hFmeas hFint hδ0 hδκ 0 y₀
-        (hsmall 0 ⟨le_rfl, hT.le⟩)
+        (hsmall 0 ⟨le_rfl, hT⟩)
       refine ⟨x, hxc, ?_, ?_⟩
       · have h0 := hxeq 0 ⟨by linarith [hδ0.le], by linarith [hδ0.le]⟩
         simpa using h0
@@ -296,7 +296,7 @@ theorem affine_ode_exists_global_ac {T : ℝ} (hT : 0 < T)
       obtain ⟨y, hyc, hy0, hyeq⟩ := ih
       set b : ℝ := min (((n + 1 : ℕ) : ℝ) * δ) T with hbdef
       set b' : ℝ := min (((n + 1 + 1 : ℕ) : ℝ) * δ) T with hb'def
-      have hb0 : (0 : ℝ) ≤ b := le_min (mul_nonneg (by positivity) hδ0.le) hT.le
+      have hb0 : (0 : ℝ) ≤ b := le_min (mul_nonneg (by positivity) hδ0.le) hT
       have hbT : b ≤ T := min_le_right _ _
       rcases le_total T (((n + 1 : ℕ) : ℝ) * δ) with hTle | hTge
       · -- [0,T] already covered

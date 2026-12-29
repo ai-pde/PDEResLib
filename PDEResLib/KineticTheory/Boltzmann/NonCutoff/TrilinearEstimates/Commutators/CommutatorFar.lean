@@ -143,8 +143,8 @@ private theorem AMUXY.JFA.enorm_far_angularTerm_weighted_le {J : CollisionKernel
 term leaves a bounded multiplier on the first input. -/
 private theorem AMUXY.JFA.enorm_far_angularTerm_background_le {J : CollisionKernel 3} {s γ ℓ ρ : ℝ}
     (hk : Measurable J.kin) (hb : Measurable J.ang) (hkin : ∀ r ≥ 0, J.kin r = r ^ γ)
-    {m₀ f g h : V → ℝ} (hm : Measurable m₀) (hf : Measurable f) (hg : Measurable g)
-    (hh : Measurable h)
+    {m₀ f g h : V → ℝ} (hm : Measurable m₀) (hf : Measurable f) (hg : AEStronglyMeasurable g)
+    (hh : AEStronglyMeasurable h)
     {A : ℝ} (hAmp : ∀ w, |m₀ w| ≤ A * M w ^ ρ) (E : ℝ≥0∞)
     (hZ : IntegrableOn (fun x : Z ↦ m₀ x.1.2 *
       (bracket (postVel x.1.1 x.1.2 x.2) ^ ℓ - bracket x.1.1 ^ ℓ) *
@@ -180,7 +180,7 @@ private theorem AMUXY.JFA.enorm_far_angularTerm_background_le {J : CollisionKern
   have hZ' := hZ.congr (ae_of_all _ fun x ↦ (he x).symm)
   simp_rw [← he]
   refine (enorm_far_angularTerm_weighted_le (s := s) (ρ := ρ) hk hb hkin
-    hmeas.aestronglyMeasurable hg.aestronglyMeasurable hh.aestronglyMeasurable E hZ'
+    hmeas.aestronglyMeasurable hg hh E hZ'
     (hCest hmeas)).trans ?_
   have hF : L β F ≤ ENNReal.ofReal A * L β f := by
     have hn {u : V → ℝ} (hu : AEStronglyMeasurable u volume) :=
@@ -372,7 +372,8 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_enorm_far_cutoff_background_commuta
     rw [← hQJ]
     exact enorm_far_angularTerm_background_le (J := Q) (s := s) (ρ := ρ) hk
       (R.measurable_angularTruncation_ang hR.measurable_angular ε) hkin hm₀ f.continuous.measurable
-      g.continuous.measurable h.continuous.measurable hAmp E hZ' (fun {F'} hF' ↦ by
+      g.continuous.measurable.aestronglyMeasurable h.continuous.measurable.aestronglyMeasurable hAmp
+          E hZ' (fun {F'} hF' ↦ by
         have hweight (p : ℝ) {v : V → ℝ} (hv : Measurable v) :
             AEStronglyMeasurable (fun x ↦ bracket x ^ p * v x) volume :=
           ((contDiff_bracket_rpow (E := V) p).continuous.measurable.mul hv).aestronglyMeasurable

@@ -83,10 +83,11 @@ theorem eLpNorm_le_mul_rpow_measure_of_support {α G H : Type*} [MeasurableSpace
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   {Ω : Opens E}
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] in
 /-- **Truncation of a test function** at height `δ`: `T φ` with `|T φ| ≤ 2δ`,
 `‖D(T φ)‖ ≤ c ‖Dφ‖`, and `T φ = φ` where `|φ| < δ`. The constant `c` is universal. -/
-theorem exists_testFunction_truncation : ∃ c : ℝ≥0, ∀ (φ : 𝓓(Ω, ℝ)) (δ : ℝ), 0 < δ →
+theorem exists_testFunction_truncation [NormedSpace ℝ E] :
+    ∃ c : ℝ≥0, ∀ (φ : 𝓓(Ω, ℝ)) (δ : ℝ), 0 < δ →
     ∃ T : 𝓓(Ω, ℝ), (∀ x, ‖T x‖ ≤ 2 * δ) ∧ (∀ x, ‖T x‖ ≤ ‖φ x‖) ∧
       (∀ x, ‖fderiv ℝ T x‖ ≤ c * ‖fderiv ℝ φ x‖) ∧
       ∀ x, ‖φ x‖ < δ → T x = φ x ∧ fderiv ℝ T x = fderiv ℝ φ x := by
@@ -439,9 +440,10 @@ theorem tendsto_zero (hΩ : Bornology.IsBounded (Ω : Set E)) {q : ℝ≥0∞} (
   rw [dist_zero_right]
   exact lt_of_pow_lt_pow_left₀ 2 hε.le (by linarith [hle k])
 
-omit [μ.IsAddHaarMeasure] in
+omit [μ.IsAddHaarMeasure] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- Hölder's inequality on `Ω`, with the constant named. -/
-private theorem eLpNorm_le_of_eq {G : Type*} [NormedAddCommGroup G] {q : ℝ≥0∞} (hq : q ≤ 2)
+private theorem eLpNorm_le_of_eq [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {G : Type*} [NormedAddCommGroup G] {q : ℝ≥0∞} (hq : q ≤ 2)
     {V : ℝ≥0} (hV : (V : ℝ≥0∞) = (μ.restrict Ω) univ ^ (1 / q.toReal - 1 / 2)) {h : E → G}
     (hc : Continuous h) : eLpNorm h q (μ.restrict Ω) ≤ eLpNorm h 2 (μ.restrict Ω) * V := by
   have h1 := eLpNorm_le_eLpNorm_mul_rpow_measure_univ hq
@@ -548,9 +550,10 @@ theorem isCompact_closure_range (hΩ : Bornology.IsBounded (Ω : Set E)) {q : �
   rw [hm, dist_comm]
   exact (hxy (s n)).le
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- Hölder's inequality for `∫ L(w)`, `L` a field of linear forms. -/
-private theorem enorm_integral_apply_le {α : Type*} [MeasurableSpace α] {ν : Measure α}
+private theorem enorm_integral_apply_le [NormedSpace ℝ E]
+    {α : Type*} [MeasurableSpace α] {ν : Measure α}
     {p q : ℝ≥0∞} [ENNReal.HolderConjugate p q] {L : α → E →L[ℝ] ℝ} {w : α → E}
     (hL : AEStronglyMeasurable L ν) (hw : AEStronglyMeasurable w ν) :
     ‖∫ x, L x (w x) ∂ν‖ₑ ≤ eLpNorm w p ν * eLpNorm L q ν := by

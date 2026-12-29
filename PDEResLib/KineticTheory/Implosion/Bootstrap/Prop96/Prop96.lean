@@ -149,7 +149,7 @@ theorem sol_bounds_df (H : MacroStability B Q Wt P) :
           nlinarith
 
 /-- `d/dτ ε_τ^p = −pω ε_τ^p` (`ε_τ = δe^{−ωτ}`). -/
-theorem hasDerivAt_eps_rpow_df (B' : Background) (Q : CollisionOperator) {δ : ℝ} (hδ : 0 < δ)
+theorem hasDerivAt_eps_rpow_df (B' : Background) (Q : CollisionOperator) {δ : ℝ} (hδ : 0 ≤ δ)
     (p τ : ℝ) :
     HasDerivAt (fun σ ↦ (B'.eps Q δ σ) ^ p)
       (-(p * omega Q.γ B'.r) * (B'.eps Q δ τ) ^ p) τ := by
@@ -165,7 +165,7 @@ theorem hasDerivAt_eps_rpow_df (B' : Background) (Q : CollisionOperator) {δ : �
 /-- `ε_τ^p` is continuous in `τ`. -/
 theorem continuous_eps_rpow_df (B' : Background) (Q : CollisionOperator) {δ : ℝ} (hδ : 0 < δ)
     (p : ℝ) : Continuous fun σ ↦ (B'.eps Q δ σ) ^ p :=
-  continuous_iff_continuousAt.2 fun τ ↦ (hasDerivAt_eps_rpow_df B' Q hδ p τ).continuousAt
+  continuous_iff_continuousAt.2 fun τ ↦ (hasDerivAt_eps_rpow_df B' Q hδ.le p τ).continuousAt
 
 /-- The macroscopic norm of `W₁` is at most `ε_τ^{2/3}` (step in the proof of `prop96_bs`). -/
 private theorem prop96_bs_hb {H : MacroStability B Q Wt P} {CI d1 : ℝ}
@@ -277,9 +277,9 @@ private theorem le_half_mul_of_mixed_energy_df {B' : Background} {Q : CollisionO
         1 * B'.eps Q δ σ ^ (1 / 3 - 4 * ell)))
     (sq_nonneg M) hcEm (((hcS.const_smul cB⁻¹).neg.mono Icc_subset_Ici_self).add
       (continuous_iff_continuousAt.2 fun τ ↦
-        (hasDerivAt_phiPrim_df B' Q hδ hω _ _ 1 τ).continuousAt).continuousOn)
+        (hasDerivAt_phiPrim_df B' Q hδ.le hω _ _ 1 τ).continuousAt).continuousOn)
     (fun τ hτ ↦ ?_) (fun τ hτ ↦ ((hS τ hτ.1).1.const_mul cB⁻¹).neg.add
-      (hasDerivAt_phiPrim_df B' Q hδ hω _ _ 1 τ)) (fun τ hτ ↦ ?_) (by simp [hEm, hEz, hxz])
+      (hasDerivAt_phiPrim_df B' Q hδ.le hω _ _ 1 τ)) (fun τ hτ ↦ ?_) (by simp [hEm, hEz, hxz])
     ⟨hs, by linarith⟩ hΨ
   · -- the conclusion from `E_mix(s) ≤ M² / 4`
     have hq : 0 ≤ B'.eps Q δ s ^ (-1 : ℝ) * E s :=
@@ -296,8 +296,8 @@ private theorem le_half_mul_of_mixed_energy_df {B' : Background} {Q : CollisionO
     exact (pow_le_pow_iff_left₀ (hx0 s) (mul_nonneg (by linarith)
       (Real.rpow_nonneg (hε s).le _)) two_ne_zero).1 (h.trans_eq e.symm)
   · -- the derivative of the mixed energy
-    refine (((hasDerivAt_eps_rpow_df B' Q hδ (-1) τ).mul (hE τ hτ.1).1).add
-      ((hasDerivAt_eps_rpow_df B' Q hδ (-(4 / 3)) τ).mul (hX τ hτ.1).1)).congr_deriv ?_
+    refine (((hasDerivAt_eps_rpow_df B' Q hδ.le (-1) τ).mul (hE τ hτ.1).1).add
+      ((hasDerivAt_eps_rpow_df B' Q hδ.le (-(4 / 3)) τ).mul (hX τ hτ.1).1)).congr_deriv ?_
     rw [Real.rpow_neg_one]
     ring
   · -- the differential inequality `E_mix' ≤ K Ψ' (E_mix + M²)`
@@ -387,8 +387,8 @@ theorem prop96_bs (hQ : TransportAdmissible Q B.r)
     (hsa.isSystemOn H (τ + 1)) hinit τ ⟨hτ, by linarith⟩
   have Ib := fun τ (hτ : 0 ≤ τ) ↦ hinv δ hδ hδI' hR Wb hWb hbb (τ + 1) W1b Fmb
     (hsb.isSystemOn H (τ + 1)) hinitb τ ⟨hτ, by linarith⟩
-  have hD := H.diffSystem_df hB hWa hWb ⟨_, H.decay_of_ball_df hδ hR hba⟩
-    ⟨_, H.decay_of_ball_df hδ hR hbb⟩ hsa hsb
+  have hD := H.diffSystem_df hB hWa hWb ⟨_, H.decay_of_ball_df hδ.le hR hba⟩
+    ⟨_, H.decay_of_ball_df hδ.le hR hbb⟩ hsa hsb
   have hAa := H.A2_solves Wa hWa
   have hAb := H.A2_solves Wb hWb
   have hFa : IsRegularFamily (etaBar B.r) Fma := hsa.2.1

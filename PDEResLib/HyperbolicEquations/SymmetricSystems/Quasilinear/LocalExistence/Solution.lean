@@ -200,7 +200,7 @@ theorem IsSolutionOn.isClassicalSolution {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ}
     have hcont : ContinuousOn (fun τ ↦ (pointwise n m hs0 (w' τ : 𝐇[n, m] s) x i,
         pointwise n m hs0 (w τ : 𝐇[n, m] s) x i)) (Icc 0 T) :=
       ((continuous_apply i).comp_continuousOn (hw'cl.1 x)).prodMk (hφc x i)
-    refine mem_diagonal_iff.1 (forall_mem_of_ae hT hcont isClosed_diagonal ?_ t ht)
+    refine mem_diagonal_iff.1 (forall_mem_of_ae hT.ne hcont isClosed_diagonal ?_ t ht)
     filter_upwards [hw'w] with τ hτ
     rw [mem_diagonal_iff, hτ]
   exact isClassicalSolution_congr hw'cl fun t ht ↦ by simp only [heq t ht]
@@ -260,7 +260,7 @@ theorem isSolutionOn_unique {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ} {w w' : ℝ �
   rw [h0] at hq'
   have hae := quasi_uniqueness a hs hq' hq
   intro t ht
-  refine Subtype.ext (inclusion_injective hs1 (mem_diagonal_iff.1 (forall_mem_of_ae hT
+  refine Subtype.ext (inclusion_injective hs1 (mem_diagonal_iff.1 (forall_mem_of_ae hT.ne
     (h'.continuousOn_incl.prodMk h.continuousOn_incl) isClosed_diagonal ?_ t ht)))
   filter_upwards [hae] with τ hτ
   rw [mem_diagonal_iff, hτ]

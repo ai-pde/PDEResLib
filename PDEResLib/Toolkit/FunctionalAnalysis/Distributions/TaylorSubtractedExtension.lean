@@ -146,14 +146,14 @@ theorem continuous_taylorPoly (k : ℕ) (φ : E → ℝ) : Continuous (taylorPol
     ((iteratedFDeriv ℝ j φ 0).coe_continuous.comp (continuous_pi fun _ ↦ continuous_id))
 
 /-- Pointwise bound for the inner integrand: `|φ − P^k_φ| ‖x‖^{-λ} ≤ (M/(k+1)!) ‖x‖^{k+1−λ}`. -/
-theorem norm_taylorSub_mul_le {lam : ℝ} (hlam : 0 < lam) {k : ℕ} {φ : E → ℝ}
+theorem norm_taylorSub_mul_le {lam : ℝ} (hlam : lam ≠ 0) {k : ℕ} {φ : E → ℝ}
     (hφ : ContDiff ℝ ∞ φ) {M : ℝ} (hM : ∀ y, ‖iteratedFDeriv ℝ (k + 1) φ y‖ ≤ M) (x : E) :
     ‖(φ x - taylorPoly k φ x) * ‖x‖ ^ (-lam)‖ ≤
       M / (k + 1).factorial * ‖x‖ ^ ((k + 1 : ℝ) - lam) := by
   have hM0 : 0 ≤ M := le_trans (norm_nonneg _) (hM 0)
   by_cases hx : x = 0
   · subst hx
-    rw [norm_zero, Real.zero_rpow (neg_ne_zero.mpr hlam.ne'), mul_zero, norm_zero]
+    rw [norm_zero, Real.zero_rpow (neg_ne_zero.mpr hlam), mul_zero, norm_zero]
     exact mul_nonneg (by positivity) (Real.rpow_nonneg le_rfl _)
   · have hx0 : 0 < ‖x‖ := norm_pos_iff.mpr hx
     rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs,

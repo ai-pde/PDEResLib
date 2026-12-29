@@ -143,16 +143,19 @@ private theorem rpow_half_sq (a : ℝ≥0∞) : (a ^ (1 / 2 : ℝ)) ^ 2 = a := b
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℂ F]
   [CompleteSpace F] in
+omit [InnerProductSpace ℝ E] in
 /-- The constant `c_{n,σ}^{1/2} (2π)^k` is finite for noninteger `s`. -/
-private theorem fourierConst_mul_ne_top {s : ℝ} (hσ : Int.fract s ≠ 0) :
+private theorem fourierConst_mul_ne_top [NormedSpace ℝ E] {s : ℝ} (hσ : Int.fract s ≠ 0) :
     fracFourierConst (Module.finrank ℝ E) (Int.fract s) ^ (1 / 2 : ℝ) *
       ENNReal.ofReal ((2 * π) ^ ⌊s⌋₊) ≠ ⊤ :=
   ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (by norm_num)
     (fracFourierConst_ne_top _ (fract_mem_Ioo hσ).1 (fract_mem_Ioo hσ).2)) ENNReal.ofReal_ne_top
 
 omit [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℂ F] [CompleteSpace F] in
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The constant `c_{n,σ}^{1/2} (2π)^k` is nonzero for noninteger `s` and `E ≠ 0`. -/
-private theorem fourierConst_mul_ne_zero [Nontrivial E] {s : ℝ} (hσ : Int.fract s ≠ 0) :
+private theorem fourierConst_mul_ne_zero [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [Nontrivial E] {s : ℝ} (hσ : Int.fract s ≠ 0) :
     fracFourierConst (Module.finrank ℝ E) (Int.fract s) ^ (1 / 2 : ℝ) *
       ENNReal.ofReal ((2 * π) ^ ⌊s⌋₊) ≠ 0 :=
   mul_ne_zero (ENNReal.rpow_pos (fracFourierConst_pos Module.finrank_pos.ne' _)
@@ -361,10 +364,11 @@ theorem memWsp_two_iff_homogeneousWspENorm_lt_top {s : ℝ} (hs : 0 ≤ s) (hf :
   rw [homogeneousWspENorm_two_eq hs hσ hf] at h
   exact ENNReal.lt_top_of_mul_ne_top_right h.ne (fourierConst_mul_ne_zero hσ)
 
-omit [InnerProductSpace ℂ F] [CompleteSpace F] in
+omit [InnerProductSpace ℂ F] [CompleteSpace F] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- A real function is in `W^{s,p}` iff its complexification is (any measure, open set,
 exponent and order). -/
-theorem memWsp_ofReal_iff {μ : Measure E} {Ω : Opens E} {p : ℝ≥0∞} {s : ℝ} {g : E → ℝ} :
+theorem memWsp_ofReal_iff [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {μ : Measure E} {Ω : Opens E} {p : ℝ≥0∞} {s : ℝ} {g : E → ℝ} :
     MemWsp μ Ω p s (fun x ↦ (g x : ℂ)) ↔ MemWsp μ Ω p s g := by
   have key : MemWkp μ Ω p ⌊s⌋₊ g →
       fracDiffENorm μ Ω p (Int.fract s) (weakIteratedFDeriv μ Ω ⌊s⌋₊ fun x ↦ (g x : ℂ)) =

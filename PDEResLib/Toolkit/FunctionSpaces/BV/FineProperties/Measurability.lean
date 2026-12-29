@@ -37,8 +37,10 @@ def meanOsc (μ : Measure E) (u : E → G) (x : E) (w : E → G) : ℝ≥0∞ :=
 
 variable [μ.IsAddHaarMeasure]
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- `u` has the profile `w` at `x` iff the upper limit of the mean oscillations is `0`. -/
-theorem hasProfile_iff_meanOsc : HasProfile μ u x w ↔ meanOsc μ u x w = 0 := by
+theorem hasProfile_iff_meanOsc [NormedSpace ℝ E] [FiniteDimensional ℝ E] :
+    HasProfile μ u x w ↔ meanOsc μ u x w = 0 := by
   rw [hasProfile_iff_dyadic]
   refine ⟨fun h ↦ h.limsup_eq, fun h ↦ ?_⟩
   exact tendsto_of_le_liminf_of_limsup_le zero_le h.le
@@ -76,8 +78,10 @@ theorem eNorm_sub_mul_coneFraction_le_meanOsc (hu : AEStronglyMeasurable u μ)
     (limsup_le_limsup (.of_forall fun k ↦ ?_))
   exact eNorm_sub_mul_coneFraction_le hu hw hCo hC ha hc (by positivity)
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The mean oscillation around a profile is a measurable function of the point. -/
-theorem measurable_meanOsc (hu : AEStronglyMeasurable u μ) (hw : StronglyMeasurable w) :
+theorem measurable_meanOsc [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (hu : AEStronglyMeasurable u μ) (hw : StronglyMeasurable w) :
     Measurable fun x ↦ meanOsc μ u x w := by
   have h (r : ℝ) : Measurable fun x ↦ ⨍⁻ y in closedBall x r, ‖u y - w (y - x)‖ₑ ∂μ := by
     have h1 (x : E) : ⨍⁻ y in closedBall x r, ‖u y - w (y - x)‖ₑ ∂μ =
@@ -123,9 +127,10 @@ private theorem cauchySeq_of_mul_edist_le {q : ℕ → G} {κ : ℝ≥0∞} (hκ
   rw [ENNReal.add_halves] at h2
   exact (h1.trans_lt h2).false
 
-omit [BorelSpace E] in
+omit [BorelSpace E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- Averages of constants. -/
-private theorem setLAverage_const_le (C : ℝ≥0∞) {r : ℝ} (hr : 0 < r) :
+private theorem setLAverage_const_le [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (C : ℝ≥0∞) {r : ℝ} (hr : 0 < r) :
     ⨍⁻ _ in closedBall x r, C ∂μ ≤ C :=
   (setLAverage_const (measure_closedBall_pos μ x hr).ne' measure_closedBall_lt_top.ne C).le
 

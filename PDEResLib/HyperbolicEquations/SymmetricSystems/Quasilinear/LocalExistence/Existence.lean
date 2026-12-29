@@ -100,13 +100,13 @@ private theorem lifespan_le_aux₁ {CE C₁ C₂ c α : ℝ} (hCE : 0 ≤ CE) (h
 
 /-- Arithmetic for the lifespan: `T = c/(1 + α) ≤ 1/(2 (4 C₂ R + 1))`, `R = 2α + 1`. -/
 private theorem lifespan_le_aux₂ {CE C₁ C₂ c α : ℝ} (hCE : 0 ≤ CE) (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂)
-    (hc0 : 0 < c) (hα : 0 ≤ α) (hc : c * (4 * CE + 8 * C₁ + 16 * C₂ + 2) = 1) :
+    (hc0 : 0 ≤ c) (hα : 0 ≤ α) (hc : c * (4 * CE + 8 * C₁ + 16 * C₂ + 2) = 1) :
     c / (1 + α) ≤ 1 / (2 * (2 * (2 * C₂ * (2 * α + 1)) + 1)) := by
   rw [div_le_div_iff₀ (by positivity) (by positivity)]
   have hcα := congrArg (· * α) hc
-  linarith [mul_nonneg hc0.le hCE, mul_nonneg hc0.le hC₁, mul_nonneg hc0.le hC₂,
-    mul_nonneg (mul_nonneg hc0.le hCE) hα, mul_nonneg (mul_nonneg hc0.le hC₁) hα,
-    mul_nonneg hc0.le hα]
+  linarith [mul_nonneg hc0 hCE, mul_nonneg hc0 hC₁, mul_nonneg hc0 hC₂,
+    mul_nonneg (mul_nonneg hc0 hCE) hα, mul_nonneg (mul_nonneg hc0 hC₁) hα,
+    mul_nonneg hc0 hα]
 
 /-- **Local existence**, with a lifespan `T = c / (1 + ‖u₀‖_{Hˢ})`. -/
 theorem quasi_existence (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ) / 2 + 1 < s) :
@@ -153,7 +153,7 @@ theorem quasi_existence (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ) / 2 + 1 < s) :
   -- `T ≤ lifespan τ C`
   have hTl : T ≤ Kato.lifespan τ C := by
     exact le_min (lifespan_le_aux₁ hCE hC₁ hC₂ hc0 hα hc)
-      (lifespan_le_aux₂ hCE hC₁ hC₂ hc0 hα hc)
+      (lifespan_le_aux₂ hCE hC₁ hC₂ hc0.le hα hc)
   -- the solution maps
   have hmap := fun (T' : ℝ) (hT' : 0 < T') (hT'τ : T' ≤ τ)
     (g : C(Icc (0 : ℝ) T', 𝐇[n, m] 0)) (hg : g ∈ Kato.paths T' (ballL2 hs R)) ↦

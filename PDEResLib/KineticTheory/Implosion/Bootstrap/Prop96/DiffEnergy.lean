@@ -47,7 +47,7 @@ theorem diff_mix_deriv_df (hQ : TransportAdmissible Q B.r) (H : MacroStability B
   obtain ⟨Cn, hCn0, hCn⟩ := XnNorm_odd_le_bs Wt P.k P.etaLow
     (H.ϖ_pos (2 * P.k + 1) P.etaLow).le (H.ϖ_pos (2 * P.k + 6) P.etaLow)
   obtain ⟨Cc, hCc⟩ := B.cross_macro_loss Q Wt hQ (2 * P.k) (even_two_mul _) hηl P.ν
-    (H.ϖ (2 * P.k) P.etaLow) P.ν_pos P.ν_le_one (H.ϖ_pos _ _)
+    (H.ϖ (2 * P.k) P.etaLow) P.ν_pos P.ν_le_one (H.ϖ_pos _ _).le
   refine ⟨min δ0 1, 2 * (|Ce| * Cn + |Cc|), lt_min hδ0 one_pos, by positivity, ?_⟩
   intro δ hδ hδ1 hR B' Wa Wb W1a W1b Fma Fmb hD s hs
   have hδ0' : δ < δ0 := lt_of_lt_of_le hδ1 (min_le_left _ _)
@@ -90,7 +90,7 @@ theorem diff_mix_deriv_df (hQ : TransportAdmissible Q B.r) (H : MacroStability B
   have hfin : B'.YkLamNormSq Q Wt s P.ν (2 * P.k + 1 + 1) η g < ⊤ := by
     refine ENNReal.sum_lt_top.2 fun p _ ↦ ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_
     exact B'.YLamNormSq_lt_top_ml Q (B'.isPhaseRegular_Dab Wt hgl hs.le p.1 p.2) hs.le
-  have hLs := YkLamNorm_le_succ_bs B' Q Wt s P.ν_pos P.ν_le_one (2 * P.k + 1) η hfin
+  have hLs := YkLamNorm_le_succ_bs B' Q Wt s P.ν_pos P.ν_le_one (2 * P.k + 1) η hfin.ne
   have hI0 : XnInner Wt (2 * P.k) η (H.ϖ (2 * P.k) η) W1 (B'.microForcing s g) ≤ |Cc| * L * x := by
     have hL1 : 0 ≤ B'.YkLamNorm Q Wt s P.ν (2 * P.k + 1) η g :=
       B'.YkLamNorm_nonneg_ml Q Wt _ _ _ _ _
@@ -117,9 +117,8 @@ theorem diff_low_scalar_df {κ ϖZ l1 lη u ε G e2l Es Zs Nd L x2 x m cx cd cl 
     Iq0 Dm I2 I0 Z1 Z2 Z3 b2 b0 Nn Pn : ℝ}
     (hk1 : 1 ≤ κ) (hϖZ : 0 ≤ ϖZ) (hl1 : 0 < l1) (hl : l1 ≤ lη) (hu : 0 < u) (hε : 0 < ε)
     (hεG : ε ≤ G) (hεe : ε ≤ e2l) (hEs : Es = κ * Zs + Nd ^ 2) (hZd : Zs = x2 ^ 2 + ϖZ * x ^ 2)
-    (hx2 : 0 ≤ x2) (hx : 0 ≤ x) (_hm : 0 ≤ m) (_hL : 0 ≤ L) (_hNd : 0 ≤ Nd)
+    (hx2 : 0 ≤ x2) (hx : 0 ≤ x)
     (hcx : 0 ≤ cx) (hcd : 0 ≤ cd) (hcl : 0 ≤ cl) (hcc : 0 ≤ cc) (hc2 : 0 ≤ c2) (hc0 : 0 ≤ c0)
-    (_hKy : 0 ≤ Ky)
     (hZle : Iq2 + ϖZ * Iq0 ≤ -l1 * Zs + b2 * x2 + ϖZ * (b0 * x) + I2 + ϖZ * I0)
     (hYle : 1 / 2 * Dm + (2 * lη - Cm * ε) * Nd ^ 2 + 5 * u * (ε⁻¹ * L ^ 2) ≤
       -(Z1 + Z2 + Z3) + ε⁻¹ * Nn)
@@ -323,7 +322,7 @@ private theorem exists_cross_terms_le (hQ : TransportAdmissible Q B.r)
   obtain ⟨Cl, hCl⟩ := B.cross_micro_loss Q Wt hQ k' hk'e hηl P.ν (H.ϖ (k' + 1) η) hν0 hν1
     (H.ϖ_pos _ _)
   obtain ⟨Cc, hCc⟩ := B.cross_macro_loss Q Wt hQ (2 * P.k) (even_two_mul _) hηl P.ν
-    (H.ϖ (2 * P.k) η) hν0 hν1 (H.ϖ_pos _ _)
+    (H.ϖ (2 * P.k) η) hν0 hν1 (H.ϖ_pos _ _).le
   obtain ⟨Co3, hCo30, hCo3⟩ := XnNorm_odd_le_gen_lw Wt (P.k + 1) 2 (by norm_num) η
     (H.ϖ_pos (2 * (P.k + 1) + 1) η).le (H.ϖ_pos (2 * P.k + 6) η)
   refine ⟨|Cx|, |Cd|, |Cl| * Co3, |Cc|, abs_nonneg _, abs_nonneg _, by positivity, abs_nonneg _,
@@ -336,7 +335,7 @@ private theorem exists_cross_terms_le (hQ : TransportAdmissible Q B.r)
   have hfin : B'.YkLamNormSq Q Wt s P.ν (2 * P.k + 1 + 1) η g < ⊤ := by
     refine ENNReal.sum_lt_top.2 fun p _ ↦ ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_
     exact B'.YLamNormSq_lt_top_ml Q (B'.isPhaseRegular_Dab Wt hg hs p.1 p.2) hs
-  have hLs := YkLamNorm_le_succ_bs B' Q Wt s hν0 hν1 (2 * P.k + 1) η hfin
+  have hLs := YkLamNorm_le_succ_bs B' Q Wt s hν0 hν1 (2 * P.k + 1) η hfin.ne
   refine ⟨_, _, _, ?_, (le_abs_self _).trans ((hCx B' hB s hs W1 hW1 g hg hmic).trans
     (key (Real.sqrt_nonneg _))), (neg_le_abs _).trans ((hCd B' hB s hs W1 hW1 g hg hmic).trans
       (key (Real.sqrt_nonneg _))), (neg_le_abs _).trans
@@ -541,9 +540,8 @@ theorem diff_low_deriv_df (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
   rw [hsplit, hγ] at hYle
   rw [show E.Cγ / 6 / ε = E.Cγ / (6 * ε) from div_div _ _ _, hγ]
   exact diff_low_scalar_df hk1 hϖZ.le (P.omega_pos.trans P.lam1_gt) P.lam1_lt.le hu0 hε0 hεG
-    (hpow (by norm_num [ell])) hEsd hZd hx20 hx0 (Real.sqrt_nonneg _)
-    (B'.YkLamNorm_nonneg_ml Q Wt _ _ _ _ _) (B'.YkNorm_nonneg_ml Wt _ _ _ _ _) hcx hcd hcl hcc
-    hc2 hc0 hKy0 hZle hYle hb2 hb0 h1 h2 h3 h0 (le_abs_self _) hY
+    (hpow (by norm_num [ell])) hEsd hZd hx20 hx0 hcx hcd hcl hcc
+    hc2 hc0 hZle hYle hb2 hb0 h1 h2 h3 h0 (le_abs_self _) hY
 
 end MacroStability
 

@@ -25,7 +25,7 @@ namespace KineticTheory.Landau.Implosion.A2
 
 open FluidEquations.CompressibleEuler.Implosion.LinearStability (fd_pow_bound)
 
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H] [CompleteSpace H]
   (T : C0Semigroup ℂ H)
 
 /-- Eigenvalues of `T 1` on an invariant finite-dimensional subspace of `D(A)` are `e^z`,

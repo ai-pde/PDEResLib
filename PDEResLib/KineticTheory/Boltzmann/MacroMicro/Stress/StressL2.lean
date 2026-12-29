@@ -151,9 +151,9 @@ theorem ae_macroMomentumStressL2_primitive {a b : ℝ} {r p : MacroMomentIdx →
     · simp only [h', ite_true, ht]
     · simp only [h', ite_false, ht]
 
-omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
+omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] [InnerProductSpace ℝ E] in
 /-- Taking the momentum stress preserves the weak spatial derivative. -/
-theorem hasWeakLineDeriv_macroMomentumStressL2 {r s : MacroMomentIdx → L} {d : E}
+theorem hasWeakLineDeriv_macroMomentumStressL2 [NormedSpace ℝ E] {r s : MacroMomentIdx → L} {d : E}
     (h : ∀ k, HasWeakLineDeriv μ ⊤ (r k : E → ℝ) d (s k : E → ℝ)) (i j : Fin 3) :
     HasWeakLineDeriv μ ⊤ (macroMomentumStressL2 r i j : E → ℝ) d
       (macroMomentumStressL2 s i j : E → ℝ) := by

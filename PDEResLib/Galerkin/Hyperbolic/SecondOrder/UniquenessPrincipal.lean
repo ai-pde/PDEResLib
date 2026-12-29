@@ -58,9 +58,10 @@ private lemma inner_primitive {s : ℝ} (hs : 0 ≤ s) {y q : ℝ → V}
     sub_zero] at h
   exact h
 
+omit [InnerProductSpace ℝ V] in
 /-- Energy for a time-dependent symmetric form along `v = c + ∫₀ᵗ q`:
 `|a(s; v, v) − a(r; v, v) − 2∫ᵣˢ a(q, v)| ≤ |K| ∫ᵣˢ ‖v‖²` (the `∂ₜa` error). -/
-private lemma form_energy {a : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {M K : ℝ}
+private lemma form_energy [NormedSpace ℝ V] {a : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {M K : ℝ}
     (hb : ∀ t x y, |a t x y| ≤ M * ‖x‖ * ‖y‖) (hsymm : ∀ t x y, a t x y = a t y x)
     (hlip : ∀ s t x y, |a t x y - a s x y| ≤ K * |t - s| * ‖x‖ * ‖y‖)
     {r s : ℝ} (hr : 0 ≤ r) (hrs : r ≤ s) {q : ℝ → V} (hq : IntervalIntegrable q volume 0 s)
@@ -191,9 +192,10 @@ private lemma form_energy {a : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {M K : ℝ}
   exact h
 
 
-omit [CompleteSpace V] in
+omit [CompleteSpace V] [InnerProductSpace ℝ V] in
 /-- A family of functionals vanishing a.e. on each vector vanishes a.e. (`V` separable). -/
-private lemma ae_eq_zero_of_forall [TopologicalSpace.SeparableSpace V] {μ : Measure ℝ}
+private lemma ae_eq_zero_of_forall [NormedSpace ℝ V]
+    [TopologicalSpace.SeparableSpace V] {μ : Measure ℝ}
     {L : ℝ → StrongDual ℝ V} (h : ∀ x, ∀ᵐ t ∂μ, L t x = 0) : ∀ᵐ t ∂μ, L t = 0 := by
   obtain ⟨D, hDc, hDd⟩ := TopologicalSpace.exists_countable_dense V
   filter_upwards [(ae_ball_iff hDc).2 fun x _ ↦ h x] with t ht

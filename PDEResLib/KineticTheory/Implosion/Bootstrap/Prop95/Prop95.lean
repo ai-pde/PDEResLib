@@ -66,7 +66,7 @@ theorem boot_mix_deriv_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
   obtain ⟨Cr, hCr⟩ := B.XnNorm_error_le Wt P.k hηl (H.ϖ (2 * P.k) P.etaLow)
     B.r_lt_three_halves
   obtain ⟨Cc, hCc⟩ := B.cross_macro_loss Q Wt hQ (2 * P.k) (even_two_mul _) hηl P.ν
-    (H.ϖ (2 * P.k) P.etaLow) P.ν_pos P.ν_le_one (H.ϖ_pos _ _)
+    (H.ϖ (2 * P.k) P.etaLow) P.ν_pos P.ν_le_one (H.ϖ_pos _ _).le
   set w := omega Q.γ B.r with hwdef
   have hw0 : 0 < w := P.omega_pos
   have hr0 : 0 < B.r := by linarith [B.P.one_lt_r]
@@ -98,7 +98,7 @@ theorem boot_mix_deriv_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
   -- `R_s^{−r} = ε_s^{1/ω}`, so `R_s^{−r} ≤ ε_s²` and `R_s^{−r} ε_s^{2/3−ℓ} ≤ ε_s²`
   have hRs : B'.Rs s = ε ^ (-ellR Q.γ B.r) := by
     change δ ^ (-ellR Q.γ B.r) * Real.exp (s / B.r) = _
-    rw [heps]; exact Rs_eq_eps_rpow hδ hw0.ne' s
+    rw [heps]; exact Rs_eq_eps_rpow hδ.le hw0.ne' s
   have hRr : B'.Rs s ^ (-B.r) = ε ^ (1 / w) := by
     rw [hRs, ← Real.rpow_mul hε0.le]
     congr 1
@@ -156,7 +156,7 @@ theorem boot_mix_deriv_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEsti
   have hfin : B'.YkLamNormSq Q Wt s P.ν (2 * P.k + 1 + 1) η (Fm s) < ⊤ := by
     refine ENNReal.sum_lt_top.2 fun p _ ↦ ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_
     exact B'.YLamNormSq_lt_top_ml Q (B'.isPhaseRegular_Dab Wt hFms hs0 p.1 p.2) hs0
-  have hLs := YkLamNorm_le_succ_bs B' Q Wt s P.ν_pos P.ν_le_one (2 * P.k + 1) η hfin
+  have hLs := YkLamNorm_le_succ_bs B' Q Wt s P.ν_pos P.ν_le_one (2 * P.k + 1) η hfin.ne
   have hCf : XnInner Wt (2 * P.k) η (H.ϖ (2 * P.k) η) (W1 s) (B'.microForcing s (Fm s)) ≤
       |Cc| * L * x := by
     have hL1 : 0 ≤ B'.YkLamNorm Q Wt s P.ν (2 * P.k + 1) η (Fm s) :=
@@ -260,7 +260,7 @@ theorem boot_initial_bs (H : MacroStability B Q Wt P) :
 
 /-- The two forcing terms of (9.67): `ε_s^{1/2} ≤ δ^{1/2}e^{−ρs}` and
 `R_s^{−r+1} ≤ δ^{ℓ_r(r−1)}e^{−ρs}` for `R₀ = δ^{−ℓ_r}`, `ρ ≤ min(ω/2, (r − 1)/r)`, `s ≥ 0`. -/
-theorem boot_forcing_le_bs {δ w r l ρ s : ℝ} (hδ : 0 < δ) (hr : 0 < r) (hs : 0 ≤ s)
+theorem boot_forcing_le_bs {δ w r l ρ s : ℝ} (hδ : 0 < δ) (hr : r ≠ 0) (hs : 0 ≤ s)
     (hρw : ρ ≤ w / 2) (hρr : ρ ≤ (r - 1) / r) :
     (δ * exp (-(w * s))) ^ (1 / 2 : ℝ) ≤ δ ^ (1 / 2 : ℝ) * exp (-(ρ * s)) ∧
       (δ ^ (-l) * exp (s / r)) ^ (-r + 1) ≤ δ ^ (l * (r - 1)) * exp (-(ρ * s)) := by
@@ -586,7 +586,7 @@ private theorem prop95_on_bs_final13 {H : MacroStability B Q Wt P} {δB cB CB : 
     W1hat W1 Fm s → ∃ (D : ℝ), HasDerivAt (fun (τ : ℝ) ↦ H.energyBar B' τ (W1 τ + H.A2 W1hat τ) (Fm
     τ)) D s ∧ D ≤ -cB * ((B'.eps Q δ s)⁻¹ * B'.YkLamNorm Q Wt s P.ν ((2 : ℕ) * P.k + (2 : ℕ))
     (etaBar B.r) (Fm s) ^ (2 : ℕ)) + CB * B'.eps Q δ s ^ (1 / 2 : ℝ) + CB * B'.Rs s ^ (-B.r + (1 :
-    ℝ)) * δ ^ ((2 : ℝ) * ell)) (hr0 : (0 : ℝ) < B.r) {w : ℝ} (hw_def : w = omega Q.γ B.r) {ρ : ℝ}
+    ℝ)) * δ ^ ((2 : ℝ) * ell)) (hr0 : B.r ≠ (0 : ℝ)) {w : ℝ} (hw_def : w = omega Q.γ B.r) {ρ : ℝ}
     (hρ_def : ρ = min (w / (2 : ℝ)) ((B.r - (1 : ℝ)) / B.r)) {l : ℝ} (hl_def : l = ellR Q.γ B.r)
     {p : ℝ} (hp_def : p = l * (B.r - (1 : ℝ))) {δ : ℝ} (hδ : (0 : ℝ) < δ)
     (hR : (1 : ℝ) ≤ δ ^ (-ellR Q.γ B.r)) {B' : Background} (hB'_def : B' = B.atScale Q δ hR)
@@ -655,12 +655,12 @@ private theorem lt_of_div_le_half_bs {a c : ℝ} (hc : 0 < c) (h : a / c ≤ 1 /
 /-- The right side of the Grönwall bound of the mixed energy is at most `K_M ε_s`, where
 `K_M = C₀ + 1 + C / μ` and `ε_s = δ e^{-ws}`. -/
 private theorem exp_mul_add_le_mul_exp_bs {δ w μ C₀ C s e κ : ℝ} (hδ : 0 ≤ δ) (hμ : μ = κ)
-    (hμ0 : 0 < μ) (hs : 0 ≤ s) (hC₀ : 0 ≤ C₀) (he : e ≤ (C₀ + 1) * δ) :
+    (hμ0 : 0 ≤ μ) (hs : 0 ≤ s) (hC₀ : 0 ≤ C₀) (he : e ≤ (C₀ + 1) * δ) :
     exp (-((w + κ) * s)) * e + C * δ / (w + κ - w) * exp (-(w * s)) ≤
       (C₀ + 1 + C / μ) * (δ * exp (-(w * s))) := by
   subst hμ
   have hexp : exp (-((w + μ) * s)) ≤ exp (-(w * s)) :=
-    exp_le_exp.2 (by linarith [mul_nonneg hμ0.le hs])
+    exp_le_exp.2 (by linarith [mul_nonneg hμ0 hs])
   have h1 : exp (-((w + μ) * s)) * e ≤ exp (-(w * s)) * ((C₀ + 1) * δ) :=
     (mul_le_mul_of_nonneg_left he (exp_pos _).le).trans
       (mul_le_mul_of_nonneg_right hexp (by positivity))
@@ -789,7 +789,8 @@ theorem prop95_on_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimates
     have hdB : ∀ s ∈ Ioo 0 t, HasDerivAt EB (deriv EB s) s ∧
         deriv EB s ≤ -cB * DB s + B₀ * exp (-(ρ * s)) := by
       intro s hs
-      exact prop95_on_bs_final13 hCB hBar hr0 rfl rfl rfl rfl hδ hR rfl hW hball hsys hδB' heps rfl
+      exact prop95_on_bs_final13 hCB hBar hr0.ne' rfl rfl rfl rfl hδ hR rfl hW hball hsys
+        hδB' heps rfl
           rfl hB₀ hIoo hbI hs (w := w) (ρ := ρ) (l := l) (p := p) (B' := B') (EB := EB) (DB := DB)
     have hmix := add_rpow_mul_exp_mul_sq_le_bs (EL := EL) (EL' := deriv EL) (x := x)
       (X0' := deriv (fun τ ↦ x τ ^ 2)) (L := L) (t := t) hδ hδ1 hw0 ha0 ha1 hlam hcL hCL hCM
@@ -805,7 +806,7 @@ theorem prop95_on_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimates
     refine ⟨?_, (hdis s hs).1, (hdis s hs).2⟩
     have hinit' : EL 0 + δ ^ (-a) * x 0 ^ 2 ≤ (C₀ + 1) * δ := prop95_on_bs_hinit' hadef hδ hR rfl
         rfl rfl hEL0 hx0 (B' := B') (EL := EL) (x := x)
-    exact (hmix s hs).trans (exp_mul_add_le_mul_exp_bs hδ.le hμ hμ0 hs.1 hC₀ hinit')
+    exact (hmix s hs).trans (exp_mul_add_le_mul_exp_bs hδ.le hμ hμ0.le hs.1 hC₀ hinit')
   -- the bootstrap functional
   set f : ℝ → ℝ := fun τ ↦ max (max (EL τ / B'.eps Q δ τ ^ (1 - 2 * ell))
     (x τ ^ 2 / B'.eps Q δ τ ^ (4 / 3 : ℝ))) (EB τ / δ ^ (2 * ell)) with hfd

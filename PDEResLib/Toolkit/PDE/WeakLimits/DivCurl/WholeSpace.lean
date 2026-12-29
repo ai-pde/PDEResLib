@@ -95,18 +95,23 @@ section Schwartz
 
 variable {μ : Measure E} [μ.IsAddHaarMeasure]
 
+omit [InnerProductSpace ℝ E] [μ.IsAddHaarMeasure] in
 /-- A Schwartz function is in `L²(E)`, `E` as an open set. -/
-theorem memLp_schwartz_top (z : 𝓢(E, ℝ)) : MemLp z 2 (μ.restrict (⊤ : Opens E)) := by
+theorem memLp_schwartz_top [μ.HasTemperateGrowth] [NormedSpace ℝ E]
+    (z : 𝓢(E, ℝ)) : MemLp z 2 (μ.restrict (⊤ : Opens E)) := by
   rw [restrict_top_eq]
   exact z.memLp 2 two_ne_zero μ
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- A Schwartz function has its classical differential as weak differential. -/
-theorem hasWeakFDeriv_schwartz (z : 𝓢(E, ℝ)) :
+theorem hasWeakFDeriv_schwartz [NormedSpace ℝ E] [FiniteDimensional ℝ E] (z : 𝓢(E, ℝ)) :
     HasWeakFDeriv μ (⊤ : Opens E) z (fderiv ℝ z) :=
   hasWeakFDeriv_of_contDiffOn (z.smooth 1).contDiffOn
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- A Schwartz function is in `H¹₀(E) = H¹(E)`. -/
-theorem memWkpZero_schwartz (z : 𝓢(E, ℝ)) : MemWkpZero μ (⊤ : Opens E) 2 1 z := by
+theorem memWkpZero_schwartz [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (z : 𝓢(E, ℝ)) : MemWkpZero μ (⊤ : Opens E) 2 1 z := by
   refine MemWkp.memWkpZero_top (memWkp_one_iff.2 ⟨memLp_schwartz_top z, fderiv ℝ z,
     hasWeakFDeriv_schwartz z, ?_⟩) one_le_two ENNReal.ofNat_ne_top
   rw [restrict_top_eq]
@@ -247,9 +252,9 @@ theorem lineDeriv_schwartzToL2 (a : E) (g : 𝓢(E, ℝ)) :
     filter_upwards [coeFn_schwartzToL2 (μ := μ) (∂_{a} g)] with x hx
     rw [hx, RCLike.inner_apply, conj_trivial, mul_comm]
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- Second derivatives of a Schwartz function commute. -/
-theorem _root_.SchwartzMap.lineDerivOp_comm_real (a c : E) (s : 𝓢(E, ℝ)) :
+theorem _root_.SchwartzMap.lineDerivOp_comm_real [NormedSpace ℝ E] (a c : E) (s : 𝓢(E, ℝ)) :
     ∂_{a} (∂_{c} s : 𝓢(E, ℝ)) = ∂_{c} (∂_{a} s : 𝓢(E, ℝ)) := by
   have h (a c : E) (x : E) :
       (∂_{a} (∂_{c} s : 𝓢(E, ℝ)) : 𝓢(E, ℝ)) x = fderiv ℝ (fderiv ℝ s) x a c := by

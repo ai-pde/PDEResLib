@@ -131,12 +131,12 @@ theorem term_le_of_bound (σ : ℝ) (θ : 𝓢(V, ℂ)) {f : V → ℂ}
   exact mul_le_mul' le_rfl (eLpNormEssSup_le_of_ae_bound (Filter.Eventually.of_forall hK))
 
 /-- If `θ(A·) ∗ f` vanishes identically, the `A`-term of the Besov norm is `0`. -/
-theorem term_eq_zero_of_eq_zero (σ : ℝ) (θ : 𝓢(V, ℂ)) (f : V → ℂ) {A : ℝ} (hA : 0 < A)
-    (h0 : ∀ x, (((dilate A hA.ne' θ : 𝓢(V, ℂ)) : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ] f) x = 0) :
+theorem term_eq_zero_of_eq_zero (σ : ℝ) (θ : 𝓢(V, ℂ)) (f : V → ℂ) {A : ℝ} (hA : A ≠ 0)
+    (h0 : ∀ x, (((dilate A hA θ : 𝓢(V, ℂ)) : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ] f) x = 0) :
     ENNReal.ofReal (A ^ ((Module.finrank ℝ V : ℝ) - σ)) *
-      eLpNorm (((dilate A hA.ne' θ : 𝓢(V, ℂ)) : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ] f) ∞ volume
+      eLpNorm (((dilate A hA θ : 𝓢(V, ℂ)) : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ] f) ∞ volume
         = 0 := by
-  have : (((dilate A hA.ne' θ : 𝓢(V, ℂ)) : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ] f) = 0 :=
+  have : (((dilate A hA θ : 𝓢(V, ℂ)) : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ] f) = 0 :=
     funext h0
   rw [this, eLpNorm_zero, mul_zero]
 

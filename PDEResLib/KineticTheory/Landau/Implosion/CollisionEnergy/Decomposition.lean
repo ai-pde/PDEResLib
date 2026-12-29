@@ -123,8 +123,8 @@ theorem divergence_sub {F G : Vel 3 → Vel 3} {v : Vel 3} (hF : DifferentiableA
 theorem contDiff_ringV (c : ℝ) (u : Vel 3) : ContDiff ℝ 1 (ringV c u) := by
   unfold ringV; fun_prop
 
-/-- If `0 < c`, then `(2 * (3 / 5 * c ^ 2))⁻¹ • (V - u)` equals `(kappa2 * c⁻¹) • ringV c u V`. -/
-theorem two_theta_inv_smul {c : ℝ} (hc : 0 < c) (u V : Vel 3) :
+/-- If `c ≠ 0`, then `(2 * (3 / 5 * c ^ 2))⁻¹ • (V - u)` equals `(kappa2 * c⁻¹) • ringV c u V`. -/
+theorem two_theta_inv_smul {c : ℝ} (hc : c ≠ 0) (u V : Vel 3) :
     (2 * (3 / 5 * c ^ 2))⁻¹ • (V - u) = (kappa2 * c⁻¹) • ringV c u V := by
   rw [ringV, smul_smul, kappa2]
   congr 1

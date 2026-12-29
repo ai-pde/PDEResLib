@@ -234,7 +234,7 @@ theorem exists_good_rings {ε r₀ : ℝ} (hε : 0 < ε) (hr₀ : 0 < r₀) (hr�
     · exact this.trans le_add_self
   have hsum : (K : ℝ≥0∞) * ENNReal.ofReal c ≤
       2 * ∫⁻ y in dyAnnulus d r₀ (K + 5), ENNReal.ofReal (h y * nlKernel d σ y) := by
-    rw [lintegral_dyAnnulus hr₀]
+    rw [lintegral_dyAnnulus hr₀.le]
     calc (K : ℝ≥0∞) * ENNReal.ofReal c = ∑ k ∈ Finset.range K, ENNReal.ofReal c := by simp
       _ ≤ ∑ k ∈ Finset.range K, (I k + I (k + 5)) :=
           Finset.sum_le_sum fun k hk ↦ hpair k (Finset.mem_range.1 hk)
@@ -273,7 +273,7 @@ by `ℓ(y) = Γ x + ⟪ξ, y − x⟫`. Then for `r₀ ≤ 1` and all `K`,
 theorem contact_integral_le (hd : 0 < d) {σ lam Lam ε₀ B : ℝ} (hσ0 : 0 < σ) (hσ2 : σ < 2)
     (hl : 0 < lam) (hlL : lam ≤ Lam) {u Φ Ψ : E → ℝ}
     (hu : IsNonlocalPucciSuper σ lam Lam (fun _ ↦ ε₀) (ball 0 2) u) (hu0 : ∀ x, 0 ≤ u x)
-    (hΦc : Continuous Φ) (hΨ : ContDiff ℝ 2 Ψ) (hΦB : ∀ x, 0 ≤ Φ x ∧ Φ x ≤ B)
+    (hΦc : AEStronglyMeasurable Φ) (hΨ : ContDiff ℝ 2 Ψ) (hΦB : ∀ x, 0 ≤ Φ x ∧ Φ x ≤ B)
     (hΦ0 : ∀ x : E, 1 ≤ ‖x‖ → Φ x = 0) (hΦΨ : ∀ x ∈ ball (0 : E) 1, Φ x = Ψ x)
     {x ξ : E} (hx : x ∈ abpContact (fun y ↦ u y - Φ y))
     (hsupp : ∀ y ∈ ball (0 : E) 3, convexEnvelope (ball 0 3) (fun y ↦ u y - Φ y) x + ⟪ξ, y - x⟫ ≤
@@ -368,7 +368,7 @@ theorem contact_integral_le (hd : 0 < d) {σ lam Lam ε₀ B : ℝ} (hσ0 : 0 < 
     rw [hw1]; simp only [g] at hLy ⊢; linarith
   -- integrability
   have hBnn : 0 ≤ B := (hΦB 0).1.trans (hΦB 0).2
-  have hΦw : IntegrableWeighted σ Φ := integrableWeighted_of_bounded hσ0 hΦc.aestronglyMeasurable
+  have hΦw : IntegrableWeighted σ Φ := integrableWeighted_of_bounded hσ0 hΦc
     fun z ↦ by rw [abs_of_nonneg (hΦB z).1]; exact (hΦB z).2
   obtain ⟨Mψ, hMψ⟩ := (isCompact_closedBall x η).exists_bound_of_continuousOn
     hψ.continuous.continuousOn
@@ -389,8 +389,9 @@ theorem contact_integral_le (hd : 0 < d) {σ lam Lam ε₀ B : ℝ} (hσ0 : 0 < 
       · rw [piecewise_eq_of_notMem _ _ _ hz]
     rwa [h2] at h1
   have hwm : AEStronglyMeasurable w volume :=
-    aestronglyMeasurable_piecewise isOpen_ball (by fun_prop : Continuous L).continuousOn
-      (hu.1.aestronglyMeasurable.sub hΦc.aestronglyMeasurable)
+    aestronglyMeasurable_piecewise isOpen_ball.measurableSet
+      (by fun_prop : Continuous L).continuousOn
+      (hu.1.aestronglyMeasurable.sub hΦc)
   have hineq : ∀ y, pucciMinusFn lam Lam (secondDiff Φ x y) * nlKernel d σ y +
       lam * (secondDiff w x y * nlKernel d σ y) ≤
       pucciMinusFn lam Lam (secondDiff V x y) * nlKernel d σ y := fun y ↦ by
@@ -489,7 +490,8 @@ theorem pinched_radius (hd : 0 < d) {σ lam Lam ε₀ B Cr r₀ F : ℝ} (hσ0 :
     exact (continuous_id.max continuous_const).comp_continuousOn h2
   have hint : ∀ K : ℕ, ENNReal.ofReal (2 - σ) *
       ∫⁻ y in dyAnnulus d r₀ K, ENNReal.ofReal (hf y * nlKernel d σ y) ≤ ENNReal.ofReal F :=
-    fun K ↦ (contact_integral_le hd hσ0 hσ2 hl hlL hu hu0 hΦc hΨ hΦB hΦ0 hΦΨ hx hsupp hr₀
+    fun K ↦ (contact_integral_le hd hσ0 hσ2 hl hlL hu hu0 hΦc.aestronglyMeasurable hΨ hΦB hΦ0 hΦΨ
+      hx hsupp hr₀
       hr₀1 K).trans (ENNReal.ofReal_le_ofReal hFx)
   obtain ⟨k, hk⟩ := hCr hf F hF hf0 hfc hint
   set r := r₀ / 2 ^ k with hr_def

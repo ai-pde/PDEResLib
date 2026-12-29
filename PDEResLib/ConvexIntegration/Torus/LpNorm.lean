@@ -73,19 +73,19 @@ theorem eLpNorm_nsmul (hf : IsPeriodic f) (hfm : AEStronglyMeasurable f volume)
   congr 1
   exact setLIntegral_cube_nsmul (hf.comp' fun v ↦ ‖v‖ₑ ^ p.toReal) hn
 
-/-- `‖f‖_{L^p(𝕋^ι)} ≤ C` whenever `‖f x‖ ≤ C` everywhere (the torus has measure one). -/
+/-- `‖f‖_{L^p(𝕋^ι)} ≤ C` whenever `‖f x‖ ≤ C` almost everywhere (the torus has measure one). -/
 theorem eLpNorm_le_of_forall_le (hfm : AEStronglyMeasurable f (vol ι)) {C : ℝ}
-    (hfC : ∀ x, ‖f x‖ ≤ C) :
+    (hfC : ∀ᵐ x ∂Torus.vol ι, ‖f x‖ ≤ C) :
     eLpNorm f p (vol ι) ≤ ENNReal.ofReal C := by
   have := eLpNorm_le_of_norm_le_of_support_subset (ν := vol ι) hfm (K := univ)
-    (subset_univ _) (Filter.Eventually.of_forall hfC) p
+    (subset_univ _) hfC p
   rwa [vol_univ, ENNReal.one_rpow, one_mul] at this
 
 /-- `‖f‖_{L^p(𝕋^ι)} ≤ C` whenever `‖f x‖ ≤ C` on the cube, for periodic `f`. -/
 theorem eLpNorm_le_of_forall_mem_cube_le (hf : IsPeriodic f)
     (hfm : AEStronglyMeasurable f (vol ι)) {C : ℝ}
     (hfC : ∀ x ∈ cube ι, ‖f x‖ ≤ C) : eLpNorm f p (vol ι) ≤ ENNReal.ofReal C :=
-  eLpNorm_le_of_forall_le hfm (hf.forall_of_forall_mem_cube (P := fun v ↦ ‖v‖ ≤ C) hfC)
+  eLpNorm_le_of_forall_le hfm (.of_forall (hf.forall_of_forall_mem_cube (P := fun v ↦ ‖v‖ ≤ C) hfC))
 
 /-- `‖f‖_{L^p(𝕋^ι)} ≤ ‖f‖_{L^q(𝕋^ι)}` for `p ≤ q`. -/
 theorem eLpNorm_le_eLpNorm_of_le {q : ℝ≥0∞} (hpq : p ≤ q) :

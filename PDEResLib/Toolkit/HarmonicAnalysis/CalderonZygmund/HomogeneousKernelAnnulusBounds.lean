@@ -27,7 +27,6 @@ Blueprint: MIT 18.156 (S16) Pset 2, Problem 1 (near/far radial integrals).
 open MeasureTheory Set Filter Topology Metric
 open scoped NNReal
 
-set_option linter.unusedSectionVars false
 
 namespace HomogeneousKernelAnnulus
 

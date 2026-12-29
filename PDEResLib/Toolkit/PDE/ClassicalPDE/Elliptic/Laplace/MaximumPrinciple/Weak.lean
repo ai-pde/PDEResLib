@@ -77,10 +77,11 @@ lemma deriv_deriv_nonpos_of_isLocalMax_zero {g : ℝ → ℝ} (hg : IsLocalMax g
     simpa using h1.deriv_eq
   linarith
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] in
 /-- **Second-order condition**: at an interior local maximum of a `C²` function on an inner
 product space, the second derivative along any direction `ξ` is nonpositive. -/
-lemma iteratedFDeriv_two_nonpos_of_isLocalMax {u : E → ℝ} {x₀ : E} (hu : ContDiffAt ℝ 2 u x₀)
+lemma iteratedFDeriv_two_nonpos_of_isLocalMax [NormedSpace ℝ E]
+    {u : E → ℝ} {x₀ : E} (hu : ContDiffAt ℝ 2 u x₀)
     (hmax : IsLocalMax u x₀) (ξ : E) :
     iteratedFDeriv ℝ 2 u x₀ ![ξ, ξ] ≤ 0 := by
   set ℓ : ℝ → E := fun s ↦ x₀ + s • ξ with hℓdef
@@ -237,10 +238,11 @@ end Barriers
 
 section WeakMaximumPrinciple
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] in
 /-- A nonempty bounded open subset of a nontrivial normed space has nonempty boundary
 `closure Ω \ Ω`. -/
-lemma boundary_nonempty_of_isBounded [Nontrivial E] {Ω : Set E} (hΩ_open : IsOpen Ω)
+lemma boundary_nonempty_of_isBounded [NormedSpace ℝ E]
+    [Nontrivial E] {Ω : Set E} (hΩ_open : IsOpen Ω)
     (hΩ_bdd : Bornology.IsBounded Ω) (hΩ_ne : Ω.Nonempty) : (closure Ω \ Ω).Nonempty := by
   by_contra h_empty
   rw [Set.not_nonempty_iff_eq_empty, Set.sdiff_eq_empty] at h_empty
@@ -249,8 +251,10 @@ lemma boundary_nonempty_of_isBounded [Nontrivial E] {Ω : Set E} (hΩ_open : IsO
   have h_univ : Ω = Set.univ := h_clopen.eq_univ hΩ_ne
   exact NormedSpace.unbounded_univ ℝ E (h_univ ▸ hΩ_bdd)
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The boundary `closure Ω \ Ω` of a bounded open set is compact. -/
-lemma isCompact_closure_diff {Ω : Set E} (hΩ_open : IsOpen Ω) (hΩ_bdd : Bornology.IsBounded Ω) :
+lemma isCompact_closure_diff [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {Ω : Set E} (hΩ_open : IsOpen Ω) (hΩ_bdd : Bornology.IsBounded Ω) :
     IsCompact (closure Ω \ Ω) :=
   hΩ_bdd.isCompact_closure.of_isClosed_subset (isClosed_closure.sdiff hΩ_open) sdiff_subset
 

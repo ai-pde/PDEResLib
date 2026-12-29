@@ -15,9 +15,8 @@ For the iteration `Ŵⁿ` of `FixedPointIter.lean` (`MacroStability.FPIter`) and
   embedding at order `0`);
 * `MacroStability.FPIter.decay`: `‖DᵏDₙ‖ ≤ c ρⁿ`, `ρ < 1`, on boxes (forward interpolation,
   `Toolkit.Calculus.decay_iteratedFDeriv_of_forward`);
-* `MacroStability.FPIter.jet_decay`, `MacroStability.FPIter.jet_unif`: the same for the time jets
-  `∂ₛʲDₙ(0, ·)`, `∂ₛʲŴⁿ(0, ·)` and their `X`-derivatives on balls
-  (`norm_iteratedFDeriv_slice_jet_le_fpc`).
+* `MacroStability.FPIter.jet_decay`: the same for the time jets `∂ₛʲDₙ(0, ·)` and their
+  `X`-derivatives on balls (`norm_iteratedFDeriv_slice_jet_le_fpc`).
 
 Auxiliary: `jointW`, `basisFP` (the forward basis `(1, 0)`, `(0, eᵢ)`),
 `iteratedFDeriv_split_fpc` (reordering time and space directions),
@@ -246,7 +245,7 @@ theorem FPIter.contDiff_incr (it : H.FPIter δ hR W1in Fmin Cb θ) (n : ℕ) :
 /-- Uniform bounds of the increments along forward directions (`hunif` of the
 interpolation). -/
 theorem FPIter.hunif (it : H.FPIter δ hR W1in Fmin Cb θ) {k : ℕ} (v : Fin k → ℝ × Vel 3)
-    (_hv : ∀ i, 0 ≤ (v i).1) (T R : ℝ) :
+    (T R : ℝ) :
     ∃ M : ℝ, ∀ n p, InBox T R p → ‖iteratedFDeriv ℝ k (it.incr n) p v‖ ≤ M := by
   obtain ⟨M, hM⟩ := H.norm_iteratedFDeriv_apply_jointW_le_fpc Cb v T R
   refine ⟨M + M, fun n p hp ↦ ?_⟩
@@ -308,7 +307,7 @@ theorem FPIter.decay (it : H.FPIter δ hR W1in Fmin Cb θ) (hk : 3 ≤ 2 * P.k) 
       ‖iteratedFDeriv ℝ k (it.incr n) p‖ ≤ c * ρ ^ n :=
   decay_iteratedFDeriv_of_forward basisFP basisFP_fst_nonneg it.contDiff_incr
     (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num) (fun T R ↦ it.hbase hk hδ T R)
-    (fun k v hv T R ↦ it.hunif v hv T R)
+    (fun k v hv T R ↦ it.hunif v T R)
     k T R
 
 /-- **Decay of the time jets of the increments** at `s = 0`, with their `X`-derivatives, on

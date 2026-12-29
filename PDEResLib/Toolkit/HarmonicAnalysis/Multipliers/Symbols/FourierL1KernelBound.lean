@@ -85,8 +85,8 @@ theorem one_add_pow_le_two_pow_mul {r : ℝ} (hr : 0 ≤ r) (m : ℕ) :
       _ ≤ 2 ^ m * (1 + r ^ m) := by gcongr; linarith
 
 /-- The dimensional factor `2^{d+1}(1 + 2^{d+1})`. -/
-def weightConst (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    : ℝ :=
+def weightConst (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] :
+    ℝ :=
   2 ^ (Module.finrank ℝ V + 1) * (1 + 2 ^ (Module.finrank ℝ V + 1))
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
@@ -108,9 +108,9 @@ theorem norm_fourier_mul_one_add_pow_le (m : 𝓢(V, ℂ)) (x : V) :
     _ ≤ 2 ^ (d + 1) * (derivSum m + 2 ^ (d + 1) * derivSum m) := by gcongr
     _ = weightConst V * derivSum m := by unfold weightConst; ring
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- `(1 + |x|)^{d+1}` as a real power equals the natural power. -/
-theorem one_add_norm_rpow_eq (x : V) :
+theorem one_add_norm_rpow_eq [NormedSpace ℝ V] (x : V) :
     (1 + ‖x‖) ^ ((Module.finrank ℝ V : ℝ) + 1) = (1 + ‖x‖) ^ (Module.finrank ℝ V + 1) := by
   rw [← Real.rpow_natCast]
   push_cast

@@ -421,7 +421,7 @@ theorem eLpNorm_const_mul_ennreal {α : Type*} [MeasurableSpace α] {ν : Measur
 
 /-- At most one of the dyadic intervals `(τ 2ᵏ, τ 2ᵏ⁺¹)` contains a given `t`, so
 `∑ₖ 1_{(τ2ᵏ, τ2ᵏ⁺¹)}(t) c ≤ c`. -/
-theorem tsum_indicator_dyadic_le {τ : ℝ} (hτ : 0 < τ) (t : ℝ) (c : ℝ≥0∞) :
+theorem tsum_indicator_dyadic_le {τ : ℝ} (hτ : 0 ≤ τ) (t : ℝ) (c : ℝ≥0∞) :
     ∑' k : ℕ, {s : ℝ | τ * 2 ^ k < s ∧ s < 2 * (τ * 2 ^ k)}.indicator (fun _ ↦ c) t ≤ c := by
   by_cases h : ∃ k : ℕ, τ * 2 ^ k < t ∧ t < 2 * (τ * 2 ^ k)
   · obtain ⟨k, hk⟩ := h
@@ -431,11 +431,11 @@ theorem tsum_indicator_dyadic_le {τ : ℝ} (hτ : 0 < τ) (t : ℝ) (c : ℝ≥
     rintro ⟨h1, h2⟩
     rcases lt_or_gt_of_ne hj with hjk | hjk
     · have : τ * 2 ^ (j + 1) ≤ τ * 2 ^ k :=
-        mul_le_mul_of_nonneg_left (pow_le_pow_right₀ one_le_two hjk) hτ.le
+        mul_le_mul_of_nonneg_left (pow_le_pow_right₀ one_le_two hjk) hτ
       rw [pow_succ] at this
       linarith
     · have : τ * 2 ^ (k + 1) ≤ τ * 2 ^ j :=
-        mul_le_mul_of_nonneg_left (pow_le_pow_right₀ one_le_two hjk) hτ.le
+        mul_le_mul_of_nonneg_left (pow_le_pow_right₀ one_le_two hjk) hτ
       rw [pow_succ] at this
       linarith
   · push Not at h

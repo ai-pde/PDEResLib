@@ -368,7 +368,7 @@ theorem integral_barrierFn_ge (hd : 0 < d) {q : ℕ} (hq : d ≤ 2 * q) {ε : �
 
 /-- Arithmetic for `σ` near `2`: the second-order part dominates the far part. -/
 theorem barrier_case_near {A q Lam D r σ σ₀ τ Rσ : ℝ} (hA : 0 ≤ A) (hL : 0 ≤ Lam) (hD : 0 ≤ D)
-    (hσ0 : 0 < σ) (hσ : σ₀ ≤ σ) (hσ₀ : 0 < σ₀) (hr : 0 < r) (hr1 : r ≤ 1) (hq : 0 ≤ q)
+    (hσ0 : 0 < σ) (hσ : σ₀ ≤ σ) (hσ₀ : 0 ≤ σ₀) (hr : 0 < r) (hr1 : r ≤ 1) (hq : 0 ≤ q)
     (hτ : τ = q * r ^ 4 * σ₀ / 2) (hsmall : 2 - σ ≤ τ) (hRσ : 0 ≤ Rσ) :
     2 * Lam * A * (2 - σ) * (D * Rσ / σ) ≤ A * q * Lam * (D * (r ^ 2 * Rσ)) := by
   have h3 : 2 * (2 - σ) / σ ≤ q * r ^ 2 := by
@@ -376,7 +376,7 @@ theorem barrier_case_near {A q Lam D r σ σ₀ τ Rσ : ℝ} (hA : 0 ≤ A) (hL
     have h4 : r ^ 4 ≤ r ^ 2 := pow_le_pow_of_le_one hr.le hr1 (by norm_num)
     have h5 : 2 * (2 - σ) ≤ q * r ^ 4 * σ₀ := by rw [hτ] at hsmall; linarith
     have h6 : q * r ^ 4 * σ₀ ≤ q * r ^ 2 * σ := by
-      have := mul_le_mul h4 hσ hσ₀.le (by positivity)
+      have := mul_le_mul h4 hσ hσ₀ (by positivity)
       nlinarith
     linarith
   have hpos : 0 ≤ Lam * A * (D * Rσ) := by positivity
@@ -388,7 +388,7 @@ theorem barrier_case_near {A q Lam D r σ σ₀ τ Rσ : ℝ} (hA : 0 ≤ A) (hL
 /-- Arithmetic for `σ` away from `2`: the singular part dominates the far part. -/
 theorem barrier_case_far {A Lam D r σ σ₀ τ Rσ Y : ℝ} (hA1 : A ≤ 1) (hL : 0 ≤ Lam)
     (hD : 0 ≤ D) (hσ0 : 0 < σ) (hσ : σ₀ ≤ σ) (hσ₀ : 0 < σ₀) (hσ2 : σ < 2) (hr : 0 < r)
-    (hRσ : Rσ ≤ (r ^ 2)⁻¹) (hRσ0 : 0 ≤ Rσ) (hlarge : τ < 2 - σ)
+    (hRσ : Rσ ≤ (r ^ 2)⁻¹) (hRσ0 : 0 ≤ Rσ) (hlarge : τ ≤ 2 - σ)
     (hY : 4 * Lam * D / (σ₀ * r ^ 2) ≤ τ * Y) (hY0 : 0 ≤ Y) :
     2 * Lam * A * (2 - σ) * (D * Rσ / σ) ≤ (2 - σ) * Y := by
   have h2 : 2 - σ ≤ 2 := by linarith
@@ -398,7 +398,7 @@ theorem barrier_case_far {A Lam D r σ σ₀ τ Rσ Y : ℝ} (hA1 : A ≤ 1) (hL
         gcongr
     _ = 4 * Lam * D / (σ₀ * r ^ 2) := by field_simp; ring
     _ ≤ τ * Y := hY
-    _ ≤ (2 - σ) * Y := mul_le_mul_of_nonneg_right hlarge.le hY0
+    _ ≤ (2 - σ) * Y := mul_le_mul_of_nonneg_right hlarge hY0
 
 /-- Pointwise lower bound of `F` by the near part `P1`, the part `P2` around `-e` and the far part
 `P3` (step in the proof of `barrier_key`). -/
@@ -570,9 +570,9 @@ private theorem barrier_key_hI2 {lam : ℝ} (Lam : ℝ) {σ₀ : ℝ} (hl : 0 < 
 /-- The far part `I3` is controlled by the near part `I1` or by `I2` (step in the proof of
 `barrier_key`). -/
 private theorem barrier_key_hcase {Lam σ₀ : ℝ} (hσ₀ : 0 < σ₀)
-    (hL : 0 < Lam) {ω : ℝ} {q : ℕ} {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) {τ : ℝ}
+    (hL : 0 ≤ Lam) {ω : ℝ} {q : ℕ} {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) {τ : ℝ}
     (hτ_def : τ = (↑q : ℝ) * r ^ 4 * σ₀ / 2) {σ : ℝ} (hσ : σ₀ ≤ σ) (hσ2 : σ < 2)
-    (hσ0 : 0 < σ) {A : ℝ} (hA : 0 < A) (hA1 : A ≤ 1) (hr2σ : r ^ (2 - σ) = r ^ 2 * r ^ (-σ))
+    (hσ0 : 0 < σ) {A : ℝ} (hA : 0 ≤ A) (hA1 : A ≤ 1) (hr2σ : r ^ (2 - σ) = r ^ 2 * r ^ (-σ))
     (hrσ : r ^ (-σ) ≤ (r ^ 2)⁻¹) (hrσ0 : 0 ≤ r ^ (-σ)) {I1 : ℝ}
     (hI1 : A * (↑q : ℝ) * Lam * ((↑d : ℝ) * ω * r ^ (2 - σ)) ≤ (2 - σ) * I1) {I2 : ℝ}
     (hI2' : 0 ≤ I2) (hY : 4 * Lam * ((↑d : ℝ) * ω) / (σ₀ * r ^ 2) ≤ τ * I2) {I3 : ℝ}
@@ -581,7 +581,7 @@ private theorem barrier_key_hcase {Lam σ₀ : ℝ} (hσ₀ : 0 < σ₀)
   rw [hI3]
   rcases le_or_gt (2 - σ) τ with hsmall | hlarge
   · left
-    have := barrier_case_near hA.le hL.le hdω hσ0 hσ hσ₀ hr hr1 (by positivity : (0 : ℝ) ≤ q)
+    have := barrier_case_near hA hL hdω hσ0 hσ hσ₀.le hr hr1 (by positivity : (0 : ℝ) ≤ q)
       hτ_def hsmall hrσ0
     rw [hr2σ] at hI1
     have e : 2 * Lam * A * (2 - σ) * (↑d * ω * r ^ (-σ) / σ) =
@@ -592,7 +592,7 @@ private theorem barrier_key_hcase {Lam σ₀ : ℝ} (hσ₀ : 0 < σ₀)
       _ = A * q * Lam * (d * ω * (r ^ 2 * r ^ (-σ))) := by ring
       _ ≤ (2 - σ) * I1 := hI1
   · right
-    have := barrier_case_far hA1 hL.le hdω hσ0 hσ hσ₀ hσ2 hr hrσ hrσ0 hlarge hY hI2'
+    have := barrier_case_far hA1 hL hdω hσ0 hσ hσ₀ hσ2 hr hrσ hrσ0 hlarge.le hY hI2'
     calc 2 * Lam * A * (2 - σ) * (↑d * ω * r ^ (-σ) / σ)
         = 2 * Lam * A * (2 - σ) * ((d * ω) * r ^ (-σ) / σ) := by ring
       _ ≤ (2 - σ) * I2 := this
@@ -780,7 +780,7 @@ theorem barrier_key (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL : lam
   have hT1 : 0 ≤ (2 - σ) * I1 := le_trans (by positivity) hI1
   have hdω : (0 : ℝ) ≤ d * ω := by positivity
   have hcase : (2 - σ) * I3 ≤ (2 - σ) * I1 ∨ (2 - σ) * I3 ≤ (2 - σ) * I2 := barrier_key_hcase
-      hσ₀ hL hr hr1 hτ_def hσ hσ2 hσ0 hA hA1 hr2σ hrσ hrσ0 hI1 hI2' hY hI3 hdω
+      hσ₀ hL.le hr hr1 hτ_def hσ hσ2 hσ0 hA.le hA1 hr2σ hrσ hrσ0 hI1 hI2' hY hI3 hdω
   have hsum : (2 - σ) * (I1 + I2 - I3) ≤ (2 - σ) * G :=
     mul_le_mul_of_nonneg_left hmono h2σ.le
   have hT2 : 0 ≤ (2 - σ) * I2 := mul_nonneg h2σ.le hI2'

@@ -528,9 +528,10 @@ theorem exists_weak_clusterPt (u : ℕ → E) {r : ℝ} (hu : ∀ N, ‖u N‖ �
   exact h2.neBot.ne (disjoint_nhds_nhds.2 hne).eq_bot
 
 
-omit [CompleteSpace E] in
+omit [CompleteSpace E] [InnerProductSpace ℂ E] in
 /-- If `‖Tₙ‖ ≤ 1` eventually, `xₙ → y` and `Tₙ y → y`, then `Tₙ xₙ → y`. -/
-theorem tendsto_apply_of_tendsto {T : ℕ → E →L[ℂ] E} (hT : ∀ᶠ N in atTop, ‖T N‖ ≤ 1)
+theorem tendsto_apply_of_tendsto [NormedSpace ℂ E]
+    {T : ℕ → E →L[ℂ] E} (hT : ∀ᶠ N in atTop, ‖T N‖ ≤ 1)
     {x : ℕ → E} {y : E} (hx : Tendsto x atTop (𝓝 y))
     (hy : Tendsto (fun N ↦ T N y) atTop (𝓝 y)) :
     Tendsto (fun N ↦ T N (x N)) atTop (𝓝 y) := by

@@ -227,9 +227,9 @@ theorem fourier_gaussianS (b : ℂ) (hb : 0 < b.re) (ξ : V) :
   rw [coe_gaussianS]
   exact fourier_gaussian_innerProductSpace hb ξ
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- The modulus of the complex power `z^{d/2}`. -/
-theorem norm_cpow_half_finrank (z : ℂ) :
+theorem norm_cpow_half_finrank [NormedSpace ℝ V] (z : ℂ) :
     ‖z ^ (Module.finrank ℝ V / 2 : ℂ)‖ = ‖z‖ ^ ((Module.finrank ℝ V : ℝ) / 2) := by
   have e : (Module.finrank ℝ V / 2 : ℂ) = (((Module.finrank ℝ V : ℝ) / 2 : ℝ) : ℂ) := by
     push_cast; rfl

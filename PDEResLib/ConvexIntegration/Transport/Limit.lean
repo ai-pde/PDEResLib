@@ -19,7 +19,7 @@ This file proves that the limit `(ρ, u)` is then a weak solution of the transpo
 * `ConvexIntegration.norm_integral_defectIntegrand_le`: `|∫ R·∇φ| ≤ d ‖∇φ‖_∞ ‖R‖_{L¹}`;
 * `ConvexIntegration.integrable_and_tendsto_integral_of_tendstoUniformlyOn`: the elementary
   passage to the limit in `∫_ℝ g_q(t) dt` under uniform convergence on `[a, b]`;
-* `ConvexIntegration.isWeakSolution_of_tendsto`: the main theorem.
+* `ConvexIntegration.LimitData.isWeakSolution`: the main theorem.
 
 Hölder's inequality is Mathlib's (`MemLp.integrable_mul`, `eLpNorm_smul_le_mul_eLpNorm`), in the
 integral form `abs_integral_mul_le`.
@@ -207,9 +207,9 @@ theorem norm_integral_weakIntegrand_sub_le {ρ₁ ρ₂ : ℝ → (ι → ℝ) �
           + eLpNorm (fun x ↦ ∑ i, u₁ t x i * pd i (φ t) x) p' (vol ι) :=
       eLpNorm_add_le hp'1
     have e2 : eLpNorm (dt φ t) p' (vol ι) ≤ ENNReal.ofReal C := by
-      exact eLpNorm_le_of_forall_le hdt.aestronglyMeasurable fun x ↦ by
+      exact eLpNorm_le_of_forall_le hdt.aestronglyMeasurable (.of_forall (fun x ↦ by
         rw [Real.norm_eq_abs]
-        exact hφt t x
+        exact hφt t x))
     have e3 := eLpNorm_sum_mul_le (r := p') k1.aestronglyMeasurable hpd
       fun i x ↦ hφC i t x
     have hfin : ENNReal.ofReal (D * C) * eLpNorm (u₁ t) p' (vol ι) ≠ ⊤ :=

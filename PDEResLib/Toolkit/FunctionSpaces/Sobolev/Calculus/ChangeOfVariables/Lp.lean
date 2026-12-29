@@ -19,7 +19,7 @@ A lower Jacobian bound follows from a bound on the derivative of an inverse map.
   can be restricted to any measurable `S ⊇ Φ(K)`; `PDEResLib.map_restrict_le_of_subset`: a
   domination on `U` gives one on every `K ⊆ U`.
 * `PDEResLib.lintegral_comp_le_of_map_le`, `PDEResLib.eLpNorm_comp_le_of_map_le`,
-  `PDEResLib.MemLp.comp_of_map_le`, `PDEResLib.AEStronglyMeasurable.comp_of_map_le`: under
+  `MeasureTheory.MemLp.comp_of_map_le`, `MeasureTheory.AEStronglyMeasurable.comp_of_map_le`: under
   `(μ.restrict K).map Φ ≤ C • μ'.restrict S`, `∫⁻_K g ∘ Φ ≤ C ∫⁻_S g` and
   `‖u ∘ Φ‖_{Lᵖ(K)} ≤ C^{1/p} ‖u‖_{Lᵖ(S)}`.
 * Jacobian bounds (`E' = E`, additive Haar `μ`, `Φ` injective and differentiable on a measurable

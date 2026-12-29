@@ -480,7 +480,7 @@ theorem FmPos_rot (B' : Background) (l : ℝ) : IsRotInvariant (FmPos B' l) := b
 /-- **(9.18)**: `‖F_{m,pos}‖²_{Yⁿ_{η̄}} ≲ₙ 1`, uniformly in `R₀ ≥ 1` (stated for the
 `ℝ≥0∞`-valued square, which also records finiteness). -/
 theorem FmPos_normSq_le (B : Background) (Wt : SpatialWeight) {l : ℝ} (hl : 3 * (B.r - 1) < l)
-    (n : ℕ) (ν : ℝ) (hν : 0 < ν) : ∃ C : ℝ, ∀ B', B.Sibling B' →
+    (n : ℕ) (ν : ℝ) (hν : 0 ≤ ν) : ∃ C : ℝ, ∀ B', B.Sibling B' →
       B'.YkNormSq Wt 0 ν n (etaBar B.r) (FmPos B' l) ≤ ENNReal.ofReal C := by
   choose K hK using fun p : MI × MI ↦ FmPos_Dab_le B Wt l p.1 p.2
   have hint : Integrable (fun X : Vel 3 ↦ bracket X ^ (etaBar B.r - 2 * l)) :=
@@ -489,7 +489,7 @@ theorem FmPos_normSq_le (B : Background) (Wt : SpatialWeight) {l : ℝ} (hl : 3 
     integral_nonneg fun X ↦ Real.rpow_nonneg (bracket_pos X).le _
   have hIG : 0 ≤ ∫ w, gauss (1 / 5) w := integral_nonneg fun w ↦ gauss_nonneg _ _
   have hc : ∀ p : MI × MI, 0 ≤ Background.yCoeff ν n p.1 p.2 := fun p ↦
-    mul_nonneg (zpow_nonneg hν.le _) (by positivity)
+    mul_nonneg (zpow_nonneg hν _) (by positivity)
   refine ⟨∑ p ∈ miPairs n, Background.yCoeff ν n p.1 p.2 *
     (K p ^ 2 * (∫ w, gauss (1 / 5) w) * ∫ X : Vel 3, bracket X ^ (etaBar B.r - 2 * l)),
     fun B' hB ↦ ?_⟩

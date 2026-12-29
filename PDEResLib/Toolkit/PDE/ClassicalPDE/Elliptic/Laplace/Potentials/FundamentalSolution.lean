@@ -194,19 +194,19 @@ theorem continuousOn_pow_mul_fundamentalSolutionRadial (hn : 2 ≤ finrank ℝ E
 
 omit [FiniteDimensional ℝ E] in
 /-- `Φ̃` is `C^∞` on `(0, ∞)`. -/
-theorem contDiffAt_fundamentalSolutionRadial {r : ℝ} (hr : 0 < r) :
+theorem contDiffAt_fundamentalSolutionRadial {r : ℝ} (hr : r ≠ 0) :
     ContDiffAt ℝ ∞ (fundamentalSolutionRadial E) r := by
   by_cases h2 : finrank ℝ E = 2
   · rw [funext (fundamentalSolutionRadial_of_finrank_eq_two h2)]
-    exact ((Real.contDiffAt_log.mpr hr.ne').neg).div_const _
+    exact ((Real.contDiffAt_log.mpr hr).neg).div_const _
   · rw [funext (fundamentalSolutionRadial_of_finrank_ne_two h2)]
-    exact (Real.contDiffAt_rpow_const_of_ne hr.ne').div_const _
+    exact (Real.contDiffAt_rpow_const_of_ne hr).div_const _
 
 omit [FiniteDimensional ℝ E] in
 /-- `Φ` is `C^∞` away from the origin. -/
 theorem contDiffAt_fundamentalSolution {x : E} (hx : x ≠ 0) :
     ContDiffAt ℝ ∞ (fundamentalSolution : E → ℝ) x :=
-  (contDiffAt_fundamentalSolutionRadial (norm_pos_iff.mpr hx)).comp x (contDiffAt_norm ℝ hx)
+  (contDiffAt_fundamentalSolutionRadial (norm_pos_iff.mpr hx).ne').comp x (contDiffAt_norm ℝ hx)
 
 omit [FiniteDimensional ℝ E] in
 /-- `Φ` is `C^∞` on `E ∖ {0}`. -/
@@ -292,7 +292,7 @@ theorem laplacian_fundamentalSolution {x : E} (hx : x ≠ 0) :
       (-(-(σ * ((k : ℝ) * ‖x‖ ^ (k - 1))) / (σ * ‖x‖ ^ k) ^ 2)) ‖x‖ :=
     (((hasDerivAt_pow k ‖x‖).const_mul σ).fun_inv (by positivity)).fun_neg
   change Δ (fun y : E ↦ fundamentalSolutionRadial E ‖y‖) x = 0
-  rw [laplacian_comp_norm hx (contDiffAt_infty.mp (contDiffAt_fundamentalSolutionRadial hr) 2),
+  rw [laplacian_comp_norm hx (contDiffAt_infty.mp (contDiffAt_fundamentalSolutionRadial hr.ne') 2),
     hd.deriv_eq, hd2.deriv, (hd1 _ hr).deriv, hk]
   push_cast
   rcases k with _ | k

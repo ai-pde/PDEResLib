@@ -20,7 +20,7 @@ Proof (namespace `L65`), pointwise in `X`, with `m = ρ̄_s M₁^{1/2} = C̄_s³
   `C̄_s^{−3}‖D_q m‖_σ ≲ C̄_s^{(γ+3)/2}` (`L65.sigma_Dab_mm_le`, (C.27)), and
   `C̄_s^{(γ+3)/2}‖h‖_{L²} ≲ ‖h‖_σ` (`L65.l2_le_sigma`, from (5.8));
 * Young's inequality, then integration in `X` with the weight `⟨X⟩^η` (`L65.integral_sigma_eq`;
-  the integrand is dominated by `σ`-norms, `L65.abs_slice_le`).
+  the integrand is dominated by `σ`-norms, `L65.slice_est`).
 
 Also here (moved from `MicroCollision.lean` 2026-11-16, since they are downstream of Lemma 5.5):
 
@@ -223,7 +223,7 @@ theorem l2_Dab_mm_le (B : Background) (Wt : SpatialWeight) (a b : MI) : ∃ K : 
   unfold l2NormSq
   simp_rw [he]
   refine (Background.FMAux.lint_sq_sum_le c _ (fun t ↦ Background.FMAux.cont_Dab_slice B' Wt s
-    _ _ (Background.FMAux.sm_basis B' 0 s) X) hK20 (fun t ↦ hK2 B' hB' s hs X 0 (pp t) (hpp t))
+    _ _ (Background.FMAux.sm_basis B' 0 s) X) (fun t ↦ hK2 B' hB' s hs X 0 (pp t) (hpp t))
     (E := ENNReal.ofReal ((K * B'.Cs s X ^ 3) ^ 2)) fun t ↦ ENNReal.ofReal_le_ofReal ?_).trans ?_
   · rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hc t) 2
   · rw [← ENNReal.ofReal_mul (by positivity)]
@@ -363,12 +363,12 @@ end Landau
 
 /-! ### Real-valued pointwise factors -/
 
-/-- Assume `0 ≤ γ`, `0 < c`, and `h` is a Schwartz function. Then `sigmaLocSq γ c u h` is finite.
+/-- Assume `0 ≤ γ`, `c ≠ 0`, and `h` is a Schwartz function. Then `sigmaLocSq γ c u h` is finite.
 -/
-theorem sigmaLocSq_ne_top (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) {h : Vel 3 → ℝ}
+theorem sigmaLocSq_ne_top (hγ : 0 ≤ γ) {c : ℝ} (hc : c ≠ 0) (u : Vel 3) {h : Vel 3 → ℝ}
     (hh : IsSchwartzFn h) : sigmaLocSq γ c u h ≠ ⊤ :=
   ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-    (landauDissNormSq_lt_top hγ (isSchwartzFn_ref hh hc.ne' u)).ne
+    (landauDissNormSq_lt_top hγ (isSchwartzFn_ref hh hc u)).ne
 
 /-- `sigmaLoc γ c u h ^ 2` equals `(sigmaLocSq γ c u h).toReal`. -/
 theorem sigmaLoc_sq (c : ℝ) (u : Vel 3) (h : Vel 3 → ℝ) :
@@ -384,7 +384,7 @@ theorem l2Norm_mul_le (hγ : 0 ≤ γ) : ∃ K : ℝ, 0 ≤ K ∧ ∀ c, 0 < c �
   obtain ⟨K, hK0, hK⟩ := l2_le_sigma hγ
   refine ⟨K, hK0, fun c hc u h hh ↦ ?_⟩
   have h1 := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-    (sigmaLocSq_ne_top hγ hc u hh)) (hK c hc u h hh)
+    (sigmaLocSq_ne_top hγ hc.ne' u hh)) (hK c hc u h hh)
   rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity),
     ENNReal.toReal_ofReal hK0] at h1
   unfold l2Norm sigmaLoc
@@ -469,7 +469,7 @@ theorem mul_mul_le_div_mul_sq_add_div_mul_sq {A x y δ M : ℝ} (hδ : 0 < δ) (
 
 /-- Young's inequality summed over a finite set (`|T| ≤ M`, `xᵢ² ≤ S`), and the crude bound. -/
 theorem mul_sum_mul_le_and_le {ι : Type*} (T : Finset ι) {x : ι → ℝ} {y A δ M S : ℝ}
-    (_hx : ∀ i ∈ T, 0 ≤ x i) (_hy : 0 ≤ y) (hA : 0 ≤ A) (hδ : 0 < δ) (hM : (T.card : ℝ) ≤ M)
+    (hA : 0 ≤ A) (hδ : 0 < δ) (hM : (T.card : ℝ) ≤ M)
     (hM0 : 0 < M) (hS0 : 0 ≤ S) (hS : ∀ i ∈ T, x i ^ 2 ≤ S) :
     A * ∑ i ∈ T, x i * y ≤ δ / 2 * y ^ 2 + M ^ 2 * A ^ 2 / (2 * δ) * S ∧
       A * ∑ i ∈ T, x i * y ≤ A * M * (S + y ^ 2) := by
@@ -795,7 +795,8 @@ theorem slice_est (Wt : SpatialWeight) (B : Background) (α β : MI) {δ : ℝ} 
         δ / 2 * b + M ^ 2 * A1 ^ 2 / (2 * δ) * S ∧
       A1 * ∑ q ∈ F1, σ (B'.Dab Wt s q.2.1 q.2.2 g X) * σ h ≤ A1 * M * (S + b) := by
     have := mul_sum_mul_le_and_le F1 (x := fun q ↦ σ (B'.Dab Wt s q.2.1 q.2.2 g X))
-      (fun q _ ↦ sigmaLoc_nonneg c u _) hy0 hA1 hδ (hcard F1 (Finset.filter_subset _ _)) hM0
+      (y := σ h) hA1 hδ
+      (hcard F1 (Finset.filter_subset _ _)) hM0
       hS0 (fun q hq ↦ hSle q.2 ((mem_leibniz (Finset.mem_filter.1 hq).1).2.2.2
         (Finset.mem_filter.1 hq).2))
     rw [hyb] at this; exact this
@@ -803,7 +804,8 @@ theorem slice_est (Wt : SpatialWeight) (B : Background) (α β : MI) {δ : ℝ} 
         δ / 2 * b + M ^ 2 * A2 ^ 2 / (2 * δ) * S ∧
       A2 * ∑ q ∈ F2, σ (B'.Dab Wt s q.1.1 q.1.2 g X) * σ h ≤ A2 * M * (S + b) := by
     have := mul_sum_mul_le_and_le F2 (x := fun q ↦ σ (B'.Dab Wt s q.1.1 q.1.2 g X))
-      (fun q _ ↦ sigmaLoc_nonneg c u _) hy0 hA2 hδ (hcard F2 (Finset.filter_subset _ _)) hM0
+      (y := σ h) hA2 hδ
+      (hcard F2 (Finset.filter_subset _ _)) hM0
       hS0 (fun q hq ↦ hSle q.1 ((mem_leibniz (Finset.mem_filter.1 hq).1).2.2.1
         (Finset.mem_filter.1 hq).2))
     rw [hyb] at this; exact this
@@ -906,7 +908,7 @@ theorem lintegral_sigma_eq (hγ : 0 ≤ γ) (hc : LandauCoercive γ) (ht : Landa
   unfold Background.YLamNormSq
   refine lintegral_congr fun X ↦ ?_
   rw [sigmaNormSq_landau, ENNReal.ofReal_mul (Real.rpow_nonneg (bracket_pos X).le _),
-    ENNReal.ofReal_toReal (sigmaLocSq_ne_top hγ (B'.Cs_pos s X) _ (hGS X))]
+    ENNReal.ofReal_toReal (sigmaLocSq_ne_top hγ (B'.Cs_pos s X).ne' _ (hGS X))]
 
 /-- If `0 ≤ γ` and `G` is jointly smooth, then the map `fun X ↦ bracket X ^ η * (sigmaLocSq γ
 (B'.Cs s X) (B'.Ubar X) (G X)).toReal` is measurable. -/
@@ -1143,7 +1145,7 @@ private theorem linColl_Yk_estimate_hlow {k : ℕ} {η : ℝ} {L : CollisionOper
     PhaseCalc.mem_miPairs.2 (by have := hA q hq; omega)
   have hS' : S = ∑ q ∈ miPairs (k - 1), Background.yCoeff ν (k - 1) q.1 q.2 * x q := by
     rw [hS, ite_eq_right hk]
-    exact YkLamNormSq_toReal_mc B' L Wt s hν (k - 1) η fun q _ ↦ hfin (hPR q)
+    exact YkLamNormSq_toReal_mc B' L Wt s hν.le (k - 1) η fun q _ ↦ hfin (hPR q)
   rw [hS', Finset.mul_sum, Finset.mul_sum]
   calc ∑ q ∈ A, Background.yCoeff ν k p.1 p.2 * x q
       ≤ ∑ q ∈ A, (k.factorial : ℝ) * (Background.yCoeff ν (k - 1) q.1 q.2 * x q) :=
@@ -1151,7 +1153,7 @@ private theorem linColl_Yk_estimate_hlow {k : ℕ} {η : ℝ} {L : CollisionOper
           rw [← mul_assoc]
           exact mul_le_mul_of_nonneg_right (yCoeff_le_fact_mc hν hν1 hpk (hA q hq)) (hx0 q)
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hAsub fun q _ _ ↦
-        mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (Implosion.Background.yCoeff_nonneg_ml hν _ _
+        mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (Implosion.Background.yCoeff_nonneg_ml hν.le _ _
             _) (hx0 q))
 
 include γ hγ hc ht in
@@ -1245,7 +1247,7 @@ theorem linColl_Yk_estimate (k : ℕ) (η : ℝ) : ∃ Ck : ℝ, 0 ≤ Ck ∧ �
         (5 * Cg * max (C2 p) 0 + |C1|) * ((k.factorial : ℝ) * S) := by
     intro p hp
     have hpk := PhaseCalc.mem_miPairs.1 hp
-    have hyc := Implosion.Background.yCoeff_nonneg_ml hν k p.1 p.2
+    have hyc := Implosion.Background.yCoeff_nonneg_ml hν.le k p.1 p.2
     have h1 := hC1 B' hB s hs p.1 p.2 hpk g hg
     -- the functions
     set Dg := D p g
@@ -1357,10 +1359,10 @@ theorem linColl_Yk_estimate (k : ℕ) (η : ℝ) : ∃ Ck : ℝ, 0 ≤ Ck ∧ �
     rw [Implosion.Background.YkInner_zero_ml]
   have hX : (B'.YkLamNormSq L Wt s ν k η g).toReal =
       ∑ p ∈ miPairs k, Background.yCoeff ν k p.1 p.2 * x p :=
-    YkLamNormSq_toReal_mc B' L Wt s hν k η fun q _ ↦ hfin (hPR q)
+    YkLamNormSq_toReal_mc B' L Wt s hν.le k η fun q _ ↦ hfin (hPR q)
   have hY : (B'.YkLamNormSq L Wt s ν k η (B'.projMacro s g)).toReal =
       ∑ p ∈ miPairs k, Background.yCoeff ν k p.1 p.2 * y p :=
-    YkLamNormSq_toReal_mc B' L Wt s hν k η fun q _ ↦
+    YkLamNormSq_toReal_mc B' L Wt s hν.le k η fun q _ ↦
       hfin (Background.isPhaseRegular_Dab B' Wt hPRM hs q.1 q.2)
   have hS0 : 0 ≤ S := by
     rw [hS]; split_ifs

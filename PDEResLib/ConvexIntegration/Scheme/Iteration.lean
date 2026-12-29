@@ -28,10 +28,10 @@ Main results, for `hs : sch.HasStep`, `η > 0` and an initial state `s₀`:
   are (28a)/(28b), `Scheme.locallySummableIncrements_w` is (28c);
 * the limits `limit (fun q ↦ sch.ρ (seq q))` etc. exist on `(0,1)`, the convergence is locally
   uniform there (`Scheme.tendstoLocallyUniformlyOn_ρ`, …), the limit is continuous on `(0,1)`
-  whenever the approximations are (`Scheme.continuousOn_limit_ρ`, …), and
+  whenever the approximations are (`Scheme.continuousOn_limitρ`, …), and
   `Scheme.defect_seq_le` says the defect tends to zero uniformly on compacts;
-* the quantitative bounds (30)–(31) on `‖ρ_∞(t) − ρ_0(t)‖`: `Scheme.norm_limit_ρ_sub_le`
-  (in terms of `defect s₀ t`) and `Scheme.norm_limit_ρ_sub_le_of_defect_eq_zero`
+* the quantitative bounds (30)–(31) on `‖ρ_∞(t) − ρ_0(t)‖`: `Scheme.norm_limitρ_sub_le`
+  (in terms of `defect s₀ t`) and `Scheme.norm_limitρ_sub_le_of_defect_eq_zero`
   (`≤ C · min(t, 1-t)^a` where the initial defect vanishes, which gives the endpoint limits
   `ρ(t) → ρ̄(0)` as `t → 0`).
 

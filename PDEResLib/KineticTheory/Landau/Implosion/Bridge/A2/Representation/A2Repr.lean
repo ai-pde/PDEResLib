@@ -11,8 +11,6 @@ For `x ∈ X^{2k}_{ℂ,η}` (`XC (w.par η ϖ) (2k)`) with representation `repr 
 * `evalC_incl`, `repr_incl`: compatibility with part B's inclusions `X^{2k'}_{η,ϖ'} → X^{2k}_{η,ϖ}`;
 * `lintegral_densK_le`: Fatou: `∫ (φ₁^{4k}⟨X⟩^η|Δᵏx|² + ϖ⟨X⟩^η|x|²) ≤ ‖x‖²_{X^{2k}}` for the
   pointwise values of `x ∈ X^{2k'}`, `2k + 4 ≤ 2k'` (`Δᵏx(X)` through `evalC`);
-* `inclK_eq_zero_of_repr`: **weak injectivity**: if `x ∈ X^{2k'}_{ℂ,η}`, `2k + 6 ≤ 2k'`, and
-  `repr x = 0`, then `x = 0` in `X^{2k}_{ℂ,η}`;
 * `IsSmoothX`: `x` lies in every `X^{2k'}_{ℂ,η}`; then `repr x` is `C^∞`
   (`IsSmoothX.contDiff_repr`).
 -/
@@ -116,8 +114,8 @@ variable (w η ϖ) in
 def densK (k : ℕ) (X : R3) (u v : St5) : ℝ :=
   w.field X ^ (2 * (2 * k)) * bracket X ^ η * wNormSq u + ϖ * (bracket X ^ η * wNormSq v)
 
-/-- If `0 < ϖ`, then `densK w η ϖ k X u v` is nonnegative. -/
-theorem densK_nonneg (hϖ : 0 < ϖ) (k : ℕ) (X : R3) (u v : St5) :
+/-- If `0 ≤ ϖ`, then `densK w η ϖ k X u v` is nonnegative. -/
+theorem densK_nonneg (hϖ : 0 ≤ ϖ) (k : ℕ) (X : R3) (u v : St5) :
     0 ≤ densK w η ϖ k X u v := by
   unfold densK
   have := wNormSq_nonneg u
@@ -232,7 +230,7 @@ theorem lintegral_densK_le {ϖ' : ℝ} {hϖ' : 0 < ϖ'} {k' : ℕ} (hk : 1 ≤ k
         image_eq_zero_of_notMem_tsupport fun h ↦ hX (Or.inr h)
       simp [densK, h0, h1, wNormSq]
     rw [← ofReal_integral_eq_lintegral_ofReal hi
-      (Eventually.of_forall fun X ↦ densK_nonneg hϖ _ X _ _),
+      (Eventually.of_forall fun X ↦ densK_nonneg hϖ.le _ X _ _),
       ← xNormSq_eq_integral_densK hk, ← hW m, hι, norm_ofRad_sq]
     rfl
   have hmeas : ∀ m, Measurable fun X ↦ ENNReal.ofReal (densK w η ϖ k X

@@ -138,10 +138,10 @@ def TwoTimeIneq (γ : ℝ) (u g : ℝ × Y → ℝ) (x₀ : Y) (ρ r k t₁ t₂
 /-- **Propagation of slice information** (energy inequality at level `0`, `u ≤ 1`): for a.e.
 `τ ∈ (σ, t]`, `(1−θ₀)² |B_ρ ∩ {u(τ) > 1−θ₀}| ≤ |B_{r'} ∩ {u(σ) > 0}| + γ (r'−ρ)^{−2} (τ − σ)
 |B_{r'}|`. -/
-theorem propagation_slice {γ : ℝ} {z : ℝ × Y} {r : ℝ} (hr : 0 < r) {u g : ℝ × Y → ℝ}
+theorem propagation_slice {γ : ℝ} {z : ℝ × Y} {r : ℝ} (hr : 0 ≤ r) {u g : ℝ × Y → ℝ}
     (hu : Measurable u)
     (hu1 : ∀ᵐ y ∂((volume.prod μY).restrict (parabolicCyl P.spatial z r)), u y ≤ 1)
-    {ρ r' σ θ₀ : ℝ} (hr'r : r' ≤ r) (hσ : z.1 - r ^ 2 < σ) (hθ₀1 : θ₀ ≤ 1)
+    {ρ r' σ θ₀ : ℝ} (hr'r : r' ≤ r) (hσ : z.1 - r ^ 2 ≤ σ) (hθ₀1 : θ₀ ≤ 1)
     (hgood : ∀ᵐ t₂ ∂(volume.restrict (Ioc σ z.1)), TwoTimeIneq P γ u g z.2 ρ r' 0 σ t₂)
     (hσ1 : ∀ᵐ x ∂(μY.restrict (P.spatial.ball z.2 r')), u (σ, x) ≤ 1) :
     ∀ᵐ τ ∂(volume.restrict (Ioc σ z.1)),
@@ -161,7 +161,7 @@ theorem propagation_slice {γ : ℝ} {z : ℝ × Y} {r : ℝ} (hr : 0 < r) {u g 
     simpa only [sub_zero, one_pow, ENNReal.ofReal_one, one_mul] using this
   · have hsub : Ioc σ τ ×ˢ P.spatial.ball z.2 r' ⊆ parabolicCyl P.spatial z r := by
       rw [parabolicCyl_of_pos _ _ hr]
-      exact prod_mono (Ioc_subset_Ioc hσ.le hτ.2) (P.spatial.ball_mono _ hr'r)
+      exact prod_mono (Ioc_subset_Ioc hσ hτ.2) (P.spatial.ball_mono _ hr'r)
     have := setLIntegral_max_sub_sq_le' (μ := volume.prod μY) (k := 0) hu
       (ae_restrict_of_ae_restrict_of_subset hsub hu1)
     simpa only [sub_zero, one_pow, ENNReal.ofReal_one, one_mul, Measure.prod_prod,
@@ -169,10 +169,10 @@ theorem propagation_slice {γ : ℝ} {z : ℝ × Y} {r : ℝ} (hr : 0 < r) {u g 
 
 /-- **The energy bound on the short cylinder**: for a good `σ` and `k ≤ 1`,
 `∫∫_{(σ, T] × B_ρ ∩ {u > k}} g² ≤ (1−k)² (|B_{r'}| + γ (r'−ρ)^{−2} (T − σ) |B_{r'}|)`. -/
-theorem energy_short_le {γ : ℝ} {z : ℝ × Y} {r : ℝ} (hr : 0 < r) {u g : ℝ × Y → ℝ}
+theorem energy_short_le {γ : ℝ} {z : ℝ × Y} {r : ℝ} (hr : 0 ≤ r) {u g : ℝ × Y → ℝ}
     (hu : Measurable u)
     (hu1 : ∀ᵐ y ∂((volume.prod μY).restrict (parabolicCyl P.spatial z r)), u y ≤ 1)
-    {ρ r' σ T k : ℝ} (hr'r : r' ≤ r) (hσ : z.1 - r ^ 2 < σ) (hT : T ≤ z.1)
+    {ρ r' σ T k : ℝ} (hr'r : r' ≤ r) (hσ : z.1 - r ^ 2 ≤ σ) (hT : T ≤ z.1)
     (hgood : ∀ᵐ t₂ ∂(volume.restrict (Ioc σ z.1)), TwoTimeIneq P γ u g z.2 ρ r' k σ t₂)
     (hσ1 : ∀ᵐ x ∂(μY.restrict (P.spatial.ball z.2 r')), u (σ, x) ≤ 1) :
     ∫⁻ y in Ioc σ T ×ˢ P.spatial.ball z.2 ρ ∩ {y | k < u y}, ENNReal.ofReal (g y ^ 2)
@@ -186,7 +186,7 @@ theorem energy_short_le {γ : ℝ} {z : ℝ × Y} {r : ℝ} (hr : 0 < r) {u g : 
   refine le_add_self.trans (h2.trans ?_)
   have hsub : Ioc σ t₂ ×ˢ P.spatial.ball z.2 r' ⊆ parabolicCyl P.spatial z r := by
     rw [parabolicCyl_of_pos _ _ hr]
-    exact prod_mono (Ioc_subset_Ioc hσ.le (ht₂.2.trans hT)) (P.spatial.ball_mono _ hr'r)
+    exact prod_mono (Ioc_subset_Ioc hσ (ht₂.2.trans hT)) (P.spatial.ball_mono _ hr'r)
   have h3 : ∫⁻ y in Ioc σ t₂ ×ˢ P.spatial.ball z.2 r', ENNReal.ofReal (max (u y - k) 0 ^ 2)
       ∂(volume.prod μY) ≤ ENNReal.ofReal ((1 - k) ^ 2) *
         (ENNReal.ofReal (T - σ) * μY (P.spatial.ball z.2 r')) := by
@@ -218,7 +218,7 @@ theorem slice_info_short {γ : ℝ} {z : ℝ × Y} {r : ℝ} (hr : 0 < r) {u g :
     (hum : Measurable u)
     (hu1 : ∀ᵐ y ∂((volume.prod μY).restrict (parabolicCyl P.spatial z r)), u y ≤ 1)
     {α₁ ρ r' σ T₀ : ℝ} (hα₁ : 0 < α₁) (hα₁1 : α₁ ≤ 1) (hr'r : r' ≤ r)
-    (hσlow : z.1 - r ^ 2 < σ) (hT₀ : T₀ ≤ z.1)
+    (hσlow : z.1 - r ^ 2 ≤ σ) (hT₀ : T₀ ≤ z.1)
     (hratio : μY (P.spatial.ball z.2 r') ≤ ENNReal.ofReal (1 + α₁ / 4) * μY (P.spatial.ball z.2 ρ))
     (hQσ : ENNReal.ofReal α₁ * μY (P.spatial.ball z.2 r') ≤
       μY (P.spatial.ball z.2 r' ∩ {x | u (σ, x) ≤ 0}))
@@ -230,7 +230,7 @@ theorem slice_info_short {γ : ℝ} {z : ℝ × Y} {r : ℝ} (hr : 0 < r) {u g :
       μY (P.spatial.ball z.2 ρ ∩ {x | u (τ, x) ≤ 1 - α₁ / 8}) := by
   have hbρt : μY (P.spatial.ball z.2 ρ) ≠ ⊤ := (P.spatial.measure_ball_lt_top _ _).ne
   have hbrt : μY (P.spatial.ball z.2 r') ≠ ⊤ := (P.spatial.measure_ball_lt_top _ _).ne
-  have hprop := propagation_slice P hr hum hu1 (ρ := ρ) (θ₀ := α₁ / 8) hr'r hσlow
+  have hprop := propagation_slice P hr.le hum hu1 (ρ := ρ) (θ₀ := α₁ / 8) hr'r hσlow
     (by linarith) hgood hσ1
   filter_upwards [ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right hT₀) hprop,
     ae_restrict_mem measurableSet_Ioc] with τ hτ hτmem
@@ -308,7 +308,7 @@ theorem regain_at {γ θ C : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hC : 0 < C)
       ∀ k : ℝ, ∀ᵐ y ∂((volume.prod μY).restrict (thetaCyl P.spatial z θ (R / 2))),
         u y ≤ k + C * ((⨍⁻ y' in thetaCyl P.spatial z θ R,
           ENNReal.ofReal (max (u y' - k) 0 ^ 2) ∂(volume.prod μY)) ^ (1 / 2 : ℝ)).toReal)
-    {z : ℝ × Y} {r : ℝ} (hr : 0 < r) {u g : ℝ × Y → ℝ} (hadm : (u, g) ∈ P.adm z r)
+    {z : ℝ × Y} {r : ℝ} (hr : 0 ≤ r) {u g : ℝ × Y → ℝ} (hadm : (u, g) ∈ P.adm z r)
     (hP : MemPDGPlus P γ z r u g)
     (hu1 : ∀ᵐ y ∂((volume.prod μY).restrict (parabolicCyl P.spatial z r)), u y ≤ 1)
     {T ρ' δR k : ℝ} (hρ' : 0 < ρ') (hρ'r : ρ' ≤ r) (hθρ : θ * ρ' ^ 2 = δR / 2)
@@ -321,13 +321,14 @@ theorem regain_at {γ θ C : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hC : 0 < C)
       u y ≤ k + (1 - k) / 2 := by
   have hum := P.measurable_fst z r (u, g) hadm
   have hcyl : parabolicCyl P.spatial (T, z.2) ρ' ⊆ parabolicCyl P.spatial z r := by
-    rw [parabolicCyl_of_pos _ _ hρ', parabolicCyl_of_pos _ _ hr]
+    rw [parabolicCyl_of_pos _ _ hρ'.le, parabolicCyl_of_pos _ _ hr]
     exact prod_mono (Ioc_subset_Ioc hTlow hTz) (P.spatial.ball_mono _ hρ'r)
   have hadmT := P.adm_restrict z r (T, z.2) ρ' hρ' hcyl hadm
   have hEnT : EnergyPlusOn P γ θ (T, z.2) ρ' u g :=
     hP.energyPlusOn (P.spatial.ball_mono _ hρ'r) (by simp only; rw [hθρ]; exact hTlow') hTz
   have hu1T : ∀ᵐ y ∂((volume.prod μY).restrict (thetaCyl P.spatial (T, z.2) θ ρ')), u y ≤ 1 :=
-    ae_restrict_of_ae_restrict_of_subset ((thetaCyl_subset_parabolicCyl _ _ hθ1 hρ').trans hcyl) hu1
+    ae_restrict_of_ae_restrict_of_subset
+      ((thetaCyl_subset_parabolicCyl _ _ hθ1 hρ'.le).trans hcyl) hu1
   have hout := ae_le_of_density_le P hum hθ hρ' hC hk (hlb (T, z.2) ρ' hρ' u g hadmT hEnT k) hu1T
     (by rwa [measure_thetaCyl, hθρ])
   have hset : thetaCyl P.spatial (T, z.2) θ (ρ' / 2) =
@@ -393,7 +394,7 @@ theorem step_lemma {γ : ℝ} (hγ : 0 ≤ γ) {α : ℝ} (hα : 0 < α) (hα1 :
   have hBsub : P.spatial.ball z.2 r' ⊆ P.spatial.ball z.2 r := P.spatial.ball_mono _ hr'r
   set kk : ℕ → ℝ := fun j ↦ 1 - α₁ / 8 / 2 ^ j with hkk
   have hu1' := hu1
-  rw [parabolicCyl_of_pos _ _ hr] at hu1'
+  rw [parabolicCyl_of_pos _ _ hr.le] at hu1'
   have hgood : ∀ᵐ σ ∂(volume.restrict (Ioc (z.1 - r ^ 2) z.1)),
       (∀ᵐ x ∂(μY.restrict (P.spatial.ball z.2 r')), u (σ, x) ≤ 1) ∧
       (∀ᵐ t₂ ∂(volume.restrict (Ioc σ z.1)), TwoTimeIneq P γ u g z.2 ρ r' 0 σ t₂) ∧
@@ -433,15 +434,15 @@ theorem step_lemma {γ : ℝ} (hγ : 0 ≤ γ) {α : ℝ} (hα : 0 < α) (hα1 :
       _ ≤ _ := (hinfo σ hσS).trans (measure_mono (inter_subset_inter_left _
           (P.spatial.ball_mono _ (by linarith))))
   -- (1) slice information on `B_ρ`, (2) strips on `W = (σ, T₀] × B_ρ`
-  have hPS := slice_info_short P hr hum hu1 hα₁ hα₁1 hr'r hσlow hpT hratio hQσ hΓ0 hΓh hσ0 hσ1
+  have hPS := slice_info_short P hr hum hu1 hα₁ hα₁1 hr'r hσlow.le hpT hratio hQσ hΓ0 hΓh hσ0 hσ1
   have hstrip := measure_inter_lt_strip_le hum (P.measurable_snd z r (u, g) hadm)
     (P.snd_nonneg z r (u, g) hadm) (P.spatial.measurableSet_ball _ _)
     (P.spatial.measure_ball_pos _ _ hρ0).ne' (P.spatial.measure_ball_lt_top _ _).ne
     P.one_le_nu (by positivity : 0 < α₁ / 4) (by positivity : 0 < α₁ / 8) N hPS
     (ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc hσlow.le hpT)
-      (isoperimetric_ae_ball P hr hadm hρ0 (by linarith : ρ ≤ r)))
+      (isoperimetric_ae_ball P hr.le hadm hρ0 (by linarith : ρ ≤ r)))
     (fun j _ ↦ by simpa only [hkk, sub_sub_cancel] using
-      energy_short_le P hr hum hu1 hr'r hσlow hpT (hσk j) hσ1)
+      energy_short_le P hr.le hum hu1 hr'r hσlow.le hpT (hσk j) hσ1)
   set A := (volume.prod μY) (Ioc σ T₀ ×ˢ P.spatial.ball z.2 ρ ∩ {y | 1 - α₁ / 8 / 2 ^ N < u y})
   have hK2 : μY (P.spatial.ball z.2 r') + ENNReal.ofReal (γ * (r' - ρ) ^ (-2 : ℝ)) *
       (ENNReal.ofReal (T₀ - σ) * μY (P.spatial.ball z.2 r')) ≤
@@ -521,7 +522,7 @@ theorem step_lemma {γ : ℝ} (hγ : 0 ≤ γ) {α : ℝ} (hα : 0 < α) (hα1 :
         _ = _ := by
             rw [ENNReal.ofReal_mul (by positivity),
               ENNReal.ofReal_toReal (P.spatial.measure_ball_lt_top _ _).ne]
-    have hout := regain_at P hθ' hθ'1 hC hlb hr hadm hP hu1 hlR (by linarith) hθl
+    have hout := regain_at P hθ' hθ'1 hC hlb hr.le hadm hP hu1 hlR (by linarith) hθl
       (by rw [mul_pow]; linarith [hσ.1]) (by linarith) (hT'.trans hpT) hkN1 hdens
     rwa [hkN] at hout
   have hall := ae_restrict_Ioc_prod_of_windows (c := σ + δ * R₁ ^ 2 / 2) (b := T₀)

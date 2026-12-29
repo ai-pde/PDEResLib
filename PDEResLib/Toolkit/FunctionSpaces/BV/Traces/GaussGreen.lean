@@ -67,7 +67,7 @@ cut-off function is `1` on `K`. -/
 private theorem abs_integral_inner_sub_cutoff_le [CompleteSpace F] {z : E → F} (hz : MemBV μ Ω z)
     {f : E → HSHom E F} (hf : Continuous f) {M : ℝ} (hM : 0 ≤ M) (hfM : ∀ x ∈ Ω, ‖f x‖ ≤ M)
     {χ : E → ℝ} (hχ : Continuous χ) (hχ1 : ∀ x, χ x ∈ Icc (0 : ℝ) 1) {K : Set E}
-    (hK : IsCompact K) (hχK : EqOn χ 1 K) :
+    (hK : MeasurableSet K) (hχK : EqOn χ 1 K) :
     |∫ x, ⟪gradDensity μ Ω z x, f x⟫ ∂variationMeasure μ Ω z -
       ∫ x, ⟪gradDensity μ Ω z x, χ x • f x⟫ ∂variationMeasure μ Ω z| ≤
         M * (variationMeasure μ Ω z Kᶜ).toReal := by
@@ -93,10 +93,10 @@ private theorem abs_integral_inner_sub_cutoff_le [CompleteSpace F] {z : E → F}
   rw [← integral_sub hi1 hi2]
   have h : ∫ x, Kᶜ.indicator (fun _ ↦ M) x ∂variationMeasure μ Ω z =
       M * (variationMeasure μ Ω z Kᶜ).toReal := by
-    rw [integral_indicator hK.measurableSet.compl, setIntegral_const, smul_eq_mul, mul_comm]
+    rw [integral_indicator hK.compl, setIntegral_const, smul_eq_mul, mul_comm]
     rfl
   rw [← h, ← Real.norm_eq_abs]
-  refine norm_integral_le_of_norm_le ((integrable_const M).indicator hK.measurableSet.compl) ?_
+  refine norm_integral_le_of_norm_le ((integrable_const M).indicator hK.compl) ?_
   filter_upwards [hz.norm_gradDensity, hΩ] with x h1 h2
   rw [← inner_sub_right]
   by_cases hx : x ∈ K
@@ -161,8 +161,9 @@ theorem tendsto_integral_inner_gradDensity_of_tendsto_variation [CompleteSpace F
     (h1.and (h2.and (Metric.tendsto_nhds.1 hcut' (ε / 3) (by positivity))))
   refine ⟨N', fun n hn ↦ ?_⟩
   obtain ⟨h3, h4, h5⟩ := hN' n hn.le
-  have h6 := abs_integral_inner_sub_cutoff_le (hw n) hf hM hfM hχ1.continuous hχ5 hK hχ4
-  have h7 := abs_integral_inner_sub_cutoff_le hu hf hM hfM hχ1.continuous hχ5 hK hχ4
+  have h6 := abs_integral_inner_sub_cutoff_le (hw n) hf hM hfM hχ1.continuous hχ5
+    hK.measurableSet hχ4
+  have h7 := abs_integral_inner_sub_cutoff_le hu hf hM hfM hχ1.continuous hχ5 hK.measurableSet hχ4
   have h8 := hbound (hw n) subset_union_left h3
   have h9 := hbound hu subset_union_right h4
   rw [Real.dist_eq] at h5 ⊢

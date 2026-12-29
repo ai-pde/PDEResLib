@@ -644,16 +644,19 @@ section LinearIsometryEquiv
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDimensional ℝ H]
   [MeasurableSpace H] [BorelSpace H] (ν : Measure H) [ν.IsAddHaarMeasure] (L : H ≃ₗᵢ[ℝ] H)
 
+omit [ν.IsAddHaarMeasure] in
 /-- A linear isometry of a finite-dimensional inner product space preserves every additive Haar
 measure. -/
-theorem map_linearIsometryEquiv_eq_self : ν.map L = ν := by
+theorem map_linearIsometryEquiv_eq_self [IsFiniteMeasureOnCompacts ν] [ν.IsAddLeftInvariant] :
+    ν.map L = ν := by
   conv_lhs => rw [Measure.isAddLeftInvariant_eq_smul ν volume]
   rw [Measure.map_smul _ L.continuous.aemeasurable, L.measurePreserving.map_eq,
     ← Measure.isAddLeftInvariant_eq_smul]
 
-omit [NormedSpace ℝ F] in
+omit [NormedSpace ℝ F] [ν.IsAddHaarMeasure] in
 /-- Linear isometries preserve `Lᵖ` seminorms on corresponding sets. -/
-theorem eLpNorm_comp_linearIsometryEquiv (h : H → F) (p : ℝ≥0∞) (s : Set H) :
+theorem eLpNorm_comp_linearIsometryEquiv [IsFiniteMeasureOnCompacts ν] [ν.IsAddLeftInvariant]
+    (h : H → F) (p : ℝ≥0∞) (s : Set H) :
     eLpNorm (h ∘ L) p (ν.restrict (L ⁻¹' s)) = eLpNorm h p (ν.restrict s) :=
   eLpNorm_comp_homeomorph_of_map_eq L.toHomeomorph (map_linearIsometryEquiv_eq_self ν L) h p s
 

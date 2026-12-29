@@ -233,7 +233,7 @@ theorem measurePreserving_shearAlong [FiniteDimensional ℝ E] (μ : Measure E) 
   have h := measurePreserving_fiberwise hv μ (φ := fun y t ↦ t - (g y - c))
     (by change Measurable fun p : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) × ℝ ↦ p.2 - (g p.1 - c)
         fun_prop)
-    (fun y ↦ (measurePreserving_sub_right volume (g y - c)).map_eq)
+    (.of_forall (fun y ↦ (measurePreserving_sub_right volume (g y - c)).map_eq))
   convert h using 1
   ext x
   simp only [shearAlong_apply, coe_kerProjAlong]
@@ -347,7 +347,7 @@ theorem measurePreserving_reflectAlong [MeasurableSpace E] [BorelSpace E] [Finit
   have h := measurePreserving_fiberwise hv μ (φ := fun y t ↦ 2 * g y - t)
     (by change Measurable fun p : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) × ℝ ↦ 2 * g p.1 - p.2
         fun_prop)
-    (fun y ↦ (Measure.measurePreserving_sub_left volume (2 * g y)).map_eq)
+    (.of_forall (fun y ↦ (Measure.measurePreserving_sub_left volume (2 * g y)).map_eq))
   convert h using 1
   ext x
   simp only [reflectAlong_apply, coe_kerProjAlong]

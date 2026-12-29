@@ -484,9 +484,9 @@ theorem isPhaseRegular_Dab {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) {
           rw [← hexp L[j.val] (List.getElem_mem _) X]
           ring
 
-/-- If `0 < ν`, then `yCoeff ν k α β` is nonnegative. -/
-theorem yCoeff_nonneg_ml {ν : ℝ} (hν : 0 < ν) (k : ℕ) (α β : MI) : 0 ≤ yCoeff ν k α β :=
-  mul_nonneg (zpow_nonneg hν.le _) (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+/-- If `0 ≤ ν`, then `yCoeff ν k α β` is nonnegative. -/
+theorem yCoeff_nonneg_ml {ν : ℝ} (hν : 0 ≤ ν) (k : ℕ) (α β : MI) : 0 ≤ yCoeff ν k α β :=
+  mul_nonneg (zpow_nonneg hν _) (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
 
 /-- `q` belongs to `miPairs n` if and only if `q.1.abs + q.2.abs` is bounded above by `n`. -/
 theorem mem_miPairs_iff_ml {q : MI × MI} {n : ℕ} : q ∈ miPairs n ↔ q.1.abs + q.2.abs ≤ n := by
@@ -599,7 +599,7 @@ theorem sum_terms_le {ι : Type*} (S : Finset ι) (T : ι → Finset ι) (c n l 
 /-- `‖g‖²_{Y^k_η} = Σ c_p ‖D_p g‖²_{Y_η}` and `‖g‖²_{Y^k_{Λ,η}} = Σ c_p ‖D_p g‖²_{Y_{Λ,η}}` as real
 numbers, for phase-regular `g`. -/
 theorem YkNorm_sq_eq {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) {s : ℝ} (hs : 0 ≤ s)
-    {ν : ℝ} (hν : 0 < ν) (k : ℕ) :
+    {ν : ℝ} (hν : 0 ≤ ν) (k : ℕ) :
     B.YkNorm Wt s ν k η g ^ 2 = ∑ p ∈ miPairs k,
         yCoeff ν k p.1 p.2 * (YNormSq η (B.Dab Wt s p.1 p.2 g)).toReal ∧
       B.YkLamNorm Q Wt s ν k η g ^ 2 = ∑ p ∈ miPairs k,
@@ -629,14 +629,14 @@ theorem abs_YkInner_le_of_terms {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η
           (B.YLamNormSq Q s η (B.Dab Wt s q.1 q.2 g)).toReal) ^ θ) :
     |B.YkInner Wt s ν k η f g| ≤ (miPairs k).card * A * k.factorial *
       B.YkNorm Wt s ν k η g ^ (2 * (1 - θ)) * B.YkLamNorm Q Wt s ν k η g ^ (2 * θ) := by
-  obtain ⟨hN, hL⟩ := B.YkNorm_sq_eq Q Wt hg hs hν k
+  obtain ⟨hN, hL⟩ := B.YkNorm_sq_eq Q Wt hg hs hν.le k
   have hN0 := B.YkNorm_nonneg_ml Wt s ν k η g
   have hL0 := B.YkLamNorm_nonneg_ml Q Wt s ν k η g
   have key := sum_terms_le (miPairs k) (fun p ↦ miPairs (p.1.abs + p.2.abs))
     (fun p ↦ yCoeff ν k p.1 p.2) (fun q ↦ (YNormSq η (B.Dab Wt s q.1 q.2 g)).toReal)
     (fun q ↦ (B.YLamNormSq Q s η (B.Dab Wt s q.1 q.2 g)).toReal)
     (fun p ↦ ∫ X, bracket X ^ η * ∫ V, B.Dab Wt s p.1 p.2 f X V * B.Dab Wt s p.1 p.2 g X V)
-    h0 h1 hA (Nat.cast_nonneg k.factorial) (fun p ↦ yCoeff_nonneg_ml hν k p.1 p.2)
+    h0 h1 hA (Nat.cast_nonneg k.factorial) (fun p ↦ yCoeff_nonneg_ml hν.le k p.1 p.2)
     (fun _ ↦ ENNReal.toReal_nonneg) (fun _ ↦ ENNReal.toReal_nonneg)
     (fun p hp q hq ↦ mem_miPairs_iff_ml.2
       ((mem_miPairs_iff_ml.1 hq).trans (mem_miPairs_iff_ml.1 hp)))
@@ -647,7 +647,7 @@ theorem abs_YkInner_le_of_terms {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η
   unfold YkInner
   refine (Finset.abs_sum_le_sum_abs _ _).trans (le_trans (le_of_eq ?_) key)
   refine Finset.sum_congr rfl fun p _ ↦ ?_
-  rw [abs_mul, abs_of_nonneg (yCoeff_nonneg_ml hν k p.1 p.2)]
+  rw [abs_mul, abs_of_nonneg (yCoeff_nonneg_ml hν.le k p.1 p.2)]
 
 end Background
 

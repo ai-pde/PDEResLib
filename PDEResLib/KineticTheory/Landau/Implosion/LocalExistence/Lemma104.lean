@@ -138,7 +138,7 @@ def diffWeight (B' : Background) (s : ℝ) (h : PhaseFn) : PhaseFn :=
 
 /-- **BCGJVY Lemma 10.4, (10.25a)** (integration by parts, App. C.4): for smooth compactly
 supported `h`, `⟨Δ_W h, h⟩_{Y_{η̄}} = −‖⟨X⟩⟨V̊⟩²h‖²_{Y¹_{η̄}}`. -/
-theorem deltaW_inner (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (hν : 0 < ν)
+theorem deltaW_inner (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (hν : 0 ≤ ν)
     (h : PhaseFn) (hh : ContDiff ℝ (⊤ : ℕ∞) (fun p : Vel 3 × Vel 3 ↦ h p.1 p.2))
     (hsupp : HasCompactSupport (fun p : Vel 3 × Vel 3 ↦ h p.1 p.2)) :
     B'.YkInner Wt s ν 0 (etaBar B'.r) (deltaW B' Wt s ν h) h =
@@ -331,7 +331,7 @@ theorem deltaW_inner (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (hν : 
   have hcV : ∀ i : Fin 3, Background.yCoeff ν 1 0 (Pi.single i 1) = 1 := fun i ↦ by
     simp [Background.yCoeff, Implosion.Background.FMAux.miabs_zero,
         Implosion.Background.tt_abs_single, lwp_fact_zero]
-  rw [lwp_YkNormSq_toReal B' Wt s hν.le 1 η q hfin, lwp_miPairs_one,
+  rw [lwp_YkNormSq_toReal B' Wt s hν 1 η q hfin, lwp_miPairs_one,
     Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_insert (by decide),
     Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_insert (by decide),
     Finset.sum_singleton, hL]
@@ -363,7 +363,7 @@ theorem deltaW_inner_k (B : Background) (Wt : SpatialWeight) (ν : ℝ) (hν : 0
             Ck * (B'.YkNormSq Wt s ν k (etaBar B'.r) (diffWeight B' s h)).toReal) := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · refine ⟨0, fun B' _ s _ h hh hsupp ↦ ?_⟩
-    rw [deltaW_inner B' Wt s ν hν h hh hsupp, ite_eq_left rfl, add_zero]
+    rw [deltaW_inner B' Wt s ν hν.le h hh hsupp, ite_eq_left rfl, add_zero]
     have := ENNReal.toReal_nonneg
       (a := B'.YkNormSq Wt s ν (0 + 1) (etaBar B'.r) (diffWeight B' s h))
     linarith

@@ -68,22 +68,22 @@ theorem dx_mul (hf : DifferentiableAt ℝ (f t) x) (hg : DifferentiableAt ℝ (g
   simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
   ring
 
-/-- If `fun τ ↦ f τ x` is differentiable at `t` and `0 < f t x`, then `dt (fun τ y ↦ c * f τ y ^
+/-- If `fun τ ↦ f τ x` is differentiable at `t` and `f t x ≠ 0`, then `dt (fun τ y ↦ c * f τ y ^
 p) t x` equals `c * (p * f t x ^ (p - 1) * dt f t x)`. -/
 theorem dt_const_mul_rpow (c p : ℝ) (hf : DifferentiableAt ℝ (fun τ ↦ f τ x) t)
-    (hpos : 0 < f t x) :
+    (hpos : f t x ≠ 0) :
     dt (fun τ y ↦ c * f τ y ^ p) t x = c * (p * f t x ^ (p - 1) * dt f t x) := by
   simp only [dt]
-  rw [((hf.hasDerivAt.rpow_const (Or.inl hpos.ne')).const_mul c).deriv]
+  rw [((hf.hasDerivAt.rpow_const (Or.inl hpos)).const_mul c).deriv]
   ring
 
-/-- If `f t` is differentiable at `x` and `0 < f t x`, then `dx (fun τ y ↦ c * f τ y ^ p) t x k`
+/-- If `f t` is differentiable at `x` and `f t x ≠ 0`, then `dx (fun τ y ↦ c * f τ y ^ p) t x k`
 equals `c * (p * f t x ^ (p - 1) * dx f t x k)`. -/
-theorem dx_const_mul_rpow (c p : ℝ) (hf : DifferentiableAt ℝ (f t) x) (hpos : 0 < f t x)
+theorem dx_const_mul_rpow (c p : ℝ) (hf : DifferentiableAt ℝ (f t) x) (hpos : f t x ≠ 0)
     (k : Fin n) :
     dx (fun τ y ↦ c * f τ y ^ p) t x k = c * (p * f t x ^ (p - 1) * dx f t x k) := by
   simp only [dx]
-  rw [((hf.hasFDerivAt.rpow_const (Or.inl hpos.ne')).const_mul c).fderiv]
+  rw [((hf.hasFDerivAt.rpow_const (Or.inl hpos)).const_mul c).fderiv]
   simp only [_root_.smul_apply, smul_eq_mul]
 
 end Calculus
@@ -163,9 +163,9 @@ theorem isEulerAt_iff_isSoundSystemAt (hκ : 0 < κ) (hγ : 1 < γ) {ρ : ℝ �
     rw [hRδ]
   -- derivatives
   have eσt : dt (fun τ y ↦ soundVar κ γ (ρ τ y)) t x = A * (δ * P * dt ρ t x) :=
-    dt_const_mul_rpow A δ hρt hρ
+    dt_const_mul_rpow A δ hρt hρ.ne'
   have eσx : ∀ k, dx (fun τ y ↦ soundVar κ γ (ρ τ y)) t x k = A * (δ * P * dx ρ t x k) :=
-    dx_const_mul_rpow A δ hρx hρ
+    dx_const_mul_rpow A δ hρx hρ.ne'
   have e1 : ∀ k, dx (fun τ y ↦ ρ τ y * u τ y k) t x k =
       dx ρ t x k * u t x k + R * dx (fun τ y ↦ u τ y k) t x k := fun k ↦ dx_mul hρx (hux k) k
   have e2 : ∀ i, dt (fun τ y ↦ ρ τ y * u τ y i) t x =
@@ -176,7 +176,7 @@ theorem isEulerAt_iff_isSoundSystemAt (hκ : 0 < κ) (hγ : 1 < γ) {ρ : ℝ �
     rw [dx_mul (f := fun τ y ↦ ρ τ y * u τ y k) (g := fun τ y ↦ u τ y i) (hρx.mul (hux k))
       (hux i) k, e1]
   have e4 : ∀ i, dx (fun τ y ↦ κ * ρ τ y ^ γ) t x i = κ * (γ * R ^ (γ - 1) * dx ρ t x i) :=
-    dx_const_mul_rpow κ γ hρx hρ
+    dx_const_mul_rpow κ γ hρx hρ.ne'
   -- the identities
   set M := dt ρ t x + ∑ k, dx (fun τ y ↦ ρ τ y * u τ y k) t x k with hM
   set S := fun i ↦ dt (fun τ y ↦ u τ y i) t x + ∑ k, u t x k * dx (fun τ y ↦ u τ y i) t x k +

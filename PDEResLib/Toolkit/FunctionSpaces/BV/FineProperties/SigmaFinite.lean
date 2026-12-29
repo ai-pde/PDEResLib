@@ -106,9 +106,11 @@ private theorem measure_div_le_setLAverage (hu : AEStronglyMeasurable u μ)
     (.inl ENNReal.ofReal_ne_top), mul_comm]
   exact (mul_le_mul_right h2 _).trans h1
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- If `u` has at `x` a profile equal to `p` on a nonempty open cone and `u` stays away from `p`
 outside `T`, then the density of `T` at `x` is not `0`. -/
-theorem HasProfile.not_tendsto_density (hu : AEStronglyMeasurable u μ) (hw : StronglyMeasurable w)
+theorem HasProfile.not_tendsto_density [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (hu : AEStronglyMeasurable u μ) (hw : StronglyMeasurable w)
     (h : HasProfile μ u x w) {C : Set E} (hCo : IsOpen C) (hCn : C.Nonempty)
     (hC : ∀ t : ℝ, 0 < t → ∀ z ∈ C, t • z ∈ C) (hp : ∀ z ∈ C, w z = p) (hδ : 0 < δ)
     (hT : ∀ y ∉ T, δ ≤ ‖u y - p‖) :

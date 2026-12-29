@@ -163,13 +163,13 @@ variable [FiniteDimensional ℝ E] [BorelSpace E] {μ : Measure E}
   [μ.IsAddHaarMeasure] [CompleteSpace F] {k : ℕ} {f : E → F}
 
 /-- **Test functions are dense in `W^{k,p}(E)`**, quantitative form: for `f ∈ W^{k,p}(E)`,
-`1 ≤ p < ∞`, and `ε > 0` there is a test function `ψ ∈ 𝓓(E)` with `‖D^j ψ - D^j f‖_p ≤ ε` for all
+`1 ≤ p < ∞`, and `ε ≠ 0` there is a test function `ψ ∈ 𝓓(E)` with `‖D^j ψ - D^j f‖_p ≤ ε` for all
 `j ≤ k` (mollify, then cut off at infinity). -/
 theorem MemWkp.exists_testFunction_eLpNorm_sub_le (hf : MemWkp μ ⊤ p k f) (hp : 1 ≤ p)
-    (hp' : p ≠ ⊤) {ε : ℝ≥0∞} (hε : 0 < ε) :
+    (hp' : p ≠ ⊤) {ε : ℝ≥0∞} (hε : ε ≠ 0) :
     ∃ ψ : 𝓓((⊤ : Opens E), F), ∀ j ≤ k,
       eLpNorm (fun x ↦ iteratedFDeriv ℝ j ψ x - weakIteratedFDeriv μ ⊤ j f x) p μ ≤ ε := by
-  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε.ne'
+  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε
   -- mollification
   have hmoll : Tendsto (fun n : ℕ ↦ (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut) atTop (𝓝 0) :=
     (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
@@ -218,7 +218,7 @@ theorem MemWkp.exists_testFunction_tendsto (hf : MemWkp μ ⊤ p k f) (hp : 1 �
       Tendsto (fun n ↦ eLpNorm (fun x ↦ iteratedFDeriv ℝ j (φ n) x -
         weakIteratedFDeriv μ ⊤ j f x) p μ) atTop (𝓝 0) := by
   choose φ hφ using fun n : ℕ ↦ hf.exists_testFunction_eLpNorm_sub_le hp hp'
-    (ENNReal.ofReal_pos.2 (Nat.one_div_pos_of_nat (n := n) (α := ℝ)))
+    (ENNReal.ofReal_pos.2 (Nat.one_div_pos_of_nat (n := n) (α := ℝ))).ne'
   refine ⟨φ, fun j hj ↦ tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ?_
     (fun _ ↦ bot_le) fun n ↦ hφ n j hj⟩
   simpa using ENNReal.tendsto_ofReal (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))

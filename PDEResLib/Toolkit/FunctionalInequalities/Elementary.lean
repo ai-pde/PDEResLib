@@ -110,21 +110,21 @@ theorem rpow_sub_rpow_le_mul {a b s : ℝ} (hb : 0 < b) (hab : b ≤ a) (hs : 1 
     rw [has]; field_simp; ring
   linarith
 
-/-- Power differences at a positive base for exponents in `(0, 1]`
+/-- Power differences at a positive base for exponents in `[0, 1]`
 (He, *Sharp bounds for Boltzmann and Landau collision operators*, Proposition 2.1). -/
 theorem abs_rpow_sub_rpow_le_mul_of_le_one {a b p : ℝ}
-    (ha : 0 ≤ a) (hb : 0 < b) (hp : 0 < p) (hp1 : p ≤ 1) :
+    (ha : 0 ≤ a) (hb : 0 < b) (hp : 0 ≤ p) (hp1 : p ≤ 1) :
     |a ^ p - b ^ p| ≤ |a - b| * b ^ (p - 1) := by
   have ht : 0 ≤ a / b := div_nonneg ha hb.le
   have h : |(a / b) ^ p - 1| ≤ |a / b - 1| := by
     rcases le_total (a / b) 1 with hle | hge
-    · have h₁ : (a / b) ^ p ≤ 1 := by simpa using Real.rpow_le_rpow ht hle hp.le
+    · have h₁ : (a / b) ^ p ≤ 1 := by simpa using Real.rpow_le_rpow ht hle hp
       have h₂ : a / b ≤ (a / b) ^ p := by
-        simpa using Real.rpow_le_rpow_of_exponent_ge' ht hle hp.le hp1
+        simpa using Real.rpow_le_rpow_of_exponent_ge' ht hle hp hp1
       rwa [abs_of_nonpos (sub_nonpos.mpr h₁), abs_of_nonpos (sub_nonpos.mpr hle),
         neg_sub, neg_sub, sub_le_sub_iff_left]
     · have h₁ : 1 ≤ (a / b) ^ p := by
-        simpa using Real.rpow_le_rpow zero_le_one hge hp.le
+        simpa using Real.rpow_le_rpow zero_le_one hge hp
       have h₂ : (a / b) ^ p ≤ a / b := by
         simpa using Real.rpow_le_rpow_of_exponent_le hge hp1
       rwa [abs_of_nonneg (sub_nonneg.mpr h₁), abs_of_nonneg (sub_nonneg.mpr hge),
@@ -176,7 +176,7 @@ theorem abs_rpow_sub_rpow_le_mul_add_of_one_le {a b p : ℝ}
 /-- Proposition 2.1 of He for `0 < p ≤ 1`, with `p = 2ϖ`. -/
 theorem abs_norm_rpow_sub_norm_rpow_le_mul_of_le_one
     {E : Type*} [SeminormedAddCommGroup E] {x y : E} {p : ℝ}
-    (hy : 0 < ‖y‖) (hp : 0 < p) (hp1 : p ≤ 1) :
+    (hy : 0 < ‖y‖) (hp : 0 ≤ p) (hp1 : p ≤ 1) :
     |‖x‖ ^ p - ‖y‖ ^ p| ≤ ‖x - y‖ * ‖y‖ ^ (p - 1) :=
   (abs_rpow_sub_rpow_le_mul_of_le_one (norm_nonneg x) hy hp hp1).trans
     (mul_le_mul_of_nonneg_right (abs_norm_sub_norm_le x y) (Real.rpow_nonneg hy.le _))

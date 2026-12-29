@@ -88,9 +88,9 @@ theorem smulLeftCLM_bracketWeight_apply [NormedSpace ℂ F] (ℓ : ℝ) (g : �
   rw [SchwartzMap.smulLeftCLM_apply_apply (hasTemperateGrowth_bracketWeight ℓ), bracketWeight_eq,
     Complex.coe_smul]
 
-omit [CompleteSpace F] in
+omit [CompleteSpace F] [InnerProductSpace ℂ F] in
 /-- `‖⟨v⟩^ℓ g‖_{L²}` for a Schwartz function `g`. -/
-theorem enorm_toLp_smulLeftCLM_bracketWeight (ℓ : ℝ) (g : 𝓢(E, F)) :
+theorem enorm_toLp_smulLeftCLM_bracketWeight [NormedSpace ℂ F] (ℓ : ℝ) (g : 𝓢(E, F)) :
     ‖(SchwartzMap.smulLeftCLM F (bracketWeight ℓ) g).toLp 2 (volume : Measure E)‖ₑ =
       eLpNorm (fun x ↦ bracket x ^ ℓ • g x) 2 volume := by
   rw [Lp.eNorm_def]
@@ -198,9 +198,9 @@ section Inverse
 
 variable (m ℓ : ℝ)
 
-omit [CompleteSpace F] in
+omit [CompleteSpace F] [InnerProductSpace ℂ F] in
 /-- `SchwartzMap.toLpCLM ℂ F 2 (volume : Measure E)` has dense range. -/
-theorem denseRange_toLpCLM_two :
+theorem denseRange_toLpCLM_two [NormedSpace ℂ F] :
     DenseRange (SchwartzMap.toLpCLM ℂ F 2 (volume : Measure E)) := by
   have h := SchwartzMap.denseRange_toLpCLM (E := E) (F := F) (p := 2) (μ := volume) (by simp)
   have e : ⇑(SchwartzMap.toLpCLM ℂ F 2 (volume : Measure E)) =
@@ -225,9 +225,11 @@ def ofBracketBesselSchwartz : 𝓢(E, F) →ₗ[ℂ] WeightedBesselPotentialSpac
     simp only [map_smul, WeightedBesselPotentialSpace.toDistribution_ofSchwartz,
       WeightedBesselPotentialSpace.toDistribution_smul, RingHom.id_apply]
 
+omit [InnerProductSpace ℂ F] in
 /-- `SchwartzMap.fourierMultiplierCLM F (bracketWeight m) (SchwartzMap.fourierMultiplierCLM F
 (bracketWeight (-m)) g)` equals `g`. -/
-theorem fourierMultiplierCLM_bracketWeight_fourierMultiplierCLM_bracketWeight_neg (g : 𝓢(E, F)) :
+theorem fourierMultiplierCLM_bracketWeight_fourierMultiplierCLM_bracketWeight_neg [NormedSpace ℂ F]
+    (g : 𝓢(E, F)) :
     SchwartzMap.fourierMultiplierCLM F (bracketWeight m)
       (SchwartzMap.fourierMultiplierCLM F (bracketWeight (-m)) g) = g :=
   BesselPotentialSpace.fourierMultiplierCLM_bessel_neg m g
@@ -395,8 +397,10 @@ theorem bracketBesselLp_eq_iff {u : WeightedBesselPotentialSpace E F m ℓ 2}
 
 /-! ### Monotonicity in the weight -/
 
+omit [InnerProductSpace ℂ F] in
 /-- Multiplication of an `L²` function by `⟨v⟩^a`, `a ≤ 0`, is an `L²` function of smaller norm. -/
-theorem exists_lp_smulLeftCLM_bracketWeight {a : ℝ} (ha : a ≤ 0) (k : Lp F 2 (volume : Measure E)) :
+theorem exists_lp_smulLeftCLM_bracketWeight [NormedSpace ℂ F]
+    {a : ℝ} (ha : a ≤ 0) (k : Lp F 2 (volume : Measure E)) :
     ∃ k' : Lp F 2 (volume : Measure E),
       smulLeftCLM F (bracketWeight a) (k : 𝓢'(E, F)) = k' ∧ ‖k'‖ ≤ ‖k‖ := by
   have hle : ∀ x, ‖bracketWeight a x • k x‖ ≤ ‖k x‖ := fun x ↦ by

@@ -138,9 +138,11 @@ section Classical
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- Integration by parts along a vector `v` for `C¹` functions, one of them compactly
 supported: `∫ f ∂_v g = -∫ (∂_v f) g`. -/
-theorem integral_mul_fderiv_eq_neg_of_hasCompactSupport {f g : E → ℝ} (hf : ContDiff ℝ 1 f)
+theorem integral_mul_fderiv_eq_neg_of_hasCompactSupport [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {f g : E → ℝ} (hf : ContDiff ℝ 1 f)
     (hg : ContDiff ℝ 1 g) (hgc : HasCompactSupport g) (v : E) :
     ∫ x, f x * fderiv ℝ g x v ∂μ = -∫ x, fderiv ℝ f x v * g x ∂μ := by
   have hDf : Continuous fun x ↦ fderiv ℝ f x v :=
@@ -153,17 +155,19 @@ theorem integral_mul_fderiv_eq_neg_of_hasCompactSupport {f g : E → ℝ} (hf : 
     ((hf.continuous.mul hg.continuous).integrable_of_hasCompactSupport hgc.mul_left)
     (fun x _ ↦ hf.differentiable one_ne_zero x) (fun x _ ↦ hg.differentiable one_ne_zero x)
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- `∂_v (∂_w φ) = D²φ (v, w)` for `φ ∈ C²`. -/
-theorem fderiv_fderiv_apply_eq {φ : E → ℝ} (hφ : ContDiff ℝ 2 φ) (x v w : E) :
+theorem fderiv_fderiv_apply_eq [NormedSpace ℝ E] {φ : E → ℝ} (hφ : ContDiff ℝ 2 φ) (x v w : E) :
     fderiv ℝ (fun y ↦ fderiv ℝ φ y w) x v = fderiv ℝ (fderiv ℝ φ) x v w := by
   rw [fderiv_clm_apply ((hφ.fderiv_right (m := 1) (by norm_num)).differentiable
     one_ne_zero x) (differentiableAt_const _)]
   simp
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- **The Laplacian–Hessian identity for one pair of directions**: for `φ ∈ C³_c(E)` and
 `v, w ∈ E`, `∫ D²φ(v, v) D²φ(w, w) = ∫ D²φ(v, w)²` (two integrations by parts). -/
-theorem integral_fderiv_fderiv_mul_eq {φ : E → ℝ} (hφ : ContDiff ℝ 3 φ)
+theorem integral_fderiv_fderiv_mul_eq [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {φ : E → ℝ} (hφ : ContDiff ℝ 3 φ)
     (hφc : HasCompactSupport φ) (v w : E) :
     ∫ x, fderiv ℝ (fderiv ℝ φ) x v v * fderiv ℝ (fderiv ℝ φ) x w w ∂μ =
       ∫ x, (fderiv ℝ (fderiv ℝ φ) x v w) ^ 2 ∂μ := by
@@ -293,9 +297,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {Ω : Opens E}
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [μ.IsAddHaarMeasure] in
+omit [InnerProductSpace ℝ E] in
 /-- Convergence in `Lᵖ` of multilinear-map-valued functions implies convergence in `Lᵖ` of their
 values at fixed vectors. -/
-theorem tendsto_eLpNorm_apply_sub {α : Type*} {m₀ : MeasurableSpace α} {ν : Measure α}
+theorem tendsto_eLpNorm_apply_sub [NormedSpace ℝ E]
+    {α : Type*} {m₀ : MeasurableSpace α} {ν : Measure α}
     {p : ℝ≥0∞} {j : ℕ} {D : ℕ → α → E [×j]→L[ℝ] ℝ} {D₀ : α → E [×j]→L[ℝ] ℝ}
     (m : Fin j → E)
     (h : Tendsto (fun n ↦ eLpNorm (fun x ↦ D n x - D₀ x) p ν) atTop (𝓝 0)) :

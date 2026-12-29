@@ -110,7 +110,7 @@ theorem exists_galerkin_hyperbolic (hb : HyperbolicForm G b M γ) {T : ℝ} (hT 
 /-- **Energy bound** (adapted from pde_ai's `galerkin_bound_L2_pointwise`): Grönwall
 (`AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral`) on `η = ‖ι uₘ‖² = Σ yₖ²`, with
 `η' = 2⟪f, ι uₘ⟫ − 2 b(t; ι uₘ, uₘ) ≤ (2|γ| + 1) η + ‖f‖²`. -/
-theorem galerkin_hyperbolic_energy (hb : HyperbolicForm G b M γ) {T : ℝ} (hT : 0 < T) {f : ℝ → H}
+theorem galerkin_hyperbolic_energy (hb : HyperbolicForm G b M γ) {T : ℝ} (hT : 0 ≤ T) {f : ℝ → H}
     (hf : MemLp f 2 (volume.restrict (Ioc (0 : ℝ) T))) (u₀ : H) {m : ℕ} {y : ℝ → Fin m → ℝ}
     (hy0 : y 0 = B.coeffH m u₀)
     (hyac : ∀ k, AbsolutelyContinuousOnInterval (fun t ↦ y t k) 0 T)
@@ -126,7 +126,7 @@ theorem galerkin_hyperbolic_energy (hb : HyperbolicForm G b M γ) {T : ℝ} (hT 
     rw [hηeq]
     exact AbsolutelyContinuousOnInterval.sum _ fun k _ ↦ (hyac k).fun_mul (hyac k)
   have hφint : IntervalIntegrable (fun t ↦ ‖f t‖ ^ 2) volume 0 T :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 hf.norm.integrable_sq
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hT).2 hf.norm.integrable_sq
   have hineq : ∀ᵐ t ∂(volume.restrict (Icc (0:ℝ) T)),
       deriv η t ≤ (2 * |γ| + 1) * η t + ‖f t‖ ^ 2 := by
     filter_upwards [hyd] with t ht
@@ -156,7 +156,7 @@ theorem galerkin_hyperbolic_energy (hb : HyperbolicForm G b M γ) {T : ℝ} (hT 
   have hδ : η 0 ≤ ‖u₀‖ ^ 2 := by
     simp only [η, hy0]
     exact pow_le_pow_left₀ (norm_nonneg _) (B.norm_projH_le m u₀) 2
-  exact AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral hT.le (by positivity) hηac hφint
+  exact AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral hT (by positivity) hηac hφint
       hineq
     (fun t _ ↦ sq_nonneg _) hδ (sq_nonneg _)
 
@@ -265,7 +265,7 @@ theorem lhs_eq_integral {T : ℝ} (hT : 0 ≤ T) (φ : ℝ → ℝ) (z : ℝ →
 
 /-- The Galerkin equation tested against `φ(t) wₖ` (`k < m`), after integration by parts
 (`AbsolutelyContinuousOnInterval.integral_mul_deriv_eq_deriv_mul`). -/
-theorem galerkin_hyperbolic_tested (hb : HyperbolicForm G b M γ) {T : ℝ} (hT : 0 < T) {f : ℝ → H}
+theorem galerkin_hyperbolic_tested (hb : HyperbolicForm G b M γ) {T : ℝ} (hT : 0 ≤ T) {f : ℝ → H}
     (hf : MemLp f 2 (volume.restrict (Ioc (0 : ℝ) T))) (u₀ : H) {m : ℕ} {y : ℝ → Fin m → ℝ}
     (hyc : Continuous y) (hy0 : y 0 = B.coeffH m u₀)
     (hyac : ∀ k, AbsolutelyContinuousOnInterval (fun t ↦ y t k) 0 T)
@@ -290,7 +290,7 @@ theorem galerkin_hyperbolic_tested (hb : HyperbolicForm G b M γ) {T : ℝ} (hT 
           (⟪f t, G.ι (B.w k)⟫ - b t (G.ι (B.approx (y t))) (B.w k)) * φ t := by
     refine intervalIntegral.integral_congr_ae ?_
     filter_upwards [(ae_restrict_iff' measurableSet_Icc).1 hyd] with t ht htI
-    rw [uIoc_of_le hT.le] at htI
+    rw [uIoc_of_le hT] at htI
     rw [(ht (Ioc_subset_Icc_self htI) kk).deriv]
   have hF := integrable_cont_mul hφ.1.continuous (integrable_inner_of_memLp hf (G.ι (B.w k)))
   have hB := integrable_cont_mul hφ.1.continuous
@@ -300,8 +300,8 @@ theorem galerkin_hyperbolic_tested (hb : HyperbolicForm G b M γ) {T : ℝ} (hT 
       = (∫ t in (0:ℝ)..T, φ t * ⟪f t, G.ι (B.w k)⟫)
         - ∫ t in (0:ℝ)..T, φ t * b t (G.ι (B.approx (y t))) (B.w k) := by
     rw [← intervalIntegral.integral_sub
-      ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 hF)
-      ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2 hB)]
+      ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT).2 hF)
+      ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT).2 hB)]
     congr 1; funext t; ring
   have hT0 : φ T = 0 := hφ.2 T le_rfl
   have h0 : y 0 kk = ⟪u₀, G.ι (B.w k)⟫ := by rw [hy0]; rfl

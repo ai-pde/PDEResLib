@@ -121,9 +121,10 @@ theorem smulLeftCLM_bracketWeight_smulLeftCLM_bracketWeight (ℓ ℓ' : ℝ) (f 
   rw [smulLeftCLM_smulLeftCLM_apply (hasTemperateGrowth_bracketWeight ℓ)
     (hasTemperateGrowth_bracketWeight ℓ'), bracketWeight_mul_bracketWeight]
 
+omit [InnerProductSpace ℝ E] in
 /-- `smulLeftCLM F (bracketWeight 0) f` equals `f`. -/
 @[simp]
-theorem smulLeftCLM_bracketWeight_zero (f : 𝓢'(E, F)) :
+theorem smulLeftCLM_bracketWeight_zero [NormedSpace ℝ E] (f : 𝓢'(E, F)) :
     smulLeftCLM F (bracketWeight 0) f = f := by
   rw [bracketWeight_zero, smulLeftCLM_const, one_smul]
 
@@ -653,10 +654,11 @@ theorem _root_.PDEResLib.inner_bracketWeight_smul_bracketWeight_neg_smul (a : �
     ← mul_assoc, ← Complex.ofReal_mul, ← Real.rpow_add (bracket_pos v), add_neg_cancel,
     Real.rpow_zero, Complex.ofReal_one, one_mul]
 
-omit [CompleteSpace F'] in
+omit [CompleteSpace F'] [InnerProductSpace ℂ F'] in
 /-- `𝓕 (SchwartzMap.fourierMultiplierCLM F' (bracketWeight a) f) ξ` equals `bracketWeight a ξ • 𝓕
 f ξ`. -/
-theorem _root_.PDEResLib.fourier_fourierMultiplierCLM_bracketWeight [CompleteSpace F'] (a : ℝ)
+theorem _root_.PDEResLib.fourier_fourierMultiplierCLM_bracketWeight [NormedSpace ℂ F']
+    [CompleteSpace F'] (a : ℝ)
     (f : 𝓢(E, F')) (ξ : E) :
     𝓕 (SchwartzMap.fourierMultiplierCLM F' (bracketWeight a) f) ξ = bracketWeight a ξ • 𝓕 f ξ := by
   rw [SchwartzMap.fourierMultiplierCLM_apply, FourierTransform.fourier_fourierInv_eq,

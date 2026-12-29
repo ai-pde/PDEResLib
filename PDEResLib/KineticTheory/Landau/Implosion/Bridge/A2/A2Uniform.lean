@@ -15,7 +15,7 @@ Duhamel integral (`iteratedFDeriv_intervalIntegral`), so all `X`-derivatives of 
 are bounded by `K · (|α| + sup_{[0,T]} |c| + Σ_{m<j} sup_{[0,T]} |c^{(m)}|)`; the `Xⁿ_η` norm of a
 field supported in a fixed ball is controlled by such pointwise bounds (`XnNorm_le_of_ball`).
 The main result is `uniform_bound_reUfn`; with `abs_kCoef_le_bar` (`|cᵢ(f)| ≲ ‖f‖_{X⁰_{η̄}}`)
-it gives `A2_uniform` in `A2Main.exists_A2_full`.
+it gives `A2_uniform` in `exists_A2_full`.
 -/
 
 open PDEResLib (bracket bracket_pos continuous_bracket_rpow)

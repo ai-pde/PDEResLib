@@ -16,7 +16,7 @@ for every `C¹` diffeomorphism `U → Φ(U)`.
 
 * `PDEResLib.tendsto_lintegral_normed_convolution_comp_sub`: mollifications `ρₙ ⋆ g` of
   `g ∈ L¹_loc(V)` converge to `g` in `L¹(Φ(K))`, hence `(ρₙ ⋆ g) ∘ Φ → g ∘ Φ` in `L¹(K)`.
-* `PDEResLib.LocallyIntegrableOn.comp_of_map_le`: `g ∘ Φ ∈ L¹_loc(U)` for `g ∈ L¹_loc(V)`.
+* `MeasureTheory.LocallyIntegrableOn.comp_of_map_le`: `g ∘ Φ ∈ L¹_loc(U)` for `g ∈ L¹_loc(V)`.
 * **Chain rule**: `PDEResLib.HasWeakFDeriv.comp_contDiffOn`; for `E' = E` with an injective `Φ`
   with invertible differential, `PDEResLib.HasWeakFDeriv.comp_of_det_ne_zero`.
 * `PDEResLib.HasWeakFDeriv.weakFDeriv_comp_ae_eq`: `D (u ∘ Φ) = Du(Φ ·) ∘ DΦ` a.e. on `U` for the

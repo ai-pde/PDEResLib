@@ -10,8 +10,8 @@ import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Rad
   (`Toolkit/FunctionalAnalysis/ClosableOperator.lean`), if
   `(λ − A)(D(A))` is dense for some `λ > ω` then `λ − Ā` is onto (`‖(λ − A)x‖ ≥ (λ − ω)‖x‖`, so
   approximate solutions converge and the limit lies in the graph of `Ā`).
-* `xNormSq_le_hkNormSq`: on test fields, `‖W‖²_{X^{2k}_η} ≲ ‖W‖²_{H^{2k}_{⟨X⟩^{η+4k}}}` (the K5
-  space at level `2k` with the weight `⟨X⟩^{η+4k}` (`ContinuousWeight.bracketRpow`) embeds in
+* `exists_xNormSq_le_hkNormSq`: on test fields, `‖W‖²_{X^{2k}_η} ≲ ‖W‖²_{H^{2k}_{⟨X⟩^{η+4k}}}` (the
+  K5 space at level `2k` with the weight `⟨X⟩^{η+4k}` (`ContinuousWeight.bracketRpow`) embeds in
   `X^{2k}_η`; `φ₁ ≲ ⟨X⟩`).
 * `exists_test_resolvent_approx`: approximate solutions of `(λ − L_E)U = V` by test functions in
   `H^{2k}_{⟨X⟩^{η+4k}}` (K5 generation: `R(λ)V` lies in the closure of `L_E` on test functions);

@@ -105,9 +105,9 @@ theorem weight_le (k : ℕ) {x x₀ : V} (y : V) (hx : x ∈ Metric.ball x₀ 1)
   rw [← div_eq_mul_inv, le_div_iff₀ (by positivity), inv_mul_le_iff₀ (by positivity)]
   exact h1
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- Decay of the derivative of a Schwartz function. -/
-theorem exists_fderiv_decay (φ : 𝓢(V, ℂ)) (k : ℕ) :
+theorem exists_fderiv_decay [NormedSpace ℝ V] (φ : 𝓢(V, ℂ)) (k : ℕ) :
     ∃ S : ℝ, 0 ≤ S ∧ ∀ w : V, ‖fderiv ℝ φ w‖ ≤ S * weight k w := by
   refine ⟨2 ^ k * (Finset.Iic (k, 0)).sup (fun m ↦ SchwartzMap.seminorm ℝ m.1 m.2)
     (SchwartzMap.fderivCLM ℝ V ℂ φ), mul_nonneg (by positivity) (apply_nonneg _ _), fun w ↦ ?_⟩
@@ -425,11 +425,12 @@ theorem exists_commutator_lowFn_le :
     _ = _ := by rw [hmom]
 
 /-- Blocks commute with derivatives. -/
-theorem blockFn_fderiv (j : ℕ) (e : V) {g : V → ℂ} (hg : ContDiff ℝ 1 g) (hgr : MemLp g r volume)
+theorem blockFn_fderiv (j : ℕ) (e : V) {g : V → ℂ} (hg : Differentiable ℝ g)
+    (hgr : MemLp g r volume)
     (hdg : MemLp (fun y ↦ fderiv ℝ g y e) r volume) :
     χ.blockFn j (fun y ↦ fderiv ℝ g y e) = fun x ↦ fderiv ℝ (χ.blockFn j g) x e := by
   funext x
-  exact (MomentsAux.conv_fderiv_eq _ e (hg.differentiable one_ne_zero) hgr hdg x).trans
+  exact (MomentsAux.conv_fderiv_eq _ e hg hgr hdg x).trans
     (MomentsAux.fderiv_conv_apply _ hgr x e).symm
 
 /-- **Bernstein for derivatives**: blocks are smooth and

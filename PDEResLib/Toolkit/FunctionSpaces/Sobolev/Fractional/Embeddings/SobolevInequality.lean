@@ -99,10 +99,10 @@ theorem tsum_le_of_le_half {B x : ℕ → ℝ≥0∞} {K : ℝ≥0∞}
     _ ≤ 2 * B 0 + 2 * K * ∑ k ∈ Finset.range n, x k := key n
     _ ≤ 2 * B 0 + 2 * K * ∑' k, x k := by gcongr; exact sum_le_tsum _
 
-/-- The elementary inequality behind the dyadic lemma: for `b ≤ a < ∞`, `δ < ∞`, `0 < σ < 1`,
+/-- The elementary inequality behind the dyadic lemma: for `b ≤ a < ∞`, `δ < ∞`, `0 ≤ σ < 1`,
 `b^{1−σ} ≤ δ^{−σ} b / a^σ + δ^{1−σ} a^{1−σ}` (split according to `b ≤ δ a` or `b > δ a`). -/
 theorem rpow_one_sub_le {a b δ : ℝ≥0∞} {σ : ℝ} (hba : b ≤ a) (ha : a ≠ ⊤) (hδ : δ ≠ ⊤)
-    (hσ0 : 0 < σ) (hσ1 : σ < 1) :
+    (hσ0 : 0 ≤ σ) (hσ1 : σ < 1) :
     b ^ (1 - σ) ≤ (δ ^ σ)⁻¹ * (b / a ^ σ) + δ ^ (1 - σ) * a ^ (1 - σ) := by
   rcases le_or_gt b (δ * a) with hb | hb
   · refine le_add_left ?_
@@ -112,11 +112,11 @@ theorem rpow_one_sub_le {a b δ : ℝ≥0∞} {σ : ℝ} (hba : b ≤ a) (ha : a
     have hbt : b ≠ ⊤ := ne_top_of_le_ne_top ha hba
     calc b ^ (1 - σ) = b / b ^ σ := by
           rw [ENNReal.rpow_sub _ _ (pos_of_gt hb).ne' hbt, ENNReal.rpow_one]
-      _ ≤ b / (δ * a) ^ σ := ENNReal.div_le_div_left (ENNReal.rpow_le_rpow hb.le hσ0.le) _
+      _ ≤ b / (δ * a) ^ σ := ENNReal.div_le_div_left (ENNReal.rpow_le_rpow hb.le hσ0) _
       _ = (δ ^ σ)⁻¹ * (b / a ^ σ) := by
-          rw [ENNReal.mul_rpow_of_nonneg _ _ hσ0.le, div_eq_mul_inv, div_eq_mul_inv,
-            ENNReal.mul_inv (Or.inr (ENNReal.rpow_ne_top_of_nonneg hσ0.le ha))
-              (Or.inl (ENNReal.rpow_ne_top_of_nonneg hσ0.le hδ))]
+          rw [ENNReal.mul_rpow_of_nonneg _ _ hσ0, div_eq_mul_inv, div_eq_mul_inv,
+            ENNReal.mul_inv (Or.inr (ENNReal.rpow_ne_top_of_nonneg hσ0 ha))
+              (Or.inl (ENNReal.rpow_ne_top_of_nonneg hσ0 hδ))]
           ring
 
 end Elementary
@@ -409,24 +409,30 @@ variable (μ) in
 private def dyadicConst (s P : ℝ) : ℝ≥0∞ :=
   2 ^ P * (dyadicRatio P (s * P / n) ^ (s * P / n))⁻¹ * (2 / μ (ball 0 1)) ^ (1 + s * P / n)
 
+omit [μ.IsAddHaarMeasure] in
 /-- `2 / μ (ball (0 : E) 1)` is nonzero. -/
-private theorem two_div_measure_ball_ne_zero : 2 / μ (ball (0 : E) 1) ≠ 0 :=
+private theorem two_div_measure_ball_ne_zero [IsFiniteMeasureOnCompacts μ] :
+    2 / μ (ball (0 : E) 1) ≠ 0 :=
   (ENNReal.div_pos two_ne_zero measure_ball_lt_top.ne).ne'
 
-omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- `2 / μ (ball (0 : E) 1)` is finite. -/
-private theorem two_div_measure_ball_ne_top : 2 / μ (ball (0 : E) 1) ≠ ⊤ :=
+private theorem two_div_measure_ball_ne_top [μ.IsOpenPosMeasure] : 2 / μ (ball (0 : E) 1) ≠ ⊤ :=
   ENNReal.div_ne_top ENNReal.ofNat_ne_top (measure_ball_pos μ 0 one_pos).ne'
 
+omit [μ.IsAddHaarMeasure] in
 /-- `dyadicConst μ s P` is nonzero. -/
-private theorem dyadicConst_ne_zero (s P : ℝ) : dyadicConst μ s P ≠ 0 :=
+private theorem dyadicConst_ne_zero [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    (s P : ℝ) : dyadicConst μ s P ≠ 0 :=
   mul_ne_zero (mul_ne_zero (two_rpow_ne_zero _) (ENNReal.inv_ne_zero.2
     (ENNReal.rpow_ne_top_of_ne_zero (dyadicRatio_ne_zero _ _) (dyadicRatio_ne_top _ _))))
     (ENNReal.rpow_pos (pos_iff_ne_zero.2 two_div_measure_ball_ne_zero)
       two_div_measure_ball_ne_top).ne'
 
+omit [μ.IsAddHaarMeasure] in
 /-- `dyadicConst μ s P` is finite. -/
-private theorem dyadicConst_ne_top (s P : ℝ) : dyadicConst μ s P ≠ ⊤ :=
+private theorem dyadicConst_ne_top [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    (s P : ℝ) : dyadicConst μ s P ≠ ⊤ :=
   ENNReal.mul_ne_top (ENNReal.mul_ne_top (two_rpow_ne_top _) (ENNReal.inv_ne_top.2
     (ENNReal.rpow_pos (pos_iff_ne_zero.2 (dyadicRatio_ne_zero _ _))
       (dyadicRatio_ne_top _ _)).ne'))
@@ -524,7 +530,7 @@ private theorem lintegral_rpow_le_of_base [Nontrivial E] (hp : 1 ≤ p) (hs : 0 
       _ ≤ 2 ^ P * t k ^ P * ((δ ^ σ)⁻¹ * (a (k + 1) / a k ^ σ) +
             δ ^ (1 - σ) * a k ^ (1 - σ)) := by
           gcongr
-          exact rpow_one_sub_le (ha_anti k) (ha_top k) (dyadicRatio_ne_top _ _) hσ0 hσ1
+          exact rpow_one_sub_le (ha_anti k) (ha_top k) (dyadicRatio_ne_top _ _) hσ0.le hσ1
       _ = 2 ^ P * (δ ^ σ)⁻¹ * (t k ^ P * (a (k + 1) / a k ^ σ)) +
             (2 ^ P * δ ^ (1 - σ)) * B k := by
           simp only [hB]; ring

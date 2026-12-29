@@ -53,9 +53,11 @@ local notation "n" => (Module.finrank ℝ E : ℝ)
 
 /-! ### The translation form on a measurable set -/
 
+omit [μ.IsAddHaarMeasure] in
 /-- **The translation form on a measurable set** `Ω`, `0 < p < ∞`, `g` a.e. strongly measurable
 on `Ω`: `[g]_{W^{s,p}(Ω)}ᵖ = ∫ (∫_{Ω ∩ (Ω - h)} ‖g(x + h) - g(x)‖ᵖ dμ(x)) / ‖h‖^{n+sp} dμ(h)`. -/
-theorem fracDiffENorm_rpow_eq_lintegral_translation_restrict {Ω : Set E} (hΩ : MeasurableSet Ω)
+theorem fracDiffENorm_rpow_eq_lintegral_translation_restrict [SigmaFinite μ] [μ.IsAddLeftInvariant]
+    {Ω : Set E} (hΩ : MeasurableSet Ω)
     (hp0 : p ≠ 0) (hp : p ≠ ⊤) {g : E → G} (hg : AEStronglyMeasurable g (μ.restrict Ω)) :
     fracDiffENorm μ Ω p s g ^ p.toReal = ∫⁻ h,
       (∫⁻ x in Ω ∩ (· + h) ⁻¹' Ω, ‖g (x + h) - g x‖ₑ ^ p.toReal ∂μ) /
@@ -113,10 +115,12 @@ theorem fracDiffENorm_rpow_eq_lintegral_translation_restrict {Ω : Set E} (hΩ :
             ((hm.comp_measurable (measurable_add_const h)).sub hm).eNorm.pow_const _),
           div_eq_mul_inv]
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Seminorm from translation differences on a set**: if
 `‖g(· + h) - g‖_{Lᵖ(Ω ∩ (Ω - h))} ≤ φ(h)` for every `h`, then
 `[g]_{W^{s,p}(Ω)}ᵖ ≤ ∫ φ(h)ᵖ / ‖h‖^{n+sp} dμ(h)` (`Ω` measurable, `0 < p < ∞`). -/
-theorem fracDiffENorm_rpow_le_of_translation_restrict {Ω : Set E} (hΩ : MeasurableSet Ω)
+theorem fracDiffENorm_rpow_le_of_translation_restrict [SigmaFinite μ] [μ.IsAddLeftInvariant]
+    {Ω : Set E} (hΩ : MeasurableSet Ω)
     (hp0 : p ≠ 0) (hp : p ≠ ⊤) {g : E → G} (hg : AEStronglyMeasurable g (μ.restrict Ω))
     {φ : E → ℝ≥0∞}
     (hφ : ∀ h, eLpNorm (fun x ↦ g (x + h) - g x) p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) ≤ φ h) :

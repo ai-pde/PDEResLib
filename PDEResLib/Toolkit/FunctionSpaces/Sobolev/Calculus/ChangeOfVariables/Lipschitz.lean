@@ -31,7 +31,7 @@ Let `E`, `E'` be finite-dimensional real normed spaces with additive Haar measur
   `PDEResLib.MemWkp.weakFDeriv_comp_lipschitzOnWith_ae_eq`,
   `PDEResLib.MemWkp.eLpNorm_weakFDeriv_comp_lipschitzOnWith_le`.
 * `PDEResLib.MemWkp.comp_lipschitzOnWith_of_leftInvOn`,
-  `PDEResLib.MemWkp.eLpNorm_comp_lipschitzOnWith_of_leftInvOn_le`,
+  `PDEResLib.eLpNorm_comp_le_of_leftInvOn_of_lipschitzOnWith`,
   `PDEResLib.MemWkp.eLpNorm_weakFDeriv_comp_lipschitzOnWith_of_leftInvOn_le`: bi-Lipschitz
   invariance of `W^{1,p}` with explicit constants.
 
@@ -331,7 +331,8 @@ whole space. -/
 private theorem map_restrict_le_of_leftInvOn' (hT : LipschitzOnWith L T U)
     (hS : LipschitzOnWith L' S V) (hmaps : MapsTo T U V) (hleft : LeftInvOn S T U) :
     (μ.restrict U).map T ≤ ENNReal.ofReal ((L' : ℝ) ^ finrank ℝ E) • μ :=
-  (map_restrict_le_of_leftInvOn_of_lipschitzOnWith U.isOpen V.isOpen hT.continuousOn hS hmaps
+  (map_restrict_le_of_leftInvOn_of_lipschitzOnWith U.isOpen.measurableSet V.isOpen
+    hT.continuousOn hS hmaps
     hleft).trans (by gcongr; exact Measure.restrict_le_self)
 
 /-- **`W^{1,p}` is invariant under bi-Lipschitz maps**: if `T` is `L`-Lipschitz on `U`,
@@ -353,7 +354,8 @@ theorem eLpNorm_comp_le_of_leftInvOn_of_lipschitzOnWith
     eLpNorm (u ∘ T) p (μ.restrict U) ≤
       ENNReal.ofReal ((L' : ℝ) ^ finrank ℝ E) ^ (1 / p).toReal * eLpNorm u p (μ.restrict V) :=
   eLpNorm_comp_le_of_map_le hu (hT.aemeasurable U.isOpen.measurableSet)
-    (map_restrict_le_of_leftInvOn_of_lipschitzOnWith U.isOpen V.isOpen hT hS hmaps hleft) p
+    (map_restrict_le_of_leftInvOn_of_lipschitzOnWith U.isOpen.measurableSet V.isOpen hT hS
+    hmaps hleft) p
 
 /-- **`Lᵖ` bound for the weak differential of bi-Lipschitz compositions**:
 `‖D (u ∘ T)‖_{Lᵖ(U)} ≤ L (L' ^ dim E)^{1/p} ‖Du‖_{Lᵖ(V)}`. -/
@@ -367,7 +369,8 @@ theorem MemWkp.eLpNorm_weakFDeriv_comp_lipschitzOnWith_of_leftInvOn_le (h : MemW
     (map_restrict_le_of_leftInvOn' hT hS hmaps hleft))]
   refine (eLpNorm_comp_fderiv_le (h.memLp_weakFDeriv le_rfl).aestronglyMeasurable hT.continuousOn
     (measurable_fderiv ℝ _).aestronglyMeasurable hmaps
-    (map_restrict_le_of_leftInvOn_of_lipschitzOnWith U.isOpen V.isOpen hT.continuousOn hS hmaps
+    (map_restrict_le_of_leftInvOn_of_lipschitzOnWith U.isOpen.measurableSet V.isOpen
+      hT.continuousOn hS hmaps
       hleft |>.trans (by gcongr; exact Measure.restrict_le_self))
     (M := L) (fun x hx ↦ norm_fderiv_le_of_lipschitzOn ℝ (U.isOpen.mem_nhds hx) hT) p).trans ?_
   rw [ENNReal.ofReal_coe_nnreal]

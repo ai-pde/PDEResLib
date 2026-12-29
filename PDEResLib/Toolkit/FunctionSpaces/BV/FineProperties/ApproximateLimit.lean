@@ -89,9 +89,10 @@ theorem HasProfile.congr_of_eventuallyEq (h : HasProfile μ u x w) (e : u =ᶠ[�
 
 variable [μ.IsAddHaarMeasure]
 
-omit [BorelSpace E] in
+omit [BorelSpace E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- Continuous functions have approximate limits. -/
-theorem _root_.ContinuousAt.hasApproxLimit (h : ContinuousAt u x) :
+theorem _root_.ContinuousAt.hasApproxLimit [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (h : ContinuousAt u x) :
     HasApproxLimit μ u x (u x) := by
   refine ENNReal.tendsto_nhds_zero.2 fun ε hε ↦ ?_
   have h1 : Tendsto (fun y ↦ ‖u y - u x‖ₑ) (𝓝 x) (𝓝 0) := by
@@ -148,8 +149,10 @@ theorem HasProfile.comp_lipschitzWith {G' : Type*} [NormedAddCommGroup G'] {f : 
 def coneFraction (μ : Measure E) (x : E) (C : Set E) : ℝ≥0∞ :=
   μ (closedBall x 1 ∩ {y | y - x ∈ C}) / μ (closedBall x 1)
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The part of a ball centred at `x` in the cone `x + C` is a fixed proportion of the ball. -/
-theorem measure_closedBall_inter_cone {C : Set E} (hC : ∀ t : ℝ, 0 < t → ∀ z ∈ C, t • z ∈ C)
+theorem measure_closedBall_inter_cone [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {C : Set E} (hC : ∀ t : ℝ, 0 < t → ∀ z ∈ C, t • z ∈ C)
     {r : ℝ} (hr : 0 < r) :
     μ (closedBall x r ∩ {y | y - x ∈ C}) / μ (closedBall x r) = coneFraction μ x C := by
   have himg (D : Set E) (hD : ∀ t : ℝ, 0 < t → ∀ z ∈ D, t • z ∈ D) :
@@ -179,9 +182,10 @@ theorem measure_closedBall_inter_cone {C : Set E} (hC : ∀ t : ℝ, 0 < t → �
   rw [coneFraction, himg C hC, h1, Measure.addHaar_image_homothety, Measure.addHaar_image_homothety,
     ENNReal.mul_div_mul_left _ _ hr0 ENNReal.ofReal_ne_top]
 
-omit [BorelSpace E] in
+omit [BorelSpace E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- A nonempty open cone fills a positive proportion of the balls centred at its vertex. -/
-theorem coneFraction_ne_zero {C : Set E} (hCo : IsOpen C) (hCn : C.Nonempty)
+theorem coneFraction_ne_zero [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {C : Set E} (hCo : IsOpen C) (hCn : C.Nonempty)
     (hC : ∀ t : ℝ, 0 < t → ∀ z ∈ C, t • z ∈ C) : coneFraction μ x C ≠ 0 := by
   have hDo : IsOpen {y | y - x ∈ C} := hCo.preimage (continuous_id.sub continuous_const)
   refine (ENNReal.div_pos ?_ measure_closedBall_lt_top.ne).ne'
@@ -197,9 +201,11 @@ theorem coneFraction_ne_zero {C : Set E} (hCo : IsOpen C) (hCn : C.Nonempty)
   exact (((isOpen_ball.inter hDo).measure_pos μ h1).trans_le
     (measure_mono (inter_subset_inter_left _ ball_subset_closedBall))).ne'
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- If `w = a` and `w' = c` on an open cone `C`, then `|a - c|` times the proportion of `C` in the
 balls is at most the sum of the mean oscillations of `u` around `w` and `w'`. -/
-theorem eNorm_sub_mul_coneFraction_le (hu : AEStronglyMeasurable u μ) (hw : StronglyMeasurable w)
+theorem eNorm_sub_mul_coneFraction_le [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (hu : AEStronglyMeasurable u μ) (hw : StronglyMeasurable w)
     {C : Set E} (hCo : IsOpen C) (hC : ∀ t : ℝ, 0 < t → ∀ z ∈ C, t • z ∈ C)
     (ha : ∀ z ∈ C, w z = a) (hc : ∀ z ∈ C, w' z = c) {r : ℝ} (hr : 0 < r) :
     ‖a - c‖ₑ * coneFraction μ x C ≤ ⨍⁻ y in closedBall x r, ‖u y - w (y - x)‖ₑ ∂μ +
@@ -274,9 +280,9 @@ private theorem wedge (hν : ‖ν‖ = 1) (hn : ‖n‖ = 1) (h : n ≠ -ν) :
   · rintro t ht z ⟨h1, h2⟩
     refine ⟨?_, ?_⟩ <;> rw [real_inner_smul_left] <;> positivity
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- A unit vector is not its own opposite. -/
-theorem ne_neg_self_of_norm_eq_one (hν : ‖ν‖ = 1) : ν ≠ -ν := fun h ↦ by
+theorem ne_neg_self_of_norm_eq_one [NormedSpace ℝ E] (hν : ‖ν‖ = 1) : ν ≠ -ν := fun h ↦ by
   have h1 : (2 : ℝ) • ν = 0 := by
     rw [two_smul]
     nth_rewrite 2 [h]
@@ -339,9 +345,11 @@ theorem HasApproxJump.unique (hu : AEStronglyMeasurable u μ) (h : HasApproxJump
 
 /-! ### Lebesgue points -/
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- **Lebesgue's theorem**: a locally integrable function has the approximate limit `u x` at almost
 every `x`. -/
-theorem ae_hasApproxLimit (hu : LocallyIntegrable u μ) : ∀ᵐ x ∂μ, HasApproxLimit μ u x (u x) := by
+theorem ae_hasApproxLimit [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (hu : LocallyIntegrable u μ) : ∀ᵐ x ∂μ, HasApproxLimit μ u x (u x) := by
   filter_upwards [(IsUnifLocDoublingMeasure.vitaliFamily μ 1).ae_tendsto_lintegral_eNorm_sub_div hu]
     with x hx
   have h := IsUnifLocDoublingMeasure.tendsto_closedBall_filterAt μ (K := 1) (x := x)
@@ -352,8 +360,10 @@ theorem ae_hasApproxLimit (hu : LocallyIntegrable u μ) : ∀ᵐ x ∂μ, HasApp
   rw [setLAverage_eq]
   rfl
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The approximate discontinuity set of a locally integrable function is a null set. -/
-theorem measure_approxDiscontinuitySet (hu : LocallyIntegrable u μ) :
+theorem measure_approxDiscontinuitySet [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (hu : LocallyIntegrable u μ) :
     μ (approxDiscontinuitySet μ u) = 0 :=
   measure_mono_null (show _ ⊆ {x | ¬ HasApproxLimit μ u x (u x)} from fun _ hx h ↦ hx ⟨_, h⟩)
     (ae_iff.1 (ae_hasApproxLimit hu))
@@ -382,8 +392,10 @@ theorem preciseRep_congr_ae (e : u =ᵐ[μ] v) : preciseRep μ u = preciseRep μ
 
 /-! ### Dyadic radii -/
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- It suffices to consider the radii `2⁻ᵏ`. -/
-theorem hasProfile_iff_dyadic : HasProfile μ u x w ↔ Tendsto (fun k : ℕ ↦
+theorem hasProfile_iff_dyadic [NormedSpace ℝ E] [FiniteDimensional ℝ E] :
+    HasProfile μ u x w ↔ Tendsto (fun k : ℕ ↦
     ⨍⁻ y in closedBall x ((1 / 2 : ℝ) ^ k), ‖u y - w (y - x)‖ₑ ∂μ) atTop (𝓝 0) := by
   have h0 : Tendsto (fun k : ℕ ↦ (1 / 2 : ℝ) ^ k) atTop (𝓝[>] 0) :=
     tendsto_nhdsWithin_iff.2 ⟨tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num),

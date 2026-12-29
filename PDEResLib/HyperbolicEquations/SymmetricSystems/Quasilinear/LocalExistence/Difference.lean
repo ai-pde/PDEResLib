@@ -166,7 +166,7 @@ theorem ae_norm_sq_sub_le_quasi (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} (hT : 0 <
     hWi.bdd_mul hVm hVb
   have hK₁' := (ae_restrict_iff' measurableSet_Ioc).1 hK₁
   have hR' := (ae_restrict_iff' measurableSet_Ioc).1 hR
-  have hE := ae_norm_sq_eq_of_primitive hs1 hT hwm 0 hg hprim
+  have hE := ae_norm_sq_eq_of_primitive hs1 hT.le hwm 0 hg hprim
   filter_upwards [hE, ae_restrict_mem measurableSet_Ioc] with t ht htI
   rw [map_zero, norm_zero, ← hw_emb] at ht
   refine (le_of_eq_neg_two_mul_integral (α := C₁ * K) (β := C₂ * R) htI hYi hPi ?_ ht).trans_eq

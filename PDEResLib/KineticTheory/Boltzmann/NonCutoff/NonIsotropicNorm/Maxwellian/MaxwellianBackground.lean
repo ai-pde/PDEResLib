@@ -226,7 +226,7 @@ private theorem min_sq_le_exp_deficit {b x : ℝ} (hb : 0 < b) (hx : 0 ≤ x) :
 energy by the Maxwellian collision-difference energy. -/
 theorem HasAngularTailBound.exists_lintegral_fourier_high_le_collisionDifferenceEnergyWith
     {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0} (h : HasAngularTailBound K s C)
-    (hd : 2 ≤ d) (hs₀ : 0 < s) (hs : s < 1) (hfwd : IsForwardSupported K)
+    (hd : 2 ≤ d) (hs₀ : 0 ≤ s) (hs : s < 1) (hfwd : IsForwardSupported K)
     (hk : ∀ r, K.kin r = 1) {a c : ℝ} (ha : 0 < a) (haπ : a ≤ Real.pi / 2)
     (hc : 0 < c)
     (hlow : ∀ θ ∈ Ioc 0 a, c * θ ^ (-1 - 2 * s) ≤
@@ -247,7 +247,7 @@ theorem HasAngularTailBound.exists_lintegral_fourier_high_le_collisionDifference
       hθ.2.trans haπ⟩)]
     exact hlow θ hθ
   obtain ⟨D, hD, hband⟩ := exists_lintegral_sphere_min_postVelStar_ge_of_local_lower
-    R hR.measurable_ang hd hs₀.le ha (by linarith [Real.pi_pos]) hc hlowR
+    R hR.measurable_ang hd hs₀ ha (by linarith [Real.pi_pos]) hc hlowR
   let b : ℝ := 2 * Real.pi ^ 2
   have hb : 0 < b := by unfold b; positivity
   let m : ℝ := b / (1 + b)
@@ -359,7 +359,7 @@ theorem HasAngularTailBound.exists_lintegral_fourier_le_collisionDifferenceEnerg
         ENNReal.ofReal (‖𝓕 (fun v ↦ (g v : ℂ)) ξ‖ ^ 2)) ≤
         D * (collisionDifferenceEnergy K g + ∫⁻ v : Vel d, ENNReal.ofReal (g v ^ 2)) := by
   obtain ⟨D, hD, hhigh⟩ := h.exists_lintegral_fourier_high_le_collisionDifferenceEnergyWith
-    hd hs₀ hs hfwd hk ha haπ hc hlow
+    hd hs₀.le hs hfwd hk ha haπ hc hlow
   let B : ℝ≥0∞ := ENNReal.ofReal ((a⁻¹ : ℝ) ^ (2 * s))
   refine ⟨D + B, ENNReal.add_ne_top.mpr ⟨hD, ENNReal.ofReal_ne_top⟩,
     fun {g} hgc hgi hg₂ hgF ↦ ?_⟩

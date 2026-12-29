@@ -625,7 +625,7 @@ theorem macro_dM_estimate (hQ : TransportAdmissible Q B.r) (k : ℕ) (η ν : �
   set l : MI × MI → ℝ := fun p : MI × MI ↦
     (B'.YLamNormSq Q s η (B'.Dab Wt s p.1 p.2 g)).toReal
   set c : MI × MI → ℝ := fun p : MI × MI ↦ yCoeff ν k p.1 p.2
-  have hc : ∀ p : MI × MI, 0 ≤ c p := fun p ↦ yCoeff_nonneg_ml hν k p.1 p.2
+  have hc : ∀ p : MI × MI, 0 ≤ c p := fun p ↦ yCoeff_nonneg_ml hν.le k p.1 p.2
   have hn : ∀ q : MI × MI, 0 ≤ n q := fun q ↦ ENNReal.toReal_nonneg
   have hl : ∀ p : MI × MI, 0 ≤ l p := fun p ↦ ENNReal.toReal_nonneg
   have hlfin : ∀ p : MI × MI, B'.YLamNormSq Q s η (B'.Dab Wt s p.1 p.2 g) < ⊤ := fun p ↦
@@ -799,7 +799,7 @@ theorem macro_transport_estimate (hQ : TransportAdmissible Q B.r) (k : ℕ) (η 
     B'.Dab Wt s p.1 p.2 g X V
   set T : MI × MI → ℝ := fun p : MI × MI ↦ if p.1.abs = k ∧ p.2 = 0 then ∫ X, bracket X ^ η * ∫ V,
     freeTransport (B'.Dab Wt s p.1 0 (B'.FM s W)) X V * B'.Dab Wt s p.1 0 g X V else 0
-  have hc : ∀ p : MI × MI, 0 ≤ c p := fun p ↦ yCoeff_nonneg_ml hν k p.1 p.2
+  have hc : ∀ p : MI × MI, 0 ≤ c p := fun p ↦ yCoeff_nonneg_ml hν.le k p.1 p.2
   have hn : ∀ q : MI × MI, 0 ≤ n q := fun q ↦ ENNReal.toReal_nonneg
   have hl : ∀ p : MI × MI, 0 ≤ l p := fun p ↦ ENNReal.toReal_nonneg
   have hN2 : B'.YkNorm Wt s ν k η (B'.FM s W) ^ 2 = ∑ q ∈ miPairs k, c q * n q := by
@@ -807,7 +807,7 @@ theorem macro_transport_estimate (hQ : TransportAdmissible Q B.r) (k : ℕ) (η 
       ENNReal.mul_ne_top ENNReal.ofReal_ne_top (B'.YNormSq_Dab_FM_lt_top Wt hW hs _ _).ne]
     refine Finset.sum_congr rfl fun q _ ↦ ?_
     rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (hc q)]
-  have hL2 := (B'.YkNorm_sq_eq Q Wt hg hs hν k).2
+  have hL2 := (B'.YkNorm_sq_eq Q Wt hg hs hν.le k).2
   set N := B'.YkNorm Wt s ν k η (B'.FM s W)
   set L := B'.YkLamNorm Q Wt s ν k η g
   have hN : 0 ≤ N := B'.YkNorm_nonneg_ml Wt _ _ _ _ _

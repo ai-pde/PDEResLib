@@ -213,7 +213,7 @@ The weighted kinetic block is square integrable when the shifted power exceeds -
 theorem HasAngularTailBound.exists_enorm_signedWeakCollision_singular_low_kinetic_block_le
     {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hf : IsForwardSupported K)
-    (hs₀ : 0 < s) (hs : s < 1) (hγ : -3 < γ) (hβ : -(3 / 2 : ℝ) < γ + 2 * s)
+    (hs₀ : 0 ≤ s) (hs : s < 1) (hγ : -3 < γ) (hβ : -(3 / 2 : ℝ) < γ + 2 * s)
     (χ : Besov.Cutoff (Vel 3))
     (hχ : ∀ (A : Vel 3 ≃ₗᵢ[ℝ] Vel 3) v, χ (A v) = χ v) :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧
@@ -260,7 +260,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_singular_low_kineti
     exact hUi.eLpNorm_ne_top
   refine ⟨B * eLpNorm A 2 volume, ENNReal.mul_ne_top hB hA, φ, hφ, hrad,
     fun g H T hT L hL hTs ↦ ?_⟩
-  obtain ⟨hφi, hlim⟩ := physical_block_inputs h hs₀.le hs hγ χ 0 hφ hrad g H T
+  obtain ⟨hφi, hlim⟩ := physical_block_inputs h hs₀ hs hγ χ 0 hφ hrad g H T
   refine (hbound hφ hφi g.continuous.measurable g.integrable H T hT hlim L hL hTs).trans_eq ?_
   change B * (ENNReal.ofReal (L ^ (2 * s)) * eLpNorm A 2 volume) * _ = _
   ac_rfl

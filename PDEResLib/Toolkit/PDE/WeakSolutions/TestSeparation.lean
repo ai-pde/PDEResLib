@@ -147,7 +147,7 @@ representatives `f(t), g(t)`, and `q₀ ∈ L²(μ)` the representative `f₀`. 
 `∫ₐᵇ (-∫ ∂ₜη f - ∫ η g) = ∫ η(a, ·) f₀` for every Schwartz test `η` on `ℝ × X` vanishing for
 `t ≥ b` (the weak form of `∂ₜ f = g`, `f(a) = f₀`), then `q(t) = q₀ + ∫ₐᵗ r` for a.e.
 `t ∈ (a, b)`. -/
-theorem ae_eq_add_intervalIntegral_of_forall_weak_schwartz {a b : ℝ} (hab : a < b)
+theorem ae_eq_add_intervalIntegral_of_forall_weak_schwartz {a b : ℝ} (hab : a ≤ b)
     {f g : ℝ → X → ℝ} {f₀ : X → ℝ} {q r : ℝ → Lp ℝ 2 μ} {q₀ : Lp ℝ 2 μ}
     (hq : IntegrableOn q (Ioo a b)) (hr : IntegrableOn r (Ioo a b))
     (hQ : ∀ t, (q t : X → ℝ) =ᵐ[μ] f t) (hR : ∀ t, (r t : X → ℝ) =ᵐ[μ] g t)
@@ -161,7 +161,7 @@ theorem ae_eq_add_intervalIntegral_of_forall_weak_schwartz {a b : ℝ} (hab : a 
       Submodule.subset_span) hq hr ?_
   rintro _ ⟨⟨φ, hφc, hφ⟩, rfl⟩ ρ hρ hρb
   set hm := hφ.continuous.memLp_of_hasCompactSupport (μ := μ) (p := 2) hφc
-  have h := integral_tensor_eq_of_forall_weak_schwartz μ hab.le he hρ hρb hφc hφ
+  have h := integral_tensor_eq_of_forall_weak_schwartz μ hab he hρ hρb hφc hφ
   have hiq : ∀ t, ⟪q t, hm.toLp φ⟫ = ∫ x, φ x * f t x ∂μ := fun t ↦ inner_toLp_eq (hQ t) hm
   have hir : ∀ t, ⟪r t, hm.toLp φ⟫ = ∫ x, φ x * g t x ∂μ := fun t ↦ inner_toLp_eq (hR t) hm
   simp only [← hiq, ← hir, ← inner_toLp_eq h₀ hm] at h

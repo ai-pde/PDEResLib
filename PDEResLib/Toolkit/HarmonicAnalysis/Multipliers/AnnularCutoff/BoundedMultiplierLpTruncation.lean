@@ -110,7 +110,7 @@ theorem eLpNorm_fourierInv_mul_fourier_le_of_cutoff [Nontrivial V] {η : ℝ →
             eventually_nhdsWithin_of_eventually_nhds (gt_mem_nhds (inv_pos.mpr hw0))
           filter_upwards [h1, h2, self_mem_nhdsWithin] with e he1 he2 he0
           have he0' : (0 : ℝ) < e := he0
-          rw [cutoff_eq_one hη he0' he1 ((lt_inv_comm₀ hw0 he0').mpr he2)]
+          rw [cutoff_eq_one hη he0' he1 ((lt_inv_comm₀ hw0 he0').mpr he2).le]
           simp
         exact tendsto_const_nhds.congr' (hev.mono fun e he ↦ he.symm))
     have hseq : Tendsto ε atTop (𝓝[>] (0 : ℝ)) :=

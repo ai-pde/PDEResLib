@@ -144,7 +144,7 @@ theorem scale_facts_bs {B : Background} {Q : CollisionOperator} (P : Parameters 
   have hε1 : ε ≤ 1 := hεδ.trans hδ1
   have hRs : B'.Rs s = ε ^ (-ellR Q.γ B.r) := by
     change δ ^ (-ellR Q.γ B.r) * Real.exp (s / B.r) = _
-    rw [heps]; exact Rs_eq_eps_rpow hδ hw0.ne' s
+    rw [heps]; exact Rs_eq_eps_rpow hδ.le hw0.ne' s
   have hRr : B'.Rs s ^ (-B.r) = ε ^ (1 / w) := by
     rw [hRs, ← Real.rpow_mul hε0.le]
     congr 1

@@ -40,8 +40,10 @@ def essentialBoundary (μ : Measure E) (A : Set E) : Set E :=
 
 variable [μ.IsAddHaarMeasure]
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The volume of `A ∩ B_r(x)` is a continuous function of `r > 0`. -/
-theorem continuousOn_measureReal_inter_closedBall (A : Set E) (x : E) :
+theorem continuousOn_measureReal_inter_closedBall [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (A : Set E) (x : E) :
     ContinuousOn (fun r ↦ μ.real (A ∩ closedBall x r)) (Ioi 0) := by
   have hfin (r : ℝ) : μ (A ∩ closedBall x r) ≠ ⊤ :=
     measure_ne_top_of_subset inter_subset_right measure_closedBall_lt_top.ne
@@ -72,9 +74,11 @@ theorem continuousOn_measureReal_inter_closedBall (A : Set E) (x : E) :
   refine tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ ↦ dist_nonneg) (fun s ↦ ?_) h0)
   exact hle' r s
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- At a point of the essential boundary the volume fraction of `A` in the balls `B_r(x)` is in some
 interval `[δ, 1 - δ]`, `δ > 0`, for arbitrarily small `r`. -/
-theorem exists_frequently_density_mem_Icc (hA : NullMeasurableSet A (μ.restrict Ω)) (hx : x ∈ Ω)
+theorem exists_frequently_density_mem_Icc [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (hA : NullMeasurableSet A (μ.restrict Ω)) (hx : x ∈ Ω)
     (h : x ∈ essentialBoundary μ A) : ∃ δ : ℝ, 0 < δ ∧ ∃ᶠ r in 𝓝[>] (0 : ℝ),
       δ * μ.real (closedBall x r) ≤ μ.real (A ∩ closedBall x r) ∧
         δ * μ.real (closedBall x r) ≤ μ.real (closedBall x r \ A) := by

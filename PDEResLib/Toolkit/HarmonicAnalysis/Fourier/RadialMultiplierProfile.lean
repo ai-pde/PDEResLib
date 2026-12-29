@@ -96,17 +96,19 @@ theorem exists_real_profile_fourierInv_mul_fourier
     simpa only [W, Real.fourierInv_eq_fourier_neg, neg_neg] using hWi.comp_neg
   exact congrFun (hGm.fourier_fourierInv_eq hGi hGf) ξ
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- A complex Schwartz function with vanishing imaginary part is the complexification of its
 real part. -/
-theorem ofReal_postcompCLM_re_apply {f : 𝓢(V, ℂ)} (hf : ∀ x, (f x).im = 0) (x : V) :
+theorem ofReal_postcompCLM_re_apply [NormedSpace ℝ V]
+    {f : 𝓢(V, ℂ)} (hf : ∀ x, (f x).im = 0) (x : V) :
     ((f.postcompCLM Complex.reCLM x : ℝ) : ℂ) = f x :=
   Complex.ext rfl (by simpa using (hf x).symm)
 
-omit [FiniteDimensional ℝ V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- A complex Schwartz function with vanishing imaginary part has the `L^p` norms of its real
 part. -/
-theorem eLpNorm_postcompCLM_re_eq {f : 𝓢(V, ℂ)} (hf : ∀ x, (f x).im = 0) (p : ℝ≥0∞)
+theorem eLpNorm_postcompCLM_re_eq [NormedSpace ℝ V]
+    {f : 𝓢(V, ℂ)} (hf : ∀ x, (f x).im = 0) (p : ℝ≥0∞)
     (μ : Measure V) : eLpNorm (f.postcompCLM Complex.reCLM) p μ = eLpNorm f p μ := by
   have he : (fun x ↦ (f.postcompCLM Complex.reCLM x : ℂ)) = (f : V → ℂ) :=
     funext (ofReal_postcompCLM_re_apply hf)

@@ -38,7 +38,7 @@ theorem deriv_pipeFactor (hμ : 2 ≤ μ) (j i : Fin d) :
     have hd : HasDerivAt (pbump μ P.φ) (deriv (pbump μ P.φ) (t - (j : ℝ) / d)) (t - (j : ℝ) / d) :=
       ((pbump.contDiff P.smooth P.support_subset hμ).differentiable (by simp) _).hasDerivAt
     rw [hfun, (hd.comp t ((hasDerivAt_id' t).sub_const _)).deriv, mul_one,
-      pbump.deriv_eq P.smooth P.support_subset hμ]
+      pbump.deriv_eq (P.smooth.differentiable (by simp)) P.support_subset hμ]
 
 /-- If `2 ≤ μ`, then the derivative of `pipeFactor P μ j i` is continuous. -/
 theorem pipeFactor_deriv_continuous (hμ : 2 ≤ μ) (j i : Fin d) :
@@ -133,9 +133,9 @@ theorem integral_abs_pd_pipe_rpow (hμ : 2 ≤ μ) {j l : Fin d} (hlj : l ≠ j)
       simp_rw [this]
       rw [integral_const_mul, integral_Ico_eq_integral_Icc,
         integral_Icc_comp_pbump_sub (deriv P.φ) ((j : ℝ) / d) (fun t ↦ |t| ^ r),
-        pbump.integral_Icc_comp P.deriv_continuous P.deriv_support_subset (by linarith) hG hG0]
+        pbump.integral_Icc_comp (G := fun t ↦ |t| ^ r) P.deriv_support_subset (by linarith) hG0]
     · simp only [hgdef, ite_eq_right hil]
-      rw [integral_Ico_pipeFactor P hμ j i (G := fun t ↦ |t| ^ r) hG hG0]
+      rw [integral_Ico_pipeFactor P hμ j i (G := fun t ↦ |t| ^ r) hG0]
       by_cases hij : i = j <;> simp [hij, Real.one_rpow]
   simp_rw [hval]
   exact prod_two_ite _ _ hlj

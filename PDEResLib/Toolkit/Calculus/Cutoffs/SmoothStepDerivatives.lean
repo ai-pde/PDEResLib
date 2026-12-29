@@ -114,8 +114,8 @@ theorem exists_bound_deriv_deriv2 :
 noncomputable def scaled (R a t : ℝ) : ℝ := H ((t - R) / a)
 
 /-- The rescaled step `scaled R a` vanishes on `(-∞, R]`. -/
-theorem scaled_eq_zero {R a t : ℝ} (ha : 0 < a) (ht : t ≤ R) : scaled R a t = 0 :=
-  Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg (by linarith) ha.le)
+theorem scaled_eq_zero {R a t : ℝ} (ha : 0 ≤ a) (ht : t ≤ R) : scaled R a t = 0 :=
+  Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg (by linarith) ha)
 
 /-- The rescaled step `scaled R a` equals `1` on `[R + a, ∞)`. -/
 theorem scaled_eq_one {R a t : ℝ} (ha : 0 < a) (ht : R + a ≤ t) : scaled R a t = 1 :=

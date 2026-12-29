@@ -176,15 +176,12 @@ lemma h_int_nhds {l T : ℝ} : ∀ p ∈ Interior n l T, Ω_T n l T ∈ 𝓝 p :
     · exact isOpen_Ioo
   exact Filter.mem_of_superset (h_open.mem_nhds hp) h_subset
 
-/-- If `v = fun x t ↦ u x t + ε * ‖x‖ ^ 2`, then for every `x t`, if `(x, t)` belongs to `Interior
-n l T`, then the derivative of `fun t' ↦ v x t'` at `t` equals the derivative of `fun t' ↦ u x t'`
-at `t`. -/
-lemma perturb_dt
-    {l T ε : ℝ} {u : E n → ℝ → ℝ} {v : E n → ℝ → ℝ}
-    (hv_def : v = fun x t ↦ u x t + ε * ‖x‖ ^ 2) :
-    ∀ x t, (x, t) ∈ Interior n l T
-    → deriv (fun t' ↦ v x t') t = deriv (fun t' ↦ u x t') t :=
-  fun x t _ ↦ by simp [hv_def]
+/-- If `v = fun x t ↦ u x t + ε * ‖x‖ ^ 2`, then `fun t' ↦ v x t'` and `fun t' ↦ u x t'` have the
+same derivative at every `t`. -/
+lemma perturb_dt {ε : ℝ} {u : E n → ℝ → ℝ} {v : E n → ℝ → ℝ}
+    (hv_def : v = fun x t ↦ u x t + ε * ‖x‖ ^ 2) (x : E n) (t : ℝ) :
+    deriv (fun t' ↦ v x t') t = deriv (fun t' ↦ u x t') t := by
+  simp [hv_def]
 
 /-- If `f` is of differentiability order `⊤`, then `fun x'' ↦ f (x'' - y)` is differentiable at
 `x'`. -/
@@ -241,7 +238,7 @@ lemma heat_equation_perturbation_ineq_nd
     ∀ x t, (x, t) ∈ Interior n l T →
     deriv (fun t' ↦ v x t') t - α * Δ (fun x' ↦ v x' t) x < 0 :=
   fun x t ht_interior ↦ by
-    rw [perturb_dt n hv_def x t ht_interior]
+    rw [perturb_dt n hv_def x t]
     rw [perturb_laplacian n hv_def h_smooth x t ht_interior]
     rw [h_pde x t ht_interior]
     have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
@@ -710,8 +707,7 @@ theorem heat_equation_max_principle_cube
 The declarations below generalize the cube-era theorem above
 (`heat_equation_max_principle_cube`, domain `[0,l]^n`) to an arbitrary
 nonempty open bounded domain `Ω ⊆ ℝⁿ`, with the parabolic cylinder
-`Ω_T = Ω × (0, T]` and parabolic boundary `Γ_T = closure Ω_T \ Ω_T`,
-following blueprint chapter `PDE_Basics_Heat_HeatMaximumPrincipleND.tex`. -/
+`Ω_T = Ω × (0, T]` and parabolic boundary `Γ_T = closure Ω_T \ Ω_T`. -/
 
 /-- The **parabolic cylinder** `Ω_T = Ω × (0, T]` over a spatial domain `Ω`
 with time horizon `T` (blueprint `def:parabolic-cylinder`). It contains the

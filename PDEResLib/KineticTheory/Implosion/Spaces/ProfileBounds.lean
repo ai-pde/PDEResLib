@@ -555,7 +555,7 @@ theorem cutoff_deriv (ψ : Vel 3 → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     _ = _ := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, mul_pow]; ring
 
 /-- `R^{−r+1} ≲ ⟨X⟩^{−r+1}` where `⟨X⟩ ≤ √5 R`. -/
-theorem rpow_le_of_bracket_le {R : ℝ} (_hR : 0 < R) {X : Vel 3} (hJR : bracket X ≤ √5 * R) :
+theorem rpow_le_of_bracket_le {R : ℝ} {X : Vel 3} (hJR : bracket X ≤ √5 * R) :
     R ^ (-B.r + 1) ≤ 5 ^ ((B.r - 1) / 2) * bracket X ^ (-B.r + 1) := by
   have h5 : (0 : ℝ) < √5 := by positivity
   have hJ := bracket_pos X
@@ -675,7 +675,7 @@ theorem symb_Cs : SymbFam (Adm B) (fun j ↦ j.1.Cs j.2) (fun j ↦ j.1.Cs j.2) 
     by_cases hz : iteratedFDeriv ℝ k ψR X = 0
     · rw [hz, norm_zero, mul_zero]; positivity
     obtain ⟨hb1, hb2⟩ := hMψ R hR1 X
-    have hcRle := rpow_le_of_bracket_le B hR0 (hb2 hz)
+    have hcRle := rpow_le_of_bracket_le B (hb2 hz)
     calc cR * ‖iteratedFDeriv ℝ k ψR X‖ ≤ (5 ^ ((B.r - 1) / 2) * J) * (Mψ * (bracket X)⁻¹ ^ k) :=
           mul_le_mul hcRle hb1 (norm_nonneg _) (by positivity)
       _ = _ := by ring

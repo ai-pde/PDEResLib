@@ -454,7 +454,7 @@ theorem tendsto_poissonIntegral (hn : 2 ≤ finrank ℝ E) {R : ℝ} (hR : 0 < R
       _ = A * ‖x - z‖ := by rw [hAdef, hRm]; ring
   -- `u x − φ z = ∫ K(x,y)(φ(y) − φ(z))`
   have hKc : ContinuousOn (poissonKernel R x) (sphere (0 : E) R) :=
-    continuousOn_poissonKernel_sphere hR hx
+    continuousOn_poissonKernel_sphere hR.ne' hx
   have hint1 : IntegrableOn (fun y ↦ poissonKernel R x y * φ y) (sphere (0 : E) R)
       μHE[finrank ℝ E - 1] :=
     integrableOn_sphere_of_continuousOn 0 hR (hKc.mul hφ)

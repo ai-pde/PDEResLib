@@ -58,9 +58,9 @@ def cutoff (η : ℝ → ℝ) (ε : ℝ) (w : V) : ℝ := η (‖w‖ / ε) * η
 
 variable {η : ℝ → ℝ}
 
-/-- Assume `IsProfile η`, `0 < ε`, `ε < ‖w‖`, and `‖w‖ < ε⁻¹`. Then `cutoff η ε w` equals one. -/
+/-- Assume `IsProfile η`, `0 < ε`, `ε < ‖w‖`, and `‖w‖ ≤ ε⁻¹`. Then `cutoff η ε w` equals one. -/
 theorem cutoff_eq_one (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) {w : V} (h1 : ε < ‖w‖)
-    (h2 : ‖w‖ < ε⁻¹) : cutoff η ε w = 1 := by
+    (h2 : ‖w‖ ≤ ε⁻¹) : cutoff η ε w = 1 := by
   have hw : 0 < ‖w‖ := hε.trans h1
   unfold cutoff
   rw [hη.eq_one _ (by rw [le_div_iff₀ hε]; linarith),
@@ -152,9 +152,11 @@ theorem contDiff_cutoff (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) :
   have := contDiff_cutoff_mul hη hε (g := fun _ : V ↦ (1 : ℝ)) (fun _ _ ↦ contDiffAt_const)
   simpa using this
 
+omit [InnerProductSpace ℝ V] in
 /-- If `IsProfile η` and `0 < ε`, then the map `fun w ↦ cutoff η ε w * g w` has compact support.
 -/
-theorem hasCompactSupport_cutoff_mul [FiniteDimensional ℝ V] (hη : IsProfile η) {ε : ℝ}
+theorem hasCompactSupport_cutoff_mul [NormedSpace ℝ V]
+    [FiniteDimensional ℝ V] (hη : IsProfile η) {ε : ℝ}
     (hε : 0 < ε) (g : V → ℝ) : HasCompactSupport (fun w ↦ cutoff η ε w * g w) := by
   refine HasCompactSupport.of_support_subset_isCompact
     (isCompact_closedBall (0 : V) (2 * ε⁻¹)) ?_
@@ -164,8 +166,10 @@ theorem hasCompactSupport_cutoff_mul [FiniteDimensional ℝ V] (hη : IsProfile 
   rw [Metric.mem_closedBall, dist_zero_right]
   exact (norm_mem_of_cutoff_ne_zero hη hε h).2.le
 
+omit [InnerProductSpace ℝ V] in
 /-- Ported support declaration (see the module docstring). -/
-theorem hasCompactSupport_cutoff [FiniteDimensional ℝ V] (hη : IsProfile η) {ε : ℝ}
+theorem hasCompactSupport_cutoff [NormedSpace ℝ V]
+    [FiniteDimensional ℝ V] (hη : IsProfile η) {ε : ℝ}
     (hε : 0 < ε) : HasCompactSupport (cutoff η ε : V → ℝ) := by
   have := hasCompactSupport_cutoff_mul hη hε (fun _ : V ↦ (1 : ℝ))
   simpa using this

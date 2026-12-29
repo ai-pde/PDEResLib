@@ -132,9 +132,10 @@ theorem MemBV.withDensity_eNorm_gradDensity [CompleteSpace F] {μ : Measure E} {
 
 variable [FiniteDimensional ℝ F]
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] in
 /-- The boundary of an open set does not meet the set: `σ(Ω) = 0`. -/
-theorem boundaryMeasure_self_eq_zero (Ω : Opens E) : boundaryMeasure (Ω : Set E) Ω = 0 := by
+theorem boundaryMeasure_self_eq_zero [NormedSpace ℝ E]
+    (Ω : Opens E) : boundaryMeasure (Ω : Set E) Ω = 0 := by
   rw [boundaryMeasure_apply, (disjoint_frontier_iff_isOpen.2 Ω.isOpen).symm.inter_eq, measure_empty]
 
 omit [FiniteDimensional ℝ F] in

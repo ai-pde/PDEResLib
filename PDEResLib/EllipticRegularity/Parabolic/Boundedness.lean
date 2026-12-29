@@ -7,7 +7,7 @@ import PDEResLib.EllipticRegularity.Iteration
 Classical sources: Ladyzhenskaya–Solonnikov–Ural'tseva (Ch. II, §6), DiBenedetto (*Degenerate
 Parabolic Equations*, Ch. II), Lieberman (Ch. VI).
 
-* `energy_parabolicCyl` — the **cylinder energy estimate**: averaging the two-time energy inequality
+* `energy_thetaCyl` — the **cylinder energy estimate**: averaging the two-time energy inequality
   over `t₁ ∈ (t − r², t − ρ²]` gives, for `ρ < r ≤ R`,
   `ess sup_{(t−ρ², t]} ∫_{B_ρ} (u−k)₊² , ∫∫_{Q_ρ ∩ {u>k}} g² ≤ ((r²−ρ²)⁻¹ + γ (r−ρ)^{−2}) ∫∫_{Q_r}
   (u−k)₊²`;
@@ -107,10 +107,10 @@ theorem setLIntegral_max_sub_sq_lt_top {α : Type*} [MeasurableSpace α] {μ : M
         ENNReal.mul_lt_top ENNReal.ofReal_lt_top hS⟩
 
 omit [SFinite μY] in
-/-- For `r > 0`, `Q_r(z) = (t − r², t] × B(x, r)`. -/
-theorem parabolicCyl_of_pos (BY : BallFamily Y μY) (z : ℝ × Y) {r : ℝ} (hr : 0 < r) :
+/-- For `r ≥ 0`, `Q_r(z) = (t − r², t] × B(x, r)`. -/
+theorem parabolicCyl_of_pos (BY : BallFamily Y μY) (z : ℝ × Y) {r : ℝ} (hr : 0 ≤ r) :
     parabolicCyl BY z r = Ioc (z.1 - r ^ 2) z.1 ×ˢ BY.ball z.2 r := by
-  rw [parabolicCyl, max_eq_left hr.le]
+  rw [parabolicCyl, max_eq_left hr]
 
 /-- The cylinder of height `θ r²`: `Q^θ_r(z) = (t − θ r², t] × B(x, r)`. -/
 def thetaCyl (BY : BallFamily Y μY) (z : ℝ × Y) (θ r : ℝ) : Set (ℝ × Y) :=
@@ -120,7 +120,7 @@ omit [SFinite μY] in
 /-- `Q^1_r(z) = Q_r(z)` for `r > 0`. -/
 theorem thetaCyl_one (BY : BallFamily Y μY) (z : ℝ × Y) {r : ℝ} (hr : 0 < r) :
     thetaCyl BY z 1 r = parabolicCyl BY z r := by
-  rw [thetaCyl, parabolicCyl_of_pos BY z hr, one_mul]
+  rw [thetaCyl, parabolicCyl_of_pos BY z hr.le, one_mul]
 
 omit [SFinite μY] in
 /-- `Q^θ_r(z)` is monotone in `r ≥ 0`. -/
@@ -377,9 +377,9 @@ theorem recurrence_thetaCyl {γ θ : ℝ} (hγ : 0 ≤ γ) (hθ : 0 < θ) (hθ1 
       ring
 
 omit [SFinite μY] in
-/-- `Q^θ_R(z) ⊆ Q_R(z)` for `θ ≤ 1`, `R > 0`. -/
+/-- `Q^θ_R(z) ⊆ Q_R(z)` for `θ ≤ 1`, `R ≥ 0`. -/
 theorem thetaCyl_subset_parabolicCyl (BY : BallFamily Y μY) (z : ℝ × Y) {θ R : ℝ}
-    (hθ1 : θ ≤ 1) (hR : 0 < R) : thetaCyl BY z θ R ⊆ parabolicCyl BY z R := by
+    (hθ1 : θ ≤ 1) (hR : 0 ≤ R) : thetaCyl BY z θ R ⊆ parabolicCyl BY z R := by
   rw [parabolicCyl_of_pos BY z hR]
   exact prod_mono (Ioc_subset_Ioc_left (by nlinarith [sq_nonneg R])) le_rfl
 
@@ -406,7 +406,7 @@ theorem ae_le_add_of_energyPlusOn {γ θ : ℝ} (hγ : 0 ≤ γ) (hθ : 0 < θ) 
   have hmono : ∀ a b, 0 ≤ a → a ≤ b → thetaCyl P.spatial z θ a ⊆ thetaCyl P.spatial z θ b :=
     fun a b ha hab ↦ thetaCyl_mono P.spatial z hθ.le ha hab
   have hfinR : ∀ k', Yf k' R ≠ ⊤ := fun k' ↦
-    ((lintegral_mono_set (thetaCyl_subset_parabolicCyl P.spatial z hθ1 hR)).trans_lt
+    ((lintegral_mono_set (thetaCyl_subset_parabolicCyl P.spatial z hθ1 hR.le)).trans_lt
       (setLIntegral_max_sub_sq_lt_top hu
       ((parabolicBallFamily P.spatial).measure_ball_lt_top z R)
       (P.lintegral_lt_top z R _ hadm) k')).ne

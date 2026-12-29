@@ -909,7 +909,7 @@ theorem fourier_laplacian_apply (f : 𝓢(V, E)) (ξ : V) :
   rw [smul_apply, smulLeftCLM_apply_apply (Function.hasTemperateGrowth_norm_sq _), smul_smul] at h1
   rw [h1, ← Complex.coe_smul]
   congr 1
-  ring
+  ring_nf
 
 /-- `𝓕(-Δf + c f)(ξ) = (c + 4π²|ξ|²) 𝓕f(ξ)` for Schwartz `f : 𝓢(V, ℂ)` and a real constant `c`
 (the Fourier symbol of the Helmholtz-type operator `-Δ + c`). -/

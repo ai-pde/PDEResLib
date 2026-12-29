@@ -95,11 +95,11 @@ theorem fderiv_vMom_eq {s : ℝ} {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular �
 
 /-- **The moment identity (3.11)** (BCGJVY Appendix A.2), for every regular family. -/
 theorem macro_identity_main (Q : CollisionOperator) (ε₀ : ℝ) {η : ℝ} {Ft : ℝ → PhaseFn}
-    (hF : IsRegularFamily η Ft) {s : ℝ} (hs : 0 < s) (X : Vel 3) :
+    (hF : IsRegularFamily η Ft) {s : ℝ} (hs : 0 ≤ s) (X : Vel 3) :
     deriv (fun τ ↦ B.FE τ (Ft τ) X) s - eulerOp B.euler s (B.FE s (Ft s)) X -
         B.microForcing s (B.projMicro s (Ft s)) X + B.errorMacro s X =
       B.FE s (B.residual Q ε₀ Ft s) X := by
-  have hs0 : 0 ≤ s := hs.le
+  have hs0 : 0 ≤ s := hs
   have hg : IsPhaseRegular η (Ft s) := hF.isPhaseRegular s
   have hgX : ∀ τ Y, IsSchwartzFn (Ft τ Y) := fun τ Y ↦ (hF.isPhaseRegular τ).schwartzFn Y
   have hW := contDiff_FE B hs0 hg
@@ -204,7 +204,7 @@ theorem macro_identity_main (Q : CollisionOperator) (ε₀ : ℝ) {η : ℝ} {Ft
     have hE1 : ∫ V, B.errorM s X V * qpsi 1 0 0 (B.Vring s X V) =
         B.Cs s X ^ 3 * B.errorP s X := by
       rw [qpsi_one]; simpa using errorM_moment_one B s X
-    have hrho := eulerOp_rho B s X hW
+    have hrho := eulerOp_rho B s X (hW.differentiable (by simp))
     rw [Prod.snd_add, Prod.snd_sub, Prod.snd_sub, Prod.snd_add, Prod.snd_sub, Prod.snd_sub,
       hmf, hres, R1.2, RP.2, show (eulerOp B.euler s (B.FE s (Ft s)) X).2.2 =
         _ - (eulerOp B.euler s (B.FE s (Ft s)) X).2.1 from eq_sub_of_add_eq' hrho,

@@ -245,14 +245,14 @@ variable {lam Lam : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ} {Ω : Set (Euc
   {u : EuclideanSpace ℝ (Fin d) → ℝ}
 
 /-- At a local minimum of a `C²` function, `𝓜⁺(D²φ) ≥ λ Δφ ≥ 0`. -/
-theorem pucciPlus_hessian_nonneg_of_isLocalMin (hl : 0 < lam) (hlL : lam ≤ Lam)
+theorem pucciPlus_hessian_nonneg_of_isLocalMin (hl : 0 ≤ lam) (hlL : lam ≤ Lam)
     {φ : EuclideanSpace ℝ (Fin d) → ℝ} {x₀ : EuclideanSpace ℝ (Fin d)} (hφ : ContDiffAt ℝ 2 φ x₀)
     (hmin : IsLocalMin φ x₀) : 0 ≤ pucciPlus lam Lam (hessian φ x₀) := by
   have hB : DifferentiableAt ℝ (fderiv ℝ φ) x₀ :=
     (hφ.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
   refine le_trans ?_ (trace_mul_le_pucciPlus hl (smul_one_mem_ellipticSet hlL))
   rw [smul_mul_assoc, one_mul, Matrix.trace_smul, smul_eq_mul]
-  refine mul_nonneg hl.le (Finset.sum_nonneg fun i _ ↦ ?_)
+  refine mul_nonneg hl (Finset.sum_nonneg fun i _ ↦ ?_)
   rw [Matrix.diag_apply, hessian_apply_of_differentiableAt hB]
   exact fderiv_fderiv_self_nonneg_of_isLocalMin hφ hmin _
 
@@ -285,7 +285,7 @@ theorem IsPucciSub.affine (hl : 0 < lam) (hlL : lam ≤ Lam) (hu : IsPucciSub la
   rcases ha.eq_or_lt with rfl | ha
   · -- `a = 0`: `φ ≥ b = φ(x₀)` near `x₀`, so `x₀` is a local minimum of `φ`
     simp only [zero_mul, zero_add, sub_zero] at he hle ⊢
-    exact pucciPlus_hessian_nonneg_of_isLocalMin hl hlL hφ (hle.mono fun x hx ↦ he ▸ hx)
+    exact pucciPlus_hessian_nonneg_of_isLocalMin hl.le hlL hφ (hle.mono fun x hx ↦ he ▸ hx)
   · -- `a > 0`: `ψ = (φ - b) / a` touches `u` from above at `x₀`
     have h := hu.2 x₀ hx₀ (fun x ↦ a⁻¹ * φ x + -(a⁻¹ * b))
       ((contDiffAt_const.mul hφ).add contDiffAt_const) (by rw [← he]; field_simp; ring)
@@ -451,7 +451,7 @@ theorem IsPucciSub.of_tendstoUniformlyOn (hl : 0 < lam) (hlL : lam ≤ Lam) (hΩ
   have hC : 0 < C := by positivity
   have hη : 0 < ε / (8 * C) := by positivity
   have h1 := le_pucciPlus_of_tendstoUniformlyOn hΩ hus hu hf hfc hx₀ hφ he hle hη (half_pos hε)
-  have h2 := (pucciPlus_add_le hl hlL (M := hessian φ x₀)
+  have h2 := (pucciPlus_add_le hl.le hlL (M := hessian φ x₀)
     (N := (4 * (ε / (8 * C))) • (1 : Matrix (Fin d) (Fin d) ℝ)))
   rw [pucciPlus_smul (by positivity)] at h2
   have h3 : 4 * (ε / (8 * C)) * pucciPlus lam Lam (1 : Matrix (Fin d) (Fin d) ℝ) ≤ ε / 2 := by

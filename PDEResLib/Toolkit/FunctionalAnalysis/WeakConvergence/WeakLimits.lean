@@ -83,7 +83,7 @@ instance isFiniteMeasure_restrict_Icc {T : ℝ} :
 
 /-- int(f*g) = 0 and f not 0, implies g = 0 a.e. -/
 lemma dominated_time_integrable {T : ℝ} (φ h g : ℝ → ℝ) (C : ℝ)
-    (hφm : Measurable φ) (hφb : ∀ t, |φ t| ≤ C)
+    (hφm : AEStronglyMeasurable φ (volume.restrict (Set.Icc 0 T))) (hφb : ∀ t, |φ t| ≤ C)
     (hmeas : AEStronglyMeasurable h (volume.restrict (Set.Icc (0 : ℝ) T)))
     (hg : Integrable g (volume.restrict (Set.Icc (0 : ℝ) T)))
     (hbound : ∀ᵐ t ∂(volume.restrict (Set.Icc (0 : ℝ) T)), |h t| ≤ g t) :
@@ -93,7 +93,7 @@ lemma dominated_time_integrable {T : ℝ} (φ h g : ℝ → ℝ) (C : ℝ)
     filter_upwards [hbound] with t ht
     rw [Real.norm_eq_abs]; exact ht
   refine Integrable.mono' (hh_int.norm.const_mul C)
-    (hφm.aestronglyMeasurable.mul hmeas) ?_
+    (hφm.mul hmeas) ?_
   filter_upwards with t
   rw [Real.norm_eq_abs, abs_mul, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_right (hφb t) (abs_nonneg _)

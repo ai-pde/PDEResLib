@@ -82,7 +82,7 @@ theorem exists_hausdorffMeasure_le_perimeterMeasure (hn : 2 ≤ finrank ℝ E) :
   refine ⟨_, ENNReal.toNNReal_pos hK0 hK, fun Ω A hA hu S ↦ ?_⟩
   have hfin : IsFiniteMeasure (perimeterMeasure μ Ω A) := hu.isFiniteMeasure_variationMeasure
   rw [ENNReal.coe_toNNReal hK]
-  refine (hausdorffMeasure_le_mul_measure (μ := perimeterMeasure μ Ω A) hs
+  refine (hausdorffMeasure_le_mul_measure (μ := perimeterMeasure μ Ω A) hs.le
     (ENNReal.ofReal_pos.2 hc0).ne' ENNReal.ofReal_ne_top fun x hx ↦ ?_).trans
       (mul_le_mul_right (measure_mono inter_subset_left) _)
   refine Eventually.frequently ?_

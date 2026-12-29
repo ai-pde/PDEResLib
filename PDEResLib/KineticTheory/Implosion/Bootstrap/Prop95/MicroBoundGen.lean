@@ -363,7 +363,7 @@ theorem micro_bound_mg (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimat
   have hCγ := E.Cγ_pos
   -- the constants
   obtain ⟨Cm, hCm⟩ := B.Lmic_estimate_loc'_bs Q Wt hQ hgain hCγ hν0 hν1 k' hY
-  obtain ⟨Ce, hCe⟩ := B.error_estimate Q Wt hQ B.r_lt_three_halves k' hηb ν hν0 hν1
+  obtain ⟨Ce, hCe⟩ := B.error_estimate Q Wt hQ B.r_lt_three_halves k' hηb ν hν0.le hν1
   have memb : ηb ∈ Icc E.etaLow ηb := ⟨E.etaLow_lt.le, le_rfl⟩
   have mem : η ∈ Icc E.etaLow ηb := ⟨hEta ▸ hηl, hηb⟩
   obtain ⟨C1, hC1⟩ := E.nonlinear ν hν0 hν1 k' η ηb η mem memb mem (by rw [add_comm])

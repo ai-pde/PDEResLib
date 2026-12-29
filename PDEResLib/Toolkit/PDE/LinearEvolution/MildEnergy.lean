@@ -457,9 +457,9 @@ private theorem tendsto_integral_power {μ : Measure ℝ} {F u : ℝ → H}
       simp only [Pi.sub_apply, integral_norm_sub_eq (hFm j) hF]
   · simpa only [mul_zero, zero_mul, add_zero] using (hN.mul hb).add (hd.mul tendsto_const_nhds)
 
-omit [CompleteSpace H] in
+omit [CompleteSpace H] [InnerProductSpace ℂ H] in
 /-- Smooth approximation of an integrable forcing on `(0, T)` in `L¹`. -/
-private theorem exists_smooth_approx {T : ℝ} {F : ℝ → H}
+private theorem exists_smooth_approx [NormedSpace ℂ H] {T : ℝ} {F : ℝ → H}
     (hF : IntegrableOn F (Ioo 0 T) volume) :
     ∃ (Fm : ℕ → 𝓢(ℝ, H)) (hm : ∀ j, IntegrableOn (Fm j) (Ioo 0 T) volume),
       Tendsto (fun j ↦ (hm j).toL1 (Fm j)) atTop (𝓝 (hF.toL1 F)) := by

@@ -137,9 +137,9 @@ theorem add_smul_ringV {c : ℝ} (hc : c ≠ 0) (u V : Vel 3) : u + c • ringV 
 /-- `ringV 1 0 x` equals `x`. -/
 theorem ringV_one_zero (x : Vel 3) : ringV 1 0 x = x := by simp [ringV]
 
-/-- If `0 < c`, then `(c ^ 2) ^ ((3 : ℝ) / 2)` equals `c ^ 3`. -/
-theorem rpow_three_halves_sq {c : ℝ} (hc : 0 < c) : (c ^ 2) ^ ((3 : ℝ) / 2) = c ^ 3 := by
-  rw [← Real.rpow_natCast c 2, ← Real.rpow_mul hc.le]; norm_num
+/-- If `0 ≤ c`, then `(c ^ 2) ^ ((3 : ℝ) / 2)` equals `c ^ 3`. -/
+theorem rpow_three_halves_sq {c : ℝ} (hc : 0 ≤ c) : (c ^ 2) ^ ((3 : ℝ) / 2) = c ^ 3 := by
+  rw [← Real.rpow_natCast c 2, ← Real.rpow_mul hc]; norm_num
 
 /-- If `0 < c`, then `M1loc c u (u + c • x)` equals `(c ^ 3)⁻¹ * mu x`. -/
 theorem M1loc_add_smul {c : ℝ} (hc : 0 < c) (u x : Vel 3) :
@@ -153,7 +153,7 @@ theorem M1loc_add_smul {c : ℝ} (hc : 0 < c) (u x : Vel 3) :
     congr 1
     rw [show (-((3 : ℕ) : ℝ) / 2) = -((3 : ℝ) / 2) by push_cast; ring,
       Real.rpow_neg (by positivity),
-      rpow_three_halves_sq hc]
+      rpow_three_halves_sq hc.le]
   have h2 : -(c * ‖x‖) ^ 2 / (2 * (3 / 5 * c ^ 2)) = -‖x‖ ^ 2 / (2 * (3 / 5)) := by
     field_simp
   rw [h1, h2]; ring
@@ -752,9 +752,10 @@ def kv (v : Vel 3) : Vel 3 := (2 * (3 / 5 : ℝ))⁻¹ • (v - 0)
 /-- Integrability of the reference dissipation density of `g` (step in the proof of
 `exists_sigmaRef_equiv`). -/
 private theorem exists_sigmaRef_equiv_hsI {γ : ℝ} (hγ : 0 ≤ γ)
-    (hMm : Measurable (maxwellian (d := 3) 1 (0 : Vel 3) (3 / 5 : ℝ))) {K : ℝ} (hK0 : 0 ≤ K)
+    (hMm : AEStronglyMeasurable (maxwellian (d := 3) 1 (0 : Vel 3) (3 / 5 : ℝ))) {K : ℝ}
+    (hK0 : 0 ≤ K)
     (hK' : ∀ v ξ, |⟪diffMatrix γ mu v ξ, ξ⟫| ≤ K * Landau.sigmaForm (0 : Vel 3) γ v ξ) {q : ℝ}
-    (hq : 0 < q) {g : Vel 3 → ℝ} (hgr : Continuous (gradient g)) (hgc' : Continuous g)
+    (hq : 0 ≤ q) {g : Vel 3 → ℝ} (hgr : Continuous (gradient g)) (hgc' : Continuous g)
     (iP : Integrable (fun x ↦ (1 + ‖x - 0‖) ^ (γ + 2) * g x ^ 2) volume)
     (iD : Integrable (fun x ↦ (1 + ‖x - 0‖) ^ (γ + 2) * ‖gradient g x‖ ^ 2) volume)
     (hrad : ∀ v, Landau.sigmaForm (0 : Vel 3) γ v (kv v) = (1 + ‖v - 0‖) ^ γ * (q * ‖v - 0‖ ^ 2))
@@ -762,8 +763,8 @@ private theorem exists_sigmaRef_equiv_hsI {γ : ℝ} (hγ : 0 ≤ γ)
     (hSle : ∀ v, Landau.sigmaForm (0 : Vel 3) γ v (gradient g v) ≤ (1 + ‖v - 0‖) ^ (γ + 2) *
     ‖gradient g v‖ ^ 2) : Integrable fun v ↦ (⟪diffMatrix γ mu v (gradient g v), gradient g v⟫ +
     ⟪diffMatrix γ mu v (kv v), kv v⟫ * g v ^ 2) := by
-  have c1 := continuous_diffMatrix_apply (by linarith) hMm.aestronglyMeasurable hMi hgr
-  have c2 := continuous_diffMatrix_apply (by linarith) hMm.aestronglyMeasurable hMi
+  have c1 := continuous_diffMatrix_apply (by linarith) hMm hMi hgr
+  have c2 := continuous_diffMatrix_apply (by linarith) hMm hMi
     (X := fun v ↦ kv v) (by unfold kv; fun_prop)
   refine ((iD.const_mul K).add (iP.const_mul (K * q))).mono'
     ((c1.inner hgr).add ((c2.inner (by unfold kv; fun_prop)).mul (hgc'.pow 2))
@@ -785,7 +786,7 @@ private theorem exists_sigmaRef_equiv_hsI {γ : ℝ} (hγ : 0 ≤ γ)
           mul_le_mul_of_nonneg_right e2 hg2
       _ = K * q * ((1 + ‖v - 0‖) ^ γ * ‖v - 0‖ ^ 2) * g v ^ 2 := by ring
       _ ≤ K * q * (1 + ‖v - 0‖) ^ (γ + 2) * g v ^ 2 :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hw (mul_nonneg hK0 hq.le)) hg2
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hw (mul_nonneg hK0 hq)) hg2
       _ = _ := by ring
   have e4 : |⟪diffMatrix γ mu v (gradient g v), gradient g v⟫| ≤
       K * ((1 + ‖v - 0‖) ^ (γ + 2) * ‖gradient g v‖ ^ 2) :=
@@ -863,7 +864,8 @@ theorem exists_sigmaRef_equiv (hγ : 0 ≤ γ) :
   have hSle : ∀ v, Landau.sigmaForm (0 : Vel 3) γ v (gradient g v) ≤
       (1 + ‖v - 0‖) ^ (γ + 2) * ‖gradient g v‖ ^ 2 := fun v ↦ Landau.sigmaForm_le v _
   have hsI : Integrable fun v ↦ (⟪diffMatrix γ mu v (gradient g v), gradient g v⟫ + ⟪diffMatrix γ mu
-      v (kv v), kv v⟫ * g v ^ 2) := exists_sigmaRef_equiv_hsI hγ hMm hK0 hK' hq hgr hgc' iP iD hrad
+      v (kv v), kv v⟫ * g v ^ 2) :=
+      exists_sigmaRef_equiv_hsI hγ hMm.aestronglyMeasurable hK0 hK' hq.le hgr hgc' iP iD hrad
       hMi hSle
   have hSm : Measurable fun v ↦ Landau.sigmaForm (0 : Vel 3) γ v (gradient g v) :=
     measurable_sigmaForm hgr.measurable

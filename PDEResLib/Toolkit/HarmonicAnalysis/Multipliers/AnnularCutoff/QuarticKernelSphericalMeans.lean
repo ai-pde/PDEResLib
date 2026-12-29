@@ -27,7 +27,6 @@ cutoff `AnnularCutoff.cutoff η ε`. With `σ = volume.toSphere` the surface mea
 open MeasureTheory Set Metric
 open scoped FourierTransform ContDiff RealInnerProductSpace
 
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -36,12 +35,12 @@ namespace QuarticSymbol
 variable {n : ℕ}
 
 /-- `m_I` is homogeneous of degree `0` (for `|I| = 4`). -/
-theorem symbol_smul {I : Fin n → ℕ} (hI : ∑ i, I i = 4) {ρ : ℝ} (hρ : 0 < ρ)
+theorem symbol_smul {I : Fin n → ℕ} (hI : ∑ i, I i = 4) {ρ : ℝ} (hρ : ρ ≠ 0)
     (w : EuclideanSpace ℝ (Fin n)) : symbol I (ρ • w) = symbol I w := by
   unfold symbol
   simp only [PiLp.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib,
     Finset.prod_pow_eq_pow_sum, hI, ← Finset.mul_sum]
-  rw [mul_div_mul_left _ _ (pow_ne_zero 4 hρ.ne')]
+  rw [mul_div_mul_left _ _ (pow_ne_zero 4 hρ)]
 
 /-- `m_I(R_i ω) = (−1)^{I_i} m_I(ω)` for the coordinate reflection `R_i`. -/
 theorem symbol_coordReflection (I : Fin n → ℕ) (i : Fin n) (w : EuclideanSpace ℝ (Fin n)) :
@@ -115,7 +114,7 @@ theorem exists_symbol_pos {I : Fin n → ℕ} (hI : ∑ i, I i = 4) (heven : ∀
   · rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, norm_norm,
       inv_mul_cancel₀ (norm_ne_zero_iff.2 hw0)]
   · change 0 < symbol I (‖w‖⁻¹ • w)
-    rwa [symbol_smul hI (inv_pos.2 (norm_pos_iff.2 hw0))]
+    rwa [symbol_smul hI (inv_pos.2 (norm_pos_iff.2 hw0)).ne']
 
 /-- `∫_S m_I dσ > 0` when all components of `I` are even (`|I| = 4`). -/
 theorem integral_sphere_symbol_pos_of_even {I : Fin n → ℕ} (hI : ∑ i, I i = 4)

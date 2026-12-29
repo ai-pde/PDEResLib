@@ -232,10 +232,11 @@ private def transMoll (μ : Measure E) (g : E → F) (a : E) (n : ℕ) : E → F
   (bumpOfRadius E (1 / ((n : ℝ) + 1))).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ]
     fun x ↦ g (x + a)
 
-omit [CompleteSpace F] in
+omit [CompleteSpace F] [μ.IsAddHaarMeasure] in
 /-- If `∀ x, g x ≠ 0 → x ∈ S`, then the support of `transMoll μ g a n` is contained in `thickening
 (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut ((· + a) ⁻¹' S)`. -/
-private theorem support_transMoll_subset {S : Set E} (hgS : ∀ x, g x ≠ 0 → x ∈ S) (a : E)
+private theorem support_transMoll_subset [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    {S : Set E} (hgS : ∀ x, g x ≠ 0 → x ∈ S) (a : E)
     (n : ℕ) :
     support (transMoll μ g a n) ⊆
       thickening (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut ((· + a) ⁻¹' S) := by
@@ -254,9 +255,10 @@ private theorem contDiff_transMoll (hg : MemLp g p μ) (hp : 1 ≤ p) (a : E) (n
     _ (bumpOfRadius E (1 / ((n : ℝ) + 1))).contDiff_normed
     ((hg.comp_measurePreserving (measurePreserving_add_right μ a)).locallyIntegrable hp)
 
-omit [CompleteSpace F] in
+omit [CompleteSpace F] [μ.IsAddHaarMeasure] in
 /-- If `S` is compact and `∀ x, g x ≠ 0 → x ∈ S`, then `transMoll μ g a n` has compact support. -/
-private theorem hasCompactSupport_transMoll {S : Set E} (hS : IsCompact S)
+private theorem hasCompactSupport_transMoll [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    {S : Set E} (hS : IsCompact S)
     (hgS : ∀ x, g x ≠ 0 → x ∈ S) (a : E) (n : ℕ) : HasCompactSupport (transMoll μ g a n) :=
   HasCompactSupport.intro ((Homeomorph.addRight a).isCompact_preimage.2 hS).cthickening
     fun _ hx ↦ notMem_support.1 fun h ↦ hx (thickening_subset_cthickening _ _

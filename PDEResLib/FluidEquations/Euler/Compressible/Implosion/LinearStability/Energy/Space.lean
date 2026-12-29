@@ -122,19 +122,19 @@ theorem hasCompactSupport_pd (hW : HasCompactSupport W) (i : Fin 3) :
     HasCompactSupport (pd i W) :=
   hW.fderiv_apply (𝕜 := ℝ) _
 
-/-- If `V` is smooth and `W` is smooth, then `pd i` preserves addition. -/
-theorem pd_add (hV : ContDiff ℝ ∞ V) (hW : ContDiff ℝ ∞ W) (i : Fin 3) :
+/-- If `V` is differentiable and `W` is differentiable, then `pd i` preserves addition. -/
+theorem pd_add (hV : Differentiable ℝ V) (hW : Differentiable ℝ W) (i : Fin 3) :
     pd i (V + W) = pd i V + pd i W := by
   funext X
   simp only [pd, Pi.add_apply]
-  rw [fderiv_add (hV.differentiable (by simp) X) (hW.differentiable (by simp) X)]
+  rw [fderiv_add (hV X) (hW X)]
   rfl
 
-/-- If `W` is smooth, then `pd i` preserves scalar multiplication. -/
-theorem pd_smul (hW : ContDiff ℝ ∞ W) (c : ℂ) (i : Fin 3) : pd i (c • W) = c • pd i W := by
+/-- If `W` is differentiable, then `pd i` preserves scalar multiplication. -/
+theorem pd_smul (hW : Differentiable ℝ W) (c : ℂ) (i : Fin 3) : pd i (c • W) = c • pd i W := by
   funext X
   simp only [pd, Pi.smul_apply]
-  rw [fderiv_const_smul (hW.differentiable (by simp) X)]
+  rw [fderiv_const_smul (hW X)]
   rfl
 
 /-- The Laplacian of `W` is given pointwise by `fun X ↦ ∑ i : Fin 3, pd i (pd i W) X`. -/
@@ -155,12 +155,14 @@ theorem hasCompactSupport_lap (hW : HasCompactSupport W) : HasCompactSupport (la
 
 /-- If `V` is smooth and `W` is smooth, then `lap` preserves addition. -/
 theorem lap_add (hV : ContDiff ℝ ∞ V) (hW : ContDiff ℝ ∞ W) : lap (V + W) = lap V + lap W := by
-  simp only [lap, pd_add hV hW, pd_add (contDiff_pd hV _) (contDiff_pd hW _),
+  simp only [lap, pd_add (hV.differentiable (by simp)) (hW.differentiable (by simp)), pd_add
+    ((contDiff_pd hV _).differentiable (by simp)) ((contDiff_pd hW _).differentiable (by simp)),
     Finset.sum_add_distrib]
 
 /-- If `W` is smooth, then `lap` preserves scalar multiplication. -/
 theorem lap_smul (hW : ContDiff ℝ ∞ W) (c : ℂ) : lap (c • W) = c • lap W := by
-  simp only [lap, pd_smul hW, pd_smul (contDiff_pd hW _), Finset.smul_sum]
+  simp only [lap, pd_smul (hW.differentiable (by simp)),
+    pd_smul ((contDiff_pd hW _).differentiable (by simp)), Finset.smul_sum]
 
 /-- If `W` is smooth, then the iterated Laplacian of `W` at order `k` is smooth. -/
 theorem contDiff_lapIter (k : ℕ) (hW : ContDiff ℝ ∞ W) : ContDiff ℝ ∞ (lapIter k W) := by
@@ -398,7 +400,8 @@ theorem xInner_add_left' :
             exact integrable_finsetSum _ fun i _ ↦ integrable_wInner
               (cont_phi _ p.continuous_φ1 _ _) (contDiff_pd hF i).continuous
               (contDiff_pd cW i).continuous (hasCompactSupport_pd sW i)
-        simp only [pd_add cU cV, Pi.add_apply, wInner_add_left, Finset.sum_add_distrib, mul_add]
+        simp only [pd_add (cU.differentiable (by simp)) (cV.differentiable (by simp)), Pi.add_apply,
+          wInner_add_left, Finset.sum_add_distrib, mul_add]
         exact integral_add (hint _ cU) (hint _ cV)
     rw [ht]; ring
 
@@ -429,7 +432,8 @@ theorem xInner_smul_left' (c : ℂ) :
         simp only [Pi.smul_apply, wInner_smul_left]; ring
       · rw [← integral_const_mul]
         congr 1; funext X
-        simp only [pd_smul cV, Pi.smul_apply, wInner_smul_left, Finset.mul_sum]
+        simp only [pd_smul (cV.differentiable (by simp)), Pi.smul_apply, wInner_smul_left,
+          Finset.mul_sum]
         refine Finset.sum_congr rfl fun i _ ↦ by ring
     rw [ht]; ring
 
@@ -1344,25 +1348,28 @@ def Phi1Weight.par {P : ImplodingProfile} {χ : R3 → ℝ} (w : Phi1Weight P χ
 
 /-! ### Operators on `X^n_{ℂ,η}` -/
 
-/-- If `V` is smooth and `W` is smooth, then `opE bg s` preserves addition. -/
-theorem opE_add (bg : Background) (s : ℝ) {V W : R3 → St5} (hV : ContDiff ℝ ∞ V)
-    (hW : ContDiff ℝ ∞ W) : opE bg s (V + W) = opE bg s V + opE bg s W := by
+/-- If `V` is differentiable and `W` is differentiable, then `opE bg s` preserves addition. -/
+theorem opE_add (bg : Background) (s : ℝ) {V W : R3 → St5} (hV : Differentiable ℝ V)
+    (hW : Differentiable ℝ W) : opE bg s (V + W) = opE bg s V + opE bg s W := by
   funext X
-  simp only [opE, pd_add hV hW, Pi.add_apply, map_add, Finset.sum_add_distrib]
+  simp only [opE, pd_add hV hW, Pi.add_apply,
+    map_add, Finset.sum_add_distrib]
   abel
 
-/-- If `W` is smooth, then `opE bg s` preserves scalar multiplication. -/
-theorem opE_smul (bg : Background) (s : ℝ) {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (c : ℂ) :
+/-- If `W` is differentiable, then `opE bg s` preserves scalar multiplication. -/
+theorem opE_smul (bg : Background) (s : ℝ) {W : R3 → St5} (hW : Differentiable ℝ W) (c : ℂ) :
     opE bg s (c • W) = c • opE bg s W := by
   funext X
-  simp only [opE, pd_smul hW, Pi.smul_apply, map_smul, Finset.smul_sum, smul_add, smul_neg]
+  simp only [opE, pd_smul hW, Pi.smul_apply, map_smul, Finset.smul_sum,
+    smul_add, smul_neg]
 
 /-- A first-order operator `opE bg s` preserving radial test fields, as a linear map on them. -/
 def opRad (bg : Background) (s : ℝ) (h : ∀ W ∈ radialTest, opE bg s W ∈ radialTest) :
     radialTest →ₗ[ℂ] radialTest where
   toFun W := ⟨opE bg s W, h W W.property⟩
-  map_add' V W := Subtype.ext (opE_add bg s V.property.1 W.property.1)
-  map_smul' c W := Subtype.ext (opE_smul bg s W.property.1 c)
+  map_add' V W := Subtype.ext
+    (opE_add bg s (V.property.1.differentiable (by simp)) (W.property.1.differentiable (by simp)))
+  map_smul' c W := Subtype.ext (opE_smul bg s (W.property.1.differentiable (by simp)) c)
 
 /-- A linear map of radial test fields as a densely defined operator on `X^n_{ℂ,η}` (domain: the
 radial test fields). -/

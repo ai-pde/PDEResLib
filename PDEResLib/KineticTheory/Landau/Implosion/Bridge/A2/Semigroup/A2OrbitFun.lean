@@ -11,12 +11,11 @@ and the pointwise Borel series `Σⱼ ψ(s/εⱼ) sʲ/j! (L_Eʲh)(X)` for `s < 0
 to all levels at once (`EpsOK`, `exists_epsOK`):
 
 * `orbitFn_eq_repr_ext`: at every level `X^{2n}_{ℂ,η}` (same `η`, `ϖ`), `orbitFn` is the
-  representation of the extended orbit of `A2Orbit.contDiff_orbit_extension` (compatibility of
+  representation of the extended orbit of `contDiff_orbit_extension` (compatibility of
   the orbits, `repr_orbit_eq`, and of the Borel series, `repr_borel`, across levels);
 * `contDiff_orbitFn`: `orbitFn` is jointly `C^∞` (all levels, `contDiff_repr_curve`);
 * `hasDerivWithinAt_orbitFn`: `∂ₛ orbitFn = L_E orbitFn` for `s ≥ 0` (`repr_generator`);
-* `isRadialMacro_orbitFn`: the real parts are radial (all representations are,
-  `isRadialMacro_repr`);
+* `isRadialMacro_repr`: the real parts of all representations are radial;
 * `orbitFn_eq_zero_far`: on `[−T, T]` the orbit function vanishes off a fixed ball (outward finite
   speed `LE_eq_zero_far` for `s ≥ 0`, locality of `L_E` for `s < 0`).
 -/

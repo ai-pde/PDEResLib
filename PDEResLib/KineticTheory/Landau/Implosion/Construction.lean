@@ -18,7 +18,7 @@ BCGJVY = Bedrossian–Chen–Gualdani–Ji–Vicol–Yang, arXiv 2602.05981.
   `projMicro_smul`, `IsPhaseRegular.const_smul`, `YkNormSq_smul`, `YkNormSq_mono_eta`,
   `XnNorm_zero` (proved).
 * `initialSmall_construction` ((9.19)–(9.10); proved from `FmPos_normSq_le`),
-  `isMacroRegular_zero`, `isRadialMacro_zero` (proved).
+  `isMacroRegular_zero_df`, `isRadialMacro_zero` (proved).
 * Auxiliary (proved): `macro_pointwise_le` (`‖W(X)‖ ≲ ⟨X⟩^{−(η+3)/2}‖W‖_{X^k_η}`, even `k ≥ 4`,
   through `F_M` and `lwp_slice_L2_le`), `isMacroRegular_add_bs`, `isPhaseRegular_add`,
   `YkNormSq_add_le`, `YkNormSq_mono_k`, `eps_rpow_tendsto`, and `isPhaseRegular_FM` (`F_M(W)`

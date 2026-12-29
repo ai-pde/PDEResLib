@@ -17,7 +17,7 @@ number, see `Statement.lean`) with
 * `dissNormSq = landauDissNormSq γ`, Guo's σ-norm at the reference Gaussian `µ` (BCGJVY (2.28)
   with `C̄_s = 1`, `Ū = 0`):
   `‖g‖²_{σ,µ} = ∫ A[µ]∇g·∇g + κ₂² A[µ v⊗v] g²`, `κ₂ = 5/6`. Since `Φ(z) z = 0`,
-  `A[µ w⊗w](v) = ⟪A[µ](v) v, v⟫` (`inner_kernel_sub_self`), which is the form used here (and is
+  `A[µ w⊗w](v) = ⟪A[µ](v) v, v⟫`, which is the form used here (and is
   Guo's `σ^{ij} v_i v_j` term).
 
 ## Status of the fields

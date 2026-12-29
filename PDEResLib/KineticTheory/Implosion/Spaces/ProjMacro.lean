@@ -87,9 +87,9 @@ theorem SpAux.projMacro_comm_L2 (B : Background) (Wt : SpatialWeight) (α β : M
       ENNReal.ofReal C1 * S := by
     have hmem : ((0 : MI), β) ∈ miPairs n := mem_miPairs.2 (by simp [miabs_zero, n])
     have h := lint_sq_sum_le r (fun i V ↦ B'.Dab Wt s 0 β (B'.basis i s) X V)
-      (fun i ↦ cont_Dab_slice B' Wt s 0 β (sm_basis B' i s) X) hK0
+      (fun i ↦ cont_Dab_slice B' Wt s 0 β (sm_basis B' i s) X)
       (fun i ↦ hKi i (0, β) hmem) (E := ENNReal.ofReal (4 ^ n * K) * S) (fun i ↦ by
-        refine (coef_rest_le B' Wt s f (lX α) X hlα hK0 hfS (sm_basis B' i s)
+        refine (coef_rest_le B' Wt s f (lX α) X hlα hfS (sm_basis B' i s)
           (hKi i)).trans ?_
         exact mul_le_mul' (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right h4 hK0))
           (hS2 _ (by omega)))
@@ -113,7 +113,7 @@ theorem SpAux.projMacro_comm_L2 (B : Background) (Wt : SpatialWeight) (α β : M
       have hl : l.length ≤ n := by omega
       have e1 := (coef_first_le B' Wt s (cnt l) X hfS (sm_basis B' q.1 s) (hΦL2 q.1)).trans
         (mul_le_mul_right (hS1 (cnt l) (by rw [miabs_cnt]; omega)) (ENNReal.ofReal K))
-      have e2 := (coef_rest_le B' Wt s f l X hl hK0 hfS (sm_basis B' q.1 s) (hKi q.1)).trans
+      have e2 := (coef_rest_le B' Wt s f l X hl hfS (sm_basis B' q.1 s) (hKi q.1)).trans
         (mul_le_mul' (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right
           (pow_le_pow_right₀ (by norm_num) hl) hK0)) (hS2 _ (by omega)))
       have e3 := (ofReal_sq_add_le _ _).trans (add_le_add (mul_le_mul_right e1 2)
@@ -134,8 +134,8 @@ theorem SpAux.projMacro_comm_L2 (B : Background) (Wt : SpatialWeight) (α β : M
       exact hKi q.1 (cnt (partsNR (lX α))[q.2.val].2, β) hmem
     have h := lint_sq_sum_le c2 (fun q V ↦ B'.Dab Wt s
         (cnt (partsNR (lX α))[q.2.val].2) β (B'.basis q.1 s) X V)
-      (fun q ↦ cont_Dab_slice B' Wt s (cnt (partsNR (lX α))[q.2.val].2) β (sm_basis B' q.1 s) X)
-      hK0 hψ hcoef
+      (fun q ↦ cont_Dab_slice B' Wt s (cnt (partsNR (lX α))[q.2.val].2) β (sm_basis B' q.1 s) X) hψ
+        hcoef
     refine h.trans (le_of_eq ?_)
     rw [← mul_assoc, ← ENNReal.ofReal_mul (mul_nonneg (sq_nonneg _) hK0)]
   have hG3 : ∫⁻ V, ENNReal.ofReal ((∑ i, (∫ W, B'.Dab Wt s α 0 f X W * B'.basis i s X W) *
@@ -174,7 +174,7 @@ theorem SpAux.projMacro_comm_L2 (B : Background) (Wt : SpatialWeight) (α β : M
           (cont_Dab_slice B' Wt s 0 β (sm_basis B' i s) X)).trans ?_
         rw [mul_comm]
         exact mul_le_mul' (hKi i (0, β) hmem) (hS1 α hαn)
-    have h := lint_sq_sum_le c3 ψ3 hcont hK0 hψb hcb
+    have h := lint_sq_sum_le c3 ψ3 hcont hψb hcb
     have e : ∀ V, (∑ i, (∫ W, B'.Dab Wt s α 0 f X W * B'.basis i s X W) *
         B'.Dab Wt s 0 β (B'.basis i s) X V - ∑ i, (∫ W, B'.Dab Wt s α β f X W *
           B'.basis i s X W) * B'.basis i s X V) = ∑ t, c3 t * ψ3 t V := by
@@ -399,7 +399,8 @@ theorem dXL_slice_Dab (B' : Background) (Wt : SpatialWeight) (s : ℝ) {g : Phas
   have hP : Sm (pdXV a b g) := by rw [pdXV_eq hg]; exact hg.ddLs _
   have e : B'.Dab Wt s a b g = mulX (fun Y ↦ Wt.φ Y ^ a.abs * B'.Cs s Y ^ b.abs)
       (pdXV a b g) := rfl
-  rw [← ddL_eV_slice (sm_Dab B' Wt s a b hg), e, ddL_eV_mulX hw hP, ddL_eV_pdXV hg]
+  rw [← ddL_eV_slice (sm_Dab B' Wt s a b hg), e, ddL_eV_mulX (hw.differentiable (by simp)) hP,
+    ddL_eV_pdXV hg]
   simp only [mulX, Dab, miabs_add, miabs_cnt, pow_add]
   ring
 

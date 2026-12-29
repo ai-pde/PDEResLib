@@ -62,9 +62,11 @@ theorem continuous_smul_hasCompactSupport {H : Type*} [NormedAddCommGroup H] [No
       tsupport (fun x ↦ f x • k x) ⊆ U :=
   ⟨hf.smul hk, hkc.smul_left, (closure_mono (Function.support_smul_subset_right f k)).trans hkU⟩
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- Two vector measures `s₁ ν₁`, `s₂ ν₂` which agree on the test functions on `Ω` agree on the
 continuous functions with compact support in `Ω`. -/
-theorem integral_inner_eq_of_forall_testFunction {H : Type*} [NormedAddCommGroup H]
+theorem integral_inner_eq_of_forall_testFunction [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] {Ω : Opens E} {ν₁ ν₂ : Measure E} {s₁ s₂ : E → H}
     (h₁ : Integrable s₁ ν₁) (h₂ : Integrable s₂ ν₂)
     (h : ∀ Φ : 𝓓(Ω, H), ∫ x, ⟪s₁ x, Φ x⟫ ∂ν₁ = ∫ x, ⟪s₂ x, Φ x⟫ ∂ν₂) {f : E → H}

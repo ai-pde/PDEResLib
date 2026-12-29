@@ -48,7 +48,7 @@ def parabolicBoundary (U : Set (EuclideanSpace ℝ (Fin n))) (T : ℝ) :
 is on the parabolic boundary. -/
 private theorem strict_case {U : Set (EuclideanSpace ℝ (Fin n))}
     (hUopen : IsOpen U) (hUbdd : Bornology.IsBounded U) (hUne : U.Nonempty)
-    {T : ℝ} (hT : 0 < T) {w : EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
+    {T : ℝ} (hT : 0 ≤ T) {w : EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
     (hw_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ ↦ w p.1 p.2)
       (closure U ×ˢ Icc 0 T))
     (hw_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y ↦ w y t) x)
@@ -60,7 +60,7 @@ private theorem strict_case {U : Set (EuclideanSpace ℝ (Fin n))}
   have hK_compact : IsCompact (closure U ×ˢ Icc 0 T) :=
     (Metric.isCompact_of_isClosed_isBounded isClosed_closure hUbdd.closure).prod isCompact_Icc
   have hK_ne : (closure U ×ˢ Icc 0 T).Nonempty :=
-    ⟨⟨hUne.closure.some, 0⟩, mk_mem_prod hUne.closure.some_mem (left_mem_Icc.mpr hT.le)⟩
+    ⟨⟨hUne.closure.some, 0⟩, mk_mem_prod hUne.closure.some_mem (left_mem_Icc.mpr hT)⟩
   obtain ⟨p₀, hp₀_mem, hp₀_max⟩ := hK_compact.exists_isMaxOn hK_ne hw_cont
   -- If p₀ is on the parabolic boundary, done
   suffices hp₀_pb : p₀ ∈ parabolicBoundary U T from
@@ -149,7 +149,7 @@ theorem weak_max_principle {U : Set (EuclideanSpace ℝ (Fin n))}
   have heps : ∀ ε : ℝ, 0 < ε → ∃ p ∈ parabolicBoundary U T,
       ∀ q ∈ closure U ×ˢ Icc 0 T, (z q.1 q.2 - ε * q.2) ≤ (z p.1 p.2 - ε * p.2) := by
     intro ε hε
-    refine strict_case hUopen hUbdd hUne hT
+    refine strict_case hUopen hUbdd hUne hT.le
       (w := fun x t ↦ z x t - ε * t) ?_ ?_ ?_ ?_
     · -- continuity
       exact hz_cont.sub ((continuous_const.mul continuous_snd).continuousOn)

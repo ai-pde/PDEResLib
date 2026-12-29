@@ -45,7 +45,7 @@ theorem hasDerivAt_YNormSq_Dab {η : ℝ} {g : ℝ → PhaseFn} (hg : IsRegularF
 
 /-- `‖g‖²_{Y^k_η} = Σ ν^{|α|+|β|−k}|α|!/α! ‖D_{α,β} g‖²_{Y_η}` (real form) for phase-regular `g`. -/
 theorem YkNormSq_toReal_eq {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) {s : ℝ}
-    (hs : 0 ≤ s) {ν : ℝ} (hν : 0 < ν) (k : ℕ) :
+    (hs : 0 ≤ s) {ν : ℝ} (hν : 0 ≤ ν) (k : ℕ) :
     (B.YkNormSq Wt s ν k η g).toReal =
       ∑ p ∈ miPairs k, yCoeff ν k p.1 p.2 * (YNormSq η (B.Dab Wt s p.1 p.2 g)).toReal := by
   rw [YkNormSq, ENNReal.toReal_sum fun p _ ↦ ENNReal.mul_ne_top ENNReal.ofReal_ne_top
@@ -66,7 +66,7 @@ theorem hasDerivAt_YkNormSq {η : ℝ} {g : ℝ → PhaseFn} (hg : IsRegularFami
     (B.hasDerivAt_YNormSq_Dab Wt hg hs p.1 p.2).const_mul (yCoeff ν k p.1 p.2)
   refine h.congr_of_eventuallyEq ?_
   filter_upwards [lt_mem_nhds hs] with τ hτ
-  exact B.YkNormSq_toReal_eq Wt (hg.isPhaseRegular τ) hτ.le hν k
+  exact B.YkNormSq_toReal_eq Wt (hg.isPhaseRegular τ) hτ.le hν.le k
 
 end Background
 
@@ -143,12 +143,12 @@ theorem dd_lap_iter {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (u : ℝ 
       dd_lap (contDiff_lap_iter hG m), ih]
 
 /-- `X`-derivatives of a slice are directional derivatives. -/
-theorem fderiv_slice {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (τ : ℝ) (Y v : Vel 3) :
+theorem fderiv_slice {G : ℝ × Vel 3 → F} (hG : Differentiable ℝ G) (τ : ℝ) (Y v : Vel 3) :
     fderiv ℝ (fun Y ↦ G (τ, Y)) Y v = dd (0, v) G (τ, Y) := by
   have hin : HasFDerivAt (fun Y : Vel 3 ↦ (τ, Y))
       ((0 : Vel 3 →L[ℝ] ℝ).prod (ContinuousLinearMap.id ℝ (Vel 3))) Y :=
     (hasFDerivAt_const τ Y).prodMk (hasFDerivAt_id Y)
-  have h := (((hG.differentiable (by simp)) (τ, Y)).hasFDerivAt.comp Y hin).fderiv
+  have h := ((hG (τ, Y)).hasFDerivAt.comp Y hin).fderiv
   have e : (fun Y ↦ G (τ, Y)) = G ∘ (fun Y ↦ (τ, Y)) := rfl
   rw [e, h]
   simp [dd]
@@ -163,7 +163,8 @@ theorem laplacian_slice {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (τ :
     have h : ContDiff ℝ ∞ fun Y ↦ G (τ, Y) := hG.comp (contDiff_const.prodMk contDiff_id)
     exact (h.fderiv_right (m := ∞) le_rfl).differentiable (by simp)
   have e : (fun Y ↦ fderiv ℝ (fun Y ↦ G (τ, Y)) Y (EuclideanSpace.single i 1)) =
-      fun Y ↦ dd (xdir i) G (τ, Y) := funext fun Y ↦ fderiv_slice hG τ Y _
+      fun Y ↦ dd (xdir i) G (τ, Y) :=
+      funext fun Y ↦ fderiv_slice (hG.differentiable (by simp)) τ Y _
   calc fderiv ℝ (fderiv ℝ fun Y ↦ G (τ, Y)) X (EuclideanSpace.single i 1)
         (EuclideanSpace.single i 1)
       = fderiv ℝ (fun Y ↦ fderiv ℝ (fun Y ↦ G (τ, Y)) Y (EuclideanSpace.single i 1)) X
@@ -171,7 +172,7 @@ theorem laplacian_slice {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (τ :
         rw [fderiv_clm_apply (hD X) (differentiableAt_const _)]; simp
     _ = fderiv ℝ (fun Y ↦ dd (xdir i) G (τ, Y)) X (EuclideanSpace.single i 1) := by rw [e]
     _ = dd (xdir i) (dd (xdir i) G) (τ, X) :=
-        fderiv_slice (contDiff_dd hG _) τ X _
+        fderiv_slice ((contDiff_dd hG _).differentiable (by simp)) τ X _
 
 /-- If `G` is smooth, then the iterated Laplacian of `fun Y ↦ G (τ, Y)` at order `m` is given
 pointwise by `fun Y ↦ (lap^[m] G) (τ, Y)`. -/
@@ -183,12 +184,13 @@ theorem lapIter_slice {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (m : �
     rw [Background.LapAux.lapIter_succ, ih, laplacian_slice (contDiff_lap_iter hG m),
       Function.iterate_succ_apply']
 
-/-- If `G` is smooth, then the derivative of `fun τ ↦ G (τ, Y)` at `τ` is `dd tdir G (τ, Y)`. -/
-theorem hasDerivAt_slice {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (τ : ℝ) (Y : Vel 3) :
+/-- If `G` is differentiable, then the derivative of `fun τ ↦ G (τ, Y)` at `τ` is
+`dd tdir G (τ, Y)`. -/
+theorem hasDerivAt_slice {G : ℝ × Vel 3 → F} (hG : Differentiable ℝ G) (τ : ℝ) (Y : Vel 3) :
     HasDerivAt (fun τ ↦ G (τ, Y)) (dd tdir G (τ, Y)) τ := by
   have hin : HasDerivAt (fun τ : ℝ ↦ (τ, Y)) ((1 : ℝ), (0 : Vel 3)) τ :=
     (hasDerivAt_id τ).prodMk (hasDerivAt_const τ Y)
-  exact ((hG.differentiable (by simp)) (τ, Y)).hasFDerivAt.comp_hasDerivAt τ hin
+  exact (hG (τ, Y)).hasFDerivAt.comp_hasDerivAt τ hin
 
 /-- **`∂_s Δᵐ_X = Δᵐ_X ∂_s`** for smooth functions of `(s, X)`. -/
 theorem hasDerivAt_lapIter {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (m : ℕ) (τ : ℝ)
@@ -198,7 +200,7 @@ theorem hasDerivAt_lapIter {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (m
   have e : (fun τ ↦ lapIter m (fun Y ↦ G (τ, Y)) X) = fun τ ↦ (lap^[m] G) (τ, X) :=
     funext fun τ ↦ congrFun (lapIter_slice hG m τ) X
   rw [e, lapIter_slice (contDiff_dd hG tdir) m τ]
-  have h := hasDerivAt_slice (contDiff_lap_iter hG m) τ X
+  have h := hasDerivAt_slice ((contDiff_lap_iter hG m).differentiable (by simp)) τ X
   rwa [dd_lap_iter hG] at h
 
 end TimeCalc
@@ -312,7 +314,7 @@ theorem hasDerivAt_XnInner_even (Wt : SpatialWeight) (m : ℕ) {η : ℝ} (ϖ : 
   set G : ℝ × Vel 3 → Vel 3 × ℝ × ℝ := fun p ↦ W p.1 p.2 with hGdef
   have hG : ContDiff ℝ ∞ G := hW.1
   have hdt : ∀ τ, dtW W τ = fun Y ↦ TimeCalc.dd TimeCalc.tdir G (τ, Y) :=
-    fun τ ↦ funext fun Y ↦ (TimeCalc.hasDerivAt_slice hG τ Y).deriv
+    fun τ ↦ funext fun Y ↦ (TimeCalc.hasDerivAt_slice (hG.differentiable (by simp)) τ Y).deriv
   have hslice (τ : ℝ) : ContDiff ℝ ∞ (fun Y : Vel 3 ↦ (τ, Y)) :=
     contDiff_const.prodMk contDiff_id
   have hsl : ∀ τ, ContDiff ℝ ∞ (W τ) := fun τ ↦ by
@@ -332,7 +334,7 @@ theorem hasDerivAt_XnInner_even (Wt : SpatialWeight) (m : ℕ) {η : ℝ} (ϖ : 
     have hu : HasDerivAt (fun τ ↦ lapIter m (W τ) X) (lapIter m (dtW W τ) X) τ := by
       rw [hdt]; exact TimeCalc.hasDerivAt_lapIter hG m τ X
     have hv : HasDerivAt (fun τ ↦ W τ X) (dtW W τ X) τ := by
-      rw [hdt]; exact TimeCalc.hasDerivAt_slice hG τ X
+      rw [hdt]; exact TimeCalc.hasDerivAt_slice (hG.differentiable (by simp)) τ X
     exact (((hasDerivAt_qf hu).const_mul _).add ((hasDerivAt_qf hv).const_mul ϖ)).const_mul _
   -- continuity
   have cJ : Continuous fun X : Vel 3 ↦ bracket X ^ η :=

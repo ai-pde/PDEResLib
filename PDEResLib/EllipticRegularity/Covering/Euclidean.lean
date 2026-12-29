@@ -80,12 +80,12 @@ theorem DyadicCube.set_subset_unit {d : ℕ} {D : DyadicCube d} (hj : D.j ≤ 0)
   (DyadicCube.subset_or_disjoint hj).resolve_right (Set.not_disjoint_iff.mpr ⟨x, hx, hx₀⟩)
 
 /-- In positive dimension a dyadic cube is determined by its point set. -/
-theorem DyadicCube.eq_of_set_eq {d : ℕ} (hd : 0 < d) {D D' : DyadicCube d}
+theorem DyadicCube.eq_of_set_eq {d : ℕ} (hd : d ≠ 0) {D D' : DyadicCube d}
     (h : D.set = D'.set) : D = D' := by
   have hv := congrArg (fun s ↦ (volume s).toReal) h
   simp only [DyadicCube.volume_set, ENNReal.toReal_pow,
     ENNReal.toReal_ofReal (DyadicCube.two_zpow_pos _).le] at hv
-  rw [pow_left_inj₀ (DyadicCube.two_zpow_pos _).le (DyadicCube.two_zpow_pos _).le hd.ne',
+  rw [pow_left_inj₀ (DyadicCube.two_zpow_pos _).le (DyadicCube.two_zpow_pos _).le hd,
     zpow_right_inj₀ two_pos (by norm_num)] at hv
   exact DyadicCube.eq_of_mem_of_mem hv D.corner_mem_set (h ▸ D.corner_mem_set)
 
@@ -96,7 +96,7 @@ theorem DyadicCube.parent_set_congr {d : ℕ} {D D' : DyadicCube d} (h : D.set =
   · have huniv : ∀ E : DyadicCube 0, E.set = Set.univ :=
       fun E ↦ Set.eq_univ_of_forall fun _ i ↦ i.elim0
     rw [huniv, huniv]
-  · rw [DyadicCube.eq_of_set_eq hd h]
+  · rw [DyadicCube.eq_of_set_eq hd.ne' h]
 
 open Classical in
 /-- The parent of a set: the parent cube if the set is a dyadic cube, the set itself otherwise. -/

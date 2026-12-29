@@ -424,7 +424,7 @@ theorem errorForcing_lam_bound (hQ : TransportAdmissible Q B.r) (hr : B.r < 3 / 
 /-- **BCGJVY Theorem 6.3, (6.8e)**: `|⟨P_m[M₁^{−1/2}E_M], F̃_m⟩_{Y^k_η}| ≲ ‖F̃_m‖_{Y^k_{Λ,η}}`
 for `η ≤ η̄` (uses `r < 3/2`, `γ ≤ 3`). -/
 theorem error_estimate (hQ : TransportAdmissible Q B.r) (hr : B.r < 3 / 2) (k : ℕ) {η : ℝ}
-    (hη : η ≤ etaBar B.r) (ν : ℝ) (hν : 0 < ν) (hν1 : ν ≤ 1) :
+    (hη : η ≤ etaBar B.r) (ν : ℝ) (hν : 0 ≤ ν) (hν1 : ν ≤ 1) :
     ∃ C : ℝ, ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ g, IsPhaseRegular η g →
       |B'.YkInner Wt s ν k η (B'.errorForcing s) g| ≤ C * B'.YkLamNorm Q Wt s ν k η g := by
   have _hν := hν1

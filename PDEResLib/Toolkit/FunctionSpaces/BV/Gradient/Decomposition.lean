@@ -96,8 +96,9 @@ theorem eNorm_ofCLM_acGradient (hu : MemBV μ Ω u) :
   · rw [eNorm_smul, ← ofReal_norm (gradDensity μ Ω u x), hx h0, ENNReal.ofReal_one, mul_one,
       ← ofReal_norm, Real.norm_of_nonneg ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hlt.ne]
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Decomposition of the total variation**: `|Du| = |∇u| dx + |Dˢu|`. -/
-theorem variationMeasure_eq_add (hu : MemBV μ Ω u) :
+theorem variationMeasure_eq_add [SigmaFinite μ] (hu : MemBV μ Ω u) :
     variationMeasure μ Ω u = singularVariation μ Ω u +
       (μ.restrict Ω).withDensity fun x ↦ ‖HSHom.ofCLM E F (acGradient μ Ω u x)‖ₑ := by
   have := hu.isFiniteMeasure_variationMeasure
@@ -108,8 +109,10 @@ theorem variationMeasure_eq_add (hu : MemBV μ Ω u) :
     restrict_withDensity Ω.isOpen.measurableSet, ← singularVariation,
     singularVariation_restrict_self] at h'
 
+omit [μ.IsAddHaarMeasure] in
 /-- `∇u ∈ L¹(Ω)`. -/
-theorem integrableOn_acGradient (hu : MemBV μ Ω u) : IntegrableOn (acGradient μ Ω u) Ω μ := by
+theorem integrableOn_acGradient [SigmaFinite μ]
+    (hu : MemBV μ Ω u) : IntegrableOn (acGradient μ Ω u) Ω μ := by
   have h : IntegrableOn (fun x ↦ HSHom.ofCLM E F (acGradient μ Ω u x)) Ω μ := by
     refine ⟨((HSHom.ofCLM E F).continuous.comp_stronglyMeasurable
       stronglyMeasurable_acGradient).aestronglyMeasurable, ?_⟩
@@ -122,16 +125,18 @@ theorem integrableOn_acGradient (hu : MemBV μ Ω u) : IntegrableOn (acGradient 
     exact h1.trans_lt hu.2
   simpa using! ((HSHom.ofCLM E F).symm : HSHom E F →L[ℝ] E →L[ℝ] F).integrable_comp h
 
+omit [μ.IsAddHaarMeasure] in
 /-- The integral of `|∇u|` is at most the total variation. -/
-theorem lintegral_eNorm_acGradient_le (hu : MemBV μ Ω u) :
+theorem lintegral_eNorm_acGradient_le [SigmaFinite μ] (hu : MemBV μ Ω u) :
     ∫⁻ x in Ω, ‖HSHom.ofCLM E F (acGradient μ Ω u x)‖ₑ ∂μ ≤ variation μ Ω u := by
   rw [← variationMeasure_univ hu.locallyIntegrableOn, hu.variationMeasure_eq_add, add_apply,
     withDensity_apply _ .univ, Measure.restrict_univ]
   exact le_add_self
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Integration by parts with the two parts of the gradient**:
 `∫_Ω ⟪u, div Φ⟫ dμ = -(∫_Ω ⟪∇u, Φ⟫ dμ + ∫ ⟪σ, Φ⟫ d|Dˢu|)`. -/
-theorem setIntegral_inner_fieldDiv_eq_add (hu : MemBV μ Ω u) (Φ : 𝓓(Ω, HSHom E F)) :
+theorem setIntegral_inner_fieldDiv_eq_add [SigmaFinite μ] (hu : MemBV μ Ω u) (Φ : 𝓓(Ω, HSHom E F)) :
     ∫ x in Ω, ⟪u x, fieldDiv Φ x⟫ ∂μ =
       -(∫ x in Ω, ⟪HSHom.ofCLM E F (acGradient μ Ω u x), Φ x⟫ ∂μ +
         ∫ x, ⟪gradDensity μ Ω u x, Φ x⟫ ∂singularVariation μ Ω u) := by

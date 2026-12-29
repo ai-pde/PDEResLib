@@ -24,11 +24,11 @@ namespace PDEResLib
 
 variable {F : Type*} [NormedAddCommGroup F]
 
-/-- For `p > 0` and `ε > 0`: `|‖a + b‖ᵖ - ‖a‖ᵖ| ≤ ε ‖a‖ᵖ + C ‖b‖ᵖ`. -/
-theorem exists_abs_rpow_norm_add_sub_le {p : ℝ} (hp : 0 < p) {ε : ℝ} (hε : 0 < ε) :
+/-- For `p ≥ 0` and `ε > 0`: `|‖a + b‖ᵖ - ‖a‖ᵖ| ≤ ε ‖a‖ᵖ + C ‖b‖ᵖ`. -/
+theorem exists_abs_rpow_norm_add_sub_le {p : ℝ} (hp : 0 ≤ p) {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ a b : F, |‖a + b‖ ^ p - ‖a‖ ^ p| ≤ ε * ‖a‖ ^ p + C * ‖b‖ ^ p := by
   -- near `1` the power `p` is close to `1`
-  have hc : ContinuousAt (fun t : ℝ ↦ t ^ p) 1 := Real.continuousAt_rpow_const _ _ (.inr hp.le)
+  have hc : ContinuousAt (fun t : ℝ ↦ t ^ p) 1 := Real.continuousAt_rpow_const _ _ (.inr hp)
   obtain ⟨δ, hδ, hδ'⟩ := Metric.continuousAt_iff.1 hc ε hε
   simp only [Real.one_rpow, Real.dist_eq] at hδ'
   set η := δ / 2
@@ -46,10 +46,10 @@ theorem exists_abs_rpow_norm_add_sub_le {p : ℝ} (hp : 0 < p) {ε : ℝ} (hε :
       exact h
     have h3 : ‖a‖ ^ p ≤ (1 / η) ^ p * ‖b‖ ^ p := by
       rw [← Real.mul_rpow (by positivity) (norm_nonneg b)]
-      exact Real.rpow_le_rpow (norm_nonneg a) ha hp.le
+      exact Real.rpow_le_rpow (norm_nonneg a) ha hp
     have h4 : ‖a + b‖ ^ p ≤ (1 / η + 1) ^ p * ‖b‖ ^ p := by
       rw [← Real.mul_rpow (by positivity) (norm_nonneg b)]
-      exact Real.rpow_le_rpow (norm_nonneg _) (by linarith) hp.le
+      exact Real.rpow_le_rpow (norm_nonneg _) (by linarith) hp
     have h5 : 0 ≤ ‖a + b‖ ^ p := by positivity
     have h6 : 0 ≤ ‖a‖ ^ p := by positivity
     have h7 : 0 ≤ ε * ‖a‖ ^ p := by positivity
@@ -75,8 +75,8 @@ theorem exists_abs_rpow_norm_add_sub_le {p : ℝ} (hp : 0 < p) {ε : ℝ} (hε :
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : ℕ → α → F} {f₀ : α → F} {p : ℝ}
 
 /-- The `p`-th power of the norm as an extended real. -/
-theorem ofReal_rpow_norm (hp : 0 < p) (a : F) : ENNReal.ofReal (‖a‖ ^ p) = ‖a‖ₑ ^ p := by
-  rw [← ENNReal.ofReal_rpow_of_nonneg (norm_nonneg a) hp.le, ofReal_norm]
+theorem ofReal_rpow_norm (hp : 0 ≤ p) (a : F) : ENNReal.ofReal (‖a‖ ^ p) = ‖a‖ₑ ^ p := by
+  rw [← ENNReal.ofReal_rpow_of_nonneg (norm_nonneg a) hp, ofReal_norm]
 
 /-- Fatou's lemma for the `p`-th powers. -/
 private theorem lintegral_rpow_limit_le (hf : ∀ n, AEStronglyMeasurable (f n) μ)
@@ -134,7 +134,7 @@ theorem tendsto_lintegral_abs_sub (hp : 0 < p) (hf : ∀ n, AEStronglyMeasurable
     obtain ⟨η, h2, h3⟩ := (((tendsto_order.1 h1).2 _ (ENNReal.half_pos hε.ne')).and
       self_mem_nhdsWithin).exists
     exact ⟨η, h3, h2.le⟩
-  obtain ⟨K, hK0, hK⟩ := exists_abs_rpow_norm_add_sub_le (F := F) hp hη
+  obtain ⟨K, hK0, hK⟩ := exists_abs_rpow_norm_add_sub_le (F := F) hp.le hη
   set T : ℕ → α → ℝ := fun n x ↦ |‖f n x‖ ^ p - ‖f n x - f₀ x‖ ^ p - ‖f₀ x‖ ^ p|
   set W : ℕ → α → ℝ≥0∞ := fun n x ↦ ENNReal.ofReal (T n x - η * ‖f n x - f₀ x‖ ^ p)
   have hTb (n : ℕ) (x : α) : T n x ≤ η * ‖f n x - f₀ x‖ ^ p + (K + 1) * ‖f₀ x‖ ^ p := by
@@ -156,7 +156,7 @@ theorem tendsto_lintegral_abs_sub (hp : 0 < p) (hf : ∀ n, AEStronglyMeasurable
       (fun n ↦ ((hTm n).sub ((hnp ((hf n).sub hf₀)).const_mul η)).ennreal_ofReal)
       (fun n ↦ .of_forall fun x ↦ ENNReal.ofReal_le_ofReal (by linarith [hTb n x])) ?_ ?_
     · simpa using h1
-    · simp only [ENNReal.ofReal_mul (by positivity : 0 ≤ K + 1), ofReal_rpow_norm hp]
+    · simp only [ENNReal.ofReal_mul (by positivity : 0 ≤ K + 1), ofReal_rpow_norm hp.le]
       rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
       exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ne_top_of_le_ne_top hC hb₀)
     · filter_upwards [hlim] with x hx
@@ -175,7 +175,7 @@ theorem tendsto_lintegral_abs_sub (hp : 0 < p) (hf : ∀ n, AEStronglyMeasurable
   calc ∫⁻ x, ENNReal.ofReal (T n x) ∂μ
       ≤ ∫⁻ x, (W n x + ENNReal.ofReal η * ‖f n x - f₀ x‖ₑ ^ p) ∂μ := by
         refine lintegral_mono fun x ↦ ?_
-        rw [← ofReal_rpow_norm hp, ← ENNReal.ofReal_mul hη.le]
+        rw [← ofReal_rpow_norm hp.le, ← ENNReal.ofReal_mul hη.le]
         refine le_trans (ENNReal.ofReal_le_ofReal ?_) ENNReal.ofReal_add_le
         linarith
     _ = ∫⁻ x, W n x ∂μ + ENNReal.ofReal η * ∫⁻ x, ‖f n x - f₀ x‖ₑ ^ p ∂μ := by
@@ -217,7 +217,7 @@ theorem tendsto_lintegral_sub_of_tendsto (hp : 0 < p) (hf : ∀ n, AEStronglyMea
     rw [← lintegral_add_right' _ (hf₀.eNorm.pow_const p),
       ← lintegral_add_left' ((hf _).eNorm.pow_const p)]
     refine lintegral_mono fun x ↦ ?_
-    simp only [← ofReal_rpow_norm hp]
+    simp only [← ofReal_rpow_norm hp.le]
     rw [← ENNReal.ofReal_add (by positivity) (by positivity),
       ← ENNReal.ofReal_add (by positivity) (by positivity)]
     refine ENNReal.ofReal_le_ofReal ?_
@@ -227,7 +227,7 @@ theorem tendsto_lintegral_sub_of_tendsto (hp : 0 < p) (hf : ∀ n, AEStronglyMea
     refine tsub_le_iff_right.2 ?_
     rw [← lintegral_add_left' (hf₀.eNorm.pow_const p), ← lintegral_add_left' (hdm n)]
     refine lintegral_mono fun x ↦ ?_
-    simp only [← ofReal_rpow_norm hp]
+    simp only [← ofReal_rpow_norm hp.le]
     rw [← ENNReal.ofReal_add (by positivity) (by positivity),
       ← ENNReal.ofReal_add (by positivity) (by positivity)]
     refine ENNReal.ofReal_le_ofReal ?_

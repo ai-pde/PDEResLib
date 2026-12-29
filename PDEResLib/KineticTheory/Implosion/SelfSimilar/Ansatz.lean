@@ -256,7 +256,7 @@ theorem cx_mul_etaBar {r : ℝ} (hr : r ≠ 0) :
 
 /-- **Critical scaling** (2.32): for `ρ_λ(X) = λ^{3c_v} ρ(λ^{−c_x} X)`,
 `∫ ρ_λ² |X|^{η̄} = ∫ ρ² |X|^{η̄}`. -/
-theorem critical_scaling {r : ℝ} (hr : 0 < r) (ρ : Vel 3 → ℝ) {lam : ℝ} (hlam : 0 < lam) :
+theorem critical_scaling {r : ℝ} (hr : r ≠ 0) (ρ : Vel 3 → ℝ) {lam : ℝ} (hlam : 0 < lam) :
     ∫ X : Vel 3, (lam ^ (3 * (1 / r - 1)) * ρ (lam ^ (-(1 / r)) • X)) ^ 2 * ‖X‖ ^ etaBar r =
       ∫ X : Vel 3, ρ X ^ 2 * ‖X‖ ^ etaBar r := by
   set R : ℝ := lam ^ (-(1 / r)) with hR

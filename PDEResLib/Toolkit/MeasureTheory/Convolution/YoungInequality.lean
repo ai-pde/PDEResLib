@@ -466,58 +466,64 @@ omit [μ.IsAddHaarMeasure] [Nontrivial G] [BorelSpace G] in
 /-- The bump function is continuous. -/
 theorem continuous_bump : Continuous (bump μ) := ContDiffBump.continuous_normed _
 
-omit [Nontrivial G] in
+omit [Nontrivial G] [μ.IsAddHaarMeasure] in
 /-- The bump function has compact support. -/
-theorem hasCompactSupport_bump : HasCompactSupport (bump μ) :=
+theorem hasCompactSupport_bump [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure] :
+    HasCompactSupport (bump μ) :=
   ContDiffBump.hasCompactSupport_normed _
 
 omit [μ.IsAddHaarMeasure] [Nontrivial G] [BorelSpace G] in
 /-- The bump function is nonnegative. -/
 theorem bump_nonneg (x : G) : 0 ≤ bump μ x := ContDiffBump.nonneg_normed _ x
 
-omit [Nontrivial G] in
+omit [Nontrivial G] [μ.IsAddHaarMeasure] in
 /-- The bump function has integral `1`. -/
-theorem integral_bump : ∫ x, bump μ x ∂μ = 1 := ContDiffBump.integral_normed _
+theorem integral_bump [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure] :
+    ∫ x, bump μ x ∂μ = 1 := ContDiffBump.integral_normed _
 
 omit [μ.IsAddHaarMeasure] [Nontrivial G] [BorelSpace G] in
 /-- The bump function is even. -/
 theorem bump_neg (x : G) : bump μ (-x) = bump μ x := ContDiffBump.normed_neg _ x
 
-omit [Nontrivial G] in
+omit [Nontrivial G] [μ.IsAddHaarMeasure] in
 /-- The bump function is nonzero exactly on the open ball of radius `2`. -/
-theorem support_bump : Function.support (bump μ) = Metric.ball (0 : G) 2 :=
+theorem support_bump [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure] :
+    Function.support (bump μ) = Metric.ball (0 : G) 2 :=
   ContDiffBump.support_normed_eq _
 
-omit [Nontrivial G] in
+omit [Nontrivial G] [μ.IsAddHaarMeasure] in
 /-- The bump function is in every `L^s`. -/
-theorem memLp_bump (s : ℝ≥0∞) : MemLp (bump μ) s μ :=
+theorem memLp_bump [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    (s : ℝ≥0∞) : MemLp (bump μ) s μ :=
   (continuous_bump μ).memLp_of_hasCompactSupport (hasCompactSupport_bump μ)
 
-omit [Nontrivial G] in
+omit [Nontrivial G] [μ.IsAddHaarMeasure] in
 /-- `‖g‖_{L^s} ≠ 0`, since `∫ g = 1`. -/
-theorem eLpNorm_bump_ne_zero (s : ℝ≥0∞) (hs : s ≠ 0) : eLpNorm (bump μ) s μ ≠ 0 := by
+theorem eLpNorm_bump_ne_zero [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    (s : ℝ≥0∞) (hs : s ≠ 0) : eLpNorm (bump μ) s μ ≠ 0 := by
   intro h
   rw [eLpNorm_eq_zero_iff hs] at h
   have := integral_eq_zero_of_ae h
   rw [integral_bump] at this
   exact one_ne_zero this
 
-omit [Nontrivial G] in
+omit [Nontrivial G] [μ.IsAddHaarMeasure] in
 /-- The convolution of the bump function with itself is continuous. -/
-theorem continuous_bump_convolution :
+theorem continuous_bump_convolution [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure] :
     Continuous (bump μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] bump μ) :=
   HasCompactSupport.continuous_convolution_right _ (hasCompactSupport_bump μ)
     (continuous_bump μ).locallyIntegrable (continuous_bump μ)
 
-omit [Nontrivial G] in
+omit [Nontrivial G] [μ.IsAddHaarMeasure] in
 /-- The convolution of the bump function with itself has compact support. -/
-theorem hasCompactSupport_bump_convolution :
+theorem hasCompactSupport_bump_convolution [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure] :
     HasCompactSupport (bump μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] bump μ) :=
   HasCompactSupport.convolution _ (hasCompactSupport_bump μ) (hasCompactSupport_bump μ)
 
-omit [Nontrivial G] in
+omit [Nontrivial G] [μ.IsAddHaarMeasure] in
 /-- `(g ⋆ g)(0) = ∫ g² > 0`. -/
-theorem bump_convolution_zero_pos : 0 < (bump μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] bump μ) 0 := by
+theorem bump_convolution_zero_pos [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure] :
+    0 < (bump μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] bump μ) 0 := by
   rw [convolution_def]
   simp only [ContinuousLinearMap.lsmul_apply, smul_eq_mul, zero_sub, bump_neg]
   have hnn : 0 ≤ fun t ↦ bump μ t * bump μ t := fun t ↦
@@ -702,8 +708,10 @@ theorem lintegral_rpow_lintegral_mul_le {K F : G → ℝ≥0∞} (hK : AEMeasura
           ← ENNReal.rpow_add_of_nonneg _ _ zero_le_one (by positivity)]
         congr 2 <;> (field_simp; ring)
 
+omit [μ.IsAddHaarMeasure] in
 /-- The positive convolution `x ↦ ∫⁻ K(t) F(x − t) dt` is a.e.-measurable. -/
-theorem aemeasurable_lintegral_mul_sub {K F : G → ℝ≥0∞} (hK : AEMeasurable K μ)
+theorem aemeasurable_lintegral_mul_sub [SigmaFinite μ] [μ.IsAddLeftInvariant]
+    {K F : G → ℝ≥0∞} (hK : AEMeasurable K μ)
     (hF : AEMeasurable F μ) :
     AEMeasurable (fun x ↦ ∫⁻ t, K t * F (x - t) ∂μ) μ := by
   have hprod : AEMeasurable (fun z : G × G ↦ K z.2 * F (z.1 - z.2)) (μ.prod μ) :=

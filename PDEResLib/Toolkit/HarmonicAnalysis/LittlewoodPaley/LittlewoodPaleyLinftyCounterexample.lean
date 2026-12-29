@@ -35,9 +35,9 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-! ### The chunk `Q = B(w, δ)` with `∫_Q ψ(−z) dz ≠ 0` -/
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- A nonzero Schwartz function on a nontrivial space is nonzero at some nonzero point. -/
-theorem exists_ne_zero_apply_ne_zero [Nontrivial V] (ψ : 𝓢(V, ℂ)) (hψ : ψ ≠ 0) :
+theorem exists_ne_zero_apply_ne_zero [NormedSpace ℝ V] [Nontrivial V] (ψ : 𝓢(V, ℂ)) (hψ : ψ ≠ 0) :
     ∃ x : V, x ≠ 0 ∧ ψ x ≠ 0 := by
   obtain ⟨x, hx⟩ : ∃ x, ψ x ≠ 0 := by
     by_contra h
@@ -122,7 +122,7 @@ theorem measure_two_zpow_smul_lt_top {Q : Set V} (hQ : volume Q < ∞) (m : ℤ)
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top hQ
 
 /-- Small scales `m = −n ≤ 0`: `‖a(−n)‖ ≤ M |Q| (1/2)^n`, `M = sup ‖ψ‖` (uses `d ≥ 1`). -/
-theorem norm_chunkIntegral_neg_le (hd : 0 < Module.finrank ℝ V) (ψ : 𝓢(V, ℂ)) {Q : Set V}
+theorem norm_chunkIntegral_neg_le (hd : Module.finrank ℝ V ≠ 0) (ψ : 𝓢(V, ℂ)) {Q : Set V}
     (hQ : volume Q < ∞) (n : ℕ) :
     ‖chunkIntegral ψ Q (-(n : ℤ))‖ ≤
       SchwartzMap.seminorm ℂ 0 0 ψ * volume.real Q * (1 / 2 : ℝ) ^ n := by
@@ -132,7 +132,7 @@ theorem norm_chunkIntegral_neg_le (hd : 0 < Module.finrank ℝ V) (ψ : 𝓢(V, 
       fun z _ ↦ SchwartzMap.norm_le_seminorm ℂ ψ (-z)
   rw [measureReal_two_zpow_smul, zpow_neg, zpow_natCast, inv_eq_one_div, ← one_div_pow] at h1
   have h2 : ((1 / 2 : ℝ) ^ n) ^ Module.finrank ℝ V ≤ (1 / 2 : ℝ) ^ n :=
-    pow_le_of_le_one (by positivity) (pow_le_one₀ (by norm_num) (by norm_num)) hd.ne'
+    pow_le_of_le_one (by positivity) (pow_le_one₀ (by norm_num) (by norm_num)) hd
   have hM : 0 ≤ SchwartzMap.seminorm ℂ 0 0 ψ := apply_nonneg _ _
   have hQ0 : 0 ≤ volume.real Q := measureReal_nonneg
   calc ‖chunkIntegral ψ Q (-(n : ℤ))‖
@@ -183,7 +183,7 @@ theorem norm_chunkIntegral_nat_le (ψ : 𝓢(V, ℂ)) {w : V} {δ : ℝ} (hδw :
 
 /-- **Uniform bound** `‖a(m)‖ ≤ K (1/2)^{|m|}` for all `m ∈ ℤ`, with
 `K = (M + S (‖w‖−δ)^{−(d+1)}) |Q|`. -/
-theorem norm_chunkIntegral_le (hd : 0 < Module.finrank ℝ V) (ψ : 𝓢(V, ℂ)) {w : V} {δ : ℝ}
+theorem norm_chunkIntegral_le (hd : Module.finrank ℝ V ≠ 0) (ψ : 𝓢(V, ℂ)) {w : V} {δ : ℝ}
     (hδw : δ < ‖w‖) (m : ℤ) :
     ‖chunkIntegral ψ (ball w δ) m‖ ≤
       (SchwartzMap.seminorm ℂ 0 0 ψ +
@@ -236,7 +236,7 @@ theorem dyadicCopy_subset_ball {Q : Set V} {b₀ : ℝ} (hQ : Q ⊆ ball 0 b₀)
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- The copies `Q_j` are pairwise disjoint when `Q ⊆ {a₀ < ‖q‖ < b₀}` and `b₀ ≤ 2^L a₀`. -/
-theorem pairwise_disjoint_dyadicCopy {Q : Set V} {a₀ b₀ : ℝ} (ha₀ : 0 < a₀)
+theorem pairwise_disjoint_dyadicCopy {Q : Set V} {a₀ b₀ : ℝ} (ha₀ : 0 ≤ a₀)
     (hQ : ∀ q ∈ Q, a₀ < ‖q‖ ∧ ‖q‖ < b₀) {L : ℕ} (hL : b₀ ≤ 2 ^ L * a₀) :
     Pairwise (Function.onFun Disjoint (dyadicCopy Q L)) := by
   have key : ∀ i j : ℕ, i < j → Disjoint (dyadicCopy Q L i) (dyadicCopy Q L j) := by
@@ -259,7 +259,7 @@ theorem pairwise_disjoint_dyadicCopy {Q : Set V} {a₀ b₀ : ℝ} (ha₀ : 0 < 
         _ = (2 : ℝ) ^ (-((L : ℤ) * j) + L) * a₀ := by
             rw [zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0), zpow_natCast]; ring
         _ ≤ (2 : ℝ) ^ (-((L : ℤ) * i)) * a₀ :=
-            mul_le_mul_of_nonneg_right (zpow_le_zpow_right₀ (by norm_num) hexp) ha₀.le
+            mul_le_mul_of_nonneg_right (zpow_le_zpow_right₀ (by norm_num) hexp) ha₀
     have hz' : (2 : ℝ) ^ (-((L : ℤ) * j)) • q' = (2 : ℝ) ^ (-((L : ℤ) * i)) • q := hz
     rw [hz'] at h2
     linarith
@@ -490,7 +490,7 @@ theorem exists_eLpNorm_top_eq_one_essSup_squareFunction_eq_top [Nontrivial V] (�
     mul_nonneg (add_nonneg (apply_nonneg _ _) (div_nonneg (apply_nonneg _ _) (by positivity)))
       measureReal_nonneg
   have hK : ∀ m : ℤ, ‖chunkIntegral ψ Q m‖ ≤ K * (1 / 2 : ℝ) ^ m.natAbs :=
-    norm_chunkIntegral_le hd ψ hδw
+    norm_chunkIntegral_le hd.ne' ψ hδw
   -- the lacunarity parameter `L`
   obtain ⟨L₁, hL₁⟩ := pow_unbounded_of_one_lt (b₀ / a₀) (by norm_num : (1 : ℝ) < 2)
   obtain ⟨L₂, hL₂⟩ := exists_pow_lt_of_lt_one (x := ‖chunkIntegral ψ Q 0‖ / 2 / (6 * K + 1))
@@ -507,7 +507,7 @@ theorem exists_eLpNorm_top_eq_one_essSup_squareFunction_eq_top [Nontrivial V] (�
     have h2 : (1 / 2 : ℝ) ^ L < ‖chunkIntegral ψ Q 0‖ / 2 / (6 * K + 1) := h1.trans_lt hL₂
     rw [lt_div_iff₀ (by positivity)] at h2
     nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) L]
-  have hdisj := pairwise_disjoint_dyadicCopy ha₀ hQab hLdisj
+  have hdisj := pairwise_disjoint_dyadicCopy ha₀.le hQab hLdisj
   refine ⟨counterexample Q L, measurable_counterexample hQmeas L,
     eLpNorm_top_counterexample hQmeas hQne L, ?_⟩
   have hlow : ∀ j : ℕ, ‖chunkIntegral ψ Q 0‖ / 2 ≤

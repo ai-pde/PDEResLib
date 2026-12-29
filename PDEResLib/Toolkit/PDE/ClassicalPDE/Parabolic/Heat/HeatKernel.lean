@@ -230,9 +230,9 @@ lemma hasFDerivAt_norm_sq {n : ℕ} (x : E n) :
   simp [real_inner_comm v x]
   ring
 
-/-- If `0 < t` and `0 < α`, then the Fréchet derivative of `fun x' ↦ Real.exp (-‖x'‖^2 / (4 * α *
+/-- If `t ≠ 0` and `α ≠ 0`, then the Fréchet derivative of `fun x' ↦ Real.exp (-‖x'‖^2 / (4 * α *
 t))` at `x` is `(-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t))) • innerSL ℝ x`. -/
-lemma hasFDerivAt_exp_neg_norm_sq {n : ℕ} {α t : ℝ} (x : E n) (ht : 0 < t) (hα : 0 < α) :
+lemma hasFDerivAt_exp_neg_norm_sq {n : ℕ} {α t : ℝ} (x : E n) (ht : t ≠ 0) (hα : α ≠ 0) :
     HasFDerivAt (fun x' ↦ Real.exp (-‖x'‖^2 / (4 * α * t)))
       ((-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t))) • innerSL ℝ x) x := by
   have h := ((hasFDerivAt_norm_sq x).neg.mul_const (4 * α * t)⁻¹).exp
@@ -265,7 +265,7 @@ lemma hasDerivAt_heatKernelND_t {n : ℕ} (hα : 0 < α) {t : ℝ} {x : E n} (ht
   field_simp
 
 /-- The spatial derivative of the heat kernel. -/
-lemma hasFDerivAt_heatKernelND_x {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
+lemma hasFDerivAt_heatKernelND_x {n : ℕ} {α t : ℝ} {x : E n} (ht : t ≠ 0) (hα : α ≠ 0) :
     HasFDerivAt (fun x' ↦ heatKernelND α x' t)
       ((-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t)) *
         (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • (innerSL ℝ x)) x := by
@@ -299,7 +299,7 @@ lemma gradient_heatKernelND_x {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t)
       (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • x' := by
   funext x'
   unfold gradient
-  rw [(hasFDerivAt_heatKernelND_x ht hα).fderiv]
+  rw [(hasFDerivAt_heatKernelND_x ht.ne' hα.ne').fderiv]
   have h_isom : (toDual ℝ (E n)).symm (innerSL ℝ x') = x' := by
     change (toDual ℝ (E n)).symm (toDual ℝ (E n) x') = x'
     exact LinearIsometryEquiv.symm_apply_apply (toDual ℝ (E n)) x'
@@ -322,7 +322,7 @@ lemma laplacian_heatKernelND_x {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (
         (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) =
       fun x' ↦ (-(1 / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
           Real.exp (-‖x'‖^2 / (4 * α * t)) from funext fun x' ↦ by ring]
-    apply HasFDerivAt.congr_fderiv ((hasFDerivAt_exp_neg_norm_sq x ht hα).const_mul
+    apply HasFDerivAt.congr_fderiv ((hasFDerivAt_exp_neg_norm_sq x ht.ne' hα.ne').const_mul
         (-(1 / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)))
     ext v
     simp only [_root_.smul_apply, smul_eq_mul]

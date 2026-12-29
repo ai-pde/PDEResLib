@@ -250,9 +250,10 @@ theorem variation_le_liminf_of_tendsto_integral
 
 variable [OpensMeasurableSpace E]
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] in
 /-- Convergence in `L¹_loc(Ω)` implies convergence of the integrals against test functions. -/
-theorem tendsto_integral_inner_testFunction (hw : ∀ i, LocallyIntegrableOn (w i) Ω μ)
+theorem tendsto_integral_inner_testFunction [NormedSpace ℝ E]
+    (hw : ∀ i, LocallyIntegrableOn (w i) Ω μ)
     (hu : LocallyIntegrableOn u Ω μ)
     (h : ∀ K ⊆ (Ω : Set E), IsCompact K →
       Tendsto (fun i ↦ eLpNorm (w i - u) 1 (μ.restrict K)) l (𝓝 0)) (ψ : 𝓓(Ω, F)) :

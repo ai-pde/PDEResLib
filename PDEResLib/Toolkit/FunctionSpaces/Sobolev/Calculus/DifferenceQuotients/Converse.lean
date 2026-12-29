@@ -105,12 +105,12 @@ theorem tendsto_integral_mul_slope {f : E → ℝ} (hf : Integrable f μ) {ψ : 
     have := (hd.tendsto_slope_zero.comp ht).const_mul (f y)
     simpa [Function.comp_def, sub_eq_add_neg, smul_neg, mul_neg] using this
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- Discrete integration by parts against a test function: if `x + t • v ∈ Ω` for every `x` with
 `dist x (tsupport ψ) ≤ ε` and `‖t • v‖ ≤ ε`, then the pairing of `ψ` with the difference quotient of
 `f` on `S = {x ∈ Ω | x + t • v ∈ Ω}` is the pairing of the extension by zero of `f` with the
 backward difference quotient of `ψ`. -/
-theorem setIntegral_indicator_slope_mul_eq {Ω : Opens E} {f : E → ℝ}
+theorem setIntegral_indicator_slope_mul_eq [μ.IsAddLeftInvariant] {Ω : Opens E} {f : E → ℝ}
     (hf : Integrable ((Ω : Set E).indicator f) μ) (ψ : 𝓓(Ω, ℝ)) {ε : ℝ}
     (hε : cthickening ε (tsupport ψ) ⊆ Ω) {t : ℝ} {v : E} (htv : ‖t • v‖ ≤ ε) :
     ∫ x in Ω, {x | x ∈ Ω ∧ x + t • v ∈ Ω}.indicator
@@ -152,10 +152,10 @@ theorem setIntegral_indicator_slope_mul_eq {Ω : Opens E} {f : E → ℝ}
   ext y
   ring
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- The cut-off difference quotient `1_S t⁻¹ (f (· + t • v) - f)`, `S = Ω ∩ (Ω - t • v)`, only
 involves `f` on `Ω`; it is a.e. strongly measurable on `Ω` if `f` is. -/
-theorem aestronglyMeasurable_indicator_slope {Ω : Opens E} {f : E → ℝ}
+theorem aestronglyMeasurable_indicator_slope [μ.IsAddLeftInvariant] {Ω : Opens E} {f : E → ℝ}
     (hf : AEStronglyMeasurable f (μ.restrict Ω)) (t : ℝ) (v : E) :
     AEStronglyMeasurable ({x | x ∈ Ω ∧ x + t • v ∈ Ω}.indicator
       fun x ↦ t⁻¹ • (f (x + t • v) - f x)) (μ.restrict Ω) := by
@@ -210,11 +210,13 @@ theorem exists_seq_tendsto_of_frequently_nhdsGT {P : ℝ → Prop}
     (tendsto_nhdsWithin_iff.1 htl).1 (Eventually.of_forall fun n ↦ (ht n).2.ne'),
     fun n ↦ ⟨(ht n).2, (ht n).1⟩⟩
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Weak limits of difference quotients are weak derivatives**: let `μ Ω < ∞`, `1 < p < ∞`,
 `f ∈ Lᵖ(Ω)` and `tₙ → 0`, `tₙ ≠ 0`. If the cut-off difference quotients
 `1_{Sₙ} tₙ⁻¹ (f (· + tₙ • v) - f)` converge weakly in `Lᵖ(Ω)` to `G`, then `G` is a weak derivative
 of `f` along `v` on `Ω`. -/
-theorem hasWeakLineDeriv_of_weakTendsto_slope {Ω : Opens E} (hΩ : μ Ω ≠ ⊤) {p : ℝ≥0∞}
+theorem hasWeakLineDeriv_of_weakTendsto_slope [IsFiniteMeasureOnCompacts μ] [μ.IsAddLeftInvariant]
+    {Ω : Opens E} (hΩ : μ Ω ≠ ⊤) {p : ℝ≥0∞}
     [Fact (1 ≤ p)] (hp1 : 1 < p) (hp : p ≠ ⊤) {f : E → ℝ} (hf : MemLp f p (μ.restrict Ω))
     {v : E} {t : ℕ → ℝ} (htlim : Tendsto t atTop (𝓝[≠] 0))
     (hQ : ∀ n, MemLp ({x | x ∈ Ω ∧ x + t n • v ∈ Ω}.indicator

@@ -282,11 +282,11 @@ theorem remainder_absorb (w : Phi1Weight P χ) (η : ℝ) {k : ℕ} (hk : 1 ≤ 
   have hB2 : ∀ i : ℕ, ∃ Ci : ℝ, i < N → ∀ f : R3 → St5, IsTestField f →
       Iw 1 (η - P.r) i f ≤ ν * Iw 1 (η - P.r) N f + Ci * Iw 1 (η - P.r) 0 f := fun i ↦ by
     by_cases hi : i < N
-    · obtain ⟨Ci, h⟩ := interp_B2 one_pos le_rfl (η - P.r) hi hν
+    · obtain ⟨Ci, h⟩ := interp_B2 le_rfl (η - P.r) hi hν
       exact ⟨Ci, fun _ ↦ h⟩
     · exact ⟨0, fun h ↦ absurd h hi⟩
   choose Ci hCi using hB2
-  obtain ⟨C3, hC3⟩ := interp_B3 one_pos le_rfl (η - P.r) k one_pos
+  obtain ⟨C3, hC3⟩ := interp_B3 le_rfl (η - P.r) k one_pos
   refine ⟨A * (N * ν * |C3| + ∑ i ∈ Finset.range N, |Ci i|), fun W hW ↦ ?_⟩
   have hc1 := hW.1
   have hcW := hc1.continuous

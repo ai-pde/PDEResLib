@@ -150,9 +150,9 @@ variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
 /-! ### Multiplication by a test function, `H¹(E) → H¹₀(Ω)` -/
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- A test function has bounded derivatives. -/
-theorem _root_.TestFunction.exists_norm_iteratedFDeriv_le (φ : 𝓓(Ω, ℝ)) (k : ℕ) :
+theorem _root_.TestFunction.exists_norm_iteratedFDeriv_le [NormedSpace ℝ E] (φ : 𝓓(Ω, ℝ)) (k : ℕ) :
     ∃ M, ∀ i ≤ k, ∀ x ∈ Ω, ‖iteratedFDeriv ℝ i φ x‖ ≤ M := by
   choose C hC using fun i : ℕ ↦
     (φ.hasCompactSupport.iteratedFDeriv (𝕜 := ℝ) i).exists_bound_of_continuous

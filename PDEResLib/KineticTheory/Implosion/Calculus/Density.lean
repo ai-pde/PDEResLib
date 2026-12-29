@@ -836,11 +836,12 @@ theorem lintegral_wjet_sq_lt_top {η η' : ℝ} (hη : η ≤ η') {W : Vel 3 �
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
         exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (hL2 i)
 
-/-- Assume `g` is continuous, `∀ X, 0 ≤ g X`, and `∫⁻ X, ENNReal.ofReal (g X) < ⊤`. Then `g` is
-integrable. -/
-theorem integrable_of_lintegral_ofReal {g : Vel 3 → ℝ} (hg : Continuous g) (hg0 : ∀ X, 0 ≤ g X)
+/-- Assume `g` is almost everywhere strongly measurable, `∀ X, 0 ≤ g X`, and
+`∫⁻ X, ENNReal.ofReal (g X) < ⊤`. Then `g` is almost everywhere strongly measurable. -/
+theorem integrable_of_lintegral_ofReal {g : Vel 3 → ℝ} (hg : AEStronglyMeasurable g)
+    (hg0 : ∀ X, 0 ≤ g X)
     (h : ∫⁻ X, ENNReal.ofReal (g X) < ⊤) : Integrable g :=
-  ⟨hg.aestronglyMeasurable, by
+  ⟨hg, by
     rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall hg0)]; exact h⟩
 
 /-- Assume `η ≤ η'`, `W` is smooth, and `∀ n : ℕ, ∫⁻ X, ENNReal.ofReal (bracket X ^ (η' + 2 * n) *
@@ -850,7 +851,8 @@ theorem integrable_wjet_sq {η η' : ℝ} (hη : η ≤ η') {W : Vel 3 → F}
     (hW : ContDiff ℝ ∞ W) (hL2 : ∀ n : ℕ, ∫⁻ X, ENNReal.ofReal
       (bracket X ^ (η' + 2 * n) * ‖iteratedFDeriv ℝ n W X‖ ^ 2) < ⊤) (N : ℕ) :
     Integrable fun X ↦ bracket X ^ η * wjet N W X ^ 2 :=
-  integrable_of_lintegral_ofReal ((continuous_bracket_rpow η).mul ((continuous_wjet hW N).pow 2))
+  integrable_of_lintegral_ofReal
+    ((continuous_bracket_rpow η).mul ((continuous_wjet hW N).pow 2)).aestronglyMeasurable
     (fun X ↦ mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le (sq_nonneg _))
     (lintegral_wjet_sq_lt_top hη hW hL2 N)
 

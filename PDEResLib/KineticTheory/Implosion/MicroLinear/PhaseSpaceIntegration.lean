@@ -97,7 +97,8 @@ theorem pdXV_mulX_pdXV_ml {w : Vel 3 → ℝ} (hw : ContDiff ℝ ∞ w) {g : Pha
     | cons p M ih => simp only [List.map_cons, List.sum_cons, Pi.add_apply, ih]
   rw [Fin.sum_univ_fun_getElem (([], lX a) :: partsNE (lX a))
     (fun p ↦ dXL p.1 w X * pdXV (α + cnt p.2) (β + b) g X V)]
-  rw [pdXV_eq (hh.mulX hw), lst_eq, ddL_append, ddL_eV_mulX hw hh, ddL_eV_pdXV hg, cnt_lX,
+  rw [pdXV_eq (hh.mulX hw), lst_eq, ddL_append, ddL_eV_mulX (hw.differentiable (by simp)) hh,
+    ddL_eV_pdXV hg, cnt_lX,
     ddL_mulX hw hh', ddL_eX_pdXV hg, cnt_lX, Pi.add_apply, Pi.add_apply, hev, List.map_cons,
     List.sum_cons]
   congr 1

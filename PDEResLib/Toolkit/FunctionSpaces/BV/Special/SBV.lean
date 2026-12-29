@@ -51,9 +51,10 @@ omit [FiniteDimensional ℝ F] [μ.IsAddHaarMeasure] in
 /-- Special functions have bounded variation. -/
 theorem MemSBV.memBV (hu : MemSBV μ Ω u) : MemBV μ Ω u := hu.1
 
+omit [μ.IsAddHaarMeasure] in
 /-- A function of bounded variation is special if and only if `|Du|` is absolutely continuous
 outside a Borel set which is `σ`-finite for the `(n-1)`-dimensional Hausdorff measure. -/
-theorem memSBV_iff : MemSBV μ Ω u ↔ MemBV μ Ω u ∧ ∃ S : Set E, MeasurableSet S ∧
+theorem memSBV_iff [SigmaFinite μ] : MemSBV μ Ω u ↔ MemBV μ Ω u ∧ ∃ S : Set E, MeasurableSet S ∧
     IsSigmaFiniteSet μH[((finrank ℝ E - 1 : ℕ) : ℝ)] S ∧
       (variationMeasure μ Ω u).restrict Sᶜ ≪ μ := by
   refine and_congr_right fun hu ↦ exists_congr fun S ↦ and_congr_right fun hS ↦

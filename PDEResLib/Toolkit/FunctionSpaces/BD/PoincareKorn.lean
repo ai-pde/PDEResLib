@@ -51,8 +51,10 @@ theorem measurable_segmentLIntegral (hH : Measurable H) :
 
 variable {μ : Measure E} [μ.IsAddHaarMeasure]
 
+omit [μ.IsAddHaarMeasure] in
 /-- The integral over parallel translates of a fixed segment. -/
-theorem lintegral_segmentLIntegral_add (hH : Measurable H) (a a' : E) :
+theorem lintegral_segmentLIntegral_add [SigmaFinite μ] [μ.IsAddLeftInvariant]
+    (hH : Measurable H) (a a' : E) :
     ∫⁻ z, segmentLIntegral H (z + a) (z + a') ∂μ = ∫⁻ z, H z ∂μ := by
   have h : Measurable (Function.uncurry fun (z : E) (t : ℝ) ↦
       H (z + a' + t • (z + a - (z + a')))) := hH.comp (by fun_prop)
@@ -140,9 +142,11 @@ private theorem setLIntegral_segment_add_le (hH : Measurable H) {B U : Set E}
         rw [lintegral_add_right_eq_self (U.indicator _), lintegral_indicator hU]
     _ ≤ _ := (lintegral_lintegral_segmentLIntegral_le hH U hUt).trans_eq (mul_assoc _ _ _)
 
+omit [μ.IsAddHaarMeasure] in
 /-- The averages, over the base point `x₀ ∈ B`, of the integrals over the segments between
 `x₀ + a` and `x₀ + a'`. -/
-private theorem setLIntegral_segment_add_add_le (hH : Measurable H) (B : Set E) (a a' : E) :
+private theorem setLIntegral_segment_add_add_le [SigmaFinite μ] [μ.IsAddLeftInvariant]
+    (hH : Measurable H) (B : Set E) (a a' : E) :
     ∫⁻ x₀ in B, segmentLIntegral H (x₀ + a) (x₀ + a') ∂μ ≤ ∫⁻ z, H z ∂μ :=
   (setLIntegral_le_lintegral _ _).trans_eq (lintegral_segmentLIntegral_add hH a a')
 

@@ -32,19 +32,20 @@ open PhaseCalc
 
 local notation "ê" i => (EuclideanSpace.single i (1 : ℝ) : Vel 3)
 
-/-- If `f` is smooth and `g` is smooth, then `dX v (fun X ↦ f X * g X) X` equals `dX v f X * g X
-+ f X * dX v g X`. -/
-theorem dX_mul {f g : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (v X : Vel 3) :
+/-- If `f` is differentiable and `g` is differentiable, then `dX v (fun X ↦ f X * g X) X` equals
+`dX v f X * g X + f X * dX v g X`. -/
+theorem dX_mul {f g : Vel 3 → ℝ} (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) (v X : Vel 3) :
     dX v (fun X ↦ f X * g X) X = dX v f X * g X + f X * dX v g X := by
   change fderiv ℝ (fun X ↦ f X * g X) X v = _
-  rw [fderiv_fun_mul (hf.differentiable (by simp) X) (hg.differentiable (by simp) X)]
+  rw [fderiv_fun_mul (hf X) (hg X)]
   simp [dX]; ring
 
-/-- If `f` is smooth, then `dX v (fun X ↦ f X ^ n) X` equals `n * f X ^ (n - 1) * dX v f X`. -/
-theorem dX_pow {f : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) (n : ℕ) (v X : Vel 3) :
+/-- If `f` is differentiable, then `dX v (fun X ↦ f X ^ n) X` equals `n * f X ^ (n - 1) * dX v f X`.
+-/
+theorem dX_pow {f : Vel 3 → ℝ} (hf : Differentiable ℝ f) (n : ℕ) (v X : Vel 3) :
     dX v (fun X ↦ f X ^ n) X = n * f X ^ (n - 1) * dX v f X := by
   change fderiv ℝ (fun X ↦ f X ^ n) X v = _
-  rw [fderiv_fun_pow n (hf.differentiable (by simp) X)]
+  rw [fderiv_fun_pow n (hf X)]
   simp [dX]
 
 /-- If `‖v‖ ≤ 1`, then the absolute value of `dX v (fun X ↦ bracket X ^ η) X` is bounded above by
@@ -167,10 +168,12 @@ theorem abs_dX_wgt_le (η : ℝ) (j : ℕ) : ∃ Cw : ℝ, 0 ≤ Cw ∧ ∀ R : 
       (cut Wt R X ^ (2 * (j + 1)) * Wt.φ X ^ (2 * (j + 1))) *
         dX (ê c) (fun X ↦ bracket X ^ η) X +
       (2 * (j + 1) * cut Wt R X * A) * dX (ê c) Wt.φ X := by
-    have h1 := dX_mul ((hcut.pow (2 * (j + 1))).mul hJη) (hφc.pow (2 * (j + 1))) (ê c) X
-    have h2 := dX_mul (hcut.pow (2 * (j + 1))) hJη (ê c) X
-    have h3 := dX_pow hcut (2 * (j + 1)) (ê c) X
-    have h4 := dX_pow hφc (2 * (j + 1)) (ê c) X
+    have h1 := dX_mul (((hcut.pow (2 * (j + 1))).mul hJη).differentiable (by simp))
+      ((hφc.pow (2 * (j + 1))).differentiable (by simp)) (ê c) X
+    have h2 := dX_mul ((hcut.pow (2 * (j + 1))).differentiable (by simp))
+      (hJη.differentiable (by simp)) (ê c) X
+    have h3 := dX_pow (hcut.differentiable (by simp)) (2 * (j + 1)) (ê c) X
+    have h4 := dX_pow (hφc.differentiable (by simp)) (2 * (j + 1)) (ê c) X
     unfold wgt
     rw [h1, h2, h3, h4, hA, show 2 * (j + 1) - 1 = 2 * j + 1 by omega]
     push_cast; ring
@@ -259,11 +262,11 @@ theorem amgm {A P Q x y δ : ℝ} (hA : 0 ≤ A) (hP : 0 ≤ P) (hQ : 0 ≤ Q) (
   linarith
 
 /-- Absorption in `ℝ≥0∞`. -/
-theorem absorb {x y : ℝ≥0∞} (hx : x < ⊤) (h : x ≤ ENNReal.ofReal (1 / 2) * x + y) :
+theorem absorb {x y : ℝ≥0∞} (hx : x ≠ ⊤) (h : x ≤ ENNReal.ofReal (1 / 2) * x + y) :
     x ≤ 2 * y := by
   by_cases hy : y = ⊤
   · simp [hy]
-  have hx' := hx.ne
+  have hx' := hx
   have h' : x.toReal ≤ 1 / 2 * x.toReal + y.toReal := by
     have := ENNReal.toReal_mono (by finiteness) h
     rwa [ENNReal.toReal_add (by finiteness) hy, ENNReal.toReal_mul,
@@ -356,7 +359,7 @@ theorem id_I (η : ℝ) {R : ℝ} (hR : 0 < R) (j : ℕ) {u : Vel 3 → ℝ} (hu
   rw [h]
   congr 2
   funext X
-  rw [dX_mul hψ (contDiff_dX (hv r) _)]
+  rw [dX_mul (hψ.differentiable (by simp)) ((contDiff_dX (hv r) _).differentiable (by simp))]
 
 end WEAux
 
@@ -529,7 +532,7 @@ theorem step_I (η : ℝ) (j : ℕ) : ∃ K0 : ℝ, 0 ≤ K0 ∧ ∀ R : ℝ, 0 
           ENNReal.ofReal (3 / 2 * (Cw / δ₂ + 1 / δ)) * aI Wt η R j u := by
         simp only [aI]; gcongr
       _ = _ := by ring
-  refine (absorb (aI_lt_top Wt η hR j hu) hmain).trans (le_of_eq ?_)
+  refine (absorb (aI_lt_top Wt η hR j hu).ne hmain).trans (le_of_eq ?_)
   rw [mul_add, ← mul_assoc, ← mul_assoc, show (2 : ℝ≥0∞) = ENNReal.ofReal 2 by simp,
     ← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_mul (by norm_num)]
   congr 3
@@ -621,10 +624,10 @@ theorem id_III {ψ f : Vel 3 → ℝ} (hψ : ContDiff ℝ ∞ ψ) (hψc : HasCom
     have hB := ibp (hψ.mul hp) ht hψc.mul_right (ê i')
     have eA : ∀ X, dX (ê i) (fun X ↦ ψ X * q X) X * p X =
         dX (ê i) ψ X * q X * p X + ψ X * dX (ê i) q X * p X := fun X ↦ by
-      rw [dX_mul hψ hq]; ring
+      rw [dX_mul (hψ.differentiable (by simp)) (hq.differentiable (by simp))]; ring
     have eB : ∀ X, dX (ê i') (fun X ↦ ψ X * p X) X * t X =
         dX (ê i') ψ X * p X * t X + ψ X * t' X * t X := fun X ↦ by
-      rw [dX_mul hψ hp]; ring
+      rw [dX_mul (hψ.differentiable (by simp)) (hp.differentiable (by simp))]; ring
     simp_rw [eA] at hA
     simp_rw [eB, hperm] at hB
     rw [integral_add i2 i3] at hA
@@ -1057,7 +1060,7 @@ theorem we_core (η : ℝ) (N : ℕ) : ∃ K : ℝ, 0 < K ∧ ∀ R : ℝ, 0 < R
         calc _ ≤ bT + ENNReal.ofReal (1 / 2) * a (N + 1) + ENNReal.ofReal K1 * a N := by
               gcongr
           _ = _ := by ring)
-    have h2 := absorb (lt_top_iff_ne_top.2 (hafin _)) h'
+    have h2 := absorb (lt_top_iff_ne_top.2 (hafin _)).ne h'
     have hne : ENNReal.ofReal K1 * a N ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top (hafin N)
     have h3 := ENNReal.toReal_mono (ENNReal.mul_ne_top (by simp)
       (ENNReal.add_ne_top.2 ⟨hbT, hne⟩)) h2

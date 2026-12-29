@@ -42,16 +42,17 @@ namespace PDEResLib.Laplace
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-omit [MeasurableSpace E] [BorelSpace E] in
+omit [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- A closed ball inside an open set lies in a slightly larger closed ball inside the set. -/
-theorem exists_closedBall_subset {O : Set E} (hO : IsOpen O) {c : E} {R : ℝ}
+theorem exists_closedBall_subset [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {O : Set E} (hO : IsOpen O) {c : E} {R : ℝ}
     (hR : 0 ≤ R) (hO' : closedBall c R ⊆ O) : ∃ R' : ℝ, R < R' ∧ closedBall c R' ⊆ O := by
   obtain ⟨δ, hδ, hsub⟩ := (isCompact_closedBall c R).exists_cthickening_subset_open hO hO'
   exact ⟨δ + R, by linarith, by rwa [← cthickening_closedBall hδ.le hR c]⟩
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- Points `c + t • ω` with `‖ω‖ = 1` and `|t| ≤ R` lie in `closedBall c R`. -/
-theorem add_smul_mem_closedBall (c : E) {ω : E} (hω : ω ∈ sphere (0 : E) 1)
+theorem add_smul_mem_closedBall [NormedSpace ℝ E] (c : E) {ω : E} (hω : ω ∈ sphere (0 : E) 1)
     {t R : ℝ} (ht : |t| ≤ R) : c + t • ω ∈ closedBall c R := by
   rwa [mem_closedBall, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
     mem_sphere_zero_iff_norm.mp hω, mul_one]

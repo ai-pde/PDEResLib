@@ -52,8 +52,10 @@ namespace PDEResLib
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] (μ : Measure E) [μ.IsAddHaarMeasure]
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- `‖x‖^s` is integrable on `B(0, r)` iff `s > -n`, `n = dim E ≥ 1`. -/
-theorem integrableOn_ball_norm_rpow_iff (hn : 0 < finrank ℝ E) {r : ℝ} (hr : 0 < r) (s : ℝ) :
+theorem integrableOn_ball_norm_rpow_iff [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (hn : 0 < finrank ℝ E) {r : ℝ} (hr : 0 < r) (s : ℝ) :
     IntegrableOn (fun x : E ↦ ‖x‖ ^ s) (ball 0 r) μ ↔ -(finrank ℝ E : ℝ) < s := by
   have : Nontrivial E := Module.nontrivial_of_finrank_pos hn
   rw [integrableOn_fun_norm_addHaar μ (f := fun y ↦ y ^ s)]
@@ -63,8 +65,10 @@ theorem integrableOn_ball_norm_rpow_iff (hn : 0 < finrank ℝ E) {r : ℝ} (hr :
   rw [integrableOn_congr_fun e measurableSet_Ioo, intervalIntegral.integrableOn_Ioo_rpow_iff hr]
   constructor <;> intro h <;> linarith
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- `‖x‖^α ∈ Lᵖ(B(0, r))` iff `α p > -n` (`0 < p < ∞`). -/
-theorem memLp_norm_rpow_iff (hn : 0 < finrank ℝ E) {r : ℝ} (hr : 0 < r) (α : ℝ) {p : ℝ≥0∞}
+theorem memLp_norm_rpow_iff [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (hn : 0 < finrank ℝ E) {r : ℝ} (hr : 0 < r) (α : ℝ) {p : ℝ≥0∞}
     (hp0 : p ≠ 0) (hpt : p ≠ ∞) :
     MemLp (fun x : E ↦ ‖x‖ ^ α) p (μ.restrict (ball 0 r)) ↔
       -(finrank ℝ E : ℝ) < α * p.toReal := by
@@ -75,8 +79,10 @@ theorem memLp_norm_rpow_iff (hn : 0 < finrank ℝ E) {r : ℝ} (hr : 0 < r) (α 
   simp only
   rw [Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _), ← Real.rpow_mul (norm_nonneg _)]
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- For `α < 0`, `‖x‖^α` is essentially unbounded on `B(0, r)`: `‖‖x‖^α‖_{L^∞(B(0,r))} = ∞`. -/
-theorem eLpNorm_norm_rpow_top_eq_top (hn : 0 < finrank ℝ E) {r : ℝ} (hr : 0 < r) {α : ℝ}
+theorem eLpNorm_norm_rpow_top_eq_top [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (hn : 0 < finrank ℝ E) {r : ℝ} (hr : 0 < r) {α : ℝ}
     (hα : α < 0) : eLpNorm (fun x : E ↦ ‖x‖ ^ α) ∞ (μ.restrict (ball 0 r)) = ∞ := by
   have : Nontrivial E := Module.nontrivial_of_finrank_pos hn
   by_contra h
@@ -111,13 +117,17 @@ theorem eLpNorm_norm_rpow_top_eq_top (hn : 0 < finrank ℝ E) {r : ℝ} (hr : 0 
     measure_sdiff_null (measure_singleton 0)] at hnull
   exact (measure_ball_pos μ 0 hρ0).ne' hnull
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- For `α < 0`, `‖x‖^α ∉ L^∞(B(0, r))`. -/
-theorem not_memLp_top_norm_rpow (hn : 0 < finrank ℝ E) {r : ℝ} (hr : 0 < r) {α : ℝ}
+theorem not_memLp_top_norm_rpow [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (hn : 0 < finrank ℝ E) {r : ℝ} (hr : 0 < r) {α : ℝ}
     (hα : α < 0) : ¬ MemLp (fun x : E ↦ ‖x‖ ^ α) ∞ (μ.restrict (ball 0 r)) := fun h ↦
   h.eLpNorm_ne_top (eLpNorm_norm_rpow_top_eq_top μ hn hr hα)
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- For `α < 0`, no function equal to `‖x‖^α` a.e. on `B(0, r)` is bounded on `B(0, r)`. -/
-theorem not_exists_bounded_ae_eq_norm_rpow (hn : 0 < finrank ℝ E) {r : ℝ} (hr : 0 < r)
+theorem not_exists_bounded_ae_eq_norm_rpow [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (hn : 0 < finrank ℝ E) {r : ℝ} (hr : 0 < r)
     {α : ℝ} (hα : α < 0) :
     ¬ ∃ g : E → ℝ, (∃ M : ℝ, ∀ x ∈ ball (0 : E) r, |g x| ≤ M) ∧
       (fun x : E ↦ ‖x‖ ^ α) =ᵐ[μ.restrict (ball 0 r)] g := by
@@ -346,9 +356,10 @@ theorem memWkp_norm_sub_rpow (hn : 0 < finrank ℝ E) {α : ℝ} {p : ℝ≥0∞
   calc ‖x - y‖ ≤ ‖x‖ + ‖y‖ := norm_sub_le _ _
     _ < 2 := by linarith
 
-omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- Translation bound: `‖h(· - y)‖_{Lᵖ(B(0,1))} ≤ ‖h‖_{Lᵖ(B(0,2))}` for `y ∈ B(0, 1)`. -/
-theorem eLpNorm_comp_sub_ball_le {G : Type*} [NormedAddCommGroup G] (h : E → G) (p : ℝ≥0∞)
+theorem eLpNorm_comp_sub_ball_le [μ.IsAddLeftInvariant]
+    {G : Type*} [NormedAddCommGroup G] (h : E → G) (p : ℝ≥0∞)
     {y : E} (hy : y ∈ ball (0 : E) 1) :
     eLpNorm (fun x ↦ h (x - y)) p (μ.restrict (ball 0 1)) ≤
       eLpNorm h p (μ.restrict (ball 0 2)) := by
@@ -361,10 +372,12 @@ theorem eLpNorm_comp_sub_ball_le {G : Type*} [NormedAddCommGroup G] (h : E → G
   calc ‖x - y‖ ≤ ‖x‖ + ‖y‖ := norm_sub_le _ _
     _ < 2 := by linarith
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- **The `Lᵖ` norm of a radial power on a ball**, in closed form (polar coordinates): for
 `0 < p < ∞`, `α p > -n` and `R > 0`,
 `‖‖x‖^α‖_{Lᵖ(B(0,R))} = (n μ(B(0,1)) R^{n + α p} / (n + α p))^{1/p}`. -/
-theorem eLpNorm_norm_rpow_ball (hn : 0 < finrank ℝ E) {R : ℝ} (hR : 0 < R) (α : ℝ)
+theorem eLpNorm_norm_rpow_ball [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (hn : 0 < finrank ℝ E) {R : ℝ} (hR : 0 < R) (α : ℝ)
     {p : ℝ≥0∞} (hp0 : p ≠ 0) (hpt : p ≠ ∞) (h : -(finrank ℝ E : ℝ) < α * p.toReal) :
     eLpNorm (fun x : E ↦ ‖x‖ ^ α) p (μ.restrict (ball 0 R)) =
       ENNReal.ofReal ((finrank ℝ E * μ.real (ball (0 : E) 1) *

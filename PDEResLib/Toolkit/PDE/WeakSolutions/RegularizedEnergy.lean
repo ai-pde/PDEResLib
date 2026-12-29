@@ -356,7 +356,7 @@ theorem exists_continuousOn_energy_eq_of_testRegularization (G : GelfandTriple V
   have hdiff (k m : ℕ) (t : ℝ) (ht : t ∈ Icc 0 T) : ‖U k t - U m t‖ ^ 2 =
       ‖AH k u₀ - AH m u₀‖ ^ 2 + 2 * ∫ τ in 0..t, F τ (B (k, m) (u τ)) := by
     have hkm := (hw k).sub (hw m)
-    have heq := G.eqOn_continuousRep (u := (fun t ↦ A k (u t)) - fun t ↦ A m (u t)) hT
+    have heq := G.eqOn_continuousRep (u := (fun t ↦ A k (u t)) - fun t ↦ A m (u t)) hT.ne
       ((hUc k).sub (hUc m)) (by
         filter_upwards [hUae k, hUae m] with τ h₁ h₂
         simp [h₁, h₂])

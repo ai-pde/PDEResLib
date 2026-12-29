@@ -399,7 +399,7 @@ private theorem exists_coercive_main {P : ImplodingProfile} {χ : R3 → ℝ} (h
     ℝ))) {KC Kc1 : ℝ}
     (hKc1 : ∀ (R0 s : ℝ), 1 ≤ R0 → 0 ≤ s → ∀ (X : R3), ‖iteratedFDeriv ℝ 1 (modSound P χ R0 s) X‖ ≤
     Kc1 * bracket X ^ (-P.r + 1 - (↑1 : ℝ))) (hcx : 0 < P.cx) (hcxr : P.cx = 1 / P.r)
-    (hr1 : 0 < P.r - 1) {M : ℝ} (hM : M = |Kv| + 2 * |KC|) (hM0 : 0 ≤ M) {K1 : ℝ}
+    (hr1 : 0 ≤ P.r - 1) {M : ℝ} (hM : M = |Kv| + 2 * |KC|) (hM0 : 0 ≤ M) {K1 : ℝ}
     (hK1 : K1 = |Kv1| + |Kc1|) (hK10 : 0 ≤ K1) {ξ0 : ℝ} (hξ01 : 1 ≤ ξ0)
     (hξ0r : ξ0 ^ (P.r - 1) = 8 * K1 / P.cx + 1) {c3 : ℝ} (hc3pos : 0 < c3) (hc3a : c3 ≤ 1)
     (hc3b : (P.cx * ξ0 + M + 1) * c3 ≤ c0 / 2) (hc3c : M * c3 ≤ P.cx / 4) {R0 s : ℝ} (hs0 : 0 ≤ s)
@@ -441,7 +441,7 @@ private theorem exists_coercive_main {P : ImplodingProfile} {χ : R3 → ℝ} (h
       rw [hD, hK1, add_mul]; linarith
     have hJr : 8 * K1 / P.cx + 1 ≤ J ^ (P.r - 1) := by
       rw [← hξ0r]
-      exact Real.rpow_le_rpow (by linarith) (hξ0'.trans hξJ) hr1.le
+      exact Real.rpow_le_rpow (by linarith) (hξ0'.trans hξJ) hr1
     have hJr0 : 0 < J ^ (P.r - 1) := Real.rpow_pos_of_pos hJ0 _
     have hEJ : J ^ (-P.r) * J ^ (P.r - 1) * J = 1 := by
       rw [← Real.rpow_add hJ0, show -P.r + (P.r - 1) = -1 by ring, Real.rpow_neg_one,
@@ -607,7 +607,8 @@ theorem exists_coercive {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (a : ℝ)
   have hgc : c3 / q ≤ c3 := div_le_self hc3pos.le hq1
   have hμ0 : 0 ≤ min (c0 / 2) (P.cx / 4) := le_min (by positivity) (by positivity)
   have main : (A + B) * g - D ≤ -(min (c0 / 2) (P.cx / 4) / J) := exists_coercive_main hχ hrep hKv1
-      hKc1 hcx hcxr hr1 hM hM0 hK1 hK10 hξ01 hξ0r hc3pos hc3a hc3b hc3c hs0 hξ hR01 hR0ξ hJ1 hJ0 hξJ
+      hKc1 hcx hcxr hr1.le hM hM0 hK1 hK10 hξ01 hξ0r hc3pos hc3a hc3b hc3c hs0 hξ hR01
+      hR0ξ hJ1 hJ0 hξJ
       hq hq0 hA hD hBpos hA0 hjJ hUb hBb hg hg0 hgq hgc hμ0
   have hE : A * (p' * q + φb ξ * (c3 * ξ / J)) / (φb ξ * q) +
       B * |p' * q + φb ξ * (c3 * ξ / J)| / (φb ξ * q) - D ≤

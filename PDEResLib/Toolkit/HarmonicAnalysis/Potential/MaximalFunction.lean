@@ -143,9 +143,10 @@ theorem lintegral_ball_le_measure_mul_maximalFunction (f : E → ℝ≥0∞) (x 
         exact le_iSup₂ (f := fun r (_ : 0 < r) ↦ (μ (ball x r))⁻¹ * ∫⁻ y in ball x r, f y ∂μ)
           r hr
 
-omit [BorelSpace E] in
+omit [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- If `∫_{B(x,r)} f ≤ c μ(B(x,r))` for every `r > 0`, then `M f (x) ≤ c`. -/
-theorem maximalFunction_le_of_forall {f : E → ℝ≥0∞} {x : E} {c : ℝ≥0∞}
+theorem maximalFunction_le_of_forall [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCompacts μ]
+    {f : E → ℝ≥0∞} {x : E} {c : ℝ≥0∞}
     (h : ∀ r > 0, ∫⁻ y in ball x r, f y ∂μ ≤ c * μ (ball x r)) : maximalFunction μ f x ≤ c := by
   refine iSup₂_le fun r hr ↦ ?_
   have h0 : μ (ball x r) ≠ 0 := (measure_ball_pos μ x hr).ne'

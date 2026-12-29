@@ -429,7 +429,7 @@ coefficient form is symmetric with ellipticity bounds `λ, Λ`, `|Dη|² ≤ C�
 `0 ≤ Σᵢⱼ aᵢⱼ pᵢ (2η ∂ⱼη w) + Σⱼ Gⱼ (2η ∂ⱼη w) + Σⱼ Gⱼ (η² pⱼ)
       + (λ/2) η² |p|² + (4Λ²C₀²/λ + C₀) w² + (C₀ + 1/λ) |G|²`. -/
 theorem tested_source_integrand_nonneg {d : ℕ} {a : Fin d → Fin d → ℝ}
-    (hsymm : ∀ i j, a i j = a j i) {lam Lam : ℝ} (hlam : 0 < lam) (hLam : 0 < Lam)
+    (hsymm : ∀ i j, a i j = a j i) {lam Lam : ℝ} (hlam : 0 < lam) (hLam : 0 ≤ Lam)
     (hell_lower : ∀ ξ : Fin d → ℝ, lam * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, a i j * ξ i * ξ j)
     (hell_upper : ∀ ξ : Fin d → ℝ, ∑ i, ∑ j, a i j * ξ i * ξ j ≤ Lam * ∑ i, ξ i ^ 2)
     {p G Dη : Fin d → ℝ} {η w C₀ : ℝ} (hC₀ : 0 ≤ C₀) (hη : η ∈ Set.Icc (0 : ℝ) 1)
@@ -468,7 +468,7 @@ theorem tested_source_integrand_nonneg {d : ℕ} {a : Fin d → Fin d → ℝ}
       _ ≤ (Lam * s) * (Lam * ∑ i, Dη i ^ 2) :=
           mul_le_mul (hell_upper _) (hell_upper _) (hpsd _) (by positivity)
       _ ≤ (Lam * s) * (Lam * C₀ ^ 2) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hDη hLam.le) (by positivity)
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hDη hLam) (by positivity)
       _ = Lam ^ 2 * s * C₀ ^ 2 := by ring
   have hg2 : g ^ 2 ≤ C₀ ^ 2 * t := by
     calc g ^ 2 ≤ (∑ j, G j ^ 2) * (∑ j, Dη j ^ 2) := Finset.sum_mul_sq_le_sq_mul_sq _ _ _
@@ -490,7 +490,7 @@ theorem tested_source_integrand_nonneg {d : ℕ} {a : Fin d → Fin d → ℝ}
 `∫_{B(y,r)} |p|² ≤ (2/λ) [ (4Λ²C₀²/λ + C₀) ∫_{B(y,R)} w² + (C₀ + 1/λ) ∫_{B(y,R)} |G|² ]`. -/
 theorem setIntegral_ball_sum_sq_le_of_tested_source (y : E) {r R : ℝ} (hrR : r ≤ R)
     (a : E → Fin d → Fin d → ℝ) (hsymm : ∀ x ∈ Metric.ball y R, ∀ i j, a x i j = a x j i)
-    (lam Lam : ℝ) (hlam : 0 < lam) (hLam : 0 < Lam)
+    (lam Lam : ℝ) (hlam : 0 < lam) (hLam : 0 ≤ Lam)
     (hell_lower : ∀ x ∈ Metric.ball y R, ∀ ξ : Fin d → ℝ,
       lam * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, a x i j * ξ i * ξ j)
     (hell_upper : ∀ x ∈ Metric.ball y R, ∀ ξ : Fin d → ℝ,

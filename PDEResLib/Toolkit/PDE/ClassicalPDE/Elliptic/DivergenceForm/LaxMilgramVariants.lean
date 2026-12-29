@@ -248,7 +248,7 @@ theorem bilinCLM_isCoercive_of_potential_ge (P : ParabolicCoeffs d) {M θ Cp lam
   have huf : MemLp (u.val : EuclideanSpace ℝ (Fin d) → ℝ) 2 (volume.restrict Ω) :=
     Lp.memLp u.val.toLp
   have hIC : Integrable (fun x ↦ P.c x * u.val x * u.val x) (volume.restrict Ω) :=
-    coeff_integrable P.c P.cMeasurable hMc _ _ huf huf
+    coeff_integrable P.c P.cMeasurable.aestronglyMeasurable hMc _ _ huf huf
   have hbzero : (∫ x in Ω, (∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * u.val x)) = 0 := by
     have : (fun x ↦ ∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * u.val x) = fun _ ↦ 0 := by
       funext x
@@ -392,7 +392,8 @@ theorem norm_le_of_isWeakSolutionDual (P : ParabolicCoeffs d) {M θ : ℝ} (hM :
   have hℓu : ℓ ≤ ‖u‖ := HkZero.norm_toLpCLM_apply_le (𝕜 := ℝ) u
   have hIb_term : ∀ i, Integrable
       (fun x ↦ P.b i x * u.val.partialDerivLp i le_rfl x * u.val x) (volume.restrict Ω) :=
-    fun i ↦ coeff_integrable (P.b i) (P.bMeasurable i) (hMb i) _ _ (Lp.memLp _) huf
+    fun i ↦ coeff_integrable (P.b i) (P.bMeasurable i).aestronglyMeasurable (hMb i)
+      _ _ (Lp.memLp _) huf
   -- gradient part
   set T := ∑ i : Fin d, ‖u.val.partialDerivLp i le_rfl‖ ^ 2 with hT
   have hsplitN : ‖u‖ ^ 2 = ℓ ^ 2 + T := WkpSpace.norm_sq_eq_norm_toLp_sq_add_sum u.val
@@ -405,7 +406,7 @@ theorem norm_le_of_isWeakSolutionDual (P : ParabolicCoeffs d) {M θ : ℝ} (hM :
     have hstep : ∀ i : Fin d,
         |∫ x in Ω, P.b i x * u.val.partialDerivLp i le_rfl x * u.val x| ≤ M * ‖u‖ * ℓ := by
       intro i
-      refine (coeff_integral_bound_Lp (P.b i) (P.bMeasurable i) (hMb i)
+      refine (coeff_integral_bound_Lp (P.b i) (P.bMeasurable i).aestronglyMeasurable (hMb i)
         (u.val.partialDerivLp i le_rfl) u.val.toLp).trans ?_
       have hi : ‖u.val.partialDerivLp i le_rfl‖ ≤ ‖u‖ := u.val.norm_partialDerivLp_le i le_rfl
       calc M * (‖u.val.partialDerivLp i le_rfl‖ * ℓ) ≤ M * (‖u‖ * ℓ) := by gcongr
@@ -415,7 +416,8 @@ theorem norm_le_of_isWeakSolutionDual (P : ParabolicCoeffs d) {M θ : ℝ} (hM :
     ring
   -- potential part: |∫ c u u| ≤ M ℓ²
   have hpot : |∫ x in Ω, P.c x * u.val x * u.val x| ≤ M * ℓ ^ 2 := by
-    have h := coeff_integral_bound_Lp P.c P.cMeasurable hMc u.val.toLp u.val.toLp
+    have h := coeff_integral_bound_Lp P.c P.cMeasurable.aestronglyMeasurable hMc
+      u.val.toLp u.val.toLp
     rwa [← pow_two] at h
   -- the data functional
   have hF : parabilinform P u u ≤ ‖F‖ * ‖u‖ := by

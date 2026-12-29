@@ -174,10 +174,10 @@ theorem ofReal_mul_enorm_sq_le (h : IsMultiplier m s t C) (ξ : E) (a : ℝ≥0�
     _ ≤ (ENNReal.ofReal C ^ 2 * ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s)) * a ^ 2 := by gcongr
     _ = _ := by ring
 
-omit [CompleteSpace F] in
+omit [CompleteSpace F] [InnerProductSpace ℂ F] in
 /-- **The multiplier estimate on the Fourier side**: `‖m G‖_{L²((1 + ‖ξ‖²)^t)} ≤
 C ‖G‖_{L²((1 + ‖ξ‖²)^s)}` for an a.e. strongly measurable `G`. -/
-theorem eLpNorm_smul_le (h : IsMultiplier m s t C) {G : E → F}
+theorem eLpNorm_smul_le [NormedSpace ℂ F] (h : IsMultiplier m s t C) {G : E → F}
     (hG : AEStronglyMeasurable G volume) :
     eLpNorm (fun ξ ↦ m ξ • G ξ) 2 (hsMeasure E t) ≤
       ENNReal.ofReal C * eLpNorm G 2 (hsMeasure E s) := by
@@ -193,10 +193,10 @@ theorem eLpNorm_smul_le (h : IsMultiplier m s t C) {G : E → F}
           ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
         norm_num
 
-omit [CompleteSpace F] in
+omit [CompleteSpace F] [InnerProductSpace ℂ F] in
 /-- If `IsMultiplier m s t C`, then the map `fun ξ ↦ m ξ • G ξ` belongs to $L^2$ with respect to
 `hsMeasure E t`. -/
-theorem memLp_smul (h : IsMultiplier m s t C) (G : Lp F 2 (hsMeasure E s)) :
+theorem memLp_smul [NormedSpace ℂ F] (h : IsMultiplier m s t C) (G : Lp F 2 (hsMeasure E s)) :
     MemLp (fun ξ ↦ m ξ • G ξ) 2 (hsMeasure E t) := by
   have hm : AEStronglyMeasurable (fun ξ ↦ m ξ • G ξ) (hsMeasure E t) :=
     (h.aestronglyMeasurable.smul ((Lp.aestronglyMeasurable G).mono_ac
@@ -559,8 +559,9 @@ def projSymbol (R : ℝ) : E → ℂ := (Metric.closedBall (0 : E) R).indicator 
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
   [CompleteSpace F] in
+omit [InnerProductSpace ℂ F] in
 /-- `projSymbol R ξ • G ξ` equals `(Metric.closedBall 0 R).indicator G ξ`. -/
-theorem projSymbol_smul (R : ℝ) (G : E → F) (ξ : E) :
+theorem projSymbol_smul [NormedSpace ℂ F] (R : ℝ) (G : E → F) (ξ : E) :
     projSymbol R ξ • G ξ = (Metric.closedBall 0 R).indicator G ξ := by
   by_cases hξ : ξ ∈ Metric.closedBall (0 : E) R <;> simp [projSymbol, hξ]
 

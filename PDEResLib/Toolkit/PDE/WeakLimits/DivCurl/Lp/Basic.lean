@@ -106,8 +106,10 @@ section Limit
 variable [μ.IsAddHaarMeasure]
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [Fact (1 ≤ q)] [μ.IsAddHaarMeasure] in
+omit [InnerProductSpace ℝ E] in
 /-- If `|Λ| ≤ C` and `Λ` vanishes outside `K ⊆ Ω`, then `‖V Λ‖_{L^q(Ω)} ≤ C ‖V‖_{L^q(K)}`. -/
-private theorem eLpNorm_smul_le {Λ : E → E →L[ℝ] ℝ} (hΛ : AEStronglyMeasurable Λ μ) {C : ℝ}
+private theorem eLpNorm_smul_le [NormedSpace ℝ E]
+    {Λ : E → E →L[ℝ] ℝ} (hΛ : AEStronglyMeasurable Λ μ) {C : ℝ}
     (hC : ∀ x, ‖Λ x‖ ≤ C) {K : Set E} (hΛK : support Λ ⊆ K) (hKΩ : K ⊆ Ω) {V : E → ℝ}
     (hV : AEStronglyMeasurable V μ) :
     eLpNorm (fun x ↦ V x • Λ x) q (μ.restrict Ω) ≤
@@ -127,15 +129,16 @@ private theorem memLp_of_top {f : E → ℝ} (h : MemLp f q (μ.restrict ((⊤ :
     MemLp f q μ := by
   rwa [Opens.coe_top, Measure.restrict_univ] at h
 
-omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] [Fact (1 ≤ q)] in
+omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] [Fact (1 ≤ q)] [InnerProductSpace ℝ E] in
 /-- The function of a Sobolev space on the whole space is measurable. -/
-private theorem aestronglyMeasurable_top (V : WkpSpace μ (⊤ : Opens E) q 1 ℝ) :
+private theorem aestronglyMeasurable_top [NormedSpace ℝ E] (V : WkpSpace μ (⊤ : Opens E) q 1 ℝ) :
     AEStronglyMeasurable (V : E → ℝ) μ :=
   (memLp_of_top V.memWkp.memLp).aestronglyMeasurable
 
-omit [μ.IsAddHaarMeasure] [Fact (1 ≤ q)] in
+omit [μ.IsAddHaarMeasure] [Fact (1 ≤ q)] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- For `V ∈ W^{1,q}(E)` and `Λ` continuous with compact support in `Ω`, `V Λ ∈ L^q(Ω)`. -/
-theorem memLp_smul_covector (V : WkpSpace μ (⊤ : Opens E) q 1 ℝ) {Λ : E → E →L[ℝ] ℝ}
+theorem memLp_smul_covector [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (V : WkpSpace μ (⊤ : Opens E) q 1 ℝ) {Λ : E → E →L[ℝ] ℝ}
     (hΛ : Continuous Λ) (hΛc : HasCompactSupport Λ) :
     MemLp (fun x ↦ V x • Λ x) q (μ.restrict Ω) := by
   obtain ⟨C, hC⟩ := hΛc.exists_bound_of_continuous hΛ

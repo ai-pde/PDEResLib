@@ -176,7 +176,7 @@ theorem exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_le
 (AMUXY JFA 2012, Lemma 2.5). The lower bound holds for every exponent
 because the integration can be restricted away from the singularity. -/
 theorem exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_ge [Nontrivial E]
-    (α β : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
+    (α β : ℝ) {ρ : ℝ} (hρ : 0 ≤ ρ) :
     ∃ C : ℝ≥0∞, 0 < C ∧ C ≠ ⊤ ∧ ∀ u : E,
       C * ENNReal.ofReal (bracket u ^ (α + β)) ≤
         ∫⁻ z : E, ENNReal.ofReal (‖z‖ ^ α * bracket z ^ β *
@@ -256,7 +256,7 @@ theorem exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_ge [Nontrivial E]
         apply mul_le_mul_of_nonneg_left _
           (mul_nonneg (Real.rpow_nonneg (norm_nonneg _) _) (bracket_rpow_nonneg _ _))
         exact Real.exp_le_exp.mpr (neg_le_neg
-          (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg w) hw₃ _) hρ.le))
+          (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg w) hw₃ _) hρ))
   calc
     _ ≤ (ENNReal.ofReal B * ENNReal.ofReal (bracket u ^ p)) * volume (ball a 1) := by
       simpa only [mul_right_comm] using
@@ -283,9 +283,9 @@ theorem exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_comparable [Nontrivi
   let I (a b : ℝ) (u : E) := ∫⁻ z : E, ENNReal.ofReal
     (‖z‖ ^ a * bracket z ^ b * Real.exp (-(ρ * ‖z + u‖ ^ 2)))
   obtain ⟨A, hA, hAt, hL⟩ :=
-    exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_ge (E := E) α β hρ
+    exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_ge (E := E) α β hρ.le
   obtain ⟨A', hA', hAt', hL'⟩ :=
-    exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_ge (E := E) α' β' hρ
+    exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_ge (E := E) α' β' hρ.le
   obtain ⟨B, hBt, hU⟩ :=
     exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_le (E := E) α β 0 hα hρ
   obtain ⟨B', hBt', hU'⟩ :=
@@ -393,7 +393,8 @@ theorem exists_lintegral_submodule_norm_rpow_mul_bracket_mul_gaussian_bounds
   let F := EuclideanSpace ℝ (Fin m)
   have hf : Module.finrank ℝ F = m := finrank_euclideanSpace_fin
   let : Nontrivial F := Module.nontrivial_of_finrank_pos (R := ℝ) (by rwa [hf])
-  obtain ⟨A, hA, hAt, ha⟩ := exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_ge (E := F) α β hρ
+  obtain ⟨A, hA, hAt, ha⟩ :=
+    exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_ge (E := F) α β hρ.le
   obtain ⟨B, hB, hb⟩ := exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_le
     (E := F) α β 0 (by simpa only [hf] using hα) hρ
   refine ⟨A, B, hA, hAt, hB, fun L hL u w ↦ ?_⟩

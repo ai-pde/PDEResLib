@@ -433,12 +433,12 @@ theorem memWsp_testFunction (hp : 1 ≤ p) (hp' : p ≠ ⊤) (φ : 𝓓((⊤ : O
   exact (memLp_iteratedFDeriv_testFunction φ _).eLpNorm_lt_top
 
 /-- **Test functions are dense in `W^{s,p}(E)`**, quantitative form: for `f ∈ W^{s,p}(E; F)`,
-`s = k + σ` (`k = ⌊s⌋₊`, `σ = Int.fract s`), `1 ≤ p < ∞` and `ε > 0`, there is a test function
+`s = k + σ` (`k = ⌊s⌋₊`, `σ = Int.fract s`), `1 ≤ p < ∞` and `ε ≠ 0`, there is a test function
 `ψ ∈ 𝓓(E, F)` with `‖D^j ψ - D^j f‖_{Lᵖ} ≤ ε` for all `j ≤ k` and, for noninteger `s`,
 `[D^k ψ - D^k f]_{W^{σ,p}(E)} ≤ ε` (`D^k` in the operator norm, as in `MemWsp`). Mollify, then
 cut off at infinity. -/
 theorem MemWsp.exists_testFunction_le (hf : MemWsp μ ⊤ p s f) (hp : 1 ≤ p) (hp' : p ≠ ⊤)
-    {ε : ℝ≥0∞} (hε : 0 < ε) :
+    {ε : ℝ≥0∞} (hε : ε ≠ 0) :
     ∃ ψ : 𝓓((⊤ : Opens E), F),
       (∀ j ≤ ⌊s⌋₊, eLpNorm (fun x ↦ iteratedFDeriv ℝ j ψ x - weakIteratedFDeriv μ ⊤ j f x) p μ
         ≤ ε) ∧
@@ -446,7 +446,7 @@ theorem MemWsp.exists_testFunction_le (hf : MemWsp μ ⊤ p s f) (hp : 1 ≤ p) 
         (fun x ↦ iteratedFDeriv ℝ ⌊s⌋₊ ψ x - weakIteratedFDeriv μ ⊤ ⌊s⌋₊ f x) ≤ ε) := by
   set k := ⌊s⌋₊
   set σ := Int.fract s
-  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε.ne'
+  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε
   have hfk : MemWkp μ ⊤ p k f := hf.memWkp
   have hfL : MemLp f p μ := by simpa using hf.memLp
   have hDf : ∀ j ≤ k, AEStronglyMeasurable (weakIteratedFDeriv μ ⊤ j f) μ := fun j hj ↦
@@ -530,7 +530,7 @@ theorem MemWsp.exists_testFunction_tendsto (hf : MemWsp μ ⊤ p s f) (hp : 1 �
         (fun x ↦ iteratedFDeriv ℝ ⌊s⌋₊ (φ n) x - weakIteratedFDeriv μ ⊤ ⌊s⌋₊ f x)) atTop
           (𝓝 0)) := by
   choose φ hφ using fun n : ℕ ↦ hf.exists_testFunction_le hp hp'
-    (ENNReal.ofReal_pos.2 (Nat.one_div_pos_of_nat (n := n) (α := ℝ)))
+    (ENNReal.ofReal_pos.2 (Nat.one_div_pos_of_nat (n := n) (α := ℝ))).ne'
   have h0 : Tendsto (fun n : ℕ ↦ ENNReal.ofReal (1 / ((n : ℝ) + 1))) atTop (𝓝 0) := by
     simpa using ENNReal.tendsto_ofReal (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
   exact ⟨φ, fun j hj ↦ tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0

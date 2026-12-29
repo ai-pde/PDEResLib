@@ -15,10 +15,11 @@ namespace KineticTheory.Boltzmann
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] [μ.HasTemperateGrowth]
 
-omit [μ.HasTemperateGrowth] in
+omit [μ.HasTemperateGrowth] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- Sobolev density gives simultaneous approximation of every
 directional derivative by derivatives of Schwartz functions. -/
-private theorem exists_schwartz_weakFDeriv_approximation {g : E → ℝ}
+private theorem exists_schwartz_weakFDeriv_approximation [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {g : E → ℝ}
     (hg : MemWkp μ ⊤ 2 1 g) :
     ∃ Φ : ℕ → 𝓢(E, ℝ), ∀ d : E,
       Tendsto (fun n ↦ eLpNorm (((∂_{d} (Φ n) : 𝓢(E, ℝ)) : E → ℝ) -

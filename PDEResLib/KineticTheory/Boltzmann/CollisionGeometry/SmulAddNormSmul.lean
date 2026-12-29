@@ -469,12 +469,12 @@ private theorem image_compl_zero (hb : 0 ≤ b) (hba : b < a) (hσ : ‖σ‖ = 
   rw [image_compl_eq ⟨injective_smulAddNormSmul hb hba hσ.le,
     surjective_smulAddNormSmul hb hba hσ⟩, image_singleton, smulAddNormSmul_zero]
 
-/-- Assume `0 ≤ b`, `b < a`, and `‖σ‖ ≤ 1`. Then `a ^ n * (a + b * (⟪u, σ⟫ / ‖u‖))` is
+/-- Assume `0 ≤ b`, `b ≤ a`, and `‖σ‖ ≤ 1`. Then `a ^ n * (a + b * (⟪u, σ⟫ / ‖u‖))` is
 nonnegative. -/
-private theorem jacobian_nonneg (hb : 0 ≤ b) (hba : b < a) (hσ : ‖σ‖ ≤ 1) (n : ℕ) (u : E) :
+private theorem jacobian_nonneg (hb : 0 ≤ b) (hba : b ≤ a) (hσ : ‖σ‖ ≤ 1) (n : ℕ) (u : E) :
     0 ≤ a ^ n * (a + b * (⟪u, σ⟫ / ‖u‖)) :=
-  (mul_nonneg (pow_nonneg (hb.trans hba.le) n) (sub_nonneg.2 hba.le)).trans
-    (pow_mul_sub_le_pow_mul_add_mul_inner_div_norm (hb.trans hba.le) hb hσ n u)
+  (mul_nonneg (pow_nonneg (hb.trans hba) n) (sub_nonneg.2 hba)).trans
+    (pow_mul_sub_le_pow_mul_add_mul_inner_div_norm (hb.trans hba) hb hσ n u)
 
 omit [InnerProductSpace ℝ E] in
 /-- If `‖σ‖ = 1`, then `E` contains at least two distinct elements. -/
@@ -514,7 +514,7 @@ theorem lintegral_jacobian_mul_comp_smulAddNormSmul (hb : 0 ≤ b) (hba : b < a)
     (injective_smulAddNormSmul hb hba hσ.le).injOn g
   rw [image_compl_zero hb hba hσ, restrict_compl_singleton] at h
   rw [h]
-  simp_rw [abs_of_nonneg (jacobian_nonneg hb hba hσ.le _ _)]
+  simp_rw [abs_of_nonneg (jacobian_nonneg hb hba.le hσ.le _ _)]
 
 /-- **Change of variables** `w = a u + b|u|σ` for an integrand depending on both `u` and `w`
 (`0 ≤ b < a`, `|σ| = 1`): `∫ J(u) G(u, a u + b|u|σ) du = ∫ G(T⁻¹w, w) dw`. -/
@@ -648,7 +648,7 @@ theorem integral_jacobian_smul_comp_smulAddNormSmul (hb : 0 ≤ b) (hba : b < a)
   rw [image_compl_zero hb hba hσ, restrict_compl_singleton] at h
   rw [h]
   simp_rw [det_smul_id_add_smulRight_innerSL (hb.trans_lt hba).ne',
-    abs_of_nonneg (jacobian_nonneg hb hba hσ.le _ _)]
+    abs_of_nonneg (jacobian_nonneg hb hba.le hσ.le _ _)]
 
 /-- **Change of variables** for an integrand depending on `u` and on `w = a u + b|u|σ`, Bochner
 form of `lintegral_jacobian_mul_smulAddNormSmul_eq`. -/

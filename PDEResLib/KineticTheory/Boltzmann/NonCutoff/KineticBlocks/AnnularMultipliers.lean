@@ -20,10 +20,10 @@ namespace FourierDecayTopOrder
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   [MeasurableSpace V] [BorelSpace V]
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- The difference of a Schwartz function under radial contraction has arbitrary
 decay away from the origin and vanishes linearly as the contraction tends to one. -/
-theorem exists_norm_sub_smul_schwartz_le (f : 𝓢(V, ℂ)) (n : ℕ) :
+theorem exists_norm_sub_smul_schwartz_le [NormedSpace ℝ V] (f : 𝓢(V, ℂ)) (n : ℕ) :
     ∃ A : ℝ, 0 ≤ A ∧ ∀ {N c : ℝ}, 0 < N → 1 / 2 ≤ c → c ≤ 1 →
       ∀ x : V, N / 2 ≤ ‖x‖ →
         ‖f (c • x) - f x‖ ≤ A * (1 - c) * N⁻¹ ^ n := by

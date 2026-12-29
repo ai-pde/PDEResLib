@@ -72,12 +72,13 @@ theorem sum_supNorm_pd_pd_le_c2Norm (f : (Fin d → ℝ) → ℝ) (i : Fin d) :
 /-! ### Multiplying by a bounded function -/
 
 /-- `‖φ F‖_{L^p} ≤ sup|φ| ‖F‖_{L^p}` for bounded `φ`. -/
-theorem eLpNorm_mul_le_supNorm_mul {φ F : (Fin d → ℝ) → ℝ} (hφ : Continuous φ)
+theorem eLpNorm_mul_le_supNorm_mul {φ F : (Fin d → ℝ) → ℝ}
+    (hφ : AEStronglyMeasurable φ (Torus.vol (Fin d)))
     (hb : BddAbove (range fun x ↦ ‖φ x‖)) (hF : AEStronglyMeasurable F (vol (Fin d)))
     (p : ℝ≥0∞) :
     eLpNorm (fun x ↦ φ x * F x) p (vol (Fin d))
       ≤ ENNReal.ofReal (supNorm φ) * eLpNorm F p (vol (Fin d)) := by
-  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hφ.aestronglyMeasurable.mul hF)
+  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hφ.mul hF)
     (Eventually.of_forall fun x ↦ ?_) _
   rw [Pi.mul_apply, norm_mul]
   exact mul_le_mul_of_nonneg_right (norm_le_supNorm hb x) (norm_nonneg _)
@@ -89,7 +90,7 @@ theorem IsPeriodic.eLpNorm_mul_le_supNorm_mul
     (hF : AEStronglyMeasurable F (vol (Fin d))) (p : ℝ≥0∞) :
     eLpNorm (fun x ↦ φ x * F x) p (vol (Fin d))
       ≤ ENNReal.ofReal (supNorm φ) * eLpNorm F p (vol (Fin d)) :=
-  Torus.eLpNorm_mul_le_supNorm_mul hc (hφ.bddAbove_norm hc) hF p
+  Torus.eLpNorm_mul_le_supNorm_mul hc.aestronglyMeasurable (hφ.bddAbove_norm hc) hF p
 
 /-- `‖∇f ⬝ F‖_{L^p} ≤ Σᵢ sup|∂ᵢ f| ‖Fᵢ‖_{L^p}`. -/
 theorem eLpNorm_dotProduct_grad_le {f : (Fin d → ℝ) → ℝ} {F : (Fin d → ℝ) → Fin d → ℝ}

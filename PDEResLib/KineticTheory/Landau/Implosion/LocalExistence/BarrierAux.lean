@@ -474,11 +474,11 @@ theorem lwp_sigmaForm_le {γ : ℝ} (c : ℝ) (hc : 0 ≤ c) (u V ξ : Vel 3) :
   nlinarith [mul_le_mul_of_nonneg_left this hc']
 
 /-- `(V − Ū)ᵀΣ(V − Ū) = c^{γ+7}⟨V̊⟩^γ|V̊|²`. -/
-theorem lwp_sigmaForm_radial {γ : ℝ} {c : ℝ} (hc : 0 < c) (u V : Vel 3) :
+theorem lwp_sigmaForm_radial {γ : ℝ} {c : ℝ} (hc : c ≠ 0) (u V : Vel 3) :
     sigmaForm γ c u V (V - u) =
       c ^ (γ + 5) * c ^ 2 * (bracket (ringV c u V) ^ γ * ‖ringV c u V‖ ^ 2) := by
   have e : V - u = c • ringV c u V := by
-    rw [ringV, smul_smul, mul_inv_cancel₀ hc.ne', one_smul]
+    rw [ringV, smul_smul, mul_inv_cancel₀ hc, one_smul]
   rw [e, sigmaForm_smul_right]
   simp only [sigmaForm, perpProj_self, inner_zero_left, sub_zero, mul_zero, add_zero]
   ring

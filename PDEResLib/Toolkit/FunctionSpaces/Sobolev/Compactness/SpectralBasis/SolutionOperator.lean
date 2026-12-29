@@ -47,10 +47,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [Nontrivial E] [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [Nontrivial F]
 
+omit [μ.IsAddHaarMeasure] in
 /-- **`L²(Ω; F)` is infinite-dimensional** for a nonempty open set `Ω` of a nontrivial space `E`
 and a nontrivial `F`: the indicators of the disjoint annuli
 `B(x, r 2^{-(n+1)}) \ B̄(x, r 2^{-(n+2)}) ⊆ Ω` form an orthogonal family of nonzero vectors. -/
-theorem not_finiteDimensional_Lp_restrict {Ω : Set E} (hΩ : IsOpen Ω) (hne : Ω.Nonempty) :
+theorem not_finiteDimensional_Lp_restrict [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    {Ω : Set E} (hΩ : IsOpen Ω) (hne : Ω.Nonempty) :
     ¬ FiniteDimensional ℝ (Lp F 2 (μ.restrict Ω)) := by
   obtain ⟨x, hx⟩ := hne
   obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.1 hΩ x hx

@@ -243,7 +243,7 @@ theorem isSchwartzFn_local_ml {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g
 /-- Bound of the `σ`-norm of `g X` by the velocity integral `I X` (step in the proof of
 `YLamNormSq_lt_top_ml`). -/
 private theorem YLamNormSq_lt_top_ml_hσ {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) {s c C : ℝ}
-    (hc : 0 < c) (KU : ℝ) {CH : ℝ} (hCH : 0 < CH)
+    (hc : 0 < c) (KU : ℝ) {CH : ℝ} (hCH : 0 ≤ CH)
     (hH : ∀ (g : Vel 3 → ℝ), IsSchwartzFn g → Q.dissNormSq g ≤ ENNReal.ofReal CH * ∫⁻ v : Vel 3,
     ENNReal.ofReal (bracket v ^ Q.gain * (g v ^ 2 + ‖fderiv ℝ g v‖ ^ 2))) (hR1 : 1 ≤ B.Rs s)
     {c₀ : ℝ} (hc₀_def : c₀ = c * B.Rs s ^ (-B.r + 1)) (hc₀ : 0 < c₀) (hlow : ∀ X, c₀ ≤ B.Cs s X)
@@ -363,7 +363,7 @@ private theorem YLamNormSq_lt_top_ml_hσ {η : ℝ} {g : PhaseFn} (hg : IsPhaseR
         gcongr
     _ = ENNReal.ofReal (CH * Kc * (K₁ ^ m * Kd)) * I X := by
         have hKc0 : 0 ≤ Kc := by positivity
-        rw [ENNReal.ofReal_mul (mul_nonneg hCH.le hKc0), ENNReal.ofReal_mul hCH.le]; ring
+        rw [ENNReal.ofReal_mul (mul_nonneg hCH hKc0), ENNReal.ofReal_mul hCH]; ring
 
 /-- `‖g‖²_{Y_{Λ,η}} < ∞` for phase-regular `g` (the `σ`-norm is dominated by a weighted
 `H¹_V`-norm, `CollisionOperator.dissNormSq_le_H1`, and `C̄_s ≍ 1` for fixed `s`). -/
@@ -451,7 +451,7 @@ theorem YLamNormSq_lt_top_ml {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g)
   set I : Vel 3 → ℝ≥0∞ := fun X ↦ ∫⁻ V, (ENNReal.ofReal (bracket V ^ m * g X V ^ 2) +
     ∑ i : Fin 3, ENNReal.ofReal (bracket V ^ m * pdV i g X V ^ 2))
   have hσ : ∀ X, B.sigmaNormSq Q s X (g X) ≤ ENNReal.ofReal (CH * Kc * (K₁ ^ m * Kd)) * I X :=
-      YLamNormSq_lt_top_ml_hσ B Q hg hc KU hCH hH hR1 rfl hc₀ hlow hup rfl rfl hw rfl rfl rfl
+      YLamNormSq_lt_top_ml_hσ B Q hg hc KU hCH.le hH hR1 rfl hc₀ hlow hup rfl rfl hw rfl rfl rfl
   have hwm : Measurable fun X : Vel 3 ↦ bracket X ^ η :=
     (continuous_bracket.rpow_const fun X ↦ Or.inl (bracket_pos X).ne').measurable
   have hAm : Measurable (Function.uncurry fun X V ↦

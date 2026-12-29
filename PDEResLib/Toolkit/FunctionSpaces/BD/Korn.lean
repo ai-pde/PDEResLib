@@ -27,8 +27,10 @@ namespace PDEResLib
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {Ω : Opens E}
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- `∫ (∂_v f) (∂_w g) = ∫ (∂_w f) (∂_v g)` for `C²` functions with compact support. -/
-theorem integral_fderiv_mul_fderiv_comm {f g : E → ℝ} (hf : ContDiff ℝ 2 f) (hg : ContDiff ℝ 2 g)
+theorem integral_fderiv_mul_fderiv_comm [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {f g : E → ℝ} (hf : ContDiff ℝ 2 f) (hg : ContDiff ℝ 2 g)
     (hfc : HasCompactSupport f) (v w : E) :
     ∫ x, fderiv ℝ f x v * fderiv ℝ g x w ∂μ = ∫ x, fderiv ℝ f x w * fderiv ℝ g x v ∂μ := by
   have hg1 : ContDiff ℝ 1 (fderiv ℝ g) := hg.fderiv_right (by norm_num)

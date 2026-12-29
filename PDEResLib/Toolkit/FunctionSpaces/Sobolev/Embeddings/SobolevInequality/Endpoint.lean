@@ -37,12 +37,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]
   {n' : ℝ≥0} {Cn : ℝ≥0} {p p' : ℝ≥0}
 
-omit [CompleteSpace F] in
+omit [CompleteSpace F] [μ.IsAddHaarMeasure] in
 /-- **Gagliardo–Nirenberg–Sobolev from the endpoint inequality**, `C¹_c` form (Evans' argument):
 if `‖v‖_{L^{n'}} ≤ Cₙ ‖Dv‖_{L¹}` for all real `v ∈ C¹_c(E)`, `n' = n/(n-1)` the Hölder conjugate of
 `n = dim E`, then for `1 < p` and `1/p' = 1/p - 1/n`, every `u ∈ C¹_c(E; F)` with values in a
 Hilbert space satisfies `‖u‖_{L^{p'}} ≤ Cₙ γ ‖Du‖_{Lᵖ}`, `γ = p(n-1)/(n-p)`. -/
-theorem eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint
+theorem eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint [IsFiniteMeasureOnCompacts μ]
     (hn : NNReal.HolderConjugate (finrank ℝ E) n')
     (hend : ∀ v : E → ℝ, ContDiff ℝ 1 v → HasCompactSupport v →
       eLpNorm v n' μ ≤ Cn * eLpNorm (fderiv ℝ v) 1 μ)

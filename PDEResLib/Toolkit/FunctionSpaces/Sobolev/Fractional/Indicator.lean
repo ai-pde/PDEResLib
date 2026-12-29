@@ -104,8 +104,10 @@ private theorem measurable_indKernel (hB : MeasurableSet B) :
   exact ((hu.comp measurable_fst).sub (hu.comp measurable_snd)).eNorm.div
     ((measurable_fst.sub measurable_snd).eNorm.pow_const _)
 
+omit [μ.IsAddHaarMeasure] in
 /-- `[1_B]_{W^{s,p}(Ω)}ᵖ = ∫_Ω ∫_Ω ‖1_B x - 1_B y‖ / ‖x - y‖^{n + sp}`. -/
-private theorem fracDiffENorm_indicator_rpow (hp0 : p ≠ 0) (hp : p ≠ ⊤) (hB : MeasurableSet B) :
+private theorem fracDiffENorm_indicator_rpow [SigmaFinite μ]
+    (hp0 : p ≠ 0) (hp : p ≠ ⊤) (hB : MeasurableSet B) :
     fracDiffENorm μ Ω p s (B.indicator (1 : E → ℝ)) ^ p.toReal =
       ∫⁻ x in Ω, ∫⁻ y in Ω, indKernel s p B x y ∂μ ∂μ := by
   have hu : Measurable (B.indicator (1 : E → ℝ)) := measurable_const.indicator hB
@@ -215,7 +217,7 @@ measurable and `[1_B]_{W^{s,p}(Ω)} < ∞` with `s p > 1`, then `B` either has n
 `Ω` or contains almost all of `Ω`. -/
 theorem measure_inter_eq_zero_or_measure_diff_eq_zero_of_fracDiffENorm_lt_top
     (hsp : 1 < s * p.toReal) (hΩm : MeasurableSet Ω) (hΩ : Convex ℝ Ω) (hB : MeasurableSet B)
-    (h : fracDiffENorm μ Ω p s (B.indicator (1 : E → ℝ)) < ⊤) :
+    (h : fracDiffENorm μ Ω p s (B.indicator (1 : E → ℝ)) ≠ ⊤) :
     μ (Ω ∩ B) = 0 ∨ μ (Ω \ B) = 0 := by
   have hpr : 0 < p.toReal := by
     rcases (ENNReal.toReal_nonneg (a := p)).lt_or_eq with h' | h'
@@ -227,7 +229,7 @@ theorem measure_inter_eq_zero_or_measure_diff_eq_zero_of_fracDiffENorm_lt_top
   set T := ∫⁻ x in Ω, ∫⁻ y in Ω, indKernel s p B x y ∂μ ∂μ with hT
   have hTtop : T ≠ ⊤ := by
     rw [hT, ← fracDiffENorm_indicator_rpow hp0 hp hB]
-    exact ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg h.ne
+    exact ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg h
   -- `T < ∞` and `2^{n + sp} T ≤ 2^{n + 1} T` force `T = 0`
   have hT0 : T = 0 := by
     by_contra hT0
@@ -260,7 +262,7 @@ theorem fracDiffENorm_indicator_eq_top (hsp : 1 < s * p.toReal) (hΩm : Measurab
     fracDiffENorm μ Ω p s (B.indicator (1 : E → ℝ)) = ⊤ := by
   by_contra h
   rcases measure_inter_eq_zero_or_measure_diff_eq_zero_of_fracDiffENorm_lt_top hsp hΩm hΩ hB
-    (lt_top_iff_ne_top.2 h) with h' | h'
+    (lt_top_iff_ne_top.2 h).ne with h' | h'
   exacts [h₁ h', h₂ h']
 
 /-- **No function a.e. equal to a splitting indicator has finite seminorm** (`s p > 1`, `Ω`

@@ -60,8 +60,9 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [Bo
 theorem indicator_eventuallyEq (hx : x ∈ Ω) : (Ω : Set E).indicator u =ᶠ[𝓝 x] u := by
   filter_upwards [Ω.isOpen.mem_nhds hx] with y hy using indicator_of_mem hy u
 
+omit [InnerProductSpace ℝ F] in
 /-- The part of the jump set in `Ω` is a Borel set. -/
-theorem measurableSet_jumpSet_inter [μ.IsAddHaarMeasure] [FiniteDimensional ℝ F]
+theorem measurableSet_jumpSet_inter [NormedSpace ℝ F] [μ.IsAddHaarMeasure] [FiniteDimensional ℝ F]
     (hu : AEStronglyMeasurable u (μ.restrict Ω)) : MeasurableSet (jumpSet μ u ∩ Ω) := by
   have h : jumpSet μ u ∩ Ω = jumpSet μ ((Ω : Set E).indicator u) ∩ Ω := by
     ext x
@@ -70,8 +71,10 @@ theorem measurableSet_jumpSet_inter [μ.IsAddHaarMeasure] [FiniteDimensional ℝ
   exact (measurableSet_jumpSet ((aestronglyMeasurable_indicator_iff
     Ω.isOpen.measurableSet).2 hu)).inter Ω.isOpen.measurableSet
 
+omit [InnerProductSpace ℝ F] in
 /-- The part of the approximate discontinuity set in `Ω` is a Borel set. -/
-theorem measurableSet_approxDiscontinuitySet_inter [μ.IsAddHaarMeasure] [FiniteDimensional ℝ F]
+theorem measurableSet_approxDiscontinuitySet_inter [NormedSpace ℝ F]
+    [μ.IsAddHaarMeasure] [FiniteDimensional ℝ F]
     (hu : AEStronglyMeasurable u (μ.restrict Ω)) :
     MeasurableSet (approxDiscontinuitySet μ u ∩ Ω) := by
   have h : approxDiscontinuitySet μ u ∩ Ω =

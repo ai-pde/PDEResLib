@@ -61,7 +61,7 @@ theorem volume_unitBall_toReal_pos (d : ℕ) :
     measure_ball_lt_top⟩
 
 /-- `A_{d-1} = d · |B_d|`. -/
-theorem unitSphereArea_eq_mul_volume (d : ℕ) (_hd : 1 ≤ d) :
+theorem unitSphereArea_eq_mul_volume (d : ℕ) :
     unitSphereArea d = d * (volume (Metric.ball (0 : EuclideanSpace ℝ (Fin d)) 1)).toReal := by
   unfold unitSphereArea
   rw [MeasureTheory.Measure.toSphere_apply_univ, finrank_euclideanSpace_fin, ENNReal.toReal_mul,
@@ -70,7 +70,7 @@ theorem unitSphereArea_eq_mul_volume (d : ℕ) (_hd : 1 ≤ d) :
 /-- `A_{d-1} = 2 π^{d/2} / Γ(d/2)`. -/
 theorem unitSphereArea_eq (d : ℕ) (hd : 1 ≤ d) :
     unitSphereArea d = 2 * Real.pi ^ ((d : ℝ) / 2) / Real.Gamma ((d : ℝ) / 2) := by
-  rw [unitSphereArea_eq_mul_volume d hd, volume_unitBall_toReal d hd]
+  rw [unitSphereArea_eq_mul_volume d, volume_unitBall_toReal d hd]
   have hd' : (d : ℝ) / 2 ≠ 0 := by
     have : (1 : ℝ) ≤ d := by exact_mod_cast hd
     positivity

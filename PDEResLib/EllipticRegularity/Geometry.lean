@@ -149,7 +149,7 @@ def galileanShear (t : ℝ) (v : E) : ℝ × E × E ≃ₜ ℝ × E × E where
 
 /-- The Galilean shear preserves `volume ⊗ μ ⊗ μ` for an additive Haar measure `μ`. -/
 theorem measurePreserving_galileanShear [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E]
-    (μ : Measure E) [μ.IsAddHaarMeasure] (t : ℝ) (v : E) :
+    (μ : Measure E) [SigmaFinite μ] [μ.IsAddLeftInvariant] (t : ℝ) (v : E) :
     MeasurePreserving (galileanShear t v) (volume.prod (μ.prod μ)) (volume.prod (μ.prod μ)) := by
   refine MeasurePreserving.id volume |>.skew_product
     (g := fun (s : ℝ) (p : E × E) ↦ (p.1 + (s - t) • v, p.2))

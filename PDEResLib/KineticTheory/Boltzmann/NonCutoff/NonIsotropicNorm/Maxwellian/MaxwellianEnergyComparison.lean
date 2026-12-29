@@ -461,13 +461,14 @@ local notation "Z" => ((Vel d × Vel d) × sphere (0 : Vel d) 1)
 local notation "ν" =>
   Measure.prod (Measure.prod (volume : Measure (Vel d)) volume) (sphereMeasure d)
 
-/-- Assume `f` is integrable, `F` is measurable, `∀ w, Integrable (fun y ↦ F (w, y)) μ`, `∀ w, ∫
-y, F (w, y) ∂μ = A`, and `∀ w, ∫ y, ‖F (w, y)‖ ∂μ = B`. Then `(fun x : Vel d × S ↦ f x.1 * F x)`
-is integrable with respect to `volume.prod μ` and `(∫ x : Vel d × S, f x.1 * F x ∂(volume.prod
-μ))` equals `(∫ w, f w) * A`. -/
+/-- Assume `f` is integrable, `F` is almost everywhere strongly measurable,
+`∀ w, Integrable (fun y ↦ F (w, y)) μ`, `∀ w, ∫ y, F (w, y) ∂μ = A`, and
+`∀ w, ∫ y, ‖F (w, y)‖ ∂μ = B`. Then `(fun x : Vel d × S ↦ f x.1 * F x)` is integrable with respect
+to `volume.prod μ` and `(∫ x : Vel d × S, f x.1 * F x ∂(volume.prod μ))` equals `(∫ w, f w) * A`. -/
 private theorem integrable_and_integral_partner_factor
     {S : Type*} [MeasurableSpace S] {μ : Measure S} [SFinite μ]
-    {f : Vel d → ℝ} (hfi : Integrable f) {F : Vel d × S → ℝ} (hF : Measurable F)
+    {f : Vel d → ℝ} (hfi : Integrable f) {F : Vel d × S → ℝ}
+      (hF : AEStronglyMeasurable F (volume.prod μ))
     (hFi : ∀ w, Integrable (fun y ↦ F (w, y)) μ)
     {A B : ℝ} (hA : ∀ w, ∫ y, F (w, y) ∂μ = A)
     (hB : ∀ w, ∫ y, ‖F (w, y)‖ ∂μ = B) :
@@ -477,7 +478,7 @@ private theorem integrable_and_integral_partner_factor
     have hfm : AEStronglyMeasurable (fun x : Vel d × S ↦ f x.1) (volume.prod μ) :=
       hfi.1.comp_fst
     have hm : AEStronglyMeasurable (fun x : Vel d × S ↦ f x.1 * F x) (volume.prod μ) :=
-      hfm.mul hF.aestronglyMeasurable
+      hfm.mul hF
     refine (integrable_prod_iff hm).2 ⟨?_, ?_⟩
     · exact ae_of_all _ fun w ↦ (hFi w).const_mul (f w)
     · refine (hfi.norm.mul_const B).congr (ae_of_all _ fun w ↦ ?_)
@@ -556,8 +557,10 @@ theorem integrable_and_integral_maxwellian_gain_loss
         ∫ w : Vel d, ‖p w‖ := by
     simp only [L, norm_mul, Real.norm_of_nonneg (hW₀ _)]
     exact hloss _ hp.norm hpi.norm vs
-  have h1 := integrable_and_integral_partner_factor hfi hGm hGi (hgain p hp hpi) hGa
-  have h2 := integrable_and_integral_partner_factor hfi hLm hLi (hloss p hp hpi) hLa
+  have h1 := integrable_and_integral_partner_factor hfi hGm.aestronglyMeasurable hGi
+    (hgain p hp hpi) hGa
+  have h2 := integrable_and_integral_partner_factor hfi hLm.aestronglyMeasurable hLi
+    (hloss p hp hpi) hLa
   refine ⟨?_, ?_, ?_, ?_⟩
   · exact (hT.integrable_comp_emb T.measurableEmbedding).2 h1.1 |>.congr
       (ae_of_all _ fun x ↦ by

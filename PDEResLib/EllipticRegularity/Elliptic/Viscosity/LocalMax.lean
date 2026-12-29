@@ -52,13 +52,13 @@ theorem ofReal_rpow_mul_volume_le {A S : Set E} (hA : MeasurableSet A) {g : E �
 
 /-- The algebra closing the local maximum principle: if `t = ν (2R)^γ` with `γ p = d` and
 `(ν/2)^p (θR/4)^d ≤ 2`, then `t^p ≤ 2^{1+p} (8/θ)^d`. -/
-theorem rpow_le_of_mul_rpow_le {t ν R θ p γ : ℝ} (hν : 0 < ν) (hR : 0 < R) (hθ : 0 < θ)
+theorem rpow_le_of_mul_rpow_le {t ν R θ p γ : ℝ} (hν : 0 ≤ ν) (hR : 0 < R) (hθ : 0 < θ)
     (hγp : γ * p = d) (ht : t = ν * (2 * R) ^ γ)
     (h : (ν / 2) ^ p * (θ * R / 4) ^ d ≤ 2) : t ^ p ≤ 2 ^ (1 + p) * (8 / θ) ^ d := by
   have halg : (ν / 2) ^ p * (θ * R / 4) ^ d = t ^ p * (θ / 8) ^ d / 2 ^ p := by
-    rw [show θ * R / 4 = θ / 8 * (2 * R) by ring, mul_pow, ht, Real.mul_rpow hν.le (by positivity),
+    rw [show θ * R / 4 = θ / 8 * (2 * R) by ring, mul_pow, ht, Real.mul_rpow hν (by positivity),
       ← Real.rpow_mul (by positivity), hγp,
-      Real.rpow_natCast, Real.div_rpow hν.le (by norm_num)]
+      Real.rpow_natCast, Real.div_rpow hν (by norm_num)]
     ring
   have h8 : (θ / 8) ^ d * (8 / θ) ^ d = 1 := by
     rw [← mul_pow, div_mul_div_comm, mul_comm θ 8, div_self (by positivity), one_pow]
@@ -323,7 +323,7 @@ theorem localMax_isPucciSub_core (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
       have h1 : Λ₀ ^ (1 / p) < g x₀ := (le_max_right _ _).trans_lt hcon
       have h2 := Real.rpow_lt_rpow (by positivity) h1 hp
       rwa [← Real.rpow_mul (by positivity), one_div_mul_cancel hp.ne', Real.rpow_one] at h2
-    have hle := rpow_le_of_mul_rpow_le hν0 hR0 hθ0 hγp ht₀ hfinal
+    have hle := rpow_le_of_mul_rpow_le hν0.le hR0 hθ0 hγp ht₀ hfinal
     linarith
   -- conclusion
   have hxK : x ∈ closedBall (0 : E) ρ₀ :=

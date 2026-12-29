@@ -425,13 +425,13 @@ private theorem crS_mem (hr : 0 < r) (hS : sphere c r ⊆ resolventSet A) {μ : 
     circleIntegral.integral_smul_const, smul_add, mul_smul]
 
 /-- On an eigenvector `A x = μ x`, `P x = (2πi)⁻¹ (∮ (z − μ)⁻¹ dz) x`. -/
-private theorem cr_P_eigen (hr : 0 < r) (hS : sphere c r ⊆ resolventSet A) {μ : ℂ}
+private theorem cr_P_eigen (hr : 0 ≤ r) (hS : sphere c r ⊆ resolventSet A) {μ : ℂ}
     (hμ : μ ∉ sphere c r) (x : A.domain) (hx : μ • (x : X) - A x = 0) :
     rieszProjClosed A c r x = (crK * ∮ z in C(c, r), (z - μ)⁻¹) • (x : X) := by
   have hAx : A x = μ • (x : X) := (sub_eq_zero.1 hx).symm
-  rw [cr_apply hr.le hS, mul_smul, ← circleIntegral.integral_smul_const]
+  rw [cr_apply hr hS, mul_smul, ← circleIntegral.integral_smul_const]
   congr 1
-  refine circleIntegral.integral_congr hr.le fun z hz ↦ ?_
+  refine circleIntegral.integral_congr hr fun z hz ↦ ?_
   have hne : z - μ ≠ 0 := fun h ↦ hμ (by rw [sub_eq_zero] at h; rwa [← h])
   have e : z • (x : X) - A x = (z - μ) • (x : X) := by rw [hAx, sub_smul]
   have h := resolvent_smul_sub (hS hz) x
@@ -457,13 +457,13 @@ private theorem cr_unique_range (hr : 0 < r) (hS : sphere c r ⊆ resolventSet A
     (hμ : μ ∉ closedBall c r) {u : X}
     (huV : u ∈ LinearMap.range (rieszProjClosed A c r : X →ₗ[ℂ] X)) (huD : u ∈ A.domain)
     (hu : μ • u - A ⟨u, huD⟩ = 0) : u = 0 := by
-  have h := cr_P_eigen hr hS (fun h ↦ hμ (sphere_subset_closedBall h)) ⟨u, huD⟩ hu
+  have h := cr_P_eigen hr.le hS (fun h ↦ hμ (sphere_subset_closedBall h)) ⟨u, huD⟩ hu
   rw [cr_int_inv_out' hr.le hμ, zero_smul] at h
   rw [← cr_P_of_mem_range hr hS huV]
   exact h
 
 /-- A vector in the kernel of the Riesz projection with eigenvalue inside the disc is zero. -/
-private theorem cr_unique_ker (hr : 0 < r) (hS : sphere c r ⊆ resolventSet A) {μ : ℂ}
+private theorem cr_unique_ker (hr : 0 ≤ r) (hS : sphere c r ⊆ resolventSet A) {μ : ℂ}
     (hμ : μ ∈ ball c r) {u : X} (huK : rieszProjClosed A c r u = 0) (huD : u ∈ A.domain)
     (hu : μ • u - A ⟨u, huD⟩ = 0) : u = 0 := by
   have hμs : μ ∉ sphere c r := fun h ↦ by
@@ -566,7 +566,7 @@ theorem existsUnique_ker_closed (hr : 0 < r) (hS : sphere c r ⊆ resolventSet A
   refine ⟨_, ⟨hK0, h0, e0⟩, ?_⟩
   rintro x ⟨hxK, hxD, hxe⟩
   have hxK' : rieszProjClosed A c r x = 0 := hxK
-  have hu := cr_unique_ker hr hS hμ (by rw [map_sub, hxK', hK0, sub_zero])
+  have hu := cr_unique_ker hr.le hS hμ (by rw [map_sub, hxK', hK0, sub_zero])
     (A.domain.sub_mem hxD h0) (by
       rw [cr_map_sub hxD h0, smul_sub]
       rw [show ∀ a b u v : X, a - b - (u - v) = (a - u) - (b - v) from fun a b u v ↦ by abel,
@@ -611,7 +611,7 @@ theorem rieszProjClosed_ne_zero (hr : 0 < r) (hS : sphere c r ⊆ resolventSet A
     obtain ⟨h0, e0⟩ := cr_ker_sol hr hS hμ y
     rw [hP0 y, sub_zero] at e0
     change rieszProjClosed A c r (crS A c r μ y) - crS A c r μ y = x
-    have hu := cr_unique_ker hr hS hμ (hP0 _) (A.domain.sub_mem h0 x.property)
+    have hu := cr_unique_ker hr.le hS hμ (hP0 _) (A.domain.sub_mem h0 x.property)
       (by
         rw [cr_map_sub h0 x.property, smul_sub]
         rw [show ∀ a b u v : X, a - b - (u - v) = (a - u) - (b - v) from fun a b u v ↦ by abel,
@@ -708,7 +708,7 @@ theorem finite_eigenvalues_of_finiteDimensional (hr : 0 < r) (hS : sphere c r �
         have hK1 : P (P (crS A c r z y) - crS A c r z y) = 0 := by
           rw [map_sub (P) (P (crS A c r z y)), cr_PP hr hS, sub_self]
         have hK2 : P (x - P x) = 0 := by rw [map_sub (P) x, cr_PP hr hS, sub_self]
-        have hu := cr_unique_ker hr hS hz
+        have hu := cr_unique_ker hr.le hS hz
           (u := (P (crS A c r z y) - crS A c r z y) - (x - P x))
           (by rw [map_sub (P) (P (crS A c r z y) - crS A c r z y), hK1, hK2, sub_self])
           (A.domain.sub_mem h2 hxP)

@@ -208,10 +208,11 @@ theorem exists_lintegral_rieszKernel_le (μ : Measure E) [μ.IsAddHaarMeasure]
   ⟨finrank ℝ E * (μ (ball (0 : E) 1)).toNNReal + 1, fun x A ↦ by
     simpa [ENNReal.coe_toNNReal measure_ball_lt_top.ne] using lintegral_rieszKernel_le μ hn x A⟩
 
+omit [μ.IsAddHaarMeasure] in
 /-- **The Schur test for the Riesz potential** (Gilbarg–Trudinger, Lemma 7.12): if
 `∫_W |x - z|^{1-n} dz ≤ M` for every `x`, then the potential
 `V g (x) = ∫_W |x - z|^{1-n} g(z) dz` satisfies `‖V g‖_{Lᵖ(W)} ≤ M ‖g‖_{Lᵖ(W)}` for `1 ≤ p ≤ ∞`. -/
-theorem eLpNorm_lintegral_rieszKernel_le {W : Set E} {M : ℝ≥0∞}
+theorem eLpNorm_lintegral_rieszKernel_le [SigmaFinite μ] {W : Set E} {M : ℝ≥0∞}
     (hM : ∀ x, ∫⁻ z in W, rieszKernel (x - z) ∂μ ≤ M) {g : E → ℝ≥0∞}
     (hg : AEMeasurable g (μ.restrict W)) {p : ℝ≥0∞} (hp : 1 ≤ p) :
     eLpNorm (fun x ↦ ∫⁻ z in W, rieszKernel (x - z) * g z ∂μ) p (μ.restrict W) ≤
@@ -281,9 +282,10 @@ theorem eLpNorm_lintegral_rieszKernel_le {W : Set E} {M : ℝ≥0∞}
         rw [← mul_assoc, hMq, ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul,
           mul_one_div_cancel hq0.ne', ENNReal.rpow_one]
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Integrated kernel bound** (Tonelli): if `∫_A |x - z|^{1-n} dx ≤ M` for every `z`, then
 `∫_A ∫_W |x - z|^{1-n} g(z) dz dx ≤ M ∫_W g`. -/
-theorem setLIntegral_lintegral_rieszKernel_le {A W : Set E} {M : ℝ≥0∞}
+theorem setLIntegral_lintegral_rieszKernel_le [SigmaFinite μ] {A W : Set E} {M : ℝ≥0∞}
     (hM : ∀ z, ∫⁻ x in A, rieszKernel (x - z) ∂μ ≤ M) {g : E → ℝ≥0∞}
     (hg : AEMeasurable g (μ.restrict W)) :
     ∫⁻ x in A, ∫⁻ z in W, rieszKernel (x - z) * g z ∂μ ∂μ ≤ M * ∫⁻ z in W, g z ∂μ := by

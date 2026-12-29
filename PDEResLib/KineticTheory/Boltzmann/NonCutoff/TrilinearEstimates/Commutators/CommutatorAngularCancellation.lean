@@ -173,7 +173,7 @@ private theorem exists_far_radial_gaussian_le (γ ℓ p a : ℝ) {ρ : ℝ} (hρ
         (m ^ (ρ / 4) * bracket v ^ (ℓ - a)) := by
       rw [Real.rpow_add hz, ← show ρ / 2 + ρ / 4 + ρ / 4 = ρ by ring,
         Real.rpow_add hm (ρ / 2 + ρ / 4) (ρ / 4), Real.rpow_add hm (ρ / 2) (ρ / 4)]
-      ring
+      ring_nf
     _ ≤ (F * (A * bracket v ^ (γ + a))) * B * (m ^ (ρ / 4) * bracket v ^ (ℓ - a)) := by
       exact mul_le_mul_of_nonneg_right
         (mul_le_mul hrel' hpart' (mul_nonneg (bracket_rpow_nonneg _ _) (Real.rpow_nonneg hm.le _))

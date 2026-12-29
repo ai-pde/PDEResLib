@@ -34,7 +34,7 @@ omit [SFinite μY] in
 /-- The past region lies in the cylinder: `pastRegion z r ⊆ Q_r(z)` for `r > 0`. -/
 theorem pastRegion_subset_parabolicCyl (BY : BallFamily Y μY) (z : ℝ × Y) {r : ℝ} (hr : 0 < r) :
     pastRegion BY z r ⊆ parabolicCyl BY z r := by
-  rw [parabolicCyl_of_pos BY z hr]
+  rw [parabolicCyl_of_pos BY z hr.le]
   exact prod_mono (Ioc_subset_Ioc le_rfl (by linarith [pow_pos hr 2]))
     (BY.ball_mono _ (by linarith))
 
@@ -313,12 +313,12 @@ theorem final_step {γ : ℝ} (hγ : 0 ≤ γ) (M : ℕ) :
           rw [sub_self]; exact measure_mono (inter_subset_inter_left _ (P.spatial.ball_mono _ har))
   have hiso := ae_restrict_of_ae_restrict_of_subset
     (Ioc_subset_Ioc_left (by nlinarith : z.1 - r ^ 2 ≤ z.1 - r ^ 2 / 4))
-    (isoperimetric_ae_ball P hr hadm hr2 (by linarith))
+    (isoperimetric_ae_ball P hr.le hadm hr2 (by linarith))
   -- the energy bounds on `Q_{r/2}(z)`
   set K := (ENNReal.ofReal ((1 * (r ^ 2 - (r / 2) ^ 2))⁻¹) +
     ENNReal.ofReal (γ * (r - r / 2) ^ (-2 : ℝ))) * (volume.prod μY) (thetaCyl P.spatial z 1 r)
   have hv1r : ∀ᵐ y ∂((volume.prod μY).restrict (thetaCyl P.spatial z 1 r)), v y ≤ 1 :=
-    ae_restrict_of_ae_restrict_of_subset (thetaCyl_subset_parabolicCyl _ _ le_rfl hr) hv1
+    ae_restrict_of_ae_restrict_of_subset (thetaCyl_subset_parabolicCyl _ _ le_rfl hr.le) hv1
   have hen : ∀ j < N, ∫⁻ y in Ioc (z.1 - r ^ 2 / 4) z.1 ×ˢ B ∩ {y | 1 - 1 / 2 ^ j < v y},
       ENNReal.ofReal (g y ^ 2) ∂(volume.prod μY) ≤ ENNReal.ofReal ((1 / 2 ^ j) ^ 2) * K := by
     intro j _
@@ -388,7 +388,7 @@ theorem final_step {γ : ℝ} (hγ : 0 ≤ γ) (M : ℕ) :
   have hout := ae_le_of_density_le P hvm one_pos hr2 hC₀ hk
     (hlb z (r / 2) hr2 v g hadm' hEn' (1 - 1 / 2 ^ N))
     (ae_restrict_of_ae_restrict_of_subset
-      ((thetaCyl_subset_parabolicCyl _ _ le_rfl hr2).trans hcyl) hv1)
+      ((thetaCyl_subset_parabolicCyl _ _ le_rfl hr2.le).trans hcyl) hv1)
     (by rw [hWeq]; exact hdens)
   rw [show r / 2 / 2 = r / 4 by ring, thetaCyl_one _ _ (by linarith)] at hout
   refine hout.mono fun y hy ↦ ?_

@@ -76,9 +76,11 @@ theorem MemBV.eLpNorm_comp_add_sub_le (hu : MemBV μ Ω u) {A : Set E} {h : E}
   rw [zero_add, add_zero] at ht
   exact ge_of_tendsto' ht hle
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- Testing against a derivative: if the difference quotients of `u` in the direction `v` are
 bounded in `L¹` by `C`, then `|∫_Ω ⟪u, ∂_v ψ⟫| ≤ C` for test functions with `|ψ| ≤ 1`. -/
-theorem ofReal_abs_integral_inner_fderiv_le_of_frequently (hu : LocallyIntegrableOn u Ω μ) {v : E}
+theorem ofReal_abs_integral_inner_fderiv_le_of_frequently [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (hu : LocallyIntegrableOn u Ω μ) {v : E}
     {C : ℝ≥0∞}
     (hC : ∃ᶠ t in 𝓝[>] (0 : ℝ), eLpNorm (fun x ↦ u (x + t • v) - u x) 1
       (μ.restrict {x | x ∈ Ω ∧ x + t • v ∈ Ω}) ≤ C * ENNReal.ofReal t)

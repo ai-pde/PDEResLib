@@ -137,9 +137,9 @@ theorem coe_mul_add_coe_mul_ofReal {A : ℝ≥0∞} (hA : A ≠ ⊤) (ε C : ℝ
     ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_coe_nnreal,
     ENNReal.ofReal_toReal hA]
 
-/-- If `0 < ε`, then `(ε : ℝ≥0∞) * ⊤ + x` equals `⊤`. -/
-theorem mul_add_top {ε : ℝ≥0} (hε : 0 < ε) (x : ℝ≥0∞) : (ε : ℝ≥0∞) * ⊤ + x = ⊤ := by
-  rw [ENNReal.mul_top (by exact_mod_cast hε.ne'), top_add]
+/-- If `ε ≠ 0`, then `(ε : ℝ≥0∞) * ⊤ + x` equals `⊤`. -/
+theorem mul_add_top {ε : ℝ≥0} (hε : ε ≠ 0) (x : ℝ≥0∞) : (ε : ℝ≥0∞) * ⊤ + x = ⊤ := by
+  rw [ENNReal.mul_top (by exact_mod_cast hε), top_add]
 
 end aux
 
@@ -191,7 +191,7 @@ theorem exists_interp_sup_pd {α : ℝ≥0} (hα0 : 0 < α) (hα1 : α < 1) {ε 
   have _ : (0 : ℝ≥0) < 1 := hα0.trans hα1
   refine ⟨2 / ε, fun u hu hp i ↦ ?_⟩
   by_cases hA : ∑ k, ∑ l, eHolderNorm α (pd k (pd l u)) = ⊤
-  · rw [hA, mul_add_top hε]; exact le_top
+  · rw [hA, mul_add_top hε.ne']; exact le_top
   have hε' : (0 : ℝ) < ε := by exact_mod_cast hε
   have hM := supNorm_nonneg u
   rw [coe_mul_add_coe_mul_ofReal hA _ _ hM]
@@ -211,7 +211,7 @@ theorem exists_interp_holder {α : ℝ≥0} (hα0 : 0 < α) (hα1 : α < 1) {ε 
   obtain ⟨C₁, hC₁⟩ := exists_interp_sup_pd (n := n) hα0 hα1 (ε := ε / (n + 1)) (by positivity)
   refine ⟨2 + (n + 1) * C₁, fun u hu hp ↦ ?_⟩
   by_cases hA : ∑ k, ∑ l, eHolderNorm α (pd k (pd l u)) = ⊤
-  · rw [hA, mul_add_top hε]; exact le_top
+  · rw [hA, mul_add_top hε.ne']; exact le_top
   set T := (∑ k, ∑ l, eHolderNorm α (pd k (pd l u))).toReal
   set M := supNorm u
   have hM : 0 ≤ M := supNorm_nonneg u
@@ -257,7 +257,7 @@ theorem exists_interp_holder_pd {α : ℝ≥0} (hα0 : 0 < α) (hα1 : α < 1) {
   obtain ⟨C₁, hC₁⟩ := exists_interp_sup_pd (n := n) hα0 hα1 hε₁
   refine ⟨(2 * K * C₁).toNNReal, fun u hu hp i ↦ ?_⟩
   by_cases hA : ∑ k, ∑ l, eHolderNorm α (pd k (pd l u)) = ⊤
-  · rw [hA, mul_add_top hε]; exact le_top
+  · rw [hA, mul_add_top hε.ne']; exact le_top
   set T := (∑ k, ∑ l, eHolderNorm α (pd k (pd l u))).toReal
   set M := supNorm u
   have hM : 0 ≤ M := supNorm_nonneg u

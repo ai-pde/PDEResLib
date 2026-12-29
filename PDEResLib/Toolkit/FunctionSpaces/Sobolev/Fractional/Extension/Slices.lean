@@ -400,9 +400,9 @@ theorem hasDerivAt_partialFourier (hu : ContDiff ℝ 1 u) (huc : HasCompactSuppo
   rw [e1, partialFourier_eq]
   exact h.2
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- The slice `x ↦ u(x, z)` has derivative `Du(x, z) ∘ horizontalInclusion E`. -/
-theorem hasFDerivAt_slice (hu : ContDiff ℝ 1 u) (x : E) (z : ℝ) :
+theorem hasFDerivAt_slice [NormedSpace ℝ E] (hu : Differentiable ℝ u) (x : E) (z : ℝ) :
     HasFDerivAt (fun y : E ↦ (u (WithLp.toLp 2 (y, z)) : ℂ))
       (Complex.ofRealCLM ∘L (fderiv ℝ u (WithLp.toLp 2 (x, z)) ∘L horizontalInclusion E)) x := by
   have e : (fun y : E ↦ (WithLp.toLp 2 (y, z) : WithLp 2 (E × ℝ))) =
@@ -412,7 +412,7 @@ theorem hasFDerivAt_slice (hu : ContDiff ℝ 1 u) (x : E) (z : ℝ) :
       (horizontalInclusion E) x := by
     rw [e]; exact (horizontalInclusion E).hasFDerivAt.add_const _
   exact Complex.ofRealCLM.hasFDerivAt.comp x
-    (((hu.differentiable one_ne_zero _).hasFDerivAt).comp x h)
+    (((hu _).hasFDerivAt).comp x h)
 
 /-- `𝓕 (g₁ + c g₂) = 𝓕 g₁ + c 𝓕 g₂` for integrable `g₁, g₂`. -/
 private theorem fourier_add_const_mul {g₁ g₂ : E → ℂ} (h₁ : Integrable g₁) (h₂ : Integrable g₂)
@@ -433,7 +433,7 @@ theorem fourier_fderiv_apply_slice (hu : ContDiff ℝ 1 u) (huc : HasCompactSupp
   set f := fun y : E ↦ (u (WithLp.toLp 2 (y, z)) : ℂ)
   have hfd : fderiv ℝ f = fun x ↦
       Complex.ofRealCLM ∘L (fderiv ℝ u (WithLp.toLp 2 (x, z)) ∘L horizontalInclusion E) :=
-    funext fun x ↦ (hasFDerivAt_slice hu x z).fderiv
+    funext fun x ↦ (hasFDerivAt_slice (hu.differentiable one_ne_zero) x z).fderiv
   have hfc : HasCompactSupport f := (hasCompactSupport_slice huc z).comp_left Complex.ofReal_zero
   have hint : Integrable (fderiv ℝ f) := by
     refine Continuous.integrable_of_hasCompactSupport ?_ (hfc.fderiv (𝕜 := ℝ))
@@ -444,7 +444,7 @@ theorem fourier_fderiv_apply_slice (hu : ContDiff ℝ 1 u) (huc : HasCompactSupp
       2 * Real.pi * I * ⟪(WithLp.ofLp v).1, ξ⟫ * partialFourier u ξ z := by
     rw [← Real.fourier_continuousLinearMap_apply hint,
       Real.fourier_fderiv (integrable_slice hu.continuous huc z)
-        (fun x ↦ (hasFDerivAt_slice hu x z).differentiableAt) hint]
+        (fun x ↦ (hasFDerivAt_slice (hu.differentiable one_ne_zero) x z).differentiableAt) hint]
     have hi : ∀ w : E, innerSL ℝ ξ w = ⟪w, ξ⟫ := fun w ↦ real_inner_comm w ξ
     simp only [VectorFourier.fourierSMulRight_apply, neg_apply, hi, partialFourier, smul_eq_mul,
       Complex.real_smul, neg_smul]

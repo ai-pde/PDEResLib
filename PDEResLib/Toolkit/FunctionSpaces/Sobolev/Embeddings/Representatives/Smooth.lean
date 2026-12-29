@@ -50,10 +50,11 @@ section Gluing
 
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Gluing local representatives**: if every point of `Ω` has a ball in `Ω` on which `u`
 agrees a.e. with a function of class `Cᵐ` on that ball, then `u` agrees a.e. on `Ω` with a
 function of class `Cᵐ` on `Ω`. -/
-theorem exists_contDiffOn_ae_eq_of_local {m : ℕ∞} {u : E → G}
+theorem exists_contDiffOn_ae_eq_of_local [μ.IsOpenPosMeasure] {m : ℕ∞} {u : E → G}
     (h : ∀ x ∈ (Ω : Set E), ∃ r > 0, ball x r ⊆ Ω ∧ ∃ g : E → G, ContDiffOn ℝ m g (ball x r) ∧
       u =ᵐ[μ.restrict (ball x r)] g) :
     ∃ g : E → G, ContDiffOn ℝ m g Ω ∧ u =ᵐ[μ.restrict Ω] g := by

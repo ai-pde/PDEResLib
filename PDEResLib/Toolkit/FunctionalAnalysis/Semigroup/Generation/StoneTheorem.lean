@@ -8,9 +8,9 @@ import Mathlib.Analysis.Calculus.UniformLimitsDeriv
 Let `E` be a real Hilbert space, `D ⊆ E` a submodule and `A : D →ₗ[ℝ] E` a linear operator which
 is **skew-symmetric** (`⟪A z, w⟫ = -⟪z, A w⟫` for `z, w ∈ D`) and satisfies the **range
 condition** `Ran (λ - A) = E` for every `λ ≠ 0` (this is `Ran (λ ∓ A) = E` for all `λ > 0`; it is
-what the Lax–Milgram step of the semigroup method for the wave equation provides, see
-`WaveSemigroup.exists_wave_resolvent`). Then `A` generates a strongly continuous one-parameter
-group of isometries `S : ℝ → E →L[ℝ] E` (`IsSkewSymmetric.exists_isIsometryGroup_isGeneratedBy`):
+what the Lax–Milgram step of the semigroup method for the wave equation provides). Then `A`
+generates a strongly continuous one-parameter group of isometries `S : ℝ → E →L[ℝ] E`
+(`IsSkewSymmetric.exists_isIsometryGroup_isGeneratedBy`):
 
 * `S 0 = 1`, `S (s + t) = S s * S t`, `‖S t z‖ = ‖z‖`, `t ↦ S t z` continuous (`IsIsometryGroup`);
 * for `z ∈ D`: `S t z ∈ D`, `A (S t z) = S t (A z)` and `HasDerivAt (fun t ↦ S t z) (S t (A z)) t`

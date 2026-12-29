@@ -105,10 +105,10 @@ theorem sqrt_toReal_mul_le {a : ℝ} {b c : ℝ≥0∞} (hc : c ≠ ⊤) (h : EN
     rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal ha] at this
   · rw [ha0, Real.sqrt_zero, zero_mul]; exact Real.sqrt_nonneg _
 
-/-- Assume `0 < ν`, `B'.YkLamNormSq (landau γ hγ hc ht) Wt s ν k η g ≠ ⊤`, and `p ∈ miPairs k`.
+/-- Assume `0 ≤ ν`, `B'.YkLamNormSq (landau γ hγ hc ht) Wt s ν k η g ≠ ⊤`, and `p ∈ miPairs k`.
 Then `√(Background.yCoeff ν k p.1 p.2) * √(B'.YLamNormSq (landau γ hγ hc ht) s η (B'.Dab Wt s p.1
 p.2 g)).toReal` is bounded above by `B'.YkLamNorm (landau γ hγ hc ht) Wt s ν k η g`. -/
-theorem sqrt_yC_mul_YLam_le (B' : Background) (s : ℝ) {ν : ℝ} (hν : 0 < ν) (k : ℕ) (η : ℝ)
+theorem sqrt_yC_mul_YLam_le (B' : Background) (s : ℝ) {ν : ℝ} (hν : 0 ≤ ν) (k : ℕ) (η : ℝ)
     (g : PhaseFn) (hfin : B'.YkLamNormSq (landau γ hγ hc ht) Wt s ν k η g ≠ ⊤)
     {p : MI × MI} (hp : p ∈ miPairs k) :
     √(Background.yCoeff ν k p.1 p.2) *
@@ -120,10 +120,10 @@ theorem sqrt_yC_mul_YLam_le (B' : Background) (s : ℝ) {ν : ℝ} (hν : 0 < ν
     (Background.yCoeff ν k p.1 p.2) * B'.YLamNormSq (landau γ hγ hc ht) s η
       (B'.Dab Wt s p.1 p.2 g)) (fun _ _ ↦ zero_le) hp
 
-/-- Assume `0 < ν`, `B'.YkNormSq Wt s ν k η f ≠ ⊤`, and `p ∈ miPairs k`. Then `√(Background.yCoeff
+/-- Assume `0 ≤ ν`, `B'.YkNormSq Wt s ν k η f ≠ ⊤`, and `p ∈ miPairs k`. Then `√(Background.yCoeff
 ν k p.1 p.2) * √(YNormSq η (B'.Dab Wt s p.1 p.2 f)).toReal` is bounded above by `B'.YkNorm Wt s ν
 k η f`. -/
-theorem sqrt_yC_mul_Y_le (B' : Background) (s : ℝ) {ν : ℝ} (hν : 0 < ν) (k : ℕ) (η : ℝ)
+theorem sqrt_yC_mul_Y_le (B' : Background) (s : ℝ) {ν : ℝ} (hν : 0 ≤ ν) (k : ℕ) (η : ℝ)
     (f : PhaseFn) (hfin : B'.YkNormSq Wt s ν k η f ≠ ⊤) {p : MI × MI} (hp : p ∈ miPairs k) :
     √(Background.yCoeff ν k p.1 p.2) * √(YNormSq η (B'.Dab Wt s p.1 p.2 f)).toReal ≤
       B'.YkNorm Wt s ν k η f := by

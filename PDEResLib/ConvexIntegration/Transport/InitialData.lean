@@ -72,17 +72,17 @@ theorem abs_rightCutoff_le_one (t : ℝ) : |rightCutoff ε t| ≤ 1 :=
 theorem leftCutoff_eq_one (hε : 0 < ε) {t : ℝ} (ht : t ≤ ε) : leftCutoff ε t = 1 :=
   Real.smoothTransition.one_of_one_le ((le_div_iff₀ hε).2 (by linarith))
 
-/-- If `0 < ε` and `2 * ε ≤ t`, then `leftCutoff ε t` vanishes. -/
-theorem leftCutoff_eq_zero (hε : 0 < ε) {t : ℝ} (ht : 2 * ε ≤ t) : leftCutoff ε t = 0 :=
-  Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg (by linarith) hε.le)
+/-- If `0 ≤ ε` and `2 * ε ≤ t`, then `leftCutoff ε t` vanishes. -/
+theorem leftCutoff_eq_zero (hε : 0 ≤ ε) {t : ℝ} (ht : 2 * ε ≤ t) : leftCutoff ε t = 0 :=
+  Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg (by linarith) hε)
 
 /-- If `0 < ε` and `1 - ε ≤ t`, then `rightCutoff ε t` equals one. -/
 theorem rightCutoff_eq_one (hε : 0 < ε) {t : ℝ} (ht : 1 - ε ≤ t) : rightCutoff ε t = 1 :=
   Real.smoothTransition.one_of_one_le ((le_div_iff₀ hε).2 (by linarith))
 
-/-- If `0 < ε` and `t ≤ 1 - 2 * ε`, then `rightCutoff ε t` vanishes. -/
-theorem rightCutoff_eq_zero (hε : 0 < ε) {t : ℝ} (ht : t ≤ 1 - 2 * ε) : rightCutoff ε t = 0 :=
-  Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg (by linarith) hε.le)
+/-- If `0 ≤ ε` and `t ≤ 1 - 2 * ε`, then `rightCutoff ε t` vanishes. -/
+theorem rightCutoff_eq_zero (hε : 0 ≤ ε) {t : ℝ} (ht : t ≤ 1 - 2 * ε) : rightCutoff ε t = 0 :=
+  Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg (by linarith) hε)
 
 end cutoffs
 
@@ -128,7 +128,7 @@ omit [Fintype ι] [DecidableEq ι] in
 theorem initialDensity_eq_left (hε : 0 < ε) (hε3 : ε ≤ 1 / 3) {t : ℝ} (ht : t ≤ ε) :
     initialDensity ε ρb t = ρb 0 := by
   funext x
-  simp only [initialDensity, leftCutoff_eq_one hε ht, rightCutoff_eq_zero hε (by linarith)]
+  simp only [initialDensity, leftCutoff_eq_one hε ht, rightCutoff_eq_zero hε.le (by linarith)]
   ring
 
 omit [Fintype ι] [DecidableEq ι] in
@@ -136,7 +136,7 @@ omit [Fintype ι] [DecidableEq ι] in
 theorem initialDensity_eq_right (hε : 0 < ε) (hε3 : ε ≤ 1 / 3) {t : ℝ} (ht : 1 - ε ≤ t) :
     initialDensity ε ρb t = ρb 1 := by
   funext x
-  simp only [initialDensity, rightCutoff_eq_one hε ht, leftCutoff_eq_zero hε (by linarith)]
+  simp only [initialDensity, rightCutoff_eq_one hε ht, leftCutoff_eq_zero hε.le (by linarith)]
   ring
 
 omit [Fintype ι] [DecidableEq ι] in
@@ -190,7 +190,7 @@ theorem dt_initialDensity_eq_zero_right (hε : 0 < ε) (hε3 : ε ≤ 1 / 3) {t 
 omit [DecidableEq ι] in
 /-- Estimate (31): `‖ρ₀(t) − ρb(t)‖_{L^p} ≤ r` on `[0, 1]`, once `ε̃` is small enough that
 `‖ρb(t) − ρb(0)‖_{L^p} ≤ r` for `|t| < 2ε̃` and `‖ρb(t) − ρb(1)‖_{L^p} ≤ r` for `|t − 1| < 2ε̃`. -/
-theorem eLpNorm_initialDensity_sub_le (hε : 0 < ε) (hε4 : ε ≤ 1 / 4) (p : ℝ≥0∞) {r : ℝ}
+theorem eLpNorm_initialDensity_sub_le (hε : 0 ≤ ε) (hε4 : ε ≤ 1 / 4) (p : ℝ≥0∞) {r : ℝ}
     (h0 : ∀ t, |t - 0| ≤ 2 * ε → eLpNorm (fun x ↦ ρb t x - ρb 0 x) p (vol ι) ≤ ENNReal.ofReal r)
     (h1 : ∀ t, |t - 1| ≤ 2 * ε → eLpNorm (fun x ↦ ρb t x - ρb 1 x) p (vol ι) ≤ ENNReal.ofReal r)
     {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
@@ -404,7 +404,7 @@ theorem exists_initial_eLpNorm_sub_le (hρb : IsSmoothPeriodic ρb) (p : ℝ≥0
   obtain ⟨δ₁, hδ₁, h1⟩ := hρb.exists_forall_eLpNorm_sub_le 1 hr p
   refine ⟨min (1 / 4) (min δ₀ δ₁ / 4), by positivity, min_le_left _ _, fun t ht ↦ ?_⟩
   have hε : 0 < min (1 / 4) (min δ₀ δ₁ / 4) := by positivity
-  refine eLpNorm_initialDensity_sub_le hε (min_le_left _ _) p (fun s hs ↦ h0 s ?_)
+  refine eLpNorm_initialDensity_sub_le hε.le (min_le_left _ _) p (fun s hs ↦ h0 s ?_)
     (fun s hs ↦ h1 s ?_) ht
   · calc |s - 0| ≤ 2 * min (1 / 4) (min δ₀ δ₁ / 4) := hs
       _ ≤ 2 * (min δ₀ δ₁ / 4) := by gcongr; exact min_le_right _ _

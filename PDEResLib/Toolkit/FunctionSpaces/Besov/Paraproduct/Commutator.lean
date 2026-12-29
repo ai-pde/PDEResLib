@@ -240,7 +240,7 @@ theorem eLpNorm_nearPart_le (j : ℕ) {h : V → ℂ} (hh : MemLp h r volume) :
   refine (eLpNorm_sum_le (μ := volume) Fact.out).trans ?_
   calc ∑ i ∈ Finset.Icc (j - 2) (j + 2), eLpNorm (χ.blockFn i h) r volume
       ≤ ∑ i ∈ Finset.Icc (j - 2) (j + 2), χ.blockConst * eLpNorm h r volume :=
-        Finset.sum_le_sum fun i _ ↦ χ.eLpNorm_blockFn_le i hh
+        Finset.sum_le_sum fun i _ ↦ χ.eLpNorm_blockFn_le i hh.aestronglyMeasurable
     _ = (Finset.Icc (j - 2) (j + 2)).card * (χ.blockConst * eLpNorm h r volume) := by
         rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ 5 * (χ.blockConst * eLpNorm h r volume) := by
@@ -463,7 +463,7 @@ theorem eLpNorm_blockFn_lowFn_mul_high (hp : p ≠ ⊤) (m : ℕ) {a G : V → �
       rw [blockFn_lowFn_mul_blockFn χ m (by omega) ha hGi]
       rfl
     rw [hfun]
-    refine (χ.eLpNorm_blockFn_le _ (memLp_mul_top hA hG1)).trans ?_
+    refine (χ.eLpNorm_blockFn_le _ (memLp_mul_top hA hG1).aestronglyMeasurable).trans ?_
     rw [mul_assoc]
     gcongr
     have hAm := hA.aestronglyMeasurable
@@ -584,7 +584,7 @@ theorem eLpNorm_commutator_le_near (hp : p ≠ ⊤) (j : ℕ) {f G : V → ℂ}
   have hFhD : MemLp (fun y ↦ Fh y * D y) p volume := hFh.fun_mul hDi
   have hT4 : eLpNorm T4 p volume ≤
       χ.blockConst * eLpNorm Fh p volume * ((1 + 5 * χ.blockConst) * eLpNorm G ⊤ volume) := by
-    refine (χ.eLpNorm_blockFn_le j hFhD).trans ?_
+    refine (χ.eLpNorm_blockFn_le j hFhD.aestronglyMeasurable).trans ?_
     rw [mul_assoc]
     gcongr
     have hm := hFh.aestronglyMeasurable
@@ -778,7 +778,7 @@ theorem exists_commutator_le (hs : 0 < s) (hp : p ≠ ⊤) (hq : 1 ≤ q) :
   have hblkG : ∀ b, eLpNorm (χ.blockFn b G) p volume ≤
       Cd * ENNReal.ofReal ((2 : ℝ) ^ (b : ℝ)) * ‖e‖ₑ * ∑ c ∈ window b, β c := by
     intro b
-    rw [χ.blockFn_fderiv b e hgC hg hGp]
+    rw [χ.blockFn_fderiv b e (hgC.differentiable one_ne_zero) hg hGp]
     exact (hder b e hg).2
   -- the bound at frequency `2^j`
   set k₁ := Cc * Cd * (4 * w ^ 3) * ‖e‖ₑ * Lf with hk₁

@@ -50,8 +50,9 @@ namespace C0Semigroup
 variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
   [NormedSpace ℝ H] [IsScalarTower ℝ 𝕜 H] [CompleteSpace H]
 
+omit [InnerProductSpace 𝕜 H] in
 /-- The domain of the generator is a core. -/
-theorem generator_hasCore_domain (S : C0Semigroup 𝕜 H) :
+theorem generator_hasCore_domain [NormedSpace 𝕜 H] (S : C0Semigroup 𝕜 H) :
     S.generator.HasCore S.generator.domain := by
   have hc := S.isClosed_generator
   have h : S.generator.closure = S.generator := LinearPMap.eq_of_eq_graph (by

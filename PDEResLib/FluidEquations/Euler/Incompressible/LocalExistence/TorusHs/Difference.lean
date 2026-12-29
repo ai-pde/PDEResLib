@@ -244,7 +244,7 @@ theorem ae_norm_sq_sub_le_euler (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T : �
       (fun τ ↦ ‖l2emb hs (v₁ τ - v₂ τ)‖ * ‖l2emb hs (u₁ τ - u₂ τ)‖) (Ioc 0 T) :=
     hWi.bdd_mul hVm hVb
   have hR' := (ae_restrict_iff' measurableSet_Ioc).1 hR
-  have hE := ae_norm_sq_eq_of_primitive hs1 hT hwm 0 hg hprim
+  have hE := ae_norm_sq_eq_of_primitive hs1 hT.le hwm 0 hg hprim
   filter_upwards [hE, ae_restrict_mem measurableSet_Ioc] with t ht htI
   rw [hw_emb, ht, map_zero, norm_zero]
   have hint := intervalIntegral.norm_integral_le_of_norm_le (μ := volume)

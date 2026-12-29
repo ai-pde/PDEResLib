@@ -114,9 +114,9 @@ theorem measurable_lintegral_mul_sub {K L : E → ℝ≥0∞} (hK : Measurable K
 `‖∫ K(η) L(· − η) dη‖_{L²} ≤ (∫ K) ‖L‖_{L²}` (the case `p = q = 2`, `r = 1` of
 `PDEResLib.eLpNorm_lintegral_mul_sub_le`, `Toolkit/MeasureTheory/Convolution/YoungENNReal.lean`). -/
 theorem eLpNorm_two_lintegral_mul_sub_le {K L : E → ℝ≥0∞} (hK : AEMeasurable K)
-    (hL : Measurable L) :
+    (hL : AEMeasurable L) :
     eLpNorm (fun ξ ↦ ∫⁻ η, K η * L (ξ - η)) 2 volume ≤ (∫⁻ η, K η) * eLpNorm L 2 volume := by
-  have h := eLpNorm_lintegral_mul_sub_le hK hL.aemeasurable (p := 2) (r := 1) (q := 2)
+  have h := eLpNorm_lintegral_mul_sub_le hK hL (p := 2) (r := 1) (q := 2)
     one_le_two le_rfl two_pos (by norm_num)
   rw [ENNReal.ofReal_one, ENNReal.ofReal_ofNat,
     eLpNorm_one_eq_lintegral_eNorm hK.aestronglyMeasurable] at h
@@ -256,8 +256,8 @@ theorem eLpNorm_convolution_hsMeasure_le {s : ℝ} (hs : 0 ≤ s) {G₁ : E → 
     _ ≤ ENNReal.ofReal (2 ^ s) * ‖B‖ₑ * ((∫⁻ η, ‖g₂ η‖ₑ) * eLpNorm w₁ 2 volume +
           (∫⁻ η, ‖g₁ η‖ₑ) * eLpNorm w₂ 2 volume) := by
         gcongr
-        · exact eLpNorm_two_lintegral_mul_sub_le s₂.eNorm.aemeasurable m₁
-        · exact eLpNorm_two_lintegral_mul_sub_le s₁.eNorm.aemeasurable m₂
+        · exact eLpNorm_two_lintegral_mul_sub_le s₂.eNorm.aemeasurable m₁.aemeasurable
+        · exact eLpNorm_two_lintegral_mul_sub_le s₁.eNorm.aemeasurable m₂.aemeasurable
     _ = _ := by rw [mul_comm (∫⁻ η, ‖g₂ η‖ₑ)]
 
 /-- The convolution of an integrable function with an `L²` function exists almost everywhere. -/

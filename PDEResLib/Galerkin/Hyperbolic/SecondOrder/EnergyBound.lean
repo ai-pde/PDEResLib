@@ -241,7 +241,7 @@ private theorem exists_weakSolution_secondOrder_bound_step (V : Type u_1) (H : T
   rw [← e₁ a a EventuallyEq.rfl, ← e₂ b b EventuallyEq.rfl]
   refine tendsto_nhds_unique (hconvU ℓ₁) (((tendsto_clm_of_weak hconv₂ ℓ₂).neg).congr fun j ↦ ?_)
   rw [e₁ _ _ (hU _), e₂ _ _ (hW _)]
-  exact (galerkin_secondOrder_velocity B hT (hyac _) (hyd _) v φ hφ hφc hφs).symm
+  exact (galerkin_secondOrder_velocity B hT.le (hyac _) (hyd _) v φ hφ hφs).symm
 
 /-- The weak limit satisfies the weak equation tested against each basis vector `B.w k` (step in the
 proof of `exists_weakSolution_secondOrder_bound`). -/
@@ -249,7 +249,6 @@ private theorem exists_weakSolution_secondOrder_bound_hbasis (V : Type u_1) (H :
     [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V] [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] (G : GelfandTriple V H) (B : Basis G)
     (a₀ a₁ : ℝ → V →L[ℝ] V →L[ℝ] ℝ) (T : ℝ) (hT : 0 < T) (f : ℝ → H) (u₀ : V) (u₁ : H)
-
     :
     let μ : Measure ℝ := volume.restrict (Ioc (0 : ℝ) T);
     (MemLp f 2 μ) → ∀ Mc : ℝ, (∀ t v, ‖(a₀ t + a₁ t).flip v‖ ≤ Mc * ‖v‖) →
@@ -297,7 +296,7 @@ private theorem exists_weakSolution_secondOrder_bound_hbasis (V : Type u_1) (H :
   refine tendsto_nhds_unique hlim (hR.congr' ?_)
   filter_upwards [eventually_ge_atTop (k + 1)] with j hj
   rw [e _ _ (hU _)]
-  exact (galerkin_secondOrder_tested B hT hf u₀ u₁ (hy0 _) (hz0 _) (hyac _)
+  exact (galerkin_secondOrder_tested B hT.le hf u₀ u₁ (hy0 _) (hz0 _) (hyac _)
     (hzac _) (hyd _) (hzd _) hφ (lt_of_lt_of_le (Nat.lt_of_succ_le hj) hs.le_apply)).symm
 
 /-- **Existence with an energy bound on every subinterval `[0, τ]`.** -/
@@ -351,7 +350,7 @@ theorem exists_weakSolution_secondOrder_bound (G : GelfandTriple V H) (B : Basis
   have hwc : ∀ m, Continuous fun t ↦ G.ι (B.approx (z m t)) := fun m ↦
     G.ι.continuous.comp (B.continuous_approx (hzc m))
   -- Step 2: the uniform energy bound.
-  obtain ⟨C, hC⟩ := galerkin_secondOrder_energy B ha hT hf u₀ u₁
+  obtain ⟨C, hC⟩ := galerkin_secondOrder_energy B ha hT.le hf u₀ u₁
   have hE := fun m ↦ hC m (y m) (z m) (hyc m) (hzc m) (hy0 m) (hz0 m) (hyac m) (hzac m) (hyd m)
     (hzd m)
   set U : ℕ → Lp V 2 μ := fun m ↦ (memLp_of_continuous_Ioc (huc m) T).toLp _

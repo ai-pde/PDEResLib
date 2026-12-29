@@ -33,7 +33,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E] {Ω : Set E}
 
 /-- **Green's identity with Dirichlet data**: `∫_Ω v Δv = −∫_Ω ‖∇v‖²` when `v = 0` on `∂Ω`. -/
-theorem integral_mul_laplacian_of_dirichlet (hΩ : IsOpen Ω) (hb : IsBounded Ω)
+theorem integral_mul_laplacian_of_dirichlet (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
     (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
     {v : E → ℝ} (hv : ContDiffOn ℝ 2 v O)
     (hbc : ∀ x ∈ frontier Ω, v x = 0) :
@@ -54,13 +54,13 @@ theorem integral_mul_laplacian_of_dirichlet (hΩ : IsOpen Ω) (hb : IsBounded Ω
       (hgv.inner hgv)
   rw [integral_add hint1 hint2, hR] at hG
   have hnorm : ∫ x in Ω, ⟪gradient v x, gradient v x⟫ = ∫ x in Ω, ‖gradient v x‖ ^ 2 :=
-    setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ real_inner_self_eq_norm_sq _
+    setIntegral_congr_fun hΩ fun x _ ↦ real_inner_self_eq_norm_sq _
   rw [hnorm] at hG
   linarith
 
 /-- **The drift term integrates to zero**: `∫_Ω v ∂_e v = ½ ∫_{∂Ω} v² ⟪ν, e⟫ = 0` when `v = 0`
 on `∂Ω` (divergence theorem for `½ v² e`). -/
-theorem integral_mul_fderiv_eq_zero_of_dirichlet (hΩ : IsOpen Ω) (hb : IsBounded Ω)
+theorem integral_mul_fderiv_eq_zero_of_dirichlet (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
     (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
     {v : E → ℝ} (hv : ContDiffOn ℝ 1 v O)
     (hbc : ∀ x ∈ frontier Ω, v x = 0) (e : E) :
@@ -73,13 +73,13 @@ theorem integral_mul_fderiv_eq_zero_of_dirichlet (hΩ : IsOpen Ω) (hb : IsBound
     rw [hbc x hx, zero_mul, zero_mul]
   -- rewrite ∫ (fderiv v · v) as ∫ (v · fderiv v) by commutativity
   have hcomm : ∫ x in Ω, fderiv ℝ v x e * v x = ∫ x in Ω, v x * fderiv ℝ v x e :=
-    setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ mul_comm _ _
+    setIntegral_congr_fun hΩ fun x _ ↦ mul_comm _ _
   rw [hbdry, hcomm] at hIBP
   linarith
 
 /-- **Energy identity** for `w_t = Δw − Σⱼ ∂ⱼ w` with Dirichlet data:
 `(d/dt) ∫_Ω w² = −2 ∫_Ω |∇w|²`. -/
-theorem heat_energy_dissipation_dirichlet_drift (b : E) (hΩ : IsOpen Ω) (hb : IsBounded Ω)
+theorem heat_energy_dissipation_dirichlet_drift (b : E) (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
     (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
     {w : E → ℝ → ℝ} {T : ℝ}
     (hw_slice : ∀ t ∈ Ioo 0 T, ContDiffOn ℝ 2 (fun y ↦ w y t) O)
@@ -102,7 +102,7 @@ theorem heat_energy_dissipation_dirichlet_drift (b : E) (hΩ : IsOpen Ω) (hb : 
   have hK' : IsCompact (closure Ω) :=
     Metric.isCompact_of_isClosed_isBounded isClosed_closure hb.closure
   have hd := hasDerivAt_setIntegral_of_continuousOn (μ := volume) (K := Ω) (K' := closure Ω)
-    hK' subset_closure hΩ.measurableSet hb.measure_lt_top
+    hK' subset_closure hΩ hb.measure_lt_top.ne
     (f := fun x τ ↦ w x τ ^ 2)
     (f' := fun x τ ↦ 2 * w x τ * (Δ (fun y ↦ w y τ) x - fderiv ℝ (fun y ↦ w y τ) x b))
     hδpos ((hw_cont.mono (prod_mono_right hwin)).fun_pow 2)
@@ -132,7 +132,7 @@ theorem heat_energy_dissipation_dirichlet_drift (b : E) (hΩ : IsOpen Ω) (hb : 
         2 * (∫ x in Ω, w x t * fderiv ℝ (fun y ↦ w y t) x b) := by
       rw [← integral_const_mul, ← integral_const_mul, ← integral_sub
         (hint_lap.const_mul 2) (hint_drift.const_mul 2)]
-      exact setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ by ring
+      exact setIntegral_congr_fun hΩ fun x _ ↦ by ring
     rw [hsplit,
       integral_mul_laplacian_of_dirichlet hΩ hb hC1 hO hΩO (hw_slice t ht)
         (fun x hx ↦ hbc x hx t ht),
@@ -146,7 +146,7 @@ theorem heat_energy_dissipation_dirichlet_drift (b : E) (hΩ : IsOpen Ω) (hb : 
 vanishes on `closure Ω × [0,T]`. -/
 theorem heat_dirichlet_drift_eq_zero (b : E) (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
-    {w : E → ℝ → ℝ} {T : ℝ} (hT : 0 < T)
+    {w : E → ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
     (hw_slice : ∀ t ∈ Ioo 0 T, ContDiffOn ℝ 2 (fun y ↦ w y t) O)
     (hbc : ∀ x ∈ frontier Ω, ∀ t ∈ Ioo 0 T, w x t = 0)
     (hheat : ∀ x ∈ Ω, ∀ t ∈ Ioo 0 T, HasDerivAt (w x)
@@ -168,11 +168,11 @@ theorem heat_dirichlet_drift_eq_zero (b : E) (hΩ : IsOpen Ω) (hb : IsBounded �
   -- E is continuous on [0, T]
   have hEcont : ContinuousOn E (Icc 0 T) :=
     continuousOn_setIntegral_of_continuousOn hK' subset_closure hΩ.measurableSet
-      hb.measure_lt_top isCompact_Icc (hw_cont.pow 2)
+      hb.measure_lt_top.ne isCompact_Icc (hw_cont.pow 2)
   -- E' ≤ 0 on (0, T)
   have hEderiv : ∀ t ∈ Ioo 0 T, HasDerivAt E
       (-2 * ∫ x in Ω, ‖gradient (fun y ↦ w y t) x‖ ^ 2) t := fun t ht ↦
-    heat_energy_dissipation_dirichlet_drift b hΩ hb hC1 hO hΩO hw_slice hbc hheat
+    heat_energy_dissipation_dirichlet_drift b hΩ.measurableSet hb hC1 hO hΩO hw_slice hbc hheat
       (hw_cont.mono (prod_mono_right Ioo_subset_Icc_self)) hlap_cont hdrift_cont ht
   have hEanti : AntitoneOn E (Icc 0 T) := by
     refine antitoneOn_of_deriv_nonpos (convex_Icc 0 T) hEcont ?_ ?_
@@ -193,7 +193,7 @@ theorem heat_dirichlet_drift_eq_zero (b : E) (hΩ : IsOpen Ω) (hb : IsBounded �
   -- hence E ≡ 0 and the slices vanish on Ω
   intro x hx t ht
   have hEt : E t = 0 := by
-    have hle : E t ≤ E 0 := hEanti ⟨le_rfl, hT.le⟩ ht ht.1
+    have hle : E t ≤ E 0 := hEanti ⟨le_rfl, hT⟩ ht ht.1
     have hge : 0 ≤ E t := setIntegral_nonneg hΩ.measurableSet fun x _ ↦ sq_nonneg _
     linarith
   have hzero : ∀ y ∈ Ω, w y t = 0 := by
@@ -229,7 +229,7 @@ structure IsDirichletDriftHeatSolution (Ω O : Set E) (b : E) (T : ℝ) (f : E �
 /-- **Uniqueness**: two classical solutions with the same data coincide on `closure Ω × [0,T]`. -/
 theorem IsDirichletDriftHeatSolution.unique (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
-    {b : E} {T : ℝ} (hT : 0 < T)
+    {b : E} {T : ℝ} (hT : 0 ≤ T)
     {f : E → ℝ → ℝ} {g : E → ℝ}
     {u₁ u₂ : E → ℝ → ℝ} (h₁ : IsDirichletDriftHeatSolution Ω O b T f g u₁)
     (h₂ : IsDirichletDriftHeatSolution Ω O b T f g u₂) :

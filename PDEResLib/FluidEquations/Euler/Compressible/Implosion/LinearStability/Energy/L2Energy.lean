@@ -340,14 +340,14 @@ theorem abs_re_inner_Sm_le (k : Fin 3) (v : St5) : |RCLike.re ⟪Sm k v, v⟫_�
     (fun i j ↦ by split_ifs <;> simp) v
   simpa [Sm] using this
 
-/-- If `bg.Ub` is smooth, then `fderiv ℝ (aFun bg k) X v` equals `bg.cx * v k + fderiv ℝ bg.Ub X v
-k`. -/
-theorem fderiv_aFun (bg : Background) (hU : ContDiff ℝ ∞ bg.Ub) (k : Fin 3) (X v : R3) :
+/-- If `bg.Ub` is differentiable, then `fderiv ℝ (aFun bg k) X v` equals
+`bg.cx * v k + fderiv ℝ bg.Ub X v k`. -/
+theorem fderiv_aFun (bg : Background) (hU : Differentiable ℝ bg.Ub) (k : Fin 3) (X v : R3) :
     fderiv ℝ (aFun bg k) X v = bg.cx * v k + fderiv ℝ bg.Ub X v k := by
   have h1 : HasFDerivAt (fun Y : R3 ↦ Y k) (EuclideanSpace.proj k : R3 →L[ℝ] ℝ) X :=
     (EuclideanSpace.proj k : R3 →L[ℝ] ℝ).hasFDerivAt
   have h2 : HasFDerivAt bg.Ub (fderiv ℝ bg.Ub X) X :=
-    (hU.differentiable (by simp) X).hasFDerivAt
+    (hU X).hasFDerivAt
   have h3 := (h1.const_mul bg.cx).add ((EuclideanSpace.proj k : R3 →L[ℝ] ℝ).hasFDerivAt.comp X h2)
   rw [show aFun bg k = fun Y ↦ bg.cx * Y k + bg.Ub Y k from rfl,
     HasFDerivAt.fderiv (f := fun Y : R3 ↦ bg.cx * Y k + bg.Ub Y k) h3]
@@ -460,7 +460,7 @@ theorem re_inner_divA (X : R3) (v : St5) :
   simp only [HyperbolicEquations.SymmetricSystem.divA, sum_apply,
     sum_inner, map_sum]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [fderiv_SDA h, fderiv_aFun bg h.Ub]
+  rw [fderiv_SDA h, fderiv_aFun bg (h.Ub.differentiable (by simp))]
   rw [add_apply, smul_apply, smul_apply, inner_add_left, map_add, re_inner_ofReal_smul,
     re_inner_ofReal_smul, re_inner_Dm]
   simp [e3]

@@ -201,7 +201,7 @@ theorem ae_norm_sq_sub_le_ns (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ
     obtain ⟨t, ht⟩ := hR.exists
     exact (norm_nonneg _).trans ht
   have hR' := (ae_restrict_iff' measurableSet_Ioc).1 hR
-  have hE := ae_norm_sq_eq_of_primitive hs1 hT hwm 0 hg hprim
+  have hE := ae_norm_sq_eq_of_primitive hs1 hT.le hwm 0 hg hprim
   filter_upwards [hE, ae_restrict_mem measurableSet_Ioc] with t ht htI
   rw [hw_emb, ht, map_zero, norm_zero]
   have hmain : (∫ τ in (0 : ℝ)..t, -(⟪(VectorField.inclusion (t := 0) (by linarith) (g τ) :
@@ -275,7 +275,7 @@ theorem linNS_uniqueness (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (h
     have h := neg_re_inner_linNSRhs_sub_le hs hν v v u₁ u₂ τ
     rw [sub_self, hdz, map_zero, norm_zero, zero_mul] at h
     exact neg_nonpos.mp h
-  have hE := ae_norm_sq_eq_of_primitive hs1 hT hwm 0 hg hprim
+  have hE := ae_norm_sq_eq_of_primitive hs1 hT.le hwm 0 hg hprim
   filter_upwards [hE, ae_restrict_mem measurableSet_Ioc] with t ht htI
   rw [map_zero, norm_zero] at ht
   have hI := intervalIntegral.integral_nonneg (μ := volume) htI.1.le (fun τ _ ↦ hnn τ)

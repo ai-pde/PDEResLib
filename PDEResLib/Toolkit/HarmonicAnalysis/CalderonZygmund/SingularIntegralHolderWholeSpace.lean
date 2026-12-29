@@ -90,8 +90,8 @@ theorem setIntegral_ball_sub_right_real (g : V → ℝ) (h : V) (r : ℝ) :
 
 variable [Nontrivial V]
 
-/-- `∫_{B(0,R)} ‖y‖^{α−d} = σ R^α/α` for `α > 0`, `R > 0`. -/
-theorem setIntegral_rpow_norm_ball {α : ℝ} (hα : 0 < α) {R : ℝ} (hR : 0 < R) :
+/-- `∫_{B(0,R)} ‖y‖^{α−d} = σ R^α/α` for `α > 0`, `R ≥ 0`. -/
+theorem setIntegral_rpow_norm_ball {α : ℝ} (hα : 0 < α) {R : ℝ} (hR : 0 ≤ R) :
     ∫ y in ball (0 : V) R, ‖y‖ ^ (α - Module.finrank ℝ V) =
       (volume : Measure V).toSphere.real univ * (R ^ α / α) := by
   have hd : 1 ≤ Module.finrank ℝ V := Module.finrank_pos
@@ -120,7 +120,7 @@ theorem setIntegral_rpow_norm_ball {α : ℝ} (hα : 0 < α) {R : ℝ} (hR : 0 <
     · simp [indicator_of_notMem hmem]
   rw [h2, setIntegral_indicator measurableSet_Iio]
   have hI : Ioi (0 : ℝ) ∩ Iio R = Ioo 0 R := rfl
-  rw [hI, ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hR.le,
+  rw [hI, ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hR,
     integral_rpow (Or.inl (by linarith)), sub_add_cancel, Real.zero_rpow hα.ne', sub_zero]
 
 /-- `‖y‖^{α−d}` is integrable on `B(c, R)` as a function of `‖y − c‖` (`α > 0`). -/
@@ -243,7 +243,7 @@ theorem norm_setIntegral_near_le (hn : 1 ≤ n) {K : E n → ℂ} {A : ℝ} (hA0
     _ = A * M * ∫ v in ball (0 : E n) R, ‖v‖ ^ (α - n) := by
         rw [setIntegral_ball_sub_right_real (fun v : E n ↦ ‖v‖ ^ (α - n)) c R]
     _ = A * M * (unitSphereArea n * (R ^ α / α)) := by
-        have := setIntegral_rpow_norm_ball (V := E n) hα hR
+        have := setIntegral_rpow_norm_ball (V := E n) hα hR.le
         rw [hfr] at this
         rw [this]
         rfl
@@ -346,8 +346,8 @@ def holderConst (n : ℕ) (α : ℝ) : ℝ :=
   unitSphereArea n * (3 ^ α / α + 4 ^ α / α) + 3 ^ n * volume.real (ball (0 : E n) 1) +
     2 ^ (n + 1) * 2 ^ (α - 1) * unitSphereArea n / (1 - α)
 
-/-- If `0 < α` and `α < 1`, then `holderConst n α` is nonnegative. -/
-theorem holderConst_nonneg {α : ℝ} (hα : 0 < α) (hα1 : α < 1) : 0 ≤ holderConst n α := by
+/-- If `0 ≤ α` and `α < 1`, then `holderConst n α` is nonnegative. -/
+theorem holderConst_nonneg {α : ℝ} (hα : 0 ≤ α) (hα1 : α < 1) : 0 ≤ holderConst n α := by
   unfold holderConst
   have h1 := unitSphereArea_nonneg n
   have h2 : (0 : ℝ) ≤ volume.real (ball (0 : E n) 1) := measureReal_nonneg
@@ -356,7 +356,7 @@ theorem holderConst_nonneg {α : ℝ} (hα : 0 < α) (hα1 : α < 1) : 0 ≤ hol
   have h5 : (0 : ℝ) ≤ 4 ^ α := Real.rpow_nonneg (by norm_num) _
   have h6 : (0 : ℝ) ≤ 2 ^ (α - 1) := Real.rpow_nonneg (by norm_num) _
   exact add_nonneg (add_nonneg
-    (mul_nonneg h1 (add_nonneg (div_nonneg h4 hα.le) (div_nonneg h5 hα.le)))
+    (mul_nonneg h1 (add_nonneg (div_nonneg h4 hα) (div_nonneg h5 hα)))
     (mul_nonneg (by positivity) h2))
     (div_nonneg (mul_nonneg (mul_nonneg (by positivity) h6) h1) h3.le)
 

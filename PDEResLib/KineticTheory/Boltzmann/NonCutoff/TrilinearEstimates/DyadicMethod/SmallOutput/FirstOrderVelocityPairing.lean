@@ -19,10 +19,10 @@ namespace KineticTheory.Boltzmann.NonCutoff
 
 /-- The `L²` norm of a nonnegative function as an integral. -/
 private theorem eLpNorm_two_eq_lintegral_ennreal {μ : Measure (Vel 3)}
-    {f : Vel 3 → ℝ≥0∞} (hf : Measurable f) :
+    {f : Vel 3 → ℝ≥0∞} (hf : AEStronglyMeasurable f μ) :
     eLpNorm f 2 μ = (∫⁻ x, f x ^ (2 : ℕ) ∂μ) ^ (1 / 2 : ℝ) := by
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
-    hf.aestronglyMeasurable]
+    hf]
   simp only [ENNReal.toReal_ofNat, eNorm_eq_self, ENNReal.rpow_two]
 
 /-- The singular first-order term pairs the weighted kinetic profile and
@@ -76,7 +76,8 @@ theorem lintegral_lintegral_firstOrder_velocity_pairing_le
     simp only [div_one, ENNReal.rpow_one, div_self (by norm_num : (2 : ℝ) ≠ 0)] at hY
     refine (ENNReal.lintegral_mul_le_Lp_mul_Lq μ Real.HolderConjugate.two_two
       hU.aemeasurable hH.aemeasurable).trans ?_
-    simp only [eLpNorm_two_eq_lintegral_ennreal hG, eLpNorm_two_eq_lintegral_ennreal hH,
+    simp only [eLpNorm_two_eq_lintegral_ennreal hG.aestronglyMeasurable,
+      eLpNorm_two_eq_lintegral_ennreal hH.aestronglyMeasurable,
       ← ENNReal.rpow_two]
     refine (mul_le_mul' (ENNReal.rpow_le_rpow hY (by norm_num : (0 : ℝ) ≤ 1 / 2))
       (le_refl ((∫⁻ v, H v ^ (2 : ℝ) ∂μ) ^ (1 / 2 : ℝ)))).trans_eq ?_
@@ -114,7 +115,7 @@ theorem lintegral_lintegral_firstOrder_velocity_pairing_le
         (5 / 6 : ℝ) ≤ eLpNorm H 2 μ * eLpNorm J 6 μ ^ (2 : ℝ) := by
       simp only [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 6 / 5),
         ← ENNReal.rpow_mul]
-      simp only [eLpNorm_two_eq_lintegral_ennreal hH, ← ENNReal.rpow_two,
+      simp only [eLpNorm_two_eq_lintegral_ennreal hH.aestronglyMeasurable, ← ENNReal.rpow_two,
         eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num : (6 : ℝ≥0∞) ≠ 0)
           (by simp : (6 : ℝ≥0∞) ≠ ⊤) hJ.aestronglyMeasurable,
         ENNReal.toReal_ofNat, eNorm_eq_self, ← ENNReal.rpow_mul]
@@ -124,7 +125,7 @@ theorem lintegral_lintegral_firstOrder_velocity_pairing_le
       norm_num
       rfl
     have hg : (∫⁻ v, G v ^ (2 : ℕ) ∂μ) ^ (1 / 2 : ℝ) = eLpNorm G 2 μ :=
-      (eLpNorm_two_eq_lintegral_ennreal hG).symm
+      (eLpNorm_two_eq_lintegral_ennreal hG.aestronglyMeasurable).symm
     rw [hg, mul_assoc (rieszPotentialConst μ 1 2 * eLpNorm G 2 μ)]
     exact mul_le_mul' (le_refl (rieszPotentialConst μ 1 2 * eLpNorm G 2 μ))
       (by simpa only [ENNReal.rpow_two] using hp')
@@ -141,8 +142,9 @@ theorem lintegral_lintegral_firstOrder_velocity_pairing_le
   refine hcs.trans ((mul_le_mul' (ENNReal.rpow_le_rpow hleft (by norm_num))
     (ENNReal.rpow_le_rpow hright (by norm_num))).trans_eq ?_)
   simp only [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 1 / 2),
-    eLpNorm_two_eq_lintegral_ennreal hA, eLpNorm_two_eq_lintegral_ennreal hG,
-    eLpNorm_two_eq_lintegral_ennreal hH, ← ENNReal.rpow_mul]
+    eLpNorm_two_eq_lintegral_ennreal hA.aestronglyMeasurable,
+    eLpNorm_two_eq_lintegral_ennreal hG.aestronglyMeasurable,
+    eLpNorm_two_eq_lintegral_ennreal hH.aestronglyMeasurable, ← ENNReal.rpow_mul]
   norm_num
   have hquarter (x : ℝ≥0∞) : x ^ (1 / 4 : ℝ) * x ^ (1 / 4 : ℝ) = x ^ (1 / 2 : ℝ) := by
     rw [← ENNReal.rpow_add_of_nonneg (1 / 4) (1 / 4) (by norm_num) (by norm_num)]
@@ -258,7 +260,8 @@ theorem lintegral_lintegral_firstOrder_velocity_pairing_le_one
       hv.aemeasurable hH.aemeasurable
     have h2 := ENNReal.lintegral_mul_le_Lp_mul_Lq μ Real.HolderConjugate.two_two
       hH.aemeasurable hJ.aemeasurable
-    simp only [eLpNorm_two_eq_lintegral_ennreal hH, eLpNorm_two_eq_lintegral_ennreal hJ,
+    simp only [eLpNorm_two_eq_lintegral_ennreal hH.aestronglyMeasurable,
+      eLpNorm_two_eq_lintegral_ennreal hJ.aestronglyMeasurable,
       ← ENNReal.rpow_two] at *
     rw [hnear vs] at h1
     calc

@@ -56,9 +56,9 @@ theorem exists_clm_of_integral {α E : Type*} [MeasurableSpace α] {μ : Measure
           filter_upwards [hbd v] with t ht; rwa [Real.norm_eq_abs])
     _ = (∫ t, c t ∂μ) * ‖v‖ := integral_mul_const _ _
 
-omit [CompleteSpace V] in
+omit [CompleteSpace V] [InnerProductSpace ℝ V] in
 /-- A family of functionals with an integrable majorant integrates to a functional. -/
-theorem exists_clm_of_integral' {α : Type*} [MeasurableSpace α] {μ : Measure α}
+theorem exists_clm_of_integral' [NormedSpace ℝ V] {α : Type*} [MeasurableSpace α] {μ : Measure α}
     (F : α → StrongDual ℝ V) (hm : ∀ v, AEStronglyMeasurable (fun t ↦ F t v) μ) (b : α → ℝ)
     (hb : Integrable b μ) (hbd : ∀ᵐ t ∂μ, ∀ x, |F t x| ≤ b t * ‖x‖) :
     ∃ Λ : StrongDual ℝ V, ∀ v, Λ v = ∫ t, F t v ∂μ :=

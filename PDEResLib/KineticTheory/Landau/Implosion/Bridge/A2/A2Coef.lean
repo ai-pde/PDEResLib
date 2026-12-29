@@ -31,9 +31,9 @@ variable {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddComm
 
 /-- If `F` is continuously differentiable, then the derivative of `fun τ ↦ F (τ, x)` at `s` is
 `fderiv ℝ F (s, x) (1, 0)`. -/
-theorem hasDerivAt_partial_fst {F : ℝ × E → V} (hF : ContDiff ℝ 1 F) (s : ℝ) (x : E) :
+theorem hasDerivAt_partial_fst {F : ℝ × E → V} (hF : Differentiable ℝ F) (s : ℝ) (x : E) :
     HasDerivAt (fun τ ↦ F (τ, x)) (fderiv ℝ F (s, x) (1, 0)) s := by
-  have h := ((hF.differentiable one_ne_zero) (s, x)).hasFDerivAt.comp_hasDerivAt s
+  have h := (hF (s, x)).hasFDerivAt.comp_hasDerivAt s
     ((hasDerivAt_id s).prodMk (hasDerivAt_const s x))
   exact h
 
@@ -42,7 +42,8 @@ theorem contDiff_partial_fst {F : ℝ × E → V} (hF : ContDiff ℝ ∞ F) :
     ContDiff ℝ ∞ fun q : ℝ × E ↦ deriv (fun τ ↦ F (τ, q.2)) q.1 := by
   have e : (fun q : ℝ × E ↦ deriv (fun τ ↦ F (τ, q.2)) q.1) =
       fun q ↦ fderiv ℝ F q (1, 0) :=
-    funext fun q ↦ (hasDerivAt_partial_fst (hF.of_le (by exact_mod_cast le_top)) q.1 q.2).deriv
+    funext fun q ↦ (hasDerivAt_partial_fst
+      ((hF.of_le (by exact_mod_cast le_top)).differentiable one_ne_zero) q.1 q.2).deriv
   rw [e]
   exact (hF.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
 
@@ -101,7 +102,7 @@ theorem hasDerivAt_integral_clm (hℓ : Continuous ℓ) (hℓc : HasCompactSuppo
     ((hℓ.clm_apply (hDc.comp (continuous_const.prodMk continuous_id))).aestronglyMeasurable)
     (Eventually.of_forall fun X τ hτ ↦ ?_) hbound
     (Eventually.of_forall fun X τ _ ↦ (ℓ X).hasFDerivAt.comp_hasDerivAt τ
-      (hasDerivAt_partial_fst hF τ X))
+      (hasDerivAt_partial_fst (hF.differentiable one_ne_zero) τ X))
   · exact h.2
   · by_cases hX : X ∈ K
     · rw [indicator_of_mem hX]
@@ -123,7 +124,8 @@ theorem contDiff_integral_clm (hℓ : Continuous ℓ) (hℓc : HasCompactSupport
     intro j s
     have h := hasDerivAt_integral_clm hℓ hℓc ((hD j).of_le (by exact_mod_cast le_top)) s
     have e : ∀ X, fderiv ℝ (D j) (s, X) (1, 0) = D (j + 1) (s, X) := fun X ↦ by
-      rw [← (hasDerivAt_partial_fst ((hD j).of_le (by exact_mod_cast le_top)) s X).deriv]
+      rw [← (hasDerivAt_partial_fst
+        (((hD j).of_le (by exact_mod_cast le_top)).differentiable one_ne_zero) s X).deriv]
       simp only [D, iteratedDeriv_succ]
     simp_rw [e] at h
     exact h

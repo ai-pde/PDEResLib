@@ -405,19 +405,24 @@ variable [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasur
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
   {Ω : Opens E} (φ : ContDiffBump (0 : E)) {x : E}
 
+omit [μ.IsAddHaarMeasure] in
 /-- The normed bump function `φ.normed μ` is supported in `closedBall 0 φ.rOut`. -/
-theorem support_normed_subset_closedBall :
+theorem support_normed_subset_closedBall [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure] :
     support (φ.normed μ) ⊆ closedBall 0 φ.rOut :=
   φ.support_normed_eq.trans_subset ball_subset_closedBall
 
+omit [μ.IsAddHaarMeasure] in
 /-- The mollifier of radius `ε > 0` is supported in `closedBall 0 ε`. -/
-theorem support_bumpOfRadius_normed_subset {ε : ℝ} (hε : 0 < ε) :
+theorem support_bumpOfRadius_normed_subset [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    {ε : ℝ} (hε : 0 < ε) :
     support ((bumpOfRadius E ε).normed μ) ⊆ closedBall 0 ε :=
   (support_normed_subset_closedBall _).trans
     (closedBall_subset_closedBall (bumpOfRadius_rOut hε).le)
 
+omit [μ.IsAddHaarMeasure] in
 /-- The topological support of the mollifier of radius `ε > 0` is in `closedBall 0 ε`. -/
-theorem tsupport_bumpOfRadius_normed_subset {ε : ℝ} (hε : 0 < ε) :
+theorem tsupport_bumpOfRadius_normed_subset [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    {ε : ℝ} (hε : 0 < ε) :
     tsupport ((bumpOfRadius E ε).normed μ) ⊆ closedBall 0 ε :=
   ((bumpOfRadius E ε).tsupport_normed_eq (μ := μ)).trans_subset
     (closedBall_subset_closedBall (bumpOfRadius_rOut hε).le)

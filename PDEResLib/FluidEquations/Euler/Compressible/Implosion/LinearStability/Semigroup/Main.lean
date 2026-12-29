@@ -11,7 +11,7 @@ import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Sem
   dissipativity (4.18) of `L_E − K` on radial test fields, `D_k = L_E − K` generates `e^{sD_k}` with
   `‖e^{sD_k}‖ ≤ e^{−λ_η s}`, `‖e^{sL_E}‖ ≤ e^{C_k s}`, and `{Re z > −λ_η} ⊂ ρ(D_k)` (4.25), (4.26).
   **Proved** from the Toolkit (bounded perturbation, Lumer–Phillips bound, resolvent bridge).
-* **Hyperbolic decomposition** (§4.3.3, (4.28)–(4.31a), `hyperbolic_decomposition`): for
+* **Hyperbolic decomposition** (§4.3.3, (4.28)–(4.31a), `hyperbolic_decomposition_abstract`): for
   `λ_s < λ_η`, a finite-rank projection `Q` commuting with `e^{sL_E}`, with `‖e^{sL_E}f‖ ≤
   C e^{−λ_s s}‖f‖` on `ker Q`, and finitely many spectral values (all eigenvalues) with
   `Re z > −λ_s`. **Proved** from Proposition 4.7, compactness of `K` (Prop. 4.6 (b)) and

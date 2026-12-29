@@ -37,9 +37,9 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-! ### Decay of the gradient of a Schwartz function -/
 
-omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- Schwartz decay of the gradient: `‖∇ψ(y)‖ (1 + ‖y‖)^N ≤ C`. -/
-theorem exists_norm_fderiv_mul_one_add_pow_le (ψ : 𝓢(V, ℂ)) (N : ℕ) :
+theorem exists_norm_fderiv_mul_one_add_pow_le [NormedSpace ℝ V] (ψ : 𝓢(V, ℂ)) (N : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ y : V, ‖fderiv ℝ ψ y‖ * (1 + ‖y‖) ^ N ≤ C := by
   refine ⟨2 ^ N * (Finset.Iic (N, 1)).sup (fun m ↦ SchwartzMap.seminorm ℝ m.1 m.2) ψ,
     by positivity, fun y ↦ ?_⟩

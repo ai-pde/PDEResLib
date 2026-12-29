@@ -84,11 +84,11 @@ theorem cmo_le_vmo : cmo n ≤ vmo n ℝ := by
 /-- The distance in `BMO` of two continuous functions is at most twice their uniform distance. -/
 theorem dist_ofTest_le {v w : EuclideanSpace ℝ (Fin n) → ℝ} (hv : Continuous v)
     (hvc : HasCompactSupport v) (hw : Continuous w) (hwc : HasCompactSupport w) {M : ℝ}
-    (hM : 0 ≤ M) (h : ∀ x, |v x - w x| ≤ M) :
+    (hM : 0 ≤ M) (h : ∀ᵐ x ∂volume.restrict Set.univ, |v x - w x| ≤ M) :
     dist (ofTest v hv hvc) (ofTest w hw hwc) ≤ 2 * M := by
   rw [Space.dist_eq, seminorm_congr_ae ((toFun_ofTest hv hvc).sub (toFun_ofTest hw hwc))]
   exact ENNReal.toReal_le_of_le_ofReal (by positivity)
-    (seminormOn_le_of_ae_norm_le (.of_forall h))
+    (seminormOn_le_of_ae_norm_le h)
 
 variable (n) in
 /-- There is a sequence of test functions which is dense in `cmo n`. -/
@@ -142,7 +142,7 @@ theorem exists_denseRange_test : ∃ w : ℕ → Space n ℝ, (∀ i, w i ∈ te
   calc dist b _ ≤ dist b b' + (dist b' (ofTest v hv hvc) + dist (ofTest v hv hvc) _) :=
         (dist_triangle _ b' _).trans (by gcongr; exact dist_triangle _ _ _)
     _ < ε / 2 + (0 + 2 * (ε / 8)) + ε / 4 := by
-        have := dist_ofTest_le hv hvc (hc (e i)) (hcc (e i)) (by positivity) h2
+        have := dist_ofTest_le hv hvc (hc (e i)) (hcc (e i)) (by positivity) (.of_forall h2)
         rw [h5]
         linarith
     _ = ε := by ring

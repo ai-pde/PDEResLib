@@ -283,7 +283,8 @@ theorem MemWkpZero.comp_lipschitzOnWith_of_leftInvOn {U V : Opens E} {T S : E �
     (hT : LipschitzOnWith L T U) (hS : LipschitzOnWith L' S V) (hmaps : MapsTo T U V)
     (hSmaps : MapsTo S V U) (hleft : LeftInvOn S T U) : MemWkpZero μ U p 1 (u ∘ T) :=
   h.comp_lipschitzOnWith hp hp' hT hmaps ENNReal.ofReal_ne_top
-    ((map_restrict_le_of_leftInvOn_of_lipschitzOnWith U.isOpen V.isOpen hT.continuousOn hS hmaps
+    ((map_restrict_le_of_leftInvOn_of_lipschitzOnWith U.isOpen.measurableSet V.isOpen
+    hT.continuousOn hS hmaps
       hleft).trans (by gcongr; exact Measure.restrict_le_self))
     (exists_isCompact_of_leftInvOn hS.continuousOn hSmaps hleft)
 

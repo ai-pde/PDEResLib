@@ -370,10 +370,10 @@ theorem enorm_sq_ofMemSobolev_lp {f : Lp F 2 (volume : Measure E)}
         ‖(𝓕 f : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 :=
   enorm_sq_eq_lintegral_of_ae_eq _ (fourierRep_ae_eq_fourier_lp (ofMemSobolev h) rfl)
 
-omit [CompleteSpace F] in
+omit [CompleteSpace F] [InnerProductSpace ℂ F] in
 /-- The Fourier integral of an integrable `g` with `∫ (1 + ‖ξ‖²)^s ‖𝓕g(ξ)‖² dξ < ∞` lies in
 `L²((1 + ‖ξ‖²)^s dξ)`. -/
-theorem memLp_hsMeasure_fourier {g : E → F} (hg : Integrable g)
+theorem memLp_hsMeasure_fourier [NormedSpace ℂ F] {g : E → F} (hg : Integrable g)
     (h : ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖𝓕 g ξ‖ₑ ^ 2 < ⊤) :
     MemLp (𝓕 g) 2 (hsMeasure E s) :=
   (memLp_hsMeasure_iff (VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar

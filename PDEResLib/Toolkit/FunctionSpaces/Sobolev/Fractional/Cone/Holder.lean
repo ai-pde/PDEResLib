@@ -78,10 +78,11 @@ local notation "n" => (finrank ℝ E : ℝ)
 
 /-! ### Averages over two sets -/
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Averages over two sets**: for `A, B ⊆ Ω` measurable with `0 < μ(A), μ(B) < ∞`, `g`
 integrable on `A` and `B`, `1 ≤ p < ∞`, `τ ≥ 0`, and `‖a - b‖ ≤ D` for `a ∈ A`, `b ∈ B`,
 `‖⨍_A g - ⨍_B g‖ₑᵖ ≤ μ(A)⁻¹ μ(B)⁻¹ D^{n + τp} [g]ᵖ_{W^{τ,p}(Ω)}`. -/
-theorem enorm_setAverage_sub_setAverage_rpow_le_fracDiffENorm {Ω A B : Set E}
+theorem enorm_setAverage_sub_setAverage_rpow_le_fracDiffENorm [SigmaFinite μ] {Ω A B : Set E}
     (hg : AEStronglyMeasurable g (μ.restrict Ω)) (hA : MeasurableSet A) (hB : MeasurableSet B)
     (hAΩ : A ⊆ Ω) (hBΩ : B ⊆ Ω) (hA0 : μ A ≠ 0) (hAt : μ A ≠ ∞) (hB0 : μ B ≠ 0)
     (hBt : μ B ≠ ∞) (hgA : IntegrableOn g A μ) (hgB : IntegrableOn g B μ) (hp : 1 ≤ p)
@@ -133,10 +134,11 @@ private theorem le_of_rpow_le_aux {a K S : ℝ≥0∞} {q ρ m : ℝ} (hq : 0 < 
         congr 3
         field_simp
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Averages over two sets of size `ρ`**: if moreover `c ρⁿ ≤ μ(A), μ(B)` (`c ≠ 0`) and
 `‖a - b‖ ≤ M ρ` for `a ∈ A`, `b ∈ B`, then
 `‖⨍_A g - ⨍_B g‖ₑ ≤ (c⁻² M^{n + τp})^{1/p} ρ^{τ - n/p} [g]_{W^{τ,p}(Ω)}`. -/
-theorem enorm_setAverage_sub_setAverage_le_fracDiffENorm {Ω A B : Set E}
+theorem enorm_setAverage_sub_setAverage_le_fracDiffENorm [SigmaFinite μ] {Ω A B : Set E}
     (hg : AEStronglyMeasurable g (μ.restrict Ω)) (hA : MeasurableSet A) (hB : MeasurableSet B)
     (hAΩ : A ⊆ Ω) (hBΩ : B ⊆ Ω) (hAt : μ A ≠ ∞) (hBt : μ B ≠ ∞) (hgA : IntegrableOn g A μ)
     (hgB : IntegrableOn g B μ) (hp : 1 ≤ p) (hp' : p ≠ ∞) (hτ : 0 ≤ τ) {c : ℝ≥0∞} (hc : c ≠ 0)
@@ -490,8 +492,8 @@ with Lipschitz boundary, `1 ≤ p < ∞`, `0 < τ < 1` and `τ p > n`, there is 
 `g : E → G`. The special case `0 < τ < 1`, `Ω` measurable, of
 `HasLipschitzBoundary.exists_fracDiffENorm_top_le_fracDiffENorm`. -/
 theorem HasLipschitzBoundary.exists_fracDiffENorm_top_le {Ω : Set E} (hL : HasLipschitzBoundary Ω)
-    (hb : Bornology.IsBounded Ω) (_hΩ : MeasurableSet Ω) (hp : 1 ≤ p) (hp' : p ≠ ∞)
-    (_hτ₀ : 0 < τ) (_hτ₁ : τ < 1) (hτn : n < τ * p.toReal) :
+    (hb : Bornology.IsBounded Ω) (hp : 1 ≤ p) (hp' : p ≠ ∞)
+    (hτn : n < τ * p.toReal) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ g : E → G, AEStronglyMeasurable g (μ.restrict Ω) →
       fracDiffENorm μ Ω ⊤ (τ - n / p.toReal) g ≤
         C * (eLpNorm g p (μ.restrict Ω) + fracDiffENorm μ Ω p τ g) :=

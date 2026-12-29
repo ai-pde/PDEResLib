@@ -65,8 +65,10 @@ theorem lipschitzWith_of_norm_fderiv_le (hG : Differentiable ℝ G)
 variable {u : E → F} {Du : E → E →L[ℝ] F}
 
 omit [NormedSpace ℝ F] [NormedSpace ℝ H] [CompleteSpace F] [CompleteSpace H] in
+omit [μ.IsAddHaarMeasure] in
 /-- `G ∘ u` is locally integrable on `Ω` for `u` locally integrable on `Ω` and `G` Lipschitz. -/
-private theorem locallyIntegrableOn_comp_of_lipschitzWith (hu : LocallyIntegrableOn u Ω μ)
+private theorem locallyIntegrableOn_comp_of_lipschitzWith [IsFiniteMeasureOnCompacts μ]
+    (hu : LocallyIntegrableOn u Ω μ)
     {L : ℝ≥0} (hL : LipschitzWith L G) : LocallyIntegrableOn (fun x ↦ G (u x)) Ω μ :=
   locallyIntegrableOn_of_norm_le_add hu (hL.continuous.comp_aestronglyMeasurable
     hu.aestronglyMeasurable) ‖G 0‖ L fun x ↦ by
@@ -74,10 +76,11 @@ private theorem locallyIntegrableOn_comp_of_lipschitzWith (hu : LocallyIntegrabl
       rw [sub_zero] at h
       linarith [norm_le_norm_add_norm_sub' (G (u x)) (G 0)]
 
-omit [CompleteSpace F] [CompleteSpace H] in
+omit [CompleteSpace F] [CompleteSpace H] [μ.IsAddHaarMeasure] in
 /-- `x ↦ DG(u x) ∘ Du x` is locally integrable on `Ω` for `Du` locally integrable on `Ω`, `u`
 a.e. strongly measurable and `DG` continuous and bounded by `C`. -/
-private theorem locallyIntegrableOn_fderiv_comp (hu : AEStronglyMeasurable u (μ.restrict Ω))
+private theorem locallyIntegrableOn_fderiv_comp [IsFiniteMeasureOnCompacts μ]
+    (hu : AEStronglyMeasurable u (μ.restrict Ω))
     (hDu : LocallyIntegrableOn Du Ω μ) (hDG : Continuous (fderiv ℝ G))
     (hC : ∀ y, ‖fderiv ℝ G y‖ ≤ C) :
     LocallyIntegrableOn (fun x ↦ (fderiv ℝ G (u x)).comp (Du x)) Ω μ :=

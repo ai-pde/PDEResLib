@@ -107,7 +107,7 @@ theorem hasCompactSupport_cutoff {x₀ : E} {R : ℝ} (hR : 0 < R) :
     (support_cutoff_subset hR)
 
 /-- The derivative of the argument `g`. -/
-theorem hasFDerivAt_arg (x₀ : E) {R : ℝ} (hR : 0 < R) (x : E) :
+theorem hasFDerivAt_arg (x₀ : E) {R : ℝ} (hR : R ≠ 0) (x : E) :
     HasFDerivAt (arg x₀ R)
       ((-(4 / R ^ 2) / 5) • ((2 : ℝ) • (innerSL ℝ (x - x₀)))) x := by
   have h1 := ((hasFDerivAt_id x).sub_const x₀).norm_sq
@@ -123,7 +123,7 @@ theorem hasFDerivAt_arg (x₀ : E) {R : ℝ} (hR : 0 < R) (x : E) :
   left; ring
 
 /-- Chain rule for the cutoff. -/
-theorem hasFDerivAt_cutoff (x₀ : E) {R : ℝ} (hR : 0 < R) (x : E) :
+theorem hasFDerivAt_cutoff (x₀ : E) {R : ℝ} (hR : R ≠ 0) (x : E) :
     HasFDerivAt (cutoff x₀ R)
       (deriv H (arg x₀ R x) • ((-(4 / R ^ 2) / 5) • ((2 : ℝ) • (innerSL ℝ (x - x₀))))) x :=
   (SmoothStep.hasDerivAt (arg x₀ R x)).comp_hasFDerivAt x (hasFDerivAt_arg x₀ hR x)
@@ -133,7 +133,7 @@ theorem abs_fderiv_cutoff_le {M : ℝ} (hM : ∀ t, |deriv H t| ≤ M) (x₀ : E
     (x : E) (i : Fin n) :
     |fderiv ℝ (cutoff x₀ R) x (EuclideanSpace.single i (1 : ℝ))| ≤ (12 * M / 5) / R := by
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM 0)
-  rw [(hasFDerivAt_cutoff x₀ hR x).fderiv]
+  rw [(hasFDerivAt_cutoff x₀ hR.ne' x).fderiv]
   simp only [smul_apply, smul_eq_mul, innerSL_apply_apply]
   rw [abs_mul, abs_mul, abs_mul]
   by_cases hx : ‖x - x₀‖ ≤ 3 * R / 2

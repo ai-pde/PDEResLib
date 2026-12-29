@@ -44,8 +44,10 @@ theorem abs_normed_convolution_le (ρ : ContDiffBump (0 : E)) {g : E → ℝ} {M
     (fun y _ ↦ by rw [dist_zero_right, Real.norm_eq_abs]; exact hM y)
   rwa [dist_zero_right, Real.norm_eq_abs] at this
 
+omit [μ.IsAddHaarMeasure] in
 /-- The support of `ρ ⋆ φ` lies in the closed `rOut`-thickening of `tsupport φ`. -/
-theorem tsupport_normed_convolution_subset (ρ : ContDiffBump (0 : E)) (φ : E → ℝ) {δ : ℝ}
+theorem tsupport_normed_convolution_subset [IsFiniteMeasureOnCompacts μ] [μ.IsOpenPosMeasure]
+    (ρ : ContDiffBump (0 : E)) (φ : E → ℝ) {δ : ℝ}
     (hδ : ρ.rOut ≤ δ) :
     tsupport (ρ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] φ) ⊆ cthickening δ (tsupport φ) := by
   refine closure_minimal ?_ isClosed_cthickening

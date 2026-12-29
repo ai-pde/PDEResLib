@@ -117,8 +117,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
+omit [μ.IsAddHaarMeasure] in
 /-- The ball-averaging estimate for a strongly measurable `g`. -/
-private theorem lintegral_sub_comp_add_rpow_le_aux (hp1 : 1 ≤ p) (hp : p ≠ ⊤)
+private theorem lintegral_sub_comp_add_rpow_le_aux [SigmaFinite μ] [μ.IsAddLeftInvariant]
+    (hp1 : 1 ≤ p) (hp : p ≠ ⊤)
     (he : 0 ≤ n + s * p.toReal) {g : E → G} (hg : StronglyMeasurable g) {Ω A B : Set E} {h : E}
     (hAΩ : A ⊆ Ω) (hAh : ∀ x ∈ A, x + h ∈ Ω) (hB0 : μ B ≠ 0) (hBt : μ B ≠ ⊤) {R : ℝ}
     (hR₁ : ∀ ζ ∈ B, ‖ζ‖ ≤ R) (hR₂ : ∀ ζ ∈ B, ‖h - ζ‖ ≤ R) (hball : ∀ x ∈ A, ∀ ζ ∈ B, x + ζ ∈ Ω) :
@@ -213,6 +215,7 @@ private theorem lintegral_sub_comp_add_rpow_le_aux (hp1 : 1 ≤ p) (hp : p ≠ �
         rw [hT, h2, hc_def, ← two_mul]
         ring
 
+omit [μ.IsAddHaarMeasure] in
 /-- **Ball-averaging translation estimate.** Let `1 ≤ p < ∞`, `n + sp ≥ 0`, `g` a.e. strongly
 measurable on `Ω`, `A ⊆ Ω` with `A + h ⊆ Ω`, and `B` a set of positive finite measure with
 `A + B ⊆ Ω` such that every `ζ ∈ B` satisfies `‖ζ‖ ≤ R` and `‖h - ζ‖ ≤ R`. Then
@@ -221,7 +224,8 @@ measurable on `Ω`, `A ⊆ Ω` with `A + h ⊆ Ω`, and `B` a set of positive fi
 Proof: `‖g(x + h) - g(x)‖ᵖ ≤ 2^{p-1}(‖g(x + h) - g(x + ζ)‖ᵖ + ‖g(x + ζ) - g(x)‖ᵖ)` for `ζ ∈ B`,
 the kernel bound near the diagonal, averaging over `ζ ∈ B`, and two translations. Neither `A`,
 `B` nor `Ω` need be measurable. -/
-theorem lintegral_sub_comp_add_rpow_le_of_subset (hp1 : 1 ≤ p) (hp : p ≠ ⊤)
+theorem lintegral_sub_comp_add_rpow_le_of_subset [SigmaFinite μ] [μ.IsAddLeftInvariant]
+    (hp1 : 1 ≤ p) (hp : p ≠ ⊤)
     (he : 0 ≤ n + s * p.toReal) {Ω A B : Set E} {g : E → G}
     (hg : AEStronglyMeasurable g (μ.restrict Ω)) {h : E} (hAΩ : A ⊆ Ω)
     (hAh : ∀ x ∈ A, x + h ∈ Ω) (hB0 : μ B ≠ 0) (hBt : μ B ≠ ⊤) {R : ℝ}

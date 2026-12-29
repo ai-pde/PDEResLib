@@ -140,7 +140,7 @@ theorem integrableOn_taylorTerm_mul_compl (hd : 1 ≤ d) {lam : ℝ} {j : ℕ}
     (ae_of_all _ fun x ↦ norm_taylorTerm_mul_le (show (0 : ℝ) < lam by linarith).ne' j φ x)
 
 /-- `D^jφ(0)[x,…,x] ‖x‖^{-λ}` is integrable on `{‖x‖ ≤ a}` when `j > λ − d`. -/
-theorem integrableOn_taylorTerm_mul_closedBall (hd : 1 ≤ d) {lam : ℝ} (hlam : 0 < lam) {j : ℕ}
+theorem integrableOn_taylorTerm_mul_closedBall (hd : 1 ≤ d) {lam : ℝ} (hlam : lam ≠ 0) {j : ℕ}
     (hj : lam - d < j) (φ : E → ℝ) (a : ℝ) :
     IntegrableOn (fun x : E ↦ iteratedFDeriv ℝ j φ 0 (fun _ ↦ x) * ‖x‖ ^ (-lam))
       (Metric.closedBall (0 : E) a) := by
@@ -149,7 +149,7 @@ theorem integrableOn_taylorTerm_mul_closedBall (hd : 1 ≤ d) {lam : ℝ} (hlam 
       (Metric.closedBall_subset_ball (lt_add_one a))
   exact Integrable.mono' (hker.const_mul ‖iteratedFDeriv ℝ j φ 0‖)
     (continuous_taylorTerm_mul j φ).aestronglyMeasurable
-    (ae_of_all _ fun x ↦ norm_taylorTerm_mul_le hlam.ne' j φ x)
+    (ae_of_all _ fun x ↦ norm_taylorTerm_mul_le hlam j φ x)
 
 /-- `D^jφ(0)[x,…,x] ‖x‖^{-λ}` is integrable on the annulus `{a < ‖x‖ ≤ b}` (`a > 0`). -/
 theorem integrableOn_taylorTerm_mul_annulus {lam : ℝ} (hlam : 0 ≤ lam) (j : ℕ) (φ : E → ℝ)
@@ -378,11 +378,11 @@ theorem taylorExt_sub_taylorExt_order (hd : 1 ≤ d) {lam : ℝ} (hlam : (d : �
   congr 1
   exact Finset.sum_congr rfl fun j _ ↦ mul_assoc _ _ _
 
-/-- **The source's (14)**: for `0 < a < b`,
+/-- **The source's (14)**: for `0 < a ≤ b`,
 `⟨F_b^n − F_a^n, φ⟩ = −Σ_{j ≤ n} (1/j!) ∫_{a < ‖x‖ ≤ b} D^jφ(0)[x,…,x] ‖x‖^{-λ} dx`. -/
 theorem taylorExt_sub_taylorExt_radius (hd : 1 ≤ d) {lam : ℝ} (hlam : (d : ℝ) < lam) {n : ℕ}
     (hn : lam - d - 1 < n) {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ) (hsupp : HasCompactSupport φ)
-    {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+    {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
     taylorExt lam n b φ - taylorExt lam n a φ =
       -∑ j ∈ Finset.range (n + 1), ((j.factorial : ℝ)⁻¹ *
         ∫ x in Metric.closedBall (0 : E) b \ Metric.closedBall (0 : E) a,
@@ -390,7 +390,7 @@ theorem taylorExt_sub_taylorExt_radius (hd : 1 ≤ d) {lam : ℝ} (hlam : (d : �
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
   set Ba := Metric.closedBall (0 : E) a with hBa
   set Bb := Metric.closedBall (0 : E) b with hBb
-  have hsub : Ba ⊆ Bb := Metric.closedBall_subset_closedBall hab.le
+  have hsub : Ba ⊆ Bb := Metric.closedBall_subset_closedBall hab
   have hIb := integrableOn_taylorSub hd hlam (by linarith) hφ hsupp b
   have hOa := integrableOn_outer (lam := lam) (by linarith) hφ.continuous hsupp ha
   -- inner integrals: `∫_{Bb} g = ∫_{Ba} g + ∫_{Bb \ Ba} g`

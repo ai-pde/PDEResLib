@@ -48,27 +48,34 @@ private theorem norm_sq_toLp {α : Type*} [MeasurableSpace α] {ν : Measure α}
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {Ω : Opens E}
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- Integration by parts for `g ∈ C¹(Ω)` against a test function. -/
-private theorem ibp {g : E → ℝ} (hg : ContDiffOn ℝ 1 g Ω) (φ : 𝓓(Ω, ℝ)) (w : E) :
+private theorem ibp [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {g : E → ℝ} (hg : ContDiffOn ℝ 1 g Ω) (φ : 𝓓(Ω, ℝ)) (w : E) :
     ∫ x in Ω, fderiv ℝ φ x w * g x ∂μ = -∫ x in Ω, φ x * fderiv ℝ g x w ∂μ :=
   integral_fderiv_testFunction_smul_eq_neg hg φ w
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- `φ g` is integrable on `Ω` for a test function `φ` and `g` continuous on `Ω`. -/
-private theorem integrable_test {g : E → ℝ} (hg : ContinuousOn g Ω) (φ : 𝓓(Ω, ℝ)) :
+private theorem integrable_test [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {g : E → ℝ} (hg : ContinuousOn g Ω) (φ : 𝓓(Ω, ℝ)) :
     Integrable (fun x ↦ φ x * g x) (μ.restrict Ω) :=
   (integrable_testFunction_smul φ (hg.locallyIntegrableOn Ω.isOpen.measurableSet)).restrict
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- `∂_w φ g` is integrable on `Ω` for a test function `φ` and `g` continuous on `Ω`. -/
-private theorem integrable_fderiv_test {g : E → ℝ} (hg : ContinuousOn g Ω) (φ : 𝓓(Ω, ℝ)) (w : E) :
+private theorem integrable_fderiv_test [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {g : E → ℝ} (hg : ContinuousOn g Ω) (φ : 𝓓(Ω, ℝ)) (w : E) :
     Integrable (fun x ↦ fderiv ℝ φ x w * g x) (μ.restrict Ω) :=
   (integrable_fderiv_testFunction_smul φ w
     (hg.locallyIntegrableOn Ω.isOpen.measurableSet)).restrict
 
 variable {b : OrthonormalBasis (Fin 2) ℝ E} {f : ℝ → ℝ} {u : E → ℝ} {ε : ℝ}
 
-omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] in
+omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] in
 /-- The chain rule for `g ∘ u` in `Ω`. -/
-private theorem fderiv_comp_apply {g : ℝ → ℝ} {g' : ℝ} (hu : ContDiffOn ℝ 2 u Ω) {x : E}
+private theorem fderiv_comp_apply [NormedSpace ℝ E]
+    {g : ℝ → ℝ} {g' : ℝ} (hu : ContDiffOn ℝ 2 u Ω) {x : E}
     (hx : x ∈ Ω) (hg : HasDerivAt g g' (u x)) (w : E) :
     fderiv ℝ (fun y ↦ g (u y)) x w = g' * fderiv ℝ u x w := by
   have h1 : HasFDerivAt u (fderiv ℝ u x) x :=
@@ -77,9 +84,9 @@ private theorem fderiv_comp_apply {g : ℝ → ℝ} {g' : ℝ} (hu : ContDiffOn 
   rw [h2.fderiv]
   rfl
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- The derivative `∂_w u` of `u ∈ C²(Ω)` is `C¹(Ω)`. -/
-private theorem contDiffOn_fderiv_apply (hu : ContDiffOn ℝ 2 u Ω) (w : E) :
+private theorem contDiffOn_fderiv_apply [NormedSpace ℝ E] (hu : ContDiffOn ℝ 2 u Ω) (w : E) :
     ContDiffOn ℝ 1 (fun x ↦ fderiv ℝ u x w) Ω :=
   (hu.fderiv_of_isOpen Ω.isOpen (by norm_num)).clm_apply contDiffOn_const
 

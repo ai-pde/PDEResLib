@@ -39,14 +39,14 @@ open PDEResLib (bracket bracket_pos contDiff_bracket_rpow continuous_bracket
 
 /-! ### Multi-index bookkeeping -/
 
-/-- If `0 < ν` and `1 ≤ k`, then `Background.yCoeff ν (k - 1) α β` equals `ν * Background.yCoeff ν
+/-- If `ν ≠ 0` and `1 ≤ k`, then `Background.yCoeff ν (k - 1) α β` equals `ν * Background.yCoeff ν
 k α β`. -/
-theorem yCoeff_pred {ν : ℝ} (hν : 0 < ν) {k : ℕ} (hk : 1 ≤ k) (α β : MI) :
+theorem yCoeff_pred {ν : ℝ} (hν : ν ≠ 0) {k : ℕ} (hk : 1 ≤ k) (α β : MI) :
     Background.yCoeff ν (k - 1) α β = ν * Background.yCoeff ν k α β := by
   unfold Background.yCoeff
   have : ((α.abs + β.abs : ℤ) - ((k - 1 : ℕ) : ℤ)) = ((α.abs + β.abs : ℤ) - k) + 1 := by
     push_cast [Nat.cast_sub hk]; ring
-  rw [this, zpow_add_one₀ hν.ne']
+  rw [this, zpow_add_one₀ hν]
   ring
 
 /-- `‖g‖²_{Y^{k−1}_{Λ,η}} ≤ ν ‖g‖²_{Y^k_{Λ,η}}` (the coefficients `ν^{|α|+|β|−k}`; BCGJVY, end of
@@ -61,7 +61,7 @@ theorem YkLamNormSq_pred_le (B : Background) (Q : CollisionOperator) (Wt : Spati
       = ∑ p ∈ miPairs (k - 1), ENNReal.ofReal ν * (ENNReal.ofReal (Background.yCoeff ν k p.1 p.2) *
           B.YLamNormSq Q s η (B.Dab Wt s p.1 p.2 g)) := by
         refine Finset.sum_congr rfl fun p _ ↦ ?_
-        rw [← mul_assoc, ← ENNReal.ofReal_mul hν.le, yCoeff_pred hν hk]
+        rw [← mul_assoc, ← ENNReal.ofReal_mul hν.le, yCoeff_pred hν.ne' hk]
     _ ≤ _ := Finset.sum_le_sum_of_subset (Implosion.Background.FMAux.miPairs_mono (Nat.sub_le k 1))
 
 /-! ### `L_M` through `N` -/
@@ -93,9 +93,9 @@ theorem integral_comp_ring (C : ℝ) (hC : 0 < C) (U : Vel 3) (F : Vel 3 → ℝ
   congr 1
   rw [abs_of_pos (by positivity), inv_pow, inv_inv]
 
-/-- If `0 < C`, then `U + C • (C⁻¹ • (V - U))` equals `V`. -/
-theorem ring_cancel {C : ℝ} (hC : 0 < C) (U V : Vel 3) : U + C • (C⁻¹ • (V - U)) = V := by
-  rw [smul_smul, mul_inv_cancel₀ hC.ne', one_smul, add_sub_cancel]
+/-- If `C ≠ 0`, then `U + C • (C⁻¹ • (V - U))` equals `V`. -/
+theorem ring_cancel {C : ℝ} (hC : C ≠ 0) (U V : Vel 3) : U + C • (C⁻¹ • (V - U)) = V := by
+  rw [smul_smul, mul_inv_cancel₀ hC, one_smul, add_sub_cancel]
 
 /-- `Φᵢ = C̄_s^{−3/2} Φᵢ^µ(V̊)` ((2.17b), (2.20)). -/
 theorem basis_eq_refBasis (B : Background) (s : ℝ) (X V : Vel 3) (i : Fin 5) :
@@ -123,7 +123,7 @@ theorem projMicro_rescale (B : Background) (s : ℝ) (g : PhaseFn) (X : Vel 3) :
     have : (fun V ↦ g X V * (√(C⁻¹ ^ 3) * refBasis i (B.Vring s X V))) =
         fun V ↦ √(C⁻¹ ^ 3) * (fun w ↦ g X (U + C • w) * refBasis i w) (C⁻¹ • (V - U)) := by
       funext V
-      simp only [Background.Vring, ring_cancel hC]
+      simp only [Background.Vring, ring_cancel hC.ne']
       ring
     rw [this, integral_const_mul,
       integral_comp_ring C hC U (fun w ↦ g X (U + C • w) * refBasis i w), mul_assoc]
@@ -246,7 +246,7 @@ theorem SmS.sub {f h : PhaseFn} (hf : SmS f) (hh : SmS h) : SmS fun X V ↦ f X 
 
 /-- `‖g‖²_{Yᵏ_{Λ,η}}` as a real sum (finite terms). -/
 theorem YkLamNormSq_toReal_mc (B' : Background) (Q : CollisionOperator) (Wt : SpatialWeight)
-    (s : ℝ) {ν : ℝ} (hν : 0 < ν) (k : ℕ) (η : ℝ) {h : PhaseFn}
+    (s : ℝ) {ν : ℝ} (hν : 0 ≤ ν) (k : ℕ) (η : ℝ) {h : PhaseFn}
     (hfin : ∀ p ∈ miPairs k, B'.YLamNormSq Q s η (B'.Dab Wt s p.1 p.2 h) < ⊤) :
     (B'.YkLamNormSq Q Wt s ν k η h).toReal = ∑ p ∈ miPairs k,
       Background.yCoeff ν k p.1 p.2 * (B'.YLamNormSq Q s η (B'.Dab Wt s p.1 p.2 h)).toReal := by
@@ -398,7 +398,7 @@ theorem linColl_coercive_local (s : ℝ) (g : PhaseFn) (X : Vel 3) (hg : ∀ X, 
       C ^ (γ + 3) * (fun W ↦ (landau γ hγ hc ht).refLin gr W * gr W) (C⁻¹ • (V - U)) := by
     intro V
     rw [B.scaledLin_eq _ s hg X V, landau_γ]
-    simp only [hgr, Background.Vring, ring_cancel hC]
+    simp only [hgr, Background.Vring, ring_cancel hC.ne']
     ring
   simp_rw [hint]
   rw [integral_const_mul,

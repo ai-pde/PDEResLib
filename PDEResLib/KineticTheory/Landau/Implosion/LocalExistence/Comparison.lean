@@ -301,7 +301,7 @@ theorem cmp_selfSimilar_pointwise {T : ℝ} {Ft : ℝ → PhaseFn}
 private theorem landau_comparison_barrier_step (p : ℝ) {ε₀ : ℝ} {B' : Background}
     (hB : B.Sibling B') {W1 : ℝ → MacroField} {T : ℝ} {Ft : ℝ → PhaseFn}
     (hsol : IsAugmentedSolutionOn H B' ε₀ (0 : ℝ) W1 T Ft) {ψ : ℝ → PhaseFn}
-    (hψ : ContDiff ℝ ∞ fun (p : ℝ × Vel (3 : ℕ) × Vel (3 : ℕ)) ↦ ψ p.1 p.2.1 p.2.2) {s₁ : ℝ}
+    (hψ : Continuous fun (p : ℝ × Vel (3 : ℕ) × Vel (3 : ℕ)) ↦ ψ p.1 p.2.1 p.2.2) {s₁ : ℝ}
     (hs₁ : s₁ ∈ Ico (0 : ℝ) T) (hs1 : ∀ s ∈ Ico (0 : ℝ) T, ykL Wt B' P s (Ft s) ≤ (1 : ℝ))
     (lam : ℝ) {Φ : Vel (3 : ℕ) × Vel (3 : ℕ) → ℝ}
     (hΦ_def : Φ = fun (z : Vel (3 : ℕ) × Vel (3 : ℕ)) ↦ cmpWeight p z.1 z.2) (κ : ℝ) : ContinuousOn
@@ -319,7 +319,7 @@ private theorem landau_comparison_barrier_step (p : ℝ) {ε₀ : ℝ} {B' : Bac
     exact (hj.comp continuous_fst).mul (hjp.comp continuous_snd)
   have hM := B'.contDiff_M.continuous
   have hq := B'.contDiff_sqrtM1.continuous
-  exact ((hM.continuousOn.add (hq.continuousOn.mul hFc)).sub hψ.continuous.continuousOn).add
+  exact ((hM.continuousOn.add (hq.continuousOn.mul hFc)).sub hψ.continuousOn).add
     ((continuous_const.mul (Real.continuous_exp.comp (continuous_const.mul continuous_fst))).mul
       (hΦc.comp continuous_snd)).continuousOn
 
@@ -656,7 +656,7 @@ theorem landau_comparison_barrier (hadm : Admissible γ B.r) :
     mul_pos (bracket_pos _) (Real.rpow_pos_of_pos (bracket_pos _) _)
   have hsT : ∀ s ∈ Icc 0 s₁, s ∈ Ico 0 T := fun s hs ↦ ⟨hs.1, lt_of_le_of_lt hs.2 hs₁.2⟩
   refine ⟨Φ, hΦpos, lam, fun κ hκ ↦ ⟨?_, ?_, ?_⟩⟩
-  · exact landau_comparison_barrier_step H p hB hsol hψ hs₁ hs1 lam rfl κ (Φ := Φ)
+  · exact landau_comparison_barrier_step H p hB hsol hψ.continuous hs₁ hs1 lam rfl κ (Φ := Φ)
   · exact landau_comparison_barrier_step2 H hζ₀ hζ₀1 hCd hB hsol hψb hs1 lam rfl hsT hκ (Φ := Φ)
   · -- no first zero
     intro s hs z hz0 hbefore hat

@@ -52,7 +52,8 @@ lemma continuousOn_gradient {O : Set E} (hO : IsOpen O) {u : E → ℝ}
 /-! ### (i) The energy identity -/
 
 /-- **Energy identity**: `∫_Ω |∇u|² = ∫_{∂Ω} u ∂_νu dS − ∫_Ω u Δu` for `u ∈ C²(O)`, `O ⊇ Ω̄`. -/
-theorem energy_identity (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 : PDEResLib.HasCkBoundary 1 Ω)
+theorem energy_identity (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
+    (hC1 : PDEResLib.HasCkBoundary 1 Ω)
     {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
     {u : E → ℝ} (hu : ContDiffOn ℝ 2 u O) :
     ∫ x in Ω, ‖gradient u x‖ ^ 2 =
@@ -69,7 +70,7 @@ theorem energy_identity (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 : PDEResLib.H
   have hsplit : ∫ x in Ω, (u x * Δ u x + ⟪gradient u x, gradient u x⟫) =
       (∫ x in Ω, u x * Δ u x) + ∫ x in Ω, ‖gradient u x‖ ^ 2 := by
     rw [← integral_add h1 h2]
-    refine setIntegral_congr_fun hΩ.measurableSet fun x _ ↦ ?_
+    refine setIntegral_congr_fun hΩ fun x _ ↦ ?_
     rw [real_inner_self_eq_norm_sq]
   linarith [hG, hsplit]
 
@@ -167,7 +168,7 @@ theorem exists_eq_const_of_neumann_harmonic (hΩ : IsOpen Ω) (hb : IsBounded Ω
     (hlap : ∀ x ∈ Ω, Δ u x = 0)
     (hbc : ∀ x ∈ frontier Ω, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ = 0) :
     ∃ K : ℝ, ∀ x ∈ closure Ω, u x = K := by
-  have hE := energy_identity hΩ hb hC1 hO hΩO hu
+  have hE := energy_identity hΩ.measurableSet hb hC1 hO hΩO hu
   have hbd : ∫ x, u x * ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫
       ∂PDEResLib.boundaryMeasure Ω = 0 :=
     setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ by rw [hbc x hx, mul_zero]
@@ -214,7 +215,7 @@ theorem eq_zero_of_dirichlet_harmonic [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsB
     (hu : ContDiffOn ℝ 2 u O)
     (hlap : ∀ x ∈ Ω, Δ u x = 0) (hbc : ∀ x ∈ frontier Ω, u x = 0) :
     ∀ x ∈ closure Ω, u x = 0 := by
-  have hE := energy_identity hΩ hb hC1 hO hΩO hu
+  have hE := energy_identity hΩ.measurableSet hb hC1 hO hΩO hu
   have hbd : ∫ x, u x * ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫
       ∂PDEResLib.boundaryMeasure Ω = 0 :=
     setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ by rw [hbc x hx, zero_mul]
@@ -251,7 +252,7 @@ theorem dirichlet_unique [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω)
 
 /-- **Homogeneous Neumann compatibility**: a `C²` solution of `−Δu = f` in `Ω`, `∂_νu = 0` on `∂Ω`
 forces `∫_Ω f = 0`. -/
-theorem integral_eq_zero_of_neumann_zero (hΩ : IsOpen Ω) (hb : IsBounded Ω)
+theorem integral_eq_zero_of_neumann_zero (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
     (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
     {f u : E → ℝ}
     (hu : ContDiffOn ℝ 2 u O)
@@ -262,7 +263,7 @@ theorem integral_eq_zero_of_neumann_zero (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (g := fun _ ↦ 0) (fun x _ ↦ rfl) hbc
   have hf : ∫ x in Ω, f x = -∫ x in Ω, Δ u x := by
     rw [← integral_neg]
-    exact setIntegral_congr_fun hΩ.measurableSet fun x hx ↦ (hpde x hx).symm
+    exact setIntegral_congr_fun hΩ fun x hx ↦ (hpde x hx).symm
   rw [hf, h]
   simp
 
@@ -270,7 +271,7 @@ theorem integral_eq_zero_of_neumann_zero (hΩ : IsOpen Ω) (hb : IsBounded Ω)
 
 /-- **Robin energy identity** for a harmonic `w` with `∂_νw + a w = 0` on `∂Ω`:
 `∫_Ω |∇w|² + ∫_{∂Ω} a w² dS = 0`. -/
-theorem robin_energy_identity_var (hΩ : IsOpen Ω) (hb : IsBounded Ω)
+theorem robin_energy_identity_var (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
     (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
     {a w : E → ℝ}
     (hw : ContDiffOn ℝ 2 w O)
@@ -299,7 +300,7 @@ theorem eq_zero_of_robin_var [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω
     (hbc : ∀ x ∈ frontier Ω, ⟪gradient w x, PDEResLib.outwardNormal Ω x⟫ + a x * w x = 0) :
     ∀ x ∈ closure Ω, w x = 0 := by
   have hw1 : ContDiffOn ℝ 1 w O := hw.of_le one_le_two
-  have hE := robin_energy_identity_var hΩ hb hC1 hO hΩO hw hlap hbc
+  have hE := robin_energy_identity_var hΩ.measurableSet hb hC1 hO hΩO hw hlap hbc
   have h1 : 0 ≤ ∫ x in Ω, ‖gradient w x‖ ^ 2 :=
     setIntegral_nonneg hΩ.measurableSet fun x _ ↦ sq_nonneg _
   have h2 : 0 ≤ ∫ x, a x * w x ^ 2 ∂PDEResLib.boundaryMeasure Ω :=
@@ -359,7 +360,7 @@ theorem robin_unique_var [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsBounded Ω)
 
 /-- **Energy identity for `−Δu + c u = f`**:
 `∫_Ω (|∇u|² + c u²) = ∫_{∂Ω} u ∂_νu dS + ∫_Ω f u`. -/
-theorem energy_identity_reaction (hΩ : IsOpen Ω) (hb : IsBounded Ω)
+theorem energy_identity_reaction (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
     (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
     {c f u : E → ℝ}
     (hu : ContDiffOn ℝ 2 u O)
@@ -380,7 +381,7 @@ theorem energy_identity_reaction (hΩ : IsOpen Ω) (hb : IsBounded Ω)
       integrableOn_of_continuousOn_closure hb hΩO
       (hu1.continuousOn.mul (hu.continuousOn_laplacian hO))
     rw [← integral_sub h2 h3]
-    refine setIntegral_congr_fun hΩ.measurableSet fun x hx ↦ ?_
+    refine setIntegral_congr_fun hΩ fun x hx ↦ ?_
     have h := heq x hx
     rw [← h]; ring
   rw [hsplit, hfu]
@@ -396,7 +397,7 @@ theorem eq_zero_of_reaction_dirichlet [Nontrivial E] (hΩ : IsOpen Ω) (hb : IsB
     (heq : ∀ x ∈ Ω, -Δ u x + c x * u x = 0) (hbc : ∀ x ∈ frontier Ω, u x = 0) :
     ∀ x ∈ closure Ω, u x = 0 := by
   have hu1 : ContDiffOn ℝ 1 u O := hu.of_le one_le_two
-  have hE := energy_identity_reaction hΩ hb hC1 hO hΩO hu hc (f := fun _ ↦ 0) heq
+  have hE := energy_identity_reaction hΩ.measurableSet hb hC1 hO hΩO hu hc (f := fun _ ↦ 0) heq
   have hbd : ∫ x, u x * ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫
       ∂PDEResLib.boundaryMeasure Ω = 0 :=
     setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ by rw [hbc x hx, zero_mul]
@@ -426,7 +427,7 @@ theorem eq_zero_of_reaction_neumann (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (hbc : ∀ x ∈ frontier Ω, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ = 0) :
     ∀ x ∈ closure Ω, u x = 0 := by
   have hu1 : ContDiffOn ℝ 1 u O := hu.of_le one_le_two
-  have hE := energy_identity_reaction hΩ hb hC1 hO hΩO hu hc (f := fun _ ↦ 0) heq
+  have hE := energy_identity_reaction hΩ.measurableSet hb hC1 hO hΩO hu hc (f := fun _ ↦ 0) heq
   have hbd : ∫ x, u x * ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫
       ∂PDEResLib.boundaryMeasure Ω = 0 :=
     setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ by rw [hbc x hx, mul_zero]
@@ -538,12 +539,12 @@ theorem energy_identity_neumann_mean (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     {u : E → ℝ} (hu : ContDiffOn ℝ 2 u O)
     (hbc : ∀ x ∈ frontier Ω, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ = 0) :
     ∫ x in Ω, ‖gradient u x‖ ^ 2 = -∫ x in Ω, (u x - ⨍ y in Ω, u y) * Δ u x := by
-  have hE := energy_identity hΩ hb hC1 hO hΩO hu
+  have hE := energy_identity hΩ.measurableSet hb hC1 hO hΩO hu
   have hbdry : ∫ x, u x * ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫
       ∂PDEResLib.boundaryMeasure Ω = 0 :=
     setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ by rw [hbc x hx, mul_zero]
   have hΔ0 : ∫ x in Ω, Δ u x = 0 := by
-    have h := integral_eq_zero_of_neumann_zero hΩ hb hC1 hO hΩO hu
+    have h := integral_eq_zero_of_neumann_zero hΩ.measurableSet hb hC1 hO hΩO hu
       (f := fun x ↦ -Δ u x) (fun x _ ↦ rfl) hbc
     rw [integral_neg, neg_eq_zero] at h
     exact h
@@ -619,7 +620,7 @@ theorem eq_zero_of_reaction_robin_var (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     ∀ x ∈ closure Ω, w x = 0 := by
   have hΩsub : Ω ⊆ O := subset_closure.trans hΩO
   have hw1 : ContDiffOn ℝ 1 w O := hw.of_le one_le_two
-  have hE := energy_identity hΩ hb hC1 hO hΩO hw
+  have hE := energy_identity hΩ.measurableSet hb hC1 hO hΩO hw
   have hint : ∫ x in Ω, w x * Δ w x = ∫ x in Ω, w x ^ 2 :=
     setIntegral_congr_fun hΩ.measurableSet fun x hx ↦ by
       have h := heq x hx

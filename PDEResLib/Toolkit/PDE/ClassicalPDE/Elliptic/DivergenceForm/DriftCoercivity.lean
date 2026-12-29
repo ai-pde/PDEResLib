@@ -78,7 +78,7 @@ theorem neg_le_integral_drift (P : ParabolicCoeffs d) {M Mb A C : ℝ} (hM : P.I
   have hIB : Integrable (fun x ↦ ∑ i, P.b i x * u.val.partialDerivLp i le_rfl x * u.val x)
       (volume.restrict Ω) :=
     integrable_finsetSum _ (fun i _ ↦
-      coeff_integrable (P.b i) (P.bMeasurable i) (hMb i) _ _ (Lp.memLp _) huf)
+      coeff_integrable (P.b i) (P.bMeasurable i).aestronglyMeasurable (hMb i) _ _ (Lp.memLp _) huf)
   have hIsq : ∀ i, Integrable (fun x ↦ u.val.partialDerivLp i le_rfl x ^ 2) (volume.restrict Ω) :=
     fun i ↦ (Lp.memLp _).integrable_sq
   have hT_int : ∑ i, ‖u.val.partialDerivLp i le_rfl‖ ^ 2
@@ -138,7 +138,7 @@ theorem bilinCLM_isCoercive_of_drift_potential (P : ParabolicCoeffs d) {M θ Mb 
   have huf : MemLp (u.val : EuclideanSpace ℝ (Fin d) → ℝ) 2 (volume.restrict Ω) :=
     Lp.memLp u.val.toLp
   have hIC : Integrable (fun x ↦ P.c x * u.val x * u.val x) (volume.restrict Ω) :=
-    coeff_integrable P.c P.cMeasurable hMc _ _ huf huf
+    coeff_integrable P.c P.cMeasurable.aestronglyMeasurable hMc _ _ huf huf
   -- gradient part `T` and `L²` part `L` of the `H¹` norm
   set T := ∑ i : Fin d, ‖u.val.partialDerivLp i le_rfl‖ ^ 2 with hT
   set L := ‖u.val.toLp‖ ^ 2 with hL

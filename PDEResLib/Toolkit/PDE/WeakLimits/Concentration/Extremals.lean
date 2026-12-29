@@ -38,10 +38,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- The integral of `|f|ʳ` is the `r`-th power of the `Lʳ` norm. -/
 private theorem lintegral_rpow_eq {X G : Type*} [MeasurableSpace X] [NormedAddCommGroup G]
-    {r : ℝ≥0} (hr : 0 < r) {ν : Measure X} {f : X → G} (hf : AEStronglyMeasurable f ν) :
+    {r : ℝ≥0} (hr : r ≠ 0) {ν : Measure X} {f : X → G} (hf : AEStronglyMeasurable f ν) :
     ∫⁻ x, ‖f x‖ₑ ^ (r : ℝ) ∂ν = eLpNorm f r ν ^ (r : ℝ) := by
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by exact_mod_cast hr.ne') ENNReal.coe_ne_top hf,
-    ENNReal.coe_toReal, ← ENNReal.rpow_mul, one_div_mul_cancel (by exact_mod_cast hr.ne'),
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by exact_mod_cast hr) ENNReal.coe_ne_top hf,
+    ENNReal.coe_toReal, ← ENNReal.rpow_mul, one_div_mul_cancel (by exact_mod_cast hr),
     ENNReal.rpow_one]
 
 /-- The infimum of `‖Du‖_{Lᵖ}` over the functions `u ∈ L^q(E; F)` with `‖u‖_{L^q} = 1` and gradient
@@ -135,7 +135,7 @@ theorem sobolevInf_pos_and_ne_top [Nontrivial F] (hp : 1 ≤ p) (hq0 : 0 < q) (h
     let Φ : 𝓓((⊤ : Opens E), F) :=
       ⟨fun x ↦ φ x • e, hφ.smul contDiff_const, hφc.smul_right, subset_univ _⟩
     have hΦ : MemD1 μ p q (fun x ↦ φ x • e) :=
-      (memWkp_testFunction (μ := μ) (p := p) (k := 1) Φ).memD1 hp hn hq0 hq
+      (memWkp_testFunction (μ := μ) (p := p) (k := 1) Φ).memD1 hp hn hq0.ne' hq
     have hne : eLpNorm (fun x ↦ φ x • e) q μ ≠ 0 := by
       intro h
       rw [eLpNorm_eq_zero_iff hq0'] at h
@@ -178,7 +178,7 @@ theorem exists_sobolev_extremal [Nontrivial F] (hp : 1 < p) (hq0 : 0 < q) (hn : 
   have hS (w : E → F) (hw : MemWkp μ ⊤ p 1 w) :
       eLpNorm w q μ ≤ I⁻¹ * eLpNorm (weakFDeriv μ ⊤ w) p μ := by
     rw [← ENNReal.div_eq_inv_mul, ENNReal.le_div_iff_mul_le (.inl hI0.ne') (.inl hIt), mul_comm]
-    exact sobolevInf_mul_eLpNorm_le (hw.memD1 hp.le hn hq0 hq)
+    exact sobolevInf_mul_eLpNorm_le (hw.memD1 hp.le hn hq0.ne' hq)
   have hraise {t T : ℝ≥0∞} (h : t ^ (1 / (q : ℝ)) ≤ I⁻¹ * T ^ (1 / (p : ℝ))) :
       t ^ ((p : ℝ) / q) ≤ I⁻¹ ^ (p : ℝ) * T := by
     calc t ^ ((p : ℝ) / q) = (t ^ (1 / (q : ℝ))) ^ (p : ℝ) := by
@@ -198,7 +198,7 @@ theorem exists_sobolev_extremal [Nontrivial F] (hp : 1 < p) (hq0 : 0 < q) (hn : 
   have hhalf : (2 : ℝ≥0∞)⁻¹ < 1 := ENNReal.inv_lt_one.2 (by norm_num)
   choose v hv hv1 hvD hvc hvz using fun n ↦ (hu n).exists_normalized hp.le hq0 hn hq
     (c := 2⁻¹) (by simp) (by
-      rw [lintegral_rpow_eq hq0 (hu n).memLp.aestronglyMeasurable, hu1 n, ENNReal.one_rpow]
+      rw [lintegral_rpow_eq hq0.ne' (hu n).memLp.aestronglyMeasurable, hu1 n, ENNReal.one_rpow]
       exact hhalf)
   have hvm (n : ℕ) := (hv n).memLp.aestronglyMeasurable
   have hDvm (n : ℕ) := (hv n).memLp_weakFDeriv.aestronglyMeasurable
@@ -213,7 +213,7 @@ theorem exists_sobolev_extremal [Nontrivial F] (hp : 1 < p) (hq0 : 0 < q) (hn : 
       (fun n ↦ by rw [hv1 n, hu1 n]; exact le_self_add)
       (fun n ↦ by rw [hvD n, hus n]; exact (hsa (Nat.zero_le n)).trans le_add_self)
   have hone (n : ℕ) : ∫⁻ x, ‖v n x‖ₑ ^ (q : ℝ) ∂μ = 1 := by
-    rw [lintegral_rpow_eq hq0 (hvm n), hv1 n, hu1 n, ENNReal.one_rpow]
+    rw [lintegral_rpow_eq hq0.ne' (hvm n), hv1 n, hu1 n, ENNReal.one_rpow]
   -- the balance of the masses
   set γ := massAtInfinity (fun n x ↦ ‖v (φ n) x‖ₑ ^ (q : ℝ)) μ with hγ
   set κ := massAtInfinity (fun n x ↦ ‖weakFDeriv μ ⊤ (v (φ n)) x‖ₑ ^ (p : ℝ)) μ with hκ
@@ -222,7 +222,7 @@ theorem exists_sobolev_extremal [Nontrivial F] (hp : 1 < p) (hq0 : 0 < q) (hn : 
     simp only [hone, limsup_const]
   have hbal2 : m univ + κ = I ^ (p : ℝ) := by
     rw [hκ, ← hmv.limsup_lintegral_eq fun n ↦ (hDvm _).eNorm.pow_const _]
-    simp only [lintegral_rpow_eq hp0 (hDvm _)]
+    simp only [lintegral_rpow_eq hp0.ne' (hDvm _)]
     exact (((ENNReal.continuous_rpow_const (y := (p : ℝ))).tendsto _).comp
       (hvI.comp hφ.tendsto_atTop)).limsup_eq
   set α := ∫⁻ x, ‖u₀ x‖ₑ ^ (q : ℝ) ∂μ with hα

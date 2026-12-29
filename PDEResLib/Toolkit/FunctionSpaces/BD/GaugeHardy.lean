@@ -76,8 +76,8 @@ theorem lintegral_ray_weight_le {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ < 1) :
       have : 0 ≤ (2 - ρ - 1 / 2) ^ (-(1 / 2) : ℝ) := Real.rpow_nonneg (by linarith) _
       linarith
 
-/-- `∫_ρ^1 (1 - ρ / s)^{-1/2} ds ≤ 2 (1 - ρ)^{1/2}` for `0 ≤ ρ < 1`. -/
-theorem lintegral_ray_inv_weight_le {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ < 1) :
+/-- `∫_ρ^1 (1 - ρ / s)^{-1/2} ds ≤ 2 (1 - ρ)^{1/2}` for `0 ≤ ρ ≤ 1`. -/
+theorem lintegral_ray_inv_weight_le {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1) :
     ∫⁻ s in Ioo ρ 1, ENNReal.ofReal ((1 - ρ / s) ^ (-(1 / 2) : ℝ)) ≤
       ENNReal.ofReal (2 * (1 - ρ) ^ (1 / 2 : ℝ)) := by
   have hle : ∀ s ∈ Ioo ρ 1, (1 - ρ / s) ^ (-(1 / 2) : ℝ) ≤ (s - ρ) ^ (-(1 / 2) : ℝ) :=
@@ -95,13 +95,13 @@ theorem lintegral_ray_inv_weight_le {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ < 1) :
       setLIntegral_mono' measurableSet_Ioo fun s hs ↦ ENNReal.ofReal_le_ofReal (hle s hs)
     _ = ENNReal.ofReal (∫ s in Ioo ρ 1, (s - ρ) ^ (-(1 / 2) : ℝ)) := by
       refine (ofReal_integral_eq_lintegral_ofReal ?_ ?_).symm
-      · exact ((intervalIntegrable_iff_integrableOn_Ioc_of_le h1.le).1 hi).mono_set
+      · exact ((intervalIntegrable_iff_integrableOn_Ioc_of_le h1).1 hi).mono_set
           Ioo_subset_Ioc_self
       · exact (ae_restrict_iff' measurableSet_Ioo).2 (.of_forall fun s hs ↦
           Real.rpow_nonneg (by linarith [hs.1]) _)
     _ = _ := by
       congr 1
-      rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le h1.le,
+      rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le h1,
         intervalIntegral.integral_comp_sub_right (fun s ↦ s ^ (-(1 / 2) : ℝ)) ρ, sub_self,
         integral_rpow (Or.inl (by norm_num))]
       norm_num
@@ -325,7 +325,7 @@ theorem lintegral_sq_lintegral_ray_le (hc : Convex ℝ Ω) (ho : IsOpen Ω) (h0 
       have hm : Measurable fun s ↦ ENNReal.ofReal ((1 - ρ y / s) ^ (-(1 / 2) : ℝ)) := by fun_prop
       rw [lintegral_mul_const _ (hm.indicator measurableSet_Ioo),
         lintegral_indicator measurableSet_Ioo]
-      refine (mul_le_mul_left (lintegral_ray_inv_weight_le (hρ0 y) (hmem.1 hy)) _).trans
+      refine (mul_le_mul_left (lintegral_ray_inv_weight_le (hρ0 y) (hmem.1 hy).le) _).trans
         (le_of_eq ?_)
       rw [ENNReal.ofReal_mul (by norm_num)]
       have h3 := hWmul hy (1 / 2) (3 / 2)

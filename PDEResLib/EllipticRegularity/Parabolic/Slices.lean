@@ -172,7 +172,7 @@ variable (P : ParabolicEnergySetting Y μY)
 
 /-- The **isoperimetric inequality on `B(x, ρ)`**, `0 < ρ ≤ r`, holds at a.e. slice of `(t − r², t]`
 (cover `(t − r², t]` by the windows `(T − ρ², T]` of the cylinders `Q_ρ(T, x) ⊆ Q_r(z)`). -/
-theorem isoperimetric_ae_ball {z : ℝ × Y} {r : ℝ} (hr : 0 < r) {ug : (ℝ × Y → ℝ) × (ℝ × Y → ℝ)}
+theorem isoperimetric_ae_ball {z : ℝ × Y} {r : ℝ} (hr : 0 ≤ r) {ug : (ℝ × Y → ℝ) × (ℝ × Y → ℝ)}
     (hug : ug ∈ P.adm z r) {ρ : ℝ} (hρ : 0 < ρ) (hρr : ρ ≤ r) :
     ∀ᵐ s ∂(volume.restrict (Ioc (z.1 - r ^ 2) z.1)), ∀ k h : ℝ, k < h →
       μY {x | x ∈ P.spatial.ball z.2 ρ ∧ ug.1 (s, x) ≤ k} ≠ 0 →
@@ -185,7 +185,7 @@ theorem isoperimetric_ae_ball {z : ℝ × Y} {r : ℝ} (hr : 0 < r) {ug : (ℝ �
   rw [show z.1 - r ^ 2 = z.1 - r ^ 2 + ρ ^ 2 - ρ ^ 2 by ring]
   refine ae_restrict_Ioc_of_windows (by positivity) (by linarith) fun T hT hT' ↦ ?_
   have hsub : parabolicCyl P.spatial (T, z.2) ρ ⊆ parabolicCyl P.spatial z r := by
-    rw [parabolicCyl_of_pos _ _ hρ, parabolicCyl_of_pos _ _ hr]
+    rw [parabolicCyl_of_pos _ _ hρ.le, parabolicCyl_of_pos _ _ hr]
     exact prod_mono (Ioc_subset_Ioc (by simp only; linarith) hT') (P.spatial.ball_mono _ hρr)
   exact P.isoperimetric (T, z.2) ρ hρ ug (P.adm_restrict z r (T, z.2) ρ hρ hsub hug)
 

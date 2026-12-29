@@ -207,7 +207,7 @@ private theorem lintegral_quartic_input_sq_exchange
       funext x
       dsimp only [Function.comp_apply, U, P', perturbationInputDifference, Prod.fst_swap,
         Prod.snd_swap]
-      ring
+      ring_nf
     rw [h₁]
     change (∫⁻ x : Z, U ((Prod.swap ∘ collisionPair) x) ∂ R.collisionMeasure) = _
     rw [← lintegral_map hUM (measurable_swap.comp continuous_collisionPair.measurable),

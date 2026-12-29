@@ -62,8 +62,10 @@ private theorem memWkpZero_of_tendsto_top (hp : 1 ≤ p) {g : ℕ → E → F} {
     hf.weakIteratedFDeriv_mono_set_ae_eq (le_top : Ω ≤ ⊤) hj] with x h1 h2
   rw [h1, h2]
 
+omit [μ.IsAddHaarMeasure] in
 /-- Translation by `a` keeps `W^{k,p}(E)`. -/
-private theorem memWkp_top_comp_add_right {f : E → F} (hf : MemWkp μ ⊤ p k f) (a : E) :
+private theorem memWkp_top_comp_add_right [μ.IsAddLeftInvariant]
+    {f : E → F} (hf : MemWkp μ ⊤ p k f) (a : E) :
     MemWkp μ ⊤ p k (fun x ↦ f (x + a)) := by
   have htop : Opens.comap ⟨(· + a), continuous_add_const a⟩ (⊤ : Opens E) = ⊤ := by
     ext x

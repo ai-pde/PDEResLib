@@ -53,8 +53,10 @@ theorem continuous_integral_mul_norm {X G : Type*} [MeasurableSpace X] {ν : Mea
 
 variable [FiniteDimensional ℝ F] [μ.IsAddHaarMeasure]
 
+omit [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] in
 /-- The trace inequality with a cut-off function: `C` does not depend on the test function `χ`. -/
-theorem exists_norm_trace_le_cutoff (hΩ : HasLipschitzBoundary (Ω : Set E))
+theorem exists_norm_trace_le_cutoff [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    (hΩ : HasLipschitzBoundary (Ω : Set E))
     (hb : IsBounded (Ω : Set E)) (μ : Measure E) [μ.IsAddHaarMeasure] :
     ∃ C : ℝ≥0, ∀ χ : 𝓓(Ω, ℝ), (∀ x, χ x ∈ Icc (0 : ℝ) 1) → ∀ M : ℝ, (∀ x, ‖fderiv ℝ χ x‖ ≤ M) →
       ∀ w : WkpSpace μ Ω 1 1 F, ‖trace μ Ω 1 F w‖ ≤
@@ -254,14 +256,14 @@ theorem tendsto_trace_zero_of_boundaryTight (hΩ : HasLipschitzBoundary (Ω : Se
   exact add_le_add hi2 ((mul_le_mul_right hi1 _).trans ENNReal.mul_div_le)
 
 omit [FiniteDimensional ℝ F] [μ.IsAddHaarMeasure] in
-/-- A single function of bounded variation does not concentrate at `∂Ω`: for every `ε > 0` there
+/-- A single function of bounded variation does not concentrate at `∂Ω`: for every `ε ≠ 0` there
 are an open `V` and a compact `K` with `V ⊆ K ⊆ Ω` and `|Du|(Ω \ V) ≤ ε`. -/
 theorem MemBV.exists_isOpen_variationMeasure_compl_le {u : E → F} (hu : MemBV μ Ω u) {ε : ℝ≥0∞}
-    (hε : 0 < ε) : ∃ (V : Opens E) (K : Set E), (V : Set E) ⊆ K ∧ K ⊆ Ω ∧ IsCompact K ∧
+    (hε : ε ≠ 0) : ∃ (V : Opens E) (K : Set E), (V : Set E) ⊆ K ∧ K ⊆ Ω ∧ IsCompact K ∧
       variationMeasure μ Ω u (V : Set E)ᶜ ≤ ε := by
   have := hu.isFiniteMeasure_variationMeasure
   obtain ⟨K₀, hK₀, hK₀c, h⟩ := Ω.isOpen.measurableSet.exists_isCompact_sdiff_lt
-    (measure_ne_top (variationMeasure μ Ω u) _) hε.ne'
+    (measure_ne_top (variationMeasure μ Ω u) _) hε
   obtain ⟨K, hK, h1, h2⟩ := exists_compact_between hK₀c Ω.isOpen hK₀
   refine ⟨⟨interior K, isOpen_interior⟩, K, interior_subset, h2, hK, ?_⟩
   refine (measure_mono (compl_subset_compl.2 h1)).trans ?_
@@ -340,7 +342,7 @@ theorem boundaryTight_of_tendsto_variation {w : ι → E → F} {u : E → F}
     (hv : Tendsto (fun i ↦ variation μ Ω (w i)) l (𝓝 (variation μ Ω u))) :
     BoundaryTight μ Ω l w := fun ε hε ↦ by
   obtain ⟨δ, hδ0, hδ⟩ := exists_between hε
-  obtain ⟨V, K, hVK, hKΩ, hK, hV⟩ := hu.exists_isOpen_variationMeasure_compl_le hδ0
+  obtain ⟨V, K, hVK, hKΩ, hK, hV⟩ := hu.exists_isOpen_variationMeasure_compl_le hδ0.ne'
   refine ⟨K, hKΩ, hK, ?_⟩
   filter_upwards [eventually_variationMeasure_compl_lt hw hu h hv (hVK.trans hKΩ)
     (hV.trans_lt hδ)] with i hi

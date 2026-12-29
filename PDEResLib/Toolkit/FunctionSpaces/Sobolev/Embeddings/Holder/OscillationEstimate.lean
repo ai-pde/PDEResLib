@@ -27,7 +27,7 @@ the ball of radius `‖x - y‖` around the midpoint of `x` and `y`.
 * `PDEResLib.setLIntegral_enorm_sub_le_of_starShaped`: the Morrey form.
 * `PDEResLib.setLIntegral_enorm_sub_le_riesz_of_starShaped`: the Riesz-potential form, which
   contains Evans' local estimate `∫_{B(x,r)} |v(y) - v(x)| dy ≤ (rⁿ/n) ∫_{B(x,r)} |Dv|/|x-z|^{n-1}`.
-* `PDEResLib.enorm_sub_le_of_convex`, `PDEResLib.enorm_le_of_convex`: the two-point estimate and
+* `PDEResLib.enorm_sub_le_of_convex`, `PDEResLib.enorm_le_of_starShaped`: the two-point estimate and
   the sup bound on convex sets.
 * `PDEResLib.enorm_sub_le_of_ball`, `PDEResLib.enorm_le_of_ball`: the forms on balls of `E`.
 

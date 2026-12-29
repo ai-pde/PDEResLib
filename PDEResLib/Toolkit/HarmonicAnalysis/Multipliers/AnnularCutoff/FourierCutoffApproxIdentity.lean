@@ -171,10 +171,11 @@ theorem integrable_and_integral_norm_iteratedFDeriv_mul_le {ψ : V → ℂ} (hψ
         refine Finset.sum_congr rfl fun i _ ↦ ?_
         rw [integral_const_mul]
 
-omit [MeasurableSpace V] [FiniteDimensional ℝ V] [BorelSpace V] in
+omit [MeasurableSpace V] [FiniteDimensional ℝ V] [BorelSpace V] [InnerProductSpace ℝ V] in
 /-- A symbol of order `0` vanishing on the unit ball has all its derivatives bounded by its
 symbol constants, everywhere. -/
-theorem norm_iteratedFDeriv_le_of_isSymbolZero_of_ball {ψ : V → ℂ} {N : ℕ} {A : ℕ → ℝ}
+theorem norm_iteratedFDeriv_le_of_isSymbolZero_of_ball [NormedSpace ℝ V]
+    {ψ : V → ℂ} {N : ℕ} {A : ℕ → ℝ}
     (hψ : IsSymbolZero N A ψ) (hzero : ∀ w : V, ‖w‖ < 1 → ψ w = 0) {i : ℕ} (hi : i ≤ N) (w : V) :
     ‖iteratedFDeriv ℝ i ψ w‖ ≤ max (A i) 0 := by
   rcases lt_or_ge ‖w‖ 1 with hw | hw

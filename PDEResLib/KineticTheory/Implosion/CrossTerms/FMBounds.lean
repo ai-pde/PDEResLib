@@ -254,7 +254,7 @@ private theorem crossTop_le_hIG {Q : CollisionOperator} {Wt : SpatialWeight} {k 
 
 /-- Bound of each term of the sum over `miPairs k` (step in the proof of `crossTop_le`). -/
 private theorem crossTop_le_hbound {Q : CollisionOperator} {Wt : SpatialWeight} {k : ℕ} {η ν : ℝ}
-    (hν : 0 < ν) {K : ℝ} (hK0 : 0 ≤ K) {B' : Background} {s : ℝ} {F g : PhaseFn} {N₁ L : ℝ}
+    (hν : 0 ≤ ν) {K : ℝ} (hK0 : 0 ≤ K) {B' : Background} {s : ℝ} {F g : PhaseFn} {N₁ L : ℝ}
     (hL : L = B'.YkLamNorm Q Wt s ν k η g) (hN₁0 : 0 ≤ N₁) (hL0 : 0 ≤ L)
     (hterm : ∀ p ∈ miPairs k, p.1.abs = k → |∫ X, bracket X ^ η * ∫ V, freeTransport (B'.Dab Wt s
     p.1 0 F) X V * B'.Dab Wt s p.1 0 g X V| ≤ K * N₁ * √((B'.YLamNormSq Q s η (B'.Dab Wt s p.1 0
@@ -473,10 +473,11 @@ theorem crossTop_le (B : Background) (Q : CollisionOperator) (Wt : SpatialWeight
     refine h2.trans (le_of_eq ?_)
     rw [hK]; ring
   -- summation
-  obtain ⟨-, hLsq⟩ := B'.YkNorm_sq_eq Q Wt hg hs hν k
+  obtain ⟨-, hLsq⟩ := B'.YkNorm_sq_eq Q Wt hg hs hν.le k
   have hbound : ∀ p ∈ miPairs k, |if p.1.abs = k ∧ p.2 = 0 then ((p.1.abs.factorial : ℝ) / p.1.fact)
       * ∫ X, bracket X ^ η * ∫ V, freeTransport (B'.Dab Wt s p.1 0 F) X V * B'.Dab Wt s p.1 0 g X V
-      else 0| ≤ K * √(k.factorial : ℝ) * L * N₁ := crossTop_le_hbound hν hK0 hL hN₁0 hL0 hterm hLsq
+      else 0| ≤ K * √(k.factorial : ℝ) * L * N₁ :=
+        crossTop_le_hbound hν.le hK0 hL hN₁0 hL0 hterm hLsq
   unfold crossTop
   refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum hbound).trans (le_of_eq ?_))
   rw [Finset.sum_const, nsmul_eq_mul]
@@ -512,9 +513,9 @@ theorem abs_YkInner_dM_le (B : Background) (Q : CollisionOperator) (Wt : Spatial
 /-- `‖g‖_{Y^k_η} ≤ ‖g‖_{Y^{k+1}_η}` for `ν ≤ 1` (the coefficients satisfy
 `ν^{|α|+|β|−k} = ν · ν^{|α|+|β|−k−1}`). -/
 theorem YkNorm_le_succ (B' : Background) (Wt : SpatialWeight) (s : ℝ) {ν : ℝ} (hν : 0 < ν)
-    (hν1 : ν ≤ 1) (k : ℕ) (η : ℝ) {g : PhaseFn} (hfin : B'.YkNormSq Wt s ν (k + 1) η g < ⊤) :
+    (hν1 : ν ≤ 1) (k : ℕ) (η : ℝ) {g : PhaseFn} (hfin : B'.YkNormSq Wt s ν (k + 1) η g ≠ ⊤) :
     B'.YkNorm Wt s ν k η g ≤ B'.YkNorm Wt s ν (k + 1) η g := by
-  refine Real.sqrt_le_sqrt (ENNReal.toReal_mono hfin.ne ?_)
+  refine Real.sqrt_le_sqrt (ENNReal.toReal_mono hfin ?_)
   have hsub : miPairs k ⊆ miPairs (k + 1) := fun q hq ↦
     mem_miPairs_iff_ml.2 ((mem_miPairs_iff_ml.1 hq).trans (Nat.le_succ k))
   refine (Finset.sum_le_sum fun q _ ↦ ?_).trans

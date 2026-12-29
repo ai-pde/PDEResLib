@@ -35,7 +35,7 @@ theorem initialSmall_construction :
     ∃ δi : ℝ, 0 < δi ∧ ∀ δ, 0 < δ → δ < δi → ∀ (hR : 1 ≤ δ ^ (-ellR γ B.r)),
       H.InitialSmall (B.atScale (landau γ hγ hc ht) δ hR) δ 0
         (δ ^ (2 / 3 : ℝ) • FmPos (B.atScale (landau γ hγ hc ht) δ hR) (lInit B.r)) := by
-  obtain ⟨C, hC⟩ := FmPos_normSq_le B Wt (lInit_gt B.r) (2 * Par.k + 2) Par.ν Par.ν_pos
+  obtain ⟨C, hC⟩ := FmPos_normSq_le B Wt (lInit_gt B.r) (2 * Par.k + 2) Par.ν Par.ν_pos.le
   have hC' : 0 ≤ max C 0 := le_max_right _ _
   have hK : 1 ≤ 1 + √(max C 0) := by have := Real.sqrt_nonneg (max C 0); linarith
   refine ⟨(1 + √(max C 0)) ^ (-6 : ℝ), Real.rpow_pos_of_pos (by linarith) _,
@@ -1120,7 +1120,7 @@ end HydroGeneric
 private theorem initial_data_properties_step2 {C δ : ℝ} (hR : 1 ≤ δ ^ (-ellR γ B.r))
     {W1 : ℝ → MacroField} {Fm : ℝ → PhaseFn} (hcon : IsConstructed H δ hR C W1 Fm)
     {fin : Vel 3 → Vel 3 → ℝ} {B' : Background} {l : ℝ} (hl : l = lInit B.r) {W2 : MacroField}
-    {R : ℝ} (hW2zero : ∀ X : Vel 3, R ≤ ‖X‖ → W2 X = 0) (hW2c : ContDiff ℝ ∞ W2) (hδ0 : 0 < δ)
+    {R : ℝ} (hW2zero : ∀ X : Vel 3, R ≤ ‖X‖ → W2 X = 0) (hW2c : Continuous W2) (hδ0 : 0 ≤ δ)
     (hfin : ∀ x v, fin x v = B'.M 0 x v + √(B'.M1 0 x v) * (δ ^ (2 / 3 : ℝ) * FmPos B' l x v + B'.FM
     0 W2 x v)) (hr : 1 < B.P.r)
     {c₀ C₀ : ℝ} (hc₀pos : 0 < c₀) (hCs : ∀ X, c₀ ≤ B'.Cs 0 X ∧ B'.Cs 0 X ≤ C₀) (hC₀pos : 0 < C₀)
@@ -1132,7 +1132,7 @@ private theorem initial_data_properties_step2 {C δ : ℝ} (hR : 1 ≤ δ ^ (-el
   choose Kb hKb0 hKb using hb
   obtain ⟨KG, hKG0, hKG⟩ := bounded_of_isSchwartzFn isSchwartzFn_Gpos
   have hcoef : ∀ i, ∃ K, 0 ≤ K ∧ ∀ X, ‖Background.fmCoef (W2 X) i‖ ≤ K := fun i ↦
-    bounded_of_vanish (R := R) ((contDiff_fmCoef i).continuous.comp hW2c.continuous)
+    bounded_of_vanish (R := R) ((contDiff_fmCoef i).continuous.comp hW2c)
       (fun X (hX : R ≤ ‖X‖) ↦ by
         simp only [hW2zero X hX]; fin_cases i <;> simp [Background.fmCoef])
   choose Kc hKc0 hKc using hcoef
@@ -1161,7 +1161,7 @@ private theorem initial_data_properties_step2 {C δ : ℝ} (hR : 1 ≤ δ ^ (-el
       (δ ^ (2 / 3 : ℝ) * bracket X ^ (-l) * Gpos (B'.Vring 0 X V) +
         ∑ i, Background.fmCoef (W2 X) i * refBasis i (B'.Vring 0 X V))) * hsq
   have hδ1 : δ ^ (2 / 3 : ℝ) ≤ 1 :=
-    Real.rpow_le_one hδ0.le hcon.delta_le (by norm_num)
+    Real.rpow_le_one hδ0 hcon.delta_le (by norm_num)
   have hl0 : 0 ≤ l := by rw [hl]; unfold lInit; linarith
   have hbr : ∀ X V, |√(mu (B'.Vring 0 X V)) + (B'.Cs 0 X ^ 3)⁻¹ *
       (δ ^ (2 / 3 : ℝ) * bracket X ^ (-l) * Gpos (B'.Vring 0 X V) +
@@ -1177,7 +1177,7 @@ private theorem initial_data_properties_step2 {C δ : ℝ} (hR : 1 ≤ δ ^ (-el
       Real.rpow_le_one_of_one_le_of_nonpos (one_le_bracket X) (by linarith)
     have hj0 : 0 ≤ bracket X ^ (-l) := Real.rpow_nonneg (bracket_pos X).le _
     have h2 : |δ ^ (2 / 3 : ℝ) * bracket X ^ (-l) * Gpos (B'.Vring 0 X V)| ≤ KG := by
-      rw [abs_mul, abs_mul, abs_of_nonneg (Real.rpow_nonneg hδ0.le _), abs_of_nonneg hj0]
+      rw [abs_mul, abs_mul, abs_of_nonneg (Real.rpow_nonneg hδ0 _), abs_of_nonneg hj0]
       have := hKG (B'.Vring 0 X V)
       have h3 : δ ^ (2 / 3 : ℝ) * bracket X ^ (-l) ≤ 1 :=
         (mul_le_of_le_one_left hj0 hδ1).trans hj
@@ -1371,7 +1371,7 @@ theorem initial_data_properties (hadm : Admissible γ B.r) (hsupp : MacroInitial
         √(B'.M1 0 p.1 p.2) * (δ ^ (2 / 3 : ℝ) * FmPos B' l p.1 p.2 + B'.FM 0 W2 p.1 p.2) := by
       funext p; rw [hfin]
     rw [e]; exact h
-  · exact initial_data_properties_step2 H hR hcon hl hW2zero hW2c hδ0 hfin hr hc₀pos
+  · exact initial_data_properties_step2 H hR hcon hl hW2zero hW2c.continuous hδ0.le hfin hr hc₀pos
       hCs hC₀pos hU
   · -- the density is bounded above and below
     have hmc : Continuous (fun X ↦ B'.Cs 0 X ^ 3 + (W2 X).2.1 + (W2 X).2.2) :=

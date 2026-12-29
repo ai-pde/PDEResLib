@@ -18,12 +18,12 @@ local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
 /-- The space of square-integrable functions `Lp ℝ 2 (volume : Measure (Vel d))`. -/
 local notation "H" => Lp ℝ 2 (volume : Measure (Vel d))
 
-/-- Assume `0 < m`, `m ≠ ⊤`, `m • μ ≤ K.collisionMeasure`, and `linearizedDirichletForm K g ≠ ⊤`.
+/-- Assume `m ≠ 0`, `m ≠ ⊤`, `m • μ ≤ K.collisionMeasure`, and `linearizedDirichletForm K g ≠ ⊤`.
 Then `(∫⁻ x, ENNReal.ofReal (linearizedDifference g x ^ 2) ∂μ)` is finite and `(∫⁻ x,
 ENNReal.ofReal (linearizedDifference g x ^ 2) ∂μ).toReal` is bounded above by `(4 / m.toReal) *
 (linearizedDirichletForm K g).toReal`. -/
 private theorem model_energy_toReal_le_of_smul_measure_le {K : CollisionKernel d}
-    {μ : Measure Z} {m : ℝ≥0∞} (hm : 0 < m) (hmt : m ≠ ⊤) (hμ : m • μ ≤ K.collisionMeasure)
+    {μ : Measure Z} {m : ℝ≥0∞} (hm : m ≠ 0) (hmt : m ≠ ⊤) (hμ : m • μ ≤ K.collisionMeasure)
     (g : Vel d → ℝ) (hfin : linearizedDirichletForm K g ≠ ⊤) :
     (∫⁻ x, ENNReal.ofReal (linearizedDifference g x ^ 2) ∂μ) ≠ ⊤ ∧
     (∫⁻ x, ENNReal.ofReal (linearizedDifference g x ^ 2) ∂μ).toReal ≤
@@ -43,11 +43,11 @@ private theorem model_energy_toReal_le_of_smul_measure_le {K : CollisionKernel d
   have hf := ne_top_of_le_ne_top (ENNReal.mul_ne_top (by norm_num) hfin) hle
   have ha : A ≠ ⊤ := by
     intro h
-    exact hf (by rw [h, ENNReal.mul_top hm.ne'])
+    exact hf (by rw [h, ENNReal.mul_top hm])
   refine ⟨ha, ?_⟩
   have hr := ENNReal.toReal_mono (ENNReal.mul_ne_top (by norm_num) hfin) hle
   rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofNat] at hr
-  have hmr : 0 < m.toReal := ENNReal.toReal_pos hm.ne' hmt
+  have hmr : 0 < m.toReal := ENNReal.toReal_pos hm hmt
   rw [div_mul_eq_mul_div, le_div_iff₀ hmr, mul_comm A.toReal]
   exact hr
 
@@ -140,8 +140,8 @@ theorem exists_compact_error_linearizedDirichletForm (hd : 2 ≤ d) {K : Collisi
   let J := ∫⁻ v in Sᶜ, F v
   let A := ∫⁻ x, ENNReal.ofReal (linearizedDifference g x ^ 2) ∂μA
   let D := ∫⁻ x, ENNReal.ofReal (linearizedDifference g x ^ 2) ∂μB
-  obtain ⟨hAt, hA⟩ := model_energy_toReal_le_of_smul_measure_le hmA hmAt hμA g hfin
-  obtain ⟨hDt, hD⟩ := model_energy_toReal_le_of_smul_measure_le hmB hmBt hμB g hfin
+  obtain ⟨hAt, hA⟩ := model_energy_toReal_le_of_smul_measure_le hmA.ne' hmAt hμA g hfin
+  obtain ⟨hDt, hD⟩ := model_energy_toReal_le_of_smul_measure_le hmB.ne' hmBt hμB g hfin
   have hS : MeasurableSet S := measurableSet_le continuous_norm.measurable measurable_const
   have hSS' : S ⊆ S' := fun _ hx ↦ (show _ ≤ r from hx).trans (le_max_left r 0)
   have hI := lintegral_mono_set (f := F) (μ := (volume : Measure (Vel d))) hSS'

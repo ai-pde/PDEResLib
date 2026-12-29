@@ -140,7 +140,7 @@ theorem lintegral_pow_mul_enorm_le (s : ℝ) (k : ℕ) {G : E → F}
 `∫ (1 + ‖ξ‖²)^s ‖G‖² < ∞` and `dim E < 2(s - k)`, then `‖ξ‖^k ‖G(ξ)‖` is integrable. -/
 theorem integrable_pow_mul_of_lintegral_lt_top {s : ℝ} {G : E → F}
     (hG : AEStronglyMeasurable G volume)
-    (hfin : ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2 < ⊤) {k : ℕ}
+    (hfin : ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2 ≠ ⊤) {k : ℕ}
     (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - k)) :
     Integrable (fun ξ ↦ ‖ξ‖ ^ k * ‖G ξ‖) := by
   refine ⟨((continuous_norm.pow k).aestronglyMeasurable).mul hG.norm, ?_⟩
@@ -153,7 +153,7 @@ theorem integrable_pow_mul_of_lintegral_lt_top {s : ℝ} {G : E → F}
     have := lintegral_one_add_norm_sq_rpow_neg_lt_top (E := E) (s := s - k) hs
     rw [show -(s - (k : ℝ)) = (k : ℝ) - s by ring] at this
     exact this.ne
-  · exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) hfin.ne
+  · exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) hfin
 
 end CauchySchwarz
 
@@ -207,7 +207,7 @@ theorem integrable_pow_mul_fourierRep (u : BesselPotentialSpace E F s 2) {k : �
     (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - k)) :
     Integrable (fun ξ ↦ ‖ξ‖ ^ k * ‖fourierRep u ξ‖) :=
   integrable_pow_mul_of_lintegral_lt_top (aestronglyMeasurable_fourierRep u)
-    (lintegral_fourierRep_lt_top u) hs
+    (lintegral_fourierRep_lt_top u).ne hs
 
 /-- The Fourier transform of `u ∈ H^s` is integrable for `s > d/2`. -/
 theorem integrable_fourierRep (hs : (Module.finrank ℝ E : ℝ) < 2 * s)

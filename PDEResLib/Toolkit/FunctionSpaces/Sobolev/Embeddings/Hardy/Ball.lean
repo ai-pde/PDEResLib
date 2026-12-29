@@ -125,15 +125,18 @@ theorem integral_mul_div_sub_eq {w : E → ℝ} (hw : ContDiff ℝ 1 w) (hwc : H
 
 /-! ### The identity on the ball -/
 
-omit [μ.IsAddHaarMeasure] in
+omit [μ.IsAddHaarMeasure] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- A continuous function is integrable on every ball around `0`. -/
-private theorem integrableOn_ball_of_continuous {h : E → ℝ} (hh : Continuous h) (r : ℝ)
+private theorem integrableOn_ball_of_continuous [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {h : E → ℝ} (hh : Continuous h) (r : ℝ)
     [IsFiniteMeasureOnCompacts μ] : IntegrableOn h (ball 0 r) μ :=
   (hh.continuousOn.integrableOn_compact (isCompact_closedBall 0 r)).mono_set ball_subset_closedBall
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The cutoffs `ζ_k ∈ C_c^∞(B(0, r))`, `ζ_k = 1` on `B(0, r - r/(k+2))`, converge to the indicator
 of `B(0, r)`: `∫ ζ_k h → ∫_{B(0, r)} h` for continuous `h`. -/
-private theorem tendsto_integral_cutoff {r : ℝ} {ζ : ℕ → E → ℝ}
+private theorem tendsto_integral_cutoff [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {r : ℝ} {ζ : ℕ → E → ℝ}
     (hζc : ∀ k, Continuous (ζ k)) (hζs : ∀ k, tsupport (ζ k) ⊆ ball 0 r)
     (hζ1 : ∀ k : ℕ, ∀ x ∈ ball (0 : E) (r - r / ((k : ℝ) + 2)), ζ k x = 1)
     (hζI : ∀ k x, ζ k x ∈ Icc (0 : ℝ) 1) {h : E → ℝ} (hh : Continuous h) :

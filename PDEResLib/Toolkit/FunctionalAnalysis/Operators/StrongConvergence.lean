@@ -7,7 +7,7 @@ import Mathlib.Topology.UniformSpace.Ascoli
 For a family `F i` of continuous linear maps between normed spaces with `‖F i‖ ≤ C`, strong
 (pointwise) convergence is as good as it can be: it extends from a dense set to the whole space,
 and it is uniform on compact sets. Both facts come from the equicontinuity of a norm-bounded
-family (`NormedSpace.equicontinuous_TFAE`).
+family (`NormedSpace.equicontinuous_tfae`).
 
 ## Main results
 

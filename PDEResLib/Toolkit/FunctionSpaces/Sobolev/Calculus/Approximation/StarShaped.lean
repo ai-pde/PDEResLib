@@ -322,15 +322,15 @@ private theorem tendsto_eLpNorm_smul_comp_homothety_sub {S : Set E} {D : E → F
 
 /-- **Approximation up to the boundary on star-shaped domains**, quantitative form: let `Ω` be
 a bounded open set, strictly star-shaped with respect to `c` (`c + t • (x - c) ∈ Ω` for
-`x ∈ closure Ω`, `0 < t < 1`). For `f ∈ W^{k,p}(Ω; F)`, `1 ≤ p < ∞`, and `ε > 0` there is a test
+`x ∈ closure Ω`, `0 < t < 1`). For `f ∈ W^{k,p}(Ω; F)`, `1 ≤ p < ∞`, and `ε ≠ 0` there is a test
 function `φ ∈ 𝓓(E, F)` with `‖D^j φ - D^j f‖_{Lᵖ(Ω)} ≤ ε` for all `j ≤ k`. -/
 theorem MemWkp.exists_testFunction_eLpNorm_sub_le_of_starShaped (hf : MemWkp μ Ω p k f)
     (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hb : Bornology.IsBounded (Ω : Set E)) (c : E)
     (hstar : ∀ x ∈ closure (Ω : Set E), ∀ t ∈ Ioo (0 : ℝ) 1, c + t • (x - c) ∈ Ω)
-    {ε : ℝ≥0∞} (hε : 0 < ε) :
+    {ε : ℝ≥0∞} (hε : ε ≠ 0) :
     ∃ φ : 𝓓((⊤ : Opens E), F), ∀ j ≤ k, eLpNorm (fun x ↦ iteratedFDeriv ℝ j φ x -
       weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω) ≤ ε := by
-  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε.ne'
+  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε
   have hstar' : ∀ x ∈ (Ω : Set E), ∀ t ∈ Ioc (0 : ℝ) 1, c + t • (x - c) ∈ Ω := by
     intro x hx t ht
     rcases eq_or_lt_of_le ht.2 with rfl | ht1
@@ -398,7 +398,7 @@ theorem MemWkp.exists_testFunction_tendsto_of_starShaped (hf : MemWkp μ Ω p k 
       Tendsto (fun n ↦ eLpNorm (fun x ↦ iteratedFDeriv ℝ j (φ n) x -
         weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω)) atTop (𝓝 0) := by
   choose φ hφ using fun n : ℕ ↦ hf.exists_testFunction_eLpNorm_sub_le_of_starShaped hp hp' hb c
-    hstar (ENNReal.ofReal_pos.2 (Nat.one_div_pos_of_nat (n := n) (α := ℝ)))
+    hstar (ENNReal.ofReal_pos.2 (Nat.one_div_pos_of_nat (n := n) (α := ℝ))).ne'
   refine ⟨φ, fun j hj ↦ tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ?_
     (fun _ ↦ bot_le) fun n ↦ hφ n j hj⟩
   simpa using ENNReal.tendsto_ofReal (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))

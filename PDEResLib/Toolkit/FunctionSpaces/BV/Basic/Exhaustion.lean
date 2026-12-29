@@ -17,9 +17,10 @@ namespace PDEResLib
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- Every open set `Ω` has an increasing sequence of open subsets with compact closure in `Ω`, such
 that every compact subset of `Ω` is contained in one of them. -/
-theorem exists_opens_exhaustion (Ω : Opens E) :
+theorem exists_opens_exhaustion [NormedSpace ℝ E] [FiniteDimensional ℝ E] (Ω : Opens E) :
     ∃ U : ℕ → Opens E, Monotone U ∧ (∀ k, IsCompact (closure (U k : Set E))) ∧
       (∀ k, closure (U k : Set E) ⊆ Ω) ∧
       ∀ K ⊆ (Ω : Set E), IsCompact K → ∃ k, K ⊆ U k := by

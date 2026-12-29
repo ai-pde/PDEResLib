@@ -780,8 +780,8 @@ Proof: Theorem 9.2 (`nonlinear_stability`, framework) with the `Y`-estimates
 theorem landau_implosion_of_framework {γ : ℝ} (hγ : √3 < γ) (hγ2 : γ ≤ 2) (P : ImplodingProfile)
     (hr : (γ + 3) / (γ + 2) < P.r)
     (hc : LandauCoercive γ) (ht : LandauTrilinear γ) (Wt : SpatialWeight)
-    (Par : Parameters (stdBackground P) (landau γ (nonneg_of_sqrt3_lt hγ) hc ht))
-    (H : MacroStability (stdBackground P) (landau γ (nonneg_of_sqrt3_lt hγ) hc ht) Wt Par)
+    (Par : Parameters (stdBackground P) (landau γ (nonneg_of_sqrt3_lt hγ.le) hc ht))
+    (H : MacroStability (stdBackground P) (landau γ (nonneg_of_sqrt3_lt hγ.le) hc ht) Wt Par)
     (hsupp : MacroInitialSupport H) (hν : Par.NuAdmissible Wt hc.const)
     (hlwp : LandauLocalWellPosed H) (hk : kL ≤ Par.k) :
     ∃ εs : ℝ, 0 < εs ∧ ∀ ε₀ : ℝ, 0 < ε₀ → ε₀ ≤ εs →
@@ -821,14 +821,14 @@ theorem landau_implosion_of_framework {γ : ℝ} (hγ : √3 < γ) (hγ2 : γ �
             energyDensity (f t) ((1 - t) ^ (1 / P.r) • X)) (𝓝[<] 1)
             (𝓝 (3 * P.rho X * P.theta X + P.rho X * ‖P.vel X‖ ^ 2))) := by
   have hadm : Admissible γ (stdBackground P).r := ⟨hγ, hγ2, hr, P.r_lt⟩
-  have hQ : TransportAdmissible (landau γ (nonneg_of_sqrt3_lt hγ) hc ht) (stdBackground P).r :=
+  have hQ : TransportAdmissible (landau γ (nonneg_of_sqrt3_lt hγ.le) hc ht) (stdBackground P).r :=
     landau_transportAdmissible hadm
   have hwin := parameters_etaLow_window Par
   have hk22 : 22 ≤ 2 * Par.k + 2 := by have := kL_eq; omega
   -- Theorem 9.2, with the solvability of (9.39) from `fixedPoint_solvable`
   obtain ⟨δ₁, hδ₁, hsolve⟩ := fixedPoint_solvable H hadm hν hk22 hlwp
   obtain ⟨δ₀, C, hδ₀, -, hNS⟩ := nonlinear_stability hQ
-    (landauYEstimates (nonneg_of_sqrt3_lt hγ) hc ht (stdBackground P) Wt hadm Par.etaLow
+    (landauYEstimates (nonneg_of_sqrt3_lt hγ.le) hc ht (stdBackground P) Wt hadm Par.etaLow
       hwin.1 hwin.2) H rfl hν hk22 (by rw [landau_gain]; linarith) δ₁ hδ₁ hsolve
   obtain ⟨δi, hδi, hsmall⟩ := initialSmall_construction H
   obtain ⟨δp, hδp, hpos⟩ := constructed_pos H hadm hsupp hk C
@@ -846,10 +846,11 @@ theorem landau_implosion_of_framework {γ : ℝ} (hγ : √3 < γ) (hγ2 : γ �
     lt_of_lt_of_le hlt (hm2.trans ((min_le_left _ _).trans (min_le_right _ _)))
   have h1 : ε₀ < 1 := lt_of_lt_of_le hlt (hm2.trans (min_le_right _ _))
   have hR : 1 ≤ ε₀ ^ (-ellR γ (stdBackground P).r) := one_le_R0 hadm.ellR_pos.le hε₀ h1.le
-  have hl : 3 * (((stdBackground P).atScale (landau γ (nonneg_of_sqrt3_lt hγ) hc ht) ε₀ hR).r - 1)
+  have hl :
+    3 * (((stdBackground P).atScale (landau γ (nonneg_of_sqrt3_lt hγ.le) hc ht) ε₀ hR).r - 1)
       < lInit (stdBackground P).r := lInit_gt _
   obtain ⟨W1, Fm, hsys, hW10, hFm0, hbd⟩ := hNS ε₀ hε₀ h₀ hR 0
-    (ε₀ ^ (2 / 3 : ℝ) • FmPos ((stdBackground P).atScale (landau γ (nonneg_of_sqrt3_lt hγ) hc ht)
+    (ε₀ ^ (2 / 3 : ℝ) • FmPos ((stdBackground P).atScale (landau γ (nonneg_of_sqrt3_lt hγ.le) hc ht)
       ε₀ hR) (lInit (stdBackground P).r)) (hsmall ε₀ hε₀ hi hR) (Implosion.isMacroRegular_zero_df _)
     isRadialMacro_zero (IsPhaseRegular.const_smul (FmPos_regular _ hl) _)
     (by rw [projMicro_smul, FmPos_micro]) (isRotInvariant_smul (FmPos_rot _ _) _)

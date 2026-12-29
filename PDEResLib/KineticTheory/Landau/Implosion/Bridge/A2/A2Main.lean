@@ -566,7 +566,7 @@ theorem exists_A2_full : ∃ A2 : (ℝ → MacroField) → ℝ → MacroField,
       rw [← hσsum]; rfl
     have ha : a = (TL s (-uW W1) + ∫ s' in (0 : ℝ)..s, TL (s - s') (fW W1 s')) +
         TL s (J (-uV W1) + uW W1) := by
-      rw [show a = _ from Yc_eq_mild D (αW W1) hcc hs, C0Semigroup.mild, hJ]
+      rw [show a = _ from Yc_eq_mild (αW W1) hcc hs, C0Semigroup.mild, hJ]
       change _ = (TL s (-uW W1) + ∫ s' in (0 : ℝ)..s, TL (s - s') (forceC (w := stdWeight P)
         (η := stdEtaLow P γ) (hϖ := hϖb) (k := kb) h (cW W1) s')) + _
       rw [map_add (TL s), map_neg (TL s)]

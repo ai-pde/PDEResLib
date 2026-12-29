@@ -102,11 +102,11 @@ def stdLE : MacroField → MacroField := eulerOp (limBg P) 0
 variable {γ : ℝ} (hadm : Admissible γ P.r) (hc : LandauCoercive γ) (ht : LandauTrilinear γ)
 
 /-- The Landau collision operator (for admissible `γ`). -/
-abbrev landauOf : CollisionOperator := landau γ (nonneg_of_sqrt3_lt hadm.sqrt3_lt) hc ht
+abbrev landauOf : CollisionOperator := landau γ (nonneg_of_sqrt3_lt hadm.sqrt3_lt.le) hc ht
 
 /-- A threshold `ν_k` of Lemma 6.5 (`landau_hk_coercive`) at order `2k + 2`. -/
 def nuThr (η : ℝ) : ℝ :=
-  Classical.choose (landau_hk_coercive (nonneg_of_sqrt3_lt hadm.sqrt3_lt) hc ht (stdBackground P)
+  Classical.choose (landau_hk_coercive (nonneg_of_sqrt3_lt hadm.sqrt3_lt.le) hc ht (stdBackground P)
     (stdWt P) (2 * stdK P + 2) η)
 
 /-- The viscosity threshold lies in $(0,1]$, and the standard background satisfies `YCoerciveAt`
@@ -115,7 +115,7 @@ theorem nuThr_spec (η : ℝ) : 0 < nuThr P hadm hc ht η ∧ nuThr P hadm hc ht
     ∀ ν, 0 < ν → ν ≤ nuThr P hadm hc ht η →
       (stdBackground P).YCoerciveAt (landauOf P hadm hc ht) (stdWt P) hc.const ν
         (2 * stdK P + 2) η :=
-  Classical.choose_spec (landau_hk_coercive (nonneg_of_sqrt3_lt hadm.sqrt3_lt) hc ht
+  Classical.choose_spec (landau_hk_coercive (nonneg_of_sqrt3_lt hadm.sqrt3_lt.le) hc ht
     (stdBackground P) (stdWt P) (2 * stdK P + 2) η)
 
 /-- `ν = min(ν_k(η_), ν_k(η̄))`. -/
@@ -320,11 +320,11 @@ theorem opE_congr (bg : FluidEquations.CompressibleEuler.Implosion.Background) (
 
 /-- `eulerOp` is a local operator. -/
 theorem eulerOp_congr (bg : FluidEquations.CompressibleEuler.Implosion.Background) (s : ℝ)
-    {g g' : MacroField} (hg : ContDiff ℝ ∞ g) (hg' : ContDiff ℝ ∞ g') {X : R3}
+    {g g' : MacroField} (hg : Differentiable ℝ g) (hg' : Differentiable ℝ g') {X : R3}
     (h : g =ᶠ[𝓝 X] g') : eulerOp bg s g =ᶠ[𝓝 X] eulerOp bg s g' := by
   filter_upwards [h.eventuallyEq_nhds] with Y hY
-  have e1 := congrFun (macroToSt5_eulerOp bg s (hg.differentiable (by simp))) Y
-  have e2 := congrFun (macroToSt5_eulerOp bg s (hg'.differentiable (by simp))) Y
+  have e1 := congrFun (macroToSt5_eulerOp bg s hg) Y
+  have e2 := congrFun (macroToSt5_eulerOp bg s hg') Y
   have h3 : opE bg s (macroToSt5 g) Y = opE bg s (macroToSt5 g') Y :=
     opE_congr bg s (hY.fun_comp embL)
   have := congrArg reSt5 (e1.trans (h3.trans e2.symm))
@@ -350,7 +350,8 @@ theorem admOp_stdLEs {B' : KineticTheory.Implosion.Background}
     (hB' : (stdBackground P).Sibling B') {s : ℝ} (hs : 0 ≤ s) : AdmOp (stdLEs B' s) := by
   have hR0 : 1 ≤ B'.R0 := B'.one_le_R0
   have hχ := isRadialCutoff_stdCutoff P
-  refine ⟨fun g hg ↦ ?_, fun g g' hg hg' X h ↦ eulerOp_congr _ s hg hg' h, fun N ↦ ?_⟩
+  refine ⟨fun g hg ↦ ?_, fun g g' hg hg' X h ↦
+    eulerOp_congr _ s (hg.differentiable (by simp)) (hg'.differentiable (by simp)) h, fun N ↦ ?_⟩
   · rw [← st5ToMacro_macroToSt5 (stdLEs B' s g),
       macroToSt5_stdLEs P hB' s (hg.differentiable (by simp))]
     exact reSt5.contDiff.comp (contDiff_opE (coeffSmooth_modBg P hχ (by linarith) s)
@@ -363,7 +364,8 @@ theorem admOp_stdLEs {B' : KineticTheory.Implosion.Background}
 /-- `L_E` is admissible (part B `jet_LE_le`). -/
 theorem admOp_stdLE : AdmOp (stdLE P) := by
   have hχ := isRadialCutoff_stdCutoff P
-  refine ⟨fun g hg ↦ ?_, fun g g' hg hg' X h ↦ eulerOp_congr _ 0 hg hg' h, fun N ↦ ?_⟩
+  refine ⟨fun g hg ↦ ?_, fun g g' hg hg' X h ↦
+    eulerOp_congr _ 0 (hg.differentiable (by simp)) (hg'.differentiable (by simp)) h, fun N ↦ ?_⟩
   · rw [← st5ToMacro_macroToSt5 (stdLE P g), macroToSt5_stdLE P (hg.differentiable (by simp))]
     exact reSt5.contDiff.comp (contDiff_opE (coeffSmooth_limBg P) (embL.contDiff.comp hg))
   · obtain ⟨C, hC0, hC⟩ := jet_LE_le P hχ N

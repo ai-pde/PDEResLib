@@ -32,8 +32,6 @@ coordinatewise in a basis of `E`.
 open Set Filter Metric MeasureTheory BoundedContinuousFunction
 open scoped Topology Interval
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedSimpArgs false
 
 /-! ## Assumptions of the Carathéodory existence theorem -/
 
@@ -100,11 +98,11 @@ lemma lipschitzWith_clampI (t0 h : ℝ) : LipschitzWith 1 (clampI t0 h) := by
 lemma lipschitzWith_pull (t0 δ : ℝ) : LipschitzWith 1 (pull t0 δ) := by
   have h1 : LipschitzWith 1 fun τ : ℝ ↦ τ - δ :=
     LipschitzWith.of_dist_le_mul fun x y ↦ by
-      simp [Real.dist_eq, sub_sub_sub_cancel_right]
+      simp [Real.dist_eq]
   have h2 : LipschitzWith 1 fun τ : ℝ ↦ min (τ + δ) t0 := by
     have ha : LipschitzWith 1 fun τ : ℝ ↦ τ + δ :=
       LipschitzWith.of_dist_le_mul fun x y ↦ by
-        simp [Real.dist_eq, add_sub_add_right_eq_sub]
+        simp [Real.dist_eq]
     simpa using ha.min (LipschitzWith.const' (K := 1) t0)
   have h3 := h1.max h2
   rwa [max_self] at h3
@@ -713,6 +711,7 @@ lemma tonelli_eq (k : ℕ) (t : ℝ) :
   rw [show delayIter t0 h (h / ((k : ℝ) + 1)) x0 f (k + 1) s
       = tonelli t0 h x0 f k s from (hall s).symm]
 
+omit [CompleteSpace E] in
 /-- Differences of the Tonelli approximation are integrals between the delayed
 projections. -/
 lemma tonelli_sub (k : ℕ) (t1 t2 : ℝ) :
@@ -728,6 +727,7 @@ lemma tonelli_sub (k : ℕ) (t1 t2 : ℝ) :
   have := intervalIntegral.integral_interval_sub_left (hint t2) (hint t1)
   rw [add_sub_add_left_eq_sub, this]
 
+omit [CompleteSpace E] in
 /-- The uniform modulus of continuity for all Tonelli approximations. -/
 lemma norm_tonelli_sub_le (k : ℕ) (t1 t2 : ℝ) :
     ‖tonelli t0 h x0 f k t2 - tonelli t0 h x0 f k t1‖ ≤

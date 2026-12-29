@@ -35,10 +35,11 @@ variable {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [Complet
 variable {G : GelfandTriple V H} {a : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {M θ γ : ℝ} {T : ℝ}
   {f : ℝ → StrongDual ℝ V} {u₀ : H} {u : ℝ → V}
 
-omit [CompleteSpace V] in
+omit [CompleteSpace V] [InnerProductSpace ℝ V] in
 /-- A "∀ v, a.e. t" identity `L(t)v = 0` holds a.e. at `v = u(t)` (no separability of `V`: the
 essential range of `u` is separable). -/
-private lemma ae_apply_self_eq_zero {μ : Measure ℝ} (hu : AEStronglyMeasurable u μ)
+private lemma ae_apply_self_eq_zero [NormedSpace ℝ V]
+    {μ : Measure ℝ} (hu : AEStronglyMeasurable u μ)
     {L : ℝ → StrongDual ℝ V} (h : ∀ v, ∀ᵐ t ∂μ, L t v = 0) : ∀ᵐ t ∂μ, L t (u t) = 0 := by
   obtain ⟨S, ⟨c, hcc, hSc⟩, hSu⟩ := hu.isSeparable_ae_range
   have hall : ∀ᵐ t ∂μ, ∀ v ∈ c, L t v = 0 := (ae_ball_iff hcc).2 fun v _ ↦ h v
@@ -65,7 +66,7 @@ private lemma energy_identity_aux (hT : 0 < T) {u' : ℝ → StrongDual ℝ V}
   have h0T : (0 : ℝ) ∈ Icc 0 T := left_mem_Icc.2 hT.le
   have hae' : ∀ᵐ t ∂(volume.restrict (Ioo (0 : ℝ) T)), uc t = G.ι (u t) := by
     rw [restrict_Ioo_eq_restrict_Ioc]; exact hae
-  have heq : EqOn ũ uc (Icc 0 T) := PDEResLib.TimeDependent.eqOn_Icc_of_ae_eq hT hũc hc (by
+  have heq : EqOn ũ uc (Icc 0 T) := PDEResLib.TimeDependent.eqOn_Icc_of_ae_eq hT.ne hũc hc (by
     filter_upwards [hũae, hae'] with t h1 h2
     rw [h1, h2])
   refine ⟨(intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2
@@ -78,7 +79,7 @@ private lemma energy_identity_aux (hT : 0 < T) {u' : ℝ → StrongDual ℝ V}
 
 /-- Grönwall for `η(t) = c + 2∫₀ᵗ g` (`AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral`).
 -/
-private lemma add_two_mul_integral_le_exp_mul_mul_add_integral (hT : 0 < T) {g φ : ℝ → ℝ} {K c : ℝ}
+private lemma add_two_mul_integral_le_exp_mul_mul_add_integral (hT : 0 ≤ T) {g φ : ℝ → ℝ} {K c : ℝ}
     (hK : 0 ≤ K) (hc : 0 ≤ c)
     (hgI : IntervalIntegrable g volume 0 T) (hφI : IntervalIntegrable φ volume 0 T)
     (hφ : ∀ t ∈ Icc 0 T, 0 ≤ φ t)
@@ -91,9 +92,9 @@ private lemma add_two_mul_integral_le_exp_mul_mul_add_integral (hT : 0 < T) {g �
     (AbsolutelyContinuousOnInterval.const c 0 T).add
       ((hgI.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc).const_mul 2)
   have hder := (ae_restrict_iff' measurableSet_Icc).2
-    (hgI.ae_hasDerivAt_integral.mono fun t ht htI ↦ ht (by rwa [uIcc_of_le hT.le]))
+    (hgI.ae_hasDerivAt_integral.mono fun t ht htI ↦ ht (by rwa [uIcc_of_le hT]))
   rw [Measure.restrict_congr_set Ioc_ae_eq_Icc] at hineq
-  refine AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral hT.le hK hηac hφI ?_ hφ
+  refine AbsolutelyContinuousOnInterval.le_exp_mul_mul_add_integral hT hK hηac hφI ?_ hφ
     (by simp) hc
   filter_upwards [hder, hineq] with t h1 h2
   rw [((h1 0 left_mem_uIcc).const_mul 2).const_add c |>.deriv]
@@ -158,7 +159,7 @@ theorem IsPointwiseSolution.norm_sq_le (hT : 0 < T) (ha : ParabolicForm G a M θ
     ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2
       ((memLp_two_iff_integrable_sq_norm hf.aestronglyMeasurable).1 hf)).const_mul _
   intro t ht
-  have hg := add_two_mul_integral_le_exp_mul_mul_add_integral hT (by positivity : 0 ≤ 2 * |γ|)
+  have hg := add_two_mul_integral_le_exp_mul_mul_add_integral hT.le (by positivity : 0 ≤ 2 * |γ|)
       (sq_nonneg ‖u₀‖) hgI hfI
     (fun _ _ ↦ by positivity) (by
       filter_upwards [hself, hae, ae_restrict_mem measurableSet_Ioc] with τ h1 h2 h3
@@ -194,7 +195,7 @@ theorem IsPointwiseSolution.norm_sq_le_of_lower (hT : 0 < T) (ha : ParabolicForm
       filter_upwards [heq v] with t ht
       simpa using ht
   intro t ht
-  have hg := add_two_mul_integral_le_exp_mul_mul_add_integral hT (by positivity : 0 ≤ 2 * |β|)
+  have hg := add_two_mul_integral_le_exp_mul_mul_add_integral hT.le (by positivity : 0 ≤ 2 * |β|)
       (sq_nonneg ‖u₀‖) hgI
     (intervalIntegrable_const (c := (0 : ℝ))) (fun _ _ ↦ le_rfl) (by
       filter_upwards [hself, hae, ae_restrict_mem measurableSet_Ioc] with τ h1 h2 h3

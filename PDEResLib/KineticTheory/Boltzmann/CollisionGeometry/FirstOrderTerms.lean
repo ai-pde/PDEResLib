@@ -125,7 +125,7 @@ theorem integral_prod_eq_zero_of_odd (vs : Vel d)
     · field_simp
     · simp only [postVel, add_sub_cancel_left]
       module
-  have hswap := PDEResLib.integral_prod_toSphere_swap (F := H) hH
+  have hswap := PDEResLib.integral_prod_toSphere_swap (F := H) hH.aestronglyMeasurable
   change ∫ p, H (‖p.1‖ • (p.2 : Vel d)) (‖p.1‖⁻¹ • p.1) ∂μ = ∫ p, H p.1 p.2 ∂μ at hswap
   rw [integral_congr_ae hodd, integral_neg] at hswap
   have h0 : ∫ p, H p.1 p.2 ∂μ = 0 := eq_zero_of_eq_neg hswap.symm

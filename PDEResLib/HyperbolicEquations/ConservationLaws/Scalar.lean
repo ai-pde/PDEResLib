@@ -12,13 +12,13 @@ then `uₖ → ū` in measure, hence in `Lᵖ(Ω)` for every `p < ∞` (Tartar).
 
 ## Main results
 
-* `PDEResLib.ScalarLaw.exists_subseq_youngMeasure`: a subsequence generates a Young measure that
-  commutes with the entropy pairs `(u, f)` and `(f, F)`.
-* `PDEResLib.ScalarLaw.tendstoSetIntegral_flux`: **weak continuity of the flux**.
+* `PDEResLib.ScalarLaw.IsEntropyCompact.exists_subseq_youngMeasure`: a subsequence generates a Young
+  measure that commutes with the entropy pairs `(u, f)` and `(f, F)`.
+* `PDEResLib.ScalarLaw.IsEntropyCompact.tendstoSetIntegral_flux`: **weak continuity of the flux**.
 * `PDEResLib.ScalarLaw.tendstoInMeasure`: **strong convergence** for a nowhere affine flux.
-* `PDEResLib.ScalarLaw.tendsto_eLpNorm`: convergence in `Lᵖ`, `p < ∞`.
-* `PDEResLib.ScalarLaw.exists_subseq_tendsto`: the same for a subsequence, without a weak limit
-  given in advance.
+* `PDEResLib.ScalarLaw.IsEntropyCompact.tendsto_eLpNorm`: convergence in `Lᵖ`, `p < ∞`.
+* `PDEResLib.ScalarLaw.IsEntropyCompact.exists_subseq_tendsto`: the same for a subsequence, without
+  a weak limit given in advance.
 
 ## Implementation notes
 

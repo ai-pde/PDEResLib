@@ -200,12 +200,12 @@ theorem add_le_exp_mul_of_norm_fderiv_le (w : ContinuousWeight (⊤ : Opens E))
   · exact mul_le_of_le_one_right hC0 hy
 
 /-- **Smooth weights with `‖D w‖ ≤ C w` are uniformly locally comparable** (the first-order
-bound of the weights `‖Dʲ w‖ ≤ Cⱼ w` used for weighted energy estimates): a `C¹` weight with
-`‖D¹ w‖ ≤ C w` satisfies `w (x + y) ≤ exp C · w x` for `‖y‖ ≤ 1`. -/
+bound of the weights `‖Dʲ w‖ ≤ Cⱼ w` used for weighted energy estimates): a differentiable weight
+with `‖D¹ w‖ ≤ C w` satisfies `w (x + y) ≤ exp C · w x` for `‖y‖ ≤ 1`. -/
 theorem add_le_exp_mul_of_norm_iteratedFDeriv_one_le (w : ContinuousWeight (⊤ : Opens E))
-    (hw : ContDiff ℝ 1 w) {C : ℝ} (hC : ∀ x, ‖iteratedFDeriv ℝ 1 w x‖ ≤ C * w x) (x y : E)
+    (hw : Differentiable ℝ w) {C : ℝ} (hC : ∀ x, ‖iteratedFDeriv ℝ 1 w x‖ ≤ C * w x) (x y : E)
     (hy : ‖y‖ ≤ 1) : w (x + y) ≤ Real.exp C * w x :=
-  w.add_le_exp_mul_of_norm_fderiv_le (hw.differentiable one_ne_zero)
+  w.add_le_exp_mul_of_norm_fderiv_le hw
     (fun z ↦ (norm_iteratedFDeriv_one (𝕜 := ℝ) (x := z) w).symm.trans_le (hC z)) x y hy
 
 end Comparable
@@ -469,8 +469,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] {p : ℝ≥0∞}
   {w : ContinuousWeight (⊤ : Opens E)} {C : ℝ} {k j : ℕ} {f : E → F}
 
+omit [μ.IsAddHaarMeasure] in
 /-- A function of `W^{k,p}(E, w)`, `1 ≤ p`, is locally integrable. -/
-theorem MemWeightedWkp.locallyIntegrable (hf : MemWeightedWkp μ w p k f) (hp : 1 ≤ p) :
+theorem MemWeightedWkp.locallyIntegrable [IsFiniteMeasureOnCompacts μ]
+    (hf : MemWeightedWkp μ w p k f) (hp : 1 ≤ p) :
     LocallyIntegrable f μ := by
   have := w.locallyIntegrableOn_of_memLp μ hf.memLp hp
   rwa [Opens.coe_top, locallyIntegrableOn_univ] at this
@@ -553,15 +555,15 @@ theorem MemWeightedWkp.tendsto_eLpNorm_iteratedFDeriv_normed_convolution_sub_of_
   simp only [Pi.sub_apply, hf.iteratedFDeriv_normed_convolution (φ i) hj x]
 
 /-- **Test functions are dense in `W^{k,p}(E, w)`**, quantitative form: for every continuous
-weight `w` on `E`, `f ∈ W^{k,p}(E, w)`, `1 ≤ p < ∞`, and `ε > 0` there is a test function
+weight `w` on `E`, `f ∈ W^{k,p}(E, w)`, `1 ≤ p < ∞`, and `ε ≠ 0` there is a test function
 `ψ ∈ 𝓓(E)` with `‖D^j ψ - D^j f‖_{Lᵖ(w μ)} ≤ ε` for all `j ≤ k` (cut off at infinity, then
 mollify). -/
 theorem MemWeightedWkp.exists_testFunction_eLpNorm_sub_le (hf : MemWeightedWkp μ w p k f)
-    (hp : 1 ≤ p) (hp' : p ≠ ⊤) {ε : ℝ≥0∞} (hε : 0 < ε) :
+    (hp : 1 ≤ p) (hp' : p ≠ ⊤) {ε : ℝ≥0∞} (hε : ε ≠ 0) :
     ∃ ψ : 𝓓((⊤ : Opens E), F), ∀ j ≤ k,
       eLpNorm (fun x ↦ iteratedFDeriv ℝ j ψ x - weakIteratedFDeriv μ ⊤ j f x) p
         (w.measure μ) ≤ ε := by
-  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε.ne'
+  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε
   -- cutoff
   let χ : ContDiffBump (0 : E) := ⟨1, 2, one_pos, one_lt_two⟩
   have hχ1 : ∀ x : E, ‖x‖ ≤ 1 → χ x = 1 := fun x hx ↦
@@ -615,7 +617,7 @@ theorem MemWeightedWkp.exists_testFunction_tendsto (hf : MemWeightedWkp μ w p k
       Tendsto (fun n ↦ eLpNorm (fun x ↦ iteratedFDeriv ℝ j (φ n) x -
         weakIteratedFDeriv μ ⊤ j f x) p (w.measure μ)) atTop (𝓝 0) := by
   choose φ hφ using fun n : ℕ ↦ hf.exists_testFunction_eLpNorm_sub_le hp hp'
-    (ENNReal.ofReal_pos.2 (Nat.one_div_pos_of_nat (n := n) (α := ℝ)))
+    (ENNReal.ofReal_pos.2 (Nat.one_div_pos_of_nat (n := n) (α := ℝ))).ne'
   refine ⟨φ, fun j hj ↦ tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ?_
     (fun _ ↦ bot_le) fun n ↦ hφ n j hj⟩
   simpa using ENNReal.tendsto_ofReal (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))

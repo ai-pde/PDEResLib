@@ -78,8 +78,7 @@ theorem HasLipschitzBoundary.fracDiffENorm_lt_top_of_fracDiffENorm (hL : HasLips
     · exact fracDiffENorm_lt_top_of_le hp1 hp hb.measure_lt_top.ne hσ0 hσθ.le
         hg.aestronglyMeasurable hgθ hg.eLpNorm_ne_top
   have hMorrey : n < θ * p.toReal → fracDiffENorm μ Ω ⊤ (θ - n / p.toReal) g < ⊤ := fun hθn ↦ by
-    obtain ⟨C, hC, hle⟩ := hL.exists_fracDiffENorm_top_le (μ := μ) (G := G) hb hΩ hp1 hp hθ0
-      hθ1 hθn
+    obtain ⟨C, hC, hle⟩ := hL.exists_fracDiffENorm_top_le (μ := μ) (G := G) hb hp1 hp hθn
     exact (hle g hg.aestronglyMeasurable).trans_lt
       (ENNReal.mul_lt_top hC.lt_top (ENNReal.add_lt_top.2
       ⟨hg.eLpNorm_lt_top, hgθ.lt_top⟩))

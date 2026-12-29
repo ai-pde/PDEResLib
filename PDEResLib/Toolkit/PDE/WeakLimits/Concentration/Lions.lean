@@ -234,7 +234,7 @@ theorem MemD1.concentration_compactness (hp : 1 ≤ p) (hpq' : p < q)
         (μ.restrict K) := hD.restrict hK.measurableSet
     have h2 := h1.lintegral_convex_le_liminf hD₀m.restrict hφ
       (continuous_norm.rpow_const fun _ ↦ .inr hp0'.le).lowerSemicontinuous
-    simpa only [ofReal_rpow_norm hp0'] using h2
+    simpa only [ofReal_rpow_norm hp0'.le] using h2
   set ν' := ν - ρu with hν'
   have hsum : ν = ρu + ν' := by rw [add_comm]; exact (Measure.sub_add_cancel_of_le hleu).symm
   -- the main estimate for test functions
@@ -374,7 +374,7 @@ theorem concentration_compactness (hp : 1 ≤ p) (hn : 0 < Module.finrank ℝ E)
         Measure.sum (fun x : {x | m {x} ≠ 0} ↦ m {(x : E)} • Measure.dirac (x : E)) ≤ m ∧
       ∀ x, ν {x} ^ (1 / (q : ℝ)) ≤ SNormLESNormFDerivOfEqConst F μ p * m {x} ^ (1 / (p : ℝ)) :=
   MemD1.concentration_compactness hp (lt_of_inv_eq_sub hp hn hq0 hq) hn ENNReal.coe_ne_top
-    (fun _ hw ↦ hw.eLpNorm_le_weakFDeriv hp hn hq) (fun n ↦ (hu n).memD1 hp hn hq0 hq)
-    (hu₀.memD1 hp hn hq0 hq) hae hloc hD hm hν
+    (fun _ hw ↦ hw.eLpNorm_le_weakFDeriv hp hn hq) (fun n ↦ (hu n).memD1 hp hn hq0.ne' hq)
+    (hu₀.memD1 hp hn hq0.ne' hq) hae hloc hD hm hν
 
 end PDEResLib

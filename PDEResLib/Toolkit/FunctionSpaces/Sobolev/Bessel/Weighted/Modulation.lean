@@ -192,9 +192,9 @@ variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
 section Kernel
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℝ E] in
 /-- Decay of the derivatives of a Schwartz function: `‖D^i w(u)‖ ≤ S (1 + ‖u‖)^{-M}`, `i ≤ n`. -/
-theorem exists_norm_iteratedFDeriv_le_inv_one_add_pow (w : 𝓢(E, ℂ)) (M n : ℕ) :
+theorem exists_norm_iteratedFDeriv_le_inv_one_add_pow [NormedSpace ℝ E] (w : 𝓢(E, ℂ)) (M n : ℕ) :
     ∃ S, 0 ≤ S ∧ ∀ i ≤ n, ∀ u : E, ‖iteratedFDeriv ℝ i w u‖ ≤ S * ((1 + ‖u‖) ^ M)⁻¹ := by
   refine ⟨2 ^ M * (Finset.Iic (M, n)).sup (fun m ↦ SchwartzMap.seminorm ℂ m.1 m.2) w,
     by positivity, fun i hi u ↦ ?_⟩
@@ -380,7 +380,6 @@ theorem integral_norm_sq_pos (w : 𝓢(E, ℂ)) (hw : w ≠ 0) : 0 < ∫ u, ‖w
   ext u
   simpa using congrFun h1 u
 
-set_option linter.unusedSectionVars false in
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 omit [InnerProductSpace ℝ E] in
 /-- Peetre's inequality against a decaying factor:
@@ -600,9 +599,9 @@ theorem le_rpow_inv_two_mul_of_sq_le {x y K : ℝ≥0∞} (h : x ^ 2 ≤ K * y ^
     _ ≤ (K * y ^ 2) ^ (2⁻¹ : ℝ) := ENNReal.rpow_le_rpow h (by norm_num)
     _ = K ^ (2⁻¹ : ℝ) * y := by rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), e]
 
-omit [CompleteSpace F] in
+omit [CompleteSpace F] [InnerProductSpace ℂ F] in
 /-- The weighted `L²` norm `‖⟨y⟩^a f‖_{L²}`. -/
-theorem eLpNorm_bracket_smul_sq (a : ℝ) {g : E → F}
+theorem eLpNorm_bracket_smul_sq [NormedSpace ℂ F] (a : ℝ) {g : E → F}
     (hg : AEStronglyMeasurable g volume) :
     eLpNorm (fun y ↦ bracket y ^ a • g y) 2 volume ^ 2 =
       ∫⁻ y, ENNReal.ofReal (bracket y ^ (2 * a)) * ‖g y‖ₑ ^ 2 := by
@@ -864,9 +863,10 @@ theorem exists_eLpNorm_le_modulationNorm (w : 𝓢(E, ℂ)) (hw : w ≠ 0) (a : 
       (lintegral_bracket_rpow_mul_enorm_sq_pos w hw _).ne')),
     eLpNorm_le_modulationNorm w hw a⟩
 
+omit [InnerProductSpace ℂ F] in
 /-- The Fourier transform of `SchwartzMap.fourierMultiplierCLM F (bracketWeight m) f` equals
 `SchwartzMap.smulLeftCLM F (bracketWeight m) (𝓕 f)`. -/
-theorem fourier_fourierMultiplierCLM_bracketWeight_eq (m : ℝ) (f : 𝓢(E, F)) :
+theorem fourier_fourierMultiplierCLM_bracketWeight_eq [NormedSpace ℂ F] (m : ℝ) (f : 𝓢(E, F)) :
     𝓕 (SchwartzMap.fourierMultiplierCLM F (bracketWeight m) f) =
       SchwartzMap.smulLeftCLM F (bracketWeight m) (𝓕 f) := by
   ext ξ

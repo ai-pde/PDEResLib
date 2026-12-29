@@ -84,11 +84,11 @@ theorem integral_prod_rpow_le {ι : Type*} (s : Finset ι) {f : ι → E → ℝ
 
 /-! ### The integration-by-parts inequality for `C²_c` functions -/
 
-/-- `a^r = (a²)^{(r-2)/2} a²` for `a ≥ 0`, `r > 0`. -/
-private theorem rpow_eq_sq_rpow_mul_sq {a r : ℝ} (ha : 0 ≤ a) (hr : 0 < r) :
+/-- `a^r = (a²)^{(r-2)/2} a²` for `a ≥ 0`, `r ≠ 0`. -/
+private theorem rpow_eq_sq_rpow_mul_sq {a r : ℝ} (ha : 0 ≤ a) (hr : r ≠ 0) :
     a ^ r = (a ^ 2) ^ ((r - 2) / 2) * a ^ 2 := by
   rcases ha.eq_or_lt with rfl | ha
-  · simp [Real.zero_rpow hr.ne']
+  · simp [Real.zero_rpow hr]
   rw [← Real.rpow_two, ← Real.rpow_mul ha.le, ← Real.rpow_add ha]
   congr 1; ring
 
@@ -228,7 +228,7 @@ theorem integral_norm_fderiv_rpow_le {φ : E → ℝ} (hφ : ContDiff ℝ 2 φ)
         fun x hx h' ↦ hx (by simp [h', Real.zero_rpow hr0.ne'])))
         ((hw.continuous.mul hg.continuous).integrable_of_hasCompactSupport ?_) fun x ↦ ?_
       · exact ((hφc.fderiv ℝ).mono fun x hx h' ↦ hx (by simp [g, ψ, h'])).mul_left
-      · rw [rpow_eq_sq_rpow_mul_sq (norm_nonneg _) hr0, ← hgn]
+      · rw [rpow_eq_sq_rpow_mul_sq (norm_nonneg _) hr0.ne', ← hgn]
         exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow (hg0 x) (by nlinarith) hs) (hg0 x)
     have hw2 : Continuous fun x ↦ w x * ‖iteratedFDeriv ℝ 2 φ x‖ := by
       exact hw.continuous.mul (hφ.continuous_iteratedFDeriv (by norm_num)).norm

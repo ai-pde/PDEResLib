@@ -286,7 +286,7 @@ theorem exists_forall_hasDerivWithinAt_Ici_of_forall_Icc {f : E → E} {a : ℝ}
   have ht' : a ≤ t := ht
   have h1 : HasDerivWithinAt (α (t + 2)) (f (α (t + 2) t)) (Ici a) t :=
     (hα (t + 2) (by linarith) t ⟨ht', by linarith⟩).mono_of_mem_nhdsWithin
-      (Icc_mem_nhdsWithin_Ici_left_of_lt ht' (by linarith))
+      (Icc_mem_nhdsWithin_Ici_left_of_lt (by linarith))
   have hev : (fun s ↦ α (s + 1) s) =ᶠ[𝓝[Ici a] t] α (t + 2) := by
     filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (by linarith : t < t + 1)),
       self_mem_nhdsWithin] with s hs1 hs2

@@ -195,8 +195,8 @@ private theorem Npc_core_c2 {γ : ℝ} (hγ : 0 ≤ γ) {N K₁ : ℝ} (hK₁0 :
     |⟪Aloc γ c u f V x, y⟫| ≤ K₁ * c⁻¹ ^ 3 * wL2 N c u f * √(sigmaForm γ c u V x) * √(sigmaForm γ c
     u V y)) {Kb c : ℝ} (hc : 0 < c) {u e e' : Vel 3} (he : ‖e‖ ≤ 1) (he' : ‖e'‖ ≤ 1)
     {f g h : Vel 3 → ℝ} (hf : IsSchwartzFn f) (hg : IsSchwartzFn g) (hh : IsSchwartzFn h) {W : ℝ}
-    (hW_def : W = wL2 N c u f) (hW0 : 0 ≤ W) (hci : 0 < c⁻¹ ^ 3) (hgc : Continuous g)
-    (hhc : Continuous h) (hAe'C : ContDiff ℝ 1 fun V ↦ Aloc γ c u f V e') {Qg : Vel 3 → ℝ}
+    (hW_def : W = wL2 N c u f) (hW0 : 0 ≤ W) (hci : 0 ≤ c⁻¹ ^ 3) (hgc : Continuous g)
+    (hhc : Continuous h) (hAe'C : Continuous fun V ↦ Aloc γ c u f V e') {Qg : Vel 3 → ℝ}
     (hQg_def : Qg = fun V ↦ LamLoc γ c u V * g V ^ 2 + sigmaForm γ c u V (gradient g V))
     {Qh : Vel 3 → ℝ}
     (hQh_def : Qh = fun V ↦ LamLoc γ c u V * h V ^ 2 + sigmaForm γ c u V (gradient h V))
@@ -217,7 +217,7 @@ private theorem Npc_core_c2 {γ : ℝ} (hγ : 0 ≤ γ) {N K₁ : ℝ} (hK₁0 :
     obtain ⟨-, PAe', -⟩ := field_const_regular hγ hc u hf hg e'
     refine integrable_of_polyBd_mul (by
       simp only [Npc]
-      exact ((continuous_const.mul hgc).mul (continuous_const.inner hAe'C.continuous)).mul hhc)
+      exact ((continuous_const.mul hgc).mul (continuous_const.inner hAe'C)).mul hhc)
       ((PolyBd.const (c⁻¹ ^ 2 * ‖e‖)).mul PAe') hh fun V ↦ ?_
     simp only [Npc]
     calc |c⁻¹ ^ 2 * g V * ⟪e, Aloc γ c u f V e'⟫ * h V|
@@ -231,7 +231,7 @@ private theorem Npc_core_c2 {γ : ℝ} (hγ : 0 ≤ γ) {N K₁ : ℝ} (hK₁0 :
   refine ⟨hint, ?_⟩
   simp only [Npc]
   refine (abs_integral_le_sqrt (I := fun V ↦ c⁻¹ ^ 2 * g V * ⟪e, Aloc γ c u f V e'⟫ * h V)
-    ((((continuous_const.mul hgc).mul (continuous_const.inner hAe'C.continuous)).mul
+    ((((continuous_const.mul hgc).mul (continuous_const.inner hAe'C)).mul
       hhc).aestronglyMeasurable) iQg iQh hQg0 hQh0 (by positivity) fun V ↦ ?_).trans
       (mono _ hK1 _ _ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
   have hA := hK₁ c hc u f hf V e' e
@@ -252,7 +252,7 @@ private theorem Npc_core_c2 {γ : ℝ} (hγ : 0 ≤ γ) {N K₁ : ℝ} (hK₁0 :
         gcongr; refine hA.trans (le_of_eq ?_); ring
     _ ≤ c⁻¹ ^ 2 * (|g V| * |h V|) * (K₁ * c⁻¹ ^ 3 * W * (c ^ 2 * LamLoc γ c u V)) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hrr
-          (mul_nonneg (mul_nonneg hK₁0 hci.le) hW0))
+          (mul_nonneg (mul_nonneg hK₁0 hci) hW0))
           (mul_nonneg (by positivity) (mul_nonneg (abs_nonneg _) (abs_nonneg _)))
     _ = K₁ * c⁻¹ ^ 3 * W * (c⁻¹ ^ 2 * c ^ 2) * (LamLoc γ c u V * (|g V| * |h V|)) := by ring
     _ = K₁ * c⁻¹ ^ 3 * W * (LamLoc γ c u V * (|g V| * |h V|)) := by
@@ -269,7 +269,7 @@ private theorem Npc_core_c3 {γ : ℝ} (hγ : 0 ≤ γ) {N K₁ Kb : ℝ} (hKb0 
     c u f V‖ ≤ Kb * wL2 N c u f * c ^ (γ + 1) * bracket (ringV c u V) ^ (γ + 1)) {c : ℝ}
     (hc : 0 < c) {u e : Vel 3} (e' : Vel 3) (he : ‖e‖ ≤ 1) {f g h : Vel 3 → ℝ} (hf : IsSchwartzFn f)
     (hg : IsSchwartzFn g) (hh : IsSchwartzFn h) {W : ℝ} (hW_def : W = wL2 N c u f) (hW0 : 0 ≤ W)
-    (hgc : Continuous g) (hhc : Continuous h) (hbC : ContDiff ℝ 1 (bloc γ c u f)) {Qg : Vel 3 → ℝ}
+    (hgc : Continuous g) (hhc : Continuous h) (hbC : Continuous (bloc γ c u f)) {Qg : Vel 3 → ℝ}
     (hQg_def : Qg = fun V ↦ LamLoc γ c u V * g V ^ 2 + sigmaForm γ c u V (gradient g V))
     {Qh : Vel 3 → ℝ}
     (hQh_def : Qh = fun V ↦ LamLoc γ c u V * h V ^ 2 + sigmaForm γ c u V (gradient h V))
@@ -290,7 +290,7 @@ private theorem Npc_core_c3 {γ : ℝ} (hγ : 0 ≤ γ) {N K₁ Kb : ℝ} (hKb0 
     obtain ⟨-, ⟨-, P1g, -⟩, -⟩ := fields_regular hγ hc u hf hg
     refine integrable_of_polyBd_mul (by
       simp only [Npc]
-      exact ((continuous_const.mul hgc).mul (hbC.continuous.inner continuous_const)).mul hhc)
+      exact ((continuous_const.mul hgc).mul (hbC.inner continuous_const)).mul hhc)
       ((PolyBd.const (c⁻¹ * ‖e‖)).mul P1g) hh fun V ↦ ?_
     simp only [Npc]
     calc |c⁻¹ * g V * ⟪bloc γ c u f V, e⟫ * h V|
@@ -304,7 +304,7 @@ private theorem Npc_core_c3 {γ : ℝ} (hγ : 0 ≤ γ) {N K₁ Kb : ℝ} (hKb0 
   refine ⟨hint, ?_⟩
   simp only [Npc]
   refine (abs_integral_le_sqrt (I := fun V ↦ c⁻¹ * g V * ⟪bloc γ c u f V, e⟫ * h V)
-    ((((continuous_const.mul hgc).mul (hbC.continuous.inner continuous_const)).mul
+    ((((continuous_const.mul hgc).mul (hbC.inner continuous_const)).mul
       hhc).aestronglyMeasurable) iQg iQh hQg0 hQh0 (by positivity) fun V ↦ ?_).trans
       (mono _ hKb' _ _ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
   have hb := hKb c hc u f hf V
@@ -482,10 +482,11 @@ theorem Npc_core (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ K : ℝ, 0 ≤ 
             (Real.sqrt_nonneg _) (by positivity)
   have c2 : Integrable (fun V ↦ Npc γ c u 2 e e' f g V * h V) ∧ |∫ V, Npc γ c u 2 e e' f g V * h V|
       ≤ (2 * K₁ + Kb) * c⁻¹ ^ 3 * W * √(∫ V, Qg V) * √(∫ V, Qh V) := Npc_core_c2 hγ hK₁0 hK₁ hc he
-      he' hf hg hh rfl hW0 hci hgc hhc hAe'C rfl rfl hLam0 hQg0 hQh0 iQg iQh sQh2 sQg2 mono hK1
+      he' hf hg hh rfl hW0 hci.le hgc hhc hAe'C.continuous rfl rfl hLam0 hQg0 hQh0 iQg iQh sQh2
+        sQg2 mono hK1
   have c3 : Integrable (fun V ↦ Npc γ c u 3 e e' f g V * h V) ∧ |∫ V, Npc γ c u 3 e e' f g V * h V|
       ≤ (2 * K₁ + Kb) * c⁻¹ ^ 3 * W * √(∫ V, Qg V) * √(∫ V, Qh V) := Npc_core_c3 hγ hKb0 hKb hc e'
-      he hf hg hh rfl hW0 hgc hhc hbC rfl rfl hQg0 hQh0 iQg iQh sQh2 sQg2 mono hKb'
+      he hf hg hh rfl hW0 hgc hhc hbC.continuous rfl rfl hQg0 hQh0 iQg iQh sQh2 sQg2 mono hKb'
   fin_cases i
   · exact c0
   · exact c1

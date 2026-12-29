@@ -619,7 +619,7 @@ theorem continuousRep_spec {ũ : ℝ → H} (hc : ContinuousOn ũ (Icc a b))
 
 /-- **Uniqueness of the continuous representative**: a function continuous on `[a, b]` that agrees
 a.e. on `(a, b)` with `ι ∘ u` is `G.continuousRep a b u` on `[a, b]`. -/
-theorem eqOn_continuousRep (hab : a < b) {ũ : ℝ → H} (hc : ContinuousOn ũ (Icc a b))
+theorem eqOn_continuousRep (hab : a ≠ b) {ũ : ℝ → H} (hc : ContinuousOn ũ (Icc a b))
     (hae : ũ =ᵐ[volume.restrict (Ioo a b)] (fun t ↦ G.ι (u t))) :
     EqOn (G.continuousRep a b u) ũ (Icc a b) :=
   eqOn_Icc_of_ae_eq hab (continuousRep_spec hc hae).1 hc
@@ -634,7 +634,8 @@ theorem continuousRep_congr_ae (hab : a < b) {u₁ u₂ : ℝ → V}
   by_cases hex : ∃ ũ : ℝ → H, ContinuousOn ũ (Icc a b) ∧
       ũ =ᵐ[volume.restrict (Ioo a b)] (fun t ↦ G.ι (u₁ t))
   · obtain ⟨ũ, hc, hae⟩ := hex
-    exact (G.eqOn_continuousRep hab hc hae).trans (G.eqOn_continuousRep hab hc (hae.trans e)).symm
+    exact (G.eqOn_continuousRep hab.ne hc hae).trans
+      (G.eqOn_continuousRep hab.ne hc (hae.trans e)).symm
   · have hex' : ¬∃ ũ : ℝ → H, ContinuousOn ũ (Icc a b) ∧
         ũ =ᵐ[volume.restrict (Ioo a b)] (fun t ↦ G.ι (u₂ t)) := fun ⟨ũ, hc, hae⟩ ↦
       hex ⟨ũ, hc, hae.trans e.symm⟩
@@ -665,7 +666,7 @@ theorem norm_continuousRep_sq_eq (hab : a < b)
     ‖G.continuousRep a b u t‖ ^ 2 =
       ‖G.continuousRep a b u s‖ ^ 2 + 2 * ∫ τ in s..t, w τ (u τ) := by
   obtain ⟨ũ, hc, hae, hE⟩ := h.exists_continuousOn_norm_sq_eq hab
-  have heq := G.eqOn_continuousRep hab hc hae
+  have heq := G.eqOn_continuousRep hab.ne hc hae
   rw [heq ht, heq hs]
   exact hE s hs t ht
 

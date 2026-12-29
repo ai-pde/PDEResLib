@@ -637,7 +637,7 @@ theorem exists_signedWeakCollision_schwartz_trilinear
       unfold angularRemainder
       rw [← smul_add, hd]
       simp only [add_apply]
-      split_ifs <;> abel
+      split_ifs <;> abel_nf
     simp only [R, hr, integral_add (hrem T p) (hrem U p), hd, add_apply]
     abel
   have hs (r : ℝ) (T : 𝓢(Vel d, ℂ)) (p : Vel d × Vel d) : R (r • T) p = r • R T p := by

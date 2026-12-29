@@ -56,12 +56,12 @@ theorem inner_A_left (k : Fin n) (x : Sp n) (u v : St m) :
   ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1 (S.isSelfAdjoint_A k x) u v
 
 /-- `∂ᵥ (Aₖ V) = (∂ᵥAₖ) V + Aₖ ∂ᵥV`. -/
-theorem fderiv_A_apply_apply (k : Fin n) {V : Sp n → St m} (hV : ContDiff ℝ ∞ V)
+theorem fderiv_A_apply_apply (k : Fin n) {V : Sp n → St m} (hV : Differentiable ℝ V)
     (x v : Sp n) :
     fderiv ℝ (fun y ↦ S.A k y (V y)) x v =
       fderiv ℝ (S.A k) x v (V x) + S.A k x (fderiv ℝ V x v) := by
   have hA : DifferentiableAt ℝ (S.A k) x := (S.contDiff_A k).differentiable (by simp) x
-  have hVd : DifferentiableAt ℝ V x := hV.differentiable (by simp) x
+  have hVd : DifferentiableAt ℝ V x := hV x
   set R := ContinuousLinearMap.restrictScalarsL ℂ (St m) (St m) ℝ ℝ
   have hg := (R.hasFDerivAt.comp x hA.hasFDerivAt).clm_apply hVd.hasFDerivAt
   rw [show (fun y ↦ S.A k y (V y)) = fun y ↦ ((R ∘ S.A k) y) (V y) from rfl, hg.fderiv]
@@ -74,7 +74,8 @@ theorem inner_adjoint_op_eq {U V : Sp n → St m} (hU : IsTest U) (hV : IsTest V
   have hUd : Differentiable ℝ U := hU.1.differentiable (by simp)
   have hg : ∀ k, Differentiable ℝ (fun y ↦ S.A k y (V y)) := fun k ↦
     (contDiff_clm_apply_complex (S.contDiff_A k) hV.1).differentiable (by simp)
-  simp only [fun k ↦ fderiv_inner_apply ℂ (hUd x) (hg k x), fderiv_A_apply_apply S _ hV.1]
+  simp only [fun k ↦ fderiv_inner_apply ℂ (hUd x) (hg k x),
+    fderiv_A_apply_apply S _ (hV.1.differentiable (by simp))]
   simp only [op, adjoint, divA, pd, inner_neg_left, inner_neg_right, inner_add_left,
     inner_add_right, sum_inner, inner_sum, sub_apply,
     neg_apply, FunLike.coe_sum, Finset.sum_apply,

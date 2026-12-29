@@ -120,7 +120,7 @@ private lemma hasDerivAt_pbump_comp (hφ : IsBumpProfile φ) (hμ : 2 ≤ μ) {g
     HasDerivAt (fun s ↦ pbump μ φ (g s)) (μ * pbump μ (deriv φ) (g t) * g') t := by
   have hd : HasDerivAt (pbump μ φ) (deriv (pbump μ φ) (g t)) (g t) :=
     ((pbump.contDiff hφ.smooth hφ.support hμ).differentiable (by simp) _).hasDerivAt
-  rw [pbump.deriv_eq hφ.smooth hφ.support hμ] at hd
+  rw [pbump.deriv_eq (hφ.smooth.differentiable (by simp)) hφ.support hμ] at hd
   exact hd.comp t hg
 
 /-- `gbump ψs μ lam c x` equals `pbump μ (ψs i) (lam * x i - c i) * ∏ k ∈ Finset.univ.erase i,

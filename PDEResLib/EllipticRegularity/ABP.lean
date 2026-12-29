@@ -156,7 +156,7 @@ theorem ofReal_pow_le_tsum_of_cover {s S : Set E} {Γ : E → ℝ} {ρ : ℝ} (h
 
 variable (d) in
 /-- **ABP, covering form.** -/
-theorem abp_cover (hd : 0 < d) :
+theorem abp_cover (hd : d ≠ 0) :
     ∃ C : ℝ, 0 < C ∧ ∀ (g : E → ℝ), ContinuousOn g (closedBall 0 1) →
       (∀ y ∈ ball (0 : E) 3, y ∉ ball (0 : E) 1 → 0 ≤ g y) →
       ∀ {ι : Type} [Countable ι] (x ξ : ι → E) (r A : ι → ℝ),
@@ -172,7 +172,7 @@ theorem abp_cover (hd : 0 < d) :
   refine ⟨7 ^ d, by positivity, ?_⟩
   intro g hg hg0 ι _ x ξ r A hx hr hr1 hsupp hpinch hcov x₀ hx₀
   rcases le_or_gt 0 (g x₀) with h | h
-  · rw [max_eq_right (by linarith), ENNReal.ofReal_zero, zero_pow hd.ne']
+  · rw [max_eq_right (by linarith), ENNReal.ofReal_zero, zero_pow hd]
     exact bot_le
   have hs : ∀ i, ball (x i) (2 * r i) ⊆ ball 0 3 := fun i ↦ ball_subset_ball' <| by
     have := mem_ball_zero_iff.1 (hx i)

@@ -19,8 +19,7 @@ lower-integral form `‖v(y) − v(x)‖ₑ ≤ ∫⁻_{(0,1]} ‖Dv(x + t(y −
 the segment condition holds for all `x, y ∈ U` (`*_of_convex`).
 
 This is the first step of the Riesz-potential / Morrey-type estimates
-`|u(x) − u_B| ≤ C ∫_B |Du(y)| |x − y|^{1−n} dy` (Evans §5.6.2, Kentucky June 2004 Problem 1); the
-global-`C¹` version at the centre of a ball is `Morrey.abs_sub_le_integral_segment`.
+`|u(x) − u_B| ≤ C ∫_B |Du(y)| |x − y|^{1−n} dy` (Evans §5.6.2, Kentucky June 2004 Problem 1).
 -/
 
 open Set MeasureTheory intervalIntegral

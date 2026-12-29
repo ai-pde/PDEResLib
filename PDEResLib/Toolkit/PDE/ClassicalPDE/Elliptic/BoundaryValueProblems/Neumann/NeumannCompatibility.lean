@@ -32,7 +32,7 @@ theorem integral_laplacian_eq_boundary_flux (hb : IsBounded Ω)
   rw [hC1.setIntegral_laplacian_eq_inner_gradient hb hO hΩO hu]
 
 /-- **Compatibility**: a solution of `Δu = f`, `∂_νu = g` forces `∫_Ω f = ∫_∂Ω g dS`. -/
-theorem neumann_compatibility (hΩ : IsOpen Ω) (hb : IsBounded Ω)
+theorem neumann_compatibility (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
     (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
     {f g : E → ℝ} {u : E → ℝ}
     (hu : ContDiffOn ℝ 2 u O)
@@ -40,7 +40,7 @@ theorem neumann_compatibility (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     (hbc : ∀ x ∈ frontier Ω, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ = g x) :
     ∫ x in Ω, f x = ∫ x, g x ∂PDEResLib.boundaryMeasure Ω := by
   have h1 : ∫ x in Ω, f x = ∫ x in Ω, Δ u x :=
-    setIntegral_congr_fun hΩ.measurableSet fun x hx ↦ (hpde x hx).symm
+    setIntegral_congr_fun hΩ fun x hx ↦ (hpde x hx).symm
   have h2 : ∫ x, g x ∂PDEResLib.boundaryMeasure Ω =
       ∫ x, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ ∂PDEResLib.boundaryMeasure Ω :=
     setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ (hbc x hx).symm
@@ -67,8 +67,8 @@ theorem exists_continuous_no_neumann_solution (hΩ : IsOpen Ω) (hb : IsBounded 
   obtain ⟨u₀, hu₀, hpde₀, hbc₀⟩ := hall (fun _ ↦ 0) continuous_const
   obtain ⟨u₁, hu₁, hpde₁, hbc₁⟩ := hall (fun _ ↦ 1) continuous_const
   -- By neumann_compatibility, ∫_Ω f = ∫_∂Ω 1 for both
-  have e₀ := neumann_compatibility hΩ hb hC1 hO hΩO hu₀ hpde₀ hbc₀
-  have e₁ := neumann_compatibility hΩ hb hC1 hO hΩO hu₁ hpde₁ hbc₁
+  have e₀ := neumann_compatibility hΩ.measurableSet hb hC1 hO hΩO hu₀ hpde₀ hbc₀
+  have e₁ := neumann_compatibility hΩ.measurableSet hb hC1 hO hΩO hu₁ hpde₁ hbc₁
   -- Simplify the constant integrals
   simp only [integral_const, smul_eq_mul, mul_zero, mul_one, Measure.real,
     Measure.restrict_apply_univ] at e₀ e₁
@@ -79,7 +79,7 @@ theorem exists_continuous_no_neumann_solution (hΩ : IsOpen Ω) (hb : IsBounded 
 the equation over `Ω` and applying Gauss' theorem gives `∫_∂Ω g dS = ∫_Ω f + K ∫_Ω u`. For `K = 0`
 this is the compatibility condition `∫_Ω f = ∫_∂Ω g dS`; for `K ≠ 0` it determines the mean of `u`
 instead. -/
-theorem neumann_compatibility_helmholtz (hΩ : IsOpen Ω) (hb : IsBounded Ω)
+theorem neumann_compatibility_helmholtz (hΩ : MeasurableSet Ω) (hb : IsBounded Ω)
     (hC1 : PDEResLib.HasCkBoundary 1 Ω) {O : Set E} (hO : IsOpen O) (hΩO : closure Ω ⊆ O)
     {K : ℝ} {f g : E → ℝ} {u : E → ℝ}
     (hu : ContDiffOn ℝ 2 u O)
@@ -93,7 +93,7 @@ theorem neumann_compatibility_helmholtz (hΩ : IsOpen Ω) (hb : IsBounded Ω)
   have hIlap : IntegrableOn (Δ u) Ω :=
     ((hlap.mono hΩO).integrableOn_compact hK).mono_set subset_closure
   have h1 : ∫ x in Ω, f x = ∫ x in Ω, (Δ u x - K * u x) :=
-    setIntegral_congr_fun hΩ.measurableSet fun x hx ↦ (hpde x hx).symm
+    setIntegral_congr_fun hΩ fun x hx ↦ (hpde x hx).symm
   have h2 : ∫ x, g x ∂PDEResLib.boundaryMeasure Ω =
       ∫ x, ⟪gradient u x, PDEResLib.outwardNormal Ω x⟫ ∂PDEResLib.boundaryMeasure Ω :=
     setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx ↦ (hbc x hx).symm

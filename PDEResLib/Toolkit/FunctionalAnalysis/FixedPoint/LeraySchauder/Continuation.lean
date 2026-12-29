@@ -41,9 +41,9 @@ open FixedPoint.Schaefer
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
 /-- The radial retraction is the identity on the closed ball of radius `M`. -/
-theorem radialRetraction_eq_self {M : ℝ} {x : X} (hx : ‖x‖ ≤ M) (hM : 0 < M) :
+theorem radialRetraction_eq_self {M : ℝ} {x : X} (hx : ‖x‖ ≤ M) (hM : M ≠ 0) :
     radialRetraction M x = x := by
-  simp [radialRetraction, max_eq_right hx, div_self hM.ne']
+  simp [radialRetraction, max_eq_right hx, div_self hM]
 
 /-- The radial retraction sends points outside the ball to the sphere of radius `M`. -/
 theorem norm_radialRetraction_of_le {M : ℝ} {x : X} (hx : M ≤ ‖x‖) (hM : 0 < M) :
@@ -117,7 +117,7 @@ theorem exists_mem_ball_fixedPoint_of_homotopy {M : ℝ} (hM : 0 < M) {H : X × 
       rw [← hx, hGp]
       simpa using hp
     linarith
-  have hρx : ρ x = x := radialRetraction_eq_self hxlt.le hM
+  have hρx : ρ x = x := radialRetraction_eq_self hxlt.le hM.ne'
   have hxS : x ∈ S := ⟨mem_closedBall_zero_iff.mpr hxlt.le, φ x, hφI x, by
     have := hx
     simp only [hGdef, hρx] at this

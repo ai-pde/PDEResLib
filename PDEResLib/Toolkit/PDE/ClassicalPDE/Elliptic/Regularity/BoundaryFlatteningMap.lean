@@ -224,7 +224,7 @@ theorem shearCLM_apply (ℓ : (Fin n → ℝ) →L[ℝ] ℝ) (h : E n) (i : Fin 
   split_ifs <;> rfl
 
 /-- `DΦ(x) = shearCLM (Dγ(x'))`. -/
-theorem hasFDerivAt_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : ContDiff ℝ 1 γ) (x : E n) :
+theorem hasFDerivAt_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Differentiable ℝ γ) (x : E n) :
     HasFDerivAt (flatten x0 γ) (shearCLM (fderiv ℝ γ (Fin.init x))) x := by
   refine hasFDerivAt_pi'' fun i ↦ ?_
   have hproj : (ContinuousLinearMap.proj i).comp (shearCLM (fderiv ℝ γ (Fin.init x))) =
@@ -242,7 +242,7 @@ theorem hasFDerivAt_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Con
       rw [flatten_last, initCLM_apply]
     rw [h1]
     have hγ' : HasFDerivAt γ (fderiv ℝ γ (Fin.init x)) (initCLM n x) :=
-      ((hγ.differentiable one_ne_zero) _).hasFDerivAt
+      (hγ _).hasFDerivAt
     exact (hasFDerivAt_apply (Fin.last n) x).sub (hγ'.comp x (initCLM n).hasFDerivAt)
   · simp only [hi, ite_false]
     have h1 : (fun x : E n ↦ flatten x0 γ x i) = fun x ↦ x i - x0 i := by
@@ -282,14 +282,15 @@ theorem det_shearCLM (ℓ : (Fin n → ℝ) →L[ℝ] ℝ) : (shearCLM ℓ).det 
   exact det_shearMatrix ℓ
 
 /-- **`|det DΦ| = 1`.** -/
-theorem abs_det_fderiv_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : ContDiff ℝ 1 γ) (x : E n) :
+theorem abs_det_fderiv_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ}
+    (hγ : Differentiable ℝ γ) (x : E n) :
     |(fderiv ℝ (flatten x0 γ) x).det| = 1 := by
   rw [(hasFDerivAt_flatten x0 hγ x).fderiv, det_shearCLM, abs_one]
 
 /-! ### `Φ` preserves Lebesgue measure -/
 
 /-- **Change of variables with `|det DΦ| = 1`**: `∫⁻ y, g y = ∫⁻ x, g (Φ x)`. -/
-theorem lintegral_comp_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : ContDiff ℝ 1 γ)
+theorem lintegral_comp_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Differentiable ℝ γ)
     (g : E n → ENNReal) : ∫⁻ x, g (flatten x0 γ x) = ∫⁻ y, g y := by
   have h := lintegral_image_eq_lintegral_abs_det_fderiv_mul (μ := volume) MeasurableSet.univ
     (fun x _ ↦ (hasFDerivAt_flatten x0 hγ x).hasFDerivWithinAt)
@@ -304,7 +305,8 @@ theorem measurePreserving_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ
     MeasurePreserving (flatten x0 γ) volume volume := by
   refine ⟨measurable_flatten x0 hγ.continuous, ?_⟩
   ext s hs
-  have hc := lintegral_comp_flatten x0 hγ (s.indicator (1 : E n → ENNReal))
+  have hc := lintegral_comp_flatten x0 (hγ.differentiable one_ne_zero)
+    (s.indicator (1 : E n → ENNReal))
   rw [Measure.map_apply (measurable_flatten x0 hγ.continuous) hs,
     ← lintegral_indicator_one (measurable_flatten x0 hγ.continuous hs),
     ← lintegral_indicator_one hs,

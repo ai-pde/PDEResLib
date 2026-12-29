@@ -32,7 +32,7 @@ functions):
 * `HasCkBoundary.inner_trace_trace_eq_setIntegral`: **the boundary pairing as a volume integral**:
   for a `C¹` field `α` with `⟪α, ν⟫ = 1` on `∂Ω` and `u, v ∈ W^{1,2}(Ω; F)` (Hilbert `F`),
   `⟪trace u, trace v⟫_{L²(σ)} = ∫_Ω (⟪Du(α), v⟫ + ⟪u, Dv(α)⟫ + div α ⟪u, v⟫)`.
-* `HasCkBoundary.setIntegral_bilinear_weakFDeriv_field_add_eq_zero_of_trace_eq_zero`: the
+* `HasCkBoundary.setIntegral_bilinear_weakFDeriv_field_eq_of_trace_eq_zero`: the
   volume form vanishes when `trace u = 0`.
 * Helpers: `WkpSpace.fderivLpCLM` (the weak differential `W^{k,p} → Lᵖ(Ω; E →L[ℝ] F)` as a
   continuous linear map, `k ≥ 1`), `continuous_integral_apply_of_memLp` (`f ↦ ∫ K f` is continuous

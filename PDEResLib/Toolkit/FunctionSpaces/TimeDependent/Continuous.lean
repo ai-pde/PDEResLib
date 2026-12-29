@@ -83,10 +83,10 @@ namespace TimeDependent
 omit [NormedSpace ℝ X] [CompleteSpace X] in
 /-- **Uniqueness of the continuous representative**: two functions continuous on `[a, b]` that
 agree a.e. on `(a, b)` agree on `[a, b]`. -/
-theorem eqOn_Icc_of_ae_eq (hab : a < b) {f g : ℝ → X} (hf : ContinuousOn f (Icc a b))
+theorem eqOn_Icc_of_ae_eq (hab : a ≠ b) {f g : ℝ → X} (hf : ContinuousOn f (Icc a b))
     (hg : ContinuousOn g (Icc a b)) (hfg : f =ᵐ[volume.restrict (Ioo a b)] g) :
     EqOn f g (Icc a b) :=
-  Measure.eqOn_Icc_of_ae_eq volume hab.ne (by rwa [← restrict_Ioo_eq_restrict_Icc]) hf hg
+  Measure.eqOn_Icc_of_ae_eq volume hab (by rwa [← restrict_Ioo_eq_restrict_Icc]) hf hg
 
 omit [CompleteSpace X] in
 /-- **The pointwise bound, `L¹` form**: if `ũ = u` a.e. on `(a, b)` and
@@ -195,7 +195,7 @@ private theorem eq_of_ae_eq' (hab : a < b) {f g : C(Icc a b, X)} {u : ℝ → X}
     (hf : IccExtend hab.le f =ᵐ[volume.restrict (Ioo a b)] u)
     (hg : IccExtend hab.le g =ᵐ[volume.restrict (Ioo a b)] u) : f = g := by
   ext ⟨t, ht⟩
-  have h := eqOn_Icc_of_ae_eq hab (continuous_IccExtend_iff.2 f.continuous).continuousOn
+  have h := eqOn_Icc_of_ae_eq hab.ne (continuous_IccExtend_iff.2 f.continuous).continuousOn
     (continuous_IccExtend_iff.2 g.continuous).continuousOn (hf.trans hg.symm) ht
   rwa [IccExtend_of_mem _ _ ht, IccExtend_of_mem _ _ ht] at h
 
@@ -257,7 +257,7 @@ theorem eq_continuousRep_of_ae_eq (hab : a < b) {u : W^{1,p}(a, b; X)} {g : C(Ic
 theorem continuousRep_apply_eq (hab : a < b) {u : W^{1,p}(a, b; X)} {ũ : ℝ → X}
     (hc : ContinuousOn ũ (Icc a b)) (hũ : ũ =ᵐ[volume.restrict (Ioo a b)] u) (t : Icc a b) :
     continuousRep hab u t = ũ t := by
-  have h := eqOn_Icc_of_ae_eq hab
+  have h := eqOn_Icc_of_ae_eq hab.ne
     (continuous_IccExtend_iff.2 (continuousRep hab u).continuous).continuousOn hc
     ((continuousRep_ae_eq hab u).trans hũ.symm) t.property
   rwa [IccExtend_of_mem _ _ t.property] at h

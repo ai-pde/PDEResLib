@@ -219,7 +219,8 @@ theorem intervalIntegral_mem_sigma {r a b : ℝ} {g : ℝ → VectorField d r}
 /-- **Pointwise ⇒ strong**: a pointwise solution of the abstract problem (primitive identity in
 `V' = (H^{s+1}_σ)'`) is a strong solution in `H^{s−1}`. -/
 theorem isLinEulerSolution_of_pointwise (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T : ℝ}
-    {v : ℝ → Solenoidal d s} (hv : StronglyMeasurable v) {K : ℝ} (hK : ∀ t, ‖v t‖ ≤ K)
+    {v : ℝ → Solenoidal d s} (hv : AEStronglyMeasurable v (volume.restrict (Set.Ioc 0 T))) {K : ℝ}
+    (hK : ∀ t, ‖v t‖ ≤ K)
     {f : ℝ → Solenoidal d s} (hf : MemLp f 2 (volume.restrict (Ioc 0 T))) (u₀ : Solenoidal d s)
     {u : ℝ → Solenoidal d s}
     (hu : IsPointwiseSolutionHyperbolic (solenoidalTriple d s) (linEulerForm hs v) f u₀ T u) :
@@ -252,7 +253,7 @@ theorem isLinEulerSolution_of_pointwise (hs : (Fintype.card d : ℝ) / 2 + 1 < s
       simp only [linEulerRhs, Function.comp_apply]
     rw [he]
     exact hc.comp_aestronglyMeasurable
-      (hv.aestronglyMeasurable.prodMk (hu.aestronglyMeasurable.prodMk hf.aestronglyMeasurable))
+      (hv.prodMk (hu.aestronglyMeasurable.prodMk hf.aestronglyMeasurable))
   have hRi : IntegrableOn (linEulerRhs hs v f u) (Ioc 0 T) := by
     refine Integrable.mono' ((hui.norm.const_mul (transportConst d (s - 1) * K)).add hfi.norm) hRm
       (.of_forall fun t ↦ ?_)
@@ -328,7 +329,7 @@ theorem linEuler_existence (hd : 2 ≤ Fintype.card d) (hs : (Fintype.card d : �
   have hγ : |transportEnergyConst d hs * K| = transportEnergyConst d hs * K :=
     abs_of_nonneg (mul_nonneg (transportEnergyConst_nonneg hs) ((norm_nonneg _).trans (hK 0)))
   rw [hγ] at hbd
-  exact ⟨u, isLinEulerSolution_of_pointwise hs hv hK hf u₀ hu, hbd⟩
+  exact ⟨u, isLinEulerSolution_of_pointwise hs hv.aestronglyMeasurable hK hf u₀ hu, hbd⟩
 
 end LinEulerTheorem
 

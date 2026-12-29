@@ -4,9 +4,6 @@ import PDEResLib.KineticTheory.Landau.Implosion.Bridge.Density
 /-!
 # Representation of part B's spaces, step 4: smooth elements and their norms
 
-* `lintegral_le_of_ofRad`: an abstract Fatou lemma for pointwise values `X ↦ ρ_X(L_X x)` of
-  elements of `X^{2k}_{ℂ,η}`, from the bound on radial test fields;
-* `lintegral_gradSq_repr_le`: `∫ ⟨X⟩^{2n+η}|∇ⁿ repr x|² ≲ ‖x‖²_{X^{2k}}` (`n + 6 ≤ 2k`);
 * `IsSmoothX`: `x ∈ X^{2k}_{ℂ,η}` lies in every `X^{2k'}_{ℂ,η}` (as for the unstable modes,
   part B `unstable_smooth`);
 * **the representation theorem** for smooth elements (`IsSmoothX.contDiff_repr`,
@@ -67,7 +64,7 @@ theorem lapIter_embL_reSt5 {f : R3 → St5} (hf : ContDiff ℝ ∞ f) (m : ℕ) 
   exact congrFun h X
 
 /-- The density of part C's `X^{2k₀}_η` norm of `Re f` is at most part B's density of `f`. -/
-theorem xnDens_st5ToMacro_le {f : R3 → St5} (hf : ContDiff ℝ ∞ f) {ϖ₀ : ℝ} (hϖ₀ : 0 < ϖ₀)
+theorem xnDens_st5ToMacro_le {f : R3 → St5} (hf : ContDiff ℝ ∞ f) {ϖ₀ : ℝ} (hϖ₀ : 0 ≤ ϖ₀)
     (k₀ : ℕ) (X : R3) :
     xnDens w.toSpatialWeight (2 * k₀) η ϖ₀ (st5ToMacro f) (st5ToMacro f) X ≤
       densK w η ϖ₀ k₀ X (lapB k₀ f X) (f X) := by
@@ -89,11 +86,11 @@ theorem xnDens_st5ToMacro_le {f : R3 → St5} (hf : ContDiff ℝ ∞ f) {ϖ₀ :
   have e1 : 0 ≤ wNormSq (embL (reSt5 (lapB k₀ f X))) := wNormSq_nonneg _
   have e2 : 0 ≤ wNormSq (embL (reSt5 (f X))) := wNormSq_nonneg _
   have := mul_le_mul_of_nonneg_left h1 (mul_nonneg hφ hj)
-  have := mul_le_mul_of_nonneg_left h2 (mul_nonneg hϖ₀.le hj)
+  have := mul_le_mul_of_nonneg_left h2 (mul_nonneg hϖ₀ hj)
   nlinarith
 
-/-- If `0 < ϖ₀` and `A` is smooth, then `xnDens Wt n η ϖ₀ A A X` is nonnegative. -/
-theorem xnDens_nonneg (Wt : SpatialWeight) (n : ℕ) {ϖ₀ : ℝ} (hϖ₀ : 0 < ϖ₀) (A : MacroField)
+/-- If `0 ≤ ϖ₀` and `A` is smooth, then `xnDens Wt n η ϖ₀ A A X` is nonnegative. -/
+theorem xnDens_nonneg (Wt : SpatialWeight) (n : ℕ) {ϖ₀ : ℝ} (hϖ₀ : 0 ≤ ϖ₀) (A : MacroField)
     (hA : ContDiff ℝ ∞ A) (X : R3) : 0 ≤ xnDens Wt n η ϖ₀ A A X := by
   have ht : 0 ≤ topPair n A A X := by
     have h := topPair_eq hA hA n X
@@ -129,12 +126,12 @@ theorem xnNorm_st5ToMacro_repr_le {k₀ : ℕ} (hk0 : 1 ≤ k₀) (hkk : 2 * k�
     exact Finset.sum_congr rfl fun i _ ↦ (iteratedFDeriv_repr_apply _ (by omega) x X).symm
   simp_rw [e] at hF
   have hA : ContDiff ℝ ∞ (st5ToMacro (repr x)) := reSt5.contDiff.comp hs
-  have h0 := xnDens_nonneg (η := η) w.toSpatialWeight (2 * k₀) hϖ₀ _ hA
+  have h0 := xnDens_nonneg (η := η) w.toSpatialWeight (2 * k₀) hϖ₀.le _ hA
   have hle : ∫⁻ X, ENNReal.ofReal (xnDens w.toSpatialWeight (2 * k₀) η ϖ₀ (st5ToMacro (repr x))
       (st5ToMacro (repr x)) X) ≤ ENNReal.ofReal (‖inclK w η hϖ₀ hϖ
         (by omega : 2 * k₀ ≤ 2 * k) x‖ ^ 2) :=
     (lintegral_mono fun X ↦ ENNReal.ofReal_le_ofReal
-      (xnDens_st5ToMacro_le hs hϖ₀ k₀ X)).trans hF
+      (xnDens_st5ToMacro_le hs hϖ₀.le k₀ X)).trans hF
   rw [XnNorm, XnInner_eq_integral, integral_eq_lintegral_of_nonneg_ae
     (Eventually.of_forall h0) (continuous_xnDens _ _ _ _ hA hA).aestronglyMeasurable]
   refine (Real.sqrt_le_sqrt (ENNReal.toReal_le_of_le_ofReal (by positivity) hle)).trans ?_

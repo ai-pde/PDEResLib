@@ -16,7 +16,7 @@ inequality `‖K ∗ g‖₂ ≤ ‖K‖₁ ‖g‖₂`). If moreover `a(x) → 
 
 The proof follows the hint of the source problem: `T` is the operator-norm limit of the operators
 `g ↦ (χ_R a)(K_j ∗ g)` with `χ_R` a smooth cutoff equal to `1` on `B(0,R)` and `K_j` continuous
-with compact support, `‖K − K_j‖₁ → 0` (`Top_sub_norm_le`). For continuous compactly supported
+with compact support, `‖K − K_j‖₁ → 0` (`norm_Top_sub_le`). For continuous compactly supported
 `χ` and `K'`, the operator `g ↦ χ (K' ∗ g)` is compact by the Arzelà–Ascoli theorem: on the
 compact support of `χ` the functions `χ (K' ∗ g)`, `‖g‖₂ ≤ 1`, are uniformly bounded and
 equicontinuous (`|(K' ∗ g)(x) − (K' ∗ g)(x')| ≤ ‖K'(x−·) − K'(x'−·)‖₂ ‖g‖₂`), hence relatively
@@ -133,13 +133,13 @@ theorem eLpNorm_Tfun_le {a K g : G → ℝ} {M : ℝ}
   exact mul_le_mul_right (eLpNorm_conv_le hK hg) _
 
 /-- The function `Tfun a K g` is almost everywhere strongly measurable. -/
-theorem aestronglyMeasurable_Tfun {a K g : G → ℝ} (ha : Measurable a)
+theorem aestronglyMeasurable_Tfun {a K g : G → ℝ} (ha : AEStronglyMeasurable a)
     (hK : AEStronglyMeasurable K volume) (hg : AEStronglyMeasurable g volume) :
     AEStronglyMeasurable (Tfun a K g) volume :=
-  ha.aestronglyMeasurable.mul (aestronglyMeasurable_conv hK hg)
+  ha.mul (aestronglyMeasurable_conv hK hg)
 
 /-- The operator `Tfun` maps `L²` to `L²`. -/
-theorem memLp_Tfun {a K g : G → ℝ} {M : ℝ} (ha : Measurable a) (haM : ∀ x, |a x| ≤ M)
+theorem memLp_Tfun {a K g : G → ℝ} {M : ℝ} (ha : AEStronglyMeasurable a) (haM : ∀ x, |a x| ≤ M)
     (hK : Integrable K volume) (hg : MemLp g 2 volume) : MemLp (Tfun a K g) 2 volume :=
   (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <| (eLpNorm_Tfun_le
     (aestronglyMeasurable_Tfun ha hK.1 hg.aestronglyMeasurable) haM hK.1
@@ -154,7 +154,7 @@ variable {a K : EuclideanSpace ℝ (Fin n) → ℝ} {M : ℝ} (ha : Measurable a
 
 /-- The linear map `g ↦ a (K ∗ g)` on `L²`. -/
 noncomputable def TopLin : Lp ℝ 2 (volume : Measure G) →ₗ[ℝ] Lp ℝ 2 (volume : Measure G) where
-  toFun g := (memLp_Tfun ha haM hK (Lp.memLp g)).toLp
+  toFun g := (memLp_Tfun ha.aestronglyMeasurable haM hK (Lp.memLp g)).toLp
   map_add' g₁ g₂ := by
     rw [← MemLp.toLp_add]
     refine MemLp.toLp_congr _ _ ?_
@@ -177,12 +177,12 @@ theorem norm_TopLin_le (g : Lp ℝ 2 (volume : Measure G)) :
     ‖(TopLin ha haM hK g : Lp ℝ 2 (volume : Measure G))‖ ≤
     M * (eLpNorm K 1 volume).toReal * ‖g‖ := by
   have hM : 0 ≤ M := (abs_nonneg _).trans (haM 0)
-  change ‖MemLp.toLp (Tfun a K g) (memLp_Tfun ha haM hK (Lp.memLp g))‖ ≤
+  change ‖MemLp.toLp (Tfun a K g) (memLp_Tfun ha.aestronglyMeasurable haM hK (Lp.memLp g))‖ ≤
     M * (eLpNorm K 1 volume).toReal * ‖g‖
   rw [Lp.norm_toLp, Lp.norm_def]
   have hg := Lp.aestronglyMeasurable g
   have h := eLpNorm_Tfun_le
-    (aestronglyMeasurable_Tfun ha hK.1 hg) haM hK.1 hg
+    (aestronglyMeasurable_Tfun ha.aestronglyMeasurable hK.1 hg) haM hK.1 hg
   have hne : ENNReal.ofReal M * (eLpNorm K 1 volume * eLpNorm (g : G → ℝ) 2 volume) ≠ ∞ :=
     ENNReal.mul_ne_top ENNReal.ofReal_ne_top
       (ENNReal.mul_ne_top (memLp_one_iff_integrable.mpr hK).eLpNorm_ne_top
@@ -197,12 +197,12 @@ noncomputable def Top : Lp ℝ 2 (volume : Measure G) →L[ℝ] Lp ℝ 2 (volume
 
 /-- The bounded operator `Top` takes `g` to the class of `Tfun a K g`. -/
 theorem Top_apply (g : Lp ℝ 2 (volume : Measure G)) :
-    Top ha haM hK g = (memLp_Tfun ha haM hK (Lp.memLp g)).toLp := rfl
+    Top ha haM hK g = (memLp_Tfun ha.aestronglyMeasurable haM hK (Lp.memLp g)).toLp := rfl
 
 /-- The operator `Top` is represented by `Tfun`. -/
 theorem coeFn_Top (g : Lp ℝ 2 (volume : Measure G)) :
     (Top ha haM hK g : G → ℝ) =ᵐ[volume] Tfun a K g :=
-  MemLp.coeFn_toLp (memLp_Tfun ha haM hK (Lp.memLp g))
+  MemLp.coeFn_toLp (memLp_Tfun ha.aestronglyMeasurable haM hK (Lp.memLp g))
 
 /-- `‖T‖ ≤ ‖a‖_∞ ‖K‖₁`. -/
 theorem norm_Top_le :
@@ -293,17 +293,18 @@ section Multiplier
 variable {a : EuclideanSpace ℝ (Fin n) → ℝ} {M : ℝ}
 
 /-- Multiplication by a function bounded by `M` has norm at most `M` on `L²`. -/
-theorem eLpNorm_mul_le (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) {g : G → ℝ}
+theorem eLpNorm_mul_le (ha : AEStronglyMeasurable a) (haM : ∀ x, |a x| ≤ M) {g : G → ℝ}
     (hg : AEStronglyMeasurable g volume) :
     eLpNorm (fun x ↦ a x * g x) 2 volume ≤
       ENNReal.ofReal M * eLpNorm g 2 volume := by
-  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (ha.aestronglyMeasurable.mul hg)
+  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (ha.mul hg)
     (g := g) (Filter.Eventually.of_forall fun x ↦ ?_) _
   rw [Pi.mul_apply, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
   exact mul_le_mul_of_nonneg_right (haM x) (abs_nonneg _)
 
 /-- Multiplication by a bounded function maps `L²` to `L²`. -/
-theorem memLp_mul (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) {g : G → ℝ} (hg : MemLp g 2 volume) :
+theorem memLp_mul (ha : AEStronglyMeasurable a) (haM : ∀ x, |a x| ≤ M) {g : G → ℝ}
+    (hg : MemLp g 2 volume) :
     MemLp (fun x ↦ a x * g x) 2 volume :=
   (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
     (eLpNorm_mul_le ha haM hg.aestronglyMeasurable).trans_lt
@@ -313,7 +314,8 @@ theorem memLp_mul (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) {g : G → ℝ}
 noncomputable def MulOp (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) :
     Lp ℝ 2 (volume : Measure G) →L[ℝ] Lp ℝ 2 (volume : Measure G) :=
   LinearMap.mkContinuous
-    { toFun := fun g ↦ MemLp.toLp (fun x ↦ a x * g x) (memLp_mul ha haM (Lp.memLp g))
+    { toFun := fun g ↦
+    MemLp.toLp (fun x ↦ a x * g x) (memLp_mul ha.aestronglyMeasurable haM (Lp.memLp g))
       map_add' := fun g₁ g₂ ↦ by
         rw [← MemLp.toLp_add]
         refine MemLp.toLp_congr _ _ ?_
@@ -328,17 +330,18 @@ noncomputable def MulOp (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) :
         ring }
     M (fun g ↦ by
       have hM : 0 ≤ M := (abs_nonneg _).trans (haM 0)
-      change ‖MemLp.toLp (fun x ↦ a x * g x) (memLp_mul ha haM (Lp.memLp g))‖ ≤ M * ‖g‖
+      change ‖MemLp.toLp (fun x ↦ a x * g x) (memLp_mul ha.aestronglyMeasurable haM (Lp.memLp g))‖ ≤
+        M * ‖g‖
       rw [Lp.norm_toLp, Lp.norm_def]
       have h := ENNReal.toReal_mono
         (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (Lp.memLp g).eLpNorm_ne_top)
-        (eLpNorm_mul_le ha haM (Lp.aestronglyMeasurable g))
+        (eLpNorm_mul_le ha.aestronglyMeasurable haM (Lp.aestronglyMeasurable g))
       rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal hM] at h)
 
 /-- The multiplication operator is represented by the product `a g`. -/
 theorem coeFn_MulOp (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) (g : Lp ℝ 2 (volume : Measure G)) :
     (MulOp ha haM g : G → ℝ) =ᵐ[volume] fun x ↦ a x * g x :=
-  MemLp.coeFn_toLp (memLp_mul ha haM (Lp.memLp g))
+  MemLp.coeFn_toLp (memLp_mul ha.aestronglyMeasurable haM (Lp.memLp g))
 
 /-- `T_{a χ, K} = M_a ∘ T_{χ, K}`. -/
 theorem Top_mul_eq_comp (ha : Measurable a) (haM : ∀ x, |a x| ≤ M)

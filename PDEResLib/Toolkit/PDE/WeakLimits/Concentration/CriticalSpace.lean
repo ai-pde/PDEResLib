@@ -99,12 +99,12 @@ omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
 theorem MemLp.of_support_subset_isCompact [IsFiniteMeasureOnCompacts μ] {G H : Type*}
     [NormedAddCommGroup G] [NormedAddCommGroup H] {p q : ℝ≥0∞} (hp0 : p ≠ 0) (hpq : p ≤ q)
     {u : E → G} (hu : MemLp u q μ) {f : E → H} (hf : AEStronglyMeasurable f μ) {K : Set E}
-    (hK : IsCompact K) (hfK : Function.support f ⊆ K) {C : ℝ} (hC : ∀ x, ‖f x‖ ≤ C * ‖u x‖) :
+    (hK : IsCompact K) (hfK : Function.support f ⊆ K) {C : ℝ} (hC : ∀ᵐ x ∂μ, ‖f x‖ ≤ C * ‖u x‖) :
     MemLp f p μ := by
   have : IsFiniteMeasure (μ.restrict K) := ⟨by
     rw [Measure.restrict_apply_univ]; exact hK.measure_lt_top⟩
   have h1 : MemLp f p (μ.restrict K) :=
-    ((hu.of_le_mul hf (.of_forall hC)).restrict K).mono_exponent hpq
+    ((hu.of_le_mul hf hC).restrict K).mono_exponent hpq
   rw [memLp_iff_eLpNorm_of_ne_zero hp0, ← eLpNorm_restrict_eq_of_support_subset hf hfK]
   exact h1.eLpNorm_lt_top
 
@@ -120,7 +120,8 @@ theorem MemD1.memWkp_smul [IsFiniteMeasureOnCompacts μ] {p q : ℝ≥0∞} (hp0
   · rw [Opens.coe_top, Measure.restrict_univ]
     refine MemLp.of_support_subset_isCompact hp0 hpq hu.memLp
       (hφ.continuous.aestronglyMeasurable.smul hum) hφc
-      ((Function.support_smul_subset_left φ u).trans (subset_tsupport φ)) (C := C) fun x ↦ ?_
+      ((Function.support_smul_subset_left φ u).trans (subset_tsupport φ)) (C := C)
+        (.of_forall (fun x ↦ ?_))
     rw [norm_smul]
     gcongr
     exact hC x
@@ -133,7 +134,8 @@ theorem MemD1.memWkp_smul [IsFiniteMeasureOnCompacts μ] {p q : ℝ≥0∞} (hp0
       gcongr
       exact hC x
     · refine MemLp.of_support_subset_isCompact hp0 hpq hu.memLp
-        (aestronglyMeasurable_fderiv_smulRight hφ hum) hφc (fun x hx ↦ ?_) (C := M) fun x ↦ ?_
+        (aestronglyMeasurable_fderiv_smulRight hφ hum) hφc (fun x hx ↦ ?_) (C := M)
+        (.of_forall (fun x ↦ ?_))
       · by_contra hcon
         refine hx ?_
         have : fderiv ℝ φ x = 0 := by
@@ -347,13 +349,13 @@ theorem MemWkp.eLpNorm_le_weakFDeriv (hp : 1 ≤ p) (hn : 0 < finrank ℝ E)
   exact hw.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq hp hn hq
 
 /-- `W^{1,p} ⊆ D^{1,p}`, by the Sobolev inequality. -/
-theorem MemWkp.memD1 (hp : 1 ≤ p) (hn : 0 < finrank ℝ E) (hq0 : 0 < q)
+theorem MemWkp.memD1 (hp : 1 ≤ p) (hn : 0 < finrank ℝ E) (hq0 : q ≠ 0)
     (hq : (q : ℝ)⁻¹ = p⁻¹ - (finrank ℝ E : ℝ)⁻¹) {w : E → F} (hw : MemWkp μ ⊤ p 1 w) :
     MemD1 μ p q w := by
   have hD : MemLp (weakFDeriv μ ⊤ w) p μ := by
     have := hw.memLp_weakFDeriv le_rfl
     rwa [Opens.coe_top, Measure.restrict_univ] at this
-  refine ⟨(memLp_iff_eLpNorm_of_ne_zero (by exact_mod_cast hq0.ne')).2 ?_, _,
+  refine ⟨(memLp_iff_eLpNorm_of_ne_zero (by exact_mod_cast hq0)).2 ?_, _,
     hw.hasWeakFDeriv_weakFDeriv le_rfl, hD⟩
   exact (hw.eLpNorm_le_weakFDeriv hp hn hq).trans_lt
     (ENNReal.mul_lt_top ENNReal.coe_lt_top hD.eLpNorm_lt_top)

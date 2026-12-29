@@ -74,7 +74,8 @@ theorem ldx_mulX_bound : ∀ (l : List (Fin 3)) {w : Vel 3 → ℝ}, ContDiff �
         simpa using (List.perm_append_singleton (eX (dv := 3) i) (l.map eX)).symm),
         ddL_append]
       change ddL (l.map eX) (dd (eX i) (mulX w h)) = _
-      rw [dd_mulX hw hh.1, ddL_add (hh.1.mulX hd1) ((hh.1.deriv _).mulX hw)]
+      rw [dd_mulX (hw.differentiable (by simp)) hh.1,
+        ddL_add (hh.1.mulX hd1) ((hh.1.deriv _).mulX hw)]
     rw [e, Pi.add_apply, Pi.add_apply]
     have hJ : 0 ≤ bracket W ^ 4 := by have := bracket_pos W; positivity
     calc bracket W ^ 4 * |ddL (l.map eX) (mulX (dX (eX (dv := 3) i).1 w) h) Y W +

@@ -67,9 +67,10 @@ section GaussianMoment
 
 variable [Nontrivial V]
 
-omit [MeasurableSpace V] [BorelSpace V] in
+omit [MeasurableSpace V] [BorelSpace V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] in
 /-- The radial profile `y ↦ y^(d-1) • (y^a e^{-b y²})` combines into one power. -/
-private theorem radial_profile_eq {a b y : ℝ} (hy : 0 < y) :
+private theorem radial_profile_eq [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+    {a b y : ℝ} (hy : 0 < y) :
     y ^ (finrank ℝ V - 1) • (y ^ a * rexp (-b * y ^ 2)) =
       y ^ ((finrank ℝ V : ℝ) - 1 + a) * rexp (-b * y ^ (2 : ℝ)) := by
   have hd : 1 ≤ finrank ℝ V := Module.finrank_pos

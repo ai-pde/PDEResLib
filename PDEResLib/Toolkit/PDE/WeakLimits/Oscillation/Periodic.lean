@@ -30,9 +30,9 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 /-- The product of an integrable and a bounded function is integrable. -/
 private theorem integrable_smul_of_bound {E : Type*} [MeasurableSpace E] {μ : Measure E}
     {φ : E → ℝ} (hφ : Integrable φ μ) {h : E → F}
-    (hh : AEStronglyMeasurable h μ) (hM : ∀ x, ‖h x‖ ≤ M) :
+    (hh : AEStronglyMeasurable h μ) (hM : ∀ᵐ x ∂μ, ‖h x‖ ≤ M) :
     Integrable (fun x ↦ φ x • h x) μ :=
-  hφ.smul_bdd M hh (.of_forall hM)
+  hφ.smul_bdd M hh hM
 
 /-- **Weak limits of oscillating functions**: if `g` is bounded and all translates of `g` have the
 same integral `|Y| m` over a set `Y` of finite positive measure, then `g(t ·) → m` weakly-* as
@@ -46,7 +46,7 @@ theorem tendsto_integral_smul_comp_smul [CompleteSpace F] (hg : StronglyMeasurab
   have hgm (t : ℝ) (y : E) : StronglyMeasurable fun x ↦ g (t • x + y) :=
     hg.comp_measurable (by fun_prop)
   have hi (t : ℝ) (y : E) : Integrable (fun x ↦ φ x • g (t • x + y)) μ :=
-    integrable_smul_of_bound hφ (hgm t y).aestronglyMeasurable fun x ↦ hM _
+    integrable_smul_of_bound hφ (hgm t y).aestronglyMeasurable (.of_forall (fun x ↦ hM _))
   set I : ℝ → E → F := fun t y ↦ ∫ x, φ x • g (t • x + y) ∂μ
   -- the integral over `Y` of the translates is the claimed limit
   have hprod (t : ℝ) : Integrable (fun q : E × E ↦ φ q.1 • g (t • q.1 + q.2))
@@ -82,8 +82,8 @@ theorem tendsto_integral_smul_comp_smul [CompleteSpace F] (hg : StronglyMeasurab
     have e2 : I t y - I t 0 = ∫ x, (φ (x - t⁻¹ • y) - φ x) • g (t • x) ∂μ := by
       rw [e1]
       simp only [I, add_zero, sub_smul]
-      exact (integral_sub (integrable_smul_of_bound hφ' hg0 fun x ↦ hM _)
-        (integrable_smul_of_bound hφ hg0 fun x ↦ hM _)).symm
+      exact (integral_sub (integrable_smul_of_bound hφ' hg0 (.of_forall (fun x ↦ hM _)))
+        (integrable_smul_of_bound hφ hg0 (.of_forall (fun x ↦ hM _)))).symm
     have hd : Integrable (fun x ↦ φ (x - t⁻¹ • y) - φ x) μ := hφ'.sub hφ
     rw [e2]
     calc ‖∫ x, (φ (x - t⁻¹ • y) - φ x) • g (t • x) ∂μ‖

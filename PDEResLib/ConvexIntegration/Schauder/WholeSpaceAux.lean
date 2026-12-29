@@ -331,7 +331,7 @@ theorem exists_holder_pair (hn : 1 ≤ n) {α : ℝ≥0} (hα0 : 0 < α) (hα1 :
   set A' : ℝ := max A 0 with hA'
   have hA'0 : 0 ≤ A' := le_max_right _ _
   set H : ℝ := SingularIntegralHolder.holderConst n α with hHdef
-  have hH : 0 ≤ H := SingularIntegralHolder.holderConst_nonneg hα0' hα1'
+  have hH : 0 ≤ H := SingularIntegralHolder.holderConst_nonneg hα0'.le hα1'
   set C : ℝ≥0 := ⟨H * A' + 1, by positivity⟩ with hC
   refine ⟨C, fun w hw hwc ↦ ?_⟩
   set L := CZLaplacian.laplacianCoord w with hLdef

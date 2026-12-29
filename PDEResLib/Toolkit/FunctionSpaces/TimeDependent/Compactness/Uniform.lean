@@ -99,7 +99,7 @@ private theorem exists_rep (hab : a < b) (hi : IsCompactOperator i) (hj : Functi
   -- `ũ` takes values in `j '' K` on `[a, b]`
   have hmem : ∀ t ∈ Icc a b, ũ t ∈ j '' K := by
     have heq : EqOn (fun t ↦ infDist (ũ t) (j '' K)) (fun _ ↦ (0 : ℝ)) (Icc a b) := by
-      refine eqOn_Icc_of_ae_eq hab ((continuous_infDist_pt _).comp_continuousOn hcont)
+      refine eqOn_Icc_of_ae_eq hab.ne ((continuous_infDist_pt _).comp_continuousOn hcont)
         continuousOn_const (hgood.mono fun t ht ↦ ?_)
       change infDist (ũ t) (j '' K) = 0
       rw [ht.1]

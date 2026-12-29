@@ -260,7 +260,7 @@ theorem cX_add_cV (l : List Idx) : (cX l).abs + (cV l).abs = l.length := by
 
 /-- Assume `0 ≤ A`, `∀ j, 0 ≤ x j`, and `|P| ≤ A * ∑ j ∈ S, x j`. Then `P ^ 2` is bounded above by
 `A ^ 2 * (S.card * ∑ j ∈ S, x j ^ 2)`. -/
-theorem sq_le_of_abs_le_sum {ι : Type*} (S : Finset ι) {P A : ℝ} (x : ι → ℝ) (_hA : 0 ≤ A)
+theorem sq_le_of_abs_le_sum {ι : Type*} (S : Finset ι) {P A : ℝ} (x : ι → ℝ)
     (hx : ∀ j, 0 ≤ x j) (h : |P| ≤ A * ∑ j ∈ S, x j) :
     P ^ 2 ≤ A ^ 2 * (S.card * ∑ j ∈ S, x j ^ 2) := by
   have h0 : 0 ≤ ∑ j ∈ S, x j := Finset.sum_nonneg fun j _ ↦ hx j
@@ -401,7 +401,7 @@ theorem isPhaseRegular_ofFrame {s : ℝ} (hs : 0 ≤ s) {η : ℝ} {K : PhaseFn}
       refine ((le_div_iff₀' hpos).2 hstep).trans (le_of_eq ?_)
       simp only [A₀]
       field_simp
-    have hsq := sq_le_of_abs_le_sum S x (by positivity) hx hmain
+    have hsq := sq_le_of_abs_le_sum S x hx hmain
     have hV := pow_le_pow_left₀ (bracket_pos V).le (hCV X V) m
     have hjm : bracket V ^ m ≤ CV ^ m * bracket W ^ m := by rw [← mul_pow]; exact hV
     set P := pdXV α β (fun X V ↦ K X (B.Vring s X V)) X V
@@ -866,7 +866,7 @@ theorem isPhaseRegular_toFrame {s : ℝ} (hs : 0 ≤ s) (p : ℝ) {η : ℝ} {f 
     have hmain : |pdXV α β (fun X w ↦ B.Cs s X ^ p * f X (B.Ubar X + B.Cs s X • w)) X w| ≤ (A₀ *
         bracket X ^ (-(α.abs : ℝ))) * ∑ j ∈ S, x j := isPhaseRegular_toFrame_hmain B Wt rfl hcφ hS
         hKp0 rfl hcp rfl hJX hφX hφ0 h1 h2 h3 hw2 hCp hxdef
-    have hsq := sq_le_of_abs_le_sum S x (mul_nonneg hA₀ (Real.rpow_nonneg hJX.le _)) hx hmain
+    have hsq := sq_le_of_abs_le_sum S x hx hmain
     have hV := pow_le_pow_left₀ (bracket_pos w).le (hCW X w) (m + 2 * n)
     rw [mul_pow] at hV
     set P := pdXV α β (fun X w ↦ B.Cs s X ^ p * f X (B.Ubar X + B.Cs s X • w)) X w

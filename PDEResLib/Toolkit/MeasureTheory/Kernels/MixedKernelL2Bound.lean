@@ -15,9 +15,10 @@ variable {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E] [BorelSpace E]
   [SecondCountableTopology E] {μ : Measure E} [SFinite μ] [Measure.IsAddHaarMeasure μ]
   [Measure.IsNegInvariant μ]
 
+omit [μ.IsAddHaarMeasure] in
 /-- The integral with a translated weight factors into the integral of the weight and that of the
 function. -/
-private theorem lintegral_translated_weight_mul
+private theorem lintegral_translated_weight_mul [μ.IsAddLeftInvariant]
     {w : E → ℝ≥0∞} {f : E × E → ℝ≥0∞} (hw : Measurable w) (hf : Measurable f) :
     (∫⁻ z : E × E, ∫⁻ s, w (s - z.2) * f (z.1, s) ∂μ ∂μ.prod μ) =
       (∫⁻ r, w r ∂μ) * ∫⁻ z, f z ∂μ.prod μ := by
@@ -42,17 +43,18 @@ private theorem lintegral_translated_weight_mul
 
 /-- The Cauchy–Schwarz inequality for nonnegative functions. -/
 private theorem lintegral_mul_le_half_rpow {α : Type*} [MeasurableSpace α] {ν : Measure α}
-    {f g : α → ℝ≥0∞} (hf : Measurable f) (hg : Measurable g) :
+    {f g : α → ℝ≥0∞} (hf : AEMeasurable f ν) (hg : AEMeasurable g ν) :
     (∫⁻ x, f x * g x ∂ν) ≤
       (∫⁻ x, f x ^ 2 ∂ν) ^ (1 / 2 : ℝ) * (∫⁻ x, g x ^ 2 ∂ν) ^ (1 / 2 : ℝ) := by
   simpa only [ENNReal.rpow_two, Pi.mul_apply] using
     ENNReal.lintegral_mul_le_Lp_mul_Lq ν Real.HolderConjugate.two_two
-      hf.aemeasurable hg.aemeasurable
+      hf hg
 
+omit [μ.IsAddHaarMeasure] in
 /-- A uniform local L² bound controls a four-variable kernel pairing.
 The two weights are translated along opposite coordinates of the outer
 pair. The test functions depend on disjoint pairs of variables. -/
-theorem lintegral_mixed_kernel_le
+theorem lintegral_mixed_kernel_le [μ.IsAddLeftInvariant]
     {w : E → ℝ≥0∞} {f g : E × E → ℝ≥0∞} {H : (E × E) × (E × E) → ℝ≥0∞}
     (hw : Measurable w) (hf : Measurable f) (hg : Measurable g) (hH : Measurable H)
     {C : ℝ≥0∞} (hC : ∀ z : E × E, (∫⁻ k, H (z, k) ^ 2 ∂μ.prod μ) ≤ C ^ 2) :
@@ -83,8 +85,8 @@ theorem lintegral_mixed_kernel_le
       ((hw.comp (measurable_id.sub measurable_const)).pow_const _).mul
         (hg.comp (measurable_const.prodMk measurable_id))
     refine (lintegral_mul_le_half_rpow
-      (hH.comp (measurable_const.prodMk measurable_id))
-      ((h1.comp measurable_fst).mul (h2.comp measurable_snd))).trans ?_
+      (hH.comp (measurable_const.prodMk measurable_id)).aemeasurable
+      ((h1.comp measurable_fst).mul (h2.comp measurable_snd)).aemeasurable).trans ?_
     have hpow (x : ℝ≥0∞) : (x ^ 2) ^ (1 / 2 : ℝ) = x := by
       rw [← ENNReal.rpow_two, ← ENNReal.rpow_mul]; norm_num
     change (∫⁻ k : E × E, H (z, k) ^ 2 ∂μ.prod μ) ^ (1 / 2 : ℝ) *
@@ -114,8 +116,8 @@ theorem lintegral_mixed_kernel_le
       rw [lintegral_const_mul _ hm]
       gcongr
       simpa only [rpow_half_pow_two] using
-        (lintegral_mul_le_half_rpow (ν := μ.prod μ) (hf'.pow_const (1 / 2 : ℝ))
-          (hg'.pow_const (1 / 2 : ℝ)))
+        (lintegral_mul_le_half_rpow (ν := μ.prod μ) (hf'.pow_const (1 / 2 : ℝ)).aemeasurable
+          (hg'.pow_const (1 / 2 : ℝ)).aemeasurable)
     _ = _ := by
       have hF : (∫⁻ z, f' z ∂μ.prod μ) =
           (∫⁻ r, w r ∂μ) * ∫⁻ z, f z ^ 2 ∂μ.prod μ :=

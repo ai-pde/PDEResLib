@@ -57,8 +57,8 @@ def stdBackground (P : ImplodingProfile) : Background where
 theorem sibling_atScale (B : Background) (Q : CollisionOperator) {δ : ℝ}
     (h : 1 ≤ δ ^ (-ellR Q.γ B.r)) : B.Sibling (B.atScale Q δ h) := ⟨rfl, rfl⟩
 
-/-- `√3 < γ` gives `0 ≤ γ`. -/
-theorem nonneg_of_sqrt3_lt {γ : ℝ} (h : √3 < γ) : 0 ≤ γ := le_trans (Real.sqrt_nonneg 3) h.le
+/-- `√3 ≤ γ` gives `0 ≤ γ`. -/
+theorem nonneg_of_sqrt3_lt {γ : ℝ} (h : √3 ≤ γ) : 0 ≤ γ := le_trans (Real.sqrt_nonneg 3) h
 
 /-! ### The positive micro-perturbation (9.15) -/
 

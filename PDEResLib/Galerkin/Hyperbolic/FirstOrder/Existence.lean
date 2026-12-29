@@ -51,7 +51,8 @@ theorem exists_weakSolution_hyperbolic (G : GelfandTriple V H) (B : Basis G)
   have hum_bd : ∀ m, ∀ᵐ t ∂(volume.restrict (Ioc (0:ℝ) T)), ‖um m t‖ ≤ Real.sqrt C₀ := by
     intro m
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
-    exact (le_abs_self _).trans (Real.abs_le_sqrt (galerkin_hyperbolic_energy B hb hT hf u₀ (hy0 m)
+    exact (le_abs_self _).trans
+      (Real.abs_le_sqrt (galerkin_hyperbolic_energy B hb hT.le hf u₀ (hy0 m)
       (hyac m) (hyd m) t (Ioc_subset_Icc_self ht)))
   set U : ℕ → Lp H 2 (volume.restrict (Ioc (0:ℝ) T)) := fun m ↦ (hum_memLp m).toLp (um m)
   have hU : ∀ m, (U m : ℝ → H) =ᵐ[volume.restrict (Ioc (0:ℝ) T)] um m := fun m ↦
@@ -112,7 +113,7 @@ theorem exists_weakSolution_hyperbolic (G : GelfandTriple V H) (B : Basis G)
         = (∫ t in (0:ℝ)..T, φ t * ⟪f t, G.ι (B.w k)⟫) + φ 0 * ⟪u₀, G.ι (B.w k)⟫ := by
       filter_upwards [eventually_ge_atTop (k + 1)] with j hj
       rw [hℓU]
-      exact galerkin_hyperbolic_tested B hb hT hf u₀ (hyc _) (hy0 _) (hyac _) (hyd _) hφ
+      exact galerkin_hyperbolic_tested B hb hT.le hf u₀ (hyc _) (hy0 _) (hyac _) (hyd _) hφ
         (lt_of_lt_of_le (Nat.lt_of_succ_le hj) hs.le_apply)
     rw [← hℓa]
     exact tendsto_nhds_unique hlim (tendsto_const_nhds.congr' (hev.mono fun j hj ↦ hj.symm))

@@ -49,8 +49,9 @@ private theorem isClosed_unitBall : IsClosed (unitBall F ν) := by
 
 omit [InnerProductSpace ℝ F] [CompleteSpace F] in
 /-- A bounded measurable function as an element of the unit ball. -/
-private theorem memLp_of_norm_le_one {g : α → F} (hg : StronglyMeasurable g) (h : ∀ x, ‖g x‖ ≤ 1) :
-    MemLp g 2 ν := MemLp.of_bound hg.aestronglyMeasurable 1 (.of_forall h)
+private theorem memLp_of_norm_le_one {g : α → F} (hg : AEStronglyMeasurable g ν)
+    (h : ∀ᵐ x ∂ν, ‖g x‖ ≤ 1) :
+    MemLp g 2 ν := MemLp.of_bound hg 1 h
 
 omit [IsFiniteMeasure ν] in
 /-- **The Baire step.** If `⟪ψₙ, g⟫` is a Cauchy sequence for every `g` in the unit ball of `L^∞`,
@@ -92,7 +93,7 @@ private theorem exists_test {ψ : Lp F 2 ν} {A : Set α} (hA : MeasurableSet A)
   obtain ⟨g, hg, hg1, e⟩ := exists_integral_inner_eq (μ := ν.restrict A) ψ hi
   have hb (x : α) : ‖A.indicator g x‖ ≤ 1 :=
     (norm_indicator_le_norm_self g x).trans (hg1 x)
-  have hm := memLp_of_norm_le_one (ν := ν) (hg.indicator hA) hb
+  have hm := memLp_of_norm_le_one (ν := ν) (hg.indicator hA).aestronglyMeasurable (.of_forall hb)
   refine ⟨hm.toLp, ?_, ?_, ?_⟩
   · filter_upwards [hm.coeFn_toLp] with x hx
     rw [hx]

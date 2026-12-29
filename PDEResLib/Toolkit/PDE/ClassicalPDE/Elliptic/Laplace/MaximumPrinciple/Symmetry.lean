@@ -62,11 +62,12 @@ theorem mem_of_apply_mem_of_preimage_eq {A : E → E} {S : Set E} (hS : A ⁻¹'
 
 section Isometry
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [InnerProductSpace ℝ E] in
 /-- **Differentiating a symmetry identity.** If `u = u ∘ A` near a fixed point `p` of the isometry
 `A` and `v` is reversed by `A` (`A v = -v`), then the directional derivative of `u` at `p` in the
 direction `v` vanishes: `∂ᵥu(p) = -∂ᵥu(p)`. -/
-theorem fderiv_apply_eq_zero_of_eventuallyEq_comp {A : E ≃ₗᵢ[ℝ] E} {u : E → ℝ} {p v : E}
+theorem fderiv_apply_eq_zero_of_eventuallyEq_comp [NormedSpace ℝ E]
+    {A : E ≃ₗᵢ[ℝ] E} {u : E → ℝ} {p v : E}
     (hu : DifferentiableAt ℝ u p) (heq : u =ᶠ[𝓝 p] fun q ↦ u (A q)) (hp : A p = p)
     (hv : A v = -v) : fderiv ℝ u p v = 0 := by
   have hu' : HasFDerivAt u (fderiv ℝ u p) (A p) := by

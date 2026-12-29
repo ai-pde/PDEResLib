@@ -24,7 +24,7 @@ It is the restriction to open sets of a Borel measure on `E`, concentrated on `�
 * `PDEResLib.functionalMass_iUnion_le`: countable subadditivity.
 * `PDEResLib.functionalMeasure_apply_of_isOpen`: the measure of an open set is the mass of
   `L` on it.
-* `PDEResLib.abs_apply_le_mul_functionalMeasure`: `|L Φ| ≤ C |L|(V)` if `|Φ| ≤ C` and
+* `PDEResLib.ofReal_abs_apply_le_mul_functionalMeasure`: `|L Φ| ≤ C |L|(V)` if `|Φ| ≤ C` and
   `supp Φ ⊆ V`.
 * `PDEResLib.abs_apply_le_two_mul_integral`: `|L Φ| ≤ 2 ∫ |Φ| d|L|` if `|L|` is finite. (The
   constant is `1`, see `PDEResLib.abs_apply_le_integral_functionalMeasure` in

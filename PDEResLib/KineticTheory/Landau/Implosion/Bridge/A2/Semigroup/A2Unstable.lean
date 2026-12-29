@@ -5,11 +5,11 @@ import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.Representation.A2Repr
 
 The smooth elements `IsSmoothX` of `X^{2k}_{ℂ,η}` (those lying in every `X^{2k'}_{ℂ,η}`) form a
 subspace (`smoothX`). By part B's `unstable_smooth` ((4.33), from the corrected Lemma 4.8), every
-member of a Jordan chain of `L_E` at an eigenvalue `z` with `Re z > −λ_η` is smooth
-(`isSmoothX_of_chain`). Hence (`le_smoothX_of_invariant`): every finite-dimensional subspace
-`V ⊂ D(L̄_E)` invariant under `L̄_E` all of whose eigenvalues have `Re z > −λ_η` consists of smooth
-elements (generalized eigenspaces span `V`, Mathlib's `iSup_maxGenEigenspace_eq_top`). With the
-representation theorem (`A2Norm`), such `V` consists of `C^∞` fields with finite weighted norms.
+member of a Jordan chain of `L_E` at an eigenvalue `z` with `Re z > −λ_η` is smooth. Hence every
+finite-dimensional subspace `V ⊂ D(L̄_E)` invariant under `L̄_E` all of whose eigenvalues have
+`Re z > −λ_η` consists of smooth elements (generalized eigenspaces span `V`, Mathlib's
+`iSup_maxGenEigenspace_eq_top`). With the representation theorem (`A2Norm`), such `V` consists of
+`C^∞` fields with finite weighted norms.
 -/
 
 open MeasureTheory Real Set Filter Topology

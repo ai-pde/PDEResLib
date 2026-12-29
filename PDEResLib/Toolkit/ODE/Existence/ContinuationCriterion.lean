@@ -255,15 +255,15 @@ theorem exists_extension_of_mem_closedBall (hF : IsLocallyLipschitzField F t₀)
   · rw [not_le] at hst
     rw [hγβ ⟨hst.le, by linarith [hs.2]⟩, huniq s ⟨hst.le, hs.2⟩]
 
-/-- The continuation criterion for a solution staying in a compact set `K`. -/
+/-- The continuation criterion for a solution staying in a bounded set `K`. -/
 theorem exists_extension_of_mem_compact (hF : IsLocallyLipschitzField F t₀) {K : Set E}
-    (hK : IsCompact K) {T : ℝ} (hT : t₀ < T) :
+    (hK : Bornology.IsBounded K) {T : ℝ} (hT : t₀ < T) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ x : ℝ → E,
       (∀ t ∈ Ico t₀ T, HasDerivWithinAt x (F t (x t)) (Ico t₀ T) t) →
       (∀ t ∈ Ico t₀ T, x t ∈ K) →
       ∃ y : ℝ → E, EqOn y x (Ico t₀ T) ∧
         ∀ t ∈ Icc t₀ (T + δ), HasDerivWithinAt y (F t (y t)) (Icc t₀ (T + δ)) t := by
-  obtain ⟨R, hR⟩ := (isBounded_iff_subset_closedBall (0 : E)).1 hK.isBounded
+  obtain ⟨R, hR⟩ := (isBounded_iff_subset_closedBall (0 : E)).1 hK
   obtain ⟨δ, hδ, hext⟩ := exists_extension_of_mem_closedBall hF R hT
   exact ⟨δ, hδ, fun x hx hxK ↦ hext x hx (fun t ht ↦ hR (hxK t ht))⟩
 
@@ -359,7 +359,7 @@ theorem exists_forall_hasDerivWithinAt_Ici_of_bound (hF : IsLocallyLipschitzFiel
   have ht' : t₀ ≤ t := ht
   have h1 : HasDerivWithinAt (x (t + 2)) (F t (x (t + 2) t)) (Ici t₀) t :=
     (hx (t + 2) (by linarith) t ⟨ht', by linarith⟩).mono_of_mem_nhdsWithin
-      (ODE.Icc_mem_nhdsWithin_Ici_left_of_lt ht' (by linarith))
+      (ODE.Icc_mem_nhdsWithin_Ici_left_of_lt (by linarith))
   have hev : (fun s ↦ x (s + 1) s) =ᶠ[𝓝[Ici t₀] t] x (t + 2) := by
     filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (by linarith : t < t + 1)),
       self_mem_nhdsWithin] with s hs1 hs2

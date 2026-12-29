@@ -22,7 +22,7 @@ integrals so that no choice of `k` at `v = v⋆` is needed.
 * `lintegral_lintegral_eq_center`: `∫∫ G(v, v⋆) = ∫∫ G(c + u/2, c − u/2) du dc`;
 * `lintegral_kernel_mul_exchange`: the exchange identity for measurable `H ≥ 0`;
 * `map_collisionPair_eq`: the same as an equality of image measures;
-* `integral_kernel_smul_exchange`, `integrable_kernel_smul_exchange_iff`: the Bochner form, for
+* `integral_comp_collisionPair_eq`, `integrable_comp_collisionPair_iff`: the Bochner form, for
   strongly measurable `Ψ` valued in a Banach space, and the transfer of integrability.
 -/
 
@@ -190,12 +190,12 @@ theorem continuous_collisionPair : Continuous (collisionPair (d := d)) := by
   unfold collisionPair
   fun_prop
 
-/-- Assume `K.kin` is measurable, `K.ang` is measurable, `T` is continuous, and `A` is measurable.
+/-- Assume `K.kin` is measurable, `K.ang` is measurable, `T` is measurable, and `A` is measurable.
 Then `K.collisionMeasure (T ⁻¹' A)` is the integral `∫⁻ v, ∫⁻ vs, ∫⁻ σ, ENNReal.ofReal (K.B (v -
 vs) σ) * A.indicator 1 (T ((v, vs), σ)) ∂(sphereMeasure d)`. -/
 private theorem setLIntegral_preimage_eq (K : CollisionKernel d) (hk : Measurable K.kin)
     (hb : Measurable K.ang) {T : (Vel d × Vel d) × sphere (0 : Vel d) 1 →
-      (Vel d × Vel d) × (Vel d × Vel d)} (hT : Continuous T)
+      (Vel d × Vel d) × (Vel d × Vel d)} (hT : Measurable T)
     {A : Set ((Vel d × Vel d) × (Vel d × Vel d))} (hA : MeasurableSet A) :
     K.collisionMeasure (T ⁻¹' A) = ∫⁻ v, ∫⁻ vs, ∫⁻ σ, ENNReal.ofReal (K.B (v - vs) σ) *
       A.indicator 1 (T ((v, vs), σ)) ∂(sphereMeasure d) := by
@@ -204,9 +204,9 @@ private theorem setLIntegral_preimage_eq (K : CollisionKernel d) (hk : Measurabl
     (ENNReal.measurable_ofReal.comp (K.measurable_B_comp hk hb
       ((measurable_fst.comp measurable_fst).sub (measurable_snd.comp measurable_fst))
       (measurable_subtypeVal.comp measurable_snd))).mul
-      ((measurable_one.indicator hA).comp hT.measurable)
-  rw [CollisionKernel.collisionMeasure, withDensity_apply _ (hT.measurable hA),
-    ← lintegral_indicator (hT.measurable hA)]
+      ((measurable_one.indicator hA).comp hT)
+  rw [CollisionKernel.collisionMeasure, withDensity_apply _ (hT hA),
+    ← lintegral_indicator (hT hA)]
   rw [lintegral_congr fun x ↦ (show (T ⁻¹' A).indicator
       (fun x ↦ ENNReal.ofReal (K.B (x.1.1 - x.1.2) x.2)) x =
       ENNReal.ofReal (K.B (x.1.1 - x.1.2) x.2) * A.indicator 1 (T x) by
@@ -221,8 +221,8 @@ theorem map_collisionPair_eq (K : CollisionKernel d) (hk : Measurable K.kin)
   ext A hA
   rw [Measure.map_apply continuous_collisionPair.measurable hA,
     Measure.map_apply (continuous_swap.comp continuous_collisionPair).measurable hA,
-    setLIntegral_preimage_eq K hk hb continuous_collisionPair hA,
-    setLIntegral_preimage_eq K hk hb (continuous_swap.comp continuous_collisionPair) hA]
+    setLIntegral_preimage_eq K hk hb continuous_collisionPair.measurable hA,
+    setLIntegral_preimage_eq K hk hb (continuous_swap.comp continuous_collisionPair).measurable hA]
   exact lintegral_kernel_mul_exchange K hk hb (H := fun a b c e ↦ A.indicator 1 ((a, b), (c, e)))
     ((measurable_one.indicator hA).comp (by fun_prop))
 
