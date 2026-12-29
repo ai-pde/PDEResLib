@@ -4,6 +4,14 @@ import PDEResLib.EllipticRegularity.BallFamily
 import PDEResLib.EllipticRegularity.Covering.Covering
 import PDEResLib.EllipticRegularity.Covering.Euclidean
 import PDEResLib.EllipticRegularity.Covering.Parabolic
+import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.DeGiorgi.Class
+import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.DeGiorgi.Energy
+import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.DeGiorgi.Holder
+import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.DeGiorgi.Regularity
+import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.Equation.Basic
+import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.Equation.Restriction
+import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.Equation.TestFunctions
+import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.Equation.WeakInequality
 import PDEResLib.EllipticRegularity.Elliptic.Energy.Boundedness
 import PDEResLib.EllipticRegularity.Elliptic.Energy.Class
 import PDEResLib.EllipticRegularity.Elliptic.Energy.Euclidean
