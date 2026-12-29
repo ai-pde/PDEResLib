@@ -16,6 +16,8 @@ For a complex Hilbert space `F`, the norms of the Bessel potential spaces `H^s =
   `BesselPotentialSpace.norm_le_norm_rpow_mul_norm_rpow`: the interpolation inequality, for three
   elements `u ∈ H^s`, `u₁ ∈ H^{s₁}`, `u₂ ∈ H^{s₂}` which are the same tempered distribution.
 * `BesselPotentialSpace.norm_ofSchwartz_le_rpow`: the special case of Schwartz functions.
+* `BesselPotentialSpace.exists_norm_inclusion_le_add`: the inequality
+  `‖u‖_{H^r} ≤ ε ‖u‖_{H^s} + C ‖u‖_{H^t}` for `r < s` and `t ≤ s`.
 
 (Membership is automatic: `u ∈ H^{s₁} ∩ H^{s₂}` lies in `H^s` by `MemSobolev.mono`, since
 `s ≥ min s₁ s₂`.)
@@ -113,6 +115,47 @@ theorem norm_ofSchwartz_le_rpow {θ : ℝ} (s₁ s₂ : ℝ) (hθ0 : 0 ≤ θ) (
   norm_le_norm_rpow_mul_norm_rpow hθ0 hθ1 _ _ _
     ((toDistribution_ofSchwartz f).trans (toDistribution_ofSchwartz f).symm)
     ((toDistribution_ofSchwartz f).trans (toDistribution_ofSchwartz f).symm)
+
+/-- **Interpolation with a small constant**: for `r < s` and `t ≤ s` every `ε > 0` has a constant
+`C` with `‖u‖_{H^r} ≤ ε ‖u‖_{H^s} + C ‖u‖_{H^t}`. -/
+theorem exists_norm_inclusion_le_add {r s t : ℝ} (hrs : r < s) (hts : t ≤ s) {ε : ℝ}
+    (hε : 0 < ε) : ∃ C : ℝ, 0 ≤ C ∧ ∀ u : BesselPotentialSpace E F s 2,
+      ‖inclusion F hrs.le u‖ ≤ ε * ‖u‖ + C * ‖inclusion F hts u‖ := by
+  rcases le_or_gt r t with hrt | htr
+  · refine ⟨1, zero_le_one, fun u ↦ ?_⟩
+    have h1 := norm_inclusion_apply_le hrt (inclusion F hts u)
+    rw [inclusion_inclusion] at h1
+    have h2 := mul_nonneg hε.le (norm_nonneg u)
+    linarith
+  · have hst : 0 < s - t := by linarith
+    let θ : ℝ := (r - t) / (s - t)
+    have hθ0 : 0 < θ := div_pos (by linarith) hst
+    have hθ1 : 0 < 1 - θ := by
+      rw [sub_pos, div_lt_one hst]
+      linarith
+    have hr : r = θ * s + (1 - θ) * t := by
+      have h1 : θ * (s - t) = r - t := div_mul_cancel₀ _ hst.ne'
+      linarith
+    let B : ℝ := ε ^ (-θ / (1 - θ))
+    have hB : 0 < B := Real.rpow_pos_of_pos hε _
+    have hεB : ε ^ θ * B ^ (1 - θ) = 1 := by
+      rw [← Real.rpow_mul hε.le, div_mul_cancel₀ _ hθ1.ne', ← Real.rpow_add hε, add_neg_cancel,
+        Real.rpow_zero]
+    refine ⟨B, hB.le, fun u ↦ ?_⟩
+    have hu := norm_nonneg u
+    have hv := norm_nonneg (inclusion F hts u)
+    have h1 : ‖inclusion F hrs.le u‖ ≤ ‖u‖ ^ θ * ‖inclusion F hts u‖ ^ (1 - θ) := by
+      clear_value θ
+      subst hr
+      exact norm_le_norm_rpow_mul_norm_rpow hθ0.le (by linarith) _ _ _
+        (toDistribution_inclusion _ _).symm
+        ((toDistribution_inclusion _ _).trans (toDistribution_inclusion _ _).symm)
+    have h2 := Real.geom_mean_le_arith_mean2_weighted hθ0.le hθ1.le (mul_nonneg hε.le hu)
+      (mul_nonneg hB.le hv) (add_sub_cancel _ _)
+    rw [Real.mul_rpow hε.le hu, Real.mul_rpow hB.le hv, mul_mul_mul_comm, hεB, one_mul] at h2
+    have h3 := mul_nonneg hε.le hu
+    have h4 := mul_nonneg hB.le hv
+    nlinarith
 
 end BesselPotentialSpace
 

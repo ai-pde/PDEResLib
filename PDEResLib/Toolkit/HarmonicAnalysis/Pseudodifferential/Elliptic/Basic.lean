@@ -18,6 +18,8 @@ injective for large `ξ`. This file constructs a symbol `b` of order `−m` with
 
 * `IsSymbol.isSmoothingSymbol_of_eq_zero`: a symbol that vanishes for large `ξ` is smoothing.
 * `IsElliptic.exists_leftInverse`: **the inverse of an elliptic symbol** for large `ξ`.
+* `IsSymbol.exists_norm_le_mul_bracket`: a symbol of order less than `m` is small compared to
+  `⟨ξ⟩^m` for large `ξ`.
 * `IsElliptic.of_sub`: ellipticity depends only on the principal part of the symbol.
 
 ## References
@@ -59,31 +61,32 @@ variable {E F G : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 def IsElliptic [NormedSpace ℂ F] [NormedSpace ℂ G] (m : ℝ) (a : E × E → F →L[ℂ] G) : Prop :=
   ∃ c > 0, ∃ R : ℝ, ∀ z : E × E, R ≤ ‖z.2‖ → ∀ u, c * bracket z.2 ^ m * ‖u‖ ≤ ‖a z u‖
 
+/-- A symbol of order `m' < m` is small compared to `⟨ξ⟩^m` for large `ξ`. -/
+theorem IsSymbol.exists_norm_le_mul_bracket [NormedSpace ℝ F] {m m' : ℝ} {a : E × E → F}
+    (ha : IsSymbol 1 0 m' a) (hm : m' < m) {ε : ℝ} (hε : 0 < ε) :
+    ∃ R : ℝ, ∀ z : E × E, R ≤ ‖z.2‖ → ‖a z‖ ≤ ε * bracket z.2 ^ m := by
+  obtain ⟨C, hC0, hC⟩ := ha.norm_le
+  have h1 : Filter.Tendsto (fun t : ℝ ↦ C * t ^ (-(m - m'))) Filter.atTop (nhds (C * 0)) :=
+    (tendsto_rpow_neg_atTop (sub_pos.2 hm)).const_mul C
+  rw [mul_zero] at h1
+  obtain ⟨T, hT⟩ := Filter.eventually_atTop.1 (h1.eventually (ge_mem_nhds hε))
+  refine ⟨T, fun z hz ↦ (hC z).trans ?_⟩
+  have h2 := hT (bracket z.2) (hz.trans (norm_le_bracket z.2))
+  rw [neg_sub] at h2
+  calc C * bracket z.2 ^ m' = C * bracket z.2 ^ (m' - m) * bracket z.2 ^ m := by
+        rw [mul_assoc, ← Real.rpow_add (bracket_pos _), sub_add_cancel]
+    _ ≤ _ := mul_le_mul_of_nonneg_right h2 (bracket_rpow_nonneg _ _)
+
 /-- Ellipticity depends only on the principal part: a symbol that differs from an elliptic symbol of
 order `m` by a symbol of order less than `m` is elliptic. -/
 theorem IsElliptic.of_sub [NormedSpace ℂ F] [NormedSpace ℂ G] {m m' : ℝ}
     {a p : E × E → F →L[ℂ] G} (hp : IsElliptic m p)
     (h : IsSymbol 1 0 m' fun z ↦ a z - p z) (hm : m' < m) : IsElliptic m a := by
   obtain ⟨c, hc, R, hR⟩ := hp
-  obtain ⟨C, hC0, hC⟩ := h.norm_le
-  -- For large `ξ` the difference is small.
-  obtain ⟨R', hR'⟩ : ∃ R', ∀ ξ : E, R' ≤ ‖ξ‖ → C * bracket ξ ^ (m' - m) ≤ c / 2 := by
-    have h1 : Filter.Tendsto (fun t : ℝ ↦ C * t ^ (-(m - m'))) Filter.atTop (nhds (C * 0)) :=
-      (tendsto_rpow_neg_atTop (sub_pos.2 hm)).const_mul C
-    rw [mul_zero] at h1
-    obtain ⟨T, hT⟩ := Filter.eventually_atTop.1 (h1.eventually (ge_mem_nhds (half_pos hc)))
-    refine ⟨T, fun ξ hξ ↦ ?_⟩
-    have h2 := hT (bracket ξ) (hξ.trans (norm_le_bracket ξ))
-    rwa [neg_sub] at h2
+  obtain ⟨R', hR'⟩ := h.exists_norm_le_mul_bracket hm (half_pos hc)
   refine ⟨c / 2, half_pos hc, max R R', fun z hz u ↦ ?_⟩
   have h1 := hR z ((le_max_left _ _).trans hz) u
-  have h2 := hR' z.2 ((le_max_right _ _).trans hz)
-  have hb := bracket_rpow_pos z.2 m
-  have h3 : ‖a z - p z‖ ≤ c / 2 * bracket z.2 ^ m := by
-    refine (hC z).trans ?_
-    calc C * bracket z.2 ^ m' = C * bracket z.2 ^ (m' - m) * bracket z.2 ^ m := by
-          rw [mul_assoc, ← Real.rpow_add (bracket_pos _), sub_add_cancel]
-      _ ≤ _ := mul_le_mul_of_nonneg_right h2 hb.le
+  have h3 := hR' z ((le_max_right _ _).trans hz)
   have h4 : ‖p z u‖ ≤ ‖a z u‖ + ‖(a z - p z) u‖ := by
     rw [sub_apply, norm_sub_rev]
     exact norm_le_norm_add_norm_sub' _ _

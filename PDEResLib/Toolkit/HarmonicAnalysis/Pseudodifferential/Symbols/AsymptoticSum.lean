@@ -126,6 +126,10 @@ theorem highFreqCutoff_eq_zero {ε : ℝ} {ξ : E} (h : ‖ε • ξ‖ ≤ 1) :
 theorem highFreqCutoff_eq_one {ε : ℝ} {ξ : E} (h : 2 ≤ ‖ε • ξ‖) : highFreqCutoff ε ξ = 1 := by
   rw [highFreqCutoff, (lowBump E).zero_of_le_dist (by rwa [dist_zero_right]), sub_zero]
 
+/-- The cutoff is at most `1`. -/
+theorem highFreqCutoff_le_one (ε : ℝ) (ξ : E) : highFreqCutoff ε ξ ≤ 1 :=
+  sub_le_self _ (lowBump E).nonneg
+
 /-- The functions `ε⁻¹ φ(ε ξ)` with `0 < ε ≤ 1` are uniformly bounded in the symbols of order
 `1`. -/
 theorem hasSymbolBounds_highFreqCutoff :
