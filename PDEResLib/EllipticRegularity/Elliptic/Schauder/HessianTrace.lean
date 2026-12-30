@@ -141,6 +141,26 @@ def dualVector (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Fin
 theorem dualVector_apply (l : E →L[ℝ] ℝ) :
     dualVector E l = (InnerProductSpace.toDual ℝ E).symm l := rfl
 
+/-- The divergence of `A ∇u` for a constant matrix, in terms of the symmetric form `B = D²u`. -/
+theorem sum_inner_dualVector_eq_hessianTrace (A : E →L[ℝ] E) {B : E →L[ℝ] E →L[ℝ] ℝ}
+    (hB : ∀ v w, B v w = B w v) :
+    ∑ i, inner ℝ (stdOrthonormalBasis ℝ E i) (A (dualVector E (B (stdOrthonormalBasis ℝ E i)))) =
+      hessianTrace A B := by
+  set e := stdOrthonormalBasis ℝ E with he
+  have h1 : ∀ i, inner ℝ (e i) (A (dualVector E (B (e i)))) =
+      ∑ j, inner ℝ (e i) (A (e j)) * B (e i) (e j) := fun i ↦ by
+    rw [dualVector_apply]
+    conv_lhs => rw [← e.sum_repr' ((InnerProductSpace.toDual ℝ E).symm (B (e i)))]
+    simp only [map_sum, map_smul, inner_sum, inner_smul_right]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [real_inner_comm, InnerProductSpace.toDual_symm_apply, mul_comm]
+  have h2 : ∀ j, B (e j) (A (e j)) = ∑ i, inner ℝ (e i) (A (e j)) * B (e i) (e j) := fun j ↦ by
+    conv_lhs => rw [← e.sum_repr' (A (e j))]
+    simp only [map_sum, map_smul, smul_eq_mul]
+    exact Finset.sum_congr rfl fun i _ ↦ by rw [hB (e j)]
+  rw [hessianTrace, Finset.sum_congr rfl fun i _ ↦ h1 i, Finset.sum_comm]
+  exact (Finset.sum_congr rfl fun j _ ↦ h2 j).symm
+
 variable [MeasurableSpace E] [BorelSpace E] {Ω : Opens E}
 
 /-- **From the non-divergence form to the divergence form.** For a constant matrix `A₀`, a function
@@ -168,21 +188,8 @@ theorem isWeakSolution_of_contDiffOn {u : E → ℝ} (A₀ : E →L[ℝ] E) (hu 
     ((hasWeakFDeriv_of_contDiffOn (μ := volume) (hg i)).2 (e i)).2.2 φ
   have hsum : ∀ x ∈ Ω, ∑ i, T i (fderiv ℝ (fderiv ℝ u) x (e i)) =
       hessianTrace A₀ (fderiv ℝ (fderiv ℝ u) x) := fun x hx ↦ by
-    set B := fderiv ℝ (fderiv ℝ u) x
-    have hsymm : ∀ v w, B v w = B w v := fun v w ↦
+    exact sum_inner_dualVector_eq_hessianTrace A₀ fun v w ↦
       ((hu.contDiffAt (Ω.isOpen.mem_nhds hx)).isSymmSndFDerivAt (by simp)) v w
-    have h1 : ∀ i, T i (B (e i)) = ∑ j, inner ℝ (e i) (A₀ (e j)) * B (e i) (e j) := fun i ↦ by
-      rw [hTa]
-      conv_lhs => rw [← e.sum_repr' ((InnerProductSpace.toDual ℝ E).symm (B (e i)))]
-      simp only [map_sum, map_smul, inner_sum, inner_smul_right]
-      refine Finset.sum_congr rfl fun j _ ↦ ?_
-      rw [real_inner_comm, InnerProductSpace.toDual_symm_apply, mul_comm]
-    have h2 : ∀ j, B (e j) (A₀ (e j)) = ∑ i, inner ℝ (e i) (A₀ (e j)) * B (e i) (e j) := fun j ↦ by
-      conv_lhs => rw [← e.sum_repr' (A₀ (e j))]
-      simp only [map_sum, map_smul, smul_eq_mul]
-      exact Finset.sum_congr rfl fun i _ ↦ by rw [hsymm (e j)]
-    rw [hessianTrace, Finset.sum_congr rfl fun i _ ↦ h1 i, Finset.sum_comm]
-    exact (Finset.sum_congr rfl fun j _ ↦ h2 j).symm
   have i1 : ∀ i, Integrable (fun x ↦ fderiv ℝ φ x (e i) * T i (fderiv ℝ u x))
       (volume.restrict (Ω : Set E)) := fun i ↦
     (integrable_fderiv_testFunction_smul (μ := volume) φ (e i)

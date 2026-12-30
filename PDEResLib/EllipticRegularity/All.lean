@@ -39,6 +39,7 @@ import PDEResLib.EllipticRegularity.Elliptic.Schauder.Affine
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.ConstantCoefficients
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.Decay
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.DifferenceQuotients
+import PDEResLib.EllipticRegularity.Elliptic.Schauder.DivergenceFormRegularity
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.FirstOrder
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.FrozenComparison
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.HessianTrace
@@ -48,6 +49,7 @@ import PDEResLib.EllipticRegularity.Elliptic.Schauder.Quadratic
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.QuadraticDecay
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.Representative
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.SecondOrder
+import PDEResLib.EllipticRegularity.Elliptic.Schauder.WeakDivergence
 import PDEResLib.EllipticRegularity.Elliptic.Viscosity.ABP
 import PDEResLib.EllipticRegularity.Elliptic.Viscosity.Harnack
 import PDEResLib.EllipticRegularity.Elliptic.Viscosity.KrylovSafonov

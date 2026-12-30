@@ -1,20 +1,22 @@
 import Mathlib.Analysis.Calculus.UniformLimitsDeriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import PDEResLib.Toolkit.Calculus.Differentiation.DerivativeInterpolation
 
 /-!
-# Uniform limits of functions with equi-Hölder second derivatives
+# Uniform limits of functions with equi-Hölder derivatives
 
 If `C²` functions converge uniformly on a ball and their second derivatives have a common Hölder
 bound, then the limit is `C²`, its second derivative has the same Hölder bound, and the first and
 second derivatives converge uniformly on smaller balls. The convergence of the derivatives follows
 from the interpolation inequalities, without a compactness argument, so that the space may have
-infinite dimension.
+infinite dimension. The same holds for `C¹` functions with equi-Hölder first derivatives.
 
 ## Main results
 
 * `exists_norm_fderiv_sub_le_of_holder`: the derivatives of the difference of two functions, by the
   size of the difference.
-* `contDiffOn_two_of_tendstoUniformlyOn`: the limit theorem.
+* `contDiffOn_one_of_tendstoUniformlyOn`: the limit theorem for first derivatives.
+* `contDiffOn_two_of_tendstoUniformlyOn`: the limit theorem for second derivatives.
 -/
 
 open Metric Set Filter
@@ -125,6 +127,69 @@ theorem hasFDerivAt_of_tendstoUniformlyOn_fderiv {V : Set E} (hV : IsOpen V) {g 
     ∀ x ∈ V, HasFDerivAt g₀ (G₁ x) x := fun _ hx ↦
   hasFDerivAt_of_tendstoUniformlyOn hV hlim1 (fun n y hy ↦ (hg n y hy).hasFDerivAt)
     (fun _ hy ↦ hlim.tendsto_at hy) hx
+
+/-- **Uniform limits of functions with equi-Hölder differentials.** Let `g n` be `C¹` on an open set
+`U`, with `|Dg_n(y) − Dg_n(z)| ≤ K |y − z|^α` on `U`, and let `g n → g` uniformly on `U`. Then on
+every open set `V` with positive distance to the complement of `U` the limit is `C¹` with the same
+Hölder bound, and `Dg_n → Dg` uniformly. -/
+theorem contDiffOn_one_of_tendstoUniformlyOn [CompleteSpace F] {α K r : ℝ} (hα : 0 < α)
+    (hK : 0 ≤ K) (hr : 0 < r) {U V : Set E} (hU : IsOpen U) (hV : IsOpen V)
+    (hVU : ∀ x ∈ V, closedBall x r ⊆ U) {g : ℕ → E → F} {g₀ : E → F}
+    (hg : ∀ n, ContDiffOn ℝ 1 (g n) U)
+    (hgK : ∀ n, ∀ y ∈ U, ∀ z ∈ U, ‖fderiv ℝ (g n) y - fderiv ℝ (g n) z‖ ≤ K * ‖y - z‖ ^ α)
+    (hlim : TendstoUniformlyOn g g₀ atTop U) :
+    ContDiffOn ℝ 1 g₀ V ∧
+      (∀ y ∈ V, ∀ z ∈ V, ‖fderiv ℝ g₀ y - fderiv ℝ g₀ z‖ ≤ K * ‖y - z‖ ^ α) ∧
+      TendstoUniformlyOn (fun n ↦ fderiv ℝ (g n)) (fderiv ℝ g₀) atTop V := by
+  have hsub : V ⊆ U := fun x hx ↦ hVU x hx (mem_closedBall_self hr.le)
+  have hd : ∀ n, ∀ y ∈ U, DifferentiableAt ℝ (g n) y := fun n y hy ↦
+    ((hg n).contDiffAt (hU.mem_nhds hy)).differentiableAt one_ne_zero
+  have hcau : ∀ η, 0 < η → ∃ N, ∀ n ≥ N, ∀ m ≥ N, ∀ x ∈ V,
+      ‖fderiv ℝ (g n) x - fderiv ℝ (g m) x‖ ≤ η := fun η hη ↦ by
+    -- the radius `s` with `2 K s^α ≤ η/2`
+    obtain ⟨s, hs0, hsr, hs⟩ : ∃ s, 0 < s ∧ s ≤ r ∧ 2 * K * s ^ α ≤ η / 2 := by
+      have h1 : Tendsto (fun s : ℝ ↦ 2 * K * s ^ α) (𝓝[>] 0) (𝓝 0) := by
+        have h2 : Tendsto (fun s : ℝ ↦ s ^ α) (𝓝 0) (𝓝 0) := tendsto_id.rpow_const_nhds_zero hα
+        simpa using (h2.mono_left nhdsWithin_le_nhds).const_mul (2 * K)
+      obtain ⟨s, h3, h4⟩ := ((h1.eventually_lt_const (half_pos hη)).and
+        (Ioo_mem_nhdsGT hr)).exists
+      exact ⟨s, h4.1, h4.2.le, h3.le⟩
+    obtain ⟨N, hN⟩ := eventually_atTop.1
+      (Metric.tendstoUniformlyOn_iff.1 hlim (s * η / 8) (by positivity))
+    refine ⟨N, fun n hn m hm x hx ↦ ?_⟩
+    have hsU : closedBall x s ⊆ U := (closedBall_subset_closedBall hsr).trans (hVU x hx)
+    have hsub' : ∀ y ∈ U, fderiv ℝ (g n - g m) y = fderiv ℝ (g n) y - fderiv ℝ (g m) y :=
+      fun y hy ↦ fderiv_sub (hd n y hy) (hd m y hy)
+    rw [← hsub' x (hsub hx)]
+    refine (norm_fderiv_le_of_norm_fderiv_sub_le hs0
+      (fun y hy ↦ (hd n y (hsU hy)).sub (hd m y (hsU hy))) (S := s * η / 4) (fun y hy ↦ ?_)
+      (ω := 2 * K * s ^ α) fun y hy ↦ ?_).trans ?_
+    · rw [Pi.sub_apply, ← dist_eq_norm]
+      linarith [dist_triangle_left (g n y) (g m y) (g₀ y), hN n hn y (hsU hy), hN m hm y (hsU hy)]
+    · rw [hsub' y (hsU hy), hsub' x (hsub hx)]
+      have h1 : ‖y - x‖ ^ α ≤ s ^ α := by
+        gcongr
+        exact mem_closedBall_iff_norm.1 hy
+      refine (norm_sub_sub_sub_le_add (hgK n y (hsU hy) x (hsub hx))
+        (hgK m y (hsU hy) x (hsub hx))).trans ?_
+      nlinarith
+    · have h1 : 2 * (s * η / 4) / s = η / 2 := by
+        field_simp
+        ring
+      linarith
+  obtain ⟨G₁, hG₁⟩ := exists_tendstoUniformlyOn_of_norm_sub_le (g := fun n ↦ fderiv ℝ (g n)) hcau
+  have hd1 := hasFDerivAt_of_tendstoUniformlyOn_fderiv hV (fun n x hx ↦ hd n x (hsub hx))
+    (hlim.mono hsub) hG₁
+  have he1 : EqOn G₁ (fderiv ℝ g₀) V := fun x hx ↦ (hd1 x hx).fderiv.symm
+  refine ⟨?_, fun y hy z hz ↦ ?_, hG₁.congr_right he1⟩
+  · rw [show (1 : WithTop ℕ∞) = 0 + 1 by norm_num, contDiffOn_succ_iff_fderiv_of_isOpen hV]
+    refine ⟨fun x hx ↦ (hd1 x hx).differentiableAt.differentiableWithinAt, by simp, ?_⟩
+    refine contDiffOn_zero.2 (ContinuousOn.congr (hG₁.continuousOn (Frequently.of_forall
+      fun n ↦ ?_)) he1.symm)
+    exact ((hg n).continuousOn_fderiv_of_isOpen hU le_rfl).mono hsub
+  · rw [← he1 hy, ← he1 hz]
+    exact norm_sub_le_of_tendstoUniformlyOn
+      (fun n y hy z hz ↦ hgK n y (hsub hy) z (hsub hz)) hG₁ y hy z hz
 
 /-- A function with a continuously differentiable differential on an open set is `C²`. -/
 theorem contDiffOn_two_of_hasFDerivAt {V : Set E} (hV : IsOpen V) {g₀ : E → F}

@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Topology.MetricSpace.Holder
 import PDEResLib.Toolkit.FunctionSpaces.Holder.LocalHolder
 
 /-!
@@ -74,6 +75,22 @@ theorem HolderBound.neg (hf : HolderBound α M f S) : HolderBound α M (fun x �
 theorem HolderBound.sub (hf : HolderBound α M f S) (hg : HolderBound α N g S) :
     HolderBound α (M + N) (fun x ↦ f x - g x) S := by
   simpa only [sub_eq_add_neg] using hf.add hg.neg
+
+/-- The bound of the image under a continuous linear map. -/
+theorem HolderBound.clm_comp [NormedSpace ℝ F] [NormedSpace ℝ G] (L : F →L[ℝ] G)
+    (hf : HolderBound α M f S) : HolderBound α (‖L‖ * M) (fun x ↦ L (f x)) S where
+  nonneg := mul_nonneg (norm_nonneg _) hf.nonneg
+  norm_le x hx := L.le_opNorm_of_le (hf.norm_le x hx)
+  norm_sub_le x hx y hy := by
+    rw [← map_sub, mul_assoc]
+    exact L.le_opNorm_of_le (hf.norm_sub_le x hx y hy)
+
+/-- A Hölder bound in terms of Mathlib's predicate. -/
+theorem HolderBound.holderOnWith {β : NNReal} (hf : HolderBound β M f S) :
+    HolderOnWith M.toNNReal β f S := fun x hx y hy ↦ by
+  rw [eDist_nnDist, eDist_nnDist, ← ENNReal.coe_rpow_of_nonneg _ β.coe_nonneg, ← ENNReal.coe_mul,
+    ENNReal.coe_le_coe, ← NNReal.coe_le_coe]
+  simpa [Real.coe_toNNReal _ hf.nonneg, dist_eq_norm] using hf.norm_sub_le x hx y hy
 
 /-- The bound of a product by a continuous bilinear map. -/
 theorem HolderBound.bilin [NormedSpace ℝ F] [NormedSpace ℝ G] [NormedSpace ℝ H]
