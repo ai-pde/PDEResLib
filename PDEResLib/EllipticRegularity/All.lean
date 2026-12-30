@@ -38,9 +38,11 @@ import PDEResLib.EllipticRegularity.Elliptic.Euclidean.WeakHarnack
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.Affine
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.ConstantCoefficients
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.Decay
+import PDEResLib.EllipticRegularity.Elliptic.Schauder.DifferenceQuotients
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.FirstOrder
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.FrozenComparison
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.HessianTrace
+import PDEResLib.EllipticRegularity.Elliptic.Schauder.HigherRegularity
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.Iteration
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.Quadratic
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.QuadraticDecay
