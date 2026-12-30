@@ -1,4 +1,4 @@
-import PDEResLib.EllipticRegularity.Parabolic.Setting
+import PDEResLib.EllipticRegularity.Parabolic.Energy.Setting
 
 /-!
 # Rescaling the gradient bound of a parabolic energy setting

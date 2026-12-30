@@ -16,7 +16,7 @@ contact points into a bound for `sup (−g)⁺`:
 * `abp_integral` — if at every contact point `Γ` is pinched at all small scales `r` with opening
   `A ≥ a` on `B_{4r}(x₀)`, for a continuous `a`, then `sup (−g)⁺ ≤ C ‖a⁺‖_{L^d(contact set)}`.
 
-The pinching itself is the PDE input: `Abstract/Elliptic/Viscosity/ABP.lean` proves it for
+The pinching itself is the PDE input: `Elliptic/Viscosity/ABP.lean` proves it for
 second-order viscosity supersolutions (`a = C f⁺`); the nonlocal theory (Caffarelli–Silvestre)
 proves a covering by pinched balls and uses `abp_cover`. `C = C(d)`.
 -/

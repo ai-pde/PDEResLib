@@ -1,4 +1,4 @@
-import PDEResLib.EllipticRegularity.Parabolic.Strip
+import PDEResLib.EllipticRegularity.Parabolic.Energy.Strip
 
 /-!
 # One step of the parabolic second lemma

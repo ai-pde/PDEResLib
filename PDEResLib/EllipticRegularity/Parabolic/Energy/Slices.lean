@@ -1,4 +1,4 @@
-import PDEResLib.EllipticRegularity.Parabolic.Boundedness
+import PDEResLib.EllipticRegularity.Parabolic.Energy.Boundedness
 
 /-!
 # Slice-wise tools for parabolic De Giorgi classes

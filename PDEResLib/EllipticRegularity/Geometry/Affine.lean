@@ -1,4 +1,4 @@
-import PDEResLib.EllipticRegularity.Geometry
+import PDEResLib.EllipticRegularity.Geometry.Cylinders
 import Mathlib.MeasureTheory.Integral.Average
 
 /-!

@@ -1,4 +1,4 @@
-import PDEResLib.EllipticRegularity.Parabolic.Step
+import PDEResLib.EllipticRegularity.Parabolic.Energy.Step
 
 /-!
 # Oscillation decay and Hölder continuity for parabolic De Giorgi classes

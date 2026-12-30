@@ -1,4 +1,4 @@
-import PDEResLib.EllipticRegularity.Elliptic.Energy.Euclidean.Sobolev
+import PDEResLib.EllipticRegularity.Elliptic.Euclidean.Sobolev
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Parabolic
 
 /-!

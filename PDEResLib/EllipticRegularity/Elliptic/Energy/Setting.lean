@@ -1,4 +1,4 @@
-import PDEResLib.EllipticRegularity.BallFamily
+import PDEResLib.EllipticRegularity.Geometry.BallFamily
 import Mathlib.MeasureTheory.Integral.Lebesgue.Add
 import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 
@@ -16,7 +16,7 @@ and `u ↦ −u`, with `u ∈ Lᵖ` on the ball, satisfying the two inequalities
 * **isoperimetric (De Giorgi) inequality**: for `k < h` with `|B_r ∩ {u ≤ k}| ≠ 0`,
   `(h−k) |B_r ∩ {u ≥ h}| |B_r ∩ {u ≤ k}|^{1−1/ν} ≤ C_I r |B_r|^{1−1/ν} ∫_{B_r ∩ {k<u<h}} g`.
 
-Instances: `ℝᵈ` with `(u, |∇u|)`, `u ∈ W^{1,p}` (`Abstract/Elliptic/Energy/Euclidean.lean`); later
+Instances: `ℝᵈ` with `(u, |∇u|)`, `u ∈ W^{1,p}` (`Elliptic/Euclidean/Setting.lean`); later
 weighted (`A₂`, `|y|^a`) settings, Carnot groups, metric measure spaces — each only proves its own
 Sobolev and isoperimetric inequalities.
 

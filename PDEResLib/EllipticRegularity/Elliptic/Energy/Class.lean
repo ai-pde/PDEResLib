@@ -1,5 +1,5 @@
-import PDEResLib.EllipticRegularity.Holder
-import PDEResLib.EllipticRegularity.Affine
+import PDEResLib.EllipticRegularity.Mechanisms.Holder
+import PDEResLib.EllipticRegularity.Geometry.Affine
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkp
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChangeOfVariables.Linear
 

@@ -1,5 +1,5 @@
-import PDEResLib.EllipticRegularity.Elliptic.Energy.Euclidean.LocalMaximum
-import PDEResLib.EllipticRegularity.Elliptic.Energy.Euclidean.WeakHarnack
+import PDEResLib.EllipticRegularity.Elliptic.Euclidean.LocalMaximum
+import PDEResLib.EllipticRegularity.Elliptic.Euclidean.WeakHarnack
 import PDEResLib.EllipticRegularity.Elliptic.Energy.Positivity
 
 /-!

@@ -1,11 +1,11 @@
 import PDEResLib.EllipticRegularity.Elliptic.Energy.Setting
-import PDEResLib.EllipticRegularity.Iteration
+import PDEResLib.EllipticRegularity.Mechanisms.Iteration
 import Mathlib.MeasureTheory.Integral.Average
 
 /-!
 # Local boundedness for abstract De Giorgi classes (De Giorgi's first lemma)
 
-In an energy setting `E` (`Abstract/Elliptic/Energy/Setting.lean`), for `(u, g) ∈ DG⁺(B(x, R), γ)`
+In an energy setting `E` (`Elliptic/Energy/Setting.lean`), for `(u, g) ∈ DG⁺(B(x, R), γ)`
 every level `k` gives
 
   `u ≤ k + C (⨍_{B(x, R)} (u − k)₊ᵖ)^{1/p}`   a.e. in `B(x, R/2)`,
@@ -23,7 +23,7 @@ Caccioppoli inequality from `B_{(ρ+r)/2}` to `B_r`, Chebyshev
 
 (`exists_lintegral_trunc_le`). In the normalized variables `U(k, s) = (I(k, sR)/|B_R|)^{1/p}` this
 is the recurrence of De Giorgi's level–radius lemma `exists_eq_zero_of_level_radius`
-(`Abstract/Iteration.lean`) with exponents `β = ε = p/ν`, which makes `U` vanish at the level
+(`Mechanisms/Iteration.lean`) with exponents `β = ε = p/ν`, which makes `U` vanish at the level
 `k + C U(k, 1)` on the radius `1/2`.
 
 With a source term of size `K r^β` in the Caccioppoli inequalities (`MemDGPlusSource`) the same

@@ -48,7 +48,7 @@ private theorem integral_norm_sq_eq {X V : Type*} [MeasurableSpace X] {ν : Meas
   norm_num
 
 /-- **Hölder's inequality** for the integral of a product. -/
-private theorem integral_mul_le_toReal {X : Type*} [MeasurableSpace X] {ν : Measure X}
+theorem integral_mul_le_toReal {X : Type*} [MeasurableSpace X] {ν : Measure X}
     {r q : ℝ≥0∞} [ENNReal.HolderTriple r q 1] {v f : X → ℝ} (hv : MemLp v r ν)
     (hf : MemLp f q ν) :
     ∫ x, v x * f x ∂ν ≤ (eLpNorm v r ν * eLpNorm f q ν).toReal := by

@@ -1,4 +1,4 @@
-import PDEResLib.EllipticRegularity.Parabolic.Slices
+import PDEResLib.EllipticRegularity.Parabolic.Energy.Slices
 
 /-!
 # The level-strip argument on a time–space rectangle

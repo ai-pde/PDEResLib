@@ -1,5 +1,5 @@
-import PDEResLib.EllipticRegularity.Geometry
-import PDEResLib.EllipticRegularity.Iteration
+import PDEResLib.EllipticRegularity.Geometry.Cylinders
+import PDEResLib.EllipticRegularity.Mechanisms.Iteration
 
 /-!
 # Hölder continuity from a measure-to-pointwise estimate

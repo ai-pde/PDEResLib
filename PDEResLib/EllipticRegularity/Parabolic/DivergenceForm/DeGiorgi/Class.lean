@@ -1,8 +1,8 @@
 import PDEResLib.EllipticRegularity.Elliptic.Energy.Class
 import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.DeGiorgi.Energy
 import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.Regularity.Cylinder
-import PDEResLib.EllipticRegularity.Parabolic.Euclidean
-import PDEResLib.EllipticRegularity.Parabolic.ScaledGradient
+import PDEResLib.EllipticRegularity.Parabolic.Euclidean.Setting
+import PDEResLib.EllipticRegularity.Parabolic.Energy.ScaledGradient
 import PDEResLib.Toolkit.Calculus.Cutoffs.ConcentricBallCutoff
 
 /-!

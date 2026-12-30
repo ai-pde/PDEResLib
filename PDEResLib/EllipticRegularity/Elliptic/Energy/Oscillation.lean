@@ -3,7 +3,7 @@ import PDEResLib.EllipticRegularity.Elliptic.Energy.Boundedness
 /-!
 # Oscillation decay and Hölder continuity for abstract De Giorgi classes
 
-In an energy setting `E` (`Abstract/Elliptic/Energy/Setting.lean`):
+In an energy setting `E` (`Elliptic/Energy/Setting.lean`):
 
 * `measureToPointwise_dgClass` — **De Giorgi's second lemma**: the De Giorgi classes satisfy the
   measure-to-pointwise estimate in the three-radius form (`MeasureToPointwiseBall`): if

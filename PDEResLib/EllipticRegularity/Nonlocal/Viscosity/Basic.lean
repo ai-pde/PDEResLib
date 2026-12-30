@@ -19,7 +19,7 @@ Caffarelli–Silvestre, *Regularity theory for fully nonlinear integro-different
   outside, satisfies `𝓜⁺_σ v(x) ≥ f(x)`; `IsNonlocalPucciSuper` with `𝓜⁻_σ` and `≤`.
 
 The factor `2 − σ` makes the operators converge to the second-order Pucci operators as `σ → 2`, and
-the estimates (`Abstract/Nonlocal/Viscosity/KrylovSafonov.lean`) are uniform for `σ ∈ [σ₀, 2)`.
+the estimates (`Nonlocal/Viscosity/KrylovSafonov.lean`) are uniform for `σ ∈ [σ₀, 2)`.
 The weighted integrability is part of the definition so that the integrals defining `𝓜^±_σ v(x)`
 are genuine (not Bochner junk) at every test function.
 -/

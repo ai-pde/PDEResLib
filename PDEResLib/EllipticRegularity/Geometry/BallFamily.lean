@@ -22,7 +22,7 @@ form: `u ≤ 1` on `B(z, r)` and `u ≤ 0` on a fraction `μ₀` of `B(z, r/2)` 
   balls of radius `r` (`IsBallClassSource`): `|u − c| ≤ C (r/R)^α (M + K R^β)`. Only balls with
   small source term need the measure-to-pointwise estimate.
 
-This is the dilation-free counterpart of `exists_holder` (`Abstract/Holder.lean`).
+This is the dilation-free counterpart of `exists_holder` (`Mechanisms/Holder.lean`).
 -/
 
 open MeasureTheory

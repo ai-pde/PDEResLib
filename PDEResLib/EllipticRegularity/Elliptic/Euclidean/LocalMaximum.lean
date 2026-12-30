@@ -1,6 +1,6 @@
-import PDEResLib.EllipticRegularity.Affine
+import PDEResLib.EllipticRegularity.Geometry.Affine
 import PDEResLib.EllipticRegularity.Elliptic.Energy.Boundedness
-import PDEResLib.EllipticRegularity.Elliptic.Energy.Euclidean
+import PDEResLib.EllipticRegularity.Elliptic.Euclidean.Setting
 
 /-!
 # The local maximum principle with small exponents

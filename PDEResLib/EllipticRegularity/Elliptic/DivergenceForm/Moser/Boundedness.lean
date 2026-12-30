@@ -1,6 +1,6 @@
 import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.Moser.Iteration
 import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.Moser.ReverseHolder
-import PDEResLib.EllipticRegularity.Elliptic.Energy.Euclidean.LocalMaximum
+import PDEResLib.EllipticRegularity.Elliptic.Euclidean.LocalMaximum
 
 /-!
 # Local boundedness by Moser's iteration

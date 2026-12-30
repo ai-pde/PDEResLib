@@ -1,6 +1,6 @@
 import PDEResLib.EllipticRegularity.Elliptic.Energy.Oscillation
 import PDEResLib.EllipticRegularity.Elliptic.Energy.Class
-import PDEResLib.EllipticRegularity.Elliptic.Energy.Euclidean.Sobolev
+import PDEResLib.EllipticRegularity.Elliptic.Euclidean.Sobolev
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Poincare.Mean.Isoperimetric
 
 /-!
@@ -13,13 +13,13 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Poincare.Mean.Isoperimetric
   pairs on `B_r(x)` are `(u, g)` with `u ∈ W^{1,p}(B_r(x))` and `g = |Du|` a.e. on `B_r(x)`
   (`|Du| = ‖weakFDeriv volume B_r(x) u‖`), `g ≥ 0`; the Sobolev gain is `ν = d`. Its localized
   Sobolev inequality is `exists_lintegral_max_sub_rpow_le_of_memWkp`
-  (`Abstract/Elliptic/Energy/Euclidean/Sobolev.lean`) and its isoperimetric inequality is De
+  (`Elliptic/Euclidean/Sobolev.lean`) and its isoperimetric inequality is De
   Giorgi's (`PDEResLib.exists_isoperimetric_of_subset`, rewritten with `|B_r|^{1−1/d} ∼ r^{d−1}`:
   `exists_isoperimetric_pair`).
 
-The abstract theorems (`Abstract/Elliptic/Energy/Boundedness.lean`,
-`Abstract/Elliptic/Energy/Oscillation.lean`) then give, for the De Giorgi classes `DG_p` of
-`Abstract/Elliptic/Energy/Class.lean`:
+The abstract theorems (`Elliptic/Energy/Boundedness.lean`,
+`Elliptic/Energy/Oscillation.lean`) then give, for the De Giorgi classes `DG_p` of
+`Elliptic/Energy/Class.lean`:
 
 * `ae_le_add_of_memDeGiorgiPlus` — local boundedness `u ≤ k + C (⨍_{B_R} (u − k)₊ᵖ)^{1/p}` in
   `B_{R/2}` for `u ∈ W^{1,p}(B_R) ∩ DG⁺_p(B_R)`;

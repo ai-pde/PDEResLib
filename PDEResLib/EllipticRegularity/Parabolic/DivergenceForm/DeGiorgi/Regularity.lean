@@ -1,7 +1,7 @@
-import PDEResLib.EllipticRegularity.Parabolic.Boundedness
+import PDEResLib.EllipticRegularity.Parabolic.Energy.Boundedness
 import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.DeGiorgi.Class
 import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.Regularity.Harnack
-import PDEResLib.EllipticRegularity.Parabolic.Oscillation
+import PDEResLib.EllipticRegularity.Parabolic.Energy.Oscillation
 
 /-!
 # The regularity of weak solutions of parabolic equations by De Giorgi's method

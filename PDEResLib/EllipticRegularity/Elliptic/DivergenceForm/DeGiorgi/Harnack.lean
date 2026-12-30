@@ -1,5 +1,5 @@
 import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.DeGiorgi.Regularity
-import PDEResLib.EllipticRegularity.Elliptic.Energy.Euclidean.Harnack
+import PDEResLib.EllipticRegularity.Elliptic.Euclidean.Harnack
 
 /-!
 # The Harnack inequality for weak solutions

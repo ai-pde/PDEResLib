@@ -1,5 +1,5 @@
-import PDEResLib.EllipticRegularity.Parabolic.Setting
-import PDEResLib.EllipticRegularity.Iteration
+import PDEResLib.EllipticRegularity.Parabolic.Energy.Setting
+import PDEResLib.EllipticRegularity.Mechanisms.Iteration
 
 /-!
 # Local boundedness for parabolic De Giorgi classes

@@ -1,4 +1,4 @@
-import PDEResLib.EllipticRegularity.Affine
+import PDEResLib.EllipticRegularity.Geometry.Affine
 import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.DeGiorgi.Class
 import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.Moser.Composition
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.SobolevInequality.Support

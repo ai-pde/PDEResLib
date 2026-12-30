@@ -1,6 +1,6 @@
-import PDEResLib.EllipticRegularity.Elliptic.Energy.Euclidean
+import PDEResLib.EllipticRegularity.Elliptic.Euclidean.Setting
 import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.Equation.Operations
-import PDEResLib.EllipticRegularity.Parabolic.Setting
+import PDEResLib.EllipticRegularity.Parabolic.Energy.Setting
 
 /-!
 # Backward cylinders in Euclidean space

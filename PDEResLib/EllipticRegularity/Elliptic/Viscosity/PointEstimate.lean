@@ -1,5 +1,5 @@
 import PDEResLib.EllipticRegularity.Elliptic.Viscosity.MeasureEstimate
-import PDEResLib.EllipticRegularity.Harnack
+import PDEResLib.EllipticRegularity.Mechanisms.Harnack
 import PDEResLib.EllipticRegularity.Covering.Euclidean
 
 /-!
@@ -15,7 +15,7 @@ import PDEResLib.EllipticRegularity.Covering.Euclidean
   in `B_1`, `u ≥ 0`, `u ≤ 1` somewhere in `B_{1/4}` and `‖f‖_{L^d(B_1)} ≤ ε₁`,
   `∫_{B_{1/4}} u^ε ≤ C |B_{1/4}|` (Caffarelli–Cabré, Lemma 4.6). The ball `B_{1/4}` is covered by
   the dyadic cubes of side `2^{−(d+4)}` that meet it; on each, the rescaled function satisfies the
-  dyadic point estimate, so `measure_gt_le_rpow` (`Abstract/Harnack.lean`) gives the decay of
+  dyadic point estimate, so `measure_gt_le_rpow` (`Mechanisms/Harnack.lean`) gives the decay of
   `|{u > t} ∩ Q|`; summing over the cubes and the layer-cake formula give the bound.
 -/
 

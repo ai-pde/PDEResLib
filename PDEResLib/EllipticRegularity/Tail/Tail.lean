@@ -1,5 +1,5 @@
-import PDEResLib.EllipticRegularity.Holder
-import PDEResLib.EllipticRegularity.Harnack
+import PDEResLib.EllipticRegularity.Mechanisms.Holder
+import PDEResLib.EllipticRegularity.Mechanisms.Harnack
 
 /-!
 # Nonlocal regularity: tails

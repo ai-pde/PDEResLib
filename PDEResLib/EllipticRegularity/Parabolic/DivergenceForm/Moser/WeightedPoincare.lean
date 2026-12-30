@@ -1,6 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.MeasureTheory.Integral.Layercake
-import PDEResLib.EllipticRegularity.Elliptic.Energy.Euclidean.SmallBalls
+import PDEResLib.EllipticRegularity.Elliptic.Euclidean.SmallBalls
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Poincare.Mean.Constants
 
 /-!

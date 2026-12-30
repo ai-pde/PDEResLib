@@ -1,5 +1,5 @@
 import PDEResLib.EllipticRegularity.Elliptic.Viscosity.Pucci
-import PDEResLib.EllipticRegularity.Geometry
+import PDEResLib.EllipticRegularity.Geometry.Cylinders
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 

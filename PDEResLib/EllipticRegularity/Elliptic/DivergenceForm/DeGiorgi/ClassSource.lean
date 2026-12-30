@@ -1,6 +1,6 @@
 import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.DeGiorgi.Class
 import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.DeGiorgi.EnergySource
-import PDEResLib.EllipticRegularity.Elliptic.Energy.Euclidean
+import PDEResLib.EllipticRegularity.Elliptic.Euclidean.Setting
 
 /-!
 # Weak solutions with data belong to the De Giorgi classes with a source term

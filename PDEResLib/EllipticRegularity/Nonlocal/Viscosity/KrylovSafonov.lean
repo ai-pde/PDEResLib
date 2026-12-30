@@ -17,7 +17,7 @@ Caffarelli–Silvestre (CPAM 2009), uniformly in the order `σ ∈ [σ₀, 2)`:
   the junk lemma, the truncation lemma `IsNonlocalPucciSuper.max_zero`, radial integrals);
 * `Barrier.lean`, `NonlocalABP.lean`: the barrier and the nonlocal ABP / basic measure estimate;
 * `PointEstimate.lean`: the dyadic point estimate and the `L^ε` lemma (engine
-  `measure_gt_le_rpow` of `Abstract/Harnack.lean`), scaled to balls;
+  `measure_gt_le_rpow` of `Mechanisms/Harnack.lean`), scaled to balls;
 * `Tail.lean`, `HarnackProof.lean`: the tail at a touching point and the core Harnack estimate
   (CS Thm 10.1); here: the local Harnack inequality and a Harnack chain;
 * `HolderProof.lean`: measure-to-pointwise with tails and the oscillation iteration (CS Lemma 11.2);

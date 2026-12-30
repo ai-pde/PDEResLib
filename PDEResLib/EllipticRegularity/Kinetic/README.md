@@ -73,7 +73,7 @@ The count uses only existing code in `PDE`, `Toolkit`, `EllipticRegularity/Abstr
 
 ### Starting point
 
-- **The elliptic and parabolic engines mostly exist.** That covers local boundedness, the second lemma, Hölder continuity, and in `Harnack.lean` the L^ε lemma and "weak Harnack + local bound ⇒ Harnack".
+- **The elliptic and parabolic engines mostly exist.** That covers local boundedness, the second lemma, Hölder continuity, and in `Mechanisms/Harnack.lean` the L^ε lemma and "weak Harnack + local bound ⇒ Harnack".
 - **The existing classes have no source term S.** Adding S is the main framework cost before Chapter 4, and it is a refactor rather than an addition.
 - **Chapter 4 (kinetic) is almost entirely new.**
 

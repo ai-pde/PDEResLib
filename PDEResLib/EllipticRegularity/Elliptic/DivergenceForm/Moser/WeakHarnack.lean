@@ -1,6 +1,6 @@
 import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.Moser.Boundedness
 import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.Moser.Crossover
-import PDEResLib.EllipticRegularity.Elliptic.Energy.Euclidean.SmallBalls
+import PDEResLib.EllipticRegularity.Elliptic.Euclidean.SmallBalls
 
 /-!
 # The weak Harnack inequality by Moser's method

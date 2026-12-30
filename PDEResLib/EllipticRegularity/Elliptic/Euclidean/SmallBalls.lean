@@ -1,4 +1,4 @@
-import PDEResLib.EllipticRegularity.Affine
+import PDEResLib.EllipticRegularity.Geometry.Affine
 
 /-!
 # Weak Harnack inequalities: from small balls to large balls

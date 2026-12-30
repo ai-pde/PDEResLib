@@ -1,12 +1,12 @@
 import PDEResLib.EllipticRegularity.Tail.Fractional
-import PDEResLib.EllipticRegularity.Affine
+import PDEResLib.EllipticRegularity.Geometry.Affine
 
 /-!
 # Change of variables and tail bounds on Euclidean balls
 
-Elementary tools for the fractional De Giorgi classes (`Abstract/Nonlocal/Energy/Class.lean`), in
+Elementary tools for the fractional De Giorgi classes (`Nonlocal/Energy/Class.lean`), in
 `E = EuclideanSpace ℝ (Fin d)`, for the affine maps `T(y) = z + r y`, `r > 0` (the general changes
-of variables are in `Abstract/Affine.lean`):
+of variables are in `Geometry/Affine.lean`):
 
 * `fractionalTail_comp_affine` — `Tail(v ∘ T; c, ρ) = Tail(v; z + r c, r ρ)`;
 * `fractionalTail_le_of_le` — `Tail(v; z, r) ≤ (r/r')^{2s} Tail(v; z, r')` for `r' ≤ r`;

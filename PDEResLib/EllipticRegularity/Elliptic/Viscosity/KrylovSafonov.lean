@@ -1,5 +1,5 @@
 import PDEResLib.EllipticRegularity.Elliptic.Viscosity.Harnack
-import PDEResLib.EllipticRegularity.Iteration
+import PDEResLib.EllipticRegularity.Mechanisms.Iteration
 
 /-!
 # Krylov–Safonov theory for the Pucci classes
@@ -19,18 +19,18 @@ For viscosity solutions in the Pucci classes `S̲(λ, Λ, f)` (`𝓜⁺(D²u) �
   `B_1`, `|u(x) − u(y)| ≤ C |x − y|^α (M + ‖f‖_{L^d(B_1)})` for `x, y ∈ B_{1/2}`.
 
 `C, α, ε` depend only on `d, λ, Λ` (and `p`). The proof: the basic measure estimate (barrier + ABP,
-Lemma 4.5) gives the dyadic point estimate, and the abstract engine (`Abstract/Harnack.lean`:
+Lemma 4.5) gives the dyadic point estimate, and the abstract engine (`Mechanisms/Harnack.lean`:
 covering, `L^ε` lemma, layer cake) does the rest. Statements are in `ℝ≥0∞` so that infinite
 integrals or norms make them trivially true rather than false.
 
-The steps are in the helper files: `Abstract/Elliptic/Viscosity/Scaling.lean` (affine changes of
-variables), `Abstract/Elliptic/Viscosity/MeasureEstimate.lean` (barrier and Lemma 4.5),
-`Abstract/Elliptic/Viscosity/PointEstimate.lean` (dyadic point estimate and the `L^ε` estimate),
-`Abstract/Elliptic/Viscosity/WeakHarnack.lean`, `Abstract/Elliptic/Viscosity/LocalMax.lean` and
-`Abstract/Elliptic/Viscosity/Harnack.lean`. The Hölder estimate is proved here: Harnack for
+The steps are in the helper files: `Elliptic/Viscosity/Scaling.lean` (affine changes of
+variables), `Elliptic/Viscosity/MeasureEstimate.lean` (barrier and Lemma 4.5),
+`Elliptic/Viscosity/PointEstimate.lean` (dyadic point estimate and the `L^ε` estimate),
+`Elliptic/Viscosity/WeakHarnack.lean`, `Elliptic/Viscosity/LocalMax.lean` and
+`Elliptic/Viscosity/Harnack.lean`. The Hölder estimate is proved here: Harnack for
 `sup u − u` and `u − inf u` on `B_r(x)` gives the oscillation decay
 `osc_{B_{r/2}} ≤ η osc_{B_r} + K r` (`η < 1`), and `exists_le_rpow_of_le_mul_add`
-(`Abstract/Iteration.lean`) iterates it.
+(`Mechanisms/Iteration.lean`) iterates it.
 -/
 
 open MeasureTheory Metric

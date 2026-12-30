@@ -15,7 +15,7 @@ with `S = S(d, p)` (`exists_lintegral_max_sub_rpow_le_of_memWkp`), stated for an
 agreeing a.e. on
 `B_r(x₀)` with `(v, |Dv|)`, `|Dv| = ‖weakFDeriv volume B_r v‖` the Euclidean length of the weak
 gradient: this is the `sobolev` field of the Euclidean energy setting
-(`Abstract/Elliptic/Energy/Euclidean.lean`).
+(`Elliptic/Euclidean/Setting.lean`).
 
 Proof: a cutoff `ζ` between `B_ρ` and `B_r` (`PDEResLib.exists_cutoff_ball`), the Sobolev
 inequality on the support `A = B_r ∩ {v > k}` for `ζ (v − k)₊ ∈ W₀^{1,p}(B_r)`

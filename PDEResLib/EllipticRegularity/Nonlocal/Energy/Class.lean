@@ -20,7 +20,7 @@ Thm 1.4) — that verification belongs to the papers.
 * `ae_le_of_memFDGPlus` — **local boundedness with tail** (DKP 2016, Thm 1.1):
   `u ≤ δ Tail(u₊; x₀, r/2) + C δ^{−β} (⨍_{B_r} u₊²)^{1/2}` a.e. in `B_{r/2}`, `0 < δ ≤ 1`;
 * `isScaleInvariantClass_fdgClass`, `measureToPointwiseTail_fdgClass` — the inputs of the tail
-  engine (`Abstract/Tail/Tail.lean`);
+  engine (`Tail/Tail.lean`);
 * `exists_holder_fdgClass` — **Hölder continuity** (DKP 2016, Thm 1.2; Cozzi, Thm 6.4).
 
 ## Proofs
@@ -29,8 +29,8 @@ Thm 1.4) — that verification belongs to the papers.
   right-hand side scale by `r^{d−2s}` (`MemFDGPlus.comp_affine`); for `a > 0`,
   `(a u + b − k)₊ = a (u − (k − b)/a)₊` and both sides scale by `a²` (`MemFDGPlus.affine`).
 * Local boundedness: rescale to `B_1(0)` and run the De Giorgi iteration of
-  `Abstract/Nonlocal/Energy/LocalBound.lean`, whose gain of integrability is the local fractional
-  Faber–Krahn inequality (`Abstract/Nonlocal/Energy/FaberKrahn.lean`); `β = d/(4s)`.
+  `Nonlocal/Energy/LocalBound.lean`, whose gain of integrability is the local fractional
+  Faber–Krahn inequality (`Nonlocal/Energy/FaberKrahn.lean`); `β = d/(4s)`.
 * Measure-to-pointwise: on `B_ρ` with `|B_1 ∖ B_ρ| ≤ μ₀|B_1|/2`, the good term at level `1 − η`
   bounds `|{u > 1 − η/2} ∩ B_ρ| ≲ η` (`volume_superlevel_le`); local boundedness of
   `(u − 1 + η/2)₊` on `B_{1/4}(x₀)`, `x₀ ∈ B_{1/2}`, with its tail controlled by the dyadic

@@ -1,6 +1,6 @@
-import PDEResLib.EllipticRegularity.Parabolic.Setting
+import PDEResLib.EllipticRegularity.Parabolic.Energy.Setting
 import PDEResLib.EllipticRegularity.Parabolic.Euclidean.Sobolev
-import PDEResLib.EllipticRegularity.Elliptic.Energy.Euclidean
+import PDEResLib.EllipticRegularity.Elliptic.Euclidean.Setting
 
 /-!
 # The Euclidean parabolic energy setting

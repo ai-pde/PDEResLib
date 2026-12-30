@@ -252,3 +252,5 @@ Considerations to weigh, not rules to check. Sections 2 and 3 take precedence.
    not force different subjects into one general theory.
 3. **Different proofs of the same result are welcome** when the methods are really different. This
    is not the duplication meant in section 8.
+4. **Write for reuse.** Keep the equation out of a step that does not use it, and make each place
+   where the equation enters a separate lemma, so that a related theory can replace only those.

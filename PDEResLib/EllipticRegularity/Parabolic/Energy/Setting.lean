@@ -1,4 +1,4 @@
-import PDEResLib.EllipticRegularity.BallFamily
+import PDEResLib.EllipticRegularity.Geometry.BallFamily
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Integral.Average
 
