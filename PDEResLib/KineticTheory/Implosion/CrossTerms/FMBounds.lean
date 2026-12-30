@@ -3,7 +3,7 @@ import PDEResLib.KineticTheory.Implosion.MicroLinear.MacroForcing
 /-!
 # Cross terms: auxiliary bounds on `F_M` and the loss of derivatives (BCGJVY §7)
 
-Part of `KineticTheory/Implosion/CrossTerms.lean` (see there for the overview and status).
+Part of `KineticTheory/Implosion/CrossTerms/All.lean` (see there for the overview and status).
 Negation, `‖F_M(W)‖_{Y^k_η} ≲ ‖W‖_{X^k_η}` for even `k`, the top-order cross term, (6.8c) with
 absolute values and Lemma C.13 at odd order (`CrossAux.YkNorm_FM_le_odd`).
 -/

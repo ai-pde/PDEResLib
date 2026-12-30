@@ -1,5 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.PhaseSobolev.WeakDerivatives
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.NonIsotropicNorm.Perturbation
+import PDEResLib.KineticTheory.Boltzmann.NonCutoff.NonIsotropicNorm.Maxwellian.Perturbation
 
 /-! # Non-isotropic velocity energy of real phase-space slices -/
 

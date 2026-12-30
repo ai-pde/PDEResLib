@@ -1,5 +1,5 @@
 import PDEResLib.EllipticRegularity.Nonlocal.Viscosity.Operator
-import PDEResLib.EllipticRegularity.Geometry.Affine
+import PDEResLib.EllipticRegularity.Foundations.Geometry.Affine
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!

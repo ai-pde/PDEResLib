@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.SoftPotentials
+import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.MainEstimates.SoftPotentials
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.TripleNormCoercivity.AngularLimit
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.NonIsotropicNorm.CollisionEnergy.CollisionDifferenceEnergy
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.NearVelocity.TestCutoff

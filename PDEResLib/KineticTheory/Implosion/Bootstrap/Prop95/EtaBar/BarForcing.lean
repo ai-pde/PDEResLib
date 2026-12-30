@@ -4,7 +4,7 @@ import PDEResLib.KineticTheory.Implosion.CrossTerms.Split
 /-!
 # Proposition 9.5, (9.66): regularity of the forcing terms of the micro equation
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`, used for `boot_bar_deriv_bs`
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`, used for `boot_bar_deriv_bs`
 (`Prop95Bar.lean`). BCGJVY = Bedrossian–Chen–Gualdani–Ji–Vicol–Yang, arXiv 2602.05981.
 
 To split the pairing `⟨∂_sF̃_m − L_mic F̃_m, F̃_m⟩_{Y^k_η}` along the micro equation of (9.39)

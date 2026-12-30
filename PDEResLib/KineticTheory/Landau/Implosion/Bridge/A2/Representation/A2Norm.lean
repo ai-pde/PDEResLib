@@ -1,5 +1,5 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.Representation.A2Repr
-import PDEResLib.KineticTheory.Landau.Implosion.Bridge.Density
+import PDEResLib.KineticTheory.Landau.Implosion.Bridge.Fields.Density
 
 /-!
 # Representation of part B's spaces, step 4: smooth elements and their norms

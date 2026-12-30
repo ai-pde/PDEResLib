@@ -20,7 +20,7 @@ Thm 1.4) — that verification belongs to the papers.
 * `ae_le_of_memFDGPlus` — **local boundedness with tail** (DKP 2016, Thm 1.1):
   `u ≤ δ Tail(u₊; x₀, r/2) + C δ^{−β} (⨍_{B_r} u₊²)^{1/2}` a.e. in `B_{r/2}`, `0 < δ ≤ 1`;
 * `isScaleInvariantClass_fdgClass`, `measureToPointwiseTail_fdgClass` — the inputs of the tail
-  engine (`Tail/Tail.lean`);
+  engine (`Foundations/Tail/Tail.lean`);
 * `exists_holder_fdgClass` — **Hölder continuity** (DKP 2016, Thm 1.2; Cozzi, Thm 6.4).
 
 ## Proofs

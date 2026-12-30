@@ -3,7 +3,7 @@ import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop96.DiffAux
 /-!
 # The difference system (9.73) (BCGJVY §9.6)
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`. For two solutions `(W₁ᵃ, F̃ᵃ_m)`,
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`. For two solutions `(W₁ᵃ, F̃ᵃ_m)`,
 `(W₁ᵇ, F̃ᵇ_m)` of (9.39) (`IsSystem`) with inputs `Ŵᵃ`, `Ŵᵇ` (decaying like `e^{−(2/3)ωs}` in
 `X^{2k}_{η_}`, e.g. in the ball (9.36)), the differences `W₁_Δ = W₁ᵃ − W₁ᵇ`,
 `F̃_{Δ,m} = F̃ᵃ_m − F̃ᵇ_m`, `W₂_Δ = A₂(Ŵᵃ) − A₂(Ŵᵇ) = A₂(Ŵᵃ − Ŵᵇ)` (`A2_sub`) satisfy

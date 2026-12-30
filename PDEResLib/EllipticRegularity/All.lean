@@ -1,6 +1,3 @@
-import PDEResLib.EllipticRegularity.Covering.Covering
-import PDEResLib.EllipticRegularity.Covering.Euclidean
-import PDEResLib.EllipticRegularity.Covering.Parabolic
 import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.DeGiorgi.Class
 import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.DeGiorgi.ClassSource
 import PDEResLib.EllipticRegularity.Elliptic.DivergenceForm.DeGiorgi.Energy
@@ -59,20 +56,25 @@ import PDEResLib.EllipticRegularity.Elliptic.Viscosity.Pucci
 import PDEResLib.EllipticRegularity.Elliptic.Viscosity.Scaling
 import PDEResLib.EllipticRegularity.Elliptic.Viscosity.Solutions
 import PDEResLib.EllipticRegularity.Elliptic.Viscosity.WeakHarnack
-import PDEResLib.EllipticRegularity.Geometry.Affine
-import PDEResLib.EllipticRegularity.Geometry.AverageMeasure
-import PDEResLib.EllipticRegularity.Geometry.BallFamily
-import PDEResLib.EllipticRegularity.Geometry.Cylinders
+import PDEResLib.EllipticRegularity.Foundations.Covering.Covering
+import PDEResLib.EllipticRegularity.Foundations.Covering.Euclidean
+import PDEResLib.EllipticRegularity.Foundations.Covering.Parabolic
+import PDEResLib.EllipticRegularity.Foundations.Geometry.Affine
+import PDEResLib.EllipticRegularity.Foundations.Geometry.AverageMeasure
+import PDEResLib.EllipticRegularity.Foundations.Geometry.BallFamily
+import PDEResLib.EllipticRegularity.Foundations.Geometry.Cylinders
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.ABP
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Campanato
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.DecayIteration
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Harnack
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Holder
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Iteration
+import PDEResLib.EllipticRegularity.Foundations.Tail.Fractional
+import PDEResLib.EllipticRegularity.Foundations.Tail.Tail
 import PDEResLib.EllipticRegularity.Kinetic.KernelConvolution
 import PDEResLib.EllipticRegularity.Kinetic.LebesgueDifferentiation
 import PDEResLib.EllipticRegularity.Kinetic.MaximalInequality
 import PDEResLib.EllipticRegularity.Kinetic.Young
-import PDEResLib.EllipticRegularity.Mechanisms.ABP
-import PDEResLib.EllipticRegularity.Mechanisms.Campanato
-import PDEResLib.EllipticRegularity.Mechanisms.DecayIteration
-import PDEResLib.EllipticRegularity.Mechanisms.Harnack
-import PDEResLib.EllipticRegularity.Mechanisms.Holder
-import PDEResLib.EllipticRegularity.Mechanisms.Iteration
 import PDEResLib.EllipticRegularity.Nonlocal.Energy.ChangeOfVariables
 import PDEResLib.EllipticRegularity.Nonlocal.Energy.Class
 import PDEResLib.EllipticRegularity.Nonlocal.Energy.FaberKrahn
@@ -142,7 +144,5 @@ import PDEResLib.EllipticRegularity.Parabolic.Energy.Step
 import PDEResLib.EllipticRegularity.Parabolic.Energy.Strip
 import PDEResLib.EllipticRegularity.Parabolic.Euclidean.Setting
 import PDEResLib.EllipticRegularity.Parabolic.Euclidean.Sobolev
-import PDEResLib.EllipticRegularity.Tail.Fractional
-import PDEResLib.EllipticRegularity.Tail.Tail
 
 /-! # EllipticRegularity: all modules (also catches name clashes between layers). -/

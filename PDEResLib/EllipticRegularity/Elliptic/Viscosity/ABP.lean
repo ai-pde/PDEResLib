@@ -1,5 +1,5 @@
 import PDEResLib.EllipticRegularity.Elliptic.Viscosity.Solutions
-import PDEResLib.EllipticRegularity.Mechanisms.ABP
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.ABP
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
@@ -21,7 +21,7 @@ the **contact set** (Caffarelli–Cabré, Theorem 3.2). The norm over the contac
   from `x₀`, while `u − ℓ ≥ 0 = (u − ℓ)(x₀)`; sliding a Gaussian barrier below `u − ℓ`
   (`exists_le_of_isPucciSuper_halfspace`) gives `f ≥ c h / r²` in `B_{4r}(x₀)`;
 * `abp` — the estimate: `pinch_of_isPucciSuper` fed into `abp_integral`
-  (`Mechanisms/ABP.lean`), whose geometric half (slopes lemma, pinching bound) is
+  (`Foundations/Mechanisms/ABP.lean`), whose geometric half (slopes lemma, pinching bound) is
   `Toolkit/Calculus/Convex/ConvexEnvelope.lean`.
 -/
 

@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Implosion.CollisionInterface
+import PDEResLib.KineticTheory.Implosion.Framework.CollisionInterface
 import PDEResLib.Toolkit.Calculus.Differentiation.IteratedFDerivSymmetry
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 

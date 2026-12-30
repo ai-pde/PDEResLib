@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.Prop95Aux
+import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.Main.Prop95Aux
 
 /-!
 # Proposition 9.5, (9.58a): the macroscopic `Z^{2k+2}` energy identity

@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Implosion.Spaces
+import PDEResLib.KineticTheory.Implosion.Spaces.All
 
 /-!
 # Weighted derivatives of the macroscopic projection

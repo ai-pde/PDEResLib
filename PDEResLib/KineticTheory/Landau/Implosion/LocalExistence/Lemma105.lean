@@ -1,10 +1,10 @@
-import PDEResLib.KineticTheory.Landau.Implosion.SliceEmbedding
-import PDEResLib.KineticTheory.Landau.Implosion.Instance
+import PDEResLib.KineticTheory.Landau.Implosion.Setup.SliceEmbedding
+import PDEResLib.KineticTheory.Landau.Implosion.Setup.Instance
 
 /-!
 # Local well-posedness: Lemma 10.5 and the phase-space embedding
 
-Part of `KineticTheory/Landau/Implosion/LocalExistence.lean`. Kernel bounds, the weighted
+Part of `KineticTheory/Landau/Implosion/LocalExistence/All.lean`. Kernel bounds, the weighted
 Sobolev embedding in `X` (`lwp_slice_L2_le`), the pointwise embedding in phase space
 `phase_pointwise_le`, `diffMatrix_perturb_le` and Lemma 10.5 (`parabolicity`).
 -/

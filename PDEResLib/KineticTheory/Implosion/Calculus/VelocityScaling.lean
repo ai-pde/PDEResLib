@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Foundations.MaxwellianMoments
+import PDEResLib.KineticTheory.Foundations.Basic.MaxwellianMoments
 
 /-!
 # Velocity scaling: the affine change of variables `V = u + c W` and scaling transfer

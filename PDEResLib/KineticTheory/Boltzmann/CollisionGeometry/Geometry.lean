@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Boltzmann.Basic
+import PDEResLib.KineticTheory.Boltzmann.Operator.Basic
 import PDEResLib.KineticTheory.Boltzmann.CollisionGeometry.SmulAddNormSmul
 
 /-!

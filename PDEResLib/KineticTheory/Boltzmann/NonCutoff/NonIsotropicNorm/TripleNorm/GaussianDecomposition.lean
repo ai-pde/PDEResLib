@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.NonIsotropicNorm.Perturbation
+import PDEResLib.KineticTheory.Boltzmann.NonCutoff.NonIsotropicNorm.Maxwellian.Perturbation
 
 /-!
 # The quartic Gaussian decomposition

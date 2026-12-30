@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Implosion.Decomposition
+import PDEResLib.KineticTheory.Implosion.Framework.Decomposition
 
 /-!
 # The linearized collision operator vanishes on the macroscopic subspace

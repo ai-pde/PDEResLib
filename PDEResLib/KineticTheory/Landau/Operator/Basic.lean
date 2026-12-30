@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Foundations.MaxwellianMoments
+import PDEResLib.KineticTheory.Foundations.Basic.MaxwellianMoments
 
 /-!
 # The Landau collision operator

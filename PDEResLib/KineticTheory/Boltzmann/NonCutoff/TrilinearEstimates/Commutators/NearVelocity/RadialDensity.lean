@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.Calculus.Differentiation.SegmentFTCConvex
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.WeightCommutator
+import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.Estimate.WeightCommutator
 
 /-! # The angular second moment at a local collision segment point -/
 

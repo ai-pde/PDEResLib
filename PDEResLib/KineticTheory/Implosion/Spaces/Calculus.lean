@@ -1,11 +1,11 @@
-import PDEResLib.KineticTheory.Calculus.PhaseSpace.Partials
-import PDEResLib.KineticTheory.Calculus.PhaseSpace.DerivBounds
-import PDEResLib.KineticTheory.Implosion.Decomposition
+import PDEResLib.KineticTheory.Foundations.PhaseSpace.Partials
+import PDEResLib.KineticTheory.Foundations.PhaseSpace.DerivBounds
+import PDEResLib.KineticTheory.Implosion.Framework.Decomposition
 
 /-!
 # Phase-space calculus in dimension `3` (BCGJVY)
 
-The `dx = dv = 3` specialization of `KineticTheory/Calculus/PhaseSpace/Partials.lean`, in the
+The `dx = dv = 3` specialization of `KineticTheory/Foundations/PhaseSpace/Partials.lean`, in the
 notation of BCGJVY (arXiv 2602.05981) §2.4:
 
 * multi-indices `α, β ∈ ℕ³` (`MI`, `MI.abs`, `MI.fact`) and the pairs `|α| + |β| ≤ k`
@@ -21,7 +21,7 @@ notation of BCGJVY (arXiv 2602.05981) §2.4:
   definitions so that the dimension is fixed at elaboration, e.g. in `pdV i (fun _ V ↦ …)`, and
   so that `simp [pdXV]` unfolds to the explicit iterates.)
 
-`BDn` (derivative bounds at a point) is `KineticTheory/Calculus/PhaseSpace/DerivBounds.lean`.
+`BDn` (derivative bounds at a point) is `KineticTheory/Foundations/PhaseSpace/DerivBounds.lean`.
 -/
 
 open Finset

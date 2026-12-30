@@ -5,7 +5,7 @@ import PDEResLib.KineticTheory.Implosion.CrossTerms.FMBounds
 /-!
 # Proposition 9.5, (9.66): splitting the micro pairing along the micro equation
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`, used for `boot_bar_deriv_bs`
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`, used for `boot_bar_deriv_bs`
 (`Prop95Bar.lean`). BCGJVY = Bedrossian–Chen–Gualdani–Ji–Vicol–Yang, arXiv 2602.05981, §9.5.
 
 Along the micro equation of (9.39),

@@ -3,7 +3,7 @@ import PDEResLib.KineticTheory.Implosion.CrossTerms.TopIBP
 /-!
 # Cross terms: Lemma 7.2 and Proposition 7.1 (BCGJVY §7)
 
-Part of `KineticTheory/Implosion/CrossTerms.lean`. Cauchy–Schwarz for the `X^k_η` pairing,
+Part of `KineticTheory/Implosion/CrossTerms/All.lean`. Cauchy–Schwarz for the `X^k_η` pairing,
 frozen remainders and coefficient bounds, Lemma 7.2 (`cross_main_terms`), the integration by
 parts helper `CrossAux.top_cross_ibp` ((7.8)–(7.11)) and Proposition 7.1 (`cross_cancellation`,
 `cross_dM`, `cross_macro_loss`, `cross_micro_loss`).

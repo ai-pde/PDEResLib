@@ -3,7 +3,7 @@ import PDEResLib.KineticTheory.Implosion.SelfSimilar.Ansatz
 /-!
 # The modified sound speed and the profile errors (BCGJVY Lemma 3.2, (2.18))
 
-Part of `KineticTheory/Implosion/SelfSimilar.lean`. The modified sound speed (`Cs_comparable`,
+Part of `KineticTheory/Implosion/SelfSimilar/All.lean`. The modified sound speed (`Cs_comparable`,
 `Cs_deriv_le`, Lemma 3.2), the profile errors (`errorM`, `errorRho`, `errorU`, `errorP`,
 `errorC`), calculus along the characteristics and Gaussian moments.
 -/

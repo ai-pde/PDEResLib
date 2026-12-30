@@ -4,7 +4,7 @@ import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.EtaLow.LowMicro
 /-!
 # Proposition 9.5: the `E_{k+1,η_}` inequality (9.58a)
 
-Part of `KineticTheory/Implosion/Bootstrap.lean` (split from `Prop95.lean` 2026-11-17 so that
+Part of `KineticTheory/Implosion/Bootstrap/All.lean` (split from `Prop95.lean` 2026-11-17 so that
 the three differential inequalities of §9.5.1–9.5.3 can be worked on separately).
 `boot_low_deriv_bs` is used by `prop95_on_bs` in `Prop95.lean`.
 

@@ -1,5 +1,5 @@
-import PDEResLib.KineticTheory.Boltzmann.WeakForm
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Basic
+import PDEResLib.KineticTheory.Boltzmann.Operator.WeakForm
+import PDEResLib.KineticTheory.Boltzmann.NonCutoff.AngularKernel.Basic
 
 /-!
 # Angular kernel classes for upper-bound estimates

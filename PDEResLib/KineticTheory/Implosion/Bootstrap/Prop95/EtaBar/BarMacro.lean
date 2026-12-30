@@ -3,7 +3,7 @@ import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.EtaBar.BarAux
 /-!
 # Proposition 9.5, (9.66): the macroscopic energy identity in `X^{2k+2}_{η̄}`
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`, used for `boot_bar_deriv_bs`
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`, used for `boot_bar_deriv_bs`
 (`Prop95Bar.lean`). BCGJVY = Bedrossian–Chen–Gualdani–Ji–Vicol–Yang, arXiv 2602.05981, §9.5.3.
 
 For `W = W₁ + W₂` (`W₂ = A₂(Ŵ₁)`), `W` solves

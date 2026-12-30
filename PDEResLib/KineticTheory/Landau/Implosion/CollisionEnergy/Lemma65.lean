@@ -27,7 +27,7 @@ Also here (moved from `MicroCollision.lean` 2026-11-16, since they are downstrea
 * `Dab_linColl_estimate`: (6.11) (= `Dab_linColl_estimate'`);
 * `linColl_Yk_estimate` (proved from `Dab_linColl_estimate` with `δ = C̄_γ/12`,
   `isPhaseRegular_projMacro` and the commutator (C.15) `commutator_projMacro_YLam` of
-  `Spaces.lean`): BCGJVY Lemma 6.5, first claim (with the lower-order term
+  `Spaces/All.lean`): BCGJVY Lemma 6.5, first claim (with the lower-order term
   `1_{k>0} C_k ‖g‖²_{Y^{k−1}_{Λ,η}}`). The algebra: `−‖P_m Dg‖² ≤ −(5/11)‖Dg‖² + ‖D P_M g‖² +
   5‖[D, P_M] g‖²` from the quadratic triangle inequalities `YLamNormSq_add_le_mc`,
   `YLamNormSq_sub_le_mc` (`t = 6/5`, `1/5`), and `yCoeff_le_fact_mc` for the lower-order sums;

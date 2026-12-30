@@ -5,7 +5,7 @@ import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.ResidualMicro
 /-!
 # Nonlinear stability: `F_M`, `F_E` and the moment identities (BCGJVY §9.1)
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`. Auxiliary results for §9.1: Schwartz and
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`. Auxiliary results for §9.1: Schwartz and
 smoothness properties of the basis and of `F_M`, the coordinates `feOf`, `P_M`/`P_m`/`F_E` of
 `g + F_M(W)`, Lemma 6.2 for families (`projMicro_residual_bs`), conservation
 (`pairV_nonlinSym_bs`), `E_ρ = E_P` (`FE_errorTerm_bs`), additivity of `L_{E,s}`

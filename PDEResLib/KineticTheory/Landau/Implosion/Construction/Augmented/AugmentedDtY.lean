@@ -1,5 +1,5 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Construction.Augmented.AugmentedDt
-import PDEResLib.KineticTheory.Landau.Implosion.Construction.Norms
+import PDEResLib.KineticTheory.Landau.Implosion.Construction.InitialData.Norms
 
 /-!
 # Construction: `Yⁿ` bounds for products `c(X) ψ(X, V)` and for `rfS`

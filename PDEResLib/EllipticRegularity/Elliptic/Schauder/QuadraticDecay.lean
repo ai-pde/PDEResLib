@@ -1,6 +1,6 @@
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.Decay
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.Quadratic
-import PDEResLib.EllipticRegularity.Mechanisms.DecayIteration
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.DecayIteration
 
 /-!
 # Decay towards polynomials of degree two

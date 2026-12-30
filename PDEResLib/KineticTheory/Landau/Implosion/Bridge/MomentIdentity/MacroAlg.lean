@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Landau.Implosion.Bridge.Fields
+import PDEResLib.KineticTheory.Landau.Implosion.Bridge.Fields.Fields
 
 /-!
 # The moment identity (3.11): `L_{E,s}` in terms of the free-transport closed forms

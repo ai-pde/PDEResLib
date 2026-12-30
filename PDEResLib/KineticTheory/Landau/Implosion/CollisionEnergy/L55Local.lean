@@ -1,5 +1,5 @@
-import PDEResLib.KineticTheory.Landau.Implosion.MicroCollision
-import PDEResLib.KineticTheory.Landau.Implosion.SliceEmbedding
+import PDEResLib.KineticTheory.Landau.Implosion.Setup.MicroCollision
+import PDEResLib.KineticTheory.Landau.Implosion.Setup.SliceEmbedding
 
 /-!
 # Lemma 5.4 in the framework variables; Lemma 5.5: the local part and the Leibniz rule

@@ -3,7 +3,7 @@ import PDEResLib.KineticTheory.Landau.Implosion.LocalExistence.BarrierAux
 /-!
 # Local well-posedness: the barrier subsolution and Proposition 10.2 (BCGJVY §10.5)
 
-Part of `KineticTheory/Landau/Implosion/LocalExistence.lean`. The collision term of the barrier
+Part of `KineticTheory/Landau/Implosion/LocalExistence/All.lean`. The collision term of the barrier
 (`lwp_collision_gauss_ge`), the scalar inequalities, `gaussBarrier_subsolution` and
 Proposition 10.2 (`gaussian_lower_bound`).
 -/

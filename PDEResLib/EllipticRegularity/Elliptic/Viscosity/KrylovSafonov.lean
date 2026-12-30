@@ -1,5 +1,5 @@
 import PDEResLib.EllipticRegularity.Elliptic.Viscosity.Harnack
-import PDEResLib.EllipticRegularity.Mechanisms.Iteration
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Iteration
 
 /-!
 # Krylov–Safonov theory for the Pucci classes
@@ -19,9 +19,9 @@ For viscosity solutions in the Pucci classes `S̲(λ, Λ, f)` (`𝓜⁺(D²u) �
   `B_1`, `|u(x) − u(y)| ≤ C |x − y|^α (M + ‖f‖_{L^d(B_1)})` for `x, y ∈ B_{1/2}`.
 
 `C, α, ε` depend only on `d, λ, Λ` (and `p`). The proof: the basic measure estimate (barrier + ABP,
-Lemma 4.5) gives the dyadic point estimate, and the abstract engine (`Mechanisms/Harnack.lean`:
-covering, `L^ε` lemma, layer cake) does the rest. Statements are in `ℝ≥0∞` so that infinite
-integrals or norms make them trivially true rather than false.
+Lemma 4.5) gives the dyadic point estimate, and the abstract engine
+(`Foundations/Mechanisms/Harnack.lean`: covering, `L^ε` lemma, layer cake) does the rest. Statements
+are in `ℝ≥0∞` so that infinite integrals or norms make them trivially true rather than false.
 
 The steps are in the helper files: `Elliptic/Viscosity/Scaling.lean` (affine changes of
 variables), `Elliptic/Viscosity/MeasureEstimate.lean` (barrier and Lemma 4.5),
@@ -30,7 +30,7 @@ variables), `Elliptic/Viscosity/MeasureEstimate.lean` (barrier and Lemma 4.5),
 `Elliptic/Viscosity/Harnack.lean`. The Hölder estimate is proved here: Harnack for
 `sup u − u` and `u − inf u` on `B_r(x)` gives the oscillation decay
 `osc_{B_{r/2}} ≤ η osc_{B_r} + K r` (`η < 1`), and `exists_le_rpow_of_le_mul_add`
-(`Mechanisms/Iteration.lean`) iterates it.
+(`Foundations/Mechanisms/Iteration.lean`) iterates it.
 -/
 
 open MeasureTheory Metric

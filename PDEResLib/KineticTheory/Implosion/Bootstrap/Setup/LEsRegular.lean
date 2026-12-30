@@ -2,7 +2,7 @@ import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.SystemAux
 import PDEResLib.KineticTheory.Implosion.CrossTerms.Split
 
 /-!
-# The regularity of `L_{E,s}` (auxiliary for `Bootstrap/Prop95/Prop95Aux.lean`)
+# The regularity of `L_{E,s}` (auxiliary for `Bootstrap/Prop95/Main/Prop95Aux.lean`)
 
 BCGJVY (arXiv 2602.05981) §3, (3.9c)–(3.11): `L_{E,s}` is characterized in the interface only by
 the moment identity `MacroStability.macro_identity`. Here its regularity on macro-regular fields

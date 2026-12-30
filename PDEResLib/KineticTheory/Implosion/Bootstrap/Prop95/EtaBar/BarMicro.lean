@@ -3,7 +3,7 @@ import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.EtaBar.BarAux
 /-!
 # Proposition 9.5, (9.66): Theorem 6.3 with micro-ness at one time
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`, used for `boot_bar_deriv_bs`
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`, used for `boot_bar_deriv_bs`
 (`Prop95Bar.lean`). BCGJVY = Bedrossian–Chen–Gualdani–Ji–Vicol–Yang, arXiv 2602.05981.
 
 `Background.Lmic_estimate_at_bs` (Theorem 6.3, (6.8a), at a given `ν`) asks for

@@ -4,7 +4,7 @@ import PDEResLib.KineticTheory.Implosion.MicroLinear.MacroForcing
 /-!
 # Cross terms: additivity of the `Y^k_η` pairing in the macro forcing
 
-Part of `KineticTheory/Implosion/CrossTerms.lean`. `CrossAux.YkInner_macroForcing_split`:
+Part of `KineticTheory/Implosion/CrossTerms/All.lean`. `CrossAux.YkInner_macroForcing_split`:
 `⟨P_m[V·∇_X F_M + (2d_M + d̃_M)F_M], g⟩_{Y^k_η} = ⟨P_m[V·∇_X F_M], g⟩ + ⟨P_m[(2d_M + d̃_M)F_M], g⟩`.
 The two pieces have finite `Y^k_η` norms: `P_m[V·∇_X F_M] = Σ ∂ⱼcᵢ P_m[VⱼΦᵢ] + Σ cᵢ P_m[V·∇_X Φᵢ]`,
 and `P_m G` of a Gaussian symbol `G` is Gaussian (`gaussB_projMicro`: the coefficients

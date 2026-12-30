@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Calculus.PhaseSpace.Moments
+import PDEResLib.KineticTheory.Foundations.PhaseSpace.Moments
 import PDEResLib.KineticTheory.Implosion.Spaces.Basic
 
 /-!
@@ -6,7 +6,7 @@ import PDEResLib.KineticTheory.Implosion.Spaces.Basic
 
 The `d = 3` bridge from the regularity classes of BCGJVY (arXiv 2602.05981) §2.4
 (`IsPhaseRegular`, `IsRegularFamily`, `KineticTheory/Implosion/Spaces/Basic.lean`) to the
-moment-differentiation tool `KineticTheory/Calculus/PhaseSpace/Moments.lean`.
+moment-differentiation tool `KineticTheory/Foundations/PhaseSpace/Moments.lean`.
 
 ## Main statements
 

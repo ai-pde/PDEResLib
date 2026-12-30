@@ -9,7 +9,7 @@ BCGJVY (arXiv 2602.05981) §2.2–§2.4, §6: every velocity estimate at the loc
 `µ = M_{1,0,3/5}` (2.16) after the change of variables `V = Ū + C̄_s V̊`. This file instantiates the
 generic tool `KineticTheory/Implosion/Calculus/VelocityScaling.lean` (`VelScaling.resc`,
 `ScaleHomogeneous`, `transfer_le`) for the framework objects of
-`KineticTheory/Implosion/Decomposition.lean` and `Spaces/Basic.lean`, for an abstract
+`KineticTheory/Implosion/Framework/Decomposition.lean` and `Spaces/Basic.lean`, for an abstract
 `Q : CollisionOperator`.
 
 ## Conventions

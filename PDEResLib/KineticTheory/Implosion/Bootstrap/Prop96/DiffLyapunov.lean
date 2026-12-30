@@ -3,7 +3,7 @@ import PDEResLib.KineticTheory.Implosion.Bootstrap.Setup.Interface
 /-!
 # Scalar lemmas for the contraction estimate (BCGJVY §9.6, (9.82) to the end)
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`. BCGJVY close the estimate of the mixed
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`. BCGJVY close the estimate of the mixed
 difference energy `E_{mix,Δ} = ε_s⁻¹E_{k+1,Δ} + ε_s^{−4/3}‖W₁_Δ‖²_{X^{2k}_{η_}}` by Grönwall with
 the time-integrated coefficient `G(τ) = C∫₀^τ g/ε_s`, using the integrated dissipation (9.70d).
 In Lean the integral of a non-integrable function is `0`, so we use instead a Lyapunov function:

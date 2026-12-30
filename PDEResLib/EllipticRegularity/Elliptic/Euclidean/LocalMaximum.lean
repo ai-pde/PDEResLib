@@ -1,4 +1,4 @@
-import PDEResLib.EllipticRegularity.Geometry.Affine
+import PDEResLib.EllipticRegularity.Foundations.Geometry.Affine
 import PDEResLib.EllipticRegularity.Elliptic.Energy.Boundedness
 import PDEResLib.EllipticRegularity.Elliptic.Euclidean.Setting
 

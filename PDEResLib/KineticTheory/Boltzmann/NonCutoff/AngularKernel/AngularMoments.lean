@@ -19,9 +19,9 @@ used in He 2018 §2, with constants depending only on `d`, `s` and `C`:
 * the total cross-section of the truncation `b 1_{θ > ε}` is `≤ |S^{d−2}| C ε^{−2s}`
   (`lintegral_sphere_angularTruncation_le`), and `∫ b θ^a dσ < ∞` for `a > 2s`;
 * finite momentum transfer (`HasAngularTailBound.hasFiniteMomentumTransfer`) and the bound
-  `w(z) ≤ c C Φ(|z|) min(|z|², |z|^{2s})` on the remainder weight of `Boltzmann/WeakForm`
+  `w(z) ≤ c C Φ(|z|) min(|z|², |z|^{2s})` on the remainder weight of `Boltzmann/Operator/WeakForm`
   (`HasAngularTailBound.remainderWeight_le`);
-* the truncation theorems and the assembly lemmas of `Boltzmann/WeakForm` and
+* the truncation theorems and the assembly lemmas of `Boltzmann/Operator/WeakForm` and
   `NonCutoff/SignedForm` with the moment `f(v⋆) g(v) |Φ(|z|)| (|z| + |z|^{2s})`, and the assembly
   over the whole class: a bound proved for every cutoff, forward-supported kernel with tail
   constant `C` holds for `K` (`HasAngularTailBound.norm_signedWeakCollision_le_of_forall`).
@@ -583,7 +583,7 @@ theorem hasFiniteMomentumTransfer (h : HasAngularTailBound K s C) (hd : 2 ≤ d)
     exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top ((h.lintegral_sphere_min_le hd hs he
       one_pos).trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top ENNReal.ofReal_lt_top))
 
-/-- **Remainder weight** (the bound flagged in `Boltzmann/WeakForm`):
+/-- **Remainder weight** (the bound flagged in `Boltzmann/Operator/WeakForm`):
 `w(z) = ∫ B min(|v′ − v|², 1) dσ ≤ c C Φ(|z|) min(|z|², |z|^{2s})`, `c = angularMomentConst d s`.
 For `Φ = |z|^γ` this is the order `|z|^γ min(|z|², |z|^{2s})` of AMUXY 2010. -/
 theorem remainderWeight_le (h : HasAngularTailBound K s C) (hd : 2 ≤ d) (hs : s < 1)

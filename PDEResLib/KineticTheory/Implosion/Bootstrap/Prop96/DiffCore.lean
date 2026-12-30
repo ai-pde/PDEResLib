@@ -6,7 +6,7 @@ import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.EtaBar.BarNonlin
 /-!
 # Generic energy cores for the difference system (BCGJVY §9.6)
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`. The linear parts of the energy estimates of
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`. The linear parts of the energy estimates of
 §9.5.1–9.5.2, in the form needed for the difference system (9.73) (`MacroStability.DiffSystem`):
 
 * the generic micro core `Background.micro_core_df`: Theorem 6.3 ((6.8b), `Lmic_estimate_loc'_bs`)

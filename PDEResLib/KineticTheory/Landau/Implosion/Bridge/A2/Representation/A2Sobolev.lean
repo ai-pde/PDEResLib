@@ -1,5 +1,5 @@
 import PDEResLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Main
-import PDEResLib.KineticTheory.Landau.Implosion.SliceEmbedding
+import PDEResLib.KineticTheory.Landau.Implosion.Setup.SliceEmbedding
 
 /-!
 # Representation of part B's spaces, step 1: a local Sobolev bound in `X^{2k}_η`

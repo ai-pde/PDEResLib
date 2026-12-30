@@ -3,7 +3,7 @@ import PDEResLib.KineticTheory.Implosion.SelfSimilar.ErrorsClosedForm
 /-!
 # Weighted Leibniz bounds and the error bounds (BCGJVY App. A.1, (A.4)–(A.5))
 
-Part of `KineticTheory/Implosion/SelfSimilar.lean`. Weighted Leibniz bounds, derivatives of
+Part of `KineticTheory/Implosion/SelfSimilar/All.lean`. Weighted Leibniz bounds, derivatives of
 `1/g`, the cut-off error, uniformization of bounds, iterated derivatives of compositions and
 gradients, and (A.4)–(A.5) (`errorC_errorU_deriv_le`).
 -/

@@ -9,12 +9,12 @@ velocity scaling). Line counts as of 2026-11-16.
 |---|---|---|
 | `VelocityScaling.lean` | 486 | generic (any `d`): the affine change of variables `V = u + cW` (`resc`, `toRef`), integrals, derivatives, Gaussians under it; the **transfer principle** `ScaleHomogeneous`/`ScaleHomogeneousENN` with closure lemmas and `transfer_le`, `transfer_le_of_deg_eq` |
 | `ScalingTransfer.lean` | 403 | its instance at the local Maxwellians (`u = Ū(X)`, `c = C̄_s(s, X)`): `rescV_M`, `rescV_basis`, `rescV_projMacro/Micro`, `rescV_linColl`, `rescV_nonlinColl`, `CollisionOperator.resc_Q`; homogeneity of `∫ L_M g · g`, `∫ N(f, g) h`, `‖·‖²_σ`, `‖P_m ·‖²_σ`, `L²`, `∫ Λh²`; demonstrations `linColl_coercive_local_viaTransfer` (Lemma 6.4 for every `CollisionOperator`), `nonlinColl_trilinear_local_viaTransfer` |
-| `SymbolCalculus.lean` | 476 | the `d = 3` instance of the weighted symbol calculus `KineticTheory/Calculus/PhaseSpace/Symbols.lean`: index `Idx = Background × ℝ` restricted to `SpAux.Adm B` (siblings, `s ≥ 0`); basic scales `(φ₁, C̄_s)` (`ImpSym`), Gaussian scales `(φ₁⟨V̊⟩⁻², C̄_s⟨V̊⟩⁻¹)` (`GaussSym`); bridges `ImpSym.Dab_le`, `GaussSym.Dab_le`; building blocks (`symX`, `sym_Cs`, `sym_Ubar`, `sym_Vring`, `gsym_jv_rpow`, `gsym_M1`, `gsym_sqrtM1`, `gsym_sqrtM1_inv`, `gsym_refPoly`, `gsym_basis`, …); re-proofs of (C.19), (C.21) and the basis-derivative bound |
+| `SymbolCalculus.lean` | 476 | the `d = 3` instance of the weighted symbol calculus `KineticTheory/Foundations/PhaseSpace/Symbols.lean`: index `Idx = Background × ℝ` restricted to `SpAux.Adm B` (siblings, `s ≥ 0`); basic scales `(φ₁, C̄_s)` (`ImpSym`), Gaussian scales `(φ₁⟨V̊⟩⁻², C̄_s⟨V̊⟩⁻¹)` (`GaussSym`); bridges `ImpSym.Dab_le`, `GaussSym.Dab_le`; building blocks (`symX`, `sym_Cs`, `sym_Ubar`, `sym_Vring`, `gsym_jv_rpow`, `gsym_M1`, `gsym_sqrtM1`, `gsym_sqrtM1_inv`, `gsym_refPoly`, `gsym_basis`, …); re-proofs of (C.19), (C.21) and the basis-derivative bound |
 | `SymbolCalculusDemo.lean` | 166 | coefficients of order `⟨X⟩^{−r}` (`gsym_gradCs`, `gsym_dUbar`, `gsym_div`, `gsym_errorC`, `gsym_errorU`); `gsym_errorForcing` and the re-proof of (6.8e) (`deriv_errorForcing_le_viaSym`) |
 
 All four files compile without `sorry`. `SymbolCalculus.lean` sits right after
-`Spaces/ProfileBounds.lean`, so every file of `Spaces/`, `MicroLinear/`, `CrossTerms.lean`,
-`Bootstrap.lean` and part D may import it; `SymbolCalculusDemo.lean` needs
+`Spaces/ProfileBounds.lean`, so every file of `Spaces/`, `MicroLinear/`, `CrossTerms/All.lean`,
+`Bootstrap/All.lean` and part D may import it; `SymbolCalculusDemo.lean` needs
 `MicroLinear/ErrorForcing.lean`. The re-proofs have statements identical to the originals
 (REPORT_NOTES §17: (C.19) 184 → 5 lines, (C.21) 268 → 13, basis bound 140 → 16, (6.8e) 129 → 34).
 

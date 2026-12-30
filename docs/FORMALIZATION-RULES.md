@@ -182,7 +182,7 @@ One paragraph: the mathematics, in words and formulas.
    turns out to be general is made public there.
 3. **Placement:** generic mathematics goes in `Toolkit/`, which never imports the research areas. A
    result specific to one equation stays with that equation. Phase-space calculus goes in
-   `KineticTheory/Calculus`.
+   `KineticTheory/Foundations/PhaseSpace`.
 4. **Folders:** no loose files next to subfolders, except `All.lean` and `README.md`, and no folders
    named `Library/`.
 5. **Folder size:** review any folder with more than about 15 Lean files and propose a regrouping

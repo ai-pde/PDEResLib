@@ -1,11 +1,11 @@
-import PDEResLib.KineticTheory.Calculus.PhaseSpace.Symbols
+import PDEResLib.KineticTheory.Foundations.PhaseSpace.Symbols
 import PDEResLib.KineticTheory.Implosion.Spaces.ProfileBounds
 
 /-!
 # The weighted symbol calculus of BCGJVY (instance of `PhaseSpace.IsSymbol`, `d = 3`)
 
 BCGJVY (arXiv 2602.05981), Appendix C. The generic calculus is
-`KineticTheory/Calculus/PhaseSpace/Symbols.lean`; here it is instantiated with
+`KineticTheory/Foundations/PhaseSpace/Symbols.lean`; here it is instantiated with
 
 * the index family `Idx = Background × ℝ`, `j = (B', s)`, restricted to `SpAux.Adm B`
   (`B'` a sibling of `B`, `s ≥ 0`): **all constants are uniform over siblings and `s ≥ 0`**;

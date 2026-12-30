@@ -1,12 +1,12 @@
 import PDEResLib.EllipticRegularity.Nonlocal.Viscosity.Barrier
-import PDEResLib.EllipticRegularity.Mechanisms.ABP
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.ABP
 import Mathlib.Analysis.InnerProductSpace.Dual
 
 /-!
 # The nonlocal ABP estimate and the basic measure estimate
 
 Caffarelli–Silvestre (CPAM 2009), §7 and Lemma 9.1, in the coordinates of the ABP engine
-(`Mechanisms/ABP.lean`: contact points in `B_1`, convex envelope on `B_3`):
+(`Foundations/Mechanisms/ABP.lean`: contact points in `B_1`, convex envelope on `B_3`):
 
 * `pinch_of_ring` — CS Lemma 7.4: if the convex envelope exceeds a supporting plane by more than `h`
   only on a small part of the ring `B_r ∖ B_{r/2}`, it is pinched within `h` on `B_{r/2}` (via a

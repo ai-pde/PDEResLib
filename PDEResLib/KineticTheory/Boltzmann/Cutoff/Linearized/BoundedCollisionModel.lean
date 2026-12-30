@@ -1,5 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.Cutoff.Linearized.BoundedCollisionGain
-import PDEResLib.KineticTheory.Boltzmann.LinearizedDirichletForm
+import PDEResLib.KineticTheory.Boltzmann.Operator.LinearizedDirichletForm
 
 /-! # A bounded collision model for the local part of weighted coercivity -/
 

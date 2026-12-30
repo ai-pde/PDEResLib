@@ -1,11 +1,11 @@
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop96.DiffEnergy
 import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop96.DiffLyapunov
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.Prop95
+import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.Main.Prop95
 
 /-!
 # Proposition 9.6: the contraction (BCGJVY §9.6)
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`. The proof of `fixedPoint_contraction`
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`. The proof of `fixedPoint_contraction`
 (`FixedPoint.lean`), as `prop96_bs`, from
 
 * Proposition 9.5 (`fixedPoint_invariant`) for both solutions: the bounds (9.70);

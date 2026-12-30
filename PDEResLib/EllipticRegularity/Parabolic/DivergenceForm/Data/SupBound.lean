@@ -1,4 +1,4 @@
-import PDEResLib.EllipticRegularity.Mechanisms.Iteration
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Iteration
 import PDEResLib.EllipticRegularity.Parabolic.DivergenceForm.Data.Energy
 import PDEResLib.EllipticRegularity.Parabolic.Energy.ScaledGradient
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.SobolevInequality.Nash

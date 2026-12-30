@@ -1,9 +1,9 @@
-import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.Prop95Base
+import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.Main.Prop95Base
 
 /-!
 # Proposition 9.5, (9.66)–(9.68): generic lemmas on the `Xⁿ_η` norms
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`, used for the `E_{k+1,η̄}` inequality
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`, used for the `E_{k+1,η̄}` inequality
 `boot_bar_deriv_bs` (`Prop95Bar.lean`). BCGJVY = Bedrossian–Chen–Gualdani–Ji–Vicol–Yang,
 arXiv 2602.05981, §9.5.3.
 

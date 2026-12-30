@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Boltzmann.Basic
+import PDEResLib.KineticTheory.Boltzmann.Operator.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 
 /-!

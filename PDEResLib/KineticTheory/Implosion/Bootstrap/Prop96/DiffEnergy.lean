@@ -4,7 +4,7 @@ import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop95.EtaBar.BarMacro
 /-!
 # The differential inequalities of the difference system (BCGJVY (9.80)–(9.81))
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`. Pointwise at `s > 0`, for the difference
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`. Pointwise at `s > 0`, for the difference
 `(W₁_Δ, F̃_{Δ,m})` of two solutions of (9.39) (`MacroStability.DiffSystem`) at the sibling
 `B' = B.atScale Q δ hR`:
 

@@ -1,9 +1,9 @@
-import PDEResLib.KineticTheory.Implosion.CollisionInterface
+import PDEResLib.KineticTheory.Implosion.Framework.CollisionInterface
 
 /-!
 # Self-similar ansatz and background (BCGJVY §2.1–2.2)
 
-Part of `KineticTheory/Implosion/SelfSimilar.lean` (see there for the overview). The kinetic
+Part of `KineticTheory/Implosion/SelfSimilar/All.lean` (see there for the overview). The kinetic
 equation and its self-similar form (`IsKineticSolution`, `IsSelfSimilarSolution`, `ssLift`,
 `collision_rescale`, `isKineticSolution_of_selfSimilar`), the exponents (`omega`, `etaBar`,
 `critical_scaling`), and the background profile (`Background`, `Rs`, `Cs`, `rhoS`, `thetaS`,

@@ -3,7 +3,7 @@ import PDEResLib.Toolkit.FunctionSpaces.BD.KornSecond
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChangeOfVariables.Linear
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Weyl
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Harmonic.Analyticity
-import PDEResLib.EllipticRegularity.Geometry.AverageMeasure
+import PDEResLib.EllipticRegularity.Foundations.Geometry.AverageMeasure
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.HessianTrace
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.Quadratic

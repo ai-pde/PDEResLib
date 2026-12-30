@@ -3,8 +3,8 @@ import PDEResLib.KineticTheory.Implosion.Bootstrap.Theorem92.FixedPointMain
 /-!
 # Nonlinear stability: Propositions 9.5–9.6 and Theorem 9.2 (BCGJVY §9.4–9.6)
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`. Proposition 9.5 (`fixedPoint_invariant_on`,
-proved in `Bootstrap/Prop95/Prop95.lean` modulo its helpers, and `fixedPoint_invariant`),
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`. Proposition 9.5 (`fixedPoint_invariant_on`,
+proved in `Bootstrap/Prop95/Main/Prop95.lean` modulo its helpers, and `fixedPoint_invariant`),
 Proposition 9.6 (`fixedPoint_contraction`), the fixed point (`exists_fixedPoint_bs`), Theorem
 9.2 (`nonlinear_stability`) and §9.1 (`selfSimilar_of_system`).
 -/
@@ -47,7 +47,7 @@ derivable from the interface for two reasons; both are now fixed:
    `O(ε_s)` after Young; with (8.2) alone (first factor in the full `Y^{2k+2}` norm) the forcing
    is `δ^{2ℓ}ε_s^{−2ℓ} ≫ ε_s` and (9.58a) fails. (8.4a)/(8.4b) are now the fields
    `CollisionYEstimates.nonlinear_macro`, `nonlinear_macro'` (Landau: `nonlinear_macro`,
-   `nonlinear_macro'` in `CollisionEnergy.lean`).
+   `nonlinear_macro'` in `CollisionEnergy/All.lean`).
 2. *Time regularity of `W₁`.* The energy identity `d/ds‖W₁‖²_Z = 2⟨∂_sW₁, W₁⟩_Z`
    (`MacroStability.hasDerivAt_ZNormSq_bs`) needs locally uniform bounds; `IsSystem` now includes
    `IsMacroFamilyLoc (etaBar B'.r) W1` (use `IsMacroFamilyLoc.mono_eta` for `η_`), and
@@ -66,7 +66,7 @@ derivable from the interface for two reasons; both are now fixed:
 
 Theorem 6.3 is used at the given `P.ν` through `hν` (`Background.Lmic_estimate_at_bs`, proved).
 
-**Proof status (2026-11-17).** Proved (`prop95_on_bs`, `Bootstrap/Prop95/Prop95.lean`: initial
+**Proof status (2026-11-17).** Proved (`prop95_on_bs`, `Bootstrap/Prop95/Main/Prop95.lean`: initial
 bounds, Grönwall, continuity argument) from four named helpers: the pointwise differential
 inequalities `boot_low_deriv_bs` ((9.58a)), `boot_mix_deriv_bs` ((9.61a)), `boot_bar_deriv_bs`
 ((9.66)–(9.68)) and the right-continuity at `s = 0` of `‖F̃_m(s)‖²_{Y^k}`

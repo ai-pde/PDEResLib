@@ -1,6 +1,6 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.Semigroup.A2Ode
 import PDEResLib.KineticTheory.Landau.Implosion.Bridge.A2.Semigroup.A2Speed
-import PDEResLib.KineticTheory.Landau.Implosion.Bridge.Fields
+import PDEResLib.KineticTheory.Landau.Implosion.Bridge.Fields.Fields
 
 /-!
 # Orbits of radial test fields as smooth functions of `(s, X)`

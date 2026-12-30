@@ -1,4 +1,4 @@
-import PDEResLib.EllipticRegularity.Geometry.Cylinders
+import PDEResLib.EllipticRegularity.Foundations.Geometry.Cylinders
 import Mathlib.MeasureTheory.Covering.Vitali
 
 /-!

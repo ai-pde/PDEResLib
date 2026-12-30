@@ -1,10 +1,10 @@
-import PDEResLib.KineticTheory.Implosion.EnergyIdentity
+import PDEResLib.KineticTheory.Implosion.Framework.EnergyIdentity
 import PDEResLib.KineticTheory.Implosion.CrossTerms.Moments
 
 /-!
 # Nonlinear stability: parameters and the macroscopic interface (BCGJVY §2.5.1, §9.1)
 
-Part of `KineticTheory/Implosion/Bootstrap.lean` (see there for the overview). The parameters
+Part of `KineticTheory/Implosion/Bootstrap/All.lean` (see there for the overview). The parameters
 (`ell`, `ellR`, `Parameters`), macro families and symmetry (`IsRotInvariant`,
 `IsRadialMacro`, `IsMacroFamily`, `iterDtW`), `errorMacro`, `residual`,
 `YCoerciveAt`, `NuAdmissible`, Theorem 6.3 at a given `ν` (`Lmic_estimate_at_bs`), the

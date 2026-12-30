@@ -1,5 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.CollisionGeometry.CarlemanRepresentation
-import PDEResLib.KineticTheory.Boltzmann.LinearizedDirichletForm
+import PDEResLib.KineticTheory.Boltzmann.Operator.LinearizedDirichletForm
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-! # The small-displacement model form for non-cutoff coercivity

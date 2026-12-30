@@ -1,7 +1,7 @@
-import PDEResLib.EllipticRegularity.Geometry.Affine
-import PDEResLib.EllipticRegularity.Covering.Euclidean
+import PDEResLib.EllipticRegularity.Foundations.Geometry.Affine
+import PDEResLib.EllipticRegularity.Foundations.Covering.Euclidean
 import PDEResLib.EllipticRegularity.Elliptic.Euclidean.SmallBalls
-import PDEResLib.EllipticRegularity.Mechanisms.Harnack
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Harnack
 
 /-!
 # The weak Harnack inequality from expansion of positivity

@@ -1,5 +1,5 @@
 import PDEResLib.KineticTheory.Implosion.Spaces.Calculus
-import PDEResLib.KineticTheory.Implosion.PhaseEmbedding
+import PDEResLib.KineticTheory.Implosion.Framework.PhaseEmbedding
 import Mathlib.Analysis.InnerProductSpace.Laplacian
 import Mathlib.Algebra.Order.Chebyshev
 

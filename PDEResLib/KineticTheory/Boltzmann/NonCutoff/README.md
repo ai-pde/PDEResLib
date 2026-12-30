@@ -6,7 +6,7 @@ downward in the following layers.
 
 | Layer | Folder | Content |
 |---|---|---|
-| 1 | `Basic`, `AngularKernel/` | non-cutoff kernels; tail bounds, angular and segment moments, momentum transfer |
+| 1 | `AngularKernel/` | non-cutoff kernels; tail bounds, angular and segment moments, momentum transfer |
 | 1 | `WeakForm/` | signed weak form, Schwartz truncation, separated weak form |
 | 1 | `KineticBlocks/` | dyadic blocks of the kinetic factor `\|z\|^γ` and their Fourier estimates |
 | 1 | `BobylevFormula/` | Bobylev's formula, Maxwellian case, kinetic factor, frequency localization |
@@ -17,10 +17,10 @@ downward in the following layers.
 | 5 | `TrilinearEstimates/` | headline trilinear theorems |
 | 5 | `Linearized/` | Mouhot–Strain (2007) coercivity of the linearized operator (null space, weighted coercivity); AMUXY (2012) Thm 1.1 in `Linearized/TripleNormCoercivity/` |
 
-Layer 0 is the cutoff-independent foundation in `Equations/Boltzmann/` (`Basic`, `WeakForm`, `Conservation`,
-`CollisionAdjoint`, `LinearizedDirichletForm`, `CollisionGeometry/`, `Cutoff/`, the latter including
+Layer 0 is the cutoff-independent foundation in `Boltzmann/`: `Operator/` (`Basic`, `WeakForm`,
+`Conservation`, `CollisionAdjoint`, `LinearizedDirichletForm`), `CollisionGeometry/`, `Cutoff/`, the latter including
 `Cutoff/Linearized/`, the compact gain part of a bounded model kernel). One documented exception:
-the foundation `Equations/Boltzmann/WeakForm` (weak form in cancellation form) uses the angular truncation
+the foundation `Boltzmann/Operator/WeakForm` (weak form in cancellation form) uses the angular truncation
 defined in `CancellationLemma/Cancellation`, which itself imports only `CollisionGeometry/Geometry`
 and Toolkit.
 

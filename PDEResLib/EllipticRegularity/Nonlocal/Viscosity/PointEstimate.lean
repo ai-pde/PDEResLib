@@ -1,6 +1,6 @@
 import PDEResLib.EllipticRegularity.Nonlocal.Viscosity.NonlocalABP
-import PDEResLib.EllipticRegularity.Mechanisms.Harnack
-import PDEResLib.EllipticRegularity.Covering.Euclidean
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Harnack
+import PDEResLib.EllipticRegularity.Foundations.Covering.Euclidean
 
 /-!
 # The point estimate and the `L^ε` lemma for nonlocal supersolutions

@@ -7,7 +7,8 @@ import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 
 Generic facts about `Q(f, g) = ∇ · (A[f]∇g − g b[f])` (`KineticTheory.Landau.collision`) on
 Schwartz functions, for `γ ≥ 0` (any dimension `d`), used by the Landau instance of the kinetic
-implosion framework (`KineticTheory/Landau/Implosion/Instance.lean`; BCGJVY, arXiv 2602.05981).
+implosion framework (`KineticTheory/Landau/Implosion/Setup/Instance.lean`; BCGJVY, arXiv
+2602.05981).
 
 ## Main statements
 

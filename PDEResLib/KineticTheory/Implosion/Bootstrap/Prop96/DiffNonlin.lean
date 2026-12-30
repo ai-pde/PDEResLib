@@ -3,7 +3,7 @@ import PDEResLib.KineticTheory.Implosion.Bootstrap.Prop96.DiffCore
 /-!
 # The nonlinear term of the difference system (BCGJVY §9.6, (9.76)–(9.77))
 
-Part of `KineticTheory/Implosion/Bootstrap.lean`. The bound of
+Part of `KineticTheory/Implosion/Bootstrap/All.lean`. The bound of
 `ε_s⁻¹⟨N_Δ, F̃_{Δ,m}⟩_{Y^{2k+2}_{η_}}` for the difference system (9.73):
 
 * `MacroStability.nonlinDiff_pairing_le_df`: the eight pieces of `N_Δ` (`nonlinDiff_df`) by

@@ -3,7 +3,7 @@ import PDEResLib.KineticTheory.Implosion.MicroLinear.PairingSplit
 /-!
 # Cross terms: derivatives of the moments `I₁`, `I₂` (BCGJVY (3.14), (7.2), (C.11))
 
-Part of `KineticTheory/Implosion/CrossTerms.lean`. The moments of the transport of `g`,
+Part of `KineticTheory/Implosion/CrossTerms/All.lean`. The moments of the transport of `g`,
 `μᵢ(g)(X) = ∫ V·∇_X(M₁^{1/2}g)(X, V) pᵢ(V̊) dV` (`muMom`), are `0`, `κ^{1/2}I₁`, `(3κ/√6)I₂ − …`
 (3.14). Writing `V·∇_X(M₁^{1/2}g) pᵢ(V̊) = Σⱼ ∂ⱼg · VⱼΦᵢ + g · (V·∇_X M₁^{1/2}) pᵢ(V̊)` and
 differentiating under the integral (Leibniz), every term except `Σⱼ ∫ D^α(∂ⱼg) VⱼΦᵢ` pairs some

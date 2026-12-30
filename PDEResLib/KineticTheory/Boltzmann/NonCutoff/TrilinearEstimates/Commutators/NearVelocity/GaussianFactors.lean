@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.WeightCommutator
+import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.Commutators.Estimate.WeightCommutator
 
 /-! # Gaussian factors on the local part of AMUXY JFA 2012 §3.4 -/
 

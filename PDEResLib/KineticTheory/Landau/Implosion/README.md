@@ -14,7 +14,7 @@ imported; their content enters as the two hypotheses `LandauCoercive γ`, `Landa
 ## Status (2026-11-17, ≈ 23:45)
 
 **Theorem 1.1 is proved**: `landau_implosion` (`Statement.lean`) and
-`landau_implosion_of_assumptions` (`Bridge/Package.lean`) depend only on `propext`,
+`landau_implosion_of_assumptions` (`Bridge/Main/Package.lean`) depend only on `propext`,
 `Classical.choice`, `Quot.sound`. The three assumptions enter as hypotheses: the Euler profile
 `P : ImplodingProfile`, Guo's coercivity `hguo`, and Theorem 10.1 `hlwp : BridgeLocalWellPosed γ P`
 (local well-posedness, assumed by user decision). The only `sorry` left in this folder is
@@ -31,15 +31,15 @@ pieces, keeping the old paths as umbrellas that only import them).
 
 | File | Lines | Contents | `sorry`s |
 |---|---|---|---|
-| `Statement.lean` | 94 | Theorem 1.1 (`landau_implosion`) | 0 |
-| `Parameters.lean` | 265 | parameter choices and their arithmetic | 0 |
+| `Statement/Statement.lean` | 94 | Theorem 1.1 (`landau_implosion`) | 0 |
+| `Setup/Parameters.lean` | 265 | parameter choices and their arithmetic | 0 |
 | `CollisionEnergy/LocalMaxwellian.lean` | 1282 | `kappa2`, `landauDissNormSq` (moved from `Instance`); local Maxwellians; Lemma 5.1, Cor. 5.3; Schwartz functions in the reference variables (upstream of `Instance`) | 0 |
 | `CollisionEnergy/Decomposition.lean` | 694 | (5.10): `Aloc`, `bloc`, `nonlinLoc`, `Nloc`; auxiliary bounds (upstream of `Instance`) | 0 |
 | `CollisionEnergy/Lemma54.lean` | 907 | Lemma 5.4 (`Nloc_core`, `Nloc_le`, `nonlinLoc_eq_sum`) (upstream of `Instance`) | 0 |
-| `Instance.lean` | 1133 | the `CollisionOperator` instance `landau`; transport admissibility; `exists_trilinear_schwartz` (proved from `Nloc_le`) | 0 |
-| `MicroCollision.lean` | 723 | §6.2: Lemma 6.4 (local), Lemma 6.5 | 0 |
-| `SliceEmbedding.lean` | 755 | (B.7b): the weighted Sobolev embedding in `X` (`SliceEmb`) | 0 |
-| `CollisionEnergy.lean` | 85 | umbrella (imports `CollisionEnergy/*`) and overview | 0 |
+| `Setup/Instance.lean` | 1133 | the `CollisionOperator` instance `landau`; transport admissibility; `exists_trilinear_schwartz` (proved from `Nloc_le`) | 0 |
+| `Setup/MicroCollision.lean` | 723 | §6.2: Lemma 6.4 (local), Lemma 6.5 | 0 |
+| `Setup/SliceEmbedding.lean` | 755 | (B.7b): the weighted Sobolev embedding in `X` (`SliceEmb`) | 0 |
+| `CollisionEnergy/All.lean` | 85 | umbrella (imports `CollisionEnergy/*`) and overview | 0 |
 | `CollisionEnergy/L55Local.lean` | 683 | `sigmaNormSq_landau`, `abs_integral_nonlinColl_le`; Lemma 5.5: local part, Leibniz rule | 0 |
 | `CollisionEnergy/L55Coords.lean` | 1046 | Lemma 5.5: coordinates, (5.10) in phase-space coordinates, coefficient bounds | 0 |
 | `CollisionEnergy/L55Terms.lean` | 1025 | Lemma 5.5: local norms, pieces, term bounds | 0 |
@@ -50,26 +50,26 @@ pieces, keeping the old paths as umbrellas that only import them).
 | `CollisionEnergy/T81Embedding.lean` | 775 | Theorem 8.1: coefficients, embeddings (B.7b), (B.7c) | 0 |
 | `CollisionEnergy/T81Macro.lean` | 786 | Theorem 8.1: the macroscopic estimates (8.4a), (8.4b) | 0 |
 | `CollisionEnergy/Theorem81.lean` | 1084 | Theorem 8.1: (8.5), (8.2a)–(8.2b), (8.4a)–(8.4b), `landauYEstimates` | 0 |
-| `LocalExistence.lean` | 53 | umbrella (imports `LocalExistence/*`) and overview of §10 | 0 |
+| `LocalExistence/All.lean` | 53 | umbrella (imports `LocalExistence/*`) and overview of §10 | 0 |
 | `LocalExistence/Theorem101.lean` | 307 | continuation principle, (10.1), Theorem 10.1 (`LWPHolds`, `LandauLocalWellPosed`, assumed), `augmented_global` | 0 |
 | `LocalExistence/Lemma104.lean` | 421 | auxiliary phase-space calculus; Lemma 10.4 (`deltaW`, `deltaW_inner`, `deltaW_inner_k`) | 1 |
 | `LocalExistence/Lemma105.lean` | 457 | kernel bounds, `lwp_slice_L2_le`, `phase_pointwise_le`, Lemma 10.5 (`parabolicity`) | 0 |
 | `LocalExistence/Comparison.lean` | 277 | Prop. 10.2: `gaussBarrier`, subsolutions, first touching point, comparison | 1 |
 | `LocalExistence/BarrierAux.lean` | 664 | §10.5: `lwp_errorM_le`, transport of the barrier, slice bounds, `Σ` | 0 |
 | `LocalExistence/Barrier.lean` | 482 | §10.5: collision term, `gaussBarrier_subsolution`, Prop. 10.2 (`gaussian_lower_bound`) | 0 |
-| `ProfileMaxwellian.lean` | 24 | the profile Maxwellian | 0 |
-| `Construction.lean` | 95 | umbrella (imports `Construction/*`) and overview | 0 |
-| `Construction/Background.lean` | 611 | §9.3: background, `FmRaw`, `FmPos`, velocity moments | 0 |
-| `Construction/DerivAux.lean` | 530 | derivative bounds for `F_{m,pos}` (auxiliary) | 0 |
-| `Construction/Norms.lean` | 1137 | norms of the initial datum, `macro_pointwise_le`, finiteness | 0 |
-| `Construction/Solution.lean` | 1363 | §9.5: solvability of (9.39) (`fixedPoint_solvable`), the constructed solution, Steps 1–3 | 3 |
-| `Construction/Theorem11.lean` | 861 | §9.6: long-time limit, regularity and blowup, Theorem 1.1 (`landau_implosion_of_framework`) | 1 |
-| `Bridge.lean` | 57 | umbrella (imports `Bridge/*`) and overview of the bridge to `Statement.lean` | 0 |
-| `Bridge/Fields.lean` | 455 | the weight `φ₁`; translation of fields, `L_{E,s}` and norms between parts B and C | 0 |
-| `Bridge/Density.lean` | 504 | approximation of regular fields by radial test fields, `tendsto_XnInner` | 0 |
-| `Bridge/FiniteRank.lean` | 368 | §3: the finite-rank `K` (Prop. 4.6), Cauchy–Schwarz for `X⁰`, Prop. 4.6 (c) | 0 |
-| `Bridge/TestFields.lean` | 825 | §4: standard weight, data, parameters; §4b: part B's estimates on test fields | 0 |
-| `Bridge/Package.lean` | 471 | §5: gaps, `bridgeMacro : MacroStability`; §6: `landau_implosion_of_assumptions` | 2 |
+| `Statement/ProfileMaxwellian.lean` | 24 | the profile Maxwellian | 0 |
+| `Construction/All.lean` | 95 | umbrella (imports `Construction/*`) and overview | 0 |
+| `Construction/InitialData/Background.lean` | 611 | §9.3: background, `FmRaw`, `FmPos`, velocity moments | 0 |
+| `Construction/InitialData/DerivAux.lean` | 530 | derivative bounds for `F_{m,pos}` (auxiliary) | 0 |
+| `Construction/InitialData/Norms.lean` | 1137 | norms of the initial datum, `macro_pointwise_le`, finiteness | 0 |
+| `Construction/Solution/Solution.lean` | 1363 | §9.5: solvability of (9.39) (`fixedPoint_solvable`), the constructed solution, Steps 1–3 | 3 |
+| `Construction/Solution/Theorem11.lean` | 861 | §9.6: long-time limit, regularity and blowup, Theorem 1.1 (`landau_implosion_of_framework`) | 1 |
+| `Bridge/All.lean` | 57 | umbrella (imports `Bridge/*`) and overview of the bridge to `Statement.lean` | 0 |
+| `Bridge/Fields/Fields.lean` | 455 | the weight `φ₁`; translation of fields, `L_{E,s}` and norms between parts B and C | 0 |
+| `Bridge/Fields/Density.lean` | 504 | approximation of regular fields by radial test fields, `tendsto_XnInner` | 0 |
+| `Bridge/Fields/FiniteRank.lean` | 368 | §3: the finite-rank `K` (Prop. 4.6), Cauchy–Schwarz for `X⁰`, Prop. 4.6 (c) | 0 |
+| `Bridge/Fields/TestFields.lean` | 825 | §4: standard weight, data, parameters; §4b: part B's estimates on test fields | 0 |
+| `Bridge/Main/Package.lean` | 471 | §5: gaps, `bridgeMacro : MacroStability`; §6: `landau_implosion_of_assumptions` | 2 |
 | `All.lean` | 12 | imports | 0 |
 
 Everything compiles; the only warnings are `declaration uses 'sorry'`; all lines ≤ 100 characters;
@@ -137,7 +137,7 @@ no longer depends on `sorry` through it.)
 | `YkLamNormSq_lt_top` | finiteness (8.6) | S |
 | `landau_hk_coercive` | **Lemma 6.5**, second claim (= `CollisionYEstimates.hk_coercive`) | P\* (`linColl_Yk_estimate`, `YkLamNormSq_lt_top`) |
 
-### `CollisionEnergy.lean` (§5, §8; files `CollisionEnergy/*`)
+### `CollisionEnergy/All.lean` (§5, §8; files `CollisionEnergy/*`)
 
 | Declaration | Paper | Status |
 |---|---|---|
@@ -159,7 +159,7 @@ no longer depends on `sorry` through it.)
 | `landau_nonlinear` (= `CollisionYEstimates.nonlinear`) | Theorem 8.1 | P\* (`nonlinear_low`, `nonlinear_high`) |
 | `landauYEstimates : CollisionYEstimates` | Lemma 6.5 + Theorem 8.1 | D (all fields provided) |
 
-### `LocalExistence.lean` (§10, App. C.4; files `LocalExistence/*`)
+### `LocalExistence/All.lean` (§10, App. C.4; files `LocalExistence/*`)
 
 | Declaration | Paper | Status |
 |---|---|---|
@@ -175,7 +175,7 @@ no longer depends on `sorry` through it.)
 | `deltaW_inner`, `deltaW_inner_k` | **Lemma 10.4**, (10.25a), (10.25b) (App. C.4) | S |
 | `parabolicity` | **Lemma 10.5** | S |
 
-### `Construction.lean` (§9.3, §9.5–9.6; files `Construction/*`)
+### `Construction/All.lean` (§9.3, §9.5–9.6; files `Construction/*`)
 
 (`constructed_W_decay` takes `hk : kL ≤ Par.k` like its siblings since 2026-11-16; the `k = 0`
 helper `macro_pointwise_le_two` is deleted.)
@@ -322,7 +322,7 @@ When `Statement.lean` is corrected as in §3.2, `landau_implosion` follows by in
 ## Files added 2026-11-17 (rounds 14–15)
 
 All are reached from `KineticTheory.Landau.Implosion.All` through imports (the umbrellas
-`Bridge.lean`, `Construction.lean` import the entry points only).
+`Bridge/All.lean`, `Construction/All.lean` import the entry points only).
 
 - `Bridge/`: the map `A₂` — `A2{Sobolev, Eval, Repr, Norm, Unstable, Spectral, Orbit, Duhamel,
   Ode, Speed, OrbitFun, Coef, Linear, Assembly, Macro, Main}` and `A2Uniform` (`A2_uniform`);

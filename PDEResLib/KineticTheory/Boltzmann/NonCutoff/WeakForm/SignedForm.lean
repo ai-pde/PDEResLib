@@ -1,5 +1,5 @@
 import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-import PDEResLib.KineticTheory.Boltzmann.WeakForm
+import PDEResLib.KineticTheory.Boltzmann.Operator.WeakForm
 
 /-!
 # The weak form with a signed kinetic factor
@@ -44,7 +44,7 @@ Kernel: finite momentum transfer (ADVW (10)) and measurability of `Φ`; no sign,
 smoothness condition on `Φ` and no forward support. Moments: integrability of
 `f(v⋆) g(v) Φ(|v − v⋆|)(1 + |v − v⋆|⁻¹) w_b(v − v⋆)`, `w_b` the remainder weight of the angular
 kernel (`remainderWeight K = Φ · w_b`); the same hypothesis as the truncation theorem of
-`Boltzmann/WeakForm` with `Φ` replaced by `|Φ|`.
+`Boltzmann/Operator/WeakForm` with `Φ` replaced by `|Φ|`.
 -/
 
 open MeasureTheory Real Set Filter Topology Metric

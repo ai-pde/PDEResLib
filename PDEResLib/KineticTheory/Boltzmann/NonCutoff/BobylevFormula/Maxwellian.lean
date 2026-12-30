@@ -1,5 +1,5 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.BobylevFormula.KineticFactor
-import PDEResLib.KineticTheory.Foundations.Hydrodynamics
+import PDEResLib.KineticTheory.Foundations.Basic.Hydrodynamics
 
 /-!
 # Bobylev's formula for Maxwellian kernels

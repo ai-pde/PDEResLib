@@ -1,4 +1,4 @@
-import PDEResLib.EllipticRegularity.Mechanisms.Campanato
+import PDEResLib.EllipticRegularity.Foundations.Mechanisms.Campanato
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.Bilinear
 

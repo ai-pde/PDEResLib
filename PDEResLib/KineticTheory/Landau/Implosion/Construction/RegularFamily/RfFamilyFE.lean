@@ -1,5 +1,5 @@
 import PDEResLib.KineticTheory.Landau.Implosion.Construction.RegularFamily.RfFamilyCoef
-import PDEResLib.KineticTheory.Landau.Implosion.Construction.Background
+import PDEResLib.KineticTheory.Landau.Implosion.Construction.InitialData.Background
 
 /-!
 # Regular families: `F_E` of a regular family is a macro family
