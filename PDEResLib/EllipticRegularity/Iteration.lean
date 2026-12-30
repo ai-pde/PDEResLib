@@ -13,7 +13,8 @@ the iterations behind every De Giorgi / Moser / Krylov–Safonov argument.
 * `exists_eq_zero_of_level_radius` — **De Giorgi's level–radius lemma**: a family `U(k, ρ)`,
   nonincreasing in the level `k` and nondecreasing in the radius `ρ`, with
   `U(h, ρ) ≤ C (r − ρ)^{−γ} (h − k)^{−β} U(k, r)^{1+ε}` for `k < h`, `R/2 ≤ ρ < r ≤ R`, vanishes at
-  level `k₀ + d` on radius `R/2`, where `d = C' R^{−γ/β} U(k₀, R)^{ε/β}`;
+  level `k₀ + d` on radius `R/2`, where `d = C' R^{−γ/β} U(k₀, R)^{ε/β}`
+  (`exists_eq_zero_of_level_radius_of_le`: any larger `d`, using only levels in `[k₀, k₀ + d]`);
 * `exists_le_rpow_of_le_mul_add` — **oscillation iteration**: `ω(θr) ≤ η ω(r) + K r^β` on `(0, R]`
   gives `ω(r) ≤ C (r/R)^α (ω(R) + K R^β)`;
 * `le_of_le_mul_add` — **absorption over radii**: `f(s) ≤ ϑ f(t) + A (t − s)^{−γ} + B` for
@@ -38,19 +39,17 @@ theorem tendsto_zero_of_recurrence {C b ε : ℝ} (hC : 0 < C) (hb : 1 < b) (hε
     (hinit : Y 0 ≤ C ^ (-1 / ε) * b ^ (-1 / ε ^ 2)) : Tendsto Y atTop (𝓝 0) :=
   (DeGiorgi.tendsto_zero_of_le_mul_rpow hC hb hε hY0 hrec hinit).2
 
-/-- **De Giorgi's level–radius lemma.** Let $U(k,r)\ge 0$ be nonincreasing in the
-level and nondecreasing in the radius. Fix $R,C,\beta,\varepsilon>0$ and $\gamma\ge 0$.
-Suppose that for $k<h$ and $R/2\le\rho<r\le R$,
-$$U(h,\rho)\le C(r-\rho)^{-\gamma}(h-k)^{-\beta}U(k,r)^{1+\varepsilon}.$$
-Then $U(k_0+d,R/2)=0$ for $d=C'R^{-\gamma/\beta}U(k_0,R)^{\varepsilon/\beta}$,
-where $C'$ depends only on $C,\gamma,\beta,\varepsilon$. -/
-theorem exists_eq_zero_of_level_radius {C γ β ε : ℝ} (hC : 0 < C) (hγ : 0 ≤ γ) (hβ : 0 < β)
+/-- **De Giorgi's level–radius lemma on a bounded range of levels.** The conclusion of
+`exists_eq_zero_of_level_radius` holds at the level $k_0+d$ for every $d>0$ with
+$d\ge C'R^{-\gamma/\beta}U(k_0,R)^{\varepsilon/\beta}$, and the recurrence is only needed for levels
+$k_0\le k<h\le k_0+d$. -/
+theorem exists_eq_zero_of_level_radius_of_le {C γ β ε : ℝ} (hC : 0 < C) (hγ : 0 ≤ γ) (hβ : 0 < β)
     (hε : 0 < ε) :
-    ∃ C' : ℝ, 0 < C' ∧ ∀ (U : ℝ → ℝ → ℝ) (k₀ R : ℝ), 0 < R →
+    ∃ C' : ℝ, 0 < C' ∧ ∀ (U : ℝ → ℝ → ℝ) (k₀ R d : ℝ), 0 < R → 0 < d →
       (∀ k ρ, 0 ≤ U k ρ) → (∀ ρ, Antitone fun k ↦ U k ρ) → (∀ k, Monotone (U k)) →
-      (∀ k h ρ r, k < h → R / 2 ≤ ρ → ρ < r → r ≤ R →
+      (∀ k h ρ r, k₀ ≤ k → k < h → h ≤ k₀ + d → R / 2 ≤ ρ → ρ < r → r ≤ R →
         U h ρ ≤ C * (r - ρ) ^ (-γ) * (h - k) ^ (-β) * U k r ^ (1 + ε)) →
-      U (k₀ + C' * R ^ (-γ / β) * U k₀ R ^ (ε / β)) (R / 2) = 0 := by
+      C' * R ^ (-γ / β) * U k₀ R ^ (ε / β) ≤ d → U (k₀ + d) (R / 2) = 0 := by
   -- growth factor `b = 2^{γ+β}` and `C' = A^{1/β}` with `A = C 4^γ 2^β b^{1/ε}`
   set b : ℝ := (1 / 2 : ℝ) ^ (-(γ + β)) with hb_def
   have hb : 1 < b := Real.one_lt_rpow_of_pos_of_lt_one_of_neg (by norm_num) (by norm_num)
@@ -59,17 +58,16 @@ theorem exists_eq_zero_of_level_radius {C γ β ε : ℝ} (hC : 0 < C) (hγ : 0 
   set A : ℝ := C * (1 / 4 : ℝ) ^ (-γ) * (1 / 2 : ℝ) ^ (-β) * b ^ (1 / ε) with hA_def
   have hA : 0 < A := by positivity
   refine ⟨A ^ (1 / β), by positivity, ?_⟩
-  intro U k₀ R hR hU0 hUk hUρ hrec
+  intro U k₀ R d hR hd hU0 hUk hUρ hrec hd'
   set U₀ := U k₀ R with hU₀
   rcases (hU0 k₀ R).eq_or_lt with h0 | hpos
-  · -- `U(k₀, R) = 0`: the level is `k₀` and `U(k₀, R/2) ≤ U(k₀, R) = 0`
-    rw [show U₀ = 0 from h0.symm, Real.zero_rpow (by positivity), mul_zero, add_zero]
-    exact le_antisymm ((hUρ k₀ (by linarith : R / 2 ≤ R)).trans h0.symm.le) (hU0 _ _)
+  · -- `U(k₀, R) = 0`: `U(k₀ + d, R/2) ≤ U(k₀, R) = 0`
+    exact le_antisymm (((hUk _ (by linarith : k₀ ≤ k₀ + d)).trans
+      (hUρ k₀ (by linarith : R / 2 ≤ R))).trans h0.symm.le) (hU0 _ _)
   rw [← hU₀] at hpos
-  set d := A ^ (1 / β) * R ^ (-γ / β) * U₀ ^ (ε / β) with hd_def
-  have hd : 0 < d := by positivity
-  have hdβ : d ^ β = A * R ^ (-γ) * U₀ ^ ε := by
-    rw [hd_def, Real.mul_rpow (by positivity) (by positivity),
+  have hdβ : A * R ^ (-γ) * U₀ ^ ε ≤ d ^ β := by
+    refine le_of_eq_of_le ?_ (Real.rpow_le_rpow (by positivity) hd' hβ.le)
+    rw [Real.mul_rpow (by positivity) (by positivity),
       Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul hA.le,
       ← Real.rpow_mul hR.le, ← Real.rpow_mul hpos.le, div_mul_cancel₀ _ hβ.ne',
       div_mul_cancel₀ _ hβ.ne', div_mul_cancel₀ _ hβ.ne', Real.rpow_one]
@@ -85,20 +83,27 @@ theorem exists_eq_zero_of_level_radius {C γ β ε : ℝ} (hC : 0 < C) (hγ : 0 
     have ht2 : (1 / 2 : ℝ) ^ (n + 1) = (1 / 2 : ℝ) ^ n / 2 := by ring
     have hρd : ρ n - ρ (n + 1) = R / 4 * (1 / 2 : ℝ) ^ n := by simp only [hρ]; ring
     have hkd : k (n + 1) - k n = d / 2 * (1 / 2 : ℝ) ^ n := by simp only [hk]; ring
-    have := hrec (k n) (k (n + 1)) (ρ (n + 1)) (ρ n) (by nlinarith)
+    have := hrec (k n) (k (n + 1)) (ρ (n + 1)) (ρ n)
+      (by simp only [hk]; nlinarith) (by nlinarith) (by simp only [hk, ht2]; nlinarith)
       (by simp only [hρ, ht2]; nlinarith) (by nlinarith) (by simp only [hρ]; nlinarith)
     rw [hρd, hkd] at this
-    refine this.trans (le_of_eq ?_)
-    congr 1
-    -- `C (R/4 · t)^{−γ} (d/2 · t)^{−β} = C₀ bⁿ` with `t = 2⁻ⁿ`
+    refine this.trans (mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg (hU0 _ _) _))
+    -- `C (R/4 · t)^{−γ} (d/2 · t)^{−β} ≤ C₀ bⁿ` with `t = 2⁻ⁿ`
     have hbn : ((1 / 2 : ℝ) ^ n) ^ (-γ) * ((1 / 2 : ℝ) ^ n) ^ (-β) = b ^ n := by
       rw [← Real.rpow_add ht0, hb_def, ← Real.rpow_pow_comm (by norm_num), neg_add]
     have hR4 : (R / 4) ^ (-γ) = R ^ (-γ) * (1 / 4 : ℝ) ^ (-γ) := by
       rw [div_eq_mul_one_div R 4, Real.mul_rpow hR.le (by norm_num)]
-    have hd2 : (d / 2) ^ (-β) = (d ^ β)⁻¹ * (1 / 2 : ℝ) ^ (-β) := by
+    have hd2 : (d / 2) ^ (-β) ≤ (A * R ^ (-γ) * U₀ ^ ε)⁻¹ * (1 / 2 : ℝ) ^ (-β) := by
       rw [div_eq_mul_one_div d 2, Real.mul_rpow hd.le (by norm_num), Real.rpow_neg hd.le]
-    rw [Real.mul_rpow (by positivity) ht0.le, Real.mul_rpow (by positivity) ht0.le, ← hbn, hR4,
-      hd2, hdβ, hC₀, hA_def]
+      gcongr
+    rw [Real.mul_rpow (by positivity) ht0.le, Real.mul_rpow (by positivity) ht0.le, ← hbn, hR4]
+    calc C * (R ^ (-γ) * (1 / 4 : ℝ) ^ (-γ) * ((1 / 2 : ℝ) ^ n) ^ (-γ)) *
+          ((d / 2) ^ (-β) * ((1 / 2 : ℝ) ^ n) ^ (-β))
+        ≤ C * (R ^ (-γ) * (1 / 4 : ℝ) ^ (-γ) * ((1 / 2 : ℝ) ^ n) ^ (-γ)) *
+          ((A * R ^ (-γ) * U₀ ^ ε)⁻¹ * (1 / 2 : ℝ) ^ (-β) * ((1 / 2 : ℝ) ^ n) ^ (-β)) := by
+          gcongr
+      _ = C₀ * (((1 / 2 : ℝ) ^ n) ^ (-γ) * ((1 / 2 : ℝ) ^ n) ^ (-β)) := ?_
+    rw [hC₀, hA_def]
     have : 0 < R ^ (-γ) := by positivity
     have : 0 < (1 / 4 : ℝ) ^ (-γ) := by positivity
     have : 0 < (1 / 2 : ℝ) ^ (-β) := by positivity
@@ -122,6 +127,27 @@ theorem exists_eq_zero_of_level_radius {C γ β ε : ℝ} (hC : 0 < C) (hγ : 0 
     calc U (k₀ + d) (R / 2) ≤ U (k₀ + d) (ρ n) := hUρ _ (by simp only [hρ]; nlinarith)
       _ ≤ Y n := hUk _ (by simp only [hk]; nlinarith)
   exact le_antisymm (ge_of_tendsto' hlim hle) (hU0 _ _)
+
+/-- **De Giorgi's level–radius lemma.** Let $U(k,r)\ge 0$ be nonincreasing in the
+level and nondecreasing in the radius. Fix $R,C,\beta,\varepsilon>0$ and $\gamma\ge 0$.
+Suppose that for $k<h$ and $R/2\le\rho<r\le R$,
+$$U(h,\rho)\le C(r-\rho)^{-\gamma}(h-k)^{-\beta}U(k,r)^{1+\varepsilon}.$$
+Then $U(k_0+d,R/2)=0$ for $d=C'R^{-\gamma/\beta}U(k_0,R)^{\varepsilon/\beta}$,
+where $C'$ depends only on $C,\gamma,\beta,\varepsilon$. -/
+theorem exists_eq_zero_of_level_radius {C γ β ε : ℝ} (hC : 0 < C) (hγ : 0 ≤ γ) (hβ : 0 < β)
+    (hε : 0 < ε) :
+    ∃ C' : ℝ, 0 < C' ∧ ∀ (U : ℝ → ℝ → ℝ) (k₀ R : ℝ), 0 < R →
+      (∀ k ρ, 0 ≤ U k ρ) → (∀ ρ, Antitone fun k ↦ U k ρ) → (∀ k, Monotone (U k)) →
+      (∀ k h ρ r, k < h → R / 2 ≤ ρ → ρ < r → r ≤ R →
+        U h ρ ≤ C * (r - ρ) ^ (-γ) * (h - k) ^ (-β) * U k r ^ (1 + ε)) →
+      U (k₀ + C' * R ^ (-γ / β) * U k₀ R ^ (ε / β)) (R / 2) = 0 := by
+  obtain ⟨C', hC', h⟩ := exists_eq_zero_of_level_radius_of_le hC hγ hβ hε
+  refine ⟨C', hC', fun U k₀ R hR hU0 hUk hUρ hrec ↦ ?_⟩
+  rcases (hU0 k₀ R).eq_or_lt with h0 | hpos
+  · rw [← h0, Real.zero_rpow (by positivity), mul_zero, add_zero]
+    exact le_antisymm ((hUρ k₀ (by linarith : R / 2 ≤ R)).trans h0.symm.le) (hU0 _ _)
+  · exact h U k₀ R _ hR (by positivity) hU0 hUk hUρ
+      (fun k h ρ r _ hkh _ hρ hρr hr ↦ hrec k h ρ r hkh hρ hρr hr) le_rfl
 
 /-- One step of the oscillation iteration: with `θ^β ≤ λ` and `c (λ − η) = 1`,
 `ω(θᵏR) ≤ λᵏ (ω(R) + c K R^β)` for every `k`. -/

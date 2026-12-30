@@ -11,9 +11,12 @@ The cube `dyadicCube k m` is the dyadic cube `⟨-k, m⟩ : DyadicCube d` (`dyad
 all properties are transported from `Toolkit/MeasureTheory/Dyadic/DyadicCubes.lean`; the density
 property is Lebesgue differentiation along the closed dyadic cubes
 (`CalderonZygmund.closedCubes_tendsto_filterAt`).
+
+`dyadicCenter k m` is the center of `dyadicCube k m`; `norm_sub_le_of_mem_dyadicCube` and
+`volume_dyadicCube` give its diameter and volume.
 -/
 
-open MeasureTheory Filter Topology
+open MeasureTheory Filter Topology Metric
 
 noncomputable section
 
@@ -185,5 +188,65 @@ def euclideanUnitCube (d : ℕ) : DyadicSystem (EuclideanSpace ℝ (Fin d)) volu
       DyadicCube.mem_cubeAt _ x, ?_⟩
     rwa [ENNReal.lt_div_iff_mul_lt (Or.inl Q.volume_set_pos.ne') (Or.inl Q.volume_set_ne_top)]
       at hj
+
+/-! ### Dyadic cubes: membership, center, diameter, volume -/
+
+variable {d : ℕ}
+
+/-- Membership in a dyadic cube is given coordinatewise by half-open intervals of length `(2 ^ k :
+ℝ)⁻¹`. -/
+theorem mem_dyadicCube_iff {k : ℕ} {m : Fin d → ℤ} {x : EuclideanSpace ℝ (Fin d)} :
+    x ∈ dyadicCube k m ↔ ∀ i, (m i : ℝ) / 2 ^ k ≤ x i ∧ x i < ((m i : ℝ) + 1) / 2 ^ k := by
+  simp [dyadicCube, dyadicInterval]
+
+/-- A point belongs to the top Euclidean dyadic cube exactly when each coordinate lies in `Ico 0
+1`. -/
+theorem mem_euclideanUnitCube_top_iff {y : EuclideanSpace ℝ (Fin d)} :
+    y ∈ (euclideanUnitCube d).top ↔ ∀ i, 0 ≤ y i ∧ y i < 1 := by
+  simp [euclideanUnitCube, dyadicCube, dyadicInterval]
+
+/-- The center `((mᵢ + 1/2) 2⁻ᵏ)ᵢ` of `dyadicCube k m`. -/
+def dyadicCenter (k : ℕ) (m : Fin d → ℤ) :
+    EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 fun i ↦ ((m i : ℝ) + 1 / 2) / 2 ^ k
+
+/-- The ball of radius half the side around the center lies in the cube. -/
+theorem ball_dyadicCenter_subset (k : ℕ) (m : Fin d → ℤ) :
+    ball (dyadicCenter k m) ((2 ^ k)⁻¹ / 2) ⊆ dyadicCube k m := by
+  intro y hy
+  rw [mem_ball, dist_eq_norm] at hy
+  rw [mem_dyadicCube_iff]
+  intro i
+  have h := (Real.norm_eq_abs _ ▸ PiLp.norm_apply_le (y - dyadicCenter k m) i).trans_lt hy
+  rw [abs_lt] at h
+  simp only [PiLp.sub_apply, dyadicCenter] at h
+  have hk : (0 : ℝ) < 2 ^ k := by positivity
+  constructor
+  · rw [div_le_iff₀ hk]
+    have := h.1
+    field_simp at this ⊢
+    linarith
+  · rw [lt_div_iff₀ hk]
+    have := h.2
+    field_simp at this ⊢
+    linarith
+
+/-- The center of a dyadic cube lies in the cube. -/
+theorem dyadicCenter_mem (k : ℕ) (m : Fin d → ℤ) : dyadicCenter k m ∈ dyadicCube k m :=
+  ball_dyadicCenter_subset k m (mem_ball_self (by positivity))
+
+/-- Points of `dyadicCube k m` are at distance at most `d 2⁻ᵏ`. -/
+theorem norm_sub_le_of_mem_dyadicCube {k : ℕ} {m : Fin d → ℤ} {x y : EuclideanSpace ℝ (Fin d)}
+    (hx : x ∈ dyadicCube k m) (hy : y ∈ dyadicCube k m) : ‖x - y‖ ≤ d * (2 ^ k)⁻¹ := by
+  rw [dyadicCube_eq_set] at hx hy
+  simpa [zpow_neg, zpow_natCast] using DyadicCube.norm_sub_le_of_mem hx hy
+
+/-- The volume of a dyadic cube of generation `k` is its side length raised to the dimension. -/
+theorem volume_dyadicCube (k : ℕ) (m : Fin d → ℤ) :
+    volume (dyadicCube k m) = ENNReal.ofReal (((2 : ℝ) ^ k)⁻¹ ^ d) := by
+  rw [dyadicCube_eq_set, DyadicCube.volume_set, ENNReal.ofReal_pow (by positivity)]
+  simp [zpow_neg, zpow_natCast]
+
+/-- The center of the unit cube. -/
+abbrev unitCenter (d : ℕ) : EuclideanSpace ℝ (Fin d) := dyadicCenter 0 0
 
 end EllipticRegularity

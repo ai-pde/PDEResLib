@@ -461,4 +461,129 @@ theorem exists_parabolic_lintegral_max_sub_sq_le_of_memWkp (d : ℕ+) :
         rw [← ENNReal.ofReal_mul (by positivity)]
         exact ENNReal.ofReal_le_ofReal (by linarith)
 
+/-- **Higher integrability on Euclidean cylinders**: for measurable `(u, g)` whose time slices on
+`(t − r², t]` are a.e. in `W^{1,2}(B_r(x₀))` with `g(s) = |Du(s)|`, and `0 < ρ < r`,
+`∫∫_{Q_ρ} (u−k)₊^{2(d+2)/d} ≤ S (ess sup_s ∫_{B_r} (u(s)−k)₊²)^{2/d}
+  (∫∫_{Q_r ∩ {u>k}} g² + (r−ρ)⁻² ∫∫_{Q_r} (u−k)₊²)`. -/
+theorem exists_parabolic_lintegral_rpow_le_of_memWkp (d : ℕ+) :
+    ∃ S : ℝ, 0 < S ∧ ∀ (t : ℝ) (x₀ : EuclideanSpace ℝ (Fin d)) (r : ℝ), 0 < r →
+      ∀ u g : ℝ × EuclideanSpace ℝ (Fin d) → ℝ, Measurable u → Measurable g →
+      (∀ᵐ s ∂(volume.restrict (Ioc (t - r ^ 2) t)),
+        MemWkp volume ⟨ball x₀ r, isOpen_ball⟩ 2 1 (fun x ↦ u (s, x)) ∧
+        (fun x ↦ ‖weakFDeriv volume ⟨ball x₀ r, isOpen_ball⟩ (fun x ↦ u (s, x)) x‖)
+          =ᵐ[volume.restrict (ball x₀ r)] (fun x ↦ g (s, x))) →
+      ∀ ρ, 0 < ρ → ρ < r → ∀ k : ℝ,
+        ∫⁻ y in Ioc (t - ρ ^ 2) t ×ˢ ball x₀ ρ,
+            ENNReal.ofReal (max (u y - k) 0) ^ (2 * ((d : ℝ) + 2) / d) ≤
+          ENNReal.ofReal S * essSup (fun s ↦ ∫⁻ x in ball x₀ r,
+              ENNReal.ofReal (max (u (s, x) - k) 0 ^ 2)) (volume.restrict (Ioc (t - r ^ 2) t)) ^
+                (2 / (d : ℝ)) *
+            ((∫⁻ y in Ioc (t - r ^ 2) t ×ˢ ball x₀ r ∩ {y | k < u y}, ENNReal.ofReal (g y ^ 2)) +
+              ENNReal.ofReal ((r - ρ) ^ (-2 : ℝ)) *
+                ∫⁻ y in Ioc (t - r ^ 2) t ×ˢ ball x₀ r, ENNReal.ofReal (max (u y - k) 0 ^ 2)) := by
+  obtain ⟨C', hEmb⟩ := exists_eLpNorm_le_parabolic_mul
+    (volume : Measure (EuclideanSpace ℝ (Fin d))) (by simp)
+  set C : ℝ := (C' : ℝ)
+  obtain ⟨C₀, hC₀, hcut⟩ := exists_cutoff_ball (E := EuclideanSpace ℝ (Fin d))
+  have hd : (0 : ℝ) < d := by exact_mod_cast d.pos
+  set p : ℝ := 2 * ((d : ℝ) + 2) / d with hp
+  have hp0 : 0 < p := by positivity
+  set K : ℝ := 2 * d + 2 * d * C₀ ^ 2
+  refine ⟨C ^ p * K + 1, by positivity, ?_⟩
+  intro t x₀ r hr u g hu hg hslice ρ hρ hρr k
+  have e1 (s : ℝ) : t - 1 * s ^ 2 = t - s ^ 2 := by rw [one_mul]
+  set I := Ioc (t - r ^ 2) t with hI
+  set Bo : Opens (EuclideanSpace ℝ (Fin d)) := ⟨ball x₀ r, isOpen_ball⟩
+  set B := ball x₀ r
+  set Q := I ×ˢ B
+  set S := {y : ℝ × EuclideanSpace ℝ (Fin d) | k < u y}
+  have hS : MeasurableSet S := measurableSet_lt measurable_const hu
+  set f : ℝ × EuclideanSpace ℝ (Fin d) → ℝ := fun y ↦ max (u y - k) 0
+  have hf0 : ∀ y, 0 ≤ f y := fun _ ↦ le_max_right _ _
+  have hfm : Measurable f := (hu.sub_const k).max measurable_const
+  obtain ⟨ζ, hζ, hζc, hζB, hζ1, hζ01, hζD⟩ := hcut x₀ hρ.le hρr
+  set c := C₀ / (r - ρ)
+  set w : ℝ × EuclideanSpace ℝ (Fin d) → ℝ := fun y ↦ ζ y.2 * f y
+  have hwm : Measurable w := (hζ.continuous.measurable.comp measurable_snd).mul hfm
+  have hw0 (y) : 0 ≤ w y := mul_nonneg (hζ01 _).1 (hf0 y)
+  have hwf : ∀ y, w y ^ 2 ≤ f y ^ 2 := fun y ↦
+    pow_le_pow_left₀ (hw0 y) (mul_le_of_le_one_left (hf0 y) (hζ01 _).2) 2
+  set G : ℝ × EuclideanSpace ℝ (Fin d) → ℝ := fun y ↦
+    Real.sqrt (d : ℕ) * (S.indicator g y + c * f y)
+  have hGm : Measurable G :=
+    measurable_const.mul ((hg.indicator hS).add (measurable_const.mul hfm))
+  have hslice' : ∀ᵐ s ∂(volume.restrict I), MemWkpZero volume Bo 2 1 (fun x ↦ w (s, x)) ∧
+      ∀ᵐ x ∂volume.restrict Bo, ‖weakFDeriv volume Bo (fun x ↦ w (s, x)) x‖ ≤ G (s, x) := by
+    filter_upwards [hslice] with s ⟨hv, hvg⟩
+    exact memWkpZero_cutoff_posPart_sub measure_ball_lt_top.ne one_le_two ENNReal.ofNat_ne_top
+      hv hvg hζ hζc hζB hζ01 (c := c) (fun x i ↦ (abs_apply_single_le_norm _ i).trans (hζD x)) k
+  set e := essSup (fun s ↦ eLpNorm (fun x ↦ w (s, x)) 2 (volume.restrict B)) (volume.restrict I)
+  set γ := eLpNorm G 2 ((volume : Measure (ℝ × EuclideanSpace ℝ (Fin d))).restrict Q)
+  set M := essSup (fun s ↦ ∫⁻ x in B, ENNReal.ofReal (max (u (s, x) - k) 0 ^ 2))
+    (volume.restrict I)
+  set Ĝ := ∫⁻ y in Q ∩ S, ENNReal.ofReal (g y ^ 2)
+  set F := ∫⁻ y in Q, ENNReal.ofReal (max (u y - k) 0 ^ 2)
+  have he : e ^ (2 : ℝ) ≤ M := exists_parabolic_lintegral_max_sub_sq_le_of_memWkp_he t x₀ r 1 u k
+    (by rw [e1]) rfl rfl ζ rfl hwm hwf rfl rfl
+  have hγ : γ ^ (2 : ℝ) ≤ ENNReal.ofReal (2 * d) * Ĝ + ENNReal.ofReal (2 * d * c ^ 2) * F :=
+    exists_parabolic_lintegral_max_sub_sq_le_of_memWkp_hγ C₀ hd.le t x₀ r 1 u hg ρ k
+      (by rw [e1]) rfl rfl rfl hS rfl rfl rfl hGm rfl rfl rfl
+  have hQμ : (volume.restrict I).prod (volume.restrict (Bo : Set (EuclideanSpace ℝ (Fin d)))) =
+      (volume : Measure (ℝ × EuclideanSpace ℝ (Fin d))).restrict Q := by
+    rw [Measure.prod_restrict, ← Measure.volume_eq_prod]
+    rfl
+  have hN : eLpNorm w (ENNReal.ofReal p)
+      ((volume : Measure (ℝ × EuclideanSpace ℝ (Fin d))).restrict Q) ≤
+        ENNReal.ofReal C * e ^ (2 / ((d : ℝ) + 2)) * γ ^ ((d : ℝ) / ((d : ℝ) + 2)) := by
+    have h := hEmb (volume.restrict I) Bo w G hwm.aestronglyMeasurable hGm.aemeasurable hslice'
+    rw [hQμ, finrank_euclideanSpace_fin, ← ENNReal.ofReal_coe_nnreal] at h
+    exact h
+  have hNp : eLpNorm w (ENNReal.ofReal p)
+      ((volume : Measure (ℝ × EuclideanSpace ℝ (Fin d))).restrict Q) ^ p =
+        ∫⁻ y in Q, ENNReal.ofReal (w y) ^ p := by
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top
+      hwm.aestronglyMeasurable, ENNReal.toReal_ofReal hp0.le, ← ENNReal.rpow_mul,
+      one_div_mul_cancel hp0.ne', ENNReal.rpow_one]
+    refine lintegral_congr fun y ↦ ?_
+    rw [Real.eNorm_eq_ofReal (hw0 y)]
+  have hsub : Ioc (t - ρ ^ 2) t ×ˢ ball x₀ ρ ⊆ Q :=
+    prod_mono (Ioc_subset_Ioc_left (by linarith [pow_le_pow_left₀ hρ.le hρr.le 2]))
+      (ball_subset_ball hρr.le)
+  have h2d : ENNReal.ofReal (2 * d) ≤ ENNReal.ofReal K :=
+    ENNReal.ofReal_le_ofReal (le_add_of_nonneg_right (by positivity))
+  have h2c : ENNReal.ofReal (2 * d * c ^ 2) ≤
+      ENNReal.ofReal K * ENNReal.ofReal ((r - ρ) ^ (-2 : ℝ)) := by
+    rw [← ENNReal.ofReal_mul (by positivity)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have hδ : 0 < r - ρ := sub_pos.2 hρr
+    rw [Real.rpow_neg hδ.le, Real.rpow_two, div_pow, ← mul_div_assoc, div_eq_mul_inv]
+    refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+    simp only [K]
+    linarith
+  calc ∫⁻ y in Ioc (t - ρ ^ 2) t ×ˢ ball x₀ ρ, ENNReal.ofReal (max (u y - k) 0) ^ p
+      = ∫⁻ y in Ioc (t - ρ ^ 2) t ×ˢ ball x₀ ρ, ENNReal.ofReal (w y) ^ p :=
+        setLIntegral_congr_fun (measurableSet_Ioc.prod measurableSet_ball)
+          fun y hy ↦ by simp only [w, hζ1 _ hy.2, one_mul, f]
+    _ ≤ ∫⁻ y in Q, ENNReal.ofReal (w y) ^ p := lintegral_mono_set hsub
+    _ ≤ (ENNReal.ofReal C * e ^ (2 / ((d : ℝ) + 2)) * γ ^ ((d : ℝ) / ((d : ℝ) + 2))) ^ p := by
+        rw [← hNp]
+        exact ENNReal.rpow_le_rpow hN hp0.le
+    _ = ENNReal.ofReal (C ^ p) * (e ^ (2 : ℝ)) ^ (2 / (d : ℝ)) * γ ^ (2 : ℝ) := by
+        rw [ENNReal.mul_rpow_of_nonneg _ _ hp0.le, ENNReal.mul_rpow_of_nonneg _ _ hp0.le,
+          ENNReal.ofReal_rpow_of_nonneg C'.coe_nonneg hp0.le, ← ENNReal.rpow_mul,
+          ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
+          show 2 / ((d : ℝ) + 2) * p = 2 * (2 / d) by rw [hp]; field_simp,
+          show (d : ℝ) / ((d : ℝ) + 2) * p = 2 by rw [hp]; field_simp]
+    _ ≤ ENNReal.ofReal (C ^ p) * M ^ (2 / (d : ℝ)) *
+          (ENNReal.ofReal K * Ĝ + ENNReal.ofReal K * ENNReal.ofReal ((r - ρ) ^ (-2 : ℝ)) * F) := by
+        gcongr
+        exact hγ.trans (by gcongr)
+    _ = ENNReal.ofReal (C ^ p * K) * M ^ (2 / (d : ℝ)) *
+          (Ĝ + ENNReal.ofReal ((r - ρ) ^ (-2 : ℝ)) * F) := by
+        rw [ENNReal.ofReal_mul (by positivity)]
+        ring
+    _ ≤ _ := by
+        gcongr
+        linarith
+
 end EllipticRegularity

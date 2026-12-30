@@ -11,7 +11,10 @@ sign `u ↦ −u` exchanges subsolutions and supersolutions.
 * `IsWeakSubsolution.mono`, `IsWeakSupersolution.mono`, `IsWeakSolution.mono`: restriction to an
   open set `Ω' ⊆ Ω`.
 * `IsWeakSupersolution.neg`: if `u` is a supersolution for the data `f`, `F`, then `−u` is a
-  subsolution for the data `−f`, `−F`.
+  subsolution for the data `−f`, `−F`; `IsWeakSubsolution.neg` is the converse.
+* `IsWeakSolution.congr_ae`: independence of the values on a null set.
+* `IsWeakSubsolution.sub_const`, `IsWeakSupersolution.sub_const`, `IsWeakSolution.sub_const`:
+  constants can be subtracted on a set of finite measure.
 
 ## References
 
@@ -99,25 +102,86 @@ theorem IsWeakSolution.mono (h : IsWeakSolution Ω A b f F u) (hΩ : Ω' ≤ Ω)
     dataForm_eq_of_tsupport_subset hΩ φ.tsupport_subset]
   exact h.2 (enlarge hΩ φ)
 
+/-- Being a weak solution does not depend on the values on a null set. -/
+theorem IsWeakSolution.congr_ae {v : E → ℝ} (h : IsWeakSolution Ω A b f F u)
+    (huv : u =ᵐ[volume.restrict (Ω : Set E)] v) : IsWeakSolution Ω A b f F v := by
+  refine ⟨h.1.congr_ae huv, fun φ ↦ Eq.trans (integral_congr_ae ?_) (h.2 φ)⟩
+  filter_upwards [weakFDeriv_congr_ae (μ := volume) (Ω := Ω) huv] with x hx
+  simp only [weakGrad, hx]
+
+/-- The left side of the weak formulation is odd in `u`. -/
+private theorem weakForm_neg (hu : MemWkp volume Ω 2 1 u) (φ : E → ℝ) :
+    weakForm Ω A b (-u) φ = -weakForm Ω A b u φ := by
+  rw [weakForm, weakForm, ← integral_neg]
+  refine integral_congr_ae ?_
+  filter_upwards [(hu.hasWeakFDeriv_weakFDeriv le_rfl).neg.weakFDeriv_ae_eq] with x hx
+  have hx' : weakFDeriv volume Ω (-u) x = -weakFDeriv volume Ω u x := hx
+  simp only [weakGrad, hx', map_neg, neg_apply]
+  ring
+
+/-- The right side of the weak formulation is odd in the data. -/
+private theorem dataForm_neg (φ : E → ℝ) : dataForm Ω (-f) (-F) φ = -dataForm Ω f F φ := by
+  rw [dataForm, dataForm, ← integral_neg]
+  congr 1
+  funext x
+  simp only [Pi.neg_apply, map_neg]
+  ring
+
 /-- **Change of sign**: if `u` is a supersolution for `f`, `F`, then `−u` is a subsolution for `−f`,
 `−F`. -/
 theorem IsWeakSupersolution.neg (h : IsWeakSupersolution Ω A b f F u) :
     IsWeakSubsolution Ω A b (-f) (-F) (-u) := by
   refine ⟨h.1.neg, fun φ hφ ↦ ?_⟩
-  have h1 : weakForm Ω A b (-u) φ = -weakForm Ω A b u φ := by
-    rw [weakForm, weakForm, ← integral_neg]
-    refine integral_congr_ae ?_
-    filter_upwards [(h.1.hasWeakFDeriv_weakFDeriv le_rfl).neg.weakFDeriv_ae_eq] with x hx
-    have hx' : weakFDeriv volume Ω (-u) x = -weakFDeriv volume Ω u x := hx
-    simp only [weakGrad, hx', map_neg, neg_apply]
-    ring
-  have h2 : dataForm Ω (-f) (-F) φ = -dataForm Ω f F φ := by
-    rw [dataForm, dataForm, ← integral_neg]
-    congr 1
-    funext x
-    simp only [Pi.neg_apply, map_neg]
-    ring
-  rw [h1, h2]
+  rw [weakForm_neg h.1, dataForm_neg]
   exact neg_le_neg (h.2 φ hφ)
+
+/-- **Change of sign**: if `u` is a subsolution for `f`, `F`, then `−u` is a supersolution for `−f`,
+`−F`. -/
+theorem IsWeakSubsolution.neg (h : IsWeakSubsolution Ω A b f F u) :
+    IsWeakSupersolution Ω A b (-f) (-F) (-u) := by
+  refine ⟨h.1.neg, fun φ hφ ↦ ?_⟩
+  rw [weakForm_neg h.1, dataForm_neg]
+  exact neg_le_neg (h.2 φ hφ)
+
+/-- **Change of sign** for weak solutions. -/
+theorem IsWeakSolution.neg (h : IsWeakSolution Ω A b f F u) :
+    IsWeakSolution Ω A b (-f) (-F) (-u) :=
+  ⟨h.1.neg, fun φ ↦ by rw [weakForm_neg h.1, dataForm_neg, h.2 φ]⟩
+
+/-- Subtracting a constant does not change the left side of the weak formulation. -/
+private theorem weakForm_sub_const (hΩ : volume (Ω : Set E) ≠ ⊤) (hu : MemWkp volume Ω 2 1 u)
+    (c : ℝ) (φ : E → ℝ) :
+    MemWkp volume Ω 2 1 (fun x ↦ u x - c) ∧
+      weakForm Ω A b (fun x ↦ u x - c) φ = weakForm Ω A b u φ := by
+  have : IsFiniteMeasure (volume.restrict (Ω : Set E)) := isFiniteMeasure_restrict.2 hΩ
+  have h0 : MemLp (0 : E → E →L[ℝ] ℝ) 2 (volume.restrict (Ω : Set E)) :=
+    memLp_const (0 : E →L[ℝ] ℝ)
+  have hc : MemWkp volume Ω 2 1 (fun _ : E ↦ c) :=
+    memWkp_one_iff.2 ⟨memLp_const c, 0, hasWeakFDeriv_const c, h0⟩
+  refine ⟨hu.sub hc, integral_congr_ae ?_⟩
+  filter_upwards [((hu.hasWeakFDeriv_weakFDeriv le_rfl).sub
+    (hasWeakFDeriv_const c)).weakFDeriv_ae_eq] with x hx
+  have hx' : weakFDeriv volume Ω (fun x ↦ u x - c) x = weakFDeriv volume Ω u x := by
+    refine Eq.trans hx ?_
+    simp
+  simp only [weakGrad, hx']
+
+/-- A constant can be subtracted from a weak subsolution. -/
+theorem IsWeakSubsolution.sub_const (h : IsWeakSubsolution Ω A b f F u)
+    (hΩ : volume (Ω : Set E) ≠ ⊤) (c : ℝ) : IsWeakSubsolution Ω A b f F (fun x ↦ u x - c) :=
+  ⟨(weakForm_sub_const (A := A) (b := b) hΩ h.1 c 0).1, fun φ hφ ↦
+    (weakForm_sub_const hΩ h.1 c φ).2.trans_le (h.2 φ hφ)⟩
+
+/-- A constant can be subtracted from a weak supersolution. -/
+theorem IsWeakSupersolution.sub_const (h : IsWeakSupersolution Ω A b f F u)
+    (hΩ : volume (Ω : Set E) ≠ ⊤) (c : ℝ) : IsWeakSupersolution Ω A b f F (fun x ↦ u x - c) :=
+  ⟨(weakForm_sub_const (A := A) (b := b) hΩ h.1 c 0).1, fun φ hφ ↦
+    (h.2 φ hφ).trans_eq (weakForm_sub_const hΩ h.1 c φ).2.symm⟩
+
+/-- A constant can be subtracted from a weak solution. -/
+theorem IsWeakSolution.sub_const (h : IsWeakSolution Ω A b f F u)
+    (hΩ : volume (Ω : Set E) ≠ ⊤) (c : ℝ) : IsWeakSolution Ω A b f F (fun x ↦ u x - c) :=
+  ⟨(weakForm_sub_const (A := A) (b := b) hΩ h.1 c 0).1, fun φ ↦
+    (weakForm_sub_const hΩ h.1 c φ).2.trans (h.2 φ)⟩
 
 end EllipticRegularity

@@ -4,18 +4,20 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Embeddings.Holder
 /-!
 # Hölder continuity of weak solutions
 
-A weak solution of `−∇·(A ∇u) + b·∇u = 0` with bounded measurable coefficients is a.e. equal to a
-locally Hölder continuous function.
+A weak solution of `−∇·(A ∇u) + b·∇u = f − ∇·F` with bounded measurable coefficients, `f ∈ L^q` with
+`q > d/2` and `F ∈ L^s` with `s > d`, is a.e. equal to a locally Hölder continuous function.
 
 ## Main results
 
 * `exists_holderOnWith_of_oscillation_decay`: a function whose oscillation on balls of radius `r`
   decays like `r^α` has a Hölder continuous representative.
-* `exists_holder_representative_of_isWeakSolution`: the **De Giorgi–Nash theorem** on a ball, with a
-  scale-invariant estimate.
-* `exists_locally_holder_representative_of_isWeakSolution`: a representative that is Hölder
-  continuous near every point of `Ω`, with an exponent depending only on the dimension and on the
-  ellipticity constants.
+* `exists_holder_representative_of_isWeakSolution_of_data`: the **De Giorgi–Nash theorem** on a
+  ball, with a scale-invariant estimate; `exists_holder_representative_of_isWeakSolution` is the
+  case `f = 0`, `F = 0`.
+* `exists_locally_holder_representative_of_isWeakSolution_of_data`: a representative that is Hölder
+  continuous near every point of `Ω`, with an exponent depending only on the dimension, on `q` and
+  `s`, and on the ellipticity constants; `exists_locally_holder_representative_of_isWeakSolution` is
+  the case `f = 0`, `F = 0`.
 
 ## Implementation notes
 
@@ -138,6 +140,73 @@ theorem exists_holderOnWith_of_oscillation_decay {U : Set E} (hU : IsOpen U) {u 
   have := hvh.dist_le (hcl hx) (hcl hy)
   rwa [Real.coe_toNNReal _ hα.le, Real.coe_toNNReal _ hH, Real.dist_eq] at this
 
+/-- **The De Giorgi–Nash theorem with data**: if `−∇·(A ∇u) + b·∇u = f − ∇·F` in `Ω` and
+`B_R(x₀) ⊆ Ω`, then `u` is a.e. equal on `B_{R/4}(x₀)` to a function `v` with
+`|v(x) − v(y)| ≤ C (|x − y|/R)^α N`, where
+`N = (⨍_{B_R} |u|²)^{1/2} + R^{1 − d/s} ‖F‖_{L^s} + R^{2 − d/q} ‖f‖_{L^q}`. The constants depend
+only on the dimension, the exponents, the ellipticity constants and a bound `κ` of `B R`. -/
+theorem exists_holder_representative_of_isWeakSolution_of_data (d : ℕ+) {q s : ℝ≥0} (hq : 1 < q)
+    (hdq : (d : ℝ) < 2 * q) (hs : 2 ≤ s) (hds : (d : ℝ) < s) {lam : ℝ} (hlam : 0 < lam)
+    (Lam κ : ℝ) :
+    ∃ α C : ℝ, 0 < α ∧ 0 < C ∧ ∀ (Ω : Opens (EuclideanSpace ℝ (Fin d)))
+      (A : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
+      (b F : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+      (f u : EuclideanSpace ℝ (Fin d) → ℝ) (B : ℝ), IsWeakSolution Ω A b f F u →
+      IsEllipticCoeff Ω lam Lam A → AEStronglyMeasurable b (volume.restrict Ω) →
+      (∀ᵐ x ∂volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))), ‖b x‖ ≤ B) → 0 ≤ B →
+      ∀ (x₀ : EuclideanSpace ℝ (Fin d)) (R : ℝ), 0 < R → ball x₀ R ⊆ Ω → B * R ≤ κ →
+      MemLp f q (volume.restrict (ball x₀ R)) → MemLp F s (volume.restrict (ball x₀ R)) →
+        ∃ v : EuclideanSpace ℝ (Fin d) → ℝ, u =ᵐ[volume.restrict (ball x₀ (R / 4))] v ∧
+          ∀ x ∈ ball x₀ (R / 4), ∀ y ∈ ball x₀ (R / 4), |v x - v y| ≤ C * (dist x y / R) ^ α *
+            (((⨍⁻ y' in ball x₀ R,
+              ENNReal.ofReal (|u y'| ^ (2 : ℝ)) ∂volume) ^ (1 / (2 : ℝ))).toReal +
+                dataNorm f F q s x₀ R) := by
+  obtain ⟨C₁, hC₁, hbd⟩ := exists_ae_abs_le_of_isWeakSolution_of_data d hq hdq hs hds hlam Lam κ
+  obtain ⟨α, C₂, hα, hC₂, hosc⟩ :=
+    exists_oscillation_decay_of_isWeakSolution_of_data d hq hdq hs hds hlam Lam κ
+  refine ⟨α, 2 * (2 * C₂ * 4 ^ α + 8 ^ α) * 3 ^ α * (C₁ + 1), hα, by positivity,
+    fun Ω A b F f u B h hA hb hB hB0 x₀ R hR hΩ hκ hf hF ↦ ?_⟩
+  set H := dataNorm f F q s x₀ R
+  have hH : 0 ≤ H := dataNorm_nonneg hR.le
+  set N := ((⨍⁻ y' in ball x₀ R,
+    ENNReal.ofReal (|u y'| ^ (2 : ℝ)) ∂volume) ^ (1 / (2 : ℝ))).toReal + H
+  have hHN : H ≤ N := le_add_of_nonneg_left ENNReal.toReal_nonneg
+  have hN : 0 ≤ N := hH.trans hHN
+  have hM := (hbd Ω A b F f u B h hA hb hB hB0 x₀ R hR hΩ hκ hf hF).mono fun y hy ↦
+    hy.trans (mul_le_mul_of_nonneg_right (by linarith : C₁ ≤ C₁ + 1) hN)
+  obtain ⟨v, hv, hvh⟩ := exists_holderOnWith_of_oscillation_decay (μ := volume) (u := u)
+    (M := (C₁ + 1) * N) (K := 2 * C₂ * (4 / R) ^ α * ((C₁ + 1) * N)) (s := R / 8)
+    (isOpen_ball (x := x₀) (ε := R / 4)) (by positivity) (by positivity) hα (by positivity)
+    (ae_restrict_of_ae_restrict_of_subset (ball_subset_ball (by linarith)) hM)
+    fun z hz r hr hrs ↦ by
+      have hz' : dist z x₀ < R / 4 := hz
+      have hsub : ball z (R / 4) ⊆ ball x₀ R := ball_subset_ball' (by linarith)
+      have hmono := Measure.restrict_mono hsub
+        (le_refl (volume : Measure (EuclideanSpace ℝ (Fin d))))
+      obtain ⟨c, hc⟩ := hosc Ω A b F f u B h hA hb hB hB0 z (R / 4) (by positivity)
+        (hsub.trans hΩ) ((mul_le_mul_of_nonneg_left (by linarith) hB0).trans hκ)
+        (hf.mono_measure hmono) (hF.mono_measure hmono) ((C₁ + 1) * N)
+        (ae_restrict_of_ae_restrict_of_subset (ball_subset_ball' (by linarith)) hM) r hr
+        (by linarith)
+      refine ⟨c, hc.mono fun y hy ↦ hy.trans ?_⟩
+      have h1 : dataNorm f F q s z (R / 4) ≤ (C₁ + 1) * N :=
+        ((dataNorm_mono hdq hds (by positivity) (by linarith) hsub hf hF).trans hHN).trans
+          (le_mul_of_one_le_left hN (by linarith))
+      have h2 : (r / (R / 4)) ^ α = (4 / R) ^ α * r ^ α := by
+        rw [← Real.mul_rpow (by positivity) hr.le]
+        congr 1
+        field_simp
+      calc C₂ * (r / (R / 4)) ^ α * ((C₁ + 1) * N + dataNorm f F q s z (R / 4))
+          ≤ C₂ * (r / (R / 4)) ^ α * ((C₁ + 1) * N + (C₁ + 1) * N) := by gcongr
+        _ = _ := by
+            rw [h2]
+            ring
+  refine ⟨v, hv, fun x hx y hy ↦ (hvh x hx y hy).trans_eq ?_⟩
+  rw [Real.div_rpow (by norm_num) hR.le, Real.div_rpow hR.le (by norm_num),
+    Real.div_rpow dist_nonneg hR.le]
+  have hRα : R ^ α ≠ 0 := (Real.rpow_pos_of_pos hR α).ne'
+  field_simp
+
 /-- **The De Giorgi–Nash theorem**: if `−∇·(A ∇u) + b·∇u = 0` in `Ω` and `B_R(x₀) ⊆ Ω`, then `u` is
 a.e. equal on `B_{R/4}(x₀)` to a function `v` with
 `|v(x) − v(y)| ≤ C (|x − y|/R)^α (⨍_{B_R} |u|²)^{1/2}`. The constants depend only on the dimension,
@@ -155,50 +224,33 @@ theorem exists_holder_representative_of_isWeakSolution (d : ℕ+) {lam : ℝ} (h
           ∀ x ∈ ball x₀ (R / 4), ∀ y ∈ ball x₀ (R / 4), |v x - v y| ≤ C * (dist x y / R) ^ α *
             ((⨍⁻ y' in ball x₀ R,
               ENNReal.ofReal (|u y'| ^ (2 : ℝ)) ∂volume) ^ (1 / (2 : ℝ))).toReal := by
-  obtain ⟨C₁, hC₁, hbd⟩ := exists_ae_abs_le_of_isWeakSolution d hlam Lam κ
-  obtain ⟨α, C₂, hα, hC₂, hosc⟩ := exists_oscillation_decay_of_isWeakSolution d hlam Lam κ
-  refine ⟨α, 2 * (C₂ * 4 ^ α + 8 ^ α) * 3 ^ α * C₁, hα, by positivity,
-    fun Ω A b u B h hA hb hB hB0 x₀ R hR hΩ hκ ↦ ?_⟩
-  set N := ((⨍⁻ y' in ball x₀ R,
-    ENNReal.ofReal (|u y'| ^ (2 : ℝ)) ∂volume) ^ (1 / (2 : ℝ))).toReal
-  have hN : 0 ≤ N := ENNReal.toReal_nonneg
-  have hM := hbd Ω A b u B h hA hb hB hB0 x₀ R hR hΩ hκ
-  obtain ⟨v, hv, hvh⟩ := exists_holderOnWith_of_oscillation_decay (μ := volume) (u := u)
-    (M := C₁ * N) (K := C₂ * (4 / R) ^ α * (C₁ * N)) (s := R / 8)
-    (isOpen_ball (x := x₀) (ε := R / 4)) (by positivity) (by positivity) hα (by positivity)
-    (ae_restrict_of_ae_restrict_of_subset (ball_subset_ball (by linarith)) hM)
-    fun z hz r hr hrs ↦ by
-      have hz' : dist z x₀ < R / 4 := hz
-      obtain ⟨c, hc⟩ := hosc Ω A b u B h hA hb hB hB0 z (R / 4) (by positivity)
-        ((ball_subset_ball' (by linarith)).trans hΩ)
-        ((mul_le_mul_of_nonneg_left (by linarith) hB0).trans hκ) (C₁ * N)
-        (ae_restrict_of_ae_restrict_of_subset (ball_subset_ball' (by linarith)) hM) r hr
-        (by linarith)
-      refine ⟨c, hc.mono fun y hy ↦ hy.trans_eq ?_⟩
-      rw [show r / (R / 4) = 4 / R * r by field_simp, Real.mul_rpow (by positivity) hr.le]
-      ring
-  refine ⟨v, hv, fun x hx y hy ↦ (hvh x hx y hy).trans_eq ?_⟩
-  rw [Real.div_rpow (by norm_num) hR.le, Real.div_rpow hR.le (by norm_num),
-    Real.div_rpow dist_nonneg hR.le]
-  have hRα : R ^ α ≠ 0 := (Real.rpow_pos_of_pos hR α).ne'
-  field_simp
+  obtain ⟨h1, h2, h3, h4⟩ := exponent_zero_data d
+  obtain ⟨α, C, hα, hC, h⟩ :=
+    exists_holder_representative_of_isWeakSolution_of_data d h1 h2 h3 h4 hlam Lam κ
+  refine ⟨α, C, hα, hC, fun Ω A b u B hu hA hb hB hB0 x₀ R hR hΩ hκ ↦ ?_⟩
+  simpa using h Ω A b 0 0 u B hu hA hb hB hB0 x₀ R hR hΩ hκ MemLp.zero MemLp.zero
 
-/-- **Local Hölder continuity of weak solutions**: a weak solution of `−∇·(A ∇u) + b·∇u = 0` in `Ω`
-with bounded measurable coefficients is a.e. equal to a function which is Hölder continuous near
-every point of `Ω`. The exponent depends only on the dimension and the ellipticity constants. -/
-theorem exists_locally_holder_representative_of_isWeakSolution (d : ℕ+) {lam : ℝ}
+/-- **Local Hölder continuity of weak solutions with data**: a weak solution of
+`−∇·(A ∇u) + b·∇u = f − ∇·F` in `Ω` with bounded measurable coefficients, `f ∈ L^q(Ω)`, `q > d/2`,
+and `F ∈ L^s(Ω)`, `s > d`, is a.e. equal to a function which is Hölder continuous near every point
+of `Ω`. The exponent depends only on the dimension, on `q` and `s`, and on the ellipticity
+constants. -/
+theorem exists_locally_holder_representative_of_isWeakSolution_of_data (d : ℕ+) {q s : ℝ≥0}
+    (hq : 1 < q) (hdq : (d : ℝ) < 2 * q) (hs : 2 ≤ s) (hds : (d : ℝ) < s) {lam : ℝ}
     (hlam : 0 < lam) (Lam : ℝ) :
     ∃ α : ℝ≥0, 0 < α ∧ ∀ (Ω : Opens (EuclideanSpace ℝ (Fin d)))
       (A : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
-      (b : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (u : EuclideanSpace ℝ (Fin d) → ℝ)
-      (B : ℝ), IsWeakSolution Ω A b 0 0 u → IsEllipticCoeff Ω lam Lam A →
-      AEStronglyMeasurable b (volume.restrict Ω) →
+      (b F : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+      (f u : EuclideanSpace ℝ (Fin d) → ℝ) (B : ℝ), IsWeakSolution Ω A b f F u →
+      IsEllipticCoeff Ω lam Lam A → AEStronglyMeasurable b (volume.restrict Ω) →
       (∀ᵐ x ∂volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))), ‖b x‖ ≤ B) →
+      MemLp f q (volume.restrict Ω) → MemLp F s (volume.restrict Ω) →
         ∃ v : EuclideanSpace ℝ (Fin d) → ℝ,
           u =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))] v ∧
           ∀ x ∈ Ω, ∃ C : ℝ≥0, ∃ r > 0, HolderOnWith C α v (ball x r) := by
-  obtain ⟨α, C, hα, hC, hrep⟩ := exists_holder_representative_of_isWeakSolution d hlam Lam 1
-  refine ⟨α.toNNReal, Real.toNNReal_pos.2 hα, fun Ω A b u B h hA hb hB ↦ ?_⟩
+  obtain ⟨α, C, hα, hC, hrep⟩ :=
+    exists_holder_representative_of_isWeakSolution_of_data d hq hdq hs hds hlam Lam 1
+  refine ⟨α.toNNReal, Real.toNNReal_pos.2 hα, fun Ω A b F f u B h hA hb hB hf hF ↦ ?_⟩
   -- a representative near each point
   have hloc (x : EuclideanSpace ℝ (Fin d)) : ∃ (r : ℝ) (K : ℝ≥0)
       (w : EuclideanSpace ℝ (Fin d) → ℝ), x ∈ Ω → 0 < r ∧ ball x r ⊆ Ω ∧
@@ -210,15 +262,17 @@ theorem exists_locally_holder_representative_of_isWeakSolution (d : ℕ+) {lam :
     have hB1 : 0 < max B 0 + 1 := by positivity
     set R := min ε (1 / (max B 0 + 1))
     have hR : 0 < R := lt_min hε (by positivity)
+    have hRΩ : ball x R ⊆ Ω := (ball_subset_ball (min_le_left _ _)).trans hεΩ
     have hκ : max B 0 * R ≤ 1 := by
       have h1 : R * (max B 0 + 1) ≤ 1 := (le_div_iff₀ hB1).1 (min_le_right _ _)
       linarith
-    obtain ⟨w, hw, hwh⟩ := hrep Ω A b u (max B 0) h hA hb
+    obtain ⟨w, hw, hwh⟩ := hrep Ω A b F f u (max B 0) h hA hb
       (hB.mono fun y hy ↦ hy.trans (le_max_left _ _)) (le_max_right _ _) x R hR
-      ((ball_subset_ball (min_le_left _ _)).trans hεΩ) hκ
+      hRΩ hκ (hf.mono_measure (Measure.restrict_mono hRΩ le_rfl))
+      (hF.mono_measure (Measure.restrict_mono hRΩ le_rfl))
     set N := ((⨍⁻ y' in ball x R,
-      ENNReal.ofReal (|u y'| ^ (2 : ℝ)) ∂volume) ^ (1 / (2 : ℝ))).toReal
-    have hN : 0 ≤ N := ENNReal.toReal_nonneg
+      ENNReal.ofReal (|u y'| ^ (2 : ℝ)) ∂volume) ^ (1 / (2 : ℝ))).toReal + dataNorm f F q s x R
+    have hN : 0 ≤ N := add_nonneg ENNReal.toReal_nonneg (dataNorm_nonneg hR.le)
     refine ⟨R / 4, (C / R ^ α * N).toNNReal, w, fun _ ↦ ⟨by positivity,
       (ball_subset_ball (by linarith [min_le_left ε (1 / (max B 0 + 1))])).trans hεΩ, hw,
       fun y hy z hz ↦ ?_⟩⟩
@@ -255,5 +309,24 @@ theorem exists_locally_holder_representative_of_isWeakSolution (d : ℕ+) {lam :
   · change edist (w y y) (w z z) ≤ _
     rw [hglue hx hy, hglue hx hz]
     exact (hw x hx).2.2.2 y hy z hz
+
+/-- **Local Hölder continuity of weak solutions**: a weak solution of `−∇·(A ∇u) + b·∇u = 0` in `Ω`
+with bounded measurable coefficients is a.e. equal to a function which is Hölder continuous near
+every point of `Ω`. The exponent depends only on the dimension and the ellipticity constants. -/
+theorem exists_locally_holder_representative_of_isWeakSolution (d : ℕ+) {lam : ℝ}
+    (hlam : 0 < lam) (Lam : ℝ) :
+    ∃ α : ℝ≥0, 0 < α ∧ ∀ (Ω : Opens (EuclideanSpace ℝ (Fin d)))
+      (A : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
+      (b : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (u : EuclideanSpace ℝ (Fin d) → ℝ)
+      (B : ℝ), IsWeakSolution Ω A b 0 0 u → IsEllipticCoeff Ω lam Lam A →
+      AEStronglyMeasurable b (volume.restrict Ω) →
+      (∀ᵐ x ∂volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))), ‖b x‖ ≤ B) →
+        ∃ v : EuclideanSpace ℝ (Fin d) → ℝ,
+          u =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))] v ∧
+          ∀ x ∈ Ω, ∃ C : ℝ≥0, ∃ r > 0, HolderOnWith C α v (ball x r) := by
+  obtain ⟨h1, h2, h3, h4⟩ := exponent_zero_data d
+  obtain ⟨α, hα, h⟩ :=
+    exists_locally_holder_representative_of_isWeakSolution_of_data d h1 h2 h3 h4 hlam Lam
+  exact ⟨α, hα, fun Ω A b u B hu hA hb hB ↦ h Ω A b 0 0 u B hu hA hb hB MemLp.zero MemLp.zero⟩
 
 end EllipticRegularity

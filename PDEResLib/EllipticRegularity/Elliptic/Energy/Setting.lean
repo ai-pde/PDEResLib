@@ -22,6 +22,10 @@ Sobolev and isoperimetric inequalities.
 
 **De Giorgi classes** `DG⁺`, `DG⁻` on `B(x, R)`: Caccioppoli inequalities for all truncations on all
 balls inside `B(x, R)`; `dgClass` is the resulting ball class (`isBallClass_dgClass`).
+
+**De Giorgi classes with a source term** (`MemDGPlusSource`, `dgClassSource`): the Caccioppoli
+inequalities have an additional term, of size `K r^β` on balls of radius `r`, which comes from the
+right side of an equation. Without it (`K = 0`) they are the classes above.
 -/
 
 open MeasureTheory
@@ -99,10 +103,32 @@ def MemDGMinus (γ : ℝ) (x : X) (R : ℝ) (u g : X → ℝ) : Prop :=
       ENNReal.ofReal (γ * (r - ρ) ^ (-E.p)) *
         ∫⁻ y in E.ball x₀ r, ENNReal.ofReal (max (k - u y) 0 ^ E.p) ∂μ
 
+/-- `(u, g) ∈ DG⁺(B(x, R), γ)` **with a source term** of size `K r^β` on balls of radius `r`: the
+Caccioppoli inequalities of `MemDGPlus` with the additional term
+`(K r^β / r)ᵖ |B_r| (|B_r ∩ {u > k}| / |B_r|)^{1−τ}`. -/
+def MemDGPlusSource (γ K β τ : ℝ) (x : X) (R : ℝ) (u g : X → ℝ) : Prop :=
+  ∀ x₀ r, E.ball x₀ r ⊆ E.ball x R → ∀ ρ, 0 < ρ → ρ < r → ∀ k : ℝ,
+    ∫⁻ y in E.ball x₀ ρ ∩ {y | k < u y}, ENNReal.ofReal (g y ^ E.p) ∂μ ≤
+      ENNReal.ofReal (γ * (r - ρ) ^ (-E.p)) *
+          ∫⁻ y in E.ball x₀ r, ENNReal.ofReal (max (u y - k) 0 ^ E.p) ∂μ +
+        ENNReal.ofReal ((K * r ^ β / r) ^ E.p) *
+          (μ (E.ball x₀ r) * (μ (E.ball x₀ r ∩ {y | k < u y}) / μ (E.ball x₀ r)) ^ (1 - τ))
+
 /-- The **De Giorgi class** on `B(x, r)`: functions with an admissible `g` such that
 `(u, g) ∈ DG⁺ ∩ DG⁻`. -/
 def dgClass (γ : ℝ) (x : X) (r : ℝ) : Set (X → ℝ) :=
   {u | ∃ g, (u, g) ∈ E.adm x r ∧ MemDGPlus E γ x r u g ∧ MemDGMinus E γ x r u g}
+
+/-- The **one-sided De Giorgi class with a source term** on `B(x, r)`: functions `u` with an
+admissible `g` such that `(u, g)` satisfies `MemDGPlusSource`. -/
+def dgPlusClassSource (γ K β τ : ℝ) (x : X) (r : ℝ) : Set (X → ℝ) :=
+  {u | ∃ g, (u, g) ∈ E.adm x r ∧ MemDGPlusSource E γ K β τ x r u g}
+
+/-- The **De Giorgi class with a source term** on `B(x, r)`: functions `u` with an admissible `g`
+such that `(u, g)` and `(−u, g)` satisfy `MemDGPlusSource`. -/
+def dgClassSource (γ K β τ : ℝ) (x : X) (r : ℝ) : Set (X → ℝ) :=
+  {u | ∃ g, (u, g) ∈ E.adm x r ∧ MemDGPlusSource E γ K β τ x r u g ∧
+    MemDGPlusSource E γ K β τ x r (fun y ↦ -u y) g}
 
 variable {E}
 
@@ -121,14 +147,29 @@ theorem memDGMinus_iff_memDGPlus_neg {γ : ℝ} {x : X} {R : ℝ} {u g : X → �
   · intro h x₀ r hr ρ hρ hρr k
     simpa only [hset₂, hmax₂] using h x₀ r hr ρ hρ hρr (-k)
 
-/-- `DG⁺` under monotone affine maps: `(u, g) ↦ (a u + b, a g)` for `a ≥ 0`, since
-`(a u + b − k)₊ = a (u − (k − b)/a)₊` and `{a u + b > k} = {u > (k − b)/a}` for `a > 0`; for `a = 0`
-the left side vanishes. -/
-theorem MemDGPlus.affine {γ : ℝ} {x : X} {R : ℝ} {u g : X → ℝ} (h : MemDGPlus E γ x R u g)
-    (hg : ∀ y, 0 ≤ g y) {a : ℝ} (ha : 0 ≤ a) (b : ℝ) :
-    MemDGPlus E γ x R (fun y ↦ a * u y + b) (fun y ↦ a * g y) := by
+/-- Without a source term, `MemDGPlusSource` is `MemDGPlus`. -/
+theorem memDGPlusSource_zero_iff {γ β τ : ℝ} {x : X} {R : ℝ} {u g : X → ℝ} :
+    MemDGPlusSource E γ 0 β τ x R u g ↔ MemDGPlus E γ x R u g := by
+  have hp : E.p ≠ 0 := by linarith [E.one_lt_p]
+  simp only [MemDGPlusSource, MemDGPlus, zero_mul, zero_div, Real.zero_rpow hp,
+    ENNReal.ofReal_zero, add_zero]
+
+/-- The inequalities of `MemDGPlusSource` pass to smaller balls. -/
+theorem MemDGPlusSource.mono {γ K β τ : ℝ} {x x' : X} {R R' : ℝ} {u g : X → ℝ}
+    (h : MemDGPlusSource E γ K β τ x R u g) (hsub : E.ball x' R' ⊆ E.ball x R) :
+    MemDGPlusSource E γ K β τ x' R' u g :=
+  fun x₀ r hr ↦ h x₀ r (hr.trans hsub)
+
+/-- `DG⁺` with a source term under monotone affine maps: `(u, g) ↦ (a u + b, a g)` for `a ≥ 0`,
+since `(a u + b − k)₊ = a (u − (k − b)/a)₊` and `{a u + b > k} = {u > (k − b)/a}` for `a > 0`; for
+`a = 0` the left side vanishes. The size `K` of the source term is multiplied by `a`. -/
+theorem MemDGPlusSource.affine {γ K β τ : ℝ} {x : X} {R : ℝ} {u g : X → ℝ}
+    (h : MemDGPlusSource E γ K β τ x R u g) (hK : 0 ≤ K) (hg : ∀ y, 0 ≤ g y) {a : ℝ} (ha : 0 ≤ a)
+    (b : ℝ) :
+    MemDGPlusSource E γ (a * K) β τ x R (fun y ↦ a * u y + b) (fun y ↦ a * g y) := by
   have hp : 0 < E.p := by linarith [E.one_lt_p]
   intro x₀ r hr ρ hρ hρr k
+  have hr0 : 0 < r := hρ.trans hρr
   rcases ha.eq_or_lt with rfl | ha
   · simp [Real.zero_rpow hp.ne']
   have hset : {y | k < a * u y + b} = {y | (k - b) / a < u y} := by
@@ -143,30 +184,88 @@ theorem MemDGPlus.affine {γ : ℝ} {x : X} {R : ℝ} {u g : X → ℝ} (h : Mem
     have : a * u y + b - k = a * (u y - (k - b) / a) := by field_simp; ring
     rw [this, ← mul_zero a, ← mul_max_of_nonneg _ _ ha.le, mul_zero,
       Real.mul_rpow ha.le (le_max_right _ _), ENNReal.ofReal_mul (by positivity)]
-  simp only [hset, hL, hR']
+  have hS : ENNReal.ofReal ((a * K * r ^ β / r) ^ E.p) =
+      ENNReal.ofReal (a ^ E.p) * ENNReal.ofReal ((K * r ^ β / r) ^ E.p) := by
+    rw [show a * K * r ^ β / r = a * (K * r ^ β / r) by ring,
+      Real.mul_rpow ha.le (by positivity), ENNReal.ofReal_mul (by positivity)]
+  simp only [hset, hL, hR', hS]
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
     lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-    mul_left_comm]
+    mul_left_comm, mul_assoc (ENNReal.ofReal (a ^ E.p)), ← mul_add]
   gcongr
   exact h x₀ r hr ρ hρ hρr _
+
+/-- `DG⁺` under monotone affine maps: `(u, g) ↦ (a u + b, a g)` for `a ≥ 0`. -/
+theorem MemDGPlus.affine {γ : ℝ} {x : X} {R : ℝ} {u g : X → ℝ} (h : MemDGPlus E γ x R u g)
+    (hg : ∀ y, 0 ≤ g y) {a : ℝ} (ha : 0 ≤ a) (b : ℝ) :
+    MemDGPlus E γ x R (fun y ↦ a * u y + b) (fun y ↦ a * g y) := by
+  have := (memDGPlusSource_zero_iff (β := 0) (τ := 0).2 h).affine le_rfl hg ha b
+  rw [mul_zero] at this
+  exact memDGPlusSource_zero_iff.1 this
+
+/-- Without a source term, `dgClassSource` is `dgClass`. -/
+theorem dgClassSource_zero {γ β τ : ℝ} {x : X} {r : ℝ} :
+    dgClassSource E γ 0 β τ x r = dgClass E γ x r := by
+  simp only [dgClassSource, dgClass, memDGPlusSource_zero_iff, memDGMinus_iff_memDGPlus_neg]
+
+/-- Functions of the De Giorgi class are in the one-sided class. -/
+theorem dgClassSource_subset_dgPlusClassSource {γ K β τ : ℝ} {x : X} {r : ℝ} :
+    dgClassSource E γ K β τ x r ⊆ dgPlusClassSource E γ K β τ x r :=
+  fun _ ⟨g, hadm, h₁, _⟩ ↦ ⟨g, hadm, h₁⟩
+
+/-- The negative of a function of the De Giorgi class is in the one-sided class. -/
+theorem neg_mem_dgPlusClassSource {γ K β τ : ℝ} {x : X} {r : ℝ} {u : X → ℝ}
+    (hu : u ∈ dgClassSource E γ K β τ x r) : (fun y ↦ -u y) ∈ dgPlusClassSource E γ K β τ x r :=
+  hu.elim fun g ⟨hadm, _, h₂⟩ ↦ ⟨g, E.adm_neg x r _ hadm, h₂⟩
+
+/-- The one-sided class with a source term passes to smaller balls. -/
+theorem dgPlusClassSource_restrict {γ K β τ : ℝ} {z z' : X} {r r' : ℝ} (hr' : 0 < r')
+    (hsub : E.ball z' r' ⊆ E.ball z r) {u : X → ℝ} (hu : u ∈ dgPlusClassSource E γ K β τ z r) :
+    u ∈ dgPlusClassSource E γ K β τ z' r' :=
+  hu.elim fun g ⟨hadm, h⟩ ↦ ⟨g, E.adm_restrict z r z' r' hr' hsub hadm, h.mono hsub⟩
+
+/-- The one-sided class with a source term under `u ↦ a u + b`, `a ≥ 0`: the source term is
+multiplied by `a`. -/
+theorem dgPlusClassSource_affine {γ K β τ : ℝ} {z : X} {r : ℝ} (hK : 0 ≤ K) {u : X → ℝ}
+    (hu : u ∈ dgPlusClassSource E γ K β τ z r) {a : ℝ} (ha : 0 ≤ a) (b : ℝ) :
+    (fun y ↦ a * u y + b) ∈ dgPlusClassSource E γ (a * K) β τ z r :=
+  hu.elim fun g ⟨hadm, h⟩ ↦ ⟨fun y ↦ a * g y, E.adm_affine z r _ hadm a b ha,
+    h.affine hK (E.snd_nonneg z r _ hadm) ha b⟩
+
+/-- The class with a source term passes to smaller balls. -/
+theorem dgClassSource_restrict {γ K β τ : ℝ} {z z' : X} {r r' : ℝ} (hr' : 0 < r')
+    (hsub : E.ball z' r' ⊆ E.ball z r) {u : X → ℝ} (hu : u ∈ dgClassSource E γ K β τ z r) :
+    u ∈ dgClassSource E γ K β τ z' r' := by
+  obtain ⟨g, hadm, h₁, h₂⟩ := hu
+  exact ⟨g, E.adm_restrict z r z' r' hr' hsub hadm, h₁.mono hsub, h₂.mono hsub⟩
+
+/-- The class with a source term under `u ↦ a u + b`, `a ≥ 0`: the source term is multiplied by
+`a`. -/
+theorem dgClassSource_affine {γ K β τ : ℝ} {z : X} {r : ℝ} (hK : 0 ≤ K) {u : X → ℝ}
+    (hu : u ∈ dgClassSource E γ K β τ z r) {a : ℝ} (ha : 0 ≤ a) (b : ℝ) :
+    (fun y ↦ a * u y + b) ∈ dgClassSource E γ (a * K) β τ z r := by
+  obtain ⟨g, hadm, h₁, h₂⟩ := hu
+  have hg := E.snd_nonneg z r _ hadm
+  refine ⟨fun y ↦ a * g y, E.adm_affine z r _ hadm a b ha, h₁.affine hK hg ha b, ?_⟩
+  have := h₂.affine hK hg ha (-b)
+  convert this using 2 with y
+  ring
+
+/-- The class with a source term is closed under `u ↦ −u`. -/
+theorem dgClassSource_neg {γ K β τ : ℝ} {z : X} {r : ℝ} {u : X → ℝ}
+    (hu : u ∈ dgClassSource E γ K β τ z r) : (fun y ↦ -u y) ∈ dgClassSource E γ K β τ z r := by
+  obtain ⟨g, hadm, h₁, h₂⟩ := hu
+  exact ⟨g, E.adm_neg z r _ hadm, h₂, by simpa only [neg_neg] using h₁⟩
 
 variable (E) in
 /-- De Giorgi classes form a ball class. -/
 theorem isBallClass_dgClass (γ : ℝ) : IsBallClass E.toBallFamily (dgClass E γ) := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro z r z' r' hr' hsub u ⟨g, hadm, h₁, h₂⟩
-    exact ⟨g, E.adm_restrict z r z' r' hr' hsub hadm, fun x₀ ρ' h ↦ h₁ x₀ ρ' (h.trans hsub),
-      fun x₀ ρ' h ↦ h₂ x₀ ρ' (h.trans hsub)⟩
-  · intro z r u ⟨g, hadm, h₁, h₂⟩ a b ha
-    have hg := E.snd_nonneg z r _ hadm
-    refine ⟨fun y ↦ a * g y, E.adm_affine z r _ hadm a b ha, h₁.affine hg ha b, ?_⟩
-    rw [memDGMinus_iff_memDGPlus_neg] at h₂ ⊢
-    have := h₂.affine hg ha (-b)
-    convert this using 2 with y
-    ring
-  · intro z r u ⟨g, hadm, h₁, h₂⟩
-    refine ⟨g, E.adm_neg z r _ hadm, memDGMinus_iff_memDGPlus_neg.mp h₂, ?_⟩
-    rw [memDGMinus_iff_memDGPlus_neg]
-    simpa only [neg_neg] using h₁
+  have e : dgClass E γ = dgClassSource E γ 0 0 0 := by
+    funext x r
+    exact dgClassSource_zero.symm
+  rw [e]
+  refine ⟨fun z r z' r' hr' hsub u ↦ dgClassSource_restrict hr' hsub, fun z r u hu a b ha ↦ ?_,
+    fun z r u ↦ dgClassSource_neg⟩
+  simpa only [mul_zero] using dgClassSource_affine le_rfl hu ha b
 
 end EllipticRegularity

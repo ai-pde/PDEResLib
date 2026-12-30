@@ -43,6 +43,26 @@ variable {d : ℕ+}
 
 /-! ### Balls under doubling -/
 
+/-- A ball contained in another ball has a smaller radius. -/
+theorem radius_le_of_ball_subset {z z' : EuclideanSpace ℝ (Fin d)} {r r' : ℝ}
+    (hr' : 0 < r') (h : ball z r ⊆ ball z' r') : r ≤ r' := by
+  refine le_of_forall_lt_imp_le_of_dense fun s hs ↦ ?_
+  rcases le_or_gt s 0 with hs0 | hs0
+  · exact hs0.trans hr'.le
+  have : Nontrivial (EuclideanSpace ℝ (Fin d)) :=
+    have : Nonempty (Fin d) := ⟨⟨0, d.pos⟩⟩
+    inferInstance
+  obtain ⟨v, hv⟩ := exists_norm_eq (EuclideanSpace ℝ (Fin d)) hs0.le
+  have h1 := h (show z + v ∈ ball z r by simpa [hv] using hs)
+  have h2 := h (show z - v ∈ ball z r by simpa [mem_ball, dist_eq_norm, hv] using hs)
+  rw [mem_ball, dist_eq_norm] at h1 h2
+  have h3 : ‖(2 : ℝ) • v‖ ≤ ‖z + v - z'‖ + ‖z - v - z'‖ := by
+    refine le_of_eq_of_le ?_ (norm_sub_le _ _)
+    congr 1
+    module
+  rw [norm_smul, Real.norm_of_nonneg zero_le_two, hv] at h3
+  linarith
+
 /-- **Doubling preserves inclusions**: `B_{r'}(z') ⊆ B_r(z)` gives `B_{2r'}(z') ⊆ B_{2r}(z)`. For
 `y = z' + 2w`, both `z' ± w` lie in `B_r(z)`, so
 `y − z = (3/2)(z' + w − z) − (1/2)(z' − w − z)` has norm `< 2r`. -/
