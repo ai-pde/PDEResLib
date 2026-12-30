@@ -67,6 +67,11 @@ theorem hessianTrace_add (A : E →L[ℝ] E) (B B' : E →L[ℝ] E →L[ℝ] ℝ
     hessianTrace A (B + B') = hessianTrace A B + hessianTrace A B' := by
   simp only [hessianTrace, add_apply, Finset.sum_add_distrib]
 
+/-- The trace of a difference of bilinear forms. -/
+theorem hessianTrace_sub (A : E →L[ℝ] E) (B B' : E →L[ℝ] E →L[ℝ] ℝ) :
+    hessianTrace A (B - B') = hessianTrace A B - hessianTrace A B' := by
+  simp only [hessianTrace, sub_apply, Finset.sum_sub_distrib]
+
 /-- The trace is homogeneous in the bilinear form. -/
 theorem hessianTrace_smul (A : E →L[ℝ] E) (a : ℝ) (B : E →L[ℝ] E →L[ℝ] ℝ) :
     hessianTrace A (a • B) = a * hessianTrace A B := by

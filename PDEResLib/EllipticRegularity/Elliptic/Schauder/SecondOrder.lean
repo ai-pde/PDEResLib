@@ -463,7 +463,7 @@ theorem exists_local_hessian_estimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1
     exact le_add_of_nonneg_right (by positivity)
 
 /-- For given `a` there is a small `σ` with `a σ^α ≤ 1/4`. -/
-private theorem exists_mul_rpow_le {α a : ℝ} (hα : 0 < α) (ha : 0 ≤ a) :
+theorem exists_mul_rpow_le {α a : ℝ} (hα : 0 < α) (ha : 0 ≤ a) :
     ∃ σ : ℝ, 0 < σ ∧ σ ≤ 1 / 4 ∧ a * σ ^ α ≤ 1 / 4 := by
   set t := (1 / (4 * (a + 1))) ^ (1 / α) with ht
   have ht0 : 0 < t := by positivity

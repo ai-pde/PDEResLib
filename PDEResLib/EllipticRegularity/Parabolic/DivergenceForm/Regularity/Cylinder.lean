@@ -42,7 +42,7 @@ theorem volume_cylinder_ne_top (T₀ T₁ : ℝ) (x : EuclideanSpace ℝ (Fin d)
   exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_ball_lt_top.ne
 
 /-- The backward cylinder `Q_R(t, x) = (t − R², t] × B_R(x)`. -/
-def cylinder (z : ℝ × EuclideanSpace ℝ (Fin d)) (R : ℝ) : Set (ℝ × EuclideanSpace ℝ (Fin d)) :=
+def cylinder {E : Type*} [NormedAddCommGroup E] (z : ℝ × E) (R : ℝ) : Set (ℝ × E) :=
   Ioc (z.1 - R ^ 2) z.1 ×ˢ ball z.2 R
 
 /-- Backward cylinders are measurable. -/
@@ -56,9 +56,14 @@ theorem parabolicCyl_eq_cylinder (z : ℝ × EuclideanSpace ℝ (Fin d)) {R : �
   rw [parabolicCyl, max_eq_left hR, cylinder, euclideanBallFamily_ball]
 
 /-- Concentric backward cylinders are nested. -/
-theorem cylinder_subset_cylinder (z : ℝ × EuclideanSpace ℝ (Fin d)) {r R : ℝ} (hr : 0 ≤ r)
-    (hrR : r ≤ R) : cylinder z r ⊆ cylinder z R :=
+theorem cylinder_subset_cylinder {E : Type*} [NormedAddCommGroup E] (z : ℝ × E) {r R : ℝ}
+    (hr : 0 ≤ r) (hrR : r ≤ R) : cylinder z r ⊆ cylinder z R :=
   prod_mono (Ioc_subset_Ioc_left (by gcongr)) (ball_subset_ball hrR)
+
+/-- The center belongs to the cylinder. -/
+theorem mem_cylinder_self {E : Type*} [NormedAddCommGroup E] (z : ℝ × E) {r : ℝ} (hr : 0 < r) :
+    z ∈ cylinder z r :=
+  ⟨⟨sub_lt_self _ (by positivity), le_rfl⟩, mem_ball_self hr⟩
 
 /-- The backward cylinder and the open cylinder differ by a null set. -/
 theorem restrict_cylinder (z : ℝ × EuclideanSpace ℝ (Fin d)) (R : ℝ) :

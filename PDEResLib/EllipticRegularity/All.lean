@@ -148,5 +148,16 @@ import PDEResLib.EllipticRegularity.Parabolic.Energy.Step
 import PDEResLib.EllipticRegularity.Parabolic.Energy.Strip
 import PDEResLib.EllipticRegularity.Parabolic.Euclidean.Setting
 import PDEResLib.EllipticRegularity.Parabolic.Euclidean.Sobolev
+import PDEResLib.EllipticRegularity.Parabolic.Schauder.Caloric
+import PDEResLib.EllipticRegularity.Parabolic.Schauder.CaloricApproximation
+import PDEResLib.EllipticRegularity.Parabolic.Schauder.ClassicalSolutions
+import PDEResLib.EllipticRegularity.Parabolic.Schauder.Decay
+import PDEResLib.EllipticRegularity.Parabolic.Schauder.FrozenCoefficients
+import PDEResLib.EllipticRegularity.Parabolic.Schauder.Interpolation
+import PDEResLib.EllipticRegularity.Parabolic.Schauder.MaximumPrinciple
+import PDEResLib.EllipticRegularity.Parabolic.Schauder.Mollification
+import PDEResLib.EllipticRegularity.Parabolic.Schauder.Polynomials
+import PDEResLib.EllipticRegularity.Parabolic.Schauder.SecondOrder
+import PDEResLib.EllipticRegularity.Parabolic.Schauder.SpaceTime
 
 /-! # EllipticRegularity: all modules (also catches name clashes between layers). -/

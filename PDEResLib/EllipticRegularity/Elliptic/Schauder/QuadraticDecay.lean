@@ -180,7 +180,7 @@ theorem exists_quadPoly_hessianTrace_eq {lam : ℝ} (hlam : 0 < lam) {A₀ : (�
       _ = _ := by ring
 
 /-- For `α < 1` and small `θ`, the number `C θ³` is small with respect to `θ^{2+α}`. -/
-private theorem exists_mul_cube_le {α C θ₁ : ℝ} (hα1 : α < 1) (hC : 0 < C) (hθ₁ : 0 < θ₁) :
+theorem exists_mul_cube_le {α C θ₁ : ℝ} (hα1 : α < 1) (hC : 0 < C) (hθ₁ : 0 < θ₁) :
     ∃ θ, 0 < θ ∧ θ ≤ θ₁ ∧ C * θ ^ 3 ≤ θ ^ (2 + α) / 2 := by
   have h1α : 0 < 1 - α := by linarith
   set θ := min θ₁ ((1 / (2 * C)) ^ (1 / (1 - α))) with hθd
