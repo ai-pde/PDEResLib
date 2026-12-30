@@ -5,7 +5,8 @@ standards that fit them. Where the two differ, the project rule is the one writt
 comes from a specific decision says so.
 
 **Contents:** 1 Scope · 2 Hard rules · 3 Statements and hypotheses · 4 Names · 5 Style ·
-6 Documentation · 7 Proofs and performance · 8 Reuse, placement and folders · 9 Checks
+6 Documentation · 7 Proofs and performance · 8 Reuse, placement and folders · 9 Checks ·
+10 Design (guidance)
 
 ## 1. Scope
 
@@ -240,3 +241,14 @@ depends on it, since other files may rely on an import indirectly.
 - [ ] Docstrings and module docstrings are complete.
 - [ ] No existing statement changed without approval.
 - [ ] `All.lean`, `README.md` and design notes are updated where they exist.
+
+## 10. Design (guidance)
+
+Considerations to weigh, not rules to check. Sections 2 and 3 take precedence.
+
+1. **Plan from the mathematics** and from what the library already has. Other libraries are useful
+   to consult, but they do not set the plan, and overlap with them is fine.
+2. **Abstract where it is natural**, that is, where several proofs really use the same argument. Do
+   not force different subjects into one general theory.
+3. **Different proofs of the same result are welcome** when the methods are really different. This
+   is not the duplication meant in section 8.
