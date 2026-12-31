@@ -14,7 +14,6 @@ finite-dimensional space qualifies, `ODEContinuation.isLocallyLipschitzField_of_
   such that from every initial point of the ball and every initial time `s` the equation
   `x' = F t x` has a solution on `[s, s + h]` (Picard–Lindelöf on the ball of radius `1`
   around the initial point).
-* `ODEContinuation.glue_Icc` — solutions on adjacent intervals glue.
 * `ODEContinuation.eqOn_Icc_of_mem_closedBall` — uniqueness for solutions staying in a ball.
 * `ODEContinuation.exists_extension_of_mem_closedBall` — **(ii) the continuation criterion**:
   a solution on `[t₀, T)` whose trajectory stays in a closed ball (equivalently, in a compact
@@ -81,60 +80,6 @@ theorem hasDerivWithinAt_Ici_of_Ico {x : ℝ → E} {x' : E} {a b t : ℝ} (ht :
   refine h.mono_of_mem_nhdsWithin (mem_nhdsWithin.2 ⟨Iio b, isOpen_Iio, ht.2, ?_⟩)
   rintro s ⟨hs1, hs2⟩
   exact ⟨ht.1.trans hs2, hs1⟩
-
-/-! ### Gluing (time-dependent version) -/
-
-/-- **Gluing.**  If `α` solves `x' = F t x` on `[a, b]` and `β` solves it on `[b, c]` with
-`α b = β b`, then `γ = α` on `[a, b]`, `γ = β` on `[b, c]` solves it on `[a, c]`. -/
-theorem glue_Icc {F : ℝ → E → E} {α β : ℝ → E} {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c)
-    (hα : ∀ t ∈ Icc a b, HasDerivWithinAt α (F t (α t)) (Icc a b) t)
-    (hβ : ∀ t ∈ Icc b c, HasDerivWithinAt β (F t (β t)) (Icc b c) t) (hαβ : α b = β b) :
-    ∃ γ : ℝ → E, EqOn γ α (Icc a b) ∧ EqOn γ β (Icc b c) ∧
-      ∀ t ∈ Icc a c, HasDerivWithinAt γ (F t (γ t)) (Icc a c) t := by
-  set γ : ℝ → E := fun t ↦ if t ≤ b then α t else β t with hγ
-  have hγα : EqOn γ α (Icc a b) := fun t ht ↦ by simp [hγ, ht.2]
-  have hγβ : EqOn γ β (Icc b c) := by
-    intro t ht
-    by_cases h : t ≤ b
-    · have : t = b := le_antisymm h ht.1
-      subst this
-      simp [hγ, hαβ]
-    · simp [hγ, h]
-  refine ⟨γ, hγα, hγβ, fun t ht ↦ ?_⟩
-  rcases lt_trichotomy t b with htb | htb | htb
-  · have hmem : Icc a b ∈ 𝓝[Icc a c] t := by
-      refine mem_nhdsWithin.2 ⟨Iio b, isOpen_Iio, htb, ?_⟩
-      rintro s ⟨hs1, hs2⟩
-      exact ⟨hs2.1, hs1.le⟩
-    have h1 : HasDerivWithinAt α (F t (α t)) (Icc a c) t :=
-      (hα t ⟨ht.1, htb.le⟩).mono_of_mem_nhdsWithin hmem
-    have hev : γ =ᶠ[𝓝[Icc a c] t] α := by
-      filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds htb)] with s hs
-      simp [hγ, (mem_Iio.1 hs).le]
-    have hγt : γ t = α t := by simp [hγ, htb.le]
-    rw [hγt]
-    exact h1.congr_of_eventuallyEq hev hγt
-  · subst htb
-    have h1 : HasDerivWithinAt γ (F t (γ t)) (Icc a t) t := by
-      have := (hα t ⟨hab, le_rfl⟩).congr hγα (hγα ⟨hab, le_rfl⟩)
-      rwa [hγα ⟨hab, le_rfl⟩]
-    have h2 : HasDerivWithinAt γ (F t (γ t)) (Icc t c) t := by
-      have := (hβ t ⟨le_rfl, hbc⟩).congr hγβ (hγβ ⟨le_rfl, hbc⟩)
-      rwa [hγβ ⟨le_rfl, hbc⟩]
-    have := h1.union h2
-    rwa [Icc_union_Icc_eq_Icc hab hbc] at this
-  · have hmem : Icc b c ∈ 𝓝[Icc a c] t := by
-      refine mem_nhdsWithin.2 ⟨Ioi b, isOpen_Ioi, htb, ?_⟩
-      rintro s ⟨hs1, hs2⟩
-      exact ⟨(mem_Ioi.1 hs1).le, hs2.2⟩
-    have h1 : HasDerivWithinAt β (F t (β t)) (Icc a c) t :=
-      (hβ t ⟨htb.le, ht.2⟩).mono_of_mem_nhdsWithin hmem
-    have hev : γ =ᶠ[𝓝[Icc a c] t] β := by
-      filter_upwards [mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds htb)] with s hs
-      simp [hγ, not_le.2 (mem_Ioi.1 hs)]
-    have hγt : γ t = β t := by simp [hγ, not_le.2 htb]
-    rw [hγt]
-    exact h1.congr_of_eventuallyEq hev hγt
 
 /-! ### Uniqueness for solutions staying in a ball -/
 
@@ -246,7 +191,7 @@ theorem exists_extension_of_mem_closedBall (hF : IsLocallyLipschitzField F t₀)
   -- glue `x` on `[t₀, t₁]` with `β` on `[t₁, t₁ + h]`
   have hxα : ∀ t ∈ Icc t₀ t₁, HasDerivWithinAt x (F t (x t)) (Icc t₀ t₁) t := fun t ht ↦
     (hx t ⟨ht.1, ht.2.trans_lt ht₁T⟩).mono (fun r hr ↦ ⟨hr.1, hr.2.trans_lt ht₁T⟩)
-  obtain ⟨γ, hγx, hγβ, hγ⟩ := glue_Icc ht₁0 (by linarith) hxα hβ hβ0.symm
+  obtain ⟨γ, hγx, hγβ, hγ⟩ := ODE.glue_Icc ht₁0 (by linarith) hxα hβ hβ0.symm
   have hTδ : T + h / 2 ≤ t₁ + h := by linarith
   refine ⟨γ, fun s hs ↦ ?_, fun t ht ↦ (hγ t (Icc_subset_Icc_right hTδ ht)).mono
     (Icc_subset_Icc_right hTδ)⟩
@@ -305,7 +250,7 @@ theorem exists_forall_hasDerivWithinAt_Icc_of_bound (hF : IsLocallyLipschitzFiel
       obtain ⟨β, hβ0, hβ, -⟩ := hstep (x b)
         (mem_closedBall_zero_iff.2 (hxb.trans (le_max_left _ _))) b ⟨hbmem.1, by linarith⟩
         (by linarith)
-      obtain ⟨γ, hγx, -, hγ⟩ := glue_Icc hbmem.1 (by linarith) hx hβ hβ0.symm
+      obtain ⟨γ, hγx, -, hγ⟩ := ODE.glue_Icc hbmem.1 (by linarith) hx hβ hβ0.symm
       refine ⟨γ, ?_, ?_⟩
       · rw [hγx ⟨le_rfl, hbmem.1⟩, hx0]
       · have : t₀ + ((n + 1 : ℕ) + 1 : ℝ) * h = b + h := by rw [hb]; push_cast; ring

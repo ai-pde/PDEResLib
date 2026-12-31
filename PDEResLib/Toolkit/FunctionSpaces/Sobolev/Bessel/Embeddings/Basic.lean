@@ -173,14 +173,6 @@ theorem enorm_fourierInv_le (G : E → F) (x : E) : ‖𝓕⁻ G x‖ₑ ≤ ∫
   refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun ξ ↦ ?_)
   rw [Circle.smul_def, eNorm_smul, ← ofReal_norm, Circle.norm_coe, ENNReal.ofReal_one, one_mul]
 
-/-- The inverse Fourier transform of `G₁` equals the inverse Fourier transform of `G₂`. -/
-theorem fourierInv_congr_ae {G₁ G₂ : E → F} (h : G₁ =ᵐ[volume] G₂) : 𝓕⁻ G₁ = 𝓕⁻ G₂ := by
-  funext x
-  rw [Real.fourierInv_eq, Real.fourierInv_eq]
-  refine integral_congr_ae ?_
-  filter_upwards [h] with ξ hξ
-  rw [hξ]
-
 /-- If `G₁` is integrable and `G₂` is integrable, then the inverse Fourier transform of `G₁ + G₂`
 equals `𝓕⁻ G₁ + 𝓕⁻ G₂`. -/
 theorem fourierInv_add_of_integrable {G₁ G₂ : E → F} (h₁ : Integrable G₁) (h₂ : Integrable G₂) :
@@ -295,7 +287,7 @@ theorem eLpNorm_top_le (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
 theorem enorm_apply_le_enorm_ofSchwartz (f : 𝓢(E, F)) (x : E) :
     ‖f x‖ₑ ≤ sobolevEmbeddingConst E s * ‖(ofSchwartz f : BesselPotentialSpace E F s 2)‖ₑ := by
   have h : f x = 𝓕⁻ (fourierRep (ofSchwartz f : BesselPotentialSpace E F s 2) : E → F) x := by
-    rw [fourierInv_congr_ae (coeFn_fourierRep_ofSchwartz f), ← SchwartzMap.fourierInv_coe,
+    rw [Real.fourierInv_congr_ae (coeFn_fourierRep_ofSchwartz f), ← SchwartzMap.fourierInv_coe,
       fourierInv_fourier_eq]
   rw [h]
   exact enorm_fourierInv_fourierRep_le _ x
@@ -324,7 +316,7 @@ def toZeroAtInftyₗ (hs : (Module.finrank ℝ E : ℝ) < 2 * s) :
       exact (absolutelyContinuous_hsMeasure s).ae_le (Lp.coeFn_add _ _)
     simp only [FunLike.coe_add, ZeroAtInftyContinuousMap.coe_mk,
       Pi.add_apply]
-    rw [fourierInv_congr_ae h, fourierInv_add_of_integrable (integrable_fourierRep hs u)
+    rw [Real.fourierInv_congr_ae h, fourierInv_add_of_integrable (integrable_fourierRep hs u)
       (integrable_fourierRep hs v), Pi.add_apply]
   map_smul' c u := by
     ext x
@@ -333,7 +325,7 @@ def toZeroAtInftyₗ (hs : (Module.finrank ℝ E : ℝ) < 2 * s) :
       exact (absolutelyContinuous_hsMeasure s).ae_le (Lp.coeFn_smul _ _)
     simp only [FunLike.coe_smul, ZeroAtInftyContinuousMap.coe_mk,
       Pi.smul_apply, RingHom.id_apply]
-    rw [fourierInv_congr_ae h, fourierInv_const_smul, Pi.smul_apply]
+    rw [Real.fourierInv_congr_ae h, fourierInv_const_smul, Pi.smul_apply]
 
 variable (F) in
 /-- **Sobolev embedding `H^s ⊂ C₀`, `s > d/2`**, as a continuous linear map
@@ -403,8 +395,8 @@ theorem exists_smooth_rep {u : 𝓢'(E, F)} (h : ∀ s : ℝ, MemSobolev s 2 u) 
   have hrep : ∀ n : ℕ, ContDiff ℝ n (𝓕⁻ (fourierRep u₀ : E → F)) := fun n ↦ by
     set t : ℝ := n + Module.finrank ℝ E + 1
     set v : BesselPotentialSpace E F t 2 := ofMemSobolev (h t)
-    rw [fourierInv_congr_ae (fourierRep_ae_eq u₀ v
-      ((toDistribution_ofMemSobolev _).trans (toDistribution_ofMemSobolev _).symm))]
+    rw [funext (Real.fourierInv_congr_ae (fourierRep_ae_eq u₀ v
+      ((toDistribution_ofMemSobolev _).trans (toDistribution_ofMemSobolev _).symm)))]
     exact contDiff_fourierInv v (by simp only [t]; linarith)
   have hint : Integrable (fourierRep u₀ : E → F) := by
     set v : BesselPotentialSpace E F (Module.finrank ℝ E + 1) 2 := ofMemSobolev (h _)

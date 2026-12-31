@@ -1,4 +1,4 @@
-import PDEResLib.EllipticRegularity.Foundations.Geometry.Cylinders
+import PDEResLib.EllipticRegularity.Foundations.Geometry.AverageMeasure
 import Mathlib.MeasureTheory.Covering.Vitali
 
 /-!
@@ -21,7 +21,7 @@ undercounts the measure of the enlarged cylinder.
 
 ## Proof
 
-* `CylinderGeometry.measure_cyl` — in any cylinder geometry, `μ(Q_r(z)) = r^𝒬 μ(Q_1(o))`.
+* `volume_cyl` — the scaling `|Q_r(z)| = r^{4d+2} |Q_1|`, from `CylinderGeometry.measure_cyl`.
 * `cyl_subset_cyl_enlarge` — **overlapping cylinders** (Lemma 4.10.2): if `Q_{r₁}(z₁)` meets
   `Q_{r₂}(z₂)` and `r₂ ≤ 2 r₁`, then `Q_{r₂}(z₂) ⊆ Q_{5r₁}(ẑ₁)` with the Galilean-shifted centre
   `ẑ₁ = z₁ ∘ (4r₁², 0, 0) = (t₁ + 4r₁², x₁ + 4r₁² v₁, v₁)`. (The book's centre
@@ -38,19 +38,6 @@ open scoped ENNReal
 noncomputable section
 
 namespace EllipticRegularity
-
-/-- In any cylinder geometry, `μ(Q_r(z)) = r^𝒬 μ(Q_1(o))` for `r > 0`. -/
-theorem CylinderGeometry.measure_cyl {X : Type*} [MeasurableSpace X] {μ : Measure X}
-    (G : CylinderGeometry X μ) (z : X) {r : ℝ} (hr : 0 < r) :
-    μ (G.cyl z r) = ENNReal.ofReal (r ^ G.dim) * μ (G.cyl G.origin 1) := by
-  have h1 := G.map_cyl z r 1 hr one_pos
-  rw [mul_one] at h1
-  have h2 : μ.map (G.map z r) (G.cyl z r) = μ (G.cyl G.origin 1) := by
-    rw [(G.measurableEmbedding_map z r hr).map_apply, ← h1,
-      (G.measurableEmbedding_map z r hr).injective.preimage_image]
-  rw [G.map_measure z r hr, smul_apply, smul_eq_mul] at h2
-  rw [← h2, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity), ← Real.rpow_add hr,
-    add_neg_cancel, Real.rpow_zero, ENNReal.ofReal_one, one_mul]
 
 namespace Kinetic
 

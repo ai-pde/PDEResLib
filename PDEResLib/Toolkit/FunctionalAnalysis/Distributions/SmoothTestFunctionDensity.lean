@@ -109,7 +109,7 @@ theorem exists_smooth_approx_of_contDiff_one {U : Set E} (hU : IsOpen U) {φ : E
   · intro x
     exact ContDiffBump.convolution_tendsto_right_of_continuous hρ0 hφcont x
   · have hc : Continuous fun a ↦ fderiv ℝ φ a v := hDφcont.clm_apply continuous_const
-    obtain ⟨M, hM⟩ := hc.bounded_above_of_compact_support (hasCompactSupport_dirDeriv hφc v)
+    obtain ⟨M, hM⟩ := hc.bounded_above_of_compact_support (hφc.fderiv_apply ℝ v)
     refine ⟨M, fun n x ↦ ?_⟩
     rw [hDψ]
     exact abs_normed_convolution_le (ρ n) hc.aestronglyMeasurable
@@ -141,7 +141,7 @@ theorem integral_sum_dirDeriv_mul_eq_zero_of_forall_smooth {U : Set E} (hU : IsO
     h (ψ n) (hψs n) (hψc n) (hψU n)
   -- dominated convergence
   have hDψU : ∀ n j, tsupport (fun x ↦ fderiv ℝ (ψ n) x (v j)) ⊆ U := fun n j ↦
-    (tsupport_dirDeriv_subset (ψ n) (v j)).trans (hψU n)
+    (tsupport_fderiv_apply_subset ℝ (v j)).trans (hψU n)
   have hmeas : ∀ n, AEStronglyMeasurable (fun x ↦ ∑ j, fderiv ℝ (ψ n) x (v j) * F x j) μ := by
     intro n
     refine Continuous.aestronglyMeasurable (continuous_finsetSum _ fun j _ ↦ ?_)
@@ -165,7 +165,7 @@ theorem integral_sum_dirDeriv_mul_eq_zero_of_forall_smooth {U : Set E} (hU : IsO
     · have h0 : ∀ j, fderiv ℝ (ψ n) x (v j) = 0 := by
         intro j
         have hx' : x ∉ tsupport (fun y ↦ fderiv ℝ (ψ n) y (v j)) := fun hx' ↦
-          hx ((tsupport_dirDeriv_subset (ψ n) (v j)).trans (hψK n) hx')
+          hx ((tsupport_fderiv_apply_subset ℝ (v j)).trans (hψK n) hx')
         exact image_eq_zero_of_notMem_tsupport (f := fun y ↦ fderiv ℝ (ψ n) y (v j)) hx'
       simp [hbound_def, indicator_of_notMem hx, h0]
   have h_lim : ∀ᵐ x ∂μ, Tendsto (fun n ↦ ∑ j, fderiv ℝ (ψ n) x (v j) * F x j) atTop

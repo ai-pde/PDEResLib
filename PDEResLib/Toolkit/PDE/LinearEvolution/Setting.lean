@@ -61,21 +61,15 @@ section L2Rep
 variable {α E : Type*} [MeasurableSpace α] {μ : Measure α} [NormedAddCommGroup E]
   [InnerProductSpace ℝ E] [CompleteSpace E]
 
-/-- The Riesz representatives of a family in `Lᵖ(μ; E')` form a family in `Lᵖ(μ; E)`. -/
-theorem memLp_toDual_symm {g : α → StrongDual ℝ E} {p : ℝ≥0∞} (hg : MemLp g p μ) :
-    MemLp (fun t ↦ (InnerProductSpace.toDual ℝ E).symm (g t)) p μ := by
-  have hgm := hg.aestronglyMeasurable
-  exact hg.congr_norm
-    ((InnerProductSpace.toDual ℝ E).symm.continuous.comp_aestronglyMeasurable hgm)
-    (Eventually.of_forall fun t ↦ (LinearIsometryEquiv.norm_map _ _).symm)
-
 variable (μ) in
 /-- The **Riesz representative** in `L²(μ; E)` of a family `g ∈ L²(μ; E')` of functionals:
 `t ↦ (toDual ℝ E)⁻¹ (g t)` (and `0` if `g ∉ L²`). It satisfies
 `⟪u, l2Rep μ g⟫ = ∫ g t (u t) dμ` (`inner_l2Rep`). -/
 def l2Rep (g : α → StrongDual ℝ E) : Lp E 2 μ :=
   open Classical in
-  if hg : MemLp g 2 μ then (memLp_toDual_symm hg).toLp _ else 0
+  if hg : MemLp g 2 μ then
+    (MemLp.linearIsometryEquiv_comp (InnerProductSpace.toDual ℝ E).symm hg).toLp _
+  else 0
 
 /-- `l2Rep μ g` is a.e. the pointwise Riesz representative of `g`. -/
 theorem l2Rep_ae_eq {g : α → StrongDual ℝ E} (hg : MemLp g 2 μ) :
@@ -96,7 +90,9 @@ theorem norm_l2Rep {g : α → StrongDual ℝ E} (hg : MemLp g 2 μ) :
     ‖l2Rep μ g‖ = (eLpNorm g 2 μ).toReal := by
   rw [Lp.norm_def, eLpNorm_congr_ae (l2Rep_ae_eq hg)]
   congr 1
-  exact eLpNorm_congr_norm_ae (memLp_toDual_symm hg).aestronglyMeasurable hg.aestronglyMeasurable
+  exact eLpNorm_congr_norm_ae
+    (MemLp.linearIsometryEquiv_comp (InnerProductSpace.toDual ℝ E).symm hg).aestronglyMeasurable
+    hg.aestronglyMeasurable
     (Eventually.of_forall fun t ↦ LinearIsometryEquiv.norm_map _ _)
 
 omit [CompleteSpace E] in

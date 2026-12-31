@@ -551,23 +551,29 @@ lemma Omega_T_decompose {l T : ℝ} {p : E n × ℝ} (hp : p ∈ Ω_T n l T) :
     rw [h_int_eq]
     exact ⟨subset_closure hx, hx_int⟩
 
-/-- Assume `0 < T`, `f` is continuously differentiable on `Icc 0 T`, and `IsLocalMaxOn f (Icc 0 T)
-T`. Then `derivWithin f (Icc 0 T) T` is nonnegative. -/
-lemma deriv_nonneg_of_isLocalMaxOn_Icc_right_S
-    {f : ℝ → ℝ} {T : ℝ} (hT : 0 < T)
-    (hC1 : ContDiffOn ℝ 1 f (Icc 0 T))
-    (hmax : IsLocalMaxOn f (Icc 0 T) T) :
-    0 ≤ derivWithin f (Icc 0 T) T := by
-  have hy : (-T : ℝ) ∈ posTangentConeAt (Icc 0 T) T := by
+/-- A `C¹` function on `Icc a T`, `a < T`, with a local maximum (relative to `Icc a T`) at the right
+endpoint has nonnegative one-sided derivative there. -/
+lemma deriv_nonneg_of_isLocalMaxOn_Icc_right_general
+    {f : ℝ → ℝ} {a T : ℝ} (haT : a < T)
+    (hC1 : ContDiffOn ℝ 1 f (Icc a T))
+    (hmax : IsLocalMaxOn f (Icc a T) T) :
+    0 ≤ derivWithin f (Icc a T) T := by
+  have hy : (a - T : ℝ) ∈ posTangentConeAt (Icc a T) T := by
     apply mem_posTangentConeAt_of_segment_subset
     rintro _ ⟨c, d, hc, hd, hsum, rfl⟩
-    exact ⟨by simp only [smul_eq_mul]; nlinarith, by simp only [smul_eq_mul]; nlinarith⟩
-  have h_eq : fderivWithin ℝ f (Icc 0 T) T (-T) = derivWithin f (Icc 0 T) T * -T := by
-    rw [show (-T : ℝ) = -T • (1 : ℝ) by simp, map_smul]
+    constructor
+    · simp only [smul_eq_mul]
+      nlinarith [mul_nonneg hc (sub_pos.mpr haT).le,
+        (by linear_combination a * hsum : c * a + d * a = a)]
+    · simp only [smul_eq_mul]
+      nlinarith [mul_nonneg hd (sub_pos.mpr haT).le,
+        (by linear_combination T * hsum : c * T + d * T = T)]
+  have h_eq : fderivWithin ℝ f (Icc a T) T (a - T) = derivWithin f (Icc a T) T * (a - T) := by
+    rw [show (a - T : ℝ) = (a - T) • (1 : ℝ) by simp, map_smul]
     simp [fderivWithin_derivWithin, mul_comm]
-  have hnonpos := hmax.hasFDerivWithinAt_nonpos ((hC1 T ⟨hT.le, le_rfl⟩).differentiableWithinAt (by
-  exact
-    Ne.symm (zero_ne_one' (WithTop ℕ∞)))).hasFDerivWithinAt hy
+  have hnonpos := hmax.hasFDerivWithinAt_nonpos
+    ((hC1 T ⟨haT.le, le_rfl⟩).differentiableWithinAt
+      (by exact Ne.symm (zero_ne_one' (WithTop ℕ∞)))).hasFDerivWithinAt hy
   rw [h_eq] at hnonpos
   nlinarith
 
@@ -605,7 +611,7 @@ lemma heat_equation_no_top_edge_max
         (fun (h : y ∈ Icc 0 T) ↦ h.2))]
     have h_map_t : Set.MapsTo (fun t ↦ (x₀, t)) (Icc 0 T) (Ω_T n l T) := fun t ht ↦
       Set.mk_mem_prod (mem_Omega_spatial_of_int n hx0_int) ht
-    apply deriv_nonneg_of_isLocalMaxOn_Icc_right_S hT
+    apply deriv_nonneg_of_isLocalMaxOn_Icc_right_general hT
     · exact ((h_smooth.comp (contDiff_const.prodMk contDiff_id).contDiffOn h_map_t).of_le
           (by norm_num)).add contDiffOn_const
     · have h := (hmax.comp_of_mapsTo h_map_t (b := T) rfl).isLocalMaxOn
@@ -853,34 +859,6 @@ lemma parabolic_no_interior_max
         ((continuous_id.prodMk continuous_const).tendsto x₀))
   have h_ineq := h_v_pde_ineq x₀ t₀ ⟨h_int.1, Set.Ioo_subset_Ioc_self h_int.2⟩
   rw [derivWithin_of_mem_nhds (Iic_mem_nhds h_int.2.2), h_v_t_zero] at h_ineq
-  nlinarith
-/-- Helper generalizing `deriv_nonneg_of_isLocalMaxOn_Icc_right_S` from
-`Icc 0 T` to an arbitrary `Icc a T` with `a < T`: a `C¹` function on
-`Icc a T` with a local max (relative to `Icc a T`) at the right endpoint has
-nonnegative one-sided derivative there. Same `posTangentConeAt` argument
-with tangent direction `a - T`. -/
-lemma deriv_nonneg_of_isLocalMaxOn_Icc_right_general
-    {f : ℝ → ℝ} {a T : ℝ} (haT : a < T)
-    (hC1 : ContDiffOn ℝ 1 f (Icc a T))
-    (hmax : IsLocalMaxOn f (Icc a T) T) :
-    0 ≤ derivWithin f (Icc a T) T := by
-  have hy : (a - T : ℝ) ∈ posTangentConeAt (Icc a T) T := by
-    apply mem_posTangentConeAt_of_segment_subset
-    rintro _ ⟨c, d, hc, hd, hsum, rfl⟩
-    constructor
-    · simp only [smul_eq_mul]
-      nlinarith [mul_nonneg hc (sub_pos.mpr haT).le,
-        (by linear_combination a * hsum : c * a + d * a = a)]
-    · simp only [smul_eq_mul]
-      nlinarith [mul_nonneg hd (sub_pos.mpr haT).le,
-        (by linear_combination T * hsum : c * T + d * T = T)]
-  have h_eq : fderivWithin ℝ f (Icc a T) T (a - T) = derivWithin f (Icc a T) T * (a - T) := by
-    rw [show (a - T : ℝ) = (a - T) • (1 : ℝ) by simp, map_smul]
-    simp [fderivWithin_derivWithin, mul_comm]
-  have hnonpos := hmax.hasFDerivWithinAt_nonpos
-    ((hC1 T ⟨haT.le, le_rfl⟩).differentiableWithinAt
-      (by exact Ne.symm (zero_ne_one' (WithTop ℕ∞)))).hasFDerivWithinAt hy
-  rw [h_eq] at hnonpos
   nlinarith
 
 /-- No maximizer of the perturbed function on the open top edge `Ω × {T}`

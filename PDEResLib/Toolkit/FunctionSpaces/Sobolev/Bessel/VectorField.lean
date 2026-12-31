@@ -142,7 +142,7 @@ theorem toDistribution_postcomp (u : BesselPotentialSpace E F s 2) :
 theorem toZeroAtInfty_postcomp (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
     (u : BesselPotentialSpace E F s 2) (x : E) :
     toZeroAtInfty G hs (postcomp L u) x = L (toZeroAtInfty F hs u x) := by
-  rw [toZeroAtInfty_apply, toZeroAtInfty_apply, fourierInv_congr_ae (fourierRep_postcomp L u),
+  rw [toZeroAtInfty_apply, toZeroAtInfty_apply, Real.fourierInv_congr_ae (fourierRep_postcomp L u),
     fourierInv_comp_clm L (integrable_fourierRep hs u)]
 
 /-- `postcomp (ContinuousLinearMap.id ℂ F) u` equals `u`. -/

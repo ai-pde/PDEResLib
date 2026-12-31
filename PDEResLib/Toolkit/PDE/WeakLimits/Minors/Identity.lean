@@ -135,7 +135,7 @@ theorem integral_mul_minor_eq_neg [FiniteDimensional ℝ E] [MeasurableSpace E] 
     (integrable_fderiv_testFunction_smul φ (a j)
       ((hg j).continuousOn.locallyIntegrableOn Ω.isOpen.measurableSet)).restrict
   have hi₂ (j) : Integrable (fun x ↦ φ x * fderiv ℝ (g j) x (a j)) (μ.restrict Ω) :=
-    (integrable_testFunction_smul φ
+    (TestFunction.integrable_smul φ
       ((((hg j).continuousOn_fderiv_of_isOpen Ω.isOpen le_rfl).clm_apply
         continuousOn_const).locallyIntegrableOn Ω.isOpen.measurableSet)).restrict
   have h2 : ∫ x in Ω, minor (Fin.cons (ψ 0 x • fderiv ℝ φ x)

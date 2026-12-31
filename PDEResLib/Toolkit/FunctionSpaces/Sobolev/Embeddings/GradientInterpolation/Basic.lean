@@ -160,7 +160,7 @@ theorem MemWkp.setIntegral_fderiv_apply_gradient_eq_neg {p : ℝ≥0∞} {u : E 
       rw [real_inner_comm, InnerProductSpace.toDual_symm_apply, mul_comm]
   have hint : ∀ i, Integrable (fun x ↦ φ x * weakIteratedFDeriv μ Ω 2 u x ![b i, b i])
       (μ.restrict Ω) := fun i ↦ by
-    have := (integrable_testFunction_smul φ (hline i).2.1).integrableOn (s := Ω)
+    have := (TestFunction.integrable_smul φ (hline i).2.1).integrableOn (s := Ω)
     simp only [smul_eq_mul] at this
     exact this
   simp_rw [hpt, Finset.mul_sum]

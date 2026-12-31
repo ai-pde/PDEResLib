@@ -579,15 +579,10 @@ section L2
 
 variable {U : Set E}
 
-/-- A ball has finite measure for the restriction of the volume to any set. -/
-theorem measure_restrict_ball_ne_top (U : Set E) (x : E) (r : ℝ) :
-    (volume.restrict U) (ball x r) ≠ ⊤ := by
-  rw [Measure.restrict_apply isOpen_ball.measurableSet]
-  exact ((measure_mono inter_subset_left).trans_lt measure_ball_lt_top).ne
-
 /-- For a ball `B ⊆ U`, the `L²(U)`-norm of `1_B` is `|B|^{1/2}`. -/
 theorem norm_indicatorConstLp_ball {x : E} {r : ℝ} (hB : ball x r ⊆ U) :
-    ‖indicatorConstLp 2 isOpen_ball.measurableSet (measure_restrict_ball_ne_top U x r) (1 : ℝ)‖
+    ‖indicatorConstLp 2 (isOpen_ball (x := x) (ε := r)).measurableSet
+      (measure_ball_ne_top (μ := volume.restrict U)) (1 : ℝ)‖
       = Real.sqrt (volume.real (ball x r)) := by
   rw [norm_indicatorConstLp two_ne_zero ENNReal.ofNat_ne_top, norm_one, one_mul, measureReal_def,
     measureReal_def, Measure.restrict_apply isOpen_ball.measurableSet, inter_eq_left.mpr hB,
@@ -600,7 +595,7 @@ theorem abs_setIntegral_ball_le_norm (f : Lp ℝ 2 (volume.restrict U)) {x : E} 
   have h1 : ∫ y in ball x r, f y = ∫ y in ball x r, f y ∂(volume.restrict U) := by
     rw [Measure.restrict_restrict isOpen_ball.measurableSet, inter_eq_left.mpr hB]
   rw [h1, ← L2.inner_indicatorConstLp_one isOpen_ball.measurableSet
-    (measure_restrict_ball_ne_top U x r) f, ← norm_indicatorConstLp_ball hB]
+    (measure_ball_ne_top (μ := volume.restrict U)) f, ← norm_indicatorConstLp_ball hB]
   exact abs_real_inner_le_norm _ _
 
 /-- `∫_B |u| ≤ |B|^{1/2} ‖u‖_{L²(U)}` for `u ∈ L²(U)`, `B ⊆ U`. -/

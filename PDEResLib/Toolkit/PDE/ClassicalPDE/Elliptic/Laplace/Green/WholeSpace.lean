@@ -42,7 +42,7 @@ theorem sum_fderiv_fderiv_eq_laplacian {ι : Type*} [Fintype ι] (b : Orthonorma
     {f : E → ℝ} {x : E} (hf : DifferentiableAt ℝ (fderiv ℝ f) x) :
     ∑ i, fderiv ℝ (fun y ↦ fderiv ℝ f y (b i)) x (b i) = Δ f x := by
   rw [laplacian_eq_sum_fderiv2 b]
-  exact Finset.sum_congr rfl fun i _ ↦ fderiv_dirDeriv_eq hf _ _
+  exact Finset.sum_congr rfl fun i _ ↦ fderiv_apply_const hf _ _
 
 /-- `Σᵢ ∂ᵢ(∂ᵢ f)(x) = Δf(x)` in an orthonormal basis `b`, for `f ∈ C²`. -/
 theorem sum_fderiv_fderiv_eq_laplacian_of_contDiff {ι : Type*} [Fintype ι]
@@ -67,7 +67,7 @@ theorem integral_mul_laplacian_eq_neg_integral_inner_gradient {f g : E → ℝ}
   have hgi : ∀ i, ContDiff ℝ 1 (fun y ↦ fderiv ℝ g y (e i)) := fun i ↦
     contDiff_dirDeriv (n := 1) hg (e i)
   have hgic : ∀ i, HasCompactSupport (fun y ↦ fderiv ℝ g y (e i)) := fun i ↦
-    hasCompactSupport_dirDeriv hgc (e i)
+    hgc.fderiv_apply ℝ (e i)
   -- direction-by-direction integration by parts
   have hibp : ∀ i, ∫ x, f x * fderiv ℝ (fun y ↦ fderiv ℝ g y (e i)) x (e i) =
       -∫ x, fderiv ℝ f x (e i) * fderiv ℝ g x (e i) := fun i ↦
@@ -77,7 +77,7 @@ theorem integral_mul_laplacian_eq_neg_integral_inner_gradient {f g : E → ℝ}
   have hint_l : ∀ i, Integrable
       (fun x ↦ f x * fderiv ℝ (fun y ↦ fderiv ℝ g y (e i)) x (e i)) := fun i ↦
     (hf.continuous.mul (contDiff_dirDeriv (n := 0) (hgi i) (e i)).continuous)
-      |>.integrable_of_hasCompactSupport (hasCompactSupport_dirDeriv (hgic i) (e i)).mul_left
+      |>.integrable_of_hasCompactSupport ((hgic i).fderiv_apply ℝ (e i)).mul_left
   have hint_r : ∀ i, Integrable (fun x ↦ fderiv ℝ f x (e i) * fderiv ℝ g x (e i)) := fun i ↦
     ((contDiff_dirDeriv (n := 0) hf (e i)).continuous.mul (hgi i).continuous)
       |>.integrable_of_hasCompactSupport (hgic i).mul_left

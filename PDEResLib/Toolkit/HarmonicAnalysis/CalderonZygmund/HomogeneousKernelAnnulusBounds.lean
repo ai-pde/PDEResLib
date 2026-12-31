@@ -234,29 +234,6 @@ theorem setIntegral_rpow_norm_annulus_le_E {N : ℕ} (hN : 1 ≤ N) {α : ℝ} (
   have := setIntegral_rpow_norm_annulus_le (E := E N) hα hα1 hs hst
   rwa [finrank_E] at this
 
-/-- The powers of the norm are integrable on an annulus. -/
-theorem integrableOn_rpow_norm_annulus_E {N : ℕ} (β : ℝ) {s t : ℝ} (hs : 0 < s) :
-    IntegrableOn (fun y : E N ↦ ‖y‖ ^ β) {y | s < ‖y‖ ∧ ‖y‖ < t} := by
-  rcases Nat.eq_zero_or_pos N with hN | hN
-  · subst hN
-    have : {y : E 0 | s < ‖y‖ ∧ ‖y‖ < t} = ∅ := by
-      ext y
-      simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and]
-      intro h
-      have : ‖y‖ = 0 := by
-        rw [norm_eq_zero]
-        exact Subsingleton.elim _ _
-      linarith
-    rw [this]
-    exact integrableOn_empty
-  · have : Nontrivial (E N) := by
-      have h : (EuclideanSpace.single (⟨0, by omega⟩ : Fin N) (1 : ℝ) : E N) ≠ 0 := by
-        intro h
-        have := congrArg (fun v : E N ↦ v ⟨0, by omega⟩) h
-        simp at this
-      exact nontrivial_of_ne _ _ h
-    exact integrableOn_rpow_norm_annulus β hs
-
 /-- `‖y‖^{α−N−1}` is integrable on `{s < ‖y‖}` for `α < 1`, `s > 0`, `N ≥ 1`. -/
 theorem integrableOn_rpow_norm_gtNorm_E {N : ℕ} (hN : 1 ≤ N) {α : ℝ} (hα1 : α < 1) {s : ℝ}
     (hs : 0 < s) :

@@ -38,24 +38,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 local notation "n" => (finrank ℝ E : ℝ)
 
-omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-  [NormedSpace ℝ G] [CompleteSpace G] in
-/-- `‖v‖ₑᵖ ≤ D^e ‖v‖ₑᵖ / ‖x - z‖ₑ^e` if `‖x - z‖ ≤ D`, `e ≥ 0`, and `v = 0` when `x = z`. -/
-private theorem rpow_le_mul_div_of_norm_le' {q e D : ℝ} (hq : 0 < q) (he : 0 ≤ e) {x z : E}
-    (hxz : ‖x - z‖ ≤ D) {v : G} (hv : x = z → v = 0) :
-    ‖v‖ₑ ^ q ≤ ENNReal.ofReal (D ^ e) * (‖v‖ₑ ^ q / ‖x - z‖ₑ ^ e) := by
-  rcases eq_or_ne x z with rfl | hne
-  · simp [hv rfl, ENNReal.zero_rpow_of_pos hq]
-  have hd0 : ‖x - z‖ₑ ^ e ≠ 0 :=
-    (ENNReal.rpow_pos (eNorm_pos.2 (sub_ne_zero.2 hne)) eNorm_ne_top).ne'
-  have hdt : ‖x - z‖ₑ ^ e ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg he eNorm_ne_top
-  calc ‖v‖ₑ ^ q = ‖v‖ₑ ^ q / ‖x - z‖ₑ ^ e * ‖x - z‖ₑ ^ e := (ENNReal.div_mul_cancel hd0 hdt).symm
-    _ ≤ ‖v‖ₑ ^ q / ‖x - z‖ₑ ^ e * ENNReal.ofReal (D ^ e) := by
-        gcongr
-        rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) he]
-        exact ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (norm_nonneg _) hxz he)
-    _ = _ := mul_comm _ _
-
 /-- **Averages over two balls in a common ball**: for `g` locally integrable, `1 ≤ p < ∞`,
 `τ ≥ 0` and closed balls `B₁, B₂ ⊆ closedBall y R`,
 `‖⨍_{B₁} g - ⨍_{B₂} g‖ₑᵖ ≤ μ(B₁)⁻¹ μ(B₂)⁻¹ (2R)^{n + τp} [g]ᵖ_{W^{τ,p}(E)}`. -/
@@ -87,7 +69,7 @@ theorem enorm_setAverage_sub_setAverage_rpow_le (hg : LocallyIntegrable g μ) (h
     rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     refine (setLIntegral_mono' measurableSet_closedBall fun z hz ↦ ?_).trans
       (setLIntegral_le_lintegral _ _)
-    refine rpow_le_mul_div_of_norm_le' hq he ?_ fun h ↦ by rw [h, sub_self]
+    refine rpow_le_mul_div_of_norm_le hq he ?_ fun h ↦ by rw [h, sub_self]
     have a := mem_closedBall.1 (h₂ hw)
     have b := mem_closedBall.1 (h₁ hz)
     rw [← dist_eq_norm]

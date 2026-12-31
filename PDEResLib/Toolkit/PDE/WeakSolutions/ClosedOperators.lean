@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.ClosedOperatorIntegral
 import Mathlib.Topology.Algebra.Module.LinearPMap
 import Mathlib.MeasureTheory.Function.L2Space
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
@@ -14,8 +15,6 @@ the time-primitive form; the standard instance is the weak derivative along a di
 
 ## Main results
 
-* `MeasureTheory.integral_mem_of_ae_mem`: the integral of an integrable function with values
-  a.e. in a closed subspace lies in that subspace.
 * `LinearPMap.IsClosed.integral_mem_graph`, `LinearPMap.IsClosed.intervalIntegral_mem_graph`:
   **Hille's theorem**: if `(f t, g t) ∈ graph A` a.e., then `(∫ f, ∫ g) ∈ graph A`.
 * `LinearPMap.IsClosed.ae_eq_add_intervalIntegral`: if `q = q₀ + ∫ₐᵗ w`, `A q = r`, `A w = z` and
@@ -43,30 +42,6 @@ open MeasureTheory Set Filter
 
 noncomputable section
 
-namespace MeasureTheory
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-  {α : Type*} [MeasurableSpace α] {μ : Measure α}
-
-/-- **Integrals stay in closed subspaces**: if `f` is integrable and `f t ∈ S` for a.e. `t`, with
-`S` a closed subspace, then `∫ f ∈ S`. -/
-theorem integral_mem_of_ae_mem {S : Submodule ℝ E} (hS : IsClosed (S : Set E)) {f : α → E}
-    (hf : Integrable f μ) (hmem : ∀ᵐ t ∂μ, f t ∈ S) : ∫ t, f t ∂μ ∈ S := by
-  have : IsClosed (S : Set E) := hS
-  let π : E →L[ℝ] E ⧸ S := ⟨S.mkQ, Submodule.continuous_mkQ S⟩
-  have h1 : ∫ t, π (f t) ∂μ = π (∫ t, f t ∂μ) := π.integral_comp_comm hf
-  have h2 : ∫ t, π (f t) ∂μ = 0 := by
-    rw [← integral_zero]
-    refine integral_congr_ae ?_
-    filter_upwards [hmem] with t ht
-    change S.mkQ (f t) = 0
-    rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    exact ht
-  rw [h2] at h1
-  exact (Submodule.Quotient.mk_eq_zero S).mp h1.symm
-
-end MeasureTheory
-
 namespace LinearPMap
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
@@ -78,7 +53,7 @@ integrable and `(f t, g t) ∈ graph A` for a.e. `t`, then `(∫ f, ∫ g) ∈ g
 theorem IsClosed.integral_mem_graph (hA : A.IsClosed) {f : α → E} {g : α → F}
     (hf : Integrable f μ) (hg : Integrable g μ) (hfg : ∀ᵐ t ∂μ, (f t, g t) ∈ A.graph) :
     (∫ t, f t ∂μ, ∫ t, g t ∂μ) ∈ A.graph := by
-  have h := integral_mem_of_ae_mem hA (hf.prodMk hg) hfg
+  have h := ClosedOperator.integral_mem_of_isClosed hA (hf.prodMk hg) hfg
   rwa [integral_pair hf hg] at h
 
 /-- **Hille's theorem for interval integrals**: if `f`, `g` are interval integrable on `[a, b]`

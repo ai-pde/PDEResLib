@@ -154,7 +154,7 @@ theorem hasWeakFDeriv_of_contDiffOn_diff_singleton {f : E → F} {x₀ : E}
   -- the three limits
   have hI1 : Integrable (fun x ↦ fderiv ℝ φ x v • f x) μ :=
     integrable_fderiv_testFunction_smul φ v hfi
-  have hI2 : Integrable (fun x ↦ φ x • fderiv ℝ f x v) μ := integrable_testFunction_smul φ (hDv v)
+  have hI2 : Integrable (fun x ↦ φ x • fderiv ℝ f x v) μ := TestFunction.integrable_smul φ (hDv v)
   have hAi : ∀ k, Integrable (fun x ↦ (χ k x * fderiv ℝ φ x v) • f x) μ := fun k ↦
     (hI1.bdd_smul 1 (hχs k).continuous.aestronglyMeasurable (ae_of_all _ (hχb k))).congr
       (ae_of_all _ fun x ↦ by simp [mul_smul])

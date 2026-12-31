@@ -144,7 +144,7 @@ theorem IsWeakSolution.isCaloric_convolution
       (hh.1.hasWeakLineDeriv 0).1).restrict (s := Q)).congr (.of_forall fun y ↦ ?_)
     exact mul_comm _ _
   have i2 : ∀ i, Integrable (fun y ↦ ψ i y * Dh y (e i)) (volume.restrict Q) := fun i ↦
-    (integrable_testFunction_smul (ψ i) (hDloc i)).restrict
+    (TestFunction.integrable_smul (ψ i) (hDloc i)).restrict
   have h1 := hh.2 φ
   rw [dataForm_zero, weakForm] at h1
   have h2 : ∀ y, -(h y * fderiv ℝ φ y (1, 0)) + fderiv ℝ φ y (0, A₀ (gradOf (Dh y))) +

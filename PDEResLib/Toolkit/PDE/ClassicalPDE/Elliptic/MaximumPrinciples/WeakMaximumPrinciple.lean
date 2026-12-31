@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.MaximumPrinciple.Weak
 import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.InnerProductSpace.Positive
@@ -61,67 +62,12 @@ theorem sum_mul_nonpos_of_posSemidef {A H : Matrix (Fin n) (Fin n) ℝ}
   rw [key]
   exact Finset.sum_nonpos fun k _ ↦ hH (v k)
 
-/-- At a local maximum of a real function on `ℝ` (continuous at the point), the second
-derivative `deriv (deriv g)` is nonpositive. -/
-lemma deriv_deriv_nonpos_of_isLocalMax {g : ℝ → ℝ} (hg : IsLocalMax g 0)
-    (hc : ContinuousAt g 0) : deriv (deriv g) 0 ≤ 0 := by
-  by_contra h
-  push Not at h
-  have hmin : IsLocalMin g 0 := isLocalMin_of_deriv_deriv_pos h hg.deriv_eq_zero hc
-  have heq : g =ᶠ[nhds (0 : ℝ)] fun _ ↦ g 0 :=
-    hg.mp (hmin.mono fun s h1 h2 ↦ le_antisymm h2 h1)
-  have hz : deriv (deriv g) 0 = 0 := by
-    have h1 : deriv g =ᶠ[nhds (0 : ℝ)] fun _ ↦ (0 : ℝ) := by
-      simpa using heq.deriv
-    simpa using h1.deriv_eq
-  linarith
-
 /-- **First-order condition**: at an interior local maximum the (full) Fréchet
 derivative vanishes. -/
 lemma fderiv_eq_zero_at_interior_max {u : EuclideanSpace ℝ (Fin n) → ℝ}
     {x₀ : EuclideanSpace ℝ (Fin n)} (hmax : IsLocalMax u x₀) :
     fderiv ℝ u x₀ = 0 :=
   hmax.fderiv_eq_zero
-
-/-- **Second-order condition**: at an interior local maximum of a `C²` function,
-the second derivative along any direction `ξ` is nonpositive
-(the Hessian is negative semidefinite). -/
-lemma hessian_nsd_at_interior_max {u : EuclideanSpace ℝ (Fin n) → ℝ}
-    {x₀ : EuclideanSpace ℝ (Fin n)} (hu : ContDiffAt ℝ 2 u x₀)
-    (hmax : IsLocalMax u x₀) (ξ : EuclideanSpace ℝ (Fin n)) :
-    iteratedFDeriv ℝ 2 u x₀ ![ξ, ξ] ≤ 0 := by
-  set ℓ : ℝ → EuclideanSpace ℝ (Fin n) := fun s ↦ x₀ + s • ξ with hℓdef
-  have hℓ0 : ℓ 0 = x₀ := by simp [hℓdef]
-  have hℓd : ∀ s : ℝ, HasDerivAt ℓ ξ s := fun s ↦ by
-    simpa [hℓdef] using ((hasDerivAt_id s).smul_const ξ).const_add x₀
-  have hℓc : Continuous ℓ := continuous_const.add (continuous_id.smul continuous_const)
-  have htends : Filter.Tendsto ℓ (nhds 0) (nhds x₀) := by
-    rw [← hℓ0]; exact hℓc.continuousAt
-  set g : ℝ → ℝ := fun s ↦ u (ℓ s) with hgdef
-  have hg_max : IsLocalMax g 0 := by
-    have h1 := htends.eventually hmax
-    exact h1.mono fun s hs ↦ by simpa [hgdef, hℓ0] using hs
-  have hgc : ContinuousAt g 0 := by
-    have := (hℓ0 ▸ hu.continuousAt : ContinuousAt u (ℓ 0)).comp hℓc.continuousAt
-    exact this
-  have hev : ∀ᶠ y in nhds x₀, ContDiffAt ℝ 2 u y := hu.eventually (by simp)
-  have hderiv_g : deriv g =ᶠ[nhds (0 : ℝ)] fun s ↦ fderiv ℝ u (ℓ s) ξ := by
-    filter_upwards [htends.eventually hev] with s hs
-    exact ((hs.differentiableAt two_ne_zero).hasFDerivAt.comp_hasDerivAt s (hℓd s)).deriv
-  have hcd1 : ContDiffAt ℝ 1 (fderiv ℝ u) x₀ := hu.fderiv_right (by norm_num)
-  have hF : HasDerivAt (fun s ↦ fderiv ℝ u (ℓ s)) (fderiv ℝ (fderiv ℝ u) x₀ ξ) 0 := by
-    have h2 := (hcd1.differentiableAt one_ne_zero).hasFDerivAt
-    rw [← hℓ0] at h2
-    have h3 := h2.comp_hasDerivAt 0 (hℓd 0)
-    exact hℓ0 ▸ h3
-  have hFξ : HasDerivAt (fun s ↦ fderiv ℝ u (ℓ s) ξ)
-      (fderiv ℝ (fderiv ℝ u) x₀ ξ ξ) 0 := by
-    simpa using hF.clm_apply (hasDerivAt_const (0 : ℝ) ξ)
-  have hkey : deriv (deriv g) 0 = fderiv ℝ (fderiv ℝ u) x₀ ξ ξ := by
-    rw [hderiv_g.deriv_eq, hFξ.deriv]
-  have hle := deriv_deriv_nonpos_of_isLocalMax hg_max hgc
-  rw [iteratedFDeriv_two_apply]
-  simpa [hkey] using hle
 
 /-! ### The elliptic operator in non-divergence form -/
 
@@ -194,7 +140,8 @@ lemma ellipticOp_nonneg_at_interior_max
   have hH : ∀ ξ : Fin n → ℝ, ξ ⬝ᵥ H.mulVec ξ ≤ 0 := by
     intro ξ
     rw [hHdef, dotProduct_hessianEntry_mulVec]
-    have h2 := hessian_nsd_at_interior_max hu hmax (∑ i, ξ i • EuclideanSpace.single i 1)
+    have h2 := PDEResLib.Laplace.iteratedFDeriv_two_nonpos_of_isLocalMax hu hmax
+      (∑ i, ξ i • EuclideanSpace.single i 1)
     rw [iteratedFDeriv_two_apply] at h2
     simpa using h2
   have htrace : ∑ i, ∑ j, A x₀ i j * H i j ≤ 0 :=

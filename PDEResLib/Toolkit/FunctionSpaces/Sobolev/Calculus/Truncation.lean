@@ -313,10 +313,10 @@ theorem HasWeakFDeriv.abs (hu : HasWeakFDeriv μ Ω u Du) :
   have hrhs : Tendsto (fun n ↦ ∫ x, φ x • (deriv (absApprox (ε n)) (u x) • Du x) v ∂μ) atTop
       (𝓝 (∫ x, φ x • (Real.sign (u x) • Du x) v ∂μ)) := by
     refine tendsto_integral_of_dominated_convergence (fun x ↦ ‖φ x • Du x v‖)
-      (fun n ↦ (integrable_testFunction_smul φ
+      (fun n ↦ (TestFunction.integrable_smul φ
         ((ContinuousLinearMap.apply ℝ ℝ v).locallyIntegrableOn_comp
           (hn n).locallyIntegrableOn_deriv)).1)
-      (integrable_testFunction_smul φ ((ContinuousLinearMap.apply ℝ ℝ v).locallyIntegrableOn_comp
+      (TestFunction.integrable_smul φ ((ContinuousLinearMap.apply ℝ ℝ v).locallyIntegrableOn_comp
         hu.locallyIntegrableOn_deriv)).norm
       (fun n ↦ ae_of_all _ fun x ↦ ?_) (ae_of_all _ fun x ↦ ?_)
     · simp only [smul_apply, norm_smul]

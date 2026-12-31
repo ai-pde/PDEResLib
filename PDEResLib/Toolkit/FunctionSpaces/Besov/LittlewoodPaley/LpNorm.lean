@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Distribution.Tempered
 import Mathlib.Analysis.Distribution.TemperedDistribution
 
 /-!
@@ -7,7 +8,8 @@ For `1 ≤ p ≤ ∞` and a tempered distribution `T ∈ 𝓢'(V, ℂ)`,
 
   `distLpNorm p T = ⨅ {‖f‖_{L^p} | f ∈ L^p, T = f}`  (in `ℝ≥0∞`).
 
-Because `L^p ↪ 𝓢'` is injective (`Lp.toTemperedDistribution_injective`), this is `‖f‖_{L^p}` when
+Because `L^p ↪ 𝓢'` is injective (`PDEResLib.injective_lp_toTemperedDistribution`), this is
+`‖f‖_{L^p}` when
 `T` is represented by `f ∈ L^p`, and `∞` when `T` is not an `L^p` function (`distLpNorm_coe`,
 `distLpNorm_eq_top`). This is the size used for the Littlewood–Paley blocks `Δ_j u` of a general
 tempered distribution `u` in the Besov norm. It mirrors Mathlib's `MemSobolev`, where membership
@@ -27,28 +29,11 @@ namespace Besov
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   [MeasurableSpace V] [BorelSpace V]
 
-/-- The embedding `L^p ↪ 𝓢'` is injective. -/
-theorem Lp.toTemperedDistribution_injective (p : ℝ≥0∞) [Fact (1 ≤ p)] :
-    Function.Injective fun f : Lp ℂ p (volume : Measure V) ↦ (f : 𝓢'(V, ℂ)) := by
-  have h := MeasureTheory.Lp.ker_toTemperedDistributionCLM_eq_bot (F := ℂ)
-    (μ := (volume : Measure V)) (p := p)
-  exact LinearMap.ker_eq_bot.mp h
-
 /-- The `L^p` size of a tempered distribution: `‖f‖_{L^p}` if `T = f ∈ L^p`, `∞` otherwise. -/
 def distLpNorm (p : ℝ≥0∞) [Fact (1 ≤ p)] (T : 𝓢'(V, ℂ)) : ℝ≥0∞ :=
   ⨅ (f : Lp ℂ p (volume : Measure V)) (_ : (f : 𝓢'(V, ℂ)) = T), ‖f‖ₑ
 
 variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
-
-/-- `((f + g : Lp ℂ p volume) : 𝓢'(V, ℂ))` equals `(f : 𝓢'(V, ℂ)) + (g : 𝓢'(V, ℂ))`. -/
-theorem coe_Lp_add (f g : Lp ℂ p (volume : Measure V)) :
-    ((f + g : Lp ℂ p volume) : 𝓢'(V, ℂ)) = (f : 𝓢'(V, ℂ)) + (g : 𝓢'(V, ℂ)) :=
-  map_add (MeasureTheory.Lp.toTemperedDistributionCLM ℂ volume p) f g
-
-/-- `((c • f : Lp ℂ p volume) : 𝓢'(V, ℂ))` equals `c • (f : 𝓢'(V, ℂ))`. -/
-theorem coe_Lp_smul (c : ℂ) (f : Lp ℂ p (volume : Measure V)) :
-    ((c • f : Lp ℂ p volume) : 𝓢'(V, ℂ)) = c • (f : 𝓢'(V, ℂ)) :=
-  map_smul (MeasureTheory.Lp.toTemperedDistributionCLM ℂ volume p) c f
 
 /-- `((f - g : Lp ℂ p volume) : 𝓢'(V, ℂ))` equals `(f : 𝓢'(V, ℂ)) - (g : 𝓢'(V, ℂ))`. -/
 theorem coe_Lp_sub (f g : Lp ℂ p (volume : Measure V)) :
@@ -69,7 +54,7 @@ theorem distLpNorm_le {T : 𝓢'(V, ℂ)} (f : Lp ℂ p (volume : Measure V))
 @[simp]
 theorem distLpNorm_coe (f : Lp ℂ p (volume : Measure V)) : distLpNorm p (f : 𝓢'(V, ℂ)) = ‖f‖ₑ := by
   refine le_antisymm (distLpNorm_le f rfl) (le_iInf₂ fun g hg ↦ ?_)
-  rw [Lp.toTemperedDistribution_injective p hg]
+  rw [PDEResLib.injective_lp_toTemperedDistribution hg]
 
 /-- If `∀ f : Lp ℂ p (volume : Measure V), (f : 𝓢'(V, ℂ)) ≠ T`, then `distLpNorm p T` equals `∞`.
 -/
@@ -103,7 +88,7 @@ theorem distLpNorm_add_le (T S : 𝓢'(V, ℂ)) :
   obtain ⟨f, rfl, hf⟩ := exists_eq_of_distLpNorm_ne_top hT
   obtain ⟨g, rfl, hg⟩ := exists_eq_of_distLpNorm_ne_top hS
   calc distLpNorm p ((f : 𝓢'(V, ℂ)) + (g : 𝓢'(V, ℂ)))
-        = distLpNorm p ((f + g : Lp ℂ p volume) : 𝓢'(V, ℂ)) := by rw [coe_Lp_add]
+        = distLpNorm p ((f + g : Lp ℂ p volume) : 𝓢'(V, ℂ)) := by rw [PDEResLib.coe_lp_add]
     _ = ‖f + g‖ₑ := distLpNorm_coe _
     _ ≤ ‖f‖ₑ + ‖g‖ₑ := eNorm_add_le _ _
     _ = _ := by rw [hf, hg]
@@ -119,14 +104,14 @@ theorem distLpNorm_smul (c : ℂ) (T : 𝓢'(V, ℂ)) :
     obtain ⟨f, rfl, hf⟩ := exists_eq_of_distLpNorm_ne_top hT
     refine le_of_eq ?_
     calc distLpNorm p (c • (f : 𝓢'(V, ℂ)))
-          = distLpNorm p ((c • f : Lp ℂ p volume) : 𝓢'(V, ℂ)) := by rw [coe_Lp_smul]
+          = distLpNorm p ((c • f : Lp ℂ p volume) : 𝓢'(V, ℂ)) := by rw [PDEResLib.coe_lp_smul]
       _ = ‖c‖ₑ * ‖f‖ₑ := by rw [distLpNorm_coe, eNorm_smul]
       _ = ‖c‖ₑ * distLpNorm p (f : 𝓢'(V, ℂ)) := by rw [hf]
   · by_cases hcT : distLpNorm p (c • T) = ∞
     · rw [hcT]; exact le_top
     obtain ⟨g, hg, hgn⟩ := exists_eq_of_distLpNorm_ne_top hcT
     have hT : T = ((c⁻¹ • g : Lp ℂ p volume) : 𝓢'(V, ℂ)) := by
-      rw [coe_Lp_smul, hg, smul_smul, inv_mul_cancel₀ hc, one_smul]
+      rw [PDEResLib.coe_lp_smul, hg, smul_smul, inv_mul_cancel₀ hc, one_smul]
     refine le_of_eq ?_
     calc ‖c‖ₑ * distLpNorm p T = ‖c‖ₑ * (‖c⁻¹‖ₑ * ‖g‖ₑ) := by
           rw [hT, distLpNorm_coe, eNorm_smul]

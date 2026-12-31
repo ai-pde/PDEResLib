@@ -10,7 +10,6 @@ Elementary real inequalities used to compare norms and to estimate Fourier weigh
 
 Finite sums, `a_i ≥ 0`, `p ≥ 1`:
 
-* `PDEResLib.sum_rpow_le_rpow_sum`: `Σ a_iᵖ ≤ (Σ a_i)ᵖ`;
 * `PDEResLib.rpow_inv_sum_rpow_le_sum`: `(Σ a_iᵖ)^{1/p} ≤ Σ a_i`;
 * `PDEResLib.sum_le_card_rpow_mul`: `Σ a_i ≤ #s^{1 - 1/p} (Σ a_iᵖ)^{1/p}` (Hölder).
 
@@ -36,28 +35,13 @@ section Sums
 
 variable {ι : Type*} (s : Finset ι) {a : ι → ℝ} {p : ℝ}
 
-/-- `Σ a_iᵖ ≤ (Σ a_i)ᵖ` for `a_i ≥ 0` and `p ≥ 1`. -/
-theorem sum_rpow_le_rpow_sum (hp : 1 ≤ p) (ha : ∀ i ∈ s, 0 ≤ a i) :
-    ∑ i ∈ s, a i ^ p ≤ (∑ i ∈ s, a i) ^ p := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [Real.zero_rpow (by linarith : p ≠ 0)]
-  | insert j s hj ih =>
-    rw [sum_insert hj, sum_insert hj]
-    have ha' : ∀ i ∈ s, 0 ≤ a i := fun i hi ↦ ha i (mem_insert_of_mem hi)
-    have hj0 : 0 ≤ a j := ha j (mem_insert_self j s)
-    have hs0 : 0 ≤ ∑ i ∈ s, a i := sum_nonneg ha'
-    calc a j ^ p + ∑ i ∈ s, a i ^ p ≤ a j ^ p + (∑ i ∈ s, a i) ^ p := by
-          gcongr; exact ih ha'
-      _ ≤ (a j + ∑ i ∈ s, a i) ^ p := Real.add_rpow_le_rpow_add hj0 hs0 hp
-
 /-- `(Σ a_iᵖ)^{1/p} ≤ Σ a_i` for `a_i ≥ 0` and `p ≥ 1`. -/
 theorem rpow_inv_sum_rpow_le_sum (hp : 1 ≤ p) (ha : ∀ i ∈ s, 0 ≤ a i) :
     (∑ i ∈ s, a i ^ p) ^ (1 / p) ≤ ∑ i ∈ s, a i := by
   have hp0 : 0 < p := by linarith
   calc (∑ i ∈ s, a i ^ p) ^ (1 / p) ≤ ((∑ i ∈ s, a i) ^ p) ^ (1 / p) :=
         Real.rpow_le_rpow (sum_nonneg fun i hi ↦ Real.rpow_nonneg (ha i hi) _)
-          (sum_rpow_le_rpow_sum s hp ha) (by positivity)
+          (Real.sum_rpow_le_rpow_sum s ha hp) (by positivity)
     _ = ∑ i ∈ s, a i := by
         rw [← Real.rpow_mul (sum_nonneg ha), mul_one_div_cancel hp0.ne', Real.rpow_one]
 

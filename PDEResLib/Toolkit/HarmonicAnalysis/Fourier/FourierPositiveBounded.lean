@@ -128,12 +128,6 @@ theorem integral_norm_fourierInv_gaussianFn {b : ℝ} (hb : 0 < b) :
     field_simp
   rw [this, Real.one_rpow]
 
-/-- The inverse Fourier integral only depends on the a.e.-class of the function. -/
-theorem fourierInv_congr_ae {F G : V → ℂ} (h : F =ᵐ[volume] G) (x : V) : 𝓕⁻ F x = 𝓕⁻ G x := by
-  rw [Real.fourierInv_eq_fourier_comp_neg, Real.fourierInv_eq_fourier_comp_neg]
-  refine Real.fourier_congr_ae ?_ x
-  exact (Measure.measurePreserving_neg (volume : Measure V)).quasiMeasurePreserving.ae_eq_comp h
-
 /-- **Plancherel pairing with a Gaussian**: for `f ∈ L²(V)` and `b > 0`,
 `∫ conj(𝓕f) G_b = ∫ conj(f) 𝓕⁻G_b`. -/
 theorem integral_fourier_mul_gaussianFn (f : Lp ℂ 2 (volume : Measure V)) {b : ℝ} (hb : 0 < b) :
@@ -160,7 +154,7 @@ theorem integral_fourier_mul_gaussianFn (f : Lp ℂ 2 (volume : Measure V)) {b :
       (integrable_gaussianFn hb).congr (coeFn_gaussianLp hb).symm
     have hae := FourierL2.coeFn_fourierInv_ae_eq (gaussianLp hb) hint
     filter_upwards [hae] with x hx
-    rw [hx, fourierInv_congr_ae (coeFn_gaussianLp hb) x]
+    rw [hx, Real.fourierInv_congr_ae (coeFn_gaussianLp hb) x]
     simp [RCLike.inner_apply, mul_comm]
   rw [← h2, ← h3]
   exact h1

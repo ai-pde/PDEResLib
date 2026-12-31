@@ -571,18 +571,6 @@ def IsCoeffMinimizer (g v : WkpSpace volume Ω 2 1 ℝ) : Prop :=
     ∀ f : WkpSpace volume Ω 2 1 ℝ, f - g ∈ WkpZero volume Ω 2 1 ℝ →
       coeffEnergy A v ≤ coeffEnergy A f
 
-/-- Helper: if `∀ t, 0 ≤ 2*t*K + t^2*M` then `K = 0`. -/
-private lemma linear_coeff_eq_zero' {K M : ℝ} (h : ∀ t : ℝ, 0 ≤ 2 * t * K + t ^ 2 * M) :
-    K = 0 := by
-  by_contra hK
-  have h1 := h 1; have hm1 := h (-1)
-  have hM : 0 < M := by
-    by_contra hM_le; push Not at hM_le; exact hK (by nlinarith)
-  have h2 := h (-K / M)
-  have hsimp : 2 * (-K / M) * K + (-K / M) ^ 2 * M = -(K ^ 2 / M) := by field_simp; ring
-  have hpos : 0 < K ^ 2 / M := div_pos (by positivity) hM
-  linarith
-
 /-- **Dirichlet's principle**: a minimiser of `I` is a weak solution. -/
 theorem IsCoeffMinimizer.isCoeffWeakSolution {g v : WkpSpace volume Ω 2 1 ℝ}
     (hv : IsCoeffMinimizer A g v) : IsCoeffWeakSolution A g v := by
@@ -609,6 +597,6 @@ theorem IsCoeffMinimizer.isCoeffWeakSolution {g v : WkpSpace volume Ω 2 1 ℝ}
         coeffForm_smul_right A v t φ]; ring
   have hquad : ∀ t : ℝ, 0 ≤ 2 * t * coeffForm A v φ + t ^ 2 * coeffEnergy A φ := by
     intro t; have := hineq t; rw [hexp] at this; linarith
-  exact linear_coeff_eq_zero' hquad
+  exact linear_coeff_eq_zero hquad
 
 end Elliptic

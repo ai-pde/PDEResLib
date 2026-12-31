@@ -277,7 +277,7 @@ theorem hasWeakLineDeriv_iff_forall_apply {f g : ℝ → StrongDual ℝ V} :
   have hv := (hasWeakLineDeriv_iff_integral.1 (h v)).2.2 φ
   rw [neg_apply,
     ContinuousLinearMap.integral_apply (integrable_fderiv_testFunction_smul φ 1 hf),
-    ContinuousLinearMap.integral_apply (integrable_testFunction_smul φ hg)]
+    ContinuousLinearMap.integral_apply (TestFunction.integrable_smul φ hg)]
   simpa using hv
 
 end Dual
@@ -450,7 +450,7 @@ theorem hasWeakLineDeriv_iff_j {Ω : Opens ℝ} {f g : ℝ → H} :
   rw [hasWeakLineDeriv_iff_integral] at h ⊢
   refine ⟨hf, hg, fun φ ↦ G.j_injective ?_⟩
   rw [map_neg, ← G.j.integral_comp_comm (integrable_fderiv_testFunction_smul φ 1 hf),
-    ← G.j.integral_comp_comm (integrable_testFunction_smul φ hg)]
+    ← G.j.integral_comp_comm (TestFunction.integrable_smul φ hg)]
   simpa using h.2.2 φ
 
 /-- A function in `W^{1,p}(a, b; V)` satisfies `MemW` with `q = p`, its derivative being the image

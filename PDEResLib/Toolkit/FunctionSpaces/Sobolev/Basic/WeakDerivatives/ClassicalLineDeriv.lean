@@ -40,7 +40,7 @@ theorem hasWeakLineDeriv_of_hasLineDerivAt {E F : Type*} [NormedAddCommGroup E] 
     setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by rw [h0 x hx, zero_smul]]
   have h1 := integral_bilinear_hasLineDerivAt_right_eq_neg_left_of_integrable
     (B := ContinuousLinearMap.lsmul ℝ ℝ) (integrable_fderiv_testFunction_smul φ v hf')
-    (integrable_testFunction_smul φ hg') (integrable_testFunction_smul φ hf')
+    (TestFunction.integrable_smul φ hg') (TestFunction.integrable_smul φ hf')
     (fun x _ ↦ ((φ.contDiff.differentiable (by simp)) x).hasFDerivAt.hasLineDerivAt v)
     fun x hx ↦ h x (φ.tsupport_subset hx)
   simp only [ContinuousLinearMap.lsmul_apply] at h1

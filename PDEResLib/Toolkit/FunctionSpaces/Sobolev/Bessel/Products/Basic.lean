@@ -318,18 +318,12 @@ section Wiener
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
 
-/-- `∫ ‖𝓕u‖ = ∫⁻ ‖𝓕u‖ₑ` for an integrable Fourier transform. -/
-theorem ofReal_integral_norm_fourierRep {u : BesselPotentialSpace E F s 2}
-    (hu : Integrable (fourierRep u : E → F)) :
-    ENNReal.ofReal (∫ ξ, ‖fourierRep u ξ‖) = ∫⁻ ξ, ‖fourierRep u ξ‖ₑ :=
-  ofReal_integral_norm_eq_lintegral_eNorm hu
-
 /-- **The Wiener norm**: `‖𝓕u‖_{L¹} ≤ C_{E,s} ‖u‖_{H^s}` for `s > d/2`. -/
 theorem integral_norm_fourierRep_le (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
     (u : BesselPotentialSpace E F s 2) :
     ∫ ξ, ‖fourierRep u ξ‖ ≤ (sobolevEmbeddingConst E s).toReal * ‖u‖ := by
   have h := lintegral_enorm_fourierRep_le u
-  rw [← ofReal_integral_norm_fourierRep (integrable_fourierRep hs u), ← ofReal_norm,
+  rw [← ofReal_integral_norm_eq_lintegral_eNorm (integrable_fourierRep hs u), ← ofReal_norm,
     ← ENNReal.ofReal_toReal (sobolevEmbeddingConst_lt_top hs).ne,
     ← ENNReal.ofReal_mul ENNReal.toReal_nonneg] at h
   exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h
@@ -392,7 +386,7 @@ theorem integrable_fourierRep_bilinMul :
 theorem fourierInv_fourierRep_bilinMul (x : E) :
     𝓕⁻ (fourierRep (bilinMul B hs u v hu hv) : E → F₃) x =
       B (𝓕⁻ (fourierRep u : E → F₁) x) (𝓕⁻ (fourierRep v : E → F₂) x) := by
-  rw [fourierInv_congr_ae (fourierRep_bilinMul B hs hu hv), fourierInv_convolution B hu hv]
+  rw [Real.fourierInv_congr_ae (fourierRep_bilinMul B hs hu hv), fourierInv_convolution B hu hv]
 
 /-- **`B(u, v)` is the pointwise product** of the continuous functions `𝓕⁻𝓕u` and `𝓕⁻𝓕v`, as a
 tempered distribution. -/
@@ -422,7 +416,8 @@ theorem norm_bilinMul_le :
       ← (fourierRepₗᵢ E F₂ s).eNorm_map v, fourierRepₗᵢ_apply, fourierRepₗᵢ_apply,
       Lp.eNorm_def, Lp.eNorm_def]
     exact eLpNorm_convolution_hsMeasure_le B hs hu.aestronglyMeasurable hv.aestronglyMeasurable
-  rw [← ofReal_integral_norm_fourierRep hu, ← ofReal_integral_norm_fourierRep hv] at key
+  rw [← ofReal_integral_norm_eq_lintegral_eNorm hu,
+    ← ofReal_integral_norm_eq_lintegral_eNorm hv] at key
   simp only [← ofReal_norm] at key
   have hu0 : 0 ≤ ∫ ξ, ‖fourierRep u ξ‖ := integral_nonneg fun _ ↦ norm_nonneg _
   have hv0 : 0 ≤ ∫ ξ, ‖fourierRep v ξ‖ := integral_nonneg fun _ ↦ norm_nonneg _
@@ -669,7 +664,7 @@ private theorem eLpNorm_convolution_fourierRep_zero_le (v : BesselPotentialSpace
   have hv : eLpNorm (fourierRep v : E → F₂) 2 volume = ENNReal.ofReal ‖v‖ := by
     rw [← congrArg (fun μ : Measure E ↦ eLpNorm (fourierRep v : E → F₂) 2 μ) hsMeasure_zero,
       ← Lp.eNorm_def, ← fourierRepₗᵢ_apply, (fourierRepₗᵢ E F₂ 0).eNorm_map v, ofReal_norm]
-  rw [hv, ← ofReal_integral_norm_fourierRep hu, ← ofReal_norm,
+  rw [hv, ← ofReal_integral_norm_eq_lintegral_eNorm hu, ← ofReal_norm,
     ← ENNReal.ofReal_mul (norm_nonneg _), ← ENNReal.ofReal_mul (by positivity)]
 
 /-- The product with a fixed factor `u` on `L²`, as a plain function. -/

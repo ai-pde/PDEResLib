@@ -201,7 +201,7 @@ theorem isWeakSolution_of_contDiffOn {u : E → ℝ} (A₀ : E →L[ℝ] E) (hu 
       ((hg i).continuousOn.locallyIntegrableOn Ω.isOpen.measurableSet)).restrict
   have i2 : ∀ i, Integrable (fun x ↦ φ x * fderiv ℝ (fun x ↦ T i (fderiv ℝ u x)) x (e i))
       (volume.restrict (Ω : Set E)) := fun i ↦
-    (integrable_testFunction_smul (μ := volume) φ
+    (TestFunction.integrable_smul (μ := volume) φ
       ((hasWeakFDeriv_of_contDiffOn (μ := volume) (hg i)).2 (e i)).2.1).restrict
   have h1 : weakForm Ω (fun _ ↦ A₀) 0 u φ =
       ∑ i, ∫ x in Ω, fderiv ℝ φ x (e i) * T i (fderiv ℝ u x) := by
@@ -240,7 +240,7 @@ theorem IsWeakSolution.sub_of_const {A₀ : E →L[ℝ] E} {f g u v : E → ℝ}
       ((ContinuousLinearMap.id ℝ (E →L[ℝ] ℝ)).memLp_of_bilin 1 hDφ h2)
   have hint {k : E → ℝ} (hk : LocallyIntegrableOn k Ω) :
       Integrable (fun x ↦ k x * φ x) (volume.restrict (Ω : Set E)) :=
-    ((integrable_testFunction_smul (μ := volume) φ hk).restrict (s := (Ω : Set E))).congr
+    ((TestFunction.integrable_smul (μ := volume) φ hk).restrict (s := (Ω : Set E))).congr
       (ae_of_all _ fun x ↦ mul_comm (φ x) (k x))
   have h1 := hu.2 φ
   have h2 := hv.2 φ

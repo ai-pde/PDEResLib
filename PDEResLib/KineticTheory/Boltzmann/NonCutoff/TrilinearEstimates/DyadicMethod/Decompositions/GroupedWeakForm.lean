@@ -156,8 +156,8 @@ theorem tendsto_fourierInteractionPartialSum_grouped_angularTruncation
     (FourierL2.continuous_fourier_of_integrable g.integrable).measurable
     (FourierL2.continuous_fourier_of_integrable h.integrable).measurable
     (FourierL2.continuous_fourier_of_integrable f.integrable).measurable hhi hfi
-    (integral_nonneg fun _ ↦ norm_nonneg _) (FourierL2.norm_fourier_le _)
-    (FourierL2.norm_fourier_le (g : Vel d → ℂ))
+    (integral_nonneg fun _ ↦ norm_nonneg _) (Real.norm_fourier_le_integral_norm _)
+    (Real.norm_fourier_le_integral_norm (g : Vel d → ℂ))
   symm
   have he := fourierInteractionPartialSum_eq_grouped χ heven K' (hfwd.angularTruncation ε)
     hρ F (𝓕 (g : Vel d → ℂ)) (𝓕 (h : Vel d → ℂ)) (𝓕 (f : Vel d → ℂ)) hI N

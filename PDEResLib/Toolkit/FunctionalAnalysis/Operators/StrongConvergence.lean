@@ -12,7 +12,8 @@ family (`NormedSpace.equicontinuous_tfae`).
 ## Main results
 
 * `ContinuousLinearMap.tendsto_apply_of_dense`: strong convergence on a dense set implies strong
-  convergence everywhere;
+  convergence everywhere; `ContinuousLinearMap.cauchySeq_apply_of_dense` is the version for
+  Cauchy sequences;
 * `ContinuousLinearMap.tendstoUniformlyOn_apply_of_isCompact`: strong convergence is uniform on
   compact sets;
 * `ContinuousLinearMap.tendstoUniformlyOn_apply_of_dense`: a parametric version of the first
@@ -44,6 +45,32 @@ theorem tendsto_apply_of_dense {T : ι → E →L[𝕜] F} {T' : E →L[𝕜] F}
     Tendsto (fun i ↦ T i y) l (𝓝 (T' y)) := by
   have hcl := (equicontinuous_of_norm_le hT).isClosed_setOfPred_tendsto (l := l) T'.continuous
   exact hcl.closure_subset_iff.2 h (hD y)
+
+/-- A pointwise Cauchy, uniformly bounded sequence on a dense set is pointwise Cauchy. -/
+theorem cauchySeq_apply_of_dense {T : ℕ → E →L[𝕜] F} {C : ℝ} (hT : ∀ n, ‖T n‖ ≤ C)
+    {s : Set E} (hs : Dense s) (h : ∀ z ∈ s, CauchySeq fun n ↦ T n z) (y : E) :
+    CauchySeq fun n ↦ T n y := by
+  rw [Metric.cauchySeq_iff]
+  intro ε hε
+  have hC : 0 ≤ C := (norm_nonneg _).trans (hT 0)
+  have hδ : 0 < ε / (4 * (C + 1)) := by positivity
+  obtain ⟨w, hw, hyw⟩ := hs.exists_dist_lt y hδ
+  rw [dist_eq_norm] at hyw
+  obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.1 (h w hw) (ε / 2) (by positivity)
+  refine ⟨N, fun m hm n hn ↦ ?_⟩
+  have hi := hN m hm n hn
+  rw [dist_eq_norm] at hi ⊢
+  have e1 : ‖T m (y - w)‖ ≤ C * ‖y - w‖ := (T m).le_of_opNorm_le (hT m) _
+  have e2 : ‖T n (w - y)‖ ≤ C * ‖w - y‖ := (T n).le_of_opNorm_le (hT n) _
+  rw [norm_sub_rev] at e2
+  have hC1 : C * ‖y - w‖ ≤ (C + 1) * ‖y - w‖ := by nlinarith [norm_nonneg (y - w)]
+  have hC2 : (C + 1) * ‖y - w‖ < ε / 4 := by
+    rw [lt_div_iff₀ (by positivity : (0:ℝ) < 4 * (C + 1))] at hyw
+    linarith
+  calc ‖T m y - T n y‖ = ‖T m (y - w) + (T m w - T n w) + T n (w - y)‖ := by
+        congr 1; simp only [map_sub]; abel
+    _ ≤ ‖T m (y - w)‖ + ‖T m w - T n w‖ + ‖T n (w - y)‖ := norm_add₃_le
+    _ < ε := by linarith
 
 /-- Strong convergence of a uniformly bounded family is uniform on compact sets. -/
 theorem tendstoUniformlyOn_apply_of_isCompact {T : ι → E →L[𝕜] F} {T' : E → F} {C : ℝ}

@@ -167,17 +167,11 @@ lemma Linfty_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 
   rw [Real.norm_of_nonneg (heatKernelND_bound_pointwise hα ht y).1]
   exact (heatKernelND_bound_pointwise hα ht y).2
 
-/-- `x * Real.exp (-x)` is bounded above by the exponential of `-1`. -/
-lemma bound_norm_exp_neg_norm {x : ℝ} :
-    x * Real.exp (-x) ≤ Real.exp (-1) := by
-  simpa [← Real.exp_add, sub_eq_add_neg] using
-    mul_le_mul_of_nonneg_right (Real.add_one_le_exp (x - 1)) (Real.exp_pos (-x)).le
-
 /-- The function `x² exp (-b x²)` is bounded by `1 / (e b)`. -/
 lemma norm_sq_mul_exp_neg_mul_norm_sq_le {b : ℝ} (hb : 0 < b) (x : ℝ) :
     x^2 * Real.exp (-(b * x^2)) ≤ Real.exp (-1) / b := by
   rw [le_div_iff₀ hb]
-  convert bound_norm_exp_neg_norm (x := b * x^2) using 1
+  convert Real.mul_exp_neg_le_exp_neg_one (b * x^2) using 1
   ring
 
 /-- If `0 < t` and `0 < α`, then the absolute value of `HKtND α x t` is bounded above by `((n + 2)
@@ -222,7 +216,7 @@ lemma pointwise_bound_HKtND {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα :
     rw [rearrange]
     have bound_exp : (‖x‖^2 / (4 * α * t)) * Real.exp (-(‖x‖^2 / (4 * α * t))) ≤ 1 := by
       calc (‖x‖^2 / (4 * α * t)) * Real.exp (-(‖x‖^2 / (4 * α * t)))
-        _ ≤ Real.exp (-1) := bound_norm_exp_neg_norm
+        _ ≤ Real.exp (-1) := Real.mul_exp_neg_le_exp_neg_one _
         _ ≤ 1 := Real.exp_le_one_iff.mpr (by norm_num)
     calc (1 / t) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
           ((‖x‖^2 / (4 * α * t)) * Real.exp (-(‖x‖^2 / (4 * α * t))))
@@ -339,7 +333,7 @@ lemma HKlaplacianND_uniform_bound {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 
         ≤ Real.exp (-1) := by
       have h_eq : -(1 / (4 * α * t)) * ‖x‖^2 = -((1 / (4 * α * t)) * ‖x‖^2) := by ring
       rw [h_eq]
-      exact bound_norm_exp_neg_norm
+      exact Real.mul_exp_neg_le_exp_neg_one _
     calc |-((n : ℝ) / (2 * α * t)) + (1 / (4 * α^2 * t^2)) * ‖x‖^2| *
           Real.exp (-(1 / (4 * α * t)) * ‖x‖^2)
       _ ≤ (|-((n : ℝ) / (2 * α * t))| + |(1 / (4 * α^2 * t^2)) * ‖x‖^2|) *
@@ -379,17 +373,12 @@ lemma HKlaplacianND_uniform_bound {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 
       rw [h_eq]
       ring
 
-/-- Pointwise bound for the Laplacian of the heat kernel. -/
-lemma pointwise_bound_HKlaplacianND {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
-    |HKlaplacianND α x t| ≤ KlaplacianND n α t := by
-  exact HKlaplacianND_uniform_bound hα ht x
-
 /-- The Laplacian of the heat kernel is in `L^∞` as a function of `y`. -/
 lemma HKlaplacianND_Linfinity_bound {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
     MemLp (fun y : E n ↦ HKlaplacianND α (x - y) t) ∞ volume := by
   refine memLp_top_of_bound (meas_HKlaplacianND hα ht) (KlaplacianND n α t) ?_
   filter_upwards with y
-  exact pointwise_bound_HKlaplacianND ht hα
+  exact HKlaplacianND_uniform_bound hα ht _
 
 /-- Assume `0 < τ`, `0 < α`, and `τ ≤ t`. Then `cND n α t` is bounded above by `cND n α τ`. -/
 lemma mono_CoeffND {n : ℕ} {α t τ : ℝ} (hτ : 0 < τ) (hα : 0 < α) (hsize : τ ≤ t) :
@@ -569,7 +558,7 @@ lemma integ_HKlaplacianND_mul_of_L1
     (hg : Integrable g) :
     Integrable (fun y : E n ↦ HKlaplacianND α (x - y) t * g y) := by
   exact hg.bdd_mul (c := KlaplacianND n α t) (meas_HKlaplacianND hα ht)
-    (Eventually.of_forall fun y ↦ pointwise_bound_HKlaplacianND ht hα)
+    (Eventually.of_forall fun y ↦ HKlaplacianND_uniform_bound hα ht _)
 
 /-- If `0 < t` and `0 < α`, then for almost every `y` with respect to `volume`, for every `τ ∈
 Metric.ball t (t / 2)`, the derivative of `fun τ' ↦ heatKernelND α (x - y) τ' * g y` at `τ` is
@@ -613,14 +602,6 @@ lemma diff_HKgradND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht :
     rfl
   exact h_comp_clean.const_smul (g y)
 
-/-- The derivative of a translation is the identity. -/
-lemma hasFDerivAt_sub_const {n : ℕ} (x y : E n) :
-    HasFDerivAt (fun x'' ↦ x'' - y) (ContinuousLinearMap.id ℝ (E n)) x := by
-  refine HasFDerivAt.congr_fderiv ((hasFDerivAt_id (𝕜 := ℝ) x).sub (hasFDerivAt_const (𝕜 := ℝ) y x))
-      ?_
-  ext v
-  simp only [ContinuousLinearMap.id_apply, sub_zero]
-
 /-- The derivative of the scalar coefficient in the gradient of the heat kernel. -/
 lemma hasFDerivAt_HKgradND_coeff {n : ℕ} {α t : ℝ} (ξ : E n) (ht : t ≠ 0) (hα : α ≠ 0) :
     HasFDerivAt (fun ξ' ↦ -(1 / (2 * α * t)) * Real.exp (-‖ξ'‖^2 / (4 * α * t)) *
@@ -652,8 +633,8 @@ lemma hasFDerivAt_HKgradND {n : ℕ} {α t : ℝ} {y x' : E n} (ht : 0 < t) (hα
     rw [HKgradND_eq_derivative ht hα]
   rw [h_eq]
   exact ((hasFDerivAt_HKgradND_coeff (x' - y) ht.ne' hα.ne').comp x'
-    (hasFDerivAt_sub_const x' y)).smul
-      (hasFDerivAt_sub_const x' y)
+    (hasFDerivAt_sub_const (𝕜 := ℝ) (x := x') y)).smul
+      (hasFDerivAt_sub_const (𝕜 := ℝ) (x := x') y)
 
 /-- Multiplication by the fixed data value gives the spatial derivative of the weighted heat
 kernel gradient in terms of its Hessian. -/
@@ -771,27 +752,6 @@ noncomputable def KHessianND (n : ℕ) (α t : ℝ) : ℝ :=
   (1 / (2 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) +
   (1 / (α * t)) * Real.exp (-1) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)
 
-/-- `(fun p : (E n →L[ℝ] ℝ) × E n ↦ p.1.smulRight p.2)` is a bounded bilinear map over `ℝ`. -/
-lemma isBoundedBilinearMap_smulRight {n : ℕ} :
-    IsBoundedBilinearMap ℝ (fun p : (E n →L[ℝ] ℝ) × E n ↦ p.1.smulRight p.2) := {
-  add_left := fun f₁ f₂ v ↦ by
-    ext1 z; simp only [_root_.add_apply, ContinuousLinearMap.smulRight_apply, add_smul]
-  smul_left := fun c f v ↦ by
-    ext1 z
-    simp only [_root_.smul_apply, ContinuousLinearMap.smulRight_apply, smul_eq_mul, mul_smul]
-  add_right := fun f v₁ v₂ ↦ by
-    ext1 z; simp only [ContinuousLinearMap.smulRight_apply, smul_add]; rfl
-  smul_right := fun c f v ↦ by
-    ext1 z
-    simp only [_root_.smul_apply, ContinuousLinearMap.smulRight_apply]
-    exact smul_comm (f z) c v
-  bound := ⟨1, zero_lt_one, fun f v ↦ by
-    simp only [one_mul]
-    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) (fun z ↦ ?_)
-    rw [ContinuousLinearMap.smulRight_apply, norm_smul, mul_right_comm]
-    exact mul_le_mul_of_nonneg_right (ContinuousLinearMap.le_opNorm f z) (norm_nonneg _)⟩
-}
-
 /-- The map `fun y ↦ HKhessianND α (x - y) t` is continuous. -/
 lemma cont_HKhessianND {n : ℕ} {α t : ℝ} {x : E n} :
     Continuous (fun y ↦ HKhessianND α (x - y) t) := by
@@ -878,7 +838,7 @@ lemma bound_HKhessianND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (
             (1 / (Real.sqrt (4 * Real.pi * α * t))^n)
       _ ≤ (1 / (α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) * Real.exp (-1) := by
         gcongr
-        exact bound_norm_exp_neg_norm (x := ‖x' - y‖^2 / (4 * α * t))
+        exact Real.mul_exp_neg_le_exp_neg_one (‖x' - y‖^2 / (4 * α * t))
       _ = (1 / (α * t)) * Real.exp (-1) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n) := by
         have h_alg3 : ∀ A S E : ℝ, A * S * E = A * E * S := fun _ _ _ ↦ by ring
         exact h_alg3 _ _ _

@@ -246,20 +246,6 @@ theorem pow_add_apply (S : X →L[ℂ] X) (a b : ℕ) (x : X) :
     (S ^ (a + b)) x = (S ^ a) ((S ^ b) x) := by
   rw [pow_add]; rfl
 
-omit [CompleteSpace X] in
-/-- `x` belongs to the kernel of `RieszSchauder.powSub K 1 n` if and only if `((K - (1 : ℂ) • 1) ^
-n) x` vanishes. -/
-theorem mem_ker_powSub (K : X →L[ℂ] X) (n : ℕ) (x : X) :
-    x ∈ LinearMap.ker (RieszSchauder.powSub K 1 n) ↔ ((K - (1 : ℂ) • 1) ^ n) x = 0 :=
-  LinearMap.mem_ker
-
-omit [CompleteSpace X] in
-/-- `x` belongs to the range of `RieszSchauder.powSub K 1 n` if and only if there exists `u` such
-that `((K - (1 : ℂ) • 1) ^ n) u` equals `x`. -/
-theorem mem_range_powSub (K : X →L[ℂ] X) (n : ℕ) (x : X) :
-    x ∈ LinearMap.range (RieszSchauder.powSub K 1 n) ↔ ∃ u, ((K - (1 : ℂ) • 1) ^ n) u = x :=
-  LinearMap.mem_range
-
 /-- A compact operator `K`: `1 − K` plus a finite-rank operator with independent range vectors
 is invertible. -/
 theorem exists_frk_isUnit {K : X →L[ℂ] X} (hK : IsCompactOperator K) :
@@ -271,14 +257,16 @@ theorem exists_frk_isUnit {K : X →L[ℂ] X} (hK : IsCompactOperator K) :
   set m := max m₁ m₂ + 1 with hm
   have hker : ∀ n, m ≤ n → ∀ x, (S ^ n) x = 0 ↔ (S ^ m) x = 0 := by
     intro n hn x
-    rw [← mem_ker_powSub, ← mem_ker_powSub, hm₁ n (by omega), hm₁ m (by omega)]
+    rw [← RieszSchauder.rs_mem_ker_powSub, ← RieszSchauder.rs_mem_ker_powSub,
+      hm₁ n (by omega), hm₁ m (by omega)]
   have hran : ∀ n, m ≤ n → ∀ x, (∃ u, (S ^ n) u = x) ↔ ∃ u, (S ^ m) u = x := by
     intro n hn x
-    rw [← mem_range_powSub, ← mem_range_powSub, hm₂ n (by omega), hm₂ m (by omega)]
+    rw [← RieszSchauder.rs_mem_range_powSub, ← RieszSchauder.rs_mem_range_powSub,
+      hm₂ n (by omega), hm₂ m (by omega)]
   set N := LinearMap.ker (RieszSchauder.powSub K 1 m) with hN
   set Rg := LinearMap.range (RieszSchauder.powSub K 1 m) with hRg
-  have memN : ∀ x, x ∈ N ↔ (S ^ m) x = 0 := mem_ker_powSub K m
-  have memR : ∀ x, x ∈ Rg ↔ ∃ u, (S ^ m) u = x := mem_range_powSub K m
+  have memN : ∀ x, x ∈ N ↔ (S ^ m) x = 0 := fun _ ↦ RieszSchauder.rs_mem_ker_powSub
+  have memR : ∀ x, x ∈ Rg ↔ ∃ u, (S ^ m) u = x := fun _ ↦ RieszSchauder.rs_mem_range_powSub
   have : FiniteDimensional ℂ N := RieszSchauder.finiteDimensional_ker_pow hK one_ne_zero m
   have hNc : IsClosed (N : Set X) := Submodule.isClosed_of_finiteDimensional N
   have hRc : IsClosed (Rg : Set X) := RieszSchauder.isClosed_range_pow hK one_ne_zero m
@@ -538,29 +526,6 @@ theorem circleIntegral_clm (L : E →L[ℂ] F') {f : ℂ → E} {c : ℂ} {R : �
   simp [map_smul]
 
 omit [CompleteSpace E] in
-/-- The circle integral of a finite sum is the sum of the circle integrals. -/
-theorem circleIntegral_finset_sum {ι : Type*} (s : Finset ι) {f : ι → ℂ → E} {c : ℂ} {R : ℝ}
-    (hf : ∀ i ∈ s, CircleIntegrable (f i) c R) :
-    (∮ z in C(c, R), ∑ i ∈ s, f i z) = ∑ i ∈ s, ∮ z in C(c, R), f i z := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [circleIntegral]
-  | insert a s ha ih =>
-    have hs : CircleIntegrable (fun z ↦ ∑ i ∈ s, f i z) c R := by
-      have : ∀ t : Finset ι, t ⊆ s → CircleIntegrable (fun z ↦ ∑ i ∈ t, f i z) c R := by
-        intro t ht
-        induction t using Finset.induction_on with
-        | empty => simp
-        | insert b t hb ih' =>
-          simp only [Finset.sum_insert hb]
-          exact (hf b (Finset.mem_insert_of_mem (ht (Finset.mem_insert_self b t)))).add
-            (ih' fun x hx ↦ ht (Finset.mem_insert_of_mem hx))
-      exact this s subset_rfl
-    simp only [Finset.sum_insert ha]
-    rw [circleIntegral.integral_add (hf a (Finset.mem_insert_self a s)) hs,
-      ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
-
-omit [CompleteSpace E] in
 /-- Cauchy's theorem: the circle integral of a holomorphic function vanishes. -/
 theorem circleIntegral_eq_zero_of_diffOn {f : ℂ → E} {z₀ : ℂ} {ε δ : ℝ} (hε : 0 ≤ ε)
     (hεδ : ε < δ) (hf : DifferentiableOn ℂ f (Metric.ball z₀ δ)) :
@@ -752,7 +717,7 @@ theorem finiteDimensional_range_circleIntegral_inverse (hΩ : IsOpen Ω)
       ((continuousOn_finsetSum _ fun i _ ↦ hterm i).circleIntegrable hε0.le),
     AnalyticFredholmAux.circleIntegral_eq_zero_of_diffOn (f := fun z ↦ D.Mi z x) hε0.le hεδ
       hdiffMi, zero_add,
-    AnalyticFredholmAux.circleIntegral_finset_sum _ fun i _ ↦ (hterm i).circleIntegrable hε0.le]
+    circleIntegral.integral_fun_sum fun i _ ↦ (hterm i).circleIntegrable hε0.le]
   refine Submodule.sum_mem _ fun i _ ↦ ?_
   refine Submodule.span_mono ?_
     (AnalyticFredholmAux.circleIntegral_mem_span hε0 hεδ (hdiffψ i) (hdiffv i) P)

@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionalAnalysis.Operators.StrongConvergence
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.Calculus.UniformLimitsDeriv
@@ -169,61 +170,6 @@ theorem norm_exp_smul_sub_exp_smul_le (hK : IsSkewAdjointCLM K) (hL : IsSkewAdjo
 end IsSkewAdjointCLM
 
 /-! ### Strong limits of uniformly bounded operator sequences -/
-
-omit [CompleteSpace E] in
-/-- Strong convergence of a uniformly bounded family on a dense set extends to the whole space. -/
-theorem tendsto_apply_of_dense {ι : Type*} {l : Filter ι} {T : ι → E →L[ℝ] E} {T' : E →L[ℝ] E}
-    {C : ℝ} (hT : ∀ i, ‖T i‖ ≤ C) (hT' : ‖T'‖ ≤ C) {s : Set E} (hs : Dense s)
-    (h : ∀ z ∈ s, Tendsto (fun i ↦ T i z) l (𝓝 (T' z))) (y : E) :
-    Tendsto (fun i ↦ T i y) l (𝓝 (T' y)) := by
-  rw [Metric.tendsto_nhds]
-  intro ε hε
-  have hC : 0 ≤ C := (norm_nonneg _).trans hT'
-  have hδ : 0 < ε / (4 * (C + 1)) := by positivity
-  obtain ⟨w, hw, hyw⟩ := hs.exists_dist_lt y hδ
-  rw [dist_eq_norm] at hyw
-  have hev := Metric.tendsto_nhds.1 (h w hw) (ε / 2) (by positivity)
-  filter_upwards [hev] with i hi
-  rw [dist_eq_norm] at hi ⊢
-  have e1 : ‖T i (y - w)‖ ≤ C * ‖y - w‖ := (T i).le_of_opNorm_le (hT i) _
-  have e2 : ‖T' (w - y)‖ ≤ C * ‖w - y‖ := T'.le_of_opNorm_le hT' _
-  rw [norm_sub_rev] at e2
-  have hC1 : C * ‖y - w‖ ≤ (C + 1) * ‖y - w‖ := by nlinarith [norm_nonneg (y - w)]
-  have hC2 : (C + 1) * ‖y - w‖ < ε / 4 := by
-    rw [lt_div_iff₀ (by positivity : (0:ℝ) < 4 * (C + 1))] at hyw
-    linarith
-  calc ‖T i y - T' y‖ = ‖T i (y - w) + (T i w - T' w) + T' (w - y)‖ := by
-        congr 1; simp only [map_sub]; abel
-    _ ≤ ‖T i (y - w)‖ + ‖T i w - T' w‖ + ‖T' (w - y)‖ := norm_add₃_le
-    _ < ε := by linarith
-
-omit [CompleteSpace E] in
-/-- A pointwise Cauchy, uniformly bounded sequence on a dense set is pointwise Cauchy on the
-whole space. -/
-theorem cauchySeq_apply_of_dense {T : ℕ → E →L[ℝ] E} {C : ℝ} (hT : ∀ n, ‖T n‖ ≤ C) {s : Set E}
-    (hs : Dense s) (h : ∀ z ∈ s, CauchySeq fun n ↦ T n z) (y : E) :
-    CauchySeq fun n ↦ T n y := by
-  rw [Metric.cauchySeq_iff]
-  intro ε hε
-  have hC : 0 ≤ C := (norm_nonneg _).trans (hT 0)
-  have hδ : 0 < ε / (4 * (C + 1)) := by positivity
-  obtain ⟨w, hw, hyw⟩ := hs.exists_dist_lt y hδ
-  rw [dist_eq_norm] at hyw
-  obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.1 (h w hw) (ε / 2) (by positivity)
-  refine ⟨N, fun m hm n hn ↦ ?_⟩
-  have hi := hN m hm n hn
-  rw [dist_eq_norm] at hi ⊢
-  have e1 : ‖T m (y - w)‖ ≤ C * ‖y - w‖ := (T m).le_of_opNorm_le (hT m) _
-  have e2 : ‖T n (w - y)‖ ≤ C * ‖w - y‖ := (T n).le_of_opNorm_le (hT n) _
-  rw [norm_sub_rev] at e2
-  have hC1 : C * ‖y - w‖ ≤ (C + 1) * ‖y - w‖ := by nlinarith [norm_nonneg (y - w)]
-  have hC2 : (C + 1) * ‖y - w‖ < ε / 4 := by
-    rw [lt_div_iff₀ (by positivity : (0:ℝ) < 4 * (C + 1))] at hyw
-    linarith
-  calc ‖T m y - T n y‖ = ‖T m (y - w) + (T m w - T n w) + T n (w - y)‖ := by
-        congr 1; simp only [map_sub]; abel
-    _ ≤ ‖T m (y - w)‖ + ‖T m w - T n w‖ + ‖T n (w - y)‖ := norm_add₃_le
-    _ < ε := by linarith
 
 /-- The strong limit of a pointwise Cauchy, uniformly bounded sequence of operators is a bounded
 operator. -/
@@ -519,12 +465,8 @@ theorem tendsto_smul_resolvent {mu : ℕ → ℝ} (hmu : ∀ n, mu n ≠ 0)
       simpa using this.mul_const ‖A ⟨z, hz⟩‖
     rw [one_apply_eq_self, ← tendsto_sub_nhds_zero_iff]
     exact h2.congr fun n ↦ (heq n).symm
-  have := tendsto_apply_of_dense hT h1 (dense_domain hA hR) key y
+  have := ContinuousLinearMap.tendsto_apply_of_dense hT (dense_domain hA hR) key y
   simpa only [one_apply_eq_self, smul_apply] using this
-
-omit hA hR in
-/-- The number `n + 1` is nonzero in `ℝ`. -/
-theorem natSucc_ne_zero (n : ℕ) : ((n : ℝ) + 1) ≠ 0 := by positivity
 
 omit hA hR in
 /-- The number `-(n + 1)` is nonzero in `ℝ`. -/
@@ -544,7 +486,7 @@ theorem tendsto_abs_neg_natSucc : Tendsto (fun n : ℕ ↦ |-((n : ℝ) + 1)|) a
 
 /-- The bounded skew-adjoint approximants `B n = ((n+1)²/2) (R (n+1) + R (-(n+1)))`. -/
 def yosida (n : ℕ) : E →L[ℝ] E :=
-  (((n : ℝ) + 1) ^ 2 / 2) • (resolvent hA hR ((n : ℝ) + 1) (natSucc_ne_zero n)
+  (((n : ℝ) + 1) ^ 2 / 2) • (resolvent hA hR ((n : ℝ) + 1) (Nat.cast_add_one_ne_zero n)
     + resolvent hA hR (-((n : ℝ) + 1)) (neg_natSucc_ne_zero n))
 
 omit [CompleteSpace E] in
@@ -553,8 +495,8 @@ theorem yosida_skewAdjoint (n : ℕ) : IsSkewAdjointCLM (yosida hA hR n) := by
   intro x y
   simp only [yosida, smul_apply, add_apply, inner_smul_left, inner_smul_right, inner_add_left,
     inner_add_right, RCLike.conj_to_real]
-  rw [inner_resolvent hA hR (natSucc_ne_zero n) (neg_natSucc_ne_zero n) rfl x y,
-    inner_resolvent hA hR (neg_natSucc_ne_zero n) (natSucc_ne_zero n) (neg_neg _).symm x y]
+  rw [inner_resolvent hA hR (Nat.cast_add_one_ne_zero n) (neg_natSucc_ne_zero n) rfl x y,
+    inner_resolvent hA hR (neg_natSucc_ne_zero n) (Nat.cast_add_one_ne_zero n) (neg_neg _).symm x y]
   ring
 
 omit [CompleteSpace E] in
@@ -572,9 +514,9 @@ omit [CompleteSpace E] in
 /-- `B n z = ½ ((n+1) R (n+1) (A z) + (-(n+1)) R (-(n+1)) (A z))` for `z ∈ D`. -/
 theorem yosida_apply_eq (n : ℕ) (z : D) :
     yosida hA hR n z = (1 / 2 : ℝ) • (((n : ℝ) + 1) • resolvent hA hR ((n : ℝ) + 1)
-      (natSucc_ne_zero n) (A z) + (-((n : ℝ) + 1)) • resolvent hA hR (-((n : ℝ) + 1))
+      (Nat.cast_add_one_ne_zero n) (A z) + (-((n : ℝ) + 1)) • resolvent hA hR (-((n : ℝ) + 1))
       (neg_natSucc_ne_zero n) (A z)) := by
-  have h1 := smul_resolvent_sub hA hR (natSucc_ne_zero n) z
+  have h1 := smul_resolvent_sub hA hR (Nat.cast_add_one_ne_zero n) z
   have h2 := smul_resolvent_sub hA hR (neg_natSucc_ne_zero n) z
   simp only [yosida, smul_apply, add_apply]
   rw [← h1, ← h2]
@@ -582,7 +524,7 @@ theorem yosida_apply_eq (n : ℕ) (z : D) :
 
 /-- `B n z → A z` for `z ∈ D`. -/
 theorem tendsto_yosida (z : D) : Tendsto (fun n ↦ yosida hA hR n z) atTop (𝓝 (A z)) := by
-  have h1 := tendsto_smul_resolvent hA hR natSucc_ne_zero tendsto_abs_natSucc (A z)
+  have h1 := tendsto_smul_resolvent hA hR Nat.cast_add_one_ne_zero tendsto_abs_natSucc (A z)
   have h2 := tendsto_smul_resolvent hA hR neg_natSucc_ne_zero tendsto_abs_neg_natSucc (A z)
   have h := (h1.add h2).const_smul (1 / 2 : ℝ)
   have e : (1 / 2 : ℝ) • (A z + A z) = A z := by
@@ -788,7 +730,7 @@ theorem IsSkewSymmetric.exists_isIsometryGroup_isGeneratedBy {D : Submodule ℝ 
     {A : D →ₗ[ℝ] E} (hA : IsSkewSymmetric A) (hR : HasResolventRange A) :
     ∃ S : ℝ → E →L[ℝ] E, IsIsometryGroup S ∧ IsGeneratedBy S A := by
   have hcs : ∀ t y, CauchySeq fun n ↦ exp (t • yosida hA hR n) y := fun t y ↦
-    cauchySeq_apply_of_dense (T := fun n ↦ exp (t • yosida hA hR n)) (C := 1)
+    ContinuousLinearMap.cauchySeq_apply_of_dense (T := fun n ↦ exp (t • yosida hA hR n)) (C := 1)
       (fun n ↦ (yosida_skewAdjoint hA hR n).opNorm_exp_smul_le t) (dense_domain hA hR)
       (fun z hz ↦ cauchySeq_exp_yosida hA hR t ⟨z, hz⟩) y
   have hex : ∀ t, ∃ T' : E →L[ℝ] E,

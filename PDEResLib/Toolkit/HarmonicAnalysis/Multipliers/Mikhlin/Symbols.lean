@@ -149,12 +149,6 @@ theorem one_add_norm_smul_sq_rpow [NormedSpace ℝ V] (σ : ℝ) {R : ℝ} (hR :
   push_cast
   ring
 
-omit [FiniteDimensional ℝ V] in
-/-- The regularized power symbol is smooth. -/
-theorem contDiff_rpowSymbol' (σ : ℝ) {ε : ℝ} (hε : 0 < ε) :
-    ContDiff ℝ ∞ (rpowSymbol (V := V) σ ε) :=
-  contDiff_rpowSymbol σ hε
-
 /-! ### (a) The negative Bessel weight -/
 
 omit [FiniteDimensional ℝ V] in
@@ -185,7 +179,7 @@ theorem isSymbolZero_bessel_neg {t : ℝ} (ht : 0 ≤ t) (N : ℕ) :
     rw [abs_of_pos (Real.rpow_pos_of_pos hR0 _)]
     exact Real.rpow_le_one_of_one_le_of_nonpos hR (by linarith)
   rw [hfun, iteratedFDeriv_const_smul_apply
-    ((contDiff_rpowSymbol' (-t) hε0).contDiffAt.of_le (by exact_mod_cast le_top)), norm_smul,
+    ((contDiff_rpowSymbol (-t) hε0).contDiffAt.of_le (by exact_mod_cast le_top)), norm_smul,
     Real.norm_eq_abs]
   calc |R ^ (-t)| * ‖iteratedFDeriv ℝ j (rpowSymbol (-t) (R ^ 2)⁻¹) η‖ ≤ 1 * B :=
         mul_le_mul hc (hB j hj _ hε0 hε1 η hη) (norm_nonneg _) zero_le_one
@@ -243,7 +237,7 @@ theorem isSymbolZero_inner_mul_bessel (v : V) (N : ℕ) :
   change ‖iteratedFDeriv ℝ j
       (fun η : V ↦ ((⟪R • η, v⟫ * (1 + ‖R • η‖ ^ 2) ^ (-1 / 2 : ℝ) : ℝ) : ℂ)) η‖ ≤ _
   rw [hfun]
-  exact norm_iteratedFDeriv_mul_le_of_bounds hlinc (contDiff_rpowSymbol' (-1) hε0) j η
+  exact norm_iteratedFDeriv_mul_le_of_bounds hlinc (contDiff_rpowSymbol (-1) hε0) j η
     (fun i hi ↦ hClin i (hi.trans hj) η (mem_sphere_zero_iff_norm.mpr hη))
     (fun i hi ↦ hB i (hi.trans hj) _ hε0 hε1 η hη)
 

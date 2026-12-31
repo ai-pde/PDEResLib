@@ -43,30 +43,6 @@ theorem exists_ae_norm_le_of_memLp_top {a : V → ℂ} (ha : MemLp a ⊤ volume)
   exact (ENNReal.ofReal_le_iff_le_toReal
     (by rw [← eLpNorm_exponent_top ha.aestronglyMeasurable]; exact ha.eLpNorm_ne_top)).1 hz
 
-/-- The convolution in the symmetric form `(K ⋆ a)(y) = ∫ K(y − z) a(z) dz`. -/
-theorem conv_apply_eq (K a : V → ℂ) (y : V) :
-    (K ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] a) y = ∫ z, K (y - z) * a z := by
-  rw [convolution_eq_swap]; rfl
-
-/-- A Schwartz kernel convolved with an `L^∞` function is in `L^∞`. -/
-theorem memLp_top_schwartz_conv (K : 𝓢(V, ℂ)) {a : V → ℂ} (ha : MemLp a ⊤ volume) :
-    MemLp ((K : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] a) ⊤ volume := by
-  obtain ⟨C, hC⟩ := exists_ae_norm_le_of_memLp_top ha
-  have hfun : ((K : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] a) =
-      fun y ↦ ∫ z, K (y - z) * a z := funext (conv_apply_eq _ _)
-  rw [hfun]
-  refine memLp_top_of_bound ?_ ((∫ v, ‖K v‖) * C) (Eventually.of_forall fun y ↦ ?_)
-  · exact AEStronglyMeasurable.integral_prod_right'
-      (f := fun p : V × V ↦ K (p.1 - p.2) * a p.2)
-      ((K.continuous.comp continuous_sub).aestronglyMeasurable.mul ha.aestronglyMeasurable.comp_snd)
-  · calc ‖∫ z, K (y - z) * a z‖ ≤ ∫ z, ‖K (y - z)‖ * C := by
-          refine norm_integral_le_of_norm_le ((K.integrable.norm.comp_sub_left y).mul_const C) ?_
-          filter_upwards [hC] with z hz
-          rw [norm_mul]
-          exact mul_le_mul_of_nonneg_left hz (norm_nonneg _)
-      _ = (∫ v, ‖K v‖) * C := by
-          rw [integral_mul_const, integral_sub_left_eq_self (fun v ↦ ‖K v‖)]
-
 /-- Continuity of `r ↦ e^{2πir}` as a complex-valued function. -/
 theorem continuous_coe_fourierChar : Continuous fun r : ℝ ↦ (𝐞 r : ℂ) := by
   simp_rw [Real.fourierChar_apply]
@@ -199,16 +175,16 @@ theorem conv_mul_conv_eq_zero (τ σ₁ σ₂ : 𝓢(V, ℂ)) {a b : V → ℂ} 
       (fun y ↦ ((((𝓕⁻ σ₁ : 𝓢(V, ℂ)) : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] a) y) *
         ((((𝓕⁻ σ₂ : 𝓢(V, ℂ)) : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] b) y)) = 0 := by
   ext x
-  have hF₂ := memLp_top_schwartz_conv (𝓕⁻ σ₂) hb
+  have hF₂ := Cutoff.memLp_convolution_schwartz (𝓕⁻ σ₂) hb
   set F₂ := ((𝓕⁻ σ₂ : 𝓢(V, ℂ)) : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] b with hF₂def
   have hK : Integrable (fun y ↦ (𝓕⁻ τ : 𝓢(V, ℂ)) (x - y)) volume :=
     (𝓕⁻ τ).integrable.comp_sub_left x
   have hH : Integrable (fun y ↦ (𝓕⁻ τ : 𝓢(V, ℂ)) (x - y) * F₂ y) volume :=
     hK.mul_of_top_left hF₂
-  rw [Pi.zero_apply, conv_apply_eq]
+  rw [Pi.zero_apply, YoungConvolution.convolution_mulC_apply]
   calc _ = ∫ y, ((𝓕⁻ τ : 𝓢(V, ℂ)) (x - y) * F₂ y) *
         ∫ z, (𝓕⁻ σ₁ : 𝓢(V, ℂ)) (y - z) * a z := by
-        congr 1; ext y; rw [conv_apply_eq]; ring
+        congr 1; ext y; rw [YoungConvolution.convolution_mulC_apply]; ring
     _ = ∫ z, a z * ∫ y, ((𝓕⁻ τ : 𝓢(V, ℂ)) (x - y) * F₂ y) * (𝓕⁻ σ₁ : 𝓢(V, ℂ)) (y - z) :=
         integral_mul_conv_swap hH _ ha
     _ = 0 := by
@@ -217,7 +193,7 @@ theorem conv_mul_conv_eq_zero (τ σ₁ σ₂ : 𝓢(V, ℂ)) {a b : V → ℂ} 
       have : ∫ y, ((𝓕⁻ τ : 𝓢(V, ℂ)) (x - y) * F₂ y) * (𝓕⁻ σ₁ : 𝓢(V, ℂ)) (y - z) = 0 := by
         calc _ = ∫ y, ((𝓕⁻ τ : 𝓢(V, ℂ)) (x - y) * (𝓕⁻ σ₁ : 𝓢(V, ℂ)) (y - z)) *
               ∫ w, (𝓕⁻ σ₂ : 𝓢(V, ℂ)) (y - w) * b w := by
-              congr 1; ext y; rw [hF₂def, conv_apply_eq]; ring
+              congr 1; ext y; rw [hF₂def, YoungConvolution.convolution_mulC_apply]; ring
           _ = ∫ w, b w * ∫ y, ((𝓕⁻ τ : 𝓢(V, ℂ)) (x - y) * (𝓕⁻ σ₁ : 𝓢(V, ℂ)) (y - z)) *
               (𝓕⁻ σ₂ : 𝓢(V, ℂ)) (y - w) := integral_mul_conv_swap hH' _ hb
           _ = 0 := by
@@ -228,17 +204,12 @@ namespace Cutoff
 
 variable (χ : Cutoff V)
 
-/-- A block of an `L^∞` function is in `L^∞`. -/
-theorem memLp_top_blockFn (i : ℕ) {a : V → ℂ} (ha : MemLp a ⊤ volume) :
-    MemLp (χ.blockFn i a) ⊤ volume :=
-  memLp_top_schwartz_conv (𝓕⁻ (χ.blockSchwartz i)) ha
-
 /-- `Δ_j` commutes with finite sums of `L^∞` functions. -/
 theorem blockFn_finset_sum {ι : Type*} (s : Finset ι) {f : ι → V → ℂ}
     (hf : ∀ i ∈ s, MemLp (f i) ⊤ volume) (j : ℕ) :
     χ.blockFn j (fun y ↦ ∑ i ∈ s, f i y) = ∑ i ∈ s, χ.blockFn j (f i) := by
   ext x
-  simp only [blockFn, Finset.sum_apply, conv_apply_eq, Finset.mul_sum]
+  simp only [blockFn, Finset.sum_apply, YoungConvolution.convolution_mulC_apply, Finset.mul_sum]
   exact integral_finsetSum s fun i hi ↦
     ((𝓕⁻ (χ.blockSchwartz j)).integrable.comp_sub_left x).mul_of_top_left (hf i hi)
 
@@ -266,7 +237,7 @@ theorem blockFn_lowPart_mul_blockFn {j k : ℕ} (hjk : j + 3 ≤ k ∨ k + 3 ≤
     ext y
     simp [lowPart, Finset.sum_apply, Finset.sum_mul]
   rw [hsum, χ.blockFn_finset_sum (f := fun i y ↦ χ.blockFn i a y * χ.blockFn k b y) _
-    (fun i _ ↦ (χ.memLp_top_blockFn i ha).fun_mul (χ.memLp_top_blockFn k hb)) j]
+    (fun i _ ↦ (χ.memLp_blockFn i ha).fun_mul (χ.memLp_blockFn k hb)) j]
   refine Finset.sum_eq_zero fun i hi ↦ ?_
   rw [Finset.mem_range] at hi
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 3 := ⟨k - 3, by omega⟩
@@ -300,7 +271,7 @@ theorem blockFn_blockFn_mul_nearPart {j k : ℕ} (hjk : k + 5 ≤ j) {a b : V �
     ext y
     simp [nearPart, Finset.sum_apply, Finset.mul_sum]
   rw [hsum, χ.blockFn_finset_sum (f := fun i y ↦ χ.blockFn k a y * χ.blockFn i b y) _
-    (fun i _ ↦ (χ.memLp_top_blockFn k ha).fun_mul (χ.memLp_top_blockFn i hb)) j]
+    (fun i _ ↦ (χ.memLp_blockFn k ha).fun_mul (χ.memLp_blockFn i hb)) j]
   refine Finset.sum_eq_zero fun i hi ↦ ?_
   rw [Finset.mem_Icc] at hi
   refine χ.blockFn_blockFn_mul_blockFn_eq_zero (fun ξ η hξ hη ↦ ?_) ha hb

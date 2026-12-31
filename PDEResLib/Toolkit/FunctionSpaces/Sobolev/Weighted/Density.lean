@@ -300,8 +300,8 @@ theorem eLpNorm_normed_convolution_le (hw : ∀ x y : E, ‖y‖ ≤ 1 → w (x 
           · gcongr; exact hshift t ht
       _ = _ := by rw [lintegral_mul_const _ hρ, hρ1, one_mul]
   have hfw : AEStronglyMeasurable (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f₀) μ :=
-    YoungConvolution.aestronglyMeasurable_convolution μ _
-      φ.continuous_normed.aestronglyMeasurable hf.stronglyMeasurable_mk.aestronglyMeasurable
+    φ.continuous_normed.aestronglyMeasurable.convolution _
+      hf.stronglyMeasurable_mk.aestronglyMeasurable
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (hfw.mono_ac
       (w.measure_absolutelyContinuous_of_top μ)),
     eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' hf.stronglyMeasurable_mk.aestronglyMeasurable,

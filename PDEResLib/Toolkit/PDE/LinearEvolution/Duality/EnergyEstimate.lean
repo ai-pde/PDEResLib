@@ -146,7 +146,7 @@ theorem memW_of_isViscousWeakSolution (hF : MemLp F 2 P.μ) (hu : MemLp u 2 P.μ
   have hI1 : Integrable (fun x ↦ fderiv ℝ φ x 1 • P.gelfand.jι (u x)) P.μ :=
     (integrable_fderiv_testFunction_smul φ 1 hji.locallyIntegrableOn).integrableOn
   have hI2 : Integrable (fun x ↦ φ x • P.viscousDeriv κ r F u x) P.μ :=
-    (integrable_testFunction_smul φ hwi.locallyIntegrableOn).integrableOn
+    (TestFunction.integrable_smul φ hwi.locallyIntegrableOn).integrableOn
   rw [neg_apply, ContinuousLinearMap.integral_apply hI1,
     ContinuousLinearMap.integral_apply hI2]
   simp only [smul_apply, smul_eq_mul]

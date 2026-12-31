@@ -256,7 +256,7 @@ theorem weakType11 (hn : 0 < n) {K : EuclideanSpace ℝ (Fin n) → ℂ} {M : �
     have hle : ‖conv K f x‖ₑ ≤ ‖conv K g x‖ₑ + ‖conv K b x‖ₑ := by
       rw [conv_eq_conv_add_conv_sub hKc hK hf hgi x]
       exact eNorm_add_le _ _
-    rcases lt_half_or_lt_half hl hle hx with h1 | h2
+    rcases MarcinkiewiczWeak11.lt_half_or_lt_half hl hle hx with h1 | h2
     · exact Or.inl h1
     · by_cases hΩ : x ∈ enlargedSet f l
       · exact Or.inr (Or.inl hΩ)

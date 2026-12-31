@@ -54,18 +54,6 @@ theorem l2Inner_self_pos {u : WkpSpace volume Ω 2 1 ℝ} (hu : u ≠ 0) : 0 < l
   intro h; apply hu
   exact WkpSpace.toLp_injective h
 
-/-- If `∀ t : ℝ, 0 ≤ 2 * t * K + t ^ 2 * M`, then `K` vanishes. -/
-private lemma linear_coeff_eq_zero {K M : ℝ} (h : ∀ t : ℝ, 0 ≤ 2 * t * K + t ^ 2 * M) :
-    K = 0 := by
-  by_contra hK
-  have h1 := h 1; have hm1 := h (-1)
-  have hM : 0 < M := by
-    by_contra hM_le; push Not at hM_le; exact hK (by nlinarith)
-  have h2 := h (-K / M)
-  have hsimp : 2 * (-K / M) * K + (-K / M) ^ 2 * M = -(K ^ 2 / M) := by field_simp; ring
-  have hpos : 0 < K ^ 2 / M := div_pos (by positivity) hM
-  linarith
-
 /-- **A Rayleigh minimiser is a weak eigenfunction** with eigenvalue `λ = R[u]`. -/
 theorem IsRayleighMinimizer.isWeakEigenfunction {u : WkpSpace volume Ω 2 1 ℝ}
     (hu : IsRayleighMinimizer u) : IsWeakEigenfunction (rayleigh u) u := by

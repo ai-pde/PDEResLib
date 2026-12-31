@@ -91,9 +91,9 @@ theorem laplacian_newtonianPotential (hn : 2 ≤ finrank ℝ E) {f : E → ℝ} 
   set d1 : E → E → ℝ := fun v y ↦ fderiv ℝ f y v
   set d2 : E → E → ℝ := fun v y ↦ fderiv ℝ (d1 v) y v
   have hd1 : ∀ v, ContDiff ℝ 1 (d1 v) := fun v ↦ contDiff_dirDeriv hf v
-  have hd1c : ∀ v, HasCompactSupport (d1 v) := fun v ↦ hasCompactSupport_dirDeriv hfs v
+  have hd1c : ∀ v, HasCompactSupport (d1 v) := fun v ↦ hfs.fderiv_apply ℝ v
   have hd2 : ∀ v, Continuous (d2 v) := fun v ↦ (contDiff_dirDeriv (n := 0) (hd1 v) v).continuous
-  have hd2c : ∀ v, HasCompactSupport (d2 v) := fun v ↦ hasCompactSupport_dirDeriv (hd1c v) v
+  have hd2c : ∀ v, HasCompactSupport (d2 v) := fun v ↦ (hd1c v).fderiv_apply ℝ v
   -- `D(Φ ∗ f)(·) v = Φ ∗ ∂ᵥ f`
   have hD : ∀ v, (fun y ↦ fderiv ℝ (C f) y v) = C (d1 v) := fun v ↦
     funext fun y ↦ fderiv_convolution_apply (hf.of_le (by norm_num)) hfs y v

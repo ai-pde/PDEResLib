@@ -257,7 +257,8 @@ theorem isSymbolFamily_oscIntegral [FiniteDimensional ℝ E] [MeasurableSpace E]
     refine ⟨C * 2 ^ j, fun k q u ↦ ?_⟩
     let V : Fin n → (E × E) × (E × E) := fun l ↦ (k.2.2 l, 0)
     have hs := contDiff_iteratedFDeriv_apply_const (h.contDiff k.1) V
-    obtain ⟨W, hW1, hW2⟩ := iteratedFDeriv_iteratedFDeriv_apply (h.contDiff k.1) V j (k.2.1, q)
+    obtain ⟨W, hW1, hW2⟩ :=
+      exists_iteratedFDeriv_iteratedFDeriv_apply_eq (h.contDiff k.1) V j (k.2.1, q)
       fun l ↦ (0, u l)
     have h1 : iteratedFDeriv ℝ j (B k) q u = iteratedFDeriv ℝ (j + n) (A k.1) (k.2.1, q) W := by
       rw [← hW1]

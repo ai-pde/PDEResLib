@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.L2.BoundedMeasurableMultiplierL2
 import PDEResLib.Toolkit.MeasureTheory.Lp.NormCongr
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundLaplacianSecondDerivative
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundLaplacianSchwartz
@@ -20,7 +21,7 @@ of `v` (`coordHessian_mollify`: the derivatives fall on the `C²` factor), and
 convergence of mollifiers `PDEResLib.tendsto_eLpNorm_normed_convolution_sub` applied to the
 functions `∂ᵢ∂ⱼv`). Passing to the limit in `‖∂ᵢ∂ⱼvₘ‖_p ≤ C‖Δvₘ‖_p` gives the claim.
 Real-valued functions are embedded in the complex Schwartz space via `ℝ ↪ ℂ`
-(`fderiv_ofReal_comp_apply`, `eLpNorm_ofReal_comp`).
+(`fderiv_ofReal_comp_apply`, `BoundedMultiplierL2.eLpNorm_ofReal_comp`).
 -/
 
 open MeasureTheory Filter Topology Metric
@@ -69,13 +70,6 @@ theorem contDiff_coordDeriv {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContD
     ContDiff ℝ 1 (fun a ↦ fderiv ℝ v a (EuclideanSpace.single j 1)) :=
   (hv.fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
 
-/-- If `v` has compact support, then the map `fun a ↦ fderiv ℝ v a (EuclideanSpace.single j 1)`
-has compact support. -/
-theorem hasCompactSupport_coordDeriv {v : EuclideanSpace ℝ (Fin n) → ℝ} (hvc : HasCompactSupport v)
-    (j : Fin n) : HasCompactSupport (fun a ↦ fderiv ℝ v a (EuclideanSpace.single j 1)) :=
-  (hvc.fderiv ℝ).comp_left (g := fun L : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ ↦
-    L (EuclideanSpace.single j 1)) rfl
-
 /-- If `v` is twice continuously differentiable, then `coordHessian v i j` is continuous. -/
 theorem continuous_coordHessian {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContDiff ℝ 2 v)
     (i j : Fin n) : Continuous (coordHessian v i j) :=
@@ -84,7 +78,7 @@ theorem continuous_coordHessian {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : C
 /-- If `v` has compact support, then `coordHessian v i j` has compact support. -/
 theorem hasCompactSupport_coordHessian {v : EuclideanSpace ℝ (Fin n) → ℝ}
     (hvc : HasCompactSupport v) (i j : Fin n) : HasCompactSupport (coordHessian v i j) :=
-  hasCompactSupport_coordDeriv (hasCompactSupport_coordDeriv hvc j) i
+  (hvc.fderiv_apply ℝ _).fderiv_apply ℝ _
 
 /-- If `v` is twice continuously differentiable, then `laplacianCoord v` is continuous. -/
 theorem continuous_laplacianCoord {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContDiff ℝ 2 v) :
@@ -100,7 +94,7 @@ theorem coordHessian_mollify (m : ℕ) {v : EuclideanSpace ℝ (Fin n) → ℝ} 
   have h1 : (fun y ↦ fderiv ℝ (mollify m v) y (EuclideanSpace.single j 1)) =
       mollify m (fun a ↦ fderiv ℝ v a (EuclideanSpace.single j 1)) :=
     funext fun y ↦ fderiv_mollify_apply m (hv.of_le one_le_two) hvc y _
-  rw [h1, fderiv_mollify_apply m (contDiff_coordDeriv hv j) (hasCompactSupport_coordDeriv hvc j)]
+  rw [h1, fderiv_mollify_apply m (contDiff_coordDeriv hv j) (hvc.fderiv_apply ℝ _)]
 
 /-! ### Convergence of mollifications in `L^p` -/
 
@@ -123,13 +117,6 @@ theorem fderiv_ofReal_comp_apply {g : EuclideanSpace ℝ (Fin n) → ℝ} (hg : 
   change fderiv ℝ (Complex.ofRealCLM ∘ g) x e = _
   rw [h]
   rfl
-
-/-- `‖ℝ ↪ ℂ ∘ g‖_{L^p} = ‖g‖_{L^p}`. -/
-theorem eLpNorm_ofReal_comp (g : EuclideanSpace ℝ (Fin n) → ℝ) (p : ℝ≥0∞) :
-    eLpNorm (fun x ↦ ((g x : ℝ) : ℂ)) p volume = eLpNorm g p volume :=
-  PDEResLib.eLpNorm_congr_norm_ae_of_iff
-    Complex.isometry_ofReal.isEmbedding.aestronglyMeasurable_comp_iff
-    (Eventually.of_forall fun x ↦ by simp)
 
 /-- The coordinate Hessian commutes with `ℝ ↪ ℂ` for `C²` functions. -/
 theorem coordHessian_ofReal_comp {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContDiff ℝ 2 v)
@@ -186,7 +173,8 @@ theorem eLpNorm_coordHessian_le_of_schwartz {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hp
       ENNReal.ofReal C * eLpNorm (laplacianCoord (mollify m v)) p volume := by
     intro m
     have := hS i j (u m)
-    rwa [hhess, hlap, eLpNorm_ofReal_comp, eLpNorm_ofReal_comp] at this
+    rwa [hhess, hlap, BoundedMultiplierL2.eLpNorm_ofReal_comp,
+      BoundedMultiplierL2.eLpNorm_ofReal_comp] at this
   -- measurability
   have hmeasH : ∀ (g : EuclideanSpace ℝ (Fin n) → ℝ), ContDiff ℝ 2 g → ∀ (k l : Fin n),
       AEStronglyMeasurable (coordHessian g k l) volume :=

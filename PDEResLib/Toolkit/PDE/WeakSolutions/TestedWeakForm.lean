@@ -111,7 +111,7 @@ theorem memW_of_forall_hasWeakLineDeriv_apply {S : Set V}
   have hv' := (hasWeakLineDeriv_iff_integral.1 (h v hv)).2.2 φ
   rw [neg_apply,
     ContinuousLinearMap.integral_apply (integrable_fderiv_testFunction_smul φ 1 hf),
-    ContinuousLinearMap.integral_apply (integrable_testFunction_smul φ hg)]
+    ContinuousLinearMap.integral_apply (TestFunction.integrable_smul φ hg)]
   simpa using hv'
 
 /-- **Paper-form weak identities give `u' = w` in `V'`**: the identities

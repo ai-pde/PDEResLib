@@ -70,7 +70,7 @@ theorem MemL2H1.hasWeakLineDeriv {T₀ T₁ : ℝ} {Ω : Opens E} {u : ℝ × E 
       ((ContinuousLinearMap.apply ℝ ℝ v).comp_memLp' h.memLp_deriv) one_le_two
   refine ⟨h1, h2, fun φ ↦ ?_⟩
   have i1 := integrable_fderiv_testFunction_smul φ (0, v) h1
-  have i2 := integrable_testFunction_smul φ h2
+  have i2 := TestFunction.integrable_smul φ h2
   rw [← integrableOn_univ] at i1 i2
   have i1' := i1.mono_set (subset_univ (Ioo T₀ T₁ ×ˢ (Ω : Set E)))
   have i2' := i2.mono_set (subset_univ (Ioo T₀ T₁ ×ˢ (Ω : Set E)))

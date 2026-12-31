@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.HarmonicAnalysis.Interpolation.MarcinkiewiczWeak11Strong22
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.LittlewoodPaleyKernelEstimates
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.LittlewoodPaleySquareSublinear
 import PDEResLib.Toolkit.MeasureTheory.Dyadic.CalderonZygmundDecomposition
@@ -254,16 +255,6 @@ theorem lintegral_compl_enlargedSet_squareFunction_le (hn : 0 < n)
 
 /-! ### Assembly -/
 
-/-- Splitting `{Sf > λ}`: if `Sf ≤ Sg + Sb` and `Sf > λ` then `Sg > λ/2` or `Sb > λ/2`. -/
-theorem lt_half_or_lt_half {a b c : ℝ≥0∞} {l : ℝ} (hl : 0 < l) (hab : a ≤ b + c)
-    (h : ENNReal.ofReal l < a) : ENNReal.ofReal (l / 2) < b ∨ ENNReal.ofReal (l / 2) < c := by
-  by_contra hcon
-  rw [not_or, not_lt, not_lt] at hcon
-  have : b + c ≤ ENNReal.ofReal l := by
-    calc b + c ≤ ENNReal.ofReal (l / 2) + ENNReal.ofReal (l / 2) := add_le_add hcon.1 hcon.2
-      _ = ENNReal.ofReal l := by rw [← ENNReal.ofReal_add (by positivity) (by positivity)]; ring_nf
-  exact absurd (h.trans_le hab) (not_lt.mpr this)
-
 /-- The Chebyshev bound on the restricted measure:
 `|{Sb > λ/2} ∖ Ω*| ≤ (∫_{(Ω*)ᶜ} Sb) / (λ/2)`. -/
 theorem volume_inter_compl_le {s : Set (EuclideanSpace ℝ (Fin n))}
@@ -311,7 +302,7 @@ theorem IsSmoothDecomposition.weakType11 (hn : 0 < n) {ψ : 𝓢(EuclideanSpace 
     intro x hx
     have hle : squareFunction ψ f x ≤ squareFunction ψ g x + squareFunction ψ b x :=
       squareFunction_le_add ψ (fun x ↦ (add_sub_cancel (goodPart f l x) (f x)).symm) hgi hbi x
-    rcases lt_half_or_lt_half hl hle hx with h1 | h2
+    rcases MarcinkiewiczWeak11.lt_half_or_lt_half hl hle hx with h1 | h2
     · exact Or.inl h1
     · by_cases hΩ : x ∈ enlargedSet f l
       · exact Or.inr (Or.inl hΩ)

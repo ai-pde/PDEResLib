@@ -9,7 +9,8 @@ smooth function of `p`, and its derivatives are the oscillatory integrals of the
 
 ## Main results
 
-* `iteratedFDeriv_iteratedFDeriv_apply`: derivatives of `z ↦ Dⁿf(z)[V]` in terms of those of `f`.
+* `exists_iteratedFDeriv_iteratedFDeriv_apply_eq`: derivatives of `z ↦ Dⁿf(z)[V]` in terms of
+  those of `f`.
 * `exists_norm_oscIntegral_le_mul`: bounds for families of amplitudes with weights.
 * `IsParamAmplitude.contDiff_oscIntegral`: smooth dependence on the parameter.
 * `IsParamAmplitude.iteratedFDeriv_oscIntegral_apply`: **differentiation under the
@@ -53,8 +54,8 @@ theorem contDiff_iteratedFDeriv_apply_const (hf : ContDiff ℝ ∞ f) {n : ℕ} 
 
 /-- The derivatives of `z ↦ Dⁿf(z)[V]` are derivatives of `f` of higher order. The new list of
 directions `W` consists of the directions in `u` and in `V`. -/
-theorem iteratedFDeriv_iteratedFDeriv_apply (hf : ContDiff ℝ ∞ f) {n : ℕ} (V : Fin n → Z) (j : ℕ)
-    (z : Z) (u : Fin j → Z) : ∃ W : Fin (j + n) → Z,
+theorem exists_iteratedFDeriv_iteratedFDeriv_apply_eq (hf : ContDiff ℝ ∞ f) {n : ℕ}
+    (V : Fin n → Z) (j : ℕ) (z : Z) (u : Fin j → Z) : ∃ W : Fin (j + n) → Z,
       iteratedFDeriv ℝ j (fun z ↦ iteratedFDeriv ℝ n f z V) z u = iteratedFDeriv ℝ (j + n) f z W ∧
         ∀ s : Z → ℝ, ∏ k, s (W k) = (∏ k, s (u k)) * ∏ k, s (V k) := by
   induction n generalizing f with

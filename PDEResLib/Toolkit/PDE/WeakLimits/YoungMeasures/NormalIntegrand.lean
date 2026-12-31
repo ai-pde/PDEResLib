@@ -167,7 +167,7 @@ theorem GeneratesYoungMeasure.tendsto_setLIntegral (h : GeneratesYoungMeasure f 
       ∫⁻ x in s, ∫⁻ y, ψ y ∂(ν x) ∂μ := by
     rw [ofReal_integral_eq_lintegral_ofReal
       (.of_bound (stronglyMeasurable_integral_kernel ν Ψ).aestronglyMeasurable ‖Ψ‖
-        (.of_forall fun x ↦ norm_integral_kernel_le ν Ψ x))
+        (.of_forall fun x ↦ Ψ.norm_integral_le_norm (ν x)))
       (.of_forall fun x ↦ integral_nonneg fun y ↦ (ψ y).val_nonneg)]
     refine lintegral_congr fun x ↦ ?_
     rw [ofReal_integral_eq_lintegral_ofReal (Ψ.integrable _) (.of_forall fun y ↦ (ψ y).val_nonneg)]

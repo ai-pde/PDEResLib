@@ -105,14 +105,6 @@ theorem norm_multiplier_le_of_le (s₁ s₂ : BoundedSymbol V) (g : Lp ℂ 2 (vo
   rw [← mul_assoc]
   exact mul_le_mul_of_nonneg_right (h ξ) (norm_nonneg _)
 
-/-- `‖T_m g‖ ≤ (sup |m|) ‖g‖`. -/
-theorem norm_multiplier_le_symbolBound (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :
-    ‖multiplier s g‖ ≤ s.bound * ‖g‖ := by
-  have hb : 0 ≤ s.bound := (norm_nonneg _).trans (s.norm_le 0)
-  have h := norm_multiplier_le_of_le s BoundedSymbol.one g hb fun ξ ↦ by
-    rw [BoundedSymbol.one_m, norm_one, mul_one]; exact s.norm_le ξ
-  rwa [multiplier_one] at h
-
 /-- `𝓕(T_m g) = m · 𝓕g` a.e. -/
 theorem fourier_multiplier_ae_eq (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :
     ((𝓕 (multiplier s g) : Lp ℂ 2 (volume : Measure V)) : V → ℂ) =ᵐ[volume]

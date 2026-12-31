@@ -125,7 +125,7 @@ theorem toDistribution_add {f₁ f₂ : E → F} (hf₁ : LocallyIntegrableOn f�
   ext φ
   rw [add_apply, toDistribution_apply_eq_integral (hf₁.add hf₂),
     toDistribution_apply_eq_integral hf₁, toDistribution_apply_eq_integral hf₂,
-    ← integral_add (integrable_testFunction_smul φ hf₁) (integrable_testFunction_smul φ hf₂)]
+    ← integral_add (TestFunction.integrable_smul φ hf₁) (TestFunction.integrable_smul φ hf₂)]
   simp only [Pi.add_apply, smul_add]
 
 /-- `f ↦ T_f` commutes with multiplication by scalars (for all `f`, since `c • f` is locally
@@ -165,7 +165,7 @@ theorem mapCLM_toDistribution [CompleteSpace F] [CompleteSpace G] (A : F →L[�
   ext φ
   rw [Distribution.mapCLM_apply, toDistribution_apply_eq_integral hf,
     toDistribution_apply_eq_integral (f := fun x ↦ A (f x)) (A.locallyIntegrableOn_comp hf),
-    ← A.integral_comp_comm (integrable_testFunction_smul φ hf)]
+    ← A.integral_comp_comm (TestFunction.integrable_smul φ hf)]
   simp only [map_smul]
 
 /-! ### Injectivity -/

@@ -36,7 +36,7 @@ possible. The `Lᵖ` theory of mollifiers (normed `ContDiffBump` kernels) in
   of the convolution integral and its measurability are the toolkit's
   `YoungConvolution.eLpNorm_convolution_le_bilin_one_left`,
   `YoungConvolution.ae_convolutionExistsAt_bilin` and
-  `YoungConvolution.aestronglyMeasurable_convolution`
+  `MeasureTheory.AEStronglyMeasurable.convolution`
   (`Toolkit/MeasureTheory/Convolution/YoungInterpolation.lean`, via Minkowski's integral
   inequality); this file only specializes them to scalar kernels.
 * The approximation error is bounded by Minkowski's integral inequality

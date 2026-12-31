@@ -627,8 +627,8 @@ theorem Cutoff.tendsto_fourierInteractionPartialSum (χ : Besov.Cutoff (Vel d))
       (FourierL2.continuous_fourier_of_integrable (hg.ofReal (𝕜 := ℂ))).measurable
       (FourierL2.continuous_fourier_of_integrable (hh.ofReal (𝕜 := ℂ))).measurable
       (FourierL2.continuous_fourier_of_integrable hf).measurable hFh hFf
-      (integral_nonneg fun _ ↦ norm_nonneg _) (FourierL2.norm_fourier_le Φ)
-      (FourierL2.norm_fourier_le G)
+      (integral_nonneg fun _ ↦ norm_nonneg _) (Real.norm_fourier_le_integral_norm Φ)
+      (Real.norm_fourier_le_integral_norm G)
   have ht := tendsto_sum_localizedFourierCollisionDensity χ K hforward hρ
     (𝓕 Φ) (𝓕 G) (𝓕 H) (𝓕 f) hi
   rw [integral_fourierCollisionDensity_eq hi] at ht
@@ -734,8 +734,8 @@ theorem Cutoff.signedWeakCollision_eq_integral_fourierCollisionDensity
       (FourierL2.continuous_fourier_of_integrable (hg.ofReal (𝕜 := ℂ))).measurable
       (FourierL2.continuous_fourier_of_integrable (hh.ofReal (𝕜 := ℂ))).measurable
       (FourierL2.continuous_fourier_of_integrable hf).measurable hFh hFf
-      (integral_nonneg fun _ ↦ norm_nonneg _) (FourierL2.norm_fourier_le _)
-      (FourierL2.norm_fourier_le _)
+      (integral_nonneg fun _ ↦ norm_nonneg _) (Real.norm_fourier_le_integral_norm _)
+      (Real.norm_fourier_le_integral_norm _)
   have he (s : Bool) : Cutoff.weakCollision (P s) g h pf =
       ∫ x, fourierCollisionDensity (P s) (𝓕 (Ψ s)) G H (𝓕 f) x
         ∂(volume.prod ((sphereMeasure d).prod volume)) :=

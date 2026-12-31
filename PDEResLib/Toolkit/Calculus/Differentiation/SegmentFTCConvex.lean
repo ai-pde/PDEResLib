@@ -116,30 +116,28 @@ theorem enorm_sub_le_lintegral_segment_apply {U : Set E} (hU : IsOpen U) {v : E 
 
 /-! ### Convex sets: every segment is admissible -/
 
-/-- On a convex set the segment `[x, y]` lies in `U` for all `x, y ∈ U`. -/
-theorem segment_mem_of_convex {U : Set E} (hconv : Convex ℝ U) {x y : E} (hx : x ∈ U)
-    (hy : y ∈ U) : ∀ t ∈ Icc (0 : ℝ) 1, x + t • (y - x) ∈ U :=
-  fun _ ht ↦ hconv.add_smul_sub_mem hx hy ht
-
 /-- Segment estimate on an open convex set. -/
 theorem abs_sub_le_integral_segment_apply_of_convex {U : Set E} (hU : IsOpen U)
     (hconv : Convex ℝ U) {v : E → ℝ} (hv : ContDiffOn ℝ 1 v U) {x y : E} (hx : x ∈ U)
     (hy : y ∈ U) :
     |v y - v x| ≤ ∫ t in (0 : ℝ)..1, |fderiv ℝ v (x + t • (y - x)) (y - x)| :=
-  abs_sub_le_integral_segment_apply hU hv (segment_mem_of_convex hconv hx hy)
+  abs_sub_le_integral_segment_apply hU hv
+    fun _ ht ↦ hconv.add_smul_sub_mem hx hy ht
 
 /-- Segment estimate (operator-norm form) on an open convex set. -/
 theorem abs_sub_le_integral_segment_opNorm_of_convex {U : Set E} (hU : IsOpen U)
     (hconv : Convex ℝ U) {v : E → ℝ} (hv : ContDiffOn ℝ 1 v U) {x y : E} (hx : x ∈ U)
     (hy : y ∈ U) :
     |v y - v x| ≤ ‖y - x‖ * ∫ t in (0 : ℝ)..1, ‖fderiv ℝ v (x + t • (y - x))‖ :=
-  abs_sub_le_integral_segment_opNorm hU hv (segment_mem_of_convex hconv hx hy)
+  abs_sub_le_integral_segment_opNorm hU hv
+    fun _ ht ↦ hconv.add_smul_sub_mem hx hy ht
 
 /-- Segment estimate (lower-integral form) on an open convex set. -/
 theorem enorm_sub_le_lintegral_segment_apply_of_convex {U : Set E} (hU : IsOpen U)
     (hconv : Convex ℝ U) {v : E → ℝ} (hv : ContDiffOn ℝ 1 v U) {x y : E} (hx : x ∈ U)
     (hy : y ∈ U) :
     ‖v y - v x‖ₑ ≤ ∫⁻ t in Ioc (0 : ℝ) 1, ‖fderiv ℝ v (x + t • (y - x)) (y - x)‖ₑ :=
-  enorm_sub_le_lintegral_segment_apply hU hv (segment_mem_of_convex hconv hx hy)
+  enorm_sub_le_lintegral_segment_apply hU hv
+    fun _ ht ↦ hconv.add_smul_sub_mem hx hy ht
 
 end SegmentFTC

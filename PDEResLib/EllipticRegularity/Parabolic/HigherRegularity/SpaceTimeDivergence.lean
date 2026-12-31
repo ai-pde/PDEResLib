@@ -225,11 +225,11 @@ theorem hasDerivAt_time_of_isWeakNegDiv {Q : Opens (ℝ × E)}
       simp only [map_smul, smul_eq_mul, mul_comm]
     have i1 := (integrable_fderiv_testFunction_smul (μ := volume) φ (1, 0)
       (hu.locallyIntegrableOn Q.isOpen.measurableSet)).restrict (s := (Q : Set (ℝ × E)))
-    have i2 := (integrable_testFunction_smul (μ := volume) φ
+    have i2 := (TestFunction.integrable_smul (μ := volume) φ
       (hg.locallyIntegrableOn Q.isOpen.measurableSet)).restrict (s := (Q : Set (ℝ × E)))
     have i3 := fun i ↦ (integrable_fderiv_testFunction_smul φ (0, e i) (w1 i).1).restrict
       (s := (Q : Set (ℝ × E)))
-    have i4 := fun i ↦ (integrable_testFunction_smul φ (w1 i).2.1).restrict
+    have i4 := fun i ↦ (TestFunction.integrable_smul φ (w1 i).2.1).restrict
       (s := (Q : Set (ℝ × E)))
     simp only [h2] at h1
     rw [integral_sub (integrable_finsetSum _ fun i _ ↦ i3 i) i1,

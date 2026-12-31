@@ -34,7 +34,7 @@ convolution `K ⋆[lsmul ℝ ℝ, μ] g` and the approximate identities of
   `PDEResLib.convolution_lsmul_comp_add_sub_ae_eq_increment`), and dominated convergence with the
   bound `(C + 1)ᵖ ‖g_h‖ₚᵖ / ‖h‖^{n+sp}` (Young's inequality), whose integral is `(C + 1)ᵖ [g]ᵖ`.
 * For `K ∈ L¹` the convolution `K ⋆ g` need only exist almost everywhere; it is a.e. strongly
-  measurable (`YoungConvolution.aestronglyMeasurable_convolution`), which is all the seminorm
+  measurable (`MeasureTheory.AEStronglyMeasurable.convolution`), which is all the seminorm
   needs.
 -/
 
@@ -101,7 +101,7 @@ theorem tendsto_fracDiffENorm_convolution_sub {ι : Type*} {l : Filter ι}
   set w : E → ℝ≥0∞ := fun h ↦ ‖h‖ₑ ^ ((Module.finrank ℝ E : ℝ) + s * p.toReal)
   have hu : ∀ᶠ i in l, AEStronglyMeasurable (K i ⋆[lsm, μ] g - g) μ :=
     hKi.mono fun i hi ↦
-      (YoungConvolution.aestronglyMeasurable_convolution μ _ hi.1 hg.aestronglyMeasurable).sub
+      (hi.1.convolution _ hg.aestronglyMeasurable).sub
         hg.aestronglyMeasurable
   -- the increments of `K i ⋆ g - g` are `K i ⋆ g_h - g_h`
   have hinc : ∀ᶠ i in l, ∀ h, eLpNorm (fun x ↦ (K i ⋆[lsm, μ] g - g) (x + h) -

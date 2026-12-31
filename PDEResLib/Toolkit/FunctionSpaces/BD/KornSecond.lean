@@ -146,11 +146,11 @@ theorem integral_mul_laplacian_eq_strain (hu : HasWeakFDeriv volume Ω u Du) (i 
       (fun x ↦ (innerSL ℝ (b j)).comp (Du x)) := hu.continuousLinearMap_comp (innerSL ℝ (b j))
   have hint (j : ι) (a c : E) :
       Integrable (fun x ↦ fderiv ℝ φ x c * ⟪b j, Du x a⟫) (volume.restrict Ω) :=
-    (integrable_testFunction_smul (H1Neg.testLineDeriv φ c) ((hc j).2 a).2.1).integrableOn
+    (TestFunction.integrable_smul (H1Neg.testLineDeriv φ c) ((hc j).2 a).2.1).integrableOn
   have hint' (j : ι) :
       Integrable (fun x ↦ fderiv ℝ (H1Neg.testLineDeriv φ (b j)) x (b j) * ⟪b i, u x⟫)
         (volume.restrict Ω) :=
-    (integrable_testFunction_smul (H1Neg.testLineDeriv (H1Neg.testLineDeriv φ (b j)) (b j))
+    (TestFunction.integrable_smul (H1Neg.testLineDeriv (H1Neg.testLineDeriv φ (b j)) (b j))
       ((hc i).2 0).1).integrableOn
   have hφ : ContDiff ℝ 2 (φ : E → ℝ) := φ.contDiff.of_le (WithTop.coe_le_coe.2 le_top)
   have hd : Differentiable ℝ (fderiv ℝ (φ : E → ℝ)) :=
@@ -255,7 +255,7 @@ private theorem integrable_mul_laplacian {f : E → ℝ} (hf : LocallyIntegrable
     rw [fderiv_clm_apply (hd x) (differentiableAt_const _)]
     simp
   simp only [e]
-  exact integrable_finsetSum _ fun j _ ↦ (integrable_testFunction_smul _ hf).integrableOn
+  exact integrable_finsetSum _ fun j _ ↦ (TestFunction.integrable_smul _ hf).integrableOn
 
 /-- The `L²` norm of a function and the `H¹` norm of its class. -/
 private theorem eLpNorm_le_of_norm_le (w : WkpSpace volume Ω 2 1 ℝ) :

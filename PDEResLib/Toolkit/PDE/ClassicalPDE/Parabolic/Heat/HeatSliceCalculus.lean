@@ -1,11 +1,13 @@
+import PDEResLib.Toolkit.Calculus.SpaceTime.ProductSliceSecondDerivatives
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Basic
 
 /-!
 # Slice calculus for jointly smooth functions of space and time
 
 For `U : V × ℝ → ℝ` on the product of a finite-dimensional real inner product space `V` with the
-time line: the time slice derivative `∂ₜU(x,t) = DU(x,t)[(0,1)]` (`deriv_slice_eq_fderiv`), the
-spatial derivatives of a slice (`fderiv_slice_x`, `fderiv2_slice_x_apply`), the spatial Laplacian of
+time line: the time slice derivative `∂ₜU(x,t) = DU(x,t)[(0,1)]` (`ProductSlice.deriv_timeSlice`),
+the spatial derivatives of a slice (`ProductSlice.fderiv_spaceSlice`, `fderiv2_slice_x_apply`), the
+spatial Laplacian of
 a slice `Δₓ U(·,t)(x) = Σᵢ D²U(x,t)[(bᵢ,0),(bᵢ,0)]` (`laplacian_slice_eq_sum_fderiv2`), and the
 commutation `∂ₜ(ΔₓU) = Δₓ(∂ₜU)` for `U` `C³` at `(x,t)` (`hasDerivAt_laplacian_slice`) — the
 ingredients of the scaling symmetry `v = x·∇u + 2t uₜ` of the heat equation. `Δ` is Mathlib's
@@ -27,38 +29,11 @@ theorem hasDerivAt_slice_map (x : V) (t : ℝ) :
     HasDerivAt (fun τ : ℝ ↦ ((x, τ) : V × ℝ)) ((0 : V), (1 : ℝ)) t :=
   (hasDerivAt_const t x).prodMk (hasDerivAt_id t)
 
-/-- Time slice derivative: `∂ₜU(x,t) = DU(x,t)[(0,1)]`. -/
-theorem hasDerivAt_slice_t (hU : DifferentiableAt ℝ U (x, t)) :
-    HasDerivAt (fun τ ↦ U (x, τ)) (fderiv ℝ U (x, t) (0, 1)) t :=
-  hU.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_slice_map x t)
-
-/-- If `U` is differentiable at `(x, t)`, then the derivative of `fun τ ↦ U (x, τ)` at `t` equals
-`fderiv ℝ U (x, t) (0, 1)`. -/
-theorem deriv_slice_eq_fderiv (hU : DifferentiableAt ℝ U (x, t)) :
-    deriv (fun τ ↦ U (x, τ)) t = fderiv ℝ U (x, t) (0, 1) :=
-  (hasDerivAt_slice_t hU).deriv
-
-/-- Spatial slice derivative: `Dₓ G(·,t)(x) = DG(x,t) ∘ inl` (vector-valued `G`). -/
-theorem fderiv_slice_x' {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
-    {G : V × ℝ → W} (hG : DifferentiableAt ℝ G (x, t)) :
-    fderiv ℝ (fun y ↦ G (y, t)) x =
-      (fderiv ℝ G (x, t)).comp (ContinuousLinearMap.inl ℝ (V) ℝ) := by
-  have h : HasFDerivAt (fun y ↦ G (y, t))
-      ((fderiv ℝ G (x, t)).comp (ContinuousLinearMap.inl ℝ (V) ℝ)) x :=
-    hG.hasFDerivAt.comp x (hasFDerivAt_prodMk_left x t)
-  exact h.fderiv
-
-/-- Spatial slice derivative: `Dₓ U(·,t)(x) = DU(x,t) ∘ inl`. -/
-theorem fderiv_slice_x (hU : DifferentiableAt ℝ U (x, t)) :
-    fderiv ℝ (fun y ↦ U (y, t)) x =
-      (fderiv ℝ U (x, t)).comp (ContinuousLinearMap.inl ℝ (V) ℝ) :=
-  fderiv_slice_x' hU
-
 /-- If `U` is differentiable at `(x, t)`, then `fderiv ℝ (fun y ↦ U (y, t)) x v` equals `fderiv ℝ
 U (x, t) (v, 0)`. -/
 theorem fderiv_slice_x_apply (hU : DifferentiableAt ℝ U (x, t)) (v : V) :
     fderiv ℝ (fun y ↦ U (y, t)) x v = fderiv ℝ U (x, t) (v, 0) := by
-  rw [fderiv_slice_x hU]; simp
+  rw [ProductSlice.fderiv_spaceSlice hU]; simp
 
 /-- `C^k` regularity of the spatial slice. -/
 theorem contDiffAt_slice_x {k : WithTop ℕ∞} (hU : ContDiffAt ℝ k U (x, t)) :
@@ -99,7 +74,7 @@ theorem fderiv2_slice_x_apply (hU : ContDiffAt ℝ 2 U (x, t)) (a b : V) :
     filter_upwards [eventually_slice_x (hU.eventually (by simp))] with y hy
     exact fderiv_slice_x_apply (hy.differentiableAt (by norm_num)) b
   rw [← fderiv_apply_const hDs a b, hev.fderiv_eq, fderiv_apply_const hG a (b, 0),
-    fderiv_slice_x' hDU]
+    ProductSlice.fderiv_spaceSlice hDU]
   simp
 
 /-- **Mixed derivatives commute**: `∂ₜ(∂ᵥU(·,t))(x) = ∂ᵥ(∂ₜU)(x,t)` for `C²` `U`
@@ -127,12 +102,12 @@ theorem hasDerivAt_fderiv_slice (hU : ContDiffAt ℝ 2 U (x, t)) (v : V) :
     have hev' : (fun y ↦ deriv (fun τ ↦ U (y, τ)) t) =ᶠ[𝓝 x]
         fun y ↦ fderiv ℝ U (y, t) (0, 1) := by
       filter_upwards [eventually_slice_x (hU.eventually (by simp))] with y hy
-      exact deriv_slice_eq_fderiv (hy.differentiableAt (by norm_num))
+      exact ProductSlice.deriv_timeSlice (hy.differentiableAt (by norm_num))
     have hι : DifferentiableAt ℝ (fun y : V ↦ ((y, t) : V × ℝ)) x :=
       (hasFDerivAt_prodMk_left x t).differentiableAt
     have hG : DifferentiableAt ℝ (fun y ↦ fderiv ℝ U (y, t)) x :=
       DifferentiableAt.comp (g := fderiv ℝ U) x hDU hι
-    rw [hev'.fderiv_eq, fderiv_apply_const hG v (0, 1), fderiv_slice_x' hDU]
+    rw [hev'.fderiv_eq, fderiv_apply_const hG v (0, 1), ProductSlice.fderiv_spaceSlice hDU]
     simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply]
     exact (hU.isSymmSndFDerivAt (by simp)).eq (v, 0) (0, 1)
   rw [hval]
@@ -186,7 +161,7 @@ theorem hasDerivAt_laplacian_slice (hU : ContDiffAt ℝ 3 U (x, t)) :
     have hev' : (fun y ↦ deriv (fun τ ↦ U (y, τ)) t) =ᶠ[𝓝 x]
         fun y ↦ fderiv ℝ U (y, t) (0, 1) := by
       filter_upwards [eventually_slice_x (hU2.eventually (by simp))] with y hy
-      exact deriv_slice_eq_fderiv (hy.differentiableAt (by norm_num))
+      exact ProductSlice.deriv_timeSlice (hy.differentiableAt (by norm_num))
     have hV : ContDiffAt ℝ 2 (fun p ↦ fderiv ℝ U p (0, 1)) (x, t) :=
       (hU.fderiv_right (m := 2) (by norm_num)).clm_apply contDiffAt_const
     rw [(laplacian_congr_nhds hev').eq_of_nhds, laplacian_slice_eq_sum_fderiv2 b hV]

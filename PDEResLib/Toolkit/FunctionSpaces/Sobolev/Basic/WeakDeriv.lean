@@ -13,7 +13,7 @@ finite-dimensional real normed space with its Borel σ-algebra, `Ω : Opens E`, 
 
 ## Main results
 
-* `PDEResLib.integrable_testFunction_smul`, `PDEResLib.integrable_fderiv_testFunction_smul`:
+* `PDEResLib.integrable_fderiv_testFunction_smul` (with Mathlib's `TestFunction.integrable_smul`):
   `φ • f` and `(∂_v φ) • f` are integrable for a test function `φ` on `Ω` and `f` locally
   integrable on `Ω`, so every integral in the definition of a weak derivative is genuine.
 * `PDEResLib.ae_eq_of_integral_testFunction_smul_eq`: the fundamental lemma of the calculus of
@@ -162,17 +162,11 @@ theorem setIntegral_fderiv_testFunction_smul_eq_integral (φ : 𝓓(Ω, ℝ)) (v
 variable [OpensMeasurableSpace E]
 
 omit [CompleteSpace F] in
-/-- For a test function `φ` on `Ω` and `f` locally integrable on `Ω`, `φ • f` is integrable. -/
-theorem integrable_testFunction_smul {n : ℕ∞} (φ : 𝓓^{n}(Ω, ℝ))
-    (hf : LocallyIntegrableOn f Ω μ) : Integrable (fun x ↦ φ x • f x) μ :=
-  φ.integrable_bilin (ContinuousLinearMap.lsmul ℝ ℝ) hf
-
-omit [CompleteSpace F] in
 /-- For a test function `φ` on `Ω` and `f` locally integrable on `Ω`, `(∂_v φ) • f` is
 integrable. -/
 theorem integrable_fderiv_testFunction_smul (φ : 𝓓(Ω, ℝ)) (v : E)
     (hf : LocallyIntegrableOn f Ω μ) : Integrable (fun x ↦ fderiv ℝ φ x v • f x) μ := by
-  simpa only [testFunction_lineDerivOp_apply] using integrable_testFunction_smul (∂_{v} φ) hf
+  simpa only [testFunction_lineDerivOp_apply] using TestFunction.integrable_smul (∂_{v} φ) hf
 
 end TestFunction
 
@@ -271,7 +265,7 @@ theorem ae_eq_of_integral_testFunction_smul_eq (hf : LocallyIntegrableOn f Ω μ
       at hφ
     change ∫ x, φ x • (f - g) x ∂μ = 0
     simp only [Pi.sub_apply, smul_sub]
-    rw [integral_sub (integrable_testFunction_smul φ hf) (integrable_testFunction_smul φ hg)]
+    rw [integral_sub (TestFunction.integrable_smul φ hf) (TestFunction.integrable_smul φ hg)]
     exact sub_eq_zero.2 hφ
   rw [EventuallyEq, ae_restrict_iff' Ω.isOpen.measurableSet]
   filter_upwards [key] with x hx hxΩ
@@ -374,8 +368,8 @@ theorem HasWeakLineDeriv.add (h₁ : HasWeakLineDeriv μ Ω f₁ v g₁)
     simp only [Pi.add_apply, smul_add]
     rw [integral_add (integrable_fderiv_testFunction_smul φ v h₁.1).integrableOn
       (integrable_fderiv_testFunction_smul φ v h₂.1).integrableOn,
-      integral_add (integrable_testFunction_smul φ h₁.2.1).integrableOn
-        (integrable_testFunction_smul φ h₂.2.1).integrableOn, h₁.2.2 φ, h₂.2.2 φ, neg_add]⟩
+      integral_add (TestFunction.integrable_smul φ h₁.2.1).integrableOn
+        (TestFunction.integrable_smul φ h₂.2.1).integrableOn, h₁.2.2 φ, h₂.2.2 φ, neg_add]⟩
 
 /-- Weak differentials are additive. -/
 theorem HasWeakFDeriv.add (h₁ : HasWeakFDeriv μ Ω f₁ Df₁) (h₂ : HasWeakFDeriv μ Ω f₂ Df₂) :
@@ -405,8 +399,8 @@ theorem HasWeakLineDeriv.add_direction (h₁ : HasWeakLineDeriv μ Ω f v g₁)
     simp only [map_add, add_smul, Pi.add_apply, smul_add]
     rw [integral_add (integrable_fderiv_testFunction_smul φ v h₁.1).integrableOn
       (integrable_fderiv_testFunction_smul φ w h₁.1).integrableOn,
-      integral_add (integrable_testFunction_smul φ h₁.2.1).integrableOn
-        (integrable_testFunction_smul φ h₂.2.1).integrableOn, h₁.2.2 φ, h₂.2.2 φ, neg_add]⟩
+      integral_add (TestFunction.integrable_smul φ h₁.2.1).integrableOn
+        (TestFunction.integrable_smul φ h₂.2.1).integrableOn, h₁.2.2 φ, h₂.2.2 φ, neg_add]⟩
 
 omit [CompleteSpace F] in
 /-- Weak derivatives are additive in the direction, for finite sums of directions. -/
@@ -486,7 +480,7 @@ theorem integral_fderiv_testFunction_smul_eq_neg (hf : ContDiffOn ℝ 1 f Ω) (�
       |>.locallyIntegrableOn Ω.isOpen.measurableSet
   rw [setIntegral_fderiv_testFunction_smul_eq_integral, setIntegral_testFunction_smul_eq_integral,
     integral_smul_fderiv_eq_neg_fderiv_smul_of_integrable (integrable_fderiv_testFunction_smul φ v
-      hfi) (integrable_testFunction_smul φ hDf) (integrable_testFunction_smul φ hfi)
+      hfi) (TestFunction.integrable_smul φ hDf) (TestFunction.integrable_smul φ hfi)
       (fun x _ ↦ (φ.contDiff.differentiable (by simp)).differentiableAt)
       (fun x hx ↦ (hf.differentiableOn one_ne_zero).differentiableAt
         (Ω.isOpen.mem_nhds (φ.tsupport_subset hx))), neg_neg]
@@ -576,7 +570,7 @@ theorem HasWeakLineDeriv.continuousLinearMap_comp (A : F →L[ℝ] G)
   ⟨A.locallyIntegrableOn_comp h.1, A.locallyIntegrableOn_comp h.2.1, fun φ ↦ by
     simp only [← A.map_smul]
     rw [A.integral_comp_comm (integrable_fderiv_testFunction_smul φ v h.1).integrableOn,
-      A.integral_comp_comm (integrable_testFunction_smul φ h.2.1).integrableOn, h.2.2 φ,
+      A.integral_comp_comm (TestFunction.integrable_smul φ h.2.1).integrableOn, h.2.2 φ,
       map_neg]⟩
 
 /-- If `Df` is a weak differential of `f`, then `A ∘ Df` is a weak differential of `A ∘ f` for every
@@ -639,9 +633,9 @@ theorem HasWeakLineDeriv.contDiffOn_smul (hψ : ContDiffOn ℝ ∞ ψ Ω)
     ext x
     simp only [testFunctionMul_apply, smul_add, smul_smul, χ, ρ]
   rw [e1, e2, integral_sub (integrable_fderiv_testFunction_smul χ v h.1).integrableOn
-      (integrable_testFunction_smul ρ h.1).integrableOn,
-    integral_add (integrable_testFunction_smul χ h.2.1).integrableOn
-      (integrable_testFunction_smul ρ h.1).integrableOn, h.2.2 χ, neg_add, sub_eq_add_neg]
+      (TestFunction.integrable_smul ρ h.1).integrableOn,
+    integral_add (TestFunction.integrable_smul χ h.2.1).integrableOn
+      (TestFunction.integrable_smul ρ h.1).integrableOn, h.2.2 χ, neg_add, sub_eq_add_neg]
 
 omit [CompleteSpace F] in
 /-- **Product rule** for a weak derivative and a smooth function `ψ`. -/
@@ -775,8 +769,8 @@ theorem hasWeakFDeriv_of_tendsto_lintegral [OpensMeasurableSpace E] {Ω : Opens 
     rw [← sub_apply, mul_comm]
     exact ContinuousLinearMap.le_opENorm _ _
   have hL2 : Tendsto (fun n ↦ ∫ x, ψ x • Dg n x v ∂μ) atTop (𝓝 (∫ x, ψ x • Df x v ∂μ)) :=
-    tendsto_integral_smul_of_tendsto_lintegral hψK hB (integrable_testFunction_smul ψ hDfv).1
-      (hg.mono fun n hn ↦ integrable_testFunction_smul ψW
+    tendsto_integral_smul_of_tendsto_lintegral hψK hB (TestFunction.integrable_smul ψ hDfv).1
+      (hg.mono fun n hn ↦ TestFunction.integrable_smul ψW
         ((hn.hasWeakLineDeriv v).locallyIntegrableOn_deriv)) hDgv
   refine tendsto_nhds_unique hL1 (hL2.neg.congr' ?_)
   filter_upwards [hg] with n hn

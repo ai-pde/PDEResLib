@@ -50,7 +50,7 @@ theorem exists_real_profile_fourierInv_mul_fourier
     m.continuous.mul (FourierL2.continuous_fourier_of_integrable hfF)
   have hGi : Integrable G := m.integrable.mul_bdd
     (FourierL2.continuous_fourier_of_integrable hfF).aestronglyMeasurable
-    (ae_of_all _ (FourierL2.norm_fourier_le F))
+    (ae_of_all _ (Real.norm_fourier_le_integral_norm F))
   have hWm : Continuous W := FourierL2.continuous_fourierInv_of_integrable hGi
   have hWi : Integrable W := by
     let T : 𝓢(V, ℂ) := 𝓕⁻ m

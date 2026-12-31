@@ -25,9 +25,6 @@ namespace SmoothStep
 /-- The smooth step `H = Real.smoothTransition`. -/
 local notation "H" => Real.smoothTransition
 
-/-- The smooth step `H` is smooth. -/
-theorem contDiff {k : ℕ∞} : ContDiff ℝ k H := Real.smoothTransition.contDiff
-
 /-- The smooth step `H` is differentiable. -/
 theorem hasDerivAt (t : ℝ) : HasDerivAt H (deriv H t) t :=
   (((Real.smoothTransition.contDiff (n := 1)).differentiable (by simp)) t).hasDerivAt

@@ -142,7 +142,7 @@ omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpa
   [NormedSpace ℝ F] [CompleteSpace F] in
 /-- Comparison with the difference quotient at distance at most `D`:
 `‖v‖ₑᵖ ≤ D^{n + σp} ‖v‖ₑᵖ / ‖x - z‖ₑ^{n + σp}` if `‖x - z‖ ≤ D` (and `v = 0` if `x = z`). -/
-private theorem rpow_le_mul_div_of_norm_le {q e D : ℝ} (hq : 0 < q) (he : 0 ≤ e) {x z : E}
+theorem rpow_le_mul_div_of_norm_le {q e D : ℝ} (hq : 0 < q) (he : 0 ≤ e) {x z : E}
     (hxz : ‖x - z‖ ≤ D) {v : F} (hv : x = z → v = 0) :
     ‖v‖ₑ ^ q ≤ ENNReal.ofReal (D ^ e) * (‖v‖ₑ ^ q / ‖x - z‖ₑ ^ e) := by
   rcases eq_or_ne x z with rfl | hne

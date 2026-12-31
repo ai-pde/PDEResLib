@@ -85,7 +85,7 @@ theorem hasWeakFDeriv_of_forall_dual {f : E → F} {Df : E → E →L[ℝ] F}
   rw [(SeparatingDual.eq_iff_forall_dual_eq (R := ℝ))]
   intro ℓ
   have h1 := integrable_fderiv_testFunction_smul φ w hf
-  have h2 := integrable_testFunction_smul φ hDfw
+  have h2 := TestFunction.integrable_smul φ hDfw
   have hℓ := ((hasWeakLineDeriv_iff_integral.1 ((h ℓ).hasWeakLineDeriv w)).2.2 φ)
   rw [map_neg, ← ℓ.integral_comp_comm h1, ← ℓ.integral_comp_comm h2]
   simpa only [map_smul, ContinuousLinearMap.comp_apply] using hℓ

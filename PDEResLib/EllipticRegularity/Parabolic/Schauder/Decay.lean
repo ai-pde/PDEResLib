@@ -80,7 +80,7 @@ theorem exists_parabPoly_approx_of_isWeakSolution {E : Type*} [NormedAddCommGrou
   -- a convergent subsequence of the coefficients
   have hp1 : ProperSpace (E →L[ℝ] ℝ) := properSpace_clm E ℝ
   have hp2 : ProperSpace (E →L[ℝ] E →L[ℝ] ℝ) := properSpace_clm E (E →L[ℝ] ℝ)
-  obtain ⟨c₀, l₀, B₀, ns, hns, h1, h2, h3⟩ := 
+  obtain ⟨c₀, l₀, B₀, ns, hns, h1, h2, h3⟩ :=
     exists_subseq_tendsto (x := c) (Z := E →L[ℝ] E →L[ℝ] ℝ) hc hl hBn
   replace h2 : Tendsto (fun n ↦ l (ns n)) atTop (𝓝 l₀) := h2
   replace h3 : Tendsto (fun n ↦ B (ns n)) atTop (𝓝 B₀) := h3
@@ -279,8 +279,8 @@ theorem IsWeakSolution.sub_of_locallyIntegrableOn {E : Type*} [NormedAddCommGrou
     have h2 : ((0 : ℝ), (0 : ℝ × E → E) z) = 0 := rfl
     simp only [h2, map_zero, add_zero, smul_eq_mul, mul_comm]
   rw [weakForm_add_const_mul hu.1 hv.1 hA, hu.2 φ, hv.2 φ, h1, h1, h1, neg_one_mul,
-    ← sub_eq_add_neg, ← integral_sub (integrable_testFunction_smul φ hf).restrict
-      (integrable_testFunction_smul φ hf').restrict]
+    ← sub_eq_add_neg, ← integral_sub (TestFunction.integrable_smul φ hf).restrict
+      (TestFunction.integrable_smul φ hf').restrict]
   refine integral_congr_ae (.of_forall fun z ↦ ?_)
   simp only [Pi.sub_apply, smul_sub]
 

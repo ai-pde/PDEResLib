@@ -57,7 +57,7 @@ noncomputable def pd (i : Fin d) (f : E → ℝ) (x : E) : ℝ :=
 
 /-- The topological support of `pd i f` is contained in the topological support of `f`. -/
 theorem tsupport_pd_subset (i : Fin d) (f : E → ℝ) : tsupport (pd i f) ⊆ tsupport f :=
-  tsupport_dirDeriv_subset f _
+  tsupport_fderiv_apply_subset ℝ _
 
 /-- If `x` lies outside the topological support of `f`, then `pd i f x` vanishes. -/
 theorem pd_eq_zero_of_notMem_tsupport {i : Fin d} {f : E → ℝ} {x : E} (hx : x ∉ tsupport f) :
@@ -68,7 +68,7 @@ theorem pd_eq_zero_of_notMem_tsupport {i : Fin d} {f : E → ℝ} {x : E} (hx : 
 support. -/
 theorem hasCompactSupport_pd {f : E → ℝ} (hf : HasCompactSupport f) (i : Fin d) :
     HasCompactSupport (pd i f) :=
-  hasCompactSupport_dirDeriv hf _
+  hf.fderiv_apply ℝ _
 
 /-- If `f` is of differentiability order `n + 1`, then the partial derivative of `f` in direction
 `i` is of differentiability order `n`. -/

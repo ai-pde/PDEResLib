@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Euclidean.Norm
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Euclidean.Distributional
 import Mathlib.Analysis.Calculus.Deriv.Pi
 
@@ -305,25 +306,5 @@ theorem mul_enorm_le_sum_sqrt_setLIntegral_Icc_iteratedFDeriv [CompleteSpace F]
     _ ≤ _ := by
         gcongr with T
         exact lintegral_le_sqrt_lintegral_sq hvol (hW.mul (hm T)).aemeasurable
-
-/-! ### From coordinate derivatives to `iteratedFDeriv` -/
-
-/-- The norm of a multilinear map on `EuclideanSpace ℝ ι` is at most the sum of the norms of its
-values on tuples of standard basis vectors. -/
-theorem _root_.ContinuousMultilinearMap.norm_le_sum_norm_apply_single {n : ℕ}
-    (M : ContinuousMultilinearMap ℝ (fun _ : Fin n ↦ EuclideanSpace ℝ ι) F) :
-    ‖M‖ ≤ ∑ r : Fin n → ι, ‖M fun k ↦ EuclideanSpace.single (r k) 1‖ := by
-  refine M.opNorm_le_bound (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _) fun v ↦ ?_
-  have hv : v = fun k ↦ ∑ j, v k j • EuclideanSpace.single j (1 : ℝ) := funext fun k ↦ by
-    simpa using ((EuclideanSpace.basisFun ι ℝ).sum_repr (v k)).symm
-  calc ‖M v‖ = ‖M fun k ↦ ∑ j, v k j • EuclideanSpace.single j (1 : ℝ)‖ := by rw [← hv]
-    _ = ‖∑ r : Fin n → ι, (∏ k, v k (r k)) • M fun k ↦ EuclideanSpace.single (r k) 1‖ := by
-        rw [M.map_sum]; simp_rw [M.map_smul_univ]
-    _ ≤ ∑ r : Fin n → ι, (∏ k, ‖v k‖) * ‖M fun k ↦ EuclideanSpace.single (r k) 1‖ := by
-        refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun r _ ↦ ?_)
-        rw [norm_smul, norm_prod]
-        gcongr with k
-        exact PiLp.norm_apply_le (v k) (r k)
-    _ = _ := by rw [Finset.sum_mul]; simp_rw [mul_comm]
 
 end PDEResLib

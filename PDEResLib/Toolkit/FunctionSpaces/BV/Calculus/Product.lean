@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.Calculus.Convex.ConvexAE
 import PDEResLib.Toolkit.FunctionSpaces.BV.Gradient.Convergence
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChangeOfVariables.Lipschitz
 import Mathlib.Analysis.Calculus.Gradient.Basic
@@ -121,21 +122,14 @@ theorem HSHom.continuous_eval_uncurry : Continuous fun p : E × HSHom E F ↦ HS
   rw [h]
   exact ((HSHom.ofCLM E F).symm.continuous.comp continuous_snd).clm_apply continuous_fst
 
-/-- The gradient of a function is a Borel function. -/
-theorem measurable_gradient (f : E → ℝ) : Measurable (∇ f) := by
-  have h1 : Measurable (fderiv ℝ f) := measurable_fderiv ℝ f
-  have h2 : Measurable fun ℓ : E →L[ℝ] ℝ ↦ (InnerProductSpace.toDual ℝ E).symm ℓ :=
-    (InnerProductSpace.toDual ℝ E).symm.continuous.measurable
-  have h3 : Measurable fun x ↦ (InnerProductSpace.toDual ℝ E).symm (fderiv ℝ f x) := h2.comp h1
-  exact h3
-
 omit [FiniteDimensional ℝ F] in
 /-- The contraction of a test field with the gradient of a Lipschitz function is measurable and
 bounded. -/
 private theorem aestronglyMeasurable_eval_gradient {ν : Measure E} (f : E → ℝ)
     (Φ : 𝓓(Ω, HSHom E F)) :
     AEStronglyMeasurable (fun x ↦ HSHom.eval (∇ f x) (Φ x)) ν := by
-  have h1 : AEStronglyMeasurable (∇ f) ν := (measurable_gradient f).aestronglyMeasurable
+  have h1 : AEStronglyMeasurable (∇ f) ν :=
+    (OptimalTransport.measurable_gradient f).aestronglyMeasurable
   have h2 : AEStronglyMeasurable (fun x ↦ Φ x) ν := Φ.continuous.aestronglyMeasurable
   have h3 : AEStronglyMeasurable (fun x ↦ (∇ f x, Φ x)) ν := h1.prodMk h2
   exact (HSHom.continuous_eval_uncurry (E := E) (F := F)).comp_aestronglyMeasurable

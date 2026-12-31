@@ -376,7 +376,7 @@ private theorem integral_smul_comp_toTorus_eq_tsum {ρ : EuclideanSpace ℝ d �
 private theorem hint_testFunction {Ω : Opens (EuclideanSpace ℝ d)} (φ : 𝓓(Ω, ℝ))
     (F : UnitAddTorus d → ℂ) (hF : Integrable F) :
     Integrable fun x ↦ φ x • F (toTorus x) :=
-  integrable_testFunction_smul φ (locallyIntegrableOn_comp_toTorus hF _)
+  TestFunction.integrable_smul φ (locallyIntegrableOn_comp_toTorus hF _)
 
 /-- If `F` is integrable, then `fun x ↦ fderiv ℝ φ x v • F (toTorus x)` is integrable. -/
 private theorem hint_fderiv_testFunction {Ω : Opens (EuclideanSpace ℝ d)} (φ : 𝓓(Ω, ℝ))
@@ -511,7 +511,7 @@ private theorem mul_mFourierCoeff_eq_integral {F : UnitAddTorus d → ℂ} (hF :
     simp only [v, fderiv_mFourier_toTorus_single, Pi.neg_apply, Int.cast_neg, Function.comp_apply,
       H, smul_add, mul_smul_comm]
     ring_nf
-  rw [hL, e2, integral_add (integrable_testFunction_smul χ hloc)
+  rw [hL, e2, integral_add (TestFunction.integrable_smul χ hloc)
     ((hint_testFunction χ H hH).const_mul _), integral_const_mul, hC] at hp
   simp only [hχ] at hp
   linear_combination -hp
@@ -526,7 +526,7 @@ private theorem mFourierCoeff_aux {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1 / 2
   have hH : Integrable H := hG.bdd_mul (mFourier (-m)).continuous.aestronglyMeasurable
     (Eventually.of_forall fun θ ↦ ((mFourier (-m)).norm_coe_le_norm θ).trans_eq mFourier_norm)
   have hint : Integrable fun x ↦ cutoff ε x • H (toTorus x) :=
-    integrable_testFunction_smul (cutoffTest (Ω := ⊤) hε (subset_univ _))
+    TestFunction.integrable_smul (cutoffTest (Ω := ⊤) hε (subset_univ _))
       (locallyIntegrableOn_comp_toTorus hH _)
   change ∫ x, cutoff ε x • H (toTorus x) = _
   rw [integral_smul_comp_toTorus hint (S := cutoffCells) fun x hx ↦

@@ -194,7 +194,7 @@ theorem eq_zero_of_forall_inner_toLpCLM_eq_zero (f : Lp F 2 (μ.restrict Ω))
       ⟨testFunctionToWkpSpace μ Ω 2 k F φ, testFunctionToWkpSpace_mem_WkpZero φ⟩
     have hv := h v
     rw [HkZero.toLpCLM_apply, L2.inner_def] at hv
-    rw [real_inner_comm, ← integral_inner (integrable_testFunction_smul ψ hf).restrict e, ← hv]
+    rw [real_inner_comm, ← integral_inner (TestFunction.integrable_smul ψ hf).restrict e, ← hv]
     refine integral_congr_ae ?_
     filter_upwards [coeFn_testFunctionToWkpSpace (μ := μ) (p := 2) (k := k) φ] with x hx
     change ⟪e, ψ x • f x⟫ = ⟪f x, (testFunctionToWkpSpace μ Ω 2 k F φ : E → F) x⟫

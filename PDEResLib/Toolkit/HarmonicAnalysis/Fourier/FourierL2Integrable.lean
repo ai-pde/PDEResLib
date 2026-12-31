@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Distribution.Tempered
 import Mathlib.Analysis.Fourier.LpSpace
 
 /-!
@@ -84,34 +85,17 @@ theorem continuous_fourierInv_of_integrable {F : V → E} (hF : Integrable F) :
   VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
     (by simp only [LinearMap.neg_apply, innerₗ_apply_apply]; fun_prop) hF
 
-/-- `‖𝓕 F x‖ ≤ ∫ ‖F‖`. -/
-theorem norm_fourier_le (F : V → E) (x : V) : ‖𝓕 F x‖ ≤ ∫ ξ, ‖F ξ‖ :=
-  VectorFourier.norm_fourierIntegral_le_integral_norm _ _ _ _ _
-
 /-- `‖𝓕⁻ F x‖ ≤ ∫ ‖F‖`. -/
 theorem norm_fourierInv_le (F : V → E) (x : V) : ‖𝓕⁻ F x‖ ≤ ∫ ξ, ‖F ξ‖ :=
   VectorFourier.norm_fourierIntegral_le_integral_norm _ _ _ _ _
 
 end Bounds
 
-/-- Two locally integrable functions with the same integrals against all complex Schwartz
-functions agree a.e. -/
-theorem ae_eq_of_integral_schwartz_mul_eq {f g : V → ℂ} (hf : LocallyIntegrable f)
-    (hg : LocallyIntegrable g) (h : ∀ φ : 𝓢(V, ℂ), ∫ x, φ x * f x = ∫ x, φ x * g x) :
-    f =ᵐ[volume] g := by
-  refine ae_eq_of_integral_contDiff_smul_eq hf hg fun ψ hψ hψs ↦ ?_
-  have hψC : HasCompactSupport (fun x ↦ (ψ x : ℂ)) :=
-    hψs.comp_left (map_zero Complex.ofRealCLM)
-  have hψD : ContDiff ℝ ∞ (fun x ↦ (ψ x : ℂ)) := Complex.ofRealCLM.contDiff.comp hψ
-  have := h (hψC.toSchwartzMap hψD)
-  simp only [Complex.real_smul]
-  exact this
-
 /-- **The `L²` inverse Fourier transform of an integrable `L²` function is the Fourier
 integral**, almost everywhere. -/
 theorem coeFn_fourierInv_ae_eq (F : Lp ℂ 2 (volume : Measure V)) (hF : Integrable (F : V → ℂ)) :
     ((𝓕⁻ F : Lp ℂ 2 (volume : Measure V)) : V → ℂ) =ᵐ[volume] 𝓕⁻ (F : V → ℂ) := by
-  refine ae_eq_of_integral_schwartz_mul_eq ((Lp.memLp _).locallyIntegrable one_le_two)
+  refine PDEResLib.ae_eq_of_integral_schwartz_smul_eq ((Lp.memLp _).locallyIntegrable one_le_two)
     (continuous_fourierInv_of_integrable hF).locallyIntegrable fun φ ↦ ?_
   have h1 : ((𝓕⁻ F : Lp ℂ 2 (volume : Measure V)) : 𝓢'(V, ℂ)) φ =
       ∫ x, φ x • ((𝓕⁻ F : Lp ℂ 2 (volume : Measure V)) : V → ℂ) x :=
@@ -121,7 +105,7 @@ theorem coeFn_fourierInv_ae_eq (F : Lp ℂ 2 (volume : Measure V)) (hF : Integra
   have h3 : (𝓕⁻ (F : 𝓢'(V, ℂ))) φ = (F : 𝓢'(V, ℂ)) (𝓕⁻ φ) := rfl
   have h4 : (F : 𝓢'(V, ℂ)) (𝓕⁻ φ) = ∫ x, (𝓕⁻ φ : 𝓢(V, ℂ)) x • (F : V → ℂ) x :=
     Lp.toTemperedDistribution_apply _ _
-  simp only [smul_eq_mul] at h1 h4
+  simp only [smul_eq_mul] at h4
   rw [← h1, h2, h3, h4, fourierInv_coe]
   exact integral_fourierInv_mul_eq φ.integrable hF
 
@@ -129,7 +113,7 @@ theorem coeFn_fourierInv_ae_eq (F : Lp ℂ 2 (volume : Measure V)) (hF : Integra
 almost everywhere. -/
 theorem coeFn_fourier_ae_eq (F : Lp ℂ 2 (volume : Measure V)) (hF : Integrable (F : V → ℂ)) :
     ((𝓕 F : Lp ℂ 2 (volume : Measure V)) : V → ℂ) =ᵐ[volume] 𝓕 (F : V → ℂ) := by
-  refine ae_eq_of_integral_schwartz_mul_eq ((Lp.memLp _).locallyIntegrable one_le_two)
+  refine PDEResLib.ae_eq_of_integral_schwartz_smul_eq ((Lp.memLp _).locallyIntegrable one_le_two)
     (continuous_fourier_of_integrable hF).locallyIntegrable fun φ ↦ ?_
   have h1 : ((𝓕 F : Lp ℂ 2 (volume : Measure V)) : 𝓢'(V, ℂ)) φ =
       ∫ x, φ x • ((𝓕 F : Lp ℂ 2 (volume : Measure V)) : V → ℂ) x :=
@@ -139,7 +123,7 @@ theorem coeFn_fourier_ae_eq (F : Lp ℂ 2 (volume : Measure V)) (hF : Integrable
   have h3 : (𝓕 (F : 𝓢'(V, ℂ))) φ = (F : 𝓢'(V, ℂ)) (𝓕 φ) := rfl
   have h4 : (F : 𝓢'(V, ℂ)) (𝓕 φ) = ∫ x, (𝓕 φ : 𝓢(V, ℂ)) x • (F : V → ℂ) x :=
     Lp.toTemperedDistribution_apply _ _
-  simp only [smul_eq_mul] at h1 h4
+  simp only [smul_eq_mul] at h4
   rw [← h1, h2, h3, h4, fourier_coe]
   exact integral_fourier_mul_eq φ.integrable hF
 

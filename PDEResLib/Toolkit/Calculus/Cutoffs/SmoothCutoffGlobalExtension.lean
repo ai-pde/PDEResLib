@@ -127,10 +127,4 @@ theorem iteratedFDeriv_four_apply_const {f : E → ℝ} (hf : ContDiff ℝ 4 f) 
   rw [iteratedFDeriv_succ_apply_const hf, iteratedFDeriv_succ_apply_const h3,
     iteratedFDeriv_two_apply_const h2]
 
-omit [FiniteDimensional ℝ E] in
-/-- A directional derivative of a `C^{n+1}` function is `Cⁿ`. -/
-theorem contDiff_fderiv_apply {f : E → ℝ} {n : WithTop ℕ∞} (hf : ContDiff ℝ (n + 1) f) (e : E) :
-    ContDiff ℝ n (fun y ↦ fderiv ℝ f y e) :=
-  (hf.fderiv_right le_rfl).clm_apply contDiff_const
-
 end PDEResLib

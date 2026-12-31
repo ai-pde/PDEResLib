@@ -556,7 +556,7 @@ theorem integral_slice_inner_gradient_poissonExtension
         (FourierL2.continuous_fourier_of_integrable (hf i)).star.aestronglyMeasurable
         (ae_of_all _ fun ξ ↦ ?_)
       rw [RCLike.norm_conj]
-      exact FourierL2.norm_fourier_le _ _
+      exact Real.norm_fourier_le_integral_norm _ _
   · have hfc : Integrable (fun x ↦ starRingEnd ℂ (f i x)) := by
       have h := Complex.conjCLE.toContinuousLinearMap.integrable_comp (hf i)
       simpa only [ContinuousLinearEquiv.coe_coe, Complex.conjCLE_apply] using h

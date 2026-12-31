@@ -24,16 +24,6 @@ namespace AnnularCutoff
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   [MeasurableSpace V] [BorelSpace V] {η : ℝ → ℝ}
 
-/-- `v ↦ 𝐞(⟪v, x⟫) • F v` is integrable for integrable `F`. -/
-theorem integrable_fourierChar_smul {F : V → ℂ} (hF : Integrable F) (x : V) :
-    Integrable fun v : V ↦ (𝐞 ⟪v, x⟫ : Circle) • F v := by
-  have hcont : Continuous fun w : V ↦ ((𝐞 ⟪w, x⟫ : Circle) : ℂ) :=
-    continuous_subtypeVal.comp
-      (Real.continuous_fourierChar.comp (continuous_id.inner continuous_const))
-  refine hF.norm.mono' (hcont.aestronglyMeasurable.smul hF.aestronglyMeasurable)
-    (Eventually.of_forall fun v ↦ ?_)
-  rw [Circle.smul_def, smul_eq_mul, norm_mul, Circle.norm_coe, one_mul]
-
 omit [FiniteDimensional ℝ V] [BorelSpace V] [InnerProductSpace ℝ V] [MeasurableSpace V] in
 /-- `Ψ_ε(w) = 1` for all sufficiently small `ε > 0`, when `w ≠ 0`. -/
 theorem eventually_cutoff_eq_one (hη : IsProfile η) {w : V} (hw : w ≠ 0) :

@@ -27,7 +27,7 @@ Finally, the identity is transferred to Fourier representatives: if `𝓕u` is t
 function `g` (`𝓕u(φ) = ∫ φ g`) and `𝓕w = Q · 𝓕u` with `Q` of temperate growth, then any locally
 integrable representative `h` of `𝓕w` equals `Q g` almost everywhere
 (`TemperedConstCoeff.ae_eq_mul_of_fourier_eq_smulLeftCLM`), by uniqueness of distributions induced
-by locally integrable functions (`FourierL2.ae_eq_of_integral_schwartz_mul_eq`).
+by locally integrable functions (`PDEResLib.ae_eq_of_integral_schwartz_smul_eq`).
 -/
 
 open MeasureTheory SchwartzMap Real Finset EllipticSymbol
@@ -227,8 +227,9 @@ theorem ae_eq_mul_of_fourier_eq_smulLeftCLM {u w : 𝓢'(E, ℂ)} {g h : E → �
     {Q : E → ℂ} (hQ : Q.HasTemperateGrowth)
     (hw : 𝓕 w = TemperedDistribution.smulLeftCLM ℂ Q (𝓕 u)) :
     h =ᵐ[volume] fun ξ ↦ Q ξ * g ξ := by
-  refine FourierL2.ae_eq_of_integral_schwartz_mul_eq hhl
+  refine PDEResLib.ae_eq_of_integral_schwartz_smul_eq hhl
     (locallyIntegrable_mul_of_hasTemperateGrowth hQ hgl) fun φ ↦ ?_
+  simp only [smul_eq_mul]
   rw [← hh, hw, smulLeftCLM_fourier_apply hg hQ]
 
 end TemperedConstCoeff

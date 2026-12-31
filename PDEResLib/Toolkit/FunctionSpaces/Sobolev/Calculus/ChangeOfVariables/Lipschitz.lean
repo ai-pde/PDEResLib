@@ -102,7 +102,7 @@ theorem hasWeakFDeriv_of_locallyLipschitzOn {W : Opens E} {f : E → F} {Df : E 
   rw [SeparatingDual.eq_iff_forall_dual_eq (R := ℝ)]
   intro ℓ
   rw [map_neg, ← ℓ.integral_comp_comm (integrable_fderiv_testFunction_smul φ v hfi),
-    ← ℓ.integral_comp_comm (integrable_testFunction_smul φ hDfvi)]
+    ← ℓ.integral_comp_comm (TestFunction.integrable_smul φ hDfvi)]
   simp only [map_smul, smul_eq_mul]
   -- the real-valued identity, via a Lipschitz extension of `ℓ ∘ f`
   set K := tsupport (φ : E → ℝ)

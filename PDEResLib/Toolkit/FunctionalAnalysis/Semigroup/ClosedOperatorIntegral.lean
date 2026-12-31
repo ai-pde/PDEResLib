@@ -40,11 +40,11 @@ def IsClosedOperator (D : Submodule ℝ X) (A : D →ₗ[ℝ] X) : Prop :=
 variable [CompleteSpace X] {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
 /-- **Integrals of functions valued in a closed subspace stay in the subspace.** -/
-theorem integral_mem_of_isClosed {G : Submodule ℝ (X × X)} (hG : IsClosed (G : Set (X × X)))
-    {Φ : α → X × X} (hΦ : Integrable Φ μ) (hmem : ∀ᵐ t ∂μ, Φ t ∈ G) :
+theorem integral_mem_of_isClosed {G : Submodule ℝ X} (hG : IsClosed (G : Set X))
+    {Φ : α → X} (hΦ : Integrable Φ μ) (hmem : ∀ᵐ t ∂μ, Φ t ∈ G) :
     (∫ t, Φ t ∂μ) ∈ G := by
-  have : IsClosed (G : Set (X × X)) := hG
-  let π : (X × X) →L[ℝ] ((X × X) ⧸ G) := ⟨G.mkQ, Submodule.continuous_mkQ G⟩
+  have : IsClosed (G : Set X) := hG
+  let π : X →L[ℝ] (X ⧸ G) := ⟨G.mkQ, Submodule.continuous_mkQ G⟩
   have hπ : ∀ p, π p = G.mkQ p := fun p ↦ rfl
   have h1 : ∫ t, π (Φ t) ∂μ = π (∫ t, Φ t ∂μ) := π.integral_comp_comm hΦ
   have h2 : ∫ t, π (Φ t) ∂μ = 0 := by

@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionSpaces.TimeDependent.JointLp
 import Mathlib.Analysis.InnerProductSpace.Laplacian
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
@@ -10,8 +11,9 @@ Distributional formulations of evolution equations on `(0,T) × ℝⁿ` test aga
 pass between the space-time formulation and the semigroup (`L²`-valued) formulation:
 
 * the time slices `φ(t,·)` are compactly supported (uniformly, in `xSupport φ = π₂(supp φ)`),
-  continuous and in every `L^p` (`SpaceTimeTest.hasCompactSupport_slice`,
-  `SpaceTimeTest.memLp_slice`), with `L¹` norms bounded uniformly in `t`
+  continuous and in every `L^p` (`PDEResLib.TimeDependent.hasCompactSupport_prodMk_left`,
+  `PDEResLib.TimeDependent.memLp_prodMk_left_of_hasCompactSupport`), with `L¹` norms bounded
+  uniformly in `t`
   (`SpaceTimeTest.integral_norm_slice_le`);
 * **continuity of the slices in `L²`**: `t ↦ φ(t,·) ∈ L²(ℝⁿ)` is continuous for continuous
   compactly supported `φ` (`SpaceTimeTest.continuous_toLp_slice`, by uniform continuity);
@@ -51,24 +53,11 @@ theorem eq_zero_of_notMem_xSupport (t : ℝ) {x : EuclideanSpace ℝ (Fin n)} (h
   by_contra h
   exact hx ⟨(t, x), subset_tsupport _ h, rfl⟩
 
-/-- The time slices of a compactly supported function have compact support. -/
-theorem hasCompactSupport_slice (hφc : HasCompactSupport φ) (t : ℝ) :
-    HasCompactSupport fun x ↦ φ (t, x) :=
-  HasCompactSupport.intro (isCompact_xSupport hφc) fun _ hx ↦ eq_zero_of_notMem_xSupport t hx
-
-/-- The time slices of a continuous function are continuous. -/
-theorem continuous_slice (hφ : Continuous φ) (t : ℝ) : Continuous fun x ↦ φ (t, x) :=
-  hφ.comp (continuous_const.prodMk continuous_id)
-
-/-- The time slices of a continuous, compactly supported function are in every `L^p`. -/
-theorem memLp_slice (hφ : Continuous φ) (hφc : HasCompactSupport φ) (t : ℝ) (p : ℝ≥0∞) :
-    MemLp (fun x ↦ φ (t, x)) p volume :=
-  (continuous_slice hφ t).memLp_of_hasCompactSupport (hasCompactSupport_slice hφc t)
-
 /-- The time slices of a continuous, compactly supported function are integrable. -/
 theorem integrable_slice (hφ : Continuous φ) (hφc : HasCompactSupport φ) (t : ℝ) :
     Integrable fun x ↦ φ (t, x) :=
-  (continuous_slice hφ t).integrable_of_hasCompactSupport (hasCompactSupport_slice hφc t)
+  hφ.curry_right.integrable_of_hasCompactSupport
+    (PDEResLib.TimeDependent.hasCompactSupport_prodMk_left hφc t)
 
 /-- A continuous compactly supported function is bounded. -/
 theorem exists_bound (hφ : Continuous φ) (hφc : HasCompactSupport φ) :
@@ -103,7 +92,8 @@ theorem integral_norm_slice_le (hφ : Continuous φ) (hφc : HasCompactSupport �
 /-- **The slices are continuous in `L²`**: for continuous compactly supported `φ`, the map
 `t ↦ φ(t,·) ∈ L²(ℝⁿ)` is continuous. -/
 theorem continuous_toLp_slice (hφ : Continuous φ) (hφc : HasCompactSupport φ) :
-    Continuous fun t ↦ (memLp_slice hφ hφc t 2).toLp _ := by
+    Continuous fun t ↦ (PDEResLib.TimeDependent.memLp_prodMk_left_of_hasCompactSupport
+      (ν := volume) (p := 2) hφ hφc t).toLp _ := by
   refine Metric.continuous_iff.2 fun t ε hε ↦ ?_
   set K := xSupport φ with hK
   have hKfin : volume K ≠ ⊤ := (isCompact_xSupport hφc).measure_lt_top.ne

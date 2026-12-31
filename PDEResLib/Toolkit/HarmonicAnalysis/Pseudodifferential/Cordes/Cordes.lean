@@ -128,10 +128,11 @@ private theorem exists_memLp_two_of_schwartz_pairing {q : E → ℂ} (hq : Conti
       (RCLike.continuous_conj.comp_aestronglyMeasurable (Lp.aestronglyMeasurable u))
       (Eventually.of_forall fun x ↦ (RCLike.norm_conj (u x)).symm)
   have he : q =ᵐ[volume] (fun x ↦ conj (u x)) := by
-    refine FourierL2.ae_eq_of_integral_schwartz_mul_eq hq.locallyIntegrable
+    refine PDEResLib.ae_eq_of_integral_schwartz_smul_eq hq.locallyIntegrable
       (hU.locallyIntegrable one_le_two) fun f ↦ ?_
     have h := LinearMap.extendOfNorm_eq (f := T) denseRange_schwartzToL2 ⟨B, hB⟩ f
     change S (schwartzToL2 f) = ∫ x, f x * q x at h
+    simp only [smul_eq_mul]
     rw [← h, ← hu, InnerProductSpace.toDual_apply_apply, MeasureTheory.L2.inner_def]
     apply integral_congr_ae
     filter_upwards [f.coeFn_toLp two_ne_zero volume] with x hx

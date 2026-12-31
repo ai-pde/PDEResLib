@@ -11,20 +11,18 @@ Used by `PDE.Methods.Galerkin.Parabolic.LimitPassage`. -/
 
 open MeasureTheory ENNReal Filter Topology NNReal
 
-/-- If the inner products with every vector converge, then every continuous linear functional
-converges. -/
-lemma clm_tendsto_of_tendsto_inner
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    (Λ : E →L[ℝ] ℝ) {xseq : ℕ → E} {x : E}
-    (hweak : ∀ ψ : E, Tendsto (fun n ↦ inner ℝ (xseq n) ψ) atTop (𝓝 (inner ℝ x ψ))) :
-    Tendsto (fun n ↦ Λ (xseq n)) atTop (𝓝 (Λ x)) := by
-  set ψ : E := LinearIsometryEquiv.symm (InnerProductSpace.toDual ℝ E) Λ with hψ
-  have hΛ : ∀ y : E, Λ y = inner ℝ y ψ := by
-    intro y
-    rw [hψ, real_inner_comm]
-    exact Eq.symm InnerProductSpace.toDual_symm_apply
-  simp_rw [hΛ]
-  exact hweak ψ
+/-- On a real Hilbert space a continuous linear functional is sequentially weakly continuous:
+if `xₙ ⇀ a` weakly (`⟪xₙ, ψ⟫ → ⟪a, ψ⟫` for all `ψ`), then `Ψ xₙ → Ψ a`.  Proof: Riesz-represent
+`Ψ` and test the weak convergence against the representative.  Kept abstract over `E` so
+`InnerProductSpace.toDual` stays cheap (instantiating at concrete Bochner spaces is done later). -/
+lemma clm_tendsto_of_weak {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [CompleteSpace E] (Ψ : E →L[ℝ] ℝ) {x : ℕ → E} {a : E}
+    (h : ∀ ψ : E, Tendsto (fun n ↦ inner ℝ (x n) ψ) atTop (𝓝 (inner ℝ a ψ))) :
+    Tendsto (fun n ↦ Ψ (x n)) atTop (𝓝 (Ψ a)) := by
+  have key : ∀ z : E, Ψ z = inner ℝ z ((InnerProductSpace.toDual ℝ E).symm Ψ) := fun z ↦ by
+    rw [real_inner_comm, InnerProductSpace.toDual_symm_apply]
+  simp only [key]
+  exact h ((InnerProductSpace.toDual ℝ E).symm Ψ)
 
 /-- If `Λ (xₙ) = bₙ → c` and `xₙ ⇀ x` weakly, then `Λ x = c`.  Abstract (no deep types), so it
 absorbs the weak-limit uniqueness step without any heartbeat risk. -/
@@ -34,7 +32,7 @@ lemma weak_limit_eq_of_clm
     (hweak : ∀ ψ : E, Tendsto (fun n ↦ inner ℝ (xseq n) ψ) atTop (𝓝 (inner ℝ x ψ)))
     (hb : Tendsto b atTop (𝓝 c)) (hkey : ∀ n, Λ (xseq n) = b n) :
     Λ x = c :=
-  tendsto_nhds_unique (clm_tendsto_of_tendsto_inner Λ hweak)
+  tendsto_nhds_unique (clm_tendsto_of_weak Λ hweak)
     (Filter.Tendsto.congr (fun n ↦ Eq.symm (hkey n)) hb)
 
 
@@ -63,24 +61,6 @@ lemma fundamental_lemma_cov {T : ℝ} (h : ℝ → ℝ)
   filter_upwards [hres, haeIoo] with x h1 h2
   exact h1 h2
 
-/-- On a real Hilbert space a continuous linear functional is sequentially weakly continuous:
-if `xₙ ⇀ a` weakly (`⟪xₙ, ψ⟫ → ⟪a, ψ⟫` for all `ψ`), then `Ψ xₙ → Ψ a`.  Proof: Riesz-represent
-`Ψ` and test the weak convergence against the representative.  Kept abstract over `E` so
-`InnerProductSpace.toDual` stays cheap (instantiating at concrete Bochner spaces is done later). -/
-lemma clm_tendsto_of_weak {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [CompleteSpace E] (Ψ : E →L[ℝ] ℝ) {x : ℕ → E} {a : E}
-    (h : ∀ ψ : E, Tendsto (fun n ↦ inner ℝ (x n) ψ) atTop (𝓝 (inner ℝ a ψ))) :
-    Tendsto (fun n ↦ Ψ (x n)) atTop (𝓝 (Ψ a)) := by
-  have key : ∀ z : E, Ψ z = inner ℝ z ((InnerProductSpace.toDual ℝ E).symm Ψ) := fun z ↦ by
-    rw [real_inner_comm, InnerProductSpace.toDual_symm_apply]
-  simp only [key]
-  exact h ((InnerProductSpace.toDual ℝ E).symm Ψ)
-
-/-- Finiteness of the restricted time measure on `[0,T]`. -/
-instance isFiniteMeasure_restrict_Icc {T : ℝ} :
-    IsFiniteMeasure (volume.restrict (Set.Icc (0 : ℝ) T)) :=
-  ⟨by rw [Measure.restrict_apply_univ]; exact measure_Icc_lt_top⟩
-
 /-- int(f*g) = 0 and f not 0, implies g = 0 a.e. -/
 lemma dominated_time_integrable {T : ℝ} (φ h g : ℝ → ℝ) (C : ℝ)
     (hφm : AEStronglyMeasurable φ (volume.restrict (Set.Icc 0 T))) (hφb : ∀ t, |φ t| ≤ C)
@@ -101,10 +81,3 @@ lemma dominated_time_integrable {T : ℝ} (φ h g : ℝ → ℝ) (C : ℝ)
 
 --theorem 3
 
-
-/-- From a squared-norm bound to a norm bound: `‖x‖² ≤ B → ‖x‖ ≤ √B`.  Factored out of the
-three weak-subsequence extractions (guide §17.4). -/
-lemma norm_le_sqrt_of_sq_le {E : Type*} [NormedAddCommGroup E] {x : E} {B : ℝ}
-    (h : ‖x‖ ^ 2 ≤ B) : ‖x‖ ≤ Real.sqrt B :=
-  calc ‖x‖ = Real.sqrt (‖x‖ ^ 2) := (Real.sqrt_sq (norm_nonneg _)).symm
-    _ ≤ Real.sqrt B := Real.sqrt_le_sqrt h

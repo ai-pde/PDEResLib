@@ -208,19 +208,10 @@ lemma abs_delayedProj_sub_self (hδ : 0 ≤ δ) (ht : t ∈ Icc (t0 - h) (t0 + h
   rw [delayedProj, clampI_of_mem ht]
   exact abs_pull_sub_self hδ t
 
-/-- Any point of `uIcc t0 c` is at distance at most `|c - t0|` from `t0`. -/
-lemma abs_sub_center_le_of_mem_uIcc {c s : ℝ} (hs : s ∈ uIcc t0 c) :
-    |s - t0| ≤ |c - t0| := by
-  rw [Set.mem_uIcc] at hs
-  rw [abs_le]
-  rcases hs with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact ⟨by linarith [abs_nonneg (c - t0)], by linarith [le_abs_self (c - t0)]⟩
-  · exact ⟨by linarith [neg_abs_le (c - t0)], by linarith [abs_nonneg (c - t0)]⟩
-
 /-- Points of `uIcc t0 c` lie in `Icc (t0 - h) (t0 + h)` whenever `|c - t0| ≤ h`. -/
 lemma mem_Icc_of_mem_uIcc {c s : ℝ} (hc : |c - t0| ≤ h) (hs : s ∈ uIcc t0 c) :
     s ∈ Icc (t0 - h) (t0 + h) := by
-  have := abs_sub_center_le_of_mem_uIcc hs
+  have := Set.abs_sub_left_of_mem_uIcc hs
   have habs : |s - t0| ≤ h := le_trans this hc
   rw [abs_le] at habs
   constructor <;> linarith [habs.1, habs.2]
@@ -374,13 +365,6 @@ lemma t0_mem : t0 ∈ Icc (t0 - h) (t0 + h) := by
   have := S.h_pos
   constructor <;> linarith
 
-omit [NormedSpace ℝ E] [CompleteSpace E] S in
-/-- If `c ∈ Icc (t0 - h) (t0 + h)` and `d ∈ Icc (t0 - h) (t0 + h)`, then `uIcc c d` is contained
-in `Icc (t0 - h) (t0 + h)`. -/
-lemma uIcc_subset {c d : ℝ} (hc : c ∈ Icc (t0 - h) (t0 + h))
-    (hd : d ∈ Icc (t0 - h) (t0 + h)) : uIcc c d ⊆ Icc (t0 - h) (t0 + h) :=
-  Set.ordConnected_Icc.uIcc_subset hc hd
-
 omit [NormedSpace ℝ E] [CompleteSpace E] in
 /-- Composition with a good curve is integrable on the base interval. -/
 lemma integrableOn_comp {u : ℝ → E} (hu : GoodFun x0 b u) :
@@ -400,7 +384,7 @@ lemma intervalIntegrable_comp {u : ℝ → E} (hu : GoodFun x0 b u) {c d : ℝ}
     IntervalIntegrable (fun s ↦ f s (u s)) volume c d := by
   rw [intervalIntegrable_iff]
   exact (S.integrableOn_comp hu).mono_set
-    (le_trans uIoc_subset_uIcc (IsSetup.uIcc_subset hc hd))
+    (le_trans uIoc_subset_uIcc (Set.uIcc_subset_Icc hc hd))
 
 omit [NormedSpace ℝ E] [CompleteSpace E] in
 /-- If `c ∈ Icc (t0 - h) (t0 + h)` and `d ∈ Icc (t0 - h) (t0 + h)`, then `m` is integrable between
@@ -409,7 +393,7 @@ lemma intervalIntegrable_m {c d : ℝ}
     (hc : c ∈ Icc (t0 - h) (t0 + h)) (hd : d ∈ Icc (t0 - h) (t0 + h)) :
     IntervalIntegrable m volume c d := by
   rw [intervalIntegrable_iff]
-  exact S.m_int.mono_set (le_trans uIoc_subset_uIcc (IsSetup.uIcc_subset hc hd))
+  exact S.m_int.mono_set (le_trans uIoc_subset_uIcc (Set.uIcc_subset_Icc hc hd))
 
 end Basic
 
@@ -457,7 +441,7 @@ lemma integral_m_eq_prim {c d : ℝ} (hc : c ∈ Icc (t0 - h) (t0 + h))
     (∫ s in c..d, m s) = prim t0 h m d - prim t0 h m c := by
   rw [S.prim_sub_eq]
   refine intervalIntegral.integral_congr fun s hs ↦ ?_
-  exact (indicator_of_mem (IsSetup.uIcc_subset hc hd hs) m).symm
+  exact (indicator_of_mem (Set.uIcc_subset_Icc hc hd hs) m).symm
 
 omit [CompleteSpace E] in
 /-- The core estimate: interval integrals of `f (s, u s)` against a good curve
@@ -566,7 +550,7 @@ lemma goodFun_delayOp (hδ : 0 ≤ δ) {u : ℝ → E} (hu : GoodFun x0 b u) :
       congr 1
       refine intervalIntegral.integral_congr fun s hs ↦ ?_
       exact (indicator_of_mem
-        (IsSetup.uIcc_subset S.t0_mem (S.delayedProj_mem_Icc hδ t) hs)
+        (Set.uIcc_subset_Icc S.t0_mem (S.delayedProj_mem_Icc hδ t) hs)
         (fun s' ↦ f s' (u s'))).symm
     rw [heq]
     exact continuous_const.add
@@ -628,7 +612,7 @@ lemma delayIter_agree (hδ : 0 ≤ δ) (j : ℕ) :
         |clampI t0 h s - t0| ≤ j * δ := by
       intro s hs
       have h1 : |s - t0| ≤ |delayedProj t0 h δ t - t0| :=
-        abs_sub_center_le_of_mem_uIcc hs
+        Set.abs_sub_left_of_mem_uIcc hs
       have h2 : |delayedProj t0 h δ t - t0| = max (|clampI t0 h t - t0| - δ) 0 :=
         abs_delayedProj_sub_center hδ t
       have h3 : |s - t0| ≤ j * δ := by
@@ -849,7 +833,7 @@ theorem exists_solution (S : IsSetup t0 h b x0 f m) :
   refine ⟨x, hxcont, hxball, fun t ht ↦ ?_⟩
   -- pass to the limit in the fixed-point identity at the point `t`
   have hsub : Ι t0 t ⊆ Icc (t0 - h) (t0 + h) :=
-    le_trans uIoc_subset_uIcc (IsSetup.uIcc_subset S.t0_mem ht)
+    le_trans uIoc_subset_uIcc (Set.uIcc_subset_Icc S.t0_mem ht)
   -- the delayed projections at `t` converge to `t`
   have hδbase : Tendsto (fun n : ℕ ↦ h / ((n : ℝ) + 1)) atTop (𝓝 0) := by
     have := tendsto_one_div_add_atTop_nhds_zero_nat.const_mul h

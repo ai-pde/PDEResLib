@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.Calculus.Gluing.ForwardInterpolation
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Distribution.TestFunction
 import Mathlib.Analysis.Normed.Module.HahnBanach
@@ -66,13 +67,6 @@ theorem eq_zero_of_support_subset_halfSpace {φ : E → F} (hφ : Continuous φ)
     linarith
   simpa [g] using hsub (mem_Iic.2 le_rfl)
 
-/-- The derivative of `φ` along the line `t ↦ x + t • v`. -/
-theorem hasDerivAt_comp_add_smul {φ : E → F} (hφ : Differentiable ℝ φ) (x v : E) (s : ℝ) :
-    HasDerivAt (fun t : ℝ ↦ φ (x + t • v)) (fderiv ℝ φ (x + s • v) v) s := by
-  have h : HasDerivAt (fun t : ℝ ↦ x + t • v) v s := by
-    simpa using ((hasDerivAt_id s).smul_const v).const_add x
-  exact (hφ _).hasFDerivAt.comp_hasDerivAt s h
-
 variable [CompleteSpace F]
 
 /-- **Pointwise bound along `v`**: if `φ` is `C¹` with support in the slab `{a ≤ ℓ x ≤ b}` and
@@ -92,7 +86,7 @@ theorem enorm_le_setLIntegral_enorm_fderiv {φ : E → F} (hφ : ContDiff ℝ 1 
       (by simp [s₀, hv])
   have hftc : ∫ s in s₀..0, fderiv ℝ φ (x + s • v) v = φ x := by
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (fun s _ ↦ hasDerivAt_comp_add_smul (hφ.differentiable one_ne_zero) x v s)
+      (fun s _ ↦ Toolkit.Calculus.hasDerivAt_line (hφ.differentiable one_ne_zero) x v s)
       (hcont.intervalIntegrable _ _)]
     simp [h0]
   have hs₀ : s₀ ≤ 0 := by rw [hs₀_def]; linarith [hxab.1]

@@ -70,11 +70,6 @@ theorem stronglyMeasurable_integral_kernel [OpensMeasurableSpace F] (ν : Kernel
     StronglyMeasurable fun x ↦ ∫ y, ψ y ∂(ν x) :=
   ψ.continuous.measurable.stronglyMeasurable.integral_kernel
 
-/-- Integrals of a bounded function with respect to a probability measure are bounded. -/
-theorem norm_integral_kernel_le [OpensMeasurableSpace F] (ν : Kernel α F) [IsMarkovKernel ν]
-    (ψ : F →ᵇ ℝ) (x : α) : ‖∫ y, ψ y ∂(ν x)‖ ≤ ‖ψ‖ :=
-  ψ.norm_integral_le_norm _
-
 section Existence
 
 variable [PolishSpace F] [BorelSpace F]
@@ -186,7 +181,7 @@ private theorem exists_subseq_of_isProbabilityMeasure {P : Measure α} [IsProbab
   refine ⟨k, ν, hk, hν, fun φ ψ hφ ↦ ?_⟩
   set Ψ : Z → ℝ := fun z ↦ ∫ y, ψ y ∂(κ z)
   have hΨ : StronglyMeasurable Ψ := stronglyMeasurable_integral_kernel κ ψ
-  have hΨC (z : Z) : ‖Ψ z‖ ≤ ‖ψ‖ := norm_integral_kernel_le κ ψ z
+  have hΨC (z : Z) : ‖Ψ z‖ ≤ ‖ψ‖ := ψ.norm_integral_le_norm (κ z)
   have hψm (n : ℕ) : StronglyMeasurable fun x ↦ ψ (f n x) :=
     ψ.continuous.stronglyMeasurable.comp_measurable (hf n)
   -- test functions `g ∘ T` with `g` bounded continuous

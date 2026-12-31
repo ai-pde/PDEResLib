@@ -92,12 +92,6 @@ theorem measurableSet_gtNorm (ε : ℝ) : MeasurableSet {x : E | ε < ‖x‖} :
   measurableSet_lt measurable_const measurable_norm
 
 omit [FiniteDimensional ℝ E] [Nontrivial E] [BorelSpace E]
-  [(volume : Measure E).IsAddHaarMeasure] [NormedSpace ℝ E] [MeasureSpace E] in
-/-- `(u : E)` is nonzero. -/
-theorem sphere_coe_ne_zero (u : sphere (0 : E) 1) : (u : E) ≠ 0 :=
-  ne_zero_of_mem_sphere one_ne_zero u
-
-omit [FiniteDimensional ℝ E] [Nontrivial E] [BorelSpace E]
   [(volume : Measure E).IsAddHaarMeasure] [MeasureSpace E] in
 /-- If `0 ≤ r`, then the norm of `r • (u : E)` equals `r`. -/
 theorem norm_smul_sphere (u : sphere (0 : E) 1) {r : ℝ} (hr : 0 ≤ r) : ‖r • (u : E)‖ = r := by
@@ -119,7 +113,7 @@ theorem hom_smul_sphere {F : E → ℝ}
     (hhom : ∀ r : ℝ, 0 < r → ∀ x : E, x ≠ 0 → F (r • x) = r ^ (-(dim E : ℝ)) * F x)
     (u : sphere (0 : E) 1) {r : ℝ} (hr : 0 < r) :
     F (r • (u : E)) = r ^ (-(dim E : ℝ)) * F u :=
-  hhom r hr u (sphere_coe_ne_zero u)
+  hhom r hr u (ne_zero_of_mem_unit_sphere u)
 
 omit [FiniteDimensional ℝ E] [Nontrivial E] [BorelSpace E]
   [(volume : Measure E).IsAddHaarMeasure] [MeasureSpace E] in
@@ -135,7 +129,7 @@ omit [FiniteDimensional ℝ E] [Nontrivial E] [BorelSpace E]
 /-- The restriction of `F` to the unit sphere is continuous. -/
 theorem continuous_sphereRestrict {F : E → ℝ} (hfc : ContinuousOn F {0}ᶜ) :
     Continuous (fun u : sphere (0 : E) 1 ↦ F u) :=
-  hfc.comp_continuous continuous_subtypeVal fun u ↦ sphere_coe_ne_zero u
+  hfc.comp_continuous continuous_subtypeVal fun u ↦ ne_zero_of_mem_unit_sphere u
 
 omit [Nontrivial E] in
 /-- The restriction of `F` to the unit sphere is integrable for the surface measure. -/
@@ -226,7 +220,7 @@ theorem integrableOn_abs_mul_norm_closedBall {f : E → ℝ} (hfc : ContinuousOn
     · have hx : r • (u : E) ∈ closedBall (0 : E) a := by
         rw [mem_closedBall_zero_iff, hn]; exact hmem.2
       rw [indicator_of_mem hx, indicator_of_mem hmem, hn,
-        abs_hom hhom r hr u (sphere_coe_ne_zero u)]
+        abs_hom hhom r hr u (ne_zero_of_mem_unit_sphere u)]
       ring
     · have hx : r • (u : E) ∉ closedBall (0 : E) a := by
         rw [mem_closedBall_zero_iff, hn]; exact fun h ↦ hmem ⟨hr, h⟩
@@ -274,7 +268,7 @@ theorem setIntegral_abs_mul_norm_closedBall {f : E → ℝ}
     · have hx : r • (u : E) ∈ closedBall (0 : E) a := by
         rw [mem_closedBall_zero_iff, hn]; exact hmem.2
       rw [indicator_of_mem hx, indicator_of_mem hmem, hn,
-        abs_hom hhom r hr u (sphere_coe_ne_zero u)]
+        abs_hom hhom r hr u (ne_zero_of_mem_unit_sphere u)]
       ring
     · have hx : r • (u : E) ∉ closedBall (0 : E) a := by
         rw [mem_closedBall_zero_iff, hn]; exact fun h ↦ hmem ⟨hr, h⟩

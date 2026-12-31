@@ -427,7 +427,7 @@ theorem conv_eq_fourierInv_mul (f g : Lp ℂ 2 (volume : Measure V)) (x : V) :
 theorem fourier_toLp_fourierInv_ae_eq {H : V → ℂ} (hH : Integrable H) (hu : MemLp (𝓕⁻ H) 2) :
     ftL2 (hu.toLp (𝓕⁻ H)) =ᵐ[volume] H := by
   set ul : Lp ℂ 2 (volume : Measure V) := hu.toLp (𝓕⁻ H) with hul
-  refine FourierL2.ae_eq_of_integral_schwartz_mul_eq
+  refine PDEResLib.ae_eq_of_integral_schwartz_smul_eq
     ((Lp.memLp _).locallyIntegrable one_le_two) hH.locallyIntegrable fun ψ ↦ ?_
   have h1 : ((𝓕 ul : Lp ℂ 2 (volume : Measure V)) : 𝓢'(V, ℂ)) ψ =
       ∫ x, ψ x • ((𝓕 ul : Lp ℂ 2 (volume : Measure V)) : V → ℂ) x :=
@@ -437,7 +437,7 @@ theorem fourier_toLp_fourierInv_ae_eq {H : V → ℂ} (hH : Integrable H) (hu : 
   have h3 : (𝓕 (ul : 𝓢'(V, ℂ))) ψ = (ul : 𝓢'(V, ℂ)) (𝓕 ψ) := rfl
   have h4 : (ul : 𝓢'(V, ℂ)) (𝓕 ψ) = ∫ x, (𝓕 ψ : 𝓢(V, ℂ)) x • (ul : V → ℂ) x :=
     Lp.toTemperedDistribution_apply _ _
-  simp only [smul_eq_mul] at h1 h4
+  simp only [smul_eq_mul] at h1 h4 ⊢
   have h5 : ∫ x, (𝓕 ψ : 𝓢(V, ℂ)) x * (ul : V → ℂ) x =
       ∫ x, 𝓕 (ψ : V → ℂ) x * 𝓕⁻ H x := by
     refine integral_congr_ae ?_

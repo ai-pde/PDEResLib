@@ -204,10 +204,10 @@ private theorem integral_fderiv_smul_comp_eq (hu : HasWeakFDeriv μ Ω u Du) (hG
   have hrhs : Tendsto (fun i ↦ ∫ x, φ x • fderiv ℝ G (w (ns i) x) (Dw (ns i) x v) ∂μ) atTop
       (𝓝 (∫ x, φ x • fderiv ℝ G (u x) (Du x v) ∂μ)) := by
     refine tendsto_integral_smul_of_tendsto_lintegral hφK hB₀
-      (integrable_testFunction_smul φ
+      (TestFunction.integrable_smul φ
         ((ContinuousLinearMap.apply ℝ H v).locallyIntegrableOn_comp hDGu)).1
       (Eventually.of_forall fun i ↦ ?_) ?_
-    · refine (integrable_testFunction_smul (φn (ns i))
+    · refine (TestFunction.integrable_smul (φn (ns i))
         ((((hGw (ns i)).continuousOn_fderiv_of_isOpen (shrinkOpens _ _).isOpen le_rfl).clm_apply
           (continuousOn_const (c := v))).locallyIntegrableOn
             (shrinkOpens _ _).isOpen.measurableSet)).congr (ae_of_all _ fun x ↦ ?_)

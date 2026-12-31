@@ -129,7 +129,8 @@ theorem Cutoff.weakCollision_fourierChar_eq_integral_fourier_kin {K : CollisionK
         (Continuous.aestronglyMeasurable (by fun_prop)) (ae_of_all _ fun η ↦ ?_)).congr
         (ae_of_all _ fun η ↦ by simp only; ring)
       rw [norm_mul]
-      exact mul_le_mul (FourierL2.norm_fourier_le _ _) (FourierL2.norm_fourier_le _ _)
+      exact mul_le_mul (Real.norm_fourier_le_integral_norm _ _)
+        (Real.norm_fourier_le_integral_norm _ _)
         (norm_nonneg _) (integral_nonneg fun _ ↦ norm_nonneg _)
   have hsplit : ∀ p : Vel d × Vel d, ((g p.2 * h p.1 * K.kin ‖p.1 - p.2‖ : ℝ) : ℂ) *
       ((𝐞 (-(⟪p.1, postVel ξ 0 σ⟫ + ⟪p.2, postVelStar ξ 0 σ⟫)) : ℂ) - 𝐞 (-⟪p.1, ξ⟫)) =

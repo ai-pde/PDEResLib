@@ -10,7 +10,7 @@ ODE training problems need.
 * `IsPicardLindelof.exists_forall_hasDerivWithinAt_Icc_mem_closedBall` — the Picard–Lindelöf
   (contraction-mapping) solution, *together with* the information that it stays in the closed
   ball `closedBall x₀ a` on which the hypotheses were verified.
-* `ODE.glue_Icc` — two solutions of the autonomous equation `x' = f x` on adjacent intervals
+* `ODE.glue_Icc` — two solutions of `x' = F t x` on adjacent intervals
   `[a, b]`, `[b, c]` that match at `b` glue to a solution on `[a, c]`.
 * `ODE.exists_forall_hasDerivWithinAt_Icc_of_lipschitzWith`,
   `ODE.exists_forall_hasDerivWithinAt_Ici_of_lipschitzWith` — **global existence** for the
@@ -80,15 +80,15 @@ theorem hasDerivWithinAt_Ici_of_Icc {α : ℝ → E} {α' : E} {a b t : ℝ} (ha
     (h : HasDerivWithinAt α α' (Icc a b) t) : HasDerivWithinAt α α' (Ici t) t :=
   h.mono_of_mem_nhdsWithin (Icc_mem_nhdsWithin_Ici_of_lt hat htb)
 
-/-! ### Gluing solutions of an autonomous equation -/
+/-! ### Gluing solutions -/
 
-/-- **Gluing.**  If `α` solves `x' = f x` on `[a, b]` and `β` solves it on `[b, c]` with
+/-- **Gluing.**  If `α` solves `x' = F t x` on `[a, b]` and `β` solves it on `[b, c]` with
 `α b = β b`, then `γ = α` on `[a, b]`, `γ = β` on `[b, c]` solves it on `[a, c]`. -/
-theorem glue_Icc {f : E → E} {α β : ℝ → E} {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c)
-    (hα : ∀ t ∈ Icc a b, HasDerivWithinAt α (f (α t)) (Icc a b) t)
-    (hβ : ∀ t ∈ Icc b c, HasDerivWithinAt β (f (β t)) (Icc b c) t) (hαβ : α b = β b) :
+theorem glue_Icc {F : ℝ → E → E} {α β : ℝ → E} {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c)
+    (hα : ∀ t ∈ Icc a b, HasDerivWithinAt α (F t (α t)) (Icc a b) t)
+    (hβ : ∀ t ∈ Icc b c, HasDerivWithinAt β (F t (β t)) (Icc b c) t) (hαβ : α b = β b) :
     ∃ γ : ℝ → E, EqOn γ α (Icc a b) ∧ EqOn γ β (Icc b c) ∧
-      ∀ t ∈ Icc a c, HasDerivWithinAt γ (f (γ t)) (Icc a c) t := by
+      ∀ t ∈ Icc a c, HasDerivWithinAt γ (F t (γ t)) (Icc a c) t := by
   set γ : ℝ → E := fun t ↦ if t ≤ b then α t else β t with hγ
   have hγα : EqOn γ α (Icc a b) := fun t ht ↦ by simp [hγ, ht.2]
   have hγβ : EqOn γ β (Icc b c) := by
@@ -100,12 +100,11 @@ theorem glue_Icc {f : E → E} {α β : ℝ → E} {a b c : ℝ} (hab : a ≤ b)
     · simp [hγ, h]
   refine ⟨γ, hγα, hγβ, fun t ht ↦ ?_⟩
   rcases lt_trichotomy t b with htb | htb | htb
-  · -- `t < b`: `γ` agrees with `α` near `t`
-    have hmem : Icc a b ∈ 𝓝[Icc a c] t := by
+  · have hmem : Icc a b ∈ 𝓝[Icc a c] t := by
       refine mem_nhdsWithin.2 ⟨Iio b, isOpen_Iio, htb, ?_⟩
       rintro s ⟨hs1, hs2⟩
       exact ⟨hs2.1, hs1.le⟩
-    have h1 : HasDerivWithinAt α (f (α t)) (Icc a c) t :=
+    have h1 : HasDerivWithinAt α (F t (α t)) (Icc a c) t :=
       (hα t ⟨ht.1, htb.le⟩).mono_of_mem_nhdsWithin hmem
     have hev : γ =ᶠ[𝓝[Icc a c] t] α := by
       filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds htb)] with s hs
@@ -113,22 +112,20 @@ theorem glue_Icc {f : E → E} {α β : ℝ → E} {a b c : ℝ} (hab : a ≤ b)
     have hγt : γ t = α t := by simp [hγ, htb.le]
     rw [hγt]
     exact h1.congr_of_eventuallyEq hev hγt
-  · -- `t = b`: combine the two one-sided derivatives
-    subst htb
-    have h1 : HasDerivWithinAt γ (f (γ t)) (Icc a t) t := by
+  · subst htb
+    have h1 : HasDerivWithinAt γ (F t (γ t)) (Icc a t) t := by
       have := (hα t ⟨hab, le_rfl⟩).congr hγα (hγα ⟨hab, le_rfl⟩)
       rwa [hγα ⟨hab, le_rfl⟩]
-    have h2 : HasDerivWithinAt γ (f (γ t)) (Icc t c) t := by
+    have h2 : HasDerivWithinAt γ (F t (γ t)) (Icc t c) t := by
       have := (hβ t ⟨le_rfl, hbc⟩).congr hγβ (hγβ ⟨le_rfl, hbc⟩)
       rwa [hγβ ⟨le_rfl, hbc⟩]
     have := h1.union h2
     rwa [Icc_union_Icc_eq_Icc hab hbc] at this
-  · -- `t > b`: `γ` agrees with `β` near `t`
-    have hmem : Icc b c ∈ 𝓝[Icc a c] t := by
+  · have hmem : Icc b c ∈ 𝓝[Icc a c] t := by
       refine mem_nhdsWithin.2 ⟨Ioi b, isOpen_Ioi, htb, ?_⟩
       rintro s ⟨hs1, hs2⟩
       exact ⟨(mem_Ioi.1 hs1).le, hs2.2⟩
-    have h1 : HasDerivWithinAt β (f (β t)) (Icc a c) t :=
+    have h1 : HasDerivWithinAt β (F t (β t)) (Icc a c) t :=
       (hβ t ⟨htb.le, ht.2⟩).mono_of_mem_nhdsWithin hmem
     have hev : γ =ᶠ[𝓝[Icc a c] t] β := by
       filter_upwards [mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds htb)] with s hs
@@ -196,7 +193,7 @@ theorem exists_forall_hasDerivWithinAt_Icc_succ_of_lipschitzWith (hf : Lipschitz
     obtain ⟨β, hβ0, hβ⟩ := exists_step_of_lipschitzWith hf (α b) b
     have hab : t₀ ≤ b := by rw [hb]; nlinarith
     have hbc : b ≤ b + h := by linarith
-    obtain ⟨γ, hγα, -, hγ⟩ := glue_Icc hab hbc hα hβ hβ0.symm
+    obtain ⟨γ, hγα, -, hγ⟩ := glue_Icc (F := fun _ ↦ f) hab hbc hα hβ hβ0.symm
     have hc : t₀ + (((n + 1 : ℕ) : ℝ) + 1) * h = b + h := by rw [hb]; push_cast; ring
     refine ⟨γ, ?_, ?_⟩
     · rw [hγα ⟨le_rfl, hab⟩, hα0]

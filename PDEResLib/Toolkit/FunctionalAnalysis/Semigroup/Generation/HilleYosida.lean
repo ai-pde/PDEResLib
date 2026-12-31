@@ -72,40 +72,6 @@ structure HYPowerConditions (A : X →ₗ.[𝕜] X) (M ω : ℝ) : Prop where
   exists_resolvent : ∀ lam : ℝ, ω < lam → ∃ R : X →L[𝕜] X,
     HasRealResolventAt A lam R ∧ ∀ n : ℕ, ‖R ^ n‖ ≤ M / (lam - ω) ^ n
 
-/-! ### Uniformly bounded operator families on a dense set -/
-
-section Dense
-
-omit [NormedSpace 𝕜 X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
-/-- A pointwise Cauchy, uniformly bounded sequence on a dense set is pointwise Cauchy (Banach-space
-version of pde_ai's `StoneTheorem.cauchySeq_apply_of_dense`). -/
-private theorem hy_cauchySeq_apply_of_dense {T : ℕ → X →L[ℝ] X} {C : ℝ} (hT : ∀ n, ‖T n‖ ≤ C)
-    {s : Set X} (hs : Dense s) (h : ∀ z ∈ s, CauchySeq fun n ↦ T n z) (y : X) :
-    CauchySeq fun n ↦ T n y := by
-  rw [Metric.cauchySeq_iff]
-  intro ε hε
-  have hC : 0 ≤ C := (norm_nonneg _).trans (hT 0)
-  have hδ : 0 < ε / (4 * (C + 1)) := by positivity
-  obtain ⟨w, hw, hyw⟩ := hs.exists_dist_lt y hδ
-  rw [dist_eq_norm] at hyw
-  obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.1 (h w hw) (ε / 2) (by positivity)
-  refine ⟨N, fun m hm n hn ↦ ?_⟩
-  have hi := hN m hm n hn
-  rw [dist_eq_norm] at hi ⊢
-  have e1 : ‖T m (y - w)‖ ≤ C * ‖y - w‖ := (T m).le_of_opNorm_le (hT m) _
-  have e2 : ‖T n (w - y)‖ ≤ C * ‖w - y‖ := (T n).le_of_opNorm_le (hT n) _
-  rw [norm_sub_rev] at e2
-  have hC1 : C * ‖y - w‖ ≤ (C + 1) * ‖y - w‖ := by nlinarith [norm_nonneg (y - w)]
-  have hC2 : (C + 1) * ‖y - w‖ < ε / 4 := by
-    rw [lt_div_iff₀ (by positivity : (0:ℝ) < 4 * (C + 1))] at hyw
-    linarith
-  calc ‖T m y - T n y‖ = ‖T m (y - w) + (T m w - T n w) + T n (w - y)‖ := by
-        congr 1; simp only [map_sub]; abel
-    _ ≤ ‖T m (y - w)‖ + ‖T m w - T n w‖ + ‖T n (w - y)‖ := norm_add₃_le
-    _ < ε := by linarith
-
-end Dense
-
 /-! ### The resolvent from the conditions with `M = 1` -/
 
 section ResolventOne
@@ -604,7 +570,7 @@ private theorem cauchySeq_hyU_dom {t : ℝ} (ht : 0 ≤ t) (z : A.domain) :
 /-- If `0 ≤ t`, then the map `fun n ↦ hyU hA n t y` is a Cauchy sequence. -/
 private theorem cauchySeq_hyU {t : ℝ} (ht : 0 ≤ t) (y : X) :
     CauchySeq fun n ↦ hyU hA n t y :=
-  hy_cauchySeq_apply_of_dense (fun n ↦ norm_hyU_le' hA n ht) hA.dense
+  ContinuousLinearMap.cauchySeq_apply_of_dense (fun n ↦ norm_hyU_le' hA n ht) hA.dense
     (fun z hz ↦ cauchySeq_hyU_dom hA ht ⟨z, hz⟩) y
 
 omit [CompleteSpace X] in

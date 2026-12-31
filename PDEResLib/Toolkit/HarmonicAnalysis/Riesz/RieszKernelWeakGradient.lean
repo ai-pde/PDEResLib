@@ -234,13 +234,6 @@ theorem integrable_norm_sub_rpow_neg_mul [Nontrivial V] {a : ℝ} (ha : a < Modu
     rw [norm_mul]
     exact mul_le_mul_of_nonneg_left (hM x) (norm_nonneg _)
 
-/-- Almost every point differs from a given `y`. -/
-theorem ae_ne [Nontrivial V] (y : V) : ∀ᵐ x : V ∂volume, x ≠ y := by
-  have h := (measurePreserving_sub_right (volume : Measure V) y).quasiMeasurePreserving.ae
-    (RieszPotentialFT.ae_ne_zero (V := V))
-  filter_upwards [h] with x hx
-  exact sub_ne_zero.mp hx
-
 /-- **The classical gradient of `‖x‖^{-a}` is its distributional gradient** (`0 ≤ a`,
 `a + 1 < n`): for every `η ∈ C¹_c(V)`, `y, v ∈ V`,
 `∫ ‖x − y‖^{-a} ∂_v η(x) dx = −∫ (−a ‖x − y‖^{-a-2} ⟪x − y, v⟫) η(x) dx`. -/
@@ -266,10 +259,10 @@ theorem integral_norm_sub_rpow_neg_mul_fderiv [Nontrivial V] {a : ℝ} (ha : 0 �
         (continuous_id.sub continuous_const)).mul hη').aestronglyMeasurable
     · exact integrable_norm_sub_rpow_neg_mul han y hη'.norm hη'c.norm
     · intro k
-      filter_upwards [ae_ne y] with x hx
+      filter_upwards [Measure.ae_ne volume y] with x hx
       rw [norm_mul, Real.norm_eq_abs (regKernel _ _ _), abs_of_nonneg (regKernel_nonneg _ _ _)]
       exact mul_le_mul_of_nonneg_right (regKernel_le ha _ (sub_ne_zero.mpr hx)) (norm_nonneg _)
-    · filter_upwards [ae_ne y] with x hx
+    · filter_upwards [Measure.ae_ne volume y] with x hx
       exact ((tendsto_regKernel (sub_ne_zero.mpr hx)).comp hε0).mul_const _
   -- the right-hand sides converge
   have hR : Tendsto (fun k ↦ ∫ x, fderiv ℝ (regKernel a (ε k)) (x - y) v * η x) atTop
@@ -282,7 +275,7 @@ theorem integral_norm_sub_rpow_neg_mul_fderiv [Nontrivial V] {a : ℝ} (ha : 0 �
     · exact integrable_norm_sub_rpow_neg_mul ha' y (continuous_const.mul hη.continuous.norm)
         hηc.norm.mul_left
     · intro k
-      filter_upwards [ae_ne y] with x hx
+      filter_upwards [Measure.ae_ne volume y] with x hx
       rw [norm_mul, Real.norm_eq_abs]
       have := abs_fderiv_regKernel_le ha (hεpos k) (sub_ne_zero.mpr hx) v
       calc |fderiv ℝ (regKernel a (ε k)) (x - y) v| * ‖η x‖
@@ -291,7 +284,7 @@ theorem integral_norm_sub_rpow_neg_mul_fderiv [Nontrivial V] {a : ℝ} (ha : 0 �
         _ = ‖x - y‖ ^ (-(a + 1)) * (a * ‖v‖ * ‖η x‖) := by
             rw [show -(a + 1) = -a - 1 by ring]
             ring
-    · filter_upwards [ae_ne y] with x hx
+    · filter_upwards [Measure.ae_ne volume y] with x hx
       have h1 := (tendsto_fderiv_regKernel (a := a) (sub_ne_zero.mpr hx) v).comp hε0
       refine (h1.mul_const (η x)).congr fun k ↦ ?_
       simp only [Function.comp_apply]

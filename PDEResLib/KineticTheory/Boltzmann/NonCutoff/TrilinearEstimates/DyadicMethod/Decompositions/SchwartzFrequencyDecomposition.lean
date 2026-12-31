@@ -173,8 +173,8 @@ theorem tendsto_signed_fourierInteractionPartialSum_angular_first
       (FourierL2.continuous_fourier_of_integrable g.integrable).measurable
       (FourierL2.continuous_fourier_of_integrable h.integrable).measurable
       (FourierL2.continuous_fourier_of_integrable f.integrable).measurable hhi hfi
-      (integral_nonneg fun _ ↦ norm_nonneg _) (FourierL2.norm_fourier_le Φ)
-      (FourierL2.norm_fourier_le (g : Vel d → ℂ))
+      (integral_nonneg fun _ ↦ norm_nonneg _) (Real.norm_fourier_le_integral_norm Φ)
+      (Real.norm_fourier_le_integral_norm (g : Vel d → ℂ))
     have he := integral_low_mul_eq_fourierInteractionPartialSum χ K'
       (hfwd.angularTruncation ε) hρ (𝓕 Φ) (𝓕 (g : Vel d → ℂ))
         (𝓕 (h : Vel d → ℂ)) (𝓕 (f : Vel d → ℂ)) hi n

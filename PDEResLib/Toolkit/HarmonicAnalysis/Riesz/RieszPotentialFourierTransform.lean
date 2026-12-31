@@ -216,13 +216,6 @@ theorem rieszConst_pos {d α : ℝ} (hα : 0 < α) (hαd : α < d) : 0 < rieszCo
   have h3 : 0 < π ^ (α - d / 2) := Real.rpow_pos_of_pos Real.pi_pos _
   positivity
 
-/-- For almost every `x` with respect to `(volume : Measure V)`, `x` is nonzero. -/
-theorem ae_ne_zero [Nontrivial V] : ∀ᵐ x ∂(volume : Measure V), x ≠ 0 := by
-  rw [ae_iff]
-  have h : {a : V | ¬ a ≠ 0} = {0} := by ext a; simp
-  rw [h]
-  exact measure_singleton 0
-
 section main
 
 variable [Nontrivial V] {α : ℝ}
@@ -377,12 +370,12 @@ theorem integrableOn_f₁ (hα : 0 < α) (φ : 𝓢(V, ℂ)) {x : V} (hx : x ≠
 theorem swap_f₁ (hα : 0 < α) (hαd : α < Module.finrank ℝ V) (φ : 𝓢(V, ℂ)) :
     ∫ x, ∫ t in Ioi (0 : ℝ), f₁ α φ t x = ∫ t in Ioi (0 : ℝ), ∫ x, f₁ α φ t x := by
   refine (integral_integral_swap_Ioi (aestronglyMeasurable_f₁ α φ) ?_ ?_).symm
-  · filter_upwards [ae_ne_zero (V := V)] with x hx
+  · filter_upwards [Measure.ae_ne (volume : Measure V) 0] with x hx
     exact integrableOn_f₁ hα φ hx
   · have hint : Integrable (fun x : V ↦ Real.Gamma (α / 2) * (‖x‖ ^ (-α) * ‖𝓕 (φ : V → ℂ) x‖)) :=
       (integrable_norm_rpow_neg_mul_schwartz hα.le hαd (𝓕 φ)).const_mul _
     refine hint.congr ?_
-    filter_upwards [ae_ne_zero (V := V)] with x hx
+    filter_upwards [Measure.ae_ne (volume : Measure V) 0] with x hx
     exact (integral_norm_f₁_eq hα φ hx).symm
 
 omit [Nontrivial V] in
@@ -429,14 +422,14 @@ theorem integrableOn_f₂ (hαd : α < Module.finrank ℝ V) (φ : 𝓢(V, ℂ))
 theorem swap_f₂ (hα : 0 < α) (hαd : α < Module.finrank ℝ V) (φ : 𝓢(V, ℂ)) :
     ∫ t in Ioi (0 : ℝ), ∫ ξ, f₂ α φ t ξ = ∫ ξ, ∫ t in Ioi (0 : ℝ), f₂ α φ t ξ := by
   refine integral_integral_swap_Ioi (aestronglyMeasurable_f₂ α φ) ?_ ?_
-  · filter_upwards [ae_ne_zero (V := V)] with ξ hξ
+  · filter_upwards [Measure.ae_ne (volume : Measure V) 0] with ξ hξ
     exact integrableOn_f₂ hαd φ hξ
   · have hint : Integrable (fun ξ : V ↦
         (π ^ ((Module.finrank ℝ V : ℝ) / 2) * (Real.Gamma (((Module.finrank ℝ V : ℝ) - α) / 2) *
           π ^ (α - Module.finrank ℝ V))) * (‖ξ‖ ^ (-((Module.finrank ℝ V : ℝ) - α)) * ‖φ ξ‖)) :=
       (integrable_norm_rpow_neg_mul_schwartz (by linarith) (by linarith) φ).const_mul _
     refine hint.congr ?_
-    filter_upwards [ae_ne_zero (V := V)] with ξ hξ
+    filter_upwards [Measure.ae_ne (volume : Measure V) 0] with ξ hξ
     exact (integral_norm_f₂_eq hαd φ hξ).symm
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [Nontrivial V] in
@@ -466,7 +459,7 @@ theorem integral_norm_rpow_neg_mul_fourier (hα : 0 < α) (hαd : α < Module.fi
       ((Real.Gamma (α / 2) : ℝ) : ℂ)⁻¹ * ∫ x, ∫ t in Ioi (0 : ℝ), f₁ α φ t x := by
     rw [← integral_const_mul]
     refine integral_congr_ae ?_
-    filter_upwards [ae_ne_zero (V := V)] with x hx
+    filter_upwards [Measure.ae_ne (volume : Measure V) 0] with x hx
     rw [integral_f₁_eq hα φ hx, ← mul_assoc, inv_mul_cancel₀ hΓ, one_mul]
   -- Steps B–E
   have hB : ∫ x, ∫ t in Ioi (0 : ℝ), f₁ α φ t x = ∫ t in Ioi (0 : ℝ), ∫ ξ, f₂ α φ t ξ := by
@@ -478,7 +471,7 @@ theorem integral_norm_rpow_neg_mul_fourier (hα : 0 < α) (hαd : α < Module.fi
         ∫ ξ, ((‖ξ‖ ^ (α - Module.finrank ℝ V) : ℝ) : ℂ) * φ ξ := by
     rw [swap_f₂ hα hαd φ, ← integral_const_mul]
     refine integral_congr_ae ?_
-    filter_upwards [ae_ne_zero (V := V)] with ξ hξ
+    filter_upwards [Measure.ae_ne (volume : Measure V) 0] with ξ hξ
     exact integral_f₂_t hαd φ hξ
   rw [hA, hB, hC, ← mul_assoc]
   congr 1

@@ -18,7 +18,7 @@ with `φ`", used e.g. for multiplication operators on `Hˢ` with a multiplier `�
 Proof: `∫ (𝓕⁻q) 𝓕ψ = ∫ q ψ` by Fubini (`FourierL2.integral_fourierInv_mul_eq`) and Fourier
 inversion on `𝓢`; hence `φ` and `𝓕⁻q` have the same integrals against all Schwartz functions
 (the Fourier transform is onto `𝓢`), so they agree a.e.
-(`FourierL2.ae_eq_of_integral_schwartz_mul_eq`) and, being continuous, everywhere.
+(`PDEResLib.ae_eq_of_integral_schwartz_smul_eq`) and, being continuous, everywhere.
 
 Also: `exists_norm_le_of_tendsto_cocompact` (a continuous function vanishing at infinity is
 bounded) and `integrable_mul_schwartz` (`φ ψ ∈ L¹` for bounded measurable `φ`, Schwartz `ψ`).
@@ -78,7 +78,7 @@ theorem eq_fourierInv_of_forall_integral_mul_fourier {φ q : V → ℂ} (hc : Co
     (h : ∀ ψ : 𝓢(V, ℂ), ∫ x, φ x * 𝓕 (ψ : V → ℂ) x = ∫ ξ, q ξ * ψ ξ) : φ = 𝓕⁻ q := by
   have hcont : Continuous (𝓕⁻ q) := FourierL2.continuous_fourierInv_of_integrable hq
   refine (hc.ae_eq_iff_eq volume hcont).mp ?_
-  refine FourierL2.ae_eq_of_integral_schwartz_mul_eq hc.locallyIntegrable
+  refine PDEResLib.ae_eq_of_integral_schwartz_smul_eq hc.locallyIntegrable
     hcont.locallyIntegrable fun χ ↦ ?_
   -- write `χ = 𝓕 ψ` with `ψ = 𝓕⁻ χ`
   have hχ : (χ : V → ℂ) = 𝓕 ((𝓕⁻ χ : 𝓢(V, ℂ)) : V → ℂ) := by

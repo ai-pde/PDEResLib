@@ -498,7 +498,7 @@ private theorem integral_indicator_eq_neg_scaled (hv : ℓ v = 1) (ha : 0 < a)
   have hGH : ∀ k, ∫ x, G k x ∂μ = -∫ x, Hk k x ∂μ := fun k ↦ by
     rw [integral_add (integrable_fderiv_testFunction_smul _ w hfl)
       (integrable_fderiv_testFunction_smul _ (S w) hfl),
-      integral_add (integrable_testFunction_smul _ hDw) (integrable_testFunction_smul _ hDRw),
+      integral_add (TestFunction.integrable_smul _ hDw) (TestFunction.integrable_smul _ hDRw),
       (hf.hasWeakLineDeriv w).integral_fderiv_smul_eq,
       (hf.hasWeakLineDeriv (S w)).integral_fderiv_smul_eq,
       neg_add]
@@ -574,8 +574,8 @@ private theorem integral_indicator_eq_neg_scaled (hv : ℓ v = 1) (ha : 0 < a)
   have hHlim : Tendsto (fun k ↦ ∫ x, Hk k x ∂μ) atTop (𝓝 (∫ x, H.indicator
       (fun x ↦ ψ x • Df x w + ψ' x • Df x (S w)) x ∂μ)) := by
     refine tendsto_integral_of_dominated_convergence ((K ∩ H).indicator fun x ↦ C' * ‖Df x‖)
-      (fun k ↦ ((integrable_testFunction_smul _ hDw).add
-        (integrable_testFunction_smul _ hDRw)).aestronglyMeasurable)
+      (fun k ↦ ((TestFunction.integrable_smul _ hDw).add
+        (TestFunction.integrable_smul _ hDRw)).aestronglyMeasurable)
       (IntegrableOn.integrable_indicator (hDfK.norm.const_mul C') hKH)
       (fun k ↦ ae_of_all _ fun x ↦ ?_)
       (ae_of_all _ fun x ↦ ?_)
@@ -656,7 +656,7 @@ theorem HasWeakFDeriv.scaledExtension (hv : ℓ v = 1) (ha : 0 < a)
   rw [setIntegral_fderiv_testFunction_smul_eq_integral, setIntegral_testFunction_smul_eq_integral,
     integral_eq_setIntegral_add_flatScale hv μ ha
       (integrable_fderiv_testFunction_smul φ w hfi),
-    integral_eq_setIntegral_add_flatScale hv μ ha (integrable_testFunction_smul φ (hDw w)),
+    integral_eq_setIntegral_add_flatScale hv μ ha (TestFunction.integrable_smul φ (hDw w)),
     ← integral_indicator hH, ← integral_indicator hH, e₁, e₂]
   exact integral_indicator_eq_neg_scaled hv ha hU hf hfi hDfi φ w
 

@@ -159,10 +159,10 @@ theorem IsC21On.weakForm_eq_dataForm (hu : IsC21On u U) (hU : IsOpen U) (A₀ : 
       ∑ i, spaceFDeriv (spaceFDeriv u) z (A₀ (e i)) (e i) := fun z hz ↦
     Finset.sum_congr rfl fun i _ ↦ hu.spaceFDeriv_symm hU (hQU hz) _ _
   have i1 := (integrable_fderiv_testFunction_smul φ (1, 0) w1.1).restrict (s := (Q : Set (ℝ × E)))
-  have i2 := (integrable_testFunction_smul φ w1.2.1).restrict (s := (Q : Set (ℝ × E)))
+  have i2 := (TestFunction.integrable_smul φ w1.2.1).restrict (s := (Q : Set (ℝ × E)))
   have i3 := fun i ↦ (integrable_fderiv_testFunction_smul φ (0, A₀ (e i)) (w2 i).1).restrict
     (s := (Q : Set (ℝ × E)))
-  have i4 := fun i ↦ (integrable_testFunction_smul φ (w2 i).2.1).restrict
+  have i4 := fun i ↦ (TestFunction.integrable_smul φ (w2 i).2.1).restrict
     (s := (Q : Set (ℝ × E)))
   have e1 : weakForm Q (fun _ ↦ A₀) 0 u (spaceFDeriv u) φ =
       ∫ z in Q, (∑ i, fderiv ℝ φ z (0, A₀ (e i)) • spaceFDeriv u z (e i) -

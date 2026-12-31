@@ -87,10 +87,10 @@ theorem MemW21.isWeakSolution (h : MemW21 T₀ T₁ Ω u Du H ut) (A₀ : E →L
   intro φ
   have hut := h.hasWeakLineDeriv_time
   have iu := (integrable_fderiv_testFunction_smul φ (1, 0) hut.1).integrableOn (s := (Q : Set _))
-  have iut := (integrable_testFunction_smul φ hut.2.1).integrableOn (s := (Q : Set _))
+  have iut := (TestFunction.integrable_smul φ hut.2.1).integrableOn (s := (Q : Set _))
   have iD := fun i ↦ (integrable_fderiv_testFunction_smul φ (0, A₀ (b i))
     (h.memL2H1.hasWeakLineDeriv (b i)).2.1).integrableOn (s := (Q : Set _))
-  have iH := fun i ↦ (integrable_testFunction_smul φ
+  have iH := fun i ↦ (TestFunction.integrable_smul φ
     (h.hasWeakLineDeriv_deriv (b i) (A₀ (b i))).2.1).integrableOn (s := (Q : Set _))
   have h1 : ∀ i, ∫ z in Q, fderiv ℝ φ z (0, A₀ (b i)) • Du z (b i) =
       -∫ z in Q, φ z • H z (b i) (A₀ (b i)) := fun i ↦ by

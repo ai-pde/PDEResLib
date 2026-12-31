@@ -97,7 +97,7 @@ theorem hasWeakLineDeriv_of_forall_apply_orthonormalBasis {E : Type*} [NormedAdd
     HasWeakLineDeriv μ Ω H v K := by
   refine ⟨hH, hK, fun φ ↦ continuousMultilinearMap_ext_orthonormalBasis b fun t ↦ ?_⟩
   have h1 := (integrable_fderiv_testFunction_smul φ v hH).integrableOn (s := (Ω : Set E))
-  have h2 := (integrable_testFunction_smul φ hK).integrableOn (s := (Ω : Set E))
+  have h2 := (TestFunction.integrable_smul φ hK).integrableOn (s := (Ω : Set E))
   have e1 := (ContinuousMultilinearMap.apply ℝ (fun _ : Fin j ↦ E) F
     fun i ↦ b (t i)).integral_comp_comm h1
   have e2 := (ContinuousMultilinearMap.apply ℝ (fun _ : Fin j ↦ E) F

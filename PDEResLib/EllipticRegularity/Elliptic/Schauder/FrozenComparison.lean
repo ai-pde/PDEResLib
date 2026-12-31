@@ -90,7 +90,7 @@ theorem IsWeakSolution.sub_affine (hu : IsWeakSolution Ω A b f F u)
       (volume.restrict (Ω : Set E)) := (hpair hAξ).add (hlb.integrable_mul hφ)
   have i3 : Integrable (fun x ↦ f x * φ x + fderiv ℝ φ x (F x)) (volume.restrict (Ω : Set E)) := by
     refine Integrable.add ?_ (hpair hF)
-    exact ((integrable_testFunction_smul (μ := volume) φ hf).restrict (s := (Ω : Set E))).congr
+    exact ((TestFunction.integrable_smul (μ := volume) φ hf).restrict (s := (Ω : Set E))).congr
       (ae_of_all _ fun x ↦ mul_comm (φ x) (f x))
   have h0 : ∫ x in Ω, fderiv ℝ φ x F₀ = 0 := by
     have h1 := (hasWeakFDeriv_const (μ := volume) (Ω := Ω) (1 : ℝ)).2 F₀

@@ -16,7 +16,7 @@ then the symbol of `P` is elliptic, and `u ∈ H^t`, `P u ∈ H^s` imply `u ∈ 
   order `N − 1`.
 * `isElliptic_diffOpSymbol`: **uniformly elliptic differential operators have elliptic symbols**.
 * `memSobolev_of_diffOp`: elliptic regularity for differential operators with scalar coefficients.
-* `memSobolev_add_two_of_laplacian`: `u ∈ H^t` and `Δ u ∈ H^s` imply `u ∈ H^{s+2}`.
+* `memSobolev_add_two_of_laplacian_of_memSobolev`: `u ∈ H^t` and `Δ u ∈ H^s` imply `u ∈ H^{s+2}`.
 
 ## References
 
@@ -117,8 +117,8 @@ theorem memSobolev_of_diffOp {s : Finset κ} {k : κ → ℕ} (v : ∀ j, Fin (k
   · rwa [pseudodiffOpDistrib_diffOpSymbol v hc hb]
 
 /-- If `u ∈ H^t` for some `t` and `Δ u ∈ H^s`, then `u ∈ H^{s+2}`. -/
-theorem memSobolev_add_two_of_laplacian {s t : ℝ} {u : 𝓢'(E, F)} (hu : MemSobolev t 2 u)
-    (hΔ : MemSobolev s 2 (Δ u)) : MemSobolev (s + 2) 2 u := by
+theorem memSobolev_add_two_of_laplacian_of_memSobolev {s t : ℝ} {u : 𝓢'(E, F)}
+    (hu : MemSobolev t 2 u) (hΔ : MemSobolev s 2 (Δ u)) : MemSobolev (s + 2) 2 u := by
   let e := stdOrthonormalBasis ℝ E
   have h1 : Δ u = ∑ j ∈ Finset.univ, smulLeftCLM F (fun _ : E ↦ (1 : ℂ)) (∂^{![e j, e j]} u) := by
     rw [laplacian_eq_sum e]

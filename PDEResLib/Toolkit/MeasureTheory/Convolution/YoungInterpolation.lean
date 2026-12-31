@@ -31,8 +31,7 @@ convolution for `f ∈ L^p`, `g ∈ L^q`:
 
 * `ae_convolutionExistsAt_bilin` — the defining integral converges for a.e. `x`
   (all exponents in `[1, ∞]`);
-* `aestronglyMeasurable_convolution`, `memLp_convolution_bilin` — `f ∗ g` is a.e. strongly
-  measurable and lies in `L^r`;
+* `memLp_convolution_bilin` — `f ∗ g` lies in `L^r`;
 * `convolution_add_left_ae`, `smul_convolution` — `T_g` is linear on `L¹ + L^{q'}`
   (`ae_convolutionExistsAt_of_memLpSum`).
 -/
@@ -72,15 +71,6 @@ variable {E F E' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddC
   [NormedSpace ℝ F] [NormedAddCommGroup E'] [NormedSpace ℝ E'] (L : E →L[ℝ] F →L[ℝ] E')
 
 /-! ### Measurability and existence of the convolution integral -/
-
-omit [μ.IsAddHaarMeasure] in
-/-- `k ⋆[L] f` is a.e. strongly measurable for a.e. strongly measurable `k`, `f`. -/
-theorem aestronglyMeasurable_convolution [SigmaFinite μ] [μ.IsAddLeftInvariant]
-    {k : G → E} {f : G → F} (hk : AEStronglyMeasurable k μ)
-    (hf : AEStronglyMeasurable f μ) : AEStronglyMeasurable (k ⋆[L, μ] f) μ := by
-  have h := (hk.convolution_integrand L hf).integral_prod_right'
-  refine h.congr (Eventually.of_forall fun x ↦ ?_)
-  rw [convolution_def]
 
 omit [μ.IsAddHaarMeasure] in
 /-- If `t ↦ ‖k t‖ ‖f (x − t)‖` is integrable, the convolution integral `∫ L (k t) (f (x − t)) dt`
@@ -415,7 +405,7 @@ theorem eLpNorm_convolution_le_of_rieszThorin {g : G → ℂ} {q : ℝ≥0∞} (
   have hmeas : ∀ f : G → ℂ, Interpolation.MemLpSum f 1 q' μ →
       AEStronglyMeasurable (f ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g) μ := fun f hf ↦ by
     rw [convolution_mulC_eq]
-    exact aestronglyMeasurable_convolution μ _ hf.aestronglyMeasurable hg.aestronglyMeasurable
+    exact hf.aestronglyMeasurable.convolution _ hg.aestronglyMeasurable
   have hadd : ∀ f f' : G → ℂ, Interpolation.MemLpSum f 1 q' μ → Interpolation.MemLpSum f' 1 q' μ →
       (f + f') ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g =ᵐ[μ]
         f ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g + f' ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g :=

@@ -271,7 +271,7 @@ theorem ofFun_congr {u v : V → ℂ} (hu : MemLp u p volume) (hv : MemLp v p vo
 theorem ofFun_add {u v : V → ℂ} (hu : MemLp u p volume) (hv : MemLp v p volume) :
     ofFun p (hu.add hv) = ofFun p hu + ofFun p hv := by
   rw [ofFun, ofFun, ofFun, MemLp.toLp_add]
-  exact coe_Lp_add _ _
+  exact PDEResLib.coe_lp_add _ _
 
 /-- The distribution of a finite sum of `L^p` functions is the sum of the distributions. -/
 theorem ofFun_sum {ι : Type*} (s : Finset ι) {F : ι → V → ℂ}

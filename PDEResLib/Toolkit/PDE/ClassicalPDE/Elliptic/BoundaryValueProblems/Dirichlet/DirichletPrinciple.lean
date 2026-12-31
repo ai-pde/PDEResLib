@@ -35,6 +35,18 @@ open scoped ENNReal InnerProductSpace Distributions Laplacian LineDeriv
 
 namespace Elliptic
 
+/-- If `∀ t : ℝ, 0 ≤ 2 * t * K + t ^ 2 * M`, then `K` vanishes. -/
+lemma linear_coeff_eq_zero {K M : ℝ} (h : ∀ t : ℝ, 0 ≤ 2 * t * K + t ^ 2 * M) :
+    K = 0 := by
+  by_contra hK
+  have h1 := h 1; have hm1 := h (-1)
+  have hM : 0 < M := by
+    by_contra hM_le; push Not at hM_le; exact hK (by nlinarith)
+  have h2 := h (-K / M)
+  have hsimp : 2 * (-K / M) * K + (-K / M) ^ 2 * M = -(K ^ 2 / M) := by field_simp; ring
+  have hpos : 0 < K ^ 2 / M := div_pos (by positivity) hM
+  linarith
+
 /-! ### The Dirichlet form on a general space -/
 
 section General

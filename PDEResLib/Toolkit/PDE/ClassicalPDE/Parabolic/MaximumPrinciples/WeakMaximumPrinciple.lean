@@ -16,7 +16,8 @@ derivative is `≥ 0` (one-sided at the top edge), contradicting a strict
 subsolution; `ε → 0` removes the strictness.
 
 The spatial second-order facts reuse the elliptic layer
-(`Elliptic.hessian_nsd_at_interior_max`, `Elliptic.fderiv_eq_zero_at_interior_max`
+(`PDEResLib.Laplace.iteratedFDeriv_two_nonpos_of_isLocalMax`,
+`Elliptic.fderiv_eq_zero_at_interior_max`
 from `PDE/Equations/Elliptic/MaximumPrinciples/WeakMaximumPrinciple.lean`).
 
 The Laplacian is spelled through `Elliptic.hessianEntry` (the trace
@@ -92,7 +93,8 @@ private theorem strict_case {U : Set (EuclideanSpace ℝ (Fin n))}
   -- Hessian NSD: spatialLaplacian ≤ 0
   have hslap_nonpos : spatialLaplacian w x₀ t₀ ≤ 0 :=
     Finset.sum_nonpos fun i _ ↦
-      Elliptic.hessian_nsd_at_interior_max (hw_space x₀ hx₀_U t₀ ht₀_Ioc) hslice_max
+      PDEResLib.Laplace.iteratedFDeriv_two_nonpos_of_isLocalMax (hw_space x₀ hx₀_U t₀ ht₀_Ioc)
+        hslice_max
         (EuclideanSpace.single i 1)
   -- (ii) Time: deriv ≥ 0 via left difference quotients
   have htime_nonneg : 0 ≤ deriv (w x₀) t₀ := by

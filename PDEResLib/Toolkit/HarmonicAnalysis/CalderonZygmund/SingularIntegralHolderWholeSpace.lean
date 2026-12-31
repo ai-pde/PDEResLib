@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.TaylorSubtractedExtensionGlobal
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundHormanderCondition
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.ConvolutionL2Fourier
 import PDEResLib.Toolkit.HarmonicAnalysis.Riesz.RieszKernelWeakGradient
@@ -198,14 +199,6 @@ open Heat HomogeneousKernelAnnulus UnitSphereArea
 
 variable {n : ℕ}
 
-/-- `ℝⁿ` is nontrivial for `n ≥ 1`. -/
-theorem nontrivial_E (hn : 1 ≤ n) : Nontrivial (E n) := by
-  have h : (EuclideanSpace.single (⟨0, by omega⟩ : Fin n) (1 : ℝ) : E n) ≠ 0 := by
-    intro h
-    have := congrArg (fun v : E n ↦ v ⟨0, by omega⟩) h
-    simp at this
-  exact nontrivial_of_ne _ _ h
-
 /-- **Near-field bound.** If `‖K(z)‖ ≤ A ‖z‖^{−n}` and `‖φ(w)‖ ≤ M ‖w − c‖^α`, then
 `‖∫_s K(w − c) φ(w) dw‖ ≤ A M σ_n R^α/α` for every `s ⊆ B(c, R)`. -/
 theorem norm_setIntegral_near_le (hn : 1 ≤ n) {K : E n → ℂ} {A : ℝ} (hA0 : 0 ≤ A)
@@ -213,7 +206,7 @@ theorem norm_setIntegral_near_le (hn : 1 ≤ n) {K : E n → ℂ} {A : ℝ} (hA0
     {M : ℝ} (hM0 : 0 ≤ M) {c : E n} {φ : E n → ℂ} (hφ : ∀ w, ‖φ w‖ ≤ M * ‖w - c‖ ^ α)
     {s : Set (E n)} {R : ℝ} (hR : 0 < R) (hs : s ⊆ ball c R) :
     ‖∫ w in s, K (w - c) * φ w‖ ≤ A * M * (unitSphereArea n * (R ^ α / α)) := by
-  have := nontrivial_E hn
+  have := PDEResLib.TaylorSubtractedExtension.nontrivial_euclideanSpace hn
   have hfr : Module.finrank ℝ (E n) = n := finrank_euclideanSpace_fin
   have hpt : ∀ w, ‖K (w - c) * φ w‖ ≤ A * M * ‖w - c‖ ^ (α - n) := by
     intro w
@@ -375,7 +368,7 @@ theorem norm_conv_sub_conv_le (hn : 1 ≤ n) {K : E n → ℂ} (hKd : Differenti
     (x y : E n) :
     ‖ConvolutionL2.conv K f x - ConvolutionL2.conv K f y‖ ≤
       holderConst n α * A * M * ‖x - y‖ ^ α := by
-  have := nontrivial_E hn
+  have := PDEResLib.TaylorSubtractedExtension.nontrivial_euclideanSpace hn
   by_cases hxy : x = y
   · subst hxy
     simp [Real.zero_rpow hα.ne']
@@ -539,7 +532,7 @@ theorem norm_conv_sub_conv_le_of_sphere (hn : 1 ≤ n) {K : E n → ℂ} (hKd : 
     (x y : E n) :
     ‖ConvolutionL2.conv K f x - ConvolutionL2.conv K f y‖ ≤
       holderConst n α * A * M * ‖x - y‖ ^ α := by
-  have := nontrivial_E hn
+  have := PDEResLib.TaylorSubtractedExtension.nontrivial_euclideanSpace hn
   exact norm_conv_sub_conv_le hn hKd hKi hA0 hK1 hK2
     (fun R _ ↦ setIntegral_closedBall_eq_zero_of_sphere hKi hS R) hα hα1 hf hfB hM x y
 

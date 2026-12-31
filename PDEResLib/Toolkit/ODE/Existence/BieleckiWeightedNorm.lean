@@ -50,14 +50,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-! ### Small bridges -/
 
-/-- For `t ∈ [a, b)`, the interval `[a, b]` is a neighbourhood of `t` within `(t, ∞)`. -/
-theorem Icc_mem_nhdsWithin_Ioi_of_mem_Ico {a b t : ℝ} (ht : t ∈ Ico a b) : Icc a b ∈ 𝓝[>] t :=
-  Icc_mem_nhdsGT_of_mem ht
-
 /-- A derivative within `[a, b]` at `t ∈ [a, b)` is a right derivative at `t`. -/
 theorem hasDerivWithinAt_Ioi_of_Icc {α : ℝ → E} {α' : E} {a b t : ℝ} (ht : t ∈ Ico a b)
     (h : HasDerivWithinAt α α' (Icc a b) t) : HasDerivWithinAt α α' (Ioi t) t :=
-  h.mono_of_mem_nhdsWithin (Icc_mem_nhdsWithin_Ioi_of_mem_Ico ht)
+  h.mono_of_mem_nhdsWithin (Icc_mem_nhdsGT_of_mem ht)
 
 /-- A `C¹` function on `[a, ∞)` is differentiable at every `t > a`, with derivative `deriv v t`
 (so `deriv v t` is the genuine derivative, not a junk value). -/

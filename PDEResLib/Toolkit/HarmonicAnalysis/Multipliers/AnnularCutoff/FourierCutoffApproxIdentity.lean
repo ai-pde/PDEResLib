@@ -126,13 +126,6 @@ theorem tendsto_eLpNorm_zero_of_decay [Nontrivial V] {ι : Type*} {l : Filter ι
 
 /-! ### Continuity of `𝓕⁻` of an integrable function -/
 
-/-- If `f` is integrable, then the inverse Fourier transform of `f` is continuous. -/
-theorem continuous_fourierInv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {f : V → E}
-    (hf : Integrable f) : Continuous (𝓕⁻ f) := by
-  rw [Real.fourierInv_eq_fourier_comp_neg]
-  exact VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
-    (by exact continuous_inner (𝕜 := ℝ) (E := V)) hf.comp_neg
-
 /-! ### Leibniz majorants for products with Schwartz functions -/
 
 /-- If `‖D^i ψ‖ ≤ C i` everywhere (`i ≤ N`) and `G` is Schwartz, then `D^N(ψ G)` is integrable with
@@ -328,7 +321,7 @@ private theorem tendsto_eLpNorm_fourierInv_cutoff_sub_hhLp {V : Type u_1} [Norme
   refine tendsto_eLpNorm_zero_of_decay hp hp' ?_
     (M := max ((B' + B) * ∫ w, ‖𝓕 (g : V → ℂ) w‖) M₁) ?_ ?_
   · exact eventually_nhdsWithin_of_forall fun ε hε ↦
-      (continuous_fourierInv (hhint ε hε)).aestronglyMeasurable
+      (FourierL2.continuous_fourierInv_of_integrable (hhint ε hε)).aestronglyMeasurable
   · filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with ε hε x
     refine ⟨(hsup ε hε.1 x).trans (le_max_left _ _), ?_⟩
     rcases le_or_gt ‖x‖ 1 with hx | hx
@@ -477,7 +470,7 @@ theorem tendsto_eLpNorm_fourierInv_cutoff_sub [Nontrivial V] {η : ℝ → ℝ} 
     refine tendsto_eLpNorm_zero_of_decay hp hp' ?_
       (M := max ((B + 1) * ∫ w, ‖𝓕 (g : V → ℂ) w‖) Cℓ) ?_ ?_
     · exact eventually_nhdsWithin_of_forall fun ε hε ↦
-        (continuous_fourierInv (hℓint ε hε)).aestronglyMeasurable
+        (FourierL2.continuous_fourierInv_of_integrable (hℓint ε hε)).aestronglyMeasurable
     · refine eventually_nhdsWithin_of_forall fun ε hε x ↦
         ⟨(hsup ε hε x).trans (le_max_left _ _), ?_⟩
       rcases eq_or_ne x 0 with rfl | hx

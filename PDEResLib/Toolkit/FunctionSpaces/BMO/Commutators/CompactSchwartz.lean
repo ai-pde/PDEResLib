@@ -136,7 +136,7 @@ theorem fourier_mul_fourierInv_eq_conv (φ : 𝓢(𝔼, ℂ)) (F : L²) (ξ : �
   have h1 : (fun x ↦ φ x * (𝓕⁻ (ψ.toLp 2 volume : L²) : L²) x) =ᵐ[volume]
       fun x ↦ φ x * 𝓕⁻ (ψ : 𝔼 → ℂ) x := by
     filter_upwards [FourierL2.coeFn_fourierInv_ae_eq _ (ψ.integrable.congr hψ.symm)] with x hx
-    rw [hx, FourierPositiveBounded.fourierInv_congr_ae hψ x]
+    rw [hx, Real.fourierInv_congr_ae hψ x]
   rw [conv_congr_right hψ, Real.fourier_congr_ae h1, fourier_mul_fourierInv_schwartz]
 
 /-! ### The commutator with a bounded function -/

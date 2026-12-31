@@ -69,7 +69,7 @@ theorem toZeroAtInfty_inclusion (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
     (ht : (Module.finrank ℝ E : ℝ) < 2 * t) (h : t ≤ s) (u : BesselPotentialSpace E F s 2) :
     toZeroAtInfty F ht (inclusion F h u) = toZeroAtInfty F hs u := by
   ext x
-  rw [toZeroAtInfty_apply, toZeroAtInfty_apply, fourierInv_congr_ae (fourierRep_inclusion h u)]
+  rw [toZeroAtInfty_apply, toZeroAtInfty_apply, Real.fourierInv_congr_ae (fourierRep_inclusion h u)]
 
 /-- For `s > d/2` the continuous representative represents the `L²` function `u`. -/
 theorem coeFn_toL2_ae_eq_toZeroAtInfty (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
@@ -146,7 +146,7 @@ theorem fderiv_toZeroAtInfty (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - 1))
   have e : (toZeroAtInfty F (finrank_lt_of_sub_one hs) u : E → F) = 𝓕 G := funext fun y ↦ by
     rw [toZeroAtInfty_apply, Real.fourierInv_eq_fourier_comp_neg]
   rw [e, (Real.hasFDerivAt_fourier hG hG1 x).fderiv, Real.fourier_continuousLinearMap_apply hGS,
-    toZeroAtInfty_apply, fourierInv_congr_ae (fourierRep_lineDerivCLM v u),
+    toZeroAtInfty_apply, Real.fourierInv_congr_ae (fourierRep_lineDerivCLM v u),
     Real.fourierInv_eq_fourier_comp_neg]
   refine congrArg (fun f : E → F ↦ 𝓕 f x) (funext fun ξ ↦ ?_)
   simp only [VectorFourier.fourierSMulRight_apply, inner_neg_left, hGdef]

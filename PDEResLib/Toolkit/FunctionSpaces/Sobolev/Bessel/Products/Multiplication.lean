@@ -126,33 +126,6 @@ end Bracket
 
 section Young
 
-/-- Cauchy–Schwarz with a weight: `(∫ K G)² ≤ (∫ K) ∫ K G²`. -/
-theorem lintegral_mul_sq_le {α : Type*} [MeasurableSpace α] {μ : Measure α} {K G : α → ℝ≥0∞}
-    (hK : AEMeasurable K μ) (hG : AEMeasurable G μ) :
-    (∫⁻ x, K x * G x ∂μ) ^ 2 ≤ (∫⁻ x, K x ∂μ) * ∫⁻ x, K x * G x ^ 2 ∂μ := by
-  have hpq : (2 : ℝ).HolderConjugate 2 := by
-    rw [Real.holderConjugate_iff]; norm_num
-  have h := ENNReal.lintegral_mul_le_Lp_mul_Lq μ hpq
-    (f := fun x ↦ K x ^ (1 / 2 : ℝ)) (g := fun x ↦ K x ^ (1 / 2 : ℝ) * G x)
-    (hK.pow_const _) ((hK.pow_const _).mul hG)
-  have h1 : ∀ x, ((fun x ↦ K x ^ (1 / 2 : ℝ)) * fun x ↦ K x ^ (1 / 2 : ℝ) * G x) x =
-      K x * G x := fun x ↦ by
-    simp only [Pi.mul_apply]
-    rw [← mul_assoc, ← ENNReal.rpow_add_of_nonneg _ _ (by norm_num) (by norm_num)]
-    norm_num
-  have h2 : ∀ x, (K x ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = K x := fun x ↦ by
-    rw [← ENNReal.rpow_mul]; norm_num
-  have h3 : ∀ x, (K x ^ (1 / 2 : ℝ) * G x) ^ (2 : ℝ) = K x * G x ^ 2 := fun x ↦ by
-    rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), h2, ENNReal.rpow_two]
-  simp only [h1, h2, h3] at h
-  calc (∫⁻ x, K x * G x ∂μ) ^ 2
-      = ((∫⁻ x, K x * G x ∂μ) ^ (2 : ℝ)) := (ENNReal.rpow_two _).symm
-    _ ≤ ((∫⁻ x, K x ∂μ) ^ (1 / 2 : ℝ) * (∫⁻ x, K x * G x ^ 2 ∂μ) ^ (1 / 2 : ℝ)) ^ (2 : ℝ) :=
-        ENNReal.rpow_le_rpow h (by norm_num)
-    _ = (∫⁻ x, K x ∂μ) * ∫⁻ x, K x * G x ^ 2 ∂μ := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), ← ENNReal.rpow_mul, ← ENNReal.rpow_mul]
-        norm_num
-
 /-- **Young's inequality `L¹ ⋆ L² → L²`** (squared, `lintegral` form):
 `∫ (∫ K(ζ) G(ξ - ζ) dζ)² dξ ≤ (∫ K)² ∫ G²`. The case `p = q = 2`, `r = 1` of
 `PDEResLib.eLpNorm_lintegral_mul_sub_le` (`Toolkit/MeasureTheory/Convolution/YoungENNReal.lean`),

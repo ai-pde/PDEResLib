@@ -141,10 +141,10 @@ private theorem integral_fderiv_smul_smul_eq (hψ : ContDiffOn ℝ 1 ψ Ω)
           ContinuousLinearMap.smulRight_apply, smul_add, hwd n x (hKU n hx)]
       · simp [image_eq_zero_of_notMem_tsupport hx]
     have hi1 : Integrable (fun x ↦ φ x • ψ x • wg n x) μ :=
-      integrable_testFunction_smul (φn n) (((hψc.mono (hUΩ n)).smul
+      TestFunction.integrable_smul (φn n) (((hψc.mono (hUΩ n)).smul
         (hwg n).continuousOn).locallyIntegrableOn (U n).isOpen.measurableSet)
     have hi2 : Integrable (fun x ↦ φ x • fderiv ℝ ψ x v • w n x) μ :=
-      integrable_testFunction_smul (φn n) (((hdψ.mono (hUΩ n)).smul
+      TestFunction.integrable_smul (φn n) (((hdψ.mono (hUΩ n)).smul
         (hw n).continuousOn).locallyIntegrableOn (U n).isOpen.measurableSet)
     rw [hc, ← integral_add hi1 hi2]
     simp only [hpt]
@@ -169,15 +169,15 @@ private theorem integral_fderiv_smul_smul_eq (hψ : ContDiffOn ℝ 1 ψ Ω)
   have hr1 : Tendsto (fun n ↦ ∫ x, φ x • ψ x • wg n x ∂μ) atTop
       (𝓝 (∫ x, φ x • ψ x • g x ∂μ)) :=
     tendsto_integral_smul_smul hφK hA₀ hB₀ (fun n ↦
-      integrable_testFunction_smul (φn n) (((hψc.mono (hUΩ n)).smul
+      TestFunction.integrable_smul (φn n) (((hψc.mono (hUΩ n)).smul
         (hwg n).continuousOn).locallyIntegrableOn (U n).isOpen.measurableSet))
-      (integrable_testFunction_smul φ (h.2.1.continuousOn_smul hs hψc)).1 hconv_g
+      (TestFunction.integrable_smul φ (h.2.1.continuousOn_smul hs hψc)).1 hconv_g
   have hr2 : Tendsto (fun n ↦ ∫ x, φ x • fderiv ℝ ψ x v • w n x ∂μ) atTop
       (𝓝 (∫ x, φ x • fderiv ℝ ψ x v • f x ∂μ)) :=
     tendsto_integral_smul_smul hφK hA₀ hB₁ (fun n ↦
-      integrable_testFunction_smul (φn n) (((hdψ.mono (hUΩ n)).smul
+      TestFunction.integrable_smul (φn n) (((hdψ.mono (hUΩ n)).smul
         (hw n).continuousOn).locallyIntegrableOn (U n).isOpen.measurableSet))
-      (integrable_testFunction_smul φ (h.1.continuousOn_smul hs hdψ)).1 hconv_f
+      (TestFunction.integrable_smul φ (h.1.continuousOn_smul hs hdψ)).1 hconv_f
   have hlhs' := hlhs
   simp only [hclass] at hlhs'
   exact tendsto_nhds_unique hlhs' (hr1.add hr2).neg
@@ -195,8 +195,8 @@ theorem HasWeakLineDeriv.smul_of_contDiffOn (hψ : ContDiffOn ℝ 1 ψ Ω)
     (h.2.1.continuousOn_smul hs hψc).add (h.1.continuousOn_smul hs hdψ), fun φ ↦ ?_⟩
   rw [setIntegral_fderiv_testFunction_smul_eq_integral, setIntegral_testFunction_smul_eq_integral]
   simp only [smul_add]
-  rw [integral_add (integrable_testFunction_smul φ (h.2.1.continuousOn_smul hs hψc))
-    (integrable_testFunction_smul φ (h.1.continuousOn_smul hs hdψ))]
+  rw [integral_add (TestFunction.integrable_smul φ (h.2.1.continuousOn_smul hs hψc))
+    (TestFunction.integrable_smul φ (h.1.continuousOn_smul hs hdψ))]
   exact integral_fderiv_smul_smul_eq hψ h φ
 
 /-- **Product rule with a `C¹` multiplier** for weak differentials:

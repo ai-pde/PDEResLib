@@ -145,7 +145,7 @@ theorem conv_ae_eq_multiplier (s : BoundedSymbol V) (hm : Integrable s.m)
   have hFi : Integrable (mulL2 s (𝓕 h) : V → ℂ) :=
     (CZKernel.integrable_mul_fourier hm hh).congr hF.symm
   filter_upwards [FourierL2.coeFn_fourierInv_ae_eq _ hFi] with x hx
-  rw [multiplier, hx, FourierPositiveBounded.fourierInv_congr_ae hF x,
+  rw [multiplier, hx, Real.fourierInv_congr_ae hF x,
     CZKernel.conv_fourierInv_eq hm hh x]
 
 /-- `multiplier s` preserves subtraction. -/

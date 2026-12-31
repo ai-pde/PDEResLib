@@ -203,7 +203,7 @@ theorem memW_of_isZeroDataSolution (hD : Dense (Submodule.span ℝ D : Set Vm))
       (volume.restrict (Ioo 0 T)) :=
     (integrable_fderiv_testFunction_smul φ 1 hji.locallyIntegrableOn).integrableOn
   have hI2 : Integrable (fun x ↦ φ x • R.timeDeriv u x) (volume.restrict (Ioo 0 T)) :=
-    (integrable_testFunction_smul φ hwi.locallyIntegrableOn).integrableOn
+    (TestFunction.integrable_smul φ hwi.locallyIntegrableOn).integrableOn
   rw [neg_apply, ContinuousLinearMap.integral_apply hI1,
     ContinuousLinearMap.integral_apply hI2]
   simp only [smul_apply, smul_eq_mul]
