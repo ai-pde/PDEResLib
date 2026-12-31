@@ -273,28 +273,6 @@ theorem MemPDGPlus.affine {γ : ℝ} {z : ℝ × Y} {R : ℝ} {u g : ℝ × Y �
   rw [← mul_add, mul_left_comm, ← mul_add]
   exact mul_le_mul_right ht₂ _
 
-/-- `PDG⁻` is invariant under `u ↦ a u + b`, `g ↦ a g` (`a ≥ 0`). -/
-theorem MemPDGMinus.affine {γ : ℝ} {z : ℝ × Y} {R : ℝ} {u g : ℝ × Y → ℝ}
-    (h : MemPDGMinus P γ z R u g) {a : ℝ} (ha : 0 ≤ a) (b : ℝ) :
-    MemPDGMinus P γ z R (fun y ↦ a * u y + b) (fun y ↦ a * g y) := by
-  intro x₀ r hr ρ hρ hρr k
-  rcases ha.eq_or_lt with rfl | ha
-  · refine Filter.Eventually.of_forall fun t₁ ↦ Filter.Eventually.of_forall fun t₂ ↦ ?_
-    simp only [zero_mul, zero_add, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
-      ENNReal.ofReal_zero, lintegral_zero, add_zero, lintegral_const, Measure.restrict_apply,
-      MeasurableSet.univ, univ_inter]
-    exact le_add_right (by gcongr; exact P.spatial.ball_mono x₀ hρr.le)
-  filter_upwards [h x₀ r hr ρ hρ hρr ((k - b) / a)] with t₁ ht₁
-  filter_upwards [ht₁] with t₂ ht₂
-  have e2 : ∀ v : ℝ, ENNReal.ofReal ((a * v) ^ 2) =
-      ENNReal.ofReal (a ^ 2) * ENNReal.ofReal (v ^ 2) :=
-    fun v ↦ by rw [← ENNReal.ofReal_mul (sq_nonneg a), mul_pow]
-  have e3 : {y | a * u y + b < k} = {y | u y < (k - b) / a} := by
-    ext y; simp only [mem_ofPred_eq, lt_div_iff₀ ha]; constructor <;> intro <;> linarith
-  simp only [ofReal_max_sub_affine_sq ha, e2, e3, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  rw [← mul_add, mul_left_comm, ← mul_add]
-  exact mul_le_mul_right ht₂ _
-
 /-- `PDG⁻` of `u` gives `PDG⁺` of `−u` (levels `k ↦ −k`). -/
 theorem MemPDGMinus.neg {γ : ℝ} {z : ℝ × Y} {R : ℝ} {u g : ℝ × Y → ℝ}
     (h : MemPDGMinus P γ z R u g) : MemPDGPlus P γ z R (fun y ↦ -u y) g := by
@@ -310,6 +288,13 @@ theorem MemPDGPlus.neg {γ : ℝ} {z : ℝ × Y} {R : ℝ} {u g : ℝ × Y → �
   have e1 : ∀ v : ℝ, k - -v = v - -k := fun v ↦ by ring
   have e3 : {y | -u y < k} = {y | -k < u y} := by ext y; simp only [mem_ofPred_eq, neg_lt]
   simpa only [e1, e3] using h x₀ r hr ρ hρ hρr (-k)
+
+/-- `PDG⁻` is invariant under `u ↦ a u + b`, `g ↦ a g` (`a ≥ 0`). -/
+theorem MemPDGMinus.affine {γ : ℝ} {z : ℝ × Y} {R : ℝ} {u g : ℝ × Y → ℝ}
+    (h : MemPDGMinus P γ z R u g) {a : ℝ} (ha : 0 ≤ a) (b : ℝ) :
+    MemPDGMinus P γ z R (fun y ↦ a * u y + b) (fun y ↦ a * g y) := by
+  convert (h.neg.affine ha (-b)).neg using 2
+  ring
 
 variable (P)
 

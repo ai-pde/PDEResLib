@@ -122,19 +122,9 @@ theorem exists_ae_enorm_weakFDeriv_sq_le_of_const (d : ℕ+) {lam : ℝ} (hlam :
       ae_restrict_mem measurableSet_ball] with x h6 h7 h8 h9
     rw [← h8, ← h7, h6, ← norm_iteratedFDeriv_one]
     simpa using hWb 1 x h9
-  have hall : ∀ᵐ x ∂volume.restrict (ball z r), ‖g x‖ ≤ C₁ 1 * N / r := by
-    rw [ae_restrict_iff' measurableSet_ball, ae_iff]
-    refine measure_null_of_locally_null _ fun y hy ↦ ?_
-    have hy' : y ∈ ball z r := by
-      by_contra h1
-      exact hy fun h2 ↦ absurd h2 h1
-    refine ⟨ball y (θ * r) ∩ {x | ¬(x ∈ ball z r → ‖g x‖ ≤ C₁ 1 * N / r)},
-      inter_mem (mem_nhdsWithin_of_mem_nhds (ball_mem_nhds y (by positivity))) self_mem_nhdsWithin,
-      ?_⟩
-    have h1 := hbound y hy'
-    rw [ae_restrict_iff' measurableSet_ball, ae_iff] at h1
-    refine measure_mono_null (fun x hx ↦ ?_) h1
-    exact fun h2 ↦ hx.2 fun _ ↦ h2 hx.1
+  have hall : ∀ᵐ x ∂volume.restrict (ball z r), ‖g x‖ ≤ C₁ 1 * N / r :=
+    ae_restrict_of_forall_nhds measurableSet_ball fun y hy ↦
+      ⟨_, ball_mem_nhds y (by positivity), hbound y hy⟩
   filter_upwards [hall] with x hx
   have h1 : ‖g x‖ₑ ≤ ENNReal.ofReal (C₁ 1 * (C₂ * 2)) * (V ^ (-(1 / 2 : ℝ)) * I) := by
     rw [← ofReal_norm]

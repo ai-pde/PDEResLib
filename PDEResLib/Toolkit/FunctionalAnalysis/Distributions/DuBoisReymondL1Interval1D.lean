@@ -1,12 +1,15 @@
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.DuBoisReymond1D
+import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 
 /-!
-# du Bois-Reymond lemma for integrable functions on an interval
+# The du Bois-Reymond lemma on an interval
 
-`DuBoisReymond.eq_const_of_integral_mul_deriv_eq_zero` (in `DuBoisReymond1D`) treats continuous
-`q`. Here `q` is merely integrable on `(a,b)`: if `∫_a^b q φ' = 0` for every
-`φ ∈ C_c^∞((a,b))`, then `q` is a.e. equal to a constant on `(a,b)`
-(`DuBoisReymond.ae_eq_const_of_integral_mul_deriv_eq_zero_of_integrableOn`).
+If `q` is integrable on `(a,b)` and `∫_a^b q φ' = 0` for every `φ ∈ C_c^∞((a,b))`, then `q` is a.e.
+equal to a constant on `(a,b)`
+(`DuBoisReymond.ae_eq_const_of_integral_mul_deriv_eq_zero_of_integrableOn`). For continuous `q`
+the equality holds everywhere on `(a,b)` (`DuBoisReymond.eq_const_of_integral_mul_deriv_eq_zero`);
+this is the form of the fundamental lemma of the calculus of variations needed to pass from the
+weak Euler–Lagrange equation `∫ L_p(u') φ' = 0` to `L_p(u') = const`.
 
 The proof is the classical one: with `ψ₀ ∈ C_c^∞((a,b))`, `∫ ψ₀ = 1`, and `k = ∫ q ψ₀`, every
 `ψ ∈ C_c^∞((a,b))` satisfies `ψ − (∫ψ) ψ₀ = χ'` for some `χ ∈ C_c^∞((a,b))`, whence
@@ -95,5 +98,19 @@ theorem ae_eq_const_of_integral_mul_deriv_eq_zero_of_integrableOn {a b : ℝ} (h
   rw [ae_restrict_iff' measurableSet_Ioo]
   filter_upwards [hae] with x hx hxI
   linarith [hx hxI]
+
+/-- **du Bois-Reymond lemma**: if `q` is continuous and `∫ q φ' = 0` for every
+`φ ∈ C_c^∞((a,b))`, then `q` is constant on `(a,b)`. -/
+theorem eq_const_of_integral_mul_deriv_eq_zero {a b : ℝ} (hab : a < b) {q : ℝ → ℝ}
+    (hq : Continuous q)
+    (h : ∀ φ : ℝ → ℝ, ContDiff ℝ ∞ φ → HasCompactSupport φ → tsupport φ ⊆ Ioo a b →
+      ∫ x, q x * deriv φ x = 0) :
+    ∃ k : ℝ, ∀ x ∈ Ioo a b, q x = k := by
+  obtain ⟨k, hk⟩ := ae_eq_const_of_integral_mul_deriv_eq_zero_of_integrableOn hab
+    (hq.integrableOn_Icc.mono_set Ioo_subset_Icc_self) fun φ hφ hc hs ↦ by
+      rw [setIntegral_eq_integral_of_forall_compl_eq_zero, h φ hφ hc hs]
+      intro x hx
+      rw [image_eq_zero_of_notMem_tsupport fun h' ↦ hx (hs (tsupport_deriv_subset h')), mul_zero]
+  exact ⟨k, Measure.eqOn_Ioo_of_ae_eq volume hk hq.continuousOn continuousOn_const⟩
 
 end DuBoisReymond

@@ -13,6 +13,8 @@ with constants that grow geometrically, then `f` is bounded by a multiple of its
 ## Main results
 
 * `exists_ae_le_of_reverse_holder`: **Moser's iteration**.
+* `exists_ae_le_of_reverse_holder_radii`: the iteration for a family `B r` of sets, with the
+  constant `C₁ (r / (r − ρ))²` in the inequality between the radii `ρ < r`.
 
 ## Implementation notes
 
@@ -147,5 +149,53 @@ theorem exists_ae_le_of_reverse_holder {χ K a : ℝ} (hχ : 1 < χ) (hK : 1 ≤
     rfl
   rw [mul_one] at hlim
   exact absurd (le_of_tendsto' hlim hle) (not_le.2 hl)
+
+/-- **Moser's iteration on a family of balls or cylinders**: let the sets `B r` increase with `r`.
+If the averages of the powers of `f` satisfy reverse Hölder inequalities between `B r` and `B ρ`,
+`R/2 ≤ ρ < r ≤ R`, with the constant `C₁ (r / (r − ρ))²`, then `f` is bounded on `B (R/2)` by a
+multiple of its average over `B R`. -/
+theorem exists_ae_le_of_reverse_holder_radii {χ C₁ : ℝ} (hχ : 1 < χ) (hC₁ : 0 ≤ C₁) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {α : Type*} [MeasurableSpace α] {μ : Measure α} {B : ℝ → Set α}
+      {f : α → ℝ≥0∞} {R : ℝ}, 0 < R → (∀ ρ r, 0 < ρ → ρ ≤ r → B ρ ⊆ B r) → μ (B R) ≠ ⊤ →
+      AEMeasurable f (μ.restrict (B (R / 2))) →
+      (∀ (n : ℕ) (ρ r : ℝ), R / 2 < ρ → ρ < r → r ≤ R → ⨍⁻ x in B ρ, f x ^ (χ ^ (n + 1)) ∂μ ≤
+        (ENNReal.ofReal (C₁ * (r / (r - ρ)) ^ 2) * ⨍⁻ x in B r, f x ^ (χ ^ n) ∂μ) ^ χ) →
+      ∀ᵐ x ∂μ.restrict (B (R / 2)), f x ≤ ENNReal.ofReal C * ⨍⁻ x in B R, f x ∂μ := by
+  obtain ⟨C, hC, hit⟩ := exists_ae_le_of_reverse_holder (χ := χ) (K := 16 * C₁ + 1) (a := 4) hχ
+    (by linarith) (by norm_num)
+  refine ⟨C, hC, fun {α _ μ B f R} hR hB hBt hf h ↦ ?_⟩
+  set r : ℕ → ℝ := fun n ↦ R / 2 + R / 2 * (1 / 2) ^ n with hr
+  have hpow (n : ℕ) : (1 / 2 : ℝ) ^ n ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+  have hr0 : r 0 = R := by
+    simp only [hr, pow_zero]
+    ring
+  have hrR (n : ℕ) : r n ≤ R := by
+    have := mul_le_mul_of_nonneg_left (hpow n) (by linarith : 0 ≤ R / 2)
+    simp only [hr]
+    linarith
+  have hrh (n : ℕ) : R / 2 < r n := lt_add_of_pos_right _ (by positivity)
+  have hdiff (n : ℕ) : r n - r (n + 1) = R / 4 * (1 / 2) ^ n := by
+    simp only [hr, pow_succ]
+    ring
+  have h1 := hit (μ := μ) (S := B (R / 2)) (B := fun n ↦ B (r n)) (f := f)
+    (fun n ↦ hB _ _ (by linarith) (hrh n).le)
+    (fun n ↦ hB _ _ (by linarith [hrh n]) ((hrR n).trans hr0.ge)) (by rwa [hr0]) hf fun n ↦ ?_
+  · simpa only [hr0] using h1
+  · have hpos : 0 < R / 4 * (1 / 2) ^ n := by positivity
+    refine (h n _ _ (hrh (n + 1)) (by linarith [hdiff n]) (hrR n)).trans (ENNReal.rpow_le_rpow
+      (mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) le_rfl) (by linarith))
+    rw [hdiff]
+    have h2 : r n / (R / 4 * (1 / 2) ^ n) ≤ 4 * 2 ^ n := by
+      rw [div_le_iff₀ hpos]
+      calc r n ≤ R * (2 * (1 / 2)) ^ n := by simpa using hrR n
+        _ = _ := by rw [mul_pow]; ring
+    have h3 : 0 ≤ r n / (R / 4 * (1 / 2) ^ n) := div_nonneg (by linarith [hrh n]) hpos.le
+    calc C₁ * (r n / (R / 4 * (1 / 2) ^ n)) ^ 2 ≤ C₁ * (4 * 2 ^ n) ^ 2 := by gcongr
+      _ = 16 * C₁ * 4 ^ n := by
+        rw [show (4 : ℝ) ^ n = 2 ^ n * 2 ^ n by rw [← mul_pow]; norm_num]
+        ring
+      _ ≤ _ := by
+        have : (0 : ℝ) < 4 ^ n := by positivity
+        linarith
 
 end EllipticRegularity

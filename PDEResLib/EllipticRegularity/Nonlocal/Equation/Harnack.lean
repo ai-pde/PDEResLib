@@ -119,8 +119,8 @@ theorem exists_potential (hd : 0 < d) (hs : s ∈ Ioo (0 : ℝ) 1) (hlam : 0 < l
 
 /-- **Removal of the right side** for supersolutions which are nonnegative on a ball: there is a
 function `w` with `u ≤ w ≤ u + 2 m`, `m = C R^{2s − d/q} ‖f‖_q`, which is nonnegative on the ball
-and a supersolution without right side. If `u` is a solution, then `w` is in both De Giorgi
-classes. -/
+and a supersolution without right side, and the tail of its negative part is not larger. If `u` is a
+solution, then `w` is in both De Giorgi classes. -/
 private theorem exists_modification (hd : 0 < d) (hs : s ∈ Ioo (0 : ℝ) 1) (hlam : 0 < lam)
     {q : ℝ≥0∞} (hq : 2 ≤ q) (hqd : d / q.toReal < 2 * s) :
     ∃ κ C : ℝ, 0 < κ ∧ 0 < C ∧ ∀ (Lam A : ℝ) (K : E → E → ℝ), IsNonlocalKernel s lam Lam A K →
@@ -135,6 +135,8 @@ private theorem exists_modification (hd : 0 < d) (hs : s ∈ Ioo (0 : ℝ) 1) (h
           MemFDGPlus s (caccioppoliConstSmall d s lam Lam κ) (ball z R) w) ∧
         (∀ᵐ y ∂volume.restrict (ball z R), 0 ≤ w y) ∧
         (∀ z ρ, 0 < ρ → fractionalTail d s w z ρ < ⊤) ∧
+        fractionalTail d s (fun y ↦ max (-w y) 0) z R ≤
+          fractionalTail d s (fun y ↦ max (-u y) 0) z R ∧
         ∀ᵐ y : E, u y ≤ w y ∧ w y ≤ u y + 2 * (C * F * R ^ (2 * s - d / q.toReal)) := by
   obtain ⟨κ, C, hκ, hC, H⟩ := exists_potential (d := d) hd hs hlam hq hqd
   refine ⟨κ, C, hκ, hC, fun Lam A K hK Ω f u hu z R hR hA hRΩ F hF hf hfF hu0 ↦ ?_⟩
@@ -154,10 +156,16 @@ private theorem exists_modification (hd : 0 < d) (hs : s ∈ Ioo (0 : ℝ) 1) (h
     exact (hc.add_const hs.1 m).1
   have hm := hloc.weighted.aestronglyMeasurable
   have he := hm.ae_eq_mk
+  have huw : ∀ᵐ y : E, u y ≤ hm.mk w₀ y ∧ hm.mk w₀ y ≤ u y + 2 * m := by
+    filter_upwards [he, hhb] with y h1 h2
+    rw [← h1]
+    simp only [w₀, Pi.sub_apply]
+    constructor <;> linarith [(abs_le.1 h2).1, (abs_le.1 h2).2]
   have hconst := caccioppoliConst_le_small (d := d) (Lam := Lam) hlam hA
   refine ⟨hm.mk w₀, hm.stronglyMeasurable_mk.measurable,
     (hloc.congr_ae he).setLIntegral_sq_lt_top hRΩ, ?_, fun hsol ↦ ?_, ?_,
-    fun z' ρ hρ ↦ (hloc.congr_ae he).fractionalTail_lt_top hs.1 z' hρ, ?_⟩
+    fun z' ρ hρ ↦ (hloc.congr_ae he).fractionalTail_lt_top hs.1 z' hρ,
+    fractionalTail_mono_ae (huw.mono fun y hy ↦ ?_) z R, huw⟩
   · have h1 := hsup.neg
     simp only [Pi.zero_apply, neg_zero] at h1
     have h2 : IsNonlocalWeakSub s (ball z R) K 0 fun x ↦ -hm.mk w₀ x :=
@@ -186,10 +194,16 @@ private theorem exists_modification (hd : 0 < d) (hs : s ∈ Ioo (0 : ℝ) 1) (h
     rw [← h1]
     simp only [w₀, Pi.sub_apply]
     linarith [(abs_le.1 h2).2]
-  · filter_upwards [he, hhb] with y h1 h2
-    rw [← h1]
-    simp only [w₀, Pi.sub_apply]
-    constructor <;> linarith [(abs_le.1 h2).1, (abs_le.1 h2).2]
+  · rw [abs_of_nonneg (le_max_right _ _), abs_of_nonneg (le_max_right _ _)]
+    exact max_le_max (by linarith [hy.1]) le_rfl
+
+/-- The error of the modification is absorbed in the constant. -/
+private theorem mul_add_le_of_modification {C₀ C₁ a w T F P : ℝ} (hC₀ : 0 ≤ C₀) (hC₁ : 0 ≤ C₁)
+    (ha : 0 ≤ a) (hT : 0 ≤ T) (hF : 0 ≤ F * P) (hw : w ≤ a + 2 * (C₀ * F * P)) :
+    C₁ * (w + T) ≤ C₁ * (1 + 2 * C₀) * (a + T + F * P) := by
+  rw [mul_assoc]
+  refine mul_le_mul_of_nonneg_left ?_ hC₁
+  linarith [mul_nonneg hC₀ ha, mul_nonneg hC₀ hT]
 
 /-! ### The inequalities -/
 
@@ -218,12 +232,9 @@ theorem exists_weakHarnack_of_isNonlocalWeakSuper (hd : 0 < d) (hs : s ∈ Ioo (
   refine ⟨κ, ε, C₁ * (1 + 2 * C₀), hκ, hε, hε1, by positivity,
     fun A K hK Ω f u hu x R r T F hr hrR hT hF hA hRΩ hf hfF hu0 hTail ↦ ?_⟩
   have hR : 0 < R := pos_of_mul_pos_right (hr.trans_le hrR) hσ.le
-  obtain ⟨w, hwm, hw2, hwP, -, hw0, -, huw⟩ :=
+  obtain ⟨w, hwm, hw2, hwP, -, hw0, -, hwT, huw⟩ :=
     hmod Lam A K hK Ω f u hu x R hR hA hRΩ F hF hf hfF hu0
-  have hwT : fractionalTail d s (fun y ↦ max (-w y) 0) x R ≤ ENNReal.ofReal T := by
-    refine (fractionalTail_mono_ae (huw.mono fun y hy ↦ ?_) x R).trans hTail
-    rw [abs_of_nonneg (le_max_right _ _), abs_of_nonneg (le_max_right _ _)]
-    exact max_le_max (by linarith [hy.1]) le_rfl
+  have hwT := hwT.trans hTail
   have hsub : ball x r ⊆ ball x R := ball_subset_ball (by nlinarith)
   have hu0r := ae_restrict_of_ae_restrict_of_subset hsub hu0
   filter_upwards [H x R r T hr hrR hT w hwm hw2 hwP hw0 hwT, ae_restrict_of_ae huw, hu0r]
@@ -235,12 +246,7 @@ theorem exists_weakHarnack_of_isNonlocalWeakSuper (hd : 0 < d) (hs : s ∈ Ioo (
     filter_upwards [ae_restrict_of_ae huw, hu0r] with y' h2 h3
     exact ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow h3 h2.1 hε.le)
   refine h1.trans (hy.trans (ENNReal.ofReal_le_ofReal ?_))
-  rw [mul_assoc]
-  refine mul_le_mul_of_nonneg_left ?_ hC₁.le
-  have h2 : 0 ≤ C₀ * u y := by positivity
-  have h3 : 0 ≤ C₀ * ((r / R) ^ (2 * s) * T) := by positivity
-  have h4 : 0 ≤ F * R ^ (2 * s - d / q.toReal) := by positivity
-  linarith [hy1.2]
+  exact mul_add_le_of_modification hC₀.le hC₁.le hy0 (by positivity) (by positivity) hy1.2
 
 /-- **The Harnack inequality for nonlocal equations**: let `u` be a weak solution of `L_K u = f` in
 `Ω`, `closedBall x R ⊆ Ω`, `u ≥ 0` on `B_R(x)` and `r ≤ σ R`, `σ < 1`. Then
@@ -264,22 +270,14 @@ theorem exists_harnack_of_isNonlocalWeakSol (hd : 0 < d) (hs : s ∈ Ioo (0 : �
   refine ⟨κ, C₁ * (1 + 2 * C₀), hκ, by positivity,
     fun A K hK Ω f u hu x R r T F hr hrR hT hF hA hRΩ hf hfF hu0 hTail ↦ ?_⟩
   have hR : 0 < R := pos_of_mul_pos_right (hr.trans_le hrR) hσ.le
-  obtain ⟨w, hwm, hw2, hwP, hwP', hw0, hwfin, huw⟩ :=
+  obtain ⟨w, hwm, hw2, hwP, hwP', hw0, hwfin, hwT, huw⟩ :=
     hmod Lam A K hK Ω f u hu.super x R hR hA hRΩ F hF hf hfF hu0
-  have hwT : fractionalTail d s (fun y ↦ max (-w y) 0) x R ≤ ENNReal.ofReal T := by
-    refine (fractionalTail_mono_ae (huw.mono fun y hy ↦ ?_) x R).trans hTail
-    rw [abs_of_nonneg (le_max_right _ _), abs_of_nonneg (le_max_right _ _)]
-    exact max_le_max (by linarith [hy.1]) le_rfl
+  have hwT := hwT.trans hTail
   have hsub : ball x r ⊆ ball x R := ball_subset_ball (by nlinarith)
   filter_upwards [H x R r T hr hrR hT w ⟨hwm, hw2, hwP' hu, hwP⟩ hw0 hwfin hwT,
     ae_restrict_of_ae huw, ae_restrict_of_ae_restrict_of_subset hsub hu0] with y hy hy1 hy0
   filter_upwards [hy, ae_restrict_of_ae huw] with y' hy' hy1'
   refine hy1'.1.trans (hy'.trans ?_)
-  rw [mul_assoc]
-  refine mul_le_mul_of_nonneg_left ?_ hC₁.le
-  have h2 : 0 ≤ C₀ * u y := by positivity
-  have h3 : 0 ≤ C₀ * ((r / R) ^ (2 * s) * T) := by positivity
-  have h4 : 0 ≤ F * R ^ (2 * s - d / q.toReal) := by positivity
-  linarith [hy1.2]
+  exact mul_add_le_of_modification hC₀.le hC₁.le hy0 (by positivity) (by positivity) hy1.2
 
 end EllipticRegularity

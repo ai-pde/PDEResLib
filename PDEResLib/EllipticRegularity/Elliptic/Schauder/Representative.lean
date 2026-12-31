@@ -25,6 +25,7 @@ The averages may be taken over `B_r(z) ∩ Ω` for a domain `Ω` which contains,
 * `exists_affine_compare`: the comparison of the affine functions at two points of `S`.
 * `hasFDerivAt_of_affine_compare`: `ℓ(z)` is the derivative of `c` at the interior points of `S`.
 * `exists_contDiffOn_of_affine_approx`: `c` is of class `C^1`, with bounds of its derivative.
+* `exists_representative_of_affine_approx_within`: the two previous results at a scale `R`.
 * `ae_eq_of_affine_approx`: `u = c` almost everywhere on `S`.
 -/
 
@@ -436,5 +437,52 @@ theorem ae_eq_of_affine_approx {s : ℝ≥0∞} (hs : 1 ≤ s) {α ρ M : ℝ} (
     (hu : IntegrableOn u U) (h : IsAffineApprox s α ρ M S u c l) :
     ∀ᵐ x, x ∈ S → u x = c x :=
   ae_eq_of_affine_approx_within hs hα hρ hU hSU hu (h.within U)
+
+/-- **The representative of class `C^{1,α}` from affine approximation** in a domain, at the scale
+`R`. If `u` is approximated by affine functions on `B_r(z) ∩ Ω`, for `r ≤ σ R` and every point `z`
+of an open set `S`, then `u` is equal almost everywhere on `S` to a function of class `C^1`, with
+bounds by the size `X` of the averages of `u` and the size `M` of the approximation. -/
+theorem exists_representative_of_affine_approx_within (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s) {α : ℝ}
+    (hα : 0 < α) {η : ℝ} (hη : 0 < η) (hη1 : η ≤ 1) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (Ω S U : Set (EuclideanSpace ℝ (Fin d))) (σ R M X : ℝ)
+      (u : EuclideanSpace ℝ (Fin d) → ℝ), IsOpen S → IsOpen U → S ⊆ U → U ⊆ Ω →
+      IntegrableOn u U → 0 < σ → 0 < R → 0 ≤ M → 0 ≤ X → HasInteriorBalls η (σ * R) Ω S →
+      (∀ z ∈ S, ∃ (c : ℝ) (l : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ), ∀ r, 0 < r → r ≤ σ * R →
+        eLpNorm (fun y ↦ u y - (c + l (y - z))) s (((euclidean d).avgMeasure z r).restrict Ω) ≤
+          ENNReal.ofReal (M * (r / (σ * R)) ^ (1 + α))) →
+      (∀ z ∈ S, eLpNorm u s (((euclidean d).avgMeasure z (σ * R)).restrict Ω) ≤
+        ENNReal.ofReal X) →
+      ∃ v : EuclideanSpace ℝ (Fin d) → ℝ, u =ᵐ[volume.restrict S] v ∧ ContDiffOn ℝ 1 v S ∧
+        (∀ x ∈ S, R * ‖fderiv ℝ v x‖ ≤ 1 / σ * (1 + (1 / σ) ^ α) * (C * (X + M))) ∧
+        ∀ x ∈ S, ∀ y ∈ S, R * ‖fderiv ℝ v x - fderiv ℝ v y‖ ≤
+          1 / σ * (1 + (1 / σ) ^ α) * (C * (X + M)) * (dist x y / R) ^ α := by
+  obtain ⟨C, hC, hrep⟩ := exists_contDiffOn_of_affine_approx_within d hs hα hη hη1
+  refine ⟨C, hC, fun Ω S U σ R M X u hS hU hSU hUΩ hu hσ hR hM hX hΩ happ huX ↦ ?_⟩
+  have hρ : 0 < σ * R := by positivity
+  choose! v l hvl using happ
+  have h1 : IsAffineApproxWithin s α (σ * R) M Ω S u v l := hvl
+  have h2 : IsAffineApproxWithin s α (σ * R) M U S u v l := fun z hz r hr hrρ ↦
+    (eLpNorm_mono_measure _ (Measure.restrict_mono hUΩ le_rfl)).trans (hvl z hz r hr hrρ)
+  obtain ⟨hc1, hfd, hb1, hb2⟩ := hrep Ω S (σ * R) M X u v l hS hρ hM hX hΩ h1 huX
+  have hR' : ∀ t : ℝ, R * t = 1 / σ * (σ * R * t) := fun t ↦ by field_simp
+  refine ⟨v, (ae_restrict_iff' hS.measurableSet).2 (ae_eq_of_affine_approx_within hs hα hρ hU hSU hu
+    h2), hc1, fun x hx ↦ ?_, fun x hx y hy ↦ ?_⟩
+  · rw [hfd x hx, hR']
+    calc 1 / σ * (σ * R * ‖l x‖) ≤ 1 / σ * (C * (X + M)) :=
+          mul_le_mul_of_nonneg_left (hb1 x hx) (by positivity)
+      _ = 1 / σ * 1 * (C * (X + M)) := by ring
+      _ ≤ _ := by
+          gcongr
+          exact le_add_of_nonneg_right (by positivity)
+  · rw [hfd x hx, hfd y hy, hR']
+    have h3 : (dist x y / (σ * R)) ^ α = (1 / σ) ^ α * (dist x y / R) ^ α := by
+      rw [← Real.mul_rpow (by positivity) (by positivity), div_mul_div_comm, one_mul]
+    calc 1 / σ * (σ * R * ‖l x - l y‖) ≤
+          1 / σ * (C * (X + M) * ((1 / σ) ^ α * (dist x y / R) ^ α)) :=
+          mul_le_mul_of_nonneg_left (h3 ▸ hb2 x hx y hy) (by positivity)
+      _ = 1 / σ * (1 / σ) ^ α * (C * (X + M)) * (dist x y / R) ^ α := by ring
+      _ ≤ _ := by
+          gcongr
+          exact le_add_of_nonneg_left zero_le_one
 
 end EllipticRegularity

@@ -14,7 +14,8 @@ satisfies the `L²` bound `∫ ‖K ∗ h‖² ≤ C₂ ∫ ‖h‖²` for all i
   `|{‖K ∗ f‖ > λ}| ≤ (C/λ) ‖f‖₁`   for all integrable `f` and `λ > 0`
 
 (`CZKernel.weakType11`), with the explicit constant `C = weakConst n C_H C₂` depending only on
-`n`, `C_H`, `C₂` (not on `K`). The proof is the Calderón–Zygmund method, exactly as for the
+`n`, `C_H`, `C₂` (not on `K`). The proof is the Calderón–Zygmund method, in the form
+`LittlewoodPaleySquare.volume_lt_le_of_goodPart_of_badPart`, which is also used for the
 Littlewood–Paley square function (`LittlewoodPaleySquare.IsSmoothDecomposition.weakType11`):
 
 * `f = g + b` at height `λ` (`CalderonZygmund.goodPart`, `badPart`), `‖g‖_∞ ≤ 2^n λ`, `‖g‖₁ ≤ ‖f‖₁`,
@@ -234,95 +235,18 @@ theorem weakType11 (hn : 0 < n) {K : EuclideanSpace ℝ (Fin n) → ℂ} {M : �
     {f : EuclideanSpace ℝ (Fin n) → ℂ} (hf : Integrable f) {l : ℝ} (hl : 0 < l) :
     volume {x | ENNReal.ofReal l < ‖conv K f x‖ₑ} ≤
       ENNReal.ofReal (weakConst n CH C₂ / l) * ∫⁻ x, ‖f x‖ₑ := by
-  set B : ℝ≥0∞ := volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1) with hB
-  have hBt : B ≠ ∞ := measure_ball_lt_top.ne
-  set c₁ : ℝ := 4 * C₂ * 2 ^ n with hc₁
-  set c₂ : ℝ := (2 * n : ℝ) ^ n * B.toReal with hc₂
-  set c₃ : ℝ := 4 * CH.toReal with hc₃
-  have hconst : weakConst n CH C₂ = c₁ + c₂ + c₃ + 1 := rfl
-  set g := goodPart f l with hg
-  set b := f - goodPart f l with hb
-  have hgi : Integrable g := integrable_goodPart hf
-  have hbi : Integrable b := integrable_sub_goodPart hf
-  set I : ℝ≥0∞ := ∫⁻ x, ‖f x‖ₑ with hI
-  have hl2 : 0 < l / 2 := by positivity
-  have hl2' : ENNReal.ofReal (l / 2) ≠ 0 := (ENNReal.ofReal_pos.mpr hl2).ne'
-  -- the splitting
-  have hsplit : {x | ENNReal.ofReal l < ‖conv K f x‖ₑ} ⊆
-      {x | ENNReal.ofReal (l / 2) < ‖conv K g x‖ₑ} ∪
-        (enlargedSet f l ∪ ({x | ENNReal.ofReal (l / 2) < ‖conv K b x‖ₑ} ∩
-          (enlargedSet f l)ᶜ)) := by
-    intro x hx
-    have hle : ‖conv K f x‖ₑ ≤ ‖conv K g x‖ₑ + ‖conv K b x‖ₑ := by
-      rw [conv_eq_conv_add_conv_sub hKc hK hf hgi x]
-      exact eNorm_add_le _ _
-    rcases MarcinkiewiczWeak11.lt_half_or_lt_half hl hle hx with h1 | h2
-    · exact Or.inl h1
-    · by_cases hΩ : x ∈ enlargedSet f l
-      · exact Or.inr (Or.inl hΩ)
-      · exact Or.inr (Or.inr ⟨h2, hΩ⟩)
-  -- the good part
-  have hgood : volume {x | ENNReal.ofReal (l / 2) < ‖conv K g x‖ₑ} ≤
-      ENNReal.ofReal (c₁ / l) * I := by
-    refine (volume_lt_le_lintegral_sq_div (measurable_enorm_conv hKc hK hgi) hl2'
-      ENNReal.ofReal_ne_top).trans ?_
-    have h2 := lintegral_enorm_goodPart_sq_le hn hf hl (l := l)
-    calc (∫⁻ x, ‖conv K g x‖ₑ ^ 2) / ENNReal.ofReal (l / 2) ^ 2
-        ≤ ENNReal.ofReal C₂ * (2 ^ n * ENNReal.ofReal l * I) / ENNReal.ofReal (l / 2) ^ 2 := by
-          gcongr
-          exact (hL2 g hgi).trans (by gcongr)
-      _ = ENNReal.ofReal (C₂ * (2 ^ n * l) / (l / 2) ^ 2) * I := by
-          have e : ENNReal.ofReal (C₂ * (2 ^ n * l) / (l / 2) ^ 2) =
-              ENNReal.ofReal C₂ * (2 ^ n * ENNReal.ofReal l) / ENNReal.ofReal (l / 2) ^ 2 := by
-            conv_lhs => rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_mul hC₂,
-              ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow (by norm_num),
-              ENNReal.ofReal_ofNat, ENNReal.ofReal_pow hl2.le]
-          rw [e]
-          simp only [div_eq_mul_inv]
-          ring
-      _ = ENNReal.ofReal (c₁ / l) * I := by
-          congr 2
-          rw [hc₁]
-          field_simp
-          ring
-  -- the enlarged cubes
-  have hΩ : volume (enlargedSet f l) ≤ ENNReal.ofReal (c₂ / l) * I := by
-    refine (volume_enlargedSet_le hl).trans (le_of_eq ?_)
-    rw [← hB, hc₂, ENNReal.ofReal_div_of_pos hl, ENNReal.ofReal_mul (by positivity),
-      ENNReal.ofReal_toReal hBt, div_eq_mul_inv, div_eq_mul_inv]
-    ring
-  -- the bad part outside `Ω*`
-  have hbadpart : volume ({x | ENNReal.ofReal (l / 2) < ‖conv K b x‖ₑ} ∩
-      (enlargedSet f l)ᶜ) ≤ ENNReal.ofReal (c₃ / l) * I := by
-    refine (volume_inter_compl_le (measurable_enorm_conv hKc hK hbi) hl).trans ?_
-    calc (∫⁻ x in (enlargedSet f l)ᶜ, ‖conv K b x‖ₑ) / ENNReal.ofReal (l / 2)
-        ≤ (2 * CH * I) / ENNReal.ofReal (l / 2) :=
-          ENNReal.div_le_div_right (lintegral_compl_enlargedSet_conv_le hn hKc hK hCH hH hf l) _
-      _ = ENNReal.ofReal (c₃ / l) * I := by
-          have e : c₃ / l = (2 * CH.toReal) / (l / 2) := by rw [hc₃]; field_simp; ring
-          rw [e, ENNReal.ofReal_div_of_pos hl2, ENNReal.ofReal_mul (by norm_num),
-            ENNReal.ofReal_toReal hCH, ENNReal.ofReal_ofNat]
-          simp only [div_eq_mul_inv]
-          ring
-  -- sum
-  calc volume {x | ENNReal.ofReal l < ‖conv K f x‖ₑ}
-      ≤ volume ({x | ENNReal.ofReal (l / 2) < ‖conv K g x‖ₑ} ∪
-          (enlargedSet f l ∪ ({x | ENNReal.ofReal (l / 2) < ‖conv K b x‖ₑ} ∩
-            (enlargedSet f l)ᶜ))) := measure_mono hsplit
-    _ ≤ volume {x | ENNReal.ofReal (l / 2) < ‖conv K g x‖ₑ} +
-          (volume (enlargedSet f l) +
-            volume ({x | ENNReal.ofReal (l / 2) < ‖conv K b x‖ₑ} ∩ (enlargedSet f l)ᶜ)) :=
-        (measure_union_le _ _).trans (add_le_add le_rfl (measure_union_le _ _))
-    _ ≤ ENNReal.ofReal (c₁ / l) * I + (ENNReal.ofReal (c₂ / l) * I + ENNReal.ofReal (c₃ / l) * I) :=
-        add_le_add hgood (add_le_add hΩ hbadpart)
-    _ = ENNReal.ofReal ((c₁ + c₂ + c₃) / l) * I := by
-        rw [add_div, add_div, ENNReal.ofReal_add (by positivity) (by positivity),
-          ENNReal.ofReal_add (by positivity) (by positivity)]
-        ring
-    _ ≤ ENNReal.ofReal (weakConst n CH C₂ / l) * I := by
-        rw [hconst]
-        exact mul_le_mul_left (ENNReal.ofReal_le_ofReal
-          (div_le_div_of_nonneg_right (by linarith) hl.le)) _
+  have hgi : Integrable (goodPart f l) := integrable_goodPart hf
+  have hbi : Integrable (f - goodPart f l) := integrable_sub_goodPart hf
+  have hl2 : ENNReal.ofReal (l / 2) ≠ 0 := (ENNReal.ofReal_pos.mpr (half_pos hl)).ne'
+  refine (volume_lt_le_of_goodPart_of_badPart (Sg := fun x ↦ ‖conv K (goodPart f l) x‖ₑ) hn hf hl
+    (fun x ↦ (congrArg _ (conv_eq_conv_add_conv_sub hKc hK hf hgi x)).trans_le (eNorm_add_le _ _))
+    (measurable_enorm_conv hKc hK hbi) hC₂ (ENNReal.mul_ne_top ENNReal.ofNat_ne_top hCH)
+    ((volume_lt_le_lintegral_sq_div (measurable_enorm_conv hKc hK hgi) hl2
+      ENNReal.ofReal_ne_top).trans (ENNReal.div_le_div_right (hL2 _ hgi) _))
+    (lintegral_compl_enlargedSet_conv_le hn hKc hK hCH hH hf l)).trans ?_
+  rw [weakConst, ENNReal.toReal_mul, ENNReal.toReal_ofNat]
+  exact mul_le_mul_left (ENNReal.ofReal_le_ofReal
+    (div_le_div_of_nonneg_right (by linarith) hl.le)) _
 
 end CZKernel
 

@@ -441,19 +441,11 @@ theorem WkpSpace.dense_setOf_testFunction_of_starShaped (hp : p ≠ ⊤)
       (u : E → F) =ᵐ[μ.restrict Ω] φ} := by
   intro u
   obtain ⟨φ, hlim⟩ := u.memWkp.exists_testFunction_tendsto_of_starShaped Fact.out hp hb c hstar
-  have hφ : ∀ n, MemWkp μ Ω p k (φ n) := fun n ↦
-    memWkp_of_contDiffOn ((φ n).contDiff.contDiffOn.of_le (by exact_mod_cast le_top))
-      fun j _ ↦ (memLp_iteratedFDeriv_testFunction (μ := μ) (φ n) j).restrict _
-  refine mem_closure_of_tendsto (f := fun n ↦ WkpSpace.ofMemWkp (hφ n)) (b := atTop) ?_
-    (Eventually.of_forall fun n ↦ ⟨φ n, coeFn_ofMemWkp _⟩)
-  rw [WkpSpace.tendsto_iff_eLpNorm]
-  intro j hj
-  refine (hlim j hj).congr fun n ↦ eLpNorm_congr_ae ?_
-  filter_upwards [weakIteratedFDeriv_congr_ae (j := j) (coeFn_ofMemWkp (hφ n)),
-    weakIteratedFDeriv_ae_eq_iteratedFDeriv (μ := μ) (Ω := Ω)
-      ((φ n).contDiff.contDiffOn.of_le (by exact_mod_cast le_top) : ContDiffOn ℝ k (φ n) Ω) hj]
-    with x h1 h2
-  rw [h1, h2]
+  have hφ : ∀ n, ContDiffOn ℝ k (φ n) Ω := fun n ↦
+    (φ n).contDiff.contDiffOn.of_le (by exact_mod_cast le_top)
+  exact mem_closure_of_tendsto_iteratedFDeriv hφ (fun n ↦ memWkp_of_contDiffOn (hφ n) fun j _ ↦
+    (memLp_iteratedFDeriv_testFunction (μ := μ) (φ n) j).restrict _)
+    (fun n ↦ ⟨φ n, coeFn_ofMemWkp _⟩) hlim
 
 end Bundled
 

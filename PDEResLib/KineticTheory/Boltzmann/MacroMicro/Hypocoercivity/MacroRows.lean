@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.GuoModeInteraction
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.ModeInteraction
 
 /-! # Macroscopic values of the Guo interaction rows -/
 
@@ -57,12 +57,12 @@ theorem modeDualMoment_speed_macro (ξ : Vel 3) (f : (modeSpeedOp ξ).domain)
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
 /-- The cubic and stress rows have zero value on a macroscopic input. -/
-theorem inner_guoVelocityInteraction_macro_left (ξ : Vel 3) (δ : ℝ) {f : ModeVelocity}
+theorem inner_modeVelocityInteraction_macro_left (ξ : Vel 3) (δ : ℝ) {f : ModeVelocity}
     (hf : f ∈ modeMacroVelocity) (g : ModeVelocity) :
-    ⟪guoVelocityInteraction ξ δ f, g⟫ =
-      guoModeWeight ξ * δ *
+    ⟪modeVelocityInteraction ξ δ f, g⟫ =
+      modeWeight ξ * δ *
         (∑ j, ξ j * modeMacroCoefficientCLM (.mom j) f) * modeMacroCoefficientCLM .mass g := by
-  rw [inner_guoVelocityInteraction]
+  rw [inner_modeVelocityInteraction]
   simp only [modeDualMoment_macro hf]
   simp_rw [macroMomentumStress_transport]
   simp [macroTransportMomentCoefficients, MacroMomentIdx.linear, MacroMomentIdx.cubic,
@@ -80,17 +80,17 @@ private theorem sum_modeStress_gradient (ξ : Vel 3) (c : MacroCoefficients) :
   ring
 
 /-- The diagonal transport term is a positive sum of the coefficient gradients. -/
-theorem inner_guoVelocityInteraction_speed (ξ : Vel 3) (δ : ℝ) (f : (modeSpeedOp ξ).domain)
+theorem inner_modeVelocityInteraction_speed (ξ : Vel 3) (δ : ℝ) (f : (modeSpeedOp ξ).domain)
     (hf : (f : ModeVelocity) ∈ modeMacroVelocity) :
     let c := modeMacroCoefficients f
-    ⟪guoVelocityInteraction ξ δ (modeSpeedOp ξ f), (f : ModeVelocity)⟫ =
-      guoModeWeight ξ * ((∑ j, ξ j ^ 2) *
+    ⟪modeVelocityInteraction ξ δ (modeSpeedOp ξ f), (f : ModeVelocity)⟫ =
+      modeWeight ξ * ((∑ j, ξ j ^ 2) *
         (δ * c.density ^ 2 + (∑ i, c.momentum i ^ 2) + c.energy ^ 2) +
           ∑ j, (ξ j * c.momentum j) ^ 2) := by
   intro c
-  rw [inner_guoVelocityInteraction]
+  rw [inner_modeVelocityInteraction]
   simp_rw [modeDualMoment_speed_macro ξ f hf]
-  change guoModeWeight ξ * (δ * (∑ j, ξ j *
+  change modeWeight ξ * (δ * (∑ j, ξ j *
     macroTransportMomentCoefficients zeroCoefficients (fun k ↦ c.scale (ξ k)) (.linear j)) *
     c.density + (∑ i, (∑ j, ξ j * macroMomentumStress
       (macroTransportMomentCoefficients zeroCoefficients (fun k ↦ c.scale (ξ k))) i j) *

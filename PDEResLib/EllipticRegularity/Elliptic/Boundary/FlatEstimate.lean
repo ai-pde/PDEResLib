@@ -95,13 +95,13 @@ theorem exists_contDiffOn_halfSpace_of_isWeakSolution (d : ℕ+) {α : ℝ≥0} 
   have hα' : (0 : ℝ) < α := by exact_mod_cast hα
   have hα1' : (α : ℝ) < 1 := by exact_mod_cast hα1
   obtain ⟨σ, C₃, hσ, hσ1, hC₃, hpt⟩ := exists_affine_approx_halfSpace d hα' hα1' hq hαq hlam Lam κ
-  obtain ⟨C₄, hC₄, hrep⟩ := exists_contDiffOn_of_affine_approx_within (d : ℕ) one_le_two hα'
+  obtain ⟨C₄, hC₄, hrep⟩ := exists_representative_of_affine_approx_within (d : ℕ) one_le_two hα'
     one_half_pos one_half_lt_one.le
   set D : ℝ := (2 / σ) ^ (d : ℕ) with hD
   have hD0 : 0 < D := by positivity
   set C₅ := C₃ * (2 ^ (d : ℕ) + 1) with hC₅
   have hC₅0 : 0 < C₅ := by positivity
-  refine ⟨2 / σ * (C₄ * (D + C₅)) * (1 + (2 / σ) ^ (α : ℝ)), by positivity,
+  refine ⟨1 / (σ / 2) * (1 + (1 / (σ / 2)) ^ (α : ℝ)) * (C₄ * (D + C₅)), by positivity,
     fun x₀ R ℓ c A b F f u KA KF B hR hℓ hu hu0 hA hsym hAh hKA hb hB hB0 hBR hf hFh N hN ↦ ?_⟩
   set H : Set (𝔼 d) := ((halfSpace ℓ c : Opens (𝔼 d)) : Set (𝔼 d)) with hH
   have hHm : MeasurableSet H := (halfSpace ℓ c).isOpen.measurableSet
@@ -116,9 +116,10 @@ theorem exists_contDiffOn_halfSpace_of_isWeakSolution (d : ℕ+) {α : ℝ≥0} 
   have hSo : IsOpen S := isOpen_ball.inter (halfSpace ℓ c).isOpen
   have hR2 : 0 < R / 2 := by positivity
   have hSR : S ⊆ ball x₀ R ∩ H := inter_subset_inter_left _ (ball_subset_ball (by linarith))
-  set ρ := σ * (R / 2) with hρ
+  set ρ := σ / 2 * R with hρ
   have hρ0 : 0 < ρ := by positivity
-  have hρR2 : ρ ≤ R / 2 := mul_le_of_le_one_left hR2.le hσ1
+  have hρR2 : ρ ≤ R / 2 := by rw [hρ]; nlinarith
+  have hρ2 : ρ = σ * (R / 2) := by rw [hρ]; ring
   have hRρ : R = 2 / σ * ρ := by
     rw [hρ]
     field_simp
@@ -173,7 +174,9 @@ theorem exists_contDiffOn_halfSpace_of_isWeakSolution (d : ℕ+) {α : ℝ≥0} 
         exact hFh.dist_le (hsubH z hz hx) (hSR hz)) (by positivity) (by
           have h1 := hXr z hz (R / 2) hR2 le_rfl
           rwa [show R / (R / 2) = 2 by field_simp] at h1)
-    refine ⟨c₀, l, fun r hr hrρ ↦ (hcl r hr hrρ).trans (ENNReal.ofReal_le_ofReal ?_)⟩
+    refine ⟨c₀, l, fun r hr hrρ ↦ (hcl r hr (hrρ.trans_eq hρ2)).trans
+      (ENNReal.ofReal_le_ofReal ?_)⟩
+    rw [← hρ2]
     refine mul_le_mul_of_nonneg_right ?_ (by positivity)
     rw [hC₅, mul_assoc]
     refine mul_le_mul_of_nonneg_left ?_ hC₃.le
@@ -187,47 +190,20 @@ theorem exists_contDiffOn_halfSpace_of_isWeakSolution (d : ℕ+) {α : ℝ≥0} 
     have h4 : 0 ≤ 2 ^ (d : ℕ) * G + a := by positivity
     rw [hN]
     linarith
-  choose! v l hcl using happ
-  have happrox : IsAffineApproxWithin 2 α ρ (C₅ * N) H S u v l := hcl
-  obtain ⟨hc1, hfd, hb1, hb2⟩ := hrep H S ρ (C₅ * N) (D * a) u v l hSo hρ0 (by positivity)
-    (by positivity) (hasInteriorBalls_halfSpace hℓ c ρ inter_subset_right) happrox hXz
-  have hsum : C₄ * (D * a + C₅ * N) ≤ C₄ * (D + C₅) * N := by
-    have h5 : a ≤ N := by linarith
-    calc C₄ * (D * a + C₅ * N) ≤ C₄ * (D * N + C₅ * N) := by gcongr
-      _ = _ := by ring
   have hu1 : IntegrableOn u (ball x₀ R ∩ H) := by
     have : IsFiniteMeasure (volume.restrict (ball x₀ R ∩ H)) := isFiniteMeasure_restrict.2
       (measure_ne_top_of_subset inter_subset_left measure_ball_lt_top.ne)
     exact hu2.integrable one_le_two
-  have happrox' : IsAffineApproxWithin 2 α ρ (C₅ * N) (ball x₀ R ∩ H) S u v l :=
-    fun z hz r hr hrρ ↦ (eLpNorm_mono_measure _
-      (Measure.restrict_mono inter_subset_right le_rfl)).trans (hcl z hz r hr hrρ)
-  refine ⟨v, (ae_restrict_iff' hSo.measurableSet).2 (ae_eq_of_affine_approx_within one_le_two hα'
-    hρ0 (isOpen_ball.inter (halfSpace ℓ c).isOpen) hSR hu1 happrox'), hc1, fun x hx ↦ ?_,
-    fun x hx y hy ↦ ?_⟩
-  · rw [hfd x hx]
-    calc R * ‖l x‖ = 2 / σ * (ρ * ‖l x‖) := by rw [← mul_assoc, ← hRρ]
-      _ ≤ 2 / σ * (C₄ * (D + C₅) * N) :=
-          mul_le_mul_of_nonneg_left ((hb1 x hx).trans hsum) (by positivity)
-      _ = 2 / σ * (C₄ * (D + C₅)) * 1 * N := by ring
-      _ ≤ _ := by
-          gcongr
-          exact le_add_of_nonneg_right (by positivity)
-  · rw [hfd x hx, hfd y hy]
-    have h2 : (dist x y / ρ) ^ (α : ℝ) = (2 / σ) ^ (α : ℝ) * (dist x y / R) ^ (α : ℝ) := by
-      rw [← Real.mul_rpow (by positivity) (by positivity)]
-      congr 1
-      rw [hRρ]
-      field_simp
-    calc R * ‖l x - l y‖ = 2 / σ * (ρ * ‖l x - l y‖) := by rw [← mul_assoc, ← hRρ]
-      _ ≤ 2 / σ * (C₄ * (D + C₅) * N * (dist x y / ρ) ^ (α : ℝ)) := by
-          refine mul_le_mul_of_nonneg_left ((hb2 x hx y hy).trans ?_) (by positivity)
-          gcongr
-      _ = 2 / σ * (C₄ * (D + C₅)) * (2 / σ) ^ (α : ℝ) * N * (dist x y / R) ^ (α : ℝ) := by
-          rw [h2]
-          ring
-      _ ≤ _ := by
-          gcongr
-          exact le_add_of_nonneg_left zero_le_one
+  obtain ⟨v, hv, hc1, hb1, hb2⟩ := hrep H S (ball x₀ R ∩ H) (σ / 2) R (C₅ * N) (D * a) u hSo
+    (isOpen_ball.inter (halfSpace ℓ c).isOpen) hSR inter_subset_right hu1 (by positivity) hR
+    (by positivity) (by positivity) (hasInteriorBalls_halfSpace hℓ c _ inter_subset_right) happ hXz
+  have hsum : C₄ * (D * a + C₅ * N) ≤ C₄ * (D + C₅) * N := by
+    have h5 : a ≤ N := by linarith
+    calc C₄ * (D * a + C₅ * N) ≤ C₄ * (D * N + C₅ * N) := by gcongr
+      _ = _ := by ring
+  refine ⟨v, hv, hc1, fun x hx ↦ (hb1 x hx).trans ?_, fun x hx y hy ↦ (hb2 x hx y hy).trans ?_⟩
+  · exact (mul_le_mul_of_nonneg_left hsum (by positivity)).trans_eq (by ring)
+  · refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+    exact (mul_le_mul_of_nonneg_left hsum (by positivity)).trans_eq (by ring)
 
 end EllipticRegularity

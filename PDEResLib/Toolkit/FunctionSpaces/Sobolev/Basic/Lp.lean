@@ -1,4 +1,5 @@
 import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
+import Mathlib.Analysis.Normed.Lp.PiLp
 import Mathlib.Analysis.Normed.Operator.Banach
 import Mathlib.MeasureTheory.Integral.Average
 
@@ -44,6 +45,8 @@ derivatives.
 * `PDEResLib.eLpNorm_const_mul_ennreal`: `‖c f‖_{Lᵖ} = c ‖f‖_{Lᵖ}` for `ℝ≥0∞`-valued `f`.
 * `PDEResLib.ae_eq_of_tendsto_of_ae_eq`: limits in `Lᵖ` and in `L^q` of a.e. equal sequences
   agree a.e.
+* `PDEResLib.norm_toLp_comp_le_of_injective`: restricting a point of a finite `ℓᵖ` product to
+  some of its coordinates does not increase the norm.
 * `PDEResLib.tsum_indicator_dyadic_le`: the dyadic intervals `(τ 2ᵏ, τ 2ᵏ⁺¹)` are disjoint, so
   `∑ₖ 1_{(τ2ᵏ, τ2ᵏ⁺¹)}(t) c ≤ c`.
 * Exponents through their reciprocals (`1/∞ = 0`): `ENNReal.le_iff_toReal_inv_le`
@@ -508,6 +511,24 @@ theorem continuousLinearMapOfAEEq_apply (x : X) : continuousLinearMapOfAEEq i j 
   rfl
 
 end ClosedGraph
+
+/-! ### Finite `ℓᵖ` products -/
+
+/-- Restricting a point of a finite `ℓᵖ` product to some of its coordinates does not increase the
+norm (`1 ≤ p ≤ ∞`). -/
+theorem norm_toLp_comp_le_of_injective {ι κ : Type*} [Fintype ι] [Fintype κ] {p : ℝ≥0∞}
+    [Fact (1 ≤ p)] {β : κ → Type*} [∀ i, SeminormedAddCommGroup (β i)] {e : ι → κ}
+    (he : Function.Injective e) (x : PiLp p β) :
+    ‖(WithLp.toLp p fun i ↦ x (e i) : PiLp p fun i ↦ β (e i))‖ ≤ ‖x‖ := by
+  rcases eq_or_ne p ∞ with rfl | hp
+  · rw [PiLp.norm_eq_ciSup, PiLp.norm_eq_ciSup]
+    exact Real.iSup_le (fun i ↦ le_ciSup_of_le (Set.finite_range _).bddAbove (e i) le_rfl)
+      (Real.iSup_nonneg fun _ ↦ norm_nonneg _)
+  · have h0 : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le Fact.out).ne' hp
+    rw [PiLp.norm_eq_sum h0, PiLp.norm_eq_sum h0]
+    refine Real.rpow_le_rpow (by positivity) ?_ (by positivity)
+    exact (Finset.sum_map Finset.univ ⟨e, he⟩ fun j ↦ ‖x j‖ ^ p.toReal).symm.trans_le
+      (Finset.sum_le_univ_sum_of_nonneg fun _ ↦ by positivity)
 
 /-! ### Exponents through their reciprocals -/
 

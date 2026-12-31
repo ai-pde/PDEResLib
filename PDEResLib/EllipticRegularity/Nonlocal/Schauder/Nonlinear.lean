@@ -35,10 +35,12 @@ variable {σ lam Lam α : ℝ} {I : (EuclideanSpace ℝ (Fin d) → ℝ) → Euc
   {f u : EuclideanSpace ℝ (Fin d) → ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
 
 open Classical in
-/-- **Translations of subsolutions** of translation invariant equations. -/
-theorem IsNonlocalUpperSub.comp_add (hσ : 0 ≤ σ) (hT : IsTranslationInvariant I)
-    (hu : IsNonlocalUpperSub σ I f Ω u) (a : E) {Ω' : Set E} (hΩ : ∀ x ∈ Ω', x + a ∈ Ω) :
-    IsNonlocalUpperSub σ I (fun x ↦ f (x + a)) Ω' fun x ↦ u (x + a) := by
+/-- **Translations of subsolutions**: the translate by `a` is a subsolution for the translated
+operator `v ↦ I (v(· − a))(· + a)`. -/
+theorem IsNonlocalUpperSub.comp_add_shift (hσ : 0 ≤ σ) (hu : IsNonlocalUpperSub σ I f Ω u) (a : E)
+    {Ω' : Set E} (hΩ : ∀ x ∈ Ω', x + a ∈ Ω) :
+    IsNonlocalUpperSub σ (fun v x ↦ I (fun y ↦ v (y - a)) (x + a)) (fun x ↦ f (x + a)) Ω'
+      fun x ↦ u (x + a) := by
   refine ⟨hu.1.comp_add hσ a, fun x hx c hc ↦ ?_, fun x hx N hN hxN hNΩ φ hφ ⟨M, hM⟩ hφx hφu ↦ ?_⟩
   · have h1 : Filter.Tendsto (fun y : E ↦ y + a) (nhdsWithin x Ω') (nhdsWithin (x + a) Ω) :=
       tendsto_nhdsWithin_iff.2 ⟨((continuous_id.add continuous_const).tendsto x).mono_left
@@ -50,10 +52,60 @@ theorem IsNonlocalUpperSub.comp_add (hσ : 0 ≤ σ) (hT : IsTranslationInvarian
       (fun y hy ↦ by simpa using hΩ _ (hNΩ hy)) (fun y ↦ φ (y - a))
       (hφ.comp (by fun_prop : ContDiff ℝ 2 fun y : E ↦ y - a).contDiffOn fun y hy ↦ hy)
       ⟨M, fun y hy ↦ hM _ hy⟩ (by simpa using hφx) fun y hy ↦ by simpa using hφu _ hy
-    rw [← hT] at h1
     convert h1 using 2
     funext y
-    by_cases hy : y ∈ N <;> simp [N', hy]
+    by_cases hy : y - a ∈ N <;> simp [N', hy]
+
+/-- **Translations of subsolutions**, for operators whose values at `v` and at its translate by `a`
+differ by at most `b`. -/
+theorem IsNonlocalUpperSub.comp_add_of_abs_sub_le (hσ : 0 < σ) {a : E} {b : ℝ} {Ω' : Set E}
+    (hT : ∀ x ∈ Ω', ∀ v : E → ℝ, IsNonlocalAdmissible σ v (x + a) →
+      |I (fun y ↦ v (y + a)) x - I v (x + a)| ≤ b)
+    (hu : IsNonlocalUpperSub σ I f Ω u) (hΩ : ∀ x ∈ Ω', x + a ∈ Ω) :
+    IsNonlocalUpperSub σ I (fun x ↦ f (x + a) - b) Ω' fun x ↦ u (x + a) := by
+  classical
+  have h1 := hu.comp_add_shift hσ.le a hΩ
+  refine ⟨h1.1, h1.2.1, fun x hx N hN hxN hNΩ φ hφ hM hφx hφu ↦ ?_⟩
+  have h2 := h1.2.2 x hx N hN hxN hNΩ φ hφ hM hφx hφu
+  have h3 := isNonlocalAdmissible_piecewise hσ h1.1 hN hxN hφ hM
+  have h5 : IsNonlocalAdmissible σ
+      (fun y ↦ N.piecewise φ (fun x ↦ u (x + a)) (y - a)) (x + a) := by
+    have := IsNonlocalAdmissible.comp_add (a := -a) (x := x + a) hσ.le
+      (by rwa [add_neg_cancel_right])
+    convert this using 2 with y
+    exact congrArg (N.piecewise φ fun x ↦ u (x + a) : E → ℝ) (sub_eq_add_neg y a)
+  have h4 := hT x hx _ h5
+  have e1 : (fun y ↦ N.piecewise φ (fun x ↦ u (x + a)) (y + a - a)) =
+      N.piecewise φ fun x ↦ u (x + a) := by
+    funext y
+    rw [add_sub_cancel_right]
+  rw [e1] at h4
+  linarith [(abs_le.1 h4).1]
+
+/-- **Translations of supersolutions**, for operators whose values at `v` and at its translate by
+`a` differ by at most `b`. -/
+theorem IsNonlocalLowerSuper.comp_add_of_abs_sub_le (hσ : 0 < σ) {a : E} {b : ℝ} {Ω' : Set E}
+    (hT : ∀ x ∈ Ω', ∀ v : E → ℝ, IsNonlocalAdmissible σ v (x + a) →
+      |I (fun y ↦ v (y + a)) x - I v (x + a)| ≤ b)
+    (hu : IsNonlocalLowerSuper σ I f Ω u) (hΩ : ∀ x ∈ Ω', x + a ∈ Ω) :
+    IsNonlocalLowerSuper σ I (fun x ↦ f (x + a) + b) Ω' fun x ↦ u (x + a) := by
+  have h1 := (hu.neg.comp_add_of_abs_sub_le hσ (b := b) (fun x hx v hv ↦ by
+    have := hT x hx (fun y ↦ -v y) hv.neg
+    rwa [neg_sub_neg, abs_sub_comm]) hΩ).neg
+  simpa [add_comm] using h1
+
+/-- **Translations of subsolutions** of translation invariant equations. -/
+theorem IsNonlocalUpperSub.comp_add (hσ : 0 ≤ σ) (hT : IsTranslationInvariant I)
+    (hu : IsNonlocalUpperSub σ I f Ω u) (a : E) {Ω' : Set E} (hΩ : ∀ x ∈ Ω', x + a ∈ Ω) :
+    IsNonlocalUpperSub σ I (fun x ↦ f (x + a)) Ω' fun x ↦ u (x + a) := by
+  have h1 := hu.comp_add_shift hσ a hΩ
+  have h2 : (fun v x ↦ I (fun y ↦ v (y - a)) (x + a)) = I := by
+    funext v x
+    rw [← hT]
+    congr 1
+    funext y
+    rw [add_sub_cancel_right]
+  rwa [h2] at h1
 
 /-- **Translations of supersolutions** of translation invariant equations. -/
 theorem IsNonlocalLowerSuper.comp_add (hσ : 0 ≤ σ) (hT : IsTranslationInvariant I)

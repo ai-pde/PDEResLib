@@ -261,21 +261,12 @@ theorem exists_improvement_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα : 0 < α
   -- the factor `σ`
   set G := C * D * (2 * κ) with hG
   have hG0 : 0 ≤ G := by positivity
-  set m := min 1 (min (t / 4 / (G + 1)) (ε / (G + 1))) with hm
+  obtain ⟨σ, hσ, hσ1', hσG⟩ := exists_mul_rpow_le_of_pos hα G
+    (lt_min (by positivity : 0 < t / 4) hε) one_pos
+  have hσ1 : σ ≤ 1 := hσ1'.le
+  set m := σ ^ α with hm
   have hm0 : 0 < m := by positivity
-  have hm1 : G * m ≤ t / 4 := by
-    have h1 : m ≤ t / 4 / (G + 1) := (min_le_right _ _).trans (min_le_left _ _)
-    rw [le_div_iff₀ (by positivity)] at h1
-    linarith
-  have hm2 : G * m ≤ ε := by
-    have h1 : m ≤ ε / (G + 1) := (min_le_right _ _).trans (min_le_right _ _)
-    rw [le_div_iff₀ (by positivity)] at h1
-    linarith
-  set σ := m ^ (1 / α) with hσd
-  have hσ : 0 < σ := by positivity
-  have hσα : σ ^ α = m := by
-    rw [hσd, ← Real.rpow_mul hm0.le, one_div_mul_cancel hα.ne', Real.rpow_one]
-  have hσ1 : σ ≤ 1 := Real.rpow_le_one hm0.le (min_le_left _ _) (by positivity)
+  have hsm1 : m ≤ 1 := Real.rpow_le_one hσ.le hσ1 hα.le
   refine ⟨σ, hσ, hσ1, fun z R A b F f u Du KA KF B hR hu hA hAh hKA0 hKA hBR hf hFh hKF0
     r Y c l hr hrσ hY hY' ↦ ?_⟩
   have hB0 := hA.bound_nonneg
@@ -287,13 +278,7 @@ theorem exists_improvement_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα : 0 < α
   have hsσ : s ≤ σ := (div_le_iff₀ hR).2 hrσ
   have hs1 : s ≤ 1 := hsσ.trans hσ1
   have hrR : r ≤ R := hrs.trans_le (mul_le_of_le_one_left hR.le hs1)
-  have hsα : s ^ α ≤ m := by
-    rw [← hσα]
-    exact Real.rpow_le_rpow hs0.le hsσ hα.le
-  have hsm1 : m ≤ 1 := min_le_left _ _
-  have hss : s ≤ s ^ α := by
-    simpa using Real.rpow_le_rpow_of_exponent_ge hs0 hs1 hα1.le
-  have hrα : r ^ α = s ^ α * R ^ α := by rw [hrs, Real.mul_rpow hs0.le hR.le]
+  obtain ⟨o1, o2, o3, hsP⟩ := coeff_le_of_le_mul hα hα1 hσ hσ1 hR hr hrσ hκ hKA hBR
   have hsub : cylinder z r ⊆ cylinder z R := cylinder_subset_cylinder z hr.le hrR
   have hrr : z.1 - R ^ 2 ≤ z.1 - r ^ 2 := by gcongr
   have hΩ : openBall z.2 r ≤ openBall z.2 R := ball_subset_ball hrR
@@ -311,16 +296,6 @@ theorem exists_improvement_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα : 0 < α
   have hrα0 : 0 ≤ r ^ α := by positivity
   set δ := KF * r ^ α + KA * r ^ α * ‖l‖ + (r ^ e * (v * nf) + r * 1 * (‖l‖ * B)) with hδ
   have hδ0 : 0 ≤ δ := by positivity
-  have hsα0 : 0 ≤ s ^ α := by positivity
-  have o1 : KA * r ^ α ≤ κ * s ^ α := by
-    calc KA * r ^ α = KA * R ^ α * s ^ α := by rw [hrα]; ring
-      _ ≤ _ := by gcongr
-  have o2 : B * r ≤ κ * s ^ α := by
-    calc B * r = B * R * s := by rw [hrs]; ring
-      _ ≤ _ := by gcongr
-  have o3 : KA * r ^ α + B * r ≤ 2 * κ * m := by
-    calc KA * r ^ α + B * r ≤ 2 * κ * s ^ α := by linarith
-      _ ≤ _ := by gcongr
   obtain ⟨c', l', hcl⟩ := hdec z r A (A z) b F' f' _ Dw B (KA * r ^ α) Y δ hr hw hA' hlow hup
     (by filter_upwards [ae_restrict_mem (measurableSet_cylinder z r)] with y hy using hAz y hy)
     (by positivity) (o3.trans (mul_le_of_le_one_right (by positivity) hsm1))
@@ -338,11 +313,6 @@ theorem exists_improvement_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα : 0 < α
   have hH0 : 0 ≤ H := parabolicHolderDataNorm_nonneg hKF0 f q z hR.le
   set P := (r / (σ * R)) ^ (1 + α) with hP
   have hP0 : 0 ≤ P := by positivity
-  have hsP : s ^ (1 + α) = P * (σ * m) := by
-    have h2 : s = r / (σ * R) * σ := by
-      rw [hs]
-      field_simp
-    rw [h2, Real.mul_rpow (by positivity) hσ.le, Real.rpow_add hσ, Real.rpow_one, hσα]
   have hrδ : r * δ ≤ s ^ (1 + α) * ((1 + v) * H + 2 * κ * (R * ‖l‖)) := by
     refine (mul_data_le (KF := KF) hαq hs0 hs1 hR hrs zero_le_one (by positivity : 0 ≤ v * nf)
       (norm_nonneg l) o1 o2).trans ?_
@@ -354,22 +324,11 @@ theorem exists_improvement_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα : 0 < α
       nlinarith [mul_nonneg hv0 h4]
     gcongr
     linarith
-  have b1 : C * D * ((KA * r ^ α + B * r) * Y) ≤ t / 4 * Y := by
-    calc C * D * ((KA * r ^ α + B * r) * Y) ≤ C * D * (2 * κ * m * Y) := by gcongr
-      _ = G * m * Y := by rw [hG]; ring
-      _ ≤ _ := by gcongr
-  have b2 : C * D * (r * δ) ≤ P * (ε * (σ * R * ‖l‖) + C * D * (1 + v) * H) := by
-    have h2 : σ * m ≤ 1 := (mul_le_mul hσ1 hsm1 hm0.le zero_le_one).trans_eq (one_mul 1)
-    calc C * D * (r * δ) ≤ C * D * (P * (σ * m) * ((1 + v) * H + 2 * κ * (R * ‖l‖))) := by
-          rw [← hsP]
-          gcongr
-      _ = P * (G * m * (σ * R * ‖l‖) + C * D * (1 + v) * H * (σ * m)) := by rw [hG]; ring
-      _ ≤ P * (ε * (σ * R * ‖l‖) + C * D * (1 + v) * H * 1) := by gcongr
-      _ = _ := by rw [mul_one]
-  calc C * (θ ^ 2 * Y + (1 / θ) ^ ((d : ℕ) + 2) * ((KA * r ^ α + B * r) * Y + r * δ)) =
-        C * θ ^ 2 * Y + C * D * ((KA * r ^ α + B * r) * Y) + C * D * (r * δ) := by rw [hD]; ring
-    _ ≤ t / 4 * Y + t / 4 * Y + P * (ε * (σ * R * ‖l‖) + C * D * (1 + v) * H) := by gcongr
-    _ = _ := by ring
+  rw [hsP] at hrδ
+  exact (decay_add_data_le hC.le hD0.le hY (by positivity : 0 ≤ (1 + v) * H) (norm_nonneg l) hP0
+    hR.le hσ.le ((mul_le_mul hσ1 hsm1 hm0.le zero_le_one).trans_eq (one_mul 1))
+    hCθ o3 (hσG.trans (min_le_left _ _))
+    (hσG.trans (min_le_right _ _)) hrδ).trans_eq (by ring)
 
 /-- **Approximation at a point on all scales.** Let `u` be a weak solution in `Q_R(z)` with Hölder
 continuous `A` and `F`, whose average over `Q_{σR}(z)` is at most `X`. Then an affine function of

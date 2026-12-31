@@ -16,7 +16,7 @@ the Knudsen number (`ε₀ ↦ 8π ε₀`), which only rescales `ε*` in the mai
 * an imploding Euler profile (`ImplodingProfile`, Shao–Wang–Wei–Zhang) with
   `(γ + 3)/(γ + 2) < r` (i.e. `ω(γ, r) > 0`, (2.11a)) and `r < 3 − √3` (the field
   `ImplodingProfile.r_lt`);
-* Guo's coercivity of the linearized Landau operator, `∃ δ, GuoCoercive 3 γ δ` ([47, Lemma 5]);
+* Guo's coercivity of the linearized Landau operator, `∃ δ, SigmaCoercive 3 γ δ` ([47, Lemma 5]);
 * local well-posedness of the augmented equation (10.1), `BridgeLocalWellPosed γ P`
   (BCGJVY Theorem 10.1, assumed by user decision), for the macroscopic package `bridgeMacro`
   built in `Bridge/All.lean` from the Euler linear stability (part B).
@@ -53,11 +53,11 @@ namespace KineticTheory.Landau.Implosion
 open FluidEquations.CompressibleEuler.Implosion
 
 /-- **BCGJVY Theorem 1.1**, assuming the Shao–Wang–Wei–Zhang profile `P` (with
-`(γ + 3)/(γ + 2) < r < 3 − √3`), Guo's coercivity [47, Lemma 5] (`hguo`) and BCGJVY Theorem 10.1
+`(γ + 3)/(γ + 2) < r < 3 − √3`), Guo's coercivity [47, Lemma 5] (`hcoer`) and BCGJVY Theorem 10.1
 (`hlwp`, local well-posedness of (10.1), assumed by user decision). The energy conjunct is
 corrected (`e_in → e∞ > 0`, see the module docstring). -/
 theorem landau_implosion {γ : ℝ} (hγ : √3 < γ) (hγ2 : γ ≤ 2) (P : ImplodingProfile)
-    (hr : (γ + 3) / (γ + 2) < P.r) (hguo : ∃ δ : ℝ, Landau.GuoCoercive 3 γ δ)
+    (hr : (γ + 3) / (γ + 2) < P.r) (hcoer : ∃ δ : ℝ, Landau.SigmaCoercive 3 γ δ)
     (hlwp : BridgeLocalWellPosed γ P) :
     ∃ εs : ℝ, 0 < εs ∧ ∀ ε₀ : ℝ, 0 < ε₀ → ε₀ ≤ εs →
       ∃ (fin : Vel 3 → Vel 3 → ℝ) (f : ℝ → Vel 3 → Vel 3 → ℝ),
@@ -95,7 +95,7 @@ theorem landau_implosion {γ : ℝ} (hγ : √3 < γ) (hγ2 : γ ≤ 2) (P : Imp
           (fun t ↦ (1 - t) ^ (5 * (P.r - 1) / P.r) *
             energyDensity (f t) ((1 - t) ^ (1 / P.r) • X)) (𝓝[<] 1)
             (𝓝 (3 * P.rho X * P.theta X + P.rho X * ‖P.vel X‖ ^ 2))) :=
-  landau_implosion_of_assumptions hγ hγ2 P hr hguo hlwp
+  landau_implosion_of_assumptions hγ hγ2 P hr hcoer hlwp
 
 end KineticTheory.Landau.Implosion
 

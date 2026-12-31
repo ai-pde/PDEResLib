@@ -240,51 +240,19 @@ theorem exists_parabPoly_of_geometric {α θ K : ℝ} (hα : 0 < α) (hθ : 0 < 
         (pow_le_pow_left₀ (parabolicDist_nonneg _ _) hyk 2))
       ((dist_eq_norm y.2 _).symm.trans_le ((le_max_right _ _).trans hyk))
     rw [← parabPoly_sub, Pi.sub_apply] at h2
-    have h3 : (θ ^ k) ^ (1 + α) * θ ^ k = (θ ^ k) ^ (2 + α) := by
-      rw [show 2 + α = 1 + α + 1 by ring, Real.rpow_add hk (1 + α), Real.rpow_one]
-    have h4 : (θ ^ k) ^ α * (θ ^ k) ^ 2 = (θ ^ k) ^ (2 + α) := by
-      rw [add_comm, Real.rpow_add hk, Real.rpow_two]
     have h5 := hc' k
     have ha5 := ha' k
     rw [Real.norm_eq_abs] at h5 ha5
-    have h6 : ‖l k - l'‖ * θ ^ k ≤ A * (θ ^ k) ^ (2 + α) := by
-      rw [← h3, ← mul_assoc]
-      gcongr
-      exact hl' k
-    have h7 : ‖B k - B'‖ * (θ ^ k) ^ 2 ≤ A * (θ ^ k) ^ (2 + α) := by
-      rw [← h4, ← mul_assoc]
-      gcongr
-      exact hB' k
-    have h8 : |a k - a'| * (θ ^ k) ^ 2 ≤ A * (θ ^ k) ^ (2 + α) := by
-      rw [← h4, ← mul_assoc]
-      gcongr
+    have h6 := mul_pow_le_mul_rpow (n := 1) (γ := 2 + α) hk (by push_cast; ring) (hl' k)
+    rw [pow_one] at h6
+    have h7 := mul_pow_le_mul_rpow (n := 2) (γ := 2 + α) hk (by push_cast; ring) (hB' k)
+    have h8 := mul_pow_le_mul_rpow (n := 2) (γ := 2 + α) hk (by push_cast; ring) ha5
     have h9 : 0 ≤ A * (θ ^ k) ^ (2 + α) := by positivity
     refine (abs_sub_le _ (parabPoly 0 (c k) (l k) (B k) (a k) y) _).trans ?_
     linarith
-  refine ⟨c', l', B', a', fun v w ↦ ?_, by simpa using hB' 0, by simpa using ha' 0,
-    fun y hy ↦ ?_⟩
-  · have h1 : ∀ v w, Tendsto (fun k ↦ B k v w) atTop (𝓝 (B' v w)) := fun v w ↦
-      ((ContinuousLinearMap.apply ℝ ℝ w).continuous.tendsto _).comp
-        (((ContinuousLinearMap.apply ℝ ((𝔼 d) →L[ℝ] ℝ) v).continuous.tendsto _).comp hBt)
-    refine tendsto_nhds_unique (h1 v w) ?_
-    simpa only [hB _ v w] using h1 w v
-  · have hD := parabolicDist_nonneg y 0
-    rcases hD.eq_or_lt with h0 | h0
-    · have h1 : Tendsto (fun k : ℕ ↦ (1 + 4 * A) * (θ ^ k) ^ (2 + α)) atTop (𝓝 0) := by
-        simp only [pow_rpow_comm hθ.le]
-        have h2 := (tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity)
-          (Real.rpow_lt_one hθ.le hθ1 (by linarith : 0 < 2 + α))).const_mul (1 + 4 * A)
-        rwa [mul_zero] at h2
-      refine (ge_of_tendsto' h1 fun k ↦ hclose k y hy ?_).trans (by positivity)
-      rw [← h0]
-      positivity
-    · obtain ⟨k, hk1, hk2⟩ := exists_nat_pow_near_of_lt_one h0 (parabolicDist_le_one hy) hθ hθ1
-      refine (hclose k y hy hk2).trans ?_
-      rw [mul_assoc]
-      gcongr
-      rw [← div_eq_inv_mul, le_div_iff₀ (by positivity),
-        ← Real.mul_rpow (by positivity) hθ.le, ← pow_succ]
-      gcongr
+  exact ⟨c', l', B', a', apply_comm_of_tendsto hB hBt, by simpa using hB' 0,
+    by simpa using ha' 0, fun y hy ↦ le_rpow_of_forall_pow hθ hθ1 (by linarith) (by positivity)
+      (parabolicDist_nonneg y 0) (parabolicDist_le_one hy) fun k hk ↦ hclose k y hy hk⟩
 
 /-- **The polynomial at the origin.** For a solution in the unit cylinder with `|u| ≤ 1`, where
 `G(0, 0) = 0` and the oscillation of `G` is at most `δ (1 + ‖M‖) d(z, 0)^α`, there is a polynomial
@@ -324,20 +292,10 @@ theorem exists_parabolic_approx_origin (hd : 0 < d) (hl : 0 < lam) (hlL : lam �
       (by positivity) (div_mul_cancel₀ δ (by positivity : 1 + K / (1 - θ ^ α) ≠ 0)).le
       (pow_pos hθ k) (pow_le_one₀ hθ.le hθ1.le) himp hG hu hosc h1 h2
       (h0.trans (mul_le_of_le_one_right hA (by linarith))) h3
-    refine ⟨((c', l'), B', a'), ⟨h4, h5, ?_, fun y _ hy ↦ ?_⟩, h6, h7, h8, h8'⟩
-    · have h10 : B' = P.2.1 + -(P.2.1 - B') := by
-        ext v w
-        simp
-      have h11 : ‖B'‖ ≤ ‖P.2.1‖ + ‖P.2.1 - B'‖ := by
-        conv_lhs => rw [h10]
-        refine (P.2.1.opNorm_add_le _).trans_eq ?_
-        rw [ContinuousLinearMap.opNorm_neg]
-      refine h11.trans ((add_le_add h0 h8).trans_eq ?_)
-      rw [pow_succ', Real.mul_rpow hθ.le (by positivity)]
-      field_simp
-      ring
-    · rw [pow_succ'] at hy ⊢
-      exact h9 y hy
+    have h10 := norm_le_of_geometric_step (G := (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ) hθ hθα h0 h8
+    refine ⟨((c', l'), B', a'), ⟨h4, h5, h10, fun y _ hy ↦ ?_⟩, h6, h7, h8, h8'⟩
+    rw [pow_succ'] at hy ⊢
+    exact h9 y hy
   choose! next hnext using hstep
   let P : ℕ → T := fun k ↦ Nat.rec ((0, 0), 0, 0) (fun k P ↦ next k P) k
   have hP : ∀ k, p k (P k) := fun k ↦ by
@@ -495,15 +453,7 @@ theorem exists_parabolic_approx_of_isParabolicHolderOperator (hd : 0 < d) (hl : 
   obtain ⟨α₀, hα₀, hα₀1, horig⟩ := exists_parabolic_approx_origin (d := d) hd hl hlL
   refine ⟨α₀, hα₀, hα₀1, fun α hα hαα L hL ↦ ?_⟩
   obtain ⟨δ, C₀, hδ, hC₀, horig⟩ := horig α hα hαα
-  obtain ⟨ρ, hLρ, hρ, hρ1⟩ : ∃ ρ : ℝ, L * ρ ^ α ≤ δ ∧ 0 < ρ ∧ ρ < 1 / 2 := by
-    have h1 : Continuous fun ρ : ℝ ↦ L * ρ ^ α :=
-      continuous_const.mul (Real.continuous_rpow_const hα.le)
-    have h2 : Tendsto (fun ρ : ℝ ↦ L * ρ ^ α) (𝓝[>] 0) (𝓝 0) :=
-      tendsto_nhdsWithin_of_tendsto_nhds
-        (h1.tendsto' _ _ (by rw [Real.zero_rpow hα.ne', mul_zero]))
-    obtain ⟨ρ, h3, h4⟩ := ((h2.eventually (gt_mem_nhds hδ)).and
-      (Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1 / 2))).exists
-    exact ⟨ρ, le_of_lt h3, h4⟩
+  obtain ⟨ρ, hρ, hρ1, hLρ⟩ := exists_mul_rpow_le_of_pos hα L hδ one_half_pos
   set D := C₀ * (ρ ^ 2)⁻¹ + 1 + C₀ * (ρ ^ (2 + α))⁻¹ with hD
   have hD0 : 0 < D := by positivity
   refine ⟨ρ / 2, D * (1 + 1 / δ), by positivity, by positivity, fun G u M N hG hM hu huM z hz ↦ ?_⟩

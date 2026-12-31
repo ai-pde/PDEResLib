@@ -40,17 +40,12 @@ namespace EllipticRegularity
 /-- A property that holds almost everywhere on a ball around every point of `S` holds almost
 everywhere on `S`. -/
 theorem ae_restrict_of_forall_ball {X : Type*} [PseudoMetricSpace X] [SecondCountableTopology X]
-    [MeasurableSpace X] [OpensMeasurableSpace X] {μ : Measure X} {S : Set X} (hS : MeasurableSet S)
-    {P : X → Prop} (h : ∀ z ∈ S, ∃ δ > 0, ∀ᵐ y ∂μ.restrict (ball z δ), P y) :
-    ∀ᵐ y ∂μ.restrict S, P y := by
-  rw [ae_restrict_iff' hS, ae_iff]
-  refine measure_null_of_locally_null _ fun z hz ↦ ?_
-  have hzS : z ∈ S := by_contra fun hn ↦ hz fun h' ↦ absurd h' hn
-  obtain ⟨δ, hδ, hP⟩ := h z hzS
-  refine ⟨{y | ¬(y ∈ S → P y)} ∩ ball z δ,
-    Filter.inter_mem self_mem_nhdsWithin (mem_nhdsWithin_of_mem_nhds (ball_mem_nhds z hδ)), ?_⟩
-  refine measure_mono_null ?_ (ae_iff.1 ((ae_restrict_iff' measurableSet_ball).1 hP))
-  exact fun y hy hy' ↦ hy.1 fun _ ↦ hy' hy.2
+    [MeasurableSpace X] [_hX : OpensMeasurableSpace X] {μ : Measure X} {S : Set X}
+    (hS : MeasurableSet S) {P : X → Prop} (h : ∀ z ∈ S, ∃ δ > 0, ∀ᵐ y ∂μ.restrict (ball z δ), P y) :
+    ∀ᵐ y ∂μ.restrict S, P y :=
+  ae_restrict_of_forall_nhds hS fun z hz ↦
+    let ⟨δ, hδ, hP⟩ := h z hz
+    ⟨ball z δ, ball_mem_nhds z hδ, hP⟩
 
 /-- Young's inequality in the form `C M^{1−l} X^l ≤ M/2 + b X`. -/
 private theorem exists_mul_rpow_le {C l : ℝ} (hC : 0 < C) (hl : 0 < l) (hl1 : l < 1) :

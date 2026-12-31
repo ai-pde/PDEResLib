@@ -84,21 +84,21 @@ theorem exists_modeMicroscopicSeminorm_le_dissipation {K : CollisionKernel 3} {s
 
 /-- The velocity interaction of a collision term is bounded by the square root of the Dirichlet
 form. -/
-private theorem exists_norm_guoVelocityInteraction_collision_le {K : CollisionKernel 3}
+private theorem exists_norm_modeVelocityInteraction_collision_le {K : CollisionKernel 3}
     {s γ : ℝ} (hK : IsPowerLawNonCutoff K s γ) (ξ : Vel 3) (δ : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {u l : ModeVelocity}, IsModeVelocityCollisionAction K u l →
-      ‖guoVelocityInteraction ξ δ l‖ ≤ C * Real.sqrt (linearizedDirichletForm K u).toReal := by
+      ‖modeVelocityInteraction ξ δ l‖ ≤ C * Real.sqrt (linearizedDirichletForm K u).toReal := by
   choose c hc h using fun i : MacroMomentIdx ↦
     exists_modeVelocityCollisionMoment_le hK (macroMomentDual i)
   let M := EuclideanSpace ℝ MacroMomentIdx
-  let B := guoVelocityInteractionOf (fun i ↦ EuclideanSpace.proj (𝕜 := ℝ) (ι := MacroMomentIdx) i)
+  let B := modeVelocityInteractionOf (fun i ↦ EuclideanSpace.proj (𝕜 := ℝ) (ι := MacroMomentIdx) i)
     ξ δ
   let C := Real.sqrt (∑ i, c i ^ 2)
   refine ⟨‖B‖ * C, by positivity, fun {u l} hl ↦ ?_⟩
   let D := (linearizedDirichletForm K u).toReal
   let v : M := WithLp.toLp 2 (fun i ↦ modeDualMoment i l)
-  have e : B v = guoVelocityInteraction ξ δ l :=
-    guoVelocityInteractionOf_apply_eq (fun _ ↦ rfl) ξ δ
+  have e : B v = modeVelocityInteraction ξ δ l :=
+    modeVelocityInteractionOf_apply_eq (fun _ ↦ rfl) ξ δ
   have hD : 0 ≤ D := ENNReal.toReal_nonneg
   have hC := Real.sqrt_nonneg (∑ i, c i ^ 2)
   have hv : ‖v‖ ≤ C * Real.sqrt D := by
@@ -116,16 +116,16 @@ private theorem exists_norm_guoVelocityInteraction_collision_le {K : CollisionKe
     (by ring))
 
 /-- The collision term in the Guo dissipation costs the square root of the Dirichlet energy. -/
-theorem exists_norm_guoModeInteraction_collision_le {K : CollisionKernel 3} {s γ : ℝ}
+theorem exists_norm_modeInteraction_collision_le {K : CollisionKernel 3} {s γ : ℝ}
     (hK : IsPowerLawNonCutoff K s γ) (ξ : Vel 3) (δ : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {u l : VelocityMode}, IsModeCollisionAction K u l →
-      ‖guoModeInteraction ξ δ l‖ ≤ C * Real.sqrt (modeCollisionDissipation K u) := by
-  obtain ⟨C, hC, h⟩ := exists_norm_guoVelocityInteraction_collision_le hK ξ δ
+      ‖modeInteraction ξ δ l‖ ≤ C * Real.sqrt (modeCollisionDissipation K u) := by
+  obtain ⟨C, hC, h⟩ := exists_norm_modeVelocityInteraction_collision_le hK ξ δ
   refine ⟨C, hC, fun {u l} hu ↦ ?_⟩
   apply (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hC (Real.sqrt_nonneg _))).mp
-  rw [guoModeInteraction_apply, WithLp.prod_norm_sq_eq_of_L2, mul_pow,
+  rw [modeInteraction_apply, WithLp.prod_norm_sq_eq_of_L2, mul_pow,
     Real.sq_sqrt (modeCollisionDissipation_nonneg K u)]
-  change ‖guoVelocityInteraction ξ δ l.snd‖ ^ 2 + ‖-guoVelocityInteraction ξ δ l.fst‖ ^ 2 ≤ _
+  change ‖modeVelocityInteraction ξ δ l.snd‖ ^ 2 + ‖-modeVelocityInteraction ξ δ l.fst‖ ^ 2 ≤ _
   rw [norm_neg]
   have h₁ := pow_le_pow_left₀ (norm_nonneg _) (h hu.1) 2
   have h₂ := pow_le_pow_left₀ (norm_nonneg _) (h hu.2) 2

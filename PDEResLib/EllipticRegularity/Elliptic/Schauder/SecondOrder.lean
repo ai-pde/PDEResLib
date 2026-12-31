@@ -28,6 +28,8 @@ Hölder bound of `D²u` is assumed.
 * `abs_hessianTrace_frozen_sub_le`, `frozen_data_le`: the error of freezing the coefficients.
 * `exists_local_hessian_estimate`: the estimate at one point, by the bounds of the derivatives.
 * `exists_hessian_bound`: the interior bound of the second derivatives.
+* `exists_hessian_holder_of_approx_within`: the Hölder bound of the second derivatives from the
+  approximation at every point of a domain.
 * `exists_hessian_holder_estimate`: the **interior `C^{2,α}` estimate**.
 
 ## References
@@ -620,19 +622,11 @@ theorem exists_local_hessian_estimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1
     exact le_add_of_nonneg_right (by positivity)
 
 /-- For given `a` there is a small `σ` with `a σ^α ≤ 1/4`. -/
-theorem exists_mul_rpow_le {α a : ℝ} (hα : 0 < α) (ha : 0 ≤ a) :
+theorem exists_mul_rpow_le {α a : ℝ} (hα : 0 < α) (_ha : 0 ≤ a) :
     ∃ σ : ℝ, 0 < σ ∧ σ ≤ 1 / 4 ∧ a * σ ^ α ≤ 1 / 4 := by
-  set t := (1 / (4 * (a + 1))) ^ (1 / α) with ht
-  have ht0 : 0 < t := by positivity
-  refine ⟨min (1 / 4) t, lt_min (by norm_num) ht0, min_le_left _ _, ?_⟩
-  have h1 : (min (1 / 4) t) ^ α ≤ 1 / (4 * (a + 1)) := by
-    calc (min (1 / 4) t) ^ α ≤ t ^ α :=
-          Real.rpow_le_rpow (le_min (by norm_num) ht0.le) (min_le_right _ _) hα.le
-      _ = _ := by rw [ht, ← Real.rpow_mul (by positivity), one_div_mul_cancel hα.ne', Real.rpow_one]
-  calc a * (min (1 / 4) t) ^ α ≤ (a + 1) * (1 / (4 * (a + 1))) := by
-        gcongr
-        linarith
-    _ = 1 / 4 := by field_simp
+  obtain ⟨σ, h1, h2, h3⟩ := exists_mul_rpow_le_of_pos hα a (by norm_num : (0 : ℝ) < 1 / 4)
+    (by norm_num : (0 : ℝ) < 1 / 4)
+  exact ⟨σ, h1, h2.le, h3⟩
 
 /-- The second differential of a `C²` function, multiplied by the square of a continuous weight, has
 a maximum on compact sets. -/
@@ -770,6 +764,61 @@ theorem exists_hessian_bound (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1 : α < 1
     le_trans (by gcongr) (hmax x (closedBall_subset_closedBall (by linarith) hx))
   linarith
 
+/-- **The Hölder bound of the second differential from the approximation by Taylor polynomials** on
+a set `S`, with averages over `B_r(z) ∩ Ω`. The approximation is assumed for the radii `r ≤ σ R`,
+and `D²u` is bounded on `S`. -/
+theorem exists_hessian_holder_of_approx_within (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s) {α : ℝ}
+    (hα : 0 < α) {η : ℝ} (hη : 0 < η) (hη1 : η ≤ 1) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (Ω S : Set (𝔼 d)) (u : (𝔼 d) → ℝ) (σ R M P : ℝ), 0 < σ → 0 < R → 0 ≤ M →
+      0 ≤ P → HasInteriorBalls η (σ * R) Ω S → (∀ z ∈ S, ContDiffAt ℝ 2 u z) →
+      (∀ z ∈ S, ∀ r, 0 < r → r ≤ σ * R →
+        eLpNorm (u - quadPoly z (u z) (fderiv ℝ u z) (fderiv ℝ (fderiv ℝ u) z)) s
+          (((euclidean d).avgMeasure z r).restrict Ω) ≤
+            ENNReal.ofReal (M * (r / (σ * R)) ^ (2 + α))) →
+      (∀ z ∈ S, R ^ 2 * ‖fderiv ℝ (fderiv ℝ u) z‖ ≤ P) →
+      ∀ x ∈ S, ∀ y ∈ S, R ^ 2 * ‖fderiv ℝ (fderiv ℝ u) x - fderiv ℝ (fderiv ℝ u) y‖ ≤
+        ((1 / σ) ^ 2 * (C * M) * (1 / σ) ^ α + 2 * P * (2 / σ) ^ α) * (‖x - y‖ / R) ^ α := by
+  obtain ⟨C, hC, hcomp⟩ := exists_hessian_sub_le_of_approx_within d hs α hη hη1
+  refine ⟨C, hC, fun Ω S u σ R M P hσ hR hM hP hΩ hu happ hbd x hx y hy ↦ ?_⟩
+  have hsymm : ∀ z ∈ S, ∀ v v', fderiv ℝ (fderiv ℝ u) z v v' = fderiv ℝ (fderiv ℝ u) z v' v :=
+    fun z hz v v' ↦ ((hu z hz).isSymmSndFDerivAt (by simp)) v v'
+  rw [show 2 / σ = 1 / (σ / 2) by field_simp, ← dist_eq_norm x y]
+  refine le_mul_rpow_of_near hα.le hR (half_pos hσ) (by positivity) hP dist_nonneg ?_ fun h ↦ ?_
+  · refine (mul_le_mul_of_nonneg_left (norm_sub_le (fderiv ℝ (fderiv ℝ u) x)
+      (fderiv ℝ (fderiv ℝ u) y)) (sq_nonneg R)).trans ?_
+    linarith [hbd x hx, hbd y hy]
+  rcases eq_or_ne x y with rfl | hxy
+  · have h1 : ‖fderiv ℝ (fderiv ℝ u) x - fderiv ℝ (fderiv ℝ u) x‖ = 0 := by
+      rw [sub_self]
+      exact ContinuousLinearMap.opNorm_zero
+    rw [h1, mul_zero]
+    positivity
+  have h1 := hcomp Ω S x y (σ * R) M _ _ _ _ _ _ u hΩ hx hy (by positivity) hM (hsymm x hx)
+    (hsymm y hy) (happ x hx) (happ y hy) (dist_pos.2 hxy) (by linarith)
+  have h2 : (dist x y / (σ * R)) ^ α = (1 / σ) ^ α * (dist x y / R) ^ α := by
+    rw [← Real.mul_rpow (by positivity) (by positivity), div_mul_div_comm, one_mul]
+  rw [h2] at h1
+  calc _ = (1 / σ) ^ 2 *
+        ((σ * R) ^ 2 * ‖fderiv ℝ (fderiv ℝ u) x - fderiv ℝ (fderiv ℝ u) y‖) := by field_simp
+    _ ≤ (1 / σ) ^ 2 * (C * M * ((1 / σ) ^ α * (dist x y / R) ^ α)) := by gcongr
+    _ = _ := by ring
+
+/-- The size of the frozen data at the scale `τ R`, `τ ≤ 1`, when the derivatives are bounded by
+`K (S + Φ)`. -/
+theorem frozen_size_le {S Φ κ K τ α : ℝ} (hS : 0 ≤ S) (hΦ : 0 ≤ Φ) (hκ : 0 ≤ κ) (hK : 0 ≤ K)
+    (hτ : 0 ≤ τ) (hτ1 : τ ≤ 1) (hα : 0 ≤ α) :
+    S + τ ^ 2 * (2 * Φ + 3 * κ * (K * (S + Φ)) + 2 * κ * S) +
+      τ ^ (2 + α) * ((d + 1) * κ * (K * (S + Φ))) ≤
+        (1 + (2 + 3 * κ * K + 2 * κ) + (d + 1) * κ * K) * (S + Φ) := by
+  have h1 : τ ^ (2 + α) ≤ 1 := Real.rpow_le_one hτ hτ1 (by positivity)
+  calc _ ≤ S + 1 * (2 * Φ + 3 * κ * (K * (S + Φ)) + 2 * κ * S) +
+        1 * ((d + 1) * κ * (K * (S + Φ))) := by
+        gcongr
+        exact pow_le_one₀ hτ hτ1
+    _ ≤ S + 1 * (2 * Φ + 3 * κ * (K * (S + Φ)) + 2 * κ * S) + 1 * ((d + 1) * κ * (K * (S + Φ))) +
+          (Φ + 2 * S + 2 * κ * Φ) := le_add_of_nonneg_right (by positivity)
+    _ = _ := by ring
+
 /-- **Interior `C^{2,α}` estimate.** Let `u ∈ C²` solve `tr(A D²u) + b·∇u + c u = f` in `B_R(x₀)`,
 where the coefficients are elliptic and Hölder continuous with the exponent `α ∈ (0, 1)`. Suppose
 that `|u| ≤ S`, `R² |f| ≤ Φ` and `R² |f(x) − f(y)| ≤ Φ (|x − y|/R)^α`. Then in `B_{R/2}(x₀)`
@@ -795,12 +844,14 @@ theorem exists_hessian_holder_estimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα
           C * (S + Φ) * (‖x - y‖ / R) ^ α := by
   obtain ⟨C₁, hC₁, hloc⟩ := exists_local_hessian_estimate d hα hα1 hlam Lam
   obtain ⟨C₂, hC₂, hbd⟩ := exists_hessian_bound d hα hα1 hlam Lam hκ
-  obtain ⟨C₃, hC₃, hcomp⟩ := exists_hessian_sub_le_of_approx (d : ℕ) one_le_two α
+  obtain ⟨C₃, hC₃, hhold⟩ := exists_hessian_holder_of_approx_within (d : ℕ) one_le_two hα one_pos
+    le_rfl
   set C₄ := 32 + C₂ with hC₄
   have hC₄0 : 0 < C₄ := by positivity
   set C₅ := 1 + (2 + 3 * κ * C₄ + 2 * κ) + (d + 1) * κ * C₄ with hC₅
   have hC₅0 : 0 < C₅ := by positivity
-  refine ⟨C₄ + 256 * (C₃ * (C₁ * C₅) * 16 ^ α) + 2 * C₄ * 32 ^ α, by positivity,
+  refine ⟨C₄ + ((1 / (1 / 16)) ^ 2 * (C₃ * (C₁ * C₅)) * (1 / (1 / 16)) ^ α +
+    2 * C₄ * (2 / (1 / 16)) ^ α), by positivity,
     fun x₀ R Φ S A b c f u hR hco hu heq hf0 hf h0 ↦ ?_⟩
   have hx₀ : x₀ ∈ ball x₀ R := mem_ball_self hR
   have hS : 0 ≤ S := (abs_nonneg _).trans (h0 x₀ hx₀)
@@ -852,70 +903,19 @@ theorem exists_hessian_holder_estimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα
         (ENNReal.ofReal_le_ofReal ?_)
     rw [mul_assoc C₁ C₅]
     gcongr
-    have h1 : ((1 : ℝ) / 16) ^ (2 + α) ≤ 1 :=
-      Real.rpow_le_one (by norm_num) (by norm_num) (by positivity)
-    calc S + (1 / 16) ^ 2 * (2 * Φ + 3 * κ * (C₄ * N) + 2 * κ * S) +
-          (1 / 16) ^ (2 + α) * ((d + 1) * κ * (C₄ * N)) ≤
-          N + 1 * (2 * N + 3 * κ * (C₄ * N) + 2 * κ * N) + 1 * ((d + 1) * κ * (C₄ * N)) := by
-          gcongr
-          · linarith
-          · norm_num
-          · linarith
-          · linarith
-      _ = _ := by rw [hC₅]; ring
-  refine ⟨fun x hx ↦ (hG x (hhalf hx)).trans ?_, fun x hx ↦ (hH' x (hhalf hx)).trans ?_,
+    exact frozen_size_le hS hΦ hκ hC₄0.le (by norm_num) (by norm_num) hα.le
+  have hle : C₄ * N ≤ _ := mul_le_mul_of_nonneg_right (le_add_of_nonneg_right
+    (by positivity : 0 ≤ (1 / (1 / 16)) ^ 2 * (C₃ * (C₁ * C₅)) * (1 / (1 / 16)) ^ α +
+      2 * C₄ * (2 / (1 / 16)) ^ α)) hN0
+  refine ⟨fun x hx ↦ (hG x (hhalf hx)).trans hle, fun x hx ↦ (hH' x (hhalf hx)).trans hle,
     fun x hx y hy ↦ ?_⟩
-  · gcongr
-    rw [add_assoc]
-    exact le_add_of_nonneg_right (by positivity)
-  · gcongr
-    rw [add_assoc]
-    exact le_add_of_nonneg_right (by positivity)
-  set δ := (‖x - y‖ / R) ^ α with hδ
-  have hδ0 : 0 ≤ δ := by positivity
-  rcases eq_or_ne x y with hxy | hxy
-  · subst hxy
-    have h1 : ‖fderiv ℝ (fderiv ℝ u) x - fderiv ℝ (fderiv ℝ u) x‖ = 0 := by
-      rw [sub_self]
-      exact ContinuousLinearMap.opNorm_zero
-    rw [h1, mul_zero]
-    positivity
-  have hdist : 0 < dist x y := dist_pos.2 hxy
-  rcases le_or_gt (dist x y) (1 / 16 * R / 2) with h | h
-  · have hsymm : ∀ z ∈ ball x₀ (R / 2), ∀ v v', fderiv ℝ (fderiv ℝ u) z v v' =
-        fderiv ℝ (fderiv ℝ u) z v' v := fun z hz v v' ↦
-      ((hu.contDiffAt (isOpen_ball.mem_nhds (ball_subset_ball (by linarith) hz))).isSymmSndFDerivAt
-        (by simp)) v v'
-    have h1 := hcomp x y (1 / 16 * R) (C₁ * C₅ * N) _ _ _ _ _ _ u (by positivity) (by positivity)
-      (hsymm x hx) (hsymm y hy) (happ x hx) (happ y hy) hdist h
-    have h2 : (dist x y / (1 / 16 * R)) ^ α = 16 ^ α * δ := by
-      rw [hδ, ← Real.mul_rpow (by norm_num) (by positivity), dist_eq_norm]
-      congr 1
-      field_simp
-    rw [h2] at h1
-    calc R ^ 2 * ‖fderiv ℝ (fderiv ℝ u) x - fderiv ℝ (fderiv ℝ u) y‖ =
-          256 * ((1 / 16 * R) ^ 2 * ‖fderiv ℝ (fderiv ℝ u) x - fderiv ℝ (fderiv ℝ u) y‖) := by ring
-      _ ≤ 256 * (C₃ * (C₁ * C₅ * N) * (16 ^ α * δ)) := by gcongr
-      _ = 256 * (C₃ * (C₁ * C₅) * 16 ^ α) * N * δ := by ring
-      _ ≤ _ := by
-          gcongr
-          have h3 : 0 ≤ 2 * C₄ * (32 : ℝ) ^ α := by positivity
-          linarith
-  · have h1 : 1 ≤ 32 ^ α * δ := by
-      rw [hδ, ← Real.mul_rpow (by norm_num) (by positivity)]
-      refine Real.one_le_rpow ?_ hα.le
-      rw [← mul_div_assoc, one_le_div hR, ← dist_eq_norm]
-      linarith
-    have h2 := norm_sub_le (fderiv ℝ (fderiv ℝ u) x) (fderiv ℝ (fderiv ℝ u) y)
-    calc R ^ 2 * ‖fderiv ℝ (fderiv ℝ u) x - fderiv ℝ (fderiv ℝ u) y‖ ≤
-          R ^ 2 * (‖fderiv ℝ (fderiv ℝ u) x‖ + ‖fderiv ℝ (fderiv ℝ u) y‖) := by gcongr
-      _ ≤ 2 * C₄ * N * 1 := by
-          rw [mul_add]
-          linarith [hH' x (hhalf hx), hH' y (hhalf hy)]
-      _ ≤ 2 * C₄ * N * (32 ^ α * δ) := by gcongr
-      _ = 2 * C₄ * 32 ^ α * N * δ := by ring
-      _ ≤ _ := by
-          gcongr
-          exact le_add_of_nonneg_left (by positivity)
+  refine (hhold univ (ball x₀ (R / 2)) u (1 / 16) R (C₁ * C₅ * N) (C₄ * N) (by norm_num) hR
+    (by positivity) (by positivity) (hasInteriorBalls_univ _ _)
+    (fun z hz ↦ hu.contDiffAt (isOpen_ball.mem_nhds (ball_subset_ball (by linarith) hz)))
+    (by simpa only [Measure.restrict_univ] using happ) (fun z hz ↦ hH' z (hhalf hz)) x hx y
+      hy).trans ?_
+  gcongr
+  have : 0 ≤ C₄ * N := by positivity
+  linarith
 
 end EllipticRegularity

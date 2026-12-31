@@ -12,7 +12,8 @@ function. We prove the **weak type `(1,1)` estimate**
 
   `|{Sf > λ}| ≤ (C/λ) ‖f‖₁`   for all integrable `f` and `λ > 0`
 
-(`IsSmoothDecomposition.weakType11`), by the Calderón–Zygmund method:
+(`IsSmoothDecomposition.weakType11`), by the Calderón–Zygmund method. The part of the argument
+that does not depend on the operator is `volume_lt_le_of_goodPart_of_badPart`:
 
 * `f = g + b` at height `λ` (`CalderonZygmund.goodPart`, `badPart`), `‖g‖_∞ ≤ 2^n λ`, `‖g‖₁ ≤ ‖f‖₁`,
   `b = ∑_Q b_Q` with `b_Q = 𝟙_Q (f − ⨍_Q f)` on the Calderón–Zygmund cubes `Q`, `∑_Q |Q| ≤ ‖f‖₁/λ`;
@@ -270,55 +271,53 @@ theorem volume_inter_compl_le {s : Set (EuclideanSpace ℝ (Fin n))}
   refine h1.trans (meas_ge_le_lintegral_div hS.aemeasurable ?_ ENNReal.ofReal_ne_top)
   exact (ENNReal.ofReal_pos.mpr (by positivity)).ne'
 
-/-- **Weak type `(1,1)` for the Littlewood–Paley square function**: for `n ≥ 1` and a smooth
-Littlewood–Paley decomposition `ψ` on `ℝⁿ`, there is `C > 0` with
-`|{Sf > λ}| ≤ (C/λ) ‖f‖₁` for all integrable `f` and all `λ > 0`. -/
-theorem IsSmoothDecomposition.weakType11 (hn : 0 < n) {ψ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)}
-    (h : IsSmoothDecomposition ψ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ f : EuclideanSpace ℝ (Fin n) → ℂ, Integrable f → ∀ l : ℝ, 0 < l →
-      volume {x | ENNReal.ofReal l < squareFunction ψ f x} ≤
-        ENNReal.ofReal (C / l) * eLpNorm f 1 volume := by
-  obtain ⟨A, hA0, hA⟩ := h.volume_lt_squareFunction_le
-  obtain ⟨CH, hCH, hbad⟩ := lintegral_compl_enlargedSet_squareFunction_le hn ψ
+/-- **The Calderón–Zygmund argument for weak type `(1,1)`**. Let `f` be integrable, `λ > 0`, and let
+`f = g + b` be the Calderón–Zygmund decomposition at height `λ` (`g = goodPart f λ`), with the
+enlarged set `Ω*`. Let `S f ≤ S g + S b` pointwise, where `S g` satisfies the weak `L²` bound
+`|{S g > λ/2}| ≤ A ‖g‖₂² / (λ/2)²` and `∫_{(Ω*)ᶜ} S b ≤ C_H ‖f‖₁`. Then
+`|{S f > λ}| ≤ (4A 2^n + (2n)^n |B(0,1)| + 2 C_H) ‖f‖₁ / λ`. The functions `S f`, `S g`, `S b` are
+arbitrary, so this applies to every sublinear operator. -/
+theorem volume_lt_le_of_goodPart_of_badPart (hn : 0 < n) {f : EuclideanSpace ℝ (Fin n) → ℂ}
+    (hf : Integrable f) {l : ℝ} (hl : 0 < l) {Sf Sg Sb : EuclideanSpace ℝ (Fin n) → ℝ≥0∞}
+    (hS : ∀ x, Sf x ≤ Sg x + Sb x) (hSb : Measurable Sb) {A : ℝ} (hA : 0 ≤ A) {CH : ℝ≥0∞}
+    (hCH : CH ≠ ∞)
+    (hgood : volume {x | ENNReal.ofReal (l / 2) < Sg x} ≤
+      ENNReal.ofReal A * (∫⁻ x, ‖goodPart f l x‖ₑ ^ 2) / ENNReal.ofReal (l / 2) ^ 2)
+    (hbad : ∫⁻ x in (enlargedSet f l)ᶜ, Sb x ≤ CH * ∫⁻ x, ‖f x‖ₑ) :
+    volume {x | ENNReal.ofReal l < Sf x} ≤
+      ENNReal.ofReal ((4 * A * 2 ^ n + (2 * n : ℝ) ^ n *
+        (volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1)).toReal + 2 * CH.toReal) / l) *
+          ∫⁻ x, ‖f x‖ₑ := by
   set B : ℝ≥0∞ := volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1) with hB
   have hBt : B ≠ ∞ := measure_ball_lt_top.ne
   set c₁ : ℝ := 4 * A * 2 ^ n with hc₁
   set c₂ : ℝ := (2 * n : ℝ) ^ n * B.toReal with hc₂
   set c₃ : ℝ := 2 * CH.toReal with hc₃
-  refine ⟨c₁ + c₂ + c₃ + 1, by positivity, fun f hf l hl ↦ ?_⟩
-  set g := goodPart f l with hg
-  set b := f - goodPart f l with hb
-  have hgi : Integrable g := integrable_goodPart hf
-  have hbi : Integrable b := integrable_sub_goodPart hf
   set I : ℝ≥0∞ := ∫⁻ x, ‖f x‖ₑ with hI
-  have hI' : eLpNorm f 1 volume = I := eLpNorm_one_eq_lintegral_eNorm (by fun_prop)
-  rw [hI']
   have hl2 : 0 < l / 2 := by positivity
   -- the splitting
-  have hsplit : {x | ENNReal.ofReal l < squareFunction ψ f x} ⊆
-      {x | ENNReal.ofReal (l / 2) < squareFunction ψ g x} ∪
-        (enlargedSet f l ∪ ({x | ENNReal.ofReal (l / 2) < squareFunction ψ b x} ∩
+  have hsplit : {x | ENNReal.ofReal l < Sf x} ⊆
+      {x | ENNReal.ofReal (l / 2) < Sg x} ∪
+        (enlargedSet f l ∪ ({x | ENNReal.ofReal (l / 2) < Sb x} ∩
           (enlargedSet f l)ᶜ)) := by
     intro x hx
-    have hle : squareFunction ψ f x ≤ squareFunction ψ g x + squareFunction ψ b x :=
-      squareFunction_le_add ψ (fun x ↦ (add_sub_cancel (goodPart f l x) (f x)).symm) hgi hbi x
-    rcases MarcinkiewiczWeak11.lt_half_or_lt_half hl hle hx with h1 | h2
+    rcases MarcinkiewiczWeak11.lt_half_or_lt_half hl (hS x) hx with h1 | h2
     · exact Or.inl h1
     · by_cases hΩ : x ∈ enlargedSet f l
       · exact Or.inr (Or.inl hΩ)
       · exact Or.inr (Or.inr ⟨h2, hΩ⟩)
   -- the three pieces
-  have hgood : volume {x | ENNReal.ofReal (l / 2) < squareFunction ψ g x} ≤
+  have hgood₁ : volume {x | ENNReal.ofReal (l / 2) < Sg x} ≤
       ENNReal.ofReal (c₁ / l) * I := by
-    refine (hA g hgi (l / 2) hl2).trans ?_
-    have h2 := lintegral_enorm_goodPart_sq_le hn hf hl (l := l)
-    calc ENNReal.ofReal A * (∫⁻ x, ‖g x‖ₑ ^ 2) / ENNReal.ofReal (l / 2) ^ 2
+    refine hgood.trans ?_
+    have h2 := lintegral_enorm_goodPart_sq_le hn hf hl
+    calc ENNReal.ofReal A * (∫⁻ x, ‖goodPart f l x‖ₑ ^ 2) / ENNReal.ofReal (l / 2) ^ 2
         ≤ ENNReal.ofReal A * (2 ^ n * ENNReal.ofReal l * I) / ENNReal.ofReal (l / 2) ^ 2 := by
           gcongr
       _ = ENNReal.ofReal (A * (2 ^ n * l) / (l / 2) ^ 2) * I := by
           have e : ENNReal.ofReal (A * (2 ^ n * l) / (l / 2) ^ 2) =
               ENNReal.ofReal A * (2 ^ n * ENNReal.ofReal l) / ENNReal.ofReal (l / 2) ^ 2 := by
-            conv_lhs => rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_mul hA0,
+            conv_lhs => rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_mul hA,
               ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow (by norm_num),
               ENNReal.ofReal_ofNat, ENNReal.ofReal_pow hl2.le]
           rw [e]
@@ -334,34 +333,54 @@ theorem IsSmoothDecomposition.weakType11 (hn : 0 < n) {ψ : 𝓢(EuclideanSpace 
     rw [← hB, hc₂, ENNReal.ofReal_div_of_pos hl, ENNReal.ofReal_mul (by positivity),
       ENNReal.ofReal_toReal hBt, div_eq_mul_inv, div_eq_mul_inv]
     ring
-  have hbadpart : volume ({x | ENNReal.ofReal (l / 2) < squareFunction ψ b x} ∩
+  have hbadpart : volume ({x | ENNReal.ofReal (l / 2) < Sb x} ∩
       (enlargedSet f l)ᶜ) ≤ ENNReal.ofReal (c₃ / l) * I := by
-    refine (volume_inter_compl_le (measurable_squareFunction ψ hbi) hl).trans ?_
-    calc (∫⁻ x in (enlargedSet f l)ᶜ, squareFunction ψ b x) / ENNReal.ofReal (l / 2)
-        ≤ (CH * I) / ENNReal.ofReal (l / 2) := ENNReal.div_le_div_right (hbad f hf l) _
+    refine (volume_inter_compl_le hSb hl).trans ?_
+    calc (∫⁻ x in (enlargedSet f l)ᶜ, Sb x) / ENNReal.ofReal (l / 2)
+        ≤ (CH * I) / ENNReal.ofReal (l / 2) := ENNReal.div_le_div_right hbad _
       _ = ENNReal.ofReal (c₃ / l) * I := by
           have e : c₃ / l = CH.toReal / (l / 2) := by rw [hc₃]; field_simp
           rw [e, ENNReal.ofReal_div_of_pos hl2, ENNReal.ofReal_toReal hCH]
           simp only [div_eq_mul_inv]
           ring
   -- sum
-  calc volume {x | ENNReal.ofReal l < squareFunction ψ f x}
-      ≤ volume ({x | ENNReal.ofReal (l / 2) < squareFunction ψ g x} ∪
-          (enlargedSet f l ∪ ({x | ENNReal.ofReal (l / 2) < squareFunction ψ b x} ∩
+  calc volume {x | ENNReal.ofReal l < Sf x}
+      ≤ volume ({x | ENNReal.ofReal (l / 2) < Sg x} ∪
+          (enlargedSet f l ∪ ({x | ENNReal.ofReal (l / 2) < Sb x} ∩
             (enlargedSet f l)ᶜ))) := measure_mono hsplit
-    _ ≤ volume {x | ENNReal.ofReal (l / 2) < squareFunction ψ g x} +
+    _ ≤ volume {x | ENNReal.ofReal (l / 2) < Sg x} +
           (volume (enlargedSet f l) +
-            volume ({x | ENNReal.ofReal (l / 2) < squareFunction ψ b x} ∩ (enlargedSet f l)ᶜ)) :=
+            volume ({x | ENNReal.ofReal (l / 2) < Sb x} ∩ (enlargedSet f l)ᶜ)) :=
         (measure_union_le _ _).trans (add_le_add le_rfl (measure_union_le _ _))
     _ ≤ ENNReal.ofReal (c₁ / l) * I + (ENNReal.ofReal (c₂ / l) * I + ENNReal.ofReal (c₃ / l) * I) :=
-        add_le_add hgood (add_le_add hΩ hbadpart)
+        add_le_add hgood₁ (add_le_add hΩ hbadpart)
     _ = ENNReal.ofReal ((c₁ + c₂ + c₃) / l) * I := by
         rw [add_div, add_div, ENNReal.ofReal_add (by positivity) (by positivity),
           ENNReal.ofReal_add (by positivity) (by positivity)]
         ring
-    _ ≤ ENNReal.ofReal ((c₁ + c₂ + c₃ + 1) / l) * I :=
-        mul_le_mul_left (ENNReal.ofReal_le_ofReal
-          (div_le_div_of_nonneg_right (by linarith) hl.le)) _
+
+/-- **Weak type `(1,1)` for the Littlewood–Paley square function**: for `n ≥ 1` and a smooth
+Littlewood–Paley decomposition `ψ` on `ℝⁿ`, there is `C > 0` with
+`|{Sf > λ}| ≤ (C/λ) ‖f‖₁` for all integrable `f` and all `λ > 0`. -/
+theorem IsSmoothDecomposition.weakType11 (hn : 0 < n) {ψ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)}
+    (h : IsSmoothDecomposition ψ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ f : EuclideanSpace ℝ (Fin n) → ℂ, Integrable f → ∀ l : ℝ, 0 < l →
+      volume {x | ENNReal.ofReal l < squareFunction ψ f x} ≤
+        ENNReal.ofReal (C / l) * eLpNorm f 1 volume := by
+  obtain ⟨A, hA0, hA⟩ := h.volume_lt_squareFunction_le
+  obtain ⟨CH, hCH, hbad⟩ := lintegral_compl_enlargedSet_squareFunction_le hn ψ
+  refine ⟨4 * A * 2 ^ n + (2 * n : ℝ) ^ n *
+    (volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1)).toReal + 2 * CH.toReal + 1, by positivity,
+    fun f hf l hl ↦ ?_⟩
+  have hgi : Integrable (goodPart f l) := integrable_goodPart hf
+  have hbi : Integrable (f - goodPart f l) := integrable_sub_goodPart hf
+  rw [eLpNorm_one_eq_lintegral_eNorm (by fun_prop)]
+  refine (volume_lt_le_of_goodPart_of_badPart hn hf hl
+    (squareFunction_le_add ψ (fun x ↦ (add_sub_cancel (goodPart f l x) (f x)).symm) hgi hbi)
+    (measurable_squareFunction ψ hbi) hA0 hCH (hA _ hgi (l / 2) (by positivity))
+    (hbad f hf l)).trans ?_
+  exact mul_le_mul_left (ENNReal.ofReal_le_ofReal
+    (div_le_div_of_nonneg_right (by linarith) hl.le)) _
 
 end LittlewoodPaleySquare
 

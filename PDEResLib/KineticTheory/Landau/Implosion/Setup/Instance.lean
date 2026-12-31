@@ -349,9 +349,9 @@ def LandauTrilinear (γ : ℝ) : Prop :=
 
 /-! ### Bridges to the generic files `Landau.{Coercivity,Trilinear}`
 
-`GuoCoercive` and `exists_abs_integral_nonlinOp_mul_le` are stated for `C²_c` functions; the two
+`SigmaCoercive` and `exists_abs_integral_nonlinOp_mul_le` are stated for `C²_c` functions; the two
 hypotheses here are stated for Schwartz functions. The extension by density is
-`GuoCoercive.coercive_schwartz` (cutoff approximation, `Landau/Linearized/CoercivityDensity.lean`,
+`SigmaCoercive.coercive_schwartz` (cutoff approximation, `Landau/Linearized/CoercivityDensity.lean`,
 with the bilinear bound from Lemma 5.4); `exists_trilinear_schwartz` is Lemma 5.4 itself. All
 proved. -/
 
@@ -653,7 +653,7 @@ theorem exists_trilinear_schwartz (hγ : 0 ≤ γ) : ∃ C : ℝ, ∀ f g h : Ve
           _ ≤ _ := mul_le_mul_of_nonneg_right (le_abs_self C) hX
     _ = _ := by rw [hP]; simp; ring
 
-/-! ### Helpers for the density step (`GuoCoercive.coercive_schwartz`) -/
+/-! ### Helpers for the density step (`SigmaCoercive.coercive_schwartz`) -/
 
 /-- `√σ` is subadditive on Schwartz functions (real form of `landauDissNorm_add_le_schwartz`). -/
 theorem sqrt_sigmaNormSq_add_le (hγ : 0 ≤ γ) {f g : Vel 3 → ℝ} (hf : IsSchwartzFn f)
@@ -904,7 +904,7 @@ theorem tendsto_sqrt_sigmaNormSq_cutoffErr (hγ : 0 ≤ γ) (g : 𝓢(Vel 3, ℝ
     simpa using (tendsto_integral_weight_cutoffErr g hp).const_mul C
   simpa using ht.sqrt
 
-/-- **Density step for Guo's coercivity**: `GuoCoercive` (stated on `C²_c`) at the Maxwellian
+/-- **Density step for Guo's coercivity**: `SigmaCoercive` (stated on `C²_c`) at the Maxwellian
 `µ = M_{1,0,3/5}` extends to Schwartz functions. Approximate `g` by `gₙ = χₙ g = g + eₙ`
 (`cutoff`, `cutoffErr`): `gₙ ∈ C^∞_c`, and `eₙ → 0` in `‖·‖_{σ,µ}` (weighted `H¹` convergence,
 `tendsto_sqrt_sigmaNormSq_cutoffErr`) and in `L²`. Then
@@ -914,8 +914,8 @@ theorem tendsto_sqrt_sigmaNormSq_cutoffErr (hγ : 0 ≤ γ) (g : 𝓢(Vel 3, ℝ
   `|∫ (L_µ a) b| ≲ (‖a‖_σ + ‖a‖_{L²})‖b‖_σ` (`exists_abs_integral_linOp_mul_le`, from Lemma 5.4,
   `L_µ a = N(µ^{1/2}, a) + N(a, µ^{1/2})`).
 This avoids the weak form `∫ (L_µ g) g = −𝒟(g, g)` for Schwartz `g`. -/
-theorem GuoCoercive.coercive_schwartz {δ : ℝ} (hγ : 0 ≤ γ) (h : GuoCoercive 3 γ δ) {g : Vel 3 → ℝ}
-    (hg : IsSchwartzFn g) :
+theorem SigmaCoercive.coercive_schwartz {δ : ℝ} (hγ : 0 ≤ γ) (h : SigmaCoercive 3 γ δ)
+    {g : Vel 3 → ℝ} (hg : IsSchwartzFn g) :
     δ * sigmaNormSq γ 1 0 (3 / 5) (fun v ↦ g v - macroProj 0 (3 / 5) g v) ≤
       -∫ v, linOp γ 1 0 (3 / 5) g v * g v := by
   obtain ⟨φ, rfl⟩ := hg
@@ -1037,11 +1037,12 @@ theorem GuoCoercive.coercive_schwartz {δ : ℝ} (hγ : 0 ≤ γ) (h : GuoCoerci
     simpa using this
   exact le_of_tendsto_of_tendsto' tL tR.neg key
 
-/-- **`LandauCoercive` from Guo's coercivity** (`Landau.GuoCoercive`, via
-`GuoCoercive.coercive_maxwellian` at `θ = 3/5` and the density step). -/
-theorem landauCoercive_of_guo {δ : ℝ} (hγ : 0 ≤ γ) (h : GuoCoercive 3 γ δ) : LandauCoercive γ := by
+/-- **`LandauCoercive` from Guo's coercivity** (`Landau.SigmaCoercive`, via
+`SigmaCoercive.coercive_maxwellian` at `θ = 3/5` and the density step). -/
+theorem landauCoercive_of_sigmaCoercive {δ : ℝ} (hγ : 0 ≤ γ) (h : SigmaCoercive 3 γ δ) :
+    LandauCoercive γ := by
   refine ⟨δ, h.pos, fun g hg ↦ ?_⟩
-  have key := GuoCoercive.coercive_schwartz hγ h hg
+  have key := SigmaCoercive.coercive_schwartz hγ h hg
   rw [landauDissNormSq_eq_sigmaNormSq hγ (isSchwartzFn_refProjMicro hg),
     ENNReal.toReal_ofReal (sigmaNormSq_nonneg γ _), refProjMicro_eq]
   have e : ∫ v, (√(mu v))⁻¹ * (collision γ mu (fun w ↦ √(mu w) * g w) v +

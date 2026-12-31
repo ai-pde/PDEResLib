@@ -90,67 +90,23 @@ theorem exists_ae_rpow_two_le_of_pos (d : ℕ+) {lam : ℝ} (hlam : 0 < lam) (La
   obtain ⟨C₁, hC₁, hRH⟩ := exists_reverse_holder_rpow_of_isWeakSubsolution d
     (one_le_two.trans hP2.le) hPd hlam Lam κ
   have hχ : 1 < (P : ℝ) / 2 := by linarith
-  obtain ⟨C, hC, hit⟩ := exists_ae_le_of_reverse_holder (χ := (P : ℝ) / 2) (K := 16 * C₁ + 1)
-    (a := 4) hχ (by linarith) (by norm_num)
+  obtain ⟨C, hC, hit⟩ := exists_ae_le_of_reverse_holder_radii hχ hC₁.le
   refine ⟨C, hC, fun {A b u B R a x} hu hA hκ ha hua hR ↦ ?_⟩
-  -- the radii
-  set r : ℕ → ℝ := fun n ↦ R / 2 + R / 2 * (1 / 2) ^ n with hr
-  have hpow (n : ℕ) : (1 / 2 : ℝ) ^ n ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
-  have hpow0 (n : ℕ) : 0 < (1 / 2 : ℝ) ^ n := by positivity
-  have hr0 : r 0 = R := by
-    simp only [hr, pow_zero]
-    ring
-  have hrR (n : ℕ) : r n ≤ R := by
-    have := mul_le_mul_of_nonneg_left (hpow n) (by linarith : 0 ≤ R / 2)
-    simp only [hr]
-    linarith
-  have hrh (n : ℕ) : R / 2 < r n := by
-    have := mul_pos (by linarith : 0 < R / 2) (hpow0 n)
-    simp only [hr]
-    linarith
-  have hdiff (n : ℕ) : r n - r (n + 1) = R / 4 * (1 / 2) ^ n := by
-    simp only [hr, pow_succ]
-    ring
-  have hle (n : ℕ) : (⟨ball x (r n), isOpen_ball⟩ : Opens (EuclideanSpace ℝ (Fin d))) ≤
-    ⟨ball x R, isOpen_ball⟩ := ball_subset_ball (hrR n)
-  have h1 := hit (μ := volume) (S := ball x (R / 2)) (B := fun n ↦ ball x (r n))
-    (f := fun y ↦ ENNReal.ofReal (u y) ^ (2 : ℝ)) (fun n ↦ ball_subset_ball (hrh n).le)
-    (fun n ↦ ball_subset_ball ((hrR n).trans hr0.ge)) measure_ball_lt_top.ne
-    ((hu.1.aestronglyMeasurable.aemeasurable.mono_measure
-      (Measure.restrict_mono (ball_subset_ball (by linarith)) le_rfl)).ennreal_ofReal.pow_const _)
-    fun n ↦ ?_
-  · simpa only [hr0] using h1
-  · have hpos : 0 < r n - r (n + 1) := by
-      rw [hdiff]
-      positivity
-    have h2 := hRH (hu.mono (hle n)) (hA.mono (hle n))
-      ((mul_le_mul_of_nonneg_left (hrR n) hA.bound_nonneg).trans hκ) ha
-      (ae_restrict_of_ae_restrict_of_subset (hle n) hua) (s := 2 * ((P : ℝ) / 2) ^ n)
-      (by linarith [one_le_pow₀ hχ.le (n := n)]) (by linarith [hrh n]) (ρ := r (n + 1))
-      (by linarith [hrh (n + 1), hrR n]) (by linarith)
-    have h3 := ENNReal.rpow_le_rpow h2 (by linarith : 0 ≤ (P : ℝ) / 2)
-    rw [← ENNReal.rpow_mul, show 2 / (P : ℝ) * (P / 2) = 1 by field_simp, ENNReal.rpow_one] at h3
-    simp only [← ENNReal.rpow_mul]
-    rw [pow_succ, ← mul_assoc]
-    refine h3.trans (ENNReal.rpow_le_rpow (mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) le_rfl)
-      (by linarith))
-    rw [hdiff]
-    have h4 : r n / (R / 4 * (1 / 2) ^ n) ≤ 4 * 2 ^ n := by
-      rw [div_le_iff₀ (by positivity)]
-      have h5 : (2 : ℝ) ^ n * (1 / 2) ^ n = 1 := by
-        rw [← mul_pow]
-        norm_num
-      calc r n ≤ R * (2 ^ n * (1 / 2) ^ n) := by rw [h5, mul_one]; exact hrR n
-        _ = _ := by ring
-    have h6 : 0 ≤ r n / (R / 4 * (1 / 2) ^ n) := div_nonneg (by linarith [hrh n]) (by positivity)
-    have h7 : (4 : ℝ) ^ n = 2 ^ n * 2 ^ n := by
-      rw [← mul_pow]
-      norm_num
-    calc C₁ * (r n / (R / 4 * (1 / 2) ^ n)) ^ 2 ≤ C₁ * (4 * 2 ^ n) ^ 2 := by gcongr
-      _ = 16 * C₁ * 4 ^ n := by rw [h7]; ring
-      _ ≤ _ := by
-        have : (0 : ℝ) < 4 ^ n := by positivity
-        linarith
+  refine hit (μ := volume) (B := ball x) (f := fun y ↦ ENNReal.ofReal (u y) ^ (2 : ℝ)) hR
+    (fun _ _ _ h ↦ ball_subset_ball h) measure_ball_lt_top.ne
+    ((hu.1.aestronglyMeasurable.aemeasurable.mono_measure (Measure.restrict_mono
+      (ball_subset_ball (by linarith)) le_rfl)).ennreal_ofReal.pow_const _)
+    fun n ρ r hρ hρr hrR ↦ ?_
+  have hle : (⟨ball x r, isOpen_ball⟩ : Opens (EuclideanSpace ℝ (Fin d))) ≤
+    ⟨ball x R, isOpen_ball⟩ := ball_subset_ball hrR
+  have h2 := hRH (hu.mono hle) (hA.mono hle)
+    ((mul_le_mul_of_nonneg_left hrR hA.bound_nonneg).trans hκ) ha
+    (ae_restrict_of_ae_restrict_of_subset hle hua) (s := 2 * ((P : ℝ) / 2) ^ n)
+    (by linarith [one_le_pow₀ hχ.le (n := n)]) (by linarith) (ρ := ρ) (by linarith) hρr
+  have h3 := ENNReal.rpow_le_rpow h2 (by linarith : 0 ≤ (P : ℝ) / 2)
+  rw [← ENNReal.rpow_mul, show 2 / (P : ℝ) * (P / 2) = 1 by field_simp, ENNReal.rpow_one] at h3
+  simp only [← ENNReal.rpow_mul]
+  rwa [pow_succ, ← mul_assoc]
 
 /-- The function `(t + √(t² + δ²)) / 2 + δ` is convex and nondecreasing, and is close to the
 positive part. -/

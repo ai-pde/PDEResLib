@@ -17,9 +17,10 @@ makes the differential inequality strict and excludes maxima in the interior and
 ## Main results
 
 * `Heat.heat_equation_max_principle_cube`: the maximum principle on a cube.
-* `Heat.heat_equation_max_principle`: the **weak maximum principle** for subsolutions on a bounded
-  open set.
-* `Heat.heat_equation_min_principle`: the weak minimum principle for supersolutions.
+* `Heat.parabolic_perturbation_ineq`, `Heat.parabolic_no_interior_max`,
+  `Heat.parabolic_no_top_edge_max`, `Heat.parabolic_max_on_boundary`: the steps of the proof on a
+  bounded open set. The weak maximum and minimum principles on such a set are in
+  `HeatMaximumPrincipleSlice.lean`.
 -/
 
 open MeasureTheory Filter InnerProductSpace Measure Set
@@ -956,137 +957,5 @@ lemma parabolic_max_on_boundary
     rw [Set.mem_singleton_iff] at ht₀
     subst ht₀
     exact absurd hp_max (h_no_top x₀ hx₀)
-/-- **Weak maximum principle for subsolutions of the heat equation** on an
-arbitrary nonempty open bounded domain (blueprint `thm:heat-max-principle-nd`).
-
-If `u` is continuous on the closed parabolic cylinder `closure (Ω × (0,T])`,
-is `C²` within the cylinder `Ω × (0,T]`, and satisfies the subsolution
-inequality `∂ₜ u ≤ α Δ u` there (one-sided time derivative at the top edge
-`t = T`), then the supremum of `u` over the closed cylinder equals its
-supremum over the parabolic boundary. The sets are spelled inline
-(`Ω ×ˢ Set.Ioc 0 T`), definitionally equal to `parabolicCylinder n Ω T`
-resp. `parabolicBoundary n Ω T`. -/
-theorem heat_equation_max_principle
-    {n : ℕ} (hn : 0 < n)
-    {Ω : Set (E n)} (hΩ_open : IsOpen Ω) (hΩ_bdd : Bornology.IsBounded Ω)
-    (hΩ_ne : Ω.Nonempty)
-    {T : ℝ} (hT : 0 < T) {α : ℝ} (hα : 0 < α)
-    (u : E n → ℝ → ℝ)
-    (h_cont : ContinuousOn (fun p : E n × ℝ ↦ u p.1 p.2)
-      (closure (Ω ×ˢ Set.Ioc 0 T)))
-    (h_smooth : ContDiffOn ℝ 2 (fun p : E n × ℝ ↦ u p.1 p.2)
-      (Ω ×ˢ Set.Ioc 0 T))
-    (h_pde : ∀ x t, (x, t) ∈ Ω ×ˢ Set.Ioc 0 T →
-      derivWithin (fun t' ↦ u x t') (Set.Iic T) t
-        ≤ α * Δ (fun x' ↦ u x' t) x) :
-    sSup ((fun p : E n × ℝ ↦ u p.1 p.2) '' closure (Ω ×ˢ Set.Ioc 0 T))
-      = sSup ((fun p : E n × ℝ ↦ u p.1 p.2) ''
-          (closure (Ω ×ˢ Set.Ioc 0 T) \ (Ω ×ˢ Set.Ioc 0 T))) := by
-  obtain ⟨h_cl_comp, h_cl_ne, h_Γ_comp, h_Γ_ne⟩ :=
-    parabolic_compact_nonempty n hΩ_open hΩ_bdd hΩ_ne hT
-  have h_cl_comp' : IsCompact (closure (Ω ×ˢ Set.Ioc 0 T)) := h_cl_comp
-  have h_cl_ne' : (closure (Ω ×ˢ Set.Ioc 0 T)).Nonempty := h_cl_ne
-  have h_Γ_comp' : IsCompact (closure (Ω ×ˢ Set.Ioc 0 T) \ (Ω ×ˢ Set.Ioc 0 T)) := h_Γ_comp
-  have h_Γ_ne' : (closure (Ω ×ˢ Set.Ioc 0 T) \ (Ω ×ˢ Set.Ioc 0 T)).Nonempty := h_Γ_ne
-  have h_Γ_sub : closure (Ω ×ˢ Set.Ioc 0 T) \ (Ω ×ˢ Set.Ioc 0 T) ⊆
-      closure (Ω ×ˢ Set.Ioc 0 T) := Set.sdiff_subset
-  have h_cl_eq : closure (Ω ×ˢ Set.Ioc 0 T) = closure Ω ×ˢ Icc 0 T := by
-    rw [closure_prod_eq, closure_Ioc hT.ne]
-  have h_Γbdd : BddAbove ((fun p : E n × ℝ ↦ u p.1 p.2) ''
-      (closure (Ω ×ˢ Set.Ioc 0 T) \ (Ω ×ˢ Set.Ioc 0 T))) :=
-    (h_Γ_comp'.image_of_continuousOn (h_cont.mono h_Γ_sub)).bddAbove
-  refine le_antisymm ?_ (csSup_le (h_Γ_ne'.image _) <| by
-    rintro y ⟨p, hp, rfl⟩
-    exact le_csSup (h_cl_comp'.image_of_continuousOn h_cont).bddAbove ⟨p, h_Γ_sub hp, rfl⟩)
-  apply le_of_forall_pos_le_add
-  intro δ hδ
-  have h_comp_clΩ : IsCompact (closure Ω) := hΩ_bdd.isCompact_closure
-  let M := max (1 : ℝ) (sSup ((fun x : E n ↦ ‖x‖ ^ 2) '' closure Ω))
-  have hM_pos : 0 < M := lt_max_iff.mpr (Or.inl zero_lt_one)
-  let ε := δ / M
-  have hε : 0 < ε := div_pos hδ hM_pos
-  have h_norm_sq_le : ∀ x ∈ closure Ω, ‖x‖ ^ 2 ≤ M := fun x hx ↦
-    (le_csSup (h_comp_clΩ.image_of_continuousOn
-      (continuous_norm.pow 2).continuousOn).bddAbove
-      (Set.mem_image_of_mem _ hx)).trans (le_max_right 1 _)
-  let v := fun x t ↦ u x t + ε * ‖x‖ ^ 2
-  have hc_v_term : Continuous (fun p : E n × ℝ ↦ ε * ‖p.1‖ ^ 2) :=
-    continuous_const.mul ((continuous_norm.comp continuous_fst).pow 2)
-  have h_v_cont : ContinuousOn (fun p : E n × ℝ ↦ v p.1 p.2)
-      (closure (Ω ×ˢ Set.Ioc 0 T)) := h_cont.add hc_v_term.continuousOn
-  have hv_smooth : ContDiffOn ℝ 2 (fun p : E n × ℝ ↦ v p.1 p.2)
-      (Ω ×ˢ Set.Ioc 0 T) :=
-    h_smooth.add (contDiff_const.mul (ContDiff.norm_sq ℝ contDiff_fst)).contDiffOn
-  have h_strict : ∀ x t, (x, t) ∈ Ω ×ˢ Set.Ioc 0 T →
-      derivWithin (fun t' ↦ v x t') (Set.Iic T) t
-        - α * Δ (fun x' ↦ v x' t) x < 0 := by
-    intro x t hxt
-    refine lt_of_le_of_lt
-      (parabolic_perturbation_ineq hΩ_open rfl h_smooth h_pde x t hxt) ?_
-    have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
-    have h_pos : (0 : ℝ) < 2 * (n : ℝ) * α * ε := by positivity
-    linarith
-  obtain ⟨s, hs_Γ, hs_max⟩ :=
-    parabolic_max_on_boundary hΩ_open hΩ_bdd hΩ_ne hT h_v_cont
-      (parabolic_no_interior_max hΩ_open hα hv_smooth h_strict)
-      (parabolic_no_top_edge_max hΩ_open hT hα hv_smooth h_strict)
-  have hs1_cl : s.1 ∈ closure Ω := (h_cl_eq ▸ hs_Γ.1).1
-  refine csSup_le (h_cl_ne'.image _) <| by
-    rintro y ⟨p, hp, rfl⟩
-    calc u p.1 p.2
-      _ ≤ v p.1 p.2 := le_add_of_nonneg_right (by positivity)
-      _ ≤ v s.1 s.2 := hs_max p hp
-      _ = u s.1 s.2 + ε * ‖s.1‖ ^ 2 := rfl
-      _ ≤ sSup ((fun p : E n × ℝ ↦ u p.1 p.2) ''
-            (closure (Ω ×ˢ Set.Ioc 0 T) \ (Ω ×ˢ Set.Ioc 0 T))) + ε * M :=
-          add_le_add (le_csSup h_Γbdd ⟨s, hs_Γ, rfl⟩)
-            (mul_le_mul_of_nonneg_left (h_norm_sq_le s.1 hs1_cl) hε.le)
-      _ = sSup ((fun p : E n × ℝ ↦ u p.1 p.2) ''
-            (closure (Ω ×ˢ Set.Ioc 0 T) \ (Ω ×ˢ Set.Ioc 0 T))) + δ := by
-          rw [div_mul_cancel₀ δ hM_pos.ne']
-/-- **Weak minimum principle for supersolutions of the heat equation**
-(blueprint `cor:heat-min-principle`): if `u` is a supersolution,
-`∂ₜ u ≥ α Δ u` on the parabolic cylinder, with the same regularity as in
-`heat_equation_max_principle`, then the infimum of `u` over the closed
-cylinder equals its infimum over the parabolic boundary. Proved by applying
-the maximum principle to `-u`. -/
-theorem heat_equation_min_principle
-    {n : ℕ} (hn : 0 < n)
-    {Ω : Set (E n)} (hΩ_open : IsOpen Ω) (hΩ_bdd : Bornology.IsBounded Ω)
-    (hΩ_ne : Ω.Nonempty)
-    {T : ℝ} (hT : 0 < T) {α : ℝ} (hα : 0 < α)
-    (u : E n → ℝ → ℝ)
-    (h_cont : ContinuousOn (fun p : E n × ℝ ↦ u p.1 p.2)
-      (closure (Ω ×ˢ Set.Ioc 0 T)))
-    (h_smooth : ContDiffOn ℝ 2 (fun p : E n × ℝ ↦ u p.1 p.2)
-      (Ω ×ˢ Set.Ioc 0 T))
-    (h_pde : ∀ x t, (x, t) ∈ Ω ×ˢ Set.Ioc 0 T →
-      derivWithin (fun t' ↦ u x t') (Set.Iic T) t
-        ≥ α * Δ (fun x' ↦ u x' t) x) :
-    sInf ((fun p : E n × ℝ ↦ u p.1 p.2) '' closure (Ω ×ˢ Set.Ioc 0 T))
-      = sInf ((fun p : E n × ℝ ↦ u p.1 p.2) ''
-          (closure (Ω ×ˢ Set.Ioc 0 T) \ (Ω ×ˢ Set.Ioc 0 T))) := by
-  have h_max := heat_equation_max_principle hn hΩ_open hΩ_bdd hΩ_ne hT hα
-    (fun x t ↦ -u x t)
-    (h_cont.neg)
-    (h_smooth.neg)
-    (fun x t hxt ↦ by
-      have h1 : derivWithin (fun t' ↦ -u x t') (Set.Iic T) t
-          = -derivWithin (fun t' ↦ u x t') (Set.Iic T) t := derivWithin.fun_neg
-      have h2 : Δ (fun x' ↦ -u x' t) x = -Δ (fun x' ↦ u x' t) x :=
-        congrFun (laplacian_neg (f := fun x' ↦ u x' t)) x
-      rw [h1, h2]
-      have := h_pde x t hxt
-      linarith)
-  have h_img : ∀ A : Set (E n × ℝ),
-      (fun p : E n × ℝ ↦ -u p.1 p.2) '' A = -((fun p : E n × ℝ ↦ u p.1 p.2) '' A) := by
-    intro A
-    ext y
-    simp only [Set.mem_image, Set.mem_neg]
-    constructor
-    · rintro ⟨p, hp, rfl⟩; exact ⟨p, hp, by ring⟩
-    · rintro ⟨p, hp, hy⟩; exact ⟨p, hp, by linarith⟩
-  rw [h_img, h_img, Real.sSup_neg, Real.sSup_neg, neg_inj] at h_max
-  exact h_max
 
 end Heat

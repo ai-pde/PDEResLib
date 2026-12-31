@@ -60,32 +60,15 @@ theorem IsViscositySolution.mono (hu : IsViscositySolution F f Ω u) (h : Ω' �
 /-- Translates of viscosity subsolutions. -/
 theorem IsViscositySub.comp_add_right (hu : IsViscositySub (fun M x ↦ F M - f x) Ω u) (h : E) :
     IsViscositySub (fun M x ↦ F M - f (x + h)) ((· + h) ⁻¹' Ω) fun x ↦ u (x + h) := by
-  refine ⟨hu.1.comp (by fun_prop) fun _ hx ↦ hx, fun x hx φ hφ he hle ↦ ?_⟩
-  have hx' : x + h + -h = x := by abel
-  have h1 := hu.2 (x + h) hx (fun y ↦ φ ((1 : ℝ) • y + -h))
-    (ContDiffAt.comp (x + h) (by rwa [one_smul, hx']) (by fun_prop))
-    (by rw [one_smul, hx']; exact he) (by
-      have hlim : Tendsto (fun y ↦ y + -h) (𝓝 (x + h)) (𝓝 x) :=
-        Continuous.tendsto' (by fun_prop) _ _ hx'
-      filter_upwards [hlim.eventually hle] with y hy
-      simpa only [one_smul, neg_add_cancel_right] using hy)
-  dsimp only at h1 ⊢
-  rwa [hessian_comp_smul_add, one_pow, one_smul, one_smul, hx'] at h1
+  simpa only [one_pow, mul_one, one_mul, inv_one, one_smul, add_comm h] using
+    IsViscositySub.comp_affine hu h one_pos one_pos
 
 /-- Translates of viscosity supersolutions. -/
 theorem IsViscositySuper.comp_add_right (hu : IsViscositySuper (fun M x ↦ F M - f x) Ω u) (h : E) :
     IsViscositySuper (fun M x ↦ F M - f (x + h)) ((· + h) ⁻¹' Ω) fun x ↦ u (x + h) := by
-  refine ⟨hu.1.comp (by fun_prop) fun _ hx ↦ hx, fun x hx φ hφ he hle ↦ ?_⟩
-  have hx' : x + h + -h = x := by abel
-  have h1 := hu.2 (x + h) hx (fun y ↦ φ ((1 : ℝ) • y + -h))
-    (ContDiffAt.comp (x + h) (by rwa [one_smul, hx']) (by fun_prop))
-    (by rw [one_smul, hx']; exact he) (by
-      have hlim : Tendsto (fun y ↦ y + -h) (𝓝 (x + h)) (𝓝 x) :=
-        Continuous.tendsto' (by fun_prop) _ _ hx'
-      filter_upwards [hlim.eventually hle] with y hy
-      simpa only [one_smul, neg_add_cancel_right] using hy)
-  dsimp only at h1 ⊢
-  rwa [hessian_comp_smul_add, one_pow, one_smul, one_smul, hx'] at h1
+  refine isViscositySuper_iff_neg.2 ?_
+  simpa only [neg_sub, sub_neg_eq_add, neg_add_eq_sub] using
+    hu.neg.comp_add_right (F := fun M ↦ -F (-M)) (f := fun x ↦ -f x) h
 
 /-- **The interior Hölder estimate in `B_R(z)`** for the Pucci inequalities with a bounded
 right-hand side. The exponent can be replaced by every smaller one. -/

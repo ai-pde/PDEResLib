@@ -391,14 +391,16 @@ theorem exists_hessian_holder_estimate_halfSpace (d : ℕ+) {α : ℝ} (hα : 0 
   obtain ⟨σ₀, C₁, hσ₀, hσ₀1, hC₁, hloc⟩ :=
     exists_local_hessian_estimate_halfSpace d hα hα1 hlam Lam
   obtain ⟨C₂, hC₂, hbd⟩ := exists_hessian_bound_halfSpace d hα hα1 hlam Lam hκ
-  obtain ⟨C₃, hC₃, hcomp⟩ := exists_hessian_sub_le_of_approx_within (d : ℕ) one_le_two α
+  obtain ⟨C₃, hC₃, hhold⟩ := exists_hessian_holder_of_approx_within (d : ℕ) one_le_two hα
     one_half_pos one_half_lt_one.le
   set C₄ := 64 + 16 * C₂ with hC₄
   have hC₄0 : 0 < C₄ := by positivity
   set C₅ := 1 + (2 + 3 * κ * C₄ + 2 * κ) + (d + 1) * κ * C₄ with hC₅
   have hC₅0 : 0 < C₅ := by positivity
-  refine ⟨C₄ + (8 / σ₀) ^ 2 * (C₃ * (C₁ * C₅ * σ₀ ^ (2 + α)) * (8 / σ₀) ^ α) +
-    2 * C₄ * (16 / σ₀) ^ α, by positivity,
+  set C₆ := (1 / (σ₀ / 8)) ^ 2 * (C₃ * (C₁ * C₅ * σ₀ ^ (2 + α))) * (1 / (σ₀ / 8)) ^ α +
+    2 * C₄ * (2 / (σ₀ / 8)) ^ α with hC₆
+  have hC₆0 : 0 < C₆ := by positivity
+  refine ⟨C₄ + C₆, by positivity,
     fun x₀ R Φ S K ℓ a A b c f u hR hℓ hS hΦ hco hsym hu hK hu0 heq hf0 hf h0 ↦ ?_⟩
   set H : Set (𝔼 d) := ((halfSpace ℓ a : Opens (𝔼 d)) : Set (𝔼 d)) with hH
   have hopen : IsOpen (ball x₀ R ∩ H) := isOpen_ball.inter (halfSpace ℓ a).isOpen
@@ -446,11 +448,8 @@ theorem exists_hessian_holder_estimate_halfSpace (d : ℕ+) {α : ℝ} (hα : 0 
     inter_subset_inter_left _
       (ball_subset_closedBall.trans (closedBall_subset_closedBall (by linarith)))
   -- the approximation by the Taylor polynomials
-  set ρ := σ₀ * (1 / 8 * R) with hρ
+  set ρ := σ₀ / 8 * R with hρ
   have hρ0 : 0 < ρ := by positivity
-  have hRρ : R = 8 / σ₀ * ρ := by
-    rw [hρ]
-    field_simp
   have happ : ∀ z ∈ ball x₀ (R / 2) ∩ H, ∀ r, 0 < r → r ≤ ρ →
       eLpNorm (u - quadPoly z (u z) (fderiv ℝ u z) (fderiv ℝ (fderiv ℝ u) z)) 2
         (((euclidean d).avgMeasure z r).restrict H) ≤
@@ -465,83 +464,33 @@ theorem exists_hessian_holder_estimate_halfSpace (d : ℕ+) {α : ℝ} (hα : 0 
       (hu0.mono_set (ball_subset_ball' (by linarith [mem_ball.1 hz.1])))
       (fun x hx ↦ heq x (hVR hx)) (fun x hx ↦ hf0 x (hVR hx))
       (fun x hx y hy ↦ hf x (hVR hx) y (hVR hy)) (fun x hx ↦ h0 x (hVR hx))
-      (fun x hx ↦ hG x (hV hx)) fun x hx ↦ hH' x (hV hx)).2 r hr hrρ).trans
+      (fun x hx ↦ hG x (hV hx)) fun x hx ↦ hH' x (hV hx)).2 r hr
+        (hrρ.trans_eq (by rw [hρ]; ring))).trans
         (ENNReal.ofReal_le_ofReal ?_)
-    have h1 : ((1 : ℝ) / 8) ^ (2 + α) ≤ 1 :=
-      Real.rpow_le_one (by norm_num) (by norm_num) (by positivity)
     have h2 : (r / (1 / 8 * R)) ^ (2 + α) = σ₀ ^ (2 + α) * (r / ρ) ^ (2 + α) := by
       rw [← Real.mul_rpow hσ₀.le (by positivity)]
       congr 1
       rw [hρ]
       field_simp
     have h3 : S + (1 / 8) ^ 2 * (2 * Φ + 3 * κ * (C₄ * N) + 2 * κ * S) +
-        (1 / 8) ^ (2 + α) * ((d + 1) * κ * (C₄ * N)) ≤ C₅ * N := by
-      calc _ ≤ N + 1 * (2 * N + 3 * κ * (C₄ * N) + 2 * κ * N) + 1 * ((d + 1) * κ * (C₄ * N)) := by
-            gcongr
-            · linarith
-            · norm_num
-            · linarith
-            · linarith
-        _ = _ := by rw [hC₅]; ring
+        (1 / 8) ^ (2 + α) * ((d + 1) * κ * (C₄ * N)) ≤ C₅ * N :=
+      frozen_size_le hS hΦ hκ hC₄0.le (by norm_num) (by norm_num) hα.le
     rw [h2]
     calc _ ≤ C₁ * (C₅ * N) * (σ₀ ^ (2 + α) * (r / ρ) ^ (2 + α)) := by gcongr
       _ = _ := by ring
-  refine ⟨fun x hx ↦ (hG x (hhalf hx)).trans ?_, fun x hx ↦ (hH' x (hhalf hx)).trans ?_,
+  have hle : C₄ * N ≤ (C₄ + C₆) * N := by
+    gcongr
+    exact le_add_of_nonneg_right hC₆0.le
+  refine ⟨fun x hx ↦ (hG x (hhalf hx)).trans hle, fun x hx ↦ (hH' x (hhalf hx)).trans hle,
     fun x hx y hy ↦ ?_⟩
-  · gcongr
-    rw [add_assoc]
-    exact le_add_of_nonneg_right (by positivity)
-  · gcongr
-    rw [add_assoc]
-    exact le_add_of_nonneg_right (by positivity)
-  set δ := (‖x - y‖ / R) ^ α with hδ
-  have hδ0 : 0 ≤ δ := by positivity
-  rcases eq_or_ne x y with hxy | hxy
-  · subst hxy
-    have h1 : ‖fderiv ℝ (fderiv ℝ u) x - fderiv ℝ (fderiv ℝ u) x‖ = 0 := by
-      rw [sub_self]
-      exact ContinuousLinearMap.opNorm_zero
-    rw [h1, mul_zero]
-    positivity
-  have hdist : 0 < dist x y := dist_pos.2 hxy
-  rcases le_or_gt (dist x y) (ρ / 2) with h | h
-  · have hsymm : ∀ z ∈ ball x₀ (R / 2) ∩ H, ∀ v v', fderiv ℝ (fderiv ℝ u) z v v' =
-        fderiv ℝ (fderiv ℝ u) z v' v := fun z hz v v' ↦
-      ((hu.contDiffAt (hopen.mem_nhds ⟨ball_subset_ball (by linarith) hz.1,
-        hz.2⟩)).isSymmSndFDerivAt (by simp)) v v'
-    have h1 := hcomp H H x y ρ (C₁ * C₅ * σ₀ ^ (2 + α) * N) _ _ _ _ _ _ u
-      (hasInteriorBalls_halfSpace hℓ a ρ Subset.rfl) hx.2 hy.2 hρ0 (by positivity)
-      (hsymm x hx) (hsymm y hy) (happ x hx) (happ y hy) hdist h
-    have h2 : (dist x y / ρ) ^ α = (8 / σ₀) ^ α * δ := by
-      rw [hδ, ← Real.mul_rpow (by positivity) (by positivity), dist_eq_norm]
-      congr 1
-      rw [hRρ]
-      field_simp
-    rw [h2] at h1
-    calc R ^ 2 * ‖fderiv ℝ (fderiv ℝ u) x - fderiv ℝ (fderiv ℝ u) y‖ = (8 / σ₀) ^ 2 *
-          (ρ ^ 2 * ‖fderiv ℝ (fderiv ℝ u) x - fderiv ℝ (fderiv ℝ u) y‖) := by rw [hRρ]; ring
-      _ ≤ (8 / σ₀) ^ 2 * (C₃ * (C₁ * C₅ * σ₀ ^ (2 + α) * N) * ((8 / σ₀) ^ α * δ)) := by gcongr
-      _ = (8 / σ₀) ^ 2 * (C₃ * (C₁ * C₅ * σ₀ ^ (2 + α)) * (8 / σ₀) ^ α) * N * δ := by ring
-      _ ≤ _ := by
-          gcongr
-          have h3 : 0 ≤ 2 * C₄ * (16 / σ₀) ^ α := by positivity
-          linarith
-  · have h1 : 1 ≤ (16 / σ₀) ^ α * δ := by
-      rw [hδ, ← Real.mul_rpow (by positivity) (by positivity)]
-      refine Real.one_le_rpow ?_ hα.le
-      rw [← mul_div_assoc, one_le_div hR, ← dist_eq_norm]
-      calc R = 16 / σ₀ * (ρ / 2) := by rw [hRρ]; ring
-        _ ≤ _ := by gcongr
-    have h2 := norm_sub_le (fderiv ℝ (fderiv ℝ u) x) (fderiv ℝ (fderiv ℝ u) y)
-    calc R ^ 2 * ‖fderiv ℝ (fderiv ℝ u) x - fderiv ℝ (fderiv ℝ u) y‖ ≤
-          R ^ 2 * (‖fderiv ℝ (fderiv ℝ u) x‖ + ‖fderiv ℝ (fderiv ℝ u) y‖) := by gcongr
-      _ ≤ 2 * C₄ * N * 1 := by
-          rw [mul_add]
-          linarith [hH' x (hhalf hx), hH' y (hhalf hy)]
-      _ ≤ 2 * C₄ * N * ((16 / σ₀) ^ α * δ) := by gcongr
-      _ = 2 * C₄ * (16 / σ₀) ^ α * N * δ := by ring
-      _ ≤ _ := by
-          gcongr
-          exact le_add_of_nonneg_left (by positivity)
+  refine (hhold H (ball x₀ (R / 2) ∩ H) u (σ₀ / 8) R (C₁ * C₅ * σ₀ ^ (2 + α) * N) (C₄ * N)
+    (by positivity) hR (by positivity) (by positivity)
+    (hasInteriorBalls_halfSpace hℓ a _ inter_subset_right)
+    (fun z hz ↦ hu.contDiffAt (hopen.mem_nhds ⟨ball_subset_ball (by linarith) hz.1, hz.2⟩))
+    happ (fun z hz ↦ hH' z (hhalf hz)) x hx y hy).trans ?_
+  gcongr
+  have : 0 ≤ C₄ * N := by positivity
+  rw [hC₆]
+  linarith
 
 end EllipticRegularity

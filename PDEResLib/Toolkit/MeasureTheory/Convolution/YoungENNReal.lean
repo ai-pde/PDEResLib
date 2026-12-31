@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInequality
+import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungBilinear
 
 /-!
 # Young's convolution inequality for `ℝ≥0∞`-valued functions
@@ -10,7 +10,7 @@ Let `E` be a finite-dimensional real normed space with an additive Haar measure 
 
 with lower integrals throughout, so no integrability is assumed. The pointwise three-factor
 Hölder step is `YoungConvolution.lintegral_mul_le_rpow`
-(`Toolkit/MeasureTheory/Convolution/YoungInequality.lean`).
+(`Toolkit/MeasureTheory/Convolution/YoungBilinear.lean`).
 
 ## Main results
 

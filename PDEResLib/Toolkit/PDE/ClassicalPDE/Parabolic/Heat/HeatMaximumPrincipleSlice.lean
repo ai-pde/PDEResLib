@@ -1,29 +1,26 @@
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatMaximumPrinciple
 
 /-!
-# The maximum principle for the heat equation under slice regularity
+# The weak maximum and minimum principles for the heat equation
 
-The joint hypothesis `ContDiffOn ℝ 2 (fun p ↦ u p.1 p.2) (Ω ×ˢ Ioc 0 T)` in
-`heat_equation_max_principle` / `heat_equation_min_principle` is stronger
-than the classical parabolic class `C²₁(Ω_T)`: joint `C²` also provides a
-second *time* derivative, which the proof never uses. Inspection of the
-proof shows the only regularity consumed is
+The proofs use only the classical parabolic class `C²₁(Ω_T)`:
 * `C²` of each spatial slice `x' ↦ u x' t` at each point of the cylinder
   (for `ContDiffAt.laplacian_add` and the second-derivative test
   `PDEResLib.Laplace.laplacian_nonpos_of_isLocalMax`), and
 * differentiability of each time slice `t' ↦ u x t'` within `Iic T`
   (two-sided for `t < T`, one-sided from below at `t = T`, for the
   first-derivative tests), together with
-* the joint continuity on the closed cylinder already demanded by `h_cont`.
+* the joint continuity on the closed cylinder.
 
-The variants below take exactly these slice hypotheses. They strictly
-generalize the joint-`C²` theorems: slice regularity follows from joint
-regularity by composing with `x' ↦ (x', t)` resp. `t' ↦ (x, t')`.
+The statements for functions that are jointly `C²` on the cylinder are special cases, by composing
+with `x' ↦ (x', t)` resp. `t' ↦ (x, t')`.
 
 ## Main results
 
 * `Heat.heat_equation_max_principle_of_slice_regularity`: the weak maximum principle.
 * `Heat.heat_equation_min_principle_of_slice_regularity`: the weak minimum principle.
+* `Heat.heat_equation_max_principle`, `Heat.heat_equation_min_principle`: the same for
+  functions that are jointly `C²`.
 -/
 
 open MeasureTheory Filter InnerProductSpace Measure Set
@@ -322,5 +319,80 @@ theorem heat_equation_min_principle_of_slice_regularity
     · rintro ⟨p, hp, hy⟩; exact ⟨p, hp, by linarith⟩
   rw [h_img, h_img, Real.sSup_neg, Real.sSup_neg, neg_inj] at h_max
   exact h_max
+
+/-! ### Joint regularity -/
+
+/-- A function that is jointly `C²` on the parabolic cylinder has `C²` spatial slices and time
+slices that are differentiable within `Iic T`. -/
+theorem slice_regularity_of_contDiffOn {n : ℕ} {Ω : Set (E n)} (hΩ_open : IsOpen Ω) {T : ℝ}
+    {u : E n → ℝ → ℝ}
+    (h_smooth : ContDiffOn ℝ 2 (fun p : E n × ℝ ↦ u p.1 p.2) (Ω ×ˢ Set.Ioc 0 T)) :
+    (∀ x t, (x, t) ∈ Ω ×ˢ Set.Ioc 0 T → ContDiffAt ℝ 2 (fun x' ↦ u x' t) x) ∧
+      ∀ x t, (x, t) ∈ Ω ×ˢ Set.Ioc 0 T →
+        DifferentiableWithinAt ℝ (fun t' ↦ u x t') (Set.Iic T) t := by
+  refine ⟨fun x t hxt ↦ ?_, fun x t hxt ↦ ?_⟩
+  · exact (h_smooth.comp (contDiff_id.prodMk contDiff_const).contDiffOn
+      fun y hy ↦ ⟨hy, hxt.2⟩).contDiffAt (hΩ_open.mem_nhds hxt.1)
+  · have h1 : ContDiffOn ℝ 2 (fun t' ↦ u x t') (Set.Ioc 0 T) :=
+      h_smooth.comp (contDiff_const.prodMk contDiff_id).contDiffOn fun s hs ↦ ⟨hxt.1, hs⟩
+    refine ((h1.differentiableOn two_ne_zero) t hxt.2).mono_of_mem_nhdsWithin ?_
+    rw [← Set.Ioi_inter_Iic]
+    exact inter_mem (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hxt.2.1)) self_mem_nhdsWithin
+
+/-- **Weak maximum principle for subsolutions of the heat equation** on an
+arbitrary nonempty open bounded domain (blueprint `thm:heat-max-principle-nd`).
+
+If `u` is continuous on the closed parabolic cylinder `closure (Ω × (0,T])`,
+is `C²` within the cylinder `Ω × (0,T]`, and satisfies the subsolution
+inequality `∂ₜ u ≤ α Δ u` there (one-sided time derivative at the top edge
+`t = T`), then the supremum of `u` over the closed cylinder equals its
+supremum over the parabolic boundary. The sets are spelled inline
+(`Ω ×ˢ Set.Ioc 0 T`), definitionally equal to `parabolicCylinder n Ω T`
+resp. `parabolicBoundary n Ω T`. -/
+theorem heat_equation_max_principle
+    {n : ℕ} (hn : 0 < n)
+    {Ω : Set (E n)} (hΩ_open : IsOpen Ω) (hΩ_bdd : Bornology.IsBounded Ω)
+    (hΩ_ne : Ω.Nonempty)
+    {T : ℝ} (hT : 0 < T) {α : ℝ} (hα : 0 < α)
+    (u : E n → ℝ → ℝ)
+    (h_cont : ContinuousOn (fun p : E n × ℝ ↦ u p.1 p.2)
+      (closure (Ω ×ˢ Set.Ioc 0 T)))
+    (h_smooth : ContDiffOn ℝ 2 (fun p : E n × ℝ ↦ u p.1 p.2)
+      (Ω ×ˢ Set.Ioc 0 T))
+    (h_pde : ∀ x t, (x, t) ∈ Ω ×ˢ Set.Ioc 0 T →
+      derivWithin (fun t' ↦ u x t') (Set.Iic T) t
+        ≤ α * Δ (fun x' ↦ u x' t) x) :
+    sSup ((fun p : E n × ℝ ↦ u p.1 p.2) '' closure (Ω ×ˢ Set.Ioc 0 T))
+      = sSup ((fun p : E n × ℝ ↦ u p.1 p.2) ''
+          (closure (Ω ×ˢ Set.Ioc 0 T) \ (Ω ×ˢ Set.Ioc 0 T))) := by
+  obtain ⟨h_space, h_time⟩ := slice_regularity_of_contDiffOn hΩ_open h_smooth
+  exact heat_equation_max_principle_of_slice_regularity hn hΩ_open hΩ_bdd hΩ_ne hT hα u h_cont
+    h_space h_time h_pde
+
+/-- **Weak minimum principle for supersolutions of the heat equation**
+(blueprint `cor:heat-min-principle`): if `u` is a supersolution,
+`∂ₜ u ≥ α Δ u` on the parabolic cylinder, with the same regularity as in
+`heat_equation_max_principle`, then the infimum of `u` over the closed
+cylinder equals its infimum over the parabolic boundary. A special
+case of `heat_equation_min_principle_of_slice_regularity`. -/
+theorem heat_equation_min_principle
+    {n : ℕ} (hn : 0 < n)
+    {Ω : Set (E n)} (hΩ_open : IsOpen Ω) (hΩ_bdd : Bornology.IsBounded Ω)
+    (hΩ_ne : Ω.Nonempty)
+    {T : ℝ} (hT : 0 < T) {α : ℝ} (hα : 0 < α)
+    (u : E n → ℝ → ℝ)
+    (h_cont : ContinuousOn (fun p : E n × ℝ ↦ u p.1 p.2)
+      (closure (Ω ×ˢ Set.Ioc 0 T)))
+    (h_smooth : ContDiffOn ℝ 2 (fun p : E n × ℝ ↦ u p.1 p.2)
+      (Ω ×ˢ Set.Ioc 0 T))
+    (h_pde : ∀ x t, (x, t) ∈ Ω ×ˢ Set.Ioc 0 T →
+      derivWithin (fun t' ↦ u x t') (Set.Iic T) t
+        ≥ α * Δ (fun x' ↦ u x' t) x) :
+    sInf ((fun p : E n × ℝ ↦ u p.1 p.2) '' closure (Ω ×ˢ Set.Ioc 0 T))
+      = sInf ((fun p : E n × ℝ ↦ u p.1 p.2) ''
+          (closure (Ω ×ˢ Set.Ioc 0 T) \ (Ω ×ˢ Set.Ioc 0 T))) := by
+  obtain ⟨h_space, h_time⟩ := slice_regularity_of_contDiffOn hΩ_open h_smooth
+  exact heat_equation_min_principle_of_slice_regularity hn hΩ_open hΩ_bdd hΩ_ne hT hα u h_cont
+    h_space h_time h_pde
 
 end Heat

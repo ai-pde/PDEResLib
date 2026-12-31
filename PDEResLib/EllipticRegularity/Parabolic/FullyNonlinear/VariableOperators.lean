@@ -11,7 +11,6 @@ x)` of the space-time. The equation `F(D²u) − ∂ₜu = f` is the case `G(M, 
 
 ## Main results
 
-* `isParabolicViscositySuper_iff_neg`: supersolutions and subsolutions of the dual equation.
 * `IsParabolicOperatorSolution.comp_affine`: parabolic changes of variables and multiples.
 * `IsParabolicOperatorSolution.sub_parabPoly`: subtraction of a polynomial of parabolic degree two.
 * `IsParabolicOperatorSolution.isParabolicPucciSub`,
@@ -48,26 +47,6 @@ theorem isParabolicViscositySolution_iff_isParabolicOperatorSolution
     IsParabolicViscositySolution F f U u ↔
       IsParabolicOperatorSolution (fun M z ↦ F M - f z) U u :=
   ⟨fun h ↦ ⟨h.1, h.2⟩, fun h ↦ ⟨h.1, h.2⟩⟩
-
-/-- A function is a viscosity supersolution if and only if its negative is a subsolution of the dual
-equation. -/
-theorem isParabolicViscositySuper_iff_neg :
-    IsParabolicViscositySuper G U u ↔
-      IsParabolicViscositySub (fun M z ↦ -G (-M) z) U fun z ↦ -u z := by
-  have hd : ∀ φ : ℝ × (𝔼 d) → ℝ, ∀ z, timeDeriv (fun y ↦ -φ y) z = -timeDeriv φ z := fun φ z ↦ by
-    simpa using timeDeriv_const_mul_add φ (-1) 0 z
-  constructor
-  · refine fun hu ↦ ⟨hu.1.neg, fun z hz φ hφ he hle ↦ ?_⟩
-    have h := hu.2 z hz (fun y ↦ -φ y) hφ.neg (by simp [← he])
-      (hle.mono fun y hy ht ↦ by linarith [hy ht])
-    rw [spaceHessian_neg, hd] at h
-    dsimp only
-    linarith
-  · refine fun hu ↦ ⟨by simpa using hu.1.neg, fun z hz φ hφ he hle ↦ ?_⟩
-    have h := hu.2 z hz (fun y ↦ -φ y) hφ.neg (by simpa using he) (by simpa using hle)
-    dsimp only at h
-    rw [spaceHessian_neg, neg_neg, hd] at h
-    linarith
 
 /-- Subtraction of a polynomial of parabolic degree two from a viscosity subsolution. -/
 theorem IsParabolicViscositySub.sub_parabPoly (hu : IsParabolicViscositySub G U u) (z : ℝ × 𝔼 d)

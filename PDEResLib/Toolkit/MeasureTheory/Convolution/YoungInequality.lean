@@ -1,5 +1,6 @@
 import Mathlib.Analysis.Calculus.BumpFunction.Normed
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungBilinear
 
 /-!
 # Young's convolution inequality and the necessity of `1 + 1/q = 1/p + 1/r`
@@ -11,10 +12,9 @@ with Lebesgue measure) and let `k ⋆ f = ∫ k(t) f(· − t) dμ(t)` be Mathli
 ## Sufficiency (Young's inequality)
 
 * `YoungConvolution.eLpNorm_convolution_le` — for real exponents `1 ≤ p, r`, `0 < q` with
-  `1/p + 1/r = 1 + 1/q`: `‖k ⋆ f‖_{L^q} ≤ ‖k‖_{L^r} ‖f‖_{L^p}`. The proof is the three-factor
-  Hölder inequality (`ENNReal.lintegral_prod_norm_pow_le`) applied pointwise to
-  `|k(t)| |f(x−t)| = (|k(t)|^r |f(x−t)|^p)^{1/q} (|k(t)|^r)^{1/r−1/q} (|f(x−t)|^p)^{1/p−1/q}`,
-  followed by Tonelli and translation invariance.
+  `1/p + 1/r = 1 + 1/q`: `‖k ⋆ f‖_{L^q} ≤ ‖k‖_{L^r} ‖f‖_{L^p}`. This and the following cases are
+  special cases of Young's inequality for bilinear pairings (`YoungBilinear.lean`), since the
+  pairing `lsmul ℝ ℝ` has the norm `1`.
 * `YoungConvolution.eLpNorm_convolution_le_top` (`q = ∞`, `1/p + 1/r = 1`, Hölder),
   `eLpNorm_convolution_le_top_left` (`r = ∞`, `p = 1`) and
   `eLpNorm_convolution_le_top_right` (`p = ∞`, `r = 1`): the endpoint cases.
@@ -73,78 +73,6 @@ theorem enorm_convolution_eq_lintegral_of_nonneg {k f : G → ℝ} (x : G)
 
 /-! ### Young's inequality, finite exponents -/
 
-section Finite
-
-variable {K F : G → ℝ≥0∞}
-
-/-- The pointwise three-factor Hölder inequality behind Young's inequality. -/
-theorem lintegral_mul_le_rpow (hK : AEMeasurable K μ) (hF : AEMeasurable F μ) {p r q : ℝ}
-    (hp : 1 ≤ p) (hr : 1 ≤ r) (hq : 0 < q) (hpqr : 1 / p + 1 / r = 1 + 1 / q) (x : G) :
-    ∫⁻ t, K t * F (x - t) ∂μ ≤
-      (∫⁻ t, K t ^ r * F (x - t) ^ p ∂μ) ^ (1 / q) * (∫⁻ t, K t ^ r ∂μ) ^ (1 / r - 1 / q) *
-        (∫⁻ t, F t ^ p ∂μ) ^ (1 / p - 1 / q) := by
-  have hp0 : 0 < p := by linarith
-  have hr0 : 0 < r := by linarith
-  have hp1 : 1 / p ≤ 1 := by rw [div_le_one hp0]; exact hp
-  have hr1 : 1 / r ≤ 1 := by rw [div_le_one hr0]; exact hr
-  have hw1 : 0 ≤ 1 / q := by positivity
-  have hw2 : 0 ≤ 1 / r - 1 / q := by linarith
-  have hw3 : 0 ≤ 1 / p - 1 / q := by linarith
-  have hFx : AEMeasurable (fun t ↦ F (x - t)) μ :=
-    hF.comp_quasiMeasurePreserving (Measure.measurePreserving_sub_left μ x).quasiMeasurePreserving
-  -- the pointwise factorization
-  have hfac : ∀ t, K t * F (x - t) =
-      (K t ^ r * F (x - t) ^ p) ^ (1 / q) * (K t ^ r) ^ (1 / r - 1 / q) *
-        (F (x - t) ^ p) ^ (1 / p - 1 / q) := by
-    intro t
-    rw [ENNReal.mul_rpow_of_nonneg _ _ hw1, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
-      ← ENNReal.rpow_mul, ← ENNReal.rpow_mul]
-    have e1 : K t ^ (r * (1 / q)) * F (x - t) ^ (p * (1 / q)) * K t ^ (r * (1 / r - 1 / q)) *
-        F (x - t) ^ (p * (1 / p - 1 / q)) =
-        (K t ^ (r * (1 / q)) * K t ^ (r * (1 / r - 1 / q))) *
-          (F (x - t) ^ (p * (1 / q)) * F (x - t) ^ (p * (1 / p - 1 / q))) := by ring
-    rw [e1, ← ENNReal.rpow_add_of_nonneg _ _ (by positivity) (by positivity),
-      ← ENNReal.rpow_add_of_nonneg _ _ (by positivity) (by positivity)]
-    have e2 : r * (1 / q) + r * (1 / r - 1 / q) = 1 := by field_simp; ring
-    have e3 : p * (1 / q) + p * (1 / p - 1 / q) = 1 := by field_simp; ring
-    rw [e2, e3, ENNReal.rpow_one, ENNReal.rpow_one]
-  -- generalized Hölder with three factors
-  set f3 : Fin 3 → G → ℝ≥0∞ :=
-    ![fun t ↦ K t ^ r * F (x - t) ^ p, fun t ↦ K t ^ r, fun t ↦ F (x - t) ^ p] with hf3
-  set w3 : Fin 3 → ℝ := ![1 / q, 1 / r - 1 / q, 1 / p - 1 / q] with hw3def
-  have hmeas : ∀ i ∈ (Finset.univ : Finset (Fin 3)), AEMeasurable (f3 i) μ := by
-    intro i _
-    fin_cases i
-    · exact (hK.pow_const r).mul (hFx.pow_const p)
-    · exact hK.pow_const r
-    · exact hFx.pow_const p
-  have hsum : ∑ i ∈ (Finset.univ : Finset (Fin 3)), w3 i = 1 := by
-    rw [Fin.sum_univ_three]
-    simp only [hw3def, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-      Matrix.head_cons, Matrix.tail_cons]
-    linarith
-  have hnn : ∀ i ∈ (Finset.univ : Finset (Fin 3)), 0 ≤ w3 i := by
-    intro i _
-    fin_cases i
-    · exact hw1
-    · exact hw2
-    · exact hw3
-  have h := ENNReal.lintegral_prod_norm_pow_le (μ := μ) Finset.univ hmeas hsum hnn
-  rw [Fin.prod_univ_three] at h
-  simp only [hf3, hw3def, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons] at h
-  have hFint : ∫⁻ t, F (x - t) ^ p ∂μ = ∫⁻ t, F t ^ p ∂μ :=
-    lintegral_sub_left_eq_self (fun t ↦ F t ^ p) x
-  rw [hFint] at h
-  calc ∫⁻ t, K t * F (x - t) ∂μ
-      = ∫⁻ t, (K t ^ r * F (x - t) ^ p) ^ (1 / q) * (K t ^ r) ^ (1 / r - 1 / q) *
-          (F (x - t) ^ p) ^ (1 / p - 1 / q) ∂μ := lintegral_congr hfac
-    _ ≤ _ := by
-        refine le_trans (le_of_eq ?_) h
-        refine lintegral_congr fun t ↦ ?_
-        simp only [Fin.prod_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-
 /-- **Young's convolution inequality** (finite exponents): for `1 ≤ p, r`, `0 < q` with
 `1/p + 1/r = 1 + 1/q`, `‖k ⋆ f‖_{L^q} ≤ ‖k‖_{L^r} ‖f‖_{L^p}`. -/
 theorem eLpNorm_convolution_le {k f : G → ℝ} (hk : AEStronglyMeasurable k μ)
@@ -152,83 +80,10 @@ theorem eLpNorm_convolution_le {k f : G → ℝ} (hk : AEStronglyMeasurable k μ
     (hpqr : 1 / p + 1 / r = 1 + 1 / q) :
     eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) (ENNReal.ofReal q) μ ≤
       eLpNorm k (ENNReal.ofReal r) μ * eLpNorm f (ENNReal.ofReal p) μ := by
-  have hp0 : 0 < p := by linarith
-  have hr0 : 0 < r := by linarith
-  have hp1 : 1 / p ≤ 1 := by rw [div_le_one hp0]; exact hp
-  have hr1 : 1 / r ≤ 1 := by rw [div_le_one hr0]; exact hr
-  have hw2 : 0 ≤ 1 / r - 1 / q := by linarith
-  have hw3 : 0 ≤ 1 / p - 1 / q := by linarith
-  set K : G → ℝ≥0∞ := fun t ↦ ‖k t‖ₑ with hKdef
-  set F : G → ℝ≥0∞ := fun t ↦ ‖f t‖ₑ with hFdef
-  have hK : AEMeasurable K μ := hk.eNorm
-  have hF : AEMeasurable F μ := hf.eNorm
-  set A := ∫⁻ t, K t ^ r ∂μ with hA
-  set B := ∫⁻ t, F t ^ p ∂μ with hB
-  -- the norms in terms of `A`, `B`
-  have hkA : eLpNorm k (ENNReal.ofReal r) μ = A ^ (1 / r) := by
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top
-      (by fun_prop),
-      ENNReal.toReal_ofReal hr0.le]
-  have hfB : eLpNorm f (ENNReal.ofReal p) μ = B ^ (1 / p) := by
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top
-      (by fun_prop),
-      ENNReal.toReal_ofReal hp0.le]
-  rw [hkA, hfB, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hq) ENNReal.ofReal_ne_top
-    (by fun_prop),
-    ENNReal.toReal_ofReal hq.le]
-  -- pointwise bound raised to the power `q`
-  set C := A ^ ((1 / r - 1 / q) * q) * B ^ ((1 / p - 1 / q) * q) with hC
-  have hpt : ∀ x, ‖(k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x‖ₑ ^ q ≤
-      (∫⁻ t, K t ^ r * F (x - t) ^ p ∂μ) * C := by
-    intro x
-    have h1 := (enorm_convolution_le μ k f x).trans (lintegral_mul_le_rpow μ hK hF hp hr hq hpqr x)
-    have h2 := ENNReal.rpow_le_rpow h1 hq.le
-    refine h2.trans (le_of_eq ?_)
-    rw [ENNReal.mul_rpow_of_nonneg _ _ hq.le, ENNReal.mul_rpow_of_nonneg _ _ hq.le,
-      ← ENNReal.rpow_mul, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul, one_div_mul_cancel hq.ne',
-      ENNReal.rpow_one, hC, mul_assoc]
-  -- the double integral by Tonelli and translation invariance
-  have hprod : AEMeasurable (fun z : G × G ↦ K z.2 ^ r * F (z.1 - z.2) ^ p) (μ.prod μ) :=
-    (hK.comp_snd.pow_const r).mul
-      ((hF.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub μ μ)).pow_const p)
-  have hdouble : ∫⁻ x, ∫⁻ t, K t ^ r * F (x - t) ^ p ∂μ ∂μ = A * B := by
-    rw [lintegral_lintegral_swap hprod]
-    have : ∀ t, ∫⁻ x, K t ^ r * F (x - t) ^ p ∂μ = K t ^ r * B := by
-      intro t
-      have hm : AEMeasurable (fun x ↦ F (x - t) ^ p) μ :=
-        (hF.comp_quasiMeasurePreserving
-          (measurePreserving_sub_right μ t).quasiMeasurePreserving).pow_const p
-      rw [lintegral_const_mul'' _ hm, hB, lintegral_sub_right_eq_self (fun x ↦ F x ^ p) t]
-    simp_rw [this]
-    rw [lintegral_mul_const'' _ (hK.pow_const r)]
-  have hint : ∫⁻ x, ‖(k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x‖ₑ ^ q ∂μ ≤
-      A ^ (q / r) * B ^ (q / p) := by
-    calc ∫⁻ x, ‖(k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x‖ₑ ^ q ∂μ
-        ≤ ∫⁻ x, (∫⁻ t, K t ^ r * F (x - t) ^ p ∂μ) * C ∂μ := lintegral_mono hpt
-      _ = (∫⁻ x, ∫⁻ t, K t ^ r * F (x - t) ^ p ∂μ ∂μ) * C :=
-          lintegral_mul_const'' _ hprod.lintegral_prod_right'
-      _ = A * B * C := by rw [hdouble]
-      _ = A ^ (q / r) * B ^ (q / p) := by
-          rw [hC]
-          have e1 : A * B * (A ^ ((1 / r - 1 / q) * q) * B ^ ((1 / p - 1 / q) * q)) =
-              (A ^ (1 : ℝ) * A ^ ((1 / r - 1 / q) * q)) *
-                (B ^ (1 : ℝ) * B ^ ((1 / p - 1 / q) * q)) := by
-            rw [ENNReal.rpow_one, ENNReal.rpow_one]; ring
-          rw [e1, ← ENNReal.rpow_add_of_nonneg _ _ zero_le_one (by positivity),
-            ← ENNReal.rpow_add_of_nonneg _ _ zero_le_one (by positivity)]
-          congr 2 <;> (field_simp; ring)
-  calc (∫⁻ x, ‖(k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x‖ₑ ^ q ∂μ) ^ (1 / q)
-      ≤ (A ^ (q / r) * B ^ (q / p)) ^ (1 / q) := ENNReal.rpow_le_rpow hint (by positivity)
-    _ = A ^ (1 / r) * B ^ (1 / p) := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul,
-          ← ENNReal.rpow_mul]
-        congr 2 <;> field_simp
-
-end Finite
+  simpa only [ContinuousLinearMap.opENorm_lsmul, one_mul] using
+    eLpNorm_convolution_le_bilin_of_real μ (ContinuousLinearMap.lsmul ℝ ℝ) hk hf hp hr hq hpqr
 
 /-! ### The endpoint cases -/
-
-section Endpoints
 
 /-- **Young's inequality, `q = ∞`** (Hölder): for conjugate exponents `1/p + 1/r = 1`,
 `‖k ⋆ f‖_{L^∞} ≤ ‖k‖_{L^r} ‖f‖_{L^p}`. -/
@@ -236,71 +91,24 @@ theorem eLpNorm_convolution_le_top {k f : G → ℝ} (hk : AEStronglyMeasurable 
     (hf : AEStronglyMeasurable f μ) {p r : ℝ} (hpr : p.HolderConjugate r) :
     eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) ∞ μ ≤
       eLpNorm k (ENNReal.ofReal r) μ * eLpNorm f (ENNReal.ofReal p) μ := by
-  have hp0 : 0 < p := hpr.pos
-  have hr0 : 0 < r := hpr.symm.pos
-  have hK : AEMeasurable (fun t ↦ ‖k t‖ₑ) μ := hk.eNorm
-  have hF : AEMeasurable (fun t ↦ ‖f t‖ₑ) μ := hf.eNorm
-  have hkA : eLpNorm k (ENNReal.ofReal r) μ = (∫⁻ t, ‖k t‖ₑ ^ r ∂μ) ^ (1 / r) := by
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top
-      (by fun_prop),
-      ENNReal.toReal_ofReal hr0.le]
-  have hfB : eLpNorm f (ENNReal.ofReal p) μ = (∫⁻ t, ‖f t‖ₑ ^ p ∂μ) ^ (1 / p) := by
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top
-      (by fun_prop),
-      ENNReal.toReal_ofReal hp0.le]
-  rw [hkA, hfB, eLpNorm_exponent_top (by fun_prop)]
-  refine eLpNormEssSup_le_of_ae_eNorm_bound (Filter.Eventually.of_forall fun x ↦ ?_)
-  refine (enorm_convolution_le μ k f x).trans ?_
-  have hFx : AEMeasurable (fun t ↦ ‖f (x - t)‖ₑ) μ :=
-    hF.comp_quasiMeasurePreserving (Measure.measurePreserving_sub_left μ x).quasiMeasurePreserving
-  have h := ENNReal.lintegral_mul_le_Lp_mul_Lq μ hpr.symm (f := fun t ↦ ‖k t‖ₑ)
-    (g := fun t ↦ ‖f (x - t)‖ₑ) hK hFx
-  simp only [Pi.mul_apply] at h
-  refine h.trans (le_of_eq ?_)
-  congr 2
-  exact lintegral_sub_left_eq_self (fun t ↦ ‖f t‖ₑ ^ p) x
+  simpa only [ContinuousLinearMap.opENorm_lsmul, one_mul] using
+    eLpNorm_convolution_le_bilin_top μ (ContinuousLinearMap.lsmul ℝ ℝ) hk hf hpr
 
 /-- **Young's inequality, `r = ∞`, `p = 1`**: `‖k ⋆ f‖_{L^∞} ≤ ‖k‖_{L^∞} ‖f‖_{L^1}`. -/
 theorem eLpNorm_convolution_le_top_left {k f : G → ℝ} (hk : AEStronglyMeasurable k μ)
     (hf : AEStronglyMeasurable f μ) :
     eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) ∞ μ ≤ eLpNorm k ∞ μ * eLpNorm f 1 μ := by
-  have hF : AEMeasurable (fun t ↦ ‖f t‖ₑ) μ := hf.eNorm
-  rw [eLpNorm_exponent_top (hk.convolution _ hf), eLpNorm_exponent_top hk,
-    eLpNorm_one_eq_lintegral_eNorm hf]
-  refine eLpNormEssSup_le_of_ae_eNorm_bound (Filter.Eventually.of_forall fun x ↦ ?_)
-  refine (enorm_convolution_le μ k f x).trans ?_
-  have hFx : AEMeasurable (fun t ↦ ‖f (x - t)‖ₑ) μ :=
-    hF.comp_quasiMeasurePreserving (Measure.measurePreserving_sub_left μ x).quasiMeasurePreserving
-  calc ∫⁻ t, ‖k t‖ₑ * ‖f (x - t)‖ₑ ∂μ ≤ ∫⁻ t, eLpNormEssSup k μ * ‖f (x - t)‖ₑ ∂μ := by
-        refine lintegral_mono_ae ?_
-        filter_upwards [ae_le_eLpNormEssSup (f := k) (μ := μ)] with t ht
-        gcongr
-    _ = eLpNormEssSup k μ * ∫⁻ t, ‖f t‖ₑ ∂μ := by
-        rw [lintegral_const_mul'' _ hFx, lintegral_sub_left_eq_self (fun t ↦ ‖f t‖ₑ) x]
+  simpa only [ContinuousLinearMap.opENorm_lsmul, one_mul] using
+    eLpNorm_convolution_le_bilin_top_left μ (ContinuousLinearMap.lsmul ℝ ℝ) hk hf
 
 /-- **Young's inequality, `p = ∞`, `r = 1`**: `‖k ⋆ f‖_{L^∞} ≤ ‖k‖_{L^1} ‖f‖_{L^∞}`. -/
 theorem eLpNorm_convolution_le_top_right {k f : G → ℝ} (hk : AEStronglyMeasurable k μ)
     (hf : AEStronglyMeasurable f μ) :
     eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) ∞ μ ≤ eLpNorm k 1 μ * eLpNorm f ∞ μ := by
-  have hK : AEMeasurable (fun t ↦ ‖k t‖ₑ) μ := hk.eNorm
-  rw [eLpNorm_exponent_top (hk.convolution _ hf), eLpNorm_exponent_top hf,
-    eLpNorm_one_eq_lintegral_eNorm hk]
-  refine eLpNormEssSup_le_of_ae_eNorm_bound (Filter.Eventually.of_forall fun x ↦ ?_)
-  refine (enorm_convolution_le μ k f x).trans ?_
-  have hae : ∀ᵐ t ∂μ, ‖f (x - t)‖ₑ ≤ eLpNormEssSup f μ :=
-    (Measure.measurePreserving_sub_left μ x).quasiMeasurePreserving.ae
-      (ae_le_eLpNormEssSup (f := f) (μ := μ))
-  calc ∫⁻ t, ‖k t‖ₑ * ‖f (x - t)‖ₑ ∂μ ≤ ∫⁻ t, ‖k t‖ₑ * eLpNormEssSup f μ ∂μ := by
-        refine lintegral_mono_ae ?_
-        filter_upwards [hae] with t ht
-        gcongr
-    _ = (∫⁻ t, ‖k t‖ₑ ∂μ) * eLpNormEssSup f μ := lintegral_mul_const'' _ hK
-
-end Endpoints
+  simpa only [ContinuousLinearMap.opENorm_lsmul, one_mul] using
+    eLpNorm_convolution_le_bilin_top_right μ (ContinuousLinearMap.lsmul ℝ ℝ) hk hf
 
 /-! ### Young's inequality for exponents in `[1, ∞]` -/
-
-section Unified
 
 /-- **Young's convolution inequality** for exponents `p, r, q ∈ [1, ∞]` with
 `1/p + 1/r = 1 + 1/q` (in `ℝ≥0∞`, `1/∞ = 0`): `‖k ⋆ f‖_{L^q} ≤ ‖k‖_{L^r} ‖f‖_{L^p}`. -/
@@ -308,79 +116,8 @@ theorem eLpNorm_convolution_le_of_inv_add_inv {k f : G → ℝ} (hk : AEStrongly
     (hf : AEStronglyMeasurable f μ) {p r q : ℝ≥0∞} (hp : 1 ≤ p) (hr : 1 ≤ r)
     (hpqr : p⁻¹ + r⁻¹ = 1 + q⁻¹) :
     eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) q μ ≤ eLpNorm k r μ * eLpNorm f p μ := by
-  have hp0 : p ≠ 0 := (lt_of_lt_of_le zero_lt_one hp).ne'
-  have hr0 : r ≠ 0 := (lt_of_lt_of_le zero_lt_one hr).ne'
-  have hpinv : p⁻¹ ≤ 1 := ENNReal.inv_le_one.mpr hp
-  have hrinv : r⁻¹ ≤ 1 := ENNReal.inv_le_one.mpr hr
-  -- a helper: if `1 + q⁻¹ ≤ 1` then `q = ∞`
-  have hqtop : 1 + q⁻¹ ≤ 1 → q = ∞ := by
-    intro h
-    have h1 : q⁻¹ ≤ 0 := by
-      have := (ENNReal.add_le_add_iff_left one_ne_top).mp (h.trans (le_of_eq (add_zero _).symm))
-      exact this
-    exact ENNReal.inv_eq_zero.mp (le_antisymm h1 zero_le)
-  by_cases hpt : p = ∞
-  · -- `p = ∞` forces `r = 1`, `q = ∞`
-    subst hpt
-    rw [ENNReal.inv_top, zero_add] at hpqr
-    have hq : q = ∞ := hqtop (hpqr ▸ hrinv)
-    have hr1 : r = 1 := by
-      rw [hq, ENNReal.inv_top, add_zero] at hpqr
-      exact ENNReal.inv_eq_one.mp hpqr
-    subst hq; subst hr1
-    exact eLpNorm_convolution_le_top_right μ hk hf
-  by_cases hrt : r = ∞
-  · -- `r = ∞` forces `p = 1`, `q = ∞`
-    subst hrt
-    rw [ENNReal.inv_top, add_zero] at hpqr
-    have hq : q = ∞ := hqtop (hpqr ▸ hpinv)
-    have hp1 : p = 1 := by
-      rw [hq, ENNReal.inv_top, add_zero] at hpqr
-      exact ENNReal.inv_eq_one.mp hpqr
-    subst hq; subst hp1
-    exact eLpNorm_convolution_le_top_left μ hk hf
-  -- both `p`, `r` finite
-  have hpR : 1 ≤ p.toReal := by
-    rw [← ENNReal.toReal_one]; exact ENNReal.toReal_mono hpt hp
-  have hrR : 1 ≤ r.toReal := by
-    rw [← ENNReal.toReal_one]; exact ENNReal.toReal_mono hrt hr
-  have hpR0 : 0 < p.toReal := by linarith
-  have hrR0 : 0 < r.toReal := by linarith
-  have hsum : (p⁻¹ + r⁻¹).toReal = 1 / p.toReal + 1 / r.toReal := by
-    rw [ENNReal.toReal_add (ENNReal.inv_ne_top.mpr hp0) (ENNReal.inv_ne_top.mpr hr0),
-      ENNReal.toReal_inv, ENNReal.toReal_inv, one_div, one_div]
-  by_cases hqt : q = ∞
-  · -- `q = ∞`: conjugate exponents
-    subst hqt
-    rw [ENNReal.inv_top, add_zero] at hpqr
-    have hsum1 : 1 / p.toReal + 1 / r.toReal = 1 := by
-      rw [← hsum, hpqr, ENNReal.toReal_one]
-    have hp1 : 1 < p.toReal := by
-      rcases eq_or_lt_of_le hpR with h | h
-      · exfalso
-        rw [← h, div_one] at hsum1
-        have : 1 / r.toReal = 0 := by linarith
-        rw [one_div, inv_eq_zero] at this
-        exact hrR0.ne' this
-      · exact h
-    have hconj : p.toReal.HolderConjugate r.toReal := by
-      rw [Real.holderConjugate_iff]
-      exact ⟨hp1, by rw [← one_div, ← one_div]; exact hsum1⟩
-    have h := eLpNorm_convolution_le_top μ hk hf hconj
-    rwa [ENNReal.ofReal_toReal hrt, ENNReal.ofReal_toReal hpt] at h
-  · -- all exponents finite
-    have hq0 : q ≠ 0 := by
-      intro h0
-      rw [h0, ENNReal.inv_zero, add_top] at hpqr
-      exact absurd hpqr (ne_of_lt (lt_of_le_of_lt (add_le_add hpinv hrinv) (by simp)))
-    have hqR0 : 0 < q.toReal := ENNReal.toReal_pos hq0 hqt
-    have hrel : 1 / p.toReal + 1 / r.toReal = 1 + 1 / q.toReal := by
-      rw [← hsum, hpqr, ENNReal.toReal_add one_ne_top (ENNReal.inv_ne_top.mpr hq0),
-        ENNReal.toReal_one, ENNReal.toReal_inv, one_div]
-    have h := eLpNorm_convolution_le μ hk hf hpR hrR hqR0 hrel
-    rwa [ENNReal.ofReal_toReal hrt, ENNReal.ofReal_toReal hpt, ENNReal.ofReal_toReal hqt] at h
-
-end Unified
+  simpa only [ContinuousLinearMap.opENorm_lsmul, one_mul] using
+    eLpNorm_convolution_le_bilin μ (ContinuousLinearMap.lsmul ℝ ℝ) hk hf hp hr hpqr
 
 /-! ### Necessity of the exponent relation (scaling) -/
 
@@ -654,59 +391,6 @@ theorem inv_add_inv_eq_of_convolution_bound {p r q : ℝ≥0∞} (hp : 1 ≤ p) 
   exact hreal
 
 end Necessity
-
-/-- The `L^q` bound for the positive convolution `x ↦ ∫⁻ K(t) F(x − t) dt` of two nonnegative
-functions (the integrated form of Young's inequality):
-`∫⁻ (∫⁻ K(t) F(x−t) dt)^q dx ≤ (∫⁻ K^r)^{q/r} (∫⁻ F^p)^{q/p}`. -/
-theorem lintegral_rpow_lintegral_mul_le {K F : G → ℝ≥0∞} (hK : AEMeasurable K μ)
-    (hF : AEMeasurable F μ) {p r q : ℝ} (hp : 1 ≤ p) (hr : 1 ≤ r) (hq : 0 < q)
-    (hpqr : 1 / p + 1 / r = 1 + 1 / q) :
-    ∫⁻ x, (∫⁻ t, K t * F (x - t) ∂μ) ^ q ∂μ ≤
-      (∫⁻ t, K t ^ r ∂μ) ^ (q / r) * (∫⁻ t, F t ^ p ∂μ) ^ (q / p) := by
-  have hp0 : 0 < p := by linarith
-  have hr0 : 0 < r := by linarith
-  have hp1 : 1 / p ≤ 1 := by rw [div_le_one hp0]; exact hp
-  have hr1 : 1 / r ≤ 1 := by rw [div_le_one hr0]; exact hr
-  have hw2 : 0 ≤ 1 / r - 1 / q := by linarith
-  have hw3 : 0 ≤ 1 / p - 1 / q := by linarith
-  set A := ∫⁻ t, K t ^ r ∂μ with hA
-  set B := ∫⁻ t, F t ^ p ∂μ with hB
-  set C := A ^ ((1 / r - 1 / q) * q) * B ^ ((1 / p - 1 / q) * q) with hC
-  have hpt : ∀ x, (∫⁻ t, K t * F (x - t) ∂μ) ^ q ≤ (∫⁻ t, K t ^ r * F (x - t) ^ p ∂μ) * C := by
-    intro x
-    have h1 := lintegral_mul_le_rpow μ hK hF hp hr hq hpqr x
-    have h2 := ENNReal.rpow_le_rpow h1 hq.le
-    refine h2.trans (le_of_eq ?_)
-    rw [ENNReal.mul_rpow_of_nonneg _ _ hq.le, ENNReal.mul_rpow_of_nonneg _ _ hq.le,
-      ← ENNReal.rpow_mul, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul, one_div_mul_cancel hq.ne',
-      ENNReal.rpow_one, hC, mul_assoc]
-  have hprod : AEMeasurable (fun z : G × G ↦ K z.2 ^ r * F (z.1 - z.2) ^ p) (μ.prod μ) :=
-    (hK.comp_snd.pow_const r).mul
-      ((hF.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub μ μ)).pow_const p)
-  have hdouble : ∫⁻ x, ∫⁻ t, K t ^ r * F (x - t) ^ p ∂μ ∂μ = A * B := by
-    rw [lintegral_lintegral_swap hprod]
-    have : ∀ t, ∫⁻ x, K t ^ r * F (x - t) ^ p ∂μ = K t ^ r * B := by
-      intro t
-      have hm : AEMeasurable (fun x ↦ F (x - t) ^ p) μ :=
-        (hF.comp_quasiMeasurePreserving
-          (measurePreserving_sub_right μ t).quasiMeasurePreserving).pow_const p
-      rw [lintegral_const_mul'' _ hm, hB, lintegral_sub_right_eq_self (fun x ↦ F x ^ p) t]
-    simp_rw [this]
-    rw [lintegral_mul_const'' _ (hK.pow_const r)]
-  calc ∫⁻ x, (∫⁻ t, K t * F (x - t) ∂μ) ^ q ∂μ
-      ≤ ∫⁻ x, (∫⁻ t, K t ^ r * F (x - t) ^ p ∂μ) * C ∂μ := lintegral_mono hpt
-    _ = (∫⁻ x, ∫⁻ t, K t ^ r * F (x - t) ^ p ∂μ ∂μ) * C :=
-        lintegral_mul_const'' _ hprod.lintegral_prod_right'
-    _ = A * B * C := by rw [hdouble]
-    _ = A ^ (q / r) * B ^ (q / p) := by
-        rw [hC]
-        have e1 : A * B * (A ^ ((1 / r - 1 / q) * q) * B ^ ((1 / p - 1 / q) * q)) =
-            (A ^ (1 : ℝ) * A ^ ((1 / r - 1 / q) * q)) *
-              (B ^ (1 : ℝ) * B ^ ((1 / p - 1 / q) * q)) := by
-          rw [ENNReal.rpow_one, ENNReal.rpow_one]; ring
-        rw [e1, ← ENNReal.rpow_add_of_nonneg _ _ zero_le_one (by positivity),
-          ← ENNReal.rpow_add_of_nonneg _ _ zero_le_one (by positivity)]
-        congr 2 <;> (field_simp; ring)
 
 omit [μ.IsAddHaarMeasure] in
 /-- The positive convolution `x ↦ ∫⁻ K(t) F(x − t) dt` is a.e.-measurable. -/

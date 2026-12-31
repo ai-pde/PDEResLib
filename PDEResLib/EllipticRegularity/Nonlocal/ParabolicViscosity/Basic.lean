@@ -18,7 +18,6 @@ acting in the space variable.
 
 * `IsNonlocalElliptic.le_of_doubling`: the inequality at a maximum point of the doubled function,
   for two functions which may be the values of a subsolution and a supersolution at different times.
-* `exists_doubling_limit`: maximum points of the doubled function converge to the diagonal.
 
 ## Implementation notes
 
@@ -70,75 +69,6 @@ def IsParabolicNonlocalLowerSuper (I : (E → ℝ) → E → ℝ) (f : ℝ → E
 def IsParabolicNonlocalViscSol (I : (E → ℝ) → E → ℝ) (f : ℝ → E → ℝ) (T : ℝ) (Ω : Set E)
     (u : ℝ → E → ℝ) : Prop :=
   IsParabolicNonlocalUpperSub I f T Ω u ∧ IsParabolicNonlocalLowerSuper I f T Ω u
-
-/-- **Maximum points of the doubled function converge to the diagonal**: for a continuous penalty
-`P ≥ 0` which vanishes exactly on the diagonal of a compact set `K`, there are maximum points
-`(pₙ, qₙ)` of `u(p) − v(q) − aₙ P(p, q)` on `K × K` with a common limit. -/
-theorem exists_doubling_limit {X : Type*} [PseudoMetricSpace X] {K : Set X} (hK : IsCompact K)
-    (hne : K.Nonempty) {u v : X → ℝ} (hu : UpperSemicontinuousOn u K)
-    (hv : LowerSemicontinuousOn v K) {P : X × X → ℝ} (hP : Continuous P) (hP0 : ∀ p, 0 ≤ P p)
-    (hPd : ∀ p, P (p, p) = 0) (hPe : ∀ p q, P (p, q) = 0 → p = q) :
-    ∃ (a : ℕ → ℝ) (p q : ℕ → X) (p₀ : X), (∀ n, 0 ≤ a n) ∧ (∀ n, p n ∈ K) ∧ (∀ n, q n ∈ K) ∧
-      p₀ ∈ K ∧ Tendsto p atTop (𝓝 p₀) ∧ Tendsto q atTop (𝓝 p₀) ∧
-      (∀ n, ∀ p' ∈ K, ∀ q' ∈ K,
-        u p' - v q' - a n * P (p', q') ≤ u (p n) - v (q n) - a n * P (p n, q n)) ∧
-      (∀ n, ∀ p' ∈ K, u p' - v p' ≤ u (p n) - v (q n)) ∧
-      ∀ p' ∈ K, u p' - v p' ≤ u p₀ - v p₀ := by
-  have hKK := hK.prod hK
-  set Ψ : X × X → ℝ := fun p ↦ u p.1 + -v p.2 with hΨ
-  have hfst : ∀ p ∈ K ×ˢ K, Tendsto Prod.fst (𝓝[K ×ˢ K] p) (𝓝[K] p.1) := fun p _ ↦
-    continuousWithinAt_fst.tendsto_nhdsWithin fun q (hq : q ∈ K ×ˢ K) ↦ hq.1
-  have hsnd : ∀ p ∈ K ×ˢ K, Tendsto Prod.snd (𝓝[K ×ˢ K] p) (𝓝[K] p.2) := fun p _ ↦
-    continuousWithinAt_snd.tendsto_nhdsWithin fun q (hq : q ∈ K ×ˢ K) ↦ hq.2
-  have hΨu : UpperSemicontinuousOn Ψ (K ×ˢ K) := by
-    refine UpperSemicontinuousOn.add ?_ ?_
-    · exact fun p hp c hc ↦ (hfst p hp).eventually (hu p.1 hp.1 c hc)
-    · exact fun p hp c hc ↦ ((hsnd p hp).eventually (hv p.2 hp.2 (-c) (neg_lt_of_neg_lt hc))).mono
-        fun q hq ↦ neg_lt_of_neg_lt hq
-  have hpen : ∀ n : ℕ, ContinuousOn (fun p : X × X ↦ -(n * P p)) (K ×ˢ K) := fun n ↦
-    (continuous_const.mul hP).neg.continuousOn
-  have hmax : ∀ n : ℕ, ∃ p ∈ K ×ˢ K, IsMaxOn (fun p ↦ Ψ p + -(n * P p)) (K ×ˢ K) p :=
-    fun n ↦ (hΨu.add (hpen n).upperSemicontinuousOn).exists_isMaxOn
-      (hne.prod hne) hKK
-  choose p hpK hp using hmax
-  have hdiag : ∀ n : ℕ, ∀ x ∈ K, Ψ (x, x) + n * P (p n) ≤ Ψ (p n) := fun n x hx ↦ by
-    have := isMaxOn_iff.1 (hp n) (x, x) ⟨hx, hx⟩
-    simp only [hPd, mul_zero, neg_zero, add_zero] at this
-    linarith
-  obtain ⟨x₀, hx₀⟩ := hne
-  obtain ⟨B, hB⟩ := hΨu.bddAbove_of_isCompact hKK
-  have hΨB : ∀ n, Ψ (p n) ≤ B := fun n ↦ hB (mem_image_of_mem _ (hpK n))
-  obtain ⟨q, hqK, ψ, hψ, hlim⟩ := hKK.tendsto_subseq hpK
-  have l1 : Tendsto (fun n ↦ (p (ψ n)).1) atTop (𝓝 q.1) := (continuous_fst.tendsto q).comp hlim
-  have l2 : Tendsto (fun n ↦ (p (ψ n)).2) atTop (𝓝 q.2) := (continuous_snd.tendsto q).comp hlim
-  have hq : q.1 = q.2 := by
-    refine hPe _ _ (le_antisymm ?_ (hP0 _))
-    have l3 : Tendsto (fun n ↦ P (p (ψ n))) atTop (𝓝 (P q)) := (hP.tendsto q).comp hlim
-    have l4 : Tendsto (fun n ↦ (B - Ψ (x₀, x₀)) / (ψ n : ℝ)) atTop (𝓝 0) :=
-      (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop).comp hψ.tendsto_atTop
-    refine le_of_tendsto_of_tendsto l3 l4 ((eventually_gt_atTop 0).mono fun n hn ↦ ?_)
-    have hψn : (0 : ℝ) < ψ n := by exact_mod_cast hn.trans_le (hψ.id_le n)
-    rw [le_div_iff₀ hψn, mul_comm]
-    linarith [hdiag (ψ n) x₀ hx₀, hΨB (ψ n)]
-  have hlim' : Tendsto (fun n ↦ p (ψ n)) atTop (𝓝[K ×ˢ K] q) :=
-    tendsto_nhdsWithin_iff.2 ⟨hlim, .of_forall fun n ↦ hpK _⟩
-  have hge : ∀ n, ∀ x ∈ K, Ψ (x, x) ≤ Ψ (p (ψ n)) := fun n x hx ↦ by
-    linarith [hdiag (ψ n) x hx, mul_nonneg (Nat.cast_nonneg (α := ℝ) (ψ n)) (hP0 (p (ψ n)))]
-  refine ⟨fun n ↦ ψ n, fun n ↦ (p (ψ n)).1, fun n ↦ (p (ψ n)).2, q.1, fun n ↦ Nat.cast_nonneg _,
-    fun n ↦ (hpK _).1, fun n ↦ (hpK _).2, hqK.1, l1, hq ▸ l2, fun n p' hp' q' hq' ↦ ?_,
-    fun n x hx ↦ ?_, fun x hx ↦ ?_⟩
-  · have h1 := isMaxOn_iff.1 (hp (ψ n)) (p', q') ⟨hp', hq'⟩
-    simp only [hΨ] at h1
-    linarith
-  · have h1 := hge n x hx
-    simp only [hΨ] at h1
-    linarith
-  · by_contra! hneg
-    have h1 : Ψ q < Ψ (x, x) := by
-      simp only [hΨ, ← hq]
-      linarith
-    obtain ⟨n, hn⟩ := (hlim'.eventually (hΨu q hqK _ h1)).exists
-    exact absurd (hge n x hx) (not_le.2 hn)
 
 open Classical in
 /-- **The inequality at a maximum point of the doubled function**: let `(x, y)` be a maximum point

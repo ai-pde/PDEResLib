@@ -10,6 +10,8 @@ Weak solutions of `−∇·(A ∇u) + b·∇u = f − ∇·F` with Hölder conti
 
 ## Main results
 
+* `coeff_le_of_le_mul`, `decay_add_data_le`: the size of the coefficients at a small scale, and the
+  error after one step.
 * `exists_improvesAffine_of_isWeakSolution`: the approximation of a weak solution by affine
   functions improves from scale to scale.
 * `exists_affine_approx_of_isWeakSolution`: the approximation by affine functions at one point, with
@@ -78,25 +80,14 @@ theorem holderDataNorm_nonneg {α KF : ℝ} (hKF : 0 ≤ KF) (f : (𝔼 d) → �
   positivity
 
 /-- For `α < 1` and small `θ`, the number `C θ²` is small with respect to `θ^{1+α}`. -/
-theorem exists_mul_sq_le {α C θ₁ : ℝ} (hα1 : α < 1) (hC : 0 < C) (hθ₁ : 0 < θ₁) :
+theorem exists_mul_sq_le {α C θ₁ : ℝ} (hα1 : α < 1) (_hC : 0 < C) (hθ₁ : 0 < θ₁) :
     ∃ θ, 0 < θ ∧ θ ≤ θ₁ ∧ C * θ ^ 2 ≤ θ ^ (1 + α) / 4 := by
-  have h1α : 0 < 1 - α := by linarith
-  set θ := min θ₁ ((1 / (4 * C)) ^ (1 / (1 - α))) with hθd
-  have hθ : 0 < θ := lt_min hθ₁ (by positivity)
-  refine ⟨θ, hθ, min_le_left _ _, ?_⟩
-  set t := θ ^ (1 + α) with ht
-  have h1 : θ ^ (1 - α) ≤ 1 / (4 * C) := by
-    calc θ ^ (1 - α) ≤ ((1 / (4 * C)) ^ (1 / (1 - α))) ^ (1 - α) :=
-          Real.rpow_le_rpow hθ.le (min_le_right _ _) h1α.le
-      _ = 1 / (4 * C) := by
-          rw [← Real.rpow_mul (by positivity), one_div_mul_cancel h1α.ne', Real.rpow_one]
-  have h2 : θ ^ 2 = t * θ ^ (1 - α) := by
-    rw [ht, ← Real.rpow_add hθ, ← Real.rpow_two]
-    congr 1
-    ring
-  calc C * θ ^ 2 = C * t * θ ^ (1 - α) := by rw [h2]; ring
-    _ ≤ C * t * (1 / (4 * C)) := by gcongr
-    _ = t / 4 := by field_simp
+  obtain ⟨θ, h1, h2, h3⟩ := exists_mul_rpow_le_mul_rpow (by linarith : 1 + α < 2) C
+    (by norm_num : (0 : ℝ) < 1 / 4) hθ₁
+  refine ⟨θ, h1, h2.le, ?_⟩
+  rw [← Real.rpow_natCast]
+  push_cast
+  linarith
 
 /-- The size of the data of `u − ℓ` on the ball of radius `r = s R`, where `L = |∇ℓ|`. -/
 theorem mul_data_le {α e s r R KA KF κ v B n L : ℝ} (hαe : α ≤ e) (hs0 : 0 < s)
@@ -132,6 +123,56 @@ theorem mul_data_le {α e s r R KA KF κ v B n L : ℝ} (hαe : α ≤ e) (hs0 :
     _ ≤ s ^ (1 + α) * (KF * R ^ (1 + α)) + s ^ (1 + α) * (κ * (R * L)) +
         (s ^ (1 + α) * (R ^ (1 + e) * n) + s ^ (1 + α) * (v * κ * (R * L))) :=
       add_le_add (add_le_add a1.le a2) (add_le_add a3 a4)
+    _ = _ := by ring
+
+/-- The coefficients on the ball of radius `r ≤ σ R` when `K_A R^α ≤ κ` and `B R ≤ κ`. -/
+theorem coeff_le_of_le_mul {α σ r R KA κ B : ℝ} (hα : 0 < α) (hα1 : α < 1) (hσ : 0 < σ)
+    (hσ1 : σ ≤ 1) (hR : 0 < R) (hr : 0 < r) (hrσ : r ≤ σ * R) (hκ : 0 ≤ κ) (hKA : KA * R ^ α ≤ κ)
+    (hBR : B * R ≤ κ) :
+    KA * r ^ α ≤ κ * (r / R) ^ α ∧ B * r ≤ κ * (r / R) ^ α ∧ KA * r ^ α + B * r ≤ 2 * κ * σ ^ α ∧
+      (r / R) ^ (1 + α) = (r / (σ * R)) ^ (1 + α) * (σ * σ ^ α) := by
+  set s := r / R with hs
+  have hs0 : 0 < s := by positivity
+  have hrs : r = s * R := by
+    rw [hs]
+    field_simp
+  have hsσ : s ≤ σ := (div_le_iff₀ hR).2 hrσ
+  have hsα : s ^ α ≤ σ ^ α := Real.rpow_le_rpow hs0.le hsσ hα.le
+  have hss : s ≤ s ^ α := by
+    simpa using Real.rpow_le_rpow_of_exponent_ge hs0 (hsσ.trans hσ1) hα1.le
+  have o1 : KA * r ^ α ≤ κ * s ^ α := by
+    calc KA * r ^ α = KA * R ^ α * s ^ α := by rw [hrs, Real.mul_rpow hs0.le hR.le]; ring
+      _ ≤ _ := by gcongr
+  have o2 : B * r ≤ κ * s ^ α := by
+    calc B * r = B * R * s := by rw [hrs]; ring
+      _ ≤ _ := by gcongr
+  refine ⟨o1, o2, ?_, ?_⟩
+  · calc KA * r ^ α + B * r ≤ 2 * κ * s ^ α := by linarith
+      _ ≤ _ := by gcongr
+  · have h2 : s = r / (σ * R) * σ := by
+      rw [hs]
+      field_simp
+    rw [h2, Real.mul_rpow (by positivity) hσ.le, Real.rpow_add hσ, Real.rpow_one]
+
+/-- The error on the smaller scale: `a` is the oscillation of the coefficients and `δ` the size of
+the data on the larger scale. -/
+theorem decay_add_data_le {C D θ t κ K ε X H L P R σ m a δ : ℝ} (hC : 0 ≤ C) (hD : 0 ≤ D)
+    (hX : 0 ≤ X) (hH : 0 ≤ H) (hL : 0 ≤ L) (hP : 0 ≤ P) (hR : 0 ≤ R) (hσ : 0 ≤ σ) (hσm : σ * m ≤ 1)
+    (hθ : C * θ ^ 2 ≤ t / 4) (ha : a ≤ 2 * κ * m) (hm1 : C * D * (2 * κ) * m ≤ t / 4)
+    (hm2 : C * D * K * m ≤ ε) (hδ : δ ≤ P * (σ * m) * (H + K * (R * L))) :
+    C * (θ ^ 2 * X + D * (a * X + δ)) ≤ t / 2 * X + P * (ε * (σ * R * L) + C * D * H) := by
+  have b1 : C * D * (a * X) ≤ t / 4 * X := by
+    calc C * D * (a * X) ≤ C * D * (2 * κ * m * X) := by gcongr
+      _ = C * D * (2 * κ) * m * X := by ring
+      _ ≤ _ := by gcongr
+  have b2 : C * D * δ ≤ P * (ε * (σ * R * L) + C * D * H) := by
+    calc C * D * δ ≤ C * D * (P * (σ * m) * (H + K * (R * L))) := by gcongr
+      _ = P * (C * D * K * m * (σ * R * L) + C * D * H * (σ * m)) := by ring
+      _ ≤ P * (ε * (σ * R * L) + C * D * H * 1) := by gcongr
+      _ = _ := by rw [mul_one]
+  calc C * (θ ^ 2 * X + D * (a * X + δ)) =
+        C * θ ^ 2 * X + C * D * (a * X) + C * D * δ := by ring
+    _ ≤ t / 4 * X + t / 4 * X + P * (ε * (σ * R * L) + C * D * H) := by gcongr
     _ = _ := by ring
 
 /-- A Hölder condition at the center of a ball bounds the oscillation on smaller balls. -/
@@ -191,23 +232,17 @@ theorem exists_improvesAffine_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα : 0 <
   have hv0 : 0 ≤ v := by positivity
   refine ⟨θ, C * D, hθ, hθ1, by positivity, fun ε hε ↦ ?_⟩
   -- the factor `σ`
-  set m := min 1 (min (t / 4 / (C * D * (2 * κ) + 1)) (ε / (C * D * (1 + v) * κ + 1))) with hm
+  obtain ⟨σ, hσ, hσ1', hσG⟩ := exists_mul_rpow_le_of_pos hα
+    (C * D * (2 * κ) + C * D * ((1 + v) * κ)) (lt_min (by positivity : 0 < t / 4) hε) one_pos
+  have hσ1 : σ ≤ 1 := hσ1'.le
+  set m := σ ^ α with hm
   have hm0 : 0 < m := by positivity
-  have hm1 : C * D * (2 * κ) * m ≤ t / 4 := by
-    have h1 : m ≤ t / 4 / (C * D * (2 * κ) + 1) := (min_le_right _ _).trans (min_le_left _ _)
-    have h2 : 0 ≤ C * D * (2 * κ) := by positivity
-    rw [le_div_iff₀ (by positivity)] at h1
-    linarith
-  have hm2 : C * D * (1 + v) * κ * m ≤ ε := by
-    have h1 : m ≤ ε / (C * D * (1 + v) * κ + 1) := (min_le_right _ _).trans (min_le_right _ _)
-    have h2 : 0 ≤ C * D * (1 + v) * κ := by positivity
-    rw [le_div_iff₀ (by positivity)] at h1
-    linarith
-  set σ := m ^ (1 / α) with hσd
-  have hσ : 0 < σ := by positivity
-  have hσα : σ ^ α = m := by
-    rw [hσd, ← Real.rpow_mul hm0.le, one_div_mul_cancel hα.ne', Real.rpow_one]
-  have hσ1 : σ ≤ 1 := Real.rpow_le_one hm0.le (min_le_left _ _) (by positivity)
+  have hsm1 : m ≤ 1 := Real.rpow_le_one hσ.le hσ1 hα.le
+  rw [add_mul] at hσG
+  have hm1 : C * D * (2 * κ) * m ≤ t / 4 :=
+    (le_add_of_nonneg_right (by positivity)).trans (hσG.trans (min_le_left _ _))
+  have hm2 : C * D * ((1 + v) * κ) * m ≤ ε :=
+    (le_add_of_nonneg_left (by positivity)).trans (hσG.trans (min_le_right _ _))
   refine ⟨σ, hσ, hσ1, fun z R A b F f u KA KF B hR hu hA hAh hKA hb hB hB0 hBR hf hFmR hFh
     r c X l hr hrσ hX hX' ↦ ?_⟩
   set s := r / R with hs
@@ -218,13 +253,7 @@ theorem exists_improvesAffine_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα : 0 <
   have hsσ : s ≤ σ := (div_le_iff₀ hR).2 hrσ
   have hs1 : s ≤ 1 := hsσ.trans hσ1
   have hrR : r ≤ R := hrs.trans_le (mul_le_of_le_one_left hR.le hs1)
-  have hsα : s ^ α ≤ m := by
-    rw [← hσα]
-    exact Real.rpow_le_rpow hs0.le hsσ hα.le
-  have hsm1 : m ≤ 1 := min_le_left _ _
-  have hss : s ≤ s ^ α := by
-    simpa using Real.rpow_le_rpow_of_exponent_ge hs0 hs1 hα1.le
-  have hrα : r ^ α = s ^ α * R ^ α := by rw [hrs, Real.mul_rpow hs0.le hR.le]
+  obtain ⟨o1, o2, o3, hsP⟩ := coeff_le_of_le_mul hα hα1 hσ hσ1 hR hr hrσ hκ hKA hBR
   have hsub : ball z r ⊆ ball z R := ball_subset_ball hrR
   have hΩ : (⟨ball z r, isOpen_ball⟩ : Opens (𝔼 d)) ≤ ⟨ball z R, isOpen_ball⟩ := hsub
   have hms := Measure.restrict_mono hsub (le_refl (volume : Measure (𝔼 d)))
@@ -304,16 +333,6 @@ theorem exists_improvesAffine_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα : 0 <
       calc r ^ e * (nf + r ^ ((d : ℝ) / q) * v * (‖l‖ * B)) =
             r ^ e * nf + r ^ e * r ^ ((d : ℝ) / q) * v * (‖l‖ * B) := by ring
         _ = _ := by rw [h3]
-  have hsα0 : 0 ≤ s ^ α := by positivity
-  have o1 : KA * r ^ α ≤ κ * s ^ α := by
-    calc KA * r ^ α = KA * R ^ α * s ^ α := by rw [hrα]; ring
-      _ ≤ _ := by gcongr
-  have o2 : B * r ≤ κ * s ^ α := by
-    calc B * r = B * R * s := by rw [hrs]; ring
-      _ ≤ _ := by gcongr
-  have o3 : KA * r ^ α + B * r ≤ 2 * κ * m := by
-    calc KA * r ^ α + B * r ≤ 2 * κ * s ^ α := by linarith
-      _ ≤ _ := by gcongr
   obtain ⟨c', l', hcl⟩ := hdec z r A (A z) b _ _ _ B (KA * r ^ α) X δ hr hw (hA.mono hΩ) hlow hup
     hAz (by positivity) hbr hBr hB0 (o3.trans (mul_le_of_le_one_right (by positivity) hsm1))
     (hfr.sub hlbq) (.of_bound hFm _ hFb) hX (by positivity) hX' hdata
@@ -330,31 +349,14 @@ theorem exists_improvesAffine_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα : 0 <
   have hH0 : 0 ≤ H := holderDataNorm_nonneg KF.coe_nonneg f q z hR.le
   set P := (r / (σ * R)) ^ (1 + α) with hP
   have hP0 : 0 ≤ P := by positivity
-  have hsP : s ^ (1 + α) = P * (σ * m) := by
-    have h2 : s = r / (σ * R) * σ := by
-      rw [hs]
-      field_simp
-    rw [h2, Real.mul_rpow (by positivity) hσ.le, Real.rpow_add hσ, Real.rpow_one, hσα]
   have hrδ : r * δ ≤ s ^ (1 + α) * (H + (1 + v) * κ * (R * ‖l‖)) := by
     have h2 : 2 - (d : ℝ) / q = 1 + e := by rw [he]; ring
     rw [hH, holderDataNorm, h2]
     exact mul_data_le hαq hs0 hs1 hR hrs hv0 hnf0 (norm_nonneg l) o1 o2
-  have b1 : C * D * ((KA * r ^ α + B * r) * X) ≤ t / 4 * X := by
-    calc C * D * ((KA * r ^ α + B * r) * X) ≤ C * D * (2 * κ * m * X) := by gcongr
-      _ = C * D * (2 * κ) * m * X := by ring
-      _ ≤ _ := by gcongr
-  have b2 : C * D * (r * δ) ≤ P * (ε * (σ * R * ‖l‖) + C * D * H) := by
-    have h2 : σ * m ≤ 1 := (mul_le_mul hσ1 hsm1 hm0.le zero_le_one).trans_eq (one_mul 1)
-    calc C * D * (r * δ) ≤ C * D * (P * (σ * m) * (H + (1 + v) * κ * (R * ‖l‖))) := by
-          rw [← hsP]
-          gcongr
-      _ = P * (C * D * (1 + v) * κ * m * (σ * R * ‖l‖) + C * D * H * (σ * m)) := by ring
-      _ ≤ P * (ε * (σ * R * ‖l‖) + C * D * H * 1) := by gcongr
-      _ = _ := by rw [mul_one]
-  calc C * (θ ^ 2 * X + (1 / θ) ^ (d : ℕ) * ((KA * r ^ α + B * r) * X + r * δ)) =
-        C * θ ^ 2 * X + C * D * ((KA * r ^ α + B * r) * X) + C * D * (r * δ) := by rw [hD]; ring
-    _ ≤ t / 4 * X + t / 4 * X + P * (ε * (σ * R * ‖l‖) + C * D * H) := by gcongr
-    _ = _ := by ring
+  rw [hsP] at hrδ
+  exact (decay_add_data_le hC.le hD0.le hX hH0 (norm_nonneg l) hP0 hR.le hσ.le
+    ((mul_le_mul hσ1 hsm1 hm0.le zero_le_one).trans_eq (one_mul 1))
+    hCθ o3 hm1 hm2 hrδ).trans_eq (by ring)
 
 /-- **Approximation by affine functions at one point.** Let `u` be a weak solution in `B_R(z)`,
 where `A` and `F` satisfy the Hölder condition at the center `z` almost everywhere. Then there is an
@@ -442,12 +444,13 @@ theorem exists_contDiffOn_of_isWeakSolution_of_holder (d : ℕ+) {α : ℝ≥0} 
   have hα1' : (α : ℝ) < 1 := by exact_mod_cast hα1
   obtain ⟨σ, C₃, hσ, hσ1, hC₃, hpt⟩ := exists_affine_approx_of_isWeakSolution d hα' hα1' hq hαq
     hlam Lam κ
-  obtain ⟨C₄, hC₄, hrep⟩ := exists_contDiffOn_of_affine_approx (d : ℕ) one_le_two hα'
+  obtain ⟨C₄, hC₄, hrep⟩ := exists_representative_of_affine_approx_within (d : ℕ) one_le_two hα'
+    one_pos le_rfl
   set D : ℝ := (2 / σ) ^ (d : ℕ) with hD
   have hD0 : 0 < D := by positivity
   set C₅ := C₃ * (D + 1) with hC₅
   have hC₅0 : 0 < C₅ := by positivity
-  refine ⟨2 / σ * (C₄ * (D + C₅)) * (1 + (2 / σ) ^ (α : ℝ)), by positivity,
+  refine ⟨1 / (σ / 2) * (1 + (1 / (σ / 2)) ^ (α : ℝ)) * (C₄ * (D + C₅)), by positivity,
     fun x₀ R A b F f u KA KF B hR hu hA hAh hKA hb hB hB0 hBR hf hFh ↦ ?_⟩
   set a := √(⨍ y in ball x₀ R, u y ^ 2) with ha
   set H := holderDataNorm α KF f q x₀ R with hH
@@ -458,11 +461,12 @@ theorem exists_contDiffOn_of_isWeakSolution_of_holder (d : ℕ+) {α : ℝ≥0} 
   set S := ball x₀ (R / 2) with hS
   have hR2 : 0 < R / 2 := by positivity
   have hSR : S ⊆ ball x₀ R := ball_subset_ball (by linarith)
-  set ρ := σ * (R / 2) with hρ
+  set ρ := σ / 2 * R with hρ
   have hρ0 : 0 < ρ := by positivity
   have hρR : ρ ≤ R := by
-    calc σ * (R / 2) ≤ 1 * (R / 2) := by gcongr
-      _ ≤ R := by linarith
+    rw [hρ]
+    nlinarith
+  have hρ2 : ρ = σ * (R / 2) := by rw [hρ]; ring
   have hRρ : R = 2 / σ * ρ := by
     rw [hρ]
     field_simp
@@ -482,7 +486,7 @@ theorem exists_contDiffOn_of_isWeakSolution_of_holder (d : ℕ+) {α : ℝ≥0} 
   have hXz : ∀ z ∈ S, eLpNorm u 2 ((euclidean d).avgMeasure z ρ) ≤ ENNReal.ofReal (D * a) :=
     fun z hz ↦ by
       have h1 := CylinderGeometry.eLpNorm_avgMeasure_le_of_subset (G := euclidean d) one_le_two hρ0
-        hρR ((ball_subset_ball (by rw [hρ]; exact mul_le_of_le_one_left hR2.le hσ1)).trans
+        hρR ((ball_subset_ball (by rw [hρ]; nlinarith)).trans
           (hsub z hz)) u
       refine h1.trans ?_
       rw [havg, ENNReal.ofReal_mul hD0.le]
@@ -518,52 +522,31 @@ theorem exists_contDiffOn_of_isWeakSolution_of_holder (d : ℕ+) {α : ℝ≥0} 
       (((hFh.continuousOn hα).aestronglyMeasurable measurableSet_ball).mono_measure hm)
       ((ae_restrict_iff' measurableSet_ball).2 <| .of_forall fun x hx ↦ by
         rw [← dist_eq_norm]
-        exact hFh.dist_le (hsub z hz hx) (hSR hz)) (by positivity) (hXz z hz)
-    refine ⟨c, l, fun r hr hrρ ↦ (hcl r hr hrρ).trans (ENNReal.ofReal_le_ofReal ?_)⟩
+        exact hFh.dist_le (hsub z hz hx) (hSR hz)) (by positivity) (hρ2 ▸ hXz z hz)
+    refine ⟨c, l, fun r hr hrρ ↦ (hcl r hr (hrρ.trans_eq hρ2)).trans
+      (ENNReal.ofReal_le_ofReal ?_)⟩
+    rw [← hρ2]
     refine mul_le_mul_of_nonneg_right ?_ (by positivity)
     rw [hC₅, mul_assoc]
     refine mul_le_mul_of_nonneg_left ?_ hC₃.le
     calc D * a + holderDataNorm α KF f q z (R / 2) ≤ D * a + H := by gcongr; exact hHz z hz
       _ ≤ D * a + H + (D * H + a) := le_add_of_nonneg_right (by positivity)
       _ = _ := by rw [hN]; ring
-  choose! c l hcl using happ
-  have happrox : IsAffineApprox 2 α ρ (C₅ * N) S u c l := hcl
-  obtain ⟨hc1, hfd, hb1, hb2⟩ := hrep S ρ (C₅ * N) (D * a) u c l isOpen_ball hρ0 (by positivity)
-    (by positivity) happrox hXz
-  have hsum : C₄ * (D * a + C₅ * N) ≤ C₄ * (D + C₅) * N := by
-    have h5 : a ≤ N := by linarith
-    calc C₄ * (D * a + C₅ * N) ≤ C₄ * (D * N + C₅ * N) := by gcongr
-      _ = _ := by ring
   have hu1 : IntegrableOn u (ball x₀ R) := by
     have : IsFiniteMeasure (volume.restrict (ball x₀ R)) :=
       isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
     exact hu2.integrable one_le_two
-  refine ⟨c, (ae_restrict_iff' measurableSet_ball).2
-    (ae_eq_of_affine_approx one_le_two hα' hρ0 isOpen_ball hSR hu1 happrox), hc1, fun x hx ↦ ?_,
-    fun x hx y hy ↦ ?_⟩
-  · rw [hfd x hx]
-    calc R * ‖l x‖ = 2 / σ * (ρ * ‖l x‖) := by rw [← mul_assoc, ← hRρ]
-      _ ≤ 2 / σ * (C₄ * (D + C₅) * N) :=
-          mul_le_mul_of_nonneg_left ((hb1 x hx).trans hsum) (by positivity)
-      _ = 2 / σ * (C₄ * (D + C₅)) * 1 * N := by ring
-      _ ≤ _ := by
-          gcongr
-          exact le_add_of_nonneg_right (by positivity)
-  · rw [hfd x hx, hfd y hy]
-    have h2 : (dist x y / ρ) ^ (α : ℝ) = (2 / σ) ^ (α : ℝ) * (dist x y / R) ^ (α : ℝ) := by
-      rw [← Real.mul_rpow (by positivity) (by positivity)]
-      congr 1
-      rw [hRρ]
-      field_simp
-    calc R * ‖l x - l y‖ = 2 / σ * (ρ * ‖l x - l y‖) := by rw [← mul_assoc, ← hRρ]
-      _ ≤ 2 / σ * (C₄ * (D + C₅) * N * (dist x y / ρ) ^ (α : ℝ)) := by
-          refine mul_le_mul_of_nonneg_left ((hb2 x hx y hy).trans ?_) (by positivity)
-          gcongr
-      _ = 2 / σ * (C₄ * (D + C₅)) * (2 / σ) ^ (α : ℝ) * N * (dist x y / R) ^ (α : ℝ) := by
-          rw [h2]
-          ring
-      _ ≤ _ := by
-          gcongr
-          exact le_add_of_nonneg_left zero_le_one
+  obtain ⟨v, hv, hc1, hb1, hb2⟩ := hrep univ S (ball x₀ R) (σ / 2) R (C₅ * N) (D * a) u isOpen_ball
+    isOpen_ball hSR (subset_univ _) hu1 (by positivity) hR (by positivity) (by positivity)
+    (hasInteriorBalls_univ _ _) (by simpa only [Measure.restrict_univ] using happ)
+    (by simpa only [Measure.restrict_univ] using hXz)
+  have hsum : C₄ * (D * a + C₅ * N) ≤ C₄ * (D + C₅) * N := by
+    have h5 : a ≤ N := by linarith
+    calc C₄ * (D * a + C₅ * N) ≤ C₄ * (D * N + C₅ * N) := by gcongr
+      _ = _ := by ring
+  refine ⟨v, hv, hc1, fun x hx ↦ (hb1 x hx).trans ?_, fun x hx y hy ↦ (hb2 x hx y hy).trans ?_⟩
+  · exact (mul_le_mul_of_nonneg_left hsum (by positivity)).trans_eq (by ring)
+  · refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+    exact (mul_le_mul_of_nonneg_left hsum (by positivity)).trans_eq (by ring)
 
 end EllipticRegularity

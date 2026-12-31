@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.GuoModeTransportBound
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.ModeTransportBound
 
 /-! # The microscopic velocity weight for the Guo mode -/
 
@@ -23,30 +23,30 @@ theorem modeMicroscopicSeminorm_apply (p : ℝ) (hp : p ≤ 0) (f : VelocityMode
       ‖modePairWeight p hp (f - modeMacroSpace.starProjection f)‖ := rfl
 
 /-- The Guo interaction factored through the weighted velocity mode. -/
-def weightedGuoModeInteraction (ξ : Vel 3) (δ p : ℝ) : VelocityMode →L[ℝ] VelocityMode :=
-  modeRotatePair (guoVelocityInteractionOf (fun i ↦ weightedModeMoment p (macroMomentDual i)) ξ δ)
+def weightedModeInteraction (ξ : Vel 3) (δ p : ℝ) : VelocityMode →L[ℝ] VelocityMode :=
+  modeRotatePair (modeVelocityInteractionOf (fun i ↦ weightedModeMoment p (macroMomentDual i)) ξ δ)
 
 /-- The weighted interaction operator applied to a weighted mode is the interaction operator. -/
-theorem weightedGuoModeInteraction_comp_weight (ξ : Vel 3) (δ p : ℝ) (hp : p ≤ 0)
+theorem weightedModeInteraction_comp_weight (ξ : Vel 3) (δ p : ℝ) (hp : p ≤ 0)
     (f : VelocityMode) :
-    weightedGuoModeInteraction ξ δ p (modePairWeight p hp f) = guoModeInteraction ξ δ f := by
+    weightedModeInteraction ξ δ p (modePairWeight p hp f) = modeInteraction ξ δ f := by
   have he (g : ModeVelocity) (i : MacroMomentIdx) :
       weightedModeMoment p (macroMomentDual i) (modeVelocityWeight p hp g) = modeDualMoment i g :=
     inner_weightedSchwartz_modeWeight p hp (macroMomentDual i) g
   have h (g : ModeVelocity) :
-      guoVelocityInteractionOf (fun i ↦ weightedModeMoment p (macroMomentDual i)) ξ δ
-        (modeVelocityWeight p hp g) = guoVelocityInteraction ξ δ g := by
-    exact guoVelocityInteractionOf_apply_eq (he g) ξ δ
+      modeVelocityInteractionOf (fun i ↦ weightedModeMoment p (macroMomentDual i)) ξ δ
+        (modeVelocityWeight p hp g) = modeVelocityInteraction ξ δ g := by
+    exact modeVelocityInteractionOf_apply_eq (he g) ξ δ
   change WithLp.toLp 2 (_, -_) = _
-  rw [guoModeInteraction_apply]
+  rw [modeInteraction_apply]
   exact congrArg (WithLp.toLp 2) (Prod.ext (h f.snd) (congrArg Neg.neg (h f.fst)))
 
 /-- The microscopic part of the Guo interaction is controlled by the weighted microscopic norm. -/
-theorem norm_guoModeMicro_le (ξ : Vel 3) (δ p : ℝ) (hp : p ≤ 0) (f : VelocityMode) :
-    ‖guoModeMicro ξ δ f‖ ≤ ‖weightedGuoModeInteraction ξ δ p‖ * modeMicroscopicSeminorm p hp f := by
+theorem norm_modeMicro_le (ξ : Vel 3) (δ p : ℝ) (hp : p ≤ 0) (f : VelocityMode) :
+    ‖modeMicro ξ δ f‖ ≤ ‖weightedModeInteraction ξ δ p‖ * modeMicroscopicSeminorm p hp f := by
   rw [modeMicroscopicSeminorm_apply]
-  change ‖guoModeInteraction ξ δ (f - modeMacroSpace.starProjection f)‖ ≤ _
-  rw [← weightedGuoModeInteraction_comp_weight ξ δ p hp]
+  change ‖modeInteraction ξ δ (f - modeMacroSpace.starProjection f)‖ ≤ _
+  rw [← weightedModeInteraction_comp_weight ξ δ p hp]
   exact ContinuousLinearMap.le_opNorm _ _
 
 /-- The weight of exponent `0` is the identity. -/

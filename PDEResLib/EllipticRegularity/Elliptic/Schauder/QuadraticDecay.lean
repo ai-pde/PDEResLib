@@ -180,26 +180,14 @@ theorem exists_quadPoly_hessianTrace_eq {lam : ℝ} (hlam : 0 < lam) {A₀ : (�
       _ = _ := by ring
 
 /-- For `α < 1` and small `θ`, the number `C θ³` is small with respect to `θ^{2+α}`. -/
-theorem exists_mul_cube_le {α C θ₁ : ℝ} (hα1 : α < 1) (hC : 0 < C) (hθ₁ : 0 < θ₁) :
+theorem exists_mul_cube_le {α C θ₁ : ℝ} (hα1 : α < 1) (_hC : 0 < C) (hθ₁ : 0 < θ₁) :
     ∃ θ, 0 < θ ∧ θ ≤ θ₁ ∧ C * θ ^ 3 ≤ θ ^ (2 + α) / 2 := by
-  have h1α : 0 < 1 - α := by linarith
-  set θ := min θ₁ ((1 / (2 * C)) ^ (1 / (1 - α))) with hθd
-  have hθ : 0 < θ := lt_min hθ₁ (by positivity)
-  refine ⟨θ, hθ, min_le_left _ _, ?_⟩
-  set t := θ ^ (2 + α) with ht
-  have h1 : θ ^ (1 - α) ≤ 1 / (2 * C) := by
-    calc θ ^ (1 - α) ≤ ((1 / (2 * C)) ^ (1 / (1 - α))) ^ (1 - α) :=
-          Real.rpow_le_rpow hθ.le (min_le_right _ _) h1α.le
-      _ = 1 / (2 * C) := by
-          rw [← Real.rpow_mul (by positivity), one_div_mul_cancel h1α.ne', Real.rpow_one]
-  have h2 : θ ^ 3 = t * θ ^ (1 - α) := by
-    rw [ht, ← Real.rpow_add hθ, ← Real.rpow_natCast]
-    congr 1
-    push_cast
-    ring
-  calc C * θ ^ 3 = C * t * θ ^ (1 - α) := by rw [h2]; ring
-    _ ≤ C * t * (1 / (2 * C)) := by gcongr
-    _ = t / 2 := by field_simp
+  obtain ⟨θ, h1, h2, h3⟩ := exists_mul_rpow_le_mul_rpow (by linarith : 2 + α < 3) C
+    (by norm_num : (0 : ℝ) < 1 / 2) hθ₁
+  refine ⟨θ, h1, h2.le, ?_⟩
+  rw [← Real.rpow_natCast]
+  push_cast
+  linarith
 
 /-- **Pointwise approximation by polynomials of degree two.** Let `−∇·(A₀ ∇u) = f` in `B_ρ(z)` with
 `|f(x) − f₀| ≤ M (|x − z|/ρ)^α`. Then there is a polynomial of degree two which approximates `u` on

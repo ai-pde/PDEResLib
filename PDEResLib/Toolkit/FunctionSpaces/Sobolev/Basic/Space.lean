@@ -620,27 +620,8 @@ theorem derivLp_inclusionₗ (h : k ≤ k') (j : ℕ) (hj : j ≤ k) (u : WkpSpa
 
 /-- The inclusion `W^{k',p} → W^{k,p}` does not increase the norm. -/
 theorem norm_inclusionₗ_le (h : k ≤ k') (u : WkpSpace μ Ω p k' F) :
-    ‖inclusionₗ μ Ω p F h u‖ ≤ ‖u‖ := by
-  rcases eq_or_ne p ∞ with rfl | hp
-  · rw [norm_eq_iSup, norm_eq_iSup]
-    exact ciSup_le fun j ↦ le_ciSup_of_le (Set.finite_range _).bddAbove
-      ⟨j, by have := j.isLt; omega⟩ le_rfl
-  · rw [norm_eq_sum hp, norm_eq_sum hp]
-    have hp0 : 0 ≤ 1 / p.toReal := by positivity
-    refine Real.rpow_le_rpow (by positivity) ?_ hp0
-    let a : ℕ → ℝ := fun j ↦ if hj : j ≤ k' then ‖derivLp j hj u‖ ^ p.toReal else 0
-    calc ∑ j : Fin (k + 1),
-      ‖derivLp j (Nat.lt_succ_iff.1 j.isLt) (inclusionₗ μ Ω p F h u)‖ ^ p.toReal
-        = ∑ j : Fin (k + 1), a j := Finset.sum_congr rfl fun j _ ↦ by
-          simp only [a, dite_eq_left ((Nat.lt_succ_iff.1 j.isLt).trans h)]
-          rfl
-      _ = ∑ j ∈ Finset.range (k + 1), a j := Fin.sum_univ_eq_sum_range a (k + 1)
-      _ ≤ ∑ j ∈ Finset.range (k' + 1), a j :=
-          Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (by omega))
-            fun j _ _ ↦ by simp only [a]; split_ifs <;> positivity
-      _ = ∑ j : Fin (k' + 1), a j := (Fin.sum_univ_eq_sum_range a (k' + 1)).symm
-      _ = ∑ j : Fin (k' + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.isLt) u‖ ^ p.toReal :=
-          Finset.sum_congr rfl fun j _ ↦ by simp only [a, dite_eq_left (Nat.lt_succ_iff.1 j.isLt)]
+    ‖inclusionₗ μ Ω p F h u‖ ≤ ‖u‖ :=
+  norm_toLp_comp_le_of_injective (Fin.castLE_injective (Nat.succ_le_succ h)) (toPiLp μ Ω p k' F u)
 
 end Inclusion
 

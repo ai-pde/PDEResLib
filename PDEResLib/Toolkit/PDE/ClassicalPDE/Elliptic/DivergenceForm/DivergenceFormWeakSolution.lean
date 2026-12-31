@@ -346,89 +346,45 @@ theorem coeffForm_sub_right (u v w : WkpSpace volume Ω 2 1 ℝ) :
 private lemma inner_eq_sq (a : ℝ) : @inner ℝ ℝ _ a a = a ^ 2 := by
   rw [Real.inner_apply, sq]
 
+/-- `a(u,u)` is the integral of the quadratic form. -/
+private theorem coeffForm_self_eq_integral (u : WkpSpace volume Ω 2 1 ℝ) :
+    coeffForm A u u = ∫ x in Ω, ∑ i, ∑ j, A.a i j x * u.partialDerivLp j le_rfl x *
+      u.partialDerivLp i le_rfl x := by
+  rw [integral_finsetSum _ fun i _ ↦
+    integrable_finsetSum _ fun j _ ↦ coeffForm_integrable A u u i j]
+  exact Finset.sum_congr rfl fun i _ ↦
+    (integral_finsetSum _ fun j _ ↦ coeffForm_integrable A u u i j).symm
+
+/-- The squares of the weak partial derivatives are integrable. -/
+private theorem integrable_sq_partialDerivLp (u : WkpSpace volume Ω 2 1 ℝ) (i : Fin d) :
+    Integrable (fun x ↦ (u.partialDerivLp i le_rfl x) ^ 2) (volume.restrict (Ω : Set _)) :=
+  (Lp.memLp (u.partialDerivLp i le_rfl)).integrable_sq
+
+/-- The Dirichlet energy is the integral of the sum of the squares. -/
+private theorem dirichletEnergy_eq_integral (u : WkpSpace volume Ω 2 1 ℝ) :
+    dirichletEnergy u = ∫ x in Ω, ∑ i, (u.partialDerivLp i le_rfl x) ^ 2 := by
+  rw [dirichletEnergy_eq_sum, integral_finsetSum _ fun i _ ↦ integrable_sq_partialDerivLp u i]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [← real_inner_self_eq_norm_sq, L2.inner_def]
+  exact integral_congr_ae (ae_of_all _ fun x ↦ inner_eq_sq _)
+
 /-- **Ellipticity integrated**: `λ ∫|Du|² ≤ a(u,u)`. -/
 theorem le_coeffForm_self (u : WkpSpace volume Ω 2 1 ℝ) :
     lam * dirichletEnergy u ≤ coeffForm A u u := by
-  simp only [coeffForm, dirichletEnergy_eq_sum]
-  -- Convert double-sum-of-integrals to integral-of-double-sum
-  have hinner : ∀ i : Fin d, ∑ j, ∫ x in Ω, A.a i j x * u.partialDerivLp j le_rfl x *
-      u.partialDerivLp i le_rfl x =
-    ∫ x in Ω, ∑ j, A.a i j x * u.partialDerivLp j le_rfl x * u.partialDerivLp i le_rfl x :=
-    fun i ↦ (integral_finsetSum _ fun j _ ↦ coeffForm_integrable A u u i j).symm
-  simp_rw [hinner]
-  rw [← integral_finsetSum _ fun i _ ↦
-    integrable_finsetSum _ fun j _ ↦ coeffForm_integrable A u u i j]
-  -- Convert ∑ ‖∂u‖² to ∫ ∑ (∂u)²
-  have hnorm_eq : ∀ i : Fin d, ‖u.partialDerivLp i le_rfl‖ ^ 2 =
-      ∫ x in Ω, (u.partialDerivLp i le_rfl x) ^ 2 := by
-    intro i
-    rw [← real_inner_self_eq_norm_sq, L2.inner_def]
-    exact integral_congr_ae (ae_of_all _ fun x ↦ inner_eq_sq _)
-  simp_rw [hnorm_eq]
-  have hsq_int : ∀ i : Fin d,
-      Integrable (fun x ↦ (u.partialDerivLp i le_rfl x) ^ 2) (volume.restrict (Ω : Set _)) := by
-    intro i
-    have heq : (fun x ↦ (u.partialDerivLp i le_rfl x) ^ 2) =
-        (fun x ↦ u.partialDerivLp i le_rfl x *
-          u.partialDerivLp i le_rfl x) := funext fun x ↦ sq _
-    rw [heq]
-    exact MemLp.integrable_mul (Lp.memLp (u.partialDerivLp i le_rfl))
-      (Lp.memLp (u.partialDerivLp i le_rfl))
-  let sqTerm (i : Fin d) (x : EuclideanSpace ℝ (Fin d)) : ℝ := (u.partialDerivLp i le_rfl x) ^ 2
-  have hsqi (i : Fin d) : Integrable (sqTerm i) (volume.restrict (Ω : Set _)) := hsq_int i
-  have hsum : Integrable (fun x ↦ ∑ i, sqTerm i x) (volume.restrict (Ω : Set _)) :=
-    integrable_finsetSum Finset.univ (f := sqTerm) (fun i _ ↦ hsqi i)
-  rw [← integral_finsetSum _ fun i _ ↦ hsq_int i, ← integral_const_mul]
-  apply integral_mono_ae
-  · exact hsum.const_mul _
-  · exact integrable_finsetSum _ fun i _ ↦
-      integrable_finsetSum _ fun j _ ↦ coeffForm_integrable A u u i j
-  · exact ae_of_all _ fun x ↦ by
-      dsimp only
-      have h := A.lower x (fun i ↦ u.partialDerivLp i le_rfl x)
-      refine le_trans h (le_of_eq ?_)
-      congr 1; ext i; congr 1; ext j; ring
+  rw [coeffForm_self_eq_integral, dirichletEnergy_eq_integral, ← integral_const_mul]
+  refine integral_mono ((integrable_finsetSum _ fun i _ ↦
+    integrable_sq_partialDerivLp u i).const_mul _) (integrable_finsetSum _ fun i _ ↦
+      integrable_finsetSum _ fun j _ ↦ coeffForm_integrable A u u i j) fun x ↦ ?_
+  simpa only [mul_right_comm] using A.lower x fun i ↦ u.partialDerivLp i le_rfl x
 
 /-- **Upper bound**: `a(u,u) ≤ Λ E(u)`. -/
 theorem coeffForm_self_le (u : WkpSpace volume Ω 2 1 ℝ) :
     coeffForm A u u ≤ Lam * dirichletEnergy u := by
-  simp only [coeffForm, dirichletEnergy_eq_sum]
-  have hinner : ∀ i : Fin d, ∑ j, ∫ x in Ω, A.a i j x * u.partialDerivLp j le_rfl x *
-      u.partialDerivLp i le_rfl x =
-    ∫ x in Ω, ∑ j, A.a i j x * u.partialDerivLp j le_rfl x * u.partialDerivLp i le_rfl x :=
-    fun i ↦ (integral_finsetSum _ fun j _ ↦ coeffForm_integrable A u u i j).symm
-  simp_rw [hinner]
-  rw [← integral_finsetSum _ fun i _ ↦
-    integrable_finsetSum _ fun j _ ↦ coeffForm_integrable A u u i j]
-  have hnorm_eq : ∀ i : Fin d, ‖u.partialDerivLp i le_rfl‖ ^ 2 =
-      ∫ x in Ω, (u.partialDerivLp i le_rfl x) ^ 2 := by
-    intro i
-    rw [← real_inner_self_eq_norm_sq, L2.inner_def]
-    exact integral_congr_ae (ae_of_all _ fun x ↦ inner_eq_sq _)
-  simp_rw [hnorm_eq]
-  have hsq_int : ∀ i : Fin d,
-      Integrable (fun x ↦ (u.partialDerivLp i le_rfl x) ^ 2) (volume.restrict (Ω : Set _)) := by
-    intro i
-    have heq : (fun x ↦ (u.partialDerivLp i le_rfl x) ^ 2) =
-        (fun x ↦ u.partialDerivLp i le_rfl x *
-          u.partialDerivLp i le_rfl x) := funext fun x ↦ sq _
-    rw [heq]
-    exact MemLp.integrable_mul (Lp.memLp (u.partialDerivLp i le_rfl))
-      (Lp.memLp (u.partialDerivLp i le_rfl))
-  let sqTerm (i : Fin d) (x : EuclideanSpace ℝ (Fin d)) : ℝ := (u.partialDerivLp i le_rfl x) ^ 2
-  have hsqi (i : Fin d) : Integrable (sqTerm i) (volume.restrict (Ω : Set _)) := hsq_int i
-  have hsum : Integrable (fun x ↦ ∑ i, sqTerm i x) (volume.restrict (Ω : Set _)) :=
-    integrable_finsetSum Finset.univ (f := sqTerm) (fun i _ ↦ hsqi i)
-  rw [← integral_finsetSum _ fun i _ ↦ hsq_int i, ← integral_const_mul]
-  apply integral_mono_ae
-  · exact integrable_finsetSum _ fun i _ ↦
-      integrable_finsetSum _ fun j _ ↦ coeffForm_integrable A u u i j
-  · exact hsum.const_mul _
-  · exact ae_of_all _ fun x ↦ by
-      dsimp only
-      have h := A.upper x (fun i ↦ u.partialDerivLp i le_rfl x)
-      refine le_trans (le_of_eq ?_) h
-      congr 1; ext i; congr 1; ext j; ring
+  rw [coeffForm_self_eq_integral, dirichletEnergy_eq_integral, ← integral_const_mul]
+  refine integral_mono (integrable_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦
+    coeffForm_integrable A u u i j) ((integrable_finsetSum _ fun i _ ↦
+      integrable_sq_partialDerivLp u i).const_mul _) fun x ↦ ?_
+  simpa only [mul_right_comm] using A.upper x fun i ↦ u.partialDerivLp i le_rfl x
 
 /-- **Boundedness**: `|a(u,v)| ≤ Λ √E(u) √E(v)` via integral-level Cauchy–Schwarz. -/
 theorem abs_coeffForm_le [NeZero d] (hlam : 0 ≤ lam) (u v : WkpSpace volume Ω 2 1 ℝ) :

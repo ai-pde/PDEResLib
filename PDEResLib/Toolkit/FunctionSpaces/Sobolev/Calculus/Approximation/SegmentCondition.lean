@@ -3,6 +3,7 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.Density
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Leibniz.Leibniz
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Atlas.PartitionOfUnity
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Domains.Cone.Segment
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Weighted.Multiplier
 
 /-!
 # Approximation up to the boundary under the segment condition
@@ -673,88 +674,16 @@ variable [μ.IsAddHaarMeasure]
 
 /-- **Cutting off at infinity in `W^{k,p}(Ω)`**: let `χ` be smooth, compactly supported, `= 1` on
 the closed unit ball, `f ∈ W^{k,p}(Ω; F)` and `p < ∞`. Then for `j ≤ k`,
-`D^j (χ(·/R) f) → D^j f` in `Lᵖ(Ω)` as `R = m + 1 → ∞`. No condition on `Ω`. -/
+`D^j (χ(·/R) f) → D^j f` in `Lᵖ(Ω)` as `R = m + 1 → ∞`. No condition on `Ω`. This
+is the case of the weight `1` in the weighted statement. -/
 theorem MemWkp.tendsto_eLpNorm_weakIteratedFDeriv_cutoff_smul_sub (hf : MemWkp μ Ω p k f)
     (hp' : p ≠ ⊤) {χ : E → ℝ} (hχ : ContDiff ℝ ∞ χ) (hχc : HasCompactSupport χ)
     (hχ1 : ∀ x, ‖x‖ ≤ 1 → χ x = 1) {j : ℕ} (hj : j ≤ k) :
     Tendsto (fun m : ℕ ↦ eLpNorm (fun x ↦ weakIteratedFDeriv μ Ω j
       (fun y ↦ χ (((m : ℝ) + 1)⁻¹ • y) • f y) x - weakIteratedFDeriv μ Ω j f x) p
         (μ.restrict Ω)) atTop (𝓝 0) := by
-  obtain ⟨M, hM⟩ := exists_bound_iteratedFDeriv (ψ := χ) (k := k) (S := univ) fun i hi ↦ by
-    obtain ⟨C, hC⟩ := (hχ.continuous_iteratedFDeriv (by exact_mod_cast le_top))
-      |>.bounded_above_of_compact_support (hχc.iteratedFDeriv i)
-    exact ⟨C, fun x _ ↦ hC x⟩
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0 (Nat.zero_le _) 0 (mem_univ _))
-  set H : E → ℝ := fun x ↦ ∑ i ∈ Finset.range (k + 1), ‖weakIteratedFDeriv μ Ω i f x‖
-  have hHle : ∀ i ≤ k, ∀ x, ‖weakIteratedFDeriv μ Ω i f x‖ ≤ H x := fun i hi x ↦
-    Finset.single_le_sum (f := fun i ↦ ‖weakIteratedFDeriv μ Ω i f x‖)
-      (fun _ _ ↦ norm_nonneg _) (Finset.mem_range.2 (Nat.lt_succ_of_le hi))
-  set C : ℝ := M * 2 ^ j + 1
-  have hHp : MemLp (fun x ↦ C * H x) p (μ.restrict Ω) :=
-    (memLp_finsetSum _ fun i hi ↦ (hf.memLp_weakIteratedFDeriv
-      (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi))).norm).const_mul C
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-    (tendsto_eLpNorm_indicator_le_norm hHp hp') (fun _ ↦ bot_le) fun m ↦ ?_
-  set R : ℝ := (m : ℝ) + 1
-  have hR : 1 ≤ R := by simp [R]
-  have hR0 : 0 < R := by linarith
-  set χR : E → ℝ := fun y ↦ χ (R⁻¹ • y)
-  have hχR : ContDiff ℝ ∞ χR := hχ.comp (contDiff_const_smul _)
-  have hD : ∀ i ≤ k, ∀ x, ‖iteratedFDeriv ℝ i χR x‖ ≤ M := fun i hi x ↦ by
-    rw [iteratedFDeriv_comp_const_smul _ (hχ.of_le (by exact_mod_cast le_top)), norm_smul,
-      norm_pow, Real.norm_eq_abs, abs_inv, abs_of_pos hR0]
-    calc (R⁻¹) ^ i * ‖iteratedFDeriv ℝ i χ (R⁻¹ • x)‖ ≤ 1 * M := by
-          gcongr
-          · exact pow_le_one₀ (by positivity) (inv_le_one_of_one_le₀ hR)
-          · exact hM i hi _ (mem_univ _)
-      _ = M := one_mul _
-  have hfχ : MemWkp μ Ω p k (fun y ↦ χR y • f y) :=
-    hf.contDiff_smul_of_hasCompactSupport (hχR.of_le (by exact_mod_cast le_top))
-      (hχc.comp_smul (inv_ne_zero hR0.ne'))
-  -- on `Ω ∩ ball 0 R` the cutoff is `1`, so the weak differentials agree there
-  set V : Opens E := Ω ⊓ ⟨ball 0 R, isOpen_ball⟩
-  have hVΩ : V ≤ Ω := inf_le_left
-  have hloc : ∀ᵐ x ∂μ.restrict V,
-      weakIteratedFDeriv μ Ω j (fun y ↦ χR y • f y) x = weakIteratedFDeriv μ Ω j f x := by
-    have heq : (fun y ↦ χR y • f y) =ᵐ[μ.restrict V] f :=
-      ae_restrict_of_forall_mem V.isOpen.measurableSet fun x hx ↦ by
-        have h1 : χR x = 1 := hχ1 _ (by
-          rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hR0, inv_mul_le_one₀ hR0]
-          exact (mem_ball_zero_iff.1 hx.2).le)
-        simp only [h1, one_smul]
-    filter_upwards [hfχ.weakIteratedFDeriv_mono_set_ae_eq hVΩ hj,
-      weakIteratedFDeriv_congr_ae (j := j) heq, hf.weakIteratedFDeriv_mono_set_ae_eq hVΩ hj]
-      with x h1 h2 h3
-    rw [← h1, h2, h3]
-  have hloc' := (ae_restrict_iff' V.isOpen.measurableSet).1 hloc
-  have hm : AEStronglyMeasurable (fun x ↦
-      weakIteratedFDeriv μ Ω j (fun y ↦ χR y • f y) x - weakIteratedFDeriv μ Ω j f x)
-      (μ.restrict Ω) := (hfχ.memLp_weakIteratedFDeriv hj).aestronglyMeasurable.sub
-        (hf.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
-  refine eLpNorm_mono_ae_real hm ?_
-  filter_upwards [ae_restrict_of_ae hloc', hf.weakIteratedFDeriv_contDiffOn_smul
-    (hχR.contDiffOn.of_le (by exact_mod_cast le_top)) hj,
-    ae_restrict_mem Ω.isOpen.measurableSet] with x hl hL hxΩ
-  by_cases hx : R ≤ ‖x‖
-  · rw [indicator_of_mem (show x ∈ {x : E | R ≤ ‖x‖} from hx)]
-    refine (norm_sub_le _ _).trans ?_
-    rw [hL]
-    have h1 := norm_leibniz_le_of_le j (P := fun i ↦ iteratedFDeriv ℝ i χR x)
-      (fun i ↦ weakIteratedFDeriv μ Ω i f x) fun i hi ↦ hD i (hi.trans hj) x
-    have h2 : ∑ s : Finset (Fin j), ‖weakIteratedFDeriv μ Ω (sᶜ).card f x‖ ≤ 2 ^ j * H x := by
-      calc ∑ s : Finset (Fin j), ‖weakIteratedFDeriv μ Ω (sᶜ).card f x‖
-          ≤ ∑ _s : Finset (Fin j), H x := Finset.sum_le_sum fun s _ ↦
-            hHle _ (((Finset.card_le_univ _).trans_eq (Fintype.card_fin j)).trans hj) x
-        _ = 2 ^ j * H x := by
-          rw [Finset.sum_const, Finset.card_univ, Fintype.card_finset, Fintype.card_fin,
-            nsmul_eq_mul]
-          push_cast
-          ring
-    calc _ ≤ M * (2 ^ j * H x) + H x :=
-          add_le_add (h1.trans (mul_le_mul_of_nonneg_left h2 hM0)) (hHle j hj x)
-      _ = C * H x := by ring
-  · rw [indicator_of_notMem (show x ∉ {x : E | R ≤ ‖x‖} from hx),
-      hl ⟨hxΩ, mem_ball_zero_iff.2 (not_le.1 hx)⟩, sub_self, norm_zero]
+  simpa only [ContinuousWeight.measure_one] using (memWeightedWkp_one_iff.2
+    hf).tendsto_eLpNorm_weakIteratedFDeriv_cutoff_smul_sub hp' hχ hχc hχ1 hj
 
 end Cutoff
 
@@ -925,19 +854,11 @@ theorem WkpSpace.dense_setOf_testFunction_of_segmentCondition (hp : p ≠ ⊤)
   intro u
   obtain ⟨φ, hlim⟩ :=
     u.memWkp.exists_testFunction_tendsto_of_segmentCondition Fact.out hp hΩ
-  have hφ : ∀ n, MemWkp μ Ω p k (φ n) := fun n ↦
-    memWkp_of_contDiffOn ((φ n).contDiff.contDiffOn.of_le (by exact_mod_cast le_top))
-      fun j _ ↦ (memLp_iteratedFDeriv_testFunction (μ := μ) (φ n) j).restrict _
-  refine mem_closure_of_tendsto (f := fun n ↦ WkpSpace.ofMemWkp (hφ n)) (b := atTop) ?_
-    (Eventually.of_forall fun n ↦ ⟨φ n, coeFn_ofMemWkp _⟩)
-  rw [WkpSpace.tendsto_iff_eLpNorm]
-  intro j hj
-  refine (hlim j hj).congr fun n ↦ eLpNorm_congr_ae ?_
-  filter_upwards [weakIteratedFDeriv_congr_ae (j := j) (coeFn_ofMemWkp (hφ n)),
-    weakIteratedFDeriv_ae_eq_iteratedFDeriv (μ := μ) (Ω := Ω)
-      ((φ n).contDiff.contDiffOn.of_le (by exact_mod_cast le_top) : ContDiffOn ℝ k (φ n) Ω) hj]
-    with x h1 h2
-  rw [h1, h2]
+  have hφ : ∀ n, ContDiffOn ℝ k (φ n) Ω := fun n ↦
+    (φ n).contDiff.contDiffOn.of_le (by exact_mod_cast le_top)
+  exact mem_closure_of_tendsto_iteratedFDeriv hφ (fun n ↦ memWkp_of_contDiffOn (hφ n) fun j _ ↦
+    (memLp_iteratedFDeriv_testFunction (μ := μ) (φ n) j).restrict _)
+    (fun n ↦ ⟨φ n, coeFn_ofMemWkp _⟩) hlim
 
 /-- **Approximation up to the boundary on Lipschitz domains**, bundled form. -/
 theorem WkpSpace.dense_setOf_testFunction_of_hasLipschitzBoundary (hp : p ≠ ⊤)

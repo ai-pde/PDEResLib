@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.GuoMacroRows
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.MacroRows
 
 /-! # Density cancellation in the Guo interaction on macroscopic inputs -/
 

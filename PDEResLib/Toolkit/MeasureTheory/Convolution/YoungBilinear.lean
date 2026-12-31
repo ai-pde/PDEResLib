@@ -1,12 +1,14 @@
-import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInequality
+import Mathlib.Analysis.Convolution
+import Mathlib.MeasureTheory.Integral.MeanInequalities
+import Mathlib.MeasureTheory.Measure.Haar.Unique
 
 /-!
 # Young's convolution inequality for vector-valued functions and bilinear pairings
 
-`Convolution/YoungInequality.lean` proves Young's inequality for real-valued functions and the
-pairing `ContinuousLinearMap.lsmul ℝ ℝ`. Here we extend it to Mathlib's general convolution
-`k ⋆[L, μ] f = ∫ L (k t) (f (· − t)) dμ(t)` for an arbitrary continuous bilinear map
-`L : E →L[ℝ] F →L[ℝ] E'`, at the price of the factor `‖L‖`:
+Let `G` be a finite-dimensional real normed space with an additive Haar measure `μ`. Young's
+inequality is proved for Mathlib's general convolution `k ⋆[L, μ] f = ∫ L (k t) (f (· − t)) dμ(t)`
+with an arbitrary continuous bilinear map `L : E →L[ℝ] F →L[ℝ] E'`, with the factor `‖L‖`. The
+real-valued case is in `YoungInequality.lean`.
 
 * `YoungConvolution.eLpNorm_convolution_le_bilin` — for `p, r, q ∈ [1, ∞]` with
   `1/p + 1/r = 1 + 1/q`, `‖k ⋆[L] f‖_{L^q} ≤ ‖L‖ ‖k‖_{L^r} ‖f‖_{L^p}`;
@@ -18,7 +20,10 @@ pairing `ContinuousLinearMap.lsmul ℝ ℝ`. Here we extend it to Mathlib's gene
 The proofs only use the pointwise bound `‖(k ⋆[L] f)(x)‖ₑ ≤ ‖L‖ₑ ∫⁻ ‖k(t)‖ₑ ‖f(x − t)‖ₑ dt`
 (`enorm_convolution_le_bilin`) and the `ℝ≥0∞`-valued positive Young inequality
 `YoungConvolution.lintegral_rpow_lintegral_mul_le` (finite exponents), resp. Hölder and the
-translation invariance of `μ` (endpoints).
+translation invariance of `μ` (endpoints). The positive inequality is the three-factor Hölder
+inequality (`ENNReal.lintegral_prod_norm_pow_le`) applied pointwise to
+`K(t) F(x−t) = (K(t)^r F(x−t)^p)^{1/q} (K(t)^r)^{1/r−1/q} (F(x−t)^p)^{1/p−1/q}`, followed by Tonelli
+and translation invariance.
 -/
 
 open MeasureTheory ENNReal Filter
@@ -28,6 +33,130 @@ namespace YoungConvolution
 
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] [MeasurableSpace G] [BorelSpace G]
   [FiniteDimensional ℝ G] (μ : Measure G) [μ.IsAddHaarMeasure]
+
+/-! ### The positive convolution -/
+
+/-- The pointwise three-factor Hölder inequality behind Young's inequality. -/
+theorem lintegral_mul_le_rpow {K F : G → ℝ≥0∞} (hK : AEMeasurable K μ)
+    (hF : AEMeasurable F μ) {p r q : ℝ} (hp : 1 ≤ p) (hr : 1 ≤ r) (hq : 0 < q)
+    (hpqr : 1 / p + 1 / r = 1 + 1 / q) (x : G) :
+    ∫⁻ t, K t * F (x - t) ∂μ ≤
+      (∫⁻ t, K t ^ r * F (x - t) ^ p ∂μ) ^ (1 / q) * (∫⁻ t, K t ^ r ∂μ) ^ (1 / r - 1 / q) *
+        (∫⁻ t, F t ^ p ∂μ) ^ (1 / p - 1 / q) := by
+  have hp0 : 0 < p := by linarith
+  have hr0 : 0 < r := by linarith
+  have hp1 : 1 / p ≤ 1 := by rw [div_le_one hp0]; exact hp
+  have hr1 : 1 / r ≤ 1 := by rw [div_le_one hr0]; exact hr
+  have hw1 : 0 ≤ 1 / q := by positivity
+  have hw2 : 0 ≤ 1 / r - 1 / q := by linarith
+  have hw3 : 0 ≤ 1 / p - 1 / q := by linarith
+  have hFx : AEMeasurable (fun t ↦ F (x - t)) μ :=
+    hF.comp_quasiMeasurePreserving (Measure.measurePreserving_sub_left μ x).quasiMeasurePreserving
+  -- the pointwise factorization
+  have hfac : ∀ t, K t * F (x - t) =
+      (K t ^ r * F (x - t) ^ p) ^ (1 / q) * (K t ^ r) ^ (1 / r - 1 / q) *
+        (F (x - t) ^ p) ^ (1 / p - 1 / q) := by
+    intro t
+    rw [ENNReal.mul_rpow_of_nonneg _ _ hw1, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
+      ← ENNReal.rpow_mul, ← ENNReal.rpow_mul]
+    have e1 : K t ^ (r * (1 / q)) * F (x - t) ^ (p * (1 / q)) * K t ^ (r * (1 / r - 1 / q)) *
+        F (x - t) ^ (p * (1 / p - 1 / q)) =
+        (K t ^ (r * (1 / q)) * K t ^ (r * (1 / r - 1 / q))) *
+          (F (x - t) ^ (p * (1 / q)) * F (x - t) ^ (p * (1 / p - 1 / q))) := by ring
+    rw [e1, ← ENNReal.rpow_add_of_nonneg _ _ (by positivity) (by positivity),
+      ← ENNReal.rpow_add_of_nonneg _ _ (by positivity) (by positivity)]
+    have e2 : r * (1 / q) + r * (1 / r - 1 / q) = 1 := by field_simp; ring
+    have e3 : p * (1 / q) + p * (1 / p - 1 / q) = 1 := by field_simp; ring
+    rw [e2, e3, ENNReal.rpow_one, ENNReal.rpow_one]
+  -- generalized Hölder with three factors
+  set f3 : Fin 3 → G → ℝ≥0∞ :=
+    ![fun t ↦ K t ^ r * F (x - t) ^ p, fun t ↦ K t ^ r, fun t ↦ F (x - t) ^ p] with hf3
+  set w3 : Fin 3 → ℝ := ![1 / q, 1 / r - 1 / q, 1 / p - 1 / q] with hw3def
+  have hmeas : ∀ i ∈ (Finset.univ : Finset (Fin 3)), AEMeasurable (f3 i) μ := by
+    intro i _
+    fin_cases i
+    · exact (hK.pow_const r).mul (hFx.pow_const p)
+    · exact hK.pow_const r
+    · exact hFx.pow_const p
+  have hsum : ∑ i ∈ (Finset.univ : Finset (Fin 3)), w3 i = 1 := by
+    rw [Fin.sum_univ_three]
+    simp only [hw3def, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons, Matrix.tail_cons]
+    linarith
+  have hnn : ∀ i ∈ (Finset.univ : Finset (Fin 3)), 0 ≤ w3 i := by
+    intro i _
+    fin_cases i
+    · exact hw1
+    · exact hw2
+    · exact hw3
+  have h := ENNReal.lintegral_prod_norm_pow_le (μ := μ) Finset.univ hmeas hsum hnn
+  rw [Fin.prod_univ_three] at h
+  simp only [hf3, hw3def, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.head_cons, Matrix.tail_cons] at h
+  have hFint : ∫⁻ t, F (x - t) ^ p ∂μ = ∫⁻ t, F t ^ p ∂μ :=
+    lintegral_sub_left_eq_self (fun t ↦ F t ^ p) x
+  rw [hFint] at h
+  calc ∫⁻ t, K t * F (x - t) ∂μ
+      = ∫⁻ t, (K t ^ r * F (x - t) ^ p) ^ (1 / q) * (K t ^ r) ^ (1 / r - 1 / q) *
+          (F (x - t) ^ p) ^ (1 / p - 1 / q) ∂μ := lintegral_congr hfac
+    _ ≤ _ := by
+        refine le_trans (le_of_eq ?_) h
+        refine lintegral_congr fun t ↦ ?_
+        simp only [Fin.prod_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
+          Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+
+/-- The `L^q` bound for the positive convolution `x ↦ ∫⁻ K(t) F(x − t) dt` of two nonnegative
+functions (the integrated form of Young's inequality):
+`∫⁻ (∫⁻ K(t) F(x−t) dt)^q dx ≤ (∫⁻ K^r)^{q/r} (∫⁻ F^p)^{q/p}`. -/
+theorem lintegral_rpow_lintegral_mul_le {K F : G → ℝ≥0∞} (hK : AEMeasurable K μ)
+    (hF : AEMeasurable F μ) {p r q : ℝ} (hp : 1 ≤ p) (hr : 1 ≤ r) (hq : 0 < q)
+    (hpqr : 1 / p + 1 / r = 1 + 1 / q) :
+    ∫⁻ x, (∫⁻ t, K t * F (x - t) ∂μ) ^ q ∂μ ≤
+      (∫⁻ t, K t ^ r ∂μ) ^ (q / r) * (∫⁻ t, F t ^ p ∂μ) ^ (q / p) := by
+  have hp0 : 0 < p := by linarith
+  have hr0 : 0 < r := by linarith
+  have hp1 : 1 / p ≤ 1 := by rw [div_le_one hp0]; exact hp
+  have hr1 : 1 / r ≤ 1 := by rw [div_le_one hr0]; exact hr
+  have hw2 : 0 ≤ 1 / r - 1 / q := by linarith
+  have hw3 : 0 ≤ 1 / p - 1 / q := by linarith
+  set A := ∫⁻ t, K t ^ r ∂μ with hA
+  set B := ∫⁻ t, F t ^ p ∂μ with hB
+  set C := A ^ ((1 / r - 1 / q) * q) * B ^ ((1 / p - 1 / q) * q) with hC
+  have hpt : ∀ x, (∫⁻ t, K t * F (x - t) ∂μ) ^ q ≤ (∫⁻ t, K t ^ r * F (x - t) ^ p ∂μ) * C := by
+    intro x
+    have h1 := lintegral_mul_le_rpow μ hK hF hp hr hq hpqr x
+    have h2 := ENNReal.rpow_le_rpow h1 hq.le
+    refine h2.trans (le_of_eq ?_)
+    rw [ENNReal.mul_rpow_of_nonneg _ _ hq.le, ENNReal.mul_rpow_of_nonneg _ _ hq.le,
+      ← ENNReal.rpow_mul, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul, one_div_mul_cancel hq.ne',
+      ENNReal.rpow_one, hC, mul_assoc]
+  have hprod : AEMeasurable (fun z : G × G ↦ K z.2 ^ r * F (z.1 - z.2) ^ p) (μ.prod μ) :=
+    (hK.comp_snd.pow_const r).mul
+      ((hF.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub μ μ)).pow_const p)
+  have hdouble : ∫⁻ x, ∫⁻ t, K t ^ r * F (x - t) ^ p ∂μ ∂μ = A * B := by
+    rw [lintegral_lintegral_swap hprod]
+    have : ∀ t, ∫⁻ x, K t ^ r * F (x - t) ^ p ∂μ = K t ^ r * B := by
+      intro t
+      have hm : AEMeasurable (fun x ↦ F (x - t) ^ p) μ :=
+        (hF.comp_quasiMeasurePreserving
+          (measurePreserving_sub_right μ t).quasiMeasurePreserving).pow_const p
+      rw [lintegral_const_mul'' _ hm, hB, lintegral_sub_right_eq_self (fun x ↦ F x ^ p) t]
+    simp_rw [this]
+    rw [lintegral_mul_const'' _ (hK.pow_const r)]
+  calc ∫⁻ x, (∫⁻ t, K t * F (x - t) ∂μ) ^ q ∂μ
+      ≤ ∫⁻ x, (∫⁻ t, K t ^ r * F (x - t) ^ p ∂μ) * C ∂μ := lintegral_mono hpt
+    _ = (∫⁻ x, ∫⁻ t, K t ^ r * F (x - t) ^ p ∂μ ∂μ) * C :=
+        lintegral_mul_const'' _ hprod.lintegral_prod_right'
+    _ = A * B * C := by rw [hdouble]
+    _ = A ^ (q / r) * B ^ (q / p) := by
+        rw [hC]
+        have e1 : A * B * (A ^ ((1 / r - 1 / q) * q) * B ^ ((1 / p - 1 / q) * q)) =
+            (A ^ (1 : ℝ) * A ^ ((1 / r - 1 / q) * q)) *
+              (B ^ (1 : ℝ) * B ^ ((1 / p - 1 / q) * q)) := by
+          rw [ENNReal.rpow_one, ENNReal.rpow_one]; ring
+        rw [e1, ← ENNReal.rpow_add_of_nonneg _ _ zero_le_one (by positivity),
+          ← ENNReal.rpow_add_of_nonneg _ _ zero_le_one (by positivity)]
+        congr 2 <;> (field_simp; ring)
 
 variable {E F E' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
   [NormedSpace ℝ F] [NormedAddCommGroup E'] [NormedSpace ℝ E'] (L : E →L[ℝ] F →L[ℝ] E')

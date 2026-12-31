@@ -127,28 +127,40 @@ theorem IsParabolicPucciSuper.mono_rhs (hu : IsParabolicPucciSuper lam Lam f U u
     dsimp only at h1 ⊢
     linarith [hfg z hz]⟩
 
+/-- A function is a viscosity supersolution if and only if its negative is a subsolution of the dual
+equation. -/
+theorem isParabolicViscositySuper_iff_neg :
+    IsParabolicViscositySuper G U u ↔
+      IsParabolicViscositySub (fun M z ↦ -G (-M) z) U fun z ↦ -u z := by
+  have hd : ∀ φ : ℝ × (𝔼 d) → ℝ, ∀ z, timeDeriv (fun y ↦ -φ y) z = -timeDeriv φ z := fun φ z ↦ by
+    simpa using timeDeriv_const_mul_add φ (-1) 0 z
+  constructor
+  · refine fun hu ↦ ⟨hu.1.neg, fun z hz φ hφ he hle ↦ ?_⟩
+    have h := hu.2 z hz (fun y ↦ -φ y) hφ.neg (by simp [← he])
+      (hle.mono fun y hy ht ↦ by linarith [hy ht])
+    rw [spaceHessian_neg, hd] at h
+    dsimp only
+    linarith
+  · refine fun hu ↦ ⟨by simpa using hu.1.neg, fun z hz φ hφ he hle ↦ ?_⟩
+    have h := hu.2 z hz (fun y ↦ -φ y) hφ.neg (by simpa using he) (by simpa using hle)
+    dsimp only at h
+    rw [spaceHessian_neg, neg_neg, hd] at h
+    linarith
+
+/-- A function is a viscosity subsolution if and only if its negative is a supersolution of the dual
+equation. -/
+theorem isParabolicViscositySub_iff_neg :
+    IsParabolicViscositySub G U u ↔
+      IsParabolicViscositySuper (fun M z ↦ -G (-M) z) U fun z ↦ -u z := by
+  simp only [isParabolicViscositySuper_iff_neg, neg_neg]
+
 /-- `−u` is a supersolution for `f` if and only if `u` is a subsolution for `−f`. -/
 theorem isParabolicPucciSuper_neg_iff :
     IsParabolicPucciSuper lam Lam f U u ↔
       IsParabolicPucciSub lam Lam (fun z ↦ -f z) U (fun z ↦ -u z) := by
-  have ht : ∀ (φ : ℝ × (𝔼 d) → ℝ) z, timeDeriv (fun y ↦ -φ y) z = -timeDeriv φ z := fun φ z ↦
-    deriv.fun_neg
-  constructor
-  · rintro ⟨hc, hu⟩
-    refine ⟨hc.neg, fun z hz φ hφ he hle ↦ ?_⟩
-    have h1 := hu z hz (fun y ↦ -φ y) hφ.neg (by rw [← he, neg_neg])
-      (hle.mono fun y hy h ↦ by linarith [hy h])
-    dsimp only at h1 ⊢
-    rw [spaceHessian_neg, ht, pucciMinus_eq_neg_pucciPlus, neg_neg] at h1
-    linarith
-  · rintro ⟨hc, hu⟩
-    refine ⟨hc.neg.congr fun z _ ↦ by simp, fun z hz φ hφ he hle ↦ ?_⟩
-    have h1 := hu z hz (fun y ↦ -φ y) hφ.neg (by simp [he])
-      (hle.mono fun y hy h ↦ by simpa using hy h)
-    dsimp only at h1 ⊢
-    rw [spaceHessian_neg, ht] at h1
-    rw [pucciMinus_eq_neg_pucciPlus]
-    linarith
+  unfold IsParabolicPucciSuper IsParabolicPucciSub
+  rw [isParabolicViscositySuper_iff_neg]
+  simp only [pucciMinus_eq_neg_pucciPlus, neg_neg, neg_sub, sub_neg_eq_add, add_comm]
 
 /-- `u` is a subsolution for `f` if and only if `−u` is a supersolution for `−f`. -/
 theorem isParabolicPucciSub_neg_iff :
@@ -191,6 +203,10 @@ theorem contDiff_parabolicMap (z₀ : ℝ × 𝔼 d) (r : ℝ) {n : WithTop ℕ�
     ContDiff ℝ n (parabolicMap z₀ r) := by
   unfold parabolicMap
   fun_prop
+
+/-- The parabolic affine map with scale `1` is a translation. -/
+theorem parabolicMap_one (z₀ : ℝ × 𝔼 d) : parabolicMap z₀ 1 = (· + z₀) := by
+  ext z <;> simp [parabolicMap, add_comm]
 
 /-- **Parabolic affine changes of variables** in a viscosity supersolution, with a multiple. -/
 theorem IsParabolicViscositySuper.comp_affine (hu : IsParabolicViscositySuper G U u)

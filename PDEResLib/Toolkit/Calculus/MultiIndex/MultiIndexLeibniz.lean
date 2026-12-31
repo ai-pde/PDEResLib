@@ -257,138 +257,7 @@ theorem eq_zero_of_order_eq_zero {α : Fin n → ℕ} (h : order α = 0) : α = 
   funext j
   exact (Finset.sum_eq_zero_iff.mp h) j (Finset.mem_univ j)
 
-/-! ### The Leibniz formula -/
-
-/-- Leibniz's formula as an equality of functions, by induction on the order `|α|`. -/
-theorem multiDeriv_mul_of_order {u v : E → ℝ} (hu : ContDiff ℝ ∞ u) (hv : ContDiff ℝ ∞ v) :
-    ∀ m : ℕ, ∀ α : Fin n → ℕ, order α = m →
-      multiDeriv α (fun y ↦ u y * v y) = fun x ↦
-        ∑ β ∈ Finset.Iic α, (multiChoose α β : ℝ) * multiDeriv β u x * multiDeriv (α - β) v x := by
-  intro m
-  induction m with
-  | zero =>
-    intro α hα
-    rw [eq_zero_of_order_eq_zero hα]
-    funext x
-    have h0 : Finset.Iic (0 : Fin n → ℕ) = {0} := by
-      rw [show (0 : Fin n → ℕ) = ⊥ from rfl]
-      exact Finset.Iic_bot
-    simp [h0]
-  | succ m ih =>
-    intro α hα
-    obtain ⟨i, hi⟩ := exists_ne_zero_of_order_ne_zero (by omega : order α ≠ 0)
-    set α' := Function.update α i (α i - 1) with hα'
-    have hαα' : α' + Pi.single i 1 = α := update_add_single hi
-    have hord : order α' = m := by
-      have := order_add_single α' i
-      rw [hαα'] at this
-      omega
-    have hIH := ih α' hord
-    rw [← hαα', multiDeriv_add_single (hu.mul hv) α' i, hIH]
-    funext x
-    -- differentiability of the summands
-    have hdu : ∀ β, Differentiable ℝ (multiDeriv β u) := fun β ↦
-      differentiable_of_contDiff_top (contDiff_multiDeriv hu β)
-    have hdv : ∀ β, Differentiable ℝ (multiDeriv β v) := fun β ↦
-      differentiable_of_contDiff_top (contDiff_multiDeriv hv β)
-    rw [pd_finset_sum (Finset.Iic α')
-      (fun β y ↦ (multiChoose α' β : ℝ) * multiDeriv β u y * multiDeriv (α' - β) v y)
-      (fun β _ ↦ (((hdu β).const_mul _).mul (hdv _)).differentiableAt) i]
-    -- product rule in each summand, and `∂ᵢ D^β = D^{β + eᵢ}`
-    have hterm : ∀ β ∈ Finset.Iic α',
-        pd i (fun y ↦ (multiChoose α' β : ℝ) * multiDeriv β u y * multiDeriv (α' - β) v y) x =
-          (multiChoose α' β : ℝ) * multiDeriv (β + Pi.single i 1) u x * multiDeriv (α' - β) v x +
-          (multiChoose α' β : ℝ) * multiDeriv β u x *
-            multiDeriv (α' + Pi.single i 1 - β) v x := by
-      intro β hβ
-      have hβ' : β ≤ α' := Finset.mem_Iic.mp hβ
-      have hsub : α' - β + Pi.single i 1 = α' + Pi.single i 1 - β := by
-        funext j
-        simp only [Pi.sub_apply, Pi.add_apply]
-        have := Pi.le_def.mp hβ' j
-        omega
-      rw [pd_const_mul_mul _ ((hdu β).differentiableAt) ((hdv _).differentiableAt) i,
-        ← multiDeriv_add_single hu β i, ← multiDeriv_add_single hv (α' - β) i, hsub]
-    rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib]
-    -- Pascal's rule on the right-hand side
-    have hpascal : ∀ γ ∈ Finset.Iic (α' + Pi.single i 1),
-        (multiChoose (α' + Pi.single i 1) γ : ℝ) * multiDeriv γ u x *
-            multiDeriv (α' + Pi.single i 1 - γ) v x =
-          (if γ i = 0 then (0 : ℝ) else (multiChoose α' (γ - Pi.single i 1) : ℝ)) *
-              multiDeriv γ u x * multiDeriv (α' + Pi.single i 1 - γ) v x +
-            (multiChoose α' γ : ℝ) * multiDeriv γ u x *
-              multiDeriv (α' + Pi.single i 1 - γ) v x := by
-      intro γ _
-      rw [multiChoose_add_single, Nat.cast_add, Nat.cast_ite, Nat.cast_zero, add_mul, add_mul]
-    rw [Finset.sum_congr rfl hpascal, Finset.sum_add_distrib]
-    have hsubset : Finset.Iic α' ⊆ Finset.Iic (α' + Pi.single i 1) := by
-      intro β hβ
-      rw [Finset.mem_Iic] at hβ ⊢
-      intro j
-      exact le_trans (hβ j) (Nat.le_add_right _ _)
-    congr 1
-    · -- the `D^{β + eᵢ} u` terms: shift `β ↦ β + eᵢ`
-      have hR1 : ∑ γ ∈ Finset.Iic (α' + Pi.single i 1),
-          (if γ i = 0 then (0 : ℝ) else (multiChoose α' (γ - Pi.single i 1) : ℝ)) *
-            multiDeriv γ u x * multiDeriv (α' + Pi.single i 1 - γ) v x =
-          ∑ γ ∈ (Finset.Iic (α' + Pi.single i 1)).filter (fun γ ↦ γ i ≠ 0),
-            (multiChoose α' (γ - Pi.single i 1) : ℝ) * multiDeriv γ u x *
-              multiDeriv (α' + Pi.single i 1 - γ) v x := by
-        rw [Finset.sum_filter]
-        refine Finset.sum_congr rfl fun γ _ ↦ ?_
-        by_cases h0 : γ i = 0 <;> simp [h0]
-      rw [hR1]
-      refine Finset.sum_nbij' (fun β ↦ β + Pi.single i 1) (fun γ ↦ γ - Pi.single i 1)
-        ?_ ?_ ?_ ?_ ?_
-      · intro β hβ
-        rw [Finset.mem_Iic, Pi.le_def] at hβ
-        refine Finset.mem_filter.mpr ⟨Finset.mem_Iic.mpr (Pi.le_def.mpr fun j ↦ ?_), by simp⟩
-        simp only [Pi.add_apply]
-        exact Nat.add_le_add_right (hβ j) _
-      · intro γ hγ
-        obtain ⟨hγ, hγi⟩ := Finset.mem_filter.mp hγ
-        rw [Finset.mem_Iic, Pi.le_def] at hγ ⊢
-        intro j
-        have := hγ j
-        by_cases hj : j = i
-        · subst hj
-          simp only [Pi.add_apply, Pi.single_eq_same, Pi.sub_apply] at this ⊢
-          omega
-        · simp only [Pi.sub_apply, Pi.add_apply, Pi.single_eq_of_ne hj, add_zero,
-            Nat.sub_zero] at this ⊢
-          exact this
-      · intro β _
-        exact add_tsub_cancel_right β _
-      · intro γ hγ
-        obtain ⟨-, hγi⟩ := Finset.mem_filter.mp hγ
-        funext j
-        by_cases hj : j = i
-        · subst hj
-          simp only [Pi.add_apply, Pi.sub_apply, Pi.single_eq_same]
-          omega
-        · simp [hj]
-      · intro β _
-        rw [add_tsub_cancel_right, add_tsub_add_eq_tsub_right]
-    · -- the `D^{α' + eᵢ - β} v` terms: extend the sum to `Iic (α' + eᵢ)`
-      refine Finset.sum_subset hsubset fun γ _ hγ ↦ ?_
-      rw [multiChoose_eq_zero_of_not_le (fun h ↦ hγ (Finset.mem_Iic.mpr h))]
-      simp
-
-/-- **Leibniz's formula** (Evans, Chapter 1, Problem 4). For smooth `u v : ℝⁿ → ℝ` and every
-multi-index `α`,
-
-`D^α (u v) = ∑_{β ≤ α} binom(α, β) D^β u D^{α - β} v`. -/
-theorem multiDeriv_mul {u v : E → ℝ} (hu : ContDiff ℝ ∞ u) (hv : ContDiff ℝ ∞ v)
-    (α : Fin n → ℕ) (x : E) :
-    multiDeriv α (fun y ↦ u y * v y) x =
-      ∑ β ∈ Finset.Iic α, (multiChoose α β : ℝ) * multiDeriv β u x * multiDeriv (α - β) v x :=
-  congrFun (multiDeriv_mul_of_order hu hv (order α) α rfl) x
-
 /-! ### The inductive step of the Leibniz formula, abstractly -/
-
-/-- `|α − β| ≤ |α|`. -/
-theorem order_tsub_le (α β : Fin n → ℕ) : order (α - β) ≤ order α :=
-  Finset.sum_le_sum fun _ _ ↦ Nat.sub_le _ _
 
 /-- **Inductive step of the Leibniz formula**, abstracted from the derivatives: for families
 `a b : (Fin n → ℕ) → R` (`a β` playing the role of `D^β u`, `b γ` of `D^γ v`), the two sums
@@ -470,6 +339,67 @@ theorem sum_multiChoose_mul_add_single {R : Type*} [CommSemiring R] (a b : (Fin 
       · simp [hj]
     · intro β _
       rw [add_tsub_cancel_right, add_tsub_add_eq_tsub_right]
+
+/-! ### The Leibniz formula -/
+
+/-- Leibniz's formula as an equality of functions, by induction on the order `|α|`. -/
+theorem multiDeriv_mul_of_order {u v : E → ℝ} (hu : ContDiff ℝ ∞ u) (hv : ContDiff ℝ ∞ v) :
+    ∀ m : ℕ, ∀ α : Fin n → ℕ, order α = m →
+      multiDeriv α (fun y ↦ u y * v y) = fun x ↦
+        ∑ β ∈ Finset.Iic α, (multiChoose α β : ℝ) * multiDeriv β u x * multiDeriv (α - β) v x := by
+  intro m
+  induction m with
+  | zero =>
+    intro α hα
+    rw [eq_zero_of_order_eq_zero hα]
+    funext x
+    have h0 : Finset.Iic (0 : Fin n → ℕ) = {0} := by
+      rw [show (0 : Fin n → ℕ) = ⊥ from rfl]
+      exact Finset.Iic_bot
+    simp [h0]
+  | succ m ih =>
+    intro α hα
+    obtain ⟨i, hi⟩ := exists_ne_zero_of_order_ne_zero (by omega : order α ≠ 0)
+    set α' := Function.update α i (α i - 1) with hα'
+    have hαα' : α' + Pi.single i 1 = α := update_add_single hi
+    have hord : order α' = m := by
+      have := order_add_single α' i
+      rw [hαα'] at this
+      omega
+    have hIH := ih α' hord
+    rw [← hαα', multiDeriv_add_single (hu.mul hv) α' i, hIH]
+    funext x
+    -- differentiability of the summands
+    have hdu : ∀ β, Differentiable ℝ (multiDeriv β u) := fun β ↦
+      differentiable_of_contDiff_top (contDiff_multiDeriv hu β)
+    have hdv : ∀ β, Differentiable ℝ (multiDeriv β v) := fun β ↦
+      differentiable_of_contDiff_top (contDiff_multiDeriv hv β)
+    rw [pd_finset_sum (Finset.Iic α')
+      (fun β y ↦ (multiChoose α' β : ℝ) * multiDeriv β u y * multiDeriv (α' - β) v y)
+      (fun β _ ↦ (((hdu β).const_mul _).mul (hdv _)).differentiableAt) i]
+    have hterm : ∀ β ∈ Finset.Iic α',
+        pd i (fun y ↦ (multiChoose α' β : ℝ) * multiDeriv β u y * multiDeriv (α' - β) v y) x =
+          (multiChoose α' β : ℝ) * multiDeriv β u x * multiDeriv (α' - β + Pi.single i 1) v x +
+          (multiChoose α' β : ℝ) * multiDeriv (β + Pi.single i 1) u x *
+            multiDeriv (α' - β) v x := fun β _ ↦ by
+      rw [pd_const_mul_mul _ ((hdu β).differentiableAt) ((hdv _).differentiableAt) i,
+        ← multiDeriv_add_single hu β i, ← multiDeriv_add_single hv (α' - β) i, add_comm]
+    rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib]
+    exact sum_multiChoose_mul_add_single (fun β ↦ multiDeriv β u x) (fun β ↦ multiDeriv β v x) α' i
+
+/-- **Leibniz's formula** (Evans, Chapter 1, Problem 4). For smooth `u v : ℝⁿ → ℝ` and every
+multi-index `α`,
+
+`D^α (u v) = ∑_{β ≤ α} binom(α, β) D^β u D^{α - β} v`. -/
+theorem multiDeriv_mul {u v : E → ℝ} (hu : ContDiff ℝ ∞ u) (hv : ContDiff ℝ ∞ v)
+    (α : Fin n → ℕ) (x : E) :
+    multiDeriv α (fun y ↦ u y * v y) x =
+      ∑ β ∈ Finset.Iic α, (multiChoose α β : ℝ) * multiDeriv β u x * multiDeriv (α - β) v x :=
+  congrFun (multiDeriv_mul_of_order hu hv (order α) α rfl) x
+
+/-- `|α − β| ≤ |α|`. -/
+theorem order_tsub_le (α β : Fin n → ℕ) : order (α - β) ≤ order α :=
+  Finset.sum_le_sum fun _ _ ↦ Nat.sub_le _ _
 
 /-! ### Compact support -/
 

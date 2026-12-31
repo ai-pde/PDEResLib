@@ -16,7 +16,6 @@ affine changes of variables, multiples and the subtraction of quadratic polynomi
 
 ## Main results
 
-* `isViscositySuper_iff_neg`: supersolutions and subsolutions of the dual equation.
 * `IsOperatorSolution.comp_affine`: affine changes of variables and multiples.
 * `IsOperatorSolution.sub_quadPoly`: subtraction of a quadratic polynomial.
 * `IsOperatorSolution.eq_zero_of_contDiffAt`: the equation where the solution is of class `C²`.
@@ -45,49 +44,6 @@ structure IsOperatorSolution (G : Matrix (Fin d) (Fin d) ℝ → E → ℝ) (Ω 
   sub : IsViscositySub G Ω u
   /-- The inequality `G(D²u, x) ≤ 0`. -/
   super : IsViscositySuper G Ω u
-
-/-- A function is a viscosity supersolution if and only if its negative is a subsolution of the dual
-equation. -/
-theorem isViscositySuper_iff_neg :
-    IsViscositySuper G Ω u ↔ IsViscositySub (fun M x ↦ -G (-M) x) Ω fun x ↦ -u x := by
-  constructor
-  · refine fun hu ↦ ⟨hu.1.neg, fun x hx φ hφ he hle ↦ ?_⟩
-    have h := hu.2 x hx (fun y ↦ -φ y) hφ.neg (by simp [← he]) (hle.mono fun y hy ↦ by linarith)
-    dsimp only at h ⊢
-    rw [hessian_neg] at h
-    linarith
-  · refine fun hu ↦ ⟨by simpa using hu.1.neg, fun x hx φ hφ he hle ↦ ?_⟩
-    have h := hu.2 x hx (fun y ↦ -φ y) hφ.neg (by simpa using he) (by simpa using hle)
-    dsimp only at h
-    rw [hessian_neg, neg_neg] at h
-    linarith
-
-/-- **An affine change of variables** in a viscosity subsolution, with a multiple. -/
-theorem IsViscositySub.comp_affine (hu : IsViscositySub G Ω u) (z : E) {c r : ℝ} (hc : 0 < c)
-    (hr : 0 < r) :
-    IsViscositySub (fun M x ↦ c * r ^ 2 * G ((c * r ^ 2)⁻¹ • M) (z + r • x))
-      ((fun x ↦ z + r • x) ⁻¹' Ω) fun x ↦ c * u (z + r • x) := by
-  have hmaps : MapsTo (fun x ↦ z + r • x) ((fun x ↦ z + r • x) ⁻¹' Ω) Ω := fun _ hx ↦ hx
-  refine ⟨continuousOn_const.mul (hu.1.comp (by fun_prop) hmaps), fun x₀ hx₀ φ hφ he hle ↦ ?_⟩
-  have hA : ∀ y, z + r • (r⁻¹ • y + -(r⁻¹ • z)) = y := fun y ↦ by
-    simp [smul_add, smul_smul, hr.ne']
-  have hA0 : r⁻¹ • (z + r • x₀) + -(r⁻¹ • z) = x₀ := by
-    simp [smul_add, smul_smul, hr.ne']
-  have hAc : Continuous fun y ↦ r⁻¹ • y + -(r⁻¹ • z) := by fun_prop
-  have hφ' : ContDiffAt ℝ 2 φ (r⁻¹ • (z + r • x₀) + -(r⁻¹ • z)) := by rwa [hA0]
-  have hψ : ContDiffAt ℝ 2 (fun y ↦ c⁻¹ * φ (r⁻¹ • y + -(r⁻¹ • z)) + 0) (z + r • x₀) :=
-    (contDiffAt_const.mul (ContDiffAt.comp (f := fun y ↦ r⁻¹ • y + -(r⁻¹ • z)) _ hφ'
-      (by fun_prop))).add contDiffAt_const
-  have hlim : Tendsto (fun y ↦ r⁻¹ • y + -(r⁻¹ • z)) (𝓝 (z + r • x₀)) (𝓝 x₀) :=
-    hAc.tendsto' _ _ hA0
-  have h := hu.2 _ (hmaps hx₀) _ hψ
-    (by simp only [hA0, add_zero] at he ⊢; rw [← he, inv_mul_cancel_left₀ hc.ne'])
-    ((hlim.eventually hle).mono fun y hy ↦ by
-      simp only [hA, add_zero] at hy ⊢
-      rwa [le_inv_mul_iff₀ hc])
-  rw [hessian_const_mul_add (fun y ↦ φ (r⁻¹ • y + -(r⁻¹ • z))), hessian_comp_smul_add, hA0,
-    smul_smul, inv_pow, ← mul_inv] at h
-  exact mul_nonneg (by positivity) h
 
 /-- The Hessian of a quadratic polynomial. -/
 theorem hessian_quadPoly (z : E) (c : ℝ) (l : E →L[ℝ] ℝ) (B : E →L[ℝ] E →L[ℝ] ℝ) (x : E) :

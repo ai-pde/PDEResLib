@@ -182,21 +182,10 @@ theorem exists_quadratic_improvement (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl 
     rw [hJ, one_mul]
     exact norm_inner_le_norm a b
   -- the radius
-  obtain ⟨θ, hθ, hθ2, hθK⟩ : ∃ θ : ℝ, 0 < θ ∧ θ < 1 / 2 ∧ K * θ ^ (2 + α₀) ≤ θ ^ (2 + α) / 3 := by
-    have h1 : Tendsto (fun θ : ℝ ↦ K * θ ^ (α₀ - α)) (𝓝[>] 0) (𝓝 0) := by
-      have h2 : Continuous fun θ : ℝ ↦ K * θ ^ (α₀ - α) :=
-        continuous_const.mul (Real.continuous_rpow_const (sub_nonneg.2 hαα.le))
-      exact tendsto_nhdsWithin_of_tendsto_nhds
-        (h2.tendsto' _ _ (by simp [Real.zero_rpow (sub_pos.2 hαα).ne']))
-    obtain ⟨θ, h2, h3, h4⟩ := ((h1.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 3))).and
-      ((Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1 / 2)))).exists
-    refine ⟨θ, h3, h4, ?_⟩
-    have h5 : θ ^ (2 + α₀) = θ ^ (α₀ - α) * θ ^ (2 + α) := by
-      rw [← Real.rpow_add h3]
-      ring_nf
-    have h6 : 0 < θ ^ (2 + α) := Real.rpow_pos_of_pos h3 _
-    rw [h5, ← mul_assoc]
-    nlinarith
+  obtain ⟨θ, hθ, hθ2, hθK⟩ : ∃ θ : ℝ, 0 < θ ∧ θ < 1 / 2 ∧
+      K * θ ^ (2 + α₀) ≤ 1 / 3 * θ ^ (2 + α) :=
+    exists_mul_rpow_le_mul_rpow (by linarith) K (by norm_num) (by norm_num)
+  rw [one_div_mul_eq_div] at hθK
   by_contra hcon
   have h0 : (0 : EuclideanSpace ℝ (Fin d)) ∈ ball (0 : EuclideanSpace ℝ (Fin d)) 1 :=
     mem_ball_self one_pos

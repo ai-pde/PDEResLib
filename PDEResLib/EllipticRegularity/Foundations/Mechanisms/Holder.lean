@@ -74,19 +74,14 @@ theorem nonneg_of_ae_abs_le {u : X → ℝ} {M : ℝ}
   obtain ⟨y, hy⟩ := hM.exists
   exact (abs_nonneg _).trans hy
 
-/-- **Unit-scale dichotomy**: if `|w| ≤ 1` on `Q_1(o)`, either `w ≤ 0` or `−w ≤ 0` on half of
-`Q_1(o)`, so the measure-to-pointwise estimate gives `w ≤ 1 − θ` or `−w ≤ 1 − θ` on `Q_{1/2}(o)`. -/
-theorem unit_dichotomy {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInvariantClass G S) {μ₀ θ : ℝ}
-    (hμ₀' : μ₀ ≤ 1 / 2) (hMP : MeasureToPointwise G S μ₀ θ) {w : X → ℝ}
-    (hw : w ∈ S G.origin 1) (h1 : ∀ᵐ y ∂μ.restrict (G.cyl G.origin 1), w y ≤ 1 ∧ -w y ≤ 1) :
-    (∀ᵐ y ∂μ.restrict (G.cyl G.origin (1 / 2)), w y ≤ 1 - θ) ∨
-      ∀ᵐ y ∂μ.restrict (G.cyl G.origin (1 / 2)), -w y ≤ 1 - θ := by
+/-- **Half of the measure**: if `μ₀ ≤ 1/2`, either `w ≤ 0` or `−w ≤ 0` on the fraction `μ₀` of
+`Q_1(o)`. -/
+theorem le_measure_nonpos_or_le_measure_nonneg {μ₀ : ℝ} (hμ₀' : μ₀ ≤ 1 / 2) (w : X → ℝ) :
+    ENNReal.ofReal μ₀ * μ (G.cyl G.origin 1) ≤ μ {y | y ∈ G.cyl G.origin 1 ∧ w y ≤ 0} ∨
+      ENNReal.ofReal μ₀ * μ (G.cyl G.origin 1) ≤ μ {y | y ∈ G.cyl G.origin 1 ∧ -w y ≤ 0} := by
+  by_contra! h
+  obtain ⟨hA, hB⟩ := h
   set Q := G.cyl G.origin 1
-  by_cases hA : ENNReal.ofReal μ₀ * μ Q ≤ μ {y | y ∈ Q ∧ w y ≤ 0}
-  · exact .inl (hMP w hw (h1.mono fun _ h ↦ h.1) hA)
-  by_cases hB : ENNReal.ofReal μ₀ * μ Q ≤ μ {y | y ∈ Q ∧ -w y ≤ 0}
-  · exact .inr (hMP _ (hS.neg _ _ w hw) (h1.mono fun _ h ↦ h.2) hB)
-  exfalso
   have hcov : μ Q ≤ μ {y | y ∈ Q ∧ w y ≤ 0} + μ {y | y ∈ Q ∧ -w y ≤ 0} :=
     (measure_mono fun y hy ↦ by
       rcases le_total (w y) 0 with h | h
@@ -95,9 +90,20 @@ theorem unit_dichotomy {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInvarian
     calc ENNReal.ofReal μ₀ + ENNReal.ofReal μ₀ ≤ ENNReal.ofReal (1 / 2) + ENNReal.ofReal (1 / 2) :=
           add_le_add (ENNReal.ofReal_le_ofReal hμ₀') (ENNReal.ofReal_le_ofReal hμ₀')
       _ = 1 := by rw [← ENNReal.ofReal_add (by norm_num) (by norm_num)]; norm_num
-  have := hcov.trans_lt (ENNReal.add_lt_add (not_le.mp hA) (not_le.mp hB))
+  have := hcov.trans_lt (ENNReal.add_lt_add hA hB)
   rw [← add_mul] at this
   exact (this.trans_le (mul_le_of_le_one_left' h2)).false
+
+/-- **Unit-scale dichotomy**: if `|w| ≤ 1` on `Q_1(o)`, either `w ≤ 0` or `−w ≤ 0` on half of
+`Q_1(o)`, so the measure-to-pointwise estimate gives `w ≤ 1 − θ` or `−w ≤ 1 − θ` on `Q_{1/2}(o)`. -/
+theorem unit_dichotomy {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInvariantClass G S) {μ₀ θ : ℝ}
+    (hμ₀' : μ₀ ≤ 1 / 2) (hMP : MeasureToPointwise G S μ₀ θ) {w : X → ℝ}
+    (hw : w ∈ S G.origin 1) (h1 : ∀ᵐ y ∂μ.restrict (G.cyl G.origin 1), w y ≤ 1 ∧ -w y ≤ 1) :
+    (∀ᵐ y ∂μ.restrict (G.cyl G.origin (1 / 2)), w y ≤ 1 - θ) ∨
+      ∀ᵐ y ∂μ.restrict (G.cyl G.origin (1 / 2)), -w y ≤ 1 - θ := by
+  rcases le_measure_nonpos_or_le_measure_nonneg (G := G) hμ₀' w with hA | hB
+  · exact .inl (hMP w hw (h1.mono fun _ h ↦ h.1) hA)
+  · exact .inr (hMP _ (hS.neg _ _ w hw) (h1.mono fun _ h ↦ h.2) hB)
 
 /-- **One step of oscillation decay**: if `a ≤ u ≤ b` on `Q_r(z)`, then on `Q_{r/2}(z)` the
 function `u` lies between `a' ≤ b'` with `b' − a' ≤ (1 − θ/2)(b − a)`. -/

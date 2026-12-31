@@ -11,6 +11,7 @@ nonlocal operator `I`, and collects the order properties of elliptic operators u
 * `IsNonlocalUpperSub σ I f Ω u`: upper semicontinuous viscosity subsolutions of `I u ≥ f` in `Ω`.
 * `IsNonlocalLowerSuper σ I f Ω u`: lower semicontinuous viscosity supersolutions of `I u ≤ f`.
 * `IsTranslationInvariant I`: the operator commutes with translations.
+* `HasTranslationModulus σ I Ω ω`: the operator commutes with translations by `a` up to `ω(|a|)`.
 
 ## Main results
 
@@ -42,6 +43,13 @@ variable {σ lam Lam : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
 /-- Operators commuting with translations: `I (v(· + a))(x) = I v(x + a)`. -/
 def IsTranslationInvariant (I : (E → ℝ) → E → ℝ) : Prop :=
   ∀ (v : E → ℝ) (a x : E), I (fun y ↦ v (y + a)) x = I v (x + a)
+
+/-- **Operators which almost commute with translations** in `Ω`: `|I (v(· + a))(x) − I v(x + a)|` is
+at most `ω(|a|)`, uniformly in `v`, with `ω(t) → 0` for `t → 0`. An example is the infimum of
+translation invariant operators plus equicontinuous functions of `x`. -/
+def HasTranslationModulus (σ : ℝ) (I : (E → ℝ) → E → ℝ) (Ω : Set E) (ω : ℝ → ℝ) : Prop :=
+  Filter.Tendsto ω (nhds 0) (nhds 0) ∧ ∀ x ∈ Ω, ∀ a : E, x + a ∈ Ω → ∀ v : E → ℝ,
+    IsNonlocalAdmissible σ v (x + a) → |I (fun y ↦ v (y + a)) x - I v (x + a)| ≤ ω ‖a‖
 
 open Classical in
 /-- **Upper semicontinuous viscosity subsolutions** `I u ≥ f` in `Ω`. -/
@@ -147,6 +155,23 @@ theorem IsTranslationInvariant.neg (h : IsTranslationInvariant I) :
     IsTranslationInvariant fun v x ↦ -I (fun y ↦ -v y) x := fun v a x ↦ by
   beta_reduce
   rw [h (fun y ↦ -v y) a x]
+
+/-- Translation invariant operators have the modulus zero. -/
+theorem IsTranslationInvariant.hasTranslationModulus (h : IsTranslationInvariant I) (σ : ℝ)
+    (Ω : Set E) : HasTranslationModulus σ I Ω fun _ ↦ 0 :=
+  ⟨tendsto_const_nhds, fun x _ a _ v _ ↦ by rw [h v a x, sub_self, abs_zero]⟩
+
+/-- The reflected operator `v ↦ −I(−v)` has the same modulus. -/
+theorem HasTranslationModulus.neg {ω : ℝ → ℝ} (h : HasTranslationModulus σ I Ω ω) :
+    HasTranslationModulus σ (fun v x ↦ -I (fun y ↦ -v y) x) Ω ω :=
+  ⟨h.1, fun x hx a hxa v hv ↦ by
+    have := h.2 x hx a hxa (fun y ↦ -v y) hv.neg
+    rwa [neg_sub_neg, abs_sub_comm]⟩
+
+/-- The modulus on smaller sets. -/
+theorem HasTranslationModulus.mono {ω : ℝ → ℝ} (h : HasTranslationModulus σ I Ω ω) {Ω' : Set E}
+    (hΩ : Ω' ⊆ Ω) : HasTranslationModulus σ I Ω' ω :=
+  ⟨h.1, fun x hx a hxa ↦ h.2 x (hΩ hx) a (hΩ hxa)⟩
 
 /-- A translation invariant operator is constant at the function `0`. -/
 theorem IsTranslationInvariant.apply_zero (h : IsTranslationInvariant I) (x : E) :

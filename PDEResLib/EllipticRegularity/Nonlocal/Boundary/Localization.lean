@@ -45,12 +45,13 @@ theorem IsNonlocalLowerSuper.mono (h : IsNonlocalLowerSuper σ I f Ω u) {Ω' : 
   ⟨h.1, h.2.1.mono hΩ, fun x hx N hN hxN hNΩ φ hφ hM hφx hle ↦
     (h.2.2 x (hΩ hx) N hN hxN (hNΩ.trans hΩ) φ hφ hM hφx hle).trans (hg x hx)⟩
 
-/-- **Dilations of subsolutions**, for operators which are homogeneous of order `σ`. -/
+/-- **Dilations of subsolutions**: `J` is the operator `I` in the dilated variables. For `J = I` the
+operator is homogeneous of order `σ`. -/
 theorem IsNonlocalUpperSub.comp_affine (hσ : 0 ≤ σ) (hu : IsNonlocalUpperSub σ I f Ω u) (a : E)
-    {r : ℝ} (hr : 0 < r)
-    (hI : ∀ (v : E → ℝ) (z : E), I (fun y ↦ v (a + r • y)) z = r ^ σ * I v (a + r • z))
+    {r : ℝ} (hr : 0 < r) {J : (E → ℝ) → E → ℝ}
+    (hI : ∀ (v : E → ℝ) (z : E), J (fun y ↦ v (a + r • y)) z = r ^ σ * I v (a + r • z))
     {Ω' : Set E} (hΩ : ∀ z ∈ Ω', a + r • z ∈ Ω) :
-    IsNonlocalUpperSub σ I (fun z ↦ r ^ σ * f (a + r • z)) Ω' fun z ↦ u (a + r • z) := by
+    IsNonlocalUpperSub σ J (fun z ↦ r ^ σ * f (a + r • z)) Ω' fun z ↦ u (a + r • z) := by
   classical
   refine ⟨hu.1.comp_affine hσ a hr, fun x hx c hc ↦ ?_,
     fun x hx N hN hxN hNΩ φ hφ ⟨M, hM⟩ hφx hφu ↦ ?_⟩
@@ -77,13 +78,14 @@ theorem IsNonlocalUpperSub.comp_affine (hσ : 0 ≤ σ) (hu : IsNonlocalUpperSub
     rw [← hI, ← h2] at h3
     exact h3
 
-/-- **Dilations of supersolutions**, for operators which are homogeneous of order `σ`. -/
+/-- **Dilations of supersolutions**: `J` is the operator `I` in the dilated variables. For `J = I`
+the operator is homogeneous of order `σ`. -/
 theorem IsNonlocalLowerSuper.comp_affine (hσ : 0 ≤ σ) (hu : IsNonlocalLowerSuper σ I f Ω u) (a : E)
-    {r : ℝ} (hr : 0 < r)
-    (hI : ∀ (v : E → ℝ) (z : E), I (fun y ↦ v (a + r • y)) z = r ^ σ * I v (a + r • z))
+    {r : ℝ} (hr : 0 < r) {J : (E → ℝ) → E → ℝ}
+    (hI : ∀ (v : E → ℝ) (z : E), J (fun y ↦ v (a + r • y)) z = r ^ σ * I v (a + r • z))
     {Ω' : Set E} (hΩ : ∀ z ∈ Ω', a + r • z ∈ Ω) :
-    IsNonlocalLowerSuper σ I (fun z ↦ r ^ σ * f (a + r • z)) Ω' fun z ↦ u (a + r • z) := by
-  have h1 := (hu.neg.comp_affine hσ a hr (fun v z ↦ by
+    IsNonlocalLowerSuper σ J (fun z ↦ r ^ σ * f (a + r • z)) Ω' fun z ↦ u (a + r • z) := by
+  have h1 := (hu.neg.comp_affine hσ a hr (J := fun v x ↦ -J (fun y ↦ -v y) x) (fun v z ↦ by
     rw [hI (fun y ↦ -v y) z, mul_neg]) hΩ).neg
   simpa using h1
 

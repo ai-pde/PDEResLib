@@ -1,5 +1,5 @@
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.Hypocoercivity.GuoModeCoupling
-import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.Hypocoercivity.GuoModeCollisionBounds
+import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.Hypocoercivity.ModeCoupling
+import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Linearized.Hypocoercivity.ModeCollisionBounds
 
 /-! # Linearized Boltzmann mode dissipation from the abstract entropy estimate -/
 
@@ -15,20 +15,20 @@ open KineticTheory.Boltzmann.Hypocoercivity
 open NonCutoff
 
 /-- At nonzero frequency the normalized Guo correction controls all macroscopic coefficients. -/
-theorem guoModeRate_pos {ξ : Vel 3} (hξ : ξ ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
-    0 < guoModeRate ξ δ := by
+theorem modeRate_pos {ξ : Vel 3} (hξ : ξ ≠ 0) {δ : ℝ} (hδ : 0 < δ) :
+    0 < modeRate ξ δ := by
   have hN : (∑ j : Fin 3, ξ j ^ 2) = ‖ξ‖ ^ 2 := by
     rw [PiLp.norm_sq_eq_of_L2]
     simp only [Real.norm_eq_abs, sq_abs]
-  unfold guoModeRate
+  unfold modeRate
   rw [hN]
-  exact mul_pos (guoModeWeight_pos ξ)
+  exact mul_pos (modeWeight_pos ξ)
     (div_pos (mul_pos (pow_pos (norm_pos_iff.mpr hξ) _) (lt_min hδ zero_lt_one)) (by norm_num))
 
 /-- The off-diagonal bound for the concrete linearized collision action and microscopic
 transport. The collision and transport estimates use their respective Dirichlet and weighted
 velocity norms. -/
-theorem exists_guoModeCoupling_le {K : CollisionKernel 3} {s γ : ℝ}
+theorem exists_modeCoupling_le {K : CollisionKernel 3} {s γ : ℝ}
     (hK : IsPowerLawNonCutoff K s γ) (ξ : Vel 3) (δ p : ℝ) (hp : p ≤ 0) :
     ∃ C₁ CM : ℝ, 0 ≤ C₁ ∧ 0 ≤ CM ∧ ∀ f : (modeTransport ξ).domain, ∀ {l},
       IsModeCollisionAction K f l →
@@ -36,24 +36,24 @@ theorem exists_guoModeCoupling_le {K : CollisionKernel 3} {s γ : ℝ}
       let g := modeTransport ξ f -
         modeTransport ξ ⟨P f, modeMacroSpace_le_transportDomain ξ
           (modeMacroSpace.starProjection_apply_mem f)⟩
-      ‖guoModeMicro ξ δ (l - g)‖ + ‖(guoModeMacro ξ δ + (guoModeMacro ξ δ).adjoint) g‖ ≤
+      ‖modeMicro ξ δ (l - g)‖ + ‖(modeMacro ξ δ + (modeMacro ξ δ).adjoint) g‖ ≤
         C₁ * Real.sqrt (modeCollisionDissipation K f) + CM * modeMicroscopicSeminorm p hp f := by
-  obtain ⟨C₁, hC₁, hC⟩ := exists_norm_guoModeInteraction_collision_le hK ξ δ
-  obtain ⟨CM, hCM, hM⟩ := exists_guoModeTransportCoupling_le ξ δ p hp
+  obtain ⟨C₁, hC₁, hC⟩ := exists_norm_modeInteraction_collision_le hK ξ δ
+  obtain ⟨CM, hCM, hM⟩ := exists_modeTransportCoupling_le ξ δ p hp
   refine ⟨C₁, CM, hC₁, hCM, fun f l hl ↦ ?_⟩
   dsimp only
   let g := modeTransport ξ f -
     modeTransport ξ ⟨modeMacroSpace.starProjection f, modeMacroSpace_le_transportDomain ξ
       (modeMacroSpace.starProjection_apply_mem f)⟩
-  have h₁ : guoModeMicro ξ δ l = guoModeInteraction ξ δ l := by
-    simp only [guoModeMicro, ContinuousLinearMap.comp_apply, sub_apply,
+  have h₁ : modeMicro ξ δ l = modeInteraction ξ δ l := by
+    simp only [modeMicro, ContinuousLinearMap.comp_apply, sub_apply,
       ContinuousLinearMap.id_apply, hl.starProjection_eq_zero hK, sub_zero]
-  have h₂ := norm_sub_le (guoModeMicro ξ δ l) (guoModeMicro ξ δ g)
+  have h₂ := norm_sub_le (modeMicro ξ δ l) (modeMicro ξ δ g)
   rw [h₁] at h₂
-  have h₃ : ‖guoModeMicro ξ δ g‖ + ‖(guoModeMacro ξ δ + (guoModeMacro ξ δ).adjoint) g‖ ≤
+  have h₃ : ‖modeMicro ξ δ g‖ + ‖(modeMacro ξ δ + (modeMacro ξ δ).adjoint) g‖ ≤
       CM * modeMicroscopicSeminorm p hp f := hM f
   have h₄ := hC hl
-  change ‖guoModeMicro ξ δ (l - g)‖ + ‖(guoModeMacro ξ δ + (guoModeMacro ξ δ).adjoint) g‖ ≤ _
+  change ‖modeMicro ξ δ (l - g)‖ + ‖(modeMacro ξ δ + (modeMacro ξ δ).adjoint) g‖ ≤ _
   rw [map_sub, h₁]
   linarith only [h₂, h₃, h₄]
 
@@ -67,11 +67,11 @@ private theorem mul_le_of_le_div_succ {x a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b
 /-- For each nonzero frequency, the homogeneous linearized equation dissipates both
 the weighted microscopic mode and the macroscopic projection in the modified energy of
 the Guo rows. The entropy is equivalent to the ordinary velocity Hilbert norm squared. -/
-theorem exists_guoMode_modifiedEntropy_dissipation {K : CollisionKernel 3} {s γ : ℝ}
+theorem exists_mode_modifiedEntropy_dissipation {K : CollisionKernel 3} {s γ : ℝ}
     (hK : IsPowerLawNonCutoff K s γ) (hsoft : γ + 2 * s ≤ 0) {ξ : Vel 3} (hξ : ξ ≠ 0)
     {δ : ℝ} (hδ : 0 < δ) :
     ∃ ε lm : ℝ, 0 < ε ∧ 0 < lm ∧
-      let Q := (guoModeMicro ξ δ).modifiedEntropyOperator (guoModeMacro ξ δ) ε
+      let Q := (modeMicro ξ δ).modifiedEntropyOperator (modeMacro ξ δ) ε
       (∀ f : VelocityMode, (1 / 4 : ℝ) * ‖f‖ ^ 2 ≤ ⟪Q f, f⟫ ∧
         ⟪Q f, f⟫ ≤ (3 / 4 : ℝ) * ‖f‖ ^ 2) ∧
       ∀ f : (modeTransport ξ).domain, ∀ {l},
@@ -80,20 +80,20 @@ theorem exists_guoMode_modifiedEntropy_dissipation {K : CollisionKernel 3} {s γ
         ⟪Q g, (f : VelocityMode)⟫ + ⟪Q f, g⟫ ≤
           -(lm * modeMicroscopicSeminorm ((γ + 2 * s) / 2)
               (div_nonpos_of_nonpos_of_nonneg hsoft zero_le_two) f ^ 2 +
-            ε * (guoModeRate ξ δ / 2) * ‖modeMacroSpace.starProjection f‖ ^ 2) := by
+            ε * (modeRate ξ δ / 2) * ‖modeMacroSpace.starProjection f‖ ^ 2) := by
   let p := (γ + 2 * s) / 2
   let hp : p ≤ 0 := div_nonpos_of_nonpos_of_nonneg hsoft zero_le_two
-  let A := guoModeMicro ξ δ
-  let C := guoModeMacro ξ δ
+  let A := modeMicro ξ δ
+  let C := modeMacro ξ δ
   let m := modeMicroscopicSeminorm p hp
-  let k := ‖guoModeInteraction ξ δ‖
-  let b := ‖weightedModeMacroTransport ξ (-p)‖ * ‖weightedGuoModeInteraction ξ δ p‖
-  let c := ‖weightedModeMacroTransport ξ 0‖ * ‖weightedGuoModeInteraction ξ δ p‖
-  let LM := guoModeRate ξ δ
-  have hLM : 0 < LM := guoModeRate_pos hξ hδ
-  have hA := guoMode_isHypocoerciveCompensator ξ hδ.le p hp
+  let k := ‖modeInteraction ξ δ‖
+  let b := ‖weightedModeMacroTransport ξ (-p)‖ * ‖weightedModeInteraction ξ δ p‖
+  let c := ‖weightedModeMacroTransport ξ 0‖ * ‖weightedModeInteraction ξ δ p‖
+  let LM := modeRate ξ δ
+  have hLM : 0 < LM := modeRate_pos hξ hδ
+  have hA := mode_isHypocoerciveCompensator ξ hδ.le p hp
   obtain ⟨lm₀, hlm, hMicro⟩ := exists_modeMicroscopicSeminorm_le_dissipation hK hsoft
-  obtain ⟨C₁, CM, hC₁, hCM, hCoupling⟩ := exists_guoModeCoupling_le hK ξ δ p hp
+  obtain ⟨C₁, CM, hC₁, hCM, hCoupling⟩ := exists_modeCoupling_le hK ξ δ p hp
   let Z := CM + c
   let r := (LM / 2) / (Z + 1)
   let r₁ := (LM / 2) / (C₁ + 1)

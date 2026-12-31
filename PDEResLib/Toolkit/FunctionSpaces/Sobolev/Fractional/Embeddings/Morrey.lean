@@ -221,23 +221,11 @@ theorem exists_fracDiffENorm_top_le_univ (hp : 1 ≤ p) (hp' : p ≠ ∞) (hτn 
         (by norm_num), mul_comm (k : ℝ), Real.rpow_mul (by norm_num), Real.rpow_natCast,
         ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow (by positivity)]
       ring
-    have hsum : ∀ N : ℕ, edist (a N) (a 0) ≤
-        C₁ * ENNReal.ofReal (r ^ α) * S * ∑ k ∈ Finset.range N, ρ ^ k := fun N ↦ by
-      induction N with
-      | zero => simp
-      | succ N ih =>
-        rw [Finset.sum_range_succ, mul_add]
-        exact (edist_triangle _ (a N) _).trans (add_le_add (hstep N) ih |>.trans_eq
-          (add_comm _ _))
-    have hbound : ∀ N : ℕ, edist (a N) (a 0) ≤ C₂ * ENNReal.ofReal (r ^ α) * S := fun N ↦
-      (hsum N).trans (by
-        rw [mul_right_comm C₁ (1 - ρ)⁻¹, mul_right_comm (C₁ * _) (1 - ρ)⁻¹,
-          ← ENNReal.tsum_geometric]
-        gcongr
-        exact sum_le_tsum _)
     have ha0 : a 0 = ⨍ z in closedBall x r, g z ∂μ := by simp [ha]
-    rw [← ha0]
-    exact le_of_tendsto' (hlim.edist tendsto_const_nhds) hbound
+    rw [← ha0, edist_comm]
+    refine (edist_le_of_edist_le_geometric_of_tendsto₀ ρ _
+      (fun k ↦ (edist_comm _ _).trans_le (hstep k)) hlim).trans_eq ?_
+    rw [div_eq_mul_inv]; ring
   rw [fracDiffENorm_top_le_iff (hg.aestronglyMeasurable.restrict.fracDiffQuot _ _)]
   have hL' : ∀ᵐ x ∂μ.restrict univ, ∀ r : ℝ, 0 < r →
       edist (g x) (⨍ z in closedBall x r, g z ∂μ) ≤ C₂ * ENNReal.ofReal (r ^ α) * S := by

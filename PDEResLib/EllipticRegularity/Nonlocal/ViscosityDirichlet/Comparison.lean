@@ -6,7 +6,9 @@ import PDEResLib.EllipticRegularity.Nonlocal.ViscosityDirichlet.Difference
 nonpositive outside `Ω` satisfies `w ≤ C C₀`: at a positive maximum the function drops by its
 maximum for all displacements which leave `Ω`. With the equation for differences this gives the
 comparison principle for translation invariant elliptic operators, with a stability estimate in the
-right-hand side.
+right-hand side. The theorems with the ending `_of_modulus` are for operators which commute with
+translations up to a modulus of continuity, such as infima of translation invariant operators plus
+functions of `x`.
 
 ## Main results
 
@@ -112,6 +114,33 @@ theorem exists_le_of_isNonlocalUpperSub_nonlocalPucciPlus (hd : 0 < d) (hσ0 : 0
   have h4 : w x₀ ≤ κ⁻¹ * C₀ := by rwa [inv_mul_eq_div, le_div_iff₀ hκ0, mul_comm]
   linarith
 
+/-- **Comparison with different right-hand sides**, for operators which almost commute with
+translations. Let `Ω ⊆ B_R(a)` be open, `I u ≥ f` and `I v ≤
+g` in `Ω` with `g ≤ f + C₀`, and `u ≤ v` outside `Ω`. Then `u ≤ v + C C₀`, with `C` independent of
+`Ω`, `I`, `u`, `v`. -/
+theorem exists_le_add_of_isNonlocalUpperSub_of_modulus (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2)
+    (hl : 0 < lam) (hlL : lam ≤ Lam) {R : ℝ} (hR : 0 < R) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (a : E) (Ω : Set E) (I : (E → ℝ) → E → ℝ) (ω : ℝ → ℝ) (f g u v : E → ℝ)
+      (C₀ : ℝ),
+      0 ≤ C₀ → IsOpen Ω → Ω ⊆ ball a R → IsNonlocalElliptic σ lam Lam Ω I →
+      HasTranslationModulus σ I Ω ω → ContinuousOn f Ω → ContinuousOn g Ω →
+      (∀ x ∈ Ω, g x ≤ f x + C₀) → IsNonlocalUpperSub σ I f Ω u → IsNonlocalLowerSuper σ I g Ω v →
+      UpperSemicontinuousOn u (closure Ω) → LowerSemicontinuousOn v (closure Ω) →
+      (∀ x ∉ Ω, u x ≤ v x) → ∀ x, u x ≤ v x + C * C₀ := by
+  obtain ⟨C, hC, h⟩ :=
+    exists_le_of_isNonlocalUpperSub_nonlocalPucciPlus (d := d) hd hσ0 hσ hl hlL hR
+  refine ⟨C, hC, fun a Ω I ω f g u v C₀ hC₀ hΩ hΩR hI hT hf hg hfg hu hv huc hvc hout x ↦ ?_⟩
+  have h1 := hu.sub_isNonlocalLowerSuper_of_modulus hd hσ0 hσ hl.le hlL hI hT hΩ hf hg hv
+  have h2 : IsNonlocalUpperSub σ (nonlocalPucciPlus σ lam Lam) (fun _ ↦ -C₀) Ω
+      (fun x ↦ u x - v x) :=
+    ⟨h1.1, h1.2.1, fun x hx N hN hxN hNΩ φ hφ hM hφx hle ↦
+      le_trans (by linarith [hfg x hx]) (h1.2.2 x hx N hN hxN hNΩ φ hφ hM hφx hle)⟩
+  have h3 : UpperSemicontinuousOn (fun x ↦ u x - v x) (closure Ω) := by
+    have h1 : UpperSemicontinuousOn (fun x ↦ -v x) (closure Ω) := fun x hx c hc ↦
+      (hvc x hx (-c) (neg_lt_of_neg_lt hc)).mono fun y hy ↦ neg_lt_of_neg_lt hy
+    simpa only [sub_eq_add_neg] using huc.add h1
+  linarith [h a Ω _ C₀ hC₀ hΩ hΩR h2 h3 (fun x hx ↦ sub_nonpos.2 (hout x hx)) x]
+
 /-- **Comparison with different right-hand sides.** Let `Ω ⊆ B_R(a)` be open, `I u ≥ f` and `I v ≤
 g` in `Ω` with `g ≤ f + C₀`, and `u ≤ v` outside `Ω`. Then `u ≤ v + C C₀`, with `C` independent of
 `Ω`, `I`, `u`, `v`. -/
@@ -123,19 +152,23 @@ theorem exists_le_add_of_isNonlocalUpperSub (hd : 0 < d) (hσ0 : 0 < σ) (hσ : 
       (∀ x ∈ Ω, g x ≤ f x + C₀) → IsNonlocalUpperSub σ I f Ω u → IsNonlocalLowerSuper σ I g Ω v →
       UpperSemicontinuousOn u (closure Ω) → LowerSemicontinuousOn v (closure Ω) →
       (∀ x ∉ Ω, u x ≤ v x) → ∀ x, u x ≤ v x + C * C₀ := by
-  obtain ⟨C, hC, h⟩ :=
-    exists_le_of_isNonlocalUpperSub_nonlocalPucciPlus (d := d) hd hσ0 hσ hl hlL hR
-  refine ⟨C, hC, fun a Ω I f g u v C₀ hC₀ hΩ hΩR hI hT hf hg hfg hu hv huc hvc hout x ↦ ?_⟩
-  have h1 := hu.sub_isNonlocalLowerSuper hd hσ0 hσ hl.le hlL hI hT hΩ hf hg hv
-  have h2 : IsNonlocalUpperSub σ (nonlocalPucciPlus σ lam Lam) (fun _ ↦ -C₀) Ω
-      (fun x ↦ u x - v x) :=
-    ⟨h1.1, h1.2.1, fun x hx N hN hxN hNΩ φ hφ hM hφx hle ↦
-      le_trans (by linarith [hfg x hx]) (h1.2.2 x hx N hN hxN hNΩ φ hφ hM hφx hle)⟩
-  have h3 : UpperSemicontinuousOn (fun x ↦ u x - v x) (closure Ω) := by
-    have h1 : UpperSemicontinuousOn (fun x ↦ -v x) (closure Ω) := fun x hx c hc ↦
-      (hvc x hx (-c) (neg_lt_of_neg_lt hc)).mono fun y hy ↦ neg_lt_of_neg_lt hy
-    simpa only [sub_eq_add_neg] using huc.add h1
-  linarith [h a Ω _ C₀ hC₀ hΩ hΩR h2 h3 (fun x hx ↦ sub_nonpos.2 (hout x hx)) x]
+  obtain ⟨C, hC, h⟩ := exists_le_add_of_isNonlocalUpperSub_of_modulus (d := d) hd hσ0 hσ hl hlL hR
+  exact ⟨C, hC, fun a Ω I f g u v C₀ hC₀ hΩ hΩR hI hT ↦
+    h a Ω I _ f g u v C₀ hC₀ hΩ hΩR hI (hT.hasTranslationModulus σ Ω)⟩
+
+/-- **The comparison principle** for elliptic nonlocal operators which almost commute with
+translations, on bounded open sets: a subsolution and a supersolution of `I u = f` with `u ≤ v`
+outside `Ω` satisfy `u ≤ v`. -/
+theorem IsNonlocalUpperSub.le_of_isNonlocalLowerSuper_of_modulus (hd : 0 < d) (hσ0 : 0 < σ)
+    (hσ : σ < 2) (hl : 0 < lam) (hlL : lam ≤ Lam) (hI : IsNonlocalElliptic σ lam Lam Ω I)
+    {ω : ℝ → ℝ} (hT : HasTranslationModulus σ I Ω ω) (hΩ : IsOpen Ω) (hΩb : Bornology.IsBounded Ω)
+    (hf : ContinuousOn f Ω) (hu : IsNonlocalUpperSub σ I f Ω u)
+    (hv : IsNonlocalLowerSuper σ I f Ω v) (huc : UpperSemicontinuousOn u (closure Ω))
+    (hvc : LowerSemicontinuousOn v (closure Ω)) (hout : ∀ x ∉ Ω, u x ≤ v x) (x : E) :
+    u x ≤ v x := by
+  obtain ⟨R, hR, hΩR⟩ := hΩb.subset_ball_lt 0 0
+  obtain ⟨C, -, h⟩ := exists_le_add_of_isNonlocalUpperSub_of_modulus (d := d) hd hσ0 hσ hl hlL hR
+  simpa using h 0 Ω I ω f f u v 0 le_rfl hΩ hΩR hI hT hf hf (fun x _ ↦ by simp) hu hv huc hvc hout x
 
 /-- **The comparison principle** for translation invariant elliptic nonlocal operators on bounded
 open sets: a subsolution and a supersolution of `I u = f` with `u ≤ v` outside `Ω` satisfy `u ≤ v`.
@@ -146,15 +179,16 @@ theorem IsNonlocalUpperSub.le_of_isNonlocalLowerSuper (hd : 0 < d) (hσ0 : 0 < �
     (hf : ContinuousOn f Ω) (hu : IsNonlocalUpperSub σ I f Ω u)
     (hv : IsNonlocalLowerSuper σ I f Ω v) (huc : UpperSemicontinuousOn u (closure Ω))
     (hvc : LowerSemicontinuousOn v (closure Ω)) (hout : ∀ x ∉ Ω, u x ≤ v x) (x : E) :
-    u x ≤ v x := by
-  obtain ⟨R, hR, hΩR⟩ := hΩb.subset_ball_lt 0 0
-  obtain ⟨C, -, h⟩ := exists_le_add_of_isNonlocalUpperSub (d := d) hd hσ0 hσ hl hlL hR
-  simpa using h 0 Ω I f f u v 0 le_rfl hΩ hΩR hI hT hf hf (fun x _ ↦ by simp) hu hv huc hvc hout x
+    u x ≤ v x :=
+  hu.le_of_isNonlocalLowerSuper_of_modulus hd hσ0 hσ hl hlL hI (hT.hasTranslationModulus σ Ω) hΩ hΩb
+    hf hv huc hvc hout x
 
-/-- **Uniqueness for the Dirichlet problem**: two viscosity solutions of `I u = f` in a bounded open
+/-- **Uniqueness for the Dirichlet problem**, for operators which almost commute with translations:
+two viscosity solutions of `I u = f` in a bounded open
 set `Ω`, continuous on the closure of `Ω`, which agree outside `Ω`, are equal. -/
-theorem IsNonlocalViscSol.eq_of_eqOn_compl (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2) (hl : 0 < lam)
-    (hlL : lam ≤ Lam) (hI : IsNonlocalElliptic σ lam Lam Ω I) (hT : IsTranslationInvariant I)
+theorem IsNonlocalViscSol.eq_of_eqOn_compl_of_modulus (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2)
+    (hl : 0 < lam) (hlL : lam ≤ Lam) (hI : IsNonlocalElliptic σ lam Lam Ω I) {ω : ℝ → ℝ}
+    (hT : HasTranslationModulus σ I Ω ω)
     (hΩ : IsOpen Ω) (hΩb : Bornology.IsBounded Ω) (hf : ContinuousOn f Ω)
     (hu : IsNonlocalViscSol σ I f Ω u) (hv : IsNonlocalViscSol σ I f Ω v)
     (huc : ContinuousOn u (closure Ω)) (hvc : ContinuousOn v (closure Ω)) (hout : EqOn u v Ωᶜ) :
@@ -163,9 +197,20 @@ theorem IsNonlocalViscSol.eq_of_eqOn_compl (hd : 0 < d) (hσ0 : 0 < σ) (hσ : �
   have hu' := isNonlocalViscSol_iff.1 hu
   have hv' := isNonlocalViscSol_iff.1 hv
   exact le_antisymm
-    (hu'.1.le_of_isNonlocalLowerSuper hd hσ0 hσ hl hlL hI hT hΩ hΩb hf hv'.2
+    (hu'.1.le_of_isNonlocalLowerSuper_of_modulus hd hσ0 hσ hl hlL hI hT hΩ hΩb hf hv'.2
       huc.upperSemicontinuousOn hvc.lowerSemicontinuousOn (fun y hy ↦ (hout hy).le) x)
-    (hv'.1.le_of_isNonlocalLowerSuper hd hσ0 hσ hl hlL hI hT hΩ hΩb hf hu'.2
+    (hv'.1.le_of_isNonlocalLowerSuper_of_modulus hd hσ0 hσ hl hlL hI hT hΩ hΩb hf hu'.2
       hvc.upperSemicontinuousOn huc.lowerSemicontinuousOn (fun y hy ↦ (hout hy).ge) x)
+
+/-- **Uniqueness for the Dirichlet problem**: two viscosity solutions of `I u = f` in a bounded open
+set `Ω`, continuous on the closure of `Ω`, which agree outside `Ω`, are equal. -/
+theorem IsNonlocalViscSol.eq_of_eqOn_compl (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2) (hl : 0 < lam)
+    (hlL : lam ≤ Lam) (hI : IsNonlocalElliptic σ lam Lam Ω I) (hT : IsTranslationInvariant I)
+    (hΩ : IsOpen Ω) (hΩb : Bornology.IsBounded Ω) (hf : ContinuousOn f Ω)
+    (hu : IsNonlocalViscSol σ I f Ω u) (hv : IsNonlocalViscSol σ I f Ω v)
+    (huc : ContinuousOn u (closure Ω)) (hvc : ContinuousOn v (closure Ω)) (hout : EqOn u v Ωᶜ) :
+    u = v :=
+  hu.eq_of_eqOn_compl_of_modulus hd hσ0 hσ hl hlL hI (hT.hasTranslationModulus σ Ω) hΩ hΩb hf hv huc
+    hvc hout
 
 end EllipticRegularity

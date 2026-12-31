@@ -171,6 +171,32 @@ theorem exists_tendsto_of_geometric {G : Type*} [NormedAddCommGroup G] [Complete
   rw [div_mul_eq_mul_div]
   gcongr
 
+/-- The limit of symmetric bilinear forms is symmetric. -/
+theorem apply_comm_of_tendsto {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {B : ℕ → X →L[ℝ] X →L[ℝ] ℝ} {B' : X →L[ℝ] X →L[ℝ] ℝ} (hB : ∀ k v w, B k v w = B k w v)
+    (h : Tendsto B atTop (𝓝 B')) (v w : X) : B' v w = B' w v := by
+  have h1 : ∀ v w, Tendsto (fun k ↦ B k v w) atTop (𝓝 (B' v w)) := fun v w ↦
+    ((ContinuousLinearMap.apply ℝ ℝ w).continuous.tendsto _).comp
+      (((ContinuousLinearMap.apply ℝ (X →L[ℝ] ℝ) v).continuous.tendsto _).comp h)
+  refine tendsto_nhds_unique (h1 v w) ?_
+  simpa only [hB _ v w] using h1 w v
+
+/-- A bound of the order `β` for a coefficient of degree `n` gives a bound of the order `β + n`. -/
+theorem mul_pow_le_mul_rpow {x G r β γ : ℝ} {n : ℕ} (hr : 0 < r) (hγ : γ = β + n)
+    (h : x ≤ G * r ^ β) : x * r ^ n ≤ G * r ^ γ := by
+  rw [hγ, Real.rpow_add_natCast hr.ne', ← mul_assoc]
+  gcongr
+
+/-- The bound for a sequence with increments of the size `K r^α`, `r = θ^k`, in one step. -/
+theorem norm_le_of_geometric_step {G : Type*} [NormedAddCommGroup G] {α θ K : ℝ} (hθ : 0 < θ)
+    (hθα : 0 < 1 - θ ^ α) {k : ℕ} {g g' : G}
+    (h0 : ‖g‖ ≤ K / (1 - θ ^ α) * (1 - (θ ^ k) ^ α)) (h : ‖g - g'‖ ≤ K * (θ ^ k) ^ α) :
+    ‖g'‖ ≤ K / (1 - θ ^ α) * (1 - (θ ^ (k + 1)) ^ α) := by
+  refine ((norm_le_norm_add_norm_sub g g').trans (add_le_add h0 h)).trans_eq ?_
+  rw [pow_succ', Real.mul_rpow hθ.le (by positivity)]
+  field_simp
+  ring
+
 /-- **Limits of approximating polynomials.** Let `P_k` be polynomials of degree two whose
 coefficients change from `k` to `k + 1` by at most `K r^{2+α}`, `K r^{1+α}`, `K r^α` with `r = θ^k`,
 and which approximate `u` in `B_r` with the error `r^{2+α}`. Then they converge to a polynomial
@@ -201,44 +227,17 @@ theorem exists_quadPoly_of_geometric {X : Type*} [NormedAddCommGroup X] [NormedS
     have h2 := abs_quadPoly_le (z := (0 : X)) (c := c k - c') (l := l k - l') (B := B k - B')
       (y := x) (r := θ ^ k) (by simpa using hxk)
     rw [← quadPoly_sub, Pi.sub_apply] at h2
-    have h3 : (θ ^ k) ^ (1 + α) * θ ^ k = (θ ^ k) ^ (2 + α) := by
-      rw [show 2 + α = 1 + α + 1 by ring, Real.rpow_add hk (1 + α), Real.rpow_one]
-    have h4 : (θ ^ k) ^ α * (θ ^ k) ^ 2 = (θ ^ k) ^ (2 + α) := by
-      rw [add_comm, Real.rpow_add hk, Real.rpow_two]
     have h5 := hc' k
     rw [Real.norm_eq_abs] at h5
-    have h6 : ‖l k - l'‖ * θ ^ k ≤ G * (θ ^ k) ^ (2 + α) := by
-      rw [← h3, ← mul_assoc]
-      gcongr
-      exact hl' k
-    have h7 : ‖B k - B'‖ * (θ ^ k) ^ 2 ≤ G * (θ ^ k) ^ (2 + α) := by
-      rw [← h4, ← mul_assoc]
-      gcongr
-      exact hB' k
+    have h6 := mul_pow_le_mul_rpow (n := 1) (γ := 2 + α) hk (by push_cast; ring) (hl' k)
+    rw [pow_one] at h6
+    have h7 := mul_pow_le_mul_rpow (n := 2) (γ := 2 + α) hk (by push_cast; ring) (hB' k)
     have h8 : 0 ≤ G * (θ ^ k) ^ (2 + α) := by positivity
     refine (abs_sub_le _ (quadPoly 0 (c k) (l k) (B k) x) _).trans ?_
     linarith
-  refine ⟨c', l', B', fun v w ↦ ?_, by simpa using hB' 0, fun x hx ↦ ?_⟩
-  · have h1 : ∀ v w, Tendsto (fun k ↦ B k v w) atTop (𝓝 (B' v w)) := fun v w ↦
-      ((ContinuousLinearMap.apply ℝ ℝ w).continuous.tendsto _).comp
-        (((ContinuousLinearMap.apply ℝ (X →L[ℝ] ℝ) v).continuous.tendsto _).comp hBt)
-    refine tendsto_nhds_unique (h1 v w) ?_
-    simpa only [hB _ v w] using h1 w v
-  · rcases eq_or_ne x 0 with rfl | hx0
-    · have h1 : Tendsto (fun k : ℕ ↦ (1 + 3 * G) * (θ ^ k) ^ (2 + α)) atTop (𝓝 0) := by
-        simp only [pow_rpow_comm hθ.le]
-        have h2 := (tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity)
-          (Real.rpow_lt_one hθ.le hθ1 (by linarith : 0 < 2 + α))).const_mul (1 + 3 * G)
-        rwa [mul_zero] at h2
-      refine (ge_of_tendsto' h1 fun k ↦ hclose k 0 (by simp) (by simp [hθ.le])).trans ?_
-      positivity
-    · obtain ⟨k, hk1, hk2⟩ := exists_nat_pow_near_of_lt_one (norm_pos_iff.2 hx0) hx.le hθ hθ1
-      refine (hclose k x hx hk2).trans ?_
-      rw [mul_assoc]
-      gcongr
-      rw [← div_eq_inv_mul, le_div_iff₀ (by positivity),
-        ← Real.mul_rpow (by positivity) hθ.le, ← pow_succ]
-      gcongr
+  exact ⟨c', l', B', apply_comm_of_tendsto hB hBt, by simpa using hB' 0, fun x hx ↦
+    le_rpow_of_forall_pow hθ hθ1 (by linarith) (by positivity) (norm_nonneg x) hx.le
+      fun k hk ↦ hclose k x hx hk⟩
 
 /-- **The quadratic polynomial at the origin.** For a solution in the unit ball with `|u| ≤ 1`,
 where `G(0, 0) = 0` and the oscillation of `G` is at most `δ (1 + ‖M‖) |x|^α`, there is a polynomial
@@ -278,20 +277,11 @@ theorem exists_quadratic_approx_origin (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (h
       (div_mul_cancel₀ δ (by positivity : 1 + K / (1 - θ ^ α) ≠ 0)).le (pow_pos hθ k)
       (pow_le_one₀ hθ.le hθ1.le) himp hG hu hosc h1 h2
       (h0.trans (mul_le_of_le_one_right hA (by linarith))) h3
-    refine ⟨(c', l', B'), ⟨h4, h5, ?_, fun x _ hx ↦ ?_⟩, h6, h7, h8⟩
-    · have h10 : B' = P.2.2 + -(P.2.2 - B') := by
-        ext v w
-        simp
-      have h11 : ‖B'‖ ≤ ‖P.2.2‖ + ‖P.2.2 - B'‖ := by
-        conv_lhs => rw [h10]
-        refine (P.2.2.opNorm_add_le _).trans_eq ?_
-        rw [ContinuousLinearMap.opNorm_neg]
-      refine h11.trans ((add_le_add h0 h8).trans_eq ?_)
-      rw [pow_succ', Real.mul_rpow hθ.le (by positivity)]
-      field_simp
-      ring
-    · rw [pow_succ'] at hx ⊢
-      exact h9 x hx
+    have h10 := norm_le_of_geometric_step
+      (G := EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) hθ hθα h0 h8
+    refine ⟨(c', l', B'), ⟨h4, h5, h10, fun x _ hx ↦ ?_⟩, h6, h7, h8⟩
+    rw [pow_succ'] at hx ⊢
+    exact h9 x hx
   choose! next hnext using hstep
   let P : ℕ → T := fun k ↦ Nat.rec (0, 0, 0) (fun k P ↦ next k P) k
   have hP : ∀ k, p k (P k) := fun k ↦ by
@@ -482,15 +472,7 @@ theorem exists_quadratic_approx_of_isHolderOperator (d : ℕ) (hd : 0 < d) {lam 
   obtain ⟨α₀, hα₀, hα₀1, horig⟩ := exists_quadratic_approx_origin d hd hl hlL
   refine ⟨α₀, hα₀, hα₀1, fun α hα hαα L hL ↦ ?_⟩
   obtain ⟨δ, C₀, hδ, hC₀, horig⟩ := horig α hα hαα
-  obtain ⟨ρ, hLρ, hρ, hρ1⟩ : ∃ ρ : ℝ, L * ρ ^ α ≤ δ ∧ 0 < ρ ∧ ρ < 1 / 2 := by
-    have h1 : Continuous fun ρ : ℝ ↦ L * ρ ^ α :=
-      continuous_const.mul (Real.continuous_rpow_const hα.le)
-    have h2 : Tendsto (fun ρ : ℝ ↦ L * ρ ^ α) (𝓝[>] 0) (𝓝 0) :=
-      tendsto_nhdsWithin_of_tendsto_nhds
-        (h1.tendsto' _ _ (by rw [Real.zero_rpow hα.ne', mul_zero]))
-    obtain ⟨ρ, h3, h4⟩ := ((h2.eventually (gt_mem_nhds hδ)).and
-      (Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1 / 2))).exists
-    exact ⟨ρ, le_of_lt h3, h4⟩
+  obtain ⟨ρ, hρ, hρ1, hLρ⟩ := exists_mul_rpow_le_of_pos hα L hδ one_half_pos
   set D := C₀ * (ρ ^ 2)⁻¹ + 1 + C₀ * (ρ ^ (2 + α))⁻¹ with hD
   have hD0 : 0 < D := by positivity
   refine ⟨ρ / 2, D * (1 + 1 / lam + (1 + L / lam) / δ), by positivity, by positivity,

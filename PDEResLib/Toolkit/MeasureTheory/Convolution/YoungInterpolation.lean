@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungBilinear
+import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInequality
 import PDEResLib.Toolkit.MeasureTheory.Integrals.MinkowskiIntegralInequality
 import PDEResLib.Toolkit.HarmonicAnalysis.Interpolation.RieszThorinOperator
 

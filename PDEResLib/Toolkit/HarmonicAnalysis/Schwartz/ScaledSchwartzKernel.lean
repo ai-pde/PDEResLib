@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.FourierTransformSchwartz
-import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungBilinear
+import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInequality
 
 /-!
 # Scaled Schwartz convolution kernels `K_N(x) = N^d (𝓕⁻ m)(N x)`

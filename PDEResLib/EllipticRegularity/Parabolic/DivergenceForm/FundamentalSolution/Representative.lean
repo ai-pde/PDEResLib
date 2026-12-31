@@ -64,18 +64,11 @@ theorem exists_continuousOn_of_forall_nhds [BorelSpace X] [SecondCountableTopolo
   · have h1 : V z ∩ U ∈ 𝓝 z := ((hV z hz).inter hU).mem_nhds ⟨hzV z hz, hz⟩
     have h2 : ContinuousAt (v z) z := (hv z hz).continuousAt ((hV z hz).mem_nhds (hzV z hz))
     exact (h2.congr ((hw hz).symm.eventuallyEq_of_mem h1)).continuousWithinAt
-  · rw [EventuallyEq, ae_restrict_iff' hU.measurableSet, ae_iff]
-    refine measure_null_of_locally_null _ fun z hz ↦ ?_
-    have hzU : z ∈ U := (Classical.not_imp.1 hz).1
-    refine ⟨V z ∩ {y | ¬(y ∈ U → u y = w y)},
-      inter_mem (mem_nhdsWithin_of_mem_nhds ((hV z hzU).mem_nhds (hzV z hzU)))
-        self_mem_nhdsWithin, ?_⟩
-    have h1 := huv z hzU
-    rw [EventuallyEq, ae_restrict_iff' (hV z hzU).measurableSet, ae_iff] at h1
-    refine measure_mono_null (fun y hy ↦ ?_) h1
-    change ¬_
-    intro h2
-    exact hy.2 fun hyU ↦ (h2 hy.1).trans (hw hzU ⟨hy.1, hyU⟩).symm
+  · refine ae_restrict_of_forall_nhds hU.measurableSet fun z hz ↦
+      ⟨V z ∩ U, ((hV z hz).inter hU).mem_nhds ⟨hzV z hz, hz⟩, ?_⟩
+    filter_upwards [ae_restrict_of_ae_restrict_of_subset inter_subset_left (huv z hz),
+      ae_restrict_mem ((hV z hz).inter hU).measurableSet] with y h1 h2
+    exact h1.trans (hw hz h2).symm
 
 end General
 

@@ -20,7 +20,8 @@ parabolic degree two. The space part of the polynomial is the Taylor polynomial 
 * `eq_taylor_of_parabPoly_approx`: an approximating polynomial has the coefficients `u(z)`, `Du(z)`
   and `D²u(z)`.
 * `exists_quadratic_part_sub_le_of_approx`: comparison of the quadratic parts at two points.
-* `abs_frozen_sub_le`: the error made by freezing the coefficients.
+* `abs_frozen_sub_le_of_gradient_variation`, `abs_frozen_sub_le`: the error made by freezing the
+  coefficients.
 * `exists_local_hessian_estimate`: the estimate at one point, by the bounds of the derivatives.
 -/
 
@@ -262,6 +263,56 @@ theorem abs_frozen_sub_le_of_variation (hR : 0 < R) (hκ : 0 ≤ κ) {T₀ T₁ 
     ?_
   ring
 
+/-- **The error of freezing the coefficients** from bounds of the variation of `u` and `Du` between
+two points `y` and `z`, where `R |Du| ≤ P₁`, `R² |D²u| ≤ P₂` and `R² |∂ₜu| ≤ P₃`. The numbers `m`
+and `n` are the constants in the bound of the variation of `Du`. -/
+theorem abs_frozen_sub_le_of_gradient_variation (hα : 0 ≤ α) (hα1 : α ≤ 1) (hR : 0 < R)
+    (hκ : 0 ≤ κ) (hP₃ : 0 ≤ P₃) {m n : ℝ} (hm : 0 ≤ m) (hn : 0 ≤ n) {y : ℝ × 𝔼 d} (hyU : y ∈ U)
+    (hzU : z ∈ U) (hco : IsSchauderCoeff U α lam Lam κ R A b c)
+    (heq : ∀ y ∈ U, timeDeriv u y =
+      hessianTrace (A y) (spaceFDeriv (spaceFDeriv u) y) + spaceFDeriv u y (b y) + c y * u y + f y)
+    (hf : R ^ 2 * |f y - f z| ≤ Φ * (parabolicDist y z / R) ^ α) (h0 : |u z| ≤ S)
+    (h1 : R * ‖spaceFDeriv u y‖ ≤ P₁) (h2 : R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ P₂)
+    (hyz : parabolicDist y z ≤ R)
+    (hosc0 : |u y - u z| ≤ P₃ / R ^ 2 * |y.1 - z.1| + P₁ / R * dist y.2 z.2)
+    (hosc1 : ‖spaceFDeriv u y - spaceFDeriv u z‖ ≤
+      (m * (P₂ / R ^ 2) + n * (P₃ / R ^ 2)) * parabolicDist y z) :
+    R ^ 2 * |(timeDeriv u y - hessianTrace (A z) (spaceFDeriv (spaceFDeriv u) y)) -
+      (timeDeriv u z - hessianTrace (A z) (spaceFDeriv (spaceFDeriv u) z))| ≤
+        (Φ + 2 * κ * P₁ + κ * S + (d + m) * κ * P₂ + (n + 1) * κ * P₃) *
+          (parabolicDist y z / R) ^ α := by
+  have hP₁ : 0 ≤ P₁ := (by positivity : (0 : ℝ) ≤ R * ‖spaceFDeriv u y‖).trans h1
+  have hP₂ : 0 ≤ P₂ :=
+    (by positivity : (0 : ℝ) ≤ R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖).trans h2
+  have hp0 := parabolicDist_nonneg y z
+  set δ := parabolicDist y z / R with hδ
+  have hδ0 : 0 ≤ δ := by positivity
+  have hδ1 : δ ≤ 1 := (div_le_one hR).2 hyz
+  have hδα : δ ≤ δ ^ α := by
+    conv_lhs => rw [← Real.rpow_one δ]
+    exact Real.rpow_le_rpow_of_exponent_ge' hδ0 hδ1 hα hα1
+  have hδR : parabolicDist y z = δ * R := by
+    rw [hδ]
+    field_simp
+  have hosc0' : |u y - u z| ≤ (P₁ + P₃) * δ ^ α := by
+    have h5 : |y.1 - z.1| ≤ (δ * R) ^ 2 := hδR ▸ abs_sub_le_sq_parabolicDist y z
+    have h6 : dist y.2 z.2 ≤ δ * R := hδR ▸ le_max_right _ _
+    calc |u y - u z| ≤ P₃ / R ^ 2 * |y.1 - z.1| + P₁ / R * dist y.2 z.2 := hosc0
+      _ ≤ P₃ / R ^ 2 * (δ * R) ^ 2 + P₁ / R * (δ * R) := by gcongr
+      _ = P₃ * (δ * δ) + P₁ * δ := by field_simp
+      _ ≤ P₃ * (δ * 1) + P₁ * δ := by gcongr
+      _ = (P₁ + P₃) * δ := by ring
+      _ ≤ _ := by gcongr
+  have hosc1' : R * ‖spaceFDeriv u y - spaceFDeriv u z‖ ≤ (m * P₂ + n * P₃) * δ ^ α := by
+    rw [hδR] at hosc1
+    calc R * ‖spaceFDeriv u y - spaceFDeriv u z‖ ≤
+          R * ((m * (P₂ / R ^ 2) + n * (P₃ / R ^ 2)) * (δ * R)) := by gcongr
+      _ = (m * P₂ + n * P₃) * δ := by field_simp
+      _ ≤ _ := by gcongr
+  refine (abs_frozen_sub_le_of_variation hR hκ (by positivity) hP₁ hyU hzU hco (heq y hyU)
+    (heq z hzU) hf h0 h1 h2 hosc0' hosc1').trans_eq ?_
+  ring
+
 /-- **The error of freezing the coefficients.** With `R |Du| ≤ P₁`, `R² |D²u| ≤ P₂`,
 `R² |∂ₜu| ≤ P₃` and `|u| ≤ S` on a closed cylinder with the center `z`, the function
 `∂ₜu − tr(A(z) D²u)` differs from its value at `z` by a Hölder term. -/
@@ -281,50 +332,62 @@ theorem abs_frozen_sub_le (hα : 0 ≤ α) (hα1 : α ≤ 1) (hR : 0 < R) (hκ :
         (Φ + 2 * κ * P₁ + κ * S + (d + 3) * κ * P₂ + 3 * κ * P₃) *
           (parabolicDist y z / R) ^ α := by
   have hz := mem_closedCylinder_self z hρ
-  have hS : 0 ≤ S := (abs_nonneg _).trans (h0 z hz)
-  have hP₁ : 0 ≤ P₁ := (by positivity : (0 : ℝ) ≤ R * ‖spaceFDeriv u z‖).trans (h1 z hz)
-  have hP₂ : 0 ≤ P₂ :=
-    (by positivity : (0 : ℝ) ≤ R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) z‖).trans (h2 z hz)
   have hP₃ : 0 ≤ P₃ := (by positivity : (0 : ℝ) ≤ R ^ 2 * |timeDeriv u z|).trans (h3 z hz)
-  have hp0 := parabolicDist_nonneg y z
-  set δ := parabolicDist y z / R with hδ
-  have hδ0 : 0 ≤ δ := by positivity
-  have hδ1 : δ ≤ 1 :=
-    (div_le_one hR).2 ((parabolicDist_le_of_mem_closedCylinder hρ hy).trans hρR)
-  have hδα : δ ≤ δ ^ α := by
-    conv_lhs => rw [← Real.rpow_one δ]
-    exact Real.rpow_le_rpow_of_exponent_ge' hδ0 hδ1 hα hα1
-  have hδR : parabolicDist y z = δ * R := by
-    rw [hδ]
-    field_simp
   have h1' : ∀ w ∈ closedCylinder z ρ, ‖spaceFDeriv u w‖ ≤ P₁ / R := fun w hw ↦
     (le_div_iff₀' hR).2 (h1 w hw)
   have h2' : ∀ w ∈ closedCylinder z ρ, ‖spaceFDeriv (spaceFDeriv u) w‖ ≤ P₂ / R ^ 2 := fun w hw ↦
     (le_div_iff₀' (by positivity)).2 (h2 w hw)
   have h3' : ∀ w ∈ closedCylinder z ρ, ‖timeDeriv u w‖ ≤ P₃ / R ^ 2 := fun w hw ↦
     (le_div_iff₀' (by positivity)).2 (h3 w hw)
-  -- the oscillation of `u` and of its gradient
-  have hosc0 : |u y - u z| ≤ (P₁ + P₃) * δ := by
-    have h4 := hu.norm_sub_le (convex_Icc _ _) (convex_closedBall _ _) hVU h1' h3' hy hz
-    have h5 : |y.1 - z.1| ≤ (δ * R) ^ 2 := hδR ▸ abs_sub_le_sq_parabolicDist y z
-    have h6 : dist y.2 z.2 ≤ δ * R := hδR ▸ le_max_right _ _
-    calc |u y - u z| ≤ P₃ / R ^ 2 * |y.1 - z.1| + P₁ / R * dist y.2 z.2 := h4
-      _ ≤ P₃ / R ^ 2 * (δ * R) ^ 2 + P₁ / R * (δ * R) := by gcongr
-      _ = P₃ * (δ * δ) + P₁ * δ := by field_simp
-      _ ≤ P₃ * (δ * 1) + P₁ * δ := by gcongr
-      _ = _ := by ring
-  have hosc1 : R * ‖spaceFDeriv u y - spaceFDeriv u z‖ ≤ (3 * P₂ + 2 * P₃) * δ := by
-    have h4 := hu.norm_spaceFDeriv_sub_le hρ hVU h2' h3' hy
-    rw [hδR] at h4
-    calc R * ‖spaceFDeriv u y - spaceFDeriv u z‖ ≤
-          R * ((3 * (P₂ / R ^ 2) + 2 * (P₃ / R ^ 2)) * (δ * R)) := by gcongr
-      _ = _ := by field_simp
-  have hosc0' : |u y - u z| ≤ (P₁ + P₃) * δ ^ α := hosc0.trans (by gcongr)
-  have hosc1' : R * ‖spaceFDeriv u y - spaceFDeriv u z‖ ≤ (3 * P₂ + 2 * P₃) * δ ^ α :=
-    hosc1.trans (by gcongr)
-  refine (abs_frozen_sub_le_of_variation hR hκ (by positivity) hP₁ hy hz hco (heq y hy) (heq z hz)
-    (hf y hy) (h0 z hz) (h1 y hy) (h2 y hy) hosc0' hosc1').trans_eq ?_
+  refine (abs_frozen_sub_le_of_gradient_variation hα hα1 hR hκ hP₃ (m := 3) (n := 2) (by norm_num)
+    (by norm_num) hy hz hco heq (hf y hy) (h0 z hz) (h1 y hy) (h2 y hy)
+    ((parabolicDist_le_of_mem_closedCylinder hρ hy).trans hρR)
+    (hu.norm_sub_le (convex_Icc _ _) (convex_closedBall _ _) hVU h1' h3' hy hz)
+    (hu.norm_spaceFDeriv_sub_le hρ hVU h2' h3' hy)).trans_eq ?_
   ring
+
+/-- **The size of the frozen data.** With `Q = S + Φ + σ² P₁ + σ^{2+α} P₂`, the constants in the
+frozen equation at the scale `σR` are bounded by multiples of `Q`. -/
+theorem frozen_size_le {σ Λ : ℝ} (hα : 0 < α) (hκ : 0 ≤ κ) (hΛ : 0 ≤ Λ) (hσ : 0 < σ)
+    (hσ1 : σ ≤ 1) (hS : 0 ≤ S) (hΦ : 0 ≤ Φ) (hP₁ : 0 ≤ P₁) (hP₂ : 0 ≤ P₂) {G M' : ℝ}
+    (hG : R ^ 2 * G ≤ κ * P₁ + κ * S + Φ)
+    (hM' : M' ≤ Φ + 2 * κ * P₁ + κ * S + (d + 5) * κ * P₂ +
+      9 * κ * (d * Λ * P₂ + κ * P₁ + κ * S + Φ)) :
+    S + σ ^ 2 * (R ^ 2 * G) + σ ^ (2 + α) * M' ≤
+      (2 + κ + (1 + (d + 8) * κ + 9 * κ * (d * Λ + 2 * κ + 1))) *
+        (S + Φ + σ ^ 2 * P₁ + σ ^ (2 + α) * P₂) := by
+  set K₁ := 1 + (d + 8) * κ + 9 * κ * (d * Λ + 2 * κ + 1) with hK₁
+  have hK₁0 : 0 < K₁ := by positivity
+  set Q := S + Φ + σ ^ 2 * P₁ + σ ^ (2 + α) * P₂ with hQ
+  have hM'K : M' ≤ K₁ * (S + Φ + P₁ + P₂) := by
+    have h4 : 0 ≤ (1 + (d + 7) * κ + 9 * κ * (d * Λ + κ + 1)) * S +
+        ((d + 8) * κ + 9 * κ * (d * Λ + 2 * κ)) * Φ +
+        (1 + (d + 6) * κ + 9 * κ * (d * Λ + κ + 1)) * P₁ + (1 + 3 * κ + 9 * κ * (2 * κ + 1)) * P₂ :=
+      by positivity
+    rw [hK₁]
+    linarith
+  have hσ2 : σ ^ 2 ≤ 1 := pow_le_one₀ hσ.le hσ1
+  have hσα : σ ^ (2 + α) ≤ σ ^ 2 := by
+    rw [← Real.rpow_two]
+    exact Real.rpow_le_rpow_of_exponent_ge hσ hσ1 (by linarith)
+  have hM'Q : σ ^ (2 + α) * M' ≤ K₁ * Q := by
+    calc σ ^ (2 + α) * M' ≤ σ ^ (2 + α) * (K₁ * (S + Φ + P₁ + P₂)) := by gcongr
+      _ = K₁ * (σ ^ (2 + α) * S + σ ^ (2 + α) * Φ + σ ^ (2 + α) * P₁ + σ ^ (2 + α) * P₂) := by ring
+      _ ≤ K₁ * (1 * S + 1 * Φ + σ ^ 2 * P₁ + σ ^ (2 + α) * P₂) := by
+          have := hσα.trans hσ2
+          gcongr
+      _ = _ := by rw [hQ, one_mul, one_mul]
+  have hSQ : S ≤ Q := by
+    have : 0 ≤ Φ + σ ^ 2 * P₁ + σ ^ (2 + α) * P₂ := by positivity
+    linarith
+  have h4 : σ ^ 2 * (R ^ 2 * G) ≤ (1 + κ) * Q := by
+    calc σ ^ 2 * (R ^ 2 * G) ≤ σ ^ 2 * (κ * P₁ + κ * S + Φ) := by gcongr
+      _ = κ * (σ ^ 2 * P₁) + σ ^ 2 * (κ * S) + σ ^ 2 * Φ := by ring
+      _ ≤ κ * (σ ^ 2 * P₁) + 1 * (κ * S) + 1 * Φ := by gcongr
+      _ ≤ κ * (σ ^ 2 * P₁) + 1 * (κ * S) + 1 * Φ + (S + κ * Φ + σ ^ 2 * P₁ +
+            (1 + κ) * (σ ^ (2 + α) * P₂)) := le_add_of_nonneg_right (by positivity)
+      _ = _ := by rw [hQ]; ring
+  linarith
 
 /-- The bound of the time derivative by the equation. -/
 theorem abs_timeDeriv_le {y : ℝ × 𝔼 d} (hR : 0 < R) (hκ : 0 ≤ κ)
@@ -400,9 +463,7 @@ theorem exists_local_hessian_estimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1
   obtain ⟨K, hK, hcoeff⟩ := exists_parabolic_coeff_le (d : ℕ) (le_top : 1 ≤ (⊤ : ℝ≥0∞))
   set Λ := max Lam 0 with hΛ
   have hΛ0 : 0 ≤ Λ := le_max_right _ _
-  set K₁ := 1 + (d + 6) * κ + 3 * κ * (d * Λ + 2 * κ + 1) with hK₁
-  have hK₁0 : 0 < K₁ := by positivity
-  set K₂ := 2 + κ + K₁ with hK₂
+  set K₂ := 2 + κ + (1 + (d + 8) * κ + 9 * κ * (d * Λ + 2 * κ + 1)) with hK₂
   have hK₂0 : 0 < K₂ := by positivity
   refine ⟨C₁ * K₂ + K * (1 + C₁ * K₂), by positivity,
     fun U z R σ Φ S P₁ P₂ A b c f u hU hsub hR hσ hσ1 hco hu heq hf0 hf h0 h1 h2 ↦ ?_⟩
@@ -431,24 +492,6 @@ theorem exists_local_hessian_estimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1
     exact le_max_left _ _
   set M' := Φ + 2 * κ * P₁ + κ * S + (d + 3) * κ * P₂ + 3 * κ * P₃ with hM'
   have hM'0 : 0 ≤ M' := by positivity
-  have hM'K : M' ≤ K₁ * (S + Φ + P₁ + P₂) := by
-    have h4 : 0 ≤ S + ((d + 5) * κ + 3 * κ * (d * Λ + κ + 1)) * S +
-        ((d + 6) * κ + 3 * κ * (d * Λ + 2 * κ)) * Φ +
-        (1 + (d + 4) * κ + 3 * κ * (d * Λ + κ + 1)) * P₁ + (1 + 3 * κ + 3 * κ * (2 * κ + 1)) * P₂ :=
-      by positivity
-    rw [hM', hP₃, hK₁]
-    linarith
-  have hσ2 : σ ^ 2 ≤ 1 := pow_le_one₀ hσ.le hσ1
-  have hσα : σ ^ (2 + α) ≤ σ ^ 2 := by
-    rw [← Real.rpow_two]
-    exact Real.rpow_le_rpow_of_exponent_ge hσ hσ1 (by linarith)
-  have hM'Q : σ ^ (2 + α) * M' ≤ K₁ * Q := by
-    calc σ ^ (2 + α) * M' ≤ σ ^ (2 + α) * (K₁ * (S + Φ + P₁ + P₂)) := by gcongr
-      _ = K₁ * (σ ^ (2 + α) * S + σ ^ (2 + α) * Φ + σ ^ (2 + α) * P₁ + σ ^ (2 + α) * P₂) := by ring
-      _ ≤ K₁ * (1 * S + 1 * Φ + σ ^ 2 * P₁ + σ ^ (2 + α) * P₂) := by
-          have := hσα.trans hσ2
-          gcongr
-      _ = _ := by rw [hQ, one_mul, one_mul]
   -- the frozen equation
   have hosc : ∀ r, 0 < r → r ≤ ρ → ∀ᵐ y ∂volume.restrict (cylinder z r),
       |G y - G z| ≤ σ ^ α * M' / R ^ 2 * (r / ρ) ^ α := fun r hr hrρ ↦ by
@@ -485,19 +528,14 @@ theorem exists_local_hessian_estimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1
     (by positivity) hS (hco.lower z hz) (hco.upper z hz) hsol hGm hosc huS
   -- the size of the data
   have hN : S + ρ ^ 2 * |G z| + ρ ^ 2 * (σ ^ α * M' / R ^ 2) ≤ K₂ * Q := by
-    have h4 : ρ ^ 2 * |G z| ≤ (1 + κ) * Q := by
-      calc ρ ^ 2 * |G z| = σ ^ 2 * (R ^ 2 * |G z|) := by rw [hρ]; ring
-        _ ≤ σ ^ 2 * (κ * P₁ + κ * S + Φ) := by gcongr
-        _ = κ * (σ ^ 2 * P₁) + σ ^ 2 * (κ * S) + σ ^ 2 * Φ := by ring
-        _ ≤ κ * (σ ^ 2 * P₁) + 1 * (κ * S) + 1 * Φ := by gcongr
-        _ ≤ κ * (σ ^ 2 * P₁) + 1 * (κ * S) + 1 * Φ + (S + κ * Φ + σ ^ 2 * P₁ +
-              (1 + κ) * (σ ^ (2 + α) * P₂)) := le_add_of_nonneg_right (by positivity)
-        _ = _ := by rw [hQ]; ring
     have h5 : ρ ^ 2 * (σ ^ α * M' / R ^ 2) = σ ^ (2 + α) * M' := by
       rw [hρ, Real.rpow_add hσ, Real.rpow_two]
       field_simp
-    rw [h5, hK₂]
-    linarith
+    have h6 : ρ ^ 2 * |G z| = σ ^ 2 * (R ^ 2 * |G z|) := by rw [hρ]; ring
+    rw [h5, h6]
+    refine frozen_size_le hα hκ hΛ0 hσ hσ1 hS hΦ hP₁ hP₂ hGz ?_
+    rw [hM', hP₃]
+    gcongr <;> norm_num
   have hp' : ∀ r, 0 < r → r ≤ ρ → ∀ y ∈ cylinder z r,
       |u y - parabPoly z c₀ l₀ B₀ a₀ y| ≤ C₁ * K₂ * Q * (r / ρ) ^ (2 + α) := fun r hr hrρ ↦ by
     have hcr : ContinuousOn (u - parabPoly z c₀ l₀ B₀ a₀) (cylinder z r) :=

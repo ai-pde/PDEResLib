@@ -297,15 +297,11 @@ theorem exists_locally_holder_representative_of_isWeakSolution_of_data (d : ℕ+
       ae_restrict_of_ae_restrict_of_subset inter_subset_right hxw] with z h1 h2
     exact h1.symm.trans h2
   refine ⟨fun y ↦ w y y, ?_, fun x hx ↦ ⟨K x, r x, (hw x hx).1, fun y hy z hz ↦ ?_⟩⟩
-  · rw [EventuallyEq, ae_restrict_iff' Ω.isOpen.measurableSet, ae_iff]
-    refine measure_null_of_locally_null _ fun x hx ↦ ?_
-    have hxΩ : x ∈ Ω := by_contra fun hn ↦ hx fun h' ↦ absurd h' hn
-    obtain ⟨hr, -, hxw, -⟩ := hw x hxΩ
-    refine ⟨{y | ¬(y ∈ Ω → u y = w y y)} ∩ ball x (r x),
-      inter_mem self_mem_nhdsWithin (mem_nhdsWithin_of_mem_nhds (ball_mem_nhds x hr)), ?_⟩
-    refine measure_mono_null (fun y hy ↦ ?_) (ae_iff.1 ((ae_restrict_iff'
-      measurableSet_ball).1 hxw))
-    exact fun hP ↦ hy.1 fun _ ↦ (hP hy.2).trans (hglue hxΩ hy.2).symm
+  · refine ae_restrict_of_forall_nhds Ω.isOpen.measurableSet fun x hx ↦ ?_
+    obtain ⟨hr, -, hxw, -⟩ := hw x hx
+    refine ⟨_, ball_mem_nhds x hr, ?_⟩
+    filter_upwards [hxw, ae_restrict_mem measurableSet_ball] with y h1 h2
+    exact h1.trans (hglue hx h2).symm
   · change edist (w y y) (w z z) ≤ _
     rw [hglue hx hy, hglue hx hz]
     exact (hw x hx).2.2.2 y hy z hz

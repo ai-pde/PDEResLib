@@ -60,95 +60,22 @@ theorem abs_frozen_sub_le_halfSpace (hα : 0 ≤ α) (hα1 : α ≤ 1) (hR : 0 <
           (parabolicDist y z / R) ^ α := by
   set V : Set (ℝ × 𝔼 d) := closedCylinder z ρ ∩ halfSpace (spaceForm ℓ) a with hV
   have hz : z ∈ V := ⟨mem_closedCylinder_self z hρ, hzH⟩
-  have hP₁ : 0 ≤ P₁ := (by positivity : (0 : ℝ) ≤ R * ‖spaceFDeriv u z‖).trans (h1 z hz)
-  have hP₂ : 0 ≤ P₂ :=
-    (by positivity : (0 : ℝ) ≤ R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) z‖).trans (h2 z hz)
   have hP₃ : 0 ≤ P₃ := (by positivity : (0 : ℝ) ≤ R ^ 2 * |timeDeriv u z|).trans (h3 z hz)
-  have hp0 := parabolicDist_nonneg y z
-  set δ := parabolicDist y z / R with hδ
-  have hδ0 : 0 ≤ δ := by positivity
-  have hδ1 : δ ≤ 1 :=
-    (div_le_one hR).2 ((parabolicDist_le_of_mem_closedCylinder hρ hy.1).trans hρR)
-  have hδα : δ ≤ δ ^ α := by
-    conv_lhs => rw [← Real.rpow_one δ]
-    exact Real.rpow_le_rpow_of_exponent_ge' hδ0 hδ1 hα hα1
-  have hδR : parabolicDist y z = δ * R := by
-    rw [hδ]
-    field_simp
   have h1' : ∀ w ∈ V, ‖spaceFDeriv u w‖ ≤ P₁ / R := fun w hw ↦ (le_div_iff₀' hR).2 (h1 w hw)
   have h2' : ∀ w ∈ V, ‖spaceFDeriv (spaceFDeriv u) w‖ ≤ P₂ / R ^ 2 := fun w hw ↦
     (le_div_iff₀' (by positivity)).2 (h2 w hw)
   have h3' : ∀ w ∈ V, |timeDeriv u w| ≤ P₃ / R ^ 2 := fun w hw ↦
     (le_div_iff₀' (by positivity)).2 (h3 w hw)
-  -- the oscillation of `u` and of its gradient
-  have hosc0 : |u y - u z| ≤ (P₁ + P₃) * δ := by
-    have h4 : |u y - u z| ≤ P₃ / R ^ 2 * |y.1 - z.1| + P₁ / R * dist y.2 z.2 := by
-      have e1 := closedCylinder_inter_halfSpace z ρ ℓ a
-      rw [hV, e1] at hy hz h1' h3' hVU
-      exact hu.norm_sub_le (convex_Icc _ _) (convex_closedBall_inter_halfSpace z.2 ρ ℓ a) hVU h1'
-        h3' hy hz
-    have h5 : |y.1 - z.1| ≤ (δ * R) ^ 2 := hδR ▸ abs_sub_le_sq_parabolicDist y z
-    have h6 : dist y.2 z.2 ≤ δ * R := hδR ▸ le_max_right _ _
-    calc |u y - u z| ≤ P₃ / R ^ 2 * |y.1 - z.1| + P₁ / R * dist y.2 z.2 := h4
-      _ ≤ P₃ / R ^ 2 * (δ * R) ^ 2 + P₁ / R * (δ * R) := by gcongr
-      _ = P₃ * (δ * δ) + P₁ * δ := by field_simp
-      _ ≤ P₃ * (δ * 1) + P₁ * δ := by gcongr
-      _ = _ := by ring
-  have hosc1 : R * ‖spaceFDeriv u y - spaceFDeriv u z‖ ≤ (5 * P₂ + 8 * P₃) * δ := by
-    have h4 := hu.norm_spaceFDeriv_sub_le_halfSpace hU hℓ hρ hzH hVU h2' h3' hy
-    rw [hδR] at h4
-    calc R * ‖spaceFDeriv u y - spaceFDeriv u z‖ ≤
-          R * ((5 * (P₂ / R ^ 2) + 8 * (P₃ / R ^ 2)) * (δ * R)) := by gcongr
-      _ = _ := by field_simp
-  have hosc0' : |u y - u z| ≤ (P₁ + P₃) * δ ^ α := hosc0.trans (by gcongr)
-  have hosc1' : R * ‖spaceFDeriv u y - spaceFDeriv u z‖ ≤ (5 * P₂ + 8 * P₃) * δ ^ α :=
-    hosc1.trans (by gcongr)
-  refine (abs_frozen_sub_le_of_variation hR hκ (by positivity) hP₁ hy hz hco (heq y hy) (heq z hz)
-    (hf y hy) (h0 z hz) (h1 y hy) (h2 y hy) hosc0' hosc1').trans_eq ?_
+  have hosc0 : |u y - u z| ≤ P₃ / R ^ 2 * |y.1 - z.1| + P₁ / R * dist y.2 z.2 := by
+    have e1 := closedCylinder_inter_halfSpace z ρ ℓ a
+    rw [hV, e1] at hy hz h1' h3' hVU
+    exact hu.norm_sub_le (convex_Icc _ _) (convex_closedBall_inter_halfSpace z.2 ρ ℓ a) hVU h1'
+      h3' hy hz
+  refine (abs_frozen_sub_le_of_gradient_variation hα hα1 hR hκ hP₃ (m := 5) (n := 8) (by norm_num)
+    (by norm_num) hy hz hco heq (hf y hy) (h0 z hz) (h1 y hy) (h2 y hy)
+    ((parabolicDist_le_of_mem_closedCylinder hρ hy.1).trans hρR) hosc0
+    (hu.norm_spaceFDeriv_sub_le_halfSpace hU hℓ hρ hzH hVU h2' h3' hy)).trans_eq ?_
   ring
-
-/-- **The size of the frozen data.** With `Q = S + Φ + σ² P₁ + σ^{2+α} P₂`, the constants in the
-frozen equation at the scale `σR` are bounded by multiples of `Q`. -/
-private theorem frozen_size_le {σ Λ : ℝ} (hα : 0 < α) (hκ : 0 ≤ κ) (hΛ : 0 ≤ Λ) (hσ : 0 < σ)
-    (hσ1 : σ ≤ 1) (hS : 0 ≤ S) (hΦ : 0 ≤ Φ) (hP₁ : 0 ≤ P₁) (hP₂ : 0 ≤ P₂) {G M' : ℝ}
-    (hG : R ^ 2 * G ≤ κ * P₁ + κ * S + Φ)
-    (hM' : M' = Φ + 2 * κ * P₁ + κ * S + (d + 5) * κ * P₂ +
-      9 * κ * (d * Λ * P₂ + κ * P₁ + κ * S + Φ)) :
-    S + σ ^ 2 * (R ^ 2 * G) + σ ^ (2 + α) * M' ≤
-      (2 + κ + (1 + (d + 8) * κ + 9 * κ * (d * Λ + 2 * κ + 1))) *
-        (S + Φ + σ ^ 2 * P₁ + σ ^ (2 + α) * P₂) := by
-  set K₁ := 1 + (d + 8) * κ + 9 * κ * (d * Λ + 2 * κ + 1) with hK₁
-  have hK₁0 : 0 < K₁ := by positivity
-  set Q := S + Φ + σ ^ 2 * P₁ + σ ^ (2 + α) * P₂ with hQ
-  have hM'K : M' ≤ K₁ * (S + Φ + P₁ + P₂) := by
-    have h4 : 0 ≤ (1 + (d + 7) * κ + 9 * κ * (d * Λ + κ + 1)) * S +
-        ((d + 8) * κ + 9 * κ * (d * Λ + 2 * κ)) * Φ +
-        (1 + (d + 6) * κ + 9 * κ * (d * Λ + κ + 1)) * P₁ + (1 + 3 * κ + 9 * κ * (2 * κ + 1)) * P₂ :=
-      by positivity
-    rw [hM', hK₁]
-    linarith
-  have hσ2 : σ ^ 2 ≤ 1 := pow_le_one₀ hσ.le hσ1
-  have hσα : σ ^ (2 + α) ≤ σ ^ 2 := by
-    rw [← Real.rpow_two]
-    exact Real.rpow_le_rpow_of_exponent_ge hσ hσ1 (by linarith)
-  have hM'Q : σ ^ (2 + α) * M' ≤ K₁ * Q := by
-    calc σ ^ (2 + α) * M' ≤ σ ^ (2 + α) * (K₁ * (S + Φ + P₁ + P₂)) := by gcongr
-      _ = K₁ * (σ ^ (2 + α) * S + σ ^ (2 + α) * Φ + σ ^ (2 + α) * P₁ + σ ^ (2 + α) * P₂) := by ring
-      _ ≤ K₁ * (1 * S + 1 * Φ + σ ^ 2 * P₁ + σ ^ (2 + α) * P₂) := by
-          have := hσα.trans hσ2
-          gcongr
-      _ = _ := by rw [hQ, one_mul, one_mul]
-  have hSQ : S ≤ Q := by
-    have : 0 ≤ Φ + σ ^ 2 * P₁ + σ ^ (2 + α) * P₂ := by positivity
-    linarith
-  have h4 : σ ^ 2 * (R ^ 2 * G) ≤ (1 + κ) * Q := by
-    calc σ ^ 2 * (R ^ 2 * G) ≤ σ ^ 2 * (κ * P₁ + κ * S + Φ) := by gcongr
-      _ = κ * (σ ^ 2 * P₁) + σ ^ 2 * (κ * S) + σ ^ 2 * Φ := by ring
-      _ ≤ κ * (σ ^ 2 * P₁) + 1 * (κ * S) + 1 * Φ := by gcongr
-      _ ≤ κ * (σ ^ 2 * P₁) + 1 * (κ * S) + 1 * Φ + (S + κ * Φ + σ ^ 2 * P₁ +
-            (1 + κ) * (σ ^ (2 + α) * P₂)) := le_add_of_nonneg_right (by positivity)
-      _ = _ := by rw [hQ]; ring
-  linarith
 
 end Freezing
 
@@ -229,7 +156,7 @@ theorem exists_local_hessian_estimate_halfSpace (d : ℕ+) {α : ℝ} (hα : 0 <
       field_simp
     have h6 : ρ ^ 2 * |G| = σ ^ 2 * (R ^ 2 * |G|) := by rw [hρ]; ring
     rw [h5, h6]
-    exact frozen_size_le hα hκ hΛ0 hσ hσ1 hS hΦ hP₁ hP₂ hGz hM'
+    exact frozen_size_le hα hκ hΛ0 hσ hσ1 hS hΦ hP₁ hP₂ hGz hM'.le
   obtain ⟨e₀, l₀, B₀, a₀, hB₀, hp⟩ := happ U z ρ (σ ^ α * M' / R ^ 2) S (P₁ / R) a ℓ (A z) u hU hsub
     hρ0 (by positivity) hℓ hzH (hco.lower z hz) (hco.upper z hz) hsym hu (fun y hy ↦ by
       have h4 := abs_frozen_sub_le_halfSpace hα.le hα1.le hR hκ hρ0.le hρR hU hℓ hzH hsub hco hu heq

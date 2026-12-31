@@ -19,6 +19,8 @@ the stability of the class of test functions used for local equations.
 * `tendsto_integral_abs_secondDiff_sub`: `∫ |δ(v, x, z) − δ(v, x₀, z)| |z|^{−d−σ} dz → 0`.
 * `IsNonlocalElliptic.preservesContinuity`: translation invariant elliptic operators preserve
   continuity.
+* `IsNonlocalElliptic.preservesContinuity_of_modulus`: the same for operators which almost commute
+  with translations.
 -/
 
 open MeasureTheory Metric Set Filter Topology
@@ -277,22 +279,29 @@ theorem tendsto_integral_abs_secondDiff_sub (hd : 0 < d) (hσ0 : 0 < σ) (hσ : 
     rw [Real.norm_of_nonneg (hnn x z)]
     exact hfle x z
 
-/-- **Translation invariant elliptic operators preserve continuity**: `I v` is continuous at every
-point of `Ω` near which `v` is `C²`. -/
-theorem IsNonlocalElliptic.preservesContinuity (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2)
-    (hl : 0 ≤ lam) (hlL : lam ≤ Lam) (h : IsNonlocalElliptic σ lam Lam Ω I)
-    (hI : IsTranslationInvariant I) : PreservesContinuity σ I Ω := by
+/-- **Elliptic operators which almost commute with translations preserve continuity**: `I v` is
+continuous at every point of the open set `Ω` near which `v` is `C²`. -/
+theorem IsNonlocalElliptic.preservesContinuity_of_modulus (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2)
+    (hl : 0 ≤ lam) (hlL : lam ≤ Lam) (h : IsNonlocalElliptic σ lam Lam Ω I) (hΩ : IsOpen Ω)
+    {ω : ℝ → ℝ} (hI : HasTranslationModulus σ I Ω ω) : PreservesContinuity σ I Ω := by
   intro x₀ hx₀ v hv
-  have hlim := (tendsto_integral_abs_secondDiff_sub hd hσ0 hσ hv).const_mul ((2 - σ) * Lam)
-  rw [mul_zero] at hlim
+  have hω : Tendsto (fun x ↦ ω ‖x - x₀‖) (𝓝 x₀) (𝓝 0) := by
+    refine hI.1.comp ?_
+    have : Continuous fun x : E ↦ ‖x - x₀‖ := by fun_prop
+    simpa using this.tendsto x₀
+  have hlim := ((tendsto_integral_abs_secondDiff_sub hd hσ0 hσ hv).const_mul
+    ((2 - σ) * Lam)).add hω
+  rw [mul_zero, add_zero] at hlim
   obtain ⟨N, hN, hxN, hvN⟩ := hv.contDiff
   refine tendsto_iff_dist_tendsto_zero.2 (squeeze_zero' (.of_forall fun x ↦ dist_nonneg)
-    (eventually_of_mem (hN.mem_nhds hxN) fun x hx ↦ ?_) hlim)
+    (eventually_of_mem ((hN.inter hΩ).mem_nhds ⟨hxN, hx₀⟩) fun x ⟨hx, hxΩ⟩ ↦ ?_) hlim)
   have hvx : IsNonlocalAdmissible σ v x := ⟨hv.weighted, N, hN, hx, hvN⟩
   have e1 : x₀ + (x - x₀) = x := add_sub_cancel _ _
   have hw : IsNonlocalAdmissible σ (fun y ↦ v (y + (x - x₀))) x₀ :=
     IsNonlocalAdmissible.comp_add hσ0.le (by rwa [e1])
-  have hIw : I (fun y ↦ v (y + (x - x₀))) x₀ = I v x := by rw [hI, e1]
+  have hIw : |I (fun y ↦ v (y + (x - x₀))) x₀ - I v x| ≤ ω ‖x - x₀‖ := by
+    have := hI.2 x₀ hx₀ (x - x₀) (by rwa [e1]) v (by rwa [e1])
+    rwa [e1] at this
   have hsd : ∀ z, secondDiff (fun y ↦ v (y + (x - x₀))) x₀ z = secondDiff v x z := fun z ↦ by
     rw [secondDiff_comp_add, e1]
   have hint : Integrable fun z ↦ |secondDiff v x z - secondDiff v x₀ z| * nlKernel d σ z := by
@@ -305,9 +314,30 @@ theorem IsNonlocalElliptic.preservesContinuity (hd : 0 < d) (hσ0 : 0 < σ) (hσ
   have h2 := h.sub_le_integral hd hσ0 hσ hl hlL hx₀ hv hw hint (fun _ ↦ abs_nonneg _) fun z ↦ by
     rw [hsd, abs_sub_comm]
     exact le_abs_self _
-  rw [hIw] at h1 h2
   rw [Real.dist_eq]
-  exact abs_sub_le_iff.2 ⟨h1, h2⟩
+  have h3 := abs_le.1 hIw
+  exact abs_sub_le_iff.2 ⟨by linarith, by linarith⟩
+
+/-- Translation invariant operators which are elliptic at one point are elliptic everywhere. -/
+theorem IsNonlocalElliptic.of_isTranslationInvariant (hσ : 0 ≤ σ)
+    (h : IsNonlocalElliptic σ lam Lam Ω I) (hI : IsTranslationInvariant I) {x₀ : E} (hx₀ : x₀ ∈ Ω)
+    (Ω' : Set E) : IsNonlocalElliptic σ lam Lam Ω' I := by
+  intro x _ v w hv hw
+  have e1 : x₀ + (x - x₀) = x := add_sub_cancel _ _
+  have h1 := h x₀ hx₀ (fun y ↦ v (y + (x - x₀))) (fun y ↦ w (y + (x - x₀)))
+    (IsNonlocalAdmissible.comp_add hσ (by rwa [e1]))
+    (IsNonlocalAdmissible.comp_add hσ (by rwa [e1]))
+  have h2 := isTranslationInvariant_nonlocalPucciPlus σ lam Lam (fun y ↦ v y - w y) (x - x₀) x₀
+  rw [hI v, hI w, h2, e1] at h1
+  exact h1
+
+/-- **Translation invariant elliptic operators preserve continuity**: `I v` is continuous at every
+point of `Ω` near which `v` is `C²`. -/
+theorem IsNonlocalElliptic.preservesContinuity (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2)
+    (hl : 0 ≤ lam) (hlL : lam ≤ Lam) (h : IsNonlocalElliptic σ lam Lam Ω I)
+    (hI : IsTranslationInvariant I) : PreservesContinuity σ I Ω := fun x hx ↦
+  (h.of_isTranslationInvariant hσ0.le hI hx univ).preservesContinuity_of_modulus hd hσ0 hσ hl hlL
+    isOpen_univ (hI.hasTranslationModulus σ univ) x (mem_univ x)
 
 /-- Adding a function of `x` which is continuous on the open set `Ω` keeps the preservation of
 continuity. -/

@@ -217,23 +217,9 @@ theorem unit_dichotomy_tail {S : X → ℝ → Set (X → ℝ)} (hS : IsScaleInv
     (ht2 : T.tail (fun y ↦ max (-w y - 1) 0) G.origin 1 ≤ ENNReal.ofReal ε₀) :
     (∀ᵐ y ∂μ.restrict (G.cyl G.origin (1 / 2)), w y ≤ 1 - θ) ∨
       ∀ᵐ y ∂μ.restrict (G.cyl G.origin (1 / 2)), -w y ≤ 1 - θ := by
-  set Q := G.cyl G.origin 1
-  by_cases hA : ENNReal.ofReal μ₀ * μ Q ≤ μ {y | y ∈ Q ∧ w y ≤ 0}
+  rcases le_measure_nonpos_or_le_measure_nonneg (G := G) hμ₀' w with hA | hB
   · exact .inl (hMP w hw (h1.mono fun _ h ↦ h.1) ht1 hA)
-  by_cases hB : ENNReal.ofReal μ₀ * μ Q ≤ μ {y | y ∈ Q ∧ -w y ≤ 0}
   · exact .inr (hMP _ (hS.neg _ _ w hw) (h1.mono fun _ h ↦ h.2) ht2 hB)
-  exfalso
-  have hcov : μ Q ≤ μ {y | y ∈ Q ∧ w y ≤ 0} + μ {y | y ∈ Q ∧ -w y ≤ 0} :=
-    (measure_mono fun y hy ↦ by
-      rcases le_total (w y) 0 with h | h
-      exacts [.inl ⟨hy, h⟩, .inr ⟨hy, by linarith⟩]).trans (measure_union_le _ _)
-  have h2 : ENNReal.ofReal μ₀ + ENNReal.ofReal μ₀ ≤ 1 := by
-    calc ENNReal.ofReal μ₀ + ENNReal.ofReal μ₀ ≤ ENNReal.ofReal (1 / 2) + ENNReal.ofReal (1 / 2) :=
-          add_le_add (ENNReal.ofReal_le_ofReal hμ₀') (ENNReal.ofReal_le_ofReal hμ₀')
-      _ = 1 := by rw [← ENNReal.ofReal_add (by norm_num) (by norm_num)]; norm_num
-  have := hcov.trans_lt (ENNReal.add_lt_add (not_le.mp hA) (not_le.mp hB))
-  rw [← add_mul] at this
-  exact (this.trans_le (mul_le_of_le_one_left' h2)).false
 
 /-- **One step of oscillation decay with tails**: if `a ≤ u ≤ b = a + ω` on `Q_r(z)` and the
 normalized excesses `(2(u − b)/ω)₊`, `(2(a − u)/ω)₊` have tail `≤ ε₀` at `(z, r)`, then for any

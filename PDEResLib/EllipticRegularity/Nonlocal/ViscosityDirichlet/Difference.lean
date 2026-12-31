@@ -16,7 +16,10 @@ every displacement. For displacements which leave the region of the test functio
 ## Main results
 
 * `IsNonlocalElliptic.le_of_forall_strict`: it suffices to test with strict maxima on small balls.
+* `exists_doubling_limit`: maximum points of the doubled function converge to the diagonal.
 * `IsNonlocalUpperSub.sub_isNonlocalLowerSuper`: the equation for `u − v`.
+* `IsNonlocalUpperSub.sub_isNonlocalLowerSuper_of_modulus`: the same for operators which almost
+  commute with translations.
 -/
 
 open MeasureTheory Metric Set Filter Topology
@@ -212,10 +215,12 @@ theorem doubling_increment_le {φ : E → ℝ} {x₀ x y : E} {R r a : ℝ} (hrR
       linarith
 
 open Classical in
-/-- **The inequality at a maximum point of the doubled function**. -/
-theorem doubling_inequality (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2) (hl : 0 ≤ lam) (hlL : lam ≤ Lam)
-    (hI : IsNonlocalElliptic σ lam Lam Ω I) (hT : IsTranslationInvariant I)
-    (hu : IsNonlocalUpperSub σ I f Ω u) (hv : IsNonlocalLowerSuper σ I g Ω v) {φ : E → ℝ}
+/-- **The inequality at a maximum point of the doubled function**, for operators which almost
+commute with translations. -/
+theorem doubling_inequality_of_modulus (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2) (hl : 0 ≤ lam)
+    (hlL : lam ≤ Lam) (hI : IsNonlocalElliptic σ lam Lam Ω I) {ω : ℝ → ℝ}
+    (hT : HasTranslationModulus σ I Ω ω) (hu : IsNonlocalUpperSub σ I f Ω u)
+    (hv : IsNonlocalLowerSuper σ I g Ω v) {φ : E → ℝ}
     {x₀ x y : E} {R a : ℝ} (ha : 0 ≤ a) (hR : ball x₀ R ⊆ Ω) (hφ : ContDiffOn ℝ 2 φ (ball x₀ R))
     (hM : ∃ M, ∀ y ∈ ball x₀ R, |φ y| ≤ M) (hx : x ∈ ball x₀ (R / 2)) (hy : y ∈ ball x₀ (R / 2))
     (hwφ : ∀ z ∈ ball x₀ R, u z - v z ≤ φ z) (hc : φ x ≤ u x - v y)
@@ -223,7 +228,8 @@ theorem doubling_inequality (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2) (hl : 0 
       u x' - v y' - φ x' - a * ‖x' - y'‖ ^ 2 ≤ u x - v y - φ x - a * ‖x - y‖ ^ 2) :
     f x - g y ≤ nonlocalPucciPlus σ lam Lam ((ball x₀ R).piecewise φ fun t ↦ u t - v t) x +
       (2 - σ) * Lam *
-        (2 * ∫ z in (ball (0 : E) (R / 2))ᶜ, |v (x + z) - v (y + z)| * nlKernel d σ z) := by
+        (2 * ∫ z in (ball (0 : E) (R / 2))ᶜ, |v (x + z) - v (y + z)| * nlKernel d σ z) +
+      ω ‖y - x‖ := by
   have hR0 : 0 < R / 2 := pos_of_mem_ball hx
   have hhalf : ball x₀ (R / 2) ⊆ ball x₀ R := ball_subset_ball (by linarith)
   have hxΩ : x ∈ Ω := hR (hhalf hx)
@@ -240,7 +246,7 @@ theorem doubling_inequality (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2) (hl : 0 
           (2 * ∫ z in (ball (0 : E) (R / 2))ᶜ, |v (x + z) - v (y + z)| * nlKernel d σ z))) := by
     simpa using ((((tendsto_integral_ball_kernel_sq (d := d) hd hσ).const_mul (2 * a)).add_const
       _).const_mul 2).const_mul ((2 - σ) * Lam)
-  refine ge_of_tendsto (hlim.const_add (nonlocalPucciPlus σ lam Lam W x)) ?_
+  refine ge_of_tendsto ((hlim.const_add (nonlocalPucciPlus σ lam Lam W x)).add_const _) ?_
   have hxr : ∀ᶠ r in 𝓝[>] (0 : ℝ), r < R / 2 :=
     eventually_of_mem (Ioo_mem_nhdsGT hR0) fun r hr ↦ hr.2
   filter_upwards [self_mem_nhdsWithin, hxr] with r hr hrR
@@ -294,7 +300,9 @@ theorem doubling_inequality (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2) (hl : 0 
   have aPv' : IsNonlocalAdmissible σ (fun t ↦ Pv (t + (y - x))) x :=
     IsNonlocalAdmissible.comp_add hσ0.le (by rwa [exy])
   have t3 := hI x hxΩ Pu _ aPu aPv'
-  rw [hT, exy] at t3
+  have t5 := hT.2 x hxΩ (y - x) (by rwa [exy]) Pv (by rwa [exy])
+  rw [exy] at t5
+  replace t5 := abs_le.1 t5
   -- comparison with the test configuration of `u - v`
   obtain ⟨i1, i2⟩ := integrable_doublingError hd hσ0 hσ hv.1 x y a hr hR0
   have i1' : Integrable fun z ↦ doublingError v x y a r (R / 2) (-z) * nlKernel d σ z := by
@@ -323,6 +331,91 @@ theorem doubling_inequality (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2) (hl : 0 
   rw [integral_add i1 i1', i2', i2] at t4
   linarith
 
+open Classical in
+/-- **The inequality at a maximum point of the doubled function**. -/
+theorem doubling_inequality (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2) (hl : 0 ≤ lam) (hlL : lam ≤ Lam)
+    (hI : IsNonlocalElliptic σ lam Lam Ω I) (hT : IsTranslationInvariant I)
+    (hu : IsNonlocalUpperSub σ I f Ω u) (hv : IsNonlocalLowerSuper σ I g Ω v) {φ : E → ℝ}
+    {x₀ x y : E} {R a : ℝ} (ha : 0 ≤ a) (hR : ball x₀ R ⊆ Ω) (hφ : ContDiffOn ℝ 2 φ (ball x₀ R))
+    (hM : ∃ M, ∀ y ∈ ball x₀ R, |φ y| ≤ M) (hx : x ∈ ball x₀ (R / 2)) (hy : y ∈ ball x₀ (R / 2))
+    (hwφ : ∀ z ∈ ball x₀ R, u z - v z ≤ φ z) (hc : φ x ≤ u x - v y)
+    (hmax : ∀ x' ∈ ball x₀ R, ∀ y' ∈ ball x₀ R,
+      u x' - v y' - φ x' - a * ‖x' - y'‖ ^ 2 ≤ u x - v y - φ x - a * ‖x - y‖ ^ 2) :
+    f x - g y ≤ nonlocalPucciPlus σ lam Lam ((ball x₀ R).piecewise φ fun t ↦ u t - v t) x +
+      (2 - σ) * Lam *
+        (2 * ∫ z in (ball (0 : E) (R / 2))ᶜ, |v (x + z) - v (y + z)| * nlKernel d σ z) := by
+  simpa using doubling_inequality_of_modulus hd hσ0 hσ hl hlL hI (hT.hasTranslationModulus σ Ω) hu
+    hv ha hR hφ hM hx hy hwφ hc hmax
+
+/-- **Maximum points of the doubled function converge to the diagonal**: for a continuous penalty
+`P ≥ 0` which vanishes exactly on the diagonal of a compact set `K`, there are maximum points
+`(pₙ, qₙ)` of `u(p) − v(q) − aₙ P(p, q)` on `K × K` with a common limit. -/
+theorem exists_doubling_limit {X : Type*} [PseudoMetricSpace X] {K : Set X} (hK : IsCompact K)
+    (hne : K.Nonempty) {u v : X → ℝ} (hu : UpperSemicontinuousOn u K)
+    (hv : LowerSemicontinuousOn v K) {P : X × X → ℝ} (hP : Continuous P) (hP0 : ∀ p, 0 ≤ P p)
+    (hPd : ∀ p, P (p, p) = 0) (hPe : ∀ p q, P (p, q) = 0 → p = q) :
+    ∃ (a : ℕ → ℝ) (p q : ℕ → X) (p₀ : X), (∀ n, 0 ≤ a n) ∧ (∀ n, p n ∈ K) ∧ (∀ n, q n ∈ K) ∧
+      p₀ ∈ K ∧ Tendsto p atTop (𝓝 p₀) ∧ Tendsto q atTop (𝓝 p₀) ∧
+      (∀ n, ∀ p' ∈ K, ∀ q' ∈ K,
+        u p' - v q' - a n * P (p', q') ≤ u (p n) - v (q n) - a n * P (p n, q n)) ∧
+      (∀ n, ∀ p' ∈ K, u p' - v p' ≤ u (p n) - v (q n)) ∧
+      ∀ p' ∈ K, u p' - v p' ≤ u p₀ - v p₀ := by
+  have hKK := hK.prod hK
+  set Ψ : X × X → ℝ := fun p ↦ u p.1 + -v p.2 with hΨ
+  have hfst : ∀ p ∈ K ×ˢ K, Tendsto Prod.fst (𝓝[K ×ˢ K] p) (𝓝[K] p.1) := fun p _ ↦
+    continuousWithinAt_fst.tendsto_nhdsWithin fun q (hq : q ∈ K ×ˢ K) ↦ hq.1
+  have hsnd : ∀ p ∈ K ×ˢ K, Tendsto Prod.snd (𝓝[K ×ˢ K] p) (𝓝[K] p.2) := fun p _ ↦
+    continuousWithinAt_snd.tendsto_nhdsWithin fun q (hq : q ∈ K ×ˢ K) ↦ hq.2
+  have hΨu : UpperSemicontinuousOn Ψ (K ×ˢ K) := by
+    refine UpperSemicontinuousOn.add ?_ ?_
+    · exact fun p hp c hc ↦ (hfst p hp).eventually (hu p.1 hp.1 c hc)
+    · exact fun p hp c hc ↦ ((hsnd p hp).eventually (hv p.2 hp.2 (-c) (neg_lt_of_neg_lt hc))).mono
+        fun q hq ↦ neg_lt_of_neg_lt hq
+  have hpen : ∀ n : ℕ, ContinuousOn (fun p : X × X ↦ -(n * P p)) (K ×ˢ K) := fun n ↦
+    (continuous_const.mul hP).neg.continuousOn
+  have hmax : ∀ n : ℕ, ∃ p ∈ K ×ˢ K, IsMaxOn (fun p ↦ Ψ p + -(n * P p)) (K ×ˢ K) p :=
+    fun n ↦ (hΨu.add (hpen n).upperSemicontinuousOn).exists_isMaxOn
+      (hne.prod hne) hKK
+  choose p hpK hp using hmax
+  have hdiag : ∀ n : ℕ, ∀ x ∈ K, Ψ (x, x) + n * P (p n) ≤ Ψ (p n) := fun n x hx ↦ by
+    have := isMaxOn_iff.1 (hp n) (x, x) ⟨hx, hx⟩
+    simp only [hPd, mul_zero, neg_zero, add_zero] at this
+    linarith
+  obtain ⟨x₀, hx₀⟩ := hne
+  obtain ⟨B, hB⟩ := hΨu.bddAbove_of_isCompact hKK
+  have hΨB : ∀ n, Ψ (p n) ≤ B := fun n ↦ hB (mem_image_of_mem _ (hpK n))
+  obtain ⟨q, hqK, ψ, hψ, hlim⟩ := hKK.tendsto_subseq hpK
+  have l1 : Tendsto (fun n ↦ (p (ψ n)).1) atTop (𝓝 q.1) := (continuous_fst.tendsto q).comp hlim
+  have l2 : Tendsto (fun n ↦ (p (ψ n)).2) atTop (𝓝 q.2) := (continuous_snd.tendsto q).comp hlim
+  have hq : q.1 = q.2 := by
+    refine hPe _ _ (le_antisymm ?_ (hP0 _))
+    have l3 : Tendsto (fun n ↦ P (p (ψ n))) atTop (𝓝 (P q)) := (hP.tendsto q).comp hlim
+    have l4 : Tendsto (fun n ↦ (B - Ψ (x₀, x₀)) / (ψ n : ℝ)) atTop (𝓝 0) :=
+      (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop).comp hψ.tendsto_atTop
+    refine le_of_tendsto_of_tendsto l3 l4 ((eventually_gt_atTop 0).mono fun n hn ↦ ?_)
+    have hψn : (0 : ℝ) < ψ n := by exact_mod_cast hn.trans_le (hψ.id_le n)
+    rw [le_div_iff₀ hψn, mul_comm]
+    linarith [hdiag (ψ n) x₀ hx₀, hΨB (ψ n)]
+  have hlim' : Tendsto (fun n ↦ p (ψ n)) atTop (𝓝[K ×ˢ K] q) :=
+    tendsto_nhdsWithin_iff.2 ⟨hlim, .of_forall fun n ↦ hpK _⟩
+  have hge : ∀ n, ∀ x ∈ K, Ψ (x, x) ≤ Ψ (p (ψ n)) := fun n x hx ↦ by
+    linarith [hdiag (ψ n) x hx, mul_nonneg (Nat.cast_nonneg (α := ℝ) (ψ n)) (hP0 (p (ψ n)))]
+  refine ⟨fun n ↦ ψ n, fun n ↦ (p (ψ n)).1, fun n ↦ (p (ψ n)).2, q.1, fun n ↦ Nat.cast_nonneg _,
+    fun n ↦ (hpK _).1, fun n ↦ (hpK _).2, hqK.1, l1, hq ▸ l2, fun n p' hp' q' hq' ↦ ?_,
+    fun n x hx ↦ ?_, fun x hx ↦ ?_⟩
+  · have h1 := isMaxOn_iff.1 (hp (ψ n)) (p', q') ⟨hp', hq'⟩
+    simp only [hΨ] at h1
+    linarith
+  · have h1 := hge n x hx
+    simp only [hΨ] at h1
+    linarith
+  · by_contra! hneg
+    have h1 : Ψ q < Ψ (x, x) := by
+      simp only [hΨ, ← hq]
+      linarith
+    obtain ⟨n, hn⟩ := (hlim'.eventually (hΨu q hqK _ h1)).exists
+    exact absurd (hge n x hx) (not_le.2 hn)
+
 /-- **Maximum points of the doubled function converge**: for a strict maximum point `x₀` of
 `u − v − φ` on the compact set `K`, there are maximum points of `u(x) − v(y) − φ(x) − a |x − y|²` on
 `K × K`, for suitable `a ≥ 0`, converging to `(x₀, x₀)`. -/
@@ -333,79 +426,27 @@ theorem exists_doubling_seq {K : Set E} (hK : IsCompact K) (hu : UpperSemicontin
       Tendsto y atTop (𝓝 x₀) ∧ ∀ n, φ (x n) ≤ u (x n) - v (y n) ∧ ∀ x' ∈ K, ∀ y' ∈ K,
         u x' - v y' - φ x' - a n * ‖x' - y'‖ ^ 2 ≤
           u (x n) - v (y n) - φ (x n) - a n * ‖x n - y n‖ ^ 2 := by
-  have hKK := hK.prod hK
-  set Ψ : E × E → ℝ := fun p ↦ u p.1 + -v p.2 + -φ p.1 with hΨ
-  have hfst : ∀ p ∈ K ×ˢ K, Tendsto Prod.fst (𝓝[K ×ˢ K] p) (𝓝[K] p.1) := fun p _ ↦
-    continuousWithinAt_fst.tendsto_nhdsWithin fun q (hq : q ∈ K ×ˢ K) ↦ hq.1
-  have hsnd : ∀ p ∈ K ×ˢ K, Tendsto Prod.snd (𝓝[K ×ˢ K] p) (𝓝[K] p.2) := fun p _ ↦
-    continuousWithinAt_snd.tendsto_nhdsWithin fun q (hq : q ∈ K ×ˢ K) ↦ hq.2
-  have hΨu : UpperSemicontinuousOn Ψ (K ×ˢ K) := by
-    refine UpperSemicontinuousOn.add (UpperSemicontinuousOn.add ?_ ?_)
-      (hφ.comp continuousOn_fst fun q (hq : q ∈ K ×ˢ K) ↦ hq.1).neg.upperSemicontinuousOn
-    · exact fun p hp c hc ↦ (hfst p hp).eventually (hu p.1 hp.1 c hc)
-    · exact fun p hp c hc ↦ ((hsnd p hp).eventually (hv p.2 hp.2 (-c) (neg_lt_of_neg_lt hc))).mono
-        fun q hq ↦ neg_lt_of_neg_lt hq
-  have hpen : ∀ n : ℕ, ContinuousOn (fun p : E × E ↦ -(n * ‖p.1 - p.2‖ ^ 2)) (K ×ˢ K) := fun n ↦ by
-    fun_prop
-  have hmax : ∀ n : ℕ, ∃ p ∈ K ×ˢ K, IsMaxOn (fun p ↦ Ψ p + -(n * ‖p.1 - p.2‖ ^ 2)) (K ×ˢ K) p :=
-    fun n ↦ (hΨu.add (hpen n).upperSemicontinuousOn).exists_isMaxOn ⟨(x₀, x₀), hx₀, hx₀⟩ hKK
-  choose p hpK hp using hmax
-  have h00 : Ψ (x₀, x₀) = 0 := by
-    simp only [hΨ]
-    linarith
-  have hpos : ∀ n : ℕ, (n : ℝ) * ‖(p n).1 - (p n).2‖ ^ 2 ≤ Ψ (p n) := fun n ↦ by
-    have := isMaxOn_iff.1 (hp n) (x₀, x₀) ⟨hx₀, hx₀⟩
-    simp only [h00, sub_self, norm_zero] at this
-    linarith
-  obtain ⟨B, hB⟩ := hΨu.bddAbove_of_isCompact hKK
-  have hΨB : ∀ n, Ψ (p n) ≤ B := fun n ↦ hB (mem_image_of_mem _ (hpK n))
-  obtain ⟨q, hqK, ψ, hψ, hlim⟩ := hKK.tendsto_subseq hpK
-  have l1 : Tendsto (fun n ↦ (p (ψ n)).1) atTop (𝓝 q.1) := (continuous_fst.tendsto q).comp hlim
-  have l2 : Tendsto (fun n ↦ (p (ψ n)).2) atTop (𝓝 q.2) := (continuous_snd.tendsto q).comp hlim
-  -- the two limits agree
-  have hq : q.1 = q.2 := by
-    have l3 : Tendsto (fun n ↦ ‖(p (ψ n)).1 - (p (ψ n)).2‖ ^ 2) atTop (𝓝 (‖q.1 - q.2‖ ^ 2)) :=
-      ((l1.sub l2).norm).pow 2
-    have l4 : Tendsto (fun n ↦ B / (ψ n : ℝ)) atTop (𝓝 0) :=
-      (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop).comp hψ.tendsto_atTop
-    have h1 : ‖q.1 - q.2‖ ^ 2 ≤ 0 := by
-      refine le_of_tendsto_of_tendsto l3 l4 ((eventually_gt_atTop 0).mono fun n hn ↦ ?_)
-      have hψn : (0 : ℝ) < ψ n := by exact_mod_cast hn.trans_le (hψ.id_le n)
-      rw [le_div_iff₀ hψn, mul_comm]
-      exact (hpos _).trans (hΨB _)
-    have h2 : ‖q.1 - q.2‖ = 0 := by nlinarith [norm_nonneg (q.1 - q.2)]
-    exact sub_eq_zero.1 (norm_eq_zero.1 h2)
-  -- the limit is the strict maximum point
-  have hΨq : 0 ≤ Ψ q := by
-    by_contra hneg
-    have h1 := hΨu q hqK 0 (not_le.1 hneg)
-    have h2 : Tendsto (fun n ↦ p (ψ n)) atTop (𝓝[K ×ˢ K] q) :=
-      tendsto_nhdsWithin_iff.2 ⟨hlim, .of_forall fun n ↦ hpK _⟩
-    obtain ⟨n, hn⟩ := (h2.eventually h1).exists
-    exact absurd ((mul_nonneg (Nat.cast_nonneg _) (by positivity)).trans (hpos (ψ n)))
-      (not_le.2 hn)
-  have hqx : q.1 = x₀ := by
-    have h1 := hstrict q.1 hqK.1
-    simp only [hΨ, ← hq] at hΨq
-    have h2 : ‖q.1 - x₀‖ = 0 := by nlinarith [norm_nonneg (q.1 - x₀)]
-    exact sub_eq_zero.1 (norm_eq_zero.1 h2)
-  refine ⟨fun n ↦ ψ n, fun n ↦ (p (ψ n)).1, fun n ↦ (p (ψ n)).2, fun n ↦ Nat.cast_nonneg _,
-    hqx ▸ l1, hqx ▸ hq ▸ l2, fun n ↦ ⟨?_, fun x' hx' y' hy' ↦ ?_⟩⟩
-  · have h1 := (mul_nonneg (Nat.cast_nonneg (α := ℝ) _) (by positivity)).trans (hpos (ψ n))
-    simp only [hΨ] at h1
-    linarith
-  · have h1 := isMaxOn_iff.1 (hp (ψ n)) (x', y') ⟨hx', hy'⟩
-    simp only [hΨ] at h1
-    linarith
+  obtain ⟨a, x, y, p, ha, -, -, hp, hx, hy, hmax, hdiag, hlim⟩ :=
+    exists_doubling_limit (u := fun z ↦ u z + -φ z) hK ⟨x₀, hx₀⟩
+      (hu.add hφ.neg.upperSemicontinuousOn) hv (P := fun p ↦ ‖p.1 - p.2‖ ^ 2) (by fun_prop)
+      (fun p ↦ by positivity) (by simp) (fun p q h ↦ by simpa [sub_eq_zero] using h)
+  obtain rfl : p = x₀ := by
+    have h1 := hlim x₀ hx₀
+    have h2 := hstrict p hp
+    have h3 : ‖p - x₀‖ = 0 := by nlinarith [norm_nonneg (p - x₀)]
+    exact sub_eq_zero.1 (norm_eq_zero.1 h3)
+  refine ⟨a, x, y, ha, hx, hy, fun n ↦ ⟨by linarith [hdiag n p hx₀], fun x' hx' y' hy' ↦ ?_⟩⟩
+  linarith [hmax n x' hx' y' hy']
 
 open Classical in
-/-- **The equation for the difference**: if `I u ≥ f` and `I v ≤ g` in the open set `Ω` in the
-viscosity sense, `I` is elliptic and translation invariant, and `f`, `g` are continuous in `Ω`, then
-`𝓜⁺_σ (u − v) ≥ f − g` in `Ω` in the viscosity sense. -/
-theorem IsNonlocalUpperSub.sub_isNonlocalLowerSuper (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2)
-    (hl : 0 ≤ lam) (hlL : lam ≤ Lam) (hI : IsNonlocalElliptic σ lam Lam Ω I)
-    (hT : IsTranslationInvariant I) (hΩ : IsOpen Ω) (hf : ContinuousOn f Ω) (hg : ContinuousOn g Ω)
-    (hu : IsNonlocalUpperSub σ I f Ω u) (hv : IsNonlocalLowerSuper σ I g Ω v) :
+/-- **The equation for the difference**, for operators which almost commute with translations: if
+`I u ≥ f` and `I v ≤ g` in the open set `Ω` in the viscosity sense and `f`, `g` are continuous in
+`Ω`, then `𝓜⁺_σ (u − v) ≥ f − g` in `Ω` in the viscosity sense. -/
+theorem IsNonlocalUpperSub.sub_isNonlocalLowerSuper_of_modulus (hd : 0 < d) (hσ0 : 0 < σ)
+    (hσ : σ < 2) (hl : 0 ≤ lam) (hlL : lam ≤ Lam) (hI : IsNonlocalElliptic σ lam Lam Ω I)
+    {ω : ℝ → ℝ} (hT : HasTranslationModulus σ I Ω ω) (hΩ : IsOpen Ω) (hf : ContinuousOn f Ω)
+    (hg : ContinuousOn g Ω) (hu : IsNonlocalUpperSub σ I f Ω u)
+    (hv : IsNonlocalLowerSuper σ I g Ω v) :
     IsNonlocalUpperSub σ (nonlocalPucciPlus σ lam Lam) (fun x ↦ f x - g x) Ω
       (fun x ↦ u x - v x) := by
   have hw : IntegrableWeighted σ fun t ↦ u t - v t := by
@@ -438,20 +479,21 @@ theorem IsNonlocalUpperSub.sub_isNonlocalLowerSuper (hd : 0 < d) (hσ0 : 0 < σ)
       nonlocalPucciPlus σ lam Lam ((ball x₀ R).piecewise φ fun t ↦ u t - v t) (x n) +
         (2 - σ) * Lam * (2 * ((∫ z in (ball (0 : E) (R / 2))ᶜ,
           |v (x n + z) - v (x₀ + z)| * nlKernel d σ z) + ∫ z in (ball (0 : E) (R / 2))ᶜ,
-            |v (y n + z) - v (x₀ + z)| * nlKernel d σ z)) := by
+            |v (y n + z) - v (x₀ + z)| * nlKernel d σ z)) + ω ‖y n - x n‖ := by
     filter_upwards [hxl.eventually (ball_mem_nhds x₀ hR2), hyl.eventually (ball_mem_nhds x₀ hR2)]
       with n hxn hyn
-    refine (doubling_inequality hd hσ0 hσ hl hlL hI hT hu hv (ha n) (hbN.trans hNΩ) (hφN.mono hbN)
-      hφM hxn hyn (fun z hz ↦ ?_) (hxy n).1 fun x' hx' y' hy' ↦ (hxy n).2 x'
-        (ball_subset_closedBall hx') y' (ball_subset_closedBall hy')).trans ?_
+    refine (doubling_inequality_of_modulus hd hσ0 hσ hl hlL hI hT hu hv (ha n)
+      (hbN.trans hNΩ) (hφN.mono hbN) hφM hxn hyn (fun z hz ↦ ?_) (hxy n).1
+      fun x' hx' y' hy' ↦ (hxy n).2 x' (ball_subset_closedBall hx') y'
+        (ball_subset_closedBall hy')).trans ?_
     · simp only [hφdef]
       linarith [hle z (hbN hz), sq_nonneg ‖z - x₀‖]
     have j : ∀ p q : E, IntegrableOn (fun z ↦ |v (p + z) - v (q + z)| * nlKernel d σ z)
         (ball 0 (R / 2))ᶜ := fun p q ↦ by
       simpa using hv.1.integrableOn_abs_sub hσ0.le p q hR2 (s := 1) (by simp)
     have hL : 0 ≤ (2 - σ) * Lam := mul_nonneg (by linarith) (hl.trans hlL)
-    refine add_le_add le_rfl (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ zero_le_two)
-      hL)
+    refine add_le_add_left (add_le_add_right (mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_left ?_ zero_le_two) hL) _) _
     rw [← integral_add (j _ _) (j _ _)]
     refine integral_mono (j _ _) ((j _ _).add (j _ _)) fun z ↦ ?_
     simp only [← add_mul]
@@ -464,10 +506,25 @@ theorem IsNonlocalUpperSub.sub_isNonlocalLowerSuper (hd : 0 < d) (hσ0 : 0 < σ)
   have hc := hell.preservesContinuity hd hσ0 hσ hl hlL
     (isTranslationInvariant_nonlocalPucciPlus σ lam Lam) x₀ hx₀ _ hadm
   have hE := hv.1.tendsto_setIntegral_compl_ball hσ0.le x₀ hR2
-  have hr := (hc.tendsto.comp hxl).add ((((hE.comp hxl).add (hE.comp hyl)).const_mul 2).const_mul
-    ((2 - σ) * Lam))
+  have hω : Tendsto (fun n ↦ ω ‖y n - x n‖) atTop (𝓝 0) := by
+    refine hT.1.comp ?_
+    simpa using (hyl.sub hxl).norm
+  have hr := ((hc.tendsto.comp hxl).add ((((hE.comp hxl).add (hE.comp hyl)).const_mul 2).const_mul
+    ((2 - σ) * Lam))).add hω
   simp only [add_zero, mul_zero] at hr
   exact le_of_tendsto_of_tendsto (((hf.continuousAt (hΩ.mem_nhds hx₀)).tendsto.comp hxl).sub
     ((hg.continuousAt (hΩ.mem_nhds hx₀)).tendsto.comp hyl)) hr hseq
+
+/-- **The equation for the difference**: if `I u ≥ f` and `I v ≤ g` in the open set `Ω` in the
+viscosity sense, `I` is elliptic and translation invariant, and `f`, `g` are continuous in `Ω`, then
+`𝓜⁺_σ (u − v) ≥ f − g` in `Ω` in the viscosity sense. -/
+theorem IsNonlocalUpperSub.sub_isNonlocalLowerSuper (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2)
+    (hl : 0 ≤ lam) (hlL : lam ≤ Lam) (hI : IsNonlocalElliptic σ lam Lam Ω I)
+    (hT : IsTranslationInvariant I) (hΩ : IsOpen Ω) (hf : ContinuousOn f Ω) (hg : ContinuousOn g Ω)
+    (hu : IsNonlocalUpperSub σ I f Ω u) (hv : IsNonlocalLowerSuper σ I g Ω v) :
+    IsNonlocalUpperSub σ (nonlocalPucciPlus σ lam Lam) (fun x ↦ f x - g x) Ω
+      (fun x ↦ u x - v x) :=
+  hu.sub_isNonlocalLowerSuper_of_modulus hd hσ0 hσ hl hlL hI (hT.hasTranslationModulus σ Ω) hΩ hf hg
+    hv
 
 end EllipticRegularity

@@ -18,6 +18,8 @@ space.
 * `exists_isNonlocalLowerSuper_barrier`: a supersolution above `g` with value close to `g(b)` at
   `b`.
 * `existsUnique_isNonlocalViscSol`: existence and uniqueness for the Dirichlet problem.
+* `existsUnique_isNonlocalViscSol_of_modulus`: the same for operators which almost commute with
+  translations.
 -/
 
 open MeasureTheory Metric Set Filter Topology
@@ -175,6 +177,48 @@ theorem exists_isNonlocalLowerSuper_barrier (hd : 0 < d) (hσ0 : 0 < σ) (hσ : 
   · simp only [hw, hζin b hba]
     linarith
 
+/-- **Existence and uniqueness for the Dirichlet problem**, for operators which almost commute with
+translations. Let `I` be such an elliptic nonlocal operator of order `σ ∈ (0, 2)`, `Ω` a bounded
+open set with the exterior ball condition, `f` continuous and `I 0 − f` bounded in `Ω`, and `g`
+continuous and bounded. Then there is exactly one continuous function `u` with `I u = f` in `Ω` in
+the viscosity sense and `u = g` outside `Ω`. -/
+theorem existsUnique_isNonlocalViscSol_of_modulus (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 2)
+    (hl : 0 < lam) (hlL : lam ≤ Lam) (hI : IsNonlocalElliptic σ lam Lam Ω I) {ω : ℝ → ℝ}
+    (hT : HasTranslationModulus σ I Ω ω) (hΩ : IsOpen Ω) (hΩb : Bornology.IsBounded Ω)
+    (hext : HasExteriorBalls Ω) (hf : ContinuousOn f Ω) {B₀ : ℝ}
+    (hfB : ∀ x ∈ Ω, |I 0 x - f x| ≤ B₀) (hg : Continuous g) {B : ℝ} (hgB : ∀ x, |g x| ≤ B) :
+    ∃! u : E → ℝ, Continuous u ∧ IsNonlocalViscSol σ I f Ω u ∧ ∀ x ∉ Ω, u x = g x := by
+  have hne : ∃ b, b ∉ Ω := by
+    have := nontrivial_euclidean hd
+    by_contra! hall
+    exact NormedSpace.unbounded_univ ℝ E (hΩb.subset fun x _ ↦ hall x)
+  have hup : ∀ b ∉ Ω, ∀ ε > 0, ∃ w : E → ℝ, IsNonlocalLowerSuper σ I f Ω w ∧ Continuous w ∧
+      (∃ M, ∀ x, |w x| ≤ M) ∧ (∀ x ∉ Ω, g x ≤ w x) ∧ w b ≤ g b + ε := fun b hb ε hε ↦
+    exists_isNonlocalLowerSuper_barrier hd hσ0 hσ hl hlL hI hΩ hΩb hext (B₀ := B₀)
+      (fun x hx ↦ (abs_le.1 (hfB x hx)).2) hg hgB hb hε
+  have hlow : ∀ b ∉ Ω, ∀ ε > 0, ∃ w : E → ℝ, IsNonlocalUpperSub σ I f Ω w ∧ Continuous w ∧
+      (∃ M, ∀ x, |w x| ≤ M) ∧ (∀ x ∉ Ω, w x ≤ g x) ∧ g b - ε ≤ w b := fun b hb ε hε ↦ by
+    have hz : (fun y : E ↦ -(0 : E → ℝ) y) = 0 := by
+      funext y
+      simp
+    obtain ⟨w, hw, hwc, ⟨M, hM⟩, hwg, hwb⟩ :=
+      exists_isNonlocalLowerSuper_barrier (g := fun x ↦ -g x) (f := fun x ↦ -f x) hd hσ0 hσ hl hlL
+        hI.neg hΩ hΩb hext (B₀ := B₀) (fun x hx ↦ by
+          rw [hz]
+          linarith [(abs_le.1 (hfB x hx)).1]) hg.neg
+        (fun x ↦ (abs_neg _).trans_le (hgB x)) hb hε
+    refine ⟨fun x ↦ -w x, ?_, hwc.neg, ⟨M, fun x ↦ (abs_neg _).trans_le (hM x)⟩,
+      fun x hx ↦ by linarith [hwg x hx], by linarith⟩
+    simpa only [neg_neg] using hw.neg
+  have hc := hI.preservesContinuity_of_modulus hd hσ0 hσ hl.le hlL hΩ hT
+  obtain ⟨u, huc, -, hu, hug⟩ := exists_isNonlocalViscSol_of_barriers hd hσ0 hσ hl.le hlL hI hc hΩ
+    hne hf hg hgB (fun u v hu hv huc hvc hout ↦
+      hu.le_of_isNonlocalLowerSuper_of_modulus hd hσ0 hσ hl hlL hI hT hΩ hΩb hf hv
+        (huc.upperSemicontinuousOn _) (hvc.lowerSemicontinuousOn _) hout) hlow hup
+  refine ⟨u, ⟨huc, hu, hug⟩, fun v ⟨hvc, hv, hvg⟩ ↦ ?_⟩
+  exact hv.eq_of_eqOn_compl_of_modulus hd hσ0 hσ hl hlL hI hT hΩ hΩb hf hu hvc.continuousOn
+    huc.continuousOn fun x hx ↦ (hvg x hx).trans (hug x hx).symm
+
 /-- **Existence and uniqueness for the Dirichlet problem.** Let `I` be a translation invariant
 elliptic nonlocal operator of order `σ ∈ (0, 2)`, `Ω` a bounded open set with the exterior ball
 condition, `f` continuous and bounded in `Ω`, and `g` continuous and bounded. Then there is exactly
@@ -184,36 +228,9 @@ theorem existsUnique_isNonlocalViscSol (hd : 0 < d) (hσ0 : 0 < σ) (hσ : σ < 
     (hΩ : IsOpen Ω) (hΩb : Bornology.IsBounded Ω) (hext : HasExteriorBalls Ω)
     (hf : ContinuousOn f Ω) {B₀ : ℝ} (hfB : ∀ x ∈ Ω, |f x| ≤ B₀) (hg : Continuous g) {B : ℝ}
     (hgB : ∀ x, |g x| ≤ B) :
-    ∃! u : E → ℝ, Continuous u ∧ IsNonlocalViscSol σ I f Ω u ∧ ∀ x ∉ Ω, u x = g x := by
-  have hne : ∃ b, b ∉ Ω := by
-    have := nontrivial_euclidean hd
-    by_contra! hall
-    exact NormedSpace.unbounded_univ ℝ E (hΩb.subset fun x _ ↦ hall x)
-  have hI0 : ∀ x, |I 0 x| = |I 0 0| := fun x ↦ by rw [hT.apply_zero x]
-  have hup : ∀ b ∉ Ω, ∀ ε > 0, ∃ w : E → ℝ, IsNonlocalLowerSuper σ I f Ω w ∧ Continuous w ∧
-      (∃ M, ∀ x, |w x| ≤ M) ∧ (∀ x ∉ Ω, g x ≤ w x) ∧ w b ≤ g b + ε := fun b hb ε hε ↦
-    exists_isNonlocalLowerSuper_barrier hd hσ0 hσ hl hlL hI hΩ hΩb hext (B₀ := |I 0 0| + B₀)
-      (fun x hx ↦ by linarith [le_abs_self (I 0 x), hI0 x, (abs_le.1 (hfB x hx)).1]) hg hgB hb hε
-  have hlow : ∀ b ∉ Ω, ∀ ε > 0, ∃ w : E → ℝ, IsNonlocalUpperSub σ I f Ω w ∧ Continuous w ∧
-      (∃ M, ∀ x, |w x| ≤ M) ∧ (∀ x ∉ Ω, w x ≤ g x) ∧ g b - ε ≤ w b := fun b hb ε hε ↦ by
-    have hz : (fun y : E ↦ -(0 : E → ℝ) y) = 0 := by
-      funext y
-      simp
-    obtain ⟨w, hw, hwc, ⟨M, hM⟩, hwg, hwb⟩ :=
-      exists_isNonlocalLowerSuper_barrier (g := fun x ↦ -g x) (f := fun x ↦ -f x) hd hσ0 hσ hl hlL
-        hI.neg hΩ hΩb hext (B₀ := |I 0 0| + B₀) (fun x hx ↦ by
-          rw [hz]
-          linarith [neg_abs_le (I 0 x), hI0 x, (abs_le.1 (hfB x hx)).2]) hg.neg
-        (fun x ↦ (abs_neg _).trans_le (hgB x)) hb hε
-    refine ⟨fun x ↦ -w x, ?_, hwc.neg, ⟨M, fun x ↦ (abs_neg _).trans_le (hM x)⟩,
-      fun x hx ↦ by linarith [hwg x hx], by linarith⟩
-    simpa only [neg_neg] using hw.neg
-  have hc := hI.preservesContinuity hd hσ0 hσ hl.le hlL hT
-  obtain ⟨u, huc, -, hu, hug⟩ := exists_isNonlocalViscSol_of_barriers hd hσ0 hσ hl.le hlL hI hc hΩ
-    hne hf hg hgB (fun u v hu hv huc hvc hout ↦ hu.le_of_isNonlocalLowerSuper hd hσ0 hσ hl hlL hI hT
-      hΩ hΩb hf hv (huc.upperSemicontinuousOn _) (hvc.lowerSemicontinuousOn _) hout) hlow hup
-  refine ⟨u, ⟨huc, hu, hug⟩, fun v ⟨hvc, hv, hvg⟩ ↦ ?_⟩
-  exact hv.eq_of_eqOn_compl hd hσ0 hσ hl hlL hI hT hΩ hΩb hf hu hvc.continuousOn huc.continuousOn
-    fun x hx ↦ (hvg x hx).trans (hug x hx).symm
+    ∃! u : E → ℝ, Continuous u ∧ IsNonlocalViscSol σ I f Ω u ∧ ∀ x ∉ Ω, u x = g x :=
+  existsUnique_isNonlocalViscSol_of_modulus hd hσ0 hσ hl hlL hI (hT.hasTranslationModulus σ Ω) hΩ
+    hΩb hext hf (B₀ := |I 0 0| + B₀) (fun x hx ↦ (abs_sub _ _).trans (by
+      rw [hT.apply_zero x]; exact add_le_add_right (hfB x hx) _)) hg hgB
 
 end EllipticRegularity

@@ -1,4 +1,4 @@
-import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.GuoModeInteraction
+import PDEResLib.KineticTheory.Boltzmann.MacroMicro.Hypocoercivity.ModeInteraction
 import PDEResLib.Toolkit.MeasureTheory.Lp.WeightedLpIntersection
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Compact.ConvolutionMultiplierCompact
 

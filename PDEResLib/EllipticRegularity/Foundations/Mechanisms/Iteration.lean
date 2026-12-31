@@ -18,7 +18,9 @@ the iterations behind every De Giorgi / Moser / Krylov–Safonov argument.
 * `exists_le_rpow_of_le_mul_add` — **oscillation iteration**: `ω(θr) ≤ η ω(r) + K r^β` on `(0, R]`
   gives `ω(r) ≤ C (r/R)^α (ω(R) + K R^β)`;
 * `le_of_le_mul_add` — **absorption over radii**: `f(s) ≤ ϑ f(t) + A (t − s)^{−γ} + B` for
-  `ρ₀ ≤ s < t ≤ R₀` with `ϑ < 1` and `f` bounded gives `f(ρ₀) ≤ C (A (R₀ − ρ₀)^{−γ} + B)`.
+  `ρ₀ ≤ s < t ≤ R₀` with `ϑ < 1` and `f` bounded gives `f(ρ₀) ≤ C (A (R₀ − ρ₀)^{−γ} + B)`;
+* `exists_mul_rpow_le_mul_rpow` — **choice of a small parameter**: `C θ^β ≤ ε θ^γ` for `γ < β`.
+* `le_rpow_of_forall_pow` — **power bound from geometric scales**: bounds at the scales `θ^k`.
 
 Helpers: `le_pow_mul_of_le_mul_add` (the geometric-scale induction `ω(θᵏR) ≤ λᵏ(ω(R) + cKR^β)`) and
 `le_pow_mul_add_sum_of_le_mul_succ_add` (unrolling `a_n ≤ ϑ a_{n+1} + c_n`).
@@ -29,6 +31,65 @@ open Filter Topology
 noncomputable section
 
 namespace EllipticRegularity
+
+/-- **Choice of a small parameter**: if `γ < β`, then `C θ^β ≤ ε θ^γ` for some `θ` in `(0, r)`. -/
+theorem exists_mul_rpow_le_mul_rpow {β γ : ℝ} (hγβ : γ < β) (C : ℝ) {ε r : ℝ} (hε : 0 < ε)
+    (hr : 0 < r) : ∃ θ : ℝ, 0 < θ ∧ θ < r ∧ C * θ ^ β ≤ ε * θ ^ γ := by
+  have h1 : Tendsto (fun θ : ℝ ↦ C * θ ^ (β - γ)) (𝓝[>] 0) (𝓝 0) :=
+    tendsto_nhdsWithin_of_tendsto_nhds <| Continuous.tendsto'
+      (continuous_const.mul (Real.continuous_rpow_const (sub_pos.2 hγβ).le)) _ _
+      (by simp [Real.zero_rpow (sub_pos.2 hγβ).ne'])
+  obtain ⟨θ, h2, h3, h4⟩ :=
+    ((h1.eventually (gt_mem_nhds hε)).and (Ioo_mem_nhdsGT hr)).exists
+  refine ⟨θ, h3, h4, ?_⟩
+  rw [show β = (β - γ) + γ by ring, Real.rpow_add h3, ← mul_assoc]
+  exact mul_le_mul_of_nonneg_right h2.le (Real.rpow_nonneg h3.le _)
+
+/-- **Choice of a small parameter**: if `0 < α`, then `C θ^α ≤ ε` for some `θ` in `(0, r)`. -/
+theorem exists_mul_rpow_le_of_pos {α : ℝ} (hα : 0 < α) (C : ℝ) {ε r : ℝ} (hε : 0 < ε)
+    (hr : 0 < r) : ∃ θ : ℝ, 0 < θ ∧ θ < r ∧ C * θ ^ α ≤ ε := by
+  simpa using exists_mul_rpow_le_mul_rpow hα C hε hr
+
+/-- **Power bound from geometric scales**: if `F ≤ C (θ^k)^β` for all `k` with `ρ ≤ θ^k`, then
+`F ≤ C θ^{−β} ρ^β`. -/
+theorem le_rpow_of_forall_pow {θ β C ρ F : ℝ} (hθ : 0 < θ) (hθ1 : θ < 1) (hβ : 0 < β) (hC : 0 ≤ C)
+    (hρ : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (h : ∀ k : ℕ, ρ ≤ θ ^ k → F ≤ C * (θ ^ k) ^ β) :
+    F ≤ C * (θ ^ β)⁻¹ * ρ ^ β := by
+  rcases hρ.eq_or_lt with rfl | hρ0
+  · have h1 : Tendsto (fun k : ℕ ↦ C * (θ ^ k) ^ β) atTop (𝓝 0) := by
+      simp only [← Real.rpow_pow_comm hθ.le]
+      simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity)
+        (Real.rpow_lt_one hθ.le hθ1 hβ)).const_mul C
+    exact (ge_of_tendsto' h1 fun k ↦ h k (by positivity)).trans (by positivity)
+  · obtain ⟨k, hk1, hk2⟩ := exists_nat_pow_near_of_lt_one hρ0 hρ1 hθ hθ1
+    refine (h k hk2).trans ?_
+    rw [mul_assoc]
+    gcongr
+    rw [← div_eq_inv_mul, le_div_iff₀ (by positivity), ← Real.mul_rpow (by positivity) hθ.le,
+      ← pow_succ]
+    gcongr
+
+/-- **Near and far points**: if a quantity `T ≤ 2 B` satisfies a Hölder bound when the distance `D`
+is at most `s R`, then it satisfies a Hölder bound for all distances. -/
+theorem le_mul_rpow_of_near {α R s D T A B : ℝ} (hα : 0 ≤ α) (hR : 0 < R) (hs : 0 < s) (hA : 0 ≤ A)
+    (hB : 0 ≤ B) (hD : 0 ≤ D) (hT : T ≤ 2 * B) (h : D ≤ s * R → T ≤ A * (D / R) ^ α) :
+    T ≤ (A + 2 * B * (1 / s) ^ α) * (D / R) ^ α := by
+  have h1 : 0 ≤ 2 * B * (1 / s) ^ α := by positivity
+  rcases le_or_gt D (s * R) with hn | hf
+  · refine (h hn).trans ?_
+    gcongr
+    exact le_add_of_nonneg_right h1
+  · have h2 : 1 ≤ (1 / s) ^ α * (D / R) ^ α := by
+      rw [← Real.mul_rpow (by positivity) (by positivity)]
+      refine Real.one_le_rpow ?_ hα
+      rw [div_mul_div_comm, one_le_div (by positivity)]
+      linarith
+    calc T ≤ 2 * B * 1 := by linarith
+      _ ≤ 2 * B * ((1 / s) ^ α * (D / R) ^ α) := by gcongr
+      _ = 2 * B * (1 / s) ^ α * (D / R) ^ α := by ring
+      _ ≤ _ := by
+          gcongr
+          exact le_add_of_nonneg_left hA
 
 /-- **Fast geometric convergence.** A nonnegative sequence satisfying
 $Y_{n+1} \le C b^n Y_n^{1+\varepsilon}$ tends to zero if

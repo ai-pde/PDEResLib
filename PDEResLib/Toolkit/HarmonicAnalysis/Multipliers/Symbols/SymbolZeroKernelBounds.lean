@@ -19,7 +19,7 @@ with constants depending only on `d`, the symbol constants `A` and a fixed smoot
 needed for the truncated multipliers `Ψ_ε m` of Calderón–Zygmund theory.
 
 Proof: fix `x ≠ 0` and split `a = a(1 − φ) + aφ` with `φ(w) = η(‖x‖‖w‖)` (`= 0` for
-`‖w‖ ≤ 1/(2‖x‖)`, `= 1` for `‖w‖ ≥ 1/‖x‖`).
+`‖w‖ ≤ 1/(2‖x‖)`, `= 1` for `‖w‖ ≥ 1/‖x‖`), see `exists_frequency_splitting`.
 * Low frequencies: `‖𝓕⁻(a(1−φ))(x)‖ ≤ ‖a(1−φ)‖₁ ≤ A₀(1+B) |B(0, 1/‖x‖)| = C ‖x‖^{−d}`.
 * High frequencies: `aφ` is again a symbol of order `0` with constants independent of `x`
   (`IsSymbolZero.mul`, dilation structure of `φ`) and vanishes for `‖w‖ ≤ 1/(2‖x‖)`, so the
@@ -233,6 +233,59 @@ theorem contDiff_profile_mul_norm {η : ℝ → ℝ} (hη : IsProfile η) {t : �
 
 /-! ### The kernel bounds -/
 
+/-- **Frequency splitting of a symbol at `x ≠ 0`**. For a profile `η` and an order `N` there are
+constants `Aη`, `B` such that every smooth compactly supported symbol `a` of order `0` (up to order
+`N`, constants `A`) is a sum `a = L + H`: the low-frequency part `L` is bounded by `A 0 (1 + B)` and
+vanishes for `‖w‖ > 1/‖x‖`; the high-frequency part `H` is a smooth symbol of order `0` with
+constants `mulConst A Aη`, independent of `x`, and vanishes for `‖w‖ < 1/(2‖x‖)`. -/
+theorem exists_frequency_splitting {η : ℝ → ℝ} (hη : IsProfile η) (N : ℕ) :
+    ∃ (Aη : ℕ → ℝ) (B : ℝ), ∀ (A : ℕ → ℝ) (a : V → ℂ), ContDiff ℝ ∞ a → HasCompactSupport a →
+      IsSymbolZero N A a → ∀ x : V, x ≠ 0 → ∃ L H : V → ℂ, a = L + H ∧
+        (Continuous L ∧ HasCompactSupport L ∧ (∀ᵐ w : V, ‖L w‖ ≤ A 0 * (1 + B)) ∧
+          ∀ w : V, ‖x‖⁻¹ < ‖w‖ → L w = 0) ∧
+        ContDiff ℝ ∞ H ∧ HasCompactSupport H ∧ IsSymbolZero N (mulConst A Aη) H ∧
+          ∀ w : V, ‖w‖ < 2 * (1 / (4 * ‖x‖)) → H w = 0 := by
+  obtain ⟨Aη, hAη⟩ := exists_isSymbolZero_profileLow (V := V) hη N
+  obtain ⟨B, -, hB⟩ := exists_bound hη
+  refine ⟨Aη, B, fun A a ha hac hsym x hx ↦ ?_⟩
+  have : Nontrivial V := nontrivial_of_ne x 0 hx
+  have hx0 : 0 < ‖x‖ := norm_pos_iff.mpr hx
+  obtain ⟨φ, hφdef⟩ : ∃ φ : V → ℝ, φ = fun w ↦ η (‖x‖ * ‖w‖) := ⟨_, rfl⟩
+  have hφsym : IsSymbolZero N Aη φ := hφdef ▸ hAη ‖x‖ hx0
+  have hφsmooth : ContDiff ℝ ∞ φ := hφdef ▸ contDiff_profile_mul_norm hη hx0
+  have hφzero : ∀ w : V, ‖x‖ * ‖w‖ ≤ 1 / 2 → φ w = 0 := fun w hw ↦ by
+    rw [hφdef]; exact hη.eq_zero _ hw
+  have hφone : ∀ w : V, 1 ≤ ‖x‖ * ‖w‖ → φ w = 1 := fun w hw ↦ by
+    rw [hφdef]; exact hη.eq_one _ hw
+  have hφbound : ∀ w : V, |φ w| ≤ B := fun w ↦ by rw [hφdef]; exact hB _
+  refine ⟨fun w ↦ a w * ((1 - φ w : ℝ) : ℂ), fun w ↦ a w * ((φ w : ℝ) : ℂ), ?_,
+    ⟨?_, hac.mul_right, ?_, fun w hw ↦ ?_⟩, ha.mul (Complex.ofRealCLM.contDiff.comp hφsmooth),
+    hac.mul_right, hsym.mul hφsym.ofReal, fun w hw ↦ ?_⟩
+  · funext w
+    rw [Pi.add_apply]
+    push_cast
+    ring
+  · exact ha.continuous.mul (Complex.continuous_ofReal.comp (continuous_const.sub
+      hφsmooth.continuous))
+  · have hae : ∀ᵐ w : V, w ≠ 0 := compl_mem_ae_iff.mpr (measure_singleton 0)
+    filter_upwards [hae] with w hw
+    have hA0 : ‖a w‖ ≤ A 0 := by
+      simpa only [pow_zero, one_mul, norm_iteratedFDerivWithin_zero] using
+        hsym.bound 0 (Nat.zero_le _) w hw
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    have h1 : |1 - φ w| ≤ 1 + B := by
+      calc |1 - φ w| ≤ |1| + |φ w| := abs_sub _ _
+        _ ≤ 1 + B := by rw [abs_one]; exact add_le_add le_rfl (hφbound w)
+    exact mul_le_mul hA0 h1 (abs_nonneg _) ((norm_nonneg _).trans hA0)
+  · have h1 : 1 ≤ ‖x‖ * ‖w‖ := by
+      calc (1 : ℝ) = ‖x‖ * ‖x‖⁻¹ := (mul_inv_cancel₀ hx0.ne').symm
+        _ ≤ ‖x‖ * ‖w‖ := by gcongr
+    simp only [hφone w h1, sub_self, Complex.ofReal_zero, mul_zero]
+  · have h1 : ‖x‖ * ‖w‖ ≤ 1 / 2 := by
+      calc ‖x‖ * ‖w‖ ≤ ‖x‖ * (2 * (1 / (4 * ‖x‖))) := by gcongr
+        _ = 1 / 2 := by field_simp; norm_num
+    simp only [hφzero w h1, Complex.ofReal_zero, mul_zero]
+
 /-- **Kernel bound.** For a profile `η` and symbol constants `A` there is `C = C(d, A, η)` such that
 every smooth compactly supported symbol `a` of order `0` (up to order `d+1`, constants `A`) has
 `‖x‖^d ‖𝓕⁻ a (x)‖ ≤ C` for all `x ≠ 0`. -/
@@ -240,67 +293,19 @@ theorem exists_norm_fourierInv_le {η : ℝ → ℝ} (hη : IsProfile η) (A : �
     ∃ C : ℝ, ∀ a : V → ℂ, ContDiff ℝ ∞ a → HasCompactSupport a →
       IsSymbolZero (Module.finrank ℝ V + 1) A a →
       ∀ x : V, x ≠ 0 → ‖x‖ ^ Module.finrank ℝ V * ‖𝓕⁻ a x‖ ≤ C := by
-  obtain ⟨Aη, hAη⟩ := exists_isSymbolZero_profileLow (V := V) hη (Module.finrank ℝ V + 1)
-  obtain ⟨B, -, hB⟩ := exists_bound hη
+  obtain ⟨Aη, B, hsplit⟩ := exists_frequency_splitting (V := V) hη (Module.finrank ℝ V + 1)
   refine ⟨A 0 * (1 + B) * volume.real (ball (0 : V) 1) +
     4 * (volume : Measure V).toSphere.real univ * mulConst A Aη (Module.finrank ℝ V + 1),
     fun a ha hac hsym x hx ↦ ?_⟩
   have : Nontrivial V := nontrivial_of_ne x 0 hx
   have hx0 : 0 < ‖x‖ := norm_pos_iff.mpr hx
-  -- the frequency cutoff `φ(w) = η(‖x‖‖w‖)`
-  obtain ⟨φ, hφdef⟩ : ∃ φ : V → ℝ, φ = fun w ↦ η (‖x‖ * ‖w‖) := ⟨_, rfl⟩
-  have hφsym : IsSymbolZero (Module.finrank ℝ V + 1) Aη φ := hφdef ▸ hAη ‖x‖ hx0
-  have hφsmooth : ContDiff ℝ ∞ φ := hφdef ▸ contDiff_profile_mul_norm hη hx0
-  have hφzero : ∀ w : V, ‖x‖ * ‖w‖ ≤ 1 / 2 → φ w = 0 := fun w hw ↦ by
-    rw [hφdef]; exact hη.eq_zero _ hw
-  have hφone : ∀ w : V, 1 ≤ ‖x‖ * ‖w‖ → φ w = 1 := fun w hw ↦ by
-    rw [hφdef]; exact hη.eq_one _ hw
-  have hφbound : ∀ w : V, |φ w| ≤ B := fun w ↦ by rw [hφdef]; exact hB _
-  -- the two pieces
-  obtain ⟨L, hLdef⟩ : ∃ L : V → ℂ, L = fun w ↦ a w * ((1 - φ w : ℝ) : ℂ) := ⟨_, rfl⟩
-  obtain ⟨H, hHdef⟩ : ∃ H : V → ℂ, H = fun w ↦ a w * ((φ w : ℝ) : ℂ) := ⟨_, rfl⟩
-  have hsplit : a = L + H := by
-    funext w
-    rw [hLdef, hHdef, Pi.add_apply]
-    push_cast
-    ring
-  have hLc : Continuous L := by
-    rw [hLdef]
-    exact ha.continuous.mul (Complex.continuous_ofReal.comp (continuous_const.sub
-      hφsmooth.continuous))
-  have hHc : Continuous H := by
-    rw [hHdef]
-    exact ha.continuous.mul (Complex.continuous_ofReal.comp hφsmooth.continuous)
-  have hLs : HasCompactSupport L := by rw [hLdef]; exact hac.mul_right
-  have hHs : HasCompactSupport H := by rw [hHdef]; exact hac.mul_right
+  obtain ⟨L, H, haLH, ⟨hLc, hLs, hLbound, hLsupp⟩, hHsmooth, hHs, hHsym, hHvanish⟩ :=
+    hsplit A a ha hac hsym x hx
+  have hHc : Continuous H := hHsmooth.continuous
   have hsum : 𝓕⁻ a x = 𝓕⁻ L x + 𝓕⁻ H x := by
-    rw [hsplit, fourierInv_add (hLc.integrable_of_hasCompactSupport hLs)
+    rw [haLH, fourierInv_add (hLc.integrable_of_hasCompactSupport hLs)
       (hHc.integrable_of_hasCompactSupport hHs), Pi.add_apply]
   -- low frequencies
-  have hA0 : ∀ w : V, w ≠ 0 → ‖a w‖ ≤ A 0 := fun w hw ↦ by
-    have := hsym.bound 0 (Nat.zero_le _) w hw
-    simpa only [pow_zero, one_mul, norm_iteratedFDerivWithin_zero] using this
-  have hae : ∀ᵐ w : V, w ≠ 0 := by
-    have : ({0}ᶜ : Set V) ∈ ae (volume : Measure V) :=
-      compl_mem_ae_iff.mpr (measure_singleton 0)
-    filter_upwards [this] with w hw
-    exact hw
-  have hLbound : ∀ᵐ w : V, ‖L w‖ ≤ A 0 * (1 + B) := by
-    filter_upwards [hae] with w hw
-    rw [hLdef]
-    simp only []
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
-    have h1 : |1 - φ w| ≤ 1 + B := by
-      calc |1 - φ w| ≤ |1| + |φ w| := abs_sub _ _
-        _ ≤ 1 + B := by rw [abs_one]; exact add_le_add le_rfl (hφbound w)
-    exact mul_le_mul (hA0 w hw) h1 (abs_nonneg _) (le_trans (norm_nonneg _) (hA0 w hw))
-  have hLsupp : ∀ w : V, ‖x‖⁻¹ < ‖w‖ → L w = 0 := fun w hw ↦ by
-    have h1 : 1 ≤ ‖x‖ * ‖w‖ := by
-      calc (1 : ℝ) = ‖x‖ * ‖x‖⁻¹ := (mul_inv_cancel₀ hx0.ne').symm
-        _ ≤ ‖x‖ * ‖w‖ := by gcongr
-    rw [hLdef]
-    simp only []
-    rw [hφone w h1, sub_self, Complex.ofReal_zero, mul_zero]
   have hLow : ‖𝓕⁻ L x‖ ≤
       A 0 * (1 + B) * (‖x‖⁻¹ ^ Module.finrank ℝ V * volume.real (ball (0 : V) 1)) := by
     refine (FourierL2.norm_fourierInv_le L x).trans ?_
@@ -308,10 +313,6 @@ theorem exists_norm_fourierInv_le {η : ℝ → ℝ} (hη : IsProfile η) (A : �
     exact integral_le_of_closedBall (fun _ ↦ norm_nonneg _) (hLbound.mono fun w hw _ ↦ hw)
       fun w hw ↦ by rw [hLsupp w hw, norm_zero]
   -- high frequencies
-  have hHsym : IsSymbolZero (Module.finrank ℝ V + 1) (mulConst A Aη) H := by
-    rw [hHdef]; exact hsym.mul hφsym.ofReal
-  have hHsmooth : ContDiff ℝ ∞ H := by
-    rw [hHdef]; exact ha.mul (Complex.ofRealCLM.contDiff.comp hφsmooth)
   have hHint : ∀ j, Integrable (iteratedFDeriv ℝ j H) := fun j ↦
     (hHsmooth.continuous_iteratedFDeriv (natCast_le_infty _))
       |>.integrable_of_hasCompactSupport (hHs.iteratedFDeriv j)
@@ -321,9 +322,6 @@ theorem exists_norm_fourierInv_le {η : ℝ → ℝ} (hη : IsProfile η) (A : �
     (fun j _ ↦ hHint j) x
   set s : ℝ := 1 / (4 * ‖x‖) with hs_def
   have hs : 0 < s := by positivity
-  have hs2 : ‖x‖ * (2 * s) = 1 / 2 := by
-    rw [hs_def, mul_one_div, ← mul_div_assoc, div_eq_iff (by positivity)]
-    ring
   have hHzero : ∀ w : V, ‖w‖ ≤ s → iteratedFDeriv ℝ (Module.finrank ℝ V + 1) H w = 0 := by
     intro w hw
     refine iteratedFDeriv_eq_zero_of_ball hs (fun v hv ↦ ?_) _
@@ -332,12 +330,7 @@ theorem exists_norm_fourierInv_le {η : ℝ → ℝ} (hη : IsProfile η) (A : �
       calc ‖v‖ = ‖(v - w) + w‖ := by rw [sub_add_cancel]
         _ ≤ ‖v - w‖ + ‖w‖ := norm_add_le _ _
         _ < 2 * s := by linarith
-    have hφv : φ v = 0 := hφzero v (by
-      have : ‖x‖ * ‖v‖ < ‖x‖ * (2 * s) := by gcongr
-      linarith)
-    rw [hHdef]
-    simp only []
-    rw [hφv, Complex.ofReal_zero, mul_zero]
+    exact hHvanish v hv'
   have hHintegral : ∫ v, ‖iteratedFDeriv ℝ (Module.finrank ℝ V + 1) H v‖ ≤
       mulConst A Aη (Module.finrank ℝ V + 1) * ((volume : Measure V).toSphere.real univ * s⁻¹) :=
     integral_norm_le_of_decay (hHint _) hs
@@ -528,73 +521,27 @@ theorem exists_norm_fderiv_fourierInv_le {η : ℝ → ℝ} (hη : IsProfile η)
     ∃ C : ℝ, ∀ a : V → ℂ, ContDiff ℝ ∞ a → HasCompactSupport a →
       IsSymbolZero (Module.finrank ℝ V + 2) A a →
       ∀ x : V, x ≠ 0 → ‖x‖ ^ (Module.finrank ℝ V + 1) * ‖fderiv ℝ (𝓕⁻ a) x‖ ≤ C := by
-  obtain ⟨Aη, hAη⟩ := exists_isSymbolZero_profileLow (V := V) hη (Module.finrank ℝ V + 2)
-  obtain ⟨B, -, hB⟩ := exists_bound hη
+  obtain ⟨Aη, B, hsplit⟩ := exists_frequency_splitting (V := V) hη (Module.finrank ℝ V + 2)
   refine ⟨2 * π * (A 0 * (1 + B) * volume.real (ball (0 : V) 1)) +
     2 * π * (4 * (volume : Measure V).toSphere.real univ *
       gradConst (mulConst A Aη) (Module.finrank ℝ V + 2)),
     fun a ha hac hsym x hx ↦ ?_⟩
   have : Nontrivial V := nontrivial_of_ne x 0 hx
   have hx0 : 0 < ‖x‖ := norm_pos_iff.mpr hx
-  obtain ⟨φ, hφdef⟩ : ∃ φ : V → ℝ, φ = fun w ↦ η (‖x‖ * ‖w‖) := ⟨_, rfl⟩
-  have hφsym : IsSymbolZero (Module.finrank ℝ V + 2) Aη φ := hφdef ▸ hAη ‖x‖ hx0
-  have hφsmooth : ContDiff ℝ ∞ φ := hφdef ▸ contDiff_profile_mul_norm hη hx0
-  have hφzero : ∀ w : V, ‖x‖ * ‖w‖ ≤ 1 / 2 → φ w = 0 := fun w hw ↦ by
-    rw [hφdef]; exact hη.eq_zero _ hw
-  have hφone : ∀ w : V, 1 ≤ ‖x‖ * ‖w‖ → φ w = 1 := fun w hw ↦ by
-    rw [hφdef]; exact hη.eq_one _ hw
-  have hφbound : ∀ w : V, |φ w| ≤ B := fun w ↦ by rw [hφdef]; exact hB _
-  obtain ⟨L, hLdef⟩ : ∃ L : V → ℂ, L = fun w ↦ a w * ((1 - φ w : ℝ) : ℂ) := ⟨_, rfl⟩
-  obtain ⟨H, hHdef⟩ : ∃ H : V → ℂ, H = fun w ↦ a w * ((φ w : ℝ) : ℂ) := ⟨_, rfl⟩
-  have hsplit : a = L + H := by
-    funext w
-    rw [hLdef, hHdef, Pi.add_apply]
-    push_cast
-    ring
-  have hLc : Continuous L := by
-    rw [hLdef]
-    exact ha.continuous.mul (Complex.continuous_ofReal.comp (continuous_const.sub
-      hφsmooth.continuous))
-  have hHc : Continuous H := by
-    rw [hHdef]
-    exact ha.continuous.mul (Complex.continuous_ofReal.comp hφsmooth.continuous)
-  have hLs : HasCompactSupport L := by rw [hLdef]; exact hac.mul_right
-  have hHs : HasCompactSupport H := by rw [hHdef]; exact hac.mul_right
+  obtain ⟨L, H, haLH, ⟨hLc, hLs, hLbound, hLsupp⟩, hHsmooth, hHs, hHsym, hHzero⟩ :=
+    hsplit A a ha hac hsym x hx
+  have hHc : Continuous H := hHsmooth.continuous
   have hLint : Integrable L := hLc.integrable_of_hasCompactSupport hLs
   have hHint0 : Integrable H := hHc.integrable_of_hasCompactSupport hHs
   have hHmom : Integrable fun v ↦ ‖v‖ * ‖H v‖ := by
     simpa only [pow_one] using integrable_pow_mul_norm_of_hasCompactSupport hHc hHs 1
   have hsumF : 𝓕⁻ a = fun y ↦ 𝓕⁻ L y + 𝓕⁻ H y := by
-    rw [hsplit, fourierInv_add hLint hHint0]; rfl
+    rw [haLH, fourierInv_add hLint hHint0]; rfl
   have hfderiv : fderiv ℝ (𝓕⁻ a) x = fderiv ℝ (𝓕⁻ L) x + fderiv ℝ (𝓕⁻ H) x := by
     rw [hsumF]
     exact fderiv_add (differentiable_fourierInv_of_hasCompactSupport hLc hLs x)
       (differentiable_fourierInv_of_hasCompactSupport hHc hHs x)
   -- low frequencies
-  have hA0 : ∀ w : V, w ≠ 0 → ‖a w‖ ≤ A 0 := fun w hw ↦ by
-    have := hsym.bound 0 (Nat.zero_le _) w hw
-    simpa only [pow_zero, one_mul, norm_iteratedFDerivWithin_zero] using this
-  have hae : ∀ᵐ w : V, w ≠ 0 := by
-    have : ({0}ᶜ : Set V) ∈ ae (volume : Measure V) :=
-      compl_mem_ae_iff.mpr (measure_singleton 0)
-    filter_upwards [this] with w hw
-    exact hw
-  have hLbound : ∀ᵐ w : V, ‖L w‖ ≤ A 0 * (1 + B) := by
-    filter_upwards [hae] with w hw
-    rw [hLdef]
-    simp only []
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
-    have h1 : |1 - φ w| ≤ 1 + B := by
-      calc |1 - φ w| ≤ |1| + |φ w| := abs_sub _ _
-        _ ≤ 1 + B := by rw [abs_one]; exact add_le_add le_rfl (hφbound w)
-    exact mul_le_mul (hA0 w hw) h1 (abs_nonneg _) (le_trans (norm_nonneg _) (hA0 w hw))
-  have hLsupp : ∀ w : V, ‖x‖⁻¹ < ‖w‖ → L w = 0 := fun w hw ↦ by
-    have h1 : 1 ≤ ‖x‖ * ‖w‖ := by
-      calc (1 : ℝ) = ‖x‖ * ‖x‖⁻¹ := (mul_inv_cancel₀ hx0.ne').symm
-        _ ≤ ‖x‖ * ‖w‖ := by gcongr
-    rw [hLdef]
-    simp only []
-    rw [hφone w h1, sub_self, Complex.ofReal_zero, mul_zero]
   have hLow : ‖fderiv ℝ (𝓕⁻ L) x‖ ≤ 2 * π * ((‖x‖⁻¹ * (A 0 * (1 + B))) *
       (‖x‖⁻¹ ^ Module.finrank ℝ V * volume.real (ball (0 : V) 1))) := by
     rw [← norm_iteratedFDeriv_one]
@@ -610,22 +557,8 @@ theorem exists_norm_fderiv_fourierInv_le {η : ℝ → ℝ} (hη : IsProfile η)
     · intro w hw
       rw [hLsupp w hw, norm_zero, mul_zero]
   -- high frequencies: reduce to the scalar symbols `⟪y,·⟫ H`
-  have hHsym : IsSymbolZero (Module.finrank ℝ V + 2) (mulConst A Aη) H := by
-    rw [hHdef]; exact hsym.mul hφsym.ofReal
-  have hHsmooth : ContDiff ℝ ∞ H := by
-    rw [hHdef]; exact ha.mul (Complex.ofRealCLM.contDiff.comp hφsmooth)
   set s : ℝ := 1 / (4 * ‖x‖) with hs_def
   have hs : 0 < s := by positivity
-  have hs2 : ‖x‖ * (2 * s) = 1 / 2 := by
-    rw [hs_def, mul_one_div, ← mul_div_assoc, div_eq_iff (by positivity)]
-    ring
-  have hHzero : ∀ v : V, ‖v‖ < 2 * s → H v = 0 := fun v hv ↦ by
-    have hφv : φ v = 0 := hφzero v (by
-      have : ‖x‖ * ‖v‖ < ‖x‖ * (2 * s) := by gcongr
-      linarith)
-    rw [hHdef]
-    simp only []
-    rw [hφv, Complex.ofReal_zero, mul_zero]
   have hs_inv : s⁻¹ = 4 * ‖x‖ := by rw [hs_def, one_div, inv_inv]
   set σ : ℝ := (volume : Measure V).toSphere.real univ with hσ
   set M₁ : ℝ := gradConst (mulConst A Aη) (Module.finrank ℝ V + 2) with hM₁

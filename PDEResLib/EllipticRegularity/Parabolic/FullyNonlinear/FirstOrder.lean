@@ -71,6 +71,41 @@ theorem parabolicHolderBound_of_local {H : Type*} [NormedAddCommGroup H] {g : �
       _ ≤ 2 * B * ((ρ ^ α)⁻¹ * parabolicDist z w ^ α) := by gcongr
       _ ≤ _ := by nlinarith [mul_nonneg (add_nonneg hB hK) hDα]
 
+/-- The case `ρ = 1/32`, `α ≤ 1`, with a constant that does not depend on `α`. -/
+private theorem parabolicHolderBound_of_near {H : Type*} [NormedAddCommGroup H]
+    {g : ℝ × (𝔼 d) → H} {S : Set (ℝ × 𝔼 d)} {α L C N : ℝ} (hα : 0 ≤ α) (hα1 : α ≤ 1) (hL : 0 ≤ L)
+    (hC : 0 ≤ C) (hN : 0 ≤ N) (h0 : ∀ z ∈ S, ‖g z‖ ≤ L * N)
+    (h : ∀ z ∈ S, ∀ w ∈ S, parabolicDist z w < 1 / 32 →
+      ‖g z - g w‖ ≤ C * N * parabolicDist z w ^ α) :
+    ParabolicHolderBound α ((L + C + 2 * L * 32) * N) g S := by
+  refine (parabolicHolderBound_of_local hα (by positivity) (by positivity) (by norm_num) h0
+    h).mono subset_rfl ?_
+  have h4 : (((1 / 32 : ℝ)) ^ α)⁻¹ ≤ 32 := by
+    rw [← Real.inv_rpow (by norm_num), one_div, inv_inv]
+    simpa using Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 32) hα1
+  calc L * N + C * N + 2 * (L * N) * ((1 / 32 : ℝ) ^ α)⁻¹
+      ≤ L * N + C * N + 2 * (L * N) * 32 := by gcongr
+    _ = _ := by ring
+
+/-- A Lipschitz bound for increments smaller than `g` and a bound for the values give a Lipschitz
+bound for all increments. -/
+private theorem abs_sub_le_of_near {C g N D a b : ℝ} (hC : 0 ≤ C) (hg : 0 < g) (hD : 0 ≤ D)
+    (ha : |a| ≤ N) (hb : |b| ≤ N) (h : D < g → |a - b| ≤ C * N * D) :
+    |a - b| ≤ (C + 2 / g) * N * D := by
+  have hN : 0 ≤ N := (abs_nonneg a).trans ha
+  rcases lt_or_ge D g with h3 | h3
+  · refine (h h3).trans ?_
+    gcongr
+    exact le_add_of_nonneg_right (by positivity)
+  · calc |a - b| ≤ 2 * N * 1 := by linarith [abs_sub a b]
+      _ ≤ 2 * N * (D / g) := by
+          gcongr
+          exact (one_le_div hg).2 h3
+      _ = 2 / g * N * D := by ring
+      _ ≤ _ := by
+          gcongr
+          exact le_add_of_nonneg_left hC
+
 /-- **The first derivatives in space.** -/
 theorem exists_holderBound_spaceFDeriv (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam) :
     ∃ α₀ C : ℝ, 0 < α₀ ∧ 0 < C ∧ ∀ α, 0 < α → α ≤ α₀ → ∀ (F : Matrix (Fin d) (Fin d) ℝ → ℝ)
@@ -82,7 +117,6 @@ theorem exists_holderBound_spaceFDeriv (hd : 0 < d) (hl : 0 < lam) (hlL : lam �
   obtain ⟨α₀, C, g, hα₀, hC, hg, hg32, hinc⟩ := exists_increment_bounds (d := d) hd hl hlL
     isBackwardShift_space
   set L : ℝ := C + 2 / g with hL
-  have hCL : C ≤ L := le_add_of_nonneg_right (by positivity)
   refine ⟨min α₀ 1, L + C + 2 * L * 32, by positivity, by positivity,
     fun α hα hαα F f u M N hdata ↦ ?_⟩
   obtain ⟨h1, h2⟩ := hinc α hα (hαα.trans (min_le_left _ _)) F f u M N hdata
@@ -105,22 +139,12 @@ theorem exists_holderBound_spaceFDeriv (hd : 0 < d) (hl : 0 < lam) (hlL : lam �
     have hLip : LipschitzOnWith (L * (M + N)).toNNReal (fun y ↦ u (z.1, y)) (ball 0 (1 / 2)) := by
       refine LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_
       rw [Real.coe_toNNReal _ (by positivity), Real.dist_eq, dist_eq_norm]
-      rcases lt_or_ge ‖x - y‖ g with h3 | h3
-      · have h4 := h1 (z.1, y) (pastBox_subset (by norm_num)
-          (hz5 y (ball_subset_ball (by norm_num) hy))) (x - y) h3
-        simp only [add_sub_cancel] at h4
-        exact h4.trans (by gcongr)
-      · have h4 := abs_le.1 (hdata.bound (z.1, x) (hQ1 ⟨hz.1, hx⟩))
-        have h5 := abs_le.1 (hdata.bound (z.1, y) (hQ1 ⟨hz.1, hy⟩))
-        calc |u (z.1, x) - u (z.1, y)| ≤ 2 * (M + N) * 1 :=
-              abs_le.2 ⟨by linarith, by linarith⟩
-          _ ≤ 2 * (M + N) * (‖x - y‖ / g) := by
-              gcongr
-              exact (one_le_div hg).2 h3
-          _ = 2 / g * (M + N) * ‖x - y‖ := by ring
-          _ ≤ L * (M + N) * ‖x - y‖ := by
-              gcongr
-              exact le_add_of_nonneg_left hC.le
+      refine abs_sub_le_of_near hC.le hg (norm_nonneg _)
+        ((hdata.bound (z.1, x) (hQ1 ⟨hz.1, hx⟩)).trans (le_add_of_nonneg_right hN))
+        ((hdata.bound (z.1, y) (hQ1 ⟨hz.1, hy⟩)).trans (le_add_of_nonneg_right hN)) fun h3 ↦ ?_
+      have h4 := h1 (z.1, y) (pastBox_subset (by norm_num)
+        (hz5 y (ball_subset_ball (by norm_num) hy))) (x - y) h3
+      simpa only [add_sub_cancel] using h4
     obtain ⟨p, hp, -⟩ := exists_hasFDerivAt_of_mixed_difference (K := C * (M + N)) hα hg
       (by positivity) isOpen_ball hLip (by
         intro y hy h k hh hk
@@ -141,9 +165,8 @@ theorem exists_holderBound_spaceFDeriv (hd : 0 < d) (hl : 0 < lam) (hlL : lam �
     have h3 := hp z.2 hz.2
     rw [Real.coe_toNNReal _ (by positivity)] at h3
     exact ⟨p z.2, h3⟩
-  have h3 := parabolicHolderBound_of_local (g := spaceFDeriv u) (S := Q) (α := α)
-    (B := L * (M + N)) (K := C * (M + N)) (ρ := 1 / 32) hα.le (by positivity) (by positivity)
-    (by norm_num) (fun z hz ↦ by
+  refine ⟨fun z hz ↦ (hder z hz).choose_spec.1.differentiableAt,
+    parabolicHolderBound_of_near hα.le hα1 (by positivity) hC.le (by positivity) (fun z hz ↦ by
       obtain ⟨p, hp, hpL⟩ := hder z hz
       rwa [spaceFDeriv, hp.fderiv]) (fun z hz w hw hzw ↦ by
       obtain ⟨p, hp, -⟩ := hder z hz
@@ -155,15 +178,7 @@ theorem exists_holderBound_spaceFDeriv (hd : 0 < d) (hl : 0 < lam) (hlL : lam �
       have h4 := h2 z (hQ5 hz) w (hQ5 hw) hzw h (mem_ball_zero_iff.1 hh)
       rw [Real.norm_eq_abs]
       refine h4.trans (le_of_eq ?_)
-      ring)
-  refine ⟨fun z hz ↦ (hder z hz).choose_spec.1.differentiableAt, h3.mono subset_rfl ?_⟩
-  have h4 : (((1 / 32 : ℝ)) ^ α)⁻¹ ≤ 32 := by
-    rw [← Real.inv_rpow (by norm_num), one_div, inv_inv]
-    calc (32 : ℝ) ^ α ≤ 32 ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) hα1
-      _ = 32 := Real.rpow_one _
-  calc L * (M + N) + C * (M + N) + 2 * (L * (M + N)) * ((1 / 32 : ℝ) ^ α)⁻¹
-      ≤ L * (M + N) + C * (M + N) + 2 * (L * (M + N)) * 32 := by gcongr
-    _ = _ := by ring
+      ring)⟩
 
 /-- **The derivative in time.** -/
 theorem exists_holderBound_timeDeriv (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam) :
@@ -176,7 +191,6 @@ theorem exists_holderBound_timeDeriv (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ 
   obtain ⟨α₀, C, g, hα₀, hC, hg, hg32, hinc⟩ := exists_increment_bounds (d := d) hd hl hlL
     isBackwardShift_time
   set L : ℝ := C + 2 / g with hL
-  have hCL : C ≤ L := le_add_of_nonneg_right (by positivity)
   refine ⟨min α₀ 1, L + C + 2 * L * 32, by positivity, by positivity,
     fun α hα hαα F f u M N hdata ↦ ?_⟩
   obtain ⟨h1, h2⟩ := hinc α hα (hαα.trans (min_le_left _ _)) F f u M N hdata
@@ -223,23 +237,15 @@ theorem exists_holderBound_timeDeriv (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ 
       · rw [dist_comm, dist_comm s t]
         exact this t ht s hs (le_of_not_ge hst)
       rw [Real.dist_eq, Real.dist_eq]
-      rcases lt_or_ge |s - t| g with h3 | h3
-      · have h4 := h1 (t, z.2) (pastBox_subset (by norm_num) ⟨⟨by linarith [ht.1],
-          by linarith [ht.2]⟩, hzx⟩) (s - t) (by rwa [Real.norm_eq_abs])
-        rw [abs_of_nonpos (by linarith : s - t ≤ 0)] at h4
-        simp only [neg_sub, sub_sub_cancel] at h4
-        exact h4.trans (by rw [Real.norm_eq_abs]; gcongr)
-      · have h4 := abs_le.1 (hdata.bound (s, z.2) (hQ1 ⟨⟨hs.1, by linarith [hs.2]⟩, hz.2⟩))
-        have h5 := abs_le.1 (hdata.bound (t, z.2) (hQ1 ⟨⟨ht.1, by linarith [ht.2]⟩, hz.2⟩))
-        calc |u (s, z.2) - u (t, z.2)| ≤ 2 * (M + N) * 1 :=
-              abs_le.2 ⟨by linarith, by linarith⟩
-          _ ≤ 2 * (M + N) * (|s - t| / g) := by
-              gcongr
-              exact (one_le_div hg).2 h3
-          _ = 2 / g * (M + N) * |s - t| := by ring
-          _ ≤ L * (M + N) * |s - t| := by
-              gcongr
-              exact le_add_of_nonneg_left hC.le
+      refine abs_sub_le_of_near hC.le hg (abs_nonneg _)
+        ((hdata.bound (s, z.2) (hQ1 ⟨⟨hs.1, by linarith [hs.2]⟩, hz.2⟩)).trans
+          (le_add_of_nonneg_right hN))
+        ((hdata.bound (t, z.2) (hQ1 ⟨⟨ht.1, by linarith [ht.2]⟩, hz.2⟩)).trans
+          (le_add_of_nonneg_right hN)) fun h3 ↦ ?_
+      have h4 := h1 (t, z.2) (pastBox_subset (by norm_num) ⟨⟨by linarith [ht.1],
+        by linarith [ht.2]⟩, hzx⟩) (s - t) (by rwa [Real.norm_eq_abs])
+      rw [abs_of_nonpos (by linarith : s - t ≤ 0)] at h4
+      simpa only [neg_sub, sub_sub_cancel, Real.norm_eq_abs] using h4
     set ρ := min (min g (-t₀ / 2)) (1 / 2048) with hρ
     have hρ0 : 0 < ρ := lt_min (lt_min hg (by linarith)) (by norm_num)
     obtain ⟨p, hp, -⟩ := exists_hasFDerivAt_of_mixed_difference (K := C * (M + N)) (α := α / 2)
@@ -267,9 +273,8 @@ theorem exists_holderBound_timeDeriv (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ 
     have h3 := hp z.1 ⟨hz.1.1, ht₀⟩
     rw [Real.coe_toNNReal _ (by positivity)] at h3
     exact ⟨p z.1, h3⟩
-  have h3 := parabolicHolderBound_of_local (g := timeDeriv u) (S := Q) (α := α)
-    (B := L * (M + N)) (K := C * (M + N)) (ρ := 1 / 32) hα.le (by positivity) (by positivity)
-    (by norm_num) (fun z hz ↦ by
+  refine ⟨fun z hz ↦ (hder z hz).choose_spec.1.differentiableAt,
+    parabolicHolderBound_of_near hα.le hα1 (by positivity) hC.le (by positivity) (fun z hz ↦ by
       obtain ⟨p, hp, hpL⟩ := hder z hz
       rw [timeDeriv, hp.hasDerivAt.deriv]
       exact (p.le_opNorm 1).trans (by rwa [norm_one, mul_one])) (fun z hz w hw hzw ↦ by
@@ -292,15 +297,7 @@ theorem exists_holderBound_timeDeriv (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ 
         refine h4.trans (le_of_eq ?_)
         ring
       rw [timeDeriv, timeDeriv, hp.hasDerivAt.deriv, hp'.hasDerivAt.deriv]
-      exact ((p - p').le_opNorm 1).trans (by rwa [norm_one, mul_one]))
-  refine ⟨fun z hz ↦ (hder z hz).choose_spec.1.differentiableAt, h3.mono subset_rfl ?_⟩
-  have h4 : (((1 / 32 : ℝ)) ^ α)⁻¹ ≤ 32 := by
-    rw [← Real.inv_rpow (by norm_num), one_div, inv_inv]
-    calc (32 : ℝ) ^ α ≤ 32 ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) hα1
-      _ = 32 := Real.rpow_one _
-  calc L * (M + N) + C * (M + N) + 2 * (L * (M + N)) * ((1 / 32 : ℝ) ^ α)⁻¹
-      ≤ L * (M + N) + C * (M + N) + 2 * (L * (M + N)) * 32 := by gcongr
-    _ = _ := by ring
+      exact ((p - p').le_opNorm 1).trans (by rwa [norm_one, mul_one]))⟩
 
 /-- **The interior `C^{1,α}` estimate for fully nonlinear parabolic equations.** Let `u` be a
 viscosity solution of `F(D²u) − ∂ₜu = f` in the unit cylinder with `|u| ≤ M`, where `F` is uniformly

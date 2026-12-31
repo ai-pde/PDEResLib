@@ -214,12 +214,7 @@ variable {Ω : Set (EuclideanSpace ℝ (Fin d))} {f u : EuclideanSpace ℝ (Fin 
 `F̃ M = -F (-M)`. -/
 theorem IsViscositySuper.neg (hu : IsViscositySuper (fun M x ↦ F M - f x) Ω u) :
     IsViscositySub (fun M x ↦ -F (-M) - -f x) Ω fun x ↦ -u x := by
-  refine ⟨hu.1.neg, fun x hx φ hφ he hle ↦ ?_⟩
-  have h := hu.2 x hx (fun y ↦ -φ y) hφ.neg (by simp [← he])
-    (hle.mono fun y hy ↦ by linarith)
-  dsimp only at h ⊢
-  rw [hessian_neg] at h
-  linarith
+  simpa only [neg_sub, sub_neg_eq_add, neg_add_eq_sub] using isViscositySuper_iff_neg.1 hu
 
 /-- A viscosity subsolution satisfies the inequality `f x ≤ F` at every quadratic polynomial which
 touches it from above at `x` up to an arbitrarily small multiple of `‖· - x‖²`. -/

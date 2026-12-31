@@ -22,9 +22,12 @@ different families of "cylinders". A `CylinderGeometry` on a measure space `(X, 
 * `kinetic d` — `Q_r(t, x, v) = {(s, y, w) : t − r² < s ≤ t, |y − x − (s − t) v| < r³, |w − v| < r}`
   in `ℝ × ℝᵈ × ℝᵈ`, with the Galilean scaling `T(s, y, w) = (t + r² s, x + r³ y + r² s v, v + r w)`,
   `𝒬 = 4d + 2`.
+
+`ae_restrict_of_forall_nhds` passes from properties that hold almost everywhere near every point,
+for example on small cylinders, to a whole set.
 -/
 
-open MeasureTheory Metric
+open MeasureTheory Metric Topology
 
 noncomputable section
 
@@ -340,5 +343,17 @@ def kinetic (d : ℕ) :
       exact (congrArg norm (by abel)).trans_le norm_add₃_le
     refine ⟨by nlinarith, h2.trans hz2, by nlinarith, ?_⟩
     linarith [norm_sub_norm_le q.2.2 z.2.2]
+
+/-- **Localization of properties that hold almost everywhere**: if every point of `S` has a
+neighborhood on which `P` holds almost everywhere, then `P` holds almost everywhere on `S`. -/
+theorem ae_restrict_of_forall_nhds {X : Type*} [TopologicalSpace X] [SecondCountableTopology X]
+    [MeasurableSpace X] {μ : Measure X} {S : Set X} (hS : MeasurableSet S) {P : X → Prop}
+    (h : ∀ z ∈ S, ∃ V ∈ 𝓝 z, ∀ᵐ y ∂μ.restrict V, P y) : ∀ᵐ y ∂μ.restrict S, P y := by
+  rw [ae_restrict_iff' hS, ae_iff]
+  refine measure_null_of_locally_null _ fun z hz ↦ ?_
+  obtain ⟨V, hV, hP⟩ := h z (Classical.not_imp.1 hz).1
+  exact ⟨{y | ¬P y} ∩ V, Filter.mem_of_superset (Filter.inter_mem self_mem_nhdsWithin
+    (mem_nhdsWithin_of_mem_nhds hV)) fun y hy ↦ ⟨(Classical.not_imp.1 hy.1).2, hy.2⟩,
+    measure_mono_null subset_rfl (le_antisymm ((Measure.le_restrict_apply _ _).trans_eq hP) bot_le)⟩
 
 end EllipticRegularity

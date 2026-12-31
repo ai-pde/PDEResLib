@@ -36,6 +36,8 @@ Banach space (a Hilbert space, and `E` an inner-product space, for the bundled n
   `k = 1`, `PDEResLib.memWkpZero_of_tendsto`, in terms of `f` and `weakFDeriv`.
 * `PDEResLib.memWkpZero_iff_frobenius`: the convergence may equivalently be measured in the
   norm of `FrobeniusMultilinear` used by the bundled spaces.
+* `WkpSpace.mem_closure_of_tendsto_iteratedFDeriv`: closure of a set of functions approximating `u`
+  with all classical differentials, used for the density theorems.
 * `WkpSpace.tendsto_iff_eLpNorm`: convergence in `W^{k,p}(Ω; F)` is convergence in `Lᵖ(Ω)` of
   all weak differentials up to order `k`.
 * `PDEResLib.WkpZero_eq_topologicalClosure`: `W₀^{k,p}(Ω; F)` is the closure of the test functions
@@ -578,6 +580,22 @@ theorem WkpSpace.tendsto_iff_eLpNorm {ι : Type*} {l : Filter ι}
     rw [Pi.sub_apply, h1, h2, FrobeniusMultilinear.toFrobenius_sub]
   exact ⟨fun h j hj ↦ (key j hj).1 (h ⟨j, Nat.lt_succ_of_le hj⟩),
     fun h j ↦ (key j (Nat.lt_succ_iff.1 j.isLt)).2 (h j (Nat.lt_succ_iff.1 j.isLt))⟩
+
+/-- **Density from smooth approximation**: if functions `g n ∈ W^{k,p}(Ω; F)` of class `C^k` on `Ω`
+satisfy `D^j (g n) → D^j u` in `Lᵖ(Ω)` for all `j ≤ k`, and `S` contains the elements of
+`W^{k,p}(Ω; F)` that they represent, then `u` lies in the closure of `S`. -/
+theorem WkpSpace.mem_closure_of_tendsto_iteratedFDeriv [μ.IsAddHaarMeasure]
+    {S : Set (WkpSpace μ Ω p k F)}
+    {u : WkpSpace μ Ω p k F} {g : ℕ → E → F} (hg : ∀ n, ContDiffOn ℝ k (g n) Ω)
+    (hgm : ∀ n, MemWkp μ Ω p k (g n)) (hS : ∀ n, WkpSpace.ofMemWkp (hgm n) ∈ S)
+    (hlim : ∀ j ≤ k, Tendsto (fun n ↦ eLpNorm (fun x ↦ iteratedFDeriv ℝ j (g n) x -
+      weakIteratedFDeriv μ Ω j u x) p (μ.restrict Ω)) atTop (𝓝 0)) : u ∈ closure S := by
+  refine mem_closure_of_tendsto (b := atTop) (WkpSpace.tendsto_iff_eLpNorm.2 fun j hj ↦ ?_)
+    (Eventually.of_forall hS)
+  refine (hlim j hj).congr fun n ↦ eLpNorm_congr_ae ?_
+  filter_upwards [weakIteratedFDeriv_congr_ae (j := j) (coeFn_ofMemWkp (hgm n)),
+    weakIteratedFDeriv_ae_eq_iteratedFDeriv (hg n) hj] with x h1 h2
+  rw [h1, h2]
 
 /-! The normed structure of `W₀^{k,p}`: one normed group, `WkpZero.instNormedAddCommGroup` (the
 norm of `W^{k,p}`, built over the submodule's seminormed group by

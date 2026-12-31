@@ -326,21 +326,10 @@ theorem exists_parabolic_improvement (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ 
   obtain ⟨α₀, K, hα₀, hα₀1, hK, hT⟩ := exists_parabPoly_at_final_time (d := d) hd hl hlL
   refine ⟨α₀, K + 1, hα₀, hα₀1, by positivity, fun α hα hαα ↦ ?_⟩
   -- the radius
-  obtain ⟨θ, hθ, hθ2, hθK⟩ : ∃ θ : ℝ, 0 < θ ∧ θ < 1 / 4 ∧ K * θ ^ (2 + α₀) ≤ θ ^ (2 + α) / 3 := by
-    have h1 : Tendsto (fun θ : ℝ ↦ K * θ ^ (α₀ - α)) (𝓝[>] 0) (𝓝 0) := by
-      have h2 : Continuous fun θ : ℝ ↦ K * θ ^ (α₀ - α) :=
-        continuous_const.mul (Real.continuous_rpow_const (sub_nonneg.2 hαα.le))
-      exact tendsto_nhdsWithin_of_tendsto_nhds
-        (h2.tendsto' _ _ (by simp [Real.zero_rpow (sub_pos.2 hαα).ne']))
-    obtain ⟨θ, h2, h3, h4⟩ := ((h1.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 3))).and
-      ((Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1 / 4)))).exists
-    refine ⟨θ, h3, h4, ?_⟩
-    have h5 : θ ^ (2 + α₀) = θ ^ (α₀ - α) * θ ^ (2 + α) := by
-      rw [← Real.rpow_add h3]
-      ring_nf
-    have h6 : 0 < θ ^ (2 + α) := Real.rpow_pos_of_pos h3 _
-    rw [h5, ← mul_assoc]
-    nlinarith
+  obtain ⟨θ, hθ, hθ2, hθK⟩ : ∃ θ : ℝ, 0 < θ ∧ θ < 1 / 4 ∧
+      K * θ ^ (2 + α₀) ≤ 1 / 3 * θ ^ (2 + α) :=
+    exists_mul_rpow_le_mul_rpow (by linarith) K (by norm_num) (by norm_num)
+  rw [one_div_mul_eq_div] at hθK
   by_contra hcon
   have h0 : (0 : ℝ × 𝔼 d) ∈ cylinder (0 : ℝ × 𝔼 d) 1 := mem_cylinder_self 0 one_pos
   have hbad : ∀ k : ℕ, ∃ (G : Matrix (Fin d) (Fin d) ℝ → ℝ × (𝔼 d) → ℝ) (u : ℝ × (𝔼 d) → ℝ),

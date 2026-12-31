@@ -132,24 +132,12 @@ theorem exists_ae_abs_le_exp_mul_eLpNorm (d : ℕ+) {lam : ℝ} (hlam : 0 < lam)
     (ENNReal.ofReal_toReal (hφ.memLp_exp_mul hf).eLpNorm_ne_top).symm
   have hum : AEStronglyMeasurable u (volume.restrict (Ioo T₀ T₁ ×ˢ univ)) :=
     hu.1.memLp.aestronglyMeasurable
-  have hms : MeasurableSet (Ioo T₀ T₁ ×ˢ (univ : Set (EuclideanSpace ℝ (Fin d)))) :=
-    measurableSet_Ioo.prod .univ
-  rw [ae_restrict_iff' hms, ae_iff]
-  refine measure_null_of_locally_null _ fun z₀ hz₀ ↦ ?_
-  obtain ⟨hz, -⟩ := Classical.not_imp.1 hz₀
-  have h0 : T₀ < z₀.1 := hz.1.1
-  have h1 : z₀.1 < T₁ := hz.1.2
-  set ε := min ((T₁ - z₀.1) / 2) ((z₀.1 - T₀) / 8) with hε
-  have hε0 : 0 < ε := lt_min (by linarith) (by linarith)
-  have hε1 : ε ≤ (T₁ - z₀.1) / 2 := min_le_left _ _
-  have hε2 : ε ≤ (z₀.1 - T₀) / 8 := min_le_right _ _
-  set z : ℝ × EuclideanSpace ℝ (Fin d) := (z₀.1 + ε, z₀.2) with hzd
-  set a := (z.1 - T₀) / 2 with ha
-  have hza : z.1 = z₀.1 + ε := rfl
-  have ha0 : 0 < a := by linarith
-  set R := √a with hR
-  have hR0 : 0 < R := Real.sqrt_pos.2 ha0
-  have hR2 : R ^ 2 = a := Real.sq_sqrt ha0.le
+  refine ae_slab_of_ae_cylinder fun z R hR0 hz h1 ↦ ?_
+  obtain ⟨a, ha⟩ : ∃ a, a = R ^ 2 := ⟨_, rfl⟩
+  have hR2 := ha.symm
+  have ha0 : 0 < a := by
+    rw [ha]
+    positivity
   have hsub : Ioc (z.1 - R ^ 2) z.1 ⊆ Ioo T₀ T₁ := fun t ht ↦
     ⟨by linarith [ht.1], by linarith [ht.2]⟩
   have hRd : √(R ^ (d : ℕ))⁻¹ = a ^ (-((d : ℝ) / 4)) := by
@@ -171,29 +159,21 @@ theorem exists_ae_abs_le_exp_mul_eLpNorm (d : ℕ+) {lam : ℝ} (hlam : 0 < lam)
       linarith [h5.2])
   have h3 := hbd T₀ T₁ ⊤ A 0 u Du 0 hu hA z R hR0 (by linarith) (by linarith) (subset_univ _)
     (by simp)
-  have h4 : cylinder z (R / 2) ∈ 𝓝 z₀ := by
-    refine prod_mem_nhds (Ioc_mem_nhds ?_ (by linarith)) (ball_mem_nhds _ (by positivity))
-    rw [div_pow, hR2]
+  filter_upwards [h3, ae_restrict_mem (measurableSet_cylinder _ _)] with y h5 hy
+  refine h5.trans ?_
+  have h6 : y.1 ≤ z.1 := hy.1.2
+  have h7 : 0 < y.1 - T₀ := by
+    have := hy.1.1
+    rw [div_pow, hR2] at this
     linarith
-  refine ⟨cylinder z (R / 2) ∩ {y | ¬(y ∈ Ioo T₀ T₁ ×ˢ univ →
-    |u y| ≤ C₂ * Real.exp 1 * (√β)⁻¹ * 2 ^ ((d : ℝ) / 4) * (y.1 - T₀) ^ (-((d : ℝ) / 4)) *
-      Real.exp ((2 * K₀ + 1) * α ^ 2 * (y.1 - T₀)) * N * Real.exp (-φ y.2))},
-    inter_mem (mem_nhdsWithin_of_mem_nhds h4) self_mem_nhdsWithin, ?_⟩
-  rw [ae_restrict_iff' (measurableSet_cylinder _ _), ae_iff] at h3
-  refine measure_mono_null (fun y hy ↦ ?_) h3
-  change ¬_
-  intro h5
-  refine hy.2 fun hyT ↦ (h5 hy.1).trans ?_
-  have h6 : y.1 ≤ z.1 := hy.1.1.2
-  have h7 : 0 < y.1 - T₀ := sub_pos.2 hyT.1.1
   have h8 : a ≤ y.1 - T₀ := by
-    have := hy.1.1.1
+    have := hy.1.1
     rw [div_pow, hR2] at this
     linarith
   have h9 : α * R - φ z.2 ≤ 1 + α ^ 2 * (y.1 - T₀) - φ y.2 := by
     have k1 := (abs_le.1 (hφ.abs_sub_le y.2 z.2)).2
     have k2 : α * ‖y.2 - z.2‖ ≤ α * (R / 2) :=
-      mul_le_mul_of_nonneg_left (mem_ball_iff_norm.1 hy.1.2).le hα
+      mul_le_mul_of_nonneg_left (mem_ball_iff_norm.1 hy.2).le hα
     have k3 : α ^ 2 * R ^ 2 ≤ α ^ 2 * (y.1 - T₀) := by
       rw [hR2]
       gcongr

@@ -47,18 +47,8 @@ theorem IsUniformlyElliptic.mul_comp_smul (hF : IsUniformlyElliptic lam Lam F) {
 theorem IsViscositySub.const_mul (hu : IsViscositySub (fun M x ↦ F M - f x) Ω u) {c : ℝ}
     (hc : 0 < c) :
     IsViscositySub (fun M x ↦ c * F (c⁻¹ • M) - c * f x) Ω fun x ↦ c * u x := by
-  refine ⟨continuousOn_const.mul hu.1, fun x hx φ hφ he hle ↦ ?_⟩
-  have h1 := hu.2 x hx (fun y ↦ c⁻¹ * φ y) (contDiffAt_const.mul hφ)
-    (by simp only at he ⊢; rw [← he, inv_mul_cancel_left₀ hc.ne'])
-    (hle.mono fun y hy ↦ by
-      simp only at hy ⊢
-      rwa [le_inv_mul_iff₀ hc])
-  dsimp only at h1 ⊢
-  have h2 : hessian (fun y ↦ c⁻¹ * φ y) x = c⁻¹ • hessian φ x := by
-    simpa using hessian_const_mul_add φ c⁻¹ 0 x
-  rw [h2] at h1
-  rw [← mul_sub]
-  exact mul_nonneg hc.le h1
+  simpa only [one_pow, mul_one, one_smul, zero_add, mul_sub, preimage_id'] using
+    IsViscositySub.comp_affine hu 0 hc one_pos
 
 /-- A viscosity subsolution of `F(D²u) = f` is a subsolution for the operator `𝓜⁺`. -/
 theorem IsViscositySub.isPucciSub (hF : IsUniformlyElliptic lam Lam F)

@@ -23,8 +23,7 @@ On `ℝᵈ = EuclideanSpace ℝ (Fin d)` (the engine's `euclidean d` geometry), 
 
 * `isPucciSuper_neg_iff` — `u ∈ S̄(λ, Λ, f) ↔ −u ∈ S̲(λ, Λ, −f)`;
 * `IsPucciSub.affine` — `a u + b ∈ S̲(λ, Λ, a f)` for `a ≥ 0` (and likewise for `S̄`);
-* `IsPucciSub.rescale` — **scaling**: `u ∈ S̲(λ, Λ, f)` in `B_r(z)` gives
-  `u(z + r ·) ∈ S̲(λ, Λ, r² f(z + r ·))` in `B_1` (and likewise for `S̄`);
+* `isViscositySuper_iff_neg` — supersolutions and subsolutions of the dual equation;
 * `IsPucciSub.of_tendstoUniformlyOn` — **stability**: uniform limits of subsolutions with uniformly
   converging right-hand sides are subsolutions.
 -/
@@ -256,25 +255,30 @@ theorem pucciPlus_hessian_nonneg_of_isLocalMin (hl : 0 ≤ lam) (hlL : lam ≤ L
   rw [Matrix.diag_apply, hessian_apply_of_differentiableAt hB]
   exact fderiv_fderiv_self_nonneg_of_isLocalMin hφ hmin _
 
+/-- A function is a viscosity supersolution if and only if its negative is a subsolution of the dual
+equation. -/
+theorem isViscositySuper_iff_neg
+    {G : Matrix (Fin d) (Fin d) ℝ → EuclideanSpace ℝ (Fin d) → ℝ}
+    {Ω : Set (EuclideanSpace ℝ (Fin d))} {u : EuclideanSpace ℝ (Fin d) → ℝ} :
+    IsViscositySuper G Ω u ↔ IsViscositySub (fun M x ↦ -G (-M) x) Ω fun x ↦ -u x := by
+  constructor
+  · refine fun hu ↦ ⟨hu.1.neg, fun x hx φ hφ he hle ↦ ?_⟩
+    have h := hu.2 x hx (fun y ↦ -φ y) hφ.neg (by simp [← he]) (hle.mono fun y hy ↦ by linarith)
+    dsimp only at h ⊢
+    rw [hessian_neg] at h
+    linarith
+  · refine fun hu ↦ ⟨by simpa using hu.1.neg, fun x hx φ hφ he hle ↦ ?_⟩
+    have h := hu.2 x hx (fun y ↦ -φ y) hφ.neg (by simpa using he) (by simpa using hle)
+    dsimp only at h
+    rw [hessian_neg, neg_neg] at h
+    linarith
+
 /-- `u ∈ S̄(λ, Λ, f) ↔ −u ∈ S̲(λ, Λ, −f)`. -/
 theorem isPucciSuper_neg_iff :
     IsPucciSuper lam Lam f Ω u ↔ IsPucciSub lam Lam (fun x ↦ -f x) Ω (fun x ↦ -u x) := by
-  unfold IsPucciSuper IsPucciSub IsViscositySuper IsViscositySub
-  constructor
-  · rintro ⟨hc, hu⟩
-    refine ⟨hc.neg, fun x₀ hx₀ φ hφ he hle ↦ ?_⟩
-    have := hu x₀ hx₀ (fun x ↦ -φ x) hφ.neg (by simp [← he])
-      (hle.mono fun x hx ↦ by linarith)
-    dsimp only at this ⊢
-    rw [hessian_neg, pucciMinus_eq_neg_pucciPlus, neg_neg] at this
-    linarith
-  · rintro ⟨hc, hu⟩
-    refine ⟨hc.neg.congr fun x _ ↦ by simp, fun x₀ hx₀ φ hφ he hle ↦ ?_⟩
-    have := hu x₀ hx₀ (fun x ↦ -φ x) hφ.neg (by simp [he]) (hle.mono fun x hx ↦ by simpa using hx)
-    dsimp only at this ⊢
-    rw [hessian_neg] at this
-    rw [pucciMinus_eq_neg_pucciPlus]
-    linarith
+  unfold IsPucciSuper IsPucciSub
+  rw [isViscositySuper_iff_neg]
+  simp only [pucciMinus_eq_neg_pucciPlus, neg_neg, neg_sub, sub_neg_eq_add, add_comm]
 
 /-- A nonnegative affine change of a Pucci subsolution scales the forcing by its slope. -/
 theorem IsPucciSub.affine (hl : 0 < lam) (hlL : lam ≤ Lam) (hu : IsPucciSub lam Lam f Ω u)
@@ -304,44 +308,6 @@ theorem IsPucciSuper.affine (hl : 0 < lam) (hlL : lam ≤ Lam) (hu : IsPucciSupe
     IsPucciSuper lam Lam (fun x ↦ a * f x) Ω (fun x ↦ a * u x + b) := by
   rw [isPucciSuper_neg_iff] at hu ⊢
   convert hu.affine hl hlL ha (-b) using 2 <;> ring
-
-/-- **Scaling** of the class `S̲`. -/
-theorem IsPucciSub.rescale {z : EuclideanSpace ℝ (Fin d)}
-    {r : ℝ} (hr : 0 < r) (hu : IsPucciSub lam Lam f (ball z r) u) :
-    IsPucciSub lam Lam (fun x ↦ r ^ 2 * f (z + r • x)) (ball 0 1) (fun x ↦ u (z + r • x)) := by
-  unfold IsPucciSub IsViscositySub at *
-  have hmaps : Set.MapsTo (fun x ↦ z + r • x) (ball 0 1) (ball z r) := by
-    intro x hx
-    rw [mem_ball_zero_iff] at hx
-    rw [mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hr.le]
-    nlinarith
-  refine ⟨hu.1.comp (by fun_prop : Continuous fun x ↦ z + r • x).continuousOn hmaps,
-    fun x₀ hx₀ φ hφ he hle ↦ ?_⟩
-  -- `ψ(y) = φ((y - z) / r)` touches `u` from above at `z + r x₀`
-  have hA : ∀ y, z + r • (r⁻¹ • y + -(r⁻¹ • z)) = y := fun y ↦ by
-    simp [smul_add, smul_smul, hr.ne']
-  have hA0 : r⁻¹ • (z + r • x₀) + -(r⁻¹ • z) = x₀ := by
-    simp [smul_add, smul_smul, hr.ne']
-  have hAc : Continuous fun y ↦ r⁻¹ • y + -(r⁻¹ • z) := by fun_prop
-  have hφ' : ContDiffAt ℝ 2 φ (r⁻¹ • (z + r • x₀) + -(r⁻¹ • z)) := by rwa [hA0]
-  have hψ : ContDiffAt ℝ 2 (fun y ↦ φ (r⁻¹ • y + -(r⁻¹ • z))) (z + r • x₀) :=
-    ContDiffAt.comp (f := fun y ↦ r⁻¹ • y + -(r⁻¹ • z)) _ hφ' (by fun_prop)
-  have hlim : Tendsto (fun y ↦ r⁻¹ • y + -(r⁻¹ • z)) (𝓝 (z + r • x₀)) (𝓝 x₀) :=
-    hAc.tendsto' _ _ hA0
-  have h := hu.2 _ (hmaps hx₀) _ hψ (by simp only [hA0]; exact he)
-    ((hlim.eventually hle).mono fun y hy ↦ by simpa only [hA] using hy)
-  dsimp only at h ⊢
-  rw [hessian_comp_smul_add, hA0, pucciPlus_smul (by positivity)] at h
-  have := mul_nonneg (by positivity : (0 : ℝ) ≤ r ^ 2) h
-  rwa [mul_sub, ← mul_assoc, inv_pow, mul_inv_cancel₀ (by positivity), one_mul] at this
-
-/-- **Scaling** of the class `S̄`. -/
-theorem IsPucciSuper.rescale {z : EuclideanSpace ℝ (Fin d)}
-    {r : ℝ} (hr : 0 < r) (hu : IsPucciSuper lam Lam f (ball z r) u) :
-    IsPucciSuper lam Lam (fun x ↦ r ^ 2 * f (z + r • x)) (ball 0 1) (fun x ↦ u (z + r • x)) := by
-  rw [isPucciSuper_neg_iff] at hu ⊢
-  convert hu.rescale hr using 2
-  ring
 
 /-- Key step of **stability**: if `uₙ ∈ S̲(λ, Λ, fₙ)` converge uniformly to `u` and `fₙ → f`
 uniformly with `f` continuous, and `φ` (`C²` at `x₀`) touches `u` from above at `x₀`, then

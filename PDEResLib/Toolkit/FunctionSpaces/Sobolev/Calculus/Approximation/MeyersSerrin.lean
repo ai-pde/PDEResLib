@@ -522,15 +522,9 @@ theorem WkpSpace.dense_setOf_contDiffOn (hp : p ≠ ⊤) :
       (u : E → F) =ᵐ[μ.restrict Ω] g} := by
   intro u
   obtain ⟨g, hg, hlim⟩ := u.memWkp.exists_contDiffOn_tendsto Fact.out hp
-  refine mem_closure_of_tendsto (f := fun n ↦ WkpSpace.ofMemWkp (hg n).2) (b := atTop) ?_
-    (Eventually.of_forall fun n ↦ ⟨g n, (hg n).1, coeFn_ofMemWkp _⟩)
-  rw [WkpSpace.tendsto_iff_eLpNorm]
-  intro j hj
-  refine (hlim j hj).congr fun n ↦ eLpNorm_congr_ae ?_
-  filter_upwards [weakIteratedFDeriv_congr_ae (j := j) (coeFn_ofMemWkp (hg n).2),
-    weakIteratedFDeriv_ae_eq_iteratedFDeriv (μ := μ)
-      ((hg n).1.of_le (by exact_mod_cast le_top) : ContDiffOn ℝ k (g n) Ω) hj] with x h1 h2
-  rw [h1, h2]
+  exact mem_closure_of_tendsto_iteratedFDeriv
+    (fun n ↦ (hg n).1.of_le (by exact_mod_cast le_top)) (fun n ↦ (hg n).2)
+    (fun n ↦ ⟨g n, (hg n).1, coeFn_ofMemWkp _⟩) hlim
 
 end Bundled
 
