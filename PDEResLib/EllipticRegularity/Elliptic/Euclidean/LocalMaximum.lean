@@ -12,6 +12,7 @@ half the radius by an average of an arbitrarily small power of its positive part
 
 * `exists_ae_le_rpow_of_mem_dgPlusClassSource`: the **local maximum principle**
   `u ≤ C ((⨍_{B_R} u₊^ε)^{1/ε} + K R^β)` on `B_{R/2}`, for `0 < ε < p`.
+* `exists_ae_le_rpow_of_forall_le_half_add`: the same with a multiple of the supremum on the right.
 * `exists_ae_le_rpow_of_forall_lintegral_le`: a bound by averages of `u₊^p` gives a bound by
   averages of `u₊^ε`, for `0 < ε < p`.
 * `ae_restrict_of_forall_ball`: a property that holds almost everywhere near every point of a set
@@ -113,18 +114,21 @@ private theorem exists_ae_le_of_lintegral_le {p γ τ : ℝ} (hp : 1 < p) (hγ :
   · gcongr
     linarith
 
-/-- **Smaller exponents**: suppose that `u₊^p` is integrable on `B_R(x)` and that, for all
-`s < t ≤ R`, a bound `a` of the integral of `u₊^p` over `B_t` gives the bound
-`u ≤ C₀ ((a / |B_{t−s}|)^{1/p} + K)` on `B_s`. Then `u ≤ C ((⨍_{B_R} u₊^ε)^{1/ε} + K)` almost
+/-- **Smaller exponents, with an absorbed term**: suppose that `u₊^p` is integrable on `B_R(x)`,
+that `u` is bounded from above on `B_{3R/4}`, and that, for all `s < t ≤ 3R/4`, a bound `a` of the
+integral of `u₊^p` over `B_t` and a bound `M` of `u` on `B_t` give the bound
+`u ≤ M/2 + C₀ ((a / |B_{t−s}|)^{1/p} + K)` on `B_s`. Then `u ≤ C ((⨍_{B_R} u₊^ε)^{1/ε} + K)` almost
 everywhere on `B_{R/2}(x)`, for `0 < ε < p`. -/
-theorem exists_ae_le_rpow_of_forall_lintegral_le (d : ℕ+) {p ε C₀ : ℝ} (hε : 0 < ε) (hεp : ε < p)
+theorem exists_ae_le_rpow_of_forall_le_half_add (d : ℕ+) {p ε C₀ : ℝ} (hε : 0 < ε) (hεp : ε < p)
     (hC₀ : 0 < C₀) :
     ∃ C : ℝ, 0 < C ∧ ∀ K : ℝ, 0 ≤ K → ∀ (x : EuclideanSpace ℝ (Fin d)) (R : ℝ), 0 < R →
       ∀ u : EuclideanSpace ℝ (Fin d) → ℝ,
       ∫⁻ y in ball x R, ENNReal.ofReal (max (u y) 0 ^ p) ≠ ⊤ →
-      (∀ s t a : ℝ, s < t → t ≤ R → 0 ≤ a →
+      (∃ M₀ : ℝ, ∀ᵐ y ∂volume.restrict (ball x (3 / 4 * R)), u y ≤ M₀) →
+      (∀ s t a M : ℝ, s < t → t ≤ 3 / 4 * R → 0 ≤ a → 0 ≤ M →
         ∫⁻ y in ball x t, ENNReal.ofReal (max (u y) 0 ^ p) ≤ ENNReal.ofReal a →
-        ∀ᵐ y ∂volume.restrict (ball x s), u y ≤ C₀ * ((a / ((t - s) ^ (d : ℕ) *
+        (∀ᵐ y ∂volume.restrict (ball x t), u y ≤ M) →
+        ∀ᵐ y ∂volume.restrict (ball x s), u y ≤ 1 / 2 * M + C₀ * ((a / ((t - s) ^ (d : ℕ) *
           volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1))) ^ (1 / p) + K)) →
       ∀ᵐ y ∂volume.restrict (ball x (R / 2)),
         u y ≤ C * (((⨍⁻ y' in ball x R, ENNReal.ofReal (max (u y') 0 ^ ε) ∂volume) ^
@@ -133,10 +137,11 @@ theorem exists_ae_le_rpow_of_forall_lintegral_le (d : ℕ+) {p ε C₀ : ℝ} (h
   have hd : (0 : ℝ) < d := by exact_mod_cast d.pos
   have hω := volume_real_ball_pos d
   set ω := volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1)
-  obtain ⟨b, hb, hyoung⟩ := exists_mul_rpow_le hC₀ (div_pos hε hp0) ((div_lt_one hp0).2 hεp)
-  obtain ⟨C₁, hC₁, habs⟩ := le_of_le_mul_add (ϑ := 1 / 2) (γ := d / ε) (by norm_num) (by norm_num)
+  obtain ⟨b, hb, hyoung⟩ := exists_mul_rpow_le (mul_pos two_pos hC₀) (div_pos hε hp0)
+    ((div_lt_one hp0).2 hεp)
+  obtain ⟨C₁, hC₁, habs⟩ := le_of_le_mul_add (ϑ := 3 / 4) (γ := d / ε) (by norm_num) (by norm_num)
     (by positivity)
-  refine ⟨C₁ * (b * 4 ^ ((d : ℝ) / ε) + C₀), by positivity, fun K hK x R hR u hJ hbd ↦ ?_⟩
+  refine ⟨C₁ * (b * 4 ^ ((d : ℝ) / ε) + C₀), by positivity, fun K hK x R hR u hJ ⟨M₁, hM₁⟩ hbd ↦ ?_⟩
   set I := ⨍⁻ y' in ball x R, ENNReal.ofReal (max (u y') 0 ^ ε) ∂volume with hI
   have hVR := volume_ball_eq x hR
   have hVt : volume (ball x R) ≠ ⊤ := measure_ball_lt_top.ne
@@ -164,14 +169,11 @@ theorem exists_ae_le_rpow_of_forall_lintegral_le (d : ℕ+) {p ε C₀ : ℝ} (h
   have hm_le {s M : ℝ} (hM : 0 ≤ M) (h : ∀ᵐ y ∂volume.restrict (ball x s), u y ≤ M) : m s ≤ M :=
     ENNReal.toReal_le_of_le_ofReal hM
       (essSup_le_of_ae_le _ (h.mono fun y hy ↦ ENNReal.ofReal_le_ofReal hy))
-  set M₀ := C₀ * (((∫⁻ y in ball x R, ENNReal.ofReal (max (u y) 0 ^ p)).toReal /
-    ((R - 3 / 4 * R) ^ (d : ℕ) * ω)) ^ (1 / p) + K)
-  have hR4 : 0 < R - 3 / 4 * R := by linarith
-  have hM₀ : 0 ≤ M₀ := by positivity
+  set M₀ := max M₁ 0
+  have hM₀ : 0 ≤ M₀ := le_max_right _ _
   have hae₀ {s : ℝ} (hs : s ≤ 3 / 4 * R) : ∀ᵐ y ∂volume.restrict (ball x s), u y ≤ M₀ :=
-    ae_restrict_of_ae_restrict_of_subset (ball_subset_ball hs)
-      (hbd (3 / 4 * R) R _ (by linarith) le_rfl ENNReal.toReal_nonneg
-        (ENNReal.ofReal_toReal hJ).ge)
+    (ae_restrict_of_ae_restrict_of_subset (ball_subset_ball hs) hM₁).mono fun y hy ↦
+      hy.trans (le_max_left _ _)
   have hle_m {s : ℝ} (hs : s ≤ 3 / 4 * R) : ∀ᵐ y ∂volume.restrict (ball x s), u y ≤ m s := by
     have hfin : essSup (fun y ↦ ENNReal.ofReal (u y)) (volume.restrict (ball x s)) ≠ ⊤ :=
       ne_top_of_le_ne_top ENNReal.ofReal_ne_top
@@ -180,7 +182,7 @@ theorem exists_ae_le_rpow_of_forall_lintegral_le (d : ℕ+) {p ε C₀ : ℝ} (h
     exact (ENNReal.ofReal_le_iff_le_toReal hfin).1 hy
   -- the recursion
   have hrec (s t : ℝ) (hs : R / 2 ≤ s) (hst : s < t) (ht : t ≤ 3 / 4 * R) :
-      m s ≤ 1 / 2 * m t +
+      m s ≤ 3 / 4 * m t +
         b * (R ^ ((d : ℝ) / ε) * I.toReal ^ (1 / ε)) * (t - s) ^ (-((d : ℝ) / ε)) +
         C₀ * K := by
     have hδ : 0 < t - s := sub_pos.2 hst
@@ -204,9 +206,9 @@ theorem exists_ae_le_rpow_of_forall_lintegral_le (d : ℕ+) {p ε C₀ : ℝ} (h
         _ = ENNReal.ofReal a := by
             rw [ha, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul ENNReal.toReal_nonneg,
               ENNReal.ofReal_toReal hIt, hVR]
-    have h1 := hm_le (by positivity) (hbd s t a hst (by linarith) (by positivity) hint)
+    have h1 := hm_le (by positivity) (hbd s t a (m t) hst ht (by positivity) hmt hint (hle_m ht))
     refine h1.trans ?_
-    rw [mul_add]
+    rw [mul_add, ← add_assoc]
     refine add_le_add ?_ le_rfl
     -- Young's inequality
     set Y := R ^ ((d : ℝ) / ε) * I.toReal ^ (1 / ε) * (t - s) ^ (-((d : ℝ) / ε)) with hY
@@ -225,9 +227,10 @@ theorem exists_ae_le_rpow_of_forall_lintegral_le (d : ℕ+) {p ε C₀ : ℝ} (h
         ← Real.rpow_mul hY0]
       congr 2 <;> field_simp
     rw [h2]
-    refine (hyoung _ _ hmt hY0).trans_eq ?_
-    rw [hY]
-    ring
+    have h4 := hyoung _ _ hmt hY0
+    have h5 : 0 ≤ b * Y := by positivity
+    rw [mul_assoc b, ← hY]
+    linarith
   have hfinal := habs m (R / 2) (3 / 4 * R) (b * (R ^ ((d : ℝ) / ε) * I.toReal ^ (1 / ε)))
     (C₀ * K) (by linarith) (by positivity) (by positivity)
     (fun s _ ↦ ENNReal.toReal_nonneg)
@@ -251,6 +254,28 @@ theorem exists_ae_le_rpow_of_forall_lintegral_le (d : ℕ+) {p ε C₀ : ℝ} (h
         have h6 : 0 ≤ C₀ * J := by positivity
         linarith
     _ = _ := by ring
+
+/-- **Smaller exponents**: suppose that `u₊^p` is integrable on `B_R(x)` and that, for all
+`s < t ≤ R`, a bound `a` of the integral of `u₊^p` over `B_t` gives the bound
+`u ≤ C₀ ((a / |B_{t−s}|)^{1/p} + K)` on `B_s`. Then `u ≤ C ((⨍_{B_R} u₊^ε)^{1/ε} + K)` almost
+everywhere on `B_{R/2}(x)`, for `0 < ε < p`. -/
+theorem exists_ae_le_rpow_of_forall_lintegral_le (d : ℕ+) {p ε C₀ : ℝ} (hε : 0 < ε) (hεp : ε < p)
+    (hC₀ : 0 < C₀) :
+    ∃ C : ℝ, 0 < C ∧ ∀ K : ℝ, 0 ≤ K → ∀ (x : EuclideanSpace ℝ (Fin d)) (R : ℝ), 0 < R →
+      ∀ u : EuclideanSpace ℝ (Fin d) → ℝ,
+      ∫⁻ y in ball x R, ENNReal.ofReal (max (u y) 0 ^ p) ≠ ⊤ →
+      (∀ s t a : ℝ, s < t → t ≤ R → 0 ≤ a →
+        ∫⁻ y in ball x t, ENNReal.ofReal (max (u y) 0 ^ p) ≤ ENNReal.ofReal a →
+        ∀ᵐ y ∂volume.restrict (ball x s), u y ≤ C₀ * ((a / ((t - s) ^ (d : ℕ) *
+          volume.real (ball (0 : EuclideanSpace ℝ (Fin d)) 1))) ^ (1 / p) + K)) →
+      ∀ᵐ y ∂volume.restrict (ball x (R / 2)),
+        u y ≤ C * (((⨍⁻ y' in ball x R, ENNReal.ofReal (max (u y') 0 ^ ε) ∂volume) ^
+          (1 / ε)).toReal + K) := by
+  obtain ⟨C, hC, h⟩ := exists_ae_le_rpow_of_forall_le_half_add d hε hεp hC₀
+  refine ⟨C, hC, fun K hK x R hR u hJ hbd ↦ h K hK x R hR u hJ ⟨_, hbd (3 / 4 * R) R _
+    (by linarith) le_rfl ENNReal.toReal_nonneg (ENNReal.ofReal_toReal hJ).ge⟩
+    fun s t a M hst ht ha hM hI _ ↦ ?_⟩
+  exact (hbd s t a hst (by linarith) ha hI).mono fun y hy ↦ by linarith
 
 /-- **The local maximum principle with a small exponent**: for `u` in the one-sided De Giorgi class
 of `B_R(x)` and `0 < ε < p`, `u ≤ C ((⨍_{B_R} u₊^ε)^{1/ε} + K R^β)` almost everywhere on

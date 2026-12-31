@@ -14,14 +14,16 @@ Caffarelli–Silvestre, *Regularity theory for fully nonlinear integro-different
   (`Λ ↔ λ`), the extremal operators of the class of kernels
   `(2 − σ) λ |y|^{−d−σ} ≤ K(y) ≤ (2 − σ) Λ |y|^{−d−σ}`;
 * `IsNonlocalPucciSub σ λ Λ f Ω u` — `𝓜⁺_σ u ≥ f` in `Ω` in the viscosity sense: `u` is continuous
-  on `Ω` and integrable against `(1 + |y|)^{−d−σ}`; whenever a `C²` function `φ` on an open
-  `N ∋ x` (`N ⊆ Ω`) touches `u` from above at `x` on `N`, the function `v = φ` on `N`, `v = u`
+  on `Ω` and integrable against `(1 + |y|)^{−d−σ}`; whenever a bounded `C²` function `φ` on an
+  open `N ∋ x` (`N ⊆ Ω`) touches `u` from above at `x` on `N`, the function `v = φ` on `N`, `v = u`
   outside, satisfies `𝓜⁺_σ v(x) ≥ f(x)`; `IsNonlocalPucciSuper` with `𝓜⁻_σ` and `≤`.
 
 The factor `2 − σ` makes the operators converge to the second-order Pucci operators as `σ → 2`, and
 the estimates (`Nonlocal/Viscosity/KrylovSafonov.lean`) are uniform for `σ ∈ [σ₀, 2)`.
-The weighted integrability is part of the definition so that the integrals defining `𝓜^±_σ v(x)`
-are genuine (not Bochner junk) at every test function.
+The weighted integrability of `u` and the boundedness of `φ` on `N` are part of the definition so
+that the integrals defining `𝓜^±_σ v(x)` are genuine (not Bochner junk) at every test function: for
+`φ` unbounded near `∂N` the integral may diverge, and its value `0` would impose the false condition
+`f(x) ≤ 0` on subsolutions.
 -/
 
 open MeasureTheory
@@ -57,13 +59,15 @@ open Classical in
 def IsNonlocalPucciSub (σ lam Lam : ℝ) (f : E → ℝ) (Ω : Set E) (u : E → ℝ) : Prop :=
   IntegrableWeighted σ u ∧ ContinuousOn u Ω ∧
     ∀ x ∈ Ω, ∀ N : Set E, IsOpen N → x ∈ N → N ⊆ Ω → ∀ φ : E → ℝ, ContDiffOn ℝ 2 φ N →
-      φ x = u x → (∀ y ∈ N, u y ≤ φ y) → f x ≤ nonlocalPucciPlus σ lam Lam (N.piecewise φ u) x
+      (∃ M, ∀ y ∈ N, |φ y| ≤ M) → φ x = u x → (∀ y ∈ N, u y ≤ φ y) →
+        f x ≤ nonlocalPucciPlus σ lam Lam (N.piecewise φ u) x
 
 open Classical in
 /-- `𝓜⁻_σ u ≤ f` in `Ω` in the viscosity sense. -/
 def IsNonlocalPucciSuper (σ lam Lam : ℝ) (f : E → ℝ) (Ω : Set E) (u : E → ℝ) : Prop :=
   IntegrableWeighted σ u ∧ ContinuousOn u Ω ∧
     ∀ x ∈ Ω, ∀ N : Set E, IsOpen N → x ∈ N → N ⊆ Ω → ∀ φ : E → ℝ, ContDiffOn ℝ 2 φ N →
-      φ x = u x → (∀ y ∈ N, φ y ≤ u y) → nonlocalPucciMinus σ lam Lam (N.piecewise φ u) x ≤ f x
+      (∃ M, ∀ y ∈ N, |φ y| ≤ M) → φ x = u x → (∀ y ∈ N, φ y ≤ u y) →
+        nonlocalPucciMinus σ lam Lam (N.piecewise φ u) x ≤ f x
 
 end EllipticRegularity

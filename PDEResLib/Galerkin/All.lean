@@ -14,7 +14,7 @@ Root import file for the abstract Galerkin theory (`Galerkin/`, namespace
 * `Parabolic/` — forms with a Gårding inequality: existence of weak solutions, initial trace,
   uniqueness (time continuity from the Lions–Magenes theorem of `Toolkit/FunctionSpaces/
   TimeDependent`); the pointwise formulation (`u' ∈ L²(0,T; V')`, the equation
-  for a.e. `t`) and its existence-uniqueness theorem
+  for a.e. `t`) and its existence-uniqueness theorem; the equation integrated in time
 * `Hyperbolic/FirstOrder/` — transport-type forms `u' + B(t)u = f` (no coercivity): existence of
   weak solutions in `L²(0,T; H)` with the energy bound in `L^∞(0,T; H)`; the pointwise formulation
   (`u' ∈ L²(0,T; V')`, the primitive identity in `V'`)
@@ -25,6 +25,6 @@ Root import file for the abstract Galerkin theory (`Galerkin/`, namespace
 -/
 import PDEResLib.Galerkin.BasisExistence
 import PDEResLib.Galerkin.Elliptic.GalerkinElliptic
-import PDEResLib.Galerkin.Parabolic.Pointwise
+import PDEResLib.Galerkin.Parabolic.IntegratedEquation
 import PDEResLib.Galerkin.Hyperbolic.FirstOrder.Pointwise
 import PDEResLib.Galerkin.Hyperbolic.SecondOrder.Uniqueness

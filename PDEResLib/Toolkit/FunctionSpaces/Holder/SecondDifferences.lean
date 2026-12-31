@@ -4,13 +4,18 @@ import Mathlib.Analysis.Calculus.Rademacher
 # Regularity from second differences
 
 Bounds for `D (2h) - 2 D h` by `‖h‖^γ` give Hölder bounds for `D` if `γ < 1` and Lipschitz bounds if
-`γ > 1`. Bounds for the mixed differences `u (y + h + k) - u (y + h) - u (y + k) + u y` by
+`γ > 1`. More generally, bounds for `D (2h) - q D h` give bounds for `D` if `2^γ < q`. Bounds for
+the mixed differences `u (y + h + k) - u (y + h) - u (y + k) + u y` by
 `‖h‖ ‖k‖^α` show that a Lipschitz function `u` has a Hölder continuous derivative.
 
 ## Main results
 
-* `abs_le_rpow_of_second_difference`: the case `γ < 1`.
-* `abs_le_mul_of_second_difference`: the case `γ > 1`.
+* `abs_le_rpow_of_forall_abs_sub_mul_le`: bounds for `D` by `‖h‖^γ` from bounds for
+  `D (2h) - q D h`, `2^γ < q`.
+* `abs_le_rpow_of_second_difference`: the case `q = 2`, `γ < 1`.
+* `abs_le_rpow_of_forall_abs_sub_two_rpow_mul_le`: bounds for `D` by `‖h‖^p` from bounds for
+  `D (2h) - 2^p D h` by `‖h‖^γ`, `p < γ`.
+* `abs_le_mul_of_second_difference`: the case `p = 1`.
 * `exists_hasFDerivAt_of_mixed_difference`: the `C^{1,α}` regularity.
 -/
 
@@ -44,87 +49,117 @@ theorem dyadic_induction {P : E → Prop} {ρ : ℝ}
   obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt (ρ / 2 / ‖h‖) one_lt_two
   exact key n h ((div_lt_iff₀ hn0).1 hn).le hh
 
+/-- **Bounds from the comparison of the steps `h` and `2 h`**: `|D(2h) − q D(h)| ≤ B ‖h‖^γ` with
+`2^γ < q` gives `|D(h)| ≤ (A (ρ/2)^{−γ} + B / (q − 2^γ)) ‖h‖^γ`, where `A` bounds `D`. -/
+theorem abs_le_rpow_of_forall_abs_sub_mul_le {γ ρ q A B : ℝ} (hγ0 : 0 ≤ γ) (hγ : (2 : ℝ) ^ γ < q)
+    (hρ : 0 < ρ) {D : E → ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hDA : ∀ h, ‖h‖ < ρ → |D h| ≤ A)
+    (hDB : ∀ h, ‖h‖ < ρ / 2 → |D ((2 : ℝ) • h) - q * D h| ≤ B * ‖h‖ ^ γ) {h : E} (h0 : h ≠ 0)
+    (hh : ‖h‖ < ρ) : |D h| ≤ (A * ((ρ / 2) ^ γ)⁻¹ + B / (q - 2 ^ γ)) * ‖h‖ ^ γ := by
+  have hq : 0 < q - 2 ^ γ := by linarith
+  have hq0 : 0 < q := (by positivity : (0 : ℝ) < 2 ^ γ).trans hγ
+  set C := A * ((ρ / 2) ^ γ)⁻¹ + B / (q - 2 ^ γ) with hC
+  have hC1 : A ≤ C * (ρ / 2) ^ γ := by
+    have h1 : (0 : ℝ) < (ρ / 2) ^ γ := by positivity
+    rw [hC, add_mul, mul_assoc, inv_mul_cancel₀ h1.ne', mul_one]
+    have : 0 ≤ B / (q - 2 ^ γ) * (ρ / 2) ^ γ := by positivity
+    linarith
+  have hC2 : B ≤ C * (q - 2 ^ γ) := by
+    rw [hC, add_mul, div_mul_cancel₀ _ hq.ne']
+    have : 0 ≤ A * ((ρ / 2) ^ γ)⁻¹ * (q - 2 ^ γ) := by positivity
+    linarith
+  have hC0 : 0 ≤ C := by positivity
+  refine dyadic_induction (P := fun h ↦ |D h| ≤ C * ‖h‖ ^ γ) (fun h hl hu ↦ ?_)
+    (fun h hl ih ↦ ?_) h0 hh
+  · calc |D h| ≤ A := hDA h hu
+      _ ≤ C * (ρ / 2) ^ γ := hC1
+      _ ≤ C * ‖h‖ ^ γ := by gcongr
+  · rw [norm_smul, Real.norm_ofNat, Real.mul_rpow zero_le_two (norm_nonneg _)] at ih
+    have h2 : q * |D h| ≤ |D ((2 : ℝ) • h)| + |D ((2 : ℝ) • h) - q * D h| := by
+      calc q * |D h| = |D ((2 : ℝ) • h) - (D ((2 : ℝ) • h) - q * D h)| := by
+            rw [sub_sub_cancel, abs_mul, abs_of_pos hq0]
+        _ ≤ _ := abs_sub _ _
+    have h3 : B * ‖h‖ ^ γ ≤ C * (q - 2 ^ γ) * ‖h‖ ^ γ := by gcongr
+    have h4 := hDB h hl
+    refine le_of_mul_le_mul_left ?_ hq0
+    linarith
+
 /-- **Hölder bounds from second differences**, `γ < 1`. -/
 theorem abs_le_rpow_of_second_difference {γ ρ : ℝ} (hγ0 : 0 ≤ γ) (hγ : γ < 1) (hρ : 0 < ρ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (D : E → ℝ) (A B : ℝ), 0 ≤ A → 0 ≤ B → (∀ h, ‖h‖ < ρ → |D h| ≤ A) →
       (∀ h, ‖h‖ < ρ / 2 → |D ((2 : ℝ) • h) - 2 * D h| ≤ B * ‖h‖ ^ γ) →
       ∀ h, h ≠ 0 → ‖h‖ < ρ → |D h| ≤ C * (A + B) * ‖h‖ ^ γ := by
-  set θ : ℝ := (2 : ℝ) ^ γ with hθ
-  have hθ2 : θ < 2 := by
-    calc θ < 2 ^ (1 : ℝ) := Real.rpow_lt_rpow_of_exponent_lt one_lt_two hγ
-      _ = 2 := Real.rpow_one 2
-  have hθ0 : 0 < 2 - θ := by linarith
-  set C : ℝ := ((ρ / 2) ^ γ)⁻¹ + (2 - θ)⁻¹ with hC
-  have hC1 : 1 ≤ C * (ρ / 2) ^ γ := by
-    have h1 : (0 : ℝ) < (ρ / 2) ^ γ := by positivity
-    rw [hC, add_mul, inv_mul_cancel₀ h1.ne']
-    have h2 : 0 ≤ (2 - θ)⁻¹ * (ρ / 2) ^ γ := by positivity
-    linarith
-  have hC2 : 1 ≤ C * (2 - θ) := by
-    rw [hC, add_mul, inv_mul_cancel₀ hθ0.ne']
-    have h2 : 0 ≤ ((ρ / 2) ^ γ)⁻¹ * (2 - θ) := by positivity
-    linarith
-  refine ⟨C, by positivity, fun D A B hA hB hDA hDB h h0 hh ↦ ?_⟩
-  refine dyadic_induction (P := fun h ↦ |D h| ≤ C * (A + B) * ‖h‖ ^ γ)
-    (fun h hl hu ↦ ?_) (fun h hl ih ↦ ?_) h0 hh
-  · calc |D h| ≤ A * 1 := by rw [mul_one]; exact hDA h hu
-      _ ≤ (A + B) * (C * (ρ / 2) ^ γ) := by gcongr; linarith
-      _ ≤ (A + B) * (C * ‖h‖ ^ γ) := by gcongr
-      _ = _ := by ring
-  · rw [norm_smul, Real.norm_ofNat, Real.mul_rpow zero_le_two (norm_nonneg _), ← hθ] at ih
-    have h1 := hDB h hl
-    have h2 : 2 * |D h| ≤ |D ((2 : ℝ) • h)| + |D ((2 : ℝ) • h) - 2 * D h| := by
-      calc 2 * |D h| = |D ((2 : ℝ) • h) - (D ((2 : ℝ) • h) - 2 * D h)| := by
-            rw [sub_sub_cancel, abs_mul, abs_two]
-        _ ≤ _ := abs_sub _ _
-    have h3 : 0 ≤ ‖h‖ ^ γ := by positivity
-    have h4 : B * ‖h‖ ^ γ ≤ C * (2 - θ) * ((A + B) * ‖h‖ ^ γ) := by
-      calc B * ‖h‖ ^ γ ≤ 1 * ((A + B) * ‖h‖ ^ γ) := by rw [one_mul]; gcongr; linarith
-        _ ≤ _ := by gcongr
-    linarith
+  have hθ : (2 : ℝ) ^ γ < 2 := by
+    simpa using Real.rpow_lt_rpow_of_exponent_lt one_lt_two hγ
+  have hθ0 : 0 < 2 - (2 : ℝ) ^ γ := by linarith
+  refine ⟨((ρ / 2) ^ γ)⁻¹ + (2 - (2 : ℝ) ^ γ)⁻¹, by positivity,
+    fun D A B hA hB hDA hDB h h0 hh ↦ ?_⟩
+  refine (abs_le_rpow_of_forall_abs_sub_mul_le hγ0 hθ hρ hA hB hDA hDB h0 hh).trans ?_
+  gcongr
+  have h1 : 0 ≤ ((ρ / 2) ^ γ)⁻¹ * B := by positivity
+  have h2 : 0 ≤ (2 - (2 : ℝ) ^ γ)⁻¹ * A := by positivity
+  calc _ = ((ρ / 2) ^ γ)⁻¹ * A + (2 - (2 : ℝ) ^ γ)⁻¹ * B := by rw [div_eq_mul_inv]; ring
+    _ ≤ _ := by linarith
+
+/-- **Bounds of the critical order from the comparison of the steps `h` and `2 h`**:
+`|D(2h) − 2^p D(h)| ≤ B ‖h‖^γ` with `p < γ` gives a bound for `D(h)` by `‖h‖^p`, with a constant
+which is small in `B` for small `ρ`. -/
+theorem abs_le_rpow_of_forall_abs_sub_two_rpow_mul_le {p γ ρ A B : ℝ} (hp : 0 ≤ p) (hγ : p < γ)
+    (hρ : 0 < ρ) {D : E → ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hDA : ∀ h, ‖h‖ < ρ → |D h| ≤ A)
+    (hDB : ∀ h, ‖h‖ < ρ / 2 → |D ((2 : ℝ) • h) - 2 ^ p * D h| ≤ B * ‖h‖ ^ γ) {h : E} (h0 : h ≠ 0)
+    (hh : ‖h‖ < ρ) :
+    |D h| ≤ (A * ((ρ / 2) ^ p)⁻¹ + B * ρ ^ (γ - p) / (2 ^ γ - 2 ^ p)) * ‖h‖ ^ p := by
+  have hθ : (0 : ℝ) < 2 ^ γ - 2 ^ p := sub_pos.2 (Real.rpow_lt_rpow_of_exponent_lt one_lt_two hγ)
+  set c : ℝ := (2 ^ γ - 2 ^ p)⁻¹ with hc
+  have hc0 : 0 < c := by positivity
+  have hcθ : c * (2 ^ γ - 2 ^ p) = 1 := inv_mul_cancel₀ hθ.ne'
+  set C := A * ((ρ / 2) ^ p)⁻¹ + B * ρ ^ (γ - p) / (2 ^ γ - 2 ^ p) with hC
+  have hCe : C = A * ((ρ / 2) ^ p)⁻¹ + c * B * ρ ^ (γ - p) := by rw [hC, hc, div_eq_mul_inv]; ring
+  have key : |D h| ≤ C * ‖h‖ ^ p - c * B * ‖h‖ ^ γ := by
+    refine dyadic_induction (P := fun h ↦ |D h| ≤ C * ‖h‖ ^ p - c * B * ‖h‖ ^ γ)
+      (fun h hl hu ↦ ?_) (fun h hl ih ↦ ?_) h0 hh
+    · have hn : 0 < ‖h‖ := (half_pos hρ).trans_le hl
+      have h1 : ‖h‖ ^ γ ≤ ρ ^ (γ - p) * ‖h‖ ^ p := by
+        calc ‖h‖ ^ γ = ‖h‖ ^ (γ - p) * ‖h‖ ^ p := by rw [← Real.rpow_add hn, sub_add_cancel]
+          _ ≤ _ := by gcongr
+      have h2 : A ≤ A * ((ρ / 2) ^ p)⁻¹ * ‖h‖ ^ p := by
+        have h3 : (0 : ℝ) < (ρ / 2) ^ p := by positivity
+        calc A = A * ((ρ / 2) ^ p)⁻¹ * (ρ / 2) ^ p := by
+              rw [mul_assoc, inv_mul_cancel₀ h3.ne', mul_one]
+          _ ≤ _ := by gcongr
+      have h4 := mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ c * B)
+      rw [hCe]
+      linarith [hDA h hu]
+    · rw [norm_smul, Real.norm_ofNat, Real.mul_rpow zero_le_two (norm_nonneg _),
+        Real.mul_rpow zero_le_two (norm_nonneg _)] at ih
+      have h2p : (0 : ℝ) < 2 ^ p := by positivity
+      have h2 : 2 ^ p * |D h| ≤ |D ((2 : ℝ) • h)| + |D ((2 : ℝ) • h) - 2 ^ p * D h| := by
+        calc 2 ^ p * |D h| = |D ((2 : ℝ) • h) - (D ((2 : ℝ) • h) - 2 ^ p * D h)| := by
+              rw [sub_sub_cancel, abs_mul, abs_of_pos h2p]
+          _ ≤ _ := abs_sub _ _
+      have h4 := hDB h hl
+      have h5 : B * ‖h‖ ^ γ = c * (2 ^ γ - 2 ^ p) * (B * ‖h‖ ^ γ) := by rw [hcθ, one_mul]
+      refine le_of_mul_le_mul_left ?_ h2p
+      linarith
+  have h1 : 0 ≤ c * B * ‖h‖ ^ γ := by positivity
+  linarith
 
 /-- **Lipschitz bounds from second differences**, `γ > 1`. -/
 theorem abs_le_mul_of_second_difference {γ ρ : ℝ} (hγ : 1 < γ) (hρ : 0 < ρ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (D : E → ℝ) (A B : ℝ), 0 ≤ A → 0 ≤ B → (∀ h, ‖h‖ < ρ → |D h| ≤ A) →
       (∀ h, ‖h‖ < ρ / 2 → |D ((2 : ℝ) • h) - 2 * D h| ≤ B * ‖h‖ ^ γ) →
       ∀ h, h ≠ 0 → ‖h‖ < ρ → |D h| ≤ C * (A + B) * ‖h‖ := by
-  set θ : ℝ := (2 : ℝ) ^ γ with hθ
-  have hθ2 : 2 < θ := by
-    calc 2 = (2 : ℝ) ^ (1 : ℝ) := (Real.rpow_one 2).symm
-      _ < θ := Real.rpow_lt_rpow_of_exponent_lt one_lt_two hγ
-  have hθ0 : 0 < θ - 2 := by linarith
-  set c : ℝ := (θ - 2)⁻¹ with hc
-  have hc0 : 0 < c := by positivity
-  have hcθ : c * (θ - 2) = 1 := inv_mul_cancel₀ hθ0.ne'
-  set C : ℝ := 2 / ρ + c * ρ ^ (γ - 1) with hC
-  refine ⟨C, by positivity, fun D A B hA hB hDA hDB h h0 hh ↦ ?_⟩
-  have key : |D h| ≤ C * (A + B) * ‖h‖ - c * B * ‖h‖ ^ γ := by
-    refine dyadic_induction (P := fun h ↦ |D h| ≤ C * (A + B) * ‖h‖ - c * B * ‖h‖ ^ γ)
-      (fun h hl hu ↦ ?_) (fun h hl ih ↦ ?_) h0 hh
-    · have hn : 0 < ‖h‖ := (half_pos hρ).trans_le hl
-      have h1 : ‖h‖ ^ γ ≤ ρ ^ (γ - 1) * ‖h‖ := by
-        calc ‖h‖ ^ γ = ‖h‖ ^ (γ - 1) * ‖h‖ := by
-              rw [← Real.rpow_add_one hn.ne', sub_add_cancel]
-          _ ≤ _ := by gcongr
-      have h2 : A ≤ 2 / ρ * A * ‖h‖ := by
-        calc A = 2 / ρ * A * (ρ / 2) := by field_simp
-          _ ≤ _ := by gcongr
-      have h3 : c * B * ‖h‖ ^ γ ≤ c * B * (ρ ^ (γ - 1) * ‖h‖) := by gcongr
-      have h4 : 0 ≤ 2 / ρ * B * ‖h‖ + c * ρ ^ (γ - 1) * A * ‖h‖ := by positivity
-      have h5 := hDA h hu
-      rw [hC]
-      linarith
-    · rw [norm_smul, Real.norm_ofNat, Real.mul_rpow zero_le_two (norm_nonneg _), ← hθ] at ih
-      have h1 := hDB h hl
-      have h2 : 2 * |D h| ≤ |D ((2 : ℝ) • h)| + |D ((2 : ℝ) • h) - 2 * D h| := by
-        calc 2 * |D h| = |D ((2 : ℝ) • h) - (D ((2 : ℝ) • h) - 2 * D h)| := by
-              rw [sub_sub_cancel, abs_mul, abs_two]
-          _ ≤ _ := abs_sub _ _
-      have h4 : c * B * (θ * ‖h‖ ^ γ) = 2 * (c * B * ‖h‖ ^ γ) + B * ‖h‖ ^ γ := by
-        linear_combination (B * ‖h‖ ^ γ) * hcθ
-      linarith
-  have h1 : 0 ≤ c * B * ‖h‖ ^ γ := by positivity
-  linarith
+  have hθ : (0 : ℝ) < 2 ^ γ - 2 ^ (1 : ℝ) :=
+    sub_pos.2 (Real.rpow_lt_rpow_of_exponent_lt one_lt_two hγ)
+  refine ⟨((ρ / 2) ^ (1 : ℝ))⁻¹ + ρ ^ (γ - 1) / (2 ^ γ - 2 ^ (1 : ℝ)), by positivity,
+    fun D A B hA hB hDA hDB h h0 hh ↦ ?_⟩
+  have h1 := abs_le_rpow_of_forall_abs_sub_two_rpow_mul_le zero_le_one hγ hρ hA hB hDA
+    (by simpa using hDB) h0 hh
+  rw [Real.rpow_one ‖h‖] at h1
+  refine h1.trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg h))
+  have h2 : 0 ≤ ((ρ / 2) ^ (1 : ℝ))⁻¹ * B := by positivity
+  have h3 : 0 ≤ ρ ^ (γ - 1) / (2 ^ γ - 2 ^ (1 : ℝ)) * A := by positivity
+  calc _ = ((ρ / 2) ^ (1 : ℝ))⁻¹ * A + ρ ^ (γ - 1) / (2 ^ γ - 2 ^ (1 : ℝ)) * B := by ring
+    _ ≤ _ := by linarith
 
 /-- At a point of differentiability, a bound for `u (y + 2h) - 2 u (y + h) + u y` by `‖h‖^{1+α}`
 gives a bound for the remainder of the first-order expansion. -/

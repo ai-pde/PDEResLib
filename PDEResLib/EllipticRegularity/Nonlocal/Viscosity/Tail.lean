@@ -129,7 +129,7 @@ theorem exists_tail_point (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL
     rw [dist_zero_right]; linarith [min_le_right η (1 / 2)])
   have hPcd : ContDiff ℝ 2 P := contDiff_const.sub (contDiff_const.mul (contDiff_norm_sq ℝ))
   have htest := hu.2.2 x₁ hx₁1 N isOpen_ball (mem_ball_self hη') hNsub P hPcd.contDiffOn
-    (by simp only [P, hc_def]; ring) (fun y _ ↦ hPu y)
+    (hPcd.continuous.exists_abs_le_ball x₁ η') (by simp only [P, hc_def]; ring) (fun y _ ↦ hPu y)
   set V := N.piecewise P u
   have hVP : ∀ z, P z ≤ V z := fun z ↦ by
     by_cases hz : z ∈ N
