@@ -1,6 +1,7 @@
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.SeparableMeasure
+import PDEResLib.Toolkit.MeasureTheory.Lp.LpLimitUniqueness
 
 /-!
 # Bochner `Lᵖ` with values in `Lᵖ` versus joint `Lᵖ` on a product
@@ -45,6 +46,8 @@ the Bochner space.
   `TimeDependent.integral_inner_lpUncurry_symm_eq_integral_prod` (joint): the pairing
   `∫ ⟪(lpUncurry 𝕜 _).symm g t, [ψ (t, ·)]⟫ dμ = ∫∫ ⟪g, ψ⟫`, with real scalar forms
   `TimeDependent.integral_inner_lpUncurry_symm_real` and `…_eq_integral_prod_real`.
+* `TimeDependent.exists_stronglyMeasurable_forall_ae_eq`: strongly measurable maps with values in
+  `Lᵖ(ν)` have jointly measurable representatives, without exceptional times.
 
 ## Implementation notes
 
@@ -60,7 +63,7 @@ the Bochner space.
   `isSeparable_of_sigmaFinite _`.
 -/
 
-open MeasureTheory Set Filter TopologicalSpace
+open MeasureTheory Set Filter TopologicalSpace Topology
 open scoped ENNReal InnerProductSpace
 
 noncomputable section
@@ -496,5 +499,65 @@ theorem integral_inner_lpUncurry_symm_eq_integral_prod_real [SFinite μ] (g : Lp
   rw [integral_inner_lpUncurry_symm_real g hΨ, integral_prod _ hgψ]
 
 end Pairing
+
+/-- **A jointly measurable representative at every time**: a strongly measurable map with values in
+`Lᵖ(ν)` is `t ↦ [f (t, ·)]` for a function `f`, strongly measurable in both variables. In contrast
+to `lpUncurry_apply_ae` there is no exceptional set of times. -/
+theorem exists_stronglyMeasurable_forall_ae_eq {T Y E : Type*} [MeasurableSpace T]
+    [MeasurableSpace Y] {ν : Measure Y} [NormedAddCommGroup E] [CompleteSpace E]
+    [SecondCountableTopology E] {p : ℝ≥0∞} [Fact (1 ≤ p)] {F : T → Lp E p ν}
+    (hF : StronglyMeasurable F) :
+    ∃ f : T × Y → E, StronglyMeasurable f ∧ ∀ t, F t =ᵐ[ν] fun y ↦ f (t, y) := by
+  borelize E
+  rcases isEmpty_or_nonempty T with hT | hT
+  · exact ⟨0, stronglyMeasurable_zero, fun t ↦ (hT.false t).elim⟩
+  obtain ⟨c, hc, hd⟩ := hF.isSeparable_range
+  have hcne : c.Nonempty := by
+    obtain ⟨t⟩ := hT
+    exact closure_nonempty_iff.1 ⟨_, hd (mem_range_self t)⟩
+  obtain ⟨e, rfl⟩ := hc.exists_eq_range hcne
+  have hex (k : ℕ) (t : T) : ∃ i, dist (F t) (e i) < (1 / 2 : ℝ) ^ k := by
+    obtain ⟨_, ⟨i, rfl⟩, hi⟩ := Metric.mem_closure_iff.1 (hd (mem_range_self t))
+      ((1 / 2 : ℝ) ^ k) (by positivity)
+    exact ⟨i, hi⟩
+  classical
+  set idx : ℕ → T → ℕ := fun k t ↦ Nat.find (hex k t)
+  have hidx (k : ℕ) : Measurable (idx k) := measurable_find (hex k) fun i ↦
+    measurableSet_lt (hF.dist stronglyMeasurable_const).measurable measurable_const
+  have hdist (k : ℕ) (t : T) : dist (F t) (e (idx k t)) < (1 / 2 : ℝ) ^ k := Nat.find_spec (hex k t)
+  set g : ℕ → T × Y → E := fun k z ↦ e (idx k z.1) z.2
+  have hg (k : ℕ) : StronglyMeasurable (g k) := by
+    have h1 : Measurable fun q : ℕ × Y ↦ (e q.1 : Y → E) q.2 :=
+      measurable_from_prod_countable_right fun i ↦ (Lp.stronglyMeasurable (e i)).measurable
+    exact (h1.comp (((hidx k).comp measurable_fst).prodMk measurable_snd)).stronglyMeasurable
+  have hnorm (k : ℕ) (t : T) :
+      eLpNorm ((fun y ↦ g k (t, y)) - (F t : Y → E)) p ν = ENNReal.ofReal (dist (F t) (e (idx k
+      t))) := by
+    rw [dist_comm, ← edist_dist, Lp.edist_def]
+  refine ⟨fun z ↦ limUnder atTop fun k ↦ g k z, .limUnder hg, fun t ↦ ?_⟩
+  have hm (k : ℕ) : AEStronglyMeasurable (fun y ↦ g k (t, y)) ν :=
+    ((hg k).comp_measurable measurable_prodMk_left).aestronglyMeasurable
+  have h0 : Tendsto (fun k ↦ eLpNorm ((fun y ↦ g k (t, y)) - (F t : Y → E)) p ν) atTop (𝓝 0) := by
+    simp only [hnorm]
+    rw [← ENNReal.ofReal_zero]
+    refine ENNReal.tendsto_ofReal (squeeze_zero (fun _ ↦ dist_nonneg) (fun k ↦ (hdist k t).le) ?_)
+    exact tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+  have h1 : ∀ᵐ y ∂ν, ∃ l : E, Tendsto (fun k ↦ g k (t, y)) atTop (𝓝 l) := by
+    refine Lp.ae_tendsto_of_cauchy_eLpNorm (p := p) hm Fact.out
+      (B := fun k ↦ ENNReal.ofReal (2 * (1 / 2 : ℝ) ^ k)) ?_ fun N n m hn hm' ↦ ?_
+    · rw [← ENNReal.ofReal_tsum_of_nonneg (fun k ↦ by positivity)
+        ((summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left 2)]
+      exact ENNReal.ofReal_ne_top
+    · have h2 : eLpNorm ((fun y ↦ g n (t, y)) - fun y ↦ g m (t, y)) p ν =
+          ENNReal.ofReal (dist (e (idx n t)) (e (idx m t))) := by
+        rw [← edist_dist, Lp.edist_def]
+      rw [h2]
+      refine (ENNReal.ofReal_lt_ofReal_iff (by positivity)).2 ?_
+      have h3 (j : ℕ) (hj : N ≤ j) : (1 / 2 : ℝ) ^ j ≤ (1 / 2) ^ N :=
+        pow_le_pow_of_le_one (by norm_num) (by norm_num) hj
+      linarith [dist_triangle_left (e (idx n t)) (e (idx m t)) (F t), hdist n t, hdist m t,
+        h3 n hn, h3 m hm']
+  exact LpCauchyLimit.ae_eq_of_tendsto_eLpNorm_of_tendsto_ae (zero_lt_one.trans_le Fact.out).ne' h0
+    (h1.mono fun y hy ↦ tendsto_nhds_limUnder hy)
 
 end PDEResLib.TimeDependent

@@ -6,7 +6,7 @@ import PDEResLib.Toolkit.FunctionSpaces.Holder.HolderBound
 /-!
 # Averages along segments
 
-The difference `g(x + w) − g(x)` of a continuous function is the derivative in the direction `w`, in
+The difference `g(x + w) − g(x)` of a function is the derivative in the direction `w`, in
 the sense of distributions, of the average of `g` over the segment from `x` to `x + w`. The average
 has the Hölder bound of `g`, so that difference quotients of Hölder functions are divergences of
 fields which are bounded in `C^α`, uniformly in the step.
@@ -18,7 +18,7 @@ fields which are bounded in `C^α`, uniformly in the step.
 ## Main results
 
 * `HolderBound.segmentAverage`: the Hölder bound of the average.
-* `integral_translate_sub_mul`: the integration by parts formula.
+* `integral_translate_sub_mul`: the integration by parts formula, for integrable functions.
 -/
 
 open MeasureTheory Set Metric Function
@@ -62,44 +62,52 @@ section Integration
 variable [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] {μ : Measure E}
   [μ.IsAddHaarMeasure]
 
+omit [NormedSpace ℝ F] in
+/-- The translates of an integrable function along a segment form an integrable function of the
+position on the segment and the point. -/
+theorem integrable_uncurry_comp_add_smul {k : E → F} (hk : Integrable k μ) (w : E) :
+    Integrable (uncurry fun (t : ℝ) (x : E) ↦ k (x + t • w))
+      ((volume.restrict (uIoc (0 : ℝ) 1)).prod μ) := by
+  have hq : QuasiMeasurePreserving (fun z : ℝ × E ↦ z.2 + z.1 • w)
+      ((volume.restrict (uIoc (0 : ℝ) 1)).prod μ) μ :=
+    .prod_of_right (by fun_prop : Continuous fun z : ℝ × E ↦ z.2 + z.1 • w).aemeasurable
+      (ae_of_all _ fun t ↦ (measurePreserving_add_right μ (t • w)).quasiMeasurePreserving)
+  refine (integrable_prod_iff (hk.1.comp_quasiMeasurePreserving hq)).2
+    ⟨ae_of_all _ fun t ↦ hk.comp_add_right (t • w), ?_⟩
+  have h1 : ∀ t : ℝ, ∫ x, ‖uncurry (fun (t : ℝ) (x : E) ↦ k (x + t • w)) (t, x)‖ ∂μ =
+      ∫ x, ‖k x‖ ∂μ := fun t ↦ integral_add_right_eq_self (fun x ↦ ‖k x‖) (t • w)
+  have h2 : IsFiniteMeasure (volume.restrict (uIoc (0 : ℝ) 1)) := ⟨by simp [uIoc]⟩
+  exact (integrable_const (∫ x, ‖k x‖ ∂μ)).congr (ae_of_all _ fun t ↦ (h1 t).symm)
+
+/-- The averages of an integrable function along segments are integrable. -/
+theorem integrable_segmentAverage {k : E → F} (hk : Integrable k μ) (w : E) :
+    Integrable (segmentAverage w k) μ := by
+  refine (integrable_uncurry_comp_add_smul hk w).integral_prod_right.congr (ae_of_all _ fun x ↦ ?_)
+  simp [segmentAverage, intervalIntegral.integral_of_le, uIoc_of_le]
+
 /-- Exchange of the average along a segment with the integral over the space. -/
-theorem integral_segmentAverage_mul {k ψ : E → ℝ} (hk : Continuous k) (hψ : Continuous ψ)
+theorem integral_segmentAverage_mul {k ψ : E → ℝ} (hk : Integrable k μ) (hψ : Continuous ψ)
     (hψc : HasCompactSupport ψ) (w : E) :
     ∫ x, segmentAverage w k x * ψ x ∂μ = ∫ t in (0 : ℝ)..1, ∫ x, k (x + t • w) * ψ x ∂μ := by
+  obtain ⟨C, hC⟩ := hψc.exists_bound_of_continuous hψ
   have h1 : Integrable (uncurry fun (t : ℝ) (x : E) ↦ k (x + t • w) * ψ x)
-      ((volume.restrict (uIoc (0 : ℝ) 1)).prod μ) := by
-    have h2 : IntegrableOn (uncurry fun (t : ℝ) (x : E) ↦ k (x + t • w) * ψ x)
-        (Icc (0 : ℝ) 1 ×ˢ tsupport ψ) (volume.prod μ) := by
-      refine ContinuousOn.integrableOn_compact (isCompact_Icc.prod hψc) (Continuous.continuousOn ?_)
-      simp only [uncurry_def]
-      fun_prop
-    have h3 : IntegrableOn (uncurry fun (t : ℝ) (x : E) ↦ k (x + t • w) * ψ x)
-        (Icc (0 : ℝ) 1 ×ˢ univ) (volume.prod μ) := by
-      refine h2.of_forall_sdiff_eq_zero (measurableSet_Icc.prod MeasurableSet.univ) ?_
-      rintro ⟨t, x⟩ ⟨⟨ht, -⟩, hx⟩
-      have h4 : x ∉ tsupport ψ := fun h ↦ hx ⟨ht, h⟩
-      simp [uncurry, image_eq_zero_of_notMem_tsupport h4]
-    have h5 : IntegrableOn (uncurry fun (t : ℝ) (x : E) ↦ k (x + t • w) * ψ x)
-        (uIoc (0 : ℝ) 1 ×ˢ univ) (volume.prod μ) := by
-      rw [uIoc_of_le zero_le_one]
-      exact h3.mono_set (prod_mono Ioc_subset_Icc_self subset_rfl)
-    rwa [IntegrableOn, ← Measure.prod_restrict, Measure.restrict_univ] at h5
+      ((volume.restrict (uIoc (0 : ℝ) 1)).prod μ) :=
+    (integrable_uncurry_comp_add_smul hk w).mul_bdd
+      (hψ.comp continuous_snd).aestronglyMeasurable (ae_of_all _ fun z ↦ hC z.2)
   rw [intervalIntegral_integral_swap h1]
   refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
   exact (intervalIntegral.integral_mul_const _ _).symm
 
-/-- **Differences as derivatives of averages.** For a continuous function `g` with compact support
-and a test function `φ`, `∫ (g(x + w) − g(x)) φ(x) dx = −∫ (∫₀¹ g(x + t w) dt) Dφ(x) w dx`. -/
-theorem integral_translate_sub_mul {g φ : E → ℝ} (hg : Continuous g) (hgc : HasCompactSupport g)
+/-- **Differences as derivatives of averages.** For an integrable function `g` and a test function
+`φ`, `∫ (g(x + w) − g(x)) φ(x) dx = −∫ (∫₀¹ g(x + t w) dt) Dφ(x) w dx`. -/
+theorem integral_translate_sub_mul {g φ : E → ℝ} (hg : Integrable g μ)
     (hφ : ContDiff ℝ 1 φ) (hφc : HasCompactSupport φ) (w : E) :
     ∫ x, (g (x + w) - g x) * φ x ∂μ = -∫ x, segmentAverage w g x * fderiv ℝ φ x w ∂μ := by
   have hD : Continuous fun x ↦ fderiv ℝ φ x w :=
     (hφ.continuous_fderiv one_ne_zero).clm_apply continuous_const
   have hDc : HasCompactSupport fun x ↦ fderiv ℝ φ x w := hφc.fderiv_apply ℝ w
-  have hw : Continuous fun x : E ↦ x + w := by fun_prop
-  have hw' : Continuous fun x : E ↦ x + -w := by fun_prop
   -- the average of the derivative of the test function
-  have h1 : ∀ x, segmentAverage (-w) (fun y ↦ fderiv ℝ φ y w) x = φ x - φ (x + -w) := fun x ↦ by
+  have h1 : ∀ x, ∫ t in (0 : ℝ)..1, fderiv ℝ φ (x + -(t • w)) w = φ x - φ (x + -w) := fun x ↦ by
     have h2 : ∀ t : ℝ, HasDerivAt (fun t : ℝ ↦ φ (x + t • -w)) (-fderiv ℝ φ (x + t • -w) w) t :=
       fun t ↦ by
         have h3 : HasDerivAt (fun t : ℝ ↦ x + t • -w) (-w) t := by
@@ -109,37 +117,40 @@ theorem integral_translate_sub_mul {g φ : E → ℝ} (hg : Continuous g) (hgc :
     have h4 := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := 1) (fun t _ ↦ h2 t)
       ((hD.comp (by fun_prop : Continuous fun t : ℝ ↦ x + t • -w)).neg.intervalIntegrable 0 1)
     rw [intervalIntegral.integral_neg] at h4
-    simp only [one_smul, zero_smul, add_zero] at h4
-    rw [segmentAverage]
+    simp only [one_smul, zero_smul, smul_neg, neg_zero, add_zero] at h4
     linarith
+  obtain ⟨C, hC⟩ := hDc.exists_bound_of_continuous hD
+  obtain ⟨C', hC'⟩ := hφc.exists_bound_of_continuous hφ.continuous
+  have h2 : IsFiniteMeasure (volume.restrict (uIoc (0 : ℝ) 1)) := ⟨by simp [uIoc]⟩
+  have h3 : Integrable (uncurry fun (t : ℝ) (x : E) ↦ g x * fderiv ℝ φ (x + -(t • w)) w)
+      ((volume.restrict (uIoc (0 : ℝ) 1)).prod μ) :=
+    (hg.comp_snd _).mul_bdd (hD.comp (by fun_prop :
+      Continuous fun z : ℝ × E ↦ z.2 + -(z.1 • w))).aestronglyMeasurable
+      (ae_of_all _ fun z ↦ hC (z.2 + -(z.1 • w)))
   have h5 : ∫ x, segmentAverage w g x * fderiv ℝ φ x w ∂μ =
-      ∫ x, segmentAverage (-w) (fun y ↦ fderiv ℝ φ y w) x * g x ∂μ := by
-    rw [integral_segmentAverage_mul hg hD hDc, integral_segmentAverage_mul hD hg hgc]
-    refine intervalIntegral.integral_congr fun t _ ↦ ?_
-    have h6 := integral_add_right_eq_self (μ := μ)
-      (fun x ↦ fderiv ℝ φ (x + t • -w) w * g x) (t • w)
-    simp only [smul_neg, add_neg_cancel_right] at h6 ⊢
-    rw [← h6]
-    exact integral_congr_ae (ae_of_all _ fun x ↦ mul_comm _ _)
+      ∫ x, g x * (φ x - φ (x + -w)) ∂μ := by
+    have h6 : ∀ t : ℝ, ∫ x, g (x + t • w) * fderiv ℝ φ x w ∂μ =
+        ∫ x, g x * fderiv ℝ φ (x + -(t • w)) w ∂μ := fun t ↦ by
+      simpa using integral_add_right_eq_self (μ := μ)
+        (fun x ↦ g x * fderiv ℝ φ (x + -(t • w)) w) (t • w)
+    rw [integral_segmentAverage_mul hg hD hDc]
+    simp only [h6]
+    rw [intervalIntegral_integral_swap h3]
+    refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+    simp only [intervalIntegral.integral_const_mul, h1]
+  have hφm := hφ.continuous
   have i1 : Integrable (fun x ↦ g (x + w) * φ x) μ :=
-    ((hg.comp hw).mul hφ.continuous).integrable_of_hasCompactSupport hφc.mul_left
+    (hg.comp_add_right w).mul_bdd hφm.aestronglyMeasurable (ae_of_all _ hC')
   have i2 : Integrable (fun x ↦ g x * φ x) μ :=
-    (hg.mul hφ.continuous).integrable_of_hasCompactSupport hφc.mul_left
-  have i3 : Integrable (fun x ↦ φ x * g x) μ :=
-    (hφ.continuous.mul hg).integrable_of_hasCompactSupport hgc.mul_left
-  have i4 : Integrable (fun x ↦ φ (x + -w) * g x) μ :=
-    ((hφ.continuous.comp hw').mul hg).integrable_of_hasCompactSupport hgc.mul_left
-  have h7 : ∫ x, g (x + w) * φ x ∂μ = ∫ x, φ (x + -w) * g x ∂μ := by
-    have h8 := integral_add_right_eq_self (μ := μ) (fun x ↦ φ (x + -w) * g x) w
-    simp only [add_neg_cancel_right] at h8
-    rw [← h8]
-    exact integral_congr_ae (ae_of_all _ fun x ↦ mul_comm _ _)
+    hg.mul_bdd hφm.aestronglyMeasurable (ae_of_all _ hC')
+  have i3 : Integrable (fun x ↦ g x * φ (x + -w)) μ :=
+    hg.mul_bdd (hφm.comp (continuous_add_const (-w))).aestronglyMeasurable
+      (ae_of_all _ fun x ↦ hC' (x + -w))
+  have h7 : ∫ x, g (x + w) * φ x ∂μ = ∫ x, g x * φ (x + -w) ∂μ := by
+    simpa using integral_add_right_eq_self (μ := μ) (fun x ↦ g x * φ (x + -w)) w
   rw [h5]
-  simp only [h1, sub_mul]
-  rw [integral_sub i1 i2, integral_sub i3 i4, h7]
-  have h9 : ∫ x, g x * φ x ∂μ = ∫ x, φ x * g x ∂μ :=
-    integral_congr_ae (ae_of_all _ fun x ↦ mul_comm _ _)
-  rw [h9]
+  simp only [sub_mul, mul_sub]
+  rw [integral_sub i1 i2, integral_sub i2 i3, h7]
   ring
 
 end Integration

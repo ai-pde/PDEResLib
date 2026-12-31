@@ -1,6 +1,8 @@
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.FirstOrder
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.HigherRegularity
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.WeakDivergence
+import PDEResLib.EllipticRegularity.Foundations.Geometry.AverageNorms
+import PDEResLib.Toolkit.FunctionSpaces.Holder.DifferenceQuotientLimits
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Representatives.Gluing
 
 /-!
@@ -55,15 +57,8 @@ variable {Ω : Opens (𝔼 d)} {α : ℝ} {A : (𝔼 d) → (𝔼 d) →L[ℝ] �
 
 /-- The quadratic mean of a function bounded by `N` is at most `N`. -/
 theorem sqrt_average_sq_le {x₀ : 𝔼 d} {R N : ℝ} (hN : 0 ≤ N) (h : ∀ x ∈ ball x₀ R, |u x| ≤ N) :
-    √(⨍ y in ball x₀ R, u y ^ 2) ≤ N := by
-  refine Real.sqrt_le_iff.2 ⟨hN, ?_⟩
-  have h1 : ‖∫ y in ball x₀ R, u y ^ 2‖ ≤ N ^ 2 * volume.real (ball x₀ R) :=
-    norm_setIntegral_le_of_norm_le_const measure_ball_lt_top fun x hx ↦ by
-      rw [norm_pow, Real.norm_eq_abs]
-      gcongr
-      exact h x hx
-  rw [setAverage_eq, smul_eq_mul, inv_mul_eq_div]
-  exact div_le_of_le_mul₀ measureReal_nonneg (by positivity) ((Real.le_norm_self _).trans h1)
+    √(⨍ y in ball x₀ R, u y ^ 2) ≤ N :=
+  sqrt_setAverage_sq_le measure_ball_lt_top hN h
 
 /-- A `C¹` function on a ball which is bounded together with its differential is in `H¹`. -/
 theorem memWkp_ball_of_bound {x₀ : 𝔼 d} {R N N' : ℝ} (hu : ContDiffOn ℝ 1 u (ball x₀ R))
@@ -96,20 +91,21 @@ theorem exists_exponent_le (d : ℕ+) (hα1 : α < 1) :
       linarith
     linarith
 
-/-- **The interior estimate in the form used for difference quotients.** With fixed coefficients on
-a ball, the `C^α` norm of the differential on the ball of half the radius is bounded by the sup norm
-of the solution and the `C^α` norm of the field `H` on the right side. -/
-theorem exists_fderiv_holderBound {x₀ : 𝔼 d} {lam M R : ℝ} (hα : 0 < α) (hα1 : α < 1)
-    (hlam : 0 < lam) (hR : 0 < R) (hR1 : R ≤ 1)
-    (hlow : ∀ x ∈ ball x₀ R, ∀ ξ, lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A x ξ) ξ)
-    (hA : HolderBound α M A (ball x₀ R)) :
-    ∃ C, 0 ≤ C ∧ ∀ (H : (𝔼 d) → 𝔼 d) (w : (𝔼 d) → ℝ) (N N' : ℝ),
+/-- **The interior estimate in the form used for difference quotients.** The `C^α` norm of the
+differential on the ball of half the radius is bounded by the sup norm of the solution and the `C^α`
+norm of the field `H` on the right side. The constant depends on the coefficients only through their
+ellipticity constant and their bound in `C^α`. -/
+theorem exists_fderiv_holderBound (d : ℕ) {lam M R : ℝ} (hα : 0 < α) (hα1 : α < 1)
+    (hlam : 0 < lam) (hR : 0 < R) (hR1 : R ≤ 1) :
+    ∃ C, 0 ≤ C ∧ ∀ (x₀ : 𝔼 d) (A : (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d) (H : (𝔼 d) → 𝔼 d) (w : (𝔼 d) → ℝ)
+      (N N' : ℝ), (∀ x ∈ ball x₀ R, ∀ ξ, lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A x ξ) ξ) →
+      HolderBound α M A (ball x₀ R) →
       IsWeakNegDiv ⟨ball x₀ R, isOpen_ball⟩ (fun x ↦ A x (dualVector _ (fderiv ℝ w x)) - H x) 0 →
       ContDiffOn ℝ 1 w (ball x₀ R) → HolderBound α N H (ball x₀ R) →
       (∀ x ∈ ball x₀ R, |w x| ≤ N) → (∀ x ∈ ball x₀ R, ‖fderiv ℝ w x‖ ≤ N') →
       HolderBound α (C * N) (fderiv ℝ w) (ball x₀ (R / 2)) := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
-  · refine ⟨0, le_rfl, fun H w N N' _ _ _ _ _ ↦ ?_⟩
+  · refine ⟨0, le_rfl, fun x₀ A H w N N' _ _ _ _ _ _ _ ↦ ?_⟩
     have h1 : ∀ x, fderiv ℝ w x = 0 := fun x ↦ Subsingleton.elim _ _
     exact ⟨by simp, fun x _ ↦ by simp [h1], fun x _ y _ ↦ by simp [h1]⟩
   obtain ⟨d, rfl⟩ : ∃ d' : ℕ+, (d' : ℕ) = d := ⟨⟨d, hd⟩, rfl⟩
@@ -117,7 +113,8 @@ theorem exists_fderiv_holderBound {x₀ : 𝔼 d} {lam M R : ℝ} (hα : 0 < α)
   obtain ⟨q, hq, hαq⟩ := exists_exponent_le d hα1
   obtain ⟨C, hC, h⟩ := exists_contDiffOn_of_isWeakSolution_of_holder d
     (by exact_mod_cast hα) (by exact_mod_cast hα1) hq hαq hlam M (M * R ^ (α : ℝ))
-  refine ⟨2 * C / R * (1 + (1 / R) ^ (α : ℝ)), by positivity, fun H w N N' hw hw1 hH hwN hwN' ↦ ?_⟩
+  refine ⟨2 * C / R * (1 + (1 / R) ^ (α : ℝ)), by positivity,
+    fun x₀ A H w N N' hlow hA hw hw1 hH hwN hwN' ↦ ?_⟩
   have hM := hA.nonneg
   have hN := hH.nonneg
   have hAc : ContinuousOn A (ball x₀ R) := hA.holderOnWith.continuousOn (by exact_mod_cast hα)
@@ -228,76 +225,36 @@ theorem IsWeakNegDiv.exists_fderiv_apply
       ContDiffOn ℝ 1 k Ω → ∀ x ∈ ball x₀ R, DifferentiableAt ℝ k x := fun hk x hx ↦
     (hk.contDiffAt (hU.mem_nhds (hRU hx))).differentiableAt one_ne_zero
   have hTR : ball x₀ (R / 2) ⊆ ball x₀ R := ball_subset_ball (half_le_self hR.le)
-  -- the steps of the difference quotients
-  set δ := R / (2 * (‖v‖ + 1)) with hδ
-  have hδ0 : 0 < δ := by positivity
-  have hδv : δ * ‖v‖ ≤ R / 2 := by
-    rw [hδ, div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) two_pos]
-    nlinarith [norm_nonneg v]
-  set a : ℕ → ℝ := fun n ↦ δ * (1 / ((n : ℝ) + 1)) with ha
-  have ha1 : ∀ n, a n ≠ 0 := fun n ↦ by positivity
-  have haδ : ∀ n, |a n| ≤ δ := fun n ↦ by
-    rw [abs_of_nonneg (by positivity)]
-    exact mul_le_of_le_one_right hδ0.le (div_le_one_of_le₀ (by simp) (by positivity))
-  have ha0 : Tendsto a atTop (𝓝 0) := by
-    simpa only [mul_zero] using tendsto_one_div_add_atTop_nhds_zero_nat.const_mul δ
-  have hseg : ∀ n, ∀ x ∈ ball x₀ (R / 2), ∀ t ∈ Icc (0 : ℝ) 1, x + t • a n • v ∈ ball x₀ R := by
-    intro n x hx t ht
-    have h1 : ‖t • a n • v‖ ≤ δ * ‖v‖ := by
-      rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg ht.1]
-      calc t * (|a n| * ‖v‖) ≤ 1 * (δ * ‖v‖) := by
-            gcongr
-            exacts [ht.2, haδ n]
-        _ = _ := one_mul _
-    rw [mem_ball, dist_eq_norm] at hx ⊢
-    calc ‖x + t • a n • v - x₀‖ = ‖(x - x₀) + t • a n • v‖ := by congr 1; abel
-      _ ≤ ‖x - x₀‖ + ‖t • a n • v‖ := norm_add_le _ _
-      _ < R := by linarith
-  have hend : ∀ n, ∀ x ∈ ball x₀ (R / 2), x + a n • v ∈ ball x₀ R := fun n x hx ↦ by
-    simpa using hseg n x hx 1 (by simp)
   -- the uniform estimate
   set K : ℝ := N₂ * ‖v‖ + 2 * (‖ContinuousLinearMap.id ℝ ((𝔼 d) →L[ℝ] 𝔼 d)‖ * (N₁ * ‖v‖) * N₄) +
     ‖ContinuousLinearMap.toSpanSingleton ℝ v‖ * N₅
-  have hH : ∀ n, HolderBound α K (fun x ↦ PDEResLib.diffQuot (a n) v F x -
-      PDEResLib.diffQuot (a n) v A x (dualVector _ (fderiv ℝ u (x + a n • v))) -
-        segmentAverage (a n • v) g x • v) (ball x₀ (R / 2)) := fun n ↦
-    ((hF1.diffQuot (ha1 n) (hdiff hF'.1) (hseg n)).sub
+  obtain ⟨C, hC0, hC⟩ := exists_fderiv_holderBound d (M := M) hα hα1 (half_pos hlam) (half_pos hR)
+    ((half_le_self hR.le).trans hR1)
+  refine ⟨ball x₀ (R / 8), isOpen_ball, mem_ball_self (by positivity),
+    contDiffHolderOn_fderiv_apply_of_diffQuot (K := C * max K (N₃ * ‖v‖)) hR hα hα
+      (hu'.1.mono hRU) hu1 fun t ht hseg ↦ ?_⟩
+  have hend : ∀ x ∈ ball x₀ (R / 2), x + t • v ∈ ball x₀ R := fun x hx ↦ by
+    simpa only [one_smul] using hseg x hx 1 (by simp)
+  have hH : HolderBound α K (fun x ↦ PDEResLib.diffQuot t v F x -
+      PDEResLib.diffQuot t v A x (dualVector _ (fderiv ℝ u (x + t • v))) -
+        segmentAverage (t • v) g x • v) (ball x₀ (R / 2)) :=
+    ((hF1.diffQuot ht (hdiff hF'.1) hseg).sub
       (HolderBound.bilin (ContinuousLinearMap.id ℝ ((𝔼 d) →L[ℝ] 𝔼 d))
-        (hA1.diffQuot (ha1 n) (hdiff hA'.1) (hseg n)) (hG.comp_add _ (hend n)))).sub
-      ((hg1.segmentAverage (hgc.mono hRU) (hseg n)).clm_comp
+        (hA1.diffQuot ht (hdiff hA'.1) hseg) (hG.comp_add _ hend))).sub
+      ((hg1.segmentAverage (hgc.mono hRU) hseg).clm_comp
         (ContinuousLinearMap.toSpanSingleton ℝ v))
-  obtain ⟨C, hC0, hC⟩ := exists_fderiv_holderBound hα hα1 (half_pos hlam) (half_pos hR)
-    ((half_le_self hR.le).trans hR1) (fun x hx ↦ hlow x (hTR hx)) (hA0.mono hTR le_rfl)
-  have hw1 : ∀ n, ContDiffOn ℝ 1 (PDEResLib.diffQuot (a n) v u) (ball x₀ (R / 2)) := fun n ↦
-    contDiffOn_diffQuot (hu'.1.mono hRU) hTR (hend n)
-  have hest : ∀ n, HolderBound α (C * max K (N₃ * ‖v‖))
-      (fderiv ℝ (PDEResLib.diffQuot (a n) v u)) (ball x₀ (R / 2 / 2)) := fun n ↦
-    hC _ _ _ (|a n|⁻¹ * (N₃ + N₃)) (h.diffQuot_flux (T := ⟨ball x₀ (R / 2), isOpen_ball⟩) hu'.1
-      hA'.1.continuousOn hF'.1.continuousOn hgc (ha1 n) fun x hx t ht ↦ hRU (hseg n x hx t ht))
-      (hw1 n) ((hH n).mono subset_rfl (le_max_left _ _))
-      (fun x hx ↦ ((hu1.diffQuot (ha1 n) (hdiff hu'.1) (hseg n)).norm_le x hx).trans
-        (le_max_right _ _)) fun x hx ↦ by
-        rw [fderiv_diffQuot (hdiff hu'.1 _ (hend n x hx)) (hdiff hu'.1 _ (hTR hx)),
-          PDEResLib.diffQuot, norm_smul, norm_inv, Real.norm_eq_abs]
-        gcongr
-        exact (norm_sub_le _ _).trans
-          (add_le_add (hu1.norm_le _ (hend n x hx)) (hu1.norm_le _ (hTR hx)))
-  -- the limit
-  obtain ⟨h1, h2, -⟩ := contDiffOn_one_of_tendstoUniformlyOn hα (hest 0).nonneg
-    (by positivity : 0 < R / 8) isOpen_ball isOpen_ball
-    (fun x hx ↦ closedBall_subset_ball' (by linarith [mem_ball.1 hx]) :
-      ∀ x ∈ ball x₀ (R / 8), closedBall x (R / 8) ⊆ ball x₀ (R / 2 / 2))
-    (fun n ↦ (hw1 n).mono (ball_subset_ball (by linarith)))
-    (fun n y hy z hz ↦ by
-      rw [← dist_eq_norm y z]
-      exact (hest n).norm_sub_le y hy z hz)
-    ((tendstoUniformlyOn_diffQuot hα (hdiff hu'.1) hu1 ha1 ha0 hseg).mono
-      (ball_subset_ball (by linarith)))
-  exact ⟨ball x₀ (R / 8), isOpen_ball, mem_ball_self (by positivity),
-    (contDiffHolderOn_one_iff isOpen_ball hα).2 ⟨h1, fun x hx ↦ ⟨_, (hest 0).nonneg, _,
-      isOpen_ball.mem_nhds hx, fun y hy z hz ↦ by
-        rw [dist_eq_norm]
-        exact h2 y hy z hz⟩⟩⟩
+  rw [show R / 4 = R / 2 / 2 by ring]
+  exact hC x₀ A _ _ _ (|t|⁻¹ * (N₃ + N₃)) (fun x hx ↦ hlow x (hTR hx)) (hA0.mono hTR le_rfl)
+    (h.diffQuot_flux (T := ⟨ball x₀ (R / 2), isOpen_ball⟩) hu'.1 hA'.1.continuousOn
+      hF'.1.continuousOn hgc ht fun x hx s hs ↦ hRU (hseg x hx s hs))
+    (contDiffOn_diffQuot (hu'.1.mono hRU) hTR hend) (hH.mono subset_rfl (le_max_left _ _))
+    (fun x hx ↦ ((hu1.diffQuot ht (hdiff hu'.1) hseg).norm_le x hx).trans (le_max_right _ _))
+    fun x hx ↦ by
+      rw [fderiv_diffQuot (hdiff hu'.1 _ (hend x hx)) (hdiff hu'.1 _ (hTR hx)),
+        PDEResLib.diffQuot, norm_smul, norm_inv, Real.norm_eq_abs]
+      gcongr
+      exact (norm_sub_le _ _).trans
+        (add_le_add (hu1.norm_le _ (hend x hx)) (hu1.norm_le _ (hTR hx)))
 
 /-- **`C^{2,α}_loc` regularity in divergence form.** A `C^{1,α}_loc` solution of
 `−∇·(A ∇u − F) = g` is in `C^{2,α}_loc` if `A` and `F` are in `C^{1,α}_loc` and `g` is in
@@ -424,7 +381,7 @@ theorem IsWeakSolution.exists_contDiffHolderOn_one (h : IsWeakSolution Ω A b f 
     (hf : ContinuousOn f Ω) :
     ∃ v : (𝔼 d) → ℝ, u =ᵐ[volume.restrict (Ω : Set (𝔼 d))] v ∧ ContDiffHolderOn 1 α v Ω := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
-  · have h1 : ContDiffOn ℝ (1 + 1 : ℕ) u Ω := 
+  · have h1 : ContDiffOn ℝ (1 + 1 : ℕ) u Ω :=
       (contDiff_const (c := u 0)).contDiffOn.congr fun x _ ↦ congrArg u (Subsingleton.elim x 0)
     exact ⟨u, ae_eq_refl u, h1.contDiffHolderOn Ω.isOpen hα1.le⟩
   obtain ⟨d, rfl⟩ : ∃ d' : ℕ+, (d' : ℕ) = d := ⟨⟨d, hd⟩, rfl⟩

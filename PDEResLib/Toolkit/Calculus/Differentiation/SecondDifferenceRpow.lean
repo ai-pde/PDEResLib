@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
@@ -22,6 +23,9 @@ for `m ≥ 1` (`secondDiff_ge`), and `φ` is non-decreasing on `[1, ∞)` (`mono
 because `φ'(m) = b [(m+1)^{b−1} + (m−1)^{b−1} − 2 m^{b−1}] ≥ 0`: the midpoint convexity of
 `r ↦ r^{b−1}` on `(1, ∞)` follows from AM–GM, `(m+1)^{-q} + (m−1)^{-q} ≥ 2 (m² − 1)^{-q/2} ≥ 2
 m^{-q}` (`two_mul_rpow_neg_le`, `q = 1 − b ≥ 0`).
+
+The file also contains the first-order expansion of `(ρ + x)^β` with a quadratic error
+(`SecondDifference.abs_rpow_add_sub_sub_le`).
 -/
 
 open Set
@@ -149,5 +153,49 @@ theorem norm_secondDiff_ge {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
   · rw [e1]; exact norm_add_le _ _
   · rw [e2]; exact norm_sub_norm_le _ _
   · rw [e2, ← norm_neg ((y + h) - (y - h)), neg_sub]; exact norm_sub_norm_le _ _
+
+/-- **First-order expansion of powers** with exponent `β ∈ [0, 1]`, with a quadratic error. -/
+theorem abs_rpow_add_sub_sub_le {β ρ x : ℝ} (hβ : 0 ≤ β) (hβ1 : β ≤ 1) (hρ : 0 < ρ)
+    (hx : |x| ≤ ρ / 2) :
+    |(ρ + x) ^ β - ρ ^ β - β * ρ ^ (β - 1) * x| ≤ 2 * ρ ^ (β - 2) * x ^ 2 := by
+  obtain ⟨t, rfl⟩ : ∃ t, x = ρ * t := ⟨x / ρ, by field_simp⟩
+  have ht : |t| ≤ 1 / 2 := by
+    rw [abs_mul, abs_of_pos hρ] at hx
+    exact le_of_mul_le_mul_left (by linarith) hρ
+  obtain ⟨h1, h2⟩ := abs_le.1 ht
+  have key : |(1 + t) ^ β - 1 - β * t| ≤ 2 * t ^ 2 := by
+    have a1 := rpow_one_add_le_one_add_mul_self (by linarith : -1 ≤ t) hβ hβ1
+    have a2 := rpow_one_add_le_one_add_mul_self (by linarith : -1 ≤ t)
+      (by linarith : 0 ≤ 1 - β) (by linarith)
+    have hpos : 0 < 1 + t := by linarith
+    have a3 : (1 + t) ^ β * (1 + t) ^ (1 - β) = 1 + t := by
+      rw [← Real.rpow_add hpos, add_sub_cancel, Real.rpow_one]
+    have hP : 0 ≤ (1 + t) ^ β := by positivity
+    have a4 : 1 + t ≤ (1 + t) ^ β * (1 + (1 - β) * t) := by
+      exact a3.symm.trans_le (mul_le_mul_of_nonneg_left a2 hP)
+    have hq : 1 / 2 ≤ 1 + (1 - β) * t := by nlinarith
+    rw [abs_le]
+    refine ⟨?_, by linarith [sq_nonneg t]⟩
+    by_contra! hcon
+    have a5 : (1 + t) ^ β < 1 + β * t - 2 * t ^ 2 := by linarith
+    have a6 := mul_lt_mul_of_pos_right a5 (by linarith : 0 < 1 + (1 - β) * t)
+    have a7 : β * (1 - β) ≤ 1 := by nlinarith
+    nlinarith [mul_nonneg (sq_nonneg t) (by linarith : 0 ≤ 1 + (1 - β) * t - 1 / 2),
+      mul_nonneg (sq_nonneg t) (by linarith : 0 ≤ 1 - β * (1 - β))]
+  have e1 : (ρ + ρ * t) ^ β = ρ ^ β * (1 + t) ^ β := by
+    rw [← Real.mul_rpow hρ.le (by linarith)]
+    ring_nf
+  have e2 : ρ ^ (β - 1) * ρ = ρ ^ β := by rw [← Real.rpow_add_one hρ.ne', sub_add_cancel]
+  have e3 : ρ ^ (β - 2) * ρ ^ 2 = ρ ^ β := by
+    rw [← Real.rpow_natCast, ← Real.rpow_add hρ]
+    norm_num
+  have e4 : (ρ + ρ * t) ^ β - ρ ^ β - β * ρ ^ (β - 1) * (ρ * t) =
+      ρ ^ β * ((1 + t) ^ β - 1 - β * t) := by
+    rw [e1, ← e2]
+    ring
+  have hρβ : 0 < ρ ^ β := by positivity
+  rw [e4, abs_mul, abs_of_pos hρβ]
+  calc _ ≤ ρ ^ β * (2 * t ^ 2) := mul_le_mul_of_nonneg_left key hρβ.le
+    _ = _ := by rw [← e3]; ring
 
 end SecondDifference

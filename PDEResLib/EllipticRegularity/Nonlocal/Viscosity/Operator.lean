@@ -400,8 +400,8 @@ theorem IsNonlocalPucciSub.neg {σ lam Lam : ℝ} {f : E → ℝ} {Ω : Set E} {
     IsNonlocalPucciSuper σ lam Lam (fun x ↦ -f x) Ω (fun z ↦ -u z) := by
   classical
   obtain ⟨hw, hc, h⟩ := hu
-  refine ⟨hw.neg, hc.neg, fun x hx N hN hxN hNΩ φ hφ hφx hφu ↦ ?_⟩
-  have h1 := h x hx N hN hxN hNΩ (fun y ↦ -φ y) hφ.neg (by simp [hφx])
+  refine ⟨hw.neg, hc.neg, fun x hx N hN hxN hNΩ φ hφ hφM hφx hφu ↦ ?_⟩
+  have h1 := h x hx N hN hxN hNΩ (fun y ↦ -φ y) hφ.neg (by simpa using hφM) (by simp [hφx])
     (fun y hy ↦ by linarith [hφu y hy])
   have h2 : N.piecewise φ (fun z ↦ -u z) = fun z ↦ -(N.piecewise (fun y ↦ -φ y) u z) := by
     funext z; by_cases hz : z ∈ N <;> simp [hz]
@@ -413,8 +413,8 @@ theorem IsNonlocalPucciSuper.neg {σ lam Lam : ℝ} {f : E → ℝ} {Ω : Set E}
     IsNonlocalPucciSub σ lam Lam (fun x ↦ -f x) Ω (fun z ↦ -u z) := by
   classical
   obtain ⟨hw, hc, h⟩ := hu
-  refine ⟨hw.neg, hc.neg, fun x hx N hN hxN hNΩ φ hφ hφx hφu ↦ ?_⟩
-  have h1 := h x hx N hN hxN hNΩ (fun y ↦ -φ y) hφ.neg (by simp [hφx])
+  refine ⟨hw.neg, hc.neg, fun x hx N hN hxN hNΩ φ hφ hφM hφx hφu ↦ ?_⟩
+  have h1 := h x hx N hN hxN hNΩ (fun y ↦ -φ y) hφ.neg (by simpa using hφM) (by simp [hφx])
     (fun y hy ↦ by linarith [hφu y hy])
   have h2 : N.piecewise φ (fun z ↦ -u z) = fun z ↦ -(N.piecewise (fun y ↦ -φ y) u z) := by
     funext z; by_cases hz : z ∈ N <;> simp [hz]
@@ -425,16 +425,16 @@ theorem IsNonlocalPucciSuper.mono {σ lam Lam : ℝ} {f : E → ℝ} {Ω : Set E
     {Ω' : Set E}
     (hu : IsNonlocalPucciSuper σ lam Lam f Ω u) (hΩ : Ω' ⊆ Ω) (hfg : ∀ x ∈ Ω', f x ≤ g x) :
     IsNonlocalPucciSuper σ lam Lam g Ω' u :=
-  ⟨hu.1, hu.2.1.mono hΩ, fun x hx N hN hxN hNΩ φ hφ hφx hφu ↦
-    (hu.2.2 x (hΩ hx) N hN hxN (hNΩ.trans hΩ) φ hφ hφx hφu).trans (hfg x hx)⟩
+  ⟨hu.1, hu.2.1.mono hΩ, fun x hx N hN hxN hNΩ φ hφ hφM hφx hφu ↦
+    (hu.2.2 x (hΩ hx) N hN hxN (hNΩ.trans hΩ) φ hφ hφM hφx hφu).trans (hfg x hx)⟩
 
 /-- Subsolutions on smaller sets with smaller right-hand sides. -/
 theorem IsNonlocalPucciSub.mono {σ lam Lam : ℝ} {f : E → ℝ} {Ω : Set E} {u : E → ℝ} {g : E → ℝ}
     {Ω' : Set E}
     (hu : IsNonlocalPucciSub σ lam Lam f Ω u) (hΩ : Ω' ⊆ Ω) (hfg : ∀ x ∈ Ω', g x ≤ f x) :
     IsNonlocalPucciSub σ lam Lam g Ω' u :=
-  ⟨hu.1, hu.2.1.mono hΩ, fun x hx N hN hxN hNΩ φ hφ hφx hφu ↦
-    (hfg x hx).trans (hu.2.2 x (hΩ hx) N hN hxN (hNΩ.trans hΩ) φ hφ hφx hφu)⟩
+  ⟨hu.1, hu.2.1.mono hΩ, fun x hx N hN hxN hNΩ φ hφ hφM hφx hφu ↦
+    (hfg x hx).trans (hu.2.2 x (hΩ hx) N hN hxN (hNΩ.trans hΩ) φ hφ hφM hφx hφu)⟩
 
 /-- Supersolutions are stable under adding constants. -/
 theorem IsNonlocalPucciSuper.add_const {σ lam Lam : ℝ} {f : E → ℝ} {Ω : Set E} {u : E → ℝ}
@@ -443,8 +443,9 @@ theorem IsNonlocalPucciSuper.add_const {σ lam Lam : ℝ} {f : E → ℝ} {Ω : 
   classical
   obtain ⟨hw, hc, h⟩ := hu
   refine ⟨hw.add (integrableWeighted_const hσ c), hc.add continuousOn_const,
-    fun x hx N hN hxN hNΩ φ hφ hφx hφu ↦ ?_⟩
-  have h1 := h x hx N hN hxN hNΩ (fun y ↦ φ y - c) (hφ.sub contDiffOn_const) (by simp [hφx])
+    fun x hx N hN hxN hNΩ φ hφ ⟨M, hM⟩ hφx hφu ↦ ?_⟩
+  have h1 := h x hx N hN hxN hNΩ (fun y ↦ φ y - c) (hφ.sub contDiffOn_const)
+    ⟨M + |c|, fun y hy ↦ (abs_sub _ _).trans (add_le_add_left (hM y hy) _)⟩ (by simp [hφx])
     (fun y hy ↦ by linarith [hφu y hy])
   have h2 : N.piecewise φ (fun z ↦ u z + c) = fun z ↦ N.piecewise (fun y ↦ φ y - c) u z + c := by
     funext z; by_cases hz : z ∈ N <;> simp [hz]
@@ -457,8 +458,11 @@ theorem IsNonlocalPucciSuper.const_mul {σ lam Lam : ℝ} {f : E → ℝ} {Ω : 
     IsNonlocalPucciSuper σ lam Lam (fun x ↦ a * f x) Ω (fun z ↦ a * u z) := by
   classical
   obtain ⟨hw, hc, h⟩ := hu
-  refine ⟨hw.const_mul a, continuousOn_const.mul hc, fun x hx N hN hxN hNΩ φ hφ hφx hφu ↦ ?_⟩
+  refine ⟨hw.const_mul a, continuousOn_const.mul hc,
+    fun x hx N hN hxN hNΩ φ hφ ⟨M, hM⟩ hφx hφu ↦ ?_⟩
   have h1 := h x hx N hN hxN hNΩ (fun y ↦ a⁻¹ * φ y) (contDiffOn_const.mul hφ)
+    ⟨|a⁻¹| * M, fun y hy ↦ by
+      rw [abs_mul]; exact mul_le_mul_of_nonneg_left (hM y hy) (abs_nonneg _)⟩
     (by simp [hφx, ha.ne']) (fun y hy ↦ by
       rw [inv_mul_le_iff₀ ha]; exact hφu y hy)
   have h2 : N.piecewise φ (fun z ↦ a * u z) =
@@ -481,7 +485,7 @@ theorem IsNonlocalPucciSuper.comp_affine {σ lam Lam : ℝ} {f : E → ℝ} {u :
     rw [mem_ball_zero_iff] at hz
     exact mul_lt_mul_of_pos_left hz hr
   refine ⟨hw.comp_affine hσ a hr, hc.comp (by fun_prop) hmaps,
-    fun z hz Ñ hÑ hzÑ hÑΩ φ hφ hφz hφu ↦ ?_⟩
+    fun z hz Ñ hÑ hzÑ hÑΩ φ hφ ⟨M, hM⟩ hφz hφu ↦ ?_⟩
   set S : E → E := fun y ↦ r⁻¹ • (y - a) with hS
   have hSa : ∀ w : E, S (a + r • w) = w := fun w ↦ by
     simp [S, smul_smul, inv_mul_cancel₀ hr.ne']
@@ -495,7 +499,7 @@ theorem IsNonlocalPucciSuper.comp_affine {σ lam Lam : ℝ} {f : E → ℝ} {u :
     rw [← haS y]; exact hmaps (hÑΩ hy)
   have h1 := h (a + r • z) (hmaps hz) N hN hxN hNΩ (fun y ↦ φ (S y))
     (hφ.comp ((by fun_prop : ContDiff ℝ 2 fun y : E ↦ r⁻¹ • (y - a)).contDiffOn)
-      fun y hy ↦ hy)
+      fun y hy ↦ hy) ⟨M, fun y hy ↦ hM _ hy⟩
     (by simp only [hSa]; exact hφz) (fun y hy ↦ by
       have := hφu (S y) hy
       simp only at this
@@ -531,23 +535,38 @@ end Invariance
 
 /-! ### The second-order Taylor bound -/
 
-/-- **Second-order Taylor bound**: a `C²` function on an open `N ∋ x` has `|δ(φ, x, y)| ≤ C |y|²`
-for small `y`. (The derivative is Lipschitz near `x`; apply the mean value inequality to
-`s ↦ φ(x + s y) + φ(x − s y)`.) -/
-theorem exists_abs_secondDiff_le {φ : E → ℝ} {N : Set E} (hN : IsOpen N) {x : E} (hx : x ∈ N)
-    (hφ : ContDiffOn ℝ 2 φ N) :
-    ∃ C η : ℝ, 0 ≤ C ∧ 0 < η ∧ ∀ y : E, ‖y‖ < η → |secondDiff φ x y| ≤ C * ‖y‖ ^ 2 := by
-  have hφx : ContDiffAt ℝ 2 φ x := hφ.contDiffAt (hN.mem_nhds hx)
+/-- Continuous functions are bounded on balls. -/
+theorem _root_.Continuous.exists_abs_le_ball {φ : E → ℝ} (hφ : Continuous φ) (x : E) (η : ℝ) :
+    ∃ M, ∀ y ∈ ball x η, |φ y| ≤ M := by
+  obtain ⟨M, hM⟩ := (isCompact_closedBall x η).exists_bound_of_continuousOn hφ.continuousOn
+  exact ⟨M, fun y hy ↦ hM y (ball_subset_closedBall hy)⟩
+
+/-- **Second-order Taylor bound, locally uniform in the base point**: for `φ` of class `C²` on an
+open `N ∋ x₀`, `|δ(φ, x, y)| ≤ C |y|²` for `x` near `x₀` and small `y`. (The derivative is Lipschitz
+near `x₀`; apply the mean value inequality to `s ↦ φ(x + s y) + φ(x − s y)`.) -/
+theorem exists_abs_secondDiff_le_of_mem_ball {φ : E → ℝ} {N : Set E} (hN : IsOpen N) {x₀ : E}
+    (hx₀ : x₀ ∈ N) (hφ : ContDiffOn ℝ 2 φ N) :
+    ∃ C η : ℝ, 0 ≤ C ∧ 0 < η ∧ ball x₀ (2 * η) ⊆ N ∧
+      ∀ x ∈ ball x₀ η, ∀ y : E, ‖y‖ < η → |secondDiff φ x y| ≤ C * ‖y‖ ^ 2 := by
+  have hφx : ContDiffAt ℝ 2 φ x₀ := hφ.contDiffAt (hN.mem_nhds hx₀)
   obtain ⟨K, t, ht, hK⟩ := (hφx.fderiv_right (m := 1) (by norm_num)).exists_lipschitzOnWith
-  obtain ⟨η, hη, hball⟩ := Metric.mem_nhds_iff.1 (inter_mem ht (hN.mem_nhds hx))
-  refine ⟨2 * K, η, by positivity, hη, fun y hy ↦ ?_⟩
+  obtain ⟨η₀, hη₀, hball⟩ := Metric.mem_nhds_iff.1 (inter_mem ht (hN.mem_nhds hx₀))
+  refine ⟨2 * K, η₀ / 2, by positivity, by positivity, fun z hz ↦ (hball ?_).2,
+    fun x hx y hy ↦ ?_⟩
+  · rwa [mul_div_cancel₀ _ (two_ne_zero' ℝ)] at hz
   have hmem : ∀ s ∈ Icc (0 : ℝ) 1, x + s • y ∈ t ∩ N ∧ x - s • y ∈ t ∩ N := fun s hs ↦ by
-    have hsy : ‖s • y‖ < η := by
+    have hsy : ‖s • y‖ < η₀ / 2 := by
       rw [norm_smul, Real.norm_of_nonneg hs.1]
       exact lt_of_le_of_lt (mul_le_of_le_one_left (norm_nonneg _) hs.2) hy
+    rw [mem_ball] at hx
     refine ⟨hball ?_, hball ?_⟩
-    · rw [mem_ball, dist_eq_norm, add_sub_cancel_left]; exact hsy
-    · rw [mem_ball, dist_eq_norm, sub_sub_cancel_left, norm_neg]; exact hsy
+    · have h1 : dist (x + s • y) x < η₀ / 2 := by rwa [dist_eq_norm, add_sub_cancel_left]
+      rw [mem_ball]
+      linarith [dist_triangle (x + s • y) x x₀]
+    · have h1 : dist (x - s • y) x < η₀ / 2 := by
+        rwa [dist_eq_norm, sub_sub_cancel_left, norm_neg]
+      rw [mem_ball]
+      linarith [dist_triangle (x - s • y) x x₀]
   have hdiff : ∀ z ∈ N, DifferentiableAt ℝ φ z := fun z hz ↦
     (hφ.contDiffAt (hN.mem_nhds hz)).differentiableAt (by norm_num)
   set g : ℝ → ℝ := fun s ↦ φ (x + s • y) + φ (x - s • y)
@@ -580,6 +599,14 @@ theorem exists_abs_secondDiff_le {φ : E → ℝ} {N : Set E} (hN : IsOpen N) {x
   have hg : g 1 - g 0 = secondDiff φ x y := by
     simp only [g, secondDiff, one_smul, zero_smul, add_zero, sub_zero]; ring
   rwa [hg, Real.norm_eq_abs] at this
+
+/-- **Second-order Taylor bound**: a `C²` function on an open `N ∋ x` has `|δ(φ, x, y)| ≤ C |y|²`
+for small `y`. -/
+theorem exists_abs_secondDiff_le {φ : E → ℝ} {N : Set E} (hN : IsOpen N) {x : E} (hx : x ∈ N)
+    (hφ : ContDiffOn ℝ 2 φ N) :
+    ∃ C η : ℝ, 0 ≤ C ∧ 0 < η ∧ ∀ y : E, ‖y‖ < η → |secondDiff φ x y| ≤ C * ‖y‖ ^ 2 := by
+  obtain ⟨C, η, hC, hη, -, h⟩ := exists_abs_secondDiff_le_of_mem_ball hN hx hφ
+  exact ⟨C, η, hC, hη, h x (mem_ball_self hη)⟩
 
 /-! ### Integrability of the kernel integrands -/
 
@@ -787,7 +814,7 @@ theorem IsNonlocalPucciSuper.max_zero (hd : 0 < d) {σ lam Lam K T : ℝ} (hσ0 
   have hL : 0 < Lam := hl.trans_le hlL
   refine ⟨hw.mono ((continuous_id.max continuous_const).comp_aestronglyMeasurable hvm)
     (fun y ↦ ?_), (continuous_id.max continuous_const).comp_continuousOn hc,
-    fun x hx N hN hxN hNΩ φ hφ hφx hφu ↦ ?_⟩
+    fun x hx N hN hxN hNΩ φ hφ hφM hφx hφu ↦ ?_⟩
   · rcases le_total 0 (v y) with h | h
     · rw [max_eq_left h]
     · rw [max_eq_right h, abs_zero]; exact abs_nonneg _
@@ -795,7 +822,7 @@ theorem IsNonlocalPucciSuper.max_zero (hd : 0 < d) {σ lam Lam K T : ℝ} (hσ0 
   have hφx' : φ x = v x := by rw [hφx]; exact max_eq_left (hv0 x (hΩU hx))
   have hφu' : ∀ y ∈ N, φ y ≤ v y := fun y hy ↦
     (hφu y hy).trans_eq (max_eq_left (hv0 y (hNU hy)))
-  have hG := h x hx N hN hxN hNΩ φ hφ hφx' hφu'
+  have hG := h x hx N hN hxN hNΩ φ hφ hφM hφx' hφu'
   set V := N.piecewise φ v with hV
   set e : E → ℝ := fun z ↦ max (-v z) 0 with he
   have he0 : ∀ z, 0 ≤ e z := fun z ↦ le_max_right _ _

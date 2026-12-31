@@ -17,6 +17,7 @@ only given below the top. So `h` is a limit of smooth solutions with the same bo
 * `fderiv_convolution_right_apply`: directional derivatives of a convolution.
 * `IsWeakSolution.isCaloric_convolution`: the convolution of a weak solution is a smooth solution.
 * `IsWeakSolution.exists_isCaloric_tendsto`: the approximation on backward cylinders.
+* `IsWeakSolution.exists_isCaloric_tendsto_eLpNorm`: the approximation in the energy norm.
 -/
 
 open MeasureTheory TopologicalSpace Set Filter Metric Module ContinuousLinearMap
@@ -217,6 +218,69 @@ private theorem tendsto_eLpNorm_convolution_shift {X : Type*} [NormedAddCommGrou
   rw [h4]
   exact (eLpNorm_add_le one_le_two).trans_eq (by rw [h6]; rfl)
 
+/-- Kernels supported in the past: the convolution at the points of a neighborhood `Uₙ` of `Q_ρ(z)`
+only uses the values in the open cylinder of radius `r > ρ`. -/
+private theorem exists_kernels {z : ℝ × E} {r ρ : ℝ} (hρ : 0 < ρ) (hρr : ρ < r) :
+    ∃ (k : ℕ → ℝ × E → ℝ) (U : ℕ → Set (ℝ × E)), (∀ n, ContDiff ℝ ∞ (k n) ∧
+      HasCompactSupport (k n) ∧ IsOpen (U n) ∧ cylinder z ρ ⊆ U n ∧
+        ∀ w ∈ U n, ∀ y, w - y ∈ tsupport (k n) →
+          y ∈ timeCylinder (z.1 - r ^ 2) z.1 ⟨ball z.2 r, isOpen_ball⟩) ∧
+      (∀ (n : ℕ) (g : ℝ × E → ℝ) (N : ℝ), (∀ᵐ y ∂volume, |g y| ≤ N) →
+        ∀ w, |(g ⋆[lsmul ℝ ℝ, volume] k n) w| ≤ N) ∧
+      ∀ g : ℝ × E → ℝ, MemLp g 2 volume →
+        Tendsto (fun n ↦ eLpNorm ((g ⋆[lsmul ℝ ℝ, volume] k n) - g) 2 volume) atTop (𝓝 0) := by
+  have hsq : 0 < r ^ 2 - ρ ^ 2 := by nlinarith
+  set δ₀ := min ((r ^ 2 - ρ ^ 2) / 3) (r - ρ) with hδ₀
+  have hδ₀0 : 0 < δ₀ := lt_min (by positivity) (by linarith)
+  set δ : ℕ → ℝ := fun n ↦ δ₀ / (n + 1) with hδ
+  have hδ0 : ∀ n, 0 < δ n := fun n ↦ by positivity
+  have hδ1 : ∀ n, 3 * δ n ≤ r ^ 2 - ρ ^ 2 ∧ δ n ≤ r - ρ := fun n ↦ by
+    have h1 : δ n ≤ δ₀ := div_le_self hδ₀0.le (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])
+    have h2 : δ₀ ≤ (r ^ 2 - ρ ^ 2) / 3 := min_le_left _ _
+    exact ⟨by linarith, h1.trans (min_le_right _ _)⟩
+  have hδt : Tendsto δ atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+  let ψ : ℕ → ContDiffBump (0 : ℝ × E) := fun n ↦
+    ⟨δ n / 2, δ n, half_pos (hδ0 n), half_lt_self (hδ0 n)⟩
+  let σ : ℕ → ℝ × E := fun n ↦ (-(2 * δ n), 0)
+  have hσ : Tendsto σ atTop (𝓝 0) := by
+    have h1 : Tendsto (fun n ↦ -(2 * δ n)) atTop (𝓝 0) := by simpa using (hδt.const_mul 2).neg
+    exact h1.prodMk_nhds tendsto_const_nhds
+  refine ⟨fun n y ↦ (ψ n).normed volume (y + σ n),
+    fun n ↦ Ioo (z.1 - r ^ 2 + 3 * δ n) (z.1 + δ n) ×ˢ ball z.2 (r - δ n),
+    fun n ↦ ⟨(ψ n).contDiff_normed.comp (contDiff_id.add contDiff_const),
+      (ψ n).hasCompactSupport_normed.comp_homeomorph (Homeomorph.addRight (σ n)),
+      isOpen_Ioo.prod isOpen_ball, ?_, ?_⟩, fun n g N hg w ↦ abs_convolution_shift_le hg _ _ _,
+    fun g hg ↦ tendsto_eLpNorm_convolution_shift hg (ψ := ψ) hδt hσ⟩
+  · rintro y ⟨hy1, hy2⟩
+    exact ⟨⟨by linarith [hy1.1, (hδ1 n).1], by linarith [hy1.2, hδ0 n]⟩,
+      ball_subset_ball (by linarith [(hδ1 n).2]) hy2⟩
+  · intro w hw y hy
+    have h1 : w - y + σ n ∈ closedBall 0 (δ n) := by
+      have h2 := tsupport_comp_subset_preimage ((ψ n).normed volume)
+        (f := fun y ↦ y + σ n) (by fun_prop) hy
+      rwa [mem_preimage, (ψ n).tsupport_normed_eq] at h2
+    rw [mem_closedBall_zero_iff, Prod.norm_def, max_le_iff] at h1
+    obtain ⟨h2, h3⟩ := h1
+    have h4 := abs_le.1 h2
+    simp only [σ, Prod.fst_add, Prod.fst_sub] at h4
+    simp only [σ, Prod.snd_add, Prod.snd_sub, add_zero] at h3
+    refine ⟨⟨by linarith [hw.1.1], by linarith [hw.1.2]⟩, ?_⟩
+    have h5 := dist_triangle y.2 w.2 z.2
+    rw [dist_comm y.2 w.2, dist_eq_norm w.2 y.2] at h5
+    exact mem_ball.2 (by linarith [mem_ball.1 hw.2])
+
+/-- Almost every point of a smaller backward cylinder is in the open cylinder. -/
+private theorem ae_mem_timeCylinder {z : ℝ × E} {r ρ : ℝ} (hρ : 0 < ρ) (hρr : ρ < r) :
+    ∀ᵐ y ∂volume.restrict (cylinder z ρ),
+      y ∈ (timeCylinder (z.1 - r ^ 2) z.1 ⟨ball z.2 r, isOpen_ball⟩ : Set (ℝ × E)) := by
+  have h2 : ∀ᵐ y : ℝ × E ∂volume, y.1 ≠ z.1 :=
+    (Measure.quasiMeasurePreserving_fst (μ := (volume : Measure ℝ))
+      (ν := (volume : Measure E))).ae (Measure.ae_ne volume z.1)
+  filter_upwards [ae_restrict_mem (measurableSet_Ioc.prod measurableSet_ball),
+    ae_restrict_of_ae h2] with y hy hy'
+  exact ⟨⟨by nlinarith [hy.1.1], lt_of_le_of_ne hy.1.2 hy'⟩, ball_subset_ball hρr.le hy.2⟩
+
 /-- **Approximation by smooth solutions.** A bounded weak solution `h` of `∂ₜh = ∇·(A₀ ∇h)` on the
 cylinder `Q_r(z)` is on `Q_ρ(z)`, `ρ < r`, the limit almost everywhere of smooth solutions with the
 same bound, each defined on a neighborhood of `Q_ρ(z)`. -/
@@ -229,24 +293,7 @@ theorem IsWeakSolution.exists_isCaloric_tendsto {z : ℝ × E} {r ρ N : ℝ} (h
       ∀ᵐ y ∂volume.restrict (cylinder z ρ), Tendsto (fun n ↦ H n y) atTop (𝓝 (h y)) := by
   set Q := timeCylinder (z.1 - r ^ 2) z.1 ⟨ball z.2 r, isOpen_ball⟩ with hQ
   have hQm : MeasurableSet (Q : Set (ℝ × E)) := Q.isOpen.measurableSet
-  have hsq : 0 < r ^ 2 - ρ ^ 2 := by nlinarith
-  set δ₀ := min ((r ^ 2 - ρ ^ 2) / 3) (r - ρ) with hδ₀
-  have hδ₀0 : 0 < δ₀ := lt_min (by positivity) (by linarith)
-  set δ : ℕ → ℝ := fun n ↦ δ₀ / (n + 1) with hδ
-  have hδ0 : ∀ n, 0 < δ n := fun n ↦ by positivity
-  have hδ1 : ∀ n, 3 * δ n ≤ r ^ 2 - ρ ^ 2 ∧ δ n ≤ r - ρ := fun n ↦ by
-    have h1 : δ n ≤ δ₀ := div_le_self hδ₀0.le (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])
-    have h2 : δ₀ ≤ (r ^ 2 - ρ ^ 2) / 3 := min_le_left _ _
-    exact ⟨by linarith, h1.trans (min_le_right _ _)⟩
-  have hδt : Tendsto δ atTop (𝓝 0) := 
-    tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
-  let ψ : ℕ → ContDiffBump (0 : ℝ × E) := fun n ↦
-    ⟨δ n / 2, δ n, half_pos (hδ0 n), half_lt_self (hδ0 n)⟩
-  let σ : ℕ → ℝ × E := fun n ↦ (-(2 * δ n), 0)
-  have hσ : Tendsto σ atTop (𝓝 0) := by
-    have h1 : Tendsto (fun n ↦ -(2 * δ n)) atTop (𝓝 0) := by simpa using (hδt.const_mul 2).neg
-    exact h1.prodMk_nhds tendsto_const_nhds
-  let k : ℕ → ℝ × E → ℝ := fun n y ↦ (ψ n).normed volume (y + σ n)
+  obtain ⟨k, U, hkU, hkb, hkt⟩ := exists_kernels (z := z) hρ hρr
   have hg : MemLp ((Q : Set (ℝ × E)).indicator h) 2 volume :=
     (memLp_indicator_iff_restrict hQm.nullMeasurableSet).2 hh.1.memLp
   have hgN : ∀ᵐ y ∂volume, |(Q : Set (ℝ × E)).indicator h y| ≤ N := by
@@ -257,41 +304,80 @@ theorem IsWeakSolution.exists_isCaloric_tendsto {z : ℝ × E} {r ρ N : ℝ} (h
       exact hy hyQ
     · rwa [indicator_of_notMem hyQ, abs_zero]
   obtain ⟨ns, -, hns⟩ := (tendstoInMeasure_of_tendsto_eLpNorm two_ne_zero
-    (tendsto_eLpNorm_convolution_shift hg (ψ := ψ) hδt hσ)).exists_seq_tendsto_ae
-  let U : ℕ → Set (ℝ × E) := fun n ↦
-    Ioo (z.1 - r ^ 2 + 3 * δ n) (z.1 + δ n) ×ˢ ball z.2 (r - δ n)
-  have hks : ∀ n, ContDiff ℝ ∞ (k n) := fun n ↦
-    (ψ n).contDiff_normed.comp (contDiff_id.add contDiff_const)
-  have hkc : ∀ n, HasCompactSupport (k n) := fun n ↦
-    (ψ n).hasCompactSupport_normed.comp_homeomorph (Homeomorph.addRight (σ n))
+    (hkt _ hg)).exists_seq_tendsto_ae
   refine ⟨fun n ↦ (Q : Set (ℝ × E)).indicator h ⋆[lsmul ℝ ℝ, volume] k (ns n), fun n ↦ U (ns n),
-    fun n ↦ ⟨isOpen_Ioo.prod isOpen_ball, hh.isCaloric_convolution (hks _) (hkc _) ?_, ?_,
-      abs_convolution_shift_le hgN _ _⟩, ?_⟩
-  · intro w hw y hy
-    have h1 : w - y + σ (ns n) ∈ closedBall 0 (δ (ns n)) := by
-      have h2 := tsupport_comp_subset_preimage ((ψ (ns n)).normed volume)
-        (f := fun y ↦ y + σ (ns n)) (by fun_prop) hy
-      rwa [mem_preimage, (ψ (ns n)).tsupport_normed_eq] at h2
-    rw [mem_closedBall_zero_iff, Prod.norm_def, max_le_iff] at h1
-    obtain ⟨h2, h3⟩ := h1
-    have h4 := abs_le.1 h2
-    simp only [σ, Prod.fst_add, Prod.fst_sub] at h4
-    simp only [σ, Prod.snd_add, Prod.snd_sub, add_zero] at h3
-    refine ⟨⟨by linarith [hw.1.1], by linarith [hw.1.2]⟩, ?_⟩
-    have h5 := dist_triangle y.2 w.2 z.2
-    rw [dist_comm y.2 w.2, dist_eq_norm w.2 y.2] at h5
-    exact mem_ball.2 (by linarith [mem_ball.1 hw.2])
-  · rintro y ⟨hy1, hy2⟩
-    exact ⟨⟨by linarith [hy1.1, (hδ1 (ns n)).1], by linarith [hy1.2, hδ0 (ns n)]⟩,
-      ball_subset_ball (by linarith [(hδ1 (ns n)).2]) hy2⟩
-  · have h1 : ∀ᵐ y ∂volume.restrict (cylinder z ρ), y ∈ (Q : Set (ℝ × E)) := by
-      have h2 : ∀ᵐ y : ℝ × E ∂volume, y.1 ≠ z.1 :=
-        (Measure.quasiMeasurePreserving_fst (μ := (volume : Measure ℝ))
-          (ν := (volume : Measure E))).ae (Measure.ae_ne volume z.1)
-      filter_upwards [ae_restrict_mem (measurableSet_Ioc.prod measurableSet_ball),
-        ae_restrict_of_ae h2] with y hy hy'
-      exact ⟨⟨by nlinarith [hy.1.1], lt_of_le_of_ne hy.1.2 hy'⟩, ball_subset_ball hρr.le hy.2⟩
-    filter_upwards [h1, ae_restrict_of_ae hns] with y hy hy'
+    fun n ↦ ?_, ?_⟩
+  · obtain ⟨h1, h2, h3, h4, h5⟩ := hkU (ns n)
+    exact ⟨h3, hh.isCaloric_convolution h1 h2 h5, h4, hkb _ _ _ hgN⟩
+  · filter_upwards [ae_mem_timeCylinder (E := E) (z := z) hρ hρr, ae_restrict_of_ae hns]
+      with y hy hy'
     rwa [indicator_of_mem hy] at hy'
+
+/-- **The spatial derivatives of a convolution** of a function in `L²(H¹)` are the convolutions of
+the weak spatial derivatives. -/
+theorem MemL2H1.spaceFDeriv_convolution (hh : MemL2H1 T₀ T₁ Ω h Dh) {k : ℝ × E → ℝ}
+    (hk : ContDiff ℝ ∞ k) (hc : HasCompactSupport k) {w : ℝ × E}
+    (hw : ∀ y, w - y ∈ tsupport k → y ∈ timeCylinder T₀ T₁ Ω) (e : E) :
+    spaceFDeriv ((timeCylinder T₀ T₁ Ω : Set (ℝ × E)).indicator h ⋆[lsmul ℝ ℝ, volume] k) w e =
+      ((timeCylinder T₀ T₁ Ω : Set (ℝ × E)).indicator (fun y ↦ Dh y e) ⋆[lsmul ℝ ℝ, volume] k)
+        w := by
+  set Q := timeCylinder T₀ T₁ Ω with hQ
+  have hQm : MeasurableSet (Q : Set (ℝ × E)) := Q.isOpen.measurableSet
+  have hloc : LocallyIntegrable ((Q : Set (ℝ × E)).indicator h) volume :=
+    ((memLp_indicator_iff_restrict hQm.nullMeasurableSet).2 hh.memLp).locallyIntegrable one_le_two
+  have hHs : ContDiff ℝ ∞ ((Q : Set (ℝ × E)).indicator h ⋆[lsmul ℝ ℝ, volume] k) :=
+    hc.contDiff_convolution_right _ hloc hk
+  obtain ⟨φ, hφ, hφ'⟩ := exists_testFunction hk hc hw
+  have h1 := (hh.hasWeakLineDeriv e).2.2 φ
+  simp only [smul_eq_mul, hφ, hφ'] at h1
+  rw [spaceFDeriv_eq_fderiv (hHs.differentiable (by simp) w)]
+  change fderiv ℝ _ w (0, e) = _
+  rw [fderiv_convolution_right_apply hloc (hk.of_le (by simp)) hc, indicator_convolution_eq hQm,
+    indicator_convolution_eq hQm]
+  simp only [neg_mul, integral_neg, neg_inj] at h1
+  simp only [mul_comm (h _), mul_comm (Dh _ e)]
+  exact h1
+
+/-- **Approximation by smooth solutions in the energy norm.** A weak solution `h` of
+`∂ₜh = ∇·(A₀ ∇h)` on the cylinder `Q_r(z)` is on `Q_ρ(z)`, `ρ < r`, a limit in `L²` of smooth
+solutions, each defined on a neighborhood of `Q_ρ(z)`, and the spatial derivatives converge
+in `L²`. -/
+theorem IsWeakSolution.exists_isCaloric_tendsto_eLpNorm {z : ℝ × E} {r ρ : ℝ} (hρ : 0 < ρ)
+    (hρr : ρ < r)
+    (hh : IsWeakSolution (z.1 - r ^ 2) z.1 ⟨ball z.2 r, isOpen_ball⟩ (fun _ ↦ A₀) 0 0 0 h Dh) :
+    ∃ (H : ℕ → ℝ × E → ℝ) (U : ℕ → Set (ℝ × E)), (∀ n, IsOpen (U n) ∧ IsCaloric A₀ (H n) (U n) ∧
+      cylinder z ρ ⊆ U n) ∧
+      Tendsto (fun n ↦ eLpNorm (H n - h) 2 (volume.restrict (cylinder z ρ))) atTop (𝓝 0) ∧
+      ∀ e, Tendsto (fun n ↦ eLpNorm (fun y ↦ spaceFDeriv (H n) y e - Dh y e) 2
+        (volume.restrict (cylinder z ρ))) atTop (𝓝 0) := by
+  set Q := timeCylinder (z.1 - r ^ 2) z.1 ⟨ball z.2 r, isOpen_ball⟩ with hQ
+  have hQm : MeasurableSet (Q : Set (ℝ × E)) := Q.isOpen.measurableSet
+  obtain ⟨k, U, hkU, -, hkt⟩ := exists_kernels (z := z) hρ hρr
+  have hg {g : ℝ × E → ℝ} (hg : MemLp g 2 (volume.restrict (Q : Set (ℝ × E)))) :
+      MemLp ((Q : Set (ℝ × E)).indicator g) 2 volume :=
+    (memLp_indicator_iff_restrict hQm.nullMeasurableSet).2 hg
+  have hCm : MeasurableSet (cylinder z ρ) := measurableSet_Ioc.prod measurableSet_ball
+  have hDe : ∀ e, MemLp (fun y ↦ Dh y e) 2 (volume.restrict (Q : Set (ℝ × E))) := fun e ↦
+    (ContinuousLinearMap.apply ℝ ℝ e).comp_memLp' hh.1.memLp_deriv
+  have key {g : ℝ × E → ℝ} (hgQ : MemLp g 2 (volume.restrict (Q : Set (ℝ × E))))
+      {G : ℕ → ℝ × E → ℝ} (hG : ∀ n, ∀ y ∈ cylinder z ρ, G n y =
+        ((Q : Set (ℝ × E)).indicator g ⋆[lsmul ℝ ℝ, volume] k n) y) :
+      Tendsto (fun n ↦ eLpNorm (fun y ↦ G n y - g y) 2 (volume.restrict (cylinder z ρ))) atTop
+        (𝓝 0) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (hkt _ (hg hgQ))
+      (fun _ ↦ bot_le) fun n ↦ ?_
+    refine le_trans (le_of_eq (eLpNorm_congr_ae ?_))
+      (eLpNorm_mono_measure _ Measure.restrict_le_self)
+    filter_upwards [ae_mem_timeCylinder (E := E) (z := z) hρ hρr, ae_restrict_mem hCm]
+      with y hy hy'
+    rw [hG n y hy', Pi.sub_apply, indicator_of_mem hy]
+  refine ⟨fun n ↦ (Q : Set (ℝ × E)).indicator h ⋆[lsmul ℝ ℝ, volume] k n, U, fun n ↦ ?_, ?_,
+    fun e ↦ ?_⟩
+  · obtain ⟨h1, h2, h3, h4, h5⟩ := hkU n
+    exact ⟨h3, hh.isCaloric_convolution h1 h2 h5, h4⟩
+  · exact key hh.1.memLp fun _ _ _ ↦ rfl
+  · refine key (hDe e) fun n y hy ↦ ?_
+    obtain ⟨h1, h2, h3, h4, h5⟩ := hkU n
+    exact hh.1.spaceFDeriv_convolution h1 h2 (h5 y (h4 hy)) e
 
 end EllipticRegularity.Parabolic

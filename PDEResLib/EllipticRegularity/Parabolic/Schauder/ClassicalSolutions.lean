@@ -130,18 +130,14 @@ theorem IsC21On.memL2H1 (hu : IsC21On u U) (hΩ : Bornology.IsBounded (Ω : Set 
     (hu.continuousOn.comp (by fun_prop) hmaps) (h1.clm_apply continuousOn_const) fun x hx ↦
       (hu.differentiableAt_space (t, x) (hmaps hx)).hasFDerivAt.hasLineDerivAt v⟩
 
-/-- **Functions of class `C^{2,1}` are weak solutions** of the equation with a constant matrix `A₀`
-and the right side `∂ₜu − tr(A₀ D²u)`. -/
-theorem IsC21On.isWeakSolution (hu : IsC21On u U) (hU : IsOpen U) (A₀ : E →L[ℝ] E)
-    (hΩ : Bornology.IsBounded (Ω : Set E)) (hsub : Icc T₀ T₁ ×ˢ closure (Ω : Set E) ⊆ U) :
-    IsWeakSolution T₀ T₁ Ω (fun _ ↦ A₀) 0
-      (fun z ↦ timeDeriv u z - hessianTrace A₀ (spaceFDeriv (spaceFDeriv u) z)) 0 u
-        (spaceFDeriv u) := by
-  set Q := timeCylinder T₀ T₁ Ω with hQ
-  refine ⟨hu.memL2H1 hΩ hsub, fun φ ↦ ?_⟩
+/-- **The weak identity for functions of class `C^{2,1}`** on an open set `Q` of the space-time, for
+a constant matrix `A₀` and the right side `∂ₜu − tr(A₀ D²u)`. No integrability up to the boundary is
+needed, since the test functions have compact support in `Q`. -/
+theorem IsC21On.weakForm_eq_dataForm (hu : IsC21On u U) (hU : IsOpen U) (A₀ : E →L[ℝ] E)
+    {Q : Opens (ℝ × E)} (hQU : (Q : Set (ℝ × E)) ⊆ U) (φ : 𝓓(Q, ℝ)) :
+    weakForm Q (fun _ ↦ A₀) 0 u (spaceFDeriv u) φ =
+      dataForm Q (fun z ↦ timeDeriv u z - hessianTrace A₀ (spaceFDeriv (spaceFDeriv u) z)) 0 φ := by
   set e := stdOrthonormalBasis ℝ E with he
-  have hQU : (Q : Set (ℝ × E)) ⊆ U :=
-    (Set.prod_mono Ioo_subset_Icc_self subset_closure).trans hsub
   have w1 : HasWeakLineDeriv volume Q u (1, 0) (timeDeriv u) :=
     hasWeakLineDeriv_of_hasLineDerivAt (hu.continuousOn.mono hQU)
       (hu.continuousOn_timeDeriv.mono hQU) fun z hz ↦ hu.hasLineDerivAt_time (hQU hz)
@@ -188,5 +184,15 @@ theorem IsC21On.isWeakSolution (hu : IsC21On u U) (hU : IsOpen U) (A₀ : E →L
     integral_finsetSum _ fun i _ ↦ i4 i, w1.2.2 φ, Finset.sum_congr rfl fun i _ ↦ (w2 i).2.2 φ,
     Finset.sum_neg_distrib]
   ring
+
+/-- **Functions of class `C^{2,1}` are weak solutions** of the equation with a constant matrix `A₀`
+and the right side `∂ₜu − tr(A₀ D²u)`. -/
+theorem IsC21On.isWeakSolution (hu : IsC21On u U) (hU : IsOpen U) (A₀ : E →L[ℝ] E)
+    (hΩ : Bornology.IsBounded (Ω : Set E)) (hsub : Icc T₀ T₁ ×ˢ closure (Ω : Set E) ⊆ U) :
+    IsWeakSolution T₀ T₁ Ω (fun _ ↦ A₀) 0
+      (fun z ↦ timeDeriv u z - hessianTrace A₀ (spaceFDeriv (spaceFDeriv u) z)) 0 u
+        (spaceFDeriv u) :=
+  ⟨hu.memL2H1 hΩ hsub, hu.weakForm_eq_dataForm hU A₀
+    ((Set.prod_mono Ioo_subset_Icc_self subset_closure).trans hsub)⟩
 
 end EllipticRegularity.Parabolic

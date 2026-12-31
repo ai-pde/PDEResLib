@@ -17,6 +17,7 @@ natural class of classical solutions of parabolic equations of the second order.
 
 * `timeDeriv_eq_fderiv`, `spaceFDeriv_eq_fderiv`, `spaceFDeriv_spaceFDeriv_apply`: the derivatives
   of functions which are differentiable in both variables together.
+* `IsC21On.add_smul`: linear combinations and their derivatives.
 * `ContDiffOn.isC21On`: functions of class `C²` in space-time are of class `C^{2,1}`.
 -/
 
@@ -135,5 +136,42 @@ theorem _root_.ContDiffOn.isC21On (hU : IsOpen U) (h : ContDiffOn ℝ 2 u U) : I
     fun z hz ↦ (h3 z hz).continuousAt.continuousWithinAt,
     fun z hz ↦ (contDiffAt_spaceFDeriv (m := 0) (h3 z hz)
       (by norm_num)).continuousAt.continuousWithinAt⟩
+
+/-- **Linear combinations of functions of class `C^{2,1}`**, with the formulas for the
+derivatives. -/
+theorem IsC21On.add_smul (hU : IsOpen U) (hu : IsC21On u U) (hv : IsC21On v U) (k : ℝ) :
+    IsC21On (fun z ↦ u z + k • v z) U ∧
+      EqOn (timeDeriv fun z ↦ u z + k • v z) (fun z ↦ timeDeriv u z + k • timeDeriv v z) U ∧
+      EqOn (spaceFDeriv fun z ↦ u z + k • v z) (fun z ↦ spaceFDeriv u z + k • spaceFDeriv v z) U ∧
+      EqOn (spaceFDeriv (spaceFDeriv fun z ↦ u z + k • v z))
+        (fun z ↦ spaceFDeriv (spaceFDeriv u) z + k • spaceFDeriv (spaceFDeriv v) z) U := by
+  have ht : ∀ z ∈ U, HasDerivAt (fun s ↦ u (s, z.2) + k • v (s, z.2))
+      (timeDeriv u z + k • timeDeriv v z) z.1 := fun z hz ↦
+    (hu.differentiableAt_time z hz).hasDerivAt.add
+      ((hv.differentiableAt_time z hz).hasDerivAt.const_smul k)
+  have hx : ∀ z ∈ U, HasFDerivAt (fun y ↦ u (z.1, y) + k • v (z.1, y))
+      (spaceFDeriv u z + k • spaceFDeriv v z) z.2 := fun z hz ↦
+    (hu.differentiableAt_space z hz).hasFDerivAt.add
+      ((hv.differentiableAt_space z hz).hasFDerivAt.const_smul k)
+  have e1 : EqOn (spaceFDeriv fun z ↦ u z + k • v z)
+      (fun z ↦ spaceFDeriv u z + k • spaceFDeriv v z) U := fun z hz ↦ (hx z hz).fderiv
+  have hxx : ∀ z ∈ U, HasFDerivAt (fun y ↦ spaceFDeriv (fun z ↦ u z + k • v z) (z.1, y))
+      (spaceFDeriv (spaceFDeriv u) z + k • spaceFDeriv (spaceFDeriv v) z) z.2 := fun z hz ↦ by
+    have h1 : ∀ᶠ y in 𝓝 z.2, (z.1, y) ∈ U :=
+      (hU.preimage (by fun_prop : Continuous fun y : E ↦ (z.1, y))).mem_nhds hz
+    exact ((hu.differentiableAt_spaceFDeriv z hz).hasFDerivAt.add
+      ((hv.differentiableAt_spaceFDeriv z hz).hasFDerivAt.const_smul k)).congr_of_eventuallyEq
+        (h1.mono fun y hy ↦ e1 hy)
+  have e2 : EqOn (timeDeriv fun z ↦ u z + k • v z) (fun z ↦ timeDeriv u z + k • timeDeriv v z) U :=
+    fun z hz ↦ (ht z hz).deriv
+  have e3 : EqOn (spaceFDeriv (spaceFDeriv fun z ↦ u z + k • v z))
+      (fun z ↦ spaceFDeriv (spaceFDeriv u) z + k • spaceFDeriv (spaceFDeriv v) z) U := fun z hz ↦
+    (hxx z hz).fderiv
+  exact ⟨⟨fun z hz ↦ (ht z hz).differentiableAt, fun z hz ↦ (hx z hz).differentiableAt,
+    fun z hz ↦ (hxx z hz).differentiableAt, hu.continuousOn.add (hv.continuousOn.const_smul k),
+    (hu.continuousOn_timeDeriv.add (hv.continuousOn_timeDeriv.const_smul k)).congr e2,
+    (hu.continuousOn_spaceFDeriv.add (hv.continuousOn_spaceFDeriv.const_smul k)).congr e1,
+    (hu.continuousOn_spaceFDeriv_two.add (hv.continuousOn_spaceFDeriv_two.const_smul k)).congr e3⟩,
+    e2, e1, e3⟩
 
 end EllipticRegularity.Parabolic

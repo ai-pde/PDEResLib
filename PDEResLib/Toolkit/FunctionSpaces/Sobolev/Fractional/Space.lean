@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.Separable
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Homogeneous
 
 /-!
@@ -16,6 +17,7 @@ Banach spaces, following the pattern of `Wkp`/`WkpSpace` (`Sobolev/Basic/Space.l
 * `WspSpace.toWkpSpace`: the underlying element of `W^{k,p}(Ω; F)`;
   `WspSpace.fracDiffQuotLp`: the difference quotient of order `σ` of `D^k u` (measured pointwise in
   the Frobenius norm) as an element of `Lᵖ(Ω × Ω)`, or `0` for integer `s`.
+* `WspSpace.instSecondCountableTopology`: the space is separable for `p < ∞`.
 * `WspSpace.toProdLp`: the injective linear map `u ↦ (u, fracDiffQuotLp u)` into
   `WithLp p (W^{k,p}(Ω; F) × Lᵖ(Ω × Ω))`. It defines the norm
   `‖u‖ = (‖u‖_{W^{k,p}}ᵖ + [D^k u]_{W^{σ,p}}ᵖ)^{1/p}` (`max` for `p = ∞`).
@@ -796,5 +798,18 @@ theorem inner_fracDiffQuotLp (hs : Int.fract s ≠ 0) (u v : WspSpace μ Ω 2 s 
 end InnerProduct
 
 end WspSpace
+
+/-- **`W^{s,p}(Ω; F)` is second-countable**, hence separable, for every open `Ω`, an s-finite
+measure `μ`, `1 ≤ p < ∞` and a separable Banach space `F`. -/
+instance WspSpace.instSecondCountableTopology {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    {μ : Measure E} [SFinite μ] {Ω : Opens E} {s : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] [Fact (p ≠ ∞)]
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+    [SeparableSpace F] : SecondCountableTopology (WspSpace μ Ω p s F) := by
+  have := UniformSpace.secondCountable_of_separable F
+  have : SecondCountableTopology (WithLp p (WkpSpace μ Ω p ⌊s⌋₊ F ×
+      Lp (FrobeniusMultilinear E F ⌊s⌋₊) p ((μ.restrict Ω).prod (μ.restrict Ω)))) :=
+    (WithLp.homeomorphProd p _ _).isEmbedding.secondCountableTopology
+  exact (WspSpace.toProdLpₗᵢ μ Ω p s F).isometry.isEmbedding.secondCountableTopology
 
 end PDEResLib

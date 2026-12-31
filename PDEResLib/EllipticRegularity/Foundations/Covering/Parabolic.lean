@@ -287,13 +287,8 @@ theorem parabolicDyadicCube_eq_or_disjoint (k : ℕ) (j j' : ℤ) (m m' : Fin d 
 
 /-- A parabolic cylinder is measurable. -/
 theorem measurableSet_parabolicDyadicCube (k : ℕ) (j : ℤ) (m : Fin d → ℤ) :
-    MeasurableSet (parabolicDyadicCube k j m) := by
-  refine measurableSet_Ioc.prod ?_
-  have : dyadicCube k m = ⋂ i, (fun x : EuclideanSpace ℝ (Fin d) ↦ x i) ⁻¹'
-      dyadicInterval k (m i) := by
-    ext x; simp [dyadicCube]
-  rw [this]
-  exact .iInter fun i ↦ (EuclideanSpace.proj i).continuous.measurable measurableSet_Ico
+    MeasurableSet (parabolicDyadicCube k j m) :=
+  measurableSet_Ioc.prod (measurableSet_dyadicCube k m)
 
 /-- A parabolic cylinder has positive Lebesgue measure. -/
 theorem measure_parabolicDyadicCube_pos (k : ℕ) (j : ℤ) (m : Fin d → ℤ) :

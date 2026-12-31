@@ -1,5 +1,6 @@
 import PDEResLib.EllipticRegularity.Elliptic.Viscosity.ABP
 import PDEResLib.EllipticRegularity.Elliptic.Viscosity.Scaling
+import PDEResLib.Toolkit.Calculus.Convex.Alexandrov
 
 /-!
 # The basic measure estimate
@@ -9,6 +10,8 @@ For a nonnegative supersolution `u ∈ S̄(λ, Λ, f)` (Caffarelli–Cabré, Lem
 * `measure_estimate_isPucciSuper_unit` — if `u ≥ 0` in a set `Ω ⊇ B̄_1`, `u ≤ 1` somewhere in
   `B_θ` (`θ < 1`) and `‖f‖_{L^d(Ω)} ≤ ε₀`, then `|{u ≤ M} ∩ B_r| ≥ c` (`M, ε₀, c` depend on
   `d, λ, Λ, θ, r`);
+* `measure_contact_isPucciSuper_unit` — more precisely, `u` is touched from below by paraboloids of
+  bounded opening on a set of measure at least `c`;
 * `measure_estimate_isPucciSuper` — the same at scale `ρ` and level `t`: for `B̄_ρ(z) ⊆ Ω`,
   `u ≤ t` somewhere in `B_{θρ}(z)` and `ρ ‖f‖_{L^d(Ω)} ≤ ε₀ t`, `|{u ≤ M t} ∩ B_{rρ}(z)| ≥ c ρᵈ`.
 
@@ -21,6 +24,7 @@ below once `‖f‖_{L^d} ≤ 1/(2C)`.
 -/
 
 open MeasureTheory Metric Filter Topology Geometry
+open scoped RealInnerProductSpace
 
 noncomputable section
 
@@ -85,14 +89,103 @@ theorem pucciPlus_hessian_barrier_le (hl : 0 < lam) (hlL : lam ≤ Lam) {a b μ 
 
 /-! ### The measure estimate -/
 
-/-- **Basic measure estimate** at unit scale (Caffarelli–Cabré, Lemma 4.5). -/
-theorem measure_estimate_isPucciSuper_unit (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam) {θ r : ℝ}
+/-- The Gaussian `exp(−μ|y|²)` lies above a paraboloid of opening `2μ` which touches it at `y`. -/
+theorem exp_neg_mul_norm_sq_ge {μ : ℝ} (hμ : 0 ≤ μ) (y y' : E) :
+    Real.exp (-μ * ‖y‖ ^ 2) + ⟪(-(2 * μ * Real.exp (-μ * ‖y‖ ^ 2))) • y, y' - y⟫ -
+      μ * ‖y' - y‖ ^ 2 ≤ Real.exp (-μ * ‖y'‖ ^ 2) := by
+  set G := Real.exp (-μ * ‖y‖ ^ 2) with hG
+  have hG0 : 0 < G := Real.exp_pos _
+  have hG1 : G ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith [sq_nonneg ‖y‖])
+  have h1 : ‖y'‖ ^ 2 = ‖y‖ ^ 2 + 2 * ⟪y, y' - y⟫ + ‖y' - y‖ ^ 2 := by
+    rw [← norm_add_sq_real, add_sub_cancel]
+  have h2 : Real.exp (-μ * ‖y'‖ ^ 2) =
+      G * Real.exp (-μ * (2 * ⟪y, y' - y⟫ + ‖y' - y‖ ^ 2)) := by
+    rw [hG, ← Real.exp_add, h1]
+    congr 1
+    ring
+  have h3 := mul_le_mul_of_nonneg_left
+    (Real.add_one_le_exp (-μ * (2 * ⟪y, y' - y⟫ + ‖y' - y‖ ^ 2))) hG0.le
+  have h4 : G * (μ * ‖y' - y‖ ^ 2) ≤ 1 * (μ * ‖y' - y‖ ^ 2) := by gcongr
+  rw [h2, real_inner_smul_left]
+  linarith
+
+/-- **The slope at contact points with the convex envelope.** If `u ≥ 0` and the sum of `u` and the
+barrier `φ = −b exp(−μ |y|²) + a` agrees at `y` with the convex envelope of its negative part, then
+`u(y) ≤ b`, and `u` is touched from below at `y` by a paraboloid with a bounded slope. -/
+private theorem exists_slope_of_eq_convexEnvelope {b μ a : ℝ} (hb0 : 0 < b) (hμ0 : 0 < μ)
+    {u φ : E → ℝ} (hu0 : ∀ y ∈ ball (0 : E) 1, 0 ≤ u y)
+    (hφ : φ = fun y ↦ -b * Real.exp (-μ * ‖y - 0‖ ^ 2) + a) (hφb : ∀ y, -b ≤ φ y) {y : E}
+    (hy1 : y ∈ ball (0 : E) 1) (hyΓ : u y + φ y = convexEnvelope (ball 0 3)
+      ((ball (0 : E) 1).indicator fun y' ↦ -max (-(u y' + φ y')) 0) y) :
+    u y ≤ b ∧ ∃ p : E, ‖p‖ ≤ b + 2 * (b * μ) ∧
+      ∀ y' ∈ ball (0 : E) 1, u y + ⟪p, y' - y⟫ - b * μ * ‖y' - y‖ ^ 2 ≤ u y' := by
+  have hbdd : BddBelow (((ball (0 : E) 1).indicator fun y' ↦ -max (-(u y' + φ y')) 0) ''
+      ball 0 3) := by
+    refine ⟨-b, ?_⟩
+    rintro _ ⟨y', -, rfl⟩
+    by_cases hy' : y' ∈ ball (0 : E) 1
+    · rw [Set.indicator_of_mem hy', neg_le_neg_iff]
+      exact max_le (by linarith [hu0 y' hy', hφb y']) hb0.le
+    · rw [Set.indicator_of_notMem hy']
+      linarith
+  have hy3 : y ∈ ball (0 : E) 3 := ball_subset_ball (by norm_num) hy1
+  obtain ⟨s, hs⟩ := (convexOn_convexEnvelope (convex_ball _ _) hbdd).exists_forall_add_inner_le
+    isOpen_ball hy3
+  have hle := convexEnvelope_le hbdd hy3
+  rw [← hyΓ, Set.indicator_of_mem hy1] at hle
+  have : u y + φ y ≤ 0 := by
+    by_contra hpos
+    push Not at hpos
+    rw [max_eq_right (by linarith)] at hle
+    linarith
+  refine ⟨by linarith [hφb y], s - (b * (2 * μ * Real.exp (-μ * ‖y‖ ^ 2))) • y, ?_,
+    fun y' hy' ↦ ?_⟩
+  · -- the slope of the supporting plane is bounded, since the envelope is nonpositive in `B_3`
+    have hsb : ‖s‖ ≤ b := by
+      rcases eq_or_ne s 0 with rfl | hs0
+      · simpa using hb0.le
+      have hsn : 0 < ‖s‖ := norm_pos_iff.2 hs0
+      have hz : y + ‖s‖⁻¹ • s ∈ ball (0 : E) 3 := by
+        rw [mem_ball_zero_iff] at hy1 ⊢
+        have h1 : ‖‖s‖⁻¹ • s‖ = 1 := by
+          rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hsn.ne']
+        linarith [norm_add_le y (‖s‖⁻¹ • s)]
+      have h1 := (hs _ hz).trans (convexEnvelope_le hbdd hz)
+      have h2 : (ball (0 : E) 1).indicator (fun y' ↦ -max (-(u y' + φ y')) 0)
+          (y + ‖s‖⁻¹ • s) ≤ 0 :=
+        Set.indicator_nonpos (fun _ _ ↦ neg_nonpos.2 (le_max_right _ _)) _
+      rw [← hyΓ, add_sub_cancel_left, real_inner_smul_right, real_inner_self_eq_norm_sq, sq,
+        inv_mul_cancel_left₀ hsn.ne'] at h1
+      linarith [hφb y, hu0 y hy1]
+    have h3 : ‖(b * (2 * μ * Real.exp (-μ * ‖y‖ ^ 2))) • y‖ ≤ b * (2 * μ * 1) * 1 := by
+      rw [norm_smul, Real.norm_of_nonneg (by positivity)]
+      have h4 : Real.exp (-μ * ‖y - 0‖ ^ 2) ≤ 1 :=
+          Real.exp_le_one_iff.2 (by nlinarith [sq_nonneg ‖y - 0‖])
+      rw [sub_zero] at h4
+      gcongr
+      exact (mem_ball_zero_iff.1 hy1).le
+    linarith [norm_sub_le s ((b * (2 * μ * Real.exp (-μ * ‖y‖ ^ 2))) • y)]
+  · have hy'3 : y' ∈ ball (0 : E) 3 := ball_subset_ball (by norm_num) hy'
+    have h1 := (hs _ hy'3).trans (convexEnvelope_le hbdd hy'3)
+    rw [← hyΓ, Set.indicator_of_mem hy'] at h1
+    have h2 := le_max_left (-(u y' + φ y')) 0
+    have h3 := mul_le_mul_of_nonneg_left (exp_neg_mul_norm_sq_ge hμ0.le y y') hb0.le
+    rw [real_inner_smul_left] at h3
+    rw [inner_sub_left, real_inner_smul_left]
+    simp only [hφ, sub_zero] at h1 h2
+    linarith
+
+/-- **The measure of the contact set.** In the situation of the basic measure estimate, `u` is
+touched from below in `B_1`, on a set of measure at least `c` in `B_r`, by paraboloids with a
+bounded opening and a bounded slope. -/
+theorem measure_contact_isPucciSuper_unit (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam) {θ r : ℝ}
     (hθ0 : 0 < θ) (hθ : θ < 1) (hr : 0 < r) :
     ∃ M ε₀ c : ℝ, 1 < M ∧ 0 < ε₀ ∧ 0 < c ∧ ∀ (Ω : Set E) (u f : E → ℝ),
       IsPucciSuper lam Lam f Ω u → ContinuousOn f Ω → (∀ x ∈ Ω, 0 ≤ u x) →
       closedBall (0 : E) 1 ⊆ Ω → (∃ x ∈ ball (0 : E) θ, u x ≤ 1) →
       eLpNorm f d (volume.restrict Ω) ≤ ENNReal.ofReal ε₀ →
-      ENNReal.ofReal c ≤ volume {y | y ∈ ball (0 : E) r ∧ u y ≤ M} := by
+      ENNReal.ofReal c ≤ volume {y | y ∈ ball (0 : E) r ∧ u y ≤ M ∧ ∃ p : E, ‖p‖ ≤ M ∧
+        ∀ y' ∈ ball (0 : E) 1, u y + ⟪p, y' - y⟫ - M / 2 * ‖y' - y‖ ^ 2 ≤ u y'} := by
   have hLam : 0 < Lam := hl.trans_le hlL
   have hd' : (0 : ℝ) < d := Nat.cast_pos.2 hd
   obtain ⟨C, hC, habp⟩ := abp d hd hl hlL
@@ -155,7 +248,9 @@ theorem measure_estimate_isPucciSuper_unit (hd : 0 < d) (hl : 0 < lam) (hlL : la
   have hξc : Continuous ξ := by simp only [hξ]; fun_prop
   have hφC : ∀ x, ContDiffAt ℝ 2 φ x := fun x ↦
     ((contDiff_const.mul (contDiff_gauss (0 : E) μ)).add contDiff_const).contDiffAt
-  refine ⟨b + 1, 1 / (2 * C), (1 / (2 * C * B)) ^ d, by linarith, by positivity, by positivity,
+  have hbμ : 0 < b * μ := by positivity
+  refine ⟨b + 1 + 2 * (b * μ), 1 / (2 * C), (1 / (2 * C * B)) ^ d, by linarith, by positivity,
+    by positivity,
     fun Ω u f hu hfc hu0 hΩ ⟨x₁, hx₁, hux₁⟩ hf ↦ ?_⟩
   -- `w = u + φ ∈ S̄(f + ξ)`
   have hw : IsPucciSuper lam Lam (fun x ↦ f x + ξ x) Ω (fun x ↦ u x + φ x) :=
@@ -179,25 +274,9 @@ theorem measure_estimate_isPucciSuper_unit (hd : 0 < d) (hl : 0 < lam) (hlL : la
     linarith [hφθ x₁ hx₁, le_max_left (-(u x₁ + φ x₁)) 0]
   -- on the contact set, `w ≤ 0`, hence `u ≤ b`
   have hKsub : K ⊆ Ω := fun y hy ↦ hB1 hy.1
-  have hKu : ∀ y ∈ K, u y ≤ b := by
-    rintro y ⟨hy1, hyΓ⟩
-    have hbdd : BddBelow (((ball (0 : E) 1).indicator fun y' ↦ -max (-(u y' + φ y')) 0) ''
-        ball 0 3) := by
-      refine ⟨-b, ?_⟩
-      rintro _ ⟨y', -, rfl⟩
-      by_cases hy' : y' ∈ ball (0 : E) 1
-      · rw [Set.indicator_of_mem hy', neg_le_neg_iff]
-        exact max_le (by linarith [hu0 y' (hB1 hy'), hφb y']) hb0.le
-      · rw [Set.indicator_of_notMem hy']
-        linarith
-    have hle := convexEnvelope_le hbdd (ball_subset_ball (by norm_num) hy1)
-    rw [← hyΓ, Set.indicator_of_mem hy1] at hle
-    have : u y + φ y ≤ 0 := by
-      by_contra hpos
-      push Not at hpos
-      rw [max_eq_right (by linarith)] at hle
-      linarith
-    linarith [hφb y]
+  have hKu : ∀ y ∈ K, u y ≤ b ∧ ∃ p : E, ‖p‖ ≤ b + 2 * (b * μ) ∧
+      ∀ y' ∈ ball (0 : E) 1, u y + ⟪p, y' - y⟫ - b * μ * ‖y' - y‖ ^ 2 ≤ u y' := fun y hy ↦
+    exists_slope_of_eq_convexEnvelope hb0 hμ0 (fun y hy ↦ hu0 y (hB1 hy)) hφ hφb hy.1 hy.2
   -- the right side: `‖(f + ξ)⁺‖_{L^d(K)} ≤ ‖f‖_{L^d(Ω)} + B |K ∩ B_ρ|^{1/d}`
   have hmeasK : AEStronglyMeasurable f (volume.restrict K) :=
     ((hfc.mono hB1).aestronglyMeasurable measurableSet_ball).mono_measure
@@ -229,10 +308,18 @@ theorem measure_estimate_isPucciSuper_unit (hd : 0 < d) (hl : 0 < lam) (hlL : la
           gcongr
           exact (eLpNorm_mono_measure _ (Measure.restrict_mono_set _ hKsub)).trans hf
   -- conclude
-  set V := volume {y | y ∈ ball (0 : E) r ∧ u y ≤ b + 1}
-  have hKV : volume (ball (0 : E) ρ ∩ K) ≤ V := measure_mono fun y ⟨hy, hyK⟩ ↦
-    ⟨ball_subset_ball (by rw [hρ]; linarith) hy, by linarith [hKu y hyK]⟩
-  have hVsub : {y | y ∈ ball (0 : E) r ∧ u y ≤ b + 1} ⊆ ball (0 : E) r := fun _ hy ↦ hy.1
+  set A : Set E := {y | y ∈ ball (0 : E) r ∧ u y ≤ b + 1 + 2 * (b * μ) ∧
+    ∃ p : E, ‖p‖ ≤ b + 1 + 2 * (b * μ) ∧ ∀ y' ∈ ball (0 : E) 1,
+      u y + ⟪p, y' - y⟫ - (b + 1 + 2 * (b * μ)) / 2 * ‖y' - y‖ ^ 2 ≤ u y'} with hA
+  set V := volume A
+  have hKV : volume (ball (0 : E) ρ ∩ K) ≤ V := by
+    refine measure_mono fun y ⟨hy, hyK⟩ ↦ ?_
+    obtain ⟨h1, p, hp, h2⟩ := hKu y hyK
+    refine ⟨ball_subset_ball (by rw [hρ]; linarith) hy, by linarith, p, by linarith,
+      fun y' hy' ↦ le_trans ?_ (h2 y' hy')⟩
+    have h3 : 0 ≤ (b + 1) * ‖y' - y‖ ^ 2 := by positivity
+    linarith
+  have hVsub : A ⊆ ball (0 : E) r := fun _ hy ↦ hy.1
   have hVtop : V ≠ ⊤ :=
     ((measure_mono hVsub).trans_lt (measure_ball_lt_top (x := (0 : E)) (r := r))).ne
   have hmain :
@@ -255,6 +342,18 @@ theorem measure_estimate_isPucciSuper_unit (hd : 0 < d) (hl : 0 < lam) (hlL : la
     _ = V.toReal := by
         rw [← Real.rpow_natCast, ← Real.rpow_mul ENNReal.toReal_nonneg, one_div_mul_cancel hd'.ne',
           Real.rpow_one]
+
+/-- **Basic measure estimate** at unit scale (Caffarelli–Cabré, Lemma 4.5). -/
+theorem measure_estimate_isPucciSuper_unit (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam) {θ r : ℝ}
+    (hθ0 : 0 < θ) (hθ : θ < 1) (hr : 0 < r) :
+    ∃ M ε₀ c : ℝ, 1 < M ∧ 0 < ε₀ ∧ 0 < c ∧ ∀ (Ω : Set E) (u f : E → ℝ),
+      IsPucciSuper lam Lam f Ω u → ContinuousOn f Ω → (∀ x ∈ Ω, 0 ≤ u x) →
+      closedBall (0 : E) 1 ⊆ Ω → (∃ x ∈ ball (0 : E) θ, u x ≤ 1) →
+      eLpNorm f d (volume.restrict Ω) ≤ ENNReal.ofReal ε₀ →
+      ENNReal.ofReal c ≤ volume {y | y ∈ ball (0 : E) r ∧ u y ≤ M} := by
+  obtain ⟨M, ε₀, c, hM, hε₀, hc, h⟩ := measure_contact_isPucciSuper_unit hd hl hlL hθ0 hθ hr
+  exact ⟨M, ε₀, c, hM, hε₀, hc, fun Ω u f hu hfc hu0 hΩ hx hf ↦
+    (h Ω u f hu hfc hu0 hΩ hx hf).trans (measure_mono fun y hy ↦ ⟨hy.1, hy.2.1⟩)⟩
 
 /-- **Basic measure estimate** at scale `ρ` and level `t`. -/
 theorem measure_estimate_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam) {θ r : ℝ}

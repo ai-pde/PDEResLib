@@ -201,6 +201,62 @@ theorem measure_gt_le_rpow {M μ₀ : ℝ} (hM : 1 < M) (hμ₀ : 0 < μ₀) (h�
           measure_gt_pow_le D hu hM hμ₀ hμ₀' hpt htop k
       _ ≤ _ := by gcongr
 
+/-- **The `L^ε` lemma for a growing family of sets.** Let `G t` be increasing in `t`. If, whenever
+`G t` meets the parent of a dyadic cube `Q`, the set `G (M t)` fills a fraction `μ₀` of `Q`, then
+the measure of the complement of `G t` decays like a power of `t`. -/
+theorem measure_sdiff_le_rpow {M μ₀ : ℝ} (hM : 1 < M) (hμ₀ : 0 < μ₀) (hμ₀' : μ₀ < 1) :
+    ∃ ε C : ℝ, 0 < ε ∧ 0 < C ∧ ∀ (D : DyadicSystem X μ) (G : ℝ → Set X),
+      (∀ t, 1 ≤ t → MeasurableSet (G t)) → Monotone G →
+      (∀ k, ∀ Q ∈ D.cubes (k + 1), ∀ t, 1 ≤ t → (D.parent Q ∩ G t).Nonempty →
+        ENNReal.ofReal μ₀ * μ Q ≤ μ (Q ∩ G (M * t))) →
+      ENNReal.ofReal μ₀ * μ D.top ≤ μ (D.top ∩ G M) →
+      ∀ t : ℝ, 0 < t → μ (D.top \ G t) ≤ ENNReal.ofReal (C * t ^ (-ε)) * μ D.top := by
+  classical
+  obtain ⟨ε, C, hε, hC, h⟩ := measure_gt_le_rpow (X := X) (μ := μ) hM hμ₀ hμ₀'
+  refine ⟨ε, C, hε, hC, fun D G hG hmono hpt htop t ht ↦ ?_⟩
+  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt t hM
+  have h1 (k : ℕ) : 1 ≤ M ^ k := one_le_pow₀ hM.le
+  -- `v = Mᵏ` for the first `k` with `y ∈ G (Mᵏ)`, truncated at `k = n`
+  have hex (y : X) : ∃ k, k = n ∨ y ∈ G (M ^ k) := ⟨n, Or.inl rfl⟩
+  set v : X → ℝ := fun y ↦ M ^ Nat.find (hex y) with hv
+  have hvm : Measurable v := by
+    refine (measurable_from_top (f := fun k : ℕ ↦ M ^ k)).comp (measurable_find hex fun k ↦ ?_)
+    by_cases hk : k = n
+    · simp [hk]
+    · simpa [hk] using hG _ (h1 k)
+  have hvG {y : X} {k : ℕ} (hy : y ∈ G (M ^ k)) : v y ≤ M ^ k :=
+    pow_le_pow_right₀ hM.le (Nat.find_min' (hex y) (Or.inr hy))
+  have hvn (y : X) : v y ≤ M ^ n := pow_le_pow_right₀ hM.le (Nat.find_min' (hex y) (Or.inl rfl))
+  have hest : DyadicPointEstimatePointwise D v M μ₀ := by
+    rintro k Q hQ s hs ⟨x, hx, hxs⟩
+    rcases Nat.find_spec (hex x) with hk | hk
+    · have hall : {y | y ∈ Q ∧ v y ≤ M * s} = Q := by
+        refine Set.Subset.antisymm (fun y hy ↦ hy.1) fun y hy ↦ ⟨hy, (hvn y).trans ?_⟩
+        have h2 : M ^ n ≤ s := by simpa only [hv, hk] using hxs
+        nlinarith
+      rw [hall]
+      calc ENNReal.ofReal μ₀ * μ Q ≤ 1 * μ Q := by
+            gcongr
+            exact ENNReal.ofReal_le_one.2 hμ₀'.le
+        _ = μ Q := one_mul _
+    · refine (hpt k Q hQ _ (h1 _) ⟨x, hx, hk⟩).trans (measure_mono fun y hy ↦ ⟨hy.1, ?_⟩)
+      have h2 := hy.2
+      rw [← pow_succ'] at h2
+      refine (hvG h2).trans ?_
+      rw [pow_succ']
+      gcongr
+  have htop' : ENNReal.ofReal μ₀ * μ D.top ≤ μ {y | y ∈ D.top ∧ v y ≤ M} := by
+    refine htop.trans (measure_mono fun y hy ↦ ⟨hy.1, ?_⟩)
+    have h2 : y ∈ G (M ^ 1) := by simpa using hy.2
+    simpa using hvG h2
+  have hsub : D.top \ G t ⊆ {y | y ∈ D.top ∧ t < v y} := by
+    refine fun y hy ↦ ⟨hy.1, not_le.1 fun hle ↦ ?_⟩
+    rcases Nat.find_spec (hex y) with hk | hk
+    · have h2 : M ^ n ≤ t := by simpa only [hv, hk] using hle
+      linarith
+    · exact hy.2 (hmono hle hk)
+  exact (measure_mono hsub).trans (h D v hvm hest.toDyadicPointEstimate htop' t ht)
+
 /-- `∫_{(1, ∞)} C s^{−2} ds = C`. -/
 lemma lintegral_Ioi_one_mul_rpow_neg_two {C : ℝ} (hC : 0 ≤ C) :
     ∫⁻ s in Set.Ioi (1 : ℝ), ENNReal.ofReal (C * s ^ (-2 : ℝ)) = ENNReal.ofReal C := by

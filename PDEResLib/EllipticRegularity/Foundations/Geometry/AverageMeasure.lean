@@ -116,6 +116,19 @@ theorem avgMeasure_le_of_subset {z z' : X} {r ρ : ℝ} (hρ : 0 < ρ) (hr : 0 <
   rw [avgMeasure, avgMeasure, smul_smul, h1]
   gcongr
 
+omit [MeasurableSpace X] in
+/-- Multiplying the measure by `K ≥ 1` multiplies the norm in `L^s`, `s ≥ 1`, by at most `K`. -/
+theorem eLpNorm_smul_measure_le_mul {F : Type*} [NormedAddCommGroup F] {s : ℝ≥0∞} (hs : 1 ≤ s)
+    {K : ℝ≥0∞} (hK : 1 ≤ K) {_ : MeasurableSpace X} (f : X → F) (ν : Measure X) :
+    eLpNorm f s (K • ν) ≤ K * eLpNorm f s ν := by
+  rw [eLpNorm_smul_measure_of_ne_zero (zero_lt_one.trans_le hK).ne', smul_eq_mul]
+  gcongr
+  calc K ^ (1 / s).toReal ≤ K ^ (1 : ℝ) := by
+        refine ENNReal.rpow_le_rpow_of_exponent_le hK ?_
+        rw [one_div]
+        exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using ENNReal.inv_le_one.2 hs)
+    _ = _ := ENNReal.rpow_one _
+
 /-- If `Q_ρ(z') ⊆ Q_r(z)` and `ρ ≤ r`, then an average over `Q_ρ(z')` is at most `(r/ρ)^𝒬` times the
 average over `Q_r(z)`, for every exponent `s ≥ 1`. -/
 theorem eLpNorm_avgMeasure_le_of_subset {F : Type*} [NormedAddCommGroup F] {s : ℝ≥0∞} (hs : 1 ≤ s)
@@ -125,15 +138,22 @@ theorem eLpNorm_avgMeasure_le_of_subset {F : Type*} [NormedAddCommGroup F] {s : 
   have h1 : 1 ≤ ENNReal.ofReal ((r / ρ) ^ G.dim) := by
     rw [ENNReal.one_le_ofReal]
     exact Real.one_le_rpow ((one_le_div hρ).2 hρr) G.dim_nonneg
-  refine (eLpNorm_mono_measure f (avgMeasure_le_of_subset hρ (hρ.trans_le hρr) h)).trans ?_
-  rw [eLpNorm_smul_measure_of_ne_zero (zero_lt_one.trans_le h1).ne', smul_eq_mul]
-  gcongr
-  calc ENNReal.ofReal ((r / ρ) ^ G.dim) ^ (1 / s).toReal
-      ≤ ENNReal.ofReal ((r / ρ) ^ G.dim) ^ (1 : ℝ) := by
-        refine ENNReal.rpow_le_rpow_of_exponent_le h1 ?_
-        rw [one_div]
-        exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using ENNReal.inv_le_one.2 hs)
-    _ = _ := ENNReal.rpow_one _
+  exact (eLpNorm_mono_measure f (avgMeasure_le_of_subset hρ (hρ.trans_le hρr) h)).trans
+    (eLpNorm_smul_measure_le_mul hs h1 f _)
+
+/-- The version of `eLpNorm_avgMeasure_le_of_subset` for averages over the intersection with a
+set. -/
+theorem eLpNorm_restrict_avgMeasure_le_of_subset {F : Type*} [NormedAddCommGroup F] {s : ℝ≥0∞}
+    (hs : 1 ≤ s) {z z' : X} {r ρ : ℝ} (hρ : 0 < ρ) (hρr : ρ ≤ r) (h : G.cyl z' ρ ⊆ G.cyl z r)
+    (Ω : Set X) (f : X → F) :
+    eLpNorm f s ((G.avgMeasure z' ρ).restrict Ω) ≤
+      ENNReal.ofReal ((r / ρ) ^ G.dim) * eLpNorm f s ((G.avgMeasure z r).restrict Ω) := by
+  have h1 : 1 ≤ ENNReal.ofReal ((r / ρ) ^ G.dim) := by
+    rw [ENNReal.one_le_ofReal]
+    exact Real.one_le_rpow ((one_le_div hρ).2 hρr) G.dim_nonneg
+  refine (eLpNorm_mono_measure f ((Measure.restrict_mono Subset.rfl
+    (avgMeasure_le_of_subset hρ (hρ.trans_le hρr) h)).trans_eq (Measure.restrict_smul _ _ _))).trans
+    (eLpNorm_smul_measure_le_mul hs h1 f _)
 
 /-- An average over a smaller concentric cylinder is at most `(r/ρ)^𝒬` times the average over the
 larger one, for every exponent `s ≥ 1`. -/

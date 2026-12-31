@@ -95,18 +95,23 @@ theorem affineFun_comp_map (v : ℝ × (EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ
   change v.1 + v.2 (z + r • y) = v.1 + v.2 z + r • v.2 y
   rw [map_add, map_smul, add_assoc]
 
+/-- The growth of the coefficients of an affine function under a dilation. -/
+theorem norm_affineCoeff_le (c : ℝ) (l : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) {r : ℝ} (hr : 0 < r)
+    (hr1 : r ≤ 1) : ‖(c, l)‖ ≤ r ^ (-1 : ℝ) * ‖(c, r • l)‖ := by
+  have h1 : 1 ≤ r⁻¹ := (one_le_inv₀ hr).2 hr1
+  rw [Real.rpow_neg_one, Prod.norm_def, Prod.norm_def, norm_smul, Real.norm_of_nonneg hr.le,
+    mul_max_of_nonneg _ _ (by positivity), inv_mul_cancel_left₀ hr.ne']
+  exact max_le_max (le_mul_of_one_le_left (norm_nonneg _) h1) le_rfl
+
 /-- The **approximation space of affine functions** on Euclidean balls. -/
 def affineSpace (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s) :
     ApproximationSpace (euclidean d) s 1 :=
   ApproximationSpace.ofLinearMap hs (affineFun d) (memLp_affineFun s)
     eq_zero_of_affineFun_ae_eq_zero (fun v z r _ ↦ ⟨_, affineFun_comp_map v z r⟩)
     fun v r hr hr1 ↦ ⟨_, affineFun_comp_map v _ r, by
-      have h1 : 1 ≤ r⁻¹ := (one_le_inv₀ hr).2 hr1
       change ‖v‖ ≤ r ^ (-1 : ℝ) * ‖(v.1 + v.2 0, r • v.2)‖
-      rw [Real.rpow_neg_one, map_zero, add_zero, Prod.norm_def, Prod.norm_def, norm_smul,
-        Real.norm_of_nonneg hr.le, mul_max_of_nonneg _ _ (by positivity),
-        inv_mul_cancel_left₀ hr.ne']
-      exact max_le_max (le_mul_of_one_le_left (norm_nonneg _) h1) le_rfl⟩
+      rw [map_zero, add_zero]
+      exact norm_affineCoeff_le v.1 v.2 hr hr1⟩
 
 /-- The elements of `affineSpace` are the affine functions. -/
 theorem mem_affineSpace {s : ℝ≥0∞} {hs : 1 ≤ s} {p : EuclideanSpace ℝ (Fin d) → ℝ} :

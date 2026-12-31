@@ -240,6 +240,14 @@ theorem norm_sub_le_of_mem_dyadicCube {k : ℕ} {m : Fin d → ℤ} {x y : Eucli
   rw [dyadicCube_eq_set] at hx hy
   simpa [zpow_neg, zpow_natCast] using DyadicCube.norm_sub_le_of_mem hx hy
 
+/-- A dyadic cube is measurable. -/
+theorem measurableSet_dyadicCube (k : ℕ) (m : Fin d → ℤ) : MeasurableSet (dyadicCube k m) := by
+  have : dyadicCube k m = ⋂ i, (fun x : EuclideanSpace ℝ (Fin d) ↦ x i) ⁻¹'
+      dyadicInterval k (m i) := by
+    ext x; simp [dyadicCube]
+  rw [this]
+  exact .iInter fun i ↦ (EuclideanSpace.proj i).continuous.measurable measurableSet_Ico
+
 /-- The volume of a dyadic cube of generation `k` is its side length raised to the dimension. -/
 theorem volume_dyadicCube (k : ℕ) (m : Fin d → ℤ) :
     volume (dyadicCube k m) = ENNReal.ofReal (((2 : ℝ) ^ k)⁻¹ ^ d) := by

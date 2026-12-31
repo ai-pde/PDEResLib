@@ -189,14 +189,18 @@ theorem abp_cover (hd : d ≠ 0) :
 
 /-! ### The integral form: limits and the Vitali covering -/
 
+section Limits
+
+variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X] {μ : Measure X}
+
 /-- **Shrinking neighbourhoods.** If `K ≤ c ∫_{N_δ(F)} ψ` for every `δ > 0`, with `F` closed and
 `ψ` integrable, then `K ≤ c ∫_F ψ`. -/
-theorem le_setLIntegral_of_cthickening {K c : ℝ≥0∞} (hc : c ≠ ∞) {F : Set E} (hF : IsClosed F)
-    {ψ : E → ℝ≥0∞} (hψ : ∫⁻ y, ψ y ≠ ∞)
-    (h : ∀ δ > 0, K ≤ c * ∫⁻ y in cthickening δ F, ψ y) : K ≤ c * ∫⁻ y in F, ψ y := by
-  have hν : ∀ S, MeasurableSet S → volume.withDensity ψ S = ∫⁻ y in S, ψ y :=
+theorem le_setLIntegral_of_cthickening {K c : ℝ≥0∞} (hc : c ≠ ∞) {F : Set X} (hF : IsClosed F)
+    {ψ : X → ℝ≥0∞} (hψ : ∫⁻ y, ψ y ∂μ ≠ ∞)
+    (h : ∀ δ > 0, K ≤ c * ∫⁻ y in cthickening δ F, ψ y ∂μ) : K ≤ c * ∫⁻ y in F, ψ y ∂μ := by
+  have hν : ∀ S, MeasurableSet S → μ.withDensity ψ S = ∫⁻ y in S, ψ y ∂μ :=
     fun S hS ↦ withDensity_apply _ hS
-  have ht := tendsto_measure_cthickening_of_isClosed (μ := volume.withDensity ψ)
+  have ht := tendsto_measure_cthickening_of_isClosed (μ := μ.withDensity ψ)
     ⟨1, one_pos, by
       rw [hν _ isClosed_cthickening.measurableSet]
       exact ne_top_of_le_ne_top hψ (setLIntegral_le_lintegral _ _)⟩ hF
@@ -208,17 +212,17 @@ theorem le_setLIntegral_of_cthickening {K c : ℝ≥0∞} (hc : c ≠ ∞) {F : 
 
 /-- **Removing the `+ ε`.** For `f` continuous and bounded above on a measurable `F` of finite
 measure, if `K ≤ c ∫_F (f + ε)^d` for every `ε > 0` then `K ≤ c ∫_F f^d`. -/
-theorem le_setLIntegral_of_add {K c : ℝ≥0∞} (hc : c ≠ ∞) {F : Set E} (hF : MeasurableSet F)
-    (hFfin : volume F ≠ ∞) {f : E → ℝ} (hf : ContinuousOn f F) {B : ℝ} (hB : ∀ y ∈ F, f y ≤ B)
-    (h : ∀ ε > 0, K ≤ c * ∫⁻ y in F, ENNReal.ofReal (f y + ε) ^ d) :
-    K ≤ c * ∫⁻ y in F, ENNReal.ofReal (f y) ^ d := by
+theorem le_setLIntegral_of_add {K c : ℝ≥0∞} (hc : c ≠ ∞) {F : Set X} (hF : MeasurableSet F)
+    (hFfin : μ F ≠ ∞) {f : X → ℝ} (hf : ContinuousOn f F) {B : ℝ} (hB : ∀ y ∈ F, f y ≤ B)
+    (h : ∀ ε > 0, K ≤ c * ∫⁻ y in F, ENNReal.ofReal (f y + ε) ^ d ∂μ) :
+    K ≤ c * ∫⁻ y in F, ENNReal.ofReal (f y) ^ d ∂μ := by
   have hpw : Continuous fun t : ℝ ↦ ENNReal.ofReal t ^ d :=
     (ENNReal.continuous_pow d).comp ENNReal.continuous_ofReal
   have hε0 : ∀ n : ℕ, (0 : ℝ) < 1 / ((n : ℝ) + 1) := fun n ↦ by positivity
   have hε1 : ∀ n : ℕ, 1 / ((n : ℝ) + 1) ≤ 1 := fun n ↦
     (div_le_one (by positivity)).2 (by linarith [n.cast_nonneg (α := ℝ)])
-  have hDCT : Tendsto (fun n : ℕ ↦ ∫⁻ y in F, ENNReal.ofReal (f y + 1 / ((n : ℝ) + 1)) ^ d)
-      atTop (𝓝 (∫⁻ y in F, ENNReal.ofReal (f y) ^ d)) := by
+  have hDCT : Tendsto (fun n : ℕ ↦ ∫⁻ y in F, ENNReal.ofReal (f y + 1 / ((n : ℝ) + 1)) ^ d ∂μ)
+      atTop (𝓝 (∫⁻ y in F, ENNReal.ofReal (f y) ^ d ∂μ)) := by
     refine tendsto_lintegral_of_dominated_convergence' (fun _ ↦ ENNReal.ofReal (B + 1) ^ d)
       (fun n ↦ (hpw.comp_continuousOn (hf.add continuousOn_const)).aemeasurable hF)
       (fun n ↦ ae_restrict_of_forall_mem hF fun y hy ↦ ?_) ?_ ?_
@@ -231,6 +235,8 @@ theorem le_setLIntegral_of_add {K c : ℝ≥0∞} (hc : c ≠ ∞) {F : Set E} (
       rw [add_zero] at h0
       exact (hpw.tendsto (f y)).comp h0
   exact ge_of_tendsto' (ENNReal.Tendsto.const_mul hDCT (Or.inr hc)) fun n ↦ h _ (hε0 n)
+
+end Limits
 
 /-- **Covering step of the integral form.** Under the pinching hypothesis, for all `ε, δ > 0`,
 `(−g x₀/7)^d |B₁| ≤ 6^d ∫_{N_δ(F)} 1_{B̄₁} (a⁺ + ε)^d`, where `F = {x ∈ contact | g x ≤ g x₀/2}`.

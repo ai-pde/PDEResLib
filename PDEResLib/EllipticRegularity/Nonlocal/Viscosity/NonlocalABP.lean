@@ -314,7 +314,7 @@ theorem contact_integral_le (hd : 0 < d) {σ lam Lam ε₀ B : ℝ} (hσ0 : 0 < 
   have hψx : ψ x = u x := by
     have := hΦΨ x hx1; simp only [ψ, hLx, g] at this ⊢; linarith
   have htest := hu.2.2 x (ball_subset_ball (by norm_num) hx1) N isOpen_ball (mem_ball_self hη) hN2
-    ψ hψ.contDiffOn hψx hψu
+    ψ hψ.contDiffOn (hψ.continuous.exists_abs_le_ball x η) hψx hψu
   set V := N.piecewise ψ u
   set w := N.piecewise L g
   have hVw : V = fun z ↦ Φ z + w z := by

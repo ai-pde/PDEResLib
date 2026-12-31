@@ -141,28 +141,46 @@ theorem coeff_tail_comp {s r R ρ : ℝ} (hr : 0 < r) (hR : 0 ≤ R) :
   rw [← mul_sub, mul_div_mul_left _ _ hr.ne', Real.mul_rpow hr.le hR, ← key]
   ring
 
+/-- The terms of lower order in the fractional Caccioppoli inequality for `(u − k)₊` on the balls
+`B_ρ(x₀) ⊂ B_r(x₀)`. -/
+def fdgLowerTerms (s : ℝ) (u : E → ℝ) (k : ℝ) (x₀ : E) (ρ r : ℝ) : ENNReal :=
+  ENNReal.ofReal (r ^ (2 * (1 - s)) / (r - ρ) ^ 2) *
+      (∫⁻ x in ball x₀ r, ENNReal.ofReal (max (u x - k) 0 ^ 2)) +
+    ENNReal.ofReal ((r / (r - ρ)) ^ ((d : ℝ) + 2 * s) * r ^ (-(2 * s))) *
+      (∫⁻ x in ball x₀ r, ENNReal.ofReal (max (u x - k) 0)) *
+        fractionalTail d s (fun y ↦ max (u y - k) 0) x₀ r
+
+/-- The terms of lower order scale by `r^{d−2s}`. -/
+theorem fdgLowerTerms_comp_affine (s : ℝ) (u : E → ℝ) (k : ℝ) (z x₀ : E) {r ρ R : ℝ} (hr : 0 < r)
+    (hρ : 0 < ρ) (hρR : ρ < R) :
+    fdgLowerTerms s u k (z + r • x₀) (r * ρ) (r * R) =
+      ENNReal.ofReal (r ^ ((d : ℝ) - 2 * s)) *
+        fdgLowerTerms s (fun y ↦ u (z + r • y)) k x₀ ρ R := by
+  have hR0 : 0 < R := hρ.trans hρR
+  have hRρ : 0 < R - ρ := by linarith
+  have hc₂ : 0 ≤ (r * R / (r * R - r * ρ)) ^ ((d : ℝ) + 2 * s) * (r * R) ^ (-(2 * s)) := by
+    rw [← mul_sub]; positivity
+  rw [fdgLowerTerms, setLIntegral_ball_eq_comp_affine _ z x₀ hr,
+    setLIntegral_ball_eq_comp_affine _ z x₀ hr, ← fractionalTail_comp_affine _ z x₀ hr hR0.le,
+    ← mul_assoc (ENNReal.ofReal (_ / _)), ← ENNReal.ofReal_mul (by positivity),
+    coeff_local_comp hr hR0, ENNReal.ofReal_mul (by positivity),
+    ← mul_assoc (ENNReal.ofReal (_ * _)), ← ENNReal.ofReal_mul hc₂, coeff_tail_comp hr hR0.le,
+    ENNReal.ofReal_mul (by positivity), fdgLowerTerms]
+  ring
+
 /-- **Rescaling** `DG⁺_s`: `u ∈ DG⁺_s(B_r(z))` gives `u(z + r ·) ∈ DG⁺_s(B_1(0))`. -/
 theorem MemFDGPlus.comp_affine {s H : ℝ} {z : E} {r : ℝ} (hr : 0 < r) {u : E → ℝ}
     (h : MemFDGPlus s H (ball z r) u) : MemFDGPlus s H (ball 0 1) (fun y ↦ u (z + r • y)) := by
   intro x₀ R hR ρ hρ hρR k
-  have hR0 : 0 < R := hρ.trans hρR
-  have hmain := h (z + r • x₀) (r * R) (ball_affine_subset hr hR) (r * ρ) (mul_pos hr hρ)
-    (mul_lt_mul_of_pos_left hρR hr) k
+  have hmain : _ ≤ ENNReal.ofReal H * fdgLowerTerms s u k (z + r • x₀) (r * ρ) (r * R) :=
+    h (z + r • x₀) (r * R) (ball_affine_subset hr hR) (r * ρ) (mul_pos hr hρ)
+      (mul_lt_mul_of_pos_left hρR hr) k
   rw [gagliardoBall_comp_affine s _ z x₀ hr, fdgGoodTerm_comp_affine s u k z x₀ hr,
-    setLIntegral_ball_eq_comp_affine _ z x₀ hr, setLIntegral_ball_eq_comp_affine _ z x₀ hr,
-    ← fractionalTail_comp_affine _ z x₀ hr hR0.le, ← mul_add] at hmain
-  set κ := ENNReal.ofReal (r ^ ((d : ℝ) - 2 * s))
-  have hκ0 : κ ≠ 0 := by simp [κ, Real.rpow_pos_of_pos hr]
+    fdgLowerTerms_comp_affine s u k z x₀ hr hρ hρR, ← mul_add] at hmain
+  have hκ0 : ENNReal.ofReal (r ^ ((d : ℝ) - 2 * s)) ≠ 0 := by simp [Real.rpow_pos_of_pos hr]
   refine (ENNReal.mul_le_mul_iff_right hκ0 ENNReal.ofReal_ne_top).mp (hmain.trans (le_of_eq ?_))
-  have hRρ : 0 < R - ρ := by linarith
-  have hc₂ : 0 ≤ (r * R / (r * R - r * ρ)) ^ ((d : ℝ) + 2 * s) * (r * R) ^ (-(2 * s)) := by
-    rw [← mul_sub]; positivity
-  rw [← mul_assoc (ENNReal.ofReal (_ / _)), ← ENNReal.ofReal_mul (by positivity),
-    coeff_local_comp hr hR0, ENNReal.ofReal_mul (by positivity),
-    ← mul_assoc (ENNReal.ofReal (_ * _)), ← ENNReal.ofReal_mul hc₂, coeff_tail_comp hr hR0.le,
-    ENNReal.ofReal_mul (by positivity)]
-  simp only [κ]
-  ring
+  rw [mul_left_comm]
+  rfl
 
 /-- `DG⁺_s` is monotone in the domain. -/
 theorem MemFDGPlus.mono {s H : ℝ} {Ω Ω' : Set E} {u : E → ℝ} (h : MemFDGPlus s H Ω u)
@@ -188,6 +206,53 @@ theorem lintegral_ofReal_const_mul {X : Type*} [MeasurableSpace X] {μ : Measure
   simp_rw [ENNReal.ofReal_mul hc]
   exact lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
 
+/-- The Gagliardo energy of truncations of `a u + b`. -/
+theorem gagliardoBall_max_affine_sub (s : ℝ) (u : E → ℝ) {a : ℝ} (ha : 0 < a) (b k : ℝ) (x₀ : E)
+    (ρ : ℝ) :
+    gagliardoBall s (fun x ↦ max (a * u x + b - k) 0) x₀ ρ =
+      ENNReal.ofReal (a ^ 2) * gagliardoBall s (fun x ↦ max (u x - (k - b) / a) 0) x₀ ρ := by
+  simp only [gagliardoBall, max_affine_sub ha]
+  rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+  refine lintegral_congr fun x ↦ ?_
+  rw [← lintegral_ofReal_const_mul (sq_nonneg a)]
+  congr 1; funext y; ring_nf
+
+/-- The good term of `a u + b`. -/
+theorem fdgGoodTerm_affine (s : ℝ) (u : E → ℝ) {a : ℝ} (ha : 0 < a) (b k : ℝ) (x₀ : E) (ρ : ℝ) :
+    fdgGoodTerm s (fun y ↦ a * u y + b) k x₀ ρ =
+      ENNReal.ofReal (a ^ 2) * fdgGoodTerm s u ((k - b) / a) x₀ ρ := by
+  simp only [fdgGoodTerm, max_affine_sub ha, max_sub_affine ha]
+  rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+  refine lintegral_congr fun x ↦ ?_
+  simp_rw [mul_assoc a, lintegral_ofReal_const_mul ha.le,
+    ENNReal.ofReal_mul ha.le, sq, ENNReal.ofReal_mul ha.le]
+  ring
+
+/-- The square integrals of truncations of `a u + b`. -/
+theorem setLIntegral_sq_max_affine_sub (u : E → ℝ) {a : ℝ} (ha : 0 < a) (b k : ℝ) (S : Set E) :
+    ∫⁻ x in S, ENNReal.ofReal (max (a * u x + b - k) 0 ^ 2) =
+      ENNReal.ofReal (a ^ 2) * ∫⁻ x in S, ENNReal.ofReal (max (u x - (k - b) / a) 0 ^ 2) := by
+  simp_rw [max_affine_sub ha, mul_pow]
+  exact lintegral_ofReal_const_mul (sq_nonneg a) _
+
+/-- The terms of lower order of `a u + b`. -/
+theorem fdgLowerTerms_affine (s : ℝ) (u : E → ℝ) {a : ℝ} (ha : 0 < a) (b k : ℝ) (x₀ : E)
+    (ρ r : ℝ) :
+    fdgLowerTerms s (fun y ↦ a * u y + b) k x₀ ρ r =
+      ENNReal.ofReal (a ^ 2) * fdgLowerTerms s u ((k - b) / a) x₀ ρ r := by
+  have hI1 : ∫⁻ x in ball x₀ r, ENNReal.ofReal (max (a * u x + b - k) 0) =
+      ENNReal.ofReal a * ∫⁻ x in ball x₀ r, ENNReal.ofReal (max (u x - (k - b) / a) 0) := by
+    simp_rw [max_affine_sub ha]
+    exact lintegral_ofReal_const_mul ha.le _
+  have hT : fractionalTail d s (fun y ↦ max (a * u y + b - k) 0) x₀ r =
+      ENNReal.ofReal a * fractionalTail d s (fun y ↦ max (u y - (k - b) / a) 0) x₀ r := by
+    simp_rw [max_affine_sub ha]
+    rw [fractionalTail_smul, Real.eNorm_eq_ofReal ha.le]
+  rw [fdgLowerTerms, setLIntegral_sq_max_affine_sub u ha, hI1, hT, fdgLowerTerms,
+    show ENNReal.ofReal (a ^ 2) = ENNReal.ofReal a * ENNReal.ofReal a by
+      rw [sq, ENNReal.ofReal_mul ha.le]]
+  ring
+
 /-- **Monotone affine maps** preserve `DG⁺_s`: both sides scale by `a²`. -/
 theorem MemFDGPlus.affine {s H : ℝ} {Ω : Set E} {u : E → ℝ} (h : MemFDGPlus s H Ω u) {a : ℝ}
     (ha : 0 ≤ a) (b : ℝ) : MemFDGPlus s H Ω (fun y ↦ a * u y + b) := by
@@ -201,42 +266,10 @@ theorem MemFDGPlus.affine {s H : ℝ} {Ω : Set E} {u : E → ℝ} (h : MemFDGPl
       · simp [fdgGoodTerm, hb.le]
     rw [h1, h2, add_zero]
     exact bot_le
-  have hmain := h x₀ r hr ρ hρ hρr ((k - b) / a)
-  have hgag : gagliardoBall s (fun x ↦ max (a * u x + b - k) 0) x₀ ρ =
-      ENNReal.ofReal (a ^ 2) * gagliardoBall s (fun x ↦ max (u x - (k - b) / a) 0) x₀ ρ := by
-    simp only [gagliardoBall, max_affine_sub ha]
-    rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    refine lintegral_congr fun x ↦ ?_
-    rw [← lintegral_ofReal_const_mul (sq_nonneg a)]
-    congr 1; funext y; ring_nf
-  have hgood : fdgGoodTerm s (fun y ↦ a * u y + b) k x₀ ρ =
-      ENNReal.ofReal (a ^ 2) * fdgGoodTerm s u ((k - b) / a) x₀ ρ := by
-    simp only [fdgGoodTerm, max_affine_sub ha, max_sub_affine ha]
-    rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    refine lintegral_congr fun x ↦ ?_
-    simp_rw [mul_assoc a, lintegral_ofReal_const_mul ha.le,
-      ENNReal.ofReal_mul ha.le, sq, ENNReal.ofReal_mul ha.le]
-    ring
-  have hI2 : ∫⁻ x in ball x₀ r, ENNReal.ofReal (max (a * u x + b - k) 0 ^ 2) =
-      ENNReal.ofReal (a ^ 2) * ∫⁻ x in ball x₀ r,
-      ENNReal.ofReal (max (u x - (k - b) / a) 0 ^ 2) := by
-    simp_rw [max_affine_sub ha, mul_pow]
-    exact lintegral_ofReal_const_mul (sq_nonneg a) _
-  have hI1 : ∫⁻ x in ball x₀ r, ENNReal.ofReal (max (a * u x + b - k) 0) =
-      ENNReal.ofReal a * ∫⁻ x in ball x₀ r, ENNReal.ofReal (max (u x - (k - b) / a) 0) := by
-    simp_rw [max_affine_sub ha]
-    exact lintegral_ofReal_const_mul ha.le _
-  have hT : fractionalTail d s (fun y ↦ max (a * u y + b - k) 0) x₀ r =
-      ENNReal.ofReal a * fractionalTail d s (fun y ↦ max (u y - (k - b) / a) 0) x₀ r := by
-    simp_rw [max_affine_sub ha]
-    rw [fractionalTail_smul, Real.eNorm_eq_ofReal ha.le]
-  change gagliardoBall s (fun x ↦ max (a * u x + b - k) 0) x₀ ρ +
-    fdgGoodTerm s (fun y ↦ a * u y + b) k x₀ ρ ≤ _
-  rw [hgag, hgood, ← mul_add, hI2, hI1, hT]
-  calc _ ≤ ENNReal.ofReal (a ^ 2) * _ := mul_le_mul' le_rfl hmain
-    _ = _ := by
-        rw [sq, ENNReal.ofReal_mul ha.le]
-        ring
+  change _ ≤ ENNReal.ofReal H * fdgLowerTerms s (fun y ↦ a * u y + b) k x₀ ρ r
+  rw [gagliardoBall_max_affine_sub s u ha, fdgGoodTerm_affine s u ha, ← mul_add,
+    fdgLowerTerms_affine s u ha, mul_left_comm]
+  exact mul_le_mul' le_rfl (h x₀ r hr ρ hρ hρr ((k - b) / a))
 
 /-- `DG⁻_s` is `DG⁺_s` of `−u`, so negation swaps the two. -/
 theorem memFDGPlus_neg_neg {s H : ℝ} {Ω : Set E} {u : E → ℝ} :
@@ -301,6 +334,23 @@ theorem ae_le_of_memFDGPlus (hd : 0 < d) {s H : ℝ} (hs : 0 < s) (hs1 : s < 1)
   rw [show r / 2 = r * (1 / 2) by ring] at hb ⊢
   exact (ae_restrict_cyl_iff (G := euclidean d) hr one_half_pos).mpr hb
 
+/-- Affine images of square integrable functions on a ball are square integrable. -/
+theorem lintegral_sq_affine_lt_top {u : E → ℝ} {z : E} {r : ℝ}
+    (hu : ∫⁻ x in ball z r, ENNReal.ofReal (u x ^ 2) < ⊤) (a b : ℝ) :
+    ∫⁻ x in ball z r, ENNReal.ofReal ((a * u x + b) ^ 2) < ⊤ := by
+  calc ∫⁻ x in ball z r, ENNReal.ofReal ((a * u x + b) ^ 2)
+      ≤ ∫⁻ x in ball z r, (ENNReal.ofReal (2 * a ^ 2) * ENNReal.ofReal (u x ^ 2) +
+          ENNReal.ofReal (2 * b ^ 2)) := lintegral_mono fun x ↦ by
+        rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity)
+          (by positivity)]
+        exact ENNReal.ofReal_le_ofReal (by nlinarith [sq_nonneg (a * u x - b)])
+    _ = ENNReal.ofReal (2 * a ^ 2) * (∫⁻ x in ball z r, ENNReal.ofReal (u x ^ 2)) +
+          ENNReal.ofReal (2 * b ^ 2) * volume (ball z r) := by
+        rw [lintegral_add_right _ measurable_const,
+          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, setLIntegral_const]
+    _ < ⊤ := ENNReal.add_lt_top.mpr ⟨ENNReal.mul_lt_top ENNReal.ofReal_lt_top hu,
+          ENNReal.mul_lt_top ENNReal.ofReal_lt_top measure_ball_lt_top⟩
+
 variable (d) in
 /-- Fractional De Giorgi classes are scale invariant. -/
 theorem isScaleInvariantClass_fdgClass {s H : ℝ} :
@@ -317,22 +367,11 @@ theorem isScaleInvariantClass_fdgClass {s H : ℝ} :
     rw [h] at h2
     exact ENNReal.lt_top_of_mul_ne_top_right h2.ne hne
   affine z r u hu a b ha := by
-    refine ⟨(hu.1.const_mul a).add_const b, ?_, hu.2.2.1.affine ha b, ?_⟩
-    · calc ∫⁻ x in ball z r, ENNReal.ofReal ((a * u x + b) ^ 2)
-          ≤ ∫⁻ x in ball z r, (ENNReal.ofReal (2 * a ^ 2) * ENNReal.ofReal (u x ^ 2) +
-              ENNReal.ofReal (2 * b ^ 2)) := lintegral_mono fun x ↦ by
-            rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity)
-              (by positivity)]
-            exact ENNReal.ofReal_le_ofReal (by nlinarith [sq_nonneg (a * u x - b)])
-        _ = ENNReal.ofReal (2 * a ^ 2) * (∫⁻ x in ball z r, ENNReal.ofReal (u x ^ 2)) +
-              ENNReal.ofReal (2 * b ^ 2) * volume (ball z r) := by
-            rw [lintegral_add_right _ measurable_const,
-              lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, setLIntegral_const]
-        _ < ⊤ := ENNReal.add_lt_top.mpr ⟨ENNReal.mul_lt_top ENNReal.ofReal_lt_top hu.2.1,
-              ENNReal.mul_lt_top ENNReal.ofReal_lt_top measure_ball_lt_top⟩
-    · have := hu.2.2.2.affine ha (-b)
-      simp only [MemFDGMinus] at this ⊢
-      convert this using 2; ring
+    refine ⟨(hu.1.const_mul a).add_const b, lintegral_sq_affine_lt_top hu.2.1 a b,
+      hu.2.2.1.affine ha b, ?_⟩
+    have := hu.2.2.2.affine ha (-b)
+    simp only [MemFDGMinus] at this ⊢
+    convert this using 2; ring
   neg z r u hu := ⟨hu.1.neg, by simpa using hu.2.1, hu.2.2.2, memFDGPlus_neg_neg.mpr hu.2.2.1⟩
 
 /-! ### Ingredients of the measure-to-pointwise estimate -/
@@ -596,14 +635,19 @@ theorem setLAverage_pos_shift_le {u : E → ℝ} (hu : Measurable u)
         ring
 
 variable (d) in
-/-- **The nonlocal measure-to-pointwise estimate** for fractional De Giorgi classes. -/
-theorem measureToPointwiseTail_fdgClass (hd : 0 < d) {s H μ₀ : ℝ} (hs : 0 < s)
+/-- **The nonlocal measure-to-pointwise estimate** for the upper fractional De Giorgi class: a
+function `u ≤ 1` on `B_1` with small tail of `(u − 1)₊`, which is nonpositive on a fraction `μ₀` of
+`B_1`, is at most `1 − θ` on `B_{1/2}`. -/
+theorem exists_ae_le_one_sub_of_memFDGPlus (hd : 0 < d) {s H μ₀ : ℝ} (hs : 0 < s)
     (hs1 : s < 1) (hH : 0 ≤ H) (hμ₀ : 0 < μ₀) :
-    ∃ (T : TailFunctional (euclidean d)) (θ ε₀ : ℝ), T.tail = fractionalTail d s ∧ 0 < θ ∧ 0 < ε₀ ∧
-      MeasureToPointwiseTail T (fdgClass (d := d) s H) μ₀ θ ε₀ := by
+    ∃ θ ε₀ : ℝ, 0 < θ ∧ 0 < ε₀ ∧ ∀ u : E → ℝ, Measurable u →
+      ∫⁻ x in ball (0 : E) 1, ENNReal.ofReal (u x ^ 2) < ⊤ → MemFDGPlus s H (ball 0 1) u →
+      (∀ᵐ y ∂volume.restrict (ball (0 : E) 1), u y ≤ 1) →
+      fractionalTail d s (fun y ↦ max (u y - 1) 0) 0 1 ≤ ENNReal.ofReal ε₀ →
+      ENNReal.ofReal μ₀ * volume (ball (0 : E) 1) ≤ volume {y | y ∈ ball (0 : E) 1 ∧ u y ≤ 0} →
+      ∀ᵐ y ∂volume.restrict (ball (0 : E) (1 / 2)), u y ≤ 1 - θ := by
   obtain ⟨T, -, hT⟩ := exists_fractionalTail d hs
   obtain ⟨C₁, β, hC₁, hβ, hbd⟩ := ae_le_of_memFDGPlus d hd hs hs1 hH
-  have hS := isScaleInvariantClass_fdgClass d (s := s) (H := H)
   set V := (volume (ball (0 : E) 1)).toReal
   have hV : 0 < V := volume_real_ball_pos d
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
@@ -639,39 +683,33 @@ theorem measureToPointwiseTail_fdgClass (hd : 0 < d) {s H μ₀ : ℝ} (hs : 0 <
     have := min_le_right (1 / 2 : ℝ) (1 / (Q + 1))
     rw [le_div_iff₀ (by positivity)] at this
     nlinarith
-  refine ⟨T, η / 4, η / 2, hT, by positivity, by positivity, ?_⟩
-  intro u hu h1 htail hmeas
-  rw [hT] at htail
-  change ∀ᵐ y ∂volume.restrict (ball (0 : E) 1), u y ≤ 1 at h1
-  change ENNReal.ofReal μ₀ * volume (ball (0 : E) 1) ≤
-    volume {y | y ∈ ball (0 : E) 1 ∧ u y ≤ 0} at hmeas
-  change ∀ᵐ y ∂volume.restrict (ball (0 : E) (1 / 2)), u y ≤ 1 - η / 4
+  refine ⟨η / 4, η / 2, by positivity, by positivity, fun u hum hu2 huP h1 htail hmeas ↦ ?_⟩
   -- the good-term estimate: `|{u > 1 − η/2} ∩ B_ρ| ≤ K η`
   have hS0 := volume_nonpos_inter_ball_ge hd hμ₀.le (by linarith) hρ1.le (le_max_right _ _) hmeas
-  have hA := volume_superlevel_le (η := η) (ρ := ρ) (r₁ := r₁) (m := m) hs.le hH hT hu.1 hu.2.2.1
+  have hA := volume_superlevel_le (η := η) (ρ := ρ) (r₁ := r₁) (m := m) hs.le hH hT hum huP
     h1 hη hη2 (by linarith)
     (by simp only [r₁]; linarith) (by simp only [r₁]; linarith) (by positivity)
     (htail.trans (ENNReal.ofReal_le_ofReal (by linarith))) hS0
   set A := {y | 1 - η / 2 < u y} ∩ ball (0 : E) ρ
-  have hAm : MeasurableSet A := (measurableSet_lt measurable_const hu.1).inter measurableSet_ball
+  have hAm : MeasurableSet A := (measurableSet_lt measurable_const hum).inter measurableSet_ball
   -- local boundedness of `v = u − (1 − η/2)` on the balls `B_{1/8}(x₀)`, `x₀ ∈ B_{1/2}`
   refine ae_restrict_ball_of_forall (r := 1 / 8) (by norm_num) fun x₀ hx₀ ↦ ?_
   have hx₀' : ‖x₀‖ < 1 / 2 := mem_ball_zero_iff.mp hx₀
   set v : E → ℝ := fun y ↦ 1 * u y + -(1 - η / 2)
-  have hv : v ∈ fdgClass s H 0 1 := hS.affine 0 1 u hu 1 _ zero_le_one
   have hsub : ball x₀ (1 / 4) ⊆ ball (0 : E) 1 :=
     ball_subset_ball' (by rw [dist_zero_right]; linarith)
   have hsubρ : ball x₀ (1 / 4) ⊆ ball (0 : E) ρ :=
     ball_subset_ball' (by rw [dist_zero_right]; linarith)
-  have hv' := hS.restrict 0 1 x₀ (1 / 4) (by norm_num) hsub hv
-  have hb := hbd x₀ (1 / 4) (by norm_num) v hv'.1 hv'.2.1 hv'.2.2.1 δ hδ hδ1
+  have hb := hbd x₀ (1 / 4) (by norm_num) v ((hum.const_mul 1).add_const _)
+    ((lintegral_mono_set hsub).trans_lt (lintegral_sq_affine_lt_top hu2 1 _))
+    ((huP.affine zero_le_one _).mono hsub) δ hδ hδ1
   rw [show (1 / 4 : ℝ) / 2 = 1 / 8 by norm_num] at hb
   have hTv := tail_pos_shift_le hT h1 (by positivity : (0 : ℝ) ≤ η / 2)
     (by positivity : (0 : ℝ) ≤ η / 2) htail hx₀
   set m' := (η / 2) ^ 2 * (4 ^ d * (K * η) / V)
   have hav : ⨍⁻ x in ball x₀ (1 / 4), ENNReal.ofReal (max (v x) 0 ^ 2) ∂volume ≤
       ENNReal.ofReal m' :=
-    setLAverage_pos_shift_le hu.1 h1 (by positivity) (by positivity) hsub hsubρ hA
+    setLAverage_pos_shift_le hum h1 (by positivity) (by positivity) hsub hsubρ hA
   -- the choice of constants
   have hx : (C₁ * δ ^ (-β)) ^ 2 * (4 ^ d * (K * η) / V) ≤ 1 / 16 := by
     calc (C₁ * δ ^ (-β)) ^ 2 * (4 ^ d * (K * η) / V) = Q * η / 16 := by
@@ -708,6 +746,18 @@ theorem measureToPointwiseTail_fdgClass (hd : 0 < d) {s H μ₀ : ℝ} (hs : 0 <
   have := (ENNReal.ofReal_le_ofReal_iff (div_nonneg hη.le (by norm_num))).mp (hy.trans hRHS)
   simp only [v] at this
   linarith
+
+variable (d) in
+/-- **The nonlocal measure-to-pointwise estimate** for fractional De Giorgi classes. -/
+theorem measureToPointwiseTail_fdgClass (hd : 0 < d) {s H μ₀ : ℝ} (hs : 0 < s)
+    (hs1 : s < 1) (hH : 0 ≤ H) (hμ₀ : 0 < μ₀) :
+    ∃ (T : TailFunctional (euclidean d)) (θ ε₀ : ℝ), T.tail = fractionalTail d s ∧ 0 < θ ∧ 0 < ε₀ ∧
+      MeasureToPointwiseTail T (fdgClass (d := d) s H) μ₀ θ ε₀ := by
+  obtain ⟨T, -, hT⟩ := exists_fractionalTail d hs
+  obtain ⟨θ, ε₀, hθ, hε₀, h⟩ := exists_ae_le_one_sub_of_memFDGPlus d hd hs hs1 hH hμ₀
+  refine ⟨T, θ, ε₀, hT, hθ, hε₀, fun u hu h1 htail hmeas ↦ ?_⟩
+  rw [hT] at htail
+  exact h u hu.1 hu.2.1 hu.2.2.1 h1 htail hmeas
 
 variable (d) in
 /-- **Hölder continuity** for fractional De Giorgi classes. -/

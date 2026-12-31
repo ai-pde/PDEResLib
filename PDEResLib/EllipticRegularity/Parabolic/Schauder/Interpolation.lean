@@ -68,6 +68,20 @@ theorem mem_closedCylinder_of_parabolicDist_le {z y : ℝ × E} {r : ℝ} (ht : 
     (pow_le_pow_left₀ (parabolicDist_nonneg y z) hy 2)
   exact ⟨⟨by linarith [(abs_le.1 h1).1], ht⟩, mem_closedBall.2 ((le_max_right _ _).trans hy)⟩
 
+/-- A Hölder bound for the parabolic distance gives continuity. -/
+theorem continuousOn_of_le_parabolicDist {E G : Type*} [NormedAddCommGroup E]
+    [NormedAddCommGroup G] {g : ℝ × E → G} {S : Set (ℝ × E)} {K α : ℝ} (hα : 0 < α)
+    (h : ∀ z ∈ S, ∀ w ∈ S, ‖g z - g w‖ ≤ K * parabolicDist z w ^ α) : ContinuousOn g S :=
+  fun z hz ↦ by
+    refine tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero' (.of_forall fun _ ↦ norm_nonneg _)
+      (Filter.eventually_of_mem self_mem_nhdsWithin fun w hw ↦ h w hw z hz) ?_)
+    have h1 : Continuous fun w : ℝ × E ↦ K * parabolicDist w z ^ α := by
+      refine continuous_const.mul (Continuous.rpow_const ?_ fun _ ↦ .inr hα.le)
+      unfold parabolicDist
+      fun_prop
+    simpa [hα.ne', parabolicDist_self] using
+      (h1.tendsto z).mono_left (nhdsWithin_le_nhds (s := S))
+
 /-- Closed cylinders of finite-dimensional spaces are compact. -/
 theorem isCompact_closedCylinder [ProperSpace E] (z : ℝ × E) (r : ℝ) :
     IsCompact (closedCylinder z r) :=
