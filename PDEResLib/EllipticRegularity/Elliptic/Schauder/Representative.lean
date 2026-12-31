@@ -10,8 +10,18 @@ Suppose that at every point `z` of a set `S` the function `u` is approximated on
 `c` is a representative of `u` on `S`, its derivative is `ℓ`, and `ℓ` is Hölder continuous with
 exponent `α`.
 
+The averages may be taken over `B_r(z) ∩ Ω` for a domain `Ω` which contains, for every `z ∈ S` and
+`r ≤ ρ`, a ball of radius `η r` inside `B_r(z)`.
+
+## Main definitions
+
+* `HasInteriorBalls η ρ Ω S`: the condition on the domain.
+* `IsAffineApproxWithin`, `IsAffineApprox`: the approximation by affine functions.
+
 ## Main results
 
+* `exists_affine_compare_within`, `exists_contDiffOn_of_affine_approx_within`,
+  `ae_eq_of_affine_approx_within`: the versions of the following results for a domain.
 * `exists_affine_compare`: the comparison of the affine functions at two points of `S`.
 * `hasFDerivAt_of_affine_compare`: `ℓ(z)` is the derivative of `c` at the interior points of `S`.
 * `exists_contDiffOn_of_affine_approx`: `c` is of class `C^1`, with bounds of its derivative.
@@ -27,6 +37,20 @@ namespace EllipticRegularity
 
 variable {d : ℕ}
 
+/-- `HasInteriorBalls η ρ Ω S`: for every `z ∈ S` and `r ≤ ρ` the set `B_r(z) ∩ Ω` contains a ball
+of radius `η r`. -/
+def HasInteriorBalls {X : Type*} [PseudoMetricSpace X] (η ρ : ℝ) (Ω S : Set X) : Prop :=
+  ∀ z ∈ S, ∀ r, 0 < r → r ≤ ρ → ∃ m, ball m (η * r) ⊆ ball z r ∩ Ω
+
+/-- `IsAffineApproxWithin s α ρ M Ω S u c ℓ`: at every `z ∈ S` and every scale `r ≤ ρ`, the
+`s`-average of `u − c(z) − ℓ(z)(y − z)` over `B_r(z) ∩ Ω` is at most `M (r/ρ)^{1+α}`. -/
+def IsAffineApproxWithin (s : ℝ≥0∞) (α ρ M : ℝ) (Ω S : Set (EuclideanSpace ℝ (Fin d)))
+    (u c : EuclideanSpace ℝ (Fin d) → ℝ)
+    (l : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) : Prop :=
+  ∀ z ∈ S, ∀ r, 0 < r → r ≤ ρ →
+    eLpNorm (fun y ↦ u y - (c z + l z (y - z))) s
+      (((euclidean d).avgMeasure z r).restrict Ω) ≤ ENNReal.ofReal (M * (r / ρ) ^ (1 + α))
+
 /-- `IsAffineApprox s α ρ M S u c ℓ`: at every `z ∈ S` and every scale `r ≤ ρ`, the `s`-average of
 `u − c(z) − ℓ(z)(y − z)` over `B_r(z)` is at most `M (r/ρ)^{1+α}`. -/
 def IsAffineApprox (s : ℝ≥0∞) (α ρ M : ℝ) (S : Set (EuclideanSpace ℝ (Fin d)))
@@ -36,19 +60,92 @@ def IsAffineApprox (s : ℝ≥0∞) (α ρ M : ℝ) (S : Set (EuclideanSpace ℝ
     eLpNorm (fun y ↦ u y - (c z + l z (y - z))) s
       ((euclidean d).avgMeasure z r) ≤ ENNReal.ofReal (M * (r / ρ) ^ (1 + α))
 
-/-- **Comparison at two points.** For `z, w ∈ S` with `|z − w| ≤ ρ/2`, the affine functions at `z`
-and `w` differ at `w` by at most `C M (|z − w|/ρ)^{1+α}`, and their slopes by at most
-`C M ρ⁻¹ (|z − w|/ρ)^α`. -/
-theorem exists_affine_compare (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s) (α : ℝ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (S : Set (EuclideanSpace ℝ (Fin d))) (ρ M : ℝ)
+/-- The approximation on full balls gives the approximation on a domain. -/
+theorem IsAffineApprox.within {s : ℝ≥0∞} {α ρ M : ℝ} {S : Set (EuclideanSpace ℝ (Fin d))}
+    {u c : EuclideanSpace ℝ (Fin d) → ℝ}
+    {l : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ}
+    (h : IsAffineApprox s α ρ M S u c l) (Ω : Set (EuclideanSpace ℝ (Fin d))) :
+    IsAffineApproxWithin s α ρ M Ω S u c l := fun z hz r hr hrρ ↦
+  (eLpNorm_mono_measure _ Measure.restrict_le_self).trans (h z hz r hr hrρ)
+
+/-- The whole space satisfies the condition on the domain. -/
+theorem hasInteriorBalls_univ {X : Type*} [PseudoMetricSpace X] (ρ : ℝ) (S : Set X) :
+    HasInteriorBalls 1 ρ univ S := fun z _ r _ _ ↦ ⟨z, by rw [one_mul, inter_univ]⟩
+
+/-- **The coefficients of an affine function** are bounded by its average over `B_r(z) ∩ Ω`. -/
+theorem exists_affine_coeff_le_within (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s) {η : ℝ} (hη : 0 < η)
+    (hη1 : η ≤ 1) :
+    ∃ K : ℝ, 0 < K ∧ ∀ (Ω S : Set (EuclideanSpace ℝ (Fin d))) (ρ : ℝ), HasInteriorBalls η ρ Ω S →
+      ∀ z ∈ S, ∀ (r c : ℝ) (l : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ), 0 < r → r ≤ ρ →
+      ENNReal.ofReal (max |c| (r * ‖l‖)) ≤ ENNReal.ofReal K *
+        eLpNorm (fun y ↦ c + l (y - z)) s (((euclidean d).avgMeasure z r).restrict Ω) := by
+  obtain ⟨K, hK0, hK⟩ := exists_affine_coeff_le d hs
+  refine ⟨2 / η * (K * (1 / η) ^ (d : ℝ)), by positivity, fun Ω S ρ hΩ z hz r c l hr hrρ ↦ ?_⟩
+  obtain ⟨m, hm⟩ := hΩ z hz r hr hrρ
+  have hr' : 0 < η * r := by positivity
+  have hmz : ‖m - z‖ ≤ r := (mem_ball_iff_norm.1 (hm (mem_ball_self hr')).1).le
+  set f := fun y ↦ c + l (y - z) with hf
+  have h1 := hK m (η * r) (c + l (m - z)) l hr'
+  have h2 : (fun y ↦ c + l (m - z) + l (y - m)) = f := by
+    ext y
+    rw [hf, add_assoc, ← map_add]
+    congr 2
+    abel
+  have h3 : (((euclidean d).avgMeasure m (η * r)).restrict Ω) =
+      (euclidean d).avgMeasure m (η * r) := by
+    refine Measure.restrict_eq_self_of_ae_mem ?_
+    rw [CylinderGeometry.ae_avgMeasure_iff _ hr']
+    filter_upwards [ae_restrict_mem measurableSet_ball] with x hx using (hm hx).2
+  have h4 := CylinderGeometry.eLpNorm_restrict_avgMeasure_le_of_subset (G := euclidean d) hs hr'
+    (mul_le_of_le_one_left hr.le hη1) (hm.trans inter_subset_left) Ω f
+  have h5 : r / (η * r) = 1 / η := by field_simp
+  rw [h3, h5] at h4
+  rw [h2] at h1
+  have h6 : max |c| (r * ‖l‖) ≤ 2 / η * max |c + l (m - z)| (η * r * ‖l‖) := by
+    set N := max |c + l (m - z)| (η * r * ‖l‖) with hN
+    have a1 : |c + l (m - z)| ≤ N := le_max_left _ _
+    have a2 : η * r * ‖l‖ ≤ N := le_max_right _ _
+    have a3 : r * ‖l‖ ≤ N / η := by
+      rw [le_div_iff₀ hη]
+      linarith
+    have a4 : |l (m - z)| ≤ r * ‖l‖ := by
+      refine (l.le_opNorm _).trans ?_
+      rw [mul_comm]
+      gcongr
+    have hN0 : 0 ≤ N := (abs_nonneg _).trans a1
+    have a5 : N ≤ N / η := le_div_self hN0 hη hη1
+    have a6 : |c| ≤ |c + l (m - z)| + |l (m - z)| := by
+      simpa using abs_sub (c + l (m - z)) (l (m - z))
+    have a7 : 2 / η * N = N / η + N / η := by ring
+    rw [a7]
+    exact max_le (by linarith) (by linarith)
+  calc ENNReal.ofReal (max |c| (r * ‖l‖)) ≤
+        ENNReal.ofReal (2 / η) * ENNReal.ofReal (max |c + l (m - z)| (η * r * ‖l‖)) := by
+        rw [← ENNReal.ofReal_mul (by positivity)]
+        exact ENNReal.ofReal_le_ofReal h6
+    _ ≤ ENNReal.ofReal (2 / η) * (ENNReal.ofReal K * (ENNReal.ofReal ((1 / η) ^ (d : ℝ)) *
+          eLpNorm f s (((euclidean d).avgMeasure z r).restrict Ω))) := by
+        gcongr
+        exact h1.trans (by gcongr; exact h4)
+    _ = _ := by
+        rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul hK0.le]
+        ring
+
+/-- **Comparison at two points** for averages over a domain. For `z, w ∈ S` with `|z − w| ≤ ρ/2`,
+the affine functions at `z` and `w` differ at `w` by at most `C M (|z − w|/ρ)^{1+α}`, and their
+slopes by at most `C M ρ⁻¹ (|z − w|/ρ)^α`. -/
+theorem exists_affine_compare_within (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s) (α : ℝ) {η : ℝ} (hη : 0 < η)
+    (hη1 : η ≤ 1) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (Ω S : Set (EuclideanSpace ℝ (Fin d))) (ρ M : ℝ)
       (u c : EuclideanSpace ℝ (Fin d) → ℝ)
       (l : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ), 0 < ρ → 0 ≤ M →
-      IsAffineApprox s α ρ M S u c l → ∀ z ∈ S, ∀ w ∈ S, dist z w ≤ ρ / 2 →
+      HasInteriorBalls η ρ Ω S → IsAffineApproxWithin s α ρ M Ω S u c l →
+      ∀ z ∈ S, ∀ w ∈ S, dist z w ≤ ρ / 2 →
         |c z + l z (w - z) - c w| ≤ C * M * (dist z w / ρ) ^ (1 + α) ∧
         ρ * ‖l z - l w‖ ≤ C * M * (dist z w / ρ) ^ α := by
-  obtain ⟨K, hK0, hK⟩ := exists_affine_coeff_le d hs
+  obtain ⟨K, hK0, hK⟩ := exists_affine_coeff_le_within d hs hη hη1
   refine ⟨K * (1 + 2 ^ (d : ℝ) * 2 ^ (1 + α)), by positivity,
-    fun S ρ M u c l hρ hM h z hz w hw hzw ↦ ?_⟩
+    fun Ω S ρ M u c l hρ hM hΩ h z hz w hw hzw ↦ ?_⟩
   rcases eq_or_ne z w with rfl | hne
   · simp only [sub_self, map_zero, add_zero, abs_zero, norm_zero, mul_zero]
     constructor <;> positivity
@@ -59,10 +156,10 @@ theorem exists_affine_compare (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s) (α : �
     linarith)
   have h1 := h w hw r hr0 (by linarith)
   have h2 : eLpNorm (fun y ↦ u y - (c z + l z (y - z))) s
-      ((euclidean d).avgMeasure w r) ≤
+      (((euclidean d).avgMeasure w r).restrict Ω) ≤
         ENNReal.ofReal (2 ^ (d : ℝ) * (M * (2 * r / ρ) ^ (1 + α))) := by
-    have h3 := CylinderGeometry.eLpNorm_avgMeasure_le_of_subset
-      (G := euclidean d) hs hr0 (by linarith : r ≤ 2 * r) hsub
+    have h3 := CylinderGeometry.eLpNorm_restrict_avgMeasure_le_of_subset
+      (G := euclidean d) hs hr0 (by linarith : r ≤ 2 * r) hsub Ω
       (fun y ↦ u y - (c z + l z (y - z)))
     rw [mul_div_cancel_right₀ _ hr0.ne'] at h3
     refine h3.trans ?_
@@ -74,7 +171,7 @@ theorem exists_affine_compare (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s) (α : �
     have h5 : l z (y - z) = l z (w - z) + l z (y - w) := by rw [← map_add]; congr 1; abel
     simp only [Pi.sub_apply, sub_apply, h5]
     ring
-  have h5 := hK w r (c z + l z (w - z) - c w) (l z - l w) hr0
+  have h5 := hK Ω S ρ hΩ w hw r (c z + l z (w - z) - c w) (l z - l w) hr0 (by linarith)
   rw [h4] at h5
   have h6 : max |c z + l z (w - z) - c w| (r * ‖l z - l w‖) ≤
       K * (1 + 2 ^ (d : ℝ) * 2 ^ (1 + α)) * M * (r / ρ) ^ (1 + α) := by
@@ -91,6 +188,20 @@ theorem exists_affine_compare (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s) (α : �
   calc r / ρ * (ρ * ‖l z - l w‖) = r * ‖l z - l w‖ := by field_simp
     _ ≤ _ := h7
     _ = _ := by ring
+
+/-- **Comparison at two points.** For `z, w ∈ S` with `|z − w| ≤ ρ/2`, the affine functions at `z`
+and `w` differ at `w` by at most `C M (|z − w|/ρ)^{1+α}`, and their slopes by at most
+`C M ρ⁻¹ (|z − w|/ρ)^α`. -/
+theorem exists_affine_compare (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s) (α : ℝ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (S : Set (EuclideanSpace ℝ (Fin d))) (ρ M : ℝ)
+      (u c : EuclideanSpace ℝ (Fin d) → ℝ)
+      (l : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ), 0 < ρ → 0 ≤ M →
+      IsAffineApprox s α ρ M S u c l → ∀ z ∈ S, ∀ w ∈ S, dist z w ≤ ρ / 2 →
+        |c z + l z (w - z) - c w| ≤ C * M * (dist z w / ρ) ^ (1 + α) ∧
+        ρ * ‖l z - l w‖ ≤ C * M * (dist z w / ρ) ^ α := by
+  obtain ⟨C, hC, h⟩ := exists_affine_compare_within d hs α one_pos le_rfl
+  exact ⟨C, hC, fun S ρ M u c l hρ hM hl ↦
+    h univ S ρ M u c l hρ hM (hasInteriorBalls_univ ρ S) (hl.within univ)⟩
 
 /-- If the affine functions at two points compare as in `exists_affine_compare`, then `ℓ(z)` is the
 derivative of `c` at `z`, for every `z` in the interior of `S`. -/
@@ -124,37 +235,44 @@ theorem hasFDerivAt_of_affine_compare {S : Set (EuclideanSpace ℝ (Fin d))} {α
   · exact Asymptotics.IsBigO.of_bound 1 (.of_forall fun w ↦ by
       rw [one_mul, Real.norm_of_nonneg dist_nonneg, dist_comm, dist_eq_norm])
 
-/-- A Hölder bound with a real exponent gives continuity. -/
-theorem continuousOn_of_norm_sub_le {X G : Type*} [PseudoMetricSpace X] [NormedAddCommGroup G]
-    {g : X → G} {S : Set X} {K α : ℝ} (hα : 0 < α)
-    (h : ∀ x ∈ S, ∀ y ∈ S, ‖g x - g y‖ ≤ K * dist x y ^ α) : ContinuousOn g S := fun x hx ↦ by
+/-- A Hölder condition at one point with a real exponent gives continuity at this point. -/
+theorem continuousWithinAt_of_norm_sub_le {X G : Type*} [PseudoMetricSpace X] [NormedAddCommGroup G]
+    {g : X → G} {S : Set X} {x : X} {K α : ℝ} (hα : 0 < α)
+    (h : ∀ y ∈ S, ‖g y - g x‖ ≤ K * dist y x ^ α) : ContinuousWithinAt g S x := by
   refine tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero' (.of_forall fun _ ↦ norm_nonneg _)
-    (Filter.eventually_of_mem self_mem_nhdsWithin fun y hy ↦ h y hy x hx) ?_)
+    (Filter.eventually_of_mem self_mem_nhdsWithin h) ?_)
   have h1 : Continuous fun y ↦ K * dist y x ^ α :=
     continuous_const.mul ((continuous_id.dist continuous_const).rpow_const fun _ ↦ .inr hα.le)
   simpa [hα.ne'] using (h1.tendsto x).mono_left (nhdsWithin_le_nhds (s := S))
 
-/-- **`C^{1,α}` bounds from affine approximation.** If `u` is approximated by affine functions
-`c(z) + ℓ(z)(y − z)` at every point `z` of an open set `S`, and its averages over the balls `B_ρ(z)`
-are at most `X`, then `c` is of class `C^1` in `S` with the differential `ℓ`, and `ρ |ℓ|` and the
-Hölder seminorm of `ℓ` are bounded by `C (X + M)`. -/
-theorem exists_contDiffOn_of_affine_approx (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s) {α : ℝ} (hα : 0 < α) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (S : Set (EuclideanSpace ℝ (Fin d))) (ρ M X : ℝ)
+/-- A Hölder bound with a real exponent gives continuity. -/
+theorem continuousOn_of_norm_sub_le {X G : Type*} [PseudoMetricSpace X] [NormedAddCommGroup G]
+    {g : X → G} {S : Set X} {K α : ℝ} (hα : 0 < α)
+    (h : ∀ x ∈ S, ∀ y ∈ S, ‖g x - g y‖ ≤ K * dist x y ^ α) : ContinuousOn g S := fun x hx ↦
+  continuousWithinAt_of_norm_sub_le hα fun y hy ↦ h y hy x hx
+
+/-- **`C^{1,α}` bounds from affine approximation** in a domain. If `u` is approximated by affine
+functions `c(z) + ℓ(z)(y − z)` on `B_r(z) ∩ Ω` at every point `z` of an open set `S`, and its
+averages over `B_ρ(z) ∩ Ω` are at most `X`, then `c` is of class `C^1` in `S` with the differential
+`ℓ`, and `ρ |ℓ|` and the Hölder seminorm of `ℓ` are bounded by `C (X + M)`. -/
+theorem exists_contDiffOn_of_affine_approx_within (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s) {α : ℝ}
+    (hα : 0 < α) {η : ℝ} (hη : 0 < η) (hη1 : η ≤ 1) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (Ω S : Set (EuclideanSpace ℝ (Fin d))) (ρ M X : ℝ)
       (u c : EuclideanSpace ℝ (Fin d) → ℝ)
       (l : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ), IsOpen S → 0 < ρ →
-      0 ≤ M → 0 ≤ X → IsAffineApprox s α ρ M S u c l →
-      (∀ z ∈ S, eLpNorm u s ((euclidean d).avgMeasure z ρ) ≤ ENNReal.ofReal X) →
+      0 ≤ M → 0 ≤ X → HasInteriorBalls η ρ Ω S → IsAffineApproxWithin s α ρ M Ω S u c l →
+      (∀ z ∈ S, eLpNorm u s (((euclidean d).avgMeasure z ρ).restrict Ω) ≤ ENNReal.ofReal X) →
       ContDiffOn ℝ 1 c S ∧ (∀ z ∈ S, fderiv ℝ c z = l z) ∧
         (∀ z ∈ S, ρ * ‖l z‖ ≤ C * (X + M)) ∧
         ∀ x ∈ S, ∀ y ∈ S, ρ * ‖l x - l y‖ ≤ C * (X + M) * (dist x y / ρ) ^ α := by
-  obtain ⟨C₁, hC₁, hcompare⟩ := exists_affine_compare d hs α
-  obtain ⟨K, hK, hcoeff⟩ := exists_affine_coeff_le d hs
-  refine ⟨K + C₁ + 2 * K * 2 ^ α, by positivity, fun S ρ M X u c l hS hρ hM hX h hu ↦ ?_⟩
-  have hcmp := hcompare S ρ M u c l hρ hM h
+  obtain ⟨C₁, hC₁, hcompare⟩ := exists_affine_compare_within d hs α hη hη1
+  obtain ⟨K, hK, hcoeff⟩ := exists_affine_coeff_le_within d hs hη hη1
+  refine ⟨K + C₁ + 2 * K * 2 ^ α, by positivity, fun Ω S ρ M X u c l hS hρ hM hX hΩ h hu ↦ ?_⟩
+  have hcmp := hcompare Ω S ρ M u c l hρ hM hΩ h
   have hderiv : ∀ z ∈ S, HasFDerivAt c (l z) z := fun z hz ↦
     hasFDerivAt_of_affine_compare hα hρ (hS.mem_nhds hz) fun w hw hzw ↦ (hcmp z hz w hw hzw).1
   have hb1 : ∀ z ∈ S, ρ * ‖l z‖ ≤ K * (X + M) := fun z hz ↦ by
-    have h1 := hcoeff z ρ (c z) (l z) hρ
+    have h1 := hcoeff Ω S ρ hΩ z hz ρ (c z) (l z) hρ le_rfl
     have h2 : (fun y ↦ c z + l z (y - z)) = u - fun y ↦ u y - (c z + l z (y - z)) := by
       ext y
       simp
@@ -210,13 +328,32 @@ theorem exists_contDiffOn_of_affine_approx (d : ℕ) {s : ℝ≥0∞} (hs : 1 �
   · gcongr
     linarith
 
-/-- **The representative.** Under affine approximation at every point of `S`, `u = c` almost
-everywhere on `S`. -/
-theorem ae_eq_of_affine_approx {s : ℝ≥0∞} (hs : 1 ≤ s) {α ρ M : ℝ} (hα : 0 < α) (hρ : 0 < ρ)
+/-- **`C^{1,α}` bounds from affine approximation.** If `u` is approximated by affine functions
+`c(z) + ℓ(z)(y − z)` at every point `z` of an open set `S`, and its averages over the balls `B_ρ(z)`
+are at most `X`, then `c` is of class `C^1` in `S` with the differential `ℓ`, and `ρ |ℓ|` and the
+Hölder seminorm of `ℓ` are bounded by `C (X + M)`. -/
+theorem exists_contDiffOn_of_affine_approx (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s) {α : ℝ} (hα : 0 < α) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (S : Set (EuclideanSpace ℝ (Fin d))) (ρ M X : ℝ)
+      (u c : EuclideanSpace ℝ (Fin d) → ℝ)
+      (l : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ), IsOpen S → 0 < ρ →
+      0 ≤ M → 0 ≤ X → IsAffineApprox s α ρ M S u c l →
+      (∀ z ∈ S, eLpNorm u s ((euclidean d).avgMeasure z ρ) ≤ ENNReal.ofReal X) →
+      ContDiffOn ℝ 1 c S ∧ (∀ z ∈ S, fderiv ℝ c z = l z) ∧
+        (∀ z ∈ S, ρ * ‖l z‖ ≤ C * (X + M)) ∧
+        ∀ x ∈ S, ∀ y ∈ S, ρ * ‖l x - l y‖ ≤ C * (X + M) * (dist x y / ρ) ^ α := by
+  obtain ⟨C, hC, h⟩ := exists_contDiffOn_of_affine_approx_within d hs hα one_pos le_rfl
+  exact ⟨C, hC, fun S ρ M X u c l hS hρ hM hX hl hu ↦
+    h univ S ρ M X u c l hS hρ hM hX (hasInteriorBalls_univ ρ S) (hl.within univ) fun z hz ↦ by
+      rw [Measure.restrict_univ]
+      exact hu z hz⟩
+
+/-- **The representative.** Under affine approximation in an open set `U` at every point of `S ⊆ U`,
+`u = c` almost everywhere on `S`. -/
+theorem ae_eq_of_affine_approx_within {s : ℝ≥0∞} (hs : 1 ≤ s) {α ρ M : ℝ} (hα : 0 < α) (hρ : 0 < ρ)
     {S U : Set (EuclideanSpace ℝ (Fin d))} (hU : IsOpen U) (hSU : S ⊆ U)
     {u c : EuclideanSpace ℝ (Fin d) → ℝ}
     {l : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ}
-    (hu : IntegrableOn u U) (h : IsAffineApprox s α ρ M S u c l) :
+    (hu : IntegrableOn u U) (h : IsAffineApproxWithin s α ρ M U S u c l) :
     ∀ᵐ x, x ∈ S → u x = c x := by
   have hf : LocallyIntegrable (U.indicator u) volume :=
     ((integrable_indicator_iff hU.measurableSet).2 hu).locallyIntegrable
@@ -246,7 +383,15 @@ theorem ae_eq_of_affine_approx {s : ℝ≥0∞} (hs : 1 ≤ s) {α ρ M : ℝ} (
   have h3 : ∀ᶠ r in 𝓝[>] (0 : ℝ), ENNReal.ofReal |u x - c x| ≤
       eLpNorm (fun y ↦ u y - u x) 1 ((euclidean d).avgMeasure x r) +
         (ENNReal.ofReal (M * (r / ρ) ^ (1 + α)) + ENNReal.ofReal (‖l x‖ * r)) := by
-    filter_upwards [Ioc_mem_nhdsGT hρ] with r hr
+    obtain ⟨δ, hδ, hδU⟩ := Metric.isOpen_iff.1 hU x (hSU hxS)
+    filter_upwards [Ioc_mem_nhdsGT hρ, Ioo_mem_nhdsGT hδ] with r hr hrδ
+    have hrU : ((euclidean d).avgMeasure x r).restrict U = (euclidean d).avgMeasure x r := by
+      refine Measure.restrict_eq_self_of_ae_mem ?_
+      rw [CylinderGeometry.ae_avgMeasure_iff _ hr.1]
+      filter_upwards [ae_restrict_mem measurableSet_ball] with y hy
+      exact hδU (ball_subset_ball hrδ.2.le hy)
+    have h10 := h x hxS r hr.1 hr.2
+    rw [hrU] at h10
     have := CylinderGeometry.isProbabilityMeasure_avgMeasure (G := euclidean d) x hr.1
     have h4 : (fun _ ↦ u x - c x) = (fun y ↦ -(u y - u x)) +
         ((fun y ↦ u y - (c x + l x (y - x))) + fun y ↦ l x (y - x)) := by
@@ -261,7 +406,7 @@ theorem ae_eq_of_affine_approx {s : ℝ≥0∞} (hs : 1 ≤ s) {α ρ M : ℝ} (
     refine (eLpNorm_add_le le_rfl).trans (add_le_add ?_ ((eLpNorm_add_le le_rfl).trans
       (add_le_add ?_ ?_)))
     · exact (eLpNorm_neg (fun y ↦ u y - u x) _ _).le
-    · exact (eLpNorm_le_eLpNorm_of_exponent_le hs).trans (h x hxS r hr.1 hr.2)
+    · exact (eLpNorm_le_eLpNorm_of_exponent_le hs).trans h10
     · have h6 : ∀ᵐ y ∂(euclidean d).avgMeasure x r, ‖l x (y - x)‖ ≤ ‖l x‖ * r := by
         rw [CylinderGeometry.ae_avgMeasure_iff _ hr.1]
         filter_upwards [ae_restrict_mem measurableSet_ball] with y hy
@@ -281,5 +426,15 @@ theorem ae_eq_of_affine_approx {s : ℝ≥0∞} (hs : 1 ≤ s) {α ρ M : ℝ} (
   have h9 := ge_of_tendsto h6 h3
   rw [nonpos_iff_eq_zero, ENNReal.ofReal_eq_zero] at h9
   exact sub_eq_zero.1 (abs_nonpos_iff.1 h9)
+
+/-- **The representative.** Under affine approximation on balls at every point of `S`,
+`u = c` almost everywhere on `S`. -/
+theorem ae_eq_of_affine_approx {s : ℝ≥0∞} (hs : 1 ≤ s) {α ρ M : ℝ} (hα : 0 < α) (hρ : 0 < ρ)
+    {S U : Set (EuclideanSpace ℝ (Fin d))} (hU : IsOpen U) (hSU : S ⊆ U)
+    {u c : EuclideanSpace ℝ (Fin d) → ℝ}
+    {l : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ}
+    (hu : IntegrableOn u U) (h : IsAffineApprox s α ρ M S u c l) :
+    ∀ᵐ x, x ∈ S → u x = c x :=
+  ae_eq_of_affine_approx_within hs hα hρ hU hSU hu (h.within U)
 
 end EllipticRegularity

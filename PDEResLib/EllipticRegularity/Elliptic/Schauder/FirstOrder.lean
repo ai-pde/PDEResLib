@@ -12,6 +12,8 @@ Weak solutions of `−∇·(A ∇u) + b·∇u = f − ∇·F` with Hölder conti
 
 * `exists_improvesAffine_of_isWeakSolution`: the approximation of a weak solution by affine
   functions improves from scale to scale.
+* `exists_affine_approx_of_isWeakSolution`: the approximation by affine functions at one point, with
+  conditions on the coefficients only at this point.
 * `exists_contDiffOn_of_isWeakSolution_of_holder`: the **interior `C^{1,α}` estimate**.
 
 ## References
@@ -35,25 +37,35 @@ variable {d : ℕ+}
 
 local notation "𝔼" d => EuclideanSpace ℝ (Fin d)
 
-/-- Continuous elliptic coefficients satisfy the bounds at every point. -/
-theorem IsEllipticCoeff.of_continuousOn {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {Ω : Opens E} {A : E → E →L[ℝ] E}
-    {lam Lam : ℝ} (hA : IsEllipticCoeff Ω lam Lam A) (hc : ContinuousOn A Ω) {z : E} (hz : z ∈ Ω) :
+/-- If the coefficients are continuous at a point along a set of full measure, then the ellipticity
+bounds hold at this point. -/
+theorem IsEllipticCoeff.of_continuousWithinAt {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    {Ω : Opens E} {A : E → E →L[ℝ] E} {lam Lam : ℝ} (hA : IsEllipticCoeff Ω lam Lam A) {S : Set E}
+    (hS : ∀ᵐ x ∂volume.restrict (Ω : Set E), x ∈ S) {z : E} (hc : ContinuousWithinAt A S z)
+    (hz : z ∈ Ω) :
     (∀ ξ, lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A z ξ) ξ) ∧ ‖A z‖ ≤ Lam := by
   have h1 : ∀ᵐ x ∂(volume : Measure E), x ∈ (Ω : Set E) →
-      (∀ ξ : E, lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A x ξ) ξ) ∧ ‖A x‖ ≤ Lam :=
-    (ae_restrict_iff' Ω.isOpen.measurableSet).1 (hA.lower.and hA.upper)
+      ((∀ ξ : E, lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A x ξ) ξ) ∧ ‖A x‖ ≤ Lam) ∧ x ∈ S :=
+    (ae_restrict_iff' Ω.isOpen.measurableSet).1 ((hA.lower.and hA.upper).and hS)
   set T : Set E := {x | x ∈ (Ω : Set E) →
-    (∀ ξ : E, lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A x ξ) ξ) ∧ ‖A x‖ ≤ Lam} with hT
+    ((∀ ξ : E, lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A x ξ) ξ) ∧ ‖A x‖ ≤ Lam) ∧ x ∈ S} with hT
   have h2 : z ∈ closure ((Ω : Set E) ∩ T) :=
     (Measure.dense_of_ae h1).open_subset_closure_inter Ω.isOpen hz
-  have h3 : ContinuousWithinAt A ((Ω : Set E) ∩ T) z := (hc z hz).mono inter_subset_left
+  have h3 : ContinuousWithinAt A ((Ω : Set E) ∩ T) z := hc.mono fun y hy ↦ (hy.2 hy.1).2
   refine ⟨fun ξ ↦ ?_, ?_⟩
   · refine ContinuousWithinAt.closure_le h2 continuousWithinAt_const
       ((h3.clm_apply continuousWithinAt_const).inner continuousWithinAt_const) fun y hy ↦ ?_
-    exact (hy.2 hy.1).1 ξ
+    exact (hy.2 hy.1).1.1 ξ
   · exact ContinuousWithinAt.closure_le h2 h3.norm continuousWithinAt_const fun y hy ↦
-      (hy.2 hy.1).2
+      (hy.2 hy.1).1.2
+
+/-- If the coefficients are continuous, then the ellipticity bounds hold at every point. -/
+theorem IsEllipticCoeff.of_continuousOn {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {Ω : Opens E} {A : E → E →L[ℝ] E}
+    {lam Lam : ℝ} (hA : IsEllipticCoeff Ω lam Lam A) (hc : ContinuousOn A Ω) {z : E} (hz : z ∈ Ω) :
+    (∀ ξ, lam * ‖ξ‖ ^ 2 ≤ inner ℝ (A z ξ) ξ) ∧ ‖A z‖ ≤ Lam :=
+  hA.of_continuousWithinAt (ae_restrict_mem Ω.isOpen.measurableSet) (hc z hz) hz
 
 /-- The size `K_F R^{1+α} + R^{2−d/q} ‖f‖_{L^q(B_R(x))}` of the data in the `C^{1,α}` estimate. -/
 def holderDataNorm (α KF : ℝ) (f : (𝔼 d) → ℝ) (q : ℝ≥0) (x : 𝔼 d) (R : ℝ) : ℝ :=
@@ -66,7 +78,7 @@ theorem holderDataNorm_nonneg {α KF : ℝ} (hKF : 0 ≤ KF) (f : (𝔼 d) → �
   positivity
 
 /-- For `α < 1` and small `θ`, the number `C θ²` is small with respect to `θ^{1+α}`. -/
-private theorem exists_mul_sq_le {α C θ₁ : ℝ} (hα1 : α < 1) (hC : 0 < C) (hθ₁ : 0 < θ₁) :
+theorem exists_mul_sq_le {α C θ₁ : ℝ} (hα1 : α < 1) (hC : 0 < C) (hθ₁ : 0 < θ₁) :
     ∃ θ, 0 < θ ∧ θ ≤ θ₁ ∧ C * θ ^ 2 ≤ θ ^ (1 + α) / 4 := by
   have h1α : 0 < 1 - α := by linarith
   set θ := min θ₁ ((1 / (4 * C)) ^ (1 / (1 - α))) with hθd
@@ -87,7 +99,7 @@ private theorem exists_mul_sq_le {α C θ₁ : ℝ} (hα1 : α < 1) (hC : 0 < C)
     _ = t / 4 := by field_simp
 
 /-- The size of the data of `u − ℓ` on the ball of radius `r = s R`, where `L = |∇ℓ|`. -/
-private theorem mul_data_le {α e s r R KA KF κ v B n L : ℝ} (hαe : α ≤ e) (hs0 : 0 < s)
+theorem mul_data_le {α e s r R KA KF κ v B n L : ℝ} (hαe : α ≤ e) (hs0 : 0 < s)
     (hs1 : s ≤ 1) (hR : 0 < R) (hrs : r = s * R) (hv : 0 ≤ v) (hn : 0 ≤ n) (hL : 0 ≤ L)
     (h1 : KA * r ^ α ≤ κ * s ^ α) (h2 : B * r ≤ κ * s ^ α) :
     r * (KF * r ^ α + KA * r ^ α * L + (r ^ e * n + r * v * (L * B))) ≤
@@ -122,9 +134,31 @@ private theorem mul_data_le {α e s r R KA KF κ v B n L : ℝ} (hαe : α ≤ e
       add_le_add (add_le_add a1.le a2) (add_le_add a3 a4)
     _ = _ := by ring
 
+/-- A Hölder condition at the center of a ball bounds the oscillation on smaller balls. -/
+theorem ae_norm_sub_le_of_holder_center {G : Type*} [NormedAddCommGroup G] {z : 𝔼 d} {g : (𝔼 d) → G}
+    {K : ℝ≥0} {α r R : ℝ} (hα : 0 < α) (hrR : r ≤ R)
+    (h : ∀ᵐ x ∂volume.restrict (ball z R), ‖g x - g z‖ ≤ K * dist x z ^ α) :
+    ∀ᵐ x ∂volume.restrict (ball z r), ‖g x - g z‖ ≤ K * r ^ α := by
+  filter_upwards [ae_restrict_of_ae_restrict_of_subset (ball_subset_ball hrR) h,
+    ae_restrict_mem measurableSet_ball] with x h1 hx
+  exact h1.trans (by gcongr; exact (mem_ball.1 hx).le)
+
+/-- A measurable function with bounded oscillation is in `L^p` of a ball. -/
+theorem memLp_of_ae_norm_sub_le {G : Type*} [NormedAddCommGroup G] {z : 𝔼 d} {g : (𝔼 d) → G}
+    {M r : ℝ} {p : ℝ≥0∞} (hg : AEStronglyMeasurable g (volume.restrict (ball z r)))
+    (h : ∀ᵐ x ∂volume.restrict (ball z r), ‖g x - g z‖ ≤ M) :
+    MemLp g p (volume.restrict (ball z r)) := by
+  have : IsFiniteMeasure (volume.restrict (ball z r)) :=
+    isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
+  refine MemLp.of_bound hg (‖g z‖ + M) ?_
+  filter_upwards [h] with x hx
+  calc ‖g x‖ = ‖g z + (g x - g z)‖ := by rw [add_sub_cancel]
+    _ ≤ _ := (norm_add_le _ _).trans (by gcongr)
+
 /-- **The approximation by affine functions improves.** Let `u` be a weak solution in `B_R(z)` with
 Hölder continuous `A` and `F`. There are `θ ∈ (0, 1)` and `C` such that for every `ε > 0` the
-improvement property holds on the balls of radius at most `σ R`, for a small `σ`. -/
+improvement property holds on the balls of radius at most `σ R`, for a small `σ`. The conditions on
+the oscillation of `A` and `F` are only used at the center `z`. -/
 theorem exists_improvesAffine_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1 : α < 1)
     {q : ℝ≥0} (hq : 1 < q) (hαq : α ≤ 1 - d / q) {lam : ℝ} (hlam : 0 < lam) (Lam : ℝ) {κ : ℝ}
     (hκ : 0 ≤ κ) :
@@ -132,11 +166,12 @@ theorem exists_improvesAffine_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα : 0 <
       ∀ (z : 𝔼 d) (R : ℝ) (A : (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d) (b F : (𝔼 d) → 𝔼 d) (f u : (𝔼 d) → ℝ)
       (KA KF : ℝ≥0) (B : ℝ), 0 < R → IsWeakSolution ⟨ball z R, isOpen_ball⟩ A b f F u →
       IsEllipticCoeff ⟨ball z R, isOpen_ball⟩ lam Lam A →
-      (∀ x ∈ ball z R, ∀ y ∈ ball z R, ‖A x - A y‖ ≤ KA * dist x y ^ α) → KA * R ^ α ≤ κ →
+      (∀ᵐ x ∂volume.restrict (ball z R), ‖A x - A z‖ ≤ KA * dist x z ^ α) → KA * R ^ α ≤ κ →
       AEStronglyMeasurable b (volume.restrict (ball z R)) →
       (∀ᵐ x ∂volume.restrict (ball z R), ‖b x‖ ≤ B) → 0 ≤ B → B * R ≤ κ →
       MemLp f q (volume.restrict (ball z R)) →
-      (∀ x ∈ ball z R, ∀ y ∈ ball z R, ‖F x - F y‖ ≤ KF * dist x y ^ α) →
+      AEStronglyMeasurable F (volume.restrict (ball z R)) →
+      (∀ᵐ x ∂volume.restrict (ball z R), ‖F x - F z‖ ≤ KF * dist x z ^ α) →
       ImprovesAffine 2 α θ ε (C * holderDataNorm α KF f q z R) (σ * R) z u := by
   have hd0 : (0 : ℝ) < d := by exact_mod_cast d.pos
   have hq0 : (0 : ℝ) < q := by exact_mod_cast zero_lt_one.trans hq
@@ -173,7 +208,7 @@ theorem exists_improvesAffine_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα : 0 <
   have hσα : σ ^ α = m := by
     rw [hσd, ← Real.rpow_mul hm0.le, one_div_mul_cancel hα.ne', Real.rpow_one]
   have hσ1 : σ ≤ 1 := Real.rpow_le_one hm0.le (min_le_left _ _) (by positivity)
-  refine ⟨σ, hσ, hσ1, fun z R A b F f u KA KF B hR hu hA hAh hKA hb hB hB0 hBR hf hFh
+  refine ⟨σ, hσ, hσ1, fun z R A b F f u KA KF B hR hu hA hAh hKA hb hB hB0 hBR hf hFmR hFh
     r c X l hr hrσ hX hX' ↦ ?_⟩
   set s := r / R with hs
   have hs0 : 0 < s := by positivity
@@ -194,23 +229,19 @@ theorem exists_improvesAffine_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα : 0 <
   have hΩ : (⟨ball z r, isOpen_ball⟩ : Opens (𝔼 d)) ≤ ⟨ball z R, isOpen_ball⟩ := hsub
   have hms := Measure.restrict_mono hsub (le_refl (volume : Measure (𝔼 d)))
   have hzR : z ∈ ball z R := mem_ball_self hR
-  obtain ⟨hlow, hup⟩ := hA.of_continuousOn (continuousOn_of_norm_sub_le hα hAh) hzR
+  obtain ⟨hlow, hup⟩ := hA.of_continuousWithinAt
+    (S := {x | ‖A x - A z‖ ≤ KA * dist x z ^ α}) hAh
+    (continuousWithinAt_of_norm_sub_le hα fun y hy ↦ hy) hzR
   have hrr : 0 ≤ r ^ α := by positivity
-  have hAz : ∀ x ∈ ball z r, ‖A x - A z‖ ≤ KA * r ^ α := fun x hx ↦
-    (hAh x (hsub hx) z hzR).trans (by gcongr; exact (mem_ball.1 hx).le)
-  have hFz : ∀ x ∈ ball z r, ‖F x - F z‖ ≤ KF * r ^ α := fun x hx ↦
-    (hFh x (hsub hx) z hzR).trans (by gcongr; exact (mem_ball.1 hx).le)
+  have hAz := ae_norm_sub_le_of_holder_center hα hrR hAh
+  have hFz := ae_norm_sub_le_of_holder_center hα hrR hFh
   have hfin : IsFiniteMeasure (volume.restrict (ball z r)) :=
     isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
   have hBr := ae_restrict_of_ae_restrict_of_subset hsub hB
   have hbr := hb.mono_measure hms
   have hfr := hf.mono_measure hms
-  have hF2 : MemLp F 2 (volume.restrict (ball z r)) := by
-    refine MemLp.of_bound (((continuousOn_of_norm_sub_le hα hFh).mono hsub).aestronglyMeasurable
-      measurableSet_ball) (‖F z‖ + KF * r ^ α) ?_
-    filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
-    calc ‖F x‖ = ‖F z + (F x - F z)‖ := by rw [add_sub_cancel]
-      _ ≤ _ := (norm_add_le _ _).trans (by gcongr; exact hFz x hx)
+  have hF2 : MemLp F 2 (volume.restrict (ball z r)) :=
+    memLp_of_ae_norm_sub_le (hFmR.mono_measure hms) hFz
   have hfl : LocallyIntegrableOn f (ball z r) :=
     IntegrableOn.locallyIntegrableOn (hfr.integrable (by exact_mod_cast hq.le))
   set ξ := (InnerProductSpace.toDual ℝ (𝔼 d)).symm l with hξ
@@ -221,12 +252,12 @@ theorem exists_improvesAffine_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα : 0 <
   set Φ := KF * r ^ α + KA * r ^ α * ‖l‖ with hΦ
   have hΦ0 : 0 ≤ Φ := by positivity
   have hFb : ∀ᵐ x ∂volume.restrict (ball z r), ‖F x - A x ξ - (F z - A z ξ)‖ ≤ Φ := by
-    filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
+    filter_upwards [hAz, hFz] with x hxA hxF
     have h1 : F x - A x ξ - (F z - A z ξ) = F x - F z - (A x - A z) ξ := by
       rw [sub_apply]
       abel
     rw [h1, hΦ, ← hξl]
-    exact (norm_sub_le _ _).trans (add_le_add (hFz x hx) ((A x - A z).le_of_opNorm_le (hAz x hx) _))
+    exact (norm_sub_le _ _).trans (add_le_add hxF ((A x - A z).le_of_opNorm_le hxA _))
   have hFm : AEStronglyMeasurable (fun x ↦ F x - A x ξ - (F z - A z ξ))
       (volume.restrict (ball z r)) :=
     (hF2.aestronglyMeasurable.sub ((hA.mono hΩ).aestronglyMeasurable.apply_continuousLinearMap
@@ -284,8 +315,7 @@ theorem exists_improvesAffine_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα : 0 <
     calc KA * r ^ α + B * r ≤ 2 * κ * s ^ α := by linarith
       _ ≤ _ := by gcongr
   obtain ⟨c', l', hcl⟩ := hdec z r A (A z) b _ _ _ B (KA * r ^ α) X δ hr hw (hA.mono hΩ) hlow hup
-    (by filter_upwards [ae_restrict_mem measurableSet_ball] with x hx using hAz x hx)
-    (by positivity) hbr hBr hB0 (o3.trans (mul_le_of_le_one_right (by positivity) hsm1))
+    hAz (by positivity) hbr hBr hB0 (o3.trans (mul_le_of_le_one_right (by positivity) hsm1))
     (hfr.sub hlbq) (.of_bound hFm _ hFb) hX (by positivity) hX' hdata
   refine ⟨c + c', l + l', ?_⟩
   have h1 : (fun y ↦ u y - (c + c' + (l + l') (y - z))) =
@@ -326,6 +356,66 @@ theorem exists_improvesAffine_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα : 0 <
     _ ≤ t / 4 * X + t / 4 * X + P * (ε * (σ * R * ‖l‖) + C * D * H) := by gcongr
     _ = _ := by ring
 
+/-- **Approximation by affine functions at one point.** Let `u` be a weak solution in `B_R(z)`,
+where `A` and `F` satisfy the Hölder condition at the center `z` almost everywhere. Then there is an
+affine function which approximates `u` with the error
+`C (X + K_F R^{1+α} + R^{2−d/q} ‖f‖_{L^q}) (r/(σR))^{1+α}` in the square mean over `B_r(z)` for all
+`r ≤ σ R`, where `X` is the square mean of `u` over
+`B_{σR}(z)`. -/
+theorem exists_affine_approx_of_isWeakSolution (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1 : α < 1)
+    {q : ℝ≥0} (hq : 1 < q) (hαq : α ≤ 1 - d / q) {lam : ℝ} (hlam : 0 < lam) (Lam κ : ℝ) :
+    ∃ σ C : ℝ, 0 < σ ∧ σ ≤ 1 ∧ 0 < C ∧
+      ∀ (z : 𝔼 d) (R : ℝ) (A : (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d) (b F : (𝔼 d) → 𝔼 d) (f u : (𝔼 d) → ℝ)
+      (KA KF : ℝ≥0) (B X : ℝ), 0 < R → IsWeakSolution ⟨ball z R, isOpen_ball⟩ A b f F u →
+      IsEllipticCoeff ⟨ball z R, isOpen_ball⟩ lam Lam A →
+      (∀ᵐ x ∂volume.restrict (ball z R), ‖A x - A z‖ ≤ KA * dist x z ^ α) → KA * R ^ α ≤ κ →
+      AEStronglyMeasurable b (volume.restrict (ball z R)) →
+      (∀ᵐ x ∂volume.restrict (ball z R), ‖b x‖ ≤ B) → 0 ≤ B → B * R ≤ κ →
+      MemLp f q (volume.restrict (ball z R)) →
+      AEStronglyMeasurable F (volume.restrict (ball z R)) →
+      (∀ᵐ x ∂volume.restrict (ball z R), ‖F x - F z‖ ≤ KF * dist x z ^ α) → 0 ≤ X →
+      eLpNorm u 2 ((euclidean d).avgMeasure z (σ * R)) ≤ ENNReal.ofReal X →
+      ∃ (c : ℝ) (l : (𝔼 d) →L[ℝ] ℝ), ∀ r, 0 < r → r ≤ σ * R →
+        eLpNorm (fun y ↦ u y - (c + l (y - z))) 2 ((euclidean d).avgMeasure z r) ≤
+          ENNReal.ofReal (C * (X + holderDataNorm α KF f q z R) * (r / (σ * R)) ^ (1 + α)) := by
+  obtain ⟨θ, C₁, hθ, hθ1, hC₁, himp⟩ := exists_improvesAffine_of_isWeakSolution d hα hα1 hq hαq
+    hlam Lam (abs_nonneg κ)
+  obtain ⟨ε₀, C₂, hε₀, hC₂, hiter⟩ := exists_affine_iteration (d : ℕ) one_le_two hα hθ hθ1
+  obtain ⟨σ, hσ, hσ1, himp⟩ := himp ε₀ hε₀
+  obtain ⟨C₃, hC₃, hcamp⟩ := (affineSpace (d : ℕ) one_le_two).existsUnique_approximation one_le_two
+    (by positivity : (0 : ℝ) ≤ 1 + α) (by linarith : (1 : ℝ) < 1 + α)
+  refine ⟨σ, C₃ * (C₂ * (1 + C₁)), hσ, hσ1, by positivity,
+    fun z R A b F f u KA KF B X hR hu hA hAh hKA hb hB hB0 hBR hf hFm hFh hX hXu ↦ ?_⟩
+  have hρ0 : 0 < σ * R := by positivity
+  have h1 := himp z R A b F f u KA KF B hR hu hA hAh (hKA.trans (le_abs_self κ)) hb hB hB0
+    (hBR.trans (le_abs_self κ)) hf hFm hFh
+  set H := holderDataNorm α KF f q z R with hH
+  have hH0 : 0 ≤ H := holderDataNorm_nonneg KF.coe_nonneg f q z hR.le
+  have h2 := hiter z ε₀ _ _ X u hε₀.le le_rfl (by positivity) hρ0 hX h1 hXu
+  obtain ⟨p, ⟨hp, hpu⟩, -⟩ := hcamp z (σ * R) (C₂ * ((1 + C₁) * (X + H))) u hρ0 (by positivity)
+      fun r hr hrρ ↦ by
+    obtain ⟨c, l, hcl⟩ := h2 r hr hrρ
+    refine ⟨affineFun (d : ℕ) (c - l z, l), mem_affineSpace.2 ⟨_, rfl⟩, ?_⟩
+    have h3 : u - affineFun (d : ℕ) (c - l z, l) = fun y ↦ u y - (c + l (y - z)) := by
+      ext y
+      simp only [Pi.sub_apply, affineFun_apply, map_sub]
+      ring
+    rw [h3]
+    refine hcl.trans (ENNReal.ofReal_le_ofReal ?_)
+    refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ?_ hC₂.le) (by positivity)
+    have : 0 ≤ H + C₁ * X := by positivity
+    linarith
+  obtain ⟨w, rfl⟩ := mem_affineSpace.1 hp
+  refine ⟨w.1 + w.2 z, w.2, fun r hr hrρ ↦ ?_⟩
+  have h3 : (fun y ↦ u y - (w.1 + w.2 z + w.2 (y - z))) = u - affineFun (d : ℕ) w := by
+    ext y
+    simp only [Pi.sub_apply, affineFun_apply, map_sub]
+    ring
+  rw [h3]
+  refine (hpu r hr hrρ).trans_eq ?_
+  congr 1
+  ring
+
 /-- **Interior `C^{1,α}` estimate.** Let `u` be a weak solution of `−∇·(A ∇u) + b·∇u = f − ∇·F` in
 `B_R(x₀)`, where `A` is elliptic, `A` and `F` are Hölder continuous with the exponent `α ∈ (0, 1)`,
 `b` is bounded, and `f ∈ L^q` with `α ≤ 1 − d/q`. Then `u` has a representative `v` of class `C^1`
@@ -350,16 +440,12 @@ theorem exists_contDiffOn_of_isWeakSolution_of_holder (d : ℕ+) {α : ℝ≥0} 
             (dist x y / R) ^ (α : ℝ) := by
   have hα' : (0 : ℝ) < α := by exact_mod_cast hα
   have hα1' : (α : ℝ) < 1 := by exact_mod_cast hα1
-  obtain ⟨θ, C₁, hθ, hθ1, hC₁, himp⟩ := exists_improvesAffine_of_isWeakSolution d hα' hα1' hq hαq
-    hlam Lam (abs_nonneg κ)
-  obtain ⟨ε₀, C₂, hε₀, hC₂, hiter⟩ := exists_affine_iteration (d : ℕ) one_le_two hα' hθ hθ1
-  obtain ⟨σ, hσ, hσ1, himp⟩ := himp ε₀ hε₀
-  obtain ⟨C₃, hC₃, hcamp⟩ := (affineSpace (d : ℕ) one_le_two).existsUnique_approximation one_le_two
-    (by positivity : (0 : ℝ) ≤ 1 + α) (by linarith : (1 : ℝ) < 1 + α)
+  obtain ⟨σ, C₃, hσ, hσ1, hC₃, hpt⟩ := exists_affine_approx_of_isWeakSolution d hα' hα1' hq hαq
+    hlam Lam κ
   obtain ⟨C₄, hC₄, hrep⟩ := exists_contDiffOn_of_affine_approx (d : ℕ) one_le_two hα'
   set D : ℝ := (2 / σ) ^ (d : ℕ) with hD
   have hD0 : 0 < D := by positivity
-  set C₅ := C₃ * (C₂ * (D + C₁)) with hC₅
+  set C₅ := C₃ * (D + 1) with hC₅
   have hC₅0 : 0 < C₅ := by positivity
   refine ⟨2 / σ * (C₄ * (D + C₅)) * (1 + (2 / σ) ^ (α : ℝ)), by positivity,
     fun x₀ R A b F f u KA KF B hR hu hA hAh hKA hb hB hB0 hBR hf hFh ↦ ?_⟩
@@ -422,50 +508,24 @@ theorem exists_contDiffOn_of_isWeakSolution_of_holder (d : ℕ+) {α : ℝ≥0} 
     have hm := Measure.restrict_mono (hsub z hz) (le_refl (volume : Measure (𝔼 d)))
     have hRα : (R / 2) ^ (α : ℝ) ≤ R ^ (α : ℝ) :=
       Real.rpow_le_rpow hR2.le (by linarith) hα'.le
-    have h1 := himp z (R / 2) A b F f u KA KF B hR2 (hu.mono hΩ) (hA.mono hΩ)
-      (fun x hx y hy ↦ by
+    obtain ⟨c, l, hcl⟩ := hpt z (R / 2) A b F f u KA KF B (D * a) hR2 (hu.mono hΩ) (hA.mono hΩ)
+      ((ae_restrict_iff' measurableSet_ball).2 <| .of_forall fun x hx ↦ by
         rw [← dist_eq_norm]
-        exact hAh.dist_le (hsub z hz hx) (hsub z hz hy))
-      ((mul_le_mul_of_nonneg_left hRα KA.coe_nonneg).trans (hKA.trans (le_abs_self κ)))
+        exact hAh.dist_le (hsub z hz hx) (hSR hz))
+      ((mul_le_mul_of_nonneg_left hRα KA.coe_nonneg).trans hKA)
       (hb.mono_measure hm) (ae_restrict_of_ae_restrict_of_subset (hsub z hz) hB) hB0
-      ((mul_le_mul_of_nonneg_left (by linarith) hB0).trans (hBR.trans (le_abs_self κ)))
-      (hf.mono_measure hm) (fun x hx y hy ↦ by
+      ((mul_le_mul_of_nonneg_left (by linarith) hB0).trans hBR) (hf.mono_measure hm)
+      (((hFh.continuousOn hα).aestronglyMeasurable measurableSet_ball).mono_measure hm)
+      ((ae_restrict_iff' measurableSet_ball).2 <| .of_forall fun x hx ↦ by
         rw [← dist_eq_norm]
-        exact hFh.dist_le (hsub z hz hx) (hsub z hz hy))
-    have hHz0 := holderDataNorm_nonneg (α := (α : ℝ)) KF.coe_nonneg f q z hR2.le
-    have h2 := hiter z ε₀ _ ρ (D * a) u hε₀.le le_rfl (by positivity) hρ0 (by positivity) h1
-      (hXz z hz)
-    obtain ⟨p, ⟨hp, hpu⟩, -⟩ := hcamp z ρ (C₂ * (D + C₁) * N) u hρ0 (by positivity)
-        fun r hr hrρ ↦ by
-      obtain ⟨c, l, hcl⟩ := h2 r hr hrρ
-      refine ⟨affineFun (d : ℕ) (c - l z, l), mem_affineSpace.2 ⟨_, rfl⟩, ?_⟩
-      have h3 : u - affineFun (d : ℕ) (c - l z, l) = fun y ↦ u y - (c + l (y - z)) := by
-        ext y
-        simp only [Pi.sub_apply, affineFun_apply, map_sub]
-        ring
-      rw [h3]
-      refine hcl.trans (ENNReal.ofReal_le_ofReal ?_)
-      refine mul_le_mul_of_nonneg_right ?_ (by positivity)
-      rw [mul_assoc]
-      refine mul_le_mul_of_nonneg_left ?_ hC₂.le
-      calc D * a + C₁ * holderDataNorm α KF f q z (R / 2) ≤ D * a + C₁ * H := by
-            gcongr
-            exact hHz z hz
-        _ ≤ D * a + C₁ * H + (D * H + C₁ * a) := by
-            have : 0 ≤ D * H + C₁ * a := by positivity
-            linarith
-        _ = _ := by rw [hN]; ring
-    obtain ⟨w, rfl⟩ := mem_affineSpace.1 hp
-    refine ⟨w.1 + w.2 z, w.2, fun r hr hrρ ↦ ?_⟩
-    have h3 : (fun y ↦ u y - (w.1 + w.2 z + w.2 (y - z))) = u - affineFun (d : ℕ) w := by
-      ext y
-      simp only [Pi.sub_apply, affineFun_apply, map_sub]
-      ring
-    rw [h3]
-    refine (hpu r hr hrρ).trans_eq ?_
-    rw [hC₅]
-    congr 1
-    ring
+        exact hFh.dist_le (hsub z hz hx) (hSR hz)) (by positivity) (hXz z hz)
+    refine ⟨c, l, fun r hr hrρ ↦ (hcl r hr hrρ).trans (ENNReal.ofReal_le_ofReal ?_)⟩
+    refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+    rw [hC₅, mul_assoc]
+    refine mul_le_mul_of_nonneg_left ?_ hC₃.le
+    calc D * a + holderDataNorm α KF f q z (R / 2) ≤ D * a + H := by gcongr; exact hHz z hz
+      _ ≤ D * a + H + (D * H + a) := le_add_of_nonneg_right (by positivity)
+      _ = _ := by rw [hN]; ring
   choose! c l hcl using happ
   have happrox : IsAffineApprox 2 α ρ (C₅ * N) S u c l := hcl
   obtain ⟨hc1, hfd, hb1, hb2⟩ := hrep S ρ (C₅ * N) (D * a) u c l isOpen_ball hρ0 (by positivity)

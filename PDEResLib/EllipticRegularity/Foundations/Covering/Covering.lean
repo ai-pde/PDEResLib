@@ -106,13 +106,14 @@ lemma exists_mem_maximalCubes {good : Set X → Prop} {x : X}
   have hPQ := (D.subset_or_disjoint j _ hj.le Q hQ P hP).resolve_right hQP
   exact Nat.find_min hx hj ⟨Q, hQ, hgQ, hPQ hxP⟩
 
-/-- If `x` lies in a cube in which `E` has density `> δ`, while `Q₀` has density `≤ δ`, then `x`
-lies in a cube `P ⊆ F` in which `E` has density `≤ δ`: the parent of the largest such cube. -/
-lemma exists_good_of_bad {E F : Set X} {δ : ℝ≥0∞} (hEtop : E ⊆ D.top)
+/-- If `x` lies in a cube in which `E` has density `> δ`, while `Q₀` has density `≤ δ`, and the
+parents of all such cubes have the property `S`, then `x` lies in a cube with the property `S` in
+which `E` has density `≤ δ`: the parent of the largest such cube. -/
+lemma exists_of_bad {E : Set X} {S : Set X → Prop} {δ : ℝ≥0∞} (hEtop : E ⊆ D.top)
     (hsmall : μ E ≤ δ * μ D.top)
-    (hpred : ∀ k, ∀ Q ∈ D.cubes (k + 1), δ * μ Q < μ (E ∩ Q) → D.parent Q ⊆ F) {x : X}
+    (hpred : ∀ k, ∀ Q ∈ D.cubes (k + 1), δ * μ Q < μ (E ∩ Q) → S (D.parent Q)) {x : X}
     (k : ℕ) : ∀ Q ∈ D.cubes k, x ∈ Q → δ * μ Q < μ (E ∩ Q) →
-      ∃ j, ∃ P ∈ D.cubes j, (P ⊆ F ∧ μ (E ∩ P) ≤ δ * μ P) ∧ x ∈ P := by
+      ∃ j, ∃ P ∈ D.cubes j, (S P ∧ μ (E ∩ P) ≤ δ * μ P) ∧ x ∈ P := by
   induction k with
   | zero =>
     intro Q hQ _ hbad
@@ -128,25 +129,33 @@ lemma exists_good_of_bad {E F : Set X} {δ : ℝ≥0∞} (hEtop : E ⊆ D.top)
     · exact ⟨k, _, hpar, ⟨hpred k Q hQ hbad, hgood⟩, hxpar⟩
     · exact ih _ hpar hxpar (not_le.1 hgood)
 
-end DyadicSystem
+/-- If `x` lies in a cube in which `E` has density `> δ`, while `Q₀` has density `≤ δ`, then `x`
+lies in a cube `P ⊆ F` in which `E` has density `≤ δ`: the parent of the largest such cube. -/
+lemma exists_good_of_bad {E F : Set X} {δ : ℝ≥0∞} (hEtop : E ⊆ D.top)
+    (hsmall : μ E ≤ δ * μ D.top)
+    (hpred : ∀ k, ∀ Q ∈ D.cubes (k + 1), δ * μ Q < μ (E ∩ Q) → D.parent Q ⊆ F) {x : X}
+    (k : ℕ) : ∀ Q ∈ D.cubes k, x ∈ Q → δ * μ Q < μ (E ∩ Q) →
+      ∃ j, ∃ P ∈ D.cubes j, (P ⊆ F ∧ μ (E ∩ P) ≤ δ * μ P) ∧ x ∈ P :=
+  D.exists_of_bad (S := fun P ↦ P ⊆ F) hEtop hsmall hpred k
 
-/-- **The Krylov–Safonov covering lemma.** -/
-theorem measure_le_mul_of_dyadic {X : Type*} [MeasurableSpace X] {μ : Measure X}
-    (D : DyadicSystem X μ) {E F : Set X} (hE : MeasurableSet E)
-    (hEF : E ⊆ F) (hF0 : F ⊆ D.top) {δ : ℝ} (hδ1 : δ < 1)
-    (hsmall : μ E ≤ ENNReal.ofReal δ * μ D.top)
-    (hpred : ∀ k, ∀ Q ∈ D.cubes (k + 1), ENNReal.ofReal δ * μ Q < μ (E ∩ Q) → D.parent Q ⊆ F) :
-    μ E ≤ ENNReal.ofReal δ * μ F := by
+/-- **The Calderón–Zygmund covering by parents.** Let `E ⊆ Q₀` have density `≤ δ < 1` in `Q₀`, and
+let the parent of every cube in which `E` has density `> δ` have the property `S`. Then the measure
+of `E` is at most `δ` times that of the union of the maximal cubes with the property `S` in which
+`E` has density `≤ δ`. -/
+theorem measure_le_mul_sUnion_maximalCubes {E : Set X} (hE : MeasurableSet E) (hEtop : E ⊆ D.top)
+    {S : Set X → Prop} {δ : ℝ} (hδ1 : δ < 1) (hsmall : μ E ≤ ENNReal.ofReal δ * μ D.top)
+    (hpred : ∀ k, ∀ Q ∈ D.cubes (k + 1), ENNReal.ofReal δ * μ Q < μ (E ∩ Q) → S (D.parent Q)) :
+    μ E ≤ ENNReal.ofReal δ *
+      μ (⋃₀ D.maximalCubes fun P ↦ S P ∧ μ (E ∩ P) ≤ ENNReal.ofReal δ * μ P) := by
   set δ' := ENNReal.ofReal δ
-  -- `𝓖`: the maximal cubes `P ⊆ F` in which `E` has density `≤ δ`
-  set 𝓖 := D.maximalCubes fun P ↦ P ⊆ F ∧ μ (E ∩ P) ≤ δ' * μ P
-  have hcount := D.countable_maximalCubes fun P ↦ P ⊆ F ∧ μ (E ∩ P) ≤ δ' * μ P
+  set 𝓖 := D.maximalCubes fun P ↦ S P ∧ μ (E ∩ P) ≤ δ' * μ P
+  have hcount := D.countable_maximalCubes fun P ↦ S P ∧ μ (E ∩ P) ≤ δ' * μ P
   -- a.e. point of `E` lies in a cube of `𝓖`
   have hcover : ∀ᵐ x ∂μ.restrict E, x ∈ ⋃₀ 𝓖 := by
-    filter_upwards [D.density E hE (hEF.trans hF0)] with x hx
+    filter_upwards [D.density E hE hEtop] with x hx
     obtain ⟨k, Q, hQ, hxQ, hbad⟩ := hx δ hδ1
     obtain ⟨P, hP, hxP⟩ := D.exists_mem_maximalCubes
-      (D.exists_good_of_bad (hEF.trans hF0) hsmall hpred k Q hQ hxQ hbad)
+      (D.exists_of_bad hEtop hsmall hpred k Q hQ hxQ hbad)
     exact ⟨P, hP, hxP⟩
   rw [ae_restrict_iff' hE] at hcover
   calc μ E ≤ μ (⋃ P ∈ 𝓖, E ∩ P) := by
@@ -159,8 +168,19 @@ theorem measure_le_mul_of_dyadic {X : Type*} [MeasurableSpace X] {μ : Measure X
     _ = δ' * μ (⋃₀ 𝓖) := by
         rw [ENNReal.tsum_mul_left, measure_sUnion hcount (D.pairwise_disjoint_maximalCubes _)
           fun _ ↦ D.measurableSet_of_mem_maximalCubes]
-    _ ≤ δ' * μ F := by
-        gcongr
-        exact Set.sUnion_subset fun P ⟨_, _, ⟨h, _⟩, _⟩ ↦ h
+
+end DyadicSystem
+
+/-- **The Krylov–Safonov covering lemma.** -/
+theorem measure_le_mul_of_dyadic {X : Type*} [MeasurableSpace X] {μ : Measure X}
+    (D : DyadicSystem X μ) {E F : Set X} (hE : MeasurableSet E)
+    (hEF : E ⊆ F) (hF0 : F ⊆ D.top) {δ : ℝ} (hδ1 : δ < 1)
+    (hsmall : μ E ≤ ENNReal.ofReal δ * μ D.top)
+    (hpred : ∀ k, ∀ Q ∈ D.cubes (k + 1), ENNReal.ofReal δ * μ Q < μ (E ∩ Q) → D.parent Q ⊆ F) :
+    μ E ≤ ENNReal.ofReal δ * μ F :=
+  (D.measure_le_mul_sUnion_maximalCubes (S := fun P ↦ P ⊆ F) hE (hEF.trans hF0) hδ1 hsmall
+    hpred).trans (by
+      gcongr
+      exact Set.sUnion_subset fun P ⟨_, _, ⟨h, _⟩, _⟩ ↦ h)
 
 end EllipticRegularity

@@ -1,4 +1,5 @@
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.QuadraticDecay
+import PDEResLib.EllipticRegularity.Elliptic.Schauder.Representative
 
 /-!
 # The interior `C^{2,α}` estimate for equations in non-divergence form
@@ -22,6 +23,9 @@ Hölder bound of `D²u` is assumed.
 * `quadPoly_eq_taylor_of_approx`: an approximating polynomial of degree two of a `C²` function is
   its Taylor polynomial.
 * `exists_hessian_sub_le_of_approx`: comparison of the second differentials at two points.
+* `exists_quadratic_coeff_le_within`, `quadPoly_eq_taylor_of_approx_within`,
+  `exists_hessian_sub_le_of_approx_within`: the versions for averages over a domain.
+* `abs_hessianTrace_frozen_sub_le`, `frozen_data_le`: the error of freezing the coefficients.
 * `exists_local_hessian_estimate`: the estimate at one point, by the bounds of the derivatives.
 * `exists_hessian_bound`: the interior bound of the second derivatives.
 * `exists_hessian_holder_estimate`: the **interior `C^{2,α}` estimate**.
@@ -128,30 +132,133 @@ theorem quadPoly_eq_taylor_of_approx {s : ℝ≥0∞} (hs : 1 ≤ s) {α : ℝ} 
   exact ⟨sub_eq_zero.1 (abs_nonpos_iff.1 h1), sub_eq_zero.1 (norm_le_zero_iff.1 h2),
     sub_eq_zero.1 (norm_le_zero_iff.1 h3)⟩
 
-/-- **Comparison of the second differentials.** If polynomials of degree two approximate `u` at two
-points `z` and `w` with the averaged error `M (r/ρ)^{2+α}`, then their quadratic parts differ by at
-most `C M ρ^{-2} (|z − w|/ρ)^α`. -/
-theorem exists_hessian_sub_le_of_approx (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s) (α : ℝ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (z w : 𝔼 d) (ρ M c c' : ℝ) (l l' : (𝔼 d) →L[ℝ] ℝ)
-      (B B' : (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ) (u : (𝔼 d) → ℝ), 0 < ρ → 0 ≤ M →
-      (∀ v v', B v v' = B v' v) → (∀ v v', B' v v' = B' v' v) →
-      (∀ r, 0 < r → r ≤ ρ → eLpNorm (u - quadPoly z c l B) s ((euclidean d).avgMeasure z r) ≤
-        ENNReal.ofReal (M * (r / ρ) ^ (2 + α))) →
-      (∀ r, 0 < r → r ≤ ρ → eLpNorm (u - quadPoly w c' l' B') s ((euclidean d).avgMeasure w r) ≤
-        ENNReal.ofReal (M * (r / ρ) ^ (2 + α))) →
+/-- The version of `quadPoly_eq_taylor_of_approx` for averages over the intersection with a domain
+`Ω` which contains a neighborhood of `z`. -/
+theorem quadPoly_eq_taylor_of_approx_within {s : ℝ≥0∞} (hs : 1 ≤ s) {α : ℝ} (hα : 0 < α)
+    {U Ω : Set (𝔼 d)} (hU : IsOpen U) (hUΩ : U ⊆ Ω) {u : (𝔼 d) → ℝ} (hu : ContDiffOn ℝ 2 u U)
+    {z : 𝔼 d} (hz : z ∈ U) {ρ M c : ℝ} {l : (𝔼 d) →L[ℝ] ℝ} {B : (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ}
+    (hρ : 0 < ρ) (hM : 0 ≤ M) (hB : ∀ v v', B v v' = B v' v)
+    (h : ∀ r, 0 < r → r ≤ ρ → eLpNorm (u - quadPoly z c l B) s
+      (((euclidean d).avgMeasure z r).restrict Ω) ≤ ENNReal.ofReal (M * (r / ρ) ^ (2 + α))) :
+    c = u z ∧ l = fderiv ℝ u z ∧ B = fderiv ℝ (fderiv ℝ u) z := by
+  obtain ⟨δ, hδ, hδU⟩ := Metric.isOpen_iff.1 hU z hz
+  have hm : 0 < min δ ρ := lt_min hδ hρ
+  refine quadPoly_eq_taylor_of_approx hs hα hU hu hz hm (M := M * (min δ ρ / ρ) ^ (2 + α))
+    (by positivity) hB fun r hr hrm ↦ ?_
+  have h1 : ((euclidean d).avgMeasure z r).restrict Ω = (euclidean d).avgMeasure z r := by
+    refine Measure.restrict_eq_self_of_ae_mem ?_
+    rw [CylinderGeometry.ae_avgMeasure_iff _ hr]
+    filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
+    exact hUΩ (hδU (ball_subset_ball (hrm.trans (min_le_left _ _)) hx))
+  have h2 := h r hr (hrm.trans (min_le_right _ _))
+  rw [h1] at h2
+  refine h2.trans_eq ?_
+  rw [mul_assoc, ← Real.mul_rpow (by positivity) (by positivity)]
+  congr 3
+  field_simp
+
+/-- **The coefficients of a polynomial of degree two** are bounded by its average over
+`B_r(z) ∩ Ω`. -/
+theorem exists_quadratic_coeff_le_within (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s) {η : ℝ} (hη : 0 < η)
+    (hη1 : η ≤ 1) :
+    ∃ K : ℝ, 0 < K ∧ ∀ (Ω S : Set (𝔼 d)) (ρ : ℝ), HasInteriorBalls η ρ Ω S → ∀ z ∈ S,
+      ∀ (r c : ℝ) (l : (𝔼 d) →L[ℝ] ℝ) (B : (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ), 0 < r → r ≤ ρ →
+      (∀ v w, B v w = B w v) →
+      ENNReal.ofReal (max |c| (max (r * ‖l‖) (r ^ 2 * ‖B‖))) ≤ ENNReal.ofReal K *
+        eLpNorm (quadPoly z c l B) s (((euclidean d).avgMeasure z r).restrict Ω) := by
+  obtain ⟨K, hK0, hK⟩ := exists_quadratic_coeff_le d hs
+  refine ⟨4 / η ^ 2 * (K * (1 / η) ^ (d : ℝ)), by positivity,
+    fun Ω S ρ hΩ z hz r c l B hr hrρ hB ↦ ?_⟩
+  obtain ⟨m, hm⟩ := hΩ z hz r hr hrρ
+  have hr' : 0 < η * r := by positivity
+  have hmz : ‖m - z‖ ≤ r := (mem_ball_iff_norm.1 (hm (mem_ball_self hr')).1).le
+  set f := quadPoly z c l B with hf
+  have h1 := hK m (η * r) (f m) (l + B (m - z)) B hr' hB
+  rw [← quadPoly_eq_quadPoly hB m] at h1
+  have h3 : (((euclidean d).avgMeasure m (η * r)).restrict Ω) =
+      (euclidean d).avgMeasure m (η * r) := by
+    refine Measure.restrict_eq_self_of_ae_mem ?_
+    rw [CylinderGeometry.ae_avgMeasure_iff _ hr']
+    filter_upwards [ae_restrict_mem measurableSet_ball] with x hx using (hm hx).2
+  have h4 := CylinderGeometry.eLpNorm_restrict_avgMeasure_le_of_subset (G := euclidean d) hs hr'
+    (mul_le_of_le_one_left hr.le hη1) (hm.trans inter_subset_left) Ω f
+  have h5 : r / (η * r) = 1 / η := by field_simp
+  rw [h3, h5] at h4
+  set N := max |f m| (max (η * r * ‖l + B (m - z)‖) ((η * r) ^ 2 * ‖B‖)) with hN
+  have h6 : max |c| (max (r * ‖l‖) (r ^ 2 * ‖B‖)) ≤ 4 / η ^ 2 * N := by
+    have a1 : |f m| ≤ N := le_max_left _ _
+    have a2 : η * r * ‖l + B (m - z)‖ ≤ N := (le_max_left _ _).trans (le_max_right _ _)
+    have a3 : (η * r) ^ 2 * ‖B‖ ≤ N := (le_max_right _ _).trans (le_max_right _ _)
+    have hN0 : 0 ≤ N := (abs_nonneg _).trans a1
+    have hη2 : η ^ 2 ≤ 1 := pow_le_one₀ hη.le hη1
+    have a4 : r ^ 2 * ‖B‖ ≤ N / η ^ 2 := by
+      rw [le_div_iff₀ (by positivity)]
+      linarith
+    have a5 : r * ‖l + B (m - z)‖ ≤ N / η ^ 2 := by
+      have : r * ‖l + B (m - z)‖ ≤ N / η := by
+        rw [le_div_iff₀ hη]
+        linarith
+      refine this.trans ?_
+      gcongr
+      rw [pow_two]
+      exact mul_le_of_le_one_left hη.le hη1
+    have a6 : N ≤ N / η ^ 2 := le_div_self hN0 (by positivity) hη2
+    have a7 : r * ‖l‖ ≤ 2 * (N / η ^ 2) := by
+      have b1 : ‖l‖ ≤ ‖l + B (m - z)‖ + ‖B (m - z)‖ := by
+        simpa using norm_sub_le (l + B (m - z)) (B (m - z))
+      have b2 : ‖B (m - z)‖ ≤ ‖B‖ * r := (B.le_opNorm _).trans (by gcongr)
+      calc r * ‖l‖ ≤ r * (‖l + B (m - z)‖ + ‖B‖ * r) := by gcongr; linarith
+        _ = r * ‖l + B (m - z)‖ + r ^ 2 * ‖B‖ := by ring
+        _ ≤ _ := by linarith
+    have a8 : |c| ≤ 4 * (N / η ^ 2) := by
+      have b1 := abs_quadPoly_le (z := z) (c := 0) (l := l) (B := B) hmz
+      have b2 : c = f m - quadPoly z 0 l B m := by
+        simp only [hf, quadPoly]
+        ring
+      have b3 := abs_sub (f m) (quadPoly z 0 l B m)
+      rw [← b2] at b3
+      rw [abs_zero, zero_add] at b1
+      linarith
+    have a9 : 4 / η ^ 2 * N = 4 * (N / η ^ 2) := by ring
+    rw [a9]
+    exact max_le a8 (max_le (by linarith) (by linarith))
+  calc ENNReal.ofReal (max |c| (max (r * ‖l‖) (r ^ 2 * ‖B‖))) ≤
+        ENNReal.ofReal (4 / η ^ 2) * ENNReal.ofReal N := by
+        rw [← ENNReal.ofReal_mul (by positivity)]
+        exact ENNReal.ofReal_le_ofReal h6
+    _ ≤ ENNReal.ofReal (4 / η ^ 2) * (ENNReal.ofReal K * (ENNReal.ofReal ((1 / η) ^ (d : ℝ)) *
+          eLpNorm f s (((euclidean d).avgMeasure z r).restrict Ω))) := by
+        gcongr
+        exact h1.trans (by gcongr; exact h4)
+    _ = _ := by
+        rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul hK0.le]
+        ring
+
+/-- **Comparison of the second differentials** for averages over a domain. If polynomials of degree
+two approximate `u` at two points `z` and `w` with the averaged error `M (r/ρ)^{2+α}`, then their
+quadratic parts differ by at most `C M ρ^{-2} (|z − w|/ρ)^α`. -/
+theorem exists_hessian_sub_le_of_approx_within (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s) (α : ℝ) {η : ℝ}
+    (hη : 0 < η) (hη1 : η ≤ 1) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (Ω S : Set (𝔼 d)) (z w : 𝔼 d) (ρ M c c' : ℝ) (l l' : (𝔼 d) →L[ℝ] ℝ)
+      (B B' : (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ) (u : (𝔼 d) → ℝ), HasInteriorBalls η ρ Ω S → z ∈ S →
+      w ∈ S → 0 < ρ → 0 ≤ M → (∀ v v', B v v' = B v' v) → (∀ v v', B' v v' = B' v' v) →
+      (∀ r, 0 < r → r ≤ ρ → eLpNorm (u - quadPoly z c l B) s
+        (((euclidean d).avgMeasure z r).restrict Ω) ≤ ENNReal.ofReal (M * (r / ρ) ^ (2 + α))) →
+      (∀ r, 0 < r → r ≤ ρ → eLpNorm (u - quadPoly w c' l' B') s
+        (((euclidean d).avgMeasure w r).restrict Ω) ≤ ENNReal.ofReal (M * (r / ρ) ^ (2 + α))) →
       0 < dist z w → dist z w ≤ ρ / 2 →
       ρ ^ 2 * ‖B - B'‖ ≤ C * M * (dist z w / ρ) ^ α := by
-  obtain ⟨K, hK, hcoeff⟩ := exists_quadratic_coeff_le d hs
+  obtain ⟨K, hK, hcoeff⟩ := exists_quadratic_coeff_le_within d hs hη hη1
   refine ⟨K * (2 ^ d * 2 ^ (2 + α) + 1), by positivity,
-    fun z w ρ M c c' l l' B B' u hρ hM hB hB' hz hw hr hrρ ↦ ?_⟩
+    fun Ω S z w ρ M c c' l l' B B' u hΩ hzS hwS hρ hM hB hB' hz hw hr hrρ ↦ ?_⟩
   set r := dist z w with hrd
-  have h1 : eLpNorm (u - quadPoly z c l B) s ((euclidean d).avgMeasure w r) ≤
+  have h1 : eLpNorm (u - quadPoly z c l B) s (((euclidean d).avgMeasure w r).restrict Ω) ≤
       ENNReal.ofReal (2 ^ d * (M * (2 * r / ρ) ^ (2 + α))) := by
     have hsub : ball w r ⊆ ball z (2 * r) := ball_subset_ball' (by
       rw [dist_comm w z, ← hrd]
       linarith)
-    have h2 := CylinderGeometry.eLpNorm_avgMeasure_le_of_subset (G := euclidean d) hs hr
-      (by linarith : r ≤ 2 * r) hsub (u - quadPoly z c l B)
+    have h2 := CylinderGeometry.eLpNorm_restrict_avgMeasure_le_of_subset (G := euclidean d) hs hr
+      (by linarith : r ≤ 2 * r) hsub Ω (u - quadPoly z c l B)
     refine h2.trans ?_
     rw [ENNReal.ofReal_mul (by positivity)]
     refine mul_le_mul' (ENNReal.ofReal_le_ofReal (le_of_eq ?_)) (hz _ (by positivity) (by linarith))
@@ -162,7 +269,7 @@ theorem exists_hessian_sub_le_of_approx (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s
   have h2 : quadPoly w (c₁ - c') (l₁ - l') (B - B') =
       (u - quadPoly w c' l' B') - (u - quadPoly z c l B) := by
     rw [← quadPoly_sub, sub_sub_sub_cancel_left, ← quadPoly_eq_quadPoly hB w]
-  have h3 := hcoeff w r (c₁ - c') (l₁ - l') (B - B') hr fun v v' ↦ by
+  have h3 := hcoeff Ω S ρ hΩ w hwS r (c₁ - c') (l₁ - l') (B - B') hr (by linarith) fun v v' ↦ by
     simp only [sub_apply, hB v v', hB' v v']
   rw [h2] at h3
   have h4 := h3.trans (mul_le_mul_right ((eLpNorm_sub_le hs).trans
@@ -179,6 +286,26 @@ theorem exists_hessian_sub_le_of_approx (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s
   calc r ^ 2 / ρ ^ 2 * (ρ ^ 2 * ‖B - B'‖) = r ^ 2 * ‖B - B'‖ := by field_simp
     _ ≤ _ := h5
     _ = _ := by ring
+
+/-- **Comparison of the second differentials.** If polynomials of degree two approximate `u` at two
+points `z` and `w` with the averaged error `M (r/ρ)^{2+α}`, then their quadratic parts differ by at
+most `C M ρ^{-2} (|z − w|/ρ)^α`. -/
+theorem exists_hessian_sub_le_of_approx (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s) (α : ℝ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (z w : 𝔼 d) (ρ M c c' : ℝ) (l l' : (𝔼 d) →L[ℝ] ℝ)
+      (B B' : (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ) (u : (𝔼 d) → ℝ), 0 < ρ → 0 ≤ M →
+      (∀ v v', B v v' = B v' v) → (∀ v v', B' v v' = B' v' v) →
+      (∀ r, 0 < r → r ≤ ρ → eLpNorm (u - quadPoly z c l B) s ((euclidean d).avgMeasure z r) ≤
+        ENNReal.ofReal (M * (r / ρ) ^ (2 + α))) →
+      (∀ r, 0 < r → r ≤ ρ → eLpNorm (u - quadPoly w c' l' B') s ((euclidean d).avgMeasure w r) ≤
+        ENNReal.ofReal (M * (r / ρ) ^ (2 + α))) →
+      0 < dist z w → dist z w ≤ ρ / 2 →
+      ρ ^ 2 * ‖B - B'‖ ≤ C * M * (dist z w / ρ) ^ α := by
+  obtain ⟨C, hC, h⟩ := exists_hessian_sub_le_of_approx_within d hs α one_pos le_rfl
+  refine ⟨C, hC, fun z w ρ M c c' l l' B B' u hρ hM hB hB' hz hw ↦
+    h univ univ z w ρ M c c' l l' B B' u (hasInteriorBalls_univ ρ univ) (mem_univ z) (mem_univ w) hρ
+      hM hB hB' ?_ ?_⟩
+  · simpa only [Measure.restrict_univ] using hz
+  · simpa only [Measure.restrict_univ] using hw
 
 /-! ### The coefficients -/
 
@@ -312,6 +439,79 @@ theorem abs_hessianTrace_frozen_sub_le {U V : Set (𝔼 d)} (hU : IsOpen U) (hV 
     ?_
   ring
 
+/-- **The data of the frozen equation** on a convex set `V` in `B̄_{σR}(z)`, `σ ≤ 1`: the function
+`−tr(A(z) D²u)` is Hölder continuous at `z`, and the sum of the bound of `u`, of its value at `z`
+and of its Hölder seminorm, normalized at the scale `σ R`, contains `P₂` only with the factor
+`σ^{2+α}`. -/
+theorem frozen_data_le {U V : Set (𝔼 d)} (hU : IsOpen U) (hV : Convex ℝ V) (hVU : V ⊆ U)
+    {α lam Lam κ R Φ S P₁ P₂ σ : ℝ} {A : (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d} {b : (𝔼 d) → 𝔼 d}
+    {c f u : (𝔼 d) → ℝ} (hα : 0 ≤ α) (hα1 : α ≤ 1) (hR : 0 < R) (hκ : 0 ≤ κ) (hσ : 0 < σ)
+    (hσ1 : σ ≤ 1) (hco : IsSchauderCoeff V α lam Lam κ R A b c) (hu : ContDiffOn ℝ 2 u U)
+    (heq : ∀ x ∈ V, hessianTrace (A x) (fderiv ℝ (fderiv ℝ u) x) + fderiv ℝ u x (b x) +
+      c x * u x = f x) (hf0 : ∀ x ∈ V, R ^ 2 * |f x| ≤ Φ)
+    (hf : ∀ x ∈ V, ∀ y ∈ V, R ^ 2 * |f x - f y| ≤ Φ * (‖x - y‖ / R) ^ α)
+    (h0 : ∀ x ∈ V, |u x| ≤ S) (h1 : ∀ x ∈ V, R * ‖fderiv ℝ u x‖ ≤ P₁)
+    (h2 : ∀ x ∈ V, R ^ 2 * ‖fderiv ℝ (fderiv ℝ u) x‖ ≤ P₂) {z : 𝔼 d} (hz : z ∈ V)
+    (hVz : V ⊆ closedBall z (σ * R)) :
+    (∀ x ∈ V, |-hessianTrace (A z) (fderiv ℝ (fderiv ℝ u) x) -
+      -hessianTrace (A z) (fderiv ℝ (fderiv ℝ u) z)| ≤ σ ^ α *
+        (Φ + 2 * κ * P₁ + κ * S + (d + 1) * κ * P₂) / R ^ 2 * (‖x - z‖ / (σ * R)) ^ α) ∧
+    S + (σ * R) ^ 2 * |-hessianTrace (A z) (fderiv ℝ (fderiv ℝ u) z)| +
+      (σ * R) ^ 2 * (σ ^ α * (Φ + 2 * κ * P₁ + κ * S + (d + 1) * κ * P₂) / R ^ 2) ≤
+        S + σ ^ 2 * (2 * Φ + 3 * κ * P₁ + 2 * κ * S) + σ ^ (2 + α) * ((d + 1) * κ * P₂) := by
+  set ρ := σ * R with hρ
+  have hρ0 : 0 < ρ := by positivity
+  have hρR : ρ ≤ R := mul_le_of_le_one_left hR.le hσ1
+  have hS : 0 ≤ S := (abs_nonneg _).trans (h0 z hz)
+  have hΦ : 0 ≤ Φ := (by positivity : (0 : ℝ) ≤ R ^ 2 * |f z|).trans (hf0 z hz)
+  have hP₁ : 0 ≤ P₁ := (by positivity : (0 : ℝ) ≤ R * ‖fderiv ℝ u z‖).trans (h1 z hz)
+  set G := fun x ↦ hessianTrace (A z) (fderiv ℝ (fderiv ℝ u) x) with hG
+  set M' := Φ + 2 * κ * P₁ + κ * S + (d + 1) * κ * P₂ with hM'
+  -- the frozen equation
+  have hosc : ∀ x ∈ V, |-G x - -G z| ≤ σ ^ α * M' / R ^ 2 * (‖x - z‖ / ρ) ^ α := by
+    intro x hx
+    have hxz : ‖x - z‖ ≤ ρ := mem_closedBall_iff_norm.1 (hVz hx)
+    have h3 := abs_hessianTrace_frozen_sub_le hU hV hVU hα hα1 hR hκ hco hu heq hf h0 h1 h2
+      hx hz (hxz.trans hρR)
+    have h4 : ‖x - z‖ / R = σ * (‖x - z‖ / ρ) := by
+      rw [hρ]
+      field_simp
+    rw [h4, Real.mul_rpow hσ.le (by positivity)] at h3
+    rw [neg_sub_neg, abs_sub_comm, div_mul_eq_mul_div, le_div_iff₀' (by positivity)]
+    refine h3.trans_eq ?_
+    ring
+  have hGz : R ^ 2 * |-G z| ≤ Φ + κ * P₁ + κ * S := by
+    have h3 : -G z = fderiv ℝ u z (b z) + c z * u z + -f z := by
+      rw [← heq z hz]
+      ring
+    have h4 : R ^ 2 * |fderiv ℝ u z (b z)| ≤ P₁ * κ := by
+      calc R ^ 2 * |fderiv ℝ u z (b z)| ≤ R ^ 2 * (‖fderiv ℝ u z‖ * ‖b z‖) := by
+            gcongr
+            exact (fderiv ℝ u z).le_opNorm _
+        _ = R * ‖fderiv ℝ u z‖ * (R * ‖b z‖) := by ring
+        _ ≤ _ := mul_le_mul (h1 z hz) (hco.norm_drift_le z hz) (by positivity) hP₁
+    have h5 : R ^ 2 * |c z * u z| ≤ κ * S := by
+      rw [abs_mul, ← mul_assoc]
+      exact mul_le_mul (hco.abs_potential_le z hz) (h0 z hz) (abs_nonneg _) hκ
+    rw [h3]
+    refine (mul_le_mul_of_nonneg_left (abs_add_three _ _ _) (by positivity)).trans ?_
+    rw [abs_neg, mul_add, mul_add]
+    linarith [hf0 z hz]
+  refine ⟨hosc, ?_⟩
+  have h3 : ρ ^ 2 * |-G z| ≤ σ ^ 2 * (Φ + κ * P₁ + κ * S) := by
+    calc ρ ^ 2 * |-G z| = σ ^ 2 * (R ^ 2 * |-G z|) := by rw [hρ]; ring
+      _ ≤ _ := by gcongr
+  have h4 : ρ ^ 2 * (σ ^ α * M' / R ^ 2) = σ ^ (2 + α) * M' := by
+    rw [hρ, Real.rpow_add hσ, Real.rpow_two]
+    field_simp
+  have h5 : σ ^ (2 + α) ≤ σ ^ 2 := by
+    rw [← Real.rpow_two]
+    exact Real.rpow_le_rpow_of_exponent_ge hσ hσ1 (by linarith)
+  have h6 : σ ^ (2 + α) * (Φ + 2 * κ * P₁ + κ * S) ≤ σ ^ 2 * (Φ + 2 * κ * P₁ + κ * S) := by
+    gcongr
+  rw [h4, hM', mul_add _ _ ((d + 1) * κ * P₂)]
+  linarith
+
 /-! ### The estimates -/
 
 /-- The trace of the second differential is continuous. -/
@@ -369,38 +569,9 @@ theorem exists_local_hessian_estimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1
     rw [hQ, add_assoc]
     exact le_add_of_nonneg_right (by positivity)
   set G := fun x ↦ hessianTrace (A z) (fderiv ℝ (fderiv ℝ u) x) with hG
+  obtain ⟨hosc, hN⟩ := frozen_data_le hU (convex_closedBall z ρ) hsub hα.le hα1.le hR hκ hσ hσ1 hco
+    hu heq hf0 hf h0 h1 h2 hz Subset.rfl
   set M' := Φ + 2 * κ * P₁ + κ * S + (d + 1) * κ * P₂ with hM'
-  have hM'0 : 0 ≤ M' := by positivity
-  -- the frozen equation
-  have hosc : ∀ x ∈ ball z ρ, |-G x - -G z| ≤ σ ^ α * M' / R ^ 2 * (‖x - z‖ / ρ) ^ α := by
-    intro x hx
-    have hxz : ‖x - z‖ ≤ ρ := (mem_ball_iff_norm.1 hx).le
-    have h3 := abs_hessianTrace_frozen_sub_le hU (convex_closedBall z ρ) hsub hα.le hα1.le hR hκ hco
-      hu heq hf h0 h1 h2 (ball_subset_closedBall hx) hz (hxz.trans hρR)
-    have h4 : ‖x - z‖ / R = σ * (‖x - z‖ / ρ) := by
-      rw [hρ]
-      field_simp
-    rw [h4, Real.mul_rpow hσ.le (by positivity)] at h3
-    rw [neg_sub_neg, abs_sub_comm, div_mul_eq_mul_div, le_div_iff₀' (by positivity)]
-    refine h3.trans_eq ?_
-    ring
-  have hGz : R ^ 2 * |-G z| ≤ Φ + κ * P₁ + κ * S := by
-    have h3 : -G z = fderiv ℝ u z (b z) + c z * u z + -f z := by
-      rw [← heq z hz]
-      ring
-    have h4 : R ^ 2 * |fderiv ℝ u z (b z)| ≤ P₁ * κ := by
-      calc R ^ 2 * |fderiv ℝ u z (b z)| ≤ R ^ 2 * (‖fderiv ℝ u z‖ * ‖b z‖) := by
-            gcongr
-            exact (fderiv ℝ u z).le_opNorm _
-        _ = R * ‖fderiv ℝ u z‖ * (R * ‖b z‖) := by ring
-        _ ≤ _ := mul_le_mul (h1 z hz) (hco.norm_drift_le z hz) (by positivity) hP₁
-    have h5 : R ^ 2 * |c z * u z| ≤ κ * S := by
-      rw [abs_mul, ← mul_assoc]
-      exact mul_le_mul (hco.abs_potential_le z hz) (h0 z hz) (abs_nonneg _) hκ
-    rw [h3]
-    refine (mul_le_mul_of_nonneg_left (abs_add_three _ _ _) (by positivity)).trans ?_
-    rw [abs_neg, mul_add, mul_add]
-    linarith [hf0 z hz]
   have hsol : IsWeakSolution ⟨ball z ρ, isOpen_ball⟩ (fun _ ↦ A z) 0 (fun x ↦ -G x) 0 u :=
     isWeakSolution_of_contDiffOn (A z) (hu.mono hbU)
       (memWkp_of_contDiffOn_of_isCompact (Ω := ⟨U, hU⟩) (hu.of_le one_le_two)
@@ -417,22 +588,8 @@ theorem exists_local_hessian_estimate (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1
     exact h0 y (ball_subset_closedBall hy)
   obtain ⟨c₀, l₀, B₀, hB₀, hp⟩ := happ z ρ (-G z) (σ ^ α * M' / R ^ 2) S (A z) (fun x ↦ -G x) u hρ0
     (by positivity) hS (hco.lower z hz) (hco.upper z hz) hsol hGm
-    ((ae_restrict_iff' measurableSet_ball).2 (ae_of_all _ hosc)) huX
-  -- the size of the data
-  have hN : S + ρ ^ 2 * |-G z| + ρ ^ 2 * (σ ^ α * M' / R ^ 2) ≤ Q := by
-    have h3 : ρ ^ 2 * |-G z| ≤ σ ^ 2 * (Φ + κ * P₁ + κ * S) := by
-      calc ρ ^ 2 * |-G z| = σ ^ 2 * (R ^ 2 * |-G z|) := by rw [hρ]; ring
-        _ ≤ _ := by gcongr
-    have h4 : ρ ^ 2 * (σ ^ α * M' / R ^ 2) = σ ^ (2 + α) * M' := by
-      rw [hρ, Real.rpow_add hσ, Real.rpow_two]
-      field_simp
-    have h5 : σ ^ (2 + α) ≤ σ ^ 2 := by
-      rw [← Real.rpow_two]
-      exact Real.rpow_le_rpow_of_exponent_ge hσ hσ1 (by linarith)
-    have h6 : σ ^ (2 + α) * (Φ + 2 * κ * P₁ + κ * S) ≤ σ ^ 2 * (Φ + 2 * κ * P₁ + κ * S) := by
-      gcongr
-    rw [h4, hM', hQ, mul_add _ _ ((d + 1) * κ * P₂)]
-    linarith
+    ((ae_restrict_iff' measurableSet_ball).2 (ae_of_all _ fun x hx ↦
+      hosc x (ball_subset_closedBall hx))) huX
   have hp' : ∀ r, 0 < r → r ≤ ρ → eLpNorm (u - quadPoly z c₀ l₀ B₀) 2
       ((euclidean d).avgMeasure z r) ≤ ENNReal.ofReal (C₁ * Q * (r / ρ) ^ (2 + α)) :=
     fun r hr hrρ ↦ (hp r hr hrρ).trans (ENNReal.ofReal_le_ofReal (by gcongr))

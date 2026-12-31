@@ -222,6 +222,65 @@ theorem exists_le_rpow_of_le_mul_add {θ η β : ℝ} (hθ0 : 0 < θ) (hθ1 : θ
     _ = c / lam * lam ^ (k + 1) * (ω R + K * R ^ β) := by field_simp; ring
     _ ≤ c / lam * (r / R) ^ Real.logb θ lam * (ω R + K * R ^ β) := by gcongr
 
+/-- `sup S ≤ c + inf S` when `s − s' ≤ c` for all `s, s' ∈ S`. -/
+theorem csSup_le_add_csInf {S : Set ℝ} (hne : S.Nonempty) {c : ℝ}
+    (h : ∀ s ∈ S, ∀ s' ∈ S, s - s' ≤ c) : sSup S ≤ c + sInf S := by
+  have : sSup S - c ≤ sInf S := le_csInf hne fun s' hs' ↦ by
+    have := csSup_le hne fun s hs ↦ (show s ≤ c + s' by linarith [h s hs s' hs'])
+    linarith
+  linarith
+
+/-- **Oscillation decay gives Hölder decay.** Let `Q r`, `0 < r ≤ R`, be an increasing family of
+sets. If bounds `a ≤ u ≤ b` on `Q r` always give the bound `η (b − a) + K r^β` for the oscillation
+of `u` on `Q (θ r)`, then the oscillation on `Q r` is at most `C (r / R)^α (N + K R^β)`, where `N`
+bounds the oscillation on `Q R`. -/
+theorem exists_sub_le_rpow_of_oscillation_decay {θ η β : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1)
+    (hη0 : 0 ≤ η) (hη1 : η < 1) (hβ : 0 < β) :
+    ∃ α C : ℝ, 0 < α ∧ 0 < C ∧ ∀ {X : Type*} (u : X → ℝ) (Q : ℝ → Set X) (R K N : ℝ), 0 < R →
+      0 ≤ K → MonotoneOn Q (Set.Ioc 0 R) → (∀ r ∈ Set.Ioc 0 R, (Q r).Nonempty) →
+      (∀ x ∈ Q R, ∀ y ∈ Q R, u x - u y ≤ N) →
+      (∀ r ∈ Set.Ioc 0 R, ∀ a b : ℝ, (∀ x ∈ Q r, a ≤ u x ∧ u x ≤ b) →
+        ∀ x ∈ Q (θ * r), ∀ y ∈ Q (θ * r), u x - u y ≤ η * (b - a) + K * r ^ β) →
+      ∀ r ∈ Set.Ioc 0 R, ∀ x ∈ Q r, ∀ y ∈ Q r, u x - u y ≤ C * (r / R) ^ α * (N + K * R ^ β) := by
+  obtain ⟨α, C, hα, hC, hiter⟩ := exists_le_rpow_of_le_mul_add hθ0 hθ1 hη0 hη1 hβ
+  refine ⟨α, C, hα, hC, fun {X} u Q R K N hR hK hQ hne hN hdec r hr x hx y hy ↦ ?_⟩
+  have hRR : R ∈ Set.Ioc 0 R := ⟨hR, le_rfl⟩
+  obtain ⟨x₀, hx₀⟩ := hne R hRR
+  have hab : ∀ s ∈ Set.Ioc 0 R, BddAbove (u '' Q s) := fun s hs ↦ ⟨u x₀ + N, by
+    rintro _ ⟨z, hz, rfl⟩
+    linarith [hN z (hQ hs hRR hs.2 hz) x₀ hx₀]⟩
+  have hbe : ∀ s ∈ Set.Ioc 0 R, BddBelow (u '' Q s) := fun s hs ↦ ⟨u x₀ - N, by
+    rintro _ ⟨z, hz, rfl⟩
+    linarith [hN x₀ hx₀ z (hQ hs hRR hs.2 hz)]⟩
+  have hne' : ∀ s ∈ Set.Ioc 0 R, (u '' Q s).Nonempty := fun s hs ↦ (hne s hs).image u
+  set ω : ℝ → ℝ := fun s ↦ sSup (u '' Q s) - sInf (u '' Q s) with hω
+  have hωN : ω R ≤ N := by
+    have := csSup_le_add_csInf (hne' R hRR) (c := N) (by
+      rintro _ ⟨z, hz, rfl⟩ _ ⟨w, hw, rfl⟩
+      exact hN z hz w hw)
+    simp only [hω]
+    linarith
+  have h1 := hiter ω R K hR hK
+    (fun s hs hsR ↦ sub_nonneg.2 (csInf_le_csSup (hne' s ⟨hs, hsR⟩) (hbe s ⟨hs, hsR⟩)
+      (hab s ⟨hs, hsR⟩)))
+    (fun s hs t ht hst ↦ by
+      have hsub : u '' Q s ⊆ u '' Q t := Set.image_mono (hQ hs ht hst)
+      exact sub_le_sub (csSup_le_csSup (hab t ht) (hne' s hs) hsub)
+        (csInf_le_csInf (hbe t ht) (hne' s hs) hsub))
+    (fun s hs hsR ↦ by
+      have hs' : θ * s ∈ Set.Ioc 0 R :=
+        ⟨by positivity, (mul_le_of_le_one_left hs.le hθ1.le).trans hsR⟩
+      have := csSup_le_add_csInf (hne' (θ * s) hs') (c := η * ω s + K * s ^ β) (by
+        rintro _ ⟨z, hz, rfl⟩ _ ⟨w, hw, rfl⟩
+        exact hdec s ⟨hs, hsR⟩ _ _ (fun q hq ↦ ⟨csInf_le (hbe s ⟨hs, hsR⟩) ⟨q, hq, rfl⟩,
+          le_csSup (hab s ⟨hs, hsR⟩) ⟨q, hq, rfl⟩⟩) z hz w hw)
+      change sSup _ - sInf _ ≤ _
+      linarith) r hr.1 hr.2
+  have h2 : u x - u y ≤ ω r :=
+    sub_le_sub (le_csSup (hab r hr) ⟨x, hx, rfl⟩) (csInf_le (hbe r hr) ⟨y, hy, rfl⟩)
+  have hrR : 0 ≤ r / R := div_nonneg hr.1.le hR.le
+  exact h2.trans (h1.trans (by gcongr))
+
 /-- Unrolling `a n ≤ ϑ a(n+1) + c n`: `a 0 ≤ ϑᵏ a k + Σ_{i<k} ϑⁱ c i`. -/
 theorem le_pow_mul_add_sum_of_le_mul_succ_add {ϑ : ℝ} (hϑ : 0 ≤ ϑ) {a c : ℕ → ℝ}
     (h : ∀ n, a n ≤ ϑ * a (n + 1) + c n) (k : ℕ) :

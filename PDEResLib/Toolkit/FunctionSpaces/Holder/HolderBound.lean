@@ -17,6 +17,8 @@ It is meant for families of functions with a common bound, such as difference qu
 ## Main results
 
 * `HolderBound.add`, `HolderBound.neg`, `HolderBound.bilin`: sums and products.
+* `HolderBound.inv`, `HolderBound.of_tendsto`: quotients and pointwise limits.
+* `exists_holderBound_of_clm_apply`: operator-valued functions with bounds on every vector.
 * `LocHolderOn.exists_holderBound`: locally Hölder functions are bounded in this sense on balls.
 * `HolderBound.diffQuot`: difference quotients inherit the bound of the differential.
 * `norm_diffQuot_sub_le`, `tendstoUniformlyOn_diffQuot`: convergence to the derivative.
@@ -47,6 +49,14 @@ theorem HolderBound.mono (h : HolderBound α M f S) (hTS : T ⊆ S) (hMN : M ≤
   nonneg := h.nonneg.trans hMN
   norm_le x hx := (h.norm_le x (hTS hx)).trans hMN
   norm_sub_le x hx y hy := (h.norm_sub_le x (hTS hx) y (hTS hy)).trans (by gcongr)
+
+/-- The Hölder exponent can be lowered on sets of diameter at most one. -/
+theorem HolderBound.of_exponent_le {β : ℝ} (h : HolderBound α M f S) (hβ : 0 ≤ β) (hβα : β ≤ α)
+    (hS : ∀ x ∈ S, ∀ y ∈ S, dist x y ≤ 1) : HolderBound β M f S where
+  nonneg := h.nonneg
+  norm_le := h.norm_le
+  norm_sub_le x hx y hy := (h.norm_sub_le x hx y hy).trans (mul_le_mul_of_nonneg_left
+    (Real.rpow_le_rpow_of_exponent_ge' dist_nonneg (hS x hx y hy) hβ hβα) h.nonneg)
 
 /-- Functions which agree on `S` have the same bounds. -/
 theorem HolderBound.congr (h : HolderBound α M f S) (hfg : EqOn g f S) : HolderBound α M g S where
@@ -109,6 +119,70 @@ theorem HolderBound.bilin [NormedSpace ℝ F] [NormedSpace ℝ G] [NormedSpace �
     refine (norm_add_le _ _).trans ((add_le_add (h1 (hf.norm_le x hx) (hg.norm_sub_le x hx y hy))
       (h1 (hf.norm_sub_le x hx y hy) (hg.norm_le y hy))).trans_eq ?_)
     ring
+
+/-- The bound of a constant function. -/
+theorem holderBound_const (v : F) : HolderBound α ‖v‖ (fun _ : X ↦ v) S :=
+  ⟨norm_nonneg _, fun _ _ ↦ le_rfl, fun x _ y _ ↦ by rw [sub_self, norm_zero]; positivity⟩
+
+/-- The bound of a reciprocal. -/
+theorem HolderBound.inv {f : X → ℝ} (hf : HolderBound α M f S) {δ : ℝ} (hδ : 0 < δ)
+    (h : ∀ x ∈ S, δ ≤ f x) : HolderBound α (δ⁻¹ + M / δ ^ 2) (fun x ↦ (f x)⁻¹) S := by
+  have hM := hf.nonneg
+  have h1 : ∀ x ∈ S, ‖(f x)⁻¹‖ ≤ δ⁻¹ := fun x hx ↦ by
+    rw [norm_inv, Real.norm_of_nonneg (hδ.le.trans (h x hx))]
+    exact inv_anti₀ hδ (h x hx)
+  refine ⟨by positivity, fun x hx ↦ (h1 x hx).trans (le_add_of_nonneg_right (by positivity)),
+    fun x hx y hy ↦ ?_⟩
+  have hx0 := (hδ.trans_le (h x hx)).ne'
+  have hy0 := (hδ.trans_le (h y hy)).ne'
+  have h2 : (f x)⁻¹ - (f y)⁻¹ = (f x)⁻¹ * (f y)⁻¹ * (f y - f x) := by field_simp
+  rw [h2, norm_mul, norm_mul, norm_sub_rev]
+  calc ‖(f x)⁻¹‖ * ‖(f y)⁻¹‖ * ‖f x - f y‖ ≤ δ⁻¹ * δ⁻¹ * (M * dist x y ^ α) := by
+        gcongr
+        exacts [h1 x hx, h1 y hy, hf.norm_sub_le x hx y hy]
+    _ = M / δ ^ 2 * dist x y ^ α := by field_simp
+    _ ≤ _ := by
+        gcongr
+        exact le_add_of_nonneg_left (by positivity)
+
+/-- The bound of a pointwise limit. -/
+theorem HolderBound.of_tendsto {ι : Type*} {l : Filter ι} [l.NeBot] {k : ι → X → F}
+    (hk : ∀ i, HolderBound α M (k i) S) (hlim : ∀ x ∈ S, Tendsto (fun i ↦ k i x) l (𝓝 (f x))) :
+    HolderBound α M f S := by
+  obtain ⟨i⟩ : Nonempty ι := l.nonempty_of_neBot
+  exact ⟨(hk i).nonneg, fun x hx ↦ le_of_tendsto (hlim x hx).norm
+      (.of_forall fun i ↦ (hk i).norm_le x hx), fun x hx y hy ↦
+    le_of_tendsto ((hlim x hx).sub (hlim y hy)).norm
+      (.of_forall fun i ↦ (hk i).norm_sub_le x hx y hy)⟩
+
+/-- The bound of a finite sum. -/
+theorem HolderBound.sum {ι : Type*} (s : Finset ι) {k : ι → X → F} {N : ι → ℝ}
+    (h : ∀ i ∈ s, HolderBound α (N i) (k i) S) :
+    HolderBound α (∑ i ∈ s, N i) (fun x ↦ ∑ i ∈ s, k i x) S := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using holderBound_const (X := X) (S := S) (α := α) (0 : F)
+  | insert i s his ih =>
+    simp only [Finset.sum_insert his]
+    exact (h i (Finset.mem_insert_self i s)).add
+      (ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
+
+/-- A function with values in the continuous linear maps on a space of finite dimension has a Hölder
+bound if its values at every vector have one. -/
+theorem exists_holderBound_of_clm_apply [NormedSpace ℝ F] [NormedSpace ℝ G]
+    [FiniteDimensional ℝ G] {L : X → G →L[ℝ] F}
+    (h : ∀ v, ∃ N, HolderBound α N (fun x ↦ L x v) S) : ∃ N, HolderBound α N L S := by
+  set b := Module.finBasis ℝ G
+  set c : Fin (Module.finrank ℝ G) → G →L[ℝ] ℝ := fun i ↦
+    LinearMap.toContinuousLinearMap (b.coord i)
+  choose N hN using h
+  refine ⟨_, (HolderBound.sum Finset.univ fun i _ ↦ (hN (b i)).clm_comp
+    (ContinuousLinearMap.smulRightL ℝ ℝ ℝ G F (c i))).congr fun z _ ↦ ?_⟩
+  ext a
+  have h1 : L z a = ∑ i, b.repr a i • L z (b i) := by
+    conv_lhs => rw [← b.sum_repr a]
+    simp only [map_sum, map_smul]
+  simpa [c, sum_apply] using h1
 
 /-- A locally Hölder function has a uniform Hölder bound on small balls. -/
 theorem LocHolderOn.exists_holderBound {U : Set X} (h : LocHolderOn α f U) (hα : 0 < α) {x : X}

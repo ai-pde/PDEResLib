@@ -59,9 +59,10 @@ theorem IsClassicalSolution.mono (h : IsClassicalSolution U A b c f u) (hVU : V 
   ⟨h.contDiffOn.mono hVU, fun x hx ↦ h.equation x (hVU hx)⟩
 
 /-- The Hölder bound of the trace. -/
-theorem HolderBound.hessianTrace {M N : ℝ} {B : (𝔼 d) → (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ}
-    (hA : HolderBound α M A U) (hB : HolderBound α N B U) :
-    HolderBound α (2 * (d * (M * N))) (fun x ↦ hessianTrace (A x) (B x)) U := by
+theorem HolderBound.hessianTrace {X : Type*} [PseudoMetricSpace X] {S : Set X} {M N : ℝ}
+    {A : X → (𝔼 d) →L[ℝ] 𝔼 d} {B : X → (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ}
+    (hA : HolderBound α M A S) (hB : HolderBound α N B S) :
+    HolderBound α (2 * (d * (M * N))) (fun x ↦ hessianTrace (A x) (B x)) S := by
   have hM := hA.nonneg
   have hN := hB.nonneg
   have h1 : ∀ {A₁ : (𝔼 d) →L[ℝ] 𝔼 d} {B₁ : (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ} {m n : ℝ}, 0 ≤ m →

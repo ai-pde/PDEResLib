@@ -77,14 +77,6 @@ theorem exists_apply_le_mul_apply_add_of_isPucci (d : ℕ) (hd : 0 < d) {lam Lam
           eLpNorm f d (volume.restrict (ball (0 : EuclideanSpace ℝ (Fin d)) 1))) :=
   exists_apply_le_mul_apply_add_of_isPucci_unit hd hl hlL
 
-/-- `sup S ≤ c + inf S` when `s − s' ≤ c` for all `s, s' ∈ S`. -/
-theorem csSup_le_add_csInf {S : Set ℝ} (hne : S.Nonempty) {c : ℝ}
-    (h : ∀ s ∈ S, ∀ s' ∈ S, s - s' ≤ c) : sSup S ≤ c + sInf S := by
-  have : sSup S - c ≤ sInf S := le_csInf hne fun s' hs' ↦ by
-    have := csSup_le hne fun s hs ↦ (show s ≤ c + s' by linarith [h s hs s' hs'])
-    linarith
-  linarith
-
 /-- **Interior Hölder estimate** for solutions of the Pucci inequalities. -/
 theorem holder_isPucci (d : ℕ) (hd : 0 < d) {lam Lam : ℝ} (hl : 0 < lam) (hlL : lam ≤ Lam) :
     ∃ α C : ℝ, 0 < α ∧ 0 < C ∧ ∀ u f : EuclideanSpace ℝ (Fin d) → ℝ,

@@ -40,7 +40,7 @@ variable {d : ℕ+}
 local notation "𝔼" d => EuclideanSpace ℝ (Fin d)
 
 /-- The norm of a difference of bilinear forms is symmetric. -/
-private theorem norm_bilin_sub_rev {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem norm_bilin_sub_rev {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (B B' : E →L[ℝ] E →L[ℝ] ℝ) : ‖B - B'‖ = ‖B' - B‖ :=
   norm_sub_rev B B'
 
@@ -302,7 +302,7 @@ theorem exists_derivative_bounds (d : ℕ+) {α : ℝ} (hα : 0 < α) (hα1 : α
     linarith
 
 /-- Small closed cylinders with the center in the cylinder with half the radius. -/
-private theorem closedCylinder_subset_of_mem {E : Type*} [NormedAddCommGroup E] {z z₀ : ℝ × E}
+theorem closedCylinder_subset_of_mem {E : Type*} [NormedAddCommGroup E] {z z₀ : ℝ × E}
     {R : ℝ} (hz : z ∈ cylinder z₀ (R / 2)) :
     closedCylinder z (1 / 16 * R) ⊆ closedCylinder z₀ (9 / 16 * R) := by
   intro y hy
@@ -312,7 +312,7 @@ private theorem closedCylinder_subset_of_mem {E : Type*} [NormedAddCommGroup E] 
   · linarith [mem_closedBall.1 hy.2, mem_ball.1 hz.2]
 
 /-- The trace of a difference of bilinear forms, with a factor `s`. -/
-private theorem mul_abs_hessianTrace_sub_le {A : (𝔼 d) →L[ℝ] 𝔼 d}
+theorem mul_abs_hessianTrace_sub_le {A : (𝔼 d) →L[ℝ] 𝔼 d}
     {B B' : (𝔼 d) →L[ℝ] (𝔼 d) →L[ℝ] ℝ} {s Λ X : ℝ} (hs : 0 ≤ s) (hA : ‖A‖ ≤ Λ)
     (hB : s * ‖B - B'‖ ≤ X) : s * |hessianTrace A (B - B')| ≤ d * Λ * X := by
   have hΛ : 0 ≤ Λ := (norm_nonneg _).trans hA

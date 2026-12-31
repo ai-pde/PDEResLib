@@ -1,3 +1,4 @@
+import PDEResLib.EllipticRegularity.Elliptic.Schauder.Affine
 import PDEResLib.EllipticRegularity.Elliptic.Schauder.Quadratic
 
 /-!
@@ -5,17 +6,21 @@ import PDEResLib.EllipticRegularity.Elliptic.Schauder.Quadratic
 
 The polynomials `c + ℓ(x − x₀) + B(x − x₀, x − x₀)/2 + a (t − t₀)` of the space-time have the
 parabolic degree two, since the time counts twice. They form an approximation space of order `2` on
-parabolic cylinders, so Campanato's lemma applies to them.
+parabolic cylinders, so Campanato's lemma applies to them. The polynomials of parabolic degree one
+are the affine functions of the space variable, which are constant in time.
 
 ## Main definitions
 
 * `parabPoly z c l B a`: the polynomial with the center `z = (t₀, x₀)`.
 * `parabolicQuadraticSpace d hs`: the approximation space.
+* `parabolicAffineSpace d hs`: the approximation space of the affine functions of the space
+  variable.
 
 ## Main results
 
 * `parabPoly_eq_parabPoly`: change of the center.
 * `mem_parabolicQuadraticSpace`: the elements of the space.
+* `mem_parabolicAffineSpace`, `exists_parabolic_affine_coeff_le`: the same for affine functions.
 * `exists_parabolic_coeff_le`: on a cylinder `Q_r(z)`, the numbers `|c|`, `r ‖ℓ‖`, `r² ‖B‖` and
   `r² |a|` are bounded by the average.
 -/
@@ -228,5 +233,83 @@ theorem exists_parabolic_coeff_le (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s) :
     rw [norm_smul_symmBilin, norm_smul, Real.norm_of_nonneg hr.le, abs_of_nonneg (sq_nonneg r),
       norm_mul, Real.norm_of_nonneg (sq_nonneg r), Real.norm_eq_abs]
   rwa [h2, CylinderGeometry.eLpNorm_comp_map s z hr one_pos, mul_one, h3] at h1
+
+/-! ### Affine functions of the space variable -/
+
+/-- The function `(t, x) ↦ c + ℓ x` with the coefficients `(c, ℓ)`. -/
+def spaceAffineFun (d : ℕ) : ℝ × (EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) →ₗ[ℝ]
+    ℝ × EuclideanSpace ℝ (Fin d) → ℝ :=
+  LinearMap.funLeft ℝ ℝ Prod.snd ∘ₗ affineFun d
+
+/-- Affine functions of the space variable as polynomials of parabolic degree two. -/
+theorem spaceAffineFun_eq_parabFun (v : ℝ × (EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ)) :
+    spaceAffineFun d v = parabFun d ((v.1, v.2, 0), 0) := by
+  ext y
+  change v.1 + v.2 y.2 = parabPoly 0 v.1 v.2 0 0 y
+  simp [parabPoly, quadPoly]
+
+/-- The composition of an affine function of the space variable with a translation and dilation. -/
+theorem spaceAffineFun_comp_map (v : ℝ × (EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ))
+    (z : ℝ × EuclideanSpace ℝ (Fin d)) (r : ℝ) :
+    spaceAffineFun d v ∘ (parabolic d).map z r =
+      spaceAffineFun d (v.1 + v.2 z.2, r • v.2) := by
+  ext y
+  exact congrFun (affineFun_comp_map v z.2 r) y.2
+
+/-- The **approximation space of affine functions of the space variable** on parabolic cylinders. -/
+def parabolicAffineSpace (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s) :
+    ApproximationSpace (parabolic d) s 1 :=
+  ApproximationSpace.ofLinearMap hs (spaceAffineFun d)
+    (fun v ↦ by
+      rw [spaceAffineFun_eq_parabFun]
+      exact memLp_parabFun s _)
+    (fun v h ↦ by
+      rw [spaceAffineFun_eq_parabFun] at h
+      have h1 := eq_zero_of_parabFun_ae_eq_zero _ h
+      exact Prod.ext (congrArg (fun w ↦ w.1.1) h1) (congrArg (fun w ↦ w.1.2.1) h1))
+    (fun v z r _ ↦ ⟨_, spaceAffineFun_comp_map v z r⟩)
+    fun v r hr hr1 ↦ ⟨_, spaceAffineFun_comp_map v _ r, by
+      change ‖v‖ ≤ r ^ (-1 : ℝ) * ‖(v.1 + v.2 0, r • v.2)‖
+      rw [map_zero, add_zero]
+      exact norm_affineCoeff_le v.1 v.2 hr hr1⟩
+
+/-- The elements of `parabolicAffineSpace` are the functions `(t, x) ↦ c + ℓ (x − x₀)`, for any
+center `(t₀, x₀)`. -/
+theorem mem_parabolicAffineSpace {s : ℝ≥0∞} {hs : 1 ≤ s}
+    {p : ℝ × EuclideanSpace ℝ (Fin d) → ℝ} (z : ℝ × EuclideanSpace ℝ (Fin d)) :
+    p ∈ (parabolicAffineSpace d hs).carrier ↔ ∃ (c : ℝ) (l : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ),
+      p = fun y ↦ c + l (y.2 - z.2) := by
+  constructor
+  · rintro ⟨v, rfl⟩
+    refine ⟨v.1 + v.2 z.2, v.2, ?_⟩
+    ext y
+    change v.1 + v.2 y.2 = _
+    rw [map_sub]
+    ring
+  · rintro ⟨c, l, rfl⟩
+    refine ⟨(c - l z.2, l), ?_⟩
+    ext y
+    change c - l z.2 + l y.2 = _
+    rw [map_sub]
+    ring
+
+/-- On a cylinder `Q_r(z)`, `z = (t₀, x₀)`, the coefficients of `(t, x) ↦ c + ℓ (x − x₀)` are
+bounded by its average. -/
+theorem exists_parabolic_affine_coeff_le (d : ℕ) {s : ℝ≥0∞} (hs : 1 ≤ s) :
+    ∃ K : ℝ, 0 < K ∧ ∀ (z : ℝ × EuclideanSpace ℝ (Fin d)) (r c : ℝ)
+      (l : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ), 0 < r →
+      ENNReal.ofReal (max |c| (r * ‖l‖)) ≤ ENNReal.ofReal K *
+        eLpNorm (fun y : ℝ × EuclideanSpace ℝ (Fin d) ↦ c + l (y.2 - z.2)) s
+          ((parabolic d).avgMeasure z r) := by
+  obtain ⟨K, hK0, hK⟩ := exists_parabolic_coeff_le d hs
+  refine ⟨K, hK0, fun z r c l hr ↦ ?_⟩
+  have h1 := hK z r c 0 l 0 hr fun v w ↦ rfl
+  have h2 : parabPoly z c l 0 0 = fun y ↦ c + l (y.2 - z.2) := by
+    ext y
+    simp [parabPoly, quadPoly]
+  rw [h2] at h1
+  refine (ENNReal.ofReal_le_ofReal ?_).trans h1
+  exact max_le ((le_max_left _ _).trans (le_max_left _ _))
+    ((le_max_left _ _).trans ((le_max_right _ _).trans (le_max_left _ _)))
 
 end EllipticRegularity.Parabolic

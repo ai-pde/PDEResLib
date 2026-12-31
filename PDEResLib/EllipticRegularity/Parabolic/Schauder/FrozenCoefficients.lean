@@ -39,14 +39,14 @@ local notation "𝔼" d => EuclideanSpace ℝ (Fin d)
 
 /-! ### Approximating polynomials -/
 
-/-- A bound almost everywhere of a continuous function on a backward cylinder holds everywhere, also
-at the top. -/
-theorem forall_abs_le_of_ae {w : ℝ × (𝔼 d) → ℝ} {z : ℝ × 𝔼 d} {r X : ℝ} (hr : 0 < r)
-    (hw : ContinuousOn w (cylinder z r))
-    (h : ∀ᵐ y ∂volume.restrict (cylinder z r), |w y| ≤ X) : ∀ y ∈ cylinder z r, |w y| ≤ X := by
-  set V : Set (ℝ × 𝔼 d) := Ioo (z.1 - r ^ 2) z.1 ×ˢ ball z.2 r with hV
-  have hVo : IsOpen V := isOpen_Ioo.prod isOpen_ball
-  have hVc : V ⊆ cylinder z r := prod_mono Ioo_subset_Ioc_self Subset.rfl
+/-- A bound almost everywhere of a continuous function on `(T₀, T₁] × B`, for an open set `B`, holds
+everywhere, also at the top. -/
+theorem forall_abs_le_of_ae_prod {T₀ T₁ : ℝ} (hT : T₀ < T₁) {B : Set (𝔼 d)} (hB : IsOpen B)
+    {w : ℝ × (𝔼 d) → ℝ} {X : ℝ} (hw : ContinuousOn w (Ioc T₀ T₁ ×ˢ B))
+    (h : ∀ᵐ y ∂volume.restrict (Ioc T₀ T₁ ×ˢ B), |w y| ≤ X) : ∀ y ∈ Ioc T₀ T₁ ×ˢ B, |w y| ≤ X := by
+  set V : Set (ℝ × 𝔼 d) := Ioo T₀ T₁ ×ˢ B with hV
+  have hVo : IsOpen V := isOpen_Ioo.prod hB
+  have hVc : V ⊆ Ioc T₀ T₁ ×ˢ B := prod_mono Ioo_subset_Ioc_self Subset.rfl
   have h1 : (fun y ↦ max |w y| X) =ᵐ[volume.restrict V] fun _ ↦ X := by
     filter_upwards [ae_restrict_of_ae_restrict_of_subset hVc h] with y hy
     exact max_eq_right hy
@@ -54,12 +54,19 @@ theorem forall_abs_le_of_ae {w : ℝ × (𝔼 d) → ℝ} {z : ℝ × 𝔼 d} {r
     continuousOn_const
   intro y hy
   have hcl : y ∈ closure V := by
-    rw [hV, closure_prod_eq, closure_Ioo (sub_lt_self z.1 (sq_pos_of_pos hr)).ne]
+    rw [hV, closure_prod_eq, closure_Ioo hT.ne]
     exact ⟨Ioc_subset_Icc_self hy.1, subset_closure hy.2⟩
   have := mem_closure_iff_nhdsWithin_neBot.1 hcl
   refine le_of_tendsto ((hw y hy).mono hVc).abs ?_
   filter_upwards [self_mem_nhdsWithin] with x hx
   exact max_eq_right_iff.1 (h2 hx)
+
+/-- A bound almost everywhere of a continuous function on a backward cylinder holds everywhere, also
+at the top. -/
+theorem forall_abs_le_of_ae {w : ℝ × (𝔼 d) → ℝ} {z : ℝ × 𝔼 d} {r X : ℝ} (hr : 0 < r)
+    (hw : ContinuousOn w (cylinder z r))
+    (h : ∀ᵐ y ∂volume.restrict (cylinder z r), |w y| ≤ X) : ∀ y ∈ cylinder z r, |w y| ≤ X :=
+  forall_abs_le_of_ae_prod (sub_lt_self z.1 (sq_pos_of_pos hr)) isOpen_ball hw h
 
 /-- **Uniqueness of the approximating polynomial.** If a polynomial of parabolic degree two
 approximates `u` of class `C^{2,1}` on the cylinders `Q_r(z)` with an error `O(r^{2+α})`, then its
@@ -186,6 +193,75 @@ section Freezing
 variable {U : Set (ℝ × 𝔼 d)} {α lam Lam κ R ρ Φ S P₁ P₂ P₃ : ℝ}
   {A : ℝ × (𝔼 d) → (𝔼 d) →L[ℝ] 𝔼 d} {b : ℝ × (𝔼 d) → 𝔼 d} {c f u : ℝ × (𝔼 d) → ℝ} {z : ℝ × 𝔼 d}
 
+/-- **The error of freezing the coefficients** between two points `y` and `z`, by the variation `T₀`
+of `u` and `T₁` of `Du` between these points. -/
+theorem abs_frozen_sub_le_of_variation (hR : 0 < R) (hκ : 0 ≤ κ) {T₀ T₁ : ℝ} (hT₁ : 0 ≤ T₁)
+    (hP₁ : 0 ≤ P₁) {y : ℝ × 𝔼 d} (hyU : y ∈ U) (hzU : z ∈ U)
+    (hco : IsSchauderCoeff U α lam Lam κ R A b c)
+    (hy : timeDeriv u y =
+      hessianTrace (A y) (spaceFDeriv (spaceFDeriv u) y) + spaceFDeriv u y (b y) + c y * u y + f y)
+    (hz : timeDeriv u z =
+      hessianTrace (A z) (spaceFDeriv (spaceFDeriv u) z) + spaceFDeriv u z (b z) + c z * u z + f z)
+    (hf : R ^ 2 * |f y - f z| ≤ Φ * (parabolicDist y z / R) ^ α) (h0 : |u z| ≤ S)
+    (h1 : R * ‖spaceFDeriv u y‖ ≤ P₁) (h2 : R ^ 2 * ‖spaceFDeriv (spaceFDeriv u) y‖ ≤ P₂)
+    (hosc0 : |u y - u z| ≤ T₀ * (parabolicDist y z / R) ^ α)
+    (hosc1 : R * ‖spaceFDeriv u y - spaceFDeriv u z‖ ≤ T₁ * (parabolicDist y z / R) ^ α) :
+    R ^ 2 * |(timeDeriv u y - hessianTrace (A z) (spaceFDeriv (spaceFDeriv u) y)) -
+      (timeDeriv u z - hessianTrace (A z) (spaceFDeriv (spaceFDeriv u) z))| ≤
+        (Φ + κ * P₁ + κ * T₁ + κ * T₀ + κ * S + d * κ * P₂) * (parabolicDist y z / R) ^ α := by
+  have hp0 := parabolicDist_nonneg y z
+  set δ := parabolicDist y z / R with hδ
+  have hδ0 : 0 ≤ δ := by positivity
+  set H := spaceFDeriv (spaceFDeriv u) y
+  have e0 : (timeDeriv u y - hessianTrace (A z) H) -
+      (timeDeriv u z - hessianTrace (A z) (spaceFDeriv (spaceFDeriv u) z)) =
+      (f y - f z) + (spaceFDeriv u y (b y - b z) + (spaceFDeriv u y - spaceFDeriv u z) (b z)) +
+        (c y * (u y - u z) + (c y - c z) * u z) + hessianTrace (A y - A z) H := by
+    rw [hessianTrace_sub_left, hy, hz, map_sub, sub_apply]
+    ring
+  have e1 := hf
+  have e2 : R ^ 2 * |spaceFDeriv u y (b y - b z)| ≤ P₁ * (κ * δ ^ α) := by
+    calc R ^ 2 * |spaceFDeriv u y (b y - b z)| ≤ R ^ 2 * (‖spaceFDeriv u y‖ * ‖b y - b z‖) := by
+          gcongr
+          exact (spaceFDeriv u y).le_opNorm _
+      _ = R * ‖spaceFDeriv u y‖ * (R * ‖b y - b z‖) := by ring
+      _ ≤ _ := mul_le_mul h1 (hco.drift_sub_le y hyU z hzU) (by positivity) hP₁
+  have e3 : R ^ 2 * |(spaceFDeriv u y - spaceFDeriv u z) (b z)| ≤
+      T₁ * δ ^ α * κ := by
+    calc R ^ 2 * |(spaceFDeriv u y - spaceFDeriv u z) (b z)| ≤
+          R ^ 2 * (‖spaceFDeriv u y - spaceFDeriv u z‖ * ‖b z‖) := by
+          gcongr
+          exact (spaceFDeriv u y - spaceFDeriv u z).le_opNorm _
+      _ = R * ‖spaceFDeriv u y - spaceFDeriv u z‖ * (R * ‖b z‖) := by ring
+      _ ≤ _ := mul_le_mul hosc1 (hco.norm_drift_le z hzU) (by positivity)
+          (by positivity)
+  have e4 : R ^ 2 * |c y * (u y - u z)| ≤ κ * (T₀ * δ ^ α) := by
+    rw [abs_mul, ← mul_assoc]
+    exact mul_le_mul (hco.abs_potential_le y hyU) hosc0 (abs_nonneg _) hκ
+  have e5 : R ^ 2 * |(c y - c z) * u z| ≤ κ * δ ^ α * S := by
+    rw [abs_mul, ← mul_assoc]
+    exact mul_le_mul (hco.potential_sub_le y hyU z hzU) h0 (abs_nonneg _) (by positivity)
+  have e6 : R ^ 2 * |hessianTrace (A y - A z) H| ≤ d * (κ * δ ^ α * P₂) := by
+    calc R ^ 2 * |hessianTrace (A y - A z) H| ≤ R ^ 2 * (d * (‖A y - A z‖ * ‖H‖)) := by
+          gcongr
+          have h4 := abs_hessianTrace_le (A y - A z) H
+          rwa [finrank_euclideanSpace_fin] at h4
+      _ = d * (‖A y - A z‖ * (R ^ 2 * ‖H‖)) := by ring
+      _ ≤ _ := by
+          refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
+          exact mul_le_mul (hco.matrix_sub_le y hyU z hzU) h2 (by positivity) (by positivity)
+  rw [e0]
+  have habs : ∀ a₁ a₂ a₃ a₄ a₅ a₆ : ℝ, |a₁ + (a₂ + a₃) + (a₄ + a₅) + a₆| ≤
+      |a₁| + |a₂| + |a₃| + |a₄| + |a₅| + |a₆| := fun a₁ a₂ a₃ a₄ a₅ a₆ ↦ by
+    linarith [abs_add_le (a₁ + (a₂ + a₃) + (a₄ + a₅)) a₆,
+      abs_add_le (a₁ + (a₂ + a₃)) (a₄ + a₅), abs_add_le a₁ (a₂ + a₃), abs_add_le a₂ a₃,
+      abs_add_le a₄ a₅]
+  refine (mul_le_mul_of_nonneg_left (habs _ _ _ _ _ _) (by positivity)).trans ?_
+  simp only [mul_add]
+  refine (add_le_add (add_le_add (add_le_add (add_le_add (add_le_add e1 e2) e3) e4) e5) e6).trans_eq
+    ?_
+  ring
+
 /-- **The error of freezing the coefficients.** With `R |Du| ≤ P₁`, `R² |D²u| ≤ P₂`,
 `R² |∂ₜu| ≤ P₃` and `|u| ≤ S` on a closed cylinder with the center `z`, the function
 `∂ₜu − tr(A(z) D²u)` differs from its value at `z` by a Hölder term. -/
@@ -243,54 +319,11 @@ theorem abs_frozen_sub_le (hα : 0 ≤ α) (hα1 : α ≤ 1) (hR : 0 < R) (hκ :
     calc R * ‖spaceFDeriv u y - spaceFDeriv u z‖ ≤
           R * ((3 * (P₂ / R ^ 2) + 2 * (P₃ / R ^ 2)) * (δ * R)) := by gcongr
       _ = _ := by field_simp
-  set H := spaceFDeriv (spaceFDeriv u) y
-  have e0 : (timeDeriv u y - hessianTrace (A z) H) -
-      (timeDeriv u z - hessianTrace (A z) (spaceFDeriv (spaceFDeriv u) z)) =
-      (f y - f z) + (spaceFDeriv u y (b y - b z) + (spaceFDeriv u y - spaceFDeriv u z) (b z)) +
-        (c y * (u y - u z) + (c y - c z) * u z) + hessianTrace (A y - A z) H := by
-    rw [hessianTrace_sub_left, heq y hy, heq z hz, map_sub, sub_apply]
-    ring
-  have e1 := hf y hy
-  have e2 : R ^ 2 * |spaceFDeriv u y (b y - b z)| ≤ P₁ * (κ * δ ^ α) := by
-    calc R ^ 2 * |spaceFDeriv u y (b y - b z)| ≤ R ^ 2 * (‖spaceFDeriv u y‖ * ‖b y - b z‖) := by
-          gcongr
-          exact (spaceFDeriv u y).le_opNorm _
-      _ = R * ‖spaceFDeriv u y‖ * (R * ‖b y - b z‖) := by ring
-      _ ≤ _ := mul_le_mul (h1 y hy) (hco.drift_sub_le y hy z hz) (by positivity) hP₁
-  have e3 : R ^ 2 * |(spaceFDeriv u y - spaceFDeriv u z) (b z)| ≤
-      (3 * P₂ + 2 * P₃) * δ ^ α * κ := by
-    calc R ^ 2 * |(spaceFDeriv u y - spaceFDeriv u z) (b z)| ≤
-          R ^ 2 * (‖spaceFDeriv u y - spaceFDeriv u z‖ * ‖b z‖) := by
-          gcongr
-          exact (spaceFDeriv u y - spaceFDeriv u z).le_opNorm _
-      _ = R * ‖spaceFDeriv u y - spaceFDeriv u z‖ * (R * ‖b z‖) := by ring
-      _ ≤ _ := mul_le_mul (hosc1.trans (by gcongr)) (hco.norm_drift_le z hz) (by positivity)
-          (by positivity)
-  have e4 : R ^ 2 * |c y * (u y - u z)| ≤ κ * ((P₁ + P₃) * δ ^ α) := by
-    rw [abs_mul, ← mul_assoc]
-    exact mul_le_mul (hco.abs_potential_le y hy) (hosc0.trans (by gcongr)) (abs_nonneg _) hκ
-  have e5 : R ^ 2 * |(c y - c z) * u z| ≤ κ * δ ^ α * S := by
-    rw [abs_mul, ← mul_assoc]
-    exact mul_le_mul (hco.potential_sub_le y hy z hz) (h0 z hz) (abs_nonneg _) (by positivity)
-  have e6 : R ^ 2 * |hessianTrace (A y - A z) H| ≤ d * (κ * δ ^ α * P₂) := by
-    calc R ^ 2 * |hessianTrace (A y - A z) H| ≤ R ^ 2 * (d * (‖A y - A z‖ * ‖H‖)) := by
-          gcongr
-          have h4 := abs_hessianTrace_le (A y - A z) H
-          rwa [finrank_euclideanSpace_fin] at h4
-      _ = d * (‖A y - A z‖ * (R ^ 2 * ‖H‖)) := by ring
-      _ ≤ _ := by
-          refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
-          exact mul_le_mul (hco.matrix_sub_le y hy z hz) (h2 y hy) (by positivity) (by positivity)
-  rw [e0]
-  have habs : ∀ a₁ a₂ a₃ a₄ a₅ a₆ : ℝ, |a₁ + (a₂ + a₃) + (a₄ + a₅) + a₆| ≤
-      |a₁| + |a₂| + |a₃| + |a₄| + |a₅| + |a₆| := fun a₁ a₂ a₃ a₄ a₅ a₆ ↦ by
-    linarith [abs_add_le (a₁ + (a₂ + a₃) + (a₄ + a₅)) a₆,
-      abs_add_le (a₁ + (a₂ + a₃)) (a₄ + a₅), abs_add_le a₁ (a₂ + a₃), abs_add_le a₂ a₃,
-      abs_add_le a₄ a₅]
-  refine (mul_le_mul_of_nonneg_left (habs _ _ _ _ _ _) (by positivity)).trans ?_
-  simp only [mul_add]
-  refine (add_le_add (add_le_add (add_le_add (add_le_add (add_le_add e1 e2) e3) e4) e5) e6).trans_eq
-    ?_
+  have hosc0' : |u y - u z| ≤ (P₁ + P₃) * δ ^ α := hosc0.trans (by gcongr)
+  have hosc1' : R * ‖spaceFDeriv u y - spaceFDeriv u z‖ ≤ (3 * P₂ + 2 * P₃) * δ ^ α :=
+    hosc1.trans (by gcongr)
+  refine (abs_frozen_sub_le_of_variation hR hκ (by positivity) hP₁ hy hz hco (heq y hy) (heq z hz)
+    (hf y hy) (h0 z hz) (h1 y hy) (h2 y hy) hosc0' hosc1').trans_eq ?_
   ring
 
 /-- The bound of the time derivative by the equation. -/
